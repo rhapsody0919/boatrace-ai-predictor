@@ -8,11 +8,9 @@
 import { useTranslation } from "react-i18next";
 import BoatBadge from "../race/BoatBadge";
 import { BOAT_COLORS } from "../../utils/colors";
+import { VENUE_GRADE_STATS_SINCE } from "../../constants/venueGradeStats.js";
 import "./VenueGradeWinShare.css";
 
-// 集計の始まりの日。scripts/daily/calculate-venue-grade-stats.js の CLEAN_DATA_SINCE と同じ
-// （race_grade の欠損期間の後。一致は scripts/maintenance の verify が見る）
-export const VENUE_GRADE_STATS_SINCE = "2026-02-04";
 const BOATS = [1, 2, 3, 4, 5, 6];
 // 棒の中に数字を書く区切りの下限（%）。細い区切りは棒の下の数字で読む。8〜16% はスマホでは隠す（CSS）
 const LABEL_MIN_PCT = 8;
