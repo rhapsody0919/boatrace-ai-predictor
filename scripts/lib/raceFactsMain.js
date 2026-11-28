@@ -51,14 +51,14 @@ export function conditionSourceOf(conditions, race, date) {
   return Number.isFinite(observed) && Number.isFinite(start) && observed >= start ? "race_result" : "before_race";
 }
 
-/** 題・日目・種別・優勝戦（race_conditions と race_series から） */
-function seriesColumns(conditions, series) {
+/** 題・日目・種別・優勝戦（race_conditions と race_series から。種別は特別な節の補正 overrideKind を先に） */
+function seriesColumns(conditions, series, overrideKind = null) {
   const c = conditions ?? {};
   return {
     race_title: c.race_title ?? series?.title ?? null,
     series_day: orNull(c.series_day),
     is_final_day: orNull(c.is_final_day),
-    series_kind: orNull(series?.kind),
+    series_kind: overrideKind ?? orNull(series?.kind),
     stage_raw: orNull(c.race_stage),
     is_final: c.race_stage == null ? null : isCareerFinalStage(c.race_stage),
   };
@@ -101,9 +101,9 @@ function resultColumns(result) {
 /**
  * @param {{ race: object, result?: object|null, conditions?: object|null, series?: object|null, override?: string|null, entries?: object[] }} input
  */
-export function buildMainRaceFact({ race, result = null, conditions = null, series = null, override = null, entries = [] }) {
+export function buildMainRaceFact({ race, result = null, conditions = null, series = null, override = null, overrideKind = null, entries = [] }) {
   const date = assertMainRace(race);
-  const s = seriesColumns(conditions, series);
+  const s = seriesColumns(conditions, series, overrideKind);
   const w = weatherColumns(conditions, conditionSourceOf(conditions, race, date), race.venue_code);
   const r = resultColumns(result);
   return {

@@ -16,6 +16,7 @@ import { seriesFinder } from "./raceFactsKb.js";
 import { fetchAll } from "./supabaseClient.js";
 import { writeFactsWindow } from "./raceFactsWrite.js";
 import { loadJudgeInputs } from "./racerCareerDb.js";
+import { overrideMapsOf } from "./raceFactsKbJob.js";
 
 /** 窓の既存の行のキーのうち、組み立てた行に無い物 */
 export const staleKeysOf = (existing, built) => {
@@ -42,7 +43,7 @@ export function windowsFor({ today, hourJst, cursor }) {
 }
 
 /** 1つの窓の行（純関数）。parts は race_id ごとの本体の行 */
-export function buildMainWindowRows({ races, entries, results, timings, exhibitions, conditions, seriesOf }, overrideGrades) {
+export function buildMainWindowRows({ races, entries, results, timings, exhibitions, conditions, seriesOf }, overrideGrades, overrideKinds = new Map()) {
   const by = (rows, key = "race_id") => {
     const m = new Map();
     for (const r of rows) m.set(r[key], [...(m.get(r[key]) ?? []), r]);
@@ -57,6 +58,7 @@ export function buildMainWindowRows({ races, entries, results, timings, exhibiti
     const result = resultOf.get(race.race_id) ?? null;
     raceRows.push(buildMainRaceFact({
       race, result, conditions: conditionsOf.get(race.race_id) ?? null, series: seriesOf(race), override: overrideGrades.get(race.race_id) ?? null,
+      overrideKind: overrideKinds.get(race.race_id) ?? null,
       entries: entriesOf.get(race.race_id) ?? [],
     }));
     runRows.push(...buildMainRunFacts(race, entriesOf.get(race.race_id) ?? [], {
@@ -68,7 +70,7 @@ export function buildMainWindowRows({ races, entries, results, timings, exhibiti
 
 /**
  * @param {{ today: string, hourJst: number, cursor: string|null, allowMassDelete?: boolean, log?: (s: string) => void,
- *   loadOverrides: (range: object) => Promise<{raceIds: string[], grades: string[]}>,
+ *   loadOverrides: (range: object) => Promise<{raceIds: string[], grades: string[], seriesKinds?: string[]}>,
  *   fetchWindow: (range: object) => Promise<object>, fetchExistingKeys: (range: object) => Promise<{race: string[], run: string[]}>,
  *   writeWindow: (plan: object) => Promise<{written: number}> }} deps
  */
@@ -79,8 +81,8 @@ export async function runRaceFactsMainJob({
   const totals = { races: 0, runs: 0, written: 0, stale: 0 };
   for (const range of windows) {
     const overrides = await loadOverrides(range);
-    const overrideGrades = new Map(overrides.raceIds.map((id, i) => [id, overrides.grades[i]]));
-    const { raceRows, runRows } = buildMainWindowRows(await fetchWindow(range), overrideGrades);
+    const { grades: overrideGrades, kinds: overrideKinds } = overrideMapsOf(overrides);
+    const { raceRows, runRows } = buildMainWindowRows(await fetchWindow(range), overrideGrades, overrideKinds);
     const existing = await fetchExistingKeys(range);
     const staleRace = staleKeysOf(existing.race, raceRows.map((r) => r.race_id));
     const staleRun = staleKeysOf(existing.run, runRows.map((r) => `${r.race_id}|${r.boat_number}`));
