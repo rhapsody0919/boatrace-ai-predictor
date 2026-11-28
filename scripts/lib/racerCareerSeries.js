@@ -27,7 +27,8 @@ const nfkc = (s) => (typeof s === "string" ? s.normalize("NFKC") : "");
  *   whole:  節の全レースを grade にする
  * 種別（facts の series_kind、race_series.kind と同じ語）も同じ組で直す。月間スケジュールは2つを1つの節にまとめ、
  * その節の kind（QC は g1・CC は sg）が全レースに当たるため（docs/design/data-gaps/plan.md §3.1）。値はグレードの小文字に合わせる
- * （公式の題は「Ｇ３ＱＣシリーズ」。単独のオールレディースの lady とは分ける）
+ * （公式の画面の格は節の G1・SG だけで、G3・G2 は題の「Ｇ３ＱＣシリーズ」「Ｇ２レディースＣＣ」の字にだけ出る。2026-11-29 照合）。
+ * whole の seriesKind が null なら種別は直さず節のまま（唐津のバトルトーナメントは公式の格が一般。G1 は集計の数え方の補正）
  */
 export const SPECIAL_SERIES_RULES = Object.freeze([
   {
@@ -60,7 +61,7 @@ export const SPECIAL_SERIES_RULES = Object.freeze([
       day.race_date <= "2024-10-14",
     kind: "whole",
     grade: "G1",
-    seriesKind: "g1",
+    seriesKind: null,
   },
 ]);
 

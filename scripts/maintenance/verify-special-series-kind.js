@@ -1,6 +1,6 @@
 // 特別な節の補正（racerCareerSeries.js の SPECIAL_SERIES_RULES・gradeOverridesOf）がグレードと同じ組で種別も直し、facts の main・kb の書き手が race_series の節の種別より先に当てることを守る（data-gaps plan.md §3.1）
 // - QC と QC シリーズ・CC とレディース CC は月間スケジュールで1つの節にまとまり、節の kind（g1・sg）が全レースに当たる。補正の組で g1/g3・sg/g2 に分ける
-// - 公式が別の格で数えた節（whole）は全レースを規則の種別に
+// - 公式が別の格で数えた節（whole）はグレードだけを直し、種別は節のまま（唐津のバトルトーナメントは公式の格が一般）
 // - 補正に種別の並びが無い（古い呼び手）なら種別は節のまま。並びの数が違えば throw
 // 外部接続なし（読み書きは偽の関数）
 import assert from "node:assert/strict";
@@ -8,17 +8,17 @@ import { SPECIAL_SERIES_RULES, gradeOverridesOf, specialSeriesGroups } from "../
 import { buildWindowRows, overrideMapsOf, runKbFacts } from "../lib/raceFactsKbJob.js";
 import { buildMainWindowRows, runRaceFactsMainJob } from "../lib/raceFactsMainJob.js";
 
-// 規則: 種別はグレードの小文字（race_series.kind と同じ語）
+// 規則: split の種別はグレードの小文字（race_series.kind と同じ語）、whole は種別を直さない
 for (const r of SPECIAL_SERIES_RULES) {
   if (r.kind === "split") {
     assert.equal(r.primarySeriesKind, r.primaryGrade.toLowerCase(), r.id);
     assert.equal(r.otherSeriesKind, r.otherGrade.toLowerCase(), r.id);
   } else {
-    assert.equal(r.seriesKind, r.grade.toLowerCase(), r.id);
+    assert.equal(r.seriesKind, null, r.id);
   }
 }
 
-// gradeOverridesOf: QC（split）はトライアルに出た組が g1、残りが g3。唐津（whole）は全部 g1
+// gradeOverridesOf: QC（split）はトライアルに出た組が g1、残りが g3。唐津（whole）は G1 で種別は null（直さない）
 const groups = specialSeriesGroups([
   { venue_code: 7, race_date: "2024-12-30", title: "第１３回クイーンズクライマックス／Ｇ３ＱＣシリーズ" },
   { venue_code: 7, race_date: "2024-12-31", title: "第１３回クイーンズクライマックス／Ｇ３ＱＣシリーズ" },
@@ -40,7 +40,7 @@ assert.deepEqual(byId, {
   "2024-12-31-07-12": ["G1", "g1"],
   "2024-12-30-07-01": ["G3", "g3"],
   "2024-12-31-07-02": ["G3", "g3"],
-  "2024-10-12-23-01": ["G1", "g1"],
+  "2024-10-12-23-01": ["G1", null],
 });
 
 // overrideMapsOf
@@ -67,6 +67,8 @@ assert.deepEqual(kindsOf(buildWindowRows(KB_WINDOW, maps.grades, maps.kinds)), [
   ["2024-12-30-07-01", "G3", "g3"],
   ["2024-12-30-07-11", "G1", "g1"],
 ]);
+const karatsu = overrideMapsOf({ raceIds: ["2024-12-30-07-01"], grades: ["G1"], seriesKinds: [null] });
+assert.equal(buildWindowRows(KB_WINDOW, karatsu.grades, karatsu.kinds).raceRows[0].series_kind, "g1", "種別が null の補正は節のまま");
 const kbWrites = [];
 await runKbFacts({
   ranges: [{ from: "2024-12-16", to: "2025-01-01" }],
