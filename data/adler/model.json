@@ -1,19 +1,19 @@
 {
   "model_id": "adler",
   "version": 1,
-  "trained_at": "2026-11-21T22:21:04.114Z",
+  "trained_at": "2026-11-28T23:00:46.453Z",
   "base_model": "sherlock",
-  "base_model_trained_at": "2026-11-21T22:18:17.679Z",
-  "gamma": 0.6721958497128976,
-  "delta": 0.46696821676867006,
-  "n_races": 54461,
+  "base_model_trained_at": "2026-11-28T22:57:36.713Z",
+  "gamma": 0.6715701143472895,
+  "delta": 0.46772286070891433,
+  "n_races": 55546,
   "fit_from": "2025-12-02",
-  "fit_to": "2026-11-21",
+  "fit_to": "2026-11-28",
   "eval": {
-    "n_test": 8170,
-    "trifecta_logloss_plain": 4.028819691920805,
-    "trifecta_logloss_benter": 3.914167360332347,
-    "trifecta_logloss_fitted": 3.8935388610474835,
-    "top1_trifecta_hit_rate": 0.096328029375765
+    "n_test": 8332,
+    "trifecta_logloss_plain": 4.029554158495238,
+    "trifecta_logloss_benter": 3.9142727688223755,
+    "trifecta_logloss_fitted": 3.893432183359938,
+    "top1_trifecta_hit_rate": 0.09589534325492079
   }
 }
