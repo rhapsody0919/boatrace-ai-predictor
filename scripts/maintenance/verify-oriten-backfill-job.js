@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { ORITEN_BACKFILL_JOB, runOritenBackfill } from "../lib/boatcast/oritenBackfillJob.js";
 import { ORITEN_BACKFILL_POLICY as P } from "../lib/boatcast/oritenBackfillPlan.js";
 import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
-import { THREE } from "./verifyData/boatcast-job-fixtures.js";
+import { THREE } from "./verifyData/oriten-backfill-fixtures.js";
 import { config as cronConfig } from "../../api/cron/boatcast-oriten-backfill.js";
 
 const NIGHT = new Date("2026-11-29T15:00:00Z"); // JST 11/30 00:00、前日は 11/29
