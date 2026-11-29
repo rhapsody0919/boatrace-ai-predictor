@@ -16,9 +16,10 @@ import { toTechniqueKey } from "../lib/winningTechniques.js";
 import { isNoRaceResult, placedRanks } from "../lib/raceOutcomeFilters.js";
 import { upsertChangedRows } from "../lib/unchangedRows.js";
 import { isDirectRun } from "../lib/isDirectRun.js";
+import { VENUE_GRADE_STATS_SINCE } from "../../src/constants/venueGradeStats.js";
 
-// race_gradeが安定して記録されるようになった日付（それ以前はNULLの欠損期間）
-const CLEAN_DATA_SINCE = "2026-02-04";
+// race_gradeが安定して記録されるようになった日付（それ以前はNULLの欠損期間）。画面の「集計の始まり」と同じ定数を読む
+const CLEAN_DATA_SINCE = VENUE_GRADE_STATS_SINCE;
 const GRADE_KEYS = ["SG", "G1", "G2", "G3", "ippan"];
 const isDryRun = process.argv.includes("--dry-run");
 
