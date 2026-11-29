@@ -1,0 +1,69 @@
+/**
+ * 率を行ごとの横の棒で並べる（G4 T-25・T-26。plan.md §14: 値・母数・比べる相手を出し、判定の色を付けない）。
+ * 棒は灰の1色。比べる相手（refPct、例: 6枠が同じなら 16.7%）を点線で引き、線の真下に値を書く。
+ * 目盛りの右端（scaleMax）は呼び手が指標ごとに固定する（同じ見た目の図を並べたとき・会場を切り替えたときに
+ * 棒の長さを見比べられるように。値が右端を超えたときだけ10%刻みで伸ばす）。10%ごとに薄い縦線。
+ * データは props で受け取る（§13）。rows: [{ key, label, pct, num, den }]（label は行の札、num/den は母数の文字に使う）
+ */
+import "./RateBars.css";
+
+const STEP = 10;
+const fmtPct = (v) => `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
+
+function Ticks({ max, refPct }) {
+  // 縦線は10%ごと、文字は右端が50%を超えたら20%ごと（375px で文字が重ならないように）
+  const labelStep = max > 50 ? 2 * STEP : STEP;
+  const ticks = Array.from({ length: max / labelStep + 1 }, (_, i) => i * labelStep);
+  const at = (v) => ({ left: `${(v / max) * 100}%` });
+  return (
+    <div className="rb-axis" aria-hidden="true">
+      <span />
+      <span className="rb-axis-scale">
+        {ticks.map((v) => (
+          <span key={v} className="rb-tick" style={at(v)}>
+            {v}%
+          </span>
+        ))}
+        {refPct != null && (
+          <span className="rb-tick rb-tick--ref" style={at(refPct)}>
+            {fmtPct(Math.round(refPct * 10) / 10)}
+          </span>
+        )}
+      </span>
+      <span />
+    </div>
+  );
+}
+
+export default function RateBars({ title, rows, scaleMax, refPct, refLabel, countLabel, labelWidth = "2rem" }) {
+  const top = Math.max(refPct ?? 0, ...rows.map((r) => r.pct));
+  const max = Math.max(scaleMax, Math.ceil(top / STEP) * STEP);
+  const at = (pct) => `${(pct / max) * 100}%`;
+  return (
+    <figure className="rb" style={{ "--rb-label": labelWidth, "--rb-steps": max / STEP }}>
+      <figcaption className="rb-title">{title}</figcaption>
+      <ul className="rb-rows">
+        {rows.map((r) => (
+          <li key={r.key} className="rb-row">
+            <span className="rb-label">{r.label}</span>
+            <span className="rb-track">
+              <span className="rb-bar" style={{ width: at(r.pct) }} />
+              {refPct != null && <span className="rb-ref" style={{ left: at(refPct) }} />}
+            </span>
+            <span className="rb-value">
+              <strong>{r.pct.toFixed(1)}%</strong>
+              <span className="rb-count">{countLabel(r)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Ticks max={max} refPct={refPct} />
+      {refPct != null && (
+        <p className="rb-legend">
+          <span className="rb-legend-line" aria-hidden="true" />
+          {refLabel}
+        </p>
+      )}
+    </figure>
+  );
+}
