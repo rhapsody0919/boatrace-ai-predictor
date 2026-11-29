@@ -3064,6 +3064,7 @@
       "generationStartLabel": "🔧 現行モーター: {{date}}〜",
       "generationStartSource": "出典: BOATCAST",
       "periodSinceGeneration": "{{date}}のモーター入れ替え以降",
+      "periodSinceGenerationShort": "入れ替え後 {{date}}〜",
       "periodOfficialNote": "💡 過去のレースのため、モーター成績は出走表時点の公式値で表示しています（期間は選べません）。",
       "racePreGenerationNote": "このレースのモーターは入れ替え前のもので、現在の同じ番号のモーターとは別のため、行を押しても推移は表示されません。",
       "periodClippedNote": "💡 {{date}}のモーター入れ替えより前は別のモーターのため、期間は{{date}}以降に限っています。",

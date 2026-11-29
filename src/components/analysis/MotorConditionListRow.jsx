@@ -7,6 +7,7 @@ import RateBar from "../common/RateBar";
 import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
 import { POWER_INDEX_TONE_CLASS } from "./motorConditionView";
 import TermHintButton from "../race/TermHintButton";
+import { formatGenerationDate } from "../../utils/motorGeneration";
 
 // 差の字（小数1桁、負はマイナス記号）。丸めて 0 は ±0.0
 const signedGap = (d) => {
@@ -14,8 +15,16 @@ const signedGap = (d) => {
   return v === "0.0" ? "±0.0" : `${d < 0 ? "−" : "+"}${v}`;
 };
 
-export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
+export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
   const { t } = useTranslation();
+  // 入れ替え後で期間を切り詰めた（使用開始日から数えた）ときは「過去90日」と書かず、始まりの日を書く
+  // （ドリルダウンの要約と同じ。windows-inventory.md §9 Q1、オーナー 2026-11-29）
+  const period =
+    clippedByGeneration && generationStart
+      ? t("analysis.motor.periodSinceGenerationShort", {
+          date: formatGenerationDate(generationStart, { short: true }),
+        })
+      : t(periodDays === 30 ? "analysis.motor.period30" : "analysis.motor.period90");
   return (
     <thead>
       <tr>
@@ -47,13 +56,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         {/* 期間で集計した2連率。公式2連率と並ぶので、見出しに期間を書く（ファン評価） */}
         {!officialMode && (
           <th>
-            {t("analysis.motor.rate2PeriodHeader", {
-              period: t(
-                periodDays === 30
-                  ? "analysis.motor.period30"
-                  : "analysis.motor.period90",
-              ),
-            })}
+            {t("analysis.motor.rate2PeriodHeader", { period })}
           </th>
         )}
         {/* 当日のレースの3連率も期間の再計算なので、2連率と同じく期間を書く。
@@ -61,13 +64,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         <th>
           {officialMode
             ? t("analysis.motor.rate3Header")
-            : t("analysis.motor.rate3PeriodHeader", {
-                period: t(
-                  periodDays === 30
-                    ? "analysis.motor.period30"
-                    : "analysis.motor.period90",
-                ),
-              })}
+            : t("analysis.motor.rate3PeriodHeader", { period })}
         </th>
         {hasPretest && (
           <th>{t("analysis.motor.pretestTimeHeader")}</th>
