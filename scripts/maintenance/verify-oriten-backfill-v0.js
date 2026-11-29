@@ -11,7 +11,7 @@ import { runOritenBackfill } from "../lib/boatcast/oritenBackfillJob.js";
 import { V0_POLICY, kbSampleDates, pickSpread, v0Verdict } from "../lib/boatcast/oritenBackfillV0.js";
 import { computeOritenHash } from "../lib/boatcast/oritenRows.js";
 import { parseOritenText } from "../lib/boatcast/oritenParser.js";
-import { THREE } from "./verifyData/boatcast-job-fixtures.js";
+import { THREE } from "./verifyData/oriten-backfill-fixtures.js";
 
 const NIGHT = new Date("2026-11-29T15:00:00Z"); // JST 11/30 00:00、前日は 11/29
 const HASH = computeOritenHash(parseOritenText(THREE));
