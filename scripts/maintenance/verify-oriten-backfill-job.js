@@ -9,11 +9,11 @@
 // 外部接続なし（取得・DB は差し替え）
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { ORITEN_BACKFILL_JOB, runOritenBackfill } from "../lib/boatcast/oritenBackfillJob.js";
 import { ORITEN_BACKFILL_POLICY as P } from "../lib/boatcast/oritenBackfillPlan.js";
 import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
 import { THREE } from "./verifyData/boatcast-job-fixtures.js";
+import { config as cronConfig } from "../../api/cron/boatcast-oriten-backfill.js";
 
 const NIGHT = new Date("2026-11-29T15:00:00Z"); // JST 11/30 00:00、前日は 11/29
 const DAY = new Date("2026-11-29T03:00:00Z"); // JST 12:00
@@ -114,6 +114,5 @@ test("レジストリと api/cron の配線", () => {
   assert.equal(def.kind, "continuous");
   assert.deepEqual(def.hosts, ["race.boatcast.jp"]);
   assert.deepEqual(def.activeHoursJst, { start: "23:00", end: "23:59" });
-  const api = readFileSync(new URL("../../api/cron/boatcast-oriten-backfill.js", import.meta.url), "utf8");
-  assert.match(api, new RegExp(`maxDuration: ${def.maxDurationSec},`));
+  assert.equal(cronConfig.maxDuration, def.maxDurationSec);
 });
