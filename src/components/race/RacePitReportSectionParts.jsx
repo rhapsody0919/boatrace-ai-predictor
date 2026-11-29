@@ -1,4 +1,5 @@
 import BoatBadge from "./BoatBadge";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import TermHintButton from "./TermHintButton";
 import { formatCapturedAtJst } from "../../utils/formatters";
 
@@ -53,9 +54,7 @@ function PitCommentCard({ comment, player, selected, t }) {
             {comment.racerId ?? "-"}
           </span>
         )}
-        {player?.grade && (
-          <span className="rpr-racer-rank">{player.grade}</span>
-        )}
+        <RacerGradeBadge grade={player?.grade} />
         {comment.previousRaceNumber != null && (
           <span className="rpr-prev-race">
             {t("pitReport.previousRace", { n: comment.previousRaceNumber })}

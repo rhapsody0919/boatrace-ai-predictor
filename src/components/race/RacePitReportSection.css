@@ -83,15 +83,6 @@
   color: var(--text-primary);
 }
 
-.rpr-racer-rank {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--text-secondary);
-  border: var(--border-width-1) solid var(--border-hairline);
-  border-radius: var(--radius-sm);
-  padding: 1px var(--spacing-1);
-}
-
 .rpr-prev-race {
   margin-left: auto;
   font-size: var(--font-size-xs);
