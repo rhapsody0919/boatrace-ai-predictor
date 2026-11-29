@@ -5,6 +5,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getOutcomeDistribution } from "../../services/venueQueries.js";
+import TrifectaGroups from "./TrifectaGrid";
 import "./OutcomeDistributionTable.css";
 
 const VENUES = [
@@ -40,7 +41,8 @@ function OutcomeDistributionTable({ initialVenueCode = null }) {
   const [outcomeData, setOutcomeData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [topPatternsExpanded, setTopPatternsExpanded] = useState(true);
+  // ランキングは艇をまたいだ順位を見る物として残すが、初めは畳んでマスを先に見せる（G4 T-01）
+  const [topPatternsExpanded, setTopPatternsExpanded] = useState(false);
   const [topPatternLimit, setTopPatternLimit] = useState(10);
 
   useEffect(() => {
@@ -93,7 +95,7 @@ function OutcomeDistributionTable({ initialVenueCode = null }) {
   const venueLabel = t(`venues.${parseInt(selectedVenue, 10)}`, venue_name);
 
   return (
-    <div className="outcome-distribution-container">
+    <div className="outcome-distribution-container tfg-plain">
       <h2>{t("analysis.outcome.title")}</h2>
       <p className="section-description">{t("analysis.outcome.description")}</p>
 
@@ -248,7 +250,7 @@ function TopPatternsTable({ data, topPatternLimit, t }) {
             </td>
             <td className="count">{pattern.count}</td>
             <td className="probability">
-              {pattern.probability.toFixed(2)}%
+              {pattern.probability.toFixed(1)}%
             </td>
             <td className="payout">
               {pattern.avg_payout
@@ -262,79 +264,28 @@ function TopPatternsTable({ data, topPatternLimit, t }) {
   );
 }
 
-// その号艇が1着だったレースの数。1着ごとに2着・3着の組は全部（5×4＝20通り）返るので、出現回数の和になる
-const winsOf = (patterns) => patterns.reduce((sum, p) => sum + (p.count ?? 0), 0);
 
+// 1着の艇ごとの 2着×3着 のマス（G4 T-01、逃げ成功時 T-04 と同じ部品）。見出しの出現率の分母は全レース
+// （1着の回数だけを見出しに出すと、その中の割合に読める。ファン評価 2026-11-25）
 function OutcomeTabs({ data, totalRaces, t }) {
   return (
-    <div className="tabs-container">
-      {[1, 2, 3, 4, 5, 6].map((firstBoat) => {
-        const patterns = data[firstBoat] || [];
-
-        return (
-          <div key={firstBoat} className="outcome-tab">
-            <div className="tab-header">
-              <h3>
-                {t("analysis.outcome.firstHeading", { n: firstBoat })}
-                {/* 出現率の分母は全レース。1着の回数だけを見出しに出すと、その中の割合に読める（ファン評価 2026-11-25） */}
-                {totalRaces > 0 && patterns.length > 0 && (
-                  <span className="outcome-first-count">
-                    {t("analysis.outcome.firstCount", {
-                      total: totalRaces.toLocaleString(),
-                      wins: winsOf(patterns).toLocaleString(),
-                    })}
-                  </span>
-                )}
-              </h3>
-              <span className="pattern-count">
-                {t("analysis.patternCount", { n: patterns.length })}
-              </span>
-            </div>
-
-            {patterns.length > 0 ? (
-              <div className="table-wrapper">
-                <OutcomeTable patterns={patterns} t={t} />
-              </div>
-            ) : (
-              <div className="no-patterns">{t("analysis.noData")}</div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function OutcomeTable({ patterns, t }) {
-  return (
-    <table className="outcome-table">
-      <thead>
-        <tr>
-          <th>{t("analysis.secondHeader")}</th>
-          <th>{t("analysis.thirdHeader")}</th>
-          <th>{t("analysis.countHeader")}</th>
-          <th>{t("analysis.ratePctHeader")}</th>
-          <th>{t("analysis.avgPayoutHeader")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {patterns.map((pattern, idx) => (
-          <tr key={idx}>
-            <td className="boat-num">{pattern.second_boat}</td>
-            <td className="boat-num">{pattern.third_boat}</td>
-            <td className="count">{pattern.count}</td>
-            <td className="probability">
-              {pattern.probability.toFixed(2)}%
-            </td>
-            <td className="payout">
-              {pattern.avg_payout
-                ? `¥${pattern.avg_payout.toLocaleString()}`
-                : "-"}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <TrifectaGroups
+      data={data}
+      cornerLabel={t("analysis.gridCorner")}
+      thirdLabel={t("analysis.gridThird")}
+      heading={(firstBoat, races) => (
+        <>
+          {t("analysis.outcome.firstHeading", { n: firstBoat })}
+          <span className="tfg-group-count">
+            {t("analysis.outcome.firstCount", {
+              total: totalRaces.toLocaleString(),
+              wins: races.toLocaleString(),
+            })}
+          </span>
+        </>
+      )}
+      emptyText={(boats) => boats.map((b) => t("analysis.boatN", { n: b })).join(t("listSeparator")) + ": " + t("analysis.noData")}
+    />
   );
 }
 
