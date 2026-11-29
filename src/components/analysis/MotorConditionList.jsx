@@ -148,7 +148,7 @@ function FreshMeetBanner({ freshness, selectedVenue }) {
 
 function MotorListTable({ m, v, scroll, scrollRef }) {
   const {
-    breakdown, periodDays, focusedBoat, onFocusBoat, setDrillDownMotor,
+    breakdown, periodDays, generationStart, focusedBoat, onFocusBoat, setDrillDownMotor,
     partsBoat, setPartsBoat, explainBoat, setExplainBoat,
   } = m;
   return (
@@ -167,7 +167,7 @@ function MotorListTable({ m, v, scroll, scrollRef }) {
         onScroll={scroll.update}
       >
         <table className="motor-ranking-table mcc-list-table">
-          <MotorListHead firstMeet={v.firstMeet} showVenueRank={v.showVenueRank} officialMode={v.officialMode} periodDays={periodDays} hasPretest={v.hasPretest} showFirstPlaceRate={v.showFirstPlaceRate} showFinalCount={v.showFinalCount} showChampionshipCount={v.showChampionshipCount} />
+          <MotorListHead firstMeet={v.firstMeet} showVenueRank={v.showVenueRank} officialMode={v.officialMode} periodDays={periodDays} clippedByGeneration={v.clippedByGeneration} generationStart={generationStart} hasPretest={v.hasPretest} showFirstPlaceRate={v.showFirstPlaceRate} showFinalCount={v.showFinalCount} showChampionshipCount={v.showChampionshipCount} />
           <tbody>
             {breakdown.map((row, i) => (
               <MotorListRow key={row.boat_number} row={row} i={i} view={v} focusedBoat={focusedBoat} setDrillDownMotor={setDrillDownMotor} onFocusBoat={onFocusBoat} currentParts={v.currentParts} partsBoat={partsBoat} setPartsBoat={setPartsBoat} explainBoat={explainBoat} setExplainBoat={setExplainBoat} />

@@ -3071,6 +3071,7 @@
       "generationStartLabel": "🔧 Current motors: since {{date}}",
       "generationStartSource": "Source: BOATCAST",
       "periodSinceGeneration": "since the {{date}} motor changeover",
+      "periodSinceGenerationShort": "since {{date}} changeover",
       "periodOfficialNote": "💡 This is a past race, so motor stats are the official values as of the race card (the period cannot be changed).",
       "racePreGenerationNote": "The motors in this race are from before the changeover and differ from the current motors with the same numbers, so tapping a row shows no trend.",
       "periodClippedNote": "💡 Motors before the {{date}} changeover were different motors, so the period is limited to {{date}} onward.",
