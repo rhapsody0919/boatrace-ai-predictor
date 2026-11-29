@@ -198,8 +198,9 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".winning-technique-container")).toBeVisible({
       timeout: 10000,
     });
+    // 件数の表は畳んだので、データがあれば2つの横棒（RateBars、G4 T-26）が見える
     await expect(
-      page.locator(".empty-state, .winning-technique-table"),
+      page.locator(".empty-state, figure.rb").first(),
     ).toBeVisible({ timeout: 10000 });
   });
 
