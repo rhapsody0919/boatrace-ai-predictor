@@ -83,7 +83,6 @@ master の検査（Quality Gates・Post-merge Checks の push の run）が赤�
 | `spec-ambiguity-detector` | 依頼文だけを見て「決まっていない点」を列挙する | **実装方針を考える前**（下記「実装前の要件確認」） |
 | `second-opinion-reviewer` | 後戻りが困難な意思決定・分析結論の批判的検証。Codex が止まっているときの代わり（PR の審査には使わない） | 上記「セカンドオピニオン検証」の手順2 |
 | `design-reviewer` | SDD設計（spec/screens/plan/tasks）の独立レビュー。実測値の再現とコード前提の裏取りが中心 | `/step3`完了後、`/step4`着手前（省略不可。観点は `design-reviewer.md`） |
-| `acceptance-test-writer` | UI機能の受け入れE2Eを spec.md・screens.md だけから書く（plan/tasks/src は読まない） | `/step3`完了後、`/step4`着手前（UI機能のみ） |
 | `data-accuracy-verifier` | 集計結果が実データと一致するかだけの検証 | 実装完了後の自動レビュー2番（新規の集計・分析機能を含む場合） |
 | `content-qa` | ブログ記事の公開前品質チェック7観点 | 記事の新規公開・改稿前 |
 | `boatrace-fan-reviewer` | 変更画面をファン視点の固定7観点で評価（P0〜P3）。`claude/*` は Preview が無いので手元の dev サーバーの URL で | 「ファン評価あり」の作業で、CI緑の後に周ごと新規起動 |
@@ -96,14 +95,10 @@ master の検査（Quality Gates・Post-merge Checks の push の run）が赤�
 | `wording-editor` | 禁止語・用語の対訳・誇大や射幸心・SNS の表現 | 文を書いた後、ユーザーに見せる前（ブログの公開前7観点は `content-qa`） |
 | `system-architect` | ADR との整合、本番 DB の変更手順と壊れ方 | plan.md を書くとき、マイグレーション・RPC・本番データを変えるとき |
 | `seo-marketer` | ブログ記事の検索の意図・title と description・見出し・内部リンク・食い合い・構造化データ・SPA とボット向け HTML の制約（P0〜P3） | 記事の新規公開・改稿前（`content-qa`・`wording-editor`・ファンのレビューと並べて） |
-| `x-channel` | X の投稿案（文・スレッド・添付）の評価（P0〜P3）と、48h・7d の数字から次に変える1点 | 投稿案を承認に回す前、48h・7d の観測がそろったとき |
-| `youtube-channel` | YouTube（主に Shorts）の投稿案（台本・動画の構成・タイトル・説明文）の評価（P0〜P3）と、48h・7d の数字から次に変える1点 | 投稿案を承認に回す前、48h・7d の観測がそろったとき |
-| `sns-direction-partner` | 全貌動画の改善の方針をオーナーと壁打ちする材料（3行の要約・論点・計4案まで・ファン4人の反応・チャネルの知見・統計で言える範囲・オーナーに聞くこと）。推奨は出さず、落とせる案は理由つきで落とす | 投稿の改善の依頼が来たとき、台本会議の前（`docs/design/full-picture-type-gate/spec.md` の方針の壁打ち、オーナー 2026-10-25） |
-| `qa-checker` | マージ済みの変更の照合と読み直し（実データ・画面・コード・文書の食い違い）と、起票の案（P0〜P3・再現手順・根拠） | マージ後の変更を独立に照合したいとき（新規集計の検証は `data-accuracy-verifier`） |
 
-上の11（`data-scientist` 以下）は、定義に書いた `docs/knowledge/` の話題ファイル（一覧は `docs/knowledge/README.md`）を最初に読み、答えの最後に「知見ノートに足す行」を出す。呼んだ側が話題に合うファイルへ書き写す（1行1知見、日付と根拠つき、鍵・個人情報は書かない）。知見の正本は `docs/knowledge/` の1か所で、写しを作らない。ファンの知見は `docs/knowledge/fan-reactions.md` を `discussion-panel` が読む。note は当面ノート（`docs/knowledge/note.md`）だけで担当を置かない。`boatrace-fan-reviewer`・`content-qa`・`design-reviewer`・`data-accuracy-verifier`・`user-proxy-reviewer`・`mock-diff-checker` も、定義に書いた話題ファイルを最初に読む。`spec-ambiguity-detector`・`acceptance-test-writer`・`second-opinion-reviewer` は独立性のために読む範囲をわざと絞っているので、話題ファイルを足さない。
+上の7（`data-scientist` 以下）は、定義に書いた `docs/knowledge/` の話題ファイル（一覧は `docs/knowledge/README.md`）を最初に読み、答えの最後に「知見ノートに足す行」を出す。呼んだ側が話題に合うファイルへ書き写す（1行1知見、日付と根拠つき、鍵・個人情報は書かない）。知見の正本は `docs/knowledge/` の1か所で、写しを作らない。ファンの知見は `docs/knowledge/fan-reactions.md` を `discussion-panel` が読む。note は当面ノート（`docs/knowledge/note.md`）だけで担当を置かない。`boatrace-fan-reviewer`・`content-qa`・`design-reviewer`・`data-accuracy-verifier`・`user-proxy-reviewer`・`mock-diff-checker` も、定義に書いた話題ファイルを最初に読む。`spec-ambiguity-detector`・`second-opinion-reviewer` は独立性のために読む範囲をわざと絞っているので、話題ファイルを足さない。
 
-いずれも読み取り専用（`acceptance-test-writer` のみ `e2e/acceptance/` に書く）で、修正は親セッションが行う。定義に無い一回限りの調査は、Agent tool へ直接プロンプトを渡す。
+いずれも読み取り専用で、修正は親セッションが行う。定義に無い一回限りの調査は、Agent tool へ直接プロンプトを渡す。
 
 **Agent Teams機能（`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`）は使わない**。理由は2つ:
 
