@@ -325,14 +325,6 @@
   color: var(--text-secondary);
 }
 
-/* 開いた1艇の直近10走の ST と着順（R-11）。1艇だけなので艇の色でなく文字の色の1本（選手ページ P-32 と同じ） */
-.rbit-recent-trend .trc-line.rbit-recent-series .trc-stroke {
-  stroke: var(--text-primary);
-}
-.rbit-recent-trend .trc-line.rbit-recent-series .trc-halo {
-  display: none;
-}
-
 .rbit-trend-note {
   margin: 0 0 var(--spacing-2);
   font-size: var(--font-size-xs);
