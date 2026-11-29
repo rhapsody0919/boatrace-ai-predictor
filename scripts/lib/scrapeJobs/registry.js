@@ -435,6 +435,17 @@ export const SCRAPE_JOBS = Object.freeze({
     hosts: ["race.boatcast.jp"],
   },
 
+  // 段1 オリジナル展示（bc_oriten）の過去分（2024-03-11〜前日。docs/design/past-data-backfill/oriten-backfill.md、ADR-0101 の追記 2026-11-29）。
+  // cron（vercel.json に人が足す）は15分ごとの JST 23:00〜05:45、ジョブの中で 23:00〜05:30 だけ動く。1夜1000件・1起動60件。
+  // 死活は日をまたぐ稼働時間を持てないので 23:00〜23:59 だけを見る（昼に誤って鳴らさない）。実装: scripts/lib/boatcast/oritenBackfillJob.js
+  boatcast_oriten_backfill: {
+    kind: "continuous",
+    leaseSec: 300,
+    maxDurationSec: 300,
+    hosts: ["race.boatcast.jp"],
+    activeHoursJst: { start: "23:00", end: "23:59" },
+  },
+
   // T4a-10 の疑似ジョブ: 取得先へアクセスせず、スロットを消化するだけ（重複配信・二重claim・リースの奪取・
   // 期限計算の検証用。api/cron/scrape-pseudo.js）。Cronには登録しない（手動リクエストのみ）。検証後は削除してよい
   pseudo: {
