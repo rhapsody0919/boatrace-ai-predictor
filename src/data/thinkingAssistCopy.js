@@ -830,16 +830,6 @@ export const ASSIST_COPY = Object.freeze({
     { step: "⑤相手", q: "2着・3着に残るのは誰？" },
     { step: "⑥買い目", q: "買い目を組んで、オッズに見合うか確かめよう" },
   ]),
-  guideVerdictWord: Object.freeze({
-    high: "高め",
-    low: "低め",
-    unclear: "はっきりしない",
-  }),
-  // 同じ語を2回並べない（両方はっきりしないときは1つにまとめる）
-  guideRoughSub: (b1, m) =>
-    b1 === m && b1 === "はっきりしない"
-      ? "1号艇の1着・万舟とも全国との差ははっきりしない。枠を押すと材料"
-      : `1号艇の1着は${b1}・万舟は${m}。枠を押すと材料が出る`,
   guideRoughSubNone: "1号艇の1着と万舟の割合を、全国の全レースと比べる",
   guideAxisSub: "大きい数字が1号艇の1着率。▲は今日6艇で一番上か一番下",
   guideFlowSub: (form, p, att) =>
