@@ -10,7 +10,7 @@ import { ST_TREND_ID } from "../../utils/racerPagePath";
 import { useRacerVcState } from "./useRacerVcState";
 import {
   NARROW_CHART_RUNS,
-  courseStatsOf,
+  boatStatsOf,
   displayTechniquesOf,
   racePagesOf,
   raceLabelOfWith,
@@ -29,7 +29,7 @@ import { useStCourseBaseline } from "../../hooks/useStCourseBaseline";
 import { stCourseGradeAvg } from "../../pure/racerStBaseline.js";
 import {
   BothFixedNoRuns,
-  CourseBreakdown,
+  BoatBreakdown,
   CrossBoatBreakdown,
   CrossVenueBreakdown,
   VenueBreakdown,
@@ -153,7 +153,7 @@ function useRacerPerformanceView(t, vc, stats) {
   useStTrendScroll(showStTrend);
   const isNarrow = isNarrowViewport();
   const hasTechniques = (techniqueProfile?.techniques?.length ?? 0) > 0;
-  const courseStats = courseStatsOf(vc.historyCourseStats, aggregatedStats);
+  const boatStats = boatStatsOf(vc.historyCourseStats, aggregatedStats);
   return {
     vcData,
     hasVcData,
@@ -171,8 +171,8 @@ function useRacerPerformanceView(t, vc, stats) {
     showTechniqueSection: hasVcData ? vcData.n > 0 : hasTechniques,
     hasReturnRate: (boatReturnRate?.length ?? 0) > 0,
     ...racePagesOf(vcData, vc.vcRacePage),
-    courseStats,
-    hasCourseStats: courseStats.length > 0,
+    boatStats,
+    hasBoatStats: boatStats.length > 0,
     hasVenueStats: (venueStats?.length ?? 0) > 0,
   };
 }
@@ -197,14 +197,14 @@ const hasAnyDataOf = (stats, view) =>
   stats?.aggregatedStats != null ||
   view.exhibitionChartData.length > 0 ||
   view.hasReturnRate ||
-  view.hasCourseStats ||
+  view.hasBoatStats ||
   view.hasVenueStats;
 
 // 全会場の会場別・枠番別の表はグレード・レース種別で集計し直していない。枠の中で「絞り込みが効く」と
 // 言う以上、選んでいる間は出さない（効かない値を同じ顔で並べない。ファン評価 #3279 1周 P1）
 function overviewBlocks(t, vc, view, venueStats, technique) {
   if (vc.vcGrade !== "all" || vc.vcStage !== "all") {
-    if (!view.hasVenueStats && !view.hasCourseStats) return [];
+    if (!view.hasVenueStats && !view.hasBoatStats) return [];
     return [
       <p
         key="overviewHidden"
@@ -216,12 +216,12 @@ function overviewBlocks(t, vc, view, venueStats, technique) {
     ];
   }
   // PC で 会場別｜枠番別＋決まり手 の2列にする包み。1199px 以下は display: contents（RacerPerformanceStatsPc.css）
-  if (view.hasVenueStats && view.hasCourseStats) {
+  if (view.hasVenueStats && view.hasBoatStats) {
     return [
       <div key="pair" className="racer-vc-pair">
         <VenueBreakdown t={t} vc={vc} venueStats={venueStats} />
         <div className="racer-vc-pair-side">
-          <CourseBreakdown vc={vc} courseStats={view.courseStats} />
+          <BoatBreakdown vc={vc} boatStats={view.boatStats} />
           {technique}
         </div>
       </div>,
@@ -231,8 +231,8 @@ function overviewBlocks(t, vc, view, venueStats, technique) {
     view.hasVenueStats && (
       <VenueBreakdown key="venue" t={t} vc={vc} venueStats={venueStats} />
     ),
-    view.hasCourseStats && (
-      <CourseBreakdown key="course" vc={vc} courseStats={view.courseStats} />
+    view.hasBoatStats && (
+      <BoatBreakdown key="boat" vc={vc} boatStats={view.boatStats} />
     ),
   ];
 }
@@ -258,7 +258,7 @@ function techniqueBlocks(vc, view) {
     vc.vcGrade === "all" &&
     vc.vcStage === "all" &&
     view.hasVenueStats &&
-    view.hasCourseStats;
+    view.hasBoatStats;
   return { technique, pairedTechnique: paired ? technique : null };
 }
 
