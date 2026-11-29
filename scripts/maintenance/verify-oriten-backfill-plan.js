@@ -1,0 +1,124 @@
+// オリジナル展示の過去分（段1）の判断の純関数（scripts/lib/boatcast/oritenBackfillPlan.js）が、設計 oriten-backfill.md §4・§5 のとおりに決め、作る行が 212 の CHECK を通ることを守る
+// - 窓は JST 23:00〜05:30 だけ。今夜の始まりは日をまたいでも同じ 23:00。今夜の残りは 1夜の上限と1起動の上限の小さい方、数が整数でなければ throw
+// - 応答の扱い: 429・503・ブレーカーは今夜を止める、403 は retry、200 で形が違えば起動を止める、5xx・時間切れは error
+// - 台帳の行は全て同じ列。403 は3回目で failed、done は last_error が NULL
+// - kb_archive_extra の行: レースの行と艇の行を分け、一周・半周ラップは oriten_lap、計測不可は艇の行なし、2025-12-03 以降は throw
+// - マイグレーション 212 を流した PGlite に、作った行がそのまま入る（CHECK を通る）
+// - まるごと空の日は対象24件以上の日だけ数え、2日で止める。5xx の起動は3回続けば止める
+// 外部接続なし
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { PGlite } from "@electric-sql/pglite";
+import {
+  ORITEN_BACKFILL_POLICY as P,
+  buildKbExtraRows,
+  classifyResponse,
+  closeDay,
+  nextErrorStreak,
+  nextProgressRow,
+  nightWindow,
+  remainingBudget,
+} from "../lib/boatcast/oritenBackfillPlan.js";
+import { parseOritenText } from "../lib/boatcast/oritenParser.js";
+import { KB_LAST_DATE } from "../lib/kbArchiveBoundary.js";
+import { HALF, THREE, UNMEASURABLE } from "./verifyData/boatcast-job-fixtures.js";
+import { RACE_FACTS_MIGRATION_SQL } from "./verifyData/race-facts-migration-files.js";
+
+const at = (iso) => new Date(iso);
+
+test("窓は JST 23:00〜05:30、今夜の始まりは日をまたいでも同じ", () => {
+  assert.equal(nightWindow(at("2026-11-29T13:59:00Z")).inWindow, false); // 22:59
+  const late = nightWindow(at("2026-11-29T14:00:00Z")); // 23:00
+  const early = nightWindow(at("2026-11-29T20:29:00Z")); // 翌 05:29
+  assert.equal(late.inWindow, true);
+  assert.equal(late.nightStart, "2026-11-29T14:00:00.000Z");
+  assert.equal(early.nightStart, late.nightStart);
+  assert.equal(early.nightId, "2026-11-29");
+  assert.equal(nightWindow(at("2026-11-29T20:30:00Z")).inWindow, false); // 05:30
+});
+
+test("今夜の残り", () => {
+  assert.equal(remainingBudget(0), P.perRunLimit);
+  assert.equal(remainingBudget(P.nightlyCap - 10), 10);
+  assert.equal(remainingBudget(P.nightlyCap + 5), 0);
+  assert.throws(() => remainingBudget(undefined), /整数/);
+});
+
+test("応答の扱い", () => {
+  assert.equal(classifyResponse({ status: 429 }), "stop_night");
+  assert.equal(classifyResponse({ status: 503 }), "stop_night");
+  assert.equal(classifyResponse({ breakerOpen: true }), "stop_night");
+  assert.equal(classifyResponse({ status: 403 }), "retry");
+  assert.equal(classifyResponse({ status: 200, parsedStatus: "measured" }), "done");
+  assert.equal(classifyResponse({ status: 200, parsedStatus: "unmeasurable" }), "done");
+  assert.equal(classifyResponse({ status: 200, parsedStatus: "unrecognized" }), "stop_run");
+  assert.equal(classifyResponse({ status: 500 }), "error");
+  assert.equal(classifyResponse({ timedOut: true }), "error");
+});
+
+const NOW = "2026-11-29T15:00:00.000Z";
+test("台帳の行: 3回目で failed、列はそろう", () => {
+  const first = nextProgressRow(null, { raceId: "2024-03-11-24-01", decision: "retry", httpStatus: 403, nowIso: NOW });
+  const third = nextProgressRow({ attempts: 2 }, { raceId: "2024-03-11-24-01", decision: "retry", httpStatus: 403, nowIso: NOW });
+  const done = nextProgressRow({ attempts: 1 }, { raceId: "2024-03-11-24-01", decision: "done", httpStatus: 200, nowIso: NOW });
+  assert.equal(first.status, "retry");
+  assert.equal(third.status, "failed");
+  assert.equal(done.status, "done");
+  assert.equal(done.last_error, null);
+  assert.equal(first.target_date, "2024-03-11");
+  assert.deepEqual(Object.keys(first), Object.keys(done));
+  assert.throws(() => nextProgressRow(null, { raceId: "2024-03-11-24-01", decision: "stop_night", httpStatus: 429, nowIso: NOW }));
+});
+
+test("kb_archive_extra の行", () => {
+  const three = buildKbExtraRows(parseOritenText(THREE), { raceId: "2025-06-14-24-01", fetchedAt: NOW, kbLastDate: KB_LAST_DATE });
+  assert.equal(three.race.boat_number, 0);
+  assert.equal(three.boats.length, 6);
+  assert.ok(three.boats.every((b) => Object.keys(b).join() === Object.keys(three.boats[0]).join()));
+  assert.ok(three.boats.some((b) => b.oriten_lap !== null && b.oriten_turn !== null && b.oriten_straight !== null));
+  const half = buildKbExtraRows(parseOritenText(HALF), { raceId: "2025-06-14-01-01", fetchedAt: NOW, kbLastDate: KB_LAST_DATE });
+  assert.ok(half.race.item_labels.includes("半周ラップ"));
+  assert.ok(half.boats.some((b) => b.oriten_lap !== null));
+  const un = buildKbExtraRows(parseOritenText(UNMEASURABLE), { raceId: "2025-06-14-24-02", fetchedAt: NOW, kbLastDate: KB_LAST_DATE });
+  assert.equal(un.race.measure_status, 2);
+  assert.equal(un.boats.length, 0);
+  assert.throws(() => buildKbExtraRows(parseOritenText(THREE), { raceId: "2025-12-03-24-01", fetchedAt: NOW, kbLastDate: KB_LAST_DATE }), /kb の期間の外/);
+});
+
+let db;
+before(async () => {
+  db = await PGlite.create();
+  await db.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;");
+  await db.exec(`BEGIN; ${RACE_FACTS_MIGRATION_SQL}; COMMIT;`);
+});
+
+async function insert(table, rows) {
+  for (const row of rows) {
+    const cols = Object.keys(row);
+    await db.query(
+      `INSERT INTO public.${table} (${cols.join(",")}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(",")})`,
+      cols.map((c) => row[c]),
+    );
+  }
+}
+
+test("作った行は 212 の CHECK を通る", async () => {
+  const three = buildKbExtraRows(parseOritenText(THREE), { raceId: "2025-06-14-24-01", fetchedAt: NOW, kbLastDate: KB_LAST_DATE });
+  const un = buildKbExtraRows(parseOritenText(UNMEASURABLE), { raceId: "2025-06-14-24-02", fetchedAt: NOW, kbLastDate: KB_LAST_DATE });
+  await insert("kb_archive_extra", [three.race, ...three.boats, un.race]);
+  const { rows } = await db.query("SELECT count(*)::int AS n FROM public.kb_archive_extra");
+  assert.equal(rows[0].n, 8);
+  await insert("backfill_progress", [
+    nextProgressRow(null, { raceId: "2024-03-11-24-01", decision: "retry", httpStatus: 403, nowIso: NOW }),
+    nextProgressRow(null, { raceId: "2026-01-05-12-03", decision: "done", httpStatus: 200, nowIso: NOW }),
+  ]);
+});
+
+test("まるごと空の日と 5xx の続き", () => {
+  assert.deepEqual(closeDay(0, { targets: 10, ok: 0 }), { emptyDays: 0, stop: false });
+  assert.deepEqual(closeDay(0, { targets: 30, ok: 0 }), { emptyDays: 1, stop: false });
+  assert.deepEqual(closeDay(1, { targets: 30, ok: 0 }), { emptyDays: 2, stop: true });
+  assert.deepEqual(closeDay(1, { targets: 30, ok: 1 }), { emptyDays: 0, stop: false });
+  assert.deepEqual(nextErrorStreak(2, true), { errorStreak: 3, stop: true });
+  assert.deepEqual(nextErrorStreak(2, false), { errorStreak: 0, stop: false });
+});
