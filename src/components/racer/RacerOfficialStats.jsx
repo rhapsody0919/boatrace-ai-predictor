@@ -8,6 +8,7 @@ import { buildChartData, chartRates } from "./RacerOfficialStatsLogic";
 import { courseRowDir } from "../../pure/sixBoatCourseStats.js";
 import { toneOf } from "../../pure/compareBaseline.js";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "../race/TermHintButton";
 import "./RacerOfficialStats.css";
 
 /**
@@ -107,7 +108,8 @@ function CourseRateCell({ value, reliability }) {
 }
 
 // 全選手の同じコース（直近3期）と比べる（意味づけ 2026-11-26）。判定は出走表・枠別情報の6艇の表と同じ（courseRowDir）。
-// ▲緑・▼赤は偶然のぶれを超えたときだけ。「参考」（10〜29走）と基準の無いコースは色なし
+// 緑・赤（棒の色）は偶然のぶれを超えたときだけ。「参考」（10〜29走）と基準の無いコースは色なし。
+// 「▲全選手より高い」等の文字と ▲▼ は外した（plan.md §14、オーナー 2026-11-28）。比べる相手は「全選手 Y%」の値で出す
 function compareOf(c, national) {
   const avg = national?.[c.course]?.winRate ?? null;
   if (c.reliability === "none" || c.winRate === null || avg === null) return null;
@@ -117,8 +119,6 @@ function compareOf(c, national) {
   });
   return { avg, dir, tone: toneOf(dir, "high"), diff: c.winRate - avg };
 }
-
-const MARK_TEXT = { good: "▲全選手より高い", bad: "▼全選手より低い" };
 
 // 1着率の棒（0〜100%）に全選手の位置の縦線（型1・値の尺度。オーナー 2026-11-27 が「+28.6pt」の文字より選んだ）。値と全選手の値を並べる
 function CourseWinBars({ summary, national }) {
@@ -145,12 +145,6 @@ function CourseWinBars({ summary, national }) {
                 ? c.entries === 0 ? "進入なし" : `進入${c.entries}走`
                 : `1着率 ${pct(c.winRate)}${c.reliability === "reference" ? "（参考）" : ""}`}
               {cmp && `・全選手 ${cmp.avg.toFixed(1)}%`}
-              {cmp?.tone && (
-                <>
-                  {" "}
-                  <span className={`racer-official-winbar-mark ind-${cmp.tone}`}>{MARK_TEXT[cmp.tone]}</span>
-                </>
-              )}
             </span>
           </li>
         );
@@ -250,16 +244,14 @@ function CourseSection({ summary, courseBaseline }) {
             1着率（
             <span className="racer-official-winbar-sample" aria-hidden="true" />
             は全選手の同じコース・直近3期）
+            {/* 色の付け方の説明は「?」の中（plan.md §14） */}
+            <TermHintButton termKey="racerCourseWinVsAll" />
           </h4>
           <CourseWinBars summary={summary} national={national} />
         </>
       )}
-      {courseBaseline?.status === "error" ? (
+      {courseBaseline?.status === "error" && (
         <InlineFetchError onRetry={courseBaseline.reload} />
-      ) : (
-        <p className="racer-official-note">
-          全選手の同じコースの1着率（直近3期）と比べています。▲緑・▼赤は、走数から見て偶然のぶれでは説明しにくい差のときだけ付けます。
-        </p>
       )}
       <p className="racer-official-note">
         元の期:{" "}

@@ -3968,6 +3968,7 @@
   "listSeparator": ", ",
   "termHintLabel": "Show what this term means",
   "termHints": {
+    "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
     "exTopReading": "A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",
     "topStartReading": "A lane with a high top start rate but low win rate may \"get out first but fail to win.\"",
