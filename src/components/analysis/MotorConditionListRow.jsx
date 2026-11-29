@@ -4,6 +4,7 @@ import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import { formatPowerIndex, powerIndexTone } from "../../utils/smallSampleRate";
 import { motorRate3View } from "../../utils/motorFreshRate";
 import RateBar from "../common/RateBar";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
 import { POWER_INDEX_TONE_CLASS } from "./motorConditionView";
 import TermHintButton from "../race/TermHintButton";
@@ -330,8 +331,10 @@ export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onF
           {row.boat_number}
         </span>
       </td>
+      {/* 選手名の横に、出走表の級（A1〜B2）。ドリルダウンの使用履歴と同じバッジ */}
       <td translate="no">
-        {row.player_name?.replace(/\s+/g, "")}
+        {row.player_name?.replace(/\s+/g, "")}{" "}
+        <RacerGradeBadge grade={row.grade} />
       </td>
       <MotorNumCell row={row} currentParts={currentParts} partsBoat={partsBoat} setPartsBoat={setPartsBoat} />
       <RateBarCell row={row} i={i} view={view} explainBoat={explainBoat} setExplainBoat={setExplainBoat} />
