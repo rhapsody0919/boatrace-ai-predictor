@@ -9,6 +9,7 @@ import { trackEvent } from "../../utils/analytics";
 import { isAnalogyFinderEnabled } from "../../config/featureFlags";
 import { GRADE_CONFIG } from "../../constants/gradeConfig";
 import BoatBadge from "../race/BoatBadge";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 
 /** 今節の1走の札の文字（レース詳細の今節タブと同じ: 着順、欠場、公式の記号、着外） */
 function useFinishLabel() {
@@ -230,7 +231,7 @@ function RunRow({ row, state, extra, info, seriesDay, raceStage }) {
         <span className="favorite-runs__name" translate="no">
           {displayRacerName(row.name)}
         </span>
-        {row.grade && <span className="favorite-runs__class">{row.grade}</span>}
+        <RacerGradeBadge grade={row.grade} />
       </div>
       <RunInfo row={row} info={info} seriesDay={seriesDay} />
       <RunLinks links={links} state={state} t={t} />

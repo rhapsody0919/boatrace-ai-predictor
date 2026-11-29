@@ -99,11 +99,6 @@
   font-weight: var(--font-weight-bold);
 }
 
-.favorite-runs__class {
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-}
-
 /* 今節の着順と成績の一言。読み込み中も1行分の高さを取る（CLS を出さない） */
 .favorite-runs__meet {
   grid-area: meet;
