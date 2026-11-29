@@ -7,11 +7,8 @@
  *   - 級が無い選手は札を出さない
  *   - 級を素の字（.favorite-runs__class）で出さない
  */
-import i18next from "i18next";
-import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
 import { registerJsxPageStubs } from "./verifyData/jsx-page-stubs.js";
-import ja from "../../src/locales/ja/common.json" with { type: "json" };
 
 let failed = 0;
 const check = (label, ok) => {
@@ -19,14 +16,7 @@ const check = (label, ok) => {
   if (!ok) failed += 1;
 };
 
-await i18next.use(initReactI18next).init({
-  lng: "ja",
-  resources: { ja: { common: ja } },
-  defaultNS: "common",
-  ns: ["common"],
-  interpolation: { escapeValue: false },
-  react: { useSuspense: false },
-});
+// 訳は読まない（t は鍵を返す。級の札は訳に依らない）
 // 言語の設定（languages.js）が読む記事の表は import.meta.glob を使うので、写しに差し替える
 registerJsxPageStubs();
 // 先に部品を1つ描いて .jsx を読む仕組みを登録する（RunRow は Router の中で描く）
