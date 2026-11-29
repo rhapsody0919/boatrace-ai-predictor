@@ -5,11 +5,22 @@
  * 守ること（オーナー 2026-11-29「モータータブの選手名のところに級がないので付け足して」）:
  *   - 一覧の行の選手名のセルに、その行の級のバッジ（RacerGradeBadge、racer-grade-<級>）を出す
  *   - 級が無い行（null）にはバッジを出さず、選手名だけ
- *   - 一覧の行の取得（fetchMotorEntryRows）が race_entries の grade を読み、キャッシュの版を上げている
- *     （級の無い旧版のキャッシュを最長7日読まない）
+ *   - 一覧の行の取得（getRaceMotorBreakdown）が race_entries の grade を読み、行に級を載せる
+ *     （偽の DB は select で頼んだ列だけ返すので、grade を頼まなければ級が落ちる）
  */
-import { readFileSync } from "node:fs";
-import { drawMotor } from "./verifyData/motor-tab-readability-render.js";
+import {
+  createFakeSupabase,
+  installLocalStorage,
+  registerFakeServiceSupabase,
+  setFakeSupabase,
+} from "./verifyData/fakeServiceSupabase.js";
+
+// サービス層（src/services）を import する前に、supabaseClient を偽へ差し替える
+registerFakeServiceSupabase();
+installLocalStorage();
+// 描く道具（renderJsx）は後から自分の module hooks を登録するので、その前にサービス層を読み込んで偽を掴ませる
+const { getRaceMotorBreakdown } = await import("../../src/services/motorQueries3.js");
+const { drawMotor } = await import("./verifyData/motor-tab-readability-render.js");
 
 let failed = 0;
 const check = (label, ok) => {
@@ -67,13 +78,22 @@ check(
   cells[4].badge === null && cells[4].text === "中村優",
 );
 
-const src = readFileSync(new URL("../../src/services/motorQueries3.js", import.meta.url), "utf8");
-const fetchRows = src.slice(src.indexOf("async function fetchMotorEntryRows"));
-const select = fetchRows.slice(0, fetchRows.indexOf(".eq("));
+// 取得: 出走表（race_entries）の行から一覧の行を作る。会場を渡さない形は出走表の行をそのまま返す
+const entries = GRADES.map((grade, i) => ({
+  race_id: "2026-11-20-02-06",
+  boat_number: i + 1,
+  player_name: NAMES[i],
+  grade,
+  racer_id: 4000 + i,
+  motor_number: 10 + i,
+  motor_2rate: 30,
+  motor_3rate: 45,
+}));
+setFakeSupabase(createFakeSupabase({ race_entries: entries }, { project: true }));
+const { rows } = await getRaceMotorBreakdown("2026-11-20-02-06");
 check(
-  "一覧の行の取得が race_entries の grade を読み、キャッシュの版が v12 以上",
-  /\bgrade\b/.test(select) &&
-    Number(src.match(/race-motor-breakdown-v(\d+)-/)?.[1]) >= 12,
+  "一覧の行の取得が race_entries の grade を読み、行に級を載せる",
+  rows.length === 6 && rows.every((r, i) => r.grade === GRADES[i]),
 );
 
 if (failed) {
