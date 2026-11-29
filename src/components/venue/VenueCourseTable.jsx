@@ -18,6 +18,12 @@ function scaleMax(rows) {
   );
 }
 
+// 符号つきの差（+3.8・−1.2）。小数1桁は表の率と同じ
+function signedDiff(diff) {
+  const v = Math.abs(diff).toFixed(1);
+  return diff > 0 ? `+${v}` : diff < 0 ? `−${v}` : `±${v}`;
+}
+
 function CourseBar({ t, row, max }) {
   const tone = { higher: "good", lower: "bad" }[row.dir] ?? "plain";
   return (
@@ -81,6 +87,12 @@ export default function VenueCourseTable({ t, rows }) {
                 {row.nationalRate == null
                   ? "—"
                   : `${formatRate(row.nationalRate)}%`}
+                {/* ▲▼ の代わりに全国との符号つきの差（plan.md §14）。色の付く行だけ（visual-designer 11/29） */}
+                {row.dir && row.nationalRate != null && (
+                  <small className={`venue-course-table__diff venue-course-table__diff--${row.dir}`}>
+                    {signedDiff(row.rate - row.nationalRate)}
+                  </small>
+                )}
               </td>
               <td>{formatCount(row.wins)}</td>
             </tr>
