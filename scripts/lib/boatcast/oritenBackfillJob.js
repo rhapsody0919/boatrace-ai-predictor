@@ -62,11 +62,31 @@ async function canaryProblem(env) {
   return null;
 }
 
+/**
+ * 朝に知らせる物（last_report.alerts。監視の jobReportAlerts が読む）。cursor から毎回作るので、同じ夜の後の起動が
+ * last_report を上書きしても消えない。自分で off にした後は起動しないので、そのときの alerts が残る（監視は off でも selfStopped を読む）
+ */
+function alertsOf(env, extra) {
+  const { cursor, win } = env;
+  const day = 24 * 3600000;
+  const at = (ms) => new Date(env.ctx.now().getTime() + ms).toISOString();
+  const alerts = [];
+  if (extra.selfStopped) alerts.push({ key: "self_stopped", text: `過去分の取り込みが自分を off にしました（再開はオーナー）: ${extra.selfStopped}`, until: at(3 * day) });
+  if (cursor.stoppedNight && cursor.stoppedNight === win.nightId) {
+    alerts.push({ key: "stopped_night", text: `過去分の取り込みを ${cursor.stoppedNight} の夜は止めました（${cursor.stopReason ?? "429・503・ブレーカー"}）。定時のオリジナル展示の1起動の上限が24時間半分になりえます`, until: at(day / 2) });
+  }
+  if (cursor.pausedVenues?.length) alerts.push({ key: "paused_venues", text: `過去分の取り込みで休ませている会場: ${cursor.pausedVenues.join(",")}（続けて全部 403。再開は cursor から消す）`, until: at(day) });
+  return alerts;
+}
+
 function result(env, run, extra = {}) {
   return {
     rowsWritten: run?.rowsWritten ?? 0,
     rowsParsed: run?.done ?? 0,
-    report: { ...(run ?? {}), date: env.cursor.date, pausedVenues: env.cursor.pausedVenues, oldestProbe: env.cursor.oldestProbe, ...extra },
+    report: {
+      ...(run ?? {}), date: env.cursor.date, pausedVenues: env.cursor.pausedVenues, oldestProbe: env.cursor.oldestProbe, ...extra,
+      alerts: alertsOf(env, extra),
+    },
     cursor: env.cursor,
   };
 }
@@ -192,14 +212,14 @@ async function shadowV0(env) {
     return { ...off, report: { ...off.report, ...report } };
   }
   if (out.stop === "error") return finish(env, run, { stop: "error", detail: out.detail });
-  if (out.stop === "stop_night") env.cursor.stoppedNight = env.win.nightId;
+  if (out.stop === "stop_night") Object.assign(env.cursor, { stoppedNight: env.win.nightId, stopReason: out.detail });
   return result(env, run, { ...report, stop: out.stop ?? null });
 }
 
 /** 止めの判断から返り値を作る */
 async function finish(env, run, stop) {
   if (stop?.off) return selfOff(env, run, stop.off);
-  if (stop?.stop === "stop_night") env.cursor.stoppedNight = env.win.nightId;
+  if (stop?.stop === "stop_night") Object.assign(env.cursor, { stoppedNight: env.win.nightId, stopReason: stop.detail });
   if (stop?.stop !== "error") return result(env, run, { stop: stop?.stop ?? null });
   if (plan.shouldStopOnError(env.ctx.state?.consecutive_failures)) {
     return selfOff(env, run, `取得の異常（5xx・時間切れ・形の違う本文）の起動が${P.errorStreakToStop}回続きました: ${stop.detail}`);
