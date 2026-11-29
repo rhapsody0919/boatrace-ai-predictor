@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import BoatBadge from "./BoatBadge";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import CompareBar from "../dataDisplay/CompareBar";
 import { courseRowDir } from "../../pure/sixBoatCourseStats.js";
 
@@ -90,7 +91,7 @@ export default function SixBoatCourseTableRow({
       <th scope="row">
         <BoatBadge n={row.boat} size="xs" />{" "}
         <span translate="no">{player?.name?.replace(/\s+/g, "")}</span>
-        <small>{player?.grade}</small>
+        <RacerGradeBadge grade={player?.grade} />
       </th>
       {pending ? (
         <PendingCell reliability={row.reliability} text={text} />
