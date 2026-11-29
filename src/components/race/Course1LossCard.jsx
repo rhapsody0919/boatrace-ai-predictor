@@ -6,6 +6,7 @@
  */
 import { useTranslation } from "react-i18next";
 import BoatBadge from "./BoatBadge";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { buildCourse1LossBreakdown } from "../../pure/courseGridStats.js";
 import { getDaysAgoJST } from "../../utils/dateUtils";
 import { RACE_PAGE_FROM } from "../../utils/analogySimilarDisplay";
@@ -69,9 +70,7 @@ export default function Course1LossCard({ player, records, now, sixBoatPeriod })
         <span className="course1-loss-name" translate="no">
           {player.name?.replace(/\s+/g, "")}
         </span>
-        {player.grade && (
-          <span className="course1-loss-grade">{player.grade}</span>
-        )}
+        <RacerGradeBadge grade={player.grade} />
       </p>
       {body()}
     </section>

@@ -7,6 +7,7 @@
  */
 import { useTranslation } from "react-i18next";
 import BoatBadge from "./BoatBadge";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { buildNigashiBreakdown } from "../../pure/nigashiStats.js";
 import { useNigashiBaseline } from "../../hooks/useNigashiBaseline";
 import { getDaysAgoJST } from "../../utils/dateUtils";
@@ -91,9 +92,7 @@ export default function NigashiCard({ player, records, now }) {
         <span className="course1-loss-name" translate="no">
           {player.name?.replace(/\s+/g, "")}
         </span>
-        {player.grade && (
-          <span className="course1-loss-grade">{player.grade}</span>
-        )}
+        <RacerGradeBadge grade={player.grade} />
       </p>
       {body()}
     </section>
