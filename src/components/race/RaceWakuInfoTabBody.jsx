@@ -2,6 +2,7 @@ import { recordsBeforeRace } from "../../pure/basicInfoStats.js";
 import BoatBadge from "./BoatBadge";
 import SixBoatCourseTable from "./SixBoatCourseTable";
 import RaceStConsiderationCard from "./RaceStConsiderationCard";
+import WakuRecentRunsSixBoats from "./WakuRecentRunsSixBoats";
 import { deriveCellView, periodAnchorOf } from "./RaceWakuInfoTabData";
 import { BoatChipRow, LowerCards } from "./RaceWakuInfoTabCards";
 import { CourseGridCard } from "./RaceWakuInfoTabGrid";
@@ -37,6 +38,40 @@ function DetailCard({ t, players, selectedPlayer, onFocusBoat, children }) {
       />
       {children}
     </section>
+  );
+}
+
+// 2列の下のカード。6艇の枠のコースでの直近10走（R-33。1艇ずつ押す帯を6艇並べて比べる）と ST考察
+function MiddleCards({
+  players,
+  scopedBefore,
+  venueCode,
+  periodAnchor,
+  baseline,
+  flyingRowByBoat,
+  currentMeetFlyingBoats,
+}) {
+  return (
+    <>
+      <WakuRecentRunsSixBoats
+        players={players}
+        scopedBefore={scopedBefore}
+        venueCode={venueCode}
+        periodAnchor={periodAnchor}
+      />
+      {/* ST考察（FR-1）。6艇分を並べるため選択中の選手に依存しない。
+          今日の進入コースはレース前には確定しないため、枠なり進入を想定して
+          艇番をそのままコースとして使う（日和のST考察も1号艇の抜出率が「-」で
+          あることからコース別＝枠なり進入想定の集計と判断した。spec.md FR-1） */}
+      <RaceStConsiderationCard
+        players={players}
+        scopedByRacer={scopedBefore}
+        baseline={baseline}
+        entryCourseOf={(p) => p.number}
+        flyingRowByBoat={flyingRowByBoat}
+        currentMeetFlyingBoats={currentMeetFlyingBoats}
+      />
+    </>
   );
 }
 
@@ -113,15 +148,12 @@ export default function RaceWakuInfoTabBody({
         </DetailCard>
       </div>
 
-      {/* ST考察（FR-1）。6艇分を並べるため選択中の選手に依存しない。
-          今日の進入コースはレース前には確定しないため、枠なり進入を想定して
-          艇番をそのままコースとして使う（日和のST考察も1号艇の抜出率が「-」で
-          あることからコース別＝枠なり進入想定の集計と判断した。spec.md FR-1） */}
-      <RaceStConsiderationCard
+      <MiddleCards
         players={sortedPlayers}
-        scopedByRacer={scopedBefore}
+        scopedBefore={scopedBefore}
+        venueCode={venueCode}
+        periodAnchor={periodAnchor}
         baseline={baseline}
-        entryCourseOf={(p) => p.number}
         flyingRowByBoat={flyingRowByBoat}
         currentMeetFlyingBoats={currentMeetFlyingBoats}
       />

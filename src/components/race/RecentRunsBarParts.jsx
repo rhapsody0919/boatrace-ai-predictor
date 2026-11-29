@@ -36,6 +36,21 @@ const finishLabelOf = (t, r) => {
   return key ? t(`dataTable.prevMark.${key}`) : t("wakuInfo.outOfPlace");
 };
 
+// 着順だけの升（6艇の直近10走の図 WakuRecentRunsSixBoats、R-33）。色と表記は帯のタイルと同じ
+export function RecentRunsRankCell({ r, className, ...rest }) {
+  const { t } = useTranslation();
+  const rank = finishPositionOf(r);
+  return (
+    <button
+      type="button"
+      className={`${className} ${rankClass(rank)}`}
+      {...rest}
+    >
+      {rank ?? finishLabelOf(t, r)}
+    </button>
+  );
+}
+
 export function RecentRunsTile({ r, isSelected, onSelect }) {
   const { t } = useTranslation();
   const rank = finishPositionOf(r);
@@ -52,9 +67,7 @@ export function RecentRunsTile({ r, isSelected, onSelect }) {
       <span className="rrb-date">{monthDay(r.raceId)}</span>
       <span
         className="rrb-course"
-        style={
-          course ? { background: color.bg, color: color.text } : undefined
-        }
+        style={course ? { background: color.bg, color: color.text } : undefined}
       >
         {course ?? "—"}
       </span>
