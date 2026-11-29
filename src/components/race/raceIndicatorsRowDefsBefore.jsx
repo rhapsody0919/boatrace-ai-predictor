@@ -240,6 +240,7 @@ export function buildStatsRows(c) {
   );
   return [
     {
+      // 中身は艇番（枠番）の1着率。key・訳のキー courseRate は AI コピー・模型の特徴量・verify と共有の名前なので変えない
       key: "courseRate",
       label: t("dataTable.rowCourseRate"),
       shortLabel: t("review.cols.courseRate"),

@@ -16,6 +16,9 @@ export { TECHNIQUE_NAMES };
  * 低く見えるレースがあった（BOA-724 ファン評価3周目）。決まり手の食い違いは「（実際: 抜き）」で
  * 示すので（techniqueDiffers）、候補はAIが実際に一番に推した形のまま出す
  *
+ * winnerCourse は保存の名前（predictions.feature_contributions.turnPrediction）のままで、中身は艇番（進入コースではない）。
+ * 保存側の名前は出ている古い版と両立させるため変えない
+ *
  * @param {Array<{winnerCourse: number, technique: string, probability: number}>} patterns 確率の高い順
  * @param {number} winner 1着の艇番
  * @returns {object|null}
