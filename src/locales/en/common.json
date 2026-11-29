@@ -3029,11 +3029,14 @@
       "summary": "Top start results over the past 90 days",
       "topStartRate": "Top start rate",
       "winWhenTopStart": "Win rate after top start",
+      "countOf": "{{num}} / {{den}}",
+      "evenLine": "If all six lanes were equal, the top start rate would be 16.7% for each (dotted line)",
       "participationsHeader": "Races",
       "topStartCountHeader": "Top starts",
       "topStartRateHeader": "Top start rate (%)",
       "winWhenTopStartHeader": "Win rate after top start (%)",
       "note": "💡 A top start means recording the fastest start timing in that race (excluding flying starts). A lane with a high top start rate but low win rate may \"get out first but fail to win.\"",
+      "noteDef": "💡 A top start means recording the fastest start timing in that race (excluding flying starts).",
       "empty": "No top start data found"
     },
     "motor": {
@@ -3944,6 +3947,7 @@
   "termHintLabel": "Show what this term means",
   "termHints": {
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
+    "topStartReading": "A lane with a high top start rate but low win rate may \"get out first but fail to win.\"",
     "inCautionMargin": "Margin for each level's share (how much it can move by chance): {{margins}}. The margin assumes each race is independent. Races cluster by day and venue, so the real margin is a little wider.",
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",
     "winRate": "The racer's national win rate, the figure used for class ratings. Higher means a stronger racer",
