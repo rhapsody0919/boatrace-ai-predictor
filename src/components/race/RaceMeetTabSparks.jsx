@@ -9,7 +9,6 @@ import { meetStVerdictTone } from "../../pure/basicInfoStats.js";
 import { trendScaleOf } from "../../pure/trendMetricScale.js";
 import { dayTicksOf, pointOf } from "./meetTrendPoints";
 import TrendChart from "./basic-info/TrendChart";
-import TrendGainFill from "./basic-info/TrendGainFill";
 import TermHintButton from "./TermHintButton";
 import "./basic-info/TrendChart.css";
 
@@ -77,7 +76,7 @@ function selectedSeries(m, trendKey) {
   );
 }
 
-// 基準の破線。refOf(点) が null の所で切る。何の線かの札は右端の札の列に置き（注記を読まずに分かるように）、
+// 基準の破線。refOf(点) が null の所で切る。速い側の塗りは付けない（§14「色は偶然の幅を超えた所だけ」、オーナー 2026-11-29）。何の線かの札は右端の札の列に置き（注記を読まずに分かるように）、
 // 前走の札と近いときは上下にずらす
 function RefLine({ sel, x, y, W, pad, refOf, refLabel }) {
   const runs = [[]];
@@ -95,13 +94,6 @@ function RefLine({ sel, x, y, W, pad, refOf, refLabel }) {
   const near = Math.abs(ry - ey) < 14;
   return (
     <g className="rmt-spark-refs">
-      <TrendGainFill
-        sel={sel}
-        x={x}
-        y={y}
-        refOf={refOf}
-        className="rmt-spark-gain"
-      />
       {lines.map((pts) => (
         <polyline
           key={pts[0].join()}
