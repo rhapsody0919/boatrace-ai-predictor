@@ -62,7 +62,7 @@ export default function TechniqueShareBars({
 }) {
   return (
     // 1行1艇の棒は PC でも 720px まで（間延びさせない）。目盛りは375px でも全部出す（interval={0}。右の余白で 100% を枠に触れさせない）
-    <div className="wt-share-bars">
+    <div className="wt-share-bars" style={{ maxWidth: 720 }}>
       <ResponsiveContainer width="100%" height={chartData.length * 40 + 70}>
         <BarChart
           data={chartData}
