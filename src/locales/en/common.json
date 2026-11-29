@@ -3016,11 +3016,13 @@
       "summary": "Exhibition time results over the past 90 days",
       "fastestRate": "Fastest exhibition rate",
       "winWhenFastest": "Win rate when fastest",
+      "evenLine": "If all six lanes were equal, each would post the fastest exhibition time in 16.7% of races (dotted line)",
       "participationsHeader": "Races",
       "fastestCountHeader": "Times fastest",
       "fastestRateHeader": "Fastest rate (%)",
       "winWhenFastestHeader": "Win rate when fastest (%)",
       "note": "💡 \"Fastest exhibition\" means recording the fastest exhibition time in that race (the time over a 150 m section on the 2nd lap of the pre-race lap-course run, excluding ties). A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",
+      "noteDef": "💡 \"Fastest exhibition\" means recording the fastest exhibition time in that race (the time over a 150 m section on the 2nd lap of the pre-race lap-course run, excluding ties).",
       "empty": "No exhibition time data found"
     },
     "topStart": {
@@ -3950,6 +3952,7 @@
   "termHintLabel": "Show what this term means",
   "termHints": {
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
+    "exTopReading": "A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",
     "topStartReading": "A lane with a high top start rate but low win rate may \"get out first but fail to win.\"",
     "inCautionMargin": "Margin for each level's share (how much it can move by chance): {{margins}}. The margin assumes each race is independent. Races cluster by day and venue, so the real margin is a little wider.",
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",

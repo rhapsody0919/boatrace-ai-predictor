@@ -2,21 +2,15 @@
  * ExhibitionTimeTopChart - 展示タイム最速艇の1着転換率分析（BOA-160）
  * 会場別・枠番別に「そのレースで展示タイムが最速だった確率」と
  * 「展示タイム最速時に実際に1着になれた確率」を可視化する
+ * 2つの率は母数が違う（参加した走／最速の回数）ので、トップスタート（T-25）と同じく2つの横棒に分ける。
+ * 最速率には「6枠が同じなら 16.7%」の線、値の横に母数。件数の表は畳む（G4 T-26、plan.md §14）
  */
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
-import BandWrapAxisTick from "../BandWrapAxisTick";
 import { getExhibitionTimeTopStats } from "../../services/venueQueries3.js";
+import BoatBadge from "../race/BoatBadge";
+import RateBars from "./RateBars";
+import TermHintButton from "../race/TermHintButton";
 import "./WinningTechniqueChart.css";
 
 const VENUES = [
@@ -149,42 +143,43 @@ function ExTopSummary({ venueLabel, data, t }) {
   );
 }
 
-function ExTopBarChart({ chartData, t }) {
+// 6枠が同じ速さなら展示タイム最速は 1/6
+const EVEN_SHARE_PCT = 100 / 6;
+
+function ExTopBars({ rows, t }) {
+  const badge = (n) => <BoatBadge n={n} size="sm" />;
+  const fastRows = rows.map((r) => ({
+    key: r.boat_number,
+    label: badge(r.boat_number),
+    pct: r.fastest_rate,
+    num: r.fastest_count,
+    den: r.race_count,
+  }));
+  const winRows = rows.map((r) => ({
+    key: r.boat_number,
+    label: badge(r.boat_number),
+    pct: r.win_rate_when_fastest,
+    num: r.win_count_when_fastest,
+    den: r.fastest_count,
+  }));
+  const countLabel = (r) => t("analysis.topStart.countOf", { num: r.num, den: r.den });
   return (
-    <ResponsiveContainer width="100%" height={360}>
-      <BarChart
-        data={chartData}
-        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis
-          dataKey="boat_number"
-          interval={0}
-          tick={(props) => <BandWrapAxisTick {...props} fontSize={11} />}
-        />
-        <YAxis
-          label={{
-            value: t("analysis.probabilityYAxis"),
-            angle: -90,
-            position: "insideLeft",
-          }}
-          domain={[0, 100]}
-          ticks={[0, 20, 40, 60, 80, 100]}
-        />
-        <Tooltip formatter={(value) => `${value.toFixed(1)}%`} />
-        <Legend />
-        <Bar
-          dataKey="fastest_rate"
-          name={t("analysis.exTop.fastestRate")}
-          fill="var(--brand-accent-primary)"
-        />
-        <Bar
-          dataKey="win_when_fastest"
-          name={t("analysis.exTop.winWhenFastest")}
-          fill="var(--brand-accent-secondary)"
-        />
-      </BarChart>
-    </ResponsiveContainer>
+    <div className="rb-pair">
+      <RateBars
+        title={t("analysis.exTop.fastestRate")}
+        rows={fastRows}
+        refPct={EVEN_SHARE_PCT}
+        refLabel={t("analysis.exTop.evenLine")}
+        countLabel={countLabel}
+        scaleMax={50}
+      />
+      <RateBars
+        title={t("analysis.exTop.winWhenFastest")}
+        rows={winRows}
+        countLabel={countLabel}
+        scaleMax={100}
+      />
+    </div>
   );
 }
 
@@ -230,14 +225,9 @@ function ExTopContent({ data, selectedVenue, setSelectedVenue, t }) {
   const venueName = VENUES.find((v) => v.code === selectedVenue)?.name;
   const venueLabel = t(`venues.${parseInt(selectedVenue, 10)}`, venueName);
 
-  const chartData = [1, 2, 3, 4, 5, 6]
+  const rows = [1, 2, 3, 4, 5, 6]
     .map((boatNumber) => data.find((row) => row.boat_number === boatNumber))
-    .filter(Boolean)
-    .map((row) => ({
-      boat_number: t("analysis.boatN", { n: row.boat_number }),
-      fastest_rate: row.fastest_rate,
-      win_when_fastest: row.win_rate_when_fastest,
-    }));
+    .filter(Boolean);
 
   return (
     <div className="winning-technique-container">
@@ -252,11 +242,18 @@ function ExTopContent({ data, selectedVenue, setSelectedVenue, t }) {
 
       {venueName && <ExTopSummary venueLabel={venueLabel} data={data} t={t} />}
 
-      <ExTopBarChart chartData={chartData} t={t} />
+      <ExTopBars rows={rows} t={t} />
 
-      <ExTopTable data={data} t={t} />
+      <p className="table-note">
+        {t("analysis.exTop.noteDef")}
+        {/* 読み方（「展示は速いが本番で勝ちきれない」傾向）は画面に書かず「?」へ（plan.md §14） */}
+        <TermHintButton termKey="exTopReading" />
+      </p>
 
-      <p className="table-note">{t("analysis.exTop.note")}</p>
+      <details className="wt-table-details">
+        <summary>{t("analysis.wt.tableToggle", { rows: rows.length })}</summary>
+        <ExTopTable data={data} t={t} />
+      </details>
     </div>
   );
 }
