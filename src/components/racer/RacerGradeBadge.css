@@ -1,39 +1,42 @@
-/* 選手級別バッジ（RacerTable・RacerCompactRowで共用）。
-   レースのグレード（--color-grade-sg等）とは意味が異なるため転用せず、
-   選手級別用の配色を新規に定義する（docs/design/racer-search-and-list/screens.md参照） */
+/* 選手級別バッジ（サイト全体で共用する部品）。
+   レースのグレード（--color-grade-sg等）とは意味が異なるため転用しない。
+   見た目はオーナー承認（2026-11-29「級の札の見た目はそれで良い」）: A級は金・B級は灰、塗るのは A1 だけ。
+   A1 → A2 → B1 → B2 の順に弱くなる。色は意味トークンだけで書き、ダークでは同じ変数が切り替わる
+   （生の灰 --color-gray-* はダークで白い札になるので使わない） */
 
 .racer-grade-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 2.4rem;
-  padding: 0.15rem 0.4rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 1px 0.3rem;
+  line-height: 1.25;
   border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
 }
 
+/* 枠は box-shadow の内側の線で描き、級によって札の幅・高さが変わらないようにする */
 .racer-grade-a1 {
-  background: color-mix(in srgb, var(--brand-accent-primary) 14%, transparent);
-  color: var(--brand-accent-primary);
-  border: var(--border-width-1) solid
-    color-mix(in srgb, var(--brand-accent-primary) 45%, transparent);
+  background: var(--brand-accent-primary);
+  color: var(--surface-page);
 }
 
 .racer-grade-a2 {
-  background: var(--color-gray-200);
-  color: var(--color-gray-700);
+  color: var(--brand-accent-primary);
+  box-shadow: inset 0 0 0 var(--border-width-1) var(--brand-accent-primary);
 }
 
 .racer-grade-b1 {
-  background: var(--color-gray-100);
-  color: var(--color-gray-600);
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  box-shadow: inset 0 0 0 var(--border-width-1) var(--text-secondary);
 }
 
-/* gray-500 on gray-100 は 4.34:1 で WCAG AA（4.5:1）に届かない（e2e-live 44656826624 の /racers）。
-   B1 と見分けるため、地を一段明るくし枠で囲む（gray-600 on gray-50 は 7.24:1） */
 .racer-grade-b2 {
-  background: var(--color-gray-50);
-  color: var(--color-gray-600);
-  border: var(--border-width-1) solid var(--color-gray-200);
+  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 var(--border-width-1)
+    color-mix(in srgb, var(--text-secondary) 40%, transparent);
 }
