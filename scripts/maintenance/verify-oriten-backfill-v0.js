@@ -8,12 +8,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { V0_POLICY, kbSampleDates, pickSpread, runV0, v0Verdict } from "../lib/boatcast/oritenBackfillV0.js";
-import { computeOritenHash } from "../lib/boatcast/oritenRows.js";
 import { parseOritenText } from "../lib/boatcast/oritenParser.js";
 import { THREE } from "./verifyData/oriten-backfill-fixtures.js";
 
-const HASH = computeOritenHash(parseOritenText(THREE));
-const VERSION = parseOritenText(THREE).parserVersion;
+// 多摩川1R の写しの、今の解析と computeOritenHash の値（固定。解析・ハッシュが変われば (a) の一致が崩れて落ちる）
+const HASH = "738244c0f80f1b832aeb0b0c231b9fb756cf1c55cfdd150609627f477847c26b";
+const VERSION = "boatcast-oriten-1";
 
 // ジョブ（oritenBackfillJob.js）の env と同じ形を作り、runV0 を直に呼ぶ（ジョブの live の道はこの verify では見ない）
 function harness({ stored = {}, targets = {}, status = () => 200, cursor = {}, canary = null } = {}) {
