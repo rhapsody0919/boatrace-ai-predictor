@@ -165,9 +165,8 @@
   flex-shrink: 0;
 }
 
-.sherlock-grade {
-  color: var(--text-secondary);
-  font-size: 0.7rem;
+/* 級は共通の札（RacerGradeBadge）。名前との間をあける */
+.sherlock-player .racer-grade-badge {
   margin-left: 0.25rem;
 }
 
