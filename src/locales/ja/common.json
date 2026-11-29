@@ -141,6 +141,8 @@
     "sectionTitle": "{{venue}}のコース別成績と特徴（直近1年）",
     "period": "{{from}}〜{{to}}・{{races}}レース（全国{{nationalRaces}}レース）",
     "courseColumn": "進入コース",
+    "courseHigher": "全国より出やすい（偶然のぶれを超える差）",
+    "courseLower": "全国より出にくい（偶然のぶれを超える差）",
     "winRateColumn": "1着率",
     "winsColumn": "1着の回数",
     "waterTitle": "水面",

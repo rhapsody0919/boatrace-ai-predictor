@@ -141,6 +141,8 @@
     "sectionTitle": "{{venue}}各進場道次成績與特徵（近1年）",
     "period": "{{from}}〜{{to}}，{{races}}場（全國{{nationalRaces}}場）",
     "courseColumn": "進場道次",
+    "courseHigher": "比全國多（超過偶然波動的差距）",
+    "courseLower": "比全國少（超過偶然波動的差距）",
     "winRateColumn": "第1名率",
     "winsColumn": "第1名次數",
     "waterTitle": "水面",

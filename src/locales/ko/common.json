@@ -141,6 +141,8 @@
     "sectionTitle": "{{venue}}의 진입 코스별 성적과 특징 (최근 1년)",
     "period": "{{from}}~{{to}} · {{races}}경주 (전국 {{nationalRaces}}경주)",
     "courseColumn": "진입 코스",
+    "courseHigher": "전국보다 많음(우연한 흔들림을 넘는 차이)",
+    "courseLower": "전국보다 적음(우연한 흔들림을 넘는 차이)",
     "winRateColumn": "1착률",
     "winsColumn": "1착 횟수",
     "waterTitle": "수면",

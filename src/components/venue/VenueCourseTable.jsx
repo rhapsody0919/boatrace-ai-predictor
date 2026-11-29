@@ -18,7 +18,7 @@ function scaleMax(rows) {
   );
 }
 
-function CourseBar({ row, max }) {
+function CourseBar({ t, row, max }) {
   const tone = { higher: "good", lower: "bad" }[row.dir] ?? "plain";
   return (
     <span
@@ -37,6 +37,16 @@ function CourseBar({ row, max }) {
           />
         )}
       </span>
+      {/* 向きと「偶然を超えた」は見た目では色だけ（文字の判定は外した、plan.md §14）。読み上げでは文で補う（WCAG 1.4.1） */}
+      {row.dir && (
+        <span className="venue-course-bar__sr">
+          {t(
+            row.dir === "higher"
+              ? "venueCharacteristics.courseHigher"
+              : "venueCharacteristics.courseLower",
+          )}
+        </span>
+      )}
     </span>
   );
 }
@@ -65,7 +75,7 @@ export default function VenueCourseTable({ t, rows }) {
               </th>
               <td className="venue-course-table__own">
                 {formatRate(row.rate)}%
-                <CourseBar row={row} max={max} />
+                <CourseBar t={t} row={row} max={max} />
               </td>
               <td>
                 {row.nationalRate == null

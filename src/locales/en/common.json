@@ -143,6 +143,8 @@
     "sectionTitle": "{{venue}}: results by starting course and features (last 12 months)",
     "period": "{{from}}–{{to}} · {{races}} races (national: {{nationalRaces}} races)",
     "courseColumn": "Starting course",
+    "courseHigher": "More than national (beyond chance)",
+    "courseLower": "Less than national (beyond chance)",
     "winRateColumn": "1st-place rate",
     "winsColumn": "1st places",
     "waterTitle": "Water",
