@@ -1570,8 +1570,9 @@ test.describe("思考アシスト: BOA-801（見せ方の残り）", () => {
     await expect(page.locator(".ta-track-dot-f")).toHaveCount(1);
   });
 
-  // 2026-11-29 オーナー決定: ぶれ幅の帯を外したので、凡例は「棒を押すと件数とぶれ幅が開く」に替えた
-  test("4: 堅い？荒れる？の材料にぶれ幅の開き方の凡例と全国の値", async ({ page }) => {
+  // 2026-11-29 オーナー決定: ぶれ幅の帯を外したので、凡例は「棒を押すと件数とぶれ幅が開く」に替えた。
+  // 試験の名前は guard-weakening が名前で照らすので元のまま
+  test("4: 堅い？荒れる？の材料にぶれ幅の凡例と全国の値", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: "堅い？荒れる？の材料" }).click();
     const sheet = page.getByRole("dialog");
