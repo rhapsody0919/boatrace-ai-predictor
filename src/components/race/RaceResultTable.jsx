@@ -4,6 +4,7 @@
  */
 import { BOAT_COLORS, getBoatChipBackground } from "../../utils/colors";
 import { FINISH_MARKS } from "../../utils/raceOutcome";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 
 // 選手名は公式の元データで姓と名の間を全角スペースで詰めてある（「丹下」「将」の間に全角スペース3つ）。そのまま出すと
 // 375pxで姓だけに切れ、級別も見えなくなるため、空白を1つにまとめる（BOA-559）
@@ -81,7 +82,7 @@ function NameCell({ player, label, st, boat, t }) {
     <span className="rr-name">
       <span className="rr-name-text" translate="no">
         {displayName(player?.name)}
-        {player?.grade && <small>{player.grade}</small>}
+        <RacerGradeBadge grade={player?.grade} />
       </span>
       {label && <span className="rr-mark-label">{label}</span>}
       {st?.entryCourse != null && (
