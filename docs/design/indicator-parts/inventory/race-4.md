@@ -45,7 +45,7 @@
 - 展示タイム・展示ST・チルト・部品交換: 機力レンズ表 race-405/572、展開の図 race-387、深掘り race-383。別担当: 直前情報タブ（raceIndicators 系）。
 - 全国勝率・当地勝率・モーター2連率: 図 race-358/574、深掘り race-368/535/546、差がつく材料 race-367。別担当: 基本情報タブ・データ出走表・モータータブ。
 - 万舟: race-348/518/519/585（範囲が NC/NCR・類似・会場で別）。別担当: 他タブの万舟指標（未突合）。
-- 差がつく材料 FACT_ITEMS 8項目と judgeGap: race-365〜533。別担当: 龍神ソナー `src/components/race/analogy/ConditionFactsTab.jsx`・`FactCard.jsx`・`FactRadar.jsx`。
+- 差がつく材料 FACT_ITEMS 8項目と judgeGap: race-365〜533。別担当: 龍神ソナー `src/components/race/analogy/ConditionFactsTab.jsx`・`FactCard.jsx`・`FactRadar.jsx`。 <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
 - 展開（手がかり・形・決まり手・展示の区分）: race-389〜563。別担当: 龍神ソナー `analogy/ScenarioTab.jsx`（同じ scenario セル）。
 - 類似レース集計（決まり手・1着・万舟・上位3連単）: race-351/519/568/569/586。別担当: `analogy/SimilarRacesTab.jsx`。
 - オリジナル展示の1位: race-400/570。別担当: 直前情報タブ。
