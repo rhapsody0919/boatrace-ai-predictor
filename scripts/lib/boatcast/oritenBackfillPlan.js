@@ -5,6 +5,7 @@
  */
 import { MEASURE_STATUS, ORITEN_STATUSES } from "./oritenParser.js";
 import { ORITEN_LABELS } from "./publicMap.js";
+import { computeOritenHash } from "./oritenRows.js";
 
 export const ORITEN_BACKFILL_SOURCE = "boatcast_oriten";
 
@@ -20,6 +21,8 @@ export const ORITEN_BACKFILL_POLICY = Object.freeze({
   emptyDayMinTargets: 24,
   emptyDaysToStop: 2,
   errorStreakToStop: 3,
+  venueDayMinTargets: 6,
+  venueEmptyDaysToPause: 3,
   oldestDate: "2024-03-11",
   oldestProbeRaceId: "2024-03-11-24-01",
   canaryOritenRaceId: "2025-06-14-12-01",
@@ -108,9 +111,10 @@ const valueOf = (labels, values, match) => {
  * kb の期間（〜2025-12-02）の kb_archive_extra の行。レースの行（boat 0）と艇の行（1〜6）は列の集合が違うので
  * 別々に返す（呼び出し側は別の upsert で書く）。一周と桐生の半周ラップは oriten_lap に入れ、どちらかは item_labels で分かる。
  * @param {ReturnType<import("./oritenParser.js").parseOritenText>} parsed
- * @param {{raceId: string, fetchedAt: string, kbLastDate: string}} p
+ * withMeta（db-draft.md §3.1 の列が適用済み）のときだけ、レースの行に元の情報（Last-Modified・内容のハッシュ・パーサーの版）を足す。
+ * @param {{raceId: string, fetchedAt: string, kbLastDate: string, withMeta?: boolean, lastModified?: string|null}} p
  */
-export function buildKbExtraRows(parsed, { raceId, fetchedAt, kbLastDate }) {
+export function buildKbExtraRows(parsed, { raceId, fetchedAt, kbLastDate, withMeta = false, lastModified = null }) {
   const raceDate = String(raceId).slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}-\d{2}-\d{2}$/.test(String(raceId))) throw new Error(`race_id の形式が不正です: ${raceId}`);
   if (raceDate > kbLastDate) throw new Error(`kb の期間の外です（${raceId}、kb は ${kbLastDate} まで）`);
@@ -124,6 +128,9 @@ export function buildKbExtraRows(parsed, { raceId, fetchedAt, kbLastDate }) {
     boat_number: 0,
     item_labels: [...parsed.labels],
     measure_status: measured ? MEASURE_STATUS.measured : MEASURE_STATUS.unmeasurable,
+    ...(withMeta
+      ? { source_last_modified: lastModified, content_hash: computeOritenHash(parsed), parser_version: parsed.parserVersion }
+      : {}),
   };
   const labels = parsed.labels;
   const boats = measured
@@ -149,8 +156,24 @@ export function closeDay(emptyDays, { targets, ok }, policy = ORITEN_BACKFILL_PO
   return { emptyDays: next, stop: next >= policy.emptyDaysToStop };
 }
 
-/** 5xx・時間切れの続いた起動の数（成功した起動で0に戻す）と、off にするか */
-export function nextErrorStreak(streak, hadError, policy = ORITEN_BACKFILL_POLICY) {
-  const next = hadError ? streak + 1 : 0;
-  return { errorStreak: next, stop: next >= policy.errorStreakToStop };
+/**
+ * 会場ごとの「1日まるごと 403」の続き（設計 §5。今の公開マップを過去に当てると、当時非公開の会場は全部 403 になる）。
+ * byVenue は今日の {jo: {targets, ok}}、streaks は今までの {jo: 続いた日}。続きが venueEmptyDaysToPause に届いた会場を返す。
+ */
+export function closeVenueDays(streaks, byVenue, policy = ORITEN_BACKFILL_POLICY) {
+  const next = { ...streaks };
+  for (const [jo, { targets, ok }] of Object.entries(byVenue)) {
+    if (ok > 0) next[jo] = 0;
+    else if (targets >= policy.venueDayMinTargets) next[jo] = (next[jo] ?? 0) + 1;
+  }
+  const paused = Object.keys(next).filter((jo) => next[jo] >= policy.venueEmptyDaysToPause);
+  return { streaks: next, paused };
+}
+
+/**
+ * 5xx・時間切れ・形の違う本文で起動を止めるとき、off にするか。数は共通ラッパの consecutive_failures（失敗の記録で1足す。
+ * cursor は失敗のとき保存されないので使わない、cronWrapper.js の run の注釈）。今回の失敗を足して上限に届けば off。
+ */
+export function shouldStopOnError(consecutiveFailures, policy = ORITEN_BACKFILL_POLICY) {
+  return (consecutiveFailures ?? 0) + 1 >= policy.errorStreakToStop;
 }

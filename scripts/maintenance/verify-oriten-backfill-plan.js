@@ -4,7 +4,8 @@
 // - 台帳の行は全て同じ列。403 は3回目で failed、done は last_error が NULL
 // - kb_archive_extra の行: レースの行と艇の行を分け、一周・半周ラップは oriten_lap、計測不可は艇の行なし、2025-12-03 以降は throw
 // - マイグレーション 212 を流した PGlite に、作った行がそのまま入る（CHECK を通る）
-// - まるごと空の日は対象24件以上の日だけ数え、2日で止める。5xx の起動は3回続けば止める
+// - まるごと空の日は対象24件以上の日だけ数え、2日で止める。会場ごとは対象6件以上の日が3日まるごと 403 で休ませる。5xx の起動は今回を足して3回で止める
+// - 元の情報の列（db-draft §3.1 の案）は withMeta のときだけレースの行に付き、案の ALTER を当てた PGlite の CHECK を通る
 // 外部接続なし
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
@@ -14,7 +15,8 @@ import {
   buildKbExtraRows,
   classifyResponse,
   closeDay,
-  nextErrorStreak,
+  closeVenueDays,
+  shouldStopOnError,
   nextProgressRow,
   nightWindow,
   remainingBudget,
@@ -25,6 +27,13 @@ import { HALF, THREE, UNMEASURABLE } from "./verifyData/boatcast-job-fixtures.js
 import { RACE_FACTS_MIGRATION_SQL } from "./verifyData/race-facts-migration-files.js";
 
 const at = (iso) => new Date(iso);
+// db-draft.md §3.1 の案と同じ（マイグレーションは人が作る。作るときはこの文と照らす）
+const KB_EXTRA_META_SQL = `
+ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS source_last_modified timestamptz;
+ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS content_hash text;
+ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS parser_version text;
+ALTER TABLE public.kb_archive_extra ADD CONSTRAINT kb_archive_extra_meta_race_row
+  CHECK (boat_number = 0 OR (source_last_modified IS NULL AND content_hash IS NULL AND parser_version IS NULL));`;
 
 test("窓は JST 23:00〜05:30、今夜の始まりは日をまたいでも同じ", () => {
   assert.equal(nightWindow(at("2026-11-29T13:59:00Z")).inWindow, false); // 22:59
@@ -108,6 +117,11 @@ test("作った行は 212 の CHECK を通る", async () => {
   await insert("kb_archive_extra", [three.race, ...three.boats, un.race]);
   const { rows } = await db.query("SELECT count(*)::int AS n FROM public.kb_archive_extra");
   assert.equal(rows[0].n, 8);
+  await db.exec(KB_EXTRA_META_SQL);
+  const meta = buildKbExtraRows(parseOritenText(THREE), { raceId: "2025-06-14-24-03", fetchedAt: NOW, kbLastDate: KB_LAST_DATE, withMeta: true, lastModified: NOW });
+  assert.equal(meta.race.content_hash.length, 64);
+  assert.ok(meta.boats.every((b) => !("content_hash" in b)));
+  await insert("kb_archive_extra", [meta.race, ...meta.boats]);
   await insert("backfill_progress", [
     nextProgressRow(null, { raceId: "2024-03-11-24-01", decision: "retry", httpStatus: 403, nowIso: NOW }),
     nextProgressRow(null, { raceId: "2026-01-05-12-03", decision: "done", httpStatus: 200, nowIso: NOW }),
@@ -119,6 +133,9 @@ test("まるごと空の日と 5xx の続き", () => {
   assert.deepEqual(closeDay(0, { targets: 30, ok: 0 }), { emptyDays: 1, stop: false });
   assert.deepEqual(closeDay(1, { targets: 30, ok: 0 }), { emptyDays: 2, stop: true });
   assert.deepEqual(closeDay(1, { targets: 30, ok: 1 }), { emptyDays: 0, stop: false });
-  assert.deepEqual(nextErrorStreak(2, true), { errorStreak: 3, stop: true });
-  assert.deepEqual(nextErrorStreak(2, false), { errorStreak: 0, stop: false });
+  assert.equal(shouldStopOnError(2), true);
+  assert.equal(shouldStopOnError(1), false);
+  assert.equal(shouldStopOnError(undefined), false);
+  const v1 = closeVenueDays({ 24: 2, 23: 1 }, { 24: { targets: 12, ok: 0 }, 23: { targets: 12, ok: 3 }, 22: { targets: 2, ok: 0 } });
+  assert.deepEqual(v1, { streaks: { 24: 3, 23: 0 }, paused: ["24"] });
 });
