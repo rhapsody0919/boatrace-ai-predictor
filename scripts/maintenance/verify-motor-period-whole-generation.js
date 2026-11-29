@@ -10,16 +10,19 @@ import assert from "node:assert/strict";
 import { drawPart, motorState, tJa } from "./verifyData/motor-tab-readability-render.js";
 import { renderJsx } from "../lib/renderJsx.js";
 
-const SRC = new URL("../../src/", import.meta.url);
+// 製品のファイルは verify からの相対で書く（guard-weakening が辿る）
+const CONTROLS = new URL("../../src/components/analysis/MotorConditionControls.jsx", import.meta.url).href;
+const LOAD = new URL("../../src/components/analysis/motorConditionLoad.js", import.meta.url).href;
+const VIEW = new URL("../../src/components/analysis/motorConditionView.jsx", import.meta.url).href;
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 const RACE = `${today}-15-03`;
 
 // 1. 期間の state は null で、切り替える口（setPeriodDays）を出さない
 {
-  await drawPart("components/analysis/MotorConditionControls.jsx", { m: motorState(), v: {} }, () => null, "PeriodControls");
+  await drawPart(CONTROLS, { m: motorState(), v: {} }, () => null, "PeriodControls");
   const [{ createElement }, { useMotorStates }] = await Promise.all([
     import("react"),
-    import(new URL("components/analysis/motorConditionLoad.js", SRC).href),
+    import(LOAD),
   ]);
   let state = null;
   function Probe() {
@@ -35,7 +38,7 @@ const RACE = `${today}-15-03`;
 // 2. 当日のレース・入れ替えから30日を過ぎた会場（前は切り替えを出していた条件）でも、切り替えのボタンを出さない
 {
   // useMotorView は hook を使わない関数（名前だけ use で始まる）なので、別名で呼ぶ
-  const { useMotorView: motorViewOf } = await import(new URL("components/analysis/motorConditionView.jsx", SRC).href);
+  const { useMotorView: motorViewOf } = await import(VIEW);
   const breakdown = [1, 2].map((boat) => ({
     race_id: RACE, boat_number: boat, motor_number: 10 + boat, rate_source: "recalc",
     motor_2rate: 40, motor_3rate: 60, sample_count: 120, power_index: 1, clipped_by_generation: true,
@@ -44,7 +47,7 @@ const RACE = `${today}-15-03`;
   const v = motorViewOf(m);
   assert.equal(v.showPeriodToggle, true, "前提: 前は切り替えを出す条件（当日のレース）");
   const got = await drawPart(
-    "components/analysis/MotorConditionControls.jsx",
+    CONTROLS,
     { m, v },
     (c) => ({
       toggle: c.querySelectorAll(".period-toggle, .period-toggle-btn").length,
