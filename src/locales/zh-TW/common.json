@@ -3062,6 +3062,7 @@
       "generationStartLabel": "🔧 現役馬達：{{date}}起",
       "generationStartSource": "出處：BOATCAST",
       "periodSinceGeneration": "{{date}}更換馬達之後",
+      "periodSinceGenerationShort": "更換後 {{date}}起",
       "periodOfficialNote": "💡 此為過去的比賽，馬達成績以出走表當時的官方數值顯示（無法選擇期間）。",
       "racePreGenerationNote": "此比賽的馬達是更換前的馬達，與目前同號碼的馬達不同，因此點選列也不會顯示走勢。",
       "periodClippedNote": "💡 {{date}}更換馬達之前是不同的馬達，因此期間僅限{{date}}之後。",
