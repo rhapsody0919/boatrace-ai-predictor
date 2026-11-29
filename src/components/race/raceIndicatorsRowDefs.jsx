@@ -17,6 +17,7 @@ import {
   translateTechnique,
   wakuRateOf,
 } from "./raceIndicatorsHelpers";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 
 export function buildRowContext({
   t,
@@ -162,7 +163,7 @@ export function buildBasicRatioRows(c) {
       render: (p) => (
         <span className="drt-value">
           <span className="drt-grade">
-            {p.grade}
+            <RacerGradeBadge grade={p.grade} />
             {gradeBadge?.(p)}
           </span>
           {winRate.text(p).text}

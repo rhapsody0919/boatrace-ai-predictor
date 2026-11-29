@@ -283,6 +283,11 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   color: var(--text-secondary);
 }
 
+/* 級は共通の札（RacerGradeBadge）。字の大きさは入れ物に合わせる（1280px 以上は 13px、RaceDetailPage.css） */
+.drt-grade .racer-grade-badge {
+  font-size: inherit;
+}
+
 .drt-sub {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
