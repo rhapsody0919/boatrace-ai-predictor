@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3096,
+    "sourceFiles": 3097,
     "filesWithAccess": 336,
     "tableReaders": 983,
     "tableWriters": 203,
@@ -11084,7 +11084,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/daily/calculate-venue-grade-stats.js:177",
+          "ref": "scripts/daily/calculate-venue-grade-stats.js:178",
           "op": "select",
           "via": "embed",
           "columns": [
@@ -11971,7 +11971,7 @@
             "scripts/analysis/verify-poirot.js:73",
             "scripts/analysis/verify-race-analysis-rpc.js:211",
             "scripts/analysis/verify-race-analysis-rpc.js:285",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/update-losing-technique-stats.js:55",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
@@ -12026,7 +12026,7 @@
             "scripts/analysis/verify-calculations.js:20",
             "scripts/analysis/verify-poirot.js:73",
             "scripts/analysis/verify-race-analysis-rpc.js:285",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
@@ -12064,7 +12064,7 @@
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:101",
             "scripts/analysis/verify-calculations.js:20",
             "scripts/analysis/verify-poirot.js:73",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
@@ -12169,7 +12169,7 @@
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
             "scripts/analysis/verify-calculations.js:20",
             "scripts/analysis/verify-poirot.js:73",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-outcome-frequencies.js:19",
             "src/services/adminRuleService.js:42",
@@ -12189,7 +12189,7 @@
             "scripts/analysis/redesign-volatility-by-venue.js:150",
             "scripts/analysis/verify-poirot.js:73",
             "scripts/analysis/verify-race-analysis-rpc.js:285",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/update-losing-technique-stats.js:55",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
@@ -12274,7 +12274,7 @@
             "scripts/analysis/redesign-volatility-by-venue.js:150",
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:101",
             "scripts/analysis/verify-race-analysis-rpc.js:211",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/scrape-results.js:167",
             "scripts/daily/update-losing-technique-stats.js:55",
             "scripts/daily/update-nige-outcome-distribution.js:63",
@@ -12634,7 +12634,7 @@
         "race_status": {
           "readers": [
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-outcome-frequencies.js:19",
             "scripts/maintenance/update-venue-stats.js:32",
@@ -12650,7 +12650,7 @@
         "refund_boats": {
           "readers": [
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
-            "scripts/daily/calculate-venue-grade-stats.js:177"
+            "scripts/daily/calculate-venue-grade-stats.js:178"
           ],
           "writers": [],
           "sql": [
@@ -16288,7 +16288,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/daily/calculate-venue-grade-stats.js:177",
+          "ref": "scripts/daily/calculate-venue-grade-stats.js:178",
           "op": "select",
           "via": "client",
           "columns": [
@@ -17668,7 +17668,7 @@
             "scripts/analysis/verify-label-accuracy.js:76",
             "scripts/analysis/verify-turn-prediction-accuracy-v6.js:83",
             "scripts/analysis/verify-volatility-predictive-power.js:65",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/morning-init.js:173",
             "scripts/daily/morning-init.js:221",
             "scripts/daily/morning-init.js:391",
@@ -17801,7 +17801,7 @@
             "scripts/analysis/verify-calculations.js:7",
             "scripts/analysis/verify-label-accuracy.js:76",
             "scripts/analysis/verify-racer-season-stats-accuracy.js:79",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/scrape-results.js:293",
             "scripts/daily/todays-volatility-digest.js:148",
             "scripts/generate-sitemap.js:332",
@@ -17899,7 +17899,7 @@
             "scripts/analysis/verify-label-accuracy.js:76",
             "scripts/analysis/verify-turn-prediction-accuracy-v6.js:83",
             "scripts/analysis/verify-volatility-predictive-power.js:65",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/morning-init.js:86",
             "scripts/daily/scrape-results.js:293",
             "scripts/daily/update-moriarty-outcomes.js:59",
@@ -18151,7 +18151,7 @@
         "race_grade": {
           "readers": [
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:93",
-            "scripts/daily/calculate-venue-grade-stats.js:177",
+            "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/lib/morningDigestFetch.js:57",
             "scripts/lib/pitReportJob.js:157",
             "scripts/lib/pitReportJob.js:232",
@@ -26047,7 +26047,7 @@
       },
       "readers": [
         {
-          "ref": "scripts/daily/calculate-venue-grade-stats.js:211",
+          "ref": "scripts/daily/calculate-venue-grade-stats.js:212",
           "op": "select",
           "via": "helper:upsertChangedRows",
           "columns": []
@@ -26081,7 +26081,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/calculate-venue-grade-stats.js:211",
+          "ref": "scripts/daily/calculate-venue-grade-stats.js:212",
           "op": "upsert",
           "via": "helper:upsertChangedRows",
           "columns": [
