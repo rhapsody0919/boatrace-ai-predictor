@@ -14,10 +14,10 @@ test("決まり手傾向に割合の母数（レース数）が出る（G1 束3�
   await expect(card.locator(".rwit-tech-row").first()).toBeVisible({
     timeout: 30000,
   });
-  const total = card.getByText(/この会場の[\d,]+レースの1着の決まり手/);
+  const total = card.getByText(/この会場の1着 [\d,]+レースの決まり手/);
   await expect(total).toBeVisible();
   const n = Number(
-    (await total.innerText()).match(/この会場の([\d,]+)レース/)[1].replace(/,/g, ""),
+    (await total.innerText()).match(/この会場の1着 ([\d,]+)レース/)[1].replace(/,/g, ""),
   );
   expect(n).toBeGreaterThan(0);
 });
