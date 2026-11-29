@@ -214,8 +214,9 @@ function PastVenueGridPage({ date }) {
   // 時刻比較を有効にする（無効のままだと本日の未終了レースが「全レース終了」と
   // 誤表示される）。真に過去の日付ではnullのまま（時刻比較不要）
   const nowHHMM = useNowHHMM(date === getTodayJST());
-  const title = `${formatDate(date)}のAI予想データ - 龍神レーダー`;
-  const description = `${formatDate(date)}のボートレースAI予想データと的中実績。各レース場の予想結果を確認できます。`;
+  // 「競艇 結果 昨日」等の語を受ける（BOA-1723）。中身はページ下の全場の結果・配当の一覧
+  const title = `${formatDate(date)}のボートレース結果・配当｜全場の3連単・決まり手 - 龍神レーダー`;
+  const description = `${formatDate(date)}のボートレース全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`;
   const canonical = `https://www.boat-ai.jp/races/${date}`;
   useSocialMeta({ title, description, url: canonical });
 
