@@ -31,9 +31,11 @@ test.describe("今節の小さな図の注記（読み方は「?」へ）", () =
     const hints = box.locator(".rmt-spark-title .term-hint__button");
     await expect(hints).toHaveCount(2);
     await hints.nth(1).click();
+    // 差に緑・赤は付けない（G1 束4。以前は「−を緑、+を赤にします」の説明と色があった）
     await expect(page.locator(".term-hint__popover")).toContainText(
-      "−を緑、+を赤にします",
+      "色は付けません",
     );
+    await expect(diff).not.toHaveClass(/ind-good|ind-bad/);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
