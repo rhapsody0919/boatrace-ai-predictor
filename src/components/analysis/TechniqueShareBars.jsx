@@ -15,6 +15,9 @@ import {
 } from "recharts";
 import { techniqueColor } from "../../utils/techniqueColors";
 
+// 凡例の文字は本文色にし、色は横の四角で示す。系列の色（橙・灰）の文字はライトで約2〜2.5:1 と読みにくかった（BOA-711）
+const legendText = (value) => <span style={{ color: "var(--text-primary)" }}>{value}</span>;
+
 // 棒の中の文字: 1着が30回未満の枠は回数、それ以外は10%以上の段だけ割合（細い段は書かない）
 function segmentLabel(chartData, technique, t) {
   // 積み上げの棒では LabelList の value が積み上げた端の値になるので、行の値から書く
@@ -81,22 +84,15 @@ export default function TechniqueShareBars({
             interval={0}
           />
           <Tooltip formatter={(value) => `${value.toFixed(1)}%`} />
-          <Legend
-            // Recharts の文字順ソートを止め、棒と同じ公式順を保つ。
-            itemSorter={null}
-            // 凡例の文字は本文色にし、色は横の四角で示す。系列の色（橙・灰）の文字は
-            // ライトで約2〜2.5:1 と読みにくかった（BOA-711）
-            formatter={(value) => (
-              <span style={{ color: "var(--text-primary)" }}>{value}</span>
-            )}
-          />
+          {/* Recharts の文字順ソートを止め、棒と同じ公式順を保つ */}
+          <Legend itemSorter={null} formatter={legendText} />
           {allTechniques.map((technique, idx) => (
             <Bar
               key={technique}
-              dataKey={technique}
-              name={techniqueLabel(technique)}
               stackId="technique"
+              dataKey={technique}
               fill={techniqueColor(technique, idx)}
+              name={techniqueLabel(technique)}
             >
               <LabelList content={segmentLabel(chartData, technique, t)} />
             </Bar>
