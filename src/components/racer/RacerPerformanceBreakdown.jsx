@@ -66,8 +66,8 @@ export function VenueBreakdown({ t, vc, venueStats }) {
   );
 }
 
-/** 枠番別成績（両方未固定、全会場計） */
-export function CourseBreakdown({ vc, courseStats }) {
+/** 枠番別成績（両方未固定、全会場計）。行の course は艇番（何号艇で出たか）で、進入コースではない */
+export function BoatBreakdown({ vc, boatStats }) {
   return (
     <div className="racer-technique-profile">
       <h3>
@@ -79,7 +79,7 @@ export function CourseBreakdown({ vc, courseStats }) {
       </p>
       <StatBreakdownTable
         headers={["枠番", "出走数", "勝数", "1着率", "2連率", "3連率"]}
-        rows={courseStats.map((row) => ({
+        rows={boatStats.map((row) => ({
           key: row.course,
           onClick: () => vc.setVcBoat(String(row.course)),
           cells: [
