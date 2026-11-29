@@ -156,12 +156,13 @@
   font-weight: 600;
 }
 
-/* 名前だけを省略（…）し、級の札（共通の RacerGradeBadge）は欄の幅が足りなくても切らない */
+/* 名前だけを省略（…）し、級の札（共通の RacerGradeBadge）は欄の幅が足りなくても切らない。
+   札は字より幅を取るので、5文字の名前（「土屋実沙希」）と札が並ぶ幅に広げた（7.5rem → 8.5rem） */
 .sherlock-player {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  width: 7.5rem;
+  width: 8.5rem;
   color: var(--text-secondary);
   flex-shrink: 0;
 }
