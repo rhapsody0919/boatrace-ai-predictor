@@ -2,23 +2,17 @@
  * TopStartChart - 枠番別トップスタート分析（BOA-154）
  * 会場別・枠番別に「そのレースで最速STを記録した確率」と
  * 「トップスタート時に実際に1着になった確率」を可視化する
+ * 2つの率は母数が違う（参加した走／トップスタートの回数）ので、1つの縦棒の図に並べず2つの横棒に分ける。
+ * トップスタート率には「6枠が同じなら 16.7%」の線、値の横に母数。件数の表は畳む（G4 T-25、plan.md §14）
  */
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
-import BandWrapAxisTick from "../BandWrapAxisTick";
 import AnalysisVenueSelect from "./AnalysisVenueSelect";
 import { STADIUM_NAMES } from "../../constants/index.js";
 import { getTopStartStats } from "../../services/venueQueries2.js";
+import BoatBadge from "../race/BoatBadge";
+import RateBars from "./RateBars";
+import TermHintButton from "../race/TermHintButton";
 import "./WinningTechniqueChart.css";
 
 const BOATS = [1, 2, 3, 4, 5, 6];
@@ -46,42 +40,43 @@ function TopStartSummary({ venueLabel, data, t }) {
   );
 }
 
-function TopStartBarChart({ chartData, t }) {
+// 6枠が同じ速さでトップスタートを取るなら 1/6
+const EVEN_SHARE_PCT = 100 / 6;
+
+function TopStartBars({ rows, t }) {
+  const badge = (n) => <BoatBadge n={n} size="sm" />;
+  const startRows = rows.map((r) => ({
+    key: r.boat_number,
+    label: badge(r.boat_number),
+    pct: r.top_start_rate,
+    num: r.top_start_count,
+    den: r.race_count,
+  }));
+  const winRows = rows.map((r) => ({
+    key: r.boat_number,
+    label: badge(r.boat_number),
+    pct: r.win_rate_when_top_start,
+    num: r.win_count_when_top_start,
+    den: r.top_start_count,
+  }));
+  const countLabel = (r) => t("analysis.topStart.countOf", { num: r.num, den: r.den });
   return (
-    <ResponsiveContainer width="100%" height={360}>
-      <BarChart
-        data={chartData}
-        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis
-          dataKey="boat_number"
-          interval={0}
-          tick={(props) => <BandWrapAxisTick {...props} fontSize={11} />}
-        />
-        <YAxis
-          label={{
-            value: t("analysis.probabilityYAxis"),
-            angle: -90,
-            position: "insideLeft",
-          }}
-          domain={[0, 100]}
-          ticks={[0, 20, 40, 60, 80, 100]}
-        />
-        <Tooltip formatter={(value) => `${value.toFixed(1)}%`} />
-        <Legend />
-        <Bar
-          dataKey="top_start_rate"
-          name={t("analysis.topStart.topStartRate")}
-          fill="var(--brand-accent-primary)"
-        />
-        <Bar
-          dataKey="win_when_top_start"
-          name={t("analysis.topStart.winWhenTopStart")}
-          fill="var(--brand-accent-secondary)"
-        />
-      </BarChart>
-    </ResponsiveContainer>
+    <div className="rb-pair">
+      <RateBars
+        title={t("analysis.topStart.topStartRate")}
+        rows={startRows}
+        refPct={EVEN_SHARE_PCT}
+        refLabel={t("analysis.topStart.evenLine")}
+        countLabel={countLabel}
+        scaleMax={50}
+      />
+      <RateBars
+        title={t("analysis.topStart.winWhenTopStart")}
+        rows={winRows}
+        countLabel={countLabel}
+        scaleMax={100}
+      />
+    </div>
   );
 }
 
@@ -178,15 +173,9 @@ function TopStartChart({ initialVenueCode = null }) {
   const venueName = STADIUM_NAMES[parseInt(selectedVenue, 10)];
   const venueLabel = t(`venues.${parseInt(selectedVenue, 10)}`, venueName);
 
-  const chartData = BOATS.map((boatNumber) =>
+  const rows = BOATS.map((boatNumber) =>
     data.find((row) => row.boat_number === boatNumber),
-  )
-    .filter(Boolean)
-    .map((row) => ({
-      boat_number: t("analysis.boatN", { n: row.boat_number }),
-      top_start_rate: row.top_start_rate,
-      win_when_top_start: row.win_rate_when_top_start,
-    }));
+  ).filter(Boolean);
 
   return (
     <div className="winning-technique-container">
@@ -206,11 +195,18 @@ function TopStartChart({ initialVenueCode = null }) {
         <TopStartSummary venueLabel={venueLabel} data={data} t={t} />
       )}
 
-      <TopStartBarChart chartData={chartData} t={t} />
+      <TopStartBars rows={rows} t={t} />
 
-      <TopStartTable data={data} t={t} />
+      <p className="table-note">
+        {t("analysis.topStart.noteDef")}
+        {/* 読み方（「先に出るだけで勝ちきれない」傾向）は画面に書かず「?」へ（plan.md §14） */}
+        <TermHintButton termKey="topStartReading" />
+      </p>
 
-      <p className="table-note">{t("analysis.topStart.note")}</p>
+      <details className="wt-table-details">
+        <summary>{t("analysis.wt.tableToggle", { rows: rows.length })}</summary>
+        <TopStartTable data={data} t={t} />
+      </details>
     </div>
   );
 }

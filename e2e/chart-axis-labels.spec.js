@@ -29,7 +29,8 @@ async function tickBoxes(page) {
   );
 }
 
-for (const tab of ["technique", "topstart"]) {
+// topstart は縦棒の図をやめて行＝艇の横棒にした（G4 T-25）。ko の重なりの観点は topstart-ratebars.spec.js が新しい形で見る
+for (const tab of ["technique"]) {
   test(`ko /winning-technique?tab=${tab} の横軸ラベルが重ならない`, async ({
     page,
   }) => {
