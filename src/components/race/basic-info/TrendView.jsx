@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../../hooks/useLocalizedPath";
 import RecentRunsTable from "../RecentRunsTable";
+import RecentRunsTrend from "./RecentRunsTrend";
 import { getRecentRaces, recordsBeforeRace } from "../../../pure/basicInfoStats.js";
 
 // 「直近◯走」の件数。今節タブ（FR-3）と内容が重なりすぎたため5→10にした
@@ -27,6 +28,8 @@ export default function TrendView({ records, raceId }) {
   return (
     <div className="rbit-trend">
       <p className="rbit-trend-note">{t("basicInfo.trendNote")}</p>
+      {/* 直近10走の ST と着順を走の順に（R-11）。表は新しい順なので図には古い順で渡す */}
+      <RecentRunsTrend rows={[...recent].reverse()} />
       <RecentRunsTable
         rows={recent}
         buildRaceHref={(raceId) => localize(`/race/${raceId}`)}

@@ -2132,6 +2132,7 @@
     "loading": "読み込み中...",
     "noHistory": "出走履歴データがありません",
     "noVenueData": "会場別の成績データがありません（規定レース数未満）",
+    "recentTrendLabel": "直近10走の本番ST と着順",
     "trendNote": "このレースより前の直近10走（新しい順。グレード・期間の条件によらない）。行をタップでレース詳細へ",
     "finishUnknown": "着外(順位不明)",
     "finishAbsent": "欠場",
