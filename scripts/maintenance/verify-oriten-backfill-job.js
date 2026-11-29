@@ -5,14 +5,13 @@
 // - 自分で off にするときは outcome ok で cursor を残し report.selfStopped に理由（ラッパは error のとき cursor を保存しない）
 // - 429 は台帳を変えずに今夜を止める（cursor.stoppedNight）。対象24件以上の日が2日まるごと 403 なら off。5xx は error、consecutive_failures を足して3回で off
 // - 会場ごとに、対象6件以上の日が3日まるごと 403 なら休ませ（cursor.pausedVenues）、以後その会場を取らない
-// - レジストリの行（continuous・race.boatcast.jp・稼働 23:00〜23:59）と api/cron の maxDuration が一致する
+// - api/cron の maxDuration は 300（レジストリの行と同じ値。registry.js は大きく、ここで変異を落とせないので import しない）
 // 外部接続なし（取得・DB は差し替え）
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ORITEN_BACKFILL_JOB, runOritenBackfill } from "../lib/boatcast/oritenBackfillJob.js";
+import { runOritenBackfill } from "../lib/boatcast/oritenBackfillJob.js";
 import { ORITEN_BACKFILL_POLICY as P } from "../lib/boatcast/oritenBackfillPlan.js";
-import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
-import { THREE } from "./verifyData/boatcast-job-fixtures.js";
+import { THREE } from "./verifyData/oriten-backfill-fixtures.js";
 import { config as cronConfig } from "../../api/cron/boatcast-oriten-backfill.js";
 
 const NIGHT = new Date("2026-11-29T15:00:00Z"); // JST 11/30 00:00、前日は 11/29
@@ -109,10 +108,6 @@ test("会場ごとに3日まるごと 403 なら休ませ、その会場を取�
   assert.ok(res.report.warnings.some((w) => w.includes("24")));
 });
 
-test("レジストリと api/cron の配線", () => {
-  const def = SCRAPE_JOBS[ORITEN_BACKFILL_JOB];
-  assert.equal(def.kind, "continuous");
-  assert.deepEqual(def.hosts, ["race.boatcast.jp"]);
-  assert.deepEqual(def.activeHoursJst, { start: "23:00", end: "23:59" });
-  assert.equal(cronConfig.maxDuration, def.maxDurationSec);
+test("api/cron の maxDuration は 300（レジストリの boatcast_oriten_backfill.maxDurationSec と同じ値を書く。レジストリの形は verify-scrape-jobs が見る）", () => {
+  assert.equal(cronConfig.maxDuration, 300);
 });
