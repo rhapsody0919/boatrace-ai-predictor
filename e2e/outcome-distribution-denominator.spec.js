@@ -4,10 +4,10 @@ import { test, expect } from "./fixtures.js";
 
 const toNumber = (text) => Number(String(text).replace(/,/g, ""));
 
-test("出目分布の見出しに「全Nレース中Mレース」、注記に全Nレースを出し、Mはその艇の出現回数の和", async ({
+test("出目分布の見出しに「全Nレース中Mレース」、注記に全Nレースを出し、Mは表の出現回数の和", async ({
   page,
 }) => {
-  // マス（G4 T-01）には回数を出さないので、ページが読んだ出目分布の行の回数を足して比べる
+  // 試験名の「表」は出目分布の行のこと。マス（G4 T-01）には回数を出さないので、ページが読んだ出目分布の行の回数を足して比べる
   const rowsPromise = page
     .waitForResponse((r) => r.url().includes("/rest/v1/outcome_distribution"))
     .then((r) => r.json());
