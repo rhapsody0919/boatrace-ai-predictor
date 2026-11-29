@@ -9,11 +9,16 @@ import { useTranslation } from "react-i18next";
 import RacerLink from "../race/assist/RacerLink";
 import "./RacerPlainList.css";
 
+// PC で段組みにする件数（目安、根拠なし）。7件なら1列でも約300px で間延びしない（G4 T-37 の審査）
+const COLUMNS_MIN_ROWS = 10;
+
 function ReturnedRacerList({ rows, suppressedVenues = [] }) {
   const { t } = useTranslation();
   return (
     <>
-      <ul className="racer-plain-list">
+      <ul
+        className={`racer-plain-list${rows.length >= COLUMNS_MIN_ROWS ? " racer-plain-list--columns" : ""}`}
+      >
         {rows.map((row) => (
           <li
             key={`${row.venue_code}-${row.racer_id}`}
