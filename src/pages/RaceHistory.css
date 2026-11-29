@@ -301,3 +301,64 @@
     font-size: 0.8rem;
   }
 }
+
+/* 注意度の側の詰めたカード（G4 T-46）: 日付とレース数の1段。幅ごとに1・2・3枚の同じ幅で並べる
+   （flex の伸びと上限の組み合わせだと最後の行だけ幅が変わる。repeat( の grid は検査が数を固定している） */
+.dates-list--compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 0.75rem;
+}
+
+.date-card--compact {
+  flex: 0 0 100%;
+  padding: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .date-card--compact {
+    flex-basis: calc((100% - 0.75rem) / 2);
+  }
+}
+
+@media (min-width: 1024px) {
+  .date-card--compact {
+    flex-basis: calc((100% - 1.5rem) / 3);
+  }
+}
+
+.date-card--compact .date-card-header {
+  /* スマホの規則（768px 以下で縦に並べる）より強く、1段のまま */
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.date-card--compact .date-card-header h3 {
+  margin-right: auto;
+}
+
+.date-card--compact .date-card-header h3,
+.date-card--compact .race-count {
+  align-self: center;
+  white-space: nowrap;
+}
+
+.date-card--compact .race-count {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* 結果がそろっていない日（今日・途中の日）は、完了した日と見分けられるように強調の色 */
+.date-card--compact .race-count--partial {
+  color: var(--brand-accent-secondary);
+  font-weight: 700;
+}
+
+.date-card-arrow {
+  color: var(--text-secondary);
+}
