@@ -183,9 +183,10 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".outcome-distribution-container")).toBeVisible({
       timeout: 10000,
     });
-    await expect(page.locator(".empty-state, .top-patterns-table")).toBeVisible(
-      { timeout: 10000 },
-    );
+    // ランキングの表は初めは畳んだので、データがあれば 2着×3着のマス（TrifectaGroups、G4 T-04）が見える
+    await expect(page.locator(".empty-state, table.tfg").first()).toBeVisible({
+      timeout: 10000,
+    });
   });
 
   test("展示タイムタブが表示される（BOA-160: データ未投入でも空状態を表示）", async ({

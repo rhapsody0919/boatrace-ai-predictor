@@ -2945,6 +2945,8 @@
     "avgPayoutHeader": "평균 배당금 (엔)",
     "rankHeader": "순위",
     "trifectaHeader": "삼쌍승식",
+    "gridCorner": "2착↓",
+    "gridThird": "3착 →",
     "secondHeader": "2착",
     "thirdHeader": "3착",
     "techniqueHeader": "결정수",
@@ -2994,6 +2996,8 @@
       "description": "최근 90일간의 경정 결과 중 「인빠지기(선두 독주)」로 1착이 된 레이스만을 대상으로, 2착·3착이 어떤 번호 조합으로 나오기 쉬운지 분석합니다. 1번 보트 이외가 인빠지기한 경우도 포함합니다.",
       "summary": "최근 90일간의 인빠지기 성공 {{count}}개 레이스",
       "firstHeading": "{{n}}번 보트가 인빠지기로 1착",
+      "gridCount": "{{count}}경주",
+      "noNige": "{{boats}}의 인빠지기: 0경주",
       "note": "💡 출현율은 이 경기장의 인빠지기 성공 전체 레이스(위의 건수) 중 그 조합이 나온 비율입니다. 1번 보트 이외의 인빠지기는 건수가 적은 경향이 있습니다.",
       "empty": "인빠지기 성공 시 결과 분포 데이터가 없습니다"
     },

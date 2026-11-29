@@ -6,6 +6,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getNigeOutcomeDistribution } from "../../services/venueQueries3.js";
+import TrifectaGroups from "./TrifectaGrid";
 import "./OutcomeDistributionTable.css";
 
 const VENUES = [
@@ -41,7 +42,8 @@ function NigeOutcomeChart({ initialVenueCode = null }) {
   const [outcomeData, setOutcomeData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [topPatternsExpanded, setTopPatternsExpanded] = useState(true);
+  // ランキングは下のマスと重なるので初めは畳み、マスを先に見せる（G4 T-04）
+  const [topPatternsExpanded, setTopPatternsExpanded] = useState(false);
   const [topPatternLimit, setTopPatternLimit] = useState(10);
 
   useEffect(() => {
@@ -94,7 +96,7 @@ function NigeOutcomeChart({ initialVenueCode = null }) {
   const venueLabel = t(`venues.${parseInt(selectedVenue, 10)}`, venue_name);
 
   return (
-    <div className="outcome-distribution-container">
+    <div className="outcome-distribution-container tfg-plain">
       <h2>{t("analysis.nige.title")}</h2>
       <p className="section-description">{t("analysis.nige.description")}</p>
 
@@ -122,7 +124,7 @@ function NigeOutcomeChart({ initialVenueCode = null }) {
         t={t}
       />
 
-      <OutcomeTabs data={data} t={t} />
+      <OutcomeGrids data={data} t={t} />
 
       <p className="table-note">{t("analysis.nige.note")}</p>
     </div>
@@ -245,7 +247,7 @@ function TopPatternsTable({ data, topPatternLimit, t }) {
             </td>
             <td className="count">{pattern.count}</td>
             <td className="probability">
-              {pattern.probability.toFixed(2)}%
+              {pattern.probability.toFixed(1)}%
             </td>
             <td className="payout">
               {pattern.avg_payout
@@ -259,65 +261,25 @@ function TopPatternsTable({ data, topPatternLimit, t }) {
   );
 }
 
-function OutcomeTabs({ data, t }) {
+// 1着の艇ごとの 2着×3着 のマス（G4 T-04）。逃げの無い艇は空の箱を並べず、1行にまとめる
+function OutcomeGrids({ data, t }) {
   return (
-    <div className="tabs-container">
-      {[1, 2, 3, 4, 5, 6].map((firstBoat) => {
-        const patterns = data[firstBoat] || [];
-
-        return (
-          <div key={firstBoat} className="outcome-tab">
-            <div className="tab-header">
-              <h3>{t("analysis.nige.firstHeading", { n: firstBoat })}</h3>
-              <span className="pattern-count">
-                {t("analysis.patternCount", { n: patterns.length })}
-              </span>
-            </div>
-
-            {patterns.length > 0 ? (
-              <div className="table-wrapper">
-                <OutcomeTable patterns={patterns} t={t} />
-              </div>
-            ) : (
-              <div className="no-patterns">{t("analysis.noData")}</div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function OutcomeTable({ patterns, t }) {
-  return (
-    <table className="outcome-table">
-      <thead>
-        <tr>
-          <th>{t("analysis.secondHeader")}</th>
-          <th>{t("analysis.thirdHeader")}</th>
-          <th>{t("analysis.countHeader")}</th>
-          <th>{t("analysis.ratePctHeader")}</th>
-          <th>{t("analysis.avgPayoutHeader")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {patterns.map((pattern, idx) => (
-          <tr key={idx}>
-            <td className="boat-num">{pattern.second_boat}</td>
-            <td className="boat-num">{pattern.third_boat}</td>
-            <td className="count">{pattern.count}</td>
-            <td className="probability">
-              {pattern.probability.toFixed(2)}%
-            </td>
-            <td className="payout">
-              {pattern.avg_payout
-                ? `¥${pattern.avg_payout.toLocaleString()}`
-                : "-"}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <TrifectaGroups
+      data={data}
+      cornerLabel={t("analysis.gridCorner")}
+      thirdLabel={t("analysis.gridThird")}
+      heading={(firstBoat, races) => (
+        <>
+          {t("analysis.nige.firstHeading", { n: firstBoat })}
+          <span className="tfg-group-count">{t("analysis.nige.gridCount", { count: races })}</span>
+        </>
+      )}
+      emptyText={(boats) =>
+        t("analysis.nige.noNige", {
+          boats: boats.map((b) => t("analysis.boatN", { n: b })).join(t("listSeparator")),
+        })
+      }
+    />
   );
 }
 
