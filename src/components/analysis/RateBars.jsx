@@ -11,10 +11,11 @@ import "./RateBars.css";
 
 const STEP = 10;
 const fmtPct = (v) => `${Number.isInteger(v) ? v : v.toFixed(1)}%`;
+const fmtTick = (v) => `${v}%`;
 
-function Ticks({ max, refPct }) {
-  // 縦線は10%ごと、文字は右端が50%を超えたら20%ごと（375px で文字が重ならないように）
-  const labelStep = max > 50 ? 2 * STEP : STEP;
+function Ticks({ max, refPct, refTick, step, tickFormat }) {
+  // 縦線は step ごと、文字は5区切りを超えたら2区切りごと（375px で文字が重ならないように）
+  const labelStep = max / step > 5 ? 2 * step : step;
   const ticks = Array.from({ length: max / labelStep + 1 }, (_, i) => i * labelStep);
   const at = (v) => ({ left: `${(v / max) * 100}%` });
   return (
@@ -23,12 +24,12 @@ function Ticks({ max, refPct }) {
       <span className="rb-axis-scale">
         {ticks.map((v) => (
           <span key={v} className="rb-tick" style={at(v)}>
-            {v}%
+            {tickFormat(v)}
           </span>
         ))}
         {refPct != null && (
           <span className="rb-tick rb-tick--ref" style={at(refPct)}>
-            {fmtPct(Math.round(refPct * 10) / 10)}
+            {refTick ?? fmtPct(Math.round(refPct * 10) / 10)}
           </span>
         )}
       </span>
@@ -102,12 +103,17 @@ export default function RateBars(props) {
   return props.diverge ? <DivergeRateBars {...props} /> : <PlainRateBars {...props} />;
 }
 
-function PlainRateBars({ title, rows, scaleMax, refPct, refLabel, countLabel, labelWidth = "2rem" }) {
+// 率でない値（例: 平均配当）は step・format・tickFormat・refTick を渡す。既定は 10% 刻みの率。
+// dense: 会場名のように行が多い並びで、名前を右寄せにして行を詰める（T-05 の diverge と同じ高さ）
+function PlainRateBars({
+  title, rows, scaleMax, refPct, refTick, refLabel, countLabel, labelWidth = "2rem",
+  step = STEP, format = (v) => `${v.toFixed(1)}%`, tickFormat = fmtTick, dense = false,
+}) {
   const top = Math.max(refPct ?? 0, ...rows.map((r) => r.pct));
-  const max = Math.max(scaleMax, Math.ceil(top / STEP) * STEP);
+  const max = Math.max(scaleMax, Math.ceil(top / step) * step);
   const at = (pct) => `${(pct / max) * 100}%`;
   return (
-    <figure className="rb" style={{ "--rb-label": labelWidth, "--rb-steps": max / STEP }}>
+    <figure className={`rb${dense ? " rb--dense" : ""}`} style={{ "--rb-label": labelWidth, "--rb-steps": max / step }}>
       <figcaption className="rb-title">{title}</figcaption>
       <ul className="rb-rows">
         {rows.map((r) => (
@@ -118,13 +124,13 @@ function PlainRateBars({ title, rows, scaleMax, refPct, refLabel, countLabel, la
               {refPct != null && <span className="rb-ref" style={{ left: at(refPct) }} />}
             </span>
             <span className="rb-value">
-              <strong>{r.pct.toFixed(1)}%</strong>
+              <strong>{format(r.pct)}</strong>
               <span className="rb-count">{countLabel(r)}</span>
             </span>
           </li>
         ))}
       </ul>
-      <Ticks max={max} refPct={refPct} />
+      <Ticks max={max} refPct={refPct} refTick={refTick} step={step} tickFormat={tickFormat} />
       {refPct != null && (
         <p className="rb-legend">
           <span className="rb-legend-line" aria-hidden="true" />
