@@ -169,8 +169,9 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".winning-technique-container")).toBeVisible({
       timeout: 10000,
     });
+    // 件数の表は畳んだので、データがあれば横の100%積み上げ（TechniqueShareBars、G4 T-03）が見える
     await expect(
-      page.locator(".empty-state, .winning-technique-table"),
+      page.locator(".empty-state, .wt-share-bars").first(),
     ).toBeVisible({ timeout: 10000 });
   });
 

@@ -2980,6 +2980,8 @@
       "title": "💔 Losing Technique Analysis",
       "description": "Based on race results from the past 90 days, this shows for each venue and lane which technique the winner used when that lane failed to finish first.",
       "summary": "Losing technique breakdown over the past 90 days",
+      "base": "Last 90 days. Each bar splits the races that boat lost (the count on the row) by the winning technique",
+      "boatLosses": "Boat {{n}} · {{count}}",
       "note": "💡 The share is the breakdown within races where that lane failed to win. You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
       "empty": "No losing technique data found"
     },
@@ -3935,6 +3937,7 @@
   "listSeparator": ", ",
   "termHintLabel": "Show what this term means",
   "termHints": {
+    "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
     "inCautionMargin": "Margin for each level's share (how much it can move by chance): {{margins}}. The margin assumes each race is independent. Races cluster by day and venue, so the real margin is a little wider.",
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",
     "winRate": "The racer's national win rate, the figure used for class ratings. Higher means a stronger racer",
