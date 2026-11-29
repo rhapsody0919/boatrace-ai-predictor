@@ -7,10 +7,8 @@
  *   - 級が無い選手は札を出さない
  *   - 行の定義（buildBasicRatioRows）は、飾りを渡されたら .drt-grade の中に飾りだけを出し、級の字を重ねない。
  *     渡されなければ級を字で出す（AI 用のコピーは字のまま）
- *   - データ出走表は飾りとして RaceGradeAdornment を渡す
- *   - 札の字の大きさは .drt-grade に合わせる（広い画面で 13px にする決まりを札にも効かせる。e2e/race-detail-wide-screen.spec.js）
+ * 札の字の大きさ（.drt-grade に合わせる）は verify-grade-badge-race-indicators-css.js が見る（CSS だけを読む）。
  */
-import { readFileSync } from "node:fs";
 import { renderJsx } from "../lib/renderJsx.js";
 
 let failed = 0;
@@ -48,17 +46,6 @@ check(
 check(
   "行の定義は、飾りが無ければ級を字で出す（AI 用のコピー）",
   cell(null).includes('<span class="drt-grade">A1</span>'),
-);
-
-const table = readFileSync(new URL("../../src/components/race/DataRaceTable.jsx", import.meta.url), "utf8");
-check(
-  "データ出走表は飾りとして RaceGradeAdornment を渡す",
-  /gradeBadge:\s*\(p\)\s*=>\s*\(\s*<RaceGradeAdornment\b/.test(table),
-);
-const css = readFileSync(new URL("../../src/components/race/DataRaceTable.css", import.meta.url), "utf8");
-check(
-  "札の字の大きさは .drt-grade に合わせる（font-size: inherit）",
-  /\.drt-grade \.racer-grade-badge\s*\{[^}]*font-size:\s*inherit/.test(css),
 );
 
 if (failed) {
