@@ -10,84 +10,95 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  getTodaysVenueRanking,
+  getTodaysVenueRates,
   getVenueFirstWinRateRanking,
 } from "../../services/venueQueries2.js";
 import RateBars from "./RateBars";
 import "./MotorConditionChart.css";
+import "./MotorTrendChart.css";
 
-function RankingTable({ title, rows, emptyMessage, valueHeader, formatValue }) {
-  const { t } = useTranslation();
-  return (
-    <div className="table-wrapper">
-      <h3 className="selected-motor-heading">{title}</h3>
-      {rows.length === 0 ? (
-        <div className="empty-state">{emptyMessage}</div>
-      ) : (
-        <table className="motor-ranking-table">
-          <thead>
-            <tr>
-              <th>{t("analysis.rankHeader")}</th>
-              <th>{t("analysis.venueHeader")}</th>
-              <th>{valueHeader}</th>
-              <th>{t("analysis.venueRanking.raceCountHeader")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, idx) => (
-              <tr
-                key={row.venue_code}
-                className="motor-ranking-row non-clickable-row"
-              >
-                <td className="rank">{idx + 1}</td>
-                <td>{t(`venues.${row.venue_code}`, String(row.venue_code))}</td>
-                <td className="rate">{formatValue(row)}</td>
-                <td className="rate">{row.race_count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
-  );
-}
+// 本日の横棒で選べる3つの指標（G4 T-06〜T-08）。順位の表と「固い場・荒れている場」の判定の題をやめ、
+// 本日の全会場を値の大きい順に並べ、値の下に母数、点線に全会場の本日の値を出す（plan.md §14）
+const yen = (v) => `¥${Math.round(v).toLocaleString()}`;
+// 目盛りは ¥0・¥5千・¥1万・¥1.5万…（375px で重ならない短い書き方）
+const yenTick = (v) => (v === 0 ? "¥0" : v < 10000 ? `¥${v / 1000}千` : `¥${v / 10000}万`);
+const TODAY_METRICS = {
+  nige: {
+    rows: (r) => r.nigeRateVenues,
+    pct: (v) => v.nige_rate,
+    num: (v) => v.nige_count,
+    den: (v) => v.race_count,
+    scale: { scaleMax: 100 },
+  },
+  manshu: {
+    rows: (r) => r.payoutVenues,
+    pct: (v) => v.manshu_rate,
+    num: (v) => v.manshu_count,
+    den: (v) => v.payout_count,
+    scale: { scaleMax: 50 },
+  },
+  payout: {
+    rows: (r) => r.payoutVenues,
+    pct: (v) => v.avg_payout,
+    num: (v) => v.payout_count,
+    den: (v) => v.payout_count,
+    // 平均配当は ¥0〜¥2万を固定の幅にし、超えたら ¥5千 刻みで伸ばす
+    scale: { scaleMax: 20000, step: 5000, format: yen, tickFormat: yenTick },
+  },
+};
 
-function TodayGroup({ ranking }) {
+// 全会場の本日の値（分子と分母を足してから割る。平均配当は配当の合計÷配当のあるレース）
+const pooled = (metric, venues) => {
+  const den = venues.reduce((n, v) => n + metric.den(v), 0);
+  return den > 0 ? venues.reduce((n, v) => n + metric.pct(v) * metric.den(v), 0) / den : null;
+};
+
+function TodayGroup({ rates }) {
   const { t } = useTranslation();
+  const [key, setKey] = useState("nige");
+  const metric = TODAY_METRICS[key];
+  const venues = [...metric.rows(rates)].sort((a, b) => metric.pct(b) - metric.pct(a));
+  const ref = pooled(metric, venues);
+  const refText = ref == null ? "" : key === "payout" ? yen(ref) : `${ref.toFixed(1)}%`;
   return (
     <>
       <h3 className="venue-ranking-scope-heading">
         {t("analysis.venueRanking.todayGroupHeading")}
       </h3>
-      <RankingTable
-        title={t("analysis.venueRanking.stableTitle")}
-        rows={ranking.stable}
-        emptyMessage={t("analysis.venueRanking.notEnoughData")}
-        valueHeader={t("analysis.venueRanking.avgPayoutHeader")}
-        formatValue={(row) => `¥${Math.round(row.avg_payout).toLocaleString()}`}
-      />
-      <RankingTable
-        title={t("analysis.venueRanking.roughTitle")}
-        rows={ranking.rough}
-        emptyMessage={t("analysis.venueRanking.notEnoughData")}
-        valueHeader={t("analysis.venueRanking.avgPayoutHeader")}
-        formatValue={(row) => `¥${Math.round(row.avg_payout).toLocaleString()}`}
-      />
-      <RankingTable
-        title={t("analysis.venueRanking.nigeRateTitle")}
-        rows={ranking.nigeRate}
-        emptyMessage={t("analysis.venueRanking.notEnoughData")}
-        valueHeader={t("analysis.venueRanking.nigeRateHeader")}
-        formatValue={(row) => `${row.nige_rate.toFixed(1)}%`}
-      />
-      <RankingTable
-        title={t("analysis.venueRanking.manshuTitle")}
-        rows={ranking.manshu}
-        emptyMessage={t("analysis.venueRanking.notEnoughData")}
-        valueHeader={t("analysis.venueRanking.manshuRateHeader")}
-        formatValue={(row) => `${row.manshu_rate.toFixed(1)}%`}
-      />
-      <p className="table-note">{t("analysis.venueRanking.note")}</p>
+      <div className="mtc-chips" role="group" aria-label={t("analysis.venueRanking.todayMetricLabel")}>
+        {Object.keys(TODAY_METRICS).map((k) => (
+          <button key={k} type="button" className="mtc-chip" aria-pressed={key === k} onClick={() => setKey(k)}>
+            {t(`analysis.venueRanking.todayMetric.${k}`)}
+          </button>
+        ))}
+      </div>
+      {venues.length === 0 ? (
+        <div className="empty-state">{t("analysis.venueRanking.notEnoughData")}</div>
+      ) : (
+        <RateBars
+          title={t(`analysis.venueRanking.todayTitle.${key}`)}
+          rows={venues.map((v) => ({
+            key: v.venue_code,
+            label: t(`venues.${v.venue_code}`, String(v.venue_code)),
+            pct: metric.pct(v),
+            num: metric.num(v),
+            den: metric.den(v),
+          }))}
+          refPct={ref}
+          refTick={refText}
+          refLabel={t("analysis.venueRanking.todayAllVenues", { value: refText })}
+          countLabel={(r) =>
+            key === "payout"
+              ? t("analysis.venueGrade.raceCount", { n: r.den })
+              : t("analysis.venueRanking.todayCountOf", { num: r.num, den: r.den })
+          }
+          labelWidth="3.5rem"
+          dense
+          {...metric.scale}
+        />
+      )}
+      {/* 対象の条件と母数の注は、本日の図の直下に置く（G4 T-06 の審査） */}
+      <p className="table-note">{t("analysis.venueRanking.noteToday")}</p>
     </>
   );
 }
@@ -127,21 +138,13 @@ function NinetyDayGroup({ firstWinRate }) {
           diverge
         />
       )}
-      <p className="table-note">
-        {t("analysis.venueRanking.firstWinRateNote")}
-      </p>
     </>
   );
 }
 
 function VenueRankingChart() {
   const { t } = useTranslation();
-  const [ranking, setRanking] = useState({
-    stable: [],
-    rough: [],
-    nigeRate: [],
-    manshu: [],
-  });
+  const [rates, setRates] = useState({ nigeRateVenues: [], payoutVenues: [] });
   const [firstWinRate, setFirstWinRate] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -154,12 +157,12 @@ function VenueRankingChart() {
       // 従来から安定していた本日限定の4指標まで道連れでエラー状態にしないよう、
       // 互いに独立して失敗を扱う
       const [todaysResult, firstWinRateResult] = await Promise.allSettled([
-        getTodaysVenueRanking(5),
+        getTodaysVenueRates(),
         getVenueFirstWinRateRanking(),
       ]);
 
       if (todaysResult.status === "fulfilled") {
-        setRanking(todaysResult.value);
+        setRates(todaysResult.value);
       } else {
         setError(todaysResult.reason?.message || t("analysis.dataLoadError"));
         console.error(
@@ -184,17 +187,14 @@ function VenueRankingChart() {
   }, []);
 
   const isEmpty =
-    ranking.stable.length === 0 &&
-    ranking.rough.length === 0 &&
-    ranking.nigeRate.length === 0 &&
-    ranking.manshu.length === 0 &&
+    rates.nigeRateVenues.length === 0 &&
     firstWinRate.length === 0;
 
   return (
     <div className="motor-condition-container">
       <h2>{t("analysis.venueRanking.title")}</h2>
       <p className="section-description">
-        {t("analysis.venueRanking.description")}
+        {t("analysis.venueRanking.descriptionToday")}
       </p>
 
       {loading && <div className="loading-state">{t("analysis.loading")}</div>}
@@ -210,13 +210,12 @@ function VenueRankingChart() {
 
       {!loading && !error && !isEmpty && (
         <>
-          <TodayGroup ranking={ranking} />
+          <TodayGroup rates={rates} />
 
           <NinetyDayGroup firstWinRate={firstWinRate} />
         </>
       )}
 
-      <p className="table-note">{t("analysis.venueRanking.note")}</p>
     </div>
   );
 }
