@@ -1,0 +1,119 @@
+/* 2着×3着のマス（TrifectaGrid.jsx、G4 T-04）。マスの棒は灰の1色、判定の色は付けない。PC でも 640px まで */
+.tfg {
+  width: 100%;
+  max-width: 640px;
+  border-collapse: separate;
+  border-spacing: 3px;
+  table-layout: fixed;
+}
+
+.tfg th {
+  font-weight: var(--font-weight-normal);
+  padding: 2px 0;
+}
+
+.tfg-axis {
+  font-size: var(--font-size-xs);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.tfg-corner {
+  width: 1.75rem;
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+  color: var(--text-secondary);
+}
+
+.tfg-cell {
+  position: relative;
+  height: 46px;
+  padding: 3px 2px 7px;
+  text-align: center;
+  vertical-align: top;
+  background: var(--surface-card);
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: 4px;
+}
+
+.tfg-cell--none {
+  background: transparent;
+  border-color: transparent;
+}
+
+.tfg-cell--zero {
+  vertical-align: middle;
+  background: transparent;
+  border-style: dashed;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.tfg-pct {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.tfg-payout {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.tfg-cell--few .tfg-pct {
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
+
+.tfg-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: color-mix(in srgb, var(--text-secondary) 70%, transparent);
+  border-radius: 0 2px 2px 0;
+}
+
+/* 1着の艇ごとのマスの並び（逃げ成功時・出目分布）。PC は艇ごとのマスを横に2つ */
+.tfg-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-4) var(--spacing-6);
+  margin: var(--spacing-4) 0;
+}
+
+.tfg-group {
+  flex: 1 1 420px;
+  max-width: 640px;
+}
+
+.tfg-group-title {
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+}
+
+.tfg-group-count {
+  margin-left: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
+
+.tfg-group-empty {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* 出現率ランキング（.tfg-plain の中）の数字は判定の色（緑・赤・茶）を付けず本文色にする（§14） */
+.tfg-plain .top-patterns-table td {
+  color: var(--text-primary);
+}

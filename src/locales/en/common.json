@@ -2950,6 +2950,8 @@
     "avgPayoutHeader": "Avg. payout (¥)",
     "rankHeader": "Rank",
     "trifectaHeader": "Trifecta",
+    "gridCorner": "2nd↓",
+    "gridThird": "3rd →",
     "secondHeader": "2nd",
     "thirdHeader": "3rd",
     "techniqueHeader": "Winning technique",
@@ -3002,6 +3004,8 @@
       "summary": "{{count}} Nige wins in the past 90 days",
       "summary_one": "{{count}} Nige win in the past 90 days",
       "firstHeading": "Boat {{n}} wins by Nige",
+      "gridCount": "{{count}} races",
+      "noNige": "Wins by Nige for {{boats}}: 0 races",
       "note": "💡 The rate is the share of all Nige wins at this venue (the count above) in which that combination occurred. Nige wins by boats other than boat 1 tend to be rare.",
       "empty": "No Nige outcome distribution data found"
     },
