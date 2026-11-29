@@ -77,3 +77,21 @@
   line-height: 1.7;
   color: var(--text-secondary);
 }
+
+/* 帰郷の一覧は行が多い日（10件以上）に、PC では段組みにして1列の縦の間延びを抑える（G4 T-37）。
+   段の数は幅で決まる（固定の列数の grid にしない）。段組みでは段ごとの最後の行を選べないので、区切りは上の線を影で描き、
+   各段のいちばん上の線は ul の overflow: hidden で切り落とす。段の間に縦の仕切りを入れ、上から下へ読む段だと示す */
+@media (min-width: 1024px) {
+  .racer-plain-list--columns {
+    column-width: 18rem;
+    column-gap: 2rem;
+    column-rule: 1px solid var(--border-hairline);
+    overflow: hidden;
+  }
+
+  .racer-plain-list--columns .racer-plain-list__item {
+    break-inside: avoid;
+    border-bottom: none;
+    box-shadow: 0 -1px 0 var(--border-hairline);
+  }
+}
