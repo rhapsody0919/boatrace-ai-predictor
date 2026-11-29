@@ -830,7 +830,7 @@ export const ASSIST_COPY = Object.freeze({
     { step: "⑤相手", q: "2着・3着に残るのは誰？" },
     { step: "⑥買い目", q: "買い目を組んで、オッズに見合うか確かめよう" },
   ]),
-  guideRoughSubNone: "1号艇の1着と万舟の割合を、全国の全レースと比べる",
+  guideRoughSubNone: "1号艇の1着と万舟を、全国の全レースと比べる",
   guideAxisSub: "大きい数字が1号艇の1着率。▲は今日6艇で一番上か一番下",
   guideFlowSub: (form, p, att) =>
     att
