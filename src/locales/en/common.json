@@ -2703,6 +2703,17 @@
     "conditionsAllZeroAction": "Show top-3 rate",
     "conditionsHowToRead": "How to read this table",
     "smallSampleTitle": "Small sample — treat as a rough guide",
+    "periodColumns": {
+      "title": "Last {{n}} terms (official term stats, oldest left)",
+      "rows": {
+        "winRate": "Win rate",
+        "top2Rate": "Top-2 rate",
+        "avgSt": "Avg ST",
+        "finals": "Finals",
+        "wins": "Wins",
+        "starts": "Starts"
+      }
+    },
     "periodTitle": "Previous term ({{from}} – {{to}}, official term record)",
     "periodTitleFallback": "Term before last ({{from}} – {{to}}, official term record)",
     "periodFallbackNote": "* The previous term ({{from}} – {{to}}) has not been loaded yet, so the term before last is shown.",

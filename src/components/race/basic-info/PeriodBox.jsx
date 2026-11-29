@@ -5,6 +5,8 @@ import {
   periodDiffShownFrom,
 } from "../../../pure/basicInfoStats.js";
 import { slashDatePadded } from "./format";
+import { periodColumns } from "../../../pure/racerWinRateSteps.js";
+import PeriodColumnsTable from "./PeriodColumnsTable";
 
 // 差の色: 勝率・2連対率とも高いほど良い。上がった＝緑、下がった＝赤
 // （差の数字に＋−が付く。race-detail-ui-unify R2）。
@@ -206,6 +208,10 @@ export default function PeriodBox({ periodStats, racerId, raceId, nowRow }) {
           diffShownFrom={diffShownFrom}
         />
       )}
+      {/* 直近の期を列にした表（R-10）。箱の前期は表の右端の列と同じ値 */}
+      <PeriodColumnsTable
+        columns={periodColumns(periodStats, racerId, raceDate)}
+      />
     </div>
   );
 }

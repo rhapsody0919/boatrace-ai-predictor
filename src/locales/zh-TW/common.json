@@ -2697,6 +2697,17 @@
     "conditionsAllZeroAction": "改看前三名率",
     "conditionsHowToRead": "本表的閱讀方式",
     "smallSampleTitle": "樣本較少，僅供參考",
+    "periodColumns": {
+      "title": "最近{{n}}期（官方期別成績，左側較舊）",
+      "rows": {
+        "winRate": "勝率",
+        "top2Rate": "2連對率",
+        "avgSt": "平均ST",
+        "finals": "優出",
+        "wins": "優勝",
+        "starts": "出賽"
+      }
+    },
     "periodTitle": "前期（{{from}}〜{{to}}、官方期別成績）",
     "periodTitleFallback": "前前期（{{from}}〜{{to}}、官方期別成績）",
     "periodFallbackNote": "※尚未匯入前期（{{from}}〜{{to}}）成績，因此顯示前前期",

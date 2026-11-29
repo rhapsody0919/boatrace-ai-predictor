@@ -2180,6 +2180,17 @@
     "conditionsAllZeroAction": "3連対率で見る",
     "conditionsHowToRead": "この表の読み方",
     "smallSampleTitle": "サンプルが少ないため参考値です",
+    "periodColumns": {
+      "title": "直近{{n}}期（公式の期別成績・左が古い）",
+      "rows": {
+        "winRate": "勝率",
+        "top2Rate": "2連率",
+        "avgSt": "平均ST",
+        "finals": "優出",
+        "wins": "優勝",
+        "starts": "出走"
+      }
+    },
     "periodTitle": "前期（{{from}}〜{{to}}・公式の期別成績）",
     "periodTitleFallback": "前々期（{{from}}〜{{to}}・公式の期別成績）",
     "periodFallbackNote": "※前期（{{from}}〜{{to}}）の成績をまだ取り込んでいないため、前々期を表示しています",
