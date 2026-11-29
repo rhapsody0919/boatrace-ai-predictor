@@ -2892,7 +2892,7 @@
     "note": {
       "winRate": "F1/F2 = false starts this term on the race card; \"(this meet)\" means at least one was from this meet up to yesterday (excluded from this meet's semifinal and final). L1 = late starts this term",
       "motor": "Top-2 rate of this motor over the past 90 days (only since the current motor set was introduced), calculated by this site. Differs from the meet-start rate on the official race card",
-      "form": "Current national win rate minus the national win rate about 90 days ago. ↑ up, ↓ down",
+      "form": "Current national win rate minus the national win rate about 90 days ago. + up, - down",
       "avgSt": "The average start timing on the official race card (seconds; official term record, all venues; 2 decimals). \"Racer form (national win rate)\" is the race card value and uses a different calculation period. Smaller means a faster start",
       "avgSt30": "Average start timing over the last 30 races up to the previous day (seconds; excludes flying and late starts; same value as Ryujin Sonar and Thinking Assist). Smaller means a faster start",
       "st": "Average gap between exhibition ST and race ST over the past 90 days (seconds). The smaller the number after ±, the more the racer starts as in the exhibition",
