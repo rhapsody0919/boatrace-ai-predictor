@@ -3235,8 +3235,6 @@
     "formRanking": {
       "title": "🔥 Today's Hot & Cold Racers",
       "description": "Compares the current national win rate of every racer running today with their rate about 90 days ago, and ranks the biggest movers. Unlike other tabs, you can discover notable racers across today's entire card without picking a venue or race.",
-      "risingTitle": "🔥 Top 10 Rising Racers",
-      "fallingTitle": "📉 Top 10 Falling Racers",
       "risenTitle": "Top 10 whose national win rate rose",
       "fallenTitle": "Top 10 whose national win rate fell",
       "vs90": "(vs. ~90 days ago)",
@@ -3288,7 +3286,6 @@
     },
     "raceCard": {
       "title": "📋 Race Card Data",
-      "description": "Select a race being held today to view the six racers' win rates, motor stats, average ST, exhibition data, and lane win rates in lane order. Colored values indicate the top 3 in the race.",
       "descriptionRows": "Choose a race running today to line up the six racers' race card data (win rates, motor, average ST, exhibition, lane win rate) by indicator. The bar under each value shows where it sits among the six boats in this race; longer is higher (for average ST and exhibition time, faster is longer).",
       "note": "💡 Lane win rate is wins/starts from that lane (boat number) (racerStats aggregate). Exhibition time and exhibition ST appear after the day's exhibition run."
     },
@@ -4208,14 +4205,12 @@
       "levelHigh": "{{level}} (caution level {{p}}% or more)",
       "levelMid": "{{level}} (caution level {{lo}}–{{hi}}%)",
       "levelLow": "{{level}} (caution level under {{p}}%)",
-      "count": "{{rate}}% of {{n}} races ({{share}}% of all races) · margin {{lo}}–{{hi}}%",
       "countRate": "{{rate}}% of {{n}} races ({{share}}% of all races)",
       "countFew": "{{n}} races (too few to show a share)",
       "legend": "Light band under each bar = that tier's caution-level range. If the bar ends inside the band, the result matches the tier. Dotted line = all races",
       "fewNote": "{{days}} days since launch. A share is shown once a tier reaches 30 races.",
       "aboutTitle": "What the caution level is",
       "about1": "The gap between Boat 1's national win rate and the highest national win rate among Boats 2–6 is split into 0.5-wide bands, and the level is the share of past races nationwide in the same band (April 1, 2019 to the previous day) in which Boat 1 failed to win. Semifinals and finals use their own past races.",
-      "about2": "The margin assumes each race is independent. Races cluster by day and venue, so the real margin is a little wider.",
       "loading": "Loading results…",
       "error": "Could not load the results. Please try again later.",
       "empty": "No results yet. They appear after the nightly update.",
