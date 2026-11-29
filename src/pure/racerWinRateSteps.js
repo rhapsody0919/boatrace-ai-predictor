@@ -70,3 +70,46 @@ export function stepLabelParts({ calcFrom, calcTo }) {
     month: sameYear ? Number(calcTo.slice(5, 7)) : null,
   };
 }
+
+const numOrNull = (v) =>
+  v === null || v === undefined || v === "" ? null : Number(v);
+
+/**
+ * 1人の選手の直近の期を、古い順に勝率・2連率・平均ST・優出・優勝・出走で並べる（R-10「期の段」）。
+ * 期の選び方は winRateSteps と同じ（直前の期を取り込む前はその期を外す）。
+ * @param {{rows: Array<Object>, latestImported?: boolean}|null|undefined} result getRacerPeriodStats の戻り値
+ * @param {number} racerId
+ * @param {string} raceDate `YYYY-MM-DD`
+ * @returns {Array<{calcFrom: string, calcTo: string, starts: number|null, winRate: number|null,
+ *   top2Rate: number|null, avgSt: number|null, finals: number|null, wins: number|null}|null>|null}
+ *   記録の無い期は calcFrom・calcTo だけ持ち、値は null。取得前・取得できないときは null
+ */
+export function periodColumns(result, racerId, raceDate) {
+  if (!Array.isArray(result?.rows) || !racerId) return null;
+  const all = periodsEndedBefore(raceDate, RECENT_PERIOD_COUNT + 1);
+  if (all.length === 0) return null;
+  const shown = (result.latestImported === false ? all.slice(1) : all)
+    .slice()
+    .reverse();
+  return shown.map((p) => {
+    const row = result.rows.find(
+      (r) =>
+        r.racer_id === racerId &&
+        r.period_year === p.periodYear &&
+        r.period_no === p.periodNo,
+    );
+    const starts = numOrNull(row?.starts);
+    // 出走0の期は率・平均STを出さない（公式も「-」）
+    const ran = starts !== null && starts > 0;
+    return {
+      calcFrom: p.calcFrom,
+      calcTo: p.calcTo,
+      starts,
+      winRate: ran ? numOrNull(row.win_rate) : null,
+      top2Rate: ran ? numOrNull(row.top2_rate) : null,
+      avgSt: ran ? numOrNull(row.avg_st) : null,
+      finals: row ? numOrNull(row.finals) : null,
+      wins: row ? numOrNull(row.wins) : null,
+    };
+  });
+}

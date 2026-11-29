@@ -2703,6 +2703,17 @@
     "conditionsAllZeroAction": "3연대율로 보기",
     "conditionsHowToRead": "이 표를 읽는 법",
     "smallSampleTitle": "표본이 적어 참고값입니다",
+    "periodColumns": {
+      "title": "최근 {{n}}기(공식 기별 성적·왼쪽이 오래됨)",
+      "rows": {
+        "winRate": "승률",
+        "top2Rate": "2연대율",
+        "avgSt": "평균 ST",
+        "finals": "우출",
+        "wins": "우승",
+        "starts": "출주"
+      }
+    },
     "periodTitle": "전기({{from}}〜{{to}}·공식 기별 성적)",
     "periodTitleFallback": "전전기({{from}}〜{{to}}·공식 기별 성적)",
     "periodFallbackNote": "※ 전기({{from}}〜{{to}}) 성적을 아직 반영하지 않아 전전기를 표시합니다",
