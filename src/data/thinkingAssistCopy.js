@@ -802,10 +802,11 @@ export const ASSIST_COPY = Object.freeze({
   venueTechCount: (n, n90) =>
     `直近1年 ${n.toLocaleString("ja-JP")}件。薄い帯は直近90日 ${n90.toLocaleString("ja-JP")}件`,
   // ↑↓ の代わりに符号つきの差（plan.md §14、G1 束5b）。出すのは割合がはっきり離れた決まり手だけ（D-37）
-  venueTrend: (t, p90, prev) =>
-    `${t} 90日${p90}%／前${prev}%（${p90 > prev ? "+" : p90 < prev ? "−" : "±"}${Math.abs(p90 - prev)}pt）`,
+  // 差は丸める前の差を丸めて渡す（丸めた2つの率から引くと画面の差とずれる。number-wording.md）。書き方は BaseBar と同じ「+3ポイント」
+  venueTrend: (t, p90, prev, d) =>
+    `${t} 90日${p90}%／前${prev}%（${d > 0 ? "+" : ""}${d}ポイント）`,
   venueNote:
-    "集めた期間が違う（1号艇の1着は2019年から、決まり手は直近1年）。90日と前の割合を並べるのは、直近90日とそれより前の275日の割合がはっきり離れた決まり手だけ",
+    "集めた期間が違う（1号艇の1着は2019年から、決まり手は直近1年）。90日と前の割合は、直近90日とそれより前の275日がはっきり離れた決まり手だけに出す。（　）の差は90日の割合から前の割合を引いた値",
   tide: "潮",
   stScaleDir: "◀ 早い　　　遅い ▶",
   venueTide: "潮の傾向",

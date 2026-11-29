@@ -21,7 +21,12 @@ function Techniques({ trend }) {
           <span className="ta-venue-tech-label">
             {r.mark ? (
               <span className="ta-tag ta-tag-hit ta-num">
-                {C.venueTrend(r.technique, p0(r.rate90), p0(r.ratePrev))}
+                {C.venueTrend(
+                  r.technique,
+                  p0(r.rate90),
+                  p0(r.ratePrev),
+                  p0(r.rate90 - r.ratePrev),
+                )}
               </span>
             ) : (
               r.technique

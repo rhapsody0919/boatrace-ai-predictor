@@ -507,7 +507,7 @@ test.describe("会場の特徴シートの決まり手", () => {
     await routeVenueTechniqueStats(page, TECH_ROWS);
     await venueBtn(page).click();
     const sheet = page.getByRole("dialog", { name: `${VENUE}の特徴` });
-    await expect(sheet.getByText("差し 90日30%／前60%（−30pt）")).toBeVisible();
+    await expect(sheet.getByText("差し 90日30%／前60%（-30ポイント）")).toBeVisible();
   });
 
   test("[D-37] 割合が変わらない決まり手には印を付けず「変化なし」とも書かない", async ({
