@@ -156,8 +156,9 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
       timeout: 10000,
     });
     // マイグレーション未適用の場合は空状態、適用済みならテーブルが表示される
+    // 件数の表は畳んだので、データがあれば2つの横棒（RateBars、G4 T-25）が見える
     await expect(
-      page.locator(".empty-state, .winning-technique-table"),
+      page.locator(".empty-state, figure.rb").first(),
     ).toBeVisible({ timeout: 10000 });
   });
 

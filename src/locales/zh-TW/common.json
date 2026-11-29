@@ -3015,11 +3015,14 @@
       "summary": "過去90天的搶先起航實績",
       "topStartRate": "搶先起航率",
       "winWhenTopStart": "搶先起航時的第1名率",
+      "countOf": "{{num}}次 / {{den}}",
+      "evenLine": "若6艘艇條件相同，搶先起航率為 16.7%（虛線）",
       "participationsHeader": "參賽數",
       "topStartCountHeader": "搶先起航次數",
       "topStartRateHeader": "搶先起航率 (%)",
       "winWhenTopStartHeader": "搶先起航時的第1名率 (%)",
       "note": "💡 搶先起航是指創下該場比賽中最快的起航時機（偷跑除外）。搶先起航率高但第1名率低的艇號，可能有「只是先出發但無法取勝」的傾向。",
+      "noteDef": "💡 搶先起航是指創下該場比賽中最快的起航時機（偷跑除外）。",
       "empty": "找不到搶先起航資料"
     },
     "motor": {
@@ -3929,6 +3932,7 @@
   "termHintLabel": "查看用語說明",
   "termHints": {
     "losingReading": "可以讀出「1號艇落敗時，常被切入」等傾向。",
+    "topStartReading": "搶先起航率高但第1名率低的艇號，可能有「只是先出發但無法取勝」的傾向。",
     "inCautionMargin": "各段比例的誤差範圍（偶然可能變動的幅度）：{{margins}}。誤差範圍是假設每場比賽各自獨立發生來計算。由於會偏向同一天、同一場地，實際範圍會再寬一些。",
     "sonarRateBar": "長條是所收集過去比賽中的比例，虛線是比較對象的比例。件數越少比例越容易波動，請一併查看長條右側的件數。",
     "winRate": "選手的全國勝率，是級別評定所用的成績。數值越高代表實力越強",
