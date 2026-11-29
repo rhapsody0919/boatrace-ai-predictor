@@ -15,6 +15,12 @@ function markOf(t, r) {
   return r.finishMark ?? null;
 }
 
+// 今節の6艇の推移（meetDaySt）と同じ縦・帯。開いた1艇だけなので艇番の札は出さない（右端の札の値と点の中の着順で足りる）。
+// 5ファイルの線に収めるため尺度の表（src/pure/trendMetricScale.js）に行を足さず、ここで上書きする
+const SCALE = Object.freeze({ ...trendScaleOf("meetDaySt"), noBadge: true });
+// 左端の点が縦の目盛りの字にかからないよう、横の位置を少し右から始める
+const LEFT_INSET = 0.06;
+
 // rows は古い順
 function pointsOf(t, rows) {
   const n = rows.length;
@@ -27,7 +33,7 @@ function pointsOf(t, rows) {
       value: st,
       mark,
       flag: st == null ? (r.isFlying ? "F" : mark) : null,
-      xr: n > 1 ? i / (n - 1) : 1,
+      xr: n > 1 ? LEFT_INSET + ((1 - LEFT_INSET) * i) / (n - 1) : 1,
       gapDays: null,
       run: { ...r, finishMark: r.finishMark ?? null },
     };
@@ -50,7 +56,7 @@ export default function RecentRunsTrend({ rows, boat }) {
       <TrendChart
         seriesByBoat={new Map([[boat, points]])}
         metric="st"
-        scale={trendScaleOf("recentRunSt")}
+        scale={SCALE}
         selected={boat}
         label={t("basicInfo.recentTrendLabel")}
         xTicks={ticks}

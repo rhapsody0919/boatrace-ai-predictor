@@ -120,16 +120,6 @@ export const TREND_SCALES = Object.freeze({
   // 今節タブの6艇の推移（R-43、オーナー 2026-11-26「重ねて日付で」）。横軸は日付（点の xr）なので1走目そろえ・N走の目盛りは使わない。
   // 値の無い走は線を切る（走らない日と同じ扱い）。値の無い走の公式の記号（F・L・欠・転等）は上の帯に出す
   meetDaySt: Object.freeze({ ...MEET_DAY, step: 0.05, tickStep: 0.05, min: 0 }),
-  // 基本情報の開いた1艇の直近10走（R-11、オーナー 2026-11-29「事実の時系列は見せてよい」）。横は走の順、
-  // 点の中に着順、F・L は上の帯。艇番の札は出さない（右端の札と点の中の着順で足りる）
-  recentRunSt: Object.freeze({
-    ...MEET_DAY,
-    step: 0.05,
-    tickStep: 0.05,
-    min: 0,
-    dimOthers: false,
-    noBadge: true,
-  }),
   meetDayExhibition: Object.freeze({ ...MEET_DAY, step: 0.02, tickStep: 0.05 }),
   // 今節の詳細の小さな線（R-45、選んだ1艇。オーナー 2026-11-27「基準との差の小さな図に」）。上の6艇の推移と
   // 同じ日付の横軸で、着順の数字は上に任せて小さな点だけ。低い図（height）にし、縦は値の近くまで詰める
