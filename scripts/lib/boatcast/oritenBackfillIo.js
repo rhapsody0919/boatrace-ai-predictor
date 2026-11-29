@@ -32,7 +32,8 @@ export async function listRetries(client, nightStart, limit) {
 }
 
 /**
- * 1日の対象（race_facts の has_result、公開の会場、台帳に行の無い物、main 層は本体に行の無い物）。race_id の順。
+ * 1日の対象と、その日の race_facts の結果のあるレースの数（kb の期間で0件なら呼び出し側が知らせる）。
+ * 対象は race_facts の has_result、公開の会場、台帳に行の無い物、main 層は本体に行の無い物）。race_id の順。
  * 1日は約180レースで 1000 行の上限の内。
  */
 export async function listTargets(client, date) {
@@ -52,10 +53,22 @@ export async function listTargets(client, date) {
     );
     for (const r of have) skip.add(r.race_id);
   }
-  return races
+  const targets = races
     .map((r) => r.race_id)
     .filter((id) => !skip.has(id) && isPublicVenue(venueOfRaceId(id)))
     .map((raceId) => ({ raceId, prev: null }));
+  return { targets, raceCount: races.length };
+}
+
+/**
+ * kb_archive_extra に元の情報の列（db-draft.md §3.1 の案、source_last_modified ほか）があるか。行を取らない読み取り。
+ * 列が無い（42703）なら false、ほかの失敗は throw（分からないまま書かない）
+ */
+export async function hasMetaColumns(client) {
+  const { error } = await client.from("kb_archive_extra").select("source_last_modified, content_hash, parser_version").limit(0);
+  if (!error) return true;
+  if (error.code === "42703" || /column .* does not exist/i.test(error.message ?? "")) return false;
+  throw new Error(`kb_archive_extra の列の確かめに失敗しました: ${error.message}`);
 }
 
 /** 台帳の1行（全ての行が同じ列） */

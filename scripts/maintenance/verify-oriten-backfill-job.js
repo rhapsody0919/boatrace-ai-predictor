@@ -2,7 +2,9 @@
 // - 窓の外・shadow・今夜の上限・今夜を止めた夜は、1件も取らない
 // - カナリア（bc_mst・既知の bc_oriten）が 200 でなければ、ジョブ自身を off にして error（取り込みの取得は0件）
 // - 200 は kb_archive_extra に書いて台帳 done、403 は台帳 retry、日の対象が尽きたら次の日へ進む
-// - 429 は台帳を変えずに今夜を止める（cursor.stoppedNight）。対象24件以上の日が2日まるごと 403 なら off。5xx の起動が3回続けば off
+// - 自分で off にするときは outcome ok で cursor を残し report.selfStopped に理由（ラッパは error のとき cursor を保存しない）
+// - 429 は台帳を変えずに今夜を止める（cursor.stoppedNight）。対象24件以上の日が2日まるごと 403 なら off。5xx は error、consecutive_failures を足して3回で off
+// - 会場ごとに、対象6件以上の日が3日まるごと 403 なら休ませ（cursor.pausedVenues）、以後その会場を取らない
 // - レジストリの行（continuous・race.boatcast.jp・稼働 23:00〜23:59）と api/cron の maxDuration が一致する
 // 外部接続なし（取得・DB は差し替え）
 import { test } from "node:test";
@@ -16,12 +18,13 @@ import { THREE } from "./verifyData/boatcast-job-fixtures.js";
 const NIGHT = new Date("2026-11-29T15:00:00Z"); // JST 11/30 00:00、前日は 11/29
 const DAY = new Date("2026-11-29T03:00:00Z"); // JST 12:00
 
-function harness({ targets = {}, retries = [], tried = 0, status = () => 200, canaryOk = true, mode = "live", cursor, now = NIGHT } = {}) {
+function harness({ targets = {}, retries = [], tried = 0, status = () => 200, canaryOk = true, mode = "live", cursor, now = NIGHT, failures = 0 } = {}) {
   const calls = { urls: [], progress: [], extra: [], off: [] };
   const io = {
     countTriedSince: async () => tried,
     listRetries: async () => retries,
-    listTargets: async (_c, date) => (targets[date] ?? []).map((raceId) => ({ raceId, prev: null })),
+    listTargets: async (_c, date) => ({ targets: (targets[date] ?? []).map((raceId) => ({ raceId, prev: null })), raceCount: (targets[date] ?? []).length || 1 }),
+    hasMetaColumns: async () => false,
     upsertProgress: async (_c, row) => calls.progress.push(row),
     writeKbExtra: async (_c, rows) => (calls.extra.push(rows), 1 + rows.boats.length),
     setModeOff: async (_c, _job, reason) => calls.off.push(reason),
@@ -31,12 +34,12 @@ function harness({ targets = {}, retries = [], tried = 0, status = () => 200, ca
     const s = url.includes("20250614_12_01") || url.includes("20240311_24_01") ? 200 : status(url);
     return { status: s, text: async () => THREE, headers: { get: () => null } };
   };
-  const ctx = { mode, now: () => now, politeFetch, client: {}, state: cursor ? { cursor } : null, shouldStop: () => false };
+  const ctx = { mode, now: () => now, politeFetch, client: {}, state: { cursor, consecutive_failures: failures }, shouldStop: () => false };
   const deps = { io, pacer: { wait: async () => {} }, canary: async () => ({ ok: canaryOk, detail: "canary 403" }) };
   return { run: () => runOritenBackfill(ctx, deps), calls };
 }
 
-const kbCursor = (extra = {}) => ({ date: "2025-06-13", targets: 0, ok: 0, emptyDays: 0, errorStreak: 0, ...extra });
+const kbCursor = (extra = {}) => ({ date: "2025-06-13", ...extra });
 const ids = (date, n) => Array.from({ length: n }, (_, i) => `${date}-${i < 12 ? "24" : "23"}-${String((i % 12) + 1).padStart(2, "0")}`);
 
 test("取らない時: 窓の外・shadow・上限・今夜を止めた夜", async () => {
@@ -51,7 +54,8 @@ test("取らない時: 窓の外・shadow・上限・今夜を止めた夜", asy
 test("カナリアが 200 でなければ off", async () => {
   const h = harness({ canaryOk: false, cursor: kbCursor(), targets: { "2025-06-13": ["2025-06-13-24-01"] } });
   const res = await h.run();
-  assert.equal(res.outcome, "error");
+  assert.ok(res.report.selfStopped, "自分で off にしても cursor を残すため outcome は ok");
+  assert.equal(res.cursor.date, "2025-06-13");
   assert.equal(h.calls.off.length, 1);
   assert.equal(h.calls.progress.length, 0);
 });
@@ -77,16 +81,32 @@ test("まるごと 403 の日が2日で off", async () => {
   const targets = { "2025-06-13": ids("2025-06-13", 24), "2025-06-14": ids("2025-06-14", 24) };
   const h = harness({ cursor: kbCursor(), targets, status: () => 403 });
   const res = await h.run();
-  assert.equal(res.outcome, "error");
+  assert.match(res.report.selfStopped, /2日/);
   assert.equal(h.calls.off.length, 1);
   assert.equal(h.calls.progress.length, 48);
 });
 
-test("5xx の起動が3回続けば off", async () => {
-  const h = harness({ cursor: kbCursor({ errorStreak: 2 }), targets: { "2025-06-13": ["2025-06-13-24-01"] }, status: () => 500 });
+test("5xx は error で返し、ラッパの consecutive_failures が今回で3回なら off", async () => {
+  const day = { "2025-06-13": ["2025-06-13-24-01"] };
+  const first = harness({ cursor: kbCursor(), targets: day, status: () => 500, failures: 0 });
+  assert.equal((await first.run()).outcome, "error");
+  assert.equal(first.calls.off.length, 0);
+  const third = harness({ cursor: kbCursor(), targets: day, status: () => 500, failures: 2 });
+  const res = await third.run();
+  assert.match(res.report.selfStopped, /3回/);
+  assert.equal(third.calls.off.length, 1);
+});
+
+test("会場ごとに3日まるごと 403 なら休ませ、その会場を取らない", async () => {
+  const targets = {};
+  for (const d of ["2025-06-13", "2025-06-14", "2025-06-15", "2025-06-16"]) {
+    targets[d] = [...Array.from({ length: 6 }, (_, i) => `${d}-24-0${i + 1}`), `${d}-23-01`];
+  }
+  const h = harness({ cursor: kbCursor(), targets, status: (u) => (u.includes("_24_") && !u.includes("20250614_12_01") ? 403 : 200) });
   const res = await h.run();
-  assert.equal(res.outcome, "error");
-  assert.match(h.calls.off[0], /3回/);
+  assert.deepEqual(res.cursor.pausedVenues, ["24"]);
+  assert.equal(h.calls.urls.filter((u) => u.includes("20250616_24_")).length, 0, "休ませた後は取らない");
+  assert.ok(res.report.warnings.some((w) => w.includes("24")));
 });
 
 test("レジストリと api/cron の配線", () => {

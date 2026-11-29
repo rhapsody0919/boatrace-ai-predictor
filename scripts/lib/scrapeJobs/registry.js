@@ -440,6 +440,7 @@ export const SCRAPE_JOBS = Object.freeze({
   // 死活は日をまたぐ稼働時間を持てないので 23:00〜23:59 だけを見る（昼に誤って鳴らさない）。実装: scripts/lib/boatcast/oritenBackfillJob.js
   boatcast_oriten_backfill: {
     kind: "continuous",
+    fetchPaths: ["/txt/{jo}/bc_oriten_{YYYYMMDD}_{jo}_{RR}.txt"],
     leaseSec: 300,
     maxDurationSec: 300,
     hosts: ["race.boatcast.jp"],
