@@ -22,11 +22,11 @@ import {
   remainingBudget,
 } from "../lib/boatcast/oritenBackfillPlan.js";
 import { parseOritenText } from "../lib/boatcast/oritenParser.js";
-import { KB_LAST_DATE } from "../lib/kbArchiveBoundary.js";
-import { HALF, THREE, UNMEASURABLE } from "./verifyData/boatcast-job-fixtures.js";
+import { HALF, THREE, UNMEASURABLE } from "./verifyData/oriten-backfill-fixtures.js";
 import { RACE_FACTS_MIGRATION_SQL } from "./verifyData/race-facts-migration-files.js";
 
 const at = (iso) => new Date(iso);
+const KB_LAST_DATE = "2025-12-02"; // kbArchiveBoundary.js の KB_LAST_DATE と同じ（verify-race-facts-* が照らす）
 // db-draft.md §3.1 の案と同じ（マイグレーションは人が作る。作るときはこの文と照らす）
 const KB_EXTRA_META_SQL = `
 ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS source_last_modified timestamptz;
