@@ -68,9 +68,9 @@ export function ExhBandsBox({ post, bands, formLabel, notWaku }) {
     ) : null;
   return (
     <section className="ta-box">
-      <h3>
+      <h3 className="ta-h3-row">
         {C.exhHeading}
-        <TermButton term={C.exhTerm} />
+        <TermButton term="展示タイムの順位ごとの割合" />
       </h3>
       <div className="ta-legend">
         <span className="ta-scopechip ta-num">{formLabel}</span>
@@ -87,7 +87,8 @@ export function ExhBandsBox({ post, bands, formLabel, notWaku }) {
       )}
       {b1 && (
         <>
-          <p className="ta-note">
+          {/* 攻める艇の群と1号艇の群の境目（読み方の文を「?」へ移した後、区切りが消えたため。visual-designer 11/30） */}
+          <p className={`ta-note${att ? " ta-band-group" : ""}`}>
             <b>{C.exhB1Title(b1.rank)}</b>
           </p>
           <BandRows side={b1} />

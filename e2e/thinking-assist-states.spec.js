@@ -2353,7 +2353,7 @@ test.describe("思考アシスト: 展開レンズの中身（spec D-47 PR-2、�
       .getByRole("button", { name: /展示タイムの順位ごとの割合/ })
       .click();
     await expect(
-      page.getByText(/区分ごとの差は偶然でも動く/),
+      page.getByText(/割合の差が偶然でも動く/),
     ).toBeVisible();
   });
 
