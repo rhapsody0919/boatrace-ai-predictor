@@ -2,25 +2,18 @@
  * LosingTechniqueChart - 負け決まり手データ分析チャート（BOA-157）
  * 会場別・枠番別に「1着を逃した際、勝者がどの決まり手で勝ったか」を可視化する
  * 既存のWinningTechniqueChartと対になる「負け方」の分析
+ * 棒は決まり手（T-02）と同じ行＝艇の横の100%積み上げにし、行の札に負けた走数（母数）を出す。
+ * 件数の表は畳む（G4 T-03、plan.md §14: 値と母数を出す）
  */
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
-import BandWrapAxisTick from "../BandWrapAxisTick";
 import AnalysisVenueSelect from "./AnalysisVenueSelect";
 import { getLosingTechniqueStats } from "../../services/venueQueries2.js";
 import { translateTechnique } from "../race/raceIndicators";
+import TechniqueShareBars from "./TechniqueShareBars";
+import TermHintButton from "../race/TermHintButton";
 import "./WinningTechniqueChart.css";
-import { techniqueColor, sortTechniquesOfficial } from "../../utils/techniqueColors";
+import { sortTechniquesOfficial } from "../../utils/techniqueColors";
 
 function useLosingStats(selectedVenue, t) {
   const [statsData, setStatsData] = useState(null);
@@ -94,17 +87,27 @@ function buildAllTechniques(data) {
   ]);
 }
 
+// 1着を逃した走が30未満の枠は、棒の中の文字を割合でなく回数にする（決まり手の T-02 と同じ線）
+const SMALL_LOSS_COUNT = 30;
+
 // dataKeyはDB値（日本語）のまま保つ。凡例・ツールチップの翻訳表示はBar側のname propで行う
+// 行の札は「N号艇 M走」（M＝その枠が1着を逃した走数、内訳の母数）
 function buildChartData(t, data, allTechniques) {
   return [1, 2, 3, 4, 5, 6]
     .filter((boatNumber) => data[boatNumber])
     .map((boatNumber) => {
-      const row = { boat_number: t("analysis.boatN", { n: boatNumber }) };
+      const losses = data[boatNumber].total_races;
+      const row = {
+        boat_number: t("analysis.lt.boatLosses", { n: boatNumber, count: losses }),
+        small: losses < SMALL_LOSS_COUNT,
+        counts: {},
+      };
       allTechniques.forEach((technique) => {
         const match = data[boatNumber].techniques.find(
           (tech) => tech.technique === technique,
         );
         row[technique] = match ? match.percentage : 0;
+        row.counts[technique] = match ? match.count : 0;
       });
       return row;
     });
@@ -122,52 +125,6 @@ function renderVenueSummary(t, venueLabel, last_updated) {
         )}
       </p>
     </div>
-  );
-}
-
-function renderTechniqueBarChart(t, chartData, allTechniques, techniqueLabel) {
-  return (
-    <ResponsiveContainer width="100%" height={360}>
-      <BarChart
-        data={chartData}
-        margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" />
-        <XAxis
-          dataKey="boat_number"
-          interval={0}
-          tick={(props) => <BandWrapAxisTick {...props} fontSize={11} />}
-        />
-        <YAxis
-          label={{
-            value: t("analysis.sharePctHeader"),
-            angle: -90,
-            position: "insideLeft",
-          }}
-          domain={[0, 100]}
-          ticks={[0, 20, 40, 60, 80, 100]}
-        />
-        <Tooltip formatter={(value) => `${value.toFixed(1)}%`} />
-        <Legend
-          // Recharts の文字順ソートを止め、棒と同じ公式順を保つ。
-          itemSorter={null}
-          // 凡例の文字は本文色にし、色は横の四角で示す。系列の色（橙・灰）の文字は
-          // ライトで約2〜2.5:1 と読みにくかった（BOA-711）
-          formatter={(value) => (
-            <span style={{ color: "var(--text-primary)" }}>{value}</span>
-          )}
-        />
-        {allTechniques.map((technique, idx) => (
-          <Bar
-            key={technique}
-            dataKey={technique}
-            name={techniqueLabel(technique)}
-            stackId="technique"
-            fill={techniqueColor(technique, idx)}
-          />
-        ))}
-      </BarChart>
-    </ResponsiveContainer>
   );
 }
 
@@ -231,6 +188,7 @@ function LosingTechniqueChart({ initialVenueCode = null }) {
 
   const allTechniques = buildAllTechniques(data);
   const chartData = buildChartData(t, data, allTechniques);
+  const tableRows = Object.values(data).reduce((n, boat) => n + boat.techniques.length, 0);
 
   return (
     <div className="winning-technique-container">
@@ -246,11 +204,22 @@ function LosingTechniqueChart({ initialVenueCode = null }) {
 
       {venue_name && renderVenueSummary(t, venueLabel, last_updated)}
 
-      {renderTechniqueBarChart(t, chartData, allTechniques, techniqueLabel)}
+      <p className="wt-base">
+        {t("analysis.lt.base")}
+        {/* 読み方（「1号艇は負ける時、差される割合が高い」等）は画面に書かず「?」へ（plan.md §14） */}
+        <TermHintButton termKey="losingReading" />
+      </p>
+      <TechniqueShareBars
+        chartData={chartData}
+        allTechniques={allTechniques}
+        techniqueLabel={techniqueLabel}
+        t={t}
+      />
 
-      {renderTechniqueTable(t, data, techniqueLabel)}
-
-      <p className="table-note">{t("analysis.lt.note")}</p>
+      <details className="wt-table-details">
+        <summary>{t("analysis.wt.tableToggle", { rows: tableRows })}</summary>
+        {renderTechniqueTable(t, data, techniqueLabel)}
+      </details>
     </div>
   );
 }

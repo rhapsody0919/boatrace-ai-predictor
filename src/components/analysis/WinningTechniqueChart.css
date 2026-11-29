@@ -258,6 +258,11 @@
   font-size: 0.95rem;
 }
 
+/* 決まり手・負け決まり手の横の100%積み上げ（TechniqueShareBars.jsx）。1行1艇の棒は PC でも 720px まで */
+.wt-share-bars {
+  max-width: 720px;
+}
+
 .wt-table-details > summary {
   cursor: pointer;
   padding: 0.65rem 0;
