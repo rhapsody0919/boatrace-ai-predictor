@@ -4,6 +4,7 @@
  *
  * 守ること（オーナー 2026-11-29「モータータブの選手名のところに級がないので付け足して」）:
  *   - 一覧の行の選手名のセルに、その行の級のバッジ（RacerGradeBadge、racer-grade-<級>）を出す
+ *   - 名前は span[translate="no"] に名前だけで入れる（e2e/smoke/race-detail-basic-1.spec.js の名前の照合がそこだけを読む）
  *   - 級が無い行（null）にはバッジを出さず、選手名だけ
  *   - 一覧の行の取得（getRaceMotorBreakdown）が race_entries の grade を読み、行に級を載せる
  *     （偽の DB は select で頼んだ列だけ返すので、grade を頼まなければ級が落ちる）
@@ -56,6 +57,7 @@ const cells = await drawMotor(
       const td = tr.querySelectorAll("td")[1];
       const badge = td.querySelector(".racer-grade-badge");
       return {
+        name: td.querySelector(':scope > span[translate="no"]')?.textContent ?? null,
         text: td.textContent.replace(/\s+/g, ""),
         badge: badge?.textContent ?? null,
         cls: badge?.className ?? null,
@@ -72,6 +74,10 @@ check(
       cells[i].badge === GRADES[i] &&
       cells[i].cls === `racer-grade-badge racer-grade-${GRADES[i].toLowerCase()}`,
   ),
+);
+check(
+  "名前は span[translate=\"no\"] に名前（空白を詰める）だけで入る",
+  cells.every((c, i) => c.name === NAMES[i].replace(/\s+/g, "")),
 );
 check(
   "級が無い行（null）はバッジを出さず、選手名だけ",

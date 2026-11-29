@@ -331,9 +331,10 @@ export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onF
           {row.boat_number}
         </span>
       </td>
-      {/* 選手名の横に、出走表の級（A1〜B2）。ドリルダウンの使用履歴と同じバッジ */}
-      <td translate="no">
-        {row.player_name?.replace(/\s+/g, "")}{" "}
+      {/* 選手名の下の行に、出走表の級（A1〜B2）の共通の札。名前の横に置くと列が広がり、横に送る表の
+          「‹」1回で左端に戻れなくなる（BOA-742）。名前は span に入れ、名前の照合（e2e）はそこだけを読む */}
+      <td>
+        <span translate="no">{row.player_name?.replace(/\s+/g, "")}</span>
         <RacerGradeBadge grade={row.grade} />
       </td>
       <MotorNumCell row={row} currentParts={currentParts} partsBoat={partsBoat} setPartsBoat={setPartsBoat} />

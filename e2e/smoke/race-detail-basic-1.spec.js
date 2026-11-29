@@ -110,7 +110,8 @@ test.describe("レースページ再設計（BOA-168）", () => {
     });
     const actualNames = (
       await motorSection
-        .locator(".motor-ranking-row td:nth-child(2)")
+        // 名前の要素だけを読む（セルには名前の下に級の札も入る。出走表側も名前の要素だけを読む）
+        .locator('.motor-ranking-row td:nth-child(2) > span[translate="no"]')
         .allTextContents()
     ).map((n) => n.trim());
     expect(new Set(actualNames)).toEqual(new Set(expectedNames));
