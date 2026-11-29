@@ -763,7 +763,7 @@ export const ASSIST_COPY = Object.freeze({
   theoryWindMixed: "表は追い風・向かい風が混ざった値",
   theoryWindCols: ["艇", "この風", "風を問わず", "差(pt)"],
   // 棒の中の線（ファン評価 PR5 1周目 指摘12）
-  theoryBarLegend: "棒の2本の縦線の間＝ぶれ幅（件数が少ないほど広い）",
+  theoryBarLegend: "棒を押すと件数とぶれ幅（件数が少ないほど広い）が開く",
   tidePrep: "潮位は準備中",
   theoryTodayBoat: (boat, t) => `${boat}号艇は${t}`,
   theoryTodayRound: (round) => `今日は${round}`,
@@ -934,7 +934,7 @@ export const GLOSSARY = Object.freeze({
     items: [
       "全国24場の全レース（2019/4/1〜、返還を除く）",
       "1レースを1件として出した割合。会場ごとや選手ごとの平均ではない",
-      "高め・低めは、ぶれ幅が全国の全レースと重ならないときだけ付ける",
+      "各棒の括弧の値が全国の全レース",
     ],
   },
   万舟: { lead: "3連単の払戻が1万円以上になったレース" },
