@@ -6,8 +6,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ORITEN_BACKFILL_JOB, runOritenBackfill } from "../lib/boatcast/oritenBackfillJob.js";
-import { evaluateJobStates } from "../lib/scrapeJobs/monitor.js";
-import { THREE } from "./verifyData/boatcast-job-fixtures.js";
+import { evaluateJobStates } from "../lib/scrapeJobs/monitorAlerts.js";
+import { THREE } from "./verifyData/oriten-backfill-fixtures.js";
 
 const NIGHT = new Date("2026-11-29T15:00:00Z"); // JST 11/30 00:00
 const MORNING = new Date("2026-11-29T23:00:00Z"); // JST 11/30 08:00
