@@ -430,8 +430,7 @@ export const SCRAPE_JOBS = Object.freeze({
   boatcast_motor_start: {
     kind: "daily",
     targetTimeJst: "06:30",
-    leaseSec: 120,
-    maxDurationSec: 120,
+    leaseSec: 120, maxDurationSec: 120, // 大きさの例外の上限（449）に過去分の行を収めるため2つを1行に（2026-11-29）
     hosts: ["race.boatcast.jp"],
   },
 

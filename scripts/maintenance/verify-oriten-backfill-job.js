@@ -1,5 +1,5 @@
 // オリジナル展示の過去分（段1）のジョブ（scripts/lib/boatcast/oritenBackfillJob.js）が、窓・上限・カナリア・止め方を設計 oriten-backfill.md §4・§5 どおりに守ることを守る
-// - 窓の外・shadow・今夜の上限・今夜を止めた夜は、1件も取らない
+// - 窓の外・今夜の上限・今夜を止めた夜は、1件も取らない（shadow の V0 は verify-oriten-backfill-v0.js）
 // - カナリア（bc_mst・既知の bc_oriten）が 200 でなければ、ジョブ自身を off にして error（取り込みの取得は0件）
 // - 200 は kb_archive_extra に書いて台帳 done、403 は台帳 retry、日の対象が尽きたら次の日へ進む
 // - 自分で off にするときは outcome ok で cursor を残し report.selfStopped に理由（ラッパは error のとき cursor を保存しない）
@@ -42,8 +42,8 @@ function harness({ targets = {}, retries = [], tried = 0, status = () => 200, ca
 const kbCursor = (extra = {}) => ({ date: "2025-06-13", ...extra });
 const ids = (date, n) => Array.from({ length: n }, (_, i) => `${date}-${i < 12 ? "24" : "23"}-${String((i % 12) + 1).padStart(2, "0")}`);
 
-test("取らない時: 窓の外・shadow・上限・今夜を止めた夜", async () => {
-  for (const opts of [{ now: DAY }, { mode: "shadow" }, { tried: P.nightlyCap }, { cursor: kbCursor({ stoppedNight: "2026-11-29" }) }]) {
+test("取らない時: 窓の外・上限・今夜を止めた夜", async () => {
+  for (const opts of [{ now: DAY }, { tried: P.nightlyCap }, { cursor: kbCursor({ stoppedNight: "2026-11-29" }) }]) {
     const h = harness(opts);
     const res = await h.run();
     assert.equal(h.calls.urls.length, 0, JSON.stringify(opts));
