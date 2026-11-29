@@ -16,8 +16,8 @@ export function MotorTitle() {
 
 export function PeriodControls({ m, v }) {
   const { t } = useTranslation();
-  const { generationStart, periodDays, setPeriodDays, drillDownMotor, racePreGeneration } = m;
-  const { showPeriodToggle, periodChoiceHasEffect, clippedByGeneration, officialMode } = v;
+  const { generationStart, drillDownMotor, racePreGeneration } = m;
+  const { showPeriodToggle, clippedByGeneration, officialMode } = v;
   return showPeriodToggle ? (
     <>
       {/* 現行モーターの使用開始日。いつからのモーターかが分からないと、「入れ替え後の
@@ -34,24 +34,8 @@ export function PeriodControls({ m, v }) {
           </span>
         </p>
       )}
-      {periodChoiceHasEffect && (
-        <div className="period-toggle" role="group">
-          <button
-            type="button"
-            className={`period-toggle-btn ${periodDays === 90 ? "active" : ""}`}
-            onClick={() => setPeriodDays(90)}
-          >
-            {t("analysis.motor.period90")}
-          </button>
-          <button
-            type="button"
-            className={`period-toggle-btn ${periodDays === 30 ? "active" : ""}`}
-            onClick={() => setPeriodDays(30)}
-          >
-            {t("analysis.motor.period30")}
-          </button>
-        </div>
-      )}
+      {/* 「過去90日／直近1ヶ月」の切り替えは外した（オーナー 2026-11-29、windows-inventory.md §9 Q3）。
+          期間は入れ替えから全部で、下の注記がその始まりの日を書く */}
       {clippedByGeneration && (
         <p className="table-note">
           {t("analysis.motor.periodClippedNote", {
