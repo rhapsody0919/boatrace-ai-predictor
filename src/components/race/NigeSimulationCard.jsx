@@ -16,7 +16,6 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BOAT_COLORS } from "../../utils/colors";
 import TermHintButton from "./TermHintButton";
 import "./NigeSimulationCard.css";
 
@@ -58,16 +57,11 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
       <div className="nsc-rows">
         {rows.map((row) => {
           const course = row.second_course;
-          const color = BOAT_COLORS[course] || {};
           const rate = Number(row.second_rate);
           return (
             <div key={course} className="nsc-row">
-              <span
-                className="nsc-course"
-                style={{ background: color.bg, color: color.text }}
-              >
-                {course}
-              </span>
+              {/* 2着の進入コースは艇の色で塗らない（決まり7、G1 束2） */}
+              <span className="nsc-course">{course}</span>
               <span className="nsc-track">
                 <span
                   className="nsc-fill"
