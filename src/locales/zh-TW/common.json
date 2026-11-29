@@ -143,9 +143,6 @@
     "courseColumn": "進場道次",
     "winRateColumn": "第1名率",
     "winsColumn": "第1名次數",
-    "courseHigher": "▲比全國多",
-    "courseLower": "▼比全國少",
-    "courseBarNote": "灰色長條為此場的1着率，｜為全國同一道次。▲▼僅標示於1道次，且只在超過同時比較24場的嚴格標準時標示。2～6道次的場地排名每年會變，因此只顯示數值。",
     "waterTitle": "水面",
     "waterText": "水質為{{water}}。潮差{{tidal}}（BOAT RACE 官方賽場資料）。",
     "tidalYes": "有",
@@ -3959,6 +3956,7 @@
   "listSeparator": "、",
   "termHintLabel": "查看用語說明",
   "termHints": {
+    "venueCourseBar": "灰色長條為此場的1着率，｜為全國同一道次。長條的綠色代表高於全國、紅色代表低於全國，僅標示於1道次，且只在超過同時比較24場的嚴格標準時標示。2～6道次的場地排名每年會變，因此只顯示數值。",
     "losingReading": "可以讀出「1號艇落敗時，常被切入」等傾向。",
     "exTopReading": "最快率高但第1名率低的艇號，可能有「展示快但正式比賽無法取勝」的傾向。",
     "topStartReading": "搶先起航率高但第1名率低的艇號，可能有「只是先出發但無法取勝」的傾向。",

@@ -60,17 +60,4 @@
   margin-left: -1px;
   background: var(--text-primary);
 }
-.venue-course-bar__mark {
-  display: block;
-  font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
-}
-.venue-course-bar--good .venue-course-bar__mark { color: var(--color-success-text); }
-.venue-course-bar--bad .venue-course-bar__mark { color: var(--color-error-text); }
-.venue-course-bar-note {
-  margin: 0 0 var(--spacing-2);
-  max-width: 36rem;
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-}
+.venue-course-bar--good .venue-course-bar--bad 

@@ -3,9 +3,11 @@
  * 列は 進入コース・1着率・全国・1着の回数。母数と期間は表の上の行（VenueCharacteristicsCard）に書く。
  * 行は進入コース（枠番ではない）なので、艇の色は使わない（number-wording.md）
  * 1着率の下に、全国の同じコースと比べる棒（見せ方の型1・値の尺度、意味づけ 2026-11-26 オーナー承認）。
- * 灰の棒＝この会場の率、｜＝全国。緑▲・赤▼は全国との差を言える1コースで、24会場の線を超えたときだけ（row.dir）
+ * 灰の棒＝この会場の率、｜＝全国。緑・赤は全国との差を言える1コースで、24会場の線を超えたときだけ（row.dir）。
+ * 「▲全国より出やすい」等の文字と、表の下の読み方の注記は外し、読み方は1着率の見出しの「?」へ（plan.md §14、オーナー 2026-11-28）
  */
 import { formatCount, formatRate } from "../../utils/venueSummary";
+import TermHintButton from "../race/TermHintButton";
 import "./VenueCourseTable.css";
 
 // 棒の目盛りの右端（%）。表の中の一番大きい値に1割の余白（6コースの小さい率も見えるよう0からの長さ）
@@ -16,7 +18,7 @@ function scaleMax(rows) {
   );
 }
 
-function CourseBar({ t, row, max }) {
+function CourseBar({ row, max }) {
   const tone = { higher: "good", lower: "bad" }[row.dir] ?? "plain";
   return (
     <span
@@ -35,15 +37,6 @@ function CourseBar({ t, row, max }) {
           />
         )}
       </span>
-      {row.dir && (
-        <span className="venue-course-bar__mark">
-          {t(
-            row.dir === "higher"
-              ? "venueCharacteristics.courseHigher"
-              : "venueCharacteristics.courseLower",
-          )}
-        </span>
-      )}
     </span>
   );
 }
@@ -56,7 +49,10 @@ export default function VenueCourseTable({ t, rows }) {
         <thead>
           <tr>
             <th scope="col">{t("venueCharacteristics.courseColumn")}</th>
-            <th scope="col">{t("venueCharacteristics.winRateColumn")}</th>
+            <th scope="col">
+              {t("venueCharacteristics.winRateColumn")}
+              <TermHintButton termKey="venueCourseBar" />
+            </th>
             <th scope="col">{t("venueCharacteristics.techniqueNational")}</th>
             <th scope="col">{t("venueCharacteristics.winsColumn")}</th>
           </tr>
@@ -69,7 +65,7 @@ export default function VenueCourseTable({ t, rows }) {
               </th>
               <td className="venue-course-table__own">
                 {formatRate(row.rate)}%
-                <CourseBar t={t} row={row} max={max} />
+                <CourseBar row={row} max={max} />
               </td>
               <td>
                 {row.nationalRate == null
@@ -81,10 +77,6 @@ export default function VenueCourseTable({ t, rows }) {
           ))}
         </tbody>
       </table>
-      {/* 棒の読み方 */}
-      <p className="venue-course-bar-note">
-        {t("venueCharacteristics.courseBarNote")}
-      </p>
     </>
   );
 }
