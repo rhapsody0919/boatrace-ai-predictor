@@ -28,6 +28,14 @@ check(
   /display:\s*inline-flex/.test(grade) && /flex-wrap:\s*wrap/.test(grade),
 );
 
+// 禁じる形: .drt-grade を折り返さない（nowrap）と、F・L の印がある艇の列だけ広がり6艇の幅がそろわない
+const NOWRAP_EXAMPLE = ".drt-grade{white-space:nowrap}";
+const gradeRules = [...css.matchAll(/(?:^|\})\s*\.drt-grade\s*\{([^}]*)\}/g)].map((m) => m[1]);
+check(
+  `.drt-grade のどの規則も折り返しを止めない（${NOWRAP_EXAMPLE} の形を置かない）`,
+  gradeRules.length > 0 && gradeRules.every((body) => !/white-space:\s*nowrap/.test(body)),
+);
+
 if (failed) {
   console.error(`\n${failed} 件の検査が失敗`);
   process.exit(1);
