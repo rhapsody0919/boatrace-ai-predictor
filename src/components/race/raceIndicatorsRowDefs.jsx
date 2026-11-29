@@ -158,12 +158,13 @@ export function buildBasicRatioRows(c) {
   return [
     {
       ...winRate,
-      // 札（adornment: gradeBadge）: 級別と F・L の印
+      // 札（adornment: gradeBadge）: 級の札と F・L の印は使い手が渡す（データ出走表は RaceGradeAdornment）。
+      // 渡さない使い手（AI 用のコピー）は級を字で出す。行の定義は CSS を読む部品を import しない
+      // （verify-ai-copy-*.js が CSS の無い束で読む）
       render: (p) => (
         <span className="drt-value">
           <span className="drt-grade">
-            {p.grade}
-            {gradeBadge?.(p)}
+            {gradeBadge ? gradeBadge(p) : p.grade}
           </span>
           {winRate.text(p).text}
         </span>

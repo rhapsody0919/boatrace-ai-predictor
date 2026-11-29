@@ -278,9 +278,21 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   line-height: var(--line-height-tight);
 }
 
+/* 級は共通の札（RacerGradeBadge）。F・L の印と並べ、入らない幅（375px）では印を下へ折り返す
+   （折り返さないと、その艇の列だけ広がり6艇の列の幅がそろわない） */
 .drt-grade {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
+}
+
+/* 札の字の大きさは入れ物に合わせる（1280px 以上は 13px、RaceDetailPage.css） */
+.drt-grade .racer-grade-badge {
+  font-size: inherit;
 }
 
 .drt-sub {

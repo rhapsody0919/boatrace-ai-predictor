@@ -19,7 +19,7 @@ import { useSixBoatCourseStats } from "../../hooks/useSixBoatCourseStats";
 import { buildBasicIndicatorRows } from "./raceIndicators";
 import { trackEvent } from "../../utils/analytics";
 import TermHintButton from "./TermHintButton";
-import FlyingBadge from "./FlyingBadge";
+import RaceGradeAdornment from "./RaceGradeAdornment";
 import { useRaceEntryFlyingRows } from "../../hooks/useRaceEntryFlyingRows";
 import { useCurrentMeetFlyingBoats } from "../../hooks/useCurrentMeetFlyingBoats";
 import InlineFetchError from "../InlineFetchError";
@@ -183,10 +183,10 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
     pending: analysis.pending,
     motorDeepLink,
     gradeBadge: (p) => (
-      <FlyingBadge
-        count={flyingRowByBoat?.get(p.number)?.f_count}
+      <RaceGradeAdornment
+        grade={p.grade}
+        flyingRow={flyingRowByBoat?.get(p.number)}
         currentMeet={currentMeetFlyingBoats.has(p.number)}
-        lateCount={flyingRowByBoat?.get(p.number)?.l_count}
       />
     ),
   });
