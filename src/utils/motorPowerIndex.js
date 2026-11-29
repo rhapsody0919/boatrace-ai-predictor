@@ -12,14 +12,19 @@
  * モーターの成績を「過去 days 日」で集計するときの開始日。現行モーターの世代（使用開始日以降）で切り詰める。
  * - since: max(使用開始日, 基準日−days)。使用開始日が不明なら null（集計しない）
  * - clippedByGeneration: 使用開始日で切り詰めたか
+ * - days が null なら入れ替えから全部（オーナー 2026-11-29、windows-inventory.md §9 Q1）。since は使用開始日で、
+ *   期間の始まりが使用開始日なので clippedByGeneration は true（画面は「M/D のモーター入れ替え以降」と書く）
  * @param {string|null} generationStart YYYY-MM-DD
- * @param {number} days
+ * @param {number|null} days
  * @param {string} baseDate 基準日 YYYY-MM-DD（画面は JST の今日、過去レースはそのレースの日）
  * @returns {{since: string|null, generationStart: string|null, clippedByGeneration: boolean}}
  */
 export function motorWindowFrom(generationStart, days, baseDate) {
   if (generationStart === null) {
     return { since: null, generationStart, clippedByGeneration: false };
+  }
+  if (days === null) {
+    return { since: generationStart, generationStart, clippedByGeneration: true };
   }
   const daysAgo = new Date(`${baseDate}T00:00:00Z`);
   daysAgo.setUTCDate(daysAgo.getUTCDate() - days);
