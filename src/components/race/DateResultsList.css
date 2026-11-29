@@ -7,10 +7,19 @@
   color: var(--text-primary);
   font-size: var(--font-size-lg);
 }
+/* 会場の数は日で変わる（1〜24）。auto-fit で使わない列を潰し、最小幅を「4列で割った幅」と 20rem の大きい方にして
+   上限4列にする（DigestCardGrid.css と同じ方式）。狭い画面は 100% で1列 */
 .date-results__grid {
+  --date-results-gap: 0.75rem;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(100%, max(20rem, calc((100% - 3 * var(--date-results-gap)) / 4))),
+      1fr
+    )
+  );
+  gap: var(--date-results-gap);
 }
 .date-results__venue {
   min-width: 0;
