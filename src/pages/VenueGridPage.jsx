@@ -11,6 +11,7 @@ import Breadcrumb from "../components/Breadcrumb";
 import HomeAiIntro from "../components/HomeAiIntro";
 import { useFirstVisit } from "../hooks/useFirstVisit";
 import { VenueGrid } from "../components/race";
+import DateResultsList from "../components/race/DateResultsList";
 import { clearCache } from "../services/core.js";
 import { getRaces, getUpcomingSeries } from "../services/scheduleQueries.js";
 import DataFetchError from "../components/DataFetchError";
@@ -140,7 +141,7 @@ function useNextOpenDates() {
 // 過去日付用: getPredictionsを会場別にグループ化
 function usePastVenues(date) {
   const { races, loading, error } = useDatePredictions(date);
-  return { venuesData: groupRacesByVenue(races), loading, error };
+  return { races, venuesData: groupRacesByVenue(races), loading, error };
 }
 
 function TodayVenueGridPage() {
@@ -209,7 +210,7 @@ function TodayVenueGridPage() {
 
 // i18n-allow-start: 過去日付の一覧（/races/:date）は ja専用（TRANSLATED_PATHS 未登録）
 function PastVenueGridPage({ date }) {
-  const { venuesData, loading, error } = usePastVenues(date);
+  const { races, venuesData, loading, error } = usePastVenues(date);
   // /races/{today}のように「過去日付ビュー」経由で本日の日付が指定された場合も
   // 時刻比較を有効にする（無効のままだと本日の未終了レースが「全レース終了」と
   // 誤表示される）。真に過去の日付ではnullのまま（時刻比較不要）
@@ -260,12 +261,15 @@ function PastVenueGridPage({ date }) {
               </Link>
             </div>
           ) : (
-            <VenueGrid
-              venuesData={venuesData}
-              getVenueLink={(code) => `/races/${date}/${code}`}
-              nowHHMM={nowHHMM}
-              linkClosed={false}
-            />
+            <>
+              <VenueGrid
+                venuesData={venuesData}
+                getVenueLink={(code) => `/races/${date}/${code}`}
+                nowHHMM={nowHHMM}
+                linkClosed={false}
+              />
+              <DateResultsList races={races} date={date} />
+            </>
           )}
         </div>
       </div>
