@@ -27,6 +27,7 @@ import {
   useTodayCautionVisible,
 } from "../../hooks/useTodayCaution";
 import InCautionBadge from "../race/InCautionBadge";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import "./DigestRaceCard.css";
 
 function cardClassName(highlight, collapsible) {
@@ -59,11 +60,7 @@ function DigestCardRacer({ row }) {
       <span className="digest-card__racer-name" translate="no">
         {row.racer_name}
       </span>
-      {row.grade && (
-        <span className="digest-card__grade" translate="no">
-          {row.grade}
-        </span>
-      )}
+      <RacerGradeBadge grade={row.grade} />
       {row.boat_number && (
         <span className="digest-card__boat">枠{row.boat_number}</span>
       )}

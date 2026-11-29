@@ -74,16 +74,6 @@
   text-decoration: underline;
 }
 
-.featured-race__grade {
-  font-size: var(--font-size-2xs);
-  font-weight: 700;
-  padding: 0.1rem 0.4rem;
-  border-radius: 4px;
-  /* バッジは自前の固定背景を持つため生パレット値でよい */
-  background: var(--ryujin-navy-600);
-  color: var(--ryujin-gold-300);
-}
-
 .featured-race__boat {
   font-size: var(--font-size-sm);
   color: var(--text-secondary);

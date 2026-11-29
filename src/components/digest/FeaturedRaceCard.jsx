@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import RacerLink from "../race/assist/RacerLink";
 import InCautionBadge from "../race/InCautionBadge";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import {
   useTodayCaution,
   useTodayCautionVisible,
@@ -123,11 +124,7 @@ function FeaturedRaceCard({ row }) {
           <span className="featured-race__racer-name" translate="no">
             <RacerLink racerId={row.racer_id}>{row.racer_name}</RacerLink>
           </span>
-          {row.grade && (
-            <span className="featured-race__grade" translate="no">
-              {row.grade}
-            </span>
-          )}
+          <RacerGradeBadge grade={row.grade} />
           {row.boat_number && (
             <span className="featured-race__boat">枠{row.boat_number}</span>
           )}
