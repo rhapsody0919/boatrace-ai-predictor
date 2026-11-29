@@ -10,14 +10,14 @@
     "tableReaders": 983,
     "tableWriters": 203,
     "rpcCallers": 58,
-    "nameMentions": 286,
+    "nameMentions": 290,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 7,
     "external": 1,
     "notInSnapshot": 18,
     "unresolved": 38,
     "parseErrors": 0,
-    "uncoveredFiles": 57
+    "uncoveredFiles": 58
   },
   "tables": {
     "accuracy_cache": {
@@ -18288,6 +18288,8 @@
         "scripts/analysis/in-collapse-caution/round3/c2_round3.py:29",
         "scripts/analysis/in-collapse-caution/round4/sparse_cells.py:29",
         "scripts/analysis/in-collapse-caution/round4/sparse_cells.py:56",
+        "scripts/analysis/k-course-st-rest-days/load_kb.py:14",
+        "scripts/analysis/k-course-st-rest-days/load_kb.py:18",
         "scripts/analysis/original-exhibition/analyze.py:87",
         "scripts/analysis/original-exhibition/analyze.py:92",
         "scripts/analysis/original-exhibition/analyze.py:93",
@@ -26882,6 +26884,8 @@
       },
       "columnsNotInSnapshot": [],
       "mentions": [
+        "scripts/analysis/k-course-st-rest-days/load_kb.py:13",
+        "scripts/analysis/k-course-st-rest-days/load_kb.py:17",
         "scripts/analysis/motor-trend-window/analyze.py:72",
         "scripts/analysis/motor-trend-window/analyze.py:90"
       ],
@@ -30761,6 +30765,7 @@
     "scripts/analysis/in-collapse-caution/round2/c2_rebuild.py",
     "scripts/analysis/in-collapse-caution/round3/c2_round3.py",
     "scripts/analysis/in-collapse-caution/round4/sparse_cells.py",
+    "scripts/analysis/k-course-st-rest-days/load_kb.py",
     "scripts/analysis/motor-trend-window/analyze.py",
     "scripts/analysis/original-exhibition/analyze.py",
     "scripts/analysis/original-exhibition/analyze2.py",
