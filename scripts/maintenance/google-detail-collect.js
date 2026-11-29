@@ -12,17 +12,21 @@
  *   取得は scripts/lib/growth/gscDaily.js・gscPageDaily.js の fetchDay・fetchPageDay（1日ずつ・25000行のページ送り）。
  * GA4 の日別（ga4_daily.json）: GSC の日別と同じ日付の [date, channel] の PV と google の自然検索の着地 sessions を、ページの型ごとに
  *   （要求は scripts/lib/growth/ga4Daily.js。hostName は設定の ga4Host、既定 www.boat-ai.jp。ga4Timezone はプロパティの時間帯の控え）。
+ * 再訪の基準値（ga4_visit_day.json と台帳）: visit_day を active_days_7d 別に日ごと（scripts/lib/growth/visitDay.js）。台帳は設定の
+ *   visitDayLedger（既定 ~/.config/ryujin/private/ga4-visit-day.json）。日ごとに置き換えるので再実行で二重にならない。
  * URL 検査（url_inspection.json）: 設定の inspection（{ sitemap: 既定 本番の sitemap.xml の URL（ファイルのパスも可）, max: 既定200 }、false で止める）。
  *   GSC・GA4 を書いた後に回し、URL ごとの最新の行の写しを書く（scripts/lib/growth/localInspection.js。seo-morning-sheet --local-dir が読む）。
  * 数字は公開リポジトリに入れない（outDir はリポジトリの外）。全部の API が取れたときだけ日付の置き場に書く。
  * --now に過去の時刻を渡すと、その日の回を取り直せる（窓は日付から決まるので、抜けた日も後から同じ物が取れる）。
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { API_ROW_CAP, fetchDay } from "../lib/growth/gscDaily.js";
 import { dateRange, fetchPageDay } from "../lib/growth/gscPageDaily.js";
 import { ga4DailyQueries } from "../lib/growth/ga4Daily.js";
+import { toVisitDayRows, visitDayQuery, visitDayWindow, writeLedger } from "../lib/growth/visitDay.js";
 import { collectInspections, readPreviousSnapshot } from "../lib/growth/localInspection.js";
 
 const DAY = 86400000;
@@ -296,6 +300,23 @@ async function collectGa4Daily(ga, cfg, property, now) {
   return ["ga4_daily", { meta, series }];
 }
 
+/** visit_day を active_days_7d 別に日ごと。窓は GSC の日別と同じ（送り始めより前は取らない）。取る日が無ければ null */
+async function collectVisitDay(ga, cfg, property, now) {
+  const dates = dailyDatesFor(now, { timezone: cfg.timezone, dailyDays: cfg.dailyDays ?? 60, lagDays: cfg.lagDays ?? 3 });
+  const window = visitDayWindow(dates[0], dates.at(-1));
+  if (!window) return null;
+  const q = visitDayQuery();
+  const rows = toVisitDayRows(await report(ga, property, window, q.dimensions, q.metrics, q.dimensionFilter));
+  return { meta: { window, collected_at: now.toISOString(), property }, rows };
+}
+
+/** 再訪の台帳に重ねる（取る日が無ければ何もしない） */
+function writeVisitLedger(cfg, visit, now) {
+  if (!visit) return;
+  const ledger = cfg.visitDayLedger ?? path.join(os.homedir(), ".config/ryujin/private/ga4-visit-day.json");
+  console.log(`google-detail-collect: 再訪の台帳 ${writeLedger(ledger, visit.rows, visit.meta.window, now)} 行`);
+}
+
 /** sitemap.xml の本文。URL なら取る（作業の場所の古い public/sitemap.xml を読まない）、ほかはファイルのパス */
 async function readSitemap(src) {
   if (!/^https?:\/\//.test(src)) return fs.readFileSync(path.resolve(src), "utf8");
@@ -346,6 +367,8 @@ async function main(argv) {
     files.push(...(await collectWindow(c, cfg, property, w, now)));
   files.push(...(await collectDaily(c.sc, cfg, now)));
   files.push(await collectGa4Daily(c.ga, cfg, property, now));
+  const visit = await collectVisitDay(c.ga, cfg, property, now);
+  if (visit) files.push(["ga4_visit_day", visit]);
   const outDir = path.join(cfg.outDir, today);
   fs.mkdirSync(outDir, { recursive: true });
   for (const [name, data] of files)
@@ -354,6 +377,7 @@ async function main(argv) {
       `${JSON.stringify(data, null, 2)}\n`,
     );
   console.log(`google-detail-collect: ${outDir} に ${files.length} ファイル`);
+  writeVisitLedger(cfg, visit, now);
   if (cfg.inspection !== false) await writeInspection(c.sc, cfg, outDir, today, now);
 }
 
