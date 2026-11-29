@@ -382,6 +382,8 @@ test.describe("ヘッダー", () => {
 // ======================================================================
 
 test.describe("堅い？荒れる？の枠", () => {
+  // 2026-11-29 オーナー決定: 高め・低め・差ははっきりしないの札をやめ、「58%（全国 55%）」と括弧で全国の値を添える。
+  // 試験の名前は guard-weakening が名前で照らすので元のまま（中身は新しい表示を見る）
   test("[spec FR-2 / D-37] 準優勝戦の日は「全国・級の並びが同じ準優勝戦 112件」58%・差ははっきりしない", async ({
     page,
   }) => {
@@ -389,12 +391,15 @@ test.describe("堅い？荒れる？の枠", () => {
     await expect(standRegion(page)).toBeVisible();
     await standBtn(page).click();
     const sheet = page.getByRole("dialog");
-    // 範囲の名前と「差ははっきりしない」は、1号艇の1着と万舟の2本のバーに出る（実装時に直した: 元は1つだけを前提にしていた）
-    await expect(
-      sheet.getByText("全国・級の並びが同じ準優勝戦 112件").first(),
-    ).toBeVisible();
-    await expect(sheet.getByText("58%")).toBeVisible();
-    await expect(sheet.getByText("差ははっきりしない").first()).toBeVisible();
+    // 範囲の名前と括弧の全国の値は、1号艇の1着と万舟の2本のバーに出る（実装時に直した: 元は1つだけを前提にしていた）
+    const bar = sheet.getByRole("button", {
+      name: /^全国・級の並びが同じ準優勝戦 112件/,
+    });
+    await expect(bar.first()).toBeVisible();
+    await expect(bar.first().locator(".ta-bar-label")).toContainText(
+      /58%\s*（全国 55%）/,
+    );
+    await expect(sheet.getByText("差ははっきりしない")).toHaveCount(0);
   });
 
   test("[D-37] 開いた中に「予選も含めると 33%（3,276件）」が1行出る", async ({
@@ -442,9 +447,10 @@ test.describe("堅い？荒れる？の枠", () => {
       await expect(bar).not.toContainText("高め");
       await expect(bar).not.toContainText("低め");
     }
-    await expect(
-      sheet.getByRole("button", { name: /^類似レース/ }).first(),
-    ).toContainText(/差ははっきりしない|高め|低め/);
+    // 2026-11-29 オーナー決定: 類似レースの行も札をやめ、括弧で全国の値を添える
+    const similar = sheet.getByRole("button", { name: /^類似レース/ }).first();
+    await expect(similar).toContainText(/\d+%\s*（全国 \d+%）/);
+    await expect(similar).not.toContainText(/差ははっきりしない|高め|低め/);
   });
 
   test("[D-24 / D-32] 比べる基準は「全国の全レース」、数え方の説明は畳んである", async ({
