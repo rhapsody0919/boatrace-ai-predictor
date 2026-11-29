@@ -1,8 +1,7 @@
 import BaseBar from "./BaseBar";
 import Bars6 from "./Bars6";
 import BoatBadge from "../BoatBadge";
-import { descending } from "../../../utils/assistSummary";
-import { MIN_SCENARIO, clearDiff } from "../../../utils/analogyScenario";
+import { MIN_SCENARIO } from "../../../utils/analogyScenario";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { TermButton, TheoryButton } from "./SheetButtons";
 import { ComboList } from "./WinFollowers";
@@ -61,25 +60,18 @@ export function ExhBandsBox({ post, bands, formLabel, notWaku }) {
     );
   if (!bands) return null;
   const { att, b1 } = bands;
-  // att は攻める艇の1着の行（「順位が上ほど1着が多い」「3〜4位は差が出にくい」を付ける）。1号艇の逃げの行は値だけ
-  const natLine = (side, att) =>
+  // 区分の値・件数と全国の値だけを出す。「順位が上ほど1着が多い」「差がはっきりしない」等の読み方は見出しの「?」へ
+  // （plan.md §14、G1 束5c）
+  const natLine = (side) =>
     side.nat && side.nat.every((v) => v != null) ? (
-      <p className="ta-note ta-num ta-band-nat">
-        {C.exhNat(natPcts(side.nat))}
-        {att && descending(side.nat) && C.exhNatDesc}
-      </p>
+      <p className="ta-note ta-num ta-band-nat">{C.exhNat(natPcts(side.nat))}</p>
     ) : null;
-  // 範囲の区分の差（上位と下位）が分かれないとき、または今日が3〜4位のときは全国の値を目安にと書く
-  const unclear = (side) => {
-    const pair = (b) => {
-      const r = side.rows.find((x) => x.band === b);
-      return r ? [r.k, r.n] : null;
-    };
-    return side.today === "mid" || !clearDiff(pair("top"), pair("low"));
-  };
   return (
     <section className="ta-box">
-      <h3>{C.exhHeading}</h3>
+      <h3>
+        {C.exhHeading}
+        <TermButton term={C.exhTerm} />
+      </h3>
       <div className="ta-legend">
         <span className="ta-scopechip ta-num">{formLabel}</span>
       </div>
@@ -90,8 +82,7 @@ export function ExhBandsBox({ post, bands, formLabel, notWaku }) {
             <b>{C.exhAttTitle(att.boat, att.rank)}</b>
           </p>
           <BandRows side={att} />
-          {natLine(att, true)}
-          {unclear(att) && <p className="ta-note">{C.exhUnclear}</p>}
+          {natLine(att)}
         </>
       )}
       {b1 && (
@@ -100,8 +91,7 @@ export function ExhBandsBox({ post, bands, formLabel, notWaku }) {
             <b>{C.exhB1Title(b1.rank)}</b>
           </p>
           <BandRows side={b1} />
-          {natLine(b1, false)}
-          <p className="ta-note">{C.exhB1Note}</p>
+          {natLine(b1)}
         </>
       )}
     </section>

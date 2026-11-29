@@ -2337,22 +2337,23 @@ test.describe("思考アシスト: 展開レンズの中身（spec D-47 PR-2、�
     await expect(today.first()).toContainText("25% （13/53）");
     await expect(today.nth(1)).toContainText("1〜2位");
     await expect(today.nth(1)).toContainText("42% （33/78）");
+    // 全国の値は数字だけ。「順位が上ほど1着が多い」「差がはっきりしない」等の読み方は見出しの「?」へ（plan.md §14、G1 束5c）
     await expect(
-      page.getByText(
-        "全国の全レースでは 1〜2位 24%・3〜4位 18%・5〜6位 13%（順位が上ほど1着が多い）",
-      ),
-    ).toBeVisible();
-    // 今日が3〜4位で範囲の区分の差がはっきりしないので、全国の値を目安にと書く（PR-2 ファン評価 1周目 指摘3）
-    await expect(
-      page.getByText(
-        "この範囲は件数が少なく、順位ごとの差がはっきりしない。全国の全レースの値を目安に",
-      ),
+      page.getByText("全国の全レースでは 1〜2位 24%・3〜4位 18%・5〜6位 13%", {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
-      // 1号艇の逃げの行には「順位が上ほど1着が多い」を付けない（承認モック v2、wording-editor 指摘）
       page.getByText("全国の全レースでは 1〜2位 59%・3〜4位 51%・5〜6位 46%", {
         exact: true,
       }),
+    ).toBeVisible();
+    await expect(page.getByText(/順位が上ほど1着が多い|差がはっきりしない/)).toHaveCount(0);
+    await page
+      .getByRole("button", { name: /展示タイムの順位ごとの割合/ })
+      .click();
+    await expect(
+      page.getByText(/区分ごとの差は偶然でも動く/),
     ).toBeVisible();
   });
 
