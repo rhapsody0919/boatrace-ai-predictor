@@ -20,7 +20,7 @@ const report = {
   capturedAt: null,
   comments: GRADES.map((_, i) => ({ boatNumber: i + 1, racerId: 4000 + i, text: "足は良い", stars: 3, previousRaceNumber: null })),
 };
-const players = GRADES.map((grade, i) => ({ number: i + 1, name: `選手　${i + 1}`, grade }));
+const players = GRADES.map((grade, i) => ({ number: i + 1, name: `選手\u3000${i + 1}`, grade }));
 const { container } = await renderJsx(
   new URL("../../src/components/race/RacePitReportSectionParts.jsx", import.meta.url),
   { report, players, focusedBoat: null, heading: null, officialLink: null, t: (k) => k, i18n: { language: "ja" } },
