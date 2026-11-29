@@ -15,14 +15,18 @@ const check = (label, ok) => {
   if (!ok) failed += 1;
 };
 
-const CARDS = ["Course1LossCard", "NigashiCard"];
+// 部品のパスは字そのままで書く（guard-weakening が読み先の製品を見つけられるように）
+const CARDS = {
+  Course1LossCard: new URL("../../src/components/race/Course1LossCard.jsx", import.meta.url),
+  NigashiCard: new URL("../../src/components/race/NigashiCard.jsx", import.meta.url),
+};
 const who = async (card, grade) => {
   const original = console.error;
   console.error = () => {}; // 訳の仕組み（i18next）の初期化の無い警告は試験の外の話なので黙らせる
   try {
     // records が undefined（読み込み中）でも選手の行は出る。取得の中身はこの検査の外
     const { container } = await renderJsx(
-      new URL(`../../src/components/race/${card}.jsx`, import.meta.url),
+      CARDS[card],
       { player: { name: "丹下 将", grade }, records: undefined, now: new Date("2026-11-29T00:00:00Z") },
     );
     return container.querySelector(".course1-loss-who");
@@ -31,7 +35,7 @@ const who = async (card, grade) => {
   }
 };
 
-for (const card of CARDS) {
+for (const card of Object.keys(CARDS)) {
   for (const grade of ["A1", "B2"]) {
     const row = await who(card, grade);
     const badge = row?.querySelector(".course1-loss-name + .racer-grade-badge");
