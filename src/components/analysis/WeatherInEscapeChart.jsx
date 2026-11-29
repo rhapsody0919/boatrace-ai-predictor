@@ -21,7 +21,6 @@ import {
   RANKING_KEYS,
   REFERENCE_MIN_N,
   formatDiff,
-  diffTone,
 } from "./weatherInEscapeScale.js";
 import {
   DiffBar,
@@ -166,7 +165,7 @@ function RankingCard({
               <tr key={v.code}>
                 <td>{i + 1}</td>
                 <td>{venueName(v.code)}</td>
-                <td className={diffTone(v.diff)}>
+                <td>
                   {t("weatherInEscape.diffPt", {
                     diff: formatDiff(v.diff),
                   })}

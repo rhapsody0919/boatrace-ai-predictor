@@ -28,7 +28,9 @@ const toPos = (rate) =>
 
 const formatDiff = (d) =>
   d > 0 ? `+${d.toFixed(1)}` : d < 0 ? `−${Math.abs(d).toFixed(1)}` : "±0.0";
-const diffTone = (d) => (d <= -0.5 ? "is-down" : d >= 0.5 ? "is-up" : "");
+// 色は偶然の幅を超えた所だけ（plan.md §14、G4 T-10）。97.5%区間（ci、全会場の行だけが持つ）が 0 をまたがなければ上下の色、
+// 区間の無い値（会場別・ランキング）は色を付けない
+const ciTone = (ci) => (!ci ? "" : ci[1] < 0 ? "is-down" : ci[0] > 0 ? "is-up" : "");
 
 export {
   WIND_BIN_KEYS,
@@ -37,5 +39,5 @@ export {
   REFERENCE_MIN_N,
   toPos,
   formatDiff,
-  diffTone,
+  ciTone,
 };

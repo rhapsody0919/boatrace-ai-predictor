@@ -5,10 +5,10 @@ import {
   TECHNIQUES,
   toPos,
   formatDiff,
-  diffTone,
+  ciTone,
 } from "./weatherInEscapeScale.js";
 
-function DiffBar({ label, sub, rate, base, diff, n, tier }) {
+function DiffBar({ label, sub, rate, base, diff, ci, n, tier }) {
   const { t } = useTranslation();
   return (
     <div className="wie-row">
@@ -33,7 +33,7 @@ function DiffBar({ label, sub, rate, base, diff, n, tier }) {
       </div>
       <div className="wie-row__value">
         <strong>{rate.toFixed(1)}%</strong>
-        <small className={diffTone(diff)}>
+        <small className={ciTone(ci)}>
           {t("weatherInEscape.diffPt", { diff: formatDiff(diff) })}
         </small>
         <small className="wie-count">
@@ -95,6 +95,7 @@ function PooledCard({ data, base, binLabel, binSub }) {
   const { t } = useTranslation();
   const [ciLowTail, ciHighTail] = data.pooled.tail_strong.ci;
   const [ciLowHead, ciHighHead] = data.pooled.head_strong.ci;
+  const toned = WIND_BIN_KEYS.filter((k) => ciTone(data.pooled[k].ci));
   return (
     <section className="wie-card">
       <h3>{t("weatherInEscape.pooledTitle")}</h3>
@@ -117,11 +118,25 @@ function PooledCard({ data, base, binLabel, binSub }) {
               rate={base + p.diff}
               base={base}
               diff={p.diff}
+              ci={p.ci}
               n={p.n}
             />
           );
         })}
       </div>
+      {/* 色の意味と、色の付いた区分の幅（G4 T-10 の審査: 色の根拠を注で追えるように）。色の付いた区分が無ければ出さない */}
+      {toned.length > 0 && (
+        <p className="wie-note">
+          {t("weatherInEscape.toneNote", {
+            bins: toned
+              .map((k) => {
+                const [lo, hi] = data.pooled[k].ci;
+                return t("weatherInEscape.toneBin", { label: binLabel(k), low: formatDiff(lo), high: formatDiff(hi) });
+              })
+              .join(t("listSeparator")),
+          })}
+        </p>
+      )}
       <p className="wie-note">
         {t("weatherInEscape.pooledNote", {
           base: base.toFixed(1),
