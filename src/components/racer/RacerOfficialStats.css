@@ -281,3 +281,15 @@
   margin: 0 0.3em;
   vertical-align: -0.15em;
 }
+/* 読み上げだけに出す文（色だけで伝わる「偶然のぶれを超えた」を補う） */
+.racer-official-winbar-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

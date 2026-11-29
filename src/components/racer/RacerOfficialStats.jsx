@@ -145,6 +145,12 @@ function CourseWinBars({ summary, national }) {
                 ? c.entries === 0 ? "進入なし" : `進入${c.entries}走`
                 : `1着率 ${pct(c.winRate)}${c.reliability === "reference" ? "（参考）" : ""}`}
               {cmp && `・全選手 ${cmp.avg.toFixed(1)}%`}
+              {/* 色の意味（偶然のぶれを超えた差）は見た目では「?」の中。読み上げでは色が伝わらないので文で補う（visual-designer 11/29、WCAG 1.4.1） */}
+              {cmp?.tone && (
+                <span className="racer-official-winbar-sr">
+                  （全選手との差は偶然のぶれを超える）
+                </span>
+              )}
             </span>
           </li>
         );
