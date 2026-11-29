@@ -132,15 +132,19 @@
   border-left: none;
 }
 
-.rb--diverge .rb-label {
+/* 行の多い並び（会場名の札。T-05・T-06）: 名前は棒の側へ右寄せ、行は詰める */
+.rb--diverge .rb-label,
+.rb--dense .rb-label {
   justify-content: flex-end;
 }
 
-.rb--diverge .rb-row {
+.rb--diverge .rb-row,
+.rb--dense .rb-row {
   min-height: 30px;
 }
 
-.rb--diverge .rb-bar {
+.rb--diverge .rb-bar,
+.rb--dense .rb-bar {
   height: 14px;
 }
 
