@@ -14,7 +14,7 @@ function ProbBar({ boat, isTop }) {
     <div className={`sherlock-prob-row ${isTop ? "top" : ""}`}>
       <BoatChip boatNumber={boat.boatNumber} />
       <span className="sherlock-player">
-        {boat.playerName || "—"}
+        <span className="sherlock-player-name">{boat.playerName || "—"}</span>
         <RacerGradeBadge grade={boat.grade} />
       </span>
       <div className="sherlock-bar-track">

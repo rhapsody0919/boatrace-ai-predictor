@@ -156,18 +156,21 @@
   font-weight: 600;
 }
 
+/* 名前だけを省略（…）し、級の札（共通の RacerGradeBadge）は欄の幅が足りなくても切らない */
 .sherlock-player {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
   width: 7.5rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--text-secondary);
   flex-shrink: 0;
 }
 
-/* 級は共通の札（RacerGradeBadge）。名前との間をあける */
-.sherlock-player .racer-grade-badge {
-  margin-left: 0.25rem;
+.sherlock-player-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sherlock-bar-track {

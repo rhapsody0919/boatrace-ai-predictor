@@ -6,7 +6,9 @@
  *   - 各艇の選手の欄（.sherlock-player）に racer-grade-badge racer-grade-<級> の札を出す
  *   - 級が無い艇は札を出さない
  *   - 級を素の字（.sherlock-grade）で出さない
+ *   - 名前は .sherlock-player-name に入れ、省略（…）は名前だけに掛ける（札は切らない。375px で5文字の名前の札が切れた）
  */
+import { readFileSync } from "node:fs";
 import { renderJsx } from "../lib/renderJsx.js";
 
 let failed = 0;
@@ -42,6 +44,17 @@ check(
 );
 check("級が無い艇は札を出さない", players[4]?.querySelector(".racer-grade-badge") === null);
 check("級を素の字（.sherlock-grade）で出さない", container.querySelector(".sherlock-grade") === null);
+check(
+  "名前は .sherlock-player-name に入り、札はその後ろ（名前の外）",
+  players.every((el, i) => el.querySelector(".sherlock-player-name")?.textContent === `選手${i + 1}`) &&
+    players[0].querySelector(".sherlock-player-name + .racer-grade-badge") !== null,
+);
+const css = readFileSync(new URL("../../src/components/holmes/HolmesSherlock.css", import.meta.url), "utf8");
+check(
+  "省略（text-overflow: ellipsis）は名前（.sherlock-player-name）だけに掛ける",
+  /\.sherlock-player-name\s*\{[^}]*text-overflow:\s*ellipsis/.test(css) &&
+    !/\.sherlock-player\s*\{[^}]*text-overflow/.test(css),
+);
 
 if (failed) {
   console.error(`\n${failed} 件の検査が失敗`);
