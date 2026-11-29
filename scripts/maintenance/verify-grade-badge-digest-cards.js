@@ -7,11 +7,8 @@
  *   - 級が無い行は札を出さない
  *   - 級を独自の紺地に金の札（.digest-card__grade・.featured-race__grade）で出さない
  */
-import i18next from "i18next";
-import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
 import { registerJsxPageStubs } from "./verifyData/jsx-page-stubs.js";
-import ja from "../../src/locales/ja/common.json" with { type: "json" };
 
 let failed = 0;
 const check = (label, ok) => {
@@ -19,22 +16,20 @@ const check = (label, ok) => {
   if (!ok) failed += 1;
 };
 
-await i18next.use(initReactI18next).init({
-  lng: "ja",
-  resources: { ja: { common: ja } },
-  defaultNS: "common",
-  ns: ["common"],
-  interpolation: { escapeValue: false },
-  react: { useSuspense: false },
-});
+// 訳は読まない（t は鍵を返す。級の札は訳に依らない）
 // 言語の設定（languages.js）が読む記事の表は import.meta.glob を使うので、写しに差し替える
 registerJsxPageStubs();
 // 先に部品を1つ描いて .jsx を読む仕組みを登録する（カードは Router の中で描く）
 await renderJsx(new URL("../../src/components/racer/RacerGradeBadge.jsx", import.meta.url), { grade: null });
 const { createElement } = await import("react");
 
+// 部品は字そのままのパスで読む（guard-weakening が読み先の製品を見つけられるように）
+const CARDS = {
+  DigestRaceCard: (await import("../../src/components/digest/DigestRaceCard.jsx")).default,
+  FeaturedRaceCard: (await import("../../src/components/digest/FeaturedRaceCard.jsx")).default,
+};
 const draw = async (card, grade) => {
-  const { default: Card } = await import(new URL(`../../src/components/digest/${card}.jsx`, import.meta.url).href);
+  const Card = CARDS[card];
   const row = {
     race_id: "2026-11-29-02-06",
     race_date: "2026-11-29",
@@ -61,7 +56,7 @@ const draw = async (card, grade) => {
   }
 };
 
-for (const card of ["DigestRaceCard", "FeaturedRaceCard"]) {
+for (const card of Object.keys(CARDS)) {
   for (const grade of ["A1", "B2"]) {
     const c = await draw(card, grade);
     const badge = c.querySelector(".racer-grade-badge");
