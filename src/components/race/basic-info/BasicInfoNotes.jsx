@@ -38,14 +38,17 @@ export function BarScaleNotes({ scale }) {
           画面には母数と比べる相手（真ん中の値）だけを短く、棒の長さの決め方は「?」の中（plan.md §14） */}
       {scale.day && (
         <p className="rbit-metric-caveat" data-testid="rbit-day-median-note">
-          {t("basicInfo.dayMedianNote", {
-            n: scale.day.n,
-            median: scale.day.median.toFixed(2),
-          })}
-          <TermHintButton
-            termKey="basicInfoDayMedian"
-            values={{ n: scale.day.n, median: scale.day.median.toFixed(2) }}
-          />
+          {t("basicInfo.dayMedianNote", { n: scale.day.n })}
+          {/* 末尾の値と「?」を1かたまりにし、375px で「?」だけが次の行に落ちないようにする（visual-designer 11/29） */}
+          <span style={{ whiteSpace: "nowrap" }}>
+            {t("basicInfo.dayMedianValue", {
+              median: scale.day.median.toFixed(2),
+            })}
+            <TermHintButton
+              termKey="basicInfoDayMedian"
+              values={{ n: scale.day.n, median: scale.day.median.toFixed(2) }}
+            />
+          </span>
         </p>
       )}
     </>
