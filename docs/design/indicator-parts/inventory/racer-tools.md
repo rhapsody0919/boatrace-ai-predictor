@@ -96,14 +96,14 @@
 | racer-72 | レース一覧: 単勝配当（PCのみ） | 公式 | 艇番 | RecentRunsTableRows.jsx:145 | — | RR.payout_win | 円 | — | 1人・1艇の一覧の表 | — | — |
 | racer-73 | レース一覧: グレード・レース種別（見出し行） | 公式 | レース | RecentRunsTableRows.jsx:70-93 | groupRunsByMeet（pure/basicInfoStats.js） | races.race_grade、RC.race_stage・race_title | 「G1」「準優勝戦」 | — | 札・バッジ | — | 絞り込みのグレード・種別（GRADE_LABELS）と同じ値 |
 | racer-74 | 選手検索・一覧の件数「N人中M人が条件に一致」 | 集計 | 選手（母集団） | RacerFilterToolbar.jsx:68 | matchesRacerFilters（racerFilterUtils.js:66） | getAllRacersWithGrade（racerQueries.js:360）。racer_profiles 全件＋racer_grade_cache | 整数 | — | 文 | — | /racers の絞り込み: 支部・身長・体重・級別・登録期・出身地（名前検索はヘッダー側） |
-| racer-75 | 級別（一覧） | 公式 | 選手 | RacerTable.jsx:55、RacerCompactRow.jsx:22 | getAllRacersWithGrade | racer_grade_cache（key=latest_grades、夜間バッチ update-racer-grade-cache.js）。ADR-0052 | A1等のバッジ。無ければ「-」 | 並べ替えのみ | 札・バッジ | — | racer-01 と元が違う（最新出走の直引き vs 夜間キャッシュ） |
-| racer-76 | 勝率（一覧） | 公式 | 選手 | RacerTable.jsx:60、RacerCompactRow.jsx:31 | getAllRacersWithGrade（win_rate←racer_grade_cache） | RE の最新行の win_rate を夜間キャッシュ化したもの | 小数2桁。無ければ「-」 | 並べ替えのみ | 1人・1艇の一覧の表 | — | racer-11・45 と同じ種類の値で更新の時刻が違う |
-| racer-77 | 年齢（一覧） | 集計 | 選手 | RacerTable.jsx:61、RacerCompactRow.jsx:71 | calcAge（racerFilterUtils.js:19。JSTの暦日で比較） | racer_profiles.birth_date | 整数（「N歳」） | 並べ替えのみ | 1人・1艇の一覧の表 | — | racer-22 の変換 |
-| racer-78 | 支部（一覧） | 公式 | 選手 | RacerTable.jsx:54、RacerCompactRow.jsx:26 | — | racer_profiles.branch | 文字 | 並べ替え・絞り込み | 1人・1艇の一覧の表 | — | racer-19 |
-| racer-79 | 登録期（一覧） | 公式 | 選手 | RacerTable.jsx:57、RacerCompactRow.jsx:62 | extractPeriodNumber（racerFilterUtils.js:11。新しい順） | racer_profiles.registration_period | 「99期」 | 並べ替え・絞り込み | 1人・1艇の一覧の表 | — | racer-21 |
-| racer-80 | 出身地（一覧） | 公式 | 選手 | RacerTable.jsx:58、RacerCompactRow.jsx:67 | — | racer_profiles.hometown | 文字 | 並べ替え・絞り込み | 1人・1艇の一覧の表 | — | racer-20 |
-| racer-81 | 身長（一覧） | 公式 | 選手 | RacerTable.jsx:52、RacerCompactRow.jsx:49-52 | — | racer_profiles.height_cm | 「160cm」 | 範囲で絞り込み | 1人・1艇の一覧の表 | — | racer-23 |
-| racer-82 | 体重（一覧） | 公式 | 選手 | RacerTable.jsx:53、RacerCompactRow.jsx:55-58 | — | racer_profiles.weight_kg | 「52kg」 | 範囲で絞り込み | 1人・1艇の一覧の表 | — | racer-23 |
+| racer-75 | 級別（一覧） | 公式 | 選手 | RacerTable.jsx:55、RacerCompactRow.jsx:22 | getAllRacersWithGrade | racer_grade_cache（key=latest_grades、夜間バッチ update-racer-grade-cache.js）。ADR-0052 | A1等のバッジ。無ければ「-」 | 並べ替えのみ | 札・バッジ | — | racer-01 と元が違う（最新出走の直引き vs 夜間キャッシュ） | <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
+| racer-76 | 勝率（一覧） | 公式 | 選手 | RacerTable.jsx:60、RacerCompactRow.jsx:31 | getAllRacersWithGrade（win_rate←racer_grade_cache） | RE の最新行の win_rate を夜間キャッシュ化したもの | 小数2桁。無ければ「-」 | 並べ替えのみ | 1人・1艇の一覧の表 | — | racer-11・45 と同じ種類の値で更新の時刻が違う | <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
+| racer-77 | 年齢（一覧） | 集計 | 選手 | RacerTable.jsx:61、RacerCompactRow.jsx:71 | calcAge（racerFilterUtils.js:19。JSTの暦日で比較） | racer_profiles.birth_date | 整数（「N歳」） | 並べ替えのみ | 1人・1艇の一覧の表 | — | racer-22 の変換 | <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
+| racer-78 | 支部（一覧） | 公式 | 選手 | RacerTable.jsx:54、RacerCompactRow.jsx:26 | — | racer_profiles.branch | 文字 | 並べ替え・絞り込み | 1人・1艇の一覧の表 | — | racer-19 | <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
+| racer-79 | 登録期（一覧） | 公式 | 選手 | RacerTable.jsx:57、RacerCompactRow.jsx:62 | extractPeriodNumber（racerFilterUtils.js:11。新しい順） | racer_profiles.registration_period | 「99期」 | 並べ替え・絞り込み | 1人・1艇の一覧の表 | — | racer-21 | <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
+| racer-80 | 出身地（一覧） | 公式 | 選手 | RacerTable.jsx:58、RacerCompactRow.jsx:67 | — | racer_profiles.hometown | 文字 | 並べ替え・絞り込み | 1人・1艇の一覧の表 | — | racer-20 | <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
+| racer-81 | 身長（一覧） | 公式 | 選手 | RacerTable.jsx:52、RacerCompactRow.jsx:49-52 | — | racer_profiles.height_cm | 「160cm」 | 範囲で絞り込み | 1人・1艇の一覧の表 | — | racer-23 | <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
+| racer-82 | 体重（一覧） | 公式 | 選手 | RacerTable.jsx:53、RacerCompactRow.jsx:55-58 | — | racer_profiles.weight_kg | 「52kg」 | 範囲で絞り込み | 1人・1艇の一覧の表 | — | racer-23 | <!-- public-ok: 関数名・定数名（Fact・FACT 等）の字の一部で、指標の数ではない -->
 
 
 ## B. 分析ツール `/winning-technique?tab=…`（20タブ）
