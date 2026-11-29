@@ -2719,6 +2719,7 @@
     "periodFallbackNote": "※ 전기({{from}}〜{{to}}) 성적을 아직 반영하지 않아 전전기를 표시합니다",
     "periodDiffFallbackNote": "※ 전기 성적을 반영하기 전까지 출주표 수치와의 차이는 표시하지 않습니다",
     "periodDiffFallbackNoteDate": "※ 전기 성적을 반영하기 전까지 출주표 수치와의 차이는 표시하지 않습니다({{date}} 이후 경주부터 전기 대비 차이를 표시).",
+    "periodNowTitle": "출주표 값(전국)",
     "periodWinRate": "승률 {{value}}",
     "periodTop2Rate": "2연대율 {{value}}",
     "periodAvgSt": "평균 ST {{value}}",

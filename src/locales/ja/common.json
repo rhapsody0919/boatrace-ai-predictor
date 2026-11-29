@@ -2196,6 +2196,7 @@
     "periodFallbackNote": "※前期（{{from}}〜{{to}}）の成績をまだ取り込んでいないため、前々期を表示しています",
     "periodDiffFallbackNote": "※前期の成績を取り込むまで、出走表の値との差は出していません",
     "periodDiffFallbackNoteDate": "※前期の成績を取り込むまで、出走表の値との差は出していません（前期との差は{{date}}以降のレースで出します）",
+    "periodNowTitle": "出走表の値（全国）",
     "periodWinRate": "勝率 {{value}}",
     "periodTop2Rate": "2連対率 {{value}}",
     "periodAvgSt": "平均ST {{value}}",
