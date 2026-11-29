@@ -499,14 +499,15 @@ test.describe("堅い？荒れる？の枠", () => {
 // ======================================================================
 
 test.describe("会場の特徴シートの決まり手", () => {
-  test("[D-37] 直近90日と前の275日の割合がはっきり離れている決まり手には「最近↓」が付く", async ({
+  // ↑↓ の印は符号つきの差に替えた（plan.md §14、G1 束5b）
+  test("[D-37] 直近90日と前の275日の割合がはっきり離れている決まり手には、90日と前の割合と差が付く", async ({
     page,
   }) => {
     await openAssist(page);
     await routeVenueTechniqueStats(page, TECH_ROWS);
     await venueBtn(page).click();
     const sheet = page.getByRole("dialog", { name: `${VENUE}の特徴` });
-    await expect(sheet.getByText("差し 最近↓ 90日30%／前60%")).toBeVisible();
+    await expect(sheet.getByText("差し 90日30%／前60%（−30pt）")).toBeVisible();
   });
 
   test("[D-37] 割合が変わらない決まり手には印を付けず「変化なし」とも書かない", async ({
@@ -518,7 +519,7 @@ test.describe("会場の特徴シートの決まり手", () => {
     const sheet = page.getByRole("dialog", { name: `${VENUE}の特徴` });
     await expect(sheet.getByText("変化なし")).toHaveCount(0);
     // 行の先頭が「逃げ」の要素だけを見る（決まり手の行を並べた箱や注記の「↑↓」に当たらないように。BOA-430 PR5）
-    await expect(sheet.getByText(/^逃げ.*最近[↑↓]/)).toHaveCount(0);
+    await expect(sheet.getByText(/^逃げ.*90日/)).toHaveCount(0);
   });
 });
 
