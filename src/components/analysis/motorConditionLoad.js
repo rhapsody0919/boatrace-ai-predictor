@@ -69,7 +69,9 @@ export function useMotorStates(initialMotorNumber) {
   // 会場の現行モーターの使用開始日（BOATCAST bc_mst）。当日のレースで画面に出す
   // （2026-09-29 ユーザー判断 B、ADR-0067 の 2026-09-28 追記の改訂）
   const [generationStart, setGenerationStart] = useState(null);
-  const [periodDays, setPeriodDays] = useState(90);
+  // 期間は入れ替えから全部（null）。「過去90日／直近1ヶ月」の切り替えは外した（オーナー 2026-11-29、
+  // docs/design/definition-unify/windows-inventory.md §9 Q1・Q3）
+  const periodDays = null;
   const pendingInitialMotorNumber = useRef(initialMotorNumber);
   // レース/会場が変わった時だけドリルダウンをリセットする（期間トグルだけの
   // 変更でドリルダウン中の画面が一覧に戻されてしまわないようにするため）
@@ -86,7 +88,7 @@ export function useMotorStates(initialMotorNumber) {
     selectedWakuCourse, setSelectedWakuCourse,
     drillPreGeneration, setDrillPreGeneration,
     racePreGeneration, setRacePreGeneration, venueRanks, setVenueRanks,
-    generationStart, setGenerationStart, periodDays, setPeriodDays,
+    generationStart, setGenerationStart, periodDays,
     pendingInitialMotorNumber, lastRaceVenueRef,
   };
 }
@@ -354,19 +356,8 @@ export function useDrillLoad(m) {
 }
 
 export function usePeriodAndWakuReset(m) {
-  const { selectedRace, selectedVenue, drillDownMotor, setPeriodDays, setSelectedWakuCourse } = m;
-  // 過去レースでは期間を選ばせないので、90日に戻す（当日のレースで「直近1ヶ月」を
-  // 選んだまま過去レースに移ったとき、見えない切り替えの値で集計しないように）
-  useEffect(() => {
-    if (selectedRace && selectedRace.slice(0, 10) < getTodayJST()) {
-      setPeriodDays(90);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedRace]);
-
+  const { selectedVenue, drillDownMotor, setSelectedWakuCourse } = m;
   // モーター・会場が変わったらFR-4ドリルダウン（枠タップで開く選手一覧）を閉じる
-  // （periodDaysトグルだけの変更では閉じない。90/30日切り替えはFR-2〜4の
-  // 集計窓とは無関係なため）
   useEffect(() => {
     setSelectedWakuCourse(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
