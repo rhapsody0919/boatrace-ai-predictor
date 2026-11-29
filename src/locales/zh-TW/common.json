@@ -2647,7 +2647,7 @@
     "periodSummary": "▸ 依期間篩選",
     "winRateSwitchCaveat": "※以等級、期間篩選後，顯示的不是官方的勝率（點數），而是該條件下取得第1名的比例（第1名率，%）",
     "relativeBarNote": "※長條長度僅為這6艇之間的比較。即使差距很小，長度也會拉得很開，實際差距請看數字",
-    "dayMedianNote": "長條的長度以今天出賽選手（{{n}}人）勝率的最低～最高來決定。直線是今天的中間值（勝率 {{median}}）。",
+    "dayMedianNote": "直線＝今天出賽選手（{{n}}人）的中間值（勝率 {{median}}）",
     "sampleCount": "(n={{n}})",
     "noData": "（無資料）",
     "viewTrend": "最近10場",
@@ -3959,6 +3959,7 @@
   "listSeparator": "、",
   "termHintLabel": "查看用語說明",
   "termHints": {
+    "basicInfoDayMedian": "長條的長度以今天出賽選手（{{n}}人）勝率的最低～最高來決定。直線是今天的中間值（勝率 {{median}}）。",
     "losingReading": "可以讀出「1號艇落敗時，常被切入」等傾向。",
     "exTopReading": "最快率高但第1名率低的艇號，可能有「展示快但正式比賽無法取勝」的傾向。",
     "topStartReading": "搶先起航率高但第1名率低的艇號，可能有「只是先出發但無法取勝」的傾向。",
