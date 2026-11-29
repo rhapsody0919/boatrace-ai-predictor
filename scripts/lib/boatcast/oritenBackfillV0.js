@@ -116,34 +116,40 @@ function tallyB(v0, date, { raceId }, res) {
  * 止めるときは {stop} を返し、呼び出し側が今夜を止める・off にする。1日ぶんの抜き取りは、残りの数が足りるときだけ始める
  * （途中で切って同じ日を二重に数えない）。
  */
-export async function runV0(env, { fetchOne, canaryProblem }) {
+export async function runV0(env, helpers) {
   const v0 = { ...initialV0(), ...(env.cursor.v0 ?? {}) };
   if (v0.night.id !== env.win.nightId) v0.night = { id: env.win.nightId, n: 0 };
   env.cursor.v0 = v0;
-  let tried = 0;
-  const budget = () => Math.min(P.perRunLimit - tried, P.nightlyCap - v0.night.n);
+  const count = { tried: 0 };
   for (;;) {
-    if (env.ctx.shouldStop() || v0.phase === "done") return { tried };
+    if (env.ctx.shouldStop() || v0.phase === "done") return count;
     const batch = await nextBatch(env, v0);
-    if (!batch) return { tried };
-    if (batch.items.length > budget()) return { tried };
-    // 1日ぶんを数え終えるまで、数えた物を確定しない（途中で止めたら戻し、次の起動が同じ日を数え直す）
-    const saved = JSON.stringify({ a: v0.a, b: v0.b });
-    const restore = () => Object.assign(v0, JSON.parse(saved));
-    for (const item of batch.items) {
-      if (tried > 0 && tried % P.canaryEvery === 0) {
-        const p = await canaryProblem(env);
-        if (p) return (restore(), { tried, stop: p === "breaker" ? "stop_night" : "off", detail: p });
-      }
-      const res = await fetchOne(buildOritenUrl(item.raceId), env.fetchDeps);
-      tried += 1;
-      v0.night.n += 1;
-      const stop = stopOf(res);
-      if (stop) return (restore(), { tried, stop, detail: res.error ?? `HTTP ${res.status}` });
-      if (v0.phase === "a") tallyA(v0, item, res);
-      else tallyB(v0, batch.date, item, res);
-    }
+    if (!batch) return count;
+    const budget = Math.min(P.perRunLimit - count.tried, P.nightlyCap - v0.night.n);
+    if (batch.items.length > budget) return count;
+    const stop = await runBatch(env, v0, batch, helpers, count);
+    if (stop) return { ...count, ...stop };
     if (v0.phase === "a") v0.date = addDay(v0.date);
     else v0.kbIndex += 1;
   }
+}
+
+/** 1日ぶんを取って数える。数え終えるまで確定しない（途中で止めたら戻し、次の起動が同じ日を数え直す）。止めるなら {stop, detail} */
+async function runBatch(env, v0, batch, { fetchOne, canaryProblem }, count) {
+  const saved = JSON.stringify({ a: v0.a, b: v0.b });
+  const halt = (stop, detail) => (Object.assign(v0, JSON.parse(saved)), { stop, detail });
+  for (const item of batch.items) {
+    if (count.tried > 0 && count.tried % P.canaryEvery === 0) {
+      const p = await canaryProblem(env);
+      if (p) return halt(p === "breaker" ? "stop_night" : "off", p);
+    }
+    const res = await fetchOne(buildOritenUrl(item.raceId), env.fetchDeps);
+    count.tried += 1;
+    v0.night.n += 1;
+    const stop = stopOf(res);
+    if (stop) return halt(stop, res.error ?? `HTTP ${res.status}`);
+    if (v0.phase === "a") tallyA(v0, item, res);
+    else tallyB(v0, batch.date, item, res);
+  }
+  return null;
 }
