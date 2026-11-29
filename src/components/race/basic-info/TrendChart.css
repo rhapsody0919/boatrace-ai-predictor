@@ -467,3 +467,15 @@
   font-size: 12px;
   color: var(--text-secondary);
 }
+
+/* 基本情報の直近10走（R-11、1艇だけの図）: ダークでは2号艇の黒い芯の縁が細く、線が地に沈むので、縁を太く明るくする */
+[data-theme="dark"] .rbit-recent-trend .trc-line-2 .trc-halo {
+  stroke: var(--color-gray-300);
+  stroke-width: 6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rbit-recent-trend .trc-line-2 .trc-halo {
+    stroke: var(--color-gray-300);
+    stroke-width: 6;
+  }
+}

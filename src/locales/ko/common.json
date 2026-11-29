@@ -2649,6 +2649,7 @@
     "loading": "불러오는 중...",
     "noHistory": "출주 이력 데이터가 없습니다",
     "noVenueData": "경기장별 성적 데이터가 없습니다(규정 경기 수 미만)",
+    "recentTrendLabel": "최근 10경주 본선 ST와 착순",
     "trendNote": "이 경주 이전의 최근 10경기(최신순, 위의 등급·기간 조건과 관계없음). 행을 누르면 해당 경주 상세로 이동",
     "finishUnknown": "착외(순위 불명)",
     "finishAbsent": "결장",
