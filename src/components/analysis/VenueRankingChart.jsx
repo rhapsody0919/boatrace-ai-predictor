@@ -5,6 +5,7 @@
  * 表示する。タブ名・見出しから「本日の」を外しているのは、90日指標を追加した
  * ことで「このタブ全体が本日限定」という前提が成り立たなくなったため
  * （2026-09-15、ユーザー指摘を受けて修正。両グループを見出しで明確に分離する）
+ * 90日の1号艇の1着率は、24会場を並べ、全会場の平均（レース数で重みづけ）を真ん中の点線にして、平均との差を灰の棒で左右に伸ばす（G4 T-05、plan.md §14）
  */
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +13,7 @@ import {
   getTodaysVenueRanking,
   getVenueFirstWinRateRanking,
 } from "../../services/venueQueries2.js";
+import RateBars from "./RateBars";
 import "./MotorConditionChart.css";
 
 function RankingTable({ title, rows, emptyMessage, valueHeader, formatValue }) {
@@ -90,20 +92,41 @@ function TodayGroup({ ranking }) {
   );
 }
 
+// 全会場の1号艇の1着率（各会場のレース数で重みづけ）
+const weightedMean = (rows) => {
+  const races = rows.reduce((n, r) => n + r.race_count, 0);
+  return races > 0
+    ? rows.reduce((n, r) => n + r.first_win_rate * r.race_count, 0) / races
+    : null;
+};
+
 function NinetyDayGroup({ firstWinRate }) {
   const { t } = useTranslation();
+  const mean = weightedMean(firstWinRate);
   return (
     <>
       <h3 className="venue-ranking-scope-heading">
         {t("analysis.venueRanking.ninetyDayGroupHeading")}
       </h3>
-      <RankingTable
-        title={t("analysis.venueRanking.firstWinRateTitle")}
-        rows={firstWinRate}
-        emptyMessage={t("analysis.venueRanking.notEnoughData")}
-        valueHeader={t("analysis.venueRanking.firstWinRateHeader")}
-        formatValue={(row) => `${row.first_win_rate.toFixed(1)}%`}
-      />
+      {firstWinRate.length === 0 ? (
+        <div className="empty-state">{t("analysis.venueRanking.notEnoughData")}</div>
+      ) : (
+        <RateBars
+          title={t("analysis.venueRanking.firstRateTitle")}
+          rows={firstWinRate.map((row) => ({
+            key: row.venue_code,
+            label: t(`venues.${row.venue_code}`, String(row.venue_code)),
+            pct: row.first_win_rate,
+            den: row.race_count,
+          }))}
+          refPct={mean}
+          refTick={t("analysis.venueRanking.meanTick", { pct: mean?.toFixed(1) })}
+          refLabel={t("analysis.venueRanking.allVenueMean", { pct: mean?.toFixed(1) })}
+          countLabel={(r) => t("analysis.venueGrade.raceCount", { n: r.den })}
+          labelWidth="3.5rem"
+          diverge
+        />
+      )}
       <p className="table-note">
         {t("analysis.venueRanking.firstWinRateNote")}
       </p>
