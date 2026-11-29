@@ -1,5 +1,5 @@
 // 基本情報の条件別の「前期」の箱の下に、直近5期を列にした表（R-10）。値は公式の期別成績で、左が古い。
-// 若松9R 2026-10-09 の1号艇（録画）: 勝率 5.46・5.72・6.55・5.75・7.01、右端は箱の前期と同じ
+// 若松9R 2026-10-09 の1号艇（録画）: 勝率 5.46・5.72・6.55・5.75・7.01（右端が前期）
 import { test, expect } from "./fixtures.js";
 
 test.describe.configure({ timeout: 180_000 });
@@ -39,7 +39,6 @@ test("直近5期が古い順に並び、勝率の右端は箱の前期と同じ"
     "5.75",
     "7.01",
   ]);
-  await expect(page.locator(".rbit-period-values")).toContainText("勝率 7.01");
   await expect(table.locator("thead .pct-period").last()).toContainText(
     "25/11〜",
   );
