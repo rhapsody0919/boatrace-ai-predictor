@@ -3,7 +3,6 @@ import InlineFetchError from "../../InlineFetchError";
 import { buildConditionRows } from "../../../pure/basicInfoStats.js";
 import { ownMetricLabel } from "./format";
 import ConditionsTable from "./ConditionsTable";
-import ConditionsHowToRead from "./ConditionsHowToRead";
 import PeriodBox from "./PeriodBox";
 import TermHintButton from "../TermHintButton";
 
@@ -164,7 +163,6 @@ export default function ConditionsView({
         metric={metric}
         onSelectTop3={onSelectTop3}
       />
-      <ConditionsHowToRead condRows={condRows} />
       {/* 取得失敗を「前期のデータが無い」に化けさせない。
           095未適用（forbidden）のときは枠ごと出さないのが
           正しいので、ここでは出さない */}

@@ -125,12 +125,13 @@ test.describe("レースページ再設計（BOA-168）", () => {
       /今日と同じ\d枠での出走は過去\d+走/,
     );
     // 初日・最終日は他行と母数の期間が違う（race_conditions は 2026-02 以降）。
-    // 波・F行と同じく、判定できた走数を注記に出す（BOA-499）
+    // 波・F行と同じく、判定できた走数を出す（BOA-499）。
+    // 文の注記から各行の「N走（M走中）」へ移した（G1 束6 ⑦、オーナー 2026-11-30）
     await expect(
-      page
-        .locator(".rbit-conditions-caveat")
-        .filter({ hasText: "母数が他の行と違います" }),
-    ).toContainText(/初日は\d+走/);
+      page.locator(".rbit-conditions-table tr", { hasText: "初日" }).locator(
+        ".rbit-conditions-n",
+      ),
+    ).toHaveText(/^⚠?\d+走（\d+走中）$/);
 
     // F持ち時・F無し時は勝率だけだと「Fを持っている方が走る」と読めるため、
     // 指標が勝率でも平均STを併記する（同レビュー指摘C）
@@ -138,17 +139,24 @@ test.describe("レースページ再設計（BOA-168）", () => {
       /F持ちの平均ST .+／Fなし/,
     );
 
-    // 毎回は要らない注記（最終日の構造差・母数が違う行）は折りたたむ。
-    // 開くまで本文は出ない（同レビュー指摘B）
-    // 閉じている <details> の中身はDOMには在るので、テキストではなく
-    // 表示状態で見る
-    const how = page.locator(".rbit-conditions-how");
-    await expect(how).toBeVisible();
-    await expect(how.locator("p").first()).toBeHidden();
-    await how.locator("summary").click();
-    await expect(how.locator("p").first()).toBeVisible();
-    await expect(how).toContainText("最終日は優勝戦を含み");
-    await expect(how).toContainText("母数が他の行と違います");
+    // 毎回は要らない注記（最終日の構造差・母数が違う行）は画面に出さない（同レビュー指摘B）。
+    // 折りたたみから「?」の中へ移した（plan.md §14、G1 束6 ⑦）。押すまで本文は出ない
+    const popover = page.locator(".term-hint__popover");
+    const finalDayHint = page
+      .locator(".rbit-conditions-table th", { hasText: "最終日" })
+      .locator(".term-hint__button");
+    await expect(popover).toHaveCount(0);
+    await finalDayHint.click();
+    await expect(popover).toContainText("最終日は優勝戦を含み");
+    await finalDayHint.click();
+    const baseHint = page
+      .locator(".rbit-conditions-group")
+      .locator(".term-hint__button");
+    await expect(popover).toHaveCount(0);
+    await baseHint.click();
+    await expect(popover).toContainText("判定できた走だけで数えています");
+    await baseHint.click();
+    await expect(popover).toHaveCount(0);
 
     // 期が替わって3か月のレースも、差と「差を出さない理由」の注記は出さない（差そのものを外した）
     await page.goto("/race/2026-05-02-02-04");
