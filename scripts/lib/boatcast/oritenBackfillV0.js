@@ -4,7 +4,7 @@
  *   (a) 当時の値か: 本体に定時で保存したレース（091、2026-09-21〜）を日ごとに最大5レース取り直し、computeOritenHash を
  *       保存済みの content_hash と比べる（parser_version が同じ物）。300 件で止める。言えるのは「保存から約2か月の間に変わっていない」まで
  *   (b) N と会場の休みの線・2024 年のファイルの形: kb の期間を、月に2日（11日・25日）、会場ごとに1レース抜き取り、
- *       日ごと・会場ごとの 200 の割合と unrecognized の数を数える
+ *       日ごと・会場ごとの 200 の割合と unrecognized の数（race_id と異常の1行目は最大20件）を数える
  * 数は cursor.v0.night で数え、1夜の上限（台帳に書かないので台帳では数えない）を同じく掛ける。
  */
 import { KB_LAST_DATE } from "../kbArchiveBoundary.js";
@@ -58,7 +58,7 @@ export function initialV0() {
   return {
     phase: "a", date: V0_POLICY.storedFrom, kbIndex: 0, night: { id: null, n: 0 },
     a: { compared: 0, match: 0, mismatch: 0, missing: 0, otherVersion: 0, mismatches: [] },
-    b: { dates: {}, venues: {}, unrecognized: 0 },
+    b: { dates: {}, venues: {}, unrecognized: 0, unrecognizedIds: [] },
   };
 }
 
@@ -111,7 +111,12 @@ function tallyB(v0, date, { raceId }, res) {
   const v = b.venues[jo] ?? { targets: 0, ok: 0 };
   b.dates = { ...b.dates, [date]: { targets: d.targets + 1, ok: d.ok + hit } };
   b.venues = { ...b.venues, [jo]: { targets: v.targets + 1, ok: v.ok + hit } };
-  if (res.status === 200 && res.parsed?.status === "unrecognized") b.unrecognized += 1;
+  if (res.status === 200 && res.parsed?.status === "unrecognized") {
+    b.unrecognized += 1;
+    // どの日・会場かを後から確かめるため、race_id と構造の異常の1行目を残す（2026-12-01 の V0 は数しか無く特定できなかった）
+    const ids = b.unrecognizedIds ?? [];
+    if (ids.length < V0_POLICY.maxMismatches) b.unrecognizedIds = [...ids, { raceId, anomaly: res.parsed.anomalies?.[0] ?? null }];
+  }
 }
 
 /**
