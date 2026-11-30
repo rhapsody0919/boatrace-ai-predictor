@@ -37,10 +37,19 @@
   outline-offset: 2px;
 }
 
-.term-hint__button:hover,
+/* 開いた・乗せた「?」は金の地に、カードの面の色で字を抜く。灰900 の字だと、ライトの金800 の地の上で
+   ほぼ読めなかった（2026-11-30 visual-designer）。ダークは金500 の地に紺の字 */
 .term-hint__button[aria-expanded="true"] {
   background: var(--brand-accent-primary);
-  color: var(--color-gray-900);
+  color: var(--surface-card);
+}
+
+/* 乗せたときの塗りはマウスの端末だけ。タッチ端末では閉じた後も :hover が残り、開いているように見えた（visual-designer 11/30） */
+@media (hover: hover) {
+  .term-hint__button:hover {
+    background: var(--brand-accent-primary);
+    color: var(--surface-card);
+  }
 }
 
 .term-hint__popover {
@@ -49,9 +58,11 @@
      トークンの popover（60）だと、375px で長い説明の末尾がナビの裏に隠れた（BOA-440） */
   z-index: 1600;
   overflow-y: auto;
-  width: 220px;
+  width: min(320px, calc(100vw - 16px));
   background: var(--surface-card);
-  border: var(--border-width-1) solid var(--border-hairline);
+  /* 吹き出しは同じ色のカードの上に開くので、細い縁だと図と境目が分からなかった（2026-11-30 visual-designer）。
+     押した「?」と同じ金の縁で、どこから開いたかも分かるようにする */
+  border: var(--border-width-1) solid var(--brand-accent-primary);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   padding: 0.6rem 0.7rem;
