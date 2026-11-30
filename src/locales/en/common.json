@@ -3997,6 +3997,8 @@
   "listSeparator": ", ",
   "termHintLabel": "Show what this term means",
   "termHintPeriodLabel": "Period",
+  "termHintReadingLabel": "How to read",
+  "termHintVerifiedLabel": "What we checked",
   "termHints": {
     "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "racerCourseSection": "Official results split by the course each racer actually started from. Rates are not shown for courses with fewer than 10 starts, and 10–29 starts are “reference”. Rates add up the finishes of {{n}} terms, so they may differ from the official site’s course results. Average ST is an approximation weighted by starts excluding F, L and absences.",
@@ -4089,6 +4091,12 @@
     "racerExhibitionTrend": "Exhibition time for each race. Higher is faster. Times differ by venue, so ups and downs across venues are not necessarily a change in form. Tap a point to see that race's value and a link to the race details",
     "racerStTrend": "Actual start timing for each race (0 is the start line). Higher is faster. Flying starts are left out of the line and shown as F in the band above the chart. Tap a point to see that race's value and a link to the race details",
     "meetSparks": "Both ST and trial show each run this series; higher is faster. For ST the dashed line is the racer's usual average; for the trial it is the venue-wide average trial time for that day (how heavy the water was; it can move by nearly 0.1s). The horizontal axis uses the same dates as the six-boat chart above (finishes are shown in the dots there). The number at the top right of ST is this series' average minus the usual average (− means faster than usual; no color is applied). Tap a dot to see that race's value and a link to the race."
+  },
+  "termMeanings": {
+    "avgSt": {
+      "title": "What is Avg. ST?",
+      "text": "The average start timing: the delay from the start signal to crossing the start line"
+    }
   },
   "weatherInEscape": {
     "toneNote": "The red and green on the difference apply only to bins where the 97.5% range of the difference does not cross 0 ({{bins}}).",
