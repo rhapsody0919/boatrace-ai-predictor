@@ -2486,7 +2486,7 @@ test.describe("思考アシスト: 2〜6号艇を軸にしたときの2着（BOA
     await expect(mark(5)).toHaveText("+9ポイント");
     await expect(mark(6)).toHaveText("+7ポイント");
     await expect(box4).toContainText(
-      "右の差＝4号艇が1着のときの2着率から、その艇が1着でなかったレースでの2着率（4号艇を除いて割り直し）を引いた値。件数300件以上で、5ポイント以上かつぶれの範囲を超えるときだけ出す",
+      "ポイントの差＝4号艇が1着のときの2着率から、その艇が1着でなかったレースでの2着率（4号艇を除いて割り直し）を引いた値（+は多い、-は少ない）。件数300件以上で、5ポイント以上かつぶれの範囲を超えるときだけ出す",
     );
     await expect(box4).not.toContainText(/[↑↓]|多め|少なめ/);
     await expect(page.locator(".ta-sum")).toContainText(
