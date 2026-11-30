@@ -11,7 +11,9 @@
  *   - 画面の形: 会場ごとの段のレース数（会場コード順）と、崩れやすい・堅めのレース（締切の早い順、同じ時刻は会場コード順）
  */
 import assert from "node:assert/strict";
-import { buildDayRow } from "../lib/morningDigestSummary.js";
+import {
+  attachMotorRaceCounts, buildDayRow, buildReport, incompleteResult, motorTargetsOf, pickFeatured, rankRows,
+} from "../lib/morningDigestSummary.js";
 import {
   IN_CAUTION_NOTES_VERSION,
   readInCautionNotes,
@@ -106,5 +108,33 @@ assert.deepEqual(sum.venues, [
 ]);
 assert.deepEqual(sum.high.map((r) => r.race_id), ["c", "b", "a"]);
 assert.deepEqual(sum.low.map((r) => r.race_id), ["d"]);
+
+// 朝の一覧の部品（morningDigestSummary.js）を直に: day 行の他の欄・順位・モーター・報告・注目レース
+const sec = { nige: [{ section: "nige", race_id: "r1" }], nigeTotal: 4, makuri: [], nigashi: [{ section: "nigashi", course: 2 }, { section: "nigashi", course: 3 }] };
+const full = buildDayRow({ ...base, date: "2026-09-20", sections: sec, rows: [{ detail: { clampedPredicted: true } }, {}], volatilityMap: new Map([["x", 1]]), statRows: [{ window_start: "s", window_end: "e", window_days: 90 }] });
+assert.deepEqual([full.venue_count, full.race_count, full.window_start, full.window_end, full.window_days, full.flying_data_complete], [2, 3, "s", "e", 90, false]);
+assert.deepEqual(full.notes.sectionCounts, { featured: 0, nige: 1, nigeCandidates: 4, makuri: 0, nigashi: 1, nigashiCourse3: 1, flying: 0, returned: 0 });
+assert.deepEqual([full.notes.clampedPredictedRows, full.notes.volatilityAvailable, day.flying_data_complete], [1, 1, true]);
+const ranked = rankRows({ featured: { section: "featured" }, sections: { nige: [{ section: "nige" }, { section: "nige" }], makuri: [{ section: "makuri" }], nigashi: [] }, flying: [], returned: { rows: [] } }, "D");
+assert.deepEqual(ranked.map((r) => `${r.section}${r.rank}${r.digest_date}`), ["featured1D", "nige1D", "nige2D", "makuri1D"]);
+const ents = [{ race_id: "r", boat_number: 1, motor_number: 7 }, { race_id: "r", boat_number: 2, motor_number: null }];
+const mrows = [{ race_id: "r", boat_number: 1, venue_code: 3, motor_2rate: 30 }, { race_id: "r", boat_number: 2, venue_code: 3, motor_2rate: 30 }, { race_id: "r", boat_number: 1, venue_code: 3, motor_2rate: null }, { race_id: null, boat_number: 1, motor_2rate: 1 }];
+assert.deepEqual(motorTargetsOf(mrows, ents), [{ venue_code: 3, motor_number: 7 }]);
+assert.deepEqual(attachMotorRaceCounts(mrows, ents, new Map([["3|7", 0]])).map((r) => r.motor_race_count), [0, null, null, null]);
+const rep = buildReport({ date: "D", dayRow: full, rows: [{ detail: { baselineGrade: "A" } }, { detail: { baselineGrade: "A" } }, {}], courseWin: { status: "ok", counts: 1, window: 2, extra: 3 } });
+assert.deepEqual(rep.byGradeReport, { A: 2 });
+assert.deepEqual([rep.report.raceCount, rep.report.venueCount, rep.report.courseWin], [3, 2, { status: "ok", counts: 1, window: 2 }]);
+assert.deepEqual(buildReport({ date: "D", dayRow: full, rows: [], courseWin: { status: "skipped", reason: "x", counts: 9 } }).report.courseWin, { status: "skipped", reason: "x" });
+const logs = console.log; console.log = () => {};
+const inc = incompleteResult("D", ["p"]); console.log = logs;
+assert.deepEqual(inc, { outcome: "ok", incomplete: true, rowsWritten: 0, report: { targetDate: "D", problems: ["p"] } });
+const cand = (o) => ({ section: "nige", race_id: "r", course: 1, metric_value: 80, metric_expected: 55, sample_size: 200, metric_venue_baseline: 55, detail: {}, ...o });
+const none = { nige: [], makuri: [], nigashi: [] };
+assert.equal(pickFeatured(none), null);
+const byIc = pickFeatured({ ...none, nige: [cand({ in_caution_pct: 20, in_caution_n: 1000, volatility_percentile: 90 })] });
+assert.deepEqual([byIc.section, byIc.detail.from, byIc.detail.signal], ["featured", "nige", "in_caution"]);
+assert.ok(byIc.detail.reason.includes("イン崩れ注意度は20%") && byIc.detail.reason.includes("イン有利"));
+const fb = pickFeatured({ ...none, nige: [cand({ in_caution_pct: null, volatility_percentile: 10 })] });
+assert.equal(fb.detail.signal, "volatility"); // 注意度が全部欠けた日は旧の指数へ戻す
 
 console.log("verify-today-in-caution-notes: OK");
