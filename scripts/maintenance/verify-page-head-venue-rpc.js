@@ -80,7 +80,7 @@ await check("4. 会場の head の関数（既定の deps）は RPC を anon キ
   Object.assign(process.env, {
     VITE_SUPABASE_URL: "https://example.supabase.co",
     VITE_SUPABASE_ANON_KEY: "anon-test",
-    SUPABASE_SERVICE_ROLE_KEY: "service-role-test",
+    SUPABASE_SERVICE_KEY: "service-role-test",
   });
   globalThis.fetch = recordingFetch(calls);
   try {
