@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3122,
+    "sourceFiles": 3123,
     "filesWithAccess": 336,
     "tableReaders": 983,
     "tableWriters": 203,
@@ -6559,7 +6559,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries3.js:285",
+          "ref": "src/services/motorQueries3.js:286",
           "op": "select",
           "via": "client",
           "columns": [
@@ -6688,7 +6688,7 @@
             "src/services/meetQueries2.js:106",
             "src/services/meetQueries3.js:43",
             "src/services/motorQueries.js:205",
-            "src/services/motorQueries3.js:285"
+            "src/services/motorQueries3.js:286"
           ],
           "writers": [],
           "sql": [
@@ -6845,7 +6845,7 @@
             "scripts/verification/verify-series-points-official.mjs:158",
             "src/services/meetQueries2.js:106",
             "src/services/meetQueries3.js:43",
-            "src/services/motorQueries3.js:285"
+            "src/services/motorQueries3.js:286"
           ],
           "writers": [],
           "sql": [
@@ -7923,11 +7923,12 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries3.js:240",
+          "ref": "src/services/motorQueries3.js:241",
           "op": "select",
           "via": "client",
           "columns": [
             "boat_number",
+            "grade",
             "motor_2rate",
             "motor_3rate",
             "motor_number",
@@ -7937,7 +7938,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries3.js:303",
+          "ref": "src/services/motorQueries3.js:304",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8567,8 +8568,8 @@
             "src/services/motorQueries.js:274",
             "src/services/motorQueries2.js:111",
             "src/services/motorQueries2.js:262",
-            "src/services/motorQueries3.js:240",
-            "src/services/motorQueries3.js:303",
+            "src/services/motorQueries3.js:241",
+            "src/services/motorQueries3.js:304",
             "src/services/motorQueries4.js:160",
             "src/services/motorQueries5.js:38",
             "src/services/motorQueries7.js:83",
@@ -8678,8 +8679,8 @@
             "src/services/motorQueries.js:274",
             "src/services/motorQueries2.js:111",
             "src/services/motorQueries2.js:262",
-            "src/services/motorQueries3.js:240",
-            "src/services/motorQueries3.js:303",
+            "src/services/motorQueries3.js:241",
+            "src/services/motorQueries3.js:304",
             "src/services/motorQueries8.js:33",
             "src/services/mycroftService.js:83",
             "src/services/raceQueries.js:144",
@@ -8739,8 +8740,8 @@
             "src/services/meetQueries2.js:96",
             "src/services/meetQueries3.js:60",
             "src/services/motorQueries2.js:262",
-            "src/services/motorQueries3.js:240",
-            "src/services/motorQueries3.js:303",
+            "src/services/motorQueries3.js:241",
+            "src/services/motorQueries3.js:304",
             "src/services/motorQueries4.js:160",
             "src/services/motorQueries8.js:33",
             "src/services/mycroftService.js:83",
@@ -8778,6 +8779,7 @@
             "scripts/lib/snsTodayDigestV3.js:89",
             "scripts/maintenance/check-morning-init-shadow.js:121",
             "src/services/motorQueries2.js:262",
+            "src/services/motorQueries3.js:241",
             "src/services/motorQueries8.js:33",
             "src/services/raceQueries3.js:83",
             "src/services/racerQueries5.js:45",
@@ -8872,8 +8874,8 @@
             "src/services/motorQueries.js:274",
             "src/services/motorQueries2.js:111",
             "src/services/motorQueries2.js:262",
-            "src/services/motorQueries3.js:240",
-            "src/services/motorQueries3.js:303",
+            "src/services/motorQueries3.js:241",
+            "src/services/motorQueries3.js:304",
             "src/services/motorQueries4.js:160",
             "src/services/motorQueries5.js:38",
             "src/services/motorQueries7.js:83",
@@ -8900,7 +8902,7 @@
             "scripts/lib/morningDigestFetch.js:79",
             "src/services/motorQueries.js:234",
             "src/services/motorQueries.js:274",
-            "src/services/motorQueries3.js:240",
+            "src/services/motorQueries3.js:241",
             "src/services/motorQueries4.js:160",
             "src/services/motorQueries8.js:33",
             "src/services/raceQueries3.js:83",
@@ -9007,7 +9009,7 @@
           "readers": [
             "scripts/analysis/campaign-backtest-fetch-races.js:96",
             "src/services/motorQueries.js:274",
-            "src/services/motorQueries3.js:240",
+            "src/services/motorQueries3.js:241",
             "src/services/motorQueries8.js:33"
           ],
           "writers": [],
@@ -9067,8 +9069,8 @@
             "src/services/meetQueries2.js:96",
             "src/services/meetQueries3.js:60",
             "src/services/motorQueries2.js:262",
-            "src/services/motorQueries3.js:240",
-            "src/services/motorQueries3.js:303",
+            "src/services/motorQueries3.js:241",
+            "src/services/motorQueries3.js:304",
             "src/services/motorQueries4.js:160",
             "src/services/motorQueries7.js:83",
             "src/services/raceQueries.js:169",
@@ -11618,7 +11620,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries3.js:312",
+          "ref": "src/services/motorQueries3.js:313",
           "op": "select",
           "via": "client",
           "columns": [
@@ -11928,7 +11930,7 @@
             "src/services/meetQueries3.js:55",
             "src/services/motorQueries2.js:130",
             "src/services/motorQueries2.js:358",
-            "src/services/motorQueries3.js:312",
+            "src/services/motorQueries3.js:313",
             "src/services/raceQueries3.js:125",
             "src/services/raceQueries4.js:29",
             "src/services/ruleMatchService.js:146"
@@ -11993,7 +11995,7 @@
             "src/services/meetQueries3.js:55",
             "src/services/motorQueries2.js:130",
             "src/services/motorQueries2.js:358",
-            "src/services/motorQueries3.js:312",
+            "src/services/motorQueries3.js:313",
             "src/services/raceQueries3.js:125",
             "src/services/ruleMatchService.js:146"
           ],
@@ -17324,7 +17326,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries3.js:285",
+          "ref": "src/services/motorQueries3.js:286",
           "op": "select",
           "via": "embed",
           "columns": [
@@ -17927,7 +17929,7 @@
             "scripts/maintenance/verify-pretest-row-pick.js:93",
             "scripts/maintenance/verify-rpc-output-keys.js:210",
             "src/services/motorQueries.js:112",
-            "src/services/motorQueries3.js:285",
+            "src/services/motorQueries3.js:286",
             "src/services/mycroftService.js:79",
             "src/services/poirotService.js:49",
             "src/services/racerQueries3.js:252",
@@ -26315,7 +26317,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries3.js:368",
+          "ref": "src/services/motorQueries3.js:369",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26324,7 +26326,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries3.js:378",
+          "ref": "src/services/motorQueries3.js:379",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26362,8 +26364,8 @@
           "readers": [
             "scripts/lib/morningDigestFetch.js:120",
             "scripts/lib/venueMotorStats/scrape.js:106",
-            "src/services/motorQueries3.js:368",
-            "src/services/motorQueries3.js:378",
+            "src/services/motorQueries3.js:369",
+            "src/services/motorQueries3.js:379",
             "src/services/motorQueries3.js:55"
           ],
           "writers": [],
@@ -26373,7 +26375,7 @@
           "readers": [
             "scripts/lib/morningDigestFetch.js:120",
             "scripts/lib/venueMotorStats/scrape.js:106",
-            "src/services/motorQueries3.js:378",
+            "src/services/motorQueries3.js:379",
             "src/services/motorQueries3.js:55"
           ],
           "writers": [],
@@ -26383,8 +26385,8 @@
           "readers": [
             "scripts/lib/morningDigestFetch.js:120",
             "scripts/lib/venueMotorStats/scrape.js:106",
-            "src/services/motorQueries3.js:368",
-            "src/services/motorQueries3.js:378",
+            "src/services/motorQueries3.js:369",
+            "src/services/motorQueries3.js:379",
             "src/services/motorQueries3.js:55"
           ],
           "writers": [],
@@ -26398,21 +26400,21 @@
         "race_count": {
           "readers": [
             "scripts/lib/morningDigestFetch.js:120",
-            "src/services/motorQueries3.js:378"
+            "src/services/motorQueries3.js:379"
           ],
           "writers": [],
           "sql": []
         },
         "final_count": {
           "readers": [
-            "src/services/motorQueries3.js:378"
+            "src/services/motorQueries3.js:379"
           ],
           "writers": [],
           "sql": []
         },
         "championship_count": {
           "readers": [
-            "src/services/motorQueries3.js:378"
+            "src/services/motorQueries3.js:379"
           ],
           "writers": [],
           "sql": []
@@ -26434,28 +26436,28 @@
         },
         "win_rate": {
           "readers": [
-            "src/services/motorQueries3.js:378"
+            "src/services/motorQueries3.js:379"
           ],
           "writers": [],
           "sql": []
         },
         "top2_rate": {
           "readers": [
-            "src/services/motorQueries3.js:378"
+            "src/services/motorQueries3.js:379"
           ],
           "writers": [],
           "sql": []
         },
         "top3_rate": {
           "readers": [
-            "src/services/motorQueries3.js:378"
+            "src/services/motorQueries3.js:379"
           ],
           "writers": [],
           "sql": []
         },
         "accident_rate": {
           "readers": [
-            "src/services/motorQueries3.js:378"
+            "src/services/motorQueries3.js:379"
           ],
           "writers": [],
           "sql": []
@@ -26477,7 +26479,7 @@
         },
         "stats_period_end": {
           "readers": [
-            "src/services/motorQueries3.js:378"
+            "src/services/motorQueries3.js:379"
           ],
           "writers": [],
           "sql": []
