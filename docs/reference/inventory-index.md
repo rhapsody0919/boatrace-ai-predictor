@@ -1,0 +1,33 @@
+# 棚卸し・台帳の索引
+
+> 機械生成（`scripts/maintenance/generate-inventory-index.js`）。手で直さない。PR に含めず、master へのマージの後に CI が作り直す（ADR-0078）。
+>
+> 載せ方: 文書の頭か節の頭に `<!-- inventory: what=何を数えたか; key=行のキー; as-of=YYYY-MM-DD -->` を1行置く。新しい棚卸しを始める前にここを引く。
+
+23件。
+
+| ファイル | 節 | 何を数えたか | 行のキー | 時点 |
+|---|---|---|---|---|
+| [docs/design/analogy-finder/sonar-tab/text-inventory.md](../../docs/design/analogy-finder/sonar-tab/text-inventory.md) | （文書の全体） | 龍神ソナーの文（別タブ化の前） | 内部タブ×場所 | 2026-10-08 |
+| [docs/design/dead-code/inventory.md](../../docs/design/dead-code/inventory.md) | （文書の全体） | 死にコード候補4件の呼び手 | 対象のファイル | 2026-11-10 |
+| [docs/design/definition-unify/inventory.md](../../docs/design/definition-unify/inventory.md) | （文書の全体） | 同じ名前で定義が違う指標（レーン E の5件） | 族（F-xxx） | 2026-11-28 |
+| [docs/design/definition-unify/period-display-inventory-2.md](../../docs/design/definition-unify/period-display-inventory-2.md) | （文書の全体） | 集計期間の見せ方（続き、行151〜352） | 部品:行×訳のキー | 2026-11-30 |
+| [docs/design/definition-unify/period-display-inventory.md](../../docs/design/definition-unify/period-display-inventory.md) | （文書の全体） | 集計期間の見せ方（訳のキー・JSX の直書き、行1〜150） | 部品:行×訳のキー | 2026-11-30 |
+| [docs/design/definition-unify/windows-inventory.md](../../docs/design/definition-unify/windows-inventory.md) | （文書の全体） | 部品と指標の集計期間（窓） | 族（F-xxx）×行ID（race-・racer-・tool-・venue-・list-・acc-） | 2026-11-29 |
+| [docs/design/hint-inventory/inventory-2.md](../../docs/design/hint-inventory/inventory-2.md) | （文書の全体） | 説明の文（「?」と画面の注釈、後半 H-186〜H-355） | ID（H-xxx） | 2026-11-30 |
+| [docs/design/in-collapse-caution/inventory.md](../../docs/design/in-collapse-caution/inventory.md) | （文書の全体） | 展開予測・イン崩れ指数の計算・保存・読み手 | 節（計算と保存 等）×コードの場所 | 2026-10-13 |
+| [docs/design/indicator-parts/catalog-2.md](../../docs/design/indicator-parts/catalog-2.md) | （文書の全体） | 指標の族（6〜10の大分類・そろえるべき別計算・ユースケース×族） | 族（F-xxx） | 2026-11-23 |
+| [docs/design/indicator-parts/catalog.md](../../docs/design/indicator-parts/catalog.md) | （文書の全体） | 指標の族（1〜5の大分類） | 族（F-xxx） | 2026-11-23 |
+| [docs/design/indicator-parts/inventory/hints-1.md](../../docs/design/indicator-parts/inventory/hints-1.md) | （文書の全体） | 「?」と画面の注釈の説明文 | 指標の棚卸しの行ID（無ければ hint-） | 2026-11-30 |
+| [docs/design/indicator-parts/inventory/hints-2.md](../../docs/design/indicator-parts/inventory/hints-2.md) | （文書の全体） | 「?」と画面の注釈の説明文 | 指標の棚卸しの行ID（無ければ hint-） | 2026-11-30 |
+| [docs/design/indicator-parts/inventory/race-1.md](../../docs/design/indicator-parts/inventory/race-1.md) | （文書の全体） | 部品化の指標（レース詳細 1/4） | 行ID（race-xxx） | 2026-11-23 |
+| [docs/design/indicator-parts/inventory/race-2.md](../../docs/design/indicator-parts/inventory/race-2.md) | （文書の全体） | 部品化の指標（レース詳細 2/4） | 行ID（race-xxx） | 2026-11-23 |
+| [docs/design/indicator-parts/inventory/race-3.md](../../docs/design/indicator-parts/inventory/race-3.md) | （文書の全体） | 部品化の指標（レース詳細 3/4） | 行ID（race-xxx） | 2026-11-23 |
+| [docs/design/indicator-parts/inventory/race-4.md](../../docs/design/indicator-parts/inventory/race-4.md) | （文書の全体） | 部品化の指標（レース詳細 4/4） | 行ID（race-xxx） | 2026-11-23 |
+| [docs/design/indicator-parts/inventory/racer-tools.md](../../docs/design/indicator-parts/inventory/racer-tools.md) | （文書の全体） | 部品化の指標（選手ページ・分析ツール・モーター） | 行ID（racer-・tool-） | 2026-11-23 |
+| [docs/design/indicator-parts/inventory/venue-list-accuracy.md](../../docs/design/indicator-parts/inventory/venue-list-accuracy.md) | （文書の全体） | 部品化の指標（会場・一覧・ホーム・実績・お気に入り） | 行ID（venue-・list-・acc-） | 2026-11-23 |
+| [docs/design/onboarding-guide-revamp/tasks.md](../../docs/design/onboarding-guide-revamp/tasks.md) | フェーズ3: 用語「?」ヒント（B-2） | 用語「?」ヒントの対象語句と説明文案 | 語句 | 2026-09-01 |
+| [docs/design/scraping-vercel-consolidation/data-catalog.md](../../docs/design/scraping-vercel-consolidation/data-catalog.md) | （文書の全体） | 公式サイト等の全データと取得の現状の突き合わせ | データの項目 | 2026-09-20 |
+| [docs/design/scraping-vercel-consolidation/job-inventory.md](../../docs/design/scraping-vercel-consolidation/job-inventory.md) | （文書の全体） | データ取得の全ジョブと時系列 | ジョブ（表の行） | 2026-09-19 |
+| [docs/design/supabase-data-split/inventory.md](../../docs/design/supabase-data-split/inventory.md) | （文書の全体） | supabaseDataService.js の参照と領域の分け方 | 参照元のファイル | 2026-11-10 |
+| [docs/proposal/competitor-kyoteibiyori/race-tab-item-inventory.md](../../docs/proposal/competitor-kyoteibiyori/race-tab-item-inventory.md) | （文書の全体） | 日和の出走表ページ全タブの項目（網羅の基準） | タブ×項目 | 2026-09-28 |
