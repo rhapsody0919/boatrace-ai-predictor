@@ -7,7 +7,8 @@
  *   (c) 再発防止: scripts/daily・scripts/lib と、日次で動く aggregate-racer-stats.js・保守用の update-venue-stats.js のコードが、旧フラグ is_no_race（全行 false で機能していない）を条件に使わない
  *       （コメントでの言及と、過去分の取り込みの書き込み kbResultsBackfillRows.js は除く）
  *   (d) 置き換えた集計（6本のクエリ）が、共通の条件 NOT_NO_RACE_FILTER を使う。本文の字は読まず、偽の DB で6本を直接実行と同じに回し、
- *       race_results への問い合わせの連なりが .or(NOT_NO_RACE_FILTER) を含むかで見る
+ *       結果を読む表（race_results か race_facts。facts は ADR-0113、レーン F で元を替える）への問い合わせの連なりが
+ *       どれも .or(NOT_NO_RACE_FILTER) を含むかで見る。どちらの表も問い合わせない集計は落とす
  *   (e) placedRanks: 返還艇（refund_boats）の位置は着順の艇なし（null）。完走した艇の着順は詰めない（BOA-579）
  *   (f) 選手のコース別2連対率・3連対率（aggregate-racer-stats.js）と会場×枠番の2連対率・3連対率
  *       （calculate-venue-grade-stats.js）が、refund_boats を読み、placedRanks を通して数える（BOA-579）。
@@ -115,16 +116,18 @@ const FIRST_READS = {
     ],
   },
 };
+// 結果を読む表。不成立は race_status で外すので、どちらの表から読んでも同じ条件が要る
+const RESULT_TABLES = ["race_results", "race_facts"];
 const missing = [];
 for (const job of DAILY_JOBS) {
   const { scene } = await runDailyJob(job, FIRST_READS[job]);
-  const chains = chainsOf(scene, "race_results");
+  const chains = RESULT_TABLES.flatMap((t) => chainsOf(scene, t));
   const filtered = chains.filter((c) =>
     c.some((q) => q.method === "or" && q.args[0] === NOT_NO_RACE_FILTER),
   );
   if (chains.length === 0 || filtered.length < chains.length)
     missing.push(
-      `${job}（race_results の問い合わせ ${chains.length}本のうち ${filtered.length}本）`,
+      `${job}（race_results・race_facts の問い合わせ ${chains.length}本のうち ${filtered.length}本）`,
     );
 }
 check(
