@@ -7,12 +7,11 @@
  * 1. todayRacesRpcRequest は {URL}/rest/v1/rpc/get_today_races に POST し、anon キーを apikey と Bearer に入れる。合言葉・origin は使わない
  * 2. createTodayRacesSource に request として渡すと、origin を取らず、RPC の応答の形を確かめて返す
  * 3. URL か anon キーが無いと、その要求は「材料が取れない」で失敗する（head は 503、middleware は素通り）
- * 4. 会場の head の関数の既定の取り方が todayRacesRpcRequest で、service role の鍵の名を読まない
+ * 4. 会場の head の関数（既定の deps）は RPC を anon キーで呼び、/api/races/today も service role の鍵も使わない
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { createTodayRacesSource, MaterialFetchError } from "../../api/_lib/botPage.js";
-import { todayRacesRpcRequest } from "../../api/_lib/pageHeadApi.js";
+import { createVenueHeadHandler, todayRacesRpcRequest } from "../../api/_lib/pageHeadApi.js";
 
 const TODAY = {
   success: true,
@@ -75,10 +74,31 @@ await check("3. URL か anon キーが無いと材料が取れない", async () 
   }
 });
 
-await check("4. 会場の head の既定の取り方が RPC で、service role の鍵を読まない", async () => {
-  const text = readFileSync(new URL("../../api/_lib/pageHeadApi.js", import.meta.url), "utf8");
-  assert.match(text, /createTodayRacesSource\(\{\s*request: todayRacesRpcRequest\(\),/);
-  assert.ok(!/SERVICE_ROLE/.test(text), "pageHeadApi.js が SERVICE_ROLE を読む");
+await check("4. 会場の head の関数（既定の deps）は RPC を anon キーで呼び、races/today も service role も使わない", async () => {
+  const saved = { fetch: globalThis.fetch, env: { ...process.env } };
+  const calls = [];
+  Object.assign(process.env, {
+    VITE_SUPABASE_URL: "https://example.supabase.co",
+    VITE_SUPABASE_ANON_KEY: "anon-test",
+    SUPABASE_SERVICE_ROLE_KEY: "service-role-test",
+  });
+  globalThis.fetch = recordingFetch(calls);
+  try {
+    const res = { statusCode: 0, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
+    await createVenueHeadHandler({ log: () => {} })(
+      { method: "GET", url: "/api/page-head/v1/venue/2", headers: { host: "www.boat-ai.jp" } },
+      res,
+    );
+    assert.equal(res.statusCode, 200, String(res.body));
+    assert.deepEqual(calls.map((c) => c.url), ["https://example.supabase.co/rest/v1/rpc/get_today_races"]);
+    const sent = JSON.stringify(calls[0].init.headers);
+    assert.ok(sent.includes("anon-test"), sent);
+    assert.ok(!sent.includes("service-role-test"), "service role の鍵を送った");
+  } finally {
+    globalThis.fetch = saved.fetch;
+    for (const k of Object.keys(process.env)) if (!(k in saved.env)) delete process.env[k];
+    Object.assign(process.env, saved.env);
+  }
 });
 
 if (failures > 0) {
