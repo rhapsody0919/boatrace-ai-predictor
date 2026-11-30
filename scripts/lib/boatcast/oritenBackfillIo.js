@@ -93,3 +93,12 @@ export async function setModeOff(client, job, reason) {
     .update({ mode: "off", last_error: `self_off: ${reason}`.slice(0, 500) }).eq("job", job);
   if (error) throw new Error(`${job} を off にできませんでした（${reason}）: ${error.message}`);
 }
+
+/** V0: 定時の取得で本体に保存したその日のレース（content_hash・parser_version つき）。race_id の順。1日は1000行の内 */
+export async function listStoredOriten(client, date) {
+  return must(
+    "race_original_exhibition の読み取りに失敗しました",
+    await client.from("race_original_exhibition").select("race_id, content_hash, parser_version")
+      .like("race_id", `${date}-%`).order("race_id"),
+  );
+}
