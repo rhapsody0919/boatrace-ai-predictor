@@ -136,10 +136,7 @@ export function getCellValue(row, waku, stats, wakuStr, wins, total) {
   if (!total) return "-";
 
   const totalWins = getTotalWins(stats);
-  // 全国の既定の分布（全期間の1着5未満で集計が差し替えた物）で回数が出る艇（その枠の1着が1以上）も、選手の回数とせず全国平均の%（帯の few と同じ。1着0の「0/N」は実の値）
-  const isInsufficient =
-    totalWins < 2 ||
-    (wins > 0 && isDefaultAttackDistribution(stats.attackDistribution));
+  const isInsufficient = totalWins < 2;
   const isReference = totalWins >= 2 && totalWins < 5;
 
   // データ不足: 全国平均値を%で薄字表示
@@ -149,6 +146,15 @@ export function getCellValue(row, waku, stats, wakuStr, wins, total) {
     return { type: "default", value: `${Math.round(rate * 100)}%` };
   }
 
+  // 攻めの分布が全国の既定（全期間の1着5未満で集計が差し替えた物）なら、攻めのセル（1号艇の逃げ・2〜6号艇）は回数を出さない（帯の few と同じ。
+  // 全国の%は1着のうちの割合で「/出走」と物差しが違う）。1着0の「0/N」と1号艇の守り（本人の負けの実データ）は出す
+  const attackCell = waku !== 1 || row.key === "nige";
+  if (
+    attackCell &&
+    wins > 0 &&
+    isDefaultAttackDistribution(stats.attackDistribution)
+  )
+    return "-";
   const val = cellFraction(row, waku, stats, wakuStr, wins, total);
   return isReference ? { type: "reference", value: val } : val;
 }
