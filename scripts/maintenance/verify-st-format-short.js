@@ -1,5 +1,5 @@
 /**
- * ST の公式の書き方（.15・F.01）を src/pure/dataFormat.js の formatStShort の1つに寄せ、寄せた所の表記が変わらないことを守る
+ * ST の公式の書き方（.15・F.01）を src/pure/stFormat.js の formatStShort の1つに寄せ、寄せた所の表記が変わらないことを守る
  *
  * 定義の統一（docs/design/definition-unify/inventory.md §4.3 の4、§7 の6）。先頭の 0 を落とす
  * `.replace(/^0/, "")` が部品ごとに散っていたのを1つの関数にした。数字の見え方は変えない。DB 接続は不要。
@@ -7,7 +7,7 @@
  */
 import { renderJsx } from "../lib/renderJsx.js";
 
-const { formatStShort } = await import(new URL("../../src/pure/dataFormat.js", import.meta.url).href);
+const { formatStShort } = await import(new URL("../../src/pure/stFormat.js", import.meta.url).href);
 const { formatExhibitionSt } = await import(new URL("../../src/utils/formatters.js", import.meta.url).href);
 const { formationStText } = await import(new URL("../../src/components/race/startFormation.js", import.meta.url).href);
 

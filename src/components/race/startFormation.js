@@ -1,4 +1,4 @@
-import { formatStShort } from "../../pure/dataFormat.js";
+import { formatStShort } from "../../pure/stFormat.js";
 
 /**
  * レース結果のスタート隊形（BOA-811、承認モック docs/design/race-result-start-formation/mock）の行の並び。純関数。

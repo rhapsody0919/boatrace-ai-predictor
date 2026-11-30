@@ -6,7 +6,7 @@
 // Node（ボット向け HTML の関数、ADR 0089）からも import するため拡張子付きで書く。
 // 暦日の分解と formatDate の本体は src/pure/jstDate.js（middleware が生の HTML の head に使うため）
 import { splitJstDate, formatDate } from "../pure/jstDate.js";
-import { formatStShort } from "../pure/dataFormat.js";
+import { formatStShort } from "../pure/stFormat.js";
 
 export { formatDate };
 
