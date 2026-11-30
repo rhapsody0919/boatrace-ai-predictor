@@ -2,13 +2,14 @@
  * 選手ページの「今節」の段（#3831）の中の「今節の着順」（部品の台帳 P-05、オーナー 2026-11-30）。今節の前の日までの
  * 着順を走ごとに並べ、線で結ぶ（今節の流れを読むため。オーナー決定）。縦は上が1着、横は走で左が古い。
  * 着順の無い走（F・欠場等）は線を切り、6着の下の段に記号で置く。色・判定は付けない（plan §14）。
+ * 今日の結果の出た走も入れ、横軸の下に走ごとの R と日（同じ日の走の真ん中）を書く（ファン評価の P2、2026-11-30）。
  * 取得と差し込みは「今節」の段と1回にまとめる（別の段で遅れて差し込むと PC の並びの E2E が揺れた。#3843）。
- * 今節の走は今日の出走のカードの「今節の着順」と同じ meetFinishes で数える（RacerMeetStanding の loadStanding）
+ * 前の日までの走は今日の出走のカードの「今節の着順」と同じ meetFinishRuns で選ぶ（RacerMeetStanding の loadStanding）
  */
 import InlineFetchError from "../InlineFetchError";
 
 const W = 300;
-const H = 108;
+const H = 140;
 const ROW = 15;
 const TOP = 8;
 const LEFT = 32;
@@ -18,8 +19,31 @@ const S = {
 };
 const yOf = (rank) => TOP + (rank - 1) * ROW;
 const isRank = (f) => /^[1-6]$/.test(f);
+const AXIS_FONT = 10;
 
-function FinishLine({ finishes }) {
+// 同じ日の走をまとめ、日の札を置く x（その日の最初と最後の走の真ん中）を返す
+function dayGroups(runs, xOf) {
+  const groups = [];
+  runs.forEach((r, i) => {
+    const last = groups[groups.length - 1];
+    if (last && last.date === r.date) last.to = i;
+    else groups.push({ date: r.date, from: i, to: i });
+  });
+  return groups.map((g) => ({ ...g, x: (xOf(g.from) + xOf(g.to)) / 2, label: `${Number(g.date.slice(8, 10))}日` }));
+}
+
+function Axis({ runs, xOf }) {
+  const y = yOf(7) + ROW + 2;
+  return (
+    <g fontSize={AXIS_FONT} fill="var(--text-secondary)" textAnchor="middle" data-testid="racer-meet-finish-axis">
+      {runs.map((r, i) => <text key={i} x={xOf(i)} y={y} data-axis="race">{r.raceNo}R</text>)}
+      {dayGroups(runs, xOf).map((g) => <text key={g.date} x={g.x} y={y + ROW} data-axis="day">{g.label}</text>)}
+    </g>
+  );
+}
+
+function FinishLine({ runs }) {
+  const finishes = runs.map((r) => r.finish);
   const step = finishes.length > 1 ? (W - LEFT - 12) / (finishes.length - 1) : 0;
   const xOf = (i) => (finishes.length > 1 ? LEFT + i * step : (LEFT + W) / 2);
   // 着順の無い走で線を切る（続いた着順だけを結ぶ）
@@ -47,22 +71,23 @@ function FinishLine({ finishes }) {
           <text key={i} x={xOf(i)} y={yOf(7) + 4} fontSize="11" textAnchor="middle" fill="var(--text-primary)">{f}</text>
         ),
       )}
+      <Axis runs={runs} xOf={xOf} />
     </svg>
   );
 }
 
-/** @param {{finishes: Array<string>|null|"failed", venueName: string|null}} props */
+/** @param {{finishes: Array<{date:string, raceNo:number, finish:string}>|null|"failed", venueName: string|null}} props */
 export default function RacerMeetFinishLine({ finishes, venueName }) {
   if (finishes === null) return null;
   return (
     <div data-testid="racer-meet-finishes">
-      <h3 style={S.title}>今節の着順{venueName ? `（${venueName}、昨日まで）` : ""}</h3>
+      <h3 style={S.title}>今節の着順{venueName ? `（${venueName}、結果の出た走まで）` : ""}</h3>
       {finishes === "failed" ? (
         <InlineFetchError message="今節の着順を読み込めなかった" />
       ) : (
         <>
-          <FinishLine finishes={finishes} />
-          <p style={S.note}>上ほど上の着。左が古い</p>
+          <FinishLine runs={finishes} />
+          <p style={S.note}>上ほど上の着。左が古い。下の段はレース番号と日</p>
         </>
       )}
     </div>

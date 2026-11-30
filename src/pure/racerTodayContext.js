@@ -49,18 +49,40 @@ export function venueCell(stats, venueName) {
 const dayDiff = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);
 
 /**
- * 今節の今日より前の着（古い順）。その場の走を今日から遡り、日付の間が2日以内（中止の日を挟む）の間だけ同じ節とみなす
- * @param {Array<{date:string, finishRank:number|null, finishMark:string|null}>} venueRuns その場の走（新しい順）
- * @returns {string[]|null} 今日より前の走が無ければ null（初日）
+ * 今節の今日より前の走（古い順）。その場の走を今日から遡り、日付の間が2日以内（中止の日を挟む）の間だけ同じ節とみなす
+ * @param {Array<{date:string, raceNo:number, finishRank:number|null, finishMark:string|null}>} venueRuns その場の走（新しい順）
+ * @returns {Array<{date:string, raceNo:number, finish:string}>|null} 今日より前の走が無ければ null（初日）
  */
-export function meetFinishes(venueRuns, today) {
+export function meetFinishRuns(venueRuns, today) {
   const picked = [];
   let prev = today;
   for (const run of venueRuns ?? []) {
     if (run.date >= today) continue;
     if (dayDiff(prev, run.date) > 2) break;
-    picked.push(run.finishRank != null ? String(run.finishRank) : (run.finishMark ?? "-"));
+    const finish = run.finishRank != null ? String(run.finishRank) : (run.finishMark ?? "-");
+    picked.push({ date: run.date, raceNo: run.raceNo, finish });
     prev = run.date;
   }
   return picked.length ? picked.reverse() : null;
+}
+
+/** 今節の今日より前の着（古い順）。今日の出走のカードの文字 */
+export function meetFinishes(venueRuns, today) {
+  return meetFinishRuns(venueRuns, today)?.map((r) => r.finish) ?? null;
+}
+
+// 今日の走の着の札（finishLabelOf）→ 線の着。不成立・結果が読めない走は置かない（着が無い）。返還は記号で置く
+const todayFinishOf = (label) => (/^[1-6]着$/.test(label ?? "") ? label[0] : label === "返還" ? "返" : null);
+
+/**
+ * 今節の前の日までの走に、今日の結果の出た走を足す（選手ページの今節の着順の線。P-05 の続き）
+ * @param {Array<{date:string, raceNo:number, finish:string}>|null} prior meetFinishRuns の結果
+ * @param {Array<{raceId:string, raceNo:number, finish:string|null}>} todayRuns 今日の出走（race_id の昇順）
+ */
+export function withTodayFinishes(prior, todayRuns) {
+  const today = (todayRuns ?? [])
+    .map((r) => ({ date: r.raceId.slice(0, 10), raceNo: r.raceNo, finish: todayFinishOf(r.finish) }))
+    .filter((r) => r.finish !== null);
+  const all = [...(prior ?? []), ...today];
+  return all.length ? all : null;
 }

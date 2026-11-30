@@ -14,18 +14,18 @@ import { getTodayJST } from "../../utils/dateUtils";
 import InlineFetchError from "../InlineFetchError";
 import { getRacerRaceHistory } from "../../services/racerQueries2.js";
 import { aggregateRacerVenueBoatStats } from "../../utils/racerVenueBoatStats.js";
-import { pickContextRun, meetFinishes } from "../../pure/racerTodayContext.js";
+import { pickContextRun, meetFinishRuns, withTodayFinishes } from "../../pure/racerTodayContext.js";
 import RacerMeetFinishLine from "./RacerMeetFinishLine";
 import "./RacerMeetStanding.css";
 
-// 今節の前の日までの着順（P-05）。今日の出走のカードの「今節の着順」と同じ数え方（会場の走の履歴・meetFinishes）。
-// 失敗は段の全体を失敗にせず、着順の欄だけ "failed" にする。履歴は withCache（今日の出走のカードと同じ鍵）
+// 今節の着順（P-05）。前の日までは今日の出走のカードの「今節の着順」と同じ数え方（会場の走の履歴・meetFinishRuns）、
+// それに今日の結果の出た走（getRacerTodayRuns の着）を足す。失敗は段の全体を失敗にせず、着順の欄だけ "failed" にする。履歴は withCache（今日の出走のカードと同じ鍵）
 async function loadFinishes(racerId, runs) {
   try {
     const run = pickContextRun(runs);
     const history = await getRacerRaceHistory(racerId);
     const stats = aggregateRacerVenueBoatStats(history, Number(run.raceId.slice(11, 13)), null, null, null);
-    return meetFinishes(stats?.matchedRaces, run.raceId.slice(0, 10));
+    return withTodayFinishes(meetFinishRuns(stats?.matchedRaces, run.raceId.slice(0, 10)), runs);
   } catch (err) {
     console.error("今節の着順の取得エラー:", err?.message ?? String(err));
     return "failed";
