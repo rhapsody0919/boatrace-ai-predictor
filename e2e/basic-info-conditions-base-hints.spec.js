@@ -39,7 +39,7 @@ test("母数が違う行のまとまりの上に区切りの行を置き、判�
   await expectHint(page, group, "判定できた走だけで数えています");
   // 最終日の構造の差（優勝戦を含む）は行名の「?」の中に
   const finalDay = table.locator("th", { hasText: "最終日" });
-  await expectHint(page, finalDay, "1着率が高めに出やすく");
+  await expectHint(page, finalDay, "枠の良さも混ざります");
 });
 
 test("江戸川の走がある選手は、区切りの「?」の中に「波5cm以上」から除いた走数を書く（BOA-584）", async ({
