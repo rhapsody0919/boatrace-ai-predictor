@@ -10,6 +10,7 @@
  * - kb に無い列（気温・水温・潮位・複勝の払戻・チルト・オリジナル展示）は NULL。後の段で書き手が同じ関数を通して埋める
  * - 風の扇形（wind_sector）は K の8方位と風速から src/pure/windSector.js で決める（docs/design/data-gaps/plan.md §3.1）
  * - racer_ids・finish_order（マイグレーション 213）は渡された艇の行から作る。finish_order は着の順で、同着は艇番の順に詰める（dead_heat で知らせる）
+ * - field_gender（マイグレーション 215）は欠場（着欄「欠」）を除いた艇の選手の性別（racer_sex、書き手が sexById で渡す）から fieldGenderOf で決める
  */
 import { isCareerFinalStage } from "../../src/pure/racerCareerStats.js";
 import { finishMarkFromCode } from "./kbGapFill.js";
@@ -20,13 +21,14 @@ import { windSectorOf } from "../../src/pure/windSector.js";
  * 組み立ての規則を変えたら上げる（facts の行の rule_version）。表ごとに持つ: upsertChangedRows は変わった行を全列で書くので、
  * 片方の規則で共通の版を上げると、もう片方の全行（kb の run_facts 約221万艇）も書き直す（data-gaps plan.md §3.1）
  * - race 3: wind_sector と、kb の series_kind（race_series の節から）を入れた（2026-11-28）
+ * - race 4: field_gender（215）を入れた（2026-12-01、data-gaps plan.md §3.2）
  */
-export const RACE_FACTS_RULE_VERSION = 3;
+export const RACE_FACTS_RULE_VERSION = 4;
 export const RUN_FACTS_RULE_VERSION = 2;
 
 export const RACE_FACT_COLUMNS = Object.freeze([
   "race_id", "era", "race_date", "venue_code", "race_number", "race_title", "series_day", "is_final_day",
-  "race_grade", "series_kind", "stage_raw", "is_final", "deadline_time", "weather", "wind_speed", "wave_height",
+  "race_grade", "series_kind", "field_gender", "stage_raw", "is_final", "deadline_time", "weather", "wind_speed", "wave_height",
   "wind_sector", "condition_source", "temperature", "water_temperature", "tide_cm", "tide_phase", "technique",
   "dead_heat", "payout_win", "payout_place_1", "payout_place_2", "payout_3tan", "combo_3tan", "payout_3fuku",
   "has_result", "race_status", "racer_ids", "finish_order", "rule_version",
@@ -74,6 +76,19 @@ export function racerIdsOf(rows) {
   return ids;
 }
 
+/**
+ * 出走した艇（absent が true の艇を除く）の選手の性別（racer_sex.sex: 1=男・2=女）から、レースの区分（race_facts.field_gender）を決める。
+ * 全員女子 female・全員男子 male・混ざれば mixed。艇が1つも無い・1艇でも登番か性別が分からなければ null（data-gaps plan.md §3.2）
+ * @param {Array<{racer_id: number|null, absent: boolean}>} boats
+ * @param {Map<number, number>} sexById
+ */
+export function fieldGenderOf(boats, sexById) {
+  const sexes = boats.filter((b) => !b.absent).map((b) => (b.racer_id == null ? undefined : sexById.get(b.racer_id)));
+  if (sexes.length === 0 || sexes.some((x) => x !== 1 && x !== 2)) return null;
+  if (sexes.every((x) => x === 2)) return "female";
+  return sexes.every((x) => x === 1) ? "male" : "mixed";
+}
+
 /** 着の付いた艇を (着, 艇番) の順に並べた6本（race_facts.finish_order）。同着は艇番の順に詰める。着が1つも無ければ null */
 export function finishOrderOf(runs) {
   const ranked = runs.filter((r) => Number.isInteger(r.rank)).sort((a, b) => a.rank - b.rank || a.boat_number - b.boat_number);
@@ -84,9 +99,10 @@ export function finishOrderOf(runs) {
 /**
  * @param {object} race kb_archive_races の行
  * @param {object|null} venueDay kb_archive_venue_days の行（無ければ題・日目は NULL）
- * @param {{ grade: string|null, seriesKind: string|null, boats?: object[] }} meta 書き手が決めたグレードと種別、そのレースの kb_archive_boats の行
+ * @param {{ grade: string|null, seriesKind: string|null, boats?: object[], sexById?: Map<number, number> }} meta 書き手が決めたグレードと種別、
+ *   そのレースの kb_archive_boats の行、選手の性別（racer_sex の racer_id → sex。渡さなければ field_gender は null）
  */
-export function buildKbRaceFact(race, venueDay, { grade, seriesKind, boats = [] }) {
+export function buildKbRaceFact(race, venueDay, { grade, seriesKind, boats = [], sexById = new Map() }) {
   const date = assertKbRace(race);
   const hasCondition = [race.weather, race.wind_speed, race.wave_height].some((v) => v != null);
   return {
@@ -100,6 +116,10 @@ export function buildKbRaceFact(race, venueDay, { grade, seriesKind, boats = [] 
     is_final_day: orNull(venueDay?.is_final_day),
     race_grade: orNull(grade),
     series_kind: orNull(seriesKind),
+    field_gender: fieldGenderOf(
+      boats.map((b) => ({ racer_id: orNull(b.racer_id), absent: b.finish_raw != null && finishMarkFromCode(b.finish_raw)?.finish_mark === "欠" })),
+      sexById,
+    ),
     stage_raw: orNull(race.stage),
     is_final: race.stage == null ? null : isCareerFinalStage(race.stage),
     deadline_time: orNull(race.deadline_time),
