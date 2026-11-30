@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3123,
+    "sourceFiles": 3124,
     "filesWithAccess": 336,
     "tableReaders": 983,
     "tableWriters": 203,
@@ -12740,7 +12740,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/raceFactsMainJob.js:124",
+          "ref": "scripts/lib/raceFactsMainJob.js:126",
           "op": "select",
           "via": "helper:all",
           "columns": []
@@ -29753,7 +29753,7 @@
     {
       "job": "race_facts_main",
       "entry": "api/cron/race-facts-main.js",
-      "reachableFiles": 36,
+      "reachableFiles": 37,
       "writes": {
         "race_facts": [
           "scripts/lib/raceFactsWrite.js:33"
