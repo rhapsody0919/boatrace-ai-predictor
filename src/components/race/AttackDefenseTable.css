@@ -197,3 +197,107 @@
     z-index: 2;
   }
 }
+
+/* 6艇の帯（G4 T-28 案B）。決まり手は茶の濃淡と灰（design-system「表とグラフ」4）。回数は帯の下の行 */
+.adb-sub,
+.adb-legend,
+.adb-detail {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.adb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.adb-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 4px;
+  background-color: var(--adb-c);
+}
+.adb-row {
+  padding: 8px 0;
+  border-top: var(--border-width-1) solid var(--border-hairline);
+}
+.adb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+.adb-sum {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.adb-track {
+  display: flex;
+  gap: 1px;
+  height: 14px;
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.adb-seg {
+  flex: 0 1 auto;
+  min-width: 3px;
+  background: var(--adb-c, var(--text-secondary));
+}
+/* 並びと濃さは公式の順（逃げが最も濃い）。濃い側は文字の色へ寄せるのでテーマで濃淡が逆になる */
+.adb-nige {
+  --adb-c: color-mix(in srgb, var(--ryujin-gold-500) 25%, var(--text-primary));
+}
+.adb-nigeother {
+  --adb-c: color-mix(in srgb, var(--ryujin-gold-500) 25%, var(--surface-card));
+}
+.adb-sashi {
+  --adb-c: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary));
+}
+.adb-makuri {
+  --adb-c: var(--ryujin-gold-500);
+}
+.adb-makurizashi {
+  --adb-c: color-mix(in srgb, var(--ryujin-gold-500) 65%, var(--surface-card));
+}
+.adb-other {
+  --adb-c: color-mix(in srgb, var(--text-secondary) 55%, var(--surface-card));
+}
+.adb-unsplit {
+  --adb-c: color-mix(in srgb, var(--text-secondary) 30%, var(--surface-card));
+}
+.adb-rest {
+  --adb-c: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+/* 1号艇の負け（他艇に1着を取られた）は斜線。1着との境は地の色で切る */
+.adb-loss {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 3px,
+    var(--surface-card) 3px 5px
+  );
+}
+.adb-gap {
+  flex: 1 0 4px;
+  background: var(--surface-card);
+}
+.adb-few {
+  opacity: 0.5;
+}
+.adb-row.is-dim .adb-sum {
+  color: var(--text-secondary);
+}
+.adb-detail {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}

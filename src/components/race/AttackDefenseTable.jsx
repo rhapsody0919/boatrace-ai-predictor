@@ -1,11 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import "./AttackDefenseTable.css";
-import {
-  TECHNIQUE_ROWS,
-  getCellValue,
-} from "../../utils/attackDefenseCells";
+import { TECHNIQUE_ROWS, getCellValue } from "../../utils/attackDefenseCells";
 import { buildExamples } from "./AttackDefenseTableLogic";
+import AttackDefenseBands from "./AttackDefenseBands";
 
 // セルの値の計算は src/utils/attackDefenseCells.js（全貌動画の材料と同じ値を出すため）
 
@@ -195,29 +193,35 @@ export default function AttackDefenseTable({ racerStats, players }) {
     <div className="ad-section">
       <h4>{t("attackDefense.title")}</h4>
 
-      {/* Desktop table */}
-      <div className="ad-table-desktop">
-        <AttackDefenseGrid
-          sorted={sorted}
-          getPlayerName={getPlayerName}
-          showRole
-          stickyClass={undefined}
-          labelClass="ad-label-cell"
-        />
-      </div>
+      {/* 本体は6艇の帯（G4 T-28）。回数の表は畳んで残す（同じ値。verify-attack-defense-cells が表の DOM を見る） */}
+      <AttackDefenseBands sorted={sorted} getPlayerName={getPlayerName} />
 
-      {/* Mobile: scrollable table (same as desktop) */}
-      <div className="ad-table-mobile">
-        <AttackDefenseGrid
-          sorted={sorted}
-          getPlayerName={getPlayerName}
-          showRole={false}
-          stickyClass="ad-sticky-col"
-          labelClass="ad-label-cell ad-sticky-col"
-        />
-      </div>
+      <details className="adb-table-details">
+        <summary>{t("attackDefense.band.showTable")}</summary>
+        {/* Desktop table */}
+        <div className="ad-table-desktop">
+          <AttackDefenseGrid
+            sorted={sorted}
+            getPlayerName={getPlayerName}
+            showRole
+            stickyClass={undefined}
+            labelClass="ad-label-cell"
+          />
+        </div>
 
-      <Legend sorted={sorted} />
+        {/* Mobile: scrollable table (same as desktop) */}
+        <div className="ad-table-mobile">
+          <AttackDefenseGrid
+            sorted={sorted}
+            getPlayerName={getPlayerName}
+            showRole={false}
+            stickyClass="ad-sticky-col"
+            labelClass="ad-label-cell ad-sticky-col"
+          />
+        </div>
+
+        <Legend sorted={sorted} />
+      </details>
     </div>
   );
 }

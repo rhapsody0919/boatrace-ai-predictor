@@ -707,7 +707,22 @@
     "legendGreen": "綠色",
     "legendGreenDesc": "：1號位逃走成功次數",
     "supplementDefault": "… 全國平均（個人數據不足時顯示）",
-    "supplementReference": "… 參考數據（樣本數少，準確度可能較低）"
+    "supplementReference": "… 參考數據（樣本數少，準確度可能較低）",
+    "band": {
+      "subtitle": "各艇號近365天。以出賽為100%，依1着的決勝方式上色",
+      "notWin": "非1着",
+      "other": "拔、惠",
+      "otherWins": "逃以外",
+      "sumAttack": "1着 {{wins}} / {{total}}、{{pct}}%",
+      "sumDefense": "1着 {{wins}} / {{total}}、{{pct}}%（逃 {{nige}}）、落敗 {{losses}}",
+      "noStarts": "此艇號無出賽",
+      "few": "1着過少，無決勝方式明細",
+      "noWin": "無1着",
+      "reference": "1着未滿5次選手的參考值",
+      "showTable": "以數字表格查看",
+      "loss": "斜線＝1號艇落敗（被其他艇取得1着）",
+      "unsplit": "明細不明"
+    }
   },
   "raceNav": {
     "otherRaces": "其他賽事",

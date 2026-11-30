@@ -184,3 +184,51 @@ export function attackDefenseColumn(stats) {
   );
   return { waku, wins, total, cells };
 }
+
+// 帯（案B、G4 T-28）の区間の並び。公式の決まり手の順（逃げ・差し・まくり・まくり差し・抜き・恵まれ。逃げは1号艇の1着の側に置く）
+export const BAND_KEYS = ["sashi", "makuri", "makurizashi", "other"];
+
+// 帯の区間。1号艇は負け数、2〜6号艇は勝ち数を最大剰余法で配り、和を元にそろえる（表のセルとは1以内でずれうる。余りが同じなら BAND_KEYS の順）
+function bandSegments(dist, base) {
+  const rates = BAND_KEYS.map((key) => {
+    const row = TECHNIQUE_ROWS.find((r) => r.key === key);
+    return row.composite ? sumRates(dist, row.composite) : dist?.[key] || 0;
+  });
+  const sum = rates.reduce((a, r) => a + r, 0);
+  if (!base || !sum) return base ? [{ key: "unsplit", count: base }] : [];
+  const exact = rates.map((r) => (r / sum) * base);
+  const counts = exact.map(Math.floor);
+  const frac = (i) => exact[i] - counts[i];
+  const order = BAND_KEYS.map((_, i) => i).sort(
+    (x, y) => frac(y) - frac(x) || x - y,
+  );
+  let rest = base - counts.reduce((a, n) => a + n, 0);
+  for (const i of order) if (rest-- > 0) counts[i] += 1;
+  return BAND_KEYS.map((key, i) => ({ key, count: counts[i] }));
+}
+
+/** 1艇分の帯（出走＝100%）。kind: none（出走0）・few（全枠の1着が2未満か全国の既定の分布。選手の内訳でないので出さない）・defense（1号艇）・attack（2〜6号艇） */
+export function attackDefenseBand(stats) {
+  const waku = stats.boatNumber;
+  const wakuStr = String(waku);
+  const c = stats.wakuRaceCounts?.[wakuStr];
+  const wins = c?.wins || 0;
+  const total = c?.total || 0;
+  const totalWins = getTotalWins(stats);
+  const reference = totalWins >= 2 && totalWins < 5;
+  const base = { waku, wins, total, reference };
+  if (!total) return { ...base, kind: "none", segments: [] };
+  if (totalWins < 2 || isDefaultAttackDistribution(stats.attackDistribution))
+    return { ...base, kind: "few", segments: [] };
+  const attackDist = stats.attackDistribution?.[wakuStr];
+  const segments = bandSegments(attackDist, wins);
+  if (waku !== 1) return { ...base, kind: "attack", segments };
+  const nige = calcCount(attackDist, "nige", wins) ?? 0;
+  return {
+    ...base,
+    kind: "defense",
+    nige,
+    otherWins: Math.max(0, wins - nige),
+    segments: bandSegments(stats.defenseDistribution?.[wakuStr], total - wins),
+  };
+}

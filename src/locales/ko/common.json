@@ -707,7 +707,22 @@
     "legendGreen": "초록",
     "legendGreenDesc": ": 1번 보트의 인빠지기 성공 횟수",
     "supplementDefault": "… 전국 평균 (개인 데이터가 부족할 때 표시)",
-    "supplementReference": "… 참고 데이터 (표본이 적어 정확도가 낮을 수 있음)"
+    "supplementReference": "… 참고 데이터 (표본이 적어 정확도가 낮을 수 있음)",
+    "band": {
+      "subtitle": "틀별 최근 365일. 출주를 100%로 하고 1착 결정수로 나눔",
+      "notWin": "1착 외",
+      "other": "누키·메구마레",
+      "otherWins": "니게 외",
+      "sumAttack": "1착 {{wins}} / {{total}}, {{pct}}%",
+      "sumDefense": "1착 {{wins}} / {{total}}, {{pct}}% (니게 {{nige}}), 패배 {{losses}}",
+      "noStarts": "이 틀의 출주 없음",
+      "few": "1착이 적어 결정수 내역 없음",
+      "noWin": "1착 없음",
+      "reference": "1착 5회 미만 선수의 참고값",
+      "showTable": "숫자 표로 보기",
+      "loss": "사선 = 1번 보트의 패배 (다른 보트가 1착)",
+      "unsplit": "내역 불명"
+    }
   },
   "raceNav": {
     "otherRaces": "다른 경주",
