@@ -126,8 +126,10 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
       false,
     ]);
     // 取得日は当日扱いなら最新、過去扱いならレース日以前で最新（児島は 9/23 から中身が同じ）
-    await expect(page.locator(".motor-venue-rank-note")).toContainText(
-      /取得日 \d{4}\/\d{1,2}\/\d{1,2}）/,
+    // 日付は注でなく「?」の頭の「集計期間: …」に出す（案B、オーナー 2026-11-30）
+    await page.locator(".motor-venue-rank-note .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      /集計期間: \d{4}\/\d{1,2}\/\d{1,2} 取得/,
     );
     // 行全体の金の強調（期間の2連率の最大）は外した。最良は値ラベルだけで示す
     await expect(page.locator(".motor-ranking-row.best-motor")).toHaveCount(0);
@@ -153,9 +155,12 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
         }),
     );
     await page.goto(KOJIMA_7R);
-    await expect(page.locator(".motor-venue-rank-note")).toContainText(
-      "取得日 2026/9/27）",
-      { timeout: 30000 },
+    await expect(page.locator(".motor-venue-rank-note")).toBeVisible({
+      timeout: 30000,
+    });
+    await page.locator(".motor-venue-rank-note .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "集計期間: 2026/9/27 取得",
     );
     const ranks = await page
       .locator(".motor-venue-rank")
@@ -312,12 +317,15 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
       await route.fulfill(response.fulfillOptions({ json: body }));
     });
     await page.goto(KOJIMA_7R);
-    await expect(page.locator(".motor-venue-rank-note")).toContainText(
-      "（2026/9/9 締め）",
-      { timeout: 30000 },
+    await expect(page.locator(".motor-venue-rank-note")).toBeVisible({
+      timeout: 30000,
+    });
+    await page.locator(".motor-venue-rank-note .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "集計期間: 2026/9/9 締め",
     );
-    await expect(page.locator(".motor-venue-rank-note")).not.toContainText(
-      "取得日",
+    await expect(page.locator(".term-hint__popover")).not.toContainText(
+      "取得",
     );
   });
 
