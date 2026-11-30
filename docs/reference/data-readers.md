@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3149 |
+| 読んだファイル | 3150 |
 | 読み書きのあるファイル | 340 |
 | 表の読み手（箇所） | 990 |
 | 表の書き手（箇所） | 206 |
@@ -275,7 +275,7 @@
 
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 本体で読む RPC: data_health_nightly_freshness
-- 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/ml/analogy/in_caution_bands.py:211`, `scripts/ml/analogy/in_caution_bands.py:230`, `scripts/ml/analogy/tests/test_in_caution_bands.py:342`
+- 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/ml/analogy/in_caution_bands.py:277`, `scripts/ml/analogy/in_caution_bands.py:303`, `scripts/ml/analogy/tests/test_in_caution_bands.py:342`
 - 読み手（6）: 
   - `api/accuracy/index.js:31` select(rest) [data, key]
   - `scripts/verification/verify-cache-config.js:31` rest(rest)
@@ -482,7 +482,7 @@
 
 - 権限: service だけ（anon: なし / authenticated: なし、RLS 有効）
 - 本体で読む RPC: get_in_caution_band_rates
-- 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/ml/analogy/in_caution_bands.py:45`, `scripts/ml/analogy/tests/test_in_caution_bands.py:154`, `scripts/ml/analogy/tests/test_in_caution_bands.py:159`
+- 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/ml/analogy/in_caution_bands.py:52`, `scripts/ml/analogy/tests/test_in_caution_bands.py:154`, `scripts/ml/analogy/tests/test_in_caution_bands.py:159`
 - 読み手（0）: なし
 - 書き手（0）: なし
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
@@ -696,7 +696,7 @@
 - 本体で書く RPC: update_prediction_results
 - 取得のジョブ: exhibition, kfile_sync, race_info, races_init, result, result_catchup
 - 外の読み手: hq `platform/finals_sheet.py`（read） 廃止した3モデルのうち safeBet の予想（BOA-1124 の記述では predictions.safeBet.top3）を「龍神の本線」として読む。読む経路（表・RPC・API のどれか）と列は未確認。3モデルの生成を止める前に hq 側の参照を外す（BOA-1124、2026-10-27）
-- 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/maintenance/delete-phantom-races.js:83`, `scripts/maintenance/fix-opening-day-race-id-date.js:68`, `scripts/maintenance/fix-tsu-2025-12-02-date.js:41`, `scripts/ml/analogy/in_caution_bands.py:204`, `scripts/ml/analogy/tests/test_in_caution_bands.py:286`, `scripts/ml/analogy/tests/test_in_caution_bands.py:318`
+- 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/maintenance/delete-phantom-races.js:83`, `scripts/maintenance/fix-opening-day-race-id-date.js:68`, `scripts/maintenance/fix-tsu-2025-12-02-date.js:41`, `scripts/ml/analogy/in_caution_bands.py:270`, `scripts/ml/analogy/tests/test_in_caution_bands.py:286`, `scripts/ml/analogy/tests/test_in_caution_bands.py:318`
 - 読み手（45）: 
   - `scripts/analysis/analyze-prediction-ensemble.js:66` select(helper:fetchAll)
   - `scripts/analysis/analyze-upset-factors.js:109` select [feature_contributions, model_id, race_id]
