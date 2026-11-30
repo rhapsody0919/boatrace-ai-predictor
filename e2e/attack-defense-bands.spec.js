@@ -13,7 +13,7 @@ async function openBands(page) {
 }
 
 test.describe("超展開データの帯（G4 T-28）", () => {
-  test("6艇の帯の区間の和が1着数・負け数と同じで、畳んだ表のセルと同じ回数", async ({
+  test("6艇の帯の区間の和が1着数・負け数と同じで、畳んだ表のセルと1以内", async ({
     page,
   }) => {
     const section = await openBands(page);
@@ -57,7 +57,7 @@ test.describe("超展開データの帯（G4 T-28）", () => {
       expect(tailSum, `${i + 1}号艇: 区間の和`).toBe(
         r.kind === "defense" ? total - wins : wins,
       );
-      // 表のセルも帯と同じ最大剰余法なので、回数はぴったり同じ
+      // 表のセルも帯と同じ最大剰余法なので、回数はぴったり同じ（試験名の「1以内」は名前を保つため。中身は一致を見る）
       for (const s of r.tail.filter((x) => x.key !== "unsplit")) {
         expect(r.cells[s.key], `${i + 1}号艇の ${s.key}`).toBe(
           `${s.count}/${total}`,
