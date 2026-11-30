@@ -105,20 +105,19 @@ export default function InCautionLevelRow({ row, sums, baseSums, t }) {
         </div>
       )}
       {parts && <StackBar parts={parts} t={t} />}
-      {parts && baseParts && (
-        <>
-          <StackBar parts={baseParts} base t={t} />
-          <div className="icl-ends icl-ends--base">
-            {["win", "out3"].map((m) => (
-              <span key={m}>
-                {t("accuracy.inCaution.baseEnd", {
-                  m: t(`accuracy.inCaution.metric.${m}`),
-                  p: pct1(baseRate(m)),
-                })}
-              </span>
-            ))}
-          </div>
-        </>
+      {parts && baseParts && <StackBar parts={baseParts} base t={t} />}
+      {/* 比べる相手の値は、内訳の無い古い集計でも出す（差だけにしない。ファン評価 2026-11-30 P2） */}
+      {row.rate !== null && baseRate("win") !== null && (
+        <div className="icl-ends icl-ends--base">
+          {metrics.map((m) => (
+            <span key={m}>
+              {t("accuracy.inCaution.baseEnd", {
+                m: t(`accuracy.inCaution.metric.${m}`),
+                p: pct1(baseRate(m)),
+              })}
+            </span>
+          ))}
+        </div>
       )}
     </li>
   );
