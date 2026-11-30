@@ -13,22 +13,16 @@
 process.env.TZ = "UTC";
 
 import assert from "node:assert/strict";
-import i18next from "i18next";
 import { renderJsx } from "../lib/renderJsx.js";
 
 import fixture from "../lib/__fixtures__/races-today/races-today-2026-10-11.json" with { type: "json" };
-import ja from "../../src/locales/ja/common.json" with { type: "json" };
 
 import { buildVenueModel } from "../../src/utils/botPageModel.js";
 import { transformTodayRaces } from "../../src/utils/todayRaces.js";
 import { getRaceId } from "../../src/utils/raceId.js";
 
-await i18next.init({
-  lng: "ja",
-  resources: { ja: { common: ja } },
-  defaultNS: "common",
-});
-const t = i18next.getFixedT("ja");
+// リンク先は訳に依らないので、t は鍵をそのまま返す（訳のデータを読まない）
+const t = (key) => key;
 
 // 会場1の 1R に注意度、2R は注意度なし、3R は注意度があるが中止確定
 const json = structuredClone(fixture);
