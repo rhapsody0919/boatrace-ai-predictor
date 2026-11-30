@@ -4,7 +4,10 @@
  * （表を書き換えない）、冪等（IF NOT EXISTS・DROP IF EXISTS）であることを、SQL の本文で見る。本番の DB には触らない。
  */
 import assert from "node:assert/strict";
-import { RACE_FACTS_FIELD_GENDER_SQL as sql } from "./verifyData/race-facts-migration-files.js";
+import {
+  RACE_FACTS_FIELD_GENDER_SQL as sql,
+  RACE_FACTS_FIELD_GENDER_VALIDATE_SQL as validateSql,
+} from "./verifyData/race-facts-migration-files.js";
 
 const body = sql
   .split("\n")
@@ -29,4 +32,12 @@ for (const [name, words] of Object.entries(checks)) {
   assert.match(m[1], /IS NULL OR/, `${name} は NULL を許す`);
 }
 assert.match(body, /SET LOCAL lock_timeout = '10s';/, "錠の待ちを10秒で切る");
+const vbody = validateSql
+  .split("\n")
+  .filter((l) => !l.trimStart().startsWith("--"))
+  .join("\n");
+const validated = [...vbody.matchAll(/VALIDATE CONSTRAINT ([a-z_]+);/g)].map((x) => x[1]);
+assert.deepEqual(validated, Object.keys(checks), "217 は 215 の CHECK 3本を同じ順で VALIDATE する");
+assert.doesNotMatch(vbody, /ADD CONSTRAINT|ADD COLUMN|DROP /i, "217 は VALIDATE だけ（錠の重い文を持たない）");
+console.log("OK: 217 は 3本を VALIDATE だけする");
 console.log("OK: 215 は field_gender と語彙の CHECK 3本を NOT VALID で足し、VALIDATE を含まない");
