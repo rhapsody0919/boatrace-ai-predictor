@@ -153,46 +153,6 @@
     font-weight: 700;
 }
 
-/* getRecoveryColorClass()用。単一のhex値だとライト/ダークいずれかで必ずAA未達になるため、
-   テーマごとに色を出し分ける（ダーク値を既定、ライトは[data-theme="light"]で上書き） */
-.mct-recovery-good {
-    color: #10b981;
-}
-
-.mct-recovery-ok {
-    color: #f59e0b;
-}
-
-.mct-recovery-bad {
-    color: #f87171;
-}
-
-[data-theme="light"] .mct-recovery-good {
-    color: #047857;
-}
-
-[data-theme="light"] .mct-recovery-ok {
-    color: #92400e;
-}
-
-[data-theme="light"] .mct-recovery-bad {
-    color: #dc2626;
-}
-
-@media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) .mct-recovery-good {
-        color: #047857;
-    }
-
-    :root:not([data-theme="dark"]) .mct-recovery-ok {
-        color: #92400e;
-    }
-
-    :root:not([data-theme="dark"]) .mct-recovery-bad {
-        color: #dc2626;
-    }
-}
-
 @media (max-width: 768px) {
     .accuracy-history-page {
         padding: 16px;
@@ -244,4 +204,50 @@
     .model-comparison-section {
         padding: 0.75rem;
     }
+}
+
+/* スマホで横に送っても、どのモデルの行か分かるようにモデル名の列を左に固定し、見出しは折らない（G4 T-42。
+   「レース数」が1字ずつ縦に折れていた） */
+.mct-table th {
+    white-space: nowrap;
+}
+
+.mct-table .mct-model-name,
+.mct-table thead th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface-card);
+}
+
+.mct-table thead th:first-child {
+    background: var(--surface-page);
+}
+
+/* カードの上の表なので、右端のフェードと「›」の丸はカードの色に合わせる */
+.mct-hint {
+    --hscroll-fade-color: var(--surface-card);
+}
+
+/* 行の見出し（th scope=row）は体の行と同じ地と線にする（見出しの th の地・2px の線を打ち消す） */
+.mct-table tbody th {
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.mct-table tbody tr:hover .mct-model-name {
+    background: var(--surface-page);
+}
+
+.mct-table thead th:first-child {
+    text-align: left;
+}
+
+/* 横に送ったとき（「‹」が出ているとき）だけ、固定した列の右に境目を引く */
+.mct-hint:has(> .hscroll-less) .mct-table :is(th, td):first-child {
+    box-shadow: inset -1px 0 0 var(--hscroll-edge-line);
+}
+
+/* 送った後は先頭の見出しの左に「‹」が重なるので、ボタンの幅だけ空ける */
+.mct-hint:has(> .hscroll-less) .mct-table thead th:first-child {
+    padding-left: 2.75rem;
 }
