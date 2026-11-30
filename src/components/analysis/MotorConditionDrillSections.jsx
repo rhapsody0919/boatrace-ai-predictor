@@ -135,8 +135,15 @@ export function UsageHistorySection({ usageHistory, usageHistoryChartData, empty
         <TrendLineChart
           data={usageHistoryChartData}
           yAxisLabel={t("analysis.motor.yAxis")}
-          slantXLabels
           tooltipFormatter={(value) => `${value.toFixed(1)}%`}
+          // 横軸は節の初日（M/D）。最初の節（期間の始まり）の日付を間引かず、縦軸の「0」と接しないよう左を空ける。
+          // 吹き出しには選手名も出す（オーナー 2026-11-30。選手名の斜めの横軸が凡例と重なった）
+          xInterval="preserveStartEnd"
+          xPaddingLeft={20}
+          tooltipLabelFormatter={(date, payload) => {
+            const player = payload?.[0]?.payload?.player;
+            return player ? `${date}〜 ${player}` : date;
+          }}
           series={[
             {
               dataKey: "rate2",

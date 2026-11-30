@@ -145,10 +145,7 @@ async function section7_1(ctx) {
 async function section7_2(ctx) {
   const { check, racerCardView: card, scenes, tJa } = ctx;
   const H = (key) => tJa(`analysis.motor.${key}`);
-  const slanted = (c) =>
-    c &&
-    c.xTicks.length === c.xTickTransforms.length &&
-    c.xTickTransforms.every((x) => x.startsWith("rotate(-35"));
+  const slanted = (c) => c && c.xTickTransforms.some((x) => x.startsWith("rotate("));
   // 8節（選手名は10字）。間引けば名前が欠け、曲線なら path に C が出る
   const names = Array.from(
     { length: 8 },
@@ -162,11 +159,15 @@ async function section7_2(ctx) {
       rate2: 30 + (i % 3) * 20,
     })),
   });
-  const usage = many.charts[H("usageHistoryHeading")];
+  // 見出しは「入れ替え後」のキーに替わる（A2）ので、新旧どちらの見出しでも探す
+  const usage = many.charts[H("usageHistoryHeadingSinceChange")] ?? many.charts[H("usageHistoryHeading")];
   check(
-    "使用履歴のグラフは選手名を間引かず、直線でつなぐ（描いた8節のグラフ）",
-    usage?.xTicks.length === 8 &&
-      slanted(usage) &&
+    // 横軸は選手名を外し節の初日にした（凡例と重なった。オーナー 2026-11-30）。前は「8つの選手名を斜めに全部出す」を見ていた
+    "使用履歴のグラフの横軸は節の初日で選手名を出さず、斜めにせず、直線でつなぐ（描いた8節のグラフ）",
+    usage?.xTicks.length > 0 &&
+      usage.xTicks.every((x) => x === "10/1") &&
+      !usage.xTicks.some((x) => names.some((n) => x.includes(n))) &&
+      !slanted(usage) &&
       usage.curves.length === 2 &&
       usage.curves.every((d) => !/[CQ]/.test(d)),
   );
