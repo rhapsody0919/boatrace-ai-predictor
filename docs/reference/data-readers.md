@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3135 |
+| 読んだファイル | 3137 |
 | 読み書きのあるファイル | 337 |
-| 表の読み手（箇所） | 989 |
+| 表の読み手（箇所） | 990 |
 | 表の書き手（箇所） | 206 |
 | RPC の呼び手（箇所） | 58 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 290 |
@@ -68,7 +68,7 @@
 | [race_notices_health](#t-race_notices_health) | table | service だけ | 2 | 1 |  |  | race_notices |  |
 | [race_odds](#t-race_odds) | table | anon 可 | 15 | 3 | data_health_coverage, data_health_table_rows |  | odds |  |
 | [race_odds_final](#t-race_odds_final) | table | anon 可 | 3 | 1 |  |  | odds_final |  |
-| [race_original_exhibition](#t-race_original_exhibition) | table | anon 可 | 6 | 1 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
+| [race_original_exhibition](#t-race_original_exhibition) | table | anon 可 | 7 | 1 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
 | [race_original_exhibition_values](#t-race_original_exhibition_values) | table | anon 可 | 5 | 2 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
 | [race_outcome_frequencies](#t-race_outcome_frequencies) | table | anon 可 | 0 | 1 |  |  |  |  |
 | [race_payouts](#t-race_payouts) | table | anon 可 | 3 | 2 | data_health_table_rows, get_predictions_by_date, get_predictions_by_date_light |  | kfile_sync, result, result_catchup |  |
@@ -222,7 +222,7 @@
 | analogy_v16_exhibition | api/cron/analogy-exhibition.js | 28 | analogy_v16_snapshots, scrape_job_state, scrape_slots |
 | boatcast_motor_start | api/cron/boatcast-motor-start.js | 30 | scrape_job_state, scrape_slots, venue_motor_start_dates |
 | boatcast_oriten | api/cron/boatcast-oriten.js | 32 | race_original_exhibition, race_original_exhibition_values, scrape_job_state, scrape_slots |
-| boatcast_oriten_backfill | api/cron/boatcast-oriten-backfill.js | 35 | backfill_progress, kb_archive_extra, race_original_exhibition, race_original_exhibition_values, scrape_job_state, scrape_slots |
+| boatcast_oriten_backfill | api/cron/boatcast-oriten-backfill.js | 36 | backfill_progress, kb_archive_extra, race_original_exhibition, race_original_exhibition_values, scrape_job_state, scrape_slots |
 | daily_reconcile | api/cron/daily-reconcile.js | 31 | scrape_job_state, scrape_slots |
 | data_health | api/cron/data-health.js | 33 | scrape_job_state, scrape_slots |
 | data_health_morning | api/cron/data-health-morning.js | 33 | scrape_job_state, scrape_slots |
@@ -1067,9 +1067,10 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 取得のジョブ: boatcast_oriten, boatcast_oriten_backfill
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/original-exhibition/check-rewrite.mjs:15`, `scripts/lib/boatcast/oritenSchema.js:12`
-- 読み手（6）: 
+- 読み手（7）: 
   - `scripts/analysis/original-exhibition/fetch.mjs:44` select(helper:all)
   - `scripts/lib/boatcast/oritenBackfillIo.js:51` select [race_id]
+  - `scripts/lib/boatcast/oritenBackfillIo.js:101` select [content_hash, parser_version, race_id]
   - `scripts/lib/boatcast/oritenJob.js:183` select [content_hash, parser_version, race_id]
   - `scripts/lib/boatcast/oritenJob.js:223` select(helper:upsertChangedRows)
   - `scripts/maintenance/verifyData/e2e-no-unroute-self-test.js:122` rest(rest)
