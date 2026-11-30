@@ -172,6 +172,14 @@
     {
       "file": "src/pages/GrandPrixPage.jsx",
       "line": "const DESCRIPTION = `競艇（ボートレース）のグランプリ（SG）${year}の出場18人の獲得賞金、トライアル1st・2ndから優勝戦までの勝ち上がり、${venueName}のコース別の1着率、過去の優勝戦、6日間の日程をまとめた特集です。`;"
+    },
+    {
+      "file": "src/pages/VenueGridPage.jsx",
+      "line": "const title = `${formatDate(date)}の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー`;"
+    },
+    {
+      "file": "src/pages/VenueGridPage.jsx",
+      "line": "const description = `${formatDate(date)}の競艇（ボートレース）全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`;"
     }
   ]
 }
