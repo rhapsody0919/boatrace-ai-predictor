@@ -22,6 +22,7 @@ import {
 } from "../../src/utils/attackDefenseCells.js";
 import { COURSE_DEFAULT_DISTRIBUTION } from "../lib/winningTechniques.js";
 import { renderJsx } from "../lib/renderJsx.js";
+import { buildExamples } from "../../src/components/race/AttackDefenseTableLogic.js";
 
 const stat = (boatNumber, counts, attack, defense = {}) => ({
   boatNumber,
@@ -141,6 +142,37 @@ assert.deepEqual(
   },
   "1号艇の守りは本人の負けの実データなので、攻めが既定の分布でも回数を出す",
 );
+
+// 凡例の例文は表のセルと同じ回数を言い、全国の既定の分布の艇（セルが「-」）は例にしない
+{
+  const t = (k, p) => (p ? `${k}:${p.label}:${p.count}/${p.total}` : k);
+  const boat1 = stat(
+    1,
+    { 1: { total: 20, wins: 10 } },
+    { 1: { nige: 1 } },
+    { 1: { sashi: 0.45, makuri: 0.45, nuki: 0.1 } },
+  );
+  const boat2 = stat(
+    2,
+    { 2: { total: 50, wins: 12 }, 3: { total: 25, wins: 3 } },
+    { 2: { sashi: 0.45, makuri: 0.45, nuki: 0.1 } },
+  );
+  const boat3 = stat(
+    3,
+    { 3: { total: 25, wins: 3 }, 1: { total: 5, wins: 2 } },
+    structuredClone(COURSE_DEFAULT_DISTRIBUTION),
+  );
+  const ex = buildExamples([boat1, boat3, boat2], t).map((e) => e.title);
+  assert.deepEqual(
+    ex,
+    [
+      `attackDefense.exampleDefenseTitle:attackDefense.sashiDefense:${attackDefenseColumn(boat1).cells.sashi}`,
+      `attackDefense.exampleAttackTitle:attackDefense.sashiAttack:${attackDefenseColumn(boat2).cells.sashi}`,
+    ],
+    "例文は表のセルと同じ回数（1号艇 5/20・2号艇 6/50）で、既定の分布の3号艇は例にしない",
+  );
+  assert.equal(attackDefenseColumn(boat2).cells.sashi, "6/50");
+}
 
 // 4. 既定の分布の判定
 assert.equal(

@@ -1,3 +1,5 @@
+import { attackDefenseColumn } from "../../utils/attackDefenseCells.js";
+
 const TECH_LABEL_KEYS = {
   sashi: {
     defense: "attackDefense.sashiDefense",
@@ -15,29 +17,24 @@ const TECH_LABEL_KEYS = {
 
 const TECHS = ["sashi", "makuri", "makurizashi"];
 
-// 技の中で最初に「rate>0 かつ round(rate*base)>0」になるもの（なければ null）
-function pickTech(dist, base) {
+// 表のセル（attackDefenseColumn）で最初に回数が1以上の技（表と同じ数を言う。全国の%・「-」は選ばない。なければ null）
+function pickTech(stats) {
+  const { cells, total } = attackDefenseColumn(stats);
   for (const tech of TECHS) {
-    const rate = dist[tech];
-    if (rate && rate > 0) {
-      const count = Math.round(rate * base);
-      if (count > 0) return { tech, count };
-    }
+    const v = cells[tech];
+    const text =
+      typeof v === "string" ? v : v?.type === "reference" ? v.value : "-";
+    const count = Number(text.split("/")[0]);
+    if (count > 0) return { tech, count, total };
   }
   return null;
 }
 
 // 1コースの防御例（差され/まくられ/捲差されで回数>0のもの）
 function buildDefenseExample(c1, t) {
-  const counts = c1.wakuRaceCounts?.["1"];
-  const total = counts?.total || 0;
-  const wins = counts?.wins || 0;
-  const losses = total - wins;
-  const defDist = c1.defenseDistribution?.["1"];
-  if (!defDist || !(losses > 0) || !(total > 0)) return null;
-  const picked = pickTech(defDist, losses);
+  const picked = c1.boatNumber === 1 ? pickTech(c1) : null;
   if (!picked) return null;
-  const { tech, count } = picked;
+  const { tech, count, total } = picked;
   const label = t(TECH_LABEL_KEYS[tech].defense);
   return {
     title: t("attackDefense.exampleDefenseTitle", { label, count, total }),
@@ -51,18 +48,11 @@ function buildDefenseExample(c1, t) {
 
 // 2-6コースの攻撃例（差し/まくり/まくり差しで回数>0のもの）
 function buildAttackExample(s, t) {
-  const waku = s.boatNumber;
-  const wakuStr = String(waku);
-  const counts = s.wakuRaceCounts?.[wakuStr];
-  const wins = counts?.wins || 0;
-  const total = counts?.total || 0;
-  const atkDist = s.attackDistribution?.[wakuStr];
-  if (!atkDist || !wins || !total) return null;
-  const picked = pickTech(atkDist, wins);
+  const picked = pickTech(s);
   if (!picked) return null;
-  const { tech, count } = picked;
+  const { tech, count, total } = picked;
   const label = t(TECH_LABEL_KEYS[tech].attack);
-  const params = { waku, label, count, total };
+  const params = { waku: s.boatNumber, label, count, total };
   return {
     title: t("attackDefense.exampleAttackTitle", params),
     desc: t("attackDefense.exampleAttackDesc", params),
