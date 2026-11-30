@@ -288,6 +288,8 @@ export function buildStatsRows(c) {
     },
     {
       ...returnRate,
+      // 回収率は1レースの大穴で大きく動き、走数が少ない艇の1位は偶然の幅を超えないので金枠を付けない（オーナー 2026-11-30、G1 束1）
+      best: null,
       render: (p) => {
         const cell = returnRate.values.get(p.number);
         if ((cell?.value ?? null) === null) return ph("returnRate");
