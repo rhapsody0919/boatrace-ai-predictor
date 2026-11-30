@@ -7,7 +7,6 @@
   "docs/archive/issues/cancellation-status-readers-inventory.md": ["races.cancellation_status の読み手・書き手の棚卸し（BOA-512）"],
   "docs/archive/scraping-data-inventory-2026-09-15.md": ["全レース関連データ 棚卸しマップ（2026-09-15）"],
   "docs/db-migration/APPLIED.md": ["マイグレーション適用状況の台帳","台帳に載らない実スキーマ","台帳"],
-  "docs/design/hint-inventory/inventory-2.md": ["説明の文の棚卸し（後半 H-186〜H-355）"],
   "docs/design/indicator-parts/plan.md": ["8. 先にそろえる物（同じ名前で値が違う、棚卸しの A）"],
   "docs/design/legacy-prediction-cleanup/plan.md": ["5. R-0 の検査が台帳のゲートと別に要る理由"],
   "docs/design/past-data-backfill/oriten-backfill.md": ["4. 1つのレースの扱い（台帳 `backfill_progress` の status）"],
