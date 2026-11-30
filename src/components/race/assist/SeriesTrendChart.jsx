@@ -17,17 +17,18 @@ import InlineFetchError from "../../InlineFetchError";
 const W = 320;
 const H = 170;
 const L = 30;
-const R = 62;
+const R = 72;
 const T = 8;
 const B = 20;
 // 順位の外の選手は艇の色を使わず、本文の2番目の色を薄くした破線（意味トークンに3番目の文字色が無い）
 const OUT_COLOR = "var(--text-secondary)";
 const OUT_OPACITY = 0.5;
-const BORDER_COLOR = "var(--brand-accent-primary)";
+// 目安の点線は6艇のどの線の色とも違う紫（ダークの brand-accent は5号艇の線と同じ金になった。ファン評価3周目）
+const BORDER_COLOR = "#8e24aa";
 const TITLE = "6艇の今節の得点率（各日の終わりの時点、前日まで）";
 const FAILED = "6艇の今節の点を読み込めなかった";
 const NOTE_BASE = "ドリーム戦・特選は高い配点、予選の後の走は入れない（上の平均着順点は全ての走が予選の配点）";
-const NOTE_MARKS = "＊は事故などの減点がある選手で、線には減点を入れない。灰色の破線は今節タブで順位の外の選手";
+const NOTE_MARKS = "＊は事故などの減点がある選手で、線には減点を入れない。灰色の破線は賞典除外・途中帰郷で今節タブの順位の外の選手";
 const NOTE_BORDER = "点線は今節タブの準優の目安（今日の済んだレースまで）";
 const borderLabel = (b) => `準優の目安 ${b.slots}位 ${b.rate.toFixed(2)}`;
 
@@ -38,16 +39,22 @@ function rangeOf(values) {
   return { lo, hi };
 }
 
-// 右端の艇番が重ならないよう、上から順に12px以上あける
-function spreadLabels(items) {
+// 右端の艇番が重ならないよう、上から順に12px以上あける。下端（日付の行の上）を越えたら下から上へ押し返す
+function spreadLabels(items, bottom) {
   const sorted = [...items].sort((a, b) => a.y - b.y);
   sorted.forEach((it, i) => {
     if (i > 0 && it.y - sorted[i - 1].y < 12) it.y = sorted[i - 1].y + 12;
   });
+  for (let i = sorted.length - 1; i >= 0; i -= 1) {
+    const limit = i === sorted.length - 1 ? bottom : sorted[i + 1].y - 12;
+    if (sorted[i].y > limit) sorted[i].y = limit;
+  }
   return sorted;
 }
 
-const endText = (l) => (l.out ? "除外" : `${l.rates[l.rates.length - 1].toFixed(2)}${l.penalty ? "＊" : ""}`);
+const OUT_WORDS = { awardExcluded: "賞典除外", officialWithdrawn: "途中帰郷", withdrawn: "途中帰郷" };
+const endText = (l) =>
+  l.out ? (OUT_WORDS[l.out] ?? "順位外") : `${l.rates[l.rates.length - 1].toFixed(2)}${l.penalty ? "＊" : ""}`;
 
 function Lines({ lines, x, y, boat }) {
   return lines.map((l) => {
@@ -77,6 +84,7 @@ function Chart({ days, lines, border, boat }) {
   for (let v = lo; v <= hi; v += step) ticks.push(v);
   const ends = spreadLabels(
     lines.filter((l) => l.rates[l.rates.length - 1] !== null).map((l) => ({ l, y: y(l.rates[l.rates.length - 1]) })),
+    H - B - 4,
   );
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", maxWidth: "24rem" }} role="img" aria-label={TITLE} data-testid="ta-series-trend">
@@ -110,12 +118,17 @@ function Chart({ days, lines, border, boat }) {
 // 6艇の線。今節タブで順位の外の選手と、前夜の減点がある選手に印を付ける
 function linesOf(board, players, raceId) {
   const { days, byRacer } = seriesDailyRates(board, players.map((p) => p.racerId), raceId.slice(0, 10));
-  const out = new Set(buildMeetRanking(board).filter((r) => r.rank === null).map((r) => r.racerId));
+  // 順位の外の選手と、その理由（賞典除外・途中帰郷）
+  const out = new Map(
+    buildMeetRanking(board)
+      .filter((r) => r.rank === null)
+      .map((r) => [r.racerId, r.excludedReason ?? "withdrawn"]),
+  );
   const penalty = board?.officialPenaltyByRacer ?? {};
   const lines = players.map((p) => ({
     boat: p.boat,
     rates: byRacer.get(p.racerId) ?? [],
-    out: out.has(p.racerId),
+    out: out.get(p.racerId) ?? null,
     penalty: (penalty[p.racerId] ?? 0) > 0,
   }));
   return { days, lines };
