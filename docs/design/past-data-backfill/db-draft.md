@@ -1,6 +1,6 @@
 # 過去データの取り込み（DB の変更の案）
 
-> **未審査の案。適用の根拠にしない。** マイグレーションは作り手が作らない（AGENTS.md 安全の3）。人がマイグレーションの PR を作り、オーナーが db-apply で当てる。設計は [plan.md](./plan.md)。system-architect の1回目の審査（2026-11-27、plan.md §12）の指摘は反映したが、表の形の再審査はまだ。
+> **未審査の案。適用の根拠にしない。** マイグレーションは作り手が作らない（AGENTS.md 安全の3）。人がマイグレーションの PR を作り、オーナーが db-apply で当てる。§1〜§6 と §9 は 212 として適用済み（2026-11-27、docs/db-migration/APPLIED.md）。§3.1 は段1の新しい案。設計は [plan.md](./plan.md)。system-architect の1回目の審査（2026-11-27、plan.md §12）の指摘は反映したが、表の形の再審査はまだ。
 
 ここでは表の形と、出所の列との対応を書く。SQL の完全な形は §9（system-architect の審査 2026-11-27「直して進める」を反映済み、PGlite の手元の試験つき）。
 
@@ -67,6 +67,26 @@
 - 値は列で持つ。fetched_at を持つ（後日の取得であることを残す）。race_date は 2025-12-02 以前だけ
 - 書き手は出所ごと・行の種類（レース・艇）ごとに分けて upsert する（キーの集合の違う行を1回に混ぜない）
 - RLS 有効、anon・authenticated の権限なし（kb_archive と同じ）
+
+### 3.1 元の情報の列（未審査の案、2026-11-29。段1の審査の P2）
+
+> **未審査の案。適用の根拠にしない。** マイグレーションは人が作る（AGENTS.md 安全の3）。番号は PR を作るときの origin/master の最大＋1。
+
+- なぜ: 212 の kb_archive_extra には取得の元の情報（Last-Modified・内容のハッシュ・パーサーの版）が無い。V0 が言えるのは保存から約2か月の間に変わっていないことまでなので、2024 年のファイルが当時の値かは Last-Modified がレースの日の近くかで確かめたい。取り直したときに「変わっていない」とも判定できない（fetched_at が毎回変わる）
+- 置くのはレースの行（boat 0）だけ。過去分のジョブは列の有無を `select … limit(0)` で見て、あれば書く（無ければ書かない。oritenBackfillIo.js の hasMetaColumns）。なので適用は live の前でも後でもよいが、後なら先に取った分の Last-Modified は失う
+- 試験: scripts/maintenance/verify-oriten-backfill-plan.js が下と同じ文を 212 の後に流した PGlite で、作った行が CHECK を通ることを見る（マイグレーションを作るときはこの文と照らす）
+- 戻し: `ALTER TABLE public.kb_archive_extra DROP CONSTRAINT IF EXISTS kb_archive_extra_meta_race_row; ALTER TABLE public.kb_archive_extra DROP COLUMN IF EXISTS source_last_modified, DROP COLUMN IF EXISTS content_hash, DROP COLUMN IF EXISTS parser_version;`（書いた元の情報は失う。値の列は残る）
+- 事後: 3列が information_schema.columns にある。anon・authenticated の権限は変わらず無い（列の追加は表の GRANT を変えない）
+
+```sql
+SET LOCAL lock_timeout = '10s';
+ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS source_last_modified timestamptz;
+ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS content_hash text;
+ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS parser_version text;
+ALTER TABLE public.kb_archive_extra ADD CONSTRAINT kb_archive_extra_meta_race_row
+  CHECK (boat_number = 0 OR (source_last_modified IS NULL AND content_hash IS NULL AND parser_version IS NULL));
+COMMENT ON COLUMN public.kb_archive_extra.source_last_modified IS '取得したファイルの HTTP Last-Modified（レースの行だけ）。過去のファイルが当時の値かを確かめる材料';
+```
 
 ## 4. `venue_tide_hourly`（潮位、plan.md §5 の検証の後）
 
