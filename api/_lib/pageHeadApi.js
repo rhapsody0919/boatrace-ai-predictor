@@ -14,6 +14,9 @@
  *   取り直したときは {page_head_fn: "today_load", ms, status, cache} も）。節の行を外した後も会場の MISS が
  *   1000ms を越えた（2026-11-29 の本番、裏の本当の時間 1074〜1451ms）ので、/api/races/today の取り直し・
  *   その CDN の MISS・関数の冷えた起動のどれが遅いかを分ける。数えるためだけで、返す物には使わない
+ * - 会場の head の材料は、/api/races/today（edge）が呼ぶのと同じ RPC get_today_races を、この関数（syd1、DB と同じ地域）から
+ *   anon キーで直に呼ぶ。origin の CDN を経由すると、その地域・その会場で初めての要求が races/today の CDN の MISS も待ち
+ *   1000ms を越えていた（2026-11-30 の本番のログ。MISS 244〜740ms）。RETURNS JSON の1値なので 1000行の上限に当たらない
  */
 import { readFileSync } from "node:fs";
 import { getJSTNow } from "../../src/pure/jstDate.js";
@@ -152,7 +155,24 @@ export async function respondRaceHead({ method, url, headers }, { getRaces, getT
   }
 }
 
+/**
+ * /api/races/today（api/races/today.js）と同じ RPC・同じ anon キーで本日のレースを取る（createTodayRacesSource の request）
+ * @param {NodeJS.ProcessEnv | Record<string, string | undefined>} [env]
+ */
+export const todayRacesRpcRequest = (env = process.env) => async (_origin, { fetchImpl, signal }) => {
+  const base = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
+  const key = env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY;
+  if (!base || !key) throw new Error("Supabase の URL か anon キーが無い");
+  return fetchImpl(`${String(base).replace(/\/$/, "")}/rest/v1/rpc/get_today_races`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", accept: "application/json" },
+    body: "{}",
+    signal,
+  });
+};
+
 const defaultTodaySource = createTodayRacesSource({
+  request: todayRacesRpcRequest(),
   onLoad: (fields) => logLine({ page_head_fn: "today_load", ...fields }),
 });
 
