@@ -30,6 +30,7 @@ html[data-theme="dark"] .racer-meet-standing { --racer-meet-me: color-mix(in srg
 /* 準優の枠の帯・目安の破線・なぞりの縦線・本人から目安までの括弧 */
 .racer-meet-standing__zone { position: absolute; left: 0; top: -20px; bottom: 0; background: color-mix(in srgb, var(--text-secondary) 10%, transparent); border-right: 1px dashed var(--text-secondary); border-radius: var(--radius-md) 0 0 0; }
 .racer-meet-standing__zone span { position: absolute; right: 4px; top: 2px; font-size: var(--font-size-xs); color: var(--text-secondary); white-space: nowrap; }
+.racer-meet-standing__tie { position: absolute; top: -20px; bottom: 0; border: 1px dashed var(--text-secondary); border-bottom: 0; background: color-mix(in srgb, var(--text-secondary) 5%, transparent); }
 .racer-meet-standing__line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--text-primary); z-index: 1; }
 .racer-meet-standing__line span { position: absolute; right: 0; top: -1.5em; font-size: var(--font-size-xs); font-weight: 700; color: var(--text-primary); white-space: nowrap; }
 .racer-meet-standing__cursor { position: absolute; top: -20px; bottom: 0; width: 1px; background: var(--text-primary); opacity: 0.5; z-index: 1; pointer-events: none; }

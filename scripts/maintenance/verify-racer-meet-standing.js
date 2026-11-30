@@ -10,6 +10,8 @@
  * - 基準のレース: 今日まだ結果の無い走。全部終わったら {今日}-{会場}-99（最後の走を基準にするとその走と後の結果が落ちる）
  * - SG と G2 の併催（seriesBoards）は、その選手の開催の母集団・枠数に差し替え、G2 は優勝戦の目安
  * - 予選の後かは今節タブと同じ countsForSeriesScore（予選の終わりの翌日の特別選抜戦は予選の後）
+ * - 準優の線が同率で割れるとき（節のページの borderTieOf と同じ）、同率の人数・残る席。本人の棒は同率の塊の先頭
+ * - 今日の走が全部終わった架空の -99 が予選の最終日なら予選の後。今の目安のままなら残りの予選で要る点
  * - なぞった位置（0〜1）から棒の番号を選ぶ。端は範囲に収める
  *
  * 使い方: node scripts/maintenance/verify-racer-meet-standing.js
@@ -115,6 +117,26 @@ check(
   baseRaceIdOf([{ raceId: "2026-11-27-08-05", finish: "2着" }, { raceId: "2026-11-27-08-07", finish: "1着" }]),
   "2026-11-27-08-99",
 );
+
+// 選手1〜15 が1着（10.00）、16〜20 が2着（8.00）で同率の16位が5人。18枠なら残る席は3
+const tieBoard = {
+  entries: Array.from({ length: 20 }, (_, i) => run(i + 1, 1, i < 15 ? 1 : 2)),
+  semifinalSlots: 18,
+  currentStage: "予選",
+  notYetStartedRacerIds: [],
+};
+const tie = racerMeetStandingOf(tieBoard, 20, RID);
+check("線が同率で割れる: 16位が5人・残る席3", tie.tie, { rank: 16, tied: 5, seats: 3 });
+check("本人の棒は同率の塊の先頭（16本目）", [tie.meIndex, tie.bars[tie.meIndex].racerId], [15, "20"]);
+check("割れていなければ tie は null", base.tie, null);
+check(
+  "今日の走が全部終わった -99 が予選の最終日なら予選の後",
+  racerMeetStandingOf(boardOf({ prelimEndRaceId: "2026-11-27-08-10" }), 3, "2026-11-27-08-99").prelimOver,
+  true,
+);
+// 選手3 は 16点・2走、目安 6.00 前後。残り1走なら 目安×3 − 16 を切り上げた点
+const need = racerMeetStandingOf(boardOf({ remainingPrelimRunsByRacer: { 3: 1 } }), 3, RID);
+check("今の目安のままなら残りの予選で要る点", need.needed, Math.max(0, Math.ceil(need.border * 3 - 16 - 1e-9)));
 
 check("なぞり: 左端は0", barIndexAt(0, 52), 0);
 check("なぞり: 右端は最後の棒", barIndexAt(1, 52), 51);

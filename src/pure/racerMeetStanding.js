@@ -7,6 +7,7 @@ import {
   SEMIFINAL_DEFAULT_SLOTS,
   SEMIFINAL_SPLIT_DEFAULT_SLOTS,
   countsForSeriesScore,
+  pointsNeededForBorder,
 } from "./seriesPoints.js";
 
 // SG と G2 の併催の節（seriesBoards）は、その選手の開催の母集団・枠数・予選の終わり・まだ走っていない選手に
@@ -44,15 +45,19 @@ export function racerMeetStandingOf(rawBoard, racerId, raceId) {
   const { board, goal } = viewOf(rawBoard, String(racerId));
   const bars = buildMeetRanking(board)
     .filter((r) => !r.withdrawn)
-    .map(({ racerId: id, playerName, rank, rate, runs }) => ({
+    .map(({ racerId: id, playerName, rank, rate, runs, points }) => ({
       racerId: String(id),
       playerName,
       rank,
       rate,
       runs,
+      points,
     }));
-  const meIndex = bars.findIndex((b) => b.racerId === String(racerId));
-  if (meIndex < 0) return null;
+  const found = bars.findIndex((b) => b.racerId === String(racerId));
+  if (found < 0) return null;
+  // 同率の中の並びは取り込みの順で、選考の順ではない。本人の棒は同率の塊の先頭に置き、棒の位置を順位にそろえる
+  const meIndex = bars.findIndex((b) => b.rank === bars[found].rank);
+  bars.splice(meIndex, 0, ...bars.splice(found, 1));
   const seriesIds = board.seriesRacerIds ? new Set(board.seriesRacerIds.map(String)) : null;
   const slots =
     board.semifinalSlots ??
@@ -60,12 +65,20 @@ export function racerMeetStandingOf(rawBoard, racerId, raceId) {
   const notYetStarted = (board.notYetStartedRacerIds ?? []).filter(
     (id) => !seriesIds || seriesIds.has(String(id)),
   ).length;
-  const prelimOver = !countsForSeriesScore(board.currentStage ?? null, raceId, board.prelimEndRaceId ?? null);
+  const prelimEnd = board.prelimEndRaceId ?? null;
+  // 架空の {日}-{会場}-99（今日の走が全部終わった）が予選の最終日以降なら、その日の予選は締まっている
+  const pastPrelimDay = Boolean(prelimEnd) && raceId.endsWith("-99") && raceId.slice(0, 10) >= prelimEnd.slice(0, 10);
+  const prelimOver = pastPrelimDay || !countsForSeriesScore(board.currentStage ?? null, raceId, prelimEnd);
   const border =
     (prelimOver || notYetStarted === 0) && bars.length >= slots
       ? bars[slots - 1].rate
       : null;
   const me = bars[meIndex];
+  // 準優の線が同率で割れているか（節のページの borderTieOf と同じ数え方。src/utils は読めないので写す）
+  const tieRank = border === null ? null : bars[slots - 1].rank;
+  const tied = bars.filter((b) => b.rank === tieRank).length;
+  const seats = slots - (tieRank - 1);
+  const remaining = board.remainingPrelimRunsByRacer?.[me.racerId] ?? null;
   return {
     bars,
     meIndex,
@@ -74,7 +87,12 @@ export function racerMeetStandingOf(rawBoard, racerId, raceId) {
     gap: border === null ? null : round2(round2(me.rate) - round2(border)),
     // 棒の高さの上限。予選の配点の1着は10点だが、ドリーム戦（12点）等で10を超える得点率がありうる
     yMax: Math.max(10, Math.ceil(bars[0].rate)),
-    remaining: board.remainingPrelimRunsByRacer?.[me.racerId] ?? null,
+    remaining,
+    tie: tieRank !== null && tied > seats ? { rank: tieRank, tied, seats } : null,
+    // 今の目安のままなら、残りの予選で要る点（公式の「必要得点」と同じ式）
+    needed: prelimOver
+      ? null
+      : (pointsNeededForBorder(me, border, remaining, board.remainingPrelimMaxPointsByRacer?.[me.racerId] ?? null)?.needed ?? null),
     prelimOver,
     goal,
   };
