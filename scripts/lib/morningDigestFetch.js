@@ -260,7 +260,15 @@ async function fetchInCaution(raceIds) {
     for (const r of rows) {
       const ic = r.feature_contributions?.inCaution;
       if (!ic || typeof ic.pct !== "number") continue;
-      map.set(r.race_id, { pct: ic.pct, n: ic.n, level: ic.level });
+      // round・through・basePct は notes.inCaution（/today の全レースの欄）に写す（ADR-0070 の 2026-11-30 の追記）
+      map.set(r.race_id, {
+        pct: ic.pct,
+        n: ic.n,
+        level: ic.level,
+        round: ic.round ?? "other",
+        through: ic.through ?? null,
+        basePct: ic.basePct ?? null,
+      });
     }
   }
   return map;
