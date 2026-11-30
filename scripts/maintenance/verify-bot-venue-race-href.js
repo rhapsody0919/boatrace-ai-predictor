@@ -27,11 +27,10 @@ const FIXTURE = path.join(
   repoRoot,
   "scripts/lib/__fixtures__/races-today/races-today-2026-10-11.json",
 );
-const src = (rel) => new URL(`../../src/${rel}`, import.meta.url);
 
-const { buildVenueModel } = await import(src("utils/botPageModel.js"));
-const { transformTodayRaces } = await import(src("utils/todayRaces.js"));
-const { getRaceId } = await import(src("utils/raceId.js"));
+import { buildVenueModel } from "../../src/utils/botPageModel.js";
+import { transformTodayRaces } from "../../src/utils/todayRaces.js";
+import { getRaceId } from "../../src/utils/raceId.js";
 
 const ja = JSON.parse(
   readFileSync(path.join(repoRoot, "src/locales/ja/common.json"), "utf8"),
@@ -71,7 +70,7 @@ const routerUrl = new URL(import.meta.resolve("react-router-dom"));
 // renderJsx の hook（.jsx の変換）は初めて描いたときに入るので、空の router を1回描いてから部品を import する
 await (await renderJsx(routerUrl, { children: null }, { exportName: "MemoryRouter" })).unmount();
 const { default: VenueRaceBlock } = await import(
-  src("components/venue/VenueRaceBlock.jsx")
+  "../../src/components/venue/VenueRaceBlock.jsx"
 );
 const transformed = transformTodayRaces(json).data.find((v) => v.placeCd === 1);
 for (const n of [1, 2, 3]) {
