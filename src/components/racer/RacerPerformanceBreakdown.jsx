@@ -1,4 +1,5 @@
 import { formatPercent } from "../../utils/formatters";
+import TermHintButton from "../race/TermHintButton";
 
 // 選手ページの成績・調子（RacerPerformanceStats）の成績ブロック（会場・枠番の固定状況で4分岐、ADR-0063）と枠番別回収率
 
@@ -44,7 +45,13 @@ export function VenueBreakdown({ t, vc, venueStats }) {
   return (
     <div className="racer-technique-profile">
       <h3>
-        会場別成績（当地成績、2025年12月以降・最大過去2年・出走5走以上）
+        会場別成績（当地成績）
+        {/* 期間は札で残し、日付と除いた物は「?」の頭へ（案B、オーナー 2026-11-30） */}
+        <span className="period-tag">2025/12〜</span>
+        <TermHintButton
+          termKey="racerVenueBreakdown"
+          period="2025年12月以降・最大過去2年"
+        />
         <span className="h3-hint">会場名をクリックで絞り込み →</span>
       </h3>
       <StatBreakdownTable
