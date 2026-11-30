@@ -3260,7 +3260,7 @@
       "title": "🏁 Motor Ranking",
       "description": "Pick a venue to list all of its motors by top-2 rate. Tap a column header to sort by motor number, championships or trial time.",
       "rankHeader": "Rank",
-      "rateHeader": "Top-2 rate (venue-published, %)",
+      "rateHeader": "Venue top-2 (%)",
       "officialRateHeader": "Official top-2 rate (%)",
       "finalHeader": "Finals",
       "championshipHeader": "Wins",
