@@ -171,6 +171,10 @@
       "schedule": "* 22-23,0-14 * * *"
     },
     {
+      "path": "/api/cron/boatcast-oriten-backfill",
+      "schedule": "*/5 14-20 * * *"
+    },
+    {
       "path": "/api/cron/boatcast-motor-start",
       "schedule": "30 21 * * *"
     },
