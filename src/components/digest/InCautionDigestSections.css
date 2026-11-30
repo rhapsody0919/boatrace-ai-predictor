@@ -1,0 +1,119 @@
+/* /today のイン崩れ注意度の欄（InCautionDigestSections.jsx）。色は意味トークンだけ（ページ背景に乗る字は --text-*） */
+.today-caution-venues {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.today-caution-venues th,
+.today-caution-venues td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: center;
+}
+.today-caution-venues thead th:not(:first-child),
+.today-caution-venues td {
+  width: 4.6rem;
+}
+.today-caution-venues th[scope="row"] {
+  white-space: nowrap;
+}
+.today-caution-venues thead .in-caution-badge--mid {
+  border-color: transparent;
+}
+.today-caution-venues thead th {
+  text-align: center;
+  font-weight: 500;
+}
+.today-caution-venues th[scope="row"] {
+  text-align: left;
+  font-weight: 600;
+}
+.today-caution-venues td.is-zero {
+  color: var(--text-secondary);
+}
+.today-caution-venues tfoot th,
+.today-caution-venues tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+.today-caution-races {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 0.4rem;
+}
+.today-caution-races__link {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.today-caution-races__time {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.today-caution-races li.is-closed .today-caution-races__time {
+  color: var(--text-secondary);
+}
+.today-caution-races__fold {
+  margin-top: 0.5rem;
+}
+.today-caution-races__main {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  padding: 0.3rem 0;
+}
+.today-caution-races__race {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.today-caution-races__n {
+  white-space: nowrap;
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+}
+.today-caution-races__disclaimer {
+  margin: 0.5rem 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+/* 1200px 以上は一覧を左・会場の表を右に並べる。それより狭いと縦に積む（一覧が先） */
+@media (min-width: 1200px) {
+  .today-caution-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .today-caution-split .today-caution-races {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.today-caution-races__round {
+  margin-right: 0.35rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  font-size: var(--font-size-2xs);
+  font-weight: 600;
+}
