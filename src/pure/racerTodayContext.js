@@ -49,18 +49,28 @@ export function venueCell(stats, venueName) {
 const dayDiff = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);
 
 /**
- * 今節の今日より前の着（古い順）。その場の走を今日から遡り、日付の間が2日以内（中止の日を挟む）の間だけ同じ節とみなす
- * @param {Array<{date:string, finishRank:number|null, finishMark:string|null}>} venueRuns その場の走（新しい順）
- * @returns {string[]|null} 今日より前の走が無ければ null（初日）
+ * 今節の走（古い順）。その場の走を今日から遡り、日付の間が2日以内（中止の日を挟む）の間だけ同じ節とみなす。
+ * 今日の走は includeToday のときだけ入れる（選手ページの今節の着順の線。今日の出走のカードの文字は前の日まで）。
+ * 着の無い走は公式の着欄の記号（F・L・欠・転 等）をそのまま使う（今日の走も前の日と同じ出どころ）
+ * @param {Array<{date:string, raceNo:number, finishRank:number|null, finishMark:string|null}>} venueRuns その場の走（新しい順）
+ * @returns {Array<{date:string, raceNo:number, finish:string}>|null} 走が無ければ null
  */
-export function meetFinishes(venueRuns, today) {
+export function meetFinishRuns(venueRuns, today, { includeToday = false } = {}) {
   const picked = [];
   let prev = today;
   for (const run of venueRuns ?? []) {
-    if (run.date >= today) continue;
+    if (run.date > today || (!includeToday && run.date === today)) continue;
     if (dayDiff(prev, run.date) > 2) break;
-    picked.push(run.finishRank != null ? String(run.finishRank) : (run.finishMark ?? "-"));
+    const finish = run.finishRank != null ? String(run.finishRank) : (run.finishMark ?? "-");
+    // 今日の走で着も着欄の記号もまだ無い走（記号は着順より20〜30分遅れて載る）は「-」にせず置かない
+    if (run.date === today && finish === "-") continue;
+    picked.push({ date: run.date, raceNo: run.raceNo, finish });
     prev = run.date;
   }
   return picked.length ? picked.reverse() : null;
+}
+
+/** 今節の今日より前の着（古い順）。今日の出走のカードの文字 */
+export function meetFinishes(venueRuns, today) {
+  return meetFinishRuns(venueRuns, today)?.map((r) => r.finish) ?? null;
 }
