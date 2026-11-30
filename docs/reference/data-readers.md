@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3186 |
+| 読んだファイル | 3187 |
 | 読み書きのあるファイル | 340 |
-| 表の読み手（箇所） | 990 |
+| 表の読み手（箇所） | 991 |
 | 表の書き手（箇所） | 206 |
 | RPC の呼び手（箇所） | 61 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 290 |
@@ -69,7 +69,7 @@
 | [race_odds](#t-race_odds) | table | anon 可 | 15 | 3 | data_health_coverage, data_health_table_rows |  | odds |  |
 | [race_odds_final](#t-race_odds_final) | table | anon 可 | 3 | 1 |  |  | odds_final |  |
 | [race_original_exhibition](#t-race_original_exhibition) | table | anon 可 | 7 | 1 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
-| [race_original_exhibition_values](#t-race_original_exhibition_values) | table | anon 可 | 5 | 2 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
+| [race_original_exhibition_values](#t-race_original_exhibition_values) | table | anon 可 | 6 | 2 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
 | [race_outcome_frequencies](#t-race_outcome_frequencies) | table | anon 可 | 0 | 1 |  |  |  |  |
 | [race_payouts](#t-race_payouts) | table | anon 可 | 3 | 2 | data_health_table_rows, get_predictions_by_date, get_predictions_by_date_light |  | kfile_sync, result, result_catchup |  |
 | [race_pit_comments](#t-race_pit_comments) | table | anon 可 | 2 | 2 |  |  | pit_reports |  |
@@ -1070,7 +1070,7 @@
 - 読み手（7）: 
   - `scripts/analysis/original-exhibition/fetch.mjs:44` select(helper:all)
   - `scripts/lib/boatcast/oritenBackfillIo.js:51` select [race_id]
-  - `scripts/lib/boatcast/oritenBackfillIo.js:101` select [content_hash, parser_version, race_id]
+  - `scripts/lib/boatcast/oritenBackfillIo.js:101` select [content_hash, item_labels, measure_status, parser_version, race_id]
   - `scripts/lib/boatcast/oritenJob.js:183` select [content_hash, parser_version, race_id]
   - `scripts/lib/boatcast/oritenJob.js:223` select(helper:upsertChangedRows)
   - `scripts/maintenance/verifyData/e2e-no-unroute-self-test.js:122` rest(rest)
@@ -1084,8 +1084,9 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 取得のジョブ: boatcast_oriten, boatcast_oriten_backfill
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/original-exhibition/check-rewrite.mjs:15`, `scripts/lib/boatcast/oritenSchema.js:13`
-- 読み手（5）: 
+- 読み手（6）: 
   - `scripts/analysis/original-exhibition/fetch.mjs:49` select(helper:all)
+  - `scripts/lib/boatcast/oritenBackfillIo.js:110` select [boat_number, kind, race_id, value]
   - `scripts/lib/boatcast/oritenJob.js:203` select(helper:upsertChangedRows)
   - `scripts/lib/boatcast/oritenJobParts.js:39` select [boat_number, kind, race_id]
   - `src/services/meetQueries.js:333` select(helper:fetchAllByIn)
