@@ -47,6 +47,8 @@ import {
   formatUpdatedAtJstParts,
 } from "./formatters.js";
 import { localizePath } from "../pure/localizePath.js";
+import { raceDetailHref } from "../pure/raceTabHref.js";
+import { IN_CAUTION_PUBLIC } from "../config/inCautionPublic.js";
 import { buildFaqItems, isAssistShown, toFaqPageLd } from "./homeAiIntroFaq.js";
 import { getHomeBlogPosts } from "../data/blogPosts.js";
 import { meetBannerSeriesOf, seriesOfDate } from "./meetPageModel.js";
@@ -372,8 +374,14 @@ export function buildVenueModel(
               value: deadlineValueText(t, race.startTime),
             }
           : null,
-        // 人のカードの「詳細を見る」の移動先（localize(`/race/${id}`)。ja は接頭辞なし）
-        href: raceId ? localizePath(`/race/${raceId}`, lang) : null,
+        // 人のカードの「詳細を見る」の移動先（VenueRaceBlock と同じ raceDetailHref。ja は接頭辞なし）。
+        // 注意度は人の deriveRaceCardState と同じく、公開中かつ中止でないときだけ見る（端末の内部確認の印は見ない）
+        href: raceId
+          ? raceDetailHref(
+              localizePath(`/race/${raceId}`, lang),
+              IN_CAUTION_PUBLIC && !cancelled ? race.inCaution : null,
+            )
+          : null,
       };
     }),
   };
