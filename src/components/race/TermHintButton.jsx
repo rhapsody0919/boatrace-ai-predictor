@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import TermHintPopoverBody from "./TermHintPopoverBody.jsx";
 import "./TermHintButton.css";
 
 // 広い画面では枠を広げる。220px 固定だと 1440px でも長い説明が縦に細長くなった（BOA-589）
@@ -10,7 +11,12 @@ const VIEWPORT_MARGIN = 8;
 const MIN_COMFORTABLE_HEIGHT = 320;
 
 // values: 説明文の差し込み（例: 平均ST（公式）の期間 {{from}}〜{{to}}、BOA-815）
-export default function TermHintButton({ termKey, values = undefined }) {
+// period: 吹き出しの頭に「集計期間: …」の1行で出す日付の範囲・除いた物（訳した文字列。省けば出さない）
+export default function TermHintButton({
+  termKey,
+  values = undefined,
+  period = undefined,
+}) {
   const { t, i18n } = useTranslation();
   const [position, setPosition] = useState(null);
   const buttonRef = useRef(null);
@@ -101,7 +107,11 @@ export default function TermHintButton({ termKey, values = undefined }) {
               maxHeight: position.maxHeight,
             }}
           >
-            {explanation}
+            <TermHintPopoverBody
+              explanation={explanation}
+              period={period}
+              periodLabel={t("termHintPeriodLabel")}
+            />
           </span>,
           document.body,
         )}

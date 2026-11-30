@@ -3973,6 +3973,7 @@
   },
   "listSeparator": "、",
   "termHintLabel": "查看用語說明",
+  "termHintPeriodLabel": "統計期間",
   "termHints": {
     "losingReading": "可以讀出「1號艇落敗時，常被切入」等傾向。",
     "exTopReading": "最快率高但第1名率低的艇號，可能有「展示快但正式比賽無法取勝」的傾向。",

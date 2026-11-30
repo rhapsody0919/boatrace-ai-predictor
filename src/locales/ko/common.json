@@ -3973,6 +3973,7 @@
   },
   "listSeparator": ", ",
   "termHintLabel": "용어 설명 보기",
+  "termHintPeriodLabel": "집계 기간",
   "termHints": {
     "losingReading": "「1번 보트는 질 때 찌르기를 당하는 비율이 높다」 등의 경향을 읽을 수 있습니다.",
     "exTopReading": "최속률이 높아도 1착률이 낮은 번호는 「전시는 빠르지만 실전에서 이기지 못하는」 경향이 있을 수 있습니다.",

@@ -3982,6 +3982,7 @@
   },
   "listSeparator": ", ",
   "termHintLabel": "Show what this term means",
+  "termHintPeriodLabel": "Period",
   "termHints": {
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
     "exTopReading": "A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",

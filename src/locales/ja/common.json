@@ -3973,6 +3973,7 @@
   },
   "listSeparator": "・",
   "termHintLabel": "用語の説明を見る",
+  "termHintPeriodLabel": "集計期間",
   "termHints": {
     "losingReading": "「1号艇は負ける時、差される割合が高い」等の傾向が読み取れます。",
     "exTopReading": "最速率が高くても1着率が低い枠番は、「展示は速いが本番で勝ちきれない」傾向がある可能性があります。",
