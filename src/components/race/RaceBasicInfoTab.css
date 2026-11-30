@@ -399,6 +399,34 @@
 .rbit-conditions-table {
   width: 100%;
   border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* 行名の「?」で値の列が動かないよう列の幅を固定する。375px で「34走（187走中）」が
+   あふれない幅（G1 束6 ⑦、visual-designer） */
+.rbit-conditions-col-label {
+  width: 36%;
+}
+
+.rbit-conditions-col-value {
+  width: 24%;
+}
+
+.rbit-conditions-col-n {
+  width: 40%;
+}
+
+/* 母数が他の行と違う行のまとまりの上の区切り（G1 束6 ⑦） */
+.rbit-conditions-group td {
+  padding: var(--spacing-2) 0 var(--spacing-1);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.rbit-conditions-group-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .rbit-conditions-table th {
