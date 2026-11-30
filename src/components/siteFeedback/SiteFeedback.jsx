@@ -71,18 +71,25 @@ function useShrinkOnScroll() {
     let down = true;
     let anchor = null;
     let anchorTop = 0;
+    let height = 0;
     const repick = () => {
       lastY = window.scrollY;
+      height = document.documentElement.scrollHeight;
       anchor = pickAnchor();
       anchorTop = anchor?.getBoundingClientRect().top ?? 0;
     };
-    // byLayout: 中身の高さが変わった通知から呼んだ。前の要素が描き直しで消えていたら、その間の scrollY の動きは
-    // ずれと見なす（利用者の分は数えない）。スクロールの通知からなら scrollY の差で代える
+    // 前の要素が描き直しで消えていたら: 選んだ後に中身の高さが変わっていれば、その間の scrollY の動きはずれと見なす
+    // （利用者の分は数えない）。変わっていなければ scrollY の差で代える。高さの変化の通知（byLayout）と
+    // スクロールの通知のどちらが先に来ても同じに数える（#3911 の CI では通知の順で落ちた）
     const update = (byLayout) => {
       const y = window.scrollY;
       if (anchor?.isConnected)
         pos += anchorTop - anchor.getBoundingClientRect().top;
-      else if (byLayout !== true) pos += y - lastY;
+      else if (
+        byLayout !== true &&
+        document.documentElement.scrollHeight === height
+      )
+        pos += y - lastY;
       repick();
       if (y < NEAR_TOP) setMini(false);
       if (pos === lastPos) return;
@@ -97,8 +104,7 @@ function useShrinkOnScroll() {
         setMini(true);
     };
     repick();
-    // 中身の高さが変わったら（スクロールの通知より先に来る）、その時点までの利用者の動きを数えて要素を選び直す。
-    // 描き直しで前の要素が消えても、ずれの後の位置から測れる
+    // 中身の高さが変わったら、その時点までの利用者の動きを数えて要素を選び直す
     const ro = new ResizeObserver(() => update(true));
     ro.observe(document.body);
     const onScroll = () => update(false);
