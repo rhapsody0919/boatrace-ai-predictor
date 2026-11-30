@@ -3965,6 +3965,7 @@
   },
   "listSeparator": ", ",
   "termHintLabel": "Show what this term means",
+  "termHintPeriodLabel": "Period",
   "termHints": {
     "sixBoatCourseDiffBar": "The bar is the gap from the all-racer 1st-place rate for the same course (center line). Green means higher and red means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance alone (they do not mark the size of the gap). Gray bars are gaps that cannot be told apart from chance. Dashed bars are boats with too few entries to show a gap.",
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
