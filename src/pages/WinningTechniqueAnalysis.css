@@ -1,67 +1,82 @@
-/* 2段のタブ（#3258 の #4）: 1段目は組のチップ、2段目は20個を組の順に1行で横に流す */
+/* 道具の選び方（オーナー 11/30）: PC は分類ごとの段に20個を折り返して全部出す（横スクロールなし）。
+   スマホとタブレット（1023px 以下）は「今の道具」の札だけ。押すと全20個の一覧を画面いっぱいに開く */
 .analysis-tab-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
-.analysis-group-chips {
-  display: flex;
-  gap: 0.5rem;
-  overflow-x: auto;
-  scrollbar-width: none;
+.analysis-nav-current,
+.analysis-nav-sheet-head {
+  display: none;
 }
 
-.analysis-group-chip {
-  flex: none;
-  min-height: 44px;
-  padding: 0 1rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-hairline);
+.analysis-nav-panel {
+  display: grid;
   background: var(--surface-card);
-  color: var(--text-primary);
-  font-size: 0.9rem;
-  font-weight: 600;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 0.375rem 1rem;
+}
+
+.analysis-group-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: start;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.analysis-nav-sheet-head + .analysis-group-row {
+  border-top: 0;
+}
+
+/* 分類名は見出しとして控えめに。押すとその分類の最初の道具へ */
+.analysis-group-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: left;
   cursor: pointer;
 }
 
 .analysis-group-chip.active {
-  background: var(--color-primary-700);
-  border-color: var(--color-primary-700);
-  color: white;
+  color: var(--text-primary);
 }
 
-.analysis-tabs {
+.analysis-group-chip.active::before {
+  content: "";
+  width: 3px;
+  height: 1.25rem;
+  border-radius: 2px;
+  background: var(--color-primary-700);
+}
+
+.analysis-group-tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
 }
 
 .analysis-tab-btn {
-  flex: none;
-  padding: 0.6rem 1.1rem;
-  font-size: 0.95rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
   font-weight: 600;
+  line-height: 1.3;
   border-radius: 8px;
-  border: 2px solid var(--border-hairline);
+  border: 1px solid var(--border-hairline);
   background: var(--surface-card);
   color: var(--text-primary);
+  text-align: left;
   cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-/* 組の外の項目は淡く。押せるまま残す */
-.analysis-tab-btn.is-other-group {
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-/* 組の切れ目に余白を入れて区切りを見せる */
-.analysis-tab-btn.is-group-start:not(:first-child) {
-  margin-left: 0.75rem;
+  transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .analysis-tab-btn:hover {
@@ -77,6 +92,143 @@
   background: var(--color-primary-700);
   border-color: var(--color-primary-700);
   color: white;
+  font-weight: 700;
+}
+
+.analysis-tab-btn:focus-visible,
+.analysis-group-chip:focus-visible,
+.analysis-nav-current:focus-visible,
+.analysis-nav-close:focus-visible {
+  outline: 2px solid var(--brand-accent-secondary);
+  outline-offset: 2px;
+}
+
+/* PC はマウスで押すので段を低く（本文を早く見せる。ファン評価 11/30） */
+@media (min-width: 1024px) {
+  .analysis-group-chip,
+  .analysis-tab-btn {
+    min-height: 38px;
+  }
+
+  .analysis-tab-btn {
+    padding: 0 0.625rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .analysis-nav-current {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-card);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .analysis-nav-current-text small {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .analysis-nav-current-text strong {
+    font-size: 1rem;
+  }
+
+  .analysis-nav-change {
+    margin-left: auto;
+    white-space: nowrap;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--brand-accent-secondary);
+  }
+
+  .analysis-nav-change::after {
+    content: " ▾";
+  }
+
+  /* 一覧は閉じている間は出さない。開くと画面いっぱい（ヘッダーの上）に重ねる */
+  .analysis-nav-panel {
+    display: none;
+  }
+
+  .analysis-nav-panel.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    background: var(--surface-page);
+    padding: 0.5rem 1rem 1.5rem;
+    animation: analysis-nav-sheet-in 200ms ease-out;
+  }
+
+  @keyframes analysis-nav-sheet-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .analysis-nav-panel.is-open {
+      animation: none;
+    }
+  }
+
+  .analysis-nav-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: -0.5rem;
+    background: var(--surface-page);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .analysis-nav-close {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    background: var(--surface-card);
+    color: var(--text-primary);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .analysis-group-row {
+    display: block;
+    padding: 0.25rem 0;
+    border-top: 0;
+  }
+
+  .analysis-group-chip {
+    font-size: 0.8rem;
+  }
+
+  .analysis-group-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .analysis-tab-btn {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+  }
 }
 
 /* .info-card はOutcomeDistribution.cssで定義されるが、リンクは本コンポーネント
@@ -86,10 +238,4 @@
   color: var(--brand-accent-secondary);
 }
 
-@media (max-width: 480px) {
-  .analysis-tab-btn {
-    min-height: 44px;
-    padding: 0.5rem 0.9rem;
-    font-size: 0.85rem;
-  }
-}
+

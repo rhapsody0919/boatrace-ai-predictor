@@ -3863,7 +3863,10 @@
       "start": "Start & exhibition",
       "race": "Races & results"
     },
-    "groupsLabel": "Analysis type"
+    "groupsLabel": "Analysis type",
+    "changeTool": "Switch",
+    "pickTool": "Choose data to view",
+    "closeToolList": "Close"
   },
   "flyingBadge": {
     "title": "{{n}} false start(s) this term, as printed on the race card. Resets when the term changes (May 1 / Nov 1)",

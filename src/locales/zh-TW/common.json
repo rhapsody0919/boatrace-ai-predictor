@@ -3854,7 +3854,10 @@
       "start": "起跑、展示",
       "race": "比賽與實績"
     },
-    "groupsLabel": "分析種類"
+    "groupsLabel": "分析種類",
+    "changeTool": "切換",
+    "pickTool": "選擇要看的資料",
+    "closeToolList": "關閉"
   },
   "flyingBadge": {
     "title": "出賽表所載本期起步犯規{{n}}次。換期（5月1日、11月1日）後歸零",
