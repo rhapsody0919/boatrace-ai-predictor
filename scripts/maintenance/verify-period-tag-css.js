@@ -8,6 +8,9 @@ import fs from "node:fs";
 const css = fs.readFileSync("src/components/race/TermHintButton.css", "utf8");
 const block = /\.period-tag\s*\{([^}]*)\}/.exec(css)?.[1];
 const errors = [];
+// 同じ札を別の所で上書きしない（見た目の決まりが2か所に割れる）
+const uses = css.split("period-tag").length - 1;
+if (uses !== 1) errors.push(`.period-tag は TermHintButton.css に1回だけ書く（今 ${uses} 回）`);
 if (!block) errors.push(".period-tag が TermHintButton.css に無い");
 else {
   if (!/color:\s*var\(--text-secondary\)/.test(block)) errors.push("文字色は意味トークン --text-secondary");
