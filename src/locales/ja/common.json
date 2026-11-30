@@ -3141,7 +3141,7 @@
       "venueStatsFailedCell": "取得失敗",
       "venueStatsFailedNote": "会場公式サイトのモーター成績（1着率・優出数・優勝数）を取得できませんでした。「取得失敗」の欄は、ページを再読み込みすると取り直します。",
       "wakuStatsHeading": "コース別成績",
-      "wakuStatsWindowNote": "オレンジ色は{{n}}走未満の参考値",
+      "wakuStatsWindowNote": "オレンジ色の数字は{{n}}走未満の参考値",
       "wakuStatsUnknownGeneration": "現行モーターの使用開始日が取得できていないため、表示していません（入れ替え前の別モーターの成績が混ざるのを避けるため）",
       "courseHeader": "コース",
       "exhibitionTrendHeader": "展示タイム（平均・推移、上ほど速い）",
