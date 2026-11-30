@@ -93,7 +93,7 @@ Node 側  api → api/_lib → scripts/lib → scripts/lib/pure → src/pure
 - 断り: 予測を出す新しい UI には「結果を保証しない」（ja common.json の `disclaimer`）、新しい案内・多言語のページには「投票は日本国内に住む20歳以上だけ」を入れる（欠けは P0）
 - i18n: 言語の接頭辞は `src/config/languages.js` の `localizePath`・`parseLangFromPath` だけで付け外しし、ページ内の `<Link>` にも付ける。新しいページは ja 専用（`TRANSLATED_PATHS` に足さない。翻訳は票が言うときだけ、オーナー 2026-11-06）。選手名等の固有名詞に `translate="no"`
 - 見た目: 色・大きさは `src/styles/design-tokens.css` の変数。ページ背景に直接乗る文字は意味トークン（`--text-*`・`--surface-*`）、生の色（`--color-gray-*`）は自前の背景を持つ要素だけ（ダークで消える）。新しい CSS のクラス名はページ・部品に固有に
-- ヘルパーを書く前に `docs/reference/shared-logic-index.md`（`src/utils`・`src/services`・`scripts/lib` の索引）を引く。同じ関数の再実装の fix が26件あった
+- 書く前に引く: ヘルパーは `docs/reference/shared-logic-index.md`（同じ関数の再実装の fix が26件あった）、棚卸し・台帳は `docs/reference/inventory-index.md`（11/30 に同じ棚卸しの作り直しが2回）。あれば作らず行 ID でつなぐ。新しい棚卸しには頭か節の頭に `<!-- inventory: … -->` の印を付ける
 - 生成物（`docs/reference/display-coverage.md`・`shared-logic-index.md` 等）を PR に含めない。master へのマージの後に CI が作り直す
 
 ## PR の決まり
