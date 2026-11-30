@@ -9,8 +9,12 @@ import { test, expect } from "../fixtures.js";
 
 const RANK_TEXT = /(\d+)位(タイ)?\/(\d+)/;
 const NOTE_SKILL = "モーターの2連率には、乗った選手の実力も混ざります";
+// 会場内順位の出どころと日付は、注でなく「?」の吹き出しにある（案B、#3875）。注は「出どころが違い、棒と順位は逆のことも」だけ
 const NOTE_RANK_SOURCE =
-  /会場内順位は、\s*(.+?)\s*公式サイトのモーター成績（取得日\s*([^）]+)）の2連率で数えた順位です/;
+  /会場内順位は、\s*(.+?)\s*公式サイトのモーター成績の2連率で並べた順位です/;
+const NOTE_RANK_PERIOD = /集計期間:\s*(\d{4}\/\d{1,2}\/\d{1,2})\s*(?:取得|締め)/;
+const rankHint = (page) =>
+  page.locator(".motor-venue-rank-note .term-hint__button");
 const SOURCE_VENUE_SITE =
   /出典:\s*(.+?)\s*公式サイトのモーター成績（取得日\s*([^）]+)）/;
 const SOURCE_PRETEST_ONLY =
@@ -324,6 +328,7 @@ test.describe("子1 レース詳細「モータ情報」タブの6艇表", () =>
     page,
   }) => {
     await openAnyRaceSixTable(page);
+    await rankHint(page).click();
     await expect(page.getByText(NOTE_RANK_SOURCE)).toBeVisible();
     await expect(page.getByText(NOTE_SKILL).first()).toBeVisible();
   });
@@ -425,6 +430,7 @@ test.describe("子1 レース詳細「モータ情報」タブの6艇表", () =>
         table.getByRole("columnheader", { name: /会場内順位/ }),
       ).toHaveCount(0);
       await expect(table.getByText(RANK_TEXT)).toHaveCount(0);
+      await expect(rankHint(page)).toHaveCount(0);
       await expect(page.getByText(NOTE_RANK_SOURCE)).toHaveCount(0);
     });
   }
@@ -866,9 +872,10 @@ test("[spec 既定値 要件1と要件2の順位 / 設計レビューの決定 �
   await expect(page).toHaveURL(/race_id=[^&]+/);
   const raceId = new URL(page.url()).searchParams.get("race_id");
   const six = await openSixTable(page, `/race/${raceId}`);
-  const noteDate = (await page.getByText(NOTE_RANK_SOURCE).innerText()).match(
-    NOTE_RANK_SOURCE,
-  )?.[2];
+  await rankHint(page).click();
+  const noteDate = (
+    await page.locator(".term-hint__popover").innerText()
+  ).match(NOTE_RANK_PERIOD)?.[1];
   // spec「日付の表記」: 子1 の注記と子3 の出典は同じ日付を同じ文字列（年つき）で出す
   expect(rankingDate).toMatch(/^\d{4}\/\d{1,2}\/\d{1,2}$/);
   expect(noteDate).toMatch(/^\d{4}\/\d{1,2}\/\d{1,2}$/);
