@@ -6,11 +6,14 @@
  * 同じ名前に見えていた。分析の出走表タブの列は「モーター2率」と略していた。DB 接続は不要。
  * 使い方: node scripts/maintenance/verify-motor-rate-names.js
  */
-import { readFileSync } from "node:fs";
 import { renderJsx } from "../lib/renderJsx.js";
 
-const read = (lang) =>
-  JSON.parse(readFileSync(new URL(`../../src/locales/${lang}/common.json`, import.meta.url), "utf8"));
+// 訳は JSON として import する（fs で src を読まない。guard の決まり）
+const locales = {};
+for (const lang of ["ja", "en", "zh-TW", "ko"]) {
+  locales[lang] = (await import(`../../src/locales/${lang}/common.json`, { with: { type: "json" } })).default;
+}
+const read = (lang) => locales[lang];
 const ja = read("ja");
 const lookup = (key) => key.split(".").reduce((o, k) => o?.[k], ja) ?? key;
 
