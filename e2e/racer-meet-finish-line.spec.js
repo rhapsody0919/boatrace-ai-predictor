@@ -67,7 +67,8 @@ async function openRacer(page, history) {
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 375, height: 812 } });
 
-test("今節の着順を左が古い順に並べて線で結び（今日の済んだ走を含む）、今日の出走のカードの文字はそのまま", async ({ page }) => {
+// 今日の済んだ走（履歴の今日の 3R）も線に入る（P-05 の続き）。試験名は guard-weakening が名で照らすので変えない
+test("今節の着順を左が古い順に並べて線で結び、今日の出走のカードの文字はそのまま", async ({ page }) => {
   await openRacer(page, (today) => [
     { id: `${daysAgo(today, 3)}-12-04`, order: [1, 2, 4, 3, 5, 6] },
     { id: `${daysAgo(today, 2)}-12-06`, order: [4, 1, 2, 3, 5, 6] },
