@@ -409,3 +409,46 @@ def test_build_full_passes_rows_for_by_venue(monkeypatch):
     rows = pd.DataFrame({"race_id": [1], "race_date": [date(2025, 6, 1)], "non_win": [0]})
     I.build_accuracy(None, acc_counts([]), rows, date(2026, 10, 16), True, {**CFG, "launchDate": None}, PagedDb({}))
     assert seen["rows"] is rows
+
+
+# ---------------------------------------------------------------- 3着外（out3、2026-11-30）
+def test_boat1_rows_counts_out_of_top3_with_flying_and_unplaced(tmp_path):
+    five = [5.0] * 5
+    write_main_csvs(tmp_path, [
+        {"no": 1, "rates": [7.0, *five], "ranks": [1, 2, 3, 4, 5, 6]},                # 1着
+        {"no": 2, "rates": [7.0, *five], "ranks": [2, 3, 1, 4, 5, 6]},                # 3着 → 3着内
+        {"no": 3, "rates": [7.0, *five], "ranks": [2, 3, 4, 1, 5, 6]},                # 4着 → 3着外
+        {"no": 4, "rates": [7.0, *five], "ranks": [2, 3, 4, 5, 6, 1], "flying": 1},   # F → 3着外
+        {"no": 5, "rates": [7.0, *five], "ranks": [2, 3, 4, 5, 6, None]},             # 着順なし（転覆・失格）→ 3着外
+    ])
+    out = I.boat1_rows(I.load(False, tmp_path), CFG).set_index("race_id")
+    got = {F.int_to_rid(rid)[-2:]: (int(r.non_win), int(r.out3)) for rid, r in out.iterrows()}
+    assert got == {"01": (0, 0), "02": (1, 0), "03": (1, 1), "04": (1, 1), "05": (1, 1)}
+
+
+def test_prelaunch_and_postlaunch_count_out3_and_venue_sums_match():
+    cfg = {**CFG, "prelaunch": {"from": "2025-06-01", "to": "2025-06-01"}, "minCellN": 100}
+    rows = pd.DataFrame({
+        "race_id": [202505310101] * 100 + [202506010101, 202506010102, 202506010201],
+        "race_date": [date(2025, 5, 31)] * 100 + [date(2025, 6, 1)] * 3,
+        "round_grp": ["other"] * 103,
+        "gap_band": [0] * 103,
+        "non_win": [1] * 60 + [0] * 40 + [1, 1, 0],
+        "out3": [0] * 100 + [1, 0, 0],
+    })
+    acc = I.prelaunch_accuracy(I.count_bands(rows), cfg, rows)
+    assert acc["base"] == {"n": 3, "nonWin": 2, "out3": 1}
+    assert acc["byLevel"]["high"] == {"n": 3, "nonWin": 2, "out3": 1}
+    assert acc["byVenue"]["01"]["byLevel"]["high"]["out3"] == 1
+    assert acc["byVenue"]["02"]["base"] == {"n": 1, "nonWin": 0, "out3": 0}
+    post = I.postlaunch_accuracy(rows.assign(race_date=date(2026, 10, 20)), {202506010101: "high"},
+                                 date(2026, 10, 20), date(2026, 10, 20))
+    assert post["byLevel"]["high"] == {"n": 1, "nonWin": 1, "out3": 1}
+
+
+def test_venue_out3_that_disagrees_with_national_fails():
+    zero = {"n": 0, "nonWin": 0, "out3": 0}
+    acc = {"base": {"n": 1, "nonWin": 1, "out3": 1}, "byLevel": {lv: zero for lv in I.LEVELS},
+           "byVenue": {"01": {"base": {"n": 1, "nonWin": 1, "out3": 0}, "byLevel": {lv: zero for lv in I.LEVELS}}}}
+    with pytest.raises(db.PostgrestError, match="base"):
+        I.check_venue_sums(acc)
