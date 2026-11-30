@@ -3972,6 +3972,7 @@
   "termHintLabel": "Show what this term means",
   "termHintPeriodLabel": "Period",
   "termHints": {
+    "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "racerPeriodSection": "Official term results from BOAT RACE. Term results are published after each half-year term ends, so the period differs from the national win rate shown on race cards. “Class set in this term” is the class decided by that term’s review (used during its “applied” period). The chart of win rate by term is under “Win rate trend (official, by term)” on this page.",
     "sixBoatCourseDiffBar": "The bar is the gap from the all-racer 1st-place rate for the same course (center line). Green means higher and red means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance alone (they do not mark the size of the gap). Gray bars are gaps that cannot be told apart from chance. Dashed bars are boats with too few entries to show a gap.",
     "venueCourseBar": "Gray bar = this venue's win rate, | = national rate for the same course. A green bar means higher and a red bar means lower than national; they appear only for course 1, when the gap clears the strict line used to compare all 24 venues at once. Courses 2–6 show values only, as venue rankings change from year to year.",
