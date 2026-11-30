@@ -204,22 +204,18 @@ function CourseSection({ summary, courseBaseline }) {
   const rangeText = `${first.range.split("〜")[0]}〜${last.range.split("〜")[1]}`;
   return (
     <div className="racer-official-block racer-official-block--bars">
+      {/* 集計期間の案B（plan.md §14、オーナー 2026-11-30）: 見出しには期の数だけ。日付の範囲・元の期・除いた期と、
+          集計の決め方（進入コースで分ける・10走未満・公式サイトと合わない理由・平均ST）は「?」の中 */}
       <h3>
-        進入コース別成績（公式・{rangeText}の{summary.periods.length}期
+        {/* 期を飛ばした選手は、比べる相手（全選手の直近3期）と窓がずれるので見出しで断る（ファン評価 11/30 P2） */}
+        進入コース別成績（公式・{summary.periods.length}期
         {summary.contiguous ? "" : "、出走のない期を除く"}）
+        <TermHintButton
+          termKey="racerCourseSection"
+          values={{ n: summary.periods.length }}
+          period={`${rangeText}（${[...summary.periods].reverse().map((p) => p.label).join("・")}）`}
+        />
       </h3>
-      <p className="racer-official-note">
-        実際に何コースに入ったかで分けた公式の成績です（何号艇で出たかで分けた成績は、下の「枠番別成績」）。
-        進入が10走未満のコースは率を出さず、10〜29走は「参考」と付けています。
-      </p>
-      {summary.courses.some((c) => c.entries > 0 && c.entries < 10) && (
-        <p className="racer-official-note">
-          進入が少ないコースは、その選手が主に入るコースが別にあるためです。
-        </p>
-      )}
-      <p className="racer-official-note">
-        公式サイトの選手のコース別成績のページとは集計の期間が違うため、値が合わないことがあります（このページは上の期間の期別成績を足したものです）。
-      </p>
       <ul className="racer-official-bars" aria-label="進入コース別の2連対率">
         {summary.courses.map((c) => (
           <li key={c.course} className="racer-official-bar-row">
@@ -259,13 +255,6 @@ function CourseSection({ summary, courseBaseline }) {
       {courseBaseline?.status === "error" && (
         <InlineFetchError onRetry={courseBaseline.reload} />
       )}
-      <p className="racer-official-note">
-        元の期:{" "}
-        {summary.periods.map((p) => `${p.label}（${p.range}）`).join("・")}。
-        率は{summary.periods.length}
-        期の着の回数を足して出しています（率は小数1桁で切り捨て。切り捨ての向きは公式と同じ）。平均STは、期ごとの値を
-        F・L・欠場を除いた走の数で重み付けした近似です。
-      </p>
     </div>
   );
 }

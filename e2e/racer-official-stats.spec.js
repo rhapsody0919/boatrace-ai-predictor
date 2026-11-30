@@ -232,8 +232,10 @@ test("進入コース別は公式サイトのコース別のページと期間�
   page,
 }) => {
   await page.goto("/racer/3941");
-  await expect(page.locator(".racer-official-stats")).toContainText(
-    "公式サイトの選手のコース別成績のページとは集計の期間が違う",
+  // 公式サイトと合わない理由は、進入コース別の見出しの「?」の中（集計期間の案B、2026-11-30）
+  await page.locator(".racer-official-block--bars h3 .term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText(
+    "公式サイトのコース別成績とは合わないことがあります",
   );
   await zeroAllStarts(page);
   await page.goto("/racer/3391");
