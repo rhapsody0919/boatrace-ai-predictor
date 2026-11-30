@@ -1,9 +1,41 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { computePopoverPosition } from "./termHintPosition.js";
 import TermHintPopoverBody from "./TermHintPopoverBody.jsx";
 import "./TermHintButton.css";
+
+// 外を押す・別の「?」へフォーカスが移る・Esc で閉じる
+function useCloseOnOutside(position, setPosition, buttonRef, popoverRef) {
+  useEffect(() => {
+    if (!position) return undefined;
+    const handlePointerDown = (event) => {
+      if (
+        buttonRef.current?.contains(event.target) ||
+        popoverRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+      setPosition(null);
+    };
+    // Esc で閉じ、押した「?」へ戻す（キーボードで開いた人が閉じる手段が無かった）
+    const handleKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setPosition(null);
+      buttonRef.current?.querySelector("button")?.focus();
+    };
+    // キーボードで別の「?」へ移ったら閉じる（mousedown だけだと2枚が重なった。visual-designer 11/30）
+    const handleFocusIn = (event) => handlePointerDown(event);
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("focusin", handleFocusIn);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("focusin", handleFocusIn);
+    };
+  }, [position, setPosition, buttonRef, popoverRef]);
+}
 
 // values: 説明文の差し込み（例: 平均ST（公式）の期間 {{from}}〜{{to}}、BOA-815）
 // period: 吹き出しの頭に「集計期間: …」の1行で出す日付の範囲・除いた物（訳した文字列。省けば出さない）
@@ -16,21 +48,10 @@ export default function TermHintButton({
   const [position, setPosition] = useState(null);
   const buttonRef = useRef(null);
   const popoverRef = useRef(null);
+  // 吹き出しの id。ボタンの aria-controls で結び、読み上げで開いた物が何かを伝える
+  const popoverId = useId();
 
-  useEffect(() => {
-    if (!position) return undefined;
-    const handlePointerDown = (event) => {
-      if (
-        buttonRef.current?.contains(event.target) ||
-        popoverRef.current?.contains(event.target)
-      ) {
-        return;
-      }
-      setPosition(null);
-    };
-    document.addEventListener("mousedown", handlePointerDown);
-    return () => document.removeEventListener("mousedown", handlePointerDown);
-  }, [position]);
+  useCloseOnOutside(position, setPosition, buttonRef, popoverRef);
 
   // 説明文は locales の termHints.* に4言語で置く（BOA-592）。キーが無い用語は ? を出さない
   const hintKey = `termHints.${termKey}`;
@@ -44,7 +65,12 @@ export default function TermHintButton({
       setPosition(null);
       return;
     }
-    setPosition(computePopoverPosition(event.currentTarget.getBoundingClientRect()));
+    // 表の列見出し・見出しの「?」は、説明している表や図が下にあるので、上に余裕があれば上へ開く
+    // （下へ開くと、読みたい1行目を覆った。visual-designer 11/30）
+    const preferUp = Boolean(event.currentTarget.closest("thead, h2, h3, h4"));
+    setPosition(
+      computePopoverPosition(event.currentTarget.getBoundingClientRect(), { preferUp }),
+    );
   };
 
   return (
@@ -55,6 +81,9 @@ export default function TermHintButton({
         onClick={handleToggle}
         aria-label={t("termHintLabel")}
         aria-expanded={Boolean(position)}
+        aria-controls={position ? popoverId : undefined}
+        // body の末尾に出す吹き出しは読み上げの順で「?」の次に来ないので、開いている間は説明として結ぶ
+        aria-describedby={position ? popoverId : undefined}
       >
         ?
       </button>
@@ -62,6 +91,10 @@ export default function TermHintButton({
         createPortal(
           <span
             ref={popoverRef}
+            id={popoverId}
+            role="note"
+            // 長い説明をキーボードでスクロールできるように（Tab の順には入れない）
+            tabIndex={-1}
             className="term-hint__popover"
             style={{
               top: position.top,
