@@ -2564,6 +2564,9 @@
     "trendStAvgNote": "Avg. ST this meet (excluding false starts) and ranking from fastest among the 6 boats. Hidden for fewer than 3 starts. The effect of this meet's Avg. ST is unverified; for reference only."
   },
   "basicInfo": {
+    "accidentPeriodOpen": "from {{from}}",
+    "accidentPeriod": "{{from}} – {{to}}",
+    "accidentHeading": "Accident rate this term (estimate)",
     "trend": {
       "motorBand": {
         "label": "Motor number the selected racer drew in each meet, and its position (top, middle, bottom) in that meet's program",
@@ -3970,6 +3973,7 @@
   "termHintLabel": "Show what this term means",
   "termHintPeriodLabel": "Period",
   "termHints": {
+    "basicAccident": "Accident points ÷ starts (estimate). Poor navigation and standby-rule violations (2 points) are not included.",
     "sixBoatCourseDiffBar": "The bar is the gap from the all-racer 1st-place rate for the same course (center line). Green means higher and red means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance alone (they do not mark the size of the gap). Gray bars are gaps that cannot be told apart from chance. Dashed bars are boats with too few entries to show a gap.",
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
     "exTopReading": "A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",

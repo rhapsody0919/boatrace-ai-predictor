@@ -2558,6 +2558,9 @@
     "trendStAvgNote": "本節平均ST（不含偷跑場次）與6艇中由快至慢的排名。少於3場不顯示。本節平均ST的效果未驗證，僅供參考。"
   },
   "basicInfo": {
+    "accidentPeriodOpen": "{{from}}〜",
+    "accidentPeriod": "{{from}}〜{{to}}",
+    "accidentHeading": "本期事故率（參考）",
     "trend": {
       "motorBand": {
         "label": "所選選手在各節所抽馬達的編號，及其在該節出走表中的位置（上、中、下）",
@@ -3961,6 +3964,7 @@
   "termHintLabel": "查看用語說明",
   "termHintPeriodLabel": "統計期間",
   "termHints": {
+    "basicAccident": "事故點÷出賽次數的參考值。不含不良航法、待機行動違規（2點）。",
     "sixBoatCourseDiffBar": "長條為與全體選手相同道次第1名率（中央線）的差距。綠色代表高於全體、紅色代表低於全體，兩者都僅在依進場次數判斷、差距難以只用偶然波動解釋時才標示（並非差距大小的標記）。灰色長條為無法與偶然波動區分的差距。虛線為進場次數少、不顯示差距的艇。",
     "losingReading": "可以讀出「1號艇落敗時，常被切入」等傾向。",
     "exTopReading": "最快率高但第1名率低的艇號，可能有「展示快但正式比賽無法取勝」的傾向。",

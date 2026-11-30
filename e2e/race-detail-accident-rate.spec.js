@@ -88,8 +88,13 @@ test("行は「超え」と「あと20点以内」の選手にだけ目印を出
     .click();
   const box = page.locator(".rbit-accident");
   await expect(box).toHaveClass(/is-over/);
-  await expect(box.locator(".rbit-accident-heading")).toHaveText(
-    "今期の事故率（目安・2026-05-01〜09-28）",
+  // 日付の範囲は見出しでなく「?」の頭の「集計期間: …」に出す（案B、オーナー 2026-11-30）
+  await expect(box.locator(".rbit-accident-heading")).toContainText(
+    "今期の事故率（目安）",
+  );
+  await box.locator(".rbit-accident-heading .term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText(
+    "集計期間: 2026-05-01〜09-28",
   );
   await expect(box.locator(".rbit-accident-rate")).toHaveText("事故率 0.78");
   await expect(box.locator(".rbit-accident-breakdown")).toHaveText(
@@ -212,9 +217,13 @@ test("期の初日のレースは、期間の終わりを書かない（「05-01
     timeout: 25000,
   });
   await page.locator(".rbit-bar-row").first().click();
-  await expect(page.locator(".rbit-accident-heading")).toHaveText(
-    "今期の事故率（目安・2026-05-01〜）",
+  await expect(page.locator(".rbit-accident-heading")).toContainText(
+    "今期の事故率（目安）",
     { timeout: 25000 },
+  );
+  await page.locator(".rbit-accident-heading .term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText(
+    "集計期間: 2026-05-01〜今日まで",
   );
   await expect(page.locator(".rbit-accident-values")).toHaveText(
     "今期の出走はまだありません",
