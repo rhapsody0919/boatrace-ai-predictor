@@ -3864,7 +3864,10 @@
       "start": "스타트, 전시",
       "race": "경주와 실적"
     },
-    "groupsLabel": "분석 종류"
+    "groupsLabel": "분석 종류",
+    "changeTool": "전환",
+    "pickTool": "볼 데이터 선택",
+    "closeToolList": "닫기"
   },
   "flyingBadge": {
     "title": "출주표에 실린 이번 기 플라잉 {{n}}회. 기(5월 1일·11월 1일)가 바뀌면 0으로 돌아갑니다",

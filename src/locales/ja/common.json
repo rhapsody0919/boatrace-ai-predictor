@@ -3864,7 +3864,10 @@
       "start": "スタート・展示",
       "race": "レースと実績"
     },
-    "groupsLabel": "分析の種類"
+    "groupsLabel": "分析の種類",
+    "changeTool": "切り替える",
+    "pickTool": "見るデータを選ぶ",
+    "closeToolList": "閉じる"
   },
   "flyingBadge": {
     "title": "出走表に載っている今期のフライング{{n}}本。期（5月1日・11月1日）が変わると0に戻ります",
