@@ -13,9 +13,8 @@ import {
 import { getDeadlineStatus } from "../../utils/raceDeadlineStatus";
 import { isInCautionEnabled } from "../../config/featureFlags";
 
-/** 注意度の札から押したときは AI予想タブ（注意度のカード）を開く（2026-10-18 オーナー決定） */
-export const aiTabHref = (href) =>
-  `${href}${href.includes("?") ? "&" : "?"}tab=aiPrediction`;
+// 注意度の札から押したときの AI予想タブ。ボット向け HTML のモデルと同じ関数（src/pure/raceTabHref.js）
+export { aiTabHref } from "../../pure/raceTabHref.js";
 
 // フォールバック値（percentile=0.5）は「実測ではない」ため、high/lowの
 // 断定バッジを出さない（VolatilityDisplay.jsxの「データ収集中」表示と同じ方針）
