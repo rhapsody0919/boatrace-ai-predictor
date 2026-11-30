@@ -2565,6 +2565,7 @@
   },
   "basicInfo": {
     "trend": {
+      "winRatePeriod": "official term results by half-year (all races)",
       "motorBand": {
         "label": "Motor number the selected racer drew in each meet, and its position (top, middle, bottom) in that meet's program",
         "rank": "Rank",
@@ -2610,7 +2611,7 @@
       "starts": "{{n}} races",
       "noRecord": "No record",
       "startsLabel": "Races",
-      "winRateNote": "💡 Each term shows the official term win rate (half-year calculation periods; all races). A break in the line means no races in that term. The national win rate on the race card (current value for national, all races) is calculated from recent results and does not match the rightmost term.",
+      "winRateNote": "💡 The national win rate on the race card (current value for national, all races) is calculated from recent results and does not match the rightmost term.",
       "winRateNotYet": "The next term ({{from}}–{{to}}) has not been imported yet.",
       "officialStLine": "Official avg ST {{value}} ({{from}}–{{to}})",
       "tipStRank": "(#{{rank}} of 6)",
@@ -3970,6 +3971,7 @@
   "termHintLabel": "Show what this term means",
   "termHintPeriodLabel": "Period",
   "termHints": {
+    "basicTermWinRate": "A break in the line means no races in that term.",
     "sixBoatCourseDiffBar": "The bar is the gap from the all-racer 1st-place rate for the same course (center line). Green means higher and red means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance alone (they do not mark the size of the gap). Gray bars are gaps that cannot be told apart from chance. Dashed bars are boats with too few entries to show a gap.",
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
     "exTopReading": "A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",
