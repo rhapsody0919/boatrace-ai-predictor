@@ -455,6 +455,16 @@
   font-size: var(--font-size-xs);
 }
 
+/* 行末の「?」だけが次の行へ落ちないよう、文と「?」を横に並べ、文だけを折り返す
+   （375px で「この表は全コース込み（…過去40走）」の「?」が2行目に落ちた。G1 束6） */
+.rbit-conditions-note,
+.rbit-conditions-caveat.is-value {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  word-break: auto-phrase;
+}
+
 /* 毎回は要らない注記の折りたたみ（最終日の構造差・母数が違う行） */
 .rbit-conditions-how {
   margin-top: var(--spacing-2);
