@@ -1,16 +1,13 @@
 // オリジナル展示の過去分で、津の出し始め（2025-10-04）より前を対象にせず、V0 が unrecognized を race_id で残し、(a) を保存の NULL でない値で比べることを守る
-// - venuePublishedOn: 津は 2025-10-03 まで出していない扱い、10-04 から出している。ほかの会場は日に依らず出している
-// - listTargets: 2024-03-11 の津のレースは対象に入らず（上限を食わず、会場の休みで津を止めない）、2025-10-04 の津は入る
+// - listTargets: 2025-10-03 以前の津のレースは対象に入らず（上限を食わず、会場の休みで津を止めない）、2025-10-04 の津と、ほかの会場は日に依らず入る
 // - V0 の (b): unrecognized の race_id と構造の異常の1行目を最大20件残す（2026-12-01 の V0 は数しか無く、日・会場を特定できなかった）
 // - V0 の (a) の比べ（設計 §6 の 2026-12-01 の追記）: 保存の NULL に値が入ったのは一致（filled）、保存の値の違い・値の消え・計測状態・
 //   項目名・艇の違いは不一致、保存が空は emptyStored で compared に入れない。hash まで同じは strict
 // 外部接続なし（DB と取得は差し替え）
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { venuePublishedOn } from "../lib/boatcast/oritenBackfillPlan.js";
 import { listTargets } from "../lib/boatcast/oritenBackfillIo.js";
 import { compareToStored, runV0 } from "../lib/boatcast/oritenBackfillV0.js";
-import { computeOritenHash } from "../lib/boatcast/oritenRows.js";
 import { parseOritenText } from "../lib/boatcast/oritenParser.js";
 
 // supabase-js の問い合わせの鎖の代わり。表ごとに返す行を決め、どの絞り込みでも同じ行を返す
@@ -25,18 +22,13 @@ function fakeClient(rowsByTable) {
   };
 }
 
-test("venuePublishedOn は津の出し始めの日を境にする", () => {
-  assert.equal(venuePublishedOn("09", "2024-03-11"), false);
-  assert.equal(venuePublishedOn("09", "2025-10-03"), false);
-  assert.equal(venuePublishedOn("09", "2025-10-04"), true);
-  assert.equal(venuePublishedOn("24", "2024-03-11"), true);
-});
-
 test("listTargets は出し始める前の津を対象にしない", async () => {
   const day = (date) => ({ race_facts: [`${date}-09-01`, `${date}-09-02`, `${date}-24-01`].map((race_id) => ({ race_id })) });
   const before = await listTargets(fakeClient(day("2024-03-11")), "2024-03-11");
   assert.deepEqual(before.targets.map((t) => t.raceId), ["2024-03-11-24-01"]);
   assert.equal(before.raceCount, 3, "race_facts の数は外した分も数える（0件の知らせを誤らない）");
+  const edge = await listTargets(fakeClient(day("2025-10-03")), "2025-10-03");
+  assert.deepEqual(edge.targets.map((t) => t.raceId), ["2025-10-03-24-01"], "出し始めの前日まで津を外す");
   const after = await listTargets(fakeClient(day("2025-10-04")), "2025-10-04");
   assert.deepEqual(after.targets.map((t) => t.raceId), ["2025-10-04-09-01", "2025-10-04-09-02", "2025-10-04-24-01"]);
 });
@@ -67,6 +59,8 @@ const KIRYU_NOW = parseOritenText(
     [[18.44, 4.82, 7.51], [18.41, 4.94, 7.55], [18.63, 4.57, 7.46], [18.66, 4.71, 7.45], [18.69, 5.11, 7.4], [18.93, 4.88, 7.53]]
       .map((v, i) => `${i + 1}\t選手${i + 1}\t${v.map((x) => x.toFixed(2)).join("\t")}`).join("\n") + "\n",
 );
+// KIRYU_NOW の computeOritenHash（固定。2026-12-01 に取った 桐生 2026-11-17 1R の今のファイルの hash と同じ）
+const KIRYU_NOW_HASH = "4ffcedaa392ab9d3deec9f4fd74b22f9a77ecdb8aef30fc3906a450b0d987202";
 const STORED = { race_id: "2026-11-17-01-01", content_hash: "x".repeat(64), parser_version: "boatcast-oriten-1", measure_status: 1, item_labels: "半周ラップ|まわり足|直線" };
 const storedValues = (change = (v) => v) =>
   KIRYU_NOW.rows.flatMap((r) => KIRYU_NOW.labels.map((kind, i) =>
@@ -75,7 +69,7 @@ const storedValues = (change = (v) => v) =>
 test("V0 (a) の比べ: 埋まった値は一致、違い・消え・形の違いは不一致、空は別に数える", () => {
   assert.equal(KIRYU_NOW.status, "measured");
   assert.deepEqual(compareToStored(STORED, storedValues(), KIRYU_NOW), { kind: "match", strict: false, filled: true });
-  assert.deepEqual(compareToStored({ ...STORED, content_hash: computeOritenHash(KIRYU_NOW) }, storedValues(), KIRYU_NOW).strict, true);
+  assert.deepEqual(compareToStored({ ...STORED, content_hash: KIRYU_NOW_HASH }, storedValues(), KIRYU_NOW).strict, true);
   const changed = storedValues((v) => (v.boat_number === 3 && v.kind === "半周ラップ" ? { ...v, value: "18.64" } : v));
   assert.equal(compareToStored(STORED, changed, KIRYU_NOW).kind, "mismatch", "保存の値と違う");
   const gone = parseOritenText("data=\n1\t3\n半周ラップ\tまわり足\t直線\n" +
