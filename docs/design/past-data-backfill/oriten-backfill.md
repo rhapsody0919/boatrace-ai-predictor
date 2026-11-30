@@ -6,7 +6,7 @@
 
 - 目的: 効き目が確かめ済みのオリジナル展示（周回 +0.130・まわり足 +0.115、docs/design/analogy-finder/analysis/original-exhibition-effect.md）を、公式に残る最古から取り、スリット7形×まわり足の判定（各区分約400艇）を前に倒す
 - 遡れる最古: **2024-03-11**（official-data-spec 2026-11-29 の実リクエスト。大村1R が 200、2024-03-08〜10 は開催10会場で 403）。固定の始まりか、古い日から消える保持の窓かは未判定（§5 の見張りで判定する）
-- 範囲: 2024-03-11〜前日（JST）。2025-12-02 以前は `kb_archive_extra`、2025-12-03 以降は本体の `race_original_exhibition`・`race_original_exhibition_values`（定時の取得で行がある所は除く）
+- 範囲: 2024-03-11〜前日（JST）。2025-12-02 以前は `kb_archive_extra`、2025-12-03 以降は本体の `race_original_exhibition`・`race_original_exhibition_values`（定時の取得で行がある所は除く。ただし NULL の値のあるレースは、翌日の書き直しの後の版で埋める。§3）
 - 量（推定、未検証）: kb の期間 2024-03-11〜2025-12-02 が約632日×約165レース≒約10万、本体の期間のうち定時の取得（091、2026-09-21〜）より前の 2025-12-03〜2026-09-21 が約293日×約165≒約4.8万。**合計約15万**。承認の時の見積り「約4.5万」の約3倍。**済（2026-11-30）**: オーナーはこの量で進め、夜の数を短くする（§5 の段）。見込みは live 約23夜＋V0 約2夜（未検証）
 
 ## 2. 流れ
@@ -33,7 +33,12 @@ flowchart TD
 
 - 出所は `race_facts`（kb 層 2019-04〜2025-12-02・main 層 2025-12-03〜）。`kb_archive_races` は読まない（1つの表で両方の期間を引ける）。kb 層が全部入っていることが前提（未検証、§8 の事前の確かめ）。kb の期間で結果のあるレースが0件の日は report の warnings に出す
 - 条件: `race_date` が cursor の日、`has_result = true`（中止・不成立はファイルが無く、403 を数える列を汚す。kb は「K にその行がある」、main は「1着が整数」で意味は少しずれるが、目的には足りる）、会場が公開マップ（`publicMap.js`）で `public`（江戸川を除く23会場）、休みの会場（§5）でない
-- 除く: 台帳（`backfill_progress`、source=`boatcast_oriten`）に行がある race_id（done・failed・retry。retry は別に取り直す）。main 層は `race_original_exhibition` に行がある race_id。JST の前日より後（定時の取得の領分。定時のスロットの窓の終わりは発走の20分後、registry.js の boatcast_oriten）
+- 除く: 台帳（`backfill_progress`、source=`boatcast_oriten`）に行がある race_id（done・failed・retry。retry は別に取り直す）。main 層は `race_original_exhibition` に行がある race_id（NULL の値が1つでもあるレースは除かない。下の「本体の埋め直し」）。JST の前日より後（定時の取得の領分。定時のスロットの窓の終わりは発走の20分後、registry.js の boatcast_oriten）
+- 本体の埋め直し（2026-12-01、窓口の依頼。審査 system-architect 2026-12-01「直してから」→ 反映）: 定時の取得は、値の埋まる前の版を保存していることがある。本体で まわり足が NULL のレースは 桐生 112/441（窓口の読み取り）。公式は翌日 JST 00:0x に前日のファイルを書き直し、その版では値が埋まっている（2026-12-01 に手で取った Last-Modified は 00:02〜00:14）。本体に行のあるレースは次の2つの関門を通ったときだけ、`processOritenRace` で書く
+  - (1) Last-Modified がレースの日の翌日 JST 00:00 以降。前なら台帳を retry にして次の夜に取り直す。「前日」は JST 0:00 に切り替わるので、0時台の起動は書き直しの前の版を取りうる
+  - (2) 埋めるだけ: 新しい版が計測ありで、保存の（艇, 項目）を全部含み、保存の NULL でない値が全部同じ。外れれば書かずに done、warnings に出す。`deleteStaleValues` が発走前の値を消すと戻せないため
+  - 本体の意味は「定時が最初に取った版」から「翌日の最終版で埋めることがある」に変わる。埋めるだけで、消さない。埋めた値が発走前に見えたかは保証しない（埋まる時刻は未検証）。指標の評価で発走前の値と扱う前に確かめる
+  - 量: 各レースは台帳で1回きり（retry は最大3回）。全艇 NULL のレースは約308（2026-09-21〜11-30）。「NULL が1つでも」の数は未検証
 - 順: **古い日から**（2024-03-11 → 前日）。保持の窓なら古い端から消えるので、古い方を先に取る。日の中は race_id の順。書く先は日付（`KB_LAST_DATE`）で分ける（2025-12-02 は kb）
 - 進みは `scrape_job_state.cursor`（`{date, targets, ok, emptyDays, dayVenues, venueStreaks, pausedVenues, stoppedNight, oldestProbe}`）。取り直し（retry）は、その夜の最初に、前の夜までに試した物から古い順に取る（limit つき）
 
