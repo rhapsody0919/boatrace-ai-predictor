@@ -3,6 +3,7 @@ import { exhibitionSparklineY } from "../../utils/chartDomain";
 import { useTranslation } from "react-i18next";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "../race/TermHintButton.jsx";
 import { useHorizontalScrollHint } from "../../hooks/useHorizontalScrollHint";
 import { formatGenerationDate } from "../../utils/motorGeneration";
 import { formatRateOrCount } from "../../utils/smallSampleRate";
@@ -216,14 +217,25 @@ function MotorWakuStatsGrid({
 
   return (
     <div className="motor-waku-stats-grid">
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.wakuStatsHeading")}
-      </h3>
+      {/* 期間は札で残し、日付と除いた物は「?」の頭へ（案B、オーナー 2026-11-30）。見出しの文字は変えない（BOA-751 の検査が一致を見る） */}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline" }}>
+        <h3 className="selected-motor-heading">
+          {t("analysis.motor.wakuStatsHeading")}
+        </h3>
+        <span className="period-tag">
+          {t("analysis.motor.periodSinceGenerationShort", {
+            date: formatGenerationDate(generationStart, { short: true }),
+          })}
+        </span>
+        <TermHintButton
+          termKey="motorWakuStats"
+          period={t("analysis.motor.periodSinceGeneration", {
+            date: formatGenerationDate(generationStart),
+          })}
+        />
+      </div>
       <p className="table-note">
-        {t("analysis.motor.wakuStatsWindowNote", {
-          n: SMALL_SAMPLE_THRESHOLD,
-          date: formatGenerationDate(generationStart, { short: true }),
-        })}
+        {t("analysis.motor.wakuStatsWindowNote", { n: SMALL_SAMPLE_THRESHOLD })}
       </p>
       <MotorWakuTableBlock
         visibleRows={visibleRows}
