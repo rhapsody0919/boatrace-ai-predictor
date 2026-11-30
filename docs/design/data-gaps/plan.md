@@ -104,7 +104,9 @@ flowchart LR
 - **書く先は race_conditions でなく新しい表 `race_result_weather`**（db-draft §3、両 era、1レース1行）。race_conditions に結果のページの値で上書きすると、学習のデータ（scripts/ml/export-training-data.js:202 は condition_source を見ずに race_conditions の風・波・水温を出す）に発走の後の値が入る期間が広がる。推論は発走前の値を使うので、AGENTS.md の落とし穴「そのレースの時点で分からない値を事前の判定に使わない」に当たる
   - kb_archive_extra（212）は CHECK `race_date <= '2025-12-02'` があり main の期間に使えない。kb と main で出所も列も同じなので、表を1つにする。kb_archive_extra の source='raceresult' の列（temperature・water_temperature・wind_direction16）は使わない（db-draft §3 に食い違いとして残す）
   - data-scientist に「学習と推論の値のずれを許せるか」を確かめ、許せるとなっても書く先は変えない（facts の書き手が読む所を1つにするため）
-- facts へ: 書き手は `race_result_weather` の行があればそれを条件の列に使い `condition_source='race_result'`、無ければ今の出所（K・race_conditions）
+- facts へ（db-draft §3、system-architect の審査 2026-11-30 の P1）:
+  - main の前半の行: 書き手は `race_result_weather` の行があればそれを条件の列に使い `condition_source='race_result'`、無ければ今の出所（race_conditions）
+  - kb の行: `race_result_weather` からは気温・水温だけを使う。風・波・天候と `condition_source='k_file'` は K のまま残す（K はレースの時点の値、ADR-0113 決定6）。この表の wind_direction は矢印の番号の名で、kb の書き手は `windSectorOf({era:"kb"})`（src/pure/windSector.js）で K の本当の方位として扱うので、当てると扇形がずれる
 - 取る前の確かめ V0（past-data-backfill §4）: 過去の raceresult が当時の値か。本体の 2026-09-19 以降（結果のページの値が入っている）から約300レースを取り直し、列ごとの一致率を出す。合わない列は取らない
 - kb の16方位の風向は、`wind_sector` を K の8方位より細かく直せる（V2）。V2 の後に書き手が16方位を優先するかを決める
 
