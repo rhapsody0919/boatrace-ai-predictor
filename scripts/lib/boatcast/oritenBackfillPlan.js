@@ -33,6 +33,33 @@ export const ORITEN_BACKFILL_POLICY = Object.freeze({
   canaryOritenRaceId: "2025-06-14-12-01",
 });
 
+/**
+ * 本体に行のあるレースを取り直すとき、Last-Modified がレースの日の翌日 JST 00:00 以降か（書き直しの後の版か）。純関数。
+ * 公式は翌日 JST 00:0x に前日のファイルを書き直す（2026-12-01 に手で取った Last-Modified で 00:02〜00:14）。「前日」は JST 0:00 に
+ * 切り替わるので、0時台の起動は書き直しの前の版を取りうる。それを done にすると台帳で二度と取らない（審査 2026-12-01 の P1）。
+ * 前の版なら retry にし、次の夜に取り直す
+ */
+export function rewrittenAfterRaceDay(raceId, lastModifiedIso) {
+  const ms = Date.parse(lastModifiedIso ?? "");
+  const nextJstMidnight = Date.parse(`${raceId.slice(0, 10)}T00:00:00+09:00`) + 86400000;
+  return Number.isFinite(ms) && ms >= nextJstMidnight;
+}
+
+/**
+ * 本体の行を、取り直した版で「埋めるだけ」か（純関数）。新しい版が計測ありで、保存の（艇, 項目）を全部含み、保存の NULL でない値が
+ * 全部同じときだけ true。外れる版を書くと deleteStaleValues が保存の値を消し、発走前の値は戻せない（審査 2026-12-01 の P1）
+ * @param {Array<{boat_number: number, kind: string, value: number|string|null}>} storedValues
+ * @param {ReturnType<import("./oritenParser.js").parseOritenText>} parsed
+ */
+export function isFillOnly(storedValues, parsed) {
+  if (parsed?.status !== ORITEN_STATUSES.measured) return false;
+  const now = new Map(parsed.rows.flatMap((r) => parsed.labels.map((l, i) => [`${r.boatNumber}|${l}`, r.values[i]])));
+  return storedValues.every((v) => {
+    const key = `${v.boat_number}|${v.kind}`;
+    return now.has(key) && (v.value === null || now.get(key) === Number(v.value));
+  });
+}
+
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 

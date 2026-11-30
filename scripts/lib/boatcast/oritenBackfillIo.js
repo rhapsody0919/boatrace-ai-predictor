@@ -5,6 +5,7 @@
 import { ORITEN_BACKFILL_SOURCE as SOURCE } from "./oritenBackfillPlan.js";
 import { isPublicVenue, venueOfRaceId } from "./publicMap.js";
 import { MAIN_TABLES_START } from "../kbArchiveBoundary.js";
+import { fetchAll } from "../supabaseClient.js";
 
 const must = (label, { data, error, count }) => {
   if (error) throw new Error(`${label}: ${error.message}`);
@@ -32,7 +33,7 @@ export async function listRetries(client, nightStart, limit) {
 
 /**
  * 1日の対象と、その日の race_facts の結果のあるレースの数（kb の期間で0件なら呼び出し側が知らせる）。
- * 対象は race_facts の has_result、公開の会場、台帳に行の無い物、main 層は本体に行の無い物）。race_id の順。
+ * 対象は race_facts の has_result、公開の会場、台帳に行の無い物、main 層は本体に行の無い物か NULL の値のある物）。race_id の順。
  * 1日は約180レースで 1000 行の上限の内。
  */
 export async function listTargets(client, date) {
@@ -50,13 +51,29 @@ export async function listTargets(client, date) {
       "race_original_exhibition の読み取りに失敗しました",
       await client.from("race_original_exhibition").select("race_id").like("race_id", `${date}-%`),
     );
-    for (const r of have) skip.add(r.race_id);
+    // 本体に行があっても、NULL の値が1つでもあるレースは取り直す（定時の取得が値の埋まる前の版を保存していることがある。設計 §3）
+    const withNull = new Set((await listNullValueRows(client, date)).map((r) => r.race_id));
+    for (const r of have) if (!withNull.has(r.race_id)) skip.add(r.race_id);
   }
   const targets = races
     .map((r) => r.race_id)
     .filter((id) => !skip.has(id) && isPublicVenue(venueOfRaceId(id)))
     .map((raceId) => ({ raceId, prev: null }));
   return { targets, raceCount: races.length };
+}
+
+/** その日の本体の NULL の値の行（1日で1000行を超えうるので fetchAll の輪で、主キーの順） */
+async function listNullValueRows(client, date) {
+  return fetchAll("race_original_exhibition_values", "race_id, boat_number, kind", (q) =>
+    q.like("race_id", `${date}-%`).is("value", null).order("race_id").order("boat_number").order("kind"), { client });
+}
+
+/** 1レースの本体の値（取り直しが「埋めるだけ」かを見る。1レースは最大24行） */
+export async function listMainValues(client, raceId) {
+  return must(
+    "race_original_exhibition_values の読み取りに失敗しました",
+    await client.from("race_original_exhibition_values").select("boat_number, kind, value").eq("race_id", raceId),
+  );
 }
 
 /**
