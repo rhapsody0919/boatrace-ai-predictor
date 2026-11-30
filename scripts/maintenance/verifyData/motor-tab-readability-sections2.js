@@ -198,10 +198,14 @@ async function section7_3(ctx) {
   check(
     "使用履歴の読み方の長い注記を見出しの下に出さない（「?」の中。描いた使用履歴: 2節・1節）",
     hint.includes("節（連続開催日）") &&
+      // グラフの向きの文（前は見出しの下）も「?」の中にある
+      hint.includes("左が古い") &&
       drill.headings.includes(heading) &&
       !drill.notes.some((n) => n.includes("節（連続開催日）")) &&
+      !drill.notes.includes(H("usageHistoryNote")) &&
       oneMeet.charts[heading] === null &&
-      !oneMeet.notes.some((n) => n.includes("節（連続開催日）")),
+      !oneMeet.notes.some((n) => n.includes("節（連続開催日）")) &&
+      !oneMeet.notes.includes(H("usageHistoryNote")),
   );
 }
 
