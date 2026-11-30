@@ -36,7 +36,7 @@ import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { supabase } from "../../lib/supabaseClient.js";
 import { BUCKET, ensureBucket } from "./storage.js";
-import { assertCachedHeader } from "./storageRules.js";
+import { assertCachedHeader, isMissingObjectError } from "./storageRules.js";
 import { weekRanges } from "./week-ranges.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -107,10 +107,17 @@ async function fetchRange(table, cols, orderCols, rangeCol, lo, hi) {
   }
 }
 
-/** Storage のキャッシュ（先頭行が列名の CSV.gz）の本体。無ければ null */
+/** Storage のキャッシュ（先頭行が列名の CSV.gz）の本体。無ければ null。読みの一時の失敗は3回まで読み直し、それでも失敗なら throw（「無い」にしない） */
 async function readCache(t, key) {
-  const { data, error } = await supabase.storage.from(BUCKET).download(key);
-  if (error) return null;
+  let data = null;
+  for (let attempt = 1; ; attempt++) {
+    const res = await supabase.storage.from(BUCKET).download(key);
+    if (!res.error) { data = res.data; break; }
+    if (isMissingObjectError(res.error)) return null;
+    if (attempt >= 3)
+      throw new Error(`${key} の読みに失敗（${res.error.status ?? ""} ${res.error.message}）`);
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
   // キャッシュは先頭行に列名を持つ。列が今のコードと違えば黙って読まずに失敗する
   const csv = zlib.gunzipSync(Buffer.from(await data.arrayBuffer())).toString();
   assertCachedHeader(csv, t.colList, key);
