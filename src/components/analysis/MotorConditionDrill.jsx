@@ -241,7 +241,7 @@ function DrillView({ m, v }) {
 
       <ExhibitionTrendSection exhibitionChartData={v.exhibitionChartData} exhibitionAxis={v.exhibitionAxis} emptyKey={v.emptyKey} />
 
-      <UsageHistorySection usageHistory={usageHistory} usageHistoryChartData={v.usageHistoryChartData} emptyKey={v.emptyKey} />
+      <UsageHistorySection usageHistory={usageHistory} usageHistoryChartData={v.usageHistoryChartData} emptyKey={v.emptyKey} generationStart={generationStart} />
 
       <PartsHistorySection partsHistory={partsHistory} />
     </>
