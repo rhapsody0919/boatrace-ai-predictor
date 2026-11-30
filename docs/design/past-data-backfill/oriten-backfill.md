@@ -89,7 +89,7 @@ flowchart TD
 
 ## 8. オーナーがすること
 
-1. ~~量（約15万）で進めてよいかを決める~~ 済（2026-11-30、段で約25夜に短くする）。live の前に、関数の動く時間が1夜約1時間から約5時間に増える費用（Vercel、未検証）を確かめる
+1. ~~量（約15万）で進めてよいかを決める~~ 済（2026-11-30、段で約25夜に短くする）。関数の動く時間は1夜約1時間から約5時間に増える。費用の見積もり（2026-11-30、窓口のサブエージェント。前提は未検証）は25夜で約 $4〜$6（関数のメモリ 2GB の前提。1〜4GB なら $2.5〜$10）。効くのは関数のメモリで、I/O 待ちの間も課金される。`vercel.json` は `api/cron/*.js` にメモリを指定しておらず、プロジェクトの既定に従う。live の前にオーナーがプロジェクトの既定のメモリを確かめる
 2. db-draft §3.1（kb_archive_extra に元の情報の3列）を入れるか決める。入れるなら、人がマイグレーションの PR を作り、db-apply を live の前に（ジョブは列の有無を見て、あれば書く）
 3. 事前の読み取り（SQL Editor か窓口の読み取り）: race_facts の月ごと・era ごとの件数（has_result の真偽別）を kb_archive_races・races と照らす／race_original_exhibition の最古の race_id／backfill_progress の source='boatcast_oriten' が0行／scrape_job_state の `host:race.boatcast.jp` の breaker_level
 4. PR 3 のマージの後、vercel.json に cron の行を足す PR（人）をマージ。最初の起動で job=`boatcast_oriten_backfill` の行が mode='off' でできる
