@@ -6,6 +6,7 @@ import { translateTechnique } from "./raceIndicators";
 import { finishMarkKeyOf } from "../../utils/prevResult";
 import { useHorizontalScrollHint } from "../../hooks/useHorizontalScrollHint";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
+import { formatStShort } from "../../pure/dataFormat.js";
 import "./RaceHistoryTable.css";
 
 /**
@@ -99,8 +100,9 @@ import "./RaceHistoryTable.css";
 // ST の表記。フライングは公式と同じく「F.01」（BOA-583。以前は「F0.01」）。
 // F 以外は「0.15」のまま（この表の他の数値と桁をそろえる）
 const formatSt = (race) => {
-  const st = Number(race.startTiming).toFixed(2);
-  return race.isFlying ? `F${st.replace(/^0/, "")}` : st;
+  return race.isFlying
+    ? `F${formatStShort(race.startTiming)}`
+    : Number(race.startTiming).toFixed(2);
 };
 
 // レース種別のセル。区分の訳を出すときは公式表記をツールチップに残し、

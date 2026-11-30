@@ -1,3 +1,5 @@
+import { formatStShort } from "../../pure/dataFormat.js";
+
 /**
  * レース結果のスタート隊形（BOA-811、承認モック docs/design/race-result-start-formation/mock）の行の並び。純関数。
  * 入力は supabaseDataService.getRaceStartTimings の行（boatNumber・startTiming・isFlying・isLateStart・
@@ -53,4 +55,4 @@ export function startFormationRows(startTimings) {
 
 /** ST の表示（結果の表と同じ形。フライングは公式と同じ「F.01」、BOA-583） */
 export const formationStText = (st, flying) =>
-  flying ? `F${st.toFixed(2).replace(/^0/, "")}` : st.toFixed(2);
+  flying ? `F${formatStShort(st)}` : st.toFixed(2);
