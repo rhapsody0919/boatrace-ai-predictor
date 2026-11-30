@@ -77,3 +77,11 @@
 .term-hint__body {
   display: block;
 }
+
+/* 集計期間の札（案B、オーナー 2026-11-30）。見出しや値の横に弱いトーンで添え、日付や除いた物は隣の「?」の頭へ */
+.period-tag {
+  margin-left: 0.5rem;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
