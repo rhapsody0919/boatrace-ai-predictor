@@ -82,8 +82,7 @@ master の検査（Quality Gates・Post-merge Checks の push の run）が赤�
 |------|------|---------------|
 | `spec-ambiguity-detector` | 依頼文だけを見て「決まっていない点」を列挙する | **実装方針を考える前**（下記「実装前の要件確認」） |
 | `second-opinion-reviewer` | 後戻りが困難な意思決定・分析結論の批判的検証。Codex が止まっているときの代わり（PR の審査には使わない） | 上記「セカンドオピニオン検証」の手順2 |
-| `design-reviewer` | SDD設計（spec/screens/plan/tasks）の独立レビュー。実測値の再現とコード前提の裏取りが中心 | `/step3`完了後、`/step4`着手前（省略不可。観点は `design-reviewer.md`） |
-| `acceptance-test-writer` | UI機能の受け入れE2Eを spec.md・screens.md だけから書く（plan/tasks/src は読まない） | `/step3`完了後、`/step4`着手前（UI機能のみ） |
+| `design-reviewer` | SDD設計（spec/screens/plan/tasks）の独立レビュー。実測値の再現とコード前提の裏取りが中心 | SDD の設計の完了後、実装の着手前（省略不可。観点は `design-reviewer.md`） |
 | `data-accuracy-verifier` | 集計結果が実データと一致するかだけの検証 | 実装完了後の自動レビュー2番（新規の集計・分析機能を含む場合） |
 | `content-qa` | ブログ記事の公開前品質チェック7観点 | 記事の新規公開・改稿前 |
 | `boatrace-fan-reviewer` | 変更画面をファン視点の固定7観点で評価（P0〜P3）。`claude/*` は Preview が無いので手元の dev サーバーの URL で | 「ファン評価あり」の作業で、CI緑の後に周ごと新規起動 |
@@ -96,14 +95,10 @@ master の検査（Quality Gates・Post-merge Checks の push の run）が赤�
 | `wording-editor` | 禁止語・用語の対訳・誇大や射幸心・SNS の表現 | 文を書いた後、ユーザーに見せる前（ブログの公開前7観点は `content-qa`） |
 | `system-architect` | ADR との整合、本番 DB の変更手順と壊れ方 | plan.md を書くとき、マイグレーション・RPC・本番データを変えるとき |
 | `seo-marketer` | ブログ記事の検索の意図・title と description・見出し・内部リンク・食い合い・構造化データ・SPA とボット向け HTML の制約（P0〜P3） | 記事の新規公開・改稿前（`content-qa`・`wording-editor`・ファンのレビューと並べて） |
-| `x-channel` | X の投稿案（文・スレッド・添付）の評価（P0〜P3）と、48h・7d の数字から次に変える1点 | 投稿案を承認に回す前、48h・7d の観測がそろったとき |
-| `youtube-channel` | YouTube（主に Shorts）の投稿案（台本・動画の構成・タイトル・説明文）の評価（P0〜P3）と、48h・7d の数字から次に変える1点 | 投稿案を承認に回す前、48h・7d の観測がそろったとき |
-| `sns-direction-partner` | 全貌動画の改善の方針をオーナーと壁打ちする材料（3行の要約・論点・計4案まで・ファン4人の反応・チャネルの知見・統計で言える範囲・オーナーに聞くこと）。推奨は出さず、落とせる案は理由つきで落とす | 投稿の改善の依頼が来たとき、台本会議の前（`docs/design/full-picture-type-gate/spec.md` の方針の壁打ち、オーナー 2026-10-25） |
-| `qa-checker` | マージ済みの変更の照合と読み直し（実データ・画面・コード・文書の食い違い）と、起票の案（P0〜P3・再現手順・根拠） | マージ後の変更を独立に照合したいとき（新規集計の検証は `data-accuracy-verifier`） |
 
-上の11（`data-scientist` 以下）は、定義に書いた `docs/knowledge/` の話題ファイル（一覧は `docs/knowledge/README.md`）を最初に読み、答えの最後に「知見ノートに足す行」を出す。呼んだ側が話題に合うファイルへ書き写す（1行1知見、日付と根拠つき、鍵・個人情報は書かない）。知見の正本は `docs/knowledge/` の1か所で、写しを作らない。ファンの知見は `docs/knowledge/fan-reactions.md` を `discussion-panel` が読む。note は当面ノート（`docs/knowledge/note.md`）だけで担当を置かない。`boatrace-fan-reviewer`・`content-qa`・`design-reviewer`・`data-accuracy-verifier`・`user-proxy-reviewer`・`mock-diff-checker` も、定義に書いた話題ファイルを最初に読む。`spec-ambiguity-detector`・`acceptance-test-writer`・`second-opinion-reviewer` は独立性のために読む範囲をわざと絞っているので、話題ファイルを足さない。
+上の7（`data-scientist` 以下）は、定義に書いた `docs/knowledge/` の話題ファイル（一覧は `docs/knowledge/README.md`）を最初に読み、答えの最後に「知見ノートに足す行」を出す。呼んだ側が話題に合うファイルへ書き写す（1行1知見、日付と根拠つき、鍵・個人情報は書かない）。知見の正本は `docs/knowledge/` の1か所で、写しを作らない。ファンの知見は `docs/knowledge/fan-reactions.md` を `discussion-panel` が読む。note は当面ノート（`docs/knowledge/note.md`）だけで担当を置かない。`boatrace-fan-reviewer`・`content-qa`・`design-reviewer`・`data-accuracy-verifier`・`user-proxy-reviewer`・`mock-diff-checker` も、定義に書いた話題ファイルを最初に読む。`spec-ambiguity-detector`・`second-opinion-reviewer` は独立性のために読む範囲をわざと絞っているので、話題ファイルを足さない。
 
-いずれも読み取り専用（`acceptance-test-writer` のみ `e2e/acceptance/` に書く）で、修正は親セッションが行う。定義に無い一回限りの調査は、Agent tool へ直接プロンプトを渡す。
+いずれも読み取り専用で、修正は親セッションが行う。定義に無い一回限りの調査は、Agent tool へ直接プロンプトを渡す。
 
 **Agent Teams機能（`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS`）は使わない**。理由は2つ:
 
@@ -147,8 +142,8 @@ node --env-file=.env.local scripts/linear-cli.js create "タイトル" "説明"
   - **確認が要る点が2つ以上あればタスクを分割する**。曖昧点が1個なら最高30%成功、2個で8%、3個でほぼゼロという実測がある（[arXiv 2607.00711](https://arxiv.org/html/2607.00711)）。「必要なら聞いて」と書くだけでは効かない
 - **低リスクカテゴリは復唱・事前確認を省略し、確認なしで着手してPR作成まで進めてよい**: typo修正、文言1箇所の変更（規約・法務・事業判断に影響しないもの限定。ユーザーが個別に「様子見」等と保留判断した内容は対象外）、Linearチケット起票、ブログ記事の軽微な修正（誤字・数値更新・リンク修正等、記事の主張や構成を変えないもの）。この定義は「実装完了後の自動レビュー」のマージ確認でも共通して使う
 - 迷ったら「要件をどう解釈したか一文で言えるか」で判断する。一意に言えない・複数の解釈がありうる、または設計判断・挙動変更を伴う場合は復唱する
-- 大規模・曖昧さが残る新機能は復唱では足りないため、`/step1-spec` からのSDDフローを使う
-- **大規模な新機能（SDDフロー対象）は、実装着手前にモック・サンプルを見せてユーザーの承認を得る**。spec.md確定後、`/step1-screens`の画面設計を経て実装に入る前に、実際の見た目（Artifactでのモックアップ、または簡易な画面キャプチャ等）を提示し、イメージと合っているか確認してから本実装に進む
+- 大規模・曖昧さが残る新機能は復唱では足りないため、SDDフロー（下の「SDD」の節）を使う
+- **大規模な新機能（SDDフロー対象）は、実装着手前にモック・サンプルを見せてユーザーの承認を得る**。spec.md確定後、画面の設計（screens.md）を経て実装に入る前に、実際の見た目（Artifactでのモックアップ、または簡易な画面キャプチャ等）を提示し、イメージと合っているか確認してから本実装に進む
 - **UI/UX に要る統計検証は、見せ方・設計を決める前に必ず実施する**（全開発共通）。画面に出す材料（指標・データ）ごとに、効き目（着順・結果との関係）・母数・言える範囲を、`data-scientist` サブエージェントで先に確かめる。その結果を踏まえてファンパネル・モック・spec に進む。「効き目は未確認」と注記して出す案を先に作らない。データが足りず判定できないときは、その事実と必要な量（件数・日数）をユーザーに出し、出すか待つかを決めてもらう。統計のやり直しは3回まで
   - 検証の結果をリポジトリに残すまでを1つの作業とする（AGENTS.md「PR の決まり」の知見の候補）。サブエージェントの「残すファイルの一覧」（スクリプト `scripts/analysis/`・結果 `data/analysis/`・読み物 `docs/`）を PR にし、`docs/knowledge/stat-findings.md` に1行1知見で追記して、はじめて「検証済み」と扱う
 
@@ -173,14 +168,14 @@ node --env-file=.env.local scripts/linear-cli.js create "タイトル" "説明"
 
 - 完了報告に「これは応急処置であり、根本的な設計は別途検討が必要」と明記する
 - 気づいた大きな設計課題は、その場で深追いせず`spawn_task`または`docs/proposal/`への記録で明示的に残す。ユーザーが後から「今すぐ大きい方をやりたい」と言えばそちらを優先する
-- 再発性・影響範囲の兆候（同じ問題が2回目以降発生している、複数箇所に影響する、車輪の再発明になりそう等）が強い場合のみ、「これは個別修正ではなく`/step1-spec`からのSDDフローで俯瞰設計すべき規模かもしれない」と一言添えて判断を仰ぐ
+- 再発性・影響範囲の兆候（同じ問題が2回目以降発生している、複数箇所に影響する、車輪の再発明になりそう等）が強い場合のみ、「これは個別修正ではなくSDDフローで俯瞰設計すべき規模かもしれない」と一言添えて判断を仰ぐ
 
 ## SDD（大規模な機能）
 
-仕様に曖昧さが残る・設計判断が重要な大規模機能は `/step1-spec` から順に SDD フローを使う（小〜中規模の Linear チケットは `/implement` で直接実装）。詳細は `docs/operation/sdd-and-codex-review.md` を参照。
+仕様に曖昧さが残る・設計判断が重要な大規模機能は、`docs/design/{slug}/` に次の順で書いてから実装する（小〜中規模の Linear チケットは直接実装）。詳細は `docs/operation/sdd-and-codex-review.md` を参照。
 
 ```
-/step1-spec {slug} [チケット番号] → /step1-screens {slug}（UI機能のみ） → /step2 {slug} → /step3 {slug} → /step4 {slug}
+spec.md → screens.md（UI機能のみ） → plan.md → tasks.md → 実装（tasks.md の未完を1つずつ）
 ```
 
 DB設計時の ER 図は DDL から作る（`verify-plan-erd` が見る）。
