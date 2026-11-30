@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3156 |
+| 読んだファイル | 3157 |
 | 読み書きのあるファイル | 340 |
 | 表の読み手（箇所） | 990 |
 | 表の書き手（箇所） | 206 |
@@ -1248,7 +1248,7 @@
   - `src/services/meetQueries2.js:119` select(helper:fetchAllByIn)
   - `src/services/meetQueries3.js:55` select [race_id, rank1, rank2, rank3, rank4, rank5, rank6]
   - `src/services/motorQueries2.js:130` select [race_id, rank1, rank2, rank3]
-  - `src/services/motorQueries2.js:358` select [race_id, race_status, rank1, rank2, rank3, rank4, rank5, rank6]
+  - `src/services/motorQueries2.js:359` select [race_id, race_status, rank1, rank2, rank3, rank4, rank5, rank6]
   - `src/services/motorQueries3.js:313` select [race_id, rank1]
   - `src/services/motorQueries5.js:53` select(helper:fetchAllByIn)
   - `src/services/motorQueries8.js:102` select(helper:fetchAllByIn)
