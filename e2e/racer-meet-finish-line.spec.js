@@ -1,5 +1,5 @@
-// 選手ページの「今節の着順」の段: 今節の前の日までの着順を走ごとに並べ、線で結ぶ（P-05、オーナー 2026-11-30）。
-// 上が1着・左が古い。遅れて届くので「今節」の段の下に置く。今日の出走のカードの文字（今節の着順 3 1 2）はそのまま
+// 選手ページの「今節の着順」: 今節の前の日までの着順を走ごとに並べ、線で結ぶ（P-05、オーナー 2026-11-30）。
+// 上が1着・左が古い。遅れて届くので「今節」の段（#3831）の中に置く。今日の出走のカードの文字（今節の着順 3 1 2）はそのまま
 import { test, expect, e2eTodayJST } from "./fixtures.js";
 import { stubRacerRuns } from "./racer-runs-fixture.js";
 
@@ -74,7 +74,7 @@ test("今節の着順を左が古い順に並べて線で結び、今日の出�
   ]);
   await expect(page.getByTestId("racer-today-meet")).toHaveText("今節の着順3 1 2");
   const section = page.getByTestId("racer-meet-finishes");
-  await expect(section.locator("h2")).toHaveText("今節の着順（住之江、昨日まで）");
+  await expect(section.locator("h3")).toHaveText("今節の着順（住之江、昨日まで）");
   const chart = section.getByTestId("racer-meet-finish-line");
   await expect(chart).toHaveAttribute("aria-label", "今節の着順（左が古い） 3 1 2");
   const circles = chart.locator("circle");
@@ -92,7 +92,7 @@ test("今節の着順を左が古い順に並べて線で結び、今日の出�
   const lines = chart.locator("polyline");
   await expect(lines).toHaveCount(1);
   expect((await lines.getAttribute("points")).split(" ")).toHaveLength(3);
-  // 「今節」の段の下で、プロフィールより下
+  // 「今節」の段の中で、プロフィールより下
   const sBox = await section.boundingBox();
   const pBox = await page.locator(".racer-profile-card").first().boundingBox();
   expect(sBox.y).toBeGreaterThan(pBox.y);
