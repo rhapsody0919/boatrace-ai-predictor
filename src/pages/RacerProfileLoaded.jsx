@@ -11,6 +11,7 @@ import RacerFrontTaking from "../components/racer/RacerFrontTaking";
 import RacerSummaryBlock from "../components/racer/RacerSummaryBlock";
 import RacerTodayRuns from "../components/racer/RacerTodayRuns";
 import RacerMeetStanding from "../components/racer/RacerMeetStanding";
+import RacerMeetFinishLine from "../components/racer/RacerMeetFinishLine";
 import { Link } from "react-router-dom";
 import DataFetchError from "../components/DataFetchError";
 import InlineFetchError from "../components/InlineFetchError";
@@ -73,6 +74,8 @@ export default function RacerProfileLoaded({
       {/* 今日走る選手だけ、今節の全員の得点率の中の位置（2026-11-30 オーナー承認のモック）。取得が遅れて届くので、
           上の帯・プロフィールの2列より下に置き、届いたときに上の並びを押し下げない（#3831 の E2E） */}
       {data.profile && <RacerMeetStanding racerId={racerId} />}
+      {/* 今節の着順を線で（P-05）。同じく遅れて届くので「今節」の段の下 */}
+      {data.profile && <RacerMeetFinishLine racerId={racerId} />}
       <div id="racer-official">
         <PeriodSection
           periodFailed={period.periodFailed}

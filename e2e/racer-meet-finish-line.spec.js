@@ -1,5 +1,5 @@
-// 選手ページの「今日の出走」の今節の着順を、走ごとの点で並べる（P-05、オーナー 2026-11-30）。
-// 左が古い・線で結ばない。値の文字のセル（今節の着順 3 1 2）はそのまま残る
+// 選手ページの「今節の着順」の段: 今節の前の日までの着順を走ごとに並べ、線で結ぶ（P-05、オーナー 2026-11-30）。
+// 上が1着・左が古い。遅れて届くので「今節」の段の下に置く。今日の出走のカードの文字（今節の着順 3 1 2）はそのまま
 import { test, expect, e2eTodayJST } from "./fixtures.js";
 import { stubRacerRuns } from "./racer-runs-fixture.js";
 
@@ -66,18 +66,20 @@ async function openRacer(page, history) {
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 375, height: 812 } });
 
-test("今節の着順を左が古い順の点で並べ、線で結ばない", async ({ page }) => {
+test("今節の着順を左が古い順に並べて線で結び、今日の出走のカードの文字はそのまま", async ({ page }) => {
   await openRacer(page, (today) => [
     { id: `${daysAgo(today, 3)}-12-04`, order: [1, 2, 4, 3, 5, 6] },
     { id: `${daysAgo(today, 2)}-12-06`, order: [4, 1, 2, 3, 5, 6] },
     { id: `${daysAgo(today, 1)}-12-03`, order: [2, 4, 1, 3, 5, 6] },
   ]);
   await expect(page.getByTestId("racer-today-meet")).toHaveText("今節の着順3 1 2");
-  const dots = page.getByTestId("racer-today-meet-dots");
-  await expect(dots).toHaveAttribute("aria-label", "今節の着順（左が古い） 3 1 2");
-  const circles = dots.locator("circle");
+  const section = page.getByTestId("racer-meet-finishes");
+  await expect(section.locator("h2")).toHaveText("今節の着順（住之江、昨日まで）");
+  const chart = section.getByTestId("racer-meet-finish-line");
+  await expect(chart).toHaveAttribute("aria-label", "今節の着順（左が古い） 3 1 2");
+  const circles = chart.locator("circle");
   await expect(circles).toHaveCount(3);
-  // 点は左から古い順（x が増える）で、着順の段（data-rank）に置く
+  // 点は左から古い順（x が増える）で、着順の段（data-rank）に置く。上ほど上の着
   const pts = await circles.evaluateAll((els) =>
     els.map((e) => ({ x: Number(e.getAttribute("cx")), y: Number(e.getAttribute("cy")), rank: e.getAttribute("data-rank") })),
   );
@@ -86,16 +88,26 @@ test("今節の着順を左が古い順の点で並べ、線で結ばない", as
   expect(pts[1].x).toBeLessThan(pts[2].x);
   expect(pts[1].y).toBeLessThan(pts[2].y);
   expect(pts[2].y).toBeLessThan(pts[0].y);
-  // 線で結ばない
-  await expect(dots.locator("polyline, path")).toHaveCount(0);
+  // 3つの点を1本の線で結ぶ
+  const lines = chart.locator("polyline");
+  await expect(lines).toHaveCount(1);
+  expect((await lines.getAttribute("points")).split(" ")).toHaveLength(3);
+  // 「今節」の段の下で、プロフィールより下
+  const sBox = await section.boundingBox();
+  const pBox = await page.locator(".racer-profile-card").first().boundingBox();
+  expect(sBox.y).toBeGreaterThan(pBox.y);
 });
 
-test("着順の無い走は記号で置く", async ({ page }) => {
+test("着順の無い走は記号で置き、そこで線を切る", async ({ page }) => {
   await openRacer(page, (today) => [
+    { id: `${daysAgo(today, 3)}-12-04`, order: [1, 2, 4, 3, 5, 6] },
     { id: `${daysAgo(today, 2)}-12-06`, order: [4, 1, 2, 3, 5, 6] },
     { id: `${daysAgo(today, 1)}-12-03`, order: [1, 2, 3, 5, 6, null], mark: "F" },
   ]);
-  const dots = page.getByTestId("racer-today-meet-dots");
-  await expect(dots.locator("circle")).toHaveCount(1);
-  await expect(dots).toContainText("F");
+  const chart = page.getByTestId("racer-meet-finish-line");
+  await expect(chart.locator("circle")).toHaveCount(2);
+  await expect(chart).toContainText("F");
+  // F の前の2走だけを結ぶ
+  await expect(chart.locator("polyline")).toHaveCount(1);
+  expect((await chart.locator("polyline").getAttribute("points")).split(" ")).toHaveLength(2);
 });
