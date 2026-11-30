@@ -3005,7 +3005,7 @@
       "empty": "No losing technique data found"
     },
     "outcome": {
-      "title": "📊 Trifecta Outcome Distribution",
+      "title": "🔢 Trifecta Outcome Distribution",
       "description": "Based on race results from the past 90 days, this analyzes trifecta outcome patterns at each venue. See at a glance which 2nd/3rd place boat-number combinations are most common for each winning boat.",
       "summary": "{{count}} races in the past 90 days",
       "summary_one": "{{count}} race in the past 90 days",

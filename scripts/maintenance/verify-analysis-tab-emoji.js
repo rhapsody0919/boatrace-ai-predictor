@@ -5,7 +5,7 @@
  * 道具を絵で探す人が取り違えないように（ファン評価 2026-11-30: 📊 が出目分布と会場×グレード分析の2つにあった）。
  * 例外: 📈 の選手調子（racer）と展示タイム推移（extrend）は、ブログ記事（public/blog/racer-form-guide.md・
  * exhibition-time-trend-guide.md）が「📈 選手調子」「📈 展示タイム推移」を文字どおり引いているので、記事を直すまで残す。
- * 例外は減らす向きだけ（増やさない）。volatilityInCaution は volatility の差し替えのラベルなので数えない。
+ * 出目分布はタブと中身の見出し（analysis.outcome.title）の絵文字もそろえる。例外は減らす向きだけ（増やさない）。volatilityInCaution は volatility の差し替えのラベルなので数えない。
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -44,7 +44,13 @@ const failures = readdirSync(dir).flatMap((lang) => {
   const json = JSON.parse(readFileSync(path.join(dir, lang, "common.json"), "utf8"));
   const tabs = json.analysisPage?.tabs;
   if (!tabs) throw new Error(`${lang}/common.json に analysisPage.tabs が無い`);
-  return sharedEmoji(tabs).map((f) => `${lang}: ${f.emoji} が ${f.keys.join("・")} で重なる`);
+  const panelTitle = json.analysis?.outcome?.title ?? "";
+  // タブで 🔢 を押した先の見出しが別の絵文字だと、重なりを無くした意味が無い（ファン評価 #3861）
+  const mismatch =
+    headEmoji(tabs.outcome ?? "") === headEmoji(panelTitle)
+      ? []
+      : [`${lang}: 出目分布のタブ（${tabs.outcome}）と見出し（${panelTitle}）の絵文字が違う`];
+  return [...sharedEmoji(tabs).map((f) => `${lang}: ${f.emoji} が ${f.keys.join("・")} で重なる`), ...mismatch];
 });
 if (failures.length > 0) {
   console.error(`NG: 分析ツールの道具の絵文字の重なり\n${failures.join("\n")}`);
