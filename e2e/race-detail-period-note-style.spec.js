@@ -88,11 +88,12 @@ test("1440pxでは範囲と回数の間に0.25emの間隔を残す", async ({ pa
   );
 });
 
-test("差を出さない理由も12pxの本文色で表示する", async ({ page }) => {
+test("前々期までだという注記は12pxの本文色で表示する", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openConditions(page, "2026-09-29-13-12");
+  // 差を外したので、差を出さない理由の注記は無く、取り込み前の注記だけ（オーナー 2026-11-29 案A）
   const notes = page.locator(".rbit-period-note");
-  await expect(notes).toHaveCount(2);
+  await expect(notes).toHaveCount(1);
   await expect(notes.first()).toHaveClass(/rbit-period-pending/);
   for (const theme of ["light", "dark"]) {
     await page.evaluate(
@@ -100,10 +101,9 @@ test("差を出さない理由も12pxの本文色で表示する", async ({ page
       theme,
     );
     await expect(notes.first()).toHaveCSS("font-size", "12px");
-    await expect(notes.nth(1)).toHaveCSS("font-size", "12px");
-    const color = await notes
-      .first()
+    const color = await page
+      .locator(".rbit-period-values")
       .evaluate((el) => getComputedStyle(el).color);
-    await expect(notes.nth(1)).toHaveCSS("color", color);
+    await expect(notes.first()).toHaveCSS("color", color);
   }
 });

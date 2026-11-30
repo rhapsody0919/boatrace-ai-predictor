@@ -2717,6 +2717,7 @@
     "periodFallbackNote": "※尚未匯入前期（{{from}}〜{{to}}）成績，因此顯示前前期",
     "periodDiffFallbackNote": "※匯入前期成績前，不顯示與出走表數值的差",
     "periodDiffFallbackNoteDate": "※匯入前期成績前，不顯示與出走表數值的差（{{date}}以後的比賽將顯示與前期的差）",
+    "periodNowTitle": "出走表數值（全國）",
     "periodWinRate": "勝率 {{value}}",
     "periodTop2Rate": "2連對率 {{value}}",
     "periodAvgSt": "平均ST {{value}}",
