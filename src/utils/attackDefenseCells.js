@@ -10,7 +10,7 @@
  *   - attackDistribution: 全期間の、選手が1着の走の決まり手の内訳（分母は勝ち数）。勝ち5未満は全国の既定の分布
  *   - defenseDistribution: 全期間の、1着でない走の勝者の決まり手の内訳（分母は負け数）
  *   - wakuRaceCounts: 枠番別の出走数・勝数（直近365日、BOA-824）
- * セルの回数は「内訳の割合 × 直近365日の勝ち（負け）数」を丸めたもの。分母は直近365日の出走数。
+ * セルの回数は「直近365日の勝ち（負け）数」を内訳の割合で最大剰余法で配ったもの（和が勝ち・負け数とそろう。帯と同じ）。分母は直近365日の出走数。
  *
  * Node からも読むため、import は拡張子付き。
  */
@@ -63,16 +63,6 @@ function calcCount(dist, technique, base) {
   return Math.round(rate * base);
 }
 
-function calcCompositeCount(dist, keys, base) {
-  if (!dist || !base) return null;
-  let sum = 0;
-  for (const k of keys) {
-    const rate = dist[k];
-    if (rate != null) sum += rate;
-  }
-  return Math.round(sum * base);
-}
-
 /** 全枠番合計勝利数（直近365日）。2未満は全国平均、2〜4は参考の表示 */
 export function getTotalWins(stats) {
   const counts = stats.wakuRaceCounts;
@@ -122,23 +112,18 @@ export function isDefaultAttackDistribution(dist) {
 const toFraction = (count, total) =>
   count != null ? `${count}/${total}` : "-";
 
-/** 通常のセルの「回数/分母」。1号艇の逃げは攻め、1号艇のそれ以外は負け数が分母の守り、他の艇は攻め */
+/** 通常のセルの「回数/分母」。1号艇の逃げは攻め、1号艇のそれ以外は負け数が分母の守り、他の艇は攻め。回数は帯と同じ最大剰余法（bandSegments） */
 function cellFraction(row, waku, stats, wakuStr, wins, total) {
+  const attack = stats.attackDistribution?.[wakuStr];
   if (waku === 1 && row.key === "nige") {
-    const dist = stats.attackDistribution?.[wakuStr];
-    return toFraction(calcCount(dist, "nige", wins), total);
+    return toFraction(calcCount(attack, "nige", wins), total);
   }
   // 防御: 負けた回数が分母
   const defense = waku === 1;
   const base = defense ? total - wins : wins;
-  const dist = (
-    defense ? stats.defenseDistribution : stats.attackDistribution
-  )?.[wakuStr];
-  if (!dist || !base) return `0/${total}`;
-  const count = row.composite
-    ? calcCompositeCount(dist, row.composite, base)
-    : calcCount(dist, row.key, base);
-  return toFraction(count, total);
+  const dist = defense ? stats.defenseDistribution?.[wakuStr] : attack;
+  const seg = bandSegments(dist, base).find((x) => x.key === row.key);
+  return `${seg?.count ?? 0}/${total}`;
 }
 
 /**
@@ -161,6 +146,15 @@ export function getCellValue(row, waku, stats, wakuStr, wins, total) {
     return { type: "default", value: `${Math.round(rate * 100)}%` };
   }
 
+  // 攻めの分布が全国の既定（全期間の1着5未満で集計が差し替えた物）なら、攻めのセル（1号艇の逃げ・2〜6号艇）は回数を出さない（帯の few と同じ。
+  // 全国の%は1着のうちの割合で「/出走」と物差しが違う）。1着0の「0/N」と1号艇の守り（本人の負けの実データ）は出す
+  const attackCell = waku !== 1 || row.key === "nige";
+  if (
+    attackCell &&
+    wins > 0 &&
+    isDefaultAttackDistribution(stats.attackDistribution)
+  )
+    return "-";
   const val = cellFraction(row, waku, stats, wakuStr, wins, total);
   return isReference ? { type: "reference", value: val } : val;
 }
@@ -188,7 +182,7 @@ export function attackDefenseColumn(stats) {
 // 帯（案B、G4 T-28）の区間の並び。公式の決まり手の順（逃げ・差し・まくり・まくり差し・抜き・恵まれ。逃げは1号艇の1着の側に置く）
 export const BAND_KEYS = ["sashi", "makuri", "makurizashi", "other"];
 
-// 帯の区間。1号艇は負け数、2〜6号艇は勝ち数を最大剰余法で配り、和を元にそろえる（表のセルとは1以内でずれうる。余りが同じなら BAND_KEYS の順）
+// 帯と表のセルの区間。1号艇は負け数、2〜6号艇は勝ち数を最大剰余法で配り、和を元にそろえる（余りが同じなら BAND_KEYS の順）
 function bandSegments(dist, base) {
   const rates = BAND_KEYS.map((key) => {
     const row = TECHNIQUE_ROWS.find((r) => r.key === key);
