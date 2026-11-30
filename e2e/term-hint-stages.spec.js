@@ -12,6 +12,8 @@ for (const width of [375, 1440]) {
     const table = page.locator(".drt-table").first();
     const official = table
       .locator("tbody tr")
+      // 勝率・当地・2連率にも出所の札「公式」が付いた（#3925）ので、名で平均ST の行に絞る
+      .filter({ has: page.locator(".drt-label-full", { hasText: /^平均ST$/ }) })
       .filter({ has: page.locator(".drt-label-note", { hasText: "公式" }) })
       .first();
     await expect(official).toBeVisible({ timeout: 30000 });
