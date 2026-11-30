@@ -435,7 +435,8 @@ export const SCRAPE_JOBS = Object.freeze({
   },
 
   // 段1 オリジナル展示（bc_oriten）の過去分（2024-03-11〜前日。docs/design/past-data-backfill/oriten-backfill.md、ADR-0101 の追記 2026-11-29）。
-  // cron（vercel.json に人が足す）は15分ごとの JST 23:00〜05:45、ジョブの中で 23:00〜05:30 だけ動く。1夜1000件・1起動60件。
+  // cron（vercel.json に人が足す）は5分ごとの JST 23:00〜05:55、ジョブの中で 23:00〜05:30 だけ動く。1夜の上限は段（1000→3000→6000→
+  // 窓で取れるだけ）、1起動100件・始めから240秒で新しい1件を始めない。leaseSec ≥ maxDurationSec を保つ（下回ると起動が重なり速さが2倍）。
   // 死活は日をまたぐ稼働時間を持てないので 23:00〜23:59 だけを見る（昼に誤って鳴らさない）。実装: scripts/lib/boatcast/oritenBackfillJob.js
   boatcast_oriten_backfill: { kind: "continuous", fetchPaths: ["/txt/{jo}/bc_oriten_{YYYYMMDD}_{jo}_{RR}.txt"], leaseSec: 300, maxDurationSec: 300, hosts: ["race.boatcast.jp"], activeHoursJst: { start: "23:00", end: "23:59" } },
 

@@ -20,6 +20,9 @@ export const V0_POLICY = Object.freeze({
   passRate: 0.99, // 目安（根拠なし）
   kbDays: ["11", "25"],
   maxMismatches: 20,
+  // V0 は live の段を使わず、段を入れる前の値（1起動60件・1夜1000件）のまま（審査 2026-11-30）
+  perRunLimit: 60,
+  nightlyCap: 1000,
 });
 
 const addDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
@@ -125,7 +128,7 @@ export async function runV0(env, helpers) {
     if (env.ctx.shouldStop() || v0.phase === "done") return count;
     const batch = await nextBatch(env, v0);
     if (!batch) return count;
-    const budget = Math.min(P.perRunLimit - count.tried, P.nightlyCap - v0.night.n);
+    const budget = Math.min(V0_POLICY.perRunLimit - count.tried, V0_POLICY.nightlyCap - v0.night.n);
     if (batch.items.length > budget) return count;
     const stop = await runBatch(env, v0, batch, helpers, count);
     if (stop) return { ...count, ...stop };

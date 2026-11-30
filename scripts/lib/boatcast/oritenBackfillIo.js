@@ -12,12 +12,11 @@ const must = (label, { data, error, count }) => {
 };
 
 /** 今夜（nightStart 以降）に試した台帳の行の数 */
-export async function countTriedSince(client, nightStart) {
-  return must(
-    "backfill_progress の今夜の数の読み取りに失敗しました",
-    await client.from("backfill_progress").select("unit_id", { count: "exact", head: true })
-      .eq("source", SOURCE).gte("last_attempt_at", nightStart),
-  );
+export async function countTriedSince(client, nightStart, until = null) {
+  let q = client.from("backfill_progress").select("unit_id", { count: "exact", head: true })
+    .eq("source", SOURCE).gte("last_attempt_at", nightStart);
+  if (until) q = q.lt("last_attempt_at", until);
+  return must("backfill_progress の夜の数の読み取りに失敗しました", await q);
 }
 
 /** 前の夜までに 403 で retry になった物（古い日から） */
