@@ -70,20 +70,21 @@ test.use({ viewport: { width: 375, height: 812 } });
 test("今節の走に今日の結果の出た走も入れ、着の無い走は公式の記号のまま（今日の F を返還にしない）", () => {
   const venueRuns = [
     { date: "2026-12-01", raceNo: 2, finishRank: 3, finishMark: null },
+    { date: "2026-11-30", raceNo: 11, finishRank: null, finishMark: null },
     { date: "2026-11-30", raceNo: 9, finishRank: null, finishMark: "転" },
     { date: "2026-11-30", raceNo: 3, finishRank: null, finishMark: "F" },
     { date: "2026-11-29", raceNo: 8, finishRank: 1, finishMark: null },
     { date: "2026-11-28", raceNo: 4, finishRank: 2, finishMark: null },
     { date: "2026-11-20", raceNo: 1, finishRank: 6, finishMark: null },
   ];
-  // 線: 今日（11/30）の F・転もそのまま入る。今日より後の行・節の外（間が2日を超える）は入らない
+  // 線: 今日（11/30）の F・転もそのまま入る。今日の着も記号もまだ無い走（11R）・今日より後の行・節の外（間が2日を超える）は入らない
   expect(meetFinishRuns(venueRuns, "2026-11-30", { includeToday: true }).map((r) => `${r.date.slice(8)}:${r.raceNo}R:${r.finish}`)).toEqual([
     "28:4R:2", "29:8R:1", "30:3R:F", "30:9R:転",
   ]);
   // 今日の出走のカードの文字は今までどおり前の日まで
   expect(meetFinishes(venueRuns, "2026-11-30")).toEqual(["2", "1"]);
   // 初日でも今日の済んだ走だけで出す。走が無ければ null（段を出さない）
-  expect(meetFinishRuns(venueRuns.slice(1, 3), "2026-11-30", { includeToday: true })).toHaveLength(2);
+  expect(meetFinishRuns(venueRuns.slice(1, 4), "2026-11-30", { includeToday: true })).toHaveLength(2);
   expect(meetFinishRuns([], "2026-11-30", { includeToday: true })).toBeNull();
 });
 
@@ -108,5 +109,5 @@ test("横軸の下に走ごとの R を点の真下に、日を同じ日の走�
   // 2日目の札は、その日の2走（6R・11R）の真ん中
   const dayX = await xs(axis.locator('[data-axis="day"]'));
   expect(dayX[1]).toBeCloseTo((pointX[1] + pointX[2]) / 2, 5);
-  await expect(page.getByTestId("racer-meet-finishes")).toContainText("下の段はレース番号と日");
+  await expect(page.getByTestId("racer-meet-finishes")).toContainText("いちばん下はレース番号と日");
 });

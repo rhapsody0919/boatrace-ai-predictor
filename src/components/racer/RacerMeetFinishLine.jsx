@@ -87,7 +87,7 @@ export default function RacerMeetFinishLine({ finishes, venueName }) {
       ) : (
         <>
           <FinishLine runs={finishes} />
-          <p style={S.note}>上ほど上の着。左が古い。下の段はレース番号と日</p>
+          <p style={S.note}>上ほど上の着。左が古い。6着の下は着の無い走（F 等）、いちばん下はレース番号と日</p>
         </>
       )}
     </div>

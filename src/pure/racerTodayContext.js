@@ -62,6 +62,8 @@ export function meetFinishRuns(venueRuns, today, { includeToday = false } = {}) 
     if (run.date > today || (!includeToday && run.date === today)) continue;
     if (dayDiff(prev, run.date) > 2) break;
     const finish = run.finishRank != null ? String(run.finishRank) : (run.finishMark ?? "-");
+    // 今日の走で着も着欄の記号もまだ無い走（記号は着順より20〜30分遅れて載る）は「-」にせず置かない
+    if (run.date === today && finish === "-") continue;
     picked.push({ date: run.date, raceNo: run.raceNo, finish });
     prev = run.date;
   }
