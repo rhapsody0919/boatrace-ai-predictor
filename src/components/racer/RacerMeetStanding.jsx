@@ -14,8 +14,11 @@ import { getTodayJST } from "../../utils/dateUtils";
 import InlineFetchError from "../InlineFetchError";
 import "./RacerMeetStanding.css";
 
-async function loadStanding(racerId) {
+// 2段で取る。今日の走が分かった時点で段の枠（高さを取った空の段）を出し、節の得点が届いたら中身を入れる。
+// 遅れて届く段が上から差し込まれると、目次で飛んだ先や読んでいる所が押し下がるため（#3831 の E2E）
+async function loadStanding(racerId, onRuns) {
   const runs = await getRacerTodayRuns(racerId, getTodayJST());
+  onRuns(runs.length > 0);
   if (runs.length === 0) return null;
   const baseRaceId = baseRaceIdOf(runs);
   const { venueCode } = parseRaceId(runs[0].raceId);
@@ -35,11 +38,12 @@ function useStanding(racerId) {
   const key = `${racerId}:${reloadKey}`;
   useEffect(() => {
     let cancelled = false;
-    loadStanding(racerId)
-      .then((data) => !cancelled && setLoad({ key, data }))
+    const set = (v) => !cancelled && setLoad({ key, ...v });
+    loadStanding(racerId, (pending) => set({ pending }))
+      .then((data) => set({ data }))
       .catch((err) => {
         console.error("今節の順位の取得エラー:", err?.message ?? String(err));
-        if (!cancelled) setLoad({ key, failed: true });
+        set({ failed: true });
       });
     return () => {
       cancelled = true;
@@ -149,6 +153,7 @@ export default function RacerMeetStanding({ racerId }) {
   const { load, retry } = useStanding(racerId);
   const [activeFor, setActiveFor] = useState(null);
   if (!load) return null;
+  if (load.pending) return <section className="racer-meet-standing" aria-label="今節" aria-busy="true" />;
   if (load.failed) {
     return (
       <section className="racer-meet-standing" aria-label="今節">

@@ -43,42 +43,15 @@ const round2 = (v) => Math.round(v * 100) / 100;
 export function racerMeetStandingOf(rawBoard, racerId, raceId) {
   if (!rawBoard) return null;
   const { board, goal } = viewOf(rawBoard, String(racerId));
-  const bars = buildMeetRanking(board)
-    .filter((r) => !r.withdrawn)
-    .map(({ racerId: id, playerName, rank, rate, runs, points }) => ({
-      racerId: String(id),
-      playerName,
-      rank,
-      rate,
-      runs,
-      points,
-    }));
-  const found = bars.findIndex((b) => b.racerId === String(racerId));
-  if (found < 0) return null;
-  // 同率の中の並びは取り込みの順で、選考の順ではない。本人の棒は同率の塊の先頭に置き、棒の位置を順位にそろえる
-  const meIndex = bars.findIndex((b) => b.rank === bars[found].rank);
-  bars.splice(meIndex, 0, ...bars.splice(found, 1));
-  const seriesIds = board.seriesRacerIds ? new Set(board.seriesRacerIds.map(String)) : null;
-  const slots =
-    board.semifinalSlots ??
-    (seriesIds ? SEMIFINAL_SPLIT_DEFAULT_SLOTS : SEMIFINAL_DEFAULT_SLOTS);
-  const notYetStarted = (board.notYetStartedRacerIds ?? []).filter(
-    (id) => !seriesIds || seriesIds.has(String(id)),
-  ).length;
-  const prelimEnd = board.prelimEndRaceId ?? null;
-  // 架空の {日}-{会場}-99（今日の走が全部終わった）が予選の最終日以降なら、その日の予選は締まっている
-  const pastPrelimDay = Boolean(prelimEnd) && raceId.endsWith("-99") && raceId.slice(0, 10) >= prelimEnd.slice(0, 10);
-  const prelimOver = pastPrelimDay || !countsForSeriesScore(board.currentStage ?? null, raceId, prelimEnd);
-  const border =
-    (prelimOver || notYetStarted === 0) && bars.length >= slots
-      ? bars[slots - 1].rate
-      : null;
+  const ranked = barsOf(board, String(racerId));
+  if (!ranked) return null;
+  const { bars, meIndex } = ranked;
+  const slots = slotsOf(board);
+  const prelimOver = prelimOverOf(board, raceId);
+  const border = (prelimOver || notYetStartedOf(board) === 0) && bars.length >= slots ? bars[slots - 1].rate : null;
   const me = bars[meIndex];
-  // 準優の線が同率で割れているか（節のページの borderTieOf と同じ数え方。src/utils は読めないので写す）
-  const tieRank = border === null ? null : bars[slots - 1].rank;
-  const tied = bars.filter((b) => b.rank === tieRank).length;
-  const seats = slots - (tieRank - 1);
   const remaining = board.remainingPrelimRunsByRacer?.[me.racerId] ?? null;
+  const maxPoints = board.remainingPrelimMaxPointsByRacer?.[me.racerId] ?? null;
   return {
     bars,
     meIndex,
@@ -88,14 +61,47 @@ export function racerMeetStandingOf(rawBoard, racerId, raceId) {
     // 棒の高さの上限。予選の配点の1着は10点だが、ドリーム戦（12点）等で10を超える得点率がありうる
     yMax: Math.max(10, Math.ceil(bars[0].rate)),
     remaining,
-    tie: tieRank !== null && tied > seats ? { rank: tieRank, tied, seats } : null,
+    tie: border === null ? null : tieOf(bars, slots),
     // 今の目安のままなら、残りの予選で要る点（公式の「必要得点」と同じ式）
-    needed: prelimOver
-      ? null
-      : (pointsNeededForBorder(me, border, remaining, board.remainingPrelimMaxPointsByRacer?.[me.racerId] ?? null)?.needed ?? null),
+    needed: prelimOver ? null : (pointsNeededForBorder(me, border, remaining, maxPoints)?.needed ?? null),
     prelimOver,
     goal,
   };
+}
+
+// 順位の対象の棒（高い順）と本人の位置。同率の中の並びは取り込みの順で選考の順ではないので、本人の棒は同率の塊の先頭に置く
+function barsOf(board, racerId) {
+  const bars = buildMeetRanking(board)
+    .filter((r) => !r.withdrawn)
+    .map(({ racerId: id, playerName, rank, rate, runs, points }) => ({ racerId: String(id), playerName, rank, rate, runs, points }));
+  const found = bars.findIndex((b) => b.racerId === racerId);
+  if (found < 0) return null;
+  const meIndex = bars.findIndex((b) => b.rank === bars[found].rank);
+  bars.splice(meIndex, 0, ...bars.splice(found, 1));
+  return { bars, meIndex };
+}
+
+const seriesIdsOf = (board) => (board.seriesRacerIds ? new Set(board.seriesRacerIds.map(String)) : null);
+const slotsOf = (board) =>
+  board.semifinalSlots ?? (board.seriesRacerIds ? SEMIFINAL_SPLIT_DEFAULT_SLOTS : SEMIFINAL_DEFAULT_SLOTS);
+function notYetStartedOf(board) {
+  const ids = seriesIdsOf(board);
+  return (board.notYetStartedRacerIds ?? []).filter((id) => !ids || ids.has(String(id))).length;
+}
+
+// 予選の後か。架空の {日}-{会場}-99（今日の走が全部終わった）が予選の最終日以降なら、その日の予選は締まっている
+function prelimOverOf(board, raceId) {
+  const end = board.prelimEndRaceId ?? null;
+  if (end && raceId.endsWith("-99") && raceId.slice(0, 10) >= end.slice(0, 10)) return true;
+  return !countsForSeriesScore(board.currentStage ?? null, raceId, end);
+}
+
+// 準優の線が同率で割れているか（節のページの borderTieOf と同じ数え方。src/utils は読めないので写す）
+function tieOf(bars, slots) {
+  const rank = bars[slots - 1].rank;
+  const tied = bars.filter((b) => b.rank === rank).length;
+  const seats = slots - (rank - 1);
+  return tied > seats ? { rank, tied, seats } : null;
 }
 
 /** 図の横の位置（0〜1）に一番近い棒の番号。指でなぞったときに使う */
