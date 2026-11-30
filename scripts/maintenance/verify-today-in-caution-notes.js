@@ -8,12 +8,14 @@
  *   - racesTotal は当日の全レース数、counted は写した数。through・basePct は Map の値
  *   - Map が空（予測より先に生成が走った日）でも落ちず、counted 0・through null
  *   - 読み手: キーが無い（過去日）・版が違うなら null。版が合うのに形が不正なら RangeError（「データなし」にしない）
+ *   - 画面の形: 会場ごとの段のレース数（会場コード順）と、崩れやすい・堅めのレース（締切の早い順、同じ時刻は会場コード順）
  */
 import assert from "node:assert/strict";
 import { buildDayRow } from "../lib/morningDigestSummary.js";
 import {
   IN_CAUTION_NOTES_VERSION,
   readInCautionNotes,
+  summarizeInCautionNotes,
 } from "../../src/pure/todayInCautionNotes.js";
 
 const races = [
@@ -83,5 +85,26 @@ const broken = [
   { ...notes, races: "x" },
 ];
 for (const b of broken) assert.throws(() => readInCautionNotes({ inCaution: b }), RangeError);
+
+// 画面の形
+const many = {
+  ...notes,
+  racesTotal: 5,
+  counted: 5,
+  races: [
+    { ...notes.races[0], race_id: "a", venue_code: 9, start_time: "12:00:00", level: "high" },
+    { ...notes.races[0], race_id: "b", venue_code: 2, start_time: "12:00:00", level: "high" },
+    { ...notes.races[0], race_id: "c", venue_code: 2, start_time: "10:00:00", level: "high" },
+    { ...notes.races[0], race_id: "d", venue_code: 9, start_time: "09:00:00", level: "low" },
+    { ...notes.races[0], race_id: "e", venue_code: 9, start_time: "08:00:00", level: "mid" },
+  ],
+};
+const sum = summarizeInCautionNotes(readInCautionNotes({ inCaution: many }));
+assert.deepEqual(sum.venues, [
+  { venueCode: 2, high: 2, mid: 0, low: 0 },
+  { venueCode: 9, high: 1, mid: 1, low: 1 },
+]);
+assert.deepEqual(sum.high.map((r) => r.race_id), ["c", "b", "a"]);
+assert.deepEqual(sum.low.map((r) => r.race_id), ["d"]);
 
 console.log("verify-today-in-caution-notes: OK");

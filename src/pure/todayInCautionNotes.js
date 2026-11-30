@@ -98,3 +98,26 @@ export function readInCautionNotes(notes) {
   if (bad !== undefined) fail("レース", bad);
   return Object.freeze({ ...ic, races: Object.freeze(ic.races.map((r) => Object.freeze({ ...r }))) });
 }
+
+const byStartTime = (a, b) =>
+  String(a.start_time ?? "99").localeCompare(String(b.start_time ?? "99")) ||
+  a.venue_code - b.venue_code;
+
+/**
+ * /today の欄の形: 会場ごとの段のレース数（会場コード順）と、崩れやすい・堅めのレース（締切の早い順）。
+ * @param {ReturnType<typeof readInCautionNotes>} ic readInCautionNotes の戻り（null でない）
+ */
+export function summarizeInCautionNotes(ic) {
+  const byVenue = new Map();
+  for (const r of ic.races) {
+    const v = byVenue.get(r.venue_code) ?? { venueCode: r.venue_code, high: 0, mid: 0, low: 0 };
+    v[r.level] += 1;
+    byVenue.set(r.venue_code, v);
+  }
+  const ofLevel = (level) => ic.races.filter((r) => r.level === level).sort(byStartTime);
+  return {
+    venues: [...byVenue.values()].sort((a, b) => a.venueCode - b.venueCode),
+    high: ofLevel("high"),
+    low: ofLevel("low"),
+  };
+}
