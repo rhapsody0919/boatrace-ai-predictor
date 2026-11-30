@@ -10,16 +10,12 @@ const pct = (k, n) => (n ? Math.round((k / n) * 100) : 0);
  * ガイドの5段。各段1文（40字以内、D-32）。展示前は④を出し分ける。光らせる場所は data-guide の名前
  * @param {object} C 文言（src/data/thinkingAssistCopy.js の ASSIST_COPY）
  * @param {Record<string, number>} ATTACK_BOAT 形ごとの攻める艇（src/utils/analogyScenario.js）
- * @param {{post: boolean, rough: object|null, hintTop: object|null}} ctx
+ * @param {{post: boolean, hintTop: object|null}} ctx
  * @returns {Array<{lens: string, target: string, step: string, q: string, sub: string, at: "top"|"bottom"}>}
  */
-export function guideStepsWith(C, ATTACK_BOAT, { post, rough, hintTop }) {
-  const b1 = rough?.b1?.verdict;
-  const m = rough?.manshu?.verdict;
-  const roughSub =
-    b1 && m
-      ? C.guideRoughSub(C.guideVerdictWord[b1], C.guideVerdictWord[m])
-      : C.guideRoughSubNone;
+export function guideStepsWith(C, ATTACK_BOAT, { post, hintTop }) {
+  // 段①は「高め・低め・はっきりしない」の判定語を出さない（堅い？荒れる？の札を外した #3731 にそろえる。plan.md §14、G1 束5）
+  const roughSub = C.guideRoughSubNone;
   const flowSub = hintTop
     ? C.guideFlowSub(
         C.formNames[hintTop.form],
