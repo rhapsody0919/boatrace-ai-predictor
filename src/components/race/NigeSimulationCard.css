@@ -54,11 +54,15 @@
   gap: var(--spacing-1);
 }
 
+/* 2着の進入コース。艇の色でなく色の無い枠の数字（決まり7、G1 束2） */
 .nsc-course {
   flex-shrink: 0;
   width: 22px;
   height: 22px;
   border-radius: var(--radius-sm);
+  border: var(--border-width-1) solid var(--border-hairline);
+  background: var(--surface-card);
+  color: var(--text-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -79,12 +79,14 @@ button.rrb-item {
   color: var(--text-primary);
 }
 
+/* 進入コースは艇の色でなく色の無い枠の升（決まり7、G1 束2）。縁で、真下の着順の数字と分ける */
 .rrb-course {
   width: 100%;
   text-align: center;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: var(--radius-sm);
   background: var(--surface-card);
   color: var(--text-secondary);
 }

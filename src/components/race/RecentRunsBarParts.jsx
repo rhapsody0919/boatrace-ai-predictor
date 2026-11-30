@@ -2,7 +2,6 @@
  * RecentRunsBarParts - RecentRunsBar の 1 走タイルと詳細行（RecentRunsBar.jsx から移しただけ）
  */
 import { useTranslation } from "react-i18next";
-import { BOAT_COLORS } from "../../utils/colors";
 import { finishPositionOf } from "../../pure/basicInfoStats.js";
 import { finishMarkKeyOf } from "../../utils/prevResult";
 import { GRADE_LABELS } from "./raceGradeLabels";
@@ -54,8 +53,8 @@ export function RecentRunsRankCell({ r, className, ...rest }) {
 export function RecentRunsTile({ r, isSelected, onSelect }) {
   const { t } = useTranslation();
   const rank = finishPositionOf(r);
+  // 進入コースは艇の色で塗らない（1コース＝1号艇とは限らない。決まり7、G1 束2）
   const course = r.actualCourse ?? null;
-  const color = course ? BOAT_COLORS[course] || {} : {};
   return (
     <button
       type="button"
@@ -65,12 +64,7 @@ export function RecentRunsTile({ r, isSelected, onSelect }) {
       onClick={() => onSelect(r.raceId)}
     >
       <span className="rrb-date">{monthDay(r.raceId)}</span>
-      <span
-        className="rrb-course"
-        style={course ? { background: color.bg, color: color.text } : undefined}
-      >
-        {course ?? "—"}
-      </span>
+      <span className="rrb-course">{course ?? "—"}</span>
       <span className={`rrb-rank ${rankClass(rank)}`}>
         {rank ?? finishLabelOf(t, r)}
       </span>
