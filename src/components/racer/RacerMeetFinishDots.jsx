@@ -4,9 +4,9 @@
  * 着順の無い走（F・欠場等）は6着の下の段に記号で置く。値の文字（「3 1 2」）は上のセルが持つ
  * 1PR 5ファイルの線に収めるため CSS ファイルを足さず、色は design-tokens の変数で書く
  */
-const ROW = 10;
+const ROW = 11;
 const TOP = 6;
-const LEFT = 26;
+const LEFT = 30;
 const WIDTH = 300;
 
 const yOf = (rank) => TOP + (rank - 1) * ROW;
@@ -27,7 +27,7 @@ export default function RacerMeetFinishDots({ finishes }) {
       data-testid="racer-today-meet-dots"
     >
       {[1, 6].map((r) => (
-        <text key={r} x="0" y={yOf(r) + 3.5} fontSize="9" fill="var(--text-secondary)">
+        <text key={r} x="0" y={yOf(r) + 4} fontSize="11" fill="var(--text-secondary)">
           {r}着
         </text>
       ))}
@@ -38,7 +38,7 @@ export default function RacerMeetFinishDots({ finishes }) {
         /^[1-6]$/.test(f) ? (
           <circle key={i} cx={xOf(i)} cy={yOf(Number(f))} r="4" fill="var(--text-primary)" data-rank={f} />
         ) : (
-          <text key={i} x={xOf(i)} y={yOf(7) + 3.5} fontSize="9" textAnchor="middle" fill="var(--text-primary)">
+          <text key={i} x={xOf(i)} y={yOf(7) + 4} fontSize="11" textAnchor="middle" fill="var(--text-primary)">
             {f}
           </text>
         ),
