@@ -8,8 +8,8 @@
 import InlineFetchError from "../InlineFetchError";
 
 const W = 300;
-const H = 96;
-const ROW = 12;
+const H = 108;
+const ROW = 15;
 const TOP = 8;
 const LEFT = 32;
 const S = {
