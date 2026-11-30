@@ -211,6 +211,16 @@ function buildLegendFlags(f) {
   };
 }
 
+// 準優の目安（ボーダーの得点率）だけを、今節タブの表と同じ決め方で返す（思考アシストの R-205 が使う）。
+// 予選が締まった後・まだ全員が1走していない間は、今節タブと同じく出さない（null）
+export function meetBorderOf(board, raceId) {
+  const stageModel = buildStageModel(board, raceId);
+  const rk = buildRankingModel(board, []);
+  const series = buildSeriesModel(board, rk.ranking, rk.rankedOnly, stageModel.slots);
+  const { showBorderBadge } = buildBorderFlags({ isCancelled: false, ...stageModel, ...series, mine: null });
+  return showBorderBadge ? series.border : null;
+}
+
 // 節の取得結果（board）と選んだ選手の履歴（records）から、画面の各部品が使う値を作る
 export function buildMeetModel(args) {
   const { board, sortedPlayers, selectedPlayer, raceId, t } = args;
