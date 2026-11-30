@@ -111,7 +111,7 @@
   scroll-margin-top: 80px;
 }
 
-/* 期間と母数（表の上の1行）。要約2行と同じ期間の文字列 */
+/* 母数（表の上の1行）。日付の範囲は見出しの「?」の中（集計期間の案B） */
 .venue-characteristics-period {
   margin: 0 0 var(--spacing-3) 0;
   font-size: var(--font-size-sm);

@@ -1,5 +1,7 @@
 # スクレイピング（データ取得）全ジョブの一覧と時系列図
 
+<!-- inventory: what=データ取得の全ジョブと時系列; key=ジョブ（表の行）; as-of=2026-09-19 -->
+
 対応: Linear [BOA-343](https://linear.app/boat-ai/issue/BOA-343)（取得元・間隔の一覧化と図示）/ 入力先: 統合spec（WS3、[orchestration.md](./orchestration.md)）/ 前提: [ADR-0056](../../adr/0056-new-scraping-execution-placement-principle.md)（T1〜T5の分類）・[ADR-0066](../../adr/0066-scraping-execution-consolidation-to-vercel.md)・[完了の定義](../../../.claude/rules/data-acquisition.md)
 
 ## 1. この資料の範囲と調べ方

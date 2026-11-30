@@ -4,6 +4,8 @@ import RacerGradeBadge from "../racer/RacerGradeBadge";
 import TrendLineChart from "./TrendLineChart";
 import InlineFetchError from "../InlineFetchError";
 import { getTodayJST } from "../../utils/dateUtils";
+import { formatGenerationDate } from "../../utils/motorGeneration";
+import TermHintButton from "../race/TermHintButton";
 import { translatePartName } from "../race/raceIndicators";
 
 export function ChampionshipHistorySection({ championshipHistory }) {
@@ -124,13 +126,21 @@ export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, em
   );
 }
 
-export function UsageHistorySection({ usageHistory, usageHistoryChartData, emptyKey }) {
+// 集計期間は見出しの短い札（入れ替え後）、日付の範囲と読み方は「?」（plan.md §14 の案B、オーナー 2026-11-30）
+export function UsageHistorySection({ usageHistory, usageHistoryChartData, emptyKey, generationStart = null }) {
   const { t } = useTranslation();
+  // 節が無いとき（過去のレースでその時点より後の入れ替え日しか引けない等）は、期間の行を出さない
+  const period = generationStart && usageHistory?.length > 0
+    ? t("analysis.motor.usageHistoryPeriod", { date: formatGenerationDate(generationStart) })
+    : undefined;
   return (
     <>
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.usageHistoryHeading")}
-      </h3>
+      <div className="usage-history-head">
+        <h3 className="selected-motor-heading">
+          {t("analysis.motor.usageHistoryHeadingSinceChange")}
+        </h3>
+        <TermHintButton termKey="motorUsageHistory" period={period} />
+      </div>
       {usageHistoryChartData.length > 1 && (
         <TrendLineChart
           data={usageHistoryChartData}
@@ -203,12 +213,6 @@ export function UsageHistorySection({ usageHistory, usageHistoryChartData, empty
           {t(emptyKey("analysis.motor.usageHistoryEmpty"))}
         </div>
       )}
-      <p className="table-note">
-        {t("analysis.motor.usageHistoryNote")}
-        {/* グラフの向きの説明は、グラフが出ているとき（2節以上）だけ（BOA-557） */}
-        {usageHistoryChartData.length > 1 &&
-          ` ${t("analysis.motor.usageHistoryChartNote")}`}
-      </p>
     </>
   );
 }

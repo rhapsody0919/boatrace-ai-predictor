@@ -1,3 +1,4 @@
+import TermHintButton from "./TermHintButton.jsx";
 import { BOAT_COLORS } from "../../utils/colors";
 import { isRaceBeforeTodayJST } from "../../utils/dateUtils";
 import { translateTechnique } from "./raceIndicators";
@@ -93,7 +94,13 @@ export function TechniqueCard({ t, techniqueStats, distribution, asOf }) {
     <div className="rwit-card">
       <h3 className="rwit-card-title">{t("wakuInfo.kimariteTitle")}</h3>
       {asOf && (
-        <p className="rwit-as-of">{t("wakuInfo.venueStatsAsOfToday", asOf)}</p>
+        <p className="rwit-as-of">
+          {t("wakuInfo.venueStatsLatestNote")}
+          <TermHintButton
+            termKey="wakuVenueStats"
+            period={t("wakuInfo.venueStatsPeriod", asOf)}
+          />
+        </p>
       )}
       {/* 割合の母数（1着の決まり手が付いたレースの数）を出す（plan.md §14、G1 束3） */}
       {distribution.length > 0 && (

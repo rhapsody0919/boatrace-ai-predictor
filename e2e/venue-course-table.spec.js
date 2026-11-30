@@ -92,9 +92,13 @@ for (const viewport of VIEWPORTS) {
         // 節の中に期間の日付と母数
         const v = S.venues[venue];
         const to = S.to.replaceAll("-", "/");
+        // 表の上の行は母数だけ。日付の範囲は見出しの「?」の頭の集計期間の行（集計期間の案B、2026-11-30）
         const period = section.getByTestId("venue-course-period");
-        await expect(period).toContainText(S.from.replaceAll("-", "/"));
-        await expect(period).toContainText(to);
+        await section.locator("h2 .term-hint__button").click();
+        const hint = page.locator(".term-hint__popover");
+        await expect(hint).toContainText(S.from.replaceAll("-", "/"));
+        await expect(hint).toContainText(to);
+        await section.locator("h2 .term-hint__button").click();
         await expect(period).toContainText(
           `${v.courseRaces.toLocaleString("en-US")}レース`,
         );
