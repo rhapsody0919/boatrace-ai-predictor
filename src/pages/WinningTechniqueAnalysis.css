@@ -170,7 +170,7 @@
     border: 0;
     border-radius: 0;
     background: var(--surface-page);
-    padding: 0.5rem 1rem 1.5rem;
+    padding: 0.25rem 1rem 0.75rem;
     animation: analysis-nav-sheet-in 200ms ease-out;
   }
 
@@ -212,30 +212,36 @@
 
   .analysis-group-row {
     display: block;
-    padding: 0.25rem 0;
+    padding: 0.125rem 0 0.25rem;
     border-top: 0;
   }
 
+  /* 一覧の中の分類名は見出し。押せば最初の道具へ移るが、同じ道具がすぐ下にあるので低くして縦を詰める */
   .analysis-group-chip {
+    min-height: 30px;
     font-size: 0.8rem;
   }
 
+  /* 2つずつ並べ、半分の幅に収まらない名前（好調・不調選手ランキング等）だけ1行を使う。語の途中で折らない */
   .analysis-group-tools {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
   }
 
   .analysis-tab-btn {
+    flex: 1 1 calc(50% - 0.375rem);
+    min-width: fit-content;
     font-size: 0.85rem;
-    padding: 0.4rem 0.6rem;
+    padding: 0 0.5rem;
+    white-space: nowrap;
   }
 }
 
-/* タブレットの幅は一覧を3列にして間延びと高さを抑える */
+/* タブレットの幅は3つずつ並べて間延びと高さを抑える */
 @media (min-width: 600px) and (max-width: 1023px) {
-  .analysis-group-tools {
-    grid-template-columns: repeat(3, 1fr);
+  .analysis-tab-btn {
+    flex-basis: calc(33.333% - 0.375rem);
   }
 }
 
