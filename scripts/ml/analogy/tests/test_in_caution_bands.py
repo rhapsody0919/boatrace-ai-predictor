@@ -342,3 +342,70 @@ def test_write_accuracy_upserts_the_key():
     assert (method, path) == ("POST", "accuracy_cache?on_conflict=key")
     assert body == [{"key": "in_caution_accuracy", "data": {"calculatedAt": "t", "def": "d"}, "updated_at": "t"}]
     assert "resolution=merge-duplicates" in prefer
+
+
+# ---------------------------------------------------------------- 会場別（byVenue、2026-11-30）
+def test_venue_of_reads_two_digit_code_from_race_id():
+    assert I.venue_of(pd.Series([202610200204, 202610202412])).tolist() == ["02", "24"]
+
+
+def test_prelaunch_by_venue_relevels_rows_and_sums_to_national():
+    cfg = {**CFG, "prelaunch": {"from": "2025-06-01", "to": "2025-06-01"}, "minCellN": 100}
+    # 1日目の前に帯 0 は 60%（崩れやすい）、帯 −8 は件数が少ない（sparse）
+    rows = pd.DataFrame({
+        "race_id": [202505310101] * 100 + [202505310201] * 50
+        + [202506010101, 202506010102, 202506010201, 202506010202, 202506010301],
+        "race_date": [date(2025, 5, 31)] * 150 + [date(2025, 6, 1)] * 5,
+        "round_grp": ["other"] * 155,
+        "gap_band": [0] * 100 + [-8] * 50 + [0, 0, 0, -8, 0],
+        "non_win": [1] * 60 + [0] * 40 + [1] * 50 + [1, 0, 1, 1, 0],
+    })
+    counts = I.count_bands(rows)
+    acc = I.prelaunch_accuracy(counts, cfg, rows)
+    assert acc["byLevel"]["high"] == {"n": 4, "nonWin": 2}
+    assert acc["sparse"] == {"n": 1, "nonWin": 1}
+    v = acc["byVenue"]
+    assert sorted(v) == ["01", "02", "03"]
+    assert v["01"] == {"base": {"n": 2, "nonWin": 1},
+                       "byLevel": {"low": {"n": 0, "nonWin": 0}, "mid": {"n": 0, "nonWin": 0},
+                                   "high": {"n": 2, "nonWin": 1}},
+                       "sparse": {"n": 0, "nonWin": 0}}
+    assert v["02"]["sparse"] == {"n": 1, "nonWin": 1} and v["02"]["byLevel"]["high"] == {"n": 1, "nonWin": 1}
+    # 期間の前の日のレースは会場別にも入れない
+    assert sum(x["base"]["n"] for x in v.values()) == acc["base"]["n"] == 5
+
+
+def test_prelaunch_without_rows_has_no_by_venue():
+    cfg = {**CFG, "prelaunch": {"from": "2025-06-01", "to": "2025-06-01"}, "minCellN": 1}
+    counts = acc_counts([(date(2025, 5, 31), "other", 0, 10, 6), (date(2025, 6, 1), "other", 0, 2, 1)])
+    assert "byVenue" not in I.prelaunch_accuracy(counts, cfg)
+
+
+def test_postlaunch_by_venue_sums_to_national():
+    rows = pd.DataFrame({
+        "race_id": [202610200101, 202610200102, 202610200203],
+        "race_date": [date(2026, 10, 20)] * 3,
+        "non_win": [1, 0, 1],
+    })
+    acc = I.postlaunch_accuracy(rows, {202610200101: "high", 202610200203: "low"},
+                                date(2026, 10, 20), date(2026, 10, 20))
+    assert acc["byVenue"]["01"]["base"] == {"n": 2, "nonWin": 1}
+    assert acc["byVenue"]["01"]["byLevel"]["high"] == {"n": 1, "nonWin": 1}
+    assert acc["byVenue"]["02"]["byLevel"]["low"] == {"n": 1, "nonWin": 1}
+
+
+def test_venue_sums_that_disagree_with_national_fail():
+    acc = {"base": {"n": 3, "nonWin": 1},
+           "byLevel": {lv: {"n": 0, "nonWin": 0} for lv in I.LEVELS},
+           "byVenue": {"01": {"base": {"n": 2, "nonWin": 1},
+                              "byLevel": {lv: {"n": 0, "nonWin": 0} for lv in I.LEVELS}}}}
+    with pytest.raises(db.PostgrestError, match="base"):
+        I.check_venue_sums(acc)
+
+
+def test_build_full_passes_rows_for_by_venue(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(I, "prelaunch_accuracy", lambda counts, cfg, rows=None: seen.update(rows=rows) or {})
+    rows = pd.DataFrame({"race_id": [1], "race_date": [date(2025, 6, 1)], "non_win": [0]})
+    I.build_accuracy(None, acc_counts([]), rows, date(2026, 10, 16), True, {**CFG, "launchDate": None}, PagedDb({}))
+    assert seen["rows"] is rows

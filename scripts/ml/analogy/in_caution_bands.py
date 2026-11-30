@@ -19,6 +19,9 @@
     まだ無い・def が違うときだけ作る（期間が固定なので毎晩は作らない）
   - 公開後（postlaunch）: launchDate 以降、同じ def の unified の行に保存した段と、完全レースの1号艇の1着の有無。
     launchDate が null の間は null
+  - 会場別（byVenue、/accuracy の会場の選択と24会場の一覧、2026-11-30 オーナー）: 会場コード（2桁）→ 同じ形
+    （base・byLevel・sparse）。公開前の検証はレースの行が要るので full のときだけ作る（ほかは前回の値のまま）。
+    会場を足し合わせた値が全国の値と合わなければ失敗にする
 
 使い方（export_pool.js の後）:
   python in_caution_bands.py                 # 直近14日（本体の CSV だけ読む）
@@ -150,7 +153,36 @@ def _sums(df: pd.DataFrame) -> dict:
     return {"n": int(df["n"].sum()), "nonWin": int(df["non_win"].sum())}
 
 
-def prelaunch_accuracy(counts: pd.DataFrame, cfg: dict) -> dict:
+def venue_of(race_id: pd.Series) -> pd.Series:
+    """race_id（int64 YYYYMMDDVVRR）→ 会場コード（"01"〜"24"）"""
+    return ((race_id // 100) % 100).map(lambda v: f"{int(v):02d}")
+
+
+def by_venue(rows: pd.DataFrame, level: pd.Series, sparse: pd.Series | None = None) -> dict:
+    """1号艇の行（race_id・n・non_win）と行ごとの段 → 会場ごとの base・byLevel（・sparse）"""
+    out = {}
+    venue = venue_of(rows["race_id"])
+    for v in sorted(venue.unique()):
+        m = venue == v
+        out[v] = {"base": _sums(rows[m]), "byLevel": {lv: _sums(rows[m & (level == lv)]) for lv in LEVELS}}
+        if sparse is not None:
+            out[v]["sparse"] = _sums(rows[m & sparse])
+    return out
+
+
+def check_venue_sums(acc: dict) -> None:
+    """会場を足した値が全国の base・byLevel・sparse と合うこと。合わなければ書かずに失敗"""
+    venues = acc["byVenue"].values()
+    keys = [("base",)] + [("byLevel", lv) for lv in LEVELS] + ([("sparse",)] if "sparse" in acc else [])
+    for path in keys:
+        want = acc[path[0]] if len(path) == 1 else acc[path[0]][path[1]]
+        got = {k: sum((v[path[0]] if len(path) == 1 else v[path[0]][path[1]])[k] for v in venues)
+               for k in ("n", "nonWin")}
+        if got != want:
+            raise db.PostgrestError(f"会場別の合計が全国と合わない（{'.'.join(path)}: 会場 {got} / 全国 {want}）")
+
+
+def prelaunch_accuracy(counts: pd.DataFrame, cfg: dict, rows: pd.DataFrame | None = None) -> dict:
     """公開前の検証。counts は表と同じ日×ラウンド×帯（表の最初の日〜期間の終わりを含むこと）。
     各日・セルの段は、その日より前の累積（朝の生成の RPC と同じく p_from=NULL・前日まで）の率で決める。
     件数 minCellN 未満のセルのレースは段に入れず sparse に数える。base は期間の全レース（全国の点線）"""
@@ -163,9 +195,17 @@ def prelaunch_accuracy(counts: pd.DataFrame, cfg: dict) -> dict:
     shown = p[p["cum_n"] >= cfg["minCellN"]]
     level = pd.Series([level_of(pct_of(k, n), cfg) for k, n in zip(shown["cum_k"], shown["cum_n"])],
                       index=shown.index, dtype="object")
-    return {"from": lo.isoformat(), "to": hi.isoformat(), "base": _sums(p),
-            "byLevel": {lv: _sums(shown[level == lv]) for lv in LEVELS},
-            "sparse": _sums(p[p["cum_n"] < cfg["minCellN"]])}
+    acc = {"from": lo.isoformat(), "to": hi.isoformat(), "base": _sums(p),
+           "byLevel": {lv: _sums(shown[level == lv]) for lv in LEVELS},
+           "sparse": _sums(p[p["cum_n"] < cfg["minCellN"]])}
+    if rows is not None:
+        # 会場別: セルの段をレースの行に付け直して会場で足す（rows は counts の元の1号艇の行）
+        cell = p.assign(level=level.reindex(p.index))[["race_date", "round_grp", "gap_band", "level"]]
+        r = rows[(rows["race_date"] >= lo) & (rows["race_date"] <= hi)].merge(
+            cell, on=["race_date", "round_grp", "gap_band"], how="left").assign(n=1)
+        acc["byVenue"] = by_venue(r, r["level"], r["level"].isna())
+        check_venue_sums(acc)
+    return acc
 
 
 def postlaunch_accuracy(rows: pd.DataFrame, levels: dict[int, str], launch: date, hi: date) -> dict:
@@ -173,8 +213,11 @@ def postlaunch_accuracy(rows: pd.DataFrame, levels: dict[int, str], launch: date
     段の無いレース（出さなかったレース）は base だけに数える"""
     r = rows[(rows["race_date"] >= launch) & (rows["race_date"] <= hi)].assign(n=1)
     level = r["race_id"].map(levels)
-    return {"from": launch.isoformat(), "through": hi.isoformat(), "base": _sums(r),
-            "byLevel": {lv: _sums(r[level == lv]) for lv in LEVELS}}
+    acc = {"from": launch.isoformat(), "through": hi.isoformat(), "base": _sums(r),
+           "byLevel": {lv: _sums(r[level == lv]) for lv in LEVELS}}
+    acc["byVenue"] = by_venue(r, level)
+    check_venue_sums(acc)
+    return acc
 
 
 def fetch_all(path: str, request=db.request, page: int = db.BATCH) -> list[dict]:
@@ -216,8 +259,15 @@ def build_accuracy(prev: dict | None, counts: pd.DataFrame, rows: pd.DataFrame, 
                    cfg: dict, request=db.request, now: str | None = None) -> dict:
     """書く中身。公開前の検証は full か、前回が無い・def が違うときだけ作り直し、ほかは前回のまま"""
     keep = not full and prev is not None and prev.get("def") == cfg["def"] and prev.get("prelaunch")
-    pre = prev["prelaunch"] if keep else prelaunch_accuracy(counts if full else fetch_counts(
-        date.fromisoformat(cfg["prelaunch"]["to"]), request), cfg)
+    # 会場別はレースの行が要るので full のときだけ（rows は全期間の1号艇の行）
+    if keep:
+        pre = prev["prelaunch"]
+    elif not full:
+        pre = prelaunch_accuracy(fetch_counts(date.fromisoformat(cfg["prelaunch"]["to"]), request), cfg)
+    elif rows.empty:
+        pre = prelaunch_accuracy(counts, cfg)
+    else:
+        pre = prelaunch_accuracy(counts, cfg, rows)
     post = None
     if cfg.get("launchDate"):
         launch = date.fromisoformat(cfg["launchDate"])
