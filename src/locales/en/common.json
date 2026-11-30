@@ -3381,7 +3381,7 @@
     "itemListDescription": "15 analysis features to check tendencies by venue and race",
     "footerText": "© {{year}} Ryujin Radar - Visualize boat racing. When in doubt, trust the data.",
     "tabs": {
-      "outcome": "📊 Outcome Distribution",
+      "outcome": "🔢 Outcome Distribution",
       "technique": "🎯 Winning Technique",
       "motor": "🔧 Motor Condition",
       "motorranking": "🏁 Motor Ranking",

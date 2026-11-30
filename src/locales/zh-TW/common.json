@@ -3372,7 +3372,7 @@
     "itemListDescription": "可確認各賽場、各比賽傾向的15項分析功能",
     "footerText": "© {{year}} 龍神雷達 - 讓賽艇數據視覺化。猶豫時，相信數據。",
     "tabs": {
-      "outcome": "📊 名次組合分布",
+      "outcome": "🔢 名次組合分布",
       "technique": "🎯 獲勝方式",
       "motor": "🔧 馬達狀況",
       "motorranking": "🏁 馬達排行榜",

@@ -3372,7 +3372,7 @@
     "itemListDescription": "경기장·레이스별 경향을 확인할 수 있는 15가지 분석 기능",
     "footerText": "© {{year}} 용신 레이더 - 경정을 시각화합니다. 망설여질 땐 데이터를 믿으세요.",
     "tabs": {
-      "outcome": "📊 결과 조합 분포",
+      "outcome": "🔢 결과 조합 분포",
       "technique": "🎯 결정수",
       "motor": "🔧 모터 컨디션",
       "motorranking": "🏁 모터 랭킹",

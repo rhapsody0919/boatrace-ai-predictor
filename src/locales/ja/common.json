@@ -3372,7 +3372,7 @@
     "itemListDescription": "会場・レースごとの傾向を確認できる15の分析機能",
     "footerText": "© {{year}} 龍神レーダー - ボートレースを見える化。迷ったら、データを信じる。",
     "tabs": {
-      "outcome": "📊 出目分布",
+      "outcome": "🔢 出目分布",
       "technique": "🎯 決まり手",
       "motor": "🔧 モーター調子",
       "motorranking": "🏁 モーターランキング",
