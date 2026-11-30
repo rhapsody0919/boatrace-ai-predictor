@@ -3002,7 +3002,6 @@
       "summary": "Losing technique breakdown over the past 90 days",
       "base": "Last 90 days. Each bar splits the races that boat lost (the count on the row) by the winning technique",
       "boatLosses": "Boat {{n}} · {{count}}",
-      "note": "💡 The share is the breakdown within races where that lane failed to win. You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
       "empty": "No losing technique data found"
     },
     "outcome": {
@@ -3038,7 +3037,6 @@
       "fastestCountHeader": "Times fastest",
       "fastestRateHeader": "Fastest rate (%)",
       "winWhenFastestHeader": "Win rate when fastest (%)",
-      "note": "💡 \"Fastest exhibition\" means recording the fastest exhibition time in that race (the time over a 150 m section on the 2nd lap of the pre-race lap-course run, excluding ties). A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",
       "noteDef": "💡 \"Fastest exhibition\" means recording the fastest exhibition time in that race (the time over a 150 m section on the 2nd lap of the pre-race lap-course run, excluding ties).",
       "empty": "No exhibition time data found"
     },
@@ -3054,7 +3052,6 @@
       "topStartCountHeader": "Top starts",
       "topStartRateHeader": "Top start rate (%)",
       "winWhenTopStartHeader": "Win rate after top start (%)",
-      "note": "💡 A top start means recording the fastest start timing in that race (excluding flying starts). A lane with a high top start rate but low win rate may \"get out first but fail to win.\"",
       "noteDef": "💡 A top start means recording the fastest start timing in that race (excluding flying starts).",
       "empty": "No top start data found"
     },
@@ -3321,26 +3318,13 @@
     },
     "venueRanking": {
       "title": "🏟️ Venue Ranking",
-      "description": "Ranks venues by five indicators. Unlike other tabs, you can discover notable venues across today's entire card without picking a venue or race.",
       "todayGroupHeading": "📅 Today Only",
       "ninetyDayGroupHeading": "📊 Past 90 Days",
-      "firstWinRateTitle": "🚤 Boat 1 Win Rate Ranking (All 24 Venues)",
       "firstRateTitle": "🚤 Boat 1 1st-place rate (all 24 venues)",
       "allVenueMean": "Center dotted line = all-venue average {{pct}}% (weighted by each venue's races). Bars show the gap from it",
       "meanTick": "Avg {{pct}}%",
-      "firstWinRateHeader": "Boat 1 win rate",
-      "firstWinRateNote": "💡 This indicator alone is based on the past 90 days (the other four indicators use only today's finished races).",
-      "stableTitle": "🛡️ Most Stable Venues TOP5",
-      "roughTitle": "🌊 Most Upset-Prone Venues TOP5",
-      "nigeRateTitle": "🚤 Boat 1 Nige rate TOP5",
-      "manshuTitle": "💰 Highest Big-Payout Rate TOP5",
-      "avgPayoutHeader": "Avg. payout",
-      "nigeRateHeader": "Boat 1 Nige rate",
-      "manshuRateHeader": "Big-payout rate",
-      "raceCountHeader": "Races finished",
       "notEnoughData": "No data available",
       "empty": "No races have finished today yet",
-      "note": "💡 Based on trifecta payout (per ¥100 stake). Venues with fewer than 3 finished races are excluded due to insufficient sample size. Treat rankings as a rough guide early in the day.",
       "descriptionToday": "The charts above show each venue's figures from today's settled races. Below is boat 1's 1st-place rate over the last 90 days. No venue or race selection is needed.",
       "todayMetricLabel": "Today's metric",
       "todayMetric": {
