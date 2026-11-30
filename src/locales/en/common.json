@@ -4016,6 +4016,7 @@
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",
     "winRate": "The racer's national win rate, the figure used for class ratings. Higher means a stronger racer",
     "localWinRate": "The racer's win rate at this venue. A guide to whether this is one of their strong venues",
+    "racerVenueBreakdown": "This racer's results listed venue by venue. Venues with fewer than 5 starts are left out.",
     "wakuVenueStats": "Counted over the most recent window as of today; the value as of a past race's date is not kept.",
     "motor": "The share of races this motor finished 1st or 2nd. A higher figure suggests a motor in good condition",
     "basicAccident": "Accident points ÷ starts (estimate). Poor navigation and standby-rule violations (2 points) are not included.",
