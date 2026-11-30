@@ -1,0 +1,191 @@
+#!/usr/bin/env node
+/**
+ * 窓口（オーナーと対話するセッション）が PR を見回り、入れる道具。判定は windowPrRules.js（純粋な関数）。
+ *   node scripts/maintenance/window-pr.js sweep          開いている claude/・codex/ の PR を振り分けて1行ずつ出す（読むだけ）
+ *   node scripts/maintenance/window-pr.js land <番号>... CI を待ち、条件を満たした PR だけ名義の App で入れる
+ * land は番号を名指しした PR だけを入れる（まとめて全部は入れない）。オーナーが会話で直接承認した PR は
+ * OWNER_APPROVED=1 でファン評価の条件を飛ばす（守る場所の条件は飛ばさない）。
+ * 止め置きは MERGE_HOLDS（既定 ~/.config/ryujin/private/merge-holds.txt。1行「番号 理由」）。
+ * 前は窓口の scratchpad の wait-merge.sh・sweep.sh（セッションと共に消えた）。2026-11-30 のハーネスの点検の1。
+ */
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  classify,
+  codeownerPatterns,
+  inFreeze,
+  ownerSession,
+} from "./windowPrRules.js";
+
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const HOLDS =
+  process.env.MERGE_HOLDS ??
+  join(homedir(), ".config/ryujin/private/merge-holds.txt");
+const LABEL = {
+  hold: "止め置き",
+  pending: "待ち（CI 中）",
+  nochecks: "check 無し",
+  red: "赤",
+  conflict: "衝突",
+  notclean: "まだ入れられない",
+  owner: "オーナー（守る場所）",
+  nofan: "ファン評価なし（画面）",
+  ok: "入れてよい",
+};
+
+const run = (cmd, args) =>
+  execFileSync(cmd, args, {
+    cwd: ROOT,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+const gh = (...args) => run("gh", args);
+const sleep = (sec) =>
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, sec * 1000);
+const hhmm = () => {
+  const d = new Date();
+  return d.getHours() * 100 + d.getMinutes();
+};
+const clock = () => new Date().toTimeString().slice(0, 5);
+
+function holds() {
+  if (!existsSync(HOLDS)) return new Map();
+  return new Map(
+    readFileSync(HOLDS, "utf8")
+      .split("\n")
+      .map((l) => l.trim().match(/^(\d+)\s+(.*)$/))
+      .filter(Boolean)
+      .map((m) => [Number(m[1]), m[2]]),
+  );
+}
+
+function checksOf(n) {
+  // 赤・待ちがあると gh は 0 以外で終わるので、出力だけ読む
+  try {
+    return JSON.parse(gh("pr", "checks", String(n), "--json", "name,bucket"));
+  } catch (e) {
+    const out = e.stdout?.toString() ?? "";
+    if (out.trim().startsWith("[")) return JSON.parse(out);
+    if (/no checks reported/i.test(e.stderr?.toString() ?? "")) return [];
+    throw new Error(`PR ${n} の check を読めない: ${e.message}`);
+  }
+}
+
+function inspect(n, { patterns, holdMap, ownerApproved = false }) {
+  const pr = JSON.parse(
+    gh(
+      "pr",
+      "view",
+      String(n),
+      "--json",
+      "headRefOid,mergeStateStatus,files,body,comments,title,state",
+    ),
+  );
+  const texts = [pr.body, ...pr.comments.map((c) => c.body)];
+  const result = classify({
+    hold: holdMap.get(n) ?? null,
+    checks: checksOf(n),
+    mergeState: pr.mergeStateStatus,
+    files: pr.files.map((f) => f.path),
+    patterns,
+    texts,
+    ownerApproved,
+  });
+  return { pr, result };
+}
+
+function line(n, { pr, result }) {
+  const extra =
+    result.verdict === "red"
+      ? `（${result.detail}）持ち主: ${ownerSession(pr.body) ?? "本文に無し"}`
+      : result.detail
+        ? `（${result.detail}）`
+        : "";
+  return `${n} ${LABEL[result.verdict]}${extra} ${pr.title.slice(0, 40)}`;
+}
+
+function context() {
+  run("git", ["fetch", "-q", "origin"]);
+  const owners = run("git", ["show", "origin/master:.github/CODEOWNERS"]);
+  return { patterns: codeownerPatterns(owners), holdMap: holds() };
+}
+
+function sweep() {
+  const ctx = context();
+  const open = JSON.parse(
+    gh(
+      "pr",
+      "list",
+      "--state",
+      "open",
+      "--base",
+      "master",
+      "--limit",
+      "100",
+      "--json",
+      "number,headRefName,isDraft",
+    ),
+  ).filter((p) => !p.isDraft && /^(claude|codex)\//.test(p.headRefName));
+  for (const { number } of open)
+    console.log(line(number, inspect(number, ctx)));
+}
+
+function land(numbers) {
+  if (numbers.length === 0 || numbers.some((n) => !Number.isInteger(n)))
+    throw new Error("land には PR の番号を1つ以上名指しする");
+  const ownerApproved = process.env.OWNER_APPROVED === "1";
+  for (const n of numbers) {
+    let seen;
+    // CI を最大60分待つ。mergeStateStatus が UNKNOWN（計算中）の間も待つ
+    for (let i = 0; i < 60; i++) {
+      seen = inspect(n, { ...context(), ownerApproved });
+      const waiting =
+        seen.result.verdict === "pending" ||
+        (seen.result.verdict === "notclean" &&
+          seen.result.detail === "UNKNOWN");
+      if (!waiting) break;
+      sleep(60);
+    }
+    if (seen.pr.state !== "OPEN" || seen.result.verdict !== "ok") {
+      console.log(
+        `${clock()} ${seen.pr.state === "OPEN" ? line(n, seen) : `${n} ${seen.pr.state}`}`,
+      );
+      continue;
+    }
+    while (inFreeze(hhmm())) sleep(60);
+    const head = seen.pr.headRefOid;
+    try {
+      run("node", [
+        "scripts/maintenance/ryujin-maker-token.js",
+        "--",
+        "gh",
+        "pr",
+        "merge",
+        String(n),
+        "--squash",
+        "--match-head-commit",
+        head,
+      ]);
+    } catch (e) {
+      console.log(
+        `${clock()} ${n} 入れられなかった: ${e.stderr?.toString().trim() || e.message}`,
+      );
+      continue;
+    }
+    const state = JSON.parse(
+      gh("pr", "view", String(n), "--json", "state"),
+    ).state;
+    console.log(`${clock()} ${n} ${state} ${head}`);
+  }
+}
+
+const [cmd, ...rest] = process.argv.slice(2);
+if (cmd === "sweep") sweep();
+else if (cmd === "land") land(rest.map(Number));
+else {
+  console.error("使い方: window-pr.js sweep | land <番号>...");
+  process.exit(2);
+}
