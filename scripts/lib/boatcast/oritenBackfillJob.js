@@ -4,7 +4,7 @@
  *
  * live: 古い日（2024-03-11）から、1レース1ファイルを2.2秒おきに取り、kb の期間は kb_archive_extra、2025-12-03 以降は
  *   今の定時と同じ本体の表（processOritenRace。oritenJob.js は変えない）へ書き、台帳 backfill_progress を進める。
- * shadow: V0（次の PR）。今は何も取らない。
+ * shadow: V0（oritenBackfillV0.js、設計 §6）。どのデータの表にも書かない。
  * 止め方（審査 2026-11-29 の指摘で、自分で off にするときも outcome ok で返し cursor を残す。共通ラッパは error のとき cursor を保存しない）:
  *   カナリア2つ（起動の始めと50件ごと）・1日まるごと空が2日・取得の異常の起動が3回続く（consecutive_failures）→ ジョブ自身を off、
  *   report.selfStopped に理由。429・503・開いたブレーカー → 今夜を止める（cursor.stoppedNight）。
@@ -18,6 +18,7 @@ import { parseOritenText } from "./oritenParser.js";
 import { venueOfRaceId } from "./publicMap.js";
 import * as plan from "./oritenBackfillPlan.js";
 import * as defaultIo from "./oritenBackfillIo.js";
+import { runV0, v0Verdict } from "./oritenBackfillV0.js";
 
 export const ORITEN_BACKFILL_JOB = "boatcast_oriten_backfill";
 const P = plan.ORITEN_BACKFILL_POLICY;
@@ -64,6 +65,23 @@ async function canaryProblem(env) {
   return null;
 }
 
+/**
+ * 朝に知らせる物（last_report.alerts。監視の jobReportAlerts が読む）。cursor から毎回作るので、同じ夜の後の起動が
+ * last_report を上書きしても消えない。自分で off にした後は起動しないので、そのときの alerts が残る（監視は off でも selfStopped を読む）
+ */
+function alertsOf(env, extra) {
+  const { cursor, win } = env;
+  const day = 24 * 3600000;
+  const at = (ms) => new Date(env.ctx.now().getTime() + ms).toISOString();
+  const alerts = [];
+  if (extra.selfStopped) alerts.push({ key: "self_stopped", text: `過去分の取り込みが自分を off にしました（再開はオーナー）: ${extra.selfStopped}`, until: at(3 * day) });
+  if (cursor.stoppedNight && cursor.stoppedNight === win.nightId) {
+    alerts.push({ key: "stopped_night", text: `過去分の取り込みを ${cursor.stoppedNight} の夜は止めました（${cursor.stopReason ?? "429・503・ブレーカー"}）。次の夜は1夜の上限を段0（1,000件）に戻し、止めた段の一つ下までしか上げない。定時のオリジナル展示の1起動の上限が24時間半分になりえます`, until: at(day / 2) });
+  }
+  if (cursor.pausedVenues?.length) alerts.push({ key: "paused_venues", text: `過去分の取り込みで休ませている会場: ${cursor.pausedVenues.join(",")}（続けて全部 403。再開は cursor から消す）`, until: at(day) });
+  return alerts;
+}
+
 function result(env, run, extra = {}) {
   return {
     rowsWritten: run?.rowsWritten ?? 0,
@@ -71,6 +89,7 @@ function result(env, run, extra = {}) {
     report: {
       ...(run ?? {}), date: env.cursor.date, pausedVenues: env.cursor.pausedVenues, oldestProbe: env.cursor.oldestProbe,
       ramp: env.cursor.ramp ? { ...env.cursor.ramp, cap: plan.nightlyCapOf(env.cursor.ramp) } : null, ...extra,
+      alerts: alertsOf(env, extra),
     },
     cursor: env.cursor,
   };
@@ -109,16 +128,18 @@ async function preflight(env) {
   const { ctx, cursor, win } = env;
   if (!win.inWindow) return result(env, null, { skipped: "outside_window" });
   if (cursor.stoppedNight === win.nightId) return result(env, null, { skipped: "stopped_tonight" });
-  if (ctx.mode !== "live") return result(env, null, { skipped: "shadow_v0_not_implemented" });
-  await openRamp(env);
-  if (env.budget === 0) return result(env, null, { skipped: "nightly_cap" });
+  if (cursor.v0?.phase === "done" && ctx.mode !== "live") return result(env, null, { skipped: "v0_done" });
+  if (ctx.mode === "live") {
+    await openRamp(env);
+    if (env.budget === 0) return result(env, null, { skipped: "nightly_cap" });
+  }
   const problem = await canaryProblem(env);
   if (problem === "breaker") {
     markStopped(env, { night: true });
     return result(env, null, { skipped: "breaker_open" });
   }
   if (problem) return selfOff(env, null, problem);
-  env.withMeta = await env.io.hasMetaColumns(ctx.client);
+  if (ctx.mode === "live") env.withMeta = await env.io.hasMetaColumns(ctx.client);
   if (cursor.oldestProbe?.nightId !== win.nightId) {
     const probe = await fetchOne(buildOritenUrl(P.oldestProbeRaceId), env.fetchDeps);
     cursor.oldestProbe = { nightId: win.nightId, status: probe.status };
@@ -209,10 +230,28 @@ async function drain(env, run) {
   return null;
 }
 
+/** shadow: V0（oritenBackfillV0.js）。どのデータの表にも書かない */
+async function shadowV0(env) {
+  const out = await runV0(env, { fetchOne, canaryProblem });
+  const run = { tried: out.tried };
+  const v0 = env.cursor.v0;
+  const report = { v0: { phase: v0.phase, a: { ...v0.a, ...v0Verdict(v0.a) }, b: v0.b } };
+  if (out.stop === "off") {
+    const off = await selfOff(env, run, out.detail);
+    return { ...off, report: { ...off.report, ...report } };
+  }
+  if (out.stop === "error") return finish(env, run, { stop: "error", detail: out.detail });
+  if (out.stop === "stop_night") Object.assign(env.cursor, { stoppedNight: env.win.nightId, stopReason: out.detail });
+  return result(env, run, { ...report, stop: out.stop ?? null });
+}
+
 /** 止めの判断から返り値を作る */
 async function finish(env, run, stop) {
   if (stop?.off) return selfOff(env, run, stop.off);
-  if (stop?.stop === "stop_night") markStopped(env, { night: true });
+  if (stop?.stop === "stop_night") {
+    markStopped(env, { night: true });
+    env.cursor.stopReason = stop.detail;
+  }
   if (stop?.stop !== "error") return result(env, run, { stop: stop?.stop ?? null });
   if (plan.shouldStopOnError(env.ctx.state?.consecutive_failures)) {
     return selfOff(env, run, `取得の異常（5xx・時間切れ・形の違う本文）の起動が${P.errorStreakToStop}回続きました: ${stop.detail}`);
@@ -238,6 +277,7 @@ export async function runOritenBackfill(ctx, deps = {}) {
   };
   const gate = await preflight(env);
   if (gate) return gate;
+  if (ctx.mode !== "live") return shadowV0(env);
   const run = { tried: 0, done: 0, retry: 0, failed: 0, rowsWritten: 0, warnings: [], inRetries: true };
   run.queue = (await env.io.listRetries(ctx.client, env.win.nightStart, env.budget)).map((r) => ({ ...r, retry: true }));
   const stop = await drain(env, run);

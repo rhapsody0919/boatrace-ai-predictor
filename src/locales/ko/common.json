@@ -2717,6 +2717,7 @@
     "periodFallbackNote": "※ 전기({{from}}〜{{to}}) 성적을 아직 반영하지 않아 전전기를 표시합니다",
     "periodDiffFallbackNote": "※ 전기 성적을 반영하기 전까지 출주표 수치와의 차이는 표시하지 않습니다",
     "periodDiffFallbackNoteDate": "※ 전기 성적을 반영하기 전까지 출주표 수치와의 차이는 표시하지 않습니다({{date}} 이후 경주부터 전기 대비 차이를 표시).",
+    "periodNowTitle": "출주표 값(전국)",
     "periodWinRate": "승률 {{value}}",
     "periodTop2Rate": "2연대율 {{value}}",
     "periodAvgSt": "평균 ST {{value}}",
@@ -3956,6 +3957,7 @@
   },
   "listSeparator": ", ",
   "termHintLabel": "용어 설명 보기",
+  "termHintPeriodLabel": "집계 기간",
   "termHints": {
     "sixBoatCourseDiffBar": "막대는 전체 선수의 같은 코스 1착률(가운데 선)과의 차이입니다. 녹색은 전체보다 높고 빨간색은 낮은 차이이며, 둘 다 진입 수로 볼 때 우연한 흔들림만으로는 설명하기 어려울 때만 표시합니다(차이의 크기 표시가 아닙니다). 회색 막대는 우연한 흔들림과 구별할 수 없는 차이입니다. 점선은 진입 수가 적어 차이를 표시하지 않는 보트입니다.",
     "losingReading": "「1번 보트는 질 때 찌르기를 당하는 비율이 높다」 등의 경향을 읽을 수 있습니다.",

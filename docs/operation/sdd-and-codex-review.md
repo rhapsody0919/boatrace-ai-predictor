@@ -2,21 +2,22 @@
 
 ## 使い分け: 既存フロー vs SDD
 
-| フロー | 対象 | 起動 |
+| フロー | 対象 | 始め方 |
 |--------|------|------|
-| 既存（Linear チケット直接実装） | 仕様が明確で小〜中規模のチケット | `/implement {チケットID}` |
-| SDD（仕様書駆動） | 仕様に曖昧さが残る・設計判断が重要な大規模機能 | `/step1-spec {slug} [チケットID]` から順に |
+| 既存（Linear チケット直接実装） | 仕様が明確で小〜中規模のチケット | チケットから直接実装する |
+| SDD（仕様書駆動） | 仕様に曖昧さが残る・設計判断が重要な大規模機能 | 下の順で `docs/design/{slug}/` に書く |
 
 迷ったら「仕様を書き下さないと設計判断を誤りそうか」で判断する。ほとんどの機能追加・改修は既存フローで十分。
 
 ## SDD の手順
 
 ```
-/step1-spec {機能slug} [Linearチケット番号]   → docs/design/{slug}/spec.md
-/step1-screens {機能slug}                     → docs/design/{slug}/screens.md（UI機能のみ）
-/step2 {機能slug}                              → docs/design/{slug}/plan.md
-/step3 {機能slug}                              → docs/design/{slug}/tasks.md
-/step4 {機能slug}                              → tasks.md の次の未完タスクを実装（繰り返し）
+1. docs/design/{slug}/spec.md     仕様（Linear チケットがあれば番号を書く）
+2. docs/design/{slug}/screens.md  画面（UI機能のみ）
+3. docs/design/{slug}/plan.md     システム設計
+4. docs/design/{slug}/tasks.md    タスク分解（この後に design-reviewer の審査）
+5. tasks.md の次の未完タスクを実装（繰り返し）
+（手順を流す commands /step1-spec〜/step4・/implement は使われていなかったので 2026-11-30 に消した）
 ```
 
 - `{機能slug}` は kebab-case（例: `venue-comparison-widget`）

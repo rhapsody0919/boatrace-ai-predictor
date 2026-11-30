@@ -7,12 +7,12 @@ test("開催日のページの title は「{日付}のボートレース結果�
 }) => {
   await page.goto("/races/2026-10-16", { waitUntil: "domcontentloaded" });
   await expect(page).toHaveTitle(
-    /^2026年10月16日\(金\)のボートレース結果・配当｜全場の3連単・決まり手 - 龍神レーダー$/,
+    /^2026年10月16日\(金\)の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー$/,
   );
   const description = page.locator('meta[name="description"]');
   await expect(description).toHaveAttribute(
     "content",
-    /^2026年10月16日\(金\)のボートレース全場のレース結果と配当の一覧。.*払戻金/,
+    /^2026年10月16日\(金\)の競艇（ボートレース）全場のレース結果と配当の一覧。.*払戻金/,
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
