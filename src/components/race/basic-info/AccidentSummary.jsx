@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { ACCIDENT_BADGE_MIN_STARTS } from "../../../utils/accidentRate";
+import TermHintButton from "../TermHintButton.jsx";
 
 // 今期の事故率（目安、BOA-327）。どのサブタブでも見えるよう、展開パネルのタブの上に置く
 export default function AccidentSummary({ acc, accidentRangeLabel, player }) {
@@ -19,11 +20,18 @@ export default function AccidentSummary({ acc, accidentRangeLabel, player }) {
       className={`rbit-accident${acc.settled && acc.status === "over" ? " is-over" : ""}`}
     >
       <div className="rbit-accident-heading">
-        {accidentRangeLabel.to
-          ? t("basicInfo.accidentTitle", accidentRangeLabel)
-          : t("basicInfo.accidentTitleOpen", {
-              from: accidentRangeLabel.from,
-            })}
+        {t("basicInfo.accidentHeading")}
+        {/* 日付の範囲は「?」の頭へ（案B、オーナー 2026-11-30） */}
+        <TermHintButton
+          termKey="basicAccident"
+          period={
+            accidentRangeLabel.to
+              ? t("basicInfo.accidentPeriod", accidentRangeLabel)
+              : t("basicInfo.accidentPeriodOpen", {
+                  from: accidentRangeLabel.from,
+                })
+          }
+        />
       </div>
       {acc.starts === 0 ? (
         <p className="rbit-accident-values">
