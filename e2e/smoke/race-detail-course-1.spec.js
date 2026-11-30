@@ -237,10 +237,11 @@ test.describe("レースページ再設計（BOA-168）", () => {
     });
     await page.locator(".rbit-bar-row").nth(1).click();
     await page.locator(".rbit-expanded-tab", { hasText: "条件別" }).click();
-    const how = page.locator(".rbit-conditions-how");
-    await expect(how).toBeVisible({ timeout: 25000 });
-    await how.locator("summary").click();
-    await expect(how).toContainText(
+    // 注記は折りたたみから、母数が違う行の区切りの「?」の中へ移した（G1 束6 ⑦）
+    const group = page.locator(".rbit-conditions-group");
+    await expect(group).toBeVisible({ timeout: 25000 });
+    await group.locator(".term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
       /「波5cm以上」からは、江戸川の走（\d+走）を除いています/,
     );
   });
