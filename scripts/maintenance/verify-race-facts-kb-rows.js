@@ -15,7 +15,7 @@ import {
   buildKbRaceFact,
   buildKbRunFacts,
 } from "../lib/raceFactsKb.js";
-import { RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL } from "./verifyData/race-facts-migration-files.js";
+import { RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL, RACE_FACTS_FIELD_GENDER_SQL } from "./verifyData/race-facts-migration-files.js";
 
 const RACE = {
   race_id: "2025-12-02-12-12",
@@ -129,7 +129,7 @@ test("艇の行: 列・着・進入・体重の出所", () => {
 
 const db = new PGlite();
 before(async () => {
-  const sql = `${RACE_FACTS_MIGRATION_SQL}${RACE_FACTS_SAME_RACE_SQL}`;
+  const sql = `${RACE_FACTS_MIGRATION_SQL}${RACE_FACTS_SAME_RACE_SQL}${RACE_FACTS_FIELD_GENDER_SQL}`;
   await db.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;");
   await db.exec(`BEGIN;${sql}COMMIT;`);
 });
