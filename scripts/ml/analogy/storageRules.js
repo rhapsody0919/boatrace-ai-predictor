@@ -72,3 +72,15 @@ export function listingHas(entries, fileName) {
     throw new Error("Storage の一覧が配列でない（一覧の取得に失敗）");
   return entries.some((e) => e?.name === fileName);
 }
+
+/**
+ * Storage の download のエラーが「その物が無い」か。無いときだけ控えが無いと扱い、
+ * それ以外（通信・5xx・時間切れ）は「無い」にしない。2026-11-30 の v16 の朝のバッチで、
+ * 実在する source/v3/kb_venue_days/2025-10.csv.gz の読みの一時の失敗を「ありません」と出して落ちた
+ */
+export function isMissingObjectError(error) {
+  if (!error) return false;
+  const code = String(error.statusCode ?? "");
+  if (code === "404" || error.status === 404) return true;
+  return /not[\s_-]?found/i.test(String(error.message ?? ""));
+}
