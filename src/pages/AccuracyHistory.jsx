@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { getAccuracy } from "../services/predictionQueries3.js";
 import { MODEL_NAMES } from "../constants";
 import { formatPercent } from "../utils/formatters";
-import { getRecoveryColorClass } from "../utils/colors";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./AccuracyHistory.css";
 import { errorMessageOf } from "../utils/errorMessage.js";
+import { useHorizontalScrollHint } from "../hooks/useHorizontalScrollHint";
+import HorizontalScrollButtons from "../components/common/HorizontalScrollButtons";
 
 function PageHeader() {
   return (
@@ -134,11 +135,8 @@ function HitRecoveryCells({ model, hitRate, recoveryRate }) {
       <td className="mct-hit">
         {model.races > 0 ? formatPercent(hitRate) : "-"}
       </td>
-      <td
-        className={`mct-recovery ${
-          model.races > 0 ? getRecoveryColorClass(recoveryRate) : ""
-        }`}
-      >
+      {/* 回収率は 100% 付近の固定の線で色を分けない（偶然の幅を見ない判定の色。G4 T-42、plan.md §14） */}
+      <td className="mct-recovery">
         {model.races > 0 ? formatPercent(recoveryRate) : "-"}
       </td>
     </>
@@ -212,21 +210,32 @@ function ComparisonTableHead() {
 }
 
 function MonthComparisonSection({ monthInfo, modelComparison }) {
+  // スマホでは単勝の列までしか見えず、右に続くことに気づけなかった（G4 T-42）。ほかの表と同じ横スクロールの手がかり
+  const { ref: scrollRef, hasMore, hasLess, update, scrollRight, scrollLeft } =
+    useHorizontalScrollHint([modelComparison.length]);
   return (
     <div className="model-comparison-section">
       <h3 className="mct-title">
         📊 {monthInfo.year}年{monthInfo.month}月
         モデル間パフォーマンス比較
       </h3>
-      <div className="mct-scroll-container">
-        <table className="mct-table" aria-label="モデル別パフォーマンス比較">
-          <ComparisonTableHead />
-          <tbody>
-            {modelComparison.map((model) => (
-              <ModelRow key={model.key} model={model} />
-            ))}
-          </tbody>
-        </table>
+      <div className={`mct-hint hscroll-hint${hasMore ? " has-more" : ""}`}>
+        <HorizontalScrollButtons
+          hasMore={hasMore}
+          hasLess={hasLess}
+          onMore={scrollRight}
+          onLess={scrollLeft}
+        />
+        <div className="mct-scroll-container" ref={scrollRef} onScroll={update}>
+          <table className="mct-table" aria-label="モデル別パフォーマンス比較">
+            <ComparisonTableHead />
+            <tbody>
+              {modelComparison.map((model) => (
+                <ModelRow key={model.key} model={model} />
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
