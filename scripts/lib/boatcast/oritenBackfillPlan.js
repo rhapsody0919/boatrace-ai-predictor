@@ -14,8 +14,13 @@ export const ORITEN_BACKFILL_POLICY = Object.freeze({
   // JST の分（0 時からの分）。23:00 から翌 05:30 まで。定時の最後の取得（22:45 ごろ）と 06:30 のモーター使用開始日を避ける
   windowStartMin: 23 * 60,
   windowEndMin: 5 * 60 + 30,
-  nightlyCap: 1000,
-  perRunLimit: 60,
+  // 1夜の上限の段（件＝台帳の行。カナリアを含むリクエストは約5%多い）。null は「窓で取れるだけ」（1起動の上限×起動の回数、
+  // cron 5分ごとで78回×100≒7,800）。止めも異常も無く上限まで取った夜が2夜続けば1段上げる（ADR-0101 の追記 2026-11-30）
+  nightlyCaps: [1000, 3000, 6000, null],
+  cleanNightsToStepUp: 2,
+  perRunLimit: 100,
+  // 1起動の始めからこの秒を過ぎたら新しい1件を始めない（maxDuration 300 − 60。最悪の1件は 15秒×3回と待ちで約50秒）
+  runDeadlineSec: 240,
   canaryEvery: 50,
   maxAttempts: 3,
   emptyDayMinTargets: 24,
@@ -51,12 +56,63 @@ export function nightWindow(now, policy = ORITEN_BACKFILL_POLICY) {
   };
 }
 
-/** 今夜にあと何件取れるか（今夜の試行の数が読めないときは呼び出し側が取らない）。1起動の上限も掛ける */
-export function remainingBudget(triedTonight, policy = ORITEN_BACKFILL_POLICY) {
+/** nightId（JST の日付）の夜の始まり（JST 23:00 の瞬間、ISO） */
+export function nightStartOf(nightId, policy = ORITEN_BACKFILL_POLICY) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(nightId))) throw new Error(`夜の日付の形式が不正です: ${nightId}`);
+  return new Date(Date.parse(`${nightId}T00:00:00Z`) + policy.windowStartMin * 60000 - JST_OFFSET_MS).toISOString();
+}
+
+/** 今の段の1夜の上限（null は窓で取れるだけ） */
+export function nightlyCapOf(ramp, policy = ORITEN_BACKFILL_POLICY) {
+  return policy.nightlyCaps[ramp?.stage ?? 0] ?? null;
+}
+
+/** 今夜にあと何件取れるか（今夜の試行の数が読めないときは呼び出し側が取らない）。1起動の上限も掛ける。cap が null なら1起動の上限だけ */
+export function remainingBudget(triedTonight, cap, policy = ORITEN_BACKFILL_POLICY) {
   if (!Number.isInteger(triedTonight) || triedTonight < 0) {
     throw new Error(`今夜の試行の数が整数ではありません: ${String(triedTonight)}`);
   }
-  return Math.max(0, Math.min(policy.perRunLimit, policy.nightlyCap - triedTonight));
+  if (cap === null) return policy.perRunLimit;
+  return Math.max(0, Math.min(policy.perRunLimit, cap - triedTonight));
+}
+
+/** 1起動の始めから runDeadlineSec を過ぎたか（新しい1件を始めない） */
+export function pastRunDeadline(startedMs, nowMs, policy = ORITEN_BACKFILL_POLICY) {
+  return nowMs - startedMs >= policy.runDeadlineSec * 1000;
+}
+
+/**
+ * 1夜の上限の段（cursor.ramp）。夜が変わった最初の live の起動で前の夜を締める（審査 2026-11-30）。
+ *   stopped（429・503・ブレーカーで夜を止めた・自分で off にした）→ 段0。そのときの段を ceilingStage に残し、以後は
+ *     その一つ下までしか登らない（同じ段で 429 を受けて往復しない。外すのはオーナーが cursor から消す）
+ *   troubled（異常の起動があった）か、上限に届かなかった → cleanNights 0（段はそのまま）
+ *   それ以外 → cleanNights+1、cleanNightsToStepUp に届けば1段上げる
+ * prevTried は前の夜の台帳の数（締めの時点で DB から数える。起動の中の印は error の起動で保存されないため）。
+ * 締めた起動が後で error になると締めは保存されず、次の起動が締め直す。そのとき今夜の失敗が前の夜に混ざるが、止める向きなので許す
+ * @param {{stage:number, cleanNights:number, nightId:string|null, stopped:boolean, troubled:boolean, ceilingStage:number|null}|null|undefined} prev
+ * @param {{nightId: string, prevTried: number|null, troubled: boolean}} p
+ */
+export function nextRamp(prev, { nightId, prevTried, troubled }, policy = ORITEN_BACKFILL_POLICY) {
+  const r = { stage: 0, cleanNights: 0, nightId: null, stopped: false, troubled: false, ceilingStage: null, ...(prev ?? {}) };
+  if (r.nightId === nightId) return { ...r, troubled: r.troubled || troubled };
+  const closed = r.nightId === null ? r : closeNight(r, prevTried, policy);
+  return { stage: closed.stage, cleanNights: closed.cleanNights, nightId, stopped: false, troubled, ceilingStage: closed.ceilingStage };
+}
+
+/** 前の夜を締めた段・続いた夜・上の止め（nextRamp の注釈） */
+function closeNight(r, prevTried, policy) {
+  if (r.stopped) {
+    const ceilingStage = r.ceilingStage === null ? r.stage : Math.min(r.ceilingStage, r.stage);
+    return { stage: 0, cleanNights: 0, ceilingStage };
+  }
+  const cap = nightlyCapOf(r, policy);
+  const full = cap === null || (Number.isInteger(prevTried) && prevTried >= cap);
+  const cleanNights = r.troubled || !full ? 0 : r.cleanNights + 1;
+  const top = r.ceilingStage === null ? policy.nightlyCaps.length - 1 : Math.max(0, r.ceilingStage - 1);
+  if (cleanNights >= policy.cleanNightsToStepUp && r.stage < top) {
+    return { stage: r.stage + 1, cleanNights: 0, ceilingStage: r.ceilingStage };
+  }
+  return { stage: r.stage, cleanNights, ceilingStage: r.ceilingStage };
 }
 
 /**

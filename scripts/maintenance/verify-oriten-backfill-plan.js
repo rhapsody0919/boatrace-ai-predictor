@@ -1,5 +1,6 @@
 // オリジナル展示の過去分（段1）の判断の純関数（scripts/lib/boatcast/oritenBackfillPlan.js）が、設計 oriten-backfill.md §4・§5 のとおりに決め、作る行が 212 の CHECK を通ることを守る
 // - 窓は JST 23:00〜05:30 だけ。今夜の始まりは日をまたいでも同じ 23:00。今夜の残りは 1夜の上限と1起動の上限の小さい方、数が整数でなければ throw
+// - 1夜の上限の段: 上限まで取り止めも異常も無い夜が2夜で1段上げ、止めた夜は段0で、その段の一つ下までしか登らない。1起動は240秒で新しい1件を始めない
 // - 応答の扱い: 429・503・ブレーカーは今夜を止める、403 は retry、200 で形が違えば起動を止める、5xx・時間切れは error
 // - 台帳の行は全て同じ列。403 は3回目で failed、done は last_error が NULL
 // - kb_archive_extra の行: レースの行と艇の行を分け、一周・半周ラップは oriten_lap、計測不可は艇の行なし、2025-12-03 以降は throw
@@ -18,7 +19,10 @@ import {
   closeVenueDays,
   shouldStopOnError,
   nextProgressRow,
+  nextRamp,
+  nightStartOf,
   nightWindow,
+  pastRunDeadline,
   remainingBudget,
 } from "../lib/boatcast/oritenBackfillPlan.js";
 import { parseOritenText } from "../lib/boatcast/oritenParser.js";
@@ -47,10 +51,37 @@ test("窓は JST 23:00〜05:30、今夜の始まりは日をまたいでも同�
 });
 
 test("今夜の残り", () => {
-  assert.equal(remainingBudget(0), P.perRunLimit);
-  assert.equal(remainingBudget(P.nightlyCap - 10), 10);
-  assert.equal(remainingBudget(P.nightlyCap + 5), 0);
-  assert.throws(() => remainingBudget(undefined), /整数/);
+  assert.equal(remainingBudget(0, 1000), P.perRunLimit);
+  assert.equal(remainingBudget(990, 1000), 10);
+  assert.equal(remainingBudget(1005, 1000), 0);
+  assert.equal(remainingBudget(50000, null), P.perRunLimit);
+  assert.throws(() => remainingBudget(undefined, 1000), /整数/);
+  assert.equal(nightStartOf("2026-11-29"), "2026-11-29T14:00:00.000Z");
+  assert.equal(nightStartOf("2026-11-29"), nightWindow(at("2026-11-29T20:00:00Z")).nightStart);
+  assert.equal(pastRunDeadline(0, 239999), false);
+  assert.equal(pastRunDeadline(0, 240000), true);
+});
+
+test("1夜の上限の段", () => {
+  const caps = P.nightlyCaps;
+  assert.deepEqual(caps, [1000, 3000, 6000, null]);
+  const night = (prev, nightId, prevTried, troubled = false) => nextRamp(prev, { nightId, prevTried, troubled });
+  let r = night(null, "2026-12-01", null);
+  assert.deepEqual(r, { stage: 0, cleanNights: 0, nightId: "2026-12-01", stopped: false, troubled: false, ceilingStage: null });
+  assert.equal(night(r, "2026-12-01", null, true).troubled, true); // 同じ夜は印を足すだけ
+  r = night(r, "2026-12-02", 1000);
+  assert.deepEqual([r.stage, r.cleanNights], [0, 1]);
+  r = night(r, "2026-12-03", 1000);
+  assert.deepEqual([r.stage, r.cleanNights], [1, 0]);
+  assert.deepEqual([night(r, "2026-12-04", 2999).cleanNights, night({ ...r, troubled: true }, "2026-12-04", 3000).cleanNights], [0, 0]);
+  r = night(night(r, "2026-12-04", 3000), "2026-12-05", 3000);
+  assert.equal(r.stage, 2);
+  r = night({ ...r, stopped: true }, "2026-12-06", 10);
+  assert.deepEqual([r.stage, r.ceilingStage, r.stopped], [0, 2, false]);
+  for (const d of ["07", "08", "09", "10", "11", "12"]) r = night(r, `2026-12-${d}`, 3000);
+  assert.equal(r.stage, 1); // 止めた段（2）の一つ下まで
+  r = { ...r, stage: 3, ceilingStage: null };
+  assert.equal(night(night(r, "2026-12-13", 0), "2026-12-14", 0).stage, 3); // 最後の段は窓で取れるだけ（数を見ない）
 });
 
 test("応答の扱い", () => {
