@@ -42,6 +42,20 @@ test("純関数: 日の終わりの時点の累積の点を、表示日より前
   expect(byRacer.get(103)).toEqual([null, null]);
 });
 
+test("純関数: 予選の後の日は並べない（得点率は予選の終わりで止まる）", () => {
+  const board = {
+    prelimEndRaceId: "2026-10-03-18-12",
+    entries: [
+      run("2026-10-02-18-01", 101, 1, 1),
+      run("2026-10-03-18-04", 101, 2, 2),
+      { ...run("2026-10-04-18-11", 101, 1, 1), raceStage: "準優勝戦" },
+    ],
+  };
+  const { days, byRacer } = seriesDailyRates(board, [101], "2026-10-05");
+  expect(days).toEqual(["2026-10-02", "2026-10-03"]);
+  expect(byRacer.get(101)).toEqual([10, 9]);
+});
+
 test("深掘りに6艇の線を出し、開いた艇の線を太くする。準優勝戦の日は目安を引かない", async ({
   page,
 }) => {
@@ -57,8 +71,12 @@ test("深掘りに6艇の線を出し、開いた艇の線を太くする。準�
   await expect(chart.locator("g[data-boat]")).toHaveCount(6);
   // 見出しは得点率（上の平均着順点は予選の配点だけで数えるので名前を分ける）。図は行の幅いっぱい
   const dd = page.locator(".ta-deep dd.ta-series-trend");
-  await expect(dd).toContainText("6艇の今節の得点率（日ごと、前日まで）");
+  await expect(dd).toContainText("6艇の今節の得点率（各日の終わりの時点、前日まで）");
   await expect(dd).toHaveCSS("grid-column-start", "1");
+  // 右端に艇番と最後の値（小数2桁）を添える
+  await expect(chart.locator("text", { hasText: /^1 \d+\.\d{2}$/ })).toHaveCount(1);
+  // 注記は、減点を入れないことと、上の平均着順点と違いうることを断る
+  await expect(dd).toContainText("事故などの減点は入れない");
   // 1号艇（開いた艇）の線だけ太い
   const widths = await chart
     .locator("g[data-boat] polyline")
