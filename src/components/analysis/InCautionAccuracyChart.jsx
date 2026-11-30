@@ -134,7 +134,11 @@ function BarsCard({ view, section, tab, t }) {
       <div className="ica-card-head">
         <h3 className="ica-card-title">{t("accuracy.inCaution.barsTitleResults")}</h3>
         <TermHintButton
-          termKey="inCautionAccuracyBars"
+          termKey={
+            placeBreakdown(section.base, 1)
+              ? "inCautionAccuracyBars"
+              : "inCautionAccuracyBarsPlain"
+          }
           period={periodOf(section, tab, t)}
           values={{ margins: marginsText(section, t), extra: extra.join("") }}
         />
