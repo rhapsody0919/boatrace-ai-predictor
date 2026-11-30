@@ -27,15 +27,22 @@ function scene1() {
     pctOf(f4),
   );
   check(
-    "印（q_nw 基準・5pt・95%区間・件数300以上）: 4号艇を軸にすると 2号艇↓・3号艇↓・5号艇↑・6号艇↑、1号艇は印なし（基準 q だと付いていた）。統計検証 boa845-axis-place.md の徳山の例と同じ",
+    "印（q_nw 基準・5pt・95%区間・件数300以上）: 4号艇を軸にすると 2号艇↓-8・3号艇↓-7・5号艇↑+9・6号艇↑+7ポイント、1号艇は印なし（基準 q だと付いていた）。統計検証 boa845-axis-place.md の徳山の例と同じ。差は丸める前の p − q_nw を丸める（G1 束5d）",
     JSON.stringify(axisMarks(vaSc, f4, 4)) ===
-      JSON.stringify([null, "down", "down", null, "up", "up"]),
+      JSON.stringify([
+        null,
+        { mark: "down", d: -8 },
+        { mark: "down", d: -7 },
+        null,
+        { mark: "up", d: 9 },
+        { mark: "up", d: 7 },
+      ]),
     JSON.stringify(axisMarks(vaSc, f4, 4)),
   );
   check(
-    "印: 2号艇を軸にすると1号艇↑だけ。件数300未満の軸には付けない（6号艇 388件は付く、仮に299件なら付かない）",
+    "印: 2号艇を軸にすると1号艇↑+9ポイントだけ。件数300未満の軸には付けない（6号艇 388件は付く、仮に299件なら付かない）",
     JSON.stringify(axisMarks(vaSc, winFollowers(vaSc, 2), 2)) ===
-      JSON.stringify(["up", null, null, null, null, null]) &&
+      JSON.stringify([{ mark: "up", d: 9 }, null, null, null, null, null]) &&
       axisMarks(vaSc, { ...winFollowers(vaSc, 6), n: 299 }, 6).every(
         (m) => m === null,
       ) &&
@@ -75,8 +82,10 @@ function scene2() {
       "徳山の全レース 4号艇が1着の1,326件" &&
       ASSIST_COPY.followConcl(4, 1, 37).join("") ===
         "4号艇が1着なら、2着は1号艇 37%" &&
-      ASSIST_COPY.followMark.up === "↑多め" &&
-      ASSIST_COPY.followMark.down === "↓少なめ",
+      // 印は ↑↓ でなく符号つきの差（オーナー 2026-11-30、G1 束5d）
+      ASSIST_COPY.followDiff(9) === "+9ポイント" &&
+      ASSIST_COPY.followDiff(-8) === "-8ポイント" &&
+      !/[↑↓]|多め|少なめ/.test(ASSIST_COPY.followMarkNote(4)),
   );
 }
 

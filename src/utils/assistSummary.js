@@ -388,7 +388,8 @@ export function winFollowers(scenario, boat = 1) {
 export const AXIS_MARK = Object.freeze({ th: 0.05, minN: 300 });
 
 /**
- * {X}号艇を軸にしたときの2着に付ける ↑多め／↓少なめ（BOA-845、2026-10-12 ユーザー回答「推奨通り」）。
+ * {X}号艇を軸にしたときの2着に付ける印と差（BOA-845、2026-10-12 ユーザー回答「推奨通り」）。
+ * 画面は ↑↓ でなく符号つきの差（ポイント）を出す（plan.md §14、オーナー 2026-11-30、G1 束5d）。印を付ける条件は変えない。
  * 比べる基準 q_nw は「j が1着でなかったレースでの j の2着率」を、軸の艇を除いて合計100%に割り直した値
  * （全レースの2着率だと1号艇が全組で ↑ になる。負けたレースだから2着が増えるだけで、スジの情報ではない）。
  * 印は「|p − q_nw| ≥ 5pt」かつ「p の95%区間（Wilson）が q_nw をまたがない」かつ「軸の件数300以上」。丸める前の値で判定する
@@ -396,7 +397,7 @@ export const AXIS_MARK = Object.freeze({ th: 0.05, minN: 300 });
  * @param {object|null} scenario
  * @param {ReturnType<typeof winFollowers>} f その軸の winFollowers
  * @param {number} axis
- * @returns {Array<"up"|"down"|null>} 1〜6号艇の印（軸の艇は null）
+ * @returns {Array<{mark: "up"|"down", d: number}|null>} 1〜6号艇の印と差（p − q_nw を丸めたポイント。軸の艇・印の無い艇は null）
  */
 export function axisMarks(scenario, f, axis) {
   const none = [null, null, null, null, null, null];
@@ -421,8 +422,9 @@ export function axisMarks(scenario, f, axis) {
     const p = f.second[i] / f.n;
     const ci = wilsonInterval(f.second[i], f.n);
     if (!ci || (base >= ci[0] && base <= ci[1])) return null;
-    if (p - base >= AXIS_MARK.th) return "up";
-    if (p - base <= -AXIS_MARK.th) return "down";
+    const d = Math.round((p - base) * 100);
+    if (p - base >= AXIS_MARK.th) return { mark: "up", d };
+    if (p - base <= -AXIS_MARK.th) return { mark: "down", d };
     return null;
   });
 }

@@ -97,7 +97,7 @@ export function FollowTop({ f, axis, onAxis, auto }) {
 
 /**
  * 6艇の2着の棒の表（軸の艇は「軸（1着）」）。WinFollowers と撮影用の頁が同じ部品を描く
- * @param {{f: object, axis: number, marks?: Array<"up"|"down"|null>|null}} props
+ * @param {{f: object, axis: number, marks?: ReturnType<typeof import("../../../utils/assistSummary").axisMarks>|null}} props
  */
 export function FollowTable({ f, axis, marks = null }) {
   return (
@@ -134,9 +134,9 @@ export function FollowTable({ f, axis, marks = null }) {
                   <b>{pct(f.second[b - 1], f.n)}%</b>
                 </td>
                 <td
-                  className={`ta-follow-u${marks?.[b - 1] ? ` ta-follow-m-${marks[b - 1]}` : ""}`}
+                  className={`ta-follow-u${marks?.[b - 1] ? ` ta-follow-m-${marks[b - 1].mark}` : ""}`}
                 >
-                  {marks?.[b - 1] ? C.followMark[marks[b - 1]] : ""}
+                  {marks?.[b - 1] ? C.followDiff(marks[b - 1].d) : ""}
                 </td>
               </>
             )}
@@ -149,10 +149,10 @@ export function FollowTable({ f, axis, marks = null }) {
 
 /**
  * 「{X}号艇を軸にしたときの2着」（BOA-845、spec D-48、承認モック v3）。範囲は全艇とも会場の全レース（scenario の VA）。
- * 6行固定（軸の艇は「軸（1着）」）。棒と割合は軸のときの2着。比べる数字は出さず、差のある行に ↑多め／↓少なめ（axisMarks）。
+ * 6行固定（軸の艇は「軸（1着）」）。棒と割合は軸のときの2着。差のある行に符号つきの差（axisMarks。G1 束5d）。
  * 3着は軸の艇で変わらない（boa845-axis-place.md）ので出さない。30件未満は割合を出さず件数だけ
  * @param {{f: ReturnType<typeof import("../../../utils/assistSummary").winFollowers>|null,
- *   marks: Array<"up"|"down"|null>|null（assistSummary.axisMarks）, axis: number, venue: string|null,
+ *   marks: （assistSummary.axisMarks）, axis: number, venue: string|null,
  *   onAxis: (boat: number) => void, auto: boolean, raceId: string}} props auto は1着の候補に合わせて選んだとき
  */
 export default function WinFollowers({
