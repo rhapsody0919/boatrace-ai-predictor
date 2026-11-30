@@ -1,4 +1,6 @@
 import { courseWins } from "../../../utils/assistSummary";
+import { periodColumns } from "../../../pure/racerWinRateSteps.js";
+import InlineFetchError from "../../InlineFetchError";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { Dt, Val } from "./BoatDeepDiveParts";
 import SeriesRow from "./BoatDeepDiveSeries";
@@ -10,6 +12,39 @@ import {
   ExhRow,
   FlyingRow,
 } from "./BoatDeepDiveRows";
+
+// 文言はここに置く（thinkingAssistCopy.js は大きさの上限に当たっている）。見出しと値を2行に分ける（375px で括弧が割れた）
+const periodsLabel = (n) => `直近${n}期（左が古い）`;
+const PERIODS_FAILED = "直近の期の勝率を読み込めなかった";
+
+/** 全国勝率の下に添える公式の期別成績の勝率（R-202、左が古い）。基本情報の直近5期の表（R-10）と同じ並び。
+ * 値だけを並べ、上がった・下がったの色・▲▼は付けない（plan §14）。取り込み前の期は periodColumns が外す */
+function NatWinPeriods({ periods, racerId, raceId }) {
+  if (periods?.status === "error")
+    return (
+      <InlineFetchError
+        message={PERIODS_FAILED}
+        onRetry={periods.retry}
+      />
+    );
+  if (periods?.status !== "ready") return null;
+  const cols = periodColumns(
+    periods.data,
+    Number(racerId),
+    (raceId ?? "").slice(0, 10),
+  );
+  if (!cols || !cols.some((c) => c.starts !== null)) return null;
+  return (
+    <div className="ta-note ta-num">
+      <div>{periodsLabel(cols.length)}</div>
+      <div>
+        {cols
+          .map((c) => (c.winRate === null ? "—" : c.winRate.toFixed(2)))
+          .join("・")}
+      </div>
+    </div>
+  );
+}
 
 /** 数字の一覧（dl）。艇の成績・コース・ST・今節の点・モーター・展示・F */
 export default function DeepKv({
@@ -27,6 +62,7 @@ export default function DeepKv({
   pretest,
   course,
   courseAssumed,
+  periods,
   onMetric,
   runsOpen,
   setRunsOpen,
@@ -40,6 +76,11 @@ export default function DeepKv({
       <Dt term={C.factNames.nat_win} />
       <dd>
         <Val metric="nat_win" racer={racer} onMetric={onMetric} />
+        <NatWinPeriods
+          periods={periods}
+          racerId={racer.racerId}
+          raceId={raceId}
+        />
       </dd>
       <Dt term={C.factNames.loc_win} />
       <dd>
