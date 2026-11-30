@@ -5,16 +5,17 @@
  *   node scripts/maintenance/generate-inventory-index.js            # 作って書く
  *   node scripts/maintenance/generate-inventory-index.js --dry-run  # 作るだけで書かない（件数を出す）
  *
- * 入力は git が追う docs/ の md に置いた印だけ。印は文書の頭（最初の見出しの直後か前）か
+ * 入力は docs/ の md に置いた印だけ。印は文書の頭（最初の見出しの直後か前）か
  * 節の頭（見出しの直後）に1行で置く:
  *   <!-- inventory: what=何を数えたか; key=行のキー; as-of=YYYY-MM-DD -->
  * 同じ棚卸しを知らずに作り直すのを防ぐため（2026-11-30 に2回。system-architect の審査で
  * 索引は手で書かず生成物にした）。生成物は PR に含めず、master へのマージ後に
  * regenerate-generated-docs.yml が作り直す（generated-docs.js の GENERATED_DOCS、ADR-0078）。
- * 印の形と付け忘れは verify-inventory-index.js が見る。
+ * 印の形と付け忘れは verify-inventory-index.js が見る（判定の本体 checkRepo はここに置く。新しい verify は
+ * child_process・fs を持てないため）。付け忘れの罠は、ファイル名か見出しが棚卸し・台帳に当たるのに印が無い物を
+ * 赤にする。今ある分は TRAP_BASELINE_FILE に固定した（減る向きだけ。足さない）。
  */
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,6 +25,10 @@ const ROOT = path.resolve(
 );
 
 export const INDEX_FILE = "docs/reference/inventory-index.md";
+export const TRAP_BASELINE_FILE = "scripts/maintenance/inventory-trap-baseline.json";
+const DOCS_DIR = "docs";
+const NAME_TRAP = /(inventory|ledger|catalog|棚卸|台帳)/i;
+const HEADING_TRAP = /(棚卸|台帳)/;
 const MARKER_LINE = /^<!--\s*inventory:(.*?)-->$/;
 const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
 const FENCE = /^(```|~~~)/;
@@ -143,14 +148,38 @@ export function renderIndex(markers) {
   return `${[...head, ...rows].join("\n")}\n`;
 }
 
-/** git が追う docs/ の md（生成物の索引自身を除く） */
+/** docs/ の下の md を名前の順に（生成物の索引自身を除く）。git を呼ばず fs で辿る */
 export function listDocsMarkdown(root = ROOT) {
-  return execFileSync("git", ["ls-files", "-z", "--", "docs"], {
-    cwd: root,
-    encoding: "utf8",
-  })
-    .split("\0")
-    .filter((f) => f.endsWith(".md") && f !== INDEX_FILE);
+  return readdirSync(path.join(root, DOCS_DIR), { recursive: true, withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith(".md"))
+    .map((d) => path.relative(root, path.join(d.parentPath, d.name)).split(path.sep).join("/"))
+    .filter((f) => f !== INDEX_FILE)
+    .sort();
+}
+
+/**
+ * 1つの md の付け忘れ（理由の文の配列）。名が罠に当たり印が1つも無い・罠に当たる見出しの節に印が無い（文書の頭の印は全ての節を覆う）。
+ * excused はその md の今ある分（baseline の値。null は表に無い）
+ */
+export function trapProblems(file, text, excused = null) {
+  const { markers } = extractMarkers(file, text);
+  const out = [];
+  const nameHit = NAME_TRAP.test(path.posix.basename(file));
+  if (nameHit && markers.length === 0 && excused === null) {
+    out.push(`${file}: ファイル名が棚卸し・台帳に当たるのに印が無い`);
+  }
+  if (markers.some((m) => m.section === null)) return out;
+  let inFence = false;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (FENCE.test(line)) inFence = !inFence;
+    const h = !inFence && HEADING.exec(line);
+    if (!h || !HEADING_TRAP.test(h[2])) continue;
+    if (markers.some((m) => m.section === h[2])) continue;
+    if (excused?.includes(h[2])) continue;
+    out.push(`${file}: 見出し「${h[2]}」が棚卸し・台帳に当たるのに、その節にも文書の頭にも印が無い`);
+  }
+  return out;
 }
 
 export function collect(root = ROOT) {
@@ -162,6 +191,16 @@ export function collect(root = ROOT) {
     errors.push(...r.errors);
   }
   return { markers, errors };
+}
+
+/** 印の誤りと付け忘れを全部の md で見る（verify が呼ぶ） */
+export function checkRepo(root = ROOT) {
+  const baseline = JSON.parse(readFileSync(path.join(root, TRAP_BASELINE_FILE), "utf8"));
+  const { markers, errors } = collect(root);
+  const traps = listDocsMarkdown(root).flatMap((file) =>
+    trapProblems(file, readFileSync(path.join(root, file), "utf8"), baseline[file] ?? null),
+  );
+  return { markers, errors, traps };
 }
 
 function main() {
