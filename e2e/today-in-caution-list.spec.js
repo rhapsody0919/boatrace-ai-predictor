@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 /**
  * /today の当日の全レースのイン崩れ注意度の欄（オーナー承認 2026-11-30、ADR-0070 の追記）。
- *   - 崩れやすい・堅めのレースを締切の早い順に、先頭6件を出し、残りは「締切前の残り N件」に畳む
+ *   - 崩れやすい・堅めのレースを締切の早い順に、先頭6件を出し、残りは畳む（当日は「締切前の残り」と「締切済み」、過去日は「残り」）
  *   - 会場ごとの注意度別のレース数の表（会場コード順、計の行）と「何レース中何レース」
  *   - notes.inCaution が無い過去日は欄を出さない。形が不正なら欄の取得失敗を出す（「データなし」にしない）
  * DB に依存しないよう morning_digest_days・rows を差し替える（today-in-caution.spec.js と同じ形）。過去日なので締切済みは付かない。
@@ -81,12 +81,12 @@ test("崩れやすいは締切の早い順に先頭6件、残りは畳む。会�
   const shown = high.locator(":scope > .today-caution-races > li");
   await expect(shown).toHaveCount(6);
   await expect(shown.first()).toContainText("10:40");
-  await expect(shown.first()).toContainText("全国 12,001件");
+  await expect(shown.first()).toContainText("全国の過去 12,001件");
   await expect(shown.first().locator(".in-caution-badge--high")).toHaveText(
     "!崩れやすい 60%",
   );
   const rest = high.locator(".today-caution-races__fold");
-  await expect(rest.locator("summary")).toHaveText("締切前の残り 1件");
+  await expect(rest.locator("summary")).toHaveText("残り 1件");
   await rest.locator("summary").click();
   await expect(rest).toContainText("優勝戦");
   await expect(high).not.toContainText("締切済み");

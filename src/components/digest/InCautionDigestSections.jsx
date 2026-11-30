@@ -41,7 +41,7 @@ function RaceRow({ r, closed, t, localize }) {
           </span>
           <span className="today-caution-races__n">
             {ROUND_LABEL[r.round] && <span className="today-caution-races__round">{ROUND_LABEL[r.round]}</span>}
-            全国 {r.n.toLocaleString("ja-JP")}件
+            全国の過去 {r.n.toLocaleString("ja-JP")}件
           </span>
         </span>
         <InCautionBadge level={r.level} pct={r.pct} />
@@ -83,7 +83,8 @@ function RaceList({ races, nowHHMM, title, emptyMessage, after = null }) {
           ))}
         </ol>
       )}
-      <RaceFold label="締切前の残り" races={open.slice(FIRST_OPEN)} closed={false} />
+      {/* 過去日（nowHHMM が null）は締切前・締切済みを分けない */}
+      <RaceFold label={nowHHMM ? "締切前の残り" : "残り"} races={open.slice(FIRST_OPEN)} closed={false} />
       <RaceFold label="締切済み" races={races.filter(isClosed)} closed />
     </DigestSection>
   );
@@ -163,13 +164,13 @@ export default function TodayInCaution({ day }) {
           races={high}
           nowHHMM={nowHHMM}
           title={<>イン崩れ注意度が「崩れやすい」のレース{hint}</>}
-          emptyMessage="本日、イン崩れ注意度が「崩れやすい」のレースはありません"
+          emptyMessage="イン崩れ注意度が「崩れやすい」のレースはありません"
         />
         <RaceList
           races={low}
           nowHHMM={nowHHMM}
           title={<>イン崩れ注意度が「堅め」のレース{hint}</>}
-          emptyMessage="本日、イン崩れ注意度が「堅め」のレースはありません"
+          emptyMessage="イン崩れ注意度が「堅め」のレースはありません"
           after={
             <p className="today-caution-races__disclaimer">
               過去の実績の割合で、今日の結果を保証するものではありません。
