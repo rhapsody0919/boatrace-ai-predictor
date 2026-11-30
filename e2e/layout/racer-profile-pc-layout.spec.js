@@ -9,10 +9,30 @@ const box = (page, selector) =>
     return { top: r.top, bottom: r.bottom, left: r.left };
   });
 
+// 今日の出走のカードは、要約より後に（手がかりの段の無い形で先に）現れて行の高さを変える。測る途中で並びが
+// 動くと、左右の上端が一時的に食い違う（master のままで5回中3回「上端 31.2px」で落ちた）。測る前に、
+// プロフィールの上端が 300ms おきの4回で動かなくなるまで待つ（測る値の許しは変えない）
+async function waitLayoutSettled(page) {
+  const topOf = () =>
+    page.locator(".racer-profile-card").first().evaluate((e) => e.getBoundingClientRect().top);
+  const seen = [];
+  await expect
+    .poll(
+      async () => {
+        seen.push(await topOf());
+        const last = seen.slice(-4);
+        return last.length === 4 && last.every((t) => t === last[0]);
+      },
+      { timeout: 20000, intervals: [300] },
+    )
+    .toBe(true);
+}
+
 async function openRacer(page) {
   await page.goto("/racer/4320", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".racer-summary")).toBeVisible({ timeout: 30000 });
   await expect(page.locator(".racer-official-bars li").first()).toBeVisible({ timeout: 30000 });
+  await waitLayoutSettled(page);
 }
 
 test.describe("レイアウト: 選手ページの PC の並び（前半）", () => {
