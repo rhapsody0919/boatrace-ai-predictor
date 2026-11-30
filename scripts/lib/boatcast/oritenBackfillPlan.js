@@ -31,7 +31,17 @@ export const ORITEN_BACKFILL_POLICY = Object.freeze({
   oldestDate: "2024-03-11",
   oldestProbeRaceId: "2024-03-11-24-01",
   canaryOritenRaceId: "2025-06-14-12-01",
+  // 会場が BOATCAST に出し始めた日（これより前は対象にしない）。津は 2025-10-02 以前が 403、10-04 以降が 200
+  // （2026-12-01 に1Rを手で取り直した。V0 の kb の抜き取りで 2/22）。会場の休みは一度休むと戻らないので、
+  // ここで外さないと 2024-03 で津を休ませ、2025-10-04 以降の津も取らない
+  venuePublicFrom: Object.freeze({ "09": "2025-10-04" }),
 });
+
+/** その日に会場がファイルを出していたか（過去分だけの判断。純関数） */
+export function venuePublishedOn(jo, date, policy = ORITEN_BACKFILL_POLICY) {
+  const from = policy.venuePublicFrom[jo];
+  return !from || date >= from;
+}
 
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
