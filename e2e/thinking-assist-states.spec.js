@@ -2471,7 +2471,8 @@ test.describe("思考アシスト: 2〜6号艇を軸にしたときの2着（BOA
     await expect(page.locator(".ta-follow-concl")).toHaveText(
       "4号艇が1着なら、2着は1号艇 37%",
     );
-    // 印（q_nw 基準・5pt・95%区間・件数300以上。2026-10-12 ユーザー回答「推奨通り」）: 2号艇↓・3号艇↓・5号艇↑・6号艇↑、1号艇は無し
+    // 印（q_nw 基準・5pt・95%区間・件数300以上。2026-10-12 ユーザー回答「推奨通り」）: 2号艇↓・3号艇↓・5号艇↑・6号艇↑、1号艇は無し。
+    // ↑↓ でなく符号つきの差を出す（オーナー 2026-11-30、G1 束5d）
     const box4 = page.locator(".ta-sum section", {
       has: page.getByRole("heading", { name: "4号艇を軸にしたときの2着" }),
     });
@@ -2480,13 +2481,14 @@ test.describe("思考アシスト: 2〜6号艇を軸にしたときの2着（BOA
         .getByRole("row", { name: new RegExp(`^${b}号艇`) })
         .locator(".ta-follow-u");
     await expect(mark(1)).toHaveText("");
-    await expect(mark(2)).toHaveText("↓少なめ");
-    await expect(mark(3)).toHaveText("↓少なめ");
-    await expect(mark(5)).toHaveText("↑多め");
-    await expect(mark(6)).toHaveText("↑多め");
+    await expect(mark(2)).toHaveText("-8ポイント");
+    await expect(mark(3)).toHaveText("-7ポイント");
+    await expect(mark(5)).toHaveText("+9ポイント");
+    await expect(mark(6)).toHaveText("+7ポイント");
     await expect(box4).toContainText(
-      "↑多め・↓少なめ＝4号艇が1着のときの2着率と、その艇が1着でなかったレースでの2着率（4号艇を除いて割り直し）の差。件数300件以上で、5ポイント以上かつぶれの範囲を超えるときだけ付ける",
+      "ポイントの差＝4号艇が1着のときの2着率から、その艇が1着でなかったレースでの2着率（4号艇を除いて割り直し）を引いた値（+は多い、-は少ない）。件数300件以上で、5ポイント以上かつぶれの範囲を超えるときだけ出す",
     );
+    await expect(box4).not.toContainText(/[↑↓]|多め|少なめ/);
     await expect(page.locator(".ta-sum")).toContainText(
       "徳山の全レース 4号艇が1着の1,326件",
     );
