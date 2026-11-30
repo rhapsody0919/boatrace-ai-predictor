@@ -94,11 +94,19 @@ export async function setModeOff(client, job, reason) {
   if (error) throw new Error(`${job} を off にできませんでした（${reason}）: ${error.message}`);
 }
 
-/** V0: 定時の取得で本体に保存したその日のレース（content_hash・parser_version つき）。race_id の順。1日は1000行の内 */
+/** V0: 定時の取得で本体に保存したその日のレース（content_hash・parser_version・計測状態・項目名つき）。race_id の順。1日は1000行の内 */
 export async function listStoredOriten(client, date) {
   return must(
     "race_original_exhibition の読み取りに失敗しました",
-    await client.from("race_original_exhibition").select("race_id, content_hash, parser_version")
+    await client.from("race_original_exhibition").select("race_id, content_hash, parser_version, measure_status, item_labels")
       .like("race_id", `${date}-%`).order("race_id"),
+  );
+}
+
+/** V0: 選んだレース（1日に最大5）の保存の値（艇×項目）。5×18 行で1000行の内 */
+export async function listStoredValues(client, raceIds) {
+  return must(
+    "race_original_exhibition_values の読み取りに失敗しました",
+    await client.from("race_original_exhibition_values").select("race_id, boat_number, kind, value").in("race_id", raceIds),
   );
 }

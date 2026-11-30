@@ -1,8 +1,10 @@
 /**
  * オリジナル展示の過去分（段1）の V0（shadow の mode）。設計: docs/design/past-data-backfill/oriten-backfill.md §6。
  * どのデータの表にも書かない（書くのは共通ラッパが保存する cursor・last_report だけ）。
- *   (a) 当時の値か: 本体に定時で保存したレース（091、2026-09-21〜）を日ごとに最大5レース取り直し、computeOritenHash を
- *       保存済みの content_hash と比べる（parser_version が同じ物）。300 件で止める。言えるのは「保存から約2か月の間に変わっていない」まで
+ *   (a) 当時の値か: 本体に定時で保存したレース（091、2026-09-21〜）を日ごとに最大5レース取り直し、保存と比べる（parser_version が
+ *       同じ物）。一致は「計測状態・項目名・艇が同じで、保存の NULL でない値が全部同じ」（設計 §6 の 2026-12-01 の追記。保存の NULL に
+ *       値が入ったのは一致で filled に数え、hash まで同じ物は strict に数える。保存が空のレースは emptyStored で、compared に入れない）。
+ *       300 件で止める。言えるのは「保存から約2か月の間に変わっていない」まで
  *   (b) N と会場の休みの線・2024 年のファイルの形: kb の期間を、月に2日（11日・25日）、会場ごとに1レース抜き取り、
  *       日ごと・会場ごとの 200 の割合と unrecognized の数（race_id と異常の1行目は最大20件）を数える
  * 数は cursor.v0.night で数え、1夜の上限（台帳に書かないので台帳では数えない）を同じく掛ける。
@@ -47,6 +49,29 @@ export function kbSampleDates(from = P.oldestDate, to = KB_LAST_DATE, days = V0_
   return out;
 }
 
+const sameSet = (a, b) => a.length === b.length && [...a].sort().join("|") === [...b].sort().join("|");
+
+/**
+ * (a) の比べ（純関数）。storedValues が null（値を読めない）なら hash だけで比べる。
+ * @returns {{kind: "match"|"mismatch"|"emptyStored", strict?: boolean, filled?: boolean}}
+ */
+export function compareToStored(stored, storedValues, parsed) {
+  if (computeOritenHash(parsed) === stored.content_hash) return { kind: "match", strict: true, filled: false };
+  if (!storedValues) return { kind: "mismatch" };
+  const nonNull = storedValues.filter((v) => v.value !== null);
+  if (nonNull.length === 0) return { kind: "emptyStored" };
+  const now = new Map();
+  for (const r of parsed.rows) parsed.labels.forEach((l, i) => now.set(`${r.boatNumber}|${l}`, r.values[i]));
+  const valueNow = (v) => now.get(`${v.boat_number}|${v.kind}`);
+  const same =
+    Number(stored.measure_status) === parsed.measureFlag &&
+    sameSet(String(stored.item_labels ?? "").split("|"), parsed.labels) &&
+    sameSet([...new Set(storedValues.map((v) => String(v.boat_number)))], parsed.rows.map((r) => String(r.boatNumber))) &&
+    nonNull.every((v) => valueNow(v) === Number(v.value));
+  if (!same) return { kind: "mismatch" };
+  return { kind: "match", strict: false, filled: storedValues.some((v) => v.value === null && valueNow(v) != null) };
+}
+
 /** (a) の結論（純関数）。300 件に届くまでは pass を出さない */
 export function v0Verdict(a, policy = V0_POLICY) {
   if (a.compared < policy.target) return { pass: null, rate: a.compared ? a.match / a.compared : null };
@@ -57,7 +82,7 @@ export function v0Verdict(a, policy = V0_POLICY) {
 export function initialV0() {
   return {
     phase: "a", date: V0_POLICY.storedFrom, kbIndex: 0, night: { id: null, n: 0 },
-    a: { compared: 0, match: 0, mismatch: 0, missing: 0, otherVersion: 0, mismatches: [] },
+    a: { compared: 0, match: 0, strict: 0, filled: 0, emptyStored: 0, mismatch: 0, missing: 0, otherVersion: 0, mismatches: [] },
     b: { dates: {}, venues: {}, unrecognized: 0, unrecognizedIds: [] },
   };
 }
@@ -70,7 +95,11 @@ async function nextBatch(env, v0) {
       return nextBatch(env, v0);
     }
     const stored = await env.io.listStoredOriten(env.ctx.client, v0.date);
-    return { date: v0.date, items: pickSpread(stored, V0_POLICY.perDay).map((r) => ({ raceId: r.race_id, stored: r })) };
+    const picked = pickSpread(stored, V0_POLICY.perDay);
+    // 値を読む道具の無い io（hash だけの古い差し替え）では null にし、hash だけで比べる
+    const values = env.io.listStoredValues && picked.length ? await env.io.listStoredValues(env.ctx.client, picked.map((r) => r.race_id)) : null;
+    const valuesOf = (id) => (values ? values.filter((v) => v.race_id === id) : null);
+    return { date: v0.date, items: picked.map((r) => ({ raceId: r.race_id, stored: r, storedValues: valuesOf(r.race_id) })) };
   }
   const dates = kbSampleDates();
   if (v0.kbIndex >= dates.length) {
@@ -91,13 +120,18 @@ function stopOf(res) {
   return null;
 }
 
-function tallyA(v0, { raceId, stored }, res) {
+function tallyA(v0, { raceId, stored, storedValues = null }, res) {
   const a = v0.a;
   if (res.status === 403) return void (a.missing += 1);
   if (stored.parser_version !== res.parsed?.parserVersion) return void (a.otherVersion += 1);
+  const r = compareToStored(stored, storedValues, res.parsed);
+  if (r.kind === "emptyStored") return void (a.emptyStored = (a.emptyStored ?? 0) + 1);
   a.compared += 1;
-  if (computeOritenHash(res.parsed) === stored.content_hash) a.match += 1;
-  else {
+  if (r.kind === "match") {
+    a.match += 1;
+    if (r.strict) a.strict = (a.strict ?? 0) + 1;
+    if (r.filled) a.filled = (a.filled ?? 0) + 1;
+  } else {
     a.mismatch += 1;
     if (a.mismatches.length < V0_POLICY.maxMismatches) a.mismatches.push(raceId);
   }
