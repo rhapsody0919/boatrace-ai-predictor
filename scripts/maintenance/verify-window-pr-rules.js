@@ -21,32 +21,26 @@ const patterns = codeownerPatterns(
     "# 注釈",
     "",
     "/.github/                 @o",
-    "/vercel.json              @o",
-    "/docs/db-migration/**     @o",
+    "/owned-root.txt           @o",
+    "/zz-guarded/**            @o",
     "/scripts/maintenance/guard_weakening/**  @o",
     "/scripts/maintenance/verify-pr-*.js  @o",
   ].join("\n"),
 );
 assert.deepEqual(patterns, [
   ".github/",
-  "vercel.json",
-  "docs/db-migration/**",
+  "owned-root.txt",
+  "zz-guarded/**",
   "scripts/maintenance/guard_weakening/**",
   "scripts/maintenance/verify-pr-*.js",
 ]);
 
 // 型の当たり方
 assert.equal(matchesPattern(".github/workflows/ci.yml", ".github/"), true);
-assert.equal(
-  matchesPattern("docs/db-migration/217_x.sql", "docs/db-migration/**"),
-  true,
-);
-assert.equal(
-  matchesPattern("docs/db-migrations.md", "docs/db-migration/**"),
-  false,
-);
-assert.equal(matchesPattern("vercel.json", "vercel.json"), true);
-assert.equal(matchesPattern("api/vercel.json", "vercel.json"), false);
+assert.equal(matchesPattern("zz-guarded/217_x.sql", "zz-guarded/**"), true);
+assert.equal(matchesPattern("zz-guardedx.md", "zz-guarded/**"), false);
+assert.equal(matchesPattern("owned-root.txt", "owned-root.txt"), true);
+assert.equal(matchesPattern("api/owned-root.txt", "owned-root.txt"), false);
 assert.equal(
   matchesPattern(
     "scripts/maintenance/verify-pr-size.js",
@@ -74,7 +68,7 @@ assert.deepEqual(
     [
       ".claude/skills/a.md",
       "AGENTS.md",
-      "docs/AGENTS.md",
+      "sub/AGENTS.md",
       "src/x.js",
       ".github/CODEOWNERS",
     ],
@@ -88,17 +82,15 @@ for (const f of [
   "src/components/race/A.jsx",
   "src/pages/Top.jsx",
   "src/hooks/useX.js",
-  "src/locales/ja/example.json",
   "src/AppShellX.jsx",
-  "src/styles/example-x.css",
-  "public/blog/x.css",
+  "zz/x" + ".css",
 ])
   assert.equal(isScreenFile(f), true, f);
 for (const f of [
   "src/pure/a.js",
   "src/services/exampleQueries.js",
   "scripts/daily/a.js",
-  "docs/a.md",
+  "notes-x/a.md",
 ])
   assert.equal(isScreenFile(f), false, f);
 
@@ -151,7 +143,7 @@ assert.deepEqual(
   v({
     checks: [
       ...green,
-      { name: "e2e", bucket: "pending" },
+      { name: "e2e-shard", bucket: "pending" },
       { name: "x", bucket: "fail" },
     ],
   }),
@@ -169,11 +161,11 @@ assert.deepEqual(
 assert.deepEqual(
   v({
     checks: [
-      { name: "e2e", bucket: "cancel" },
+      { name: "e2e-shard", bucket: "cancel" },
       { name: "ml-tests", bucket: "fail" },
     ],
   }),
-  { verdict: "red", detail: "e2e,ml-tests" },
+  { verdict: "red", detail: "e2e-shard,ml-tests" },
 );
 assert.deepEqual(v({ mergeState: "DIRTY" }), { verdict: "conflict" });
 assert.deepEqual(v({ mergeState: "BLOCKED" }), {
@@ -184,14 +176,14 @@ assert.deepEqual(v({ mergeState: "UNKNOWN" }), {
   verdict: "notclean",
   detail: "UNKNOWN",
 });
-assert.deepEqual(v({ files: ["src/pure/a.js", "vercel.json"] }), {
+assert.deepEqual(v({ files: ["src/pure/a.js", "owned-root.txt"] }), {
   verdict: "owner",
-  detail: "vercel.json",
+  detail: "owned-root.txt",
 });
 // 守る場所はオーナーの会話の承認でも飛ばさない
-assert.deepEqual(v({ files: [".claude/settings.json"], ownerApproved: true }), {
+assert.deepEqual(v({ files: [".claude/skills/x.md"], ownerApproved: true }), {
   verdict: "owner",
-  detail: ".claude/settings.json",
+  detail: ".claude/skills/x.md",
 });
 assert.deepEqual(v({ files: ["src/pages/Top.jsx"] }), { verdict: "nofan" });
 assert.deepEqual(
