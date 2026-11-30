@@ -100,7 +100,7 @@ function Plot({ s, active, setActive }) {
       onBlur={() => setActive(s.meIndex)}
     >
       <div className="racer-meet-standing__zone" style={{ width: `calc(${zoneEnd} / ${n} * 100%)` }}>
-        <span>{s.prelimOver ? `予選 ${s.slots}位まで` : `${goalShort(s)} ${s.slots}人`}</span>
+        <span>{s.prelimOver ? `予選 ${zoneEnd}位まで` : `${goalShort(s)} ${zoneEnd}人`}</span>
       </div>
       {s.tie && (
         <div className="racer-meet-standing__tie" style={{ left: `calc(${zoneEnd} / ${n} * 100%)`, width: `calc(${s.tie.tied} / ${n} * 100%)` }} />
@@ -137,7 +137,7 @@ function GapText({ s }) {
   if (s.prelimOver) return P("予選の順位（予選の終了時点）");
   if (s.border === null) return P(`まだ走っていない選手がいるので、${goalName(s)}は出していない`);
   const me = s.bars[s.meIndex];
-  const rest = s.remaining > 0 ? `・残りの予選 ${s.remaining}走` + (s.needed > 0 ? `（今の目安のままなら要る点 ${s.needed}）` : "") : "";
+  const rest = s.remaining > 0 ? `・残りの予選 ${s.remaining}走` + (s.needed > 0 && !s.tie ? `（今の目安のままなら要る点 ${s.needed}）` : "") : "";
   if (s.tie && me.rank === s.tie.rank) return P(`${s.slots}位の線で${s.tie.tied}人が同率（${s.tie.rank}位）。残る席は${s.tie.seats}${rest}`);
   if (s.gap === 0) return P(`${goalName(s)}と同じ得点率${rest}`);
   return P(<>{goalName(s)}より <b>{fmt(Math.abs(s.gap))}</b> {s.gap > 0 ? "上" : "下"}{rest}</>);
@@ -177,7 +177,7 @@ export default function RacerMeetStanding({ racerId }) {
         <span>{s.bars.length}位</span>
       </div>
       <p className="racer-meet-standing__legend">
-        棒の高さは得点率（0〜{s.yMax}）。得点率は予選の得点（1着10点・2着8点・3着6点・4着4点・5着2点・6着1点）の合計 ÷ 走数。薄い棒は、ほかの選手より走った回数が少ない選手。{!s.prelimOver && `目安は${s.slots}位の得点率`}
+        棒の高さは得点率（0〜{s.yMax}）。得点率は予選の得点（1着10点・2着8点・3着6点・4着4点・5着2点・6着1点。ドリーム戦・特選は高い配点、F 等は減点）の合計 ÷ 走数。{s.tie && `破線の枠は${s.tie.rank}位で同率の${s.tie.tied}人（${s.slots}位までに残る席は${s.tie.seats}）。`}薄い棒は、ほかの選手より走った回数が少ない選手。{!s.prelimOver && `目安は${s.slots}位の得点率`}
       </p>
       {s.meetPath && (
         <p className="racer-meet-standing__legend">
