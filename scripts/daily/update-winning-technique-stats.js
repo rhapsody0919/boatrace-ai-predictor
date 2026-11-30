@@ -1,5 +1,6 @@
 import { fetchAll, supabase } from "../lib/supabaseClient.js";
 import { NOT_NO_RACE_FILTER } from "../lib/raceOutcomeFilters.js";
+import { fetchTechniqueResultsFromFacts } from "../lib/techniqueFacts.js";
 import {
   VENUE_CODES,
   buildPeriodRecords,
@@ -49,44 +50,18 @@ function getNinetyDaysAgoJST() {
   return ninetyDaysAgo.toISOString().split("T")[0];
 }
 
+// 元は race_facts（ADR-0113、レーン F）。古い読み（race_results）と同じ行の形・絞り込み（scripts/lib/techniqueFacts.js）
 async function fetchAllRaceResults() {
   const ninetyDaysAgo = getNinetyDaysAgoJST();
-  const allResults = [];
-  let from = 0;
-  const pageSize = 1000;
-
   console.log("過去90日（" + ninetyDaysAgo + "以降）のレース結果を取得中...");
-
-  while (true) {
-    const { data, error } = await supabase
-      .from("race_results")
-      .select("race_id, rank1, winning_technique")
-      .eq("is_cancelled", false)
-      .or(NOT_NO_RACE_FILTER) // 不成立は race_status で外す（is_no_race は全行 false。BOA-545）
-      .not("rank1", "is", null)
-      .not("winning_technique", "is", null)
-      .gte("race_id", ninetyDaysAgo)
-      .order("race_id")
-      .range(from, from + pageSize - 1);
-
-    if (error) {
-      // 失敗を「データなし」（exit 0）にしない。古い統計が残ったまま成功扱いになるため（BOA-391）
-      throw new Error(`レース結果取得エラー: ${error.message}`);
-    }
-
-    if (!data || data.length === 0) {
-      if (from === 0) {
-        console.log("該当データなし");
-        return null;
-      }
-      break;
-    }
-
-    allResults.push(...data);
-    if (data.length < pageSize) break;
-    from += pageSize;
+  const allResults = await fetchTechniqueResultsFromFacts(
+    supabase,
+    ninetyDaysAgo,
+  );
+  if (allResults.length === 0) {
+    console.log("該当データなし");
+    return null;
   }
-
   console.log("取得完了: " + allResults.length + "件");
   return allResults;
 }
@@ -255,7 +230,14 @@ async function main() {
   console.log("=== Winning Technique Stats 日次更新 ===");
   console.log("実行日時: " + new Date().toISOString());
 
-  const raceResults = await fetchAllRaceResults();
+  // facts の読みが落ちても（窓の歯止め等）、facts を読まない期間の表は更新してから落とす（data-accuracy-verifier の P3）
+  let raceResults;
+  try {
+    raceResults = await fetchAllRaceResults();
+  } catch (err) {
+    await updateVenueTechniquePeriodStats();
+    throw err;
+  }
   if (!raceResults || raceResults.length === 0) {
     console.log(
       "\n直近90日のデータがないため winning_technique_stats は更新しません",
