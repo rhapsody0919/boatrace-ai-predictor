@@ -5,11 +5,11 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3143,
-    "filesWithAccess": 337,
+    "sourceFiles": 3146,
+    "filesWithAccess": 339,
     "tableReaders": 990,
     "tableWriters": 206,
-    "rpcCallers": 58,
+    "rpcCallers": 61,
     "nameMentions": 290,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 7,
@@ -12723,7 +12723,7 @@
       },
       "readers": [
         {
-          "ref": "api/_lib/botPage.js:259",
+          "ref": "api/_lib/botPage.js:262",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -12918,7 +12918,7 @@
       "columns": {
         "venue_code": {
           "readers": [
-            "api/_lib/botPage.js:259",
+            "api/_lib/botPage.js:262",
             "scripts/lib/eveDeadlinesJob.js:66",
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
@@ -12938,7 +12938,7 @@
         },
         "start_date": {
           "readers": [
-            "api/_lib/botPage.js:259",
+            "api/_lib/botPage.js:262",
             "scripts/lib/eveDeadlinesJob.js:66",
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
@@ -12958,7 +12958,7 @@
         },
         "end_date": {
           "readers": [
-            "api/_lib/botPage.js:259",
+            "api/_lib/botPage.js:262",
             "scripts/lib/eveDeadlinesJob.js:66",
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
@@ -12978,7 +12978,7 @@
         },
         "total_days": {
           "readers": [
-            "api/_lib/botPage.js:259",
+            "api/_lib/botPage.js:262",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries8.js:68",
@@ -12990,7 +12990,7 @@
         },
         "title": {
           "readers": [
-            "api/_lib/botPage.js:259",
+            "api/_lib/botPage.js:262",
             "scripts/lib/snsTodayDigestV3.js:96",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
@@ -13002,7 +13002,7 @@
         },
         "class_code": {
           "readers": [
-            "api/_lib/botPage.js:259",
+            "api/_lib/botPage.js:262",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/scheduleQueries.js:71",
@@ -13013,7 +13013,7 @@
         },
         "grade": {
           "readers": [
-            "api/_lib/botPage.js:259",
+            "api/_lib/botPage.js:262",
             "scripts/lib/snsTodayDigestV3.js:96",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
@@ -13025,7 +13025,7 @@
         },
         "kind": {
           "readers": [
-            "api/_lib/botPage.js:259",
+            "api/_lib/botPage.js:262",
             "scripts/lib/snsTodayDigestV3.js:96",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
@@ -28301,11 +28301,23 @@
       },
       "callers": [
         {
+          "ref": "api/_lib/pageHeadApi.js:166",
+          "via": "rest"
+        },
+        {
           "ref": "api/races/today.js:30",
           "via": "rest"
         },
         {
           "ref": "scripts/maintenance/verify-display-coverage.js:175",
+          "via": "rest"
+        },
+        {
+          "ref": "scripts/maintenance/verify-page-head-venue-rpc.js:50",
+          "via": "rest"
+        },
+        {
+          "ref": "scripts/maintenance/verify-page-head-venue-rpc.js:93",
           "via": "rest"
         },
         {
