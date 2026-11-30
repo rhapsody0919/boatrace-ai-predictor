@@ -88,15 +88,15 @@ for (const f of [
   "src/components/race/A.jsx",
   "src/pages/Top.jsx",
   "src/hooks/useX.js",
-  "src/locales/ja/common.json",
-  "src/App.jsx",
-  "src/styles/design-tokens.css",
+  "src/locales/ja/example.json",
+  "src/AppShellX.jsx",
+  "src/styles/example-x.css",
   "public/blog/x.css",
 ])
   assert.equal(isScreenFile(f), true, f);
 for (const f of [
   "src/pure/a.js",
-  "src/services/raceQueries.js",
+  "src/services/exampleQueries.js",
   "scripts/daily/a.js",
   "docs/a.md",
 ])

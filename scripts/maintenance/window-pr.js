@@ -133,53 +133,54 @@ function sweep() {
     console.log(line(number, inspect(number, ctx)));
 }
 
+/** CI を最大60分待つ。mergeStateStatus が UNKNOWN（計算中）の間も待つ */
+function waitSettled(n, ownerApproved) {
+  let seen;
+  for (let i = 0; i < 60; i++) {
+    seen = inspect(n, { ...context(), ownerApproved });
+    const { verdict, detail } = seen.result;
+    const waiting =
+      verdict === "pending" || (verdict === "notclean" && detail === "UNKNOWN");
+    if (!waiting) return seen;
+    sleep(60);
+  }
+  return seen;
+}
+
+function mergeHead(n, head) {
+  try {
+    run("node", [
+      "scripts/maintenance/ryujin-maker-token.js",
+      "--",
+      "gh",
+      "pr",
+      "merge",
+      String(n),
+      "--squash",
+      "--match-head-commit",
+      head,
+    ]);
+  } catch (e) {
+    return `入れられなかった: ${e.stderr?.toString().trim() || e.message}`;
+  }
+  const { state } = JSON.parse(gh("pr", "view", String(n), "--json", "state"));
+  return `${state} ${head}`;
+}
+
+function landOne(n, ownerApproved) {
+  const seen = waitSettled(n, ownerApproved);
+  if (seen.pr.state !== "OPEN") return `${n} ${seen.pr.state}`;
+  if (seen.result.verdict !== "ok") return line(n, seen);
+  while (inFreeze(hhmm())) sleep(60);
+  return `${n} ${mergeHead(n, seen.pr.headRefOid)}`;
+}
+
 function land(numbers) {
   if (numbers.length === 0 || numbers.some((n) => !Number.isInteger(n)))
     throw new Error("land には PR の番号を1つ以上名指しする");
   const ownerApproved = process.env.OWNER_APPROVED === "1";
-  for (const n of numbers) {
-    let seen;
-    // CI を最大60分待つ。mergeStateStatus が UNKNOWN（計算中）の間も待つ
-    for (let i = 0; i < 60; i++) {
-      seen = inspect(n, { ...context(), ownerApproved });
-      const waiting =
-        seen.result.verdict === "pending" ||
-        (seen.result.verdict === "notclean" &&
-          seen.result.detail === "UNKNOWN");
-      if (!waiting) break;
-      sleep(60);
-    }
-    if (seen.pr.state !== "OPEN" || seen.result.verdict !== "ok") {
-      console.log(
-        `${clock()} ${seen.pr.state === "OPEN" ? line(n, seen) : `${n} ${seen.pr.state}`}`,
-      );
-      continue;
-    }
-    while (inFreeze(hhmm())) sleep(60);
-    const head = seen.pr.headRefOid;
-    try {
-      run("node", [
-        "scripts/maintenance/ryujin-maker-token.js",
-        "--",
-        "gh",
-        "pr",
-        "merge",
-        String(n),
-        "--squash",
-        "--match-head-commit",
-        head,
-      ]);
-    } catch (e) {
-      console.log(
-        `${clock()} ${n} 入れられなかった: ${e.stderr?.toString().trim() || e.message}`,
-      );
-      continue;
-    }
-    const state = JSON.parse(
-      gh("pr", "view", String(n), "--json", "state"),
-    ).state;
-    console.log(`${clock()} ${n} ${state} ${head}`);
-  }
+  for (const n of numbers)
+    console.log(`${clock()} ${landOne(n, ownerApproved)}`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
