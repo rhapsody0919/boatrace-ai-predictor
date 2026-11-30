@@ -8,6 +8,7 @@ import {
   NIGASHI_LIST_COURSE,
   computeFeaturedScore,
 } from "../../src/utils/digestMetrics.js";
+import { buildInCautionNotes } from "../../src/pure/todayInCautionNotes.js";
 
 /** フライングの判定に使う着順の記号（race_results.finish_mark）が全レースで埋まっている最初の日 */
 export const FLYING_DATA_COMPLETE_FROM = "2026-09-21";
@@ -108,6 +109,7 @@ export function buildDayRow({
   returned,
   rows,
   volatilityMap,
+  inCautionMap = new Map(),
   courseWin,
 }) {
   const clamped = rows.filter((r) => r.detail?.clampedPredicted).length;
@@ -137,6 +139,8 @@ export function buildDayRow({
       thresholds: EXTRACTION_THRESHOLDS,
       // /today の X 投稿の型 b（コース別1着率）の候補の全数（src/utils/todayCourseWin.js）
       courseWin,
+      // /today の全レースのイン崩れ注意度（会場ごとの段のレース数・崩れやすい・堅めの一覧）。ADR-0070 の 2026-11-30 の追記
+      inCaution: buildInCautionNotes({ races, inCautionMap }),
     },
   };
 }
