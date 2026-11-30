@@ -75,8 +75,9 @@ test("深掘りに6艇の線を出し、開いた艇の線を太くする。準�
   await expect(dd).toHaveCSS("grid-column-start", "1");
   // 右端に艇番と最後の値（小数2桁）を添える
   await expect(chart.locator("text", { hasText: /^1 \d+\.\d{2}$/ })).toHaveCount(1);
-  // 注記は、減点を入れないことと、上の平均着順点と違いうることを断る
-  await expect(dd).toContainText("事故などの減点は入れない");
+  // 注記は配点の違い（上の平均着順点との違い）を断る。目安の点線が無い日は、目安の文を出さない
+  await expect(dd).toContainText("上の平均着順点は全ての走が予選の配点");
+  await expect(dd).not.toContainText("点線は今節タブの準優の目安");
   // 1号艇（開いた艇）の線だけ太い
   const widths = await chart
     .locator("g[data-boat] polyline")
