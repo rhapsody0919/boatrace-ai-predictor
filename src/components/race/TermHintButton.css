@@ -70,6 +70,8 @@
   margin-bottom: 0.4rem;
   border-bottom: var(--border-width-1) solid var(--border-hairline);
   color: var(--text-primary);
+  /* 除いた物が続くと語の途中（欠｜場）で折れる（visual-designer 審査。Chrome 119 以降。他は今までどおり） */
+  word-break: auto-phrase;
 }
 
 .term-hint__body {
