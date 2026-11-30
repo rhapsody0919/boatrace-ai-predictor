@@ -181,13 +181,15 @@ test("折れ線のツールチップに集計期間を出す（今の半期と�
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/racer/3941");
-  // 最後の点は表の最新の期。期は半年ごとに増えるので、集計期間は注記の「この表の最新は…（集計 X）」から読む
+  // 最後の点は表の最新の期。期は半年ごとに増えるので、集計期間は期別成績の表の先頭の行（最新の期）の集計期間から読む
+  // （注記「この表の最新は…（集計 X）」は「?」の中へ移した、2026-11-30 集計期間の案B）
   const note = await page
-    .locator(".racer-official-stats .racer-official-note")
+    .locator(".racer-official-stats .racer-official-table tbody tr")
     .first()
+    .locator("th .racer-official-sub")
     .innerText();
   const latestRange = note.match(
-    /集計\s*(\d{4}\/\d{2}\/\d{2}〜\d{4}\/\d{2}\/\d{2})/,
+    /(\d{4}\/\d{2}\/\d{2}〜\d{4}\/\d{2}\/\d{2})/,
   )?.[1];
   expect(latestRange).toBeTruthy();
   // 最新の期の帯（期ごとの段、P-12）に触れると、その期の集計期間
