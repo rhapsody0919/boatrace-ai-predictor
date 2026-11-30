@@ -4,6 +4,7 @@
  * 区分ごとに1号艇の1着率・イン飛び（3着外）と着順の内訳を、全レースの同じ値と並べる（区分の行は InCautionLevelRow、
  * オーナー 2026-11-30 承認の v12）。既定の期間は、公開後の3区分が30レースにそろうまで公開前の検証。
  * 説明は「?」に畳み、参考にするかの判断に要る期間・後出しでないこと・区分の範囲だけ1行で出す（plan.md §14、オーナー 11/30）。
+ * 会場を選ぶと区分の行がその会場になり、比べる全レースもその会場の全レースになる。下に24会場の一覧（InCautionVenueTable）。
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,6 +26,7 @@ import { useVisibleOnce } from "../../hooks/useVisibleOnce";
 import { cautionVisibleEvent } from "../../utils/cautionEvents";
 import TermHintButton from "../race/TermHintButton";
 import InCautionLevelRow, { PlaceLegend } from "./InCautionLevelRow";
+import InCautionVenueTable from "./InCautionVenueTable";
 import "./InCautionAccuracyChart.css";
 
 const [LOW, HIGH] = IN_CAUTION_CONFIG.thresholds;
@@ -109,20 +111,35 @@ const marginsText = (section, t) =>
     .filter(Boolean)
     .join(t("listSeparator"));
 
-/** 「?」の頭の集計期間 */
-const periodOf = (section, tab, t) =>
+/** 「?」の頭の集計期間。n は会場を選んだらその会場のレース数（ファン評価 11/30 P2） */
+const periodOf = (section, tab, t, n = section.base?.n ?? 0) =>
   t(tab === "post" ? "accuracy.inCaution.periodPost" : "accuracy.inCaution.periodPre", {
     from: ymd(section.from),
     to: ymd(section.to ?? section.through),
     through: ymd(section.through ?? section.to),
-    n: (section.base?.n ?? 0).toLocaleString(),
+    n: n.toLocaleString(),
   });
 
-function BarsCard({ view, section, tab, t }) {
+/** 会場の選択（全国＋会場コード順。率で並べ替えない） */
+function VenueSelect({ codes, venue, setVenue, t }) {
+  return (
+    <label className="ica-venue">
+      {t("accuracy.inCaution.venueLabel")}
+      <select className="ica-venue-select" value={venue} onChange={(e) => setVenue(e.target.value)}>
+        <option value="">{t("accuracy.inCaution.venueAll")}</option>
+        {codes.map((c) => <option key={c} value={c}>{t(`venues.${Number(c)}`)}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function BarsCard({ view, section, own, tab, venue, setVenue, t }) {
+  const codes = Object.keys(section.byVenue ?? {}).sort();
+  const venueName = venue ? t(`venues.${Number(venue)}`) : "";
   // 区分の件数の合計が全体と合わない理由（#1606 ファン評価2周目 P2）・公開からの日数は「?」へ
   const extra = [
-    section.sparse?.n > 0 &&
-      t("accuracy.inCaution.sparseNote", { n: section.sparse.n.toLocaleString() }),
+    own.sparse?.n > 0 &&
+      t("accuracy.inCaution.sparseNote", { n: own.sparse.n.toLocaleString() }),
     tab === "post" &&
       view.rows.some((r) => r.rate === null) &&
       t("accuracy.inCaution.fewNote", {
@@ -130,20 +147,29 @@ function BarsCard({ view, section, tab, t }) {
       }),
   ].filter(Boolean);
   return (
-    <div className="ica-card">
+    <div className="ica-card ica-bars" id="ica-bars">
       <div className="ica-card-head">
-        <h3 className="ica-card-title">{t("accuracy.inCaution.barsTitleResults")}</h3>
+        <h3 className="ica-card-title">
+          {venue
+            ? t("accuracy.inCaution.barsTitleVenue", { venue: venueName })
+            : t("accuracy.inCaution.barsTitleResults")}
+        </h3>
         <TermHintButton
           termKey={
-            placeBreakdown(section.base, 1)
+            placeBreakdown(own.base, 1)
               ? "inCautionAccuracyBars"
               : "inCautionAccuracyBarsPlain"
           }
-          period={periodOf(section, tab, t)}
-          values={{ margins: marginsText(section, t), extra: extra.join("") }}
+          period={periodOf(section, tab, t, own.base?.n)}
+          values={{ margins: marginsText(own, t), extra: extra.join("") }}
         />
       </div>
-      {placeBreakdown(section.base, 1) && <PlaceLegend t={t} />}
+      {codes.length > 0 && <VenueSelect codes={codes} venue={venue} setVenue={setVenue} t={t} />}
+      {/* 比べる「全レース」が何かは「?」に畳まず出す（会場で1号艇の1着率が違うため） */}
+      {venue && (
+        <p className="ica-note">{t("accuracy.inCaution.venueBaseNote", { venue: venueName })}</p>
+      )}
+      {placeBreakdown(own.base, 1) && view.rows.some((r) => r.rate !== null) && <PlaceLegend t={t} />}
       <p className="ica-note">
         {t("accuracy.inCaution.ranges", { low: LOW, high: HIGH, midHi: HIGH - 1 })}
       </p>
@@ -152,8 +178,8 @@ function BarsCard({ view, section, tab, t }) {
           <InCautionLevelRow
             key={row.level}
             row={row}
-            sums={section.byLevel?.[row.level]}
-            baseSums={section.base}
+            sums={own.byLevel?.[row.level]}
+            baseSums={own.base}
             t={t}
           />
         ))}
@@ -162,11 +188,54 @@ function BarsCard({ view, section, tab, t }) {
   );
 }
 
+/** 期間の行・区分の行のカード・24会場の一覧。venue は選んだ会場で、その期間に会場の集計が無ければ "" */
+function Results({ view, section, own, tab, venue, setVenue, pre, setChosen, t }) {
+  return (
+    <>
+      {/* 参考にするかの判断に要る前提（期間と母数・後出しでないこと）は1行で（ファン評価 11/30） */}
+      <p className="ica-note ica-period" data-testid="ica-period">
+        {t(`accuracy.inCaution.periodLine${tab === "post" ? "Post" : "Pre"}`, {
+          days: tab === "post" ? daysBetween(section.from, section.through) : 0,
+          n: (own.base?.n ?? 0).toLocaleString(),
+        })}
+      </p>
+      <div className="ica-split">
+        <BarsCard {...{ view, section, own, tab, setVenue, t }} venue={venue} />
+        <InCautionVenueTable
+          national={section}
+          period={periodOf(section, tab, t)}
+          tabLabel={t(tab === "post" ? "accuracy.inCaution.tabPostNone" : "accuracy.inCaution.tabPreNone")}
+          venue={venue}
+          onShowPre={pre && tab === "post" ? () => setChosen("pre") : null}
+          onPick={(code) => {
+            setVenue(code);
+            if (window.innerWidth < 1200)
+              document.getElementById("ica-bars")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        />
+      </div>
+    </>
+  );
+}
+
+/**
+ * 選んだ期間と会場の集計。既定の期間は、公開後の3区分が30レースにそろうまで公開前の検証（オーナー 2026-11-30）。
+ * 会場を選んだらその会場の区分と全レース（その期間に会場の集計が無ければ全国）
+ */
+function pickSections(data, chosen, venue) {
+  const [post, pre] = [data?.postlaunch ?? null, data?.prelaunch ?? null];
+  const tab = chosen ?? defaultTab(post, pre, MIN_RATE_N);
+  const section = tab === "post" ? post : pre;
+  const venueSection = venue ? section?.byVenue?.[venue] : null;
+  return { post, pre, tab, section, venueSection, own: venueSection ?? section };
+}
+
 function InCautionAccuracyChart() {
   const { t } = useTranslation();
   const [data, setData] = useState(null);
   const [status, setStatus] = useState("loading");
   const [chosen, setChosen] = useState(null);
+  const [venue, setVenue] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -193,12 +262,8 @@ function InCautionAccuracyChart() {
       if (ev) trackEvent(ev.name, ev.params);
     },
   );
-  const post = data?.postlaunch ?? null;
-  const pre = data?.prelaunch ?? null;
-  // 既定は、公開後の3区分が30レースにそろうまで公開前の検証（オーナー 2026-11-30）
-  const tab = chosen ?? defaultTab(post, pre, MIN_RATE_N);
-  const section = tab === "post" ? post : pre;
-  const view = inCautionAccuracyView(section);
+  const { post, pre, tab, section, venueSection, own } = pickSections(data, chosen, venue);
+  const view = inCautionAccuracyView(own);
 
   return (
     <section className="ica" aria-labelledby="ica-title" ref={visibleRef}>
@@ -206,8 +271,8 @@ function InCautionAccuracyChart() {
         <h2 id="ica-title" className="ica-title">
           {t("accuracy.inCaution.title")}
         </h2>
-        {/* 説明文と注意度の作り方・出る場所は「?」に畳む（オーナー 2026-11-30） */}
-        <TermHintButton termKey="inCautionAccuracyAbout" />
+        {/* 説明文と注意度の作り方・出る場所は「?」に畳む（オーナー 2026-11-30）。内訳の無い古い集計では、画面に無い棒とイン飛びを説明しない（ファン評価 11/30 P2） */}
+        <TermHintButton termKey={section && !placeBreakdown(section.base, 1) ? "inCautionAccuracyAboutPlain" : "inCautionAccuracyAbout"} />
       </div>
       <StatusNote status={status} t={t} />
       {status === "ready" && (
@@ -223,20 +288,10 @@ function InCautionAccuracyChart() {
             <p className="ica-note">{t("accuracy.inCaution.postNone")}</p>
           )}
           {view && (
-            <>
-              {/* 参考にするかの判断に要る前提（期間と母数・後出しでないこと）は1行で（ファン評価 11/30） */}
-              <p className="ica-note ica-period" data-testid="ica-period">
-                {tab === "post"
-                  ? t("accuracy.inCaution.periodLinePost", {
-                      days: daysBetween(section.from, section.through),
-                      n: view.base.n.toLocaleString(),
-                    })
-                  : t("accuracy.inCaution.periodLinePre", {
-                      n: view.base.n.toLocaleString(),
-                    })}
-              </p>
-              <BarsCard view={view} section={section} tab={tab} t={t} />
-            </>
+            <Results
+              {...{ view, section, own, tab, setVenue, pre, setChosen, t }}
+              venue={venueSection ? venue : ""}
+            />
           )}
           <p className="ica-note">{t("inCaution.disclaimer")}</p>
         </>

@@ -15,7 +15,7 @@ import {
   buildKbRunFacts,
 } from "../lib/raceFactsKb.js";
 import { buildMainRaceFact, buildMainRunFacts } from "../lib/raceFactsMain.js";
-import { RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL } from "./verifyData/race-facts-migration-files.js";
+import { RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL, RACE_FACTS_FIELD_GENDER_SQL } from "./verifyData/race-facts-migration-files.js";
 
 // 徳山（offset 14）: K の「北」は矢印 14 → 向かい風
 const KB_RACE = {
@@ -65,7 +65,7 @@ test("版は表ごと: race は RACE_FACTS_RULE_VERSION、run は RUN_FACTS_RULE
 const db = new PGlite();
 before(async () => {
   await db.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;");
-  await db.exec(`BEGIN;${RACE_FACTS_MIGRATION_SQL}${RACE_FACTS_SAME_RACE_SQL}COMMIT;`);
+  await db.exec(`BEGIN;${RACE_FACTS_MIGRATION_SQL}${RACE_FACTS_SAME_RACE_SQL}${RACE_FACTS_FIELD_GENDER_SQL}COMMIT;`);
 });
 const insert = (table, columns, row) =>
   db.query(

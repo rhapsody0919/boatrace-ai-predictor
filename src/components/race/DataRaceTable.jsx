@@ -93,7 +93,56 @@ function GuideLinks({ deepLink }) {
   );
 }
 
+// 行の名前の下の期間・出所の札（plan.md §14、オーナー 2026-11-30、G1 束6 ④）。
+// 表の下の長い注記（出所と期間を1段落に並べていた）の代わり。期間はコードと SQL で確かめた値:
+// 調子は今と約90日前の全国勝率の差（raceQueries.js）、ST安定度・決まり手型は過去90日、
+// 回収率は過去180日（docs/db-migration/029_race_analysis_rpc.sql）。既に札（row.note）を持つ行は替えない。
+// モーターは広い画面の名に「（過去90日）」があるので、短い名に切り替わる幅だけ出す
+const PERIOD_NOTES = {
+  winRate: { key: "dataTable.periodOfficial" },
+  // 当地の下の差の読み方は、この表だけの当地の「?」へ（一覧カードの出走表は差を出さない）
+  localWinRate: { key: "dataTable.periodOfficial", hintKey: "localWinRateDiff" },
+  twoRate: { key: "dataTable.periodOfficial" },
+  motor: { key: "dataTable.periodPast90", narrowOnly: true },
+  form: { key: "dataTable.periodWinRateDiff" },
+  st: { key: "dataTable.periodPast90" },
+  technique: { key: "dataTable.periodPast90" },
+  returnRate: { key: "dataTable.periodPast180" },
+};
+
+function withPeriodNote(t, row) {
+  const period = PERIOD_NOTES[row.key];
+  if (!period || row.note) return row;
+  return {
+    ...row,
+    note: t(period.key),
+    noteNarrowOnly: period.narrowOnly,
+    hintKey: period.hintKey ?? row.hintKey,
+  };
+}
+
+function LabelNote({ row }) {
+  return (
+    <span
+      className={`drt-label-note${row.wrapNote ? " drt-label-note--wrap" : ""}${row.noteNarrowOnly ? " drt-label-note--narrow" : ""}`}
+    >
+      {row.note}
+      {/* 値の下の差の読み方（意味づけ。想定コース1着率の全国との差）。同じ注記の中で改行して出す */}
+      {row.noteDiff && (
+        <>
+          <br />
+          {row.noteDiff}
+        </>
+      )}
+    </span>
+  );
+}
+
 function RowLabel({ row, deepLink }) {
+  const hintInNote = Boolean(row.note) && !row.noteNarrowOnly && !row.wrapNote;
+  const hint = (
+    <TermHintButton termKey={row.hintKey ?? row.key} values={row.hintValues} />
+  );
   return (
     <>
       {row.tab ? (
@@ -117,22 +166,15 @@ function RowLabel({ row, deepLink }) {
           <span className="drt-label-short">{row.shortLabel}</span>
         </>
       )}
-      <TermHintButton
-        termKey={row.hintKey ?? row.key}
-        values={row.hintValues}
-      />
-      {row.note && (
-        <span
-          className={`drt-label-note${row.wrapNote ? " drt-label-note--wrap" : ""}`}
-        >
-          {row.note}
-          {/* 値の下の差の読み方（意味づけ。想定コース1着率の全国との差）。同じ注記の中で改行して出す */}
-          {row.noteDiff && (
-            <>
-              <br />
-              {row.noteDiff}
-            </>
-          )}
+      {!hintInNote && hint}
+      {row.note && !hintInNote && <LabelNote row={row} />}
+      {/* 札のある行は「?」を札の後ろに置き、名・札＋「?」の2段に収める（visual-designer、G1 束6 ④）。
+          札の字（.drt-label-note）に「?」を混ぜないよう兄弟に置く。長い札（想定コース1着率）と
+          狭い幅だけの札（モーター）は「?」を名の後ろのまま（幅で「?」の場所を替えると DOM に2つ並ぶ） */}
+      {hintInNote && (
+        <span className="drt-label-sub">
+          <LabelNote row={row} />
+          {hint}
         </span>
       )}
     </>
@@ -189,17 +231,18 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
         currentMeet={currentMeetFlyingBoats.has(p.number)}
       />
     ),
-  });
+  }).map((row) => withPeriodNote(t, row));
 
   return (
     <div className="data-race-table" id="data-race-table">
       <h3 className="drt-title">
         📋 {t("dataTable.title")}
+        {/* 出所の区別・金の枠の意味・行の操作は「?」の中へ（plan.md §14、G1 束6 ④） */}
+        <TermHintButton termKey="dataRaceTable" />
         {analysis.loading && (
           <span className="drt-loading-chip">{t("dataTable.loading")}</span>
         )}
       </h3>
-      <p className="drt-subtitle">{t("dataTable.subtitle")}</p>
 
       {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
       {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
@@ -222,10 +265,8 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
         />
       </div>
 
-      <p className="drt-note">💡 {t("dataTable.noteExpectedCourse")}</p>
-      <p className="drt-note" data-testid="drt-local-diff-note">
-        {t("dataTable.localDiffNote")}
-      </p>
+      {/* 画面に残すのは「結果を保証しない」の断りだけ。期間・出所は行の札、当地の差の読み方は当地の行の「?」 */}
+      <p className="drt-note">{t("dataTable.tableDisclaimer")}</p>
       <GuideLinks deepLink={deepLink} />
     </div>
   );

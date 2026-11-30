@@ -6,6 +6,7 @@
 // Node（ボット向け HTML の関数、ADR 0089）からも import するため拡張子付きで書く。
 // 暦日の分解と formatDate の本体は src/pure/jstDate.js（middleware が生の HTML の head に使うため）
 import { splitJstDate, formatDate } from "../pure/jstDate.js";
+import { formatStShort } from "../pure/stFormat.js";
 
 export { formatDate };
 
@@ -202,7 +203,7 @@ export function formatUpdatedAtJstParts(isoString) {
  */
 export function formatExhibitionSt(value, flag) {
   const n = value == null || value === "" ? null : Number(value);
-  const digits = n != null && Number.isFinite(n) ? n.toFixed(2) : null;
-  if (flag) return `${flag}${digits != null ? digits.replace(/^0/, "") : ""}`;
-  return digits;
+  const ok = n != null && Number.isFinite(n);
+  if (flag) return `${flag}${ok ? formatStShort(n) : ""}`;
+  return ok ? n.toFixed(2) : null;
 }

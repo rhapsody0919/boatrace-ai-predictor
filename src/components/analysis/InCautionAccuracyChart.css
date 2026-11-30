@@ -68,6 +68,7 @@
 }
 
 .ica-card {
+  scroll-margin-top: 80px;
   display: grid;
   gap: var(--spacing-2);
   padding: var(--spacing-3) var(--spacing-3-5);
@@ -107,4 +108,125 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
+}
+
+/* 棒の無い行（内訳の無い古い集計・30レース未満）は、区分名・値とレース数が広い幅で両端に離れないよう詰める（ファン評価 11/30 P2） */
+.ica-row:not(:has(.icl-stack)) {
+  max-width: 480px;
+}
+
+.ica-venue {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-sm);
+}
+
+.ica-venue-select {
+  min-height: 44px;
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.ica-split {
+  display: grid;
+  gap: var(--spacing-3);
+}
+
+/* 1200px 以上は、一覧があれば左に区分の行・右に一覧。sticky はサイトのヘッダー（約70px）の下。一覧の見出しも固定 */
+@media (min-width: 1200px) {
+  .ica-split:has(.icv) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .ica-split .ica-bars {
+    position: sticky;
+    top: 80px;
+  }
+}
+
+/* 24会場の一覧（InCautionVenueTable.jsx）。375px で横に流さない。全レースの列は灰にして区分の3列と線で分ける */
+.icv-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-sm);
+}
+
+.icv-table th,
+.icv-table td {
+  padding: var(--spacing-1) 2px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.icv-table thead th {
+  position: sticky;
+  top: 70px;
+  background: var(--surface-card);
+  white-space: nowrap;
+}
+
+.icv-table th:first-child {
+  width: 18%;
+  text-align: left;
+}
+
+.icv-table thead .icv-h--high {
+  color: var(--color-warning-dark-text);
+}
+
+.icv-table thead .icv-h--low {
+  color: var(--color-success-text);
+}
+
+.icv-table td span,
+.icv-metric-now {
+  display: block;
+}
+
+.icv-venue,
+.icv-to-pre {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.icv-venue {
+  width: 100%;
+  min-height: 44px;
+  font-weight: var(--font-weight-bold);
+}
+
+.icv-n,
+.icv-table thead th {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.icv-table .icv-base {
+  border-right: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+.icv-table tbody td:not(.icv-base) .icv-rate {
+  font-weight: var(--font-weight-bold);
+}
+
+/* 選んだ行。金（--ind-best-bg）は「最良」の意味なので使わない */
+.icv-table tr.icv-row--on {
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  box-shadow: inset 2px 0 0 var(--text-primary);
 }

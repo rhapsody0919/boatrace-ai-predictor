@@ -37,6 +37,8 @@ test.describe("データ出走表の平均ST（BOA-815）", () => {
 
       const official = table
         .locator("tbody tr")
+        // 勝率・当地・2連率にも出所の札「公式」が付いた（G1 束6 ④）ので、名で平均ST の行に絞る
+        .filter({ has: page.locator(".drt-label-full", { hasText: /^平均ST$/ }) })
         .filter({ has: page.locator(".drt-label-note", { hasText: "公式" }) })
         .first();
       await expect(official).toBeVisible({ timeout: 30000 });
@@ -83,10 +85,16 @@ test.describe("データ出走表の平均ST（BOA-815）", () => {
         table.locator(".drt-label-full", { hasText: "枠番勝率" }),
       ).toHaveCount(0);
 
-      // 表の下の注記は、平均ST が行の名前の期間だと書く（「過去90日間」に含めない）
-      await expect(page.locator(".drt-note").first()).toContainText(
-        "平均ST・モーター2連率は行の名前の期間、想定コース1着率は直近3期の進入コース",
-      );
+      // 平均ST の期間は「過去90日」に含めない。表の下の注記から行の札へ移した（G1 束6 ④）:
+      // 平均ST は名（公式・30走）が期間を言い、過去90日の札は付かない。想定コース1着率は「直近3期・進入コース」
+      await expect(official.locator(".drt-label-cell")).not.toContainText("過去90日");
+      await expect(st30.locator(".drt-label-cell")).not.toContainText("過去90日");
+      await expect(
+        (await rowCells(table, "想定コース1着率")).locator(".drt-label-note"),
+      ).toHaveText("直近3期・進入コース");
+      await expect(
+        (await rowCells(table, "ST安定度")).locator(".drt-label-note"),
+      ).toHaveText("過去90日");
     });
   }
 
@@ -105,6 +113,7 @@ test.describe("データ出走表の平均ST（BOA-815）", () => {
     await expect(table).toBeVisible({ timeout: 30000 });
     const official = table
       .locator("tbody tr")
+      .filter({ has: page.locator(".drt-label-full", { hasText: /^平均ST$/ }) })
       .filter({ has: page.locator(".drt-label-note", { hasText: "公式" }) })
       .first();
     // 公式の出走表は 0.16/0.17/0.19/0.15/0.15/-（6号艇は新人でその期の記録が無い）

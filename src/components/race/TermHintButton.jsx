@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { computePopoverPosition } from "./termHintPosition.js";
 import TermHintPopoverBody from "./TermHintPopoverBody.jsx";
+import { TERM_MEANING_OF } from "../../constants/termMeanings.js";
 import "./TermHintButton.css";
 
 // 外を押す・別の「?」へフォーカスが移る・Esc で閉じる
@@ -57,7 +58,15 @@ export default function TermHintButton({
   const hintKey = `termHints.${termKey}`;
   // i18n の初期化の外（検査の静的な描画で react-i18next の既定を使うとき）は exists が無いので、出さない
   if (typeof i18n?.exists !== "function" || !i18n.exists(hintKey)) return null;
-  const explanation = t(hintKey, values);
+  // 段に分けた説明は { reading, verified } の形で置ける（文字列なら今までどおり1つの説明）
+  const explanation = t(hintKey, { ...values, returnObjects: true });
+  const meaningKey = TERM_MEANING_OF[termKey]
+    ? `termMeanings.${TERM_MEANING_OF[termKey]}`
+    : null;
+  const meaning =
+    meaningKey && i18n.exists(meaningKey)
+      ? t(meaningKey, { returnObjects: true })
+      : undefined;
 
   const handleToggle = (event) => {
     event.stopPropagation();
@@ -105,9 +114,12 @@ export default function TermHintButton({
             }}
           >
             <TermHintPopoverBody
+              meaning={meaning}
               explanation={explanation}
               period={period}
               periodLabel={t("termHintPeriodLabel")}
+              readingLabel={t("termHintReadingLabel")}
+              verifiedLabel={t("termHintVerifiedLabel")}
             />
           </span>,
           document.body,

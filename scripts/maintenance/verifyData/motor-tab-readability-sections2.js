@@ -202,10 +202,11 @@ async function section7_3(ctx) {
       hint.includes("左が古い") &&
       drill.headings.includes(heading) &&
       !drill.notes.some((n) => n.includes("節（連続開催日）")) &&
-      !drill.notes.includes(H("usageHistoryNote")) &&
+      // 前の注記（「直近90日」で始まる文）を見出しの下に出さない
+      !drill.notes.some((n) => n.includes("直近90日")) &&
       oneMeet.charts[heading] === null &&
       !oneMeet.notes.some((n) => n.includes("節（連続開催日）")) &&
-      !oneMeet.notes.includes(H("usageHistoryNote")),
+      !oneMeet.notes.some((n) => n.includes("直近90日")),
   );
 }
 
@@ -251,10 +252,15 @@ async function section7_5(ctx) {
         motor.officialSnapshotNote,
       ),
     );
+    // 注記は「?」へ移し、向きの文もその中（オーナー 2026-11-30、案B）。前は「注記と向きの文が別キー」を見ていた
+    const hints = JSON.parse(read(`src/locales/${lang}/common.json`)).termHints;
     check(
-      `${lang}: 使用履歴の注記からグラフの向きの文を分け、別キーにある`,
-      typeof motor.usageHistoryChartNote === "string" &&
-        !motor.usageHistoryNote.includes(motor.usageHistoryChartNote),
+      `${lang}: 使用履歴の「?」に読み方とグラフの向きがあり、見出しの下の注記のキーは無い`,
+      /左が古い|oldest on the left|左舊右新|왼쪽이 오래된/.test(hints.motorUsageHistory) &&
+        /「-」|"-"/.test(hints.motorUsageHistory) &&
+        motor.usageHistoryNote === undefined &&
+        motor.usageHistoryChartNote === undefined &&
+        motor.usageHistoryHeading === undefined,
     );
   }
 }

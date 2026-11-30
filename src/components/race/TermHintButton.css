@@ -89,6 +89,39 @@
   display: block;
 }
 
+/* 吹き出しの段（意味・読み方・確かめた事。plan.md §14「「?」の中の分け方」、オーナー 2026-11-30）。
+   小見出しは xs・太字・弱い色で、本文と分かれ目が読み上げでも分かるよう strong にする */
+.term-hint__stage {
+  display: block;
+}
+
+.term-hint__stage + .term-hint__stage {
+  margin-top: 0.4rem;
+}
+
+.term-hint__heading {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-secondary);
+}
+
+.term-hint__text {
+  display: block;
+}
+
+/* 区切り線は1本だけ。意味の後に引けば、集計期間の後の線は引かない */
+.term-hint__stage--ruled {
+  padding-bottom: 0.4rem;
+  border-bottom: var(--border-width-1) solid var(--border-hairline);
+}
+
+.term-hint__stage--ruled ~ .term-hint__period {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}
+
 /* 集計期間の札（案B、オーナー 2026-11-30）。見出しや値の横に弱いトーンで添え、日付や除いた物は隣の「?」の頭へ */
 .period-tag {
   margin-left: 0.5rem;

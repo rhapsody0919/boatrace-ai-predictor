@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3173,
+    "sourceFiles": 3184,
     "filesWithAccess": 340,
     "tableReaders": 990,
     "tableWriters": 206,
@@ -29476,7 +29476,7 @@
     {
       "job": "in_caution_health",
       "entry": "api/cron/in-caution-health.js",
-      "reachableFiles": 31,
+      "reachableFiles": 32,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -29498,7 +29498,7 @@
     {
       "job": "in_caution_today_health",
       "entry": "api/cron/in-caution-today-health.js",
-      "reachableFiles": 31,
+      "reachableFiles": 32,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30102,7 +30102,7 @@
     {
       "job": "races_init",
       "entry": "api/cron/races-init.js",
-      "reachableFiles": 64,
+      "reachableFiles": 65,
       "writes": {
         "exhibition_data": [
           "scripts/lib/predictionWriteRows.js:132"
@@ -30303,7 +30303,7 @@
     {
       "job": "sns_auto_plan",
       "entry": "api/cron/sns-auto-plan.js",
-      "reachableFiles": 143,
+      "reachableFiles": 146,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30415,7 +30415,7 @@
     {
       "job": "sns_send",
       "entry": "api/cron/sns-send.js",
-      "reachableFiles": 118,
+      "reachableFiles": 121,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
