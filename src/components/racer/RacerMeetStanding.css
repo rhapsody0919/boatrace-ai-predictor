@@ -1,7 +1,8 @@
 /* 選手ページの「今節」の段（RacerMeetStanding.jsx）。色・大きさは design-tokens の変数 */
-.racer-meet-standing { --racer-meet-me: var(--brand-accent-primary); margin: var(--spacing-3) 0; padding: var(--spacing-3) var(--spacing-4); background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); min-height: 560px; box-sizing: border-box; }
-/* 届く前に取る高さ（375px で中身は約520〜550px、768px 以上で約430〜450px）。中身がこれより短ければ縮めず、下を押し上げない */
-@media (min-width: 768px) { .racer-meet-standing { min-height: 460px; } }
+.racer-meet-standing { --racer-meet-me: var(--brand-accent-primary); margin: var(--spacing-3) 0; padding: var(--spacing-3) var(--spacing-4); background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); min-height: 730px; box-sizing: border-box; }
+/* 届く前に取る高さ（375px で中身は約520〜550px、768px 以上で約430〜450px。今節の着順の線（P-05）で約170px 足す）。
+   中身がこれより短ければ縮めず、下を押し上げない */
+@media (min-width: 768px) { .racer-meet-standing { min-height: 630px; } }
 
 /* ダークの --brand-accent-primary は「最良」の地と同じ金なので、灰と混ぜて「1人の強調」に沈める
    （design-system の「金は最良だけ」。茶の明るい段のトークンが無いため。2026-11-30 visual-designer） */
