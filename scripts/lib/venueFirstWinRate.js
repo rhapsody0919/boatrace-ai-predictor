@@ -3,6 +3,9 @@
  * scripts/maintenance/update-venue-stats.js が venues.avg_first_win_rate と
  * avg_first_win_rate_race_count に保存し、分析ツールの「1号艇勝率ランキング」は保存値を読む。
  *
+ * 元は race_facts（ADR-0113、#3588 §7 のレーン F）。古い読み（races と race_results の入れ子）と同じ形に
+ * firstWinRacesFromFacts で詰め替え、数え方は変えない（verify-venue-first-win-rate-from-facts.js が前後の一致を見る）。
+ *
  * 母数から外すもの: 結果の行が無い、不成立（race_status='no_race'。旧フラグ is_no_race は全行 false で
  * 効かない、078）、rank1 が NULL（中止・未確定）。返還（partial_refund）は着順が有効なので数える。
  */
@@ -25,4 +28,18 @@ export function aggregateFirstWinRate(races) {
     byVenue.set(race.venue_code, v);
   }
   return byVenue;
+}
+
+/**
+ * race_facts の行 → aggregateFirstWinRate の入力の形。has_result が偽（race_results.rank1 が整数でない・行が無い）は
+ * 結果なしとして null、着の1番目は finish_order[1]（race_results.rank1 のまま、raceFactsMain.js resultColumns）
+ * @param {Array<{venue_code: number, has_result: boolean, finish_order: Array<number|null>|null, race_status: string|null}>} rows
+ */
+export function firstWinRacesFromFacts(rows) {
+  return (rows || []).map((r) => ({
+    venue_code: r.venue_code,
+    race_results: r.has_result
+      ? { rank1: r.finish_order?.[0] ?? null, race_status: r.race_status }
+      : null,
+  }));
 }
