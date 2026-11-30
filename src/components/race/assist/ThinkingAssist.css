@@ -1196,6 +1196,13 @@
   border-top: 1px dashed var(--border-hairline);
 }
 
+/* 展示の区分の2つ目の群（1号艇の逃げ）の頭。群の中の行の間より広く空け、実線で分ける（G1 束5c） */
+.ta-band-group {
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-3);
+  border-top: 1px solid var(--border-hairline);
+}
+
 .ta-org-best {
   margin: 0;
   display: flex;
