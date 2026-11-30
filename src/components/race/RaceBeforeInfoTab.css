@@ -245,16 +245,6 @@
   }
 }
 
-/* 行の名の下の札（事実のみ・1位だけ。意味づけ 2026-11-26） */
-.race-before-info-tab .drt-row-note {
-  display: block;
-  font-size: var(--font-size-2xs, 0.625rem);
-  font-weight: normal;
-  line-height: 1.2;
-  color: var(--text-secondary);
-  white-space: normal;
-}
-
 /* 展示タイムの6艇の位置（型3）。札は艇の色、良し悪しの色は付けない */
 .race-before-info-tab .rbi-posdots {
   --rbi-posdots-step: 26px;
