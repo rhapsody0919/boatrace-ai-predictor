@@ -10,6 +10,7 @@ import { RacerPageToc } from "../components/racer/RacerPageToc";
 import RacerFrontTaking from "../components/racer/RacerFrontTaking";
 import RacerSummaryBlock from "../components/racer/RacerSummaryBlock";
 import RacerTodayRuns from "../components/racer/RacerTodayRuns";
+import RacerMeetStanding from "../components/racer/RacerMeetStanding";
 import { Link } from "react-router-dom";
 import DataFetchError from "../components/DataFetchError";
 import InlineFetchError from "../components/InlineFetchError";
@@ -58,6 +59,8 @@ export default function RacerProfileLoaded({
           />
         )}
       </div>
+      {/* 今日走る選手だけ、今節の全員の得点率の中の位置（2026-11-30 オーナー承認のモック） */}
+      {data.profile && <RacerMeetStanding racerId={racerId} />}
       {data.profile && <RacerPageToc />}
       <div id="racer-profile">
         <RacerProfileCard profile={data.profile} racerId={racerId} />

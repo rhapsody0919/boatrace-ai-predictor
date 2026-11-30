@@ -1,0 +1,48 @@
+/* 選手ページの「今節」の段（RacerMeetStanding.jsx）。色・大きさは design-tokens の変数 */
+.racer-meet-standing { --racer-meet-me: var(--brand-accent-primary); margin: var(--spacing-3) 0; padding: var(--spacing-3) var(--spacing-4); background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); }
+
+/* ダークの --brand-accent-primary は「最良」の地と同じ金なので、灰と混ぜて「1人の強調」に沈める
+   （design-system の「金は最良だけ」。茶の明るい段のトークンが無いため。2026-11-30 visual-designer） */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .racer-meet-standing { --racer-meet-me: color-mix(in srgb, var(--brand-accent-primary) 60%, var(--text-secondary)); }
+}
+html[data-theme="dark"] .racer-meet-standing { --racer-meet-me: color-mix(in srgb, var(--brand-accent-primary) 60%, var(--text-secondary)); }
+
+.racer-meet-standing__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--spacing-2); margin: 0 0 var(--spacing-2); font-size: var(--font-size-base); font-weight: 700; color: var(--text-primary); }
+.racer-meet-standing__title small, .racer-meet-standing__rank small { font-size: var(--font-size-xs); font-weight: 400; color: var(--text-secondary); }
+.racer-meet-standing__rank { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--spacing-1); margin: 0; font-size: var(--font-size-lg); font-weight: 700; color: var(--text-primary); }
+.racer-meet-standing__rank-n { font-size: var(--font-size-6xl); font-weight: 800; line-height: 1; color: var(--racer-meet-me); font-variant-numeric: tabular-nums; }
+.racer-meet-standing__gap-text { margin: var(--spacing-1) 0 var(--spacing-3); font-size: var(--font-size-sm); color: var(--text-primary); }
+.racer-meet-standing__gap-text b { font-size: var(--font-size-lg); }
+
+/* なぞった選手を出す1行。棒の上に吹き出しを重ねると本人の札を隠すので、図の上の決まった行に出す */
+.racer-meet-standing__readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--spacing-1); min-height: 2.6em; margin: 0 0 var(--spacing-1); font-size: var(--font-size-sm); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.racer-meet-standing__readout span { flex-basis: 100%; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.racer-meet-standing__me-text { color: var(--racer-meet-me); }
+
+.racer-meet-standing__plot { position: relative; height: 160px; margin-top: 20px; border-bottom: 1px solid var(--border-hairline); touch-action: pan-y; cursor: crosshair; }
+.racer-meet-standing__plot:focus-visible { outline: 2px solid var(--racer-meet-me); outline-offset: 4px; }
+.racer-meet-standing__bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 1px; }
+.racer-meet-standing__bars i { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--text-secondary) 45%, transparent); }
+.racer-meet-standing__bars i.is-few { opacity: 0.5; }
+.racer-meet-standing__bars i.is-me { background: var(--racer-meet-me); }
+
+/* 準優の枠の帯・目安の破線・なぞりの縦線・本人から目安までの括弧 */
+.racer-meet-standing__zone { position: absolute; left: 0; top: -20px; bottom: 0; background: color-mix(in srgb, var(--text-secondary) 10%, transparent); border-right: 1px dashed var(--text-secondary); border-radius: var(--radius-md) 0 0 0; }
+.racer-meet-standing__zone span { position: absolute; right: 4px; top: 2px; font-size: var(--font-size-xs); color: var(--text-secondary); white-space: nowrap; }
+.racer-meet-standing__line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--text-primary); z-index: 1; }
+.racer-meet-standing__line span { position: absolute; right: 0; top: -1.5em; font-size: var(--font-size-xs); font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+.racer-meet-standing__cursor { position: absolute; top: -20px; bottom: 0; width: 1px; background: var(--text-primary); opacity: 0.5; z-index: 1; pointer-events: none; }
+.racer-meet-standing__gap { position: absolute; width: 0; border-left: 2px solid var(--racer-meet-me); transform: translateX(8px); z-index: 2; pointer-events: none; }
+.racer-meet-standing__gap::before, .racer-meet-standing__gap::after { content: ""; position: absolute; left: -5px; width: 8px; border-top: 2px solid var(--racer-meet-me); }
+.racer-meet-standing__gap::before { top: 0; }
+.racer-meet-standing__gap::after { bottom: 0; }
+.racer-meet-standing__gap span { position: absolute; left: 5px; top: 50%; transform: translateY(-50%); padding: 0 3px; font-size: var(--font-size-xs); font-weight: 700; color: var(--racer-meet-me); background: var(--surface-card); white-space: nowrap; }
+
+/* 目盛りは棒の中心に置く（境目に置くと隣の棒の下に見える） */
+.racer-meet-standing__axis { position: relative; height: 18px; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.racer-meet-standing__axis span { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; }
+.racer-meet-standing__axis span:first-child { left: 0; transform: none; }
+.racer-meet-standing__axis span:last-child { right: 0; transform: none; }
+.racer-meet-standing__legend { margin: var(--spacing-1) 0 0; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.racer-meet-standing__legend a { color: var(--brand-accent-primary); }
