@@ -5,8 +5,8 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3146,
-    "filesWithAccess": 339,
+    "sourceFiles": 3148,
+    "filesWithAccess": 340,
     "tableReaders": 990,
     "tableWriters": 206,
     "rpcCallers": 61,
@@ -11493,15 +11493,6 @@
           "columns": []
         },
         {
-          "ref": "scripts/maintenance/update-venue-stats.js:32",
-          "op": "select",
-          "via": "embed",
-          "columns": [
-            "race_status",
-            "rank1"
-          ]
-        },
-        {
           "ref": "scripts/ml/export-training-data.js:206",
           "op": "select",
           "via": "helper:fetchAll",
@@ -12010,7 +12001,6 @@
             "scripts/maintenance/backfill-actual-course.js:65",
             "scripts/maintenance/backfill-place-hits.js:30",
             "scripts/maintenance/backfill-rank456-from-kfile.js:75",
-            "scripts/maintenance/update-venue-stats.js:32",
             "scripts/verification/verify-series-points-border.mjs:56",
             "scripts/verification/verify-series-points-needed.mjs:50",
             "scripts/verification/verify-series-points-official.mjs:164",
@@ -12663,7 +12653,6 @@
             "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-outcome-frequencies.js:19",
-            "scripts/maintenance/update-venue-stats.js:32",
             "src/services/motorQueries2.js:358",
             "src/services/raceQueries3.js:125"
           ],
@@ -16481,6 +16470,12 @@
           ]
         },
         {
+          "ref": "scripts/lib/factsWindowGuard.js:38",
+          "op": "select",
+          "via": "helper:countOf",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/inCautionHealth.js:137",
           "op": "select",
           "via": "client",
@@ -17075,16 +17070,6 @@
           "columns": [
             "race_date",
             "race_number",
-            "venue_code"
-          ]
-        },
-        {
-          "ref": "scripts/maintenance/update-venue-stats.js:32",
-          "op": "select",
-          "via": "client",
-          "columns": [
-            "race_date",
-            "race_id",
             "venue_code"
           ]
         },
@@ -17756,7 +17741,6 @@
             "scripts/maintenance/fix-tsu-2025-12-02-date.js:130",
             "scripts/maintenance/fix-tsu-2025-12-02-date.js:247",
             "scripts/maintenance/fix-tsu-2025-12-02-date.js:71",
-            "scripts/maintenance/update-venue-stats.js:32",
             "scripts/maintenance/verify-analogy-v16.js:308",
             "scripts/maintenance/verify-data-readers.js:369",
             "scripts/maintenance/verify-pretest-row-pick.js:93",
@@ -17859,7 +17843,6 @@
             "scripts/maintenance/delete-phantom-race-days.js:103",
             "scripts/maintenance/fix-tsu-2025-12-02-date.js:71",
             "scripts/maintenance/motor-pretest-backfill-fetch.js:72",
-            "scripts/maintenance/update-venue-stats.js:32",
             "scripts/maintenance/verify-analogy-v16.js:308",
             "scripts/maintenance/verify-pretest-row-pick.js:128",
             "scripts/maintenance/verify-pretest-row-pick.js:93",
@@ -17948,7 +17931,6 @@
             "scripts/maintenance/delete-phantom-race-days.js:103",
             "scripts/maintenance/fix-tsu-2025-12-02-date.js:71",
             "scripts/maintenance/motor-pretest-backfill-fetch.js:72",
-            "scripts/maintenance/update-venue-stats.js:32",
             "scripts/maintenance/verify-pretest-row-pick.js:128",
             "scripts/maintenance/verify-pretest-row-pick.js:93",
             "scripts/maintenance/verify-rpc-output-keys.js:210",
@@ -26764,7 +26746,7 @@
           ]
         },
         {
-          "ref": "scripts/maintenance/update-venue-stats.js:74",
+          "ref": "scripts/maintenance/update-venue-stats.js:81",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26807,7 +26789,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/maintenance/update-venue-stats.js:46",
+          "ref": "scripts/maintenance/update-venue-stats.js:53",
           "op": "update",
           "via": "client",
           "columns": [
@@ -26817,7 +26799,7 @@
           ]
         },
         {
-          "ref": "scripts/maintenance/update-venue-stats.js:58",
+          "ref": "scripts/maintenance/update-venue-stats.js:65",
           "op": "update",
           "via": "client",
           "columns": [
@@ -26839,9 +26821,9 @@
           "readers": [
             "scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:89",
             "scripts/lib/predictionRaceFetch.js:8",
-            "scripts/maintenance/update-venue-stats.js:46",
-            "scripts/maintenance/update-venue-stats.js:58",
-            "scripts/maintenance/update-venue-stats.js:74",
+            "scripts/maintenance/update-venue-stats.js:53",
+            "scripts/maintenance/update-venue-stats.js:65",
+            "scripts/maintenance/update-venue-stats.js:81",
             "src/services/core.js:324",
             "src/services/venueQueries.js:57",
             "src/services/venueQueries2.js:244"
@@ -26853,7 +26835,7 @@
         },
         "name": {
           "readers": [
-            "scripts/maintenance/update-venue-stats.js:74",
+            "scripts/maintenance/update-venue-stats.js:81",
             "src/services/venueQueries.js:57",
             "src/services/venueQueries2.js:244"
           ],
@@ -26878,13 +26860,13 @@
         "avg_first_win_rate": {
           "readers": [
             "scripts/lib/predictionRaceFetch.js:8",
-            "scripts/maintenance/update-venue-stats.js:74",
+            "scripts/maintenance/update-venue-stats.js:81",
             "src/services/core.js:324",
             "src/services/venueQueries2.js:244"
           ],
           "writers": [
-            "scripts/maintenance/update-venue-stats.js:46",
-            "scripts/maintenance/update-venue-stats.js:58"
+            "scripts/maintenance/update-venue-stats.js:53",
+            "scripts/maintenance/update-venue-stats.js:65"
           ],
           "sql": [
             "rpc:update_venue_stats"
@@ -26893,8 +26875,8 @@
         "updated_at": {
           "readers": [],
           "writers": [
-            "scripts/maintenance/update-venue-stats.js:46",
-            "scripts/maintenance/update-venue-stats.js:58"
+            "scripts/maintenance/update-venue-stats.js:53",
+            "scripts/maintenance/update-venue-stats.js:65"
           ],
           "sql": [
             "rpc:data_health_nightly_freshness",
@@ -26913,12 +26895,12 @@
         },
         "avg_first_win_rate_race_count": {
           "readers": [
-            "scripts/maintenance/update-venue-stats.js:74",
+            "scripts/maintenance/update-venue-stats.js:81",
             "src/services/venueQueries2.js:244"
           ],
           "writers": [
-            "scripts/maintenance/update-venue-stats.js:46",
-            "scripts/maintenance/update-venue-stats.js:58"
+            "scripts/maintenance/update-venue-stats.js:53",
+            "scripts/maintenance/update-venue-stats.js:65"
           ],
           "sql": []
         }
@@ -30608,7 +30590,8 @@
       "name": "race_facts",
       "refs": [
         "scripts/lib/boatcast/oritenBackfillIo.js:41",
-        "scripts/lib/raceFactsWrite.js:33"
+        "scripts/lib/raceFactsWrite.js:33",
+        "scripts/maintenance/update-venue-stats.js:39"
       ]
     },
     {
