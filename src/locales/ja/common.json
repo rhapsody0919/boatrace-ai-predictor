@@ -3057,7 +3057,7 @@
       "venueRankCellTied": "{{rank}}位タイ",
       "venueRankTotal": "/{{total}}",
       "venueRankError": "取得できませんでした",
-      "venueRankSourceNote": "棒と順位は出どころが違います",
+      "venueRankSourceNote": "出どころが違い、棒と順位は逆のことも",
       "venueRankPeriodEnd": "{{date}} 締め（会場公式サイトの値）",
       "venueRankPeriodScraped": "{{date}} 取得（会場公式サイトの値。締め日は不明）",
       "motorRiderMixNote": "モーターの2連率には、乗った選手の実力も混ざります。",

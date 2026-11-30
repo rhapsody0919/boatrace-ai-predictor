@@ -3057,7 +3057,7 @@
       "venueRankCellTied": "{{rank}}위 타이",
       "venueRankTotal": "/{{total}}",
       "venueRankError": "가져오지 못했습니다",
-      "venueRankSourceNote": "막대와 순위는 출처가 다릅니다",
+      "venueRankSourceNote": "출처가 달라 막대와 순위가 어긋날 수 있음",
       "venueRankPeriodEnd": "{{date}} 집계 마감(경정장 공식 사이트 집계)",
       "venueRankPeriodScraped": "취득일 {{date}}(경정장 사이트의 집계 마감일은 불명)",
       "motorRiderMixNote": "모터의 2연대율에는 탑승한 선수의 실력도 섞여 있습니다",

@@ -3066,7 +3066,7 @@
       "venueRankCellTied": "#{{rank}} (tied)",
       "venueRankTotal": "/{{total}}",
       "venueRankError": "Unavailable",
-      "venueRankSourceNote": "Bar and rank come from different sources",
+      "venueRankSourceNote": "Different sources, so bar and rank can disagree",
       "venueRankPeriodEnd": "through {{date}} (venue official site tally)",
       "venueRankPeriodScraped": "retrieved {{date}} (the venue site's tally cutoff is unknown)",
       "motorRiderMixNote": "A motor's top-2 rate also reflects the skill of the racers who used it",

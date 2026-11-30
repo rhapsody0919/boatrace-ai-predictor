@@ -3057,7 +3057,7 @@
       "venueRankCellTied": "第{{rank}}名並列",
       "venueRankTotal": "/{{total}}",
       "venueRankError": "無法取得",
-      "venueRankSourceNote": "橫條與排名的資料來源不同",
+      "venueRankSourceNote": "資料來源不同，橫條與排名可能不一致",
       "venueRankPeriodEnd": "統計至 {{date}}（場地官方網站的統計）",
       "venueRankPeriodScraped": "取得日 {{date}}（場地網站的統計截止日不明）",
       "motorRiderMixNote": "馬達的2連率也包含了使用過的選手的實力",
