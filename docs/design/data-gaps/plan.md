@@ -108,6 +108,19 @@ flowchart LR
 - 取る前の確かめ V0（past-data-backfill §4）: 過去の raceresult が当時の値か。本体の 2026-09-19 以降（結果のページの値が入っている）から約300レースを取り直し、列ごとの一致率を出す。合わない列は取らない
 - kb の16方位の風向は、`wind_sector` を K の8方位より細かく直せる（V2）。V2 の後に書き手が16方位を優先するかを決める
 
+### データ設計（ER 図、`node scripts/maintenance/generate-er-diagram.js data-gaps` の出力）
+
+```mermaid
+erDiagram
+    racer_sex {
+        integer racer_id PK
+        smallint sex
+        text source_fan
+        timestamptz created_at
+        timestamptz updated_at
+    }
+```
+
 ## 4. 本番の読み取り（オーナーか窓口が流す。全部 SELECT だけ）
 
 - **1回に1文で流す**。SQL Editor は最後の文の結果しか出さないので、`BEGIN READ ONLY; … ROLLBACK;` で包むと何も出ない（db-operations.md:18）
