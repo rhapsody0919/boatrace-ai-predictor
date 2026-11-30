@@ -7,30 +7,23 @@ import { Link } from "react-router-dom";
 import { getRacerTodayRuns } from "../../services/racerQueries6.js";
 import { getMeetScoreboard } from "../../services/meetQueries2.js";
 import { parseRaceId } from "../../pure/raceId.js";
-import { racerMeetStandingOf, barIndexAt } from "../../pure/racerMeetStanding.js";
+import { racerMeetStandingOf, barIndexAt, baseRaceIdOf } from "../../pure/racerMeetStanding.js";
 import { todayRunsMeetLabel } from "../../pure/racerTodayRuns.js";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import { getTodayJST } from "../../utils/dateUtils";
 import InlineFetchError from "../InlineFetchError";
 import "./RacerMeetStanding.css";
 
-// 節の基準のレース: 今日まだ結果の無い走（残りの予選の数がこのレースから数えられる）。全部終わっていれば最後の走
-function baseRunOf(runs) {
-  return runs.find((r) => r.finish === null) ?? runs[runs.length - 1];
-}
-
 async function loadStanding(racerId) {
   const runs = await getRacerTodayRuns(racerId, getTodayJST());
   if (runs.length === 0) return null;
-  const base = baseRunOf(runs);
-  const { venueCode } = parseRaceId(base.raceId);
-  const board = await getMeetScoreboard(base.raceId, venueCode);
-  const standing = racerMeetStandingOf(board, racerId);
+  const baseRaceId = baseRaceIdOf(runs);
+  const { venueCode } = parseRaceId(runs[0].raceId);
+  const board = await getMeetScoreboard(baseRaceId, venueCode);
+  const standing = racerMeetStandingOf(board, racerId, baseRaceId);
   if (!standing) return null;
   return {
     ...standing,
-    // 今日の走が全部終わった後は、基準のレースが残りに数えられてしまうので残りは出さない
-    remaining: base.finish === null ? standing.remaining : null,
     meetLabel: todayRunsMeetLabel(runs),
     meetPath: board?.meetStart ? `/venue/${venueCode}/meet/${board.meetStart}` : null,
   };
@@ -56,6 +49,9 @@ function useStanding(racerId) {
 }
 
 const fmt = (v) => v.toFixed(2);
+// 併催の G2 は準優が無く、節のページと同じく優勝戦の目安（6位）
+const goalName = (s) => (s.goal === "final" ? "優勝戦の目安" : "準優の目安");
+const goalShort = (s) => (s.goal === "final" ? "優勝戦" : "準優");
 const pct = (v, max) => `${Math.min(100, (v / max) * 100).toFixed(1)}%`;
 const centerOf = (i, n) => `calc(${i + 0.5} / ${n} * 100%)`;
 
@@ -86,8 +82,8 @@ function Plot({ s, active, setActive }) {
     setActive(Math.min(n - 1, Math.max(0, active + step)));
   };
   const borderPct = s.border === null ? null : pct(s.border, s.yMax);
-  const label = `出場${n}人の得点率を高い順に並べた棒。${me.playerName}は${me.rank}位の${fmt(me.rate)}` +
-    (s.border === null ? "" : `、準優の目安は${s.slots}位の${fmt(s.border)}`);
+  const label = `順位の対象の${n}人の得点率を高い順に並べた棒。${me.playerName}は${me.rank}位の${fmt(me.rate)}` +
+    (s.border === null ? "" : `、${goalName(s)}は${s.slots}位の${fmt(s.border)}`);
   return (
     <div
       className="racer-meet-standing__plot"
@@ -102,7 +98,7 @@ function Plot({ s, active, setActive }) {
       onBlur={() => setActive(s.meIndex)}
     >
       <div className="racer-meet-standing__zone" style={{ width: `calc(${s.slots} / ${n} * 100%)` }}>
-        <span>準優 {s.slots}人</span>
+        <span>{goalShort(s)} {s.slots}人</span>
       </div>
       {borderPct && (
         <div className="racer-meet-standing__line" style={{ bottom: borderPct }}>
@@ -133,11 +129,11 @@ function Plot({ s, active, setActive }) {
 
 function GapText({ s }) {
   if (s.prelimOver) return <p className="racer-meet-standing__gap-text">予選の順位（予選の終了時点）</p>;
-  if (s.border === null) return <p className="racer-meet-standing__gap-text">まだ走っていない選手がいるので、準優の目安は出していない</p>;
+  if (s.border === null) return <p className="racer-meet-standing__gap-text">まだ走っていない選手がいるので、{goalName(s)}は出していない</p>;
   const side = s.gap >= 0 ? "上" : "下";
   return (
     <p className="racer-meet-standing__gap-text">
-      準優の目安より <b>{fmt(Math.abs(s.gap))}</b> {side}
+      {goalName(s)}より <b>{fmt(Math.abs(s.gap))}</b> {side}
       {s.remaining > 0 && `・残りの予選 ${s.remaining}走`}
     </p>
   );

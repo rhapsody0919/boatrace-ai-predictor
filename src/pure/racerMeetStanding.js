@@ -6,8 +6,26 @@ import {
   buildMeetRanking,
   SEMIFINAL_DEFAULT_SLOTS,
   SEMIFINAL_SPLIT_DEFAULT_SLOTS,
-  isExcludedStage,
+  countsForSeriesScore,
 } from "./seriesPoints.js";
+
+// SG と G2 の併催の節（seriesBoards）は、その選手の開催の母集団・枠数・予選の終わり・まだ走っていない選手に
+// 差し替える。節のページの seriesViewsOf（src/pages/MeetPage.jsx）と同じ差し替え。G2 の goal は優勝戦の目安
+function viewOf(board, racerId) {
+  const own = board.seriesBoards?.find((s) => s.racerIds.map(String).includes(racerId));
+  if (!own) return { board, goal: "semifinal" };
+  const ids = own.racerIds.map(String);
+  return {
+    goal: own.goal,
+    board: {
+      ...board,
+      seriesRacerIds: own.racerIds,
+      semifinalSlots: own.slots,
+      prelimEndRaceId: own.prelimEndRaceId,
+      notYetStartedRacerIds: (board.notYetStartedRacerIds ?? []).filter((id) => ids.includes(String(id))),
+    },
+  };
+}
 
 // 画面は小数2桁で出すので、差も2桁に丸めた値どうしで引く（8.17 − 6.40 と見た目の引き算を合わせる）
 const round2 = (v) => Math.round(v * 100) / 100;
@@ -15,13 +33,15 @@ const round2 = (v) => Math.round(v * 100) / 100;
 /**
  * @param {object|null} board getMeetScoreboard の戻り値
  * @param {string|number} racerId 登録番号
+ * @param {string} raceId board を取った基準のレース（予選の後かを今節タブと同じ countsForSeriesScore で決める）
  * @returns {null|{bars: Array<{racerId: string, playerName: string, rank: number, rate: number, runs: number}>,
  *   meIndex: number, slots: number, border: number|null, gap: number|null, yMax: number,
- *   remaining: number|null, prelimOver: boolean}}
+ *   remaining: number|null, prelimOver: boolean, goal: string}}
  *   その選手が順位の対象にいなければ null（途中帰郷・賞典除外・まだ走っていない）
  */
-export function racerMeetStandingOf(board, racerId) {
-  if (!board) return null;
+export function racerMeetStandingOf(rawBoard, racerId, raceId) {
+  if (!rawBoard) return null;
+  const { board, goal } = viewOf(rawBoard, String(racerId));
   const bars = buildMeetRanking(board)
     .filter((r) => !r.withdrawn)
     .map(({ racerId: id, playerName, rank, rate, runs }) => ({
@@ -40,7 +60,7 @@ export function racerMeetStandingOf(board, racerId) {
   const notYetStarted = (board.notYetStartedRacerIds ?? []).filter(
     (id) => !seriesIds || seriesIds.has(String(id)),
   ).length;
-  const prelimOver = isExcludedStage(board.currentStage ?? "");
+  const prelimOver = !countsForSeriesScore(board.currentStage ?? null, raceId, board.prelimEndRaceId ?? null);
   const border =
     (prelimOver || notYetStarted === 0) && bars.length >= slots
       ? bars[slots - 1].rate
@@ -56,6 +76,7 @@ export function racerMeetStandingOf(board, racerId) {
     yMax: Math.max(10, Math.ceil(bars[0].rate)),
     remaining: board.remainingPrelimRunsByRacer?.[me.racerId] ?? null,
     prelimOver,
+    goal,
   };
 }
 
@@ -64,4 +85,14 @@ export function barIndexAt(fraction, count) {
   if (count <= 0) return -1;
   const i = Math.floor(fraction * count);
   return Math.min(count - 1, Math.max(0, i));
+}
+
+/**
+ * 節の基準のレース（board は基準より前の結果を数え、基準から後を残りの予選に数える）。今日まだ結果の無い走が
+ * あればその走。全部終わっていれば節のページ（pickMeetAnchor）と同じ架空の {今日}-{会場}-99 で今日の全レースを数える
+ * @param {Array<{raceId: string, finish: string|null}>} runs 今日の走（race_id の昇順、1つ以上）
+ */
+export function baseRaceIdOf(runs) {
+  const next = runs.find((r) => r.finish === null);
+  return next ? next.raceId : `${runs[0].raceId.slice(0, 14)}99`;
 }
