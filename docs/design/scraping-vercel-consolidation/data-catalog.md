@@ -1,5 +1,7 @@
 # 公式サイトの全データカタログと現状との突合
 
+<!-- inventory: what=公式サイト等の全データと取得の現状の突き合わせ; key=データの項目; as-of=2026-09-20 -->
+
 対応: [orchestration.md](./orchestration.md)（WS3・WS5）/ [job-inventory.md](./job-inventory.md)（取得ジョブ・G/D一覧）/ [backfill-plan.md](./backfill-plan.md) / Linear [BOA-365](https://linear.app/boat-ai/issue/BOA-365)・[BOA-281](https://linear.app/boat-ai/issue/BOA-281)・[BOA-362](https://linear.app/boat-ai/issue/BOA-362)・[BOA-364](https://linear.app/boat-ai/issue/BOA-364)・[BOA-366](https://linear.app/boat-ai/issue/BOA-366)・[BOA-368](https://linear.app/boat-ai/issue/BOA-368) / 設計提案 [optimal-scraping-design.md](./optimal-scraping-design.md)
 
 ユーザー方針（2026-09-20）: 「まだ取得できていないデータがあるはずなので、全データの最適なスクレイピング設計・処理が揃ってからバックフィルをするのが綺麗」。本書はその第一段階で、**公式サイト等に存在する全項目の洗い出し、現状の取得・保存・充足率との突合、項目ごとの価値評価**を行う。設計提案は[optimal-scraping-design.md](./optimal-scraping-design.md)。本書は調査と提案のみで、コード・マイグレーション・本番DBへの書き込みは含まない。
