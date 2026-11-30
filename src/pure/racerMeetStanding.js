@@ -53,19 +53,13 @@ export function racerMeetStandingOf(rawBoard, racerId, raceId) {
   const remaining = board.remainingPrelimRunsByRacer?.[me.racerId] ?? null;
   const maxPoints = board.remainingPrelimMaxPointsByRacer?.[me.racerId] ?? null;
   return {
-    bars,
-    meIndex,
-    slots,
-    border,
+    bars, meIndex, slots, border, prelimOver, goal, remaining,
     gap: border === null ? null : round2(round2(me.rate) - round2(border)),
     // 棒の高さの上限。予選の配点の1着は10点だが、ドリーム戦（12点）等で10を超える得点率がありうる
     yMax: Math.max(10, Math.ceil(bars[0].rate)),
-    remaining,
     tie: border === null ? null : tieOf(bars, slots),
     // 今の目安のままなら、残りの予選で要る点（公式の「必要得点」と同じ式）
     needed: prelimOver ? null : (pointsNeededForBorder(me, border, remaining, maxPoints)?.needed ?? null),
-    prelimOver,
-    goal,
   };
 }
 
