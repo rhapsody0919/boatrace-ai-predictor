@@ -81,18 +81,21 @@ export default function VenueCourseTable({ t, rows }) {
               </th>
               <td className="venue-course-table__own">
                 {formatRate(row.rate)}%
+                {/* ▲▼ の代わりに全国との符号つきの差（plan.md §14）。色の付く行だけ。主語と単位を付けて
+                    この会場の率の側に置く（全国の列の下だと「全国が +3.8」と読まれる。ファン評価 11/30 P2） */}
+                {row.dir && row.nationalRate != null && (
+                  <small className={`venue-course-table__diff venue-course-table__diff--${row.dir}`}>
+                    {t("venueCharacteristics.courseDiffVsNational", {
+                      diff: signedDiff(row.rate - row.nationalRate),
+                    })}
+                  </small>
+                )}
                 <CourseBar t={t} row={row} max={max} />
               </td>
               <td>
                 {row.nationalRate == null
                   ? "—"
                   : `${formatRate(row.nationalRate)}%`}
-                {/* ▲▼ の代わりに全国との符号つきの差（plan.md §14）。色の付く行だけ（visual-designer 11/29） */}
-                {row.dir && row.nationalRate != null && (
-                  <small className={`venue-course-table__diff venue-course-table__diff--${row.dir}`}>
-                    {signedDiff(row.rate - row.nationalRate)}
-                  </small>
-                )}
               </td>
               <td>{formatCount(row.wins)}</td>
             </tr>

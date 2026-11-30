@@ -143,6 +143,7 @@
     "courseColumn": "進場道次",
     "courseHigher": "比全國多（超過偶然波動的差距）",
     "courseLower": "比全國少（超過偶然波動的差距）",
+    "courseDiffVsNational": "比全國 {{diff}} 個百分點",
     "winRateColumn": "第1名率",
     "winsColumn": "第1名次數",
     "waterTitle": "水面",

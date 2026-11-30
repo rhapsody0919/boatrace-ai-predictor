@@ -143,6 +143,7 @@
     "courseColumn": "進入コース",
     "courseHigher": "全国より出やすい（偶然のぶれを超える差）",
     "courseLower": "全国より出にくい（偶然のぶれを超える差）",
+    "courseDiffVsNational": "全国より{{diff}}pt",
     "winRateColumn": "1着率",
     "winsColumn": "1着の回数",
     "waterTitle": "水面",

@@ -17,8 +17,8 @@ async function openVenue(page, venue, width) {
 
 // 22 福岡は1コースが全国より高い、1 桐生は低い、8 常滑は差を言えない（静的な値で選ぶ）
 const CASES = [
-  { venue: 22, dir: "higher", text: "全国より出やすい（偶然のぶれを超える差）", sign: /^\+\d+\.\d$/ },
-  { venue: 1, dir: "lower", text: "全国より出にくい（偶然のぶれを超える差）", sign: /^−\d+\.\d$/ },
+  { venue: 22, dir: "higher", text: "全国より出やすい（偶然のぶれを超える差）", sign: /^全国より\+\d+\.\dpt$/ },
+  { venue: 1, dir: "lower", text: "全国より出にくい（偶然のぶれを超える差）", sign: /^全国より−\d+\.\dpt$/ },
   { venue: 8, dir: null, text: null },
 ];
 
@@ -31,7 +31,7 @@ for (const width of [375, 1440]) {
       await expect(bars).toHaveCount(6);
       const first = page.getByTestId("venue-course-row-1").locator(".venue-course-bar");
       await expect(first).toHaveAttribute("data-dir", c.dir ?? "none");
-      // 向きは見た目では色と全国の下の符号つきの差、読み上げでは文（見える ▲▼ の文字は無い）
+      // 向きは見た目では色と、この会場の率の下の「全国より+3.8pt」の差、読み上げでは文（見える ▲▼ の文字は無い）
       if (c.text) await expect(first.locator(".venue-course-bar__sr")).toHaveText(c.text);
       else await expect(first.locator(".venue-course-bar__sr")).toHaveCount(0);
       const diff = page.getByTestId("venue-course-row-1").locator(".venue-course-table__diff");

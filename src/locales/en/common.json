@@ -145,6 +145,7 @@
     "courseColumn": "Starting course",
     "courseHigher": "More than national (beyond chance)",
     "courseLower": "Less than national (beyond chance)",
+    "courseDiffVsNational": "{{diff}} pt vs national",
     "winRateColumn": "1st-place rate",
     "winsColumn": "1st places",
     "waterTitle": "Water",
