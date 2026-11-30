@@ -217,6 +217,8 @@ function usageChartData(usageHistory) {
       // 横軸は節の初日（M/D）。選手名は下の一覧にある。名前は長く、節が増えると斜めでも重なり凡例にかかった（オーナー 2026-11-30）
       date: shortMonthDay(meet.firstDate),
       player: meet.playerName?.replace(/\s+/g, "") ?? "",
+      lastDate: shortMonthDay(meet.lastDate),
+      grade: meet.grade ?? "",
       rate2: meet.rate2,
       rate3: meet.rate3,
     }));

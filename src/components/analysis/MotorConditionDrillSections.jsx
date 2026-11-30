@@ -141,8 +141,10 @@ export function UsageHistorySection({ usageHistory, usageHistoryChartData, empty
           xInterval="preserveStartEnd"
           xPaddingLeft={20}
           tooltipLabelFormatter={(date, payload) => {
-            const player = payload?.[0]?.payload?.player;
-            return player ? `${date}〜 ${player}` : date;
+            const meet = payload?.[0]?.payload;
+            if (!meet?.player) return date;
+            const span = meet.lastDate && meet.lastDate !== date ? `${date}〜${meet.lastDate}` : date;
+            return `${span} ${meet.player}${meet.grade ? `（${meet.grade}）` : ""}`;
           }}
           series={[
             {
