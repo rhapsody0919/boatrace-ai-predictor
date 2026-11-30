@@ -44,6 +44,8 @@ async function fetchOne(url, deps) {
   }
 }
 
+const OVERLOAD = new Set([429, 503]);
+
 /** カナリア2つ（bc_mst と、過去の日付で 200 を確かめた bc_oriten）。"breaker"・異常の理由・null（正常） */
 async function canaryProblem(env) {
   let mst;
@@ -53,9 +55,10 @@ async function canaryProblem(env) {
     if (error instanceof BreakerOpenError) return "breaker";
     throw error;
   }
-  if (!mst.ok) return mst.detail;
+  // 429・503 はブロックでなく過負荷。off にせず、ブレーカーと同じく今夜を止める（審査 2026-11-30）
+  if (!mst.ok) return OVERLOAD.has(mst.status) ? "breaker" : mst.detail;
   const oriten = await fetchOne(buildOritenUrl(P.canaryOritenRaceId), env.fetchDeps);
-  if (oriten.breakerOpen) return "breaker";
+  if (oriten.breakerOpen || OVERLOAD.has(oriten.status)) return "breaker";
   if (oriten.status !== 200 || oriten.parsed?.status !== "measured") {
     return `カナリア bc_oriten（${P.canaryOritenRaceId}）が HTTP ${oriten.status} でした`;
   }
@@ -73,7 +76,7 @@ function alertsOf(env, extra) {
   const alerts = [];
   if (extra.selfStopped) alerts.push({ key: "self_stopped", text: `過去分の取り込みが自分を off にしました（再開はオーナー）: ${extra.selfStopped}`, until: at(3 * day) });
   if (cursor.stoppedNight && cursor.stoppedNight === win.nightId) {
-    alerts.push({ key: "stopped_night", text: `過去分の取り込みを ${cursor.stoppedNight} の夜は止めました（${cursor.stopReason ?? "429・503・ブレーカー"}）。定時のオリジナル展示の1起動の上限が24時間半分になりえます`, until: at(day / 2) });
+    alerts.push({ key: "stopped_night", text: `過去分の取り込みを ${cursor.stoppedNight} の夜は止めました（${cursor.stopReason ?? "429・503・ブレーカー"}）。次の夜は1夜の上限を段0（1,000件）に戻し、止めた段の一つ下までしか上げない。定時のオリジナル展示の1起動の上限が24時間半分になりえます`, until: at(day / 2) });
   }
   if (cursor.pausedVenues?.length) alerts.push({ key: "paused_venues", text: `過去分の取り込みで休ませている会場: ${cursor.pausedVenues.join(",")}（続けて全部 403。再開は cursor から消す）`, until: at(day) });
   return alerts;
@@ -84,16 +87,40 @@ function result(env, run, extra = {}) {
     rowsWritten: run?.rowsWritten ?? 0,
     rowsParsed: run?.done ?? 0,
     report: {
-      ...(run ?? {}), date: env.cursor.date, pausedVenues: env.cursor.pausedVenues, oldestProbe: env.cursor.oldestProbe, ...extra,
+      ...(run ?? {}), date: env.cursor.date, pausedVenues: env.cursor.pausedVenues, oldestProbe: env.cursor.oldestProbe,
+      ramp: env.cursor.ramp ? { ...env.cursor.ramp, cap: plan.nightlyCapOf(env.cursor.ramp) } : null, ...extra,
       alerts: alertsOf(env, extra),
     },
     cursor: env.cursor,
   };
 }
 
+/** 今夜を止めた・自分を off にした印。段の締めで段0に戻す（plan.nextRamp） */
+function markStopped(env, { night }) {
+  if (night) env.cursor.stoppedNight = env.win.nightId;
+  if (env.cursor.ramp) env.cursor.ramp = { ...env.cursor.ramp, stopped: true };
+}
+
 async function selfOff(env, run, reason) {
+  markStopped(env, { night: false });
   await env.io.setModeOff(env.ctx.client, ORITEN_BACKFILL_JOB, reason);
   return result(env, run, { selfStopped: reason });
+}
+
+/**
+ * 今夜の段を決め、残りを env.budget に置く。夜が変わった最初の起動で、前の夜の数を台帳から数えて締める（起動の中の印は
+ * error の起動で保存されないため）。troubled は、起動の始めに共通ラッパの consecutive_failures が0でないこと
+ */
+async function openRamp(env) {
+  const { ctx, cursor, win } = env;
+  const prevId = cursor.ramp?.nightId ?? null;
+  let prevTried = null;
+  if (prevId !== null && prevId !== win.nightId) {
+    const start = plan.nightStartOf(prevId);
+    prevTried = await env.io.countTriedSince(ctx.client, start, new Date(Date.parse(start) + 86400000).toISOString());
+  }
+  cursor.ramp = plan.nextRamp(cursor.ramp, { nightId: win.nightId, prevTried, troubled: (ctx.state?.consecutive_failures ?? 0) > 0 });
+  env.budget = plan.remainingBudget(await env.io.countTriedSince(ctx.client, win.nightStart), plan.nightlyCapOf(cursor.ramp));
 }
 
 /** 取る前の関門。止めるならその返り値、進めるなら null（env.budget・env.withMeta を決める） */
@@ -103,12 +130,12 @@ async function preflight(env) {
   if (cursor.stoppedNight === win.nightId) return result(env, null, { skipped: "stopped_tonight" });
   if (cursor.v0?.phase === "done" && ctx.mode !== "live") return result(env, null, { skipped: "v0_done" });
   if (ctx.mode === "live") {
-    env.budget = plan.remainingBudget(await env.io.countTriedSince(ctx.client, win.nightStart));
+    await openRamp(env);
     if (env.budget === 0) return result(env, null, { skipped: "nightly_cap" });
   }
   const problem = await canaryProblem(env);
   if (problem === "breaker") {
-    cursor.stoppedNight = win.nightId;
+    markStopped(env, { night: true });
     return result(env, null, { skipped: "breaker_open" });
   }
   if (problem) return selfOff(env, null, problem);
@@ -188,10 +215,12 @@ async function handleOne(env, run, { raceId, prev, retry }) {
 
 /** 取って書く輪。止めの判断 {stop, detail}・{off: 理由}・null（上限・時間・前日まで終えた） */
 async function drain(env, run) {
-  while (run.tried < env.budget && !env.ctx.shouldStop()) {
+  const late = () => env.ctx.shouldStop() || plan.pastRunDeadline(env.startedMs, env.ctx.now().getTime());
+  while (run.tried < env.budget && !late()) {
     if (run.tried > 0 && run.tried % P.canaryEvery === 0) {
       const p = await canaryProblem(env);
-      if (p && p !== "breaker") return { off: p };
+      if (p === "breaker") return { stop: "stop_night", detail: "カナリアが 429・503・開いたブレーカー" };
+      if (p) return { off: p };
     }
     const next = await nextItem(env, run);
     if (next.off || next.done) return next.off ? next : null;
@@ -219,7 +248,10 @@ async function shadowV0(env) {
 /** 止めの判断から返り値を作る */
 async function finish(env, run, stop) {
   if (stop?.off) return selfOff(env, run, stop.off);
-  if (stop?.stop === "stop_night") Object.assign(env.cursor, { stoppedNight: env.win.nightId, stopReason: stop.detail });
+  if (stop?.stop === "stop_night") {
+    markStopped(env, { night: true });
+    env.cursor.stopReason = stop.detail;
+  }
   if (stop?.stop !== "error") return result(env, run, { stop: stop?.stop ?? null });
   if (plan.shouldStopOnError(env.ctx.state?.consecutive_failures)) {
     return selfOff(env, run, `取得の異常（5xx・時間切れ・形の違う本文）の起動が${P.errorStreakToStop}回続きました: ${stop.detail}`);
@@ -240,6 +272,7 @@ export async function runOritenBackfill(ctx, deps = {}) {
     fetchDeps: { fetchImpl: ctx.politeFetch, pacer: deps.pacer ?? sharedPacer },
     cursor: { ...initialCursor(), ...(ctx.state?.cursor ?? {}) },
     win: plan.nightWindow(now),
+    startedMs: now.getTime(),
     lastDate: jstYesterday(now),
   };
   const gate = await preflight(env);
