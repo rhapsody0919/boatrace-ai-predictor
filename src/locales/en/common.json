@@ -3340,7 +3340,22 @@
       "raceCountHeader": "Races finished",
       "notEnoughData": "No data available",
       "empty": "No races have finished today yet",
-      "note": "💡 Based on trifecta payout (per ¥100 stake). Venues with fewer than 3 finished races are excluded due to insufficient sample size. Treat rankings as a rough guide early in the day."
+      "note": "💡 Based on trifecta payout (per ¥100 stake). Venues with fewer than 3 finished races are excluded due to insufficient sample size. Treat rankings as a rough guide early in the day.",
+      "descriptionToday": "The charts above show each venue's figures from today's settled races. Below is boat 1's 1st-place rate over the last 90 days. No venue or race selection is needed.",
+      "todayMetricLabel": "Today's metric",
+      "todayMetric": {
+        "nige": "Boat 1 Nige rate",
+        "manshu": "Big-payout rate",
+        "payout": "Average payout"
+      },
+      "todayTitle": {
+        "nige": "🚤 Boat 1 Nige rate (today)",
+        "manshu": "💰 Big-payout rate (today)",
+        "payout": "💴 Average trifecta payout (today)"
+      },
+      "todayAllVenues": "Dotted line = all venues today {{value}}",
+      "todayCountOf": "{{num}} of {{den}} races",
+      "noteToday": "💡 Today's figures cover only venues with 3 or more settled races. The big-payout rate (trifecta of ¥10,000 or more) and the average payout (per ¥100) use races with a trifecta payout as the base. Venues with few races can swing widely."
     },
     "venueGrade": {
       "title": "📊 Venue × Grade Analysis",

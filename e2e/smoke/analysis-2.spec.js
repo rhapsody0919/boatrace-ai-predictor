@@ -167,9 +167,13 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".motor-condition-container")).toBeVisible({
       timeout: 10000,
     });
-    const rows = page.locator(".motor-ranking-row");
-    await expect(rows.first()).toBeVisible({ timeout: 30000 });
-    expect(await rows.count()).toBeGreaterThan(0);
+    // 本日の順位の表は、本日の全会場の横棒（指標の切り替え、G4 T-06〜T-08）になった。本日と90日の両方の図に行が出る
+    const todayRows = page.locator("figure.rb:not(.rb--diverge) .rb-row");
+    await expect(todayRows.first()).toBeVisible({ timeout: 30000 });
+    expect(await todayRows.count()).toBeGreaterThan(0);
+    const ninetyRows = page.locator("figure.rb--diverge .rb-row");
+    await expect(ninetyRows.first()).toBeVisible();
+    expect(await ninetyRows.count()).toBeGreaterThan(0);
   });
 
   test("会場×グレード分析タブが表示される（BOA-263）", async ({ page }) => {

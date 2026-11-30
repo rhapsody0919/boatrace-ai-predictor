@@ -7,6 +7,7 @@ import { isUsableRaceResult } from "../utils/raceResultUsable.js";
 import {
   tallyVenuePayouts,
   rankVenuesByPayout,
+  venuePayoutRates,
 } from "../utils/venuePayoutStats.js";
 import { fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
 import { makeVenue } from "../pure/venueModel.js";
@@ -19,57 +20,76 @@ import { makeVenue } from "../pure/venueModel.js";
  * 注意: 3連単配当は race_results.payout_trio を使う（DB列名と実態が歴史的経緯で
  * 逆転しており、payout_trifecta は実態3連複のため使わない。scripts/lib/payoutCalculator.js参照）
  */
-export function getTodaysVenueRanking(limit = 5, minRaceCount = 3) {
-    const now = new Date();
-    const jstOffset = 9 * 60;
-    const jstNow = new Date(now.getTime() + jstOffset * 60 * 1000);
-    const today = jstNow.toISOString().split("T")[0];
+// 今日の日付（JST）
+const jstToday = () =>
+  new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split("T")[0];
 
-    const empty = { stable: [], rough: [], nigeRate: [], manshu: [] };
+// 本日限定のリアルタイム集計のため、グローバルの30分キャッシュ（inferTtlFromKey）
+// ではなく短めのTTLを明示指定する。特に「まだ結果確定レースが無い」空状態が
+// 30分間キャッシュされ続けると、レース確定後もリアルタイム性が損なわれるため
+const VENUE_RANKING_CACHE_TTL = 5 * 60 * 1000; // 5分
 
-    // 本日限定のリアルタイム集計のため、グローバルの30分キャッシュ（inferTtlFromKey）
-    // ではなく短めのTTLを明示指定する。特に「まだ結果確定レースが無い」空状態が
-    // 30分間キャッシュされ続けると、レース確定後もリアルタイム性が損なわれるため
-    const VENUE_RANKING_CACHE_TTL = 5 * 60 * 1000; // 5分
-
-    return withCache(
-      `todays-venue-ranking-v2-${today}-${limit}-${minRaceCount}`,
-      async () => {
-        if (!supabase) {
-          console.error("Supabase client not initialized");
-          return empty;
-        }
-
-        const { data: races } = await supabase
-          .from("races")
-          .select("race_id, venue_code")
-          .eq("race_date", today);
-
-        if (!races || races.length === 0) {
-          return empty;
-        }
-
-        const venueByRaceId = new Map(
-          races.map((r) => [r.race_id, r.venue_code]),
-        );
-        const raceIds = races.map((r) => r.race_id);
-
-        const results = await fetchAllByIn(
-          "race_results",
-          "race_id, rank1, payout_trio, winning_technique, race_status",
-          "race_id",
-          raceIds,
-        );
-
-        // 集計は src/utils/venuePayoutStats.js（BOA-1242。龍神ボート番付と共有するため手を加えずに移した）
-        const byVenue = tallyVenuePayouts(results, (raceId) =>
-          venueByRaceId.get(raceId),
-        );
-        return rankVenuesByPayout(byVenue, limit, minRaceCount);
-      },
-      VENUE_RANKING_CACHE_TTL,
-    );
+// 本日の結果確定済みレースを会場ごとに数える（getTodaysVenueRanking・getTodaysVenueRates が共有）。
+// レースが無い・クライアントが無いときは null
+async function tallyTodaysVenues(today) {
+  if (!supabase) {
+    console.error("Supabase client not initialized");
+    return null;
   }
+
+  const { data: races } = await supabase
+    .from("races")
+    .select("race_id, venue_code")
+    .eq("race_date", today);
+
+  if (!races || races.length === 0) {
+    return null;
+  }
+
+  const venueByRaceId = new Map(races.map((r) => [r.race_id, r.venue_code]));
+  const results = await fetchAllByIn(
+    "race_results",
+    "race_id, rank1, payout_trio, winning_technique, race_status",
+    "race_id",
+    races.map((r) => r.race_id),
+  );
+
+  // 集計は src/utils/venuePayoutStats.js（BOA-1242。龍神ボート番付と共有するため手を加えずに移した）
+  return tallyVenuePayouts(results, (raceId) => venueByRaceId.get(raceId));
+}
+
+export function getTodaysVenueRanking(limit = 5, minRaceCount = 3) {
+  const today = jstToday();
+  return withCache(
+    `todays-venue-ranking-v2-${today}-${limit}-${minRaceCount}`,
+    async () => {
+      const byVenue = await tallyTodaysVenues(today);
+      return byVenue
+        ? rankVenuesByPayout(byVenue, limit, minRaceCount)
+        : { stable: [], rough: [], nigeRate: [], manshu: [] };
+    },
+    VENUE_RANKING_CACHE_TTL,
+  );
+}
+
+/**
+ * 本日の全会場の率と母数（G4 T-06〜T-08、会場ランキングの「本日」の横棒）。
+ * nigeRateVenues: { venue_code, race_count, nige_count, nige_rate }、
+ * payoutVenues: { venue_code, race_count, payout_count, manshu_count, avg_payout, manshu_rate }（万舟率・平均配当の母数は payout_count）
+ */
+export function getTodaysVenueRates(minRaceCount = 3) {
+  const today = jstToday();
+  return withCache(
+    `todays-venue-rates-v1-${today}-${minRaceCount}`,
+    async () => {
+      const byVenue = await tallyTodaysVenues(today);
+      return byVenue
+        ? venuePayoutRates(byVenue, minRaceCount)
+        : { nigeRateVenues: [], payoutVenues: [] };
+    },
+    VENUE_RANKING_CACHE_TTL,
+  );
+}
 
 /**
  * 指定会場・指定日の結果確定済みレースを集計し、平均配当・万舟率・1号艇の逃げ率・
