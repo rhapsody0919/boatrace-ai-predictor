@@ -109,7 +109,6 @@
     "metaDescriptionSeries": "{{venue}}賽艇場舉辦{{series}}期間的今日出走表與全部比賽AI預測，並可查看本節的得分率排名。"
   },
   "venueCharacteristics": {
-    "note": "第1名的比例依實際進場道次（非艇號）顯示。決勝方式為占全部比賽的比例。",
     "footnote": "統計{{from}}〜{{to}}的{{count}}場比賽（不含停賽、不成立）。全國數值為同期間{{nationalCount}}場比賽。4〜6道第1名次數較少，賽場的排名可能逐年變動。僅為過去的統計，不代表未來結果。",
     "waterType": {
       "fresh": "淡水",
@@ -139,7 +138,8 @@
     "techniqueNational": "全國",
     "megumareNote": "幸運勝出為{{races}}場中{{count}}次（全國為{{nationalRaces}}場中{{nationalCount}}次）。次數較少，不以比例比較賽場。",
     "sectionTitle": "{{venue}}各進場道次成績與特徵（近1年）",
-    "period": "{{from}}〜{{to}}，{{races}}場（全國{{nationalRaces}}場）",
+    "periodShort": "{{races}}場（全國{{nationalRaces}}場）",
+    "periodRange": "{{from}}〜{{to}}（不含停賽、不成立）",
     "courseColumn": "進場道次",
     "courseHigher": "比全國多（超過偶然波動的差距）",
     "courseLower": "比全國少（超過偶然波動的差距）",
@@ -3979,6 +3979,7 @@
     "venueCourseBar": "灰色長條為此場的1着率，｜為全國同一道次。長條的綠色代表高於全國、紅色代表低於全國，僅標示於1道次，且只在超過同時比較24場的嚴格標準時標示。2～6道次的場地排名每年會變，因此只顯示數值。",
     "losingReading": "可以讀出「1號艇落敗時，常被切入」等傾向。",
     "exTopReading": "最快率高但第1名率低的艇號，可能有「展示快但正式比賽無法取勝」的傾向。",
+    "venueCourseSection": "第1名的比例依實際進場道次（非艇號）顯示。",
     "topStartReading": "搶先起航率高但第1名率低的艇號，可能有「只是先出發但無法取勝」的傾向。",
     "inCautionMargin": "各段比例的誤差範圍（偶然可能變動的幅度）：{{margins}}。誤差範圍是假設每場比賽各自獨立發生來計算。由於會偏向同一天、同一場地，實際範圍會再寬一些。",
     "sonarRateBar": "長條是所收集過去比賽中的比例，虛線是比較對象的比例。件數越少比例越容易波動，請一併查看長條右側的件數。",

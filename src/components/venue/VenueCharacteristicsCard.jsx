@@ -22,6 +22,7 @@ import {
 } from "../../utils/venueSummary";
 import VenueCharacteristicsDetails from "./VenueCharacteristicsDetails";
 import VenueCourseTable from "./VenueCourseTable";
+import TermHintButton from "../race/TermHintButton";
 import "./VenueCharacteristicsCard.css";
 
 const TABLE_TECHNIQUES = ["nige", "sashi", "makuri", "makurizashi", "nuki"];
@@ -114,20 +115,24 @@ export default function VenueCharacteristicsCard({ venueCode }) {
         {t("venueCharacteristics.sectionTitle", {
           venue: t(`venues.${venueCode}`),
         })}
+        {/* 集計期間の案B（plan.md §14、オーナー 2026-11-30）: 「?」は期間の呼び名（直近1年）の横に置き、
+            日付の範囲と読み方は吹き出しの中。下の行は母数だけ（visual-designer 11/30: 選手ページとそろえる） */}
+        <TermHintButton
+          termKey="venueCourseSection"
+          period={t("venueCharacteristics.periodRange", {
+            from: period.from,
+            to: period.to,
+          })}
+        />
       </h2>
       <p
         className="venue-characteristics-period"
         data-testid="venue-course-period"
       >
-        {t("venueCharacteristics.period", {
-          from: period.from,
-          to: period.to,
+        {t("venueCharacteristics.periodShort", {
           races: formatCount(venue.courseRaces),
           nationalRaces: formatCount(national.courseRaces),
         })}
-      </p>
-      <p className="venue-characteristics-note">
-        {t("venueCharacteristics.note")}
       </p>
       {/* 768px 以上で「進入コース別｜決まり手」の2列（下の「艇番で見ると」の中と同じ組み方）。G3 の点検 2026-11-26 */}
       <div className="venue-characteristics-pair">

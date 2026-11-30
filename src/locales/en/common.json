@@ -110,7 +110,6 @@
     "metaDescriptionSeries": "Today's race card and AI predictions for every race at {{venue}} boat race stadium during {{series}}, plus the meet's score rate ranking."
   },
   "venueCharacteristics": {
-    "note": "1st-place rates are shown by the starting course each boat actually took (not the lane number). Winning techniques are shares of all races.",
     "footnote": "Based on {{count}} races from {{from}} to {{to}} (excluding cancelled and void races). National figures cover {{nationalCount}} races in the same period. Courses 4–6 have few wins, so venue rankings can change from year to year. Past figures only; they do not indicate future results.",
     "waterType": {
       "fresh": "Freshwater",
@@ -141,7 +140,8 @@
     "techniqueNational": "National",
     "megumareNote": "Lucky win: {{count}} of {{races}} races (national: {{nationalCount}} of {{nationalRaces}} races). Too few to compare venues by share.",
     "sectionTitle": "{{venue}}: results by starting course and features (last 12 months)",
-    "period": "{{from}}–{{to}} · {{races}} races (national: {{nationalRaces}} races)",
+    "periodShort": "{{races}} races (national: {{nationalRaces}} races)",
+    "periodRange": "{{from}}–{{to}} (excluding cancelled and void races)",
     "courseColumn": "Starting course",
     "courseHigher": "More than national (beyond chance)",
     "courseLower": "Less than national (beyond chance)",
@@ -3988,6 +3988,7 @@
     "venueCourseBar": "Gray bar = this venue's win rate, | = national rate for the same course. A green bar means higher and a red bar means lower than national; they appear only for course 1, when the gap clears the strict line used to compare all 24 venues at once. Courses 2–6 show values only, as venue rankings change from year to year.",
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
     "exTopReading": "A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",
+    "venueCourseSection": "1st-place rates are shown by the starting course each boat actually took (not the lane number).",
     "topStartReading": "A lane with a high top start rate but low win rate may \"get out first but fail to win.\"",
     "inCautionMargin": "Margin for each level's share (how much it can move by chance): {{margins}}. The margin assumes each race is independent. Races cluster by day and venue, so the real margin is a little wider.",
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",
