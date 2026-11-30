@@ -24,6 +24,8 @@
     会場を足し合わせた値が全国の値と合わなければ失敗にする
   - 3着外（out3、1号艇が4着以下。着順の無い転覆・失格と F・L の返還を含む。/accuracy の「1着率」と並べる、
     2026-11-30 オーナー）: レースの行から数える。表に列は無いので、公開前の検証は full のときだけ入る
+  - 2着・3着（second・third、着順の内訳。2026-11-30 オーナー「1着を逃したかの内訳も」）: out3 と同じく行から数える。
+    1着（n − nonWin）＋2着＋3着＋3着外＝n になる（着順の無い走は3着外に入る）
 
 使い方（export_pool.js の後）:
   python in_caution_bands.py                 # 直近14日（本体の CSV だけ読む）
@@ -91,6 +93,9 @@ def boat1_rows(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     }, index=b1.index)
     if "y_top3" in b1:
         out["out3"] = (b1["y_top3"] == 0).astype("int64")
+        # add_labels の後の finish_rank（F・L・着順なしは空）。2着・3着だけを数える
+        out["second"] = (b1["finish_rank"] == 2).astype("int64")
+        out["third"] = (b1["finish_rank"] == 3).astype("int64")
     out = out[out["gap_cents"].notna()].copy()
     out["gap_band"] = gap_band(out["gap_cents"], cfg).astype("int64")
     return out.reset_index()
@@ -156,8 +161,9 @@ def level_of(pct: int, cfg: dict) -> str:
 def _sums(df: pd.DataFrame) -> dict:
     """件数・1着を逃した数（・3着外の数。行に out3 があるとき）"""
     out = {"n": int(df["n"].sum()), "nonWin": int(df["non_win"].sum())}
-    if "out3" in df:
-        out["out3"] = int(df["out3"].sum())
+    for key in ("out3", "second", "third"):
+        if key in df:
+            out[key] = int(df[key].sum())
     return out
 
 

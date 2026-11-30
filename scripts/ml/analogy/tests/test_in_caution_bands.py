@@ -422,8 +422,13 @@ def test_boat1_rows_counts_out_of_top3_with_flying_and_unplaced(tmp_path):
         {"no": 5, "rates": [7.0, *five], "ranks": [2, 3, 4, 5, 6, None]},             # 着順なし（転覆・失格）→ 3着外
     ])
     out = I.boat1_rows(I.load(False, tmp_path), CFG).set_index("race_id")
-    got = {F.int_to_rid(rid)[-2:]: (int(r.non_win), int(r.out3)) for rid, r in out.iterrows()}
-    assert got == {"01": (0, 0), "02": (1, 0), "03": (1, 1), "04": (1, 1), "05": (1, 1)}
+    got = {F.int_to_rid(rid)[-2:]: (int(r.non_win), int(r.out3), int(r.second), int(r.third))
+           for rid, r in out.iterrows()}
+    # 1着・3着・4着・F・着順なし。2着・3着は着順どおり、F・着順なしは3着外
+    assert got == {"01": (0, 0, 0, 0), "02": (1, 0, 0, 1), "03": (1, 1, 0, 0), "04": (1, 1, 0, 0),
+                   "05": (1, 1, 0, 0)}
+    # 1着＋2着＋3着＋3着外＝レース数
+    assert ((1 - out["non_win"]) + out["second"] + out["third"] + out["out3"] == 1).all()
 
 
 def test_prelaunch_and_postlaunch_count_out3_and_venue_sums_match():
@@ -452,3 +457,9 @@ def test_venue_out3_that_disagrees_with_national_fails():
            "byVenue": {"01": {"base": {"n": 1, "nonWin": 1, "out3": 0}, "byLevel": {lv: zero for lv in I.LEVELS}}}}
     with pytest.raises(db.PostgrestError, match="base"):
         I.check_venue_sums(acc)
+
+
+def test_sums_carry_second_and_third_when_rows_have_them():
+    rows = pd.DataFrame({"n": [1, 1, 1], "non_win": [1, 1, 0], "out3": [0, 1, 0],
+                         "second": [1, 0, 0], "third": [0, 0, 0]})
+    assert I._sums(rows) == {"n": 3, "nonWin": 2, "out3": 1, "second": 1, "third": 0}
