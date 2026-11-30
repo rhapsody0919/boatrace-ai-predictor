@@ -17,6 +17,14 @@ test.describe("今節の小さな図の注記（読み方は「?」へ）", () =
     });
     const diff = box.locator(".rmt-verdict");
     await expect(diff).toHaveText(/^差 (−|\+)?\d\.\d{2}$/);
+    // 太字にしない（周りの基準の文と同じ太さ。オーナー 2026-11-30）
+    expect(
+      await diff.evaluate(
+        (el) =>
+          getComputedStyle(el).fontWeight ===
+          getComputedStyle(el.parentElement).fontWeight,
+      ),
+    ).toBe(true);
     // 札ごと1行（差の数字だけが次の行へ落ちない）
     expect(
       await diff.evaluate((el) => {
@@ -31,9 +39,11 @@ test.describe("今節の小さな図の注記（読み方は「?」へ）", () =
     const hints = box.locator(".rmt-spark-title .term-hint__button");
     await expect(hints).toHaveCount(2);
     await hints.nth(1).click();
+    // 差に緑・赤は付けない（G1 束4。以前は「−を緑、+を赤にします」の説明と色があった）
     await expect(page.locator(".term-hint__popover")).toContainText(
-      "−を緑、+を赤にします",
+      "色は付けません",
     );
+    await expect(diff).not.toHaveClass(/ind-good|ind-bad/);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
