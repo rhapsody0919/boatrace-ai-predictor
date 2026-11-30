@@ -1,3 +1,4 @@
+import TermHintButton from "./TermHintButton.jsx";
 import { BOAT_COLORS } from "../../utils/colors";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
@@ -288,7 +289,13 @@ export function CourseGridCard(props) {
           )}
         </div>
         <div className="race-split__side">
-          <p className="rwit-caveat">{t("wakuInfo.periodCaveat")}</p>
+          <p className="rwit-caveat">
+            {t("wakuInfo.periodCaveat")}
+            <TermHintButton
+              termKey="wakuAllPeriod"
+              period={t("wakuInfo.periodAll")}
+            />
+          </p>
           <p className="rwit-caveat">{t("wakuInfo.gridCaveat")}</p>
         </div>
       </div>
