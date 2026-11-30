@@ -805,6 +805,7 @@
     "sonar": "Ryujin Sonar"
   },
   "wakuInfo": {
+    "periodAll": "every race in our data (since Dec 2025, up to the past two years)",
     "note": "Pick a racer to compare their record in the expected course in this race across periods and conditions. Tap the period name at the left of the table to see the last 10 finishes from that course. Use the fold below the table to compare all six courses. Figures count only races before this one (the last 3 months and last month are counted back from this race's date).",
     "boatLabel": "Racer (boat #)",
     "metricLabel": "Metric",
@@ -847,7 +848,7 @@
     "periodHeader": "Period / condition",
     "nHeader": "Races",
     "allCoursesFold": "Show the record for all six courses",
-    "periodCaveat": "\"All time\" covers every race in our data (since Dec 2025, up to the past two years), not the official term (which resets on May 1 and Nov 1), so the population differs from the win rate on the official site.",
+    "periodCaveat": "\"All time\" is not the official term",
     "recentFinishesNoteScoped": "Runs from course {{course}} (the course actually entered) {{scope}}: last {{n}}",
     "sixBoatRecent": {
       "title": "Last 10 runs from each boat's lane course",
@@ -3967,6 +3968,7 @@
   "termHintLabel": "Show what this term means",
   "termHintPeriodLabel": "Period",
   "termHints": {
+    "wakuAllPeriod": "The population differs from the win rate on the official site. The official term resets on May 1 and Nov 1.",
     "sixBoatCourseDiffBar": "The bar is the gap from the all-racer 1st-place rate for the same course (center line). Green means higher and red means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance alone (they do not mark the size of the gap). Gray bars are gaps that cannot be told apart from chance. Dashed bars are boats with too few entries to show a gap.",
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
     "exTopReading": "A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",
