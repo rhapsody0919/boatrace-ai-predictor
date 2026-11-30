@@ -7,6 +7,7 @@ import { aggregateRacerVenueBoatStats } from "../../utils/racerVenueBoatStats.js
 import { buildCourseRows } from "../../pure/racerOfficialPeriodStats.js";
 import { pickContextRun, courseCell, venueCell, meetFinishes } from "../../pure/racerTodayContext.js";
 import { BOAT_COLORS } from "../../utils/colors";
+import RacerMeetFinishDots from "./RacerMeetFinishDots";
 import { getTodayJST } from "../../utils/dateUtils";
 
 // 1PR 5ファイルの線に収めるため CSS ファイルを足さず、色・大きさは design-tokens の変数で書く
@@ -103,6 +104,12 @@ function TodayContext({ run, periodRows, history }) {
       <ContextCell cell={course} testId="racer-today-course" />
       <ContextCell cell={venue} testId="racer-today-venue" />
       <ContextCell cell={meet} testId="racer-today-meet" />
+      {/* 今節の着順を点で（P-05）。値の文字は上のセルのまま */}
+      {finishes && (
+        <li style={S.cell}>
+          <RacerMeetFinishDots finishes={finishes} />
+        </li>
+      )}
     </ul>
   );
 }
