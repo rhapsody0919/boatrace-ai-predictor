@@ -312,9 +312,9 @@ function groupEntriesIntoMeets(entries) {
  * 選手実力の差し引きはしない、素の成績）を返す。選手の実力水準は級別バッジで
  * 別途示す（ユーザーフィードバック、2026-09-13: 機力指数を軸にすると選手間の
  * 比較がしづらいため、素の連対率＋級別表示に変更）。
- * 期間は過去90日を現行モーターの世代（使用開始日以降）で切り詰める（BOA-329。
- * 入れ替え前の同じ番号の別モーターに乗った選手を出さない）。使用開始日が
- * 不明な会場は空
+ * 期間は現行モーターの世代の全部（使用開始日から前のレースまで。オーナー 2026-11-29、
+ * windows-inventory.md §9 Q1。前は過去90日を世代で切り詰めていた）。入れ替え前の同じ番号の
+ * 別モーターに乗った選手は出さない（BOA-329）。使用開始日が不明な会場は空
  * includeTarget: true（BOA-1297）は beforeRaceId のレース自身の出走も含める。
  * 未確定のレースなら結果が無く、その走は rank: null で入る（n には数えない）。
  * 初日の初走でも今節の firstDate が取れるようにするための口
@@ -328,14 +328,15 @@ export function getMotorUsageHistory(
     return withCache(
       // v2: 期間を現行モーターの世代で切り詰める（BOA-329）
       // v3: 着順の付かなかった走（失格等）も分母に数える（BOA-549）
-      `motor-usage-history-v4-${venueCode}-${motorNumber}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
+      // v5: 期間を90日でなく世代の全部にする（windows-inventory.md §9 Q1）
+      `motor-usage-history-v5-${venueCode}-${motorNumber}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
       async () => {
         if (!supabase) {
           console.error("Supabase client not initialized");
           return [];
         }
 
-        const window = await motorWindowStart(venueCode, 90, beforeRaceId);
+        const window = await motorWindowStart(venueCode, null, beforeRaceId);
         if (window.since === null) return [];
         const races = await getRacesForVenueSince(
           venueCode,

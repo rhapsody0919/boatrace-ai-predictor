@@ -163,23 +163,27 @@ const sourceNoteSlots = (motor) =>
   motor.quotedLabel?.includes("{{label}}");
 
 // 出典注記の文言のうち、区切り・更新遅れの注記・使用履歴・展示タイムの見出し（後半）
-const sourceNoteTexts = (motor) =>
+const sourceNoteTexts = (motor, hints) =>
   typeof motor.quotedLabelSeparator === "string" &&
   typeof motor.officialSnapshotNote === "string" &&
-  /90/.test(motor.usageHistoryNote) &&
-  // 使用履歴の「-」（着順の付かない走）と「未」の意味・数え方を書く（BOA-549）
-  /「-」|"-"/.test(motor.usageHistoryNote) &&
+  // 使用履歴の期間は入れ替えから全部（オーナー 2026-11-29、windows-inventory.md §9 Q1）で、日付の範囲は「?」の期間の行
+  // （案B、オーナー 2026-11-30）。前は注記（usageHistoryNote）に /90/ があることを見ていた。期間の行が使用開始日を受け、90日と書かないことを見る
+  /\{\{date\}\}/.test(motor.usageHistoryPeriod) &&
+  !/90/.test(motor.usageHistoryPeriod) &&
+  !/90/.test(hints.motorUsageHistory) &&
+  // 使用履歴の「-」（着順の付かない走）と「未」の意味・数え方を書く（BOA-549。注記から「?」へ移した）
+  /「-」|"-"/.test(hints.motorUsageHistory) &&
   // 枠番別成績の展示タイムの列が、平均の値と推移の図だと分かる見出し（BOA-549）
   /平均|avg|平均|평균/i.test(motor.exhibitionTrendHeader);
 
 export async function section5b(ctx) {
   const { check, read } = ctx;
   for (const lang of ["ja", "en", "zh-TW", "ko"]) {
-    const motor = JSON.parse(read(`src/locales/${lang}/common.json`)).analysis
-      .motor;
+    const dict = JSON.parse(read(`src/locales/${lang}/common.json`));
+    const motor = dict.analysis.motor;
     check(
       `${lang}: 出典注記が {{venueCols}} を受け取り、見出し・区切り・更新遅れの注記・使用履歴の期間がある`,
-      sourceNoteSlots(motor) && sourceNoteTexts(motor),
+      sourceNoteSlots(motor) && sourceNoteTexts(motor, dict.termHints),
     );
   }
 }

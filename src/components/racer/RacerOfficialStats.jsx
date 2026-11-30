@@ -108,7 +108,8 @@ function CourseRateCell({ value, reliability }) {
 }
 
 // 全選手の同じコース（直近3期）と比べる（意味づけ 2026-11-26）。判定は出走表・枠別情報の6艇の表と同じ（courseRowDir）。
-// ▲緑・▼赤は偶然のぶれを超えたときだけ。「参考」（10〜29走）と基準の無いコースは色なし
+// 緑・赤（棒の色）は偶然のぶれを超えたときだけ。「参考」（10〜29走）と基準の無いコースは色なし。
+// 「▲全選手より高い」等の文字と ▲▼ は外した（plan.md §14、オーナー 2026-11-28）。比べる相手は「全選手 Y%」の値で出す
 function compareOf(c, national) {
   const avg = national?.[c.course]?.winRate ?? null;
   if (c.reliability === "none" || c.winRate === null || avg === null) return null;
@@ -118,8 +119,6 @@ function compareOf(c, national) {
   });
   return { avg, dir, tone: toneOf(dir, "high"), diff: c.winRate - avg };
 }
-
-const MARK_TEXT = { good: "▲全選手より高い", bad: "▼全選手より低い" };
 
 // 1着率の棒（0〜100%）に全選手の位置の縦線（型1・値の尺度。オーナー 2026-11-27 が「+28.6pt」の文字より選んだ）。値と全選手の値を並べる
 function CourseWinBars({ summary, national }) {
@@ -146,11 +145,11 @@ function CourseWinBars({ summary, national }) {
                 ? c.entries === 0 ? "進入なし" : `進入${c.entries}走`
                 : `1着率 ${pct(c.winRate)}${c.reliability === "reference" ? "（参考）" : ""}`}
               {cmp && `・全選手 ${cmp.avg.toFixed(1)}%`}
+              {/* 色の意味（偶然のぶれを超えた差）は見た目では「?」の中。読み上げでは色が伝わらないので文で補う（visual-designer 11/29、WCAG 1.4.1） */}
               {cmp?.tone && (
-                <>
-                  {" "}
-                  <span className={`racer-official-winbar-mark ind-${cmp.tone}`}>{MARK_TEXT[cmp.tone]}</span>
-                </>
+                <span className="racer-official-winbar-sr">
+                  （全選手との差は偶然のぶれを超える）
+                </span>
               )}
             </span>
           </li>
@@ -205,22 +204,18 @@ function CourseSection({ summary, courseBaseline }) {
   const rangeText = `${first.range.split("〜")[0]}〜${last.range.split("〜")[1]}`;
   return (
     <div className="racer-official-block racer-official-block--bars">
+      {/* 集計期間の案B（plan.md §14、オーナー 2026-11-30）: 見出しには期の数だけ。日付の範囲・元の期・除いた期と、
+          集計の決め方（進入コースで分ける・10走未満・公式サイトと合わない理由・平均ST）は「?」の中 */}
       <h3>
-        進入コース別成績（公式・{rangeText}の{summary.periods.length}期
+        {/* 期を飛ばした選手は、比べる相手（全選手の直近3期）と窓がずれるので見出しで断る（ファン評価 11/30 P2） */}
+        進入コース別成績（公式・{summary.periods.length}期
         {summary.contiguous ? "" : "、出走のない期を除く"}）
+        <TermHintButton
+          termKey="racerCourseSection"
+          values={{ n: summary.periods.length }}
+          period={`${rangeText}（${[...summary.periods].reverse().map((p) => p.label).join("・")}）`}
+        />
       </h3>
-      <p className="racer-official-note">
-        実際に何コースに入ったかで分けた公式の成績です（何号艇で出たかで分けた成績は、下の「枠番別成績」）。
-        進入が10走未満のコースは率を出さず、10〜29走は「参考」と付けています。
-      </p>
-      {summary.courses.some((c) => c.entries > 0 && c.entries < 10) && (
-        <p className="racer-official-note">
-          進入が少ないコースは、その選手が主に入るコースが別にあるためです。
-        </p>
-      )}
-      <p className="racer-official-note">
-        公式サイトの選手のコース別成績のページとは集計の期間が違うため、値が合わないことがあります（このページは上の期間の期別成績を足したものです）。
-      </p>
       <ul className="racer-official-bars" aria-label="進入コース別の2連対率">
         {summary.courses.map((c) => (
           <li key={c.course} className="racer-official-bar-row">
@@ -251,24 +246,15 @@ function CourseSection({ summary, courseBaseline }) {
             1着率（
             <span className="racer-official-winbar-sample" aria-hidden="true" />
             は全選手の同じコース・直近3期）
+            {/* 色の付け方の説明は「?」の中（plan.md §14） */}
+            <TermHintButton termKey="racerCourseWinVsAll" />
           </h4>
           <CourseWinBars summary={summary} national={national} />
         </>
       )}
-      {courseBaseline?.status === "error" ? (
+      {courseBaseline?.status === "error" && (
         <InlineFetchError onRetry={courseBaseline.reload} />
-      ) : (
-        <p className="racer-official-note">
-          全選手の同じコースの1着率（直近3期）と比べています。▲緑・▼赤は、走数から見て偶然のぶれでは説明しにくい差のときだけ付けます。
-        </p>
       )}
-      <p className="racer-official-note">
-        元の期:{" "}
-        {summary.periods.map((p) => `${p.label}（${p.range}）`).join("・")}。
-        率は{summary.periods.length}
-        期の着の回数を足して出しています（率は小数1桁で切り捨て。切り捨ての向きは公式と同じ）。平均STは、期ごとの値を
-        F・L・欠場を除いた走の数で重み付けした近似です。
-      </p>
     </div>
   );
 }

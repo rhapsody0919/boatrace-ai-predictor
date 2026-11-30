@@ -1,5 +1,7 @@
 # 死にコード候補4件の呼び手の確認（BOA-1402）
 
+<!-- inventory: what=死にコード候補4件の呼び手; key=対象のファイル; as-of=2026-11-10 -->
+
 origin/master（b482bc307）で Grep により api・scripts・e2e・src・vercel.json・docs・.github を引いた結果。コード・設定・検査は変えていない。`api/` と `vercel.json` に該当の参照は4件とも無い。
 
 | 対象 | 呼び手 | 消すと落ちる守り | 消す票を起こしてよいか |

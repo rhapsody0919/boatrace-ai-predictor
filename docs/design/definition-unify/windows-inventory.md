@@ -1,5 +1,7 @@
 # 部品と指標の集計期間（窓）の棚卸し（2026-11-29）
 
+<!-- inventory: what=部品と指標の集計期間（窓）; key=族（F-xxx）×行ID（race-・racer-・tool-・venue-・list-・acc-）; as-of=2026-11-29 -->
+
 依頼: オーナー 2026-11-29「対象期間が適切かを棚卸しして洗い出す」。モーター2連率の窓（`inventory.md` §8 Q1、PR #3704 で保留）はこの一覧のモーターの行で決め直す。
 
 - 入力: 11/23 の指標の棚卸し（874行。置き場は `docs/design/indicator-parts/inventory/` の race-1〜4.md・racer-tools.md・venue-list-accuracy.md、#3745〜#3750）の「データの出所」の列から窓の書かれた行を拾い、窓を決める出所（関数・RPC・バッチ）ごとにまとめて、今のコード（origin/master 08a5b6e9a）で確かめ直した。11/23 の後に足された部品は §7 に足した

@@ -43,10 +43,16 @@ test.describe("レースページ再設計（BOA-168）", () => {
     );
     // 「全期間」の注記は実データの開始月を書く。取得窓（730日）だけを見て
     // 「過去2年分」と言わない（BOA-503。実データは2025年12月以降）
-    await expect(page.locator(".rwit-caveat").first()).toContainText(
-      "2025年12月以降、最大過去2年",
+    // 開始月は注でなく「?」の頭の「集計期間: …」に書く（案B、オーナー 2026-11-30）
+    await page
+      .locator(".rwit-caveat")
+      .first()
+      .locator(".term-hint__button")
+      .click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "集計期間: 当社データで確認できる全ての走（2025年12月以降、最大過去2年）",
     );
-    await expect(page.locator(".rwit-caveat").first()).not.toContainText(
+    await expect(page.locator(".term-hint__popover")).not.toContainText(
       "過去2年分",
     );
 
