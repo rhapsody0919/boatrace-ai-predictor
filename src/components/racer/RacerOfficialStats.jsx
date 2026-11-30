@@ -8,6 +8,7 @@ import { buildChartData, chartRates } from "./RacerOfficialStatsLogic";
 import { courseRowDir } from "../../pure/sixBoatCourseStats.js";
 import { toneOf } from "../../pure/compareBaseline.js";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "../race/TermHintButton";
 import "./RacerOfficialStats.css";
 
 /**
@@ -302,16 +303,16 @@ export default function RacerOfficialStats({ rows, racerName, courseBaseline }) 
           "公式成績（期別・進入コース別）"
         )}
       </h2>
-      <p className="racer-official-note">
-        ボートレース公式の期別成績です。この表の最新は{latest.label}（集計{" "}
-        {latest.range}
-        ）です。公式の期別成績は、半年ごとの期が終わってから公開されます。出走表に出る全国勝率とは集計の期間が違います。
-      </p>
 
       <div className="racer-official-block">
+        {/* 集計期間の案B（plan.md §14、オーナー 2026-11-30）: 見出しには期の数だけ。日付の範囲（最も古い期の始まり〜最新の期の終わり）と、
+            公開の時期・全国勝率と合わない理由・「この期で決まった級」・推移の図の場所は「?」の中 */}
         <h3>
-          期別成績（公式・{oldest.range.split("〜")[0]}以降の{periodRows.length}
-          期）
+          期別成績（公式・{periodRows.length}期）
+          <TermHintButton
+            termKey="racerPeriodSection"
+            period={`${oldest.range.split("〜")[0]}〜${latest.range.split("〜")[1]}`}
+          />
         </h3>
         {rates.length === 0 && (
           <p className="racer-official-note">
@@ -320,10 +321,7 @@ export default function RacerOfficialStats({ rows, racerName, courseBaseline }) 
             より後の走は、その期が終わって公式の期別成績が公開されると載ります。
           </p>
         )}
-        {/* 期ごとの勝率の段は、成績・調子の欄の「勝率の推移（公式の期ごと）」に1つにまとめた（オーナー 2026-11-27） */}
-        <p className="racer-official-note">
-          期ごとの勝率の推移の図は、このページの「勝率の推移（公式の期ごと）」にあります。
-        </p>
+        {/* 期ごとの勝率の段は、成績・調子の欄の「勝率の推移（公式の期ごと）」に1つにまとめた（オーナー 2026-11-27）。その案内は「?」の中 */}
         <PeriodTable rows={visible} />
         {rest.length > 0 && (
           <details className="racer-official-more">
@@ -331,9 +329,6 @@ export default function RacerOfficialStats({ rows, racerName, courseBaseline }) 
             <PeriodTable rows={rest} />
           </details>
         )}
-        <p className="racer-official-note">
-          「この期で決まった級」は、その期の成績の審査で決まった級です（「適用」の期間に使われます）。
-        </p>
       </div>
 
       {courseSummary && (
