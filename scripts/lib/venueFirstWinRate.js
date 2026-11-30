@@ -43,3 +43,21 @@ export function firstWinRacesFromFacts(rows) {
       : null,
   }));
 }
+
+/**
+ * facts が窓を埋めているかの歯止め。race_facts の行が races より少なければ（Cron が止まった・夜の埋め直しが
+ * 済んでいない・窓まるごと書けなかった）、小さい母数の値や全会場の NULL を「成功」として保存しないよう throw する
+ * @param {{ racesCount: number|null, factsCount: number|null, since: string }} counts
+ */
+export function assertFactsCoverWindow({ racesCount, factsCount, since }) {
+  if (!Number.isInteger(racesCount) || !Number.isInteger(factsCount)) {
+    throw new Error(
+      `件数が読めない（races ${racesCount}・race_facts ${factsCount}、${since}〜）`,
+    );
+  }
+  if (factsCount === 0 || factsCount < racesCount) {
+    throw new Error(
+      `race_facts が窓を埋めていない（${since}〜: races ${racesCount} 件・race_facts ${factsCount} 件）。race_facts_main の Cron と夜の埋め直しを確かめる`,
+    );
+  }
+}

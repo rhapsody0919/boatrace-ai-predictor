@@ -7,6 +7,7 @@
  */
 import {
   aggregateFirstWinRate,
+  assertFactsCoverWindow,
   firstWinRacesFromFacts,
 } from "../lib/venueFirstWinRate.js";
 import { buildMainRaceFact } from "../lib/raceFactsMain.js";
@@ -65,6 +66,29 @@ if (JSON.stringify(before) !== JSON.stringify(expected))
   fail("古い読みの数え方が想定と違う", before);
 if (JSON.stringify(after) !== JSON.stringify(before))
   fail("facts から数えた値が古い読みと違う", after);
+// 歯止め: facts が races より少ない・0件・件数が読めないときは throw、そろえば通す
+const throws = (counts) => {
+  try {
+    assertFactsCoverWindow({ since: "2026-09-01", ...counts });
+    return false;
+  } catch {
+    return true;
+  }
+};
+const guardCases = [
+  [{ racesCount: 100, factsCount: 100 }, false],
+  [{ racesCount: 100, factsCount: 99 }, true],
+  [{ racesCount: 0, factsCount: 0 }, true],
+  [{ racesCount: 100, factsCount: null }, true],
+];
+for (const [counts, want] of guardCases) {
+  if (throws(counts) !== want) {
+    console.error(
+      `❌ facts の歯止めが違う: ${JSON.stringify(counts)} で throw=${!want} になった`,
+    );
+    process.exit(1);
+  }
+}
 console.log(
   "✅ 1号艇勝率は facts から数えても古い読みと同じ（不成立・rank1 NULL・結果なしを除き、返還は数える）",
 );
