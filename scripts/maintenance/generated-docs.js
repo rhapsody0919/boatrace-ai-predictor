@@ -53,6 +53,11 @@ export const GENERATED_DOCS = Object.freeze([
     output: "docs/reference/schema-er-diagram.md",
     generator: "scripts/maintenance/generate-schema-er-diagram.js",
   },
+  // 棚卸し・台帳の索引（docs/ の md の印から。壊れた印で落ちるので最後に置き、ほかの生成を止めない）
+  {
+    output: "docs/reference/inventory-index.md",
+    generator: "scripts/maintenance/generate-inventory-index.js",
+  },
 ]);
 
 function regenerate() {
