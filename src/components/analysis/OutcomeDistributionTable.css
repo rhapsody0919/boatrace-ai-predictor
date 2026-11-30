@@ -72,108 +72,8 @@
   margin-left: 0.5rem;
 }
 
-.tabs-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.outcome-tab {
-  background: var(--surface-card);
-  border-radius: var(--radius-md);
-  border: var(--border-width-1) solid var(--border-hairline);
-  overflow: hidden;
-}
-
-.tab-header {
-  background: var(--surface-page);
-  padding: 1rem;
-  border-bottom: var(--border-width-1) solid var(--border-hairline);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.tab-header h3 {
-  margin: 0;
-  font-size: 1.1rem;
-  color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
-.pattern-count {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  background: var(--surface-card);
-  border: var(--border-width-1) solid var(--border-hairline);
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-full);
-}
-
 .table-wrapper {
   overflow-x: auto;
-}
-
-.outcome-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
-.outcome-table thead {
-  background: var(--surface-page);
-  border-bottom: var(--border-width-2) solid var(--border-hairline);
-}
-
-.outcome-table th {
-  padding: 0.75rem;
-  text-align: center;
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-  font-size: 0.85rem;
-}
-
-.outcome-table tbody tr {
-  border-bottom: var(--border-width-1) solid var(--border-hairline);
-  transition: background-color 0.15s ease;
-}
-
-.outcome-table tbody tr:hover {
-  background-color: var(--surface-page);
-}
-
-.outcome-table td {
-  padding: 0.75rem;
-  text-align: center;
-  color: var(--text-primary);
-}
-
-.outcome-table td.boat-num {
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-}
-
-.outcome-table td.count {
-  color: var(--brand-accent-primary);
-  font-weight: var(--font-weight-medium);
-}
-
-.outcome-table td.probability {
-  color: var(--color-success-text);
-  font-weight: var(--font-weight-medium);
-}
-
-.outcome-table td.payout {
-  color: var(--color-error-text);
-  font-weight: var(--font-weight-medium);
-}
-
-.no-patterns {
-  padding: 1.5rem;
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
 }
 
 /* .loading-state/.error-stateは他ファイルにも同名クラスがあり、CSSが全ページ分
@@ -402,28 +302,13 @@
     font-size: 0.8rem;
   }
 
-  .tabs-container {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .outcome-table,
   .top-patterns-table {
     font-size: 0.8rem;
   }
 
-  .outcome-table th,
-  .outcome-table td,
   .top-patterns-table th,
   .top-patterns-table td {
     padding: 0.5rem;
-  }
-
-  .tab-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
   }
 
   .table-note {
@@ -431,11 +316,4 @@
     padding: 0.5rem;
     margin-top: 0.75rem;
   }
-}
-
-/* 号艇ごとの見出しの「（全Nレース中Mレース）」。見出しより控えめに */
-.outcome-first-count {
-  font-weight: var(--font-weight-normal);
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
 }
