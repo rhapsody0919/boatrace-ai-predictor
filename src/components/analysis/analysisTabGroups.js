@@ -1,5 +1,5 @@
-// タブの組（#3258 の #4）。2段目は20個すべてを組の順に1行で並べ、選んだ組へ横にスクロールする。
-// 組の外の項目も DOM と押せる状態に残す（?tab= のリンクと既存の E2E がどのタブも直接押せるように）
+// 道具の組（#3258 の #4）。1024px 以上は組ごとの段に、1023px 以下は全画面の一覧に組の見出しつきで並べる（AnalysisTabs.jsx）。
+// どの幅でも20個のボタンを DOM に置く（?tab= のリンクと既存の E2E がどの道具も直接押せるように）
 export const TAB_GROUPS = [
   { key: "venue", tabs: ["outcome", "technique", "losing", "nige", "venueranking", "venuegrade", "weather"] },
   { key: "motor", tabs: ["motor", "motorranking"] },

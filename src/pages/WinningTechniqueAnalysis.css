@@ -164,7 +164,8 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 1100;
+    /* ヘッダー（1000）と Cookie の案内（9999、CookieConsent.css）より上。下の道具が案内に隠れて押せなかった（ファン評価 11/30） */
+    z-index: 10000;
     overflow-y: auto;
     border: 0;
     border-radius: 0;
@@ -228,6 +229,13 @@
   .analysis-tab-btn {
     font-size: 0.85rem;
     padding: 0.4rem 0.6rem;
+  }
+}
+
+/* タブレットの幅は一覧を3列にして間延びと高さを抑える */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .analysis-group-tools {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
