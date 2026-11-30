@@ -2994,7 +2994,6 @@
       "summary": "過去90天的落敗時獲勝方式構成比",
       "base": "近90天。長條是以該艇號未拿第1的場次（列上的場次數）為100%，勝者決勝方式的組成",
       "boatLosses": "{{n}}號艇 {{count}}場",
-      "note": "💡 出現占比為該艇號未能獲得第1名的比賽中的構成比。可以讀出「1號艇落敗時，常被切入」等傾向。",
       "empty": "找不到落敗時獲勝方式資料"
     },
     "outcome": {
@@ -3028,7 +3027,6 @@
       "fastestCountHeader": "展示時間最快次數",
       "fastestRateHeader": "展示時間最快率 (%)",
       "winWhenFastestHeader": "最快時的第1名率 (%)",
-      "note": "💡 展示時間最快是指創下該場比賽中最快的展示時間（周回展示第2圈150公尺區間的時間，同時間除外）。最快率高但第1名率低的艇號，可能有「展示快但正式比賽無法取勝」的傾向。",
       "noteDef": "💡 展示時間最快是指創下該場比賽中最快的展示時間（周回展示第2圈150公尺區間的時間，同時間除外）。",
       "empty": "找不到展示時間資料"
     },
@@ -3044,7 +3042,6 @@
       "topStartCountHeader": "搶先起航次數",
       "topStartRateHeader": "搶先起航率 (%)",
       "winWhenTopStartHeader": "搶先起航時的第1名率 (%)",
-      "note": "💡 搶先起航是指創下該場比賽中最快的起航時機（偷跑除外）。搶先起航率高但第1名率低的艇號，可能有「只是先出發但無法取勝」的傾向。",
       "noteDef": "💡 搶先起航是指創下該場比賽中最快的起航時機（偷跑除外）。",
       "empty": "找不到搶先起航資料"
     },
@@ -3311,26 +3308,13 @@
     },
     "venueRanking": {
       "title": "🏟️ 賽場排行榜",
-      "description": "以5項指標為各賽場排行。與其他分頁不同，無需選擇賽場、比賽，即可從本日全部賽事中發現值得注目的賽場。",
       "todayGroupHeading": "📅 僅限本日",
       "ninetyDayGroupHeading": "📊 最近90天實績",
-      "firstWinRateTitle": "🚤 1號艇勝率排行（全24賽場）",
       "firstRateTitle": "🚤 1號艇第1名率（全24賽場）",
       "allVenueMean": "中間虛線＝全24賽場平均 {{pct}}%（依各場場次加權）。長條為與平均的差",
       "meanTick": "平均 {{pct}}%",
-      "firstWinRateHeader": "1號艇勝率",
-      "firstWinRateNote": "💡 僅此項指標統計最近90天的實績（其他4項指標僅以本日已確定結果的比賽為對象）。",
-      "stableTitle": "🛡️ 堅實賽場 TOP5",
-      "roughTitle": "🌊 爆冷賽場 TOP5",
-      "nigeRateTitle": "🚤 1號艇逃走率 TOP5",
-      "manshuTitle": "💰 萬舟率 TOP5",
-      "avgPayoutHeader": "平均派彩",
-      "nigeRateHeader": "1號艇逃走率",
-      "manshuRateHeader": "萬舟率",
-      "raceCountHeader": "已結束場次",
       "notEnoughData": "沒有符合的資料",
       "empty": "本日尚無已確定結果的比賽",
-      "note": "💡 以3連單派彩（每100日圓投注）為基準統計。已結束場次未滿3場的賽場因樣本不足不列入排行。比賽初期的排行僅供參考。",
       "descriptionToday": "上方依今日已確定結果的比賽列出各賽場的數值，下方是近90天1號艇的第1名率。不需選擇賽場或比賽。",
       "todayMetricLabel": "今日的指標",
       "todayMetric": {
