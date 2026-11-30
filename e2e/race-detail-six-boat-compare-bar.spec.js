@@ -1,5 +1,5 @@
 // 枠別情報タブの6艇のコース別成績に、全国の同じコースとの差の棒（見せ方の型1、意味づけ 2026-11-26 オーナー承認）を出す。
-// 緑▲は差が偶然の幅を超えたときだけ、走数が差を出す線未満は点線、当地は色を付けない。
+// 緑は差が偶然の幅を超えたときだけ（▲▼ は外した、2026-11-30）、走数が差を出す線未満は点線、当地は色を付けない。
 import { test, expect } from "./fixtures.js";
 import { stubRacerScopedRuns, runDates } from "./racer-scoped-stub.js";
 
@@ -43,12 +43,15 @@ for (const width of [375, 1440]) {
     const table = await open(page, strong);
     const first = table.locator("tbody tr").nth(0).locator(".compare-bar");
     await expect(first).toHaveClass(/compare-bar--good/);
-    await expect(first.locator(".compare-bar__mark")).toHaveText("▲");
+    // ▲▼ の印は外した（plan.md §14、オーナー 2026-11-30 承認）。良し悪しは色だけ、読み方は見出しの「?」
+    await expect(first.locator(".compare-bar__mark")).toHaveCount(0);
     await expect(first).toContainText("平均55.2");
     const second = table.locator("tbody tr").nth(1).locator(".compare-bar");
     await expect(second).toHaveClass(/compare-bar--few/);
     await expect(second.locator(".compare-bar__mark")).toHaveCount(0);
-    await expect(table.locator(".six-boat-course-notes")).toContainText("偶然のぶれだけでは説明しにくい差");
+    await table.locator(".six-boat-course-diff-head .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText("偶然のぶれだけでは説明しにくい");
+    await table.locator(".six-boat-course-diff-head .term-hint__button").click();
     await expect(table.locator(".six-boat-course-notes")).not.toContainText("色は付けません");
     // 棒は1着率の列の中に収まる（横にはみ出さない）
     const cell = await table.locator("tbody tr").nth(0).locator("td").nth(0).boundingBox();
