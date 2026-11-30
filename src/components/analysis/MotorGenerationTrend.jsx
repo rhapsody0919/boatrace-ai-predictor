@@ -43,6 +43,9 @@ export function MotorViewHead({ view, setView, metric }) {
         <TermHintButton
           termKey={isExDiff(metric) ? "motorGenTrendExhibitionDiff" : "motorGenTrendRate"}
           values={{ n: MOTOR_RATE_MIN_RUNS, metric: t(`analysis.motor.genTrend.metric.${metric}`) }}
+          period={t(isExDiff(metric) ? "analysis.motor.genTrend.periodExhibitionDiff" : "analysis.motor.genTrend.periodRate", {
+            metric: t(`analysis.motor.genTrend.metric.${metric}`),
+          })}
         />
       )}
       <span className="trc-tabs" role="group" aria-label={t("analysis.motor.genTrend.viewLabel")}>
