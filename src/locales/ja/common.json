@@ -2279,7 +2279,7 @@
     "periodHeader": "期間・条件",
     "nHeader": "走数",
     "allCoursesFold": "全コース（1〜6）の成績を見る",
-    "periodCaveat": "「全期間」は公式の今期ではありません",
+    "periodCaveat": "「全期間」は公式の今期ではなく、勝率は一致しません",
     "recentFinishesNoteScoped": "{{scope}}{{course}}コース（実際に進入したコース）から出走した直近{{n}}走",
     "sixBoatRecent": {
       "title": "6艇の枠のコースでの直近10走",
