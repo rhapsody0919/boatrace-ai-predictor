@@ -217,9 +217,11 @@ function MotorWakuStatsGrid({
 
   return (
     <div className="motor-waku-stats-grid">
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.wakuStatsHeading")}
-        {/* 期間は札で残し、日付と除いた物は「?」の頭へ（案B、オーナー 2026-11-30） */}
+      {/* 期間は札で残し、日付と除いた物は「?」の頭へ（案B、オーナー 2026-11-30）。見出しの文字は変えない（BOA-751 の検査が一致を見る） */}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline" }}>
+        <h3 className="selected-motor-heading">
+          {t("analysis.motor.wakuStatsHeading")}
+        </h3>
         <span className="period-tag">
           {t("analysis.motor.periodSinceGenerationShort", {
             date: formatGenerationDate(generationStart, { short: true }),
@@ -231,7 +233,7 @@ function MotorWakuStatsGrid({
             date: formatGenerationDate(generationStart),
           })}
         />
-      </h3>
+      </div>
       <p className="table-note">
         {t("analysis.motor.wakuStatsWindowNote", { n: SMALL_SAMPLE_THRESHOLD })}
       </p>
