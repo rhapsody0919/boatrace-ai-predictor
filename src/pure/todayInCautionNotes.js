@@ -52,6 +52,36 @@ function fail(what, value) {
 }
 
 const isInt = (v) => Number.isInteger(v);
+const inRange = (v, lo, hi) => isInt(v) && v >= lo && v <= hi;
+
+function countsOk(ic) {
+  return (
+    isInt(ic.racesTotal) &&
+    isInt(ic.counted) &&
+    ic.counted === ic.races.length &&
+    ic.counted <= ic.racesTotal
+  );
+}
+
+function headOk(ic) {
+  const baseOk = ic.basePct === null || inRange(ic.basePct, 0, 100);
+  const throughOk = ic.through === null || /^\d{4}-\d{2}-\d{2}$/.test(String(ic.through));
+  return baseOk && throughOk;
+}
+
+function raceOk(r) {
+  return (
+    typeof r?.race_id === "string" &&
+    inRange(r.venue_code, 1, 24) &&
+    isInt(r.race_number) &&
+    (r.start_time === null || typeof r.start_time === "string") &&
+    inRange(r.pct, 0, 100) &&
+    isInt(r.n) &&
+    r.n > 0 &&
+    LEVELS.includes(r.level) &&
+    ROUNDS.includes(r.round)
+  );
+}
 
 /**
  * @param {unknown} notes morning_digest_days.notes
@@ -62,22 +92,9 @@ export function readInCautionNotes(notes) {
   if (ic === undefined || ic === null) return null;
   if (ic.version !== IN_CAUTION_NOTES_VERSION) return null;
   if (!Array.isArray(ic.races)) fail("races", ic.races);
-  if (!isInt(ic.racesTotal) || !isInt(ic.counted) || ic.counted !== ic.races.length || ic.counted > ic.racesTotal)
-    fail("件数", { racesTotal: ic.racesTotal, counted: ic.counted, listed: ic.races.length });
-  if (ic.basePct !== null && !(isInt(ic.basePct) && ic.basePct >= 0 && ic.basePct <= 100))
-    fail("basePct", ic.basePct);
-  if (ic.through !== null && !/^\d{4}-\d{2}-\d{2}$/.test(String(ic.through))) fail("through", ic.through);
-  for (const r of ic.races) {
-    const ok =
-      typeof r?.race_id === "string" &&
-      isInt(r.venue_code) && r.venue_code >= 1 && r.venue_code <= 24 &&
-      isInt(r.race_number) &&
-      (r.start_time === null || typeof r.start_time === "string") &&
-      isInt(r.pct) && r.pct >= 0 && r.pct <= 100 &&
-      isInt(r.n) && r.n > 0 &&
-      LEVELS.includes(r.level) &&
-      ROUNDS.includes(r.round);
-    if (!ok) fail("レース", r);
-  }
+  if (!countsOk(ic)) fail("件数", { racesTotal: ic.racesTotal, counted: ic.counted, listed: ic.races.length });
+  if (!headOk(ic)) fail("through・basePct", { through: ic.through, basePct: ic.basePct });
+  const bad = ic.races.find((r) => !raceOk(r));
+  if (bad !== undefined) fail("レース", bad);
   return Object.freeze({ ...ic, races: Object.freeze(ic.races.map((r) => Object.freeze({ ...r }))) });
 }
