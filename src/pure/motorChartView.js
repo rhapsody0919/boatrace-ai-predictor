@@ -204,12 +204,21 @@ function rateChartData(trendData, firstRatedIndex, drillTallyState) {
 
 // 使用履歴は新しい順の一覧だが、グラフは推移グラフと同じく左が古く右が新しい
 // 向きにそろえる（逆向きだと「右肩下がり＝最近悪化」と読み違える。BOA-513）
+const shortMonthDay = (ymd) => {
+  const [, m, d] = (ymd ?? "").split("-").map(Number);
+  return m && d ? `${m}/${d}` : "";
+};
+
 function usageChartData(usageHistory) {
   const usageHistoryChartData = [...usageHistory]
     .reverse()
     .filter((meet) => meet.rate2 !== null)
     .map((meet) => ({
-      date: meet.playerName?.replace(/\s+/g, "") ?? "",
+      // 横軸は節の初日（M/D）。選手名は下の一覧にある。名前は長く、節が増えると斜めでも重なり凡例にかかった（オーナー 2026-11-30）
+      date: shortMonthDay(meet.firstDate),
+      player: meet.playerName?.replace(/\s+/g, "") ?? "",
+      lastDate: shortMonthDay(meet.lastDate),
+      grade: meet.grade ?? "",
       rate2: meet.rate2,
       rate3: meet.rate3,
     }));

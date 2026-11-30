@@ -50,12 +50,18 @@ async function section1_2(ctx) {
   );
 }
 
+// 使用履歴のグラフ（見出しは「使用履歴」か「使用履歴（入れ替え後）」）
+const usageChart = (scene, H) =>
+  scene.charts[H("usageHistoryHeadingSinceChange")] ?? scene.charts[H("usageHistoryHeading")];
+
 async function section1_3(ctx) {
   const { check, drill, tJa } = ctx;
   const H = (key) => tJa(`analysis.motor.${key}`);
   check(
-    "使用履歴のグラフは左が古く右が新しい（推移グラフと同じ向き。描いたグラフの横軸）",
-    drill.charts[H("usageHistoryHeading")]?.xTicks.join("/") === "旧一/新二",
+    // 横軸は選手名でなく節の初日（オーナー 2026-11-30）。前は選手名の並び「旧一/新二」を見ていた。
+    // 見出しは「入れ替え後」のキーに替わる（A2）ので、新旧どちらの見出しでも探す
+    "使用履歴のグラフは左が古く右が新しい（推移グラフと同じ向き。描いたグラフの横軸は節の初日 M/D）",
+    usageChart(drill, H)?.xTicks.join("/") === "10/1/11/1",
   );
   check(
     "公式サイトのスナップショット（鮮度・順位・1着率・優出・優勝）の更新が遅れる旨を注記する（描いたドリルダウン）",

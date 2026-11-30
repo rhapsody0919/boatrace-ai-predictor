@@ -25,6 +25,10 @@ function TrendLineChart({
   slantXLabels = false,
   yTicks,
   yReversed = false,
+  // 横軸の間引き（既定は recharts の preserveEnd）・左の余白・吹き出しの見出しの書き方（使用履歴、2026-11-30 の審査）
+  xInterval = undefined,
+  xPaddingLeft = 12,
+  tooltipLabelFormatter = undefined,
 }) {
   return (
     <ResponsiveContainer width="100%" height={300}>
@@ -38,7 +42,8 @@ function TrendLineChart({
         <XAxis
           dataKey="date"
           // 縦軸のいちばん下の目盛りと横軸の最初の日付が左下の角で接していた（BOA-711）
-          padding={{ left: 12 }}
+          padding={{ left: xPaddingLeft }}
+          interval={xInterval}
           {...(slantXLabels
             ? { angle: -35, textAnchor: "end", height: 60, interval: 0 }
             : {})}
@@ -76,6 +81,7 @@ function TrendLineChart({
             読めなかった（BOA-557 ファン評価）。配色をテーマの色にそろえる */}
         <Tooltip
           formatter={tooltipFormatter}
+          labelFormatter={tooltipLabelFormatter}
           contentStyle={{
             background: "var(--surface-card)",
             borderColor: "var(--border-hairline)",
