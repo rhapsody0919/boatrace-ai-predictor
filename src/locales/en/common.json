@@ -806,6 +806,7 @@
   },
   "wakuInfo": {
     "note": "Pick a racer to compare their record in the expected course in this race across periods and conditions. Tap the period name at the left of the table to see the last 10 finishes from that course. Use the fold below the table to compare all six courses. Figures count only races before this one (the last 3 months and last month are counted back from this race's date).",
+    "venueStatsLatestNote": "Latest figures (not as of the race date)",
     "boatLabel": "Racer (boat #)",
     "metricLabel": "Metric",
     "metrics": {
@@ -878,6 +879,7 @@
       "fetchError": "Could not load Makuri (taken) / Sashi (taken) in starting course 1.",
       "note2Local": "* For how often the racer finishes 1st, see the 1st-place rate in \"Course records of the 6 racers themselves\" above. \"This venue\" in the table above covers only this venue, while this card uses our data {{from}} – {{to}} at all venues, so the scopes differ. With this number of races, rates cannot be compared between racers of the same class."
     },
+    "venueStatsPeriod": "{{start}} to {{end}}",
     "nigashi": {
       "title": "Races lost to a Course 1 Nige (Escape) (Boat 2 racer)",
       "sub": "Of today's Boat 2 racer's past runs from starting course 2, the runs where the course 1 boat won by Nige (Escape) (our data {{from}} to {{to}})",
@@ -3986,6 +3988,7 @@
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",
     "winRate": "The racer's national win rate, the figure used for class ratings. Higher means a stronger racer",
     "localWinRate": "The racer's win rate at this venue. A guide to whether this is one of their strong venues",
+    "wakuVenueStats": "Counted over the most recent window as of today; the value as of a past race's date is not kept.",
     "motor": "The share of races this motor finished 1st or 2nd. A higher figure suggests a motor in good condition",
     "motorUsageHistory": "Racers who used this motor, grouped by meet (consecutive race days), newest first. Top-2 and top-3 rates are this motor's own results in that meet. \"-\" means no finishing position (disqualification, capsize, etc.) and counts as one race. \"Upcoming\" is a race yet to be run and is not counted. In the chart each point is one meet, oldest on the left; the horizontal spacing is not proportional to days.",
     "motorOfficialRate2Gap": "The figures under the bar are the gap (in points) from the average official top-2 rate of the other boats, and the rank among the boats compared (equal values share a rank). Our past data confirms that win rates differ between motors ranked high and low by top-2 rate. Only boats with an official value are compared. A motor's top-2 rate also reflects the skill of the racers who rode it.",

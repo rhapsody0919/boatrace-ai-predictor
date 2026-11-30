@@ -46,10 +46,14 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
           期間で作っていて、そのレースの日の時点の値は残っていない（BOA-608） */}
       {asOfToday && (
         <p className="nsc-as-of">
-          {t("wakuInfo.venueStatsAsOfToday", {
-            start: first.window_start,
-            end: first.window_end,
-          })}
+          {t("wakuInfo.venueStatsLatestNote")}
+          <TermHintButton
+            termKey="wakuVenueStats"
+            period={t("wakuInfo.venueStatsPeriod", {
+              start: first.window_start,
+              end: first.window_end,
+            })}
+          />
         </p>
       )}
 
