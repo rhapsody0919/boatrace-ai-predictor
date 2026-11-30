@@ -107,9 +107,11 @@ export function buildFormRow(t, players, formByBoat) {
     values: players.map((p) => {
       const row = formByBoat.get(p.number);
       if (!row || row.delta === null || row.delta === undefined) return DASH;
-      const sign = row.delta > 0 ? "↑" : row.delta < 0 ? "↓" : "→";
+      // 出走表と同じ字（符号つきの差。丸めて 0 なら ±、plan.md §14・G1 束1）
       const def = getIndicator("racer.form.winRateDelta90d");
-      return `${sign}${formatIndicatorParts(def, Math.abs(row.delta)).text}`;
+      const shown = formatIndicatorParts(def, Math.abs(row.delta)).text;
+      const sign = Number(shown) === 0 ? "±" : row.delta > 0 ? "+" : "-";
+      return `${sign}${shown}`;
     }),
   };
 }

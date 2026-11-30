@@ -10,6 +10,10 @@
  * - 会場の head は節の行（race_series）を読まない。title・description・パンくずは本日のレースだけから組み、
  *   節の行は開催の帯（head の外）にしか効かない。読むと /api/races/today の後に Supabase の取得が直列に足され、
  *   CDN の MISS で 1000ms の上限を越えていた（2026-11-28 の本番のログ）
+ * - 会場の head は関数の中の時間を1行の JSON でログに出す（{page_head_fn, venue, status, ms, today_ms, up_ms}、
+ *   取り直したときは {page_head_fn: "today_load", ms, status, cache} も）。節の行を外した後も会場の MISS が
+ *   1000ms を越えた（2026-11-29 の本番、裏の本当の時間 1074〜1451ms）ので、/api/races/today の取り直し・
+ *   その CDN の MISS・関数の冷えた起動のどれが遅いかを分ける。数えるためだけで、返す物には使わない
  */
 import { readFileSync } from "node:fs";
 import { getJSTNow } from "../../src/pure/jstDate.js";
@@ -81,26 +85,43 @@ const notFound = () => plain(404, NO_STORE, "404 Not Found\n");
 // 会場の head は節の行を使わない（上の注釈）。venueModelOf に渡す「節の行なし」
 const NO_SERIES_ROWS = async () => [];
 
+// 関数の束が読まれた時刻。up_ms（この束の起動からの ms）が小さい要求は冷えた起動に当たる
+const LOADED_AT = Date.now();
+const logLine = (fields) => console.log(JSON.stringify(fields));
+
 /**
  * @param {{method?: string, url?: string, headers?: Record<string, string>}} req
- * @param {{getTodayJson: (origin: string) => Promise<unknown>, getT: () => Promise<Function>, now: () => number}} deps
+ * @param {{getTodayJson: (origin: string) => Promise<unknown>, getT: () => Promise<Function>, now: () => number, log?: (fields: object) => void, loadedAt?: number}} deps
  * @returns {Promise<{status: number, headers: Record<string, string>, body: string}>}
  */
-export async function respondVenueHead({ method, url, headers }, { getTodayJson, getT, now }) {
+export async function respondVenueHead(
+  { method, url, headers },
+  { getTodayJson, getT, now, log = () => {}, loadedAt = LOADED_AT },
+) {
   if (method !== "GET" && method !== "HEAD") return methodNotAllowed();
   const m = VENUE_PATH.exec(pathnameOf(url) ?? "");
   if (!m) return notFound();
   const origin = originOf(headers);
   if (!origin) return plain(400, NO_STORE, "400 Bad Request\n");
   const venueCode = Number(m[1]);
+  const startedAt = now();
+  let todayMs = null;
+  const timing = (status) => ({
+    page_head_fn: "venue", venue: venueCode, status, ms: now() - startedAt, today_ms: todayMs, up_ms: startedAt - loadedAt,
+  });
   try {
-    const [json, t] = await Promise.all([getTodayJson(origin), getT()]);
+    const todayJson = getTodayJson(origin).finally(() => {
+      todayMs = now() - startedAt;
+    });
+    const [json, t] = await Promise.all([todayJson, getT()]);
     const today = getJSTNow(new Date(now())).toISOString().slice(0, 10);
     const model = await venueModelOf(json, venueCode, { t, lang: "ja", today }, NO_SERIES_ROWS);
     const body = JSON.stringify({ v: PAGE_HEAD_VERSION, kind: "venue", ...pageHeadOf(model) });
+    log(timing(200));
     return plain(200, VENUE_HEAD_HEADERS, body);
   } catch (e) {
     console.error(`[page-head] venue ${venueCode}: 503 ${e?.name}: ${e?.message}`);
+    log(timing(503));
     return plain(503, UNAVAILABLE, "503 Service Unavailable\n");
   }
 }
@@ -131,7 +152,9 @@ export async function respondRaceHead({ method, url, headers }, { getRaces, getT
   }
 }
 
-const defaultTodaySource = createTodayRacesSource();
+const defaultTodaySource = createTodayRacesSource({
+  onLoad: (fields) => logLine({ page_head_fn: "today_load", ...fields }),
+});
 
 const defaultRaceSource = createPredictionsSource();
 
@@ -157,6 +180,7 @@ export function createVenueHeadHandler({
   getTodayJson = defaultTodaySource,
   getT = getBundledJaT,
   now = Date.now,
+  log = logLine,
 } = {}) {
-  return toHandler(respondVenueHead, { getTodayJson, getT, now });
+  return toHandler(respondVenueHead, { getTodayJson, getT, now, log });
 }

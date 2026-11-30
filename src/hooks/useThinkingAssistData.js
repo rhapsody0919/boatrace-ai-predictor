@@ -29,6 +29,7 @@ import {
 } from "../services/raceQueries3.js";
 import { getRaceOriginalExhibition } from "../services/raceQueries4.js";
 import { getRacerScopedRaceStats } from "../services/racerQueries2.js";
+import { getRacerPeriodStats } from "../services/racerQueries4.js";
 import {
   getVenueCharacteristics,
   getVenueTechniquePeriodStats,
@@ -111,6 +112,14 @@ function buildScenarios(keys, ncData, ncrData, naData) {
 function factsToday(facts) {
   const today = facts.data?.today ?? null;
   return { today, keys: today?.scope_keys?.["1"] ?? null };
+}
+
+// 6艇の選手ID（"id,id,…"。取得の鍵と依存に使う）
+function racerIdsKeyOf(race) {
+  return (race?.players ?? [])
+    .map((p) => Number(p.racerId))
+    .filter(Boolean)
+    .join(",");
 }
 
 // 深掘りの艇の選手ID
@@ -212,7 +221,9 @@ function useAssistPost(raceId, enabled, post) {
 }
 
 // 3段目: 深掘りを開いた艇の走（FR-5）と、6艇分の勝ち決まり手・前検タイム（初めて開いたとき1回）
-function useAssistDeep(raceId, parsed, deepRacerId, enabled, deepOpened) {
+// 6艇の公式の期別成績（直近5期）も、深掘りの全国勝率の行に期の段を添えるために取る（R-202）。
+// 基本情報タブと同じ getRacerPeriodStats の cache を通るので、基本情報を先に開いていれば取得は増えない
+function useAssistDeep(raceId, parsed, deepRacerId, enabled, deepOpened, ids) {
   const runs = useAnalogyResource(
     `assist-runs|${deepRacerId}`,
     () => getRacerScopedRaceStats(deepRacerId),
@@ -228,7 +239,12 @@ function useAssistDeep(raceId, parsed, deepRacerId, enabled, deepOpened) {
     () => getRaceMotorBreakdown(raceId, parsed?.venueCode ?? null),
     enabled && deepOpened,
   );
-  return { runs, technique, motor };
+  const periods = useAnalogyResource(
+    `assist-periods|${raceId}|${ids}`,
+    () => getRacerPeriodStats(ids.split(",").map(Number), parsed.date),
+    enabled && deepOpened && ids !== "",
+  );
+  return { runs, technique, motor, periods };
 }
 
 /**
@@ -283,12 +299,13 @@ export function useThinkingAssistData(
     stage === "post",
   );
   const deepRacerId = findDeepRacerId(race, deep);
-  const { runs, technique, motor } = useAssistDeep(
+  const { runs, technique, motor, periods } = useAssistDeep(
     raceId,
     parsed,
     deepRacerId,
     enabled,
     deep != null,
+    racerIdsKeyOf(race),
   );
   // scenario を範囲キー → 応答の形にまとめる（assistModel.sameClassScope が読む形）
   const scenarios = useMemo(
@@ -314,6 +331,7 @@ export function useThinkingAssistData(
     runs: { ...runs, racerId: deepRacerId },
     technique,
     motor,
+    periods,
     venueInfo,
     venueTech,
   };

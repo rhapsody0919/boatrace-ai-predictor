@@ -58,6 +58,9 @@
 /scripts/maintenance/dependency-rules.cjs @rhapsody0919
 /scripts/maintenance/sizeBaselines.js    @rhapsody0919
 /scripts/maintenance/guard_weakening/**  @rhapsody0919
+# 置き場の関所（オーナー 11/30）。表を緩める差分が PR 本文の「置き場の表: <理由>」の1行（自己申告）だけで通る穴を、人の承認で塞ぐ
+/scripts/maintenance/verify-doc-placement.js @rhapsody0919
+/scripts/maintenance/file-placement.json  @rhapsody0919
 
 # 試験の固定データの .gz（v3.3 の H5）
 # 構築の段（決定 build-phase-throughput.md の決定3、2026-11-12）で、既存の e2e の spec・verify の一覧と

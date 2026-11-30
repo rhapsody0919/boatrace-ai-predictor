@@ -49,12 +49,12 @@ for (const daily of [false, true]) {
     const path = daily ? `/races/${date}` : "/";
     await page.goto(path);
     await expect(page).toHaveTitle(
-      daily ? /のボートレース結果・配当｜全場の3連単・決まり手 - 龍神レーダー$/ : /龍神レーダー/,
+      daily ? /の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー$/ : /龍神レーダー/,
     );
     if (daily) {
       const [year, month, day] = date.split("-").map(Number);
       await expect(page).toHaveTitle(
-        new RegExp(`^${year}年${month}月${day}日\\([日月火水木金土]\\)のボートレース結果・配当｜全場の3連単・決まり手 - 龍神レーダー$`),
+        new RegExp(`^${year}年${month}月${day}日\\([日月火水木金土]\\)の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー$`),
       );
     }
     await expectPageSocialMeta(page, `https://www.boat-ai.jp${path}`);

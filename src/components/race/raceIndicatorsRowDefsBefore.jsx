@@ -288,14 +288,22 @@ export function buildStatsRows(c) {
     },
     {
       ...returnRate,
+      // 回収率は1レースの大穴で大きく動き、走数が少ない艇の1位は偶然の幅を超えないので金枠を付けない（オーナー 2026-11-30、G1 束1）
+      best: null,
       render: (p) => {
-        const value = returnRate.values.get(p.number)?.value ?? null;
-        if (value === null) return ph("returnRate");
+        const cell = returnRate.values.get(p.number);
+        if ((cell?.value ?? null) === null) return ph("returnRate");
         const { text, unit } = returnRate.text(p);
+        // 値の横に走数（母数）。100%以上の緑は偶然の幅を見ない色なので外す（plan.md §14、G1 束1）
         return (
-          <span className={`drt-value ${value >= 100 ? "drt-plus" : ""}`}>
+          <span className="drt-value">
             {text}
             {unit}
+            {cell.n !== null && (
+              <span className="drt-sub">
+                {t("dataTable.runCount", { n: cell.n })}
+              </span>
+            )}
           </span>
         );
       },

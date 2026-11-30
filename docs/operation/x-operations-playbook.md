@@ -1,6 +1,6 @@
 # X運用プレイブック
 
-`docs/reference/x-algorithm-and-growth-notes.md`（Xアルゴリズムの仕組み・調査結果）と、X の実地調査（実際の投稿エンゲージメントの実測）を踏まえて、「日々の運用で何をすべきか」に翻訳した実践ガイド。動画の中身の作り方は`sns-video-producer-prompt.md`・`sns-viral-copywriter-prompt.md`、投稿の手続きは`sns-posting-operations.md`が担当するため、ここでは**アカウント運用そのもの**（投稿以外の日常アクション、投稿の優先順位付け、避けるべき行動）を扱う。X の知見の正本は `docs/knowledge/x.md`、投稿案の評価は `x-channel`（`.claude/agents/x-channel.md`）。
+`docs/reference/x-algorithm-and-growth-notes.md`（Xアルゴリズムの仕組み・調査結果）と、X の実地調査（実際の投稿エンゲージメントの実測）を踏まえて、「日々の運用で何をすべきか」に翻訳した実践ガイド。動画の中身の作り方は`sns-video-producer-prompt.md`・`sns-viral-copywriter-prompt.md`、投稿の手続きは`sns-posting-operations.md`が担当するため、ここでは**アカウント運用そのもの**（投稿以外の日常アクション、投稿の優先順位付け、避けるべき行動）を扱う。X の知見の正本は `docs/knowledge/x.md`。
 
 **Xの位置づけ**: Xそのものでの大規模なフォロワー獲得を主目的にせず、**ブログ・SEO・ブランド認知の補完チャネル**と位置づける。最終ゴール（自治体への役所広告営業、PV・認知度の実績づくり）に対して、X単体のフォロワー数・インプレッションが直接の営業材料になるとは考えにくいため。KPIは「Xがどれだけ伸びたか」よりも「ブログ・サイトへの送客・ブランド想起にどれだけ寄与したか」を優先する。ただし、リプライ戦略のように低コストで補完的価値を積み上げる施策は積極的に行う。
 
