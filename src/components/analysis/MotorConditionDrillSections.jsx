@@ -129,7 +129,8 @@ export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, em
 // 集計期間は見出しの短い札（入れ替え後）、日付の範囲と読み方は「?」（plan.md §14 の案B、オーナー 2026-11-30）
 export function UsageHistorySection({ usageHistory, usageHistoryChartData, emptyKey, generationStart = null }) {
   const { t } = useTranslation();
-  const period = generationStart
+  // 節が無いとき（過去のレースでその時点より後の入れ替え日しか引けない等）は、期間の行を出さない
+  const period = generationStart && usageHistory?.length > 0
     ? t("analysis.motor.usageHistoryPeriod", { date: formatGenerationDate(generationStart) })
     : undefined;
   return (
