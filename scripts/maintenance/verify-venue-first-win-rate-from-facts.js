@@ -7,9 +7,9 @@
  */
 import {
   aggregateFirstWinRate,
-  assertFactsCoverWindow,
   firstWinRacesFromFacts,
 } from "../lib/venueFirstWinRate.js";
+import { assertFactsCoverWindow } from "../lib/factsWindowGuard.js";
 import { buildMainRaceFact } from "../lib/raceFactsMain.js";
 
 const race = (venue, no) => ({

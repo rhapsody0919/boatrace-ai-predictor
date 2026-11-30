@@ -3,9 +3,9 @@ dotenv.config({ path: ".env.local" });
 import { supabase } from "../lib/supabaseClient.js";
 import {
   aggregateFirstWinRate,
-  assertFactsCoverWindow,
   firstWinRacesFromFacts,
 } from "../lib/venueFirstWinRate.js";
+import { checkFactsCoverWindow } from "../lib/factsWindowGuard.js";
 import { getDaysAgoJST } from "../../src/utils/dateUtils.js";
 
 const DAYS = 90;
@@ -33,19 +33,7 @@ async function updateVenueStats() {
   // 他機能の venueWinRate はこの保存値を読む（BOA-303。除外の基準は scripts/lib/venueFirstWinRate.js）。
   // 元は race_facts（ADR-0113）。管理者の鍵で読むので RLS（匿名は1選手ずつ）に当たらない
   // facts が窓を埋めていなければ書かずに止める（古い読みには無かった依存。data-accuracy-verifier の指摘）
-  const countOf = async (table) => {
-    const { count, error } = await supabase
-      .from(table)
-      .select("race_id", { count: "exact", head: true })
-      .gte("race_date", sinceStr);
-    if (error) throw new Error(`${table} の件数: ${error.message}`);
-    return count;
-  };
-  assertFactsCoverWindow({
-    racesCount: await countOf("races"),
-    factsCount: await countOf("race_facts"),
-    since: sinceStr,
-  });
+  await checkFactsCoverWindow(supabase, sinceStr);
   const facts = await fetchAll((from, to) =>
     supabase
       .from("race_facts")
