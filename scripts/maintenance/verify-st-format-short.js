@@ -57,8 +57,8 @@ const { container } = await renderJsx(
 );
 const stTexts = [...container.querySelectorAll(".rr-st-value")].map((el) => el.textContent);
 check(
-  `レース結果の表: フライングは「F.01」、そうでなければ「0.12」（描いた ST: ${stTexts.join("・")}）`,
-  stTexts.length === 2 && stTexts[0] === "F.01" && stTexts[1] === "0.12",
+  `レース結果の表: フライングは「F.01」、そうでなければ「0.12」、ST 無しは「—」（描いた ST: ${stTexts.join("・")}）`,
+  stTexts.join("/") === "F.01/0.12/—",
 );
 
 if (failures.length > 0) {
