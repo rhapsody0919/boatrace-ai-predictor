@@ -153,7 +153,7 @@ test.describe("基本情報タブの値（RA22）", () => {
     ]);
   });
 
-  test("条件別: 1号艇の1着率の表の値と走数。少数（4走）の行だけに⚠", async ({
+  test("条件別: 1号艇の1着率の表の値と n。少数（n=4）の行だけに⚠", async ({
     page,
   }) => {
     await openBasic(page);
