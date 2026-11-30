@@ -38,8 +38,11 @@ test("灰色の棒・点線の枠・灰色の行の数字を、注記が実際�
   expect(style).toBe("dashed");
 
   // 注記: 3つの見た目の意味を、取り違えない言い方で書く
+  // 棒の2つの見た目（灰色・点線）の読み方は見出しの「?」の中（2026-11-30 に注記から移した）。行の数字の灰色は注記に残る
   const notes = table.locator(".six-boat-course-notes");
-  await expect(notes).toContainText("灰色の棒は、偶然のぶれと区別できない差");
-  await expect(notes).toContainText("点線の枠は、進入数が少なく差を出さない艇");
+  await table.locator(".six-boat-course-diff-head .term-hint__button").click();
+  const hint = page.locator(".term-hint__popover");
+  await expect(hint).toContainText("灰色の棒は、偶然のぶれと区別できない差");
+  await expect(hint).toContainText("点線の枠は、進入数が少なく差を出さない艇");
   await expect(notes).toContainText("行の数字を灰色にして差を出しません");
 });

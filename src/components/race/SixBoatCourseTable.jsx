@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import SixBoatCourseTableRow from "./SixBoatCourseTableRow";
+import TermHintButton from "./TermHintButton";
 import { buildSixBoatLocalRows } from "../../pure/sixBoatCourseStats.js";
 import "./SixBoatCourseTable.css";
 
@@ -80,7 +81,7 @@ export default function SixBoatCourseTable({
   const diffTitle = text(isLocal ? "colDiffLocal" : "colDiff");
   const notes = isLocal
     ? ["noteLocal", "noteSample"]
-    : ["noteDiffBar", "noteSample", "notePeriod"];
+    : ["noteSample", "notePeriod"];
   return (
     <section className="six-boat-course">
       <h3>{text("title")}</h3>
@@ -112,6 +113,8 @@ export default function SixBoatCourseTable({
                       {key === "colWin" && (
                         <small className="six-boat-course-diff-head">
                           {diffTitle}
+                          {/* 棒の読み方は「?」の中（plan.md §14、オーナー 2026-11-28）。当地は色を付けないので noteLocal のまま */}
+                          {!isLocal && <TermHintButton termKey="sixBoatCourseDiffBar" />}
                         </small>
                       )}
                     </th>
