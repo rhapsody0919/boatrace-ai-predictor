@@ -182,6 +182,13 @@
   color: var(--text-primary);
 }
 
+/* 一覧の選手名の下の行に置く級の札（MotorConditionListRow）。列の幅は名前で決まり、札では広がらない */
+.motor-ranking-row td .racer-grade-badge {
+  display: flex;
+  width: fit-content;
+  margin: 2px auto 0;
+}
+
 .motor-ranking-table td.rank {
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);

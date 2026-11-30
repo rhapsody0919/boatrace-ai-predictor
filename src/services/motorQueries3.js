@@ -165,7 +165,8 @@ export function getRaceMotorBreakdown(raceId, venueCode = null, days = 90) {
       //     （BOA-740）。v9 は配列の形で、失敗も「成績なし」として最長7日残っている可能性があるため読まない
       // v11: 新しいモーターの最初の開催向けに、自前の値（generation_*）・前の節までの走数
       //     （prior_meet_runs）・freshness を追加（BOA-830）。v10 には無い列なので読まない
-      `race-motor-breakdown-v11-${past ? "official" : "recalc"}-${venueCode}-${days}-${raceId}`,
+      // v12: 行に選手の級（grade）を追加。v11 には無い列なので読まない
+      `race-motor-breakdown-v12-${past ? "official" : "recalc"}-${venueCode}-${days}-${raceId}`,
       async () => {
         if (!supabase) {
           console.error("Supabase client not initialized");
@@ -239,7 +240,7 @@ async function fetchMotorEntryRows(raceId) {
   const { data } = await supabase
     .from("race_entries")
     .select(
-      "boat_number, player_name, racer_id, motor_number, motor_2rate, motor_3rate",
+      "boat_number, player_name, grade, racer_id, motor_number, motor_2rate, motor_3rate",
     )
     .eq("race_id", raceId)
     .order("boat_number");
