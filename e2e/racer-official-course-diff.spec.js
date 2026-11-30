@@ -1,5 +1,5 @@
 // 選手ページの進入コース別成績（公式）に、1着率の棒と全選手の同じコース（直近3期）の縦線を出す
-// （見せ方の型1・値の尺度、意味づけ 2026-11-26 オーナー承認、形は 2026-11-27 オーナーが選んだ）。▲緑・▼赤は偶然のぶれを超えたときだけ。
+// （見せ方の型1・値の尺度、意味づけ 2026-11-26 オーナー承認、形は 2026-11-27 オーナーが選んだ）。緑・赤は偶然のぶれを超えたときだけ（▲▼ の文字は 2026-11-30 に外した）。
 // 基準の取得に失敗したら差を出さず、取り直しの表示を出す（0 や「差なし」に化けさせない）。
 import { test, expect } from "./fixtures.js";
 
@@ -34,7 +34,8 @@ for (const width of [375, 1440]) {
     const first = bars.nth(0);
     await expect(first).toHaveAttribute("data-tone", "good");
     await expect(first).toContainText("全選手 10.0%");
-    await expect(first.locator(".racer-official-winbar-mark")).toHaveText(/▲全選手より高い/);
+    // 「▲全選手より高い」の文字は外した（plan.md §14、オーナー 2026-11-30 承認）。色の意味は読み上げだけの文で補う
+    await expect(first.locator(".racer-official-winbar-sr")).toHaveText(/偶然のぶれを超える/);
     // 縦線は全選手の率の位置、棒の長さは選手の率（どちらも 0〜100% の尺度）
     const geo = await first.evaluate((row) => {
       const track = row.querySelector(".racer-official-winbar-track").getBoundingClientRect();
@@ -45,12 +46,15 @@ for (const width of [375, 1440]) {
     expect(geo.base).toBeCloseTo(0.1, 1);
     const rate = Number((await first.locator(".racer-official-bar-value").textContent()).match(/1着率 ([\d.]+)%/)[1]);
     expect(geo.fill).toBeCloseTo(rate / 100, 1);
-    // 色の無いコースは印なし
+    // 色の無いコースは読み上げの文も無い。見える印（▲▼の文字）はどのコースにも無い
     for (let i = 1; i < 6; i += 1) {
       const tone = await bars.nth(i).getAttribute("data-tone");
-      if (tone === "plain") await expect(bars.nth(i).locator(".racer-official-winbar-mark")).toHaveCount(0);
+      if (tone === "plain") await expect(bars.nth(i).locator(".racer-official-winbar-sr")).toHaveCount(0);
     }
-    await expect(page.locator(".racer-official-stats")).toContainText("全選手の同じコースの1着率（直近3期）と比べています");
+    expect((await bars.allTextContents()).join("")).not.toMatch(/[▲▼]/);
+    // 比べ方と色の付け方は見出しの「?」の中
+    await page.locator(".racer-official-winbars-title .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText("全選手の同じコースの1着率（直近3期）と比べています");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
