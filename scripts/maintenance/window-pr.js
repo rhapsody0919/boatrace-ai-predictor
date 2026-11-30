@@ -107,8 +107,32 @@ function line(n, { pr, result }) {
   return `${n} ${LABEL[result.verdict]}${extra} ${pr.title.slice(0, 40)}`;
 }
 
+/**
+ * origin/master だけを取り込む（CODEOWNERS を読むため）。land を並べて回すと全部の枝の fetch が
+ * 参照のロックでぶつかる（2026-12-01 の cannot lock ref）ので、master に絞り、ロックに当たれば数回やり直す
+ */
+function fetchMaster() {
+  for (let i = 0; ; i++) {
+    try {
+      run("git", ["fetch", "-q", "origin", "master"]);
+      return;
+    } catch (e) {
+      if (
+        i >= 4 ||
+        !/cannot lock ref|unable to update local ref/.test(
+          e.stderr?.toString() ?? "",
+        )
+      )
+        throw new Error(
+          `origin/master を取り込めない: ${e.stderr?.toString().trim() || e.message}`,
+        );
+      sleep(5 + i * 5);
+    }
+  }
+}
+
 function context() {
-  run("git", ["fetch", "-q", "origin"]);
+  fetchMaster();
   const owners = run("git", ["show", "origin/master:.github/CODEOWNERS"]);
   return { patterns: codeownerPatterns(owners), holdMap: holds() };
 }
