@@ -223,7 +223,7 @@ test("期の初日のレースは、期間の終わりを書かない（「05-01
   );
   await page.locator(".rbit-accident-heading .term-hint__button").click();
   await expect(page.locator(".term-hint__popover")).toContainText(
-    "集計期間: 2026-05-01〜今日まで",
+    "集計期間: 2026-05-01〜",
   );
   await expect(page.locator(".rbit-accident-values")).toHaveText(
     "今期の出走はまだありません",
