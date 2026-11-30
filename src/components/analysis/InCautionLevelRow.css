@@ -78,14 +78,15 @@
   color: var(--surface-card);
 }
 
-/* 2着は文字を濃い色にし、帯を 45% に下げてライトでも文字の濃さの差を保つ（visual-designer 11/30） */
+/* 2着・3着は文字を濃い色にする（visual-designer 11/30）。帯の濃さは、ダークで中の字が 4.5:1 を保つ所まで下げる
+   （45% はダークで 3.5:1 と e2e/smoke/contrast.spec.js が落ちた。35% はライト 7.7・ダーク 4.7、20% はライト 11・ダーク 8 程度） */
 .icl-seg--second {
-  background: color-mix(in srgb, var(--text-primary) 45%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 35%, transparent);
   color: var(--text-primary);
 }
 
 .icl-seg--third {
-  background: color-mix(in srgb, var(--text-primary) 30%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 20%, transparent);
   color: var(--text-primary);
 }
 
