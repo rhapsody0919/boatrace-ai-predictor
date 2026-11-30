@@ -2678,8 +2678,8 @@
     "meetScoreNote": "官方得分率一覽為預賽結束時的數值，因此預賽期間由本站計算。採用預賽配分（第1名10分至第6名1分，夢幻賽、選拔賽配分不同），不計入準優勝戰與優勝戰",
     "meetTrendSt": "本梯次平均ST {{meet}}（{{n}}場）／平常 {{base}}",
     "meetEmpty": "本梯次尚未出賽（本場為第一戰）",
-    "conditionsNote": "各條件下的{{metric}}（本站統計、可取得的全部期間）。與上方長條圖的官方數值計算方式不同，因此數字不會一致。",
-    "conditionsNoteFiltered": "各條件下的{{metric}}（本站統計、可取得的全部期間）。上方長條圖依篩選條件統計，本表則不受篩選影響、涵蓋全部期間與等級，因此數字可能不一致。",
+    "conditionsNote": "各條件下的{{metric}}（本站統計、可取得的全部期間）。與上方長條圖不一致",
+    "conditionsNoteFiltered": "各條件下的{{metric}}（本站統計、不受篩選影響的全部期間）。可能與上方長條圖不一致",
     "conditions": {
       "national": "全國",
       "local": "當地",
@@ -2694,10 +2694,10 @@
     "conditionsBaseNote": "※這些列的母數與其他列不同。{{rows}}，僅計入能判定該條件的出賽。",
     "conditionsBaseNoteRow": "{{label}}為{{n}}場",
     "conditionsBaseNoteSeparator": "、",
-    "conditionsCourseCaveat": "※本表為不分航道的合計（該選手從今日的{{boat}}號艇出賽過{{n}}場）。各艇號、航道的成績請見「艇號別資訊」分頁",
+    "conditionsCourseCaveat": "不分航道合計（從今日的{{boat}}號艇出賽過{{n}}場）",
     "conditionsFinalDayCaveat": "※最終日包含優勝戰，晉級的選手會進入1號艇。請注意這同時反映了艇號的優勢，而不只是選手實力",
     "conditionsWaveExcludedNote": "※「浪高5cm以上」已排除{{venue}}的出賽（{{n}}場）。{{venue}}以5cm為單位記錄浪高，即使水面平靜也會記為5cm",
-    "conditionsFStNote": "有F時的平均ST {{holding}}（n={{holdingN}}）／無F時 {{clean}}（n={{cleanN}}）。有F的選手起步方式會改變，因此看ST比看勝率更貼切",
+    "conditionsFStNote": "有F時的平均ST {{holding}}（n={{holdingN}}）／無F時 {{clean}}（n={{cleanN}}）",
     "conditionsAllZeroHint": "此指標各條件皆低於1%，看不出各列的差異。以外側航道為主的選手勝負在於能否搶進前三，改看前三名率較能看出差異",
     "conditionsAllZeroAction": "改看前三名率",
     "conditionsHowToRead": "本表的閱讀方式",
@@ -4034,7 +4034,11 @@
     "expectedCourseWinRate": "該選手最近3期進入預想道次（按艇號順序）時的第1名率。與艇號別資訊分頁的6艇表格數值相同。下方數字為與全國同一道次第1名率的差距（百分點）。綠色、紅色只標在以出賽數來看難以用偶然波動解釋的差距。",
     "racerExhibitionTrend": "每場的展示時間。越上方越快。各場地的時間表現不同，跨場地的上下不一定代表狀態的變化。點按圓點，會顯示該場的數值與前往比賽詳情的連結",
     "racerStTrend": "每場的正式ST（0為起跑線）。越上方越快。偷跑的場次不計入折線，以 F 標示於圖上方的帶狀區。點按圓點，會顯示該場的數值與前往比賽詳情的連結",
-    "meetSparks": "ST與展示都是本梯次每場的數值，越上面越快。ST的虛線是該選手平常的平均，展示的虛線是當日全場的展示平均（水面輕重，每天可差近0.1秒）。橫軸與上方6艇走勢使用相同的日期（名次顯示在上方圖的點中）。ST右上的數字是本梯次平均與平常平均的差（−代表比平常快），不上色。點一下可看到該場的數值與前往比賽詳情的連結。"
+    "meetSparks": "ST與展示都是本梯次每場的數值，越上面越快。ST的虛線是該選手平常的平均，展示的虛線是當日全場的展示平均（水面輕重，每天可差近0.1秒）。橫軸與上方6艇走勢使用相同的日期（名次顯示在上方圖的點中）。ST右上的數字是本梯次平均與平常平均的差（−代表比平常快），不上色。點一下可看到該場的數值與前往比賽詳情的連結。",
+    "basicInfoConditionsNote": "本表為本站統計，涵蓋可取得的全部期間與等級。上方長條圖是官方成績，計算方式不同，因此數字不會一致。",
+    "basicInfoConditionsNoteFiltered": "上方長條圖依篩選條件統計，本表則不受篩選影響、涵蓋全部期間與等級，因此數字可能不一致。",
+    "basicInfoConditionsCourse": "本表合計所有航道的出賽，母體與今日的艇號不同。各艇號、航道的成績請見「艇號別資訊」分頁。",
+    "basicInfoConditionsFSt": "有F的選手起步方式會改變，因此有F・無F的列看ST比看勝率更貼切。只看勝率，可能會讀成「有F的選手跑得比較好」。"
   },
   "weatherInEscape": {
     "toneNote": "差異的紅、綠，只標在差異的97.5%範圍不跨越0的區分（{{bins}}）。",
