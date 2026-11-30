@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3170,
+    "sourceFiles": 3172,
     "filesWithAccess": 340,
     "tableReaders": 990,
     "tableWriters": 206,
@@ -29587,7 +29587,7 @@
     {
       "job": "morning_digest",
       "entry": "api/cron/morning-digest.js",
-      "reachableFiles": 31,
+      "reachableFiles": 32,
       "writes": {
         "morning_digest_days": [
           "scripts/daily/generate-morning-digest.js:322",
