@@ -2680,7 +2680,22 @@
     "legendGreen": "緑字",
     "legendGreenDesc": ": 1号艇の逃げ成功回数",
     "supplementDefault": "… 全国平均値（個人データ不足のため参考値を表示）",
-    "supplementReference": "… 参考データ（データ数が少ないため精度が低い可能性があります）"
+    "supplementReference": "… 参考データ（データ数が少ないため精度が低い可能性があります）",
+    "band": {
+      "subtitle": "枠ごとの直近365日。出走を100%にして、1着の決まり手で塗り分けた",
+      "notWin": "1着以外",
+      "other": "抜き・恵まれ",
+      "otherWins": "逃げ以外",
+      "sumAttack": "1着 {{wins}} / {{total}}・{{pct}}%",
+      "sumDefense": "1着 {{wins}} / {{total}}・{{pct}}%（逃げ {{nige}}）・負け {{losses}}",
+      "noStarts": "この枠の出走なし",
+      "few": "1着が少なく、決まり手の内訳は無い",
+      "noWin": "1着なし",
+      "reference": "1着が5回未満の選手の参考値",
+      "showTable": "数字の表で見る",
+      "loss": "斜線＝1号艇の負け（他艇に1着を取られた）",
+      "unsplit": "内訳不明"
+    }
   },
   "raceNav": {
     "otherRaces": "その他のレース",

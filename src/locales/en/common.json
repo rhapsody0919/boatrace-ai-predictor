@@ -713,7 +713,22 @@
     "legendGreen": "Green",
     "legendGreenDesc": ": lane 1's successful Nige count",
     "supplementDefault": "… national average (shown when personal data is insufficient)",
-    "supplementReference": "… reference data (small sample size, may be less accurate)"
+    "supplementReference": "… reference data (small sample size, may be less accurate)",
+    "band": {
+      "subtitle": "Last 365 days by boat number. Starts = 100%, colored by winning technique",
+      "notWin": "Not 1st",
+      "other": "Nuki / Megumare",
+      "otherWins": "Other wins",
+      "sumAttack": "1st {{wins}} / {{total}} · {{pct}}%",
+      "sumDefense": "1st {{wins}} / {{total}} · {{pct}}% (Nige {{nige}}) · lost {{losses}}",
+      "noStarts": "No starts from this boat number",
+      "few": "Too few wins; no technique breakdown",
+      "noWin": "No wins",
+      "reference": "Reference value: under 5 wins",
+      "showTable": "Show the numbers table",
+      "loss": "Striped = boat 1 lost (another boat won)",
+      "unsplit": "Not broken down"
+    }
   },
   "raceNav": {
     "otherRaces": "Other races",
