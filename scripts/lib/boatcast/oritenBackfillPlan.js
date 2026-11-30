@@ -95,22 +95,24 @@ export function pastRunDeadline(startedMs, nowMs, policy = ORITEN_BACKFILL_POLIC
 export function nextRamp(prev, { nightId, prevTried, troubled }, policy = ORITEN_BACKFILL_POLICY) {
   const r = { stage: 0, cleanNights: 0, nightId: null, stopped: false, troubled: false, ceilingStage: null, ...(prev ?? {}) };
   if (r.nightId === nightId) return { ...r, troubled: r.troubled || troubled };
-  let { stage, cleanNights, ceilingStage } = r;
-  if (r.nightId !== null && r.stopped) {
-    ceilingStage = ceilingStage === null ? stage : Math.min(ceilingStage, stage);
-    stage = 0;
-    cleanNights = 0;
-  } else if (r.nightId !== null) {
-    const cap = nightlyCapOf(r, policy);
-    const full = cap === null || (Number.isInteger(prevTried) && prevTried >= cap);
-    cleanNights = r.troubled || !full ? 0 : cleanNights + 1;
-    const top = ceilingStage === null ? policy.nightlyCaps.length - 1 : Math.max(0, ceilingStage - 1);
-    if (cleanNights >= policy.cleanNightsToStepUp && stage < top) {
-      stage += 1;
-      cleanNights = 0;
-    }
+  const closed = r.nightId === null ? r : closeNight(r, prevTried, policy);
+  return { stage: closed.stage, cleanNights: closed.cleanNights, nightId, stopped: false, troubled, ceilingStage: closed.ceilingStage };
+}
+
+/** 前の夜を締めた段・続いた夜・上の止め（nextRamp の注釈） */
+function closeNight(r, prevTried, policy) {
+  if (r.stopped) {
+    const ceilingStage = r.ceilingStage === null ? r.stage : Math.min(r.ceilingStage, r.stage);
+    return { stage: 0, cleanNights: 0, ceilingStage };
   }
-  return { stage, cleanNights, nightId, stopped: false, troubled, ceilingStage };
+  const cap = nightlyCapOf(r, policy);
+  const full = cap === null || (Number.isInteger(prevTried) && prevTried >= cap);
+  const cleanNights = r.troubled || !full ? 0 : r.cleanNights + 1;
+  const top = r.ceilingStage === null ? policy.nightlyCaps.length - 1 : Math.max(0, r.ceilingStage - 1);
+  if (cleanNights >= policy.cleanNightsToStepUp && r.stage < top) {
+    return { stage: r.stage + 1, cleanNights: 0, ceilingStage: r.ceilingStage };
+  }
+  return { stage: r.stage, cleanNights, ceilingStage: r.ceilingStage };
 }
 
 /**
