@@ -525,7 +525,7 @@
 - 本体で読む RPC: data_health_nightly_freshness
 - 読み手（2）: 
   - `scripts/maintenance/verifyData/full-picture-scene2-b-9.js:242` rest(rest)
-  - `src/services/venueQueries2.js:284` select [*, boat_number, percentage, venue_code]
+  - `src/services/venueQueries2.js:304` select [*, boat_number, percentage, venue_code]
 - 書き手（2）: 
   - `scripts/daily/update-losing-technique-stats.js:152` delete
   - `scripts/daily/update-losing-technique-stats.js:162` insert [?]
@@ -1263,8 +1263,8 @@
   - `src/services/racerQueries3.js:371` select(helper:fetchAllByIn)
   - `src/services/racerQueries6.js:35` select(helper:selectByRaceIds)
   - `src/services/ruleMatchService.js:146` select [payout_place_1, payout_place_2, payout_trifecta, payout_trio, payout_win, race_id, rank1, rank2, rank3]
-  - `src/services/venueQueries2.js:57` select(helper:fetchAllByIn)
-  - `src/services/venueQueries2.js:127` select(helper:fetchAllByIn)
+  - `src/services/venueQueries2.js:50` select(helper:fetchAllByIn)
+  - `src/services/venueQueries2.js:147` select(helper:fetchAllByIn)
 - 書き手（10）: 
   - `scripts/lib/kfileSyncCourse.js:68` update [?]
   - `scripts/lib/kfileSyncCourse.js:229` update [rank4, rank5, rank6]
@@ -1653,8 +1653,8 @@
   - `src/services/scheduleQueries.js:214` select [race_date, venue_code]
   - `src/services/scheduleQueries.js:238` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/sherlockService.js:66` select [race_date, race_id, race_number, start_time, venue_code]
-  - `src/services/venueQueries2.js:44` select [race_date, race_id, venue_code]
-  - `src/services/venueQueries2.js:117` select [race_date, race_id, venue_code]
+  - `src/services/venueQueries2.js:41` select [race_date, race_id, venue_code]
+  - `src/services/venueQueries2.js:137` select [race_date, race_id, venue_code]
   - `src/services/watsonService.js:72` select [race_date, race_id, race_number, start_time, venue_code]
 - 書き手（18）: 
   - `scripts/lib/predictionRefreshSteps.js:127` update [?]
@@ -2155,7 +2155,7 @@
 - 本体で読む RPC: data_health_nightly_freshness
 - 読み手（2）: 
   - `scripts/daily/update-course-baseline-stats.js:113` select(helper:upsertChangedRows)
-  - `src/services/venueQueries2.js:361` select [avg_st, breakout_count, breakout_rate, course, grade, late_rate, runs, st_histogram, stable_rate, window_days, window_end, window_start]
+  - `src/services/venueQueries2.js:381` select [avg_st, breakout_count, breakout_rate, course, grade, late_rate, runs, st_histogram, stable_rate, window_days, window_end, window_start]
 - 書き手（1）: 
   - `scripts/daily/update-course-baseline-stats.js:113` upsert(helper:upsertChangedRows) [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
@@ -2165,7 +2165,7 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 本体で読む RPC: data_health_nightly_freshness
 - 読み手（1）: 
-  - `src/services/venueQueries2.js:254` select [*, boat_number, venue_code]
+  - `src/services/venueQueries2.js:274` select [*, boat_number, venue_code]
 - 書き手（2）: 
   - `scripts/daily/update-top-start-stats.js:143` delete
   - `scripts/daily/update-top-start-stats.js:152` insert [?]
@@ -2302,7 +2302,7 @@
   - `scripts/maintenance/update-venue-stats.js:74` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
   - `src/services/core.js:324` select [avg_first_win_rate, code]
   - `src/services/venueQueries.js:57` select [cluster, code, name]
-  - `src/services/venueQueries2.js:224` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
+  - `src/services/venueQueries2.js:244` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
 - 書き手（2）: 
   - `scripts/maintenance/update-venue-stats.js:46` update [avg_first_win_rate, avg_first_win_rate_race_count, updated_at]
   - `scripts/maintenance/update-venue-stats.js:58` update [avg_first_win_rate, avg_first_win_rate_race_count, updated_at]
