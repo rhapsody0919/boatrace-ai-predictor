@@ -230,7 +230,14 @@ async function main() {
   console.log("=== Winning Technique Stats 日次更新 ===");
   console.log("実行日時: " + new Date().toISOString());
 
-  const raceResults = await fetchAllRaceResults();
+  // facts の読みが落ちても（窓の歯止め等）、facts を読まない期間の表は更新してから落とす（data-accuracy-verifier の P3）
+  let raceResults;
+  try {
+    raceResults = await fetchAllRaceResults();
+  } catch (err) {
+    await updateVenueTechniquePeriodStats();
+    throw err;
+  }
   if (!raceResults || raceResults.length === 0) {
     console.log(
       "\n直近90日のデータがないため winning_technique_stats は更新しません",
