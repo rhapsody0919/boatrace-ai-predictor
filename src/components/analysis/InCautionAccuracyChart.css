@@ -29,13 +29,6 @@
   gap: var(--spacing-1);
 }
 
-.ica-lead {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  line-height: 1.7;
-}
-
 .ica-note {
   margin: 0;
   font-size: var(--font-size-xs);
@@ -89,28 +82,6 @@
   color: var(--text-primary);
 }
 
-.ica-about p {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  line-height: 1.7;
-  color: var(--text-primary);
-}
-
-/* 全レースの点線のラベル（棒の点線の真上） */
-.ica-base-label-row {
-  position: relative;
-  height: 1.4em;
-}
-
-.ica-base-label {
-  position: absolute;
-  top: 0;
-  transform: translateX(-50%);
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
 .ica-rows {
   display: grid;
   gap: var(--spacing-3);
@@ -124,14 +95,6 @@
   gap: var(--spacing-1);
 }
 
-.ica-row-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--spacing-2);
-  font-weight: var(--font-weight-bold);
-}
-
 .ica-row--high .ica-row-label {
   color: var(--color-warning-dark-text);
 }
@@ -140,65 +103,8 @@
   color: var(--color-success-text);
 }
 
-.ica-row-rate {
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
-}
-
-.ica-track {
-  position: relative;
-  height: 12px;
-  border-radius: var(--radius-sm);
-  background: var(--border-hairline);
-}
-
-.ica-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: var(--radius-sm);
-  background: var(--text-secondary);
-}
-
-.ica-row--high .ica-fill {
-  background: var(--color-warning-dark-text);
-}
-
-.ica-row--low .ica-fill {
-  background: var(--color-success-text);
-}
-
-.ica-base {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  border-left: 2px dashed var(--text-primary);
-}
-
-/* その段の範囲（棒の下の薄い帯） */
-.ica-zone {
-  position: relative;
-  height: 4px;
-}
-
-.ica-zone-band {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--text-secondary) 50%, transparent);
-}
-
-.ica-row--high .ica-zone-band {
-  background: color-mix(in srgb, var(--color-warning-dark-text) 35%, transparent);
-}
-
-.ica-row--low .ica-zone-band {
-  background: color-mix(in srgb, var(--color-success-text) 35%, transparent);
-}
-
-.ica-row-count {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
+.ica-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
 }
