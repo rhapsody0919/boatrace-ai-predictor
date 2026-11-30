@@ -19,6 +19,12 @@ export const RACE_FACTS_SAME_RACE_SQL = readFileSync(
   "utf8",
 );
 
+/** マイグレーション 215（field_gender の列と語彙の CHECK を NOT VALID で足す、J1b の M1）の本文。213 の後に流す */
+export const RACE_FACTS_FIELD_GENDER_SQL = readFileSync(
+  new URL("../../../docs/db-migration/215_race_facts_field_gender.sql", import.meta.url),
+  "utf8",
+);
+
 /** 全てのマイグレーションの [ファイル名, 本文]（名前の順） */
 export function readAllMigrations() {
   return readdirSync(MIGRATION_DIR)
