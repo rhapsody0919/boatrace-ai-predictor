@@ -17,6 +17,14 @@ test.describe("今節の小さな図の注記（読み方は「?」へ）", () =
     });
     const diff = box.locator(".rmt-verdict");
     await expect(diff).toHaveText(/^差 (−|\+)?\d\.\d{2}$/);
+    // 太字にしない（周りの基準の文と同じ太さ。オーナー 2026-11-30）
+    expect(
+      await diff.evaluate(
+        (el) =>
+          getComputedStyle(el).fontWeight ===
+          getComputedStyle(el.parentElement).fontWeight,
+      ),
+    ).toBe(true);
     // 札ごと1行（差の数字だけが次の行へ落ちない）
     expect(
       await diff.evaluate((el) => {
