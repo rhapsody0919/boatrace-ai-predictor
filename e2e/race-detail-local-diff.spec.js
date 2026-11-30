@@ -1,4 +1,4 @@
-// 出走表（基本情報）の当地勝率の下に、本人の全国勝率との差（「+0.28」、色なし。読み方は表の下の注記）を出す（意味づけ 2026-11-28）。
+// 出走表（基本情報）の当地勝率の下に、本人の全国勝率との差（「+0.28」、色なし。読み方は当地の行の「?」、G1 束6 ④）を出す（意味づけ 2026-11-28）。
 // 勝率・2連率の「今日の出走者の中の上位N割」は、オーナーとファン役4人が「表には不要」としたので出さない。
 import { test, expect } from "./fixtures.js";
 
@@ -43,7 +43,11 @@ for (const width of [375, 1440]) {
     const colors = await local.locator(".drt-local-diff").evaluateAll((els) => [...new Set(els.map((e) => getComputedStyle(e).color))]);
     expect(colors.length).toBe(1);
     await expect(page.locator(".drt-day-rank")).toHaveCount(0);
-    await expect(page.getByTestId("drt-local-diff-note")).toContainText("本人の全国勝率との差");
+    // 読み方は表の下の注記から当地の行の「?」へ移した（plan.md §14、G1 束6 ④）
+    await local.locator(".term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText("本人の全国勝率との差");
+    await local.locator(".term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
