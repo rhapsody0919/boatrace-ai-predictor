@@ -1,6 +1,6 @@
 // 選手ページの「今節の着順」: 今節の前の日までの着順を走ごとに並べ、線で結ぶ（P-05、オーナー 2026-11-30）。
 // 上が1着・左が古い。遅れて届くので「今節」の段（#3831）の中に置く。今日の出走のカードの文字（今節の着順 3 1 2）はそのまま。
-// 今日の結果の出た走（3R の2着）も線の最後に入る（P-05 の続き。横軸の R と日は racer-meet-finish-today.spec.js）
+// 今日の結果の出た走（3R の2着。履歴に入った今日の走）も線の最後に入る（P-05 の続き。横軸の R と日・今日の F は racer-meet-finish-today.spec.js）
 import { test, expect, e2eTodayJST } from "./fixtures.js";
 import { stubRacerRuns } from "./racer-runs-fixture.js";
 
@@ -72,6 +72,7 @@ test("今節の着順を左が古い順に並べて線で結び（今日の済�
     { id: `${daysAgo(today, 3)}-12-04`, order: [1, 2, 4, 3, 5, 6] },
     { id: `${daysAgo(today, 2)}-12-06`, order: [4, 1, 2, 3, 5, 6] },
     { id: `${daysAgo(today, 1)}-12-03`, order: [2, 4, 1, 3, 5, 6] },
+    { id: `${today}-12-03`, order: [1, 4, 2, 3, 5, 6] },
   ]);
   await expect(page.getByTestId("racer-today-meet")).toHaveText("今節の着順3 1 2");
   const section = page.getByTestId("racer-meet-finishes");
@@ -105,6 +106,7 @@ test("着順の無い走は記号で置き、そこで線を切る", async ({ pa
     { id: `${daysAgo(today, 3)}-12-04`, order: [1, 2, 4, 3, 5, 6] },
     { id: `${daysAgo(today, 2)}-12-06`, order: [4, 1, 2, 3, 5, 6] },
     { id: `${daysAgo(today, 1)}-12-03`, order: [1, 2, 3, 5, 6, null], mark: "F" },
+    { id: `${today}-12-03`, order: [1, 4, 2, 3, 5, 6] },
   ]);
   const chart = page.getByTestId("racer-meet-finish-line");
   // 今日の済んだ走（2着）は F の後に1点だけ（結ぶ相手が無い）

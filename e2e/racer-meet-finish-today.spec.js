@@ -2,7 +2,7 @@
 // ファン評価の P2「横軸に日・R が無い」「今日の済んだ走が線に無い」、2026-11-30）。今日の取得の差し替えは racer-meet-finish-line.spec.js と同じ
 import { test, expect, e2eTodayJST } from "./fixtures.js";
 import { stubRacerRuns } from "./racer-runs-fixture.js";
-import { meetFinishRuns, meetFinishes, withTodayFinishes } from "../src/pure/racerTodayContext.js";
+import { meetFinishRuns, meetFinishes } from "../src/pure/racerTodayContext.js";
 
 const TODAY_QUERY = /\/rest\/v1\/race_entries\?.*race_id=like\./;
 const daysAgo = (today, n) => new Date(Date.parse(`${today}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
@@ -67,30 +67,24 @@ async function openRacer(page, history) {
 test.describe.configure({ timeout: 180_000 });
 test.use({ viewport: { width: 375, height: 812 } });
 
-test("前の日までの走に今日の結果の出た走を足す。不成立・結果の読めない走は置かず、返還は記号", () => {
+test("今節の走に今日の結果の出た走も入れ、着の無い走は公式の記号のまま（今日の F を返還にしない）", () => {
   const venueRuns = [
-    { date: "2026-11-30", raceNo: 3, finishRank: 1, finishMark: null },
-    { date: "2026-11-29", raceNo: 8, finishRank: null, finishMark: "F" },
+    { date: "2026-12-01", raceNo: 2, finishRank: 3, finishMark: null },
+    { date: "2026-11-30", raceNo: 9, finishRank: null, finishMark: "転" },
+    { date: "2026-11-30", raceNo: 3, finishRank: null, finishMark: "F" },
+    { date: "2026-11-29", raceNo: 8, finishRank: 1, finishMark: null },
     { date: "2026-11-28", raceNo: 4, finishRank: 2, finishMark: null },
     { date: "2026-11-20", raceNo: 1, finishRank: 6, finishMark: null },
   ];
-  const prior = meetFinishRuns(venueRuns, "2026-11-30");
-  expect(prior).toEqual([
-    { date: "2026-11-28", raceNo: 4, finish: "2" },
-    { date: "2026-11-29", raceNo: 8, finish: "F" },
+  // 線: 今日（11/30）の F・転もそのまま入る。今日より後の行・節の外（間が2日を超える）は入らない
+  expect(meetFinishRuns(venueRuns, "2026-11-30", { includeToday: true }).map((r) => `${r.date.slice(8)}:${r.raceNo}R:${r.finish}`)).toEqual([
+    "28:4R:2", "29:8R:1", "30:3R:F", "30:9R:転",
   ]);
   // 今日の出走のカードの文字は今までどおり前の日まで
-  expect(meetFinishes(venueRuns, "2026-11-30")).toEqual(["2", "F"]);
-  const today = [
-    { raceId: "2026-11-30-12-03", raceNo: 3, finish: "1着" },
-    { raceId: "2026-11-30-12-05", raceNo: 5, finish: "返還" },
-    { raceId: "2026-11-30-12-07", raceNo: 7, finish: "不成立" },
-    { raceId: "2026-11-30-12-09", raceNo: 9, finish: null },
-  ];
-  expect(withTodayFinishes(prior, today).map((r) => `${r.raceNo}R:${r.finish}`)).toEqual(["4R:2", "8R:F", "3R:1", "5R:返"]);
-  // 初日（前の日の走が無い）でも今日の済んだ走だけで出す。走が1つも無ければ null（段を出さない）
-  expect(withTodayFinishes(null, today.slice(0, 1))).toEqual([{ date: "2026-11-30", raceNo: 3, finish: "1" }]);
-  expect(withTodayFinishes(null, today.slice(3))).toBeNull();
+  expect(meetFinishes(venueRuns, "2026-11-30")).toEqual(["2", "1"]);
+  // 初日でも今日の済んだ走だけで出す。走が無ければ null（段を出さない）
+  expect(meetFinishRuns(venueRuns.slice(1, 3), "2026-11-30", { includeToday: true })).toHaveLength(2);
+  expect(meetFinishRuns([], "2026-11-30", { includeToday: true })).toBeNull();
 });
 
 test("横軸の下に走ごとの R を点の真下に、日を同じ日の走の真ん中に書く", async ({ page }) => {
@@ -98,6 +92,7 @@ test("横軸の下に走ごとの R を点の真下に、日を同じ日の走�
     { id: `${daysAgo(today, 2)}-12-04`, order: [1, 2, 4, 3, 5, 6] },
     { id: `${daysAgo(today, 1)}-12-06`, order: [4, 1, 2, 3, 5, 6] },
     { id: `${daysAgo(today, 1)}-12-11`, order: [2, 4, 1, 3, 5, 6] },
+    { id: `${today}-12-03`, order: [1, 4, 2, 3, 5, 6] },
   ]);
   const today = e2eTodayJST();
   const chart = page.getByTestId("racer-meet-finish-line");
