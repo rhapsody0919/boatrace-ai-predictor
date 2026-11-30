@@ -10,7 +10,8 @@
  *   1. 表（AttackDefenseTable の default export）を描いた各セルが attackDefenseColumn の値と同じ（二重の実装に戻らない）。
  *      部品の本文の字は読まず、scripts/lib/renderJsx.js で描いた DOM で見る
  *   2. 1号艇は逃げ（攻め）と差され・まくられ・捲差され・その他（守り、負け数が分母の割合）
- *   3. 全枠の勝ちが2〜4は reference、2未満は全国平均の%（default）、2〜6号艇の逃げは「-」、出走0は「-」
+ *   2'. 回数は勝ち（負け）数を割合で最大剰余法で配る（帯と同じ。和が勝ち・負け数とそろう。G4 T-28 の後）
+ *   3. 全枠の勝ちが2〜4は reference、2未満と全国の既定の分布は全国平均の%（default）、2〜6号艇の逃げは「-」、出走0は「-」
  *   4. isDefaultAttackDistribution は集計側の既定の分布（scripts/lib/winningTechniques.js）だけを真にする
  */
 import assert from "node:assert/strict";
@@ -48,10 +49,10 @@ assert.deepEqual(
       sashi: "5/20",
       makuri: "3/20",
       makurizashi: "2/20",
-      other: "1/20",
+      other: "0/20",
     },
   },
-  "1号艇: 逃げは勝ち×割合、守りは負け×割合（その他は抜き＋恵まれ）",
+  "1号艇: 逃げは勝ち×割合、守りは負け10を割合で最大剰余法で配る（5・3・1.5・0.5 → 余り同じは公式の順で 5・3・2・0。和は負け数）",
 );
 assert.deepEqual(
   attackDefenseColumn(
@@ -109,6 +110,18 @@ assert.equal(
   ).cells.sashi,
   "-",
   "その枠の出走が0なら「-」",
+);
+
+assert.deepEqual(
+  attackDefenseColumn(
+    stat(
+      3,
+      { 3: { total: 20, wins: 3 } },
+      structuredClone(COURSE_DEFAULT_DISTRIBUTION),
+    ),
+  ).cells.sashi,
+  { type: "default", value: "12%" },
+  "全国の既定の分布は、勝ちが2以上でも回数にせず全国平均の%（帯の few と同じ）",
 );
 
 // 4. 既定の分布の判定

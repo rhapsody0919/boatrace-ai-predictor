@@ -1,4 +1,4 @@
-// 超展開データは6艇の帯で出し、帯の区間の和は1着数・負け数と同じ（畳んだ表と1以内）。スマホでも横スクロールしない（G4 T-28 案B）
+// 超展開データは6艇の帯で出し、帯の区間の和は1着数・負け数と同じで、畳んだ表のセルと同じ回数。スマホでも横スクロールしない（G4 T-28 案B）
 import { test, expect } from "./fixtures.js";
 import { gotoAnalysisTabOnFixedDate } from "./smoke/helpers.js";
 
@@ -13,7 +13,7 @@ async function openBands(page) {
 }
 
 test.describe("超展開データの帯（G4 T-28）", () => {
-  test("6艇の帯の区間の和が1着数・負け数と同じで、畳んだ表のセルと1以内", async ({
+  test("6艇の帯の区間の和が1着数・負け数と同じで、畳んだ表のセルと同じ回数", async ({
     page,
   }) => {
     const section = await openBands(page);
@@ -57,13 +57,11 @@ test.describe("超展開データの帯（G4 T-28）", () => {
       expect(tailSum, `${i + 1}号艇: 区間の和`).toBe(
         r.kind === "defense" ? total - wins : wins,
       );
-      // 表のセルは区間ごとに丸めるので、帯とは1以内でずれうる
+      // 表のセルも帯と同じ最大剰余法なので、回数はぴったり同じ
       for (const s of r.tail.filter((x) => x.key !== "unsplit")) {
-        const cell = Number(r.cells[s.key].split("/")[0]);
-        expect(
-          Math.abs(cell - s.count),
-          `${i + 1}号艇の ${s.key}`,
-        ).toBeLessThanOrEqual(1);
+        expect(r.cells[s.key], `${i + 1}号艇の ${s.key}`).toBe(
+          `${s.count}/${total}`,
+        );
       }
       if (r.kind === "defense") {
         const nige = r.all.find((s) => s.key === "nige")?.count ?? 0;
