@@ -5,6 +5,7 @@
 import { BOAT_COLORS, getBoatChipBackground } from "../../utils/colors";
 import { FINISH_MARKS } from "../../utils/raceOutcome";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
+import { formatStShort } from "../../pure/stFormat.js";
 
 // 選手名は公式の元データで姓と名の間を全角スペースで詰めてある（「丹下」「将」の間に全角スペース3つ）。そのまま出すと
 // 375pxで姓だけに切れ、級別も見えなくなるため、空白を1つにまとめる（BOA-559）
@@ -61,7 +62,7 @@ function StartTimingCell({ st, isFastest, t }) {
           <span className="rr-st-value num">
             {/* フライングは公式と同じ「F.01」。選手ページ・直近10走とそろえる（BOA-583） */}
             {st.isFlying
-              ? `F${st.startTiming.toFixed(2).replace(/^0/, "")}`
+              ? `F${formatStShort(st.startTiming)}`
               : st.startTiming.toFixed(2)}
           </span>
           {isFastest && (
