@@ -1,0 +1,62 @@
+/* 直近の期を列にした表（R-10）。前期の箱（.rbit-period）の下に置く */
+.pct {
+  margin-top: var(--spacing-2);
+}
+
+.pct-title {
+  margin: 0 0 var(--spacing-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+
+.pct-scroll {
+  overflow-x: auto;
+}
+
+.pct-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.pct-table th,
+.pct-table td {
+  padding: 4px 2px;
+  border-bottom: var(--border-width-1) solid var(--border-hairline);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pct-table tbody th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.pct-table td {
+  color: var(--text-primary);
+}
+
+.pct-period {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+.pct-period span {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .pct-table {
+    width: auto;
+  }
+
+  .pct-table th,
+  .pct-table td {
+    padding: 4px 12px;
+  }
+}

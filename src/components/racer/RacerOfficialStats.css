@@ -165,3 +165,131 @@
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
 }
+
+/* 期ごとの段（P-12、オーナー 2026-11-27「期ごとの段に1つ」）。選手1人なので艇の色でなく文字の色の段 */
+.racer-official-chart {
+  position: relative;
+}
+.rps-step {
+  stroke: var(--text-primary);
+  stroke-width: 2.5;
+}
+.rps-rise {
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.rps-latest {
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+.rps-picked {
+  fill: var(--brand-accent-primary);
+  opacity: 0.12;
+}
+.rps-hit {
+  cursor: pointer;
+}
+/* 縦は指に任せ、横のなぞりで期を選ぶ */
+.rps-svg {
+  touch-action: pan-y;
+}
+/* 375px では図が縮んで共通の目盛り（10px）が約8.6px になるので、この図だけ少し大きく */
+.racer-official-chart .trc-tick {
+  font-size: 11.5px;
+}
+.rps-latest-value {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--text-primary);
+}
+.rps-tip {
+  position: absolute;
+  top: 4px;
+  z-index: 2;
+  max-width: 220px;
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  background: var(--surface-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+  transform: translateX(8px);
+  pointer-events: none;
+}
+.rps-tip.is-flip {
+  transform: translateX(calc(-100% - 8px));
+}
+.rps-tip-line {
+  margin: 0;
+}
+
+/* スマホは共通の推移の図と同じく、吹き出しを図のすぐ下に幅いっぱいの帯で出す（画面の端で切れない） */
+@media (max-width: 767px) {
+  .rps-tip,
+  .rps-tip.is-flip {
+    position: relative;
+    top: 0;
+    left: 0 !important;
+    max-width: none;
+    margin-top: var(--spacing-1);
+    transform: none;
+  }
+}
+
+/* 1着率と全選手の比べ（意味づけ）。縦線＝全選手の同じコース、色は偶然のぶれを超えたときだけ */
+.racer-official-winbars-title {
+  margin: var(--spacing-3) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+.racer-official-winbars {
+  list-style: none;
+  margin: var(--spacing-2) 0 var(--spacing-3);
+  padding: 0;
+  display: grid;
+  gap: var(--spacing-2);
+}
+/* 縦線は塗りの上でも見えるよう帯の外へはみ出させ、面の色の縁を付ける（visual-designer 2026-11-27） */
+.racer-official-winbar-track {
+  position: relative;
+  overflow: visible;
+}
+.racer-official-winbar-fill {
+  border-radius: var(--radius-full);
+  /* 差を言えない灰は主役（2連対率の茶）より弱く。ダークで白に寄らないよう面に混ぜる */
+  background: color-mix(in srgb, var(--text-secondary) 55%, transparent);
+}
+.racer-official-winbar-fill--good { background: var(--color-success-text); }
+.racer-official-winbar-fill--bad { background: var(--color-error-text); }
+.racer-official-winbar-base,
+.racer-official-winbar-sample {
+  width: 2px;
+  background: var(--text-primary);
+  box-shadow: 0 0 0 1px var(--surface-card);
+}
+.racer-official-winbar-base {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  margin-left: -1px;
+}
+.racer-official-winbar-sample {
+  display: inline-block;
+  height: 1em;
+  margin: 0 0.3em;
+  vertical-align: -0.15em;
+}
+/* 読み上げだけに出す文（色だけで伝わる「偶然のぶれを超えた」を補う） */
+.racer-official-winbar-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

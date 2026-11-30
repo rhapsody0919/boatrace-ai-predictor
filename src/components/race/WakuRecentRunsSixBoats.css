@@ -1,0 +1,136 @@
+/* 6艇の想定コースでの直近10走（R-33）。升の色は帯（RecentRunsBar.css の rrb-rank-*）と同じ */
+.wrrs-axis,
+.wrrs-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 2.75rem;
+  align-items: center;
+  column-gap: var(--spacing-1);
+}
+
+.wrrs-axis {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  margin-top: var(--spacing-2);
+}
+
+.wrrs-axis-line {
+  display: flex;
+  justify-content: space-between;
+}
+
+.wrrs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.wrrs-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wrrs-name {
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wrrs-cells {
+  display: grid;
+  /* 升は常に10個（足りない走は空の升で埋める）。列数を固定せず升の数で並べる（verify-code-pitfalls） */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.wrrs-cell {
+  /* スマホで押せる高さ 44px（docs/knowledge/ui-layout.md） */
+  height: 2.75rem;
+  min-width: 0;
+  padding: 0;
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: 4px;
+  background: var(--surface-card);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.wrrs-cell.is-empty {
+  border-style: dashed;
+  background: transparent;
+  cursor: default;
+}
+
+.wrrs-cell.is-selected {
+  /* 選択は1着の金と別の色にする（金の1を金で囲むと選んだことが見えない。visual-designer 11/29） */
+  outline: 2px solid var(--text-primary);
+  outline-offset: -1px;
+}
+
+/* 色で目立たせるのは1着の金だけ。6艇を比べる図で赤が並ぶと判定の印に読まれる（plan §14、visual-designer 11/29） */
+.wrrs-cell.rrb-rank-first {
+  color: var(--brand-accent-primary);
+}
+
+.wrrs-cell.rrb-rank-good {
+  color: var(--text-primary);
+}
+
+.wrrs-cell.rrb-rank-mid,
+.wrrs-cell.rrb-rank-bad {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.wrrs-loading {
+  grid-column: 1 / -1;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.wrrs-n {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.wrrs-detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--spacing-2);
+}
+
+.wrrs-detail .rrb-detail {
+  margin: 0;
+}
+
+.wrrs-hint {
+  margin: var(--spacing-2) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  /* 中身の幅にカードを合わせる（全幅だと右半分が空く） */
+  .wrrs {
+    max-width: 44rem;
+  }
+
+  .wrrs-axis,
+  .wrrs-row {
+    grid-template-columns: 8rem minmax(0, 27rem) 3.5rem;
+  }
+
+  .wrrs-cell {
+    height: 2rem;
+  }
+}

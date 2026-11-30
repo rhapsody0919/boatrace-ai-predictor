@@ -3,6 +3,7 @@ import { meetFormSearch } from "../meetFormTrend";
 import { finishClass, monthDay, finishOf } from "../../../utils/assistSummary";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { Dt, Val } from "./BoatDeepDiveParts";
+import SeriesTrendChart from "./SeriesTrendChart";
 
 /** 今節の日別の着順の1行（走の取得前後・失敗の文言も） */
 function FinLine({ meet, runs, venue }) {
@@ -97,6 +98,8 @@ export default function SeriesRow({
           </button>
         )}
       </dd>
+      {/* 6艇の今節の得点率を日ごとの線で（R-205）。dd の細い列だと 375px で読めないので、行の幅いっぱいの2つ目の dd に置く */}
+      <SeriesTrendChart raceId={raceId} boat={boat} />
     </>
   );
 }

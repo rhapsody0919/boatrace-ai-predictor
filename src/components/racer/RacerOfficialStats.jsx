@@ -1,12 +1,14 @@
 import { useMemo } from "react";
-import { winRateAxis } from "../../utils/chartDomain";
 import {
   buildPeriodRows,
   buildCourseRows,
   COURSE_SUM_PERIODS,
 } from "../../pure/racerOfficialPeriodStats.js";
 import { buildChartData, chartRates } from "./RacerOfficialStatsLogic";
-import RacerOfficialStatsChart from "./RacerOfficialStatsChart";
+import { courseRowDir } from "../../pure/sixBoatCourseStats.js";
+import { toneOf } from "../../pure/compareBaseline.js";
+import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "../race/TermHintButton";
 import "./RacerOfficialStats.css";
 
 /**
@@ -105,28 +107,115 @@ function CourseRateCell({ value, reliability }) {
   );
 }
 
-function CourseSection({ summary }) {
+// 全選手の同じコース（直近3期）と比べる（意味づけ 2026-11-26）。判定は出走表・枠別情報の6艇の表と同じ（courseRowDir）。
+// 緑・赤（棒の色）は偶然のぶれを超えたときだけ。「参考」（10〜29走）と基準の無いコースは色なし。
+// 「▲全選手より高い」等の文字と ▲▼ は外した（plan.md §14、オーナー 2026-11-28）。比べる相手は「全選手 Y%」の値で出す
+function compareOf(c, national) {
+  const avg = national?.[c.course]?.winRate ?? null;
+  if (c.reliability === "none" || c.winRate === null || avg === null) return null;
+  const dir = courseRowDir({
+    reliability: c.reliability === "firm" ? "ok" : "warn",
+    winRate: c.winRate, avg, entries: c.entries, course: c.course,
+  });
+  return { avg, dir, tone: toneOf(dir, "high"), diff: c.winRate - avg };
+}
+
+// 1着率の棒（0〜100%）に全選手の位置の縦線（型1・値の尺度。オーナー 2026-11-27 が「+28.6pt」の文字より選んだ）。値と全選手の値を並べる
+function CourseWinBars({ summary, national }) {
+  return (
+    <ul className="racer-official-winbars" aria-label="進入コース別の1着率と全選手">
+      {summary.courses.map((c) => {
+        const cmp = compareOf(c, national);
+        return (
+          <li key={c.course} className="racer-official-bar-row" data-tone={cmp?.tone ?? "plain"}>
+            <span className="racer-official-bar-label">{c.course}コース</span>
+            <span className="racer-official-bar-track racer-official-winbar-track">
+              {c.winRate !== null && (
+                <span
+                  className={`racer-official-bar-fill racer-official-winbar-fill${cmp?.tone ? ` racer-official-winbar-fill--${cmp.tone}` : ""}`}
+                  style={{ width: `${c.winRate}%` }}
+                />
+              )}
+              {cmp && (
+                <span className="racer-official-winbar-base" style={{ left: `${cmp.avg}%` }} />
+              )}
+            </span>
+            <span className="racer-official-bar-value">
+              {c.winRate === null
+                ? c.entries === 0 ? "進入なし" : `進入${c.entries}走`
+                : `1着率 ${pct(c.winRate)}${c.reliability === "reference" ? "（参考）" : ""}`}
+              {cmp && `・全選手 ${cmp.avg.toFixed(1)}%`}
+              {/* 色の意味（偶然のぶれを超えた差）は見た目では「?」の中。読み上げでは色が伝わらないので文で補う（visual-designer 11/29、WCAG 1.4.1） */}
+              {cmp?.tone && (
+                <span className="racer-official-winbar-sr">
+                  （全選手との差は偶然のぶれを超える）
+                </span>
+              )}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// 進入コース別の表（コース・進入・1着率・2連対率・3連対率・平均ST）
+function CourseTable({ summary }) {
+  return (
+    <div className="racer-official-table-wrap">
+      <table className="racer-official-table">
+        <thead>
+          <tr>
+            <th scope="col">コース</th>
+            <th scope="col">進入</th>
+            <th scope="col">1着率</th>
+            <th scope="col">2連対率</th>
+            <th scope="col">3連対率</th>
+            <th scope="col">平均ST</th>
+          </tr>
+        </thead>
+        <tbody>
+          {summary.courses.map((c) => (
+            <tr key={c.course}>
+              <th scope="row">{c.course}</th>
+              <td>{c.entries === 0 ? "進入なし" : c.entries}</td>
+              <CourseRateCell value={c.winRate} reliability={c.reliability} />
+              <CourseRateCell
+                value={c.top2Rate}
+                reliability={c.reliability}
+              />
+              <CourseRateCell
+                value={c.top3Rate}
+                reliability={c.reliability}
+              />
+              <td>{c.reliability === "none" ? "-" : st(c.avgSt)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function CourseSection({ summary, courseBaseline }) {
+  const national = courseBaseline?.status === "ready" ? courseBaseline.national : null;
   const first = summary.periods.at(-1);
   const last = summary.periods[0];
   const rangeText = `${first.range.split("〜")[0]}〜${last.range.split("〜")[1]}`;
   return (
     <div className="racer-official-block racer-official-block--bars">
+      {/* 集計期間の案B（plan.md §14、オーナー 2026-11-30）: 見出しには期の数だけ。日付の範囲・元の期・除いた期と、
+          集計の決め方（進入コースで分ける・10走未満・公式サイトと合わない理由・平均ST）は「?」の中 */}
       <h3>
-        進入コース別成績（公式・{rangeText}の{summary.periods.length}期
+        {/* 期を飛ばした選手は、比べる相手（全選手の直近3期）と窓がずれるので見出しで断る（ファン評価 11/30 P2） */}
+        進入コース別成績（公式・{summary.periods.length}期
         {summary.contiguous ? "" : "、出走のない期を除く"}）
+        <TermHintButton
+          termKey="racerCourseSection"
+          values={{ n: summary.periods.length }}
+          period={`${rangeText}（${[...summary.periods].reverse().map((p) => p.label).join("・")}）`}
+        />
       </h3>
-      <p className="racer-official-note">
-        実際に何コースに入ったかで分けた公式の成績です（何号艇で出たかで分けた成績は、下の「枠番別成績」）。
-        進入が10走未満のコースは率を出さず、10〜29走は「参考」と付けています。
-      </p>
-      {summary.courses.some((c) => c.entries > 0 && c.entries < 10) && (
-        <p className="racer-official-note">
-          進入が少ないコースは、その選手が主に入るコースが別にあるためです。
-        </p>
-      )}
-      <p className="racer-official-note">
-        公式サイトの選手のコース別成績のページとは集計の期間が違うため、値が合わないことがあります（このページは上の期間の期別成績を足したものです）。
-      </p>
       <ul className="racer-official-bars" aria-label="進入コース別の2連対率">
         {summary.courses.map((c) => (
           <li key={c.course} className="racer-official-bar-row">
@@ -149,50 +238,28 @@ function CourseSection({ summary }) {
           </li>
         ))}
       </ul>
-      <div className="racer-official-table-wrap">
-        <table className="racer-official-table">
-          <thead>
-            <tr>
-              <th scope="col">コース</th>
-              <th scope="col">進入</th>
-              <th scope="col">1着率</th>
-              <th scope="col">2連対率</th>
-              <th scope="col">3連対率</th>
-              <th scope="col">平均ST</th>
-            </tr>
-          </thead>
-          <tbody>
-            {summary.courses.map((c) => (
-              <tr key={c.course}>
-                <th scope="row">{c.course}</th>
-                <td>{c.entries === 0 ? "進入なし" : c.entries}</td>
-                <CourseRateCell value={c.winRate} reliability={c.reliability} />
-                <CourseRateCell
-                  value={c.top2Rate}
-                  reliability={c.reliability}
-                />
-                <CourseRateCell
-                  value={c.top3Rate}
-                  reliability={c.reliability}
-                />
-                <td>{c.reliability === "none" ? "-" : st(c.avgSt)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="racer-official-note">
-        元の期:{" "}
-        {summary.periods.map((p) => `${p.label}（${p.range}）`).join("・")}。
-        率は{summary.periods.length}
-        期の着の回数を足して出しています（率は小数1桁で切り捨て。切り捨ての向きは公式と同じ）。平均STは、期ごとの値を
-        F・L・欠場を除いた走の数で重み付けした近似です。
-      </p>
+      <CourseTable summary={summary} />
+      {/* 1着率の段は表の後ろ。PC は「2連対率の棒｜表」を左右に並べ行をそろえるので、その間に入れない */}
+      {national && (
+        <>
+          <h4 className="racer-official-winbars-title">
+            1着率（
+            <span className="racer-official-winbar-sample" aria-hidden="true" />
+            は全選手の同じコース・直近3期）
+            {/* 色の付け方の説明は「?」の中（plan.md §14） */}
+            <TermHintButton termKey="racerCourseWinVsAll" />
+          </h4>
+          <CourseWinBars summary={summary} national={national} />
+        </>
+      )}
+      {courseBaseline?.status === "error" && (
+        <InlineFetchError onRetry={courseBaseline.reload} />
+      )}
     </div>
   );
 }
 
-export default function RacerOfficialStats({ rows, racerName }) {
+export default function RacerOfficialStats({ rows, racerName, courseBaseline }) {
   const periodRows = useMemo(() => buildPeriodRows(rows), [rows]);
   const courseSummary = useMemo(
     () => buildCourseRows(rows, COURSE_SUM_PERIODS),
@@ -202,12 +269,8 @@ export default function RacerOfficialStats({ rows, racerName }) {
 
   const latest = periodRows[0];
   const oldest = periodRows.at(-1);
-  // 折れ線は古い期から順に左→右。出走0の期は点を置かない
-  const chartData = buildChartData(periodRows);
-  // 縦軸は値の幅いっぱいに広げず（小さな上下が大きく見え、推移を「調子」と読ませる。data-scientist）、
-  // 整数の刻みで等間隔に目盛る（BOA-1196。自動だと 1 / 3 / 5 / 8 になる）
-  const rates = chartRates(chartData);
-  const rateAxis = winRateAxis(rates);
+  // 出走のある期があるか（全期出走なしなら、その旨を書く）
+  const rates = chartRates(buildChartData(periodRows));
   const visible = periodRows.slice(0, DEFAULT_VISIBLE_PERIODS);
   const rest = periodRows.slice(DEFAULT_VISIBLE_PERIODS);
 
@@ -226,16 +289,16 @@ export default function RacerOfficialStats({ rows, racerName }) {
           "公式成績（期別・進入コース別）"
         )}
       </h2>
-      <p className="racer-official-note">
-        ボートレース公式の期別成績です。この表の最新は{latest.label}（集計{" "}
-        {latest.range}
-        ）です。公式の期別成績は、半年ごとの期が終わってから公開されます。出走表に出る全国勝率とは集計の期間が違います。
-      </p>
 
       <div className="racer-official-block">
+        {/* 集計期間の案B（plan.md §14、オーナー 2026-11-30）: 見出しには期の数だけ。日付の範囲（最も古い期の始まり〜最新の期の終わり）と、
+            公開の時期・全国勝率と合わない理由・「この期で決まった級」・推移の図の場所は「?」の中 */}
         <h3>
-          期別成績（公式・{oldest.range.split("〜")[0]}以降の{periodRows.length}
-          期）
+          期別成績（公式・{periodRows.length}期）
+          <TermHintButton
+            termKey="racerPeriodSection"
+            period={`${oldest.range.split("〜")[0]}〜${latest.range.split("〜")[1]}`}
+          />
         </h3>
         {rates.length === 0 && (
           <p className="racer-official-note">
@@ -244,9 +307,7 @@ export default function RacerOfficialStats({ rows, racerName }) {
             より後の走は、その期が終わって公式の期別成績が公開されると載ります。
           </p>
         )}
-        {chartData.length > 1 && rates.length > 0 && (
-          <RacerOfficialStatsChart chartData={chartData} rateAxis={rateAxis} />
-        )}
+        {/* 期ごとの勝率の段は、成績・調子の欄の「勝率の推移（公式の期ごと）」に1つにまとめた（オーナー 2026-11-27）。その案内は「?」の中 */}
         <PeriodTable rows={visible} />
         {rest.length > 0 && (
           <details className="racer-official-more">
@@ -254,12 +315,11 @@ export default function RacerOfficialStats({ rows, racerName }) {
             <PeriodTable rows={rest} />
           </details>
         )}
-        <p className="racer-official-note">
-          「この期で決まった級」は、その期の成績の審査で決まった級です（「適用」の期間に使われます）。
-        </p>
       </div>
 
-      {courseSummary && <CourseSection summary={courseSummary} />}
+      {courseSummary && (
+        <CourseSection summary={courseSummary} courseBaseline={courseBaseline} />
+      )}
     </section>
   );
 }

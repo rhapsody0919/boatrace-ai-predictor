@@ -19,7 +19,7 @@ import { useSixBoatCourseStats } from "../../hooks/useSixBoatCourseStats";
 import { buildBasicIndicatorRows } from "./raceIndicators";
 import { trackEvent } from "../../utils/analytics";
 import TermHintButton from "./TermHintButton";
-import FlyingBadge from "./FlyingBadge";
+import RaceGradeAdornment from "./RaceGradeAdornment";
 import { useRaceEntryFlyingRows } from "../../hooks/useRaceEntryFlyingRows";
 import { useCurrentMeetFlyingBoats } from "../../hooks/useCurrentMeetFlyingBoats";
 import InlineFetchError from "../InlineFetchError";
@@ -126,6 +126,13 @@ function RowLabel({ row, deepLink }) {
           className={`drt-label-note${row.wrapNote ? " drt-label-note--wrap" : ""}`}
         >
           {row.note}
+          {/* 値の下の差の読み方（意味づけ。想定コース1着率の全国との差）。同じ注記の中で改行して出す */}
+          {row.noteDiff && (
+            <>
+              <br />
+              {row.noteDiff}
+            </>
+          )}
         </span>
       )}
     </>
@@ -143,9 +150,11 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
   const flyingRowByBoat = useRaceEntryFlyingRows(raceId);
   const currentMeetFlyingBoats = useCurrentMeetFlyingBoats(raceId);
 
-  const players = [...(prediction?.allPlayers ?? [])].sort(
-    (a, b) => a.number - b.number,
-  );
+  // 当地勝率の下の「全国との差」（意味づけ）はこの表だけに出す。一覧カードの出走表は同じ行定義を使うので、
+  // 各艇の選手に印を持たせて行へ渡す（行の文脈を増やさない）
+  const players = [...(prediction?.allPlayers ?? [])]
+    .sort((a, b) => a.number - b.number)
+    .map((p) => ({ ...p, showLocalDiff: true }));
   // 想定コース1着率の行は枠別情報タブの6艇の表と同じフック・同じ行から取る（BOA-1296）
   const courseStats = useSixBoatCourseStats({
     raceDate: raceId?.slice(0, 10),
@@ -174,10 +183,10 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
     pending: analysis.pending,
     motorDeepLink,
     gradeBadge: (p) => (
-      <FlyingBadge
-        count={flyingRowByBoat?.get(p.number)?.f_count}
+      <RaceGradeAdornment
+        grade={p.grade}
+        flyingRow={flyingRowByBoat?.get(p.number)}
         currentMeet={currentMeetFlyingBoats.has(p.number)}
-        lateCount={flyingRowByBoat?.get(p.number)?.l_count}
       />
     ),
   });
@@ -214,6 +223,9 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
       </div>
 
       <p className="drt-note">💡 {t("dataTable.noteExpectedCourse")}</p>
+      <p className="drt-note" data-testid="drt-local-diff-note">
+        {t("dataTable.localDiffNote")}
+      </p>
       <GuideLinks deepLink={deepLink} />
     </div>
   );

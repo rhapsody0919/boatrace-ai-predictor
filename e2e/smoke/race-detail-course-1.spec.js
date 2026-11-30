@@ -43,10 +43,16 @@ test.describe("レースページ再設計（BOA-168）", () => {
     );
     // 「全期間」の注記は実データの開始月を書く。取得窓（730日）だけを見て
     // 「過去2年分」と言わない（BOA-503。実データは2025年12月以降）
-    await expect(page.locator(".rwit-caveat").first()).toContainText(
-      "2025年12月以降、最大過去2年",
+    // 開始月は注でなく「?」の頭の「集計期間: …」に書く（案B、オーナー 2026-11-30）
+    await page
+      .locator(".rwit-caveat")
+      .first()
+      .locator(".term-hint__button")
+      .click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "集計期間: 当社データで確認できる全ての走（2025年12月以降、最大過去2年）",
     );
-    await expect(page.locator(".rwit-caveat").first()).not.toContainText(
+    await expect(page.locator(".term-hint__popover")).not.toContainText(
       "過去2年分",
     );
 
@@ -231,10 +237,11 @@ test.describe("レースページ再設計（BOA-168）", () => {
     });
     await page.locator(".rbit-bar-row").nth(1).click();
     await page.locator(".rbit-expanded-tab", { hasText: "条件別" }).click();
-    const how = page.locator(".rbit-conditions-how");
-    await expect(how).toBeVisible({ timeout: 25000 });
-    await how.locator("summary").click();
-    await expect(how).toContainText(
+    // 注記は折りたたみから、母数が違う行の区切りの「?」の中へ移した（G1 束6 ⑦）
+    const group = page.locator(".rbit-conditions-group");
+    await expect(group).toBeVisible({ timeout: 25000 });
+    await group.locator(".term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
       /「波5cm以上」からは、江戸川の走（\d+走）を除いています/,
     );
   });

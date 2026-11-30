@@ -3,8 +3,8 @@
  * アニメーションコンポーネントで使用
  */
 
-// 英語キー→日本語マッピング。展開予測をやめた後も決まり手の表示で使うので src/constants/techniqueNames.js に移した（BOA-822）
-import { TECHNIQUE_NAMES } from "../constants/techniqueNames.js";
+// 英語キー→日本語マッピング。展開予測をやめた後も決まり手の表示で使うので src/pure/techniqueNames.js にある（BOA-822・RA41d、src/constants の再 export は 2026-11-27 に消した）
+import { TECHNIQUE_NAMES } from "../pure/techniqueNames.js";
 export { TECHNIQUE_NAMES };
 
 /**
@@ -15,6 +15,9 @@ export { TECHNIQUE_NAMES };
  * 見せないためだったが、AIの本命が「逃げ 46%」なのに「抜き 11%」と出て、本命の%が2番手より
  * 低く見えるレースがあった（BOA-724 ファン評価3周目）。決まり手の食い違いは「（実際: 抜き）」で
  * 示すので（techniqueDiffers）、候補はAIが実際に一番に推した形のまま出す
+ *
+ * winnerCourse は保存の名前（predictions.feature_contributions.turnPrediction）のままで、中身は艇番（進入コースではない）。
+ * 保存側の名前は出ている古い版と両立させるため変えない
  *
  * @param {Array<{winnerCourse: number, technique: string, probability: number}>} patterns 確率の高い順
  * @param {number} winner 1着の艇番

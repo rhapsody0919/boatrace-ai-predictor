@@ -10,7 +10,7 @@ import { ST_TREND_ID } from "../../utils/racerPagePath";
 import { useRacerVcState } from "./useRacerVcState";
 import {
   NARROW_CHART_RUNS,
-  courseStatsOf,
+  boatStatsOf,
   displayTechniquesOf,
   racePagesOf,
   raceLabelOfWith,
@@ -23,10 +23,13 @@ import RacerNigashiCourses from "./RacerNigashiCourses";
 import { VcFilterBar, VcHistoryError } from "./RacerPerformanceFilters";
 import { SummaryCards, VcCards, WinRateChart } from "./RacerPerformanceCards";
 import { racerStatsClassName } from "./racerStatsLayout";
+import { winRateStepsData } from "./RacerOfficialStatsLogic";
 import RacerBoatReturns from "./RacerBoatReturns";
+import { useStCourseBaseline } from "../../hooks/useStCourseBaseline";
+import { stCourseGradeAvg } from "../../pure/racerStBaseline.js";
 import {
   BothFixedNoRuns,
-  CourseBreakdown,
+  BoatBreakdown,
   CrossBoatBreakdown,
   CrossVenueBreakdown,
   VenueBreakdown,
@@ -150,7 +153,7 @@ function useRacerPerformanceView(t, vc, stats) {
   useStTrendScroll(showStTrend);
   const isNarrow = isNarrowViewport();
   const hasTechniques = (techniqueProfile?.techniques?.length ?? 0) > 0;
-  const courseStats = courseStatsOf(vc.historyCourseStats, aggregatedStats);
+  const boatStats = boatStatsOf(vc.historyCourseStats, aggregatedStats);
   return {
     vcData,
     hasVcData,
@@ -168,8 +171,8 @@ function useRacerPerformanceView(t, vc, stats) {
     showTechniqueSection: hasVcData ? vcData.n > 0 : hasTechniques,
     hasReturnRate: (boatReturnRate?.length ?? 0) > 0,
     ...racePagesOf(vcData, vc.vcRacePage),
-    courseStats,
-    hasCourseStats: courseStats.length > 0,
+    boatStats,
+    hasBoatStats: boatStats.length > 0,
     hasVenueStats: (venueStats?.length ?? 0) > 0,
   };
 }
@@ -194,27 +197,31 @@ const hasAnyDataOf = (stats, view) =>
   stats?.aggregatedStats != null ||
   view.exhibitionChartData.length > 0 ||
   view.hasReturnRate ||
-  view.hasCourseStats ||
+  view.hasBoatStats ||
   view.hasVenueStats;
 
 // 全会場の会場別・枠番別の表はグレード・レース種別で集計し直していない。枠の中で「絞り込みが効く」と
 // 言う以上、選んでいる間は出さない（効かない値を同じ顔で並べない。ファン評価 #3279 1周 P1）
 function overviewBlocks(t, vc, view, venueStats, technique) {
   if (vc.vcGrade !== "all" || vc.vcStage !== "all") {
-    if (!view.hasVenueStats && !view.hasCourseStats) return [];
+    if (!view.hasVenueStats && !view.hasBoatStats) return [];
     return [
-      <p key="overviewHidden" className="racer-stat-note" data-testid="racer-overview-hidden">
+      <p
+        key="overviewHidden"
+        className="racer-stat-note"
+        data-testid="racer-overview-hidden"
+      >
         全会場の会場別・枠番別の表はグレード・レース種別では絞れないため、選んでいる間は出しません。会場か枠番を選ぶと、絞った表が出ます
       </p>,
     ];
   }
   // PC で 会場別｜枠番別＋決まり手 の2列にする包み。1199px 以下は display: contents（RacerPerformanceStatsPc.css）
-  if (view.hasVenueStats && view.hasCourseStats) {
+  if (view.hasVenueStats && view.hasBoatStats) {
     return [
       <div key="pair" className="racer-vc-pair">
         <VenueBreakdown t={t} vc={vc} venueStats={venueStats} />
         <div className="racer-vc-pair-side">
-          <CourseBreakdown vc={vc} courseStats={view.courseStats} />
+          <BoatBreakdown vc={vc} boatStats={view.boatStats} />
           {technique}
         </div>
       </div>,
@@ -224,17 +231,26 @@ function overviewBlocks(t, vc, view, venueStats, technique) {
     view.hasVenueStats && (
       <VenueBreakdown key="venue" t={t} vc={vc} venueStats={venueStats} />
     ),
-    view.hasCourseStats && (
-      <CourseBreakdown key="course" vc={vc} courseStats={view.courseStats} />
+    view.hasBoatStats && (
+      <BoatBreakdown key="boat" vc={vc} boatStats={view.boatStats} />
     ),
   ];
 }
 
 /** 決まり手と枠番別回収率の節。絞らずに会場別・枠番別がそろうときは overviewBlocks の包みへ入れ、下で二重に出さない */
 function techniqueBlocks(vc, view) {
-  const section = <TechniqueSection view={view} vcActive={vc.vcActive} vcLabel={view.vcLabel} />;
+  const section = (
+    <TechniqueSection
+      view={view}
+      vcActive={vc.vcActive}
+      vcLabel={view.vcLabel}
+    />
+  );
   const technique = (
-    <>{view.showTechniqueSection && section}<RacerBoatReturns vc={vc} vcLabel={view.vcLabel} /></>
+    <>
+      {view.showTechniqueSection && section}
+      <RacerBoatReturns vc={vc} vcLabel={view.vcLabel} />
+    </>
   );
   const paired =
     !vc.vcVenueFixed &&
@@ -242,7 +258,7 @@ function techniqueBlocks(vc, view) {
     vc.vcGrade === "all" &&
     vc.vcStage === "all" &&
     view.hasVenueStats &&
-    view.hasCourseStats;
+    view.hasBoatStats;
   return { technique, pairedTechnique: paired ? technique : null };
 }
 
@@ -251,7 +267,9 @@ function breakdownBlocks(t, vc, view, venueStats, technique) {
   const { vcVenueFixed, vcBoatFixed, vcHistoryLoading, vcHistoryError } = vc;
   const settled = !vcHistoryLoading && !vcHistoryError;
   return [
-    ...(!vcVenueFixed && !vcBoatFixed ? overviewBlocks(t, vc, view, venueStats, technique) : []),
+    ...(!vcVenueFixed && !vcBoatFixed
+      ? overviewBlocks(t, vc, view, venueStats, technique)
+      : []),
     vcVenueFixed && !vcBoatFixed && settled && (
       <CrossBoatBreakdown key="crossBoat" vc={vc} vcLabel={view.vcLabel} />
     ),
@@ -264,6 +282,27 @@ function breakdownBlocks(t, vc, view, venueStats, technique) {
       />
     ),
   ];
+}
+
+// ST の推移の比べる線（今の級×同じ進入コースの全国平均）。このページの節の入口（成績・調子の欄）で取る（plan.md §13）。
+// 平均は絞り込みの範囲の走（カードの平均ST と同じ母数）で取るので、描くときに vcData を渡す
+function useStCompare(grade) {
+  const rows = useStCourseBaseline();
+  return (vcData) => ({
+    grade,
+    stBase: stCourseGradeAvg(vcData?.matchedRaces ?? [], rows, grade),
+  });
+}
+
+// 見出しに選手名を入れる（「選手名 成績」の語を見出しにも出す。seo-marketer GS00）
+function headingOf(racerName) {
+  return racerName ? (
+    <>
+      <span translate="no">{racerName}</span>の成績・調子
+    </>
+  ) : (
+    "成績・調子"
+  );
 }
 
 /**
@@ -307,8 +346,12 @@ export default function RacerPerformanceStats({
   loading,
   todayVenueCode,
   onHistoryStateChange,
+  periodRows,
+  grade,
 }) {
   const { t } = useTranslation();
+  const winSteps = winRateStepsData(periodRows);
+  const stCompare = useStCompare(grade);
   const vc = useRacerVcState(racerId, onHistoryStateChange);
   // 進入コースのラベルは呼ぶ側で足す（useRacerPerformanceView は大きさの基準に凍結された単位なので触らない）
   const view = {
@@ -319,14 +362,7 @@ export default function RacerPerformanceStats({
   const { snapshotHistoryState, vcActive } = vc;
   const { formSummary, aggregatedStats, venueStats } = stats ?? {};
 
-  // 見出しに選手名を入れる（「選手名 成績」の語を見出しにも出す。seo-marketer GS00）
-  const heading = racerName ? (
-    <>
-      <span translate="no">{racerName}</span>の成績・調子
-    </>
-  ) : (
-    "成績・調子"
-  );
+  const heading = headingOf(racerName);
 
   const { technique, pairedTechnique } = techniqueBlocks(vc, view);
 
@@ -349,7 +385,7 @@ export default function RacerPerformanceStats({
   return (
     <div
       id="racer-stats"
-      className={racerStatsClassName(view.chartData, vc.vcHistoryAll)}
+      className={racerStatsClassName(winSteps.chartData, vc.vcHistoryAll)}
       data-snapshot-history={snapshotHistoryState}
     >
       <h2>{heading}</h2>
@@ -359,7 +395,7 @@ export default function RacerPerformanceStats({
         officialAvgSt={stats?.officialAvgSt}
         aggregatedStats={aggregatedStats}
       />
-      <WinRateChart chartData={view.chartData} />
+      <WinRateChart steps={winSteps} />
       {/* レース条件別の成績（BOA-336）。フィルタには連動しない（全会場・全条件の履歴から集計） */}
       <RacerConditionStats history={vc.vcHistoryAll} />
       {/* 絞り込みの欄と、それが効く節（会場別・枠番別の表、決まり手、推移、レース一覧）を1つの枠にまとめる */}
@@ -385,7 +421,10 @@ export default function RacerPerformanceStats({
           </p>
         )}
         <ExhibitionChart view={view} vcActive={vcActive} vcLabel={vcLabel} />
-        <StTrendChart view={view} vcActive={vcActive} vcLabel={vcLabel} />
+        <StTrendChart
+          {...{ view, vcActive, vcLabel }}
+          base={stCompare(vcData)}
+        />
         <div id="racer-race-list">
           <RaceList vc={vc} view={view} vcLabel={vcLabel} />
         </div>

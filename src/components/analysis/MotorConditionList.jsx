@@ -4,6 +4,7 @@ import { STADIUM_NAMES as VENUE_NAMES } from "../../constants";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import DrillDownHeader from "./DrillDownHeader";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "../race/TermHintButton.jsx";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import { powerIndexTone } from "../../utils/smallSampleRate";
 import { translatePartName } from "../race/raceIndicators";
@@ -63,21 +64,27 @@ function VenueRankNote({ breakdown, venueRanks, selectedVenue }) {
         <p className="table-note motor-venue-rank-note">
           {venueRanks?.state === "ok" && (
             <>
-              {/* 日付は、会場サイトの集計の締め日があればそれ（「9/18 締め」）、無ければ取得日 */}
-              {t(
-                venueRanks.periodEnd
-                  ? "analysis.motor.venueRankSourceNotePeriodEnd"
-                  : "analysis.motor.venueRankSourceNote",
-                {
+              {t("analysis.motor.venueRankSourceNote")}
+              {/* 日付は「?」の頭へ（案B、オーナー 2026-11-30）。会場サイトの集計の締め日があればそれ（「9/18 締め」）、無ければ取得日 */}
+              <TermHintButton
+                termKey="motorVenueRank"
+                values={{
                   venue: t(
                     `venues.${selectedVenue}`,
                     VENUE_NAMES[selectedVenue] || String(selectedVenue),
                   ),
-                  date: (venueRanks.periodEnd ?? venueRanks.scrapedDate)
-                    .replaceAll("-", "/")
-                    .replace(/\/0(\d)/g, "/$1"),
-                },
-              )}
+                }}
+                period={t(
+                  venueRanks.periodEnd
+                    ? "analysis.motor.venueRankPeriodEnd"
+                    : "analysis.motor.venueRankPeriodScraped",
+                  {
+                    date: (venueRanks.periodEnd ?? venueRanks.scrapedDate)
+                      .replaceAll("-", "/")
+                      .replace(/\/0(\d)/g, "/$1"),
+                  },
+                )}
+              />
               <br />
             </>
           )}
@@ -148,7 +155,7 @@ function FreshMeetBanner({ freshness, selectedVenue }) {
 
 function MotorListTable({ m, v, scroll, scrollRef }) {
   const {
-    breakdown, periodDays, focusedBoat, onFocusBoat, setDrillDownMotor,
+    breakdown, periodDays, generationStart, focusedBoat, onFocusBoat, setDrillDownMotor,
     partsBoat, setPartsBoat, explainBoat, setExplainBoat,
   } = m;
   return (
@@ -167,7 +174,7 @@ function MotorListTable({ m, v, scroll, scrollRef }) {
         onScroll={scroll.update}
       >
         <table className="motor-ranking-table mcc-list-table">
-          <MotorListHead firstMeet={v.firstMeet} showVenueRank={v.showVenueRank} officialMode={v.officialMode} periodDays={periodDays} hasPretest={v.hasPretest} showFirstPlaceRate={v.showFirstPlaceRate} showFinalCount={v.showFinalCount} showChampionshipCount={v.showChampionshipCount} />
+          <MotorListHead firstMeet={v.firstMeet} showVenueRank={v.showVenueRank} officialMode={v.officialMode} periodDays={periodDays} clippedByGeneration={v.clippedByGeneration} generationStart={generationStart} hasPretest={v.hasPretest} showFirstPlaceRate={v.showFirstPlaceRate} showFinalCount={v.showFinalCount} showChampionshipCount={v.showChampionshipCount} />
           <tbody>
             {breakdown.map((row, i) => (
               <MotorListRow key={row.boat_number} row={row} i={i} view={v} focusedBoat={focusedBoat} setDrillDownMotor={setDrillDownMotor} onFocusBoat={onFocusBoat} currentParts={v.currentParts} partsBoat={partsBoat} setPartsBoat={setPartsBoat} explainBoat={explainBoat} setExplainBoat={setExplainBoat} />

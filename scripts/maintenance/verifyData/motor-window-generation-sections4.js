@@ -25,7 +25,7 @@ export async function section17(ctx) {
     "画面: 入れ替え前のレースは一覧の時点で伝え、「行を押すと推移」の案内を出さない",
     chart.includes("setRacePreGeneration(preGeneration)") &&
       chart.includes("analysis.motor.racePreGenerationNote") &&
-      /racePreGeneration \? \(\s*<p className="table-note">\{t\("analysis\.motor\.highlightNote"\)\}/.test(
+      /drillDownMotor === null && !racePreGeneration && \(\s*<p className="table-note">\{t\("analysis\.motor\.rowClickNote"\)\}/.test(
         chart,
       ),
   );
@@ -47,16 +47,18 @@ export async function section17(ctx) {
       wrapperStart >= 0 && noteAt > wrapperStart && closes > opens,
     );
   }
+  // 期間の切り替えは外した（オーナー 2026-11-29「分析ツールのモーター調子の期間の切り替えは外してよい」、
+  // windows-inventory.md §9 Q3）。前は「過去レースは90日に戻す（setPeriodDays(90)）」を見ていた
   check(
-    "画面: 過去レースはドリルダウンでも期間を選ばせない（90日に戻す）",
+    "画面: 過去レースは期間を選ばせず（切り替える口が無い）、公式値の注記を出す",
     chart.includes("!drillPreGeneration && !isPastSelectedRace") &&
-      /selectedRace\.slice\(0, 10\) < getTodayJST\(\)\) \{\s*setPeriodDays\(90\)/.test(
-        chart,
-      ),
+      /officialMode &&[\s\S]*?analysis\.motor\.periodOfficialNote/.test(chart) &&
+      !chart.includes("setPeriodDays"),
   );
+  // 最大の値の金枠は外した（plan.md §14、オーナー 2026-11-28）。金枠の説明（highlightNote・note の後半）は出さない
   check(
-    "画面: 入れ替え前のレースでもハイライト行の説明は残す",
-    chart.includes("analysis.motor.highlightNote"),
+    "画面: 金枠の説明は出さない（入れ替え前のレースでも）",
+    !chart.includes("analysis.motor.highlightNote") && !chart.includes('t("analysis.motor.note")'),
   );
 }
 
@@ -135,9 +137,11 @@ export async function section18(ctx) {
       formatGenerationDate("2026-08-06", { short: true }) === "8/6" &&
       formatGenerationDate(null) === "",
   );
+  // 前は「両方の期間が切り詰められるときは切り替えのボタンを出さない」（periodChoiceHasEffect && period-toggle）を見ていた。
+  // 切り替えを外したので、ボタンが無いことを見る（オーナー 2026-11-29、windows-inventory.md §9 Q3）
   check(
-    "画面: 両方の期間が切り詰められるときは、期間の切り替えボタンを出さない",
-    /periodChoiceHasEffect && \(\s*<div className="period-toggle"/.test(chart),
+    "画面: 期間の切り替えのボタン（過去90日／直近1ヶ月）を出さない",
+    !chart.includes("period-toggle") && !chart.includes("periodChoiceHasEffect &&"),
   );
   check(
     "画面: 枠番別成績の注記にも使用開始日を入れる",
@@ -181,7 +185,7 @@ export async function section19(ctx) {
         "periodSinceGeneration",
         "racePreGenerationNote",
         "drillAsOfRaceNote",
-        "highlightNote",
+        "rowClickNote",
       ].every((k) => typeof motor[k] === "string" && motor[k].length > 0),
     );
   }

@@ -43,7 +43,7 @@ function applyFilter(rows, method, args) {
   }
 }
 
-function chain(table, rows, write) {
+function chain(table, rows, write, count = null) {
   const s = scene();
   const q = new Proxy(
     {},
@@ -51,9 +51,12 @@ function chain(table, rows, write) {
       get(_, prop) {
         if (prop === "then") {
           return (ok, ng) => {
+            // select(…, { count, head: true }) は PostgREST と同じに、件数だけを返し行は返さない
             const out = s.fail.has(table)
               ? { data: null, error: { message: `fake ${table} read failed`, code: "FAKE" } }
-              : { data: write ?? rows, error: null };
+              : count
+                ? { data: count.head ? null : (write ?? rows), count: rows.length, error: null }
+                : { data: write ?? rows, error: null };
             return Promise.resolve(out).then(ok, ng);
           };
         }
@@ -62,9 +65,10 @@ function chain(table, rows, write) {
           s.queries.push({ table, method: prop, args });
           if (prop === "upsert") {
             s.writes.push({ table, rows: args[0], options: args[1] });
-            return chain(table, rows, args[0]);
+            return chain(table, rows, args[0], count);
           }
-          return chain(table, applyFilter(rows, prop, args), write);
+          const nextCount = prop === "select" && args[1]?.count ? { head: args[1].head === true } : count;
+          return chain(table, applyFilter(rows, prop, args), write, nextCount);
         };
       },
     },

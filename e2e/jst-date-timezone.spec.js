@@ -49,7 +49,7 @@ for (const timezoneId of ["UTC", "America/Los_Angeles"]) {
     }) => {
       // /races/:date の h1・title・パンくずは URL の日付を formatDate で出す。端末が JST より西だと前日になっていた
       await page.goto("/races/2026-09-18");
-      await expect(page).toHaveTitle(/^2026年9月18日\(金\)のAI予想データ/);
+      await expect(page).toHaveTitle(/^2026年9月18日\(金\)の競艇結果・配当/);
       await expect(
         page.locator("h1", { hasText: "2026年9月18日(金)" }),
       ).toBeVisible();

@@ -3,7 +3,6 @@
  * RaceBeforeInfoTab.jsx から移しただけ（出力は変えない）。
  */
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import TermHintButton from "./TermHintButton";
@@ -79,53 +78,10 @@ function TableHead({ sortedPlayers }) {
   );
 }
 
-// 行の名の下の札（意味づけ 2026-11-26、承認のモック）。色を付けない理由を行ごとに言う。
-// fact: 良し悪しの無い事実。bestOnly: 1位の金枠だけで、上位・下位で1着に差が出るとは確かめられていない
-// （展示ST・直線。stat-findings.md 10行・27行で、上位・下位の効き目は確かめられていない）
-const ROW_NOTE = {
-  exhibitionCourse: "fact",
-  exSt: "bestOnly",
-  oriStraight: "bestOnly",
-  todayWeight: "fact",
-  tilt: "fact",
-  adjustmentWeight: "fact",
-  partsChanged: "fact",
-};
-
-function RowNote({ rowKey }) {
-  const { t } = useTranslation();
-  const note = ROW_NOTE[rowKey];
-  if (!note) return null;
-  return (
-    <span className="drt-row-note" data-note={note}>
-      {t(note === "fact" ? "beforeInfo.rowNoteFact" : "beforeInfo.rowNoteBestOnly")}
-    </span>
-  );
-}
-
-// 6艇の上位2・下位2の印（意味づけ 2026-11-26、型2）。色だけに頼らず ▲▼ と言葉を添える。
-// 字は CSS の ::after（data-mark）で出し、セルの文字（値）には混ぜない（値を読む既存の試験・コピーを崩さない）
-function TierMark({ tier }) {
-  const { t } = useTranslation();
-  if (!tier) return null;
-  return (
-    <span
-      className="drt-tier-mark"
-      data-mark={t(tier === "top" ? "beforeInfo.tierTop" : "beforeInfo.tierBottom")}
-    />
-  );
-}
-
-function TierLegend({ rows }) {
-  const { t } = useTranslation();
-  if (!rows.some((row) => row.tiers?.size > 0)) return null;
-  return (
-    <p className="rbi-note" data-testid="rbi-tier-legend">
-      {t("beforeInfo.tierLegendRows")}
-    </p>
-  );
-}
-
+// 行の名の下の札（事実のみ・1位だけ）は外した（plan.md §14、オーナー 2026-11-28: 説明は「?」の中へ）。
+// 金枠の意味と、上位・下位で1着に差が出るかを確かめたかどうかは、各行の termHints（TermHintButton）に書く。
+// 6艇の上位2・下位2の印（緑▲速い・赤▼遅い）と凡例は外した（plan.md §14、オーナー 2026-11-28 案A: 値だけ。
+// 差の大きさは表の下の「6艇の位置」の図で見る。row.tiers はその図に出す行を選ぶのにだけ使う）
 function TableRow({ row, sortedPlayers, deepLink, onLinkClick }) {
   return (
     <tr>
@@ -135,15 +91,13 @@ function TableRow({ row, sortedPlayers, deepLink, onLinkClick }) {
         ) : (
           <PlainLabel row={row} deepLink={deepLink} onLinkClick={onLinkClick} />
         )}
-        <RowNote rowKey={row.key} />
       </td>
       {sortedPlayers.map((p) => (
         <td
           key={p.number}
-          className={`${cellClass(p.number, row.best)} ${row.cellClass?.(p) ?? ""}${row.tiers?.has(p.number) ? ` drt-tier-${row.tiers.get(p.number)}` : ""}`}
+          className={`${cellClass(p.number, row.best)} ${row.cellClass?.(p) ?? ""}`}
         >
           {row.render(p)}
-          <TierMark tier={row.tiers?.get(p.number)} />
         </td>
       ))}
     </tr>
@@ -194,7 +148,6 @@ export default function RaceBeforeInfoTabTable({
           .filter((row) => row.tiers?.size > 0)
           .map((row) => ({ key: row.key, label: row.shortLabel ?? row.label, values: row.values }))}
       />
-      <TierLegend rows={rows} />
     </div>
   );
 }

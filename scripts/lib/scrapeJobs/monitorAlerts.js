@@ -203,7 +203,11 @@ export function evaluateJobStates(jobStates, now, registry = SCRAPE_JOBS) {
     if (!def) continue;
     // 監視・保守のジョブは mode のゲートを掛けない（常に有効）。それ以外は shadow・live のみ
     const active = def.kind === "monitor" || isActiveMode(row.mode);
-    if (!active) continue;
+    if (!active) {
+      // ジョブが自分で off にした印（last_report.selfStopped）があれば、off でもその知らせ（last_report.alerts）を出す（段1の過去分。ADR-0101 の追記 2026-11-29）
+      if (row.last_report?.selfStopped) alerts.push(...jobReportAlerts(row, now));
+      continue;
+    }
     alerts.push(
       ...failureAlerts(row, def),
       ...livenessAlerts(row, def, now),

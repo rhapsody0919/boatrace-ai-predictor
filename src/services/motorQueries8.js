@@ -4,6 +4,7 @@ import { supabase } from "./supabaseClient";
 import { findBoatColumnIndex, getRacesForVenueSince } from "./motorQueries.js";
 import { chunkArray, fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
 import { motorGenerationStartAsOf } from "../utils/motorGeneration";
+import { isFinalStage } from "../pure/raceStageConfig.js";
 
 // 1回に in() するレースの数。1レースに6艇なので 150×6=900 行で PostgREST の1000行に届かない
 const RACE_CHUNK = 150;
@@ -30,7 +31,7 @@ async function fetchEntries(raceIds, motorNumbers) {
     chunkArray(raceIds, RACE_CHUNK).map((chunk) =>
       supabase
         .from("race_entries")
-        .select("race_id, boat_number, motor_number, motor_2rate, motor_3rate, player_name")
+        .select("race_id, boat_number, motor_number, motor_2rate, motor_3rate, player_name, grade")
         .in("race_id", chunk)
         .in("motor_number", motorNumbers)
         .order("race_id")
@@ -78,13 +79,13 @@ async function fetchMeets(venueCode, from, to) {
  * @param {number} venueCode
  * @param {number[]} motorNumbers
  * @param {string} raceId YYYY-MM-DD-VV-RR（このレースより前の走だけを数える）
- * 走には乗った選手（racerName）と着順（finish。結果が無い・着が付かなければ null）も付ける。meets は会場の節（吹き出し用）
- * @returns {Promise<{generationStart: string|null, meets: Array<{start:string,end:string,days:number|null,grade:string|null,title:string|null}>, runsByMotor: Object<string, Array<{raceId:string,date:string,motor2Rate:number|null,motor3Rate:number|null,exhibitionTime:number|null,exhibitionDiff:number|null,racerName:string|null,finish:number|null,finishMark:string|null}>>}>}
+ * 走には乗った選手（racerName）とそのレース時点の級（racerGrade）と着順（finish。結果が無い・着が付かなければ null）も付ける。meets は会場の節（吹き出し用）
+ * @returns {Promise<{generationStart: string|null, meets: Array<{start:string,end:string,days:number|null,grade:string|null,title:string|null}>, runsByMotor: Object<string, Array<{raceId:string,date:string,motor2Rate:number|null,motor3Rate:number|null,exhibitionTime:number|null,exhibitionDiff:number|null,racerName:string|null,racerGrade:string|null,finish:number|null,finishMark:string|null,isFinal:boolean}>>}>}
  *   generationStart が null なら世代が分からない（推移を描かない）
  */
 export function getMotorGenerationRuns(venueCode, motorNumbers, raceId) {
   const motors = [...new Set(motorNumbers.filter((n) => Number.isInteger(n)))].sort((a, b) => a - b);
-  return withCache(`motor-generation-runs-v4-${venueCode}-${motors.join("_")}-${raceId}`, async () => {
+  return withCache(`motor-generation-runs-v6-${venueCode}-${motors.join("_")}-${raceId}`, async () => {
     const generationStart = await generationStartAsOf(venueCode, raceId);
     const runsByMotor = Object.fromEntries(motors.map((n) => [n, []]));
     if (generationStart === null || motors.length === 0) return { generationStart, meets: [], runsByMotor };
@@ -96,12 +97,15 @@ export function getMotorGenerationRuns(venueCode, motorNumbers, raceId) {
     const dateById = new Map(races.map((r) => [r.race_id, r.race_date]));
     const entries = await fetchEntries(races.map((r) => r.race_id), motors);
     const runIds = [...new Set(entries.map((e) => e.race_id))];
-    const [exhibition, results, marks] = await Promise.all([
+    const [exhibition, results, marks, stages] = await Promise.all([
       fetchAllByIn("exhibition_data", "race_id, boat_number, exhibition_time", "race_id", runIds),
       fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6", "race_id", runIds),
       // 着順が付かない走の公式の記号（F・L・欠・転 等）。着順より先に見る（BOA-576: F でも rank に入ることがある）
       fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", runIds),
+      // 優勝戦か（節の点の優出・優勝の印、時系列の振り分け F-044）。判定はモーターの優勝の履歴（motorQueries3）と同じ isFinalStage
+      fetchAllByIn("race_conditions", "race_id, race_stage", "race_id", runIds),
     ]);
+    const finalIds = new Set(stages.filter((c) => isFinalStage(c.race_stage)).map((c) => c.race_id));
     const markByKey = new Map(marks.filter((m) => m.finish_mark).map((m) => [`${m.race_id}-${m.boat_number}`, m.finish_mark]));
     const resultById = new Map(results.map((r) => [r.race_id, r]));
     const exByKey = new Map(exhibition.map((x) => [`${x.race_id}-${x.boat_number}`, x.exhibition_time]));
@@ -118,8 +122,11 @@ export function getMotorGenerationRuns(venueCode, motorNumbers, raceId) {
           exhibitionTime: exByKey.get(`${e.race_id}-${e.boat_number}`) ?? null,
           exhibitionDiff: exDiffByKey.get(`${e.race_id}-${e.boat_number}`) ?? null,
           racerName: e.player_name ?? null,
+          // そのレース時点の級（A1〜B2）。吹き出しで使用者の腕の目安に添える（時系列の振り分け F-049）
+          racerGrade: e.grade ?? null,
           finish: findBoatColumnIndex(resultById.get(e.race_id), "rank", e.boat_number),
           finishMark: markByKey.get(`${e.race_id}-${e.boat_number}`) ?? null,
+          isFinal: finalIds.has(e.race_id),
         }),
       );
     return { generationStart, meets, runsByMotor };

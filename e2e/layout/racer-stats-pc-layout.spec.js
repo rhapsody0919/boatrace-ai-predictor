@@ -13,10 +13,38 @@ const box = (page, selector) =>
 const VENUE = ".racer-vc-pair > .racer-technique-profile";
 const COURSE = ".racer-vc-pair-side > .racer-technique-profile:first-child";
 
+// 上の段（今日の出走・今節の段・会場別の表など）は遅れて届いて高さが変わる。測る途中で並びが動くと、
+// 左右の上端や枠番別と決まり手の間が一時的に食い違う（CI の layout-wide で揺れて #3873〜#3875 を止めた）。
+// 測る前に、会場別の上端・枠番別の下端・決まり手の上端が 300ms おきの4回で動かなくなるまで待つ
+// （測る値の許しは変えない。前半の racer-profile-pc-layout.spec.js の #3866 と同じ形）
+async function waitLayoutSettled(page) {
+  const snap = () =>
+    page.evaluate(
+      ([venue, course]) =>
+        [venue, course, `${course.replace(":first-child", "")}:nth-child(2)`]
+          .map((s) => document.querySelector(s)?.getBoundingClientRect())
+          .map((r) => (r ? `${r.top}|${r.bottom}` : "-"))
+          .join(","),
+      [VENUE, COURSE],
+    );
+  const seen = [];
+  await expect
+    .poll(
+      async () => {
+        seen.push(await snap());
+        const last = seen.slice(-4);
+        return last.length === 4 && last.every((t) => t === last[0]);
+      },
+      { timeout: 20000, intervals: [300] },
+    )
+    .toBe(true);
+}
+
 async function openRacer(page) {
   await page.goto("/racer/4320", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".racer-cond-stats")).toBeVisible({ timeout: 30000 });
   await expect(page.locator(VENUE)).toBeVisible({ timeout: 30000 });
+  await waitLayoutSettled(page);
 }
 
 test.describe("レイアウト: 選手ページの PC の並び（後半）", () => {

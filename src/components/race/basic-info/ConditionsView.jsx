@@ -3,8 +3,8 @@ import InlineFetchError from "../../InlineFetchError";
 import { buildConditionRows } from "../../../pure/basicInfoStats.js";
 import { ownMetricLabel } from "./format";
 import ConditionsTable from "./ConditionsTable";
-import ConditionsHowToRead from "./ConditionsHowToRead";
 import PeriodBox from "./PeriodBox";
+import TermHintButton from "../TermHintButton";
 
 // n=0 の行は畳む（BOA-432）。B級中心の選手では
 // 「SG・G1 — (n=0)」が毎回並ぶだけで読む値が無い
@@ -42,13 +42,15 @@ function ConditionsFStNote({ condRows }) {
       ? "—"
       : row.avgSt.toFixed(2);
   return (
-    <p className="rbit-conditions-caveat">
+    <p className="rbit-conditions-caveat is-value">
       {t("basicInfo.conditionsFStNote", {
         holding: fmt(holding),
         holdingN: holding?.avgStN ?? 0,
         clean: fmt(clean),
         cleanN: clean?.avgStN ?? 0,
       })}
+      {/* 「STで見るのが本筋」の理由は「?」へ（plan.md §14、オーナー 2026-11-30、G1 束6） */}
+      <TermHintButton termKey="basicInfoConditionsFSt" />
     </p>
   );
 }
@@ -131,17 +133,27 @@ export default function ConditionsView({
             : "basicInfo.conditionsNote",
           { metric: ownMetricLabel(t, metric) },
         )}
+        {/* 一致しない理由（集計の方法・範囲の違い）は「?」へ（plan.md §14、G1 束6） */}
+        <TermHintButton
+          termKey={
+            needsOwnAggregation
+              ? "basicInfoConditionsNoteFiltered"
+              : "basicInfoConditionsNote"
+          }
+        />
       </p>
       <ConditionsTable condRows={condRows} metric={metric} />
       {/* A: この表は全コース込み。今日の枠と母集団が違う。
           実例（2026-09-25 桐生1R）: 4号艇の選手は過去2年183走中
           5・6枠が178走で全国1着率0.5%、6号艇の選手は枠がほぼ均等で
           13.9%。素直に読むと今日の枠と逆方向に評価してしまう */}
-      <p className="rbit-conditions-caveat">
+      <p className="rbit-conditions-caveat is-value">
         {t("basicInfo.conditionsCourseCaveat", {
           boat,
           n: records.filter((r) => r.boatNumber === boat).length,
         })}
+        {/* 画面は「全コース込み」と今日の枠での走数だけ。読み方と「枠別情報」への案内は「?」へ（G1 束6） */}
+        <TermHintButton termKey="basicInfoConditionsCourse" />
       </p>
       {metric !== "avgSt" && <ConditionsFStNote condRows={condRows} />}
       <ConditionsAllZeroHint
@@ -151,7 +163,6 @@ export default function ConditionsView({
         metric={metric}
         onSelectTop3={onSelectTop3}
       />
-      <ConditionsHowToRead condRows={condRows} />
       {/* 取得失敗を「前期のデータが無い」に化けさせない。
           095未適用（forbidden）のときは枠ごと出さないのが
           正しいので、ここでは出さない */}

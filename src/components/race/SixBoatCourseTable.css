@@ -7,6 +7,8 @@
 .six-boat-course tbody tr { cursor: pointer; height: 64px; color: var(--text-primary); }
 .six-boat-course tbody th { font-weight: normal; }
 .six-boat-course small { display: block; font-size: var(--font-size-xs, 0.75rem); font-weight: normal; }
+/* 級は共通の札（RacerGradeBadge）。名前の下の行に置く（前の <small> の字と同じ並び） */
+.six-boat-course th .racer-grade-badge { display: flex; width: fit-content; margin-top: 2px; }
 .six-boat-course .is-muted .six-boat-course-rate,
 .six-boat-course .is-muted td > span[title] { color: var(--text-secondary); }
 .six-boat-course .six-boat-course-diff { color: inherit; }

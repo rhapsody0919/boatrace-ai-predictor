@@ -62,16 +62,6 @@
   color: var(--text-primary);
 }
 
-.digest-card__grade {
-  font-size: var(--font-size-2xs);
-  font-weight: 700;
-  padding: 0.1rem 0.35rem;
-  border-radius: 4px;
-  /* バッジは自前の固定背景を持つため、生パレット値でも安全（rules/component-reuse.md） */
-  background: var(--ryujin-navy-600);
-  color: var(--ryujin-gold-300);
-}
-
 .digest-card__boat {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);

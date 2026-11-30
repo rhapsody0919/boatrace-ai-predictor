@@ -1,0 +1,228 @@
+// 選手ページの「今節」の段（2026-11-30 オーナー承認のモック）。今日走る選手だけ、節の全員の得点率を高い順の棒で
+// 並べ、その選手の棒だけ色を付ける。準優の目安（slots 位の得点率）を破線、目安までの差を括弧で出す。
+// 棒は 375px で約5px になり1本ずつは押せないので、図全体をなぞると上の1行がその選手に変わる（指を離すと戻る）。
+// 取得は今日の出走（getRacerTodayRuns）→ 今節タブと同じ getMeetScoreboard。組み立ては src/pure/racerMeetStanding.js
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { getRacerTodayRuns } from "../../services/racerQueries6.js";
+import { getMeetScoreboard } from "../../services/meetQueries2.js";
+import { parseRaceId } from "../../pure/raceId.js";
+import { racerMeetStandingOf, barIndexAt, baseRaceIdOf } from "../../pure/racerMeetStanding.js";
+import { todayRunsMeetLabel } from "../../pure/racerTodayRuns.js";
+import { useLocalizedPath } from "../../hooks/useLocalizedPath";
+import { getTodayJST } from "../../utils/dateUtils";
+import InlineFetchError from "../InlineFetchError";
+import { getRacerRaceHistory } from "../../services/racerQueries2.js";
+import { aggregateRacerVenueBoatStats } from "../../utils/racerVenueBoatStats.js";
+import { pickContextRun, meetFinishes } from "../../pure/racerTodayContext.js";
+import RacerMeetFinishLine from "./RacerMeetFinishLine";
+import "./RacerMeetStanding.css";
+
+// 今節の前の日までの着順（P-05）。今日の出走のカードの「今節の着順」と同じ数え方（会場の走の履歴・meetFinishes）。
+// 失敗は段の全体を失敗にせず、着順の欄だけ "failed" にする。履歴は withCache（今日の出走のカードと同じ鍵）
+async function loadFinishes(racerId, runs) {
+  try {
+    const run = pickContextRun(runs);
+    const history = await getRacerRaceHistory(racerId);
+    const stats = aggregateRacerVenueBoatStats(history, Number(run.raceId.slice(11, 13)), null, null, null);
+    return meetFinishes(stats?.matchedRaces, run.raceId.slice(0, 10));
+  } catch (err) {
+    console.error("今節の着順の取得エラー:", err?.message ?? String(err));
+    return "failed";
+  }
+}
+
+// 2段で取る。今日の走が分かった時点で段の枠（高さを取った空の段）を出し、節の得点が届いたら中身を入れる。
+// 遅れて届く段が上から差し込まれると、目次で飛んだ先や読んでいる所が押し下がるため（#3831 の E2E）
+// 節の得点が取れない・空のときも、今節の着順（P-05）が取れていれば段を出す（着順だけの段）
+async function loadStanding(racerId, onRuns) {
+  const runs = await getRacerTodayRuns(racerId, getTodayJST());
+  onRuns(runs.length > 0);
+  if (runs.length === 0) return null;
+  const baseRaceId = baseRaceIdOf(runs);
+  const { venueCode } = parseRaceId(runs[0].raceId);
+  const [boardRes, finishes] = await Promise.all([
+    getMeetScoreboard(baseRaceId, venueCode).then((board) => ({ board }), (error) => ({ error })),
+    loadFinishes(racerId, runs),
+  ]);
+  const standing = boardRes.board ? racerMeetStandingOf(boardRes.board, racerId, baseRaceId) : null;
+  if (!standing && !boardRes.error && finishes === null) return null;
+  if (boardRes.error) console.error("今節の順位の取得エラー:", boardRes.error?.message ?? String(boardRes.error));
+  return {
+    ...(standing ?? {}),
+    hasStanding: Boolean(standing),
+    standingFailed: Boolean(boardRes.error),
+    meetLabel: todayRunsMeetLabel(runs),
+    finishes,
+    venueName: runs[0].venueName ?? null,
+    meetPath: boardRes.board?.meetStart ? `/venue/${venueCode}/meet/${boardRes.board.meetStart}` : null,
+  };
+}
+
+function useStanding(racerId) {
+  const [load, setLoad] = useState({ key: null });
+  const [reloadKey, setReloadKey] = useState(0);
+  const key = `${racerId}:${reloadKey}`;
+  useEffect(() => {
+    let cancelled = false;
+    const set = (v) => !cancelled && setLoad({ key, ...v });
+    loadStanding(racerId, (pending) => set({ pending }))
+      .then((data) => set({ data }))
+      .catch((err) => {
+        console.error("今節の順位の取得エラー:", err?.message ?? String(err));
+        set({ failed: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [racerId, key]);
+  return { load: load.key === key ? load : null, retry: () => setReloadKey((k) => k + 1) };
+}
+
+const fmt = (v) => v.toFixed(2);
+// 併催の G2 は準優が無く、節のページと同じく優勝戦の目安（6位）
+const goalName = (s) => (s.goal === "final" ? "優勝戦の目安" : "準優の目安");
+const goalShort = (s) => (s.goal === "final" ? "優勝戦" : "準優");
+const pct = (v, max) => `${Math.min(100, (v / max) * 100).toFixed(1)}%`;
+const centerOf = (i, n) => `calc(${i + 0.5} / ${n} * 100%)`;
+
+function Readout({ bar, isMe }) {
+  return (
+    <p className="racer-meet-standing__readout" aria-live="polite">
+      <b className={isMe ? "racer-meet-standing__me-text" : undefined}>
+        {bar.rank}位 <span translate="no">{bar.playerName}</span> {fmt(bar.rate)}
+      </b>
+      ・{bar.runs}走
+      <span>棒をなぞると、その選手の順位・名前・得点率に変わる</span>
+    </p>
+  );
+}
+
+function Plot({ s, active, setActive }) {
+  const n = s.bars.length;
+  const me = s.bars[s.meIndex];
+  const maxRuns = Math.max(...s.bars.map((b) => b.runs));
+  const pick = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setActive(barIndexAt((e.clientX - rect.left) / rect.width, n));
+  };
+  const onKey = (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setActive(Math.min(n - 1, Math.max(0, active + step)));
+  };
+  const borderPct = s.border === null ? null : pct(s.border, s.yMax);
+  // 線が同率で割れているときは、帯を同率の塊の手前で止め、塊は別の枠（どちらとも決めない）で囲む
+  const zoneEnd = s.tie ? s.tie.rank - 1 : s.slots;
+  const label = `順位の対象の${n}人の得点率を高い順に並べた棒。${me.playerName}は${me.rank}位の${fmt(me.rate)}` +
+    (s.border === null ? "" : `、${goalName(s)}は${s.slots}位の${fmt(s.border)}`);
+  return (
+    <div
+      className="racer-meet-standing__plot"
+      tabIndex={0}
+      role="img"
+      aria-label={label}
+      onPointerMove={pick}
+      onPointerDown={pick}
+      // 指は離した後も選んだ選手を残す（タップで確かめられるように）。マウスは図から出たら本人へ戻す
+      onPointerLeave={(e) => e.pointerType === "mouse" && setActive(s.meIndex)}
+      onKeyDown={onKey}
+      onBlur={() => setActive(s.meIndex)}
+    >
+      <div className="racer-meet-standing__zone" style={{ width: `calc(${zoneEnd} / ${n} * 100%)` }}>
+        <span>{s.prelimOver ? `予選 ${zoneEnd}位まで` : `${goalShort(s)} ${zoneEnd}人`}</span>
+      </div>
+      {s.tie && (
+        <div className="racer-meet-standing__tie" style={{ left: `calc(${zoneEnd} / ${n} * 100%)`, width: `calc(${s.tie.tied} / ${n} * 100%)` }} />
+      )}
+      {borderPct && !s.prelimOver && (
+        <div className="racer-meet-standing__line" style={{ bottom: borderPct }}>
+          <span>目安 {fmt(s.border)}</span>
+        </div>
+      )}
+      <div className="racer-meet-standing__cursor" style={{ left: centerOf(active, n) }} />
+      {borderPct && !s.prelimOver && s.gap > 0 && (
+        <div
+          className="racer-meet-standing__gap"
+          style={{ left: centerOf(s.meIndex, n), bottom: borderPct, height: `calc(${pct(me.rate, s.yMax)} - ${borderPct})` }}
+        >
+          <span>+{fmt(s.gap)}</span>
+        </div>
+      )}
+      <div className="racer-meet-standing__bars">
+        {s.bars.map((b, i) => (
+          <i
+            key={b.racerId}
+            className={i === s.meIndex ? "is-me" : b.runs < maxRuns ? "is-few" : undefined}
+            style={{ height: pct(b.rate, s.yMax) }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GapText({ s }) {
+  const P = (children) => <p className="racer-meet-standing__gap-text">{children}</p>;
+  if (s.prelimOver) return P("予選の順位（予選の終了時点）");
+  if (s.border === null) return P(`まだ走っていない選手がいるので、${goalName(s)}は出していない`);
+  const me = s.bars[s.meIndex];
+  const rest = s.remaining > 0 ? `・残りの予選 ${s.remaining}走` + (s.needed > 0 && !s.tie ? `（今の目安のままなら要る点 ${s.needed}）` : "") : "";
+  if (s.tie && me.rank === s.tie.rank) return P(`${s.slots}位の線で${s.tie.tied}人が同率（${s.tie.rank}位）。残る席は${s.tie.seats}${rest}`);
+  if (s.gap === 0) return P(`${goalName(s)}と同じ得点率${rest}`);
+  return P(<>{goalName(s)}より <b>{fmt(Math.abs(s.gap))}</b> {s.gap > 0 ? "上" : "下"}{rest}</>);
+}
+
+// 順位が出せない段（節の得点の取得の失敗・空）。今節の着順（P-05）が取れていればそれだけを出す
+function NoStanding({ load, retry }) {
+  const s = load.data;
+  const failed = load.failed || s?.standingFailed;
+  return (
+    <section className="racer-meet-standing" aria-label="今節">
+      {failed && <InlineFetchError message="今節の順位を取得できませんでした" onRetry={retry} />}
+      {s && <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} />}
+    </section>
+  );
+}
+
+/** @param {{racerId: string}} props */
+export default function RacerMeetStanding({ racerId }) {
+  const localize = useLocalizedPath();
+  const { load, retry } = useStanding(racerId);
+  const [activeFor, setActiveFor] = useState(null);
+  if (!load) return null;
+  if (load.pending) return <section className="racer-meet-standing" aria-label="今節" aria-busy="true" />;
+  const s = load.data;
+  if (load.failed || s?.standingFailed || (s && !s.hasStanding)) return <NoStanding load={load} retry={retry} />;
+  if (!s) return null;
+  const me = s.bars[s.meIndex];
+  const active = activeFor ?? s.meIndex;
+  return (
+    <section className="racer-meet-standing" aria-label="今節">
+      <h2 className="racer-meet-standing__title">今節{s.meetLabel && <small>{s.meetLabel}・{s.prelimOver ? "予選の終了時点" : "結果の出たレースまで"}</small>}</h2>
+      <p className="racer-meet-standing__rank">
+        <span className="racer-meet-standing__rank-n">{me.rank}</span>位
+        <small>/ {s.bars.length}人</small>
+        <small>（予選の得点率の順位）・得点率 {fmt(me.rate)}・{me.runs}走</small>
+      </p>
+      <GapText s={s} />
+      <Readout bar={s.bars[active]} isMe={active === s.meIndex} />
+      <Plot s={s} active={active} setActive={setActiveFor} />
+      <div className="racer-meet-standing__axis">
+        <span>1位</span>
+        <span style={{ left: centerOf(Math.min(s.slots, s.bars.length) - 1, s.bars.length) }}>{s.slots}位</span>
+        <span>{s.bars.length}位</span>
+      </div>
+      <p className="racer-meet-standing__legend">
+        棒の高さは得点率（0〜{s.yMax}）。得点率は予選の得点（1着10点・2着8点・3着6点・4着4点・5着2点・6着1点。ドリーム戦・特選は高い配点、F 等は減点）の合計 ÷ 走数。{s.tie && `破線の枠は${s.tie.rank}位で同率の${s.tie.tied}人（${s.slots}位までに残る席は${s.tie.seats}）。`}薄い棒は、ほかの選手より走った回数が少ない選手。{!s.prelimOver && `目安は${s.slots}位の得点率`}
+      </p>
+      <RacerMeetFinishLine finishes={s.finishes} venueName={s.venueName} />
+      {s.meetPath && (
+        <p className="racer-meet-standing__legend">
+          全員の順位は<Link to={localize(s.meetPath)}>節のページ</Link>に
+        </p>
+      )}
+    </section>
+  );
+}

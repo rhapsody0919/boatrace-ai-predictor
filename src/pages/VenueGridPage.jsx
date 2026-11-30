@@ -11,6 +11,7 @@ import Breadcrumb from "../components/Breadcrumb";
 import HomeAiIntro from "../components/HomeAiIntro";
 import { useFirstVisit } from "../hooks/useFirstVisit";
 import { VenueGrid } from "../components/race";
+import DateResultsList from "../components/race/DateResultsList";
 import { clearCache } from "../services/core.js";
 import { getRaces, getUpcomingSeries } from "../services/scheduleQueries.js";
 import DataFetchError from "../components/DataFetchError";
@@ -140,7 +141,7 @@ function useNextOpenDates() {
 // 過去日付用: getPredictionsを会場別にグループ化
 function usePastVenues(date) {
   const { races, loading, error } = useDatePredictions(date);
-  return { venuesData: groupRacesByVenue(races), loading, error };
+  return { races, venuesData: groupRacesByVenue(races), loading, error };
 }
 
 function TodayVenueGridPage() {
@@ -209,13 +210,15 @@ function TodayVenueGridPage() {
 
 // i18n-allow-start: 過去日付の一覧（/races/:date）は ja専用（TRANSLATED_PATHS 未登録）
 function PastVenueGridPage({ date }) {
-  const { venuesData, loading, error } = usePastVenues(date);
+  const { races, venuesData, loading, error } = usePastVenues(date);
   // /races/{today}のように「過去日付ビュー」経由で本日の日付が指定された場合も
   // 時刻比較を有効にする（無効のままだと本日の未終了レースが「全レース終了」と
   // 誤表示される）。真に過去の日付ではnullのまま（時刻比較不要）
   const nowHHMM = useNowHHMM(date === getTodayJST());
-  const title = `${formatDate(date)}のAI予想データ - 龍神レーダー`;
-  const description = `${formatDate(date)}のボートレースAI予想データと的中実績。各レース場の予想結果を確認できます。`;
+  // 「結果 昨日」「配当」等の検索の語を受ける（BOA-1723）。中身はページ下の全場の結果・配当の一覧。
+  // title・description は画面に出ないメタなので、会場ページと同じく例外1で検索の語を入れる
+  const title = `${formatDate(date)}の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー`;
+  const description = `${formatDate(date)}の競艇（ボートレース）全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`;
   const canonical = `https://www.boat-ai.jp/races/${date}`;
   useSocialMeta({ title, description, url: canonical });
 
@@ -260,12 +263,15 @@ function PastVenueGridPage({ date }) {
               </Link>
             </div>
           ) : (
-            <VenueGrid
-              venuesData={venuesData}
-              getVenueLink={(code) => `/races/${date}/${code}`}
-              nowHHMM={nowHHMM}
-              linkClosed={false}
-            />
+            <>
+              <VenueGrid
+                venuesData={venuesData}
+                getVenueLink={(code) => `/races/${date}/${code}`}
+                nowHHMM={nowHHMM}
+                linkClosed={false}
+              />
+              <DateResultsList races={races} date={date} />
+            </>
           )}
         </div>
       </div>

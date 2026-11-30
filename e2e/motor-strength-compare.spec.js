@@ -40,7 +40,11 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
     ).toHaveText("ベージュの地は、その列で一番の値です。");
     await expect(
       page.locator(".table-note", { hasText: "金枠の値は" }),
-    ).toBeVisible();
+    ).toHaveCount(0); // 金枠は外した（plan.md §14、オーナー 2026-11-28）
+    // 行を押す説明は金枠の文を除いて残す
+    await expect(
+      page.locator(".table-note", { hasText: "表の行をクリック" }),
+    ).toHaveText("💡 表の行をクリックするとそのモーターの節ごとの推移が見られます。");
     await page.locator(".motor-ranking-table tbody tr").first().click();
     await expect(page.locator(".motor-ranking-table")).toHaveCount(0);
     await expect(
@@ -74,7 +78,7 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
       await expect(page.locator(".motor-stat-rank1")).toHaveCount(0);
       await expect(
         page.locator(".table-note", { hasText: "金枠の値は" }),
-      ).toBeVisible();
+      ).toHaveCount(0); // 金枠は外した（plan.md §14、オーナー 2026-11-28）
       await expect(
         page.locator(".table-note", { hasText: "ベージュの地は" }),
       ).toHaveCount(0);
@@ -93,7 +97,8 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
     // 棒の列の見出しは、当日・過去とも「公式2連率（節時点）」（承認済みのモック。値に % が付くので、
     // 見出しに (%) を付けない）
     expect(heads[2]).toBe("機番");
-    expect(heads[3]).toBe("公式2連率（節時点）");
+    // 見出しの横に差と順位の読み方の「?」（plan.md §14、オーナー 2026-11-28）
+    expect(heads[3]).toBe("公式2連率（節時点）?");
     expect(heads[4]).toBe("会場内順位");
     // 当日扱いなら、期間の再計算の2連率・3連率はどちらも見出しに期間を書く（公式の値と読み違えない）
     const periodHeads = heads.filter((h) => /連率（(過去|直近)/.test(h));
@@ -111,18 +116,20 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
       "9位/60",
       "7位/60",
     ]);
-    // 最良（40.0、6号艇）の値ラベルだけに印
+    // 最大の値の金枠は外した（plan.md §14、オーナー 2026-11-28）。最良（40.0、6号艇）にも印を付けない
     expect(rows.map((r) => r.best)).toEqual([
       false,
       false,
       false,
       false,
       false,
-      true,
+      false,
     ]);
     // 取得日は当日扱いなら最新、過去扱いならレース日以前で最新（児島は 9/23 から中身が同じ）
-    await expect(page.locator(".motor-venue-rank-note")).toContainText(
-      /取得日 \d{4}\/\d{1,2}\/\d{1,2}）/,
+    // 日付は注でなく「?」の頭の「集計期間: …」に出す（案B、オーナー 2026-11-30）
+    await page.locator(".motor-venue-rank-note .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      /集計期間: \d{4}\/\d{1,2}\/\d{1,2} 取得/,
     );
     // 行全体の金の強調（期間の2連率の最大）は外した。最良は値ラベルだけで示す
     await expect(page.locator(".motor-ranking-row.best-motor")).toHaveCount(0);
@@ -148,9 +155,12 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
         }),
     );
     await page.goto(KOJIMA_7R);
-    await expect(page.locator(".motor-venue-rank-note")).toContainText(
-      "取得日 2026/9/27）",
-      { timeout: 30000 },
+    await expect(page.locator(".motor-venue-rank-note")).toBeVisible({
+      timeout: 30000,
+    });
+    await page.locator(".motor-venue-rank-note .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "集計期間: 2026/9/27 取得",
     );
     const ranks = await page
       .locator(".motor-venue-rank")
@@ -214,7 +224,7 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
     ).toHaveCount(0);
     await expect(
       page.locator(".table-note", { hasText: "金枠の値は" }),
-    ).toBeVisible();
+    ).toHaveCount(0); // 金枠は外した（plan.md §14、オーナー 2026-11-28）
     await expect(page.locator(".motor-venue-rank")).toHaveCount(0);
     await expect(
       page.locator(".motor-ranking-table thead th", {
@@ -250,13 +260,15 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
       timeout: 30000,
     });
     const { rows } = await readTable(page);
+    // 試験名は変異検査が名前で突き合わせるので残す。最大の値の金枠は外した（plan.md §14、オーナー 2026-11-28）ので、
+    // 1桁で同じに見える最大の2艇のどちらにも印を付けない
     expect(rows.map((r) => r.best)).toEqual([
       false,
       false,
       false,
       false,
-      true,
-      true,
+      false,
+      false,
     ]);
   });
 
@@ -305,12 +317,15 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
       await route.fulfill(response.fulfillOptions({ json: body }));
     });
     await page.goto(KOJIMA_7R);
-    await expect(page.locator(".motor-venue-rank-note")).toContainText(
-      "（2026/9/9 締め）",
-      { timeout: 30000 },
+    await expect(page.locator(".motor-venue-rank-note")).toBeVisible({
+      timeout: 30000,
+    });
+    await page.locator(".motor-venue-rank-note .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "集計期間: 2026/9/9 締め",
     );
-    await expect(page.locator(".motor-venue-rank-note")).not.toContainText(
-      "取得日",
+    await expect(page.locator(".term-hint__popover")).not.toContainText(
+      "取得",
     );
   });
 

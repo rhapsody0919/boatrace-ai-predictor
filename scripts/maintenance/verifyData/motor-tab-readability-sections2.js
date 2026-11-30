@@ -102,16 +102,15 @@ async function section6_4(ctx) {
   const linear = (c) =>
     c.curves.length > 0 && c.curves.every((d) => !/[CQ]/.test(d));
   check(
-    "展示タイムのグラフ（モータ情報・選手ページ）が0.2秒刻みの範囲と目盛りを使い、直線でつなぐ（描いた2つのグラフ）",
-    [
-      [ex, [6.8, 6.9, 6.75]],
-      [card.chart, [6.81, 6.9, 6.7]],
-    ].every(
-      ([c, times]) =>
-        c &&
-        c.yTicks.join("/") === exhibitionTicks(times).join("/") &&
-        linear(c),
-    ),
+    "展示タイムのグラフ（モータ情報）が0.2秒刻みの範囲と目盛りを使い、直線でつなぐ（描いたグラフ）",
+    ex && ex.yTicks.join("/") === exhibitionTicks([6.8, 6.9, 6.75]).join("/") && linear(ex),
+  );
+  // 選手ページは秒でなくレースの平均との差（P-16、オーナー 2026-11-27 承認）。差は −0.02・+0.02・−0.02
+  check(
+    "選手ページの展示タイムの図は、レースの平均との差を0.04秒ごとの目盛り（0 は「平均」）で描き、全部の点を1本の折れ線でつなぐ（描いたカード）",
+    card.chart?.yTicks.join("/") === "−0.04/平均/+0.04" &&
+      card.chart.dots === 3 &&
+      card.chart.linePoints === 3,
   );
 }
 
@@ -128,13 +127,12 @@ export async function section6(ctx) {
 async function section7_1(ctx) {
   const { check, drill, racerCardView: card, scenes, tJa } = ctx;
   const H = (key) => tJa(`analysis.motor.${key}`);
-  const slanted = (c) =>
-    c &&
-    c.xTicks.length === c.xTickTransforms.length &&
-    c.xTickTransforms.every((x) => x.startsWith("rotate(-35"));
+  // 選手ページは札を最初・真ん中・最後の3つに絞り、回さずに両端を図の中へ寄せる（P-16、オーナー 2026-11-27 承認）
   check(
-    "選手ページの展示タイムも、375pxでラベルを間引かない（描いたカードの横軸: 3点とも斜めに出す）",
-    card.chart?.xTicks.length === 3 && slanted(card.chart),
+    "選手ページの展示タイムの横の札は3つを回さずに出し、最初は左寄せ・最後は右寄せで図の中に収める（描いたカード）",
+    card.chart?.xTicks.length === 3 &&
+      card.chart.xTickTransforms.every((x) => x === "") &&
+      card.chart.xTickAnchors.join("/") === "start/middle/end",
   );
   const noRace = await scenes.drillScene({ selectedRace: null });
   check(
@@ -144,13 +142,22 @@ async function section7_1(ctx) {
   );
 }
 
+// 使用履歴のグラフ。見出しは「入れ替え後」のキーに替わる（A2）ので、新旧どちらの見出しでも探す
+const usageChartOf = (scene, H) =>
+  scene.charts[H("usageHistoryHeadingSinceChange")] ?? scene.charts[H("usageHistoryHeading")];
+
+// 横軸が節の初日（見本は全部 10/1）で、選手名・斜めの目盛りが無く、線は直線（path に C・Q が無い）
+const usageAxisIsMeetDate = (usage, names) =>
+  usage?.xTicks.length > 0 &&
+  usage.xTicks.every((x) => x === "10/1") &&
+  !usage.xTicks.some((x) => names.some((n) => x.includes(n))) &&
+  !usage.xTickTransforms.some((x) => x.startsWith("rotate(")) &&
+  usage.curves.length === 2 &&
+  usage.curves.every((d) => !/[CQ]/.test(d));
+
 async function section7_2(ctx) {
   const { check, racerCardView: card, scenes, tJa } = ctx;
   const H = (key) => tJa(`analysis.motor.${key}`);
-  const slanted = (c) =>
-    c &&
-    c.xTicks.length === c.xTickTransforms.length &&
-    c.xTickTransforms.every((x) => x.startsWith("rotate(-35"));
   // 8節（選手名は10字）。間引けば名前が欠け、曲線なら path に C が出る
   const names = Array.from(
     { length: 8 },
@@ -164,19 +171,17 @@ async function section7_2(ctx) {
       rate2: 30 + (i % 3) * 20,
     })),
   });
-  const usage = many.charts[H("usageHistoryHeading")];
   check(
-    "使用履歴のグラフは選手名を間引かず、直線でつなぐ（描いた8節のグラフ）",
-    usage?.xTicks.length === 8 &&
-      slanted(usage) &&
-      usage.curves.length === 2 &&
-      usage.curves.every((d) => !/[CQ]/.test(d)),
+    // 横軸は選手名を外し節の初日にした（凡例と重なった。オーナー 2026-11-30）。前は「8つの選手名を斜めに全部出す」を見ていた
+    "使用履歴のグラフの横軸は節の初日で選手名を出さず、斜めにせず、直線でつなぐ（描いた8節のグラフ）",
+    usageAxisIsMeetDate(usageChartOf(many, H), names),
   );
   const { single } = await ctx.racerCard();
   check(
-    "選手ページの展示タイムの横軸は、レース番号を全部の点に付けるか全部付けない（描いたカード）",
+    "選手ページの展示タイムの横の札は、1日1走でもレース番号を付ける（描いたカード）",
     card.chart?.xTicks.every((x) => / \d+R$/.test(x)) &&
-      single.chart?.xTicks.every((x) => !/R$/.test(x)),
+      single.chart?.xTicks.length === 2 &&
+      single.chart.xTicks.every((x) => / \d+R$/.test(x)),
   );
 }
 
@@ -186,12 +191,21 @@ async function section7_3(ctx) {
   const oneMeet = await scenes.drillScene({
     usageHistory: [scenes.drillState().usageHistory[0]],
   });
-  const chartNote = ` ${H("usageHistoryChartNote")}`;
+  // 長い注記は見出しの「?」へ移した（集計期間の案B、オーナー 2026-11-30）。前は「注記と向きの文が見出しの下にあり、
+  // 向きの文はグラフがあるときだけ」を見ていた。今は見出しの下に注記を出さず、1節（グラフ無し）でも見出しは出る
+  const hint = tJa("termHints.motorUsageHistory");
+  const heading = H("usageHistoryHeadingSinceChange");
   check(
-    "使用履歴のグラフの向きの説明は、グラフが出ているときだけ（描いた使用履歴: 2節は出す、1節は出さない）",
-    drill.notes.includes(`${H("usageHistoryNote")}${chartNote}`) &&
-      oneMeet.charts[H("usageHistoryHeading")] === null &&
-      oneMeet.notes.includes(H("usageHistoryNote")),
+    "使用履歴の読み方の長い注記を見出しの下に出さない（「?」の中。描いた使用履歴: 2節・1節）",
+    hint.includes("節（連続開催日）") &&
+      // グラフの向きの文（前は見出しの下）も「?」の中にある
+      hint.includes("左が古い") &&
+      drill.headings.includes(heading) &&
+      !drill.notes.some((n) => n.includes("節（連続開催日）")) &&
+      !drill.notes.includes(H("usageHistoryNote")) &&
+      oneMeet.charts[heading] === null &&
+      !oneMeet.notes.some((n) => n.includes("節（連続開催日）")) &&
+      !oneMeet.notes.includes(H("usageHistoryNote")),
   );
 }
 

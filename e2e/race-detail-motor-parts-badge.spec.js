@@ -24,7 +24,8 @@ async function mockParts(page, fail = false, firstRun = false) {
   });
   await page.route("**/rest/v1/race_entries*", async (route) => {
     const q = new URL(route.request().url()).searchParams;
-    if (q.get("select") === "boat_number,player_name,racer_id,motor_number,motor_2rate,motor_3rate") {
+    // 一覧の行の取得（fetchMotorEntryRows）。#3774 で選手の級（grade）を select に足した
+    if (q.get("select") === "boat_number,player_name,grade,racer_id,motor_number,motor_2rate,motor_3rate") {
       const response = await fetchRecorded(route);
       entries = await response.json();
       return route.fulfill(response.fulfillOptions());

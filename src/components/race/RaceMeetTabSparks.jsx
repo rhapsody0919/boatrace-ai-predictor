@@ -1,42 +1,30 @@
 /**
  * RaceMeetTab 詳細の、今節の走順に並べた小さな線（ST・展示）。数字の羅列だと8走ぶんの上下を
  * 頭の中で組み立てることになる（2026-09-27、ファン視点の議論）。
- * 判定文は出さず、形と基準線を見せて読み手に委ねる。
+ * 判定文は出さず、形と基準線と差の数字を見せて読み手に委ねる。
  * 線は共通の推移の図（basic-info/TrendChart）の1艇版で、横軸は上の6艇の推移（R-43）と同じ日付
  * （オーナー 2026-11-26「既に線がある部品を共通の図へ」）。基準（ST の通常の平均・展示のその日の会場平均）は破線で重ねる。
  */
-import { useId } from "react";
-import {
-  meetStVerdictTone,
-  MEET_ST_DIFF_THRESHOLD,
-} from "../../pure/basicInfoStats.js";
 import { trendScaleOf } from "../../pure/trendMetricScale.js";
 import { dayTicksOf, pointOf } from "./meetTrendPoints";
 import TrendChart from "./basic-info/TrendChart";
+import TermHintButton from "./TermHintButton";
 import "./basic-info/TrendChart.css";
 
-// 通常より早い＝緑、遅い＝赤（R2）。差の数字に −/+ が付く。
-// 小さな差・走数の少ないときは色を付けない（meetStVerdictTone）
+// 差の数字に −/+ が付く。緑・赤は付けない（0.02 の線は偶然の幅でない。plan.md §14、G1 束4）。
+// 「踏んでいる」等の文字も出さない（オーナー 2026-11-28）
+const signedDiff = (d) => {
+  const r = Math.round(d * 100) / 100;
+  return r < 0
+    ? `\u2212${Math.abs(r).toFixed(2)}`
+    : `${r > 0 ? "+" : ""}${r.toFixed(2)}`;
+};
+// 「差」の札を付ける（札が無いと直前の「通常 0.14」の幅や式に読める）。札ごと改行で割らない（visual-designer 11/28）
 function StVerdict({ m }) {
   const { t, st } = m;
   return (
-    <span
-      className={`rmt-verdict${
-        {
-          good: " ind-good",
-          bad: " ind-bad",
-        }[meetStVerdictTone(st.diff, st.meetN)] ?? ""
-      }`}
-    >
-      {st.diff <= -MEET_ST_DIFF_THRESHOLD
-        ? t("basicInfo.meetTrendStPush", {
-            diff: Math.abs(st.diff).toFixed(2),
-          })
-        : st.diff >= MEET_ST_DIFF_THRESHOLD
-          ? t("basicInfo.meetTrendStCareful", {
-              diff: st.diff.toFixed(2),
-            })
-          : t("basicInfo.meetTrendStFlat")}
+    <span style={{ whiteSpace: "nowrap" }} className="rmt-verdict">
+      {t("meetTab.sparkStDiff", { diff: signedDiff(st.diff) })}
     </span>
   );
 }
@@ -45,7 +33,11 @@ function StHead({ m }) {
   const { t, st } = m;
   return (
     <div className="rmt-spark-head">
-      <span className="rmt-spark-title">{t("meetTab.sparkStTitle")}</span>
+      <span className="rmt-spark-title">
+        {t("meetTab.sparkStTitle")}
+        {/* 読み方（破線・横軸・色の条件・点を押すと）は「?」の中（plan.md §14） */}
+        <TermHintButton termKey="meetSparks" />
+      </span>
       {st.diff !== null && (
         <span className="rmt-spark-base">
           {t("meetTab.sparkStMeta", {
@@ -75,49 +67,7 @@ function selectedSeries(m, trendKey) {
   );
 }
 
-// 値と基準がどちらもある走の続き（線と破線の間の面を作る単位）
-function gainSegments(sel, x, y, refOf) {
-  const segs = [[]];
-  sel.forEach((p, i) => {
-    const r = refOf(p);
-    if (p.value == null || r == null) segs.push([]);
-    else
-      segs[segs.length - 1].push({
-        x: x(i, sel.length),
-        yv: y(p.value),
-        yr: y(r),
-      });
-  });
-  return segs.filter((g) => g.length > 1);
-}
-
-// 破線より速い側（上）だけを薄く塗る（オーナー 2026-11-27「破線より速い側を薄く塗る」）。線と破線の間の面を、
-// 破線より上の範囲で切り抜く。基準より速い走の量が面で読める。上向き・下向きの判定ではない
-function GainFill({ sel, x, y, refOf }) {
-  const id = useId();
-  const segs = gainSegments(sel, x, y, refOf);
-  const pts = (arr) => arr.map((q) => `${q[0]},${q[1]}`).join(" ");
-  return segs.map((g, k) => {
-    const ref = g.map((q) => [q.x, q.yr]);
-    const clip = `${id}-gain-${k}`;
-    return (
-      <g key={clip}>
-        <clipPath id={clip}>
-          <polygon
-            points={pts([...ref, [g[g.length - 1].x, 0], [g[0].x, 0]])}
-          />
-        </clipPath>
-        <polygon
-          className="rmt-spark-gain"
-          clipPath={`url(#${clip})`}
-          points={pts([...g.map((q) => [q.x, q.yv]), ...ref.reverse()])}
-        />
-      </g>
-    );
-  });
-}
-
-// 基準の破線。refOf(点) が null の所で切る。何の線かの札は右端の札の列に置き（注記を読まずに分かるように）、
+// 基準の破線。refOf(点) が null の所で切る。速い側の塗りは付けない（§14「色は偶然の幅を超えた所だけ」、オーナー 2026-11-29）。何の線かの札は右端の札の列に置き（注記を読まずに分かるように）、
 // 前走の札と近いときは上下にずらす
 function RefLine({ sel, x, y, W, pad, refOf, refLabel }) {
   const runs = [[]];
@@ -135,7 +85,6 @@ function RefLine({ sel, x, y, W, pad, refOf, refLabel }) {
   const near = Math.abs(ry - ey) < 14;
   return (
     <g className="rmt-spark-refs">
-      <GainFill sel={sel} x={x} y={y} refOf={refOf} />
       {lines.map((pts) => (
         <polyline
           key={pts[0].join()}
@@ -208,7 +157,11 @@ function ExHead({ m }) {
   const { t, pre } = m;
   return (
     <div className="rmt-spark-head">
-      <span className="rmt-spark-title">{t("meetTab.sparkExTitle")}</span>
+      <span className="rmt-spark-title">
+        {t("meetTab.sparkExTitle")}
+        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く */}
+        <TermHintButton termKey="meetSparks" />
+      </span>
       {pre?.pretest_time !== null && pre?.pretest_time !== undefined && (
         <span className="rmt-spark-base">
           {pre.pretest_rank
@@ -245,12 +198,10 @@ function ExSpark({ m }) {
 }
 
 export default function RaceMeetTabSparks({ m }) {
-  const { t } = m;
   return (
     <div className="rmt-sparks">
       <StSpark m={m} />
       <ExSpark m={m} />
-      <p className="rmt-spark-note">{t("meetTab.sparkNote")}</p>
     </div>
   );
 }

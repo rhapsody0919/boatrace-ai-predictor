@@ -11,8 +11,7 @@
  * 1) xVideo        … data/analysis/x-posts/history.json の本日投稿状況
  * 2) racerNews     … 要確認リストの pending件数（DBの表 racer_news_pending＋移行期間の
  *                    data/analysis/racer-news-pending-review/pending.json を id で統合。DBが優先）
- * 3) growthSkills  … data/analysis/x-growth/ の最新レポート鮮度（note-growth は note.com/boatai の
- *                    noindex は 2026-11-01 に解除。11/11 まで出さない。2026-11-03 オーナー決定、docs/knowledge/note.md）
+ * 3) （欠番）growthSkills … 集客のレポートの鮮度。作る commands（/x-growth-report 等）を消したので外した（2026-11-30）
  * 4) contentIndex  … docs/design/content-ops-flow/spec.md C5
  * 5) qualityBacklog… docs/design/content-ops-flow/spec.md C6
  * 6) recentFlowA   … docs/design/content-ops-flow/spec.md A4（sns-hub の型・題材の選び方への素材提示）
@@ -137,34 +136,6 @@ async function checkRacerNewsPending() {
   };
 }
 
-async function latestReportAgeDays(dirRelPath) {
-  const dirAbsPath = path.join(REPO_ROOT, dirRelPath);
-  let entries;
-  try {
-    entries = await fs.readdir(dirAbsPath);
-  } catch {
-    return { latestDate: null, ageDays: null };
-  }
-  const dates = entries
-    .map((name) => name.match(/report-(\d{4}-\d{2}-\d{2})\.json/))
-    .filter(Boolean)
-    .map((m) => m[1]);
-  if (dates.length === 0) return { latestDate: null, ageDays: null };
-
-  const latestDate = dates.sort().at(-1);
-  const ageDays = Math.floor(
-    (Date.now() - new Date(latestDate).getTime()) / (1000 * 60 * 60 * 24),
-  );
-  return { latestDate, ageDays };
-}
-
-async function checkGrowthSkillsFreshness() {
-  // note-growth の鮮度はまだ出さない。noindex は 2026-11-01 に解除され、11/4 から毎日1本を出す。
-  // 1週間たつ 11/11 から data/analysis/note-growth を戻す（2026-11-03 オーナー決定、docs/knowledge/note.md）。
-  const xGrowth = await latestReportAgeDays("data/analysis/x-growth");
-  return { xGrowth };
-}
-
 async function checkSchemaSnapshot(now = new Date()) {
   try {
     const [snapshotText, ledger] = await Promise.all([
@@ -213,7 +184,6 @@ async function main() {
   const [
     xVideo,
     racerNews,
-    growthSkills,
     contentIndexCoverage,
     visualAssetAge,
     qualityBacklog,
@@ -228,7 +198,6 @@ async function main() {
   ] = await Promise.all([
     checkDailyPostStatus("data/analysis/x-posts/history.json"),
     checkRacerNewsPending(),
-    checkGrowthSkillsFreshness(),
     checkContentIndexCoverage(),
     checkVisualAssetAge(),
     checkQualityBacklog().catch((error) => ({
@@ -261,7 +230,6 @@ async function main() {
   const result = {
     xVideo,
     racerNews,
-    growthSkills,
     contentIndexCoverage: {
       invalidFiles: contentIndexCoverage.invalidFiles,
     },

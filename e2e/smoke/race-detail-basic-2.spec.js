@@ -3,7 +3,6 @@ import { test, expect } from "../fixtures.js";
 import { openFixedRaceBeforeStart } from "./helpers.js";
 
 test.describe("レースページ再設計（BOA-168）", () => {
-
   // 結果未確定レースだけに出るAI用コピーバナーは、320px幅で
   // 「コピーボタン + キャッチコピーバッジ」が横一列に収まらずページ全体を
   // 16pxはみ出させていた（AiCopyBanner.jsx）。上の確定済みレースのテストでは
@@ -95,32 +94,23 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(page.locator(".rbit-conditions-note")).toContainText(
       "条件ごとの1着率",
     );
-    // 「前期」は指標の列に混ぜず、算出期間つきの別枠で出す（単位が点のため）
-    await expect(page.locator(".rbit-period-heading")).toContainText(
-      /\d{4}\/\d{2}\/\d{2}〜\d{4}\/\d{2}\/\d{2}/,
+    // 箱は出走表の値（全国）と直近2年の優出・優勝だけ。前期の値は下の直近5期の表に任せ、
+    // 前期との差（偶然の幅を見ずに赤・緑を付けていた）は出さない（オーナー 2026-11-29 案A）。
+    // 出走表の勝率は期替わりで数え直されないので「今期」と呼ばず、バーを当地にしても全国のまま
+    // なので「全国」と書く（BOA-439 のファン評価）
+    await expect(page.locator(".rbit-period-heading")).toHaveText(
+      "出走表の値（全国）",
     );
-    await expect(page.locator(".rbit-period-heading")).not.toContainText(
-      /\d{4}-\d{2}-\d{2}/,
+    await expect(page.locator(".rbit-period-values")).toContainText(
+      /勝率 \d+\.\d{2}/,
     );
-    await expect(page.locator(".rbit-period-values")).toContainText("勝率");
-    // 前期の横に出走表の値（上のバーの既定と同じ公式値）と差を添える（BOA-439）。
-    // 平均STは出走表の値が無いので差を出さない。
-    // ファン評価で出た3点を固定する: 出走表の勝率は期替わりで数え直されないので
-    // 「今期」と呼ばない／バーを当地にしても全国のままなので「全国」と書く／
-    // 差の向きを「前期から」で示す。2連対率の差はポイント差なので pt
-    const periodDiffs = page.locator(".rbit-period-diff");
-    await expect(periodDiffs.first()).toHaveText(
-      /^（出走表・全国 \d+\.\d{2}、前期から[+−±]\d+\.\d{2}）$/,
+    await expect(page.locator(".rbit-period-values")).toContainText(
+      /2連対率 \d+\.\d%/,
     );
-    await expect(periodDiffs.nth(1)).toHaveText(
-      /^（出走表・全国 \d+\.\d%、前期から[+−±]\d+\.\dpt）$/,
-    );
+    await expect(page.locator(".rbit-period-diff")).toHaveCount(0);
     await expect(page.locator(".rbit-period-note")).toHaveCount(0);
-    // 前期の優出・優勝と、前期を含む直近2年（4期）の合計（BOA-326）。
+    // 前期を含む直近2年（4期）の合計（BOA-326）。
     // 範囲は期の定義から決まる（レース日の前期の終わり〜その2年前の5月）
-    const finals = page.locator(".rbit-period-finals");
-    await expect(finals).toContainText(/優出 \d+回/);
-    await expect(finals).toContainText(/優勝 \d+回/);
     await expect(page.locator(".rbit-period-recent")).toHaveText(
       /^直近2年（\d{4}\/(05|11)〜\d{4}\/(04|10)）優出 \d+回・優勝 \d+回$/,
     );
@@ -135,12 +125,13 @@ test.describe("レースページ再設計（BOA-168）", () => {
       /今日と同じ\d枠での出走は過去\d+走/,
     );
     // 初日・最終日は他行と母数の期間が違う（race_conditions は 2026-02 以降）。
-    // 波・F行と同じく、判定できた走数を注記に出す（BOA-499）
+    // 波・F行と同じく、判定できた走数を出す（BOA-499）。
+    // 文の注記から各行の「N走（M走中）」へ移した（G1 束6 ⑦、オーナー 2026-11-30）
     await expect(
-      page
-        .locator(".rbit-conditions-caveat")
-        .filter({ hasText: "母数が他の行と違います" }),
-    ).toContainText(/初日は\d+走/);
+      page.locator(".rbit-conditions-table tr", { hasText: "初日" }).locator(
+        ".rbit-conditions-n",
+      ),
+    ).toHaveText(/^⚠?\d+走（\d+走中）$/);
 
     // F持ち時・F無し時は勝率だけだと「Fを持っている方が走る」と読めるため、
     // 指標が勝率でも平均STを併記する（同レビュー指摘C）
@@ -148,31 +139,36 @@ test.describe("レースページ再設計（BOA-168）", () => {
       /F持ちの平均ST .+／Fなし/,
     );
 
-    // 毎回は要らない注記（最終日の構造差・母数が違う行）は折りたたむ。
-    // 開くまで本文は出ない（同レビュー指摘B）
-    // 閉じている <details> の中身はDOMには在るので、テキストではなく
-    // 表示状態で見る
-    const how = page.locator(".rbit-conditions-how");
-    await expect(how).toBeVisible();
-    await expect(how.locator("p").first()).toBeHidden();
-    await how.locator("summary").click();
-    await expect(how.locator("p").first()).toBeVisible();
-    await expect(how).toContainText("最終日は優勝戦を含み");
-    await expect(how).toContainText("母数が他の行と違います");
+    // 毎回は要らない注記（最終日の構造差・母数が違う行）は画面に出さない（同レビュー指摘B）。
+    // 折りたたみから「?」の中へ移した（plan.md §14、G1 束6 ⑦）。押すまで本文は出ない
+    const popover = page.locator(".term-hint__popover");
+    const finalDayHint = page
+      .locator(".rbit-conditions-table th", { hasText: "最終日" })
+      .locator(".term-hint__button");
+    await expect(popover).toHaveCount(0);
+    await finalDayHint.click();
+    await expect(popover).toContainText("最終日は優勝戦を含み");
+    await finalDayHint.click();
+    const baseHint = page
+      .locator(".rbit-conditions-group")
+      .locator(".term-hint__button");
+    await expect(popover).toHaveCount(0);
+    await baseHint.click();
+    await expect(popover).toContainText("判定できた走だけで数えています");
+    await baseHint.click();
+    await expect(popover).toHaveCount(0);
 
-    // 期が替わって3か月は差を出さない（ファン評価2周目）。出走表の勝率は期の区切りで
-    // 数え直されず、5月の値の大半は前期と同じ期間の成績のため
+    // 期が替わって3か月のレースも、差と「差を出さない理由」の注記は出さない（差そのものを外した）
     await page.goto("/race/2026-05-02-02-04");
     await page.locator(".race-tabs-btn", { hasText: "基本情報" }).click();
     await page.locator(".rbit-bar-row").nth(1).click();
     await page.locator(".rbit-expanded-tab", { hasText: "条件別" }).click();
-    await expect(page.locator(".rbit-period-diff").first()).toHaveText(
-      /^（出走表・全国 \d+\.\d{2}）$/,
+    await expect(page.locator(".rbit-period-heading")).toHaveText(
+      "出走表の値（全国）",
       { timeout: 25000 },
     );
-    await expect(page.locator(".rbit-period-note")).toContainText(
-      "2026/08/01以降のレースで出します",
-    );
+    await expect(page.locator(".rbit-period-diff")).toHaveCount(0);
+    await expect(page.locator(".rbit-period-note")).toHaveCount(0);
 
     // 英語の長い文言が375pxで枠からはみ出して切れない（ファン評価3周目。
     // 括弧を折り返し禁止にしていたときは右へ32pxはみ出していた）
@@ -181,11 +177,9 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await page.locator(".race-tabs-btn", { hasText: "Basic Info" }).click();
     await page.locator(".rbit-bar-row").first().click();
     await page.locator(".rbit-expanded-tab").nth(2).click();
-    await expect(page.locator(".rbit-period-diff").nth(1)).toBeVisible({
-      timeout: 25000,
-    });
     await expect(page.locator(".rbit-period-values")).toContainText(
       /Win rate \d+\.\d{2}/,
+      { timeout: 25000 },
     );
     await expect(page.locator(".rbit-period-values")).not.toContainText(
       "Win pts",
@@ -194,9 +188,11 @@ test.describe("レースページ再設計（BOA-168）", () => {
       const box = document
         .querySelector(".rbit-period")
         .getBoundingClientRect();
-      return [...document.querySelectorAll(".rbit-period-diff")].map(
-        (e) => e.getBoundingClientRect().right - box.right,
-      );
+      return [
+        ...document.querySelectorAll(
+          ".rbit-period-heading, .rbit-period-values > span, .rbit-period-recent",
+        ),
+      ].map((e) => e.getBoundingClientRect().right - box.right);
     });
     for (const px of overflow) expect(px).toBeLessThanOrEqual(0.5);
   });

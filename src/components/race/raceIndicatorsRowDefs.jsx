@@ -3,6 +3,7 @@
  * buildRowDefs が各 build*Rows を順に並べる
  */
 import { Link } from "react-router-dom";
+import { localVsNational } from "../../pure/localVsNational.js";
 import { EMPTY } from "../../pure/dataFormat.js";
 import {
   bestOfIndicator,
@@ -123,6 +124,17 @@ export function rowFromIndicator(t, data, id, key) {
   };
 }
 
+// 当地勝率の下の、本人の全国勝率との差（色なし、意味づけ）。勝率・2連率の「上位N割」は表には出さない（オーナー 2026-11-28）
+function localDiffText(t, p) {
+  const diff = localVsNational(p.localWinRate, p.winRate);
+  if (diff === null) return null;
+  return (
+    <span className="drt-sub drt-local-diff">
+      {t("dataTable.localVsNational", { diff: `${diff > 0 ? "+" : diff === 0 ? "±" : ""}${diff.toFixed(2)}` })}
+    </span>
+  );
+}
+
 export function buildBasicRatioRows(c) {
   const { t, players, gradeBadge } = c;
   const winRate = rowFromIndicator(
@@ -146,12 +158,13 @@ export function buildBasicRatioRows(c) {
   return [
     {
       ...winRate,
-      // 札（adornment: gradeBadge）: 級別と F・L の印
+      // 札（adornment: gradeBadge）: 級の札と F・L の印は使い手が渡す（データ出走表は RaceGradeAdornment）。
+      // 渡さない使い手（AI 用のコピー）は級を字で出す。行の定義は CSS を読む部品を import しない
+      // （verify-ai-copy-*.js が CSS の無い束で読む）
       render: (p) => (
         <span className="drt-value">
           <span className="drt-grade">
-            {p.grade}
-            {gradeBadge?.(p)}
+            {gradeBadge ? gradeBadge(p) : p.grade}
           </span>
           {winRate.text(p).text}
         </span>
@@ -164,7 +177,10 @@ export function buildBasicRatioRows(c) {
         return text === EMPTY ? (
           text
         ) : (
-          <span className="drt-value">{text}</span>
+          <span className="drt-value">
+            {text}
+            {p.showLocalDiff && localDiffText(t, p)}
+          </span>
         );
       },
     },
@@ -266,19 +282,18 @@ export function buildFormRow(c) {
         const row = formByBoat.get(p.number);
         if (!row || row.delta === null || row.delta === undefined)
           return ph("racerForm");
-        const up = row.delta > 0;
-        const flat = row.delta === 0;
+        // 90日前との差は符号つきの数字だけ。↑↓と緑・赤は偶然の幅を見ない判定なので出さない（plan.md §14、G1 束1）
+        // 符号は表示の桁に丸めた後の値で決める（-0.00 を出さない）。0 は当地の差（localDiffText）と同じ ±
+        const shown = formatIndicatorParts(
+          getIndicator("racer.form.winRateDelta90d"),
+          Math.abs(row.delta),
+        ).text;
+        const sign =
+          Number(shown) === 0 ? "±" : row.delta > 0 ? "+" : "-";
         return (
-          <span
-            className={`drt-value ${up ? "drt-up" : flat ? "" : "drt-down"}`}
-          >
-            {up ? "↑" : flat ? "→" : "↓"}
-            {
-              formatIndicatorParts(
-                getIndicator("racer.form.winRateDelta90d"),
-                Math.abs(row.delta),
-              ).text
-            }
+          <span className="drt-value">
+            {sign}
+            {shown}
           </span>
         );
       },

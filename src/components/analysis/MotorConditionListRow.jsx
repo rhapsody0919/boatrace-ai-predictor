@@ -4,11 +4,28 @@ import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import { formatPowerIndex, powerIndexTone } from "../../utils/smallSampleRate";
 import { motorRate3View } from "../../utils/motorFreshRate";
 import RateBar from "../common/RateBar";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
 import { POWER_INDEX_TONE_CLASS } from "./motorConditionView";
+import TermHintButton from "../race/TermHintButton";
+import { formatGenerationDate } from "../../utils/motorGeneration";
 
-export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
+// 差の字（小数1桁、負はマイナス記号）。丸めて 0 は ±0.0
+const signedGap = (d) => {
+  const v = Math.abs(d).toFixed(1);
+  return v === "0.0" ? "±0.0" : `${d < 0 ? "−" : "+"}${v}`;
+};
+
+export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
   const { t } = useTranslation();
+  // 入れ替え後で期間を切り詰めた（使用開始日から数えた）ときは「過去90日」と書かず、始まりの日を書く
+  // （ドリルダウンの要約と同じ。windows-inventory.md §9 Q1、オーナー 2026-11-29）
+  const period =
+    clippedByGeneration && generationStart
+      ? t("analysis.motor.periodSinceGenerationShort", {
+          date: formatGenerationDate(generationStart, { short: true }),
+        })
+      : t(periodDays === 30 ? "analysis.motor.period30" : "analysis.motor.period90");
   return (
     <thead>
       <tr>
@@ -29,6 +46,8 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               ? "analysis.motor.freshRate2Header"
               : "analysis.motor.officialRate2Header",
           )}
+          {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
+          <TermHintButton termKey="motorOfficialRate2Gap" />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
@@ -38,13 +57,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         {/* 期間で集計した2連率。公式2連率と並ぶので、見出しに期間を書く（ファン評価） */}
         {!officialMode && (
           <th>
-            {t("analysis.motor.rate2PeriodHeader", {
-              period: t(
-                periodDays === 30
-                  ? "analysis.motor.period30"
-                  : "analysis.motor.period90",
-              ),
-            })}
+            {t("analysis.motor.rate2PeriodHeader", { period })}
           </th>
         )}
         {/* 当日のレースの3連率も期間の再計算なので、2連率と同じく期間を書く。
@@ -52,13 +65,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         <th>
           {officialMode
             ? t("analysis.motor.rate3Header")
-            : t("analysis.motor.rate3PeriodHeader", {
-                period: t(
-                  periodDays === 30
-                    ? "analysis.motor.period30"
-                    : "analysis.motor.period90",
-                ),
-              })}
+            : t("analysis.motor.rate3PeriodHeader", { period })}
         </th>
         {hasPretest && (
           <th>{t("analysis.motor.pretestTimeHeader")}</th>
@@ -107,7 +114,8 @@ function MotorNumCell({ row, currentParts, partsBoat, setPartsBoat }) {
 
 function RateBarCell({ row, i, view, explainBoat, setExplainBoat }) {
   const { t } = useTranslation();
-  const { officialRates, officialRateMax, officialRateBestBoats, rateViews, rateLabel } = view;
+  const { officialRates, officialRateMax, officialRateGaps, rateViews, rateLabel } = view;
+  const gap = officialRateGaps?.get(row.boat_number);
   return (
     <>
       {/* 連対率は**小数1桁**で出す（BOA-474、2026-09-28）。
@@ -130,7 +138,7 @@ function RateBarCell({ row, i, view, explainBoat, setExplainBoat }) {
           // 線用の艇色（1号艇・2号艇はテーマで反転するトークン）。ダークモードで
           // 2号艇の黒い棒が紺の背景に溶けていた（ファン評価）
           fill={BOAT_LINE_COLORS[row.boat_number]}
-          best={officialRateBestBoats.has(row.boat_number)}
+          // 最大の値の金枠は付けない（6艇の最大は偶然の幅を超えたと言えない。差と順位は棒の下の字。plan.md §14、オーナー 2026-11-28）
           label={
             rateViews[i].kind === "own" ? (
               <>
@@ -162,6 +170,12 @@ function RateBarCell({ row, i, view, explainBoat, setExplainBoat }) {
             )
           }
         />
+        {/* 他の艇の平均との差と順位（plan.md §14、オーナー 2026-11-28。旧: ▲高い・▼低い）。色は付けない */}
+        {gap && (
+          <span className="motor-waku-n motor-rate-gap" data-rank={gap.rank}>
+            {t("analysis.motor.rateGap", { diff: signedGap(gap.diff), rank: gap.rank })}
+          </span>
+        )}
         {/* 入れ替えから90日以内の公式の値は、何走で出た数字かを添える（BOA-830） */}
         {rateViews[i].kind === "official" &&
           rateViews[i].priorRuns !== null && (
@@ -317,8 +331,11 @@ export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onF
           {row.boat_number}
         </span>
       </td>
-      <td translate="no">
-        {row.player_name?.replace(/\s+/g, "")}
+      {/* 選手名の下の行に、出走表の級（A1〜B2）の共通の札。名前の横に置くと列が広がり、横に送る表の
+          「‹」1回で左端に戻れなくなる（BOA-742）。名前は span に入れ、名前の照合（e2e）はそこだけを読む */}
+      <td>
+        <span translate="no">{row.player_name?.replace(/\s+/g, "")}</span>
+        <RacerGradeBadge grade={row.grade} />
       </td>
       <MotorNumCell row={row} currentParts={currentParts} partsBoat={partsBoat} setPartsBoat={setPartsBoat} />
       <RateBarCell row={row} i={i} view={view} explainBoat={explainBoat} setExplainBoat={setExplainBoat} />

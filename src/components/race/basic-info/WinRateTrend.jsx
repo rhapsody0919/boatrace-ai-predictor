@@ -4,6 +4,7 @@
  */
 import { useTranslation } from "react-i18next";
 import InlineFetchError from "../../InlineFetchError";
+import TermHintButton from "../TermHintButton.jsx";
 import WinRateStepChart from "./WinRateStepChart";
 import { winRateSteps } from "../../../pure/racerWinRateSteps.js";
 
@@ -72,6 +73,10 @@ export default function WinRateTrend({
           )}
           <p className="trc-note">
             {t("basicInfo.trend.winRateNote")}
+            <TermHintButton
+              termKey="basicTermWinRate"
+              period={t("basicInfo.trend.winRatePeriod")}
+            />
             {steps.pending &&
               t("basicInfo.trend.winRateNotYet", {
                 from: slash(steps.pending.calcFrom),

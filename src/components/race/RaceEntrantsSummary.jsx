@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import RacerLink from "./assist/RacerLink";
 import BoatBadge from "./BoatBadge";
+import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { entrantRowsOf } from "../../utils/raceEntrants";
 import { getRaceFrontTakingByRacer } from "../../services/racerQueries6.js";
 import "./RaceEntrantsSummary.css";
@@ -62,9 +63,10 @@ export default function RaceEntrantsSummary({ players, raceId = null }) {
           <RacerLink racerId={p.racerId} className="race-entrants__name">
             {p.name}
           </RacerLink>
+          {/* 級は共通の札（RacerGradeBadge）。入れ物の class は試験と bot の照合が見る */}
           {p.grade && (
             <span className="race-entrants__grade" translate="no">
-              {p.grade}
+              <RacerGradeBadge grade={p.grade} />
             </span>
           )}
           {p.racerId && inyaIds.has(`${raceId}:${p.racerId}`) && (

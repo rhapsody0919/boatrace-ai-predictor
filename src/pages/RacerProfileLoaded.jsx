@@ -10,13 +10,18 @@ import { RacerPageToc } from "../components/racer/RacerPageToc";
 import RacerFrontTaking from "../components/racer/RacerFrontTaking";
 import RacerSummaryBlock from "../components/racer/RacerSummaryBlock";
 import RacerTodayRuns from "../components/racer/RacerTodayRuns";
+import RacerMeetStanding from "../components/racer/RacerMeetStanding";
 import { Link } from "react-router-dom";
 import DataFetchError from "../components/DataFetchError";
 import InlineFetchError from "../components/InlineFetchError";
 
-function PeriodSection({ periodFailed, periodRows, onRetry, racerName }) {
+function PeriodSection({ periodFailed, periodRows, onRetry, racerName, courseBaseline }) {
   if (periodFailed) return <InlineFetchError onRetry={onRetry} />;
-  return periodRows && <RacerOfficialStats rows={periodRows} racerName={racerName} />;
+  return (
+    periodRows && (
+      <RacerOfficialStats rows={periodRows} racerName={racerName} courseBaseline={courseBaseline} />
+    )
+  );
 }
 
 // 取得が終わって失敗しなかったときの本体（元の RacerProfile の `!loading && !error` の中身）
@@ -65,12 +70,16 @@ export default function RacerProfileLoaded({
           />
         )}
       </div>
+      {/* 今日走る選手だけ、今節の全員の得点率の中の位置（2026-11-30 オーナー承認のモック）。取得が遅れて届くので、
+          上の帯・プロフィールの2列より下に置き、届いたときに上の並びを押し下げない（#3831 の E2E） */}
+      {data.profile && <RacerMeetStanding racerId={racerId} />}
       <div id="racer-official">
         <PeriodSection
           periodFailed={period.periodFailed}
           periodRows={period.periodRows}
           onRetry={period.retryPeriod}
           racerName={data.profile ? displayName : null}
+          courseBaseline={period.courseBaseline}
         />
       </div>
       <div id="racer-motor">
@@ -83,6 +92,8 @@ export default function RacerProfileLoaded({
         loading={statsLoading}
         todayVenueCode={todayVenueCode}
         onHistoryStateChange={onHistoryStateChange}
+        periodRows={period.periodRows}
+        grade={data.grade}
       />
       {/* ニュースが0件の選手（プロフィールがある）には節ごと出さない。プロフィールが無い選手のページは
           全体が空の状態なので、空の案内を残す（e2e/smoke/racers.spec.js が固定） */}

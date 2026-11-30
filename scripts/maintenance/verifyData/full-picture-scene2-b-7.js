@@ -214,8 +214,8 @@ function scene2() {
       cellsOf(4, "state").sashi,
       cellsOf(4, "screen_value").sashi,
     ],
-    [null, "national_default_distribution", "1/25"],
-    "決まり手の内訳が全国の既定（全期間の勝ち5未満）なら、画面に回数が出ても選手の値として出さない",
+    [null, "none", "-"],
+    "決まり手の内訳が全国の既定（全期間の勝ち5未満）なら、画面も回数を出さず「-」（G4 T-28 の後）で、選手の値として出さない",
   );
 }
 

@@ -1,21 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { computePopoverPosition } from "./termHintPosition.js";
+import TermHintPopoverBody from "./TermHintPopoverBody.jsx";
 import "./TermHintButton.css";
 
-// 広い画面では枠を広げる。220px 固定だと 1440px でも長い説明が縦に細長くなった（BOA-589）
-const popoverWidth = () => (window.innerWidth >= 1024 ? 320 : 220);
-const VIEWPORT_MARGIN = 8;
-// 下にこれだけの高さが無ければ、上に余裕があるとき上に開く
-const MIN_COMFORTABLE_HEIGHT = 320;
-
-// values: 説明文の差し込み（例: 平均ST（公式）の期間 {{from}}〜{{to}}、BOA-815）
-export default function TermHintButton({ termKey, values = undefined }) {
-  const { t, i18n } = useTranslation();
-  const [position, setPosition] = useState(null);
-  const buttonRef = useRef(null);
-  const popoverRef = useRef(null);
-
+// 外を押す・別の「?」へフォーカスが移る・Esc で閉じる
+function useCloseOnOutside(position, setPosition, buttonRef, popoverRef) {
   useEffect(() => {
     if (!position) return undefined;
     const handlePointerDown = (event) => {
@@ -27,13 +18,45 @@ export default function TermHintButton({ termKey, values = undefined }) {
       }
       setPosition(null);
     };
+    // Esc で閉じ、押した「?」へ戻す（キーボードで開いた人が閉じる手段が無かった）
+    const handleKeyDown = (event) => {
+      if (event.key !== "Escape") return;
+      setPosition(null);
+      buttonRef.current?.querySelector("button")?.focus();
+    };
+    // キーボードで別の「?」へ移ったら閉じる（mousedown だけだと2枚が重なった。visual-designer 11/30）
+    const handleFocusIn = (event) => handlePointerDown(event);
     document.addEventListener("mousedown", handlePointerDown);
-    return () => document.removeEventListener("mousedown", handlePointerDown);
-  }, [position]);
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("focusin", handleFocusIn);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("focusin", handleFocusIn);
+    };
+  }, [position, setPosition, buttonRef, popoverRef]);
+}
+
+// values: 説明文の差し込み（例: 平均ST（公式）の期間 {{from}}〜{{to}}、BOA-815）
+// period: 吹き出しの頭に「集計期間: …」の1行で出す日付の範囲・除いた物（訳した文字列。省けば出さない）
+export default function TermHintButton({
+  termKey,
+  values = undefined,
+  period = undefined,
+}) {
+  const { t, i18n } = useTranslation();
+  const [position, setPosition] = useState(null);
+  const buttonRef = useRef(null);
+  const popoverRef = useRef(null);
+  // 吹き出しの id。ボタンの aria-controls で結び、読み上げで開いた物が何かを伝える
+  const popoverId = useId();
+
+  useCloseOnOutside(position, setPosition, buttonRef, popoverRef);
 
   // 説明文は locales の termHints.* に4言語で置く（BOA-592）。キーが無い用語は ? を出さない
   const hintKey = `termHints.${termKey}`;
-  if (!i18n.exists(hintKey)) return null;
+  // i18n の初期化の外（検査の静的な描画で react-i18next の既定を使うとき）は exists が無いので、出さない
+  if (typeof i18n?.exists !== "function" || !i18n.exists(hintKey)) return null;
   const explanation = t(hintKey, values);
 
   const handleToggle = (event) => {
@@ -42,37 +65,11 @@ export default function TermHintButton({ termKey, values = undefined }) {
       setPosition(null);
       return;
     }
-    const rect = event.currentTarget.getBoundingClientRect();
-    const left = Math.min(
-      Math.max(rect.left, VIEWPORT_MARGIN),
-      window.innerWidth - popoverWidth() - VIEWPORT_MARGIN,
-    );
-    // 下に十分な余白が無ければ上に開く。長い説明（Fバッジの説明等）が画面下で
-    // 120px の枠に押し込められ、肝心の後半が読めなかった（BOA-440 ファン評価2周目）。
-    // 開いた側に収まらない分は中でスクロールさせる
-    // 画面下に固定のナビ（レース詳細の会場・R移動）があれば、その高さも空ける。ナビの裏に枠の下端が
-    // 重なり、本文の末尾が見えなかった（BOA-589 ファン評価2周目）
-    const bottomNav =
-      document.querySelector(".race-bottom-nav")?.getBoundingClientRect()
-        .height ?? 0;
-    const spaceBelow =
-      window.innerHeight - rect.bottom - 6 - VIEWPORT_MARGIN - bottomNav;
-    const spaceAbove = rect.top - 6 - VIEWPORT_MARGIN;
-    const openUp = spaceBelow < MIN_COMFORTABLE_HEIGHT && spaceAbove > spaceBelow;
+    // 表の列見出し・見出しの「?」は、説明している表や図が下にあるので、上に余裕があれば上へ開く
+    // （下へ開くと、読みたい1行目を覆った。visual-designer 11/30）
+    const preferUp = Boolean(event.currentTarget.closest("thead, h2, h3, h4"));
     setPosition(
-      openUp
-        ? {
-            bottom: window.innerHeight - rect.top + 6,
-            left,
-            width: popoverWidth(),
-            maxHeight: spaceAbove,
-          }
-        : {
-            top: rect.bottom + 6,
-            left,
-            width: popoverWidth(),
-            maxHeight: Math.max(spaceBelow, 120),
-          },
+      computePopoverPosition(event.currentTarget.getBoundingClientRect(), { preferUp }),
     );
   };
 
@@ -84,6 +81,9 @@ export default function TermHintButton({ termKey, values = undefined }) {
         onClick={handleToggle}
         aria-label={t("termHintLabel")}
         aria-expanded={Boolean(position)}
+        aria-controls={position ? popoverId : undefined}
+        // body の末尾に出す吹き出しは読み上げの順で「?」の次に来ないので、開いている間は説明として結ぶ
+        aria-describedby={position ? popoverId : undefined}
       >
         ?
       </button>
@@ -91,6 +91,10 @@ export default function TermHintButton({ termKey, values = undefined }) {
         createPortal(
           <span
             ref={popoverRef}
+            id={popoverId}
+            role="note"
+            // 長い説明をキーボードでスクロールできるように（Tab の順には入れない）
+            tabIndex={-1}
             className="term-hint__popover"
             style={{
               top: position.top,
@@ -100,7 +104,11 @@ export default function TermHintButton({ termKey, values = undefined }) {
               maxHeight: position.maxHeight,
             }}
           >
-            {explanation}
+            <TermHintPopoverBody
+              explanation={explanation}
+              period={period}
+              periodLabel={t("termHintPeriodLabel")}
+            />
           </span>,
           document.body,
         )}

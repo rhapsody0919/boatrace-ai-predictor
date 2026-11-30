@@ -65,7 +65,7 @@ export default function ExpandedPanel({
       </div>
 
       {expandedView === "trend" && (
-        <TrendView records={rawRecords} raceId={raceId} />
+        <TrendView records={rawRecords} raceId={raceId} boat={boat} />
       )}
       {expandedView === "venue" && (
         <VenueRankingView

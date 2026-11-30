@@ -81,7 +81,7 @@ Node 側  api → api/_lib → scripts/lib → scripts/lib/pure → src/pure
 | `scripts/` | `daily/`（毎日）・`analysis/`（分析）・`maintenance/`（直し・検査 `verify-*.js`、台帳 `verify-registry.json`）・`db/`・`sns/`・`ml/`・`lib/`（共通。Supabase は `scripts/lib/supabaseClient.js`） |
 | `e2e/` | Playwright（組の分け方は `e2e/shards.json`） |
 | `public/blog/`・`note-articles/` | 記事 |
-| `docs/` | `adr/`（決定）・`design/`（採用した設計）・`operation/`（運用）・`reference/`（参照）・`knowledge/`（知見）・`db-migration/`・`setup/`・`archive/`・`content-manifests/`（記事の索引）・`issues/`（調査の記録）・`proposal/`（提案）。根に新しい文書を置かない |
+| `docs/` | `adr/`（決定）・`design/`（採用した設計）・`operation/`（運用）・`reference/`（参照）・`knowledge/`（知見）・`db-migration/`・`setup/`・`archive/`・`content-manifests/`（記事の索引）・`issues/`（データ・DB の不具合の調査）・`proposal/`（提案・競合・点検）。根に新しい文書を置かない。repo は公開なので非公開の数字（実数を逆算できる倍率・目標値を含む）・他社の写しは入れず `~/.config/ryujin/private/<話題>/` をパスで指す |
 
 ## 落とし穴（機械にできない判断の線。破ると P1 以上）
 
@@ -93,7 +93,7 @@ Node 側  api → api/_lib → scripts/lib → scripts/lib/pure → src/pure
 - 断り: 予測を出す新しい UI には「結果を保証しない」（ja common.json の `disclaimer`）、新しい案内・多言語のページには「投票は日本国内に住む20歳以上だけ」を入れる（欠けは P0）
 - i18n: 言語の接頭辞は `src/config/languages.js` の `localizePath`・`parseLangFromPath` だけで付け外しし、ページ内の `<Link>` にも付ける。新しいページは ja 専用（`TRANSLATED_PATHS` に足さない。翻訳は票が言うときだけ、オーナー 2026-11-06）。選手名等の固有名詞に `translate="no"`
 - 見た目: 色・大きさは `src/styles/design-tokens.css` の変数。ページ背景に直接乗る文字は意味トークン（`--text-*`・`--surface-*`）、生の色（`--color-gray-*`）は自前の背景を持つ要素だけ（ダークで消える）。新しい CSS のクラス名はページ・部品に固有に
-- ヘルパーを書く前に `docs/reference/shared-logic-index.md`（`src/utils`・`src/services`・`scripts/lib` の索引）を引く。同じ関数の再実装の fix が26件あった
+- 書く前に引く: ヘルパーは `docs/reference/shared-logic-index.md`（同じ関数の再実装の fix が26件あった）、棚卸し・台帳は `docs/reference/inventory-index.md`（11/30 に同じ棚卸しの作り直しが2回）。あれば作らず行 ID でつなぐ。新しい棚卸しには頭か節の頭に `<!-- inventory: … -->` の印を付ける
 - 生成物（`docs/reference/display-coverage.md`・`shared-logic-index.md` 等）を PR に含めない。master へのマージの後に CI が作り直す
 
 ## PR の決まり

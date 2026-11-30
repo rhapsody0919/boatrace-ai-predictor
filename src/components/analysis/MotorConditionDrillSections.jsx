@@ -4,6 +4,8 @@ import RacerGradeBadge from "../racer/RacerGradeBadge";
 import TrendLineChart from "./TrendLineChart";
 import InlineFetchError from "../InlineFetchError";
 import { getTodayJST } from "../../utils/dateUtils";
+import { formatGenerationDate } from "../../utils/motorGeneration";
+import TermHintButton from "../race/TermHintButton";
 import { translatePartName } from "../race/raceIndicators";
 
 export function ChampionshipHistorySection({ championshipHistory }) {
@@ -124,19 +126,36 @@ export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, em
   );
 }
 
-export function UsageHistorySection({ usageHistory, usageHistoryChartData, emptyKey }) {
+// 集計期間は見出しの短い札（入れ替え後）、日付の範囲と読み方は「?」（plan.md §14 の案B、オーナー 2026-11-30）
+export function UsageHistorySection({ usageHistory, usageHistoryChartData, emptyKey, generationStart = null }) {
   const { t } = useTranslation();
+  // 節が無いとき（過去のレースでその時点より後の入れ替え日しか引けない等）は、期間の行を出さない
+  const period = generationStart && usageHistory?.length > 0
+    ? t("analysis.motor.usageHistoryPeriod", { date: formatGenerationDate(generationStart) })
+    : undefined;
   return (
     <>
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.usageHistoryHeading")}
-      </h3>
+      <div className="usage-history-head">
+        <h3 className="selected-motor-heading">
+          {t("analysis.motor.usageHistoryHeadingSinceChange")}
+        </h3>
+        <TermHintButton termKey="motorUsageHistory" period={period} />
+      </div>
       {usageHistoryChartData.length > 1 && (
         <TrendLineChart
           data={usageHistoryChartData}
           yAxisLabel={t("analysis.motor.yAxis")}
-          slantXLabels
           tooltipFormatter={(value) => `${value.toFixed(1)}%`}
+          // 横軸は節の初日（M/D）。最初の節（期間の始まり）の日付を間引かず、縦軸の「0」と接しないよう左を空ける。
+          // 吹き出しには選手名も出す（オーナー 2026-11-30。選手名の斜めの横軸が凡例と重なった）
+          xInterval="preserveStartEnd"
+          xPaddingLeft={20}
+          tooltipLabelFormatter={(date, payload) => {
+            const meet = payload?.[0]?.payload;
+            if (!meet?.player) return date;
+            const span = meet.lastDate && meet.lastDate !== date ? `${date}〜${meet.lastDate}` : date;
+            return `${span} ${meet.player}${meet.grade ? `（${meet.grade}）` : ""}`;
+          }}
           series={[
             {
               dataKey: "rate2",
@@ -194,12 +213,6 @@ export function UsageHistorySection({ usageHistory, usageHistoryChartData, empty
           {t(emptyKey("analysis.motor.usageHistoryEmpty"))}
         </div>
       )}
-      <p className="table-note">
-        {t("analysis.motor.usageHistoryNote")}
-        {/* グラフの向きの説明は、グラフが出ているとき（2節以上）だけ（BOA-557） */}
-        {usageHistoryChartData.length > 1 &&
-          ` ${t("analysis.motor.usageHistoryChartNote")}`}
-      </p>
     </>
   );
 }

@@ -25,6 +25,10 @@ const nfkc = (s) => (typeof s === "string" ? s.normalize("NFKC") : "");
  *   split:  選手のつながり（同じレースに出た選手を結ぶ）で2つの組に分け、seed のレースを含む組を primary にする。
  *           QC は12人だけがトライアル・順位決定・賞金女王決定に出る。CC は最終日の12Rが SG の優勝戦（11R はレディースCC）
  *   whole:  節の全レースを grade にする
+ * 種別（facts の series_kind、race_series.kind と同じ語）も同じ組で直す。月間スケジュールは2つを1つの節にまとめ、
+ * その節の kind（QC は g1・CC は sg）が全レースに当たるため（docs/design/data-gaps/plan.md §3.1）。値はグレードの小文字に合わせる
+ * （公式の画面の格は節の G1・SG だけで、G3・G2 は題の「Ｇ３ＱＣシリーズ」「Ｇ２レディースＣＣ」の字にだけ出る。2026-11-29 照合）。
+ * whole の seriesKind が null なら種別は直さず節のまま（唐津のバトルトーナメントは公式の格が一般。G1 は集計の数え方の補正）
  */
 export const SPECIAL_SERIES_RULES = Object.freeze([
   {
@@ -33,6 +37,8 @@ export const SPECIAL_SERIES_RULES = Object.freeze([
     kind: "split",
     primaryGrade: "G1",
     otherGrade: "G3",
+    primarySeriesKind: "g1",
+    otherSeriesKind: "g3",
     isSeed: (race) => nfkc(race.stage).includes("トライアル"),
   },
   {
@@ -41,6 +47,8 @@ export const SPECIAL_SERIES_RULES = Object.freeze([
     kind: "split",
     primaryGrade: "SG",
     otherGrade: "G2",
+    primarySeriesKind: "sg",
+    otherSeriesKind: "g2",
     isSeed: (race, ctx) =>
       race.race_number === 12 && race.race_id.startsWith(ctx.lastDay),
   },
@@ -53,6 +61,7 @@ export const SPECIAL_SERIES_RULES = Object.freeze([
       day.race_date <= "2024-10-14",
     kind: "whole",
     grade: "G1",
+    seriesKind: null,
   },
 ]);
 
@@ -186,10 +195,10 @@ export function splitByRacerLinks(races, isSeed) {
 }
 
 /**
- * 特別な節のレースごとのグレード（RPC の p_override_race_ids・p_override_grades）。
+ * 特別な節のレースごとのグレード（RPC の p_override_race_ids・p_override_grades）と種別（facts の書き手が読む。RPC には渡さない）。
  * @param {ReturnType<typeof specialSeriesGroups>} groups
  * @param {Array<{race_id: string, race_number: number, stage: string|null, racer_ids: number[]}>} races
- * @returns {{raceIds: string[], grades: string[], report: object[]}}
+ * @returns {{raceIds: string[], grades: string[], seriesKinds: string[], report: object[]}}
  */
 export function gradeOverridesOf(groups, races) {
   const byDay = new Map();
@@ -207,7 +216,7 @@ export function gradeOverridesOf(groups, races) {
       continue;
     }
     if (g.rule.kind === "whole") {
-      for (const r of groupRaces) out.set(r.race_id, g.rule.grade);
+      for (const r of groupRaces) out.set(r.race_id, [g.rule.grade, g.rule.seriesKind]);
       report.push({
         rule: g.rule.id,
         venueDays: g.venueDays,
@@ -228,10 +237,10 @@ export function gradeOverridesOf(groups, races) {
     }
     for (const r of groupRaces) {
       if (!split.judged.has(r.race_id)) continue;
-      out.set(
-        r.race_id,
-        split.primary.has(r.race_id) ? g.rule.primaryGrade : g.rule.otherGrade,
-      );
+      const primary = split.primary.has(r.race_id);
+      out.set(r.race_id, primary
+        ? [g.rule.primaryGrade, g.rule.primarySeriesKind]
+        : [g.rule.otherGrade, g.rule.otherSeriesKind]);
     }
     report.push({
       rule: g.rule.id,
@@ -243,7 +252,12 @@ export function gradeOverridesOf(groups, races) {
     });
   }
   const raceIds = [...out.keys()].sort();
-  return { raceIds, grades: raceIds.map((id) => out.get(id)), report };
+  return {
+    raceIds,
+    grades: raceIds.map((id) => out.get(id)[0]),
+    seriesKinds: raceIds.map((id) => out.get(id)[1]),
+    report,
+  };
 }
 
 /**

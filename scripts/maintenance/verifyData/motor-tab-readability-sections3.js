@@ -7,14 +7,14 @@ async function section4_1(ctx) {
   const { check, drill, list, racerCardView: card, tJa } = ctx;
   const H = (key) => tJa(`analysis.motor.${key}`);
   check(
-    "機力指数: 一覧・ドリルダウン・選手ページの3か所で powerIndexTone を使い、小標本では評価の言葉を出さない（描いた3か所）",
+    "機力指数: 一覧・ドリルダウンは powerIndexTone を使い小標本では評価の言葉を出さない。選手ページは言葉も色も付けない（plan.md §14、描いた3か所）",
     list.power[1].cls.split(" ").includes("is-small-sample") &&
       drill.summaryClass.split(" ").includes("is-small-sample") &&
       drill.summary.endsWith(H("powerIndexSmallSample")) &&
       ![H("powerIndexGood"), H("powerIndexBad")].some((w) =>
         drill.summary.includes(w),
       ) &&
-      card.indexClass.split(" ").includes("is-small-sample"),
+      card.indexClass === "racer-motor-status-index",
   );
   check(
     "グラフ: 縦軸のラベルを縦方向の中央に置き（375px で切れない）、展示タイムの目盛りは小数2桁にそろえる（描いたグラフ）",
@@ -121,8 +121,8 @@ async function section4_4(ctx) {
     );
   }
   check(
-    "選手ページ: 参考値の文言をレースページと同じ「— 走数が少ないため参考値」にそろえる（描いたカード）",
-    card.index.endsWith(" — 走数が少ないため参考値"),
+    "選手ページ: 機力指数は値・期間・走数と「?」だけで、良し悪しや参考値の言葉を付けない（plan.md §14、描いたカード）",
+    /^機力指数 0\.0（過去90日・4走の平均）\?$/.test(card.index) && !card.index.includes(" — "),
   );
 }
 
@@ -163,23 +163,27 @@ const sourceNoteSlots = (motor) =>
   motor.quotedLabel?.includes("{{label}}");
 
 // 出典注記の文言のうち、区切り・更新遅れの注記・使用履歴・展示タイムの見出し（後半）
-const sourceNoteTexts = (motor) =>
+const sourceNoteTexts = (motor, hints) =>
   typeof motor.quotedLabelSeparator === "string" &&
   typeof motor.officialSnapshotNote === "string" &&
-  /90/.test(motor.usageHistoryNote) &&
-  // 使用履歴の「-」（着順の付かない走）と「未」の意味・数え方を書く（BOA-549）
-  /「-」|"-"/.test(motor.usageHistoryNote) &&
+  // 使用履歴の期間は入れ替えから全部（オーナー 2026-11-29、windows-inventory.md §9 Q1）で、日付の範囲は「?」の期間の行
+  // （案B、オーナー 2026-11-30）。前は注記（usageHistoryNote）に /90/ があることを見ていた。期間の行が使用開始日を受け、90日と書かないことを見る
+  /\{\{date\}\}/.test(motor.usageHistoryPeriod) &&
+  !/90/.test(motor.usageHistoryPeriod) &&
+  !/90/.test(hints.motorUsageHistory) &&
+  // 使用履歴の「-」（着順の付かない走）と「未」の意味・数え方を書く（BOA-549。注記から「?」へ移した）
+  /「-」|"-"/.test(hints.motorUsageHistory) &&
   // 枠番別成績の展示タイムの列が、平均の値と推移の図だと分かる見出し（BOA-549）
   /平均|avg|平均|평균/i.test(motor.exhibitionTrendHeader);
 
 export async function section5b(ctx) {
   const { check, read } = ctx;
   for (const lang of ["ja", "en", "zh-TW", "ko"]) {
-    const motor = JSON.parse(read(`src/locales/${lang}/common.json`)).analysis
-      .motor;
+    const dict = JSON.parse(read(`src/locales/${lang}/common.json`));
+    const motor = dict.analysis.motor;
     check(
       `${lang}: 出典注記が {{venueCols}} を受け取り、見出し・区切り・更新遅れの注記・使用履歴の期間がある`,
-      sourceNoteSlots(motor) && sourceNoteTexts(motor),
+      sourceNoteSlots(motor) && sourceNoteTexts(motor, dict.termHints),
     );
   }
 }

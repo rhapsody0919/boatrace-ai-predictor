@@ -16,12 +16,6 @@ export const staticPages = [
     priority: "0.9",
   },
   {
-    loc: "/hit-races",
-    lastmodFrom: "raceData",
-    changefreq: "daily",
-    priority: "0.9",
-  },
-  {
     loc: "/about",
     changefreq: "monthly",
     priority: "0.8",
@@ -40,6 +34,12 @@ export const staticPages = [
     loc: "/updates",
     changefreq: "weekly",
     priority: "0.6",
+  },
+  {
+    // グランプリの特集（BOA-1724）。年なしの永続の URL に毎年積む
+    loc: "/grandprix",
+    changefreq: "weekly",
+    priority: "0.7",
   },
   {
     loc: "/privacy",

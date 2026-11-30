@@ -7,7 +7,8 @@
  *   (c) 再発防止: scripts/daily・scripts/lib と、日次で動く aggregate-racer-stats.js・保守用の update-venue-stats.js のコードが、旧フラグ is_no_race（全行 false で機能していない）を条件に使わない
  *       （コメントでの言及と、過去分の取り込みの書き込み kbResultsBackfillRows.js は除く）
  *   (d) 置き換えた集計（6本のクエリ）が、共通の条件 NOT_NO_RACE_FILTER を使う。本文の字は読まず、偽の DB で6本を直接実行と同じに回し、
- *       race_results への問い合わせの連なりが .or(NOT_NO_RACE_FILTER) を含むかで見る
+ *       結果を読む表（race_results か race_facts。facts は ADR-0113、レーン F で元を替える）への問い合わせの連なりが
+ *       どれも .or(NOT_NO_RACE_FILTER) を含むかで見る。どちらの表も問い合わせない集計は落とす
  *   (e) placedRanks: 返還艇（refund_boats）の位置は着順の艇なし（null）。完走した艇の着順は詰めない（BOA-579）
  *   (f) 選手のコース別2連対率・3連対率（aggregate-racer-stats.js）と会場×枠番の2連対率・3連対率
  *       （calculate-venue-grade-stats.js）が、refund_boats を読み、placedRanks を通して数える（BOA-579）。
@@ -97,12 +98,29 @@ check(
 // (d) 置き換えた6本を偽の DB で回し、race_results への問い合わせが共通の条件で不成立を外すかを見る（本文の字は読まない）。
 //     展示タイム・スタートの2本は、先に読む表が空だと race_results を問い合わせずに終わるので、直近の1行を置く
 const RECENT = getDateDaysAgo(10);
+const FACTS_READS = {
+  races: [{ race_id: `${RECENT}-11-01`, race_date: RECENT }],
+  race_facts: [
+    {
+      race_id: `${RECENT}-11-01`,
+      race_date: RECENT,
+      has_result: true,
+      finish_order: [1, 2, 3, 4, 5, 6],
+      technique: "逃げ",
+      race_status: null,
+    },
+  ],
+};
 const FIRST_READS = {
   "update-exhibition-time-top-stats": {
     exhibition_data: [
       { race_id: `${RECENT}-11-01`, boat_number: 1, exhibition_time: 6.75 },
     ],
   },
+  // 決まり手の2本は race_facts から読む前に、窓の races と race_facts の件数をそろえる（scripts/lib/factsWindowGuard.js）。
+  // 件数が合わないと読む前に止まるので、同じレースの races・race_facts の行を置く
+  "update-losing-technique-stats": FACTS_READS,
+  "update-winning-technique-stats": FACTS_READS,
   "update-top-start-stats": {
     race_start_timings: [
       {
@@ -115,16 +133,25 @@ const FIRST_READS = {
     ],
   },
 };
+// 結果を読む表。不成立は race_status で外すので、どちらの表から読んでも同じ条件が要る
+const RESULT_TABLES = ["race_results", "race_facts"];
+// 件数だけの問い合わせ（select の head:true、行を返さない）は数えない。行を返さないので不成立の行が集計に入る道が無い。
+// 行を読む fetchAll は range で頁を送るので、range を持つ問い合わせは head:true でも数える
+const isCountOnly = (c) =>
+  c.some((q) => q.method === "select" && q.args[1]?.head === true) &&
+  !c.some((q) => q.method === "range");
 const missing = [];
 for (const job of DAILY_JOBS) {
   const { scene } = await runDailyJob(job, FIRST_READS[job]);
-  const chains = chainsOf(scene, "race_results");
+  const chains = RESULT_TABLES.flatMap((t) => chainsOf(scene, t)).filter(
+    (c) => !isCountOnly(c),
+  );
   const filtered = chains.filter((c) =>
     c.some((q) => q.method === "or" && q.args[0] === NOT_NO_RACE_FILTER),
   );
   if (chains.length === 0 || filtered.length < chains.length)
     missing.push(
-      `${job}（race_results の問い合わせ ${chains.length}本のうち ${filtered.length}本）`,
+      `${job}（race_results・race_facts の問い合わせ ${chains.length}本のうち ${filtered.length}本）`,
     );
 }
 check(

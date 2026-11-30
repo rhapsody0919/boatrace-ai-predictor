@@ -1,0 +1,73 @@
+/* 開催日の全場の結果・配当の一覧（/races/:date）。ページ背景に直に乗る文字は意味トークン */
+.date-results {
+  margin-top: 2rem;
+}
+.date-results h2 {
+  margin: 0 0 0.75rem;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+}
+/* 会場の数は日で変わる（1〜24）。auto-fit で使わない列を潰し、最小幅を「4列で割った幅」と 20rem の大きい方にして
+   上限4列にする（DigestCardGrid.css と同じ方式）。狭い画面は 100% で1列 */
+.date-results__grid {
+  --date-results-gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(
+      min(100%, max(20rem, calc((100% - 3 * var(--date-results-gap)) / 4))),
+      1fr
+    )
+  );
+  gap: var(--date-results-gap);
+}
+.date-results__venue {
+  min-width: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.date-results__venue h3 {
+  margin: 0 0 0.25rem;
+  font-size: var(--font-size-base);
+}
+.date-results__venue h3 a {
+  color: var(--text-primary);
+}
+.date-results__venue table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.date-results__venue th,
+.date-results__venue td {
+  padding: 0.25rem 0.25rem;
+  border-top: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  text-align: left;
+  white-space: nowrap;
+}
+.date-results__venue thead th {
+  border-top: none;
+  color: var(--text-secondary);
+  font-weight: normal;
+  font-size: var(--font-size-xs);
+}
+.date-results__venue tbody th a {
+  color: var(--text-primary);
+}
+.date-results__order {
+  font-weight: bold;
+}
+.date-results__venue .date-results__num {
+  text-align: right;
+}
+.date-results__venue thead th:nth-child(3),
+.date-results__venue thead th:nth-child(4) {
+  text-align: right;
+}
+.date-results__note {
+  color: var(--text-secondary);
+}

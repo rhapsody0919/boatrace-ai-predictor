@@ -94,6 +94,7 @@ function runsDerived(runs, raceId) {
  * @param {{boat: number, racer: object, venue: string, raceId: string, today: object|null, post: boolean,
  *   finalRound: boolean, round: string|null, scope: object|null, chips: object[], runs: {status: string, data: object[]|null},
  *   technique: object|null, pretest: object|null, weight: number|null, course: number,
+ *   periods?: {status: string, data: object|null, retry: () => void},
  *   onMetric: (metric: string, boat: number) => void, onClose: () => void, openAll?: boolean}} props
  */
 export default function BoatDeepDive({
@@ -113,6 +114,7 @@ export default function BoatDeepDive({
   weight,
   course,
   courseAssumed,
+  periods,
   onMetric,
   onClose,
   openAll = false,
@@ -157,6 +159,7 @@ export default function BoatDeepDive({
         pretest={pretest}
         course={course}
         courseAssumed={courseAssumed}
+        periods={periods}
         onMetric={onMetric}
         runsOpen={runsOpen}
         setRunsOpen={setRunsOpen}

@@ -55,6 +55,7 @@ export const ASSIST_COPY = Object.freeze({
   roughB1: "1号艇の1着",
   roughManshu: "万舟",
   roughBase: (pct) => `全国${pct}%`,
+  roughBaseTick: "全国",
   roughFew: "件数少なめ",
   // D-37: 少ないのは同じラウンドの件数。全ラウンドへ広げた後の件数とは分ける（BOA-893）
   roughRoundFallback: (round) =>
@@ -63,7 +64,6 @@ export const ASSIST_COPY = Object.freeze({
   roughCount: (n, round) =>
     `${round ? `${round} ` : ""}${n.toLocaleString("ja-JP")}件 ›`,
   verdict: { high: "↑ 高め", low: "↓ 低め", unclear: "差ははっきりしない" },
-  verdictArrow: { high: "↑", low: "↓", unclear: "→" },
   // BOA-822（FR-4）: 1着と万舟で数えた範囲が違うので、行ごとに範囲の名前と件数を書く
   roughScopeInCaution: (n, round) =>
     `勝率差が同じくらい${round ? `の${round}` : ""} ${n.toLocaleString("ja-JP")}件`,
@@ -73,7 +73,7 @@ export const ASSIST_COPY = Object.freeze({
     `1号艇の1着の1本目は、勝率差（1号艇と、他の艇で一番高い全国勝率の差）が同じくらいの全国の過去レース${round ? `（${round}だけ）` : ""} ${n.toLocaleString("ja-JP")}件。万舟と、下の「集めたレース」の表は、級の並び・類似レースで集めている`,
   // 準優・優勝戦の矢印は全レースの割合との比べ（AI予想タブの inCaution.noteJunyu と同じ趣旨。#1604 ファン評価2周目 P2）
   roughRoundBaseNote: (round) =>
-    `${round}は、勝率差が違っても割合があまり変わらない。点線（全国）は全レースの割合なので、↑は${round}の1号艇がもともと強いことも含む`,
+    `${round}は、勝率差が違っても割合があまり変わらない。点線（全国）は全レースの割合なので、全国との差には${round}の1号艇がもともと強いことも含む`,
   whyToggleCount: "返還のあったレースの含め方",
   whyHeaderInCaution: (n, round) =>
     `上の枠の1号艇の1着は、勝率差が同じくらいの全国のレース${round ? `（${round}だけ）` : ""} ${n.toLocaleString("ja-JP")}件で集めた。ここは級の並びで集めた`,
@@ -373,11 +373,11 @@ export const ASSIST_COPY = Object.freeze({
   followNoThird:
     "3着は軸の艇でほとんど変わらないので出さない。3着以内は図の ○ を見る",
   followLegendAxis: (x) => `${x}号艇が1着のときの2着`,
-  // 印（BOA-845、2026-10-12 ユーザー回答「推奨通り」）。比べた数字は出さず、印の意味を表の下に1行
-  followMark: Object.freeze({ up: "↑多め", down: "↓少なめ" }),
+  // 印（BOA-845、2026-10-12 ユーザー回答「推奨通り」）は ↑↓ でなく符号つきの差（オーナー 2026-11-30、G1 束5d）。書き方は venueTrend と同じ
+  followDiff: (d) => `${d > 0 ? "+" : ""}${d}ポイント`,
   // 2文に分け「定義 → 条件」の順（wording-editor の指摘: 1文に3つの要点を詰めると初心者が読めない）
   followMarkNote: (x) =>
-    `↑多め・↓少なめ＝${x}号艇が1着のときの2着率と、その艇が1着でなかったレースでの2着率（${x}号艇を除いて割り直し）の差。件数300件以上で、5ポイント以上かつぶれの範囲を超えるときだけ付ける`,
+    `ポイントの差＝${x}号艇が1着のときの2着率から、その艇が1着でなかったレースでの2着率（${x}号艇を除いて割り直し）を引いた値（+は多い、-は少ない）。件数300件以上で、5ポイント以上かつぶれの範囲を超えるときだけ出す`,
   followSonar: "着順の流れを見る（龍神ソナー）",
   followSonarSub: (x) => `1着に${x}号艇を選んだ状態で開く`,
   followAuto: (x) => `1着の候補に合わせた（${x}号艇）`,
@@ -502,13 +502,6 @@ export const ASSIST_COPY = Object.freeze({
   exhFew: (n) => `${n}件だけ（少ないので割合は出さない）`,
   exhNat: (ps) =>
     `全国の全レースでは 1〜2位 ${ps[0]}%・3〜4位 ${ps[1]}%・5〜6位 ${ps[2]}%`,
-  // 攻める艇の1着の行だけに付ける（承認モック v2。1号艇の逃げの行には付けない。wording-editor 指摘）
-  exhNatDesc: "（順位が上ほど1着が多い）",
-  // この範囲の区分の差がはっきりしないとき・今日が3〜4位のとき（PR-2 ファン評価 1周目 指摘3）
-  exhUnclear:
-    "この範囲は件数が少なく、順位ごとの差がはっきりしない。全国の全レースの値を目安に",
-  exhB1Note:
-    "1号艇は展示が速く出やすい（同じ選手でも約0.02秒）。その分を差し引いても、順位ごとの差はほとんど変わらない。過去の割合で、原因とは限らない",
   // 進入（spec D-47 (6)）。全国の値（本番 DB 2026-04-10〜10-10。展開レンズの統計検証、spec「統計検証」の節）
   entryNatWaku: "全国で、展示が全艇枠なりのとき本番も全艇枠なりは",
   entryNatWakuK: 3602,
@@ -694,7 +687,6 @@ export const ASSIST_COPY = Object.freeze({
   termAria: (term) => `${term}とは`,
   theoryAria: (name) => `${name}の過去レースの傾向`,
   trend: "傾向 ›",
-  roughLegend: "↑↓＝全国の全レースより高め・低め　→＝はっきりしない",
   factsPreExhibition: "展示タイムの材料は展示の後に分かる",
 
   // ---- セオリーカード（FR-6、screens S-1b） ----
@@ -764,7 +756,7 @@ export const ASSIST_COPY = Object.freeze({
   theoryWindMixed: "表は追い風・向かい風が混ざった値",
   theoryWindCols: ["艇", "この風", "風を問わず", "差(pt)"],
   // 棒の中の線（ファン評価 PR5 1周目 指摘12）
-  theoryBarLegend: "棒の2本の縦線の間＝ぶれ幅（件数が少ないほど広い）",
+  theoryBarLegend: "棒を押すと件数とぶれ幅（件数が少ないほど広い）が開く",
   tidePrep: "潮位は準備中",
   theoryTodayBoat: (boat, t) => `${boat}号艇は${t}`,
   theoryTodayRound: (round) => `今日は${round}`,
@@ -795,21 +787,19 @@ export const ASSIST_COPY = Object.freeze({
   // 型は venues の cluster（モデル調整用の分類）ではなく、この会場の1号艇の1着を全国の全レースと比べて書く
   // （桐生 51% が「イン強い」と出た。ファン評価 PR5 1周目 指摘1）
   venueType: "イン（1号艇）",
-  venueTypeWord: (verdict, p, base) =>
-    verdict === "high"
-      ? `全国の全レースより1着が高め（${p}%・全国${base}%）`
-      : verdict === "low"
-        ? `全国の全レースより1着が低め（${p}%・全国${base}%）`
-        : `全国の全レースと差ははっきりしない（${p}%・全国${base}%）`,
+  // 高め・低めの判定語は出さず、値と全国の値を括弧で並べる（BaseBar と同じ形。plan.md §14、G1 束5b）
+  venueTypeWord: (p, base) => `1着 ${p}%（全国 ${base}%）`,
   venueWater: "水質",
   venueB1: (venue, n) =>
     `1号艇の1着: ${venue}の全レース ${n.toLocaleString("ja-JP")}件（2019/4/1〜）`,
   venueTechCount: (n, n90) =>
     `直近1年 ${n.toLocaleString("ja-JP")}件。薄い帯は直近90日 ${n90.toLocaleString("ja-JP")}件`,
-  venueTrend: (t, mark, p90, prev) =>
-    `${t} 最近${mark === "up" ? "↑" : "↓"} 90日${p90}%／前${prev}%`,
+  // ↑↓ の代わりに符号つきの差（plan.md §14、G1 束5b）。出すのは割合がはっきり離れた決まり手だけ（D-37）
+  // 差は丸める前の差を丸めて渡す（丸めた2つの率から引くと画面の差とずれる。number-wording.md）。書き方は BaseBar と同じ「+3ポイント」
+  venueTrend: (t, p90, prev, d) =>
+    `${t} 90日${p90}%／前${prev}%（${d > 0 ? "+" : ""}${d}ポイント）`,
   venueNote:
-    "集めた期間が違う（1号艇の1着は2019年から、決まり手は直近1年）。最近↑↓は直近90日とそれより前の275日の割合がはっきり離れたときだけ",
+    "集めた期間が違う（1号艇の1着は2019年から、決まり手は直近1年）。90日と前の割合は、直近90日とそれより前の275日がはっきり離れた決まり手だけに出す。（　）の差は90日の割合から前の割合を引いた値",
   tide: "潮",
   stScaleDir: "◀ 早い　　　遅い ▶",
   venueTide: "潮の傾向",
@@ -831,17 +821,7 @@ export const ASSIST_COPY = Object.freeze({
     { step: "⑤相手", q: "2着・3着に残るのは誰？" },
     { step: "⑥買い目", q: "買い目を組んで、オッズに見合うか確かめよう" },
   ]),
-  guideVerdictWord: Object.freeze({
-    high: "高め",
-    low: "低め",
-    unclear: "はっきりしない",
-  }),
-  // 同じ語を2回並べない（両方はっきりしないときは1つにまとめる）
-  guideRoughSub: (b1, m) =>
-    b1 === m && b1 === "はっきりしない"
-      ? "1号艇の1着・万舟とも全国との差ははっきりしない。枠を押すと材料"
-      : `1号艇の1着は${b1}・万舟は${m}。枠を押すと材料が出る`,
-  guideRoughSubNone: "1号艇の1着と万舟の割合を、全国の全レースと比べる",
+  guideRoughSubNone: "1号艇の1着と万舟を、全国の全レースと比べる",
   guideAxisSub: "大きい数字が1号艇の1着率。▲は今日6艇で一番上か一番下",
   guideFlowSub: (form, p, att) =>
     att
@@ -935,7 +915,7 @@ export const GLOSSARY = Object.freeze({
     items: [
       "全国24場の全レース（2019/4/1〜、返還を除く）",
       "1レースを1件として出した割合。会場ごとや選手ごとの平均ではない",
-      "高め・低めは、ぶれ幅が全国の全レースと重ならないときだけ付ける",
+      "各棒の括弧の値が全国の全レース",
     ],
   },
   万舟: { lead: "3連単の払戻が1万円以上になったレース" },
@@ -967,6 +947,11 @@ export const GLOSSARY = Object.freeze({
     ],
   },
   枠なり: { lead: "6艇が艇番どおりのコースに入ること" },
+  // 展開レンズ「今日の展示を入れると」の見出しの「?」。画面から移した読み方（plan.md §14、G1 束5c）
+  展示タイムの順位ごとの割合: {
+    lead: "今日の展示タイムが6艇の中で何位か（1〜2位・3〜4位・5〜6位）ごとに、攻める艇の1着と1号艇の逃げが過去にあった割合。全国の全レースでは、順位が上の区分ほど攻める艇の1着が多い",
+    items: ["件数が少ない区分は、割合の差が偶然でも動く。件数を見て、全国の全レースの値と比べる。1号艇は展示が速く出やすい（同じ選手でも約0.02秒）が、その分を差し引いても順位ごとの差はほとんど変わらない。過去の割合で、原因とは限らない"],
+  },
   水質: {
     lead: "海水・淡水・汽水",
     items: [

@@ -49,6 +49,8 @@ import {
   MORNING_DIGEST_META,
   MORNING_DIGEST_SECTION_BY_KEY,
 } from "../data/morningDigestCopy";
+import TodayInCaution from "../components/digest/InCautionDigestSections";
+import { isInCautionEnabled } from "../config/featureFlags";
 import "./MorningDataDigest.css";
 
 // 文言は src/data/morningDigestCopy.js が唯一の出所。AIクローラー向け
@@ -338,6 +340,9 @@ function GeneratedDigest({ view, t }) {
   return (
     <>
       {featured && <FeaturedRaceCard row={featured} />}
+
+      {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
+      {isInCautionEnabled() && day && <TodayInCaution day={day} />}
 
       <NigeSection sections={sections} day={day} t={t} />
 

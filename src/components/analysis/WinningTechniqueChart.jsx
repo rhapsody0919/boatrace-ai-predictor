@@ -4,23 +4,13 @@
  */
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  LabelList,
-} from "recharts";
 import { getWinningTechniqueStats } from "../../services/venueQueries.js";
 import { getVenuesWithTodaysRaces } from "../../services/scheduleQueries.js";
 import { winningTechniqueSummary } from "../../pure/winningTechniqueSummary.js";
 import { translateTechnique } from "../race/raceIndicators";
+import TechniqueShareBars from "./TechniqueShareBars";
 import "./WinningTechniqueChart.css";
-import { techniqueColor, sortTechniquesOfficial } from "../../utils/techniqueColors";
+import { sortTechniquesOfficial } from "../../utils/techniqueColors";
 
 const VENUES = [
   { code: "01", name: "桐生" },
@@ -176,75 +166,6 @@ function SummaryInfo({ venueLabel, last_updated, t }) {
   );
 }
 
-// 棒の中の文字: 1着が30回未満の枠は回数、それ以外は10%以上の段だけ割合（細い段は書かない）
-function segmentLabel(chartData, technique, t) {
-  // 積み上げの棒では LabelList の value が積み上げた端の値になるので、行の値から書く
-  function SegmentLabel({ x, y, width, height, index }) {
-    const row = chartData[index];
-    if (!row || width < 26) return null;
-    const value = row[technique];
-    const text = row.small
-      ? row.counts[technique] > 0
-        ? t("analysis.wt.countLabel", { count: row.counts[technique] })
-        : ""
-      : value >= 10
-        ? `${Math.round(value)}%`
-        : "";
-    if (!text) return null;
-    return (
-      <text
-        x={x + width / 2}
-        y={y + height / 2}
-        fill="#fff"
-        fontSize={11}
-        textAnchor="middle"
-        dominantBaseline="central"
-      >
-        {text}
-      </text>
-    );
-  }
-  return SegmentLabel;
-}
-
-// 行＝艇の横の100%積み上げ（#3258 の #5）。系列の順・色・凡例は以前のまま
-function TechniqueBarChart({ chartData, allTechniques, techniqueLabel, t }) {
-  return (
-    <ResponsiveContainer width="100%" height={chartData.length * 40 + 70}>
-      <BarChart
-        data={chartData}
-        layout="vertical"
-        margin={{ top: 5, right: 16, left: 0, bottom: 5 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-        <XAxis type="number" domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} unit="%" />
-        <YAxis type="category" dataKey="boat_number" width="auto" interval={0} />
-        <Tooltip formatter={(value) => `${value.toFixed(1)}%`} />
-        <Legend
-          // Recharts の文字順ソートを止め、棒と同じ公式順を保つ。
-          itemSorter={null}
-          // 凡例の文字は本文色にし、色は横の四角で示す。系列の色（橙・灰）の文字は
-          // ライトで約2〜2.5:1 と読みにくかった（BOA-711）
-          formatter={(value) => (
-            <span style={{ color: "var(--text-primary)" }}>{value}</span>
-          )}
-        />
-        {allTechniques.map((technique, idx) => (
-          <Bar
-            key={technique}
-            dataKey={technique}
-            name={techniqueLabel(technique)}
-            stackId="technique"
-            fill={techniqueColor(technique, idx)}
-          >
-            <LabelList content={segmentLabel(chartData, technique, t)} />
-          </Bar>
-        ))}
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
 // 結論の一言と枠ごとの1着率（#3258 の #5）。会場の差を言えるのは1号艇の1着率だけ（number-scope.md）
 function WinSummary({ summary, venueLabel, t }) {
   const boat1 = summary.boats.find((b) => b.boat === 1);
@@ -391,7 +312,7 @@ function WinningTechniqueChart({ initialVenueCode = null }) {
       <WinSummary summary={summary} venueLabel={venueLabel} t={t} />
 
       <h3 className="wt-breakdown-title">{t("analysis.wt.breakdownTitle")}</h3>
-      <TechniqueBarChart
+      <TechniqueShareBars
         chartData={chartData}
         allTechniques={allTechniques}
         techniqueLabel={techniqueLabel}

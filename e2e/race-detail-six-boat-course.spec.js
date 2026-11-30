@@ -75,7 +75,8 @@ test("取得中は読み込み表示", async ({ page }) => {
 test("出走のない期を除いた行に印を出す", async ({ page }) => {
   await open(page, { gap: true });
   await expect(page.locator(".six-boat-course tbody tr").first()).toContainText("出走のない期を除く");
-  await expect(page.locator(".six-boat-course-notes p")).toHaveCount(3);
+  // 注記は進入数と期間の2つ（棒の読み方は見出しの「?」へ移した、2026-11-30）
+  await expect(page.locator(".six-boat-course-notes p")).toHaveCount(2);
 });
 
 // 当地: 1号艇の選手（スタブでは6人とも同じ走）が会場02・実進入1コースで12走・1着7（BOA-1294）

@@ -10,7 +10,8 @@
  *   1. 表（AttackDefenseTable の default export）を描いた各セルが attackDefenseColumn の値と同じ（二重の実装に戻らない）。
  *      部品の本文の字は読まず、scripts/lib/renderJsx.js で描いた DOM で見る
  *   2. 1号艇は逃げ（攻め）と差され・まくられ・捲差され・その他（守り、負け数が分母の割合）
- *   3. 全枠の勝ちが2〜4は reference、2未満は全国平均の%（default）、2〜6号艇の逃げは「-」、出走0は「-」
+ *   2'. 回数は勝ち（負け）数を割合で最大剰余法で配る（帯と同じ。和が勝ち・負け数とそろう。G4 T-28 の後）
+ *   3. 全枠の勝ちが2〜4は reference、2未満は全国平均の%（default）、攻めが全国の既定の分布なら攻めのセルは「-」、2〜6号艇の逃げは「-」、出走0は「-」
  *   4. isDefaultAttackDistribution は集計側の既定の分布（scripts/lib/winningTechniques.js）だけを真にする
  */
 import assert from "node:assert/strict";
@@ -21,6 +22,7 @@ import {
 } from "../../src/utils/attackDefenseCells.js";
 import { COURSE_DEFAULT_DISTRIBUTION } from "../lib/winningTechniques.js";
 import { renderJsx } from "../lib/renderJsx.js";
+import { buildExamples } from "../../src/components/race/AttackDefenseTableLogic.js";
 
 const stat = (boatNumber, counts, attack, defense = {}) => ({
   boatNumber,
@@ -48,10 +50,10 @@ assert.deepEqual(
       sashi: "5/20",
       makuri: "3/20",
       makurizashi: "2/20",
-      other: "1/20",
+      other: "0/20",
     },
   },
-  "1号艇: 逃げは勝ち×割合、守りは負け×割合（その他は抜き＋恵まれ）",
+  "1号艇: 逃げは勝ち×割合、守りは負け10を割合で最大剰余法で配る（5・3・1.5・0.5 → 余り同じは公式の順で 5・3・2・0。和は負け数）",
 );
 assert.deepEqual(
   attackDefenseColumn(
@@ -111,6 +113,67 @@ assert.equal(
   "その枠の出走が0なら「-」",
 );
 
+assert.deepEqual(
+  attackDefenseColumn(
+    stat(
+      3,
+      { 3: { total: 20, wins: 3 } },
+      structuredClone(COURSE_DEFAULT_DISTRIBUTION),
+    ),
+  ).cells.sashi,
+  "-",
+  "全国の既定の分布は、攻めのセルに回数を出さない（帯の few と同じ）",
+);
+assert.deepEqual(
+  attackDefenseColumn(
+    stat(
+      1,
+      { 1: { total: 8, wins: 2 }, 2: { total: 5, wins: 1 } },
+      structuredClone(COURSE_DEFAULT_DISTRIBUTION),
+      { 1: { sashi: 0.5, makuri: 0.5 } },
+    ),
+  ).cells,
+  {
+    nige: "-",
+    sashi: { type: "reference", value: "3/8" },
+    makuri: { type: "reference", value: "3/8" },
+    makurizashi: { type: "reference", value: "0/8" },
+    other: { type: "reference", value: "0/8" },
+  },
+  "1号艇の守りは本人の負けの実データなので、攻めが既定の分布でも回数を出す",
+);
+
+// 凡例の例文は表のセルと同じ回数を言い、全国の既定の分布の艇（セルが「-」）は例にしない
+{
+  const t = (k, p) => (p ? `${k}:${p.label}:${p.count}/${p.total}` : k);
+  const boat1 = stat(
+    1,
+    { 1: { total: 20, wins: 10 } },
+    { 1: { nige: 1 } },
+    { 1: { sashi: 0.45, makuri: 0.45, nuki: 0.1 } },
+  );
+  const boat2 = stat(
+    2,
+    { 2: { total: 50, wins: 12 }, 3: { total: 25, wins: 3 } },
+    { 2: { sashi: 0.45, makuri: 0.45, nuki: 0.1 } },
+  );
+  const boat3 = stat(
+    3,
+    { 3: { total: 25, wins: 3 }, 1: { total: 5, wins: 2 } },
+    structuredClone(COURSE_DEFAULT_DISTRIBUTION),
+  );
+  const ex = buildExamples([boat1, boat3, boat2], t).map((e) => e.title);
+  assert.deepEqual(
+    ex,
+    [
+      `attackDefense.exampleDefenseTitle:attackDefense.sashiDefense:${attackDefenseColumn(boat1).cells.sashi}`,
+      `attackDefense.exampleAttackTitle:attackDefense.sashiAttack:${attackDefenseColumn(boat2).cells.sashi}`,
+    ],
+    "例文は表のセルと同じ回数（1号艇 5/20・2号艇 6/50）で、既定の分布の3号艇は例にしない",
+  );
+  assert.equal(attackDefenseColumn(boat2).cells.sashi, "6/50");
+}
+
 // 4. 既定の分布の判定
 assert.equal(
   isDefaultAttackDistribution(structuredClone(COURSE_DEFAULT_DISTRIBUTION)),
@@ -158,7 +221,10 @@ assert.equal(isDefaultAttackDistribution(null), false, "無ければ偽");
     stat(6, { 6: { total: 8, wins: 6 } }, { 6: { makuri: 0.5, sashi: 0.5 } }),
   ];
   const view = await renderJsx(
-    new URL("../../src/components/race/AttackDefenseTable.jsx", import.meta.url),
+    new URL(
+      "../../src/components/race/AttackDefenseTable.jsx",
+      import.meta.url,
+    ),
     { racerStats: [...boats].reverse(), players: [] },
   );
   const asText = (v) =>
@@ -200,7 +266,10 @@ assert.equal(isDefaultAttackDistribution(null), false, "無ければ偽");
   }
   await view.unmount();
   const empty = await renderJsx(
-    new URL("../../src/components/race/AttackDefenseTable.jsx", import.meta.url),
+    new URL(
+      "../../src/components/race/AttackDefenseTable.jsx",
+      import.meta.url,
+    ),
     { racerStats: boats.slice(0, 5), players: [] },
   );
   assert.equal(empty.container.innerHTML, "", "6艇そろわなければ描かない");

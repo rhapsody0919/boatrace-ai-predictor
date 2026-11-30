@@ -1,4 +1,4 @@
-// 直前情報の展示の表で、色を付けない行に理由の札（事実のみ・1位だけ）を出し、印の付く行の6艇の位置を数直線で出す（行はボタンで切り替え）
+// 直前情報の展示の表で、行の名の下の札は出さず（説明は「?」へ）、印の付く行の6艇の位置を数直線で出す（行はボタンで切り替え）
 // （見せ方の型3と札、意味づけ 2026-11-26 オーナー承認）。位置の札は艇の色のままで、左ほど速い。
 import { test, expect } from "./fixtures.js";
 
@@ -20,15 +20,20 @@ for (const width of [375, 1440]) {
     const table = page.locator(".drt-table").first();
     await expect(table.locator("tbody tr")).toHaveCount(15, { timeout: 30000 });
 
-    // 札: 事実（良し悪しなし）と、1位だけ（上位・下位の効き目は未確認）。印の付く行には札が無い
-    for (const label of ["展示進入", "当日体重", "チルト", "調整重量", "部品交換"]) {
-      await expect(labelCell(table, label).locator(".drt-row-note")).toHaveText("事実のみ");
+    // 札（事実のみ・1位だけ）は外し、説明は各行の「?」の中へ（plan.md §14、オーナー 2026-11-30 承認）
+    for (const label of ["展示進入", "当日体重", "チルト", "調整重量", "部品交換", "展示ST", "直線", "展示タイム", "一周", "まわり足"]) {
+      await expect(labelCell(table, label).locator(".drt-row-note"), label).toHaveCount(0);
     }
-    for (const label of ["展示ST", "直線"]) {
-      await expect(labelCell(table, label).locator(".drt-row-note")).toHaveText("1位だけ");
+    // 金枠の効き目: 展示ST・直線は上位・下位の差を確かめていない、展示T・一周・まわり足は確かめた、と「?」が言う
+    for (const [label, text] of [["展示ST", "まだ確かめられていません"], ["直線", "まだ確かめられていません"]]) {
+      await labelCell(table, label).locator(".term-hint__button").click();
+      await expect(page.locator(".term-hint__popover"), label).toContainText(text);
+      await labelCell(table, label).locator(".term-hint__button").click();
     }
-    for (const label of ["展示T", "一周", "まわり足"]) {
-      await expect(labelCell(table, label).locator(".drt-row-note")).toHaveCount(0);
+    for (const label of ["展示タイム", "一周", "まわり足"]) {
+      await labelCell(table, label).locator(".term-hint__button").click();
+      await expect(page.locator(".term-hint__popover"), label).toContainText("当社の過去データで確かめています");
+      await labelCell(table, label).locator(".term-hint__button").click();
     }
 
     // 位置: 印の付く行（展示T・一周・まわり足）をボタンで切り替え、値の小さい（速い）艇ほど左。同じ値は同じ位置
@@ -67,7 +72,9 @@ for (const width of [375, 1440]) {
         expect(v).toBeLessThanOrEqual(Math.max(...values) + 1e-9);
       });
     }
-    await expect(page.getByTestId("rbi-tier-legend")).toContainText("「1位だけ」の行");
+    // 上位2・下位2の印の凡例（「1位だけ」の行の説明を含む）は印とともに外した（plan.md §14、オーナー 2026-11-28 案A）。
+    // 札の説明は札を「?」へ移す次の PR（#3590 の部品）で「?」の中に書く
+    await expect(page.getByTestId("rbi-tier-legend")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }

@@ -1,7 +1,11 @@
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 import { supabase } from "../lib/supabaseClient.js";
-import { aggregateFirstWinRate } from "../lib/venueFirstWinRate.js";
+import {
+  aggregateFirstWinRate,
+  firstWinRacesFromFacts,
+} from "../lib/venueFirstWinRate.js";
+import { checkFactsCoverWindow } from "../lib/factsWindowGuard.js";
 import { getDaysAgoJST } from "../../src/utils/dateUtils.js";
 
 const DAYS = 90;
@@ -26,17 +30,20 @@ async function updateVenueStats() {
   console.log(`🔬 会場別統計を更新中（直近${DAYS}日: ${sinceStr} 〜）`);
 
   // 1号艇勝率と母数（90日）。分析ツールの「1号艇勝率ランキング」と
-  // 他機能の venueWinRate はこの保存値を読む（BOA-303。除外の基準は scripts/lib/venueFirstWinRate.js）
-  const races = await fetchAll((from, to) =>
+  // 他機能の venueWinRate はこの保存値を読む（BOA-303。除外の基準は scripts/lib/venueFirstWinRate.js）。
+  // 元は race_facts（ADR-0113）。管理者の鍵で読むので RLS（匿名は1選手ずつ）に当たらない
+  // facts が窓を埋めていなければ書かずに止める（古い読みには無かった依存。data-accuracy-verifier の指摘）
+  await checkFactsCoverWindow(supabase, sinceStr);
+  const facts = await fetchAll((from, to) =>
     supabase
-      .from("races")
-      .select("venue_code, race_results(rank1, race_status)")
+      .from("race_facts")
+      .select("venue_code, has_result, finish_order, race_status")
       .gte("race_date", sinceStr)
       .order("race_id")
       .range(from, to),
   );
 
-  const venueStats = aggregateFirstWinRate(races);
+  const venueStats = aggregateFirstWinRate(firstWinRacesFromFacts(facts));
 
   // venues テーブルを更新。1会場でも失敗したら終了コードを非0にする（以前はログだけで成功扱いだった）
   const now = new Date().toISOString();

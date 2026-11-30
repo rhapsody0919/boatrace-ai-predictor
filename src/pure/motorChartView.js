@@ -7,6 +7,26 @@
  * （verifyData/motorChartSource.js）。画面の側に残すのは motorRateView の map（breakdown.map(motorRateView)）だけ。
  */
 
+/**
+ * 公式2連率の、他の艇の平均との差と、比べた艇の中の順位（plan.md §14、オーナー 2026-11-28。旧: 上位2・下位2の ▲▼）。
+ * 表示と同じ1桁に丸めてから比べる。値の無い艇（null）は比べる相手にも入れない。比べる艇が2つ未満なら空
+ * @param {Array<{boat:number, value:number|null}>} candidates
+ * @returns {Map<number, {diff:number, rank:number}>} 艇番 → 差（ポイント）と順位（同じ値は同じ順位）
+ */
+export function officialRateGapsOf(candidates) {
+  const rows = candidates
+    .filter((c) => typeof c.value === "number")
+    .map((c) => ({ boat: c.boat, value: Number(c.value.toFixed(1)) }));
+  const out = new Map();
+  if (rows.length < 2) return out;
+  rows.forEach((r) => {
+    const others = rows.filter((o) => o.boat !== r.boat);
+    const mean = others.reduce((a, o) => a + o.value, 0) / others.length;
+    out.set(r.boat, { diff: r.value - mean, rank: 1 + rows.filter((o) => o.value > r.value).length });
+  });
+  return out;
+}
+
 // 展示タイムの推移グラフの元データ（展示の無い日は描かない）
 export function exhibitionChartDataOf(trendData) {
   return (trendData?.trend ?? [])
@@ -46,14 +66,14 @@ export function computeRateView(
   // 行全体の .best-motor（期間の2連率の最大）は外した。棒の札と別の列を指すと、どちらが最良か
   // 分からないため（BOA-428、UI統一レーンと合意）。
   // 自前の値（数走の 100% 等）は公式と並べて最良にしない（BOA-830）
-  const officialRateBestBoats = bestOf(
-    breakdown.map((r, i) => ({
-      boat: r.boat_number,
-      value: rateViews[i].kind === "official" ? officialRates[i] : null,
-    })),
-    "max",
-    { digits: 1 },
-  );
+  const officialCandidates = breakdown.map((r, i) => ({
+    boat: r.boat_number,
+    value: rateViews[i].kind === "official" ? officialRates[i] : null,
+  }));
+  const officialRateBestBoats = bestOf(officialCandidates, "max", { digits: 1 });
+  // 他の艇の平均との差と順位（plan.md §14。旧: 上位2・下位2の ▲▼、意味づけ 2026-11-26）。モーター2連率の順位の
+  // 上位・下位で1着に差が出ることは docs/knowledge/stat-findings.md 7行で確かめ済み。最良の印と同じく公式の値だけで比べる
+  const officialRateGaps = officialRateGapsOf(officialCandidates);
   const rateLabel = (view, i) => rateLabelOf(t, officialRates, view, i);
   // 新しいモーターの最初の節（その日の公式2連率が全行 0）。優出・優勝はまだ機会が無いので「-」
   const firstMeet = freshness?.firstMeet === true;
@@ -63,7 +83,7 @@ export function computeRateView(
       : null;
   const explainView = explainRow ? motorRateView(explainRow) : null;
   return {
-    rateViews, officialRates, officialRateMax, officialRateBestBoats, rateLabel,
+    rateViews, officialRates, officialRateMax, officialRateBestBoats, officialRateGaps, rateLabel,
     firstMeet, explainRow, explainView,
   };
 }
@@ -184,12 +204,21 @@ function rateChartData(trendData, firstRatedIndex, drillTallyState) {
 
 // 使用履歴は新しい順の一覧だが、グラフは推移グラフと同じく左が古く右が新しい
 // 向きにそろえる（逆向きだと「右肩下がり＝最近悪化」と読み違える。BOA-513）
+const shortMonthDay = (ymd) => {
+  const [, m, d] = (ymd ?? "").split("-").map(Number);
+  return m && d ? `${m}/${d}` : "";
+};
+
 function usageChartData(usageHistory) {
   const usageHistoryChartData = [...usageHistory]
     .reverse()
     .filter((meet) => meet.rate2 !== null)
     .map((meet) => ({
-      date: meet.playerName?.replace(/\s+/g, "") ?? "",
+      // 横軸は節の初日（M/D）。選手名は下の一覧にある。名前は長く、節が増えると斜めでも重なり凡例にかかった（オーナー 2026-11-30）
+      date: shortMonthDay(meet.firstDate),
+      player: meet.playerName?.replace(/\s+/g, "") ?? "",
+      lastDate: shortMonthDay(meet.lastDate),
+      grade: meet.grade ?? "",
       rate2: meet.rate2,
       rate3: meet.rate3,
     }));

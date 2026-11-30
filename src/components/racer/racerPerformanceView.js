@@ -111,8 +111,8 @@ function dailyCourseStats(aggregatedStats) {
   );
 }
 
-/** 枠番別成績（全会場計）。履歴から数えた物があればそれを、無ければ日次の集計を使う。5走以上・枠番の順 */
-export function courseStatsOf(historyCourseStats, aggregatedStats) {
+/** 枠番別成績（全会場計）。行の course は艇番（保存の形のまま）。履歴から数えた物があればそれを、無ければ日次の集計を使う。5走以上・枠番の順 */
+export function boatStatsOf(historyCourseStats, aggregatedStats) {
   return (historyCourseStats ?? dailyCourseStats(aggregatedStats))
     .filter((row) => row.total >= 5)
     .sort((a, b) => a.course - b.course);

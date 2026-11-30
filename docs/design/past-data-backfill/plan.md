@@ -54,28 +54,135 @@ flowchart LR
 - **移す読み手**（data-readers.md で確かめる）: `getRacerRaceHistory`・`getRacerScopedRaceStats`（203 の RPC）・`getRaceFrontTakingByRacer`（racerQueries6.js:84）・`racerHistoryCutoff` の読み手・回収率の基準の RPC。今の整形の関数（racerRaceHistoryRows.js）が読む列を全部 db-draft の対応表に載せる
 - **匿名の読み取り**: ADR-0104 は「匿名に読ませるのは件数の表だけ」とした。走ごとの kb の行を出すのはこれを広げるので、新しい ADR を1本足し、オーナーに1行で確かめる（§10）。190 の表は当面そのまま残し、後で facts から作るよう移すかを ADR に書く
 
+### ER 図（docs/db-migration/212_race_facts.sql から機械生成、`node scripts/maintenance/generate-er-diagram.js past-data-backfill`）
+
+参照SQLファイル: 212_race_facts.sql
+
+以下をplan.mdの「データ設計」節に貼り付けてください:
+
+```mermaid
+erDiagram
+    race_facts {
+        text race_id PK
+        text era
+        date race_date
+        smallint venue_code
+        smallint race_number
+        text race_title
+        smallint series_day
+        boolean is_final_day
+        text race_grade
+        text series_kind
+        text stage_raw
+        boolean is_final
+        time deadline_time
+        text weather
+        numeric(4,1) wind_speed
+        smallint wave_height
+        text wind_sector
+        text condition_source
+        numeric temperature
+        numeric water_temperature
+        smallint tide_cm
+        text tide_phase
+        text technique
+        boolean dead_heat
+        integer payout_win
+        integer payout_place_1
+        integer payout_place_2
+        integer payout_3tan
+        text combo_3tan
+        integer payout_3fuku
+        boolean has_result
+        text race_status
+        smallint rule_version
+        timestamptz built_at
+    }
+    run_facts {
+        text race_id PK
+        smallint boat_number PK
+        text era
+        date race_date
+        integer racer_id
+        text racer_class
+        smallint f_count
+        smallint motor_number
+        smallint course
+        numeric start_timing
+        boolean is_flying
+        boolean is_late_start
+        text finish_code
+        text finish_mark
+        smallint finish_rank
+        numeric exhibition_time
+        numeric weight
+        text weight_source
+        numeric tilt
+        text[] parts_changed
+        numeric oriten_lap
+        numeric oriten_turn
+        numeric oriten_straight
+        smallint rule_version
+        timestamptz built_at
+    }
+    kb_archive_extra {
+        text race_id PK
+        smallint boat_number PK
+        text source PK
+        date race_date
+        text[] item_labels
+        smallint measure_status
+        numeric oriten_lap
+        numeric oriten_turn
+        numeric oriten_straight
+        numeric temperature
+        numeric water_temperature
+        smallint wind_direction16
+        numeric tilt
+        text[] parts_changed
+        timestamptz fetched_at
+    }
+    backfill_progress {
+        text source PK
+        text unit_id PK
+        date target_date
+        text status
+        integer attempts
+        smallint http_status
+        text last_error
+        timestamptz last_attempt_at
+        timestamptz updated_at
+    }
+    facts_coverage {
+        text item PK
+        date first_date
+        date last_date
+        timestamptz computed_at
+    }
+```
+
 ## 4. K/B に無い項目の過去分
 
-公式のページの確かめ（2026-11-27、official-data-spec、実リクエスト20回、2019-04-15・2022-03-24・2024-01-15）と、効き目（data-scientist）:
+公式のページの確かめ（2026-11-27、official-data-spec、実リクエスト20回、2019-04-15・2022-03-24・2024-01-15。最古の日は 2026-11-29 に同じ担当が実リクエストで特定）と、効き目（data-scientist）:
 
 | 項目 | 出所 | 遡れる最古（確かめた） | 効き目 | 判定 |
 |---|---|---|---|---|
-| オリジナル展示（周回・まわり足） | BOATCAST | 2024-01〜2025-06 の間（未特定。2025-06-14 は有り） | 検証済み。周回 +0.130、まわり足 +0.115（1SD、2,844R、original-exhibition-effect.md） | **段1**。残る最古から全部（約4.5万リクエスト） |
-| 気温・水温・16方位の風向 | raceresult | 2019-04-15 | 予測への上積みは否定済み（phase-m-result.md MD-4）。見せる軸としては未検証。16方位の風向は K の8方位のずれを直せる見込み（weather-in-escape/results.md §3.1、未検証） | 段2の候補。V1・V2 が通ったときだけ、1〜2年分（約5.5万〜11万） |
-| チルト・部品交換 | beforeinfo | 2019-04-15 | 判定不能（約2.06万R が要る）。本体に 2026-09-14〜ある | 段3。2027 秋に本体で件数がそろうので急がない |
-| 展示ST・体重 | beforeinfo | 2019-04-15 | 上積みを否定。展示ST と本番ST の相関 0.08 | 取らない（チルトと同じページで付いてくるだけ） |
-| 3連率 | racelist | 2019-04-15 | 上積みを否定（phase-m） | **取らない** |
+| オリジナル展示（周回・まわり足） | BOATCAST | **2024-03-11**（大村1R が 200。2024-03-08〜10 は開催10会場で 403。固定の始まりか保持の窓かは未判定） | 検証済み。周回 +0.130、まわり足 +0.115（1SD、2,844R、original-exhibition-effect.md） | **段1**。2024-03-11 から全部（本体の期間の定時より前を含め約15万リクエスト、推定。作りは [oriten-backfill.md](./oriten-backfill.md)） |
+| 気温・水温・16方位の風向 | raceresult | 2016-11-01（2019-04-15 でも値を確かめた） | 予測への上積みは否定済み（phase-m-result.md MD-4）。見せる軸としては未検証。16方位の風向は K の8方位のずれを直せる見込み（weather-in-escape/results.md §3.1、未検証） | 段2の候補。V1・V2 が通ったときだけ、1〜2年分（約5.5万〜11万） |
+| チルト・部品交換 | beforeinfo | 2016-11-01（同上） | 判定不能（約2.06万R が要る）。本体に 2026-09-14〜ある | 段3。2027 秋に本体で件数がそろうので急がない |
+| 展示ST・体重 | beforeinfo | 2016-11-01（同上） | 上積みを否定。展示ST と本番ST の相関 0.08 | 取らない（チルトと同じページで付いてくるだけ） |
+| 3連率 | racelist | 2016-11-01（同上） | 上積みを否定（phase-m） | **取らない** |
 
 - 過去の beforeinfo の気象は「その日の最終観測」を返す（3日とも再現）ので、過去分の気象は raceresult だけを使う
-- **取る前の確かめ V0**: 過去のページが当時の値か。2025-12〜2026-11 の約300レースを今取り直し、本体に保存した値と列ごとの一致率を出す。合わない列は過去分を取らない
-- 対象のレースは `kb_archive_races` から作る（今の取り直しの CLI と cron は本番の races の行から対象を選ぶので、2025-12-02 以前には使えない）。パーサーは今の関数を使い、取得・解析・投入を分ける
+- **取る前の確かめ V0**: 過去のページが当時の値か。2025-12〜2026-11 の約300レースを今取り直し、本体に保存した値と列ごとの一致率を出す。合わない列は過去分を取らない。BOATCAST（段1）は過去分のジョブの shadow の mode で回す（本体に定時で保存したレース〈091、2026-09-21〜。2025-12〜2026-09 に行は無い〉を取り直し content_hash を比べる、oriten-backfill.md §6）
+- 対象のレースは `race_facts` から作る（kb 層・main 層とも入り済みで、1つの表で両方の期間を引ける。2026-11-29 訂正、旧は kb_archive_races。今の取り直しの CLI と cron は本番の races の行から対象を選ぶので、2025-12-02 以前には使えない）。2025-12-03 以降は本体の表に書き、定時の取得で行がある物は除く。パーサーは今の関数を使い、取得・解析・投入を分ける
 - 書く先は kb の側の別表（`kb_archive_extra`）。取得の時刻を持つ（後日の取得であることを残す）
 - **送信元と止め方**: Vercel Cron の過去分のジョブ（共通ラッパ）。別の送信元（端末の CLI）は ADR-0101 の却下「名乗り・IP を変える、別の場所から取る」（オーナー 2026-10-26）に当たるので取らない。代わりに ADR-0101 に追記する
   - 決定3 の「90% で止める低い優先」に名指しで入れる。予算はレース数に比例する式の外の固定の別枠
   - JST 22〜06 だけ
   - 過去の raceresult は本番の結果と同じパスで、403 のブレーカー（決定5）を共有する。**過去分の起動で最初の 403 を受けたら、そのジョブ自身が off になり、再開はオーナー**（本番の結果の取得を最大6時間止めないため）
   - BOATCAST（段1）は過去の日付の無いファイルに 403 を返す（2019・2022・2024-01 で確認）。ファイルの 403 は台帳に 'no_file' と書いてブレーカーに数えず、カナリアが 403 ならジョブ自身が off（再開はオーナー）。上の「最初の 403 で off」は boatrace.jp（段2以降）に当てる（2026-11-27 訂正、ADR-0101 の追記）
-    - 断られ始めに気づくため、(a) カナリアを起動の始めと50件ごと（目安（根拠なし））に当て（今の bc_mst は hp_txt/ の下で txt/ の拒否を表さないので、過去の日付で 200 を確かめた bc_oriten を第2のカナリアに足す）、(b) 遡れる最古の日より新しい範囲で「ファイル無し」が続けて N 件出たらジョブ自身を off にする。最古の日と N は V0（最古の日の特定を含む）の結果で決め、決まるまで live にしない（窓口 2026-11-27）
+    - 断られ始めに気づくため、(a) カナリアを起動の始めと50件ごと（目安（根拠なし））に当て（今の bc_mst は hp_txt/ の下で txt/ の拒否を表さないので、過去の日付で 200 を確かめた bc_oriten を第2のカナリアに足す）、(b) 遡れる最古の日より新しい範囲で「ファイル無し」が続けて N 件出たらジョブ自身を off にする。最古の日と N は V0（最古の日の特定を含む）の結果で決め、決まるまで live にしない（窓口 2026-11-27）。2026-11-29: 最古は 2024-03-11 と特定。N は「対象が24件以上ある1日で 200 が0件」を2日続けて、に置き換えた（会場ごと・1日ごとの欠けで誤って止めないため。oriten-backfill.md §5）
   - 取得を増やすので、実行の前にオーナーの承認（ADR-0067）
 
 ## 5. 潮位（J）

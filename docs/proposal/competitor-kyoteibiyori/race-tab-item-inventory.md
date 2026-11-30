@@ -1,5 +1,7 @@
 # ボートレース日和 出走表ページ 全タブの項目一覧（網羅確認の基準）
 
+<!-- inventory: what=日和の出走表ページ全タブの項目（網羅の基準）; key=タブ×項目; as-of=2026-09-28 -->
+
 対応: [BOA-365](https://linear.app/boat-ai/issue/BOA-365)（網羅確認）/ [BOA-305](https://linear.app/boat-ai/issue/BOA-305)（レース詳細のUI/UX）
 
 ## この文書の役割

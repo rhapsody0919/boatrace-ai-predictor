@@ -172,7 +172,10 @@ export function getSiteJsonLd() {
 /**
  * /api/races/today を取って形を確かめ、ttlMs だけ使い回す
  *
- * @param {{fetchImpl?: typeof fetch, now?: () => number, ttlMs?: number, timeoutMs?: number}} [options]
+ * request は取り方（既定は origin の /api/races/today。会場の head の関数は同じ RPC を直に呼ぶ物を渡す、pageHeadApi.js）
+ * onLoad は取り直したときだけ、応答までの ms・HTTP の状態・x-vercel-cache を受ける（数えるためだけ。使い回しの間は呼ばない）
+ *
+ * @param {{fetchImpl?: typeof fetch, now?: () => number, ttlMs?: number, timeoutMs?: number, request?: (origin: string, init: {fetchImpl: typeof fetch, signal: AbortSignal}) => Promise<Response>, onLoad?: (f: {ms: number, status: number | null, cache: string | null}) => void}} [options]
  * @returns {(origin: string) => Promise<unknown>}
  */
 export function createTodayRacesSource({
@@ -180,22 +183,28 @@ export function createTodayRacesSource({
   now = Date.now,
   ttlMs = MATERIAL_TTL_MS,
   timeoutMs = FETCH_TIMEOUT_MS,
+  request = (origin, { fetchImpl: f, signal }) =>
+    f(`${origin}/api/races/today`, {
+      // 合言葉（BOA-1110 段階1）。関門が enforce になると、無い要求は 403
+      headers: { accept: "application/json", ...internalApiHeaders("bot-page") },
+      signal,
+    }),
+  onLoad = () => {},
 } = {}) {
   let cache = null; // { origin, at, json }
   let inflight = null; // { origin, promise }
 
   async function load(origin) {
-    const url = `${origin}/api/races/today`;
+    const url = "本日のレース（races/today）";
+    const startedAt = now();
     let res;
     try {
-      res = await fetchImpl(url, {
-        // 合言葉（BOA-1110 段階1）。関門が enforce になると、無い要求は 403
-        headers: { accept: "application/json", ...internalApiHeaders("bot-page") },
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+      res = await request(origin, { fetchImpl, signal: AbortSignal.timeout(timeoutMs) });
     } catch (e) {
+      onLoad({ ms: now() - startedAt, status: null, cache: null });
       throw new MaterialFetchError(`${url} を取れない: ${e?.message ?? e}`);
     }
+    onLoad({ ms: now() - startedAt, status: res.status, cache: res.headers?.get?.("x-vercel-cache") ?? null });
     if (!res.ok) {
       throw new MaterialFetchError(`${url} が HTTP ${res.status}`);
     }

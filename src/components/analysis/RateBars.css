@@ -1,0 +1,158 @@
+/* 率の横棒（RateBars.jsx、G4 T-25・T-26・T-05）。棒は灰の1色、比べる相手は点線、10%ごとに薄い縦線。
+   1行の棒は 640px まで。2つの図を並べる呼び手は .rb-pair（1024px 以上で横に2つ） */
+.rb {
+  max-width: 640px;
+  margin: var(--spacing-4) 0;
+}
+
+.rb-pair {
+  display: grid;
+  gap: 0 var(--spacing-6);
+}
+
+@media (min-width: 1024px) {
+  .rb-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.rb-title {
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.rb-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rb-row,
+.rb-axis {
+  display: grid;
+  grid-template-columns: var(--rb-label) minmax(0, 1fr) 4.75rem;
+  gap: var(--spacing-2);
+  align-items: center;
+}
+
+.rb-row {
+  min-height: 40px;
+}
+
+.rb-label {
+  display: flex;
+  justify-content: center;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.rb-track {
+  position: relative;
+  align-self: stretch;
+  border-left: var(--border-width-1) solid var(--text-secondary);
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(100% / var(--rb-steps) - 1px),
+    var(--border-hairline) calc(100% / var(--rb-steps) - 1px) calc(100% / var(--rb-steps))
+  );
+}
+
+.rb-bar {
+  position: absolute;
+  top: 50%;
+  height: 18px;
+  transform: translateY(-50%);
+  left: 0;
+  background: var(--text-secondary);
+  border-radius: 0 3px 3px 0;
+}
+
+.rb-ref {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--text-primary);
+}
+
+.rb-value {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.rb-count {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.rb-axis-scale {
+  position: relative;
+  height: 1.25rem;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.rb-tick {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.rb-tick--ref {
+  top: auto;
+  bottom: -1.1rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.rb-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: var(--spacing-5) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.rb-legend-line {
+  flex: none;
+  width: 18px;
+  border-top: 2px dashed var(--text-primary);
+}
+
+/* 相手との差を左右に伸ばす形（T-05）: 軸の線は真ん中の点線、名前は棒の側へ右寄せ、行は詰める */
+.rb--diverge .rb-track {
+  border-left: none;
+}
+
+/* 行の多い並び（会場名の札。T-05・T-06）: 名前は棒の側へ右寄せ、行は詰める */
+.rb--diverge .rb-label,
+.rb--dense .rb-label {
+  justify-content: flex-end;
+}
+
+.rb--diverge .rb-row,
+.rb--dense .rb-row {
+  min-height: 30px;
+}
+
+.rb--diverge .rb-bar,
+.rb--dense .rb-bar {
+  height: 14px;
+}
+
+.rb--diverge .rb-bar--minus {
+  border-radius: 3px 0 0 3px;
+}
+
+.rb--diverge .rb-tick--ref {
+  bottom: auto;
+  top: 2px;
+}

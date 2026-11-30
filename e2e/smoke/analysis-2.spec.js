@@ -18,7 +18,6 @@ async function openVenueCount(page) {
 }
 
 test.describe("データ分析ツール（BOA-150/151/152）", () => {
-
   // BOA-744: 録画fixtureの時計を使わず、実時刻＋合成応答で一覧外リンクを再現する。
   for (const tab of ["techprofile", "returnrate"]) {
     test(`${tab} のディープリンクは当日一覧にない会場・レースも保持する（BOA-744）`, async ({
@@ -168,9 +167,13 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".motor-condition-container")).toBeVisible({
       timeout: 10000,
     });
-    const rows = page.locator(".motor-ranking-row");
-    await expect(rows.first()).toBeVisible({ timeout: 30000 });
-    expect(await rows.count()).toBeGreaterThan(0);
+    // 本日の順位の表は、本日の全会場の横棒（指標の切り替え、G4 T-06〜T-08）になった。本日と90日の両方の図に行が出る
+    const todayRows = page.locator("figure.rb:not(.rb--diverge) .rb-row");
+    await expect(todayRows.first()).toBeVisible({ timeout: 30000 });
+    expect(await todayRows.count()).toBeGreaterThan(0);
+    const ninetyRows = page.locator("figure.rb--diverge .rb-row");
+    await expect(ninetyRows.first()).toBeVisible();
+    expect(await ninetyRows.count()).toBeGreaterThan(0);
   });
 
   test("会場×グレード分析タブが表示される（BOA-263）", async ({ page }) => {
@@ -185,9 +188,9 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     // venue_grade_boat_stats未集計（マイグレーション未適用）の環境では
     // エラー状態になる（getVenueGradeBoatStatsはエラーを握りつぶさずthrowする
     // 設計のため）。マイグレーション適用後は空状態またはデータ表示になるため、
-    // いずれの環境でも通るよう3状態を許容する
+    // いずれの環境でも通るよう3状態を許容する。既定の1着率は表でなく積み上げ棒（.vgs、G4 T-09）
     await expect(
-      page.locator(".empty-state, .motor-ranking-table, .error-state").first(),
+      page.locator(".empty-state, .vgs, .error-state").first(),
     ).toBeVisible({ timeout: 15000 });
     // 指標を切り替えてもクラッシュしない
     await page.selectOption("#venue-grade-metric-select", "manshuRate");

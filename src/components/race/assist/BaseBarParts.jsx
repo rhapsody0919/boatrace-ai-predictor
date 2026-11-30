@@ -4,40 +4,26 @@ const pct0 = (v) => Math.round(v * 100);
 const pct1 = (v) => (v * 100).toFixed(1);
 const comma = (n) => n.toLocaleString("ja-JP");
 
-export function BaseBarLabel({
-  label,
-  rate,
-  base,
-  v,
-  few,
-  verdict,
-  labelRate,
-  showBase,
-}) {
+/**
+ * 名前の横は「15%（全国 17%）」。高め・低めの札とぶれ幅の帯は出さない
+ * （2026-11-29 オーナー決定、色なしで B の「63%（全国55%）」と同じ形。plan.md §14 の値と比べる相手）
+ */
+export function BaseBarLabel({ label, rate, base, v, few, labelRate }) {
   return (
     <span className="ta-bar-label">
-      {label} {labelRate && <b className="ta-num">{pct1(rate)}%</b>}
-      {showBase && base != null && (
+      {label} {labelRate && <b className="ta-num">{pct0(rate)}%</b>}
+      {base != null && (
         <span className="ta-num">{ASSIST_COPY.baseInline(pct0(base))}</span>
       )}{" "}
-      {verdict && (
-        <span className={`ta-tag${verdict === "unclear" ? "" : " ta-tag-hit"}`}>
-          {ASSIST_COPY.verdict[verdict]}
-        </span>
-      )}
       {v && few && <span className="ta-tag">{ASSIST_COPY.roughFew}</span>}
     </span>
   );
 }
 
-export function BaseBarTrack({ rate, lo, hi, base, refRate }) {
+export function BaseBarTrack({ rate, base, refRate }) {
   return (
     <span className="ta-bar-track" aria-hidden="true">
       <span className="ta-bar-fill" style={{ width: `${rate * 100}%` }} />
-      <span
-        className="ta-bar-ci"
-        style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }}
-      />
       {base != null && (
         <span className="ta-baseline" style={{ left: `${base * 100}%` }} />
       )}

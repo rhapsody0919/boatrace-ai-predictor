@@ -98,6 +98,9 @@ export const TURN_JUDGEMENT = Object.freeze({
  * - 一部返還: 1着は決まっているので通常どおり判定する。返還艇の候補は1着になりえないため、
  *   表示の上で「判定対象外」の印を付ける（refundedCourses）
  *
+ * winnerCourse は保存の名前（predictions.feature_contributions.turnPrediction）のままで、中身は艇番（進入コースではない）。
+ * 保存側の名前は出ている古い版と両立させるため変えない
+ *
  * @param {Array<{winnerCourse: number}>|null|undefined} patterns
  * @param {object|null|undefined} result
  * @returns {{status: "hit"|"miss"|"not_judgeable", winner: number|null, refundedCourses: number[]}}

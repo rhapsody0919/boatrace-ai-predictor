@@ -1,67 +1,12 @@
 import { Link } from "react-router-dom";
 import { STADIUM_NAMES as VENUE_NAMES } from "../../constants";
-import TrendLineChart from "../analysis/TrendLineChart";
+import RacerMotorMeetChart from "./RacerMotorMeetChart";
 import MotorStatBadgeRow from "../MotorStatBadgeRow";
-import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
-import { formatPowerIndex, powerIndexTone } from "../../utils/smallSampleRate";
-import { exhibitionTimeAxis } from "../../utils/chartDomain";
+import { formatPowerIndex } from "../../utils/smallSampleRate";
+import TermHintButton from "../race/TermHintButton";
 import "./RacerMotorStatusCard.css";
 
 const isPresent = (value) => value !== null && value !== undefined;
-
-// 同じ日に2回走ると横軸に同じ日付が並び、何の違いか読めない。レース番号を
-// 添える（BOA-513）。その日だけに付けると、付く点と付かない点が混ざって
-// 読みにくいので、1日でも2回走った日があれば全部の点に付ける（BOA-557）
-function buildChartData(trendRows) {
-  const runsOnDate = trendRows.reduce(
-    (count, row) => count.set(row.date, (count.get(row.date) ?? 0) + 1),
-    new Map(),
-  );
-  const hasDoubleRunDay = [...runsOnDate.values()].some((n) => n > 1);
-  return trendRows.map((row) => ({
-    date:
-      hasDoubleRunDay && row.raceNo
-        ? `${row.date.slice(5)} ${row.raceNo}R`
-        : row.date.slice(5),
-    day: row.date.slice(5),
-    exhibition_time: row.exhibition_time,
-  }));
-}
-
-// 走数が少ないときは評価の言葉を出さず、参考値の色にする（BOA-549）
-function resolveTone(powerIndex) {
-  const hasPowerIndex =
-    powerIndex?.power_index !== null && powerIndex?.power_index !== undefined;
-  const tone = hasPowerIndex
-    ? powerIndexTone(
-        powerIndex.power_index,
-        powerIndex.sample_count,
-        SMALL_SAMPLE_THRESHOLD,
-      )
-    : null;
-  return { hasPowerIndex, tone };
-}
-
-function toneIndexClass(tone) {
-  return (
-    {
-      good: "power-index-good",
-      bad: "power-index-bad",
-      small: "is-small-sample",
-    }[tone] ?? ""
-  );
-}
-
-function toneVerdict(tone) {
-  if (tone === "small") return " — 走数が少ないため参考値";
-  return ` — ${
-    tone === "good"
-      ? "モーターは乗る選手の実力以上に走っている"
-      : tone === "bad"
-        ? "モーターは乗る選手の実力より低調"
-        : "モーターは乗る選手の実力相応"
-  }`;
-}
 
 function freshnessBadges(venueMotorStats) {
   return [
@@ -81,58 +26,32 @@ function freshnessBadges(venueMotorStats) {
   ].filter(Boolean);
 }
 
-function PowerIndexSection({ powerIndex, tone, indexClass }) {
+// 機力指数は値・期間・走数だけ。良し悪しの言葉と色は付けない（偶然の幅を見ていないため）。
+// 読み方は「?」の中（plan.md §14、オーナー 2026-11-28）
+function PowerIndexSection({ powerIndex }) {
   return (
-    <>
-      <p className={`racer-motor-status-index ${indexClass}`}>
-        機力指数 {formatPowerIndex(powerIndex.power_index)}（
-        {powerIndex.clipped_by_generation
-          ? "現行モーターの使用開始以降"
-          : "過去90日"}
-        ・{powerIndex.sample_count}走の平均）
-        {toneVerdict(tone)}
-      </p>
-      <p className="racer-motor-status-note">
-        💡
-        機力指数は「このモーターに乗った過去のレースで実際に2着以内だったか」−「その時乗っていた選手自身の全国2連率」の差を全レース分平均した値です。プラスが大きいほど、乗った選手の実力を超えて走っているモーターと言えます（このモーターを過去に使った他の選手の実績も含みます）。
-      </p>
-    </>
+    <p className="racer-motor-status-index">
+      機力指数 {formatPowerIndex(powerIndex.power_index)}（
+      {powerIndex.clipped_by_generation
+        ? "現行モーターの使用開始以降"
+        : "過去90日"}
+      ・{powerIndex.sample_count}走の平均）
+      <TermHintButton termKey="motorPowerIndex" />
+    </p>
   );
 }
 
-function TrendSection({ chartData, captionHead, isPrevMeet, venueName }) {
-  const exhibitionAxis = exhibitionTimeAxis(
-    chartData.map((row) => row.exhibition_time),
-  );
-  if (chartData.length > 1) {
+function TrendSection({ runs, captionHead, isPrevMeet, venueName }) {
+  if (runs.length > 1) {
     return (
       <>
-        <p className="racer-motor-status-chart-caption">
-          {`${captionHead}（${
-            isPrevMeet ? `${venueName} ` : ""
-          }${chartData[0].day}〜${
-            chartData[chartData.length - 1].day
-          }）、この選手がこのモーターで出走してからの展示タイム`}
-        </p>
-        <p className="racer-motor-status-note">縦軸は展示タイム。下ほど速い</p>
-        <TrendLineChart
-          data={chartData}
-          yAxisLabel="展示タイム (秒)"
-          yAxisDomain={exhibitionAxis?.domain}
-          yTicks={exhibitionAxis?.ticks}
-          // 375pxでもレース番号付きのラベルを間引かない（BOA-557）
-          slantXLabels
-          yTickDecimals={2}
-          tooltipFormatter={(value) => value.toFixed(2)}
-          series={[
-            {
-              dataKey: "exhibition_time",
-              name: "展示タイム",
-              stroke: "var(--brand-accent-primary)",
-              type: "linear",
-            },
-          ]}
-        />
+        <div className="racer-motor-status-chart-head">
+          <p className="racer-motor-status-chart-caption">
+            {`${captionHead}（${isPrevMeet ? `${venueName} ` : ""}${runs[0].date.slice(5)}〜${runs[runs.length - 1].date.slice(5)}）、この選手がこのモーターで出走してからの展示タイム`}
+          </p>
+          <TermHintButton termKey="racerMotorMeetChart" />
+        </div>
+        <RacerMotorMeetChart runs={runs} />
       </>
     );
   }
@@ -209,12 +128,15 @@ export default function RacerMotorStatusCard({ status }) {
   const isPrevMeet = !preGeneration && meetEnded === true;
   const meetLabel = isPrevMeet ? "前節" : "今節";
   const captionHead = preGeneration ? "直近の節" : meetLabel;
-  const chartData = buildChartData(meetTrend ?? []);
-  const { hasPowerIndex, tone } = resolveTone(powerIndex);
+  const runs = (meetTrend ?? []).map((r) => ({
+    ...r,
+    exhibitionTime: r.exhibition_time,
+  }));
+  const hasPowerIndex = isPresent(powerIndex?.power_index);
 
   return (
     <div
-      className={`racer-motor-status-card${chartData.length > 1 ? " racer-motor-status-card--chart" : ""}`}
+      className={`racer-motor-status-card${runs.length > 1 ? " racer-motor-status-card--chart" : ""}`}
     >
       {/* 直近出走が入れ替え前（数ヶ月前）なら「今節」とは呼ばない */}
       <h2 className="racer-motor-status-title">
@@ -234,15 +156,11 @@ export default function RacerMotorStatusCard({ status }) {
       />
 
       {hasPowerIndex && (
-        <PowerIndexSection
-          powerIndex={powerIndex}
-          tone={tone}
-          indexClass={toneIndexClass(tone)}
-        />
+        <PowerIndexSection powerIndex={powerIndex} />
       )}
 
       <TrendSection
-        chartData={chartData}
+        runs={runs}
         captionHead={captionHead}
         isPrevMeet={isPrevMeet}
         venueName={venueName}

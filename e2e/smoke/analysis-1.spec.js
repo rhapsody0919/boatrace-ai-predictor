@@ -156,8 +156,9 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
       timeout: 10000,
     });
     // マイグレーション未適用の場合は空状態、適用済みならテーブルが表示される
+    // 件数の表は畳んだので、データがあれば2つの横棒（RateBars、G4 T-25）が見える
     await expect(
-      page.locator(".empty-state, .winning-technique-table"),
+      page.locator(".empty-state, figure.rb").first(),
     ).toBeVisible({ timeout: 10000 });
   });
 
@@ -169,8 +170,9 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".winning-technique-container")).toBeVisible({
       timeout: 10000,
     });
+    // 件数の表は畳んだので、データがあれば横の100%積み上げ（TechniqueShareBars、G4 T-03）が見える
     await expect(
-      page.locator(".empty-state, .winning-technique-table"),
+      page.locator(".empty-state, .wt-share-bars").first(),
     ).toBeVisible({ timeout: 10000 });
   });
 
@@ -182,9 +184,10 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".outcome-distribution-container")).toBeVisible({
       timeout: 10000,
     });
-    await expect(page.locator(".empty-state, .top-patterns-table")).toBeVisible(
-      { timeout: 10000 },
-    );
+    // ランキングの表は初めは畳んだので、データがあれば 2着×3着のマス（TrifectaGroups、G4 T-04）が見える
+    await expect(page.locator(".empty-state, table.tfg").first()).toBeVisible({
+      timeout: 10000,
+    });
   });
 
   test("展示タイムタブが表示される（BOA-160: データ未投入でも空状態を表示）", async ({
@@ -195,8 +198,9 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".winning-technique-container")).toBeVisible({
       timeout: 10000,
     });
+    // 件数の表は畳んだので、データがあれば2つの横棒（RateBars、G4 T-26）が見える
     await expect(
-      page.locator(".empty-state, .winning-technique-table"),
+      page.locator(".empty-state, figure.rb").first(),
     ).toBeVisible({ timeout: 10000 });
   });
 

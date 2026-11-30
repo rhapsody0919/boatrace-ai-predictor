@@ -15,10 +15,11 @@ test("勝率の推移は全国勝率だけの1本の線で、当地勝率は出�
   const chart = page.locator(".racer-stat-chart", {
     has: page.locator("h3", { hasText: "勝率の推移" }),
   });
-  await expect(chart.locator("h3")).toHaveText("全国勝率の推移", {
+  // 勝率の推移は公式の期ごとの段1つ（オーナー 2026-11-27「期ごとの段に1つ」。前は出走表の全国勝率の折れ線）
+  await expect(chart.locator("h3")).toHaveText("勝率の推移（公式の期ごと）", {
     timeout: 30000,
   });
-  await expect(chart.locator(".recharts-line")).toHaveCount(1);
+  await expect(chart.locator(".rps-step")).toHaveCount(1);
   await expect(chart).not.toContainText("当地勝率");
 });
 
@@ -26,9 +27,10 @@ test("勝率の推移は全国勝率だけの1本の線で、当地勝率は出�
 test("全国勝率の推移の縦軸は0から始めず、値の幅に合わせる", async ({ page }) => {
   await page.goto("/racer/4320");
   const chart = page.locator(".racer-stat-chart", {
-    has: page.locator("h3", { hasText: "全国勝率の推移" }),
+    has: page.locator("h3", { hasText: "勝率の推移（公式の期ごと）" }),
   });
-  const ticks = chart.locator(".recharts-yAxis-tick-labels text");
+  // 期ごとの段の縦軸の目盛り（横の線の左の数字）
+  const ticks = chart.locator(".trc-grid + .trc-tick");
   await expect(ticks.first()).toBeVisible({ timeout: 30000 });
   const values = (await ticks.allTextContents()).map(Number);
   expect(values).not.toContain(0);
@@ -51,18 +53,22 @@ test("ニュースが0件の選手にはニュースの節が無く、ある選�
   });
 });
 
-test("今節のモーターの展示タイムのグラフに「下ほど速い」、機力指数の評価の主語はモーター", async ({
+// 名前は変異検査（試験名で旧と新を対応させる）のため旧のまま。中身は plan.md §14（オーナー 2026-11-28）で
+// 「上ほど速い」は図の「?」の中へ、機力指数は評価の言葉を付けない形に変わった
+test("今節のモーターの展示タイムのグラフに「上ほど速い」、機力指数の評価の主語はモーター", async ({
   page,
 }) => {
   await page.goto("/racer/4586");
   const card = page.locator(".racer-motor-status-card");
   await expect(card.locator("h2")).toBeVisible({ timeout: 30000 });
   // 4586 は録画で推移（2走以上）と機力指数の評価の両方が出る選手。出ない録画になったら落ちて気づく
-  await expect(card.locator(".racer-motor-status-note").filter({ hasText: "下ほど速い" })).toHaveCount(1);
-  const verdict = card.locator(".racer-motor-status-index");
-  await expect(verdict).toHaveCount(1);
-  await expect(verdict).not.toContainText(/ — 選手の実力/);
-  await expect(verdict).toContainText(
-    / — (モーターは乗る選手の実力|走数が少ない)/,
-  );
+  // 値はレースの平均との差で上ほど速い（P-16、オーナー 2026-11-27 承認）。説明は図の見出しの「?」の中（plan.md §14、オーナー 2026-11-28）
+  await card.locator(".racer-motor-status-chart-head .term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText("上ほど速い");
+  // 機力指数は値・期間・走数だけ。良し悪しの言葉（旧「— モーターは乗る選手の実力…」）と色は付けない
+  const index = card.locator(".racer-motor-status-index");
+  await expect(index).toHaveCount(1);
+  await expect(index).toContainText(/走の平均）/);
+  await expect(index).not.toContainText(" — ");
+  await expect(index).toHaveAttribute("class", "racer-motor-status-index");
 });

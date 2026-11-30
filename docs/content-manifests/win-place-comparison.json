@@ -2,61 +2,63 @@
  "schema": "content-pr-manifest/v1",
  "id": "win-place-comparison",
  "kind": "revision",
- "ticket": "OC-20261028T100053-seo-human-1",
+ "ticket": "BOA-1715",
  "paths": [
   "public/blog/win-place-comparison.md",
   "src/data/blog-posts/win-place-comparison.json"
  ],
  "files": {
-  "public/blog/win-place-comparison.md": "aba6ed3cf6aab95eb959a43306f0fe60eeef01bbbc6907235462ba2ea6e6544b",
-  "src/data/blog-posts/win-place-comparison.json": "da4983f9a5540d41772a678a46354355b01aadedc06203b90c445e8ed62b1100"
+  "public/blog/win-place-comparison.md": "160c12a51d02873bcff467ec36f146d6cd4744260321ae9cf9897616d8dbcbfd",
+  "src/data/blog-posts/win-place-comparison.json": "058febfe04deb0467be9f4db907b5750455f5834b620024eda04183ba0a055b3"
  },
- "content_sha256": "ac574d31c3e37fc3f75e683280e7bf79a67bd55e5b9582f3df743fae795cc3e5",
+ "content_sha256": "17e99cd8626af82f37f4e64b705a242aeb7f23479ce41f3a9076a07004560545",
+ "content_at": "2026-11-30T06:13:49+09:00",
  "judgement_words": [],
  "reviews": [
   {
    "role": "content-qa",
-   "agent": "hq-review:article+content-qa",
+   "agent": "content-qa",
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "ac574d31c3e37fc3f75e683280e7bf79a67bd55e5b9582f3df743fae795cc3e5",
-   "model": "codex-default/high",
-   "at": "2026-10-28T10:05:27+09:00"
+   "reviewed_sha256": "17e99cd8626af82f37f4e64b705a242aeb7f23479ce41f3a9076a07004560545",
+   "model": "sonnet",
+   "at": "2026-11-30T06:15:29+09:00"
   },
   {
    "role": "wording-editor",
-   "agent": "hq-review:wording",
+   "agent": "wording-editor",
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "ac574d31c3e37fc3f75e683280e7bf79a67bd55e5b9582f3df743fae795cc3e5",
-   "model": "codex-default/high",
-   "at": "2026-10-28T10:05:27+09:00"
+   "reviewed_sha256": "17e99cd8626af82f37f4e64b705a242aeb7f23479ce41f3a9076a07004560545",
+   "model": "sonnet",
+   "at": "2026-11-30T06:14:59+09:00"
   },
   {
    "role": "fan",
-   "agent": "hq-review:fan",
-   "result": "pass",
-   "p0": 0,
-   "p1": 1,
-   "reviewed_sha256": "ac574d31c3e37fc3f75e683280e7bf79a67bd55e5b9582f3df743fae795cc3e5",
-   "model": "codex-default/high",
-   "at": "2026-10-28T10:05:27+09:00"
-  },
-  {
-   "role": "seo-marketer",
-   "agent": "hq-review:seo+marketing",
+   "agent": "boatrace-fan-reviewer",
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "ac574d31c3e37fc3f75e683280e7bf79a67bd55e5b9582f3df743fae795cc3e5",
-   "model": "codex-default/high",
-   "at": "2026-10-28T10:05:27+09:00"
+   "reviewed_sha256": "17e99cd8626af82f37f4e64b705a242aeb7f23479ce41f3a9076a07004560545",
+   "model": "sonnet",
+   "at": "2026-11-30T06:16:06+09:00"
+  },
+  {
+   "role": "seo-marketer",
+   "agent": "seo-marketer",
+   "result": "pass",
+   "p0": 0,
+   "p1": 0,
+   "reviewed_sha256": "17e99cd8626af82f37f4e64b705a242aeb7f23479ce41f3a9076a07004560545",
+   "model": "opus",
+   "at": "2026-11-30T06:15:02+09:00"
   }
  ],
- "author": "hq-employee:seo-human",
- "created_at": "2026-10-28T10:07:14+09:00",
- "run": "20261028T100053-seo-human",
- "engine": "codex"
+ "author": {
+  "model": "claude-opus-5-5",
+  "lane": "routine:seo-article"
+ },
+ "created_at": "2026-11-30T06:16:07+09:00"
 }

@@ -1,3 +1,5 @@
+<!-- inventory: what=supabaseDataService.js の参照と領域の分け方; key=参照元のファイル; as-of=2026-11-10 -->
+
 調べた日: 2026-11-10
 
 # supabaseDataService.js の参照の一覧と領域の分け方の案（BOA-1391、T6 の下調べ）
