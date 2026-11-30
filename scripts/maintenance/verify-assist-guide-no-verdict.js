@@ -9,9 +9,23 @@
  * 実行: node scripts/maintenance/verify-assist-guide-no-verdict.js
  */
 import { guideStepsWith } from "../../src/pure/predictionAssistGuide.js";
-import { ASSIST_COPY as C } from "../../src/data/thinkingAssistCopy.js";
 
-// 攻める艇の表は形の名から艇番を引くだけなので、試験用の小さい表で足りる
+// 文言（C）と攻める艇の表は引数で受けるので、試験用の小さい表を渡し、組み立ての本体だけを確かめる。
+// 判定語を作る関数（旧 guideVerdictWord）を C に置いても、段①はそれを呼ばず guideRoughSubNone だけを使うことを見る
+const C = Object.freeze({
+  guide: ["①", "②", "③", "④", "⑤", "⑥"].map((step, i) => ({ step, q: `問${i + 1}` })),
+  guideRoughSubNone: "段①の文",
+  guideVerdictWord: () => "高め",
+  guideRoughSub: () => "1号艇の1着は高め・万舟は低め",
+  guideAxisSub: "段②の文",
+  guideFlowSub: (form, p, boat) => `段③ ${form} ${p}% ${boat}`,
+  guideFlowSubNone: "段③の文",
+  guidePowerSubPre: "段④ 展示前",
+  guidePowerSubPost: "段④ 展示後",
+  guidePlaceSub: "段⑤の文",
+  guideBetSub: "段⑥の文",
+  formNames: { d2: "2コース凹み" },
+});
 const ATTACK_BOAT = { d2: 3 };
 const failures = [];
 const expect = (label, ok, got) => {
@@ -36,7 +50,7 @@ for (const b1 of VERDICTS) {
     );
     expect(
       `b1=${b1} manshu=${m}: 段①の文`,
-      sub === "1号艇の1着と万舟を、全国の全レースと比べる",
+      sub === "段①の文",
       sub,
     );
   }
@@ -54,35 +68,38 @@ expect(
   shape(pre),
 );
 for (const [i, s] of pre.entries()) {
-  expect(`段${i + 1}の見出し`, s.q === C.guide[i].q && s.step === C.guide[i].step, s);
+  expect(`段${i + 1}の見出し`, s.q === `問${i + 1}` && s.step === "①②③④⑤⑥"[i], s);
   expect(`段${i + 1}の1文が空か40字を超える`, s.sub.length > 0 && s.sub.length <= 40, s.sub);
 }
 expect(
+  "段①の文（判定の無い1文）",
+  pre[0].sub === "段①の文",
+  pre[0].sub,
+);
+expect(
   "段②⑤⑥の1文",
-  pre[1].sub === C.guideAxisSub &&
-    pre[4].sub === C.guidePlaceSub &&
-    pre[5].sub === C.guideBetSub,
+  pre[1].sub === "段②の文" &&
+    pre[4].sub === "段⑤の文" &&
+    pre[5].sub === "段⑥の文",
   [pre[1].sub, pre[4].sub, pre[5].sub],
 );
 
 // 3) 段④は展示の前後で出し分ける
 expect(
   "段④（展示前・展示後）",
-  pre[3].sub === C.guidePowerSubPre &&
-    post[3].sub === C.guidePowerSubPost &&
-    pre[3].sub !== post[3].sub,
+  pre[3].sub === "段④ 展示前" && post[3].sub === "段④ 展示後",
   [pre[3].sub, post[3].sub],
 );
 
 // 4) 段③は手がかりがあれば形の名・当たった割合・攻める艇を入れ、無ければ決まった1文
-expect("段③（手がかり無し）", pre[2].sub === C.guideFlowSubNone, pre[2].sub);
+expect("段③（手がかり無し）", pre[2].sub === "段③の文", pre[2].sub);
 const withHint = guideStepsWith(C, ATTACK_BOAT, {
   post: false,
   hintTop: { form: "d2", hit: [3, 8] },
 })[2].sub;
 expect(
   "段③（手がかりあり、3/8 は 38%、攻める艇は3号艇）",
-  withHint === C.guideFlowSub(C.formNames.d2, 38, 3),
+  withHint === "段③ 2コース凹み 38% 3",
   withHint,
 );
 const noAttack = guideStepsWith(C, ATTACK_BOAT, {
@@ -91,7 +108,7 @@ const noAttack = guideStepsWith(C, ATTACK_BOAT, {
 })[2].sub;
 expect(
   "段③（表に無い形は攻める艇 null、件数0は0%）",
-  noAttack === C.guideFlowSub(C.formNames.zz, 0, null),
+  noAttack === "段③ undefined 0% null",
   noAttack,
 );
 
