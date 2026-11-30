@@ -40,11 +40,7 @@ function RaceRow({ r, closed, t, localize }) {
             {t(`venues.${r.venue_code}`)} {r.race_number}R
           </span>
           <span className="today-caution-races__n">
-            {ROUND_LABEL[r.round] && (
-              <span className="today-caution-races__round">
-                {ROUND_LABEL[r.round]}
-              </span>
-            )}
+            {ROUND_LABEL[r.round] && <span className="today-caution-races__round">{ROUND_LABEL[r.round]}</span>}
             全国 {r.n.toLocaleString("ja-JP")}件
           </span>
         </span>
@@ -105,19 +101,13 @@ function VenueCounts({ venues, ic, hint }) {
         <thead>
           <tr>
             <th scope="col">会場</th>
-            {LEVELS.map((l) => (
-              <th scope="col" key={l}>
-                <InCautionBadge level={l} />
-              </th>
-            ))}
+            {LEVELS.map((l) => <th scope="col" key={l}><InCautionBadge level={l} /></th>)}
           </tr>
         </thead>
         <tbody>
           {venues.map((v) => (
             <tr key={v.venueCode}>
-              <th scope="row" translate="no">
-                {t(`venues.${v.venueCode}`)}
-              </th>
+              <th scope="row" translate="no">{t(`venues.${v.venueCode}`)}</th>
               {LEVELS.map((l) => (
                 <td key={l} className={v[l] === 0 ? "is-zero" : undefined}>
                   {v[l]}
@@ -129,9 +119,7 @@ function VenueCounts({ venues, ic, hint }) {
         <tfoot>
           <tr>
             <th scope="row">計</th>
-            {LEVELS.map((l) => (
-              <td key={l}>{sum(l)}</td>
-            ))}
+            {LEVELS.map((l) => <td key={l}>{sum(l)}</td>)}
           </tr>
         </tfoot>
       </table>
@@ -139,14 +127,8 @@ function VenueCounts({ venues, ic, hint }) {
   );
 }
 
-function nowHHMMJST() {
-  return new Date().toLocaleTimeString("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
+const nowHHMMJST = () =>
+  new Date().toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hour12: false });
 
 /** notes を検査して読む。形の不正（RangeError）は欄の取得失敗として出す（「データなし」にしない） */
 function readNotes(day) {
