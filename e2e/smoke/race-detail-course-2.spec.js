@@ -143,11 +143,14 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await page.clock.setFixedTime(new Date("2026-09-29T15:04:00+09:00"));
     await page.goto("/race/2026-09-26-09-05");
     await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
-    const note = page.getByText(
-      /最新の集計です（期間 \d{4}-\d{2}-\d{2}〜\d{4}-\d{2}-\d{2}）/,
-    );
+    // 日付は注でなく「?」の頭の「集計期間: …」に出す（案B、オーナー 2026-11-30）
+    const note = page.getByText("最新の集計です（レース日の値ではありません）");
     await expect(note.first()).toBeVisible({ timeout: 30000 });
     await expect(note).toHaveCount(2);
+    await page.locator(".rwit-as-of .term-hint__button").first().click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      /集計期間: \d{4}-\d{2}-\d{2}〜\d{4}-\d{2}-\d{2}/,
+    );
 
     // 注記を足しても、逃げシミュレーションの横棒と「くわしく見る」の見た目が
     // 崩れない（ファン評価1周目: CSS の後ろ半分を消して、全レースで崩れていた）
@@ -170,7 +173,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(page.locator(".rwit-tech-row").first()).toBeVisible({
       timeout: 30000,
     });
-    await expect(page.getByText(/最新の集計です（期間/)).toHaveCount(0);
+    await expect(page.getByText(/最新の集計です（/)).toHaveCount(0);
   });
 
   test("過去のレースの枠別情報とST考察に、そのレース自身と後日の走を入れない（BOA-603）", async ({
