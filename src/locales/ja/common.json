@@ -2155,7 +2155,7 @@
     "meetScoreNote": "公式の得点率一覧は予選終了時点の値なので、予選中は当社で計算しています。予選の配点（1着10〜6着1点、ドリーム戦・選抜戦は別配点）で、準優勝戦・優勝戦は算入していません",
     "meetTrendSt": "今節の平均ST {{meet}}（{{n}}走）／通常 {{base}}",
     "meetEmpty": "今節はまだ走っていません（このレースが初戦です）",
-    "conditionsNote": "条件ごとの{{metric}}（当社集計・取得できる全期間）。上のバーとは一致しません",
+    "conditionsNote": "条件ごとの{{metric}}（当社集計・取得できる全期間）。上のバー（公式）とは一致しません",
     "conditionsNoteFiltered": "条件ごとの{{metric}}（当社集計・絞り込みにかかわらず全期間）。上のバーとは一致しないことがあります",
     "conditions": {
       "national": "全国",
@@ -2171,7 +2171,7 @@
     "conditionsBaseNote": "※母数が他の行と違います。{{rows}}が母数で、これはその条件を判定できた走の数です（判定できない走は分母から外しています）",
     "conditionsBaseNoteRow": "{{label}}は{{n}}走",
     "conditionsBaseNoteSeparator": "・",
-    "conditionsCourseCaveat": "全コース込み（今日と同じ{{boat}}枠での出走は過去{{n}}走）",
+    "conditionsCourseCaveat": "この表は全コース込み（今日と同じ{{boat}}枠での出走は過去{{n}}走）",
     "conditionsFinalDayCaveat": "※最終日は優勝戦を含み、勝ち上がった選手が1号艇に入ります。選手の力だけでなく枠の良さを拾っている点に注意してください",
     "conditionsWaveExcludedNote": "※「波5cm以上」からは、{{venue}}の走（{{n}}走）を除いています。{{venue}}は波高を5cm刻みで記録し、静かな水面でも5cmと記録されるためです",
     "conditionsFStNote": "F持ちの平均ST {{holding}}（n={{holdingN}}）／Fなし {{clean}}（n={{cleanN}}）",
