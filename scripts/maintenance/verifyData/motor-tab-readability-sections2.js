@@ -191,12 +191,17 @@ async function section7_3(ctx) {
   const oneMeet = await scenes.drillScene({
     usageHistory: [scenes.drillState().usageHistory[0]],
   });
-  const chartNote = ` ${H("usageHistoryChartNote")}`;
+  // 長い注記は見出しの「?」へ移した（集計期間の案B、オーナー 2026-11-30）。前は「注記と向きの文が見出しの下にあり、
+  // 向きの文はグラフがあるときだけ」を見ていた。今は見出しの下に注記を出さず、1節（グラフ無し）でも見出しは出る
+  const hint = tJa("termHints.motorUsageHistory");
+  const heading = H("usageHistoryHeadingSinceChange");
   check(
-    "使用履歴のグラフの向きの説明は、グラフが出ているときだけ（描いた使用履歴: 2節は出す、1節は出さない）",
-    drill.notes.includes(`${H("usageHistoryNote")}${chartNote}`) &&
-      oneMeet.charts[H("usageHistoryHeading")] === null &&
-      oneMeet.notes.includes(H("usageHistoryNote")),
+    "使用履歴の読み方の長い注記を見出しの下に出さない（「?」の中。描いた使用履歴: 2節・1節）",
+    hint.includes("節（連続開催日）") &&
+      drill.headings.includes(heading) &&
+      !drill.notes.some((n) => n.includes("節（連続開催日）")) &&
+      oneMeet.charts[heading] === null &&
+      !oneMeet.notes.some((n) => n.includes("節（連続開催日）")),
   );
 }
 
