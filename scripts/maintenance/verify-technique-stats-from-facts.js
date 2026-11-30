@@ -95,6 +95,63 @@ try {
 }
 if (!threw || readRows) fail("facts が窓を埋めていないのに読みに進んだ");
 
+// 読みの条件: 実際に組み立てる問い合わせを記録し、古い読みと同じ絞り込み（1着あり・不成立を外す・決まり手あり・窓）と並び順を持つか
+const calls = [];
+const recorder = (table) => {
+  const q = {
+    select: (cols, opts) => {
+      calls.push([table, "select", cols, opts?.head ?? false]);
+      return q;
+    },
+    range: () => q,
+    eq: (...a) => (calls.push([table, "eq", ...a]), q),
+    or: (...a) => (calls.push([table, "or", ...a]), q),
+    not: (...a) => (calls.push([table, "not", ...a]), q),
+    gte: (...a) => (calls.push([table, "gte", ...a]), q),
+    order: (...a) => (calls.push([table, "order", ...a]), q),
+    then: (resolve) =>
+      resolve(
+        calls.at(-1)?.[1] === "gte" && calls.some((c) => c[3] === true)
+          ? { count: 3, data: null, error: null }
+          : {
+              data: [
+                {
+                  race_id: "2026-10-01-01-01",
+                  finish_order: [2, 1, 3, 4, 5, 6],
+                  technique: "差し",
+                },
+              ],
+              error: null,
+            },
+      ),
+  };
+  return q;
+};
+const got = await fetchTechniqueResultsFromFacts(
+  { from: recorder },
+  "2026-09-01",
+);
+const has = (...want) =>
+  calls.some(
+    (c) => JSON.stringify(c.slice(0, want.length)) === JSON.stringify(want),
+  );
+const wants = [
+  ["race_facts", "eq", "has_result", true],
+  ["race_facts", "or", "race_status.is.null,race_status.neq.no_race"],
+  ["race_facts", "not", "technique", "is", null],
+  ["race_facts", "gte", "race_id", "2026-09-01"],
+  ["race_facts", "order", "race_id"],
+];
+for (const w of wants)
+  if (!has(...w)) fail(`読みの条件が欠けた: ${JSON.stringify(w)}`);
+if (
+  JSON.stringify(got) !==
+  JSON.stringify([
+    { race_id: "2026-10-01-01-01", rank1: 2, winning_technique: "差し" },
+  ])
+)
+  fail(`読んだ行の詰め替えが違う: ${JSON.stringify(got)}`);
+
 console.log(
   "✅ 決まり手の前集計は facts から読んでも古い読みと同じ行（不成立・1着なし・決まり手なし・結果なしを除く）、窓が埋まっていなければ止まる",
 );
