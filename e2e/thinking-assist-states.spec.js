@@ -1146,9 +1146,9 @@ test.describe("思考アシスト: PR5 のシート・ガイド（デザイナ�
     await open(page);
     await page.getByRole("button", { name: "徳山の特徴" }).click();
     const sheet = page.getByRole("dialog", { name: "徳山の特徴" });
-    await expect(
-      sheet.getByText(/全国の全レースより1着が(高め|低め)|差ははっきりしない/),
-    ).toBeVisible();
+    // 判定語（高め・低め・差ははっきりしない）は出さず「1着 51%（全国 47%）」の形（plan.md §14、G1 束5b）
+    await expect(sheet.getByText(/^1着 \d+%（全国 \d+%）$/)).toBeVisible();
+    await expect(sheet.getByText(/高め|低め|差ははっきりしない/)).toHaveCount(0);
     await expect(sheet.getByText("イン（1号艇）が強い会場")).toHaveCount(0);
   });
 

@@ -7,7 +7,7 @@ import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 
 const p0 = (v) => Math.round(v * 100);
 
-/** 決まり手（直近1年が主、直近90日を薄い帯で並べる。D-35）。「最近↑／↓」は印のある行だけ（D-37） */
+/** 決まり手（直近1年が主、直近90日を薄い帯で並べる。D-35）。90日と前の割合と差は印のある行だけ（D-37、↑↓ は §14 で差の数字に） */
 function Techniques({ trend }) {
   return (
     <div className="ta-venue-tech">
@@ -23,9 +23,9 @@ function Techniques({ trend }) {
               <span className="ta-tag ta-tag-hit ta-num">
                 {C.venueTrend(
                   r.technique,
-                  r.mark,
                   p0(r.rate90),
                   p0(r.ratePrev),
+                  p0(r.rate90 - r.ratePrev),
                 )}
               </span>
             ) : (
@@ -89,7 +89,6 @@ function VenueFacts({ info, typeVerdict }) {
                 <dt>{C.venueType}</dt>
                 <dd className="ta-num">
                   {C.venueTypeWord(
-                    typeVerdict.verdict,
                     Math.round(typeVerdict.rate * 100),
                     Math.round(typeVerdict.base * 100),
                   )}

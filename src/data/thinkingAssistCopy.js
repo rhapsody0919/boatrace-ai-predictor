@@ -794,21 +794,19 @@ export const ASSIST_COPY = Object.freeze({
   // 型は venues の cluster（モデル調整用の分類）ではなく、この会場の1号艇の1着を全国の全レースと比べて書く
   // （桐生 51% が「イン強い」と出た。ファン評価 PR5 1周目 指摘1）
   venueType: "イン（1号艇）",
-  venueTypeWord: (verdict, p, base) =>
-    verdict === "high"
-      ? `全国の全レースより1着が高め（${p}%・全国${base}%）`
-      : verdict === "low"
-        ? `全国の全レースより1着が低め（${p}%・全国${base}%）`
-        : `全国の全レースと差ははっきりしない（${p}%・全国${base}%）`,
+  // 高め・低めの判定語は出さず、値と全国の値を括弧で並べる（BaseBar と同じ形。plan.md §14、G1 束5b）
+  venueTypeWord: (p, base) => `1着 ${p}%（全国 ${base}%）`,
   venueWater: "水質",
   venueB1: (venue, n) =>
     `1号艇の1着: ${venue}の全レース ${n.toLocaleString("ja-JP")}件（2019/4/1〜）`,
   venueTechCount: (n, n90) =>
     `直近1年 ${n.toLocaleString("ja-JP")}件。薄い帯は直近90日 ${n90.toLocaleString("ja-JP")}件`,
-  venueTrend: (t, mark, p90, prev) =>
-    `${t} 最近${mark === "up" ? "↑" : "↓"} 90日${p90}%／前${prev}%`,
+  // ↑↓ の代わりに符号つきの差（plan.md §14、G1 束5b）。出すのは割合がはっきり離れた決まり手だけ（D-37）
+  // 差は丸める前の差を丸めて渡す（丸めた2つの率から引くと画面の差とずれる。number-wording.md）。書き方は BaseBar と同じ「+3ポイント」
+  venueTrend: (t, p90, prev, d) =>
+    `${t} 90日${p90}%／前${prev}%（${d > 0 ? "+" : ""}${d}ポイント）`,
   venueNote:
-    "集めた期間が違う（1号艇の1着は2019年から、決まり手は直近1年）。最近↑↓は直近90日とそれより前の275日の割合がはっきり離れたときだけ",
+    "集めた期間が違う（1号艇の1着は2019年から、決まり手は直近1年）。90日と前の割合は、直近90日とそれより前の275日がはっきり離れた決まり手だけに出す。（　）の差は90日の割合から前の割合を引いた値",
   tide: "潮",
   stScaleDir: "◀ 早い　　　遅い ▶",
   venueTide: "潮の傾向",
