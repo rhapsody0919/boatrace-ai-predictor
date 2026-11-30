@@ -55,7 +55,7 @@ test("見出しの「?」に出所の区別・金の枠の意味・行の操作�
   const popover = page.locator(".term-hint__popover");
   await expect(popover).toContainText("公式の出走表の値");
   await expect(popover).toContainText("当社が過去の成績から出した値");
-  await expect(popover).toContainText("金の枠は、その行で6艇の中の最上位の値です");
+  await expect(popover).toContainText("金の枠は、その行で6艇の中の最も良い値です");
   await expect(popover).toContainText("押すと詳しい分析のページへ移ります");
   await title.locator(".term-hint__button").click();
   await expect(popover).toHaveCount(0);
