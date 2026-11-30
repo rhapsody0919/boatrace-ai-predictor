@@ -1,0 +1,186 @@
+/**
+ * /today のイン崩れ注意度の欄（オーナー承認 2026-11-30）: 崩れやすい・堅めのレース（締切の早い順）と、会場ごとの注意度別のレース数。
+ * 材料は朝の生成が morning_digest_days.notes.inCaution に写した当日の全レースの注意度（ADR-0070 の 2026-11-30 の追記）。
+ * 段は保存した level をそのまま使い、画面で閾値をかけ直さない。読み方・期間・比べる相手は「?」に畳む（indicator-parts plan §14）。
+ */
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useLocalizedPath } from "../../hooks/useLocalizedPath";
+import InCautionBadge from "../race/InCautionBadge";
+import TermHintButton from "../race/TermHintButton";
+import InlineFetchError from "../InlineFetchError";
+import DigestSection from "./DigestSection";
+import {
+  readInCautionNotes,
+  summarizeInCautionNotes,
+} from "../../pure/todayInCautionNotes.js";
+import { getTodayJST } from "../../utils/dateUtils";
+import "./InCautionDigestSections.css";
+
+const LEVELS = ["high", "mid", "low"];
+const ROUND_LABEL = { junyu: "準優勝戦", yusho: "優勝戦" };
+const FIRST_OPEN = 6;
+
+const hhmmOf = (r) => String(r.start_time ?? "").slice(0, 5);
+const jaDate = (iso) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${y}年${m}月${d}日`;
+};
+
+function RaceRow({ r, closed, t, localize }) {
+  return (
+    <li className={closed ? "is-closed" : undefined}>
+      <Link
+        to={localize(`/race/${r.race_id}?tab=aiPrediction`)}
+        className="today-caution-races__link"
+      >
+        <span className="today-caution-races__time">{hhmmOf(r) || "—"}</span>
+        <span className="today-caution-races__main">
+          <span className="today-caution-races__race" translate="no">
+            {t(`venues.${r.venue_code}`)} {r.race_number}R
+          </span>
+          <span className="today-caution-races__n">
+            {ROUND_LABEL[r.round] && <span className="today-caution-races__round">{ROUND_LABEL[r.round]}</span>}
+            全国の過去 {r.n.toLocaleString("ja-JP")}件
+          </span>
+        </span>
+        <InCautionBadge level={r.level} pct={r.pct} />
+      </Link>
+    </li>
+  );
+}
+
+function RaceFold({ label, races, closed }) {
+  const { t } = useTranslation();
+  const localize = useLocalizedPath();
+  if (races.length === 0) return null;
+  return (
+    <details className="digest-fold today-caution-races__fold">
+      <summary className="digest-fold__summary">
+        {label} {races.length}件
+      </summary>
+      <ol className="today-caution-races">
+        {races.map((r) => (
+          <RaceRow key={r.race_id} r={r} closed={closed} t={t} localize={localize} />
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+/** 一覧。締切前の先頭6件を出し、締切前の残りと締切済みは畳む */
+function RaceList({ races, nowHHMM, title, emptyMessage, after = null }) {
+  const { t } = useTranslation();
+  const localize = useLocalizedPath();
+  const isClosed = (r) => Boolean(nowHHMM && hhmmOf(r) && hhmmOf(r) <= nowHHMM);
+  const open = races.filter((r) => !isClosed(r));
+  return (
+    <DigestSection title={title} count={races.length} emptyMessage={emptyMessage} after={after}>
+      {open.length > 0 && (
+        <ol className="today-caution-races">
+          {open.slice(0, FIRST_OPEN).map((r) => (
+            <RaceRow key={r.race_id} r={r} closed={false} t={t} localize={localize} />
+          ))}
+        </ol>
+      )}
+      {/* 過去日（nowHHMM が null）は締切前・締切済みを分けない */}
+      <RaceFold label={nowHHMM ? "締切前の残り" : "残り"} races={open.slice(FIRST_OPEN)} closed={false} />
+      <RaceFold label="締切済み" races={races.filter(isClosed)} closed />
+    </DigestSection>
+  );
+}
+
+function VenueCounts({ venues, ic, hint }) {
+  const { t } = useTranslation();
+  const sum = (k) => venues.reduce((a, v) => a + v[k], 0);
+  return (
+    <DigestSection
+      title={<>会場ごとのイン崩れ注意度{hint}</>}
+      description={`注意度別のレース数（${ic.racesTotal}レース中${ic.counted}レース）`}
+    >
+      <table className="today-caution-venues">
+        <thead>
+          <tr>
+            <th scope="col">会場</th>
+            {LEVELS.map((l) => <th scope="col" key={l}><InCautionBadge level={l} /></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {venues.map((v) => (
+            <tr key={v.venueCode}>
+              <th scope="row" translate="no">{t(`venues.${v.venueCode}`)}</th>
+              {LEVELS.map((l) => (
+                <td key={l} className={v[l] === 0 ? "is-zero" : undefined}>
+                  {v[l]}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">計</th>
+            {LEVELS.map((l) => <td key={l}>{sum(l)}</td>)}
+          </tr>
+        </tfoot>
+      </table>
+    </DigestSection>
+  );
+}
+
+const nowHHMMJST = () =>
+  new Date().toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hour12: false });
+
+/** notes を検査して読む。形の不正（RangeError）は欄の取得失敗として出す（「データなし」にしない） */
+function readNotes(day) {
+  try {
+    return { ic: readInCautionNotes(day.notes), failed: false };
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    console.error("本日のイン崩れ注意度の形が不正です:", error);
+    return { ic: null, failed: true };
+  }
+}
+
+export default function TodayInCaution({ day }) {
+  const { ic, failed } = readNotes(day);
+  if (failed)
+    return <InlineFetchError message="本日のイン崩れ注意度を読み込めませんでした" />;
+  // 過去日（キーが無い・版が違う）と、注意度が1件も無い日（生成が予測より先に走った日）は欄を出さない
+  if (!ic || ic.counted === 0) return null;
+  const { venues, high, low } = summarizeInCautionNotes(ic);
+  const nowHHMM = day.digest_date === getTodayJST() ? nowHHMMJST() : null;
+  const hint = (
+    <TermHintButton
+      termKey="todayInCaution"
+      values={{ basePct: ic.basePct ?? "—", windowDays: day.window_days ?? "—" }}
+      period={ic.through ? `全国の過去レース 2019年4月〜${jaDate(ic.through)}` : undefined}
+    />
+  );
+  return (
+    <div className="today-caution-split" data-testid="today-in-caution">
+      <div className="today-caution-split__list">
+        <RaceList
+          races={high}
+          nowHHMM={nowHHMM}
+          title={<>イン崩れ注意度が「崩れやすい」のレース{hint}</>}
+          emptyMessage="イン崩れ注意度が「崩れやすい」のレースはありません"
+        />
+        <RaceList
+          races={low}
+          nowHHMM={nowHHMM}
+          title={<>イン崩れ注意度が「堅め」のレース{hint}</>}
+          emptyMessage="イン崩れ注意度が「堅め」のレースはありません"
+          after={
+            <p className="today-caution-races__disclaimer">
+              過去の実績の割合で、今日の結果を保証するものではありません。
+            </p>
+          }
+        />
+      </div>
+      <div className="today-caution-split__venues">
+        <VenueCounts venues={venues} ic={ic} hint={hint} />
+      </div>
+    </div>
+  );
+}
