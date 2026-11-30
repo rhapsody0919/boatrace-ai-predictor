@@ -35,32 +35,78 @@ function BubbleIcon() {
  * 下へ読み進めている間は小さく（アイコンだけに）し、上へ戻すか先頭の近くで元に戻す。
  * 向きが変わった位置（turn）からの移動量で決める: 読み込みで本文の高さが変わると
  * スクロール位置が数px 上下するので、1回のイベントの差では決めない（小さく→元に→小さく、とちらつく）。
+ * 移動量は scrollY の差でなく、画面の中ほどの要素が画面の上で動いた量で測る: 読み進めた後に上の中身が
+ * 描き直されると、ブラウザは見えている所を保ったまま scrollY だけを数百px 動かす（e2e-live の / で 600→270）。
+ * それを利用者が戻したと数えると、読んでいる人にボタンを出し直してしまう。
  */
 const SHRINK_AFTER_DOWN = 8;
 const RESTORE_AFTER_UP = 40;
 const NEAR_TOP = 40;
 const SHRINK_BELOW = 80;
 
+/** 画面の中ほどにある、ページと一緒に動く要素（固定表示の中の物・html・body は除く） */
+function pickAnchor() {
+  const els = document.elementsFromPoint(
+    window.innerWidth / 2,
+    window.innerHeight / 2,
+  );
+  return (
+    els.find((el) => {
+      if (el === document.body || el === document.documentElement) return false;
+      let p = el;
+      while (p.offsetParent) p = p.offsetParent;
+      return p === document.body;
+    }) ?? null
+  );
+}
+
 function useShrinkOnScroll() {
   const [mini, setMini] = useState(false);
   useEffect(() => {
+    // pos は利用者が動かした量だけを足した位置。turn・向きはこれで決める
     let lastY = window.scrollY;
-    let turn = lastY;
+    let pos = 0;
+    let lastPos = 0;
+    let turn = 0;
     let down = true;
-    const onScroll = () => {
+    let anchor = null;
+    let anchorTop = 0;
+    const repick = () => {
+      lastY = window.scrollY;
+      anchor = pickAnchor();
+      anchorTop = anchor?.getBoundingClientRect().top ?? 0;
+    };
+    // byLayout: 中身の高さが変わった通知から呼んだ。前の要素が描き直しで消えていたら、その間の scrollY の動きは
+    // ずれと見なす（利用者の分は数えない）。スクロールの通知からなら scrollY の差で代える
+    const update = (byLayout) => {
       const y = window.scrollY;
-      if (y === lastY) return;
-      const nowDown = y > lastY;
+      if (anchor?.isConnected)
+        pos += anchorTop - anchor.getBoundingClientRect().top;
+      else if (byLayout !== true) pos += y - lastY;
+      repick();
+      if (y < NEAR_TOP) setMini(false);
+      if (pos === lastPos) return;
+      const nowDown = pos > lastPos;
       if (nowDown !== down) {
         down = nowDown;
-        turn = lastY;
+        turn = lastPos;
       }
-      lastY = y;
-      if (y < NEAR_TOP || turn - y >= RESTORE_AFTER_UP) setMini(false);
-      else if (y > SHRINK_BELOW && y - turn >= SHRINK_AFTER_DOWN) setMini(true);
+      lastPos = pos;
+      if (y < NEAR_TOP || turn - pos >= RESTORE_AFTER_UP) setMini(false);
+      else if (y > SHRINK_BELOW && pos - turn >= SHRINK_AFTER_DOWN)
+        setMini(true);
     };
+    repick();
+    // 中身の高さが変わったら（スクロールの通知より先に来る）、その時点までの利用者の動きを数えて要素を選び直す。
+    // 描き直しで前の要素が消えても、ずれの後の位置から測れる
+    const ro = new ResizeObserver(() => update(true));
+    ro.observe(document.body);
+    const onScroll = () => update(false);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
   return mini;
 }
