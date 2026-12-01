@@ -5,6 +5,7 @@ import { test, expect } from "./fixtures.js";
 const RACE = "/race/2026-10-09-20-09";
 const ROWS = [
   { label: /^級別・勝率$/, heading: "級別・勝率とは", text: "勝率は着順の点の1走あたりの平均" },
+  { label: /^当地勝率$/, heading: "当地勝率とは", text: "この会場のレースだけで出した勝率" },
   { label: /^全国2連率$/, heading: "全国2連率とは", text: "全国のレースで2着以内に入った割合" },
   { label: /^ST安定度$/, heading: "ST安定度とは", text: "展示STと本番STのズレの平均" },
 ];

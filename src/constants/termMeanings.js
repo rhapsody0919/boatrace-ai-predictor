@@ -9,6 +9,7 @@ export const TERM_MEANING_OF = Object.freeze({
   // 出走表の基本情報の行（indicator-parts/inventory/hints-1.md §5。公式の定義は boatrace.jp の用語辞典で確かめた）
   winRate: "winRate",
   localWinRate: "localWinRate",
+  localWinRateDiff: "localWinRate",
   twoRate: "twoRate",
   form: "form",
   st: "st",
