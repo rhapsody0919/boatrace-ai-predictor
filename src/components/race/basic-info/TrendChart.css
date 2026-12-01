@@ -347,10 +347,6 @@
   margin-top: var(--spacing-1);
 }
 
-.trc-tipslot.is-compact {
-  min-height: 0;
-}
-
 .trc-tiphint {
   margin: 0 0 2px;
   font-size: 11px;

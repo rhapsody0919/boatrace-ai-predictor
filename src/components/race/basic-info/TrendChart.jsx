@@ -302,9 +302,9 @@ function useSelectedPick(sel, xSel, selected, W, compact) {
 // 押した点の値を出す図の下の決まった枠。押す前は最新の点を出すので、押しても下の部品を動かさない
 // （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した）。
 // 頭に今日の艇の札を置き、どの艇の選手の走かを示す（中の「2号艇→2コース」はその走の艇番。ファン評価 12/01 P1）
-function TipSlot({ boat, compact, children }) {
+// 艇の札は6艇の図だけ（選手ページの1本の線には今日の艇が無い。ファン評価 3周目）
+function TipSlot({ boat, children }) {
   const { t } = useTranslation();
-  if (compact) return <div className="trc-tipslot is-compact">{children}</div>;
   const c = BOAT_COLORS[boat];
   return (
     <div className="trc-tipslot">
@@ -317,7 +317,7 @@ function TipSlot({ boat, compact, children }) {
             {boat}
           </span>
         )}
-        {t("trendLegend.runHint")}
+        {t(c ? "trendLegend.runHint" : "trendLegend.pickHint")}
       </p>
       {children}
     </div>
@@ -364,6 +364,17 @@ export default function TrendChart({
   const { boxRef, close, pointer, shown, shownPx, pinned, latest } =
     useSelectedPick(sel, xSel, selected, W, compactTip);
   // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）
+  const tip = shown && (
+    <TrendTooltip
+      point={shown}
+      metric={metric}
+      scale={scale}
+      leftPct={(shownPx / W) * 100}
+      pinned={pinned}
+      onClose={close}
+      latest={latest}
+    />
+  );
   return (
     <div ref={boxRef}>
       <div className="trc-chartbox">
@@ -417,20 +428,12 @@ export default function TrendChart({
           />
         </svg>
         {renderBelow?.({ x, W, pad: PAD, sel })}
+        {/* 小さな線（compactTip）は master と同じく図の箱の中に、押したときだけ出す（ファン評価 12/01） */}
+        {compactTip && tip}
       </div>
-      <TipSlot boat={selected} compact={compactTip}>
-        {shown && (
-          <TrendTooltip
-            point={shown}
-            metric={metric}
-            scale={scale}
-            leftPct={(shownPx / W) * 100}
-            pinned={pinned}
-            onClose={close}
-            latest={latest}
-          />
-        )}
-      </TipSlot>
+      {!compactTip && (
+        <TipSlot boat={seriesByBoat.size > 1 ? selected : null}>{tip}</TipSlot>
+      )}
     </div>
   );
 }
