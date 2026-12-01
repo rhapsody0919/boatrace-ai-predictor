@@ -4,7 +4,7 @@
  * 3行: 節の期間・会場・グレード・日数／乗った選手（そのレース時点の級）とこの節の着順／点の値（節の初日の公式の率と、それまでの走数）。
  * 点の値はその節に入る前までの累計で、選手と着順はその節の中の物（3行目の「節の初日」「それまで」で示す）
  */
-import { Link } from "react-router-dom";
+import { Link, useInRouterContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { localizePath } from "../../pure/localizePath.js";
 import { GRADE_LABELS } from "../race/raceGradeLabels";
@@ -28,19 +28,26 @@ const orderText = (t, byDay) => byDay.map((d) => d.results.map((r) => resultText
  * @param {{tip: ReturnType<import("../../pure/motorGenerationTrend.js").motorMeetTip>, point: {value:number, runs:number},
  *   venueCode: number, metric: "top2Rate"|"top3Rate", leftPct: number, pinned: boolean, onClose: () => void}} props
  */
-export default function MotorMeetTooltip({ tip, point, venueCode, metric, leftPct, pinned, onClose }) {
+export default function MotorMeetTooltip({ tip, point, venueCode, metric, leftPct, pinned, onClose, latest = false }) {
   const { t, i18n } = useTranslation();
   const lp = (path) => localizePath(path, i18n.resolvedLanguage);
   return (
-    <div className={`trc-tip${pinned ? " is-pinned" : ""}${leftPct > 55 ? " is-flip" : ""}`} style={{ left: `${leftPct}%` }}>
+    <div className={`${latest ? "trc-tip-latest" : "trc-tip"}${pinned ? " is-pinned" : ""}${leftPct > 55 ? " is-flip" : ""}`} style={{ left: `${leftPct}%` }}>
       {pinned && (
         <button type="button" className="trc-tip-close" onClick={onClose} aria-label={t("basicInfo.trend.tipClose")}>
           ×
         </button>
       )}
-      <Link className="trc-tip-link" to={lp(`/venue/${Number(venueCode)}/meet/${tip.start}`)}>
-        {t("analysis.motor.genTrend.toMeet")}
-      </Link>
+      {/* 押す前から最新の節を出すので、Router の外（図だけを描く確かめ）では普通の a で描く */}
+      {useInRouterContext() ? (
+        <Link className="trc-tip-link" to={lp(`/venue/${Number(venueCode)}/meet/${tip.start}`)}>
+          {t("analysis.motor.genTrend.toMeet")}
+        </Link>
+      ) : (
+        <a className="trc-tip-link" href={lp(`/venue/${Number(venueCode)}/meet/${tip.start}`)}>
+          {t("analysis.motor.genTrend.toMeet")}
+        </a>
+      )}
       <p className="trc-tip-line">
         {`${md(tip.start)}〜${md(tip.end)} ${venueNameOf(t, Number(venueCode))}`}
         {tip.grade && ` ${GRADE_LABELS[tip.grade] ?? tip.grade}`}
