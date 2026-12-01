@@ -32,20 +32,31 @@ const card = async (inCautionMode, termSlot) => {
     inCautionMode,
     termSlot,
   });
-  const btn = r.container.querySelector(".ta-rough-btn");
-  const flip = r.container.querySelector('[data-testid="rough-in-caution-flip"]');
-  const out = {
-    name: btn?.querySelector(".baseline-bar-label, .ta-bar-label")?.textContent ?? btn?.textContent ?? "",
-    btnHasTerm: Boolean(btn?.querySelector('[data-testid="gap-term"]')),
-    flipText: flip?.textContent ?? "",
-    // 「?」は裏返しの文の要素（e2e が完全一致で見る）の中でなく、同じ段落の文の後ろの兄弟に置く
-    flipHasTerm: Boolean(flip?.querySelector('[data-testid="gap-term"]')),
-    termAfterFlip: Boolean(flip?.parentElement?.querySelector('[data-testid="rough-in-caution-flip"] ~ [data-testid="gap-term"]')),
-    anyTerm: Boolean(r.container.querySelector('[data-testid="gap-term"]')),
-  };
+  const out = { ...buttonFacts(r.container), ...flipFacts(r.container) };
   await r.unmount();
   return out;
 };
+
+/** 枠のボタン: 名前と範囲の行の文、「?」を中に持たないか */
+function buttonFacts(container) {
+  const btn = container.querySelector(".ta-rough-btn");
+  return {
+    name: btn?.textContent ?? "",
+    btnHasTerm: Boolean(btn?.querySelector('[data-testid="gap-term"]')),
+    anyTerm: Boolean(container.querySelector('[data-testid="gap-term"]')),
+  };
+}
+
+/** 裏返しの1行: 「?」は文の要素（e2e が完全一致で見る）の中でなく、同じ段落の文の後ろの兄弟に置く */
+function flipFacts(container) {
+  const flip = container.querySelector('[data-testid="rough-in-caution-flip"]');
+  if (!flip) return { flipText: "", flipHasTerm: false, termAfterFlip: false };
+  return {
+    flipText: flip.textContent,
+    flipHasTerm: Boolean(flip.querySelector('[data-testid="gap-term"]')),
+    termAfterFlip: Boolean(flip.parentElement.querySelector('[data-testid="rough-in-caution-flip"] ~ [data-testid="gap-term"]')),
+  };
+}
 
 const on = await card(true, marker);
 check("1着のバーの名前は「1号艇の1着」で始まり、「勝率差が近いレース」の長い名前を使わない", on.name.startsWith("1号艇の1着") && !on.name.includes("勝率差が近いレースの1号艇の1着"));
