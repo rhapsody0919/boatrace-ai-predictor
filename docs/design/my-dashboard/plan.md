@@ -6,7 +6,7 @@
 flowchart LR
   subgraph pure["src/pure（React なし・Node からも読める）"]
     L["indicatorLayout.js\nparseLayout・normalizeLayout\naddItem・removeItem・moveItem・pruneItem"]
-    P["myParts.js\npart の表: 名のキー・params の検め・wide・judgement・既定の3つ"]
+    P["myParts.js\npart の表: 名のキー・params の検め・judgement・既定の3つ"]
   end
   H["src/hooks/useIndicatorLayout.js\nuseSyncExternalStore＋getServerSnapshot\nstorage イベント・書けない時の知らせ"]
   subgraph page["src/pages/MyDashboard.jsx（入口）"]

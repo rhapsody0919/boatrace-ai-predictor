@@ -15,7 +15,7 @@ flowchart LR
 ## T1 保存の純関数と part の表
 
 - 変える: `src/pure/indicatorLayout.js`（新）・`src/pure/myParts.js`（新）・`scripts/maintenance/verify-my-layout.js`（新）
-- 中身: spec §3 の形の parse・normalize・add・remove・move・prune（過ぎたレース）。part の表（7種の名のキー・params の検め・`wide`・`judgement`・既定の3つ）。上限12・同じ主語の重複
+- 中身: spec §3 の形の parse・normalize・add・remove・move・prune（過ぎたレース）。part の表（7種の名のキー・params の検め・`judgement`・既定の3つ）。上限12・同じ主語の重複
 - 確かめる: raceId の形（レース詳細の URL の id、`YYYY-MM-DD-場-R`）を今のコードで確かめて検めに使う
 - done: verify が spec §3 と plan §6 の場合を全部通る。`verify-pure-imports.js` が通る
 
