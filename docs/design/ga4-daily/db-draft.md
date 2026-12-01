@@ -232,3 +232,169 @@ days が7未満の週は端で欠けている。最後の週には GA4 の処理
 > - この ADR が Actions を退けた理由（分単位の取得の窓・Actions の遅れ・成功で0件の見逃し）が当たらない。日次の計測は数時間遅れても困らず、毎回直近7日を取り直すので抜けた日は次の回で埋まる。0件は exit 1、見張りは job-watch と data_health
 > - Vercel に置くと Google のサービスアカウントの鍵を Vercel の env に置くことになり、人の枝の Preview にも載る。ADR-0097 が鍵を Environment prod-jobs に閉じた向きと逆になる
 > - 条件: 窓の取り直し・0件で失敗・job-watch と data_health への登録。外部サイトの取得（スクレイピング）はこの例外に入らない
+
+## data_health の夜の鮮度に growth_ga4_daily を足す（2026-12-01 追記）
+
+未審査の案。適用の根拠にしない
+
+審査: system-architect（2026-12-01）が「条件つき可」。条件（render の出力そのまま・戻しの文と順序・scenes-2 の試験3つ・適用は表に行が入った後）はこの節に反映済み。
+
+背景: #3968 が `checks.js` に `nightly("growth_ga4", …)` を足したが、関数 `data_health_nightly_freshness` に `growth_ga4_daily` の項目が無く、master の verify が赤になった。窓口が #3971 で項目を外して除外に置いた。本来の形（表の側から「取れた日が進んでいるか」を見る）に戻すため、207（growth_gsc_daily）と同じ形で関数に1項目足す。
+
+判定: GA4 の日次は JST 10 時台に GA4 の 7daysAgo〜yesterday（プロパティの時間帯）を取り直す。06:35 JST の評価（p_to = 前日）の時点で、前日の取り込みが取った「昨日」= p_to − 1 が平常の max(date)。`max(date) >= p_to - 2`（kind=date_lag、lagDays=2）で余裕は1日（目安・根拠なし。GSC の 207 と同じ幅）。見るのは `series = 'site'` の行だけ（サイトの合計。系列の一部だけが残った日を「取れた」としない）。取り込みが1日落ちても翌朝は通り、通知は2日続けて落ちた後（失敗そのものは job-watch がすぐ拾う）。
+
+**未検証: GA4 のプロパティの時間帯。** 上は JST の前提。PT なら JST 10 時の yesterday は D−2 で平常が p_to−2、余裕が0になり1回の取りこぼしで誤報が出る。最初の取り込みの後に読み取りで `select max(date), max(fetched_at) from growth_ga4_daily where series = 'site';` を引き、max(date) が取得日（JST）の前日なら JST、そうでなければ lagDays=3 にしてから PR を作る。
+
+### 1つの PR に入れる物（207 の #3388 と同じ組）
+
+1. `scripts/lib/dataHealth/freshnessSql.js` の `NIGHTLY_FRESHNESS_ITEMS`、`growth_gsc_daily` の項目の次に:
+
+```js
+  // GA4 の日別（growth-ga4-daily.yml、JST 10 時台に GA4 の 7daysAgo〜yesterday を取り直す）。06:35 JST の評価（p_to = 前日）で
+  // 平常の max(date) は p_to − 1（前日の取り込みが取った昨日）。lagDays=2 で余裕は1日（目安・根拠なし、GSC と同じ幅）
+  {
+    key: "growth_ga4_daily",
+    table: "growth_ga4_daily",
+    kind: "date_lag",
+    lagDays: 2,
+    observed: "(select max(date) from growth_ga4_daily where series = 'site')",
+  },
+```
+
+2. `scripts/lib/dataHealth/functions.js` の `data_health_nightly_freshness` の `migration:` を `"NNN_data_health_growth_ga4_freshness.sql"` に
+3. `scripts/lib/dataHealth/checks.js`・`workflowCoverage.js`: PR を作るときの origin/master に #3971 が入っていれば戻す（入っていなければ触らない。どちらだったかを PR 本文に書く。`nightly("growth_ga4", "GA4 の日別（チャネル・ページの型・着地）", "growth-ga4-daily.yml", ["growth_ga4_daily"])` を growth_gsc の次に戻し、除外から growth-ga4-daily.yml を外す）
+4. `scripts/maintenance/verify-data-health-job.js`: `MIGRATION_FILES` の末尾に `"NNN_data_health_growth_ga4_freshness.sql"`、`FRESHNESS_STUB_SQL` に `CREATE TABLE growth_ga4_daily (date date, series text, channel text);`
+5. `scripts/maintenance/verifyData/data-health-job-scenes-3.js`: 夜の全未達の件数を 12本・13件 → 13本・14件（`alerts.length === 13` → `14`、文に「12/1 に growth_ga4 を足して13本」）。項目が1つ増えた分の期待の追従で、通知が1件多いことを要る厳しくなる向き（207 の PR も同じ追従をした）。`NIGHTLY_FRESHNESS_CHECKS.length + 1` のように中身から導かず、数字の直書きのままにする
+7. `scripts/maintenance/verifyData/data-health-job-scenes-2.js`: growth_gsc の境界の確かめ（`return { morning, morningNoRace };` の前）の次に、下の3つを足す（207 の PR が足した型。`series = 'site'` の絞りを消す変異を落とす）
+
+```js
+  check(
+    "鮮度の関数（夜）: GA4 の日別は行が無ければ未達で observed=null",
+    okOf(night, "growth_ga4_daily") === false && night.growth_ga4_daily.observed === null,
+    show(night.growth_ga4_daily),
+  );
+  // 境界: p_to=09-18、lagDays=2 なので 09-16 は ok、09-15 は未達。site 以外の系列だけが新しくても未達
+  const ga4At = async (rows) => {
+    await db.exec(`BEGIN; INSERT INTO growth_ga4_daily (date, series, channel) VALUES ${rows};`);
+    const n = await call("data_health_nightly_freshness", "2026-09-18");
+    await db.exec("ROLLBACK;");
+    return n.growth_ga4_daily;
+  };
+  const ga4Ok = await ga4At("('2026-09-16', 'site', '(all)')");
+  const ga4Stale = await ga4At("('2026-09-15', 'site', '(all)')");
+  const ga4OnlyChannel = await ga4At("('2026-09-15', 'site', '(all)'), ('2026-09-17', 'channel', 'Organic Search')");
+  check(
+    "鮮度の関数（夜）: GA4 の日別は site の行が評価の終端の2日前まで進んだら ok（09-16 は ok・09-15 は未達）、observed は実際の最終日",
+    ga4Ok.ok === true && ga4Stale.ok === false && String(ga4Ok.observed).startsWith("2026-09-16"),
+    show([ga4Ok, ga4Stale]),
+  );
+  check(
+    "鮮度の関数（夜）: GA4 の日別は site 以外の系列だけが新しくても未達（series = 'site' の絞り）",
+    ga4OnlyChannel.ok === false && String(ga4OnlyChannel.observed).startsWith("2026-09-15"),
+    show(ga4OnlyChannel),
+  );
+```
+6. マイグレーション `docs/db-migration/NNN_data_health_growth_ga4_freshness.sql`（下。`-- data_health_nightly_freshness` の行から後は 1 を当てた状態の `node scripts/maintenance/render-data-health-functions.js data_health_nightly_freshness` の出力。207 との差は growth_ga4_daily の1行だけ。手で書き写さず、PR を作るときに描き直して突き合わせる）
+
+手元で確かめた: 1 だけを当てた状態の `verify-data-health-job.js` の赤は 3件。「207 の DDL が生成と一致」（2 と 6 で直る）・「夜の関数が全ての項目を返す」（4 のスタブの表と 6 で直る）・「12本が全て未達」（5 で直る）。今の master（1 なし）では 14件が赤。1〜7 を全部当てた状態（NNN=219 で仮置き、3 は今の master のまま＝#3971 の前）では `verify-data-health-job.js`・`verify-data-health-workflow-coverage.js`・`verify-data-health-report.js` が全て緑。7 の3つの試験は、関数と lib から `where series = 'site'` を消す変異で「site 以外の系列だけが新しくても未達」が落ちる（2026-12-01、手元。仮の変更は戻した）。
+
+```sql
+-- NNN: data_health の夜の鮮度に GA4 の日別（growth_ga4_daily）を足す
+--
+-- 背景: #3968 で growth-ga4-daily.yml を data_health の夜の項目（checks.js の nightly.growth_ga4）に載せたが、関数に
+--   growth_ga4_daily が無く verify が赤になり、#3971 で除外に置いた。207（growth_gsc_daily）と同じ形で表の側から見る
+--   （案 docs/design/ga4-daily/db-draft.md の「data_health の夜の鮮度」）。
+--
+-- 実装: scripts/lib/dataHealth/freshnessSql.js（NIGHTLY_FRESHNESS_ITEMS に growth_ga4_daily）・checks.js（nightly.growth_ga4）・
+--   workflowCoverage.js（growth-ga4-daily.yml を除外から外す）。下の関数は
+--   `node scripts/maintenance/render-data-health-functions.js data_health_nightly_freshness` の出力（手で書き写さない）。
+--
+-- 判定: GA4 の日次は JST 10 時台に 7daysAgo〜yesterday を取り直す。06:35 JST の評価（p_to = 前日）で
+--   max(date) >= p_to - 2（kind=date_lag、lagDays=2）。平常の max(date) は p_to - 1 で余裕は1日（目安・根拠なし）。
+--   series = 'site' の行だけを見る。observed は実際の max(date)。
+--
+-- 変更: CREATE OR REPLACE FUNCTION・REVOKE・GRANT・COMMENT のみ（読み取りの関数。表・データは変えない。ロックなし・冪等）。
+--   207 の data_health_nightly_freshness を上書きする。218（growth_ga4_daily）が先に当たっていること。
+--
+-- 適用の前提: lib の差分が master に入っていること（db-apply は master の SQL を当てる）。コードが本番に出た後、適用まで
+--   の 06:35 JST の実行では関数が項目を返さず「検査を実行できませんでした」が1回通知されうる。マージの後、次の定時の
+--   デプロイ（05:45・11:45・17:45 JST）の前に当てれば出ない。SQL が先に当たっても、古いコードは増えた項目を読まないだけ。
+--   表に行が入った後に当てる（行が無いと ok=false・observed=null が毎朝出る。猶予で隠さない）。承認の前に読み取りで
+--   SELECT max(date) FROM growth_ga4_daily WHERE series = 'site';  が JST の今日−2 以上かを見る。無ければ取り込みの初回の後に承認する。
+-- 適用後の確認（読み取りのみ。関数は service_role だけが実行できるので呼ばない）:
+--   SELECT pg_get_functiondef('data_health_nightly_freshness(date)'::regprocedure) LIKE '%growth_ga4_daily%';  -- true
+--   SELECT has_function_privilege('anon', 'data_health_nightly_freshness(date)', 'EXECUTE');  -- false
+--   翌朝の data_health に growth_ga4 の未達も「検査を実行できませんでした」も無い
+-- 戻し: 先に lib の差分（freshnessSql.js・functions.js・checks.js）を revert して本番に出し、その後に
+--   docs/db-migration/207_data_health_growth_gsc_freshness.sql を全文そのまま当て直す（逆の順だと 06:35 に「実行できません」が出る。
+--   render-data-health-functions.js --migration 207… は functions.js の migration を書き換えた後は使えない）。
+
+-- data_health_nightly_freshness
+CREATE OR REPLACE FUNCTION data_health_nightly_freshness(p_to date)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY INVOKER
+SET search_path = public, pg_temp
+SET statement_timeout = '60s'
+AS $data_health$
+BEGIN
+  IF p_to IS NULL THEN
+    RAISE EXCEPTION 'data_health_nightly_freshness: p_to が NULL です';
+  END IF;
+  RETURN (
+    select q.o from (
+with w as (
+  select ((p_to::date + time '21:00') at time zone 'Asia/Tokyo') as since
+), y as (
+  select
+    exists (
+      select 1 from races r join race_results rr on rr.race_id = r.race_id
+      where r.race_date = p_to::date and r.cancellation_status is distinct from 'confirmed' and rr.rank1 is not null
+    ) as had_results,
+    exists (
+      select 1 from bet_recommendations b
+      join races r on r.race_id = b.race_id
+      join race_results rr on rr.race_id = b.race_id
+      where r.race_date = p_to::date and b.model_id = 'moriarty' and b.recommendation <> 'skip' and rr.rank1 is not null
+    ) as had_moriarty_bets,
+    exists (
+      select 1 from races r join race_conditions c on c.race_id = r.race_id
+      where r.race_date = p_to::date and r.race_grade in ('SG', 'G1') and c.series_day >= 4
+        and r.cancellation_status is distinct from 'confirmed'
+    ) as had_point_rank
+)
+select jsonb_build_object(
+  'outcome_distribution', jsonb_build_object('applicable', true, 'ok', coalesce((select max(created_at) from outcome_distribution) >= (select since from w), false), 'observed', (select max(created_at) from outcome_distribution)),
+  'exhibition_time_top_stats', jsonb_build_object('applicable', true, 'ok', coalesce((select max(created_at) from exhibition_time_top_stats) >= (select since from w), false), 'observed', (select max(created_at) from exhibition_time_top_stats)),
+  'losing_technique_stats', jsonb_build_object('applicable', true, 'ok', coalesce((select max(created_at) from losing_technique_stats) >= (select since from w), false), 'observed', (select max(created_at) from losing_technique_stats)),
+  'nige_outcome_distribution', jsonb_build_object('applicable', true, 'ok', coalesce((select max(created_at) from nige_outcome_distribution) >= (select since from w), false), 'observed', (select max(created_at) from nige_outcome_distribution)),
+  'winning_technique_stats', jsonb_build_object('applicable', true, 'ok', coalesce((select max(created_at) from winning_technique_stats) >= (select since from w), false), 'observed', (select max(created_at) from winning_technique_stats)),
+  'top_start_stats', jsonb_build_object('applicable', true, 'ok', coalesce((select max(created_at) from top_start_stats) >= (select since from w), false), 'observed', (select max(created_at) from top_start_stats)),
+  'venue_technique_period_stats', jsonb_build_object('applicable', true, 'ok', coalesce((select max(last_updated) from venue_technique_period_stats) >= p_to::date + 1, false), 'observed', (select max(last_updated) from venue_technique_period_stats)),
+  'st_course_baseline', jsonb_build_object('applicable', y.had_results, 'ok', coalesce((select max(window_end) from st_course_baseline) >= p_to::date - 1, false), 'observed', (select max(window_end) from st_course_baseline)),
+  'nige_second_by_course', jsonb_build_object('applicable', y.had_results, 'ok', coalesce((select max(window_end) from nige_second_by_course) >= p_to::date - 1, false), 'observed', (select max(window_end) from nige_second_by_course)),
+  'growth_gsc_daily', jsonb_build_object('applicable', true, 'ok', coalesce((select max(date) from growth_gsc_daily) >= p_to::date - 3, false), 'observed', (select max(date) from growth_gsc_daily)),
+  'growth_ga4_daily', jsonb_build_object('applicable', true, 'ok', coalesce((select max(date) from growth_ga4_daily where series = 'site') >= p_to::date - 2, false), 'observed', (select max(date) from growth_ga4_daily where series = 'site')),
+  'accuracy_summary', jsonb_build_object('applicable', true, 'ok', coalesce((select max(updated_at) from accuracy_cache where key = 'accuracy_summary') >= (select since from w), false), 'observed', (select max(updated_at) from accuracy_cache where key = 'accuracy_summary')),
+  'unified_model_accuracy', jsonb_build_object('applicable', true, 'ok', coalesce((select max(updated_at) from accuracy_cache where key = 'unified_model_accuracy') >= (select since from w), false), 'observed', (select max(updated_at) from accuracy_cache where key = 'unified_model_accuracy')),
+  'unified_volatility_accuracy', jsonb_build_object('applicable', true, 'ok', coalesce((select max(updated_at) from accuracy_cache where key = 'unified_volatility_accuracy') >= (select since from w), false), 'observed', (select max(updated_at) from accuracy_cache where key = 'unified_volatility_accuracy')),
+  'race_history_cache', jsonb_build_object('applicable', true, 'ok', coalesce((select max(updated_at) from race_history_cache) >= (select since from w), false), 'observed', (select max(updated_at) from race_history_cache)),
+  'racer_grade_cache', jsonb_build_object('applicable', true, 'ok', coalesce((select max(updated_at) from racer_grade_cache) >= (select since from w), false), 'observed', (select max(updated_at) from racer_grade_cache)),
+  'model_performance_daily', jsonb_build_object('applicable', y.had_moriarty_bets, 'ok', coalesce((select max(date) from model_performance_daily where model_id = 'moriarty') >= p_to::date, false), 'observed', (select max(date) from model_performance_daily where model_id = 'moriarty')),
+  'racer_series_points', jsonb_build_object('applicable', y.had_point_rank, 'ok', coalesce((select max(scraped_at) from racer_series_points) >= (select since from w), false), 'observed', (select max(scraped_at) from racer_series_points)),
+  'venues', jsonb_build_object('applicable', true, 'ok', coalesce((select max(updated_at) from venues) >= (select since from w), false), 'observed', (select max(updated_at) from venues)),
+  'racer_aggregated_stats', jsonb_build_object('applicable', y.had_results, 'ok', coalesce((select max(calculated_at) from racer_aggregated_stats) >= (select since from w), false), 'observed', (select max(calculated_at) from racer_aggregated_stats)),
+  'venue_grade_boat_stats', jsonb_build_object('applicable', y.had_results, 'ok', coalesce((select max(updated_at) from venue_grade_boat_stats) >= (select since from w), false), 'observed', (select max(updated_at) from venue_grade_boat_stats))
+) || jsonb_build_object('_since', (select since from w)) as o
+from y
+) q
+  );
+END
+$data_health$;
+
+REVOKE ALL ON FUNCTION data_health_nightly_freshness(date) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION data_health_nightly_freshness(date) TO service_role;
+COMMENT ON FUNCTION data_health_nightly_freshness(date) IS 'データ健全性の日次監視: 夜の集計（前日22時〜当日1時 JST）と、前日までに取り込む日次の表の鮮度（最終の更新時刻・日付が締めまでに進んだか）。p_to は前日。項目は scripts/lib/dataHealth/functions.js の NIGHTLY_FRESHNESS_ITEMS';
+```
+
