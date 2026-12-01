@@ -108,3 +108,26 @@
 .vmm-line a {
   color: var(--brand-accent-primary);
 }
+.vmm-motor {
+  width: 2.2em;
+}
+.vmm-slot .rol-boat-badge {
+  margin-left: 2px;
+}
+/* 375px: 率の3列が枠に収まるよう、地の余白と字を詰める */
+@media (max-width: 600px) {
+  .vmm-card {
+    padding: var(--spacing-3);
+  }
+  .vmm-rate {
+    width: auto;
+    font-size: var(--font-size-sm);
+  }
+  .vmm-rate span {
+    padding: 1px 3px;
+    margin-right: 0;
+  }
+  .vmm-table th {
+    font-size: 10px;
+  }
+}
