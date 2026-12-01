@@ -129,3 +129,11 @@
   font-weight: var(--font-weight-normal);
   color: var(--text-secondary);
 }
+
+/* ko は語（어절）の途中で改行させず、幅を超える語だけ途中で折る（.rbit-note:lang(ko) と同じ。BOA-734）。
+   凡例の長い文を「?」の中へ移したら、吹き出しで「전날까/지」と折れた（G1 束6③ ファン評価 2026-12-01）。
+   ja・zh-TW は空白がほぼ無く keep-all だと折り目が無くなるため、ko だけに当てる */
+.term-hint__popover:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
