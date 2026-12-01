@@ -303,7 +303,7 @@ function useSelectedPick(sel, xSel, selected, W, compact) {
 // （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した）。
 // 頭に今日の艇の札を置き、どの艇の選手の走かを示す（中の「2号艇→2コース」はその走の艇番。ファン評価 12/01 P1）
 // 艇の札は6艇の図だけ（選手ページの1本の線には今日の艇が無い。ファン評価 3周目）
-function TipSlot({ boat, children }) {
+export function TipSlot({ boat, children }) {
   const { t } = useTranslation();
   const c = BOAT_COLORS[boat];
   return (
