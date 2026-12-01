@@ -12,6 +12,7 @@
  * 計測不可（状態2）のファイルは、項目名の行までで、選手の行が無い（下関 2026-09-16 6R で確認）。
  * 値が `--.--` の項目は欠測（津・三国の一周など）。
  * 欠場の艇は、1つ目の値の列が `欠(U+3000)場` で残りの列が空（2024-07-11 丸亀 1R・2025-01-11 浜名湖 1R で確認）。値は全部 null にする。
+ * 欠場の行は列が項目数より多いことがある（2項目の会場で `欠(U+3000)場<TAB><TAB>`。定時の取得の 2026-10〜11 の13件）。列数を問わず項目数ぶんの null にする。
  *
  * 項目は「位置」ではなく「ラベル」で解釈する（会場・日によって、項目の構成が異なりうるため）。
  * ラベルは、空白（全角スペースを含む）を全て除いた表記に正規化する（一(U+3000)周 → 一周）。
@@ -181,10 +182,10 @@ function readRacerRows(result, bodyLines, count, fail) {
   const seen = new Set();
   for (const line of bodyLines) {
     const cols = line.split("\t");
+    // 欠場の行は列が項目数より多いことがある（2項目の会場で値の列が3つ）。欠場なら列数を問わない
+    const absent = isAbsentRow(cols.slice(2));
     if (cols.length !== 2 + count) {
-      return fail(
-        `選手の行の列数(${cols.length})が想定(${2 + count})と一致しません: ${line.slice(0, 60)}`,
-      );
+      if (!absent) return fail(`選手の行の列数(${cols.length})が想定(${2 + count})と一致しません: ${line.slice(0, 60)}`);
     }
     const [boat, name, ...rawValues] = cols;
     const boatNumber = Number(boat);
@@ -196,8 +197,7 @@ function readRacerRows(result, bodyLines, count, fail) {
     }
     seen.add(boatNumber);
     // 欠場の艇は値を全部 null にする（形は頭の注釈）。それ以外は1つずつ数値か欠測かを見る
-    const absent = isAbsentRow(rawValues);
-    const values = absent ? rawValues.map(() => null) : [];
+    const values = absent ? Array.from({ length: count }, () => null) : [];
     for (const raw of absent ? [] : rawValues) {
       const v = raw.trim();
       if (NUMERIC_RE.test(v)) values.push(Number(v));
