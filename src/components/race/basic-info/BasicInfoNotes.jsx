@@ -28,10 +28,14 @@ export function BarScaleNotes({ scale }) {
     <>
       {/* 勝率（公式の点数）・平均STの棒は、6艇の中の最小〜最大で長さを決める。
           平均STは差が0.03秒でも棒の長さが10%と100%に開くので、長さだけで差の大きさを
-          読ませないよう書き添える（#1064 ファン評価2周目） */}
+          読ませないよう書き添える（#1064 ファン評価2周目）。画面には何と比べたかだけを短く、
+          長さの開き方の説明は「?」の中（plan.md §14、勝率の真ん中の線の注記と同じ形） */}
       {scale.isRelativeScaleMetric && (
         <p className="rbit-metric-caveat rbit-relative-note">
-          {t("basicInfo.relativeBarNote")}
+          <span style={{ whiteSpace: "nowrap" }}>
+            {t("basicInfo.relativeBarNote")}
+            <TermHintButton termKey="basicInfoRelativeBar" />
+          </span>
         </p>
       )}
       {/* 勝率（公式・全国）は今日出走する選手の最小〜最大と真ん中の線（意味づけ 2026-11-28）。
