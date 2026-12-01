@@ -2830,8 +2830,9 @@ button.af-bar {
   cursor: pointer;
 }
 
-/* AIの見立ての本体は gap の無い塊なので、見出しの直後の説明を詰める負の余白（上の -8px）を当てると
-   2行に折れた見出しと「?」が期間の札に重なった（G1 束8 R-82 ファン評価 2026-12-01）。ここは 4px あける */
-.af-v16 .af-ai-body > .af-h3 + .af-sub {
+/* AIの見立ての本体・今日の風の欄は gap の無い塊なので、見出しの直後の説明を詰める負の余白（上の -8px）を当てると
+   2行に折れた見出しが下の文に重なった（G1 束8 R-82、本番の風の見出し。ファン評価・visual-designer 2026-12-01）。
+   ここは 4px あける。gap のある塊（.af-tab-*）の中は上の -8px のまま */
+.af-v16 :is(.af-ai-body, .af-wind) > :is(.af-h3, .af-h4) + :is(.af-sub, .af-foot) {
   margin-top: var(--spacing-1);
 }
