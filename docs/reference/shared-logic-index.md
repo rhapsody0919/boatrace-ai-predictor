@@ -141,10 +141,10 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/blogImageDimensions.js` | ブログ画像（public/images/blog/）の実寸を、画像のヘッダーから読む（BOA-908）。 | readJpegSize, buildImageDimensions |
 | `scripts/lib/boatcast/boatcastClient.js` | BOATCAST（race.boatcast.jp）への取得の共通部品: URL・間隔の制御・カナリア・403の解釈。 | buildOritenUrl, buildMotorStartUrl, createPacer, fetchBoatcast, checkCanary ほか6件 |
 | `scripts/lib/boatcast/motorStartJob.js` | BOATCASTのモーター使用開始日（bc_mst。N26）の日次取得ジョブ（docs/design/boatcast-original-exhibition/… | fetchMotorStartDates, nextHistory, createMotorStartRun, MOTOR_START_JOB, ABORT_AFTER_CONSECUTIVE_FAILURES ほか1件 |
-| `scripts/lib/boatcast/oritenBackfillIo.js` | オリジナル展示の過去分（段1）の DB の読み書き（oritenBackfillJob.js が使う）。設計: docs/design/past-data-ba… | countTriedSince, listRetries, listTargets, hasMetaColumns, upsertProgress ほか3件 |
+| `scripts/lib/boatcast/oritenBackfillIo.js` | オリジナル展示の過去分（段1）の DB の読み書き（oritenBackfillJob.js が使う）。設計: docs/design/past-data-ba… | countTriedSince, listRetries, listTargets, hasMetaColumns, upsertProgress ほか4件 |
 | `scripts/lib/boatcast/oritenBackfillJob.js` | オリジナル展示（bc_oriten）の過去分の取り込み（段1）のジョブ。api/cron/boatcast-oriten-backfill.js が共通ラッパの… | initialCursor, runOritenBackfill, ORITEN_BACKFILL_JOB |
-| `scripts/lib/boatcast/oritenBackfillPlan.js` | オリジナル展示（bc_oriten）の過去分の取り込み（段1）の判断を決める純関数（DB・取得先に接続しない）。 | nightWindow, nightStartOf, nightlyCapOf, remainingBudget, pastRunDeadline ほか9件 |
-| `scripts/lib/boatcast/oritenBackfillV0.js` | オリジナル展示の過去分（段1）の V0（shadow の mode）。設計: docs/design/past-data-backfill/oriten-bac… | pickSpread, kbSampleDates, v0Verdict, initialV0, runV0 ほか1件 |
+| `scripts/lib/boatcast/oritenBackfillPlan.js` | オリジナル展示（bc_oriten）の過去分の取り込み（段1）の判断を決める純関数（DB・取得先に接続しない）。 | venuePublishedOn, nightWindow, nightStartOf, nightlyCapOf, remainingBudget ほか10件 |
+| `scripts/lib/boatcast/oritenBackfillV0.js` | オリジナル展示の過去分（段1）の V0（shadow の mode）。設計: docs/design/past-data-backfill/oriten-bac… | pickSpread, kbSampleDates, compareToStored, v0Verdict, initialV0 ほか2件 |
 | `scripts/lib/boatcast/oritenJob.js` | BOATCASTのオリジナル展示（bc_oriten。N25）の取得ジョブ（docs/design/boatcast-original-exhibition/）… | processOritenRace, evaluateVenueNoData, createOritenSlotHandler, createOritenStore, ORITEN_JOB ほか2件 |
 | `scripts/lib/boatcast/oritenJobParts.js` | BOATCASTのオリジナル展示ジョブ（oritenJob.js）から分けた部品（リファクタ。振る舞いは変えない）。 | buildOritenWarnings, deleteStaleValues, tickOf, takeTick, clearTicks ほか4件 |
 | `scripts/lib/boatcast/oritenParser.js` | BOATCASTのオリジナル展示（bc_oriten）ファイルの解析（純関数。DB・取得先に接続しない）。 | normalizeLabel, parseOritenText, parseMotorStartDate, ORITEN_PARSER_VERSION, ORITEN_STATUSES ほか1件 |
@@ -316,7 +316,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/raceCancellation.js` | — | confirmCancellationsForRaceIds, clearCancellationsWithResults, clearCancellationsWithResultsInRange |
 | `scripts/lib/raceConditionsWriter.js` | race_conditions への書き込み（気象列を含む）の共通処理（BOA-358） | isObservedAtColumnMissing, upsertRaceConditions, OBSERVED_AT_COLUMN |
 | `scripts/lib/raceEntriesKbRestore.js` | 出走表（race_entries）の複製汚染を、公式Bファイル（番組表）から復元するための純粋関数（BOA-422） | indexBEntriesByRace, compareRace, buildRestoredRow, buildRestorePlan, COLUMNS_FROM_B ほか4件 |
-| `scripts/lib/raceFactsKb.js` | kb_archive_*（K/B ファイル、〜2025-12-02）の1レースから、race_facts・run_facts の行を組み立てる（ADR-0113… | seriesFinder, racerIdsOf, finishOrderOf, buildKbRaceFact, buildKbRunFacts ほか4件 |
+| `scripts/lib/raceFactsKb.js` | kb_archive_*（K/B ファイル、〜2025-12-02）の1レースから、race_facts・run_facts の行を組み立てる（ADR-0113… | seriesFinder, racerIdsOf, fieldGenderOf, finishOrderOf, buildKbRaceFact ほか5件 |
 | `scripts/lib/raceFactsKbJob.js` | kb 層の facts の行（race_facts・run_facts の era='kb'）を、kb_archive_* から半月ずつ組み立てて書く流れ（AD… | staleKeysOf, overrideMapsOf, buildWindowRows, runKbFacts |
 | `scripts/lib/raceFactsMain.js` | 本体の表（races・race_entries・race_results・race_start_timings・exhibition_data・race_con… | mainGradeOf, conditionSourceOf, buildMainRaceFact, buildMainRunFacts |
 | `scripts/lib/raceFactsMainJob.js` | facts の main 層（race_facts・run_facts の era='main'、2025-12-03〜）を本体の表から組み立て直す Cron … | windowsFor, buildMainWindowRows, runRaceFactsMainJob, mainJobDeps, staleKeysOf ほか1件 |
@@ -507,6 +507,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/statisticalTests.js` | 統計検証ユーティリティ（正規近似ベース、外部ライブラリ非依存） | normalCDF, pearsonCorrelation, pearsonPValue, proportionZTest |
 | `scripts/lib/stripNonCode.js` | コメント・文字列・テンプレート・正規表現リテラルの中身を空白に置き換える簡易な字句解析（純関数）。 | stripNonCode |
 | `scripts/lib/supabaseClient.js` | — | fetchAll, supabase, isSupabaseEnabled, VENUE_CODES |
+| `scripts/lib/techniqueFacts.js` | 決まり手の前集計（winning_technique_stats・losing_technique_stats）の元の読み。race_facts（ADR-011… | techniqueResultsFromFacts, fetchTechniqueResultsFromFacts |
 | `scripts/lib/turnPrediction.js` | 1マーク展開予測ロジック v5（バックエンド用） | predictFirstMarkV2, predictFirstMark |
 | `scripts/lib/turnPredictionBoats.js` | 1マーク展開予測（turnPrediction.js）の艇ごとの特徴。 | clamp, predictStartTimes, stAdvantageMatrix, motorZScores, playerSkillZScores ほか2件 |
 | `scripts/lib/turnPredictionPatterns.js` | 1マーク展開予測（turnPrediction.js）の決着パターン。 | rawPatterns, rankPatterns, techniqueDistribution |
@@ -725,4 +726,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 683 ファイル / export 3644 件。
+対象 684 ファイル / export 3650 件。

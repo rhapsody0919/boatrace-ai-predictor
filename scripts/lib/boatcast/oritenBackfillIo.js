@@ -2,7 +2,7 @@
  * オリジナル展示の過去分（段1）の DB の読み書き（oritenBackfillJob.js が使う）。設計: docs/design/past-data-backfill/oriten-backfill.md §3・§4。
  * 読み取りの失敗は throw（「対象なし」「0件」にしない。ADR-0069）。
  */
-import { ORITEN_BACKFILL_SOURCE as SOURCE } from "./oritenBackfillPlan.js";
+import { ORITEN_BACKFILL_SOURCE as SOURCE, venuePublishedOn } from "./oritenBackfillPlan.js";
 import { isPublicVenue, venueOfRaceId } from "./publicMap.js";
 import { MAIN_TABLES_START } from "../kbArchiveBoundary.js";
 
@@ -32,7 +32,7 @@ export async function listRetries(client, nightStart, limit) {
 
 /**
  * 1日の対象と、その日の race_facts の結果のあるレースの数（kb の期間で0件なら呼び出し側が知らせる）。
- * 対象は race_facts の has_result、公開の会場、台帳に行の無い物、main 層は本体に行の無い物）。race_id の順。
+ * 対象は race_facts の has_result、公開の会場（その日に出していた会場。venuePublishedOn）、台帳に行の無い物、main 層は本体に行の無い物）。race_id の順。
  * 1日は約180レースで 1000 行の上限の内。
  */
 export async function listTargets(client, date) {
@@ -54,7 +54,7 @@ export async function listTargets(client, date) {
   }
   const targets = races
     .map((r) => r.race_id)
-    .filter((id) => !skip.has(id) && isPublicVenue(venueOfRaceId(id)))
+    .filter((id) => !skip.has(id) && isPublicVenue(venueOfRaceId(id)) && venuePublishedOn(venueOfRaceId(id), date))
     .map((raceId) => ({ raceId, prev: null }));
   return { targets, raceCount: races.length };
 }
@@ -94,11 +94,19 @@ export async function setModeOff(client, job, reason) {
   if (error) throw new Error(`${job} を off にできませんでした（${reason}）: ${error.message}`);
 }
 
-/** V0: 定時の取得で本体に保存したその日のレース（content_hash・parser_version つき）。race_id の順。1日は1000行の内 */
+/** V0: 定時の取得で本体に保存したその日のレース（content_hash・parser_version・計測状態・項目名つき）。race_id の順。1日は1000行の内 */
 export async function listStoredOriten(client, date) {
   return must(
     "race_original_exhibition の読み取りに失敗しました",
-    await client.from("race_original_exhibition").select("race_id, content_hash, parser_version")
+    await client.from("race_original_exhibition").select("race_id, content_hash, parser_version, measure_status, item_labels")
       .like("race_id", `${date}-%`).order("race_id"),
+  );
+}
+
+/** V0: 選んだレース（1日に最大5）の保存の値（艇×項目）。5×18 行で1000行の内 */
+export async function listStoredValues(client, raceIds) {
+  return must(
+    "race_original_exhibition_values の読み取りに失敗しました",
+    await client.from("race_original_exhibition_values").select("race_id, boat_number, kind, value").in("race_id", raceIds),
   );
 }

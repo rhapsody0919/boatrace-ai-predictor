@@ -84,3 +84,18 @@ export function isMissingObjectError(error) {
   if (code === "404" || error.status === 404) return true;
   return /not[\s_-]?found/i.test(String(error.message ?? ""));
 }
+
+/**
+ * 控えの download が失敗したときの扱い。「無い」と見分けられれば控えなし（作り直す）、一覧で無いと確かめられても控えなし、
+ * それ以外（一覧に有る・一覧をまだ見ていない）は読み直す。無いファイルの download は 400・message "{}"
+ * （StorageUnknownError）で返り isMissingObjectError では見分けられない（2026-12-01、月が締まった 2026-10 の控えが
+ * まだ無く、v16 の朝とイン崩れ注意度の夜が落ちた。#3857 の後戻り）
+ * @param {unknown} error download のエラー
+ * @param {boolean|undefined} listed 一覧にそのファイルがあるか（まだ見ていなければ undefined）
+ * @returns {"missing"|"retry"}
+ */
+export function cacheReadDecision(error, listed) {
+  if (isMissingObjectError(error)) return "missing";
+  if (listed === false) return "missing";
+  return "retry";
+}

@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3184,
+    "sourceFiles": 3191,
     "filesWithAccess": 340,
-    "tableReaders": 990,
+    "tableReaders": 989,
     "tableWriters": 206,
     "rpcCallers": 61,
     "nameMentions": 290,
@@ -2746,7 +2746,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:212",
+          "ref": "scripts/daily/update-winning-technique-stats.js:187",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -3037,13 +3037,13 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-losing-technique-stats.js:152",
+          "ref": "scripts/daily/update-losing-technique-stats.js:126",
           "op": "delete",
           "via": "client",
           "columns": []
         },
         {
-          "ref": "scripts/daily/update-losing-technique-stats.js:162",
+          "ref": "scripts/daily/update-losing-technique-stats.js:136",
           "op": "insert",
           "via": "client",
           "columns": [
@@ -3064,7 +3064,7 @@
         },
         "venue_code": {
           "readers": [
-            "scripts/daily/update-losing-technique-stats.js:152",
+            "scripts/daily/update-losing-technique-stats.js:126",
             "src/services/venueQueries2.js:304"
           ],
           "writers": [],
@@ -9981,6 +9981,8 @@
           "via": "client",
           "columns": [
             "content_hash",
+            "item_labels",
+            "measure_status",
             "parser_version",
             "race_id"
           ]
@@ -10043,7 +10045,9 @@
           "sql": []
         },
         "measure_status": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/boatcast/oritenBackfillIo.js:101"
+          ],
           "writers": [],
           "sql": []
         },
@@ -10054,6 +10058,7 @@
         },
         "item_labels": {
           "readers": [
+            "scripts/lib/boatcast/oritenBackfillIo.js:101",
             "src/services/raceQueries4.js:165"
           ],
           "writers": [],
@@ -10124,6 +10129,17 @@
           "columns": []
         },
         {
+          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:110",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "kind",
+            "race_id",
+            "value"
+          ]
+        },
+        {
           "ref": "scripts/lib/boatcast/oritenJob.js:203",
           "op": "select",
           "via": "helper:upsertChangedRows",
@@ -10179,6 +10195,7 @@
       "columns": {
         "race_id": {
           "readers": [
+            "scripts/lib/boatcast/oritenBackfillIo.js:110",
             "scripts/lib/boatcast/oritenJobParts.js:39",
             "scripts/lib/boatcast/oritenJobParts.js:47",
             "src/services/raceQueries4.js:170"
@@ -10188,6 +10205,7 @@
         },
         "boat_number": {
           "readers": [
+            "scripts/lib/boatcast/oritenBackfillIo.js:110",
             "scripts/lib/boatcast/oritenJobParts.js:39",
             "scripts/lib/boatcast/oritenJobParts.js:47",
             "src/services/raceQueries4.js:170"
@@ -10197,6 +10215,7 @@
         },
         "kind": {
           "readers": [
+            "scripts/lib/boatcast/oritenBackfillIo.js:110",
             "scripts/lib/boatcast/oritenJobParts.js:39",
             "scripts/lib/boatcast/oritenJobParts.js:47",
             "src/services/raceQueries4.js:170"
@@ -10206,6 +10225,7 @@
         },
         "value": {
           "readers": [
+            "scripts/lib/boatcast/oritenBackfillIo.js:110",
             "src/services/raceQueries4.js:170"
           ],
           "writers": [],
@@ -11150,17 +11170,6 @@
           "columns": []
         },
         {
-          "ref": "scripts/daily/update-losing-technique-stats.js:55",
-          "op": "select",
-          "via": "client",
-          "columns": [
-            "is_cancelled",
-            "race_id",
-            "rank1",
-            "winning_technique"
-          ]
-        },
-        {
           "ref": "scripts/daily/update-moriarty-outcomes.js:46",
           "op": "select",
           "via": "client",
@@ -11225,18 +11234,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:62",
-          "op": "select",
-          "via": "client",
-          "columns": [
-            "is_cancelled",
-            "race_id",
-            "rank1",
-            "winning_technique"
-          ]
-        },
-        {
-          "ref": "scripts/daily/update-winning-technique-stats.js:197",
+          "ref": "scripts/daily/update-winning-technique-stats.js:172",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -11909,12 +11907,10 @@
             "scripts/daily-rule-tracking.js:231",
             "scripts/daily/scrape-odds.js:70",
             "scripts/daily/scrape-results.js:167",
-            "scripts/daily/update-losing-technique-stats.js:55",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
             "scripts/daily/update-outcome-frequencies.js:19",
-            "scripts/daily/update-winning-technique-stats.js:62",
             "scripts/lib/inCautionHealth.js:142",
             "scripts/lib/kfileSyncCourse.js:229",
             "scripts/lib/kfileSyncCourse.js:254",
@@ -11989,12 +11985,10 @@
             "scripts/analysis/verify-race-analysis-rpc.js:211",
             "scripts/analysis/verify-race-analysis-rpc.js:285",
             "scripts/daily/calculate-venue-grade-stats.js:178",
-            "scripts/daily/update-losing-technique-stats.js:55",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
             "scripts/daily/update-outcome-frequencies.js:19",
-            "scripts/daily/update-winning-technique-stats.js:62",
             "scripts/lib/inCautionHealth.js:142",
             "scripts/lib/kfileSyncCourse.js:254",
             "scripts/lib/kfileSyncCourse.js:54",
@@ -12206,12 +12200,10 @@
             "scripts/analysis/verify-poirot.js:73",
             "scripts/analysis/verify-race-analysis-rpc.js:285",
             "scripts/daily/calculate-venue-grade-stats.js:178",
-            "scripts/daily/update-losing-technique-stats.js:55",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
-            "scripts/daily/update-outcome-frequencies.js:19",
-            "scripts/daily/update-winning-technique-stats.js:62"
+            "scripts/daily/update-outcome-frequencies.js:19"
           ],
           "writers": [],
           "sql": [
@@ -12292,9 +12284,7 @@
             "scripts/analysis/verify-race-analysis-rpc.js:211",
             "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/scrape-results.js:167",
-            "scripts/daily/update-losing-technique-stats.js:55",
             "scripts/daily/update-nige-outcome-distribution.js:63",
-            "scripts/daily/update-winning-technique-stats.js:62",
             "scripts/lib/raceResultRun.js:131",
             "scripts/maintenance/backfill-race-data.js:225",
             "scripts/maintenance/backfill-results-by-race-id.js:52",
@@ -26629,13 +26619,13 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:236",
+          "ref": "scripts/daily/update-winning-technique-stats.js:211",
           "op": "delete",
           "via": "client",
           "columns": []
         },
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:245",
+          "ref": "scripts/daily/update-winning-technique-stats.js:220",
           "op": "insert",
           "via": "client",
           "columns": [
@@ -26651,7 +26641,7 @@
       "columns": {
         "venue_code": {
           "readers": [
-            "scripts/daily/update-winning-technique-stats.js:236",
+            "scripts/daily/update-winning-technique-stats.js:211",
             "src/services/venueQueries.js:25"
           ],
           "writers": [],
@@ -27046,13 +27036,13 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:161",
+          "ref": "scripts/daily/update-winning-technique-stats.js:136",
           "op": "delete",
           "via": "client",
           "columns": []
         },
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:171",
+          "ref": "scripts/daily/update-winning-technique-stats.js:146",
           "op": "insert",
           "via": "client",
           "columns": [
@@ -27073,7 +27063,7 @@
         },
         "venue_code": {
           "readers": [
-            "scripts/daily/update-winning-technique-stats.js:161",
+            "scripts/daily/update-winning-technique-stats.js:136",
             "src/services/venueQueries.js:255"
           ],
           "writers": [],
