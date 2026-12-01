@@ -213,11 +213,11 @@ test.describe("開催場一覧ページ（venue-list-redesign）", () => {
       .allTextContents();
     expect(alwaysLabels).toEqual(["勝率", "当地", "モーター"]);
 
-    // 折りたたみは開く前は残りの指標（調子等）が存在しない
-    await expect(firstCard.locator("tr", { hasText: "調子" })).toHaveCount(0);
+    // 折りたたみは開く前は残りの指標（勝率の変化等）が存在しない（行名は「調子」から「勝率変化」へ、G1 束6④b）
+    await expect(firstCard.locator("tr", { hasText: "勝率変化" })).toHaveCount(0);
 
     await firstCard.locator(".rcdt-expand-btn").click();
-    await expect(firstCard.locator("tr", { hasText: "調子" })).toBeVisible({
+    await expect(firstCard.locator("tr", { hasText: "勝率変化" })).toBeVisible({
       timeout: 10000,
     });
     const expandedLabels = await firstCard
