@@ -1194,6 +1194,9 @@
           "some": "Some difference",
           "unclearTiny": "Almost no gap (ranges overlap)"
         },
+        "judgeDiffPre": "Gap",
+        "judgeDiffUnit": " pts",
+        "fewSide": "fewer-race side {{n}}",
         "reversed": "(higher when {{word}})",
         "stripLabel": "{{rate}} by where {{item}} ranks among the 6: {{list}}",
         "todayValue": "Boat {{boat}} today: {{value}} ({{rank}})",
@@ -1221,9 +1224,11 @@
           "finalNcr": "When limited to Finals, this meet's average finish points are not shown (Final lanes are set by results up to the Semifinal, so the points ranking almost matches the lanes and comparing has no meaning). ",
           "series": "This meet's average finish points include values from early in the meet (1–2 runs) (in past early races many boats share the same value, so differences look smaller). ",
           "common": "These are past shares, not necessarily causes. \"Large difference\" means the ranges for best and worst do not overlap and the gap is 10 points or more. \"Some difference\" means 5–10 points. When the ranges overlap, only the gap is shown, with the race count added if the smaller side has fewer than 100 races. Only the top 2 cards with a large difference, in order of clarity, start open. Rates from fewer than 30 races are shown faded. A local win rate of 0.00 (never raced here) is treated as no record and left out of the ranks. Boats with the same value are counted in both best and worst. ",
+          "common2": "These are past shares, not necessarily causes. A card's gap is the difference between the best and worst shares. Gaps whose 95% ranges do not overlap are shown in gold; overlapping gaps are gray. Only the top 2 items whose ranges do not overlap and whose gap is 10 points or more start open. Rates from fewer than 30 races are shown faded. A local win rate of 0.00 (never raced here) is treated as no record and left out of the ranks. Boats with the same value are counted in both best and worst.",
           "exhPre": "Exhibition time is available after the exhibition. ",
           "exhPost": "Exhibition times before November 2025 come from a different source and may be slightly off. ",
-          "overlap": "Items are sorted by how clear the difference is. Items overlap, so we cannot tell which one made the difference. "
+          "overlap": "Items are sorted by how clear the difference is. Items overlap, so we cannot tell which one made the difference. ",
+          "overlap2": "Items overlap, so we cannot tell which one made the difference."
         },
         "scopeDesc": {
           "VC": "races at {{venue}} with the same class combination and the same class for Boat {{boat}} as today",
@@ -1306,6 +1311,7 @@
           "footWave": "Share of races at {{venue}} with {{band}} in which each boat {{finish}} ({{n}} races). The dotted line is all races at {{venue}}. Wind is grouped by speed only (tailwind and headwind are not separated). Past wind and waves are recorded at the start; today's values are from the exhibition"
         },
         "orderHeading": "Sorted by how clear the difference is",
+        "orderHeadingShort": "Largest gap first",
         "legendBar": "{{rate}} by rank",
         "legendToday": "Today's rank",
         "legendUsual": "All races in {{scope}}: {{usual}}",
@@ -1316,6 +1322,7 @@
         "pairCount": "{{hits}}/{{n}} races",
         "stripTitleShort": "{{rate}} by rank among the 6",
         "todayHit": "▲ Today's rank {{rank}}: {{rate}} ({{hits}}/{{n}} races, range {{lo}}–{{hi}}%)",
+        "todayHitPlain": "When ranked {{rank}} like today: {{rate}} ({{hits}}/{{n}} races)",
         "comboFree": "Any",
         "comboSentence": "Past races where, as today, the 6 boats were {{combo}}, and Boat {{boat}} was {{cls}}{{round}}. Which lanes the other 5 boats were in does not matter",
         "comboUniform": "Past races where, as today, {{combo}}{{round}}",
@@ -4086,6 +4093,7 @@
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",
     "meetFormTrend": "The number inside each point is the actual finish (gold = 1st). Tap a point to see that run's values and a link to the race. The number at the right edge is each boat's value from its last run this meet before this race; it is not this race's value. Each boat ran different races on different days, so the x-axis starts at each boat's first run. Runs where the entry course differed from the boat number are colored. Runs without exhibition data skip the point and are joined by a dotted line. The dashed line is the venue average for that day.",
     "meetFormTrendNoAvg": "The number inside each point is the actual finish (gold = 1st). Tap a point to see that run's values and a link to the race. The number at the right edge is each boat's value from its last run this meet before this race; it is not this race's value. Each boat ran different races on different days, so the x-axis starts at each boat's first run. Runs where the entry course differed from the boat number are colored. Runs without exhibition data skip the point and are joined by a dotted line.",
+    "sonarFactOrder": "Cards are sorted by the gap between the best (rank 1) and worst (rank 6) shares, largest first (plus and minus are both sorted by size). Items whose 95% ranges overlap, so the gap may be chance, are moved to the end. A gold gap means the ranges do not overlap; a gray gap means they do. Gaps tend to look larger when there are few races, so check each card's fewer-race side count too. These are past shares, not necessarily causes.",
     "analogyOutlook": "A separate analysis from the AI prediction. It does not claim causes, and does not mean that having an item wins races. Shares showing which items the AI found moving this boat number's chances (a separate analysis from the AI prediction). The larger the share, the more the result moves with that item. Shares split the combined size of positive and negative effects ({{period}}, {{races}} races at all venues). Open a row to see each item's share and its direction.  Item shares split each theme by their ratio within that theme. Items without a direction line are those whose up/down direction could not be settled. The past shares on this screen mix in everything, such as racer strength. The AI separates these, so the direction can be reversed (e.g. class, motor). This is not a claim of cause. A larger share means the item moves this boat number's result more, not that having it wins races.",
     "analogyOutlookBoat1": "A separate analysis from the AI prediction. It does not claim causes, and does not mean that having an item wins races. For Boat 1, the part where lane advantage and racer class mix (about {{pct}}%) is assigned to the lane, so racer ability shows up smaller. Shares showing which items the AI found moving this boat number's chances (a separate analysis from the AI prediction). The larger the share, the more the result moves with that item. Shares split the combined size of positive and negative effects ({{period}}, {{races}} races at all venues). Open a row to see each item's share and its direction.  Item shares split each theme by their ratio within that theme. Items without a direction line are those whose up/down direction could not be settled. The past shares on this screen mix in everything, such as racer strength. The AI separates these, so the direction can be reversed (e.g. class, motor). This is not a claim of cause. A larger share means the item moves this boat number's result more, not that having it wins races.",
     "winRate": "In regular races, finish points are 10 for 1st, 8 for 2nd, 6 for 3rd, 4 for 4th, 2 for 5th and 1 for 6th. A higher value means a stronger racer",

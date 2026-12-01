@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import TermHintButton from "../TermHintButton";
 import { useSearchParams } from "react-router-dom";
 import { parseBoatParam, RACE_BOAT_PARAM } from "../../../utils/raceUrlState";
 import NoteList, { NotesFold } from "./NoteList";
@@ -303,8 +304,8 @@ function MethodNotes({ d, boat }) {
       <NoteList
         title={t(`aiPredictionTab.analogy.notes.caution`)}
         texts={[
-          t(`${k}.foot.common`),
-          t(`${k}.foot.overlap`),
+          t(`${k}.foot.common2`),
+          t(`${k}.foot.overlap2`),
           exhibitionStage ? t(`${k}.foot.exhPost`) : t(`${k}.foot.exhPre`),
         ]}
       />
@@ -335,7 +336,11 @@ function FactsRadar({ d, ctx, cardsRef, openCard }) {
       onCard={openCard}
     >
       {usual && <UsualBig d={d} boat={boat} />}
-      <h4 className="af-h4">{t(`${k}.orderHeading`)}</h4>
+      {/* 並びの名は「差の大きい順」。偶然の差を後ろに回すことと件数の注意は「?」の中（G1 束9 R-79） */}
+      <h4 className="af-h4">
+        {t(`${k}.orderHeadingShort`)}
+        <TermHintButton termKey="sonarFactOrder" />
+      </h4>
       <CardLegend d={d} boat={boat} />
       {d.firstDay && (
         <p className="af-foot" data-testid="analogy-first-day">
