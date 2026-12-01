@@ -325,7 +325,7 @@
   font-weight: var(--font-weight-bold);
 }
 
-/* 期ごとの級の行。前の期から変わった級は太字 */
+/* 期ごとの級の行。前の期から変わった級は○で囲む（太字は差が小さく見分けにくかった。オーナー 12/01） */
 .rcpl-grade {
   font-size: 11px;
   fill: var(--text-secondary);
@@ -333,5 +333,16 @@
 
 .rcpl-grade.is-changed {
   fill: var(--text-primary);
-  font-weight: var(--font-weight-bold);
+}
+
+.rcpl-grade-ring {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+}
+
+/* 押した期の列（図の縦の点線とつなげる） */
+.rcpl-grade-col {
+  fill: var(--text-secondary);
+  opacity: 0.16;
 }
