@@ -115,13 +115,13 @@ function HowToStepDataTableContent() {
             <strong>モーター2連率</strong>: 使用モーターの調子
           </li>
           <li>
-            <strong>調子（勝率Δ）</strong>: 最近の勝率の上昇/下降
+            <strong>勝率の変化</strong>: 今の全国勝率と約90日前の全国勝率の差
           </li>
           <li>
             <strong>ST安定度・展示タイム</strong>: スタートの正確さ・機力
           </li>
           <li>
-            <strong>決まり手型</strong>: その選手が得意な勝ちパターン
+            <strong>決まり手型</strong>: 過去90日の1着で最も多い決まり手
           </li>
           <li>
             <strong>単勝回収率</strong>: 過去にその艇番で走った際の回収率
