@@ -41,7 +41,7 @@ export function VenueCourseSection({ venueCode }) {
 
 // 見出しの直下の常設の要約2行（BOA-1189）と、その直下の節へのページ内リンク（375px では節が出走表12R分
 // 下になるため、BOA-1687）。数字は静的な値なので読み込みを待たずに出す。節を出さない会場ではリンクを出さない
-export function VenueSummaryWithLink({ venueCode, today, meetMotors }) {
+export function VenueSummaryWithLink({ venueCode }) {
   const { t } = useTranslation();
   const hasSection = venueCourseTableRows(
     VENUE_SUMMARY_STATS.venues[venueCode],
@@ -62,8 +62,6 @@ export function VenueSummaryWithLink({ venueCode, today, meetMotors }) {
           </a>
         </p>
       )}
-      {/* 飛び先の節は出走表が出たときだけ描くので、リンクも同じ条件で（ファン評価 2026-12-01） */}
-      {meetMotors && <VenueMeetMotorsLink venueCode={venueCode} today={today} />}
     </>
   );
 }
@@ -77,6 +75,7 @@ const jumpStateOf = (i, liveNextIndex, isToday) => {
 
 // 見出しの下の節と日目の行と「1R〜12R」のボタン。押したらそのレースの塊へ（目印の近道と同じ移り方）
 function MeetHeading({
+  venueCode,
   loading,
   error,
   venueRaces,
@@ -97,7 +96,10 @@ function MeetHeading({
     startTime: r.startTime,
     state: jumpStateOf(i, liveNextIndex, isToday),
   }));
-  return <VenueMeetHeading {...{ venueRaces, date, items, onJump }} />;
+  // 今節のモーターへのページ内リンクは日付の行の横に置く（行を足すと最初のレースカードを押し下げた。
+  // venue-course-table.spec の「押し下げない」。飛び先は出走表が出た本日だけ描かれるので、同じ条件で）
+  const dayExtra = isToday ? <VenueMeetMotorsLink venueCode={venueCode} today={date} /> : null;
+  return <VenueMeetHeading {...{ venueRaces, date, items, onJump, dayExtra }} />;
 }
 
 export function PageHeader({
@@ -130,7 +132,7 @@ export function PageHeader({
         {t("venueRaceList.backToVenues")}
       </Link>
       {/* 節と日目の行と「1R〜12R」（公式の形、オーナー 2026-11-23 承認）。header の2段目に全幅で置く */}
-      <MeetHeading {...heading} isToday={isToday} date={date} />
+      <MeetHeading {...heading} venueCode={venueCode} isToday={isToday} date={date} />
     </header>
   );
 }

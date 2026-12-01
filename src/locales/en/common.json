@@ -128,7 +128,7 @@
     "pickLabelLast": "Month {{month}} · cumulative through the previous meet ({{rest}} others omitted)",
     "showAll": "Show the other {{rest}} motors (all {{count}}) ▾",
     "showPicked": "Show only top and bottom ▴",
-    "pageLink": "See top and bottom motors this meet ↓"
+    "pageLink": "Motors this meet ↓"
   },
   "venueRaceList": {
     "title": "Race list",

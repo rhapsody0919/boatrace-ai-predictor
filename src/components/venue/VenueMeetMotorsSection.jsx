@@ -162,8 +162,8 @@ function useMeetMotors(venueCode, today, near) {
 }
 
 /**
- * ページ頭（今日の概要の下）の、今節のモーターへのページ内リンク。節の中の日だけ出す（帯と同じ getSeriesOfDate、キャッシュを共有）。
- * 375px では節がレース一覧12R分の下になるので、コースの節へのリンク（BOA-1687）と並べて置く
+ * 節の見出しの日付の行の横の、今節のモーターへのページ内リンク。節の中の日だけ出す（帯と同じ getSeriesOfDate、キャッシュを共有）。
+ * 375px では節がレース一覧12R分の下になる。行を足すと最初のレースカードを押し下げるので、既存の行の中に置く
  */
 export function VenueMeetMotorsLink({ venueCode, today }) {
   const { t } = useTranslation();
@@ -178,9 +178,10 @@ export function VenueMeetMotorsLink({ venueCode, today }) {
   }, [venueCode, today]);
   if (!inMeet) return null;
   return (
-    <p className="venue-race-list__course-link">
+    <span className="vmm-day-link">
+      {" / "}
       <a href={`#${VENUE_MEET_MOTORS_ID}`} data-testid="venue-meet-motors-link">{t("venueMeetMotors.pageLink")}</a>
-    </p>
+    </span>
   );
 }
 

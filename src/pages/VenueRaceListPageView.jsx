@@ -64,12 +64,10 @@ export default function VenueRaceListView({
     ? t("home.noRacesToday")
     : "このレース場のデータはありません";
 
-  // 本日で出走表が出たか（節の帯・今節のモーター・そのページ内リンクの条件。条件を1つにまとめ、関数の複雑さを線の内に保つ）
-  const todayReady = isToday && !loading && !error;
   const showCardsInGrid = !loading && !error && cardsBeforeIndex != null;
   const venueCards = (
     <MeetBannerAndCards
-      showBanner={todayReady}
+      showBanner={isToday && !loading && !error}
       {...{ venueCode, date, venueRaces, showCardsInGrid }}
     />
   );
@@ -96,7 +94,7 @@ export default function VenueRaceListView({
           />
 
           {/* 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687） */}
-          {isToday && <VenueSummaryWithLink venueCode={venueCode} today={date} meetMotors={todayReady} />}
+          {isToday && <VenueSummaryWithLink venueCode={venueCode} />}
           {/* 本日ビューでは、レースの並びが決まるまで会場カードを出さない（最上部に出してから次の発走レースの
               直前へ移すと、カードが飛んで見える＝レイアウトシフト） */}
           {!(isToday && loading) && !showCardsInGrid && venueCards}
@@ -122,7 +120,7 @@ export default function VenueRaceListView({
           />
           {/* 直近1年のコース別成績と特徴。一覧の後に開いて出す（BOA-1687） */}
           {/* 今節のモーター（BOA-1744）。本日だけ。節の中かは部品が race_series で決める */}
-          {todayReady && (
+          {isToday && !loading && !error && (
             <VenueMeetMotorsSection
               venueCode={venueCode}
               today={date}

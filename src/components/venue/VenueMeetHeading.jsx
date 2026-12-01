@@ -15,7 +15,7 @@ function monthDayText(date, lang) {
   }).format(new Date(`${date}T00:00:00+09:00`));
 }
 
-export default function VenueMeetHeading({ venueRaces, date, items, onJump }) {
+export default function VenueMeetHeading({ venueRaces, date, items, onJump, dayExtra = null }) {
   const { t, i18n } = useTranslation();
   const raws = venueRaces.map((r) => r.rawData);
   const first = raws[0];
@@ -46,6 +46,7 @@ export default function VenueMeetHeading({ venueRaces, date, items, onJump }) {
       )}
       <p className="venue-meet-heading__day">
         {dayLabel ? `${dateText} / ${dayLabel}` : dateText}
+        {dayExtra}
       </p>
       <nav
         className="venue-meet-heading__races"

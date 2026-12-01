@@ -127,7 +127,7 @@
     "pickLabelLast": "{{month}}월, 지난 시리즈까지의 통산(기타 {{rest}}대 생략)",
     "showAll": "나머지 {{rest}}대도 보기(전체 {{count}}대) ▾",
     "showPicked": "상위·하위만 보기 ▴",
-    "pageLink": "이번 시리즈 모터의 상위·하위 보기 ↓"
+    "pageLink": "이번 시리즈 모터 ↓"
   },
   "venueRaceList": {
     "title": "경주 일람",
