@@ -8,6 +8,7 @@ import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
 import VenueMeetBanner from "../components/venue/VenueMeetBanner";
 import VenueGuideArticles from "../components/venue/VenueGuideArticles";
+import VenueMeetMotorsSection from "../components/venue/VenueMeetMotorsSection";
 import {
   PageHeader,
   RaceListBody,
@@ -118,6 +119,14 @@ export default function VenueRaceListView({
             localize={localize}
           />
           {/* 直近1年のコース別成績と特徴。一覧の後に開いて出す（BOA-1687） */}
+          {/* 今節のモーター（BOA-1744）。本日だけ。節の中かは部品が race_series で決める */}
+          {isToday && !loading && !error && (
+            <VenueMeetMotorsSection
+              venueCode={venueCode}
+              today={date}
+              startTimes={new Map(venueRaces.map((r) => [r.raceNumber, r.startTime]))}
+            />
+          )}
           {!loading && <VenueCourseSection venueCode={venueCode} />}
           {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
           {!loading && <VenueGuideArticles venueCode={venueCode} />}
