@@ -161,6 +161,12 @@ export const NIGHTLY_FRESHNESS_CHECKS = Object.freeze([
     ["growth_gsc_daily"],
   ),
   nightly(
+    "growth_ga4",
+    "GA4 の日別（チャネル・ページの型・着地）",
+    "growth-ga4-daily.yml",
+    ["growth_ga4_daily"],
+  ),
+  nightly(
     "accuracy",
     "的中率・レース履歴・級別のキャッシュ",
     "calculate-accuracy.yml",

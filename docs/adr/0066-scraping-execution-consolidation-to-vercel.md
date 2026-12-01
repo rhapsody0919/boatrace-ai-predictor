@@ -102,3 +102,10 @@
 - 旧ワークフローは **`workflow_dispatch` のみ残した**（`schedule` を削除）。障害時の手動復旧・任意日のバックフィルに使う
 - **ジョブの有効化には `scrape_job_state` への行の投入が要る**（マイグレーション 099）。行が無い間は `off` 扱いで何も書かない
 - GitHub Actions のログ保持と比べ、Vercel の関数ログは保持が短い。実行の記録は `scrape_job_state.last_report` に残す設計で補う
+
+## 追記（2026-12-01）: 自サイトの計測の取り込みは Actions＋prod-jobs に置く
+
+Search Console（growth-gsc-daily.yml）と GA4（growth-ga4-daily.yml）の日次の取り込みは、「新規の取得ジョブを Actions に足さない」の外に置く。
+- この ADR が Actions を退けた理由（分単位の取得の窓・Actions の遅れ・成功で0件の見逃し）が当たらない。日次の計測は数時間遅れても困らず、毎回直近7日を取り直すので抜けた日は次の回で埋まる。0件は exit 1、見張りは job-watch と data_health
+- Vercel に置くと Google のサービスアカウントの鍵を Vercel の env に置くことになり、人の枝の Preview にも載る。ADR-0097 が鍵を Environment prod-jobs に閉じた向きと逆になる
+- 条件: 窓の取り直し・0件で失敗・job-watch と data_health への登録。外部サイトの取得（スクレイピング）はこの例外に入らない
