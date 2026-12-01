@@ -1,6 +1,6 @@
 # /my のタスク（tasks）
 
-前提: モックのオーナー承認（`mock/APPROVED.md`）の後に T1 から。1タスク＝1PR、300行5ファイル以内（`prSize.js` が数える。新しい e2e・verify は数えない）。`src/` と `docs/` を混ぜない。画面が変わる PR は boatrace-fan-reviewer で P0・P1 が0まで。
+前提: モックのオーナー承認（`mock/approved.md`）の後に T1 から。1タスク＝1PR、300行5ファイル以内（`prSize.js` が数える。新しい e2e・verify は数えない）。`src/` と `docs/` を混ぜない。画面が変わる PR は boatrace-fan-reviewer で P0・P1 が0まで。
 
 ```mermaid
 flowchart LR
@@ -16,7 +16,7 @@ flowchart LR
 
 ## D0 docs（承認の直後）
 
-- `mock/APPROVED.md`・モックの画像。docs だけの PR。`content-index.json` は `released`（公開日）が要るので T6 の後の docs の PR で足す
+- `mock/approved.md`・モックの画像。docs だけの PR。`content-index.json` は `released`（公開日）が要るので T6 の後の docs の PR で足す
 
 ## T1 保存の純関数と part の表
 
