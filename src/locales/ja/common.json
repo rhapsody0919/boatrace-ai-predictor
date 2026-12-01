@@ -3258,7 +3258,7 @@
         "tag": {
           "top2Rate": "公式",
           "top3Rate": "公式",
-          "exhibitionDiff": "平均との差"
+          "exhibitionDiff": "レース平均差"
         },
         "title": {
           "top2Rate": "2連率の推移（公式・節ごと）",

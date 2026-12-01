@@ -3258,7 +3258,7 @@
         "tag": {
           "top2Rate": "官方",
           "top3Rate": "官方",
-          "exhibitionDiff": "與平均差"
+          "exhibitionDiff": "與該場平均差"
         },
         "title": {
           "top2Rate": "2連對率走勢（官方、按節）",

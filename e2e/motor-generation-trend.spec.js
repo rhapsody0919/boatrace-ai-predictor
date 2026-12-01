@@ -36,7 +36,7 @@ test("推移に切り替えると6基の線と号機が出て、一覧は隠れ�
   // 展示タイムはレース内の平均との差（検証した値と同じ。オーナー 2026-11-25「B 差で作る」）。秒の平均は出さない
   await page.locator(".mtc-chip", { hasText: "展示タイム" }).click();
   await expect(head.locator(".trc-title")).toHaveText("展示タイムの推移");
-  await expect(head.locator(".mtc-tag")).toHaveText("平均との差");
+  await expect(head.locator(".mtc-tag")).toHaveText("レース平均差");
 
   await head.locator(".trc-tab", { hasText: "今の値" }).click();
   await expect(page.locator(".motor-ranking-table")).toBeVisible();

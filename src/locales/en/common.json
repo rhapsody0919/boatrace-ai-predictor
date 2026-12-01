@@ -3267,7 +3267,7 @@
         "tag": {
           "top2Rate": "Official",
           "top3Rate": "Official",
-          "exhibitionDiff": "Vs. avg"
+          "exhibitionDiff": "Vs. race avg"
         },
         "title": {
           "top2Rate": "Top-2 rate trend (official, by meet)",

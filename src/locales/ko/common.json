@@ -3258,7 +3258,7 @@
         "tag": {
           "top2Rate": "공식",
           "top3Rate": "공식",
-          "exhibitionDiff": "평균과 차"
+          "exhibitionDiff": "레이스 평균차"
         },
         "title": {
           "top2Rate": "2연대율 추이 (공식, 시리즈별)",
