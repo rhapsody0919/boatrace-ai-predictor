@@ -3257,6 +3257,16 @@
       "usageChampion": "優勝",
       "usageGradeNote": "節のグレードと、その節で優勝戦に乗った（優出）・勝った（優勝）印です。",
       "genTrend": {
+        "titleShort": {
+          "top2Rate": "2連率の推移",
+          "top3Rate": "3連率の推移",
+          "exhibitionDiff": "展示タイムの推移"
+        },
+        "tag": {
+          "top2Rate": "公式",
+          "top3Rate": "公式",
+          "exhibitionDiff": "レース平均差"
+        },
         "title": {
           "top2Rate": "2連率の推移（公式・節ごと）",
           "top3Rate": "3連率の推移（公式・節ごと）",

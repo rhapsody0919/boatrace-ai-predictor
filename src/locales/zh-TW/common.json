@@ -3257,6 +3257,16 @@
       "usageChampion": "優勝",
       "usageGradeNote": "顯示該節的比賽等級，以及在該節晉級優勝戰或獲得優勝的標記。",
       "genTrend": {
+        "titleShort": {
+          "top2Rate": "2連對率走勢",
+          "top3Rate": "3連對率走勢",
+          "exhibitionDiff": "展示時間走勢"
+        },
+        "tag": {
+          "top2Rate": "官方",
+          "top3Rate": "官方",
+          "exhibitionDiff": "與該場平均差"
+        },
         "title": {
           "top2Rate": "2連對率走勢（官方、按節）",
           "top3Rate": "3連對率走勢（官方、按節）",

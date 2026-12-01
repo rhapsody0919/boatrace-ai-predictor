@@ -148,3 +148,19 @@ p.mtc-tip-wrap {
   margin-right: auto;
   align-self: center;
 }
+
+/* 見出しの横の出どころの札（公式・平均との差 等、6字以内）。「?」は札のすぐ右 */
+.mtc-tag {
+  flex: none;
+  align-self: center;
+  padding: 1px 6px;
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.mtc-head > .mtc-tag + .term-hint {
+  margin-right: auto;
+  align-self: center;
+}
