@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3192,
+    "sourceFiles": 3193,
     "filesWithAccess": 340,
     "tableReaders": 989,
     "tableWriters": 206,
@@ -14634,25 +14634,17 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries4.js:71",
+          "ref": "src/services/racerQueries4.js:72",
           "op": "select",
           "via": "client",
           "columns": [
-            "avg_st",
-            "calc_from",
-            "calc_to",
-            "finals",
-            "period_no",
+            "?",
             "period_year",
-            "racer_id",
-            "starts",
-            "top2_rate",
-            "win_rate",
-            "wins"
+            "racer_id"
           ]
         },
         {
-          "ref": "src/services/racerQueries4.js:80",
+          "ref": "src/services/racerQueries4.js:79",
           "op": "select",
           "via": "client",
           "columns": [
@@ -14677,8 +14669,8 @@
             "src/services/raceQueries2.js:270",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
-            "src/services/racerQueries4.js:71",
-            "src/services/racerQueries4.js:80"
+            "src/services/racerQueries4.js:72",
+            "src/services/racerQueries4.js:79"
           ],
           "writers": [],
           "sql": [
@@ -14692,8 +14684,8 @@
             "src/services/raceQueries2.js:270",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
-            "src/services/racerQueries4.js:71",
-            "src/services/racerQueries4.js:80"
+            "src/services/racerQueries4.js:72",
+            "src/services/racerQueries4.js:79"
           ],
           "writers": [],
           "sql": []
@@ -14705,23 +14697,19 @@
             "src/services/raceQueries2.js:270",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
-            "src/services/racerQueries4.js:71",
-            "src/services/racerQueries4.js:80"
+            "src/services/racerQueries4.js:79"
           ],
           "writers": [],
           "sql": []
         },
         "calc_from": {
-          "readers": [
-            "src/services/racerQueries4.js:71"
-          ],
+          "readers": [],
           "writers": [],
           "sql": []
         },
         "calc_to": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:68",
-            "src/services/racerQueries4.js:71"
+            "api/_lib/pageHeadRacer.js:68"
           ],
           "writers": [],
           "sql": []
@@ -14763,16 +14751,14 @@
         },
         "win_rate": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:68",
-            "src/services/racerQueries4.js:71"
+            "api/_lib/pageHeadRacer.js:68"
           ],
           "writers": [],
           "sql": []
         },
         "top2_rate": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:68",
-            "src/services/racerQueries4.js:71"
+            "api/_lib/pageHeadRacer.js:68"
           ],
           "writers": [],
           "sql": []
@@ -14789,24 +14775,21 @@
         },
         "starts": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:68",
-            "src/services/racerQueries4.js:71"
+            "api/_lib/pageHeadRacer.js:68"
           ],
           "writers": [],
           "sql": []
         },
         "finals": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:68",
-            "src/services/racerQueries4.js:71"
+            "api/_lib/pageHeadRacer.js:68"
           ],
           "writers": [],
           "sql": []
         },
         "wins": {
           "readers": [
-            "api/_lib/pageHeadRacer.js:68",
-            "src/services/racerQueries4.js:71"
+            "api/_lib/pageHeadRacer.js:68"
           ],
           "writers": [],
           "sql": []
@@ -14814,8 +14797,7 @@
         "avg_st": {
           "readers": [
             "src/services/raceQueries2.js:270",
-            "src/services/racerQueries.js:227",
-            "src/services/racerQueries4.js:71"
+            "src/services/racerQueries.js:227"
           ],
           "writers": [],
           "sql": []
@@ -28243,7 +28225,7 @@
       },
       "callers": [
         {
-          "ref": "src/services/racerQueries4.js:130",
+          "ref": "src/services/racerQueries4.js:129",
           "via": "client"
         }
       ],
@@ -30502,14 +30484,14 @@
       "kind": "rpc",
       "name": "get_racer_front_taking_counts",
       "refs": [
-        "src/services/racerQueries4.js:203"
+        "src/services/racerQueries4.js:202"
       ]
     },
     {
       "kind": "rpc",
       "name": "get_racer_scoped_race_rows",
       "refs": [
-        "src/services/racerQueries4.js:174"
+        "src/services/racerQueries4.js:173"
       ]
     },
     {
