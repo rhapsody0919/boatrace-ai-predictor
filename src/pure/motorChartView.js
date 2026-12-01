@@ -6,6 +6,26 @@
  * verify-motor-*（verifyData を含む）は画面の本文とこのファイルの本文を合わせて字で読む
  * （verifyData/motorChartSource.js）。画面の側に残すのは motorRateView の map（breakdown.map(motorRateView)）だけ。
  */
+import { finishRates } from "./motorFinishRates.js";
+
+/**
+ * 1着率の通算（BOA-1743、2026-12-01）。公式の2連率・3連率は節の初日に前の節までの通算へ切り替わるので、
+ * 各日の値は「その日を含む節より前の節」までの使用履歴の着順から finishRates で出す（欠場は分母に入れない）。
+ * @param {Array<{firstDate: string, lastDate: string, races: Array<{rank: number|null, counted: boolean}>}>} meets 使用履歴の節（並びは問わない）
+ * @param {string[]} dates 推移の各日（YYYY-MM-DD）
+ * @returns {Array<{rate: number|null, runs: number}>} 前の節の走が無ければ rate は null
+ */
+export function firstRateByDate(meets, dates) {
+  return dates.map((d) => {
+    const current = meets.find((m) => m.firstDate <= d && d <= m.lastDate);
+    const cut = current ? current.firstDate : d;
+    const runs = meets
+      .filter((m) => m.lastDate < cut)
+      .flatMap((m) => m.races.map((r) => ({ finish: r.rank, counted: r.counted === true })));
+    const r = finishRates(runs);
+    return { rate: r.rate1, runs: r.runs };
+  });
+}
 
 /**
  * 公式2連率の、他の艇の平均との差と、比べた艇の中の順位（plan.md §14、オーナー 2026-11-28。旧: 上位2・下位2の ▲▼）。
@@ -187,16 +207,19 @@ export function computePeriodClip(m, { getTodayJST, isClippedByGeneration }) {
   return { periodChoiceHasEffect, clippedByGeneration };
 }
 
-// 2連率・3連率の推移グラフの元データ
-function rateChartData(trendData, firstRatedIndex, drillTallyState) {
-  return (
+// 2連率・3連率の推移グラフの元データ。1着率は使用履歴から出した通算を同じ日に並べる（BOA-1743）
+function rateChartData(trendData, firstRatedIndex, drillTallyState, usageHistory) {
+  const rows =
     firstRatedIndex === -1
       ? drillTallyState === "tallied"
         ? (trendData?.trend ?? [])
         : []
-      : (trendData?.trend ?? []).slice(firstRatedIndex)
-  ).map((row) => ({
+      : (trendData?.trend ?? []).slice(firstRatedIndex);
+  const rate1 = firstRateByDate(usageHistory ?? [], rows.map((row) => row.date));
+  return rows.map((row, i) => ({
     date: row.date.slice(5),
+    motor_1rate: rate1[i].rate,
+    motor_1runs: rate1[i].runs,
     motor_2rate: row.motor_2rate,
     motor_3rate: row.motor_3rate,
   }));
@@ -251,7 +274,7 @@ export function computeTrendView(
     venueHasOfficialStats && !venueMotorStats?.fetchFailed,
     venueMotorStats?.raceCount,
   );
-  const chartData = rateChartData(trendData, firstRatedIndex, drillTallyState);
+  const chartData = rateChartData(trendData, firstRatedIndex, drillTallyState, usageHistory);
 
   const exhibitionChartData = exhibitionChartDataOf(trendData);
   // このレースがこのモーターの初出走（直前までの走りが0）。「データが見つかりません」
