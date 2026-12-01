@@ -85,7 +85,7 @@
 [data-theme="dark"] .tl-s-lo3 { --tl-core: #aab0b8; }
 [data-theme="dark"] .tl-s-lo4 { --tl-core: #8f969f; }
 [data-theme="dark"] .tl-s-lo5 { --tl-core: #767e88; }
-[data-theme="dark"] .tl-s-muted { --tl-core: #34445c; }
+[data-theme="dark"] .tl-s-muted { --tl-core: #4a5a72; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .tl-s-hi1 { --tl-core: #f0c88e; }
   :root:not([data-theme="light"]) .tl-s-hi2 { --tl-core: #e2b175; }
@@ -97,7 +97,7 @@
   :root:not([data-theme="light"]) .tl-s-lo3 { --tl-core: #aab0b8; }
   :root:not([data-theme="light"]) .tl-s-lo4 { --tl-core: #8f969f; }
   :root:not([data-theme="light"]) .tl-s-lo5 { --tl-core: #767e88; }
-  :root:not([data-theme="light"]) .tl-s-muted { --tl-core: #34445c; }
+  :root:not([data-theme="light"]) .tl-s-muted { --tl-core: #4a5a72; }
 }
 .tl-s-muted .tl-core {
   stroke-width: 1;
@@ -211,4 +211,25 @@
   background: var(--brand-accent-primary);
   border-color: var(--brand-accent-primary);
   color: var(--surface-card);
+}
+
+/* 横の目盛り線と、艇でない系列の線の見本の凡例（BOA-1744） */
+.tl-grid {
+  stroke: var(--border-hairline);
+}
+.tl-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0 0 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.tl-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-right: 4px;
+  vertical-align: middle;
+  background: var(--tl-core);
 }

@@ -78,7 +78,7 @@ test("推移の図: 2連率が既定で、上位は茶・下位は灰の線と�
   await expect(trend.locator(".tl-pick-hint").last()).toBeVisible();
   await trend.locator(".tl-frame").focus();
   await page.keyboard.press("End");
-  await expect(trend.locator(".tl-pick-label")).toContainText("9月末の通算");
+  await expect(trend.locator(".tl-pick-label")).toContainText("9月・前節までの通算");
   // 値は色の付いた機の数だけ（境目と同じ値の機もまとめて入るので5＋5より多いことがある）
   await expect(trend.locator(".tl-pick-values li")).toHaveCount(await trend.locator(".tl-end-mark").count());
 });

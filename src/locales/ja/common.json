@@ -119,9 +119,12 @@
     "tab_rate1": "1着率",
     "tab_rate2": "2連率",
     "tab_rate3": "3連率",
-    "trendKey": "茶は上位5機、灰は下位5機、薄い灰はほか{{rest}}機（%、月末ごとの通算、30走未満の月は描かない）",
+    "keyHigh": "上位{{n}}機",
+    "keyLow": "下位{{n}}機",
+    "keyRest": "ほか{{n}}機（%、月末ごとの通算、30走未満の月は描かない）",
     "month": "{{month}}月",
-    "pickLabel": "{{month}}月末の通算（ほか{{rest}}機は省く）"
+    "pickLabel": "{{month}}月末の通算（ほか{{rest}}機は省く）",
+    "pickLabelLast": "{{month}}月・前節までの通算（ほか{{rest}}機は省く）"
   },
   "venueRaceList": {
     "title": "レース一覧",
