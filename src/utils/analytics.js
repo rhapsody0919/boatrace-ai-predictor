@@ -1,5 +1,7 @@
 import { VISIT_DAYS_KEY, nextVisitDays, favHolder } from "../pure/visitDays.js";
 import { FAVORITES_KEY } from "../pure/favorites.js";
+import { MY_EFFECT_KEY, openMyEffect, addMyEffect, visitMyEffect } from "../pure/myEffect.js";
+import { getDaysAgoJST } from "../pure/jstDate.js";
 
 // Cookie同意管理
 const CONSENT_KEY = "boatai:cookie-consent";
@@ -86,7 +88,10 @@ export const trackPageView = (pathWithSearch) => {
     // 初回は document.referrer（外部の流入元）をそのまま使わせる
     ...(lastPageLocation ? { page_referrer: lastPageLocation } : {}),
   });
-  if (lastPageLocation === null) trackVisitDay();
+  if (lastPageLocation === null) {
+    trackVisitDay();
+    trackMyEffect("visit");
+  }
   lastPageLocation = pageLocation;
 };
 
@@ -103,6 +108,27 @@ export const trackVisitDay = (now = new Date()) => {
       active_days_iso_week: next.activeDaysIsoWeek,
       fav_holder: favHolder(localStorage.getItem(FAVORITES_KEY)),
     });
+  } catch {
+    // ストレージが使えない環境では送らない
+  }
+};
+
+// /my の効きの記録（spec §6 の my_effect_start・my_effect、src/pure/myEffect.js）。
+// kind: "open"（/my を開いた。entry は入口）・"add"（部品を足した）・"visit"（読み込みの最初のページ表示）。
+// visit_day と同じく gtag が無い（Cookie に同意していない）ときは保存も送信もせず、保存できなければ送らない
+export const trackMyEffect = (kind, { entry, now = new Date() } = {}) => {
+  if (!window.gtag) return;
+  try {
+    const raw = localStorage.getItem(MY_EFFECT_KEY);
+    const today = getDaysAgoJST(0, now);
+    const next =
+      kind === "open"
+        ? openMyEffect(raw, { today, visitDaysRaw: localStorage.getItem(VISIT_DAYS_KEY), entry })
+        : kind === "add"
+          ? addMyEffect(raw, today)
+          : visitMyEffect(raw, today);
+    if (next.state) localStorage.setItem(MY_EFFECT_KEY, JSON.stringify(next.state));
+    if (next.event) trackEvent(next.event.name, next.event.params);
   } catch {
     // ストレージが使えない環境では送らない
   }
