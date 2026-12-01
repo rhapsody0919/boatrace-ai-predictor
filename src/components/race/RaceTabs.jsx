@@ -19,21 +19,12 @@
  * initialTabIdを渡すと、マウント時にそのタブで開く（共有リンクの ?tab=、BOA-493）。
  * 今のタブ構成に無いID（確定前のレースの "result" 等）なら defaultTabId で開く
  *
- * ## 狭い画面での操作性（2026-09-26、ファン視点の指摘で追加）
+ * ## 狭い画面での並び（2026-12-01 オーナーの決め「タブを2段で全部見せる」、visual-designer の案）
  *
- * 390pxの画面で**完全に見えるタブは4つだけ**（実測: 可視334px / 全体613px）。
- * 「今節」を足して8タブになり、次の3つが実害として出たので対処した。
- *
- * 1. **押したタブが画面外のまま**だった（バーが自動スクロールしない）。
- *    アクティブの下線が見えず、今どのタブにいるか画面上の手がかりが無い
- *    → クリック時にそのタブをバーの中へ水平スクロールする
- * 2. **右に続くことを示す手がかりが無い**（フェードも矢印も無い）ので、
- *    5つ目以降のタブの存在に気づかれない
- *    → 右端にフェードを出す（スクロールしきったら消す）
- * 3. **タブを押しても内容が画面外**（タブバーはページ上から628px下にあり、
- *    切り替えても縦位置が変わらないため）
- *    → ユーザーの操作で切り替えたときだけ、タブバーの位置まで縦スクロールする
- *    （初回マウント・レース遷移では動かさない）
+ * 以前は横1列で横スクロールし、390px で見えるのは4つだけだった（モーター・オッズが画面の外）。
+ * 767px 以下は2段の格子（列＝タブ数÷2の切り上げ。確定前の8つは 4×2、確定後の9つは 5＋4）、
+ * 768px 以上は1段にし、どのタブも1手で押せるようにした。横スクロール・右端のフェード・「›」は無くした。
+ * タブを押しても内容が画面の外になる件は、ユーザーの操作で切り替えたときだけタブの位置まで縦に戻す（以前のまま）
  */
 import { useState, useEffect, useRef } from "react";
 import { trackEvent } from "../../utils/analytics";
@@ -71,104 +62,32 @@ function useActiveTabId(tabs, defaultTabId, initialTabId) {
   return [activeId, setActiveId];
 }
 
-// アクティブなタブをバーの中へ水平スクロールする（現在地を見せる）。
-// `scrollIntoView` はページ全体も動かしてしまうので、バーのscrollLeftだけ動かす
-function scrollActiveIntoBar(bar, btn) {
-  const left = btn.offsetLeft;
-  const right = left + btn.offsetWidth;
-  // behavior は指定しない（＝即時）。動きを減らす設定の環境では
-  // smooth 指定のスクロールが実行されないことがある
-  if (left < bar.scrollLeft) {
-    bar.scrollLeft = Math.max(0, left - 12);
-  } else if (right > bar.scrollLeft + bar.clientWidth) {
-    bar.scrollLeft = right - bar.clientWidth + 12;
-  }
-}
-
-// タブバーの横スクロール（右端の「›」の出し分け・アクティブタブを見せる・「›」で送る）
-function useTabBarScroll(tabCount, activeTabId) {
-  const barRef = useRef(null);
-  const btnRefs = useRef({});
-  // 右端の「›」（まだ右にタブがあることを示す）。スクロールしきったら消す
-  const [hasMore, setHasMore] = useState(false);
-
-  const updateHasMore = () => {
-    const bar = barRef.current;
-    if (!bar) return;
-    setHasMore(bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 4);
+function TabBar({ tabs, activeTab, barRef, onSelect }) {
+  // 列の数は CSS の変数で渡す（767px 以下は2段＝タブ数÷2の切り上げ、768px 以上は1段＝タブ数）
+  const style = {
+    "--race-tab-count": tabs.length,
+    "--race-tab-cols": Math.ceil(tabs.length / 2),
   };
-
-  useEffect(() => {
-    // マウント直後はまだレイアウトが確定しておらず scrollWidth が
-    // clientWidth と同じに見えることがある（フェードが出ないまま固定される）。
-    // 次のフレームでも測り直す
-    updateHasMore();
-    const raf = requestAnimationFrame(updateHasMore);
-    window.addEventListener("resize", updateHasMore);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", updateHasMore);
-    };
-  }, [tabCount]);
-
-  useEffect(() => {
-    const bar = barRef.current;
-    const btn = btnRefs.current[activeTabId];
-    if (!bar || !btn) return;
-    scrollActiveIntoBar(bar, btn);
-    updateHasMore();
-  }, [activeTabId]);
-
-  // 「›」を押したら1画面分ぶん右へ送る（指でスワイプできると気づかない人向け）
-  const scrollRight = () => {
-    const bar = barRef.current;
-    if (!bar) return;
-    bar.scrollLeft += Math.round(bar.clientWidth * 0.8);
-    updateHasMore();
-  };
-
-  return { barRef, btnRefs, hasMore, updateHasMore, scrollRight };
-}
-
-function TabBar({ tabs, activeTab, bar, onSelect }) {
-  const { barRef, btnRefs, hasMore, updateHasMore, scrollRight } = bar;
   return (
-    <div className={`race-tabs-bar-wrap${hasMore ? " has-more" : ""}`}>
-      <div
-        className="race-tabs-bar"
-        role="tablist"
-        ref={barRef}
-        onScroll={updateHasMore}
-      >
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={tab.id === activeTab?.id}
-            ref={(el) => {
-              btnRefs.current[tab.id] = el;
-            }}
-            className={`race-tabs-btn${tab.id === activeTab?.id ? " is-active" : ""}`}
-            onClick={() => onSelect(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      {hasMore && (
+    <div
+      className="race-tabs-bar"
+      role="tablist"
+      ref={barRef}
+      style={style}
+      data-cols={style["--race-tab-cols"]}
+    >
+      {tabs.map((tab) => (
         <button
+          key={tab.id}
           type="button"
-          className="race-tabs-more"
-          onClick={scrollRight}
-          /* 装飾兼ショートカット。タブ自体はキーボードのTabで辿れて
-               ブラウザが勝手に可視域へ送るため、支援技術には出さない */
-          aria-hidden="true"
-          tabIndex={-1}
+          role="tab"
+          aria-selected={tab.id === activeTab?.id}
+          className={`race-tabs-btn${tab.id === activeTab?.id ? " is-active" : ""}`}
+          onClick={() => onSelect(tab.id)}
         >
-          ›
+          {tab.label}
         </button>
-      )}
+      ))}
     </div>
   );
 }
@@ -205,7 +124,7 @@ function RaceTabs({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab?.id]);
 
-  const bar = useTabBarScroll(tabs.length, activeTab?.id);
+  const barRef = useRef(null);
 
   const handleSelect = (id) => {
     // どのタブが実際に押されているかを残す（BOA-454）。並び順を決めた根拠は
@@ -222,7 +141,7 @@ function RaceTabs({
     // タブバーはページ上から600px超の位置にあり、切り替えても縦位置が
     // 変わらないため「押した先が画面外」になる。**ユーザーの操作のときだけ**
     // バーの位置まで上げる（初回マウント・レース遷移では動かさない）
-    const barEl = bar.barRef.current;
+    const barEl = barRef.current;
     if (barEl && barEl.getBoundingClientRect().top < 0) {
       window.scrollTo({
         top: barEl.getBoundingClientRect().top + window.scrollY - 8,
@@ -237,7 +156,7 @@ function RaceTabs({
       <TabBar
         tabs={tabs}
         activeTab={activeTab}
-        bar={bar}
+        barRef={barRef}
         onSelect={handleSelect}
       />
       <div className="race-tabs-panel" role="tabpanel">
