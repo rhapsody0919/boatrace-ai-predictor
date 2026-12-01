@@ -87,12 +87,14 @@ function MotorRow({ m, raceIdOf, startTimes }) {
 function MotorTable({ data, meet, venueCode, today, startTimes }) {
   const { t } = useTranslation();
   const raceIdOf = (n) => `${today}-${String(venueCode).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
+  // 既定は3つの率のどれかで上位・下位に入った機だけ、「全機を見る」で全機（モック第2版）。
   // tableRows は機の値をそのまま行に広げ、率ごとの印（marks）を足す
-  const rows = tableRows(new Map(data.motors.map((m) => [m.motor, m])), { all: true });
+  const [all, setAll] = useState(false);
+  const rows = tableRows(new Map(data.motors.map((m) => [m.motor, m])), { all });
   return (
     <>
       <p className="vmm-desc">
-        {t("venueMeetMotors.desc", { meet: `${meet.grade} ${meet.title}`, count: rows.length, since: slashDate(data.since) })}
+        {t("venueMeetMotors.desc", { meet: `${meet.grade} ${meet.title}`, count: data.motors.length, since: slashDate(data.since) })}
       </p>
       <p className="vmm-key">
         <span className="vmm-high">{t("venueMeetMotors.high")}</span>
@@ -116,6 +118,9 @@ function MotorTable({ data, meet, venueCode, today, startTimes }) {
           {rows.map((m) => <MotorRow key={m.motor} m={m} raceIdOf={raceIdOf} startTimes={startTimes} />)}
         </tbody>
       </table>
+      <button type="button" className="vmm-more" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+        {all ? t("venueMeetMotors.showPicked") : t("venueMeetMotors.showAll", { count: data.motors.length })}
+      </button>
       <p className="vmm-foot">{t("venueMeetMotors.note", { since: slashDate(data.since) })}</p>
     </>
   );
@@ -146,6 +151,29 @@ function useMeetMotors(venueCode, today, near) {
     data: data.key === key ? data.value : null,
     retry: () => setRetry((n) => n + 1),
   };
+}
+
+/**
+ * ページ頭（今日の概要の下）の、今節のモーターへのページ内リンク。節の中の日だけ出す（帯と同じ getSeriesOfDate、キャッシュを共有）。
+ * 375px では節がレース一覧12R分の下になるので、コースの節へのリンク（BOA-1687）と並べて置く
+ */
+export function VenueMeetMotorsLink({ venueCode, today }) {
+  const { t } = useTranslation();
+  const [inMeet, setInMeet] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    // 失敗はリンクを出さないだけ（節の本体が失敗を出す）
+    getSeriesOfDate(venueCode, today).then((meet) => !cancelled && setInMeet(Boolean(meet)), () => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [venueCode, today]);
+  if (!inMeet) return null;
+  return (
+    <p className="venue-race-list__course-link">
+      <a href={`#${VENUE_MEET_MOTORS_ID}`} data-testid="venue-meet-motors-link">{t("venueMeetMotors.pageLink")}</a>
+    </p>
+  );
 }
 
 export default function VenueMeetMotorsSection({ venueCode, today, startTimes }) {

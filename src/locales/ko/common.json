@@ -124,7 +124,10 @@
     "keyRest": "기타 {{n}}대(%, 월말 기준 통산, 30주 미만인 달은 그리지 않음)",
     "month": "{{month}}월",
     "pickLabel": "{{month}}월 말 통산(기타 {{rest}}대 생략)",
-    "pickLabelLast": "{{month}}월, 지난 시리즈까지의 통산(기타 {{rest}}대 생략)"
+    "pickLabelLast": "{{month}}월, 지난 시리즈까지의 통산(기타 {{rest}}대 생략)",
+    "showAll": "전체 {{count}}대 보기 ▾",
+    "showPicked": "상위, 하위만 보기 ▴",
+    "pageLink": "이번 시리즈 모터(3가지 비율의 상위, 하위와 추이) 보기 ↓"
   },
   "venueRaceList": {
     "title": "경주 일람",

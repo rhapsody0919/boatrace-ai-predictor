@@ -10,6 +10,7 @@ import VenueRaceBlock from "../components/venue/VenueRaceBlock";
 import VenueCharacteristicsCard from "../components/venue/VenueCharacteristicsCard";
 import VenueMeetHeading from "../components/venue/VenueMeetHeading";
 import VenueSummaryLines from "../components/venue/VenueSummaryLines";
+import { VenueMeetMotorsLink } from "../components/venue/VenueMeetMotorsSection";
 import VenueDaySummaryCard from "../components/race/VenueDaySummaryCard";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats";
 import {
@@ -40,7 +41,7 @@ export function VenueCourseSection({ venueCode }) {
 
 // 見出しの直下の常設の要約2行（BOA-1189）と、その直下の節へのページ内リンク（375px では節が出走表12R分
 // 下になるため、BOA-1687）。数字は静的な値なので読み込みを待たずに出す。節を出さない会場ではリンクを出さない
-export function VenueSummaryWithLink({ venueCode }) {
+export function VenueSummaryWithLink({ venueCode, today }) {
   const { t } = useTranslation();
   const hasSection = venueCourseTableRows(
     VENUE_SUMMARY_STATS.venues[venueCode],
@@ -61,6 +62,7 @@ export function VenueSummaryWithLink({ venueCode }) {
           </a>
         </p>
       )}
+      <VenueMeetMotorsLink venueCode={venueCode} today={today} />
     </>
   );
 }

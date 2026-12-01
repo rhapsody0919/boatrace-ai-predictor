@@ -124,7 +124,10 @@
     "keyRest": "ほか{{n}}機（%、月末ごとの通算、30走未満の月は描かない）",
     "month": "{{month}}月",
     "pickLabel": "{{month}}月末の通算（ほか{{rest}}機は省く）",
-    "pickLabelLast": "{{month}}月・前節までの通算（ほか{{rest}}機は省く）"
+    "pickLabelLast": "{{month}}月・前節までの通算（ほか{{rest}}機は省く）",
+    "showAll": "全{{count}}機を見る ▾",
+    "showPicked": "上位・下位の機だけに戻す ▴",
+    "pageLink": "今節のモーター（3つの率の上位・下位と推移）を見る ↓"
   },
   "venueRaceList": {
     "title": "レース一覧",
