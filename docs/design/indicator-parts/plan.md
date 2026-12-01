@@ -85,6 +85,7 @@ flowchart LR
 
 決まりの対応:
 - 艇番（boat）と進入コース（course）は別の主語。course の値を艇の色で塗らない（決まり7、2026-11-23 夕）。今「想定コース」（枠なりの仮定）で出している値は subject を course にし、名前に「想定」を残す
+  - 例外（2026-12-01、マイボードのレースボード）: 線の主がその艇の選手で横軸が期なら、想定コースの値も線は艇の色でよい（主語は選手。コースの番号には色を付けない）
 - 少ない母数は `compare.minN`（既定は dataFormat の6）。今の線（3〜1000 の8種）は、根拠のある物だけ定義に残し、無い物は6に寄せる案を指標ごとに出す（根拠の無い線は「目安（根拠なし）」と書く）
 - 見立て（judgement）は `materials` を必ず持つ。カードの注記に「材料: 全国勝率・直近30走のST・…」を自動で出せる（U7）
 
@@ -129,7 +130,7 @@ erDiagram
   title: "dataTable.title", note: "dataTable.noteExpectedCourse",
   indicators: ["racer.winRate.official", "racer.localWinRate.official", /* … */] }
 
-// 並べ方（ユーザーの保存。localStorage の boatai-user:layout:v1:race）
+// 並べ方（ユーザーの保存。localStorage の boatai-user:layout:race。版はキーに入れず本文の version だけ、下の「保存の決まり」）
 { version: 1, scene: "race",
   items: [ { card: "race.entryTable", indicators: ["racer.winRate.official", "racer.st.last30"] },
            { card: "race.inCaution" } ] }
