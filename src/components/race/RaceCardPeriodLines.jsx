@@ -271,16 +271,20 @@ export default function RaceCardPeriodLines({ players, raceDate }) {
   return (
     <section
       className="rcpl"
-      aria-label={t("raceCard.periodLines.title", {
-        metric: t(`raceCard.periodLines.${metric}`),
-      })}
+      aria-label={t(
+        metric === "avgSt"
+          ? "raceCard.periodLines.titleSt"
+          : "raceCard.periodLines.title",
+      )}
     >
       <div className="rcpl-head">
         {/* 読み方（左が古い・横の札・記録なし・級の太字）は見出しの「?」へ（オーナー 2026-12-01「注釈は「?」へ」） */}
         <h4 className="rcpl-title">
-          {t("raceCard.periodLines.title", {
-            metric: t(`raceCard.periodLines.${metric}`),
-          })}
+          {t(
+            metric === "avgSt"
+              ? "raceCard.periodLines.titleSt"
+              : "raceCard.periodLines.title",
+          )}
           <TermHintButton
             termKey={
               metric === "avgSt" ? "periodLinesSt" : "periodLinesWinRate"
