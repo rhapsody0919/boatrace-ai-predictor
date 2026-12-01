@@ -68,7 +68,7 @@
 }
 .vmm-table th:nth-child(2),
 .vmm-table th:last-child,
-.vmm-name,
+.vmm-table .vmm-name,
 .vmm-table td:last-child {
   text-align: left;
 }
