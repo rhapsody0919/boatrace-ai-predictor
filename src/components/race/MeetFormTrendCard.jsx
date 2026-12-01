@@ -57,6 +57,25 @@ function MeetChart({ t, view, label }) {
   );
 }
 
+/** 図の下は記号の凡例の1行だけ。読み方（右端の値・点を押す・横軸・展示の無い走）は見出しの「?」
+ *  （plan.md §14、G1 束8 R-119、オーナー承認 2026-12-01）。破線は展示タイムのタブ、進入の色はその走があるときだけ */
+function MeetFormLegend({ t, showAvg, runs }) {
+  const courseOff = runs.some(
+    (r) => r.course !== null && r.course !== r.boatNumber,
+  );
+  return (
+    <p className="rbi-chart-note">
+      {[
+        t("beforeInfo.meetFormLegend"),
+        showAvg && t("beforeInfo.meetFormLegendAvg"),
+        courseOff && t("beforeInfo.meetFormLegendCourse"),
+      ]
+        .filter(Boolean)
+        .join("　")}
+    </p>
+  );
+}
+
 /** 導線（#meet-form-trend 付き）で開いたときは、カードが出たら1回だけそこまで下げる */
 function useAnchorScroll(hasData) {
   const sectionRef = useRef(null);
@@ -154,19 +173,7 @@ function MeetFormTrendCard({
           />
         )}
       </div>
-      {/* 図の下は記号の凡例の1行だけ。読み方（右端の値・点を押す・横軸・展示の無い走）は見出しの「?」
-          （plan.md §14、G1 束8 R-119、オーナー承認 2026-12-01）。進入の色はその走があるときだけ */}
-      <p className="rbi-chart-note">
-        {[
-          t("beforeInfo.meetFormLegend"),
-          showAvg && t("beforeInfo.meetFormLegendAvg"),
-          selected?.runs.some(
-            (r) => r.course !== null && r.course !== r.boatNumber,
-          ) && t("beforeInfo.meetFormLegendCourse"),
-        ]
-          .filter(Boolean)
-          .join("　")}
-      </p>
+      <MeetFormLegend t={t} showAvg={showAvg} runs={selected?.runs ?? []} />
     </section>
   );
 }
