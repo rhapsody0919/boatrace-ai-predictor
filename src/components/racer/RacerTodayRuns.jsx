@@ -5,7 +5,7 @@ import { todayRunsMeetLabel } from "../../pure/racerTodayRuns.js";
 import { getRacerRaceHistory } from "../../services/racerQueries2.js";
 import { aggregateRacerVenueBoatStats } from "../../utils/racerVenueBoatStats.js";
 import { buildCourseRows } from "../../pure/racerOfficialPeriodStats.js";
-import { pickContextRun, courseCell, venueCell, meetFinishes } from "../../pure/racerTodayContext.js";
+import { pickContextRun, courseCell, venueCell, meetFinishRuns } from "../../pure/racerTodayContext.js";
 import { BOAT_COLORS } from "../../utils/colors";
 import { getTodayJST } from "../../utils/dateUtils";
 
@@ -95,7 +95,10 @@ function TodayContext({ run, periodRows, history }) {
   const course = courseCell(courseRows?.courses?.[run.boatNumber - 1], courseRows?.periods?.length);
   const venueStats = history ? aggregateRacerVenueBoatStats(history, venueCode, null, null, null) : null;
   const venue = venueCell(venueStats, run.venueName);
-  const finishes = venueStats ? meetFinishes(venueStats.matchedRaces, run.raceId.slice(0, 10)) : null;
+  // 今節の着順の線（RacerMeetStanding）と同じ範囲にそろえ、今日の結果の出た走まで入れる
+  const finishes = venueStats
+    ? (meetFinishRuns(venueStats.matchedRaces, run.raceId.slice(0, 10), { includeToday: true })?.map((r) => r.finish) ?? null)
+    : null;
   const meet = finishes && { title: "今節の着順", main: finishes.join(" "), sub: null };
   if (!course && !venue && !meet) return null;
   return (
