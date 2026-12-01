@@ -167,6 +167,14 @@ function SelectedAxis({ sel, selected, x, W, runAxisKey, n, h }) {
             textAnchor="middle"
           >
             {t(runAxisKey, { n: i + 1 })}
+            {/* 選んだ艇の最後の走（このレースの前走）は目盛りの下の2行目に「前走」。右端の値を、このレースの値と
+                取り違えない（G1 束8 R-119、オーナー承認 2026-12-01）。同じ行に「7走（前走）」と書くと隣の目盛りに
+                重なった（ファン評価 2026-12-01 の P1）。runAxisKey は今節の走の図だけが持つ */}
+            {i === sel.length - 1 && (
+              <tspan x={x(i, n)} dy="1.15em" className="trc-tick-prev">
+                {t("beforeInfo.prevAbbrev")}
+              </tspan>
+            )}
           </text>
         ))}
       </g>
