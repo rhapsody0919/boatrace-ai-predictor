@@ -3298,7 +3298,7 @@
     },
     "formRanking": {
       "title": "↕️ Win Rate Change of Today's Racers",
-      "description": "For every racer running today, this lists the 10 whose national win rate rose most and the 10 whose rate fell most compared with about 90 days ago. Unlike other tabs, it covers all of today's races without choosing a venue or race.",
+      "description": "For every racer running today, this lists the 10 whose national win rate rose most and the 10 whose rate fell most compared with about 90 days ago. It covers all of today's races without choosing a venue or race.",
       "risenTitle": "Top 10 whose national win rate rose",
       "fallenTitle": "Top 10 whose national win rate fell",
       "vs90": "(vs. ~90 days ago)",
@@ -3306,7 +3306,7 @@
       "barFall": "← Fall",
       "pastNow": "~90 days ago → now",
       "empty": "No data available",
-      "note": "💡 Click a racer's name to see details in the Racer Form tab for their race today. \"~90 days ago\" only includes racers with data from that period. Note that recently debuted rookies rise from a 0% win rate and easily appear in the \"rose\" list."
+      "note": "💡 Click a racer's name to see details in the Racer Form tab for their race today. \"~90 days ago\" only includes racers with data from that period. Note that recently debuted rookies rise from a 0% win rate and easily appear in the top 10 whose rate rose."
     },
     "st": {
       "title": "⏱️ Exhibition vs Actual ST Gap",
@@ -3745,18 +3745,10 @@
         "dataView": "For every racer running today, this compares their current national win rate with their rate from about 90 days ago and shows the top 10 with the largest change (delta) in two lists: the 10 whose rate rose and the 10 whose rate fell.",
         "tips": [
           {
-            "strong": "Risen racers",
-            "text": " = racers whose national win rate rose from about 90 days ago"
-          },
-          {
-            "strong": "Fallen racers",
-            "text": " = racers whose national win rate fell from about 90 days ago"
-          },
-          {
             "text": "Click a racer's name to see details in the Racer Form tab for their race today"
           },
           {
-            "text": "Note that recently debuted rookies rise from a 0% win rate and easily appear in the \"rose\" list"
+            "text": "Note that recently debuted rookies rise from a 0% win rate and easily appear in the top 10 whose rate rose"
           }
         ],
         "articleLinkText": "What is Today's Hot & Cold Racers Ranking? A new feature to discover notable racers without picking a race"
