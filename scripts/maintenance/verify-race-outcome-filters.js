@@ -110,18 +110,35 @@ const FACTS_READS = {
       race_status: null,
     },
   ],
+  run_facts: [
+    {
+      race_id: `${RECENT}-11-01`,
+      race_date: RECENT,
+      boat_number: 1,
+      course: 1,
+      start_timing: 0.12,
+      is_flying: false,
+      finish_mark: "1",
+      finish_rank: 1,
+      exhibition_time: 6.75,
+    },
+  ],
 };
 const FIRST_READS = {
   "update-exhibition-time-top-stats": {
+    ...FACTS_READS,
     exhibition_data: [
       { race_id: `${RECENT}-11-01`, boat_number: 1, exhibition_time: 6.75 },
     ],
   },
-  // 決まり手の2本は race_facts から読む前に、窓の races と race_facts の件数をそろえる（scripts/lib/factsWindowGuard.js）。
-  // 件数が合わないと読む前に止まるので、同じレースの races・race_facts の行を置く
+  // facts から読む集計は、読む前に窓の races と race_facts の件数をそろえる（scripts/lib/factsWindowGuard.js）。
+  // 件数が合わないと読む前に止まるので、6本とも同じレースの races・race_facts・run_facts の行を置く（古い表を読む本には効かない）
   "update-losing-technique-stats": FACTS_READS,
   "update-winning-technique-stats": FACTS_READS,
+  "update-outcome-distribution": FACTS_READS,
+  "update-nige-outcome-distribution": FACTS_READS,
   "update-top-start-stats": {
+    ...FACTS_READS,
     race_start_timings: [
       {
         race_id: `${RECENT}-11-01`,
