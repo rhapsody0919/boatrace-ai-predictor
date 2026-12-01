@@ -138,11 +138,16 @@ function BoatMotorPicker({ rows, series, runsByMotor, selected, onSelect, showRu
 function TrendEmpty({ rows, data, metric, today, onShowNow }) {
   const { t } = useTranslation();
   if (data.generationStart === null) return <p className="trc-note">{t("analysis.motor.genTrend.noGeneration")}</p>;
+  // 1着率は着順のある走から出すので、走数が足りていても結果が取れず描けないことがある。「入れ替えたばかり」と言わない（ファン評価 12/01）
+  const enough = Object.values(data.runsByMotor ?? {}).some((r) => r.length >= minRunsOf(metric));
+  const text = isOwn(metric) && enough
+    ? t("analysis.motor.genTrend.emptyTop1")
+    : t("analysis.motor.genTrend.empty", { date: formatGenerationDate(data.generationStart, { short: true }), days: dayDiff(data.generationStart, today) + 1, n: minRunsOf(metric) });
   return (
     <>
       <BoatMotorPicker rows={rows} series={new Map()} runsByMotor={data.runsByMotor} showRuns />
       <div className="mtc-empty">
-        <p>{t("analysis.motor.genTrend.empty", { date: formatGenerationDate(data.generationStart, { short: true }), days: dayDiff(data.generationStart, today) + 1, n: minRunsOf(metric) })}</p>
+        <p>{text}</p>
         <button type="button" className="mtc-to-now" onClick={onShowNow}>
           {t("analysis.motor.genTrend.toNow")}
         </button>
