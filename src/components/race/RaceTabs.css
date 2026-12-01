@@ -10,6 +10,8 @@
 .race-tabs-bar {
   --race-tab-gap: 1px;
   --race-tab-per-row: var(--race-tab-cols);
+  /* タブの位置（offsetLeft）の基準をこの並びにする（ページの余白を含めずに測れるように） */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--race-tab-gap);
