@@ -388,7 +388,6 @@ export default function TrendChart({
           scale={scale}
         />
       </svg>
-      {renderBelow?.({ x, W, pad: PAD, sel })}
       {/* 押した点の値は図の下の決まった枠に出す。高さは押す前から取り、押しても下の部品を動かさない
           （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した） */}
       <div className="trc-tipslot">
@@ -405,6 +404,7 @@ export default function TrendChart({
           <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
         )}
       </div>
+      {renderBelow?.({ x, W, pad: PAD, sel })}
     </div>
   );
 }
