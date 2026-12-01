@@ -3,7 +3,8 @@
  * 全員を薄く描き、選んだ1人だけ紫で太く値を添える。右端に名札。灰の点線は18人の平均。
  * 値と縦の範囲は src/pure/grandPrixPeriodTrend.js の grandPrixPeriodTrend、名札の位置は stackLabels。
  */
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { useBoxWidth } from "../race/MeetSparklineHooks.jsx";
 import { stepLabelParts } from "../../pure/racerWinRateSteps.js";
 import { periodLineSegments } from "../../pure/periodLinesLayout.js";
 import {
@@ -13,23 +14,6 @@ import {
 import "./GrandPrixPeriodOverlay.css";
 
 const PAD = { l: 30, r: 74, t: 10, h: 240, b: 34 };
-
-// 図の枠の実際の幅（座標を幅に合わせ、375px でも文字を縮めずに描く）
-function useFrameWidth() {
-  const ref = useRef(null);
-  const [w, setW] = useState(320);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const fit = (px) => setW(Math.max(240, Math.floor(px)));
-    fit(el.getBoundingClientRect().width);
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(([e]) => fit(e.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w];
-}
 
 function RacerLine({ l, k, x, y, on, off, labelY, W, onSel }) {
   const cls = `gpo-line${on ? " gpo-line--on" : off ? " gpo-line--off" : ""}`;
@@ -91,7 +75,9 @@ function RacerLine({ l, k, x, y, on, off, labelY, W, onSel }) {
  *   trend は grandPrixPeriodTrend の戻り値、sel は太く出す選手の登録番号
  */
 export default function GrandPrixPeriodOverlay({ trend, k, sel, onSel }) {
-  const [ref, W] = useFrameWidth();
+  // 座標の幅を枠の実際の幅にする（375px でも文字を縮めずに描く）。測る前は 320
+  const ref = useRef(null);
+  const W = Math.max(240, Math.floor(useBoxWidth(ref, true, true) || 320));
   const n = trend.periods.length;
   const x = (j) => PAD.l + ((W - PAD.l - PAD.r) * (j + 0.5)) / n;
   const y = (v) => PAD.t + PAD.h * (1 - (v - trend.lo) / (trend.hi - trend.lo));
@@ -120,16 +106,17 @@ export default function GrandPrixPeriodOverlay({ trend, k, sel, onSel }) {
         role="img"
         aria-label={`出場18人の${GP_TREND_METRICS[k].label}の推移`}
       >
-        {ticks.map((g) => (
-          <g key={g}>
-            <line
-              x1={PAD.l}
-              x2={W - PAD.r + 4}
-              y1={y(g)}
-              y2={y(g)}
+        <g className="gpo-axis">
+          {ticks.map((g) => (
+            <path
+              key={`grid${g}`}
+              d={`M${PAD.l} ${y(g)}H${W - PAD.r + 4}`}
               className="gpo-grid"
             />
+          ))}
+          {ticks.map((g) => (
             <text
+              key={`tick${g}`}
               x={PAD.l - 4}
               y={y(g) + 3}
               textAnchor="end"
@@ -137,8 +124,8 @@ export default function GrandPrixPeriodOverlay({ trend, k, sel, onSel }) {
             >
               {g}
             </text>
-          </g>
-        ))}
+          ))}
+        </g>
         {trend.periods.map((p, j) => {
           const { from, to, month } = stepLabelParts(p);
           return (
