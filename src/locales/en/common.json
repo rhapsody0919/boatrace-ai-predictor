@@ -3259,6 +3259,16 @@
       "usageChampion": "Championship",
       "usageGradeNote": "The meet's race grade and marks showing whether the motor appeared in the final (finals appearance) or won it (championship).",
       "genTrend": {
+        "titleShort": {
+          "top2Rate": "Top-2 rate trend",
+          "top3Rate": "Top-3 rate trend",
+          "exhibitionDiff": "Exhibition time trend"
+        },
+        "tag": {
+          "top2Rate": "Official",
+          "top3Rate": "Official",
+          "exhibitionDiff": "Vs. avg"
+        },
         "title": {
           "top2Rate": "Top-2 rate trend (official, by meet)",
           "top3Rate": "Top-3 rate trend (official, by meet)",

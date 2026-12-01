@@ -17,7 +17,9 @@ async function openTrend(page) {
 test("推移に切り替えると6基の線と号機が出て、一覧は隠れる。3連率にも切り替わる", async ({ page }) => {
   await mockGeneration(page);
   const head = await openTrend(page);
-  await expect(head.locator(".trc-title")).toHaveText("2連率の推移（公式・節ごと）");
+  // 見出しは短くし、出どころは横の札（取りまとめ 12/01、オーナー「この形で入れる」）
+  await expect(head.locator(".trc-title")).toHaveText("2連率の推移");
+  await expect(head.locator(".mtc-tag")).toHaveText("公式");
   await expect(page.locator(".motor-ranking-table")).toHaveCount(0);
   await expect(page.locator(".mtc-chart .trc-stroke")).toHaveCount(6);
   await expect(page.locator(".mtc-chart")).toContainText("8/06 入れ替え");
@@ -29,10 +31,12 @@ test("推移に切り替えると6基の線と号機が出て、一覧は隠れ�
   await expect(page.locator(".mtc-selected")).toContainText("3号艇");
 
   await page.locator(".mtc-chip", { hasText: "3連率" }).click();
-  await expect(head.locator(".trc-title")).toHaveText("3連率の推移（公式・節ごと）");
+  await expect(head.locator(".trc-title")).toHaveText("3連率の推移");
+  await expect(head.locator(".mtc-tag")).toHaveText("公式");
   // 展示タイムはレース内の平均との差（検証した値と同じ。オーナー 2026-11-25「B 差で作る」）。秒の平均は出さない
   await page.locator(".mtc-chip", { hasText: "展示タイム" }).click();
-  await expect(head.locator(".trc-title")).toHaveText("展示タイムの推移（レース内の平均との差・直近30走）");
+  await expect(head.locator(".trc-title")).toHaveText("展示タイムの推移");
+  await expect(head.locator(".mtc-tag")).toHaveText("平均との差");
 
   await head.locator(".trc-tab", { hasText: "今の値" }).click();
   await expect(page.locator(".motor-ranking-table")).toBeVisible();
