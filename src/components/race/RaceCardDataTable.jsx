@@ -12,6 +12,7 @@ import { buildIndicatorRows } from "./raceIndicators";
 import InlineFetchError from "../InlineFetchError";
 import { sortPlayers, partitionRows } from "./RaceCardDataTableLogic";
 import { RcdtHead, RcdtRows } from "./RaceCardDataTableParts";
+import RaceCardPeriodLines from "./RaceCardPeriodLines";
 import "./RaceCardDataTable.css";
 
 function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
@@ -55,6 +56,14 @@ function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
           )}
         </table>
       </div>
+
+      {/* 開いたときだけ、6艇の公式の期ごとの線（V-29・V-34、オーナー 2026-12-01 案B） */}
+      {expanded && (
+        <RaceCardPeriodLines
+          players={sortedPlayers}
+          raceDate={String(raceId).slice(0, 10)}
+        />
+      )}
 
       <button
         type="button"
