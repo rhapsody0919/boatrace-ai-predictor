@@ -20,4 +20,9 @@ test("ko: 基本情報のF凡例は語の境目で折り返す", async ({ page }
   const legend = page.getByTestId("rbit-fl-legend");
   await expect(legend).toBeVisible();
   await expect(legend).toHaveCSS("word-break", "keep-all");
+  // 凡例の長い文は「?」の吹き出しへ移った（G1 束6③）。吹き出しでも語の境目で折る
+  await legend.locator(".term-hint__button").click();
+  const popover = page.locator(".term-hint__popover");
+  await expect(popover).toContainText("이번 시리즈");
+  await expect(popover).toHaveCSS("word-break", "keep-all");
 });
