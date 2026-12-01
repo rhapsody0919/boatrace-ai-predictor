@@ -68,7 +68,9 @@ export default function VenueMeetMotorsTrend({ data }) {
     label: String(m.motor), tone: tone.get(m.motor), group: group(m.motor), px: x(lastOf(m)), y: y(m.monthly[key][lastOf(m)]),
     value: m[key].toFixed(1), sub: width < 600 ? null : `${m.racerName ?? ""} ${m.grade ?? ""}`,
   }));
-  const ticks = Array.from({ length: (hi - lo) / 10 + 1 }, (_, i) => lo + i * 10);
+  // 目盛りは10刻み、幅が50を超えたら20刻み（375px で字が詰まった）
+  const step = hi - lo > 50 ? 20 : 10;
+  const ticks = Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
   const rowOf = (i) => ({
     label: t("venueMeetMotors.pickLabel", { month: Number(months[i].slice(5)), rest: motors.length - colored.length }),
     items: colored.map((m) => ({ label: m.motor, tone: tone.get(m.motor), value: m.monthly[key][i]?.toFixed(1) ?? "—" })),

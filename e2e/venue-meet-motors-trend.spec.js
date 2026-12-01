@@ -17,7 +17,10 @@ const genRaces = dates.flatMap((d) => [1, 2].map((r) => ({ race_id: id(d, r), ra
 const rows = {
   entries: genRaces.flatMap(({ race_id, race_date }) => lineup(race_date, +race_id.slice(-2)).map((motor_number, b) => ({ race_id, boat_number: b + 1, motor_number }))),
   results: genRaces.map(({ race_id, race_date }) => {
-    const order = lineup(race_date, +race_id.slice(-2)).map((m, b) => ({ m, boat: b + 1 })).sort((a, z) => a.m - z.m);
+    // 強さは号機の小さい順に、日と艇で決まるぶれを足す（線が実物のように上下する）
+    const n = dates.indexOf(race_date);
+    const score = (m, b) => m + ((n * 7 + b * 5 + m * 3) % 11);
+    const order = lineup(race_date, +race_id.slice(-2)).map((m, b) => ({ m, boat: b + 1, s: score(m, b) })).sort((a, z) => a.s - z.s || a.m - z.m);
     const r = { race_id, race_status: null };
     order.forEach(({ boat }, k) => Object.assign(r, { [`rank${k + 1}`]: boat, [`actual_course_${boat}`]: boat }));
     return r;
