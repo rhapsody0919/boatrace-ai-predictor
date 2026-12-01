@@ -1,0 +1,157 @@
+/**
+ * モーター調子の1基の率の推移の図（オーナー 2026-12-01「案A で作り直す」、visual-designer・ファン評価 12/01）。
+ * 推移の図の共通の形: 1枚の図・共通の縦軸に線を重ね、右端に名前と値、押す（←→ Home End Esc）と縦の点線と
+ * 図の下の決まった枠に値を出す。押す前は最新の点を出す。点は節ごとに1つ（src/pure/motorRateTrendView.js）。
+ * 横の位置は推移の行の番号（年をまたぐ MM-DD を日付として並べない）
+ */
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { endLabelLayout } from "../../pure/endLabelLayout.js";
+import {
+  dotIndexes,
+  meetPoints,
+  rateAxis,
+} from "../../pure/motorRateTrendView.js";
+import "../common/TrendLegend.css";
+
+const W = 340;
+const H = 200;
+const L = 30;
+const R = 70;
+const TOP = 8;
+const BOTTOM = H - 22;
+const md = (mmdd) => mmdd.replace(/^0/, "").replace("-0", "/").replace("-", "/");
+
+function useMeetPick(n) {
+  const [pick, setPick] = useState(null);
+  const p = pick != null && pick < n ? pick : null;
+  const last = n - 1;
+  const keys = {
+    ArrowLeft: () => (p == null ? last : Math.max(0, p - 1)),
+    ArrowRight: () => (p == null ? 0 : Math.min(last, p + 1)),
+    Home: () => 0,
+    End: () => last,
+    Escape: () => null,
+  };
+  const onKeyDown = (e) => {
+    if (!keys[e.key]) return;
+    e.preventDefault();
+    setPick(keys[e.key]());
+  };
+  return { pick: p, setPick, onKeyDown };
+}
+
+function Axis({ axis, y, xs }) {
+  const labels = [...new Set([0, Math.floor((xs.length - 1) / 2), xs.length - 1])];
+  return (
+    <>
+      {axis.ticks.map((v) => (
+        <g key={v}>
+          <line x1={L} x2={W - R + 4} y1={y(v)} y2={y(v)} className="tl-leader" />
+          <text x={L - 4} y={y(v) + 4} textAnchor="end" className="tl-tick">
+            {v === axis.hi ? `${v}%` : v}
+          </text>
+        </g>
+      ))}
+      {labels.map((k) => (
+        <text key={k} x={xs[k].x} y={H - 6} textAnchor="middle" className="tl-tick mrt-x">
+          {md(xs[k].date)}
+        </text>
+      ))}
+    </>
+  );
+}
+
+function Line({ s, pts, xs, y, dots, at }) {
+  return (
+    <g className="mrt-line" data-key={s.key}>
+      <polyline
+        points={pts.map((p, k) => `${xs[k].x},${y(p[s.key])}`).join(" ")}
+        fill="none"
+        stroke={s.color}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      {pts.map((p, k) =>
+        dots.has(k) || k === at ? (
+          <circle
+            key={k}
+            cx={xs[k].x}
+            cy={y(p[s.key])}
+            r={k === at ? 4.5 : 2.8}
+            fill={k === at ? "var(--surface-card)" : s.color}
+            stroke={s.color}
+            strokeWidth={k === at ? 2 : 0}
+          />
+        ) : null,
+      )}
+    </g>
+  );
+}
+
+/**
+ * @param {{data: Array<object>, series: Array<{key: string, name: string, color: string}>, ariaLabel: string}} props
+ *   data は推移の行（古い順、date は MM-DD）
+ */
+export default function MotorRateTrendChart({ data, series, ariaLabel }) {
+  const { t } = useTranslation();
+  const keys = series.map((s) => s.key);
+  const pts = meetPoints(data, keys);
+  const { pick, setPick, onKeyDown } = useMeetPick(pts.length);
+  const at = pick ?? pts.length - 1;
+  const span = Math.max(1, data.length - 1);
+  const xs = pts.map((p) => ({ date: p.date, x: L + (data.indexOf(p) / span) * (W - L - R) }));
+  const axis = rateAxis(pts.flatMap((p) => keys.map((k) => p[k])));
+  const y = (v) => BOTTOM - ((v - axis.lo) / (axis.hi - axis.lo)) * (BOTTOM - TOP);
+  const dots = dotIndexes(xs.map((e) => e.x), 12);
+  const ends = endLabelLayout(
+    series.map((s) => ({ s, y: y(pts[pts.length - 1][s.key]), px: xs[xs.length - 1].x })),
+    { gap: 14, top: TOP, bottom: BOTTOM },
+  );
+  const onClick = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - r.left) * W) / r.width;
+    const k = xs.reduce((b, v, m) => (Math.abs(v.x - px) < Math.abs(xs[b].x - px) ? m : b), 0);
+    setPick(k === pick ? null : k);
+  };
+  return (
+    <div className="mrt" style={{ maxWidth: 480 }}>
+      <div className="tl-frame" tabIndex={0} role="group" aria-label={ariaLabel} onClick={onClick} onKeyDown={onKeyDown}>
+        <svg className="mrt-svg" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }}>
+          <Axis axis={axis} y={y} xs={xs} />
+          {pts.map((p, k) => (
+            <g key={p.date} className="mrt-pt" data-date={p.date} data-x={xs[k].x} />
+          ))}
+          {series.map((s) => (
+            <Line key={s.key} s={s} pts={pts} xs={xs} y={y} dots={dots} at={at} />
+          ))}
+          {pick != null && <line x1={xs[at].x} x2={xs[at].x} y1={TOP} y2={BOTTOM} className="tl-pick-line" />}
+          {ends.map((e) => (
+            // 右端は最新の値。押している間は薄くし、押した節の値は下の枠で読む（ファン評価 12/01: 2組の数字が並ぶ）
+            <g key={e.s.key} className="tl-end" opacity={pick != null ? 0.35 : 1}>
+              <line x1={e.px + 4} y1={e.y} x2={W - R + 8} y2={e.yy} className="tl-leader" />
+              <text x={W - R + 11} y={e.yy + 4} style={{ fontSize: 11, fontWeight: 700, fill: e.s.color }}>
+                {e.s.name}
+              </text>
+              <text x={W - R + 45} y={e.yy + 4} className="tl-end-value mrt-end-value" style={{ fontWeight: 700 }}>
+                {pts[pts.length - 1][e.s.key].toFixed(1)}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+      <div className="tl-pick" aria-live="polite">
+        <p className="tl-pick-hint">{t("trendLegend.pickHint")}</p>
+        <p className="tl-pick-label mrt-pick-label">{md(pts[at].date)}</p>
+        <ul className="tl-pick-values" style={{ gridTemplateColumns: "1fr" }}>
+          {series.map((s) => (
+            <li key={s.key}>
+              <span style={{ display: "inline-block", width: 14, height: 3, borderRadius: 2, background: s.color }} />
+              {s.name} <b>{pts[at][s.key].toFixed(1)}%</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
