@@ -21,7 +21,7 @@ for (const width of [375, 1440]) {
     const popover = page.locator(".term-hint__popover");
     const stages = popover.locator(":scope > .term-hint__stage");
     await expect(stages.first().locator(".term-hint__heading")).toHaveText("平均STとは");
-    await expect(stages.first()).toContainText("合図からスタートラインを通るまでの遅れ");
+    await expect(stages.first()).toContainText("大時計が0秒を指してから、スタートラインを通るまでの秒数の平均");
     await expect(stages.nth(1)).toContainText("2025/11/1〜2026/4/30 の成績");
     // 線は意味の段の下の1本だけ
     const borders = await stages.evaluateAll((els) =>
