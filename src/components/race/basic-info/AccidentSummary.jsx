@@ -21,9 +21,13 @@ export default function AccidentSummary({ acc, accidentRangeLabel, player }) {
     >
       <div className="rbit-accident-heading">
         {t("basicInfo.accidentHeading")}
-        {/* 日付の範囲は「?」の頭へ（案B、オーナー 2026-11-30） */}
+        {/* 日付の範囲は「?」の頭へ（案B、オーナー 2026-11-30）。配点・2点の違反を含まない・B2 の線・
+            当日のこのレースより前を含まない、の説明も欄の下の段落でなく「?」の中（plan.md §14、G1 束6⑤、
+            オーナー承認 2026-12-01）。B2級の選手は線の意味が違うので文を替える */}
         <TermHintButton
-          termKey="basicAccident"
+          termKey={
+            player.grade === "B2" ? "basicAccidentNoteB2" : "basicAccidentNote"
+          }
           period={
             accidentRangeLabel.to
               ? t("basicInfo.accidentPeriod", accidentRangeLabel)
@@ -53,9 +57,11 @@ export default function AccidentSummary({ acc, accidentRangeLabel, player }) {
               kinds: kinds || t("basicInfo.accidentNone"),
             })}
           </span>
-          <span className="rbit-accident-line">
+          <span
+            className={`rbit-accident-line${acc.settled ? "" : " is-early"}`}
+          >
             {!acc.settled
-              ? t("basicInfo.accidentLineEarly", {
+              ? t("basicInfo.accidentLineEarlyShort", {
                   min: ACCIDENT_BADGE_MIN_STARTS,
                 })
               : acc.status === "over"
@@ -66,13 +72,6 @@ export default function AccidentSummary({ acc, accidentRangeLabel, player }) {
           </span>
         </div>
       )}
-      <p className="rbit-accident-note">
-        {t(
-          player.grade === "B2"
-            ? "basicInfo.accidentNoteB2"
-            : "basicInfo.accidentNote",
-        )}
-      </p>
     </div>
   );
 }

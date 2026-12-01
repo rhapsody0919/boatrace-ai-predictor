@@ -199,9 +199,10 @@
   color: var(--color-error-text);
 }
 
-.rbit-accident-note {
-  margin: var(--spacing-1) 0 0;
-  font-size: var(--font-size-2xs);
+/* 出走30走未満の「残り点は出走30走から表示」は値でなく断りなので、小さい灰の字で値の下の行に置く（G1 束6⑤） */
+.rbit-accident-line.is-early {
+  flex-basis: 100%;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
 
