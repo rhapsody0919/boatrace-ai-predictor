@@ -633,7 +633,6 @@ test.describe("S-5 /accuracy イン崩れ注意度の段ごとの実績", () => 
   });
 
   test("[FR-1 / S-5] sitemap に /hit-races が含まれない", async ({
-    page,
     request,
   }) => {
     const res = await request.get("/sitemap.xml");
