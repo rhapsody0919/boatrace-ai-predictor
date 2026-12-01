@@ -1,4 +1,4 @@
-// オリジナル展示のパーサーが、欠場の艇の行（1つ目の値が「欠　場」で残りが空）を値の全部 null として受け、ほかの形は今までどおり異常にすることを守る
+// オリジナル展示のパーサーが、欠場の艇の行（1つ目の値が「欠(U+3000)場」で残りが空）を値の全部 null として受け、ほかの形は今までどおり異常にすることを守る
 // 実物の形: 2024-07-11 丸亀 1R・2025-01-11 浜名湖 1R（2026-12-02 に公開ファイルを手で取った。V0 の (c) の unrecognized 2件）
 // 外部接続なし
 import { test } from "node:test";
@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { parseOritenText } from "../lib/boatcast/oritenParser.js";
 
 const head = "data=\n1\t3\n一　周\tまわり足\t直　線\n";
-const row = (boat, cols) => `${boat}\t選手　${boat}\t${cols.join("\t")}`;
+const row = (boat, cols) => `${boat}\t選手\u3000${boat}\t${cols.join("\t")}`;
 const file = (row3) =>
   head + [1, 2, 3, 4, 5, 6].map((b) => (b === 3 ? row3 : row(b, ["37.63", "5.67", "6.17"]))).join("\n") + "\n";
 

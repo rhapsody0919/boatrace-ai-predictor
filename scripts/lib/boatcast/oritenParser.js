@@ -213,7 +213,7 @@ function readRacerRows(result, bodyLines, count, fail) {
   return null;
 }
 
-/** 欠場の艇の行か（1つ目の値が「欠　場」で残りの列が空） */
+/** 欠場の艇の行か（1つ目の値が「欠(U+3000)場」で残りの列が空） */
 function isAbsentRow(rawValues) {
   return normalizeLabel(rawValues[0] ?? "") === "欠場" && rawValues.slice(1).every((r) => r.trim() === "");
 }
