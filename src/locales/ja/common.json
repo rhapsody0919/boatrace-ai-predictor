@@ -98,8 +98,8 @@
   "venueMeetMotors": {
     "title": "今節のモーター",
     "desc": "{{meet}}に使われる{{count}}機。入れ替え後（{{since}}）から前節までの通算",
-    "high": "上位5機",
-    "low": "下位5機",
+    "high": "上位",
+    "low": "下位",
     "keyNote": "1着率・2連率・3連率それぞれの順位。並びは2連率の高い順",
     "colMotor": "号機",
     "colUserNarrow": "使用者／走数・出番（締切・号艇）",

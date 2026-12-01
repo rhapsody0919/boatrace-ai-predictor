@@ -99,8 +99,8 @@
   "venueMeetMotors": {
     "title": "Motors this meet",
     "desc": "{{count}} motors used in {{meet}}. Totals since the motor change ({{since}}) through the previous meet",
-    "high": "Top 5",
-    "low": "Bottom 5",
+    "high": "Top",
+    "low": "Bottom",
     "keyNote": "Ranked separately for 1st-place rate, top-2 rate and top-3 rate. Sorted by top-2 rate",
     "colMotor": "Motor",
     "colUserNarrow": "User / starts · today's races (deadline · boat #)",
