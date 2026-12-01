@@ -75,10 +75,13 @@ test("行は「超え」と「あと20点以内」の選手にだけ目印を出
   await expect(page.locator(".rbit-accident-badge:not(.is-over)")).toHaveText(
     "事故率 B2ラインまで あと6点",
   );
-  // 目印が出ているときだけ、何の点数かの凡例を出す（予選の得点と取り違えない。PR #1219 ファン評価1周目）
-  await expect(
-    page.locator(".rbit-note", { hasText: "予選の得点とは別" }),
-  ).toBeVisible();
+  // 目印が出ているときだけ、何の点数かの凡例を出す（予選の得点と取り違えない。PR #1219 ファン評価1周目）。
+  // 画面は1行と「?」、説明は「?」の中（plan.md §14、G1 束6③）
+  const legend = page.getByTestId("rbit-accident-legend");
+  await expect(legend).toHaveText("事故率の目印の意味?");
+  await legend.locator(".term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText("予選の得点とは別");
+  await legend.locator(".term-hint__button").click();
 
   // 超えの選手を開く
   await page
@@ -195,9 +198,7 @@ test("出走30走未満は、開いた欄に残り点・超えを出さない（
   );
   await openBasicInfo(page);
   await expect(page.locator(".rbit-accident-badge")).toHaveCount(0);
-  await expect(
-    page.locator(".rbit-note", { hasText: "予選の得点とは別" }),
-  ).toHaveCount(0);
+  await expect(page.getByTestId("rbit-accident-legend")).toHaveCount(0);
   for (const i of [0, 1]) {
     await page.locator(".rbit-bar-row").nth(i).click();
     const box = page.locator(".rbit-accident");
