@@ -207,6 +207,12 @@ test("出走30走未満は、開いた欄に残り点・超えを出さない（
     );
     // F1本・14走（1.42）でも赤にしない
     await expect(box).not.toHaveClass(/is-over/);
+    // 超え・残り点を出さない理由は「?」の中（ファン評価 2026-12-01 の P2、G1 束6⑤）
+    await box.locator(".rbit-accident-heading .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "出走30走未満は1本の事故で大きく動くため、B2ラインの超え・残り点を出しません",
+    );
+    await box.locator(".rbit-accident-heading .term-hint__button").click();
   }
 });
 

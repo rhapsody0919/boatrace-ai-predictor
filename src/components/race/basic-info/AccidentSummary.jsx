@@ -28,6 +28,7 @@ export default function AccidentSummary({ acc, accidentRangeLabel, player }) {
           termKey={
             player.grade === "B2" ? "basicAccidentNoteB2" : "basicAccidentNote"
           }
+          values={{ min: ACCIDENT_BADGE_MIN_STARTS }}
           period={
             accidentRangeLabel.to
               ? t("basicInfo.accidentPeriod", accidentRangeLabel)
