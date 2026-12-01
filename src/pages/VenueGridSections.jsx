@@ -16,6 +16,7 @@ import DataFetchError from "../components/DataFetchError";
 import { FETCH_FAILED_ERROR } from "../hooks/useDatePredictions";
 import { getHomeBlogPosts, getLatestPosts } from "../data/blogPosts";
 import { getTodayJST } from "../utils/dateUtils";
+import DailyShortcuts from "../components/digest/DailyShortcuts";
 import {
   formatDateShortLocalized,
   formatDateLongLocalized,
@@ -69,6 +70,8 @@ function TodayVenuesSection({
             />
             {/* まもなく締切のレース（PV09 T1、BOA-1690）。案内より上。取得の失敗時は出さない */}
             {!error && <UpcomingDeadlineRaces {...{ venuesData, nowHHMM, loading }} />}
+            {/* 毎日の近道（導線の点検 2026-12-01）。置き場は締切が近いレースの直下（オーナー 12/1） */}
+            {i18n.language === "ja" && <DailyShortcuts />}
             {/* 1200px 以上で、左＝会場の一覧・右＝案内の列にする包み（VenueGridPage.css）。未満は display: contents */}
             <div className="home-today-board">
             {isFirstVisit && i18n.language === "ja" ? (

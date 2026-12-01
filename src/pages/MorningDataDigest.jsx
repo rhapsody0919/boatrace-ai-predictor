@@ -50,6 +50,7 @@ import {
   MORNING_DIGEST_SECTION_BY_KEY,
 } from "../data/morningDigestCopy";
 import TodayInCaution from "../components/digest/InCautionDigestSections";
+import DailyShortcuts from "../components/digest/DailyShortcuts";
 import { isInCautionEnabled } from "../config/featureFlags";
 import "./MorningDataDigest.css";
 
@@ -427,6 +428,8 @@ function MorningDataDigest() {
           ]}
         />
         <DigestHeader date={date} day={day} isToday={isToday} />
+        {/* 近道は今日の物（今日の結果・本日の分析）なので、過去日には出さない（ファン評価2周目） */}
+        {isToday && <DailyShortcuts />}
 
         <DigestStateNotice
           loading={loading}

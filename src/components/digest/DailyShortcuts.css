@@ -1,0 +1,48 @@
+/* 近道の行: 4つ固定。767px 以下は2×2、768px 以上は横1行（件数が固定なので grid の列数を書かず、flex の幅で折り返す）。ボタンの高さを固定して並びの高さを決める */
+.daily-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  /* 上は締切の一覧の「もっと見る」と同じ形の箱が続くので、余白を広めにとって別の行に見せる（ファン評価3周目） */
+  margin: 1.5rem 0 1rem;
+}
+
+.daily-shortcuts__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 calc(50% - 0.25rem);
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 0.5rem;
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.daily-shortcuts__item::after {
+  /* 別のページへ移る印（ページの中の絞り込みに見えないように。ファン評価1周目） */
+  content: "›";
+  margin-left: 0.375rem;
+  color: var(--text-secondary);
+}
+
+.daily-shortcuts__item:hover {
+  border-color: var(--brand-accent-primary);
+}
+
+.daily-shortcuts__item:focus-visible {
+  outline: 2px solid var(--brand-accent-secondary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .daily-shortcuts__item {
+    flex-basis: calc(25% - 0.375rem);
+  }
+}
