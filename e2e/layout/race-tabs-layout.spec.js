@@ -29,3 +29,18 @@ test("レース詳細のタブが、767px 以下は2段・768px 以上は1段で
   const rows = new Set(m.items.map((it) => it.top)).size;
   expect(rows, "段の数").toBe(width < 768 ? 2 : 1);
 });
+
+test("320px でも、タブの名前が語の途中で割れず1行に収まる（ファン評価 #4004）", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(RACE, { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".race-tabs-btn").last()).toHaveText("結果", { timeout: 30000 });
+  const lines = await page.locator(".race-tabs-btn").evaluateAll((els) =>
+    els.map((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+      return { label: el.textContent.trim(), lines: tops.size };
+    }),
+  );
+  for (const l of lines) expect(l.lines, `${l.label} の行の数`).toBe(1);
+});

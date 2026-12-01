@@ -52,10 +52,23 @@
 }
 
 /* 確定後の9つ（5列）は1マスが約70px。5文字の名前（龍神ソナー等）は 13.6px で入らないので、狭い幅だけ 12px にする。
-   さらに狭い（320px 等）ときは語の途中でなく折り返し、その段だけ高くなる */
+   360px 未満（320px 等）は4列でも1マス約75px・5列で約60px になり、語の途中で「ナ／ー」と割れた（ファン評価 #4004）。
+   そこでは4列を 12px、5列を 11px にして1行に収める */
 @media (max-width: 479px) {
   .race-tabs-bar[data-cols="5"] .race-tabs-btn {
     font-size: var(--font-size-xs);
+  }
+}
+
+@media (max-width: 359px) {
+  .race-tabs-btn {
+    /* 左右の余白も詰める（5列の1マス約60px に11px の5文字＝55px を入れるため） */
+    padding: var(--spacing-1) 1px;
+    font-size: var(--font-size-xs);
+  }
+
+  .race-tabs-bar[data-cols="5"] .race-tabs-btn {
+    font-size: 11px;
   }
 }
 
