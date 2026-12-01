@@ -156,3 +156,41 @@
   bottom: auto;
   top: 2px;
 }
+
+/* named（G4 T-23）: 札に艇番と選手名を並べて左に寄せる。名前のリンクは本文の色＋下線（既定の青はダークの地で読めない） */
+.rb--named .rb-label {
+  justify-content: flex-start;
+  gap: var(--spacing-1);
+  overflow: hidden;
+}
+
+.rb--named .rb-label a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+/* fixedScale で目盛りを超えた棒: 右端の手前に斜めの切れ目を入れ、続きがあることを示す */
+.rb-bar--over {
+  border-radius: 0;
+  background: linear-gradient(
+    105deg,
+    var(--text-secondary) calc(100% - 12px),
+    transparent calc(100% - 12px) calc(100% - 7px),
+    var(--text-secondary) calc(100% - 7px)
+  );
+}
+
+/* 棒の図を載せる節の見出しの横に置く、集計期間の短い札（G4 T-23。日付の範囲は「?」の頭へ） */
+.rb-period {
+  display: inline-block;
+  margin-left: var(--spacing-2);
+  padding: 0 var(--spacing-2);
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  font-weight: normal;
+  color: var(--text-secondary);
+  vertical-align: middle;
+}

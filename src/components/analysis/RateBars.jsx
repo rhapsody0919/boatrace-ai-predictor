@@ -105,22 +105,27 @@ export default function RateBars(props) {
 
 // 率でない値（例: 平均配当）は step・format・tickFormat・refTick を渡す。既定は 10% 刻みの率。
 // dense: 会場名のように行が多い並びで、名前を右寄せにして行を詰める（T-05 の diverge と同じ高さ）
+// named: 札に艇番と選手名を並べて左に寄せる（G4 T-23）
+// fixedScale: 目盛りを scaleMax で止め、超えた棒は右端で切って切れ目を描く（値の文字は実の値）。少ない走数の1回の大穴で
+// 目盛りが伸び、ほかの艇の棒がつぶれるのを防ぐ（G4 T-23 のファン評価）
 function PlainRateBars({
   title, rows, scaleMax, refPct, refTick, refLabel, countLabel, labelWidth = "2rem",
   step = STEP, format = (v) => `${v.toFixed(1)}%`, tickFormat = fmtTick, dense = false,
+  named = false, fixedScale = false,
 }) {
   const top = Math.max(refPct ?? 0, ...rows.map((r) => r.pct));
-  const max = Math.max(scaleMax, Math.ceil(top / step) * step);
-  const at = (pct) => `${(pct / max) * 100}%`;
+  const max = fixedScale ? scaleMax : Math.max(scaleMax, Math.ceil(top / step) * step);
+  const at = (pct) => `${(Math.min(pct, max) / max) * 100}%`;
+  const mods = `${dense ? " rb--dense" : ""}${named ? " rb--named" : ""}`;
   return (
-    <figure className={`rb${dense ? " rb--dense" : ""}`} style={{ "--rb-label": labelWidth, "--rb-steps": max / step }}>
+    <figure className={`rb${mods}`} style={{ "--rb-label": labelWidth, "--rb-steps": max / step }}>
       <figcaption className="rb-title">{title}</figcaption>
       <ul className="rb-rows">
         {rows.map((r) => (
           <li key={r.key} className="rb-row">
             <span className="rb-label">{r.label}</span>
             <span className="rb-track">
-              <span className="rb-bar" style={{ width: at(r.pct) }} />
+              <span className={`rb-bar${r.pct > max ? " rb-bar--over" : ""}`} style={{ width: at(r.pct) }} />
               {refPct != null && <span className="rb-ref" style={{ left: at(refPct) }} />}
             </span>
             <span className="rb-value">
