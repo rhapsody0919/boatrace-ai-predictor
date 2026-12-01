@@ -3280,16 +3280,19 @@
           "best": "A beige background marks the best value in its column."
         },
         "titleShort": {
+          "top1Rate": "1st-place rate trend",
           "top2Rate": "Top-2 rate trend",
           "top3Rate": "Top-3 rate trend",
           "exhibitionDiff": "Exhibition time trend"
         },
         "tag": {
+          "top1Rate": "Our count",
           "top2Rate": "Official",
           "top3Rate": "Official",
           "exhibitionDiff": "Vs. race avg"
         },
         "title": {
+          "top1Rate": "1st-place rate trend (our count, by meet)",
           "top2Rate": "Top-2 rate trend (official, by meet)",
           "top3Rate": "Top-3 rate trend (official, by meet)",
           "exhibition": "Exhibition time trend (last 30 runs avg)",
@@ -3309,6 +3312,7 @@
         "viewLabel": "View",
         "metricLabel": "Metric",
         "metric": {
+          "top1Rate": "1st-place rate",
           "top2Rate": "Top-2 rate",
           "top3Rate": "Top-3 rate",
           "exhibition": "Exhibition time",
@@ -3320,6 +3324,7 @@
         "noteRate": "💡 Each point is the official {{metric}} (cumulative since the motor swap) on the first day of each meet; the right end extends today's value. Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. Tap a point on the selected boat's line to see that meet's racer and finishes.",
         "noteExhibition": "💡 Each point is the average exhibition time over the last 30 runs, drawn from 24 runs. Higher is faster. Values before this meet come from other riders. Equal values on the right are listed from the lower boat number.",
         "empty": "New motors since {{date}} (day {{days}}).\nNo motor has reached {{n}} runs yet, so the trend will appear a little later.",
+        "emptyTop1": "None of the motors has enough finish records yet to work out the 1st-place rate. The top-2 and top-3 rate trends are available from the buttons above.",
         "noGeneration": "The trend cannot be shown because the motor start date for this venue is unknown.",
         "toNow": "See current values",
         "toMeet": "To the meet →",
@@ -3329,10 +3334,12 @@
         "finalWin": "Won",
         "tipFinishes": "Finishes this meet {{order}} ({{n}} runs)",
         "tipValue": "Official {{metric}} on day 1 {{value}} ({{runs}} runs before)",
+        "tipValue1": "1st-place rate before day 1 {{value}} (our count, {{runs}} races before, absences excluded)",
         "tipFinishesSoFar": "Finishes so far this meet {{order}} ({{n}} runs, in progress)",
         "unitSecDiff": "sec diff",
         "noteExhibitionDiff": "💡 Each point is the average, over the 30 runs before the meet's first day, of the exhibition time minus that race's 6-boat average (drawn from 24 runs; the right end extends to today). Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders. Equal values on the right are listed from the lower boat number.",
         "periodRate": "official {{metric}} on the first day of each meet (cumulative since the motor swap); the right end is today's value",
+        "periodRate1": "1st-place rate from finishes before the first day of each meet (our count since the motor swap); the right end extends the last point to today and, like the top-2 rate, excludes the current meet's results",
         "periodExhibitionDiff": "the 30 runs before the meet's first day (drawn from 24 runs); the right end extends to today"
       },
       "rateGap": "{{diff}}, #{{rank}}"
@@ -4123,6 +4130,7 @@
     "racerMotorMeetChart": "The vertical axis is the gap from the average exhibition time of the 6 boats in that race (higher is faster). \"Parts\" and \"Prop\" mark a replacement before that race. Tap a point to see the seconds and what was replaced.",
     "racerMotorBand": "The band under the line shows the motor number the selected racer drew in each meet and its official top-2 rate on the meet's first day. Tap a meet to see its dates, venue, and how high the motor ranked (top X%) among the motor top-2 rates in that meet's program at that venue (counted differently from the venue motor ranking). Dashed boxes are motors with no top-2 rate yet. Between the top third and bottom third of motors at a venue, the chance of finishing top 2 differs by about 4 points (our own check). The ups and downs of a single meet are not beyond chance.",
     "motorGenTrendRate": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. Tap a point on the selected boat's line to see that meet's racer and finishes.",
+    "motorGenTrendRate1": "The official race card has no 1st-place rate, so this site works it out from this motor's finishes since its replacement. Races with a result are included (disqualifications in, absences out). Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
     "motorGenTrendExhibitionDiff": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders.",
     "motorGenTrendRate2": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
     "motorGenTrendExhibitionDiff2": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders. The horizontal axis is days since the motor swap, the same for all six. Tap a boat below to draw it in bold.",
