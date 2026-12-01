@@ -138,6 +138,13 @@ function Axis({ generationStart, today, firstDate, metric, x, W }) {
  *   finalLabels（節の初日 → 字の Map）を渡すと、選んだ艇の節の点の上に優出・優勝の印を描く（F-044）
  */
 // 選んだ点の縦の点線と印、点を拾う当たりの面（図の中の全面、透明）。縦のスクロールは指に任せる
+// 吹き出しに渡す値。押す前は最新の節を出し印を付ける。押せば押した節に替わる（TrendChart と同じ。取りまとめ 12/01）
+function tipPropsOf(sel, pick, close, x, W) {
+  const point = sel[pick ? pick.i : sel.length - 1];
+  if (!point) return null;
+  return { point, leftPct: (x(point.date) / W) * 100, pinned: Boolean(pick?.pinned), onClose: close, latest: !pick };
+}
+
 function PickLayer({ px, py, selected, W, pointer }) {
   return (
     <>
@@ -164,8 +171,7 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
   const sel = renderTip ? (seriesByBoat.get(selected) ?? []).filter((p) => !p.extended) : [];
   const { pick, close, handlers } = useChartPick({ xs: sel.map((p) => x(p.date)), key: `${selected}-${metric}`, W, boxRef });
   // 押す前は最新の節を出し印を付ける。押せば押した節に替わる（TrendChart と同じ）
-  const shown = sel[pick ? pick.i : sel.length - 1] ?? null;
-  const tipProps = shown && { point: shown, leftPct: (x(shown.date) / W) * 100, pinned: Boolean(pick?.pinned), onClose: close, latest: !pick };
+  const tipProps = tipPropsOf(sel, pick, close, x, W);
   return (
     <div ref={boxRef}>
     <div className="trc-chartbox">
@@ -180,7 +186,7 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
       ))}
       {finalLabels && seriesByBoat.has(selected) && <FinalMarks points={seriesByBoat.get(selected)} labelOf={finalLabels} x={x} y={y} />}
       <EndLabels seriesByBoat={seriesByBoat} selected={selected} y={y} metric={metric} W={W} />
-      {renderTip && <PickLayer px={tipProps ? x(shown.date) : null} py={tipProps ? y(shown.value) : 0} selected={selected} W={W} pointer={handlers} />}
+      {renderTip && <PickLayer px={tipProps && x(tipProps.point.date)} py={tipProps && y(tipProps.point.value)} selected={selected} W={W} pointer={handlers} />}
     </svg>
     </div>
     {/* 押した節の値は図の下の決まった枠（TrendChart の TipSlot。推移の図の共通の形、オーナー 2026-12-01） */}

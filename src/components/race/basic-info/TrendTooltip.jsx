@@ -34,6 +34,16 @@ function finishText(t, run) {
   return run.finishMark ?? t("raceHistoryTable.finishUnknownShort");
 }
 
+// 押す前に出す最新の点は、押した点の吹き出し（trc-tip）と別の名にする（閉じたら trc-tip は消える）
+const tipClass = (latest, pinned, leftPct) =>
+  [
+    latest ? "trc-tip-latest" : "trc-tip",
+    pinned && "is-pinned",
+    leftPct > 55 && "is-flip",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
 // 日付（M/DD）。日付の無い走は出さない
 const dayText = (run) =>
   run.date ? `${Number(run.date.slice(5, 7))}/${run.date.slice(8, 10)} ` : "";
@@ -66,8 +76,7 @@ export default function TrendTooltip({
   const showValue = scale.tipValue && point.value != null;
   return (
     <div
-      // 押す前に出す最新の点は、押した点の吹き出し（trc-tip）と別の名にする（閉じたら trc-tip は消える）
-      className={`${latest ? "trc-tip-latest" : "trc-tip"}${pinned ? " is-pinned" : ""}${leftPct > 55 ? " is-flip" : ""}`}
+      className={tipClass(latest, pinned, leftPct)}
       style={{ left: `${leftPct}%` }}
     >
       {pinned && (
