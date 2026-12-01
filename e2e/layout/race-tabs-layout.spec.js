@@ -30,17 +30,41 @@ test("レース詳細のタブが、767px 以下は2段・768px 以上は1段で
   expect(rows, "段の数").toBe(width < 768 ? 2 : 1);
 });
 
+// 1つの幅だけ見ると、字や余白の線の境目（360px 等）の割れを取り逃がす（ファン評価 #4004・#4008）。狭い幅を順に見る
+// 試験名は #4004 のまま（判定器が名前の付け替えを「消えた」と見る）。中身は 320px だけでなく 320〜414px を順に見る
 test("320px でも、タブの名前が語の途中で割れず1行に収まる（ファン評価 #4004）", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".race-tabs-btn").last()).toHaveText("結果", { timeout: 30000 });
-  const lines = await page.locator(".race-tabs-btn").evaluateAll((els) =>
-    els.map((el) => {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-      return { label: el.textContent.trim(), lines: tops.size };
-    }),
-  );
-  for (const l of lines) expect(l.lines, `${l.label} の行の数`).toBe(1);
+  for (const width of [320, 340, 360, 361, 375, 390, 414]) {
+    await page.setViewportSize({ width, height: 800 });
+    const lines = await page.locator(".race-tabs-btn").evaluateAll((els) =>
+      els.map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+        return { label: el.textContent.trim(), lines: tops.size };
+      }),
+    );
+    for (const l of lines) expect(l.lines, `${width}px: ${l.label} の行の数`).toBe(1);
+  }
 });
+
+// 確定の前（8つ）と後（9つ）で列の数を5にそろえ、同じタブが段をまたいで動かない（オーナー 12/1、案A）。
+// 2つのレースは e2e/race-detail-tabs.spec.js と同じ録画（片方は確定前の8つ、片方は確定後の9つ）
+for (const path of ["/race/2026-09-27-02-11", "/race/2026-09-21-02-05"]) {
+  test(`767px 以下は、タブが8つでも9つでも5列で、1段目は同じ5つ。768px 以上は1段（${path}）`, async ({ page }) => {
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    const bar = page.locator(".race-tabs-bar");
+    await expect(page.locator(".race-tabs-btn").first()).toBeVisible({ timeout: 30000 });
+    await expect(bar).toHaveAttribute("data-cols", "5");
+    const tops = await page.locator(".race-tabs-btn").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(tops.length).toBeGreaterThanOrEqual(8);
+    if (page.viewportSize().width < 768) {
+      expect(new Set(tops.slice(0, 5)).size, "1段目の5つ").toBe(1);
+      expect(tops[5], "6つ目は2段目").toBeGreaterThan(tops[0]);
+    } else {
+      // 768px 以上は1段（列の数の変数は 767px 以下だけで効く）
+      expect(new Set(tops).size, "1段").toBe(1);
+    }
+  });
+}

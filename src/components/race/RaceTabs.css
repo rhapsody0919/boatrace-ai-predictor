@@ -5,7 +5,7 @@
 }
 
 /* タブの並び（2026-12-01 オーナーの決め「2段で全部見せる」、visual-designer の案）。767px 以下は2段
-   （列＝タブ数÷2の切り上げ、--race-tab-cols は RaceTabs.jsx が入れる）、768px 以上は1段。地を線の色にして
+   （8つ以上は5列、--race-tab-cols は RaceTabs.jsx が入れる）、768px 以上は1段。地を線の色にして
    1px の隙間で区切る（線の格子）。中のタブ（ソナーの .af-tabs 等の塗りの札）と見た目を分け、入れ子の上下を読めるようにする */
 .race-tabs-bar {
   --race-tab-gap: 1px;
@@ -51,11 +51,13 @@
   cursor: pointer;
 }
 
-/* 確定後の9つ（5列）は1マスが約70px。5文字の名前（龍神ソナー等）は 13.6px で入らないので、狭い幅だけ 12px にする。
+/* 2段の5列（8つ以上）は1マスが約70px。5文字の名前（龍神ソナー等）は 13.6px で入らないので、狭い幅だけ 12px にする。
    360px 未満（320px 等）は4列でも1マス約75px・5列で約60px になり、語の途中で「ナ／ー」と割れた（ファン評価 #4004）。
    そこでは4列を 12px、5列を 11px にして1行に収める */
 @media (max-width: 479px) {
   .race-tabs-bar[data-cols="5"] .race-tabs-btn {
+    /* 左右の余白は 1px（360px で1マス約68px。余白 4px だと中身が 60px を切り、12px の5文字が割れた。ファン評価 #4008） */
+    padding: var(--spacing-1) 1px;
     font-size: var(--font-size-xs);
   }
 }
@@ -72,9 +74,16 @@
   }
 }
 
-/* 確定後の 5＋4 では2段目の右に1マス空く。空きは地（線の色）が出て灰色の塊に見えたので、最後のタブが残りの幅を取る */
-.race-tabs-btn:last-child {
-  flex-grow: 1;
+/* 2段目の空き（確定前 5＋3・確定後 5＋4）。地（線の色）が出ると灰色の塊に見えたので、ページの地の色で埋める */
+.race-tabs-filler {
+  flex: 1 0 0;
+  background: var(--surface-page);
+}
+
+@media (min-width: 768px) {
+  .race-tabs-filler {
+    display: none;
+  }
 }
 
 .race-tabs-btn.is-active {

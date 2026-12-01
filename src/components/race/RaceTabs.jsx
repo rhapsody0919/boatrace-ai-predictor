@@ -22,7 +22,7 @@
  * ## 狭い画面での並び（2026-12-01 オーナーの決め「タブを2段で全部見せる」、visual-designer の案）
  *
  * 以前は横1列で横スクロールし、390px で見えるのは4つだけだった（モーター・オッズが画面の外）。
- * 767px 以下は2段の格子（列＝タブ数÷2の切り上げ。確定前の8つは 4×2、確定後の9つは 5＋4）、
+ * 767px 以下は2段の格子（8つ以上は5列で、確定前の8つは 5＋3・確定後の9つは 5＋4。確定の前後で位置と字の大きさが変わらない）、
  * 768px 以上は1段にし、どのタブも1手で押せるようにした。横スクロール・右端のフェード・「›」は無くした。
  * タブを押しても内容が画面の外になる件は、ユーザーの操作で切り替えたときだけタブの位置まで縦に戻す（以前のまま）
  */
@@ -63,10 +63,13 @@ function useActiveTabId(tabs, defaultTabId, initialTabId) {
 }
 
 function TabBar({ tabs, activeTab, barRef, onSelect }) {
-  // 列の数は CSS の変数で渡す（767px 以下は2段＝タブ数÷2の切り上げ、768px 以上は1段＝タブ数）
+  // 列の数は CSS の変数で渡す（767px 以下は2段、768px 以上は1段＝タブ数）。2段の列は、確定の前（8つ）と後（9つ）で
+  // タブの位置と字の大きさが変わらないよう、8つ以上なら5列にそろえる（オーナー 12/1、案A）。それより少なければ÷2の切り上げ
+  const cols = tabs.length >= 8 ? 5 : Math.ceil(tabs.length / 2);
+  const empty = cols * Math.ceil(tabs.length / cols) - tabs.length;
   const style = {
     "--race-tab-count": tabs.length,
-    "--race-tab-cols": Math.ceil(tabs.length / 2),
+    "--race-tab-cols": cols,
   };
   return (
     <div
@@ -88,6 +91,14 @@ function TabBar({ tabs, activeTab, barRef, onSelect }) {
           {tab.label}
         </button>
       ))}
+      {/* 2段目の空き（5＋3・5＋4）を地の色で埋める。線の色の地が灰色の塊に見えないように（1段の幅では CSS で消す） */}
+      {empty > 0 && (
+        <span
+          className="race-tabs-filler"
+          aria-hidden="true"
+          style={{ "--race-tab-empty": empty }}
+        />
+      )}
     </div>
   );
 }
