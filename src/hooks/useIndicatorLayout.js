@@ -1,0 +1,111 @@
+import { useSyncExternalStore } from "react";
+import {
+  layoutKey, parseLayout, normalizeLayout, serializeLayout,
+  addItem, removeItem, moveItem,
+} from "../pure/indicatorLayout.js";
+import { getDaysAgoJST } from "../pure/jstDate.js";
+
+/**
+ * 画面の並べ方の保存（docs/design/my-dashboard/plan.md §2）。useFavorites と同じ形:
+ * 1つの購読・保存の文字列と日付が同じ間は同じ snapshot・別のタブは storage イベント・typeof window で守る。
+ * 読む時は書き戻さない。書くのは add・remove・move の時だけで、押した時に保存を読み直し生の items に書く。
+ * 返す result: 純関数の物（added・exists・limit・invalid・removed・moved・missing）に
+ * "locked"（newer・broken は編集させない）・"save_failed"・"storage_full"（容量の超過）を足す
+ */
+const subscribers = new Set();
+const cache = new Map(); // scene → { raw, today, view }
+const UNREAD = Object.freeze({ status: "unread", items: [] });
+const READ_FAILED = Symbol("read-failed");
+
+const todayJst = () => getDaysAgoJST(0);
+
+function readRaw(scene) {
+  return window.localStorage.getItem(layoutKey(scene));
+}
+
+/** 描く物（保存の文字列と JST の日付が同じ間は同じ物を返す） */
+export function readLayout(scene, catalog) {
+  if (typeof window === "undefined") return UNREAD;
+  const today = todayJst();
+  let raw;
+  try {
+    raw = readRaw(scene);
+  } catch (error) {
+    // 読めない端末（保存が止められた等）は壊れた保存と同じく既定を描き、編集させない。記録は1回だけ
+    const prev = cache.get(scene);
+    if (prev?.raw === READ_FAILED) return prev.view;
+    console.error("Layout read failed:", error);
+    const view = { status: "broken", items: catalog.defaults.slice() };
+    cache.set(scene, { raw: READ_FAILED, today, view });
+    return view;
+  }
+  const prev = cache.get(scene);
+  // React は保存が変わるまで同じ snapshot を要る
+  if (prev && prev.raw === raw && prev.today === today) return prev.view;
+  const view = normalizeLayout(parseLayout(raw, scene), catalog, today);
+  cache.set(scene, { raw, today, view });
+  return view;
+}
+
+function notify() {
+  subscribers.forEach((listener) => listener());
+}
+
+function onStorage(event) {
+  if (event.storageArea !== window.localStorage) return;
+  if (event.key === null || event.key.startsWith(layoutKey(""))) notify();
+}
+
+function subscribe(listener) {
+  if (subscribers.size === 0) window.addEventListener("storage", onStorage);
+  subscribers.add(listener);
+  return () => {
+    subscribers.delete(listener);
+    if (subscribers.size === 0) window.removeEventListener("storage", onStorage);
+  };
+}
+
+const isQuotaError = (error) =>
+  error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+  error?.code === 22 || error?.code === 1014;
+
+const WRITTEN = new Set(["added", "removed", "moved"]);
+
+/** 保存を読み直して op（生の items → { items, result }）を当て、変わった時だけ書く */
+export function writeLayout(scene, catalog, op) {
+  if (typeof window === "undefined") return "save_failed";
+  let parsed;
+  try {
+    parsed = parseLayout(readRaw(scene), scene);
+  } catch (error) {
+    console.error("Layout read failed:", error);
+    return "save_failed";
+  }
+  if (parsed.status === "newer" || parsed.status === "broken") return "locked";
+  const { items, result } = op(parsed.items, todayJst());
+  if (!WRITTEN.has(result)) return result;
+  try {
+    window.localStorage.setItem(layoutKey(scene), serializeLayout(scene, items));
+  } catch (error) {
+    console.error("Layout save failed:", error);
+    return isQuotaError(error) ? "storage_full" : "save_failed";
+  }
+  notify();
+  return result;
+}
+
+/**
+ * @param {string} scene 場面（/my は "my"）
+ * @param {object} catalog 部品の表（src/pure/myParts.js の MY_CATALOG）。描くたびに同じ物を渡す
+ */
+export function useIndicatorLayout(scene, catalog) {
+  const { status, items } = useSyncExternalStore(subscribe, () => readLayout(scene, catalog), () => UNREAD);
+  return {
+    status,
+    items,
+    add: (item) => writeLayout(scene, catalog, (raw, today) => addItem(raw, item, catalog, today)),
+    remove: (key) => writeLayout(scene, catalog, (raw, today) => removeItem(raw, key, catalog, today)),
+    move: (fromKey, toKey) =>
+      writeLayout(scene, catalog, (raw, today) => moveItem(raw, fromKey, toKey, catalog, today)),
+  };
+}
