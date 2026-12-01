@@ -5,7 +5,7 @@
  * /api/predictions/{date}?light=true と同じ形の小さな材料（pickHeadingFields 済み）で、関数を直に呼ぶ（ネットに出ない）。
  * 1. 本日の id は、同じ材料のボット向け HTML（respondRacePage）と title・description・canonical・BreadcrumbList が同じ。s-maxage=300（材料の /api/predictions と同じ）
  * 2. title は結果が出たら「結果・払戻」、中止なら「中止」の文（人の getRaceDetailMeta の条件）
- * 3. 過去日の id は 200・s-maxage=86400 で、パンくずは「ホーム › 過去の予想 › 日付 › 会場 › NR」（本日の形にしない）
+ * 3. 過去日の id は 200・s-maxage=86400 で、パンくずは「ホーム › 過去のレース結果 › 日付 › 会場 › NR」（本日の形にしない）
  * 4. 材料にその id が無い・id の形の外・版なし・余分な段は 404・no-store、GET・HEAD の外は 405、host が変なら 400
  * 5. 材料が取れないと 503・no-store・Retry-After（「無いレース」にしない）
  * 6. 既定の getT（関数の束に入る ja の common.json）で組める
@@ -109,14 +109,14 @@ await check("3. 過去日は長く残し、パンくずは過去の形", async (
     head.jsonLd[0].itemListElement.map((x) => [x.name, x.item]),
     [
       ["ホーム", "https://www.boat-ai.jp/"],
-      ["過去の予想", "https://www.boat-ai.jp/races"],
+      ["過去のレース結果", "https://www.boat-ai.jp/races"],
       ["2026年12月1日(火)", "https://www.boat-ai.jp/races/2026-12-01"],
       ["桐生", "https://www.boat-ai.jp/races/2026-12-01/1"],
       ["5R", "https://www.boat-ai.jp/race/2026-12-01-01-05"],
     ],
   );
   const today = bodyOf(await call("2026-12-15-04-01"));
-  assert.ok(!today.jsonLd[0].itemListElement.some((x) => x.name === "過去の予想"), "本日に過去のパンくず");
+  assert.ok(!today.jsonLd[0].itemListElement.some((x) => x.name === "過去のレース結果"), "本日に過去のパンくず");
 });
 
 await check("4. 無い id・形の外は 404・no-store、405、400", async () => {

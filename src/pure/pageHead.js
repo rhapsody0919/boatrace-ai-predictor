@@ -84,12 +84,12 @@ export function getPastVenuePageMeta(venueName, date, venueCode) {
 }
 
 /**
- * 会場ページ（過去日付）のパンくず（ホーム › 過去の予想 › 日付 › 会場名）。画面の Breadcrumb と生の head の JSON-LD が同じ値を使う
+ * 会場ページ（過去日付）のパンくず（ホーム › 過去のレース結果 › 日付 › 会場名）。画面の Breadcrumb と生の head の JSON-LD が同じ値を使う
  */
 export function getPastVenueBreadcrumbItems(homeName, date, venueCode, venueName) {
   return [
     { name: homeName, url: "/" },
-    { name: "過去の予想", url: "/races" },
+    { name: "過去のレース結果", url: "/races" },
     { name: formatDate(date), url: `/races/${date}` },
     { name: venueName, url: `/races/${date}/${venueCode}` },
   ];

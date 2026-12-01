@@ -146,7 +146,7 @@ export function getRaceListLink({ venueCode, date }, isToday, lang) {
 }
 
 /**
- * パンくず。本日: ホーム › 会場 › NR。過去日: ホーム › 過去の予想 › 日付 › 会場 › NR
+ * パンくず。本日: ホーム › 会場 › NR。過去日: ホーム › 過去のレース結果 › 日付 › 会場 › NR
  *
  * @param {(key: string, params?: object) => string} t
  * @param {{raceId: string, venueCode: number, raceNo: number, date: string}} race

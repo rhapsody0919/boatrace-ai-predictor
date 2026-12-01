@@ -224,7 +224,7 @@ function PastVenueGridPage({ date }) {
 
   const breadcrumbItems = [
     { name: "ホーム", url: "/" },
-    { name: "過去の予想", url: "/races" },
+    { name: "過去のレース結果", url: "/races" },
     { name: formatDate(date), url: `/races/${date}` },
   ];
 
