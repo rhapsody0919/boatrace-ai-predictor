@@ -114,7 +114,17 @@
     "rankingLink": "全部馬達的2連率排名",
     "fewRuns": "更換後的出賽數仍少，本節不顯示馬達比較。",
     "loading": "載入中…",
-    "fetchError": "無法載入本節馬達。"
+    "fetchError": "無法載入本節馬達。",
+    "trendTitle": "累計走勢",
+    "tab_rate1": "第1名率",
+    "tab_rate2": "2連率",
+    "tab_rate3": "前三名率",
+    "keyHigh": "前{{n}}具",
+    "keyLow": "後{{n}}具",
+    "keyRest": "其他{{n}}具（%，每月月底的累計，未滿30場的月份不繪製）",
+    "month": "{{month}}月",
+    "pickLabel": "{{month}}月底的累計（省略其他{{rest}}具）",
+    "pickLabelLast": "{{month}}月，至上一節的累計（省略其他{{rest}}具）"
   },
   "venueRaceList": {
     "title": "比賽一覽",
