@@ -1,5 +1,5 @@
-// 龍神ソナーの展開シナリオ STEP3 の「ⓘ 1号艇は展示タイムが速く出やすい」は画面の1行をやめ、展示後は「今日の1号艇」の
-// 「?」、展示前も読めるよう STEP3 の見出しの「?」の頭に置く（plan.md §14、G1 束9、取りまとめの判断 2026-12-01）
+// 龍神ソナーの展開シナリオ STEP3 の「ⓘ 1号艇は展示タイムが速く出やすい」は画面の1行をやめ、展示後は展示タイムの行の
+// ⓘ、展示前も読めるよう STEP3 の見出しの「?」の頭に置く（plan.md §14、G1 束9、取りまとめの判断 2026-12-01）
 import { test, expect } from "./fixtures.js";
 import { routeAnalogyV16 } from "./analogy-v16-fixture.js";
 
@@ -38,6 +38,8 @@ const edgeData = {
 };
 
 async function open(page, width) {
+  // 開発サーバーの初回の読み込みは手元の負荷で60秒を超えることがある（ほかの e2e と同じく時間を延ばす）
+  test.slow();
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript(() => {
     localStorage.setItem("boatai-language", "ja");
@@ -65,14 +67,19 @@ for (const width of [375, 1440]) {
     const box = s3.getByTestId("analogy-attack-box").last();
     await expect(box).toBeVisible();
     await expect(box.locator(".af-atk-inote")).toHaveCount(0);
-    // 展示後: 「今日の1号艇」の行の「?」で開く
-    const sep = box.locator(".af-atk-sep");
-    await expect(sep).toContainText("今日の1号艇");
-    await sep.locator(".af-ibtn").click();
+    // 展示後: 展示タイムの行の横の ⓘ で、行の直下に開く
+    const ibtn = box.getByRole("button", { name: "1号艇の展示タイムの見方" });
+    await ibtn.click();
     await expect(box.locator(".af-scn-tip")).toContainText("1号艇は展示タイムが速く出やすい");
+    // 展示前: 展示タイムの行が無いので ⓘ も出さない（STEP3 の見出しの「?」で読む）
+    await section.getByRole("button", { name: "展示前（出走表）" }).click();
+    // 形を選び直す必要があれば選ぶ（選んだ形は残ることがある）
+    if (await section.locator("#af-pat-kado").isVisible()) await section.locator("#af-pat-kado").click();
+    await expect(s3.getByTestId("analogy-attack-box").last()).toBeVisible();
+    await expect(s3.getByRole("button", { name: "1号艇の展示タイムの見方" })).toHaveCount(0);
     // STEP3 の見出しの「?」の頭にもある（展示前はここだけで読む）
     await s3.locator("h3 .term-hint__button").click();
-    await expect(page.locator(".term-hint__popover")).toContainText("1号艇は展示タイムが速く出やすい");
+    await expect(page.locator(".term-hint__popover")).toContainText("1号艇の箱の展示タイムについて: 1号艇は展示タイムが速く出やすい");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }

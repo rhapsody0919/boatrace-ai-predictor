@@ -168,22 +168,28 @@ function B1Col({
         />
         {(hasToday(exhOk && exhRank[0], F.b1_by_exh) ||
           hasToday(motorRank[0], F.b1_by_motor)) && (
-          <p className="af-atk-sep">
-            {t(`${k}.atk.todayOf`, { b: 1 })}
-            {iBtn("b1exh", t(`${k}.atk.b1ExhAria`))}
-          </p>
+          <p className="af-atk-sep">{t(`${k}.atk.todayOf`, { b: 1 })}</p>
         )}
+        {/* 1号艇の展示タイムの割り引きは、展示タイムの行の横の ⓘ（押すと行の直下に文）。展示前は展示タイムの行が
+            無いので ⓘ も出さず、STEP3 の見出しの「?」の頭で読む（spec C-4 Q-E を「?」で満たす。G1 束9、オーナー承認・
+            取りまとめの判断 2026-12-01、ファン評価で行の横へ） */}
         {exhOk && (
           <>
-            <TodayRow
-              label={t(`${k}.atk.exh`)}
-              rank={exhRank[0]}
-              by={F.b1_by_exh}
-              refBy={R?.b1_by_exh}
-              keyName="b1_nige"
-              what={t(`${k}.atk.nigeShort`)}
-              refName={t(`${k}.atk.refShort`)}
-            />
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <TodayRow
+                  label={t(`${k}.atk.exh`)}
+                  rank={exhRank[0]}
+                  by={F.b1_by_exh}
+                  refBy={R?.b1_by_exh}
+                  keyName="b1_nige"
+                  what={t(`${k}.atk.nigeShort`)}
+                  refName={t(`${k}.atk.refShort`)}
+                />
+              </div>
+              {iBtn("b1exh", t(`${k}.atk.b1ExhAria`))}
+            </div>
+            {tip.b1exh && <p className="af-scn-tip">{t(`${k}.b1ExhNote`)}</p>}
           </>
         )}
         <TodayRow
@@ -195,9 +201,6 @@ function B1Col({
           what={t(`${k}.atk.nigeShort`)}
           refName={t(`${k}.atk.refShort`)}
         />
-        {/* 1号艇の展示タイムの割り引きは「今日の1号艇」の「?」の中（G1 束9、オーナー承認 2026-12-01）。展示前で
-            その行が無いときは STEP3 の見出しの「?」の頭で読める（spec C-4 Q-E を「?」で満たす。取りまとめの判断） */}
-        {tip.b1exh && <p className="af-scn-tip">{t(`${k}.b1ExhNote`)}</p>}
       </div>
     </>
   );
