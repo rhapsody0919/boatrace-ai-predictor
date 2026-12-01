@@ -2702,7 +2702,7 @@
     "periodSummary": "▸ 依期間篩選",
     "winRateSwitchCaveat": "※以等級、期間篩選後，顯示的不是官方的勝率（點數），而是該條件下取得第1名的比例（第1名率，%）",
     "relativeBarNote": "長條長度＝這6艇之間的比較",
-    "flyingLegendLabel": "F（起步犯規）・L（起步延遲）次數的意思",
+    "flyingLegendLabel": "F（起步犯規）、L（起步延遲）次數的意思",
     "dayMedianNote": "直線＝今天出賽選手（{{n}}人）的中間值",
     "dayMedianValue": "（勝率 {{median}}）",
     "sampleCount": "(n={{n}})",
