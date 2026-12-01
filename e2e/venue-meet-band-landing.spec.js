@@ -79,3 +79,28 @@ for (const [scene, at] of [
     }
   });
 }
+
+test("375px の昼: 節の帯の取得が遅れても、着いた後に次のレースの目印が下へずれない（ファン評価 #3975）", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.addInitScript(() => {
+    try {
+      window.localStorage.clear();
+    } catch {
+      // 保存できない環境では何もしない
+    }
+  });
+  await page.clock.setFixedTime(new Date(`${DATE}T14:00:00+09:00`));
+  await page.route("**/api/predictions/**", (route) => route.fulfill({ json: edgeData() }));
+  await page.route("**/rest/v1/race_series*", async (route) => {
+    await new Promise((r) => setTimeout(r, 3000));
+    await route.fulfill({ json: SERIES });
+  });
+  await page.goto(`/venue/${VENUE}`, { waitUntil: "domcontentloaded" });
+  const marker = page.getByTestId("venue-next-race-marker");
+  await expect(marker).toBeVisible({ timeout: 20000 });
+  await page.waitForTimeout(500);
+  const topOf = () => marker.evaluate((el) => el.getBoundingClientRect().top);
+  const before = await topOf();
+  await expect(page.getByTestId("venue-meet-banner")).toBeVisible({ timeout: 20000 });
+  expect(Math.abs((await topOf()) - before), "帯が出た後の目印のずれ").toBeLessThanOrEqual(2);
+});
