@@ -16,6 +16,7 @@ import DataFetchError from "../components/DataFetchError";
 import { FETCH_FAILED_ERROR } from "../hooks/useDatePredictions";
 import { getHomeBlogPosts, getLatestPosts } from "../data/blogPosts";
 import { getTodayJST } from "../utils/dateUtils";
+import DailyShortcuts from "../components/digest/DailyShortcuts";
 import {
   formatDateShortLocalized,
   formatDateLongLocalized,
@@ -122,6 +123,8 @@ function TodayVenuesSection({
                   </Link>
                 )}
                 {/* i18n-allow-end */}
+                {/* 毎日の近道（好調選手・モーター・会場の傾向・今日の結果。導線の点検 2026-12-01） */}
+                {i18n.language === "ja" && <DailyShortcuts />}
                 {!error && (
                   <TitledVenueGrid
                     {...{ t, localize, venuesData, nowHHMM, nextOpenDates }}

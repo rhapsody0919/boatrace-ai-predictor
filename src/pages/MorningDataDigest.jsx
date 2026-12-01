@@ -50,6 +50,7 @@ import {
   MORNING_DIGEST_SECTION_BY_KEY,
 } from "../data/morningDigestCopy";
 import TodayInCaution from "../components/digest/InCautionDigestSections";
+import DailyShortcuts from "../components/digest/DailyShortcuts";
 import { isInCautionEnabled } from "../config/featureFlags";
 import "./MorningDataDigest.css";
 
@@ -427,6 +428,7 @@ function MorningDataDigest() {
           ]}
         />
         <DigestHeader date={date} day={day} isToday={isToday} />
+        <DailyShortcuts />
 
         <DigestStateNotice
           loading={loading}

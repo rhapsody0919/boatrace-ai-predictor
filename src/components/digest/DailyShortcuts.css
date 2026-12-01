@@ -1,0 +1,33 @@
+/* 近道の行: 2×2（トップの PC では右の細い列に入るので、幅に依らず2列）。ボタンの高さを固定して並びの高さを決める */
+.daily-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.daily-shortcuts__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 0.5rem;
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.daily-shortcuts__item:hover {
+  border-color: var(--brand-accent-primary);
+}
+
+.daily-shortcuts__item:focus-visible {
+  outline: 2px solid var(--brand-accent-secondary);
+  outline-offset: 2px;
+}
