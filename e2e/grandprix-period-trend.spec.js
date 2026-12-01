@@ -62,13 +62,13 @@ test("出場18人の期ごとの勝率を獲得賞金の順に出し、最後の
 
   // 18本を1枚に重ね、番号を押した1人だけ太く出す（もう一度押すと外す）
   await expect(sec.locator("[data-toban-line]")).toHaveCount(RACERS.length);
-  await items.nth(4).locator(".gpt-pick").click();
+  await items.nth(4).locator(".gpr-pick").click();
   await expect(sec.locator(".gpo-line--on")).toHaveAttribute(
     "data-toban-line",
     String(RACERS[4].toban),
   );
   await expect(sec.locator(".gpo-line--off")).toHaveCount(RACERS.length - 1);
-  await items.nth(4).locator(".gpt-pick").click();
+  await items.nth(4).locator(".gpr-pick").click();
   await expect(sec.locator(".gpo-line--on")).toHaveCount(0);
 
   // 2連対率に切り替えると % で出す
