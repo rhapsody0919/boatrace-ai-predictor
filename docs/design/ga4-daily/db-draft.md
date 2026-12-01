@@ -1,5 +1,7 @@
 未審査の案。適用の根拠にしない
 
+審査: system-architect（2026-12-01）が「条件つき可」。SQL はこのままマイグレーションにしてよい。workflow は下の「持ち主の手」の 3〜5（見張りの登録・ADR-0066 の追記）を同じ PR で済ませてから。指摘 P2・P3 は反映済み。
+
 # GA4 の日別を Supabase に置く（growth_ga4_daily）
 
 - 持ち主のセッション: local_742bc9d3-48aa-4426-8959-7c81d6a08824（GA4 の日次の取り込み。依頼は local_c39ec34d-e8b3-454c-8c1f-5dcbd07b116a、窓口は local_efd43407-b2a5-499c-985b-8dd1fdc649db、オーナー承認 2026-12-01）
@@ -18,10 +20,10 @@
 | `pv_total` | チャネル | page_views | ga4_daily.json の pv_total と同じ（`channel` の page_views と同じ値になる見込み） |
 | `pv_non_ja` | チャネル | page_views | /en・/ko・/zh-TW |
 | `pv:トップ`・`pv:レース詳細`・`pv:日付のレース一覧`・`pv:選手`・`pv:会場`・`pv:記事` | チャネル | page_views | pagePath の型（ga4Daily.js の PAGE_TYPES） |
-| `pv:その他` | チャネル | page_views | pv_total − pv_non_ja − 6つの型（スクリプトが引き算。負の組は作らずログに組の数だけ） |
+| `pv:その他` | チャネル | page_views | pv_total − pv_non_ja − 6つの型（スクリプトが引き算。0 と負の組は行を作らない。負の組の数だけログに出す） |
 | `landing_total`・`landing:<型>` | `(all)` | sessions | google の自然検索（sessionSource=google・sessionMedium=organic）の着地 sessions |
 
-取らなかった指標は NULL（0 と区別する）。1日は約100行（チャネル約10 × 系列）、1年で約4万行（目安・未検証）。
+取らなかった指標は NULL（0 と区別する）。行が無い組は 0 か、その他の引き算が負（GA4 の閾値の処理等）。1日は約100行（チャネル約10 × 系列）、1年で約4万行（目安・未検証）。
 
 ## SQL（窓口がマイグレーションにする。番号は PR を作るときの origin/master の最大＋1）
 
@@ -53,7 +55,7 @@ CREATE TABLE IF NOT EXISTS public.growth_ga4_daily (
 );
 
 COMMENT ON TABLE public.growth_ga4_daily IS
-    'GA4 の日別（hostName=www.boat-ai.jp）。series: site（合計、channel=(all)）・channel（sessionDefaultChannelGroup 別）・pv_total/pv_non_ja/pv:<型>（PV、チャネル別、型は scripts/lib/growth/ga4Daily.js の PAGE_TYPES、pv:その他は引き算）・landing_total/landing:<型>（google の自然検索の着地 sessions、channel=(all)）。取っていない指標は NULL。GA4 は Cookie に同意した人だけを数え、計測の切れ目は scripts/lib/ga4MeasurementBreaks.js';
+    'GA4 の日別（hostName=www.boat-ai.jp）。series: site（合計、channel=(all)）・channel（sessionDefaultChannelGroup 別）・pv_total/pv_non_ja/pv:<型>（PV、チャネル別、型は scripts/lib/growth/ga4Daily.js の PAGE_TYPES、pv:その他は引き算）・landing_total/landing:<型>（google の自然検索の着地 sessions、channel=(all)）。取っていない指標は NULL。GA4 は Cookie に同意した人だけを数え、計測の切れ目は scripts/lib/ga4MeasurementBreaks.js。行が無い組は 0 か、pv:その他の引き算が負';
 COMMENT ON COLUMN public.growth_ga4_daily.date IS 'GA4 のプロパティの時間帯の日（Search Console の PT の日と1日ずれうる）';
 COMMENT ON COLUMN public.growth_ga4_daily.channel IS 'sessionDefaultChannelGroup。日付だけで取る系列（site・landing）は (all)';
 COMMENT ON COLUMN public.growth_ga4_daily.fetched_at IS 'この行を最後に書いた取得の開始時刻（値が変わらない行は更新しない）';
@@ -85,7 +87,12 @@ COMMIT;
 1. **Environment prod-jobs に secret `GA4_PROPERTY_ID` を足す**（今の `.github/workflows/` に GA4_PROPERTY_ID を使う物が無い。値は `.env.local` と同じ）
 2. **`GOOGLE_SERVICE_ACCOUNT_KEY` のサービスアカウントが GA4 のプロパティの閲覧者か**を GA4 の管理 → プロパティのアクセス管理で確かめる（Search Console の閲覧者なのは確か。GA4 は未検証）
 3. 下の workflow を `.github/workflows/growth-ga4-daily.yml` として足す（`.github/workflows/` は作り手が変えない）
-4. 表の適用の後、Actions で過去分を dry_run=true で1回 → ログの日数と行数を見て dry_run=false
+4. 同じ PR で見張りに載せる（漏れると `verify-job-watch.js`・`verify-data-health-workflow-coverage.js` が CI で落ちる）
+   - `scripts/watch/job-watch.json` の watched に `".github/workflows/growth-ga4-daily.yml",`（名前の順、growth-gsc-daily の次）
+   - `.github/workflows/job-watch.yml` の `workflows:` に `- Growth GA4 Daily`
+   - `scripts/lib/dataHealth/checks.js` の growth_gsc の次に `nightly("growth_ga4", "GA4 の日別（チャネル・ページの型・着地）", "growth-ga4-daily.yml", ["growth_ga4_daily"]),`
+5. 同じ PR で ADR-0066 に追記する（下の「ADR-0066 の追記の案」。GSC の日次も同じ外れなのでまとめて書く）
+6. 表の適用の後、Actions で過去分（backfill_from=2025-12-21・backfill_to=昨日）を dry_run=true で1回 → ログの日数と行数を見て dry_run=false
 
 ```yaml
 name: Growth GA4 Daily
@@ -180,6 +187,10 @@ jobs:
           TO: ${{ github.event.inputs.backfill_to }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
+          # 過去分は from と to の両方が要る（片方だけなら毎日の窓に黙って倒さず止める）
+          if { [ -n "$FROM" ] && [ -z "$TO" ]; } || { [ -z "$FROM" ] && [ -n "$TO" ]; }; then
+            echo "::error::backfill_from と backfill_to は両方入れる"; exit 1
+          fi
           args=()
           if [ -n "$FROM" ]; then args+=(--from "$FROM" --to "$TO"); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
@@ -198,10 +209,26 @@ jobs:
 SELECT date_trunc('week', date)::date AS week, count(*) AS days, round(avg(page_views)) AS pv_per_day, round(avg(sessions)) AS sessions_per_day FROM growth_ga4_daily WHERE series = 'site' AND date >= '2026-10-26' GROUP BY 1 ORDER BY 1;
 ```
 
-ページの型ごと・自然検索だけ等は `series LIKE 'pv:%'`・`channel = 'Organic Search'` で絞って `sum(page_views)` を日で割る。days が7未満の週は端で欠けている。計測の切れ目（`scripts/lib/ga4MeasurementBreaks.js`）をまたいで比べない。
+ページの型ごと・自然検索だけ等は `series LIKE 'pv:%'`・`channel = 'Organic Search'` で絞り、`sum(page_views) / count(DISTINCT date)` で1日あたりにする（1日に複数行あるので count(*) で割らない）。例:
+
+```sql
+SELECT date_trunc('week', date)::date AS week, series, round(sum(page_views)::numeric / count(DISTINCT date)) AS pv_per_day FROM growth_ga4_daily WHERE series LIKE 'pv:%' AND date >= '2026-10-26' GROUP BY 1, 2 ORDER BY 1, 2;
+```
+
+days が7未満の週は端で欠けている。最後の週には GA4 の処理中の昨日が入り、小さく出うる。計測の切れ目（`scripts/lib/ga4MeasurementBreaks.js`）をまたいで比べない。
 
 ## 決めたこと・限界
 
 - 時間帯: 日付は GA4 の相対の日付（7daysAgo・yesterday）で渡し、プロパティの時間帯で数えさせる。時間帯をコードに書かない
 - hostName=www.boat-ai.jp で絞る（ga4_daily.json と同じ）。非公開の週の数字（11/1〜9 等）がこの絞りで取った物かは未検証なので、最初の過去分の取り込みの後に窓口が手元の数字と1週だけ突き合わせる
-- 新しいデータの取得は Vercel Functions＋Cron（ADR-0066）が決まりだが、GSC の日次と同じく Actions に置く（`vercel.json` は作り手が変えない・鍵が prod-jobs にある）
+- 型の正規表現（`ga4Daily.js` の PAGE_TYPES）を変えたら、7日より前の行には古い型の意味が残る。変えるときは過去分を全部取り直す
+- 新しいデータの取得は Vercel Functions＋Cron（ADR-0066）が決まりだが、GSC の日次と同じく Actions に置く。理由は下の追記の案
+
+## ADR-0066 の追記の案（workflow の PR に入れる）
+
+> ## 追記（2026-12-01）: 自サイトの計測の取り込みは Actions＋prod-jobs に置く
+>
+> Search Console（growth-gsc-daily.yml）と GA4（growth-ga4-daily.yml）の日次の取り込みは、「新規の取得ジョブを Actions に足さない」の外に置く。
+> - この ADR が Actions を退けた理由（分単位の取得の窓・Actions の遅れ・成功で0件の見逃し）が当たらない。日次の計測は数時間遅れても困らず、毎回直近7日を取り直すので抜けた日は次の回で埋まる。0件は exit 1、見張りは job-watch と data_health
+> - Vercel に置くと Google のサービスアカウントの鍵を Vercel の env に置くことになり、人の枝の Preview にも載る。ADR-0097 が鍵を Environment prod-jobs に閉じた向きと逆になる
+> - 条件: 窓の取り直し・0件で失敗・job-watch と data_health への登録。外部サイトの取得（スクレイピング）はこの例外に入らない
