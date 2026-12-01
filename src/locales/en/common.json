@@ -1253,7 +1253,7 @@
             "label": "Boat top-2 rate",
             "short": "Boat top-2 rate",
             "desc": "Boat = hull (carries the engine), assigned by a separate lottery from the motor. The share of races in which this boat has finished in the top 2",
-            "descMore": "(For reference: all venues, all six A1) The gap between highest and lowest boat top-2 rate is 0–3 points for top 2 and top 3, smaller than for motors (4–8 points). Not worth worrying about much"
+            "descMore": "(For reference: all venues, all six A1) The gap between highest and lowest boat top-2 rate is 0–3 points for top 2 and top 3, smaller than for motors (4–8 points). This is a different sample from this card's range and finishing position"
           },
           "st_mean30": {
             "label": "Avg. ST (last 30 races)",

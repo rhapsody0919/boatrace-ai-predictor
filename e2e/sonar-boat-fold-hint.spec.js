@@ -68,6 +68,9 @@ for (const width of [375, 1440]) {
     await card.locator(".af-q").click();
     await expect(card.locator(".af-card-desc")).toHaveCount(2);
     await expect(card.locator(".af-card-desc").nth(1)).toContainText("モーター（4〜8ポイント）より小さい");
+    // レースごとの判定と食い違う結論（気にしすぎなくてよい）は書かず、カードとは別の集め方だと書く（ファン評価 P2）
+    await expect(card.locator(".af-card-desc").nth(1)).toContainText("このカードの範囲・着順とは別の集め方の値");
+    await expect(card).not.toContainText("気にしすぎ");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
