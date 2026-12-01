@@ -3274,6 +3274,11 @@
       "usageChampion": "Championship",
       "usageGradeNote": "The meet's race grade and marks showing whether the motor appeared in the final (finals appearance) or won it (championship).",
       "genTrend": {
+        "nowHint": {
+          "clipped": "Races before the motor swap used a different motor, so only races since the swap are used.",
+          "rowClick": "Tap a table row to see that motor's trend by meet.",
+          "best": "A beige background marks the best value in its column."
+        },
         "titleShort": {
           "top2Rate": "Top-2 rate trend",
           "top3Rate": "Top-3 rate trend",
@@ -4121,7 +4126,7 @@
     "motorGenTrendExhibitionDiff": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders.",
     "motorGenTrendRate2": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
     "motorGenTrendExhibitionDiff2": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders. The horizontal axis is days since the motor swap, the same for all six. Tap a boat below to draw it in bold.",
-    "motorGenNow": "Races before the motor swap used a different motor, so only races since the swap are used. Tap a table row to see that motor's trend by meet. A beige background marks the best value in its column.",
+    "motorGenNow": "{{clipped}} {{rowClick}} {{best}}",
     "form": "+ means the national win rate has gone up; − means it has gone down",
     "avgSt": "The average start timing on the official race card (official term record, all venues). The national win rate is the race card value and uses a different calculation period. Smaller means faster starts",
     "avgStOfficialPeriod": "The average start timing on the official race card (record from {{from}} to {{to}}, official term record, all venues). The national win rate is the race card value and uses a different calculation period. Smaller means faster starts",

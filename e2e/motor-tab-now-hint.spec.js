@@ -17,7 +17,7 @@ test("レース詳細のモータ情報タブの今の値は、注記を画面�
 
   await head.locator(".term-hint__button").click();
   const pop = page.locator(".term-hint__popover");
-  await expect(pop).toContainText("入れ替えより前は別のモーター");
+  // 文は元の注記と同じ条件で組み立てる（当日のレースで行を押せるので「行を押すと推移」は必ずある。
+  // 入れ替えで期間を限った・ベージュの地があるときだけの文は、このデータの有無に依らせず見ない）
   await expect(pop).toContainText("表の行を押すと");
-  await expect(pop).toContainText("ベージュの地は");
 });

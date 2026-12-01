@@ -259,7 +259,8 @@ function MotorListArea({ m, v, scroll, scrollRef }) {
   return (
     <>
       {trend && <MotorMetricChips metric={metric} setMetric={setMetric} />}
-      <MotorViewHead view={view} setView={setView} metric={metric} />
+      <MotorViewHead view={view} setView={setView} metric={metric}
+        nowHint={{ clipped: v.showPeriodToggle && v.clippedByGeneration, rowClick: m.drillDownMotor === null && !m.racePreGeneration, best: v.hasHighlightedCell }} />
       {trend ? (
         <MotorGenerationTrend gen={m.gen} venueCode={m.selectedVenue} raceId={m.selectedRace} rows={m.breakdown} metric={metric}
           onShowNow={() => setView("now")} focusedBoat={m.focusedBoat} onFocusBoat={m.onFocusBoat} />

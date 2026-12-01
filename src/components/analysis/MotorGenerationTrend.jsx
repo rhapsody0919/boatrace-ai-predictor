@@ -33,7 +33,14 @@ const minRunsOf = (metric) => (isExDiff(metric) ? MOTOR_EXHIBITION_MIN_RUNS : MO
 const dayDiff = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 
 /** 「今の値｜推移」の切り替え（選手の成績比較と同じ見た目） */
-export function MotorViewHead({ view, setView, metric }) {
+// nowHint: 今の値の「?」に出す文（元の注記と同じ条件。clipped＝入れ替えで期間を限った、rowClick＝行を押すと推移が出る、
+// best＝ベージュの地がある）。どれも無ければ「?」を出さない（ファン評価 12/01: 過去・入れ替え前のレースで画面と食い違った）
+function nowHintValues(t, nowHint) {
+  const keys = ["clipped", "rowClick", "best"].filter((k) => nowHint?.[k]);
+  return keys.length ? Object.fromEntries(["clipped", "rowClick", "best"].map((k) => [k, nowHint?.[k] ? t(`analysis.motor.genTrend.nowHint.${k}`) : ""])) : null;
+}
+
+export function MotorViewHead({ view, setView, metric, nowHint = null }) {
   const { t } = useTranslation();
   return (
     <div className="trc-head mtc-head">
@@ -41,7 +48,7 @@ export function MotorViewHead({ view, setView, metric }) {
           長い名（genTrend.title）は図の読み上げの名に残す */}
       <p className="trc-title">{t(view === "now" ? "analysis.motor.genTrend.nowTitle" : `analysis.motor.genTrend.titleShort.${metric}`)}</p>
       {/* 今の値の読み方（入れ替え前は別のモーター・行を押すと推移・ベージュの地）は「?」の中（取りまとめ 12/01） */}
-      {view === "now" && <TermHintButton termKey="motorGenNow" />}
+      {view === "now" && nowHintValues(t, nowHint) && <TermHintButton termKey="motorGenNow" values={nowHintValues(t, nowHint)} />}
       {view === "trend" && <span className="mtc-tag">{t(`analysis.motor.genTrend.tag.${metric}`)}</span>}
       {/* 推移の読み方（点の意味・描かない区間・偶然の幅）は見出しの横の「?」の中（plan.md §14、オーナー 2026-11-28） */}
       {view === "trend" && (
