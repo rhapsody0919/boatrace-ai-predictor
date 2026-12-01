@@ -50,6 +50,9 @@ export function buildStRows(c) {
       ...exSt,
       // 直前情報タブへ分離（BOA-304）: 発走30/15/10分前まで未確定のため
       category: "beforeInfo",
+      // 6艇の上位と下位で1着の率に差が出るかを確かめていないので、金枠を付けず値だけ
+      // （plan.md §14 の色の決まり、意味づけ 2026-11-30）
+      best: null,
       render: (p) => {
         const row = stByBoat.get(p.number);
         const shown = formatExhibitionSt(

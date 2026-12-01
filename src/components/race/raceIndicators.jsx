@@ -72,7 +72,10 @@ export function buildOriginalExhibitionRows(t, originalExhibition) {
       shortLabel,
       // 発走の直前に出る値なので直前情報タブへ（展示タイムと同じ扱い）
       category: "beforeInfo",
-      best: bestOf(candidates, "min", { digits: 2 }),
+      // 金枠も効き目を確かめた種別だけ（直線は値だけ。plan.md §14 の色の決まり、意味づけ 2026-11-30）
+      best: TIER_KINDS.includes(kind)
+        ? bestOf(candidates, "min", { digits: 2 })
+        : null,
       tiers: TIER_KINDS.includes(kind)
         ? rankTiers(candidates, "min", { digits: 2 })
         : null,
