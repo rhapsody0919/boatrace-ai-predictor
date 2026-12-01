@@ -1,9 +1,9 @@
 # 会場ページの「今節のモーター」（plan）
 
-- Linear: [BOA-1744](https://linear.app/boat-ai/issue/BOA-1744)。数え方は [BOA-1743](https://linear.app/boat-ai/issue/BOA-1743) とそろえる
+- Linear: [BOA-1744](https://linear.app/boat-ai/issue/BOA-1744)。率の数え方は [BOA-1743](https://linear.app/boat-ai/issue/BOA-1743)（レーン A が持つ）と共有する
 - 見せ方はオーナーが 2026-12-01 にモック第2版で承認した（票のコメント「オーナー承認」が正本）。この文書は作り方だけを決める
 - 推移の図は、レーン A の共通の部品（#3977、`src/components/common/TrendLegend.jsx`・`src/pure/endLabelLayout.js`）の上に作る
-- 元にした物: 2026-12-01 の X の投稿（びわこ G3）。ファン4人の議論とモックは非公開の置き場にある（`~/.config/ryujin/private/boa-1744/`）
+- 審査: system-architect・design-reviewer（2026-12-01）の指摘を反映した版。本番 DB には繋いでいないので、行数・時間は未検証
 
 ## 承認された形（要約）
 
@@ -11,72 +11,103 @@
 会場ページ（/venue/:venueCode）
 ├ 見出し・今日の概要
 │   └ ページ内リンク「今節のモーター（3つの率の上位・下位と推移）を見る ↓」  ← 足す
-├ 節の帯（VenueMeetBanner。今のまま）
+├ 節の帯（VenueMeetBanner。今のまま。SG・G1・G2 の日だけ出る）
 ├ レース一覧（今のまま）
 ├ 今節のモーター  ← 新しい節（id="venue-meet-motors"）
 │   ├ 表: 号機｜使用者＋級｜1着率%｜2連率%｜3連率%｜走数｜今日の出番（R・締切・号艇の丸い札）
 │   │      既定は3つの率のどれかで上位・下位5機に入った機。並びは2連率の高い順。「全N機を見る」で開く
 │   │      375px は走数と出番を名前の下へ
 │   ├ 「3つの率の推移を見る ↓」
-│   └ 推移の図: タブ［2連率｜1着率｜3連率］既定は2連率。月ごとの通算。上位5機は茶、下位5機は灰、ほかは薄い灰
+│   └ 推移の図: タブ［2連率｜1着率｜3連率］既定は2連率。月末ごとの通算。上位5機は茶、下位5機は灰、ほかは薄い灰
 ├ コースの節（今のまま）
 └ 記事
-節の外の日: 新しい節は出さず「全機の2連率の順位 →」の1行だけ
+節の外の日・走の少ない節: 新しい節は出さず「全機の2連率の順位 →」の1行だけ
 ```
+
+## 状態の決め方
+
+| 状態 | 判定 | 出す物 |
+|---|---|---|
+| 節の中 | `getSeriesOfDate(venue, 今日)` が節を返す（`race_series`。順延も込み。帯と同じ取得だが、帯は SG〜G2 しか出さないので帯の有無では決めない） | 節 |
+| 節の外 | 節を返さない | 1行（全機の順位へのリンク） |
+| 走が少ない | 選べる機（前節までの走数が下限以上）が10機未満。新しい世代の最初の節は全機0走 | 1行＋「入れ替え後の走がまだ少ないため」 |
+| 世代が分からない | `venue_motor_start_dates` に初日の時点の行が無い | 1行 |
+| 取得の失敗 | どれかの取得が throw | `InlineFetchError`（「データなし」にしない） |
+
+節の初日（`meetStart`）は画面の層で `getSeriesOfDate` から取り、取得の関数に引数で渡す。`getVenueMotorList` の `seriesRange`（出走表の連続した日。中止の日で途切れる、`src/utils/venueMotorRanking.js:113,133`）は使わない。帯と節の切れ目の正本を1つにするため。データ層から schedule の領域を直に読むと `domain-direct` に当たるので、引数で渡す。
 
 ## 数の定義
 
 | 値 | 定義 | 出典・理由 |
 |---|---|---|
-| 対象の機 | 今節に使われる機（前検の行 ∪ 今節の出走表）。`getVenueMotorList` の `usedMotors` と同じ | `src/services/motorQueries4.js` |
-| 使用者・級 | 今節の出走表で直近に乗った選手。まだ走っていなければ前検の選手。級は `race_entries.grade`（無ければ `racer_profiles`） | 同上の `makeUserOf`。級は 12/1 のオーナーの決定 |
-| 期間 | 今の世代の初め（`venue_motor_start_dates`）から**前節まで**（今節の初日より前） | X の投稿と同じ。公式の2連率も節の終わりに更新されるので、節の間は値が動かない |
-| 1着率・2連率・3連率 | 使用履歴の着順から集計。分母は着の付かない走（欠場・失格等）も含む走数 | BOA-1743 と同じ。`getMotorUsageHistory` の v3（BOA-549）と同じ数え方 |
-| 上位・下位5機 | その率の前節までの通算で選ぶ。率ごとに選び直す。同じ値は機番の小さい方を先に | 12/1 のオーナーの決定 |
-| 推移の点 | 月末ごとの通算。走数30未満の月は描かない | 30 は目安（根拠なし）。オーナー承認 |
+| 対象の機 | `getVenueMotorList` の行のうち使用者（`racerId`）がある機（前検 ∪ 今節の出走表）。会場サイトの値がある会場は返す行に全機が入るので、この絞りが要る | `motorQueries4.js:194-216,299` |
+| 使用者 | 今節の出走表で直近に乗った選手、無ければ前検の選手（`makeUserOf`） | 同上 |
+| 級 | 今節の出走表の `race_entries.grade`（"A1"）。まだ走っていない選手は `racer_profiles.grade_at_scrape`（"A1級"）から「級」を外す | `makeUserOf` は級を返さない。docs/knowledge/data-columns.md の級の行 |
+| 期間の起点 | max（初日の時点の世代の初め `motorGenerationStartAsOf`, 読めるデータの最古）。起点の日を注に出す | レースページ（`motorQueries8.js:14-28`）とそろえる。races の最古は 2025-12 で、それより前に入れ替えた会場は通算の頭が欠けるため（該当の会場の有無は未確認） |
+| 期間の終わり | 今節の初日より前（`getRacesForVenueSince(venue, 起点, "${meetStart}-VV-00")`） | 「前節まで」。節の間は値が動かない。そのレースの時点で分からない値を使わない（AGENTS.md） |
+| 1走の数え方 | 走ごとに `{finish, counted}`。`counted` は `getMotorUsageHistory` v3 と同じく `race_results.race_status` を見て `isUsableRaceResult`（`src/utils/raceResultUsable.js`）で決める。着の付かない走（欠場・失格等）は分母に入れ、不成立は入れない | `motorQueries2.js:356-394`。判定は src/utils にあり src/pure から読めない（`pure-no-up`）ので、サービスの層で付けてから pure に渡す。判定を作り直さない（同じ関数の再実装の fix が多かった） |
+| 1着率・2連率・3連率 | `counted` の走のうち着が1以下・2以下・3以下の割合 | BOA-1743 と同じ |
+| 走数0の機 | 率は「—」、上位・下位の対象外 | design-system 6番（少ない母数は強調から外す） |
+| 上位・下位5機 | 前節までの走数が下限以上の機から、その率の通算で選ぶ。率ごとに選び直す。同じ値は機番の小さい方を先に | 下限は30走（目安（根拠なし）。線の描き始めと同じ値） |
+| 推移の点 | 月末ごとの通算。**その月末までの通算の走数**が30未満なら点を描かない | 30 はオーナー承認（目安（根拠なし）） |
 | 今日の出番 | 今日の会場の出走表で、その機が出るレース（R・締切・艇番） | 1日最大72行 |
 
-「前節まで」の通算なので、節の初日の前に分かることだけを使う（AGENTS.md「そのレースの時点で分からない値を使わない」）。
+### レースページの推移との違い
+
+レースページのモーターの推移（`src/pure/motorGenerationTrend.js`）は公式の累計を節の点で描き、下限は20走。こちらは自前の集計を月の点で描き、下限は30走。合わせないのは次の理由。
+
+- 1着率は走ごとの公式の値が無い。3つの率を同じ物差しで並べるには自前で集計するしかない
+- 数十機を1枚に描くので、節の点だと機ごとに横の位置がばらばらになる。月の点で横をそろえる
+- 注に「当サイトが集計した通算で、会場公式の値と少し違うことがある」を出す（オーナー承認の文）
 
 ## データの取り方
 
 **テーブル・列・マイグレーション・API は足さない。** 画面から既存のテーブルを匿名で読む。
 
 ```
-VenueMeetMotorsSection（節が出たときだけ、画面に近づいてから取得）
-  └ getVenueMeetMotors(venueCode)            src/services/motorQueries9.js（新）
-      ├ getVenueMotorList(venueCode)          今節の機・使用者・節の範囲（既存）
-      ├ getMotorGenerationStart(venueCode)    世代の初め（既存）
-      ├ getRacesForVenueSince(venue, start, 初日の race_id)  前節までのレース（既存）
-      ├ fetchAllByIn race_entries   race_id, boat_number, motor_number   （対象の機で絞る）
-      ├ fetchAllByIn race_results   race_id, rank1〜rank6
-      └ race_entries（今日の会場）  race_id, boat_number, motor_number, grade  ＋ races の締切
-          ↓ 行のまま渡す
+VenueMeetMotorsSection（節の中の日だけ。画面に近づいてから取得）
+  meetStart = getSeriesOfDate(venue, today).start_date   （画面の層）
+  └ getVenueMeetMotors(venueCode, meetStart)   src/services/motorQueries9.js（新）
+      ├ getVenueMotorList(venueCode)               対象の機・使用者（{state:"error"} は throw に変える）
+      ├ venue_motor_start_dates → motorGenerationStartAsOf(初日)
+      ├ getRacesForVenueSince(venue, 起点, `${meetStart}-VV-00`)   前節までのレース
+      ├ fetchAllByIn race_entries   race_id, boat_number, motor_number（機では絞らない。今節の機はほぼ全機）
+      ├ fetchAllByIn race_results   race_id, race_status, rank1〜rank6
+      ├ race_entries（今節の会場）    race_id, motor_number, racer_id, grade
+      └ racer_profiles              racer_id, grade_at_scrape（まだ走っていない選手だけ）
+          ↓ 走ごとに {motor, month, finish, counted} を作って渡す
+  src/pure/motorFinishRates.js（新。BOA-1743 と共有）
+      └ finishRates(runs)              {runs, rate1, rate2, rate3}。runs は {finish, counted} の並び
   src/pure/venueMeetMotors.js（新）
-      ├ motorMeetRates(runs)          機ごとの走数と3つの率
-      ├ motorMonthlyCumulative(runs)  月末ごとの通算（30走未満は null）
-      ├ pickHighLow(motors, key, 5)   率ごとの上位・下位
-      └ tableRowsOf(...)              表の既定の行（3つの率のどれかで上位・下位）と並び
+      ├ motorRates(runsByMotor)        機ごとの走数と3つの率
+      ├ monthlyCumulative(runsByMotor) 月末ごとの通算（30走未満は null）
+      ├ pickHighLow(rates, key, 5, minRuns)
+      └ tableRows(...)                 表の既定の行と並び
+  今日の出番: getTodaySlots(venueCode)  別の取得・別のキャッシュ（鍵に日付）
 ```
 
-### 画面で取る案を選んだ理由
+- キャッシュ: `withCache` は 500KB を超える値を localStorage に置かない（`core.js:116-124`）。生の行は包まず、集計の後の結果を `venue-meet-motors-v1-${venue}-${meetStart}` で包む。前節までの値は節の間は変わらない
+- 世代の全部の取得は `fetchAllByIn`（300件ずつ・ページ送り、`core.js:264-296`）。`in()` は1列にしか掛けられないので機では絞らない
+- 取得の回数の見積もりは約25〜30回、行は徳山の約2,100レース×6艇で約1.3万行（`motorQueries.js:117` の注釈から。未検証）。レースページの推移（6基に絞る、推移を開いたときだけ）より行は多く、引き金も違う
 
-| 案 | 取得 | 新しい物 | 判定 |
-|---|---|---|---|
-| A 画面で取る（推す） | 世代の全走。徳山で約2,100レース（`motorQueries.js` の注釈）×6艇＝約1.3万行。`race_id` 150件ずつの並列の取得で約15回 | 無し | レースページのモーターの推移（`motorQueries8.js` の `getMotorGenerationRuns`）が同じ回数をもう投げている。行は多いが、節が画面に近づいてからだけ取る |
-| B API で集計して CDN に置く | 1会場1日1回 | `api/` の関数1本。新しい関数の費用（Vercel） | 画面の取得が遅いと分かってから。ADR-0103 の関門の内側に入る |
-| C 夜の集計をテーブルに置く | 1回 | マイグレーション・夜の処理・db-apply | 重い。節の間は値が動かないので得が小さい |
+### 画面で取る案を選んだ理由と、移る線
 
-- 行の数は見積もりで、本番では測っていない（未検証）。A で出したあと、取得にかかる時間が長ければ B に移す。B に移しても画面と `src/pure` はそのまま使える
-- 1000行で黙って切れる（AGENTS.md「落とし穴」）ので、レース・出走表・結果は全部 `fetchAllByIn`・`.range()` の輪で取る
-- 取得の失敗は throw し、節は `InlineFetchError` を出す。「データなし」にしない。世代が分からない会場（`venue_motor_start_dates` に行が無い）は、節を出さず全機の順位へのリンクだけを出す
+| 案 | 新しい物 | 判定 |
+|---|---|---|
+| A 画面で取る（採る） | 無し | ADR と矛盾しない。書き込みが無い |
+| B API で集計して CDN に置く（前例 `api/analogy/contribution.js`） | `api/` の関数1本と費用。ADR-0103 の関門の内側 | A が遅いと分かってから |
+| C 夜の集計をテーブルに置く | マイグレーション・夜の処理・db-apply | 節の間は値が動かないので得が小さい |
+
+公開の後に測ること: 手元の Playwright で本番の会場ページを読むだけで開き、節が出るまでの時間と取得の回数を、世代の長い会場（徳山等）で測る。3秒を超える会場があれば B に移る（3秒は目安（根拠なし））。B に移っても `src/pure` と画面はそのまま使える。
 
 ## 推移の図と共通の部品
 
-レーン A との合意（2026-12-01）。
+レーン A との合意（2026-12-01）と、審査で見つけた今の部品の足りない所。
 
-- 系列の形は `{id, points, tone, label: {badge, value, sub}}`。`TrendSeries` に `tone` を足す（`boat` の代わり）。クラスは `tl-s-hi1`〜`hi5`・`tl-s-lo1`〜`lo5`・`tl-s-muted`。線の色は CSS 変数 `--tl-core`・`--tl-edge`
-- 色のトークン（`src/styles/design-tokens.css`）を足す。値はモックの物
+- `TrendSeries` は `boat` から `tl-s-N` を作る。`tone`（`hi1`〜`hi5`・`lo1`〜`lo5`・`muted`）を受ける形を足す
+- `TrendBadge`・`PickRow` は `BOAT_COLORS[boat]` を読むので、号機（例 45）を渡すと落ちる（`TrendLegend.jsx:17,88`）。号機は丸い札でなく数字の札にする口を足す
+- `EndLegend` は `groupGap` を `endLabelLayout` に渡していない（`TrendLegend.jsx:51`）。`group` と `groupGap` を渡し、sub（使用者と級）を足す。375px は sub を隠す
+- 色: この図にしか使わないので、`design-tokens.css` でなく既存の `tl-s-N` と同じ `TrendLegend.css` に置く（design-system の「2か所以上で使う物をトークンに」）。値はモックの物
 
 | 段 | ライト（上位 茶） | ダーク（上位 茶） | ライト（下位 灰） | ダーク（下位 灰） |
 |---|---|---|---|---|
@@ -86,30 +117,30 @@ VenueMeetMotorsSection（節が出たときだけ、画面に近づいてから�
 | 4 | #b47a3a | #c0864a | #858c94 | #8f969f |
 | 5 | #cc9550 | #a9723b | #9ea4ab | #767e88 |
 
-  ほかの機（muted）はライト #cfc8ba、ダーク #34445c。上位・下位の表の地は茶・灰の薄い塗り（セルの内側の角丸。行の罫線を残す）
-- 右端の札は号機（数字だけ、艇の丸い札ではない）・値・sub（使用者と級）。375px は sub を隠す。`endLabelLayout` の `group`（hi・lo）と `groupGap` で群の間をあける。ずらした札には引き出し線
-- 押したときは `TrendPickFrame`（図の下の決まった枠）に、その月の10機の号機と値。灰の機は「ほか N 機」と数だけ
-- 縦軸は率ごとに描く点の最小・最大を10刻みで外へ丸める（design-system 7番）
+  ほかの機（muted）はライト #cfc8ba、ダーク #34445c。表の地は茶・灰の薄い塗りをセルの内側の角丸にし、行の罫線を残す
+- 押したときは `TrendPickFrame` に、その月の10機の号機と値。灰の機は「ほか N 機」と数だけ
+- 縦軸は率ごとに、描く点の最小・最大に合わせる（design-system 7番）。目盛りは10刻み（この図の決め）
 
-## PR の分け方（1つ 300行・5ファイルまで）
+## PR の分け方（1つ 300行・5ファイルまで。新しい spec・verify は数えない、`prSize.js`）
 
 | # | 中身 | 主なファイル | 試験 |
 |---|---|---|---|
 | 1 | この設計 | `docs/design/venue-meet-motors/plan.md`・`content-index.json` | — |
-| 2 | 計算 | `src/pure/venueMeetMotors.js` | `scripts/maintenance/verify-venue-meet-motors.js`（率の分母・30走・上位下位の選び直し・同じ値の並び・前節までの切り方） |
-| 3 | 取得と表と置き場 | `src/services/motorQueries9.js`・`src/components/venue/VenueMeetMotorsSection.jsx`・同 `.css`・`src/pages/VenueRaceListPageView.jsx`・`src/locales/ja/common.json` | `e2e/venue-meet-motors.spec.js`（表の行・上位下位の印・全機を開く・節の外の1行・取得の失敗の表示）。録画の追加が要るか（e2e/fixtures の録画）は作るときに確かめる |
-| 4 | 推移の図 | `src/components/venue/VenueMeetMotorsTrend.jsx`・`TrendLegend.jsx`（tone・号機の札・sub）・`TrendLegend.css`・`design-tokens.css` | 同じ e2e に図の試験を足すと既存の変更になるので、`e2e/venue-meet-motors-trend.spec.js` を新しく。`npm run test:layout` |
-| 5 | ページ内リンク | `src/pages/VenueRaceListPageParts.jsx`・`common.json` | e2e（リンクで節へ飛ぶ） |
+| 2 | 計算 | `src/pure/motorFinishRates.js`（BOA-1743 がこの上に作る）・`src/pure/venueMeetMotors.js` | `scripts/maintenance/verify-venue-meet-motors.js`（頭の注釈の1行目に守る物。分母の counted・走数0・下限・上位下位の選び直し・同じ値の並び・月末の通算・30走） |
+| 3 | 取得と表（節の中だけ、全機の表） | `src/services/motorQueries9.js`・`src/components/venue/VenueMeetMotorsSection.jsx`・同 `.css`・`src/pages/VenueRaceListPageView.jsx`・`src/locales/ja/common.json` | `e2e/venue-meet-motors.spec.js`（新）。`page.route` で作り物の応答を返し、節の中・節の外・失敗の3状態を作る（前例 `basic-info-trend-motor-band.spec.js`。`route.continue`・`route.fetch` は使わない） |
+| 4 | 推移の図 | `src/components/venue/VenueMeetMotorsTrend.jsx`・`TrendLegend.jsx`・`TrendLegend.css`・`common.json` | `e2e/venue-meet-motors-trend.spec.js`（新）。`npm run test:layout` |
+| 5 | 上位・下位の既定の行と「全機を見る」、走が少ない状態、ページ内リンク | `VenueMeetMotorsSection.jsx`・`src/pages/VenueRaceListPageParts.jsx`・`common.json` | 3 の spec と別の新しい spec |
 
-- 3 は5ファイルちょうどで、行数が 300 を超えそうなら「全機を見る」を 5 に回す
+- 3 が 300 行を超えるなら、今日の出番の列を 5 に回す
 - 2 と 4 は並べて作れる。3 は 2 の後、5 は 3 の後
-- 画面の PR（3・4）は before/after（375・1440、ライト・ダーク）を窓口へ。モックとの差は mock-diff-checker で見る
+- 既存の会場の e2e（`e2e/venue-*.spec.js`）は、スクロールで節に近づくと録画に無い取得が本番へ素通しする。3 で `E2E_REPLAY_STRICT=1` で回し、素通しが増えていないかを確かめる
+- 画面の PR（3〜5）は before/after（375・1440、ライト・ダーク）を窓口へ。モックとの差は mock-diff-checker で見る
 - i18n: 新しい節は ja だけ（`TRANSLATED_PATHS` は変えない）。選手名に `translate="no"`
 
 ## 断りと言葉
 
 - 予測を出す UI ではない（過去の実績の割合）。断りは既存の定型（ja common.json の「過去の実績の割合で、今日の結果を保証するものではありません。」）
-- 注: 「率は使用履歴の着順から当サイトが集計した通算（走数30未満の月は描かない）で、会場公式の値と少し違うことがある。モーターの値で、乗った選手の級の差も含む。」（「数える」は禁止語なので使わない、glossary.md）
+- 注: 「率は使用履歴の着順から当サイトが集計した通算（起点 YYYY/M/D、通算30走未満の月は描かない）で、会場公式の値と少し違うことがある。モーターの値で、乗った選手の級の差も含む。」（「数える」は禁止語なので使わない、glossary.md）
 
 ## 範囲の外（別の票の候補）
 
