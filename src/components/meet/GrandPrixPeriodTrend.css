@@ -1,0 +1,83 @@
+/* グランプリの特集の、出場18人の期ごとの成績（GrandPrixPeriodTrend.jsx）。--gp-sg は pages/GrandPrixPage.css */
+.gpt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.gpt .gp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.gpt-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.gpt-tab {
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.gpt-tab[aria-selected="true"] {
+  background: var(--gp-sg);
+  color: var(--color-white);
+  font-weight: 700;
+}
+
+.gpt .gpt-sub {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.gpt .gpt-count {
+  color: var(--text-primary);
+}
+
+.gpt-count b {
+  white-space: nowrap;
+}
+
+.gpt-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+}
+
+.gpt-help summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.gpt-help summary::-webkit-details-marker {
+  display: none;
+}
+
+.gpt .gpt-help p {
+  margin-top: var(--spacing-2);
+  font-size: var(--font-size-xs);
+}
+
+.gpt-help[open] {
+  flex-basis: 100%;
+  order: 2;
+}
