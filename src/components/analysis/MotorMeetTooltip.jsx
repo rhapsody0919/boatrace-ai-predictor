@@ -26,7 +26,7 @@ const orderText = (t, byDay) => byDay.map((d) => d.results.map((r) => resultText
 
 /**
  * @param {{tip: ReturnType<import("../../pure/motorGenerationTrend.js").motorMeetTip>, point: {value:number, runs:number},
- *   venueCode: number, metric: "top2Rate"|"top3Rate", leftPct: number, pinned: boolean, onClose: () => void}} props
+ *   venueCode: number, metric: "top1Rate"|"top2Rate"|"top3Rate", leftPct: number, pinned: boolean, onClose: () => void}} props
  */
 export default function MotorMeetTooltip({ tip, point, venueCode, metric, leftPct, pinned, onClose, latest = false }) {
   const { t, i18n } = useTranslation();
@@ -70,7 +70,8 @@ export default function MotorMeetTooltip({ tip, point, venueCode, metric, leftPc
       </p>
       {/* 走数が3桁になると狭い幅ではみ出すので、この行も折り返す（ファン評価 11/25） */}
       <p className="trc-tip-line trc-tip-value mtc-tip-wrap">
-        {t("analysis.motor.genTrend.tipValue", {
+        {/* 1着率は当サイトが着順から出した値（公式に無い。オーナー 2026-12-01） */}
+        {t(metric === "top1Rate" ? "analysis.motor.genTrend.tipValue1" : "analysis.motor.genTrend.tipValue", {
           metric: t(`analysis.motor.genTrend.metric.${metric}`),
           value: `${point.value.toFixed(1)}%`,
           runs: point.runs,

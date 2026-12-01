@@ -27,7 +27,9 @@ import "./MotorTrendChart.css";
 // 展示タイムは検証した値（レース内の平均との差）と画面の値（秒の平均）が違うので、同じデータで評価し直すまで出さない
 // （AGENTS「画面に出す推定量は評価した推定量と同じにする」）。部品と純関数は展示タイムにも対応している
 // 展示タイムはレース内の平均との差（検証した値と同じ。オーナー 2026-11-25「B 差で作る」）。秒の平均は出さない
-const METRICS = ["top2Rate", "top3Rate", "exhibitionDiff"];
+// 1着率は公式に無く当サイトが着順から出す（オーナー 2026-12-01）。見出し・「?」・吹き出しで公式の率と分ける
+const METRICS = ["top1Rate", "top2Rate", "top3Rate", "exhibitionDiff"];
+const isOwn = (metric) => metric === "top1Rate";
 const isExDiff = (metric) => metric === "exhibitionDiff";
 const minRunsOf = (metric) => (isExDiff(metric) ? MOTOR_EXHIBITION_MIN_RUNS : MOTOR_RATE_MIN_RUNS);
 const dayDiff = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
@@ -54,9 +56,9 @@ export function MotorViewHead({ view, setView, metric, nowHint = null }) {
       {view === "trend" && (
         <TermHintButton
           // 横の軸・押し方・太線の説明も「?」の中（推移の図の共通の形、取りまとめ 12/01・オーナー「この形で入れる」）
-          termKey={isExDiff(metric) ? "motorGenTrendExhibitionDiff2" : "motorGenTrendRate2"}
+          termKey={isExDiff(metric) ? "motorGenTrendExhibitionDiff2" : isOwn(metric) ? "motorGenTrendRate1" : "motorGenTrendRate2"}
           values={{ n: MOTOR_RATE_MIN_RUNS, metric: t(`analysis.motor.genTrend.metric.${metric}`) }}
-          period={t(isExDiff(metric) ? "analysis.motor.genTrend.periodExhibitionDiff" : "analysis.motor.genTrend.periodRate", {
+          period={t(isExDiff(metric) ? "analysis.motor.genTrend.periodExhibitionDiff" : isOwn(metric) ? "analysis.motor.genTrend.periodRate1" : "analysis.motor.genTrend.periodRate", {
             metric: t(`analysis.motor.genTrend.metric.${metric}`),
           })}
         />

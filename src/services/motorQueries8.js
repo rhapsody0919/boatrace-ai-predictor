@@ -5,6 +5,7 @@ import { findBoatColumnIndex, getRacesForVenueSince } from "./motorQueries.js";
 import { chunkArray, fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
 import { motorGenerationStartAsOf } from "../utils/motorGeneration";
 import { isFinalStage } from "../pure/raceStageConfig.js";
+import { isUsableRaceResult } from "../utils/raceResultUsable.js";
 
 // 1回に in() するレースの数。1レースに6艇なので 150×6=900 行で PostgREST の1000行に届かない
 const RACE_CHUNK = 150;
@@ -85,7 +86,7 @@ async function fetchMeets(venueCode, from, to) {
  */
 export function getMotorGenerationRuns(venueCode, motorNumbers, raceId) {
   const motors = [...new Set(motorNumbers.filter((n) => Number.isInteger(n)))].sort((a, b) => a - b);
-  return withCache(`motor-generation-runs-v6-${venueCode}-${motors.join("_")}-${raceId}`, async () => {
+  return withCache(`motor-generation-runs-v7-${venueCode}-${motors.join("_")}-${raceId}`, async () => {
     const generationStart = await generationStartAsOf(venueCode, raceId);
     const runsByMotor = Object.fromEntries(motors.map((n) => [n, []]));
     if (generationStart === null || motors.length === 0) return { generationStart, meets: [], runsByMotor };
@@ -99,7 +100,8 @@ export function getMotorGenerationRuns(venueCode, motorNumbers, raceId) {
     const runIds = [...new Set(entries.map((e) => e.race_id))];
     const [exhibition, results, marks, stages] = await Promise.all([
       fetchAllByIn("exhibition_data", "race_id, boat_number, exhibition_time", "race_id", runIds),
-      fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6", "race_id", runIds),
+      // actual_course_N は1着率の分母（counted）に使う（BOA-1743 と同じ約束、src/pure/motorFinishRates.js）
+      fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6", "race_id", runIds),
       // 着順が付かない走の公式の記号（F・L・欠・転 等）。着順より先に見る（BOA-576: F でも rank に入ることがある）
       fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", runIds),
       // 優勝戦か（節の点の優出・優勝の印、時系列の振り分け F-044）。判定はモーターの優勝の履歴（motorQueries3）と同じ isFinalStage
@@ -126,6 +128,8 @@ export function getMotorGenerationRuns(venueCode, motorNumbers, raceId) {
           racerGrade: e.grade ?? null,
           finish: findBoatColumnIndex(resultById.get(e.race_id), "rank", e.boat_number),
           finishMark: markByKey.get(`${e.race_id}-${e.boat_number}`) ?? null,
+          // 1着率の分母に入れる走: 結果の出たレースで、その艇の進入コースがある（欠場を除く。finishRates の約束）
+          counted: isUsableRaceResult(resultById.get(e.race_id)) && resultById.get(e.race_id)[`actual_course_${e.boat_number}`] != null,
           isFinal: finalIds.has(e.race_id),
         }),
       );

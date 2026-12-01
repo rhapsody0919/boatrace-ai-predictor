@@ -5,6 +5,8 @@
  * 展示タイムは直近30走の平均（24走から）。根拠は docs/design/indicator-parts/analysis/motor-trend-window.md
  */
 
+import { finishRates } from "./motorFinishRates.js";
+
 // 描き始めの走数（目安。偶然の幅 ±21pt の N20 に合わせた。閾値に折れ目は無い）
 export const MOTOR_RATE_MIN_RUNS = 20;
 export const MOTOR_EXHIBITION_WINDOW = 30;
@@ -18,6 +20,11 @@ const sortRuns = (runs) =>
   [...(runs ?? [])]
     .filter((r) => typeof r.raceId === "string" && typeof r.date === "string")
     .sort((a, b) => a.raceId.localeCompare(b.raceId));
+
+const top1Before = (rows, n) => {
+  const r = finishRates(rows.slice(0, n).map((x) => ({ finish: x.finish ?? null, counted: x.counted === true })));
+  return { value: r.rate1, runs: r.runs };
+};
 
 /**
  * 1基の走を節に分ける。日があくか、公式の率が変わった所で区切る
@@ -43,19 +50,24 @@ export function motorMeets(runs) {
  * 公式の2連率・3連率の節ごとの点。前の節までの走数が minRuns に満たない節は描かない。
  * 右の端は today まで最後の値を延ばす（今の節の値は出走表と同じ）
  * @param {Array<Object>} runs 1基の今の世代の走（1走1行）
- * @param {"top2Rate"|"top3Rate"} metric
+ * @param {"top1Rate"|"top2Rate"|"top3Rate"} metric 1着率は当サイトが着順から出す（走に finish・counted が要る）
  * @param {{today:string, minRuns?:number}} opts
  * @returns {Array<{date:string, value:number, runs:number, extended:boolean}>}
  */
 export function motorRateTrend(runs, metric, { today, minRuns = MOTOR_RATE_MIN_RUNS }) {
   const key = RATE_KEY[metric];
-  if (!key) throw new Error(`モーターの推移を出さない指標: ${metric}`);
+  if (!key && metric !== "top1Rate") throw new Error(`モーターの推移を出さない指標: ${metric}`);
+  // 1着率は公式に無いので、節の初日より前の走の着順から当サイトが出す（finishRates、欠場は分母に入れない。
+  // オーナー 2026-12-01「モーター情報タブの中も1着率を選択できるようにしたい」。BOA-1743 と同じ数え方）
+  const rows = sortRuns(runs);
+  const valueOf = (m) => (key ? { value: m.first[key], runs: m.runsBefore } : top1Before(rows, m.runsBefore));
   const points = motorMeets(runs)
-    .filter((m) => m.runsBefore >= minRuns && typeof m.first[key] === "number")
-    .map((m) => ({ date: m.start, value: m.first[key], runs: m.runsBefore, extended: false }));
+    .filter((m) => m.runsBefore >= minRuns)
+    .map((m) => ({ date: m.start, ...valueOf(m), extended: false }))
+    .filter((p) => typeof p.value === "number");
   const last = points[points.length - 1];
   if (last && today > last.date) {
-    points.push({ ...last, date: today, runs: sortRuns(runs).length, extended: true });
+    points.push({ ...last, date: today, runs: key ? rows.length : last.runs, extended: true });
   }
   return points;
 }
