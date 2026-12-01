@@ -48,4 +48,12 @@ test("勝率の変化の「?」の題と、決まり手型の「?」の期間", 
   await tech.click();
   await expect(popover).toContainText("過去90日");
   await expect(popover).not.toContainText("得意");
+  await tech.click();
+  await expect(popover).toHaveCount(0);
+
+  // 平均ST（公式）の「?」も、もう無い行名「選手調子」を指さない（ファン評価 2026-12-01 の P2）
+  const avgSt = rowByFull(page, "平均ST").locator(".term-hint__button");
+  await avgSt.click();
+  await expect(popover).toContainText("全国勝率は出走表の値");
+  await expect(popover).not.toContainText("選手調子");
 });
