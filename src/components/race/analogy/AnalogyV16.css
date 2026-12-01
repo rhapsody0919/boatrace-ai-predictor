@@ -2829,3 +2829,9 @@ button.af-bar {
   font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
+
+/* AIの見立ての本体は gap の無い塊なので、見出しの直後の説明を詰める負の余白（上の -8px）を当てると
+   2行に折れた見出しと「?」が期間の札に重なった（G1 束8 R-82 ファン評価 2026-12-01）。ここは 4px あける */
+.af-v16 .af-ai-body > .af-h3 + .af-sub {
+  margin-top: var(--spacing-1);
+}
