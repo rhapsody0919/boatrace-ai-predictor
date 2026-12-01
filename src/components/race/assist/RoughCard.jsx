@@ -13,7 +13,8 @@ import { cautionVisibleEvent } from "../../../utils/cautionEvents";
  * 枠の下に、呼び名「全国・級の並びが同じ」の今日の値の例と注記（2026-10-08 ユーザー決定）
  * BOA-822（inCautionMode、機能フラグの側）: 1着のバーはイン崩れ注意度の裏返し（rough.inCaution、roughWithInCaution）。
  * 1着と万舟で数えた範囲が違うので、件数は行ごとに範囲の名前と並べ、枠の下に裏返しの1行（承認モック mock/4-assist-375.png (a)）
- * @param {{rough: object|null, scope: object|null, lineup: object[]|null, classes: string[]|null, status: string, onOpen: () => void, inCautionMode?: boolean}} props
+ * termSlot: 裏返しの1行の後の「?」（勝率差）。枠はボタンなので名前の横に置けない。シートの文脈の中の呼び手だけが渡す
+ * @param {{rough: object|null, scope: object|null, lineup: object[]|null, classes: string[]|null, status: string, onOpen: () => void, inCautionMode?: boolean, termSlot?: import("react").ReactNode}} props
  */
 export default function RoughCard({
   rough,
@@ -24,6 +25,7 @@ export default function RoughCard({
   onOpen,
   inCautionMode = false,
   raceId = null,
+  termSlot = null,
 }) {
   const counts = restClassCounts(classes);
   const titleId = useId();
@@ -77,6 +79,7 @@ export default function RoughCard({
         status={status}
         inCautionMode={inCautionMode}
         ic={ic}
+        termSlot={termSlot}
       />
     </section>
   );
