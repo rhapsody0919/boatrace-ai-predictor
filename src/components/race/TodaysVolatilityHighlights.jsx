@@ -302,7 +302,7 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
       {i18n.language === "ja" && (
         <p className="volatility-highlights__today-link">
           {/* 行き先は /today の注意度の欄（中くらいは件数だけなので「崩れやすい・堅め」と書く。ファン評価 #4013） */}
-          <Link to="/today#in-caution">崩れやすい・堅めの全レースを見る（本日のデータ一覧）→</Link>
+          <Link to="/today#in-caution">崩れやすい・堅めの全レースを見る →</Link>
         </p>
       )}
       {/* i18n-allow-end */}

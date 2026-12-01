@@ -48,6 +48,7 @@ async function setup(page, lang) {
 }
 
 test("トップの注意度は崩れやすい・堅めを3件ずつにし、全部は本日のデータ一覧の注意度の欄へ", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   await setup(page, "ja");
   await page.goto("/?caution=1");
   const section = page.locator(".volatility-highlights");
@@ -59,10 +60,17 @@ test("トップの注意度は崩れやすい・堅めを3件ずつにし、全�
     [1, 2, 3].map((n) => `/race/${raceIdOf(n)}?tab=aiPrediction`),
     [7, 8, 9].map((n) => `/race/${raceIdOf(n)}?tab=aiPrediction`),
   ]);
-  const all = section.getByRole("link", { name: "崩れやすい・堅めの全レースを見る（本日のデータ一覧）→" });
+  const all = section.getByRole("link", { name: "崩れやすい・堅めの全レースを見る →" });
   await expect(all).toHaveAttribute("href", "/today#in-caution");
   const box = await all.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
+  // 375px でも1行（「→」だけが次の行に落ちない。ファン評価の後の撮り直しで見つけた）
+  const lines = await all.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+  });
+  expect(lines).toBe(1);
 });
 
 test("英語のトップには /today への導線を出さない（/today は ja 専用）", async ({ page }) => {
