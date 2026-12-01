@@ -1,7 +1,7 @@
-/* 近道の行: 2×2（トップの PC では右の細い列に入るので、幅に依らず2列）。ボタンの高さを固定して並びの高さを決める */
+/* 近道の行: 4つ固定の2×2（件数が固定なので grid の列数を書かず、flex の半分幅で折り返す。トップの PC では右の細い列に入るので、幅に依らず2列）。ボタンの高さを固定して並びの高さを決める */
 .daily-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin: 0 0 1rem;
 }
@@ -10,6 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 1 1 calc(50% - 0.25rem);
   height: 44px;
   box-sizing: border-box;
   padding: 0 0.5rem;
