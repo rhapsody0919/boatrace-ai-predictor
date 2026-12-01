@@ -2739,7 +2739,8 @@
     "venueOriginal": "会場独自のレース名"
   },
   "trendLegend": {
-    "pickHint": "図を押すと、その時点の値"
+    "pickHint": "図を押すと、その時点の値",
+    "runHint": "の選手の走。図を押すと、その時点の値"
   },
   "raceCard": {
     "awaitingResult": "結果反映待ち",
