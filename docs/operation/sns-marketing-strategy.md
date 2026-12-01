@@ -1,6 +1,6 @@
 # SNSマーケティング戦略
 
-X・YouTube・note での集客の方針。運用の手順は`docs/operation/sns-*.md`（下の「関連」）、知見は `docs/knowledge/`（`x.md`・`youtube.md`・`note.md`）にある。このファイルには今の方針だけを書き、判断の経緯は git の履歴と ADR に任せる。
+X・YouTube・note での集客の方針。運用の手順は`docs/operation/sns-*.md`（下の「関連」）、知見は `docs/knowledge/`（`youtube.md`・`note.md`）と、X の投稿の作り方 `docs/design/x-post/how-to-make.md`（旧 `docs/knowledge/x.md` は 2026-12-01 に `docs/archive/x-knowledge-2026-10.md` へ）にある。このファイルには今の方針だけを書き、判断の経緯は git の履歴と ADR に任せる。
 
 ## 全体方針
 
