@@ -1,0 +1,80 @@
+/* 18人を重ねた線（GrandPrixPeriodOverlay.jsx）。--gp-sg・--gp-sg-soft は pages/GrandPrixPage.css */
+.gpo svg {
+  display: block;
+}
+
+.gpo-grid {
+  stroke: var(--border-hairline);
+}
+
+.gpo-tick {
+  font-size: 10px;
+  fill: var(--text-secondary);
+}
+
+/* 18人の平均（比べる相手）。選んでいない線より強く */
+.gpo-avg {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.8;
+  stroke-dasharray: 2 4;
+}
+
+/* 選んでいないときは散らばりを見せる役。平均の点線より弱く（visual-designer 12/01） */
+.gpo-line {
+  cursor: pointer;
+  color: color-mix(in srgb, var(--gp-sg) 35%, var(--surface-card));
+}
+
+.gpo-line--off {
+  color: color-mix(in srgb, var(--text-secondary) 35%, var(--surface-card));
+}
+
+.gpo-line--on {
+  color: var(--gp-sg);
+}
+
+.gpo-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.gpo-line--on .gpo-stroke {
+  stroke-width: 3;
+}
+
+/* 細い線でも押せるよう、透明の太い線を重ねる */
+.gpo-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+}
+
+.gpo-line circle {
+  fill: currentColor;
+}
+
+.gpo-leader {
+  stroke: currentColor;
+}
+
+.gpo-name {
+  font-size: 10.5px;
+  fill: var(--text-secondary);
+}
+
+.gpo-line--on .gpo-name {
+  fill: var(--gp-sg);
+  font-weight: 700;
+}
+
+/* 選んだ1人の各期の値。線と重なっても読めるよう地の色で縁取る */
+.gpo-val {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--text-primary);
+  paint-order: stroke;
+  stroke: var(--surface-card);
+  stroke-width: 3px;
+}
