@@ -1,11 +1,7 @@
 import { useTranslation } from "react-i18next";
 import BoatBadge from "../BoatBadge";
 import { fmtCount, fmtPct } from "../../../utils/analogyFormat";
-import {
-  SMALL_ATTACK,
-  clearDiff,
-  rankBand,
-} from "../../../utils/analogyScenario";
+import { SMALL_ATTACK, rankBand } from "../../../utils/analogyScenario";
 import { rate } from "./AttackTableLogic";
 
 const k = "aiPredictionTab.analogy.scenario";
@@ -73,7 +69,6 @@ function TodayRow({ label, rank, by, refBy, keyName, what, refName }) {
   if (!band || !by?.[band]) return null;
   const pair = by[band][keyName];
   const ref = refBy?.[band]?.[keyName];
-  const unclear = !clearDiff(by.top?.[keyName], by.low?.[keyName]);
   return (
     <div className="af-atk-today af-num">
       <span>
@@ -96,7 +91,6 @@ function TodayRow({ label, rank, by, refBy, keyName, what, refName }) {
           {t(`${k}.atk.ref`, { name: refName, p: fmtPct(rate(ref)) })}
         </small>
       ) : null}
-      {unclear && <span className="af-atk-uc">{t(`${k}.atk.unclear`)}</span>}
     </div>
   );
 }
