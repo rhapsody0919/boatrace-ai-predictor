@@ -1,6 +1,6 @@
 # ST・逃げの基準を facts から数える（DB の変更の案）
 
-> **未審査の案。適用の根拠にしない。** マイグレーションは作り手が作らない（AGENTS.md 安全の3）。この案を審査に通したうえで、人がマイグレーションの PR に写し、オーナーが db-apply で当てる。レーン J の DB の変更（docs/design/data-gaps/db-draft.md）と同じ回にまとめて当てられる形にしてある（下の「適用と戻し」）。
+> **未審査の案。適用の根拠にしない。** マイグレーションは作り手が作らない（AGENTS.md 安全の3）。この案を審査に通したうえで、人がマイグレーションの PR に写し、オーナーが db-apply で当てる。関数を2本足すだけで依存が無いので、単独で当ててよい（J の残りを待たない。下の「適用と戻し」）。
 
 ## 目的
 レーン F（前集計の元を facts に替える、docs/design/past-data-backfill/plan.md §7、ADR-0113）の B 組のうち、DB の変更が要る2本。
@@ -29,7 +29,9 @@ B 組の他の部品は、DB の変更が要らない（G2 の棚卸し 2026-12-
 | 今の元 | facts の列 | 差が出うる所 |
 |---|---|---|
 | race_start_timings.start_timing・is_flying | run_facts.start_timing・is_flying | なし（raceFactsMain.js の runRowOf が写す） |
-| race_results.actual_course_N | run_facts.course | **あり**。course は race_start_timings.entry_course を先に使い、無ければ actual_course_N（raceFactsMain.js:189）。両方あって食い違う艇があれば値が変わる。本番の照合 SQL の `course_mismatch` で数える |
+| race_results.actual_course_N | run_facts.course | **あり**。course は race_start_timings.entry_course を先に使い、無ければ actual_course_N。entry_course が 1〜6 の外なら actual_course へ戻らず NULL（raceFactsMain.js:189・195 の inCourse）。差の出所は下の照合で分けて数える |
+| （094 の ST は race_results の行が要る） | 要らない | **あり**。race_results の行が無く ST と entry_course がある艇は、facts 側にだけ入る |
+| （逃げは race_results だけで決まる） | run_facts と内部結合 | **あり**。1着・2着・1号艇の艇の run_facts（＝race_entries）が無いと、facts 側で進入が NULL かレースごと消える |
 | race_entries.grade（NULL は外す） | run_facts.racer_class（同じ値を写す、runRowOf） | なし |
 | races.race_date・venue_code | run_facts.race_date・race_facts.venue_code | なし |
 | race_results.rank1・rank2・winning_technique | race_facts.finish_order[1]・[2]・technique | なし（resultColumns が rank1〜6 をそのまま写す） |
@@ -60,7 +62,8 @@ WITH j AS (
       ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
     ) AS inner_min
   FROM public.run_facts r
-  WHERE r.era = 'main'
+  WHERE r.race_id >= '2025-12-03'  -- PK の範囲で読む（era='main' と同じ集合: 212 の CHECK）
+    AND r.era = 'main'
     AND r.start_timing IS NOT NULL
     AND r.course BETWEEN 1 AND 6
     AND r.racer_class IS NOT NULL
@@ -122,7 +125,8 @@ WITH base AS MATERIALIZED (
     MAX(r.course) FILTER (WHERE r.boat_number = 1) AS course_of_boat1
   FROM public.race_facts f
   JOIN public.run_facts r ON r.race_id = f.race_id
-  WHERE f.era = 'main' AND f.has_result AND f.finish_order[2] IS NOT NULL
+  WHERE f.race_id >= '2025-12-03' AND r.race_id >= '2025-12-03'  -- PK の範囲で読む
+    AND f.era = 'main' AND f.has_result AND f.finish_order[2] IS NOT NULL
   GROUP BY f.race_id, f.venue_code, f.race_date, f.technique, f.finish_order
 ),
 flagged AS MATERIALIZED (
@@ -174,55 +178,127 @@ GRANT EXECUTE ON FUNCTION public.compute_nige_second_by_course_facts() TO servic
    - 2着の無いレース・1号艇の進入が無いレース・不成立
    - 逃げでない1着・1着が2コース以降の逃げ
    - kb の行（era='kb' は数えない）
+   - race_results の行が無く ST と entry_course がある艇、entry_course が範囲外の艇、1着の艇の race_entries が無いレース（差が出る向きを固定する）
 3. 2組の関数の出す行が、全部同じことを確かめる。entry_course と actual_course が食い違う艇は、差が出ることを別のケースで示す（差の向きを固定する）。
 
-## 本番で確かめること（適用の後、書き手を替える前。読み取りだけ。窓口が Dashboard で回す）
+## 本番で確かめること
+### 適用の前（窓口が読み取りの MCP claude_ro で回す。1文ずつ）
+新旧の関数は service_role だけが呼べるので、claude_ro からは呼べない（system-architect 2026-12-01）。そこで、関数に入る行（入力）を新旧で突き合わせる。出す値の差は、入力の差から全部決まる。facts の遅れで偽の差が出ないよう、夜の facts の回が終わった後（JST 05:00 以降）に回し、昨日までに絞る。claude_ro の上限は30秒。
+
 ```sql
--- 1) 今の関数と facts 版の出す行の差（0行なら一致）
-(SELECT 'st_only_old' AS k, * FROM compute_st_course_baseline() EXCEPT SELECT 'st_only_old', * FROM compute_st_course_baseline_facts())
-UNION ALL
-(SELECT 'st_only_facts', * FROM compute_st_course_baseline_facts() EXCEPT SELECT 'st_only_facts', * FROM compute_st_course_baseline());
-
-(SELECT 'nige_only_old' AS k, * FROM compute_nige_second_by_course() EXCEPT SELECT 'nige_only_old', * FROM compute_nige_second_by_course_facts())
-UNION ALL
-(SELECT 'nige_only_facts', * FROM compute_nige_second_by_course_facts() EXCEPT SELECT 'nige_only_facts', * FROM compute_nige_second_by_course());
-
--- 2) 差の元の候補: 進入の食い違い（run_facts.course は entry_course を先に使う）と、facts の欠け
+-- 1) ST の入力の突き合わせ（艇ごと）
+WITH lim AS (SELECT ((now() AT TIME ZONE 'Asia/Tokyo')::date - 1) AS d),
+old AS (
+  SELECT t.race_id, t.boat_number, t.is_flying, t.start_timing::numeric AS st, e.grade,
+    CASE t.boat_number WHEN 1 THEN r.actual_course_1 WHEN 2 THEN r.actual_course_2 WHEN 3 THEN r.actual_course_3
+      WHEN 4 THEN r.actual_course_4 WHEN 5 THEN r.actual_course_5 WHEN 6 THEN r.actual_course_6 END AS course
+  FROM race_start_timings t
+  JOIN race_results r ON r.race_id = t.race_id
+  JOIN race_entries e ON e.race_id = t.race_id AND e.boat_number = t.boat_number
+  JOIN races ra ON ra.race_id = t.race_id, lim
+  WHERE t.start_timing IS NOT NULL AND e.grade IS NOT NULL AND ra.race_date <= lim.d
+),
+o AS (SELECT * FROM old WHERE course BETWEEN 1 AND 6),
+n AS (
+  SELECT f.race_id, f.boat_number, f.is_flying, f.start_timing::numeric AS st, f.racer_class AS grade, f.course
+  FROM run_facts f, lim
+  WHERE f.race_id >= '2025-12-03' AND f.era = 'main' AND f.race_date <= lim.d
+    AND f.start_timing IS NOT NULL AND f.course BETWEEN 1 AND 6 AND f.racer_class IS NOT NULL
+)
 SELECT
-  (SELECT COUNT(*) FROM race_start_timings t JOIN race_results r ON r.race_id = t.race_id
-     WHERE t.entry_course IS NOT NULL
-       AND t.entry_course IS DISTINCT FROM (CASE t.boat_number
-         WHEN 1 THEN r.actual_course_1 WHEN 2 THEN r.actual_course_2 WHEN 3 THEN r.actual_course_3
-         WHEN 4 THEN r.actual_course_4 WHEN 5 THEN r.actual_course_5 WHEN 6 THEN r.actual_course_6 END)
-       AND (CASE t.boat_number
-         WHEN 1 THEN r.actual_course_1 WHEN 2 THEN r.actual_course_2 WHEN 3 THEN r.actual_course_3
-         WHEN 4 THEN r.actual_course_4 WHEN 5 THEN r.actual_course_5 WHEN 6 THEN r.actual_course_6 END) IS NOT NULL) AS course_mismatch,
-  (SELECT COUNT(*) FROM races WHERE race_date >= DATE '2025-12-03') AS races_main,
-  (SELECT COUNT(*) FROM race_facts WHERE era = 'main') AS race_facts_main,
-  (SELECT COUNT(*) FROM race_entries e JOIN races ra ON ra.race_id = e.race_id WHERE ra.race_date >= DATE '2025-12-03') AS entries_main,
-  (SELECT COUNT(*) FROM run_facts WHERE era = 'main') AS run_facts_main;
+  COUNT(*) FILTER (WHERE o.race_id IS NOT NULL AND n.race_id IS NOT NULL
+    AND (o.st, o.course, o.grade, o.is_flying) IS NOT DISTINCT FROM (n.st, n.course, n.grade, n.is_flying)) AS same,
+  COUNT(*) FILTER (WHERE o.race_id IS NOT NULL AND n.race_id IS NOT NULL AND o.course IS DISTINCT FROM n.course) AS course_diff,
+  COUNT(*) FILTER (WHERE o.race_id IS NOT NULL AND n.race_id IS NOT NULL
+    AND (o.st, o.grade, o.is_flying) IS DISTINCT FROM (n.st, n.grade, n.is_flying)) AS other_diff,
+  COUNT(*) FILTER (WHERE n.race_id IS NULL) AS only_old,
+  COUNT(*) FILTER (WHERE n.race_id IS NULL AND o.race_id < '2025-12-03') AS only_old_before_main,
+  COUNT(*) FILTER (WHERE o.race_id IS NULL) AS only_new,
+  COUNT(*) FILTER (WHERE o.race_id IS NULL AND NOT EXISTS (SELECT 1 FROM race_results x WHERE x.race_id = n.race_id)) AS only_new_no_result,
+  COUNT(*) FILTER (WHERE o.race_id IS NULL AND EXISTS (SELECT 1 FROM old x WHERE x.race_id = n.race_id AND x.boat_number = n.boat_number AND x.course IS NULL)) AS only_new_actual_null
+FROM o FULL JOIN n ON n.race_id = o.race_id AND n.boat_number = o.boat_number;
+
+-- 2) 逃げの入力の突き合わせ（レースごと）
+WITH lim AS (SELECT ((now() AT TIME ZONE 'Asia/Tokyo')::date - 1) AS d),
+o AS (
+  SELECT r.race_id, ra.venue_code, r.winning_technique AS technique,
+    CASE r.rank1 WHEN 1 THEN r.actual_course_1 WHEN 2 THEN r.actual_course_2 WHEN 3 THEN r.actual_course_3
+      WHEN 4 THEN r.actual_course_4 WHEN 5 THEN r.actual_course_5 WHEN 6 THEN r.actual_course_6 END AS first_course,
+    CASE r.rank2 WHEN 1 THEN r.actual_course_1 WHEN 2 THEN r.actual_course_2 WHEN 3 THEN r.actual_course_3
+      WHEN 4 THEN r.actual_course_4 WHEN 5 THEN r.actual_course_5 WHEN 6 THEN r.actual_course_6 END AS second_course
+  FROM race_results r JOIN races ra ON ra.race_id = r.race_id, lim
+  WHERE r.rank1 IS NOT NULL AND r.rank2 IS NOT NULL AND r.actual_course_1 IS NOT NULL AND ra.race_date <= lim.d
+),
+n AS (
+  SELECT f.race_id, f.venue_code, f.technique,
+    MAX(r.course) FILTER (WHERE r.boat_number = f.finish_order[1]) AS first_course,
+    MAX(r.course) FILTER (WHERE r.boat_number = f.finish_order[2]) AS second_course,
+    MAX(r.course) FILTER (WHERE r.boat_number = 1) AS course_of_boat1
+  FROM race_facts f JOIN run_facts r ON r.race_id = f.race_id, lim
+  WHERE f.race_id >= '2025-12-03' AND r.race_id >= '2025-12-03' AND f.era = 'main' AND f.race_date <= lim.d
+    AND f.has_result AND f.finish_order[2] IS NOT NULL
+  GROUP BY f.race_id, f.venue_code, f.technique, f.finish_order
+),
+nn AS (SELECT * FROM n WHERE course_of_boat1 IS NOT NULL)
+SELECT
+  COUNT(*) FILTER (WHERE o.race_id IS NOT NULL AND nn.race_id IS NOT NULL
+    AND (o.venue_code, o.technique, o.first_course, o.second_course)
+      IS NOT DISTINCT FROM (nn.venue_code, nn.technique, nn.first_course, nn.second_course)) AS same,
+  COUNT(*) FILTER (WHERE o.race_id IS NOT NULL AND nn.race_id IS NOT NULL
+    AND (o.first_course, o.second_course) IS DISTINCT FROM (nn.first_course, nn.second_course)) AS course_diff,
+  COUNT(*) FILTER (WHERE o.race_id IS NOT NULL AND nn.race_id IS NOT NULL
+    AND (o.venue_code, o.technique) IS DISTINCT FROM (nn.venue_code, nn.technique)) AS other_diff,
+  COUNT(*) FILTER (WHERE nn.race_id IS NULL) AS only_old,
+  COUNT(*) FILTER (WHERE nn.race_id IS NULL AND o.race_id < '2025-12-03') AS only_old_before_main,
+  COUNT(*) FILTER (WHERE nn.race_id IS NULL AND NOT EXISTS (SELECT 1 FROM n x WHERE x.race_id = o.race_id)) AS only_old_no_facts,
+  COUNT(*) FILTER (WHERE o.race_id IS NULL) AS only_new
+FROM o FULL JOIN nn ON nn.race_id = o.race_id;
 ```
 
 期待と、外れたときの扱い:
-- 1) が0行なら一致。0行でなければ 2) を見る。
-- course_mismatch が0でなければ、差は進入の出所の違いから来ている。facts の方が公式の進入に近いはずだが、未検証。取りまとめに返して、「値が変わる族」として扱いを決める。
-- race_facts_main・run_facts_main が races_main・entries_main より少なければ、main の過去分の埋めが終わっていない。終わってから照らし直す。
+- 1)・2) とも、same 以外が全部0なら、出す値は一致する。
+- 差の出所:
+  - course_diff は進入の出所の違い（entry_course を先に使う）。
+  - only_new_no_result は race_results の行が無い艇。
+  - only_new_actual_null は actual_course が NULL で entry_course がある艇。
+  - only_old_before_main は本体の表の 2025-12-03 より前の行。
+  - only_old_no_facts は facts の欠け（埋めの途中、または出走表が無い）。
+- course_diff などが0でなければ、取りまとめに返して「値が変わる族」として扱いを決める。どちらを正とするかは統計の判断で、data-scientist の持ち場。
+- 両方の文に `EXPLAIN (ANALYZE, BUFFERS)` を付けて回し、時間を記録する。関数の本体は 1) の n・2) の n と同じ読みなので、書き手の上限（PostgREST の8秒）より十分短いことを、この数字で確かめる。長ければ適用しない。
 
-時間:
-- 今の関数と同じ規模（main の全期間）。run_facts は約56万行の目安（書き手の注釈から、未検証）。
-- 今の関数は書き手から時間内に返っているので、同じ程度の見込み（未検証）。
-- 重ければ、1) を会場で絞って分ける。
+### 適用の後（オーナーが SQL Editor で、1回に1文ずつ）
+SQL Editor は最後の文の結果しか出さないので、4文に分けて渡す。各文は差の行を出し、0行なら一致。
+
+```sql
+SELECT * FROM compute_st_course_baseline() EXCEPT SELECT * FROM compute_st_course_baseline_facts();
+```
+```sql
+SELECT * FROM compute_st_course_baseline_facts() EXCEPT SELECT * FROM compute_st_course_baseline();
+```
+```sql
+SELECT * FROM compute_nige_second_by_course() EXCEPT SELECT * FROM compute_nige_second_by_course_facts();
+```
+```sql
+SELECT * FROM compute_nige_second_by_course_facts() EXCEPT SELECT * FROM compute_nige_second_by_course();
+```
+window_end は今日の行まで含むので、facts の30分の回との時差で差が出うる。差が window_* と runs の小さな差だけなら、夜の facts の回の後に回し直す。
 
 ## 書き手の切り替え（適用と照合の後の別の PR、DB の変更なし）
 - `update-course-baseline-stats.js` の `callAggregate("compute_st_course_baseline")` を `_facts` に替える（逃げも同じ）。
-- 呼ぶ前に、main の窓の facts の埋まりを確かめる。`scripts/lib/factsWindowGuard.js` の `checkFactsCoverWindow`・`checkRunFactsCoverWindow` を、`2025-12-03` から呼ぶ。後者は展示1位の PR で足す。
+- 呼ぶ前に、main の窓の facts の埋まりを確かめる。`scripts/lib/factsWindowGuard.js` の `checkFactsCoverWindow` と `checkRunFactsCoverWindow` を、`2025-12-03` から呼ぶ。`checkRunFactsCoverWindow` は今の master に無く、展示1位の PR（枝 claude/f-exhibition-top-facts）で足す。切り替えの PR は、その PR のマージを前提にする。
 - verify は書き手の側で、「呼ぶ関数の名」と「埋まりの確かめが先」を見る。
+- 書き手は GitHub Actions（aggregate-course-baseline-stats.yml、JST 00:50）が、その時の master で回す。Vercel の配備の重なりは当たらない。守る順は「適用を確かめてから、書き手の PR をマージする」だけ。逆だと、00:50 の回で RPC が落ちる（throw して書かないので、値は前日のまま残る）。
+- 同じ PR で、st_course_baseline.course の注釈（094:58「actual_course_N 由来」）に当たる記述と ADR-0068 に、出所が entry_course 優先に変わることを1行足す。
 
-## 適用と戻し（オーナーの db-apply。J と同じ回に当ててよい）
+## 適用と戻し（オーナーの db-apply）
 - 適用:
   - 上の SQL の塊を、そのまま1つのマイグレーションにする。関数を2本足すだけで、表・行・既存の関数は変えない。
-  - J のマイグレーションと番号を並べて、同じ回に当てられる。依存は無いので、順は問わない（facts の表は 212・213 で既にある）。
-- 適用の確かめ（読み取り）: `SELECT proname FROM pg_proc WHERE proname IN ('compute_st_course_baseline_facts','compute_nige_second_by_course_facts');` が2行。
+  - 依存は無いので単独で当ててよい（J の残りの M3・M4 は別の検証を待っているので、まとめると F が止まる）。
+  - 当てる前に、上の「適用の前」の照合と時間の記録を済ませる。
+- 適用の確かめ（読み取り、1文ずつ）:
+  - `SELECT proname, proconfig FROM pg_proc WHERE proname IN ('compute_st_course_baseline_facts','compute_nige_second_by_course_facts');` が2行で、proconfig に search_path がある
+  - `SELECT has_function_privilege('anon', 'public.compute_st_course_baseline_facts()', 'EXECUTE'), has_function_privilege('service_role', 'public.compute_st_course_baseline_facts()', 'EXECUTE');` が false・true（逃げも同じ）
+  - `SELECT rolbypassrls FROM pg_roles WHERE rolname = 'service_role';` が true（Supabase の既定。この repo では未確認。偽なら facts の RLS で0行になり、書き手は止まる）
 - 戻し: 書き手を替える前なら、次の2行だけで済む（画面にも書き手にも影響なし）。
 
 ```sql
@@ -231,6 +307,14 @@ DROP FUNCTION IF EXISTS public.compute_nige_second_by_course_facts();
 ```
 
 - 書き手を替えた後に戻すときは、先に書き手を古い関数へ戻す PR をマージしてから落とす。
+
+## 審査の記録（system-architect 2026-12-01）
+直して進める（P0 なし）。式・窓関数・NULL の扱い・添字・権限は 094 と合っている。直した物:
+- P1 照合が回らない（service_role だけの関数を claude_ro から呼べない。SQL Editor は最後の文しか出さない）→ 入力の突き合わせを1文ずつ、適用の後は4文に分けた
+- P1 差の出所の数えの抜け → 表に2行、照合に列を足した
+- P1 era の索引が無く全件を読む → `race_id >= '2025-12-03'` で PK の範囲に絞った
+- P2 配備の前提（Actions で動く）・J とまとめる必要なし・適用の確かめの不足 → 直した
+- P3 同じレースで course が重なると inner_min が決まらない（旧版も同じ）。照合で差が出たときの候補
 
 ## 未検証
 - 本番の値の一致。上の照合 SQL を、適用の後に回すまで分からない。
