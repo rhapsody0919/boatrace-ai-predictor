@@ -6,6 +6,7 @@
  * - JST 01〜05時の起動では、加えて main の古い半月を1つずつ順に組み立て直す（後からの訂正を拾う）。進みは cursor
  *   （共通ラッパの scrape_job_state.cursor）に「次の半月の始まりの日」で持ち、末まで行ったら最初に戻る
  * - 変わった行だけを書き、窓の中で組み立て直した行に無い facts の main の行を消す。消える行が窓の既存の2割を超えたら書かずに止める
+ * - 女子戦の区分（field_gender）の選手の性別は、起動に1回 loadRacerSex で racer_sex を読む（loadRacerSex を渡さない偽の試験は NULL）
  * 読み書きは deps で受ける（verify は偽の関数で確かめる）
  */
 import { MAIN_TABLES_START } from "./kbArchiveBoundary.js";
@@ -43,7 +44,9 @@ export function windowsFor({ today, hourJst, cursor }) {
 }
 
 /** 1つの窓の行（純関数）。parts は race_id ごとの本体の行 */
-export function buildMainWindowRows({ races, entries, results, timings, exhibitions, conditions, seriesOf }, overrideGrades, overrideKinds = new Map()) {
+export function buildMainWindowRows(
+  { races, entries, results, timings, exhibitions, conditions, seriesOf }, overrideGrades, overrideKinds = new Map(), sexById = new Map(),
+) {
   const by = (rows, key = "race_id") => {
     const m = new Map();
     for (const r of rows) m.set(r[key], [...(m.get(r[key]) ?? []), r]);
@@ -59,7 +62,7 @@ export function buildMainWindowRows({ races, entries, results, timings, exhibiti
     raceRows.push(buildMainRaceFact({
       race, result, conditions: conditionsOf.get(race.race_id) ?? null, series: seriesOf(race), override: overrideGrades.get(race.race_id) ?? null,
       overrideKind: overrideKinds.get(race.race_id) ?? null,
-      entries: entriesOf.get(race.race_id) ?? [],
+      entries: entriesOf.get(race.race_id) ?? [], timings: timingsOf.get(race.race_id) ?? [], sexById,
     }));
     runRows.push(...buildMainRunFacts(race, entriesOf.get(race.race_id) ?? [], {
       result, timings: timingsOf.get(race.race_id) ?? [], exhibitions: exhibitionsOf.get(race.race_id) ?? [],
@@ -71,18 +74,21 @@ export function buildMainWindowRows({ races, entries, results, timings, exhibiti
 /**
  * @param {{ today: string, hourJst: number, cursor: string|null, allowMassDelete?: boolean, log?: (s: string) => void,
  *   loadOverrides: (range: object) => Promise<{raceIds: string[], grades: string[], seriesKinds?: string[]}>,
+ *   loadRacerSex?: () => Promise<Map<number, number>>,
  *   fetchWindow: (range: object) => Promise<object>, fetchExistingKeys: (range: object) => Promise<{race: string[], run: string[]}>,
  *   writeWindow: (plan: object) => Promise<{written: number}> }} deps
  */
 export async function runRaceFactsMainJob({
-  today, hourJst, cursor, loadOverrides, fetchWindow, fetchExistingKeys, writeWindow, allowMassDelete = false, log = console.log,
+  today, hourJst, cursor, loadOverrides, fetchWindow, fetchExistingKeys, writeWindow, loadRacerSex = async () => new Map(),
+  allowMassDelete = false, log = console.log,
 }) {
   const { windows, nextCursor } = windowsFor({ today, hourJst, cursor });
+  const sexById = await loadRacerSex();
   const totals = { races: 0, runs: 0, written: 0, stale: 0 };
   for (const range of windows) {
     const overrides = await loadOverrides(range);
     const { grades: overrideGrades, kinds: overrideKinds } = overrideMapsOf(overrides);
-    const { raceRows, runRows } = buildMainWindowRows(await fetchWindow(range), overrideGrades, overrideKinds);
+    const { raceRows, runRows } = buildMainWindowRows(await fetchWindow(range), overrideGrades, overrideKinds, sexById);
     const existing = await fetchExistingKeys(range);
     const staleRace = staleKeysOf(existing.race, raceRows.map((r) => r.race_id));
     const staleRun = staleKeysOf(existing.run, runRows.map((r) => `${r.race_id}|${r.boat_number}`));
@@ -113,12 +119,23 @@ const MAIN_PARTS = [
   ["race_conditions", "race_id,weather,wind_direction,wind_speed,wave_height,temperature,water_temperature,race_title,series_day,is_final_day,race_stage,weather_observed_at", ["race_id"]],
 ];
 
+/**
+ * racer_sex（214）の全行を登番 → 性別（1=男・2=女）の Map にする。main の Cron と kb の CLI が起動に1回読む。
+ * 読みの失敗は例外。0行も例外（214 は過去分の CLI と fan_period の Cron で埋まっている。空なら field_gender が全て NULL になる）
+ */
+export async function loadRacerSex(client) {
+  const rows = await fetchAll("racer_sex", "racer_id,sex", (q) => q.order("racer_id"), { client });
+  if (rows.length === 0) throw new Error("racer_sex が0行（field_gender を決められない。racer-sex-backfill の投入を確かめる）");
+  return new Map(rows.map((r) => [r.racer_id, r.sex]));
+}
+
 /** 本番の読み書き（api/cron/race-facts-main.js が渡す）。dryRun（shadow）は書かず、書く予定の数だけを返す */
 export function mainJobDeps(client, { dryRun }) {
   const all = (table, select, order, build) =>
     fetchAll(table, select, (q) => order.reduce((acc, c) => acc.order(c), build(q)), { client });
   return {
     loadOverrides: async (range) => (await loadJudgeInputs({ client, era: "main", ranges: [range] })).overrides,
+    loadRacerSex: () => loadRacerSex(client),
     fetchWindow: async (range) => {
       const [races, entries, results, timings, exhibitions, conditions] = await Promise.all(
         MAIN_PARTS.map(([t, sel, order]) => all(t, sel, order, (q) => byRange(q, range))),

@@ -50,6 +50,7 @@ async function main() {
   const { halfMonthRanges, kbYearRanges, addDays } = await import("../lib/racerCareerSeries.js");
   const { writeFactsWindow } = await import("../lib/raceFactsWrite.js");
   const { runKbFacts } = await import("../lib/raceFactsKbJob.js");
+  const { loadRacerSex } = await import("../lib/raceFactsMainJob.js");
   const dryRun = !opts.apply;
   const client = supabase;
   console.log(`race-facts-backfill: kb ${opts.from}〜${opts.to}${dryRun ? "（数えるだけ。書くには --apply）" : "（書く）"}`);
@@ -62,6 +63,8 @@ async function main() {
     ranges: halfMonthRanges(opts.from, opts.to),
     overrides: inputs.overrides,
     allowMassDelete: opts.allowMassDelete,
+    // 女子戦の区分（field_gender）の選手の性別（racer_sex）。起動に1回読む
+    loadRacerSex: () => loadRacerSex(client),
     fetchWindow: async (range) => ({
       races: await fetchAll("kb_archive_races", "*", (q) => byRange(q, range).order("race_id"), { client }),
       boats: await fetchAll("kb_archive_boats", "*", (q) => byRange(q, range).order("race_id").order("boat_number"), { client }),
