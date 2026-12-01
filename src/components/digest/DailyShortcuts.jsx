@@ -20,7 +20,14 @@ export default function DailyShortcuts() {
   return (
     <nav className="daily-shortcuts" aria-label="今日の近道">
       {shortcutsOf(getTodayJST()).map((s) => (
-        <Link key={s.to} to={s.to} className="daily-shortcuts__item">
+        <Link
+          key={s.to}
+          to={s.to}
+          className="daily-shortcuts__item"
+          // アプリはページを移っても位置を先頭へ戻さない。長いトップの途中から押すと、行き先の途中（注意事項等）に
+          // 着いていた（ファン評価1周目 P1）。近道は行き先の頭を見せたいので、押したときに先頭へ戻す
+          onClick={() => window.scrollTo({ top: 0 })}
+        >
           {s.label}
         </Link>
       ))}

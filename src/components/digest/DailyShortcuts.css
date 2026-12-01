@@ -24,6 +24,13 @@
   white-space: nowrap;
 }
 
+.daily-shortcuts__item::after {
+  /* 別のページへ移る印（ページの中の絞り込みに見えないように。ファン評価1周目） */
+  content: "›";
+  margin-left: 0.375rem;
+  color: var(--text-secondary);
+}
+
 .daily-shortcuts__item:hover {
   border-color: var(--brand-accent-primary);
 }

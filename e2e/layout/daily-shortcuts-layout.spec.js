@@ -34,3 +34,14 @@ for (const path of ["/", "/today"]) {
     }
   });
 }
+
+test("近道を押すと、トップの途中からでも行き先の頭から出る（ファン評価1周目 P1）", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const link = page.getByRole("navigation", { name: "今日の近道" }).getByRole("link").first();
+  await expect(link).toBeVisible({ timeout: 20000 });
+  await link.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await link.click();
+  await expect(page).toHaveURL(/tab=formranking/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
+});
