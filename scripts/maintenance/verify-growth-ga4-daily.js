@@ -60,9 +60,12 @@ assert.deepEqual(Object.keys(other.rows[0]).sort(), cols);
 
 // 消す条件
 const old = [{ ...pv("pv:記事", "Referral", 2) }];
-assert.equal(planDay(old, topRows).stale.length, 0, "site の行が無い日（処理前）は消さない");
-assert.deepEqual(planDay(old, [...siteRows, ...topRows]).stale, [{ date: "2026-11-30", series: "pv:記事", channel: "Referral" }]);
-assert.equal(planDay(siteRows, siteRows).toWrite.length, 0, "変わらない行は書かない");
+const seen = new Set(["site", "pv:トップ", "pv:記事"]);
+assert.equal(planDay(old, topRows, seen).stale.length, 0, "site の行が無い日（処理前）は消さない");
+assert.deepEqual(planDay(old, [...siteRows, ...topRows], seen).stale, [{ date: "2026-11-30", series: "pv:記事", channel: "Referral" }]);
+assert.equal(planDay(old, [...siteRows, ...topRows], new Set(["site", "pv:トップ"])).stale.length, 0, "範囲で空だった系列（pv:記事）は消さない");
+assert.equal(planDay(siteRows, siteRows, seen).toWrite.length, 0, "変わらない行は書かない");
+assert.throws(() => toRows(site, [{ dimensionValues: mv("20261130"), metricValues: mv(1, 2, 3) }], T), /数でない/, "欠けた値を NULL にしない");
 
 // 引数
 assert.deepEqual(parseArgs([]), { ...DAILY_WINDOW, dryRun: false });

@@ -39,7 +39,11 @@ export function toRows(query, apiRows, fetchedAt) {
     const dims = r.dimensionValues.map((d) => d.value);
     const metric = (name) => {
       const i = query.metrics.indexOf(name);
-      return i < 0 ? null : Math.round(Number(r.metricValues[i].value));
+      if (i < 0) return null;
+      const v = Number(r.metricValues[i]?.value);
+      // 欠けた値を黙って NULL（JSON の NaN）にしない
+      if (!Number.isFinite(v)) throw new Error(`GA4 の ${query.name} の ${name} が数でない`);
+      return Math.round(v);
     };
     return {
       date: ga4Date(dims[0]),
@@ -77,14 +81,15 @@ const keyOf = (r) => JSON.stringify(KEY_COLUMNS.map((c) => r[c]));
 
 /**
  * 1日ぶんの書き込みの計画。変わらない行は書かない。サイトの合計の行があった日（GA4 が処理済みの日）だけ、
- * 今回の取得に無い既存の行を消す（ある経路の値が消えた日に古い値を残さない）
+ * 今回の取得に無い既存の行を消す（ある経路の値が消えた日に古い値を残さない）。
+ * 消すのは、今回の範囲で1行以上返した系列（seriesSeen）の行だけ。成功して空で返った要求（絞りの誤り等）の系列を消さない
  */
-export function planDay(existingRows, incomingRows) {
+export function planDay(existingRows, incomingRows, seriesSeen) {
   const { toWrite, stats } = diffRows(existingRows, incomingRows, { keyColumns: KEY_COLUMNS, ignoreColumns: ["fetched_at"] });
   const keys = new Set(incomingRows.map(keyOf));
   const complete = incomingRows.some((r) => r.series === "site");
   const stale = complete
-    ? existingRows.filter((r) => !keys.has(keyOf(r))).map((r) => Object.fromEntries(KEY_COLUMNS.map((c) => [c, r[c]])))
+    ? existingRows.filter((r) => seriesSeen.has(r.series) && !keys.has(keyOf(r))).map((r) => Object.fromEntries(KEY_COLUMNS.map((c) => [c, r[c]])))
     : [];
   return { toWrite, stale, unchanged: stats.unchanged };
 }
@@ -119,10 +124,11 @@ export async function fetchRange(analyticsData, propertyId, host, from, to, fetc
 /** 範囲の行を日ごとに書く。日ごとの行数・書いた数だけをログに出す */
 export async function writeRange({ readExisting, upsert, deleteRows }, dates, rows, log) {
   const byDate = Map.groupBy(rows, (r) => r.date);
+  const seriesSeen = new Set(rows.map((r) => r.series));
   const written = [];
   for (const date of dates) {
     const incoming = byDate.get(date) ?? [];
-    const plan = planDay(await readExisting(date), incoming);
+    const plan = planDay(await readExisting(date), incoming, seriesSeen);
     await upsert(date, plan.toWrite);
     if (plan.stale.length > 0) await deleteRows(date, plan.stale);
     log(`${date}: ${incoming.length}行（書いた${plan.toWrite.length}・変更なし${plan.unchanged}・消した${plan.stale.length}）`);
