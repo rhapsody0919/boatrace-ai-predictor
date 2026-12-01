@@ -1,30 +1,11 @@
 /* 会場ページの「今節のモーター」（BOA-1744）。上位は茶、下位は灰の薄い地をセルの内側に（行の罫線を残す。モック第2版） */
 .vmm-card {
-  --vmm-high-bg: rgba(152, 97, 40, 0.18);
-  --vmm-high-text: #6b3f12;
-  --vmm-low-bg: rgba(84, 92, 102, 0.16);
-  --vmm-low-text: #3d454f;
   background: var(--surface-card);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   padding: var(--spacing-4);
   margin-bottom: var(--spacing-4);
   color: var(--text-primary);
-}
-/* ダーク（明示の選択と、OS の設定のまま）。値はモック第2版 */
-[data-theme="dark"] .vmm-card {
-  --vmm-high-bg: rgba(211, 155, 94, 0.3);
-  --vmm-high-text: #f0c88e;
-  --vmm-low-bg: rgba(170, 176, 184, 0.22);
-  --vmm-low-text: #dfe3e8;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .vmm-card {
-    --vmm-high-bg: rgba(211, 155, 94, 0.3);
-    --vmm-high-text: #f0c88e;
-    --vmm-low-bg: rgba(170, 176, 184, 0.22);
-    --vmm-low-text: #dfe3e8;
-  }
 }
 .vmm-card h2 {
   font-size: var(--font-size-lg);
@@ -55,13 +36,14 @@
   border-radius: 5px;
   margin-right: 4px;
 }
+/* 色はテーマで替わるトークンから（茶は銅の字の色、灰は副の字の色の薄い地） */
 .vmm-high {
-  background: var(--vmm-high-bg);
-  color: var(--vmm-high-text);
+  background: color-mix(in srgb, var(--podium-bronze-text) 22%, transparent);
+  color: var(--podium-bronze-text);
 }
 .vmm-low {
-  background: var(--vmm-low-bg);
-  color: var(--vmm-low-text);
+  background: color-mix(in srgb, var(--text-secondary) 20%, transparent);
+  color: var(--text-primary);
 }
 .vmm-table {
   width: 100%;
