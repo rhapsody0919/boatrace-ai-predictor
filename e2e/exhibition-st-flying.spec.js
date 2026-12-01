@@ -31,6 +31,8 @@ test("直前情報の展示STは、展示でフライングした艇を F.01 と
   // 展示ST は6艇の上位・下位で1着の率に差が出るかを確かめていないので、どの艇にも金枠を付けない
   // （plan.md §14 の色の決まり、意味づけ 2026-11-30。前は印の無い艇の最良に金枠を付けていた）
   await expect(row.locator("td.drt-best")).toHaveCount(0);
+  // 枠を外しても、印の無い艇は値（0.xx）をそのまま出す（前の「金枠の値は 0.xx の形」の置き換え）
+  await expect(row.locator("td.drt-cell").first()).toHaveText(/^\d\.\d{2}$/);
 });
 
 test("展示STの表記: 印があれば公式どおり F.01・L、無ければ値だけ", async () => {
