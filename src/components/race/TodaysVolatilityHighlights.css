@@ -86,18 +86,21 @@
   color: var(--text-secondary);
 }
 
-.volatility-highlights__accuracy-link {
+.volatility-highlights__accuracy-link,
+.volatility-highlights__today-link {
   margin: 0.6rem 0 0;
   text-align: right;
 }
 
-.volatility-highlights__accuracy-link a {
+.volatility-highlights__accuracy-link a,
+.volatility-highlights__today-link a {
   color: var(--brand-accent-primary);
   font-size: 0.85rem;
   text-decoration: none;
 }
 
-.volatility-highlights__accuracy-link a:hover {
+.volatility-highlights__accuracy-link a:hover,
+.volatility-highlights__today-link a:hover {
   text-decoration: underline;
 }
 
@@ -156,7 +159,9 @@
 }
 
 /* 「イン崩れ注意度の実績を見る」も押せる高さ 44px 以上（#1602 ファン評価2周目。旧表示の AccuracyLink は変えない） */
-.volatility-highlights--in-caution .volatility-highlights__accuracy-link a {
+/* 「すべての注意度を見る（本日のデータ一覧）」も同じ（導線の直し 2026-12-01） */
+.volatility-highlights--in-caution .volatility-highlights__accuracy-link a,
+.volatility-highlights--in-caution .volatility-highlights__today-link a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

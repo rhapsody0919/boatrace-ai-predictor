@@ -41,6 +41,8 @@ const sendHomeCaution = (input) => {
 import "./TodaysVolatilityHighlights.css";
 
 const HIGHLIGHT_COUNT = 5;
+// 注意度の欄はトップでは要約にし、全部は /today に任せる（導線の直し 2026-12-01、取りまとめの判断「注意度はトップ要約・/today 詳細」）
+const IN_CAUTION_HOME_COUNT = 3;
 
 /** 締切を過ぎたか（結果が出たレースも含む）。締切前のレースから選ぶために使う（BOA-757） */
 const isClosed = (race, nowHHMM) =>
@@ -240,7 +242,7 @@ function TodaysVolatilityHighlights({ venuesData, nowHHMM = null }) {
 
 /** BOA-822: 今日のイン崩れ注意度（崩れやすい順・堅めの順の2列。行全体を押せる） */
 function InCautionHighlights({ venuesData, nowHHMM }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const {
     high: highRaces,
     low: lowRaces,
@@ -248,7 +250,7 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
     poolSize,
   } = pickVolatilityHighlights(
     flattenInCautionRaces(venuesData, nowHHMM),
-    HIGHLIGHT_COUNT,
+    IN_CAUTION_HOME_COUNT,
     "pct",
   );
   // 欄が画面に入ったらページごとに1回（race_id・段なし）。行を押したらそのレースの段つき（BOA-822 task 27）
@@ -296,6 +298,13 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
           onRaceClick={onRaceClick}
         />
       </div>
+      {/* i18n-allow-start: ja のときだけ出す導線（遷移先の /today が ja 専用） */}
+      {i18n.language === "ja" && (
+        <p className="volatility-highlights__today-link">
+          <Link to="/today">すべての注意度を見る（本日のデータ一覧）→</Link>
+        </p>
+      )}
+      {/* i18n-allow-end */}
       <AccuracyLink
         label={t("inCaution.home.accuracyLink")}
         onClick={() => sendHomeCaution({ target: "accuracy" })}
