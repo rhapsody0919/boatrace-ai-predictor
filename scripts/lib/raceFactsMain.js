@@ -13,11 +13,12 @@
  * - 3連単は race_results.payout_trio、3連複は payout_trifecta（列名と中身が逆、data-columns.md 6行目）
  * - 本体に無い列（潮位・オリジナル展示）は NULL。後の段で同じ関数を通して埋める
  * - 風の扇形（wind_sector）は race_conditions.wind_direction（画面の矢印の番号）と風速から src/pure/windSector.js で決める
+ * - field_gender は race_entries の選手から、race_start_timings の着欄が「欠」の艇を除いて fieldGenderOf で決める（結果の前は全艇）
  */
 import { isCareerFinalStage } from "../../src/pure/racerCareerStats.js";
 import { finishMarkFromCode } from "./kbGapFill.js";
 import { MAIN_TABLES_START } from "./kbArchiveBoundary.js";
-import { RACE_FACTS_RULE_VERSION, RUN_FACTS_RULE_VERSION, racerIdsOf } from "./raceFactsKb.js";
+import { RACE_FACTS_RULE_VERSION, RUN_FACTS_RULE_VERSION, fieldGenderOf, racerIdsOf } from "./raceFactsKb.js";
 import { windSectorOf } from "../../src/pure/windSector.js";
 
 const CLASS_GRADE = Object.freeze({ Lady: "G3", Takumi: "G3", Rookie: "ippan", Venus: "ippan" });
@@ -99,13 +100,17 @@ function resultColumns(result) {
 }
 
 /**
- * @param {{ race: object, result?: object|null, conditions?: object|null, series?: object|null, override?: string|null, entries?: object[] }} input
+ * @param {{ race: object, result?: object|null, conditions?: object|null, series?: object|null, override?: string|null, overrideKind?: string|null,
+ *   entries?: object[], timings?: object[], sexById?: Map<number, number> }} input timings は欠場の判定、sexById は racer_sex（渡さなければ field_gender は null）
  */
-export function buildMainRaceFact({ race, result = null, conditions = null, series = null, override = null, overrideKind = null, entries = [] }) {
+export function buildMainRaceFact({
+  race, result = null, conditions = null, series = null, override = null, overrideKind = null, entries = [], timings = [], sexById = new Map(),
+}) {
   const date = assertMainRace(race);
   const s = seriesColumns(conditions, series, overrideKind);
   const w = weatherColumns(conditions, conditionSourceOf(conditions, race, date), race.venue_code);
   const r = resultColumns(result);
+  const absentBoats = new Set(timings.filter((t) => finishOf(t).mark === "欠").map((t) => t.boat_number));
   return {
     race_id: race.race_id,
     era: "main",
@@ -117,6 +122,7 @@ export function buildMainRaceFact({ race, result = null, conditions = null, seri
     is_final_day: s.is_final_day,
     race_grade: mainGradeOf(race, series, override),
     series_kind: s.series_kind,
+    field_gender: fieldGenderOf(entries.map((e) => ({ racer_id: orNull(e.racer_id), absent: absentBoats.has(e.boat_number) })), sexById),
     stage_raw: s.stage_raw,
     is_final: s.is_final,
     deadline_time: orNull(race.start_time),
