@@ -59,6 +59,11 @@
   }
 }
 
+/* 確定後の 5＋4 では2段目の右に1マス空く。空きは地（線の色）が出て灰色の塊に見えたので、最後のタブが残りの幅を取る */
+.race-tabs-btn:last-child {
+  flex-grow: 1;
+}
+
 .race-tabs-btn.is-active {
   color: var(--brand-accent-primary);
   background: var(--surface-card);
