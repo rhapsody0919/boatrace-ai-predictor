@@ -1,0 +1,116 @@
+/* 会場ページの「今節のモーター」（BOA-1744）。上位は茶、下位は灰の薄い地をセルの内側に（行の罫線を残す。モック第2版） */
+.vmm-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+  color: var(--text-primary);
+}
+.vmm-card h2 {
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--spacing-2);
+}
+.vmm-card > * {
+  max-width: 760px;
+}
+.vmm-desc,
+.vmm-foot,
+.vmm-loading,
+.vmm-runs,
+.vmm-name small,
+.vmm-sub small {
+  color: var(--text-secondary);
+}
+.vmm-desc,
+.vmm-foot,
+.vmm-key,
+.vmm-line {
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+.vmm-key span,
+.vmm-rate span {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-right: 4px;
+}
+/* 色はテーマで替わるトークンから（茶は銅の字の色、灰は副の字の色の薄い地） */
+.vmm-high {
+  background: color-mix(in srgb, var(--podium-bronze-text) 22%, transparent);
+  color: var(--podium-bronze-text);
+}
+.vmm-low {
+  background: color-mix(in srgb, var(--text-secondary) 20%, transparent);
+  color: var(--text-primary);
+}
+.vmm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.vmm-table th,
+.vmm-table td {
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: right;
+  vertical-align: top;
+}
+.vmm-table th {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+/* 使用者の列の見出しは長いので折り返す（375px で率の列を押し出さない） */
+.vmm-table th:nth-child(2) {
+  white-space: normal;
+}
+.vmm-table th:nth-child(2),
+.vmm-table th:last-child,
+.vmm-table .vmm-name,
+.vmm-table td:last-child {
+  text-align: left;
+}
+.vmm-motor,
+.vmm-rate,
+.vmm-slot a {
+  font-weight: var(--font-weight-bold);
+}
+.vmm-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: var(--font-size-xs);
+}
+.vmm-slot {
+  white-space: nowrap;
+}
+.vmm-slot .rol-boat-badge {
+  margin-left: 2px;
+}
+.vmm-slot a,
+.vmm-line a {
+  color: var(--brand-accent-primary);
+}
+/* 375px は走数と出番を名前の下へ、広い幅は列に。率の3列が枠に収まるよう余白と字を詰める */
+@media (max-width: 600px) {
+  .vmm-card {
+    padding: var(--spacing-3);
+  }
+  .vmm-rate {
+    font-size: var(--font-size-sm);
+  }
+  .vmm-rate span {
+    padding: 1px 3px;
+    margin-right: 0;
+  }
+  .vmm-wide {
+    display: none;
+  }
+}
+@media (min-width: 601px) {
+  .vmm-narrow {
+    display: none;
+  }
+}

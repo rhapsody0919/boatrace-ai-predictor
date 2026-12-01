@@ -96,6 +96,27 @@
       "midnight": "Midnight race"
     }
   },
+  "venueMeetMotors": {
+    "title": "Motors this meet",
+    "desc": "{{count}} motors used in {{meet}}. Totals since the motor change ({{since}}) through the previous meet",
+    "high": "Top",
+    "low": "Bottom",
+    "keyNote": "Ranked separately for 1st-place rate, top-2 rate and top-3 rate. Sorted by top-2 rate",
+    "colMotor": "Motor",
+    "colUserNarrow": "User / starts · today's races (deadline · boat #)",
+    "colUser": "User this meet",
+    "colRuns": "Starts",
+    "colSlots": "Today's races (deadline · boat #)",
+    "rate1": "1st %",
+    "rate2": "Top-2 %",
+    "rate3": "Top-3 %",
+    "runs": "{{n}} starts",
+    "note": "Rates are totals calculated by this site from finishing positions in the usage history (since {{since}}, excluding scratches) and may differ slightly from the venue's official values. They are motor values and include differences in the racers' classes. These are past results and do not guarantee today's outcome.",
+    "rankingLink": "Top-2 rate ranking of all motors",
+    "fewRuns": "Not enough races since the motor change yet, so the motor comparison is not shown for this meet.",
+    "loading": "Loading…",
+    "fetchError": "Could not load this meet's motors."
+  },
   "venueRaceList": {
     "title": "Race list",
     "metaTitle": "{{venue}} Boat Race Predictions & Race Card Today - AI Data | Ryujin Radar",
