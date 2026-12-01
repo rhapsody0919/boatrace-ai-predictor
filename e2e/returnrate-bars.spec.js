@@ -54,8 +54,10 @@ test("回収率: 単勝・複勝の6艇の横の棒に走数・100% の線・固
 
   // 100% の点線は6行とも、目盛りは 0〜200% で2つの図とも同じ
   await expect(win.locator(".rb-ref")).toHaveCount(6);
-  await expect(win.locator(".rb-tick").last()).toHaveText("200%");
-  await expect(place.locator(".rb-tick").last()).toHaveText("200%");
+  // 点線の位置の目盛り（.rb-tick--ref）は普通の目盛りの後ろに描かれ、100% の文字と重ねないよう空にしてある。それを除いた右端を見る
+  await expect(win.locator(".rb-tick:not(.rb-tick--ref)").last()).toHaveText("200%");
+  await expect(place.locator(".rb-tick:not(.rb-tick--ref)").last()).toHaveText("200%");
+  await expect(win.locator(".rb-tick--ref")).toHaveText("");
   await expect(win.locator(".rb-legend")).toContainText("100% の点線");
 
   // 判定の色・表・画面の注釈は無い
