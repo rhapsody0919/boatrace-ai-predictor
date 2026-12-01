@@ -944,9 +944,7 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
     await openSonarTab(page);
     const section = sectionOf(page);
     await section
-      .getByText(
-        "AIの見立て（補助）: ほかの項目をそろえたうえで、どの項目が効くか",
-      )
+      .getByText("AIの見立て（補助）", { exact: true })
       .click();
     await expect.poll(() => calls.contribution.length).toBeGreaterThan(0);
     expect(calls.contribution[0]).toMatchObject({

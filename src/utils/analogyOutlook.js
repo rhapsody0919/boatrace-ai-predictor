@@ -31,7 +31,8 @@ export function to100(values) {
  */
 export function directionText(group, direction, t) {
   if (direction === undefined || direction === null) return null;
-  if (direction === "none") return t(`${k}.dir.none`);
+  // 向きが決まらない項目は文を出さない（「向きははっきりしない」は外す。G1 束8 R-82、オーナー承認 2026-12-01）
+  if (direction === "none") return null;
   if (direction === "varies") return t(`${k}.dir.varies`);
   if (direction === "middle")
     return t(`${k}.dir.middle.${group}`, {
