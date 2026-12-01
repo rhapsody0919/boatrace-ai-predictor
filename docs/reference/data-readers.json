@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3231,
+    "sourceFiles": 3233,
     "filesWithAccess": 342,
-    "tableReaders": 995,
+    "tableReaders": 994,
     "tableWriters": 208,
     "rpcCallers": 61,
     "nameMentions": 290,
@@ -1461,12 +1461,6 @@
         },
         {
           "ref": "scripts/daily/scrape-exhibition-data.js:56",
-          "op": "select",
-          "via": "helper:fetchAll",
-          "columns": []
-        },
-        {
-          "ref": "scripts/daily/update-exhibition-time-top-stats.js:173",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -7284,6 +7278,12 @@
           ]
         },
         {
+          "ref": "scripts/lib/factsWindowGuard.js:60",
+          "op": "select",
+          "via": "helper:countOf",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/morningDigestFetch.js:79",
           "op": "select",
           "via": "client",
@@ -11185,12 +11185,6 @@
             "race_id",
             "winning_technique"
           ]
-        },
-        {
-          "ref": "scripts/daily/update-exhibition-time-top-stats.js:185",
-          "op": "select",
-          "via": "helper:fetchAll",
-          "columns": []
         },
         {
           "ref": "scripts/daily/update-moriarty-outcomes.js:46",
