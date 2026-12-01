@@ -5,10 +5,10 @@
   "nav": {
     "predictions": "🏁 AI預測",
     "hits": "✅ 命中紀錄",
-    "accuracy": "📈 準確率",
+    "accuracy": "📋 1號位失守注意度實績",
     "winningTechnique": "📊 數據分析工具",
     "winningTechniqueShort": "📊 分析",
-    "pastRaces": "📅 過往預測",
+    "pastRaces": "📅 過往比賽結果",
     "howToUse": "📚 使用說明",
     "guide": "📖 入門指南",
     "blog": "📝 部落格",

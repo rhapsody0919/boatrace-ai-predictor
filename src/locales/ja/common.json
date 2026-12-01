@@ -5,10 +5,10 @@
   "nav": {
     "predictions": "🏁 予想",
     "hits": "✅ 的中",
-    "accuracy": "📈 精度分析",
+    "accuracy": "📋 イン崩れ注意度の実績",
     "winningTechnique": "📊 データ分析ツール",
     "winningTechniqueShort": "📊 分析",
-    "pastRaces": "📅 過去の予想",
+    "pastRaces": "📅 過去のレース結果",
     "howToUse": "📚 使い方",
     "guide": "📖 完全ガイド",
     "blog": "📝 ブログ",

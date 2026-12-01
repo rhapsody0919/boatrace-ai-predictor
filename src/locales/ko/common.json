@@ -5,10 +5,10 @@
   "nav": {
     "predictions": "🏁 AI 예측",
     "hits": "✅ 적중 기록",
-    "accuracy": "📈 적중률",
+    "accuracy": "📋 1코스 이변 주의도 실적",
     "winningTechnique": "📊 데이터 분석 도구",
     "winningTechniqueShort": "📊 분석",
-    "pastRaces": "📅 지난 예측",
+    "pastRaces": "📅 지난 레이스 결과",
     "howToUse": "📚 이용 방법",
     "guide": "📖 입문 가이드",
     "blog": "📝 블로그",
