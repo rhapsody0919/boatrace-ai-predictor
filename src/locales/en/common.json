@@ -3321,10 +3321,14 @@
     },
     "returnRate": {
       "title": "💰 Racer × Boat Number ROI",
+      "periodChip": "Past 180 days",
+      "period": "Past 180 days ({{from}} – before this race)",
       "description": "Select a race being held today to see each racer's Win/Place bet return rate over the past 180 days when racing from the same boat number. A perspective on whether betting on them actually pays, beyond win rates.",
       "sample180Header": "Samples (180 days)",
       "winReturnHeader": "Win bet ROI",
       "placeReturnHeader": "Place bet ROI",
+      "breakEvenLine": "Dotted line at 100% = payouts equal the amount bet",
+      "sampleOf": "{{den}} starts",
       "note": "💡 The return rate is the total payout ratio if you had kept placing ¥100 Win/Place bets on every race from the same boat number over the past 180 days. Note that a small sample size reduces reliability."
     },
     "ad": {
@@ -4059,6 +4063,7 @@
     "prevResult": "Finish position and entry course from the racer's most recent race before this one at the same venue in the same meet (including races on previous days). The lower line shows that race's date and race number. If the racer has not raced yet this meet, it shows \"First race of the event\". Races without a finishing position are shown with a mark: F = flying start, L = late start, Abs = absent, Cap = capsized, Fell = fell overboard, Sank = sank, Obs = obstruction, Eng = engine stall, DNF = did not finish, DQ = disqualified, — = no position recorded. If the previous race's result is not in yet, it shows \"Awaiting result\" with that race's date and race number (results update hourly, so it may show \"Awaiting result\" for a while after the race ends)",
     "technique": "The racer's favorite winning style (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.). A clue for reading the turn prediction",
     "returnRate": "Past return rate if you had actually bet on this boat number. The number of races below is how many times the racer ran from this boat number in the past 180 days (reference value only; not a guarantee of results)",
+    "returnRateTool": "Win and place return rates for the six racers in the selected race, from races they ran in the same boat number over the past 180 days. The return rate shows total payouts as a percentage of the amount staked, assuming 100 yen on every race. Above 100% means payouts exceeded the stake. With few starts, a single hit moves the value a lot. These are past results and do not guarantee future outcomes.",
     "turnPrediction": "AI prediction of which boat is likely to win, and with which winning technique (Nige = escape, Sashi = inside pass, Makuri = outside sweep…), shown as the top patterns with probabilities. The technique is mostly decided at the first mark (1st turn)",
     "inKuzureIndex": "How likely Boat 1 (the inside course) is to lose, on a 0–100 scale compared with races at the same venue over the past 90 days (0 = most solid, 100 = most likely to be upset)",
     "venueTendency": "Past tendencies at this venue by boat number (course), such as winning techniques and win rates",

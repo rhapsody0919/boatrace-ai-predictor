@@ -6,11 +6,18 @@
  */
 import { useTranslation } from "react-i18next";
 import { useVenueRaceSelector } from "../../hooks/useVenueRaceSelector";
-import { bestOf } from "../../utils/bestOf";
+import TermHintButton from "../race/TermHintButton";
 import RacerBoatReturnRateChartControls from "./RacerBoatReturnRateChartControls";
 import RacerBoatReturnRateChartTable from "./RacerBoatReturnRateChartTable";
 import { useRacerBoatReturnRateBreakdown } from "./RacerBoatReturnRateChartData";
 import "./MotorConditionChart.css";
+
+// 集計の始まりの日（getRaceRacerBoatReturnRate と同じく今日から180日前）。「?」の頭の集計期間に出す
+function periodFrom() {
+  const d = new Date();
+  d.setDate(d.getDate() - 180);
+  return d.toISOString().split("T")[0].replaceAll("-", "/");
+}
 
 function RacerBoatReturnRateChart({
   initialVenueCode = null,
@@ -37,22 +44,19 @@ function RacerBoatReturnRateChart({
     t,
   });
 
-  // 単勝回収率が最も高い艇（同値は全部）。表示と同じ整数で比べる（R1）。
-  // 0% しかいないときは強調しない（> 0 の条件は以前から）
-  const bestWinReturnBoats = bestOf(
-    breakdown.map((r) => ({ boat: r.boat_number, value: r.win_return_rate })),
-    "max",
-    { digits: 0 },
-  );
-
   return (
     <div className="motor-condition-container">
       {!embedded && (
         <>
-          <h2>{t("analysis.returnRate.title")}</h2>
-          <p className="section-description">
-            {t("analysis.returnRate.description")}
-          </p>
+          {/* 説明文と注記は画面に残さず「?」へ。期間は見出しの横の札と「?」の頭（案B、G4 T-23） */}
+          <h2>
+            {t("analysis.returnRate.title")}
+            <TermHintButton
+              termKey="returnRateTool"
+              period={t("analysis.returnRate.period", { from: periodFrom() })}
+            />
+            <span className="rb-period">{t("analysis.returnRate.periodChip")}</span>
+          </h2>
         </>
       )}
 
@@ -79,12 +83,10 @@ function RacerBoatReturnRateChart({
       {!loading && !error && breakdown.length > 0 && (
         <RacerBoatReturnRateChartTable
           breakdown={breakdown}
-          bestWinReturnBoats={bestWinReturnBoats}
           t={t}
         />
       )}
 
-      <p className="table-note">{t("analysis.returnRate.note")}</p>
     </div>
   );
 }
