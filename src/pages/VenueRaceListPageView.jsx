@@ -16,6 +16,28 @@ import {
   VenueSummaryWithLink,
 } from "./VenueRaceListPageParts";
 
+// SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189）。会場カードの頭に置き、
+// 次のレースの直前の塊（自動スクロールの着地点）に一緒に入れる。一覧の頭に置くと、着いたときに上へ隠れていた
+// （導線の点検 2026-12-01、取りまとめの判断 B）
+function MeetBannerAndCards({ showBanner, venueCode, date, venueRaces, showCardsInGrid }) {
+  return (
+    <>
+      {showBanner && (
+        <VenueMeetBanner
+          venueCode={venueCode}
+          races={venueRaces.map((r) => r.rawData)}
+          today={date}
+        />
+      )}
+      <VenueCards
+        venueCode={venueCode}
+        date={date}
+        showCardsInGrid={showCardsInGrid}
+      />
+    </>
+  );
+}
+
 export default function VenueRaceListView({
   t,
   localize,
@@ -42,24 +64,11 @@ export default function VenueRaceListView({
     : "このレース場のデータはありません";
 
   const showCardsInGrid = !loading && !error && cardsBeforeIndex != null;
-  // SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189）。会場カードの頭に置き、
-  // 次のレースの直前の塊（自動スクロールの着地点）に一緒に入れる。一覧の頭に置くと、着いたときに上へ隠れていた
-  // （導線の点検 2026-12-01、取りまとめの判断 B）
   const venueCards = (
-    <>
-      {isToday && !loading && !error && (
-        <VenueMeetBanner
-          venueCode={venueCode}
-          races={venueRaces.map((r) => r.rawData)}
-          today={date}
-        />
-      )}
-      <VenueCards
-        venueCode={venueCode}
-        date={date}
-        showCardsInGrid={showCardsInGrid}
-      />
-    </>
+    <MeetBannerAndCards
+      showBanner={isToday && !loading && !error}
+      {...{ venueCode, date, venueRaces, showCardsInGrid }}
+    />
   );
 
   return (
