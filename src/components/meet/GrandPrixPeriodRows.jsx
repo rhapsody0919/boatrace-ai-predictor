@@ -21,13 +21,13 @@ const signed = (d, key) =>
 
 /** 差の灰の棒。0 を中央に、18人の差の最大で両側をそろえる */
 function DiffBar({ d, max, k }) {
-  if (d == null) return <span className="gpt-diff gpt-sub">—</span>;
+  if (d == null) return <span className="gpr-diff gpr-sub">—</span>;
   const w = max > 0 ? (Math.abs(d) / max) * 50 : 0;
   return (
-    <span className="gpt-diff">
-      <span className="gpt-diff-track">
+    <span className="gpr-diff">
+      <span className="gpr-diff-track">
         <span
-          className="gpt-diff-fill"
+          className="gpr-diff-fill"
           style={
             d >= 0
               ? { left: "50%", width: `${w}%` }
@@ -35,14 +35,14 @@ function DiffBar({ d, max, k }) {
           }
         />
       </span>
-      <span className="gpt-diff-num">{signed(d, k)}</span>
+      <span className="gpr-diff-num">{signed(d, k)}</span>
     </span>
   );
 }
 
 const GROUPS = [
-  [0, "gpt-group--2nd", "トライアル2ndから（賞金1〜6位）"],
-  [6, "gpt-group--1st", "トライアル1stから（賞金7〜18位）"],
+  [0, "gpr-group--2nd", "トライアル2ndから（賞金1〜6位）"],
+  [6, "gpr-group--1st", "トライアル1stから（賞金7〜18位）"],
 ];
 
 function Row({ r, i, k, max, on, onSel }) {
@@ -51,15 +51,15 @@ function Row({ r, i, k, max, on, onSel }) {
     <div
       data-toban={r.toban}
       role="row"
-      className={`gpt-row${on ? " gpt-row--on" : ""}`}
+      className={`gpr-row${on ? " gpr-row--on" : ""}`}
       onClick={(e) =>
         !e.target.closest("a, button") && onSel(on ? null : r.toban)
       }
     >
-      <span role="cell" className="gpt-row-name">
+      <span role="cell" className="gpr-row-name">
         <button
           type="button"
-          className="gpt-pick"
+          className="gpr-pick"
           aria-pressed={on}
           aria-label={`${r.name}を図で太く出す`}
           onClick={() => onSel(on ? null : r.toban)}
@@ -70,14 +70,14 @@ function Row({ r, i, k, max, on, onSel }) {
           {r.name}
         </Link>
       </span>
-      <span role="cell" className="gpt-row-val">
+      <span role="cell" className="gpr-row-val">
         {r.last ? (
           <>
             <b>{fmt(r.last.v, k)}</b>
-            <span className="gpt-sub">{r.last.starts}走</span>
+            <span className="gpr-sub">{r.last.starts}走</span>
           </>
         ) : (
-          <span className="gpt-sub">記録なし</span>
+          <span className="gpr-sub">記録なし</span>
         )}
       </span>
       <span role="cell">
@@ -96,19 +96,19 @@ export default function GrandPrixPeriodRows({ trend, k, sel, onSel }) {
   const [prev, last] = trend.periods.slice(-2).map(periodLabel);
   return (
     <div
-      className="gpt-rows"
+      className="gpr-rows"
       role="table"
       aria-label={`出場18人の${GP_TREND_METRICS[k].label}`}
     >
-      <div className="gpt-row gpt-row--head" role="row">
+      <div className="gpr-row gpr-row--head" role="row">
         <span role="columnheader">選手</span>
         <span role="columnheader">{last}</span>
         <span role="columnheader">{prev}との差</span>
       </div>
       {GROUPS.map(([from, cls, label], g) => (
         <div key={cls} role="rowgroup">
-          <p className={`gpt-group ${cls}`}>
-            <span className="gpt-group-dot" />
+          <p className={`gpr-group ${cls}`}>
+            <span className="gpr-group-dot" />
             {label}
           </p>
           {trend.racers

@@ -1,11 +1,11 @@
 /* 出場18人の期ごとの成績の一覧（GrandPrixPeriodRows.jsx）。--gp-sg・--gp-sg-soft は pages/GrandPrixPage.css */
-.gpt-rows {
+.gpr-rows {
   display: flex;
   flex-direction: column;
   max-width: 640px;
 }
 
-.gpt-row {
+.gpr-row {
   display: grid;
   /* rem でそろえる（em だと文字の小さい見出しの行だけ列の幅が変わる） */
   grid-template-columns: 7rem 3.4rem minmax(0, 1fr);
@@ -18,20 +18,20 @@
   cursor: pointer;
 }
 
-.gpt-row--head {
+.gpr-row--head {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
   cursor: default;
 }
 
 @media (min-width: 640px) {
-  .gpt-row {
+  .gpr-row {
     grid-template-columns: 8rem 4rem minmax(0, 320px);
   }
 }
 
 /* 2ndから・1stからの区切り（獲得賞金の図と同じ点） */
-.gpt .gpt-group {
+.gpr-rows .gpr-group {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -41,37 +41,37 @@
   color: var(--text-secondary);
 }
 
-.gpt-group-dot {
+.gpr-group-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--gp-sg);
 }
 
-.gpt-group--1st .gpt-group-dot {
+.gpr-group--1st .gpr-group-dot {
   background: var(--gp-sg-soft);
   box-shadow: inset 0 0 0 1px var(--gp-sg);
 }
 
-.gpt-row-name {
+.gpr-row-name {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.gpt-row-val {
+.gpr-row-val {
   display: flex;
   flex-direction: column;
   line-height: 1.2;
 }
 
-.gpt-diff {
+.gpr-diff {
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.gpt-diff-track {
+.gpr-diff-track {
   position: relative;
   flex: 1;
   height: 10px;
@@ -79,7 +79,7 @@
     center / 1px 100% no-repeat;
 }
 
-.gpt-diff-fill {
+.gpr-diff-fill {
   position: absolute;
   top: 1px;
   bottom: 1px;
@@ -92,14 +92,14 @@
   border-radius: 2px;
 }
 
-.gpt-diff-num {
+.gpr-diff-num {
   min-width: 3.2em;
   text-align: right;
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
 }
 
-.gpt-pick {
+.gpr-pick {
   min-width: 1.8em;
   padding: 0;
   border: 0;
@@ -110,10 +110,15 @@
   cursor: pointer;
 }
 
-.gpt-row-name a {
+.gpr-row-name a {
   color: var(--text-primary);
 }
 
-.gpt-row--on {
+.gpr-row--on {
   background: color-mix(in srgb, var(--gp-sg) 10%, transparent);
+}
+
+.gpr-rows .gpr-sub {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
 }
