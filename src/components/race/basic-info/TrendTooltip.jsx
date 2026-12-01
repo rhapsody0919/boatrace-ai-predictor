@@ -3,7 +3,7 @@
  * 3行まで: 日付・会場・R・グレード／艇番→進入コース・着順・ST／その時点の値。頭に「レースへ →」でレース詳細へ飛べる。
  * 決まり手・展示は出さない（飛び先で見る）。ほかの艇の値は添えない（横の位置が艇ごとに違う日付になるため）。
  */
-import { Link } from "react-router-dom";
+import { Link, useInRouterContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 // 言語の接頭辞は純関数の localizePath で付ける（config/languages は記事の束を読み込むので通さない）
 import { localizePath } from "../../../pure/localizePath.js";
@@ -46,6 +46,8 @@ export default function TrendTooltip({
   const { t, i18n } = useTranslation();
   const lp = (path) => localizePath(path, i18n.resolvedLanguage);
   const run = point.run;
+  // 押す前から最新の点を出すので、Router の外で描かれる所（図だけを描く確かめ）では普通の a で描く
+  const inRouter = useInRouterContext();
   const showValue = scale.tipValue && point.value != null;
   return (
     <div
@@ -63,14 +65,20 @@ export default function TrendTooltip({
           ×
         </button>
       )}
-      {run && (
-        <Link className="trc-tip-link" to={lp(`/race/${run.raceId}`)}>
-          {t("basicInfo.trend.toRace")}
-        </Link>
-      )}
+      {run &&
+        (inRouter ? (
+          <Link className="trc-tip-link" to={lp(`/race/${run.raceId}`)}>
+            {t("basicInfo.trend.toRace")}
+          </Link>
+        ) : (
+          <a className="trc-tip-link" href={lp(`/race/${run.raceId}`)}>
+            {t("basicInfo.trend.toRace")}
+          </a>
+        ))}
       {run && (
         <p className="trc-tip-line">
-          {`${Number(run.date.slice(5, 7))}/${run.date.slice(8, 10)} `}
+          {run.date &&
+            `${Number(run.date.slice(5, 7))}/${run.date.slice(8, 10)} `}
           {venueNameOf(t, Number(run.venueCode))} {raceNumberLabel(run.raceNo)}
           {run.raceGrade && ` ${GRADE_LABELS[run.raceGrade] ?? run.raceGrade}`}
         </p>

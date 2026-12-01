@@ -391,6 +391,8 @@ export default function TrendChart({
           scale={scale}
         />
       </svg>
+      {/* 図と同じ横の座標で読む帯（節ごとのモーター等）は図のすぐ下に付けたまま、値の枠はその下（ファン評価 12/01） */}
+      {renderBelow?.({ x, W, pad: PAD, sel })}
       {/* 押した点の値は図の下の決まった枠に出す。押す前は最新の点を出すので、押しても下の部品を動かさない
           （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した） */}
       <div className="trc-tipslot">
@@ -407,7 +409,6 @@ export default function TrendChart({
           />
         )}
       </div>
-      {renderBelow?.({ x, W, pad: PAD, sel })}
     </div>
   );
 }
