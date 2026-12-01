@@ -44,3 +44,19 @@ test("320px でも、タブの名前が語の途中で割れず1行に収まる�
   );
   for (const l of lines) expect(l.lines, `${l.label} の行の数`).toBe(1);
 });
+
+// 確定の前（8つ）と後（9つ）で列の数を5にそろえ、同じタブが段をまたいで動かない（オーナー 12/1、案A）。
+// 2つのレースは e2e/race-detail-tabs.spec.js と同じ録画（片方は確定前の8つ、片方は確定後の9つ）
+for (const path of ["/race/2026-09-27-02-11", "/race/2026-09-21-02-05"]) {
+  test(`767px 以下は、タブが8つでも9つでも5列で、1段目は同じ5つ（${path}）`, async ({ page }) => {
+    test.skip(page.viewportSize().width >= 768, "1段の幅では列の数が変わらない");
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    const bar = page.locator(".race-tabs-bar");
+    await expect(page.locator(".race-tabs-btn").first()).toBeVisible({ timeout: 30000 });
+    await expect(bar).toHaveAttribute("data-cols", "5");
+    const tops = await page.locator(".race-tabs-btn").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(tops.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(tops.slice(0, 5)).size, "1段目の5つ").toBe(1);
+    expect(tops[5], "6つ目は2段目").toBeGreaterThan(tops[0]);
+  });
+}
