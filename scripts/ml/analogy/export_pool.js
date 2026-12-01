@@ -36,7 +36,7 @@ import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { supabase } from "../../lib/supabaseClient.js";
 import { BUCKET, ensureBucket } from "./storage.js";
-import { assertCachedHeader, isMissingObjectError } from "./storageRules.js";
+import { assertCachedHeader, cacheReadDecision, listingHas } from "./storageRules.js";
 import { weekRanges } from "./week-ranges.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -107,13 +107,28 @@ async function fetchRange(table, cols, orderCols, rangeCol, lo, hi) {
   }
 }
 
+/** 控えのフォルダの一覧にそのファイルがあるか（一覧の取得の失敗は失敗させる） */
+async function cacheListed(key) {
+  const slash = key.lastIndexOf("/");
+  const dir = key.slice(0, slash);
+  const file = key.slice(slash + 1);
+  const { data, error } = await supabase.storage.from(BUCKET).list(dir, { limit: 100, search: file });
+  if (error) throw new Error(`${dir}/ の一覧の取得に失敗: ${error.message}`);
+  return listingHas(data, file);
+}
+
 /** Storage のキャッシュ（先頭行が列名の CSV.gz）の本体。無ければ null。読みの一時の失敗は3回まで読み直し、それでも失敗なら throw（「無い」にしない） */
 async function readCache(t, key) {
   let data = null;
+  let listed; // 一覧は最初の失敗のときに1回だけ見る
   for (let attempt = 1; ; attempt++) {
     const res = await supabase.storage.from(BUCKET).download(key);
     if (!res.error) { data = res.data; break; }
-    if (isMissingObjectError(res.error)) return null;
+    if (cacheReadDecision(res.error, listed) === "missing") return null;
+    if (listed === undefined) {
+      listed = await cacheListed(key);
+      if (cacheReadDecision(res.error, listed) === "missing") return null;
+    }
     if (attempt >= 3)
       throw new Error(`${key} の読みに失敗（${res.error.status ?? ""} ${res.error.message}）`);
     await new Promise((r) => setTimeout(r, 2000 * attempt));
