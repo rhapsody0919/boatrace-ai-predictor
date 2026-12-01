@@ -141,11 +141,6 @@ function RadarTableRow({ x, ix, on, rankText, withUnit }) {
   const c = x.cells[ix];
   const r = rateOf(c.hit);
   const u = rateOf(x.usual);
-  // 緑・赤は表示した値（その順位のときは整数、全レースは小数1桁）の差で決める
-  const d =
-    r !== null && u !== null
-      ? Math.round(r * 100) - Math.round(u * 1000) / 10
-      : null;
   return (
     <tr data-boat={x.boat} className={on ? "is-today" : undefined}>
       <th scope="row">
@@ -153,18 +148,9 @@ function RadarTableRow({ x, ix, on, rankText, withUnit }) {
       </th>
       <td>{c.rank ? withUnit(c.key, c.rank.value) : "—"}</td>
       <td>{rankText(c.rank)}</td>
-      <td
-        className={
-          d === null
-            ? undefined
-            : d >= 3
-              ? "is-up"
-              : d <= -3
-                ? "is-down"
-                : undefined
-        }
-        data-testid="analogy-radar-at"
-      >
+      {/* 「その順位のとき」は色を付けない。3ポイントの固定線は偶然の幅を見ていない（plan.md §14、G1 束9 R-78、
+          オーナー承認 2026-12-01）。比べる相手は右の「全レース」の列 */}
+      <td data-testid="analogy-radar-at">
         {fmtPct(r)}
         {c.hit && (
           <small>
@@ -225,21 +211,17 @@ function RadarTable({
           </tbody>
         </table>
       </div>
-      <p className="af-foot">
-        {t(`${k}.radar.tableFoot`)}
-        {cardKeys.has(axisSel) && (
-          <>
-            {" "}
-            <button
-              type="button"
-              className="af-link"
-              onClick={() => onCard(axisSel)}
-            >
-              {t(`${k}.radar.toCard`, { boat: main })}
-            </button>
-          </>
-        )}
-      </p>
+      {cardKeys.has(axisSel) && (
+        <p className="af-foot">
+          <button
+            type="button"
+            className="af-link"
+            onClick={() => onCard(axisSel)}
+          >
+            {t(`${k}.radar.toCard`, { boat: main })}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

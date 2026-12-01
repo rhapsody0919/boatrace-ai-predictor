@@ -1,0 +1,76 @@
+// 龍神ソナーの差がつく材料の6艇の表は「その順位のとき」に緑・赤を付けず（3ポイントの固定線は偶然の幅を見ない）、
+// 展開シナリオ STEP3 の「上下の差 はっきりせず」の札も出さない（plan.md §14、G1 束9 R-78・R-99、オーナー承認 2026-12-01）
+import { test, expect } from "./fixtures.js";
+import { routeAnalogyV16 } from "./analogy-v16-fixture.js";
+
+const DATE = "2026-09-22";
+const entries = [1, 2, 3, 4, 5, 6].map((i) => ({
+  number: i,
+  name: `テスト選手${i}`,
+  grade: "B1",
+  age: 30,
+  winRate: 5.0,
+  localWinRate: 5.0,
+  motorNumber: i,
+  motor2Rate: 35,
+  boatNumber: i,
+  boat2Rate: 35,
+}));
+const edgeData = {
+  generatedAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString(),
+  races: [
+    {
+      raceId: `${DATE}-09-01`,
+      venueCode: 9,
+      venue: "津",
+      raceNumber: 1,
+      startTime: "23:50",
+      raceGrade: "G1",
+      raceStage: "準優勝戦",
+      cancellationStatus: null,
+      entries,
+      predictions: null,
+      exhibitionData: [],
+      result: null,
+    },
+  ],
+};
+
+async function open(page, width) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.addInitScript(() => {
+    localStorage.setItem("boatai-language", "ja");
+    localStorage.setItem("boatai:cookie-consent", "accepted");
+    localStorage.setItem("boatai-user:analogy-finder-preview", "1");
+  });
+  await page.route("**/api/predictions/**", (route) => route.fulfill({ json: edgeData }));
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 200, json: [] }));
+  await routeAnalogyV16(page, { preview: true });
+  await page.route("**/api/analogy/contribution*", (route) =>
+    route.fulfill({ json: { available: false, stageMissing: true } }),
+  );
+  await page.goto(`/race/${DATE}-09-01`);
+  await expect(page.getByText("テスト選手1").first()).toBeVisible({ timeout: 20000 });
+  await page.locator(".race-tabs-btn", { hasText: "龍神ソナー" }).click();
+  return page.getByRole("region", { name: /龍神ソナー/ });
+}
+
+for (const width of [375, 1440]) {
+  test(`${width}px: 6艇の表に緑・赤と凡例を出さず、STEP3 に「はっきりせず」の札を出さない`, async ({ page }) => {
+    const section = await open(page, width);
+    await section.getByRole("button", { name: /展示タイムの6艇の表/ }).click();
+    const table = section.getByTestId("analogy-radar-table");
+    await expect(table.locator("[data-testid='analogy-radar-at']").first()).toBeVisible();
+    await expect(table.locator(".is-up, .is-down")).toHaveCount(0);
+    await expect(table).not.toContainText("3ポイント以上高い");
+
+    await section.getByRole("tab", { name: "展開シナリオ" }).click();
+    await section.locator("#af-pat-kado").click();
+    const s3 = section.locator("#af-scn-s3");
+    await expect(s3.getByTestId("analogy-attack-box").first()).toBeVisible();
+    await expect(s3.locator(".af-atk-uc")).toHaveCount(0);
+    await expect(s3).not.toContainText("はっきりせず");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
