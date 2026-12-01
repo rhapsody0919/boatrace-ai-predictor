@@ -1,6 +1,6 @@
 # SNS 配信の基盤レーンの引き継ぎ
 
-SNS 配信の基盤レーン（範囲: sns-hub・`scripts/sns/push-*.js`・送信・計測・日の枠・TYPE_IMPL）の担当が、最初に読む要点。1行ずつの知見は [docs/knowledge/sns-send-ops.md](../knowledge/sns-send-ops.md)・[x.md](../knowledge/x.md)・[youtube.md](../knowledge/youtube.md) にあり、ここでは重ねない。ここにあるのは、仕組みの地図・本番の設定・未解決・見張りの手順。
+SNS 配信の基盤レーン（範囲: sns-hub・`scripts/sns/push-*.js`・送信・計測・日の枠・TYPE_IMPL）の担当が、最初に読む要点。1行ずつの知見は [docs/knowledge/sns-send-ops.md](../knowledge/sns-send-ops.md)・[X の投稿の作り方](../design/x-post/how-to-make.md)（旧 x.md は [archive](../archive/x-knowledge-2026-10.md)）・[youtube.md](../knowledge/youtube.md) にあり、ここでは重ねない。ここにあるのは、仕組みの地図・本番の設定・未解決・見張りの手順。
 
 ## 仕組みの地図
 
