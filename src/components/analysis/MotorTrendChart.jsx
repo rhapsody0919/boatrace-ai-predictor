@@ -8,7 +8,7 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
-import { Badge, GridLines, TipSlot } from "../race/basic-info/TrendChart.jsx";
+import { Badge, GridLines } from "../race/basic-info/TrendChart.jsx";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 import { useChartPick } from "../race/basic-info/useChartPick.js";
 
@@ -138,13 +138,6 @@ function Axis({ generationStart, today, firstDate, metric, x, W }) {
  *   finalLabels（節の初日 → 字の Map）を渡すと、選んだ艇の節の点の上に優出・優勝の印を描く（F-044）
  */
 // 選んだ点の縦の点線と印、点を拾う当たりの面（図の中の全面、透明）。縦のスクロールは指に任せる
-// 吹き出しに渡す値。押す前は最新の節を出し印を付ける。押せば押した節に替わる（TrendChart と同じ。取りまとめ 12/01）
-function tipPropsOf(sel, pick, close, x, W) {
-  const point = sel[pick ? pick.i : sel.length - 1];
-  if (!point) return null;
-  return { point, leftPct: (x(point.date) / W) * 100, pinned: Boolean(pick?.pinned), onClose: close, latest: !pick };
-}
-
 function PickLayer({ px, py, selected, W, pointer }) {
   return (
     <>
@@ -170,11 +163,9 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
   const boxRef = useRef(null);
   const sel = renderTip ? (seriesByBoat.get(selected) ?? []).filter((p) => !p.extended) : [];
   const { pick, close, handlers } = useChartPick({ xs: sel.map((p) => x(p.date)), key: `${selected}-${metric}`, W, boxRef });
-  // 押す前は最新の節を出し印を付ける。押せば押した節に替わる（TrendChart と同じ）
-  const tipProps = tipPropsOf(sel, pick, close, x, W);
+  const picked = pick ? sel[pick.i] : null;
   return (
-    <div ref={boxRef}>
-    <div className="trc-chartbox">
+    <div className="trc-chartbox" ref={boxRef}>
     <svg ref={ref} className="trc-svg mtc-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(`analysis.motor.genTrend.title.${metric}`)}>
       <GridLines ticks={ticks} y={y} x1={PAD.l} x2={W - PAD.r} label={(g) => (isEx(metric) ? fmt(metric, g) : Math.round(g))} />
       <text x={PAD.l - 4} y={PAD.t - 8} className="trc-tick" textAnchor="end">
@@ -186,11 +177,9 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
       ))}
       {finalLabels && seriesByBoat.has(selected) && <FinalMarks points={seriesByBoat.get(selected)} labelOf={finalLabels} x={x} y={y} />}
       <EndLabels seriesByBoat={seriesByBoat} selected={selected} y={y} metric={metric} W={W} />
-      {renderTip && <PickLayer px={tipProps && x(tipProps.point.date)} py={tipProps && y(tipProps.point.value)} selected={selected} W={W} pointer={handlers} />}
+      {renderTip && <PickLayer px={picked ? x(picked.date) : null} py={picked ? y(picked.value) : 0} selected={selected} W={W} pointer={handlers} />}
     </svg>
-    </div>
-    {/* 押した節の値は図の下の決まった枠（TrendChart の TipSlot。推移の図の共通の形、オーナー 2026-12-01） */}
-    {renderTip && <TipSlot>{tipProps && renderTip(tipProps)}</TipSlot>}
+    {picked && renderTip({ point: picked, leftPct: (x(picked.date) / W) * 100, pinned: pick.pinned, onClose: close })}
     </div>
   );
 }

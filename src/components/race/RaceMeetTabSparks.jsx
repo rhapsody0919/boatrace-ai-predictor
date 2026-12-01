@@ -115,6 +115,8 @@ function MeetSpark({ m, trendKey, scaleKey, label, refOf, refLabel }) {
       selected={m.selectedBoat}
       label={label}
       lineClass="rmt-spark-series"
+      // 形を一目で見る小さな線なので、値の枠は押したときだけ出す（ファン評価 12/01）
+      compactTip
       extraValues={refs}
       xTicks={dayTicksOf(m.trendDates)}
       renderOver={({ x, y, W, pad, sel: s }) => (

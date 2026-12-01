@@ -277,7 +277,7 @@ function PickLayer({ picked, px, y, selected, W, pointer, scale }) {
 }
 
 // 選んだ艇の点を拾う（吹き出しの点と横の位置）
-function useSelectedPick(sel, xSel, selected, W) {
+function useSelectedPick(sel, xSel, selected, W, compact) {
   const boxRef = useRef(null);
   const { pick, close, handlers } = useChartPick({
     xs: sel.map((_, i) => xSel(i, sel.length)),
@@ -285,8 +285,9 @@ function useSelectedPick(sel, xSel, selected, W) {
     W,
     boxRef,
   });
-  // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）
-  const i = pick ? pick.i : sel.length - 1;
+  // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）。
+  // 小さな線（compact）は押したときだけ出す（形を一目で見る図に枠が重かった。ファン評価 12/01）
+  const i = pick ? pick.i : compact ? -1 : sel.length - 1;
   return {
     boxRef,
     close,
@@ -298,13 +299,26 @@ function useSelectedPick(sel, xSel, selected, W) {
   };
 }
 
-// 押した点の値を出す図の下の決まった枠。頭に案内の1行を置き、押す前は最新の点を出すので、押しても下の部品を動かさない
-// （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した）。MotorTrendChart も使う
-export function TipSlot({ children }) {
+// 押した点の値を出す図の下の決まった枠。押す前は最新の点を出すので、押しても下の部品を動かさない
+// （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した）。
+// 頭に今日の艇の札を置き、どの艇の選手の走かを示す（中の「2号艇→2コース」はその走の艇番。ファン評価 12/01 P1）
+function TipSlot({ boat, compact, children }) {
   const { t } = useTranslation();
+  if (compact) return <div className="trc-tipslot is-compact">{children}</div>;
+  const c = BOAT_COLORS[boat];
   return (
     <div className="trc-tipslot">
-      <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
+      <p className="trc-tiphint">
+        {c && (
+          <span
+            className="trc-tipboat"
+            style={{ background: c.bg, color: c.text }}
+          >
+            {boat}
+          </span>
+        )}
+        {t("trendLegend.runHint")}
+      </p>
       {children}
     </div>
   );
@@ -334,6 +348,7 @@ export default function TrendChart({
   lineClass,
   extraHeight = 0,
   xTicks,
+  compactTip = false,
 }) {
   const { t } = useTranslation();
   const [ref, W] = useChartWidth();
@@ -347,7 +362,7 @@ export default function TrendChart({
   const xSel = xFor(sel);
   const order = drawOrder(seriesByBoat, selected);
   const { boxRef, close, pointer, shown, shownPx, pinned, latest } =
-    useSelectedPick(sel, xSel, selected, W);
+    useSelectedPick(sel, xSel, selected, W, compactTip);
   // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）
   return (
     <div ref={boxRef}>
@@ -403,7 +418,7 @@ export default function TrendChart({
         </svg>
         {renderBelow?.({ x, W, pad: PAD, sel })}
       </div>
-      <TipSlot>
+      <TipSlot boat={selected} compact={compactTip}>
         {shown && (
           <TrendTooltip
             point={shown}

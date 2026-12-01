@@ -767,7 +767,8 @@
     "venueOriginal": "賽場自訂的比賽名稱"
   },
   "trendLegend": {
-    "pickHint": "點選圖表，顯示該時點的數值"
+    "pickHint": "點選圖表，顯示該時點的數值",
+    "runHint": "號艇選手的各場成績。點選圖表，顯示該時點的數值"
   },
   "raceCard": {
     "awaitingResult": "結果待反映",

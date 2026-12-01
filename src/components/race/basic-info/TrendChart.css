@@ -319,11 +319,36 @@
   stroke-dasharray: 2 2;
 }
 
-/* 押した点の値は図の下の決まった枠に、どの幅でも幅いっぱいの帯で出す（推移の図の共通の形、オーナー 2026-12-01 承認）。
-   押す前は最新の点（trc-tip-latest）を同じ形で出す。枠の高さ（頭の案内・「レースへ →」の 44px・3行）は押す前と後で同じ */
+.trc-tip {
+  position: absolute;
+  top: 4px;
+  z-index: 2;
+  max-width: 240px;
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  background: var(--surface-card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+  transform: translateX(8px);
+  pointer-events: none;
+}
+
+.trc-tip.is-flip {
+  transform: translateX(calc(-100% - 8px));
+}
+
+/* 押した点の値は図の下の決まった枠（TrendChart の TipSlot）に、どの幅でも幅いっぱいの帯で出す（推移の図の共通の形、
+   オーナー 2026-12-01 承認）。押す前は最新の点（trc-tip-latest）を同じ形で出し、枠の高さは押す前と後で同じ。
+   枠を使わない図（モーターの6基の推移）は上の浮く吹き出しのまま（載せ替えは次の PR） */
 .trc-tipslot {
   min-height: 128px;
   margin-top: var(--spacing-1);
+}
+
+.trc-tipslot.is-compact {
+  min-height: 0;
 }
 
 .trc-tiphint {
@@ -332,18 +357,52 @@
   color: var(--text-secondary);
 }
 
-.trc-tip,
-.trc-tip.is-flip,
-.trc-tip-latest,
-.trc-tip-latest.is-flip {
+.trc-tipboat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.trc-tipslot .trc-tip,
+.trc-tipslot .trc-tip.is-flip,
+.trc-tip-latest {
   position: relative;
+  top: 0;
   left: 0 !important;
+  max-width: none;
+  box-shadow: none;
+  transform: none;
+  pointer-events: auto;
+}
+
+.trc-tip-latest {
   padding: var(--spacing-1) var(--spacing-2);
   border: 1px solid var(--border-hairline);
   border-radius: 6px;
   background: var(--surface-card);
   font-size: var(--font-size-xs);
   color: var(--text-primary);
+}
+
+.trc-tipslot .trc-tip-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-2)) 2px;
+  padding: 0 32px 0 var(--spacing-2);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.trc-tipslot .trc-tip-close {
+  width: 44px;
+  height: 44px;
 }
 
 .trc-tip.is-pinned {
@@ -394,19 +453,32 @@
   text-decoration: none;
 }
 
-/* 「レースへ →」は押せる高さ 44px（visual-designer 11/25）。どの幅でも同じ */
-.trc-tip-link {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  margin: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-2)) 2px;
-  padding: 0 32px 0 var(--spacing-2);
-  border-bottom: 1px solid var(--border-hairline);
-}
+/* スマホは図の線を隠さないよう、吹き出しを図のすぐ下に幅いっぱいの帯で出す。リンクは押せる高さ 44px（visual-designer 11/25） */
+@media (max-width: 767px) {
+  .trc-tip,
+  .trc-tip.is-flip {
+    position: relative;
+    /* 流れに入れたので top でずらさない（ずらすと図の箱の下へ 4px はみ出し、下の物に重なる） */
+    top: 0;
+    left: 0 !important;
+    max-width: none;
+    margin-top: var(--spacing-1);
+    transform: none;
+  }
 
-.trc-tip-close {
-  width: 44px;
-  height: 44px;
+  .trc-tip-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-2)) 2px;
+    padding: 0 32px 0 var(--spacing-2);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .trc-tip-close {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 /* 走ごとの値の無い点の印（F＝フライング・L＝出遅れ）。値の線の上の帯に、選んだ艇は枠の札で出す（R-36、11/26） */
