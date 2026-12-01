@@ -58,6 +58,7 @@ function Slots({ m, raceIdOf, startTimes }) {
 
 // 375px は走数と出番を名前の下へ、広い幅は列に（モック第2版。どちらを出すかは CSS の幅で切り替える）
 function MotorRow({ m, raceIdOf, startTimes }) {
+  const { t } = useTranslation();
   const slots = <Slots m={m} raceIdOf={raceIdOf} startTimes={startTimes} />;
   return (
     <tr data-testid="venue-meet-motors-row">
@@ -65,7 +66,7 @@ function MotorRow({ m, raceIdOf, startTimes }) {
       <td className="vmm-name">
         <span translate="no">{m.racerName ?? "—"}</span> <small>{m.grade}</small>
         <div className="vmm-sub vmm-narrow">
-          <small>{m.runs}走</small>
+          <small>{t("venueMeetMotors.runs", { n: m.runs })}</small>
           {slots}
         </div>
       </td>
