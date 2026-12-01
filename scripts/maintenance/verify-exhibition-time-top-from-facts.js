@@ -4,7 +4,7 @@
  *
  * 同じレースから、古い読みの行（展示タイムのある艇／is_cancelled=false・不成立でない・rank1 あり）と、facts の書き手
  * （buildMainRaceFact・buildMainRunFacts）が作る行に新しい読みの絞り込みを当てた行を作り、aggregateExhibitionTimeTop の
- * 出す行が一致するかを見る。あわせて、facts が窓を埋めていなければ読まずに throw するか、読みの条件が付いているか
+ * 出す行が一致するかを見る。あわせて、race_facts か run_facts が窓を埋めていなければ読まずに throw するか、読みの条件が付いているか
  */
 import { rank1RowsFromFacts, fetchExhibitionTopInputsFromFacts } from "../lib/exhibitionTopFacts.js";
 import { buildMainRaceFact, buildMainRunFacts } from "../lib/raceFactsMain.js";
@@ -89,6 +89,27 @@ try {
 }
 if (!threw || readRows) fail("facts が窓を埋めていないのに読みに進んだ");
 
+// 歯止め: race_facts はそろっても、run_facts が race_entries より少ない窓（run_facts の書きだけ落ちた）では読む前に throw する
+const COUNTS = { races: 10, race_facts: 10, race_entries: 60, run_facts: 59 };
+const runShortClient = {
+  from: (table) => ({
+    select: (_cols, opts) => ({
+      gte: async () => (opts?.head ? { count: COUNTS[table], error: null } : null),
+      range: () => {
+        readRows = true;
+        throw new Error("読んではいけない");
+      },
+    }),
+  }),
+};
+threw = false;
+try {
+  await fetchExhibitionTopInputsFromFacts(runShortClient, "2026-09-01");
+} catch (e) {
+  threw = /run_facts が窓を埋めていない/.test(e.message);
+}
+if (!threw || readRows) fail("run_facts が窓を埋めていないのに読みに進んだ");
+
 // 読みの条件: 実際に組み立てる問い合わせを記録し、古い読みと同じ絞り込み（窓・展示タイムあり・1着あり・不成立を外す）と並びを持つか
 const calls = [];
 const recorder = (table) => {
@@ -133,4 +154,4 @@ if (
 )
   fail(`読んだ行の詰め替えが違う: ${JSON.stringify(got)}`);
 
-console.log("✅ 展示1位の前集計は facts から読んでも古い読みと同じ値（不成立は展示だけ数える・同タイムの最速・展示なしの艇・結果なし）、窓が埋まっていなければ止まる");
+console.log("✅ 展示1位の前集計は facts から読んでも古い読みと同じ値（不成立は展示だけ数える・同タイムの最速・展示なしの艇・結果なし）、窓が埋まっていなければ（race_facts・run_facts のどちらでも）止まる");
