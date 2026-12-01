@@ -17,7 +17,7 @@ test("ko: 基本情報のF凡例は語の境目で折り返す", async ({ page }
   await page.goto("/ko/race/2026-09-25-01-07");
   await page.locator(".race-tabs-btn", { hasText: "기본 정보" }).click();
   await expect(page.locator(".rbit-bar-row")).toHaveCount(6);
-  const legend = page.locator(".rbit-note", { hasText: "이번 시리즈" });
+  const legend = page.getByTestId("rbit-fl-legend");
   await expect(legend).toBeVisible();
   await expect(legend).toHaveCSS("word-break", "keep-all");
 });

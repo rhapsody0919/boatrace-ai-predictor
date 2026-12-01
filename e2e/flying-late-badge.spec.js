@@ -115,7 +115,11 @@ test.describe("Fバッジの今節の印・Lバッジ（BOA-440）", () => {
     await expect(page.locator(".rbit-bar-row")).toHaveCount(6, {
       timeout: 25000,
     });
-    const legend = page.locator(".rbit-note", { hasText: "今節" });
+    // 画面には凡例の1行と「?」だけ。説明は「?」の中（plan.md §14、G1 束6③）
+    const line = page.getByTestId("rbit-fl-legend");
+    await expect(line).toHaveText("F（フライング）・L（出遅れ）の本数の意味?");
+    await line.locator(".term-hint__button").click();
+    const legend = page.locator(".term-hint__popover");
     await expect(legend).toBeVisible();
     await expect(legend).toContainText(
       "この節の準優勝戦・優勝戦の対象外です（賞典除外）",
