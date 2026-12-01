@@ -28,7 +28,9 @@ function PendingCell({ reliability, text }) {
 function RateCells({ row, text, diffTitle, isLocal }) {
   const winRate = shown(row, "winRate");
   const barDiff = winRate == null || row.avg == null ? null : winRate - row.avg;
-  const dir = barDiff == null ? null : courseRowDir(row, isLocal);
+  const judged = barDiff == null ? null : courseRowDir(row, isLocal);
+  // 当地は判定していないので、細い灰（偶然と区別できない）でなく元の太さの灰にする
+  const dir = isLocal && judged === "unclear" ? "unjudged" : judged;
   return (
     <>
       <td>

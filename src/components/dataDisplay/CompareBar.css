@@ -10,5 +10,8 @@
 .compare-bar__base-label { display: block; text-align: center; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
 .compare-bar--good .compare-bar__bar { background: var(--color-success-text); }
 .compare-bar--bad .compare-bar__bar { background: var(--color-error-text); }
-.compare-bar--unclear .compare-bar__bar { background: var(--text-secondary); opacity: 0.55; }
+/* 偶然の幅と区別できない差は細く（▲▼ を外した後、色以外で「偶然の幅を超えた」を分ける印。意味づけ 2026-11-30） */
+.compare-bar--unclear .compare-bar__bar { top: 6px; height: 4px; background: var(--text-secondary); opacity: 0.55; }
+/* 判定していない差（当地）は灰で、太さは元のまま（意味づけ 2026-12-01、ファン評価） */
+.compare-bar--unjudged .compare-bar__bar { background: var(--text-secondary); opacity: 0.55; }
 .compare-bar--few .compare-bar__bar { background: transparent; border: 1.5px dashed var(--text-secondary); box-sizing: border-box; }

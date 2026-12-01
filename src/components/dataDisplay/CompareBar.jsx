@@ -19,7 +19,8 @@ function geometry(diff, range) {
 
 export default function CompareBar({ diff, dir, better = "high", range = 30, baseLabel }) {
   if (typeof diff !== "number" || !Number.isFinite(diff)) return null;
-  const kind = dir === "few" ? "few" : (toneOf(dir, better) ?? "unclear");
+  // "unjudged" は判定していない差（当地）。灰だが細くしない（細い＝偶然と区別できない、と読ませない）
+  const kind = dir === "few" || dir === "unjudged" ? dir : (toneOf(dir, better) ?? "unclear");
   const { half, left } = geometry(diff, range);
   return (
     <span className={`compare-bar compare-bar--${kind}`} data-dir={dir ?? "none"}>
