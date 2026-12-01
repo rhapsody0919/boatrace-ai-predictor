@@ -2,6 +2,7 @@
  * VenueRaceListPage の画面本体（head 要素・見出し・会場カード・一覧）。
  * 出走表の後に直近1年のコース別の節、要約2行の直下にその節へのリンクを置く（BOA-1687）。
  * コース別の節の直後に、その会場の場別攻略の記事（最大3本、ja だけ）を置く（BOA-1692）。
+ * 節の帯は会場カードの頭（次のレースの直前の塊）に置く（2026-12-01）。
  */
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
@@ -41,12 +42,24 @@ export default function VenueRaceListView({
     : "このレース場のデータはありません";
 
   const showCardsInGrid = !loading && !error && cardsBeforeIndex != null;
+  // SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189）。会場カードの頭に置き、
+  // 次のレースの直前の塊（自動スクロールの着地点）に一緒に入れる。一覧の頭に置くと、着いたときに上へ隠れていた
+  // （導線の点検 2026-12-01、取りまとめの判断 B）
   const venueCards = (
-    <VenueCards
-      venueCode={venueCode}
-      date={date}
-      showCardsInGrid={showCardsInGrid}
-    />
+    <>
+      {isToday && !loading && !error && (
+        <VenueMeetBanner
+          venueCode={venueCode}
+          races={venueRaces.map((r) => r.rawData)}
+          today={date}
+        />
+      )}
+      <VenueCards
+        venueCode={venueCode}
+        date={date}
+        showCardsInGrid={showCardsInGrid}
+      />
+    </>
   );
 
   return (
@@ -72,15 +85,6 @@ export default function VenueRaceListView({
 
           {/* 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687） */}
           {isToday && <VenueSummaryWithLink venueCode={venueCode} />}
-          {/* SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189） */}
-          {isToday && !loading && !error && (
-            <VenueMeetBanner
-              venueCode={venueCode}
-              races={venueRaces.map((r) => r.rawData)}
-              today={date}
-            />
-          )}
-
           {/* 本日ビューでは、レースの並びが決まるまで会場カードを出さない（最上部に出してから次の発走レースの
               直前へ移すと、カードが飛んで見える＝レイアウトシフト） */}
           {!(isToday && loading) && !showCardsInGrid && venueCards}
