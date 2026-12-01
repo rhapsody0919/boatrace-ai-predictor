@@ -45,3 +45,19 @@ test("近道を押すと、トップの途中からでも行き先の頭から�
   await expect(page).toHaveURL(/tab=formranking/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
 });
+
+test("近道で移って戻ると、押す前の位置に戻る（ファン評価2周目）・過去日の /today には出さない", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const link = page.getByRole("navigation", { name: "今日の近道" }).getByRole("link").first();
+  await expect(link).toBeVisible({ timeout: 20000 });
+  await link.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(0);
+  await link.click();
+  await expect(page).toHaveURL(/tab=formranking/);
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before / 2);
+  await page.goto("/today?date=2026-11-30", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".morning-digest h1")).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("navigation", { name: "今日の近道" })).toHaveCount(0);
+});

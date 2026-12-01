@@ -25,8 +25,9 @@ export default function DailyShortcuts() {
           to={s.to}
           className="daily-shortcuts__item"
           // アプリはページを移っても位置を先頭へ戻さない。長いトップの途中から押すと、行き先の途中（注意事項等）に
-          // 着いていた（ファン評価1周目 P1）。近道は行き先の頭を見せたいので、押したときに先頭へ戻す
-          onClick={() => window.scrollTo({ top: 0 })}
+          // 着いていた（ファン評価1周目 P1）。近道は行き先の頭を見せたいので、移った後に先頭へ戻す。
+          // 押した時点で戻すと、ブラウザが元のページの位置を0として覚え、戻るでトップの頭に戻された（2周目）
+          onClick={() => setTimeout(() => window.scrollTo({ top: 0 }), 0)}
         >
           {s.label}
         </Link>
