@@ -3,6 +3,7 @@
  * 開催日の全場の結果・配当の一覧（/races/:date、BOA-1723）。公式の「払戻金一覧」を下敷きに、会場ごとに
  * R・3連単の組番・払戻金・人気・決まり手を並べる。データはページが既に取った getPredictions の races。
  */
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   buildDateResultsList,
@@ -50,11 +51,30 @@ function ResultRow({ row }) {
   );
 }
 
+const ANCHOR = "date-results-title";
+
+// トップ・/today の近道（「今日の結果」→ #date-results-title）で来たときは、表が出たら1回だけ見出しまで下げる。
+// 表はデータの後に出るので、ブラウザのアンカーの移動は効かない。sticky のヘッダーに隠れない位置にする
+function useAnchorScroll(shown) {
+  const ref = useRef(null);
+  const done = useRef(false);
+  useEffect(() => {
+    if (!shown || done.current || window.location.hash !== `#${ANCHOR}`) return;
+    done.current = true;
+    const header = document.querySelector(".app-header")?.getBoundingClientRect().height ?? 0;
+    const top = ref.current?.getBoundingClientRect().top;
+    if (top != null) window.scrollTo({ top: top + window.scrollY - header - 8 });
+  }, [shown]);
+  return ref;
+}
+
 export default function DateResultsList({ races, date }) {
   const venues = buildDateResultsList(races, JUDGES);
-  if (!hasAnyResult(venues)) return null;
+  const shown = hasAnyResult(venues);
+  const ref = useAnchorScroll(shown);
+  if (!shown) return null;
   return (
-    <section className="date-results" aria-labelledby="date-results-title">
+    <section ref={ref} className="date-results" aria-labelledby="date-results-title">
       <h2 id="date-results-title">全場のレース結果・配当</h2>
       <div className="date-results__grid">
         {venues.map((v) => (

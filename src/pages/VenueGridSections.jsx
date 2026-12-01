@@ -70,6 +70,8 @@ function TodayVenuesSection({
             />
             {/* まもなく締切のレース（PV09 T1、BOA-1690）。案内より上。取得の失敗時は出さない */}
             {!error && <UpcomingDeadlineRaces {...{ venuesData, nowHHMM, loading }} />}
+            {/* 毎日の近道（導線の点検 2026-12-01）。置き場は締切が近いレースの直下（オーナー 12/1） */}
+            {i18n.language === "ja" && <DailyShortcuts />}
             {/* 1200px 以上で、左＝会場の一覧・右＝案内の列にする包み（VenueGridPage.css）。未満は display: contents */}
             <div className="home-today-board">
             {isFirstVisit && i18n.language === "ja" ? (
@@ -123,8 +125,6 @@ function TodayVenuesSection({
                   </Link>
                 )}
                 {/* i18n-allow-end */}
-                {/* 毎日の近道（好調選手・モーター・会場の傾向・今日の結果。導線の点検 2026-12-01） */}
-                {i18n.language === "ja" && <DailyShortcuts />}
                 {!error && (
                   <TitledVenueGrid
                     {...{ t, localize, venuesData, nowHHMM, nextOpenDates }}
