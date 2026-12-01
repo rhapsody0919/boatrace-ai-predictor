@@ -170,7 +170,7 @@
     "metaDescriptionCancelled": "{{date}}の{{venue}}競艇（ボートレース{{venue}}）{{race}}Rは中止になりました。同じ日のほかのレースの出走表・AI予想は龍神レーダーで確認できます。",
     "backToList": "← レース一覧に戻る",
     "notFound": "レースが見つかりませんでした",
-    "pastPredictionsBreadcrumb": "過去の予想",
+    "pastPredictionsBreadcrumb": "過去のレース結果",
     "noDataForDate": "この日付の予測データはまだありません",
     "invalidUrl": "指定されたレースが見つかりませんでした。URLをご確認ください",
     "backToHome": "← ホームに戻る",

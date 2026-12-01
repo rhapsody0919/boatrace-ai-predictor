@@ -14,7 +14,7 @@ function RaceHistory() {
   // BreadcrumbList の JSON-LD も item が ".../undefined" になっていた（集客レーン、2026-10-02）
   const breadcrumbItems = [
     { name: "ホーム", url: "/" },
-    { name: "過去の予想", url: "/races" },
+    { name: "過去のレース結果", url: "/races" },
   ];
 
   // BOA-822（機能フラグの側、task 25・screens S-6）: 展開予測の的中率を外し、開催日ごとのレース一覧への入口にする
@@ -40,7 +40,7 @@ function RaceHistory() {
 
         <div className="race-history-container">
           <header className="page-header">
-            <h1>📅 過去の予想データ</h1>
+            <h1>📅 過去のレース結果</h1>
             <p className="page-description">
               {inCaution
                 ? "過去のレースを開催日ごとに確認できます。日付を選ぶと、その日の会場ごとのレース一覧と結果を見られます。"
@@ -52,7 +52,7 @@ function RaceHistory() {
           <div className="dates-section">
             {loading ? (
               <LoadingScreen
-                title="過去の予想データを読み込み中..."
+                title="過去のレース結果を読み込み中..."
                 description="過去90日分のデータを確認しています"
               />
             ) : Object.keys(groupedDates).length === 0 ? (
