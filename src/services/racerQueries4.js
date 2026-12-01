@@ -60,7 +60,7 @@ export function getRacerPeriodStats(racerIds, raceDate) {
     const [latest] = periods;
 
     return withCache(
-      `racer-period-stats-v3-${latest.periodYear}-${latest.periodNo}-${ids.join(",")}`,
+      `racer-period-stats-v4-${latest.periodYear}-${latest.periodNo}-${ids.join(",")}`,
       async () => {
         if (!supabase) {
           throw new Error("Supabase client not initialized");
@@ -70,7 +70,7 @@ export function getRacerPeriodStats(racerIds, raceDate) {
           const { data } = await supabase
             .from("racer_period_stats")
             .select(
-              "racer_id, period_year, period_no, calc_from, calc_to, win_rate, top2_rate, avg_st, starts, finals, wins",
+              "racer_id, period_year, period_no, calc_from, calc_to, win_rate, top2_rate, avg_st, starts, finals, wins, grade",
             )
             .in("period_year", years)
             .in("racer_id", ids);
