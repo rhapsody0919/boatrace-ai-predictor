@@ -52,7 +52,10 @@ function groupsWithPct(row, key, themePct) {
 
 function OutlookItem({ g, boat }) {
   const { t } = useTranslation();
-  const dir = directionText(g.key, g.direction, t);
+  // 向きが決まらない項目（direction "none"）は文を出さない。「向きははっきりしない」は外す（G1 束8 R-82、
+  // オーナー承認 2026-12-01）。directionText の返す文は verify-analogy-outlook-tips が固定しているので画面の側で外す
+  const dir =
+    g.direction === "none" ? null : directionText(g.key, g.direction, t);
   const name =
     g.key === "national" && boat === 1
       ? t(`${k}.groups.nationalBoat1`)
