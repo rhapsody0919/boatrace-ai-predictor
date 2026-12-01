@@ -2792,7 +2792,6 @@
   },
   "dataTable": {
     "title": "データ出走表",
-    "subtitle": "出走6選手の分析データを一覧比較。行ラベルをタップすると詳細分析ページへ移動します",
     "rowWinRate": "級別・勝率",
     "rowMotor": "モーター2連率（過去90日）",
     "rowForm": "調子（勝率Δ）",
@@ -2852,10 +2851,8 @@
     "motorBadgeDown": "機力↓",
     "rowExpectedCourseWinRate": "想定コース1着率",
     "expectedCourseWinRateNote": "直近3期・進入コース",
-    "noteExpectedCourse": "勝率・当地・2連率は公式の出走表の値です。平均ST・モーター2連率は行の名前の期間、想定コース1着率は直近3期の進入コース、そのほかの分析データは過去90日間（回収率は180日間）の実績集計です。ハイライトはレース内で最も良い値。参考値であり結果を保証するものではありません",
     "tableDisclaimer": "参考値であり、結果を保証するものではありません",
-    "localVsNational": "{{diff}}",
-    "localDiffNote": "当地勝率の下の数字は、本人の全国勝率との差です（＋は当地のほうが高い。当地の出走が無い選手は出しません）。"
+    "localVsNational": "{{diff}}"
   },
   "venueTendency": {
     "title": "この会場の枠番別傾向",
