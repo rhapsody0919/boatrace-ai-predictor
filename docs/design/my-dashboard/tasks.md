@@ -22,7 +22,7 @@ flowchart LR
 
 - 変える: `src/pure/indicatorLayout.js`（新）・`src/pure/myParts.js`（新）・`scripts/maintenance/verify-my-layout.js`（新）
 - 中身: spec §3。生の items を受けて生の items を返す parse・normalize（描く物の絞り）・add・remove・move・prune。part の表（8種の名のキー・params の検め・`judgement`・既定の4つ・`aliases`）。raceId は `parseRaceId`
-- done: verify が spec §3 と plan §6 の場合を全部通る（知らない card が残る場合を含む）。`verify-pure-imports.js` が通る
+- done: verify が spec §3 と plan §7 の場合を全部通る（知らない card が残る場合を含む）。`verify-pure-imports.js` が通る
 
 ## T2 保存の hook と効きの記録
 
@@ -40,7 +40,7 @@ flowchart LR
 
 - 変える: `src/components/my/` の3つの入口・`partComponents.js`・`FavoriteRunsSection`（行だけ・題なし・計測の名の props）・`VenueGridPage` の取りの hook の切り出し
 - 中身: spec §2 の `my.upcomingDeadline`・`my.todayInCaution`・`my.favoriteRuns`・`my.formRanking`、0件の文、失敗は InlineFetchError。`my_part_click`
-- 5ファイルを超えたら「締切・注意度」と「☆選手・好調選手」に分ける
+- 5ファイルを超えたら「締切・注意度」と「☆選手・勝率の変化」に分ける
 - done: 既定の4つが値で出る・1つの失敗で他が出る・トップの見た目が変わらない（E2E）。ライトとダークをモックと並べる（mock-diff-checker）
 
 ## T5c 「＋気になる」と気になるレースの部品（`race.pins`）
