@@ -5,10 +5,10 @@
 ```mermaid
 flowchart LR
   D0["D0 docs\ncontent-index・承認の記録"] --> T1
-  T1["T1 保存の純関数\n＋part の表"] --> T2["T2 保存の hook\n＋効きの記録"] --> T3a["T3a 枠と画面"] --> T3b["T3b 今日の3部品"]
+  T1["T1 保存の純関数\n＋part の表"] --> T2["T2 保存の hook\n＋効きの記録"] --> T3a["T3a 枠と画面\n＋ドラッグ"] --> T3b["T3b 既定の4部品"]
   T3b --> T5c["T5c 留める＋race.pins"] --> T4["T4 選手・会場の部品\n＋足す板"]
   T3b --> T5a["T5a ヘッダ＋トップのリンク"]
-  T4 --> T5b["T5b 選手・会場の＋マイに足す"]
+  T4 --> T5b["T5b 選手・会場の＋マイボードに足す"]
   T5a --> T6["T6 公開"]
   T5b --> T6
   G["GA4 の登録（オーナー）"] -- "2日以上前" --> T6
@@ -21,7 +21,7 @@ flowchart LR
 ## T1 保存の純関数と part の表
 
 - 変える: `src/pure/indicatorLayout.js`（新）・`src/pure/myParts.js`（新）・`scripts/maintenance/verify-my-layout.js`（新）
-- 中身: spec §3。生の items を受けて生の items を返す parse・normalize（描く物の絞り）・add・remove・move・prune。part の表（7種の名のキー・params の検め・`judgement`・既定の3つ・`aliases`）。raceId は `parseRaceId`
+- 中身: spec §3。生の items を受けて生の items を返す parse・normalize（描く物の絞り）・add・remove・move・prune。part の表（8種の名のキー・params の検め・`judgement`・既定の4つ・`aliases`）。raceId は `parseRaceId`
 - done: verify が spec §3 と plan §6 の場合を全部通る（知らない card が残る場合を含む）。`verify-pure-imports.js` が通る
 
 ## T2 保存の hook と効きの記録
@@ -33,16 +33,17 @@ flowchart LR
 ## T3a /my の枠と画面
 
 - 変える: `src/pages/MyDashboard.jsx`（新）・`src/components/my/MyPartFrame.jsx`・CSS・`src/AppRouter.jsx`（`my`）・ja の訳のキー
-- 中身: screens §1〜3（並べ替え・外す、空の状態、既定の帯）、noindex、`my_open`・`my_part_remove`、`home.aiIntro.ageNotice`、`MY_DASHBOARD_PUBLIC=false`（`featureFlags.js` は6ファイル目になるなら T3b へ）
+- 中身: screens §1〜3（ドラッグの並べ替え・⋯で外す・空の状態・既定の帯）、plan §4 のドラッグの作り方の比べ、noindex、`my_open`・`my_part_remove`、`home.aiIntro.ageNotice`、`MY_DASHBOARD_PUBLIC=false`（`featureFlags.js` は6ファイル目になるなら T3b へ）
 - done: `e2e/my-dashboard.spec.js`（部品の中身は仮の1つで）・`e2e/layout/my-dashboard-layout.spec.js`
 
-## T3b 今日の3部品
+## T3b 既定の4部品
 
 - 変える: `src/components/my/` の3つの入口・`partComponents.js`・`FavoriteRunsSection`（行だけ・題なし・計測の名の props）・`VenueGridPage` の取りの hook の切り出し
-- 中身: spec §2 の `my.favoriteRuns`・`my.upcomingDeadline`・`my.todayInCaution`、0件の文、失敗は InlineFetchError。`my_part_click`
-- done: 既定の3つが値で出る・1つの失敗で他が出る・トップの見た目が変わらない（E2E）。ライトとダークをモックと並べる（mock-diff-checker）
+- 中身: spec §2 の `my.upcomingDeadline`・`my.todayInCaution`・`my.favoriteRuns`・`my.formRanking`、0件の文、失敗は InlineFetchError。`my_part_click`
+- 5ファイルを超えたら「締切・注意度」と「☆選手・好調選手」に分ける
+- done: 既定の4つが値で出る・1つの失敗で他が出る・トップの見た目が変わらない（E2E）。ライトとダークをモックと並べる（mock-diff-checker）
 
-## T5c 「マイに留める」と `race.pins`
+## T5c 「マイボードに留める」と `race.pins`
 
 - 変える: レース詳細のタブの上のボタン・`race.pins` の入口と行・ja の訳
 - 中身: 今日のレースだけ。「HH:MM 時点」と「更新」（plan §3）。`my_part_add`（`my_entry: race_page`）
@@ -55,10 +56,10 @@ flowchart LR
 - 5ファイルを超えたら板と部品を分ける
 - done: 元のページと /my の値が同じ（E2E）。☆0・☆ありの両方。`CourseSection` が2列の幅に収まる
 
-## T5a ヘッダとトップのリンク / T5b 選手・会場の「＋マイに足す」
+## T5a ヘッダとトップのリンク / T5b 選手・会場の「＋マイボードに足す」
 
 - T5a: `Header.jsx`・`FavoriteRunsSection` の右上・訳。375px で1行に収まるか（収まらなければ☰ の中。PR 本文にオーナーの判断を）
-- T5b: 選手ページ・会場ページの節の見出しのボタン（共通の部品1つ）。spec §4 の既定の3つ＋1つ・newer と broken で押せない・☆も付ける・☆の上限・☆を戻す
+- T5b: 選手ページ・会場ページの節の見出しのボタン（共通の部品1つ）。spec §4 の既定の4つ＋1つ・newer と broken で押せない・☆も付ける・☆の上限・☆を戻す
 - done: 足す→/my に出る→外れる、保存が無い人が足すと4つになる（E2E）
 
 ## T6 公開
