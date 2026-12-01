@@ -42,6 +42,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/hitJudge.js` | 複勝的中判定（2着以内） | isPlaceHit, isShowHit |
 | `src/pure/inCautionMetrics.js` | /accuracy のイン崩れ注意度の実績で見せる2つの値（オーナー 2026-11-30）: 1号艇の1着率と3着外の率（4着以下。 | metricCount, metricRate, metricInterval, placeBreakdown, defaultTab ほか3件 |
 | `src/pure/indicatorBeforeRace.js` | 指標の定義: 大分類「直前（展示・気象・調整）」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は c… | BEFORE_RACE_INDICATORS |
+| `src/pure/indicatorLayout.js` | 画面の並べ方の保存（ADR-0108 決定2、docs/design/my-dashboard/spec.md §3）。 | layoutKey, parseLayout, serializeLayout, itemKey, normalizeLayout ほか6件 |
 | `src/pure/indicatorMotor.js` | 指標の定義: 大分類「機力（モーター・ボート）」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は c… | MOTOR_INDICATORS |
 | `src/pure/indicatorRacerPower.js` | 指標の定義: 大分類「選手の力」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は catalog.m… | RACER_POWER_INDICATORS |
 | `src/pure/indicatorRegistry.js` | 指標の登録簿（ADR-0108）。指標の定義の正はここに並ぶ定義だけ。 | bestOfIndicator, formatIndicatorParts, INDICATORS, ALIASES, getIndicator |
@@ -60,6 +61,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/motorChartView.js` | モーター調子（MotorConditionChart）の系列・列の整形（RA21、画面の部品から移した。振る舞いは変えない）。 | officialRateGapsOf, exhibitionChartDataOf, computeRateView, computeStatColumns, computeRankClasses ほか5件 |
 | `src/pure/motorGenerationTrend.js` | モーターの推移の線（今の世代＝会場の入れ替えの後だけ。オーナー 2026-11-25 承認のモック改訂2）。 | motorMeets, motorRateTrend, motorExhibitionTrend, motorExhibitionMeetTrend, motorMeetTip ほか4件 |
 | `src/pure/motorModel.js` | — | makeMotorStat, makeMotorPretest |
+| `src/pure/myParts.js` | /my 今日のボード（scene `my`）の部品の表（docs/design/my-dashboard/spec.md §2・§3）。 | MY_SCENE, PIN_LIMIT, MY_PARTS, MY_DEFAULT_ITEMS, MY_ALIASES ほか1件 |
 | `src/pure/nigashiStats.js` | 逃し率（オーナー 2026-11-25）: 2〜6コースに入った走のうち、1コースの艇に逃げで1着を取られた走の割合。 | buildNigashiBreakdown, nationalNigashiBaseline, nigashiByCourse |
 | `src/pure/oddsMath.js` | オッズの計算（BOA-430 で RaceOddsListTab.jsx から移した。計算は変えていない）。 | formatOdds, compositeOdds, latestSnapshotWith, popularityRanks, expandTickets ほか2件 |
 | `src/pure/pageHead.js` | 生の HTML の head（JS の前の HTML にページごとの title・description・canonical・JSON-LD を全ての UA に… | pageHeadRoute, pageHeadApiRoute, getPastVenuePageMeta, getPastVenueBreadcrumbItems, breadcrumbListLd ほか4件 |
@@ -730,4 +732,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 688 ファイル / export 3677 件。
+対象 690 ファイル / export 3694 件。
