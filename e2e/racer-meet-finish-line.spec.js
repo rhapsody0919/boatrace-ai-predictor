@@ -75,7 +75,8 @@ test("今節の着順を左が古い順に並べて線で結び、今日の出�
     { id: `${daysAgo(today, 1)}-12-03`, order: [2, 4, 1, 3, 5, 6] },
     { id: `${today}-12-03`, order: [1, 4, 2, 3, 5, 6] },
   ]);
-  await expect(page.getByTestId("racer-today-meet")).toHaveText("今節の着順3 1 2");
+  // カードの文字も線と同じ範囲（今日の済んだ 3R の2着まで）。2026-12-01 に線とそろえた
+  await expect(page.getByTestId("racer-today-meet")).toHaveText("今節の着順3 1 2 2");
   const section = page.getByTestId("racer-meet-finishes");
   await expect(section.locator("h3")).toHaveText("今節の着順（住之江、結果の出た走まで）");
   const chart = section.getByTestId("racer-meet-finish-line");
