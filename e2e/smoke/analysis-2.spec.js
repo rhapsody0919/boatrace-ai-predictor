@@ -102,10 +102,13 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
         expect(requests.every((id) => id === ANALYSIS_FIXED_RACE_ID)).toBe(
           true,
         );
-        await expect(page.locator(".motor-ranking-row")).toHaveCount(6);
-        await expect(page.locator(".motor-ranking-row").first()).toContainText(
-          "リンク先選手1",
-        );
+        // 回収率は表でなく6艇の横の棒（G4 T-23）。単勝の図の行を数える
+        const linkedRows =
+          tab === "returnrate"
+            ? page.locator("figure.rb").first().locator(".rb-row")
+            : page.locator(".motor-ranking-row");
+        await expect(linkedRows).toHaveCount(6);
+        await expect(linkedRows.first()).toContainText("リンク先選手1");
       } finally {
         await context.close();
       }
@@ -149,8 +152,8 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(page.locator(".motor-condition-container")).toBeVisible({
       timeout: 10000,
     });
-    // 固定の過去レースのため6艇分の行が必ず出る（空状態を許容しない。BOA-664）
-    const rows = page.locator(".motor-ranking-row");
+    // 固定の過去レースのため6艇分の行が必ず出る（空状態を許容しない。BOA-664）。表でなく単勝の横の棒（G4 T-23）
+    const rows = page.locator("figure.rb").first().locator(".rb-row");
     await expect(rows.first()).toBeVisible({ timeout: 15000 });
     await expect(rows).toHaveCount(6);
   });
