@@ -195,8 +195,15 @@ function readRacerRows(result, bodyLines, count, fail) {
       return fail(`枠番が重複しています: ${boatNumber}`);
     }
     seen.add(boatNumber);
-    const values = parseRowValues(rawValues);
-    if (typeof values === "string") return fail(values);
+    // 欠場の艇は値を全部 null にする（形は頭の注釈）。それ以外は1つずつ数値か欠測かを見る
+    const absent = isAbsentRow(rawValues);
+    const values = absent ? rawValues.map(() => null) : [];
+    for (const raw of absent ? [] : rawValues) {
+      const v = raw.trim();
+      if (NUMERIC_RE.test(v)) values.push(Number(v));
+      else if (MISSING_RE.test(v)) values.push(null);
+      else return fail(`値が数値でも欠測表記でもありません: ${raw}`);
+    }
     result.rows.push({
       boatNumber,
       racerName: normalizeLabel(name),
@@ -206,18 +213,9 @@ function readRacerRows(result, bodyLines, count, fail) {
   return null;
 }
 
-/** 選手の行の値の列 → 値（null は欠測・欠場）。読めない値があれば異常の文 */
-function parseRowValues(rawValues) {
-  const absent = normalizeLabel(rawValues[0] ?? "") === "欠場" && rawValues.slice(1).every((r) => r.trim() === "");
-  if (absent) return rawValues.map(() => null);
-  const values = [];
-  for (const raw of rawValues) {
-    const v = raw.trim();
-    if (NUMERIC_RE.test(v)) values.push(Number(v));
-    else if (MISSING_RE.test(v)) values.push(null);
-    else return `値が数値でも欠測表記でもありません: ${raw}`;
-  }
-  return values;
+/** 欠場の艇の行か（1つ目の値が「欠　場」で残りの列が空） */
+function isAbsentRow(rawValues) {
+  return normalizeLabel(rawValues[0] ?? "") === "欠場" && rawValues.slice(1).every((r) => r.trim() === "");
 }
 
 /** bc_mst（モーター使用開始日）の本文（`YYYYMMDD` の1行）を解釈する。不正なら null */
