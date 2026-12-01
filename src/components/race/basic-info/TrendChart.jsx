@@ -389,16 +389,22 @@ export default function TrendChart({
         />
       </svg>
       {renderBelow?.({ x, W, pad: PAD, sel })}
-      {picked && (
-        <TrendTooltip
-          point={picked}
-          metric={metric}
-          scale={scale}
-          leftPct={(px / W) * 100}
-          pinned={pick.pinned}
-          onClose={close}
-        />
-      )}
+      {/* 押した点の値は図の下の決まった枠に出す。高さは押す前から取り、押しても下の部品を動かさない
+          （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した） */}
+      <div className="trc-tipslot">
+        {picked ? (
+          <TrendTooltip
+            point={picked}
+            metric={metric}
+            scale={scale}
+            leftPct={(px / W) * 100}
+            pinned={pick.pinned}
+            onClose={close}
+          />
+        ) : (
+          <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
+        )}
+      </div>
     </div>
   );
 }

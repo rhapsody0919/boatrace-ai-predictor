@@ -179,7 +179,14 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
       <EndLabels seriesByBoat={seriesByBoat} selected={selected} y={y} metric={metric} W={W} />
       {renderTip && <PickLayer px={picked ? x(picked.date) : null} py={picked ? y(picked.value) : 0} selected={selected} W={W} pointer={handlers} />}
     </svg>
-    {picked && renderTip({ point: picked, leftPct: (x(picked.date) / W) * 100, pinned: pick.pinned, onClose: close })}
+    {/* 押した節の値は図の下の決まった枠に出す（TrendChart と同じ。推移の図の共通の形、オーナー 2026-12-01） */}
+    {renderTip && (
+      <div className="trc-tipslot">
+        {picked
+          ? renderTip({ point: picked, leftPct: (x(picked.date) / W) * 100, pinned: pick.pinned, onClose: close })
+          : <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>}
+      </div>
+    )}
     </div>
   );
 }

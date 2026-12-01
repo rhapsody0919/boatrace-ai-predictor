@@ -319,24 +319,29 @@
   stroke-dasharray: 2 2;
 }
 
-.trc-tip {
-  position: absolute;
-  top: 4px;
-  z-index: 2;
-  max-width: 240px;
+/* 押した点の値は図の下の決まった枠に、どの幅でも幅いっぱいの帯で出す（推移の図の共通の形、オーナー 2026-12-01 承認）。
+   枠の高さ（「レースへ →」の 44px と3行）は押す前から取り、押しても下の部品を動かさない */
+.trc-tipslot {
+  min-height: 112px;
+  margin-top: var(--spacing-1);
+}
+
+.trc-tiphint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.trc-tip,
+.trc-tip.is-flip {
+  position: relative;
+  left: 0 !important;
   padding: var(--spacing-1) var(--spacing-2);
   border: 1px solid var(--border-hairline);
   border-radius: 6px;
   background: var(--surface-card);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   font-size: var(--font-size-xs);
   color: var(--text-primary);
-  transform: translateX(8px);
-  pointer-events: none;
-}
-
-.trc-tip.is-flip {
-  transform: translateX(calc(-100% - 8px));
 }
 
 .trc-tip.is-pinned {
@@ -387,32 +392,19 @@
   text-decoration: none;
 }
 
-/* スマホは図の線を隠さないよう、吹き出しを図のすぐ下に幅いっぱいの帯で出す。リンクは押せる高さ 44px（visual-designer 11/25） */
-@media (max-width: 767px) {
-  .trc-tip,
-  .trc-tip.is-flip {
-    position: relative;
-    /* 流れに入れたので top でずらさない（ずらすと図の箱の下へ 4px はみ出し、下の物に重なる） */
-    top: 0;
-    left: 0 !important;
-    max-width: none;
-    margin-top: var(--spacing-1);
-    transform: none;
-  }
+/* 「レースへ →」は押せる高さ 44px（visual-designer 11/25）。どの幅でも同じ */
+.trc-tip-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-2)) 2px;
+  padding: 0 32px 0 var(--spacing-2);
+  border-bottom: 1px solid var(--border-hairline);
+}
 
-  .trc-tip-link {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    margin: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-2)) 2px;
-    padding: 0 32px 0 var(--spacing-2);
-    border-bottom: 1px solid var(--border-hairline);
-  }
-
-  .trc-tip-close {
-    width: 44px;
-    height: 44px;
-  }
+.trc-tip-close {
+  width: 44px;
+  height: 44px;
 }
 
 /* 走ごとの値の無い点の印（F＝フライング・L＝出遅れ）。値の線の上の帯に、選んだ艇は枠の札で出す（R-36、11/26） */
