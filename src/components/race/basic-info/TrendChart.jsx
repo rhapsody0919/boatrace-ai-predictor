@@ -166,7 +166,12 @@ function SelectedAxis({ sel, selected, x, W, runAxisKey, n, h }) {
             className="trc-tick"
             textAnchor="middle"
           >
-            {t(runAxisKey, { n: i + 1 })}
+            {/* 選んだ艇の最後の走（このレースの前走）は「N走（前走）」。右端の値を、このレースの値と取り違えない
+                （G1 束8 R-119、オーナー承認 2026-12-01。訳の鍵の _last が無ければ「N走」のまま） */}
+            {t(runAxisKey, {
+              n: i + 1,
+              context: i === sel.length - 1 ? "last" : undefined,
+            })}
           </text>
         ))}
       </g>

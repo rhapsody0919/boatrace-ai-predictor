@@ -16,6 +16,7 @@ import { AvgLine, RunRows, ROWS_HEIGHT } from "./MeetFormTrendChart";
 import { deriveView } from "./MeetFormTrendScales";
 import TrendChart from "./basic-info/TrendChart";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "./TermHintButton";
 import "./basic-info/TrendChart.css";
 import "./MeetFormTrendCard.css";
 
@@ -116,7 +117,10 @@ function MeetFormTrendCard({
       className="rbi-card mft-card"
       data-testid="meet-form-trend"
     >
-      <h3 className="rbi-heading">{t("beforeInfo.meetFormTitle")}</h3>
+      <h3 className="rbi-heading">
+        {t("beforeInfo.meetFormTitle")}
+        <TermHintButton termKey="meetFormTrend" />
+      </h3>
       <MetricTabs
         metrics={model.metrics}
         metric={metric}
@@ -147,9 +151,18 @@ function MeetFormTrendCard({
           />
         )}
       </div>
+      {/* 図の下は記号の凡例の1行だけ。読み方（右端の値・点を押す・横軸・展示の無い走）は見出しの「?」
+          （plan.md §14、G1 束8 R-119、オーナー承認 2026-12-01）。進入の色はその走があるときだけ */}
       <p className="rbi-chart-note">
-        {t("beforeInfo.meetFormNote")}
-        {showAvg ? t("beforeInfo.meetFormNoteAvg") : ""}
+        {[
+          t("beforeInfo.meetFormLegend"),
+          showAvg && t("beforeInfo.meetFormLegendAvg"),
+          selected?.runs.some(
+            (r) => r.course !== null && r.course !== r.boatNumber,
+          ) && t("beforeInfo.meetFormLegendCourse"),
+        ]
+          .filter(Boolean)
+          .join("　")}
       </p>
     </section>
   );

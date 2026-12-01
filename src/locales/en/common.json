@@ -2401,6 +2401,7 @@
     "meetFormBoatLabel": "Select boat {{boat}}",
     "meetFormChartLabel": "{{metric}} over this series (boat {{boat}} highlighted)",
     "meetFormRunN": "Run {{n}}",
+    "meetFormRunN_last": "Run {{n}} (prev)",
     "meetFormDay": "{{day}}",
     "meetFormRace": "R{{no}}",
     "meetFormNoValue": "n/a",
@@ -2415,6 +2416,9 @@
     "meetFormRowValue_straight": "Straight",
     "meetFormNote": "The number inside each point is the actual finish (gold = 1st). Tap a point to see that run's values and a link to the race. The number at the right edge is each boat's value from its last run this meet before this race; it is not this race's value. Each boat ran different races on different days, so the x-axis starts at each boat's first run. Runs where the entry course differed from the boat number are colored. Runs without exhibition data skip the point and are joined by a dotted line.",
     "meetFormNoteAvg": " The dashed line is the venue average for that day.",
+    "meetFormLegend": "Number in a point = finish",
+    "meetFormLegendAvg": "Dashed line = venue average that day",
+    "meetFormLegendCourse": "Colored entry = differs from boat number",
     "meetFormFinishFailed": "Could not load finishes"
   },
   "pitReport": {
@@ -4059,6 +4063,7 @@
     "inCautionAccuracyAbout": "For races in each tier (Upset-prone, Medium, Stable), Boat 1's finishing breakdown (1st, 2nd, 3rd, out of top 3). Compared with all races, you can check whether the 1st-place rate falls and out-of-top-3 rises as the tier gets more upset-prone. The gap between Boat 1's national win rate and the highest national win rate among Boats 2–6 is split into 0.5-wide bands, and the level is the share of past races nationwide in the same band (April 1, 2019 to the previous day) in which Boat 1 failed to win. Semifinals and finals use their own past races. The caution level appears in the Lane-1 Upset tab of each race, on the badges in each venue's race list, and in \"Today's Lane-1 upset caution level\" on the home page.",
     "inCautionAccuracyAboutPlain": "For races in each tier (Upset-prone, Medium, Stable), Boat 1's 1st-place rate. Compared with all races, you can check whether the 1st-place rate falls as the tier gets more upset-prone (the 2nd/3rd breakdown is not available for this period yet). The gap between Boat 1's national win rate and the highest national win rate among Boats 2–6 is split into 0.5-wide bands, and the level is the share of past races nationwide in the same band (April 1, 2019 to the previous day) in which Boat 1 failed to win. Semifinals and finals use their own past races. The caution level appears in the Lane-1 Upset tab of each race, on the badges in each venue's race list, and in \"Today's Lane-1 upset caution level\" on the home page.",
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",
+    "meetFormTrend": "The number inside each point is the actual finish (gold = 1st). Tap a point to see that run's values and a link to the race. The number at the right edge is each boat's value from its last run this meet before this race; it is not this race's value. Each boat ran different races on different days, so the x-axis starts at each boat's first run. Runs where the entry course differed from the boat number are colored. Runs without exhibition data skip the point and are joined by a dotted line. The dashed line is the venue average for that day.",
     "winRate": "In regular races, finish points are 10 for 1st, 8 for 2nd, 6 for 3rd, 4 for 4th, 2 for 5th and 1 for 6th. A higher value means a stronger racer",
     "localWinRate": "The racer's win rate at this venue. A guide to whether this is one of their strong venues",
     "twoRate": "A higher value means the racer finishes in 1st or 2nd more often",
