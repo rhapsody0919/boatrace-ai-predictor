@@ -206,6 +206,15 @@ async function refillGate(env, run, raceId, res) {
   return "skip";
 }
 
+/** その日の会場ごとの対象・取れた数を数える（取り直しは数えない） */
+function countDay(c, raceId, ok) {
+  const jo = venueOfRaceId(raceId);
+  const v = c.dayVenues[jo] ?? { targets: 0, ok: 0 };
+  const hit = ok ? 1 : 0;
+  c.dayVenues = { ...c.dayVenues, [jo]: { targets: v.targets + 1, ok: v.ok + hit } };
+  Object.assign(c, { targets: c.targets + 1, ok: c.ok + hit });
+}
+
 /** 1件を取り、書き、台帳を進める。止めるなら "stop_night"・"error" */
 async function handleOne(env, run, { raceId, prev, retry }) {
   const res = await fetchOne(buildOritenUrl(raceId), env.fetchDeps);
@@ -219,14 +228,7 @@ async function handleOne(env, run, { raceId, prev, retry }) {
   const row = plan.nextProgressRow(prev, { raceId, decision, httpStatus: res.status, error, nowIso: env.ctx.now().toISOString() });
   await env.io.upsertProgress(env.ctx.client, row);
   run[row.status] += 1;
-  if (!retry) {
-    const c = env.cursor;
-    const jo = venueOfRaceId(raceId);
-    const v = c.dayVenues[jo] ?? { targets: 0, ok: 0 };
-    const hit = decision === "done" ? 1 : 0;
-    c.dayVenues = { ...c.dayVenues, [jo]: { targets: v.targets + 1, ok: v.ok + hit } };
-    Object.assign(c, { targets: c.targets + 1, ok: c.ok + hit });
-  }
+  if (!retry) countDay(env.cursor, raceId, decision === "done");
   return decision === "stop_run" ? { stop: "error", detail: `形の違う本文（${raceId}）` } : {};
 }
 
