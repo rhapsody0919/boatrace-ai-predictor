@@ -123,9 +123,6 @@ function Axis({ generationStart, today, firstDate, metric, x, W }) {
       <text x={x(today)} y={H - 20} className="trc-tick trc-latest" textAnchor="middle">
         {t("analysis.motor.genTrend.today")}
       </text>
-      <text x={PAD.l} y={H - 4} className="trc-axisnote">
-        {t("analysis.motor.genTrend.axisNote")}
-      </text>
     </g>
   );
 }
@@ -190,7 +187,7 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
     </svg>
     </div>
     {/* 押した節の値は図の下の決まった枠（TrendChart の TipSlot。推移の図の共通の形、オーナー 2026-12-01） */}
-    {renderTip && <TipSlot>{tipProps && renderTip(tipProps)}</TipSlot>}
+    {renderTip && <TipSlot hint={false}>{tipProps && renderTip(tipProps)}</TipSlot>}
     </div>
   );
 }

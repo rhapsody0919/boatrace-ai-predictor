@@ -44,7 +44,8 @@ export function MotorViewHead({ view, setView, metric }) {
       {/* 推移の読み方（点の意味・描かない区間・偶然の幅）は見出しの横の「?」の中（plan.md §14、オーナー 2026-11-28） */}
       {view === "trend" && (
         <TermHintButton
-          termKey={isExDiff(metric) ? "motorGenTrendExhibitionDiff" : "motorGenTrendRate"}
+          // 横の軸・押し方・太線の説明も「?」の中（推移の図の共通の形、取りまとめ 12/01・オーナー「この形で入れる」）
+          termKey={isExDiff(metric) ? "motorGenTrendExhibitionDiff2" : "motorGenTrendRate2"}
           values={{ n: MOTOR_RATE_MIN_RUNS, metric: t(`analysis.motor.genTrend.metric.${metric}`) }}
           period={t(isExDiff(metric) ? "analysis.motor.genTrend.periodExhibitionDiff" : "analysis.motor.genTrend.periodRate", {
             metric: t(`analysis.motor.genTrend.metric.${metric}`),
@@ -119,7 +120,6 @@ function BoatMotorPicker({ rows, series, runsByMotor, selected, onSelect, showRu
           )}
         </button>
       ))}
-      {!showRuns && <span className="trc-hint">{t("basicInfo.trend.tapHint")}</span>}
     </div>
   );
 }
