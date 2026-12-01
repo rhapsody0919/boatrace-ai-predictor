@@ -114,7 +114,17 @@
     "rankingLink": "전체 모터 연대율 순위",
     "fewRuns": "교체 후 출주가 아직 적어 이번 시리즈의 모터 비교는 표시하지 않습니다.",
     "loading": "불러오는 중…",
-    "fetchError": "이번 시리즈 모터를 불러오지 못했습니다."
+    "fetchError": "이번 시리즈 모터를 불러오지 못했습니다.",
+    "trendTitle": "통산 추이",
+    "tab_rate1": "1착률",
+    "tab_rate2": "연대율",
+    "tab_rate3": "3연대율",
+    "keyHigh": "상위 {{n}}대",
+    "keyLow": "하위 {{n}}대",
+    "keyRest": "기타 {{n}}대(%, 월말 기준 통산, 30주 미만인 달은 그리지 않음)",
+    "month": "{{month}}월",
+    "pickLabel": "{{month}}월 말 통산(기타 {{rest}}대 생략)",
+    "pickLabelLast": "{{month}}월, 지난 시리즈까지의 통산(기타 {{rest}}대 생략)"
   },
   "venueRaceList": {
     "title": "경주 일람",
