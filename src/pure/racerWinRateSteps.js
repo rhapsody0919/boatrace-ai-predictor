@@ -14,6 +14,25 @@ import {
 } from "./basicInfoStatsPeriodMeet.js";
 
 /**
+ * 選手の期別成績（racer_period_stats）から取る列。getRacerPeriodStats の select と、periodColumns が読む列をそろえる。
+ * grade はその期の成績で決まった級（V-29・V-34 の期ごとの級）
+ */
+export const PERIOD_STATS_COLUMNS = Object.freeze([
+  "racer_id",
+  "period_year",
+  "period_no",
+  "calc_from",
+  "calc_to",
+  "win_rate",
+  "top2_rate",
+  "avg_st",
+  "starts",
+  "finals",
+  "wins",
+  "grade",
+]);
+
+/**
  * @param {{rows: Array<Object>, latestImported?: boolean}|null|undefined} result getRacerPeriodStats の戻り値
  * @param {Array<number>} racerIds 6艇の登録番号
  * @param {string} raceDate `YYYY-MM-DD`
@@ -81,8 +100,9 @@ const numOrNull = (v) =>
  * @param {number} racerId
  * @param {string} raceDate `YYYY-MM-DD`
  * @returns {Array<{calcFrom: string, calcTo: string, starts: number|null, winRate: number|null,
- *   top2Rate: number|null, avgSt: number|null, finals: number|null, wins: number|null}|null>|null}
- *   記録の無い期は calcFrom・calcTo だけ持ち、値は null。取得前・取得できないときは null
+ *   top2Rate: number|null, avgSt: number|null, finals: number|null, wins: number|null, grade: string|null}|null>|null}
+ *   記録の無い期は calcFrom・calcTo だけ持ち、値は null。取得前・取得できないときは null。
+ *   grade はその期の成績で決まった級（適用は算出期間の終わりの2か月後から半年。docs/knowledge/data-definitions.md）
  */
 export function periodColumns(result, racerId, raceDate) {
   if (!Array.isArray(result?.rows) || !racerId) return null;
@@ -110,6 +130,7 @@ export function periodColumns(result, racerId, raceDate) {
       avgSt: ran ? numOrNull(row.avg_st) : null,
       finals: row ? numOrNull(row.finals) : null,
       wins: row ? numOrNull(row.wins) : null,
+      grade: row?.grade ?? null,
     };
   });
 }

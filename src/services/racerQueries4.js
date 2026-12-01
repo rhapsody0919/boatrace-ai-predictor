@@ -9,6 +9,7 @@ import {
 import { currentPeriodRange } from "../utils/accidentRate.js";
 import { isPermissionDeniedError, withCache } from "./core.js";
 import { fetchAllPages } from "./fetchAllPages.js";
+import { PERIOD_STATS_COLUMNS } from "../pure/racerWinRateSteps.js";
 
 /**
  * 選手の「前期」の期別成績を取得する（phase a FR-4c、マイグレーション095）。
@@ -60,7 +61,7 @@ export function getRacerPeriodStats(racerIds, raceDate) {
     const [latest] = periods;
 
     return withCache(
-      `racer-period-stats-v3-${latest.periodYear}-${latest.periodNo}-${ids.join(",")}`,
+      `racer-period-stats-v4-${latest.periodYear}-${latest.periodNo}-${ids.join(",")}`,
       async () => {
         if (!supabase) {
           throw new Error("Supabase client not initialized");
@@ -69,9 +70,7 @@ export function getRacerPeriodStats(racerIds, raceDate) {
           // 5期は最大4つの period_year にまたがる。年で絞って取り、範囲外の期は落とす（6人×最大8行）
           const { data } = await supabase
             .from("racer_period_stats")
-            .select(
-              "racer_id, period_year, period_no, calc_from, calc_to, win_rate, top2_rate, avg_st, starts, finals, wins",
-            )
+            .select(PERIOD_STATS_COLUMNS.join(", "))
             .in("period_year", years)
             .in("racer_id", ids);
           // 前期を「期として」取り込んだか。選手ごとの欠け（長期休場で fan に載らない等）では判定しない。
