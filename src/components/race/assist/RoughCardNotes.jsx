@@ -19,8 +19,11 @@ function CautionNotes({ ic, termSlot }) {
   return (
     <>
       {ic && (
-        <p className="ta-note ta-num" data-testid="rough-in-caution-flip">
-          {ASSIST_COPY.roughFlip(100 - ic.pct, ic.pct)}
+        <p className="ta-note ta-num">
+          {/* 裏返しの文だけを testid の要素にし、後ろの「勝率差とは ?」は兄弟に置く（e2e の完全一致を保つ） */}
+          <span data-testid="rough-in-caution-flip">
+            {ASSIST_COPY.roughFlip(100 - ic.pct, ic.pct)}
+          </span>
           {termSlot}
         </p>
       )}

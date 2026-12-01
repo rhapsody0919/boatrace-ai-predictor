@@ -38,7 +38,9 @@ const card = async (inCautionMode, termSlot) => {
     name: btn?.querySelector(".baseline-bar-label, .ta-bar-label")?.textContent ?? btn?.textContent ?? "",
     btnHasTerm: Boolean(btn?.querySelector('[data-testid="gap-term"]')),
     flipText: flip?.textContent ?? "",
+    // 「?」は裏返しの文の要素（e2e が完全一致で見る）の中でなく、同じ段落の文の後ろの兄弟に置く
     flipHasTerm: Boolean(flip?.querySelector('[data-testid="gap-term"]')),
+    termAfterFlip: Boolean(flip?.parentElement?.querySelector('[data-testid="rough-in-caution-flip"] ~ [data-testid="gap-term"]')),
     anyTerm: Boolean(r.container.querySelector('[data-testid="gap-term"]')),
   };
   await r.unmount();
@@ -49,7 +51,7 @@ const on = await card(true, marker);
 check("1着のバーの名前は「1号艇の1着」で始まり、「勝率差が近いレース」の長い名前を使わない", on.name.startsWith("1号艇の1着") && !on.name.includes("勝率差が近いレースの1号艇の1着"));
 check("範囲の行は「勝率差が同じくらい 1,234件」", on.name.includes("勝率差が同じくらい 1,234件"));
 check("「?」は枠（ボタン）の中に置かない（ボタンの入れ子にしない）", !on.btnHasTerm);
-check("「?」は裏返しの1行の中、文の後に置く", on.flipHasTerm && /の裏返し\?$/.test(on.flipText));
+check("「?」は裏返しの1行の段落の中、文の要素の後ろの兄弟に置く（文の要素には入れない）", on.termAfterFlip && !on.flipHasTerm && /の裏返し$/.test(on.flipText));
 check("裏返しの1行は「1号艇の1着 42% は、イン崩れ注意度 58%」", on.flipText.startsWith("1号艇の1着 42% は、イン崩れ注意度 58%"));
 const off = await card(false, null);
 check("注意度の無い形は「?」を出さない", !off.anyTerm && off.flipText === "");
