@@ -45,7 +45,7 @@
 | 級 | 今節の出走表の `race_entries.grade`（"A1"）。まだ走っていない選手は `racer_profiles.grade_at_scrape`（"A1級"）から「級」を外す | `makeUserOf` は級を返さない。docs/knowledge/data-columns.md の級の行 |
 | 期間の起点 | max（初日の時点の世代の初め `motorGenerationStartAsOf`, 読めるデータの最古）。起点の日を注に出す | レースページ（`motorQueries8.js:14-28`）とそろえる。races の最古は 2025-12 で、それより前に入れ替えた会場は通算の頭が欠けるため（該当の会場の有無は未確認） |
 | 期間の終わり | 今節の初日より前（`getRacesForVenueSince(venue, 起点, "${meetStart}-VV-00")`） | 「前節まで」。節の間は値が動かない。そのレースの時点で分からない値を使わない（AGENTS.md） |
-| 1走の数え方 | 走ごとに `{finish, counted}`。`counted` は、レースが `isUsableRaceResult`（`src/utils/raceResultUsable.js`、`race_status` を見る）で使える結果で、**かつ欠場でない**（`race_results` の進入コースが null でない）走。失格等の着の付かない走は分母に入れる | 欠場を除くのは部品化の取りまとめの調べ（2026-12-01、official-data-spec。公式の出走表の2連率とのずれの元の1つ）による。`getMotorUsageHistory` v3 は欠場も分母に入れるので、モーター調子の使用履歴とは数え方が違う。判定は src/utils にあり src/pure から読めない（`pure-no-up`）ので、サービスの層で付けてから pure に渡す |
+| 1走の数え方 | 走ごとに `{finish, counted}`。`counted` は、レースが `isUsableRaceResult`（`src/utils/raceResultUsable.js`、`race_status` を見る）で使える結果で、**かつ欠場でない**（`race_results.actual_course_<艇番>` がある）走。列は窓口の3回目の確かめ（欠場を除いた比べ直し）の結果で決める。失格等の着の付かない走は分母に入れる | 欠場を除くのは部品化の取りまとめの調べ（2026-12-01、official-data-spec。2回目の確かめで公式の分母の方が小さいずれが残った。例 02 の63号機 公式 4/9・自前 4/11）による。画面の注か「?」に、モーター調子の節ごとの2連率と数え方が違うことを書く。`getMotorUsageHistory` v3 は欠場も分母に入れるので、モーター調子の使用履歴とは数え方が違う。判定は src/utils にあり src/pure から読めない（`pure-no-up`）ので、サービスの層で付けてから pure に渡す |
 | 1着率・2連率・3連率 | `counted` の走のうち着が1以下・2以下・3以下の割合 | BOA-1743 と同じ |
 | 走数0の機 | 率は「—」、上位・下位の対象外 | design-system 6番（少ない母数は強調から外す） |
 | 上位・下位5機 | 前節までの走数が下限以上の機から、その率の通算で選ぶ。率ごとに選び直す。同じ値は機番の小さい方を先に | 下限は30走（目安（根拠なし）。線の描き始めと同じ値） |
