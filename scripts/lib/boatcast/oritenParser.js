@@ -11,6 +11,7 @@
  *
  * 計測不可（状態2）のファイルは、項目名の行までで、選手の行が無い（下関 2026-09-16 6R で確認）。
  * 値が `--.--` の項目は欠測（津・三国の一周など）。
+ * 欠場の艇は、1つ目の値の列が `欠(U+3000)場` で残りの列が空（2024-07-11 丸亀 1R・2025-01-11 浜名湖 1R で確認）。値は全部 null にする。
  *
  * 項目は「位置」ではなく「ラベル」で解釈する（会場・日によって、項目の構成が異なりうるため）。
  * ラベルは、空白（全角スペースを含む）を全て除いた表記に正規化する（一(U+3000)周 → 一周）。
@@ -194,13 +195,8 @@ function readRacerRows(result, bodyLines, count, fail) {
       return fail(`枠番が重複しています: ${boatNumber}`);
     }
     seen.add(boatNumber);
-    const values = [];
-    for (const raw of rawValues) {
-      const v = raw.trim();
-      if (NUMERIC_RE.test(v)) values.push(Number(v));
-      else if (MISSING_RE.test(v)) values.push(null);
-      else return fail(`値が数値でも欠測表記でもありません: ${raw}`);
-    }
+    const values = parseRowValues(rawValues);
+    if (typeof values === "string") return fail(values);
     result.rows.push({
       boatNumber,
       racerName: normalizeLabel(name),
@@ -208,6 +204,20 @@ function readRacerRows(result, bodyLines, count, fail) {
     });
   }
   return null;
+}
+
+/** 選手の行の値の列 → 値（null は欠測・欠場）。読めない値があれば異常の文 */
+function parseRowValues(rawValues) {
+  const absent = normalizeLabel(rawValues[0] ?? "") === "欠場" && rawValues.slice(1).every((r) => r.trim() === "");
+  if (absent) return rawValues.map(() => null);
+  const values = [];
+  for (const raw of rawValues) {
+    const v = raw.trim();
+    if (NUMERIC_RE.test(v)) values.push(Number(v));
+    else if (MISSING_RE.test(v)) values.push(null);
+    else return `値が数値でも欠測表記でもありません: ${raw}`;
+  }
+  return values;
 }
 
 /** bc_mst（モーター使用開始日）の本文（`YYYYMMDD` の1行）を解釈する。不正なら null */
