@@ -30,19 +30,22 @@ test("レース詳細のタブが、767px 以下は2段・768px 以上は1段で
   expect(rows, "段の数").toBe(width < 768 ? 2 : 1);
 });
 
-test("320px でも、タブの名前が語の途中で割れず1行に収まる（ファン評価 #4004）", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
+// 1つの幅だけ見ると、字や余白の線の境目（360px 等）の割れを取り逃がす（ファン評価 #4004・#4008）。狭い幅を順に見る
+test("320〜414px の幅で、タブの名前が語の途中で割れず1行に収まる（ファン評価 #4004・#4008）", async ({ page }) => {
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".race-tabs-btn").last()).toHaveText("結果", { timeout: 30000 });
-  const lines = await page.locator(".race-tabs-btn").evaluateAll((els) =>
-    els.map((el) => {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-      return { label: el.textContent.trim(), lines: tops.size };
-    }),
-  );
-  for (const l of lines) expect(l.lines, `${l.label} の行の数`).toBe(1);
+  for (const width of [320, 340, 360, 361, 375, 390, 414]) {
+    await page.setViewportSize({ width, height: 800 });
+    const lines = await page.locator(".race-tabs-btn").evaluateAll((els) =>
+      els.map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+        return { label: el.textContent.trim(), lines: tops.size };
+      }),
+    );
+    for (const l of lines) expect(l.lines, `${width}px: ${l.label} の行の数`).toBe(1);
+  }
 });
 
 // 確定の前（8つ）と後（9つ）で列の数を5にそろえ、同じタブが段をまたいで動かない（オーナー 12/1、案A）。

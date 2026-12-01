@@ -56,6 +56,8 @@
    そこでは4列を 12px、5列を 11px にして1行に収める */
 @media (max-width: 479px) {
   .race-tabs-bar[data-cols="5"] .race-tabs-btn {
+    /* 左右の余白は 1px（360px で1マス約68px。余白 4px だと中身が 60px を切り、12px の5文字が割れた。ファン評価 #4008） */
+    padding: var(--spacing-1) 1px;
     font-size: var(--font-size-xs);
   }
 }
