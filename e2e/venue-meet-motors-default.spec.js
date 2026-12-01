@@ -61,12 +61,14 @@ test("既定は上位・下位の機だけ、「全機を見る」で16機、戻
   const section = page.getByTestId("venue-meet-motors");
   await section.scrollIntoViewIfNeeded();
   const rows = section.getByTestId("venue-meet-motors-row");
-  await expect(section.getByRole("button", { name: "全16機を見る" })).toBeVisible({ timeout: 30000 });
+  await expect(section.getByRole("button", { name: /全16機/ })).toBeVisible({ timeout: 30000 });
   // 既定の行は、どれかの率で印（上位・下位）が付いた機だけ。印の無い行は無く、16機より少ない
   const picked = await rows.count();
   expect(picked).toBeLessThan(16);
   await expect(rows.filter({ hasNot: page.locator(".vmm-high, .vmm-low") })).toHaveCount(0);
-  const more = section.getByRole("button", { name: "全16機を見る" });
+  const more = section.getByRole("button", { name: /全16機/ });
+  // ボタンに残りの機数（全機から既定で出ている行を引いた数）を書く（ファン評価 2026-12-01）
+  await expect(more).toContainText(`残り${16 - picked}機も見る`);
   await more.click();
   await expect(rows).toHaveCount(16);
   await expect(section.getByRole("button", { name: /上位・下位の機だけに戻す/ })).toHaveAttribute("aria-expanded", "true");

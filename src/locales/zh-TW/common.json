@@ -125,9 +125,9 @@
     "month": "{{month}}月",
     "pickLabel": "{{month}}月底的累計（省略其他{{rest}}具）",
     "pickLabelLast": "{{month}}月，至上一節的累計（省略其他{{rest}}具）",
-    "showAll": "查看全部{{count}}具 ▾",
-    "showPicked": "只顯示前段與後段 ▴",
-    "pageLink": "查看本節馬達（3種比率的前段與後段及推移）↓"
+    "showAll": "也查看其餘{{rest}}具（全部{{count}}具） ▾",
+    "showPicked": "只顯示較高、較低的馬達 ▴",
+    "pageLink": "查看本節馬達的較高、較低者 ↓"
   },
   "venueRaceList": {
     "title": "比賽一覽",
