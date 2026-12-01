@@ -286,7 +286,7 @@ function useSelectedPick(sel, xSel, selected, W, compact) {
     boxRef,
   });
   // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）。
-  // 小さな線（compact）は押したときだけ出す（形を一目で見る図に枠が重かった。ファン評価 12/01）
+  // 小さな線（compact）は押したときだけ、前と同じく図の箱の中に出す（形を一目で見る図に枠が重かった。ファン評価 12/01）
   const i = pick ? pick.i : compact ? -1 : sel.length - 1;
   return {
     boxRef,
@@ -363,7 +363,6 @@ export default function TrendChart({
   const order = drawOrder(seriesByBoat, selected);
   const { boxRef, close, pointer, shown, shownPx, pinned, latest } =
     useSelectedPick(sel, xSel, selected, W, compactTip);
-  // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）
   const tip = shown && (
     <TrendTooltip
       point={shown}
@@ -428,7 +427,6 @@ export default function TrendChart({
           />
         </svg>
         {renderBelow?.({ x, W, pad: PAD, sel })}
-        {/* 小さな線（compactTip）は master と同じく図の箱の中に、押したときだけ出す（ファン評価 12/01） */}
         {compactTip && tip}
       </div>
       {!compactTip && (
