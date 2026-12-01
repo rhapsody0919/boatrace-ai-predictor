@@ -22,6 +22,8 @@ assert.ok(Math.abs(pts[1].value - 40) < 1e-9);
 assert.deepEqual([pts[2].date, pts[2].value, pts[2].runs, pts[2].extended], ["2026-11-25", 40, 5, true]);
 // 描き始めの走数（minRuns）は2連率と同じく前の節までの走数で切る
 assert.equal(motorRateTrend(runs, "top1Rate", { today: "2026-11-25", minRuns: 5 })[0].date, "2026-11-20");
+// 描き始めの線は1着率の分母（欠場を除く走）で切る: 節2の初日は全部で4走・分母は3走なので、minRuns 4 では描かない
+assert.equal(motorRateTrend(runs, "top1Rate", { today: "2026-11-25", minRuns: 4 })[0].date, "2026-11-20");
 // counted の無い走（古いキャッシュ）は分母に入れない＝点を出さない
 assert.deepEqual(motorRateTrend(runs.map(({ counted, ...r }) => r), "top1Rate", { today: "2026-11-25", minRuns: 1 }), []);
 // 2連率は今までどおり公式の値

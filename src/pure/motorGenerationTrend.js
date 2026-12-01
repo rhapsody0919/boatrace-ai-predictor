@@ -64,7 +64,8 @@ export function motorRateTrend(runs, metric, { today, minRuns = MOTOR_RATE_MIN_R
   const points = motorMeets(runs)
     .filter((m) => m.runsBefore >= minRuns)
     .map((m) => ({ date: m.start, ...valueOf(m), extended: false }))
-    .filter((p) => typeof p.value === "number");
+    // 1着率は分母に入れた走（欠場等を除く）でも描き始めの走数に届いてから描く（「?」の「N走たまる前は描きません」と同じ。ファン評価 12/02）
+    .filter((p) => typeof p.value === "number" && (key || p.runs >= minRuns));
   const last = points[points.length - 1];
   if (last && today > last.date) {
     points.push({ ...last, date: today, runs: key ? rows.length : last.runs, extended: true });
