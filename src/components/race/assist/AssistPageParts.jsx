@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import AssistHeader from "./AssistHeader";
 import RoughCard from "./RoughCard";
 import { TermButton } from "./SheetButtons";
+import { GAP_TERM_LEAD } from "../../../data/glossaryWinRateGap";
 import RaceLaneBoard from "./RaceLaneBoard";
 import BetTypeTabs from "./BetTypeTabs";
 import { FlowConclusion } from "./LensSummary";
@@ -71,7 +72,14 @@ export function AssistHeaderSection({
           onOpen={() => act({ type: "sheet", sheet: "rough" })}
           inCautionMode={inCautionMode}
           raceId={raceId}
-          termSlot={inCautionMode ? <TermButton term="勝率差" /> : null}
+          termSlot={
+            inCautionMode ? (
+              <>
+                {GAP_TERM_LEAD}
+                <TermButton term="勝率差" />
+              </>
+            ) : null
+          }
         />
       )}
     </AssistHeader>
