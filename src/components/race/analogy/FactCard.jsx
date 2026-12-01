@@ -11,7 +11,6 @@ import {
 import {
   FACT_ITEMS,
   MIN_RATE_N,
-  judgeLabelKey,
   judgeLabelParams,
   rateOf,
   todayLine,
@@ -29,6 +28,12 @@ function fmtRange(a, b, unit, sep) {
   return `${strip(a, unit)}${sep}${b}`;
 }
 
+/** 札の差は、表示している丸めた2つの率（高いとき・低いとき）の差。0 は「±0」、負は「−」（ファン評価 2026-12-01） */
+function fmtDiff(row) {
+  const d = Math.round((row.rates[0] ?? 0) * 100) - Math.round((row.rates[5] ?? 0) * 100);
+  return `${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)}`;
+}
+
 /**
  * 今日の棒の下の1行（承認モック sonar-tab v3）。以前の「今日の一文」を、棒・札・今日の値と重ならない
  * 部分（件数とぶれ幅）だけに分けて、今日の棒の下に置く。今日の値が無い・件数0は null
@@ -39,13 +44,12 @@ function TodayHit({ row, values, boat, scopeFacts, target }) {
   if (!line) return null;
   return (
     <p className="af-today-hit" data-testid="analogy-today-hit">
-      {t(`${k}.todayHit`, {
+      {/* ▲ とぶれ幅を外し、今日と同じ順位のときの率と件数だけ（ぶれ幅は「?」の並べ方の説明へ。G1 束9 R-79） */}
+      {t(`${k}.todayHitPlain`, {
         rank: line.bucket,
         rate: fmtPct(line.rate),
         hits: fmtCount(line.hit[0]),
         n: fmtCount(line.hit[1]),
-        lo: Math.round(line.lo * 100),
-        hi: Math.round(line.hi * 100),
       })}
     </p>
   );
@@ -96,7 +100,6 @@ function FactCardSummary({
   t,
   row,
   label,
-  judgeKey,
   showDesc,
   onWhatIs,
   me,
@@ -115,8 +118,18 @@ function FactCardSummary({
         >
           ?
         </button>
+        {/* 札は判定語でなく符号つきの差（一番良いとき−一番悪いとき）。偶然の幅を超えた差だけ金の字、重なる差は灰
+            （plan.md §14、G1 束9 R-79、オーナー承認 2026-12-01）。並びと最初から開く2枚は今のまま判定で決める */}
         <span className="af-card-judge">
-          {t(`${k}.judge.${judgeKey}`, judgeLabelParams(row))}
+          {row.judge.level === "none" ? (
+            t(`${k}.judge.none`)
+          ) : (
+            <>
+              {t(`${k}.judgeDiffPre`)}{" "}
+              <b className="af-num">{fmtDiff(row)}</b>
+              {t(`${k}.judgeDiffUnit`)}
+            </>
+          )}
           {row.judge.reversed && t(`${k}.reversed`, { word: word(row.bad) })}
         </span>
       </span>
@@ -136,6 +149,12 @@ function FactCardSummary({
           {t(`${k}.briefBest`, { word: word(row.bad) })}{" "}
           <b>{fmtPct(row.rates[5])}</b>
         </span>
+        {/* 件数が少ないほど差は大きく出やすいので、畳んだカードにも少ない側の件数を添える（G1 束9 R-79） */}
+        {row.judge.level !== "none" && (
+          <span className="af-card-few">
+            {t(`${k}.fewSide`, { n: fmtCount(judgeLabelParams(row).n) })}
+          </span>
+        )}
       </span>
     </summary>
   );
@@ -274,7 +293,6 @@ export default function FactCard({
   initiallyOpen = false,
 }) {
   const { t } = useTranslation();
-  const judgeKey = judgeLabelKey(row.judge, row.all[0], row.all[5]);
   // 最初から開くのは、差がはっきりしている順で「差が大きい」の上位2枚だけ（BOA-805。親が決めて渡す）
   const [open, setOpen] = useState(initiallyOpen);
   const [showDesc, setShowDesc] = useState(false);
@@ -303,12 +321,12 @@ export default function FactCard({
       onToggle={(e) => setOpen(e.currentTarget.open)}
       data-testid="analogy-fact-card"
       data-key={row.key}
+      data-level={row.judge.level}
     >
       <FactCardSummary
         t={t}
         row={row}
         label={label}
-        judgeKey={judgeKey}
         showDesc={showDesc}
         onWhatIs={onWhatIs}
         me={me}

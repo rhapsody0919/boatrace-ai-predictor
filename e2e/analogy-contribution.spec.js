@@ -567,9 +567,8 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       // 並び順（差がはっきりしている順）で「差が大きい」の先頭2枚だけが開く
       let largeSeen = 0;
       for (const c of await cards.all()) {
-        const large =
-          (await c.locator(".af-card-judge").innerText()).trim() ===
-          "差が大きい";
+        // 札は符号つきの差になった（G1 束9）ので、判定は data-level で読む
+        const large = (await c.getAttribute("data-level")) === "large";
         const want = large && largeSeen < 2;
         if (large) largeSeen += 1;
         expect(await c.evaluate((el) => el.open)).toBe(want);
@@ -610,9 +609,11 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       await expect(cards.first().locator(".af-card-judge")).toBeVisible();
       const judges = await cards.locator(".af-card-judge").allInnerTexts();
       expect(judges.length).toBeGreaterThan(0);
+      // 判定語の代わりに符号つきの差。件数は畳んだカードの「少ない側 N件」（G1 束9）
+      await expect(cards.first().locator(".af-card-few")).toHaveText(/^件数の少ない側 [\d,]+件$/);
       for (const j of judges)
         expect(j.trim()).toMatch(
-          /^(差が大きい|差がある|差は小さい|差はほとんど無い（ぶれ幅が重なる）|差は\d+ポイントあるが、(ぶれ幅が重なる|件数が少ない（[\d,]+件）)|比べられない（当てはまるレースが無い）)/,
+          /^(差 [+−±]\d+ポイント|比べられない（当てはまるレースが無い）)/,
         );
     });
 

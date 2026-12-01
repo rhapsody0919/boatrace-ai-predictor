@@ -455,8 +455,15 @@
 
 .af-card.is-weak .af-pair,
 .af-card.is-weak .af-strip,
-.af-card.is-weak .af-card-judge {
-  opacity: 0.6;
+/* 偶然の幅に収まる差（判定が unclear・none）は灰の字。金の字は偶然の幅を超えた差だけ（plan.md §14、G1 束9 R-79） */
+.af-card.is-weak .af-card-judge,
+.af-card.is-weak .af-card-judge b {
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-normal);
+}
+
+.af-card-few {
+  color: var(--text-secondary);
 }
 
 .af-pair {
