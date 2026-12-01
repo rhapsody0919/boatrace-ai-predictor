@@ -235,11 +235,15 @@ days が7未満の週は端で欠けている。最後の週には GA4 の処理
 
 ## data_health の夜の鮮度に growth_ga4_daily を足す（2026-12-01 追記）
 
-未審査の案。適用の根拠にしない（審査の結果は下の「審査」に書く）。
+未審査の案。適用の根拠にしない
+
+審査: system-architect（2026-12-01）が「条件つき可」。条件（render の出力そのまま・戻しの文と順序・scenes-2 の試験3つ・適用は表に行が入った後）はこの節に反映済み。
 
 背景: #3968 が `checks.js` に `nightly("growth_ga4", …)` を足したが、関数 `data_health_nightly_freshness` に `growth_ga4_daily` の項目が無く、master の verify が赤になった。窓口が #3971 で項目を外して除外に置いた。本来の形（表の側から「取れた日が進んでいるか」を見る）に戻すため、207（growth_gsc_daily）と同じ形で関数に1項目足す。
 
-判定: GA4 の日次は JST 10 時台に GA4 の 7daysAgo〜yesterday（プロパティの時間帯）を取り直す。06:35 JST の評価（p_to = 前日）の時点で、前日の取り込みが取った「昨日」= p_to − 1 が平常の max(date)。`max(date) >= p_to - 2`（kind=date_lag、lagDays=2）で余裕は1日（目安・根拠なし。GSC の 207 と同じ幅）。見るのは `series = 'site'` の行だけ（サイトの合計。系列の一部だけが残った日を「取れた」としない）。
+判定: GA4 の日次は JST 10 時台に GA4 の 7daysAgo〜yesterday（プロパティの時間帯）を取り直す。06:35 JST の評価（p_to = 前日）の時点で、前日の取り込みが取った「昨日」= p_to − 1 が平常の max(date)。`max(date) >= p_to - 2`（kind=date_lag、lagDays=2）で余裕は1日（目安・根拠なし。GSC の 207 と同じ幅）。見るのは `series = 'site'` の行だけ（サイトの合計。系列の一部だけが残った日を「取れた」としない）。取り込みが1日落ちても翌朝は通り、通知は2日続けて落ちた後（失敗そのものは job-watch がすぐ拾う）。
+
+**未検証: GA4 のプロパティの時間帯。** 上は JST の前提。PT なら JST 10 時の yesterday は D−2 で平常が p_to−2、余裕が0になり1回の取りこぼしで誤報が出る。最初の取り込みの後に読み取りで `select max(date), max(fetched_at) from growth_ga4_daily where series = 'site';` を引き、max(date) が取得日（JST）の前日なら JST、そうでなければ lagDays=3 にしてから PR を作る。
 
 ### 1つの PR に入れる物（207 の #3388 と同じ組）
 
@@ -258,12 +262,41 @@ days が7未満の週は端で欠けている。最後の週には GA4 の処理
 ```
 
 2. `scripts/lib/dataHealth/functions.js` の `data_health_nightly_freshness` の `migration:` を `"NNN_data_health_growth_ga4_freshness.sql"` に
-3. `scripts/lib/dataHealth/checks.js`・`workflowCoverage.js`: #3971 を戻す（`nightly("growth_ga4", "GA4 の日別（チャネル・ページの型・着地）", "growth-ga4-daily.yml", ["growth_ga4_daily"])` を growth_gsc の次に戻し、除外から growth-ga4-daily.yml を外す）
+3. `scripts/lib/dataHealth/checks.js`・`workflowCoverage.js`: PR を作るときの origin/master に #3971 が入っていれば戻す（入っていなければ触らない。どちらだったかを PR 本文に書く。`nightly("growth_ga4", "GA4 の日別（チャネル・ページの型・着地）", "growth-ga4-daily.yml", ["growth_ga4_daily"])` を growth_gsc の次に戻し、除外から growth-ga4-daily.yml を外す）
 4. `scripts/maintenance/verify-data-health-job.js`: `MIGRATION_FILES` の末尾に `"NNN_data_health_growth_ga4_freshness.sql"`、`FRESHNESS_STUB_SQL` に `CREATE TABLE growth_ga4_daily (date date, series text, channel text);`
-5. `scripts/maintenance/verifyData/data-health-job-scenes-3.js`: 夜の全未達の件数を 12本・13件 → 13本・14件（`alerts.length === 13` → `14`、文に「12/1 に growth_ga4 を足して13本」）。項目が1つ増えた分の期待の追従で、緩めではない（207 の PR も同じ追従をした）
-6. マイグレーション `docs/db-migration/NNN_data_health_growth_ga4_freshness.sql`（下。関数の部分は 1 を当てた状態の `node scripts/maintenance/render-data-health-functions.js data_health_nightly_freshness` の出力。207 との差は growth_ga4_daily の1行だけ。手で書き写さず、PR を作るときに描き直して突き合わせる）
+5. `scripts/maintenance/verifyData/data-health-job-scenes-3.js`: 夜の全未達の件数を 12本・13件 → 13本・14件（`alerts.length === 13` → `14`、文に「12/1 に growth_ga4 を足して13本」）。項目が1つ増えた分の期待の追従で、通知が1件多いことを要る厳しくなる向き（207 の PR も同じ追従をした）。`NIGHTLY_FRESHNESS_CHECKS.length + 1` のように中身から導かず、数字の直書きのままにする
+7. `scripts/maintenance/verifyData/data-health-job-scenes-2.js`: growth_gsc の境界の確かめ（`return { morning, morningNoRace };` の前）の次に、下の3つを足す（207 の PR が足した型。`series = 'site'` の絞りを消す変異を落とす）
 
-手元で確かめた: 1 だけを当てた状態の `verify-data-health-job.js` の赤は 3件。「207 の DDL が生成と一致」（2 と 6 で直る）・「夜の関数が全ての項目を返す」（4 のスタブの表と 6 で直る）・「12本が全て未達」（5 で直る）。今の master（1 なし）では 14件が赤。1〜6 を全部当てた状態（NNN=219 で仮置き、3 は今の master のまま＝#3971 の前）では `verify-data-health-job.js`・`verify-data-health-workflow-coverage.js`・`verify-data-health-report.js` が全て緑（2026-12-01、手元。仮の変更は戻した）。
+```js
+  check(
+    "鮮度の関数（夜）: GA4 の日別は行が無ければ未達で observed=null",
+    okOf(night, "growth_ga4_daily") === false && night.growth_ga4_daily.observed === null,
+    show(night.growth_ga4_daily),
+  );
+  // 境界: p_to=09-18、lagDays=2 なので 09-16 は ok、09-15 は未達。site 以外の系列だけが新しくても未達
+  const ga4At = async (rows) => {
+    await db.exec(`BEGIN; INSERT INTO growth_ga4_daily (date, series, channel) VALUES ${rows};`);
+    const n = await call("data_health_nightly_freshness", "2026-09-18");
+    await db.exec("ROLLBACK;");
+    return n.growth_ga4_daily;
+  };
+  const ga4Ok = await ga4At("('2026-09-16', 'site', '(all)')");
+  const ga4Stale = await ga4At("('2026-09-15', 'site', '(all)')");
+  const ga4OnlyChannel = await ga4At("('2026-09-15', 'site', '(all)'), ('2026-09-17', 'channel', 'Organic Search')");
+  check(
+    "鮮度の関数（夜）: GA4 の日別は site の行が評価の終端の2日前まで進んだら ok（09-16 は ok・09-15 は未達）、observed は実際の最終日",
+    ga4Ok.ok === true && ga4Stale.ok === false && String(ga4Ok.observed).startsWith("2026-09-16"),
+    show([ga4Ok, ga4Stale]),
+  );
+  check(
+    "鮮度の関数（夜）: GA4 の日別は site 以外の系列だけが新しくても未達（series = 'site' の絞り）",
+    ga4OnlyChannel.ok === false && String(ga4OnlyChannel.observed).startsWith("2026-09-15"),
+    show(ga4OnlyChannel),
+  );
+```
+6. マイグレーション `docs/db-migration/NNN_data_health_growth_ga4_freshness.sql`（下。`-- data_health_nightly_freshness` の行から後は 1 を当てた状態の `node scripts/maintenance/render-data-health-functions.js data_health_nightly_freshness` の出力。207 との差は growth_ga4_daily の1行だけ。手で書き写さず、PR を作るときに描き直して突き合わせる）
+
+手元で確かめた: 1 だけを当てた状態の `verify-data-health-job.js` の赤は 3件。「207 の DDL が生成と一致」（2 と 6 で直る）・「夜の関数が全ての項目を返す」（4 のスタブの表と 6 で直る）・「12本が全て未達」（5 で直る）。今の master（1 なし）では 14件が赤。1〜7 を全部当てた状態（NNN=219 で仮置き、3 は今の master のまま＝#3971 の前）では `verify-data-health-job.js`・`verify-data-health-workflow-coverage.js`・`verify-data-health-report.js` が全て緑。7 の3つの試験は、関数と lib から `where series = 'site'` を消す変異で「site 以外の系列だけが新しくても未達」が落ちる（2026-12-01、手元。仮の変更は戻した）。
 
 ```sql
 -- NNN: data_health の夜の鮮度に GA4 の日別（growth_ga4_daily）を足す
@@ -286,12 +319,17 @@ days が7未満の週は端で欠けている。最後の週には GA4 の処理
 -- 適用の前提: lib の差分が master に入っていること（db-apply は master の SQL を当てる）。コードが本番に出た後、適用まで
 --   の 06:35 JST の実行では関数が項目を返さず「検査を実行できませんでした」が1回通知されうる。マージの後、次の定時の
 --   デプロイ（05:45・11:45・17:45 JST）の前に当てれば出ない。SQL が先に当たっても、古いコードは増えた項目を読まないだけ。
---   取り込みの workflow が初めて書くまでは ok=false（observed=null）で1回通知されうる。
--- 適用後の確認（読み取りのみ）:
---   SELECT data_health_nightly_freshness(current_date - 1) -> 'growth_ga4_daily';   -- 取り込みの後は ok が true
+--   表に行が入った後に当てる（行が無いと ok=false・observed=null が毎朝出る。猶予で隠さない）。承認の前に読み取りで
+--   SELECT max(date) FROM growth_ga4_daily WHERE series = 'site';  が JST の今日−2 以上かを見る。無ければ取り込みの初回の後に承認する。
+-- 適用後の確認（読み取りのみ。関数は service_role だけが実行できるので呼ばない）:
+--   SELECT pg_get_functiondef('data_health_nightly_freshness(date)'::regprocedure) LIKE '%growth_ga4_daily%';  -- true
 --   SELECT has_function_privilege('anon', 'data_health_nightly_freshness(date)', 'EXECUTE');  -- false
--- 戻し: 207 の data_health_nightly_freshness を当て直し、lib の差分を revert する。
+--   翌朝の data_health に growth_ga4 の未達も「検査を実行できませんでした」も無い
+-- 戻し: 先に lib の差分（freshnessSql.js・functions.js・checks.js）を revert して本番に出し、その後に
+--   docs/db-migration/207_data_health_growth_gsc_freshness.sql を全文そのまま当て直す（逆の順だと 06:35 に「実行できません」が出る。
+--   render-data-health-functions.js --migration 207… は functions.js の migration を書き換えた後は使えない）。
 
+-- data_health_nightly_freshness
 CREATE OR REPLACE FUNCTION data_health_nightly_freshness(p_to date)
 RETURNS jsonb
 LANGUAGE plpgsql
