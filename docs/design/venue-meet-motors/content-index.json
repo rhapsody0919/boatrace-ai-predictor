@@ -1,0 +1,12 @@
+{
+  "feature": "BOA-1744 会場ページの今節のモーター（1着率・2連率・3連率の表と通算の推移）",
+  "released": "YYYY-MM-DD",
+  "content": {
+    "static_pages": [],
+    "note_articles": [],
+    "blog_posts": [],
+    "youtube_videos": [],
+    "x_posts": ["2026-12-01 びわこ G3 のモーター比べ（画像4枚）"]
+  },
+  "not_applicable": false
+}
