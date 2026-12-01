@@ -2,6 +2,7 @@
 import { useTranslation } from "react-i18next";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import TrendLineChart from "./TrendLineChart";
+import MotorRateTrendChart from "./MotorRateTrendChart";
 import InlineFetchError from "../InlineFetchError";
 import { getTodayJST } from "../../utils/dateUtils";
 import { formatGenerationDate } from "../../utils/motorGeneration";
@@ -50,23 +51,13 @@ export function RateTrendSection({ chartData, trendData, drillTallyState, firstR
         {t("analysis.motor.rateTrendHeading")}
       </h3>
       {chartData.length > 0 ? (
-        <TrendLineChart
+        // 推移の図の共通の形（1枚の図に重ね、右端に名前と値、押すと図の下の枠に値。オーナー 2026-12-01「案A で作り直す」）
+        <MotorRateTrendChart
           data={chartData}
-          yAxisLabel={t("analysis.motor.yAxis")}
-          tooltipFormatter={(value) => `${value.toFixed(1)}%`}
+          ariaLabel={t("analysis.motor.rateTrendHeading")}
           series={[
-            {
-              dataKey: "motor_2rate",
-              name: t("analysis.motor.legend2"),
-              stroke: "var(--brand-accent-primary)",
-              type: "stepAfter",
-            },
-            {
-              dataKey: "motor_3rate",
-              name: t("analysis.motor.legend3"),
-              stroke: "var(--brand-accent-secondary)",
-              type: "stepAfter",
-            },
+            { key: "motor_3rate", name: t("analysis.motor.legend3"), color: "var(--ryujin-silver-500)" },
+            { key: "motor_2rate", name: t("analysis.motor.legend2"), color: "var(--brand-accent-primary)" },
           ]}
         />
       ) : (

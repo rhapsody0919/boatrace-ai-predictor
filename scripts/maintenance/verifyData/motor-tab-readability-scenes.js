@@ -173,6 +173,8 @@ export async function drillScene(over = {}) {
     return {
       headings,
       charts: chartsByHeading(c),
+      // 率の推移は recharts でなく SVG の図（MotorRateTrendChart、2026-12-01）。節ごとの点の日（MM-DD）
+      rateDates: [...c.querySelectorAll(".mrt-pt")].map((el) => el.getAttribute("data-date")),
       sections: Object.fromEntries(headings.map((h) => [h, sectionText(c, h)])),
       notes: texts(c, ".table-note"),
       empties: texts(c, ".empty-state"),
@@ -195,5 +197,5 @@ export async function allZeroTrendScene({ raceCount, venueHasStats = true, fetch
     trendData: { trend: [zero("2026-10-01"), zero("2026-10-05")] },
   });
   const heading = tJa("analysis.motor.rateTrendHeading");
-  return { chart: got.charts[heading], text: got.sections[heading] };
+  return { chart: got.rateDates.length ? { xTicks: got.rateDates } : null, text: got.sections[heading] };
 }

@@ -46,7 +46,7 @@ async function section1_2(ctx) {
   check(
     "2連率・3連率の推移グラフに見出しを付ける（描いたドリルダウン）",
     drill.headings.includes(H("rateTrendHeading")) &&
-      drill.charts[H("rateTrendHeading")] !== null,
+      drill.rateDates.length > 0,
   );
 }
 
@@ -195,7 +195,7 @@ async function section2_2(ctx) {
   const H = (key) => tJa(`analysis.motor.${key}`);
   check(
     "推移グラフは、入れ替え直後の 2連率・3連率とも 0 の先頭の点を描かない（描いた推移の横軸は 0 でない日から）",
-    drill.charts[H("rateTrendHeading")]?.xTicks.join("/") === "10-05/10-09" &&
+    drill.rateDates.join("/") === "10-05/10-09" &&
       drill.charts[H("exhibitionTrendHeading")]?.xTicks.join("/") ===
         "10-01/10-05/10-09",
   );
@@ -279,8 +279,9 @@ async function section2_4(ctx) {
       venueHasStats: false,
     });
     check(
+      // 点は節ごとに1つ（値が前の日と同じ日は落とす、2026-12-01）。0 が2日続く集計済みは1点
       "推移グラフ: 全部の点が 0 のとき、集計前なら線を引かず、集計済みなら 0 の線を引き、不明なら断定しない（描いた推移の節）",
-      tallied.chart?.xTicks.length === 2 &&
+      tallied.chart?.xTicks.join("/") === "10-01" &&
         pending.chart === null &&
         pending.text === H("trendNotYetOfficial") &&
         unknown.chart === null &&
