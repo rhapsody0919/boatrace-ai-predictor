@@ -329,7 +329,8 @@ export function getMotorUsageHistory(
       // v2: 期間を現行モーターの世代で切り詰める（BOA-329）
       // v3: 着順の付かなかった走（失格等）も分母に数える（BOA-549）
       // v5: 期間を90日でなく世代の全部にする（windows-inventory.md §9 Q1）
-      `motor-usage-history-v5-${venueCode}-${motorNumber}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
+      // v6: 走ごとに counted（finishRates の約束、BOA-1743）を持たせる
+      `motor-usage-history-v6-${venueCode}-${motorNumber}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
       async () => {
         if (!supabase) {
           console.error("Supabase client not initialized");
@@ -358,7 +359,7 @@ export function getMotorUsageHistory(
             supabase
               .from("race_results")
               .select(
-                "race_id, rank1, rank2, rank3, rank4, rank5, rank6, race_status",
+                "race_id, rank1, rank2, rank3, rank4, rank5, rank6, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
               )
               .in("race_id", chunk),
           ),
@@ -394,7 +395,11 @@ export function getMotorUsageHistory(
               } else if (isUsableRaceResult(result)) {
                 n += 1;
               }
-              return { date: e.race_id.slice(0, 10), rank };
+              // counted は finishRates（src/pure/motorFinishRates.js）の約束: 結果の出たレースで、進入コースのある走（欠場を除く）。
+              // 上の n（v3、欠場も数える）とは数え方が違う。1着率の通算の線（BOA-1743）だけがこれを使う
+              const counted =
+                isUsableRaceResult(result) && result[`actual_course_${e.boat_number}`] != null;
+              return { date: e.race_id.slice(0, 10), rank, counted };
             });
             return {
               racerId: meet.racerId,

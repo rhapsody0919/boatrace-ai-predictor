@@ -43,22 +43,39 @@ export function ChampionshipHistorySection({ championshipHistory }) {
   );
 }
 
+// 1着率は出走表に無く使用履歴の着順から出すので、名前で公式と分け、出どころと分母を「?」に書く（BOA-1743、取りまとめ 12/01）。
+// 使用履歴が無い（世代の始まりが分からない等）ときは1着率の線・「?」・見出しの1着率を出さない
+const RATE_SERIES = [
+  { key: "motor_3rate", nameKey: "legend3", longKey: "legend3Official", color: "var(--ryujin-silver-500)" },
+  { key: "motor_2rate", nameKey: "legend2", longKey: "legend2Official", color: "var(--brand-accent-primary)" },
+  { key: "motor_1rate", nameKey: "legend1Short", longKey: "legend1", color: "var(--color-info-text)", runsKey: "motor_1runs" },
+];
+
 export function RateTrendSection({ chartData, trendData, drillTallyState, firstRatedIndex, emptyKey }) {
   const { t } = useTranslation();
+  const has1 = chartData.some((row) => row.motor_1rate != null);
+  const heading = t(has1 ? "analysis.motor.rateTrendHeadingWith1" : "analysis.motor.rateTrendHeading");
   return (
     <>
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.rateTrendHeading")}
-      </h3>
+      {/* 1着率の出どころの「?」は見出しの横（使用履歴と同じ並び）。1着率が無いときは見出しだけ */}
+      {has1 ? (
+        <div className="usage-history-head">
+          <h3 className="selected-motor-heading">{heading}</h3>
+          <TermHintButton termKey="motorRate1Source" />
+        </div>
+      ) : (
+        <h3 className="selected-motor-heading">{heading}</h3>
+      )}
       {chartData.length > 0 ? (
         // 推移の図の共通の形（1枚の図に重ね、右端に名前と値、押すと図の下の枠に値。オーナー 2026-12-01「案A で作り直す」）
         <MotorRateTrendChart
           data={chartData}
-          ariaLabel={t("analysis.motor.rateTrendHeading")}
-          series={[
-            { key: "motor_3rate", name: t("analysis.motor.legend3"), color: "var(--ryujin-silver-500)" },
-            { key: "motor_2rate", name: t("analysis.motor.legend2"), color: "var(--brand-accent-primary)" },
-          ]}
+          ariaLabel={heading}
+          series={RATE_SERIES.filter((s) => has1 || s.key !== "motor_1rate").map((s) => ({
+            ...s,
+            name: t(`analysis.motor.${s.nameKey}`),
+            longName: t(`analysis.motor.${s.longKey}`),
+          }))}
         />
       ) : (
         <div className="empty-state">

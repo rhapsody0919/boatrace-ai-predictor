@@ -62,18 +62,31 @@ function Axis({ axis, y, xs }) {
   );
 }
 
+const has = (v) => typeof v === "number";
+
+// 値の無い点（1着率の最初の節等）で線を切る
+function segmentsOf(pts, key, xs, y) {
+  const out = [];
+  let cur = [];
+  pts.forEach((p, k) => {
+    if (has(p[key])) cur.push(`${xs[k].x},${y(p[key])}`);
+    else if (cur.length) {
+      out.push(cur);
+      cur = [];
+    }
+  });
+  if (cur.length) out.push(cur);
+  return out;
+}
+
 function Line({ s, pts, xs, y, dots, at }) {
   return (
     <g className="mrt-line" data-key={s.key}>
-      <polyline
-        points={pts.map((p, k) => `${xs[k].x},${y(p[s.key])}`).join(" ")}
-        fill="none"
-        stroke={s.color}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
+      {segmentsOf(pts, s.key, xs, y).map((seg) => (
+        <polyline key={seg[0]} points={seg.join(" ")} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" />
+      ))}
       {pts.map((p, k) =>
-        dots.has(k) || k === at ? (
+        has(p[s.key]) && (dots.has(k) || k === at) ? (
           <circle
             key={k}
             cx={xs[k].x}
@@ -89,8 +102,16 @@ function Line({ s, pts, xs, y, dots, at }) {
   );
 }
 
+// 枠の1行の値。runsKey のある系列（1着率）は走数を添える（走数の少ない間の振れを読めるように）
+function valueText(t, s, p) {
+  if (!has(p[s.key])) return "—";
+  if (s.runsKey) return t("analysis.motor.rate1WithRuns", { rate: p[s.key].toFixed(1), n: p[s.runsKey] });
+  return `${p[s.key].toFixed(1)}%`;
+}
+
 /**
- * @param {{data: Array<object>, series: Array<{key: string, name: string, color: string}>, ariaLabel: string}} props
+ * @param {{data: Array<object>, series: Array<{key: string, name: string, longName?: string, runsKey?: string, color: string}>, ariaLabel: string}} props
+ *   name は右端の札、longName は図の下の枠の名（出どころつき）。runsKey は走数の列
  *   data は推移の行（古い順、date は MM-DD）
  */
 export default function MotorRateTrendChart({ data, series, ariaLabel }) {
@@ -101,11 +122,13 @@ export default function MotorRateTrendChart({ data, series, ariaLabel }) {
   const at = pick ?? pts.length - 1;
   const span = Math.max(1, data.length - 1);
   const xs = pts.map((p) => ({ date: p.date, x: L + (data.indexOf(p) / span) * (W - L - R) }));
-  const axis = rateAxis(pts.flatMap((p) => keys.map((k) => p[k])));
+  const axis = rateAxis(pts.flatMap((p) => keys.map((k) => p[k])).filter(has));
   const y = (v) => BOTTOM - ((v - axis.lo) / (axis.hi - axis.lo)) * (BOTTOM - TOP);
   const dots = dotIndexes(xs.map((e) => e.x), 12);
   const ends = endLabelLayout(
-    series.map((s) => ({ s, y: y(pts[pts.length - 1][s.key]), px: xs[xs.length - 1].x })),
+    series
+      .filter((s) => has(pts[pts.length - 1][s.key]))
+      .map((s) => ({ s, y: y(pts[pts.length - 1][s.key]), px: xs[xs.length - 1].x })),
     { gap: 14, top: TOP, bottom: BOTTOM },
   );
   const onClick = (e) => {
@@ -142,12 +165,12 @@ export default function MotorRateTrendChart({ data, series, ariaLabel }) {
       </div>
       <div className="tl-pick" aria-live="polite">
         <p className="tl-pick-hint">{t("trendLegend.pickHint")}</p>
-        <p className="tl-pick-label mrt-pick-label">{md(pts[at].date)}</p>
+        <p className="tl-pick-label mrt-pick-label">{t("analysis.motor.rateFrameLabel", { date: md(pts[at].date) })}</p>
         <ul className="tl-pick-values" style={{ gridTemplateColumns: "1fr" }}>
           {series.map((s) => (
             <li key={s.key}>
               <span style={{ display: "inline-block", width: 14, height: 3, borderRadius: 2, background: s.color }} />
-              {s.name} <b>{pts[at][s.key].toFixed(1)}%</b>
+              {s.longName ?? s.name} <b>{valueText(t, s, pts[at])}</b>
             </li>
           ))}
         </ul>
