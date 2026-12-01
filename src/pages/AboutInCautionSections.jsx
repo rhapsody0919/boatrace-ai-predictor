@@ -48,7 +48,7 @@ const FEATURES = [
   [
     "📈",
     "実績公開",
-    "イン崩れ注意度の段ごとの実績を「イン崩れ注意度の実績」ページで公開しています。",
+    "注意度ごとの実績を「イン崩れ注意度の実績」ページで公開しています。",
   ],
   [
     "🔄",
@@ -124,12 +124,12 @@ export function InCautionHowSection() {
 export function InCautionResultsSection() {
   return (
     <section className="about-section">
-      <h2>📊 段ごとの実績</h2>
+      <h2>📊 注意度別の実績</h2>
       <p>
-        注意度の段ごとに、実際に1号艇が1着を逃したレースの割合と件数を「イン崩れ注意度の実績」ページで公開しています。
+        注意度ごとに、実際に1号艇が1着を逃したレースの割合と件数を「イン崩れ注意度の実績」ページで公開しています。
       </p>
       <p>
-        <Link to="/accuracy">段ごとの実績を見る →</Link>
+        <Link to="/accuracy">イン崩れ注意度の実績を見る →</Link>
       </p>
     </section>
   );
