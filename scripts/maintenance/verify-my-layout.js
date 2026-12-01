@@ -26,7 +26,7 @@ const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.favoriteR
 // キーと既定
 check("キーは boatai-user:layout:my（boatai: でない）", layoutKey(MY_SCENE) === "boatai-user:layout:my");
 check("上限は12", LAYOUT_LIMIT === 12);
-check("既定は 締切→注意度→☆選手の出走→好調選手", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
+check("既定は 締切→注意度→☆選手の出走→勝率の変化", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
 check("部品は8種", Object.keys(MY_PARTS).length === 8);
 check("見立ては注意度だけ", equal(Object.keys(MY_PARTS).filter((c) => MY_PARTS[c].judgement), ["my.todayInCaution"]));
 
