@@ -772,6 +772,9 @@
     "generalSpecial": "Consolation special",
     "venueOriginal": "Venue's own race name"
   },
+  "trendLegend": {
+    "pickHint": "Tap the chart to see the values at that point"
+  },
   "raceCard": {
     "awaitingResult": "Awaiting result",
     "cancelled": "Cancelled",

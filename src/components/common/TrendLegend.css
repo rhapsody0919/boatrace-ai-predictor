@@ -1,0 +1,137 @@
+/* 推移の線の図の共通の凡例と操作（TrendLegend.jsx）。字は軸・値とも 11px、札の数字は 10px の太字 */
+.tl-tick {
+  font-size: 11px;
+  fill: var(--text-secondary);
+}
+
+.tl-leader {
+  stroke: var(--border-hairline);
+}
+
+.tl-badge text {
+  font-size: 10px;
+  font-weight: var(--font-weight-bold);
+}
+
+.tl-end-value {
+  font-size: 11px;
+  fill: var(--text-primary);
+}
+
+/* 線の色は公式の艇の色（src/utils/colors.js の BOAT_COLORS と同じ値）。芯と縁を変数で持つ。
+   1号艇（白）と2号艇（黒）は、テーマごとに片方を縁つきの中抜けにして見分ける（ライトは1号艇、ダークは2号艇）。
+   BOAT_LINE_COLORS の 1＝text-secondary・2＝text-primary はダークでどちらも白に近く、5号艇の #c9a227 はブランドの金と
+   同じ値なので使わない（ファン評価 12/01 P1、visual-designer 12/01） */
+.tl-s {
+  --tl-edge: transparent;
+}
+.tl-s-1 {
+  --tl-core: #ffffff;
+  --tl-edge: var(--color-gray-500);
+}
+.tl-s-2 {
+  --tl-core: #000000;
+}
+.tl-s-3 {
+  --tl-core: #e53935;
+}
+.tl-s-4 {
+  --tl-core: #1e88e5;
+}
+.tl-s-5 {
+  --tl-core: #fdd835;
+  --tl-edge: var(--color-gray-500);
+}
+.tl-s-6 {
+  --tl-core: #43a047;
+}
+[data-theme="dark"] .tl-s-1,
+[data-theme="dark"] .tl-s-5 {
+  --tl-edge: transparent;
+}
+[data-theme="dark"] .tl-s-2 {
+  --tl-edge: var(--color-gray-300);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tl-s-1,
+  :root:not([data-theme="light"]) .tl-s-5 {
+    --tl-edge: transparent;
+  }
+  :root:not([data-theme="light"]) .tl-s-2 {
+    --tl-edge: var(--color-gray-300);
+  }
+}
+
+.tl-edge,
+.tl-core {
+  fill: none;
+  stroke-linejoin: round;
+}
+.tl-edge {
+  stroke: var(--tl-edge);
+  stroke-width: 3.6;
+}
+.tl-core {
+  stroke: var(--tl-core);
+  stroke-width: 2;
+}
+.tl-dot {
+  fill: var(--tl-core);
+  stroke: var(--tl-edge);
+  stroke-width: 1;
+}
+
+/* 押せる図。枠に focus が来たら ←→ で時点を選べる */
+.tl-frame {
+  cursor: pointer;
+  touch-action: pan-y;
+  border-radius: var(--radius-sm);
+}
+.tl-frame:focus-visible {
+  outline: 2px solid var(--brand-accent-primary);
+  outline-offset: 2px;
+}
+
+.tl-pick-line {
+  stroke: var(--text-primary);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+/* 押した時点の値の枠。375px で6艇を3艇×2段に並べる高さを押す前から取る */
+.tl-pick {
+  min-height: 64px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.tl-pick-hint,
+.tl-pick-label {
+  margin: 4px 0 2px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.tl-pick-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 2px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tl-pick-values li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tl-pick-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: var(--border-width-1) solid var(--border-hairline);
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+}
