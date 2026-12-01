@@ -37,7 +37,6 @@ for (const q of qs) assert.match(JSON.stringify(q.dimensionFilter), /hostName/, 
 
 // 行の形
 const site = qs.find((q) => q.name === "site");
-const channel = qs.find((q) => q.name === "channel");
 const pvTop = qs.find((q) => q.name === "pv:トップ");
 const mv = (...v) => v.map((value) => ({ value: String(value) }));
 const siteRows = toRows(site, [{ dimensionValues: mv("20261130"), metricValues: mv(987001, 987002, 987003, 987004) }], T);
