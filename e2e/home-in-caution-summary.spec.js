@@ -47,7 +47,7 @@ async function setup(page, lang) {
   );
 }
 
-test("トップの注意度は崩れやすい・堅めを3件ずつにし、全部は本日のデータ一覧へ", async ({ page }) => {
+test("トップの注意度は崩れやすい・堅めを3件ずつにし、全部は本日のデータ一覧の注意度の欄へ", async ({ page }) => {
   await setup(page, "ja");
   await page.goto("/?caution=1");
   const section = page.locator(".volatility-highlights");
@@ -59,8 +59,8 @@ test("トップの注意度は崩れやすい・堅めを3件ずつにし、全�
     [1, 2, 3].map((n) => `/race/${raceIdOf(n)}?tab=aiPrediction`),
     [7, 8, 9].map((n) => `/race/${raceIdOf(n)}?tab=aiPrediction`),
   ]);
-  const all = section.getByRole("link", { name: "すべての注意度を見る（本日のデータ一覧）→" });
-  await expect(all).toHaveAttribute("href", "/today");
+  const all = section.getByRole("link", { name: "崩れやすい・堅めの全レースを見る（本日のデータ一覧）→" });
+  await expect(all).toHaveAttribute("href", "/today#in-caution");
   const box = await all.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
 });
@@ -70,5 +70,43 @@ test("英語のトップには /today への導線を出さない（/today は j
   await page.goto("/en/?caution=1");
   const section = page.locator(".volatility-highlights");
   await expect(section).toBeVisible({ timeout: 30000 });
-  await expect(section.locator('a[href="/today"]')).toHaveCount(0);
+  await expect(section.locator('a[href^="/today"]')).toHaveCount(0);
+});
+
+// 行き先 /today#in-caution は、データの後に出る注意度の欄の頭に着く（ファン評価 #4013: /today の頭は注目レースで、欄は画面の外だった）。
+// /today の差し替えは e2e/today-in-caution-list.spec.js と同じ形
+const DIGEST_DATE = "2026-11-20";
+const digestRace = (venue, no, hhmm, pct, level) => ({
+  race_id: `${DIGEST_DATE}-${String(venue).padStart(2, "0")}-${String(no).padStart(2, "0")}`,
+  venue_code: venue, race_number: no, start_time: `${hhmm}:00`, pct, n: 12000 + no, level, round: "other",
+});
+const DIGEST_RACES = [
+  ...[1, 3, 5, 7, 9, 11].map((no, i) => digestRace(4, no, `1${i}:10`, 60 + i, "high")),
+  ...[2, 4, 6].map((no, i) => digestRace(2, no, `1${i}:40`, 25 + i, "low")),
+];
+
+test("「崩れやすい・堅めの全レースを見る」の行き先は、/today の注意度の欄の頭に着く", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route("**/rest/v1/morning_digest_days*", (route) =>
+    route.fulfill({
+      json: {
+        digest_date: DIGEST_DATE, generated_at: `${DIGEST_DATE}T00:00:00Z`, window_days: 362,
+        flying_data_complete: true, suppressed_venues: [],
+        notes: { inCaution: { version: 1, through: "2026-11-19", basePct: 45, racesTotal: 9, counted: DIGEST_RACES.length, races: DIGEST_RACES } },
+      },
+    }),
+  );
+  await page.route("**/rest/v1/morning_digest_rows*", (route) => route.fulfill({ json: [] }));
+  await page.goto(`/today?date=${DIGEST_DATE}#in-caution`);
+  const section = page.getByTestId("today-in-caution");
+  await expect(section).toBeVisible({ timeout: 30000 });
+  await expect
+    .poll(() =>
+      section.evaluate((el) => {
+        const header = document.querySelector(".app-header")?.getBoundingClientRect().bottom ?? 0;
+        const top = el.getBoundingClientRect().top;
+        return top >= header - 1 && top <= header + 40;
+      }),
+    )
+    .toBe(true);
 });

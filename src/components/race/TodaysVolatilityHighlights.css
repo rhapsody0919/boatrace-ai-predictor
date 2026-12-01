@@ -166,3 +166,8 @@
   align-items: center;
   min-height: 44px;
 }
+
+/* 2つのリンク（全レース・実績）が離れて別の物に見えたので、続けて並べる（押せる高さ 44px はそのまま。ファン評価 #4013） */
+.volatility-highlights__today-link + .volatility-highlights__accuracy-link {
+  margin-top: 0;
+}

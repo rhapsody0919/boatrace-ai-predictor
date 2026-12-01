@@ -301,7 +301,8 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
       {/* i18n-allow-start: ja のときだけ出す導線（遷移先の /today が ja 専用） */}
       {i18n.language === "ja" && (
         <p className="volatility-highlights__today-link">
-          <Link to="/today">すべての注意度を見る（本日のデータ一覧）→</Link>
+          {/* 行き先は /today の注意度の欄（中くらいは件数だけなので「崩れやすい・堅め」と書く。ファン評価 #4013） */}
+          <Link to="/today#in-caution">崩れやすい・堅めの全レースを見る（本日のデータ一覧）→</Link>
         </p>
       )}
       {/* i18n-allow-end */}
