@@ -40,6 +40,8 @@ export function MotorViewHead({ view, setView, metric }) {
       {/* 見出しは短くし、出どころ・数え方は横の札（6字以内）。375px で2行に折れない（取りまとめ 12/01、オーナー「この形で入れる」）。
           長い名（genTrend.title）は図の読み上げの名に残す */}
       <p className="trc-title">{t(view === "now" ? "analysis.motor.genTrend.nowTitle" : `analysis.motor.genTrend.titleShort.${metric}`)}</p>
+      {/* 今の値の読み方（入れ替え前は別のモーター・行を押すと推移・ベージュの地）は「?」の中（取りまとめ 12/01） */}
+      {view === "now" && <TermHintButton termKey="motorGenNow" />}
       {view === "trend" && <span className="mtc-tag">{t(`analysis.motor.genTrend.tag.${metric}`)}</span>}
       {/* 推移の読み方（点の意味・描かない区間・偶然の幅）は見出しの横の「?」の中（plan.md §14、オーナー 2026-11-28） */}
       {view === "trend" && (
