@@ -62,6 +62,59 @@
   }
 }
 
+/* 艇でない系列（会場ページの今節のモーター、BOA-1744。オーナー承認のモック第2版）。上位は茶の濃淡、下位は灰の濃淡、
+   ほかは薄い灰。艇の色（白・黒・赤・青・黄・緑）と取り違えないよう青・橙・黄を使わない（design-system 4番） */
+.tl-s-hi1 { --tl-core: #5a3410; }
+.tl-s-hi2 { --tl-core: #7a4a1c; }
+.tl-s-hi3 { --tl-core: #986128; }
+.tl-s-hi4 { --tl-core: #b47a3a; }
+.tl-s-hi5 { --tl-core: #cc9550; }
+.tl-s-lo1 { --tl-core: #3d454f; }
+.tl-s-lo2 { --tl-core: #545c66; }
+.tl-s-lo3 { --tl-core: #6c747d; }
+.tl-s-lo4 { --tl-core: #858c94; }
+.tl-s-lo5 { --tl-core: #9ea4ab; }
+.tl-s-muted { --tl-core: #cfc8ba; }
+[data-theme="dark"] .tl-s-hi1 { --tl-core: #f0c88e; }
+[data-theme="dark"] .tl-s-hi2 { --tl-core: #e2b175; }
+[data-theme="dark"] .tl-s-hi3 { --tl-core: #d39b5e; }
+[data-theme="dark"] .tl-s-hi4 { --tl-core: #c0864a; }
+[data-theme="dark"] .tl-s-hi5 { --tl-core: #a9723b; }
+[data-theme="dark"] .tl-s-lo1 { --tl-core: #e3e6ea; }
+[data-theme="dark"] .tl-s-lo2 { --tl-core: #c6cbd1; }
+[data-theme="dark"] .tl-s-lo3 { --tl-core: #aab0b8; }
+[data-theme="dark"] .tl-s-lo4 { --tl-core: #8f969f; }
+[data-theme="dark"] .tl-s-lo5 { --tl-core: #767e88; }
+[data-theme="dark"] .tl-s-muted { --tl-core: #34445c; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tl-s-hi1 { --tl-core: #f0c88e; }
+  :root:not([data-theme="light"]) .tl-s-hi2 { --tl-core: #e2b175; }
+  :root:not([data-theme="light"]) .tl-s-hi3 { --tl-core: #d39b5e; }
+  :root:not([data-theme="light"]) .tl-s-hi4 { --tl-core: #c0864a; }
+  :root:not([data-theme="light"]) .tl-s-hi5 { --tl-core: #a9723b; }
+  :root:not([data-theme="light"]) .tl-s-lo1 { --tl-core: #e3e6ea; }
+  :root:not([data-theme="light"]) .tl-s-lo2 { --tl-core: #c6cbd1; }
+  :root:not([data-theme="light"]) .tl-s-lo3 { --tl-core: #aab0b8; }
+  :root:not([data-theme="light"]) .tl-s-lo4 { --tl-core: #8f969f; }
+  :root:not([data-theme="light"]) .tl-s-lo5 { --tl-core: #767e88; }
+  :root:not([data-theme="light"]) .tl-s-muted { --tl-core: #34445c; }
+}
+.tl-s-muted .tl-core {
+  stroke-width: 1;
+}
+/* 艇でない系列の札（号機）と、押した時点の値の枠の号機は線と同じ色の字 */
+.tl-end-mark,
+.tl-pick-mark {
+  fill: var(--tl-core);
+  color: var(--tl-core);
+  font-size: 11px;
+  font-weight: var(--font-weight-bold);
+}
+.tl-end-sub {
+  font-size: 10.5px;
+  fill: var(--text-secondary);
+}
+
 .tl-edge,
 .tl-core {
   fill: none;
@@ -134,4 +187,28 @@
   border: var(--border-width-1) solid var(--border-hairline);
   font-size: 11px;
   font-weight: var(--font-weight-bold);
+}
+
+/* 指標の切り替え（推移の図の共通。最初の使い手は会場ページの今節のモーター、BOA-1744） */
+.tl-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+.tl-tabs button {
+  flex: 1;
+  max-width: 160px;
+  padding: 6px 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.tl-tabs button.is-on {
+  background: var(--brand-accent-primary);
+  border-color: var(--brand-accent-primary);
+  color: var(--surface-card);
 }

@@ -13,6 +13,7 @@ import { getVenueMeetMotors } from "../../services/motorQueries9.js";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import { RATE_KEYS, hasEnoughMotors, tableRows } from "../../pure/venueMeetMotors.js";
 import BoatBadge from "../race/BoatBadge";
+import VenueMeetMotorsTrend from "./VenueMeetMotorsTrend";
 import InlineFetchError from "../InlineFetchError";
 import "./VenueMeetMotorsSection.css";
 
@@ -162,6 +163,7 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
     body = (
       <>
         <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} />
+        <VenueMeetMotorsTrend data={data} />
         <RankingLine venueCode={venueCode} />
       </>
     );

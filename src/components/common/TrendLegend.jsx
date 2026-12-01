@@ -25,10 +25,13 @@ export function TrendBadge({ x, y, boat, r = 7 }) {
   );
 }
 
-/** segments は "x,y" の並びの配列（記録の無い所で線を切る）、dots は点の [x, y] */
-export function TrendSeries({ boat, segments, dots }) {
+/**
+ * segments は "x,y" の並びの配列（記録の無い所で線を切る）、dots は点の [x, y]。
+ * 艇でない系列（会場のモーター等、BOA-1744）は boat の代わりに tone（hi1〜hi5・lo1〜lo5・muted）で色を選ぶ
+ */
+export function TrendSeries({ boat, tone, segments, dots = [] }) {
   return (
-    <g className={`tl-s tl-s-${boat}`} data-boat={boat}>
+    <g className={`tl-s tl-s-${tone ?? boat}`} data-boat={boat}>
       {segments.map((pts) => (
         <g key={pts[0]}>
           {/* 縁は path、芯は polyline（1号艇・2号艇・5号艇はテーマごとに縁で見分ける） */}
@@ -43,13 +46,24 @@ export function TrendSeries({ boat, segments, dots }) {
   );
 }
 
+// 札: 艇は丸い札、艇でない系列（号機等）は tone の色の数字（BOA-1744）
+function EndMark({ e, x0 }) {
+  if (e.boat != null) return <TrendBadge x={x0} y={e.yy} boat={e.boat} />;
+  return (
+    <text x={x0 - 7} y={e.yy + 4} className={`tl-s-${e.tone} tl-end-mark`}>
+      {e.label}
+    </text>
+  );
+}
+
 /**
  * 線の右端の札。items は { boat, px, y, value }（px・y は線の最後の点）。x0 は札の丸の中心の横の位置
- * valueClassName は図ごとの試験が値の文字を探すための名
+ * 艇でない系列は boat の代わりに { label, tone } と、群（group、例 上位・下位）と副の文字（sub）を持てる。
+ * groupGap は群の間を余計にあける幅。valueClassName は図ごとの試験が値の文字を探すための名
  */
-export function EndLegend({ items, x0, top, bottom, valueClassName = "" }) {
-  return endLabelLayout(items, { gap: 14, top, bottom }).map((e) => (
-    <g key={e.boat} className="tl-end">
+export function EndLegend({ items, x0, top, bottom, groupGap = 0, valueClassName = "" }) {
+  return endLabelLayout(items, { gap: 14, top, bottom, groupGap }).map((e) => (
+    <g key={e.boat ?? e.label} className="tl-end">
       <line
         x1={e.px + 3}
         y1={e.y}
@@ -57,13 +71,14 @@ export function EndLegend({ items, x0, top, bottom, valueClassName = "" }) {
         y2={e.yy}
         className="tl-leader"
       />
-      <TrendBadge x={x0} y={e.yy} boat={e.boat} />
+      <EndMark e={e} x0={x0} />
       <text
-        x={x0 + 10}
+        x={x0 + (e.boat != null ? 10 : 12)}
         y={e.yy + 4}
         className={`tl-end-value ${valueClassName}`}
       >
         {e.value}
+        {e.sub && <tspan className="tl-end-sub"> {e.sub}</tspan>}
       </text>
     </g>
   ));
@@ -81,16 +96,20 @@ function PickRow({ label, items }) {
           <p className="tl-pick-label">{label}</p>
           <ul className="tl-pick-values">
             {items.map((it) => (
-              <li key={it.boat}>
-                <span
-                  className="tl-pick-badge"
-                  style={{
-                    background: BOAT_COLORS[it.boat].bg,
-                    color: BOAT_COLORS[it.boat].text,
-                  }}
-                >
-                  {it.boat}
-                </span>
+              <li key={it.boat ?? it.label}>
+                {it.boat != null ? (
+                  <span
+                    className="tl-pick-badge"
+                    style={{
+                      background: BOAT_COLORS[it.boat].bg,
+                      color: BOAT_COLORS[it.boat].text,
+                    }}
+                  >
+                    {it.boat}
+                  </span>
+                ) : (
+                  <b className={`tl-s-${it.tone} tl-pick-mark`}>{it.label}</b>
+                )}
                 {it.value}
               </li>
             ))}
