@@ -1,10 +1,10 @@
 # /my のタスク（tasks）
 
-前提: モックのオーナー承認（`mock/APPROVED.md`）の後に T1 から。1タスク＝1PR、300行5ファイル以内（`prSize.js` が数える。新しい e2e・verify は数えない）。`src/` と `docs/` を混ぜない。画面が変わる PR は boatrace-fan-reviewer で P0・P1 が0まで。
+前提: モックのオーナー承認（`mock/approved.md`）の後に T1 から。1タスク＝1PR、300行5ファイル以内（`prSize.js` が数える。新しい e2e・verify は数えない）。`src/` と `docs/` を混ぜない。画面が変わる PR は boatrace-fan-reviewer で P0・P1 が0まで。
 
 ```mermaid
 flowchart LR
-  D0["D0 docs\ncontent-index・承認の記録"] --> T1
+  D0["D0 docs\n承認の記録"] --> T1
   T1["T1 保存の純関数\n＋part の表"] --> T2["T2 保存の hook\n＋効きの記録"] --> T3a["T3a 枠と画面\n＋ドラッグ"] --> T3b["T3b 既定の4部品"]
   T3b --> T5c["T5c 気になるレース"] --> T4["T4 選手・会場の部品\n＋足す板"]
   T3b --> T5a["T5a ヘッダ＋トップのリンク"]
@@ -16,7 +16,7 @@ flowchart LR
 
 ## D0 docs（承認の直後）
 
-- `mock/APPROVED.md`・モックの画像・`content-index.json`（新しいページの決まり）。docs だけの PR
+- `mock/approved.md`・モックの画像。docs だけの PR。`content-index.json` は `released`（公開日）が要るので T6 の後の docs の PR で足す
 
 ## T1 保存の純関数と part の表
 
@@ -66,5 +66,5 @@ flowchart LR
 
 - 公開の単位（オーナー 2026-12-01）: 今日のボード＋レースボードの既定4部品（`race-board.md` の R1a〜R1c・R2 の勝率・R3b の得点率・R4 の2連率）がそろったら公開し、残りの部品は後から足す
 - 前提: 上がマージ済み、オーナーが GA4 にイベント範囲4つ・ユーザー範囲2つ（spec §6）を登録して2日以上。ヘッダの出し分け（1割・4週、`my_arm`）を T5a で入れておく
-- 変える: `MY_DASHBOARD_PUBLIC = true` の1行。`docs/knowledge/measurement.md` の1行は別の docs の PR
+- 変える: `MY_DASHBOARD_PUBLIC = true` の1行。`docs/knowledge/measurement.md` の1行と `content-index.json`（`static_pages: ["/my"]`、`released` は公開日）は別の docs の PR
 - done: 公開から4週後に measurement-planner が spec §6 の見方で読む（起票は T6 の PR で）
