@@ -40,7 +40,7 @@ test.describe("データ出走表の調子は符号つきの差（G1 束1b）", 
       await expect(table).toBeVisible({ timeout: 30000 });
       const row = table
         .locator("tbody tr")
-        .filter({ has: page.locator(".drt-label-full", { hasText: "調子" }) })
+        .filter({ has: page.locator(".drt-label-full", { hasText: "勝率の変化" }) })
         .first();
       await expect(row).toBeVisible({ timeout: 30000 });
       await expect(row.locator("td.drt-cell")).toHaveText(
