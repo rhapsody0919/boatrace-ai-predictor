@@ -105,3 +105,11 @@ export function tableRows(rates, { all = false, count = MEET_MOTOR_PICK, minRuns
 export function hasEnoughMotors(rates, minRuns = MEET_MOTOR_MIN_RUNS) {
   return [...rates.values()].filter((r) => r.runs >= minRuns).length >= 2 * MEET_MOTOR_PICK;
 }
+
+/**
+ * 説明の文に入れる節の名（race_series の title を全角から半角へ寄せた物。節の見出しと同じ）。無ければ null。
+ * 級は入れない: race_series の grade は ippan・null も入り（2026-12-02 の本番で「ippan …」「null …」と出た）、級の札は節の見出しが出す
+ */
+export function meetNameOf(meet) {
+  return meet?.title?.normalize("NFKC").trim() || null;
+}

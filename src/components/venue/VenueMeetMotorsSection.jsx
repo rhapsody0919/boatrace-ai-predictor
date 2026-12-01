@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { getSeriesOfDate } from "../../services/scheduleQueries.js";
 import { getVenueMeetMotors } from "../../services/motorQueries9.js";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
-import { RATE_KEYS, hasEnoughMotors, tableRows } from "../../pure/venueMeetMotors.js";
+import { RATE_KEYS, hasEnoughMotors, meetNameOf, tableRows } from "../../pure/venueMeetMotors.js";
 import BoatBadge from "../race/BoatBadge";
 import VenueMeetMotorsTrend from "./VenueMeetMotorsTrend";
 import InlineFetchError from "../InlineFetchError";
@@ -100,7 +100,7 @@ function MotorTable({ data, meet, venueCode, today, startTimes }) {
   return (
     <>
       <p className="vmm-desc">
-        {t("venueMeetMotors.desc", { meet: `${meet.grade} ${meet.title}`, count: data.motors.length, since: slashDate(data.since) })}
+        {t("venueMeetMotors.desc", { meet: meetNameOf(meet) ?? t("venueMeetMotors.thisMeet"), count: data.motors.length, since: slashDate(data.since) })}
       </p>
       <p className="vmm-key">
         <span className="vmm-high">{t("venueMeetMotors.high")}</span>

@@ -98,6 +98,7 @@
   },
   "venueMeetMotors": {
     "title": "Motors this meet",
+    "thisMeet": "this meet",
     "desc": "{{count}} motors used in {{meet}}. Totals since the motor change ({{since}}) through the previous meet",
     "high": "Top",
     "low": "Bottom",
