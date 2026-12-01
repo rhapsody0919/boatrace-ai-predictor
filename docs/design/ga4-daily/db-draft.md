@@ -4,7 +4,7 @@
 
 # GA4 の日別を Supabase に置く（growth_ga4_daily）
 
-- 持ち主のセッション: local_742bc9d3-48aa-4426-8959-7c81d6a08824（GA4 の日次の取り込み。依頼は local_c39ec34d-e8b3-454c-8c1f-5dcbd07b116a、窓口は local_efd43407-b2a5-499c-985b-8dd1fdc649db、オーナー承認 2026-12-01）
+- 持ち主のセッション: local_742bc9d3-48aa-4426-8959-7c81d6a08824（GA4 の日次の取り込み。依頼と窓口は local_c39ec34d-e8b3-454c-8c1f-5dcbd07b116a、オーナー承認 2026-12-01）
 - 目的: 窓口が「PV の状況は？」と 12/4・12/8 のコアアップデートの回復の確かめに、オーナーの手元のスクリプトなしで読み取りの SQL で答える
 - 手本: Search Console の日次（`.github/workflows/growth-gsc-daily.yml`・`docs/db-migration/204_growth_gsc_daily.sql`・`scripts/growth/collect-gsc-daily.js`）
 - 書き手: `scripts/growth/collect-ga4-daily.js`（service_role）。要求は `scripts/lib/growth/ga4Daily.js` の `ga4DailyQueries`（手元の ga4_daily.json と同じ型・正規表現・hostName の絞り）に、サイトの合計とチャネル別の4指標を足した物（`scripts/lib/growth/ga4DailyStore.js`）
