@@ -45,20 +45,28 @@ function RankingLine({ venueCode, reason }) {
   );
 }
 
-function MotorRow({ m, startTimes }) {
+// 今日の出番。R はそのレースへのリンク、時刻は締切、丸い札は号艇（ファン評価 2026-12-01）
+function Slots({ m, raceIdOf, startTimes }) {
+  const localize = useLocalizedPath();
+  return m.slots.map((s) => (
+    <span key={s.raceNumber} className="vmm-slot">
+      <Link to={localize(`/race/${raceIdOf(s.raceNumber)}`)}>{s.raceNumber}R</Link> {startTimes.get(s.raceNumber) ?? ""}
+      <BoatBadge n={s.boat} size="xs" />
+    </span>
+  ));
+}
+
+// 375px は走数と出番を名前の下へ、広い幅は列に（モック第2版。どちらを出すかは CSS の幅で切り替える）
+function MotorRow({ m, raceIdOf, startTimes }) {
+  const slots = <Slots m={m} raceIdOf={raceIdOf} startTimes={startTimes} />;
   return (
     <tr data-testid="venue-meet-motors-row">
       <td className="vmm-motor">{m.motor}</td>
       <td className="vmm-name">
         <span translate="no">{m.racerName ?? "—"}</span> <small>{m.grade}</small>
-        <div className="vmm-sub">
+        <div className="vmm-sub vmm-narrow">
           <small>{m.runs}走</small>
-          {m.slots.map((s) => (
-            <span key={s.raceNumber} className="vmm-slot">
-              {s.raceNumber}R {startTimes.get(s.raceNumber) ?? ""}
-              <BoatBadge n={s.boat} size="xs" />
-            </span>
-          ))}
+          {slots}
         </div>
       </td>
       {RATE_KEYS.map((k) => (
@@ -66,12 +74,17 @@ function MotorRow({ m, startTimes }) {
           <span className={m.marks[k] ? `vmm-${m.marks[k]}` : undefined}>{fmtRate(m[k])}</span>
         </td>
       ))}
+      <td className="vmm-runs vmm-wide">{m.runs}</td>
+      <td className="vmm-wide">
+        <div className="vmm-sub">{slots}</div>
+      </td>
     </tr>
   );
 }
 
-function MotorTable({ data, meet, startTimes }) {
+function MotorTable({ data, meet, venueCode, today, startTimes }) {
   const { t } = useTranslation();
+  const raceIdOf = (n) => `${today}-${String(venueCode).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
   // tableRows は機の値をそのまま行に広げ、率ごとの印（marks）を足す
   const rows = tableRows(new Map(data.motors.map((m) => [m.motor, m])), { all: true });
   return (
@@ -88,12 +101,17 @@ function MotorTable({ data, meet, startTimes }) {
         <thead>
           <tr>
             <th>{t("venueMeetMotors.colMotor")}</th>
-            <th>{t("venueMeetMotors.colUser")}</th>
+            <th>
+              <span className="vmm-narrow">{t("venueMeetMotors.colUserNarrow")}</span>
+              <span className="vmm-wide">{t("venueMeetMotors.colUser")}</span>
+            </th>
             {RATE_KEYS.map((k) => <th key={k}>{t(`venueMeetMotors.${k}`)}</th>)}
+            <th className="vmm-wide">{t("venueMeetMotors.colRuns")}</th>
+            <th className="vmm-wide">{t("venueMeetMotors.colSlots")}</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((m) => <MotorRow key={m.motor} m={m} startTimes={startTimes} />)}
+          {rows.map((m) => <MotorRow key={m.motor} m={m} raceIdOf={raceIdOf} startTimes={startTimes} />)}
         </tbody>
       </table>
       <p className="vmm-foot">{t("venueMeetMotors.note", { since: slashDate(data.since) })}</p>
@@ -142,7 +160,7 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
   } else if (data) {
     body = (
       <>
-        <MotorTable data={data} meet={meet} startTimes={startTimes} />
+        <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} />
         <RankingLine venueCode={venueCode} />
       </>
     );

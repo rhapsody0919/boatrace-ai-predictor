@@ -72,8 +72,13 @@
   padding: 4px 2px;
   border-bottom: 1px solid var(--border-hairline);
 }
-.vmm-table th:nth-child(2) {
+.vmm-table th:nth-child(2),
+.vmm-table th:last-child {
   text-align: left;
+}
+/* 使用者の列の見出しは長いので折り返す（375px で率の列を押し出さない） */
+.vmm-table th:nth-child(2) {
+  white-space: normal;
 }
 .vmm-table td {
   padding: 5px 2px;
@@ -128,6 +133,22 @@
     margin-right: 0;
   }
   .vmm-table th {
-    font-size: 10px;
+    font-size: 11px;
   }
+  .vmm-wide {
+    display: none;
+  }
+}
+@media (min-width: 601px) {
+  .vmm-narrow {
+    display: none;
+  }
+}
+.vmm-runs {
+  text-align: right;
+  color: var(--text-secondary);
+}
+.vmm-slot a {
+  font-weight: var(--font-weight-bold);
+  color: var(--brand-accent-primary);
 }

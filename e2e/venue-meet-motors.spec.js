@@ -98,6 +98,8 @@ test("節の中: 今節の12機の3つの率と今日の出番の表が出て、
   await expect(rows.first()).toContainText("A1");
   await expect(rows.first()).toContainText("1R 10:00");
   await expect(rows.first()).toContainText("30走");
+  // 出番の R はそのレースへのリンク（見えている方の1つ）
+  await expect(rows.first().locator(".vmm-slot a:visible").first()).toHaveAttribute("href", `/race/${rid(DATE, 1)}`);
   await expect(section).toContainText("入れ替え後（2026/8/1）から前節までの通算");
   await expect(section).toContainText("今日の結果を保証するものではありません");
   await expect(section.getByTestId("venue-meet-motors-line")).toContainText("全機の2連率の順位");
