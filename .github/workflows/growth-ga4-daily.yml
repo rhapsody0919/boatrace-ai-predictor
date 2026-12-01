@@ -1,0 +1,104 @@
+name: Growth GA4 Daily
+
+# GA4 の日別（チャネル・ページの型・google の自然検索の着地）を直近7日ぶん取り直し、Supabase の growth_ga4_daily へ upsert する
+# （docs/design/ga4-daily/db-draft.md）。龍神は公開のリポジトリなので、数字をログ・artifact に出さない（日付と行数だけ）。
+# 毎回7日を取り直すので、schedule が抜けた日は次の回で埋まる。失敗は job-watch.yml が拾う。
+on:
+  schedule:
+    - cron: "33 1 * * *" # 予備（JST 10:33）
+  # 主の起動: Key Canary の完了（30分ごと）。JST 10時台の最初の1回だけ取る（下の gate）。GSC の日次と同じ形
+  workflow_run:
+    workflows: [Key Canary]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      backfill_from:
+        description: "過去分の取り直しの開始日（YYYY-MM-DD）。空なら毎日の取り込みだけ"
+        required: false
+        default: ""
+      backfill_to:
+        description: "過去分の取り直しの終了日（YYYY-MM-DD）。backfill_from を入れたら必須"
+        required: false
+        default: ""
+      dry_run:
+        description: "取るだけで書かない（日付と行数だけ出す）"
+        type: boolean
+        default: true
+
+concurrency:
+  group: growth-ga4-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  gate:
+    if: github.repository == 'rhapsody0919/boatrace-ai-predictor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      go: ${{ steps.t.outputs.go }}
+    steps:
+      - id: t
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          hm=$(TZ=Asia/Tokyo date +%H%M)
+          if [ "$EVENT" != "workflow_run" ] || { [ "$hm" -ge 1000 ] && [ "$hm" -lt 1030 ]; }; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=false" >> "$GITHUB_OUTPUT"; echo "JST $hm は取り込みの時刻でないので何もしない"
+          fi
+
+  collect:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: prod-jobs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+      - run: npm ci
+
+      - name: Write service account key
+        env:
+          GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+        run: |
+          if [ -z "$GOOGLE_SERVICE_ACCOUNT_KEY" ]; then
+            echo "::error::GOOGLE_SERVICE_ACCOUNT_KEY が無い（Environment prod-jobs の secret 未設定）"
+            exit 1
+          fi
+          mkdir -p credentials
+          printf '%s' "$GOOGLE_SERVICE_ACCOUNT_KEY" > credentials/google-service-account.json
+
+      # 入力は env 経由で渡し、式を run に直接埋めない
+      - name: Collect
+        env:
+          GOOGLE_SERVICE_ACCOUNT_KEY_PATH: ./credentials/google-service-account.json
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FROM: ${{ github.event.inputs.backfill_from }}
+          TO: ${{ github.event.inputs.backfill_to }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          # 過去分は from と to の両方が要る（片方だけなら毎日の窓に黙って倒さず止める）
+          if { [ -n "$FROM" ] && [ -z "$TO" ]; } || { [ -z "$FROM" ] && [ -n "$TO" ]; }; then
+            echo "::error::backfill_from と backfill_to は両方入れる"; exit 1
+          fi
+          args=()
+          if [ -n "$FROM" ]; then args+=(--from "$FROM" --to "$TO"); fi
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          node scripts/growth/collect-ga4-daily.js "${args[@]}"
+
+      - name: Clean up credentials
+        if: always()
+        run: rm -f credentials/google-service-account.json
