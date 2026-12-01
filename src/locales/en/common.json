@@ -172,7 +172,7 @@
     "metaDescriptionCancelled": "{{venue}} Race {{race}} on {{date}} has been cancelled. Check race cards and AI predictions for other races on the same day on Ryujin Radar.",
     "backToList": "← Back to race list",
     "notFound": "Race not found",
-    "pastPredictionsBreadcrumb": "Past Predictions",
+    "pastPredictionsBreadcrumb": "Past Race Results",
     "noDataForDate": "No prediction data is available for this date yet.",
     "invalidUrl": "We couldn't find that race. Please check the URL.",
     "backToHome": "← Back to home",
