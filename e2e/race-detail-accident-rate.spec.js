@@ -103,13 +103,16 @@ test("行は「超え」と「あと20点以内」の選手にだけ目印を出
   await expect(box.locator(".rbit-accident-line")).toHaveText(
     "B2ライン（0.70）超え",
   );
-  await expect(box.locator(".rbit-accident-note")).toContainText(
+  // 配点・2点の違反・当日を含まないの説明は、欄の下の段落でなく見出しの「?」の中（plan.md §14、G1 束6⑤）
+  await expect(box.locator(".rbit-accident-note")).toHaveCount(0);
+  await expect(page.locator(".term-hint__popover")).toContainText(
     "不良航法・待機行動違反（2点）は含まないため、公式の値より低いことがあります",
   );
-
-  await expect(box.locator(".rbit-accident-note")).toContainText(
+  await expect(page.locator(".term-hint__popover")).toContainText(
     "当日のこのレースより前のレースは含みません",
   );
+  await box.locator(".rbit-accident-heading .term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toHaveCount(0);
 
   // ライン付近の選手を開く（開いた欄は1人ずつ）
   await page
@@ -199,11 +202,17 @@ test("出走30走未満は、開いた欄に残り点・超えを出さない（
     await page.locator(".rbit-bar-row").nth(i).click();
     const box = page.locator(".rbit-accident");
     await expect(box.locator(".rbit-accident-line")).toHaveText(
-      "出走が少ないうちは1本の事故で大きく動くため、B2ラインまでの残り点は出走30走から出します",
+      "B2ライン（0.70）までの残り点は、出走30走から表示",
       { timeout: 25000 },
     );
     // F1本・14走（1.42）でも赤にしない
     await expect(box).not.toHaveClass(/is-over/);
+    // 超え・残り点を出さない理由は「?」の中（ファン評価 2026-12-01 の P2、G1 束6⑤）
+    await box.locator(".rbit-accident-heading .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "出走30走未満は1本の事故で大きく動くため、B2ラインの超え・残り点を出しません",
+    );
+    await box.locator(".rbit-accident-heading .term-hint__button").click();
   }
 });
 
@@ -258,7 +267,9 @@ for (const grade of ["B2", "B1"]) {
     await expect(page.locator(".rbit-accident-breakdown")).toHaveText(
       "事故点30÷出走38（F1・失格1）",
     );
-    const note = page.locator(".rbit-accident-note");
+    // 級別ごとの文は見出しの「?」の中（G1 束6⑤）
+    await page.locator(".rbit-accident-heading .term-hint__button").click();
+    const note = page.locator(".term-hint__popover");
     if (grade === "B2") {
       await expect(note).toContainText(
         "0.70はA・B1級からB2級に下がる線です（この選手は今B2級）",
