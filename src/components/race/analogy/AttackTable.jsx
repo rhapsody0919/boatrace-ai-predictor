@@ -168,7 +168,10 @@ function B1Col({
         />
         {(hasToday(exhOk && exhRank[0], F.b1_by_exh) ||
           hasToday(motorRank[0], F.b1_by_motor)) && (
-          <p className="af-atk-sep">{t(`${k}.atk.todayOf`, { b: 1 })}</p>
+          <p className="af-atk-sep">
+            {t(`${k}.atk.todayOf`, { b: 1 })}
+            {iBtn("b1exh", t(`${k}.atk.b1ExhAria`))}
+          </p>
         )}
         {exhOk && (
           <>
@@ -192,11 +195,8 @@ function B1Col({
           what={t(`${k}.atk.nigeShort`)}
           refName={t(`${k}.atk.refShort`)}
         />
-        {/* 1号艇の展示タイムの割り引きは展示前も出す（spec C-4 Q-E。レビュー指摘: 展示前に消えていた） */}
-        <p className="af-foot af-atk-inote">
-          {iBtn("b1exh", t(`${k}.atk.b1ExhAria`))}
-          {t(`${k}.atk.b1ExhShort`)}
-        </p>
+        {/* 1号艇の展示タイムの割り引きは「今日の1号艇」の「?」の中（G1 束9、オーナー承認 2026-12-01）。展示前で
+            その行が無いときは STEP3 の見出しの「?」の頭で読める（spec C-4 Q-E を「?」で満たす。取りまとめの判断） */}
         {tip.b1exh && <p className="af-scn-tip">{t(`${k}.b1ExhNote`)}</p>}
       </div>
     </>
