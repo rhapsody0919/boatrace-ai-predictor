@@ -90,6 +90,12 @@ function MotorTable({ data, meet, venueCode, today, startTimes }) {
   // 既定は3つの率のどれかで上位・下位に入った機だけ、「全機を見る」で全機（モック第2版）。
   // tableRows は機の値をそのまま行に広げ、率ごとの印（marks）を足す
   const [all, setAll] = useState(false);
+  const moreRef = useRef(null);
+  // 全機から戻すと表が縮むので、押したボタンを画面の中に保つ（ファン評価 2026-12-01）
+  const toggle = () => {
+    setAll((v) => !v);
+    requestAnimationFrame(() => moreRef.current?.scrollIntoView?.({ block: "nearest" }));
+  };
   const rows = tableRows(new Map(data.motors.map((m) => [m.motor, m])), { all });
   return (
     <>
@@ -118,8 +124,10 @@ function MotorTable({ data, meet, venueCode, today, startTimes }) {
           {rows.map((m) => <MotorRow key={m.motor} m={m} raceIdOf={raceIdOf} startTimes={startTimes} />)}
         </tbody>
       </table>
-      <button type="button" className="vmm-more" aria-expanded={all} onClick={() => setAll((v) => !v)}>
-        {all ? t("venueMeetMotors.showPicked") : t("venueMeetMotors.showAll", { count: data.motors.length })}
+      <button ref={moreRef} type="button" className="vmm-more" aria-expanded={all} onClick={toggle}>
+        {all
+          ? t("venueMeetMotors.showPicked")
+          : t("venueMeetMotors.showAll", { rest: data.motors.length - rows.length, count: data.motors.length })}
       </button>
       <p className="vmm-foot">{t("venueMeetMotors.note", { since: slashDate(data.since) })}</p>
     </>

@@ -94,7 +94,7 @@ export default function VenueRaceListView({
           />
 
           {/* 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687） */}
-          {isToday && <VenueSummaryWithLink venueCode={venueCode} today={date} />}
+          {isToday && <VenueSummaryWithLink venueCode={venueCode} today={date} meetMotors={!loading && !error} />}
           {/* 本日ビューでは、レースの並びが決まるまで会場カードを出さない（最上部に出してから次の発走レースの
               直前へ移すと、カードが飛んで見える＝レイアウトシフト） */}
           {!(isToday && loading) && !showCardsInGrid && venueCards}

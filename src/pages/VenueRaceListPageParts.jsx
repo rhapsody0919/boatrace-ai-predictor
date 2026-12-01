@@ -41,7 +41,7 @@ export function VenueCourseSection({ venueCode }) {
 
 // 見出しの直下の常設の要約2行（BOA-1189）と、その直下の節へのページ内リンク（375px では節が出走表12R分
 // 下になるため、BOA-1687）。数字は静的な値なので読み込みを待たずに出す。節を出さない会場ではリンクを出さない
-export function VenueSummaryWithLink({ venueCode, today }) {
+export function VenueSummaryWithLink({ venueCode, today, meetMotors }) {
   const { t } = useTranslation();
   const hasSection = venueCourseTableRows(
     VENUE_SUMMARY_STATS.venues[venueCode],
@@ -62,7 +62,8 @@ export function VenueSummaryWithLink({ venueCode, today }) {
           </a>
         </p>
       )}
-      <VenueMeetMotorsLink venueCode={venueCode} today={today} />
+      {/* 飛び先の節は出走表が出たときだけ描くので、リンクも同じ条件で（ファン評価 2026-12-01） */}
+      {meetMotors && <VenueMeetMotorsLink venueCode={venueCode} today={today} />}
     </>
   );
 }
