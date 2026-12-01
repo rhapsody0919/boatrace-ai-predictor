@@ -256,4 +256,5 @@
 | 215 | 215_race_facts_field_gender.sql | 適用済み（2026-11-30、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/46380511322、sha256: `8a812e3b300288de…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 216 | 216_kb_archive_extra_source_meta.sql | 適用済み（2026-11-30、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/46383332811、sha256: `0fa0cb0340e1f4ae…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 217 | 217_race_facts_field_gender_validate.sql | 適用済み（2026-11-30、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/46409588965、sha256: `31d93d006b4d3748…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
+| 218 | 218_growth_ga4_daily.sql | 適用済み（2026-12-01、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/46586196653、sha256: `44b75d55451be0c9…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | （番号なし） | add-defense-distribution.sql | 適用済み | 列 racer_aggregated_stats.defense_distribution・course_race_counts が存在 |

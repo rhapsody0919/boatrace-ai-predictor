@@ -38,6 +38,7 @@ on:
       - Generate Moriarty Recommendations
       - Generate Morning Digest
       - Generate Poirot Predictions
+      - Growth GA4 Daily
       - Growth GSC Daily
       - In-Caution Nightly
       - Key Canary
