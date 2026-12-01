@@ -320,6 +320,12 @@ export default function FactCard({
             {t(`${k}.items.${row.key}.desc`, { venue: venueName })}
           </p>
         )}
+        {/* 項目によっては説明の続き（ボート2連率の「差が小さい」の参考。折り畳みの下の段落から移した、G1 束8 R-80） */}
+        {showDesc && t(`${k}.items.${row.key}.descMore`, { defaultValue: "" }) && (
+          <p className="af-card-desc">
+            {t(`${k}.items.${row.key}.descMore`)}
+          </p>
+        )}
         {/* 選んだ艇の今日の値と6艇中の順位（棒の強調を出さない日も出す。2026-10-06 ユーザー指摘） */}
         <FactToday t={t} boat={boat} me={me} range={range} />
         <FactPair t={t} row={row} word={word} />
