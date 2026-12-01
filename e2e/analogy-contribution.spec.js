@@ -1250,13 +1250,19 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       const tags = section.locator("#af-scn-s4 .af-bar-tag");
       await expect(tags.nth(0)).toHaveText(/^1号艇 A1 [\d,]+件$/);
       await expect(tags.nth(2)).toHaveText(/^3号艇 [\d,]+件$/);
-      // 展示前でも③の1号艇の箱に展示タイムの割り引きの注記を出す
+      // 展示前でも③の1号艇の展示タイムの割り引きの注記を読める（画面の1行から STEP3 の見出しの「?」の頭へ移した。
+      // spec C-4 Q-E を「?」で満たす、取りまとめの判断 2026-12-01、G1 束9）
       await section.getByRole("button", { name: "展示前（出走表）" }).click();
       await section.locator("#af-pat-kado").click();
       const boxes = section.getByTestId("analogy-attack-box");
-      await expect(boxes.last()).toContainText(
+      await expect(boxes.last()).not.toContainText(
         "1号艇は展示タイムが速く出やすい",
       );
+      await section.locator("#af-scn-s3 h3 .term-hint__button").click();
+      await expect(page.locator(".term-hint__popover")).toContainText(
+        "1号艇は展示タイムが速く出やすい",
+      );
+      await section.locator("#af-scn-s3 h3 .term-hint__button").click();
       // 級をそろえない範囲（若松の全レース）では札に級を書かず、対応の表も出さない
       scope = "VA:20";
       await section
