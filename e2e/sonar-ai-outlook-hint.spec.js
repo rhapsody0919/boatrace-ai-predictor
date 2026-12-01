@@ -74,6 +74,18 @@ for (const width of [375, 1440]) {
     await expect(pop).toContainText("原因の断定ではない");
     await expect(pop).toContainText("「それがあれば勝てる」という意味ではない");
     await expect(pop).toContainText("AI予想とは別の分析");
+    // 断りを吹き出しの頭に置く。向きの文が無い行の理由も書く（ファン評価 2026-12-01 の P2）
+    expect((await pop.innerText()).startsWith("AI予想とは別の分析です。原因の断定ではなく")).toBe(true);
+    await expect(pop).toContainText("向きの文が無い項目は");
+    await body.locator(".af-h3 .term-hint__button").click();
+    // 3着以内に切り替えて見出しが2行に折れても、見出し（と「?」）が期間の札に重ならない
+    await page.getByRole("region", { name: /龍神ソナー/ }).getByRole("button", { name: "3着以内" }).first().click();
+    await expect(body.locator(".af-h3")).toContainText("3着以内");
+    const [h, tag] = await Promise.all([
+      body.locator(".af-h3").boundingBox(),
+      body.locator("> .af-sub").boundingBox(),
+    ]);
+    expect(h.y + h.height).toBeLessThanOrEqual(tag.y + 0.5);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
