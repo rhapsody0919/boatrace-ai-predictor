@@ -51,20 +51,33 @@ export function monthlyCumulative(runs, months, key, minRuns = MEET_MOTOR_MIN_RU
   });
 }
 
+/** 画面に出す桁（小数1桁）で丸めた値。同じに見える値を同じ扱いにするため */
+const shown = (v) => Math.round(v * 10) / 10;
+
 /**
- * その率の上位・下位の機。走数が下限以上の機だけから選ぶ。同じ値は機番の小さい方を先に。
- * 選べる機が 2×count より少ないときは、上位と下位が重ならないように半分ずつにする
+ * その率の上位・下位の機。走数が下限以上の機だけから選ぶ。
+ * 境目（count 番目）と画面で同じ値に見える機は、まとめて入れる（同じ値に印が付いたり付かなかったりしない。
+ * number-wording.md「表示上の差を順位として読まない」、ファン評価 2026-12-01）。そのため count より多いことがある。
+ * 上位と下位の両方に入る機（選べる機が少ない・値がそろっている）は、どちらからも外す
  * @param {Map<number, {runs: number}>} rates motorRates の返り値
- * @returns {{high: number[], low: number[]}} high は高い順、low は低い順（どちらも機番）
+ * @returns {{high: number[], low: number[]}} high は高い順、low は低い順（同じ値の中は機番の昇順）
  */
 export function pickHighLow(rates, key, { count = MEET_MOTOR_PICK, minRuns = MEET_MOTOR_MIN_RUNS } = {}) {
   const eligible = [...rates]
     .filter(([, r]) => r.runs >= minRuns && r[key] !== null)
-    .map(([motor, r]) => ({ motor, v: r[key] }));
+    .map(([motor, r]) => ({ motor, v: shown(r[key]) }));
+  // 選べる機が 2×count より少ないときは半分ずつ（上位と下位が重ならないように）
   const n = Math.min(count, Math.floor(eligible.length / 2));
+  if (n === 0) return { high: [], low: [] };
   const desc = [...eligible].sort((a, b) => b.v - a.v || a.motor - b.motor);
   const asc = [...eligible].sort((a, b) => a.v - b.v || a.motor - b.motor);
-  return { high: desc.slice(0, n).map((x) => x.motor), low: asc.slice(0, n).map((x) => x.motor) };
+  const high = desc.filter((x) => x.v >= desc[n - 1].v);
+  const low = asc.filter((x) => x.v <= asc[n - 1].v);
+  const both = new Set(high.filter((x) => low.includes(x)).map((x) => x.motor));
+  return {
+    high: high.filter((x) => !both.has(x.motor)).map((x) => x.motor),
+    low: low.filter((x) => !both.has(x.motor)).map((x) => x.motor),
+  };
 }
 
 /**

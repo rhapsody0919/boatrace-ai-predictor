@@ -5,8 +5,8 @@
  *
  * 守ること（docs/design/venue-meet-motors/plan.md「数の定義」、オーナー承認 2026-12-01）:
  *   - finishRates: counted でない走（欠場・不成立）は分母に入れない。着の付かない counted の走（失格等）は分母に入れる。0走は null
- *   - pickHighLow: 率ごとに選び直す。走数が下限より少ない機は選ばない。同じ値は機番の小さい方を先に。
- *     選べる機が10機より少ないときは上位と下位が重ならない
+ *   - pickHighLow: 率ごとに選び直す。走数が下限より少ない機は選ばない。境目と画面で同じ値に見える機はまとめて入れ、
+ *     上位と下位の両方に入る機はどちらからも外す。選べる機が10機より少ないときは半分ずつ
  *   - monthlyCumulative: 月末までの通算。通算の走数が下限より少ない月は null
  *   - tableRows: 既定は3つの率のどれかで上位・下位に入った機だけ。並びは2連率の高い順、値の無い機は末尾
  */
@@ -49,11 +49,23 @@ const rates = motorRates(byMotor);
   const p1 = pickHighLow(rates, "rate1");
   assert.deepEqual(p1.high, [120, 110, 100, 90, 80], "1着率の上位は高い順、走数が下限未満の 130 は入らない");
   assert.deepEqual(p1.low, [10, 20, 30, 40, 50], "1着率の下位は低い順");
-  // 2連率は全機 (i + 13 - i)/40 で同じ値 → 機番の小さい方を先に
-  const p2 = pickHighLow(rates, "rate2");
-  assert.deepEqual(p2.high, [10, 20, 30, 40, 50], "同じ値は機番の小さい方を先に");
-  assert.deepEqual(p2.low, [10, 20, 30, 40, 50]);
+  // 2連率は全機 (i + 13 - i)/40 で同じ値 → 上位にも下位にも入るので、どちらにも印を付けない
+  assert.deepEqual(pickHighLow(rates, "rate2"), { high: [], low: [] }, "全機が同じ値なら上位・下位を出さない");
   assert.equal(rates.get(140).rate2, null, "0走の機の率は null");
+}
+
+// 境目と画面で同じ値（小数1桁）に見える機は、まとめて入れる（印が付いたり付かなかったりしない）
+{
+  const tie = new Map();
+  // 1・2号機 33.3、3〜8号機 16.7（6機が同じ値）、9〜14号機 1.7〜10.0
+  for (let m = 1; m <= 14; m += 1) tie.set(m, motorRuns(60, m <= 2 ? 20 : m <= 8 ? 10 : m - 8));
+  const p = pickHighLow(motorRates(tie), "rate1");
+  assert.deepEqual(p.high, [1, 2, 3, 4, 5, 6, 7, 8], "5番目と同じ 16.7 の機は全部上位（5機より多くなる）");
+  assert.deepEqual(p.low, [9, 10, 11, 12, 13], "下位は値の低い5機");
+  // 上位の境目の同じ値が下位にも届くと、その機はどちらからも外す
+  const over = new Map([...tie].filter(([m]) => m <= 12));
+  const q = pickHighLow(motorRates(over), "rate1");
+  assert.deepEqual(q, { high: [1, 2], low: [9, 10, 11, 12] }, "上位と下位の両方に入る 16.7 の6機は印を付けない");
 }
 
 // 選べる機が少ないとき: 上位と下位を重ねない
