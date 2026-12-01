@@ -97,6 +97,7 @@
   },
   "venueMeetMotors": {
     "title": "本節馬達",
+    "thisMeet": "本節",
     "desc": "{{meet}}使用的{{count}}具馬達。自更換後（{{since}}）至上一節的累計",
     "high": "較高",
     "low": "較低",

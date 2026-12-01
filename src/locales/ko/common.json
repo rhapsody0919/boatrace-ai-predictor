@@ -97,6 +97,7 @@
   },
   "venueMeetMotors": {
     "title": "이번 시리즈 모터",
+    "thisMeet": "이번 시리즈",
     "desc": "{{meet}}에서 사용하는 모터 {{count}}대. 교체 후({{since}})부터 지난 시리즈까지의 통산",
     "high": "상위",
     "low": "하위",
