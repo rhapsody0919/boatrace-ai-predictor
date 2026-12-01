@@ -271,8 +271,9 @@ function FactCards({ d, ctx, cardsRef }) {
         .filter((r) => r.key === "boat_2")
         .map((r) => (
           <details key="boat" className="af-details">
-            <summary>{t(`${k}.boatFold`)}</summary>
-            <p className="af-sub">{t(`${k}.boatFoldNote`)}</p>
+            {/* 折り畳みの名は項目名だけ。差が小さいことの参考の文はカードの「?」の中（plan.md §14、G1 束8 R-80、
+                オーナー承認 2026-12-01） */}
+            <summary>{t(`${k}.boatFoldName`)}</summary>
             {card(r)}
           </details>
         ))}
