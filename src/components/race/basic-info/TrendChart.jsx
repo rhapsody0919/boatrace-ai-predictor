@@ -285,14 +285,29 @@ function useSelectedPick(sel, xSel, selected, W) {
     W,
     boxRef,
   });
+  // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）
+  const i = pick ? pick.i : sel.length - 1;
   return {
     boxRef,
-    pick,
     close,
     pointer: handlers,
-    picked: pick ? sel[pick.i] : null,
-    px: pick ? xSel(pick.i, sel.length) : 0,
+    shown: sel[i] ?? null,
+    shownPx: xSel(i, sel.length),
+    pinned: Boolean(pick?.pinned),
+    latest: !pick,
   };
+}
+
+// 押した点の値を出す図の下の決まった枠。頭に案内の1行を置き、押す前は最新の点を出すので、押しても下の部品を動かさない
+// （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した）。MotorTrendChart も使う
+export function TipSlot({ children }) {
+  const { t } = useTranslation();
+  return (
+    <div className="trc-tipslot">
+      <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -331,84 +346,76 @@ export default function TrendChart({
   const sel = seriesByBoat.get(selected) ?? [];
   const xSel = xFor(sel);
   const order = drawOrder(seriesByBoat, selected);
-  const { boxRef, pick, close, pointer, picked, px } = useSelectedPick(
-    sel,
-    xSel,
-    selected,
-    W,
-  );
+  const { boxRef, close, pointer, shown, shownPx, pinned, latest } =
+    useSelectedPick(sel, xSel, selected, W);
   // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）
-  const shown = picked ?? sel[sel.length - 1] ?? null;
-  const shownPx = picked ? px : xSel(sel.length - 1, sel.length);
   return (
-    <div className="trc-chartbox" ref={boxRef}>
-      <svg
-        ref={ref}
-        className="trc-svg"
-        viewBox={`0 0 ${W} ${h + extraHeight}`}
-        role="img"
-        aria-label={
-          label ??
-          t("basicInfo.trend.title", {
-            metric: t(`basicInfo.metrics.${metric}`),
-          })
-        }
-      >
-        <ValueAxis ticks={ticks} y={y} W={W} scale={scale} t={t} />
-        <XAxis
-          {...{ xTicks, at, sel, selected, x, W, n, h }}
-          runAxisKey={scale.runAxisKey}
-        />
-        {/* 使う側が線の下に重ねる物（会場平均の線など）。座標は図と同じ */}
-        {renderOver?.({ x: xSel, y, W, h, pad: PAD, sel })}
-        {order.map((boat) => (
-          <Line
-            key={boat}
-            points={seriesByBoat.get(boat)}
-            boat={boat}
-            selected={boat === selected}
-            x={xFor(seriesByBoat.get(boat))}
+    <div ref={boxRef}>
+      <div className="trc-chartbox">
+        <svg
+          ref={ref}
+          className="trc-svg"
+          viewBox={`0 0 ${W} ${h + extraHeight}`}
+          role="img"
+          aria-label={
+            label ??
+            t("basicInfo.trend.title", {
+              metric: t(`basicInfo.metrics.${metric}`),
+            })
+          }
+        >
+          <ValueAxis ticks={ticks} y={y} W={W} scale={scale} t={t} />
+          <XAxis
+            {...{ xTicks, at, sel, selected, x, W, n, h }}
+            runAxisKey={scale.runAxisKey}
+          />
+          {/* 使う側が線の下に重ねる物（会場平均の線など）。座標は図と同じ */}
+          {renderOver?.({ x: xSel, y, W, h, pad: PAD, sel })}
+          {order.map((boat) => (
+            <Line
+              key={boat}
+              points={seriesByBoat.get(boat)}
+              boat={boat}
+              selected={boat === selected}
+              x={xFor(seriesByBoat.get(boat))}
+              y={y}
+              scale={scale}
+              lineClass={lineClass}
+            />
+          ))}
+          <EndLabels
+            seriesByBoat={seriesByBoat}
+            selected={selected}
+            xFor={xFor}
             y={y}
             scale={scale}
-            lineClass={lineClass}
+            W={W}
           />
-        ))}
-        <EndLabels
-          seriesByBoat={seriesByBoat}
-          selected={selected}
-          xFor={xFor}
-          y={y}
-          scale={scale}
-          W={W}
-        />
-        <PickLayer
-          picked={shown}
-          px={shownPx}
-          y={y}
-          selected={selected}
-          W={W}
-          pointer={pointer}
-          scale={scale}
-        />
-      </svg>
-      {/* 図と同じ横の座標で読む帯（節ごとのモーター等）は図のすぐ下に付けたまま、値の枠はその下（ファン評価 12/01） */}
-      {renderBelow?.({ x, W, pad: PAD, sel })}
-      {/* 押した点の値は図の下の決まった枠に出す。押す前は最新の点を出すので、押しても下の部品を動かさない
-          （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した） */}
-      <div className="trc-tipslot">
-        <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
+          <PickLayer
+            picked={shown}
+            px={shownPx}
+            y={y}
+            selected={selected}
+            W={W}
+            pointer={pointer}
+            scale={scale}
+          />
+        </svg>
+        {renderBelow?.({ x, W, pad: PAD, sel })}
+      </div>
+      <TipSlot>
         {shown && (
           <TrendTooltip
             point={shown}
             metric={metric}
             scale={scale}
             leftPct={(shownPx / W) * 100}
-            pinned={picked ? pick.pinned : false}
+            pinned={pinned}
             onClose={close}
-            latest={!picked}
+            latest={latest}
           />
         )}
-      </div>
+      </TipSlot>
     </div>
   );
 }

@@ -34,6 +34,23 @@ function finishText(t, run) {
   return run.finishMark ?? t("raceHistoryTable.finishUnknownShort");
 }
 
+// 日付（M/DD）。日付の無い走は出さない
+const dayText = (run) =>
+  run.date ? `${Number(run.date.slice(5, 7))}/${run.date.slice(8, 10)} ` : "";
+
+// 「レースへ →」。押す前から最新の点を出すので、Router の外で描かれる所（図だけを描く確かめ）では普通の a で描く
+function TipLink({ to, children }) {
+  return useInRouterContext() ? (
+    <Link className="trc-tip-link" to={to}>
+      {children}
+    </Link>
+  ) : (
+    <a className="trc-tip-link" href={to}>
+      {children}
+    </a>
+  );
+}
+
 export default function TrendTooltip({
   point,
   metric,
@@ -46,8 +63,6 @@ export default function TrendTooltip({
   const { t, i18n } = useTranslation();
   const lp = (path) => localizePath(path, i18n.resolvedLanguage);
   const run = point.run;
-  // 押す前から最新の点を出すので、Router の外で描かれる所（図だけを描く確かめ）では普通の a で描く
-  const inRouter = useInRouterContext();
   const showValue = scale.tipValue && point.value != null;
   return (
     <div
@@ -65,20 +80,14 @@ export default function TrendTooltip({
           ×
         </button>
       )}
-      {run &&
-        (inRouter ? (
-          <Link className="trc-tip-link" to={lp(`/race/${run.raceId}`)}>
-            {t("basicInfo.trend.toRace")}
-          </Link>
-        ) : (
-          <a className="trc-tip-link" href={lp(`/race/${run.raceId}`)}>
-            {t("basicInfo.trend.toRace")}
-          </a>
-        ))}
+      {run && (
+        <TipLink to={lp(`/race/${run.raceId}`)}>
+          {t("basicInfo.trend.toRace")}
+        </TipLink>
+      )}
       {run && (
         <p className="trc-tip-line">
-          {run.date &&
-            `${Number(run.date.slice(5, 7))}/${run.date.slice(8, 10)} `}
+          {dayText(run)}
           {venueNameOf(t, Number(run.venueCode))} {raceNumberLabel(run.raceNo)}
           {run.raceGrade && ` ${GRADE_LABELS[run.raceGrade] ?? run.raceGrade}`}
         </p>

@@ -8,7 +8,7 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
-import { Badge, GridLines } from "../race/basic-info/TrendChart.jsx";
+import { Badge, GridLines, TipSlot } from "../race/basic-info/TrendChart.jsx";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 import { useChartPick } from "../race/basic-info/useChartPick.js";
 
@@ -163,10 +163,12 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
   const boxRef = useRef(null);
   const sel = renderTip ? (seriesByBoat.get(selected) ?? []).filter((p) => !p.extended) : [];
   const { pick, close, handlers } = useChartPick({ xs: sel.map((p) => x(p.date)), key: `${selected}-${metric}`, W, boxRef });
-  const picked = pick ? sel[pick.i] : null;
-  const shown = picked ?? sel[sel.length - 1] ?? null;
+  // 押す前は最新の節を出し印を付ける。押せば押した節に替わる（TrendChart と同じ）
+  const shown = sel[pick ? pick.i : sel.length - 1] ?? null;
+  const tipProps = shown && { point: shown, leftPct: (x(shown.date) / W) * 100, pinned: Boolean(pick?.pinned), onClose: close, latest: !pick };
   return (
-    <div className="trc-chartbox" ref={boxRef}>
+    <div ref={boxRef}>
+    <div className="trc-chartbox">
     <svg ref={ref} className="trc-svg mtc-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(`analysis.motor.genTrend.title.${metric}`)}>
       <GridLines ticks={ticks} y={y} x1={PAD.l} x2={W - PAD.r} label={(g) => (isEx(metric) ? fmt(metric, g) : Math.round(g))} />
       <text x={PAD.l - 4} y={PAD.t - 8} className="trc-tick" textAnchor="end">
@@ -178,15 +180,11 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
       ))}
       {finalLabels && seriesByBoat.has(selected) && <FinalMarks points={seriesByBoat.get(selected)} labelOf={finalLabels} x={x} y={y} />}
       <EndLabels seriesByBoat={seriesByBoat} selected={selected} y={y} metric={metric} W={W} />
-      {renderTip && <PickLayer px={shown ? x(shown.date) : null} py={shown ? y(shown.value) : 0} selected={selected} W={W} pointer={handlers} />}
+      {renderTip && <PickLayer px={tipProps ? x(shown.date) : null} py={tipProps ? y(shown.value) : 0} selected={selected} W={W} pointer={handlers} />}
     </svg>
-    {/* 押した節の値は図の下の決まった枠に出す。押す前は最新の節を出し印を付ける（TrendChart と同じ。推移の図の共通の形、オーナー 2026-12-01） */}
-    {renderTip && (
-      <div className="trc-tipslot">
-        <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
-        {shown && renderTip({ point: shown, leftPct: (x(shown.date) / W) * 100, pinned: picked ? pick.pinned : false, onClose: close, latest: !picked })}
-      </div>
-    )}
+    </div>
+    {/* 押した節の値は図の下の決まった枠（TrendChart の TipSlot。推移の図の共通の形、オーナー 2026-12-01） */}
+    {renderTip && <TipSlot>{tipProps && renderTip(tipProps)}</TipSlot>}
     </div>
   );
 }
