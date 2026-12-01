@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
-import { supabase, fetchAll } from "../lib/supabaseClient.js";
-import { NOT_NO_RACE_FILTER } from "../lib/raceOutcomeFilters.js";
+import { supabase } from "../lib/supabaseClient.js";
+import { fetchExhibitionTopInputsFromFacts } from "../lib/exhibitionTopFacts.js";
 
 const VENUE_NAMES = {
   1: "桐生",
@@ -164,32 +164,17 @@ async function main() {
   const ninetyDaysAgo = getNinetyDaysAgoJST();
   console.log(`過去90日（${ninetyDaysAgo}以降）のデータを取得中...`);
 
-  // 展示タイムが入っている行だけを集計の対象にする。
-  // exhibition_data には展示タイムが NULL の行がある（展示STが展示タイムより先に公開される会場=BOA-356、
-  // 展示航走の前に当日体重・調整重量だけを書いた行=BOA-500、展示が行われずに終わったレース）。
-  // aggregateExhibitionTimeTop は raceCount を全行で数える一方、Math.min に NULL が混ざると
-  // 最速艇を1艇に決められず fastestCount をスキップするため、分母だけが増えて「展示1位率」が薄まる。
-  // 2026-09-28 時点の実測で、直近90日に展示タイムが NULL の行が 2,044 行（355レース）ある
-  const exhibitionRows = await fetchAll(
-    "exhibition_data",
-    "race_id, boat_number, exhibition_time",
-    (q) => q.gte("race_id", ninetyDaysAgo).not("exhibition_time", "is", null).order("race_id").order("boat_number"),
-  );
-  console.log(`exhibition_data取得完了: ${exhibitionRows.length}件`);
+  // 展示タイムのある艇と、1着のある成立レースを facts から読む（scripts/lib/exhibitionTopFacts.js、レーン F の3族目）。
+  // 展示タイムが NULL の艇は読まない（入れると分母だけが増えて「展示1位率」が薄まる、BOA-520・PR #917）
+  const { exhibitionRows, raceResults } = await fetchExhibitionTopInputsFromFacts(supabase, ninetyDaysAgo);
+  console.log(`run_facts（展示）取得完了: ${exhibitionRows.length}件`);
 
   if (exhibitionRows.length === 0) {
     console.log("\nデータがないため終了します");
     return;
   }
 
-  const raceResults = await fetchAll("race_results", "race_id, rank1", (q) =>
-    q
-      .gte("race_id", ninetyDaysAgo)
-      .eq("is_cancelled", false)
-      .or(NOT_NO_RACE_FILTER) // 不成立は race_status で外す（is_no_race は全行 false。BOA-545）
-      .not("rank1", "is", null).order("race_id"),
-  );
-  console.log(`race_results取得完了: ${raceResults.length}件`);
+  console.log(`race_facts（1着）取得完了: ${raceResults.length}件`);
 
   const records = aggregateExhibitionTimeTop(exhibitionRows, raceResults);
   console.log(`\n集計完了: ${records.length}件（会場×枠番）`);

@@ -40,3 +40,31 @@ export async function checkFactsCoverWindow(client, since) {
     since,
   });
 }
+
+/**
+ * 窓（race_id が since 以降）の run_facts が race_entries を埋めているかを確かめる。艇ごとの列（展示・ST 等）を
+ * run_facts から読む書き手が使う。race_facts を書いた後に run_facts の書きが落ちると race_facts の件数だけはそろうので、
+ * checkFactsCoverWindow では捕まらない（data-accuracy-verifier、2026-12-01）
+ * @param {import("@supabase/supabase-js").SupabaseClient} client
+ * @param {string} since YYYY-MM-DD
+ */
+export async function checkRunFactsCoverWindow(client, since) {
+  const countOf = async (table) => {
+    const { count, error } = await client
+      .from(table)
+      .select("race_id", { count: "exact", head: true })
+      .gte("race_id", since);
+    if (error) throw new Error(`${table} の件数: ${error.message}`);
+    return count;
+  };
+  const entries = await countOf("race_entries");
+  const runs = await countOf("run_facts");
+  if (!Number.isInteger(entries) || !Number.isInteger(runs)) {
+    throw new Error(`件数が読めない（race_entries ${entries}・run_facts ${runs}、${since}〜）`);
+  }
+  if (runs === 0 || runs < entries) {
+    throw new Error(
+      `run_facts が窓を埋めていない（${since}〜: race_entries ${entries} 件・run_facts ${runs} 件）。race_facts_main の Cron と夜の埋め直しを確かめる`,
+    );
+  }
+}
