@@ -783,11 +783,14 @@
     "missBadge": "❌ Missed",
     "view": "View details",
     "periodLines": {
-      "title": "Official national win rate by period for all 6 boats (last 5 periods)",
+      "title": "Official {{metric}} by period for all 6 boats (last 5 periods)",
       "winRate": "National win rate",
       "pending": "The latest period's official stats are not imported yet, so the chart ends at the period before it",
       "noRecordBoats": "Boat {{boats}} has no official period stats yet (e.g. rookies), so it is not shown",
-      "boatSep": ", "
+      "boatSep": ", ",
+      "avgSt": "Avg ST",
+      "faster": "↑faster",
+      "gradeRow": "Class (earned by that period's results)"
     },
     "dataTableExpand": "See form, exhibition, return rate",
     "noRace": "Void"
@@ -4104,7 +4107,8 @@
     "racerExhibitionTrend": "Exhibition time for each race. Higher is faster. Times differ by venue, so ups and downs across venues are not necessarily a change in form. Tap a point to see that race's value and a link to the race details",
     "racerStTrend": "Actual start timing for each race (0 is the start line). Higher is faster. Flying starts are left out of the line and shown as F in the band above the chart. Tap a point to see that race's value and a link to the race details",
     "meetSparks": "Both ST and trial show each run this series; higher is faster. For ST the dashed line is the racer's usual average; for the trial it is the venue-wide average trial time for that day (how heavy the water was; it can move by nearly 0.1s). The horizontal axis uses the same dates as the six-boat chart above (finishes are shown in the dots there). The number at the top right of ST is this series' average minus the usual average (− means faster than usual; no color is applied). Tap a dot to see that race's value and a link to the race.",
-    "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent)."
+    "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent). Bold class = changed from the previous period",
+    "periodLinesSt": "Oldest on the left. Labels show the period the stats were taken from. Faster avg ST is higher. No dot means no record (0 starts or absent). Bold class = changed from the previous period"
   },
   "termMeanings": {
     "avgSt": {

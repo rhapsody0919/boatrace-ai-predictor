@@ -1,6 +1,7 @@
 /**
  * ミニ出走表を開いたときの、6艇の公式の期ごとの全国勝率・平均ST の線（V-29・V-34、オーナー 2026-12-01 案B）。
  * 値は racer_period_stats の直近5期（getRacerPeriodStats。基本情報タブ・思考アシストと同じ cache で、開いたときだけ取る）。
+ * 期ごとの級（その期の成績で決まった級）は線の下に艇ごとの1行で、線の点と同じ横の位置に書き、前の期から変わった級を太字にする。
  * 並べ方と座標の計算は src/pure/periodLinesLayout.js。
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -15,6 +16,7 @@ import {
   periodLineScale,
   periodLineSegments,
   periodLineEnds,
+  gradeChangedAt,
   nudgeOf,
 } from "../../pure/periodLinesLayout.js";
 import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
@@ -22,6 +24,7 @@ import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
 const PAD = { l: 34, r: 62, t: 16 };
 const PLOT_H = 124;
 const AXIS_H = 30;
+const ROW_H = 15;
 // 線の色は公式の艇の色。白（1号艇）と黒（2号艇）は灰の縁を下に敷き、ライトでもダークでも見えるようにする
 // （BOAT_LINE_COLORS の 1＝薄い灰・2＝文字色は、ダークで2号艇が白く1号艇と見分けられなかった。ファン評価 12/01 P1）
 const LINE_OF = { ...BOAT_LINE_COLORS, 1: "#ffffff", 2: "#000000" };
@@ -110,17 +113,48 @@ function Line({ l, metric, x, y }) {
   );
 }
 
+function GradeRows({ lines, x, top }) {
+  const { t } = useTranslation();
+  return (
+    <g>
+      <text x={4} y={top - 2} className="rcpl-tick">
+        {t("raceCard.periodLines.gradeRow")}
+      </text>
+      {lines.map((l, r) => {
+        const yy = top + ROW_H * r + 11;
+        return (
+          <g key={l.boat} data-grade-boat={l.boat}>
+            <Badge x={PAD.l - 14} y={yy + 0.5} boat={l.boat} />
+            {l.cols.map((c, i) => (
+              <text
+                key={i}
+                x={x(i)}
+                y={yy}
+                textAnchor="middle"
+                className={`rcpl-grade${gradeChangedAt(l.cols, i) ? " is-changed" : ""}`}
+              >
+                {c?.grade ?? "—"}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 function Chart({ lines, periods, metric }) {
   const { t } = useTranslation();
   const [ref, W] = useFrameWidth();
   const x = (i) => PAD.l + ((W - PAD.l - PAD.r) * (i + 0.5)) / periods.length;
   const { y, ticks } = periodLineScale(lines, metric, PAD.t, PLOT_H);
   const base = PAD.t + PLOT_H;
+  const gradeTop = base + AXIS_H + 14;
   return (
     <svg
       ref={ref}
       className="rcpl-svg"
-      viewBox={`0 0 ${W} ${base + AXIS_H + 4}`}
+      viewBox={`0 0 ${W} ${gradeTop + ROW_H * lines.length + 4}`}
       role="img"
       aria-label={t(`raceCard.periodLines.${metric}`)}
     >
@@ -143,6 +177,16 @@ function Chart({ lines, periods, metric }) {
           </text>
         </g>
       ))}
+      {metric === "avgSt" && (
+        <text
+          x={PAD.l - 4}
+          y={PAD.t - 2}
+          className="rcpl-tick"
+          textAnchor="end"
+        >
+          {t("raceCard.periodLines.faster")}
+        </text>
+      )}
       {periods.map((p, i) => {
         const { from, to, month } = stepLabelParts(p);
         return (
@@ -179,6 +223,7 @@ function Chart({ lines, periods, metric }) {
           </text>
         </g>
       ))}
+      <GradeRows lines={lines} x={x} top={gradeTop} />
     </svg>
   );
 }
@@ -208,7 +253,7 @@ function usePeriodStats(players, raceDate) {
 
 export default function RaceCardPeriodLines({ players, raceDate }) {
   const { t } = useTranslation();
-  const metric = "winRate";
+  const [metric, setMetric] = useState("winRate");
   const { result, failed, retry } = usePeriodStats(players, raceDate);
   // 枠の中に出し、表（useRaceAnalysisData）の取得の失敗と分ける
   if (failed)
@@ -224,12 +269,38 @@ export default function RaceCardPeriodLines({ players, raceDate }) {
     : { lines: [], missing: [] };
 
   return (
-    <section className="rcpl" aria-label={t("raceCard.periodLines.title")}>
-      {/* 読み方（左が古い・横の札・記録なし・級の太字）は見出しの「?」へ（オーナー 2026-12-01「注釈は「?」へ」） */}
-      <h4 className="rcpl-title">
-        {t("raceCard.periodLines.title")}
-        <TermHintButton termKey="periodLinesWinRate" />
-      </h4>
+    <section
+      className="rcpl"
+      aria-label={t("raceCard.periodLines.title", {
+        metric: t(`raceCard.periodLines.${metric}`),
+      })}
+    >
+      <div className="rcpl-head">
+        {/* 読み方（左が古い・横の札・記録なし・級の太字）は見出しの「?」へ（オーナー 2026-12-01「注釈は「?」へ」） */}
+        <h4 className="rcpl-title">
+          {t("raceCard.periodLines.title", {
+            metric: t(`raceCard.periodLines.${metric}`),
+          })}
+          <TermHintButton
+            termKey={
+              metric === "avgSt" ? "periodLinesSt" : "periodLinesWinRate"
+            }
+          />
+        </h4>
+        <div className="rcpl-switch">
+          {Object.keys(PERIOD_LINE_METRICS).map((k) => (
+            <button
+              key={k}
+              type="button"
+              className="rcpl-chip"
+              aria-pressed={metric === k}
+              onClick={() => setMetric(k)}
+            >
+              {t(`raceCard.periodLines.${k}`)}
+            </button>
+          ))}
+        </div>
+      </div>
       {!result ? (
         <p className="rcpl-note">{t("basicInfo.loading")}</p>
       ) : lines.length === 0 ? (
