@@ -11,6 +11,7 @@
   margin-bottom: var(--spacing-4);
   color: var(--text-primary);
 }
+/* ダーク（明示の選択と、OS の設定のまま）。値はモック第2版 */
 [data-theme="dark"] .vmm-card {
   --vmm-high-bg: rgba(211, 155, 94, 0.3);
   --vmm-high-text: #f0c88e;
@@ -27,7 +28,6 @@
 }
 .vmm-card h2 {
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
   margin: 0 0 var(--spacing-2);
 }
 .vmm-card > * {
@@ -35,13 +35,18 @@
 }
 .vmm-desc,
 .vmm-foot,
-.vmm-loading {
+.vmm-loading,
+.vmm-runs,
+.vmm-name small,
+.vmm-sub small {
   color: var(--text-secondary);
+}
+.vmm-desc,
+.vmm-foot,
+.vmm-key,
+.vmm-line {
   font-size: var(--font-size-sm);
   line-height: 1.5;
-}
-.vmm-key {
-  font-size: var(--font-size-sm);
 }
 .vmm-key span,
 .vmm-rate span {
@@ -63,34 +68,32 @@
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
+.vmm-table th,
+.vmm-table td {
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: right;
+  vertical-align: top;
+}
 .vmm-table th {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
-  font-weight: var(--font-weight-semibold);
-  text-align: right;
   white-space: nowrap;
-  padding: 4px 2px;
-  border-bottom: 1px solid var(--border-hairline);
-}
-.vmm-table th:nth-child(2),
-.vmm-table th:last-child {
-  text-align: left;
 }
 /* 使用者の列の見出しは長いので折り返す（375px で率の列を押し出さない） */
 .vmm-table th:nth-child(2) {
   white-space: normal;
 }
-.vmm-table td {
-  padding: 5px 2px;
-  border-bottom: 1px solid var(--border-hairline);
-  vertical-align: top;
+.vmm-table th:nth-child(2),
+.vmm-table th:last-child,
+.vmm-name,
+.vmm-table td:last-child {
+  text-align: left;
 }
-.vmm-motor {
+.vmm-motor,
+.vmm-rate,
+.vmm-slot a {
   font-weight: var(--font-weight-bold);
-}
-.vmm-name small,
-.vmm-sub small {
-  color: var(--text-secondary);
 }
 .vmm-sub {
   display: flex;
@@ -101,39 +104,24 @@
 .vmm-slot {
   white-space: nowrap;
 }
-.vmm-rate {
-  text-align: right;
-  font-weight: var(--font-weight-bold);
-  width: 3.4em;
-}
-.vmm-line {
-  font-size: var(--font-size-sm);
-  margin: var(--spacing-2) 0;
-}
-.vmm-line a {
-  color: var(--brand-accent-primary);
-}
-.vmm-motor {
-  width: 2.2em;
-}
 .vmm-slot .rol-boat-badge {
   margin-left: 2px;
 }
-/* 375px: 率の3列が枠に収まるよう、地の余白と字を詰める */
+.vmm-slot a,
+.vmm-line a {
+  color: var(--brand-accent-primary);
+}
+/* 375px は走数と出番を名前の下へ、広い幅は列に。率の3列が枠に収まるよう余白と字を詰める */
 @media (max-width: 600px) {
   .vmm-card {
     padding: var(--spacing-3);
   }
   .vmm-rate {
-    width: auto;
     font-size: var(--font-size-sm);
   }
   .vmm-rate span {
     padding: 1px 3px;
     margin-right: 0;
-  }
-  .vmm-table th {
-    font-size: 11px;
   }
   .vmm-wide {
     display: none;
@@ -143,12 +131,4 @@
   .vmm-narrow {
     display: none;
   }
-}
-.vmm-runs {
-  text-align: right;
-  color: var(--text-secondary);
-}
-.vmm-slot a {
-  font-weight: var(--font-weight-bold);
-  color: var(--brand-accent-primary);
 }
