@@ -21,9 +21,13 @@ export default function BasicInfoLegends({ officialRates, accidentByRacer }) {
         </p>
       )}
       {/* 事故率の目印の凡例（BOA-327）。目印が1つでも出ているときだけ。「あと◯点」を予選の得点と
-          取り違えないよう、何の点数かを書く（ファン評価1周目） */}
+          取り違えないよう、何の点数かを書く（ファン評価1周目）。F・L の凡例と同じく、画面は1行と「?」、
+          説明は「?」の中（plan.md §14、G1 束6③、オーナー承認 2026-12-01） */}
       {[...accidentByRacer.values()].some((a) => a.showBadge) && (
-        <p className="rbit-note">{t("basicInfo.accidentLegend")}</p>
+        <p className="rbit-note" data-testid="rbit-accident-legend">
+          {t("basicInfo.accidentLegendLabel")}
+          <TermHintButton termKey="accidentBadgeLegend" />
+        </p>
       )}
     </>
   );
