@@ -8,6 +8,7 @@ import {
   PrizeBars,
   VenueVsNational,
 } from "../components/meet/GrandPrixCharts";
+import GrandPrixPeriodTrend from "../components/meet/GrandPrixPeriodTrend";
 import { DAYS, EDITION, FAQ, FLOW, PAST_FINALS, PRIZE_RANKING } from "../data/grandPrixFeature.js";
 import { grandPrixPhase } from "../pure/grandPrixPhase.js";
 import { getTodayJST } from "../utils/dateUtils";
@@ -120,6 +121,9 @@ export default function GrandPrixPage() {
           </p>
         </header>
         <PrizeSection />
+        <Section id="gp-trend-h" title="出場18人の期ごとの成績">
+          <GrandPrixPeriodTrend racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />
+        </Section>
         <Section id="gp-flow-h" title="勝ち上がり" answer="18人から、6日間で優勝戦の6人にしぼられる">
           <AdvanceFlow stages={FLOW} />
           <p className="gp-note">
