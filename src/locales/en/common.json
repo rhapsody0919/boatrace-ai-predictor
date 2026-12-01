@@ -4012,8 +4012,9 @@
     "inCautionAccuracyAbout": "For races in each tier (Upset-prone, Medium, Stable), Boat 1's finishing breakdown (1st, 2nd, 3rd, out of top 3). Compared with all races, you can check whether the 1st-place rate falls and out-of-top-3 rises as the tier gets more upset-prone. The gap between Boat 1's national win rate and the highest national win rate among Boats 2–6 is split into 0.5-wide bands, and the level is the share of past races nationwide in the same band (April 1, 2019 to the previous day) in which Boat 1 failed to win. Semifinals and finals use their own past races. The caution level appears in the Lane-1 Upset tab of each race, on the badges in each venue's race list, and in \"Today's Lane-1 upset caution level\" on the home page.",
     "inCautionAccuracyAboutPlain": "For races in each tier (Upset-prone, Medium, Stable), Boat 1's 1st-place rate. Compared with all races, you can check whether the 1st-place rate falls as the tier gets more upset-prone (the 2nd/3rd breakdown is not available for this period yet). The gap between Boat 1's national win rate and the highest national win rate among Boats 2–6 is split into 0.5-wide bands, and the level is the share of past races nationwide in the same band (April 1, 2019 to the previous day) in which Boat 1 failed to win. Semifinals and finals use their own past races. The caution level appears in the Lane-1 Upset tab of each race, on the badges in each venue's race list, and in \"Today's Lane-1 upset caution level\" on the home page.",
     "sonarRateBar": "The bar is the share among the past races collected; the dotted line is the share for the comparison group. The fewer the races, the more the share can swing, so check the count to the right of the bar.",
-    "winRate": "The racer's national win rate, the figure used for class ratings. Higher means a stronger racer",
+    "winRate": "A higher value means a stronger racer. In regular races, finish points are 10 for 1st, 8 for 2nd, 6 for 3rd, 4 for 4th, 2 for 5th and 1 for 6th",
     "localWinRate": "The racer's win rate at this venue. A guide to whether this is one of their strong venues",
+    "twoRate": "A higher value means the racer finishes in 1st or 2nd more often",
     "localWinRateDiff": "The racer's win rate at this venue, from the official race card. The small figure below is the gap from their own national win rate (+ means higher here). Not shown for racers with no starts here.",
     "dataRaceTable": "Each row lines up the six racers. Win rate, local win rate, national top-2 rate and avg. ST (official) are official race-card values; the expected-course 1st-place rate combines the last 3 terms of official term results; weight and the previous run this meet are official same-day information. Motor, form, avg. ST (30 starts), ST stability, winning technique and return rate are values we derive from past results. Each row's period is shown under its name. A gold frame marks the best value among the six boats in that row (for avg. ST and ST stability, smaller is better; it does not mean an advantage). Rows with “›” open a detailed analysis page.",
     "racerVenueBreakdown": "This racer's results listed venue by venue. Venues with fewer than 5 starts are left out.",
@@ -4028,11 +4029,11 @@
     "racerMotorBand": "The band under the line shows the motor number the selected racer drew in each meet and its official top-2 rate on the meet's first day. Tap a meet to see its dates, venue, and how high the motor ranked (top X%) among the motor top-2 rates in that meet's program at that venue (counted differently from the venue motor ranking). Dashed boxes are motors with no top-2 rate yet. Between the top third and bottom third of motors at a venue, the chance of finishing top 2 differs by about 4 points (our own check). The ups and downs of a single meet are not beyond chance.",
     "motorGenTrendRate": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. Tap a point on the selected boat's line to see that meet's racer and finishes.",
     "motorGenTrendExhibitionDiff": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders.",
-    "form": "The difference between the racer's recent win rate and their usual win rate, showing whether they are trending up or down",
+    "form": "+ means the national win rate has gone up; − means it has gone down",
     "avgSt": "The average start timing on the official race card (official term record, all venues). \"Racer form (national win rate)\" is the race card value and uses a different calculation period. Smaller means faster starts",
     "avgStOfficialPeriod": "The average start timing on the official race card (record from {{from}} to {{to}}, official term record, all venues). \"Racer form (national win rate)\" is the race card value and uses a different calculation period. Smaller means faster starts",
     "avgSt30": "Average start timing over the last 30 races up to the previous day (excludes flying and late starts). Same value as Ryujin Sonar and Thinking Assist. Smaller means faster starts",
-    "st": "How little the racer's start timing varies. Smaller means consistently steady starts",
+    "st": "A smaller value means the racer starts the race at about the same timing as in the exhibition",
     "exSt": "Start timing in the pre-race exhibition run. The gold frame marks the best value of the six boats. Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed",
     "exhibition": "Time in the pre-race exhibition run. Smaller suggests a stronger engine. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriLap": "Seconds taken to complete one lap in the exhibition run. Smaller suggests better all-round speed. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
@@ -4094,7 +4095,39 @@
   "termMeanings": {
     "avgSt": {
       "title": "What is Avg. ST?",
-      "text": "The average start timing: the delay from the start signal to crossing the start line"
+      "text": "The average time in seconds from the big clock hitting 0 to crossing the start line"
+    },
+    "winRate": {
+      "title": "What are Class / Win rate?",
+      "text": "Class is the racer's rank (A1, A2, B1, B2 from the top). Win rate is the average finish points per race"
+    },
+    "localWinRate": {
+      "title": "What is Local win rate?",
+      "text": "This racer's win rate in races at this venue only"
+    },
+    "twoRate": {
+      "title": "What is National top-2 rate?",
+      "text": "The share of races nationwide finished in 1st or 2nd"
+    },
+    "form": {
+      "title": "What is Form (Δ win rate)?",
+      "text": "The current national win rate minus the national win rate about 90 days ago"
+    },
+    "st": {
+      "title": "What is ST stability?",
+      "text": "The average gap between exhibition ST and race ST"
+    },
+    "exhibition": {
+      "title": "What is Exhibition time?",
+      "text": "The time over the 150m back straight on lap 2 of the pre-race exhibition run"
+    },
+    "exSt": {
+      "title": "What is Exhibition ST?",
+      "text": "The start timing in the start exhibition (a pre-race start practice)"
+    },
+    "motor": {
+      "title": "What is Motor top-2 rate?",
+      "text": "The share of races run with this motor that finished in 1st or 2nd"
     }
   },
   "weatherInEscape": {
