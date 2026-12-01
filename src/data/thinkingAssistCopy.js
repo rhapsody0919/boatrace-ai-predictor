@@ -1,4 +1,3 @@
-import { GLOSSARY_WIN_RATE_GAP } from "./glossaryWinRateGap.js";
 /**
  * 思考アシスト（BOA-430、/race/:raceId/assist）の文言。ja 専用なので t() を通さずここにまとめる
  * （plan「i18n」。morningDigestCopy.js と同じ方式）。画面に直書きせず必ずここから読む。
@@ -840,7 +839,7 @@ export const ASSIST_COPY = Object.freeze({
  * 用語の「?」（D-8・D-15・D-32）。長い説明は箇条書き・表・絵にする。
  * lead＝1行目、items＝箇条書き、points＝今節の平均着順点の配点の表、classes＝級の並びの絵、stScale＝平均ST の目盛り
  */
-export const GLOSSARY = Object.freeze({ ...GLOSSARY_WIN_RATE_GAP,
+export const GLOSSARY = Object.freeze({
   級: { lead: "選手の格付け。上から A1・A2・B1・B2。半年ごとに成績で決まる" },
   F: {
     lead: "フライング（スタートの早すぎ）の回数",

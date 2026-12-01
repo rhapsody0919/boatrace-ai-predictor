@@ -1,5 +1,5 @@
 /**
- * 用語のシート「勝率差」（思考アシストの GLOSSARY に混ぜる）。thinkingAssistCopy.js が大きさの上限にあるので分けた
+ * 用語のシート「勝率差」（GlossarySheet が GLOSSARY に無いときに引く）。thinkingAssistCopy.js が大きさの上限にあるので分けた
  * 1着のバーの範囲の行「勝率差が同じくらい」の「?」。名前は短く、例はここへ（定義の統一 §7 の7、オーナー 2026-12-01 案1）
  */
 export const GLOSSARY_WIN_RATE_GAP = Object.freeze({

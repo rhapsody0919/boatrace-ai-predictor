@@ -5,6 +5,7 @@ import {
   ASSIST_COPY as C,
   glossaryForTerm,
 } from "../../../data/thinkingAssistCopy";
+import { GLOSSARY_WIN_RATE_GAP } from "../../../data/glossaryWinRateGap";
 
 /** 今節の平均着順点の配点の表（着 → 点）。F・L・失格は0点 */
 function PointsTable() {
@@ -65,7 +66,8 @@ export default function GlossarySheet({
   finalRound,
   onClose,
 }) {
-  const g = glossaryForTerm(term);
+  // 勝率差は文言のファイルの大きさの上限のため別のファイル（glossaryWinRateGap.js）
+  const g = glossaryForTerm(term) ?? GLOSSARY_WIN_RATE_GAP[term] ?? null;
   return (
     <BottomSheet title={term} onClose={onClose}>
       {g ? (
