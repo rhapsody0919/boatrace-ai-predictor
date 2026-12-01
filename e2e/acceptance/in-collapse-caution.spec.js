@@ -274,7 +274,8 @@ test.describe("S-1 レース詳細 AI予想タブのイン崩れ注意度カー�
     page,
   }) => {
     await openAnyRaceCautionCard(page);
-    const link = linkTo(page, /段ごとの実績を見る/);
+    // リンクの名前は「イン崩れ注意度の実績を見る」（オーナー 11/30: 「段」は適切でない。2026-12-01 に改めた）
+    const link = linkTo(page, /イン崩れ注意度の実績を見る/);
     await expect(link).toBeVisible();
     await link.click();
     await expect(page).toHaveURL(/\/accuracy/);

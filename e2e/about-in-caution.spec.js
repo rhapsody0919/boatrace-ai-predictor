@@ -24,7 +24,7 @@ test("フラグの側: 「AI予想」と展開予測の的中率を出さず、�
   await expect(body).toContainText(
     "準優勝戦・優勝戦は、それぞれ準優勝戦だけ・優勝戦だけの過去レースの値です",
   );
-  await expect(body.getByRole("link", { name: "段ごとの実績を見る →" }))
+  await expect(body.getByRole("link", { name: "イン崩れ注意度の実績を見る →" }))
     .toHaveAttribute("href", "/accuracy");
   await expect(body.getByRole("button", { name: "レースの分析を見る" })).toBeVisible();
   await expect(body).toContainText("発走前は8つ");
