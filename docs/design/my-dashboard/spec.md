@@ -1,6 +1,6 @@
 # /my マイボード（自分だけのダッシュボード、spec）
 
-- 状態: 案（2026-12-01）。design-reviewer の審査（「直してから進める」P1 4件・P2 9件・P3 6件）を全部入れた。モックのオーナー承認の前。実装は承認の後（tasks.md）
+- 状態: 案（2026-12-01）。design-reviewer（P1 4件ほか）・visual-designer・measurement-planner の審査とオーナーの決定（同日夕の8点）を入れた。モックのオーナー承認の前。実装は承認の後（tasks.md）
 - 発端: 指標の部品化の段2（`../indicator-parts/plan.md` §9）。2026-11-30 に SEO・計測・設計の3役が「/my を SSR（BOA-1727）より先に」で一致、オーナーが 2026-12-01 に着手を決めた
 - 保存の段: A ブラウザに保存 → C 合言葉 → D ログイン（オーナー 2026-11-23）。この版は A だけ
 - オーナーの決定（2026-12-01）: 訴求は「毎日見る情報が開いてすぐ1か所にある」、既定はだれにでも同じ4つ（材料はファンのタイプ別の疑問の一覧、別の PR の `fan-questions.md`）、並べ替えはいつでも部品ごとのドラッグ、呼び名はマイボード（wording-editor の推奨）
@@ -69,23 +69,26 @@
 - `my.todayInCaution` の断りは `TodayInCaution` の中の物（足さない）。ページの末に `home.aiIntro.ageNotice`（新しい案内のページの決まり）
 - noindex（`useRobotsMeta(true)`）、サイトマップに入れない
 - 呼び名: ヘッダ・外のボタンは「マイボード」、見出し「自分だけのダッシュボード」、副題「毎日見る情報を1か所に。開いてすぐ確かめられる」、小さい1行「この端末に保存。登録もログインも要らない」（wording-editor 2026-12-01）。「マイボード」は実装の前に `i18n-glossary.md` に足す（ja 専用と注記）
-- 「いつも」は画面の禁止語（`verify-ui-wording.js`）。「長押し」は既存の凡例で別の意味なので、並べ替えは持ち手（≡）を示して書く（screens §3）
+- 「いつも」は画面の禁止語（`verify-ui-wording.js`）。「長押し」は既存の凡例で別の意味なので、並べ替えは持ち手（⠿）を示して書く（screens §3）
 
-## 6. 計測（GA4。カスタムディメンションは公開の2日以上前にオーナーが登録）
+## 6. 計測（GA4。measurement-planner の審査 2026-12-01 を入れた。登録は公開の2日以上前にオーナー）
 
 | 事象 | いつ | 引数 |
 |---|---|---|
-| `my_open` | /my を開いた時（1表示1回） | `my_parts_count`: `default`/`0`/`1-2`/`3-5`/`6+`、`my_entry` |
-| `my_part_add` | 部品を足せた時（上限で足さなかった時は送らない） | `part_type`（card の id）、`my_entry` |
-| `my_part_remove` | 部品を外した時 | `part_type` |
-| `my_part_click` | 部品の「詳しく →」・中のリンクを押した時 | `part_type`、`link_kind`: `detail`/`inner` |
-| `my_effect` | 初めて足した日から7日たった後の最初の来訪で1回 | `my_pre_active_7d`・`my_post_active_7d`（0〜7） |
+| `my_open`／`my_race_open` | 今日／レースのタブの初めての表示で1回ずつ | `my_parts_count`: `default`/`0`/`1-2`/`3-5`/`6+`（そのタブの並び）、`my_entry` |
+| `my_part_view` | 1表示で部品ごとに1回 | `part_type`（押された率の分母） |
+| `my_part_add`／`my_part_remove` | 部品を作った・外した時（上限で足さなかった時、外のページで既定を保存した時は送らない） | `part_type`、`my_entry` |
+| `my_pin_add` | レースを留めた時（部品が既にあれば raceIds に足すだけ） | `my_entry` |
+| `my_part_click` | 部品の「詳しく →」・中のリンク | `part_type` |
+| `my_effect_start`／`my_effect` | 初めて /my を開いた日 i に1回／i+7 以降の最初の来訪で1回 | `my_effect_cell`（`<group>_<前>_<後>`、例 `added_2_4`）、`my_entry`（i の時の入口） |
 
-- `my_entry` の値は1組: `header`/`home_favorites`/`racer_page`/`venue_page`/`race_page`/`my_page`/`direct`。遷移の state で渡し、`my_open` を送ったら state を消す（再読み・戻るで重ねない）
-- 効きの見方: 今の取り（GA4 Data API の集計）では端末ごとの前後を作れないので、端末の中で作る。初めて足した日に、その時の `active_days_7d` を `boatai-user:my-effect` に残し、7日後以降に前と後を `my_effect` で1回送る。集計の API で前後の分布を比べられる
-- 判定の目安（根拠なし）: 後の active_days_7d の中央値が前より1日以上増えるか。公開から4週で measurement-planner が読む。熱心な人ほど足す偏りがあるので、比べる相手は measurement-planner と決める
-- 登録するディメンション（範囲はイベント）: `my_parts_count`・`my_entry`・`part_type`・`link_kind`・`my_pre_active_7d`・`my_post_active_7d`
-- `visit_day` は変えない（引数のキーを verify が固定している）。`deep_link_click` も使わない（`tab` の意味が合わず、`link_source` の登録は記録が無い）。選手の登録番号・会場コード・raceId は送らない
+- `my_entry` の値は1組: `header`/`home_favorites`/`racer_page`/`venue_page`/`race_page`/`today_board`/`home_race`/`venue_race`/`my_page`/`direct`。state で渡し、送ったら `navigate({ pathname, search }, { replace: true, state: null })`（`?race=` を落とさない）
+- 効きの窓は起点に固定する: 前＝i-6〜i-1 の来た日数（`boatai-user:visit-days` から写す）、後＝i+1〜i+6。`group` は i〜i+6 に1つでも足せば `added`、開いただけは `opened`。戻らなかった端末（Safari の削除を含む）は `my_effect` を送らないので、`my_effect_start` との差を OS 別に出し、「0日とみなす」「除く」の2通りで幅として読む
+- 比べる相手: (a) 前の日数の層ごとに `added` と `opened` の後−前の差、(b) ユーザー範囲の `my_user`（`none`/`opened`/`added`、読み込みのたびに `user_properties`）で、`none` の visit_day と1訪問のページ数（`screenPageViewsPerSession`）を暦の対照に、(c) ヘッダの「マイボード」を1割の端末に4週だけ出さない出し分け（`my_arm`、ユーザー範囲。割合は data-scientist。オーナー 2026-12-01）。因果を言えるのは (c) だけ
+- 判定の指標と何人から読むかは data-scientist が決める（前の「中央値が1日以上」は使わない）。公開から4週で measurement-planner が読む
+- 登録: イベント範囲 `my_parts_count`・`my_entry`・`part_type`・`my_effect_cell`、ユーザー範囲 `my_user`・`my_arm`。今の登録の数（上限50、docs から推すと33〜41）はオーナーが getMetadata か管理画面で数える
+- PV: /my の中で艇を替えても数えない、レースを替えたら1件（オーナー 2026-12-01）。保存・送信とも Cookie に同意した後だけ（`trackVisitDay` と同じ）
+- `visit_day` は変えない（引数のキーを verify が固定している）。`deep_link_click` は使わない。選手の登録番号・会場コード・raceId は送らない
 
 ## 7. SSR への備え
 

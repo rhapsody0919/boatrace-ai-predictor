@@ -64,6 +64,7 @@ flowchart LR
 
 ## T6 公開
 
-- 前提: T1〜T5c がマージ済み、オーナーが GA4 にディメンション6つを登録して2日以上
+- 公開の単位（オーナー 2026-12-01）: 今日のボード＋レースボードの既定4部品（`race-board.md` の R1a〜R1c・R2 の勝率・R3b の得点率・R4 の2連率）がそろったら公開し、残りの部品は後から足す
+- 前提: 上がマージ済み、オーナーが GA4 にイベント範囲4つ・ユーザー範囲2つ（spec §6）を登録して2日以上。ヘッダの出し分け（1割・4週、`my_arm`）を T5a で入れておく
 - 変える: `MY_DASHBOARD_PUBLIC = true` の1行。`docs/knowledge/measurement.md` の1行は別の docs の PR
 - done: 公開から4週後に measurement-planner が spec §6 の見方で読む（起票は T6 の PR で）

@@ -10,7 +10,7 @@ flowchart LR
   end
   H["src/hooks/useIndicatorLayout.js\nuseSyncExternalStore＋getServerSnapshot\nstorage イベント・書けない時の知らせ"]
   subgraph page["src/pages/MyDashboard.jsx（入口）"]
-    F["部品の枠 MyPartFrame\n（≡・題・詳しく・⋯）"]
+    F["部品の枠 MyPartFrame\n（⠿・題・詳しく・⋯）"]
     E["部品ごとの入口 My*Part\n取りの hook はここだけ"]
   end
   V["今ある見せ方の部品\n（props で受ける形に直した物）"]
@@ -51,14 +51,14 @@ flowchart LR
 
 ## 4. ドラッグ
 
-- 並べ替えはいつでも部品ごとのドラッグ（spec の冒頭のオーナーの決定）。スマホは ≡ の長押しで掴み、本体のスクロールと分ける。キーボードでも動かせること（Space と矢印）
+- 並べ替えはいつでも部品ごとのドラッグ（spec の冒頭のオーナーの決定）。スマホは ⠿ の長押しで掴み、本体のスクロールと分ける。キーボードでも動かせること（Space と矢印）
 - 作り方はライブラリ（dnd-kit 等）か自前の Pointer Events かを T3a の前に比べる（費用は無料。JS の重さとタッチの扱いで決め、重さは未検証）。新しい依存を足すなら PR 本文に理由を書く
 - 落とした時に `move` を1回呼ぶ（生の items の位置を替える）。動かしている間は保存しない
 
 ## 5. 計測
 
 - `trackEvent` を通す（予約名を止める）。`my_open` は `useEffect` で1表示1回。`my_entry` は `location.state.myEntry`、送った後に `navigate(".", { replace: true, state: null })`
-- GA4 のカスタムディメンション6つ（spec §6）の登録はオーナー。公開（T6）の2日以上前
+- GA4 のカスタムディメンション（イベント範囲4つ・ユーザー範囲2つ、spec §6）の登録はオーナー。公開（T6）の2日以上前。my_effect の保存は Cookie に同意した後だけ（verify で固定）
 
 ## 6. 出し方
 
@@ -70,7 +70,7 @@ flowchart LR
 - `scripts/maintenance/verify-my-layout.js`: parse・normalize・add・remove・move・prune の純関数。保存が無い・壊れた JSON・知らない card・新しい version・空の items・上限12・同じ主語の重複・過ぎたレース
 - `verify-my-layout.js` に足す: 知らない card を含む保存に足す・外す・並べ替えても残る。`verify-my-effect.js`: 前後の記録と送る日
 - `e2e/my-dashboard.spec.js`: 既定の4つ・足す・外す・並べ替え・再読みで残る・壊れた保存で既定・別タブで変わる（storage）・☆0で案内・部品1つの失敗で他が出る・0件の文・`my_open` 等が送られる（`window.gtag` を差し替えて引数を照らす）
-- ドラッグ: PC のマウスの掴みと落とし・スマホの幅で ≡ の長押し・本体を押したままのスクロールでは動かない・キーボード（`e2e/my-dashboard.spec.js`）
+- ドラッグ: PC のマウスの掴みと落とし・スマホの幅で ⠿ の長押し・本体を押したままのスクロールでは動かない・キーボード（`e2e/my-dashboard.spec.js`）
 - `e2e/layout/my-dashboard-layout.spec.js`: 375/768/1024/1440/1920px、部品0・3・12個。375px のヘッダが1行に収まる
 - 録画に無い出所は本番へ素通しするので、/my の E2E は録画の撮り直しを頼む
 
