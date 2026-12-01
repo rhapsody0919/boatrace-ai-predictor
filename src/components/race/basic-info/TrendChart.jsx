@@ -311,13 +311,15 @@ function useSelectedPick(sel, xSel, selected, W, compact) {
 // （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した）。
 // 頭に今日の艇の札を置き、どの艇の選手の走かを示す（中の「2号艇→2コース」はその走の艇番。ファン評価 12/01 P1）
 // 艇の札は6艇の図だけ（選手ページの1本の線には今日の艇が無い。ファン評価 3周目）
-export function TipSlot({ boat, children }) {
+// hint=false は頭の「図を押すと…」の行を出さない（モータ情報タブ。その説明は見出しの「?」の中、取りまとめ 12/01）
+export function TipSlot({ boat, children, hint = true }) {
   const { t } = useTranslation();
   const c = BOAT_COLORS[boat];
   return (
     <div className="trc-tipslot">
-      <p className="trc-tiphint">
-        {c && (
+      {hint && (
+        <p className="trc-tiphint">
+          {c && (
           <span
             className="trc-tipboat"
             style={{ background: c.bg, color: c.text }}
@@ -325,8 +327,9 @@ export function TipSlot({ boat, children }) {
             {boat}
           </span>
         )}
-        {t(c ? "trendLegend.runHint" : "trendLegend.pickHint")}
-      </p>
+          {t(c ? "trendLegend.runHint" : "trendLegend.pickHint")}
+        </p>
+      )}
       {children}
     </div>
   );
