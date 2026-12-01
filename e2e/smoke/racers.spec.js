@@ -167,7 +167,7 @@ test.describe("選手個別ページ（racer-news-feature）", () => {
   }) => {
     await serveFixedTodaysRaces(page);
     await page.goto("/winning-technique");
-    await page.click('button:has-text("好調・不調選手ランキング")');
+    await page.click('button:has-text("勝率の変化")');
     // Supabaseからのデータ取得に数秒かかるため、テーブル見出しの表示を先に待つ
     // 小見出しは「全国勝率が上がった10人」（G4 T-21 で「急上昇選手 TOP10」から改めた）
     await expect(
