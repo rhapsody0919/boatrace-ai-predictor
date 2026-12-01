@@ -122,8 +122,8 @@
     "tab_rate3": "Top-3 rate",
     "keyHigh": "Top {{n}}",
     "keyLow": "Bottom {{n}}",
-    "keyRest": "{{n}} others (%, cumulative at each month-end; months under 30 starts are not drawn)",
-    "month": "M{{month}}",
+    "keyRest": "{{n}} others (%, cumulative at each month-end; months under 30 starts are not plotted)",
+    "month": "{{month}}",
     "pickLabel": "Cumulative at end of month {{month}} ({{rest}} others omitted)",
     "pickLabelLast": "Month {{month}} · cumulative through the previous meet ({{rest}} others omitted)"
   },
