@@ -253,8 +253,17 @@
   background: var(--surface-card);
 }
 
+.rcpl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
 .rcpl-title {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
@@ -291,4 +300,38 @@
 .rcpl-end-value {
   font-size: 11px;
   fill: var(--text-primary);
+}
+
+/* 全国勝率と平均ST の切り替え（押せる部品はスマホで高さ44px以上、ui-layout.md） */
+.rcpl-switch {
+  display: flex;
+  gap: 4px;
+}
+
+.rcpl-chip {
+  min-height: 44px;
+  padding: 2px 10px;
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: 16px;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.rcpl-chip[aria-pressed="true"] {
+  background: var(--text-primary);
+  color: var(--surface-page);
+  font-weight: var(--font-weight-bold);
+}
+
+/* 期ごとの級の行。前の期から変わった級は太字 */
+.rcpl-grade {
+  font-size: 11px;
+  fill: var(--text-secondary);
+}
+
+.rcpl-grade.is-changed {
+  fill: var(--text-primary);
+  font-weight: var(--font-weight-bold);
 }
