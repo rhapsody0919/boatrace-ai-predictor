@@ -702,6 +702,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/motorQueries6.js` | — | getMotorPartsHistory, getRaceMotorMaintenanceBreakdown |
 | `src/services/motorQueries7.js` | — | getRacerCurrentMotorStatus |
 | `src/services/motorQueries8.js` | — | getMotorGenerationRuns |
+| `src/services/motorQueries9.js` | — | getVenueMeetMotors |
 | `src/services/mycroftService.js` | マイクロフト予想 データ取得サービス | venueName, getMycroftModelInfo, getMycroftPredictions |
 | `src/services/poirotService.js` | — | getPoirotPredictions |
 | `src/services/predictionQueries.js` | — | buildFetchFailedPredictions, buildRaceResult, generateReasoning, VENUE_NAMES |
@@ -734,4 +735,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 692 ファイル / export 3704 件。
+対象 693 ファイル / export 3705 件。
