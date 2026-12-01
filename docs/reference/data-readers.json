@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3191,
+    "sourceFiles": 3192,
     "filesWithAccess": 340,
     "tableReaders": 989,
     "tableWriters": 206,
@@ -12743,7 +12743,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/raceFactsMainJob.js:126",
+          "ref": "scripts/lib/raceFactsMainJob.js:143",
           "op": "select",
           "via": "helper:all",
           "columns": []
