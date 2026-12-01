@@ -36,7 +36,8 @@ export function PeriodControls({ m, v }) {
       )}
       {/* 「過去90日／直近1ヶ月」の切り替えは外した（オーナー 2026-11-29、windows-inventory.md §9 Q3）。
           期間は入れ替えから全部で、下の注記がその始まりの日を書く */}
-      {clippedByGeneration && (
+      {/* レース詳細のタブ（embedded）では「今の値」の見出しの「?」の中（取りまとめ 12/01） */}
+      {clippedByGeneration && !m.embedded && (
         <p className="table-note">
           {t("analysis.motor.periodClippedNote", {
             date: formatGenerationDate(generationStart, { short: true }),
