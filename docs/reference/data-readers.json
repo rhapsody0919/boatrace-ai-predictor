@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3198,
-    "filesWithAccess": 340,
-    "tableReaders": 989,
-    "tableWriters": 206,
+    "sourceFiles": 3201,
+    "filesWithAccess": 341,
+    "tableReaders": 990,
+    "tableWriters": 208,
     "rpcCallers": 61,
     "nameMentions": 290,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 7,
     "external": 1,
-    "notInSnapshot": 20,
+    "notInSnapshot": 21,
     "unresolved": 38,
     "parseErrors": 0,
     "uncoveredFiles": 58
@@ -30520,6 +30520,15 @@
         "scripts/lib/eveDeadlinesJob.js:80",
         "scripts/lib/eveDeadlinesJob.js:274",
         "scripts/lib/eveDeadlinesJob.js:399"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "growth_ga4_daily",
+      "refs": [
+        "scripts/lib/growth/ga4DailyStore.js:147",
+        "scripts/lib/growth/ga4DailyStore.js:160",
+        "scripts/lib/growth/ga4DailyStore.js:166"
       ]
     },
     {
