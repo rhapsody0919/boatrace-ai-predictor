@@ -20,6 +20,8 @@ test("推移の注記は画面に無く、見出しの「?」に横の日付・�
   await head.locator(".term-hint__button").click();
   const pop = page.locator(".term-hint__popover");
   await expect(pop).toContainText("6基とも同じ");
-  await expect(pop).toContainText("図を押すとその節の値を図の下に出し");
-  await expect(pop).toContainText("艇の札を押すと、その艇を太線にします");
+  await expect(pop).toContainText("図を押すと、選んだ艇のその節の選手・着順・値を図の下に出します");
+  await expect(pop).toContainText("下の艇を押すと、その艇を太線にします");
+  // 押す操作は1回だけ書く（ファン評価 12/01: 「点を押すと」と「図を押すと」が2重だった）
+  await expect(pop).not.toContainText("選んだ艇の点を押すと");
 });
