@@ -18,9 +18,10 @@
  *
  * ## 集計本体はDB側（RPC）にある
  *
- * `compute_st_course_baseline()` / `compute_nige_second_by_course()`（094で作成）が
- * 集計し、結果の24行＋最大120行だけを返す。Node側に56万行を持たない。
+ * `compute_st_course_baseline_facts()` / `compute_nige_second_by_course_facts()`（219で作成。094 の今の関数と同じ式を
+ * race_facts・run_facts から数える）が集計し、結果の24行＋最大120行だけを返す。Node側に56万行を持たない。
  * Fの除外規則（ST順1位の基準からも母数からも外す。符号反転はしない）もRPC側にある。
+ * 呼ぶ前に facts の埋まりを確かめる（scripts/lib/courseBaselineFacts.js）。
  *
  * ## 実行
  *
@@ -30,29 +31,12 @@
 
 import { supabase, isSupabaseEnabled } from "../lib/supabaseClient.js";
 import { upsertChangedRows, formatSkipSummary } from "../lib/unchangedRows.js";
+import { readCourseBaselines } from "../lib/courseBaselineFacts.js";
 
 const DRY_RUN = process.argv.includes("--dry-run");
 
 function todayJST() {
   return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().split("T")[0];
-}
-
-/**
- * RPCを呼んで集計結果を得る。
- * 「集計結果が0行」は異常（対象データが必ずあるはずのため）。
- * これと「変更が無くて書き込みが0行」は別物なので取り違えない（plan.md §5.1）。
- */
-async function callAggregate(fnName) {
-  const { data, error } = await supabase.rpc(fnName);
-  if (error) {
-    throw new Error(`${fnName} の実行に失敗しました: ${error.message}`);
-  }
-  if (!Array.isArray(data) || data.length === 0) {
-    throw new Error(
-      `${fnName} の集計結果が0行でした（対象データがあるはずなので異常です）`,
-    );
-  }
-  return data;
 }
 
 function logStRows(stRows) {
@@ -166,8 +150,8 @@ async function main() {
     `コース×級別ベースラインの集計を開始します（${today} JST${DRY_RUN ? " / dry-run" : ""}）`,
   );
 
-  // --- 1. ST考察のベースライン（コース×級別の24セル） ---
-  const stRows = await callAggregate("compute_st_course_baseline");
+  // --- 1. facts の埋まりを確かめてから、ST考察（コース×級別の24セル）と逃げ（会場 × 2着コース）を集計する ---
+  const { stRows, nigeRows } = await readCourseBaselines(supabase, today);
   console.log(`\n[st_course_baseline] 集計結果 ${stRows.length} 行`);
   if (stRows.length !== 24) {
     throw new Error(
@@ -181,7 +165,6 @@ async function main() {
   logStRows(stRows);
 
   // --- 2. 逃げシミュレーション（会場 × 2着コース） ---
-  const nigeRows = await callAggregate("compute_nige_second_by_course");
   console.log(
     `\n[nige_second_by_course] 集計結果 ${nigeRows.length} 行（${
       new Set(nigeRows.map((r) => r.venue_code)).size
