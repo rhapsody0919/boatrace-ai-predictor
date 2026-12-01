@@ -170,7 +170,7 @@
     "metaDescriptionCancelled": "{{date}}{{venue}}第{{race}}場比賽已中止。可在龍神雷達查看同一天其他比賽的出賽表與AI預測。",
     "backToList": "← 返回比賽一覽",
     "notFound": "找不到比賽",
-    "pastPredictionsBreadcrumb": "過往預測",
+    "pastPredictionsBreadcrumb": "過往比賽結果",
     "noDataForDate": "此日期尚無預測資料",
     "invalidUrl": "找不到指定的比賽，請確認網址是否正確",
     "backToHome": "← 返回首頁",
