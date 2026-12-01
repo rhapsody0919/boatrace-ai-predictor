@@ -125,7 +125,10 @@
     "keyRest": "{{n}} others (%, cumulative at each month-end; months under 30 starts are not plotted)",
     "month": "{{month}}",
     "pickLabel": "Cumulative at end of month {{month}} ({{rest}} others omitted)",
-    "pickLabelLast": "Month {{month}} · cumulative through the previous meet ({{rest}} others omitted)"
+    "pickLabelLast": "Month {{month}} · cumulative through the previous meet ({{rest}} others omitted)",
+    "showAll": "Show the other {{rest}} motors (all {{count}}) ▾",
+    "showPicked": "Show only top and bottom ▴",
+    "pageLink": "Motors this meet ↓"
   },
   "venueRaceList": {
     "title": "Race list",

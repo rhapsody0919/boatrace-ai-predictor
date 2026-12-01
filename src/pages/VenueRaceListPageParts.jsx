@@ -10,6 +10,7 @@ import VenueRaceBlock from "../components/venue/VenueRaceBlock";
 import VenueCharacteristicsCard from "../components/venue/VenueCharacteristicsCard";
 import VenueMeetHeading from "../components/venue/VenueMeetHeading";
 import VenueSummaryLines from "../components/venue/VenueSummaryLines";
+import { VenueMeetMotorsLink } from "../components/venue/VenueMeetMotorsSection";
 import VenueDaySummaryCard from "../components/race/VenueDaySummaryCard";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats";
 import {
@@ -74,6 +75,7 @@ const jumpStateOf = (i, liveNextIndex, isToday) => {
 
 // 見出しの下の節と日目の行と「1R〜12R」のボタン。押したらそのレースの塊へ（目印の近道と同じ移り方）
 function MeetHeading({
+  venueCode,
   loading,
   error,
   venueRaces,
@@ -94,7 +96,10 @@ function MeetHeading({
     startTime: r.startTime,
     state: jumpStateOf(i, liveNextIndex, isToday),
   }));
-  return <VenueMeetHeading {...{ venueRaces, date, items, onJump }} />;
+  // 今節のモーターへのページ内リンクは日付の行の横に置く（行を足すと最初のレースカードを押し下げた。
+  // venue-course-table.spec の「押し下げない」。飛び先は出走表が出た本日だけ描かれるので、同じ条件で）
+  const dayExtra = isToday ? <VenueMeetMotorsLink venueCode={venueCode} today={date} /> : null;
+  return <VenueMeetHeading {...{ venueRaces, date, items, onJump, dayExtra }} />;
 }
 
 export function PageHeader({
@@ -127,7 +132,7 @@ export function PageHeader({
         {t("venueRaceList.backToVenues")}
       </Link>
       {/* 節と日目の行と「1R〜12R」（公式の形、オーナー 2026-11-23 承認）。header の2段目に全幅で置く */}
-      <MeetHeading {...heading} isToday={isToday} date={date} />
+      <MeetHeading {...heading} venueCode={venueCode} isToday={isToday} date={date} />
     </header>
   );
 }

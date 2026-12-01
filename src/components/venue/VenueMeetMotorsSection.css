@@ -86,6 +86,22 @@
 .vmm-slot {
   white-space: nowrap;
 }
+.vmm-day-link a {
+  color: var(--brand-accent-primary);
+  white-space: nowrap;
+}
+.vmm-more {
+  display: block;
+  width: 100%;
+  margin: var(--spacing-2) 0;
+  padding: 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
 .vmm-slot .rol-boat-badge {
   margin-left: 2px;
 }

@@ -124,7 +124,10 @@
     "keyRest": "其他{{n}}具（%，每月月底的累計，未滿30場的月份不繪製）",
     "month": "{{month}}月",
     "pickLabel": "{{month}}月底的累計（省略其他{{rest}}具）",
-    "pickLabelLast": "{{month}}月，至上一節的累計（省略其他{{rest}}具）"
+    "pickLabelLast": "{{month}}月，至上一節的累計（省略其他{{rest}}具）",
+    "showAll": "也查看其餘{{rest}}具（全部{{count}}具） ▾",
+    "showPicked": "只顯示較高、較低的馬達 ▴",
+    "pageLink": "本節馬達 ↓"
   },
   "venueRaceList": {
     "title": "比賽一覽",
