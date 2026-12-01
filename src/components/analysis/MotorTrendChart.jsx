@@ -164,6 +164,7 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
   const sel = renderTip ? (seriesByBoat.get(selected) ?? []).filter((p) => !p.extended) : [];
   const { pick, close, handlers } = useChartPick({ xs: sel.map((p) => x(p.date)), key: `${selected}-${metric}`, W, boxRef });
   const picked = pick ? sel[pick.i] : null;
+  const shown = picked ?? sel[sel.length - 1] ?? null;
   return (
     <div className="trc-chartbox" ref={boxRef}>
     <svg ref={ref} className="trc-svg mtc-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(`analysis.motor.genTrend.title.${metric}`)}>
@@ -177,14 +178,13 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
       ))}
       {finalLabels && seriesByBoat.has(selected) && <FinalMarks points={seriesByBoat.get(selected)} labelOf={finalLabels} x={x} y={y} />}
       <EndLabels seriesByBoat={seriesByBoat} selected={selected} y={y} metric={metric} W={W} />
-      {renderTip && <PickLayer px={picked ? x(picked.date) : null} py={picked ? y(picked.value) : 0} selected={selected} W={W} pointer={handlers} />}
+      {renderTip && <PickLayer px={shown ? x(shown.date) : null} py={shown ? y(shown.value) : 0} selected={selected} W={W} pointer={handlers} />}
     </svg>
-    {/* 押した節の値は図の下の決まった枠に出す（TrendChart と同じ。推移の図の共通の形、オーナー 2026-12-01） */}
+    {/* 押した節の値は図の下の決まった枠に出す。押す前は最新の節を出し印を付ける（TrendChart と同じ。推移の図の共通の形、オーナー 2026-12-01） */}
     {renderTip && (
       <div className="trc-tipslot">
-        {picked
-          ? renderTip({ point: picked, leftPct: (x(picked.date) / W) * 100, pinned: pick.pinned, onClose: close })
-          : <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>}
+        <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
+        {shown && renderTip({ point: shown, leftPct: (x(shown.date) / W) * 100, pinned: picked ? pick.pinned : false, onClose: close, latest: !picked })}
       </div>
     )}
     </div>

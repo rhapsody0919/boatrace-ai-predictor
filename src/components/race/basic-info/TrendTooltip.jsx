@@ -41,6 +41,7 @@ export default function TrendTooltip({
   pinned,
   onClose,
   scale = trendScaleOf(metric),
+  latest = false,
 }) {
   const { t, i18n } = useTranslation();
   const lp = (path) => localizePath(path, i18n.resolvedLanguage);
@@ -48,7 +49,8 @@ export default function TrendTooltip({
   const showValue = scale.tipValue && point.value != null;
   return (
     <div
-      className={`trc-tip${pinned ? " is-pinned" : ""}${leftPct > 55 ? " is-flip" : ""}`}
+      // 押す前に出す最新の点は、押した点の吹き出し（trc-tip）と別の名にする（閉じたら trc-tip は消える）
+      className={`${latest ? "trc-tip-latest" : "trc-tip"}${pinned ? " is-pinned" : ""}${leftPct > 55 ? " is-flip" : ""}`}
       style={{ left: `${leftPct}%` }}
     >
       {pinned && (

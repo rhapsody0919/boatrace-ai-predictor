@@ -28,11 +28,11 @@ const orderText = (t, byDay) => byDay.map((d) => d.results.map((r) => resultText
  * @param {{tip: ReturnType<import("../../pure/motorGenerationTrend.js").motorMeetTip>, point: {value:number, runs:number},
  *   venueCode: number, metric: "top2Rate"|"top3Rate", leftPct: number, pinned: boolean, onClose: () => void}} props
  */
-export default function MotorMeetTooltip({ tip, point, venueCode, metric, leftPct, pinned, onClose }) {
+export default function MotorMeetTooltip({ tip, point, venueCode, metric, leftPct, pinned, onClose, latest = false }) {
   const { t, i18n } = useTranslation();
   const lp = (path) => localizePath(path, i18n.resolvedLanguage);
   return (
-    <div className={`trc-tip${pinned ? " is-pinned" : ""}${leftPct > 55 ? " is-flip" : ""}`} style={{ left: `${leftPct}%` }}>
+    <div className={`${latest ? "trc-tip-latest" : "trc-tip"}${pinned ? " is-pinned" : ""}${leftPct > 55 ? " is-flip" : ""}`} style={{ left: `${leftPct}%` }}>
       {pinned && (
         <button type="button" className="trc-tip-close" onClick={onClose} aria-label={t("basicInfo.trend.tipClose")}>
           ×

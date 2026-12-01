@@ -320,20 +320,22 @@
 }
 
 /* 押した点の値は図の下の決まった枠に、どの幅でも幅いっぱいの帯で出す（推移の図の共通の形、オーナー 2026-12-01 承認）。
-   枠の高さ（「レースへ →」の 44px と3行）は押す前から取り、押しても下の部品を動かさない */
+   押す前は最新の点（trc-tip-latest）を同じ形で出す。枠の高さ（頭の案内・「レースへ →」の 44px・3行）は押す前と後で同じ */
 .trc-tipslot {
-  min-height: 112px;
+  min-height: 128px;
   margin-top: var(--spacing-1);
 }
 
 .trc-tiphint {
-  margin: 0;
+  margin: 0 0 2px;
   font-size: 11px;
   color: var(--text-secondary);
 }
 
 .trc-tip,
-.trc-tip.is-flip {
+.trc-tip.is-flip,
+.trc-tip-latest,
+.trc-tip-latest.is-flip {
   position: relative;
   left: 0 !important;
   padding: var(--spacing-1) var(--spacing-2);

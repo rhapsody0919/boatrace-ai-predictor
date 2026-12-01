@@ -337,6 +337,9 @@ export default function TrendChart({
     selected,
     W,
   );
+  // 押す前は最新の点（いちばん右）を出し、印を付ける。押せば押した点に替わる（取りまとめ 12/01）
+  const shown = picked ?? sel[sel.length - 1] ?? null;
+  const shownPx = picked ? px : xSel(sel.length - 1, sel.length);
   return (
     <div className="trc-chartbox" ref={boxRef}>
       <svg
@@ -379,8 +382,8 @@ export default function TrendChart({
           W={W}
         />
         <PickLayer
-          picked={picked}
-          px={px}
+          picked={shown}
+          px={shownPx}
           y={y}
           selected={selected}
           W={W}
@@ -388,20 +391,20 @@ export default function TrendChart({
           scale={scale}
         />
       </svg>
-      {/* 押した点の値は図の下の決まった枠に出す。高さは押す前から取り、押しても下の部品を動かさない
+      {/* 押した点の値は図の下の決まった枠に出す。押す前は最新の点を出すので、押しても下の部品を動かさない
           （推移の図の共通の形、オーナー 2026-12-01 承認。浮く吹き出しは 375px で図を隠した） */}
       <div className="trc-tipslot">
-        {picked ? (
+        <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
+        {shown && (
           <TrendTooltip
-            point={picked}
+            point={shown}
             metric={metric}
             scale={scale}
-            leftPct={(px / W) * 100}
-            pinned={pick.pinned}
+            leftPct={(shownPx / W) * 100}
+            pinned={picked ? pick.pinned : false}
             onClose={close}
+            latest={!picked}
           />
-        ) : (
-          <p className="trc-tiphint">{t("trendLegend.pickHint")}</p>
         )}
       </div>
       {renderBelow?.({ x, W, pad: PAD, sel })}
