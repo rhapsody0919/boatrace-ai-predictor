@@ -18,8 +18,18 @@ test("今節の足の注記は右の数字の意味と点を押せることを�
   await expect(note).toContainText("点の数字＝着順");
   await expect(note).not.toContainText("このレースの値ではありません");
   await expect(note).not.toContainText("上ほど速い");
-  // 右端の取り違えを防ぐのは、横軸の選んだ艇の最後の走の「（前走）」
-  await expect(card.locator(".trc-tick", { hasText: "（前走）" })).toHaveCount(1);
+  // 右端の取り違えを防ぐのは、横軸の選んだ艇の最後の走の目盛りの下の「前走」。隣の目盛りに重ならない（390px）
+  const prev = card.locator(".trc-tick-prev");
+  await expect(prev).toHaveText("前走");
+  const boxes = await card.locator("text.trc-tick").evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { l: r.left, r: r.right, t: r.top, b: r.bottom, prev: Boolean(el.querySelector(".trc-tick-prev")) };
+    }),
+  );
+  const last = boxes.find((b) => b.prev);
+  for (const b of boxes.filter((x) => !x.prev && x.t < last.b && x.b > last.t))
+    expect(b.r <= last.l + 0.5 || b.l >= last.r - 0.5).toBe(true);
   await card.locator(".rbi-heading .term-hint__button").click();
   const pop = page.locator(".term-hint__popover");
   await expect(pop).toContainText("このレースの値ではありません");

@@ -119,7 +119,10 @@ function MeetFormTrendCard({
     >
       <h3 className="rbi-heading">
         {t("beforeInfo.meetFormTitle")}
-        <TermHintButton termKey="meetFormTrend" />
+        {/* 破線（会場平均）は展示タイムのタブだけ。ほかのタブの「?」は破線の文を出さない（ファン評価 P3） */}
+        <TermHintButton
+          termKey={showAvg ? "meetFormTrend" : "meetFormTrendNoAvg"}
+        />
       </h3>
       <MetricTabs
         metrics={model.metrics}
