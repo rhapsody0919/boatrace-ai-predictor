@@ -1,4 +1,6 @@
-# X（旧Twitter）固有の知見
+# X（旧Twitter）固有の知見（2026-12-01 に archive へ移した）
+
+> 旧 `docs/knowledge/x.md`。大半は休止中の自動の動画投稿・/today の自動の投稿のための行。手で出す投稿の作り方と、ここから持ち越した動かない事実は `docs/design/x-post/how-to-make.md`。自動の投稿を再開するときの参考に残す。
 
 X の投稿・返信・動画に固有の知見。複数チャネルに共通する内容は glossary.md・number-wording.md・video-composition.md・fan-reactions.md に書く。書き方は [README.md](README.md)。
 
