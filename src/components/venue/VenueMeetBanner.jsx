@@ -55,7 +55,17 @@ export default function VenueMeetBanner({ venueCode, races, today }) {
       />
     );
   }
-  if (loaded.key !== key || !loaded.startDate) return null;
+  const body = <BannerBody series={series} t={t} />;
+  // 節の初日を取るまでは、同じ形の帯（リンクなし）で場所を取っておく。帯は次のレースの直前の塊に入るので、後から
+  // 差し込むと、着いた直後に次のレースが約80px 下へずれた（ファン評価 #3975 1周目）
+  if (loaded.key !== key) {
+    return (
+      <div className="venue-meet-banner is-pending" aria-hidden="true" data-testid="venue-meet-banner-pending">
+        {body}
+      </div>
+    );
+  }
+  if (!loaded.startDate) return null;
 
   return (
     <Link
@@ -63,6 +73,14 @@ export default function VenueMeetBanner({ venueCode, races, today }) {
       className="venue-meet-banner"
       data-testid="venue-meet-banner"
     >
+      {body}
+    </Link>
+  );
+}
+
+function BannerBody({ series, t }) {
+  return (
+    <>
       <span className="venue-meet-banner__series">
         {/* 節タイトルは公式の固有名なので訳さない（i18n-glossary「レース種別」） */}
         <span translate="no">
@@ -73,6 +91,6 @@ export default function VenueMeetBanner({ venueCode, races, today }) {
       <span className="venue-meet-banner__link">
         {t("venueMeetBanner.link")} →
       </span>
-    </Link>
+    </>
   );
 }
