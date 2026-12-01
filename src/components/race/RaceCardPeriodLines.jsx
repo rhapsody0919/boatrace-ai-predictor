@@ -1,8 +1,9 @@
 /**
  * ミニ出走表を開いたときの、6艇の公式の期ごとの全国勝率・平均ST の線（V-29・V-34、オーナー 2026-12-01 案B）。
  * 値は racer_period_stats の直近5期（getRacerPeriodStats。基本情報タブ・思考アシストと同じ cache で、開いたときだけ取る）。
- * 期ごとの級（その期の成績で決まった級）は線の下に艇ごとの1行で、線の点と同じ横の位置に書き、前の期から変わった級を太字にする。
- * 並べ方と座標の計算は src/pure/periodLinesLayout.js。
+ * 期ごとの級（その期の成績で決まった級）は線の下に艇ごとの1行で、線の点と同じ横の位置に書き、前の期から変わった級を○で囲む。
+ * 並べ方と座標の計算は src/pure/periodLinesLayout.js。凡例（右端の札）・押した時点の値・線の色は推移の図の共通の
+ * src/components/common/TrendLegend.jsx（2026-12-01）。
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,20 +16,20 @@ import {
   periodLinesOf,
   periodLineScale,
   periodLineSegments,
-  periodLineEnds,
   gradeChangedAt,
   nudgeOf,
 } from "../../pure/periodLinesLayout.js";
-import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
+import {
+  TrendBadge,
+  TrendSeries,
+  EndLegend,
+  TrendPickFrame,
+} from "../common/TrendLegend.jsx";
 
 const PAD = { l: 34, r: 62, t: 16 };
 const PLOT_H = 124;
 const AXIS_H = 30;
 const ROW_H = 15;
-// 線の色は公式の艇の色。白（1号艇）と黒（2号艇）は灰の縁を下に敷き、ライトでもダークでも見えるようにする
-// （BOAT_LINE_COLORS の 1＝薄い灰・2＝文字色は、ダークで2号艇が白く1号艇と見分けられなかった。ファン評価 12/01 P1）
-const LINE_OF = { ...BOAT_LINE_COLORS, 1: "#ffffff", 2: "#000000" };
-const HALO = "#9ca3af";
 
 // 座標の幅を図の枠の実際の幅にする（カードは PC でも約300px。基本情報タブの useChartWidth は 343 より狭い枠で縮めるので、文字が9px を切った）
 function useFrameWidth() {
@@ -47,84 +48,58 @@ function useFrameWidth() {
   return [ref, w];
 }
 
-// 艇番の色の小さな札
-function Badge({ x, y, boat }) {
-  const c = BOAT_COLORS[boat];
-  return (
-    <g>
-      <rect
-        x={x - 6}
-        y={y - 9.5}
-        width="12"
-        height="12"
-        rx="2"
-        fill={c.bg}
-        stroke="var(--border-hairline)"
-      />
-      <text
-        x={x}
-        y={y}
-        className="rcpl-badge"
-        textAnchor="middle"
-        fill={c.text}
-      >
-        {boat}
-      </text>
-    </g>
-  );
-}
-
+// 線と点。艇ごとに横へ少しずらす（同じ値の点が重なった。ファン評価 12/01）
 function Line({ l, metric, x, y }) {
   const xb = (i) => x(i) + nudgeOf(l.boat);
+  const dots = l.cols.flatMap((c, i) =>
+    c?.[metric] == null ? [] : [[xb(i), y(c[metric])]],
+  );
   return (
-    <g data-boat={l.boat} className="rcpl-line">
-      {periodLineSegments(l.cols, metric, xb, y).map((pts) => (
-        <g key={pts[0]}>
-          {l.boat <= 2 && (
-            <polyline
-              className="rcpl-halo"
-              points={pts.join(" ")}
-              fill="none"
-              stroke={HALO}
-              strokeWidth="3.4"
-            />
-          )}
-          <polyline
-            points={pts.join(" ")}
-            fill="none"
-            stroke={LINE_OF[l.boat]}
-            strokeWidth="1.8"
-          />
-        </g>
-      ))}
-      {l.cols.map((c, i) =>
-        c?.[metric] == null ? null : (
-          <circle
-            key={i}
-            cx={xb(i)}
-            cy={y(c[metric])}
-            r="2.6"
-            fill={LINE_OF[l.boat]}
-            stroke={l.boat <= 2 ? HALO : "none"}
-          />
-        ),
-      )}
-    </g>
+    <TrendSeries
+      boat={l.boat}
+      segments={periodLineSegments(l.cols, metric, xb, y)}
+      dots={dots}
+    />
   );
 }
 
-function GradeRows({ lines, x, top }) {
+// 級の表。列は線の点と同じ横の位置。前の期から変わった級は○で囲み（太字は差が小さく見分けにくかった。オーナー 12/01）、
+// 押した期の列は地の色を付けて図とつなげる。読み方は見出しの「?」へ
+function GradeRows({ lines, x, top, pickI }) {
   const { t } = useTranslation();
   return (
     <g>
-      <text x={4} y={top - 2} className="rcpl-tick">
-        {t("raceCard.periodLines.gradeRow")}
+      <text x={4} y={top - 2} className="tl-tick">
+        {t("raceCard.periodLines.gradeHead")}
       </text>
+      {pickI != null && (
+        <rect
+          x={x(pickI) - 15}
+          y={top}
+          width="30"
+          height={ROW_H * lines.length}
+          rx="4"
+          className="rcpl-grade-col"
+        />
+      )}
       {lines.map((l, r) => {
         const yy = top + ROW_H * r + 11;
         return (
           <g key={l.boat} data-grade-boat={l.boat}>
-            <Badge x={PAD.l - 14} y={yy + 0.5} boat={l.boat} />
+            <TrendBadge x={PAD.l - 14} y={yy - 3.5} boat={l.boat} />
+            {l.cols.map((c, i) =>
+              gradeChangedAt(l.cols, i) ? (
+                <rect
+                  key={`ring${i}`}
+                  x={x(i) - 12}
+                  y={yy - 10}
+                  width="24"
+                  height="13"
+                  rx="6.5"
+                  className="rcpl-grade-ring"
+                />
+              ) : null,
+            )}
             {l.cols.map((c, i) => (
               <text
                 key={i}
@@ -143,50 +118,11 @@ function GradeRows({ lines, x, top }) {
   );
 }
 
-function Chart({ lines, periods, metric }) {
+// 横軸の期の札（成績を取った期間）。10px のまま（11px だと 300px の枠で隣の期の札とつながった）
+function PeriodAxis({ periods, x, base }) {
   const { t } = useTranslation();
-  const [ref, W] = useFrameWidth();
-  const x = (i) => PAD.l + ((W - PAD.l - PAD.r) * (i + 0.5)) / periods.length;
-  const { y, ticks } = periodLineScale(lines, metric, PAD.t, PLOT_H);
-  const base = PAD.t + PLOT_H;
-  const gradeTop = base + AXIS_H + 14;
   return (
-    <svg
-      ref={ref}
-      className="rcpl-svg"
-      viewBox={`0 0 ${W} ${gradeTop + ROW_H * lines.length + 4}`}
-      role="img"
-      aria-label={t(`raceCard.periodLines.${metric}`)}
-    >
-      {ticks.map((g) => (
-        <g key={g}>
-          <line
-            x1={PAD.l}
-            x2={W - PAD.r + 4}
-            y1={y(g)}
-            y2={y(g)}
-            className="rcpl-grid"
-          />
-          <text
-            x={PAD.l - 4}
-            y={y(g) + 3}
-            className="rcpl-tick"
-            textAnchor="end"
-          >
-            {g.toFixed(metric === "avgSt" ? 2 : 0)}
-          </text>
-        </g>
-      ))}
-      {metric === "avgSt" && (
-        <text
-          x={PAD.l - 4}
-          y={PAD.t - 2}
-          className="rcpl-tick"
-          textAnchor="end"
-        >
-          {t("raceCard.periodLines.faster")}
-        </text>
-      )}
+    <g>
       {periods.map((p, i) => {
         const { from, to, month } = stepLabelParts(p);
         return (
@@ -205,26 +141,102 @@ function Chart({ lines, periods, metric }) {
           </text>
         );
       })}
-      {lines.map((l) => (
-        <Line key={l.boat} l={l} metric={metric} x={x} y={y} />
-      ))}
-      {periodLineEnds(lines, metric, x, y).map((e) => (
-        <g key={e.boat} className="rcpl-end">
+    </g>
+  );
+}
+
+function Chart({ lines, periods, metric }) {
+  const { t } = useTranslation();
+  const [ref, W] = useFrameWidth();
+  const x = (i) => PAD.l + ((W - PAD.l - PAD.r) * (i + 0.5)) / periods.length;
+  const { y, ticks } = periodLineScale(lines, metric, PAD.t, PLOT_H);
+  const base = PAD.t + PLOT_H;
+  const gradeTop = base + AXIS_H + 14;
+  const xs = periods.map((_, i) => x(i));
+  const digits = PERIOD_LINE_METRICS[metric].digits;
+  const ends = lines.flatMap((l) => {
+    const i = l.cols.findLastIndex((c) => c?.[metric] != null);
+    if (i < 0) return [];
+    const v = l.cols[i][metric];
+    return [
+      {
+        boat: l.boat,
+        px: x(i) + nudgeOf(l.boat),
+        y: y(v),
+        value: v.toFixed(digits),
+      },
+    ];
+  });
+  const rowOf = (k) => {
+    const { from, to, month } = stepLabelParts(periods[k]);
+    return {
+      label: `${t("basicInfo.trend.stepFrom", { from })}${month === null ? to : t("basicInfo.trend.stepMonth", { month })} ${t("raceCard.periodLines.pickLabel", { metric: t(`raceCard.periodLines.${metric}`) })}`,
+      items: lines.map((l) => ({
+        boat: l.boat,
+        value: `${l.cols[k]?.grade ?? "—"} ${l.cols[k]?.[metric]?.toFixed(digits) ?? "—"}`,
+      })),
+    };
+  };
+  const plot = (pickI) => (
+    <svg
+      ref={ref}
+      className="rcpl-svg"
+      viewBox={`0 0 ${W} ${gradeTop + ROW_H * lines.length + 4}`}
+      role="img"
+      aria-label={t(`raceCard.periodLines.${metric}`)}
+    >
+      {ticks.map((g) => (
+        <g key={g}>
           <line
-            x1={e.px + 3}
-            y1={e.py}
-            x2={W - PAD.r + 10}
-            y2={e.yy}
-            className="rcpl-leader"
+            x1={PAD.l}
+            x2={W - PAD.r + 4}
+            y1={y(g)}
+            y2={y(g)}
+            className="rcpl-grid"
           />
-          <Badge x={W - PAD.r + 18} y={e.yy + 3.5} boat={e.boat} />
-          <text x={W - PAD.r + 28} y={e.yy + 3.5} className="rcpl-end-value">
-            {e.v.toFixed(PERIOD_LINE_METRICS[metric].digits)}
+          <text x={PAD.l - 4} y={y(g) + 3} className="tl-tick" textAnchor="end">
+            {g.toFixed(metric === "avgSt" ? 2 : 0)}
           </text>
         </g>
       ))}
-      <GradeRows lines={lines} x={x} top={gradeTop} />
+      {metric === "avgSt" && (
+        <text x={PAD.l - 4} y={PAD.t - 2} className="tl-tick" textAnchor="end">
+          {t("raceCard.periodLines.faster")}
+        </text>
+      )}
+      <PeriodAxis periods={periods} x={x} base={base} />
+      {lines.map((l) => (
+        <Line key={l.boat} l={l} metric={metric} x={x} y={y} />
+      ))}
+      {pickI != null && (
+        <line
+          x1={x(pickI)}
+          x2={x(pickI)}
+          y1={PAD.t - 6}
+          y2={base}
+          className="tl-pick-line"
+        />
+      )}
+      <EndLegend
+        items={ends}
+        x0={W - PAD.r + 18}
+        top={PAD.t}
+        bottom={base}
+        valueClassName="rcpl-end-value"
+      />
+      <GradeRows lines={lines} x={x} top={gradeTop} pickI={pickI} />
     </svg>
+  );
+  return (
+    <TrendPickFrame
+      xs={xs}
+      width={W}
+      resetKey={metric}
+      ariaLabel={t(`raceCard.periodLines.${metric}`)}
+      rowOf={rowOf}
+    >
+      {plot}
+    </TrendPickFrame>
   );
 }
 
@@ -278,7 +290,7 @@ export default function RaceCardPeriodLines({ players, raceDate }) {
       )}
     >
       <div className="rcpl-head">
-        {/* 読み方（左が古い・横の札・記録なし・級の太字）は見出しの「?」へ（オーナー 2026-12-01「注釈は「?」へ」） */}
+        {/* 読み方（左が古い・横の札・記録なし・級の○）は見出しの「?」へ（オーナー 2026-12-01「注釈は「?」へ」） */}
         <h4 className="rcpl-title">
           {t(
             metric === "avgSt"
@@ -287,7 +299,9 @@ export default function RaceCardPeriodLines({ players, raceDate }) {
           )}
           <TermHintButton
             termKey={
-              metric === "avgSt" ? "periodLinesSt" : "periodLinesWinRate"
+              metric === "avgSt"
+                ? "periodLinesStGrade"
+                : "periodLinesWinRateGrade"
             }
           />
         </h4>
