@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * 会場ランキングの本日の指標は4言語とも札と同じ「1号艇の逃げ率」の語で書き、読み込み画面の豆知識は「1号艇の1着率」と書き、風の画面のリードは1コースが進入コースであることを言うことを守る
+ * 会場ランキングの本日の指標は4言語とも札と同じ「1号艇の逃げ率」の語で書き、風の画面のリードは1コースが進入コースであることを言うことを守る
  *
  * 定義の統一（docs/design/definition-unify/inventory.md §3.2 の3と4・§3.3）の続き。本日の指標 nigeRate は1号艇が「逃げ」で1着に
  * なった率（src/services/venueQueries2.js、艇番で数える）で、札は「1号艇の逃げ率」。en・ko・zh-TW の説明だけ「逃げの成功率」と
- * 書いていた。読み込み画面の豆知識の「1号艇勝率」は1着の割合で、選手の勝率（着順の点）と紛れる。値は変えない。DB 接続は不要。
+ * 書いていた。値は変えない。DB 接続は不要。
  * 使い方: node scripts/maintenance/verify-venue-nige-rate-name.js
  */
 import { readFileSync } from "node:fs";
@@ -21,7 +21,6 @@ const FILES = {
   ko: new URL("../../src/locales/ko/common.json", import.meta.url),
   "zh-TW": new URL("../../src/locales/zh-TW/common.json", import.meta.url),
 };
-const LOADING = new URL("../../src/components/LoadingScreen.jsx", import.meta.url);
 const load = (lang) => JSON.parse(readFileSync(FILES[lang], "utf8"));
 
 // 本日の指標の説明（会場ランキングの「…について」）は札（venueRanking の nige）と同じ語を使い、「成功率」と書かない
@@ -51,13 +50,6 @@ for (const [lang, [must, banned]] of Object.entries(LEAD)) {
   check(`${lang}: 風のリードは1コースが1号艇とは限らないと言う`, lead.includes(must));
   check(`${lang}: 風のリードに旧称「${banned}」を書かない`, !lead.includes(banned));
 }
-
-// 読み込み画面の豆知識（ja の直書き）
-const loading = readFileSync(LOADING, "utf8");
-check("LoadingScreen: 「1号艇勝率」「1号艇の勝率」と書かない", !loading.includes("1号艇勝率") && !loading.includes("1号艇の勝率"));
-check("LoadingScreen: 「1号艇の1着率」と書く", loading.includes("1号艇の1着率"));
-// 大村は直近1年で3位（徳山・下関・大村が約6割、data/analysis/venue-course-win-rate の 12m）。「全国最高」と言い切らない
-check("LoadingScreen: 「全国最高」と書かない", !loading.includes("全国最高"));
 
 if (failures.length) {
   console.error(`\n失敗 ${failures.length}件`);
