@@ -9,12 +9,13 @@
  * 表を本物の i18next（ja の訳）と静的な会場の値で描き、「全国」の見出しの「?」を押して吹き出しの字を見る。DB 接続は不要。
  * 使い方: node scripts/maintenance/verify-venue-national-hint.js
  */
-import { readFileSync } from "node:fs";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
+// 訳は JSON の import で読む（fs で src を読まない）
+import ja from "../../src/locales/ja/common.json" with { type: "json" };
 
-const ja = JSON.parse(readFileSync(new URL("../../src/locales/ja/common.json", import.meta.url), "utf8"));
+
 await i18n.use(initReactI18next).init({
   lng: "ja",
   defaultNS: "common",
