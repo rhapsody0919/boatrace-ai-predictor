@@ -15,7 +15,7 @@ import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 const H = 236;
 const PAD = { l: 34, r: 12, t: 26, b: 42 };
 // 期の札の最小の間隔（px）。2段目の「25年11月〜」が約56px
-const LABEL_GAP = 60;
+const LABEL_GAP = 70;
 
 // 「2025年後期」→「25後」
 const shortLabel = (label) =>
@@ -47,15 +47,17 @@ function stepPaths(chartData, key, x0, cw, y) {
   return { flat, rise };
 }
 
-// 最新の期（値のある最後の期）と、今の級を決めた期の段の上に値の札
-function ValueLabels({ chartData, metric, inUseIndex, x0, cw, y }) {
+// 最新の期（値のある最後の期）と、今の級を決めた期の段の上に値の札。2つが隣り合うと重なるので、
+// 今の級を決めた期の札は1段上げ、最新の期の札は図の右端で止める（375px で帯が約16px のため）
+function ValueLabels({ chartData, metric, inUseIndex, x0, cw, y, W }) {
   const last = chartData.findLastIndex((d) => d[metric.key] != null);
   const at = [...new Set([inUseIndex, last])].filter((i) => i >= 0 && chartData[i][metric.key] != null);
+  const close = inUseIndex >= 0 && last - inUseIndex === 1;
   return at.map((i) => (
     <text
       key={i}
-      x={x0(i) + cw / 2}
-      y={y(chartData[i][metric.key]) - 6}
+      x={Math.min(x0(i) + cw / 2, W - PAD.r - 16)}
+      y={y(chartData[i][metric.key]) - 6 - (close && i === inUseIndex ? 14 : 0)}
       className="rps-latest-value"
       textAnchor="middle"
     >
@@ -63,6 +65,9 @@ function ValueLabels({ chartData, metric, inUseIndex, x0, cw, y }) {
     </text>
   ));
 }
+
+// 札の x（端の札が図の外に切れないよう、文字の半分の幅だけ内へ寄せる）
+const tickX = (x, half, W) => Math.min(Math.max(x, PAD.l + half), W - PAD.r - half);
 
 // 公式が今日使っている級を決めた期の点線の枠（初心者向けの言い方。期の呼び名は札と吹き出しにある）
 function InUseFrame({ i, x0, cw, W }) {
@@ -148,7 +153,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
         <InUseFrame i={inUseIndex} x0={x0} cw={cw} W={W} />
         <path className="rps-rise" d={rise} fill="none" />
         <path className="rps-step" d={flat} fill="none" />
-        <ValueLabels chartData={chartData} metric={metric} inUseIndex={inUseIndex} x0={x0} cw={cw} y={y} />
+        <ValueLabels chartData={chartData} metric={metric} inUseIndex={inUseIndex} x0={x0} cw={cw} y={y} W={W} />
         {chartData.map((d, i) =>
           labeled(i) ? (
             <text
@@ -165,7 +170,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
         )}
         {chartData.map((d, i) =>
           labeled(i) ? (
-            <text key={`f${d.label}`} x={x0(i) + cw / 2} y={H - PAD.b + 31} className="trc-tick rps-from" textAnchor="middle" fontSize={10}>
+            <text key={`f${d.label}`} x={tickX(x0(i) + cw / 2, 26, W)} y={H - PAD.b + 31} className="trc-tick rps-from" textAnchor="middle" fontSize={10}>
               {d.from}
             </text>
           ) : null,
