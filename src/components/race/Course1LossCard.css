@@ -6,5 +6,4 @@
 .course1-loss-row:last-child { border-bottom: 0; }
 .course1-loss-row dt, .course1-loss-row dd { margin: 0; }
 .course1-loss-row dd small { margin-left: 2px; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
-.course1-loss-notes { margin-top: var(--spacing-2, 0.5rem); font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
-.course1-loss-notes p { margin: 0 0 var(--spacing-1, 0.25rem); overflow-wrap: anywhere; }
+.course1-loss-period { margin: 0 0 var(--spacing-2, 0.5rem); font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); overflow-wrap: anywhere; }

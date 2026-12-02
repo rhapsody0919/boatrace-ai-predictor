@@ -51,17 +51,20 @@ test("1コース34走: まくられ・差されを件数と割合で出し、逃
   await stubNigeSimulation(page);
   const card = await open(page);
   await expect(card).toContainText("1号艇の1コースでの まくられ・差され");
-  for (const value of [
-    "34走中5走",
-    "15%",
-    "34走中4走",
-    "12%",
-    "2026/01/05〜2026/02/07",
-  ]) {
+  for (const value of ["34走中5走", "15%", "34走中4走", "12%"]) {
     await expect(card).toContainText(value);
   }
   await expect(card.locator("[translate=no]")).toBeVisible();
-  await expect(card).toContainText("※割合の分母は1コースで走った全ての走です");
+  // 画面は「上の表とは期間が違う」の1行だけ。日付の範囲と分母の注意は見出しの「?」の中（plan.md §14 案B、G1 束13）
+  await expect(card).toContainText("上の表（直近3期・公式）とは期間が違い、一致しません");
+  await expect(card).not.toContainText("2026/01/05〜2026/02/07");
+  await expect(card).not.toContainText("※割合の分母");
+  const hint = card.locator("h3 .term-hint__button");
+  await hint.click();
+  const popover = page.locator(".term-hint__popover");
+  await expect(popover).toContainText("2026/01/05〜2026/02/07");
+  await expect(popover).toContainText("割合の分母は1コースで走った全ての走です");
+  await hint.click();
   // 直後の兄弟が「1コースが逃げたとき」のカード。逃げのカードは取得（上の stub）の後に非同期で出るので、出るまで待つ
   // （BOA-1491: 待たずに読むと取得の応答の前に兄弟を見て落ちた）
   await expect(card.locator("xpath=following-sibling::*[1]")).toHaveClass(
@@ -70,7 +73,11 @@ test("1コース34走: まくられ・差されを件数と割合で出し、逃
   // 6艇の表の期間を切り替えても値は変わらない
   await page.locator(".six-boat-course button", { hasText: /^当地$/ }).click();
   await expect(card).toContainText("34走中5走");
-  await expect(card).toContainText("2026/01/05〜2026/02/07");
+  await card.locator("h3 .term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText(
+    "2026/01/05〜2026/02/07",
+  );
+  await card.locator("h3 .term-hint__button").click();
   // 注記の「上の表」は選んだ期間に合わせる（/code-review の指摘の再現）
   await expect(card).toContainText("この会場だけの成績");
   await expect(card).not.toContainText("上の表は直近3期（公式）");
@@ -79,13 +86,13 @@ test("1コース34走: まくられ・差されを件数と割合で出し、逃
   ).toBeLessThanOrEqual(375);
 });
 
-test("1コース18走: 件数だけで割合を出さない", async ({ page }) => {
+// 30走未満も率と走数を出す（plan.md §14、G1 束13。以前は件数だけで割合を隠していた）
+test("1コース18走: 30走未満も件数と割合を出す", async ({ page }) => {
   await stubRacerScopedRuns(page, runs({ wins: 15, makurare: 2, sashi: 1 }));
   const card = await open(page);
-  await expect(card).toContainText("18走中2走");
-  await expect(card).toContainText("18走中1走");
-  await expect(card).toContainText("30走未満のため割合は出しません");
-  await expect(card).not.toContainText("%");
+  await expect(card).toContainText("18走中2走（11%）");
+  await expect(card).toContainText("18走中1走（6%）");
+  await expect(card).not.toContainText("割合は出しません");
 });
 
 test("1コース0走: 走が無いことの1文だけ", async ({ page }) => {
@@ -94,6 +101,7 @@ test("1コース0走: 走が無いことの1文だけ", async ({ page }) => {
   await expect(card).toContainText("進入1コースで走った走はありません");
   await expect(card).not.toContainText("走中");
   await expect(card).not.toContainText("※割合の分母");
+  await expect(card.locator(".term-hint__button")).toHaveCount(0);
 });
 
 test("取得失敗は alert を出し、0走の文に倒さない", async ({ page }) => {
