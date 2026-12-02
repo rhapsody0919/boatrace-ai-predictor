@@ -97,8 +97,8 @@ check("4. 今の期: buildRacerSummary の集計期間（日本語）と終わ�
   assert.equal(s.rangeJa, "2025年11月〜2026年4月");
   assert.equal(s.fromLabel, "2026年7月");
   assert.equal(s.untilLabel, "2026年12月");
-  assert.deepEqual(periodNameOf("2026-12-02"), { label: "2026年後期", fromLabel: "2026年7月", untilLabel: "2026年12月" });
-  assert.deepEqual(periodNameOf("2027-03-01"), { label: "2027年前期", fromLabel: "2027年1月", untilLabel: "2027年6月" });
+  assert.deepEqual(periodNameOf("2026-12-02"), { label: "2026年後期", rangeJa: "2025年11月〜2026年4月", fromLabel: "2026年7月", untilLabel: "2026年12月" });
+  assert.deepEqual(periodNameOf("2027-03-01"), { label: "2027年前期", rangeJa: "2026年5月〜2026年10月", fromLabel: "2027年1月", untilLabel: "2027年6月" });
   assert.equal(periodNameOf("12/02"), null);
   assert.equal(periodNameOf(undefined), null);
 });
