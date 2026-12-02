@@ -41,11 +41,7 @@ import RaceStConsiderationCardFolds from "./RaceStConsiderationCardFolds";
 import "./RaceStConsiderationCard.css";
 
 /** 差の段の語の鍵（行見出しの「高いほど良い・多いほど良い・低いほど良い」と同じ字）。[平均より上, 平均より下] */
-const DIFF_WORDS = {
-  stable: ["High", "Low"],
-  late: ["High", "Low"],
-  breakout: ["More", "Less"],
-};
+const DIFF_WORDS = { stable: ["High", "Low"], late: ["High", "Low"], breakout: ["More", "Less"] };
 
 /**
  * 差の段の文と読み上げ。ja は「32.9高」「1.6低」「0.6多」「0.2少」（数字＋行見出しと同じ字）、ほかの言語は +/− の符号。
@@ -56,21 +52,14 @@ function diffView(t, diff, kind) {
   const n = Math.abs(diff).toFixed(1);
   if (Number(n) === 0) return { text: n, label: undefined };
   const word = DIFF_WORDS[kind][diff > 0 ? 0 : 1];
-  return {
-    text: t(`stConsideration.diff${word}`, { n }),
-    label: t(`stConsideration.diffAria${word}`, { n }),
-  };
+  return { text: t(`stConsideration.diff${word}`, { n }), label: t(`stConsideration.diffAria${word}`, { n }) };
 }
 
 /** 差の段の1つ。読み上げは「平均より18.6低い」のように全部書く（見た目の「18.6低」だけだと何と比べた量か分からない） */
 function DiffSpan({ view, isBest }) {
   return (
-    <span
-      className={`rsc-diff${isBest ? " ind-best" : ""}`}
-      style={isBest ? BEST_BADGE_STYLE : undefined}
-      role={view.label ? "img" : undefined}
-      aria-label={view.label}
-    >
+    <span className={`rsc-diff${isBest ? " ind-best" : ""}`} style={isBest ? BEST_BADGE_STYLE : undefined}
+      role={view.label ? "img" : undefined} aria-label={view.label}>
       {view.text}
     </span>
   );
