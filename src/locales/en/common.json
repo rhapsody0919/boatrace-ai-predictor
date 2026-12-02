@@ -4796,6 +4796,12 @@
       "has": "✓ Added",
       "limit": "Up to 12. Remove one to add",
       "pinsHint": "Add races to watch with \"+ Watch\" on the race page",
+      "pick": "Choose from favorites ›",
+      "back": "‹ Back to parts",
+      "noFavRacers": "Star a racer on their page to choose them here.",
+      "findRacers": "Find racers",
+      "noFavVenues": "Star a venue on its page to choose it here.",
+      "findVenues": "Go to venues",
       "group": {
         "today": "Today",
         "racers": "Favorite racers",
@@ -4809,7 +4815,9 @@
         "my_venuesToday": "Today's races at all 24 venues",
         "race_pins": "Deadline, exhibition and winner of races you watch",
         "my_favoriteRuns": "Which race and boat your favorites ride today",
-        "my_favoriteVenuesToday": "Whether your favorite venues race today"
+        "my_favoriteVenuesToday": "Whether your favorite venues race today",
+        "racer_courseStats": "Is this racer strong from this course?",
+        "venue_courseFirstRate": "Is the inside strong at this venue?"
       }
     },
     "partsOf": {
