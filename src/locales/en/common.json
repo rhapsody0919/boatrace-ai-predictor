@@ -2913,7 +2913,6 @@
   "venueTendency": {
     "title": "Venue tendency by lane",
     "note": "This is the venue's historical tendency by lane, not the racer's own record",
-    "insufficientData": "Not enough data",
     "lastUpdated": "As of {{date}} (last 90 days, updated overnight — today's results not yet included)",
     "rowTechnique": "Winning technique",
     "rowTopStart": "Top start rate",
@@ -4004,11 +4003,8 @@
   },
   "stConsideration": {
     "title": "Start timing",
-    "subtitle": "Lower figure is the gap from the average for the same course and class. Courses assume boats enter in boat-number order (may differ from the actual entry when a boat moves in)",
     "subtitleDiff": "The ± under each value is the gap from the average for the same course and class",
-    "window": "Average compared against: {{start}} to {{end}}",
     "periodLine": "Average compared against: {{start}} to {{end}}. The racer's figures use only races before this one",
-    "ownWindow": "The racer's figures count only races before this one",
     "gradeRow": "Class",
     "runsRow": "Starts",
     "stable": "Consistent",
@@ -4189,7 +4185,6 @@
     "returnRateTool": "Win and place return rates for the six racers in the selected race, from races they ran in the same boat number over the past 180 days. The return rate shows total payouts as a percentage of the amount staked, assuming 100 yen on every race. Above 100% means payouts exceeded the stake. With few starts, a single hit moves the value a lot. These are past results and do not guarantee future outcomes.",
     "turnPrediction": "AI prediction of which boat is likely to win, and with which winning technique (Nige = escape, Sashi = inside pass, Makuri = outside sweep…), shown as the top patterns with probabilities. The technique is mostly decided at the first mark (1st turn)",
     "inKuzureIndex": "How likely Boat 1 (the inside course) is to lose, on a 0–100 scale compared with races at the same venue over the past 90 days (0 = most solid, 100 = most likely to be upset)",
-    "venueTendency": "Past tendencies at this venue by boat number (course), such as winning techniques and win rates",
     "venueTendencyBase": "Past tendencies at this venue by boat number (course), such as winning techniques and win rates. \"of N\" is the base (for winning technique, the races this lane won; for losing technique, the races this lane lost; for top start and exhibition conversion, the boats that ran or that were fastest in the exhibition), and the count below is the top technique's own count. Techniques tied for first are all listed. Values whose base is under 30 are shown in grey (they swing easily by chance)",
     "venueTendencyTechnique": "The winning techniques (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.) this boat number has used when it won",
     "venueTendencyTopStart": "How often this boat number made the fastest start (top start)",
