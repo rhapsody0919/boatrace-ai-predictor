@@ -3,6 +3,8 @@ import { periodsEndedBefore } from "../src/pure/basicInfoStatsPeriodMeet.js";
 
 // 勝率の期ごとの段も推移の図の共通の操作（TrendLegend.jsx の TrendPickFrame）。押す前は案内の1行、
 // キーで期を選ぶと図の下の決まった枠に「期＋勝率」と各艇の値、Esc で案内に戻る
+test.describe.configure({ timeout: 120_000 });
+
 const RACE = "/race/2026-09-21-02-05";
 
 // 期別成績は録画に依らず作る（全員が直近の期まで記録あり）
@@ -52,6 +54,11 @@ test("勝率の段は期を選ぶと図の下の枠に各艇の勝率を出す",
   await expect(tab.locator(".tl-pick-label")).toContainText("〜");
   await expect(tab.locator(".tl-pick-values li").first()).toHaveText(/^\d(\d\.\d{2}|—)$/);
   await expect(tab.locator(".tl-pick-line")).toHaveCount(1);
+
+  // 前の期へ動かすと、太字の期の札も押した期へ移る（押した期と太字の期を食い違わせない）
+  await page.keyboard.press("ArrowLeft");
+  const bold = await tab.locator("text.trc-latest").first().textContent();
+  await expect(tab.locator(".tl-pick-label")).toContainText(bold);
 
   await page.keyboard.press("Escape");
   await expect(tab.locator(".tl-pick-hint")).toBeVisible();

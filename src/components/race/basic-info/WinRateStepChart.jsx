@@ -111,7 +111,8 @@ function EndLabels({ stepsByBoat, selected, xEndOf, y, W }) {
 }
 
 // 期の札（算出期間の2行）と、選んだ艇の走数の行
-function PeriodAxis({ periods, sel, selected, x0, cw }) {
+// 太字の期は押した期（押す前は最新の期）。押した期と太字の期を食い違わせない（ファン評価 12/02 P2）
+function PeriodAxis({ periods, sel, selected, x0, cw, at }) {
   const { t } = useTranslation();
   const base = H - PAD.b;
   return (
@@ -119,7 +120,7 @@ function PeriodAxis({ periods, sel, selected, x0, cw }) {
       {periods.map((p, i) => {
         const { from, to, month } = stepLabelParts(p);
         const cx = x0(i) + cw / 2;
-        const cls = `trc-tick${i === periods.length - 1 ? " trc-latest" : ""}`;
+        const cls = `trc-tick${i === at ? " trc-latest" : ""}`;
         const s = sel[i];
         return (
           <g key={p.calcFrom}>
@@ -201,6 +202,7 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
         selected={selected}
         x0={x0}
         cw={cw}
+        at={pickI ?? periods.length - 1}
       />
       {order.map((boat) => (
         <Steps
@@ -222,13 +224,16 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
           className="tl-pick-line"
         />
       )}
-      <EndLabels
-        stepsByBoat={stepsByBoat}
-        selected={selected}
-        xEndOf={(i) => x0(i + 1)}
-        y={y}
-        W={W}
-      />
+      {/* 右端は最新の期の値。押している間は薄くし、押した期の値は下の枠で読む */}
+      <g opacity={pickI != null ? 0.35 : 1}>
+        <EndLabels
+          stepsByBoat={stepsByBoat}
+          selected={selected}
+          xEndOf={(i) => x0(i + 1)}
+          y={y}
+          W={W}
+        />
+      </g>
     </svg>
   );
   return (
