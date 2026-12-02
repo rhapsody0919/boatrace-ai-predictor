@@ -4324,7 +4324,7 @@
     },
     "entryCourse": {
       "title": "What is Entry course?",
-      "text": "The course a boat actually took before the start (course 1 is the innermost). It can differ from the boat number, e.g. with maezuke"
+      "text": "The course a boat actually took in the race itself (course 1 is the innermost). It can differ from the boat number, e.g. with maezuke"
     },
     "nige": {
       "title": "What is Nige (Escape)?",
