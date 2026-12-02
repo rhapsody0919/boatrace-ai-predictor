@@ -10,43 +10,38 @@
  */
 import { readFileSync } from "node:fs";
 
-const failures = [];
-const check = (label, ok) => {
-  console.log(`${ok ? "OK  " : "FAIL"} ${label}`);
-  if (!ok) failures.push(label);
+// 言語ごと: 訳のファイル（固定の文字列。guard-weakening が読み先を見つけられるように）・旧称・新しい名前
+const LANGS = [
+  ["ja", new URL("../../src/locales/ja/common.json", import.meta.url), "枠番勝率", "枠番1着率"],
+  ["en", new URL("../../src/locales/en/common.json", import.meta.url), "Lane win rate", "Lane 1st-place rate"],
+  ["ko", new URL("../../src/locales/ko/common.json", import.meta.url), "번호 승률", "번호 1착률"],
+  ["zh-TW", new URL("../../src/locales/zh-TW/common.json", import.meta.url), "艇號勝率", "艇號第1名率"],
+];
+
+const bad = [];
+const expect = (ok, label) => {
+  console.log(ok ? `OK   ${label}` : `FAIL ${label}`);
+  if (!ok) bad.push(label);
 };
 
-// 読み先は固定の文字列で書く（guard-weakening が読み先を見つけられるように）
-const FILES = {
-  ja: new URL("../../src/locales/ja/common.json", import.meta.url),
-  en: new URL("../../src/locales/en/common.json", import.meta.url),
-  ko: new URL("../../src/locales/ko/common.json", import.meta.url),
-  "zh-TW": new URL("../../src/locales/zh-TW/common.json", import.meta.url),
-};
-const OLD = { ja: "枠番勝率", en: "Lane win rate", ko: "번호 승률", "zh-TW": "艇號勝率" };
-const NAME = { ja: "枠番1着率", en: "Lane 1st-place rate", ko: "번호 1착률", "zh-TW": "艇號第1名率" };
-
-for (const [lang, file] of Object.entries(FILES)) {
+let ja = null;
+for (const [lang, file, oldName, name] of LANGS) {
   const raw = readFileSync(file, "utf8");
   const c = JSON.parse(raw);
+  if (lang === "ja") ja = c;
   // en の「per-lane win rate」は別の機能（会場×グレードの艇番別）の言葉なので除く
-  const oldRe = new RegExp(`(?<!per-)${OLD[lang]}`, "i");
-  check(`${lang}: ファイル全体に旧称「${OLD[lang]}」が無い（大文字・小文字を問わず）`, !oldRe.test(raw));
-  check(`${lang}: 列の名前は「${NAME[lang]}」`, c.table?.wakuWinRate === NAME[lang]);
-  check(`${lang}: 行の名前は「${NAME[lang]}」で始まる`, (c.dataTable?.rowCourseRate ?? "").startsWith(NAME[lang]));
+  expect(!new RegExp(`(?<!per-)${oldName}`, "i").test(raw), `${lang}: ファイル全体に旧称「${oldName}」が無い（大文字・小文字を問わず）`);
+  expect(c.table?.wakuWinRate === name, `${lang}: 列の名前は「${name}」`);
+  expect((c.dataTable?.rowCourseRate ?? "").startsWith(name), `${lang}: 行の名前は「${name}」で始まる`);
+  // 分析ツールの注記は内部の名前（racerStats）を出さない（ファン評価 #4072 の P2）
+  expect(!(c.analysis?.raceCard?.note ?? "").includes("racerStats"), `${lang}: 分析ツールの注記に内部の名前「racerStats」を出さない`);
 }
-const ja = JSON.parse(readFileSync(FILES.ja, "utf8"));
-check("ja: 行の名前は「枠番1着率（直近1年）」", ja.dataTable.rowCourseRate === "枠番1着率（直近1年）");
-check("ja: 「?」は1着率で、1着数/出走数と書く", ja.termHints.courseRate.includes("1着率（1着数/出走数）"));
-// 分析ツールの注記は期間（直近1年）を書き、内部の名前（racerStats）を出さない（ファン評価 #4072 の P2）
-for (const [lang, file] of Object.entries(FILES)) {
-  const note = JSON.parse(readFileSync(file, "utf8")).analysis?.raceCard?.note ?? "";
-  check(`${lang}: 分析ツールの注記に内部の名前「racerStats」を出さない`, !note.includes("racerStats"));
-}
-check("ja: 分析ツールの注記は「直近1年」と書く", ja.analysis.raceCard.note.includes("直近1年"));
+expect(ja.dataTable.rowCourseRate === "枠番1着率（直近1年）", "ja: 行の名前は「枠番1着率（直近1年）」");
+expect(ja.termHints.courseRate.includes("1着率（1着数/出走数）"), "ja: 「?」は1着率で、1着数/出走数と書く");
+expect(ja.analysis.raceCard.note.includes("直近1年"), "ja: 分析ツールの注記は「直近1年」と書く");
 
-if (failures.length) {
-  console.error(`\n失敗 ${failures.length}件`);
+if (bad.length) {
+  console.error(`\n失敗 ${bad.length}件`);
   process.exit(1);
 }
 console.log("\n全ての検証に成功しました");
