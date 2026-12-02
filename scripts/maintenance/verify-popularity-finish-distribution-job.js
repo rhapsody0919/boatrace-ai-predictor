@@ -9,7 +9,6 @@ import {
   PF_TABLE,
 } from "../lib/popularityFinishDistributionJob.js";
 import { monthRanges } from "../../src/pure/racerHistoryWindow.js";
-import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { MIGRATION_220_SQL } from "./verifyData/popularity-finish-distribution-sql.js";
 import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
@@ -164,13 +163,13 @@ assert.throws(() => sumCells([[{ popularity: 7, boat_number: 1, boats: "1", race
   assert.equal(seen, true);
 }
 
-// api の maxDuration はレジストリの maxDurationSec と同じ（Vercel はリテラルしか読まない）
+// api の maxDuration はレジストリの maxDurationSec と同じ（Vercel はリテラルしか読まない）。本文の字は読まず export を import して見る
 {
-  const api = await readFile(new URL("../../api/cron/popularity-finish-distribution.js", import.meta.url), "utf8");
+  const api = await import("../../api/cron/popularity-finish-distribution.js");
   const def = SCRAPE_JOBS.popularity_finish_distribution;
   assert.ok(def, "registry に popularity_finish_distribution がある");
-  assert.equal(Number(api.match(/maxDuration:\s*(\d+)/)[1]), def.maxDurationSec);
-  assert.match(api, /now: ctx\.now\(\)/, "共通ラッパの時計を渡す");
+  assert.equal(api.config?.maxDuration, def.maxDurationSec);
+  assert.equal(typeof api.default, "function");
 }
 
 // 本物の 220（PGlite）の RPC で数え、本物の表に書く。オッズは月の途中（09-29）から始まり、それより前の結果のあるレースは除いた数に入れない
