@@ -115,7 +115,7 @@ test("A1（4320）: 最初の画面に級・勝率・2連率と期の名前、�
   const current = page.getByTestId("racer-summary-current");
   await expect(current).toContainText("今の級");
   await expect(current).toContainText("2026年12月まで");
-  await expect(current).toContainText("← 2025年11月〜2026年4月の成績（146走、公式の呼び名「2026年後期」）");
+  await expect(current).toContainText("← 2025年11月〜2026年4月の成績（146走、公式の呼び名「2026年後期」。F はこの期間の本数）");
   await expect(page.getByTestId("racer-summary-avg-st")).toHaveText("0.15");
   // 次の期の行が無い選手では枠2を出さない
   await expect(page.getByTestId("racer-summary-next")).toHaveCount(0);
@@ -249,7 +249,7 @@ test("次の期の行があれば枠2に級・値・期間を出し、枠1だけ
   await expect(page.getByTestId("racer-summary-next-top2-rate")).toHaveText("22.9%");
   await expect(page.getByTestId("racer-summary-next-avg-st")).toHaveText("0.18");
   await expect(page.getByTestId("racer-summary-next-f")).toHaveText("1");
-  await expect(next).toContainText("← 2026年5月〜10月の成績（96走、「2027年前期」）");
+  await expect(next).toContainText("← 2026年5月〜2026年10月の成績（96走、「2027年前期」。F はこの期間の本数）");
   // 枠1は今日の期のまま（次の期の値で上書きしない）
   await expect(page.getByTestId("racer-summary-win-rate")).toHaveText("5.32");
   const border = (loc) => loc.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth));
@@ -268,7 +268,7 @@ test("次の期の行の出走が0なら枠2を出さない", async ({ page }) =
 });
 
 // 新人・長期休みで今日の期の行が無い（ファン評価 #4078 の P2: 頭が空で壊れて見えた）。理由を一言、級は選手の今の級、次の期は出せるなら出す
-test("今日の期に出走が無い選手は「公式の2026年後期は出走なし」と書き、枠2は出す", async ({ page }) => {
+test("今日の期に出走が無い選手は、その期の月の範囲と呼び名で「出走なし」と書き、枠2は出す", async ({ page }) => {
   STUBS[3941] = [
     period(3941, 2026, 2, { starts: 0, win_rate: null, top2_rate: null }),
     period(3941, 2027, 1, { grade: "B2", win_rate: 2.5, top2_rate: 10, starts: 12 }),
@@ -276,7 +276,7 @@ test("今日の期に出走が無い選手は「公式の2026年後期は出走�
   await stubPeriods(page, 3941);
   await page.goto("/racer/3941");
   const current = page.getByTestId("racer-summary-current");
-  await expect(page.getByTestId("racer-summary-current-empty")).toHaveText("公式の2026年後期は出走なし");
+  await expect(page.getByTestId("racer-summary-current-empty")).toHaveText("2025年11月〜2026年4月（公式の呼び名「2026年後期」）は出走なし");
   await expect(current).toContainText("今の級");
   await expect(current).toContainText("2026年12月まで");
   await expect(page.getByTestId("racer-summary-win-rate")).toHaveCount(0);
@@ -293,7 +293,7 @@ test("「級はいつ決まる？」は既定で閉じ、開くと前期・後�
   await expect(how).toContainText("半年ごとに見直されます。半年分の成績で決まり、2か月後から半年間使われます");
   await expect(how.locator("li")).toHaveText([
     "5月〜10月の成績 → 前期の級（翌年1月〜6月）",
-    "11月〜翌年4月の成績 → 後期の級（翌年7月〜12月）",
+    "11月〜翌年4月の成績 → 後期の級（その4月と同じ年の7月〜12月。呼び名の年は級を使う年）",
   ]);
 });
 

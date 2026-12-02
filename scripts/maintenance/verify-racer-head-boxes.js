@@ -83,7 +83,7 @@ check("3. 次の期の枠の値（後藤浩 3497 の 2027年前期）", () => {
   assert.equal(next.fCount, 3);
   assert.equal(next.starts, 96);
   assert.equal(next.label, "2027年前期");
-  assert.equal(next.rangeJa, "2026年5月〜10月");
+  assert.equal(next.rangeJa, "2026年5月〜2026年10月");
   assert.equal(next.fromLabel, "2027年1月");
   assert.equal(next.untilLabel, "2027年6月");
   // F の列が全部 NULL なら null（0と書かない）
@@ -105,7 +105,7 @@ check("4. 今の期: buildRacerSummary の集計期間（日本語）と終わ�
 
 check("5. 集計期間の日本語と適用の月", () => {
   assert.equal(periodRangeJa("2025-11-01", "2026-04-30"), "2025年11月〜2026年4月");
-  assert.equal(periodRangeJa("2026-05-01", "2026-10-31"), "2026年5月〜10月");
+  assert.equal(periodRangeJa("2026-05-01", "2026-10-31"), "2026年5月〜2026年10月");
   assert.equal(periodRangeJa(null, "2026-10-31"), "");
   assert.equal(periodRangeJa("2026-05-01", undefined), "");
   assert.deepEqual(periodSpan(2027, 1), { fromLabel: "2027年1月", untilLabel: "2027年6月" });

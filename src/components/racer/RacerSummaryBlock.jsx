@@ -54,7 +54,7 @@ const NEXT_IDS = {
 function Basis({ facts, nameLead = "公式の呼び名" }) {
   return (
     <p className="racer-summary__basis">
-      ← {facts.rangeJa}の成績（{facts.starts}走、{nameLead}「{facts.label}」）
+      ← {facts.rangeJa}の成績（{facts.starts}走、{nameLead}「{facts.label}」。F はこの期間の本数）
     </p>
   );
 }
@@ -77,7 +77,7 @@ function CurrentBox({ summary, grade, periodName }) {
       ) : (
         // 新人・長期休みで今日の期の行が無い・出走0。空だと壊れて見えるので理由を一言（ファン評価 #4078 の P2）
         <p className="racer-summary__basis" data-testid="racer-summary-current-empty">
-          公式の{periodName?.label}は出走なし
+          {periodName?.rangeJa}（公式の呼び名「{periodName?.label}」）は出走なし
         </p>
       )}
     </div>
@@ -105,7 +105,7 @@ function HowGradeIsDecided() {
       <p>級（A1・A2・B1・B2）は半年ごとに見直されます。半年分の成績で決まり、2か月後から半年間使われます</p>
       <ul>
         <li>5月〜10月の成績 → 前期の級（翌年1月〜6月）</li>
-        <li>11月〜翌年4月の成績 → 後期の級（翌年7月〜12月）</li>
+        <li>11月〜翌年4月の成績 → 後期の級（その4月と同じ年の7月〜12月。呼び名の年は級を使う年）</li>
       </ul>
     </details>
   );

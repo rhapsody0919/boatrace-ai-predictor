@@ -224,7 +224,7 @@ export function periodRangeJa(calcFrom, calcTo) {
   const [fy, fm] = (calcFrom ?? "").split("-").map(Number);
   const [ty, tm] = (calcTo ?? "").split("-").map(Number);
   if (!fy || !fm || !ty || !tm) return "";
-  return `${fy}年${fm}月〜${ty === fy ? "" : `${ty}年`}${tm}月`;
+  return `${fy}年${fm}月〜${ty}年${tm}月`;
 }
 
 /** 期の級が使われる最初の月と最後の月（例 (2026,2) → 2026年7月から・2026年12月まで） */
@@ -238,7 +238,7 @@ export function periodSpan(periodYear, periodNo) {
 /** 日付が使う公式の期の名前（行が無い選手でも「公式の2026年後期は出走なし」と書くため）。日付でなければ null */
 export function periodNameOf(today) {
   const p = officialPeriodOf(today);
-  return p ? { label: periodLabel(p.periodYear, p.periodNo), ...periodSpan(p.periodYear, p.periodNo) } : null;
+  return p ? { label: periodLabel(p.periodYear, p.periodNo), rangeJa: periodRangeJa(p.calcFrom, p.calcTo), ...periodSpan(p.periodYear, p.periodNo) } : null;
 }
 
 /**

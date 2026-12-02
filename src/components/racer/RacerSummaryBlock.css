@@ -45,21 +45,21 @@
   margin: 0 0 0.25rem;
   font-size: var(--font-size-base);
   color: var(--text-primary);
+  max-width: 34rem;
 }
 
 .racer-summary__box-head b {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-xl);
 }
 
-.racer-summary__box-head span {
+.racer-summary__box-head > span {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
 
 /* 375px で4つの値が1行に収まる（値の幅だけを取り、余りは間に分ける） */
 .racer-summary__stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, auto));
+  display: flex;
   justify-content: space-between;
   gap: var(--spacing-2);
   margin: 0 0 0.125rem;
