@@ -108,15 +108,14 @@ export default function RacerConditionStats({ history }) {
       <h3>
         レース条件別の成績
         {/* 期間と判定の説明は「?」へ、札で期間を残す（案B、オーナー 2026-11-30） */}
-        <span className="period-tag">2025/12〜</span>
+        <span className="period-tag">
+          2025/12〜・{overall.n}走
+        </span>
         <TermHintButton
           termKey="racerConditionStats"
           period="2025年12月以降"
         />
       </h3>
-      <p className="racer-vc-note">
-        {overall.n}走。矢印は全体との差（pt）で、差が大きいときだけ付く。30走未満は出走数だけ
-      </p>
       <div className="table-wrapper">
         <table className="racer-return-rate-table racer-cond-table">
           <thead>
