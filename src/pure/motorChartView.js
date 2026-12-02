@@ -151,7 +151,8 @@ export function computeStatColumns(breakdown) {
   };
 }
 
-// 1位だけを金で示す（同値は全部、全艇同値なら無し）。以前は2位も薄い金で示していたが、
+// 1位だけを金で示す（同値は全部、全艇同値なら無し）。優出数・優勝数の事実の最大に使う（1着率には付けない。
+// 母数（走数）が艇ごとに違う率の最大は事実の最大でない。オーナーのまとめC の承認 2026-12-02）。以前は2位も薄い金で示していたが、
 // レース詳細の色分けのルール（最良だけ金。docs/design/race-detail-ui-unify R1）にそろえた。
 // 引数は breakdown の行番号
 function rankClassFor(bestOf, highlightBestSets, values, digits) {
@@ -164,7 +165,7 @@ function rankClassFor(bestOf, highlightBestSets, values, digits) {
   return (i) => (best.has(i) ? "motor-stat-rank1" : "");
 }
 
-export function computeRankClasses(breakdown, firstPlaceRates, { bestOf }) {
+export function computeRankClasses(breakdown, { bestOf }) {
   const highlightBestSets = [];
   const finalCountRankClass = rankClassFor(
     bestOf,
@@ -178,10 +179,9 @@ export function computeRankClasses(breakdown, firstPlaceRates, { bestOf }) {
     breakdown.map((r) => r.championship_count),
     0,
   );
-  const firstPlaceRateRankClass = rankClassFor(bestOf, highlightBestSets, firstPlaceRates, 1);
   const hasHighlightedCell = highlightBestSets.some((best) => best.size > 0);
   return {
-    finalCountRankClass, championshipCountRankClass, firstPlaceRateRankClass,
+    finalCountRankClass, championshipCountRankClass,
     hasHighlightedCell,
   };
 }

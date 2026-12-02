@@ -634,6 +634,13 @@
   background-color: color-mix(in srgb, var(--text-secondary) 18%, transparent);
 }
 
+/* 見出しの2行目（入れ替え後の始まりの日）。2連率の見出しの期間と同じ書き方 */
+.motor-head-period {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+}
+
 .motor-waku-n {
   display: block;
   font-size: var(--font-size-2xs);
