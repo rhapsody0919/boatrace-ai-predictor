@@ -4,8 +4,8 @@ import { test, expect } from "./fixtures.js";
  * トップの「ボートレースのデータ分析で見られること」の節（2026-12-02、11月のコアアップデートからの回復の手1）の固定。
  *
  * - ja のトップだけに出し、言語版（/en/）には出さない（行き先が ja 専用のページ）
- * - 置き場は AI 説明の節の中、紹介文の後・「この2つで確かめる」の前
- * - 行き先は既存のページ5つ（データ分析・本日のデータ一覧・会場の欄・過去の結果・選手一覧）で、接頭辞を付けない
+ * - 置き場は AI 説明の節の中、「この2つで確かめる」のブロックの後・よくある質問の前（確かめ方の流れを切らない）
+ * - 行き先は既存のページ4つ（データ分析・本日のデータ一覧・過去の結果・選手一覧）で、接頭辞を付けない
  * - 予想・的中・回収の語と % を出さない（seo-marketer の審査 2026-12-02）
  * - 375px で横にはみ出さない
  */
@@ -13,7 +13,6 @@ import { test, expect } from "./fixtures.js";
 const EXPECTED_HREFS = [
   "/winning-technique",
   "/today",
-  "#today-venues",
   "/races",
   "/racers",
 ];
@@ -25,7 +24,7 @@ test.describe("トップのデータの入口の節", () => {
     { width: 375, height: 812 },
     { width: 1280, height: 800 },
   ]) {
-    test(`${width}px ja: 見出し・行き先5つ・置き場・禁止の語`, async ({ page }) => {
+    test(`${width}px ja: 見出し・行き先4つ・置き場・禁止の語`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await page.goto("/", { waitUntil: "domcontentloaded" });
       const guide = page.locator(".home-ai-intro .home-ai-intro__data");
@@ -43,14 +42,14 @@ test.describe("トップのデータの入口の節", () => {
         await expect(li.locator("span")).not.toHaveText("");
       }
 
-      // 紹介文の後、「この2つで確かめる」の前
+      // 「この2つで確かめる」のブロックの後、よくある質問の前
       const neighbors = await guide.evaluate((el) => ({
         prev: el.previousElementSibling?.className ?? null,
         next: el.nextElementSibling?.className ?? null,
       }));
       expect(neighbors).toEqual({
-        prev: "home-ai-intro__tools-intro",
-        next: "home-ai-intro__check",
+        prev: "home-ai-intro__check",
+        next: "home-ai-intro__faq",
       });
 
       for (const word of ["予想", "的中", "回収", "買い目", "本命", "%", "競艇"]) {

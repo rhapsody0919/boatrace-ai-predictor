@@ -81,8 +81,6 @@ function HomeAiIntro({ lastUpdated = null }) {
           : t("home.aiIntro.toolsIntroSonarOnly")}
       </p>
 
-      {i18n.resolvedLanguage === "ja" && <HomeDataGuide />}
-
       <div className="home-ai-intro__check">
         <h3>{t("home.aiIntro.checkTitle")}</h3>
         <div className="home-ai-intro__tools">
@@ -128,25 +126,35 @@ function HomeAiIntro({ lastUpdated = null }) {
         <p className="home-ai-intro__note">{t("home.aiIntro.ageNotice")}</p>
       </div>
 
-      <div className="home-ai-intro__faq">
-        <h3>{t("home.aiIntro.faqTitle")}</h3>
-        {faqItems.map(({ question, answer }) => (
-          <details key={question} className="home-ai-intro__faq-item">
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
-        ))}
-        <script type="application/ld+json">
-          {JSON.stringify(toFaqPageLd(faqItems))}
-        </script>
-      </div>
+      {i18n.resolvedLanguage === "ja" && <HomeDataGuide />}
+
+      <HomeAiIntroFaq title={t("home.aiIntro.faqTitle")} faqItems={faqItems} />
     </section>
+  );
+}
+
+// よくある質問と FAQPage の JSON-LD（画面の問いと答えの文字列からそのまま作る）
+function HomeAiIntroFaq({ title, faqItems }) {
+  return (
+    <div className="home-ai-intro__faq">
+      <h3>{title}</h3>
+      {faqItems.map(({ question, answer }) => (
+        <details key={question} className="home-ai-intro__faq-item">
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+      <script type="application/ld+json">
+        {JSON.stringify(toFaqPageLd(faqItems))}
+      </script>
+    </div>
   );
 }
 
 /**
  * 「ボートレースのデータ分析で見られること」の節（2026-12-02、コアアップデートからの回復の手1）。ja だけ。
- * 過去の実際のレースで数えたデータの深いページへの入口。文と行き先は src/pure/homeDataGuide.js（ボット向けと共有）
+ * 「この2つで確かめる」の流れを切らないよう、確かめ方のブロックの後・よくある質問の前に置く（ファン評価 2026-12-02）。
+ * 過去の実際のレースのデータの深いページへの入口。文と行き先は src/pure/homeDataGuide.js（ボット向けと共有）
  */
 function HomeDataGuide() {
   const g = HOME_DATA_GUIDE;
@@ -157,11 +165,7 @@ function HomeDataGuide() {
       <ul>
         {g.items.map((item) => (
           <li key={item.href}>
-            {item.href.startsWith("#") ? (
-              <a href={item.href}>{item.label}</a>
-            ) : (
-              <Link to={item.href}>{item.label}</Link>
-            )}
+            <Link to={item.href}>{item.label}</Link>
             <span>{item.text}</span>
           </li>
         ))}

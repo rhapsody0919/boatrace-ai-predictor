@@ -196,9 +196,9 @@
   }
 }
 
-/* 「ボートレースのデータ分析で見られること」の節（2026-12-02）。説明文と同じ幅で、行の頭にリンク、下に1行の説明 */
+/* 「ボートレースのデータ分析で見られること」の節（2026-12-02）。確かめ方のブロックと同じ幅で、行の頭にリンク、下に1行の説明 */
 .home-ai-intro__data {
-  max-width: 720px;
+  max-width: 880px;
   margin: 1.5rem auto 0;
   padding-top: 1.5rem;
   border-top: 1px solid var(--border-hairline);
