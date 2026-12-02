@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3280 |
+| 読んだファイル | 3281 |
 | 読み書きのあるファイル | 345 |
 | 表の読み手（箇所） | 1014 |
 | 表の書き手（箇所） | 209 |
@@ -2283,7 +2283,7 @@
   - `src/services/motorQueries3.js:369` select [scraped_date, venue_code]
   - `src/services/motorQueries3.js:379` select [accident_rate, championship_count, final_count, motor_number, race_count, scraped_date, stats_period_end, top2_rate, top3_rate, venue_code, win_rate]
 - 書き手（1）: 
-  - `scripts/lib/venueMotorStats/scrape.js:106` upsert [?]
+  - `scripts/lib/venueMotorStats/scrape.js:123` upsert [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
 
 ### <a id="t-venue_rules"></a>venue_rules

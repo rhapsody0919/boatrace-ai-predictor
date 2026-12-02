@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3280,
+    "sourceFiles": 3281,
     "filesWithAccess": 345,
     "tableReaders": 1014,
     "tableWriters": 209,
@@ -26444,7 +26444,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/lib/venueMotorStats/scrape.js:106",
+          "ref": "scripts/lib/venueMotorStats/scrape.js:123",
           "op": "upsert",
           "via": "client",
           "columns": [
@@ -26461,7 +26461,7 @@
         "venue_code": {
           "readers": [
             "scripts/lib/morningDigestFetch.js:120",
-            "scripts/lib/venueMotorStats/scrape.js:106",
+            "scripts/lib/venueMotorStats/scrape.js:123",
             "src/services/motorQueries3.js:369",
             "src/services/motorQueries3.js:379",
             "src/services/motorQueries3.js:55"
@@ -26472,7 +26472,7 @@
         "motor_number": {
           "readers": [
             "scripts/lib/morningDigestFetch.js:120",
-            "scripts/lib/venueMotorStats/scrape.js:106",
+            "scripts/lib/venueMotorStats/scrape.js:123",
             "src/services/motorQueries3.js:379",
             "src/services/motorQueries3.js:55"
           ],
@@ -26482,7 +26482,7 @@
         "scraped_date": {
           "readers": [
             "scripts/lib/morningDigestFetch.js:120",
-            "scripts/lib/venueMotorStats/scrape.js:106",
+            "scripts/lib/venueMotorStats/scrape.js:123",
             "src/services/motorQueries3.js:369",
             "src/services/motorQueries3.js:379",
             "src/services/motorQueries3.js:55"
@@ -30717,7 +30717,7 @@
           "scripts/lib/scrapeJobs/storeParts.js:242"
         ],
         "venue_motor_stats": [
-          "scripts/lib/venueMotorStats/scrape.js:106"
+          "scripts/lib/venueMotorStats/scrape.js:123"
         ]
       }
     }
