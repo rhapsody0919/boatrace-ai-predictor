@@ -82,6 +82,9 @@ test("冒頭の要約の公式の期別の値は「2連対率」と呼ぶ", asyn
   await page.goto("/racer/4320");
   const summary = page.getByTestId("racer-summary");
   await expect(summary).toBeVisible({ timeout: 30000 });
-  await expect(summary.locator("dt").filter({ hasText: "2連対率" })).toHaveCount(1);
+  // 頭は「今の級」と「次の期」の枠ごとに4つの値を出す（2026-12-02 オーナー決定「3つの枠」）。どの枠の札も「2連対率」で、「2連率」は無い
+  const top2 = summary.locator("dt").filter({ hasText: "2連対率" });
+  await expect(top2.first()).toBeVisible();
+  expect(await top2.count()).toBe(await summary.locator("dl").count());
   await expect(summary.locator("dt").filter({ hasText: /^2連率/ })).toHaveCount(0);
 });
