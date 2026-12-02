@@ -4723,6 +4723,19 @@
     "empty": "我的看板是空的。可以恢復初始排列。",
     "more": "詳細 →",
     "placeholder": "內容將在下一版提供",
+    "caution": {
+      "high": "易失守 {{count}}場",
+      "mid": "中等 {{count}}場",
+      "low": "穩固 {{count}}場",
+      "more": "另有{{count}}場",
+      "note": "依過去實績的比例，不保證今日的結果。"
+    },
+    "formRankingRisen": "上升的5人",
+    "zero": {
+      "upcomingDeadline": "今日截止前的比賽已結束",
+      "todayInCaution": "今日的注意度尚未提供",
+      "formRanking": "今日的勝率變化尚未提供"
+    },
     "bannerHint": "長按 ⠿ 即可移動（電腦請拖曳 ⠿）",
     "grip": "移動{{name}}",
     "resetDefaults": "恢復初始排列",

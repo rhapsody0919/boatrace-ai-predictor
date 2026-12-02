@@ -4723,6 +4723,19 @@
     "empty": "マイボードが空。最初の並びに戻せる。",
     "more": "詳しく →",
     "placeholder": "中身は次の版で出す",
+    "caution": {
+      "high": "崩れやすい {{count}}件",
+      "mid": "中くらい {{count}}件",
+      "low": "堅め {{count}}件",
+      "more": "ほか{{count}}件",
+      "note": "過去の実績の割合で、今日の結果を保証するものではありません。"
+    },
+    "formRankingRisen": "上がった5人",
+    "zero": {
+      "upcomingDeadline": "今日の締切前のレースは終わった",
+      "todayInCaution": "今日の注意度はまだ無い",
+      "formRanking": "今日の勝率の変化はまだ出ていない"
+    },
     "bannerHint": "⠿ を長押しして動かす（PC は ⠿ をつかんで動かす）",
     "grip": "{{name}}を動かす",
     "resetDefaults": "最初の並びに戻す",

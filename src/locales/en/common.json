@@ -4737,6 +4737,19 @@
     "empty": "My Board is empty. You can restore the starting layout.",
     "more": "More →",
     "placeholder": "Contents come in the next version",
+    "caution": {
+      "high": "Upset-prone {{count}}",
+      "mid": "Medium {{count}}",
+      "low": "Solid {{count}}",
+      "more": "+{{count}} more",
+      "note": "Based on past results; this does not guarantee today's outcome."
+    },
+    "formRankingRisen": "Top 5 risers",
+    "zero": {
+      "upcomingDeadline": "Today's races before the deadline are over",
+      "todayInCaution": "Today's caution levels are not available yet",
+      "formRanking": "Today's win-rate changes are not available yet"
+    },
     "bannerHint": "Press and hold ⠿ to move (on PC, drag ⠿)",
     "grip": "Move {{name}}",
     "resetDefaults": "Restore the starting layout",
