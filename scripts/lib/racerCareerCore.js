@@ -326,4 +326,4 @@ async function computeKbCounts(client, inputs, log) {
   return { acc, boatsByYear, maxRaceDate };
 }
 
-export { laterRaceDate, computeKbCounts };
+export { laterRaceDate };
