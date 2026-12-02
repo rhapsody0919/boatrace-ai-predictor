@@ -346,7 +346,12 @@ function BasicInfoFilterBar({
   return (
     <FilterControls
       viewSlot={
-        <ViewHead view={view} setView={setView} metric={filters.metric} />
+        <ViewHead
+          view={view}
+          setView={setView}
+          metric={filters.metric}
+          period={filters.period}
+        />
       }
       hidePeriod={view === "trend"}
       hideScope={view === "trend" && filters.metric === "winRate"}

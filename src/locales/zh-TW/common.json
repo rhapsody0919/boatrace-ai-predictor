@@ -2667,6 +2667,7 @@
       "viewLabel": "顯示方式",
       "title": "{{metric}}推移（每近30場）",
       "nowTitle": "{{metric}}目前數值",
+      "avgStNamed": "平均ST（{{period}}）",
       "latest": "最新",
       "gap": "間隔{{days}}天",
       "axisNote": "的出賽日期（橫軸為各艇的出賽順序，右端為最新）",

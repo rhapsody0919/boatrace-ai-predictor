@@ -2109,6 +2109,7 @@
       "viewLabel": "見せ方",
       "title": "{{metric}}の推移（直近30走ごと）",
       "nowTitle": "{{metric}}の今の値",
+      "avgStNamed": "平均ST（{{period}}）",
       "latest": "最新",
       "gap": "{{days}}日あき",
       "axisNote": "の走の日付（横は各艇の走の順、右端が最新）",
