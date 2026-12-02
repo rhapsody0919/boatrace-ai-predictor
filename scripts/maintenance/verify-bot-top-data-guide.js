@@ -5,20 +5,16 @@
  * 崩れると、bingbot・AI クローラーにデータの深いページ（/winning-technique・/today・/races・/racers）への入口の本文とリンクが届かないか、
  * 言語版に ja 専用のページへのリンクが混ざる。
  * 製品の t（api/_lib/botPage.js の getLocaleT）・buildTopModel・renderTopHtml・HOME_DATA_GUIDE を呼ぶだけ。
- * ネットワークにも DB にも接続しない。レースはフィクスチャ（scripts/lib/__fixtures__/races-today）を使う。
+ * ネットワークにも DB にもファイルの読み出しにも依らない。レースはフィクスチャ（JSON の import）（scripts/lib/__fixtures__/races-today）を使う。
  */
-import { readFileSync } from "node:fs";
 import { getLocaleT } from "../../api/_lib/botPage.js";
 import { renderTopHtml } from "../../api/_lib/botPageRender.js";
 import { escapeHtml } from "../../api/_lib/botPageHtml.js";
 import { buildTopModel } from "../../src/utils/botPageModel.js";
 import { HOME_DATA_GUIDE } from "../../src/pure/homeDataGuide.js";
+import FIXTURE from "../lib/__fixtures__/races-today/races-today-2026-10-11.json" with { type: "json" };
 
-const FIXTURE = new URL(
-  "../lib/__fixtures__/races-today/races-today-2026-10-11.json",
-  import.meta.url,
-);
-const fresh = () => JSON.parse(readFileSync(FIXTURE, "utf8"));
+const fresh = () => structuredClone(FIXTURE);
 
 const failures = [];
 let checked = 0;
