@@ -18,7 +18,7 @@ for (const width of [375, 1440]) {
   test(`直前情報の行の「?」は頭に用語の意味を出す ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: /^直前情報$/ }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
     const table = page.locator(".drt-table").first();
     await expect(table.locator("tbody tr").first()).toBeVisible({ timeout: 30000 });
     for (const [label, heading, text] of ROWS) {

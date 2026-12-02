@@ -75,7 +75,8 @@ for (const path of RACES) {
         .evaluate((bar, expected) => {
           const btns = [...bar.querySelectorAll(".race-tabs-btn")];
           const byLabel = (label) =>
-            btns.find((b) => b.textContent.trim() === label);
+            // 主の名前で引く（2行目の小さい字は別の塊。導線の直し 2026-12）
+            btns.find((b) => (b.querySelector(".race-tabs-btn-main") ?? b).textContent.trim() === label);
           const fourth = byLabel(expected[3]);
           const fifth = byLabel(expected[4]);
           return {
