@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import AiCopyButton from "./AiCopyButton";
 import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
@@ -32,6 +32,7 @@ function Choices({ label, options, value, onChange }) {
 
 // 「変える」を開いた中。渡す範囲・質問の型・質問の例（押すとその質問付きでコピー）・展示前の注意・全文・断り
 function AiCopyBannerSettings({
+  id,
   promptType,
   onPromptTypeChange,
   exhibitionPublished,
@@ -51,7 +52,7 @@ function AiCopyBannerSettings({
   const questions = getAiCopyPromptOptions(t).map((o) => ({ value: o.type, label: o.label }));
 
   return (
-    <div className="ai-copy-banner__settings">
+    <div id={id} className="ai-copy-banner__settings">
       <p className="ai-copy-banner__label">{t("aiCopy.scopeHeading")}</p>
       <Choices label={t("aiCopy.scopeHeading")} options={scopes} value={scope} onChange={setScope} />
       <p className="ai-copy-banner__label">{t("aiCopy.questionHeading")}</p>
@@ -103,6 +104,7 @@ export default function AiCopyBanner({
   const { t } = useTranslation();
   const [open, setOpen] = useAiCopyBandOpen();
   const [scope] = useAiCopyScope();
+  const settingsId = useId();
   // AiCopyButton自体もisReadyで自身を隠すが、帯の他の要素だけが先に出て肝心のボタンが無い
   // 壊れて見える状態を避けるため、帯全体をisReadyでゲートする（同じキャッシュ済みフックの再呼び出しのため
   // 追加のデータ取得コストは発生しない）
@@ -158,6 +160,7 @@ export default function AiCopyBanner({
           type="button"
           className="ai-copy-banner__toggle"
           aria-expanded={open}
+          aria-controls={settingsId}
           onClick={() => setOpen(!open)}
         >
           {t("aiCopy.bannerChange")}
@@ -168,6 +171,7 @@ export default function AiCopyBanner({
       </div>
       {open && (
         <AiCopyBannerSettings
+          id={settingsId}
           promptType={promptType}
           onPromptTypeChange={onPromptTypeChange}
           exhibitionPublished={exhibitionPublished}
