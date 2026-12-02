@@ -1,6 +1,5 @@
 // /my の既定の部品の中身（T3b の1、docs/design/my-dashboard/ spec §2）。締切が近いレース・今日のイン崩れ注意度・
 // 勝率の変化が、中身（注意度は試作の短い形）か spec §2 の0件の文を出す（取得の失敗の表示 InlineFetchError は出ない）。
-// お気に入り選手の出走はまだ仮の1行（T3b の2）
 import { test, expect } from "./fixtures.js";
 
 const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
@@ -30,5 +29,4 @@ test("既定の3部品が中身か0件の文を出し、☆選手の出走は仮
     expect(await form.locator(".frd li").count()).toBeLessThanOrEqual(5);
   }
   await expect(page.locator(".my-part .inline-fetch-error, .my-part [role='alert']")).toHaveCount(0);
-  await expect(part(page, "お気に入り選手の出走").locator(".my-dashboard__placeholder")).toBeVisible();
 });

@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
-import { MyFormRankingPart, MyTodayInCautionPart, MyUpcomingDeadlinePart } from "../components/my/MyTodayParts.jsx";
+import {
+  MyFavoriteRunsPart, MyFormRankingPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
+} from "../components/my/MyTodayParts.jsx";
 import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
@@ -201,6 +203,7 @@ function useDragOrder(keys, moveTo, onHoldHint) {
 const PART_COMPONENTS = {
   "my.upcomingDeadline": MyUpcomingDeadlinePart,
   "my.todayInCaution": MyTodayInCautionPart,
+  "my.favoriteRuns": MyFavoriteRunsPart,
   "my.formRanking": MyFormRankingPart,
 };
 
