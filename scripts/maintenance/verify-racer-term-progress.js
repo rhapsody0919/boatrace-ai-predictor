@@ -8,6 +8,7 @@
  * 4. グレードの分からない走があれば勝率は出さない（走数・2連対率は出す）。出走0は null
  * 5. 集計中の期の始まりは 5/1・11/1（4/30 は前年の 11/1、10/31 は 5/1）
  * 6. kb と main の層の行を足す（11/1〜12/2 は kb、12/3〜は main の期がある）
+ * 7. 2連対率は公式と同じく小数第2位以下を切り捨て
  */
 import assert from "node:assert/strict";
 import { termProgress, termStartOf } from "../../src/pure/racerTermProgress.js";
@@ -65,6 +66,12 @@ check("5. 集計中の期の始まり", () => {
   assert.equal(termStartOf("2026-04-30"), "2025-11-01");
   assert.equal(termStartOf("2027-01-05"), "2026-11-01");
   assert.throws(() => termStartOf("2026/12/02"), /YYYY-MM-DD/);
+});
+
+check("7. 2連対率は小数第2位以下を切り捨て（公式と同じ）", () => {
+  assert.equal(termProgress([r({ p1: 4, p2: 6, p6: 56 })]).top2Rate, 15.1); // 10/66 = 15.15…
+  assert.equal(termProgress([r({ p1: 2, p2: 4, p6: 19 })]).top2Rate, 24); // 6/25 = 24.0
+  assert.equal(termProgress([r({ p1: 2, p2: 5, p6: 24 })]).top2Rate, 22.5); // 7/31 = 22.58…
 });
 
 check("6. 層の行を足す", () => {
