@@ -39,7 +39,7 @@ export default function FactChips({ chips, base, round, boat, target = 1 }) {
               <>
                 <span className="ta-num">
                   {C.factValue(
-                    Math.round(c.rate * 100),
+                    (c.rate * 100).toFixed(1),
                     c.pair[1],
                     base,
                     target,

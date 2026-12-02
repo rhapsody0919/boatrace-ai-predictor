@@ -1941,7 +1941,7 @@ test.describe("思考アシスト: 着順の切り替えは買い目だけ、軸
       .click();
     await expect(
       page.getByRole("region", { name: "1号艇の詳しい情報" }),
-    ).toContainText("22件中 59%（全体 54.6%）");
+    ).toContainText("このときの1着 22件中 59.1%（全体 54.6%）");
 
     const events = await page.evaluate(() =>
       window.__events.filter(

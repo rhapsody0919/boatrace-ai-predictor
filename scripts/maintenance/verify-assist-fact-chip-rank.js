@@ -63,15 +63,22 @@ const loc = by(chips, "loc_win");
 assert.deepEqual([loc.rank.of, loc.rank.to], [5, 5]);
 assert.equal(
   C.factRank(loc.rank, C.factWords[loc.bad]),
-  "5艇中5位（一番低い）",
+  "記録のある5艇中5位（一番低い）",
 );
 
-// 欠場で5艇になる: of は値のある艇の数。6号艇の平均ST を欠いた日
+// 値のある艇が5艇: 6艇立てで6号艇の平均ST だけ無い日は「記録のある5艇中」、
+// 6号艇が欠場（classes が null）で出走が5艇の日は「5艇中」
 const five = structuredClone(today);
 five.items.st_mean30.values[5] = null;
 const st5 = by(chipsOf(five), "st_mean30");
-assert.equal(st5.rank.of, 5, "欠場で5艇なら「5艇中」");
-assert.match(C.factRank(st5.rank, null), /^5艇中/);
+assert.deepEqual([st5.rank.of, st5.rank.racing], [5, 6]);
+assert.equal(C.factRank(st5.rank, null), "記録のある5艇中1位");
+const absent = structuredClone(five);
+absent.classes[5] = null;
+const stAbsent = by(chipsOf(absent), "st_mean30");
+assert.deepEqual([stAbsent.rank.of, stAbsent.rank.racing], [5, 5]);
+assert.equal(C.factRank(stAbsent.rank, null), "5艇中1位");
+assert.equal(C.factRank(st.rank, null), "6艇中1位", "6艇そろえば「記録のある」を付けない");
 
 // 同じ値の艇は幅（from〜to）
 const tie = structuredClone(today);
@@ -86,14 +93,13 @@ assert.equal(C.factDiff(factDiffPoints(205 / 380, "42.3")), "差 +11.6ポイン�
 assert.equal(C.factDiff(factDiffPoints(0.37, "42.3")), "差 −5.3ポイント");
 assert.equal(C.factDiff(factDiffPoints(0.423, "42.3")), "差 0.0ポイント");
 assert.equal(
-  C.factValue(54, 380, "42.3"),
-  "380件中 54%（全体 42.3%）",
-  "1着は着順を添えない",
+  C.factValue("57.7", 26, "54.6"),
+  "このときの1着 26件中 57.7%（全体 54.6%）",
+  "条件（このときの着順）を頭に置き、率は小数1桁。選手本人の成績に読まれない",
 );
 assert.equal(
-  C.factValue(77, 22, "69.7", 2),
-  "22件中 2着以内 77%（全体 69.7%）",
-  "2着以内・3着以内は着順を添える",
+  C.factValue("76.9", 22, "69.7", 2),
+  "このときの2着以内 22件中 76.9%（全体 69.7%）",
 );
 
 // ---- 値そのもの（製品の factChips・文言の関数を呼んで、順位・率・差・金にする条件・語を固定する）----
@@ -187,8 +193,8 @@ for (const [t, label] of [
     `▲6艇で一番高いとき ${label} 77%・1,793件（全体 72%）`,
   );
   assert.equal(
-    C.factValue(77, 1793, "72.0", t),
-    `1,793件中 ${t === 1 ? "" : `${label} `}77%（全体 72.0%）`,
+    C.factValue("77.0", 1793, "72.0", t),
+    `このときの${label} 1,793件中 77.0%（全体 72.0%）`,
   );
 }
 assert.equal(C.factNoToday, "今日の値なし");

@@ -324,9 +324,9 @@ export const ASSIST_COPY = Object.freeze({
   factsHeading: (boat) => `差がつく材料（${boat}号艇）`,
   // 札の題（「項目名 6艇中◯位」。間は全角の空き）の順位。同じ値の艇は from〜to、一番下は良い悪いの語を添える（G1 束10a、オーナー承認 2026-12-02）。
   // of は値のある艇の数（欠場で5艇になる）
-  factRank: (r, bad) => `${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位${bad && r.to === r.of && r.of > 1 ? `（一番${bad}）` : ""}`,
-  // 件数を添える（どれだけのレースから出した割合か。BOA-808 の3）。1着以外は着順を添える
-  factValue: (p, n, base, target = 1) => `${n.toLocaleString("ja-JP")}件中 ${target === 1 ? "" : `${TARGET_LABEL[target]} `}${p}%（全体 ${base}%）`,
+  factRank: (r, bad) => `${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位${bad && r.to === r.of && r.of > 1 ? `（一番${bad}）` : ""}`,
+  // 件数を添える（どれだけのレースから出した割合か。BOA-808 の3）。選手本人の成績に読まれないよう、条件（このときの着順）を頭に置く。p は小数1桁
+  factValue: (p, n, base, target = 1) => `このときの${TARGET_LABEL[target]} ${n.toLocaleString("ja-JP")}件中 ${p}%（全体 ${base}%）`,
   // 率と全体の差（ポイント。公開している値どうしの差で、丸めた率からは引かない）
   factDiff: (pt) => `差 ${pt >= 0.05 ? "+" : pt <= -0.05 ? "−" : ""}${Math.abs(pt).toFixed(1)}ポイント`,
   // 全貌動画（sns-video-studio の scene6）が使う旧の札の文。画面の札は factValue

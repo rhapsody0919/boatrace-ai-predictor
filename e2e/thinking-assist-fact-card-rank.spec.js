@@ -32,12 +32,12 @@ test("札の題に6艇中の順位、値に件数中の率と全体、差をポ�
   await expect(top).toBeVisible();
   const st = top.locator(".ta-chip").filter({ hasText: "平均ST" });
   await expect(st).toContainText("平均ST（直近30走）　6艇中1位");
-  await expect(st).toContainText("22件中 59%（全体 54.6%）");
+  await expect(st).toContainText("このときの1着 22件中 59.1%（全体 54.6%）");
   await expect(st).toContainText("差 +4.5ポイント");
   // 6艇のうち値のある艇だけ（当地勝率は6号艇が記録なしで5艇）。一番下は良い悪いの語を添える
   const loc = top.locator(".ta-chip").filter({ hasText: "当地勝率" });
-  await expect(loc).toContainText("当地勝率　5艇中5位（一番低い）");
-  await expect(loc).toContainText("34件中 41%（全体 54.6%）");
+  await expect(loc).toContainText("当地勝率　記録のある5艇中5位（一番低い）");
+  await expect(loc).toContainText("このときの1着 34件中 41.2%（全体 54.6%）");
   await expect(loc).toContainText("差 −13.4ポイント");
   await expect(region.getByText("今日6艇で一番上か一番下")).toHaveCount(0);
   await expect(region.locator(".ta-chip", { hasText: "▲" })).toHaveCount(0);
