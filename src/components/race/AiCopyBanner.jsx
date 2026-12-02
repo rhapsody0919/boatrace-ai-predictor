@@ -7,8 +7,6 @@ import { AI_COPY_SCOPE } from "../../hooks/useAiCopyResearchRows";
 import { getAiCopyPromptLabel } from "../../utils/aiCopyPrompts";
 import "./AiCopyBanner.css";
 
-const SETTINGS_ID = "ai-copy-banner-settings";
-
 // 閉じた形が標準（主ボタン・展示の札・使い方の1行・今の設定の1行）。範囲・質問・質問の例・全文は「変える」を開いた中
 export default function AiCopyBanner({
   raceId,
@@ -62,7 +60,6 @@ export default function AiCopyBanner({
           type="button"
           className="ai-copy-banner__toggle"
           aria-expanded={open}
-          aria-controls={SETTINGS_ID}
           onClick={() => setOpen(!open)}
         >
           {t("aiCopy.bannerChange")}
@@ -73,7 +70,6 @@ export default function AiCopyBanner({
       </div>
       {open && (
         <AiCopyBannerSettings
-          id={SETTINGS_ID}
           raceId={raceId}
           prediction={prediction}
           race={race}

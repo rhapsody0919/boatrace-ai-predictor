@@ -4,7 +4,7 @@ import AiCopyButton from "./AiCopyButton";
 import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
 import { useAiCopyScope } from "../../hooks/useAiCopyPrefs";
 import { AI_COPY_SCOPE } from "../../hooks/useAiCopyResearchRows";
-import { aiCopyFollowUpKeys, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
+import { getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
 
 // 2〜4個の選択肢を、押せる高さ（44px）のラジオとして並べる
 function Choices({ label, options, value, onChange }) {
@@ -28,7 +28,6 @@ function Choices({ label, options, value, onChange }) {
 
 // 「変える」を開いた中。渡す範囲・質問の型・質問の例（押すとその質問付きでコピー）・展示前の注意・全文・断り
 export default function AiCopyBannerSettings({
-  id,
   raceId,
   prediction,
   race,
@@ -48,12 +47,11 @@ export default function AiCopyBannerSettings({
     { value: AI_COPY_SCOPE.RYUJIN, label: t("aiCopy.scopeRyujin") },
   ];
   // 承認の画像の並び（1号艇 → 1マーク → 一番気になる）。キーの番号の順とは違う
-  const [k1, k2, k3] = aiCopyFollowUpKeys();
-  const exampleKeys = [k1, k3, k2];
+  const exampleKeys = ["aiCopy.followUp1Material", "aiCopy.followUp3", "aiCopy.followUp2"];
   const questions = getAiCopyPromptOptions(t).map((o) => ({ value: o.type, label: o.label }));
 
   return (
-    <div id={id} className="ai-copy-banner__settings">
+    <div className="ai-copy-banner__settings">
       <p className="ai-copy-banner__label">{t("aiCopy.scopeHeading")}</p>
       <Choices label={t("aiCopy.scopeHeading")} options={scopes} value={scope} onChange={setScope} />
       <p className="ai-copy-banner__label">{t("aiCopy.questionHeading")}</p>
