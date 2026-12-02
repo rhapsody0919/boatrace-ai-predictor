@@ -21,7 +21,6 @@ export function TopFacts({ boat, topChips, scopeLabel, base, round, target }) {
       </div>
       <div className="ta-legend">
         <span className="ta-scopechip ta-num">{scopeLabel}</span>
-        <span>{C.factsLegend}</span>
       </div>
       <FactChips
         chips={topChips}
@@ -68,7 +67,6 @@ export function AllFacts({
         )}
         <div className="ta-legend">
           <span className="ta-scopechip ta-num">{scopeLabel}</span>
-          <span>{C.factsLegend}</span>
         </div>
         {/* 全部の材料は、どの艇でも同じ並び（項目の決まった順）。艇を切り替えて比べやすくする（BOA-804）。
             先頭の▲の材料は差の大きい順のまま（ユーザー決定 A） */}

@@ -1007,7 +1007,7 @@ test.describe("思考アシスト: ユーザー決定 A・B（2026-10-09）", ()
     await routeThinkingAssistV16(page);
   });
 
-  test("A: 深掘りの先頭に▲の付いた材料が最大3件、値の一覧はその下、残りは「全部の材料」で開く", async ({
+  test("A: 深掘りの先頭に今日6艇で一番上か一番下の材料（6艇中の順位・件数・差つきの札）が最大3件、値の一覧はその下、残りは「全部の材料」で開く", async ({
     page,
   }) => {
     await open(page);
@@ -1019,7 +1019,9 @@ test.describe("思考アシスト: ユーザー決定 A・B（2026-10-09）", ()
     const n = await top.count();
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThanOrEqual(3);
-    await expect(top.filter({ hasText: "▲" })).toHaveCount(n);
+    await expect(
+      top.filter({ hasText: /艇中.+位.*件中 .*%（全体 .*%）.*差 [+−]/ }),
+    ).toHaveCount(n);
     // 先頭の材料は値の一覧（dl）より前（開くと下へ送るので座標ではなく DOM の順で比べる）
     const before = await region.evaluate((el) => {
       const h = el.querySelector("h4");
@@ -1731,7 +1733,7 @@ test.describe("思考アシスト: BOA-804（PR4 のファン評価の P3）", (
       const names = await page
         .locator(".ta-deep .ta-fold")
         .last()
-        .locator(".ta-chip-name, .ta-chip strong, .ta-chip b")
+        .locator(".ta-chip-name")
         .allTextContents();
       return names.map((s) => s.trim()).filter(Boolean);
     };
@@ -1939,7 +1941,7 @@ test.describe("思考アシスト: 着順の切り替えは買い目だけ、軸
       .click();
     await expect(
       page.getByRole("region", { name: "1号艇の詳しい情報" }),
-    ).toContainText("▲6艇で一番早いとき 1着 59%・22件（全体 54.6%）");
+    ).toContainText("このときの1着 22件中 59.1%（全体 54.6%）");
 
     const events = await page.evaluate(() =>
       window.__events.filter(

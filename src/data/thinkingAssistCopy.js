@@ -323,21 +323,23 @@ export const ASSIST_COPY = Object.freeze({
   // of は値のある艇の数（欠場で5艇。G1 束11、オーナー承認 2026-12-02）
   factMark: (name, r) => `${name.replace("（直近30走）", "")} ${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
   factsHeading: (boat) => `差がつく材料（${boat}号艇）`,
-  // ▲は一番上にも一番下にも付く（BOA-808 の4）
-  factsLegend: "▲＝今日6艇で一番上か一番下",
-  // 件数を添える（どれだけのレースから出した割合か。BOA-808 の3）
-  // 「→」はヘッダーで「はっきりしない」の印に使うので、ここでは使わない（ファン評価 PR5 1周目 指摘5）
-  factHit: (word, p, n, base, target = 1) =>
-    `▲6艇で一番${word}とき ${TARGET_LABEL[target]} ${p}%・${n.toLocaleString("ja-JP")}件（全体 ${base}%）`,
+  // 札の題（「項目名 6艇中◯位」。間は全角の空き）の順位。同じ値の艇は from〜to、一番下は良い悪いの語を添える（G1 束10a、オーナー承認 2026-12-02）。
+  // of は値のある艇の数（欠場で5艇になる）
+  factRank: (r, bad) => `${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位${bad && r.to === r.of && r.of > 1 ? `（一番${bad}）` : ""}`,
+  // 件数を添える（どれだけのレースから出した割合か。BOA-808 の3）。選手本人の成績に読まれないよう、条件（このときの着順）を頭に置く。p は小数1桁
+  factValue: (p, n, base, target = 1) => `このときの${TARGET_LABEL[target]} ${n.toLocaleString("ja-JP")}件中 ${p}%（全体 ${base}%）`,
+  // 率と全体の差（ポイント。公開している値どうしの差で、丸めた率からは引かない）
+  factDiff: (pt) => `差 ${pt >= 0.05 ? "+" : pt <= -0.05 ? "−" : ""}${Math.abs(pt).toFixed(1)}ポイント`,
+  // 全貌動画（sns-video-studio の scene6）が使う旧の札の文。画面の札は factValue
+  factHit: (word, p, n, base, target = 1) => `▲6艇で一番${word}とき ${TARGET_LABEL[target]} ${p}%・${n.toLocaleString("ja-JP")}件（全体 ${base}%）`,
   factNoToday: "今日の値なし",
-  // 差の大きさ（v16 の judgeGap の level）。軸の要約の「差がはっきり大きい材料は無い」と同じ判定
+  // 差の大きさ（v16 の judgeGap の level）。札では「詳しく ›」に替え、押した先のセオリーカード（TC-F）の判定に出す
   factLevel: Object.freeze({
     large: "差が大きい",
     some: "差がある",
     small: "差は小さい",
     unclear: "件数が少なく差ははっきりしない",
   }),
-  factRank: (n) => `${n}番目`,
   factFinalOff: (round) => `${round}の日は使わない`,
   factsNotCause: "過去の割合で、原因とは限らない",
   // 深掘りの残りの材料を畳んだ見出し（2026-10-09 ユーザー決定 A）
@@ -943,7 +945,7 @@ export const GLOSSARY = Object.freeze({
     lead: "過去レースで、その項目が6艇で一番良いときと一番悪いときに、1着の割合がどれだけ違ったか",
     items: [
       "差が大きい項目ほど着順に関係していた",
-      "▲は今日その艇が6艇で一番上か一番下",
+      "「6艇中◯位」は今日その艇の順位。金の線は、一番良いときと一番悪いときのぶれ幅が重ならない材料だけ。件数が少ない材料は差が偶然でも動くので、「詳しく」で件数と棒を見る",
       "過去の割合で、原因とは限らない",
     ],
   },
