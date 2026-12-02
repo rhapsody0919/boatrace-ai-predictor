@@ -5,14 +5,14 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3237,
+    "sourceFiles": 3239,
     "filesWithAccess": 342,
     "tableReaders": 994,
     "tableWriters": 208,
-    "rpcCallers": 61,
+    "rpcCallers": 59,
     "nameMentions": 290,
     "tablesWithoutReaders": 21,
-    "rpcsWithoutCallers": 7,
+    "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 21,
     "unresolved": 38,
@@ -4643,7 +4643,7 @@
       },
       "readers": [
         {
-          "ref": "scripts/daily/update-course-baseline-stats.js:135",
+          "ref": "scripts/daily/update-course-baseline-stats.js:119",
           "op": "select",
           "via": "helper:upsertChangedRows",
           "columns": []
@@ -4668,7 +4668,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-course-baseline-stats.js:135",
+          "ref": "scripts/daily/update-course-baseline-stats.js:119",
           "op": "upsert",
           "via": "helper:upsertChangedRows",
           "columns": [
@@ -7278,7 +7278,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/factsWindowGuard.js:60",
+          "ref": "scripts/lib/factsWindowGuard.js:65",
           "op": "select",
           "via": "helper:countOf",
           "columns": []
@@ -16489,7 +16489,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/factsWindowGuard.js:38",
+          "ref": "scripts/lib/factsWindowGuard.js:41",
           "op": "select",
           "via": "helper:countOf",
           "columns": []
@@ -25014,7 +25014,7 @@
       },
       "readers": [
         {
-          "ref": "scripts/daily/update-course-baseline-stats.js:113",
+          "ref": "scripts/daily/update-course-baseline-stats.js:97",
           "op": "select",
           "via": "helper:upsertChangedRows",
           "columns": []
@@ -25041,7 +25041,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-course-baseline-stats.js:113",
+          "ref": "scripts/daily/update-course-baseline-stats.js:97",
           "op": "upsert",
           "via": "helper:upsertChangedRows",
           "columns": [
@@ -27393,12 +27393,7 @@
         "authenticated": false,
         "summary": "service だけ"
       },
-      "callers": [
-        {
-          "ref": "scripts/daily/update-course-baseline-stats.js:184",
-          "via": "helper:callAggregate"
-        }
-      ],
+      "callers": [],
       "mentions": [],
       "triggerOn": [],
       "calledByRpc": [],
@@ -27445,12 +27440,7 @@
         "authenticated": false,
         "summary": "service だけ"
       },
-      "callers": [
-        {
-          "ref": "scripts/daily/update-course-baseline-stats.js:170",
-          "via": "helper:callAggregate"
-        }
-      ],
+      "callers": [],
       "mentions": [],
       "triggerOn": [],
       "calledByRpc": [],
