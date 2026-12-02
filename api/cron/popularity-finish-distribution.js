@@ -27,6 +27,7 @@ export default createScrapeCronHandler({
     runPopularityFinishDistributionJob({
       client: ctx.client,
       today: ctx.targetDate,
+      now: ctx.now(),
       dryRun: ctx.mode !== "live",
       shouldStop: ctx.shouldStop,
     }),

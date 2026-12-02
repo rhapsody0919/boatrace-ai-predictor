@@ -110,12 +110,34 @@ export async function runPopularityFinishDistributionJob({
   const from = addDaysIso(today, -PF_WINDOW_DAYS);
   const startedAt = Date.now();
   const monthParts = [];
-  for (const [pFrom, pTo] of monthRanges(from, to)) {
+  let maxMonthMs = 0;
+  const callMonth = async (pFrom, pTo) => {
+    const t0 = Date.now();
+    const { data, error } = await client.rpc(PF_RPC, { p_from: pFrom, p_to: pTo });
+    maxMonthMs = Math.max(maxMonthMs, Date.now() - t0);
+    if (error) return { error: `${PF_RPC}(${pFrom}〜${pTo}) が失敗: ${error.message ?? error}` };
+    return { rows: data ?? [] };
+  };
+  const ranges = monthRanges(from, to);
+  for (const [pFrom, pTo] of ranges) {
     // 途中で時間切れなら、数えかけの合計を書かない（補足の起動が窓の全部を数え直す）
     if (shouldStop()) return { outcome: "ok", incomplete: true, rowsWritten: 0, report: { stoppedAt: pFrom } };
-    const { data, error } = await client.rpc(PF_RPC, { p_from: pFrom, p_to: pTo });
-    if (error) return { outcome: "error", error: `${PF_RPC}(${pFrom}〜${pTo}) が失敗: ${error.message ?? error}` };
-    monthParts.push(data ?? []);
+    const got = await callMonth(pFrom, pTo);
+    if (got.error) return { outcome: "error", error: got.error };
+    monthParts.push(got.rows);
+  }
+  // 数えた最初の月が月の途中から始まるとき（締切時のオッズは 2026-09-29 から）、その月の除いた数は月の初日から数えている。
+  // window_start（= 最初に数えた日）と母数の期間をそろえるため、その月を最初に数えた日から数え直して差し替える
+  const firstIdx = monthParts.findIndex((rows) => rows.length > 0);
+  if (firstIdx >= 0) {
+    const firstDate = monthParts[firstIdx][0].first_date;
+    const [pFrom, pTo] = ranges[firstIdx];
+    if (firstDate > pFrom) {
+      if (shouldStop()) return { outcome: "ok", incomplete: true, rowsWritten: 0, report: { stoppedAt: firstDate } };
+      const got = await callMonth(firstDate, pTo);
+      if (got.error) return { outcome: "error", error: got.error };
+      monthParts[firstIdx] = got.rows;
+    }
   }
   const sums = sumCells(monthParts);
   // 期待は0でない（締切時のオッズは 2026-09-29 から毎日入る。0は取り込みか RPC の誤り）
@@ -127,6 +149,8 @@ export async function runPopularityFinishDistributionJob({
     onConflict: "scope,popularity,boat_number",
     keyColumns: ["scope", "popularity", "boat_number"],
     label: PF_TABLE,
+    // 既定の race_id の列はこの表に無い（既存行の読み取りが失敗して全行を書く側に倒れ、毎回警告が出る）
+    chunkColumn: "scope",
     dryRun,
   });
   if (res.error) return { outcome: "error", error: `${PF_TABLE} の書き込みが失敗: ${res.error.message ?? res.error}` };
@@ -142,6 +166,8 @@ export async function runPopularityFinishDistributionJob({
     rows: rows.length,
     written: res.written,
     ms: Date.now() - startedAt,
+    // 1回の RPC が PostgREST の 8秒の打ち切りに近づいていないかを見る
+    maxMonthMs,
   };
   log(`${PF_TABLE}: ${JSON.stringify(report)}`);
   // 共通ラッパの0件の関門は rowsParsed を見るので、数えたレースの数を入れる。値の変わらない日は書き込み0件が正常

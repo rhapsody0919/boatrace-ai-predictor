@@ -1,4 +1,4 @@
-// 人気×枠番の着順の数の毎晩の集計（scripts/lib/popularityFinishDistributionJob.js）が、窓を月ごとに足して36行を書き、窓の終わりを JST の昨日以前に限り、0件・失敗・時間切れで書かないことを守る
+// 人気×枠番の着順の数の毎晩の集計（scripts/lib/popularityFinishDistributionJob.js）が、窓を月ごとに足して36行を 220 の表の型と CHECK のとおりに書き、窓の終わりを JST の昨日以前に限り、除いた数の期間を window_start にそろえ、0件・失敗・時間切れで書かないことを守る
 import assert from "node:assert/strict";
 import {
   runPopularityFinishDistributionJob,
@@ -9,6 +9,10 @@ import {
   PF_TABLE,
 } from "../lib/popularityFinishDistributionJob.js";
 import { monthRanges } from "../../src/pure/racerHistoryWindow.js";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+import { MIGRATION_220_SQL } from "./verifyData/popularity-finish-distribution-sql.js";
+import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
 
 const quiet = () => {};
 // JST 2026-12-03 08:00
@@ -80,6 +84,14 @@ function fakeClient({ failAt = null, emptyFrom = null } = {}) {
   const c66 = rows.find((r) => r.popularity === 6 && r.boat_number === 6);
   assert.deepEqual([c66.boats, c66.first_count, c66.second_count, c66.third_count], [0, 0, 0, 0], "無いマスは0");
   assert.equal(res.rowsParsed, 10 * counted, "rowsParsed はレースの数");
+  // 36行の全部が同じ列を持ち（列の欠けで NULL に上書きしない）、220 の CHECK を満たす
+  const cols = Object.keys(rows[0]).sort().join(",");
+  for (const r of rows) {
+    assert.equal(Object.keys(r).sort().join(","), cols);
+    assert.ok(r.boats >= 0 && r.first_count + r.second_count + r.third_count <= r.boats);
+    assert.ok(r.races > 0 && r.window_end >= r.window_start && r.excluded_races !== null);
+  }
+  assert.equal(opts.chunkColumn, "scope", "この表に race_id の列は無い");
 }
 
 // 丸めで CHECK (first+second+third <= boats) を破らない
@@ -150,6 +162,67 @@ assert.throws(() => sumCells([[{ popularity: 7, boat_number: 1, boats: "1", race
     upsert: async (c, t, rows, opts) => { seen = opts.dryRun; return { written: 0 }; },
   });
   assert.equal(seen, true);
+}
+
+// api の maxDuration はレジストリの maxDurationSec と同じ（Vercel はリテラルしか読まない）
+{
+  const api = await readFile(new URL("../../api/cron/popularity-finish-distribution.js", import.meta.url), "utf8");
+  const def = SCRAPE_JOBS.popularity_finish_distribution;
+  assert.ok(def, "registry に popularity_finish_distribution がある");
+  assert.equal(Number(api.match(/maxDuration:\s*(\d+)/)[1]), def.maxDurationSec);
+  assert.match(api, /now: ctx\.now\(\)/, "共通ラッパの時計を渡す");
+}
+
+// 本物の 220（PGlite）の RPC で数え、本物の表に書く。オッズは月の途中（09-29）から始まり、それより前の結果のあるレースは除いた数に入れない
+{
+  const db = new PGlite();
+  await db.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;");
+  await db.exec(`
+    CREATE TABLE race_results(race_id VARCHAR PRIMARY KEY, rank1 SMALLINT, rank2 SMALLINT, rank3 SMALLINT, refund_boats SMALLINT[], race_status TEXT);
+    CREATE TABLE race_odds_final(race_id VARCHAR PRIMARY KEY, win_all JSONB);
+    CREATE TABLE race_start_timings(race_id VARCHAR, boat_number SMALLINT, finish_mark TEXT, PRIMARY KEY (race_id, boat_number));`);
+  const odds = JSON.stringify({ 1: 1.5, 2: 3, 3: 3, 4: 8, 5: 12, 6: 20 });
+  // 09-10 はオッズが無い（締切時のオッズが始まる前）。09-29・10-05 は数える。10-06 は取り逃し
+  const races = [["2026-09-10-01-01", false], ["2026-09-29-01-01", true], ["2026-10-05-01-01", true], ["2026-10-06-01-01", false]];
+  for (const [id, withOdds] of races) {
+    await db.query("INSERT INTO race_results VALUES ($1, 1, 3, 2, null, 'normal')", [id]);
+    if (withOdds) await db.query("INSERT INTO race_odds_final VALUES ($1, $2)", [id, odds]);
+  }
+  await db.exec(MIGRATION_220_SQL);
+  const client = {
+    rpc: async (name, args) => {
+      const r = await db.query(`SELECT * FROM public.${name}($1::date, $2::date)`, [args.p_from, args.p_to]);
+      return { data: r.rows, error: null };
+    },
+  };
+  const upsert = async (c, table, rows) => {
+    const keys = Object.keys(rows[0]);
+    const params = keys.map((_, i) => "$" + (i + 1)).join(",");
+    const sets = keys.map((k) => `${k} = EXCLUDED.${k}`).join(",");
+    for (const row of rows) {
+      const vals = keys.map((k) => (k === "excluded_races" ? JSON.stringify(row[k]) : row[k]));
+      await db.query(
+        `INSERT INTO public.${table} (${keys.join(",")}) VALUES (${params}) ON CONFLICT (scope, popularity, boat_number) DO UPDATE SET ${sets}`,
+        vals,
+      );
+    }
+    return { written: rows.length, error: null };
+  };
+  const res = await runPopularityFinishDistributionJob({ client, today: TODAY, now: NOW, dryRun: false, upsert, log: quiet });
+  assert.equal(res.outcome, "ok", res.error);
+  const t = await db.query(`SELECT count(*)::int n, max(races) races, sum(first_count)::float f, (sum(boats)/6)::float b,
+    min(window_start)::text ws, max(excluded_races::text) ex FROM public.popularity_finish_distribution`);
+  const got = t.rows[0];
+  assert.equal(got.n, 36);
+  assert.equal(got.races, 2);
+  assert.equal(got.f, 2, "Σfirst = races");
+  assert.equal(got.b, 2, "艇ごとの Σboats = races");
+  assert.equal(got.ws, "2026-09-29");
+  assert.deepEqual(JSON.parse(got.ex), { no_odds: 1, not_six: 0, zero_odds: 0 }, "09-10 は window_start より前なので数えない");
+  // 2・3号艇が同じオッズ: 2番人気と3番人気に 0.5 ずつ。3号艇の2着
+  const c = await db.query("SELECT second_count::float s, boats::float b FROM public.popularity_finish_distribution WHERE popularity = 3 AND boat_number = 3");
+  assert.deepEqual(c.rows[0], { s: 1, b: 1 });
+  await db.close();
 }
 
 console.log("verify-popularity-finish-distribution-job: OK");
