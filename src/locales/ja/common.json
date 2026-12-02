@@ -3012,7 +3012,7 @@
     "scopeTable": "出走表データだけ",
     "scopeRyujin": "龍神の集計も",
     "questionHeading": "質問",
-    "chipHeading": "型の代わりに、この質問でコピー",
+    "chipHeading": "上の質問の代わりに、この質問でコピー",
     "exhibitionBeforeNote": "展示の前なので展示の行は空です。展示が出た後にページを開き直してコピーすると入ります"
   },
   "review": {

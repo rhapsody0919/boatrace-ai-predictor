@@ -3012,7 +3012,7 @@
     "scopeTable": "僅出賽表數據",
     "scopeRyujin": "連同龍神統計",
     "questionHeading": "問題",
-    "chipHeading": "取代類型，用這個問題複製",
+    "chipHeading": "取代上方的問題，用這個問題複製",
     "exhibitionBeforeNote": "展示前，展示的欄位是空的。展示公布後重新開啟頁面再複製，就會填入"
   },
   "review": {

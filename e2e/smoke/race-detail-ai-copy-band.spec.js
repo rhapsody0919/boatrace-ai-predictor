@@ -32,17 +32,30 @@ test.describe("AI用にコピー: 帯の見た目", () => {
     expect(tab.y - (box.y + box.height)).toBeLessThanOrEqual(120);
   });
 
-  test("展示の札は展示の前後に合い、展示前のときだけ「開いた中」に展示の注意が出る", async ({ page }) => {
-    await openRace(page);
-    const badge = page.locator(".ai-copy-banner__badge");
-    const label = (await badge.textContent()).trim();
-    expect(["展示前", "展示反映済み"]).toContain(label);
-    await toggle(page).click();
-    const note = page.getByText("展示の前なので展示の行は空です。展示が出た後にコピーし直すと入ります");
-    await expect(note).toHaveCount(label === "展示前" ? 1 : 0);
-  });
+  // 展示の前後は、展示の2つの取得（展示タイム・展示ST）の応答を差し替えて作る（固定のレースがどちらかに依らない）
+  for (const { name, published, badge, noteCount } of [
+    { name: "展示前", published: false, badge: "展示前", noteCount: 1 },
+    { name: "展示後", published: true, badge: "展示反映済み", noteCount: 0 },
+  ]) {
+    test(`${name}: 札は「${badge}」で、展示の注意は開いた中に${noteCount}件`, async ({ page }) => {
+      const rows = (extra) => (published ? [{ boat_number: 1, ...extra }] : []);
+      await page.route("**/rest/v1/rpc/get_race_exhibition_trend*", (route) =>
+        route.fulfill({ json: rows({ exhibition_time: 6.78 }) }),
+      );
+      await page.route("**/rest/v1/rpc/get_race_st_predictability*", (route) =>
+        route.fulfill({ json: rows({ exhibition_st: 0.12 }) }),
+      );
+      await openRace(page);
+      await expect(page.locator(".ai-copy-banner__badge")).toHaveText(badge);
+      await toggle(page).click();
+      const note = page.getByText("展示の前なので展示の行は空です。展示が出た後にページを開き直してコピーすると入ります");
+      await expect(note).toHaveCount(noteCount);
+    });
+  }
 
   test("「変える」を開くと範囲・質問・質問の例・全文・断りと20歳以上の1行が出て、開閉は覚えられる", async ({ page }) => {
+    // 再読み込みを2回挟むので、手元の負荷で60秒を超えないよう伸ばす（期待は変えない）
+    test.setTimeout(150000);
     await openRace(page);
     await toggle(page).click();
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");

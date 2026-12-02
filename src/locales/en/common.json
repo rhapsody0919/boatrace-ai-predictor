@@ -3018,7 +3018,7 @@
     "scopeTable": "Entry data only",
     "scopeRyujin": "With Ryujin aggregates",
     "questionHeading": "Question",
-    "chipHeading": "Copy with this question instead of the type",
+    "chipHeading": "Copy with this question instead of the one above",
     "exhibitionBeforeNote": "The exhibition rows are empty because the exhibition has not happened yet. Reopen the page after it is out and copy again to include them"
   },
   "review": {
