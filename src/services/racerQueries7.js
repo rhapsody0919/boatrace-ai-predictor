@@ -80,12 +80,16 @@ export function getRacerMeetMotors(racerId, raceIds) {
 export function getRacerTermStats(racerId, termStart) {
   return withCache(`racer-term-stats-v1-${racerId}-${termStart}`, async () => {
     if (!supabase) throw new Error("Supabase client not initialized");
-    const { data, error } = await supabase
-      .from("racer_term_stats")
-      .select("race_grade, is_final, p1, p2, p3, p4, p5, p6, f, l0, l1, k0, k1, s0, s1, s2")
-      .eq("racer_id", racerId)
-      .eq("term_start", termStart);
-    if (error) throw new Error(`racer_term_stats の読みの失敗（選手 ${racerId}・${termStart}）: ${error.message}`);
-    return data ?? [];
+    // 失敗は throwOnError で例外になる（ADR-0069）。どの読みかを足して投げ直す
+    try {
+      const { data } = await supabase
+        .from("racer_term_stats")
+        .select("race_grade, is_final, p1, p2, p3, p4, p5, p6, f, l0, l1, k0, k1, s0, s1, s2")
+        .eq("racer_id", racerId)
+        .eq("term_start", termStart);
+      return data ?? [];
+    } catch (err) {
+      throw new Error(`racer_term_stats の読みの失敗（選手 ${racerId}・${termStart}）: ${err.message}`, { cause: err });
+    }
   });
 }
