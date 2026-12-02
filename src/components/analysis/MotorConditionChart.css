@@ -634,14 +634,16 @@
   background-color: color-mix(in srgb, var(--text-secondary) 18%, transparent);
 }
 
-/* 見出しの2行目（入れ替え後の始まりの日）。2連率の見出しの期間と同じ書き方。列の幅は値（18.3%）で決まる
-   ので、見出しは折る指定（motor-wrap-head の 3.5em）を付けず、この行は幅に数えない（width: 0 と min-width: 100%）。一覧は 375px で右端から「‹」を1回押すと
-   左端へ戻る幅に収まっていて（BOA-742）、数px広がっただけで CI では2回かかった。語の途中で折らず
-   （keep-all）、「入れ替え後」は列の左右の余白の中に収める */
+/* 見出しの2行目（値の出どころ「会場公式の集計」）。列の幅は値（18.3%）で決まるので、この行は幅に数えない
+   （width: 0）。一覧は 375px で右端から「‹」を1回押すと左端へ戻る幅に収まっていて（BOA-742）、数px広がった
+   だけで CI では2回かかった。箱は見出しの左右の余白まで伸ばして中央に置き、隣の「機力指数」にくっつかない
+   ようにする。語の途中で折らず（keep-all）、折るのは訳の中の ZWSP の所だけ */
 .motor-head-period {
   display: block;
   width: 0;
-  min-width: 100%;
+  min-width: calc(100% + 0.6rem);
+  margin-inline: -0.3rem;
+  text-align: center;
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-normal);
   white-space: normal;

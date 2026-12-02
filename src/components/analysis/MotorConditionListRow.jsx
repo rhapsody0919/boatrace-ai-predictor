@@ -70,17 +70,16 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         {hasPretest && (
           <th>{t("analysis.motor.pretestTimeHeader")}</th>
         )}
-        {/* 1着率は2連率の列と同じく「入れ替え後」と始まりの日を見出しに書く（束18、オーナーのまとめC の承認 2026-12-02） */}
+        {/* 1着率の値は会場公式サイトの集計（venue_motor_stats）で、集計の期間は会場の集計による（stats_period_start は
+            会場によって null）。使用開始日（入れ替え後）と同じ期間とは確かめられないので、「入れ替え後」と日付は書かず、
+            値の出どころだけを書く。期間を確かめられる会場の日付は、行に stats_period_start を通す別の PR で足す
+            （束18 ファン評価 P1、オーナーのまとめC 2026-12-02） */}
         {showFirstPlaceRate && (
           <th>
             {t("analysis.motor.firstPlaceRateHeader")}
-            {generationStart && (
-              <span className="motor-head-period">
-                {t("analysis.motor.periodSinceGenerationShort", {
-                  date: formatGenerationDate(generationStart, { short: true }),
-                })}
-              </span>
-            )}
+            <span className="motor-head-period">
+              {t("analysis.motor.firstPlaceRateSource")}
+            </span>
           </th>
         )}
         <th>{t("analysis.motor.powerIndexHeader")}</th>

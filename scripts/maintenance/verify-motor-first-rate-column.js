@@ -47,11 +47,12 @@ const props = { firstMeet: false, showVenueRank: false, officialMode: false, per
 const view = await renderJsx(ROW_LIST, props, { exportName: "MotorListHead" });
 const ths = [...view.container.querySelectorAll("th")];
 const rate1 = ths.find((th) => th.textContent.startsWith("1着率"));
-check("1着率の見出しに「入れ替え後 4/16〜」を2連率の期間と同じ書き方で足す", Boolean(rate1) && /入れ替え後 4\/16〜/.test(rate1.textContent) && Boolean(rate1.querySelector(".motor-head-period")), rate1?.textContent);
+check(
+  "1着率の見出しの下は値の出どころ「会場公式の集計」。使用開始日があっても「入れ替え後」と日付は書かない（値は会場公式サイトの集計で、期間が使用開始日と一致すると確かめられない）",
+  Boolean(rate1) && rate1.querySelector(".motor-head-period")?.textContent.replace("\u200b", "") === "会場公式の集計" && !/入れ替え後|\d+\/\d+/.test(rate1.textContent),
+  rate1?.textContent,
+);
 await view.unmount();
-const view2 = await renderJsx(ROW_LIST, { ...props, generationStart: null }, { exportName: "MotorListHead" });
-check("使用開始日が無いときは日付を書かない（1着率だけ）", [...view2.container.querySelectorAll("th")].find((th) => th.textContent.startsWith("1着率"))?.textContent === "1着率");
-await view2.unmount();
 
 // 行のセル: 1着率は最大でも金枠なし、値の下に「N走中」（race_count）。優出数の最大は金枠
 const noop = () => "";
@@ -74,7 +75,7 @@ await cellView.unmount();
 // 訳: 母数は「N走中」で書き、「n/N」の形・日付の直書きを使わない（日付は使用開始日を {{date}} で差し込む）
 const motorTexts = JSON.stringify(ja);
 check("走数の訳に「{{n}}/{{runs}}」の形（n/N。日付に読める）が無い", !/\{\{(n|runs|raceCount)\}\}\s*\/\s*\{\{(n|runs|raceCount)\}\}/.test(motorTexts));
-check("1着率の見出しの日付を訳に直書きしない（4/16 などが訳のどこにも無い）", !motorTexts.includes("入れ替え後 4/16"));
+check("1着率の見出しの訳に日付・「入れ替え後」を直書きしない", ja.analysis.motor.firstPlaceRateSource.replace("\u200b", "") === "会場公式の集計" && !motorTexts.includes("入れ替え後 4/16"));
 check("1着率の母数の訳は「{{n}}走中」", ja.analysis.motor.firstPlaceRunsOf === "{{n}}走中");
 
 if (failures > 0) {
