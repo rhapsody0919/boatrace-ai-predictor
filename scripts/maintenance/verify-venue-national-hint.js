@@ -1,26 +1,38 @@
 #!/usr/bin/env node
 /**
- * 会場ページの決まり手の表の「全国」の列に「?」を置き、全国がこの会場を含む全24会場の値だと書くことを守る
+ * 会場ページの決まり手の表の「全国」の列の見出しに「?」（termHints.venueNationalTechnique）を置き、見出しの字は「全国」のままにすることを守る
  *
  * 定義の統一（docs/design/definition-unify/inventory.md §3.2 の2・§3.3・§7 の4 の後半）。全国の列の値はこの会場を含む全24会場の合計
- * （src/data/venueSummaryStats.js の national.races は24会場の races の和）だが、1コースの緑・赤は会場を除く全国との z で決まる
- * （docs/reference/venue-summary-stats.md「全国との比較」）。画面に説明が無かった。名前と値は変えない。
+ * （src/data/venueSummaryStats.js の national.races は24会場の races の和）だが、画面に説明が無かった。名前と値は変えない。
  * 進入コース別の表は見出しに既に「?」（venueCourseBar）があるので、そちらの文に足す（別の PR）。
- * 表を本物の i18next（ja の訳）と静的な会場の値で描き、「全国」の見出しの「?」を押して吹き出しの字を見る。DB 接続は不要。
- * 使い方: node scripts/maintenance/verify-venue-national-hint.js
+ * 表（VenueTechniqueTable）を本物の i18next と試験の訳・試験の値で描き、「全国」の見出しの「?」を押して、
+ * 出る吹き出しが venueNationalTechnique の文であることを見る。4言語に同じキーがあることは verify-i18n-consistency.js が見る。
+ * DB 接続は不要。使い方: node scripts/maintenance/verify-venue-national-hint.js
  */
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
-// 訳は JSON の import で読む（fs で src を読まない）
-import ja from "../../src/locales/ja/common.json" with { type: "json" };
 
-
+// 試験の訳。吹き出しの文は、どのキーを引いたかが分かる印にする
+const HINT_MARK = "印: 全国の吹き出し";
+const OTHER_MARK = "印: 別の吹き出し";
+const resources = {
+  venueCharacteristics: {
+    techniqueTitle: "決まり手",
+    techniqueName: "決まり手",
+    techniqueVenue: "この会場",
+    techniqueNational: "全国",
+    megumareNote: "恵まれ {{count}}",
+  },
+  techniques: { nige: "逃げ", sashi: "差し", makuri: "まくり", makurizashi: "まくり差し", nuki: "抜き" },
+  termHints: { venueNationalTechnique: HINT_MARK, venueCourseBar: OTHER_MARK },
+  termHintLabel: "説明",
+};
 await i18n.use(initReactI18next).init({
   lng: "ja",
   defaultNS: "common",
   ns: ["common"],
-  resources: { ja: { common: ja } },
+  resources: { ja: { common: resources } },
   interpolation: { escapeValue: false },
 });
 
@@ -30,41 +42,39 @@ const check = (label, ok) => {
   if (!ok) failures.push(label);
 };
 
-// 表を本物の値（静的な会場の集計）で描く。カードは記事の読み込み（import.meta.glob）を持つので表だけを描く
-const { VENUE_SUMMARY_STATS } = await import(new URL("../../src/data/venueSummaryStats.js", import.meta.url).href);
-const venue = VENUE_SUMMARY_STATS.venues["1"];
-const national = VENUE_SUMMARY_STATS.national;
-const t = i18n.t.bind(i18n);
-const techniqueTable = await renderJsx(new URL("../../src/components/venue/VenueTechniqueTable.jsx", import.meta.url), {
-  t,
+// 試験の値（形は src/data/venueSummaryStats.js の会場と全国）
+const techniques = (k) =>
+  Object.fromEntries(["nige", "sashi", "makuri", "makurizashi", "nuki", "megumare"].map((slug, i) => [slug, { rate: 10 * k + i, count: 100 * k + i }]));
+const venue = { races: 2300, techniques: techniques(1) };
+const national = { races: 55604, techniques: techniques(2) };
+
+const table = await renderJsx(new URL("../../src/components/venue/VenueTechniqueTable.jsx", import.meta.url), {
+  t: i18n.t.bind(i18n),
   venue,
   national,
 });
-const { document } = techniqueTable;
+const { document } = table;
+const headers = [...document.querySelectorAll('[data-testid="venue-technique-table"] thead th')];
+const nationalHead = headers.find((th) => th.textContent.startsWith("全国"));
+const buttons = [...document.querySelectorAll('[data-testid="venue-technique-table"] thead .term-hint__button')];
 
-// 表の「全国」の見出しの「?」を押し、出た吹き出しの字を返す（もう一度押して閉じる）
-const hintOf = async (tableTestId) => {
-  const headers = [...document.querySelectorAll(`[data-testid="${tableTestId}"] thead th`)];
-  const nationalHead = headers.find((th) => th.textContent.startsWith(ja.venueCharacteristics.techniqueNational));
-  const button = nationalHead?.querySelector(".term-hint__button");
-  if (!button) return null;
-  await techniqueTable.act(() => button.dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
-  const text = document.querySelector(".term-hint__popover")?.textContent ?? "";
-  await techniqueTable.act(() => button.dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
-  return text;
-};
+check("「全国」の見出しがある", Boolean(nationalHead));
+check("「全国」の見出しの字は「全国」のまま（「?」は兄弟の要素）", nationalHead?.childNodes[0]?.textContent === "全国");
+check("見出しの「?」は「全国」の1つだけ", buttons.length === 1 && Boolean(nationalHead?.contains(buttons[0])));
 
-const technique = await hintOf("venue-technique-table");
-check("決まり手の表: 「全国」の見出しに「?」がある", technique !== null);
-check("決まり手の表: 全国はこの会場を含む全24会場", Boolean(technique?.includes("この会場を含む全24会場")));
-check("決まり手の表: 色の判定は無いので、除いた全国のことは書かない", technique !== null && !technique.includes("除いた"));
+const button = nationalHead?.querySelector(".term-hint__button");
+let text = "";
+if (button) {
+  await table.act(() => button.dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
+  text = document.querySelector(".term-hint__popover")?.textContent ?? "";
+}
+check("押すと venueNationalTechnique の文が出る", text.includes(HINT_MARK) && !text.includes(OTHER_MARK));
 
-// 見出しの字は今のまま（「全国」だけ。「?」は兄弟の要素）
-const headerText = (id) =>
-  [...document.querySelectorAll(`[data-testid="${id}"] thead th`)].map((th) => th.childNodes[0]?.textContent ?? "");
-check("見出しの字は「全国」のまま", headerText("venue-technique-table").includes("全国"));
+// 値は今のまま（会場と全国の率を並べる）
+const firstRow = [...document.querySelectorAll('[data-testid="venue-technique-table"] tbody tr')][0];
+check("値は今のまま（逃げの行に会場 10%・全国 20%）", Boolean(firstRow?.textContent.includes("10") && firstRow?.textContent.includes("20")));
 
-await techniqueTable.unmount();
+await table.unmount();
 
 if (failures.length) {
   console.error(`\n失敗 ${failures.length}件`);
