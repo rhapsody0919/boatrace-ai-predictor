@@ -5,8 +5,8 @@ import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
 const DEFAULT = ["締切が近いレース", "今日のイン崩れ注意度", "お気に入り選手の出走", "勝率の変化"];
-const names = (page) => page.locator(".my-part h2").allTextContents();
-const part = (page, name) => page.locator(".my-part", { has: page.locator("h2", { hasText: name }) });
+const names = (page) => page.locator(".my-part__title h2").allTextContents();
+const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
 const grip = (page, name) => part(page, name).locator(".my-part__grip");
 
 async function open(page, saved = null) {
@@ -21,9 +21,11 @@ async function open(page, saved = null) {
 test("PC: ⠿ をつかんで落とすと並びが替わり、保存される", async ({ page }) => {
   await open(page);
   const from = await grip(page, DEFAULT[0]).boundingBox();
-  const to = await part(page, DEFAULT[2]).locator("h2").boundingBox();
   await page.mouse.move(from.x + 22, from.y + 22);
   await page.mouse.down();
+  // 掴むと全部の部品が題の1行に畳まれるので、落とす先は掴んだ後に測る
+  await expect(page.locator(".my-dashboard--dragging")).toHaveCount(1);
+  const to = await part(page, DEFAULT[2]).locator(".my-part__title h2").boundingBox();
   await page.mouse.move(to.x + 10, to.y + 5, { steps: 8 });
   await page.mouse.up();
   // 落とした後に掴んだ状態が解け、保存に並びが入る（見かけの並びだけ替わって保存されない不具合を落とす）
@@ -72,7 +74,7 @@ test.describe("スマホの幅", () => {
     await touch(g, "pointerdown", box.x + 22, box.y + 22);
     await page.waitForTimeout(600);
     await expect(part(page, DEFAULT[3])).toHaveClass(/my-part--lifted/);
-    const to = await part(page, DEFAULT[0]).locator("h2").boundingBox();
+    const to = await part(page, DEFAULT[0]).locator(".my-part__title h2").boundingBox();
     await touch(g, "pointermove", to.x + 10, to.y + 5);
     await touch(g, "pointerup", to.x + 10, to.y + 5);
     await expect(page.locator(".my-dashboard--dragging")).toHaveCount(0);

@@ -124,7 +124,8 @@ function useDragOrder(keys, moveTo, onHoldHint) {
     const onMove = (e) => {
       e.preventDefault();
       const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-part-key]")?.dataset.partKey;
-      if (over && over !== drag.over && keys.includes(over)) setDrag({ ...drag, over });
+      // 掴んだ部品自身の上では落とす先を変えない（見かけの並びで自身が指の下に来ると、元の位置へ戻ってしまう）
+      if (over && over !== drag.key && over !== drag.over && keys.includes(over)) setDrag({ ...drag, over });
     };
     const onUp = (e) => {
       setDrag(null);
