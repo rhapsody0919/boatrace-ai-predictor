@@ -1,0 +1,24 @@
+// /my の「選手の進入コース別成績（公式）」（T4b、spec §2・plan §3）。選手ページの節と同じ部品・同じ取りで、
+// 同じ見出し（期の数）と同じコース別の値が出る。「詳しく →」はその選手のページ
+import { test, expect } from "./fixtures.js";
+
+const sectionOf = (page) => page.locator(".racer-official-block--bars").first();
+
+test("選手の進入コース別成績が選手ページの節と同じ値で出る", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("boatai:cookie-consent", "rejected");
+    localStorage.setItem("boatai-user:layout:my", JSON.stringify({ version: 1, scene: "my", items: [{ card: "racer.courseStats", params: { racerId: 4320 } }] }));
+  });
+  await page.goto("/my", { waitUntil: "domcontentloaded" });
+  const part = page.locator(".my-part");
+  await expect(part.locator(".my-part__more")).toHaveAttribute("href", "/racer/4320");
+  await expect(sectionOf(page)).toBeVisible({ timeout: 30000 });
+  // 部品の枠の中に節の枠を重ねない
+  expect(await sectionOf(page).evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+  const mine = (await sectionOf(page).innerText()).replace(/\s+/g, " ").trim();
+
+  await page.goto("/racer/4320", { waitUntil: "domcontentloaded" });
+  await expect(sectionOf(page)).toBeVisible({ timeout: 30000 });
+  const theirs = (await sectionOf(page).innerText()).replace(/\s+/g, " ").trim();
+  expect(mine).toBe(theirs);
+});

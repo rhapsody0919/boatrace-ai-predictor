@@ -7,6 +7,11 @@ import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
 import VenueGrid from "../race/VenueGrid";
 import VenueCourseTable from "../venue/VenueCourseTable";
+import { CourseSection } from "../racer/RacerOfficialStats";
+import { buildCourseRows, COURSE_SUM_PERIODS } from "../../pure/racerOfficialPeriodStats.js";
+import { getRacerAllPeriodStats } from "../../services/racerQueries5.js";
+import { getAllRacersLite } from "../../services/racerQueries.js";
+import { getCourseWinRateBaseline } from "../../services/venueQueries.js";
 import { VENUE_SUMMARY_STATS } from "../../data/venueSummaryStats";
 import { venueCourseTableRows } from "../../pure/venueCourseTableRows";
 import { formatCount, venueSummaryPeriod } from "../../utils/venueSummary";
@@ -284,6 +289,29 @@ export function MyVenueCourseFirstRatePart({ params }) {
         <TermHintButton termKey="venueCourseSection" period={t("venueCharacteristics.periodRange", { from: period.from, to: period.to })} />
       </div>
       <VenueCourseTable t={t} rows={rows} />
+    </>
+  );
+}
+
+/**
+ * 選手の進入コース別成績（公式、☆の選手1人）。選手ページの節（RacerOfficialStats の CourseSection）を、
+ * 同じ取り（期別の成績・全選手の同じコースの基準）で使う。選手名は全選手の一覧（getAllRacersLite）から
+ */
+export function MyRacerCourseStatsPart({ params }) {
+  const { t } = useTranslation();
+  const racerId = params?.racerId;
+  const periods = useFetchOnce(() => getRacerAllPeriodStats(racerId));
+  const base = useFetchOnce(() => getCourseWinRateBaseline(getTodayJST(), null));
+  const racers = useFetchOnce(getAllRacersLite);
+  if (periods.status === "failed") return <InlineFetchError onRetry={periods.retry} />;
+  if (periods.status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  const summary = buildCourseRows(periods.data ?? [], COURSE_SUM_PERIODS);
+  const name = racers.data?.find((r) => r.racer_id === racerId)?.name?.replace(/[\s\u3000]+/g, " ");
+  const courseBaseline = { status: base.status === "failed" ? "error" : base.status, national: base.data?.national ?? null, reload: base.retry };
+  return (
+    <>
+      {name && <p className="my-part-zero" translate="no">{name}（{racerId}）</p>}
+      {summary ? <CourseSection summary={summary} courseBaseline={courseBaseline} /> : <Zero text={t("myBoard.zero.racerCourseStats")} />}
     </>
   );
 }

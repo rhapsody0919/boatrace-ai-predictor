@@ -4788,7 +4788,8 @@
     "more": "More →",
     "placeholder": "Contents come in the next version",
     "partsOf": {
-      "venue_courseFirstRate": "Win rate by course at {{venue}} (last 12 months)"
+      "venue_courseFirstRate": "Win rate by course at {{venue}} (last 12 months)",
+      "racer_courseStats": "Results by course (official)"
     },
     "pin": {
       "off": "+ Watch",
@@ -4825,7 +4826,8 @@
       "formRanking": "Today's win-rate changes are not available yet",
       "gradeRacesToday": "No SG/G1 races today",
       "racePins": "No races you're watching today",
-      "venueCourseFirstRate": "No win-rate data for this venue yet"
+      "venueCourseFirstRate": "No win-rate data for this venue yet",
+      "racerCourseStats": "No official term results for this racer yet"
     },
     "bannerHint": "Press and hold ⠿ to move (on PC, drag ⠿)",
     "grip": "Move {{name}}",
