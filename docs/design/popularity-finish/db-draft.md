@@ -54,26 +54,33 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.popularity_finish_distribution TO
 CREATE OR REPLACE FUNCTION public.compute_popularity_finish_distribution(p_from date, p_to date)
 RETURNS TABLE (popularity smallint, boat_number smallint, boats numeric,
                first_count numeric, second_count numeric, third_count numeric,
-               races bigint, first_date text, last_date text)
+               races bigint, excluded jsonb, first_date text, last_date text)
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public
 AS $$
-  WITH r AS (
-    SELECT o.race_id, o.win_all, rr.rank1, rr.rank2, rr.rank3,
+  WITH res AS (  -- 結果のある、不成立でないレース
+    SELECT rr.race_id, rr.rank1, rr.rank2, rr.rank3,
            COALESCE(rr.refund_boats, '{}'::smallint[]) AS refund
-      FROM race_odds_final o
-      JOIN race_results rr ON rr.race_id = o.race_id
-     WHERE o.race_id >= to_char(p_from, 'YYYY-MM-DD')
-       AND o.race_id <  to_char(p_to + 1, 'YYYY-MM-DD')
-       AND jsonb_typeof(o.win_all) = 'object'
+      FROM race_results rr
+     WHERE rr.race_id >= to_char(p_from, 'YYYY-MM-DD')
+       AND rr.race_id <  to_char(p_to + 1, 'YYYY-MM-DD')
        AND rr.rank1 IS NOT NULL
        AND rr.race_status IS DISTINCT FROM 'no_race'
-  ), odds AS (
+  ), r AS (
+    SELECT res.*, o.win_all FROM res LEFT JOIN race_odds_final o ON o.race_id = res.race_id
+  ), odds AS (  -- object でない win_all は空にして jsonb_each の失敗を避ける
     SELECT r.race_id, kv.key::smallint AS b, kv.value::numeric AS odds
-      FROM r, jsonb_each(r.win_all) kv
+      FROM r, jsonb_each(CASE WHEN jsonb_typeof(r.win_all) = 'object' THEN r.win_all ELSE '{}'::jsonb END) kv
      WHERE kv.key ~ '^[1-6]$' AND jsonb_typeof(kv.value) = 'number'
+  ), per AS (
+    SELECT race_id, count(DISTINCT b) AS n, min(odds) AS mn FROM odds GROUP BY race_id
   ), full6 AS (
-    SELECT race_id FROM odds GROUP BY race_id
-    HAVING count(DISTINCT b) = 6 AND min(odds) > 0
+    SELECT race_id FROM per WHERE n = 6 AND mn > 0
+  ), ex AS (  -- 除いたレースの数を理由ごとに（取り逃し・6艇そろわない・票0）
+    SELECT jsonb_build_object(
+             'no_odds',   count(*) FILTER (WHERE p.race_id IS NULL),
+             'not_six',   count(*) FILTER (WHERE p.n < 6),
+             'zero_odds', count(*) FILTER (WHERE p.n = 6 AND p.mn <= 0)) AS j
+      FROM r LEFT JOIN per p ON p.race_id = r.race_id
   ), x AS (
     SELECT k.race_id, k.b,
            rank() OVER (PARTITION BY k.race_id ORDER BY k.odds)::smallint AS lo,
@@ -85,16 +92,16 @@ AS $$
       JOIN full6 f ON f.race_id = k.race_id
       JOIN r ON r.race_id = k.race_id
       LEFT JOIN race_start_timings st ON st.race_id = k.race_id AND st.boat_number = k.b
-  )
   ), w AS (  -- 同じオッズの艇は、またがる順位（lo〜lo+ties−1）に 1/ties ずつ数える
     SELECT x.*, g.pop::smallint AS pop, 1.0 / x.ties AS wt
       FROM x, generate_series(x.lo, x.lo + x.ties - 1) g(pop)
   )
   SELECT pop, b, sum(wt),
-         sum(wt) FILTER (WHERE NOT unranked AND rank1 = b),
-         sum(wt) FILTER (WHERE NOT unranked AND rank2 = b),
-         sum(wt) FILTER (WHERE NOT unranked AND rank3 = b),
+         COALESCE(sum(wt) FILTER (WHERE NOT unranked AND rank1 = b), 0),
+         COALESCE(sum(wt) FILTER (WHERE NOT unranked AND rank2 = b), 0),
+         COALESCE(sum(wt) FILTER (WHERE NOT unranked AND rank3 = b), 0),
          (SELECT count(*) FROM full6)::bigint,
+         (SELECT j FROM ex),
          min(min(left(race_id, 10))) OVER (),
          max(max(left(race_id, 10))) OVER ()
     FROM w
@@ -109,12 +116,14 @@ GRANT EXECUTE ON FUNCTION public.compute_popularity_finish_distribution(date, da
 ## 数え方の審査（data-scientist、2026-12-01）で直した所
 - 同じオッズは「2,2,4」でなく、またがる順位に等分（0.5 ずつ等）。2,2,4 だと3番・5番人気のマスが系統的に痩せる。そのため数の列は numeric
 - 除いたレースの数を理由ごとに残す（excluded_races）。6艇そろわない約7%の偏りを見るため
-- races は full6 の行数（6艇そろったレースの数）。SQL は PGlite の verify で確かめるまで未検証
+- races は full6 の行数（6艇そろったレースの数）。2026-12-02 に PGlite（作業用の一時スクリプト、本番に接続しない）で関数の作成と6レースの例（同じオッズ・返還艇が3着・欠場・票0・取り逃し・不成立）を確かめた: races=2、Σboats=12、Σfirst=2、Σthird=1（返還艇を数えない）、excluded={no_odds:1,not_six:1,zero_odds:1}。repo の verify はマイグレーションの PR で足す
+- 12/02 の ADR 審査で直した所: x の後の余分な `)`（構文エラー）。excluded_races の材料は RPC の列 excluded（no_odds・not_six・zero_odds）で返し、書き手が月ごとにキーごとに足す。1か月に6艇そろうレースが0なら行が返らず excluded も返らないので、その月は書き手が races=0 として扱い、全体の races=0 なら error
 
 ## 書き手（JS、マイグレーションの後の PR）
 - monthRanges（src/pure/racerHistoryWindow.js:31）で月ごとに呼んでマスごとに足す。打ち切られたら書かない
 - 36マスを0で埋め、upsertChangedRows（onConflict scope,popularity,boat_number）で全列の payload にして書く
-- excluded_races の材料（欠場・票0・取り逃しの数）は、RPC に返す列を足すか別の数え上げで取る（実装のときに決める）
+- excluded_races は RPC の列 excluded をキーごとに足す
+- p_to ≤ JST の昨日を純関数で検査し、違えば error で書かない（ADR-0115 決定2、手動の CLI も同じ）。window_end は渡した p_to をそのまま書く
 - rowsParsed にレースの数、races=0 なら error。report にオッズがそろった割合と所要時間
 - 共通ラッパ createScrapeCronHandler、registry に行、時刻は kfile-sync の後（07:30・12:30 JST）
 
@@ -139,6 +148,7 @@ SELECT count(*) FROM public.popularity_finish_distribution;  -- 0（36 になる
 5. live の後:
 ```sql
 SELECT count(*), max(races), sum(first_count), sum(boats)/6 FROM public.popularity_finish_distribution WHERE scope='national';  -- 36, R, R, R
+SELECT min(window_end), max(window_end), max(last_updated) FROM public.popularity_finish_distribution;  -- min=max=昨日（JST）、last_updated=今日
 ```
 
 ## 戻し
