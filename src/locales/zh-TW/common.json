@@ -4774,6 +4774,16 @@
     "empty": "我的看板是空的。可以恢復初始排列。",
     "more": "詳細 →",
     "placeholder": "內容將在下一版提供",
+    "pins": {
+      "at": "{{time}} 時點",
+      "refresh": "更新",
+      "deadline": "截止 {{time}}",
+      "cancelled": "停賽",
+      "winner": "第1名 {{boat}}號艇",
+      "closed": "已截止",
+      "exhibited": "已展示",
+      "beforeExhibition": "展示前"
+    },
     "caution": {
       "high": "易失守 {{count}}場",
       "mid": "中等 {{count}}場",
@@ -4786,7 +4796,8 @@
       "upcomingDeadline": "今日截止前的比賽已結束",
       "todayInCaution": "今日的注意度尚未提供",
       "formRanking": "今日的勝率變化尚未提供",
-      "gradeRacesToday": "今日沒有 SG、G1 賽事"
+      "gradeRacesToday": "今日沒有 SG、G1 賽事",
+      "racePins": "今日沒有關注的比賽"
     },
     "bannerHint": "長按 ⠿ 即可移動（電腦請拖曳 ⠿）",
     "grip": "移動{{name}}",

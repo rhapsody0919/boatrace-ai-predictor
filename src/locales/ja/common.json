@@ -4774,6 +4774,16 @@
     "empty": "マイボードが空。最初の並びに戻せる。",
     "more": "詳しく →",
     "placeholder": "中身は次の版で出す",
+    "pins": {
+      "at": "{{time}} 時点",
+      "refresh": "更新",
+      "deadline": "締切 {{time}}",
+      "cancelled": "中止",
+      "winner": "1着 {{boat}}号艇",
+      "closed": "締切済",
+      "exhibited": "展示あり",
+      "beforeExhibition": "展示前"
+    },
     "caution": {
       "high": "崩れやすい {{count}}件",
       "mid": "中くらい {{count}}件",
@@ -4786,7 +4796,8 @@
       "upcomingDeadline": "今日の締切前のレースは終わった",
       "todayInCaution": "今日の注意度はまだ無い",
       "formRanking": "今日の勝率の変化はまだ出ていない",
-      "gradeRacesToday": "今日は SG・G1 の開催がない"
+      "gradeRacesToday": "今日は SG・G1 の開催がない",
+      "racePins": "今日の気になるレースは無い"
     },
     "bannerHint": "⠿ を長押しして動かす（PC は ⠿ をつかんで動かす）",
     "grip": "{{name}}を動かす",

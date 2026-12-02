@@ -6,7 +6,7 @@ import Header from "../components/Header";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import {
   MyFavoriteRunsPart, MyFormRankingPart, MyGradeRacesTodayPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
-  MyVenuesTodayPart,
+  MyRacePinsPart, MyVenuesTodayPart,
 } from "../components/my/MyTodayParts.jsx";
 import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
@@ -210,13 +210,14 @@ const PART_COMPONENTS = {
   "my.formRanking": MyFormRankingPart,
   "my.gradeRacesToday": MyGradeRacesTodayPart,
   "my.venuesToday": MyVenuesTodayPart,
+  "race.pins": MyRacePinsPart,
 };
 
 /** 部品の中身 */
-function PartBody({ card }) {
+function PartBody({ card, params }) {
   const { t } = useTranslation();
   const Part = PART_COMPONENTS[card];
-  return Part ? <Part /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>;
+  return Part ? <Part params={params} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>;
 }
 
 function MyBanner({ status }) {
@@ -274,7 +275,7 @@ export default function MyDashboard() {
                   onUp={() => moveTo(key, keys[i - 1])} onDown={() => moveTo(key, keys[i + 1])}
                   onRemove={() => removePart(i)} lifted={drag?.key === key} grabbed={grabbed === key}
                   gripProps={gripProps(key, i)}>
-                  <PartBody card={item.card} />
+                  <PartBody card={item.card} params={item.params} />
                 </MyPartFrame>
               );
             })}
