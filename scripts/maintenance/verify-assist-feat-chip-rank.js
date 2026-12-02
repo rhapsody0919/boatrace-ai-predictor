@@ -18,10 +18,16 @@ import { thinkingAssistFacts } from "../../e2e/thinking-assist-fixture.js";
 const fx = { facts: thinkingAssistFacts() };
 const base = fx.facts.today;
 const recentOf = (today, boat = 1) =>
-  featChips({ boat, today, finalRound: true }).find((f) => f.id === "recentWin");
+  featChips({ boat, today, finalRound: true }).find(
+    (f) => f.id === "recentWin",
+  );
 
 // 1号艇の直近30走の1着率は6艇中2位（固定データ）。札は付かない
-assert.equal(recentOf(base), undefined, "前提: 固定データの1号艇は一番ではない");
+assert.equal(
+  recentOf(base),
+  undefined,
+  "前提: 固定データの1号艇は一番ではない",
+);
 
 // 1号艇を一番にする: 札は「直近30走の1着率 6艇中1位」。旧の「最近よく勝つ」は出さない
 const top = structuredClone(base);
@@ -48,16 +54,29 @@ assert.equal(
 );
 const absent = structuredClone(five);
 absent.classes[5] = null;
-assert.equal(C.feat.recentWin(recentOf(absent).rank), "直近30走の1着率 5艇中1位");
-assert.equal(C.factMark("平均ST（直近30走）", { of: 5, from: 5, to: 5 }), "平均ST 記録のある5艇中5位");
-assert.equal(C.factMark("平均ST（直近30走）", { of: 5, from: 1, to: 1, racing: 5 }), "平均ST 5艇中1位");
+assert.equal(
+  C.feat.recentWin(recentOf(absent).rank),
+  "直近30走の1着率 5艇中1位",
+);
+assert.equal(
+  C.factMark("平均ST（直近30走）", { of: 5, from: 5, to: 5 }),
+  "平均ST 記録のある5艇中5位",
+);
+assert.equal(
+  C.factMark("平均ST（直近30走）", { of: 5, from: 1, to: 1, racing: 5 }),
+  "平均ST 5艇中1位",
+);
 
 // 出走表の札（図の「良い方の札」）: 一番良い（bucket 1）で差が大きい材料。名前の「（直近30走）」は札では省く
 const scope = factsScope(fx.facts.facts, base, 1, null);
 const mark = boardFactMark(
   factChips({ scope, today: base, boat: 1, post: false, finalRound: true }),
 );
-assert.equal(mark.key, "st_mean30", "前提: NC の1号艇は平均ST が一番で差が大きい");
+assert.equal(
+  mark.key,
+  "st_mean30",
+  "前提: NC の1号艇は平均ST が一番で差が大きい",
+);
 assert.equal(C.factMark(C.factNames[mark.key], mark.rank), "平均ST 6艇中1位");
 const markRecent = boardFactMark(
   factChips({ scope, today: top, boat: 1, post: false, finalRound: true }),
@@ -70,6 +89,103 @@ assert.equal(
 assert.ok(
   !/が一番/.test(C.factMark("直近30走の1着率", markRecent.rank)),
   "旧の「が一番高い」の言い方は出さない",
+);
+
+// ---- 文言の完全一致（この PR で変えた factMark・feat.recentWin と、並びの feat・featWhy・項目名を1字単位で固定する）----
+const r6 = (from, to = from) => ({ of: 6, from, to });
+assert.equal(C.factMark("直近30走の1着率", r6(1)), "直近30走の1着率 6艇中1位");
+assert.equal(
+  C.factMark("直近30走の1着率", r6(1, 2)),
+  "直近30走の1着率 6艇中1〜2位",
+);
+assert.equal(C.factMark("全国勝率", r6(1)), "全国勝率 6艇中1位");
+assert.equal(
+  C.factMark("当地勝率", { of: 5, from: 1, to: 1 }),
+  "当地勝率 記録のある5艇中1位",
+);
+assert.equal(
+  C.factMark("当地勝率", { of: 5, from: 1, to: 1, racing: 5 }),
+  "当地勝率 5艇中1位",
+);
+assert.equal(
+  C.factMark("当地勝率", { of: 5, from: 1, to: 1, racing: 6 }),
+  "当地勝率 記録のある5艇中1位",
+);
+assert.equal(
+  C.factMark("モーター2連率", { of: 6, from: 1, to: 1, racing: 6 }),
+  "モーター2連率 6艇中1位",
+);
+assert.equal(
+  C.factMark("平均ST（直近30走）", r6(1)),
+  "平均ST 6艇中1位",
+  "名前の「（直近30走）」は札では省く",
+);
+assert.equal(
+  C.feat.recentWin({ of: 4, from: 2, to: 3, racing: 4 }),
+  "直近30走の1着率 4艇中2〜3位",
+);
+assert.deepEqual(
+  [
+    C.feat.stFast,
+    C.feat.seriesGood,
+    C.feat.natTop,
+    C.feat.locTop("徳山"),
+    C.feat.locNone,
+    C.feat.tech("まくり"),
+  ],
+  [
+    "スタートが早い",
+    "今節好調",
+    "実力上位",
+    "徳山が得意",
+    "当地の記録なし",
+    "まくりで勝つことが多い",
+  ],
+);
+assert.deepEqual(
+  [
+    C.featWhy.stFast,
+    C.featWhy.seriesGood,
+    C.featWhy.recentWin,
+    C.featWhy.natTop,
+    C.featWhy.locTop,
+    C.featWhy.locNone,
+    C.featWhy.tech(5, "まくり", 3),
+  ],
+  [
+    "平均ST（直近30走）が6艇で一番早い",
+    "今節の平均着順点（前日まで）が6艇で一番高い",
+    "直近30走の1着率が6艇で一番高い",
+    "全国勝率が6艇で一番高い",
+    "当地勝率が6艇で一番高い",
+    "当地勝率の記録が無い",
+    "直近90日の1着5回のうちまくりが3回",
+  ],
+);
+assert.equal(C.featTitle, "成績から付けた札");
+assert.deepEqual(Object.values(C.factNames), [
+  "全国勝率",
+  "当地勝率",
+  "直近30走の1着率",
+  "モーター2連率",
+  "ボート2連率",
+  "平均ST（直近30走）",
+  "展示タイム",
+  "今節の平均着順点",
+]);
+assert.deepEqual(Object.entries(C.factWords), [
+  ["high", "高い"],
+  ["low", "低い"],
+  ["early", "早い"],
+  ["late", "遅い"],
+  ["fast", "速い"],
+  ["slow", "遅い"],
+]);
+// 旧の言い方は出さない
+assert.ok(
+  ![C.feat.recentWin(r6(1)), C.factMark("平均ST（直近30走）", r6(1))].some(
+    (t) => /が一番|最近よく勝つ/.test(t),
+  ),
 );
 
 console.log("全ての検証に成功しました");
