@@ -4878,6 +4878,12 @@
       "has": "✓ 入っている",
       "limit": "12個まで。1つ外すと足せる",
       "pinsHint": "気になるレースは、レース詳細の「＋気になる」で加える",
+      "pick": "お気に入りから選ぶ ›",
+      "back": "‹ 部品の一覧へ戻る",
+      "noFavRacers": "選手ページの☆を付けると、ここで選べる。",
+      "findRacers": "選手を探す",
+      "noFavVenues": "会場ページの☆を付けると、ここで選べる。",
+      "findVenues": "会場の一覧へ",
       "group": {
         "today": "今日",
         "racers": "☆の選手",
@@ -4891,7 +4897,9 @@
         "my_venuesToday": "24会場の今日の開催",
         "race_pins": "目を付けたレースの締切・展示・1着",
         "my_favoriteRuns": "☆の選手は今日何R・何号艇か",
-        "my_favoriteVenuesToday": "☆の会場は今日やっているか"
+        "my_favoriteVenuesToday": "☆の会場は今日やっているか",
+        "racer_courseStats": "この選手はこのコースで強いか",
+        "venue_courseFirstRate": "この場はインが強いか"
       }
     },
     "partsOf": {

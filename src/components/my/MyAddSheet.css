@@ -123,3 +123,19 @@
   font-weight: 400;
   color: var(--text-secondary);
 }
+
+/* ☆から主語を選ぶ一覧（形の見本は付けない） */
+.my-add-sheet__opt--subject {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.my-add-sheet__back {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
