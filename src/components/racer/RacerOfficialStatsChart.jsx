@@ -115,6 +115,64 @@ function touchPick(e, W, n, cw, setPick) {
   setPick({ i, pinned: true });
 }
 
+// 横軸の札: 公式の呼び名（「25後」）と、その下に成績を集め始めた月。枠の隣の期には月を出さない
+// （枠の下に別の期の月が来て、今の級をその月からの成績で決めたように読めた。ファン評価 2026-12-02）
+function PeriodTicks({ chartData, labeled, inUseIndex, n, x0, cw, W }) {
+  return (
+    <>
+    {chartData.map((d, i) =>
+      labeled(i) ? (
+        <text
+          key={d.label}
+          x={x0(i) + cw / 2}
+          y={H - PAD.b + 16}
+          data-label={d.label}
+          className={`trc-tick rps-period${i === n - 1 ? " rps-latest" : ""}`}
+          textAnchor="middle"
+        >
+          {shortLabel(d.label)}
+        </text>
+      ) : null,
+    )}
+    {chartData.map((d, i) =>
+      labeled(i) && (inUseIndex < 0 || Math.abs(i - inUseIndex) !== 1) ? (
+        <text key={`f${d.label}`} x={tickX(x0(i) + cw / 2, 26, W)} y={H - PAD.b + 31} className="trc-tick rps-from" textAnchor="middle" fontSize={10}>
+          {d.from}
+        </text>
+      ) : null,
+    )}
+    </>
+  );
+}
+
+// 期の帯の当たり（触れる・押すと吹き出し）。出走のある期に data-starts
+function HitBands({ chartData, x0, cw, pick, setPick }) {
+  return (
+    <>
+    {chartData.map((d, i) => (
+      <rect
+        key={`h${d.label}`}
+        className="rps-hit"
+        data-starts={d.starts > 0 ? "1" : undefined}
+        x={x0(i)}
+        y={PAD.t}
+        width={cw}
+        height={H - PAD.t - PAD.b}
+        fill="transparent"
+        onPointerEnter={() =>
+          !pick?.pinned && setPick({ i, pinned: false })
+        }
+        onClick={() =>
+          setPick((p) =>
+            p?.pinned && p.i === i ? null : { i, pinned: true },
+          )
+        }
+      />
+    ))}
+    </>
+  );
+}
+
 export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: metricKey = "winRate", inUseKey = null }) {
   const [ref, W] = useChartWidth();
   const [pick, setPick] = useState(null);
@@ -160,27 +218,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
         <path className="rps-rise" d={rise} fill="none" />
         <path className="rps-step" d={flat} fill="none" />
         <ValueLabel chartData={chartData} metric={metric} inUseIndex={inUseIndex} x0={x0} cw={cw} y={y} W={W} />
-        {chartData.map((d, i) =>
-          labeled(i) ? (
-            <text
-              key={d.label}
-              x={x0(i) + cw / 2}
-              y={H - PAD.b + 16}
-              data-label={d.label}
-              className={`trc-tick rps-period${i === n - 1 ? " rps-latest" : ""}`}
-              textAnchor="middle"
-            >
-              {shortLabel(d.label)}
-            </text>
-          ) : null,
-        )}
-        {chartData.map((d, i) =>
-          labeled(i) && (inUseIndex < 0 || Math.abs(i - inUseIndex) !== 1) ? (
-            <text key={`f${d.label}`} x={tickX(x0(i) + cw / 2, 26, W)} y={H - PAD.b + 31} className="trc-tick rps-from" textAnchor="middle" fontSize={10}>
-              {d.from}
-            </text>
-          ) : null,
-        )}
+        <PeriodTicks chartData={chartData} labeled={labeled} inUseIndex={inUseIndex} n={n} x0={x0} cw={cw} W={W} />
         {picked && (
           <rect
             x={x0(pick.i)}
@@ -190,26 +228,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
             className="rps-picked"
           />
         )}
-        {chartData.map((d, i) => (
-          <rect
-            key={`h${d.label}`}
-            className="rps-hit"
-            data-starts={d.starts > 0 ? "1" : undefined}
-            x={x0(i)}
-            y={PAD.t}
-            width={cw}
-            height={H - PAD.t - PAD.b}
-            fill="transparent"
-            onPointerEnter={() =>
-              !pick?.pinned && setPick({ i, pinned: false })
-            }
-            onClick={() =>
-              setPick((p) =>
-                p?.pinned && p.i === i ? null : { i, pinned: true },
-              )
-            }
-          />
-        ))}
+        <HitBands chartData={chartData} x0={x0} cw={cw} pick={pick} setPick={setPick} />
       </svg>
       {picked && (
         <PeriodTip d={picked} metric={metric} leftPct={((x0(pick.i) + cw / 2) / W) * 100} />
