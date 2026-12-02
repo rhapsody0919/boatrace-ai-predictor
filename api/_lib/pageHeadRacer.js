@@ -9,6 +9,7 @@
  * - 鍵は anon キーだけ（VITE_SUPABASE_ANON_KEY か SUPABASE_ANON_KEY）
  */
 import { PAGE_HEAD_VERSION } from "./pageHeadApi.js";
+import { getDaysAgoJST } from "../../src/pure/jstDate.js";
 import { makeRacer } from "../../src/pure/racerModel.js";
 import { buildRacerSummary } from "../../src/pure/racerOfficialPeriodStats.js";
 import { racerPageMeta } from "../../src/pure/racerPageHead.js";
@@ -81,9 +82,10 @@ export function createRacerSource({ fetchImpl = (...args) => fetch(...args), env
  * 選手の head の JSON の中身（材料から組む純な部分）
  * @param {{profile: object|null, grade: string|null, periodRows: object[]}} material
  * @param {string} racerId
+ * @param {string|null} [today] JST の今日。渡すと公式が今日使っている期で title を組む（人の画面と同じ）
  */
-export function racerHeadOf({ profile, grade, periodRows }, racerId) {
-  const summary = buildRacerSummary(periodRows);
+export function racerHeadOf({ profile, grade, periodRows }, racerId, today = null) {
+  const summary = buildRacerSummary(periodRows, today);
   const meta = racerPageMeta({ profile, grade }, racerId, summary);
   return {
     title: meta.title,
@@ -97,9 +99,10 @@ const plain = (status, headers, body) => ({ status, headers, body });
 
 /**
  * @param {{method?: string, url?: string}} req
- * @param {{getRacer: (racerId: string) => Promise<{profile: object|null, grade: string|null, periodRows: object[]}>}} deps
+ * @param {{getRacer: (racerId: string) => Promise<{profile: object|null, grade: string|null, periodRows: object[]}>, today?: () => string|null}} deps
+ *   today は JST の今日を返す関数（本番は createRacerHeadHandler が渡す。無ければ最新の期の旧来の動き）
  */
-export async function respondRacerHead({ method, url }, { getRacer }) {
+export async function respondRacerHead({ method, url }, { getRacer, today = () => null }) {
   if (method !== "GET" && method !== "HEAD") {
     return plain(405, { ...NO_STORE, Allow: "GET, HEAD" }, "405 Method Not Allowed\n");
   }
@@ -115,7 +118,7 @@ export async function respondRacerHead({ method, url }, { getRacer }) {
     const material = await getRacer(m[1]);
     // 選手が無い（人の画面は「該当する選手なし」で noindex）。CDN に残さない
     if (!material.profile) return plain(404, NO_STORE, "404 Not Found\n");
-    const body = JSON.stringify({ v: PAGE_HEAD_VERSION, kind: "racer", ...racerHeadOf(material, m[1]) });
+    const body = JSON.stringify({ v: PAGE_HEAD_VERSION, kind: "racer", ...racerHeadOf(material, m[1], today()) });
     return plain(200, RACER_HEAD_HEADERS, body);
   } catch (e) {
     console.error(`[page-head] racer ${m[1]}: 503 ${e?.name}: ${e?.message}`);
@@ -126,9 +129,9 @@ export async function respondRacerHead({ method, url }, { getRacer }) {
 const defaultSource = createRacerSource();
 
 /** Vercel の Node 関数のハンドラ（req, res）。deps は verify で差し替える */
-export function createRacerHeadHandler({ getRacer = defaultSource } = {}) {
+export function createRacerHeadHandler({ getRacer = defaultSource, today = () => getDaysAgoJST(0) } = {}) {
   return async function handler(req, res) {
-    const { status, headers, body } = await respondRacerHead({ method: req.method, url: req.url }, { getRacer });
+    const { status, headers, body } = await respondRacerHead({ method: req.method, url: req.url }, { getRacer, today });
     res.statusCode = status;
     for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
     res.end(req.method === "HEAD" ? undefined : body);

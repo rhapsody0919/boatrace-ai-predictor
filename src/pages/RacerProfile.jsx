@@ -8,7 +8,7 @@ import {
   isRacerIndexable,
   RACER_INDEX_ACTIVE_DAYS,
 } from "../utils/racerIndexPolicy";
-import { getDaysAgoJST, isToday } from "../utils/dateUtils";
+import { getDaysAgoJST, getTodayJST, isToday } from "../utils/dateUtils";
 import {
   useRacerPageData,
   useRacerStats,
@@ -61,8 +61,9 @@ export default function RacerProfile() {
   // （race_idの再パース・文字列sliceを重複させない）
   const todayVenueCode = pickTodayVenue(motorStatus, isToday);
 
-  // 期別の値が届く前は今の文のまま、届いたら勝率等を足した文に差し替える（BOA-1688）
-  const summary = buildRacerSummary(period.periodRows);
+  // 期別の値が届く前は今の文のまま、届いたら勝率等を足した文に差し替える（BOA-1688）。
+  // 期は公式が今日使っている期（2026-12-02 オーナー）。頭・題名・平均ST（公式）が同じ期を指す
+  const summary = buildRacerSummary(period.periodRows, getTodayJST());
   const { displayName, title, description, canonicalUrl } = racerPageMeta(data, racerId, summary);
   useSocialMeta(buildSocialMeta({ loading, error, data, title, description, canonicalUrl }));
   const snapshotReady = isSnapshotReady({
