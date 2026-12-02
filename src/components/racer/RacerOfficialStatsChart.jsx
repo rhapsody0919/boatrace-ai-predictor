@@ -182,7 +182,8 @@ function HitBands({ chartData, x0, cw, pick, setPick }) {
 }
 
 // 集計中の期（公式の期別成績はまだ無い）を右端の破線の段で（オーナー 2026-12-02「期の途中のデータも集計して公式以上の価値に」）。
-// 値は racer_term_stats から公式と同じ計算で当サイトが集計。走数が少なく大きく揺れるので、値は灰の字で「（N走中）」を添え、
+// 値は racer_term_stats から公式と同じ計算で当サイトが集計。走数が少なく大きく揺れるので、値は図の上の1行に灰の字で「（N走中）」を添えて出し
+// （図の中に札を置くと公式の最新の期の段や枠の見出しに重なった。ファン評価 2周目）、
 // 公式の段からの縦線でつながない（つなぐと「急落」の向きに見えた。ファン評価 2026-12-02、number-wording.md の30走未満の灰）。
 // 縦軸は公式の期だけで決め、範囲の外の値は端に寄せる
 function MidStep({ mid, metric, n, x0, cw, y, domain, W }) {
@@ -193,8 +194,6 @@ function MidStep({ mid, metric, n, x0, cw, y, domain, W }) {
     <g data-testid="rps-mid">
       <rect x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
       <path d={`M${x0(n)},${vy} L${x0(n) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
-      <text x={W - PAD.r} y={vy - 6} textAnchor="end" fontSize={11} fill="var(--text-secondary)"
-        stroke="var(--surface-card)" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">{`${metric.fmt(v)}（${mid.starts}走中）`}</text>
       <text x={tickX(x0(n) + cw / 2, 16, W)} y={H - PAD.b + 31} className="trc-tick" textAnchor="middle" fontSize={10}>集計中</text>
     </g>
   );
@@ -235,13 +234,18 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
   const { n, cw, y, x0, labeled } = geometry(chartData, rateAxis, W, mid ? 1 : 0);
   const { flat, rise } = stepPaths(chartData, metric.key, x0, cw, y);
   const inUseIndex = chartData.findIndex((d) => d.key === inUseKey);
-  const midRow = mid && { label: "集計中（当サイト集計）", range: mid.from, starts: mid.starts, ...mid.values };
+  const midRow = mid && { label: "集計中・当サイト", range: mid.from, starts: mid.starts, ...mid.values };
   const picked = pick === null ? null : pick.i === n ? midRow : chartData[pick.i];
   return (
     <div
       className="racer-official-chart"
       onPointerLeave={() => !pick?.pinned && setPick(null)}
     >
+      {mid && (
+        <p className="racer-official-note" data-testid="rps-mid-value" style={{ margin: "0 0 2px" }}>
+          {`集計中（${mid.from}）: ${metric.name} ${metric.fmt(mid.values[metric.key])}（${mid.starts}走中）`}
+        </p>
+      )}
       <svg
         ref={ref}
         className="trc-svg rps-svg"
