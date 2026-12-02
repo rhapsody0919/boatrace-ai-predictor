@@ -17,7 +17,8 @@
  *   空の列や節ごと消すと、夕方に崩れ注意の列だけ・節ごとが説明なく消えた（PR #1248 ファン評価2周目）
  * - 同じ値のレースは締切の早い順（startTime "HH:MM"、無いものは後ろ）。pct は整数で同値が多く、
  *   入力の順（会場の順）で5本目の境が決まっていた（PR #1602 レビュー）
- * @returns {{high: Array, low: Array, allClosed: boolean, poolSize: number}}
+ * - highTotal・lowTotal は選ぶ前の件数（列の見出しの「N レース中」。表示と同じ pool を母数にする、導線の直し 2026-12-02）
+ * @returns {{high: Array, low: Array, allClosed: boolean, poolSize: number, highTotal: number, lowTotal: number}}
  */
 export function pickVolatilityHighlights(races, maxCount, key = "percentile") {
   const open = races.filter((r) => !r.closed);
@@ -25,13 +26,20 @@ export function pickVolatilityHighlights(races, maxCount, key = "percentile") {
   const pool = allClosed ? races : open;
   const byStartTime = (a, b) =>
     (a.startTime ?? "99:99").localeCompare(b.startTime ?? "99:99");
-  const high = pool
-    .filter((r) => r.level === "high")
+  const highAll = pool.filter((r) => r.level === "high");
+  const lowAll = pool.filter((r) => r.level === "low");
+  const high = [...highAll]
     .sort((a, b) => b[key] - a[key] || byStartTime(a, b))
     .slice(0, maxCount);
-  const low = pool
-    .filter((r) => r.level === "low")
+  const low = [...lowAll]
     .sort((a, b) => a[key] - b[key] || byStartTime(a, b))
     .slice(0, maxCount);
-  return { high, low, allClosed, poolSize: pool.length };
+  return {
+    high,
+    low,
+    allClosed,
+    poolSize: pool.length,
+    highTotal: highAll.length,
+    lowTotal: lowAll.length,
+  };
 }
