@@ -3164,6 +3164,8 @@
       "finalCountHeader": "優出数",
       "championshipCountHeader": "優勝数",
       "firstPlaceRateHeader": "1着率",
+      "firstPlaceRunsOf": "{{n}}走中",
+      "firstPlaceRateSource": "会場公式​の集計",
       "championshipHistoryHeading": "優勝した日・選手",
       "championshipHistoryEmpty": "現行モーターの使用開始以降、優勝戦での1着記録はまだありません",
       "championshipHistoryUnknownGeneration": "現行モーターの使用開始日が取得できていないため、表示していません（入れ替え前の別モーターの記録が混ざるのを避けるため）",

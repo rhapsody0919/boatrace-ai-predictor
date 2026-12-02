@@ -3173,6 +3173,8 @@
       "finalCountHeader": "Finals",
       "championshipCountHeader": "Championships",
       "firstPlaceRateHeader": "1st-place rate",
+      "firstPlaceRunsOf": "of {{n}} races",
+      "firstPlaceRateSource": "Venue's official totals",
       "championshipHistoryHeading": "Championship wins",
       "championshipHistoryEmpty": "No championship-race wins yet since the current motor set went into service",
       "championshipHistoryUnknownGeneration": "Not shown because the start date of the current motor set is unavailable (to avoid mixing in wins by a previous motor with the same number)",

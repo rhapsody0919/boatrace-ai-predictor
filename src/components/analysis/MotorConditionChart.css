@@ -634,6 +634,29 @@
   background-color: color-mix(in srgb, var(--text-secondary) 18%, transparent);
 }
 
+/* 見出しの2行目（値の出どころ「会場公式の集計」）。列の幅は値（18.3%）で決まるので、この行は幅に数えない
+   （width: 0）。一覧は 375px で右端から「‹」を1回押すと左端へ戻る幅に収まっていて（BOA-742）、数px広がった
+   だけで CI では2回かかった。箱は見出しの左右の余白まで伸ばして中央に置き、隣の「機力指数」にくっつかない
+   ようにする。語の途中で折らず（keep-all）、折るのは訳の中の ZWSP の所だけ */
+.motor-head-period {
+  display: block;
+  width: 0;
+  min-width: calc(100% + 0.6rem);
+  margin-inline: -0.3rem;
+  text-align: center;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-normal);
+  white-space: normal;
+  word-break: keep-all;
+}
+
+/* 1着率の値の下の「N走中」も列の幅に数えない（見出しの2行目と同じ理由。値の幅で列が決まる） */
+.motor-waku-n.motor-rate1-n {
+  width: 0;
+  min-width: 100%;
+  white-space: nowrap;
+}
+
 .motor-waku-n {
   display: block;
   font-size: var(--font-size-2xs);
