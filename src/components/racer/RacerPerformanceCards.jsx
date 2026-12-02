@@ -105,7 +105,7 @@ export function SummaryCards({ formSummary, officialAvgSt, aggregatedStats }) {
  */
 const CHIP = {
   padding: "4px 12px",
-  minHeight: "2rem",
+  minHeight: "2.75rem",
   border: "1px solid var(--border-hairline)",
   borderRadius: "999px",
   background: "var(--surface-card)",
@@ -113,7 +113,7 @@ const CHIP = {
   fontSize: "var(--font-size-sm)",
   cursor: "pointer",
 };
-const CHIP_ON = { ...CHIP, background: "var(--brand-accent-primary)", borderColor: "var(--brand-accent-primary)", color: "var(--color-white)", fontWeight: 700 };
+const CHIP_ON = { ...CHIP, background: "var(--brand-accent-primary)", borderColor: "var(--brand-accent-primary)", color: "var(--surface-page)", fontWeight: 700 };
 
 export function WinRateChart({ steps }) {
   const [metricKey, setMetricKey] = useState("winRate");
