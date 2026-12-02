@@ -10,8 +10,9 @@ import {
   shiftDate,
 } from "../utils/pretestRows";
 import { computeMotorPowerIndex } from "../utils/motorPowerIndex.js";
-import { chunkArray, withCache } from "./core.js";
+import { chunkArray, isPermissionDeniedError, withCache } from "./core.js";
 import { makeMotorPretest } from "../pure/motorModel.js";
+import { motorNumbersForSums, powerIndexFromSums } from "../pure/motorPowerSums.js";
 import {
   beforeKey,
   findBoatColumnIndex,
@@ -144,6 +145,69 @@ export function getMotorPowerIndex(venueCode, motorNumber, days = 90, beforeRace
     );
   }
 
+// RPC get_motor_power_sums が本番に無い（未適用: PostgREST は PGRST202、PostgreSQL は 42883）か、呼ぶ権限が無いか。
+// そのときは機ごとの今の読み（getMotorPowerIndex）に落とす。他の失敗は投げる（データなしにしない）
+const isPowerSumsRpcUnavailable = (error) =>
+  error?.code === "PGRST202" ||
+  error?.code === "42883" ||
+  isPermissionDeniedError(error);
+
+async function fetchPowerSumsOrNull(venueCode, motors, since, beforeRaceId) {
+  // null の引数は鍵ごと外す（GET で送ると "null" の文字列になる。db-draft §6）
+  const args = { p_venue_code: venueCode, p_motor_numbers: motors, p_since: since };
+  if (beforeRaceId !== null) args.p_before_race_id = beforeRaceId;
+  try {
+    const { data } = await supabase.rpc("get_motor_power_sums", args);
+    return data ?? [];
+  } catch (error) {
+    if (isPowerSumsRpcUnavailable(error)) return null;
+    throw error;
+  }
+}
+
+/**
+ * 複数の機の機力指数を、RPC 1本（get_motor_power_sums、docs/design/motor-power-index-rpc/db-draft.md）でまとめて出す。
+ * 戻り値は motorNumbers と同じ並びで、1機ずつの getMotorPowerIndex と同じ形。RPC が無い間は getMotorPowerIndex に落とす。
+ * レース詳細の出走表・新しいモーターの列が同じ引数で呼ぶので、withCache の取り込みの重複の省きで1本にまとまる。
+ * キーの末尾は beforeKey（race_id）にして、過去レースの長い TTL を効かせる
+ */
+export function getMotorPowerIndexes(venueCode, motorNumbers, days = 90, beforeRaceId = null) {
+  const motors = motorNumbersForSums(motorNumbers);
+  const blank = (motorNumber) => ({
+    venue_code: venueCode,
+    motor_number: motorNumber,
+    sample_count: 0,
+    actual_rate2: null,
+    actual_rate3: null,
+    avg_baseline_rate2: null,
+    power_index: null,
+    generation_unknown: false,
+    clipped_by_generation: false,
+  });
+  const list = withCache(
+    `motor-power-indexes-v1-${venueCode}-${motors.join(".")}-${days}${beforeKey(beforeRaceId)}`,
+    async () => {
+      if (motors.length === 0) return [];
+      const window = await motorWindowStart(venueCode, days, beforeRaceId);
+      if (window.since === null) {
+        return motors.map((m) => ({ ...blank(m), generation_unknown: true }));
+      }
+      const sums = await fetchPowerSumsOrNull(venueCode, motors, window.since, beforeRaceId);
+      if (sums === null) {
+        return Promise.all(motors.map((m) => getMotorPowerIndex(venueCode, m, days, beforeRaceId)));
+      }
+      return motors.map((m) => ({
+        ...blank(m),
+        clipped_by_generation: window.clippedByGeneration,
+        ...powerIndexFromSums(sums.find((row) => row.motor_number === m)),
+      }));
+    },
+  );
+  return list.then((rows) =>
+    motorNumbers.map((n) => rows.find((row) => row.motor_number === n) ?? blank(n ?? null)),
+  );
+}
+
 /**
  * 新しいモーターの最初の開催向けの列（BOA-830、2026-10-11 ユーザー決定）。
  * 公式の出走表のモーター2連率は、入れ替え後の最初の節の間は全艇 0（2節目の初日から入る）。
@@ -202,12 +266,9 @@ export async function getRaceMotorFreshness(raceId, venueCode, rows) {
       return fallback;
     };
     const [own, meetStart, firstMeet] = await Promise.all([
+      // 出走表（getRaceMotorBreakdown）と同じ引数のまとめ読み。取り込みの重複の省きで RPC 1本になる
       needOwn
-        ? Promise.all(
-            rows.map((r) =>
-              getMotorPowerIndex(venueCode, r.motor_number, 90, raceId),
-            ),
-          )
+        ? getMotorPowerIndexes(venueCode, rows.map((r) => r.motor_number), 90, raceId)
         : null,
       fresh
         ? getVenueMeetStart(venueCode, raceDate).catch(
@@ -224,20 +285,12 @@ export async function getRaceMotorFreshness(raceId, venueCode, rows) {
     ]);
     // 節の初日より前（race_id < "YYYY-MM-DD"）の走数。公式は節の途中で変わらないので、
     // 公式の値はこの走りで出た数字
+    // 6機を1本で読み、公式 > 0 の艇だけ使う
     const prior =
       meetStart !== null
-        ? await Promise.all(
-            rows.map((r, i) =>
-              official[i] > 0
-                ? getMotorPowerIndex(
-                    venueCode,
-                    r.motor_number,
-                    90,
-                    meetStart,
-                  )
-                : null,
-            ),
-          )
+        ? (
+            await getMotorPowerIndexes(venueCode, rows.map((r) => r.motor_number), 90, meetStart)
+          ).map((index, i) => (official[i] > 0 ? index : null))
         : null;
     return {
       columns: rows.map((_, i) => ({
