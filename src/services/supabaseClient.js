@@ -40,6 +40,7 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
+import { createRelayFetch } from "../pure/relayFetch.js";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -70,8 +71,27 @@ function applyThrowOnError(queryBuilder) {
   return queryBuilder;
 }
 
+// 読み取りの中継（/api/sb、ADR-0116）を使うのは本番の host だけ。dev・E2E（localhost）・人の枝の Preview は
+// 今までどおり Supabase へ直に読む（E2E の録画の URL を変えない）。振り分けは src/pure/relayFetch.js
+const RELAY_HOST = "www.boat-ai.jp";
+
+function relayFetchForThisPage() {
+  if (typeof window === "undefined" || window.location?.hostname !== RELAY_HOST)
+    return undefined;
+  return createRelayFetch(
+    globalThis.fetch.bind(globalThis),
+    `${window.location.origin}/api/sb`,
+    (reason) => console.warn(`[sb-relay] 中継をやめて直で取り直す: ${reason}`),
+  );
+}
+
 function createThrowingClient(url, key) {
-  const client = createClient(url, key);
+  const relayFetch = relayFetchForThisPage();
+  const client = createClient(
+    url,
+    key,
+    relayFetch ? { global: { fetch: relayFetch } } : undefined,
+  );
 
   const rawFrom = client.from.bind(client);
   client.from = (table) => applyThrowOnError(rawFrom(table));
