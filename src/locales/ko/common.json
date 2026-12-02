@@ -4611,6 +4611,22 @@
     "empty": "마이 보드가 비어 있습니다. 처음 배열로 되돌릴 수 있습니다.",
     "more": "자세히 →",
     "placeholder": "내용은 다음 버전에서 제공합니다",
+    "bannerHint": "⠿ 버튼을 길게 눌러 이동 (PC는 ⠿ 버튼을 끌어서 이동)",
+    "grip": "{{name}} 이동",
+    "resetDefaults": "처음 배열로 되돌리기",
+    "resetConfirm": "처음 배열로 되돌릴까요? 지금의 배열은 지워집니다",
+    "menu": "{{name}} 메뉴",
+    "menuUp": "위로",
+    "menuDown": "아래로",
+    "menuRemove": "마이 보드에서 빼기",
+    "toast": {
+      "removed": "{{name}}을(를) 마이 보드에서 뺐습니다",
+      "undo": "되돌리기",
+      "holdHint": "⠿ 버튼을 길게 누르면 잡을 수 있습니다",
+      "saveFailed": "저장하지 못했습니다",
+      "storageFull": "기기 저장 공간이 가득 차 저장하지 못했습니다",
+      "locked": "이 배열은 편집할 수 없습니다. 페이지를 다시 불러오세요"
+    },
     "parts": {
       "my_upcomingDeadline": "마감이 가까운 레이스",
       "my_todayInCaution": "오늘의 1코스 이변 주의도",

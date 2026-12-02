@@ -4625,6 +4625,22 @@
     "empty": "My Board is empty. You can restore the starting layout.",
     "more": "More →",
     "placeholder": "Contents come in the next version",
+    "bannerHint": "Press and hold ⠿ to move (on PC, drag ⠿)",
+    "grip": "Move {{name}}",
+    "resetDefaults": "Restore the starting layout",
+    "resetConfirm": "Restore the starting layout? Your current layout will be cleared",
+    "menu": "Menu for {{name}}",
+    "menuUp": "Move up",
+    "menuDown": "Move down",
+    "menuRemove": "Remove from My Board",
+    "toast": {
+      "removed": "Removed {{name}} from My Board",
+      "undo": "Undo",
+      "holdHint": "Press and hold ⠿ to pick it up",
+      "saveFailed": "Could not save",
+      "storageFull": "Could not save: this device's storage is full",
+      "locked": "This layout can't be edited. Reload the page"
+    },
     "parts": {
       "my_upcomingDeadline": "Races closing soon",
       "my_todayInCaution": "Today's Lane-1 upset caution level",

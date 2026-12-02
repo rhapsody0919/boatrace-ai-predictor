@@ -4611,6 +4611,22 @@
     "empty": "マイボードが空。最初の並びに戻せる。",
     "more": "詳しく →",
     "placeholder": "中身は次の版で出す",
+    "bannerHint": "⠿ を長押しして動かす（PC は ⠿ をつかんで動かす）",
+    "grip": "{{name}}を動かす",
+    "resetDefaults": "最初の並びに戻す",
+    "resetConfirm": "最初の並びに戻す。今の並びは消える",
+    "menu": "{{name}}のメニュー",
+    "menuUp": "上へ",
+    "menuDown": "下へ",
+    "menuRemove": "マイボードから外す",
+    "toast": {
+      "removed": "{{name}}をマイボードから外した",
+      "undo": "元に戻す",
+      "holdHint": "⠿ を長押しすると掴める",
+      "saveFailed": "保存できなかった",
+      "storageFull": "端末の保存がいっぱいで保存できなかった",
+      "locked": "この並びは編集できない。ページを読み直す"
+    },
     "parts": {
       "my_upcomingDeadline": "締切が近いレース",
       "my_todayInCaution": "今日のイン崩れ注意度",
