@@ -57,7 +57,7 @@ test("列の見出しの横に、締切前の崩れやすい・堅めのレー�
   await page.goto("/?caution=1");
   await expect(page.locator(".volatility-highlights--in-caution")).toBeVisible({ timeout: 30000 });
   // 締切済みの 1R（崩れやすい）と中くらいの 11R は数えない
-  expect(await counts(page)).toEqual(["締切前の5レース中", "締切前の4レース中"]);
+  expect(await counts(page)).toEqual(["締切前の崩れやすい5レース中", "締切前の堅め4レース中"]);
   // 札は1行で折り返さない
   const heights = await page
     .locator(".volatility-highlights--in-caution .volatility-highlights__pool-count")
@@ -69,5 +69,17 @@ test("英語でも同じ母数で出す", async ({ page }) => {
   await setup(page, "en");
   await page.goto("/en/?caution=1");
   await expect(page.locator(".volatility-highlights--in-caution")).toBeVisible({ timeout: 30000 });
-  expect(await counts(page)).toEqual(["of 5 upcoming", "of 4 upcoming"]);
+  expect(await counts(page)).toEqual(["of 5 upcoming upset-prone", "of 4 upcoming stable"]);
+});
+
+test("768px でも左右の列の1件目の高さがそろう（札が片方だけ次の行に落ちてずれない）", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await setup(page, "ja");
+  await page.goto("/?caution=1");
+  await expect(page.locator(".volatility-highlights--in-caution")).toBeVisible({ timeout: 30000 });
+  const tops = await page
+    .locator(".volatility-highlights--in-caution .volatility-highlights__column")
+    .evaluateAll((cols) => cols.map((c) => Math.round(c.querySelector("li").getBoundingClientRect().top)));
+  expect(tops).toHaveLength(2);
+  expect(Math.abs(tops[0] - tops[1])).toBeLessThanOrEqual(1);
 });

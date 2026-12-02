@@ -306,7 +306,7 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
           emptyText={t(`inCaution.home.highEmpty${emptyKey}`)}
           t={t}
           onRaceClick={onRaceClick}
-          countLabel={t(`inCaution.home.poolCount${emptyKey}`, {
+          countLabel={t(`inCaution.home.poolCountHigh${emptyKey}`, {
             count: highTotal,
           })}
         />
@@ -316,7 +316,7 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
           emptyText={t(`inCaution.home.lowEmpty${emptyKey}`)}
           t={t}
           onRaceClick={onRaceClick}
-          countLabel={t(`inCaution.home.poolCount${emptyKey}`, {
+          countLabel={t(`inCaution.home.poolCountLow${emptyKey}`, {
             count: lowTotal,
           })}
         />
