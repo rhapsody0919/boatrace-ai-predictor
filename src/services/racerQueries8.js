@@ -35,3 +35,48 @@ export function getExhibitionTimeRuns(racerId) {
     }));
   });
 }
+
+/**
+ * 指定選手の直近90日の走ごとの展示ST と本番ST（T-24。「ズレ」の日平均を、1走ごとの2つの実際の値へ作り直す）。
+ * 1走1行で、日付・会場・R・艇番・進入・着順・展示ST・本番ST・F。展示ST の無い走は入れない。
+ * 本番の F・出遅れ（L）は本番ST を null にし actualFlag に印を持つ（値を線に混ぜない）。展示の F・L も同じく
+ * exhibitionSt を null、exhibitionFlag に印（展示の F でも start_timing は正の数で入る。pre-race-full-fields/plan.md）。
+ * 展示の start_flag は 2026-09 より前の走ではそろっていない（その走の F は区別できない）。取得の失敗は throw する
+ */
+export function getStRuns(racerId) {
+  return withCache(`st-runs-${racerId}`, async () => {
+    const since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+    // 失敗は client の throwOnError で例外になり、そのまま上へ（ADR-0069）
+    const { data: entries } = await supabase
+      .from("race_entries")
+      .select("race_id, boat_number")
+      .eq("racer_id", racerId)
+      .gte("race_id", since)
+      .order("race_id");
+    const raceIds = (entries ?? []).map((e) => e.race_id);
+    if (raceIds.length === 0) return [];
+    const [exhibitions, results, starts] = await Promise.all([
+      fetchAllByIn("exhibition_data", "race_id, boat_number, start_timing, start_flag", "race_id", raceIds),
+      fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6", "race_id", raceIds),
+      fetchAllByIn("race_start_timings", "race_id, boat_number, start_timing, entry_course, finish_mark, is_flying, is_late_start", "race_id", raceIds),
+    ]);
+    const key = (r) => `${r.race_id}-${r.boat_number}`;
+    const exBy = new Map(exhibitions.map((e) => [key(e), e]));
+    const lateBy = new Set(starts.filter((s) => s.is_late_start === true).map(key));
+    const timed = entries.filter((e) => exBy.get(key(e))?.start_timing != null);
+    return runRowsOf(timed, { results, starts }).map((r) => {
+      const k = `${r.raceId}-${r.boatNumber}`;
+      const ex = exBy.get(k);
+      const actualFlag = r.isFlying ? "F" : lateBy.has(k) ? "L" : null;
+      const exhibitionFlag = ex.start_flag ?? null;
+      return {
+        ...r,
+        exhibitionSt: exhibitionFlag ? null : Number(ex.start_timing),
+        exhibitionFlag,
+        actualSt: actualFlag ? null : r.startTiming,
+        actualFlag,
+        flying: r.isFlying,
+      };
+    });
+  });
+}
