@@ -657,6 +657,14 @@
   white-space: nowrap;
 }
 
+/* 「入れ替え前を含む」の印。列の幅に数えず、列の幅の中で折り返す（語の途中では折らず、訳の ZWSP の所だけ） */
+.motor-waku-n.motor-rate1-pre {
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+}
+
 .motor-waku-n {
   display: block;
   font-size: var(--font-size-2xs);
