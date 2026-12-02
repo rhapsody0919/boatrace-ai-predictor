@@ -16,4 +16,11 @@ export const TERM_MEANING_OF = Object.freeze({
   exhibition: "exhibition",
   exSt: "exSt",
   motor: "motor",
+  // 出走表の残りの行と「公式」の札（inventory/hints-2.md・hints-3.md。枠番勝率の中身は1着率）
+  basicInfoOfficial: "basicInfoOfficial",
+  courseRate: "courseRate",
+  exhibitionCourse: "exhibitionCourse",
+  expectedCourseWinRate: "expectedCourseWinRate",
+  returnRate: "returnRate",
+  prevResult: "prevResult",
 });
