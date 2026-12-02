@@ -6,15 +6,9 @@
  * 画面（データ出走表の行・AI 用のコピー）はまだ使わない（後半の PR で名前を出し分ける）。値そのものは変えない。DB 接続は不要。
  * 使い方: node scripts/maintenance/verify-motor-rate-source.js
  */
-import { getIndicator } from "../../src/pure/indicatorRegistry.js";
-import { allMotorOfficial, motorRateSource } from "../../src/pure/indicatorMotor.js";
-// 訳は JSON の import で読む（fs で src を読まない）
-import ja from "../../src/locales/ja/common.json" with { type: "json" };
-import en from "../../src/locales/en/common.json" with { type: "json" };
-import ko from "../../src/locales/ko/common.json" with { type: "json" };
-import zhTW from "../../src/locales/zh-TW/common.json" with { type: "json" };
+import { MOTOR_INDICATORS, allMotorOfficial, motorRateSource } from "../../src/pure/indicatorMotor.js";
 
-const LOCALES = { ja, en, ko, "zh-TW": zhTW };
+const getIndicator = (id) => MOTOR_INDICATORS.find((d) => d.id === id);
 
 const failures = [];
 const check = (label, ok) => {
@@ -54,10 +48,7 @@ const official = getIndicator("motor.twoRate.official");
 check("公式の定義がある（kind official・F-041）", official?.kind === "official" && official?.family === "F-041");
 check("公式の定義の名前は dataTable.rowMotorOfficial、「?」は motorOfficial", official?.text.label === "dataTable.rowMotorOfficial" && official?.text.hint === "motorOfficial");
 check("公式の定義の値は自社の定義と同じ select", official?.select === own.select);
-for (const [lang, c] of Object.entries(LOCALES)) {
-  check(`${lang}: 名前と「?」の訳がある`, Boolean(c.dataTable?.rowMotorOfficial) && Boolean(c.termHints?.motorOfficial));
-}
-check("ja の名前は龍神ソナーと同じ「モーター2連率（公式・節の時点）」", ja.dataTable.rowMotorOfficial === "モーター2連率（公式・節の時点）");
+// 4言語に訳がそろうことは verify-i18n-consistency.js、ja の字はデータ出走表の e2e（後半の PR）が見る
 
 if (failures.length) {
   console.error(`\n失敗 ${failures.length}件`);
