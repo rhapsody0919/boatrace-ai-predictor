@@ -4773,6 +4773,31 @@
     "empty": "マイボードが空。最初の並びに戻せる。",
     "more": "詳しく →",
     "placeholder": "中身は次の版で出す",
+    "add": {
+      "open": "＋ 部品を足す（{{count}} / {{max}}）",
+      "full": "12個まで。1つ外すと足せる",
+      "title": "今日のボードに部品を足す（{{count}} / {{max}}）",
+      "close": "閉じる",
+      "add": "足す",
+      "has": "✓ 入っている",
+      "limit": "12個まで。1つ外すと足せる",
+      "pinsHint": "気になるレースは、レース詳細の「＋気になる」で加える",
+      "group": {
+        "today": "今日",
+        "racers": "☆の選手",
+        "venues": "☆の会場"
+      },
+      "desc": {
+        "my_upcomingDeadline": "次に締切のレースと注意度",
+        "my_todayInCaution": "崩れやすい・堅めのレース",
+        "my_gradeRacesToday": "今日の SG・G1 の開催",
+        "my_formRanking": "約90日前から勝率が上がった選手",
+        "my_venuesToday": "24会場の今日の開催",
+        "race_pins": "目を付けたレースの締切・展示・1着",
+        "my_favoriteRuns": "☆の選手は今日何R・何号艇か",
+        "my_favoriteVenuesToday": "☆の会場は今日やっているか"
+      }
+    },
     "partsOf": {
       "venue_courseFirstRate": "{{venue}}の進入コース別1着率（直近1年）",
       "racer_courseStats": "進入コース別成績（公式）"

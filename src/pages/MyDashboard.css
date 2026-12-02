@@ -319,6 +319,43 @@
   cursor: pointer;
 }
 
+.my-dashboard__add,
+.my-dashboard__addcard {
+  width: 100%;
+  min-height: 44px;
+  border: 1.5px dashed var(--brand-accent-primary);
+  border-radius: 10px;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-dashboard__add {
+  margin-top: 12px;
+}
+
+/* 2列で奇数の時に空く所に、部品と同じ枠の大きさで置く。1列（〜767px）では出さない（ページの末と重なる） */
+.my-dashboard__addcard {
+  display: none;
+  min-height: 110px;
+  border-radius: 12px;
+}
+
+@media (min-width: 768px) {
+  .my-dashboard__addcard {
+    display: block;
+  }
+}
+
+.my-dashboard__add:disabled,
+.my-dashboard__addcard:disabled {
+  border-color: var(--border-hairline);
+  color: var(--text-secondary);
+  cursor: default;
+}
+
 .my-dashboard__age {
   margin-top: 14px;
   font-size: 11px;
