@@ -17,7 +17,7 @@ for (const width of [375, 1440]) {
     await page.goto("/racer/3941");
     const heading = page.locator(".racer-official-block h3", { hasText: "期別成績" }).first();
     await expect(heading).toBeVisible({ timeout: 30000 });
-    await expectMeaning(page, heading.locator(".term-hint__button"), "期別成績とは", "2か月後から半年の級別が決まる");
+    await expectMeaning(page, heading.locator(".term-hint__button"), "期別成績とは", "これで翌1〜6月・7〜12月の級別が決まる");
   });
 
   test(`機力指数の「?」は頭に用語の意味を出す ${width}px`, async ({ page }) => {
