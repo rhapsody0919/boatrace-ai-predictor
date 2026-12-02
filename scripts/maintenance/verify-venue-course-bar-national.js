@@ -10,39 +10,33 @@
  */
 import { readFileSync } from "node:fs";
 
-const failures = [];
-const check = (label, ok) => {
-  console.log(`${ok ? "OK  " : "FAIL"} ${label}`);
-  if (!ok) failures.push(label);
-};
+// 言語ごとの読み先（固定の文字列。guard-weakening が読み先を見つけられるように）と、足した2つの句
+// （includes: 全国はこの会場を含む24会場、excludes: 1コースの判定はこの会場を除いた全国と比べる）
+const CASES = [
+  { lang: "ja", file: new URL("../../src/locales/ja/common.json", import.meta.url),
+    includes: "この会場を含む全24会場の同じ期間の値です", excludes: "この会場を除いた全国と比べています" },
+  { lang: "en", file: new URL("../../src/locales/en/common.json", import.meta.url),
+    includes: "including this one", excludes: "excluding this venue" },
+  { lang: "ko", file: new URL("../../src/locales/ko/common.json", import.meta.url),
+    includes: "이 경정장을 포함한 전체 24개 경정장의 같은 기간의 값", excludes: "이 경정장을 뺀 전국과 비교합니다" },
+  { lang: "zh-TW", file: new URL("../../src/locales/zh-TW/common.json", import.meta.url),
+    includes: "包含本賽場在內全24賽場同一期間的數值", excludes: "排除本賽場後的全國比較" },
+];
 
-// 読み先は固定の文字列で書く（guard-weakening が読み先を見つけられるように）
-const FILES = {
-  ja: new URL("../../src/locales/ja/common.json", import.meta.url),
-  en: new URL("../../src/locales/en/common.json", import.meta.url),
-  ko: new URL("../../src/locales/ko/common.json", import.meta.url),
-  "zh-TW": new URL("../../src/locales/zh-TW/common.json", import.meta.url),
-};
-const PHRASES = {
-  ja: ["この会場を含む全24会場の同じ期間の値です", "この会場を除いた全国と比べています"],
-  en: ["including this one", "excluding this venue"],
-  ko: ["이 경정장을 포함한 전체 24개 경정장의 같은 기간의 값", "이 경정장을 뺀 전국과 비교합니다"],
-  "zh-TW": ["包含本賽場在內全24賽場同一期間的數值", "排除本賽場後的全國比較"],
-};
-
-for (const [lang, file] of Object.entries(FILES)) {
+const results = CASES.flatMap(({ lang, file, includes, excludes }) => {
   const raw = readFileSync(file, "utf8");
   const hint = JSON.parse(raw).termHints?.venueCourseBar ?? "";
-  const [includes, excludes] = PHRASES[lang];
-  check(`${lang}: 全国はこの会場を含む24会場と書く`, hint.includes(includes));
-  check(`${lang}: 1コースの判定はこの会場を除いた全国と比べると書く`, hint.includes(excludes));
-  for (const p of PHRASES[lang]) {
-    check(`${lang}: 「${p}」はファイル全体で1回だけ（venueCourseBar の中）`, raw.split(p).length - 1 === 1);
-  }
-}
-
-if (failures.length) {
-  console.error(`\n失敗 ${failures.length}件`);
+  const once = (phrase) => raw.split(phrase).length === 2;
+  return [
+    [`${lang}: 全国はこの会場を含む24会場と書く`, hint.includes(includes)],
+    [`${lang}: 1コースの判定はこの会場を除いた全国と比べると書く`, hint.includes(excludes)],
+    [`${lang}: 2つの句はファイル全体で1回ずつ（venueCourseBar の中だけ）`, once(includes) && once(excludes)],
+  ];
+});
+results.forEach(([label, ok]) => console.log(`${ok ? "OK  " : "FAIL"} ${label}`));
+const failed = results.filter(([, ok]) => !ok).length;
+if (failed > 0) {
+  console.error(`\n失敗 ${failed}件`);
   process.exit(1);
 }
 console.log("\n全ての検証に成功しました");
