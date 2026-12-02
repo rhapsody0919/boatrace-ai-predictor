@@ -4780,7 +4780,8 @@
     "zero": {
       "upcomingDeadline": "오늘 마감 전 레이스는 끝났습니다",
       "todayInCaution": "오늘의 주의도는 아직 없습니다",
-      "formRanking": "오늘의 승률 변화는 아직 없습니다"
+      "formRanking": "오늘의 승률 변화는 아직 없습니다",
+      "gradeRacesToday": "오늘은 SG, G1 개최가 없습니다"
     },
     "bannerHint": "⠿ 버튼을 길게 눌러 이동 (PC는 ⠿ 버튼을 끌어서 이동)",
     "grip": "{{name}} 이동",
@@ -4806,7 +4807,9 @@
       "my_favoriteVenuesToday": "즐겨찾기 경기장의 오늘",
       "racer_courseStats": "선수 진입 코스별 성적(공식)",
       "venue_courseFirstRate": "경기장 진입 코스별 1착률",
-      "race_pins": "관심 레이스"
+      "race_pins": "관심 레이스",
+      "my_gradeRacesToday": "오늘의 SG, G1",
+      "my_venuesToday": "오늘의 개최"
     }
   }
 }

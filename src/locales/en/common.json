@@ -4794,7 +4794,8 @@
     "zero": {
       "upcomingDeadline": "Today's races before the deadline are over",
       "todayInCaution": "Today's caution levels are not available yet",
-      "formRanking": "Today's win-rate changes are not available yet"
+      "formRanking": "Today's win-rate changes are not available yet",
+      "gradeRacesToday": "No SG/G1 races today"
     },
     "bannerHint": "Press and hold ⠿ to move (on PC, drag ⠿)",
     "grip": "Move {{name}}",
@@ -4820,7 +4821,9 @@
       "my_favoriteVenuesToday": "Your favorite venues today",
       "racer_courseStats": "Racer results by course (official)",
       "venue_courseFirstRate": "Venue win rate by course",
-      "race_pins": "Races you're watching"
+      "race_pins": "Races you're watching",
+      "my_gradeRacesToday": "Today's SG/G1",
+      "my_venuesToday": "Today's races by venue"
     }
   }
 }
