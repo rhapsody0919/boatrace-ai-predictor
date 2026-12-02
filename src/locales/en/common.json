@@ -3594,7 +3594,7 @@
       },
       "venueranking": {
         "name": "Venue Ranking",
-        "description": "Ranks venues by stability, upset rate, Nige rate, and big-payout rate from today's finished races, plus boat 1 win rate over the past 90 days"
+        "description": "Ranks venues by stability, upset rate, Nige rate, and big-payout rate from today's finished races, plus boat 1 1st-place rate over the past 90 days"
       },
       "venuegrade": {
         "name": "Venue × Grade Analysis",
@@ -3898,7 +3898,7 @@
             "text": " = upsets tend to happen here. Good picks for longshot-hunters"
           },
           {
-            "text": "Stable/rough/Nige rate/big-payout rate are real-time, today-only tallies; boat 1 win rate alone is a 90-day aggregate — keep them distinct when reading"
+            "text": "Stable/rough/Nige rate/big-payout rate are real-time, today-only tallies; boat 1 1st-place rate alone is a 90-day aggregate — keep them distinct when reading"
           },
           {
             "text": "The four today-only indicators are less reliable early in the day, when few races have finished"
