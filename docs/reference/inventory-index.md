@@ -4,15 +4,17 @@
 >
 > 載せ方: 文書の頭か節の頭に `<!-- inventory: what=何を数えたか; key=行のキー; as-of=YYYY-MM-DD -->` を1行置く。新しい棚卸しを始める前にここを引く。
 
-24件。
+26件。
 
 | ファイル | 節 | 何を数えたか | 行のキー | 時点 |
 |---|---|---|---|---|
 | [docs/design/analogy-finder/sonar-tab/text-inventory.md](../../docs/design/analogy-finder/sonar-tab/text-inventory.md) | （文書の全体） | 龍神ソナーの文（別タブ化の前） | 内部タブ×場所 | 2026-10-08 |
+| [docs/design/data-cdn-cache/design.md](../../docs/design/data-cdn-cache/design.md) | 2. 棚卸し | 画面が Supabase に出す問い合わせの画面ごとの本数・パス別の割合・同じ URL の繰り返し | PostgREST のパス | 2026-12-02 |
 | [docs/design/dead-code/inventory.md](../../docs/design/dead-code/inventory.md) | （文書の全体） | 死にコード候補4件の呼び手 | 対象のファイル | 2026-11-10 |
 | [docs/design/definition-unify/inventory.md](../../docs/design/definition-unify/inventory.md) | （文書の全体） | 同じ名前で定義が違う指標（レーン E の5件） | 族（F-xxx） | 2026-11-28 |
 | [docs/design/definition-unify/period-display-inventory-2.md](../../docs/design/definition-unify/period-display-inventory-2.md) | （文書の全体） | 集計期間の見せ方（続き、行151〜352） | 部品:行×訳のキー | 2026-11-30 |
 | [docs/design/definition-unify/period-display-inventory.md](../../docs/design/definition-unify/period-display-inventory.md) | （文書の全体） | 集計期間の見せ方（訳のキー・JSX の直書き、行1〜150） | 部品:行×訳のキー | 2026-11-30 |
+| [docs/design/definition-unify/period-display-status.md](../../docs/design/definition-unify/period-display-status.md) | （文書の全体） | 集計期間の見せ方（案B）の画面ごとの適用状況と、棚卸しが古かった所 | 画面 | 2026-12-03 |
 | [docs/design/definition-unify/windows-inventory.md](../../docs/design/definition-unify/windows-inventory.md) | （文書の全体） | 部品と指標の集計期間（窓） | 族（F-xxx）×行ID（race-・racer-・tool-・venue-・list-・acc-） | 2026-11-29 |
 | [docs/design/in-collapse-caution/inventory.md](../../docs/design/in-collapse-caution/inventory.md) | （文書の全体） | 展開予測・イン崩れ指数の計算・保存・読み手 | 節（計算と保存 等）×コードの場所 | 2026-10-13 |
 | [docs/design/indicator-parts/catalog-2.md](../../docs/design/indicator-parts/catalog-2.md) | （文書の全体） | 指標の族（6〜10の大分類・そろえるべき別計算・ユースケース×族） | 族（F-xxx） | 2026-11-23 |

@@ -26,8 +26,8 @@ const TABS_BEFORE_RESULT = [
   "今節",
   "直前情報",
   "枠別情報",
-  "モータ情報",
-  "オッズ一覧",
+  "モーター",
+  "オッズ",
 ];
 
 // 結果が入っているレースと、入っていないレース。どちらも過去の固定レースで、
@@ -47,7 +47,8 @@ for (const path of RACES) {
     const tabs = page.locator(".race-tabs-btn");
     await expect(tabs.first()).toBeVisible({ timeout: 60000 });
 
-    const labels = await tabs.allInnerTexts();
+    // 主の名前（1行目）で比べる。龍神ソナー・直前情報は2行目に小さい字（類似レース・進入・展示）が付く（導線の直し 2026-12）
+    const labels = (await tabs.allInnerTexts()).map((text) => text.split("\n")[0].trim());
     const hasResult = labels.includes("結果");
 
     await test.step("結果タブ以外は決めた順で並ぶ", async () => {
@@ -57,7 +58,7 @@ for (const path of RACES) {
     });
 
     await test.step("結果タブは末尾にだけ出て、出たときは既定で選ばれる", async () => {
-      const active = await page.locator(".race-tabs-btn.is-active").innerText();
+      const active = (await page.locator(".race-tabs-btn.is-active").innerText()).split("\n")[0].trim();
       if (hasResult) {
         expect(labels[labels.length - 1]).toBe("結果");
         // 確定済みレースを開いたら、最初に見えるのは結果
@@ -74,7 +75,8 @@ for (const path of RACES) {
         .evaluate((bar, expected) => {
           const btns = [...bar.querySelectorAll(".race-tabs-btn")];
           const byLabel = (label) =>
-            btns.find((b) => b.textContent.trim() === label);
+            // 主の名前で引く（2行目の小さい字は別の塊。導線の直し 2026-12）
+            btns.find((b) => (b.querySelector(".race-tabs-btn-main") ?? b).textContent.trim() === label);
           const fourth = byLabel(expected[3]);
           const fifth = byLabel(expected[4]);
           return {

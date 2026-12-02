@@ -38,10 +38,7 @@ function addAxisMarks(add, boatFacts) {
     const c = boardFactMark(f.chips);
     if (c)
       add(i + 1, {
-        text: ASSIST_COPY.factMark(
-          ASSIST_COPY.factNames[c.key],
-          ASSIST_COPY.factWords[c.good],
-        ),
+        text: ASSIST_COPY.factMark(ASSIST_COPY.factNames[c.key], c.rank),
         hit: true,
         theory: `TC-F:${i + 1}:${c.key}`,
       });

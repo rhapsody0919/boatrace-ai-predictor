@@ -6,6 +6,10 @@
  * 取得した行から値を作る部分だけをここに置く。
  */
 
+// 会場公式の集計の始まりの日（1着率の見出しに期間を書くのに使う）。分かるときだけ行に付ける（会場によって無い）
+const periodStartField = (stats) =>
+  stats?.statsPeriodStart ? { stats_period_start: stats.statsPeriodStart } : {};
+
 /**
  * 過去レース: 出走表時点の公式値の行（BOA-329）。再計算はしない。
  * @param {Array<Object>} rows race_entries の行
@@ -30,6 +34,8 @@ export function pastMotorRows(rows, statsAsOf, pretestAsOf) {
       championship_count: statsAsOf[i]?.championshipCount ?? null,
       first_place_count: statsAsOf[i]?.firstPlaceCount ?? null,
       race_count: statsAsOf[i]?.raceCount ?? null,
+      // 会場公式の集計の始まりの日。1着率の見出しに期間を書くのに使う。分かるときだけ付ける（会場によって無い）
+      ...periodStartField(statsAsOf[i]),
       venue_stats_failed: statsAsOf[i]?.fetchFailed === true,
     };
   });
@@ -74,9 +80,24 @@ export function recalcMotorRows(
       championship_count: venueMotorStatsList[i]?.championshipCount ?? null,
       first_place_count: venueMotorStatsList[i]?.firstPlaceCount ?? null,
       race_count: venueMotorStatsList[i]?.raceCount ?? null,
+      ...periodStartField(venueMotorStatsList[i]),
       venue_stats_failed: venueMotorStatsList[i]?.fetchFailed === true,
     };
   });
+}
+
+/**
+ * 1着率の見出しに書く、会場公式の集計の始まりの日（YYYY-MM-DD）。会場公式の成績が付いた行の
+ * stats_period_start が全部同じ日のときだけ返す。1行でも null か、日がずれていれば null（日付を書かない）
+ * @param {Array<{race_count?: number|null, stats_period_start?: string|null}>} rows
+ * @returns {string|null}
+ */
+export function commonStatsPeriodStart(rows) {
+  const starts = rows
+    .filter((r) => r.race_count != null)
+    .map((r) => r.stats_period_start ?? null);
+  const first = starts[0] ?? null;
+  return first && starts.every((s) => s === first) ? first : null;
 }
 
 /**

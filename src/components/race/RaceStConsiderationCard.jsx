@@ -14,7 +14,6 @@
  * 5・6コースは30走あたりの期待回数が0.2〜0.4回しかなく、率にすると
  * 「0.0%が並ぶ」か「1回の出来事が3.3%に見える」のどちらかになる。
  * 実回数を主表示にし、同コース・同級別の期待回数を添える（率は画面に出さない）。
- * 期待回数が1回未満のセルで0回のときは差の色を付けない（赤くすると誤読される）。
  *
  * ## Fの扱い
  *
@@ -27,13 +26,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
+import { judgeRateVsBaseline } from "../../pure/compareBaseline.js";
 import { computeStConsideration } from "../../utils/stConsideration";
 import {
   METRIC_DIRECTION,
   indexBaseline,
   getBaselineCell,
   diffFromBaseline,
-  diffTone,
   expectedBreakoutCount,
 } from "../../utils/courseBaseline";
 import TermHintButton from "./TermHintButton";
@@ -52,16 +51,21 @@ function formatDiff(diff) {
 }
 
 /** 表示と同じ1桁に丸める。差は丸めた値どうしで出す（BOA-711: 「32.1 −0.7 平均32.9」と
- * 画面の数字の引き算と食い違った）。色の判定（diffTone）も同じ差で行う */
+ * 画面の数字の引き算と食い違った）。金の札の判定も同じ差で行う */
 const round1 = (v) =>
   v === null || v === undefined ? null : Number(Number(v).toFixed(1));
 
-/** 率（安定率・出遅率）の差は ±1.0 以内を色なし（抜出の回数は diffTone の既定 ±0.1。BOA-711） */
-const RATE_TONE_THRESHOLD = 1;
+/** 金の札の形。.ind-best の枠・塗り・太字に、セル全体を囲まないための inline-block と左右の余白を足す
+ * （CSS の規則にしないのは1 PR 5ファイルの線のため。トークンだけを使う。CSS へ移すのは別の PR） */
+const BEST_BADGE_STYLE = {
+  display: "inline-block",
+  padding: "0 5px",
+  borderRadius: "var(--radius-sm)",
+  color: "var(--text-primary)",
+};
 
-function diffClass(tone) {
-  return tone === "better" ? " is-better" : tone === "worse" ? " is-worse" : "";
-}
+/** 金の札を付ける安定率の差の下限。平均との差が ±1.0 以内は「平均並み」で、最良でも付けない（BOA-711） */
+const BEST_DIFF_MIN = 1;
 
 const isSmallSample = (stats) =>
   (stats?.n ?? 0) > 0 && (stats?.n ?? 0) < SMALL_SAMPLE_THRESHOLD;
@@ -86,6 +90,49 @@ function buildColumns(sorted, scopedByRacer, baselineIndex, entryCourseOf) {
     const cell = getBaselineCell(baselineIndex, course, grade);
     return { player: p, course, grade, stats, cell };
   });
+}
+
+/** 安定率の「同コース同級別の平均との差」（表示と同じ1桁どうしで引く）。出せなければ null */
+function stableDiffOf({ stats, cell }) {
+  const { diff } = diffFromBaseline(
+    round1(stats?.stableRate ?? null),
+    round1(cell?.stable_rate),
+    METRIC_DIRECTION.stableRate,
+  );
+  return diff === null ? null : round1(diff);
+}
+
+/**
+ * 金の札を付ける艇の番号。安定率の差が6艇で一番良い値（同値は全部）。
+ * 生の値ではなく派生の差の最良で、bestLegend（6艇の生の最良）とは意味が違う。
+ * 一番良い差が BEST_DIFF_MIN 以下なら付けない。一番良いのが走数の少ない⚠の艇なら
+ * その艇には付けない（bestLegend と同じ。2番手には繰り上げない）。
+ * さらに、その艇の安定率が平均より、走数から見て偶然のぶれを超えて高くないなら付けない（judgeRateVsBaseline）（色は偶然の幅を超えた所だけ。
+ * 7〜10走の艇はぶれで大きな差が出る）。幅は艇ごとの走数で見る。超えない日は金なし
+ */
+function bestStableBoats(columns) {
+  const entries = columns
+    .map((c) => ({
+      number: c.player.number,
+      diff: stableDiffOf(c),
+      small: isSmallSample(c.stats),
+      // 平均より偶然のぶれを超えて高いか（期待の件数が10未満なら正確な二項。既存の判定 judgeRateVsBaseline）
+      beyondChance:
+        judgeRateVsBaseline({
+          rate: round1(c.stats?.stableRate ?? null),
+          baseline: round1(c.cell?.stable_rate),
+          n: c.stats?.n ?? 0,
+        })?.dir === "high",
+    }))
+    .filter((e) => e.diff !== null);
+  if (entries.length === 0) return new Set();
+  const top = Math.max(...entries.map((e) => e.diff));
+  if (top <= BEST_DIFF_MIN) return new Set();
+  return new Set(
+    entries
+      .filter((e) => e.diff === top && !e.small && e.beyondChance)
+      .map((e) => e.number),
+  );
 }
 
 function GridHead({ columns }) {
@@ -156,8 +203,8 @@ function RunsRow({ columns }) {
                 : ""
             }`}
           >
-            {/* 走数が少ない艇は平均との差に色を付けない（diffTone）。凡例の
-                「⚠の艇」が表のどこか分かるよう、走数に⚠を付ける
+            {/* 走数が少ない艇（⚠）は金の札の対象にしない。「?」の「⚠の艇」が
+                表のどこか分かるよう、走数に⚠を付ける
                 （PR #1187 ファン評価3周目。コース別成績の走数と同じ印） */}
             {(stats?.n ?? 0) > 0 && stats.n < SMALL_SAMPLE_THRESHOLD && (
               <span title={t("wakuInfo.smallSampleTitle")}>⚠</span>
@@ -170,14 +217,10 @@ function RunsRow({ columns }) {
   );
 }
 
-function StableCell({ stats, cell }) {
+function StableCell({ stats, cell, isBest }) {
   const { t } = useTranslation();
   const value = stats?.stableRate ?? null;
-  const { diff, isBetter } = diffFromBaseline(
-    round1(value),
-    round1(cell?.stable_rate),
-    METRIC_DIRECTION.stableRate,
-  );
+  const diff = stableDiffOf({ stats, cell });
   const small = isSmallSample(stats);
   return (
     <td className="rsc-cell">
@@ -186,7 +229,8 @@ function StableCell({ stats, cell }) {
       </span>
       {diff !== null && (
         <span
-          className={`rsc-diff${diffClass(diffTone({ isBetter, diff, small, threshold: RATE_TONE_THRESHOLD }))}`}
+          className={`rsc-diff${isBest ? " ind-best" : ""}`}
+          style={isBest ? BEST_BADGE_STYLE : undefined}
         >
           {formatDiff(diff)}
         </span>
@@ -208,7 +252,7 @@ function StableCell({ stats, cell }) {
 }
 
 /** 安定率（高いほど良い） */
-function StableRow({ columns }) {
+function StableRow({ columns, bestBoats }) {
   const { t } = useTranslation();
   return (
     <tr>
@@ -218,7 +262,12 @@ function StableRow({ columns }) {
         <span className="rsc-dir">{t("stConsideration.dirHigher")}</span>
       </th>
       {columns.map(({ player, stats, cell }) => (
-        <StableCell key={player.number} stats={stats} cell={cell} />
+        <StableCell
+          key={player.number}
+          stats={stats}
+          cell={cell}
+          isBest={bestBoats.has(player.number)}
+        />
       ))}
     </tr>
   );
@@ -234,44 +283,30 @@ function InnerBoatBreakoutCell() {
   );
 }
 
-/** 抜出の回数・期待回数・差と、差の良し悪し（色の判定の入力） */
+/** 抜出の回数・期待回数・差 */
 function breakoutMetrics(stats, cell) {
   const count = stats?.breakoutCount ?? null;
   const expected = expectedBreakoutCount(
     cell?.breakout_rate ?? null,
     stats?.n ?? 0,
   );
-  // 平均（期待回数）との差。多いほど良い。期待回数が1回未満で0回の
-  // ときは色を付けない（外のコースは平均0.2〜0.4回で、0回が普通。
-  // 赤くすると「抜け出せない選手」と誤読される）
+  // 平均（期待回数）との差。表示と同じ1桁の期待回数との差
   const breakoutDiff =
     count === null || expected === null ? null : count - round1(expected);
-  const breakoutBetter =
-    breakoutDiff === null || (count === 0 && expected < 1)
-      ? null
-      : breakoutDiff > 0;
-  return { count, expected, breakoutDiff, breakoutBetter };
+  return { count, expected, breakoutDiff };
 }
 
 function BreakoutCell({ course, stats, cell }) {
   const { t } = useTranslation();
   if (course === 1) return <InnerBoatBreakoutCell />;
-  const { count, expected, breakoutDiff, breakoutBetter } = breakoutMetrics(
-    stats,
-    cell,
-  );
-  const breakoutSmall = isSmallSample(stats);
+  const { count, expected, breakoutDiff } = breakoutMetrics(stats, cell);
   return (
     <td className="rsc-cell">
       <span className="rsc-value">
         {count === null ? "—" : t("stConsideration.times", { n: count })}
       </span>
       {breakoutDiff !== null && (
-        <span
-          className={`rsc-diff${diffClass(diffTone({ isBetter: breakoutBetter, diff: breakoutDiff, small: breakoutSmall }))}`}
-        >
-          {formatDiff(breakoutDiff)}
-        </span>
+        <span className="rsc-diff">{formatDiff(breakoutDiff)}</span>
       )}
       {expected !== null && (
         <span className="rsc-note-small">
@@ -307,7 +342,7 @@ function BreakoutRow({ columns }) {
 function LateCell({ stats, cell }) {
   const { t } = useTranslation();
   const value = stats?.lateRate ?? null;
-  const { diff, isBetter } = diffFromBaseline(
+  const { diff } = diffFromBaseline(
     round1(value),
     round1(cell?.late_rate),
     METRIC_DIRECTION.lateRate,
@@ -318,13 +353,7 @@ function LateCell({ stats, cell }) {
       <span className={`rsc-value${small ? " is-small-sample" : ""}`}>
         {value === null ? "—" : value.toFixed(1)}
       </span>
-      {diff !== null && (
-        <span
-          className={`rsc-diff${diffClass(diffTone({ isBetter, diff, small, threshold: RATE_TONE_THRESHOLD }))}`}
-        >
-          {formatDiff(diff)}
-        </span>
-      )}
+      {diff !== null && <span className="rsc-diff">{formatDiff(diff)}</span>}
       {/* 選手側の値が「—」のとき（その条件での走が無い）は平均も
           出さない。「— 平均5.2」だけが並ぶと比較対象の無い数字が
           独り歩きする（レビュー指摘、2026-09-24） */}
@@ -388,6 +417,11 @@ function RaceStConsiderationCard({
   const baselineIndex = indexBaseline(baselineRows);
   const windowStart = baselineRows[0]?.window_start ?? null;
   const windowEnd = baselineRows[0]?.window_end ?? null;
+  // 比べる平均の集計期間は、見出しの「?」の頭の「集計期間」に出す
+  const period =
+    windowStart && windowEnd
+      ? t("stConsideration.periodLine", { start: windowStart, end: windowEnd })
+      : undefined;
   const columns = buildColumns(
     sorted,
     scopedByRacer,
@@ -396,29 +430,19 @@ function RaceStConsiderationCard({
   );
   const loading = columns.every((c) => c.stats === null);
 
-  // このカードには6艇の最良の金枠を付けない（race-detail-ui-unify plan §6）。
-  // 安定率・出遅率・抜出はコースで水準が大きく違い（内ほど安定率が高く出遅率が低い）、
-  // 生の値の最良はほぼ毎回内側の艇に付く。カードの見方は「同じコース・同じ級別の
-  // 平均との差」なので、良し悪しは差の緑・赤で示す（PR #1187 ファン評価1周目 P1）
+  // 金の札は安定率の「平均との差」の最良の1艇だけ（束12、オーナー承認 2026-12-02）。
+  // 6艇の生の値の最良は付けない: 安定率・出遅率・抜出はコースで水準が大きく違い（内ほど安定率が
+  // 高く出遅率が低い）、生の値の最良はほぼ毎回内側の艇に付く（PR #1187 ファン評価1周目 P1）。
+  // 出遅率は安定率と同じ情報、抜出は1着の率に差が出ないので付けない。差の緑・赤は付けない
+  const bestBoats = bestStableBoats(columns);
 
   return (
     <div className="rsc-card">
-      <h3 className="rsc-title">{t("stConsideration.title")}</h3>
-      <p className="rsc-sub">{t("stConsideration.subtitle")}</p>
-      {windowStart && windowEnd && (
-        <p className="rsc-window">
-          {t("stConsideration.window", {
-            start: windowStart,
-            end: windowEnd,
-          })}
-        </p>
-      )}
-      {/* 選手側の値は表示中のレースより前の走だけで出している（BOA-603）。
-          画面の日付が平均の期間だけだと、選手の数字にもレース後の走が入っていると
-          読まれた（ファン評価2周目） */}
-      <p className="rsc-window rsc-own-window">
-        {t("stConsideration.ownWindow")}
-      </p>
+      <h3 className="rsc-title">
+        {t("stConsideration.title")}
+        <TermHintButton termKey="stConsideration" period={period} />
+      </h3>
+      <p className="rsc-sub">{t("stConsideration.subtitleDiff")}</p>
 
       {loading ? (
         <p className="rsc-loading">{t("wakuInfo.loading")}</p>
@@ -433,7 +457,7 @@ function RaceStConsiderationCard({
                 currentMeetFlyingBoats={currentMeetFlyingBoats}
               />
               <RunsRow columns={columns} />
-              <StableRow columns={columns} />
+              <StableRow columns={columns} bestBoats={bestBoats} />
               <BreakoutRow columns={columns} />
               <LateRow columns={columns} />
             </tbody>
@@ -454,8 +478,6 @@ function RaceStConsiderationCard({
           setDetailBoat={setDetailBoat}
         />
       )}
-
-      <p className="rsc-caveat">{t("stConsideration.caveat")}</p>
     </div>
   );
 }

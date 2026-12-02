@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import RacerConditionStats from "./RacerConditionStats";
+import TermHintButton from "../race/TermHintButton";
 import { aggregateRacerVenueBoatStats } from "../../utils/racerVenueBoatStats.js";
 import "./RacerPerformanceStats.css";
 import "./RacerPerformanceStatsPc.css";
@@ -79,8 +80,13 @@ function TechniqueSection({ view, vcActive, vcLabel }) {
   return (
     <div className="racer-technique-profile">
       <h3>
-        決まり手傾向（
-        {hasVcData ? "2025年12月以降・最大過去2年" : "過去90日"}・勝利時）
+        決まり手傾向（勝利時）
+        {/* 期間は札で残し、日付の範囲は「?」の頭へ（案B、オーナー 2026-11-30） */}
+        <span className="period-tag">{hasVcData ? "2025/12〜" : "過去90日"}</span>
+        <TermHintButton
+          termKey="racerTechniqueProfile"
+          period={hasVcData ? "2025年12月以降・最大過去2年" : "過去90日"}
+        />
         {vcActive && <span className="racer-vc-scope">— {vcLabel}</span>}
       </h3>
       {displayTechniques.length > 0 ? (
@@ -395,7 +401,7 @@ export default function RacerPerformanceStats({
         officialAvgSt={stats?.officialAvgSt}
         aggregatedStats={aggregatedStats}
       />
-      <WinRateChart steps={winSteps} />
+      <WinRateChart steps={winSteps} racerId={racerId} />
       {/* レース条件別の成績（BOA-336）。フィルタには連動しない（全会場・全条件の履歴から集計） */}
       <RacerConditionStats history={vc.vcHistoryAll} />
       {/* 絞り込みの欄と、それが効く節（会場別・枠番別の表、決まり手、推移、レース一覧）を1つの枠にまとめる */}

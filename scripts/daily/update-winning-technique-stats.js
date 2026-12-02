@@ -1,11 +1,10 @@
-import { fetchAll, supabase } from "../lib/supabaseClient.js";
-import { NOT_NO_RACE_FILTER } from "../lib/raceOutcomeFilters.js";
+import { supabase } from "../lib/supabaseClient.js";
 import { fetchTechniqueResultsFromFacts } from "../lib/techniqueFacts.js";
+import { fetchVenueTechniquePeriodRowsFromFacts } from "../lib/venueTechniquePeriodFacts.js";
 import {
   VENUE_CODES,
   buildPeriodRecords,
   collectRaces,
-  sourceRanges,
   validateSources,
 } from "../lib/venueTechniquePeriod.js";
 
@@ -165,37 +164,10 @@ async function upsertWinningTechniqueStats(aggregated) {
  */
 async function updateVenueTechniquePeriodStats() {
   const today = getTodayDateJST();
-  const ranges = sourceRanges(today);
   console.log("\n=== 会場の決まり手の期間（venue_technique_period_stats） ===");
 
-  const live = ranges.live
-    ? await fetchAll(
-        "race_results",
-        "race_id, race_status, is_cancelled, rank1, winning_technique",
-        (q) =>
-          q
-            .eq("is_cancelled", false)
-            .or(NOT_NO_RACE_FILTER)
-            .not("rank1", "is", null)
-            .not("winning_technique", "is", null)
-            .gte("race_id", ranges.live.from)
-            .lt("race_id", `${ranges.live.to}-99`)
-            .order("race_id"),
-      )
-    : [];
-  const archive = ranges.archive
-    ? await fetchAll(
-        "kb_archive_races",
-        "race_id, race_date, venue_code, has_result, technique",
-        (q) =>
-          q
-            .eq("has_result", true)
-            .not("technique", "is", null)
-            .gte("race_date", ranges.archive.from)
-            .lte("race_date", ranges.archive.to)
-            .order("race_id"),
-      )
-    : [];
+  // 元は race_facts（scripts/lib/venueTechniquePeriodFacts.js、レーン F）。古い読みと同じ行の形
+  const { live, archive } = await fetchVenueTechniquePeriodRowsFromFacts(supabase, today);
   // 除外は読み取りの条件と純関数の両方で行う（純関数が正。条件は読む行を減らすため）
   const { races, liveCount, archiveCount } = collectRaces(live, archive);
   const problems = validateSources({ today, archiveCount, liveCount });

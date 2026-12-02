@@ -37,12 +37,24 @@ test("320px でも、タブの名前が語の途中で割れず1行に収まる�
   await expect(page.locator(".race-tabs-btn").last()).toHaveText("結果", { timeout: 30000 });
   for (const width of [320, 340, 360, 361, 375, 390, 414]) {
     await page.setViewportSize({ width, height: 800 });
+    // 主の名前と2行目（龍神ソナーの「類似レース」等、導線の直し 2026-12）を別々に数え、どちらも1行。
+    // 読み上げだけの字（.race-tabs-sr-only）は見た目に無いので数えない
     const lines = await page.locator(".race-tabs-btn").evaluateAll((els) =>
-      els.map((el) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-        return { label: el.textContent.trim(), lines: tops.size };
+      els.flatMap((el) => {
+        const parts = el.querySelector(".race-tabs-btn-main")
+          ? [...el.querySelectorAll(".race-tabs-btn-main, .race-tabs-btn-sub")]
+          : [el];
+        return parts.map((part) => {
+          const tops = new Set();
+          const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (node.parentElement.closest(".race-tabs-sr-only") || !node.textContent.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const r of range.getClientRects()) tops.add(Math.round(r.top));
+          }
+          return { label: part.textContent.trim(), lines: tops.size };
+        });
       }),
     );
     for (const l of lines) expect(l.lines, `${width}px: ${l.label} の行の数`).toBe(1);

@@ -255,10 +255,12 @@ export function buildPremiseLines(t, context, { now, exhibitionPublished }) {
  * @param {Array<{key:string,label:string}>} rows
  */
 export function buildNotes(t, rows) {
-  const labelByKey = new Map(rows.map((r) => [r.key, r.label]));
-  const lines = AI_COPY_NOTE_KEYS.filter((key) => labelByKey.has(key)).map(
-    (key) => `- ${labelByKey.get(key)}: ${t(`aiCopy.note.${key}`)}`,
-  );
+  const rowByKey = new Map(rows.map((r) => [r.key, r]));
+  // 注記の文は行の noteKey（無ければ key）で引く。モーターは出所で名前と注記を出し分ける（定義の統一 §1.3）
+  const lines = AI_COPY_NOTE_KEYS.filter((key) => rowByKey.has(key)).map((key) => {
+    const row = rowByKey.get(key);
+    return `- ${row.label}: ${t(`aiCopy.note.${row.noteKey ?? key}`)}`;
+  });
   const originalLabels = rows.map((r) => r.originalExhibitionLabel).filter(Boolean);
   if (originalLabels.length) {
     lines.push(`- ${t("beforeInfo.originalExhibitionSource", {

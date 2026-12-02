@@ -12,10 +12,10 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | 区分 | 件数 |
 |---|---|
 | テーブル・ビューの定義 | 127 |
-| 読んでいる（テーブルを直接） | 50 |
+| 読んでいる（テーブルを直接） | 51 |
 | 読んでいる（RPC経由のみ） | 2 |
 | 画面から読んでいない（例外登録あり） | 28 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **47** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **46** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
@@ -24,7 +24,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_win_rate_baseline` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_today_races` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（47件）
+## 要判断: 画面から読んでいない（例外登録なし）（46件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -52,7 +52,6 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `racer_course_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_series_points_daily` | 表 | 192_racer_series_points_daily.sql | なし | GRANT（192_racer_series_points_daily.sql） |  |
 | `racer_sex` | 表 | 214_racer_sex.sql | なし | 記述なし |  |
-| `racer_term_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_venue_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `raw_snapshots` | 表 | 125_raw_snapshots.sql | なし | 記述なし |  |
 | `rule_applications` | 表 | 008_venue_rules.sql | なし | 記述なし |  |
@@ -109,7 +108,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
 | `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | 記述なし | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
-## 画面から読んでいる（52件）
+## 画面から読んでいる（53件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -148,6 +147,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `racer_period_stats` | 表 | 083_racer_period_stats.sql | 画面が直接 / RPC経由: get_course_win_rate_baseline(画面) | GRANT（095_phase_a_numeric_public_read.sql） |  |
 | `racer_profiles` | 表 | 035_create_racer_profiles.sql | 画面が直接 | ポリシー（035_create_racer_profiles.sql） |  |
 | `racer_series_points` | 表 | 064_racer_series_points.sql | 画面が直接 | ポリシー（076_enable_rls_on_public_tables.sql） |  |
+| `racer_term_stats` | 表 | 190_racer_career_stats.sql | 画面が直接 | GRANT（190_racer_career_stats.sql） |  |
 | `races` | 表 | 001_schema.sql | API・画面が直接 / RPC経由: get_course_win_rate_baseline(画面), get_racer_front_taking_counts(画面), get_racer_scoped_race_rows(画面), get_today_races(API・画面) | ポリシー（001_schema.sql） |  |
 | `site_feedback` | 表 | 208_site_feedback.sql | 画面が直接 | 記述なし | 画面が匿名キーで直接読むが GRANT SELECT … TO anon もSELECTポリシーも無い（076以降は明示が必要） |
 | `sns_approvers` | 表 | 035_sns_marketing_hub_schema.sql | APIが直接 | 記述なし |  |

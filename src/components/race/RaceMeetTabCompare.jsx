@@ -58,6 +58,16 @@ function PretestCell({ m, p }) {
   );
 }
 
+// 押せる行の右端の「›」。行を押すと下の詳細がその選手に変わることを示す独立した列
+// （金の枠は前検のセルの中で閉じ、この列には掛からない。束15、オーナー決定 2026-12-02 案A）
+function RowChevron() {
+  return (
+    <td className="rmt-chev" aria-hidden="true">
+      ›
+    </td>
+  );
+}
+
 // 比較表の行見出し（艇番・名前・級別＋着順の並び）
 function PlayerHead({ m, p, finishes }) {
   const { t, pretestOf } = m;
@@ -161,6 +171,7 @@ function RankedRow({ m, p, row, borderEdge }) {
       <RateCell m={m} p={p} row={row} />
       <RankCell m={m} p={p} row={row} />
       <PretestCell m={m} p={p} />
+      <RowChevron />
     </tr>
   );
 }
@@ -227,6 +238,7 @@ function AbsentRows({ m }) {
         </td>
         <td className="rmt-rank">—</td>
         <PretestCell m={m} p={p} />
+        <RowChevron />
       </tr>
     ));
 }
@@ -249,6 +261,7 @@ function NotYetRunRows({ m }) {
         {t(isCancelled ? "meetTab.notYetRunCancelled" : "meetTab.notYetRun")}
       </td>
       <PretestCell m={m} p={p} />
+      <RowChevron />
     </tr>
   ));
 }
@@ -269,6 +282,8 @@ function CompareTable({ m }) {
               ? t("meetTab.colPretestOf", { total: meetTotal })
               : t("meetTab.colPretest")}
           </th>
+          {/* 「›」の列の見出しは空（読み上げない）。th にしないのは、見出しの数・最後の見出しを見る既存の試験を変えないため */}
+          <td className="rmt-chev" aria-hidden="true" />
         </tr>
       </thead>
       <tbody>

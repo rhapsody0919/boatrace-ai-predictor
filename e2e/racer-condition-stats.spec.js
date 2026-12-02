@@ -11,7 +11,10 @@ test.describe("選手ページのレース条件別の成績（BOA-336）", () =
     await page.goto("/racer/4320");
     const sec = page.locator(".racer-cond-stats");
     await expect(sec).toBeVisible({ timeout: 30000 });
-    await expect(sec.locator("h3")).toHaveText("レース条件別の成績");
+    // 見出しの横に期間の札と走数が付く（案B）。札の文字と「?」ボタンの字は見出しの中に入る
+    await expect(sec.locator("h3")).toHaveText(
+      /^レース条件別の成績2025\/12〜・\d+走\??$/,
+    );
 
     // 小見出しは天候・風速・波高の順。行の名前は承認済みのモックどおり
     await expect(sec.locator(".racer-cond-group td")).toHaveText([
@@ -40,7 +43,7 @@ test.describe("選手ページのレース条件別の成績（BOA-336）", () =
       sec.locator(".racer-cond-overall .racer-cond-diff"),
     ).toHaveCount(0);
     await expect(sec.locator(".racer-cond-diff").first()).toHaveText(
-      /^(↑\+|↓−|±)\d+\.\d$/,
+      /^(\+|−|±)\d+\.\dpt$/,
     );
 
     // 5走未満の条件は出さない

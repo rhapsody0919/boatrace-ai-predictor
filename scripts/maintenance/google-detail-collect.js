@@ -14,6 +14,9 @@
  *   （要求は scripts/lib/growth/ga4Daily.js。hostName は設定の ga4Host、既定 www.boat-ai.jp。ga4Timezone はプロパティの時間帯の控え）。
  * 再訪の基準値（ga4_visit_day.json と台帳）: visit_day を active_days_7d 別に日ごと（scripts/lib/growth/visitDay.js）。台帳は設定の
  *   visitDayLedger（既定 ~/.config/ryujin/private/ga4-visit-day.json）。日ごとに置き換えるので再実行で二重にならない。
+ * 再来の端末（ga4_returning_devices.json）: 台帳を書いた後、台帳の全部の日から active_days_7d≥2 の端末の数を日ごとに（visitDay.js）。
+ * 新規コホートの再訪（ga4_cohort_retention.json）: firstSessionDate の1日ずつのコホートの D1・D7 を日ごとと週ごとに
+ *   （定義は scripts/lib/growth/cohortRetention.js。コホートの日数は設定の cohortDays、既定63）。
  * URL 検査（url_inspection.json）: 設定の inspection（{ sitemap: 既定 本番の sitemap.xml の URL（ファイルのパスも可）, max: 既定200 }、false で止める）。
  *   GSC・GA4 を書いた後に回し、URL ごとの最新の行の写しを書く（scripts/lib/growth/localInspection.js。seo-morning-sheet --local-dir が読む）。
  * 数字は公開リポジトリに入れない（outDir はリポジトリの外）。全部の API が取れたときだけ日付の置き場に書く。
@@ -26,7 +29,9 @@ import { fileURLToPath } from "node:url";
 import { API_ROW_CAP, fetchDay } from "../lib/growth/gscDaily.js";
 import { dateRange, fetchPageDay } from "../lib/growth/gscPageDaily.js";
 import { ga4DailyQueries } from "../lib/growth/ga4Daily.js";
-import { toVisitDayRows, visitDayQuery, visitDayWindow, writeLedger } from "../lib/growth/visitDay.js";
+import { returningDevicesByDay, toVisitDayRows, visitDayQuery, visitDayWindow, writeLedger } from "../lib/growth/visitDay.js";
+import { cohortDates, cohortRequest, toCohortDays, weeklyRetention } from "../lib/growth/cohortRetention.js";
+import { ga4PvBreaksWithin } from "../lib/ga4MeasurementBreaks.js";
 import { collectInspections, readPreviousSnapshot } from "../lib/growth/localInspection.js";
 
 const DAY = 86400000;
@@ -310,11 +315,29 @@ async function collectVisitDay(ga, cfg, property, now) {
   return { meta: { window, collected_at: now.toISOString(), property }, rows };
 }
 
-/** 再訪の台帳に重ねる（取る日が無ければ何もしない） */
-function writeVisitLedger(cfg, visit, now) {
+/** 新規コホートの D1・D7。コホートは GA4 の日別の末日（lagDays 日前）の前日まで cohortDays 日 */
+async function collectCohortRetention(ga, cfg, property, now) {
+  const lastDate = dailyDatesFor(now, { timezone: cfg.timezone, dailyDays: 1, lagDays: cfg.lagDays ?? 3 })[0];
+  const dates = cohortDates(lastDate, cfg.cohortDays ?? 63);
+  const data = await api("GA4 cohort firstSessionDate×cohortNthDay", () =>
+    ga.properties.runReport({ property, requestBody: cohortRequest(dates) }),
+  );
+  const rows = flattenGa4Rows(data.rows, ["cohort", "cohortNthDay"], ["cohortActiveUsers", "cohortTotalUsers"]);
+  if (Number(data.rowCount ?? rows.length) > rows.length) throw new Error(`GA4 cohort: ${data.rowCount} 行のうち ${rows.length} 行しか返らない`);
+  const days = toCohortDays(rows, dates, lastDate);
+  const breaks = ga4PvBreaksWithin(dates[0], lastDate).map((b) => b.date);
+  const meta = { from: dates[0], to: dates.at(-1), last_date: lastDate, collected_at: now.toISOString(), property, measurement_breaks: breaks };
+  return ["ga4_cohort_retention", { meta, weeks: weeklyRetention(days), days }];
+}
+
+/** 再訪の台帳に重ね、台帳の全部の日から再来の端末を数えて日付の置き場に書く（取る日が無ければ何もしない） */
+function writeVisitLedger(cfg, visit, outDir, now) {
   if (!visit) return;
   const ledger = cfg.visitDayLedger ?? path.join(os.homedir(), ".config/ryujin/private/ga4-visit-day.json");
   console.log(`google-detail-collect: 再訪の台帳 ${writeLedger(ledger, visit.rows, visit.meta.window, now)} 行`);
+  const days = returningDevicesByDay(JSON.parse(fs.readFileSync(ledger, "utf8")).rows);
+  const meta = { collected_at: now.toISOString(), definition: "visit_day の端末のうち active_days_7d>=2（日ごと）" };
+  fs.writeFileSync(path.join(outDir, "ga4_returning_devices.json"), `${JSON.stringify({ meta, days }, null, 2)}\n`);
 }
 
 /** sitemap.xml の本文。URL なら取る（作業の場所の古い public/sitemap.xml を読まない）、ほかはファイルのパス */
@@ -369,6 +392,7 @@ async function main(argv) {
   files.push(await collectGa4Daily(c.ga, cfg, property, now));
   const visit = await collectVisitDay(c.ga, cfg, property, now);
   if (visit) files.push(["ga4_visit_day", visit]);
+  files.push(await collectCohortRetention(c.ga, cfg, property, now));
   const outDir = path.join(cfg.outDir, today);
   fs.mkdirSync(outDir, { recursive: true });
   for (const [name, data] of files)
@@ -377,7 +401,7 @@ async function main(argv) {
       `${JSON.stringify(data, null, 2)}\n`,
     );
   console.log(`google-detail-collect: ${outDir} に ${files.length} ファイル`);
-  writeVisitLedger(cfg, visit, now);
+  writeVisitLedger(cfg, visit, outDir, now);
   if (cfg.inspection !== false) await writeInspection(c.sc, cfg, outDir, today, now);
 }
 

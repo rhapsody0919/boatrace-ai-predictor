@@ -1007,7 +1007,7 @@ test.describe("思考アシスト: ユーザー決定 A・B（2026-10-09）", ()
     await routeThinkingAssistV16(page);
   });
 
-  test("A: 深掘りの先頭に▲の付いた材料が最大3件、値の一覧はその下、残りは「全部の材料」で開く", async ({
+  test("A: 深掘りの先頭に今日6艇で一番上か一番下の材料（6艇中の順位・件数・差つきの札）が最大3件、値の一覧はその下、残りは「全部の材料」で開く", async ({
     page,
   }) => {
     await open(page);
@@ -1019,7 +1019,9 @@ test.describe("思考アシスト: ユーザー決定 A・B（2026-10-09）", ()
     const n = await top.count();
     expect(n).toBeGreaterThan(0);
     expect(n).toBeLessThanOrEqual(3);
-    await expect(top.filter({ hasText: "▲" })).toHaveCount(n);
+    await expect(
+      top.filter({ hasText: /艇中.+位.*件中 .*%（全体 .*%）.*差 [+−]/ }),
+    ).toHaveCount(n);
     // 先頭の材料は値の一覧（dl）より前（開くと下へ送るので座標ではなく DOM の順で比べる）
     const before = await region.evaluate((el) => {
       const h = el.querySelector("h4");
@@ -1731,7 +1733,7 @@ test.describe("思考アシスト: BOA-804（PR4 のファン評価の P3）", (
       const names = await page
         .locator(".ta-deep .ta-fold")
         .last()
-        .locator(".ta-chip-name, .ta-chip strong, .ta-chip b")
+        .locator(".ta-chip-name")
         .allTextContents();
       return names.map((s) => s.trim()).filter(Boolean);
     };
@@ -1745,9 +1747,11 @@ test.describe("思考アシスト: BOA-804（PR4 のファン評価の P3）", (
 test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 ユーザー決定 案D）", () => {
   test.use({ viewport: { width: 375, height: 812 } });
   const entry = (page) =>
-    page.getByRole("button", { name: /^1号艇の(差がつく材料 ▲|全部の材料)/ });
+    page.getByRole("button", {
+      name: /^1号艇の(差がつく材料 \d+項目|全部の材料)/,
+    });
 
-  test("軸の要約に差がつく材料の箱を出さず、入口1行（▲の数・項目名）から1号艇の深掘りを開く。押し直しても閉じない", async ({
+  test("軸の要約に差がつく材料の箱を出さず、入口1行（項目の数・項目名と6艇中の順位）から1号艇の深掘りを開く。押し直しても閉じない", async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -1762,7 +1766,7 @@ test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 
     ).toHaveCount(0);
     const btn = entry(page);
     await expect(btn).toHaveText(
-      /^1号艇の差がつく材料 ▲3件当地勝率・平均ST（直近30走） ほか1件/,
+      /^1号艇の差がつく材料 3項目当地勝率 記録のある5艇中5位・平均ST（直近30走） 6艇中1位・ほか1項目/,
     );
     const h = await btn.evaluate((el) => el.getBoundingClientRect().height);
     expect(h).toBeGreaterThanOrEqual(44);
@@ -1788,7 +1792,7 @@ test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 
     expect(opens.map((e) => e[2].assist_boat)).toEqual([1]);
   });
 
-  test("▲が無い日は「全部の材料（今日は▲なし）」で、押すと深掘りの全部の材料を開いた状態で出す", async ({
+  test("今日6艇で一番上・一番下の項目が無い日は「全部の材料（今日は一番上・一番下の項目なし）」で、押すと深掘りの全部の材料を開いた状態で出す", async ({
     page,
   }) => {
     await routeThinkingAssistV16(page, {
@@ -1801,7 +1805,9 @@ test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 
     });
     await open(page);
     const btn = entry(page);
-    await expect(btn).toHaveText(/^1号艇の全部の材料（今日は▲なし）/);
+    await expect(btn).toHaveText(
+      /^1号艇の全部の材料（今日は一番上・一番下の項目なし）/,
+    );
     await btn.click();
     const region = page.getByRole("region", { name: "1号艇の詳しい情報" });
     const all = region.getByRole("button", { name: /^全部の材料（1号艇）/ });
@@ -1935,11 +1941,11 @@ test.describe("思考アシスト: 着順の切り替えは買い目だけ、軸
     await lensTab(page, "軸").click();
     await expect(sum.locator(".ta-big-pct")).toHaveText("54.6%");
     await page
-      .getByRole("button", { name: /^1号艇の差がつく材料 ▲3件/ })
+      .getByRole("button", { name: /^1号艇の差がつく材料 3項目/ })
       .click();
     await expect(
       page.getByRole("region", { name: "1号艇の詳しい情報" }),
-    ).toContainText("▲6艇で一番早いとき 1着 59%・22件（全体 54.6%）");
+    ).toContainText("このときの1着 22件中 59.1%（全体 54.6%）");
 
     const events = await page.evaluate(() =>
       window.__events.filter(

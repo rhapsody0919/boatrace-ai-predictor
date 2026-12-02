@@ -103,7 +103,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
 
     // モータ情報タブはアコーディオンではなく独立タブのため、クリックで
     // 直接切り替わる（BOA-308でEmbeddedAnalysisSectionのアコーディオン版は撤去済み）
-    await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
     const motorSection = page.locator(".race-tabs-panel");
     await expect(motorSection.locator(".motor-ranking-row")).toHaveCount(6, {
       timeout: 15000,

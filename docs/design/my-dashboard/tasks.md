@@ -6,7 +6,7 @@
 flowchart LR
   D0["D0 docs\n承認の記録"] --> T1
   T1["T1 保存の純関数\n＋part の表"] --> T2["T2 保存の hook\n＋効きの記録"] --> T3a["T3a 枠と画面\n＋ドラッグ"] --> T3b["T3b 既定の4部品"]
-  T3b --> T5c["T5c 気になるレース"] --> T4["T4 選手・会場の部品\n＋足す板"]
+  T3b --> T3c["T3c SG・G1 と今日の開催\n＋既定を6つに"] --> T5c["T5c 気になるレース"] --> T4["T4 選手・会場の部品\n＋足す板"]
   T3b --> T5a["T5a ヘッダ＋トップのリンク"]
   T4 --> T5b["T5b 選手・会場の＋マイボードに足す"]
   T5a --> T6["T6 公開"]
@@ -30,7 +30,7 @@ flowchart LR
 - 中身: plan §2。`visit_day` は変えない（`verify-visit-day.js` が引数のキーを固定している）
 - done: 状態の移り（default/saved/empty/newer/broken）と効きの記録を verify で照らす
 
-## T3a /my の枠と画面
+## T3a /my の枠と画面（556行で線を越えたので3本に分ける: 1 枠 #4084・2 ⋯と元に戻す・3 ドラッグとキーボード）
 
 - 変える: `src/pages/MyDashboard.jsx`（新）・`src/components/my/MyPartFrame.jsx`・CSS・`src/AppRouter.jsx`（`my`）・ja の訳のキー
 - 中身: screens §1〜3（ドラッグの並べ替え・⋯で外す・空の状態・既定の帯）、plan §4 のドラッグの作り方の比べ、noindex、`my_open`・`my_part_remove`、`home.aiIntro.ageNotice`、`MY_DASHBOARD_PUBLIC=false`（`featureFlags.js` は6ファイル目になるなら T3b へ）
@@ -43,11 +43,19 @@ flowchart LR
 - 5ファイルを超えたら「締切・注意度」と「☆選手・勝率の変化」に分ける
 - done: 既定の4つが値で出る・1つの失敗で他が出る・トップの見た目が変わらない（E2E）。ライトとダークをモックと並べる（mock-diff-checker）
 
+## T3c 既定を6つにする（オーナー 2026-12-02）
+
+- 変える: `src/pure/myParts.js`（2つの card・既定の6つ）・`src/components/my/` の2つの入口・`partComponents.js`・ja の訳
+- 中身: 今日の SG・G1（元は `src/components/race/SgNowBanner.jsx`、`venuesData` を受ける。無い日は0件の文）と今日の開催（元は `src/components/race/VenueGrid.jsx`、24会場。縦に長いので既定の末）。☆0の `my.favoriteRuns` の中の SG・G1 の案内は、新しい部品と二重なのでどちらかに寄せる（実装の前に決める）。案はサブエージェントの調べ（未検証: 高さ・取りが1つにまとまるか）
+- done: 既定の6つが値で出る・SG・G1 の無い日の0件の文（E2E）。375px で1画面目に何個入るかを記録する
+
 ## T5c 「＋気になる」と気になるレースの部品（`race.pins`）
 
-- 変える: レース詳細のタブの上のボタン・`race.pins` の入口と行・ja の訳
-- 中身: 今日のレースだけ。「HH:MM 時点」と「更新」（plan §3）。`my_part_add`（`my_entry: race_page`）
-- done: ＋気になる→/my に出る→もう一度押すと外れる、日付が過ぎると描かない（時計を差し替えて）
+- 2本に分ける（取りまとめ 2026-12-03）: T5c の2（`race.pins` の中身）を先に、T5c の1（決まりの純関数 `togglePinItems`・ボタンの部品 `RacePinButton`）を後に
+- 変える: `race.pins` の入口と行・`src/pure/myParts.js`（`togglePinItems`・`isPinned`）・`src/components/my/RacePinButton.jsx`・ja の訳
+- 中身: 今日のレースだけ。「HH:MM 時点」と「更新」（plan §3）。`my_pin_add`（`my_entry: race_page`）
+- done: 中身は E2E（締切の早い順・状態・更新で取り直す・0件）。決まり（足す・外す・最後の1つで部品ごと外す・10件・12個・昨日のレース）は `verify-my-race-pins.js`
+- レース詳細への差し込みは T6 へ回す（取りまとめ 2026-12-03 の決め B）: 入口は `MY_DASHBOARD_PUBLIC = false` の定数で公開まで出さず（plan §6）、試験の時だけ出す道（`readPreviewFlag`・env・define）も作らないため、ボタンを押す E2E はページに差し込む T6 で行う
 
 ## T4 選手・会場の部品と「部品を足す」の板
 
@@ -66,5 +74,5 @@ flowchart LR
 
 - 公開の単位（オーナー 2026-12-01）: 今日のボード＋レースボードの既定4部品（`race-board.md` の R1a〜R1c・R2 の勝率・R3b の得点率・R4 の2連率）がそろったら公開し、残りの部品は後から足す
 - 前提: 上がマージ済み、オーナーが GA4 にイベント範囲4つ・ユーザー範囲2つ（spec §6）を登録して2日以上。ヘッダの出し分け（1割・4週、`my_arm`）を T5a で入れておく
-- 変える: `MY_DASHBOARD_PUBLIC = true` の1行。`docs/knowledge/measurement.md` の1行と `content-index.json`（`static_pages: ["/my"]`、`released` は公開日）は別の docs の PR
-- done: 公開から4週後に measurement-planner が spec §6 の見方で読む（起票は T6 の PR で）
+- 変える: `MY_DASHBOARD_PUBLIC = true` の1行と、入口の差し込み（レース詳細のタブの上の `RacePinButton`。T5c から回した）。`docs/knowledge/measurement.md` の1行と `content-index.json`（`static_pages: ["/my"]`、`released` は公開日）は別の docs の PR
+- done: ＋気になる→/my に出る→もう一度押すと外れる（E2E、T5c から回した）。公開から4週後に measurement-planner が spec §6 の見方で読む（起票は T6 の PR で）

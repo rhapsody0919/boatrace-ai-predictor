@@ -48,7 +48,8 @@ const bundled = await bundle({
               : 'const forbidden = () => { throw new Error("DB access forbidden"); };' +
                 " export const getRaceOriginalExhibition = forbidden; export const useRaceAnalysisData = forbidden;" +
                 " export const useRaceEntryFlyingRows = forbidden; export const useCurrentMeetFlyingBoats = forbidden;" +
-                " export const useSixBoatCourseStats = forbidden; export const getRaceSt30 = forbidden;",
+                " export const useSixBoatCourseStats = forbidden; export const getRaceSt30 = forbidden;" +
+                " export const getAnalogyFacts = forbidden; export const getRacerScopedRaceStats = forbidden; export const getMeetScoreboard = forbidden;",
         }));
       },
     },

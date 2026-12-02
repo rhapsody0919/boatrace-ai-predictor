@@ -55,6 +55,19 @@
 
 `inventory/hints-1.md` §5 の表。P1 の8語（勝率・ST・F/L・級別・枠番とコース・決まり手・得点率・勝負駆け）のうち、勝率・ST・F・級別は `GLOSSARY` に意味の文が既にあり、それを正として使う（ST は期間を意味の文から外す）。無い語（L・枠番とコース・決まり手・公式の得点率・勝負駆け）の文は、boatrace-fan-reviewer の案を元に、直すレーンが wording-editor・official-data-spec を通してから足す。
 
+### 5.1 意味の段をつながない「?」（取りまとめ 2026-12-03）
+
+意味の文を画面ごとに足した後（#3953〜#4158）、次の「?」は `src/constants/termMeanings.js` に載せない。
+
+| 「?」のキー | 場所 | つながない理由 |
+|---|---|---|
+| `motorOfficialRate2Gap`・`motorOfficialRate2GapFirstRate` | 分析ツールのモーター表の公式2連率の列見出し | `scripts/maintenance/verify-motor-first-rate-period.js` が「?」の文を完全一致で見ている。期待を書き換える（H5）ほどの価値は無い |
+| `venueCourseBar` | 会場ページの進入コース別の表 | `e2e/term-hint-stages.spec.js` が「意味の辞書に無い「?」は説明だけ」の例として使っている |
+| `motorGenTrendRate1` | モーターの世代の推移の1着率の図 | 公式の出走表に無い当サイトの値。「1着率とは」を足すかは別の判断 |
+| `meetSparks` ほか今節タブの用語（得点率・勝負駆け・節） | 今節タブ | 「?」の無い7語の置き場と一緒に、オーナーの判断待ち |
+
+画面に出ないので対象にしない物: `termHints.stDeviation`・`exhibitionTimeTrend`・`motorGenTrendRate`（無印）・`motorGenTrendExhibitionDiff`（無印）など、今のコードに参照の無い鍵。AI のタブの `turnPrediction`・`inKuzureIndex` は #4152 で消した。
+
 ## 6. `plan.md` §14 へ入れた物
 
 - 「集計期間の書き方（案B）」の「吹き出しの頭に」を「吹き出しの統計の段の頭（意味の段の後）に」に直した

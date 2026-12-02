@@ -24,9 +24,9 @@ test("思考アシストの「龍神ソナー」のリンクを押すと、ソ�
     new RegExp(`/race/${THINKING_ASSIST_RACE}\\?tab=sonar$`),
   );
   await expect(
-    page.getByRole("tab", { name: "龍神ソナー", exact: true }),
+    page.locator('.race-tabs-btn[data-tab-id="sonar"]'),
   ).toHaveAttribute("aria-selected", "true", { timeout: 30000 });
   await expect(
-    page.getByRole("tab", { name: "イン崩れ", exact: true }),
+    page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]'),
   ).toHaveAttribute("aria-selected", "false");
 });

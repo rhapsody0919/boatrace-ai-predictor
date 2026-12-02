@@ -9,6 +9,7 @@ import {
   formatIndicatorParts,
   getIndicator,
 } from "../pure/indicatorRegistry.js";
+import { allMotorOfficial, mixedMotorSources } from "../pure/indicatorMotor.js";
 import { meetPrevRunState, meetPrevRunWhenParams } from "../utils/prevResult";
 
 export const DASH = "—";
@@ -88,15 +89,30 @@ export function buildTwoRateRow(t, players) {
 export function buildMotorRow(t, data) {
   const def = getIndicator("motor.twoRate.last90d");
   const values = def.select(data);
+  const players = data.players ?? [];
   const all = (data.players ?? []).map(
     (p) => values.get(p.number)?.value ?? null,
   );
   const allZero = all.length > 0 && all.every((v) => v === 0);
   const texts = indicatorTexts("motor.twoRate.last90d", data);
+  // 全艇が公式の値（終わったレース等）なら、名前も注記も公式（データ出走表と同じ、定義の統一 §1.3）。
+  // 注記は buildNotes が noteKey で引く（key は表の行と同じ motor のまま）
+  const official = allMotorOfficial(values);
+  // 当日のレースで公式の値の艇が混ざるとき（自社の窓の走が無い艇）は、艇ごとに「（公式）」を付け、注記も混在の文にする
+  const mixed = !official && mixedMotorSources(values);
+  const mark = t("aiCopy.motorOfficialMark");
+  const shown = mixed
+    ? texts.map((text, i) =>
+        values.get(players[i].number)?.source === "official" && text !== DASH
+          ? `${text}${mark}`
+          : text,
+      )
+    : texts;
   return {
     key: "motor",
-    label: t("dataTable.rowMotor"),
-    values: allZero ? texts.map(() => DASH) : texts,
+    label: t(official ? "dataTable.rowMotorOfficial" : "dataTable.rowMotor"),
+    noteKey: official ? "motorOfficial" : mixed ? "motorMixed" : "motor",
+    values: allZero ? texts.map(() => DASH) : shown,
   };
 }
 
@@ -315,19 +331,6 @@ export function buildTechniqueRow(t, players, techByBoat, ui) {
         return t("dataTable.noWins");
       const top = row.techniques[0];
       return `${translateTechnique(t, top.technique)}（${t("dataTable.winCount", { n: row.win_count })}）`;
-    }),
-  };
-}
-
-export function buildReturnRateRow(t, players, rateByBoat) {
-  return {
-    key: "returnRate",
-    label: t("dataTable.rowReturnRate"),
-    values: players.map((p) => {
-      const row = rateByBoat.get(p.number);
-      return row && row.sample_count
-        ? `${row.win_return_rate.toFixed(0)}%`
-        : DASH;
     }),
   };
 }

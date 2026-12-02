@@ -17,7 +17,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 全窓（60/30/15/10/5/0分前）で全券種の全通りオッズが保存された過去レース
     // （FR-4、ADR-0057稼働後の2026-09-18戸田8R）を固定で使う
     await page.goto("/race/2026-09-18-02-08");
-    await page.locator(".race-tabs-btn", { hasText: "オッズ一覧" }).click({
+    await page.locator('.race-tabs-btn[data-tab-id="oddsList"]').click({
       timeout: 20000,
     });
 

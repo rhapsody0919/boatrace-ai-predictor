@@ -5,6 +5,7 @@ import {
   COND_RATE_MIN_RUNS,
   isConditionDiffSignificant,
 } from "../../pure/racerConditionDiff.js";
+import TermHintButton from "../race/TermHintButton";
 import "./RacerConditionStats.css";
 
 // 全体との差（pt、小数第1位）。全角のマイナス記号（−）を使う（レース詳細の前期欄と同じ）
@@ -12,10 +13,10 @@ function DiffLabel({ rate, base }) {
   if (rate === null || base === null) return null;
   const diff = Math.round((rate - base) * 1000) / 10;
   const abs = Math.abs(diff).toFixed(1);
-  if (diff === 0) return <span className="racer-cond-diff">±{abs}</span>;
+  if (diff === 0) return <span className="racer-cond-diff">±{abs}pt</span>;
   return (
     <span className={`racer-cond-diff ${diff > 0 ? "is-better" : "is-worse"}`}>
-      {diff > 0 ? `↑+${abs}` : `↓−${abs}`}
+      {diff > 0 ? `+${abs}pt` : `−${abs}pt`}
     </span>
   );
 }
@@ -69,7 +70,7 @@ function ConditionRateCells({ row, overall }) {
 
 /**
  * 選手ページの「レース条件別の成績」（BOA-336）。天候・風速・波高ごとの成績を行に並べ、
- * 本人の全体との差を緑／赤＋↑↓で出す（30走以上で、その条件対それ以外の差が |z|≥1.96 の率だけ）。会場・枠番などのフィルタには連動しない。
+ * 本人の全体との差を緑／赤＋符号つきの数字（+3.2pt）で出す（30走以上で、その条件対それ以外の差が |z|≥1.96 の率だけ）。会場・枠番などのフィルタには連動しない。
  *
  * @param {{history: Array|null}} props getRacerRaceHistory() の戻り値。読み込み中・失敗は null
  */
@@ -104,11 +105,17 @@ export default function RacerConditionStats({ history }) {
 
   return (
     <div className="racer-technique-profile racer-cond-stats">
-      <h3>レース条件別の成績</h3>
-      <p className="racer-vc-note">
-        2025年12月以降・{overall.n}
-        走。天候・風速・波高はレース直前の発表値。矢印は全体との差（pt）です。判定は「その条件の走」と「それ以外の走」の比べで、差が大きい目安（|z|≥1.96、多重比較の補正なし）を超えた率だけに付けます。30走未満は率を出さず件数だけ、5走未満の条件は出していません。波高は江戸川を除きます（5cm刻みで記録されるため）
-      </p>
+      <h3>
+        レース条件別の成績
+        {/* 期間と判定の説明は「?」へ、札で期間を残す（案B、オーナー 2026-11-30） */}
+        <span className="period-tag">
+          2025/12〜・{overall.n}走
+        </span>
+        <TermHintButton
+          termKey="racerConditionStats"
+          period="2025年12月以降"
+        />
+      </h3>
       <div className="table-wrapper">
         <table className="racer-return-rate-table racer-cond-table">
           <thead>

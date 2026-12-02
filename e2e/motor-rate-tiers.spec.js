@@ -12,7 +12,7 @@ for (const width of [375, 1440]) {
   test(`公式2連率の上位2に▲高い・下位2に▼低い ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
     const table = page.locator(".mcc-list-table").first();
     await expect(table).toBeVisible({ timeout: 90000 });
     const cells = table.locator("tbody tr .motor-rate-bar-cell");

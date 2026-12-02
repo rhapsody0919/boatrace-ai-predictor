@@ -1,0 +1,220 @@
+/* /my マイボード（docs/design/my-dashboard/screens.md §2・§6）。ページ背景に乗る文字は意味トークン。
+   〜767px は1列、768px から2列。2列ぶんの広い部品は作らない（順で穴が空き、並べ替えの結果が読めなくなる） */
+.my-dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-4) 48px;
+  color: var(--text-primary);
+}
+
+.my-dashboard__title {
+  margin: 14px 0 0;
+  font-size: 22px;
+  text-wrap: balance;
+}
+
+.my-dashboard__subtitle {
+  margin: 2px 0 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-dashboard__banner {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--brand-accent-primary);
+  border-radius: 10px;
+  background: var(--surface-card);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-dashboard__banner b {
+  color: var(--brand-accent-primary);
+}
+
+.my-dashboard__hint {
+  display: block;
+}
+
+.my-dashboard__parts {
+  --my-gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--my-gap);
+  align-items: start;
+}
+
+/* 2列は DigestCardGrid.css と同じ calc() 方式（部品が1つの時は潰れた列の分だけ広がる） */
+@media (min-width: 768px) {
+  .my-dashboard__parts {
+    grid-template-columns: repeat(auto-fit, minmax(calc((100% - var(--my-gap)) / 2), 1fr));
+  }
+}
+
+.my-part {
+  min-width: 0;
+  padding-bottom: 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+}
+
+.my-part--lifted {
+  position: relative;
+  z-index: 5;
+  outline: 2px solid var(--brand-accent-primary);
+  box-shadow: var(--shadow-md);
+  transform: scale(1.02);
+}
+
+/* ⠿ の上ではブラウザのスクロールを止め、長押しで掴めるようにする（本体のスクロールは止めない） */
+.my-part__grip {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 17px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.my-part__grip[aria-pressed="true"] {
+  outline: 2px solid var(--brand-accent-primary);
+}
+
+.my-part__grip + .my-part__title {
+  padding-left: 0;
+}
+
+.my-part__head {
+  display: flex;
+  align-items: flex-start;
+}
+
+.my-part__title {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 0 0 12px;
+}
+
+.my-part__title h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.my-part__sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.my-part__more {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px 0 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--brand-accent-primary);
+}
+
+.my-part__menu-wrap {
+  position: relative;
+}
+
+.my-part__menu-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.my-part__menu {
+  position: absolute;
+  top: 44px;
+  right: 4px;
+  z-index: 30;
+  min-width: 180px;
+  padding: 4px 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-md);
+}
+
+.my-part__menu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.my-part__menu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.my-part__menu .my-part__remove {
+  color: var(--color-error-text);
+}
+
+.my-part__body {
+  padding: 0 12px;
+}
+
+/* 掴んだ間は全部の部品を題の1行に畳む（長い部品でも落とす先が見えるように） */
+.my-dashboard--dragging .my-part__body,
+.my-dashboard--dragging .my-part__sub,
+.my-dashboard--dragging .my-part__more,
+.my-dashboard--dragging .my-part__menu-wrap,
+.my-dashboard--dragging .my-dashboard__banner {
+  display: none;
+}
+
+.my-dashboard__placeholder {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-dashboard__empty {
+  padding: 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+  text-align: center;
+}
+
+.my-dashboard__reset {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.my-dashboard__age {
+  margin-top: 14px;
+  font-size: 11px;
+  text-align: center;
+  color: var(--text-secondary);
+}

@@ -3,7 +3,7 @@
  * 判定と期待値は分ける前の verify-thinking-assist-summary.js と同じ。check などは verify 側の物を受け取る（失敗の数は verify が数える）。
  */
 
-import { factsScopeLabel, b1Usual, axisWhyKinds, factChips } from "../../../src/utils/assistSummary.js";
+import { factsScopeLabel, b1Usual, axisWhyKinds, factChips, factsEntry } from "../../../src/utils/assistSummary.js";
 import { theoryCard, guideSteps } from "../../../src/utils/assistTheory.js";
 import { trueWindDirection, windRelation } from "../../../src/utils/windDirection.js";
 import { ASSIST_COPY, GLOSSARY } from "../../../src/data/thinkingAssistCopy.js";
@@ -58,6 +58,71 @@ function scene1() {
   );
 }
 
+/** 入口1行（G1 束10b）。元の verify の塊ではなく、入口の文と順位の期待 */
+function sceneEntry() {
+  // 項目の数・「ほか{n}項目」・一番上か一番下の項目なし、先頭2項目は「項目名 6艇中◯位」
+  const entryChips = factChips({ scope: s1, today, boat: 1, post: false, finalRound: true });
+  const entry = factsEntry(entryChips);
+  const entryItems = entry.keys.map((k) => `${ASSIST_COPY.factNames[k]} ${ASSIST_COPY.factsEntryRank(entryChips.find((c) => c.key === k).rank)}`);
+  check(
+    "入口1行: 3項目・先頭2項目に今日の順位（当地勝率は記録のある5艇中5位）・ほか1項目・一番上か一番下が無い日の文",
+    ASSIST_COPY.factsEntry(1, 3, 2) === "1号艇の差がつく材料 3項目（2着以内）" &&
+      ASSIST_COPY.factsEntry(1, 3, 3) === "1号艇の差がつく材料 3項目（3着以内）" &&
+      ASSIST_COPY.factsEntry(1, 3) === "1号艇の差がつく材料 3項目" &&
+      entry.hits === 3 && entry.rest === 1 &&
+      entryItems.join("・") === "当地勝率 記録のある5艇中5位・平均ST（直近30走） 6艇中1位" &&
+      ASSIST_COPY.factsEntryRest(1) === "ほか1項目" &&
+      ASSIST_COPY.factsEntryRank({ of: 6, from: 2, to: 3 }) === "6艇中2〜3位" &&
+      ASSIST_COPY.factsEntryRank({ of: 5, from: 1, to: 1, racing: 5 }) === "5艇中1位" &&
+      ASSIST_COPY.factsEntryNone(1) === "1号艇の全部の材料（今日は一番上・一番下の項目なし）",
+    JSON.stringify({ entry, entryItems }),
+  );
+}
+
+/** 入口1行の文の各部分を完全一致で見る（旧 verify の「入口1行の文」と同じ強さ以上）。順位の文は factsEntryRank */
+function sceneEntryHead() {
+  const C = ASSIST_COPY;
+  check(
+    "入口1行の1行目: 「{n}号艇の差がつく材料 {m}項目」。着順は括弧で添える（1着は書かない）",
+    C.factsEntry(1, 1) === "1号艇の差がつく材料 1項目" &&
+      C.factsEntry(1, 5) === "1号艇の差がつく材料 5項目" &&
+      C.factsEntry(2, 3) === "2号艇の差がつく材料 3項目" &&
+      C.factsEntry(1, 3, 1) === "1号艇の差がつく材料 3項目" &&
+      C.factsEntry(1, 2, 2) === "1号艇の差がつく材料 2項目（2着以内）" &&
+      C.factsEntry(1, 2, 3) === "1号艇の差がつく材料 2項目（3着以内）" &&
+      !/[▲件]/.test(C.factsEntry(1, 3)),
+  );
+}
+
+function sceneEntryRest() {
+  const C = ASSIST_COPY;
+  check(
+    "入口1行の残り: 「ほか{n}項目」、一番上か一番下の項目が無い日は「（今日は一番上・一番下の項目なし）」",
+    C.factsEntryRest(1) === "ほか1項目" &&
+      C.factsEntryRest(4) === "ほか4項目" &&
+      C.factsEntryNone(1) === "1号艇の全部の材料（今日は一番上・一番下の項目なし）" &&
+      C.factsEntryNone(3) === "3号艇の全部の材料（今日は一番上・一番下の項目なし）" &&
+      !/▲/.test(C.factsEntryNone(1)),
+  );
+}
+
+function sceneEntryRank() {
+  const C = ASSIST_COPY;
+  const rk = (of, from, to, racing) => C.factsEntryRank({ of, from, to, racing });
+  check(
+    "入口1行の順位: 6艇中◯位・同じ値は幅・値のある艇が出走艇より少なければ「記録のある」・欠場で5艇なら「5艇中」",
+    rk(6, 1, 1) === "6艇中1位" &&
+      rk(6, 6, 6) === "6艇中6位" &&
+      rk(6, 2, 3) === "6艇中2〜3位" &&
+      rk(6, 1, 1, 6) === "6艇中1位" &&
+      rk(5, 5, 5) === "記録のある5艇中5位" &&
+      rk(5, 5, 5, 6) === "記録のある5艇中5位" &&
+      rk(4, 1, 2, 6) === "記録のある4艇中1〜2位" &&
+      rk(5, 1, 1, 5) === "5艇中1位" &&
+      rk(4, 2, 4, 4) === "4艇中2〜4位",
+  );
+}
+
 /** 元の verify の1つの塊 { } を割った 2/2 */
 function scene2() {
   check(
@@ -66,9 +131,6 @@ function scene2() {
       "▲6艇で一番早いとき 2着以内 77%・22件（全体 69.7%）" &&
       ASSIST_COPY.factHit("早い", 59, 22, "54.6") ===
         "▲6艇で一番早いとき 1着 59%・22件（全体 54.6%）" &&
-      ASSIST_COPY.factsEntry(1, 3, 2) ===
-        "1号艇の差がつく材料 ▲3件（2着以内）" &&
-      ASSIST_COPY.factsEntry(1, 3) === "1号艇の差がつく材料 ▲3件" &&
       ASSIST_COPY.axisHeading(1, 3) === "1号艇が3着以内に来たのは" &&
       ASSIST_COPY.axisHeading(1) === "1号艇が1着になったのは" &&
       ASSIST_COPY.theoryFactLikely(1, 2) === "1号艇の2着以内の割合が変わる",
@@ -270,6 +332,10 @@ function scene5() {
   {
     scene1();
     scene2();
+    sceneEntry();
+    sceneEntryHead();
+    sceneEntryRest();
+    sceneEntryRank();
   }
 }
 

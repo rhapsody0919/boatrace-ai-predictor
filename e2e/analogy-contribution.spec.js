@@ -442,7 +442,8 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       await page.goto(`/race/${DATE}-09-01?tab=aiPrediction`);
       const tabs = page.locator(".race-tabs-btn");
       await expect(tabs.first()).toBeVisible({ timeout: 20000 });
-      expect((await tabs.allInnerTexts()).slice(0, 3)).toEqual([
+      // 主の名前（1行目）で比べる。龍神ソナーは2行目に「類似レース」が付く（導線の直し 2026-12）
+      expect((await tabs.allInnerTexts()).slice(0, 3).map((text) => text.split("\n")[0].trim())).toEqual([
         "基本情報",
         "龍神ソナー",
         "イン崩れ",

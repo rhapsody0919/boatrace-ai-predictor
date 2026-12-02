@@ -63,3 +63,20 @@ export function writeLedger(file, freshRows, window, now) {
   fs.writeFileSync(file, `${JSON.stringify({ meta, rows }, null, 2)}\n`);
   return rows.length;
 }
+
+/**
+ * 価値の指標「再来の端末（日）」（OD-01、2026-12-02 オーナー承認）: その日に来た端末（visit_day）のうち active_days_7d が2以上の数。
+ * 台帳の行から日ごとに。active_days_7d が "(not set)"（null）の端末は再来に数えず unknown_devices に出す。
+ * full_7d が false の日（FULL_FROM より前）は直近7日が切れているので小さく出る（比べない）
+ */
+export function returningDevicesByDay(rows) {
+  const byDate = new Map();
+  for (const r of rows) {
+    const d = byDate.get(r.date) ?? { date: r.date, returning_devices: 0, devices: 0, unknown_devices: 0, full_7d: r.full_7d };
+    d.devices += r.devices;
+    if (r.active_days_7d === null) d.unknown_devices += r.devices;
+    else if (r.active_days_7d >= 2) d.returning_devices += r.devices;
+    byDate.set(r.date, d);
+  }
+  return [...byDate.values()].sort((a, b) => (a.date < b.date ? -1 : 1));
+}

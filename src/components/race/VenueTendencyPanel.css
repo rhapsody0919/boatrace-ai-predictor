@@ -147,10 +147,32 @@
   color: var(--text-secondary);
 }
 
-.vtp-insufficient {
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-  font-style: italic;
+/* 母数が30件未満の値は暗い字（名前と率）。--text-secondary はダークで通常の字と見分けにくいので、字の色でなく
+   不透明度で落とす（ライト・ダークとも背景に溶ける向きに薄くなる）。「N件中」「n件」の行は元の灰のまま
+   （不透明度を掛けるとライトで 2.3:1 まで下がる） */
+.vtp-value.is-low-sample .vtp-main {
+  opacity: 0.5;
+}
+
+/* 「N件中」の行は小さい字で折らない（375px で「303件／中」に割れた）。「n件」は元の大きさ */
+.vtp-n.vtp-total {
+  font-size: var(--font-size-2xs);
+  white-space: nowrap;
+}
+
+/* 名前と率は別の行。名前は語の途中で折らない。同数の1位は名前を1行ずつにして少し小さくし、375px の列に収める */
+.vtp-name {
+  display: block;
+  /* 語の途中では折らない（「まく／り・」と割れた）。「まくり差し」だけは訳の中の ZWSP の所で折れる */
+  word-break: keep-all;
+}
+
+.vtp-main.is-tie .vtp-name {
+  font-size: var(--font-size-2xs);
+}
+
+.vtp-rate {
+  display: block;
 }
 
 .vtp-empty {
@@ -178,6 +200,11 @@
     font-size: var(--font-size-xs);
   }
 
+  /* 値のセルは左右を詰める。「N件中」「まくり・」を折らずに6列が 375px に収まる幅にする */
+  .vtp-table td.vtp-cell {
+    padding-inline: 2px;
+  }
+
   .vtp-label-full {
     display: none;
   }
@@ -197,5 +224,40 @@
      決まり手ラベルの可読性を優先する（デスクトップ/タブレットでは表示） */
   .vtp-nige-link {
     display: none;
+  }
+}
+
+/* 360px 未満（320px）は6列を収めるため、字と余白をもう一段詰める。「N件中」「まくり・」は折らない */
+@media (max-width: 359px) {
+  .venue-tendency-panel {
+    padding: var(--spacing-1);
+  }
+
+  .vtp-table th,
+  .vtp-table td {
+    padding-inline: 1px;
+  }
+
+  .vtp-table td.vtp-cell {
+    padding-inline: 0;
+  }
+
+  .vtp-boat-th {
+    font-size: var(--font-size-2xs);
+  }
+
+  .vtp-label-cell {
+    min-width: 0;
+    font-size: var(--font-size-2xs);
+  }
+
+  .vtp-main,
+  .vtp-n {
+    font-size: var(--font-size-2xs);
+  }
+
+  .vtp-main.is-tie .vtp-name,
+  .vtp-n.vtp-total {
+    font-size: 0.6rem;
   }
 }

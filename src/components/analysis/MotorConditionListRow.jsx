@@ -16,7 +16,7 @@ const signedGap = (d) => {
   return v === "0.0" ? "±0.0" : `${d < 0 ? "−" : "+"}${v}`;
 };
 
-export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
+export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null }) {
   const { t } = useTranslation();
   // 入れ替え後で期間を切り詰めた（使用開始日から数えた）ときは「過去90日」と書かず、始まりの日を書く
   // （ドリルダウンの要約と同じ。windows-inventory.md §9 Q1、オーナー 2026-11-29）
@@ -47,7 +47,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               : "analysis.motor.officialRate2Header",
           )}
           {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
-          <TermHintButton termKey="motorOfficialRate2Gap" />
+          <TermHintButton termKey={showFirstPlaceRate ? "motorOfficialRate2GapFirstRate" : "motorOfficialRate2Gap"} />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
@@ -70,8 +70,22 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         {hasPretest && (
           <th>{t("analysis.motor.pretestTimeHeader")}</th>
         )}
+        {/* 1着率の値は会場公式サイトの集計（venue_motor_stats）。行に集計の始まりの日（stats_period_start）があるとき
+            （全艇で同じ日）だけ日付を書く。「入れ替え後」とは、使用開始日と突き合わせた確かめが無いので言わない。
+            期間の断り（会場の集計により入れ替え前の走を含みうる）は、1着率の列があるとき表の既存の「?」（2連率の見出し）の文に足す
+            （見出しの「?」は表に1つ、e2e/motor-rate-tiers.spec.js が決めている）
+            （#4066 ファン評価 P2、オーナー決定 2026-12-02） */}
         {showFirstPlaceRate && (
-          <th>{t("analysis.motor.firstPlaceRateHeader")}</th>
+          <th>
+            {t("analysis.motor.firstPlaceRateHeader")}
+            <span className="motor-head-period">
+              {firstPlaceStatsStart
+                ? t("analysis.motor.firstPlaceRateSourceSince", {
+                    date: formatGenerationDate(firstPlaceStatsStart, { short: true }),
+                  })
+                : t("analysis.motor.firstPlaceRateSource")}
+            </span>
+          </th>
         )}
         <th>{t("analysis.motor.powerIndexHeader")}</th>
         {showFinalCount && (
@@ -245,20 +259,36 @@ function MotorPeriodRateCells({ row, view }) {
   );
 }
 
-function MotorVenueStatCells({ row, i, view }) {
-  const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, firstPlaceRateRankClass, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex, firstMeet } = view;
+// 1着率のセル。最大でも金枠は付けない（母数が艇ごとに違う率の最大は事実の最大でない）。値の下に母数「N走中」
+function FirstPlaceRateCell({ row, rate, failedCell }) {
+  const { t } = useTranslation();
+  return (
+    <td className="rate">
+      {row.venue_stats_failed
+        ? failedCell
+        : rate !== null
+          ? `${rate.toFixed(1)}%`
+          : "-"}
+      {/* 率の母数（結果の出た走）。艇ごとに違うので、率だけを並べて比べさせない */}
+      {!row.venue_stats_failed && rate !== null && (
+        <span className="motor-waku-n motor-rate1-n">
+          {t("analysis.motor.firstPlaceRunsOf", { n: row.race_count })}
+        </span>
+      )}
+    </td>
+  );
+}
+
+export function MotorVenueStatCells({ row, i, view }) {
+  const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex, firstMeet } = view;
   return (
     <>
       {showFirstPlaceRate && (
-        <td
-          className={`rate ${firstPlaceRateRankClass(i)}`}
-        >
-          {row.venue_stats_failed
-            ? venueStatsFailedCell
-            : firstPlaceRates[i] !== null
-            ? `${firstPlaceRates[i].toFixed(1)}%`
-            : "-"}
-        </td>
+        <FirstPlaceRateCell
+          row={row}
+          rate={firstPlaceRates[i]}
+          failedCell={venueStatsFailedCell}
+        />
       )}
       <td
         className={`rate power-index ${

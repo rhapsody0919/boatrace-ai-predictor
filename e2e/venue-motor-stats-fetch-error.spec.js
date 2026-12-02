@@ -33,7 +33,7 @@ test("会場公式のモーター成績の取得が失敗したら、その列�
   });
 
   await page.goto(RACE);
-  await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
   const table = page.locator(".motor-ranking-table").first();
   await expect(table).toBeVisible({ timeout: 30000 });
 
@@ -54,7 +54,7 @@ test("会場公式のモーター成績の取得が失敗したら、その列�
   // リロード: 失敗がキャッシュされていれば、「取得失敗」が残る
   failing = false;
   await page.reload();
-  await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
   await expect(table).toBeVisible({ timeout: 30000 });
   await expect(table.locator(".motor-stat-failed")).toHaveCount(0);
   await expect(page.locator(".motor-venue-stats-failed-note")).toHaveCount(0);

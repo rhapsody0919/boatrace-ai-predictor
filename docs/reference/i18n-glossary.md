@@ -105,7 +105,7 @@ boatAI 多言語化における対訳の基準表。翻訳キー追加時はこ�
 | 今期 | Current term | 本期 | 이번 기 | 選手成績の期間絞り込み（`basicInfo.periods.current`）。**韓国語に「금기」を使わない** — 韓国語の금기は禁忌（taboo）の意味で通り、期間の意味では読まれない。韓国 경정（KSPO）の公式な期区分は반기/상반기/하반기・등급심사 기간 |
 | 得意会場 | Best venues | 擅長賽場 | 강세 경기장 | その選手が好成績を残している会場（`basicInfo.viewVenue`） |
 | 着外 | Unplaced | 名次外 | 착외 | 3着までに入らなかったこと。バッジ等の短縮表記は `wakuInfo.outOfPlace`（DNF / 外 / 착외） |
-| 1号艇勝率 | Boat 1 win rate | 1號艇勝率 | 1번 보트 승률 | 会場別ランキング（BOA-267）。直近90日集計 |
+| 1号艇の1着率 | Boat 1 1st-place rate | 1號艇第1名率 | 1번 보트 1착률 | 会場別ランキング（BOA-267）。直近90日集計。旧「1号艇勝率」から改称（勝率＝着順の点の平均と紛れるため、定義の統一 E-4a #4043） |
 | モーター2率 | Motor top-2 rate | 馬達2連率 | 모터 연대율 | |
 | 全期間（当社データ） | All time | 全部期間 | 전체 기간 | 当社で取得できた全ての走（2025年12月以降、最大過去2年）。公式の「今期」（5月1日・11月1日で区切る）と区別する。枠別情報のコース別成績の期間ボタン（`gridRows.current`）と注記（`periodCaveat`）。BOA-733（2026-10-14）。zh-TW は既存の `venueRankingNote` 等に合わせ「全部期間」（「全期間」にしない） |
 | 節（開催） | Meet | 節 | 시리즈 | ボートレースの4〜7日間の開催単位。ko は BOA-731（2026-10-13）で「절」から「시리즈」に揃えた（下の「今節（ko）」行） |
@@ -118,9 +118,9 @@ boatAI 多言語化における対訳の基準表。翻訳キー追加時はこ�
 | 展示タイム | Exhibition time | 展示時間 | 전시 타임 | |
 | 展示ST | Exhibition ST | 展示ST | 전시 ST | |
 | 総合力 | Overall score | 綜合力 | 종합력 | |
-| 枠番勝率 | Lane win rate | 艇號勝率 | 번호 승률 | 旧「コース勝率」から改称（BOA-257: course_1〜6が艇番と常に一致し実際の進入コースを表さないため、発走前に決まる枠番基準に統一） |
+| 枠番1着率 | Lane 1st-place rate | 艇號第1名率 | 번호 1착률 | 旧「コース勝率」→「枠番勝率」から改称（BOA-257: course_1〜6が艇番と常に一致し実際の進入コースを表さないため、発走前に決まる枠番基準に統一。中身は1着率なので #4072 で「勝率」をやめた） |
 | 進入コース | Starting course | 進場道次 | 진입 코스 | 実際にスタートで入ったコース（公式 K ファイル）。前付け等で枠番（艇番）と違う。ブログの図（docs/design/blog-charts/contract.md、docs/reference/venue-course-win-rate.md） |
-| 進入コース別の1着率 | 1st-place rate by starting course | 各進場道次第1名率 | 진입 코스별 1착률 | 1着艇の進入コースの割合。枠番勝率（艇番で数える）とは別物 |
+| 進入コース別の1着率 | 1st-place rate by starting course | 各進場道次第1名率 | 진입 코스별 1착률 | 1着艇の進入コースの割合。枠番1着率（艇番で数える）とは別物 |
 | イン崩れ | In-kuzure (Lane-1 upset) | 1號位失守 | 1코스 이변 | 1コースが負けること |
 | まくられ | Makuri (taken) | 被外攻 | 휘감기 당함 | 1コースの艇が、2コース以降の艇のまくりで1着を取られること。`attackDefense.makuriDefense`。まくり差し・抜きは含めない |
 | 差され | Sashi (taken) | 被切入 | 찌르기 당함 | 1コースの艇が、2コース以降の艇の差しで1着を取られること。`attackDefense.sashiDefense` |
@@ -139,12 +139,13 @@ boatAI 多言語化における対訳の基準表。翻訳キー追加時はこ�
 | 2連単 | Exacta | 2連單 | 2연단 | 券種。boatrace.jp公式韓国語ページ（/owsp/sp/extra/kr/）で確認済み（BOA-238） |
 | 2連複 | Quinella | 2連複 | 2연복 | 券種。boatrace.jp公式韓国語ページで確認済み（BOA-238） |
 | 拡連複 | Wide | 拡連複 | 확연복 | 券種。1〜3着の中から任意の2艇の組合せ（複数口）。boatrace.jp公式韓国語ページで確認済み（BOA-238） |
-| 合成オッズ | Combined odds | 合成賠率 | 합성 오즈 | オッズ一覧タブ3連単の列見出しで、2着ごとの3着4通りをまとめて買った場合の実質オッズ（各オッズの逆数の和の逆数）。列幅の都合で表示は「合成」/「Comb.」/「合成」/「합성」に略記（oddsList.compositeLabel）。公式表記なし、日和の用語に準拠 |
-| 2単（略記） | Ex. | 2單 | 2연단 | オッズ一覧タブ3連単の列見出しで、1着-2着の2連単オッズを示す略記（oddsList.exactaShortLabel）。正式名称は2連単/Exacta/2連單/2연단 |
+| 合成オッズ | Combined odds | 合成賠率 | 합성 오즈 | オッズタブ（`raceTabs.oddsList`。2026-12 に「オッズ一覧」から縮めた）の3連単の列見出しで、2着ごとの3着4通りをまとめて買った場合の実質オッズ（各オッズの逆数の和の逆数）。列幅の都合で表示は「合成」/「Comb.」/「合成」/「합성」に略記（oddsList.compositeLabel）。公式表記なし、日和の用語に準拠 |
+| 2単（略記） | Ex. | 2單 | 2연단 | オッズタブの3連単の列見出しで、1着-2着の2連単オッズを示す略記（oddsList.exactaShortLabel）。正式名称は2連単/Exacta/2連單/2연단 |
 | 人気 | Popularity | 人氣 | 인기 | 払戻金に対する投票人気順位（オッズ順位）。公式ページに用例なし、一般的な意味で使用 |
 | 的中 | Hit | 命中 | 적중 | |
 | 配当 | Payout | 派彩 | 배당금 | |
-| 買い目 | Betting picks | 投注組合 | 추천 조합 | |
+| 買い目 | Betting picks | 投注組合 | 추천 조합 | 券を買う艇の組み合わせ。ko の「추천」は「おすすめ」と読めるので、AI用にコピーの質問（`aiCopy.promptBets`・`aiCopy.promptSelectorBets`。AI に推奨させず、使う人が自分で決める材料を並べさせる文）では「조합」だけを使う。公式表記は未確認 |
+| 軸（軸艇） | Anchor boat | 軸心艇 | 축 | 買い目の中心に置く艇。AI用にコピーの「軸の相談」（`aiCopy.promptAxis`・`aiCopy.promptSelectorAxis`）で使う。公式表記は未確認（en・ko・zh-TW とも一般的な言い方で当てた。2026-12-02、G1 AI用にコピー 2/5） |
 | 1マーク | First mark (1st turn) | 第一轉彎標 | 1턴 마크 | |
 | 展開予測 | Turn prediction | 轉彎預測 | 전개 예측 | どのコース（艇）がどの決まり手で1着になるかの予測。決まり手は主に1マークの攻防で決まる。「1マークで先頭」とは書かない（モデルの確率も的中の判定も1着が対象。BOA-710） |
 | 本命（予想の1着候補） | Top pick | 首選 | 본명 | レース詳細のSNSシェア文面（`panel.sharePrediction`）。ko の「본명」は既存の `volatilityOutcomeSolid`（본명 승리）に合わせた |
@@ -166,8 +167,13 @@ boatAI 多言語化における対訳の基準表。翻訳キー追加時はこ�
 | 賞典除外 | Prize excluded | 獎典除外 | 준결승전·우승전 출전 제외 | 今節のF等で優出・賞金の対象から外れた選手。ko は上の「準優勝戦・賞典除外（ko）」行（BOA-713）に従う |
 | ミッドナイト | Midnight race | 深夜賽 | 미드나이트 레이스 | 開催時間帯（夜〜深夜、無観客） |
 | 本日開催なし | No races today | 今日未舉辦 | 오늘 개최 없음 | 開催場一覧の非開催表示 |
-| 龍神ソナー | Ryujin Sonar | 龍神聲納 | 용신 소나 | BOA-271 の龍神ソナー（レース詳細のタブ `raceTabs.sonar`）の名前。トップの説明（`home.aiIntro.*`）でも同じ訳を使う |
+| 龍神ソナー | Ryujin Sonar | 龍神聲納 | 용신 소나 | BOA-271 の龍神ソナー（レース詳細のタブ `raceTabs.sonar`）の名前。トップの説明（`home.aiIntro.*`）でも同じ訳を使う。レース詳細のタブの上だけは主の名前を `raceTabs.sonarTab`（en は「Sonar」、ほかは同じ）に縮め、en の「Ryujin」は読み上げだけの頭 `raceTabs.sonarTabLead` に置く（導線の直し、オーナー 2026-12-01） |
+| モーター（タブ名） | Motor | 馬達 | 모터 | レース詳細のタブ `raceTabs.motor`。2026-12 の導線の直しで「モータ情報／Motor Info／馬達資訊／모터 정보」から縮めた（2段のタブの1マス約70px に入れる。ja の「モータ」はこのタブ1か所だけだった、wording-editor 2026-12-01） |
+| オッズ（タブ名） | Odds | 賠率 | 오즈 | レース詳細のタブ `raceTabs.oddsList`。同じく「オッズ一覧／Odds List／賠率一覽／오즈 일람」から縮めた |
+| 類似レース（タブの2行目） | Similar | 相似比賽 | 유사 레이스 | 龍神ソナーのタブの2行目の小さい字 `raceTabs.sonarSub`。en は1マスに入れるため「Similar」だけにする（ほかの場所の en は「Similar races」）。括弧は読み上げだけ（`raceTabs.subOpen`・`subClose`、ja・zh-TW は全角、en・ko は半角と空白）で、読み上げの名前は「龍神ソナー（類似レース）」 |
+| 進入・展示（タブの2行目） | Exhibition | 進場、展示 | 진입·전시 | 直前情報のタブの2行目 `raceTabs.beforeInfoSub`。zh-TW は中黒（かなの扱いで verify が止める）でなく「、」で区切る |
 | 思考アシスト | Thinking Assist | 思考輔助 | 사고 어시스트 | BOA-430 の思考アシスト（ja 専用のページ）の名前。レース詳細の上部の切り替え（`raceDetailPage.assistSwitch.*`）で使う。切り替え自体は ja だけで出すが、レース詳細が4言語に訳すページなのでキーは4言語で持つ |
+| マイボード | My Board | 我的看板 | 마이 보드 | /my（今日のボードとレースボード、ja 専用のページ）の呼び名。ヘッダ・外のページのボタンで使う。見出しは「自分だけのダッシュボード」。初期の並びは「最初の並び」と呼び、数を書かない（wording-editor 2026-12-02）。並べ替えは ⠿ を添えて「動かす」（既存の凡例の「長押し」と別の意味のため）。キーは4言語で持つ（verify-i18n-consistency） |
 | 出走表とタブ | Race card & tabs | 出走表與分頁 | 출주표와 탭 | 上部の切り替えで、従来のレース詳細（出走表と各タブ）を指す呼び名（BOA-430 PR6） |
 | 同じ条件の過去レース | Past races under the same conditions | 相同條件的過去比賽 | 같은 조건의 과거 레이스 | BOA-635 過去に発生した割合（`aiPredictionTab.pastRate`・`result.pastRate`）。龍神ソナーの「類似レース」（Similar races／相似比賽／유사 레이스）とは別の語にする |
 | 定番（ラベル） | Common | 常見 | 흔함 | BOA-635 `pastRate.labels.standard`。ko は「정석」（定石＝買い方の意味に読まれる）を使わない |

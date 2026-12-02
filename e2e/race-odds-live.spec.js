@@ -99,7 +99,7 @@ async function setup(
   });
   await page.goto(`/race/${race}`, { waitUntil: "domcontentloaded" });
   await page
-    .locator(".race-tabs-btn", { hasText: "オッズ一覧" })
+    .locator('.race-tabs-btn[data-tab-id="oddsList"]')
     .click({ timeout: 60000 });
   return { calls, status: page.getByTestId("odds-live-status") };
 }

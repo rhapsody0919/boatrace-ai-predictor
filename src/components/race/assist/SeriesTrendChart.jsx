@@ -5,12 +5,14 @@
  * （予選が締まった後・全員がまだ1走していない間は引かない）。上がった・下がったの判定や色は付けない（plan §14）。
  * 線は減点と公式の得点率一覧を入れない（日ごとに戻せない）。今節タブで順位の外の選手（賞典除外・途中帰郷）は
  * 灰色の破線と「除外」、減点のある選手は値に「＊」を付け、目安と並べて読み違えないようにする（ファン評価 P1）
+ * 線の色・右端の札・押したときの出し方は推移の図の共通の形（src/components/common/TrendLegend.jsx、オーナー 12/01
+ * 「凡例がわかりづらい…部品化で修正すべき」）。押す（←→ Home End Esc）とその日に縦の点線、図の下の枠に6艇の値
  */
 import { useAssistMeetBoard } from "../../../hooks/useAssistMeetBoard";
 import { seriesDailyRates } from "../../../pure/seriesDailyRates.js";
 import { buildMeetRanking } from "../../../pure/seriesPoints.js";
 import { meetBorderOf } from "../RaceMeetTabModel";
-import { BOAT_LINE_COLORS } from "../../../utils/colors";
+import { EndLegend, TrendPickFrame } from "../../common/TrendLegend.jsx";
 import { monthDay } from "../../../utils/assistSummary";
 import InlineFetchError from "../../InlineFetchError";
 
@@ -20,9 +22,6 @@ const L = 30;
 const R = 72;
 const T = 8;
 const B = 20;
-// 順位の外の選手は艇の色を使わず、本文の2番目の色を薄くした破線（意味トークンに3番目の文字色が無い）
-const OUT_COLOR = "var(--text-secondary)";
-const OUT_OPACITY = 0.5;
 // 目安の点線は6艇のどの線の色とも違う紫（ダークの brand-accent は5号艇の線と同じ金になった。ファン評価3周目）
 const BORDER_COLOR = "#8e24aa";
 const TITLE = "6艇の今節の得点率（各日の終わりの時点、前日まで）";
@@ -39,35 +38,34 @@ function rangeOf(values) {
   return { lo, hi };
 }
 
-// 右端の艇番が重ならないよう、上から順に12px以上あける。下端（日付の行の上）を越えたら下から上へ押し返す
-function spreadLabels(items, bottom) {
-  const sorted = [...items].sort((a, b) => a.y - b.y);
-  sorted.forEach((it, i) => {
-    if (i > 0 && it.y - sorted[i - 1].y < 12) it.y = sorted[i - 1].y + 12;
-  });
-  for (let i = sorted.length - 1; i >= 0; i -= 1) {
-    const limit = i === sorted.length - 1 ? bottom : sorted[i + 1].y - 12;
-    if (sorted[i].y > limit) sorted[i].y = limit;
-  }
-  return sorted;
-}
-
 const OUT_WORDS = { awardExcluded: "賞典除外", officialWithdrawn: "途中帰郷", withdrawn: "途中帰郷" };
-const endText = (l) =>
-  l.out ? (OUT_WORDS[l.out] ?? "順位外") : `${l.rates[l.rates.length - 1].toFixed(2)}${l.penalty ? "＊" : ""}`;
+// k 日目の値の文字。順位の外の理由と減点の「＊」は今の状態なので、最後の日にだけ付ける（ファン評価 12/03 P3）
+const valueAt = (l, k) => {
+  const isLast = k === l.rates.length - 1;
+  if (l.out && isLast) return OUT_WORDS[l.out] ?? "順位外";
+  const v = l.rates[k];
+  return v === null || v === undefined ? "—" : `${v.toFixed(2)}${l.penalty && isLast ? "＊" : ""}`;
+};
 
+// 線の色は共通の .tl-s-N（1・2・5号艇は縁で見分ける）。順位の外の選手は灰（muted）の破線。
+// 開いた艇の太さは style で決める（.tl-core の既定の太さより強い）
 function Lines({ lines, x, y, boat }) {
   return lines.map((l) => {
     const pts = l.rates.map((v, i) => (v === null ? null : [x(i), y(v)])).filter(Boolean);
-    const color = l.out ? OUT_COLOR : BOAT_LINE_COLORS[l.boat];
     const width = l.boat === boat ? 3 : 1.5;
+    const d = pts.map((p) => p.join(",")).join(" ");
     return (
-      <g key={l.boat} data-boat={l.boat} data-out={l.out ? "1" : undefined} opacity={l.out ? OUT_OPACITY : undefined}>
-        {pts.length > 1 && (
-          <polyline fill="none" stroke={color} strokeWidth={width} strokeDasharray={l.out ? "3 3" : undefined} points={pts.map((p) => p.join(",")).join(" ")} />
-        )}
-        {pts.map(([cx, cy], i) => (
-          <circle key={i} cx={cx} cy={cy} r={l.boat === boat ? 3 : 2} fill={color} />
+      <g
+        key={l.boat}
+        className={`tl-s tl-s-${l.out ? "muted" : l.boat}`}
+        data-boat={l.boat}
+        data-out={l.out ? "1" : undefined}
+        strokeDasharray={l.out ? "3 3" : undefined}
+      >
+        {pts.length > 1 && <path className="tl-edge" d={`M${d.replaceAll(" ", "L")}`} style={{ strokeWidth: width + 1.6 }} />}
+        {pts.length > 1 && <polyline className="tl-core" points={d} strokeWidth={width} style={{ strokeWidth: width }} />}
+        {pts.map(([cx, cy]) => (
+          <circle key={cx} className="tl-dot" cx={cx} cy={cy} r={l.boat === boat ? 3 : 2} />
         ))}
       </g>
     );
@@ -82,20 +80,25 @@ function Chart({ days, lines, border, boat }) {
   const step = hi - lo > 6 ? 2 : 1;
   const ticks = [];
   for (let v = lo; v <= hi; v += step) ticks.push(v);
-  const ends = spreadLabels(
-    lines.filter((l) => l.rates[l.rates.length - 1] !== null).map((l) => ({ l, y: y(l.rates[l.rates.length - 1]) })),
-    H - B - 4,
-  );
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", maxWidth: "24rem" }} role="img" aria-label={TITLE} data-testid="ta-series-trend">
+  const xs = days.map((_, i) => x(i));
+  const last = days.length - 1;
+  const ends = lines
+    .filter((l) => l.rates[last] !== null && l.rates[last] !== undefined)
+    .map((l) => ({ boat: l.boat, px: x(last), y: y(l.rates[last]), value: valueAt(l, last) }));
+  const rowOf = (k) => ({
+    label: `${monthDay(days[k])} までの得点率`,
+    items: lines.map((l) => ({ boat: l.boat, value: valueAt(l, k) })),
+  });
+  const plot = (pickI) => (
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block" }} role="img" aria-label={TITLE} data-testid="ta-series-trend">
       {ticks.map((v) => (
         <g key={v}>
-          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--border-hairline)" />
-          <text x={L - 4} y={y(v) + 4} fontSize="11" textAnchor="end" fill="var(--text-secondary)">{v.toFixed(1)}</text>
+          <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className="tl-grid" />
+          <text x={L - 4} y={y(v) + 4} textAnchor="end" className="tl-tick">{v.toFixed(1)}</text>
         </g>
       ))}
       {days.map((d, i) => (
-        <text key={d} x={x(i)} y={H - 5} fontSize="11" textAnchor="middle" fill="var(--text-secondary)">{monthDay(d)}</text>
+        <text key={d} x={x(i)} y={H - 5} textAnchor="middle" className="tl-tick">{monthDay(d)}</text>
       ))}
       {border !== null && (
         <line x1={L} x2={W - R} y1={y(border.rate)} y2={y(border.rate)} stroke={BORDER_COLOR} strokeWidth="1.5" strokeDasharray="5 4" />
@@ -106,12 +109,19 @@ function Chart({ days, lines, border, boat }) {
         <text data-testid="ta-series-border" x={W - R} y={y(border.rate) - 4} fontSize="11" textAnchor="end" fill={BORDER_COLOR}
           stroke="var(--surface-card)" strokeWidth="3" paintOrder="stroke">{borderLabel(border)}</text>
       )}
-      {ends.map(({ l, y: ly }) => (
-        <text key={l.boat} x={W - R + 6} y={ly + 4} fontSize="11" fontWeight="700" fill={l.out ? OUT_COLOR : BOAT_LINE_COLORS[l.boat]} opacity={l.out ? OUT_OPACITY + 0.3 : undefined}>
-          {l.boat} <tspan fontWeight="400">{endText(l)}</tspan>
-        </text>
-      ))}
+      {pickI != null && <line x1={xs[pickI]} x2={xs[pickI]} y1={T} y2={H - B} className="tl-pick-line" />}
+      {/* 右端は最後の日の値。押している間は薄くし、押した日の値は下の枠で読む */}
+      <g opacity={pickI != null ? 0.35 : 1}>
+        <EndLegend items={ends} x0={W - R + 14} top={T} bottom={H - B - 4} />
+      </g>
     </svg>
+  );
+  return (
+    <div style={{ maxWidth: "24rem" }}>
+      <TrendPickFrame xs={xs} width={W} resetKey={days.join()} ariaLabel={TITLE} rowOf={rowOf}>
+        {plot}
+      </TrendPickFrame>
+    </div>
   );
 }
 

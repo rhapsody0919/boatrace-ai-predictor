@@ -1,5 +1,11 @@
 import { formatPercent, slashDate } from "../../utils/formatters";
+import { useEffect, useState } from "react";
 import RacerOfficialStatsChart from "./RacerOfficialStatsChart";
+import { TREND_METRICS, metricOf, trendAxis } from "./RacerOfficialStatsLogic";
+import { officialPeriodOf } from "../../pure/basicInfoStatsPeriodMeet.js";
+import { getTodayJST } from "../../utils/dateUtils";
+import { getRacerTermStats } from "../../services/racerQueries7.js";
+import { termChartValues, termStartOf } from "../../pure/racerTermProgress.js";
 
 // 選手ページの成績・調子（RacerPerformanceStats）のカード（選手調子・平均ST・会場×枠番の固定時）と勝率の推移
 
@@ -96,17 +102,89 @@ export function SummaryCards({ formSummary, officialAvgSt, aggregatedStats }) {
  * 勝率の推移（公式の期ごと）。全国勝率を期ごとの段で描く（オーナー 2026-11-27「期ごとの段に1つ」）。前は出走表の
  * 全国勝率を日ごとに並べた折れ線（直近約90日、ほぼ平ら）と、公式成績の欄の期別の折れ線の2本があった。
  * 当地勝率は出さない（節ごとに会場が変わる値で、線でつなぐと会場の切り替わりが調子の上下に見える。number-scope.md §5）。
- * 縦軸は winRateAxis で値の幅に合わせ、整数の等間隔（design-system.md、BOA-1196）
+ * 2026-12-02 オーナー: 1着率・2連対率・3連対率・平均ST も切り替えて見られるように。既定は勝率で、見出しは選んだ指標の名前になる。
+ * 縦軸は指標ごとに等間隔（trendAxis。勝率は winRateAxis、design-system.md、BOA-1196）
  */
-export function WinRateChart({ steps }) {
+const CHIP = {
+  padding: "4px 12px",
+  minHeight: "2.75rem",
+  border: "1px solid var(--border-hairline)",
+  borderRadius: "999px",
+  background: "var(--surface-card)",
+  color: "var(--text-primary)",
+  fontSize: "var(--font-size-sm)",
+  cursor: "pointer",
+};
+const CHIP_ON = { ...CHIP, background: "var(--brand-accent-primary)", borderColor: "var(--brand-accent-primary)", color: "var(--surface-page)", fontWeight: 700 };
+
+// 公式の期の集計期間（「2026/05/01〜2026/10/31」）の次の半年の初日（「2026-11-01」）
+const nextTermStart = (range) => {
+  const m = /〜(\d{4})\/(\d{2})\/\d{2}$/.exec(range ?? "");
+  if (!m) return null;
+  const [y, mo] = [Number(m[1]), Number(m[2])];
+  return mo === 12 ? `${y + 1}-01-01` : `${y}-${String(mo + 1).padStart(2, "0")}-01`;
+};
+
+// 集計中の期（5/1・11/1 から今日まで）の値。失敗は図を止めず、段の代わりに1行で知らせる（「データなし」に化けさせない）
+function useTermMid(racerId) {
+  const [load, setLoad] = useState(null);
+  useEffect(() => {
+    if (!racerId) return undefined;
+    let cancelled = false;
+    const start = termStartOf(getTodayJST());
+    getRacerTermStats(racerId, start)
+      .then((rows) => {
+        if (cancelled) return;
+        const v = termChartValues(rows);
+        const [y, m] = start.split("-");
+        setLoad({ racerId, mid: v && { ...v, start, from: `${y.slice(2)}年${Number(m)}月〜` } });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("集計中の期の取得エラー:", err?.message);
+        setLoad({ racerId, failed: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [racerId]);
+  return load?.racerId === racerId ? load : null;
+}
+
+export function WinRateChart({ steps, racerId }) {
+  const [metricKey, setMetricKey] = useState("winRate");
+  const term = useTermMid(racerId);
   if (!(steps.chartData.length > 0)) return null;
+  const metric = metricOf(metricKey);
+  // 集計中の段は、その指標の値があり、公式の最新の期の次の半年のときだけ（期が抜けたまま隣り合わせない。平均ST は件数の表に無い）
+  const m = term?.mid;
+  const mid = m && m.values[metricKey] != null && nextTermStart(steps.chartData.at(-1)?.range) === m.start ? m : null;
+  // 縦軸は公式の期だけで決める（走数の少ない集計中の値で軸が広がり、公式の推移が平らに潰れた。ファン評価 2026-12-02）
+  const axis = metricKey === "winRate" ? steps.rateAxis : trendAxis(steps.chartData, metricKey);
+  const inUse = officialPeriodOf(getTodayJST());
   return (
     <div className="racer-stat-chart">
-      <h3>勝率の推移（公式の期ごと）</h3>
-      <RacerOfficialStatsChart
-        chartData={steps.chartData}
-        rateAxis={steps.rateAxis}
-      />
+      <h3>{metric.name}の推移（公式の期ごと）</h3>
+      <div role="group" aria-label="図に出す指標" style={{ display: "flex", flexWrap: "wrap", gap: "var(--spacing-1)", margin: "0 0 var(--spacing-2)" }}>
+        {TREND_METRICS.map((m) => (
+          <button key={m.key} type="button" aria-pressed={m.key === metricKey} data-metric={m.key}
+            style={m.key === metricKey ? CHIP_ON : CHIP} onClick={() => setMetricKey(m.key)}>
+            {m.name}
+          </button>
+        ))}
+      </div>
+      {axis ? (
+        <RacerOfficialStatsChart
+          chartData={steps.chartData}
+          rateAxis={axis}
+          metric={metricKey}
+          inUseKey={inUse ? `${inUse.periodYear}-${inUse.periodNo}` : null}
+          mid={mid}
+        />
+      ) : (
+        <p className="racer-stat-note">この指標の公式の値がありません</p>
+      )}
+      {term?.failed && <p className="racer-stat-note" data-testid="rps-mid-failed">集計中の期（直近の半年）の成績を読み込めませんでした</p>}
     </div>
   );
 }

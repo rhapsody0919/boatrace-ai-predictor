@@ -3,11 +3,39 @@
 // 同じ語の「?」はどの画面でも同じ意味の文を引く（画面ごとに書き分けない）。文の土台は思考アシストの GLOSSARY
 // （src/data/thinkingAssistCopy.js）。語を足すときは hints-rule-proposal.md §5 の表の順に、意味40字まで
 export const TERM_MEANING_OF = Object.freeze({
+  // 直前情報タブの行（周回展示・チルト・体重・部品交換。公式の定義は boatrace.jp の用語辞典、周回展示は会場が公開する値）
+  oriLap: "oriLap",
+  meetOriLap: "oriLap",
+  oriHalfLap: "oriHalfLap",
+  meetOriHalfLap: "oriHalfLap",
+  oriTurn: "oriTurn",
+  meetOriTurn: "oriTurn",
+  oriStraight: "oriStraight",
+  meetOriStraight: "oriStraight",
+  tilt: "tilt",
+  adjustmentWeight: "adjustmentWeight",
+  todayWeight: "todayWeight",
+  partsChanged: "partsChanged",
+  // レース詳細の会場傾向（この会場の枠番別傾向。決まり手は boatrace.jp 用語辞典 07/y_043。展示最速→1着は展示タイムの意味）
+  venueTendencyBase: "waku",
+  venueTendencyTechnique: "technique",
+  venueTendencyLosing: "technique",
+  venueTendencyTopStart: "topStart",
+  venueTendencyExhibitionTop: "exhibition",
+  // 選手ページ（期別成績・機力指数・この選手がこのモーターで出走してからの展示タイム。期は boatrace.jp 用語辞典 07/y_048、機力は辞典に無く「足」01/y_003 に寄せた）
+  racerPeriodSection: "periodRecord",
+  motorPowerIndex: "kiryoku",
+  racerMotorMeetChart: "exhibition",
   avgSt: "avgSt",
   avgStOfficialPeriod: "avgSt",
   avgSt30: "avgSt",
   // 出走表の基本情報の行（indicator-parts/inventory/hints-1.md §5。公式の定義は boatrace.jp の用語辞典で確かめた）
   winRate: "winRate",
+  // 決まり手（レース詳細の決まり手型の行・選手ページの決まり手傾向）とモーターの世代の推移の展示タイムの差。世代の推移の率の「?」は2連率と3連率で共有、
+  // モーター表の公式2連率の「?」は verify-motor-first-rate-period.js が文を完全一致で見ているので付けない
+  technique: "technique",
+  racerTechniqueProfile: "technique",
+  motorGenTrendExhibitionDiff2: "exhibition",
   localWinRate: "localWinRate",
   localWinRateDiff: "localWinRate",
   twoRate: "twoRate",
@@ -16,6 +44,9 @@ export const TERM_MEANING_OF = Object.freeze({
   exhibition: "exhibition",
   exSt: "exSt",
   motor: "motor",
+  // モーターの世代の推移の率（2連率・3連率で鍵を分けた。1着率は公式の出走表に無い当サイトの値なので付けない）
+  motorGenTrendRate2: "motor",
+  motorGenTrendRate3: "motor3",
   // 出走表の残りの行と「公式」の札（inventory/hints-2.md・hints-3.md。枠番勝率の中身は1着率）
   basicInfoOfficial: "basicInfoOfficial",
   courseRate: "courseRate",
@@ -23,4 +54,13 @@ export const TERM_MEANING_OF = Object.freeze({
   expectedCourseWinRate: "expectedCourseWinRate",
   returnRate: "returnRate",
   prevResult: "prevResult",
+  // 直前情報タブ「この枠からの進入コース」と枠別情報タブ「1コースが逃げたとき」（boatrace.jp 用語辞典 12/y_105・22/y_196）
+  entryCourseDistribution: "entryCourse",
+  nigeSimulation: "nige",
+  // ST タブ（ST考察の見出し・級別の行・安定率・抜出・出遅率。F・L は boatrace.jp 用語辞典 28/y_238・19/y_175）
+  stConsideration: "stTiming",
+  flyingCount: "gradeFl",
+  stStable: "stStable",
+  stBreakout: "stBreakout",
+  stLate: "stLate",
 });

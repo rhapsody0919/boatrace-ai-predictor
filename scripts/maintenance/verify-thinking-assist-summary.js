@@ -128,14 +128,6 @@ check(
       factsEntry([]) === null &&
       factsEntry(null) === null,
   );
-  check(
-    "入口1行の文: ▲あり・項目名と「ほか{n}件」・▲なし",
-    ASSIST_COPY.factsEntry(1, 3) === "1号艇の差がつく材料 ▲3件" &&
-      ASSIST_COPY.factsEntryNames(["当地勝率", "平均ST（直近30走）"], 1) ===
-        "当地勝率・平均ST（直近30走） ほか1件" &&
-      ASSIST_COPY.factsEntryNames(["当地勝率"], 0) === "当地勝率" &&
-      ASSIST_COPY.factsEntryNone(1) === "1号艇の全部の材料（今日は▲なし）",
-  );
 }
 check(
   "図の良い方の札: 一番良い（bucket 1）だけ。1号艇は平均ST",

@@ -10,14 +10,26 @@ import InlineFetchError from "../../InlineFetchError";
 import TrendChart from "./TrendChart";
 import WinRateTrend from "./WinRateTrend";
 import RacerMotorBand from "./RacerMotorBand";
+import { ownMetricLabel } from "./format";
 import { filterRecords, getRecentRaces } from "../../../pure/basicInfoStats.js";
 import { TREND_METRICS, trendSeries } from "../../../pure/racerTrendSeries.js";
 import "./TrendChart.css";
 
+// 今の値の題の指標名（定義の統一 §4.3 の1、E-5・E-5b）。期が公式以外（当サイトの集計）なら、4つの指標とも名前に期を出し、
+// 勝率は札と同じ「1着率」と呼ぶ（勝率＝着順点の平均ではない）。平均ST は公式でも期を出す（公式の期別成績と自社の集計で名前を分ける）。
+// 推移は期を選ばないので出さない
+function nowMetricName(t, view, metric, period) {
+  if (view !== "now" || !period) return t(`basicInfo.metrics.${metric}`);
+  const periodName = t(`basicInfo.periods.${period}`);
+  if (metric === "avgSt") return t("basicInfo.trend.avgStNamed", { period: periodName });
+  if (period === "official") return t(`basicInfo.metrics.${metric}`);
+  return t("basicInfo.trend.metricNamed", { metric: ownMetricLabel(t, metric), period: periodName });
+}
+
 /** 題（今の値／推移）と「今の値｜推移」の切り替えの行。指標の札のすぐ下に置く */
-export function ViewHead({ view, setView, metric }) {
+export function ViewHead({ view, setView, metric, period = null }) {
   const { t } = useTranslation();
-  const metricName = t(`basicInfo.metrics.${metric}`);
+  const metricName = nowMetricName(t, view, metric, period);
   return (
     <div className="trc-head">
       <p className="trc-title">
