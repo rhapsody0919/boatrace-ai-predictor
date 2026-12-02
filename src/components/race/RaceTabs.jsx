@@ -84,6 +84,7 @@ function TabBar({ tabs, activeTab, barRef, onSelect }) {
           key={tab.id}
           type="button"
           role="tab"
+          data-tab-id={tab.id}
           aria-selected={tab.id === activeTab?.id}
           className={`race-tabs-btn${tab.id === activeTab?.id ? " is-active" : ""}`}
           onClick={() => onSelect(tab.id)}
