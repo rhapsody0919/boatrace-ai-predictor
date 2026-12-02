@@ -2963,7 +2963,7 @@
     "batchButton": "Copy all upcoming {{venue}} races at once (Races {{first}}–{{last}})",
     "batchHeading": "Boat Race Entry Data ({{venue}}, upcoming Races {{first}}–{{last}})",
     "batchScope": "Entry data for each race only. Exhibition data and Ryujin Radar figures are not included (copy one race at a time to include them)",
-    "promptBatch": "The above is entry data for the upcoming {{venue}} races. Please sort the races, using the data, into those with more factors linked to a 1st-place finish by Boat 1 and those with fewer.",
+    "promptBatch": "The above is entry data for the upcoming {{venue}} races. For each race, lay out in a table, based on the data, the factors that support Boat 1 winning and the factors that point to it missing the win. Do not rank the races or say which is better.",
     "batchUnavailable": "Batch copy is unavailable right now (could not load data for the other races at this venue)",
     "followUp1Material": "What factors point to Boat 1 missing the win?",
     "unpublished": "Not available yet",

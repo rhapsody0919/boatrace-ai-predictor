@@ -77,7 +77,7 @@ test.describe("AI用にコピー: 同じ会場の締切前のレースをまと�
     for (const n of [7, 10]) expect(text).not.toContain(`第${n}レース`);
     expect(text.match(/^\| 項目 \|/gm)).toHaveLength(4);
     expect(text).toContain("上記は戸田の締切前のレースの出走表データです");
-    expect(text).toContain("1号艇の1着につながる材料が多いレースと少ないレースに");
+    expect(text).toContain("レースの優劣や順位づけはしないでください");
     expect(text).toContain("※過去の実績の値で、結果を保証するものではありません。");
     // 龍神の集計・展示は入れない
     expect(text).not.toContain("龍神レーダーの集計の値");
