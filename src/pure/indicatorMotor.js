@@ -34,6 +34,12 @@ export function allMotorOfficial(values) {
   return shown.length > 0 && shown.every((v) => v.source === "official");
 }
 
+/** 値のある艇に、公式の値と自社の値の両方があるか（当日のレースで窓の走が無い艇だけ公式、など） */
+export function mixedMotorSources(values) {
+  const shown = [...values.values()].filter((v) => v.value !== null);
+  return shown.some((v) => v.source === "official") && shown.some((v) => v.source !== "official");
+}
+
 export const MOTOR_INDICATORS = [
   {
     id: "motor.twoRate.last90d",
