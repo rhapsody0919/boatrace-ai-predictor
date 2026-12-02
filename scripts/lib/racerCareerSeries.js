@@ -20,6 +20,19 @@ export function finalStagesOf(stages) {
 
 const nfkc = (s) => (typeof s === "string" ? s.normalize("NFKC") : "");
 
+/** バトルトーナメントの大会（kb の始まり 2019-04 以降。唐津 2024 は karatsu-2024-battle）。優勝戦の日は公式の開催地のお知らせ・Wikipedia。
+ * 年に1回の大会で、毎年ここに足す（足さないと出場者の勝率が公式より低くなり、照合の関門で見つかる） */
+export const BATTLE_TOURNAMENTS = Object.freeze([
+  { venueCode: 13, finalDate: "2020-01-13" }, // 尼崎
+  { venueCode: 16, finalDate: "2021-01-11" }, // 児島
+  { venueCode: 8, finalDate: "2022-01-10" }, // 常滑
+  { venueCode: 20, finalDate: "2022-10-10" }, // 若松
+  { venueCode: 3, finalDate: "2023-10-09" }, // 江戸川
+  { venueCode: 10, finalDate: "2025-10-13" }, // 三国
+  { venueCode: 9, finalDate: "2026-10-12" }, // 津
+  { venueCode: 2, finalDate: "2027-10-11" }, // 戸田（予定）
+]);
+
 /**
  * 同じ開催日に2つの格のレースが混ざる節と、公式が別の格で数えた節（official-data-spec、2026-10-28）。
  *   split:  選手のつながり（同じレースに出た選手を結ぶ）で2つの組に分け、seed のレースを含む組を primary にする。
@@ -63,16 +76,21 @@ export const SPECIAL_SERIES_RULES = Object.freeze([
     grade: "G1",
     seriesKind: null,
   },
-  // 津 2026-10-10〜12 の同じ題の節も、races・月間スケジュールの格は一般だが公式の期別成績は G1 の点で数える。
-  // 2027年前期（2026-05〜10）で勝率が公式より 0.03〜0.05 低かった47人は全員この節の出場者（48人中47人）で、
-  // 着・事故・優勝戦の件数は全員一致していた（2026-12-02 の本番の読み取り、ADR-0104 の「公式の照合を待つもの」）。
-  // main の題はレースごとの題（race_conditions.race_title）が先なので、題では絞らず会場と日付で当てる（1会場1日に節は1つ）
+  // ほかの年のバトルトーナメント（毎年1回の持ち回り）も、公式の格は一般（結果の画面は is-ippan）だが勝率の点は G1 と同じ。
+  // kb の各大会の出場者で「今の表＋1走1点」が公式と全員一致し、今のままは0人（2026-12-02 の本番の読み取り）。
+  // 2027年前期で勝率が公式より 0.03〜0.05 低かった47人も全員、津 2026 の出場者だった。公式の規程の文は見つからず、
+  // 二次情報（「2016-11 から G1・G2 と同じ上乗せ」）と照合が根拠（official-data-spec）。
+  // 会場と開催の窓で当てる（優勝戦の日の前2日〜後2日。順延の分の余り）。隣の節を拾わないよう題も見る
   {
-    id: "tsu-2026-battle",
-    match: (_t, day) =>
-      Number(day.venue_code) === 9 &&
-      day.race_date >= "2026-10-10" &&
-      day.race_date <= "2026-10-12",
+    id: "battle-tournament",
+    match: (t, day) =>
+      t.includes("バトルトーナメント") &&
+      BATTLE_TOURNAMENTS.some(
+        (e) =>
+          e.venueCode === Number(day.venue_code) &&
+          day.race_date >= addDays(e.finalDate, -2) &&
+          day.race_date <= addDays(e.finalDate, 2),
+      ),
     kind: "whole",
     grade: "G1",
     seriesKind: null,
