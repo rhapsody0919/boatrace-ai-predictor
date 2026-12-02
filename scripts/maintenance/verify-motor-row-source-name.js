@@ -7,7 +7,7 @@
  *   - 全艇が公式の値なら名前は rowMotorOfficial、「?」は motorOfficial、狭い幅の札は「公式」
  *   - 自社の値の行で、窓の走が0で公式の値に落ちた艇は、値の下に「公式」と書き、最良（金の枠）から外す
  *   - 取得中は名前を自社のままにし、値は骨組み（公式の値を出してから名前ごと入れ替えない）
- *   - 値そのものは変えない。AI 用のコピーの名前も同じに出し分ける
+ *   - 値そのものは変えない。AI 用のコピーは名前と注記を一緒に出し分ける別の PR で直す（注記が行のキーで引かれるため）
  * DB 接続は不要。使い方: node scripts/maintenance/verify-motor-row-source-name.js
  */
 import { register } from "node:module";
@@ -23,9 +23,6 @@ register(new URL("../lib/renderJsx.js", import.meta.url));
 const { renderToStaticMarkup } = await import("react-dom/server");
 const { buildRowContext, buildMotorRow } = await import(
   new URL("../../src/components/race/raceIndicatorsRowDefs.jsx", import.meta.url).href
-);
-const { buildMotorRow: buildAiMotorRow } = await import(
-  new URL("../../src/hooks/useAiCopyTextRows.js", import.meta.url).href
 );
 
 const t = (k) => k;
@@ -72,10 +69,6 @@ check("取れないときは名前も公式", failedFetch.label === "dataTable.r
 const unused = row([{ ...official(1, 0), race_count: 0 }, official(2, 40), official(3, 35)]);
 check("未使用の新モーターの注記は残す", unused.note === "dataTable.motorUnusedNote" && unused.noteNarrowOnly === false);
 
-// AI 用のコピー
-const ai = (motor) => buildAiMotorRow(t, { players, analysis: { motor } }).label;
-check("AI 用のコピー: 全艇が公式なら公式の名前", ai([official(1, 31), official(2, 45), official(3, 33)]) === "dataTable.rowMotorOfficial");
-check("AI 用のコピー: 自社の値があれば過去90日の名前", ai([own(1, 52, 20), own(2, 33, 0), own(3, 40, 12)]) === "dataTable.rowMotor");
 
 if (failed) {
   console.error(`\n${failed} 件の検査が失敗`);
