@@ -73,6 +73,13 @@ function ValueLabel({ chartData, metric, inUseIndex, x0, cw, y, W }) {
   );
 }
 
+// 期の鍵（「2027-1」）→ その期の級を使い始める月（「2027年1月」）。前期は1月、後期は7月から
+// （発表済みの期を「次の級を決める半年」と書くと、頭の「2027年1月から（公式発表）」と食い違った。ファン評価 2026-12-02）
+const appliedFrom = (key) => {
+  const [y, no] = String(key).split("-");
+  return `${y}年${no === "1" ? 1 : 7}月`;
+};
+
 // 値が縦軸の範囲の外か（集計中の値は端に寄せて描くので、上の1行でそう断る）
 const outOfAxis = (v, [d0, d1]) => v < Math.min(d0, d1) || v > Math.max(d0, d1);
 
@@ -210,7 +217,7 @@ function ChartNote({ chartData, metric, inUseIndex, n, mid }) {
       1本の段が半年分の成績（下の札は公式の呼び名と、成績を集め始めた月）。級は半年ごとに見直され、
       {inUseIndex >= 0
         ? `点線の枠の${spanLabel(chartData[inUseIndex].range)}の成績で今の級が決まりました。${
-            inUseIndex < n - 1 ? `${mid ? "公式の最新の段" : "右端の段"}は次の級を決める半年（${spanLabel(chartData[n - 1].range)}）です。` : ""
+            inUseIndex < n - 1 ? `${mid ? "公式の最新の段" : "右端の段"}は${appliedFrom(chartData[n - 1].key)}から使う級を決めた半年（${spanLabel(chartData[n - 1].range)}、公式発表）です。` : ""
           }`
         : "11月〜翌年4月の成績でその年の7〜12月の級、5〜10月の成績で翌年1〜6月の級が決まります。"}
       {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走回数。"}
