@@ -35,6 +35,13 @@ const NOTE2 = {
   ko: " 1착률의 「교체 전 포함」은 사용 개시일부터의 일수로는 달릴 수 없는 수의 주행이 있는 정에 붙입니다. 붙지 않은 정도 교체 전 주행을 포함할 수 있습니다.",
   "zh-TW": "標示在第1名率的「含更換前」，是加在場次數超過自使用開始日起的天數所能比賽的數量的艇上。沒有標示的艇也可能包含更換前的場次。",
 };
+// 優出数・優勝数も同じ会場公式の集計で入れ替え前を含みうる断り（印は1着率だけ。取りまとめの決定 2026-12-03 (b)）
+const NOTE3_JA = "。優出数・優勝数も同じ会場公式の集計で、入れ替え前を含むことがあります。この2つには印を付けていません";
+const NOTE3 = {
+  en: " Finals and Championships are also the venue's official totals and may include results from before the motor was replaced. The label is not shown on these two.",
+  ko: " 우승전 진출·우승도 같은 경기장 공식 집계이며, 교체 전 모터의 성적이 포함될 수 있습니다. 이 둘에는 표시를 붙이지 않습니다.",
+  "zh-TW": "優出數、優勝數也是賽場官方統計，可能包含更換前馬達的成績。這兩項未加標示。",
+};
 const NOTE = {
   en: "The 1st-place rate is the venue's official total. Its period depends on the venue's totals and may include results from before the motor was replaced.",
   ko: "1착률은 경기장 공식 집계입니다. 기간은 경기장의 집계에 따르며, 교체 전 모터의 성적이 포함될 수 있습니다.",
@@ -106,13 +113,13 @@ check("表の見出しの「?」は日付の有無によらず1つで、1着率�
 
 // 「?」の中: 1着率の列があるときだけ、既存の2連率の読み方の文に期間の断りが続く
 const gapJa = ja.termHints.motorOfficialRate2Gap;
-check("ja: 「?」の文は、2連率の読み方に続けて期間の断りと「入れ替え前を含む」の読み方（完全一致）", dated.popover === gapJa + NOTE_JA + NOTE2_JA && undated.popover === gapJa + NOTE_JA + NOTE2_JA, String(dated.popover));
+check("ja: 「?」の文は、2連率の読み方に続けて期間の断りと「入れ替え前を含む」の読み方と優出数・優勝数の断り（完全一致）", dated.popover === gapJa + NOTE_JA + NOTE2_JA + NOTE3_JA && undated.popover === gapJa + NOTE_JA + NOTE2_JA + NOTE3_JA, String(dated.popover));
 const noRate = await head({ showFirstPlaceRate: false });
 check("1着率の列が無いときは、「?」の文は2連率の読み方だけ（期間の断りを出さない）", noRate.theadHints === 1 && noRate.popover === gapJa, String(noRate.popover));
 for (const [lang, res] of Object.entries({ en, ko, "zh-TW": zhTW })) {
   const h = await head({ firstPlaceStatsStart: null }, lang);
   const gap = res.termHints.motorOfficialRate2Gap;
-  check(`${lang}: 「?」の文は、2連率の読み方に続けて期間の断りと「入れ替え前を含む」の読み方（完全一致）`, h.popover === gap + (lang === "zh-TW" ? "" : " ") + NOTE[lang] + NOTE2[lang], String(h.popover));
+  check(`${lang}: 「?」の文は、2連率の読み方に続けて期間の断りと「入れ替え前を含む」の読み方と優出数・優勝数の断り（完全一致）`, h.popover === gap + (lang === "zh-TW" ? "" : " ") + NOTE[lang] + NOTE2[lang] + NOTE3[lang], String(h.popover));
 }
 for (const [lang, res] of Object.entries({ ja, en, ko, "zh-TW": zhTW })) {
   check(`${lang}: 日付つきの見出しの訳は日付を {{date}} で差し込む`, res.analysis.motor.firstPlaceRateSourceSince?.includes("{{date}}"));
