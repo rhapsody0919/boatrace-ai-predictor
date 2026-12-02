@@ -163,6 +163,8 @@ export default function FilterControls({
   hideScope = false,
 }) {
   const { t } = useTranslation();
+  // 勝率の推移は公式の期別成績の図（WinRateTrend）なので、そのとき札と注意の文を自社集計の「1着率」にしない（#4104 のファン評価 P2）
+  const ownLabels = needsOwnAggregation && !hideScope;
 
   return (
     <>
@@ -177,13 +179,13 @@ export default function FilterControls({
         current={metric}
         onSelect={setMetric}
         renderLabel={(m) =>
-          needsOwnAggregation
+          ownLabels
             ? ownMetricLabel(t, m)
             : t(`basicInfo.metrics.${m}`)
         }
       />
 
-      {metric === "winRate" && needsOwnAggregation && (
+      {metric === "winRate" && ownLabels && (
         <p className="rbit-metric-caveat">
           {t("basicInfo.winRateSwitchCaveat")}
         </p>
