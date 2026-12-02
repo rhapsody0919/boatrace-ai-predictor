@@ -6,10 +6,6 @@
  * 実行: node scripts/maintenance/verify-assist-feat-chip-rank.js
  */
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import zlib from "node:zlib";
-import { fileURLToPath } from "node:url";
 import {
   boardFactMark,
   factChips,
@@ -17,13 +13,9 @@ import {
   featChips,
 } from "../../src/utils/assistSummary.js";
 import { ASSIST_COPY as C } from "../../src/data/thinkingAssistCopy.js";
+import { thinkingAssistFacts } from "../../e2e/thinking-assist-fixture.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const fx = JSON.parse(
-  zlib.gunzipSync(
-    fs.readFileSync(path.join(here, "../../e2e/thinking-assist-fixture.json.gz")),
-  ),
-);
+const fx = { facts: thinkingAssistFacts() };
 const base = fx.facts.today;
 const recentOf = (today, boat = 1) =>
   featChips({ boat, today, finalRound: true }).find((f) => f.id === "recentWin");
