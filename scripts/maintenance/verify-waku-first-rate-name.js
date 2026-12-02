@@ -38,6 +38,12 @@ for (const [lang, file] of Object.entries(FILES)) {
 const ja = JSON.parse(readFileSync(FILES.ja, "utf8"));
 check("ja: 行の名前は「枠番1着率（直近1年）」", ja.dataTable.rowCourseRate === "枠番1着率（直近1年）");
 check("ja: 「?」は1着率で、1着数/出走数と書く", ja.termHints.courseRate.includes("1着率（1着数/出走数）"));
+// 分析ツールの注記は期間（直近1年）を書き、内部の名前（racerStats）を出さない（ファン評価 #4072 の P2）
+for (const [lang, file] of Object.entries(FILES)) {
+  const note = JSON.parse(readFileSync(file, "utf8")).analysis?.raceCard?.note ?? "";
+  check(`${lang}: 分析ツールの注記に内部の名前「racerStats」を出さない`, !note.includes("racerStats"));
+}
+check("ja: 分析ツールの注記は「直近1年」と書く", ja.analysis.raceCard.note.includes("直近1年"));
 
 if (failures.length) {
   console.error(`\n失敗 ${failures.length}件`);
