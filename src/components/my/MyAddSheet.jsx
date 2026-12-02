@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useFavorites } from "../../hooks/useFavorites.js";
 import { LAYOUT_LIMIT } from "../../pure/indicatorLayout.js";
+import { MY_PART_PICS as PICS } from "../../pure/myParts.js";
 import { getAllRacersLite } from "../../services/racerQueries.js";
 import "./MyAddSheet.css";
 
@@ -17,19 +18,6 @@ const GROUPS = [
   { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats"] },
   { key: "venues", cards: ["my.favoriteVenuesToday", "venue.courseFirstRate"] },
 ];
-// 形の見本の棒の高さ（%）。中身の図の形を静止画で示すだけ（試作の見本と同じ）
-const PICS = {
-  "my.upcomingDeadline": [40, 60, 50, 70],
-  "my.todayInCaution": [80, 50, 30],
-  "my.gradeRacesToday": [70, 50, 60],
-  "my.formRanking": [90, 75, 60, 50, 40],
-  "my.venuesToday": [50, 50, 50, 50, 50, 50],
-  "race.pins": [30, 70, 50],
-  "my.favoriteRuns": [60, 40, 70],
-  "my.favoriteVenuesToday": [60, 40, 80],
-  "racer.courseStats": [90, 50, 40, 30, 20, 10],
-  "venue.courseFirstRate": [95, 35, 25, 20, 12, 6],
-};
 const SUBJECT = { "racer.courseStats": "racer", "venue.courseFirstRate": "venue" };
 
 const keyOf = (card) => card.replace(".", "_");
