@@ -1747,9 +1747,11 @@ test.describe("思考アシスト: BOA-804（PR4 のファン評価の P3）", (
 test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 ユーザー決定 案D）", () => {
   test.use({ viewport: { width: 375, height: 812 } });
   const entry = (page) =>
-    page.getByRole("button", { name: /^1号艇の(差がつく材料 ▲|全部の材料)/ });
+    page.getByRole("button", {
+      name: /^1号艇の(差がつく材料 \d+項目|全部の材料)/,
+    });
 
-  test("軸の要約に差がつく材料の箱を出さず、入口1行（▲の数・項目名）から1号艇の深掘りを開く。押し直しても閉じない", async ({
+  test("軸の要約に差がつく材料の箱を出さず、入口1行（項目の数・項目名と6艇中の順位）から1号艇の深掘りを開く。押し直しても閉じない", async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -1764,7 +1766,7 @@ test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 
     ).toHaveCount(0);
     const btn = entry(page);
     await expect(btn).toHaveText(
-      /^1号艇の差がつく材料 ▲3件当地勝率・平均ST（直近30走） ほか1件/,
+      /^1号艇の差がつく材料 3項目当地勝率 記録のある5艇中5位・平均ST（直近30走） 6艇中1位・ほか1項目/,
     );
     const h = await btn.evaluate((el) => el.getBoundingClientRect().height);
     expect(h).toBeGreaterThanOrEqual(44);
@@ -1790,7 +1792,7 @@ test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 
     expect(opens.map((e) => e[2].assist_boat)).toEqual([1]);
   });
 
-  test("▲が無い日は「全部の材料（今日は▲なし）」で、押すと深掘りの全部の材料を開いた状態で出す", async ({
+  test("今日6艇で一番上・一番下の項目が無い日は「全部の材料（今日は一番上・一番下の項目なし）」で、押すと深掘りの全部の材料を開いた状態で出す", async ({
     page,
   }) => {
     await routeThinkingAssistV16(page, {
@@ -1803,7 +1805,9 @@ test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 
     });
     await open(page);
     const btn = entry(page);
-    await expect(btn).toHaveText(/^1号艇の全部の材料（今日は▲なし）/);
+    await expect(btn).toHaveText(
+      /^1号艇の全部の材料（今日は一番上・一番下の項目なし）/,
+    );
     await btn.click();
     const region = page.getByRole("region", { name: "1号艇の詳しい情報" });
     const all = region.getByRole("button", { name: /^全部の材料（1号艇）/ });
@@ -1937,7 +1941,7 @@ test.describe("思考アシスト: 着順の切り替えは買い目だけ、軸
     await lensTab(page, "軸").click();
     await expect(sum.locator(".ta-big-pct")).toHaveText("54.6%");
     await page
-      .getByRole("button", { name: /^1号艇の差がつく材料 ▲3件/ })
+      .getByRole("button", { name: /^1号艇の差がつく材料 3項目/ })
       .click();
     await expect(
       page.getByRole("region", { name: "1号艇の詳しい情報" }),

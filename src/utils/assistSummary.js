@@ -138,7 +138,7 @@ export const factDiffPoints = (rate, base) => rate * 100 - Number(base);
 
 /**
  * 軸の要約の「差がつく材料」の入口1行（2026-10-11 ユーザー決定 案D。要約の箱は深掘りと重なるので外した）。
- * ▲（今日6艇で一番上か一番下）の付いた材料の数と、深掘りの先頭と同じ順で項目を2つまで。材料が無い（範囲が無い）ときは null
+ * 今日6艇で一番上か一番下の材料の数と、深掘りの先頭と同じ順で項目を2つまで。材料が無い（範囲が無い）ときは null
  * @returns {null | {hits: number, keys: string[], rest: number}}
  */
 export function factsEntry(chips) {
