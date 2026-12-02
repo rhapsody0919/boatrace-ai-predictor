@@ -335,11 +335,12 @@ export const ASSIST_COPY = Object.freeze({
   factNoToday: "今日の値なし",
   // 差の大きさ（v16 の judgeGap の level）。札では「詳しく ›」に替え、押した先のセオリーカード（TC-F）の判定に出す
   factLevel: Object.freeze({
-    large: "差が大きい",
-    some: "差がある",
+    large: "差が大きい", some: "差がある",
     small: "差は小さい",
     unclear: "件数が少なく差ははっきりしない",
   }),
+  // 札の理由（level が unclear の札だけ。件数は入れない短い版。言い分けは analogyFacts.judgeLabelKey の3通り）
+  factReason: Object.freeze({ unclearFew: "件数が少なく差ははっきりしない", unclearTiny: "差はほとんど無い", unclear: "ぶれが大きく差ははっきりしない" }),
   factFinalOff: (round) => `${round}の日は使わない`,
   factsNotCause: "過去の割合で、原因とは限らない",
   // 深掘りの残りの材料を畳んだ見出し（2026-10-09 ユーザー決定 A）

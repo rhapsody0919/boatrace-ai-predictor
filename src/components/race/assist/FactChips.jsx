@@ -1,4 +1,5 @@
 import { ROUND_LABEL } from "../../../utils/assistModel";
+import { judgeGap, judgeLabelKey } from "../../../utils/analogyFacts";
 import { factDiffPoints } from "../../../utils/assistSummary";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { TheoryButton } from "./SheetButtons";
@@ -65,7 +66,7 @@ export default function FactChips({ chips, base, round, boat, target = 1 }) {
                 </span>
                 {c.level === "unclear" && (
                   <span className="ta-chip-reason">
-                    {C.factLevel.unclear}
+                    {C.factReason[judgeLabelKey(judgeGap(c.best, c.worst), c.best, c.worst)]}
                   </span>
                 )}
               </>
