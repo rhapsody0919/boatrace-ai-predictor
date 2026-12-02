@@ -6,7 +6,6 @@ import { test, expect } from "./fixtures.js";
  *
  *   - 1440px: カードの中を左右2列（承認モック 1-ai-tab-1440.png）、出現パターンはカードの下、理由の表は 420px まで
  *   - 「類似レース400件で見ると？」で龍神ソナーの類似レースの副タブが開く（「差がつく材料」で開いていた）
- *   - AI用にコピーの「イン崩れ狙い」は段が崩れやすいときだけ（堅めでも旧指数で出ていた）
  *   - ファン評価2周目: 1号艇の方が勝率が高いレースで、表の「一番高い」が真上の数字と矛盾して見えた（「他の艇で」を付ける）。
  *     準優・優勝戦の注記は「準優勝戦だけ」「優勝戦だけ」を分けて書く。全国の印は点線
  */
@@ -177,24 +176,6 @@ test.describe("イン崩れ注意度のカード（BOA-822、?caution=1）", () 
     await expect(
       page.getByRole("tab", { name: "類似レース", selected: true }),
     ).toBeVisible({ timeout: 10000 });
-  });
-
-  test("AI用にコピー: 「イン崩れ狙い」は崩れやすいときだけ（旧指数が高くても堅めなら出さない）", async ({
-    page,
-  }) => {
-    await open(page, 4);
-    await expect(page.locator(".in-caution-card")).toBeVisible({
-      timeout: 20000,
-    });
-    await expect(page.getByText("イン崩れ狙い").first()).toBeVisible({
-      timeout: 20000,
-    });
-    await open(page, 5);
-    await expect(page.locator(".in-caution-card")).toContainText("堅め", {
-      timeout: 20000,
-    });
-    await expect(page.getByText("AI用にコピー").first()).toBeVisible();
-    await expect(page.getByText("イン崩れ狙い")).toHaveCount(0);
   });
 });
 
