@@ -36,7 +36,7 @@ for (const [count, items] of Object.entries(SETS)) {
     expect(columns, "列の数").toBe(width >= 768 ? 2 : 1);
     for (const b of boxes) expect(b.right, "部品が右にはみ出さない").toBeLessThanOrEqual(width);
 
-    const titles = await page.locator(".my-part h2").evaluateAll((els) =>
+    const titles = await page.locator(".my-part__title h2").evaluateAll((els) =>
       els.map((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
     // 長い題（選手の進入コース別成績（公式））は375px で2行まで（目安・根拠なし）
     for (const lines of titles) expect(lines, "題の行数").toBeLessThanOrEqual(width < 768 ? 2.2 : 1.2);

@@ -4,8 +4,8 @@ import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
 const DEFAULT = ["締切が近いレース", "今日のイン崩れ注意度", "お気に入り選手の出走", "勝率の変化"];
-const names = (page) => page.locator(".my-part h2").allTextContents();
-const part = (page, name) => page.locator(".my-part", { has: page.locator("h2", { hasText: name }) });
+const names = (page) => page.locator(".my-part__title h2").allTextContents();
+const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
 const menu = (page, name) => part(page, name).getByRole("button", { name: `${name}のメニュー` });
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
 
@@ -41,7 +41,7 @@ test("⋯で外す→元に戻すで同じ位置・上へ下へ・再読みで�
   await page.getByRole("menuitem", { name: "下へ" }).click();
   expect(await names(page)).toEqual([DEFAULT[1], DEFAULT[0], DEFAULT[2], DEFAULT[3]]);
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.locator(".my-part h2").first()).toHaveText(DEFAULT[1]);
+  await expect(page.locator(".my-part__title h2").first()).toHaveText(DEFAULT[1]);
   expect((await stored(page)).items.map((it) => it.card)).toEqual(
     ["my.todayInCaution", "my.upcomingDeadline", "my.favoriteRuns", "my.formRanking"]);
 });
