@@ -57,13 +57,12 @@
   color: var(--text-secondary);
 }
 
-/* 375px で4つの値が1行に収まる（値の幅だけを取り、余りは間に分ける） */
+/* 375px で4つの値が1行に収まる（値の幅だけを取り余りは間に分ける）。PC は値が離れすぎないよう幅に上限 */
 .racer-summary__stats {
   display: flex;
   justify-content: space-between;
   gap: var(--spacing-2);
   margin: 0 0 0.125rem;
-  /* PC で値が枠の幅いっぱいに離れて読みにくかったので、並びの幅に上限 */
   max-width: 34rem;
 }
 
