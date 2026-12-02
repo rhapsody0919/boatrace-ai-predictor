@@ -4,11 +4,14 @@
  * 選んだ艇だけ太線、右に艇の札と値、1・2号艇の縁。段の値を表す横を主役にし、期の変わり目の縦は細く薄く描く。
  * 期は1つおきに薄い帯を敷いて区切る（点線は縦の線と重なって見えないため。visual-designer 11/25）。
  * 横の札は算出期間、その下に選んだ艇の走数。記録の無い期は線を切る。
+ * 押す（←→ Home End Esc）とその期に縦の点線を引き、図の下の決まった枠に6艇の勝率を出す（推移の図の共通の操作、
+ * src/components/common/TrendLegend.jsx の TrendPickFrame。オーナー 12/01「凡例がわかりづらい…部品化で修正すべき」）
  */
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../../utils/colors";
 import { stepLabelParts } from "../../../pure/racerWinRateSteps.js";
 import { Badge, GridLines } from "./TrendChart";
+import { TrendPickFrame } from "../../common/TrendLegend.jsx";
 import { useChartWidth } from "./useChartWidth.js";
 
 const H = 252;
@@ -149,7 +152,20 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
   const { x0, cw, y, ticks } = scaleOf(stepsByBoat, n, W);
   const order = [...stepsByBoat.keys()].filter((b) => b !== selected);
   if (stepsByBoat.has(selected)) order.push(selected);
-  return (
+  const xs = periods.map((_, i) => x0(i) + cw / 2);
+  const rowOf = (k) => {
+    const { from, to, month } = stepLabelParts(periods[k]);
+    return {
+      label: `${t("basicInfo.trend.stepFrom", { from })}${month === null ? to : t("basicInfo.trend.stepMonth", { month })} ${t("basicInfo.metrics.winRate")}`,
+      items: [...stepsByBoat.keys()]
+        .sort((a, b) => a - b)
+        .map((boat) => ({
+          boat,
+          value: stepsByBoat.get(boat)[k]?.winRate.toFixed(2) ?? "—",
+        })),
+    };
+  };
+  const plot = (pickI) => (
     <svg
       ref={ref}
       className="trc-svg"
@@ -197,6 +213,15 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
           y={y}
         />
       ))}
+      {pickI != null && (
+        <line
+          x1={xs[pickI]}
+          x2={xs[pickI]}
+          y1={PAD.t}
+          y2={H - PAD.b}
+          className="tl-pick-line"
+        />
+      )}
       <EndLabels
         stepsByBoat={stepsByBoat}
         selected={selected}
@@ -205,5 +230,16 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
         W={W}
       />
     </svg>
+  );
+  return (
+    <TrendPickFrame
+      xs={xs}
+      width={W}
+      resetKey={periods.length}
+      ariaLabel={t("basicInfo.trend.winRateTitle")}
+      rowOf={rowOf}
+    >
+      {plot}
+    </TrendPickFrame>
   );
 }
