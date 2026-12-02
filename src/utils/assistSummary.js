@@ -9,6 +9,7 @@ import {
   rateOf,
   scopeKind,
   todayPosition,
+  todayValueRank,
   todayValues,
   usualOf,
 } from "./analogyFacts.js";
@@ -80,7 +81,7 @@ export const factsScopeLabel = (scope, venue, boat = null, cls = null) =>
  * target は着順（1＝1着・2＝2着以内・3＝3着以内。軸・買い目の切り替え、spec D-44）。今日の位置は着順で変わらない
  * 優勝戦・準優勝戦の日の今節の平均着順点は「今日」に使わない（off。FR-5・v16 Q7）
  * @param {{scope: ReturnType<typeof factsScope>, today: object|null, exhibition?: object|null, boat: number, post: boolean, finalRound: boolean, target?: 1|2|3}} args
- * @returns {Array<{key: string, good: string, bad: string, level: string, bucket: number|null, off: boolean, hit: boolean, pair: [number, number]|null, rate: number|null, best: [number, number]|null, worst: [number, number]|null}>}
+ * @returns {Array<{key: string, good: string, bad: string, level: string, bucket: number|null, rank: {of: number, from: number, to: number}|null, off: boolean, hit: boolean, pair: [number, number]|null, rate: number|null, best: [number, number]|null, worst: [number, number]|null}>}
  */
 export function factChips({
   scope,
@@ -101,12 +102,16 @@ export function factChips({
     const bucket = pos?.bucket ?? null;
     const hit = !off && (bucket === 1 || bucket === 6);
     const pair = bucket === 1 ? r.all[0] : bucket === 6 ? r.all[5] : null;
+    // 今日の6艇の順位（欠場で5艇なら of=5。同じ値は from〜to）。今日に使わない材料（off）は順位を出さない
+    const rank =
+      !off && values[r.key] ? todayValueRank(values[r.key], r.hib, boat) : null;
     return {
       key: r.key,
       good: r.good,
       bad: r.bad,
       level: r.judge.level,
       bucket,
+      rank,
       off,
       hit,
       pair: hit ? pair : null,
@@ -547,7 +552,7 @@ const isFirstOfSix = (today, key, hib, boat) => {
  * 成績から付けた札（D-41。承認モック v7 の featChips）。6艇の中の一番（同値を含む）だけ。
  * 優勝戦・準優勝戦の日は「今節好調」を出さない（FR-5）
  * @param {{boat: number, today: object|null, finalRound: boolean, technique?: {win_count: number, techniques: Array<{technique: string, count: number}>}|null}} args
- * @returns {Array<{id: string, technique?: string, wins?: number, count?: number}>}
+ * @returns {Array<{id: string, rank?: {of: number, from: number, to: number}, technique?: string, wins?: number, count?: number}>} rank は recentWin の6艇中の順位
  */
 export function featChips({ boat, today, finalRound, technique = null }) {
   const out = [];
@@ -555,7 +560,7 @@ export function featChips({ boat, today, finalRound, technique = null }) {
   if (first("st_mean30", false)) out.push({ id: "stFast" });
   if (!finalRound && first("series_score", true))
     out.push({ id: "seriesGood" });
-  if (first("recent_win30", true)) out.push({ id: "recentWin" });
+  if (first("recent_win30", true)) out.push({ id: "recentWin", rank: todayValueRank(today.items.recent_win30.values, true, boat) });
   if (first("nat_win", true)) out.push({ id: "natTop" });
   if (first("loc_win", true)) out.push({ id: "locTop" });
   if (hasNoLocWin(today, boat)) out.push({ id: "locNone" });
