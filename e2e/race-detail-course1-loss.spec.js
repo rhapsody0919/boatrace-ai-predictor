@@ -54,16 +54,19 @@ test("1コース34走: まくられ・差されを件数と割合で出し、逃
   for (const value of ["34走中5走", "15%", "34走中4走", "12%"]) {
     await expect(card).toContainText(value);
   }
+  await expect(card.locator(".course1-loss-row.is-muted")).toHaveCount(0);
   await expect(card.locator("[translate=no]")).toBeVisible();
   // 画面は「上の表とは期間が違う」の1行だけ。日付の範囲と分母の注意は見出しの「?」の中（plan.md §14 案B、G1 束13）
-  await expect(card).toContainText("上の表（直近3期・公式）とは期間が違い、一致しません");
+  await expect(card).toContainText(
+    "上の表の進入数（直近3期・公式）とは期間が違い、走数は一致しません",
+  );
   await expect(card).not.toContainText("2026/01/05〜2026/02/07");
   await expect(card).not.toContainText("※割合の分母");
   const hint = card.locator("h3 .term-hint__button");
   await hint.click();
   const popover = page.locator(".term-hint__popover");
   await expect(popover).toContainText("2026/01/05〜2026/02/07");
-  await expect(popover).toContainText("割合の分母は1コースで走った全ての走です");
+  await expect(popover).toContainText("分母は1コースで走った全ての走");
   await hint.click();
   // 直後の兄弟が「1コースが逃げたとき」のカード。逃げのカードは取得（上の stub）の後に非同期で出るので、出るまで待つ
   // （BOA-1491: 待たずに読むと取得の応答の前に兄弟を見て落ちた）
@@ -79,7 +82,7 @@ test("1コース34走: まくられ・差されを件数と割合で出し、逃
   );
   await card.locator("h3 .term-hint__button").click();
   // 注記の「上の表」は選んだ期間に合わせる（/code-review の指摘の再現）
-  await expect(card).toContainText("この会場だけの成績");
+  await expect(card).toContainText("この会場だけ、このカードは全会場");
   await expect(card).not.toContainText("上の表は直近3期（公式）");
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -92,6 +95,8 @@ test("1コース18走: 30走未満も件数と割合を出す", async ({ page })
   const card = await open(page);
   await expect(card).toContainText("18走中2走（11%）");
   await expect(card).toContainText("18走中1走（6%）");
+  // 30走未満は6艇の表の走数の少ない艇と同じ灰（ファン評価1周目 P2）
+  await expect(card.locator(".course1-loss-row.is-muted")).toHaveCount(2);
   await expect(card).not.toContainText("割合は出しません");
 });
 

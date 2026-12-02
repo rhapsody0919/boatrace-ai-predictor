@@ -52,7 +52,11 @@ export default function Course1LossCard({ player, records, now, sixBoatPeriod })
         </p>
         <dl className="course1-loss-rows">
           {rows.map(([key, count, pct]) => (
-            <div key={key} className="course1-loss-row">
+            // 30走未満は6艇の表の走数の少ない艇と同じ灰で（割合は出す。ファン評価1周目 P2）
+            <div
+              key={key}
+              className={`course1-loss-row${b.reliable ? "" : " is-muted"}`}
+            >
               <dt>{text(key)}</dt>
               <dd>
                 {text("value", { n: b.n, count })}
