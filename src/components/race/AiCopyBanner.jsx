@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import AiCopyButton from "./AiCopyButton";
+import AiCopyBatchButton from "./AiCopyBatchButton";
 import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
 import { useAiCopyBandOpen, useAiCopyScope } from "../../hooks/useAiCopyPrefs";
@@ -33,6 +34,10 @@ function Choices({ label, options, value, onChange }) {
 // 「変える」を開いた中。渡す範囲・質問の型・質問の例（押すとその質問付きでコピー）・展示前の注意・全文・断り
 function AiCopyBannerSettings({
   id,
+  raceId,
+  race,
+  venueCode,
+  onCopy,
   promptType,
   onPromptTypeChange,
   exhibitionPublished,
@@ -71,6 +76,7 @@ function AiCopyBannerSettings({
         ))}
       </div>
       {exhibitionPublished === false && <p className="ai-copy-banner__note">{t("aiCopy.exhibitionBeforeNote")}</p>}
+      <AiCopyBatchButton raceId={raceId} venueCode={venueCode} race={race} onCopy={onCopy} />
       <button
         type="button"
         className="ai-copy-banner__toggle ai-copy-banner__preview-toggle"
@@ -172,6 +178,10 @@ export default function AiCopyBanner({
       {open && (
         <AiCopyBannerSettings
           id={settingsId}
+          raceId={raceId}
+          race={race}
+          venueCode={venueCode}
+          onCopy={onCopy}
           promptType={promptType}
           onPromptTypeChange={onPromptTypeChange}
           exhibitionPublished={exhibitionPublished}
