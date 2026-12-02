@@ -346,7 +346,7 @@ export const ASSIST_COPY = Object.freeze({
     `${boat}号艇の差がつく材料 ${n}項目${target === 1 ? "" : `（${TARGET_LABEL[target]}）`}`,
   // 2行目は「項目名 6艇中◯位」の塊を「・」でつなぐ（塊の中では折り返さない）。残りは「ほか{n}項目」。
   // 順位は同じ値の艇なら from〜to、of は値のある艇の数（欠場で5艇。G1 束10b、オーナー承認 2026-12-02）
-  factsEntryRank: (r) => `${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
+  factsEntryRank: (r) => `${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
   factsEntryRest: (rest) => `ほか${rest}項目`,
   factsEntryNone: (boat) => `${boat}号艇の全部の材料（今日は一番上・一番下の項目なし）`,
   scopeVenue: (venue) => `${venue}・級の並びが同じ`,

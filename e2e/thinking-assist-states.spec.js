@@ -1764,7 +1764,7 @@ test.describe("思考アシスト: 差がつく材料の入口1行（2026-10-11 
     ).toHaveCount(0);
     const btn = entry(page);
     await expect(btn).toHaveText(
-      /^1号艇の差がつく材料 3項目当地勝率 5艇中5位・平均ST（直近30走） 6艇中1位・ほか1項目/,
+      /^1号艇の差がつく材料 3項目当地勝率 記録のある5艇中5位・平均ST（直近30走） 6艇中1位・ほか1項目/,
     );
     const h = await btn.evaluate((el) => el.getBoundingClientRect().height);
     expect(h).toBeGreaterThanOrEqual(44);

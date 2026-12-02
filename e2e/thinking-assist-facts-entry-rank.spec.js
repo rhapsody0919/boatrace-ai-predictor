@@ -27,7 +27,7 @@ test("入口の行は「3項目」と、先頭2項目の6艇中の順位、ほ�
   await openAssist(page);
   const btn = page.getByRole("button", { name: /^1号艇の差がつく材料 \d+項目/ });
   await expect(btn).toHaveText(
-    /^1号艇の差がつく材料 3項目当地勝率 5艇中5位・平均ST（直近30走） 6艇中1位・ほか1項目/,
+    /^1号艇の差がつく材料 3項目当地勝率 記録のある5艇中5位・平均ST（直近30走） 6艇中1位・ほか1項目/,
   );
   await expect(btn).not.toContainText("▲");
   await expect(btn).not.toContainText("件");

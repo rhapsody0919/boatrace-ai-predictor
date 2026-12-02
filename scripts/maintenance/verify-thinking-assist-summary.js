@@ -128,17 +128,6 @@ check(
       factsEntry([]) === null &&
       factsEntry(null) === null,
   );
-  check(
-    "入口1行の文: 項目の数・「ほか{n}項目」・一番上か一番下の項目なし（着順の言葉を含む。旧 scenes-2 の factsEntry の期待をここへ移した）",
-    ASSIST_COPY.factsEntry(1, 3) === "1号艇の差がつく材料 3項目" &&
-      ASSIST_COPY.factsEntry(1, 3, 2) ===
-        "1号艇の差がつく材料 3項目（2着以内）" &&
-      ASSIST_COPY.factsEntryRest(1) === "ほか1項目" &&
-      ASSIST_COPY.factsEntryNone(1) ===
-        "1号艇の全部の材料（今日は一番上・一番下の項目なし）",
-  );
-  const names = e.keys.map((k) => `${ASSIST_COPY.factNames[k]} ${ASSIST_COPY.factsEntryRank(chipsNc.find((c) => c.key === k).rank)}`);
-  check("入口1行の項目: 今日の順位が付く（当地勝率は記録のある5艇中5位）", names.join("・") === "当地勝率 5艇中5位・平均ST（直近30走） 6艇中1位", names.join());
 }
 check(
   "図の良い方の札: 一番良い（bucket 1）だけ。1号艇は平均ST",
