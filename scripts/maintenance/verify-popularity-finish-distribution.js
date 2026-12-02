@@ -8,17 +8,11 @@
 // 外部接続なし
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { inspectMigration } from "../lib/dbApplySql.js";
+import { MIGRATION_220_SQL } from "./verifyData/popularity-finish-distribution-sql.js";
 
-const sql = await readFile(
-  new URL(
-    "../../docs/db-migration/220_popularity_finish_distribution.sql",
-    import.meta.url,
-  ),
-  "utf8",
-);
+const sql = MIGRATION_220_SQL;
 const db = new PGlite();
 const FROM = "2026-10-01";
 const TO = "2026-10-31";
