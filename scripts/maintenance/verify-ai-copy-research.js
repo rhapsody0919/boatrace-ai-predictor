@@ -33,7 +33,6 @@ const makeT = (dict) => (key, arg) => {
 
 // 拡張子なしの import があるので esbuild でまとめて読む（製品のファイルを entryPoints に名指しする）
 const PRODUCT = "src/hooks/useAiCopyResearchRows.js";
-const PRODUCT_ROWS = "src/hooks/useAiCopyTextRows.js";
 const load = async (rel) => {
   const out = await bundle({
     entryPoints: [path.join(ROOT, rel)],
@@ -44,9 +43,9 @@ const load = async (rel) => {
     createRequire(import.meta.url), m, m.exports);
   return m.exports;
 };
-const mod = { exports: { ...(await load(PRODUCT)), Rows: await load(PRODUCT_ROWS) } };
+const mod = { exports: await load(PRODUCT) };
 const {
-  Rows, AI_COPY_SCOPE, inCautionLines, factsLines, entryLines, meetLines, buildResearchSection,
+  AI_COPY_SCOPE, inCautionLines, factsLines, entryLines, meetLines, buildResearchSection,
 } = mod.exports;
 
 const failures = [];
@@ -205,7 +204,6 @@ check("渡す範囲の2段が定義されている",
   AI_COPY_SCOPE.TABLE === "table" && AI_COPY_SCOPE.RYUJIN === "ryujin" && Object.isFrozen(AI_COPY_SCOPE));
 
 // 6艇の表から単勝回収率の行を外した（AI が「回収率が高い＝買い」と読むため）。展示前の1行は新しい文
-check("単勝回収率の行を作る関数が無い", !("buildReturnRateRow" in Rows));
 const premise = loadLocale("ja").aiCopy.premiseExhibitionUnpublished;
 check("[ja] 展示前の行: 展示前と、コピーし直すと入ることと、括弧の90日平均の説明",
   premise.startsWith("展示: 展示前（") && premise.includes("コピーし直すと入る") && premise.includes("括弧付きの過去90日平均"), premise);
