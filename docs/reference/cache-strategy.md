@@ -71,6 +71,22 @@
 - 失敗（材料が取れない・形が違う）は 503・`Retry-After: 300`・`Cache-Control: no-store`。404・405 も `no-store`（任意のパスで CDN のキーを増やさない）
 - CDN のキーにはクエリ文字列が入る。関数はクエリを見ないが、クエリ付きの URL は別のキーになる（材料の取得は上の60秒の使い回しで抑える）
 
+### パターン C: 画面の読み取りの中継（`/api/sb/*`、ADR-0116）
+
+画面が Supabase を直接読んでいた表のうち、許可の一覧に入れた表だけを Edge 関数の中継で CDN に載せる。TTL は表の区分で決め、正本は中継の方針のモジュールの1か所（設計 `docs/design/data-cdn-cache/design.md` §2.3）。
+
+| 区分 | 例 | Cache-Control |
+|---|---|---|
+| 生の値 | exhibition_data・race_results | `s-maxage=30, stale-while-revalidate=30` |
+| 当日の出走表 | races・race_entries | `s-maxage=120, stale-while-revalidate=60` |
+| 日次 | venue_motor_stats・racer_period_stats・race_series | `s-maxage=600, stale-while-revalidate=600` |
+| 不変に近い | venues・venue_motor_start_dates | `s-maxage=3600, stale-while-revalidate=86400` |
+| 過去のレース（URL の race_id が全部、今日より前） | — | 上限 `s-maxage=21600`（翌日の補完のため1日にしない） |
+
+- どれも `public, max-age=0` と `stale-if-error=3600` を付ける。0件の応答は `s-maxage=15`。失敗と許可の外は `no-store`
+- 同じブラウザの `withCache`（30分）の上に重なるので、日次の表は最大約50分古くなる
+- 中継の要求は HIT でも middleware が動く（関数の起動と関門のログの費用が乗る）。表を広げる前に Vercel の Usage を見る
+
 ---
 
 ## キャッシュ時間を変更する際のチェックリスト
