@@ -38,6 +38,7 @@ import WinningTechniqueAnalysis from "./pages/WinningTechniqueAnalysis";
 import MorningDataDigest from "./pages/MorningDataDigest";
 import TodaySheet from "./pages/TodaySheet";
 import ThinkingAssistPage from "./pages/ThinkingAssistPage";
+import MyDashboard from "./pages/MyDashboard";
 import Holmes from "./pages/Holmes";
 import ContentHub from "./pages/ContentHub";
 import EnglishGuide from "./pages/EnglishGuide";
@@ -218,6 +219,8 @@ function LocalizedRoutes({ lng = "ja" }) {
       <Route path="winning-technique" element={<WinningTechniqueAnalysis />} />
       {/* 本日のデータ一覧（BOA-402）。ja専用のためTRANSLATED_PATHSには登録しない */}
       <Route path="today" element={<MorningDataDigest />} />
+      {/* マイボード（ja 専用・noindex。入口は T5a まで出さない、docs/design/my-dashboard/） */}
+      <Route path="my" element={<MyDashboard />} />
       {/* /today の X 投稿の型 b の画像の撮影用（人が見るページではない。noindex、ja 専用） */}
       <Route path="share/today-sheet" element={<TodaySheet />} />
       <Route path="privacy" element={<App tab="privacy" />} />

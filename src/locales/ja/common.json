@@ -4561,5 +4561,26 @@
       "venueCount": "今日の開催は{{count}}場。会場の一覧へ",
       "venuePage": "会場ページ"
     }
+  },
+  "myBoard": {
+    "pageTitle": "マイボード | 龍神レーダー",
+    "title": "自分だけのダッシュボード",
+    "subtitle": "締切もお気に入りの出走も、毎日見る情報を1か所に。開いてすぐ確かめられる",
+    "bannerLead": "見たい情報を足して、好きな順に並べられる。",
+    "bannerRest": "今は最初の並びのまま。",
+    "newer": "新しい版で保存した並びは、ページを読み直すと出る",
+    "empty": "マイボードが空。最初の並びに戻せる。",
+    "more": "詳しく →",
+    "placeholder": "中身は次の版で出す",
+    "parts": {
+      "my_upcomingDeadline": "締切が近いレース",
+      "my_todayInCaution": "今日のイン崩れ注意度",
+      "my_favoriteRuns": "お気に入り選手の出走",
+      "my_formRanking": "勝率の変化",
+      "my_favoriteVenuesToday": "お気に入り会場の今日",
+      "racer_courseStats": "選手の進入コース別成績（公式）",
+      "venue_courseFirstRate": "会場の進入コース別1着率",
+      "race_pins": "気になるレース"
+    }
   }
 }
