@@ -22,7 +22,7 @@ export default function AiCopyBanner({
   // 肝心のボタンだけ無いという壊れて見える状態を避けるため、
   // バナー全体をisReadyでゲートする（同じキャッシュ済みフックの再呼び出しのため
   // 追加のデータ取得コストは発生しない）
-  const { isReady, buildText } = useAiCopyText({
+  const { isReady, buildText, loadResearch } = useAiCopyText({
     raceId,
     prediction,
     race,
@@ -98,6 +98,7 @@ export default function AiCopyBanner({
           >
             <AiCopyBannerPreviewBody
               buildText={buildText}
+              loadResearch={loadResearch}
               promptType={promptType}
             />
           </motion.div>

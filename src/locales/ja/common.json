@@ -3000,6 +3000,8 @@
     "researchEntryHeading": "進入の割合",
     "researchMeetHeading": "今節の走",
     "researchFailedNote": "※取得できなかったため入れていない集計: {{items}}",
+    "copying": "コピー中…",
+    "researchLoading": "龍神の集計を読み込み中…",
     "inlinePromptCaption": "質問「{{label}}」付きでコピーします（上のバナーで切り替え）"
   },
   "review": {

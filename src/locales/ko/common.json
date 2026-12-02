@@ -3000,6 +3000,8 @@
     "researchEntryHeading": "진입 코스 비율",
     "researchMeetHeading": "이번 시리즈의 출주",
     "researchFailedNote": "참고: 불러오지 못해 넣지 않은 집계: {{items}}",
+    "copying": "복사 중…",
+    "researchLoading": "용신 레이더 집계를 불러오는 중…",
     "inlinePromptCaption": "질문 「{{label}}」을(를) 붙여 복사합니다(위 배너에서 변경)"
   },
   "review": {

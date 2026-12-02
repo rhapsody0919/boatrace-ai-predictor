@@ -3006,6 +3006,8 @@
     "researchEntryHeading": "Entry course share",
     "researchMeetHeading": "Runs in this series",
     "researchFailedNote": "Note: these aggregates could not be loaded and are left out: {{items}}",
+    "copying": "Copying…",
+    "researchLoading": "Loading Ryujin Radar aggregates…",
     "inlinePromptCaption": "Copies with the \"{{label}}\" question (change it in the banner above)"
   },
   "review": {

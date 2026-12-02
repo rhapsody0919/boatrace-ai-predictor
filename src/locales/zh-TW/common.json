@@ -3000,6 +3000,8 @@
     "researchEntryHeading": "進場道次的比例",
     "researchMeetHeading": "本梯次的出賽",
     "researchFailedNote": "註：因無法取得而未列入的統計：{{items}}",
+    "copying": "複製中…",
+    "researchLoading": "正在載入龍神雷達的統計…",
     "inlinePromptCaption": "將附上「{{label}}」的提問一起複製（可在上方橫幅切換）"
   },
   "review": {

@@ -14,7 +14,7 @@ import { useRaceAnalysisData } from "./useRaceAnalysisData";
 import { useSixBoatCourseStats } from "./useSixBoatCourseStats";
 import { useRaceEntryFlyingRows } from "./useRaceEntryFlyingRows";
 import { useCurrentMeetFlyingBoats } from "./useCurrentMeetFlyingBoats";
-import { useAnalogyFacts, useAnalogyResource } from "./useAnalogyV16";
+import { getAnalogyFacts } from "../services/analogyService.js";
 import { getRacerScopedRaceStats } from "../services/racerQueries2.js";
 import { getMeetScoreboard } from "../services/meetQueries2.js";
 import {
@@ -184,26 +184,31 @@ function predictionOrRaw(prediction, raw, key) {
   return prediction?.[key] ?? raw[key] ?? null;
 }
 
-// 龍神の集計の取得。画面が使う取得と同じ関数（同じキャッシュ）。条件を変えた直後の読み込み中は前の値が data に残るので、
-// 使うのは status が ready のときだけ。失敗（error）は節ごと出さずに取れなかったと断る（buildResearchSection）
-function useResearchData({ raceId, venueCode, players }) {
-  const enabled = Boolean(raceId) && players.length > 0;
+// 龍神の集計の取得。コピーを押したとき・全文を開いたときだけ呼ぶ（ページを開いただけでは取らない）。
+// 画面が使う取得と同じ関数（同じキャッシュ）。各結果は { status: "ready"|"error"|"idle", data }。
+// 失敗（error）は節ごと出さずに取れなかったと断る（buildResearchSection）
+const settle = (name, promise) =>
+  promise.then(
+    (data) => ({ status: "ready", data }),
+    (error) => {
+      console.error(`[aiCopy] 龍神の集計の取得に失敗（${name}）:`, error);
+      return { status: "error", data: null };
+    },
+  );
+
+function fetchResearch({ raceId, venueCode, players }) {
   const racerIds = players.map((p) => p.racerId ?? null);
-  const facts = useAnalogyFacts(raceId, "exhibition", enabled);
-  const scoped = useAnalogyResource(
-    `aicopy-scoped|${raceId}`,
-    () =>
-      Promise.all(
-        racerIds.map((id) => (id ? getRacerScopedRaceStats(id) : null)),
-      ),
-    enabled,
-  );
-  const board = useAnalogyResource(
-    `aicopy-meet|${raceId}|${venueCode}`,
-    () => getMeetScoreboard(raceId, venueCode),
-    enabled && venueCode !== null && venueCode !== undefined,
-  );
-  return { facts, scoped, board };
+  const hasMeet = venueCode !== null && venueCode !== undefined;
+  return Promise.all([
+    settle("facts", getAnalogyFacts(raceId, "exhibition")),
+    settle(
+      "scoped",
+      Promise.all(racerIds.map((id) => (id ? getRacerScopedRaceStats(id) : null))),
+    ),
+    hasMeet
+      ? settle("meet", getMeetScoreboard(raceId, venueCode))
+      : Promise.resolve({ status: "idle", data: null }),
+  ]).then(([facts, scoped, board]) => ({ facts, scoped, board }));
 }
 
 // 「## 龍神レーダーの集計の値」。イン崩れ注意度は、画面のカードと同じく機能フラグの側で、1号艇が欠場でないときだけ
@@ -265,16 +270,15 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   const originalExhibition = useOriginalExhibition(raceId);
   const players = sortedPlayers(prediction);
 
-  const research = useResearchData({ raceId, venueCode, players });
-
   const courseStats = useSixBoatCourseStats({
     raceDate: raceId?.slice(0, 10),
     venueCode,
     players,
   });
 
-  // scope: 渡す範囲の2段。TABLE は出走表データだけ、RYUJIN（既定）は龍神の集計も。帯で選ぶ UI は後の PR
-  const buildText = (promptType, { scope = AI_COPY_SCOPE.RYUJIN } = {}) => {
+  // scope: 渡す範囲の2段。TABLE は出走表データだけ、RYUJIN（既定）は龍神の集計も。帯で選ぶ UI は後の PR。
+  // research: loadResearch の結果。まだ取っていない（null）ときは龍神の集計の節を入れない
+  const buildText = (promptType, { scope = AI_COPY_SCOPE.RYUJIN, research = null } = {}) => {
     if (players.length === 0) return "";
     const lang = i18n.resolvedLanguage;
     const inCautionEnabled = isInCautionEnabled();
@@ -299,7 +303,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
       turnPrediction: inCautionEnabled ? null : prediction?.turnPrediction,
       // 龍神の集計の節は質問文の直前（展開予測の後ろ）に置く。buildAiCopyText の引数を増やさず、質問文の前に足す
       prompt: [
-        scope === AI_COPY_SCOPE.RYUJIN
+        scope === AI_COPY_SCOPE.RYUJIN && research
           ? buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled })
           : "",
         getAiCopyPromptText(t, promptType, { inCautionEnabled }),
@@ -312,6 +316,12 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
     });
   };
 
+  // 龍神の集計を取る（押したとき・全文を開いたときだけ。同じ条件の取得は services のキャッシュを共有する）
+  const loadResearch = () => fetchResearch({ raceId, venueCode, players });
+  // コピー用: 集計を取ってから全文を組む（集計は取れなくても節で断って組む）
+  const buildTextWithResearch = async (promptType, opts = {}) =>
+    buildText(promptType, { ...opts, research: await loadResearch() });
+
   // analysisは複数クエリの並列取得（30分TTLキャッシュ）で、DataRaceTableと
   // 同じソースを共有する。読み込み未完了のままコピーすると本来値が有る行まで
   // 「—」として出力されうるため、読み込み完了までボタン自体を出さない。
@@ -319,12 +329,12 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // PredictionPanel でも隠しているが、別の画面から使われたときの保険）
   return {
     buildText,
+    loadResearch,
+    buildTextWithResearch,
     isReady:
       players.length > 0 &&
       !analysis.loading &&
       courseStats.status !== "loading" &&
-      // 龍神の集計の取得が終わるまで（成功でも失敗でも）。途中でコピーして節が抜けるのを防ぐ
-      Object.values(research).every((r) => r.status !== "loading") &&
       !isRaceCancelled(prediction),
   };
 }
