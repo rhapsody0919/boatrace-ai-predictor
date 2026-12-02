@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3291,
+    "sourceFiles": 3293,
     "filesWithAccess": 345,
-    "tableReaders": 1011,
+    "tableReaders": 1009,
     "tableWriters": 209,
     "rpcCallers": 61,
     "nameMentions": 294,
@@ -2726,12 +2726,6 @@
             "payout_3tan",
             "race_id"
           ]
-        },
-        {
-          "ref": "scripts/daily/update-winning-technique-stats.js:187",
-          "op": "select",
-          "via": "helper:fetchAll",
-          "columns": []
         },
         {
           "ref": "scripts/lib/racerCareerDb.js:148",
@@ -11237,12 +11231,6 @@
         },
         {
           "ref": "scripts/daily/update-top-start-stats.js:185",
-          "op": "select",
-          "via": "helper:fetchAll",
-          "columns": []
-        },
-        {
-          "ref": "scripts/daily/update-winning-technique-stats.js:172",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -26690,13 +26678,13 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:211",
+          "ref": "scripts/daily/update-winning-technique-stats.js:183",
           "op": "delete",
           "via": "client",
           "columns": []
         },
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:220",
+          "ref": "scripts/daily/update-winning-technique-stats.js:192",
           "op": "insert",
           "via": "client",
           "columns": [
@@ -26712,7 +26700,7 @@
       "columns": {
         "venue_code": {
           "readers": [
-            "scripts/daily/update-winning-technique-stats.js:211",
+            "scripts/daily/update-winning-technique-stats.js:183",
             "src/services/venueQueries.js:25"
           ],
           "writers": [],
@@ -27256,13 +27244,13 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:136",
+          "ref": "scripts/daily/update-winning-technique-stats.js:135",
           "op": "delete",
           "via": "client",
           "columns": []
         },
         {
-          "ref": "scripts/daily/update-winning-technique-stats.js:146",
+          "ref": "scripts/daily/update-winning-technique-stats.js:145",
           "op": "insert",
           "via": "client",
           "columns": [
@@ -27283,7 +27271,7 @@
         },
         "venue_code": {
           "readers": [
-            "scripts/daily/update-winning-technique-stats.js:136",
+            "scripts/daily/update-winning-technique-stats.js:135",
             "src/services/venueQueries.js:255"
           ],
           "writers": [],

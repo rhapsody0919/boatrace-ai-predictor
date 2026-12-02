@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3291 |
+| 読んだファイル | 3293 |
 | 読み書きのあるファイル | 345 |
-| 表の読み手（箇所） | 1011 |
+| 表の読み手（箇所） | 1009 |
 | 表の書き手（箇所） | 209 |
 | RPC の呼び手（箇所） | 61 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 294 |
@@ -45,7 +45,7 @@
 | [fetch_counts_minute](#t-fetch_counts_minute) | table | service だけ | 0 | 0 |  | add_fetch_counts |  |  |
 | [in_caution_gap_band_daily](#t-in_caution_gap_band_daily) | table | service だけ | 0 | 0 | get_in_caution_band_rates |  |  |  |
 | [kb_archive_boats](#t-kb_archive_boats) | table | service だけ | 1 | 0 |  |  |  |  |
-| [kb_archive_races](#t-kb_archive_races) | table | service だけ | 4 | 0 |  |  |  |  |
+| [kb_archive_races](#t-kb_archive_races) | table | service だけ | 3 | 0 |  |  |  |  |
 | [kb_archive_venue_days](#t-kb_archive_venue_days) | table | service だけ | 2 | 0 |  |  |  |  |
 | [losing_technique_stats](#t-losing_technique_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
 | [model_bet_candidates](#t-model_bet_candidates) | table | anon 可 | 0 | 0 |  |  |  |  |
@@ -74,7 +74,7 @@
 | [race_payouts](#t-race_payouts) | table | anon 可 | 3 | 2 | data_health_table_rows, get_predictions_by_date, get_predictions_by_date_light |  | kfile_sync, result, result_catchup |  |
 | [race_pit_comments](#t-race_pit_comments) | table | anon 可 | 2 | 2 |  |  | pit_reports |  |
 | [race_pit_reports](#t-race_pit_reports) | table | anon 可 | 4 | 1 | data_health_pit_reports, data_health_table_rows |  | pit_reports |  |
-| [race_results](#t-race_results) | table | anon 可 | 110 | 10 | compute_nige_second_by_course, compute_racer_course_technique_stats, compute_st_course_baseline ほか17 |  | kfile_sync, result, result_catchup |  |
+| [race_results](#t-race_results) | table | anon 可 | 109 | 10 | compute_nige_second_by_course, compute_racer_course_technique_stats, compute_st_course_baseline ほか17 |  | kfile_sync, result, result_catchup |  |
 | [race_series](#t-race_series) | table | anon 可 | 20 | 0 | data_health_race_series, data_health_table_rows |  |  |  |
 | [race_special_notes](#t-race_special_notes) | table | service だけ | 1 | 1 | data_health_table_rows |  | race_notices |  |
 | [race_start_timings](#t-race_start_timings) | table | anon 可 | 29 | 6 | compute_st_course_baseline, data_health_coverage, data_health_table_rows ほか2 |  | kfile_sync, result, result_catchup |  |
@@ -500,9 +500,8 @@
 
 - 権限: service だけ（anon: なし / authenticated: なし、RLS 有効）
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:70`
-- 読み手（4）: 
+- 読み手（3）: 
   - `scripts/analysis/past-rate-check/poolContractRowChecks.mjs:75` select [has_result, payout_3fuku, payout_3tan, race_id]
-  - `scripts/daily/update-winning-technique-stats.js:187` select(helper:fetchAll)
   - `scripts/lib/racerCareerDb.js:148` select(helper:count)
   - `scripts/maintenance/verifyData/full-picture-scene2-b-10.js:85` rest(rest)
 - 書き手（0）: なし
@@ -1156,7 +1155,7 @@
 - 本体で読む RPC: compute_nige_second_by_course, compute_racer_course_technique_stats, compute_st_course_baseline, compute_today_course_win_stats, compute_venue_course_entry_baseline, compute_venue_course_technique_baseline, data_health_cancellation_with_result, data_health_coverage, data_health_entries_duplicates, data_health_monthly_result, data_health_nightly_freshness, data_health_table_rows, get_admin_rule_performance, get_predictions_by_date, get_predictions_by_date_light, get_race_return_rate, get_race_technique_profile, get_today_races, update_venue_stats
 - 取得のジョブ: kfile_sync, result, result_catchup
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:76`, `scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:10`, `scripts/lib/raceResultSchema.js:25`, `scripts/maintenance/delete-phantom-races.js:74`, `scripts/maintenance/fix-opening-day-race-id-date.js:69`, `scripts/maintenance/fix-tsu-2025-12-02-date.js:42`
-- 読み手（110）: 
+- 読み手（109）: 
   - `api/_lib/snsClaimCheckReaders.js:316` rest(rest) [race_id, rank1]
   - `scripts/analysis/aggregate-racer-stats.js:81` select(helper:fetchAll)
   - `scripts/analysis/analogy-finder-md6/export-actual-course.js:20` select(helper:fetchAll)
@@ -1203,7 +1202,6 @@
   - `scripts/daily/update-outcome-distribution.js:60` select [?, is_cancelled, race_id, rank1, rank2, rank3]
   - `scripts/daily/update-outcome-frequencies.js:19` select [is_cancelled, payout_trio, race_id, race_status, rank1, rank2, rank3, result_at]
   - `scripts/daily/update-top-start-stats.js:185` select(helper:fetchAll)
-  - `scripts/daily/update-winning-technique-stats.js:172` select(helper:fetchAll)
   - `scripts/lib/dailyReconcileJob.js:97` select(helper:fetchAll)
   - `scripts/lib/inCautionHealth.js:142` select [race_id, rank1]
   - `scripts/lib/kfileSyncCourse.js:54` select [race_id, rank1]
@@ -2297,8 +2295,8 @@
 - 読み手（1）: 
   - `src/services/venueQueries.js:25` select [last_updated, period_days, period_from, period_to, race_count, total_races, venue_code, winning_technique]
 - 書き手（2）: 
-  - `scripts/daily/update-winning-technique-stats.js:211` delete
-  - `scripts/daily/update-winning-technique-stats.js:220` insert [?]
+  - `scripts/daily/update-winning-technique-stats.js:183` delete
+  - `scripts/daily/update-winning-technique-stats.js:192` insert [?]
 
 ### <a id="t-venues"></a>venues
 
@@ -2353,8 +2351,8 @@
   - `scripts/maintenance/verifyData/full-picture-scene2-b-7.js:32` rest(rest)
   - `src/services/venueQueries.js:255` select [*, boat_number, percentage, venue_code]
 - 書き手（2）: 
-  - `scripts/daily/update-winning-technique-stats.js:136` delete
-  - `scripts/daily/update-winning-technique-stats.js:146` insert [?]
+  - `scripts/daily/update-winning-technique-stats.js:135` delete
+  - `scripts/daily/update-winning-technique-stats.js:145` insert [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
 
 ## コードが使うのに写しに無い名前

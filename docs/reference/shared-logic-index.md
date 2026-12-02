@@ -551,6 +551,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/venueParameters.js` | 会場別パラメータ | getVolatilityThreshold, getVenueType, VENUE_1COURSE_WIN_RATE, VENUE_1COURSE_AVG, VENUE_VOLATILITY_THRESHOLD ほか2件 |
 | `scripts/lib/venueSummaryFacts.js` | 会場の常設の要約（V-22・V-46・V-47、src/data/venueSummaryStats.js）を作る分析の元の読み。race_facts・run_… | venueSummaryRacesFromFacts, fetchVenueSummaryRacesFromFacts |
 | `scripts/lib/venueTechniquePeriod.js` | 会場の決まり手を期間（直近90日・直近365日）ごとに数える（BOA-430 思考アシスト、ADR 0088、マイグレーション 134）。 | addDays, periodRange, sourceRanges, fromLiveRow, fromArchiveRow ほか6件 |
+| `scripts/lib/venueTechniquePeriodFacts.js` | 会場の決まり手の期間（venue_technique_period_stats、R-209）の元の読み。race_facts（ADR-0113）から、古い読み（… | liveRowsFromFacts, fetchVenueTechniquePeriodRowsFromFacts |
 | `scripts/lib/vercelIgnoreBuild.js` | Vercel の Ignored Build Step（vercel.json の ignoreCommand）の判定（BOA-908）。 | isSiteIrrelevant, shouldSkipBuild, IGNORED_DIRS, ALWAYS_BUILD |
 | `scripts/lib/verifyRegistryDefaults.js` | verify-registry.json に行の無い verify-*（scripts/maintenance/ 直下）を、既定で tier=ci の項目として… | headGuards, withDefaultEntries |
 | `scripts/lib/verifyRegistryOrder.js` | verify-registry.json の entries を script の名前の順に保つ（BOA-938）。 | registryOrderProblems, sortRegistryText |
@@ -746,4 +747,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 704 ファイル / export 3763 件。
+対象 705 ファイル / export 3765 件。
