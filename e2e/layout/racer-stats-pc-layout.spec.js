@@ -2,6 +2,7 @@
 // 1200px 以上: 成績・調子は 左に選手調子→全国勝率の推移→平均ST｜右に条件別、絞り込みの枠は 会場別｜枠番別＋決まり手。
 // 右の列は1つの入れ物で、枠番別と決まり手の間を空けない（会場の多い選手で約100px 空いた、ファン評価 P2）。
 // 1199px 以下は今の縦並びのまま
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
 const box = (page, selector) =>
@@ -49,7 +50,10 @@ async function openRacer(page) {
 
 test.describe("レイアウト: 選手ページの PC の並び（後半）", () => {
   test("1200px 以上は2列で、右の列に隙間が無く、横にはみ出さない", async ({ page }) => {
-    test.skip(page.viewportSize().width < 1200, "1200px 以上だけの並び");
+    test.skip(
+      page.viewportSize().width < 1200,
+      viewportSkipReason("1200px 以上だけの並び"),
+    );
     await openRacer(page);
 
     const chart = await box(page, "#racer-stats > .racer-stat-chart");
@@ -75,7 +79,10 @@ test.describe("レイアウト: 選手ページの PC の並び（後半）", ()
   });
 
   test("1199px 以下は今の縦並び（会場別→枠番別、勝率の推移→条件別）", async ({ page }) => {
-    test.skip(page.viewportSize().width >= 1200, "1199px 以下だけ");
+    test.skip(
+      page.viewportSize().width >= 1200,
+      viewportSkipReason("1199px 以下だけ"),
+    );
     await openRacer(page);
     const venue = await box(page, VENUE);
     const course = await box(page, COURSE);
