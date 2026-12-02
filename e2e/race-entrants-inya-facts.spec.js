@@ -12,7 +12,7 @@ const stubCounts = (page, rows) =>
     return route.fulfill({ json: rows(ids) });
   });
 
-test("札の付く選手の横に「前付け N走中n走」が出て、「?」は札の基準を1つだけ書く", async ({
+test("札の付く選手の横に「前付け N走中n走」が出て、見出しの「?」は札の基準を1つだけ書く", async ({
   page,
 }) => {
   await stubCounts(page, (ids) => [
@@ -32,15 +32,23 @@ test("札の付く選手の横に「前付け N走中n走」が出て、「?」�
   await expect(page.getByTestId("race-entrants-inya-facts-6")).toHaveText(
     "前付け 157走中120走",
   );
+  // 札と事実の間は 8px
+  const badgeBox = await page.getByTestId("race-entrants-inya-3").boundingBox();
+  const factsBox = await page.getByTestId("race-entrants-inya-facts-3").boundingBox();
+  expect(Math.round(factsBox.x - (badgeBox.x + badgeBox.width))).toBe(8);
   // 札の無い選手には事実を添えない
   await expect(entrants.locator(".race-entrants__inya-facts")).toHaveCount(2);
 
-  // 「?」は1つだけ（札の付く最初の選手の行）。基準の数字は frontTaking.js の定数から出す
-  const hints = entrants.locator(".term-hint__button");
+  // 欄の頭に小さな見出し「出走6艇」があり、「?」はその見出しに1つだけ。基準の数字は frontTaking.js の定数から出す
+  const head = page.locator(".race-entrants__head");
+  await expect(head).toContainText("出走6艇");
+  await expect(entrants.locator(".term-hint__button")).toHaveCount(0);
+  const hints = head.locator(".term-hint__button");
   await expect(hints).toHaveCount(1);
   await hints.click();
   const popover = page.locator(".term-hint__popover");
-  await expect(popover).toContainText("1号艇の走は入れない");
+  await expect(popover).toContainText("このレースより前の、2年以内");
+  await expect(popover).toContainText("1号艇の走は入れません");
   await expect(popover).toContainText("20走以上");
   await expect(popover).toContainText("30%以上");
   await expect(popover).not.toContainText("数え");
@@ -55,7 +63,8 @@ test("札の付く選手がいなければ事実も「?」も出さない", asyn
   });
   await expect(entrants.locator(".race-entrants__inya")).toHaveCount(0);
   await expect(entrants.locator(".race-entrants__inya-facts")).toHaveCount(0);
-  await expect(entrants.locator(".term-hint__button")).toHaveCount(0);
+  await expect(page.locator(".race-entrants__head")).toContainText("出走6艇");
+  await expect(page.locator(".race-entrants__head .term-hint__button")).toHaveCount(0);
 });
 
 for (const width of [375, 320]) {

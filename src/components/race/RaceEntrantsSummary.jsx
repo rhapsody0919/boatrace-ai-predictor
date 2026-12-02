@@ -58,12 +58,23 @@ export default function RaceEntrantsSummary({ players, raceId = null }) {
   const { t } = useTranslation();
   const rows = entrantRowsOf(players);
   const inyaIds = useInyaRacerIds(rows, raceId);
-  // 「?」は札の付く最初の1人の行に1つだけ（札の基準の説明。札が無ければ説明する物も無い）
-  const firstInyaNumber = rows.find((p) =>
-    inyaIds.has(`${raceId}:${p.racerId}`),
-  )?.number;
+  // 「?」は欄の見出しに1つだけ（札の基準の説明。札が付く選手がいなければ説明する物も無い）
+  const hasInya = rows.some((p) => inyaIds.has(`${raceId}:${p.racerId}`));
   if (rows.length === 0) return null;
   return (
+    <>
+      <div className="race-entrants__head">
+        <span className="race-entrants__title">{t("raceSummary.title")}</span>
+        {hasInya && (
+          <TermHintButton
+            termKey="frontTaking"
+            values={{
+              minRuns: FRONT_TAKING_MIN_RUNS,
+              minRate: FRONT_TAKING_MIN_RATE,
+            }}
+          />
+        )}
+      </div>
     <ul
       className="race-entrants"
       data-testid="race-entrants"
@@ -97,19 +108,11 @@ export default function RaceEntrantsSummary({ players, raceId = null }) {
               >
                 {t("frontTaking.facts", inyaIds.get(`${raceId}:${p.racerId}`))}
               </span>
-              {p.number === firstInyaNumber && (
-                <TermHintButton
-                  termKey="frontTaking"
-                  values={{
-                    minRuns: FRONT_TAKING_MIN_RUNS,
-                    minRate: FRONT_TAKING_MIN_RATE,
-                  }}
-                />
-              )}
             </>
           )}
         </li>
       ))}
     </ul>
+    </>
   );
 }

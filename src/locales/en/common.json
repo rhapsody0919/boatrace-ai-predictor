@@ -4168,7 +4168,7 @@
     "venueTendencyTopStart": "How often this boat number made the fastest start (top start)",
     "venueTendencyLosing": "When this boat number lost, which of the opponent's winning techniques it most often lost to",
     "venueTendencyExhibitionTop": "How often the boat with the fastest exhibition time went on to finish 1st",
-    "frontTaking": "\"Front-taking\" means entering a course inside the boat's own lane number. Only races run from lanes 2 to 6 in the past two years are included; lane 1 races are not. The \"Front-taker\" tag goes to racers with at least {{minRuns}} such races and a front-taking share of {{minRate}}% or more. It summarizes past races and does not show how the next race will be entered",
+    "frontTaking": "\"Front-taking\" means entering a course inside the boat's own lane number. Only races before this one, within the past two years, run from lanes 2 to 6 are included; lane 1 races are not. The \"Front-taker\" tag goes to racers with at least {{minRuns}} such races and a front-taking share of {{minRate}}% or more. It summarizes past races and does not show how the next race will be entered",
     "motorCondition": "Chart of each motor's recent condition at this venue (win rate trend)",
     "racerForm": "Chart of each racer's recent results trend (win rate going up or down)",
     "stDeviation": "Analysis of each racer's start timing variation and consistency",
