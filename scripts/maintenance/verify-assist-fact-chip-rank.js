@@ -6,25 +6,15 @@
  * 実行: node scripts/maintenance/verify-assist-fact-chip-rank.js
  */
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import zlib from "node:zlib";
-import { fileURLToPath } from "node:url";
 import {
   factChips,
   factDiffPoints,
   factsScope,
 } from "../../src/utils/assistSummary.js";
 import { ASSIST_COPY as C } from "../../src/data/thinkingAssistCopy.js";
+import { thinkingAssistFacts } from "../../e2e/thinking-assist-fixture.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const fx = JSON.parse(
-  zlib.gunzipSync(
-    fs.readFileSync(
-      path.join(here, "../../e2e/thinking-assist-fixture.json.gz"),
-    ),
-  ),
-);
+const fx = { facts: thinkingAssistFacts() };
 const today = fx.facts.today;
 // NC（全国）はぶれ幅が重ならない材料が多く、NCR（準優勝戦・件数が少ない）は全部重なる
 const scope = factsScope(fx.facts.facts, today, 1, null);

@@ -329,7 +329,8 @@ export const ASSIST_COPY = Object.freeze({
   factValue: (p, n, base, target = 1) => `${n.toLocaleString("ja-JP")}件中 ${target === 1 ? "" : `${TARGET_LABEL[target]} `}${p}%（全体 ${base}%）`,
   // 率と全体の差（ポイント。公開している値どうしの差で、丸めた率からは引かない）
   factDiff: (pt) => `差 ${pt >= 0.05 ? "+" : pt <= -0.05 ? "−" : ""}${Math.abs(pt).toFixed(1)}ポイント`,
-  factMore: "詳しく ›",
+  // 全貌動画（sns-video-studio の scene6）が使う旧の札の文。画面の札は factValue
+  factHit: (word, p, n, base, target = 1) => `▲6艇で一番${word}とき ${TARGET_LABEL[target]} ${p}%・${n.toLocaleString("ja-JP")}件（全体 ${base}%）`,
   factNoToday: "今日の値なし",
   // 差の大きさ（v16 の judgeGap の level）。札では「詳しく ›」に替え、押した先のセオリーカード（TC-F）の判定に出す
   factLevel: Object.freeze({

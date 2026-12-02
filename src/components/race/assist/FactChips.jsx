@@ -59,7 +59,7 @@ export default function FactChips({ chips, base, round, boat, target = 1 }) {
               )
             )}
             {c.level !== "none" && (
-              <span className="ta-chip-level">{C.factMore}</span>
+              <span className="ta-chip-level">詳しく ›</span>
             )}
           </TheoryButton>
         );
