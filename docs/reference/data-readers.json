@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3244,
-    "filesWithAccess": 342,
+    "sourceFiles": 3247,
+    "filesWithAccess": 343,
     "tableReaders": 994,
     "tableWriters": 208,
-    "rpcCallers": 59,
+    "rpcCallers": 60,
     "nameMentions": 290,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 21,
+    "notInSnapshot": 22,
     "unresolved": 38,
     "parseErrors": 0,
     "uncoveredFiles": 58
@@ -19067,6 +19067,7 @@
         "pcexpect",
         "pit_reports",
         "point_rank",
+        "popularity_finish_distribution",
         "pseudo",
         "race_facts_main",
         "race_info",
@@ -19635,6 +19636,7 @@
         "pcexpect",
         "pit_reports",
         "point_rank",
+        "popularity_finish_distribution",
         "pseudo",
         "race_facts_main",
         "race_info",
@@ -29820,6 +29822,28 @@
       }
     },
     {
+      "job": "popularity_finish_distribution",
+      "entry": "api/cron/popularity-finish-distribution.js",
+      "reachableFiles": 26,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "pseudo",
       "entry": "api/cron/scrape-pseudo.js",
       "reachableFiles": 22,
@@ -30505,6 +30529,13 @@
       "refs": [
         "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:189",
         "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:208"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "compute_popularity_finish_distribution",
+      "refs": [
+        "scripts/lib/popularityFinishDistributionJob.js:103"
       ]
     },
     {
