@@ -4225,19 +4225,19 @@
   "termMeanings": {
     "oriLap": {
       "title": "What is Full lap?",
-      "text": "The time for one lap of the exhibition run (the pre-race trial run), measured by the venue itself"
+      "text": "The time for one lap of the exhibition run (the pre-race trial run), as published by the venue (some venues do not publish it)"
     },
     "oriHalfLap": {
       "title": "What is Half lap?",
-      "text": "The time for half a lap of the exhibition run, measured by the venue itself"
+      "text": "The time for half a lap of the exhibition run, as published by the venue"
     },
     "oriTurn": {
       "title": "What is Turn speed?",
-      "text": "The time through the turn section of the exhibition run, measured by the venue itself (the section differs by venue)"
+      "text": "The time through the turn section of the exhibition run, as published by the venue (the section differs by venue)"
     },
     "oriStraight": {
       "title": "What is Straight?",
-      "text": "The time over the straight section of the exhibition run, measured by the venue itself (the section differs by venue)"
+      "text": "The time over the straight section of the exhibition run, as published by the venue (the section differs by venue)"
     },
     "tilt": {
       "title": "What is Tilt?",
@@ -4245,7 +4245,7 @@
     },
     "adjustmentWeight": {
       "title": "What is Adjustment weight?",
-      "text": "Weight carried on the boat to make up for body weight below the minimum (men 52kg, women 47kg)"
+      "text": "Weight added to the boat to make up the shortfall when the racer's body weight is below the minimum (men 52kg, women 47kg)"
     },
     "todayWeight": {
       "title": "What is Today's weight?",
