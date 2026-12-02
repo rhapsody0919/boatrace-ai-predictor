@@ -12,17 +12,21 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
   await page.route(/\/rest\/v1\/venue_motor_start_dates\?/, (route) =>
     route.fulfill({ json: [{ start_date: "2026-09-30" }] }),
   );
-  // 会場公式の成績の走数を、取得順に 215・2・3・1 … と決める（境目の 2 と 3 を含む）
-  const counts = [215, 2, 3, 1, 80, 20];
+  // 取得は1艇ごと（.eq("motor_number", …).limit(1)）で応答は毎回1行。艇ごとに違う走数を、URL の motor_number で引き当てる
+  // 上限は2走。上限ちょうど（2）・上限＋1（3）・ずっと多い（215・20）・少ない（1）を含める
+  const counts = [2, 3, 215, 1, 2, 20];
+  const countOf = new Map();
   await page.route("**/rest/v1/venue_motor_stats*", async (route) => {
+    const motor = new URL(route.request().url()).searchParams.get("motor_number");
+    if (!countOf.has(motor)) countOf.set(motor, counts[countOf.size % counts.length]);
     const response = await fetchRecorded(route);
     const body = await response.json();
     const rows = Array.isArray(body) ? body : body ? [body] : [];
-    rows.forEach((row, i) => {
-      if (row.race_count === undefined) return;
-      row.race_count = counts[i % counts.length];
-      row.first_place_count = 10;
-    });
+    for (const row of rows) {
+      if (row.race_count === undefined) continue;
+      row.race_count = countOf.get(motor);
+      row.first_place_count = 1;
+    }
     const headers = { ...response.headers() };
     delete headers["content-length"];
     delete headers["content-encoding"];
@@ -39,12 +43,19 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
     }),
   );
   const shown = cells.filter((c) => c.n !== null);
-  expect(shown.length).toBeGreaterThan(0);
+  expect(shown.length).toBeGreaterThanOrEqual(5);
+  const byRuns = new Map();
   for (const c of shown) {
     const runs = Number(c.n.replace(/[^\d]/g, ""));
     expect(c.pre, `${c.n}`).toBe(runs > 2 ? "入れ替え前を含む" : null);
+    byRuns.set(runs, c.pre);
   }
-  expect(shown.some((c) => c.pre !== null)).toBe(true);
+  // 印のある艇・無い艇の両方が、境目（2 と 3）を含めて同じ画面に出ている
+  expect(byRuns.has(2) && byRuns.has(1)).toBe(true);
+  expect(byRuns.get(2)).toBeNull();
+  expect(byRuns.get(3)).toBe("入れ替え前を含む");
+  expect(byRuns.get(215)).toBe("入れ替え前を含む");
+  expect(byRuns.get(1)).toBeNull();
 });
 
 test("使用開始日が無い会場では「入れ替え前を含む」を出さない", async ({ page }) => {
