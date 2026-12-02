@@ -14,6 +14,12 @@
  * 288〜366pxと半分見える位置に来る（実測、可視334px）。半分見えているタブ自体が
  * 「右に続く」の手がかりになる（フェードや「›」より強い）。
  *
+ * 2026-12 の導線の直し（オーナー 12/1、visual-designer の案）で、タブを2段で全部見せる形にし、並びを
+ * 「1日の流れ」の順に変えた: 朝から見られる物（基本情報・今節・枠別情報・モーター）→ 類似レース（龍神ソナー）と
+ * イン崩れ注意度 → 展示の後（直前情報）→ 締切の前（オッズ）→ 確定の後（結果）。イン崩れ注意度は朝に出走表の
+ * 全国勝率から出し、展示の値を使わない（scripts/lib/inCaution.js）ので、直前情報の前に置く。
+ * 上の 390px の可視数の話は1段の横並びだった頃のもの。
+ *
  * タブの統合（枠別情報＋モータ情報など）はしない。8→6にしても334pxに
  * 入るのは4つのままで、可視数が1つも増えないのに、統合後のタブが縦に
  * 長くなる（タブを跨ぐのは1タップだが、縦スクロールは何回もスワイプする）。
@@ -221,6 +227,7 @@ function deepDiveTabs(c) {
 }
 
 export function buildMainTabs(c) {
+  const [waku, motor, oddsList] = deepDiveTabs(c);
   return [
     {
       id: "basic",
@@ -235,11 +242,13 @@ export function buildMainTabs(c) {
         />
       ),
     },
+    meetTab(c),
+    waku,
+    motor,
     ...sonarTabs(c),
     aiPredictionTab(c),
-    meetTab(c),
     beforeInfoTab(c),
-    ...deepDiveTabs(c),
+    oddsList,
     // 結果タブは oddsList の後ろ（末尾）
     ...resultTabs(c),
   ];
