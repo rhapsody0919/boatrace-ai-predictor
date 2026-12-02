@@ -47,7 +47,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               : "analysis.motor.officialRate2Header",
           )}
           {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
-          <TermHintButton termKey="motorOfficialRate2Gap" />
+          <TermHintButton termKey={showFirstPlaceRate ? "motorOfficialRate2GapFirstRate" : "motorOfficialRate2Gap"} />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
@@ -72,7 +72,8 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         )}
         {/* 1着率の値は会場公式サイトの集計（venue_motor_stats）。行に集計の始まりの日（stats_period_start）があるとき
             （全艇で同じ日）だけ日付を書く。「入れ替え後」とは、使用開始日と突き合わせた確かめが無いので言わない。
-            日付が無いときは「?」で、期間は会場の集計により入れ替え前の走を含みうると断る
+            期間の断り（会場の集計により入れ替え前の走を含みうる）は、1着率の列があるとき表の既存の「?」（2連率の見出し）の文に足す
+            （見出しの「?」は表に1つ、e2e/motor-rate-tiers.spec.js が決めている）
             （#4066 ファン評価 P2、オーナー決定 2026-12-02） */}
         {showFirstPlaceRate && (
           <th>
@@ -84,9 +85,6 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
                   })
                 : t("analysis.motor.firstPlaceRateSource")}
             </span>
-            {!firstPlaceStatsStart && (
-              <TermHintButton termKey="motorFirstRatePeriod" />
-            )}
           </th>
         )}
         <th>{t("analysis.motor.powerIndexHeader")}</th>
