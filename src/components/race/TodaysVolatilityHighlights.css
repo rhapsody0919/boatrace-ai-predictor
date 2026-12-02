@@ -171,3 +171,12 @@
 .volatility-highlights__today-link + .volatility-highlights__accuracy-link {
   margin-top: 0;
 }
+
+/* 列の見出しの横の「締切前の N レース中」（何件のうちの上位かを出す。取りまとめの判断 2026-12-02） */
+.volatility-highlights__pool-count {
+  margin-left: 0.4em;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}

@@ -110,10 +110,25 @@ function flattenRaces(venuesData, nowHHMM) {
 
 // 列が空でも見出しと「該当なし」を出す。列ごと消すと、崩れ注意のレースが無いのか読み込めていないのかが
 // 分からず、1440px では残った列が全幅に伸びた（PR #1248 ファン評価2周目）
-function HighlightList({ title, races, emptyText, t, onRaceClick = null }) {
+function HighlightList({
+  title,
+  races,
+  emptyText,
+  t,
+  onRaceClick = null,
+  countLabel = null,
+}) {
   return (
     <div className="volatility-highlights__column">
-      <h3 className="volatility-highlights__column-title">{title}</h3>
+      <h3 className="volatility-highlights__column-title">
+        {title}
+        {/* 何件のうちの上位か（母数を出す。取りまとめの判断 2026-12-02） */}
+        {countLabel && races.length > 0 && (
+          <span className="volatility-highlights__pool-count">
+            {countLabel}
+          </span>
+        )}
+      </h3>
       {races.length === 0 ? (
         <p className="volatility-highlights__empty">{emptyText}</p>
       ) : (
@@ -248,6 +263,8 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
     low: lowRaces,
     allClosed,
     poolSize,
+    highTotal,
+    lowTotal,
   } = pickVolatilityHighlights(
     flattenInCautionRaces(venuesData, nowHHMM),
     IN_CAUTION_HOME_COUNT,
@@ -289,6 +306,9 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
           emptyText={t(`inCaution.home.highEmpty${emptyKey}`)}
           t={t}
           onRaceClick={onRaceClick}
+          countLabel={t(`inCaution.home.poolCount${emptyKey}`, {
+            count: highTotal,
+          })}
         />
         <HighlightList
           title={t("inCaution.home.lowTitle")}
@@ -296,6 +316,9 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
           emptyText={t(`inCaution.home.lowEmpty${emptyKey}`)}
           t={t}
           onRaceClick={onRaceClick}
+          countLabel={t(`inCaution.home.poolCount${emptyKey}`, {
+            count: lowTotal,
+          })}
         />
       </div>
       {/* i18n-allow-start: ja のときだけ出す導線（遷移先の /today が ja 専用） */}

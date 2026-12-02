@@ -4427,6 +4427,8 @@
       "title": "Today's Lane-1 upset caution level",
       "highTitle": "Highest share of Boat 1 failing to win (upset-prone)",
       "lowTitle": "Lowest (stable)",
+      "poolCountOpen": "of {{count}} upcoming",
+      "poolCountClosed": "of {{count}}",
       "highEmptyOpen": "No upcoming races are upset-prone (55% or more).",
       "lowEmptyOpen": "No upcoming races are stable (under 35%).",
       "highEmptyClosed": "No races were upset-prone (55% or more) today.",
