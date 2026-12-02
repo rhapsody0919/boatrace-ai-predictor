@@ -4,7 +4,10 @@
 import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
-const DEFAULT = ["締切が近いレース", "今日のイン崩れ注意度", "お気に入り選手の出走", "勝率の変化"];
+// 既定の6つ（オーナー 2026-12-02、spec §2）
+const DEFAULT = ["締切が近いレース", "今日のイン崩れ注意度", "今日の SG・G1", "お気に入り選手の出走", "勝率の変化", "今日の開催"];
+const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.favoriteRuns", "my.formRanking", "my.venuesToday"];
+const swap01 = (a) => [a[1], a[0], ...a.slice(2)];
 const names = (page) => page.locator(".my-part__title h2").allTextContents();
 const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
 const grip = (page, name) => part(page, name).locator(".my-part__grip");
@@ -30,9 +33,9 @@ test("PC: ⠿ をつかんで落とすと並びが替わり、保存される", 
   await page.mouse.up();
   // 落とした後に掴んだ状態が解け、保存に並びが入る（見かけの並びだけ替わって保存されない不具合を落とす）
   await expect(page.locator(".my-dashboard--dragging")).toHaveCount(0);
-  expect(await names(page)).toEqual([DEFAULT[1], DEFAULT[2], DEFAULT[0], DEFAULT[3]]);
+  expect(await names(page)).toEqual([DEFAULT[1], DEFAULT[2], DEFAULT[0], ...DEFAULT.slice(3)]);
   await expect.poll(() => page.evaluate((k) => JSON.parse(localStorage.getItem(k))?.items.map((it) => it.card), KEY))
-    .toEqual(["my.todayInCaution", "my.favoriteRuns", "my.upcomingDeadline", "my.formRanking"]);
+    .toEqual([DEFAULT_CARDS[1], DEFAULT_CARDS[2], DEFAULT_CARDS[0], ...DEFAULT_CARDS.slice(3)]);
 });
 
 test("キーボード: ⠿ で Space を押して掴み、矢印で動かす", async ({ page }) => {
@@ -40,16 +43,16 @@ test("キーボード: ⠿ で Space を押して掴み、矢印で動かす", a
   await grip(page, DEFAULT[1]).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowUp");
-  expect(await names(page)).toEqual([DEFAULT[1], DEFAULT[0], DEFAULT[2], DEFAULT[3]]);
+  expect(await names(page)).toEqual(swap01(DEFAULT));
   await expect(grip(page, DEFAULT[1])).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowDown");
-  expect(await names(page)).toEqual([DEFAULT[0], DEFAULT[2], DEFAULT[1], DEFAULT[3]]);
+  expect(await names(page)).toEqual([DEFAULT[0], DEFAULT[2], DEFAULT[1], ...DEFAULT.slice(3)]);
 });
 
 test("壊れた保存では ⠿ を出さない", async ({ page }) => {
   await open(page, "{");
-  await expect(page.locator(".my-part")).toHaveCount(4);
+  await expect(page.locator(".my-part")).toHaveCount(DEFAULT.length);
   await expect(page.locator(".my-part__grip")).toHaveCount(0);
 });
 
@@ -78,8 +81,8 @@ test.describe("スマホの幅", () => {
     await touch(g, "pointermove", to.x + 10, to.y + 5);
     await touch(g, "pointerup", to.x + 10, to.y + 5);
     await expect(page.locator(".my-dashboard--dragging")).toHaveCount(0);
-    expect(await names(page)).toEqual([DEFAULT[3], DEFAULT[0], DEFAULT[1], DEFAULT[2]]);
-    await expect.poll(() => page.evaluate((k) => JSON.parse(localStorage.getItem(k))?.items[0].card, KEY)).toBe("my.formRanking");
+    expect(await names(page)).toEqual([DEFAULT[3], ...DEFAULT.slice(0, 3), ...DEFAULT.slice(4)]);
+    await expect.poll(() => page.evaluate((k) => JSON.parse(localStorage.getItem(k))?.items[0].card, KEY)).toBe(DEFAULT_CARDS[3]);
   });
 
   test("長押しの間に動かす（スクロール）と掴まない", async ({ page }) => {

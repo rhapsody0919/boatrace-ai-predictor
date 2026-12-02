@@ -24,9 +24,11 @@ export const MY_PARTS = Object.freeze({
   "race.pins": Object.freeze({ subject: "races", judgement: false }),
 });
 
-/** 保存が無い・壊れた・新しい版の人の既定（spec §2。☆の要らない部品を上に） */
+/** 保存が無い・壊れた・新しい版の人の既定の6つ（spec §2、オーナー 2026-12-02。☆の要らない部品を上に・縦に長い今日の開催は末） */
 export const MY_DEFAULT_ITEMS = Object.freeze(
-  ["my.upcomingDeadline", "my.todayInCaution", "my.favoriteRuns", "my.formRanking"].map((card) =>
+  [
+    "my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.favoriteRuns", "my.formRanking", "my.venuesToday",
+  ].map((card) =>
     Object.freeze({ card }),
   ),
 );
