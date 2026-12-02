@@ -4327,11 +4327,11 @@
     },
     "gradeFl": {
       "title": "What are Class, F and L?",
-      "text": "Class is the racer's grade (A1, A2, B1, B2 from the top). F is a false start (before the big clock hits 0), L a late start (more than 1 second after 0)"
+      "text": "Class is the racer's grade (A1, A2, B1, B2 from the top). F crosses the start line before 0 seconds, L more than 1 second after 0"
     },
     "stStable": {
       "title": "What is Consistent?",
-      "text": "The share of starts within 0.05 seconds of the fastest boat in the race"
+      "text": "The share of starts within 0.05 seconds of the fastest starter in the race (boats with F excluded)"
     },
     "stBreakout": {
       "title": "What is Break?",
@@ -4339,7 +4339,7 @@
     },
     "stLate": {
       "title": "What is Slow?",
-      "text": "The share of starts 0.1 seconds or more behind the fastest boat in the race. Not the official late start (L)"
+      "text": "The share of starts 0.1 seconds or more behind the fastest starter in the race (boats with F excluded). A different count from the official late starts (L)"
     }
   },
   "weatherInEscape": {
