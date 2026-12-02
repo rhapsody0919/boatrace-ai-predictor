@@ -1,19 +1,14 @@
 #!/usr/bin/env node
 /**
- * ボット向けの会場ページ（/venue/N）の最下部に、人の画面と同じ「ボートレース{会場}の出走表・結果・データ」の節が ja だけ出ることを見る（2026-12-02）。
+ * ボット向けの会場ページ（/venue/N）の最下部の「ボートレース{会場}の出走表・結果・データ」の節の HTML が、人の画面と同じ文で、ja 以外では空になることを見る（2026-12-02）。
  *
- * 崩れると、bingbot・AI クローラーに会場名の語「ボートレース{会場}」の本文が届かないか、言語版に ja の文が混ざる。
- * 製品の t（api/_lib/botPage.js の getJaT・getLocaleT）・buildVenueModel・renderVenueHtml・venueLeadOf を呼ぶだけ。
- * ネットワークにも DB にもファイルの読み出しにも依らない。レースはフィクスチャ（JSON の import）（scripts/lib/__fixtures__/races-today）を使う。
+ * 崩れると、bingbot・AI クローラーに会場名の語「ボートレース{会場}」の本文が届かないか、言語版に ja の文が混ざるか、
+ * ボット向けの本文に「着順」「払戻」等の結果の字が入る（verify-bot-page-function の決まり）。
+ * 節の HTML の関数と文の関数を呼ぶだけ。ネットワーク・DB・ファイルの読み出しに依らない。
+ * 節を会場ページのどこに差すか（レースの一覧の後）は botPageRender.js の renderVenueHtml の並びで、本番の照合が見る。
  */
-import { getJaT, getLocaleT } from "../../api/_lib/botPage.js";
-import { renderVenueHtml } from "../../api/_lib/botPageRender.js";
-import { escapeHtml } from "../../api/_lib/botPageHtml.js";
-import { buildVenueModel } from "../../src/utils/botPageModel.js";
+import { venueLeadHtml } from "../../api/_lib/botVenueLeadHtml.js";
 import { venueLeadOf } from "../../src/pure/venueLead.js";
-import FIXTURE from "../lib/__fixtures__/races-today/races-today-2026-10-11.json" with { type: "json" };
-
-const fresh = () => structuredClone(FIXTURE);
 
 const failures = [];
 let checked = 0;
@@ -22,41 +17,43 @@ function check(label, ok, detail) {
   if (!ok) failures.push(`${label}: ${detail}`);
 }
 
-const ja = await getJaT();
-for (const venueCode of [1, 2, 12, 24]) {
-  const venueName = ja(`venues.${venueCode}`);
+// 呼び手（botPageHtml.js の escapeHtml）と同じ置き換え
+const esc = (v) =>
+  String(v)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+
+for (const venueName of ["桐生", "戸田", "住之江", "大村"]) {
   const lead = venueLeadOf(venueName);
-  const html = renderVenueHtml(
-    buildVenueModel(fresh(), venueCode, { t: ja, lang: "ja", today: "2026-10-11" }),
-    ja("raceCard.view"),
-  );
-  const body = html.split("<body>")[1] ?? "";
-  const section = `<section>\n<h2>${escapeHtml(lead.title)}</h2>\n<p>${escapeHtml(lead.text)}</p>\n</section>`;
-  check(`ja ${venueName}: 節がある`, body.includes(section), "節が見つからない");
+  check(`${venueName}: 見出し`, lead.title === `ボートレース${venueName}の出走表・結果・データ`, lead.title);
   check(
-    `ja ${venueName}: 節は h1 とレースの一覧より後`,
-    body.indexOf(section) > body.indexOf("<h1>") &&
-      (!body.includes("</ol>") || body.indexOf(section) > body.indexOf("</ol>")),
-    "置き場が人の画面（最下部）と違う",
+    `${venueName}: 本文の頭`,
+    lead.text.startsWith(`ボートレース${venueName}の開催日には、その日の出走表と締切時刻、`),
+    lead.text,
   );
-  check(
-    `ja ${venueName}: 見出しに会場名の語`,
-    lead.title === `ボートレース${venueName}の出走表・結果・データ`,
-    lead.title,
-  );
-  for (const word of ["予想", "競艇", "数え"]) {
-    check(`ja ${venueName}: 節に「${word}」が無い`, !(lead.title + lead.text).includes(word), lead.text);
+  check(`${venueName}: 本文に直近1年のコース別の1着率と決まり手`, lead.text.includes("直近1年のコース別の1着率と決まり手"), lead.text);
+  for (const word of ["予想", "競艇", "数え", "着順", "払戻", "オッズ"]) {
+    check(`${venueName}: 「${word}」が無い`, !(lead.title + lead.text).includes(word), lead.text);
   }
+  check(
+    `${venueName}: 節の HTML`,
+    venueLeadHtml(lead, esc) === `<section>\n<h2>${lead.title}</h2>\n<p>${lead.text}</p>\n</section>`,
+    venueLeadHtml(lead, esc),
+  );
 }
 
-for (const lang of ["en", "ko", "zh-TW"]) {
-  const tl = await getLocaleT(lang);
-  const html = renderVenueHtml(
-    buildVenueModel(fresh(), 1, { t: tl, lang, today: "2026-10-11" }),
-    tl("raceCard.view"),
-  );
-  check(`${lang}: 節を出さない`, !html.includes("の出走表・結果・データ"), "言語版に ja の節がある");
-}
+// エスケープは呼び手の関数を全ての文に通す
+check(
+  "全ての文をエスケープする",
+  venueLeadHtml({ title: "a<b", text: "c&d" }, esc) === "<section>\n<h2>a&lt;b</h2>\n<p>c&amp;d</p>\n</section>",
+  venueLeadHtml({ title: "a<b", text: "c&d" }, esc),
+);
+
+// ja 以外（モデルの lead が null）は何も出さない
+check("ja 以外は空", venueLeadHtml(null, esc) === "", "空でない");
 
 if (failures.length > 0) {
   console.error(`✗ verify-bot-venue-lead: ${failures.length}/${checked} 件が失敗`);
