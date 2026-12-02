@@ -242,7 +242,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
       onPointerLeave={() => !pick?.pinned && setPick(null)}
     >
       {mid && (
-        <p className="racer-official-note" data-testid="rps-mid-value" style={{ margin: "0 0 2px" }}>
+        <p className="rps-mid-value" data-testid="rps-mid-value" style={{ margin: "0 0 2px", fontSize: "var(--font-size-xs)", color: "var(--text-secondary)" }}>
           {`集計中（${mid.from}）: ${metric.name} ${metric.fmt(mid.values[metric.key])}（${mid.starts}走中）`}
         </p>
       )}
