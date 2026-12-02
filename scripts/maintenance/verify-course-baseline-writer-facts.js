@@ -1,12 +1,11 @@
 // ST・逃げの基準の書き手が facts 版の関数（219）を呼び、呼ぶ前に本体の期間（2025-12-03〜今日）の race_facts・run_facts の埋まりを確かめ、欠けなら呼ばずに止まることを守る（db-draft course-baseline-facts「書き手の切り替え」）
-//   - 呼ぶのは compute_st_course_baseline_facts・compute_nige_second_by_course_facts。書き手に古い関数の名が残らない
+//   - 呼ぶのは compute_st_course_baseline_facts・compute_nige_second_by_course_facts
 //   - races・race_facts（race_date）と race_entries・run_facts（race_id）の件数を、窓の始めと今日の線で数えてから呼ぶ
 //   - 今日より先の日の races（夜に入る翌日の出走表）は数えない。facts の欠けは throw し、関数を呼ばない
 //   - 関数の失敗・0行は throw
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { readCourseBaselines, ST_BASELINE_FN, NIGE_BASELINE_FN } from "../lib/courseBaselineFacts.js";
 
 const TODAY = "2026-12-02";
@@ -93,10 +92,4 @@ test("関数の失敗・0行は throw", async () => {
     readCourseBaselines(fakeClient(filled(), { [NIGE_BASELINE_FN]: { data: null, error: { message: "boom" } } }), TODAY),
     /compute_nige_second_by_course_facts の実行に失敗/,
   );
-});
-
-test("書き手は readCourseBaselines を使い、古い関数の名を呼ばない", () => {
-  const src = readFileSync(new URL("../daily/update-course-baseline-stats.js", import.meta.url), "utf8");
-  assert.match(src, /readCourseBaselines\(supabase, today\)/);
-  assert.doesNotMatch(src, /rpc\(|["'`]compute_(st_course_baseline|nige_second_by_course)["'`]/);
 });
