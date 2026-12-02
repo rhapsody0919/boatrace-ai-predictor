@@ -35,9 +35,19 @@
 }
 
 .ai-copy-banner__badge {
+  padding: 2px 8px;
+  border: 1px solid var(--color-primary-alpha-30);
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.ai-copy-banner__label--divided {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-primary-alpha-30);
 }
 
 .ai-copy-banner__usage,
@@ -133,8 +143,4 @@
   cursor: pointer;
   color: var(--aicb-link);
   font-size: var(--font-size-sm);
-}
-
-.ai-copy-btn-chip::before {
-  content: "⧉ " / "";
 }

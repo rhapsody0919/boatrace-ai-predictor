@@ -3018,8 +3018,8 @@
     "scopeTable": "Entry data only",
     "scopeRyujin": "With Ryujin aggregates",
     "questionHeading": "Question",
-    "chipHeading": "Copy with this question",
-    "exhibitionBeforeNote": "The exhibition rows are empty because the exhibition has not happened yet. Copy again after it is out to include them"
+    "chipHeading": "Copy with this question instead of the type",
+    "exhibitionBeforeNote": "The exhibition rows are empty because the exhibition has not happened yet. Reopen the page after it is out and copy again to include them"
   },
   "review": {
     "finishPosition": "P{{position}}",

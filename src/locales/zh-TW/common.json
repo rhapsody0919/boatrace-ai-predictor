@@ -3012,8 +3012,8 @@
     "scopeTable": "僅出賽表數據",
     "scopeRyujin": "連同龍神統計",
     "questionHeading": "問題",
-    "chipHeading": "用這個問題複製",
-    "exhibitionBeforeNote": "展示前，展示的欄位是空的。展示公布後再複製一次就會填入"
+    "chipHeading": "取代類型，用這個問題複製",
+    "exhibitionBeforeNote": "展示前，展示的欄位是空的。展示公布後重新開啟頁面再複製，就會填入"
   },
   "review": {
     "finishPosition": "第{{position}}名",

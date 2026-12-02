@@ -36,7 +36,7 @@ test.describe("AI用にコピー: 帯の見た目", () => {
     await openRace(page);
     const badge = page.locator(".ai-copy-banner__badge");
     const label = (await badge.textContent()).trim();
-    expect(["展示前", "展示を反映"]).toContain(label);
+    expect(["展示前", "展示反映済み"]).toContain(label);
     await toggle(page).click();
     const note = page.getByText("展示の前なので展示の行は空です。展示が出た後にコピーし直すと入ります");
     await expect(note).toHaveCount(label === "展示前" ? 1 : 0);

@@ -47,6 +47,9 @@ export default function AiCopyBannerSettings({
     { value: AI_COPY_SCOPE.TABLE, label: t("aiCopy.scopeTable") },
     { value: AI_COPY_SCOPE.RYUJIN, label: t("aiCopy.scopeRyujin") },
   ];
+  // 承認の画像の並び（1号艇 → 1マーク → 一番気になる）。キーの番号の順とは違う
+  const [k1, k2, k3] = aiCopyFollowUpKeys();
+  const exampleKeys = [k1, k3, k2];
   const questions = getAiCopyPromptOptions(t).map((o) => ({ value: o.type, label: o.label }));
 
   return (
@@ -60,9 +63,9 @@ export default function AiCopyBannerSettings({
         value={promptType}
         onChange={onPromptTypeChange}
       />
-      <p className="ai-copy-banner__label">{t("aiCopy.chipHeading")}</p>
+      <p className="ai-copy-banner__label ai-copy-banner__label--divided">{t("aiCopy.chipHeading")}</p>
       <div className="ai-copy-banner__chips">
-        {aiCopyFollowUpKeys().map((key) => (
+        {exampleKeys.map((key) => (
           <AiCopyButton
             key={key}
             variant="chip"
