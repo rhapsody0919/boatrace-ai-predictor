@@ -141,3 +141,26 @@
     margin-bottom: var(--spacing-1);
   }
 }
+
+/* 最下部の「ボートレース{会場}の出走表・結果・データ」の節（2026-12-02）。攻略記事の節と同じカードの見た目 */
+.venue-lead {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+}
+
+.venue-lead h2 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  margin: 0 0 var(--spacing-2) 0;
+}
+
+.venue-lead p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.7;
+}

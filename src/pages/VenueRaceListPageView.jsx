@@ -3,7 +3,9 @@
  * 出走表の後に直近1年のコース別の節、要約2行の直下にその節へのリンクを置く（BOA-1687）。
  * コース別の節の直後に、その会場の場別攻略の記事（最大3本、ja だけ）を置く（BOA-1692）。
  * 節の帯は会場カードの頭（次のレースの直前の塊）に置く（2026-12-01）。
+ * 本日の ja だけ、最下部に会場名の語を受ける短い節（2026-12-02、コアアップデートからの回復の手2、VenueLead）。
  */
+import { useTranslation } from "react-i18next";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
 import VenueMeetBanner from "../components/venue/VenueMeetBanner";
@@ -16,6 +18,7 @@ import {
   VenueCourseSection,
   VenueSummaryWithLink,
 } from "./VenueRaceListPageParts";
+import { venueLeadOf } from "../pure/venueLead";
 
 // SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189）。会場カードの頭に置き、
 // 次のレースの直前の塊（自動スクロールの着地点）に一緒に入れる。一覧の頭に置くと、着いたときに上へ隠れていた
@@ -36,6 +39,20 @@ function MeetBannerAndCards({ showBanner, venueCode, date, venueRaces, showCards
         showCardsInGrid={showCardsInGrid}
       />
     </>
+  );
+}
+
+// 最下部の「ボートレース{会場}の出走表・結果・データ」の節。最初の画面と次のレースへの自動スクロールに当てない置き場。
+// 文は src/pure/venueLead.js（ボット向けと共有）
+function VenueLead({ venueName, isToday, loading }) {
+  const { i18n } = useTranslation();
+  if (!isToday || loading || i18n.language !== "ja") return null;
+  const lead = venueLeadOf(venueName);
+  return (
+    <section className="venue-lead" data-testid="venue-lead" aria-labelledby="venue-lead-title">
+      <h2 id="venue-lead-title">{lead.title}</h2>
+      <p>{lead.text}</p>
+    </section>
   );
 }
 
@@ -130,6 +147,7 @@ export default function VenueRaceListView({
           {!loading && <VenueCourseSection venueCode={venueCode} />}
           {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
           {!loading && <VenueGuideArticles venueCode={venueCode} />}
+          <VenueLead {...{ venueName, isToday, loading }} />
         </div>
       </div>
     </>
