@@ -3,6 +3,7 @@
  * 材料は朝の生成が morning_digest_days.notes.inCaution に写した当日の全レースの注意度（ADR-0070 の 2026-11-30 の追記）。
  * 段は保存した level をそのまま使い、画面で閾値をかけ直さない。読み方・期間・比べる相手は「?」に畳む（indicator-parts plan §14）。
  */
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
@@ -142,8 +143,26 @@ function readNotes(day) {
   }
 }
 
+const ANCHOR = "in-caution";
+
+// トップの「崩れやすい・堅めの全レースを見る」（/today#in-caution）で来たときは、欄が出たら1回だけ欄の頭まで下げる。
+// 欄はデータの後に出るので、ブラウザのアンカーの移動は効かない。sticky のヘッダーに隠れない位置にする（ファン評価 #4013）
+function useAnchorScroll(shown) {
+  const ref = useRef(null);
+  const done = useRef(false);
+  useEffect(() => {
+    if (!shown || done.current || window.location.hash !== `#${ANCHOR}`) return;
+    done.current = true;
+    const header = document.querySelector(".app-header")?.getBoundingClientRect().height ?? 0;
+    const top = ref.current?.getBoundingClientRect().top;
+    if (top != null) window.scrollTo({ top: top + window.scrollY - header - 8 });
+  }, [shown]);
+  return ref;
+}
+
 export default function TodayInCaution({ day }) {
   const { ic, failed } = readNotes(day);
+  const ref = useAnchorScroll(Boolean(ic && ic.counted > 0));
   if (failed)
     return <InlineFetchError message="本日のイン崩れ注意度を読み込めませんでした" />;
   // 過去日（キーが無い・版が違う）と、注意度が1件も無い日（生成が予測より先に走った日）は欄を出さない
@@ -158,7 +177,7 @@ export default function TodayInCaution({ day }) {
     />
   );
   return (
-    <div className="today-caution-split" data-testid="today-in-caution">
+    <div className="today-caution-split" data-testid="today-in-caution" id={ANCHOR} ref={ref}>
       <div className="today-caution-split__list">
         <RaceList
           races={high}
