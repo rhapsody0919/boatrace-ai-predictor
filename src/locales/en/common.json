@@ -288,7 +288,7 @@
     "exhibitionTime": "Exh. time",
     "exhibitionST": "Exh. ST",
     "totalPower": "Overall",
-    "wakuWinRate": "Lane win rate",
+    "wakuWinRate": "Lane 1st-place rate",
     "firstPlace": "1st",
     "guideTitle": "How to read the data",
     "guideNationalWinRate": "The racer's nationwide win rate. 6.0+ is A-class level.",
@@ -934,17 +934,16 @@
     },
     "course1Loss": {
       "title": "Boat 1 in starting course 1: Makuri (taken) / Sashi (taken)",
-      "sub": "Of the {{n}} races that today's boat 1 racer has run in starting course 1, races lost to Makuri or Sashi (our data {{from}} – {{to}})",
-      "subSmall": "Today's boat 1 racer has run {{n}} races in starting course 1 (our data {{from}} – {{to}}). Percentages are not shown for fewer than 30 races.",
+      "subShort": "Races the racer has run in starting course 1 (our data, all periods)",
+      "periodNote": "The entries in the table above (last 3 terms, official) cover a different period, so the race counts do not match",
+      "periodNoteLocal": "\"This venue\" in the table above covers only this venue, while this card covers all venues, so the scopes differ and the values do not match",
+      "smallNote": "Under 30 races, so rates are not shown",
       "empty": "Today's boat 1 racer has no races in starting course 1 during this period (our data {{from}} – {{to}})",
       "rowMakurare": "Makuri (taken)",
       "rowSashi": "Sashi (taken)",
       "value": "{{count}} of {{n}} races",
       "valuePct": "({{pct}}%)",
-      "note1": "* The denominator is all races run in course 1 (not just races lost). Races where another racer took 1st place with Makuri-zashi, Nuki or Megumare are excluded from Makuri (taken) and Sashi (taken), but included in the denominator of N races.",
-      "note2": "* For how often the racer finishes 1st, see the 1st-place rate in \"Course records of the 6 racers themselves\" above. The table above covers the last 3 terms (official records), while this card uses our data {{from}} – {{to}}, so the periods differ. With this number of races, rates cannot be compared between racers of the same class.",
-      "fetchError": "Could not load Makuri (taken) / Sashi (taken) in starting course 1.",
-      "note2Local": "* For how often the racer finishes 1st, see the 1st-place rate in \"Course records of the 6 racers themselves\" above. \"This venue\" in the table above covers only this venue, while this card uses our data {{from}} – {{to}} at all venues, so the scopes differ. With this number of races, rates cannot be compared between racers of the same class."
+      "fetchError": "Could not load Makuri (taken) / Sashi (taken) in starting course 1."
     },
     "venueStatsPeriod": "{{start}} to {{end}}",
     "nigashi": {
@@ -1216,8 +1215,6 @@
         "stripBottom": "#6 ({{word}})",
         "noteEarly": "Early in a meet (some boats have few runs before today), differences tend to look smaller",
         "noteFinal": "On Final and Semifinal days, the points ranking almost matches the lane order, so today's position in the bars and its count are not shown (the rank among the 6 above is for reference)",
-        "boatFold": "Boat top-2 rate (little link to finishing position)",
-        "boatFoldNote": "(For reference: all venues, all six A1) The gap between highest and lowest boat top-2 rate is 0–3 points for top 2 and top 3, smaller than for motors (4–8 points). Not worth worrying about much",
         "boatFoldName": "Boat top-2 rate",
         "classLine": "Class: all six are {{cls}} today, so there is no difference",
         "foot": {
@@ -2673,6 +2670,7 @@
       "viewLabel": "View",
       "title": "{{metric}} trend (rolling last 30 races)",
       "nowTitle": "Current {{metric}}",
+      "avgStNamed": "Avg. ST ({{period}})",
       "latest": "Latest",
       "gap": "{{days}}-day break",
       "axisNote": "race dates (x-axis is each boat's race order; right end is latest)",
@@ -2822,9 +2820,7 @@
     "accidentPeriod": "{{from}} – {{to}}",
     "accidentTitle": "Accident rate this term (estimate, {{from}} – {{to}})",
     "accidentTitleOpen": "Accident rate this term (estimate, from {{from}})",
-    "accidentLineEarly": "With few starts, one accident moves the rate a lot, so the points left to the B2 line are shown from {{min}} starts",
     "accidentLineEarlyShort": "Points left to the B2 line (0.70) are shown from {{min}} starts",
-    "accidentLegend": "Accident rate = accident points this term ÷ starts (estimate). Above 0.70 the racer drops to class B2 at the next class review. \"N pts to B2 line\" counts accident points, not qualifying-series points: F / late start 20 (30 for a second or later F this term), obstruction 15, disqualification or scratch 10.",
     "accidentRateLabel": "Accident rate",
     "accidentBreakdown": "{{points}} accident pts ÷ {{starts}} starts ({{kinds}})",
     "accidentKindCount": "{{kind}} {{n}}",
@@ -2840,8 +2836,6 @@
     "accidentLineOver": "Over the B2 line (0.70)",
     "accidentLineNear": "{{need}} pts to the B2 line (0.70)",
     "accidentNoStarts": "No starts yet this term",
-    "accidentNote": "Accident points follow the official scale (F / late start 20, obstruction 15, disqualification or scratch by the racer's fault 10; 30 for a second or later F this term). Improper-maneuver and waiting-rule violations (2 pts) are not included, so this can be lower than the official figure. Above 0.70, the racer drops to class B2 at the next class review. Races earlier on the same day as this race are not included.",
-    "accidentNoteB2": "Accident points follow the official scale (F / late start 20, obstruction 15, disqualification or scratch by the racer's fault 10; 30 for a second or later F this term). Improper-maneuver and waiting-rule violations (2 pts) are not included, so this can be lower than the official figure. 0.70 is the line for dropping from class A or B1 to B2 (this racer is currently B2). Races earlier on the same day as this race are not included.",
     "accidentFetchError": "Could not load this term's accident rate",
     "meetScoreForecastTitle": "How today's finish moves the score rate",
     "meetScorePrelimOver": "Qualifying score rate {{rate}} ({{n}} runs, {{source}}, final)",
@@ -2852,6 +2846,7 @@
     "title": "Data Race Card",
     "rowWinRate": "Class / Win rate",
     "rowMotor": "Motor top-2 rate (last 90 days)",
+    "rowMotorOfficial": "Motor top-2 rate (official, as of the meet)",
     "rowForm": "Win rate change",
     "rowSt": "ST stability",
     "rowExhibition": "Exhibition time",
@@ -2886,7 +2881,7 @@
     "noWins": "No wins",
     "winCount": "{{n}}W",
     "runCount": "{{n}} races",
-    "note": "Win rate, local and top-2 rate are the official race card values. Avg ST, motor top-2 rate and lane win rate use the period in their row names; other analytics cover the last 90 days (return rate: 180 days). Highlights mark the best value in this race. For reference only — results are not guaranteed",
+    "note": "Win rate, local and top-2 rate are the official race card values. Avg ST, motor top-2 rate and lane 1st-place rate use the period in their row names; other analytics cover the last 90 days (return rate: 180 days). Highlights mark the best value in this race. For reference only — results are not guaranteed",
     "guideLink": "Read the full guide to the Data Race Card",
     "attackDefenseLink": "Attack moves by lane and Boat 1's defense (Advanced Race Data)",
     "rowLocalWinRate": "Local win rate",
@@ -2901,7 +2896,7 @@
     "rowAvgSt30": "Avg ST (last 30)",
     "rowExSt": "Exhibition ST",
     "exStFlagTitle": "F = false start, L = late start in the start exhibition (official notation). Excluded from the best-value comparison",
-    "rowCourseRate": "Lane win rate (last year)",
+    "rowCourseRate": "Lane 1st-place rate (last year)",
     "loading": "Loading analytics…",
     "motorResetNote": "New motors",
     "motorUnusedNote": "New motor, no record",
@@ -2928,7 +2923,11 @@
     "rowLosingShort": "Losing",
     "rowExhibitionTopShort": "Ex. → win",
     "nigeLinkShort": "Nige →",
-    "sampleCount": "{{n}} races"
+    "sampleCount": "{{n}} races",
+    "sampleTotal": "of {{n}}",
+    "sampleCountEach": "{{n}} each",
+    "rateEach": "{{n}}% each",
+    "nameJoin": " /"
   },
   "aiCopy": {
     "bannerLabel": "Copy for AI",
@@ -2937,16 +2936,9 @@
     "toastAssist": "Check the factors before pasting → Thinking Assist",
     "toastClose": "Close",
     "toastError": "Copy failed",
-    "promptSelectorWin": "Win",
-    "promptSelectorTrifecta": "Trifecta",
-    "promptSelectorTrio": "Trio",
-    "promptSelectorVolatilityTrifecta": "Upset Watch",
     "markdownHeading": "Boat Race Entry Data ({{venue}} Race {{race}})",
     "tableItemHeader": "Item",
     "playerNameLabel": "Racer",
-    "promptWin": "The above is boat race entry data. Based on this data, tell me which boat is most likely to finish 1st, along with your reasoning.",
-    "promptTrifecta": "The above is boat race entry data. Based on this data, suggest 3 combinations to target for a Trifecta bet (picking the exact 1st, 2nd, and 3rd place finishers in order), along with your reasoning.",
-    "promptTrio": "The above is boat race entry data. Based on this data, suggest 3 combinations to target for a Trio bet (picking the 3 boats that finish in the top 3, in any order), along with your reasoning.",
     "turnPredictionHeading": "First-Mark Move Forecast (win probability by winning move)",
     "turnPredictionColTechnique": "Move",
     "turnPredictionColWinner": "Winning boat",
@@ -2954,14 +2946,19 @@
     "turnPredictionColSecond": "Likely 2nd",
     "turnPredictionColThird": "Likely 3rd",
     "turnPredictionDistributionLabel": "Overall move tendency",
-    "promptVolatilityTrifecta": "The above is entry data for a race flagged as high \"upset risk\" (Boat 1 may be less likely than usual to hold the lead), plus a first-mark move forecast (win probability by winning move, with likely 2nd/3rd place boats). Using this forecast data, judge which boat is actually most likely to finish 1st and by which move, and suggest 3 combinations to target for a Trifecta bet, with your reasoning. If Boat 1's lead-off probability is still high, include it as a candidate rather than ruling it out.",
-    "promptInCautionTrifecta": "The above is race-card data for a race in the “upset-prone” tier of the Lane-1 upset caution level (in past races nationwide with about the same win-rate gap, Boat 1 failed to win 55% of the time or more). Using the race-card data, reason about how the race could unfold if a boat other than Boat 1 wins, and suggest three trifecta combinations to target. Boat 1 can still win, so keep it in the candidates if the data supports it.",
     "previewToggleLabel": "Show the full text that will be copied",
-    "promptSelectorTurn": "Race flow",
     "promptSelectorDataOnly": "Data only",
-    "promptTurn": "The above is boat race entry data and a first-mark move forecast. Taking the water conditions into account (do not guess any marked \"Not available yet\"), tell me how the first turn mark is likely to play out and which boats to watch, along with your reasoning.",
-    "promptTurnInCaution": "The above is boat race entry data. Taking the water conditions into account (do not guess any marked \"Not available yet\"), tell me how the first turn mark is likely to play out and which boats to watch, along with your reasoning.",
-    "promptDataOnly": "The above is boat race entry data. I will ask my question next.",
+    "promptSelectorAxis": "Anchor boat",
+    "promptSelectorBets": "Betting picks",
+    "promptSelectorFlow": "Race flow",
+    "promptLead": "The above is boat race entry data and Ryujin Radar aggregates.",
+    "promptLeadTable": "The above is boat race entry data.",
+    "promptAxis": "{{lead}} To help me decide the anchor boat myself, lay out, based on the data, the factors that support Boat 1 winning and the factors that point to it missing the win.",
+    "promptBets": "{{lead}} To help me decide my betting picks myself, organize, based on the data, the conditions under which Boat 1 misses the win and the traits of the boats likely to figure in 2nd and 3rd place.",
+    "promptFlow": "{{lead}} Taking the water conditions into account (do not guess any marked \"Not available yet\"), tell me how the first turn mark is likely to play out and which boats to watch, along with your reasoning.",
+    "promptData": "{{lead}} I will ask my question next.",
+    "promptDisclaimer": "* These are past results and do not guarantee any outcome. The same applies to the AI's answer.",
+    "followUp1Material": "What factors point to Boat 1 missing the win?",
     "unpublished": "Not available yet",
     "gradeIppan": "General",
     "premiseDate": "Date",
@@ -2993,11 +2990,19 @@
     },
     "sourceLine": "Source: Ryujin Radar {{url}}",
     "followUpHeading": "Example questions after pasting",
-    "followUp1": "From the water conditions and the move forecast, how will the first turn mark play out?",
-    "followUp1InCaution": "From the water conditions and the entry data, how will the first turn mark play out?",
     "followUp2": "Which boat stands out to you here, and why?",
     "followUp3": "Which boat is likely to be at a disadvantage at the first turn mark, and why?",
     "turnPredictionCandidateNote": "Likely 2nd / Likely 3rd = the boat most likely to finish 2nd / 3rd when that move happens (probability in parentheses). The same boat can appear in both",
+    "researchHeading": "Ryujin Radar aggregate values",
+    "researchParen": "{{main}} ({{note}})",
+    "researchFactsHeading": "Key factors (Ryujin Sonar)",
+    "researchFactsToday": "Boat {{boat}} today",
+    "researchFactsHit": "Boat {{boat}} {{rate}} when today's rank is the same",
+    "researchEntryHeading": "Entry course share",
+    "researchMeetHeading": "Runs in this series",
+    "researchFailedNote": "Note: these aggregates could not be loaded and are left out: {{items}}",
+    "copying": "Copying…",
+    "researchLoading": "Loading Ryujin Radar aggregates…",
     "inlinePromptCaption": "Copies with the \"{{label}}\" question (change it in the banner above)"
   },
   "review": {
@@ -3433,8 +3438,8 @@
     },
     "raceCard": {
       "title": "📋 Race Card Data",
-      "descriptionRows": "Choose a race running today to line up the six racers' race card data (win rates, motor, average ST, exhibition, lane win rate) by indicator. The bar under each value shows where it sits among the six boats in this race; longer is higher (for average ST and exhibition time, faster is longer).",
-      "note": "💡 Lane win rate is wins/starts from that lane (boat number) (racerStats aggregate). Exhibition time and exhibition ST appear after the day's exhibition run."
+      "descriptionRows": "Choose a race running today to line up the six racers' race card data (win rates, motor, average ST, exhibition, lane 1st-place rate) by indicator. The bar under each value shows where it sits among the six boats in this race; longer is higher (for average ST and exhibition time, faster is longer).",
+      "note": "💡 Lane 1st-place rate is wins/starts from that lane (boat number) over the last year. Exhibition time and exhibition ST appear after the day's exhibition run."
     },
     "venueRanking": {
       "title": "🏟️ Venue Ranking",
@@ -3586,11 +3591,11 @@
       },
       "racecard": {
         "name": "Race Card Data",
-        "description": "Compares the six racers' win rates, motor, average ST, exhibition, and lane win rate in lane order"
+        "description": "Compares the six racers' win rates, motor, average ST, exhibition, and lane 1st-place rate in lane order"
       },
       "venueranking": {
         "name": "Venue Ranking",
-        "description": "Ranks venues by stability, upset rate, Nige rate, and big-payout rate from today's finished races, plus boat 1 win rate over the past 90 days"
+        "description": "Ranks venues by stability, upset rate, Nige rate, and big-payout rate from today's finished races, plus boat 1 1st-place rate over the past 90 days"
       },
       "venuegrade": {
         "name": "Venue × Grade Analysis",
@@ -3867,7 +3872,7 @@
       },
       "racecard": {
         "title": "About Race Card Data",
-        "dataView": "This lists the six racers' class, win rate, motor, average ST, exhibition, and lane win rate in lane order. Colored values indicate the top 3 in the race. This is pure race card data, with no AI prediction score or sorting applied.",
+        "dataView": "This lists the six racers' class, win rate, motor, average ST, exhibition, and lane 1st-place rate in lane order. Colored values indicate the top 3 in the race. This is pure race card data, with no AI prediction score or sorting applied.",
         "tips": [
           {
             "strong": "Racers with many colored (highlighted) values",
@@ -3894,7 +3899,7 @@
             "text": " = upsets tend to happen here. Good picks for longshot-hunters"
           },
           {
-            "text": "Stable/rough/Nige rate/big-payout rate are real-time, today-only tallies; boat 1 win rate alone is a 90-day aggregate — keep them distinct when reading"
+            "text": "Stable/rough/Nige rate/big-payout rate are real-time, today-only tallies; boat 1 1st-place rate alone is a 90-day aggregate — keep them distinct when reading"
           },
           {
             "text": "The four today-only indicators are less reliable early in the day, when few races have finished"
@@ -4094,6 +4099,7 @@
     "racerPeriodSection": "Official term results from BOAT RACE. Term results are published after each half-year term ends, so the period differs from the national win rate shown on race cards. “Class set in this term” is the class decided by that term’s review (used during its “applied” period). The chart of win rate by term is under “Win rate trend (official, by term)” on this page.",
     "sixBoatCourseDiffBar": "The bar is the gap from the all-racer 1st-place rate for the same course (center line). Green means higher and red means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance alone (they do not mark the size of the gap). Thin gray bars are gaps that cannot be told apart from chance (they are thinner than green and red so the difference shows even without color). Dashed bars are boats with too few entries to show a gap.",
     "venueCourseBar": "Gray bar = this venue's win rate, | = national rate for the same course. A green bar means higher and a red bar means lower than national; they appear only for course 1, when the gap clears the strict line used to compare all 24 venues at once. Courses 2–6 show values only, as venue rankings change from year to year.",
+    "venueNationalTechnique": "National is the share of all races over the same period across all 24 venues, including this one.",
     "losingReading": "You can read tendencies such as \"when boat 1 loses, it is often beaten by Sashi.\"",
     "exTopReading": "A lane with a high fastest rate but low win rate may be \"fast in exhibition but unable to close out the race.\"",
     "venueCourseSection": "1st-place rates are shown by the starting course each boat actually took (not the lane number).",
@@ -4118,8 +4124,10 @@
     "localWinRateDiff": "The small figure below is the gap from their own national win rate (+ means higher here). Not shown for racers with no starts here.",
     "dataRaceTable": "Each row lines up the six racers. Win rate, local win rate, national top-2 rate and avg. ST (official) are official race-card values; the expected-course 1st-place rate combines the last 3 terms of official term results; weight and the previous run this meet are official same-day information. Motor, win rate change, avg. ST (30 starts), ST stability, winning technique and return rate are values we derive from past results. Each row's period is shown under its name. A gold frame marks the best value among the six boats in that row (for avg. ST and ST stability, smaller is better; it does not mean an advantage). Rows with “›” open a detailed analysis page.",
     "racerVenueBreakdown": "This racer's results listed venue by venue. Venues with fewer than 5 starts are left out.",
+    "racerBoatBreakdown": "Results grouped by the boat number raced from, not by the course actually entered.",
     "wakuVenueStats": "Counted over the most recent window as of today; the value as of a past race's date is not kept.",
     "motor": "A higher figure suggests a motor in good condition. This is our own figure over the last 90 days (since the motor swap only), so it differs from the motor top-2 rate on the official race card",
+    "motorOfficial": "The motor top-2 rate on the official race card (cumulative from the motor swap to the first day of this meet). For finished races we show the official figure as of that race instead of our own recalculation",
     "basicAccident": "Accident points ÷ starts (estimate). Poor navigation and standby-rule violations (2 points) are not included.",
     "basicAccidentNote": "Accident points ÷ starts (estimate). Improper-maneuver and waiting-rule violations (2 pts) are not included, so this can be lower than the official figure. Under {{min}} starts, one accident moves the rate a lot, so the B2-line status and points left are not shown. Accident points follow the official scale (F / late start 20, obstruction 15, disqualification or scratch by the racer's fault 10; 30 for a second or later F this term). Above 0.70, the racer drops to class B2 at the next class review. Races earlier on the same day as this race are not included.",
     "basicAccidentNoteB2": "Accident points ÷ starts (estimate). Improper-maneuver and waiting-rule violations (2 pts) are not included, so this can be lower than the official figure. Under {{min}} starts, one accident moves the rate a lot, so the B2-line status and points left are not shown. Accident points follow the official scale (F / late start 20, obstruction 15, disqualification or scratch by the racer's fault 10; 30 for a second or later F this term). 0.70 is the line for dropping from class A or B1 to B2 (this racer is currently B2). Races earlier on the same day as this race are not included.",
@@ -4147,13 +4155,13 @@
     "oriHalfLap": "Seconds taken for half a lap (1st mark to 2nd mark) in the exhibition run. Smaller is better. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriTurn": "Seconds taken through the turn in the exhibition run. Smaller means a sharper turn, making it easier to get ahead with Sashi (Inside pass) or Makuri-zashi (Sweep & pass). The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriStraight": "Seconds on the straight section of the exhibition run. Smaller means better straight-line speed, helping Makuri (Outside sweep) and late charges. Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
-    "courseRate": "Win rate (1st-place rate) from this boat number (lane) over the last year",
+    "courseRate": "1st-place rate (wins/starts) over the last year of races from this boat number (lane)",
     "tilt": "The motor's angle (tilt) setting, chosen by the racer for the exhibition. A higher or lower value does not by itself mean a good or poor run",
     "adjustmentWeight": "Ballast added to the boat to offset the racer's body weight. A higher or lower value does not by itself mean a good or poor run",
     "wakuAllPeriod": "The population differs from the win rate on the official site. The official term resets on May 1 and Nov 1.",
     "todayWeight": "The racer's weight measured on race day. A higher or lower value does not by itself mean a good or poor run",
     "partsChanged": "Parts or propellers replaced for this race. A replacement is not by itself good or bad",
-    "exhibitionCourse": "The course the boat actually took in the start exhibition (the official pre-race value as published). Courses that differ from the boat number are colored and marked as moving inside (e.g. maezuke) or outside. The actual race entry may differ",
+    "exhibitionCourse": "The official pre-race value as published. Courses that differ from the boat number are colored and marked as moving inside (e.g. maezuke) or outside. The actual race entry may differ",
     "entryCourseDistribution": "How often the boat entered from each course in the race itself, across races where it started from the same boat number as today (since Dec 2025, up to the past 2 years). Wakunari = the course matching the boat number; maezuke = moving into a course inside the boat number. Bars are shown faded for boats with fewer than 6 races",
     "exhibitionTopRate": "1st-place rate, top-2 rate and top-3 rate, limited to races where this boat had the outright fastest exhibition time (since Dec 2025, up to the past 2 years)",
     "meetExhibitionTrend": "The exhibition time from the previous race and the average exhibition time this meet (since the racer started using this motor)",
@@ -4162,13 +4170,14 @@
     "meetOriHalfLap": "Exhibition half-lap (1st mark to 2nd mark) time from the previous race this meet and the meet average. Available before this race's exhibition is published",
     "meetOriTurn": "Exhibition turn time from the previous race this meet and the meet average. Smaller means a sharper turn. Available before this race's exhibition is published",
     "meetOriStraight": "Exhibition straight-section time from the previous race this meet and the meet average. Smaller means better straight-line speed. Available before this race's exhibition is published",
-    "prevResult": "Finish position and entry course from the racer's most recent race before this one at the same venue in the same meet (including races on previous days). The lower line shows that race's date and race number. If the racer has not raced yet this meet, it shows \"First race of the event\". Races without a finishing position are shown with a mark: F = flying start, L = late start, Abs = absent, Cap = capsized, Fell = fell overboard, Sank = sank, Obs = obstruction, Eng = engine stall, DNF = did not finish, DQ = disqualified, — = no position recorded. If the previous race's result is not in yet, it shows \"Awaiting result\" with that race's date and race number (results update hourly, so it may show \"Awaiting result\" for a while after the race ends)",
+    "prevResult": "The entry course is shown with the finish position (including races on previous days). The lower line shows that race's date and race number. If the racer has not raced yet this meet, it shows \"First race of the event\". Races without a finishing position are shown with a mark: F = flying start, L = late start, Abs = absent, Cap = capsized, Fell = fell overboard, Sank = sank, Obs = obstruction, Eng = engine stall, DNF = did not finish, DQ = disqualified, — = no position recorded. If the previous race's result is not in yet, it shows \"Awaiting result\" with that race's date and race number (results update hourly, so it may show \"Awaiting result\" for a while after the race ends)",
     "technique": "The winning technique (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.) the racer used most often when finishing 1st in the past 90 days. The \"W\" figure below is the total number of 1st places in the past 90 days, regardless of boat number. A clue for reading the turn prediction",
-    "returnRate": "Past return rate if you had actually bet on this boat number. The number of races below is how many times the racer ran from this boat number in the past 180 days (reference value only; not a guarantee of results)",
+    "returnRate": "The number of races below is the sample size. With few races, one win can move it a lot (reference value only; not a guarantee of results)",
     "returnRateTool": "Win and place return rates for the six racers in the selected race, from races they ran in the same boat number over the past 180 days. The return rate shows total payouts as a percentage of the amount staked, assuming 100 yen on every race. Above 100% means payouts exceeded the stake. With few starts, a single hit moves the value a lot. These are past results and do not guarantee future outcomes.",
     "turnPrediction": "AI prediction of which boat is likely to win, and with which winning technique (Nige = escape, Sashi = inside pass, Makuri = outside sweep…), shown as the top patterns with probabilities. The technique is mostly decided at the first mark (1st turn)",
     "inKuzureIndex": "How likely Boat 1 (the inside course) is to lose, on a 0–100 scale compared with races at the same venue over the past 90 days (0 = most solid, 100 = most likely to be upset)",
     "venueTendency": "Past tendencies at this venue by boat number (course), such as winning techniques and win rates",
+    "venueTendencyBase": "Past tendencies at this venue by boat number (course), such as winning techniques and win rates. \"of N\" is the base (for winning technique, the races this lane won; for losing technique, the races this lane lost; for top start and exhibition conversion, the boats that ran or that were fastest in the exhibition), and the count below is the top technique's own count. Techniques tied for first are all listed. Values whose base is under 30 are shown in grey (they swing easily by chance)",
     "venueTendencyTechnique": "The winning techniques (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.) this boat number has used when it won",
     "venueTendencyTopStart": "How often this boat number made the fastest start (top start)",
     "venueTendencyLosing": "When this boat number lost, which of the opponent's winning techniques it most often lost to",
@@ -4187,15 +4196,16 @@
     "stLate": "The share of starts 0.1 seconds or more behind the fastest starter in that race. Because this tends to rise on outer courses, the gap from the average for the same course and class is shown too. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
     "flyingCount": "Class is the value on this race's program. F is the number of flying starts this term (gold = 1, red = 2) and resets to 0 on May 1 and November 1. A \"this meet\" tag means the racer had a flying start between the first day of this meet and yesterday: they still run the rest of the meet but cannot enter this meet's semifinal or final (excluded from prizes; today's F is not counted). L is the number of late starts, which is different from \"Slow\" below. Consistent and Slow exclude races with a flying start",
     "nigeSimulation": "Using only races where the course 1 boat won by Nige (Escape), the share of each course that finished 2nd. This is aggregated from this venue's actual results, not a prediction",
-    "basicInfoOfficial": "\"Official\" shows the win rate, top-2 rate, top-3 rate and Avg ST from the official race card. Avg ST is the official term record, all venues from {{from}} to {{to}}. The national win rate is the race card value and uses a different calculation period. It cannot be filtered by grade, so choosing a grade switches to \"Current term\"",
+    "basicInfoOfficial": "Covers four values: win rate, top-2 rate, top-3 rate and Avg ST. Avg ST is the official term record, all venues from {{from}} to {{to}}. The national win rate is the race card value and uses a different calculation period. It cannot be filtered by grade, so choosing a grade switches to \"Current term\"",
     "basicInfoConditionsNote": "This table is our own tally over all available periods and grades. The bars above show the official records, which are calculated differently, so the numbers will not match.",
+    "course1Loss": "The fewer the races, the more the rates move by chance (at this number of races, rates cannot be compared between racers of the same class). The denominator is all races run in course 1, not just races lost. Races where 1st place was taken with Makuri-zashi, Nuki or Megumare are not counted as Makuri (taken) or Sashi (taken).",
     "basicInfoConditionsNoteFiltered": "The bars above use your filter, while this table always covers all periods and grades, so the numbers may differ.",
     "basicInfoConditionsCourse": "This table combines starts from every lane, so its population differs from today's lane. For lane- and course-specific records, see the \"Lane Stats\" tab.",
     "basicInfoConditionsFSt": "A racer with an F changes how hard they push the start, so for the F rows ST reads better than win rate. Win rate alone can make it look as if carrying an F makes a racer faster.",
     "basicInfoConditionsBase": "The rows below count only the starts where the condition could be determined (the \"of N\" figure is that count; starts that could not be determined are left out). They cover a narrower set of starts than the rows above, so read them as rates among the starts where the condition is known.",
     "basicInfoConditionsBaseWave": "The rows below count only the starts where the condition could be determined (the \"of N\" figure is that count; starts that could not be determined are left out). They cover a narrower set of starts than the rows above, so read them as rates among the starts where the condition is known. \"Waves 5cm+\" excludes starts at {{venue}} ({{n}} starts). {{venue}} records wave height in 5cm steps, so even calm water is recorded as 5cm.",
     "basicInfoConditionsFinalDay": "The final day includes the championship race, where lane 1 goes to the racer with the best heat and semifinal results. Final-day figures therefore also reflect a good draw.",
-    "expectedCourseWinRate": "This racer's 1st-place rate when entering the expected course (boat-number order) over the last 3 terms. It is the same value as in the 6-boat table in the Lane Stats tab. The number below is the gap (points) from the national 1st-place rate for the same course. Green or red only marks gaps that are hard to explain by chance, given the number of starts.",
+    "expectedCourseWinRate": "Based on the last 3 terms. It is the same value as in the 6-boat table in the Lane Stats tab. The number below is the gap (points) from the national 1st-place rate for the same course. Green or red only marks gaps that are hard to explain by chance, given the number of starts.",
     "racerExhibitionTrend": "Exhibition time for each race. Higher is faster. Times differ by venue, so ups and downs across venues are not necessarily a change in form. Tap a point to see that race's value and a link to the race details",
     "racerStTrend": "Actual start timing for each race (0 is the start line). Higher is faster. Flying starts are left out of the line and shown as F in the band above the chart. Tap a point to see that race's value and a link to the race details",
     "meetSparks": "Both ST and trial show each run this series; higher is faster. For ST the dashed line is the racer's usual average; for the trial it is the venue-wide average trial time for that day (how heavy the water was; it can move by nearly 0.1s). The horizontal axis uses the same dates as the six-boat chart above (finishes are shown in the dots there). The number at the top right of ST is this series' average minus the usual average (− means faster than usual; no color is applied). Tap a dot to see that race's value and a link to the race.",
@@ -4240,6 +4250,30 @@
     "motor": {
       "title": "What is Motor top-2 rate?",
       "text": "The share of races run with this motor that finished in 1st or 2nd"
+    },
+    "basicInfoOfficial": {
+      "title": "What is \"Official\"?",
+      "text": "The records printed on the official race card (not values calculated by this site)"
+    },
+    "courseRate": {
+      "title": "What is Lane 1st-place rate?",
+      "text": "This racer's 1st-place rate in races run from this boat number (the share of wins, not finish points)"
+    },
+    "exhibitionCourse": {
+      "title": "What is Exhibition entry?",
+      "text": "The course each boat took in the start exhibition (course 1 is the innermost)"
+    },
+    "expectedCourseWinRate": {
+      "title": "What is Expected-course 1st-place rate?",
+      "text": "The 1st-place rate in races where this racer actually entered the course matching the boat number"
+    },
+    "returnRate": {
+      "title": "What is Win return rate?",
+      "text": "The payout as a share of stakes over the past 180 days, assuming a 100-yen win bet on this boat number every time (100% = break-even)"
+    },
+    "prevResult": {
+      "title": "What is Previous race this meet?",
+      "text": "The finish position in the racer's last race before this one in the same meet"
     }
   },
   "weatherInEscape": {

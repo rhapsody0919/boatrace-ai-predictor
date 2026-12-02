@@ -46,7 +46,7 @@ boatAI はボートレースの AI 予想サービス（React 19・Vite・react-
 | 本番のビルド | `npm run build`（`api/` は束ねないので、`api/`・`scripts/` を変えたら `node scripts/maintenance/verify-relative-imports.js` も） |
 | lint | `node scripts/maintenance/lint-changed.js`（差分のファイルだけ。CI は `--ci` で依存の向き・大きさ・循環・重複も見る） |
 | PR の前の検査 | `npm run verify:pr`（`lint-changed.js --ci` と、tier=ci の verify のうち CI で遅い物（`verify-pr-skip.json`）を除いた残り。master でも赤の verify は警告。push の前に毎回。遅い物を含む全件の `verify:ci` は CI が回す） |
-| E2E | `bash scripts/maintenance/run-heavy.sh playwright test --workers=1 e2e/<対象>.spec.js`（手元で全件を流さない） |
+| E2E | `bash scripts/maintenance/run-heavy.sh playwright test --workers=1 e2e/<対象>.spec.js`（画面の PR で、直した所の spec 1本だけ。全件と guard_weakening の判定は手元で回さず CI の結果で直す。手元は多数のセッションが共有して重い、オーナー 2026-12-02） |
 | レイアウト | `npm run test:layout`（375/768/1024/1440/1920px。CSS・レイアウトを変えたら） |
 | E2E の再実行 | `node scripts/maintenance/e2e-rerun.js <PR> --apply`（落ちた job だけ。1回まで） |
 
@@ -99,7 +99,7 @@ Node 側  api → api/_lib → scripts/lib → scripts/lib/pure → src/pure
 ## PR の決まり
 
 - コミットは `<type>: <日本語の説明>`。type は `feat`・`fix`・`content`・`refactor`・`docs`・`chore`。Claude の署名（`Co-Authored-By: Claude`）は付いてよい
-- 変更には再現の試験か検査を付け、CI が呼ぶ場所に置く: 画面の動きは `e2e/`、レイアウトは `e2e/layout/<面>-layout.spec.js`（共通は `e2e/layout/helpers.js`。件数で変わる並びは件数を差し替えて）、パーサー・集計・スクリプトは `scripts/maintenance/verify-*.js`（頭の注釈の1行目に何を守るかを書く。無いと `verify:ci` が落ちる）。`scripts/tests/` 等 CI が呼ばない所に置かない
+- 変更には再現の試験か検査を付け、CI が呼ぶ場所に置く: 画面の動きは `e2e/`、レイアウトは `e2e/layout/<面>-layout.spec.js`（共通は `e2e/layout/helpers.js`。件数で変わる並びは件数を差し替えて）、パーサー・集計・スクリプトは `scripts/maintenance/verify-*.js`（頭の注釈の1行目に何を守るかを書く。無いと `verify:ci` が落ちる。製品のソースを fs で読んで文字を照らす形にせず、見たい振る舞いの関数だけを import して呼ぶ。guard-weakening が止める、12/2 に5回）。`scripts/tests/` 等 CI が呼ばない所に置かない
 - マイグレーション・ADR の番号は予約しない。PR を作るときに `origin/master` の最大＋1
 - 新しいページ・分析タブ・主要な機能には `docs/design/{slug}/content-index.json`（対象外なら `not_applicable: true`）
 - 必須の check は `verify`（`npm run verify` と本番の build）・`ml-tests`・`e2e`。落ちたら直して push する

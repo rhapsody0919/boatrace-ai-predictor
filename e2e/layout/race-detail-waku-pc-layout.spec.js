@@ -1,6 +1,7 @@
 // 枠別情報タブの PC の並び（オーナー承認 2026-11-25、src/components/race/RaceWakuInfoTabPc.css）。
 // 1200px 以上: 上は6艇表（左）と選んだ選手のコース別成績（右）の2列、下の3枚は3列。
 // 1199px 以下: 今の縦並びのまま（右の見出しは出さない）
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
 const PATH = "/race/2026-09-27-02-11?tab=waku";
@@ -55,7 +56,7 @@ test.describe("レイアウト: 枠別情報の PC の並び", () => {
   }) => {
     test.skip(
       page.viewportSize().width < 1200,
-      "1200px 以上だけの並び（1199px 以下は下の試験）",
+      viewportSkipReason("1200px 以上だけの並び（1199px 以下は下の試験）"),
     );
     await openWaku(page);
     const left = await boxOf(page, ".rwit-top > .six-boat-course");
@@ -101,7 +102,10 @@ test.describe("レイアウト: 枠別情報の PC の並び", () => {
   });
 
   test("1199px 以下は縦に積み、右の見出しを出さない", async ({ page }) => {
-    test.skip(page.viewportSize().width >= 1200, "1199px 以下だけの並び");
+    test.skip(
+      page.viewportSize().width >= 1200,
+      viewportSkipReason("1199px 以下だけの並び"),
+    );
     await openWaku(page);
     await expect(page.locator(".rwit-detail-title")).toBeHidden();
     const table = await boxOf(page, ".rwit-top > .six-boat-course");

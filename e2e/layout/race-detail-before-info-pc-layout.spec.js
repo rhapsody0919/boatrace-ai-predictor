@@ -1,6 +1,7 @@
 // 直前情報タブの PC の並び（src/components/race/RaceBeforeInfoTab.css の「PC の並び」）。
 // 1200px 以上: 気象｜展示タイム、展示情報の表は全幅、今節の足の推移｜進入コース、選手コメントは2列。
 // 展示タイムがまだ無いときは気象・展示タイムとも全幅。1199px 以下: 今の縦並びのまま
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
 // 多摩川G1 12R（気象・展示タイム・展示情報・今節の足・進入コース・選手コメントが全てそろう）
@@ -36,7 +37,7 @@ test.describe("レイアウト: 直前情報の PC の並び", () => {
   }) => {
     test.skip(
       page.viewportSize().width < 1200,
-      "1200px 以上だけの並び（1199px 以下は下の試験）",
+      viewportSkipReason("1200px 以上だけの並び（1199px 以下は下の試験）"),
     );
     await openBeforeInfo(page);
     const tab = await boxOf(page, ".race-before-info-tab");
@@ -83,7 +84,10 @@ test.describe("レイアウト: 直前情報の PC の並び", () => {
   test("1200px 以上でも展示タイムがまだ無いときは、気象と展示タイムを全幅に戻す", async ({
     page,
   }) => {
-    test.skip(page.viewportSize().width < 1200, "1200px 以上だけの並び");
+    test.skip(
+      page.viewportSize().width < 1200,
+      viewportSkipReason("1200px 以上だけの並び"),
+    );
     await openBeforeInfo(page);
     // 展示前の空の状態（.rbi-empty の1行）に差し替える。出す物は Chart.jsx の空の分岐と同じ形
     await page.locator(".rbi-chart-card").evaluate((c) => {
@@ -97,7 +101,10 @@ test.describe("レイアウト: 直前情報の PC の並び", () => {
   });
 
   test("1199px 以下は縦に積む", async ({ page }) => {
-    test.skip(page.viewportSize().width >= 1200, "1199px 以下だけの並び");
+    test.skip(
+      page.viewportSize().width >= 1200,
+      viewportSkipReason("1199px 以下だけの並び"),
+    );
     await openBeforeInfo(page);
     const weather = await boxOf(page, ".rbi-weather-card");
     const chart = await boxOf(page, ".rbi-chart-card");

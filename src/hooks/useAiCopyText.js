@@ -14,6 +14,9 @@ import { useRaceAnalysisData } from "./useRaceAnalysisData";
 import { useSixBoatCourseStats } from "./useSixBoatCourseStats";
 import { useRaceEntryFlyingRows } from "./useRaceEntryFlyingRows";
 import { useCurrentMeetFlyingBoats } from "./useCurrentMeetFlyingBoats";
+import { getAnalogyFacts } from "../services/analogyService.js";
+import { getRacerScopedRaceStats } from "../services/racerQueries2.js";
+import { getMeetScoreboard } from "../services/meetQueries2.js";
 import {
   ORIGINAL_EXHIBITION_ROW_META,
   buildOriginalExhibitionRowBases,
@@ -45,8 +48,8 @@ import {
   buildPrevResultRow,
   buildExpectedCourseWinRateRow,
   buildTechniqueRow,
-  buildReturnRateRow,
 } from "./useAiCopyTextRows";
+import { AI_COPY_SCOPE, buildResearchSection, entryLines, factsLines, inCautionLines, meetLines } from "./useAiCopyResearchRows";
 import { getAiCopyPromptText } from "../utils/aiCopyPrompts";
 import { isInCautionEnabled } from "../config/featureFlags";
 import { aiCopyPageUrl, buildAiCopyText } from "../utils/aiCopyText";
@@ -81,7 +84,6 @@ function buildRows(
   const exByBoat = byBoat(analysis.exhibitionTime);
   const maintenanceByBoat = byBoat(analysis.motorMaintenance);
   const techByBoat = byBoat(analysis.techniqueProfile);
-  const rateByBoat = byBoat(analysis.returnRate);
   const meetPrevByBoat = byBoat(analysis.meetPrevRun);
   // 出走表と同じ定義から値を作る行（登録簿、ADR-0108）
   const data = { players, analysis };
@@ -122,7 +124,6 @@ function buildRows(
     buildPrevResultRow(t, players, meetPrevByBoat),
     buildExpectedCourseWinRateRow(t, players, courseByBoat, ui),
     buildTechniqueRow(t, players, techByBoat, ui),
-    buildReturnRateRow(t, players, rateByBoat),
   ];
 }
 
@@ -183,6 +184,67 @@ function predictionOrRaw(prediction, raw, key) {
   return prediction?.[key] ?? raw[key] ?? null;
 }
 
+// 龍神の集計の取得。コピーを押したとき・全文を開いたときだけ呼ぶ（ページを開いただけでは取らない）。
+// 画面が使う取得と同じ関数（同じキャッシュ）。各結果は { status: "ready"|"error"|"idle", data }。
+// 失敗（error）は節ごと出さずに取れなかったと断る（buildResearchSection）
+const settle = (name, promise) =>
+  promise.then(
+    (data) => ({ status: "ready", data }),
+    (error) => {
+      console.error(`[aiCopy] 龍神の集計の取得に失敗（${name}）:`, error);
+      return { status: "error", data: null };
+    },
+  );
+
+function fetchResearch({ raceId, venueCode, players }) {
+  const racerIds = players.map((p) => p.racerId ?? null);
+  const hasMeet = venueCode !== null && venueCode !== undefined;
+  return Promise.all([
+    settle("facts", getAnalogyFacts(raceId, "exhibition")),
+    settle(
+      "scoped",
+      Promise.all(racerIds.map((id) => (id ? getRacerScopedRaceStats(id) : null))),
+    ),
+    hasMeet
+      ? settle("meet", getMeetScoreboard(raceId, venueCode))
+      : Promise.resolve({ status: "idle", data: null }),
+  ]).then(([facts, scoped, board]) => ({ facts, scoped, board }));
+}
+
+// 「## 龍神レーダーの集計の値」。イン崩れ注意度は、画面のカードと同じく機能フラグの側で、1号艇が欠場でないときだけ
+function buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled }) {
+  const { facts, scoped, board } = research;
+  const boat1Absent = (analysis.motorMaintenance ?? []).some(
+    (r) => r.boat_number === 1 && r.is_absent === true,
+  );
+  const part = (name, res, toLines) => ({
+    name,
+    failed: res.status === "error",
+    lines: res.status === "ready" ? toLines(res.data) : null,
+  });
+  const records = (list) =>
+    Object.fromEntries(players.map((p, i) => [p.racerId, list[i]]));
+  return buildResearchSection(t, [
+    {
+      name: t("inCaution.title"),
+      failed: false,
+      lines:
+        inCautionEnabled && !boat1Absent
+          ? inCautionLines(t, prediction?.inCaution ?? null)
+          : null,
+    },
+    part(t("aiCopy.researchFactsHeading"), facts, (d) =>
+      factsLines(t, d, d?.status === "exhibition_ready"),
+    ),
+    part(t("aiCopy.researchEntryHeading"), scoped, (list) =>
+      entryLines(t, players, records(list), raceId),
+    ),
+    part(t("aiCopy.researchMeetHeading"), board, (b) =>
+      meetLines(t, players, b, raceId),
+    ),
+  ]);
+}
+
 function buildContext({ raceId, race, prediction, venueCode }) {
   const raw = race?.rawData ?? {};
   return {
@@ -214,7 +276,9 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
     players,
   });
 
-  const buildText = (promptType) => {
+  // scope: 渡す範囲の2段。TABLE は出走表データだけ、RYUJIN（既定）は龍神の集計も。帯で選ぶ UI は後の PR。
+  // research: loadResearch の結果。まだ取っていない（null）ときは龍神の集計の節を入れない
+  const buildText = (promptType, { scope = AI_COPY_SCOPE.RYUJIN, research = null } = {}) => {
     if (players.length === 0) return "";
     const lang = i18n.resolvedLanguage;
     const inCautionEnabled = isInCautionEnabled();
@@ -237,12 +301,26 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
       ),
       // BOA-822: 機能フラグの側では展開予測を画面から外すので、コピーにも入れない
       turnPrediction: inCautionEnabled ? null : prediction?.turnPrediction,
-      prompt: getAiCopyPromptText(t, promptType, { inCautionEnabled }),
+      // 龍神の集計の節は質問文の直前（展開予測の後ろ）に置く。buildAiCopyText の引数を増やさず、質問文の前に足す
+      prompt: [
+        scope === AI_COPY_SCOPE.RYUJIN && research
+          ? buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled })
+          : "",
+        getAiCopyPromptText(t, promptType, { inCautionEnabled }),
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
       pageUrl: aiCopyPageUrl(raceId, lang),
       now: new Date(),
       exhibitionPublished: isExhibitionPublished(analysis),
     });
   };
+
+  // 龍神の集計を取る（押したとき・全文を開いたときだけ。同じ条件の取得は services のキャッシュを共有する）
+  const loadResearch = () => fetchResearch({ raceId, venueCode, players });
+  // コピー用: 集計を取ってから全文を組む（集計は取れなくても節で断って組む）
+  const buildTextWithResearch = async (promptType, opts = {}) =>
+    buildText(promptType, { ...opts, research: await loadResearch() });
 
   // analysisは複数クエリの並列取得（30分TTLキャッシュ）で、DataRaceTableと
   // 同じソースを共有する。読み込み未完了のままコピーすると本来値が有る行まで
@@ -251,6 +329,8 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // PredictionPanel でも隠しているが、別の画面から使われたときの保険）
   return {
     buildText,
+    loadResearch,
+    buildTextWithResearch,
     isReady:
       players.length > 0 &&
       !analysis.loading &&
