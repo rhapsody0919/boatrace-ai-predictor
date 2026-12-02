@@ -4,20 +4,16 @@
  *
  * 崩れると、bingbot・AI クローラーに会場名の語「ボートレース{会場}」の本文が届かないか、言語版に ja の文が混ざる。
  * 製品の t（api/_lib/botPage.js の getJaT・getLocaleT）・buildVenueModel・renderVenueHtml・venueLeadOf を呼ぶだけ。
- * ネットワークにも DB にも接続しない。レースはフィクスチャ（scripts/lib/__fixtures__/races-today）を使う。
+ * ネットワークにも DB にもファイルの読み出しにも依らない。レースはフィクスチャ（JSON の import）（scripts/lib/__fixtures__/races-today）を使う。
  */
-import { readFileSync } from "node:fs";
 import { getJaT, getLocaleT } from "../../api/_lib/botPage.js";
 import { renderVenueHtml } from "../../api/_lib/botPageRender.js";
 import { escapeHtml } from "../../api/_lib/botPageHtml.js";
 import { buildVenueModel } from "../../src/utils/botPageModel.js";
 import { venueLeadOf } from "../../src/pure/venueLead.js";
+import FIXTURE from "../lib/__fixtures__/races-today/races-today-2026-10-11.json" with { type: "json" };
 
-const FIXTURE = new URL(
-  "../lib/__fixtures__/races-today/races-today-2026-10-11.json",
-  import.meta.url,
-);
-const fresh = () => JSON.parse(readFileSync(FIXTURE, "utf8"));
+const fresh = () => structuredClone(FIXTURE);
 
 const failures = [];
 let checked = 0;
