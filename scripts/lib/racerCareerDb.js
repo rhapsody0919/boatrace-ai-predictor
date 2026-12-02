@@ -7,6 +7,7 @@ import {
   gradeOverridesOf,
   specialSeriesGroups,
 } from "./racerCareerSeries.js";
+import { computeSplittingOnTimeout } from "./racerCareerSplit.js";
 
 // ---------------------------------------------------------------------------
 // DB の読み書き（client は service_role の Supabase）
@@ -22,27 +23,36 @@ async function rpc(client, fn, args) {
 
 /**
  * 判定の材料（優勝戦の種別・グレードの補正）を作る。
- * @param {{client: object, era: "kb"|"main", ranges: Array<{from: string, to: string}>, activeFrom?: string|null}} opts
+ * 範囲ごとに racer_career_inputs を呼び、打ち切り（57014・15秒の中断）で落ちた範囲は半分に割って数え直す（racerCareerSplit.js）。
+ * activeFromRangeStart が true なら、直近に出た選手を範囲ごとにその範囲の始まりから取る（main の --all。
+ * 1年分の出走表を1回で読むと statement timeout に当たった、2026-12-02）。範囲を割っても取る選手の和は同じ。
+ * @param {{client: object, era: "kb"|"main", ranges: Array<{from: string, to: string}>, activeFrom?: string|null,
+ *   activeFromRangeStart?: boolean, log?: (s: string) => void}} opts
  */
 export async function loadJudgeInputs({
   client,
   era,
   ranges,
   activeFrom = null,
+  activeFromRangeStart = false,
+  log = () => {},
 }) {
   const stages = new Set();
   const series = [];
   const active = new Set();
-  for (const r of ranges) {
-    const data = await rpc(client, "racer_career_inputs", {
+  const fetchOne = (r) =>
+    rpc(client, "racer_career_inputs", {
       p_era: era,
       p_from: r.from,
       p_to: r.to,
-      p_active_from: activeFrom,
+      p_active_from: activeFromRangeStart ? r.from : activeFrom,
     });
-    for (const s of data.stages ?? []) stages.add(s);
-    series.push(...(data.series ?? []));
-    for (const id of data.active_racer_ids ?? []) active.add(Number(id));
+  for (const range of ranges) {
+    for (const { result: data } of await computeSplittingOnTimeout(fetchOne, range, { log })) {
+      for (const s of data.stages ?? []) stages.add(s);
+      series.push(...(data.series ?? []));
+      for (const id of data.active_racer_ids ?? []) active.add(Number(id));
+    }
   }
   const groups = specialSeriesGroups(series);
   const venueDays = groups.flatMap((g) => g.venueDays);

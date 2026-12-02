@@ -642,6 +642,10 @@ export const SCRAPE_JOBS = Object.freeze({
   // 1回の所要時間は未検証（適用前に1か月分を EXPLAIN ANALYZE で測る）。実装: scripts/lib/racerBoatReturnBaselineJob.js
   racer_boat_return_baseline: { kind: "daily", targetTimeJst: "01:20", leaseSec: 300, maxDurationSec: 300 },
 
+  // 全国の人気×枠番ごとの着順の数（popularity_finish_distribution、BOA-1745、ADR-0115）。外部サイトへの通信は無い。
+  // 365日の窓を月ごとに約13回 RPC で数える（所要は手元で未測。shadow の report の ms で確かめる）。実装: scripts/lib/popularityFinishDistributionJob.js
+  popularity_finish_distribution: { kind: "daily", targetTimeJst: "07:30", leaseSec: 300, maxDurationSec: 300 },
+
   // facts の表の main 層（race_facts・run_facts、ADR-0113、docs/design/past-data-backfill/plan.md §3）。外部サイトへの通信は無い。
   // 30分ごとに前日と当日を、JST 01〜05時は加えて古い半月を1つ組み立て直す（進みは cursor）。実装: scripts/lib/raceFactsMainJob.js
   race_facts_main: { kind: "continuous", leaseSec: 300, maxDurationSec: 300 },
@@ -652,12 +656,7 @@ export const SCRAPE_JOBS = Object.freeze({
   // 当日の出走表（races_init が 05:00 JST 開始・約15分）が揃った後の 05:30 JST。
   // 完全性チェックを満たさないときは incomplete を返して対象日を済みにしないため、
   // vercel.json の補足のスロット（06:30 / 08:00）が同じ対象日をもう一度処理する。
-  morning_digest: {
-    kind: "daily",
-    targetTimeJst: "05:30",
-    leaseSec: 300,
-    maxDurationSec: 120,
-  },
+  morning_digest: { kind: "daily", targetTimeJst: "05:30", leaseSec: 300, maxDurationSec: 120 },
   // BOA-271 アナロジー・ファインダー v16 の展示後の段（類似レースの並べ直し。plan「展示後の段」、tasks T4-3）。
   // 2分ごと（JST 6:00〜23:58）に、6艇の展示タイムがそろった（か欠場が分かった）締切前のレースを最大20件処理する。
   // 外部サイトへは通信しない。

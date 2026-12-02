@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
 import { getAiCopyPromptLabel } from "../../utils/aiCopyPrompts";
@@ -14,25 +15,44 @@ export default function AiCopyButton({
   onCopy,
 }) {
   const { t } = useTranslation();
-  const { buildText, isReady } = useAiCopyText({
+  const { buildTextWithResearch, isReady } = useAiCopyText({
     raceId,
     prediction,
     race,
     venueCode,
   });
 
+  const [copying, setCopying] = useState(false);
+
   if (!isReady) return null;
 
+  // 龍神の集計は押したときに取る。取る間は await が挟まるので、Safari が「押した操作の中」と見なせるよう
+  // ClipboardItem に Promise のまま渡す（使えない環境は取ってから writeText）
+  const writeClipboard = async (textPromise) => {
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/plain": textPromise.then((text) => new Blob([text], { type: "text/plain" })),
+        }),
+      ]);
+      return;
+    }
+    await navigator.clipboard.writeText(await textPromise);
+  };
+
   const handleCopy = async () => {
+    if (copying) return;
+    setCopying(true);
     try {
-      const text = buildText(promptType);
-      await navigator.clipboard.writeText(text);
+      await writeClipboard(buildTextWithResearch(promptType));
       // コピーできたときだけ送る（BOA-822 の計測。展開予測の節を外す前後を比べる）
       const ev = aiCopyEventOf({ raceId, promptType, place: variant });
       if (ev) trackEvent(ev.name, ev.params);
       onCopy?.(t("aiCopy.toastSuccess"), "success");
     } catch {
       onCopy?.(t("aiCopy.toastError"), "error");
+    } finally {
+      setCopying(false);
     }
   };
 
@@ -55,9 +75,11 @@ export default function AiCopyButton({
       type="button"
       className={`ai-copy-btn ai-copy-btn-${variant}`}
       onClick={handleCopy}
-      style={style}
+      disabled={copying}
+      aria-busy={copying}
+      style={{ ...style, ...(copying && { opacity: 0.7, cursor: "progress" }) }}
     >
-      {t("aiCopy.bannerLabel")}
+      {copying ? t("aiCopy.copying") : t("aiCopy.bannerLabel")}
     </button>
   );
 

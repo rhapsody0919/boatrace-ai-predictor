@@ -130,7 +130,7 @@ export function useMotorView(m) {
   return {
     currentParts, expandedParts, ...trend, ...rate, showVenueRank, venueRankCell,
     todayHighlightCourse, ...cols,
-    ...computeRankClasses(breakdown, cols.firstPlaceRates, RATE_DEPS),
+    ...computeRankClasses(breakdown, RATE_DEPS),
     drillPowerIndexTone, venueColsLabel: makeVenueColsLabel(t, cols),
     ...computePeriodView(m, PERIOD_DEPS),
     // ディープリンク先の会場が「本日開催中」の一覧に無い（過去レースへ飛んだとき）。

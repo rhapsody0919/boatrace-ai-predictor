@@ -6,7 +6,7 @@
 flowchart LR
   D0["D0 docs\n承認の記録"] --> T1
   T1["T1 保存の純関数\n＋part の表"] --> T2["T2 保存の hook\n＋効きの記録"] --> T3a["T3a 枠と画面\n＋ドラッグ"] --> T3b["T3b 既定の4部品"]
-  T3b --> T5c["T5c 気になるレース"] --> T4["T4 選手・会場の部品\n＋足す板"]
+  T3b --> T3c["T3c SG・G1 と今日の開催\n＋既定を6つに"] --> T5c["T5c 気になるレース"] --> T4["T4 選手・会場の部品\n＋足す板"]
   T3b --> T5a["T5a ヘッダ＋トップのリンク"]
   T4 --> T5b["T5b 選手・会場の＋マイボードに足す"]
   T5a --> T6["T6 公開"]
@@ -30,7 +30,7 @@ flowchart LR
 - 中身: plan §2。`visit_day` は変えない（`verify-visit-day.js` が引数のキーを固定している）
 - done: 状態の移り（default/saved/empty/newer/broken）と効きの記録を verify で照らす
 
-## T3a /my の枠と画面
+## T3a /my の枠と画面（556行で線を越えたので3本に分ける: 1 枠 #4084・2 ⋯と元に戻す・3 ドラッグとキーボード）
 
 - 変える: `src/pages/MyDashboard.jsx`（新）・`src/components/my/MyPartFrame.jsx`・CSS・`src/AppRouter.jsx`（`my`）・ja の訳のキー
 - 中身: screens §1〜3（ドラッグの並べ替え・⋯で外す・空の状態・既定の帯）、plan §4 のドラッグの作り方の比べ、noindex、`my_open`・`my_part_remove`、`home.aiIntro.ageNotice`、`MY_DASHBOARD_PUBLIC=false`（`featureFlags.js` は6ファイル目になるなら T3b へ）
@@ -42,6 +42,12 @@ flowchart LR
 - 中身: spec §2 の `my.upcomingDeadline`・`my.todayInCaution`・`my.favoriteRuns`・`my.formRanking`、0件の文、失敗は InlineFetchError。`my_part_click`
 - 5ファイルを超えたら「締切・注意度」と「☆選手・勝率の変化」に分ける
 - done: 既定の4つが値で出る・1つの失敗で他が出る・トップの見た目が変わらない（E2E）。ライトとダークをモックと並べる（mock-diff-checker）
+
+## T3c 既定を6つにする（オーナー 2026-12-02）
+
+- 変える: `src/pure/myParts.js`（2つの card・既定の6つ）・`src/components/my/` の2つの入口・`partComponents.js`・ja の訳
+- 中身: 今日の SG・G1（元は `src/components/race/SgNowBanner.jsx`、`venuesData` を受ける。無い日は0件の文）と今日の開催（元は `src/components/race/VenueGrid.jsx`、24会場。縦に長いので既定の末）。☆0の `my.favoriteRuns` の中の SG・G1 の案内は、新しい部品と二重なのでどちらかに寄せる（実装の前に決める）。案はサブエージェントの調べ（未検証: 高さ・取りが1つにまとまるか）
+- done: 既定の6つが値で出る・SG・G1 の無い日の0件の文（E2E）。375px で1画面目に何個入るかを記録する
 
 ## T5c 「＋気になる」と気になるレースの部品（`race.pins`）
 

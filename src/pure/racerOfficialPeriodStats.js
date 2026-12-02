@@ -12,6 +12,8 @@
  * - 進入数が10未満の率は出さない（null）。10〜29は「参考」、30以上はそのまま
  */
 
+import { officialPeriodOf } from "./basicInfoStatsPeriodMeet.js";
+
 export const COURSE_RATE_MIN_ENTRIES = 10;
 export const COURSE_RATE_FIRM_ENTRIES = 30;
 /** コース別は直近3期を合算する（1期だと1コースあたりの進入が少ない。A1 の中央値で6コース16走） */
@@ -164,22 +166,37 @@ export function buildCourseRows(rows, periods = COURSE_SUM_PERIODS) {
 }
 
 /**
- * 選手ページの最初の画面の要約（BOA-1688 R1）。最新の期は出走のある期のうち一番新しい期。
+ * 選手ページの最初の画面の要約（BOA-1688 R1）。
+ * - today（JST の YYYY-MM-DD）を渡すと、公式の選手ページ・出走表がその日に使っている期（officialPeriodOf）の行で組む
+ *   （2026-12-02 オーナー「頭は公式と同じ今の期」。最新の行を使うと 11〜12月・5〜6月に1つ先の期を出していた）。
+ *   その期の行が無い・出走0なら null。題名（racerPageHead）・生の HTML の head も同じ today で呼ぶ
+ * - today を渡さないときは、出走のある期のうち一番新しい期（旧来の動き。verify の既存の期待が見る）
  * - fCount はその期のコース別 F（c{N}_f）の和。列が全部 NULL なら null（出さない）
  * - finals・wins は取り込んだ全期の和。sinceLabel は和の最初の期の呼び名（データから組む）
- * - dateModified は最新の期の calc_to（ISO の日付）
- * @returns {object | null} 出走のある期が無ければ null
+ * - dateModified はその期の calc_to（ISO の日付）
+ * @param {object[]} rows racer_period_stats の行
+ * @param {string|null} [today] JST の今日 `YYYY-MM-DD`
+ * @returns {object | null}
  */
-export function buildRacerSummary(rows) {
+export function buildRacerSummary(rows, today = null) {
   const all = [...(rows ?? [])].sort(
     (a, b) => a.period_year - b.period_year || a.period_no - b.period_no,
   );
-  const latest = all.findLast((r) => (num(r.starts) ?? 0) > 0);
+  const hasStarts = (r) => (num(r.starts) ?? 0) > 0;
+  const inUse = today ? officialPeriodOf(today) : null;
+  if (today && !inUse) throw new Error(`buildRacerSummary: today が YYYY-MM-DD でない: ${today}`);
+  const latest = inUse
+    ? all.find((r) => r.period_year === inUse.periodYear && r.period_no === inUse.periodNo && hasStarts(r))
+    : all.findLast(hasStarts);
   if (!latest) return null;
   const fCols = COURSES.map((c) => num(latest[`c${c}_f`]));
   const sum = (key) => all.reduce((s, r) => s + (num(r[key]) ?? 0), 0);
   return {
     label: periodLabel(latest.period_year, latest.period_no),
+    rangeLabel: periodRangeLabel(latest.calc_from, latest.calc_to),
+    appliedLabel: periodAppliedLabel(latest.period_year, latest.period_no),
+    grade: latest.grade ?? null,
+    avgSt: num(latest.avg_st),
     winRate: num(latest.win_rate),
     top2Rate: num(latest.top2_rate),
     starts: num(latest.starts),
