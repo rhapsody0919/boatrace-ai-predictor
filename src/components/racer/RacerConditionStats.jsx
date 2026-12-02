@@ -13,10 +13,10 @@ function DiffLabel({ rate, base }) {
   if (rate === null || base === null) return null;
   const diff = Math.round((rate - base) * 1000) / 10;
   const abs = Math.abs(diff).toFixed(1);
-  if (diff === 0) return <span className="racer-cond-diff">±{abs}</span>;
+  if (diff === 0) return <span className="racer-cond-diff">±{abs}pt</span>;
   return (
     <span className={`racer-cond-diff ${diff > 0 ? "is-better" : "is-worse"}`}>
-      {diff > 0 ? `↑+${abs}` : `↓−${abs}`}
+      {diff > 0 ? `+${abs}pt` : `−${abs}pt`}
     </span>
   );
 }
@@ -70,7 +70,7 @@ function ConditionRateCells({ row, overall }) {
 
 /**
  * 選手ページの「レース条件別の成績」（BOA-336）。天候・風速・波高ごとの成績を行に並べ、
- * 本人の全体との差を緑／赤＋↑↓で出す（30走以上で、その条件対それ以外の差が |z|≥1.96 の率だけ）。会場・枠番などのフィルタには連動しない。
+ * 本人の全体との差を緑／赤＋符号つきの数字（+3.2pt）で出す（30走以上で、その条件対それ以外の差が |z|≥1.96 の率だけ）。会場・枠番などのフィルタには連動しない。
  *
  * @param {{history: Array|null}} props getRacerRaceHistory() の戻り値。読み込み中・失敗は null
  */

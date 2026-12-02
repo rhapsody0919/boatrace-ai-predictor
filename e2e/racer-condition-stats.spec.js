@@ -43,7 +43,7 @@ test.describe("選手ページのレース条件別の成績（BOA-336）", () =
       sec.locator(".racer-cond-overall .racer-cond-diff"),
     ).toHaveCount(0);
     await expect(sec.locator(".racer-cond-diff").first()).toHaveText(
-      /^(↑\+|↓−|±)\d+\.\d$/,
+      /^(\+|−|±)\d+\.\dpt$/,
     );
 
     // 5走未満の条件は出さない
