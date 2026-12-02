@@ -36,4 +36,10 @@ export const TERM_MEANING_OF = Object.freeze({
   expectedCourseWinRate: "expectedCourseWinRate",
   returnRate: "returnRate",
   prevResult: "prevResult",
+  // ST タブ（ST考察の見出し・級別の行・安定率・抜出・出遅率。F・L は boatrace.jp 用語辞典 28/y_238・19/y_175）
+  stConsideration: "stTiming",
+  flyingCount: "gradeFl",
+  stStable: "stStable",
+  stBreakout: "stBreakout",
+  stLate: "stLate",
 });
