@@ -62,6 +62,25 @@ function useActiveTabId(tabs, defaultTabId, initialTabId) {
   return [activeId, setActiveId];
 }
 
+// タブの名前。lead（読み上げだけの頭）と sub（2行目の小さい字、括弧は読み上げだけ）は無くてもよい
+function TabName({ tab }) {
+  return (
+    <>
+      <span className="race-tabs-btn-main">
+        {tab.lead && <span className="race-tabs-sr-only">{tab.lead}</span>}
+        {tab.label}
+      </span>
+      {tab.sub && (
+        <span className="race-tabs-btn-sub">
+          <span className="race-tabs-sr-only">{tab.sub.open}</span>
+          {tab.sub.text}
+          <span className="race-tabs-sr-only">{tab.sub.close}</span>
+        </span>
+      )}
+    </>
+  );
+}
+
 function TabBar({ tabs, activeTab, barRef, onSelect }) {
   // 列の数は CSS の変数で渡す（767px 以下は2段、768px 以上は1段＝タブ数）。2段の列は、確定の前（8つ）と後（9つ）で
   // タブの位置と字の大きさが変わらないよう、8つ以上なら5列にそろえる（オーナー 12/1、案A）。それより少なければ÷2の切り上げ
@@ -89,7 +108,7 @@ function TabBar({ tabs, activeTab, barRef, onSelect }) {
           className={`race-tabs-btn${tab.id === activeTab?.id ? " is-active" : ""}`}
           onClick={() => onSelect(tab.id)}
         >
-          {tab.label}
+          <TabName tab={tab} />
         </button>
       ))}
       {/* 2段目の空き（5＋3・5＋4）を地の色で埋める。線の色の地が灰色の塊に見えないように（1段の幅では CSS で消す） */}

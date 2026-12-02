@@ -863,8 +863,14 @@
     "motor": "모터",
     "meet": "이번 시리즈",
     "beforeInfo": "직전 정보",
+    "beforeInfoSub": "진입·전시",
+    "subOpen": " (",
+    "subClose": ")",
     "oddsList": "오즈",
     "result": "결과",
+    "sonarTab": "용신 소나",
+    "sonarTabLead": "",
+    "sonarSub": "유사 레이스",
     "sonar": "용신 소나"
   },
   "wakuInfo": {
