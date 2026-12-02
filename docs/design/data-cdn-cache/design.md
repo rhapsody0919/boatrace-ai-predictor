@@ -94,7 +94,7 @@ referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで
 
 - 0件・null の応答は s-maxage=15（結果待ちの画面を長く残さない。検索に「結果待ち」が載るのも防ぐ）
 - **古さは重なる**: CDN の TTL＋swr の上に、同じブラウザの `withCache`（30分）が乗る。日次の表は最大約50分古い（今は最大30分）。表示の意味が変わらない表だけを長くする
-- 手で消す: 応答に `Vercel-Cache-Tag: sb-<表>` を付け、取り込みの直しの後は表の単位で消す（Vercel の invalidate by tag。手順は段1の PR に書く）
+- 手で消す: 応答に表の単位の cache tag を付け、取り込みの直しの後は表の単位で消す（Vercel の invalidate by tag）。header の名前と今のプランで使えるかは未確認で、段1で確かめる。使えなければ消し方は上限 21600 秒と配備で空になることだけ
 
 ## 3. 案の比較
 
@@ -118,7 +118,7 @@ referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで
 | ログの取り込み | 1行の大きさ×$0.50/GB（20GB/月まで込み、2027年の初めから課金） | 0 | 1行 |
 | 転送量 | $0.09/GB（250GB 込み） | Vercel $0.15/GB〜（1TB 込み、分け合う） | 両方 |
 
-- 分かれ目: HIT 1M 本の $2.6 は、Supabase のログ 約5.2GB 分。**ログ1行が約5KB より小さければ、本数が同じ A1 は Supabase 直より高い**（目安。1行の大きさは未計測。込みの量の残りでも変わる）
+- 分かれ目: 1M 本あたり A1 が足す額は 2.6＋0.6×(1−h) ドル（h は HIT 率。MISS は関数の分が乗る）、減らせるのは HIT の分のログ 0.5×h×s ドル（s はログ1行の KB）。**s > (2.6＋0.6(1−h)) ÷ (0.5h) のときだけ A1 が安い**。h=1 で 5.2KB、h=0.8 で 約6.8KB、h=0.5 で 約12.8KB（目安。s は未計測。転送の単価の差 Vercel $0.15/GB・Supabase $0.09/GB を入れると分かれ目はさらに上がる。込みの量の残りでも変わる）
 - だから A1 だけを入れても請求は下がらないことがある。A1 の確かな得は (1) DB の CPU・IO が PV に比例しない (2) Supabase の込みの量を超えたときの上振れが止まる (3) B1 と組むと要求の本数そのものが減る
 - 判定は Supabase・Vercel の両方の請求の差で行う（片方だけで判定しない）
 
@@ -139,7 +139,9 @@ referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで
 
 - 中継用の client を同じファイルで作る（`verify-query-errors.js:75` は `createClient(` をこのファイルの外で禁じている）。`auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }`、鍵はダミー（空文字は supabase-js が拒む）、`global.fetch` で鍵の header を外し Accept・Prefer をクエリへ移す
 - 今の `supabase.from(table)` を「許可の表なら中継、それ以外は直」に振り分ける。書き込み（insert・upsert 等）は表に依らず直。Queries のファイルは変えない。移す表は一覧に1行足すだけ、戻すのも1行
-- 中継が 5xx・ネットワークの失敗・**403（関門）**を返したときは、1回だけ直で取り直し、戻った回数を `console.warn` と計測に出す（戻りが多いと Supabase の本数が二重になる）
+- 中継が 5xx・ネットワークの失敗・**403（関門）**・**中継が自分で拒んだ応答**（許可の引数の漏れ・URL の長さ・埋め込みの制限。中継は `x-sb-relay-reject` の印を付ける）を返したときは、1回だけ直で取り直し、戻った回数を `console.warn` と計測に出す（戻りが多いと Supabase の本数が二重になる）。PostgREST 自身の 400 は取り直さない。段2の verify で、許可の表を読む `src/` の全ての呼び出しの引数名・埋め込み・URL の長さも照らす
+- `from()` の包みで select だけを中継の builder に、insert・upsert・update・delete を直の builder に回す。RPC は包みが許可の関数にだけ `get: true` を付ける（Queries を変えない）
+- 中継は `__a`・`__p`・`__h` を必ず消してから PostgREST へ送り、header に戻す（残すと列の絞りとして 400）
 - localStorage の `withCache` はそのまま
 - 全体を直へ戻す環境変数 `VITE_DATA_CACHE=off`（配備が要る。即時の戻しは上の取り直し）
 
@@ -152,9 +154,10 @@ referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで
 
 | 段 | 中身 | 確かめ |
 |---|---|---|
+| 段0' ADR | 新しい ADR（画面の読み取りを中継に寄せる・ADR-0103 決定5の前提を改める）を段1より前に出す（実装が決定を先取りしない） | オーナーの承認 |
 | 段0 計測（窓口・手元） | ① 1ページの本数（手元の dev と録画で数える）② Supabase のログ1行の大きさ（Usage の GB ÷ 件数）③ referer の無い2/3の内訳（CI・service key・匿名キーの直叩き・ASN）④ Vercel の今月の CDN Requests と転送量 ⑤ `pg_proc.provolatile` ⑥ 関門の observe のログの reason 別の件数 | 3.1 の分かれ目を実数で書き直す。①〜④で A1 のお金が合わなければ B1 と D を先にする |
 | 段1 中継だけ出す（画面は切り替えない） | `api/sb/[...path].js`・`sbRelayPolicy.js`・`verify-sb-relay.js`（許可の外・POST・過去の判定・TTL・header の許可） | 本番で `x-vercel-cache` の MISS→HIT、catch-all の配線、関門の reason（claude/ の枝は Preview を作らないので本番で見る） |
-| 段2 日次・不変の表を切り替え | supabaseClient.js の振り分け＋`vite.config.js` の proxy に `sb` を足す（dev で SPA の HTML が返るのを防ぐ） | 録画（`*.supabase.co/rest/v1/`）と URL が変わるので、同じ PR か直後に録画の撮り直し |
+| 段2 日次・不変の表を切り替え | supabaseClient.js の振り分け＋`vite.config.js` の proxy に `sb` を足す（dev で SPA の HTML が返るのを防ぐ） | 段1が本番に出た後に出す（CI の e2e は `/api/sb` を本番へ素通しで送るので、ADR-0106 の定時の配備を待たないと赤）。録画（`*.supabase.co/rest/v1/`）と URL が変わるので、同じ PR か直後に撮り直し |
 | 段3 B1 の1本目 | 機力指数を RPC 1本に（`db-draft.md` の案→オーナーの db-apply→画面の切り替え） | レース詳細の本数が 約22〜30本減るか |
 | 段4 以降 | 当日の出走表・生の値の表を短い TTL で。ページ送り（`.range()`）を使う当日の表は、ページごとにキャッシュの時刻がずれて重なり・抜けが出うるので、送りの無い取り方に直してから | 表ごとに |
 
@@ -202,10 +205,10 @@ referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで
 
 ## 8. PR の分け方（AGENTS.md の300行5ファイル、src と docs を混ぜない）
 
+0. docs（段1より前）: 新しい ADR（画面の読み取りを中継に寄せる。ADR-0103 決定5の前提を改める。番号は PR のときの最大＋1）と `cache-strategy.md`。`verify-cache-config.js` は関数を名指しで見るので、中継の TTL の表の検査を段1の verify に入れる
 1. 段1: `api/sb/[...path].js`・`api/_lib/sbRelayPolicy.js`・`scripts/maintenance/verify-sb-relay.js`（`vercel.json` は変えない）
 2. 段2: `src/services/supabaseClient.js`・`vite.config.js`
 3. 録画の撮り直し
-4. docs: 新しい ADR（画面の読み取りを中継に寄せる。ADR-0103 決定5の前提を改める。番号は PR のときの最大＋1）と `cache-strategy.md`。`verify-cache-config.js` は関数を名指しで見るので、中継の TTL の表の検査を段1の verify に入れる
 
 ## 9. 審査の指摘と対応（2026-12-02）
 
@@ -220,7 +223,8 @@ referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで
 | HIT でも middleware、描画の時間は未計測（seo） | P1 | 5.4・6 |
 | bingbot が許可に無い（seo） | P1 | 6、段0 |
 | 回数の上限の前提・過去の補完・判定の測り方・キャッシュ外し・ページ送り・古さの重なり・2つ目の client・RPC の GET（architect） | P2〜P3 | 5.4・2.3・4.1・4.4 段4・4.2・4.3 |
-| 新しい ADR が要る（architect） | — | 8 の4 |
+| 新しい ADR が要る（architect） | — | 8 の0（段1より前） |
+| 再審査: 分かれ目は HIT 率込みの式に／中継自身の拒否を取り直さない（architect） | P1 | 3.1 の式、4.2 の印 `x-sb-relay-reject` |
 
 ## 10. 未確認・決めていない事
 
