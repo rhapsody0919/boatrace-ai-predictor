@@ -54,10 +54,16 @@ function ValueLabel({ chartData, metric, inUseIndex, x0, cw, y, W }) {
     ? inUseIndex
     : chartData.findLastIndex((d) => d[metric.key] != null);
   if (i < 0) return null;
+  // 札は帯より幅が広い。隣の期の段が札の高さに来ると数字を横切る（73.2% が 78.2% に見えた）ので、そのときは段の下に置く
+  const at = y(chartData[i][metric.key]);
+  const hit = [i - 1, i + 1].some((j) => {
+    const v = chartData[j]?.[metric.key];
+    return v != null && y(v) > at - 20 && y(v) < at;
+  });
   return (
     <text
       x={Math.min(x0(i) + cw / 2, W - PAD.r - 16)}
-      y={y(chartData[i][metric.key]) - 6}
+      y={hit ? at + 16 : at - 6}
       className="rps-latest-value"
       textAnchor="middle"
     >
@@ -236,9 +242,11 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
       <p className="racer-official-note">
         1本の段が半年分の成績（下の札は公式の呼び名と、成績を集め始めた月）。級は半年ごとに見直され、
         {inUseIndex >= 0
-          ? `点線の枠の ${spanLabel(chartData[inUseIndex].range)} の成績で今の級が決まりました。`
+          ? `点線の枠の${spanLabel(chartData[inUseIndex].range)}の成績で今の級が決まりました。${
+              inUseIndex < n - 1 ? `右端の段は次の級を決める半年（${spanLabel(chartData[n - 1].range)}）です。` : ""
+            }`
           : "11月〜翌年4月の成績でその年の7〜12月の級、5〜10月の成績で翌年1〜6月の級が決まります。"}
-        {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走。"}
+        {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走回数。"}
         {metric.key === "avgSt" && "平均ST は上ほど速いスタートです。"}
         {metric.key === "winRate" && "上の「選手調子（全国勝率）」は出走表の勝率で、集計の期間が違います。"}
         期の帯に触れる・押すと、その期の値と走数が出ます。

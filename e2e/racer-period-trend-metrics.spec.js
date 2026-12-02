@@ -54,7 +54,7 @@ test("今の級を決めた期の点線の枠と、成績を集め始めた月�
   await expect(chart.getByTestId("rps-in-use")).toBeAttached({ timeout: 30000 });
   // 枠の見出しに、その期の成績の期間（例「25年11月〜26年4月」）。枠の下に隣の期の月の札を置かない（今の級をその月からの成績で決めたように読めた）
   await expect(chart.getByTestId("rps-in-use")).toContainText(/今の級を決めた半年（\d{2}年\d{1,2}月〜\d{2}年\d{1,2}月）/);
-  await expect(chart.locator(".racer-official-note")).toContainText(/点線の枠の \d{2}年\d{1,2}月〜\d{2}年\d{1,2}月 の成績で今の級が決まりました/);
+  await expect(chart.locator(".racer-official-note")).toContainText(/点線の枠の\d{2}年\d{1,2}月〜\d{2}年\d{1,2}月の成績で今の級が決まりました/);
   const from = chart.locator(".rps-from");
   await expect(from.first()).toHaveText(/^\d{2}年\d{1,2}月〜$/);
   // 枠は期の帯1つ分で、最新の期より右に出ない
