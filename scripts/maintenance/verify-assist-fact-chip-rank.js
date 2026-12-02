@@ -96,4 +96,105 @@ assert.equal(
   "2着以内・3着以内は着順を添える",
 );
 
+// ---- 値そのもの（製品の factChips・文言の関数を呼んで、順位・率・差・金にする条件・語を固定する）----
+const pick = (cs) =>
+  cs.map((c) =>
+    [
+      c.key,
+      c.level,
+      c.bucket,
+      c.hit,
+      c.gold,
+      c.pair?.join("/") ?? "-",
+      c.rank ? `${c.rank.from}-${c.rank.to}/${c.rank.of}` : "-",
+    ].join(" "),
+  );
+assert.deepEqual(
+  pick(chips),
+  [
+    "nat_win large 3 false false - 3-3/6",
+    "recent_win30 large 2 false false - 2-2/6",
+    "series_score large 1 false false - -",
+    "loc_win large 6 true true 325/1187 5-5/5",
+    "st_mean30 large 1 true true 123/277 1-1/6",
+    "motor_2 some 6 true true 205/675 6-6/6",
+    "boat_2 unclear 2 false false - 2-2/6",
+  ],
+  "NC（全国）の1号艇の札: 項目・判定・位置・当たり/母数・順位",
+);
+assert.deepEqual(
+  pick(ncr),
+  [
+    "nat_win unclear 3 false false - 3-3/6",
+    "loc_win unclear 6 true false 14/34 5-5/5",
+    "recent_win30 unclear 2 false false - 2-2/6",
+    "st_mean30 unclear 1 true false 13/22 1-1/6",
+    "boat_2 unclear 2 false false - 2-2/6",
+    "motor_2 unclear 6 true false 15/26 6-6/6",
+    "series_score none 1 false false - -",
+  ],
+  "NCR（準優勝戦）の1号艇の札",
+);
+assert.deepEqual(
+  [scope.kind, scope.n, scopeNcr.kind, scopeNcr.n],
+  ["NC", 3339, "NCR", 119],
+);
+assert.deepEqual(
+  [st, motor, by(chips, "loc_win")].map((c) => [c.good, c.bad]),
+  [
+    ["early", "late"],
+    ["high", "low"],
+    ["high", "low"],
+  ],
+);
+// 差（公開している値どうしの差）
+assert.equal(C.factDiff(factDiffPoints(13 / 22, "54.6")), "差 +4.5ポイント");
+assert.equal(C.factDiff(factDiffPoints(14 / 34, "54.6")), "差 −13.4ポイント");
+assert.equal(C.factDiff(factDiffPoints(0.5465, "54.6")), "差 0.0ポイント");
+
+// 文言の部品（語・名前・着順の言葉・旧の札の文。旧の札の文は全貌動画が使う）
+assert.deepEqual(Object.entries(C.factWords), [
+  ["high", "高い"],
+  ["low", "低い"],
+  ["early", "早い"],
+  ["late", "遅い"],
+  ["fast", "速い"],
+  ["slow", "遅い"],
+]);
+assert.deepEqual(Object.values(C.factNames), [
+  "全国勝率",
+  "当地勝率",
+  "直近30走の1着率",
+  "モーター2連率",
+  "ボート2連率",
+  "平均ST（直近30走）",
+  "展示タイム",
+  "今節の平均着順点",
+]);
+assert.deepEqual(Object.values(C.factLevel), [
+  "差が大きい",
+  "差がある",
+  "差は小さい",
+  "件数が少なく差ははっきりしない",
+]);
+for (const [t, label] of [
+  [1, "1着"],
+  [2, "2着以内"],
+  [3, "3着以内"],
+]) {
+  assert.equal(
+    C.factHit("高い", 77, 1793, 72, t),
+    `▲6艇で一番高いとき ${label} 77%・1,793件（全体 72%）`,
+  );
+  assert.equal(
+    C.factValue(77, 1793, "72.0", t),
+    `1,793件中 ${t === 1 ? "" : `${label} `}77%（全体 72.0%）`,
+  );
+}
+assert.equal(C.factNoToday, "今日の値なし");
+assert.equal(C.factFinalOff("準優勝戦"), "準優勝戦の日は使わない");
+assert.equal(C.factsHeading(3), "差がつく材料（3号艇）");
+assert.equal(C.factsNotCause, "過去の割合で、原因とは限らない");
+assert.equal(C.factsAll(2), "全部の材料（2号艇）");
+
 console.log("全ての検証に成功しました");

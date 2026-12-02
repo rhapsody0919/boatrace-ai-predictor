@@ -62,9 +62,10 @@ function scene1() {
 function scene2() {
   check(
     "着順の言葉: 札・入口1行・見出し・問い・セオリーカードが選んだ着順を書く",
-    ASSIST_COPY.factValue(77, 22, "69.7", 2) ===
-      "22件中 2着以内 77%（全体 69.7%）" &&
-      ASSIST_COPY.factValue(59, 22, "54.6") === "22件中 59%（全体 54.6%）" &&
+    ASSIST_COPY.factHit("早い", 77, 22, "69.7", 2) ===
+      "▲6艇で一番早いとき 2着以内 77%・22件（全体 69.7%）" &&
+      ASSIST_COPY.factHit("早い", 59, 22, "54.6") ===
+        "▲6艇で一番早いとき 1着 59%・22件（全体 54.6%）" &&
       ASSIST_COPY.factsEntry(1, 3, 2) ===
         "1号艇の差がつく材料 ▲3件（2着以内）" &&
       ASSIST_COPY.factsEntry(1, 3) === "1号艇の差がつく材料 ▲3件" &&
@@ -252,22 +253,15 @@ function scene5() {
   // 札の言い方: 形容詞に「の」を挟まない（「一番高いのとき」ではなく「一番高いとき」。2026-10-11 ユーザー指摘）
   {
     const words = Object.values(ASSIST_COPY.factWords);
-    const last = { of: 6, from: 6, to: 6 };
     const texts = [
-      ...words.map((w) => ASSIST_COPY.factRank(last, w)),
+      ...words.map((w) => ASSIST_COPY.factHit(w, 77, 1793, 72)),
       ASSIST_COPY.motorChipRate(true, 60, 55),
       ASSIST_COPY.motorChipRate(false, 40, 55),
     ];
     check(
-      "札: 一番下の順位は「6艇中6位（一番高い）」の形（「〜いのとき」にしない。何艇の中の何位かを書く）。同じ値は幅、欠場の5艇は「5艇中」",
+      "札: 「6艇で一番高いとき 1着」の形（「〜いのとき」にしない。誰の中で一番かを書く）",
       texts.every((t) => !/いのとき/.test(t)) &&
-        texts[0] === "6艇中6位（一番高い）" &&
-        ASSIST_COPY.factRank({ of: 6, from: 2, to: 3 }) === "6艇中2〜3位" &&
-        ASSIST_COPY.factRank({ of: 5, from: 5, to: 5 }, "遅い") ===
-          "5艇中5位（一番遅い）" &&
-        ASSIST_COPY.factRank({ of: 6, from: 1, to: 1 }) === "6艇中1位" &&
-        ASSIST_COPY.factDiff(11.7) === "差 +11.7ポイント" &&
-        ASSIST_COPY.factDiff(-4.96) === "差 −5.0ポイント" &&
+        texts[0] === "▲6艇で一番高いとき 1着 77%・1,793件（全体 72%）" &&
         texts.at(-2).startsWith("一番高いとき 1着") &&
         texts.at(-1).startsWith("一番低いとき 1着"),
       JSON.stringify(texts),
