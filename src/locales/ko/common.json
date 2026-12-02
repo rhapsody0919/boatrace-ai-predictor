@@ -768,7 +768,8 @@
     "noNextRace": "다음 경주가 없습니다"
   },
   "raceSummary": {
-    "title": "출주 6정"
+    "title": "출주 6정",
+    "helpLabel": "인야 태그"
   },
   "frontTaking": {
     "badge": "인야",

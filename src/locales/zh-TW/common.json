@@ -768,7 +768,8 @@
     "noNextRace": "沒有下一場比賽"
   },
   "raceSummary": {
-    "title": "出賽6艇"
+    "title": "出賽6艇",
+    "helpLabel": "內側搶道標籤"
   },
   "frontTaking": {
     "badge": "內側搶道",
