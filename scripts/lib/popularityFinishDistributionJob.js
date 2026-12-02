@@ -92,6 +92,41 @@ export function buildRows({ cells, races, excluded }, { from, to, today }) {
 }
 
 /**
+ * 窓を月ごとに RPC で数える。時間切れは {stopped}、RPC の失敗は {error} を返す（数えかけの合計は返さない）
+ * @returns {Promise<{monthParts?: object[][], maxMonthMs?: number, stopped?: string, error?: string}>}
+ */
+export async function collectMonths(client, ranges, shouldStop) {
+  const monthParts = [];
+  let maxMonthMs = 0;
+  const callMonth = async (pFrom, pTo) => {
+    const t0 = Date.now();
+    const { data, error } = await client.rpc(PF_RPC, { p_from: pFrom, p_to: pTo });
+    maxMonthMs = Math.max(maxMonthMs, Date.now() - t0);
+    if (error) throw new Error(`${PF_RPC}(${pFrom}〜${pTo}) が失敗: ${error.message ?? error}`);
+    return data ?? [];
+  };
+  try {
+    for (const [pFrom, pTo] of ranges) {
+      // 途中で時間切れなら、数えかけの合計を書かない（補足の起動が窓の全部を数え直す）
+      if (shouldStop()) return { stopped: pFrom };
+      monthParts.push(await callMonth(pFrom, pTo));
+    }
+    // 数えた最初の月が月の途中から始まるとき（締切時のオッズは 2026-09-29 から）、その月の除いた数は月の初日から数えている。
+    // window_start（= 最初に数えた日）と母数の期間をそろえるため、その月を最初に数えた日から数え直して差し替える
+    const firstIdx = monthParts.findIndex((rows) => rows.length > 0);
+    const firstDate = firstIdx >= 0 ? monthParts[firstIdx][0].first_date : null;
+    if (firstDate && firstDate > ranges[firstIdx][0]) {
+      if (shouldStop()) return { stopped: firstDate };
+      monthParts[firstIdx] = await callMonth(firstDate, ranges[firstIdx][1]);
+    }
+  } catch (e) {
+    // RPC の失敗だけをここで error にする（callMonth が投げる物だけ。種類で分けるための try）
+    return { error: e.message };
+  }
+  return { monthParts, maxMonthMs };
+}
+
+/**
  * @param {{client: object, today: string, dryRun: boolean, now?: Date, shouldStop?: () => boolean,
  *   upsert?: typeof upsertChangedRows, log?: (s: string) => void}} opts
  */
@@ -109,37 +144,10 @@ export async function runPopularityFinishDistributionJob({
   if (violation) return { outcome: "error", error: violation };
   const from = addDaysIso(today, -PF_WINDOW_DAYS);
   const startedAt = Date.now();
-  const monthParts = [];
-  let maxMonthMs = 0;
-  const callMonth = async (pFrom, pTo) => {
-    const t0 = Date.now();
-    const { data, error } = await client.rpc(PF_RPC, { p_from: pFrom, p_to: pTo });
-    maxMonthMs = Math.max(maxMonthMs, Date.now() - t0);
-    if (error) return { error: `${PF_RPC}(${pFrom}〜${pTo}) が失敗: ${error.message ?? error}` };
-    return { rows: data ?? [] };
-  };
-  const ranges = monthRanges(from, to);
-  for (const [pFrom, pTo] of ranges) {
-    // 途中で時間切れなら、数えかけの合計を書かない（補足の起動が窓の全部を数え直す）
-    if (shouldStop()) return { outcome: "ok", incomplete: true, rowsWritten: 0, report: { stoppedAt: pFrom } };
-    const got = await callMonth(pFrom, pTo);
-    if (got.error) return { outcome: "error", error: got.error };
-    monthParts.push(got.rows);
-  }
-  // 数えた最初の月が月の途中から始まるとき（締切時のオッズは 2026-09-29 から）、その月の除いた数は月の初日から数えている。
-  // window_start（= 最初に数えた日）と母数の期間をそろえるため、その月を最初に数えた日から数え直して差し替える
-  const firstIdx = monthParts.findIndex((rows) => rows.length > 0);
-  if (firstIdx >= 0) {
-    const firstDate = monthParts[firstIdx][0].first_date;
-    const [pFrom, pTo] = ranges[firstIdx];
-    if (firstDate > pFrom) {
-      if (shouldStop()) return { outcome: "ok", incomplete: true, rowsWritten: 0, report: { stoppedAt: firstDate } };
-      const got = await callMonth(firstDate, pTo);
-      if (got.error) return { outcome: "error", error: got.error };
-      monthParts[firstIdx] = got.rows;
-    }
-  }
-  const sums = sumCells(monthParts);
+  const got = await collectMonths(client, monthRanges(from, to), shouldStop);
+  if (got.stopped) return { outcome: "ok", incomplete: true, rowsWritten: 0, report: { stoppedAt: got.stopped } };
+  if (got.error) return { outcome: "error", error: got.error };
+  const sums = sumCells(got.monthParts);
   // 期待は0でない（締切時のオッズは 2026-09-29 から毎日入る。0は取り込みか RPC の誤り）
   if (sums.races === 0) return { outcome: "error", error: `窓 ${from}〜${to} で6艇の単勝がそろったレースが0` };
   // window_start は実際に数えた最も古い日（締切時のオッズが窓の初めより後からしか無い間は、その日）
@@ -158,7 +166,7 @@ export async function runPopularityFinishDistributionJob({
   const report = {
     from: windowStart,
     to,
-    months: monthParts.length,
+    months: got.monthParts.length,
     races: sums.races,
     excluded: sums.excluded,
     // 結果のあるレースのうち、6艇の単勝がそろって数えた割合
@@ -167,7 +175,7 @@ export async function runPopularityFinishDistributionJob({
     written: res.written,
     ms: Date.now() - startedAt,
     // 1回の RPC が PostgREST の 8秒の打ち切りに近づいていないかを見る
-    maxMonthMs,
+    maxMonthMs: got.maxMonthMs,
   };
   log(`${PF_TABLE}: ${JSON.stringify(report)}`);
   // 共通ラッパの0件の関門は rowsParsed を見るので、数えたレースの数を入れる。値の変わらない日は書き込み0件が正常
