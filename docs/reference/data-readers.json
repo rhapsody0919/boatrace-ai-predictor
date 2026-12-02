@@ -5,11 +5,11 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3274,
-    "filesWithAccess": 344,
-    "tableReaders": 997,
-    "tableWriters": 208,
-    "rpcCallers": 60,
+    "sourceFiles": 3276,
+    "filesWithAccess": 345,
+    "tableReaders": 1014,
+    "tableWriters": 209,
+    "rpcCallers": 61,
     "nameMentions": 294,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
@@ -7638,6 +7638,15 @@
           "test": true
         },
         {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:48",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "*"
+          ],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verifyData/full-picture-scene2-b-8.js:86",
           "op": "rest",
           "via": "rest",
@@ -12831,6 +12840,26 @@
           "columns": []
         },
         {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:46",
+          "op": "select",
+          "via": "rest",
+          "columns": [
+            "*"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:46",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "*",
+            "__h",
+            "__p"
+          ],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
           "op": "rest",
           "via": "rest",
@@ -13065,7 +13094,10 @@
           "sql": []
         }
       },
-      "columnsNotInSnapshot": [],
+      "columnsNotInSnapshot": [
+        "__h",
+        "__p"
+      ],
       "mentions": [
         "scripts/analysis/analogy-finder-t1/t1_1_stage_rule.py:282",
         "scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:73"
@@ -26804,6 +26836,123 @@
           ]
         },
         {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:41",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:42",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:45",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:45",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "__a",
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:51",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:52",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:77",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:81",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:86",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:94",
+          "op": "rest",
+          "via": "rest",
+          "columns": [],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:129",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code",
+            "name"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:130",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code",
+            "name"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:131",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:132",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "code"
+          ],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verify-sb-relay.js:86",
           "op": "rest",
           "via": "rest",
@@ -26864,6 +27013,15 @@
             "avg_first_win_rate_race_count",
             "updated_at"
           ]
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:47",
+          "op": "insert",
+          "via": "rest",
+          "columns": [
+            "?"
+          ],
+          "test": true
         }
       ],
       "readByRpc": [
@@ -26881,6 +27039,13 @@
             "scripts/maintenance/update-venue-stats.js:53",
             "scripts/maintenance/update-venue-stats.js:65",
             "scripts/maintenance/update-venue-stats.js:81",
+            "scripts/maintenance/verify-sb-relay-fetch.js:129",
+            "scripts/maintenance/verify-sb-relay-fetch.js:130",
+            "scripts/maintenance/verify-sb-relay-fetch.js:131",
+            "scripts/maintenance/verify-sb-relay-fetch.js:132",
+            "scripts/maintenance/verify-sb-relay-fetch.js:41",
+            "scripts/maintenance/verify-sb-relay-fetch.js:42",
+            "scripts/maintenance/verify-sb-relay-fetch.js:45",
             "scripts/maintenance/verify-sb-relay.js:86",
             "src/services/core.js:324",
             "src/services/venueQueries.js:57",
@@ -26894,6 +27059,8 @@
         "name": {
           "readers": [
             "scripts/maintenance/update-venue-stats.js:81",
+            "scripts/maintenance/verify-sb-relay-fetch.js:129",
+            "scripts/maintenance/verify-sb-relay-fetch.js:130",
             "scripts/maintenance/verify-sb-relay.js:86",
             "src/services/venueQueries.js:57",
             "src/services/venueQueries2.js:244"
@@ -26964,7 +27131,9 @@
           "sql": []
         }
       },
-      "columnsNotInSnapshot": [],
+      "columnsNotInSnapshot": [
+        "__a"
+      ],
       "mentions": [
         "scripts/analysis/k-course-st-rest-days/load_kb.py:13",
         "scripts/analysis/k-course-st-rest-days/load_kb.py:17",
@@ -28349,6 +28518,10 @@
         },
         {
           "ref": "scripts/maintenance/verify-page-head-venue-rpc.js:93",
+          "via": "rest"
+        },
+        {
+          "ref": "scripts/maintenance/verify-sb-relay-fetch.js:49",
           "via": "rest"
         },
         {
