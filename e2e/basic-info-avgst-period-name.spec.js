@@ -14,7 +14,7 @@ test("平均ST の今の値の題は、期「公式」で「平均ST（公式）
   await expect(title).toHaveText("平均ST（公式）の今の値", { timeout: 30000 });
   await page.locator(".rbit-period-details .rbit-chip", { hasText: "今期" }).click();
   await expect(title).toHaveText("平均ST（今期）の今の値");
-  // ほかの指標の題は期を出さない
+  // ほかの指標も、当サイトの集計（今期）なら題に期を出す（E-5b）
   await page.locator(".rbit-chip", { hasText: "2連対率" }).click();
-  await expect(title).toHaveText("2連対率の今の値");
+  await expect(title).toHaveText("2連対率（今期）の今の値");
 });
