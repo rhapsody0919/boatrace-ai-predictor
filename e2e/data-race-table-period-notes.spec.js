@@ -34,9 +34,10 @@ for (const width of [375, 1440]) {
     for (const [label, note] of Object.entries(expected)) {
       await expect(rowOf(page, label).locator(".drt-label-note"), label).toHaveText(note);
     }
-    // モーターの札は、名から期間が消える狭い幅だけ（広い幅は名が「モーター2連率（過去90日）」）
-    const motorNote = rowOf(page, "モーター2連率（過去90日）").locator(".drt-label-note--narrow");
-    if (width === 375) await expect(motorNote).toHaveText("過去90日");
+    // モーターの札は、名から期間が消える狭い幅だけ。終わったレースは公式の値なので名は「モーター2連率（公式・節の時点）」、
+    // 札は「公式」（定義の統一 §1.3。当日のレースは名「（過去90日）」・札「過去90日」で verify-motor-row-source-name.js が見る）
+    const motorNote = rowOf(page, "モーター2連率（公式・節の時点）").locator(".drt-label-note--narrow");
+    if (width === 375) await expect(motorNote).toHaveText("公式");
     else await expect(motorNote).toBeHidden();
 
     // 表の下は断りだけ。出所と期間を並べた長い注記・当地の差の注記・副題は出さない

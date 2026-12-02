@@ -64,9 +64,9 @@ test("未使用の新モーターは「—」と注記、使用済みで2着以�
   const table = page.locator(".drt-table").first();
   await expect(table).toBeVisible({ timeout: 30000 });
   const motorRow = table.locator("tbody tr").filter({
-    // 見出しは「モーター2連率（過去90日）」（BOA-802 の3）
+    // 終わったレースは公式の値なので、見出しは「モーター2連率（公式・節の時点）」（定義の統一 §1.3。前は BOA-802 の3 の「過去90日」で固定）
     has: page.locator(".drt-label-full", {
-      hasText: /^モーター2連率（過去90日）$/,
+      hasText: /^モーター2連率（公式・節の時点）$/,
     }),
   });
   await expect(motorRow).toBeVisible({ timeout: 30000 });

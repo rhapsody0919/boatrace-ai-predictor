@@ -9,6 +9,7 @@ import {
   formatIndicatorParts,
   getIndicator,
 } from "../pure/indicatorRegistry.js";
+import { allMotorOfficial } from "../pure/indicatorMotor.js";
 import { meetPrevRunState, meetPrevRunWhenParams } from "../utils/prevResult";
 
 export const DASH = "—";
@@ -95,7 +96,8 @@ export function buildMotorRow(t, data) {
   const texts = indicatorTexts("motor.twoRate.last90d", data);
   return {
     key: "motor",
-    label: t("dataTable.rowMotor"),
+    // 全艇が公式の値（終わったレース等）なら名前も公式（データ出走表と同じ、定義の統一 §1.3）
+    label: t(allMotorOfficial(values) ? "dataTable.rowMotorOfficial" : "dataTable.rowMotor"),
     values: allZero ? texts.map(() => DASH) : texts,
   };
 }
