@@ -6,9 +6,15 @@
  * 画面（データ出走表の行・AI 用のコピー）はまだ使わない（後半の PR で名前を出し分ける）。値そのものは変えない。DB 接続は不要。
  * 使い方: node scripts/maintenance/verify-motor-rate-source.js
  */
-import { readFileSync } from "node:fs";
 import { getIndicator } from "../../src/pure/indicatorRegistry.js";
 import { allMotorOfficial, motorRateSource } from "../../src/pure/indicatorMotor.js";
+// 訳は JSON の import で読む（fs で src を読まない）
+import ja from "../../src/locales/ja/common.json" with { type: "json" };
+import en from "../../src/locales/en/common.json" with { type: "json" };
+import ko from "../../src/locales/ko/common.json" with { type: "json" };
+import zhTW from "../../src/locales/zh-TW/common.json" with { type: "json" };
+
+const LOCALES = { ja, en, ko, "zh-TW": zhTW };
 
 const failures = [];
 const check = (label, ok) => {
@@ -48,18 +54,9 @@ const official = getIndicator("motor.twoRate.official");
 check("公式の定義がある（kind official・F-041）", official?.kind === "official" && official?.family === "F-041");
 check("公式の定義の名前は dataTable.rowMotorOfficial、「?」は motorOfficial", official?.text.label === "dataTable.rowMotorOfficial" && official?.text.hint === "motorOfficial");
 check("公式の定義の値は自社の定義と同じ select", official?.select === own.select);
-// 読み先は固定の文字列で書く（guard-weakening が読み先を見つけられるように）
-const FILES = {
-  ja: new URL("../../src/locales/ja/common.json", import.meta.url),
-  en: new URL("../../src/locales/en/common.json", import.meta.url),
-  ko: new URL("../../src/locales/ko/common.json", import.meta.url),
-  "zh-TW": new URL("../../src/locales/zh-TW/common.json", import.meta.url),
-};
-for (const [lang, file] of Object.entries(FILES)) {
-  const c = JSON.parse(readFileSync(file, "utf8"));
+for (const [lang, c] of Object.entries(LOCALES)) {
   check(`${lang}: 名前と「?」の訳がある`, Boolean(c.dataTable?.rowMotorOfficial) && Boolean(c.termHints?.motorOfficial));
 }
-const ja = JSON.parse(readFileSync(FILES.ja, "utf8"));
 check("ja の名前は龍神ソナーと同じ「モーター2連率（公式・節の時点）」", ja.dataTable.rowMotorOfficial === "モーター2連率（公式・節の時点）");
 
 if (failures.length) {

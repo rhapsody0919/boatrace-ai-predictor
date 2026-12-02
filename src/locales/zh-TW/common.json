@@ -2850,7 +2850,7 @@
     "title": "數據出賽表",
     "rowWinRate": "級別/勝率",
     "rowMotor": "馬達2連率（過去90天）",
-    "rowMotorOfficial": "馬達2連率（官方・節別時點）",
+    "rowMotorOfficial": "馬達2連率（官方，節別時點）",
     "rowForm": "勝率變化",
     "rowSt": "ST穩定度",
     "rowExhibition": "展示時間",
