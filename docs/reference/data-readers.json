@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3242,
+    "sourceFiles": 3243,
     "filesWithAccess": 342,
     "tableReaders": 994,
     "tableWriters": 208,
@@ -2746,7 +2746,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/racerCareerDb.js:138",
+          "ref": "scripts/lib/racerCareerDb.js:148",
           "op": "select",
           "via": "helper:count",
           "columns": []
@@ -2909,7 +2909,7 @@
       },
       "readers": [
         {
-          "ref": "scripts/lib/racerCareerDb.js:128",
+          "ref": "scripts/lib/racerCareerDb.js:138",
           "op": "select",
           "via": "client",
           "columns": [
@@ -2917,7 +2917,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racerCareerDb.js:137",
+          "ref": "scripts/lib/racerCareerDb.js:147",
           "op": "select",
           "via": "helper:count",
           "columns": []
@@ -2935,7 +2935,7 @@
         },
         "race_date": {
           "readers": [
-            "scripts/lib/racerCareerDb.js:128"
+            "scripts/lib/racerCareerDb.js:138"
           ],
           "writers": [],
           "sql": []
@@ -29850,7 +29850,7 @@
           "scripts/lib/raceFactsWrite.js:33"
         ],
         "racer_career_meta": [
-          "scripts/lib/racerCareerDb.js:108"
+          "scripts/lib/racerCareerDb.js:118"
         ],
         "run_facts": [
           "scripts/lib/raceFactsWrite.js:29"
@@ -30017,7 +30017,7 @@
       "reachableFiles": 32,
       "writes": {
         "racer_career_meta": [
-          "scripts/lib/racerCareerDb.js:108"
+          "scripts/lib/racerCareerDb.js:118"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30627,9 +30627,9 @@
       "kind": "table",
       "name": "racer_career_meta",
       "refs": [
-        "scripts/lib/racerCareerDb.js:108",
-        "scripts/lib/racerCareerJob.js:174",
-        "scripts/lib/racerCareerJob.js:223"
+        "scripts/lib/racerCareerDb.js:118",
+        "scripts/lib/racerCareerJob.js:177",
+        "scripts/lib/racerCareerJob.js:226"
       ]
     },
     {
