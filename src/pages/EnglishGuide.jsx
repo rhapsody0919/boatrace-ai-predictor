@@ -126,19 +126,23 @@ const RACE_TABS = [
     desc: "Win rate, top-2/top-3 rates and average ST, switchable by venue (national/local), grade and period",
   },
   {
-    key: "aiPrediction",
-    desc: "First Mark forecast and the Lane-1 upset index. You can also check here whether the forecast hit",
-  },
-  {
     key: "meet",
     desc: "Each racer's points in this series, standing, and points needed to reach the semifinal",
   },
-  { key: "beforeInfo", desc: "Exhibition times, weather and the pit report" },
   {
     key: "waku",
     desc: "Results from the lane each racer is expected to start from, start analysis and the Nige simulation",
   },
   { key: "motor", desc: "Stats and condition of this venue's motors" },
+  {
+    key: "sonar",
+    desc: "Past races with conditions close to today's (similar races): which boats finished where",
+  },
+  {
+    key: "inCaution",
+    desc: "The Lane-1 upset caution level, which shows whether boat 1 is prone to slipping, plus appearance patterns and the past rate at which it happened",
+  },
+  { key: "beforeInfo", desc: "Exhibition times, weather and the pit report" },
   { key: "oddsList", desc: "Current odds on sale" },
   {
     key: "result",
@@ -147,7 +151,7 @@ const RACE_TABS = [
 ];
 
 const RACE_TABS_INTRO =
-  "The race page is split into tabs, in this order. The first four compare all 6 boats at once; the later ones let you pick one boat and dig in.";
+  "The race page is split into tabs, arranged in the order of a race day: the first four can be read before the exhibition, then similar races and the caution level, then the post-exhibition info, the odds before the cutoff, and the result after the race is confirmed.";
 
 function QuickFactsSection() {
   return (
