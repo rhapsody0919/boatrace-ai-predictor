@@ -17,7 +17,7 @@ test("ST考察の差は数字＋行見出しと同じ字で、375px でセルと
   const card = page.locator(".rsc-card");
   await card.waitFor({ state: "visible", timeout: 25000 });
   await expect(page.locator(".rsc-sub")).toHaveText(
-    "値の下は平均より高い・低い量、その下が平均",
+    "値の下は平均より高い（多い）・低い（少ない）量、その下が平均",
   );
 
   const m = await page.evaluate(() => {
@@ -65,3 +65,40 @@ test("ST考察の差は数字＋行見出しと同じ字で、375px でセルと
     }
   }
 });
+
+/** 差の字（金の札を含む）が 320・375px で「32.9／高」と割れず1行（高さが行の高さ1つ分）で、セルからはみ出さないこと（#4126 のファン評価 P2） */
+for (const width of [375, 320]) {
+  test(`ST考察の差の字は ${width}px で1行に収まる`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/races/2026-08-11");
+    await page.locator(".venue-grid-card--open").first().click();
+    await page.locator(".race-card .predict-btn").first().click();
+    await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
+    await page.locator(".rsc-card").waitFor({ state: "visible", timeout: 25000 });
+    const m = await page.evaluate(() => {
+      const diffs = [...document.querySelectorAll(".rsc-diff")].map((el) => {
+        const r = el.getBoundingClientRect();
+        const td = el.closest("td").getBoundingClientRect();
+        return {
+          text: el.textContent,
+          h: r.height,
+          line: parseFloat(getComputedStyle(el).lineHeight),
+          over: Math.max(r.right - td.right, td.left - r.left),
+          best: el.classList.contains("ind-best"),
+        };
+      });
+      const wrap = document.querySelector(".rsc-grid-wrapper");
+      return { diffs, scroll: wrap.scrollWidth, client: wrap.clientWidth };
+    });
+    const maxH = Math.max(...m.diffs.map((d) => d.h)).toFixed(1);
+    const maxOver = Math.max(...m.diffs.map((d) => d.over)).toFixed(1);
+    console.log(
+      `[st-diff-1line ${width}px] 差の数=${m.diffs.length} 金=${m.diffs.filter((d) => d.best).length} 最大の高さ=${maxH}px 行の高さ=${m.diffs[0]?.line} セルからの最大のはみ出し=${maxOver}px wrapper=${m.scroll}/${m.client}`,
+    );
+    expect(m.diffs.length).toBeGreaterThan(0);
+    for (const d of m.diffs) {
+      expect(d.h, `${d.text} は1行`).toBeLessThanOrEqual(d.line + 1);
+    }
+    expect(m.scroll).toBeLessThanOrEqual(m.client + 1);
+  });
+}

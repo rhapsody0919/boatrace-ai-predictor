@@ -74,7 +74,8 @@ const round1 = (v) =>
  * （CSS の規則にしないのは1 PR 5ファイルの線のため。トークンだけを使う。CSS へ移すのは別の PR） */
 const BEST_BADGE_STYLE = {
   display: "inline-block",
-  padding: "0 5px",
+  whiteSpace: "nowrap",
+  padding: "0 2px",
   borderRadius: "var(--radius-sm)",
   color: "var(--text-primary)",
 };
