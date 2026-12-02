@@ -4829,6 +4829,31 @@
     "empty": "My Board is empty. You can restore the starting layout.",
     "more": "More →",
     "placeholder": "Contents come in the next version",
+    "add": {
+      "open": "+ Add a part ({{count}} / {{max}})",
+      "full": "Up to 12. Remove one to add",
+      "title": "Add a part to today's board ({{count}} / {{max}})",
+      "close": "Close",
+      "add": "Add",
+      "has": "✓ Added",
+      "limit": "Up to 12. Remove one to add",
+      "pinsHint": "Add races to watch with \"+ Watch\" on the race page",
+      "group": {
+        "today": "Today",
+        "racers": "Favorite racers",
+        "venues": "Favorite venues"
+      },
+      "desc": {
+        "my_upcomingDeadline": "Next races to close and caution levels",
+        "my_todayInCaution": "Upset-prone and solid races",
+        "my_gradeRacesToday": "Today's SG/G1 meets",
+        "my_formRanking": "Racers whose win rate rose over ~90 days",
+        "my_venuesToday": "Today's races at all 24 venues",
+        "race_pins": "Deadline, exhibition and winner of races you watch",
+        "my_favoriteRuns": "Which race and boat your favorites ride today",
+        "my_favoriteVenuesToday": "Whether your favorite venues race today"
+      }
+    },
     "partsOf": {
       "venue_courseFirstRate": "Win rate by course at {{venue}} (last 12 months)",
       "racer_courseStats": "Results by course (official)"

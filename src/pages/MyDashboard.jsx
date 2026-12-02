@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
+import MyAddSheet from "../components/my/MyAddSheet.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import {
   MyFavoriteRunsPart, MyFormRankingPart, MyGradeRacesTodayPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
@@ -11,7 +12,7 @@ import {
 import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
-import { itemKey } from "../pure/indicatorLayout.js";
+import { itemKey, LAYOUT_LIMIT } from "../pure/indicatorLayout.js";
 import { MY_CATALOG, MY_SCENE } from "../pure/myParts.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
 import "./MyDashboard.css";
@@ -124,7 +125,16 @@ function useLayoutActions(layout, keys, { showToast, hide }, t) {
     if (!window.confirm(t("myBoard.resetConfirm"))) return;
     for (const it of MY_CATALOG.defaults) if (report(layout.add(it)) !== "added") return;
   };
-  return { moveTo, removePart, resetDefaults };
+  // 部品を足す（板から）。足せたら板を閉じる（my_part_add・効きの記録 spec §6）
+  const addPart = (item, done) => {
+    const result = report(layout.add(item));
+    if (result === "limit") showToast(t("myBoard.add.limit"), "error", { duration: TOAST_MS });
+    if (result !== "added") return;
+    trackEvent("my_part_add", { part_type: item.card, my_entry: "my_page" });
+    trackMyEffect("add");
+    done();
+  };
+  return { moveTo, removePart, resetDefaults, addPart };
 }
 
 /** ⠿ のドラッグとキー。動かしている間は見かけの並び（order）だけを替え、落とした時に moveTo を1回呼ぶ */
@@ -262,7 +272,16 @@ export default function MyDashboard() {
   const keys = items.map((it) => itemKey(it, MY_CATALOG));
   useRobotsMeta(true);
   useMyOpen(status, items.length);
-  const { moveTo, removePart, resetDefaults } = useLayoutActions(layout, keys, toastApi, t);
+  const { moveTo, removePart, resetDefaults, addPart } = useLayoutActions(layout, keys, toastApi, t);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const full = items.length >= LAYOUT_LIMIT;
+  // 「＋部品を足す」（ページの末・空の状態・2列で奇数の時の空き）。12個では押せず「12個まで。1つ外すと足せる」
+  const addButton = (className) =>
+    editable && (
+      <button type="button" className={className} disabled={full} onClick={() => setSheetOpen(true)}>
+        {full ? t("myBoard.add.full") : t("myBoard.add.open", { count: items.length, max: LAYOUT_LIMIT })}
+      </button>
+    );
   const { drag, grabbed, order, gripProps } = useDragOrder(keys, moveTo, () =>
     showToast(t("myBoard.toast.holdHint"), "success", { duration: 4000 }));
   const byKey = new Map(items.map((it, i) => [keys[i], it]));
@@ -278,6 +297,7 @@ export default function MyDashboard() {
         {status === "empty" ? (
           <div className="my-dashboard__empty">
             <p>{t("myBoard.empty")}</p>
+            {addButton("my-dashboard__add")}
             <button type="button" className="my-dashboard__reset" onClick={resetDefaults}>
               {t("myBoard.resetDefaults")}
             </button>
@@ -298,7 +318,12 @@ export default function MyDashboard() {
                 </MyPartFrame>
               );
             })}
+            {items.length % 2 === 1 && addButton("my-dashboard__addcard")}
           </div>
+        )}
+        {status !== "empty" && addButton("my-dashboard__add")}
+        {sheetOpen && (
+          <MyAddSheet items={items} onClose={() => setSheetOpen(false)} onAdd={(item) => addPart(item, () => setSheetOpen(false))} />
         )}
         <p className="my-dashboard__age">{t("home.aiIntro.ageNotice")}</p>
         {createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
