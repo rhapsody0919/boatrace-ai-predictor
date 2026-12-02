@@ -80,6 +80,20 @@ test.describe("AI用にコピー: 帯の見た目", () => {
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("「変える」を開いただけでは、新しい取得（/rest/v1）が増えない（質問の例は押したときだけ文を組む）", async ({ page }) => {
+    const calls = [];
+    page.on("request", (req) => {
+      if (req.url().includes("/rest/v1/")) calls.push(new URL(req.url()).pathname);
+    });
+    await openRace(page);
+    await page.waitForTimeout(2000);
+    const before = calls.length;
+    await toggle(page).click();
+    await expect(page.getByRole("radio", { name: "軸の相談" })).toBeVisible();
+    await page.waitForTimeout(2000);
+    expect(calls.slice(before)).toEqual([]);
+  });
+
   test("質問の例を押すと、その質問付きでコピーされる（型の依頼ではなく例の質問）", async ({ page }) => {
     await openRace(page);
     await toggle(page).click();
