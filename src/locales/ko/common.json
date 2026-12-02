@@ -3002,6 +3002,16 @@
     "followUp2": "이 중에서 가장 눈에 띄는 보트는? 이유도 알려줘",
     "followUp3": "1마크에서 불리해질 것 같은 보트와 그 이유는?",
     "turnPredictionCandidateNote": "2착 유력, 3착 유력은 그 결정수일 때 2착, 3착에 들어올 확률이 가장 높은 보트(괄호는 그 확률). 같은 보트가 양쪽에 들어갈 수 있음",
+    "researchHeading": "용신 레이더 집계 값",
+    "researchParen": "{{main}}({{note}})",
+    "researchFactsHeading": "차이를 만드는 요소(용신 소나)",
+    "researchFactsToday": "{{boat}}번 보트의 오늘",
+    "researchFactsHit": "오늘과 같은 순위일 때 {{boat}}번 보트의 {{rate}}",
+    "researchEntryHeading": "진입 코스 비율",
+    "researchMeetHeading": "이번 시리즈의 출주",
+    "researchFailedNote": "참고: 불러오지 못해 넣지 않은 집계: {{items}}",
+    "copying": "복사 중…",
+    "researchLoading": "용신 레이더 집계를 불러오는 중…",
     "inlinePromptCaption": "질문 「{{label}}」을(를) 붙여 복사합니다(위 배너에서 변경)"
   },
   "review": {

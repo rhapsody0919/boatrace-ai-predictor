@@ -9,6 +9,7 @@
     {
       "specs": [
         "smoke/race-detail-ai-copy.spec.js",
+        "smoke/race-detail-ai-copy-lazy.spec.js",
         "smoke/race-detail-basic-1.spec.js",
         "smoke/race-detail-basic-2.spec.js",
         "smoke/race-detail-before-info-1.spec.js",
