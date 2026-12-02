@@ -7,7 +7,7 @@ test.describe("レース詳細のモータ情報タブ: 前検タイムと公式
 
   const openMotorTab = async (page) => {
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
     await expect(page.locator(".motor-ranking-table").first()).toBeVisible({
       timeout: 30000,
     });
@@ -132,7 +132,7 @@ test.describe("レース詳細のモータ情報タブ: 前検タイムと公式
 test.describe("レース詳細のモータ情報タブ: 連対率の桁（BOA-474）", () => {
   test("2連率・公式2連率・3連率をすべて小数1桁で出す", async ({ page }) => {
     await page.goto("/race/2026-09-21-05-12");
-    await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
     const table = page.locator(".motor-ranking-table").first();
     await expect(table).toBeVisible({ timeout: 30000 });
 
