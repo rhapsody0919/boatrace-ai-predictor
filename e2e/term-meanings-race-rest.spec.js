@@ -1,14 +1,13 @@
-// 出走表の残りの行（枠番勝率・想定コース1着率・単勝回収率・今節の前走・展示進入）と「公式」の札の「?」は、頭に用語の意味の段を出す
-// （indicator-parts/plan.md §14、inventory/hints-2.md・hints-3.md。枠番勝率の中身は1着率）
+// 出走表の残りの行（想定コース1着率・単勝回収率・今節の前走）と「公式」の札の「?」は、頭に用語の意味の段を出す
+// （indicator-parts/plan.md §14、inventory/hints-2.md・hints-3.md）。レース詳細の基本情報では枠番勝率の行は
+// 想定コース1着率に差し替わり（BOA-1296）、展示進入は直前情報タブの行なので、ここでは見ない
 import { test, expect } from "./fixtures.js";
 
 const RACE = "/race/2026-10-09-20-09";
 const ROWS = [
-  { label: /^枠番勝率/, heading: "枠番勝率とは", text: "着順の点ではなく1着の割合" },
   { label: /^想定コース1着率$/, heading: "想定コース1着率とは", text: "枠なりならこの選手が入るコース" },
   { label: /^単勝回収率$/, heading: "単勝回収率とは", text: "過去180日に毎回100円ずつ買っていたら" },
   { label: /^今節の前走$/, heading: "今節の前走とは", text: "このレースの直前に走ったレースの着順" },
-  { label: /^展示進入$/, heading: "展示進入とは", text: "1コースが一番内側" },
 ];
 
 async function expectMeaning(page, button, heading, text) {
@@ -21,7 +20,7 @@ async function expectMeaning(page, button, heading, text) {
 }
 
 for (const width of [375, 1440]) {
-  test(`出走表の残りの行と「公式」の「?」は頭に用語の意味を出す ${width}px`, async ({ page }) => {
+  test(`想定コース1着率・単勝回収率・今節の前走と「公式」の「?」は頭に用語の意味を出す ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
     await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
@@ -34,7 +33,9 @@ for (const width of [375, 1440]) {
         .first();
       await expectMeaning(page, tr.locator(".term-hint__button"), row.heading, row.text);
     }
-    const official = page.locator(".rbit-chip", { hasText: "公式" }).locator("xpath=..").locator(".term-hint__button");
-    await expectMeaning(page, official.first(), "「公式」とは", "公式の出走表に載る成績");
+    // 「公式」の札は期間の畳み（details）の中にある
+    const period = page.locator(".rbit-period-details").first();
+    await period.locator("summary").click();
+    await expectMeaning(page, period.locator(".term-hint__button").first(), "「公式」とは", "公式の出走表に載る成績");
   });
 }
