@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
+import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey } from "../pure/indicatorLayout.js";
@@ -13,9 +15,19 @@ import "./MyDashboard.css";
 /**
  * /my マイボードの今日のボード（docs/design/my-dashboard/ screens §1〜2・spec §6）。
  * 並べ方の保存は useIndicatorLayout。状態ごとに描く物を分ける（既定は帯つき・新しい版は帯だけ替える・空の状態）。
- * 部品の中身は T3b（今は仮の1行）。並べ替え・外すは後の PR。入口（ヘッダ等）は T5a まで出さないので、URL で直接開く時だけ見える
+ * ⋯ の「上へ・下へ・外す」と外した後の「元に戻す」、空の状態の「最初の並びに戻す」。並べ替えはいつでもドラッグ
+ * （PC は ⠿ をつかむ、スマホは ⠿ の長押し）と ⠿ のキー（Space で掴み、矢印で動かす）。動かしている間は保存せず、落とした時に move を1回。
+ * 部品の中身は T3b（今は仮の1行）。入口（ヘッダ等）は T5a まで出さないので、URL で直接開く時だけ見える
  */
 const EDITABLE = new Set(["default", "saved", "empty"]);
+const TOAST_MS = 6000;
+const LONG_PRESS_MS = 400; // 目安・根拠なし（screens §3）
+const MOVE_CANCEL_PX = 8; // 長押しの間にこれより動いたらスクロールとみなす
+const FAILED = {
+  save_failed: "myBoard.toast.saveFailed",
+  storage_full: "myBoard.toast.storageFull",
+  locked: "myBoard.toast.locked",
+};
 // 主語の要らない部品の元のページ（spec §2）。主語のある部品の行き先は T4 で足す
 const DETAIL_PATH = {
   "my.upcomingDeadline": "/",
@@ -36,6 +48,13 @@ const partsCount = (status, n) => {
   return n <= 5 ? "3-5" : "6+";
 };
 
+/** ドラッグ中の見かけの並び（from を over の位置へ。落とすと moveItem が同じ並びにする） */
+const previewOrder = (keys, from, over) => {
+  const next = keys.filter((k) => k !== from);
+  next.splice(keys.indexOf(over), 0, from);
+  return next;
+};
+
 /** 1表示に1回（spec §6）。入口は前のページが state で渡し、送ったら消す（再読みで2回数えない。?race= は落とさない） */
 function useMyOpen(status, count) {
   const location = useLocation();
@@ -53,6 +72,129 @@ function useMyOpen(status, count) {
   });
 }
 
+/** 書く操作と、その知らせ（書けなかった・外した後の「元に戻す」） */
+function useLayoutActions(layout, keys, { showToast, hide }, t) {
+  const report = (result) => {
+    if (FAILED[result]) showToast(t(FAILED[result]), "error", { duration: TOAST_MS });
+    return result;
+  };
+  const moveTo = (fromKey, toKey) => report(layout.move(fromKey, toKey));
+
+  const removePart = (i) => {
+    const item = layout.items[i];
+    const key = keys[i];
+    const nextKey = keys[i + 1] ?? null;
+    if (report(layout.remove(key)) !== "removed") return;
+    trackEvent("my_part_remove", { part_type: item.card, my_entry: "my_page" });
+    // 元に戻す: 末に足してから、外す前に後ろにいた部品の位置へ戻す
+    const undo = () => {
+      hide();
+      if (report(layout.add(item)) === "added" && nextKey) report(layout.move(key, nextKey));
+    };
+    showToast(t("myBoard.toast.removed", { name: t(nameKey(item.card)) }), "success", {
+      duration: TOAST_MS,
+      action: { label: t("myBoard.toast.undo"), onClick: undo },
+    });
+  };
+
+  const resetDefaults = () => {
+    if (!window.confirm(t("myBoard.resetConfirm"))) return;
+    for (const it of MY_CATALOG.defaults) if (report(layout.add(it)) !== "added") return;
+  };
+  return { moveTo, removePart, resetDefaults };
+}
+
+/** ⠿ のドラッグとキー。動かしている間は見かけの並び（order）だけを替え、落とした時に moveTo を1回呼ぶ */
+function useDragOrder(keys, moveTo, onHoldHint) {
+  const [drag, setDrag] = useState(null); // { key, over }
+  const [grabbed, setGrabbed] = useState(null); // キーボードで掴んだ部品の鍵
+  const press = useRef(null);
+  const grips = useRef(new Map());
+
+  // キーで動かした後も ⠿ に留まる（並べ替えで部品の DOM が動くと focus が外れるため）
+  useEffect(() => {
+    if (grabbed) grips.current.get(grabbed)?.focus();
+  }, [grabbed, keys.join("|")]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const startDrag = (key) => setDrag({ key, over: key });
+
+  // 掴んだ後は window で受ける（並びが替わると ⠿ の DOM が動き、pointer の捕まえが外れて離した事象が届かないため）
+  useEffect(() => {
+    if (!drag) return undefined;
+    const onMove = (e) => {
+      e.preventDefault();
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-part-key]")?.dataset.partKey;
+      if (over && over !== drag.over && keys.includes(over)) setDrag({ ...drag, over });
+    };
+    const onUp = (e) => {
+      setDrag(null);
+      if (e.type === "pointerup" && drag.over !== drag.key) moveTo(drag.key, drag.over);
+    };
+    const noScroll = (e) => e.preventDefault();
+    const opts = { passive: false };
+    window.addEventListener("pointermove", onMove, opts);
+    window.addEventListener("touchmove", noScroll, opts);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointermove", onMove, opts);
+      window.removeEventListener("touchmove", noScroll, opts);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+  }, [drag, keys, moveTo]);
+
+  // ⠿ を押す。マウスはすぐ掴み、タッチは長押しで掴む（長押しの間に動いたらスクロールとみなす）
+  const gripProps = (key, i) => ({
+    ref: (el) => (el ? grips.current.set(key, el) : grips.current.delete(key)),
+    onPointerDown: (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      if (e.pointerType === "mouse") return startDrag(key);
+      const timer = setTimeout(() => {
+        press.current = null;
+        startDrag(key);
+      }, LONG_PRESS_MS);
+      press.current = { timer, x: e.clientX, y: e.clientY };
+    },
+    onPointerMove: (e) => {
+      const p = press.current;
+      if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > MOVE_CANCEL_PX) {
+        clearTimeout(p.timer);
+        press.current = null;
+      }
+    },
+    onPointerUp: () => {
+      if (!press.current) return;
+      clearTimeout(press.current.timer);
+      press.current = null;
+      onHoldHint();
+    },
+    onPointerCancel: () => {
+      if (press.current) clearTimeout(press.current.timer);
+      press.current = null;
+    },
+    onKeyDown: (e) => {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        setGrabbed((g) => (g === key ? null : key));
+        return;
+      }
+      if (e.key === "Escape") setGrabbed(null);
+      if (grabbed !== key) return;
+      const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[
+        e.key
+      ];
+      if (!step || !keys[i + step]) return;
+      e.preventDefault();
+      moveTo(key, keys[i + step]);
+    },
+  });
+
+  const order = drag ? previewOrder(keys, drag.key, drag.over) : keys;
+  return { drag, grabbed, order, gripProps };
+}
+
 function MyBanner({ status }) {
   const { t } = useTranslation();
   if (status === "newer") return <div className="my-dashboard__banner">{t("myBoard.newer")}</div>;
@@ -61,35 +203,53 @@ function MyBanner({ status }) {
     <div className="my-dashboard__banner">
       <b>{t("myBoard.bannerLead")}</b>
       {t("myBoard.bannerRest")}
+      <span className="my-dashboard__hint">{t("myBoard.bannerHint")}</span>
     </div>
   );
 }
 
 export default function MyDashboard() {
   const { t } = useTranslation();
-  const { status, items } = useIndicatorLayout(MY_SCENE, MY_CATALOG);
+  const layout = useIndicatorLayout(MY_SCENE, MY_CATALOG);
+  const toastApi = useToast();
+  const { toast, showToast, hide, hold, release } = toastApi;
+  const { status, items } = layout;
+  const editable = EDITABLE.has(status);
+  const keys = items.map((it) => itemKey(it, MY_CATALOG));
   useRobotsMeta(true);
   useMyOpen(status, items.length);
+  const { moveTo, removePart, resetDefaults } = useLayoutActions(layout, keys, toastApi, t);
+  const { drag, grabbed, order, gripProps } = useDragOrder(keys, moveTo, () =>
+    showToast(t("myBoard.toast.holdHint"), "success", { duration: 4000 }));
+  const byKey = new Map(items.map((it, i) => [keys[i], it]));
 
   return (
     <>
       <title>{t("myBoard.pageTitle")}</title>
       <Header />
-      <div className="my-dashboard">
+      <div className={`my-dashboard${drag ? " my-dashboard--dragging" : ""}`}>
         <h1 className="my-dashboard__title">{t("myBoard.title")}</h1>
         <p className="my-dashboard__subtitle">{t("myBoard.subtitle")}</p>
         <MyBanner status={status} />
         {status === "empty" ? (
           <div className="my-dashboard__empty">
             <p>{t("myBoard.empty")}</p>
+            <button type="button" className="my-dashboard__reset" onClick={resetDefaults}>
+              {t("myBoard.resetDefaults")}
+            </button>
           </div>
         ) : (
           <div className="my-dashboard__parts">
-            {items.map((item) => {
-              const key = itemKey(item, MY_CATALOG);
+            {order.map((key) => {
+              const item = byKey.get(key);
+              const i = keys.indexOf(key);
               return (
                 <MyPartFrame key={key} partKey={key} name={t(nameKey(item.card))} detailTo={DETAIL_PATH[item.card]}
-                  onDetail={() => trackEvent("my_part_click", { part_type: item.card })}>
+                  onDetail={() => trackEvent("my_part_click", { part_type: item.card })}
+                  editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
+                  onUp={() => moveTo(key, keys[i - 1])} onDown={() => moveTo(key, keys[i + 1])}
+                  onRemove={() => removePart(i)} lifted={drag?.key === key} grabbed={grabbed === key}
+                  gripProps={gripProps(key, i)}>
                   <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>
                 </MyPartFrame>
               );
@@ -97,6 +257,7 @@ export default function MyDashboard() {
           </div>
         )}
         <p className="my-dashboard__age">{t("home.aiIntro.ageNotice")}</p>
+        {createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
       </div>
     </>
   );
