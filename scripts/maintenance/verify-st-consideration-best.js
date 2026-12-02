@@ -12,22 +12,18 @@ import ja from "../../src/locales/ja/common.json" with { type: "json" };
 
 const CARD = new URL("../../src/components/race/RaceStConsiderationCard.jsx", import.meta.url);
 
-let failures = 0;
-const check = (name, ok, detail = "") => {
-  if (ok) console.log(`✅ ${name}`);
-  else {
-    failures++;
-    console.error(`❌ ${name} ${detail}`);
-  }
-};
+// 確かめの結果は表に集め、最後にまとめて出す（赤が1つでもあれば終了コード 1）
+const outcomes = [];
+const check = (label, passed, detail = "") => outcomes.push({ label, passed: Boolean(passed), detail });
 
-await i18next.use(initReactI18next).init({
+const i18n = i18next.use(initReactI18next);
+await i18n.init({
   lng: "ja",
-  resources: { ja: { common: ja } },
-  defaultNS: "common",
   ns: ["common"],
-  interpolation: { escapeValue: false },
+  defaultNS: "common",
+  resources: { ja: { common: ja } },
   react: { useSuspense: false },
+  interpolation: { escapeValue: false },
 });
 
 // n 走のうち stable 走が安定（ST が最速から 0.05 秒以内）、残りは出遅れ。F なし。コース = 艇番
@@ -112,8 +108,10 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   await view.unmount();
 }
 
-if (failures > 0) {
-  console.error(`verify-st-consideration-best: ${failures} 件 NG`);
+for (const o of outcomes) console.log(`${o.passed ? "OK  " : "NG  "} ${o.label}${o.passed ? "" : ` ${o.detail}`}`);
+const ng = outcomes.filter((o) => !o.passed);
+if (ng.length > 0) {
+  console.error(`verify-st-consideration-best: ${ng.length} 件 NG`);
   process.exit(1);
 }
 console.log("verify-st-consideration-best: OK");
