@@ -9,16 +9,19 @@
  * e2e/basic-info-avgst-period-name.spec.js が画面で見る。DB 接続は不要。
  * 使い方: node scripts/maintenance/verify-basic-info-avgst-period-name.js
  */
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
 
-const locale = (lang) =>
-  JSON.parse(readFileSync(new URL(`../../src/locales/${lang}/common.json`, import.meta.url), "utf8"));
-const ja = locale("ja");
+// 訳は JSON の import で読む（fs で src を読まない）
+import ja from "../../src/locales/ja/common.json" with { type: "json" };
+import en from "../../src/locales/en/common.json" with { type: "json" };
+import ko from "../../src/locales/ko/common.json" with { type: "json" };
+import zhTW from "../../src/locales/zh-TW/common.json" with { type: "json" };
+
+const LOCALES = { ja, en, ko, "zh-TW": zhTW };
 await i18n.use(initReactI18next).init({
   lng: "ja",
   defaultNS: "common",
@@ -52,8 +55,8 @@ check("ほかの指標の題は今のまま", title({ view: "now", metric: "top2
 check("期を渡されなければ今のまま「平均STの今の値」", title({ view: "now", metric: "avgSt" }) === "平均STの今の値");
 
 // 4言語に名前の型がある（期の札を {{period}} で埋める）
-for (const lang of ["ja", "en", "ko", "zh-TW"]) {
-  check(`${lang}: basicInfo.trend.avgStNamed に {{period}} がある`, /\{\{period\}\}/.test(locale(lang).basicInfo?.trend?.avgStNamed ?? ""));
+for (const [lang, c] of Object.entries(LOCALES)) {
+  check(`${lang}: basicInfo.trend.avgStNamed に {{period}} がある`, /\{\{period\}\}/.test(c.basicInfo?.trend?.avgStNamed ?? ""));
 }
 
 if (failures.length) {
