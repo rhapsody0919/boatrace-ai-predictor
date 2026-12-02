@@ -4147,7 +4147,7 @@
     "oriHalfLap": "Seconds taken for half a lap (1st mark to 2nd mark) in the exhibition run. Smaller is better. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriTurn": "Seconds taken through the turn in the exhibition run. Smaller means a sharper turn, making it easier to get ahead with Sashi (Inside pass) or Makuri-zashi (Sweep & pass). The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriStraight": "Seconds on the straight section of the exhibition run. Smaller means better straight-line speed, helping Makuri (Outside sweep) and late charges. Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
-    "courseRate": "Value from this boat number (lane) over the last year",
+    "courseRate": "Covers the last year of races from this boat number (lane)",
     "tilt": "The motor's angle (tilt) setting, chosen by the racer for the exhibition. A higher or lower value does not by itself mean a good or poor run",
     "adjustmentWeight": "Ballast added to the boat to offset the racer's body weight. A higher or lower value does not by itself mean a good or poor run",
     "wakuAllPeriod": "The population differs from the win rate on the official site. The official term resets on May 1 and Nov 1.",
@@ -4164,7 +4164,7 @@
     "meetOriStraight": "Exhibition straight-section time from the previous race this meet and the meet average. Smaller means better straight-line speed. Available before this race's exhibition is published",
     "prevResult": "The entry course is shown with the finish position (including races on previous days at the same venue). The lower line shows that race's date and race number. If the racer has not raced yet this meet, it shows \"First race of the event\". Races without a finishing position are shown with a mark: F = flying start, L = late start, Abs = absent, Cap = capsized, Fell = fell overboard, Sank = sank, Obs = obstruction, Eng = engine stall, DNF = did not finish, DQ = disqualified, — = no position recorded. If the previous race's result is not in yet, it shows \"Awaiting result\" with that race's date and race number (results update hourly, so it may show \"Awaiting result\" for a while after the race ends)",
     "technique": "The winning technique (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.) the racer used most often when finishing 1st in the past 90 days. The \"W\" figure below is the total number of 1st places in the past 90 days, regardless of boat number. A clue for reading the turn prediction",
-    "returnRate": "The number of races below is how many times the racer ran from this boat number in the past 180 days (reference value only; not a guarantee of results)",
+    "returnRate": "The number of races below is the sample size (reference value only; not a guarantee of results)",
     "returnRateTool": "Win and place return rates for the six racers in the selected race, from races they ran in the same boat number over the past 180 days. The return rate shows total payouts as a percentage of the amount staked, assuming 100 yen on every race. Above 100% means payouts exceeded the stake. With few starts, a single hit moves the value a lot. These are past results and do not guarantee future outcomes.",
     "turnPrediction": "AI prediction of which boat is likely to win, and with which winning technique (Nige = escape, Sashi = inside pass, Makuri = outside sweep…), shown as the top patterns with probabilities. The technique is mostly decided at the first mark (1st turn)",
     "inKuzureIndex": "How likely Boat 1 (the inside course) is to lose, on a 0–100 scale compared with races at the same venue over the past 90 days (0 = most solid, 100 = most likely to be upset)",
@@ -4195,7 +4195,7 @@
     "basicInfoConditionsBase": "The rows below count only the starts where the condition could be determined (the \"of N\" figure is that count; starts that could not be determined are left out). They cover a narrower set of starts than the rows above, so read them as rates among the starts where the condition is known.",
     "basicInfoConditionsBaseWave": "The rows below count only the starts where the condition could be determined (the \"of N\" figure is that count; starts that could not be determined are left out). They cover a narrower set of starts than the rows above, so read them as rates among the starts where the condition is known. \"Waves 5cm+\" excludes starts at {{venue}} ({{n}} starts). {{venue}} records wave height in 5cm steps, so even calm water is recorded as 5cm.",
     "basicInfoConditionsFinalDay": "The final day includes the championship race, where lane 1 goes to the racer with the best heat and semifinal results. Final-day figures therefore also reflect a good draw.",
-    "expectedCourseWinRate": "Value over the last 3 terms. It is the same value as in the 6-boat table in the Lane Stats tab. The number below is the gap (points) from the national 1st-place rate for the same course. Green or red only marks gaps that are hard to explain by chance, given the number of starts.",
+    "expectedCourseWinRate": "Based on the last 3 terms. It is the same value as in the 6-boat table in the Lane Stats tab. The number below is the gap (points) from the national 1st-place rate for the same course. Green or red only marks gaps that are hard to explain by chance, given the number of starts.",
     "racerExhibitionTrend": "Exhibition time for each race. Higher is faster. Times differ by venue, so ups and downs across venues are not necessarily a change in form. Tap a point to see that race's value and a link to the race details",
     "racerStTrend": "Actual start timing for each race (0 is the start line). Higher is faster. Flying starts are left out of the line and shown as F in the band above the chart. Tap a point to see that race's value and a link to the race details",
     "meetSparks": "Both ST and trial show each run this series; higher is faster. For ST the dashed line is the racer's usual average; for the trial it is the venue-wide average trial time for that day (how heavy the water was; it can move by nearly 0.1s). The horizontal axis uses the same dates as the six-boat chart above (finishes are shown in the dots there). The number at the top right of ST is this series' average minus the usual average (− means faster than usual; no color is applied). Tap a dot to see that race's value and a link to the race.",
@@ -4259,10 +4259,10 @@
     },
     "returnRate": {
       "title": "What is Win return rate?",
-      "text": "How much a win bet on this racer from this boat number paid back on average per 100 yen staked"
+      "text": "What a 100-yen win bet on this racer from this boat number would have paid back on average, over the past 180 days"
     },
     "prevResult": {
-      "title": "What is Last race this series?",
+      "title": "What is Previous race this meet?",
       "text": "The finish position in the race this racer ran just before this one in the same meet"
     }
   },
