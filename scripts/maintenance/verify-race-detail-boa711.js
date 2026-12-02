@@ -95,14 +95,8 @@ check(
   ),
 );
 check(
-  "ST考察: 率（安定率・出遅率）の差は ±1.0 以内を色なし、抜出は ±0.1（注記も分けて書く。描いたカード）",
-  [stableRow, lateRow].every((r) => diffTone(r, 0) === null && diffTone(r, 2) === null) &&
-    diffTone(stableRow, 1) === "better" &&
-    diffTone(lateRow, 1) === "worse" &&
-    diffTone(breakoutRow, 1) === "better" &&
-    json("src/locales/ja/common.json").stConsideration.caveat.includes(
-      "率は±1.0以内・抜出は±0.1以内",
-    ),
+  "ST考察: 差に緑・赤の色を付けない（全部灰。金は安定率の差が一番良い1艇の値だけで、別の試験 verify-st-consideration-best.js で見る。描いたカード。オーナーのまとめC の承認 2026-12-02）",
+  [stableRow, breakoutRow, lateRow].every((r) => r.diffs.every((d) => d === null || d.tone === null)),
 );
 check(
   "抜出の「?」の説明: 「平均」は期待回数（率×この選手の走数）だと書く（4言語）",
@@ -116,13 +110,16 @@ check(
   /\.rsc-dir \{[^}]*white-space: normal/.test(stCss),
 );
 check(
-  "ST考察・直前情報・モーターの注記に条件を書く（抜出の色なし、⚠の6件、上ほど速い）",
-  json("src/locales/ja/common.json").stConsideration.caveat.includes(
-    "平均が1回未満で0回",
+  "ST考察の「?」・直前情報・モーターの注記に条件を書く（金は差が1.0を超えるとき・⚠が最良なら付けない、⚠の6件、上ほど速い）",
+  json("src/locales/ja/common.json").termHints.stConsideration.includes(
+    "差が1.0を超えるときだけ",
   ) &&
-    json("src/locales/ja/common.json").beforeInfo.bestLegend.includes(
-      "6件未満",
+    json("src/locales/ja/common.json").termHints.stConsideration.includes(
+      "⚠の艇が一番良いときは付けません",
     ) &&
+    json("src/locales/ja/common.json").beforeInfo.bestLegend.includes(
+    "6件未満",
+  ) &&
     json(
       "src/locales/ja/common.json",
     ).analysis.motor.exhibitionTrendHeader.includes("上ほど速い"),

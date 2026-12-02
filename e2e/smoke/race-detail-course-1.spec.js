@@ -144,7 +144,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(caveat).not.toContainText("이번 기'");
   });
 
-  test("枠別情報タブのST考察カードが、同コース・同級別の平均との差つきで表示される（phase a T3-2）", async ({
+  test("枠別情報タブのST考察カードが、同コース・同級別の平均との差つきで表示される（phase a T3-2。差は灰で、金の札は安定率の最良の1艇だけ。束12）", async ({
     page,
   }) => {
     await page.goto("/races/2026-08-11");
@@ -161,20 +161,25 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(page.locator(".rsc-grid tbody tr")).toHaveCount(5);
     await expect(page.locator(".rsc-grid thead th.rsc-boat-th")).toHaveCount(6);
 
-    // 集計期間が実測値で表示される（「直近1年」のような固定文言にしない）
-    await expect(
-      page.locator(".rsc-window:not(.rsc-own-window)"),
-    ).toContainText(/\d{4}-\d{2}-\d{2}/);
+    // 比べる平均の集計期間は、見出しの「?」の中に実測値で出る（「直近1年」のような固定文言にしない。
+    // 束12 でカードの上の行から「?」へ移した。オーナーのまとめC の承認 2026-12-02）
+    await page.locator(".rsc-title .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      /\d{4}-\d{2}-\d{2}/,
+    );
+    await page.keyboard.press("Escape");
 
-    // 差が表示され、方向（良い/悪い）で色分けされる。
-    // どちらの向きが何件出るかは対象レースの選手次第なので、件数の内訳は問わない
+    // 差は表示されるが、良し悪しの緑・赤は付けない（全部灰）。金の札は安定率の差の最良の1艇だけで、
+    // 付くかどうかは対象レースの選手次第なので、あるときは1つだけ・安定率の行の中だけを見る
     // （本番Supabase直結でDB状態に左右されるため）
     const diffCount = await page.locator(".rsc-diff").count();
     expect(diffCount).toBeGreaterThan(0);
-    const colored =
-      (await page.locator(".rsc-diff.is-better").count()) +
-      (await page.locator(".rsc-diff.is-worse").count());
-    expect(colored).toBeGreaterThan(0);
+    await expect(page.locator(".rsc-diff.is-better")).toHaveCount(0);
+    await expect(page.locator(".rsc-diff.is-worse")).toHaveCount(0);
+    expect(await page.locator(".rsc-diff.ind-best").count()).toBeLessThanOrEqual(1);
+    await expect(
+      page.locator(".rsc-grid tbody tr:not(:nth-child(3)) .rsc-diff.ind-best"),
+    ).toHaveCount(0);
 
     // 抜出は実回数で出し、率（%）は画面に出さない。1コースは「—」
     const breakoutRow = page.locator(".rsc-grid tbody tr").nth(3);

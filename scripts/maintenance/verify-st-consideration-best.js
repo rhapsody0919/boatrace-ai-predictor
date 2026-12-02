@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+/**
+ * ST考察のカード: 差は全部灰で、金の札は安定率の「同コース同級別の平均との差」が6艇で一番良い艇の差の値だけに付く（束12）。
+ * 描いたカードの DOM で見る（DB・ネット不要）。オーナーのまとめC の承認（2026-12-02）。
+ * 色を見る試験は verify-race-detail-boa711.js（全部灰）と e2e/smoke/race-detail-course-1.spec.js。ここは金の札の付く・付かない条件と「?」の中身。
+ */
+import i18next from "i18next";
+import { initReactI18next } from "react-i18next";
+import { renderJsx } from "../lib/renderJsx.js";
+import ja from "../../src/locales/ja/common.json" with { type: "json" };
+
+const CARD = new URL("../../src/components/race/RaceStConsiderationCard.jsx", import.meta.url);
+
+let failures = 0;
+const check = (name, ok, detail = "") => {
+  if (ok) console.log(`✅ ${name}`);
+  else {
+    failures++;
+    console.error(`❌ ${name} ${detail}`);
+  }
+};
+
+await i18next.use(initReactI18next).init({
+  lng: "ja",
+  resources: { ja: { common: ja } },
+  defaultNS: "common",
+  ns: ["common"],
+  interpolation: { escapeValue: false },
+  react: { useSuspense: false },
+});
+
+// n 走のうち stable 走が安定（ST が最速から 0.05 秒以内）、残りは出遅れ。F なし。コース = 艇番
+const rec = (course, st) => ({ actualCourse: course, raceBestSt: 0.1, stForRank: st, innerMinSt: course === 1 ? null : 0.1, isFlying: false });
+const runs = (course, n, stable) => [
+  ...Array.from({ length: stable }, () => rec(course, 0.12)),
+  ...Array.from({ length: n - stable }, () => rec(course, 0.22)),
+];
+const base = (course, rate) => ({ course, grade: "A1", stable_rate: rate, late_rate: 10, breakout_rate: 10, window_start: "2025-12-02", window_end: "2026-11-30" });
+
+/** boats: [{ n, stable }]（艇番は 1 から。平均の安定率は baseRate） */
+async function draw(boats, baseRate = 50) {
+  const props = {
+    players: boats.map((_, i) => ({ number: i + 1, racerId: 100 + i + 1, grade: "A1" })),
+    scopedByRacer: Object.fromEntries(boats.map((b, i) => [100 + i + 1, runs(i + 1, b.n, b.stable)])),
+    baseline: boats.map((_, i) => base(i + 1, baseRate)),
+    entryCourseOf: (p) => p.number,
+  };
+  const view = await renderJsx(CARD, props);
+  return view;
+}
+const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((el) => ({
+  text: el.textContent,
+  inDiff: el.classList.contains("rsc-diff"),
+  row: [...el.closest("tbody").children].indexOf(el.closest("tr")),
+  col: [...el.closest("tr").children].indexOf(el.closest("td")) , // 先頭は行見出しなので艇番と同じ
+}));
+
+{
+  // 40走: 1号艇 60%（+10）・2号艇 70%（+20）・3号艇 50%（0）
+  const view = await draw([{ n: 40, stable: 24 }, { n: 40, stable: 28 }, { n: 40, stable: 20 }]);
+  const g = golds(view);
+  check("金の札は安定率の差が一番良い2号艇の差の値だけ（「+20.0」の小さな札。安定率の行）", g.length === 1 && g[0].text === "+20.0" && g[0].inDiff && g[0].row === 2 && g[0].col === 2, JSON.stringify(g));
+  check("差に緑・赤の class（is-better・is-worse）は付かない", view.container.querySelectorAll(".is-better, .is-worse").length === 0);
+  await view.unmount();
+}
+{
+  const view = await draw([{ n: 40, stable: 28 }, { n: 40, stable: 24 }, { n: 40, stable: 28 }]);
+  check("同じ差が最良なら全部に付く（1号艇と3号艇）", golds(view).map((x) => x.col).join() === "1,3");
+  await view.unmount();
+}
+{
+  const view = await draw([{ n: 40, stable: 20 }, { n: 40, stable: 20 }], 49.6);
+  check("一番良い差が 1.0 以内（平均並み）なら付けない", golds(view).length === 0, JSON.stringify(golds(view)));
+  await view.unmount();
+}
+{
+  // 2号艇は5走（走数が少ない⚠）で全部安定（+50）。1号艇は +10 だが、一番良いのが⚠なので誰にも付けない
+  const view = await draw([{ n: 40, stable: 24 }, { n: 5, stable: 5 }]);
+  check("一番良いのが走数の少ない⚠の艇なら、2番手に繰り上げず誰にも付けない", golds(view).length === 0, JSON.stringify(golds(view)));
+  await view.unmount();
+}
+{
+  // 出遅率・抜出の行には付けない（差が大きくても）
+  const view = await draw([{ n: 40, stable: 24 }, { n: 40, stable: 28 }]);
+  check("出遅率・抜出の行には付けない（金は安定率の行だけ）", golds(view).every((x) => x.row === 2));
+  await view.unmount();
+}
+{
+  // 「?」: 見出しに1つ。開くと頭に集計期間（実測の日付）、本文に金の条件
+  const view = await draw([{ n: 40, stable: 24 }, { n: 40, stable: 28 }]);
+  const button = view.container.querySelector(".rsc-title .term-hint__button");
+  check("見出しに「?」がある", Boolean(button));
+  await view.act(() => button.click());
+  const pop = view.document.querySelector(".term-hint__popover")?.textContent ?? "";
+  check("「?」の頭に集計期間（比べる平均の日付と、選手の値はレースより前の走）", /集計期間.*2025-12-02〜2026-11-30.*このレースより前の走/.test(pop), pop);
+  check("「?」に金の枠の条件と bestLegend との違いを書く", pop.includes("一番良い艇の、差の値だけ") && pop.includes("意味が違い") && pop.includes("抜出は1着の率に差が出ない"), pop);
+  check("「数える」を使わない（全画面で使わない決まり）", !/数え/.test(pop) && !/数え/.test(ja.termHints.stStable + ja.termHints.stBreakout + ja.termHints.stLate + ja.termHints.flyingCount));
+  await view.unmount();
+}
+
+if (failures > 0) {
+  console.error(`verify-st-consideration-best: ${failures} 件 NG`);
+  process.exit(1);
+}
+console.log("verify-st-consideration-best: OK");
