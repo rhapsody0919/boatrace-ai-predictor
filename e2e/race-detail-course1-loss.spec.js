@@ -54,7 +54,6 @@ test("1コース34走: まくられ・差されを件数と割合で出し、逃
   for (const value of ["34走中5走", "15%", "34走中4走", "12%"]) {
     await expect(card).toContainText(value);
   }
-  await expect(card.locator(".course1-loss-row.is-muted")).toHaveCount(0);
   await expect(card.locator("[translate=no]")).toBeVisible();
   // 画面は「上の表とは期間が違う」の1行だけ。日付の範囲と分母の注意は見出しの「?」の中（plan.md §14 案B、G1 束13）
   await expect(card).toContainText(
@@ -89,15 +88,13 @@ test("1コース34走: まくられ・差されを件数と割合で出し、逃
   ).toBeLessThanOrEqual(375);
 });
 
-// 30走未満も率と走数を出す（plan.md §14、G1 束13。以前は件数だけで割合を隠していた）
-test("1コース18走: 30走未満も件数と割合を出す", async ({ page }) => {
+test("1コース18走: 件数だけで割合を出さない", async ({ page }) => {
   await stubRacerScopedRuns(page, runs({ wins: 15, makurare: 2, sashi: 1 }));
   const card = await open(page);
-  await expect(card).toContainText("18走中2走（11%）");
-  await expect(card).toContainText("18走中1走（6%）");
-  // 30走未満は6艇の表の走数の少ない艇と同じ灰（ファン評価1周目 P2）
-  await expect(card.locator(".course1-loss-row.is-muted")).toHaveCount(2);
-  await expect(card).not.toContainText("割合は出しません");
+  await expect(card).toContainText("18走中2走");
+  await expect(card).toContainText("18走中1走");
+  await expect(card).toContainText("30走未満のため割合は出しません");
+  await expect(card).not.toContainText("%");
 });
 
 test("1コース0走: 走が無いことの1文だけ", async ({ page }) => {

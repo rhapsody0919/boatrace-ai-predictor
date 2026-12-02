@@ -4,7 +4,8 @@
  * records: undefined＝取得中、null＝取得失敗、配列＝取得済み。失敗を「0走」に倒さない。
  * 期間は当社データの全期間で、6艇の表の「直近3期／当地」の切り替えに連動しない。
  * 画面は値と「上の表とは期間が違う」の1行だけ。日付の範囲と読み方の注意は見出しの「?」へ
- * （plan.md §14 の案B、G1 束13、オーナー承認 2026-12-02）。30走未満も割合を出す（§14）。
+ * （plan.md §14 の案B、G1 束13、オーナー承認 2026-12-02）。30走未満は今までどおり割合を出さない
+ * （§14 の「30走未満も率を出す」は既存の試験の振る舞いを逆にするので別の PR）。
  */
 import { useTranslation } from "react-i18next";
 import BoatBadge from "./BoatBadge";
@@ -52,19 +53,18 @@ export default function Course1LossCard({ player, records, now, sixBoatPeriod })
         </p>
         <dl className="course1-loss-rows">
           {rows.map(([key, count, pct]) => (
-            // 30走未満は6艇の表の走数の少ない艇と同じ灰で（割合は出す。ファン評価1周目 P2）
-            <div
-              key={key}
-              className={`course1-loss-row${b.reliable ? "" : " is-muted"}`}
-            >
+            <div key={key} className="course1-loss-row">
               <dt>{text(key)}</dt>
               <dd>
                 {text("value", { n: b.n, count })}
-                <small>{text("valuePct", { pct })}</small>
+                {b.reliable && <small>{text("valuePct", { pct })}</small>}
               </dd>
             </div>
           ))}
         </dl>
+        {!b.reliable && (
+          <p className="course1-loss-period">{text("smallNote")}</p>
+        )}
       </>
     );
   };

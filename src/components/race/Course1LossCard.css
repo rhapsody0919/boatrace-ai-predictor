@@ -7,4 +7,3 @@
 .course1-loss-row dt, .course1-loss-row dd { margin: 0; }
 .course1-loss-row dd small { margin-left: 2px; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
 .course1-loss-period { margin: 0 0 var(--spacing-2, 0.5rem); font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); overflow-wrap: anywhere; }
-.course1-loss-row.is-muted dd { color: var(--text-secondary); }
