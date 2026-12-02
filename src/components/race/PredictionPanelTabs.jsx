@@ -36,12 +36,23 @@ import RaceResult from "./RaceResult";
 // 龍神ソナー（BOA-271）。AI予想タブの下から独立したタブにした（2026-10-08 ユーザー決定、
 // 承認モック docs/design/analogy-finder/mock/APPROVED.md）。位置は基本情報と AI予想の間。
 // 公開は機能フラグで切り替える（隠している間はタブごと出さないので API も呼ばない）
+// タブの2行目（小さい字）。括弧は読み上げだけに置き、見える字と読み上げの名前をそろえる（aria-label で上書きしない。
+// 括弧の形は言語で違うので訳に持つ）
+const subLabel = (c, key) => ({
+  text: c.t(key),
+  open: c.t("raceTabs.subOpen"),
+  close: c.t("raceTabs.subClose"),
+});
+
 function sonarTabs(c) {
   if (!isAnalogyFinderEnabled()) return [];
   return [
     {
       id: SONAR_RACE_TAB,
-      label: c.t("raceTabs.sonar"),
+      // 主の名前・読み上げだけの頭（en の Ryujin）・2行目（類似レース）。導線の直し（オーナー 12/1、wording-editor）
+      label: c.t("raceTabs.sonarTab"),
+      lead: c.t("raceTabs.sonarTabLead"),
+      sub: subLabel(c, "raceTabs.sonarSub"),
       content: (
         <AnalogyFinderSection
           key={c.analysisRaceId}
@@ -137,6 +148,7 @@ function beforeInfoTab(c) {
   return {
     id: "beforeInfo",
     label: c.t("raceTabs.beforeInfo"),
+    sub: subLabel(c, "raceTabs.beforeInfoSub"),
     content: (
       <RaceBeforeInfoTab
         focusedBoat={c.focusedBoat}

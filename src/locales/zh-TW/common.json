@@ -863,8 +863,14 @@
     "motor": "馬達資訊",
     "meet": "本梯次",
     "beforeInfo": "臨場資訊",
+    "beforeInfoSub": "進場・展示",
+    "subOpen": "（",
+    "subClose": "）",
     "oddsList": "賠率一覽",
     "result": "結果",
+    "sonarTab": "龍神聲納",
+    "sonarTabLead": "",
+    "sonarSub": "相似比賽",
     "sonar": "龍神聲納"
   },
   "wakuInfo": {

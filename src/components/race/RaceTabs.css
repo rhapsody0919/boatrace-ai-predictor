@@ -74,6 +74,20 @@
   }
 }
 
+/* タブの2行目（龍神ソナーの「類似レース」・直前情報の「進入・展示」。導線の直し、オーナー 12/1）。主の名前より小さく細い字。
+   狭い幅で主の名前が 12px・11px に縮んでも、決まりの一番小さい字（--font-size-2xs）より小さくしない（ファン評価 P2） */
+.race-tabs-btn-sub {
+  font-size: max(var(--font-size-2xs), 0.8em);
+  font-weight: var(--font-weight-normal);
+  white-space: nowrap;
+}
+
+/* 読み上げだけの字（2行目の括弧・en の Ryujin）。見た目からは消す。
+   position: absolute・inline-block だと読み上げの名前が「Sonar ( Similar )」と空白で割れたので、行の中の字のまま大きさ0で隠す */
+.race-tabs-sr-only {
+  font-size: 0;
+}
+
 /* 2段目の空き（確定前 5＋3・確定後 5＋4）。地（線の色）が出ると灰色の塊に見えたので、ページの地の色で埋める */
 .race-tabs-filler {
   flex: 1 0 0;

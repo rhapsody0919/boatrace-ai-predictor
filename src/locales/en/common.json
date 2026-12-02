@@ -869,8 +869,14 @@
     "motor": "Motor Info",
     "meet": "This Series",
     "beforeInfo": "Just Before",
+    "beforeInfoSub": "Exhibition",
+    "subOpen": " (",
+    "subClose": ")",
     "oddsList": "Odds List",
     "result": "Result",
+    "sonarTab": "Sonar",
+    "sonarTabLead": "Ryujin ",
+    "sonarSub": "Similar",
     "sonar": "Ryujin Sonar"
   },
   "wakuInfo": {
