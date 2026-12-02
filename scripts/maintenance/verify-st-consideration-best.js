@@ -2,7 +2,7 @@
 /**
  * ST考察のカード: 差は全部灰で、金の札は安定率の「同コース同級別の平均との差」が6艇で一番良い艇の差の値だけに付く（束12）。
  * 描いたカードの DOM で見る（DB・ネット不要）。オーナーのまとめC の承認（2026-12-02）。
- * 色を見る試験は verify-race-detail-boa711.js（全部灰）と e2e/smoke/race-detail-course-1.spec.js。ここは金の札の付く・付かない条件と「?」の中身。
+ * 色を見る試験は verify-race-detail-boa711.js（全部灰）と e2e/smoke/race-detail-course-1.spec.js。ここは金の札の付く・付かない条件（差が1.0超・⚠なし・偶然の幅の外）と「?」の中身。
  */
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -86,6 +86,31 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   await view.unmount();
 }
 {
+  // 偶然の幅（二項の95%）: 平均 65% で 7走中6走（85.7%・差 +20.7）は幅 ±35.3 の内で、一番良くても金は付けない
+  const view = await draw([{ n: 7, stable: 6 }, { n: 40, stable: 26 }], 65);
+  check("7走で差 +20.7 でも偶然の幅の内なら金は付かない（その日は金なし）", golds(view).length === 0, JSON.stringify(golds(view)));
+  await view.unmount();
+}
+{
+  // 42走中28走（66.7%・平均 50% との差 +16.7）は幅 ±15.1 を超える
+  const view = await draw([{ n: 42, stable: 28 }, { n: 40, stable: 20 }]);
+  const g = golds(view);
+  check("42走で差 +16.7 は偶然の幅（±15.1）を超えるので金が付く", g.length === 1 && g[0].text === "+16.7" && g[0].col === 1, JSON.stringify(g));
+  await view.unmount();
+}
+{
+  // 42走中27走（64.3%・差 +14.3）は幅 ±15.1 の内。平均との差が1.0を超えていても付けない
+  const view = await draw([{ n: 42, stable: 27 }, { n: 40, stable: 20 }]);
+  check("42走で差 +14.3 は偶然の幅の内なので金は付かない", golds(view).length === 0, JSON.stringify(golds(view)));
+  await view.unmount();
+}
+{
+  // 同じ差でも走数ごとに幅を見る: 1号艇 70%（10走中7）は幅の内、3号艇 70%（40走中28）は幅を超える
+  const view = await draw([{ n: 10, stable: 7 }, { n: 40, stable: 20 }, { n: 40, stable: 28 }]);
+  check("同じ差が最良のとき、幅を超える艇（40走）にだけ付け、10走の艇には付けない", golds(view).map((x) => x.col).join() === "3", JSON.stringify(golds(view)));
+  await view.unmount();
+}
+{
   // 出遅率・抜出の行には付けない（差が大きくても）
   const view = await draw([{ n: 40, stable: 24 }, { n: 40, stable: 28 }]);
   check("出遅率・抜出の行には付けない（金は安定率の行だけ）", golds(view).every((x) => x.row === 2));
@@ -99,7 +124,7 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   await view.act(() => button.click());
   const pop = view.document.querySelector(".term-hint__popover")?.textContent ?? "";
   check("「?」の頭に集計期間（比べる平均の日付と、選手の値はレースより前の走）", /集計期間.*2025-12-02〜2026-11-30.*このレースより前の走/.test(pop), pop);
-  check("「?」に金の枠の条件と bestLegend との違いを書く", pop.includes("一番良い艇の、差の値だけ") && pop.includes("意味が違い") && pop.includes("抜出は1着の率に差が出ない"), pop);
+  check("「?」に金の枠の条件（偶然の幅を超えたときだけ）と bestLegend との違いを書く", pop.includes("一番良い艇の、差の値だけ") && pop.includes("平均との差が偶然の幅を超えたときだけ") && pop.includes("意味が違い") && pop.includes("抜出は1着の率に差が出ない"), pop);
   check("「?」は金の説明を頭（集計期間のすぐ下）に置き、コースの断りはその後ろ。「当社」でなく「当サービスの独自集計」", pop.indexOf("金の枠は") >= 0 && pop.indexOf("金の枠は") < pop.indexOf("コースは枠なり進入") && !pop.includes("当社") && pop.includes("当サービスの独自集計"), pop);
   check("「数える」を使わない（全画面で使わない決まり）", !/数え/.test(pop) && !/数え/.test(ja.termHints.stStable + ja.termHints.stBreakout + ja.termHints.stLate + ja.termHints.flyingCount));
   // 訳の全体を見る（ST考察・出遅れ・F の「?」に旧の言い方が戻らない）

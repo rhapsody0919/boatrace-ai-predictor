@@ -26,6 +26,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
+import { exceedsChanceBand } from "../../pure/chanceBand.js";
 import { computeStConsideration } from "../../utils/stConsideration";
 import {
   METRIC_DIRECTION,
@@ -105,17 +106,30 @@ function stableDiffOf({ stats, cell }) {
  * 金の札を付ける艇の番号。安定率の差が6艇で一番良い値（同値は全部）。
  * 生の値ではなく派生の差の最良で、bestLegend（6艇の生の最良）とは意味が違う。
  * 一番良い差が BEST_DIFF_MIN 以下なら付けない。一番良いのが走数の少ない⚠の艇なら
- * その艇には付けない（bestLegend と同じ。2番手には繰り上げない）
+ * その艇には付けない（bestLegend と同じ。2番手には繰り上げない）。
+ * さらに、その艇の安定率が平均と比べて偶然の幅（二項の95%）を超えないなら付けない（色は偶然の幅を超えた所だけ。
+ * 7〜10走の艇はぶれで大きな差が出る）。幅は艇ごとの走数で見る。超えない日は金なし
  */
 function bestStableBoats(columns) {
   const entries = columns
-    .map((c) => ({ number: c.player.number, diff: stableDiffOf(c), small: isSmallSample(c.stats) }))
+    .map((c) => ({
+      number: c.player.number,
+      diff: stableDiffOf(c),
+      small: isSmallSample(c.stats),
+      beyondChance: exceedsChanceBand(
+        round1(c.stats?.stableRate ?? null),
+        round1(c.cell?.stable_rate),
+        c.stats?.n ?? 0,
+      ),
+    }))
     .filter((e) => e.diff !== null);
   if (entries.length === 0) return new Set();
   const top = Math.max(...entries.map((e) => e.diff));
   if (top <= BEST_DIFF_MIN) return new Set();
   return new Set(
-    entries.filter((e) => e.diff === top && !e.small).map((e) => e.number),
+    entries
+      .filter((e) => e.diff === top && !e.small && e.beyondChance)
+      .map((e) => e.number),
   );
 }
 
