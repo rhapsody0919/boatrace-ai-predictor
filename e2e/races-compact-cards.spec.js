@@ -5,9 +5,19 @@ import { test, expect } from "./fixtures.js";
  * 日付とレース数の1段に詰め、幅ごとに同じ幅で並べる（PC 3枚・スマホ 1枚）。「詳細を見る」の段は外し、→ は右端。
  * 結果がそろっていない日の札は race-count--partial（完了した日と見分ける）。
  */
+// 開くのは最新の月だけ。月の1〜3日は最新の月のカードが4枚未満なので（12/1・12/2 の録画の撮り直しが
+// これで不採用になった）、閉じた月も開き、カードの最も多い月の並びで確かめる
 const cardBoxes = async (page, n) => {
-  const cards = page.locator(".dates-list--compact .date-card--compact");
-  await expect(cards.first()).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".dates-list--compact .date-card--compact").first()).toBeVisible({
+    timeout: 30000,
+  });
+  const closed = page.locator(".month-header", { has: page.locator(".expand-icon", { hasText: "▶" }) });
+  while ((await closed.count()) > 0) await closed.first().click();
+  const lists = page.locator(".dates-list--compact");
+  const sizes = await lists.evaluateAll((els) =>
+    els.map((el) => el.querySelectorAll(".date-card--compact").length),
+  );
+  const cards = lists.nth(sizes.indexOf(Math.max(...sizes))).locator(".date-card--compact");
   return Promise.all(Array.from({ length: n }, (_, i) => cards.nth(i).boundingBox()));
 };
 
