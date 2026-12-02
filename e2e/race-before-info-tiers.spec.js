@@ -35,7 +35,7 @@ for (const width of [375, 1440]) {
   test(`展示タイム・一周・まわり足に上位2・下位2の印、直線は印なし ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: /^直前情報$/ }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
     const table = page.locator(".drt-table").first();
     await expect(table.locator("tbody tr")).toHaveCount(15, { timeout: 30000 });
     for (const label of ["展示T", "一周", "まわり足", "直線"]) {

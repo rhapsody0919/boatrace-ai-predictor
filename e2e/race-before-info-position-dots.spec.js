@@ -16,7 +16,7 @@ for (const width of [375, 1440]) {
   test(`色を付けない行に札、展示タイムの6艇の位置を左ほど速い順に出す ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: /^直前情報$/ }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
     const table = page.locator(".drt-table").first();
     await expect(table.locator("tbody tr")).toHaveCount(15, { timeout: 30000 });
 
