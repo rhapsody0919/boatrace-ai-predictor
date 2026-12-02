@@ -2670,6 +2670,7 @@
       "viewLabel": "View",
       "title": "{{metric}} trend (rolling last 30 races)",
       "nowTitle": "Current {{metric}}",
+      "avgStNamed": "Avg. ST ({{period}})",
       "latest": "Latest",
       "gap": "{{days}}-day break",
       "axisNote": "race dates (x-axis is each boat's race order; right end is latest)",

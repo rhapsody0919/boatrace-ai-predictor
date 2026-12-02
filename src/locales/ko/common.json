@@ -2664,6 +2664,7 @@
       "viewLabel": "보기",
       "title": "{{metric}} 추이(최근 30경기씩)",
       "nowTitle": "{{metric}} 현재 값",
+      "avgStNamed": "평균 ST({{period}})",
       "latest": "최신",
       "gap": "{{days}}일 공백",
       "axisNote": "의 출주 날짜(가로는 각 보트의 출주 순서, 오른쪽 끝이 최신)",
