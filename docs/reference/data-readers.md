@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3248 |
-| 読み書きのあるファイル | 343 |
-| 表の読み手（箇所） | 994 |
+| 読んだファイル | 3252 |
+| 読み書きのあるファイル | 344 |
+| 表の読み手（箇所） | 996 |
 | 表の書き手（箇所） | 208 |
 | RPC の呼び手（箇所） | 60 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 290 |
@@ -20,7 +20,7 @@
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
 | コードが使うのに写しに無い名前 | 22 |
-| 名前が式で拾えなかった箇所 | 38 |
+| 名前が式で拾えなかった箇所 | 39 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 58 |
 
@@ -131,10 +131,10 @@
 | [venue_entry_course_stats](#t-venue_entry_course_stats) | table | service だけ | 0 | 1 | data_health_table_rows |  | entry_course_stats |  |
 | [venue_grade_boat_stats](#t-venue_grade_boat_stats) | table | anon 可 | 3 | 1 | data_health_nightly_freshness |  |  |  |
 | [venue_motor_start_dates](#t-venue_motor_start_dates) | table | anon 可 | 5 | 1 |  |  | boatcast_motor_start |  |
-| [venue_motor_stats](#t-venue_motor_stats) | table | anon 可 | 4 | 1 | data_health_table_rows |  | venue_motor_stats |  |
+| [venue_motor_stats](#t-venue_motor_stats) | table | anon 可 | 5 | 1 | data_health_table_rows |  | venue_motor_stats |  |
 | [venue_rules](#t-venue_rules) | table | service だけ | 0 | 0 |  |  |  |  |
 | [venue_technique_period_stats](#t-venue_technique_period_stats) | table | anon 可 | 1 | 2 | data_health_nightly_freshness |  |  |  |
-| [venues](#t-venues) | table | anon 可 | 6 | 2 | data_health_nightly_freshness | update_venue_stats |  |  |
+| [venues](#t-venues) | table | anon 可 | 7 | 2 | data_health_nightly_freshness | update_venue_stats |  |  |
 | [watson_predictions](#t-watson_predictions) | table | anon 可 | 1 | 1 |  |  |  |  |
 | [winning_technique_stats](#t-winning_technique_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
 
@@ -2271,8 +2271,10 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 本体で読む RPC: data_health_table_rows
 - 取得のジョブ: venue_motor_stats
-- 読み手（4）: 
+- 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: race_id
+- 読み手（5）: 
   - `scripts/lib/morningDigestFetch.js:120` select [motor_number, race_count, scraped_date, venue_code]
+  - `scripts/maintenance/verify-sb-relay.js:144` rest(rest) [race_id] （検査）
   - `src/services/motorQueries3.js:55` select [*, motor_number, scraped_date, venue_code]
   - `src/services/motorQueries3.js:369` select [scraped_date, venue_code]
   - `src/services/motorQueries3.js:379` select [accident_rate, championship_count, final_count, motor_number, race_count, scraped_date, stats_period_end, top2_rate, top3_rate, venue_code, win_rate]
@@ -2303,10 +2305,11 @@
 - 本体で読む RPC: data_health_nightly_freshness
 - 本体で書く RPC: update_venue_stats
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/k-course-st-rest-days/load_kb.py:13`, `scripts/analysis/k-course-st-rest-days/load_kb.py:17`, `scripts/analysis/motor-trend-window/analyze.py:72`, `scripts/analysis/motor-trend-window/analyze.py:90`
-- 読み手（6）: 
+- 読み手（7）: 
   - `scripts/analysis/venue-summary-stats/count-venue-techniques.mjs:89` select [cluster, code]
   - `scripts/lib/predictionRaceFetch.js:8` select [avg_first_win_rate, code]
   - `scripts/maintenance/update-venue-stats.js:81` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
+  - `scripts/maintenance/verify-sb-relay.js:86` rest(rest) [code, name] （検査）
   - `src/services/core.js:324` select [avg_first_win_rate, code]
   - `src/services/venueQueries.js:57` select [cluster, code, name]
   - `src/services/venueQueries2.js:244` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
@@ -2366,7 +2369,8 @@
 
 ## 拾えなかったもの
 
-- 名前が式（変数・テンプレートの式）の箇所: 38
+- 名前が式（変数・テンプレートの式）の箇所: 39
+  - `api/_lib/sbRelay.js:208` REST の表の名前が式（/rest/v1/${…}）
   - `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:50` 表の名前が変数（.from(式)）
   - `scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:15` 表の名前が変数（.from(式)）
   - `scripts/analysis/original-exhibition/check-rewrite.mjs:20` 表の名前が変数（.from(式)）

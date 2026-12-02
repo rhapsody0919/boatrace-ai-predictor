@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3248,
-    "filesWithAccess": 343,
-    "tableReaders": 994,
+    "sourceFiles": 3252,
+    "filesWithAccess": 344,
+    "tableReaders": 996,
     "tableWriters": 208,
     "rpcCallers": 60,
     "nameMentions": 290,
@@ -15,7 +15,7 @@
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 22,
-    "unresolved": 38,
+    "unresolved": 39,
     "parseErrors": 0,
     "uncoveredFiles": 58
   },
@@ -26359,6 +26359,15 @@
           ]
         },
         {
+          "ref": "scripts/maintenance/verify-sb-relay.js:144",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "race_id"
+          ],
+          "test": true
+        },
+        {
           "ref": "src/services/motorQueries3.js:55",
           "op": "select",
           "via": "client",
@@ -26543,7 +26552,9 @@
           "sql": []
         }
       },
-      "columnsNotInSnapshot": [],
+      "columnsNotInSnapshot": [
+        "race_id"
+      ],
       "mentions": [],
       "external": [],
       "scrapeJobs": [
@@ -26789,6 +26800,16 @@
           ]
         },
         {
+          "ref": "scripts/maintenance/verify-sb-relay.js:86",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "code",
+            "name"
+          ],
+          "test": true
+        },
+        {
           "ref": "src/services/core.js:324",
           "op": "select",
           "via": "client",
@@ -26856,6 +26877,7 @@
             "scripts/maintenance/update-venue-stats.js:53",
             "scripts/maintenance/update-venue-stats.js:65",
             "scripts/maintenance/update-venue-stats.js:81",
+            "scripts/maintenance/verify-sb-relay.js:86",
             "src/services/core.js:324",
             "src/services/venueQueries.js:57",
             "src/services/venueQueries2.js:244"
@@ -26868,6 +26890,7 @@
         "name": {
           "readers": [
             "scripts/maintenance/update-venue-stats.js:81",
+            "scripts/maintenance/verify-sb-relay.js:86",
             "src/services/venueQueries.js:57",
             "src/services/venueQueries2.js:244"
           ],
@@ -30702,6 +30725,11 @@
     }
   ],
   "unresolved": [
+    {
+      "file": "api/_lib/sbRelay.js",
+      "line": 208,
+      "reason": "REST の表の名前が式（/rest/v1/${…}）"
+    },
     {
       "file": "scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs",
       "line": 50,
