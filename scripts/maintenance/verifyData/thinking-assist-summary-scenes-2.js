@@ -80,7 +80,7 @@ function sceneEntry() {
 }
 
 /** 入口1行の文の各部分を完全一致で見る（旧 verify の「入口1行の文」と同じ強さ以上）。順位の文は factsEntryRank */
-function sceneEntryText() {
+function sceneEntryHead() {
   const C = ASSIST_COPY;
   check(
     "入口1行の1行目: 「{n}号艇の差がつく材料 {m}項目」。着順は括弧で添える（1着は書かない）",
@@ -92,6 +92,10 @@ function sceneEntryText() {
       C.factsEntry(1, 2, 3) === "1号艇の差がつく材料 2項目（3着以内）" &&
       !/[▲件]/.test(C.factsEntry(1, 3)),
   );
+}
+
+function sceneEntryRest() {
+  const C = ASSIST_COPY;
   check(
     "入口1行の残り: 「ほか{n}項目」、一番上か一番下の項目が無い日は「（今日は一番上・一番下の項目なし）」",
     C.factsEntryRest(1) === "ほか1項目" &&
@@ -100,6 +104,10 @@ function sceneEntryText() {
       C.factsEntryNone(3) === "3号艇の全部の材料（今日は一番上・一番下の項目なし）" &&
       !/▲/.test(C.factsEntryNone(1)),
   );
+}
+
+function sceneEntryRank() {
+  const C = ASSIST_COPY;
   const rk = (of, from, to, racing) => C.factsEntryRank({ of, from, to, racing });
   check(
     "入口1行の順位: 6艇中◯位・同じ値は幅・値のある艇が出走艇より少なければ「記録のある」・欠場で5艇なら「5艇中」",
@@ -325,7 +333,9 @@ function scene5() {
     scene1();
     scene2();
     sceneEntry();
-    sceneEntryText();
+    sceneEntryHead();
+    sceneEntryRest();
+    sceneEntryRank();
   }
 }
 
