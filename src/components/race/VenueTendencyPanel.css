@@ -147,14 +147,23 @@
   color: var(--text-secondary);
 }
 
-/* 母数が30件未満の値は灰の字（名前・率）。母数・件数の行は元から灰 */
-.vtp-value.is-low-sample .vtp-main {
-  color: var(--text-secondary);
+/* 母数が30件未満の値は暗い字（名前・率・件数とも）。--text-secondary はダークで通常の字と見分けにくいので、
+   字の色でなく不透明度で落とす（ライト・ダークとも背景に溶ける向きに薄くなる） */
+.vtp-value.is-low-sample {
+  opacity: 0.5;
 }
 
-/* 名前と率は別の行。同数の1位は名前を1行ずつにして少し小さくし、375px の列に収める */
+/* 「N件中」の行は小さい字で折らない（375px で「303件／中」に割れた）。「n件」は元の大きさ */
+.vtp-n.vtp-total {
+  font-size: var(--font-size-2xs);
+  white-space: nowrap;
+}
+
+/* 名前と率は別の行。名前は語の途中で折らない。同数の1位は名前を1行ずつにして少し小さくし、375px の列に収める */
 .vtp-name {
   display: block;
+  /* 語の途中では折らない（「まく／り・」と割れた）。「まくり差し」だけは訳の中の ZWSP の所で折れる */
+  word-break: keep-all;
 }
 
 .vtp-main.is-tie .vtp-name {
@@ -188,6 +197,11 @@
 
   .vtp-table {
     font-size: var(--font-size-xs);
+  }
+
+  /* 値のセルは左右を詰める。「N件中」「まくり・」を折らずに6列が 375px に収まる幅にする */
+  .vtp-table td.vtp-cell {
+    padding-inline: 2px;
   }
 
   .vtp-label-full {

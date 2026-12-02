@@ -24,6 +24,9 @@ function pickTopTechniques(entry) {
   return list.filter((x) => x.count === list[0].count);
 }
 
+// 「まくり差し」は「まくり」と「差し」の間で折れるようにする（狭い列で語の途中で割れないため）
+const breakable = (name) => name.replace("まくり差し", "まくり\u200b差し");
+
 const lowClass = (total) =>
   Number.isFinite(total) && total < LOW_SAMPLE_BELOW ? " is-low-sample" : "";
 
@@ -31,7 +34,7 @@ function TotalLine({ total }) {
   const { t } = useTranslation();
   if (!Number.isFinite(total)) return null;
   return (
-    <span className="vtp-n">{t("venueTendency.sampleTotal", { n: total })}</span>
+    <span className="vtp-n vtp-total">{t("venueTendency.sampleTotal", { n: total })}</span>
   );
 }
 
@@ -47,7 +50,7 @@ function CategoryCell({ byBoat, boat }) {
       <span className={`vtp-main${tie ? " is-tie" : ""}`}>
         {tops.map((x, i) => (
           <span key={x.technique} className="vtp-name">
-            {translateTechnique(t, x.technique)}
+            {breakable(translateTechnique(t, x.technique))}
             {tie && i < tops.length - 1 ? t("venueTendency.nameJoin") : ""}
           </span>
         ))}

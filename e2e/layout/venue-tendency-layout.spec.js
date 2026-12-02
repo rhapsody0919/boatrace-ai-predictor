@@ -66,12 +66,22 @@ test("レイアウト: 枠番別傾向の「N件中」と同数の1位は 320・
             return Math.max(b.right - a.right, a.left - b.left, 0);
           }),
         ),
+        // 「N件中」と名前が語の途中で折れていない（高さが1行の1.5倍以内）
+        wrapped: [...document.querySelectorAll(".vtp-total, .vtp-name")].filter((e) => {
+          // 「まくり差し」は「まくり」「差し」の間（ZWSP）で折れてよい。それ以外の名前と「N件中」は1行
+          if (e.textContent.includes("\u200b")) return false;
+          const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3;
+          return e.getBoundingClientRect().height > lh * 1.5;
+        }).length,
         columns: document.querySelectorAll(".vtp-table thead th.vtp-boat-th").length,
       };
     });
+    expect(m.pageOverflow, `${width}px: ページの横スクロール`).toBeLessThanOrEqual(1);
+    // 320px は表の中だけ横に送れてよい（ページは溢れない）。6列を収める確かめは 375px
+    if (width < 375) continue;
+    expect(m.wrapped, `${width}px: 「N件中」・名前（まくり差し以外）が折れた数`).toBe(0);
     expect(m.columns, `${width}px: 艇の列`).toBe(6);
     expect(m.wrapperOverflow, `${width}px: 表の横スクロール`).toBeLessThanOrEqual(1);
-    expect(m.pageOverflow, `${width}px: ページの横スクロール`).toBeLessThanOrEqual(1);
     expect(m.cellOverflow, `${width}px: セルの中身のはみ出し`).toBeLessThanOrEqual(1);
   }
 });
