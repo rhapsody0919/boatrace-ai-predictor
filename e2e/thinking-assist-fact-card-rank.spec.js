@@ -43,7 +43,7 @@ test("札の題に6艇中の順位、値に件数中の率と全体、差をポ�
   await expect(region.locator(".ta-chip", { hasText: "▲" })).toHaveCount(0);
 });
 
-test("判定の札は「詳しく ›」に替わり、ぶれ幅が重なる材料は金の縦線・差の金の字を付けない", async ({
+test("判定の札は「詳しく ›」に替わり、ぶれ幅が重なる材料は金の縦線・差の金の字を付けず、理由を灰の字で添える", async ({
   page,
 }) => {
   const region = await openDeepFacts(page);
@@ -52,7 +52,18 @@ test("判定の札は「詳しく ›」に替わり、ぶれ幅が重なる材�
   const n = await chips.count();
   expect(n).toBeGreaterThan(0);
   await expect(chips.filter({ hasText: "詳しく ›" })).toHaveCount(n);
-  await expect(top).not.toContainText("件数が少なく差ははっきりしない");
+  // 灰の札（ぶれ幅が重なる）には、差の行の後ろに理由を小さい灰の字で添える。値のある札（hit）の数だけ
+  const hits = chips.filter({ hasText: "このときの" });
+  const hitN = await hits.count();
+  expect(hitN).toBeGreaterThan(0);
+  await expect(top.locator(".ta-chip-reason")).toHaveCount(hitN);
+  await expect(hits.locator(".ta-chip-reason").first()).toHaveText(
+    "件数が少なく差ははっきりしない",
+  );
+  // 値の無い札（値なし・使わない日）には理由を付けない
+  await expect(
+    chips.filter({ hasNotText: "このときの" }).locator(".ta-chip-reason"),
+  ).toHaveCount(0);
   await expect(top).not.toContainText("差が大きい");
   await expect(top.locator(".ta-chip-hit")).toHaveCount(0);
   await expect(top.locator(".ta-th-hit")).toHaveCount(0);
