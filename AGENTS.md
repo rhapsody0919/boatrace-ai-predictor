@@ -46,7 +46,7 @@ boatAI はボートレースの AI 予想サービス（React 19・Vite・react-
 | 本番のビルド | `npm run build`（`api/` は束ねないので、`api/`・`scripts/` を変えたら `node scripts/maintenance/verify-relative-imports.js` も） |
 | lint | `node scripts/maintenance/lint-changed.js`（差分のファイルだけ。CI は `--ci` で依存の向き・大きさ・循環・重複も見る） |
 | PR の前の検査 | `npm run verify:pr`（`lint-changed.js --ci` と、tier=ci の verify のうち CI で遅い物（`verify-pr-skip.json`）を除いた残り。master でも赤の verify は警告。push の前に毎回。遅い物を含む全件の `verify:ci` は CI が回す） |
-| E2E | `bash scripts/maintenance/run-heavy.sh playwright test --workers=1 e2e/<対象>.spec.js`（手元で全件を流さない） |
+| E2E | `bash scripts/maintenance/run-heavy.sh playwright test --workers=1 e2e/<対象>.spec.js`（画面の PR で、直した所の spec 1本だけ。全件と guard_weakening の判定は手元で回さず CI の結果で直す。手元は多数のセッションが共有して重い、オーナー 2026-12-02） |
 | レイアウト | `npm run test:layout`（375/768/1024/1440/1920px。CSS・レイアウトを変えたら） |
 | E2E の再実行 | `node scripts/maintenance/e2e-rerun.js <PR> --apply`（落ちた job だけ。1回まで） |
 
