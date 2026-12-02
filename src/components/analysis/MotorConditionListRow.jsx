@@ -9,6 +9,7 @@ import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
 import { POWER_INDEX_TONE_CLASS } from "./motorConditionView";
 import TermHintButton from "../race/TermHintButton";
 import { formatGenerationDate } from "../../utils/motorGeneration";
+import { exceedsPostReplacementRuns } from "../../pure/motorPostReplacementRuns.js";
 
 // 差の字（小数1桁、負はマイナス記号）。丸めて 0 は ±0.0
 const signedGap = (d) => {
@@ -260,7 +261,7 @@ function MotorPeriodRateCells({ row, view }) {
 }
 
 // 1着率のセル。最大でも金枠は付けない（母数が艇ごとに違う率の最大は事実の最大でない）。値の下に母数「N走中」
-function FirstPlaceRateCell({ row, rate, failedCell }) {
+function FirstPlaceRateCell({ row, rate, failedCell, generationStart, raceDate }) {
   const { t } = useTranslation();
   return (
     <td className="rate">
@@ -275,11 +276,17 @@ function FirstPlaceRateCell({ row, rate, failedCell }) {
           {t("analysis.motor.firstPlaceRunsOf", { n: row.race_count })}
         </span>
       )}
+      {/* 使用開始日からの日数では走れない数の走（1日2走まで）を含む艇は、入れ替え前の走を必ず含むと事実で書く（#4094 のファン評価 P2、オーナー決定 2026-12-02） */}
+      {!row.venue_stats_failed && rate !== null && exceedsPostReplacementRuns(row.race_count, generationStart, raceDate) && (
+        <span className="motor-waku-n motor-rate1-pre">
+          {t("analysis.motor.firstPlaceIncludesPreReplacement")}
+        </span>
+      )}
     </td>
   );
 }
 
-export function MotorVenueStatCells({ row, i, view }) {
+export function MotorVenueStatCells({ row, i, view, generationStart = null, raceDate = null }) {
   const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex, firstMeet } = view;
   return (
     <>
@@ -288,6 +295,8 @@ export function MotorVenueStatCells({ row, i, view }) {
           row={row}
           rate={firstPlaceRates[i]}
           failedCell={venueStatsFailedCell}
+          generationStart={generationStart}
+          raceDate={raceDate}
         />
       )}
       <td
@@ -331,7 +340,7 @@ export function MotorVenueStatCells({ row, i, view }) {
   );
 }
 
-export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onFocusBoat, currentParts, partsBoat, setPartsBoat, explainBoat, setExplainBoat }) {
+export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onFocusBoat, currentParts, partsBoat, setPartsBoat, explainBoat, setExplainBoat, generationStart = null, raceDate = null }) {
   const { showVenueRank, venueRankCell } = view;
   return (
     <tr
@@ -375,7 +384,7 @@ export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onF
         </td>
       )}
       <MotorPeriodRateCells row={row} view={view} />
-      <MotorVenueStatCells row={row} i={i} view={view} />
+      <MotorVenueStatCells row={row} i={i} view={view} generationStart={generationStart} raceDate={raceDate} />
     </tr>
   );
 }
