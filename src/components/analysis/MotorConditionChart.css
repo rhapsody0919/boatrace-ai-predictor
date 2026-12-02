@@ -635,7 +635,7 @@
 }
 
 /* 見出しの2行目（入れ替え後の始まりの日）。2連率の見出しの期間と同じ書き方。列の幅は値（18.3%）で決まる
-   ので、この行は幅に数えない（width: 0 と min-width: 100%）。一覧は 375px で右端から「‹」を1回押すと
+   ので、見出しは折る指定（motor-wrap-head の 3.5em）を付けず、この行は幅に数えない（width: 0 と min-width: 100%）。一覧は 375px で右端から「‹」を1回押すと
    左端へ戻る幅に収まっていて（BOA-742）、数px広がっただけで CI では2回かかった。語の途中で折らず
    （keep-all）、「入れ替え後」は列の左右の余白の中に収める */
 .motor-head-period {
@@ -644,7 +644,15 @@
   min-width: 100%;
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-normal);
+  white-space: normal;
   word-break: keep-all;
+}
+
+/* 1着率の値の下の「N走中」も列の幅に数えない（見出しの2行目と同じ理由。値の幅で列が決まる） */
+.motor-waku-n.motor-rate1-n {
+  width: 0;
+  min-width: 100%;
+  white-space: nowrap;
 }
 
 .motor-waku-n {

@@ -71,6 +71,12 @@ check("1着率: 最大（18.3%）でも金枠を付けず、値の下に「142�
 check("優出数の最大には金枠を残す", tds[2].classList.contains("motor-stat-rank1"));
 await cellView.unmount();
 
+// 訳: 母数は「N走中」で書き、「n/N」の形・日付の直書きを使わない（日付は使用開始日を {{date}} で差し込む）
+const motorTexts = JSON.stringify(ja);
+check("走数の訳に「{{n}}/{{runs}}」の形（n/N。日付に読める）が無い", !/\{\{(n|runs|raceCount)\}\}\s*\/\s*\{\{(n|runs|raceCount)\}\}/.test(motorTexts));
+check("1着率の見出しの日付を訳に直書きしない（4/16 などが訳のどこにも無い）", !motorTexts.includes("入れ替え後 4/16"));
+check("1着率の母数の訳は「{{n}}走中」", ja.analysis.motor.firstPlaceRunsOf === "{{n}}走中");
+
 if (failures > 0) {
   console.error(`verify-motor-first-rate-column: ${failures} 件 NG`);
   process.exit(1);

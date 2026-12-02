@@ -72,7 +72,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         )}
         {/* 1着率は2連率の列と同じく「入れ替え後」と始まりの日を見出しに書く（束18、オーナーのまとめC の承認 2026-12-02） */}
         {showFirstPlaceRate && (
-          <th className="motor-wrap-head">
+          <th>
             {t("analysis.motor.firstPlaceRateHeader")}
             {generationStart && (
               <span className="motor-head-period">
@@ -267,7 +267,7 @@ function FirstPlaceRateCell({ row, rate, failedCell }) {
           : "-"}
       {/* 率の母数（結果の出た走）。艇ごとに違うので、率だけを並べて比べさせない */}
       {!row.venue_stats_failed && rate !== null && (
-        <span className="motor-waku-n">
+        <span className="motor-waku-n motor-rate1-n">
           {t("analysis.motor.firstPlaceRunsOf", { n: row.race_count })}
         </span>
       )}
