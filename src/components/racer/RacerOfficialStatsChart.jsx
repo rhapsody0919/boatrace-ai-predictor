@@ -181,7 +181,7 @@ function HitBands({ chartData, x0, cw, pick, setPick }) {
 }
 
 // 集計中の期（公式の期別成績はまだ無い）を右端の点線の段で（オーナー 2026-12-02「期の途中のデータも集計して公式以上の価値に」）。
-// 値は racer_term_stats から公式と同じ数え方で当サイトが集計。平均ST は無いので段を描かない
+// 値は racer_term_stats から公式と同じ計算で当サイトが集計。平均ST は無いので段を描かない
 function MidStep({ mid, metric, chartData, n, x0, cw, y, W }) {
   const v = mid.values[metric.key];
   const prev = chartData[n - 1]?.[metric.key];
@@ -271,7 +271,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
         {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走回数。"}
         {metric.key === "avgSt" && "平均ST は上ほど速いスタートです。"}
         {metric.key === "winRate" && "上の「選手調子（全国勝率）」は出走表の勝率で、集計の期間が違います。"}
-        {mid && `右端の点線は集計中の半年（${mid.from}・${mid.starts}走、公式と同じ数え方で当サイトが集計。公式の期別成績はこの半年が終わってから出ます）${metric.key === "avgSt" ? "。集計中の平均ST は出していません" : ""}。`}
+        {mid && `右端の点線は集計中の半年（${mid.from}・${mid.starts}走、公式と同じ計算で当サイトが集計。公式の期別成績はこの半年が終わってから出ます）${metric.key === "avgSt" ? "。集計中の平均ST は出していません" : ""}。`}
         期の帯に触れる・押すと、その期の値と走数が出ます。
       </p>
     </div>
