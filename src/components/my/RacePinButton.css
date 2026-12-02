@@ -1,0 +1,18 @@
+/* 「＋気になる」（screens §4）: ☆のボタンと同じ高さの小さな枠線のボタン。押した後は「✓ 気になる」 */
+.race-pin-button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.race-pin-button--on {
+  border-color: var(--brand-accent-primary);
+  color: var(--brand-accent-primary);
+  font-weight: 700;
+}
