@@ -69,11 +69,7 @@ export default function VenueCourseTable({ t, rows }) {
               {t("venueCharacteristics.winRateColumn")}
               <TermHintButton termKey="venueCourseBar" />
             </th>
-            <th scope="col">
-              {t("venueCharacteristics.techniqueNational")}
-              {/* 全国はこの会場を含み、1コースの判定は会場を除く全国と比べる（定義の統一 §3.2 の2） */}
-              <TermHintButton termKey="venueNationalCourse" />
-            </th>
+            <th scope="col">{t("venueCharacteristics.techniqueNational")}</th>
             <th scope="col">{t("venueCharacteristics.winsColumn")}</th>
           </tr>
         </thead>
