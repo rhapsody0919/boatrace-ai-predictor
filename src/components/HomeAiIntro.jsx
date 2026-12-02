@@ -7,6 +7,7 @@ import {
 } from "../utils/homeAiIntroFaq.js";
 import { formatUpdatedAtJstParts } from "../utils/formatters.js";
 import { OPERATOR_NAME } from "../constants/index.js";
+import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
 import "./HomeAiIntro.css";
 
 /**
@@ -125,19 +126,51 @@ function HomeAiIntro({ lastUpdated = null }) {
         <p className="home-ai-intro__note">{t("home.aiIntro.ageNotice")}</p>
       </div>
 
-      <div className="home-ai-intro__faq">
-        <h3>{t("home.aiIntro.faqTitle")}</h3>
-        {faqItems.map(({ question, answer }) => (
-          <details key={question} className="home-ai-intro__faq-item">
-            <summary>{question}</summary>
-            <p>{answer}</p>
-          </details>
-        ))}
-        <script type="application/ld+json">
-          {JSON.stringify(toFaqPageLd(faqItems))}
-        </script>
-      </div>
+      {i18n.resolvedLanguage === "ja" && <HomeDataGuide />}
+
+      <HomeAiIntroFaq title={t("home.aiIntro.faqTitle")} faqItems={faqItems} />
     </section>
+  );
+}
+
+// よくある質問と FAQPage の JSON-LD（画面の問いと答えの文字列からそのまま作る）
+function HomeAiIntroFaq({ title, faqItems }) {
+  return (
+    <div className="home-ai-intro__faq">
+      <h3>{title}</h3>
+      {faqItems.map(({ question, answer }) => (
+        <details key={question} className="home-ai-intro__faq-item">
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+      <script type="application/ld+json">
+        {JSON.stringify(toFaqPageLd(faqItems))}
+      </script>
+    </div>
+  );
+}
+
+/**
+ * 「ボートレースのデータ分析で見られること」の節（2026-12-02、コアアップデートからの回復の手1）。ja だけ。
+ * 「この2つで確かめる」の流れを切らないよう、確かめ方のブロックの後・よくある質問の前に置く（ファン評価 2026-12-02）。
+ * 過去の実際のレースのデータの深いページへの入口。文と行き先は src/pure/homeDataGuide.js（ボット向けと共有）
+ */
+function HomeDataGuide() {
+  const g = HOME_DATA_GUIDE;
+  return (
+    <div className="home-ai-intro__data">
+      <h3>{g.title}</h3>
+      <p>{g.lead}</p>
+      <ul>
+        {g.items.map((item) => (
+          <li key={item.href}>
+            <Link to={item.href}>{item.label}</Link>
+            <span>{item.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
