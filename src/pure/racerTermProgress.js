@@ -1,0 +1,69 @@
+// @ts-check
+/**
+ * 選手ページの「集計中の期」（11/1・5/1 からの成績、2026-12-02 オーナー承認の並びの3）の値（純関数）。
+ * 元は racer_term_stats（選手×期×層×グレード×優勝戦か の着のコードごとの件数、ADR-0104）の、集計中の期の行。
+ * 勝率・出走の数え方は src/pure/racerCareerStats.js（BOA-1193）の isCareerStart・careerFinishPoints をそのまま使う
+ * （グレード別の着順点・優勝戦の加点、F・L1・K1・S1・S2 は出走に数えて0点、L0・K0・S0・00 は出走に数えない）。
+ */
+import { careerFinishPoints, isCareerStart } from "./racerCareerStats.js";
+
+/** racer_term_stats の列と着のコード */
+const CODE_COLUMNS = Object.freeze([
+  ["p1", "01"], ["p2", "02"], ["p3", "03"], ["p4", "04"], ["p5", "05"], ["p6", "06"],
+  ["f", "F"], ["l0", "L0"], ["l1", "L1"], ["k0", "K0"], ["k1", "K1"],
+  ["s0", "S0"], ["s1", "S1"], ["s2", "S2"],
+]);
+
+/**
+ * 集計中の期の始まりの日（公式の集計期間の区切り 5/1・11/1）。今日を含む集計期間の初日を返す
+ * @param {string} today JST の `YYYY-MM-DD`
+ * @returns {string}
+ */
+export function termStartOf(today) {
+  const [y, m] = today.split("-").map(Number);
+  if (!y || !m) throw new Error(`termStartOf: today が YYYY-MM-DD でない: ${today}`);
+  if (m >= 11) return `${y}-11-01`;
+  if (m >= 5) return `${y}-05-01`;
+  return `${y - 1}-11-01`;
+}
+
+/**
+ * @typedef {{race_grade: string, is_final: boolean} & Record<string, unknown>} TermRow
+ * @param {readonly TermRow[]} rows 1選手の集計中の期の行（kb・main の層をまたいでよい）
+ * @returns {{starts: number, first: number, second: number, f: number, l: number,
+ *   winRate: number|null, top2Rate: number|null, gradeUnknown: boolean}}
+ *   winRate は小数2桁（careerWinRate と同じ丸め）、top2Rate は%の小数1桁。出走0なら null。
+ *   グレードの分からない走（race_grade = unknown）があると着順点が決まらないので winRate は null（走数・率は出す）
+ */
+export function termProgress(rows) {
+  let points = 0;
+  let starts = 0;
+  let gradeUnknown = false;
+  const count = (col) => rows.reduce((s, r) => s + (Number(r[col]) || 0), 0);
+  for (const row of rows) {
+    for (const [col, code] of CODE_COLUMNS) {
+      const n = Number(row[col]) || 0;
+      if (n === 0 || !isCareerStart(code)) continue;
+      starts += n;
+      if (row.race_grade === "unknown") {
+        gradeUnknown = true;
+        continue;
+      }
+      // @ts-ignore race_grade は表の CHECK で SG・G1・G2・G3・ippan・unknown に限られる
+      points += (careerFinishPoints(row.race_grade, row.is_final, code) ?? 0) * n;
+    }
+  }
+  const first = count("p1");
+  const second = count("p2");
+  return {
+    starts,
+    first,
+    second,
+    f: count("f"),
+    l: count("l1"),
+    winRate:
+      starts === 0 || gradeUnknown ? null : Math.floor((points * 200 + starts) / (starts * 2)) / 100,
+    top2Rate: starts === 0 ? null : Math.round(((first + second) * 1000) / starts) / 10,
+    gradeUnknown,
+  };
+}
