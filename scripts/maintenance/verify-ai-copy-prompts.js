@@ -9,9 +9,7 @@
  *   - 買い目の相談の文に予算・点数・金額の欄を置かない（金額を主役にしない）
  *   - 質問の文に「競艇」・予想させる語・的中や収益を示唆する語が無い（ja）
  */
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import {
   AI_COPY_PROMPT_TYPES,
   aiCopyFollowUpKeys,
@@ -20,7 +18,9 @@ import {
   getAiCopyPromptText,
 } from "../../src/utils/aiCopyPrompts.js";
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
+// 訳の JSON は require で読む（src の本文を fs で読まない。見るのは import した関数の振る舞いだけ）
+const require = createRequire(import.meta.url);
+const loadLocale = (lang) => require(`../../src/locales/${lang}/common.json`);
 const LANGS = ["ja", "en", "ko", "zh-TW"];
 const failures = [];
 const check = (name, ok, detail = "") => {
@@ -65,9 +65,7 @@ const MONEY = /予算|点数|円|budget|number of|예산|점수|원|預算|點�
 const PREDICT = /予想|当て|狙うべき|提案|おすすめ|推奨|的中|当た|勝てる|儲|稼|狙い目|競艇/;
 
 for (const lang of LANGS) {
-  const dict = JSON.parse(
-    fs.readFileSync(path.join(ROOT, `src/locales/${lang}/common.json`), "utf8"),
-  );
+  const dict = loadLocale(lang);
   const t = makeT(dict);
   const ai = dict.aiCopy;
 
@@ -132,9 +130,7 @@ for (const lang of LANGS) {
 
 // ja: 予想させる語・的中や収益を示唆する語・「競艇」が、質問の文と型の名・質問の例に無い
 {
-  const dict = JSON.parse(
-    fs.readFileSync(path.join(ROOT, "src/locales/ja/common.json"), "utf8"),
-  );
+  const dict = loadLocale("ja");
   const t = makeT(dict);
   const texts = [
     ...EXPECTED.flatMap((type) => [
