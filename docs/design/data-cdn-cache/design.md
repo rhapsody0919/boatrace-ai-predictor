@@ -2,183 +2,232 @@
 
 状態: 設計（未承認）。2026-12-02。実装は承認の後。この PR は docs だけで、コード・`vercel.json`・DB は変えない。
 依頼: オーナー 2026-12-02「データのキャッシュの設計は、作業として立ててよい」（窓口経由）。
-関係: [ADR-0066](../../adr/0066-scraping-execution-consolidation-to-vercel.md)（取得は Vercel Cron の共通ラッパ）・[ADR-0089](../../adr/0089-bot-html-for-daily-pages.md)（ボット向け HTML）・[ADR-0103](../../adr/0103-api-same-site-only.md)（/api の関門）・[ADR-0114](../../adr/0114-per-page-head-in-raw-html.md)（生の HTML の head）・[cache-strategy.md](../../reference/cache-strategy.md)（Cache-Control の正本）・[public-api-lockdown](../public-api-lockdown/plan.md)。
+審査: system-architect・seo-marketer（2026-12-02）。指摘は本文に入れた（9 に対応の表）。
+関係: [ADR-0066](../../adr/0066-scraping-execution-consolidation-to-vercel.md)・[ADR-0089](../../adr/0089-bot-html-for-daily-pages.md)・[ADR-0103](../../adr/0103-api-same-site-only.md)・[ADR-0114](../../adr/0114-per-page-head-in-raw-html.md)・[cache-strategy.md](../../reference/cache-strategy.md)・[public-api-lockdown](../public-api-lockdown/plan.md)。
 
 ## 0. 目的と結論
 
 - 目的: PV を月100万に増やしても、Supabase への問い合わせ（転送量・ログの取り込み・DB の負荷）が PV に比例して増えない形にする。JS を動かすボットが来ても同じ
-- 今の作り: ブラウザが Supabase の `/rest/v1`・`/rpc` を匿名キーで直接呼ぶ。キャッシュは各ブラウザのメモリと localStorage（`src/services/core.js` の `withCache`、30分／過去レース7日）だけ。初めて来たブラウザ（ボットは毎回これ）には効かない
-- **推奨**: 読み取りの中継（Edge 関数 `/api/sb/*`）を Vercel の CDN の後ろに置き、表ごとの TTL（数十秒〜1日）で共有のキャッシュにする（案 A1）。画面の取得コードは変えず、`src/services/supabaseClient.js` の読み取り用の client の行き先だけを領域ごとに切り替える。重い部品は後の段で1本の API に束ねる（案 A2）。乱暴なボットは Vercel の Firewall で止める（案 D、オーナーの設定）
-- **最初に移す領域: motor（レース詳細の初期表示で走るモーター集計 `getRaceMotorBreakdown`）**。1回の表示で約22〜30本と最大の塊（コードからの見積もり、未計測）、中身は日次〜レースの確定ごとにしか変わらず、同じ会場の同じモーターの問い合わせは別のレースの表示とも同じ URL になる
-- 正直な限界: CDN は「同じ URL の2回目以降」にしか効かない。1回ずつ別のページを取るクローラーには効かない（1回目は今と同じ本数が Supabase へ行く）。それには束ね（A2）・Firewall（D）・過去レースの書き出し（C）が要る
+- 今の作り: ブラウザが Supabase の `/rest/v1`・`/rpc` を匿名キーで直接呼ぶ。キャッシュは各ブラウザのメモリと localStorage（`src/services/core.js` の `withCache`、30分／過去レース7日）だけで、初めて来たブラウザ（ボットは毎回これ）には効かない
+- **推奨（3つを組む）**
+  1. **読み取りの中継**（Edge 関数 `/api/sb/*`）を Vercel の CDN の後ろに置き、表ごとの TTL で共有のキャッシュにする（案 A1）。振り分けは `src/services/supabaseClient.js` の1か所で、**表の名前**で決める（Queries のファイルは変えない）
+  2. **1ページの本数を減らす**: 重い部品（モーターの機力指数など）を RPC 1本に束ね（案 B1、マイグレーションは案だけ）、その RPC も GET で中継に載せる。CDN も Supabase も「1部品1本」になる
+  3. **乱暴なボットは Vercel の Firewall で止める**（案 D、オーナーの設定）。A1 より早く効く
+- **最初に移す物: 日次で変わる集計の表**（venue_motor_stats・racer_period_stats・race_series・venues・venue_motor_start_dates・motor_pretest_stats・会場の傾向の表）。URL の種類÷件数が 0.4〜20% と低く（2.1）、TTL を長くでき、表の名前で振り分けるので1か所の変更で全画面に効く
+- **正直な限界**
+  - CDN は同じ URL の2回目以降にしか効かない。1回ずつ別のページを取るクローラーには効かない（D と B1 が効く）
+  - CDN の HIT も Vercel の要求（$2/1M）と middleware（$0.60/1M）に数える。**本数が減らなければ、お金は Supabase 直より高くなりうる**（3.1）。A1 の得は「DB の負荷と Supabase の量が PV に比例しない」こと。お金の得は B1 と組んだときに出る
+  - 本番の Supabase の件数のうち referer が boat-ai.jp の物（＝画面）は約1/3（2.1）。残り2/3（CI の e2e の素通し・自分のバッチ等。内訳は段0）にこの設計は効かない
 
 ## 1. 今の流れと推奨の流れ
 
 ```mermaid
 flowchart LR
   subgraph 今
-    B1[ブラウザ・ボット] -- "1ページ 約60〜70本（レース詳細、見積もり）" --> S1[(Supabase<br/>PostgREST)]
-    B1 -. "HTML・JS" .-> V1[Vercel CDN]
+    B1[ブラウザ・ボット] -- "レース詳細 1ページ 約60〜70本（見積もり）" --> S1[(Supabase<br/>PostgREST)]
   end
-  subgraph 推奨（A1）
-    B2[ブラウザ・ボット] -- "同じ本数（GET）" --> C2[Vercel CDN<br/>表ごとの s-maxage]
-    C2 -- "HIT: Supabase に行かない" --> B2
-    C2 -- "MISS・期限切れ（swr で裏で）" --> F2["Edge 関数 /api/sb/*<br/>許可の表・GET だけ<br/>匿名キーを付け直す"]
+  subgraph 推奨
+    B2[ブラウザ・ボット] --> CL{"supabaseClient.js<br/>表の名前で振り分け"}
+    CL -- "許可の表の GET" --> C2[Vercel CDN<br/>表ごとの s-maxage]
+    C2 -- "HIT" --> B2
+    C2 -- "MISS・期限切れ" --> F2["Edge 関数 /api/sb/*<br/>許可の表・引数・header だけ<br/>匿名キーを付け直す<br/>印 x-client-info"]
     F2 --> S2[(Supabase)]
+    CL -- "書き込み・許可の外" --> S2
+    FW[Vercel Firewall] -. "乱暴なボットを止める" .-> C2
   end
 ```
 
-Supabase への本数は「PV × 本数」から「URL の種類 × TTL ごとの取り直し × CDN の地域の数」に変わる。PV が増えても後者は増えにくい。
+Supabase への本数は「PV × 本数」から「URL の種類 × TTL ごとの取り直し × CDN の地域の数」に変わる。
 
-## 2. 棚卸し（画面ごとの問い合わせ）
+## 2. 棚卸し
 
-本数はコードを辿った見積もり（2026-12-02、Explore 役）。手元で通信を数えてはいない（未計測。実装の段0で数える）。依頼の前提の「1ページ約16件」とは食い違う。どちらが正しいかは段0の計測で決める。
-
-### 2.1 本番の実数（窓口の query_logs、edge_logs、referer が boat-ai.jp、UTC 日）
+### 2.1 本番の実数（窓口の query_logs、edge_logs、UTC 日）
 
 | | 11/28（普通の日） | 11/30（ボットの日） |
 |---|---|---|
 | Supabase の全件 | 626,791 | 1,727,906 |
-| うち referer が boat-ai.jp | 205,736 | 604,148 |
+| うち referer が boat-ai.jp（画面） | 205,736（33%） | 604,148（35%） |
 
-| パス | 11/28 件数 | URL の種類 | 種類÷件数 | 11/30 件数 | 種類÷件数 |
+referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで数えた。RPC は POST なので数えられない）:
+
+| パス | 11/28 件数 | 種類÷件数 | 11/30 件数 | 種類÷件数 | 区分（2.3） |
 |---|---|---|---|---|---|
-| race_entries | 59,437 | 10,902 | 18% | 160,123 | 29% |
-| race_results | 28,675 | 5,594 | 20% | 84,312 | 26% |
-| venue_motor_stats | 18,582 | 3,543 | 19% | 65,643 | 20% |
-| racer_period_stats | 15,673 | 1,631 | 10% | 26,467 | 23% |
-| exhibition_data | 14,557 | 3,462 | 24% | 39,120 | 34% |
-| races | 9,006 | 1,296 | 14% | 35,501 | 19% |
-| race_start_timings | 7,149 | 1,910 | 27% | 24,340 | 35% |
-| race_series | 4,425 | 259 | 6% | 14,513 | — |
-| venues | 4,040 | 15 | 0.4% | 15,670 | — |
+| race_entries | 59,437 | 18% | 160,123 | 29% | 当日の出走表 |
+| race_results | 28,675 | 20% | 84,312 | 26% | 生の値 |
+| venue_motor_stats | 18,582 | 19% | 65,643 | 20% | 日次 |
+| racer_period_stats | 15,673 | 10% | 26,467 | 23% | 日次 |
+| exhibition_data | 14,557 | 24% | 39,120 | 34% | 生の値 |
+| races | 9,006 | 14% | 35,501 | 19% | 当日の出走表 |
+| race_start_timings | 7,149 | 27% | 24,340 | 35% | 生の値 |
+| race_series | 4,425 | 6% | 14,513 | 5% | 日次 |
+| venues | 4,040 | 0.4% | 15,670 | 0.1% | 不変 |
+| venue_motor_start_dates | — | — | 12,181 | 0.2% | 不変 |
+| motor_pretest_stats | 3,234 | 6% | 10,645 | 5% | 日次 |
 
-- 1日の中で同じ URL が繰り返される割合（1−種類÷件数）は、上位5パスで 76〜90%（11/28）、66〜80%（11/30）。**これが CDN のヒット率の上限の目安**。実際は TTL（短い表ほど取り直す）と CDN の地域ごとのキャッシュで下がる（未計測）
-- RPC は今 POST で引数が本文にあり、種類を数えられない（下の 4.3 で GET にする）
-- 応答のバイト数は chunked で記録が無く、転送量の内訳は出せない（未計測）
+- 1日の中で同じ URL が繰り返される割合（1−種類÷件数）が **CDN のヒット率の上限の目安**。実際は TTL・地域ごとのキャッシュ・ページ送りのずれで下がる（未計測）
+- 最初に移す日次・不変の表（上の表の「日次」「不変」の行）は、11/28 で 約46,000件（画面の 22%）、11/30 で 約145,000件（24%）
+- 応答のバイト数は chunked で記録が無い（未計測）
 
 ### 2.2 画面ごと（初期表示、キャッシュの無いブラウザ）
 
+本数はコードを辿った見積もり（2026-12-02）。依頼の前提の「1ページ約16件」と食い違うので、段0で手元の通信を数えて決める。
+
 | 画面 | Supabase 直 | /api（CDN 済み） | 重い所 |
 |---|---|---|---|
-| レース詳細 `/race/:id`（当日・締切前） | 約62〜72本 | 3本（predictions×2・analogy/facts） | モーター集計 約22〜30本（`motorQueries3.js:143`）、`prefetchRaceAnalysisData` が既定のタブに関係なく11の取得を始める（`src/hooks/useRaceAnalysisData.js:81`）、6艇の期別成績×6（`racerQueries.js:266`） |
-| レース詳細のタブ | 直前 約30本、モータ 約40〜80本、今節 約8本 | オッズ（`/api/odds/live`） | モータのタブの使用履歴×6 |
-| 選手 `/racer/:id` | 約30〜45本 | — | 成績表・会場別（race_entries のページ送り） |
+| レース詳細 `/race/:id`（当日・締切前） | 約62〜72本 | 3本 | モーター集計 約22〜30本（`motorQueries3.js:143`）、`prefetchRaceAnalysisData` が既定のタブに関係なく11の取得を始める（`useRaceAnalysisData.js:81`）、6艇の期別成績×6（`racerQueries.js:266`） |
+| レース詳細のタブ | 直前 約30本、モータ 約40〜80本、今節 約8本 | オッズ | モータのタブの使用履歴×6 |
+| 選手 `/racer/:id` | 約30〜45本 | — | 成績表・会場別のページ送り |
 | 会場 `/venue/:code`（当日） | 約6本＋スクロールで約20本 | 3本 | 今節のモーター（`motorQueries9.js:68`） |
-| トップ `/` | 2本 | 1本（races/today） | — |
-| `/today`・`/races`・`/accuracy` | 0〜2本 | 0〜1本 | 既に日次の表と CDN の API |
-| 分析 `/winning-technique` | 2本（タブで増える） | — | formranking は2週間の race_entries を全部ページ送り |
+| トップ `/`・`/today`・`/races`・`/accuracy` | 0〜2本 | 0〜1本 | 既に日次の表と CDN の API |
 
-### 2.3 データが変わる頻度（取り込みの cron から）
+- モーターの機力指数（`getMotorPowerIndex`）は race_id を「表示のレースより前」で絞った並び（最大500件）を URL に入れる（`motorQueries.js:143-163`・`motorQueries2.js:105-135`、BOA-557）。**URL がレースごとに違い、共有のキャッシュがほぼ当たらない**。中継に載せる前に B1（RPC 1本）か「会場・モーター・期間で取ってから手元で絞る」形に直す
 
-| 区分 | 表 | 変わる時 | 置く TTL（案） |
+### 2.3 データが変わる頻度と TTL
+
+| 区分 | 表 | 変わる時（取り込みの cron） | TTL（案） |
 |---|---|---|---|
-| 締切前後の生の値 | exhibition_data・race_original_exhibition*・race_results・race_start_timings・race_odds・race_odds_final・race_pit_* | 毎分（展示は発走33〜7分前、結果は発走+5〜90分） | s-maxage=30, swr=30 |
+| 生の値 | exhibition_data・race_original_exhibition*・race_results・race_start_timings・race_odds・race_odds_final・race_pit_* | 毎分（展示は発走33〜7分前、結果は発走+5〜90分） | s-maxage=30, swr=30 |
 | 当日の出走表 | races・race_entries・race_conditions・predictions | 朝と発走60分前 | s-maxage=120, swr=60 |
-| 日次の集計 | venue_motor_stats・motor_pretest_stats・racer_period_stats・race_series・*_technique_stats・top_start_stats・exhibition_time_top_stats・st_course_baseline・nige_* ・racer_series_points | 1日1〜3回 | s-maxage=600, swr=600 |
-| ほぼ不変 | venues・venue_motor_start_dates・racer_profiles・racer_grade_cache | 年〜月 | s-maxage=3600, swr=86400 |
-| 過去のレース | URL の race_id が全部、今日（JST）より前の日付 | 翌朝の kfile-sync（JST 7:00・12:00）の補完まで | s-maxage=3600（当日の翌日）、2日以上前は 86400 |
+| 日次 | venue_motor_stats・motor_pretest_stats・racer_period_stats・race_series・*_technique_stats・top_start_stats・exhibition_time_top_stats・st_course_baseline・nige_*・racer_series_points | 1日1〜3回 | s-maxage=600, swr=600 |
+| 不変に近い | venues・venue_motor_start_dates・racer_profiles・racer_grade_cache | 年〜月 | s-maxage=3600, swr=86400 |
+| 過去のレース | URL の race_id が全部、今日（JST）より前 | 翌日の kfile-sync（JST 7:00・12:00）・result-catchup（JST 0:30）の補完、BOA-1719 の取り込み、直しのバッチ | 前日まで s-maxage=3600、2日以上前も上限 21600（目安、根拠なし） |
 
-- 今の画面も同じブラウザでは最大30分古い値を見せている（`withCache` の当日 TTL）。上の TTL はそれより短い。ただし「別の人が取った値」を見せる点が新しい（5.2）
-- 過去レースを翌日に 86400 にしないのは、kfile-sync が前日の actual_course・4〜6着を後から足すため（ADR-0066 改訂1。過去日の TTL の誤りは `api/_lib/predictionsCache.js` の注記にも前例がある）
+- 0件・null の応答は s-maxage=15（結果待ちの画面を長く残さない。検索に「結果待ち」が載るのも防ぐ）
+- **古さは重なる**: CDN の TTL＋swr の上に、同じブラウザの `withCache`（30分）が乗る。日次の表は最大約50分古い（今は最大30分）。表示の意味が変わらない表だけを長くする
+- 手で消す: 応答に `Vercel-Cache-Tag: sb-<表>` を付け、取り込みの直しの後は表の単位で消す（Vercel の invalidate by tag。手順は段1の PR に書く）
 
 ## 3. 案の比較
 
-費用の単価は 2026-12-02 に公式で確かめた値（出典は 7）。「目安（根拠なし）」は計算の前提が未計測の物。
+単価は 2026-12-02 に公式で確かめた値（7）。
 
-| 案 | 中身 | Supabase の本数 | 費用の形 | 新しさ | 作る量（目安） | 壊れ方 | 移し方 | 1回ずつ取るボット |
-|---|---|---|---|---|---|---|---|---|
-| **A1 読み取りの中継**（推奨） | Edge 関数 `/api/sb/rest/v1/*` が GET を許可の表だけ Supabase へ中継し、表ごとの s-maxage を付ける。画面は読み取りの client の行き先を変えるだけ | URL の種類×取り直しに比例（PV に比例しない） | Vercel: CDN の要求 10M/月まで込み・超過 $2/1M、Fast Data Transfer 1TB 込み。MISS のときだけ関数（$0.60/1M＋CPU）。middleware は HIT でも毎回動く（5.4） | TTL の分だけ遅れる（30秒〜10分） | 関数1本＋TTL の表＋client の切り替え。2〜3 PR | 中継が落ちると画面のデータが全部落ちる → `stale-if-error` と直への戻り（5.3） | 領域ごとに client を差し替え（motor → race → racer …） | 効かない |
-| A2 束ねる API | レース詳細の部品（モーター集計など）を1本の関数にし、中で既存の問い合わせを回して1つの JSON を返す | 部品×TTL | CDN の要求が1部品1本に減る（A1 は部品の中の本数のまま） | 同上 | 大きい。`src/services` の関数は Vite の `import.meta.env` と単一の client に依るので、api から呼ぶには client を引数で渡す形への作り直しが要る（AGENTS.md「scripts・api から src を import するのは src/pure 等だけ」） | 部品ごとに 503・前回の値 | 重い部品から1つずつ | 1回目も Supabase の本数は同じ（中で同じ数を引く）。CDN の要求は減る |
-| A3 vercel.json の外部 rewrite のキャッシュ | 関数なしで `/sb/*` → Supabase へ rewrite し、`x-vercel-enable-rewrite-caching` と `CDN-Cache-Control` を付ける | A1 と同じ | 関数の費用なし | TTL はパスの形でしか分けられない（過去レースの判定ができない） | `vercel.json` だけ。ただし作り手は `vercel.json` を変えられない（AGENTS.md 安全の4） | 表の許可・GET の限定ができない（中継の口が広い） | 一度に全部 | 効かない |
-| B1 Supabase の RPC で束ねる | 部品ごとの RPC（例: モーター集計を1本） | 1部品1本に減る（PV には比例のまま） | ログの行が減る。転送量はほぼ同じ | 今と同じ（キャッシュなし） | マイグレーションが要る（作り手は案だけ `db-draft.md`） | RPC の誤りは本番 DB で直す | RPC ごと | 本数は減る |
-| B2 Supabase の応答のキャッシュ | PostgREST の応答を Supabase 側でキャッシュする機能 | — | — | — | 公式の料金・機能のページで見つからない（cached egress は Storage の Smart CDN だけ）。確かめていない | — | — | — |
-| C 定時に JSON を書き出す | Vercel Cron（ADR-0066 の共通ラッパ）が当日の一覧・過去レースの束を JSON にして Vercel Blob か Supabase Storage（Smart CDN、cached egress $0.03/GB）へ書く | 定時の回数だけ（PV に無関係） | 書き出しの関数・保存。見られないレースの分も払う | cron の間隔（分〜日）。分単位の値には向かない | 大きい。ジョブ・保存先・鍵（書き込みの鍵を Vercel の関数に置く） | 書き出しが止まると古いまま → 監視が要る | 過去レース・一覧から | **効く**（過去レースは1回目から Supabase に行かない） |
-| D Vercel の Firewall | 乱暴なボット（11/30 の GTT の ASN・UA）を deny か challenge | ボットの分が0 | 設定だけ | — | 設定（オーナー） | 誤って人を止める | — | **効く** |
+| 案 | 中身 | Supabase の本数 | お金 | 新しさ | 作る量（目安） | 壊れ方 | 1回ずつ取るボット |
+|---|---|---|---|---|---|---|---|
+| **A1 読み取りの中継**（推奨の柱） | Edge 関数 `/api/sb/*` が許可の表の GET を中継し、表ごとの s-maxage を付ける。画面は client の1か所で表の名前で振り分け | URL の種類×取り直し（PV に比例しない） | HIT も CDN の要求 $2/1M＋middleware $0.60/1M。本数が同じなら Supabase 直より高くなりうる | TTL の分だけ遅れる | 4 PR（8.） | 中継が落ちると移した表が全部落ちる → 5.3 | 効かない |
+| **B1 RPC で束ねる**（推奨、A1 と組む） | 重い部品（機力指数など）を RPC 1本に。STABLE にして GET で中継に載せる | 1部品1本 | CDN の要求も1部品1本。お金の得はここから出る | A1 と同じ | 部品ごとにマイグレーション（作り手は `db-draft.md` の案だけ、適用はオーナー） | RPC の誤りは本番 DB で直す | 本数は減る |
+| D Vercel の Firewall（推奨、並行） | 乱暴なボット（11/30 の GTT の ASN・UA）を challenge か deny | ボットの分が0 | 設定だけ | — | オーナーの設定 | 人・検索ボットを巻き込む → 6 | **効く** |
+| A2 束ねる API | 部品ごとの関数が中で既存の問い合わせを回し、1つの JSON を返す | 部品×TTL | CDN の要求は1部品1本 | 同上 | 大きい。`src/services` は Vite の `import.meta.env` と単一の client に依り、api から呼べない（AGENTS.md）。client を引数で渡す形に作り直す | 部品ごとに 503 | 1回目の Supabase は今と同じ |
+| A3 vercel.json の外部 rewrite のキャッシュ | 関数なしで `/sb/*` を Supabase へ rewrite し `CDN-Cache-Control` を付ける | A1 と同じ | 関数の費用なし | パスの形でしか TTL を分けられず、過去の判定ができない | `vercel.json`（作り手は変えられない、AGENTS.md 安全の4） | 表・引数・header の制限ができない | 効かない |
+| B2 Supabase の応答のキャッシュ | — | — | — | — | 公式の料金・機能のページで見つからない（cached egress は Storage の Smart CDN だけ）。不採用 | — | — |
+| C 定時に JSON を書き出す | Vercel Cron（ADR-0066 の共通ラッパ）が過去レースの束・当日の一覧を JSON にして Vercel Blob か Supabase Storage（Smart CDN、cached egress $0.03/GB）へ | 定時の回数だけ | 見られないレースの分も払う | cron の間隔。分単位の値に向かない | 大きい（ジョブ・保存先・書き込みの鍵） | 書き出しが止まると古いまま | **効く**（過去レース） |
 
-### 3.1 1M 回の要求あたりの単価の比べ（目安）
+### 3.1 お金の比べ（1M 本あたり、目安）
 
-| | Supabase 直 | Vercel CDN の HIT |
-|---|---|---|
-| 要求の数 | 課金の項目なし（ログ1行） | CDN の要求 $2/1M（10M/月まで込み）＋middleware $0.60/1M |
-| ログの取り込み | 1行の大きさ×$0.50/GB（20GB/月まで込み、課金は 2027年の初めから）。1行の大きさは未計測 | Vercel の観測の範囲（Supabase に入らない） |
-| 転送量 | $0.09/GB（250GB/月まで込み） | Fast Data Transfer $0.15/GB〜（1TB/月まで込み） |
-| DB の CPU・IO | 本数に比例 | 0 |
+| | Supabase 直 | 中継の HIT | 中継の MISS |
+|---|---|---|---|
+| 要求 | 課金なし | CDN $2/1M（10M/月まで込み。HTML・JS・/api と分け合う）＋middleware $0.60/1M＋CPU | 左＋関数 $0.60/1M＋CPU＋Supabase 直と同じ |
+| ログの取り込み | 1行の大きさ×$0.50/GB（20GB/月まで込み、2027年の初めから課金） | 0 | 1行 |
+| 転送量 | $0.09/GB（250GB 込み） | Vercel $0.15/GB〜（1TB 込み、分け合う） | 両方 |
 
-要求1本あたりの単価は大きくは変わらない（目安。ログの1行の大きさと応答の平均の大きさが未計測）。CDN の得は (1) Vercel の込みの量（10M 要求・1TB）が Supabase の込み（250GB・20GB）より大きい、(2) DB の負荷が PV に比例しない、(3) Supabase の Pro の込みの量を超えた時の上振れが止まる、の3つ。**本数そのものを減らす（A2・B1）のは別に要る**。
+- 分かれ目: HIT 1M 本の $2.6 は、Supabase のログ 約5.2GB 分。**ログ1行が約5KB より小さければ、本数が同じ A1 は Supabase 直より高い**（目安。1行の大きさは未計測。込みの量の残りでも変わる）
+- だから A1 だけを入れても請求は下がらないことがある。A1 の確かな得は (1) DB の CPU・IO が PV に比例しない (2) Supabase の込みの量を超えたときの上振れが止まる (3) B1 と組むと要求の本数そのものが減る
+- 判定は Supabase・Vercel の両方の請求の差で行う（片方だけで判定しない）
 
-## 4. 推奨の設計（A1）
+## 4. 推奨の設計
 
 ### 4.1 中継の関数 `api/sb/[...path].js`（Edge）
 
-- 受けるのは GET（と HEAD）だけ。POST・PATCH・DELETE は 405（書き込み `site_feedback`・`analogy_feedback` は今のまま Supabase 直）
-- パスは `rest/v1/<表>` と `rest/v1/rpc/<関数>` だけ。表と関数は許可の一覧（TTL の表と同じ1か所。2.3）に無ければ 404・no-store。一覧の外を中継しない
-- 匿名キーは関数が付け直す（`SUPABASE_ANON_KEY`。サービスキーは使わない。権限は今の画面と同じ）。ブラウザの `apikey`・`Authorization` は外して捨てる（Vercel の CDN が Authorization 付きの要求をキャッシュするかは公式で確かめられなかった。未確認。送らない形にして問いを消す）
-- 応答: 200 は `Cache-Control: public, max-age=0, s-maxage=<表の値>, stale-while-revalidate=<表の値>, stale-if-error=3600`。4xx・5xx は no-store。PostgREST の `Content-Range` 等のヘッダはそのまま返す（supabase-js の count が読む）
-- TTL の決め方: 表の区分（2.3）。URL の `race_id` の値（`eq.` と `in.(...)`）を全部読み、全部が今日（JST）より前なら過去の TTL。読めない・混ざるときは表の区分のまま（短い方へ倒す）
-- 失敗を「データなし」にしない（AGENTS.md）: Supabase の 5xx・タイムアウトはそのまま 5xx で返し、画面は今の `InlineFetchError` で出す
+- GET・HEAD だけ。他は 405。パスは `rest/v1/<表>` と `rest/v1/rpc/<関数>` だけ
+- **許可の一覧**（`api/_lib/sbRelayPolicy.js`、TTL の表と同じ1か所）: 表・RPC の名前と、受けるクエリの引数の名前（`select`・`order`・`limit`・`offset` と列の絞り）。`select` の埋め込み（`other(*)`）は許可の表の間だけ。外れたら 400・no-store
+- **header**: 受けるのは Accept（`application/json` と `.single()` の `application/vnd.pgrst.object+json`）と Prefer（`count=exact` 等）だけ。CDN のキーは URL だけなので、画面の fetch が Accept・Prefer をクエリ（`__a`・`__p`）へ移し、関数が header に戻す（同じ URL に形の違う応答が混ざらない。Vary に頼らない）。HEAD（`head: true`）も別のクエリの印で分ける
+- **鍵**: 関数が匿名キーを付け直す（`SUPABASE_ANON_KEY`。サービスキーは使わない）。画面の `apikey`・`Authorization` は送らない
+- **返す header は許可の一覧だけ**: content-type・content-range・cache-control・Vercel-Cache-Tag。Edge の fetch が gzip を解くので content-encoding・content-length は返さない。set-cookie は返さない
+- 成功: `Cache-Control: public, max-age=0, s-maxage=<表>, stale-while-revalidate=<表>, stale-if-error=3600`、`X-Robots-Tag: noindex`。4xx・5xx は no-store
+- Supabase へは `x-client-info: boatai-sb-relay` を付けて送る（Supabase から見て referer が無く送り元は Vercel の IP になるので、件数はこの印で数える）
+- 失敗をデータなしにしない（AGENTS.md）: Supabase の 5xx・タイムアウトはそのまま 5xx
 
-### 4.2 画面の側（`src/services/supabaseClient.js`）
+### 4.2 画面の側（`src/services/supabaseClient.js` だけ）
 
-- `supabase`（今の、直）に加えて `supabaseCached` を作る。行き先は `${location.origin}/api/sb`、鍵の header を外す `global.fetch` を持たせる。`throwOnError` の包みは同じ
-- 領域の Queries は `import { supabaseCached as supabase }` に1行を変えるだけで移る（領域ごとの PR）。戻すのも1行
-- localStorage の `withCache` はそのまま残す（同じ人の2回目は今どおり通信0）
-- 環境変数で全体を直へ戻せるようにする（`VITE_DATA_CACHE=off`。配備が要るので即時ではない。即時の止め方は 5.3）
+- 中継用の client を同じファイルで作る（`verify-query-errors.js:75` は `createClient(` をこのファイルの外で禁じている）。`auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }`、鍵はダミー（空文字は supabase-js が拒む）、`global.fetch` で鍵の header を外し Accept・Prefer をクエリへ移す
+- 今の `supabase.from(table)` を「許可の表なら中継、それ以外は直」に振り分ける。書き込み（insert・upsert 等）は表に依らず直。Queries のファイルは変えない。移す表は一覧に1行足すだけ、戻すのも1行
+- 中継が 5xx・ネットワークの失敗・**403（関門）**を返したときは、1回だけ直で取り直し、戻った回数を `console.warn` と計測に出す（戻りが多いと Supabase の本数が二重になる）
+- localStorage の `withCache` はそのまま
+- 全体を直へ戻す環境変数 `VITE_DATA_CACHE=off`（配備が要る。即時の戻しは上の取り直し）
 
 ### 4.3 RPC を GET にする
 
-- RPC は今 POST で CDN に載らない。PostgREST は STABLE・IMMUTABLE の関数を GET で呼べる。レース詳細の RPC（`get_race_st_predictability`・`get_race_return_rate`・`get_racer_front_taking_counts`・`get_course_win_rate_baseline` 等）は定義が STABLE（`docs/db-migration/` の各 SQL で確認。本番の `pg_proc.provolatile` は未確認）
-- supabase-js の `.rpc(name, args, { get: true })` に変える。引数が URL に入るので、配列の引数（racer_ids 等）は並びを決めて渡す（同じ問いが同じ URL になるように）
+- PostgREST は STABLE・IMMUTABLE の関数を GET で呼べる。レース詳細の RPC は定義が STABLE（`docs/db-migration/` で確認。本番の `pg_proc.provolatile` は未確認）
+- `.rpc(name, args, { get: true })` は配列を `{a,b}` にし、物（jsonb）は文字列化できない（postgrest-js 2.89）。jsonb の引数の RPC は GET に載せない。配列は並びを決めて渡す
 
-### 4.4 最初の1領域: motor（レース詳細のモーター集計）
+### 4.4 最初に移す物と段
 
-- 対象: `getRaceMotorBreakdown`（`src/services/motorQueries3.js:143`）が呼ぶ motorQueries・motorQueries2・motorQueries3 の読み取り。表は race_entries・race_results・races・venue_motor_stats・venue_motor_start_dates・motor_pretest_stats
-- 選んだ理由: レース詳細の初期表示で一番本数が多い（約22〜30本、見積もり）／問い合わせのキーが会場・モーター番号・期間で、同じ会場の別のレースの表示と URL が重なる（ヒットしやすい）／中身は日次の集計と確定した結果で、600秒古くても表示の意味が変わらない／venue_motor_stats は上位5のパス（11/28 18,582件・種類 19%）
-- 段0（計測）: 手元の dev と録画（STRICT）でレース詳細の要求の本数を数え、2.2 の見積もりを実数に置き換える
-- 段1: 中継の関数・TTL の表・`supabaseCached`・motor の切り替え。確かめ: 手元で `x-vercel-cache` は見られないので、関数の単体の試験（許可の外・POST・過去判定・TTL）を `scripts/maintenance/verify-*.js` に置く。本番の HIT 率は配備の後に Vercel の観測で見る
-- 判定（配備の1週間後）: Supabase の venue_motor_stats と motor 由来の race_entries の件数が、PV あたりで下がったか（窓口の query_logs）。下がらなければ次の領域へ進めず原因を見る
-- 次の順（案）: race（prefetch の11本・6艇の期別成績）→ racer（選手ページ）→ venue → meet。prediction は既に `/api/predictions` で CDN 済み
+| 段 | 中身 | 確かめ |
+|---|---|---|
+| 段0 計測（窓口・手元） | ① 1ページの本数（手元の dev と録画で数える）② Supabase のログ1行の大きさ（Usage の GB ÷ 件数）③ referer の無い2/3の内訳（CI・service key・匿名キーの直叩き・ASN）④ Vercel の今月の CDN Requests と転送量 ⑤ `pg_proc.provolatile` ⑥ 関門の observe のログの reason 別の件数 | 3.1 の分かれ目を実数で書き直す。①〜④で A1 のお金が合わなければ B1 と D を先にする |
+| 段1 中継だけ出す（画面は切り替えない） | `api/sb/[...path].js`・`sbRelayPolicy.js`・`verify-sb-relay.js`（許可の外・POST・過去の判定・TTL・header の許可） | 本番で `x-vercel-cache` の MISS→HIT、catch-all の配線、関門の reason（claude/ の枝は Preview を作らないので本番で見る） |
+| 段2 日次・不変の表を切り替え | supabaseClient.js の振り分け＋`vite.config.js` の proxy に `sb` を足す（dev で SPA の HTML が返るのを防ぐ） | 録画（`*.supabase.co/rest/v1/`）と URL が変わるので、同じ PR か直後に録画の撮り直し |
+| 段3 B1 の1本目 | 機力指数を RPC 1本に（`db-draft.md` の案→オーナーの db-apply→画面の切り替え） | レース詳細の本数が 約22〜30本減るか |
+| 段4 以降 | 当日の出走表・生の値の表を短い TTL で。ページ送り（`.range()`）を使う当日の表は、ページごとにキャッシュの時刻がずれて重なり・抜けが出うるので、送りの無い取り方に直してから | 表ごとに |
+
+- 段2の判定（配備の1週間後）: 移した表の Supabase の件数が、PV あたりで下がったか（印と referer で数える）。中継の HIT 率と CDN Requests（Vercel の観測）。両方の請求の差
+- 進めない条件: 下がらない、または請求の合計が増えたら、次の段へ進まず原因を見る
 
 ## 5. 壊れ方と守り
 
 ### 5.1 新しさ
-- 生の値（展示・結果・オッズ）は最大 s-maxage＋swr＝60秒遅れる。オッズは既に `/api/odds/live`（s-maxage=30）で同じ遅れを許している
-- 結果の確定の直後に「結果待ち」が最大60秒残る。今も同じブラウザの30分キャッシュは「結果待ちのあいだは保存しない」等で避けている（`meetQueries.js:175` の注記）。中継でも 0件・null の応答を短い TTL（s-maxage=15）にする案を段1で入れる（目安、根拠なし）
+- 生の値は最大60秒遅れる（オッズは既に `/api/odds/live` の s-maxage=30 で同じ遅れ）。段4まで移さない
+- 過去レースの補完は 2.3 の上限（21600）と cache tag で消す
 
-### 5.2 共有のキャッシュになることの危うさ
-- 応答に利用者ごとの中身は無い（匿名キーだけ、Cookie なし）。ログインの機能が来たら、その表は許可の一覧に入れない
-- クエリ文字列を変えれば CDN を外せる（今の Supabase 直と同じで、悪くはならない）。`/api/races/today` のような strictQuery は PostgREST の自由な問いには使えない
+### 5.2 共有のキャッシュ
+- 応答に利用者ごとの中身は無い（匿名キー、Cookie なし）。ログインの機能が来たら、その表は許可に入れない
+- クエリを変えれば CDN を外せる（今の Supabase 直と同じ）。許可の引数で幅を狭める
 
 ### 5.3 中継が落ちたとき
-- `stale-if-error=3600` で CDN の前回の値を返す
-- Edge 関数が 5xx を続けるときは、画面の client を直へ戻す（4.2 の1行・環境変数）。即時に戻すには、`supabaseCached` が 5xx・ネットワークの失敗のとき1回だけ直の `supabase` で取り直す形にする（段1で決める。直への戻りが多いと Supabase の本数が戻るので、戻った回数をログに出す）
+- `stale-if-error=3600` で CDN の前回の値
+- 画面は直で1回取り直す（4.2）。続くなら許可の一覧から表を外す（1行・配備）
 
-### 5.4 middleware と関門
-- `middleware.js` の matcher は `/api/:path*` で、CDN の HIT でも middleware は毎回動く（Routing Middleware は Vercel Functions に数えられる、公式の料金ページ）。費用は $0.60/1M＋CPU の数ミリ秒（目安）
-- 関門（ADR-0103）は中継にも掛ける（同じサイトのブラウザだけ）。外から中継を使って Supabase を叩く口を新しく開けないため。matcher から外して middleware の費用を消す案は、関門を外すことになるので採らない（審査で再確認）
+### 5.4 middleware・関門・回数の上限
+- matcher が `/api/:path*` なので、HIT でも middleware が毎回動く（公式の料金ページの記載。本番の実測は lockdown plan §6 の確認3が未了）。関門（ADR-0103）を中継にも掛けるため、matcher から外さない
+- **関門の enforce の前に中継を出し、確かめる**: 中継に検索ボットの要求が来て `search_bot` で通る・`would_deny` が0に近い（段0⑥と段1）。enforce を入れる日は SEO の確かめ（6）をやり直す
+- ADR-0103 決定5の IP ごとの回数の上限は「1人あたりの /api の要求数」から決める。中継でレース詳細の /api は3本から最大約60本に増えるので、上限は段2の後の実測で決め直す。検索ボットは上限の外
 
 ### 5.5 CDN の地域
-- Vercel の CDN のキャッシュは地域ごと。日本の人（hnd1 付近）と米国のボットは別に取り直す。Supabase の本数は地域の数だけ増える（2〜3倍、目安）
+- キャッシュは地域ごと（ADR-0089 と同じ）。日本の人と米国のボットは別に取り直す（地域の数だけ Supabase の本数が増える）
 
-## 6. SEO・ボット向け HTML との関係
+## 6. SEO・ボット
 
-- ボット向け HTML（`/api/bot-page/*`）と生の HTML の head（ADR-0114）は `/api/predictions`・`/api/races/today` を材料にしており、この設計は変えない
-- Googlebot は JS を描画し、描画のときの取得は同じサイトの fetch。中継も同じ関門の判定を通る（今の `/api/predictions` と同じ）。描画の遅れは HIT なら今より短くなる見込み（Supabase のシドニーまでの往復が消える。未計測）
-- JS を動かすボット（GTT 等）の取得は CDN の HIT になり Supabase に届かなくなるが、Vercel の要求には数える。止めるのは D（Firewall）
+- ボット向け HTML（`/api/bot-page/*`、関門の外）と生の HTML の head（ADR-0114）は変えない。AI・SNS のボットは JS を動かさず中継を叩かない
+- Googlebot の描画（WRS）の取得は中継を通る。今は Supabase 直で関門の外なので、**描画が関門に掛かるのは初めて**。enforce で 403 になると画面が失敗の中身で揃い、canonical の集中の被害（`docs/knowledge/seo.md` の 2026-10-03、PR #2049）と同じ型になりうる → 5.4 の順序と 4.2 の 403 での取り直しで防ぐ
+- bingbot は検証済みの許可（`apiGate.js:36`）に入っていない。ボット向け HTML の対象外（翻訳・過去日のレース詳細）を描画するなら enforce で落ちうる → 段0で Bing Webmaster の URL 検査で確かめ、決まるまで enforce の前提に入れない
+- `public/robots.txt` は `/api/` を塞いでいない（塞ぐと描画が壊れる）。中継の応答は `X-Robots-Tag: noindex`
+- 描画の時間は HIT でも middleware が動くので、短くなるかは段1で Playwright で直と比べる（未計測）
+- 配備の後に見る物: GSC の URL 検査（ライブテスト）でレース詳細・選手・会場の代表を数本（`/api/sb/` が取得済みか、描画後の HTML に表が入るか、googleCanonical が自分の URL か）／インデックス登録の「クロール済み・未登録」「重複」が前後で増えないか／クロール統計の 403・5xx・応答時間
+- Firewall（D）: Google（AS15169）・Microsoft（AS8075）を ASN の deny に巻き込まない。検索ボットの bypass を先、ASN の deny を後に置き、最初はログだけの動きで検索ボットの UA が混ざらないことを見てから deny。UA だけで許可しない
 
 ## 7. 出典
 
-- Vercel 料金（2026-12-02 読む）: https://vercel.com/pricing （CDN Requests 10M 込み・$2/1M、Fast Data Transfer 1TB 込み・$0.15/GB〜、Function Invocations $0.60/1M、「キャッシュされた関数の応答は実行されないので invocation と GB-hr は発生しない、全ての要求は CDN Requests に数える」）、https://vercel.com/docs/functions/usage-and-pricing （Tokyo の Active CPU $0.202/時）
-- Vercel の外部 rewrite のキャッシュ: https://vercel.com/docs/routing/rewrites
-- Supabase（2026-12-02 読む）: https://supabase.com/docs/guides/platform/manage-your-usage/egress （Pro の egress 250GB・$0.09/GB、cached egress 250GB・$0.03/GB）、https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest （Pro 20GB・$0.50/GB、2027年の初めまで猶予）
-- 本番の件数: 窓口の query_logs（2026-12-02、2.1）。ボットの経緯は共有メモ `supabase-log-ingestion-2026-12-02.md`（リポジトリの外）
+- Vercel 料金（2026-12-02 読む）: https://vercel.com/pricing （CDN Requests 10M 込み・$2/1M、Fast Data Transfer 1TB 込み・$0.15/GB〜、Function Invocations $0.60/1M、キャッシュされた関数の応答は実行されず invocation に数えない・全ての要求は CDN Requests に数える、Routing Middleware は Functions に数える）、https://vercel.com/docs/functions/usage-and-pricing 、外部 rewrite のキャッシュ https://vercel.com/docs/routing/rewrites
+- Supabase（2026-12-02 読む）: https://supabase.com/docs/guides/platform/manage-your-usage/egress （Pro 250GB・$0.09/GB、cached 250GB・$0.03/GB）、https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest （Pro 20GB・$0.50/GB、2027年の初めまで猶予）
+- 本番の件数: 窓口の query_logs（2026-12-02）。ボットの経緯は共有メモ `supabase-log-ingestion-2026-12-02.md`（リポジトリの外）
+- supabase-js・postgrest-js 2.89 の振る舞い: `node_modules/@supabase/*/dist/index.mjs`（system-architect の審査で確認）
 
-## 8. 未確認・決めていない事
+## 8. PR の分け方（AGENTS.md の300行5ファイル、src と docs を混ぜない）
 
-1. 1ページの本数の実数（2.2 は見積もり。依頼の「約16件」と食い違う）→ 段0
-2. Supabase のログ1行の大きさ（費用の比べの前提）→ 窓口の Usage の画面と件数から割る
-3. Vercel の CDN が Authorization 付きの要求をキャッシュするか → 送らない形にしたので設計は依らない
-4. 本番の RPC が STABLE か（`pg_proc.provolatile`）→ 窓口の読み取りで確かめる
-5. 本当の HIT 率（上限は 76〜90%、TTL と地域で下がる）→ 段1の配備の後
-6. URL の長さ: モーター集計は race_id を500件まで `.in` で並べる（約9KB）。Vercel の URL の上限は確かめていない → 段1の試験で、上限を超えるなら束の大きさを下げる
-7. D（Firewall）をするか・どの ASN か → オーナー
+1. 段1: `api/sb/[...path].js`・`api/_lib/sbRelayPolicy.js`・`scripts/maintenance/verify-sb-relay.js`（`vercel.json` は変えない）
+2. 段2: `src/services/supabaseClient.js`・`vite.config.js`
+3. 録画の撮り直し
+4. docs: 新しい ADR（画面の読み取りを中継に寄せる。ADR-0103 決定5の前提を改める。番号は PR のときの最大＋1）と `cache-strategy.md`。`verify-cache-config.js` は関数を名指しで見るので、中継の TTL の表の検査を段1の verify に入れる
+
+## 9. 審査の指摘と対応（2026-12-02）
+
+| 指摘 | 重さ | 対応 |
+|---|---|---|
+| 関門の enforce で描画の取得が全部 403 になりうる（seo） | P0 | 5.4 の順序、4.2 の 403 での取り直し、6 の確かめ |
+| お金の比べが逆向きになりうる（architect） | P1 | 3.1 を書き直し、0 の限界、段0②④ |
+| 画面は全件の約1/3（architect） | P1 | 0・2.1 に明記、段0③ |
+| motor の機力指数は URL がレースごとに違う（architect） | P1 | 最初の領域を日次の表に変え、機力指数は B1（段3） |
+| dev の proxy・録画の URL（architect） | P1 | 段2と PR 3 |
+| Accept・Prefer・HEAD で応答が変わる／header の素通し（architect） | P1 | 4.1 |
+| HIT でも middleware、描画の時間は未計測（seo） | P1 | 5.4・6 |
+| bingbot が許可に無い（seo） | P1 | 6、段0 |
+| 回数の上限の前提・過去の補完・判定の測り方・キャッシュ外し・ページ送り・古さの重なり・2つ目の client・RPC の GET（architect） | P2〜P3 | 5.4・2.3・4.1・4.4 段4・4.2・4.3 |
+| 新しい ADR が要る（architect） | — | 8 の4 |
+
+## 10. 未確認・決めていない事
+
+1. 1ページの本数の実数（依頼の「約16件」と見積もりの約60〜70本が食い違う）→ 段0①
+2. Supabase のログ1行の大きさ（お金の分かれ目）→ 段0②
+3. referer の無い2/3の内訳 → 段0③
+4. 本番の RPC が STABLE か → 段0⑤
+5. 本当の HIT 率（上限は日次の表で 80〜99.6%）→ 段2の後
+6. Googlebot の WRS の取得に Sec-Fetch-Site が付くか（付かなくても IP の確かめで通る前提）、bingbot が描画するか → 段0・段1
+7. D（Firewall）をするか・どの ASN か・A1 より先にするか → オーナー
