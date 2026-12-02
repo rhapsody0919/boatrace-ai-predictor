@@ -418,8 +418,14 @@
     "motor": "モーター",
     "meet": "今節",
     "beforeInfo": "直前情報",
+    "beforeInfoSub": "進入・展示",
+    "subOpen": "（",
+    "subClose": "）",
     "oddsList": "オッズ",
     "result": "結果",
+    "sonarTab": "龍神ソナー",
+    "sonarTabLead": "",
+    "sonarSub": "類似レース",
     "sonar": "龍神ソナー"
   },
   "aiPredictionTab": {

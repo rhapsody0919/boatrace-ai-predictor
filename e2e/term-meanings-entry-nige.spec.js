@@ -18,7 +18,7 @@ for (const width of [375, 1440]) {
   test(`進入コース・逃げの「?」は頭に用語の意味を出す ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: /^直前情報$/ }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
     const entry = page.getByTestId("entry-course-dist");
     await expect(entry).toBeVisible({ timeout: 30000 });
     await expectMeaning(page, entry.locator(".rbi-heading .term-hint__button"), "進入コースとは", "前づけなどで枠番と違うことがある");
