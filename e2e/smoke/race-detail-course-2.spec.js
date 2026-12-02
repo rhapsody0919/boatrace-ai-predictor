@@ -191,9 +191,12 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(page.getByText("本日の想定進入")).toHaveCount(0);
     // 選手側の値の集計範囲も画面に出す（2周目: 日付が平均の期間しか無く、
     // 選手の数字にもレース後の走が入っていると読まれた）
-    await expect(
-      page.getByText("選手の値は、このレースより前の走で集計しています"),
-    ).toBeVisible();
+    // 束12 でカードの上の行から見出しの「?」へ移した（オーナーのまとめC の承認 2026-12-02）
+    await page.locator(".rsc-title .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "選手の値は、このレースより前の走",
+    );
+    await page.keyboard.press("Escape");
     const btn = page.getByRole("button", { name: /直近1ヶ月/ }).first();
     await btn.waitFor({ timeout: 30000 });
     await btn.click();

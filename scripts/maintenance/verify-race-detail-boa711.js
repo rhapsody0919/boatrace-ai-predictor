@@ -66,7 +66,6 @@ const stRows = await stConsiderationRows({
 });
 const [stableRow, breakoutRow, lateRow] = stRows;
 const diffText = (row, i) => row?.diffs[i]?.text ?? null;
-const diffTone = (row, i) => row?.diffs[i]?.tone ?? null;
 check(
   "ST考察: 差は表示と同じ1桁に丸めた値どうしで出す（安定率・出遅率・抜出。描いたカード）",
   diffText(stableRow, 0) === "−0.8" &&
@@ -95,15 +94,20 @@ check(
   ),
 );
 check(
-  "ST考察: 率（安定率・出遅率）の差は ±1.0 以内を色なし、抜出は ±0.1（注記も分けて書く。描いたカード）",
-  [stableRow, lateRow].every((r) => diffTone(r, 0) === null && diffTone(r, 2) === null) &&
-    diffTone(stableRow, 1) === "better" &&
-    diffTone(lateRow, 1) === "worse" &&
-    diffTone(breakoutRow, 1) === "better" &&
-    json("src/locales/ja/common.json").stConsideration.caveat.includes(
-      "率は±1.0以内・抜出は±0.1以内",
-    ),
+  "ST考察: 差に緑・赤の色を付けない（全部灰。金は安定率の差が一番良い1艇の値だけで、別の試験 verify-st-consideration-best.js で見る。描いたカード。オーナーのまとめC の承認 2026-12-02）",
+  [stableRow, breakoutRow, lateRow].every((r) => r.diffs.every((d) => d === null || d.tone === null)),
 );
+{
+  const st = json("src/locales/ja/common.json");
+  const hint = st.termHints.stConsideration;
+  const words = ["枠なり進入の想定", "出遅率は安定率と同じ情報", "抜出は1着の率に差が出ない", "意味が違い", "平均との差の最良", "良し悪しの色は付けません"];
+  check("ST考察の「?」の文: 枠なり進入の想定・出遅率は安定率と同じ情報・抜出は1着の率に差が出ない・他の表の金の枠とは意味が違う・平均との差の最良", words.every((w) => hint.includes(w)));
+  const c = st.stConsideration;
+  check("ST考察の上の行は「値の下の±は、同じコース・同じ級別の平均との差」の1行で、期間の行は「選手の値は、このレースより前の走」と日付を含む",
+    c.subtitleDiff === "値の下の±は、同じコース・同じ級別の平均との差" && c.periodLine.includes("選手の値は、このレースより前の走") && c.periodLine.includes("{{start}}〜{{end}}"));
+  const hints = [st.termHints.stStable, st.termHints.stBreakout, st.termHints.stLate, st.termHints.flyingCount];
+  check("ST考察に関わる訳に「数えます」「数えていません」を使わない（安定率・抜出・出遅率・F）", hints.every((t) => t.includes("除いています") && !t.includes("数えていません") && !t.includes("数えます")));
+}
 check(
   "抜出の「?」の説明: 「平均」は期待回数（率×この選手の走数）だと書く（4言語）",
   LANGS.every((l) => {
@@ -115,18 +119,16 @@ check(
   "ST考察: 「〜ほど良い」は行見出しの列の中で折り返す（375px で隣の列にはみ出した）",
   /\.rsc-dir \{[^}]*white-space: normal/.test(stCss),
 );
-check(
-  "ST考察・直前情報・モーターの注記に条件を書く（抜出の色なし、⚠の6件、上ほど速い）",
-  json("src/locales/ja/common.json").stConsideration.caveat.includes(
-    "平均が1回未満で0回",
-  ) &&
-    json("src/locales/ja/common.json").beforeInfo.bestLegend.includes(
-      "6件未満",
-    ) &&
-    json(
-      "src/locales/ja/common.json",
-    ).analysis.motor.exhibitionTrendHeader.includes("上ほど速い"),
-);
+{
+  const ja = json("src/locales/ja/common.json");
+  check(
+    "ST考察の「?」・直前情報・モーターの注記に条件を書く（金は差が1.0を超えるとき・⚠が最良なら付けない、⚠の6件、上ほど速い）",
+    ja.termHints.stConsideration.includes("差が1.0を超えるときだけ") &&
+      ja.termHints.stConsideration.includes("⚠の艇が一番良いときは付けません") &&
+      ja.beforeInfo.bestLegend.includes("6件未満") &&
+      ja.analysis.motor.exhibitionTrendHeader.includes("上ほど速い"),
+  );
+}
 
 {
   const axis = await trendChartAxis({
