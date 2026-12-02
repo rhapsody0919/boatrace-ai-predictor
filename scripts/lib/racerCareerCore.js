@@ -13,8 +13,8 @@ import {
 } from "./racerCareerDb.js";
 import { KB_FIRST_DATE, KB_LAST_DATE } from "./kbArchiveBoundary.js";
 
-/** 判定の規則の版。優勝戦は isFinalStage の v2＋2つの名前（kb2）・グレードの補正 v2（class_code の読み替え）・着のコードの体系 v1。規則を変えたら上げ、kb を計算し直す */
-export const RULE_VERSION = "career-v2(stage-v2+kb2,grade-v2,code-v1)";
+/** 判定の規則の版。優勝戦は isFinalStage の v2＋2つの名前（kb2）・グレードの補正 v3（class_code の読み替え＋バトルトーナメントの大会を G1）・着のコードの体系 v1。規則を変えたら上げ、kb を計算し直す */
+export const RULE_VERSION = "career-v3(stage-v2+kb2,grade-v3,code-v1)";
 
 /** 着のコードごとの件数の列（190 の表と RPC の戻り値で同じ名前） */
 export const COUNT_COLUMNS = Object.freeze([
