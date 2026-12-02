@@ -6,6 +6,7 @@ import DrillDownHeader from "./DrillDownHeader";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton.jsx";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
+import { commonStatsPeriodStart } from "../../pure/raceMotorBreakdown.js";
 import { powerIndexTone } from "../../utils/smallSampleRate";
 import { translatePartName } from "../race/raceIndicators";
 import { MotorListHead, MotorListRow } from "./MotorConditionListRow";
@@ -174,7 +175,7 @@ function MotorListTable({ m, v, scroll, scrollRef }) {
         onScroll={scroll.update}
       >
         <table className="motor-ranking-table mcc-list-table">
-          <MotorListHead firstMeet={v.firstMeet} showVenueRank={v.showVenueRank} officialMode={v.officialMode} periodDays={periodDays} clippedByGeneration={v.clippedByGeneration} generationStart={generationStart} hasPretest={v.hasPretest} showFirstPlaceRate={v.showFirstPlaceRate} showFinalCount={v.showFinalCount} showChampionshipCount={v.showChampionshipCount} />
+          <MotorListHead firstMeet={v.firstMeet} showVenueRank={v.showVenueRank} officialMode={v.officialMode} periodDays={periodDays} clippedByGeneration={v.clippedByGeneration} generationStart={generationStart} hasPretest={v.hasPretest} showFirstPlaceRate={v.showFirstPlaceRate} showFinalCount={v.showFinalCount} showChampionshipCount={v.showChampionshipCount} firstPlaceStatsStart={commonStatsPeriodStart(breakdown)} />
           <tbody>
             {breakdown.map((row, i) => (
               <MotorListRow key={row.boat_number} row={row} i={i} view={v} focusedBoat={focusedBoat} setDrillDownMotor={setDrillDownMotor} onFocusBoat={onFocusBoat} currentParts={v.currentParts} partsBoat={partsBoat} setPartsBoat={setPartsBoat} explainBoat={explainBoat} setExplainBoat={setExplainBoat} />
