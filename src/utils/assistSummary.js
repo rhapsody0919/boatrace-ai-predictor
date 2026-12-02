@@ -77,6 +77,12 @@ export const factsScopeLabel = (scope, venue, boat = null, cls = null) =>
   }${boat && cls ? `（${boat}号艇が${cls}）` : ""}`;
 
 /**
+ * 順位に、出走艇の数（racing）を添える。欠場の艇は classes が null になる（欠場の日の実データは未検証）。
+ * 順位の艇の数（of）が racing より少ないのは、当地の記録の無い艇などがいるとき（「記録のある5艇中」と書く。BOA-802）
+ */
+export const rankWithRacing = (r, today) => r && { ...r, racing: today?.classes?.filter(Boolean).length || 6 };
+
+/**
  * 差がつく材料の行。today の6艇の値で、その艇の今日の位置（1＝一番良い、6＝一番悪い）を付ける。
  * target は着順（1＝1着・2＝2着以内・3＝3着以内。軸・買い目の切り替え、spec D-44）。今日の位置は着順で変わらない
  * 優勝戦・準優勝戦の日の今節の平均着順点は「今日」に使わない（off。FR-5・v16 Q7）
@@ -103,8 +109,7 @@ export function factChips({
     const hit = !off && (bucket === 1 || bucket === 6);
     const pair = bucket === 1 ? r.all[0] : bucket === 6 ? r.all[5] : null;
     // 今日の6艇の順位（欠場で5艇なら of=5。同じ値は from〜to）。今日に使わない材料（off）は順位を出さない
-    const rank =
-      !off && values[r.key] ? todayValueRank(values[r.key], r.hib, boat) : null;
+    const rank = !off && values[r.key] ? rankWithRacing(todayValueRank(values[r.key], r.hib, boat), today) : null;
     return {
       key: r.key,
       good: r.good,
@@ -560,7 +565,7 @@ export function featChips({ boat, today, finalRound, technique = null }) {
   if (first("st_mean30", false)) out.push({ id: "stFast" });
   if (!finalRound && first("series_score", true))
     out.push({ id: "seriesGood" });
-  if (first("recent_win30", true)) out.push({ id: "recentWin", rank: todayValueRank(today.items.recent_win30.values, true, boat) });
+  if (first("recent_win30", true)) out.push({ id: "recentWin", rank: rankWithRacing(todayValueRank(today.items.recent_win30.values, true, boat), today) });
   if (first("nat_win", true)) out.push({ id: "natTop" });
   if (first("loc_win", true)) out.push({ id: "locTop" });
   if (hasNoLocWin(today, boat)) out.push({ id: "locNone" });

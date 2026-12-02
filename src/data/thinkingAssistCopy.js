@@ -321,7 +321,7 @@ export const ASSIST_COPY = Object.freeze({
   }),
   // 図の「良い方の札」「項目名 6艇中◯位」（名前の期間は札では省く。読み上げ・要約は factNames）。同じ値の艇は from〜to、
   // of は値のある艇の数（欠場で5艇。G1 束11、オーナー承認 2026-12-02）
-  factMark: (name, r) => `${name.replace("（直近30走）", "")} ${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
+  factMark: (name, r) => `${name.replace("（直近30走）", "")} ${r.of < (r.racing ?? 6) ? "記録のある" : ""}${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
   factsHeading: (boat) => `差がつく材料（${boat}号艇）`,
   // ▲は一番上にも一番下にも付く（BOA-808 の4）
   factsLegend: "▲＝今日6艇で一番上か一番下",

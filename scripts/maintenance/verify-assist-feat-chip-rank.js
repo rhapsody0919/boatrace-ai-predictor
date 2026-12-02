@@ -39,13 +39,18 @@ assert.equal(
   "直近30走の1着率 6艇中1〜2位",
 );
 
-// 欠場で5艇になる日は「5艇中」
+// 値のある艇が5艇: 6艇立てで6号艇の値だけ無い日は「記録のある5艇中」、6号艇が欠場（classes が null）で出走が5艇の日は「5艇中」
 const five = structuredClone(top);
 five.items.recent_win30.values[5] = null;
 assert.equal(
   C.feat.recentWin(recentOf(five).rank),
-  "直近30走の1着率 5艇中1位",
+  "直近30走の1着率 記録のある5艇中1位",
 );
+const absent = structuredClone(five);
+absent.classes[5] = null;
+assert.equal(C.feat.recentWin(recentOf(absent).rank), "直近30走の1着率 5艇中1位");
+assert.equal(C.factMark("平均ST（直近30走）", { of: 5, from: 5, to: 5 }), "平均ST 記録のある5艇中5位");
+assert.equal(C.factMark("平均ST（直近30走）", { of: 5, from: 1, to: 1, racing: 5 }), "平均ST 5艇中1位");
 
 // 出走表の札（図の「良い方の札」）: 一番良い（bucket 1）で差が大きい材料。名前の「（直近30走）」は札では省く
 const scope = factsScope(fx.facts.facts, base, 1, null);
