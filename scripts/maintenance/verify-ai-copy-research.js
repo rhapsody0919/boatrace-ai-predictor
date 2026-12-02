@@ -31,18 +31,20 @@ const makeT = (dict) => (key, arg) => {
     params[n] === undefined ? `{{${n}}}` : String(params[n]));
 };
 
-// 拡張子なしの import があるので esbuild でまとめて読む（verify-ai-copy-text.js と同じ）
-const bundled = await bundle({
-  stdin: {
-    contents: 'export * from "./useAiCopyResearchRows.js"; import * as Rows from "./useAiCopyTextRows.js"; export { Rows };',
-    resolveDir: path.join(ROOT, "src/hooks"),
-    loader: "js",
-  },
-  bundle: true, write: false, platform: "node", format: "cjs", packages: "external",
-});
-const mod = { exports: {} };
-new Function("require", "module", "exports", bundled.outputFiles[0].text)(
-  createRequire(import.meta.url), mod, mod.exports);
+// 拡張子なしの import があるので esbuild でまとめて読む（製品のファイルを entryPoints に名指しする）
+const PRODUCT = "src/hooks/useAiCopyResearchRows.js";
+const PRODUCT_ROWS = "src/hooks/useAiCopyTextRows.js";
+const load = async (rel) => {
+  const out = await bundle({
+    entryPoints: [path.join(ROOT, rel)],
+    bundle: true, write: false, platform: "node", format: "cjs", packages: "external",
+  });
+  const m = { exports: {} };
+  new Function("require", "module", "exports", out.outputFiles[0].text)(
+    createRequire(import.meta.url), m, m.exports);
+  return m.exports;
+};
+const mod = { exports: { ...(await load(PRODUCT)), Rows: await load(PRODUCT_ROWS) } };
 const {
   Rows, AI_COPY_SCOPE, inCautionLines, factsLines, entryLines, meetLines, buildResearchSection,
 } = mod.exports;
