@@ -63,7 +63,7 @@ test.describe("レース詳細の広い画面（BOA-612）", () => {
     expect(await width(".nsc-card")).toBeLessThanOrEqual(1200);
 
     // オッズ一覧は表を広く使い、オッズの数字も大きくする（2周目）
-    await page.locator(".race-tabs-btn", { hasText: "オッズ一覧" }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="oddsList"]').click();
     await expect(page.locator(".race-odds-list-tab").first()).toBeVisible({
       timeout: 30000,
     });

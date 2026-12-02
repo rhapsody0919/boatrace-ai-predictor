@@ -12,14 +12,15 @@ import { test, expect } from "./fixtures.js";
  * 持ち、基本情報で閉じるとnullに戻って他タブは1号艇へフォールバックする。
  *
  * 390pxで書いているのは、タブの往復がいちばん起きるのがスマホだから。
- * タブはラベルで引く（並び順はBOA-454で変わる）。
+ * タブは印（data-tab-id）で引く（並び順はBOA-454で、名前は導線の直しで変わる）。
  */
 
 // 今節タブに日別成績が入っている過去のレース
 const RACE_PATH = "/race/2026-09-27-02-11";
 
+const TAB_IDS = { 基本情報: "basic", 枠別情報: "waku", モータ情報: "motor", 今節: "meet" };
 const tab = (page, label) =>
-  page.locator(".race-tabs-btn", { hasText: new RegExp(`^${label}$`) });
+  page.locator(`.race-tabs-btn[data-tab-id="${TAB_IDS[label]}"]`);
 
 // 基本情報タブのバー（押すと選手が展開する）。艇番はバー内のチップに出る
 const basicBar = (page, boat) =>
