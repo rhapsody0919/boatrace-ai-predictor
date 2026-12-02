@@ -169,6 +169,7 @@ boatAI 多言語化における対訳の基準表。翻訳キー追加時はこ�
 | 本日開催なし | No races today | 今日未舉辦 | 오늘 개최 없음 | 開催場一覧の非開催表示 |
 | 龍神ソナー | Ryujin Sonar | 龍神聲納 | 용신 소나 | BOA-271 の龍神ソナー（レース詳細のタブ `raceTabs.sonar`）の名前。トップの説明（`home.aiIntro.*`）でも同じ訳を使う |
 | 思考アシスト | Thinking Assist | 思考輔助 | 사고 어시스트 | BOA-430 の思考アシスト（ja 専用のページ）の名前。レース詳細の上部の切り替え（`raceDetailPage.assistSwitch.*`）で使う。切り替え自体は ja だけで出すが、レース詳細が4言語に訳すページなのでキーは4言語で持つ |
+| マイボード | My Board | 我的看板 | 마이 보드 | /my（今日のボードとレースボード、ja 専用のページ）の呼び名。ヘッダ・外のページのボタンで使う。見出しは「自分だけのダッシュボード」。初期の並びは「最初の並び」と呼び、数を書かない（wording-editor 2026-12-02）。並べ替えは ⠿ を添えて「動かす」（既存の凡例の「長押し」と別の意味のため）。キーは4言語で持つ（verify-i18n-consistency） |
 | 出走表とタブ | Race card & tabs | 出走表與分頁 | 출주표와 탭 | 上部の切り替えで、従来のレース詳細（出走表と各タブ）を指す呼び名（BOA-430 PR6） |
 | 同じ条件の過去レース | Past races under the same conditions | 相同條件的過去比賽 | 같은 조건의 과거 레이스 | BOA-635 過去に発生した割合（`aiPredictionTab.pastRate`・`result.pastRate`）。龍神ソナーの「類似レース」（Similar races／相似比賽／유사 레이스）とは別の語にする |
 | 定番（ラベル） | Common | 常見 | 흔함 | BOA-635 `pastRate.labels.standard`。ko は「정석」（定石＝買い方の意味に読まれる）を使わない |
