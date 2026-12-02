@@ -66,7 +66,6 @@ const stRows = await stConsiderationRows({
 });
 const [stableRow, breakoutRow, lateRow] = stRows;
 const diffText = (row, i) => row?.diffs[i]?.text ?? null;
-const diffTone = (row, i) => row?.diffs[i]?.tone ?? null;
 check(
   "ST考察: 差は表示と同じ1桁に丸めた値どうしで出す（安定率・出遅率・抜出。描いたカード）",
   diffText(stableRow, 0) === "−0.8" &&
