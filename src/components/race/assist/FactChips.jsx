@@ -3,6 +3,19 @@ import { factDiffPoints } from "../../../utils/assistSummary";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { TheoryButton } from "./SheetButtons";
 
+/** 値の行の「（全体 54.6%）」は塊のまま折り返さない（375px で「全体」と値の間で折れる。CSS を足さず inline） */
+const valueParts = (text) => {
+  const i = text.indexOf("（全体");
+  return i < 0 ? (
+    text
+  ) : (
+    <>
+      {text.slice(0, i)}
+      <span style={{ whiteSpace: "nowrap" }}>{text.slice(i)}</span>
+    </>
+  );
+};
+
 /**
  * 差がつく材料の札（target の着順）。題は「項目名 6艇中◯位」（間は全角の空き）、今日6艇で一番上か一番下の材料には、そのときの
  * 件数・率・全体との差を添える。押すとセオリーカード（TC-F）で、一番良いとき・一番悪いときの割合と件数が出る。
@@ -38,11 +51,13 @@ export default function FactChips({ chips, base, round, boat, target = 1 }) {
             {c.hit ? (
               <>
                 <span className="ta-num">
-                  {C.factValue(
-                    (c.rate * 100).toFixed(1),
-                    c.pair[1],
-                    base,
-                    target,
+                  {valueParts(
+                    C.factValue(
+                      (c.rate * 100).toFixed(1),
+                      c.pair[1],
+                      base,
+                      target,
+                    ),
                   )}
                 </span>
                 <span className={`ta-num${c.gold ? " ta-th-hit" : ""}`}>
