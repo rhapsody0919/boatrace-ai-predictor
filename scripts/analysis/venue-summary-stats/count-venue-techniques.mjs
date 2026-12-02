@@ -12,23 +12,22 @@
  * 定義:
  *   レース: 不成立（race_status='no_race'）・中止（is_cancelled が false でない）・1着なし・決まり手なしを除く
  *           （winning_technique_stats・venue_technique_period_stats と同じ除外）
- *   2025-12-02 以前は kb_archive_races（technique）＋ kb_archive_boats（course・finish_rank）、
- *   2025-12-03 以降は race_results（winning_technique・rank1・actual_course_N）
+ *   race_facts（technique・finish_order の先頭＝1着艇）＋ run_facts（1着艇の course）。kb と本体の両方の期間（ADR-0113、
+ *   scripts/lib/venueSummaryFacts.js。古い表との差はその頭の注釈）
  *   1着艇の進入コースが不明なレースは、決まり手の集計には入れ、コースの集計からは外す
  * 使い方: node --env-file=.env.local scripts/analysis/venue-summary-stats/count-venue-techniques.mjs [--to=2026-10-30] [--out=path]
  */
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { supabase, fetchAll } from "../../lib/supabaseClient.js";
-import { placedRanks, isNoRaceResult } from "../../lib/raceOutcomeFilters.js";
+import { supabase } from "../../lib/supabaseClient.js";
+import { fetchVenueSummaryRacesFromFacts } from "../../lib/venueSummaryFacts.js";
 
 if (!supabase) throw new Error("Supabase の環境変数が無い");
 
 const ARGS = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, "").split("=")));
 const TO = ARGS.to ?? "2026-10-30";
 const OUT = ARGS.out ?? "data/analysis/venue-summary-stats/venue-techniques.json";
-const CUTOVER = "2025-12-03";
 const TECH = ["逃げ", "差し", "まくり", "まくり差し", "抜き", "恵まれ"];
 const VN = ["", "桐生", "戸田", "江戸川", "平和島", "多摩川", "浜名湖", "蒲郡", "常滑", "津", "三国", "びわこ", "住之江", "尼崎", "鳴門", "丸亀", "児島", "宮島", "徳山", "下関", "若松", "芦屋", "福岡", "唐津", "大村"];
 
@@ -57,34 +56,8 @@ const W = {
   "12m_prev_month": { from: FETCH_FROM, to: TO_PREV },
 };
 
-const races = []; // { date, venue, tech, wc（1着艇の進入コース or null）, ww（1着艇の枠番） }
-const skipped = { no_race_or_cancelled: 0, no_winner: 0, no_technique: 0 };
-
-if (FETCH_FROM < CUTOVER) {
-  const kr = await fetchAll("kb_archive_races", "race_id,race_date,venue_code,has_result,technique",
-    (q) => q.gte("race_date", FETCH_FROM).lt("race_date", CUTOVER).order("race_id"));
-  const kb = await fetchAll("kb_archive_boats", "race_id,boat_number,course,finish_rank",
-    (q) => q.gte("race_id", FETCH_FROM).lt("race_id", CUTOVER).eq("finish_rank", 1).order("race_id").order("boat_number"));
-  const win = new Map();
-  for (const b of kb) if (!win.has(b.race_id)) win.set(b.race_id, b); // 1着の同着は艇番の小さい1艇
-  for (const r of kr) {
-    if (!r.has_result) { skipped.no_race_or_cancelled++; continue; }
-    const w = win.get(r.race_id);
-    if (!w) { skipped.no_winner++; continue; }
-    if (!r.technique) { skipped.no_technique++; continue; }
-    races.push({ date: r.race_date, venue: Number(r.venue_code), tech: r.technique, wc: w.course ?? null, ww: w.boat_number });
-  }
-}
-const rr = await fetchAll("race_results",
-  "race_id,rank1,race_status,is_cancelled,refund_boats,winning_technique,actual_course_1,actual_course_2,actual_course_3,actual_course_4,actual_course_5,actual_course_6",
-  (q) => q.gte("race_id", FETCH_FROM < CUTOVER ? CUTOVER : FETCH_FROM).lt("race_id", addDays(TO, 1)).order("race_id"));
-for (const r of rr) {
-  if (isNoRaceResult(r) || r.is_cancelled !== false) { skipped.no_race_or_cancelled++; continue; }
-  const { rank1 } = placedRanks(r);
-  if (rank1 == null) { skipped.no_winner++; continue; }
-  if (!r.winning_technique) { skipped.no_technique++; continue; }
-  races.push({ date: r.race_id.slice(0, 10), venue: parseInt(r.race_id.split("-")[3], 10), tech: r.winning_technique, wc: r["actual_course_" + rank1] ?? null, ww: rank1 });
-}
+// { date, venue, tech, wc（1着艇の進入コース or null）, ww（1着艇の枠番） }。読む前に facts が古い表を埋めているかを確かめる
+const { races, skipped } = await fetchVenueSummaryRacesFromFacts(supabase, FETCH_FROM, TO);
 
 const venuesRes = await supabase.from("venues").select("code,cluster").order("code");
 if (venuesRes.error) throw new Error("venues の読み取りに失敗: " + venuesRes.error.message);
@@ -236,7 +209,7 @@ const out = {
     split_half: "12m_first_half と 12m_second_half の会場順位の Spearman",
     vs_national: "その会場を除く全国との2群の比率の z。Bonferroni（24会場）の閾値 |z|>3.08",
     cluster_rule: "docs/db-migration/001_schema.sql update_venue_stats(): 枠番1の1着率 >=0.60 in_strong、<0.50 out_strong（元は直近90日）",
-    sources: { kb_archive: FETCH_FROM + "〜2025-12-02", race_results: CUTOVER + "〜" + TO },
+    sources: { race_facts_run_facts: FETCH_FROM + "〜" + TO },
   },
   skipped, races_counted: races.length,
   content_sha256: crypto.createHash("sha256").update(lines.join("\n")).digest("hex"),
