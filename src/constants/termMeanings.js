@@ -16,6 +16,12 @@ export const TERM_MEANING_OF = Object.freeze({
   adjustmentWeight: "adjustmentWeight",
   todayWeight: "todayWeight",
   partsChanged: "partsChanged",
+  // レース詳細の会場傾向（この会場の枠番別傾向。決まり手は boatrace.jp 用語辞典 07/y_043。展示最速→1着は展示タイムの意味）
+  venueTendencyBase: "waku",
+  venueTendencyTechnique: "technique",
+  venueTendencyLosing: "technique",
+  venueTendencyTopStart: "topStart",
+  venueTendencyExhibitionTop: "exhibition",
   avgSt: "avgSt",
   avgStOfficialPeriod: "avgSt",
   avgSt30: "avgSt",
