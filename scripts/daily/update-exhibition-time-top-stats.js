@@ -166,7 +166,7 @@ async function main() {
 
   // 展示タイムのある艇と、1着のある成立レースを facts から読む（scripts/lib/exhibitionTopFacts.js、レーン F の3族目）。
   // 展示タイムが NULL の艇は読まない（入れると分母だけが増えて「展示1位率」が薄まる、BOA-520・PR #917）
-  const { exhibitionRows, raceResults } = await fetchExhibitionTopInputsFromFacts(supabase, ninetyDaysAgo);
+  const { exhibitionRows, raceResults } = await fetchExhibitionTopInputsFromFacts(supabase, ninetyDaysAgo, getTodayDateJST());
   console.log(`run_facts（展示）取得完了: ${exhibitionRows.length}件`);
 
   if (exhibitionRows.length === 0) {

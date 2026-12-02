@@ -23,12 +23,13 @@ export function rank1RowsFromFacts(rows) {
  * 窓の race_facts が races を、run_facts が race_entries を埋めているかを確かめてから読む。埋めていなければ throw（書き手は古い統計を残して落ちる）
  * @param {import("@supabase/supabase-js").SupabaseClient} client 管理者の鍵（RLS に当たらない）
  * @param {string} since YYYY-MM-DD
+ * @param {string} [until] YYYY-MM-DD（含む、書き手は今日）。歯止めの件数を今日までで数える（夜に翌日の出走表が races に入っても止まらない）
  * @returns {Promise<{ exhibitionRows: Array<{race_id: string, boat_number: number, exhibition_time: number}>,
  *   raceResults: Array<{race_id: string, rank1: number|null}> }>}
  */
-export async function fetchExhibitionTopInputsFromFacts(client, since) {
-  await checkFactsCoverWindow(client, since);
-  await checkRunFactsCoverWindow(client, since);
+export async function fetchExhibitionTopInputsFromFacts(client, since, until) {
+  await checkFactsCoverWindow(client, since, until);
+  await checkRunFactsCoverWindow(client, since, until);
   const exhibitionRows = await fetchAll(
     "run_facts",
     "race_id, boat_number, exhibition_time",
