@@ -107,7 +107,11 @@ test("枠番別成績は当サイト集計と書き、進入コース別（公�
 }) => {
   await page.goto("/racer/3941");
   await expect(page.locator(".racer-performance-stats")).toContainText(
-    "枠番別成績（当サイト集計・2025年12月以降・全会場計）",
+    "枠番別成績（当サイト集計・全会場計）",
+  );
+  // 期間は札と「?」へ移した（案B）。札の文字が見出しの横に出る
+  await expect(page.locator(".racer-performance-stats")).toContainText(
+    "2025/12〜",
   );
   await expect(page.locator(".racer-performance-stats")).not.toContainText(
     "前づけ）は現時点では区別できない",

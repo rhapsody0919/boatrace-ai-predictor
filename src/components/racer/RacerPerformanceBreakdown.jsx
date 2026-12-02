@@ -78,7 +78,12 @@ export function BoatBreakdown({ vc, boatStats }) {
   return (
     <div className="racer-technique-profile">
       <h3>
-        枠番別成績（当サイト集計・2025年12月以降・全会場計）
+        枠番別成績（当サイト集計・全会場計）
+        <span className="period-tag">2025/12〜</span>
+        <TermHintButton
+          termKey="racerBoatBreakdown"
+          period="2025年12月以降・最大過去2年"
+        />
         <span className="h3-hint">枠番をクリックで絞り込み →</span>
       </h3>
       <p className="racer-vc-note">
