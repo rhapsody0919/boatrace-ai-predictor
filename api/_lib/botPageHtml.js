@@ -1,4 +1,5 @@
 // botPage.js から字のまま移した、bot 向けページの HTML の小さな部品（エスケープ・リンク・一覧・AI 紹介・ブログ欄）。副作用なし
+import { dataGuideHtml } from "./botDataGuideHtml.js";
 export function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -29,19 +30,6 @@ function aiIntroFactsHtml(f) {
   ].join("\n");
 }
 
-// データの入口の節（人の HomeDataGuide と同じ並び: 題 → 導入 → リンクと説明の行）。ja 以外は空。
-// 題は h3 にせず段落に置く（トップの見出しの並びは verify-bot-page-function が固定している。文字は人の画面の部分集合のまま）
-function dataGuideHtml(g) {
-  if (!g) return [];
-  return [
-    "<div>",
-    `<p>${escapeHtml(g.title)}</p>`,
-    `<p>${escapeHtml(g.lead)}</p>`,
-    `<ul>\n${g.items.map((i) => `<li>${link(i.href, i.label)}<span>${escapeHtml(i.text)}</span></li>`).join("\n")}\n</ul>`,
-    "</div>",
-  ];
-}
-
 // 人のトップの HomeAiIntro と同じ並び（見出し → 説明文 → 運営・データ・成績の3行 → 紹介文 → 2つの確かめ方 → データの入口 → よくある質問）
 export function aiIntroHtml(a) {
   const tools = a.tools.map(
@@ -67,7 +55,7 @@ export function aiIntroHtml(a) {
     `<p>${escapeHtml(a.note)}</p>`,
     `<p>${escapeHtml(a.ageNotice)}</p>`,
     "</div>",
-    ...dataGuideHtml(a.dataGuide),
+    ...dataGuideHtml(a.dataGuide, escapeHtml),
     "<div>",
     `<h3>${escapeHtml(a.faqTitle)}</h3>`,
     ...faq,
