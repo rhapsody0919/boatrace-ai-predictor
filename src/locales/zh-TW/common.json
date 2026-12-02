@@ -4202,7 +4202,7 @@
     "racerForm": "顯示各出賽選手近期成績變化（勝率升降）的圖表",
     "stDeviation": "分析選手起跑時機的差異與穩定性的資料",
     "exhibitionTimeTrend": "顯示近期展示航行時間變化的圖表。數值越小代表機力越好",
-    "racerTechniqueProfile": "各選手過去的獲勝方式傾向",
+    "racerTechniqueProfile": "此選手獲得第1名的比賽中，以各獲勝方式獲勝的比例（%以第1名次數為母數）",
     "returnRateAnalysis": "根據過去實績的回收率資料。僅供參考，不保證結果",
     "basicTermWinRate": "線條中斷的期表示沒有出賽紀錄。",
     "attackDefense": "詳細分析過去比賽展開（各航道攻防模式）的資料",

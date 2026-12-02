@@ -4211,7 +4211,7 @@
     "racerForm": "Chart of each racer's recent results trend (win rate going up or down)",
     "stDeviation": "Analysis of each racer's start timing variation and consistency",
     "exhibitionTimeTrend": "Chart of recent exhibition times. Smaller suggests a stronger engine",
-    "racerTechniqueProfile": "Which winning techniques each racer has won with in the past",
+    "racerTechniqueProfile": "Of the races this racer won, the share won with each winning technique (% is out of the number of wins)",
     "returnRateAnalysis": "Return rate data based on past results. Reference values only; not a guarantee of results",
     "basicTermWinRate": "A break in the line means no races in that term.",
     "attackDefense": "Detailed analysis of past race development (attack and defense patterns by course)",
@@ -4247,7 +4247,7 @@
     },
     "technique": {
       "title": "What is Winning technique?",
-      "text": "How the 1st-place boat won. Six kinds: Nige, Sashi, Makuri, Makuri-zashi, Nuki and Megumare"
+      "text": "How the 1st-place boat won. Six kinds: Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), Makuri-zashi (Sweep & pass), Nuki (Overtake) and Megumare (Lucky win)"
     },
     "topStart": {
       "title": "What is Top start?",
