@@ -141,15 +141,6 @@ async function botPageLangPart3({ html, json, lang, racerNames, tl }) {
 
 // 説明文の直後の運営・データ・成績の3行（PV09 T2、BOA-1689）。scenes-4 が botPageTopTextPart1 の後に呼ぶ
 export async function botPageTopFacts({ lang, tl, body, has, e }) {
-  // データの入口の節のリンク（ja だけ、接頭辞なし）。言語版には ja 専用のページへのリンクを足さない
-  check(
-    `${lang} トップ: データの入口の節のリンク`,
-    ["/winning-technique", "/today", "/races", "/racers"].map((href) =>
-      has(`<li><a href="${href}">`),
-    ),
-    [true, true, true, true].map((v) => v && lang === "ja"),
-  );
-
   const url = lang === "ja" ? "/api/bot-page/top" : `/api/bot-page/${lang}/top`;
   // 人の HomeAiIntro と同じキー・同じ並び。
   // 時刻は年つきの JST（フィクスチャの scrapedAt 2026-10-11T12:26:47Z → 2026-10-11 21:26）
@@ -216,8 +207,6 @@ export async function botPageTopTextPart1({ lang, textOf }) {
     `h3 ⏱️ ${tl("home.upcomingDeadline.title")}`,
     `h2 ${tl("home.aiIntro.title")}`,
     `h3 ${tl("home.aiIntro.checkTitle")}`,
-    // データの入口の節（2026-12-02）。人の画面と同じく ja だけ、確かめ方の後・よくある質問の前
-    ...(lang === "ja" ? ["h3 ボートレースのデータ分析で見られること"] : []),
     `h3 ${tl("home.aiIntro.faqTitle")}`,
     `h2 📝 ${tl("home.blogTitle")}`,
     `h3 🌟 ${tl("home.popularArticles")}`,

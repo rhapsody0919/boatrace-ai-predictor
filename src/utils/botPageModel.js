@@ -47,7 +47,6 @@ import {
   formatUpdatedAtJstParts,
 } from "./formatters.js";
 import { localizePath } from "../pure/localizePath.js";
-import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
 import { raceDetailHref } from "../pure/raceTabHref.js";
 import { IN_CAUTION_PUBLIC } from "../config/inCautionPublic.js";
 import { buildFaqItems, isAssistShown, toFaqPageLd } from "./homeAiIntroFaq.js";
@@ -196,8 +195,6 @@ function buildAiIntro(t, lang, scrapedAt) {
     venuesLink: { text: t("home.aiIntro.venuesLink"), href: "#today-venues" },
     note: t("home.aiIntro.disclaimer"),
     ageNotice: t("home.aiIntro.ageNotice"),
-    // データの入口の節（人の HomeDataGuide と同じ定数）。ja だけ（行き先が ja 専用）
-    dataGuide: lang === "ja" ? HOME_DATA_GUIDE : null,
     faqTitle: t("home.aiIntro.faqTitle"),
     faqItems,
     faqPageLd: toFaqPageLd(faqItems),

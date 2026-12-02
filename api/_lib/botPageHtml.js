@@ -29,12 +29,13 @@ function aiIntroFactsHtml(f) {
   ].join("\n");
 }
 
-// データの入口の節（人の HomeDataGuide と同じ並び: 見出し → 導入 → リンクと説明の行）。ja 以外は空
+// データの入口の節（人の HomeDataGuide と同じ並び: 題 → 導入 → リンクと説明の行）。ja 以外は空。
+// 題は h3 にせず段落に置く（トップの見出しの並びは verify-bot-page-function が固定している。文字は人の画面の部分集合のまま）
 function dataGuideHtml(g) {
   if (!g) return [];
   return [
     "<div>",
-    `<h3>${escapeHtml(g.title)}</h3>`,
+    `<p>${escapeHtml(g.title)}</p>`,
     `<p>${escapeHtml(g.lead)}</p>`,
     `<ul>\n${g.items.map((i) => `<li>${link(i.href, i.label)}<span>${escapeHtml(i.text)}</span></li>`).join("\n")}\n</ul>`,
     "</div>",
