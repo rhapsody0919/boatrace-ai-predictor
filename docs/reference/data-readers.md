@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3293 |
+| 読んだファイル | 3294 |
 | 読み書きのあるファイル | 345 |
-| 表の読み手（箇所） | 1009 |
+| 表の読み手（箇所） | 1010 |
 | 表の書き手（箇所） | 209 |
 | RPC の呼び手（箇所） | 61 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 294 |
@@ -69,7 +69,7 @@
 | [race_odds](#t-race_odds) | table | anon 可 | 15 | 3 | data_health_coverage, data_health_table_rows |  | odds |  |
 | [race_odds_final](#t-race_odds_final) | table | anon 可 | 3 | 1 |  |  | odds_final |  |
 | [race_original_exhibition](#t-race_original_exhibition) | table | anon 可 | 7 | 1 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
-| [race_original_exhibition_values](#t-race_original_exhibition_values) | table | anon 可 | 6 | 2 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
+| [race_original_exhibition_values](#t-race_original_exhibition_values) | table | anon 可 | 7 | 2 |  |  | boatcast_oriten, boatcast_oriten_backfill |  |
 | [race_outcome_frequencies](#t-race_outcome_frequencies) | table | anon 可 | 0 | 1 |  |  |  |  |
 | [race_payouts](#t-race_payouts) | table | anon 可 | 3 | 2 | data_health_table_rows, get_predictions_by_date, get_predictions_by_date_light |  | kfile_sync, result, result_catchup |  |
 | [race_pit_comments](#t-race_pit_comments) | table | anon 可 | 2 | 2 |  |  | pit_reports |  |
@@ -1070,8 +1070,8 @@
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/original-exhibition/check-rewrite.mjs:15`, `scripts/lib/boatcast/oritenSchema.js:12`
 - 読み手（7）: 
   - `scripts/analysis/original-exhibition/fetch.mjs:44` select(helper:all)
-  - `scripts/lib/boatcast/oritenBackfillIo.js:51` select [race_id]
-  - `scripts/lib/boatcast/oritenBackfillIo.js:101` select [content_hash, item_labels, measure_status, parser_version, race_id]
+  - `scripts/lib/boatcast/oritenBackfillIo.js:52` select [race_id]
+  - `scripts/lib/boatcast/oritenBackfillIo.js:110` select [content_hash, item_labels, measure_status, parser_version, race_id]
   - `scripts/lib/boatcast/oritenJob.js:183` select [content_hash, parser_version, race_id]
   - `scripts/lib/boatcast/oritenJob.js:223` select(helper:upsertChangedRows)
   - `scripts/maintenance/verifyData/e2e-no-unroute-self-test.js:122` rest(rest)
@@ -1085,9 +1085,10 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 取得のジョブ: boatcast_oriten, boatcast_oriten_backfill
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/original-exhibition/check-rewrite.mjs:15`, `scripts/lib/boatcast/oritenSchema.js:13`
-- 読み手（6）: 
+- 読み手（7）: 
   - `scripts/analysis/original-exhibition/fetch.mjs:49` select(helper:all)
-  - `scripts/lib/boatcast/oritenBackfillIo.js:110` select [boat_number, kind, race_id, value]
+  - `scripts/lib/boatcast/oritenBackfillIo.js:67` select(helper:fetchAll)
+  - `scripts/lib/boatcast/oritenBackfillIo.js:119` select [boat_number, kind, race_id, value]
   - `scripts/lib/boatcast/oritenJob.js:203` select(helper:upsertChangedRows)
   - `scripts/lib/boatcast/oritenJobParts.js:39` select [boat_number, kind, race_id]
   - `src/services/meetQueries.js:333` select(helper:fetchAllByIn)
@@ -1721,7 +1722,7 @@
   - `scripts/maintenance/verifyData/gha-skip-gate-scenes-6.js:27` rest(rest)
   - `scripts/sns/pushResearchImageStore.js:61` rest(rest) [job, last_report]
 - 書き手（15）: 
-  - `scripts/lib/boatcast/oritenBackfillIo.js:92` update [last_error, mode]
+  - `scripts/lib/boatcast/oritenBackfillIo.js:101` update [last_error, mode]
   - `scripts/lib/boatcast/oritenJobParts.js:203` update [last_report]
   - `scripts/lib/racesInit/job.js:364` update [cursor, last_report]
   - `scripts/lib/racesInit/predictCodeCheck.js:106` upsert [job, last_report, updated_at]
@@ -2367,14 +2368,14 @@
 - rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:202`
 - rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:173`
 - table `a`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:186`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:187`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:188`
-- table `backfill_progress`: `scripts/lib/boatcast/oritenBackfillIo.js:16`, `scripts/lib/boatcast/oritenBackfillIo.js:26`, `scripts/lib/boatcast/oritenBackfillIo.js:45`, `scripts/lib/boatcast/oritenBackfillIo.js:75`
+- table `backfill_progress`: `scripts/lib/boatcast/oritenBackfillIo.js:17`, `scripts/lib/boatcast/oritenBackfillIo.js:27`, `scripts/lib/boatcast/oritenBackfillIo.js:46`, `scripts/lib/boatcast/oritenBackfillIo.js:84`
 - table `eve_race_deadlines`: `scripts/lib/eveDeadlinesJob.js:80`, `scripts/lib/eveDeadlinesJob.js:274`, `scripts/lib/eveDeadlinesJob.js:399`
 - table `growth_ga4_daily`: `scripts/lib/growth/ga4DailyStore.js:147`, `scripts/lib/growth/ga4DailyStore.js:160`, `scripts/lib/growth/ga4DailyStore.js:166`
 - table `growth_gsc_daily`: `scripts/lib/growth/gscDaily.js:168`, `scripts/lib/growth/gscDaily.js:181`, `scripts/lib/growth/gscDaily.js:187`
 - table `growth_gsc_page_daily`: `scripts/lib/growth/gscPageDaily.js:73`, `scripts/lib/growth/gscPageDaily.js:85`, `scripts/lib/growth/gscPageDaily.js:92`
 - table `growth_url_inspection`: `scripts/lib/growth/urlInspection.js:98`, `scripts/lib/growth/urlInspection.js:109`, `scripts/lib/growth/urlInspection.js:119`
-- table `kb_archive_extra`: `scripts/lib/boatcast/oritenBackfillIo.js:67`, `scripts/lib/boatcast/oritenBackfillIo.js:84`
-- table `race_facts`: `scripts/lib/boatcast/oritenBackfillIo.js:41`, `scripts/lib/raceFactsWrite.js:33`, `scripts/maintenance/update-venue-stats.js:39`
+- table `kb_archive_extra`: `scripts/lib/boatcast/oritenBackfillIo.js:76`, `scripts/lib/boatcast/oritenBackfillIo.js:93`
+- table `race_facts`: `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/maintenance/update-venue-stats.js:39`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_term_stats`: `src/services/racerQueries7.js:86`

@@ -155,7 +155,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/boatcast/motorStartJob.js` | BOATCASTのモーター使用開始日（bc_mst。N26）の日次取得ジョブ（docs/design/boatcast-original-exhibition/… | fetchMotorStartDates, nextHistory, createMotorStartRun, MOTOR_START_JOB, ABORT_AFTER_CONSECUTIVE_FAILURES ほか1件 |
 | `scripts/lib/boatcast/oritenBackfillIo.js` | オリジナル展示の過去分（段1）の DB の読み書き（oritenBackfillJob.js が使う）。設計: docs/design/past-data-ba… | countTriedSince, listRetries, listTargets, hasMetaColumns, upsertProgress ほか4件 |
 | `scripts/lib/boatcast/oritenBackfillJob.js` | オリジナル展示（bc_oriten）の過去分の取り込み（段1）のジョブ。api/cron/boatcast-oriten-backfill.js が共通ラッパの… | initialCursor, runOritenBackfill, ORITEN_BACKFILL_JOB |
-| `scripts/lib/boatcast/oritenBackfillPlan.js` | オリジナル展示（bc_oriten）の過去分の取り込み（段1）の判断を決める純関数（DB・取得先に接続しない）。 | venuePublishedOn, nightWindow, nightStartOf, nightlyCapOf, remainingBudget ほか10件 |
+| `scripts/lib/boatcast/oritenBackfillPlan.js` | オリジナル展示（bc_oriten）の過去分の取り込み（段1）の判断を決める純関数（DB・取得先に接続しない）。 | venuePublishedOn, rewrittenAfterRaceDay, isFillOnly, nightWindow, nightStartOf ほか12件 |
 | `scripts/lib/boatcast/oritenBackfillV0.js` | オリジナル展示の過去分（段1）の V0（shadow の mode）。設計: docs/design/past-data-backfill/oriten-bac… | pickSpread, kbSampleDates, compareToStored, v0Verdict, initialV0 ほか2件 |
 | `scripts/lib/boatcast/oritenJob.js` | BOATCASTのオリジナル展示（bc_oriten。N25）の取得ジョブ（docs/design/boatcast-original-exhibition/）… | processOritenRace, evaluateVenueNoData, createOritenSlotHandler, createOritenStore, ORITEN_JOB ほか2件 |
 | `scripts/lib/boatcast/oritenJobParts.js` | BOATCASTのオリジナル展示ジョブ（oritenJob.js）から分けた部品（リファクタ。振る舞いは変えない）。 | buildOritenWarnings, deleteStaleValues, tickOf, takeTick, clearTicks ほか4件 |
@@ -747,4 +747,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 705 ファイル / export 3765 件。
+対象 705 ファイル / export 3767 件。

@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3293,
+    "sourceFiles": 3294,
     "filesWithAccess": 345,
-    "tableReaders": 1009,
+    "tableReaders": 1010,
     "tableWriters": 209,
     "rpcCallers": 61,
     "nameMentions": 294,
@@ -9982,7 +9982,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:51",
+          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:52",
           "op": "select",
           "via": "client",
           "columns": [
@@ -9990,7 +9990,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:101",
+          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:110",
           "op": "select",
           "via": "client",
           "columns": [
@@ -10050,8 +10050,8 @@
       "columns": {
         "race_id": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:101",
-            "scripts/lib/boatcast/oritenBackfillIo.js:51",
+            "scripts/lib/boatcast/oritenBackfillIo.js:110",
+            "scripts/lib/boatcast/oritenBackfillIo.js:52",
             "scripts/lib/boatcast/oritenJob.js:183",
             "src/services/raceQueries4.js:165"
           ],
@@ -10060,7 +10060,7 @@
         },
         "measure_status": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:101"
+            "scripts/lib/boatcast/oritenBackfillIo.js:110"
           ],
           "writers": [],
           "sql": []
@@ -10072,7 +10072,7 @@
         },
         "item_labels": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:101",
+            "scripts/lib/boatcast/oritenBackfillIo.js:110",
             "src/services/raceQueries4.js:165"
           ],
           "writers": [],
@@ -10080,7 +10080,7 @@
         },
         "content_hash": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:101",
+            "scripts/lib/boatcast/oritenBackfillIo.js:110",
             "scripts/lib/boatcast/oritenJob.js:183"
           ],
           "writers": [],
@@ -10088,7 +10088,7 @@
         },
         "parser_version": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:101",
+            "scripts/lib/boatcast/oritenBackfillIo.js:110",
             "scripts/lib/boatcast/oritenJob.js:183"
           ],
           "writers": [],
@@ -10143,7 +10143,13 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:110",
+          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:67",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
+          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:119",
           "op": "select",
           "via": "client",
           "columns": [
@@ -10209,7 +10215,7 @@
       "columns": {
         "race_id": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:110",
+            "scripts/lib/boatcast/oritenBackfillIo.js:119",
             "scripts/lib/boatcast/oritenJobParts.js:39",
             "scripts/lib/boatcast/oritenJobParts.js:47",
             "src/services/raceQueries4.js:170"
@@ -10219,7 +10225,7 @@
         },
         "boat_number": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:110",
+            "scripts/lib/boatcast/oritenBackfillIo.js:119",
             "scripts/lib/boatcast/oritenJobParts.js:39",
             "scripts/lib/boatcast/oritenJobParts.js:47",
             "src/services/raceQueries4.js:170"
@@ -10229,7 +10235,7 @@
         },
         "kind": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:110",
+            "scripts/lib/boatcast/oritenBackfillIo.js:119",
             "scripts/lib/boatcast/oritenJobParts.js:39",
             "scripts/lib/boatcast/oritenJobParts.js:47",
             "src/services/raceQueries4.js:170"
@@ -10239,7 +10245,7 @@
         },
         "value": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:110",
+            "scripts/lib/boatcast/oritenBackfillIo.js:119",
             "src/services/raceQueries4.js:170"
           ],
           "writers": [],
@@ -18709,7 +18715,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:92",
+          "ref": "scripts/lib/boatcast/oritenBackfillIo.js:101",
           "op": "update",
           "via": "client",
           "columns": [
@@ -18848,7 +18854,7 @@
       "columns": {
         "job": {
           "readers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:92",
+            "scripts/lib/boatcast/oritenBackfillIo.js:101",
             "scripts/lib/boatcast/oritenJobParts.js:203",
             "scripts/lib/dataHealth/job.js:98",
             "scripts/lib/eveDeadlinesJob.js:362",
@@ -18890,7 +18896,7 @@
             "scripts/maintenance/check-scrape-monitor-liveness.js:139"
           ],
           "writers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:92"
+            "scripts/lib/boatcast/oritenBackfillIo.js:101"
           ],
           "sql": []
         },
@@ -18935,7 +18941,7 @@
             "scripts/maintenance/check-scrape-monitor-liveness.js:139"
           ],
           "writers": [
-            "scripts/lib/boatcast/oritenBackfillIo.js:92",
+            "scripts/lib/boatcast/oritenBackfillIo.js:101",
             "scripts/lib/scrapeJobs/storeParts.js:84"
           ],
           "sql": [
@@ -29355,10 +29361,10 @@
       "reachableFiles": 36,
       "writes": {
         "backfill_progress": [
-          "scripts/lib/boatcast/oritenBackfillIo.js:75"
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
         ],
         "kb_archive_extra": [
-          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
         ],
         "race_original_exhibition": [
           "scripts/lib/boatcast/oritenJob.js:223"
@@ -29368,7 +29374,7 @@
           "scripts/lib/boatcast/oritenJobParts.js:47"
         ],
         "scrape_job_state": [
-          "scripts/lib/boatcast/oritenBackfillIo.js:92",
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
           "scripts/lib/boatcast/oritenJobParts.js:203",
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
           "scripts/lib/scrapeJobs/storeBreaker.js:166",
@@ -30756,10 +30762,10 @@
       "kind": "table",
       "name": "backfill_progress",
       "refs": [
-        "scripts/lib/boatcast/oritenBackfillIo.js:16",
-        "scripts/lib/boatcast/oritenBackfillIo.js:26",
-        "scripts/lib/boatcast/oritenBackfillIo.js:45",
-        "scripts/lib/boatcast/oritenBackfillIo.js:75"
+        "scripts/lib/boatcast/oritenBackfillIo.js:17",
+        "scripts/lib/boatcast/oritenBackfillIo.js:27",
+        "scripts/lib/boatcast/oritenBackfillIo.js:46",
+        "scripts/lib/boatcast/oritenBackfillIo.js:84"
       ]
     },
     {
@@ -30811,15 +30817,15 @@
       "kind": "table",
       "name": "kb_archive_extra",
       "refs": [
-        "scripts/lib/boatcast/oritenBackfillIo.js:67",
-        "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        "scripts/lib/boatcast/oritenBackfillIo.js:76",
+        "scripts/lib/boatcast/oritenBackfillIo.js:93"
       ]
     },
     {
       "kind": "table",
       "name": "race_facts",
       "refs": [
-        "scripts/lib/boatcast/oritenBackfillIo.js:41",
+        "scripts/lib/boatcast/oritenBackfillIo.js:42",
         "scripts/lib/raceFactsWrite.js:33",
         "scripts/maintenance/update-venue-stats.js:39"
       ]
