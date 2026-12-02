@@ -934,8 +934,6 @@
     },
     "course1Loss": {
       "title": "Boat 1 in starting course 1: Makuri (taken) / Sashi (taken)",
-      "sub": "Of the {{n}} races that today's boat 1 racer has run in starting course 1, races lost to Makuri or Sashi (our data {{from}} – {{to}})",
-      "subSmall": "Today's boat 1 racer has run {{n}} races in starting course 1 (our data {{from}} – {{to}}). Percentages are not shown for fewer than 30 races.",
       "subShort": "Races the racer has run in starting course 1 (our data, all periods)",
       "periodNote": "The entries in the table above (last 3 terms, official) cover a different period, so the race counts do not match",
       "periodNoteLocal": "\"This venue\" in the table above covers only this venue, while this card covers all venues, so the scopes differ and the values do not match",
@@ -945,10 +943,7 @@
       "rowSashi": "Sashi (taken)",
       "value": "{{count}} of {{n}} races",
       "valuePct": "({{pct}}%)",
-      "note1": "* The denominator is all races run in course 1 (not just races lost). Races where another racer took 1st place with Makuri-zashi, Nuki or Megumare are excluded from Makuri (taken) and Sashi (taken), but included in the denominator of N races.",
-      "note2": "* For how often the racer finishes 1st, see the 1st-place rate in \"Course records of the 6 racers themselves\" above. The table above covers the last 3 terms (official records), while this card uses our data {{from}} – {{to}}, so the periods differ. With this number of races, rates cannot be compared between racers of the same class.",
-      "fetchError": "Could not load Makuri (taken) / Sashi (taken) in starting course 1.",
-      "note2Local": "* For how often the racer finishes 1st, see the 1st-place rate in \"Course records of the 6 racers themselves\" above. \"This venue\" in the table above covers only this venue, while this card uses our data {{from}} – {{to}} at all venues, so the scopes differ. With this number of races, rates cannot be compared between racers of the same class."
+      "fetchError": "Could not load Makuri (taken) / Sashi (taken) in starting course 1."
     },
     "venueStatsPeriod": "{{start}} to {{end}}",
     "nigashi": {
@@ -1220,8 +1215,6 @@
         "stripBottom": "#6 ({{word}})",
         "noteEarly": "Early in a meet (some boats have few runs before today), differences tend to look smaller",
         "noteFinal": "On Final and Semifinal days, the points ranking almost matches the lane order, so today's position in the bars and its count are not shown (the rank among the 6 above is for reference)",
-        "boatFold": "Boat top-2 rate (little link to finishing position)",
-        "boatFoldNote": "(For reference: all venues, all six A1) The gap between highest and lowest boat top-2 rate is 0–3 points for top 2 and top 3, smaller than for motors (4–8 points). Not worth worrying about much",
         "boatFoldName": "Boat top-2 rate",
         "classLine": "Class: all six are {{cls}} today, so there is no difference",
         "foot": {
@@ -2826,9 +2819,7 @@
     "accidentPeriod": "{{from}} – {{to}}",
     "accidentTitle": "Accident rate this term (estimate, {{from}} – {{to}})",
     "accidentTitleOpen": "Accident rate this term (estimate, from {{from}})",
-    "accidentLineEarly": "With few starts, one accident moves the rate a lot, so the points left to the B2 line are shown from {{min}} starts",
     "accidentLineEarlyShort": "Points left to the B2 line (0.70) are shown from {{min}} starts",
-    "accidentLegend": "Accident rate = accident points this term ÷ starts (estimate). Above 0.70 the racer drops to class B2 at the next class review. \"N pts to B2 line\" counts accident points, not qualifying-series points: F / late start 20 (30 for a second or later F this term), obstruction 15, disqualification or scratch 10.",
     "accidentRateLabel": "Accident rate",
     "accidentBreakdown": "{{points}} accident pts ÷ {{starts}} starts ({{kinds}})",
     "accidentKindCount": "{{kind}} {{n}}",
@@ -2844,8 +2835,6 @@
     "accidentLineOver": "Over the B2 line (0.70)",
     "accidentLineNear": "{{need}} pts to the B2 line (0.70)",
     "accidentNoStarts": "No starts yet this term",
-    "accidentNote": "Accident points follow the official scale (F / late start 20, obstruction 15, disqualification or scratch by the racer's fault 10; 30 for a second or later F this term). Improper-maneuver and waiting-rule violations (2 pts) are not included, so this can be lower than the official figure. Above 0.70, the racer drops to class B2 at the next class review. Races earlier on the same day as this race are not included.",
-    "accidentNoteB2": "Accident points follow the official scale (F / late start 20, obstruction 15, disqualification or scratch by the racer's fault 10; 30 for a second or later F this term). Improper-maneuver and waiting-rule violations (2 pts) are not included, so this can be lower than the official figure. 0.70 is the line for dropping from class A or B1 to B2 (this racer is currently B2). Races earlier on the same day as this race are not included.",
     "accidentFetchError": "Could not load this term's accident rate",
     "meetScoreForecastTitle": "How today's finish moves the score rate",
     "meetScorePrelimOver": "Qualifying score rate {{rate}} ({{n}} runs, {{source}}, final)",
