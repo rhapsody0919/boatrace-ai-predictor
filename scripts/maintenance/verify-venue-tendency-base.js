@@ -52,7 +52,7 @@ const Table = (await import(TABLE.href)).default;
 const view = await renderJsx(ROUTER, { children: createElement(Table, props) }, { exportName: "MemoryRouter" });
 const rows = [...view.container.querySelectorAll("tbody tr")];
 const cell = (row, boat) => rows[row].querySelectorAll("td")[boat];
-const lines = (td) => [...td.querySelectorAll(".vtp-name, .vtp-rate, .vtp-n")].map((e) => e.textContent.replaceAll("\u200b", ""));
+const lines = (td) => [...td.querySelectorAll(".vtp-name, .vtp-rate, .vtp-n")].map((e) => e.textContent);
 const grey = (td) => td.querySelector(".vtp-value")?.classList.contains("is-low-sample") ?? false;
 
 check("「データ不足」を出さない", !view.container.textContent.includes("データ不足"));
