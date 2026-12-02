@@ -70,8 +70,17 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         {hasPretest && (
           <th>{t("analysis.motor.pretestTimeHeader")}</th>
         )}
+        {/* 1着率の値は会場公式サイトの集計（venue_motor_stats）で、集計の期間は会場の集計による（stats_period_start は
+            会場によって null）。使用開始日（入れ替え後）と同じ期間とは確かめられないので、「入れ替え後」と日付は書かず、
+            値の出どころだけを書く。期間を確かめられる会場の日付は、行に stats_period_start を通す別の PR で足す
+            （束18 ファン評価 P1、オーナーのまとめC 2026-12-02） */}
         {showFirstPlaceRate && (
-          <th>{t("analysis.motor.firstPlaceRateHeader")}</th>
+          <th>
+            {t("analysis.motor.firstPlaceRateHeader")}
+            <span className="motor-head-period">
+              {t("analysis.motor.firstPlaceRateSource")}
+            </span>
+          </th>
         )}
         <th>{t("analysis.motor.powerIndexHeader")}</th>
         {showFinalCount && (
@@ -245,20 +254,36 @@ function MotorPeriodRateCells({ row, view }) {
   );
 }
 
-function MotorVenueStatCells({ row, i, view }) {
-  const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, firstPlaceRateRankClass, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex, firstMeet } = view;
+// 1着率のセル。最大でも金枠は付けない（母数が艇ごとに違う率の最大は事実の最大でない）。値の下に母数「N走中」
+function FirstPlaceRateCell({ row, rate, failedCell }) {
+  const { t } = useTranslation();
+  return (
+    <td className="rate">
+      {row.venue_stats_failed
+        ? failedCell
+        : rate !== null
+          ? `${rate.toFixed(1)}%`
+          : "-"}
+      {/* 率の母数（結果の出た走）。艇ごとに違うので、率だけを並べて比べさせない */}
+      {!row.venue_stats_failed && rate !== null && (
+        <span className="motor-waku-n motor-rate1-n">
+          {t("analysis.motor.firstPlaceRunsOf", { n: row.race_count })}
+        </span>
+      )}
+    </td>
+  );
+}
+
+export function MotorVenueStatCells({ row, i, view }) {
+  const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex, firstMeet } = view;
   return (
     <>
       {showFirstPlaceRate && (
-        <td
-          className={`rate ${firstPlaceRateRankClass(i)}`}
-        >
-          {row.venue_stats_failed
-            ? venueStatsFailedCell
-            : firstPlaceRates[i] !== null
-            ? `${firstPlaceRates[i].toFixed(1)}%`
-            : "-"}
-        </td>
+        <FirstPlaceRateCell
+          row={row}
+          rate={firstPlaceRates[i]}
+          failedCell={venueStatsFailedCell}
+        />
       )}
       <td
         className={`rate power-index ${

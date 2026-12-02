@@ -557,7 +557,7 @@ const isFirstOfSix = (today, key, hib, boat) => {
  * 成績から付けた札（D-41。承認モック v7 の featChips）。6艇の中の一番（同値を含む）だけ。
  * 優勝戦・準優勝戦の日は「今節好調」を出さない（FR-5）
  * @param {{boat: number, today: object|null, finalRound: boolean, technique?: {win_count: number, techniques: Array<{technique: string, count: number}>}|null}} args
- * @returns {Array<{id: string, technique?: string, wins?: number, count?: number}>}
+ * @returns {Array<{id: string, rank?: {of: number, from: number, to: number}, technique?: string, wins?: number, count?: number}>} rank は recentWin の6艇中の順位
  */
 export function featChips({ boat, today, finalRound, technique = null }) {
   const out = [];
@@ -565,7 +565,7 @@ export function featChips({ boat, today, finalRound, technique = null }) {
   if (first("st_mean30", false)) out.push({ id: "stFast" });
   if (!finalRound && first("series_score", true))
     out.push({ id: "seriesGood" });
-  if (first("recent_win30", true)) out.push({ id: "recentWin" });
+  if (first("recent_win30", true)) out.push({ id: "recentWin", rank: rankWithRacing(todayValueRank(today.items.recent_win30.values, true, boat), today) });
   if (first("nat_win", true)) out.push({ id: "natTop" });
   if (first("loc_win", true)) out.push({ id: "locTop" });
   if (hasNoLocWin(today, boat)) out.push({ id: "locNone" });

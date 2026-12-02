@@ -17,15 +17,13 @@ import {
 } from "../../pure/venueCourseTableRows";
 import {
   formatCount,
-  formatRate,
   venueSummaryPeriod,
 } from "../../utils/venueSummary";
 import VenueCharacteristicsDetails from "./VenueCharacteristicsDetails";
 import VenueCourseTable from "./VenueCourseTable";
+import VenueTechniqueTable from "./VenueTechniqueTable";
 import TermHintButton from "../race/TermHintButton";
 import "./VenueCharacteristicsCard.css";
-
-const TABLE_TECHNIQUES = ["nige", "sashi", "makuri", "makurizashi", "nuki"];
 
 // 水面（水質と干満差）。公式の場データ（src/data/venueWaterProfiles.js）
 function waterText(t, venueCode) {
@@ -41,44 +39,6 @@ function waterText(t, venueCode) {
   });
 }
 
-function TechniqueTable({ t, venue, national }) {
-  return (
-    <>
-      <h3 className="venue-characteristics-subtitle">
-        {t("venueCharacteristics.techniqueTitle")}
-      </h3>
-      <table
-        className="venue-technique-table"
-        data-testid="venue-technique-table"
-      >
-        <thead>
-          <tr>
-            <th scope="col">{t("venueCharacteristics.techniqueName")}</th>
-            <th scope="col">{t("venueCharacteristics.techniqueVenue")}</th>
-            <th scope="col">{t("venueCharacteristics.techniqueNational")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {TABLE_TECHNIQUES.map((slug) => (
-            <tr key={slug}>
-              <th scope="row">{t(`techniques.${slug}`)}</th>
-              <td>{formatRate(venue.techniques[slug].rate)}%</td>
-              <td>{formatRate(national.techniques[slug].rate)}%</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="venue-characteristics-note">
-        {t("venueCharacteristics.megumareNote", {
-          races: formatCount(venue.races),
-          count: venue.techniques.megumare.count,
-          nationalRaces: formatCount(national.races),
-          nationalCount: formatCount(national.techniques.megumare.count),
-        })}
-      </p>
-    </>
-  );
-}
 
 // 直近1年の脚注は、1年の表の直後・過去90日の「もっと詳しく」より上に置く（90日の説明に読ませない）
 function YearFootnote({ t, venue, national, period }) {
@@ -143,7 +103,7 @@ export default function VenueCharacteristicsCard({ venueCode }) {
           <VenueCourseTable t={t} rows={rows} />
         </div>
         <div>
-          <TechniqueTable t={t} venue={venue} national={national} />
+          <VenueTechniqueTable t={t} venue={venue} national={national} />
         </div>
       </div>
 

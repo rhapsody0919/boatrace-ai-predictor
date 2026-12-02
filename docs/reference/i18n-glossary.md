@@ -144,7 +144,8 @@ boatAI 多言語化における対訳の基準表。翻訳キー追加時はこ�
 | 人気 | Popularity | 人氣 | 인기 | 払戻金に対する投票人気順位（オッズ順位）。公式ページに用例なし、一般的な意味で使用 |
 | 的中 | Hit | 命中 | 적중 | |
 | 配当 | Payout | 派彩 | 배당금 | |
-| 買い目 | Betting picks | 投注組合 | 추천 조합 | |
+| 買い目 | Betting picks | 投注組合 | 추천 조합 | 券を買う艇の組み合わせ。ko の「추천」は「おすすめ」と読めるので、AI用にコピーの質問（`aiCopy.promptBets`・`aiCopy.promptSelectorBets`。AI に推奨させず、使う人が自分で決める材料を並べさせる文）では「조합」だけを使う。公式表記は未確認 |
+| 軸（軸艇） | Anchor boat | 軸心艇 | 축 | 買い目の中心に置く艇。AI用にコピーの「軸の相談」（`aiCopy.promptAxis`・`aiCopy.promptSelectorAxis`）で使う。公式表記は未確認（en・ko・zh-TW とも一般的な言い方で当てた。2026-12-02、G1 AI用にコピー 2/5） |
 | 1マーク | First mark (1st turn) | 第一轉彎標 | 1턴 마크 | |
 | 展開予測 | Turn prediction | 轉彎預測 | 전개 예측 | どのコース（艇）がどの決まり手で1着になるかの予測。決まり手は主に1マークの攻防で決まる。「1マークで先頭」とは書かない（モデルの確率も的中の判定も1着が対象。BOA-710） |
 | 本命（予想の1着候補） | Top pick | 首選 | 본명 | レース詳細のSNSシェア文面（`panel.sharePrediction`）。ko の「본명」は既存の `volatilityOutcomeSolid`（본명 승리）に合わせた |
@@ -168,6 +169,7 @@ boatAI 多言語化における対訳の基準表。翻訳キー追加時はこ�
 | 本日開催なし | No races today | 今日未舉辦 | 오늘 개최 없음 | 開催場一覧の非開催表示 |
 | 龍神ソナー | Ryujin Sonar | 龍神聲納 | 용신 소나 | BOA-271 の龍神ソナー（レース詳細のタブ `raceTabs.sonar`）の名前。トップの説明（`home.aiIntro.*`）でも同じ訳を使う |
 | 思考アシスト | Thinking Assist | 思考輔助 | 사고 어시스트 | BOA-430 の思考アシスト（ja 専用のページ）の名前。レース詳細の上部の切り替え（`raceDetailPage.assistSwitch.*`）で使う。切り替え自体は ja だけで出すが、レース詳細が4言語に訳すページなのでキーは4言語で持つ |
+| マイボード | My Board | 我的看板 | 마이 보드 | /my（今日のボードとレースボード、ja 専用のページ）の呼び名。ヘッダ・外のページのボタンで使う。見出しは「自分だけのダッシュボード」。初期の並びは「最初の並び」と呼び、数を書かない（wording-editor 2026-12-02）。並べ替えは ⠿ を添えて「動かす」（既存の凡例の「長押し」と別の意味のため）。キーは4言語で持つ（verify-i18n-consistency） |
 | 出走表とタブ | Race card & tabs | 出走表與分頁 | 출주표와 탭 | 上部の切り替えで、従来のレース詳細（出走表と各タブ）を指す呼び名（BOA-430 PR6） |
 | 同じ条件の過去レース | Past races under the same conditions | 相同條件的過去比賽 | 같은 조건의 과거 레이스 | BOA-635 過去に発生した割合（`aiPredictionTab.pastRate`・`result.pastRate`）。龍神ソナーの「類似レース」（Similar races／相似比賽／유사 레이스）とは別の語にする |
 | 定番（ラベル） | Common | 常見 | 흔함 | BOA-635 `pastRate.labels.standard`。ko は「정석」（定石＝買い方の意味に読まれる）を使わない |
