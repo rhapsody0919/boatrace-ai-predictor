@@ -36,6 +36,8 @@ test.describe("AI用にコピー: 龍神の集計は押したときだけ取る"
   });
 
   test("全文を開いたときに取り、取れるまでは「読み込み中」を出す", async ({ page }) => {
+    // 全文は「変える」を開いた中にある（G1 作り直し 3/5）。開いた状態から始める
+    await page.addInitScript(() => localStorage.setItem("boatai-user:ai-copy-open", "open"));
     await routeAnalogyV16(page, { preview: false });
     const calls = countResearchCalls(page);
     await openFixedRaceBeforeStart(page);

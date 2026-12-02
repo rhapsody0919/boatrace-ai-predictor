@@ -6,6 +6,9 @@ import { openFixedRaceBeforeStart } from "./helpers.js";
 test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
+  // 全文と質問の型は「変える」を開いた中にある（G1 作り直し 3/5。閉じた形が標準）。開いた状態から始める
+  test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem("boatai-user:ai-copy-open", "open")));
+
   test("結果未確定レースでバナー・インラインのコピーボタンが表示される", async ({
     page,
   }) => {
@@ -154,8 +157,6 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({
       timeout: 15000,
     });
-    // 全文と質問の型は「変える」を開いた中にある（G1 作り直し 3/5。閉じた形が標準）
-    await page.getByRole("button", { name: "変える" }).click();
     await page.getByRole("button", { name: "コピーされる全文を見る" }).click();
     const preview = page.getByTestId("ai-copy-preview");
     await expect(preview).toContainText("出典: 龍神レーダー");
@@ -178,8 +179,6 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({
       timeout: 15000,
     });
-    // 全文と質問の型は「変える」を開いた中にある（G1 作り直し 3/5。閉じた形が標準）
-    await page.getByRole("button", { name: "変える" }).click();
     await page.getByRole("button", { name: "コピーされる全文を見る" }).click();
     const preview = page.getByTestId("ai-copy-preview");
     await expect(preview).toContainText("| 項目 |");
