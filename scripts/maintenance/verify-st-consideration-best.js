@@ -7,6 +7,7 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
+import { diffFromBaseline, METRIC_DIRECTION } from "../../src/utils/courseBaseline.js";
 import ja from "../../src/locales/ja/common.json" with { type: "json" };
 
 const CARD = new URL("../../src/components/race/RaceStConsiderationCard.jsx", import.meta.url);
@@ -55,6 +56,15 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   col: [...el.closest("tr").children].indexOf(el.closest("td")) , // 先頭は行見出しなので艇番と同じ
 }));
 
+{
+  // 金の札の元になる差（製品の diffFromBaseline）: 安定率は高いほど・出遅率は低いほど良い向き。65.3−56.8=+8.5、12.2−19.5=−7.3
+  const stable = diffFromBaseline(65.3, 56.8, METRIC_DIRECTION.stableRate);
+  const late = diffFromBaseline(12.2, 19.5, METRIC_DIRECTION.lateRate);
+  check(
+    "安定率の差は +8.5 で良い向き、出遅率の差は −7.3 で良い向き（製品の diffFromBaseline）",
+    Math.abs(stable.diff - 8.5) < 1e-9 && stable.isBetter === true && Math.abs(late.diff + 7.3) < 1e-9 && late.isBetter === true,
+  );
+}
 {
   // 40走: 1号艇 60%（+10）・2号艇 70%（+20）・3号艇 50%（0）
   const view = await draw([{ n: 40, stable: 24 }, { n: 40, stable: 28 }, { n: 40, stable: 20 }]);

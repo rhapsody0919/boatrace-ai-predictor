@@ -8,7 +8,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { diffFromBaseline, METRIC_DIRECTION } from "../../src/utils/courseBaseline.js";
 import {
   beforeInfoBest,
   formationHullStrokes,
@@ -99,32 +98,15 @@ check(
   [stableRow, breakoutRow, lateRow].every((r) => r.diffs.every((d) => d === null || d.tone === null)),
 );
 {
-  // 金の札の元になる差（束12）。製品の関数 diffFromBaseline を呼び、安定率は高いほど良い・出遅率は低いほど良い向きと、
-  // 表示と同じ1桁どうしで引いた差を見る（65.3 − 56.8）
-  const stable = diffFromBaseline(65.3, 56.8, METRIC_DIRECTION.stableRate);
-  const late = diffFromBaseline(12.2, 19.5, METRIC_DIRECTION.lateRate);
-  check(
-    "ST考察: 安定率の差は 65.3−56.8=+8.5 で良い向き、出遅率は 12.2−19.5=−7.3 で良い向き（製品の diffFromBaseline）",
-    Math.abs(stable.diff - 8.5) < 1e-9 && stable.isBetter === true && Math.abs(late.diff + 7.3) < 1e-9 && late.isBetter === true,
-  );
   const st = json("src/locales/ja/common.json");
   const hint = st.termHints.stConsideration;
-  check(
-    "ST考察の「?」の文: 枠なり進入の想定・出遅率は安定率と同じ情報・抜出は1着の率に差が出ない・他の表の金の枠とは意味が違う・平均との差の最良",
-    ["枠なり進入の想定", "出遅率は安定率と同じ情報", "抜出は1着の率に差が出ない", "意味が違い", "平均との差の最良", "良し悪しの色は付けません"].every((w) => hint.includes(w)),
-  );
-  check(
-    "ST考察の上の行は「下段は同じコース・同じ級別の平均との差」の1行だけで、期間の行は「選手の値は、このレースより前の走」を含む",
-    st.stConsideration.subtitleDiff === "下段は同じコース・同じ級別の平均との差" &&
-      st.stConsideration.periodLine.includes("選手の値は、このレースより前の走") &&
-      st.stConsideration.periodLine.includes("{{start}}〜{{end}}"),
-  );
-  check(
-    "ST考察に関わる訳に「数えます」「数えていません」を使わない（安定率・抜出・出遅率・F・出遅れの札）",
-    [st.termHints.stStable, st.termHints.stBreakout, st.termHints.stLate, st.termHints.flyingCount].every(
-      (t) => t.includes("除いています") && !t.includes("数えていません") && !t.includes("数えます"),
-    ),
-  );
+  const words = ["枠なり進入の想定", "出遅率は安定率と同じ情報", "抜出は1着の率に差が出ない", "意味が違い", "平均との差の最良", "良し悪しの色は付けません"];
+  check("ST考察の「?」の文: 枠なり進入の想定・出遅率は安定率と同じ情報・抜出は1着の率に差が出ない・他の表の金の枠とは意味が違う・平均との差の最良", words.every((w) => hint.includes(w)));
+  const c = st.stConsideration;
+  check("ST考察の上の行は「下段は同じコース・同じ級別の平均との差」の1行で、期間の行は「選手の値は、このレースより前の走」と日付を含む",
+    c.subtitleDiff === "下段は同じコース・同じ級別の平均との差" && c.periodLine.includes("選手の値は、このレースより前の走") && c.periodLine.includes("{{start}}〜{{end}}"));
+  const hints = [st.termHints.stStable, st.termHints.stBreakout, st.termHints.stLate, st.termHints.flyingCount];
+  check("ST考察に関わる訳に「数えます」「数えていません」を使わない（安定率・抜出・出遅率・F）", hints.every((t) => t.includes("除いています") && !t.includes("数えていません") && !t.includes("数えます")));
 }
 check(
   "抜出の「?」の説明: 「平均」は期待回数（率×この選手の走数）だと書く（4言語）",
@@ -137,21 +119,16 @@ check(
   "ST考察: 「〜ほど良い」は行見出しの列の中で折り返す（375px で隣の列にはみ出した）",
   /\.rsc-dir \{[^}]*white-space: normal/.test(stCss),
 );
-check(
-  "ST考察の「?」・直前情報・モーターの注記に条件を書く（金は差が1.0を超えるとき・⚠が最良なら付けない、⚠の6件、上ほど速い）",
-  json("src/locales/ja/common.json").termHints.stConsideration.includes(
-    "差が1.0を超えるときだけ",
-  ) &&
-    json("src/locales/ja/common.json").termHints.stConsideration.includes(
-      "⚠の艇が一番良いときは付けません",
-    ) &&
-    json("src/locales/ja/common.json").beforeInfo.bestLegend.includes(
-    "6件未満",
-  ) &&
-    json(
-      "src/locales/ja/common.json",
-    ).analysis.motor.exhibitionTrendHeader.includes("上ほど速い"),
-);
+{
+  const ja = json("src/locales/ja/common.json");
+  check(
+    "ST考察の「?」・直前情報・モーターの注記に条件を書く（金は差が1.0を超えるとき・⚠が最良なら付けない、⚠の6件、上ほど速い）",
+    ja.termHints.stConsideration.includes("差が1.0を超えるときだけ") &&
+      ja.termHints.stConsideration.includes("⚠の艇が一番良いときは付けません") &&
+      ja.beforeInfo.bestLegend.includes("6件未満") &&
+      ja.analysis.motor.exhibitionTrendHeader.includes("上ほど速い"),
+  );
+}
 
 {
   const axis = await trendChartAxis({
