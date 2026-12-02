@@ -137,16 +137,8 @@ check(
       ASSIST_COPY.factsEntryNone(1) ===
         "1号艇の全部の材料（今日は一番上・一番下の項目なし）",
   );
-  check(
-    "入口1行の項目: 今日の順位が付く（hit の材料は順位を持つ。当地勝率は記録のある5艇中5位）",
-    JSON.stringify(
-      e.keys.map((k) => {
-        const r = chipsNc.find((c) => c.key === k).rank;
-        return `${ASSIST_COPY.factNames[k]} ${ASSIST_COPY.factsEntryRank(r)}`;
-      }),
-    ) === JSON.stringify(["当地勝率 5艇中5位", "平均ST（直近30走） 6艇中1位"]),
-    JSON.stringify(e),
-  );
+  const names = e.keys.map((k) => `${ASSIST_COPY.factNames[k]} ${ASSIST_COPY.factsEntryRank(chipsNc.find((c) => c.key === k).rank)}`);
+  check("入口1行の項目: 今日の順位が付く（当地勝率は記録のある5艇中5位）", names.join("・") === "当地勝率 5艇中5位・平均ST（直近30走） 6艇中1位", names.join());
 }
 check(
   "図の良い方の札: 一番良い（bucket 1）だけ。1号艇は平均ST",
