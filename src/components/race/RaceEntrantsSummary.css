@@ -12,6 +12,8 @@
 
 .race-entrants__item {
   display: inline-flex;
+  /* 札・事実・「?」が付く選手は、欄の幅（320px）に収まらないときだけ次の行へ折る */
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
   min-width: 0;
@@ -46,4 +48,11 @@
 
 .race-entrants__grade {
   display: inline-flex;
+}
+
+/* 札の右の事実「前付け 241走中98走」。灰の小さい字で、1行に収める（折ると行の高さがずれる） */
+.race-entrants__inya-facts {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
 }
