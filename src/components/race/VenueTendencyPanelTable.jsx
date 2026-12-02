@@ -24,7 +24,8 @@ function pickTopTechniques(entry) {
   return list.filter((x) => x.count === list[0].count);
 }
 
-// 「まくり差し」は「まくり」と「差し」の間で折れるようにする（狭い列で語の途中で割れないため）
+// 「まくり差し」は「まくり」と「差し」の間で折れるようにする（狭い列で語の途中で割れないため）。同数の1位のセルでは使わない
+// （名前を1行ずつ並べるので、折れると別の技に読める）
 const breakable = (name) => name.replace("まくり差し", "まくり\u200b差し");
 
 const lowClass = (total) =>
@@ -50,7 +51,7 @@ function CategoryCell({ byBoat, boat }) {
       <span className={`vtp-main${tie ? " is-tie" : ""}`}>
         {tops.map((x, i) => (
           <span key={x.technique} className="vtp-name">
-            {breakable(translateTechnique(t, x.technique))}
+            {tie ? translateTechnique(t, x.technique) : breakable(translateTechnique(t, x.technique))}
             {tie && i < tops.length - 1 ? t("venueTendency.nameJoin") : ""}
           </span>
         ))}

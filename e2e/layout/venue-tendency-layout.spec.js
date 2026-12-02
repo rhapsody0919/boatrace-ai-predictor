@@ -68,8 +68,9 @@ test("レイアウト: 枠番別傾向の「N件中」と同数の1位は 320・
         ),
         // 「N件中」と名前が語の途中で折れていない（高さが1行の1.5倍以内）
         wrapped: [...document.querySelectorAll(".vtp-total, .vtp-name")].filter((e) => {
-          // 「まくり差し」は「まくり」「差し」の間（ZWSP）で折れてよい。それ以外の名前と「N件中」は1行
-          if (e.textContent.includes("\u200b")) return false;
+          // 同数の1位のセル（.is-tie）の名前と「N件中」は必ず1行。単独の1位の「まくり差し」だけは
+          // 「まくり」「差し」の間（ZWSP）で折れてよい
+          if (e.textContent.includes("\u200b") && !e.closest(".is-tie")) return false;
           const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3;
           return e.getBoundingClientRect().height > lh * 1.5;
         }).length,
