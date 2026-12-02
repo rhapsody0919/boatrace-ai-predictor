@@ -40,10 +40,11 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/grandPrixPhase.js` | グランプリの特集（/grandprix）の日数の帯と金額の書き方（BOA-1724）。日付は JST の暦の日（YYYY-MM-DD）で数える。 | grandPrixPhase, formatYenMan |
 | `src/pure/harville.js` | — | normalizeProbs, impliedProbsFromOdds, condSecond, condThird, exactaProb ほか6件 |
 | `src/pure/hitJudge.js` | 複勝的中判定（2着以内） | isPlaceHit, isShowHit |
+| `src/pure/homeDataGuide.js` | — | HOME_DATA_GUIDE |
 | `src/pure/inCautionMetrics.js` | /accuracy のイン崩れ注意度の実績で見せる2つの値（オーナー 2026-11-30）: 1号艇の1着率と3着外の率（4着以下。 | metricCount, metricRate, metricInterval, placeBreakdown, defaultTab ほか3件 |
 | `src/pure/indicatorBeforeRace.js` | 指標の定義: 大分類「直前（展示・気象・調整）」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は c… | BEFORE_RACE_INDICATORS |
 | `src/pure/indicatorLayout.js` | 画面の並べ方の保存（ADR-0108 決定2、docs/design/my-dashboard/spec.md §3）。 | layoutKey, parseLayout, serializeLayout, itemKey, normalizeLayout ほか6件 |
-| `src/pure/indicatorMotor.js` | 指標の定義: 大分類「機力（モーター・ボート）」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は c… | MOTOR_INDICATORS |
+| `src/pure/indicatorMotor.js` | 指標の定義: 大分類「機力（モーター・ボート）」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は c… | motorRateSource, allMotorOfficial, MOTOR_INDICATORS |
 | `src/pure/indicatorRacerPower.js` | 指標の定義: 大分類「選手の力」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は catalog.m… | RACER_POWER_INDICATORS |
 | `src/pure/indicatorRegistry.js` | 指標の登録簿（ADR-0108）。指標の定義の正はここに並ぶ定義だけ。 | bestOfIndicator, formatIndicatorParts, INDICATORS, ALIASES, getIndicator |
 | `src/pure/indicatorStart.js` | 指標の定義: 大分類「スタート」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は catalog.m… | START_INDICATORS |
@@ -183,6 +184,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/contentTopics/newFeatureSource.js` | ネタ供給モジュール: 新機能・既存機能の使い方紹介。 | getCandidates, recordLifehackUsage, id |
 | `scripts/lib/contentTopics/triviaSource.js` | ネタ供給モジュール: 豆知識。 | getCandidates, recordUsage, id |
 | `scripts/lib/contentTopics/venueCharacteristicSource.js` | ネタ供給モジュール: 会場特性。 | getCandidates, recordUsage, id |
+| `scripts/lib/courseBaselineFacts.js` | ST 考察と逃げシミュレーションの基準（st_course_baseline・nige_second_by_course）の元を、facts から数える関数で得… | readCourseBaselines, ST_BASELINE_FN, NIGE_BASELINE_FN |
 | `scripts/lib/courseEntryTendency.js` | 実進入コース（race_results.actual_course_1〜6、BOA-257）から選手の進入コース傾向を | actualCourseOf, isShiftedByAbsence, buildCourseEntryTendency, ACTUAL_COURSE_SELECT |
 | `scripts/lib/dailyReconcile.js` | 日次の照合（N29、完了の定義Cの独立した突合先）の、突合の純関数。DB・取得先に接続しない。 | parseKDay, normalizeCombination, comparePayoutColumns, comparePayoutTable, compareCourses ほか4件 |
 | `scripts/lib/dailyReconcileJob.js` | 日次の照合（N29、daily_reconcile）の共通ラッパ向けハンドラー（tasks.md T4b-21）。 | loadReconcileInputs, buildReconcileAlerts, updateHistory, runDailyReconcileJob, FINAL_ATTEMPT_MINUTES_OF_DAY ほか3件 |
@@ -308,6 +310,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/pointRankJobParts.js` | scrape-point-rank.js の純粋な部品（DB に触らない）。 | isTableExpected, judgeVenue, buildVenueGrades, buildVenueLastRaces, buildSeriesPointRows ほか10件 |
 | `scripts/lib/pointRankParser.js` | boatrace.jp 得点率一覧ページ（pointrank）の共通パーサー | parsePointRankTable, parseHayamiSeriesDay, parsePointRankAsOf, parseHayamiRaceNumber |
 | `scripts/lib/pointRankRun.js` | — | run |
+| `scripts/lib/popularityFinishDistributionJob.js` | 全国の「締切時の単勝の人気×枠番→着順」の数（popularity_finish_distribution、マイグレーション 220）を毎晩数え直す | jstDate, windowEndViolation, sumCells, buildRows, collectMonths ほか6件 |
 | `scripts/lib/prShape.js` | PR の差分の形の機械の検査（symlink・submodule・LFS・バイナリ・.gitattributes・上限超え）。純粋関数。 | mechanicalRejections, parseRawDiff, patchOf, isAllowedMedia, isHarmlessNoBody ほか2件 |
 | `scripts/lib/preRaceRows.js` | 出走表・直前情報の全項目の解析結果（scripts/lib/raceListParser.js・beforeInfoParser.js）から、DBへ書く行を作る | formatJstHm, buildRaceEntryRows, buildRaceConditionRow, buildExhibitionRows, planDeadlineUpdates |
 | `scripts/lib/preRaceSchema.js` | 出走表・直前情報の新しい列（マイグレーション081・082）が、接続先のDBに適用済みかの判定 | PRE_RACE_SCHEMA_TARGETS, detectPreRaceSchema, clearPreRaceSchemaCache, PRE_RACE_OPTIONAL_COLUMN_GROUPS |
@@ -368,7 +371,8 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/racerCareerCore.js` | — | mergeCareerResult, staleRowsOf, chunk, writeCareerRows, runKbEra ほか4件 |
 | `scripts/lib/racerCareerDb.js` | 選手ページの集計の表（racerCareerJob.js）の DB の読み（判定の材料・計算の RPC・今ある行・kb の指紋）と、計算の記録の書き込み。 | loadJudgeInputs, computeCounts, fetchExistingKeys, writeMeta, kbFingerprint ほか4件 |
 | `scripts/lib/racerCareerJob.js` | — | runMainEra, runRacerCareerMainJob |
-| `scripts/lib/racerCareerSeries.js` | 選手ページの集計の表の判定の材料のうち、特別な節（同じ開催日に2つの格が混ざる節・公式が別の格で数えた節）の | finalStagesOf, specialSeriesGroups, splitByRacerLinks, gradeOverridesOf, halfMonthRanges ほか5件 |
+| `scripts/lib/racerCareerSeries.js` | 選手ページの集計の表の判定の材料のうち、特別な節（同じ開催日に2つの格が混ざる節・公式が別の格で数えた節）の | finalStagesOf, specialSeriesGroups, splitByRacerLinks, gradeOverridesOf, halfMonthRanges ほか6件 |
+| `scripts/lib/racerCareerSplit.js` | kb 層の計算（RPC compute_racer_career_counts）が打ち切りで落ちた期間を、半分に割って数え直す。 | isTimeoutError, computeSplittingOnTimeout |
 | `scripts/lib/racerNews/dedup.js` | — | isAlreadyProcessed |
 | `scripts/lib/racerNews/officialGradeAnnouncements.js` | — | collectGradeAnnouncementNews |
 | `scripts/lib/racerNews/pendingReview.js` | — | listPending, listAll, hasItemForSourceUrl, addPendingItem, updateStatus ほか3件 |
@@ -738,4 +742,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 696 ファイル / export 3721 件。
+対象 700 ファイル / export 3741 件。

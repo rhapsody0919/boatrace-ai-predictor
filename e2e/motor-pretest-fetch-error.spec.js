@@ -19,7 +19,7 @@ const RACE = "/race/2026-09-21-05-12";
 
 const openMotorTab = async (page) => {
   await page.goto(RACE);
-  await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
 };
 
 test("前検タイムの取得が失敗したら取得失敗を出し、リロード後は前検の列が出る（失敗をキャッシュしない）", async ({
@@ -67,7 +67,7 @@ test("前検タイムの取得が失敗したら取得失敗を出し、リロ�
   // リロード: 失敗が「前検なし」としてキャッシュされていれば、取り直しは起きず列も出ない
   failing = false;
   await page.reload();
-  await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
   const table = page.locator(".motor-ranking-table").first();
   await expect(table).toBeVisible({ timeout: 30000 });
   await expect(table.locator("thead")).toContainText("前検");

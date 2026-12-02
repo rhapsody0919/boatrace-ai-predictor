@@ -21,16 +21,19 @@ export function assertFactsCoverWindow({ racesCount, factsCount, since }) {
 }
 
 /**
- * 窓（race_date >= since）の races と race_facts の件数を数えてそろえる。管理者の鍵の client で呼ぶ（RLS に当たらない）
+ * 窓（race_date >= since、until があれば race_date <= until）の races と race_facts の件数を数えてそろえる。管理者の鍵の client で呼ぶ（RLS に当たらない）
+ * until は facts の Cron が組み立てる最後の日（当日）。前日の夜に翌日の出走表が races に入る時間帯は、上の線が無いと止まり続ける
  * @param {import("@supabase/supabase-js").SupabaseClient} client
  * @param {string} since YYYY-MM-DD
+ * @param {string} [until] YYYY-MM-DD（含む）
  */
-export async function checkFactsCoverWindow(client, since) {
+export async function checkFactsCoverWindow(client, since, until) {
   const countOf = async (table) => {
-    const { count, error } = await client
+    const q = client
       .from(table)
       .select("race_id", { count: "exact", head: true })
       .gte("race_date", since);
+    const { count, error } = await (until ? q.lte("race_date", until) : q);
     if (error) throw new Error(`${table} の件数: ${error.message}`);
     return count;
   };
@@ -47,13 +50,15 @@ export async function checkFactsCoverWindow(client, since) {
  * checkFactsCoverWindow では捕まらない（data-accuracy-verifier、2026-12-01）
  * @param {import("@supabase/supabase-js").SupabaseClient} client
  * @param {string} since YYYY-MM-DD
+ * @param {string} [until] YYYY-MM-DD（含む。race_id の頭の日で切る）
  */
-export async function checkRunFactsCoverWindow(client, since) {
+export async function checkRunFactsCoverWindow(client, since, until) {
   const countOf = async (table) => {
-    const { count, error } = await client
+    const q = client
       .from(table)
       .select("race_id", { count: "exact", head: true })
       .gte("race_id", since);
+    const { count, error } = await (until ? q.lt("race_id", `${until}-99`) : q);
     if (error) throw new Error(`${table} の件数: ${error.message}`);
     return count;
   };

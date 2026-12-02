@@ -1,6 +1,7 @@
 // 選手ページの PC の並び、前半（src/pages/RacerProfile.css の「PC（1200px 以上）の並び、前半」）。
 // 1200px 以上: 今日の出走｜成績の要約（高さをそろえる）、プロフィール｜前付けの傾向、進入コース別の棒｜表（行をそろえる）。
 // 1199px 以下は今の縦並びのまま
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
 const box = (page, selector) =>
@@ -37,7 +38,10 @@ async function openRacer(page) {
 
 test.describe("レイアウト: 選手ページの PC の並び（前半）", () => {
   test("1200px 以上は2列で、左右の上端と行がそろい、横にはみ出さない", async ({ page }) => {
-    test.skip(page.viewportSize().width < 1200, "1200px 以上だけの並び");
+    test.skip(
+      page.viewportSize().width < 1200,
+      viewportSkipReason("1200px 以上だけの並び"),
+    );
     await openRacer(page);
 
     // 今日の出走（録画の時刻に出走があるときだけ）と要約は横に並び、上端と下端がそろう
@@ -79,7 +83,10 @@ test.describe("レイアウト: 選手ページの PC の並び（前半）", ()
   });
 
   test("1199px 以下は今の縦並び（プロフィールが要約の下、コース別の表が棒の下）", async ({ page }) => {
-    test.skip(page.viewportSize().width >= 1200, "1199px 以下だけ");
+    test.skip(
+      page.viewportSize().width >= 1200,
+      viewportSkipReason("1199px 以下だけ"),
+    );
     await openRacer(page);
     const summary = await box(page, ".racer-summary");
     const profile = await box(page, ".racer-profile-card");

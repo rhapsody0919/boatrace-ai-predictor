@@ -99,7 +99,7 @@ Node 側  api → api/_lib → scripts/lib → scripts/lib/pure → src/pure
 ## PR の決まり
 
 - コミットは `<type>: <日本語の説明>`。type は `feat`・`fix`・`content`・`refactor`・`docs`・`chore`。Claude の署名（`Co-Authored-By: Claude`）は付いてよい
-- 変更には再現の試験か検査を付け、CI が呼ぶ場所に置く: 画面の動きは `e2e/`、レイアウトは `e2e/layout/<面>-layout.spec.js`（共通は `e2e/layout/helpers.js`。件数で変わる並びは件数を差し替えて）、パーサー・集計・スクリプトは `scripts/maintenance/verify-*.js`（頭の注釈の1行目に何を守るかを書く。無いと `verify:ci` が落ちる）。`scripts/tests/` 等 CI が呼ばない所に置かない
+- 変更には再現の試験か検査を付け、CI が呼ぶ場所に置く: 画面の動きは `e2e/`、レイアウトは `e2e/layout/<面>-layout.spec.js`（共通は `e2e/layout/helpers.js`。件数で変わる並びは件数を差し替えて）、パーサー・集計・スクリプトは `scripts/maintenance/verify-*.js`（頭の注釈の1行目に何を守るかを書く。無いと `verify:ci` が落ちる。製品のソースを fs で読んで文字を照らす形にせず、見たい振る舞いの関数だけを import して呼ぶ。guard-weakening が止める、12/2 に5回）。`scripts/tests/` 等 CI が呼ばない所に置かない
 - マイグレーション・ADR の番号は予約しない。PR を作るときに `origin/master` の最大＋1
 - 新しいページ・分析タブ・主要な機能には `docs/design/{slug}/content-index.json`（対象外なら `not_applicable: true`）
 - 必須の check は `verify`（`npm run verify` と本番の build）・`ml-tests`・`e2e`。落ちたら直して push する

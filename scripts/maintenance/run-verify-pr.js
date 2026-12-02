@@ -7,6 +7,7 @@
  * 赤になった verify は CI で 1.6 秒以下。全件（ci 395本・CI で計約730秒）は手元で重いので、CI で遅い物
  * （verify-pr-skip.json、CI の実測で2秒を越えた物）を除いた残りを回す。除いた物は CI が回す。
  * verify-no-undef は遅いが赤の最大の型なので除かない。
+ * 除く一覧の物でも、差分がその verify の import の閉包に触れる・差分のファイル名が本文に出るなら手元で回す（verifyPrPick.js、2026-12-02）。
  *
  * master の赤: 赤になった verify は origin/master の作業ツリーで同じ版を回し、master でも赤なら警告にして通す
  * （差分の誤りでない赤で全ての push を止めないため）。
@@ -25,6 +26,7 @@
  */
 import { promises as fs, existsSync, mkdtempSync, readdirSync, readFileSync as readTextSync, rmSync, symlinkSync } from "node:fs";
 import { withDefaultEntries } from "../lib/verifyRegistryDefaults.js";
+import { touchedSkipped } from "./verifyPrPick.js";
 import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -64,7 +66,7 @@ function pickEntries(registry, skip) {
   const stale = [...skipNames].filter((s) => !names.has(s));
   return {
     run: ci.filter((e) => !skipNames.has(e.script)),
-    skipped: [...skipNames].filter((s) => names.has(s)).length,
+    skippedEntries: ci.filter((e) => skipNames.has(e.script)),
     stale,
   };
 }
@@ -173,7 +175,23 @@ const started = Date.now();
 // 台帳に行の無い verify は既定で ci（run-verify-registry.js と同じ、scripts/lib/verifyRegistryDefaults.js）
 const registry = withDefaultEntriesOf(await readJson(path.join(HERE, "verify-registry.json")));
 const skip = await readJson(path.join(HERE, "verify-pr-skip.json"));
-const { run, skipped, stale } = pickEntries(registry, skip);
+const picked = pickEntries(registry, skip);
+const { stale } = picked;
+// 除く一覧でも、差分（base との merge-base から作業ツリーまで・未追跡を含む）に関わる物は手元で回す（verifyPrPick.js）
+const changedFiles = (() => {
+  const mb = git(["merge-base", base, "HEAD"]);
+  if (mb.status !== 0) return null;
+  const diff = git(["diff", "--name-only", mb.stdout.trim()]);
+  const untracked = git(["ls-files", "--others", "--exclude-standard"]);
+  if (diff.status !== 0 || untracked.status !== 0) return null;
+  return `${diff.stdout}\n${untracked.stdout}`.split("\n").filter(Boolean);
+})();
+if (!changedFiles) console.log(`WARN: ${base} との差分が取れない。除く一覧の verify は手元で回さない（CI が回す）`);
+const touched = touchedSkipped(picked.skippedEntries.map((e) => e.script), changedFiles ?? [], { root: ROOT });
+const touchedNames = new Set(touched.map((t) => t.script));
+const run = [...picked.run, ...picked.skippedEntries.filter((e) => touchedNames.has(e.script))];
+const skipped = picked.skippedEntries.length - touched.length;
+for (const t of touched) console.log(`除く一覧だが差分に関わるので回す: ${t.script}（${t.why}）`);
 for (const s of stale) console.log(`WARN: verify-pr-skip.json の ${s} が registry の ci 層に無い（一覧から消す）`);
 if (args.includes("--list")) {
   console.log(`回す ${run.length}本 / 除く ${skipped}本（CI が回す）`);

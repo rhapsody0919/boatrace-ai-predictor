@@ -144,7 +144,8 @@ boatAI 多言語化における対訳の基準表。翻訳キー追加時はこ�
 | 人気 | Popularity | 人氣 | 인기 | 払戻金に対する投票人気順位（オッズ順位）。公式ページに用例なし、一般的な意味で使用 |
 | 的中 | Hit | 命中 | 적중 | |
 | 配当 | Payout | 派彩 | 배당금 | |
-| 買い目 | Betting picks | 投注組合 | 추천 조합 | |
+| 買い目 | Betting picks | 投注組合 | 추천 조합 | 券を買う艇の組み合わせ。ko の「추천」は「おすすめ」と読めるので、AI用にコピーの質問（`aiCopy.promptBets`・`aiCopy.promptSelectorBets`。AI に推奨させず、使う人が自分で決める材料を並べさせる文）では「조합」だけを使う。公式表記は未確認 |
+| 軸（軸艇） | Anchor boat | 軸心艇 | 축 | 買い目の中心に置く艇。AI用にコピーの「軸の相談」（`aiCopy.promptAxis`・`aiCopy.promptSelectorAxis`）で使う。公式表記は未確認（en・ko・zh-TW とも一般的な言い方で当てた。2026-12-02、G1 AI用にコピー 2/5） |
 | 1マーク | First mark (1st turn) | 第一轉彎標 | 1턴 마크 | |
 | 展開予測 | Turn prediction | 轉彎預測 | 전개 예측 | どのコース（艇）がどの決まり手で1着になるかの予測。決まり手は主に1マークの攻防で決まる。「1マークで先頭」とは書かない（モデルの確率も的中の判定も1着が対象。BOA-710） |
 | 本命（予想の1着候補） | Top pick | 首選 | 본명 | レース詳細のSNSシェア文面（`panel.sharePrediction`）。ko の「본명」は既存の `volatilityOutcomeSolid`（본명 승리）に合わせた |

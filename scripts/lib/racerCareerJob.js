@@ -1,5 +1,5 @@
 
-import { addDays } from "./racerCareerSeries.js";
+import { addDays, halfMonthRanges } from "./racerCareerSeries.js";
 import {
   computeCounts,
   kbFingerprint,
@@ -58,11 +58,14 @@ export async function runMainEra({
   const startedAt = new Date().toISOString();
   const to = addDays(today, 1);
   const activeFrom = all ? MAIN_TABLES_START : addDays(today, -activeDays);
+  // --all は出走表の全期間から選手を集めるので半月ごとに分けて読む（1回だと statement timeout、2026-12-02）
   const inputs = await loadJudgeInputs({
     client,
     era: "main",
-    ranges: [{ from: MAIN_TABLES_START, to }],
+    ranges: all ? halfMonthRanges(MAIN_TABLES_START, today) : [{ from: MAIN_TABLES_START, to }],
     activeFrom,
+    activeFromRangeStart: all,
+    log,
   });
   const racerIds = inputs.activeRacerIds;
   log(

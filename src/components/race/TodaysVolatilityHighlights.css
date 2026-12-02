@@ -171,3 +171,13 @@
 .volatility-highlights__today-link + .volatility-highlights__accuracy-link {
   margin-top: 0;
 }
+
+/* 列の見出しの下の「締切前の崩れやすい N レース中」（何件のうちの上位かを出す。取りまとめの判断 2026-12-02）。
+   見出しの横に置くと、768px で左の列だけ2行目に落ちて左右の1件目がずれた（ファン評価）ので、いつも見出しの下の行に置く */
+.volatility-highlights__pool-count {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
