@@ -57,7 +57,7 @@ function VenueTendencyPanel({ venueCode, raceId }) {
           <span className="vtp-chevron">{expanded ? "▼" : "▶"}</span>
           <h3 className="vtp-title">📍 {t("venueTendency.title")}</h3>
         </button>
-        <TermHintButton termKey="venueTendency" />
+        <TermHintButton termKey="venueTendencyBase" />
       </div>
 
       {expanded && (

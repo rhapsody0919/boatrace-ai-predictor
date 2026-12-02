@@ -2923,7 +2923,11 @@
     "rowLosingShort": "Losing",
     "rowExhibitionTopShort": "Ex. → win",
     "nigeLinkShort": "Nige →",
-    "sampleCount": "{{n}} races"
+    "sampleCount": "{{n}} races",
+    "sampleTotal": "of {{n}}",
+    "sampleCountEach": "{{n}} each",
+    "rateEach": "{{n}}% each",
+    "nameJoin": " /"
   },
   "aiCopy": {
     "bannerLabel": "Copy for AI",
@@ -4178,6 +4182,7 @@
     "turnPrediction": "AI prediction of which boat is likely to win, and with which winning technique (Nige = escape, Sashi = inside pass, Makuri = outside sweep…), shown as the top patterns with probabilities. The technique is mostly decided at the first mark (1st turn)",
     "inKuzureIndex": "How likely Boat 1 (the inside course) is to lose, on a 0–100 scale compared with races at the same venue over the past 90 days (0 = most solid, 100 = most likely to be upset)",
     "venueTendency": "Past tendencies at this venue by boat number (course), such as winning techniques and win rates",
+    "venueTendencyBase": "Past tendencies at this venue by boat number (course), such as winning techniques and win rates. \"of N\" is the base (for winning technique, the races this lane won; for losing technique, the races this lane lost; for top start and exhibition conversion, the boats that ran or that were fastest in the exhibition), and the count below is the top technique's own count. Techniques tied for first are all listed. Values whose base is under 30 are shown in grey (they swing easily by chance)",
     "venueTendencyTechnique": "The winning techniques (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.) this boat number has used when it won",
     "venueTendencyTopStart": "How often this boat number made the fastest start (top start)",
     "venueTendencyLosing": "When this boat number lost, which of the opponent's winning techniques it most often lost to",
