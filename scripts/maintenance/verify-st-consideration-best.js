@@ -4,7 +4,7 @@
  * 描いたカードの DOM で見る（DB・ネット不要）。オーナーのまとめC の承認（2026-12-02）。
  * 色を見る試験は verify-race-detail-boa711.js（全部灰）と e2e/smoke/race-detail-course-1.spec.js。ここは金の札の付く・付かない条件（差が1.0超・⚠なし・偶然の幅の外）と「?」の中身。
  */
-import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
@@ -131,7 +131,7 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
 }
 {
   // 差の語の鍵は4言語そろい（ja は高・低・多・少、ほかは符号のまま）
-  const loc = (l) => JSON.parse(readFileSync(new URL(`../../src/locales/${l}/common.json`, import.meta.url), "utf8")).stConsideration;
+  const loc = (l) => createRequire(import.meta.url)(`../../src/locales/${l}/common.json`).stConsideration;
   check("差の語の鍵（diff*・diffAria*）が4言語にあり、ja 以外の差は符号のまま（オーナー決定 12/2 案A）",
     ["ja", "en", "ko", "zh-TW"].every((l) => ["High", "Low", "More", "Less"].every((w) => loc(l)[`diff${w}`] && loc(l)[`diffAria${w}`])) &&
       ["en", "ko", "zh-TW"].every((l) => /^\+\{\{n\}\}$/.test(loc(l).diffHigh) && /^−\{\{n\}\}$/.test(loc(l).diffLow)) &&
