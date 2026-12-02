@@ -69,7 +69,7 @@ function PredictionPanel({
   // バナー/インライン両方のAiCopyButtonで選択状態とトースト表示を共有する
   // （別々に持つと選択がずれる・トーストが同じ座標に重複表示されるため）
   const [aiCopyPromptType, setAiCopyPromptType] = useState(
-    AI_COPY_PROMPT_TYPES.WIN,
+    AI_COPY_PROMPT_TYPES.AXIS,
   );
   // 結果タブ表示中はDataRaceTable/VenueTendencyPanel/分析ツールアコーディオン群
   // （いずれもレース前の予想材料）を隠す（BOA-305〜312フィードバック#7）。

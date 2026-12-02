@@ -26,7 +26,8 @@ function checkHeadAndNotes(lang, { RACE_ID, row, ROWS, build, check }) {
     last.includes(dict.nav.logoText) && last.endsWith(url),
     last,
   );
-  check(`[${lang}] 出典は1回だけ`, text.split(dict.nav.logoText).length === 2);
+  // ブランド名の数ではなく出典の URL の数で見る（質問の書き出しに「龍神レーダーの集計」が入るため）
+  check(`[${lang}] 出典の URL は1回だけ`, text.split(url).length === 2);
 
   // 前提の行が見出しの直後にある
   check(`[${lang}] 1行目が見出し`, lines[0].startsWith("## "), lines[0]);
@@ -127,7 +128,7 @@ function checkOrderAndWording(lang, { lookup, row, build, check }, { dict, a, te
     tableEnd < notesAt && notesAt < turnAt,
     `${tableEnd} ${notesAt} ${turnAt}`,
   );
-  check(`[${lang}] 単勝でも展開予測が入る`, turnAt > 0);
+  check(`[${lang}] 軸の相談でも展開予測が入る`, turnAt > 0);
 
   // 訳し漏れ
   check(
@@ -176,16 +177,12 @@ function checkOrderAndWording(lang, { lookup, row, build, check }, { dict, a, te
   );
 
   // 追加した文言に「競艇」が無い
+  // 質問の型の名・質問の文（書き出し・依頼・断り）・質問の例は、鍵の名の頭（prompt・followUp）で全部拾う
   const added = [
     ...Object.values(a.note),
-    a.followUp1,
-    a.followUp2,
-    a.followUp3,
-    a.followUpHeading,
-    a.promptTurn,
-    a.promptDataOnly,
-    a.promptSelectorTurn,
-    a.promptSelectorDataOnly,
+    ...Object.entries(a)
+      .filter(([k]) => /^(prompt|followUp)/.test(k))
+      .map(([, v]) => v),
     a.premiseExhibitionUnpublished,
     a.sourceLine,
     a.previewToggleLabel,
