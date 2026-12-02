@@ -26,7 +26,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
-import { exceedsChanceBand } from "../../pure/chanceBand.js";
+import { judgeRateVsBaseline } from "../../pure/compareBaseline.js";
 import { computeStConsideration } from "../../utils/stConsideration";
 import {
   METRIC_DIRECTION,
@@ -107,7 +107,7 @@ function stableDiffOf({ stats, cell }) {
  * 生の値ではなく派生の差の最良で、bestLegend（6艇の生の最良）とは意味が違う。
  * 一番良い差が BEST_DIFF_MIN 以下なら付けない。一番良いのが走数の少ない⚠の艇なら
  * その艇には付けない（bestLegend と同じ。2番手には繰り上げない）。
- * さらに、その艇の安定率が平均と比べて偶然の幅（二項の95%）を超えないなら付けない（色は偶然の幅を超えた所だけ。
+ * さらに、その艇の安定率が平均より、走数から見て偶然のぶれを超えて高くないなら付けない（judgeRateVsBaseline）（色は偶然の幅を超えた所だけ。
  * 7〜10走の艇はぶれで大きな差が出る）。幅は艇ごとの走数で見る。超えない日は金なし
  */
 function bestStableBoats(columns) {
@@ -116,11 +116,13 @@ function bestStableBoats(columns) {
       number: c.player.number,
       diff: stableDiffOf(c),
       small: isSmallSample(c.stats),
-      beyondChance: exceedsChanceBand(
-        round1(c.stats?.stableRate ?? null),
-        round1(c.cell?.stable_rate),
-        c.stats?.n ?? 0,
-      ),
+      // 平均より偶然のぶれを超えて高いか（期待の件数が10未満なら正確な二項。既存の判定 judgeRateVsBaseline）
+      beyondChance:
+        judgeRateVsBaseline({
+          rate: round1(c.stats?.stableRate ?? null),
+          baseline: round1(c.cell?.stable_rate),
+          n: c.stats?.n ?? 0,
+        })?.dir === "high",
     }))
     .filter((e) => e.diff !== null);
   if (entries.length === 0) return new Set();

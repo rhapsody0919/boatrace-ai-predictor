@@ -86,22 +86,30 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   await view.unmount();
 }
 {
-  // 偶然の幅（二項の95%）: 平均 65% で 7走中6走（85.7%・差 +20.7）は幅 ±35.3 の内で、一番良くても金は付けない
+  // 偶然のぶれ（judgeRateVsBaseline）: 平均 65% で 7走中6走（85.7%・差 +20.7）はぶれの内で、一番良くても金は付けない
   const view = await draw([{ n: 7, stable: 6 }, { n: 40, stable: 26 }], 65);
-  check("7走で差 +20.7 でも偶然の幅の内なら金は付かない（その日は金なし）", golds(view).length === 0, JSON.stringify(golds(view)));
+  check("7走で差 +20.7 でも偶然のぶれの内なら金は付かない（その日は金なし）", golds(view).length === 0, JSON.stringify(golds(view)));
   await view.unmount();
+}
+{
+  // 満点に近い少ない走数: 7走中7走（100%）・平均 62.3、8走中8走・平均 65 は、正規近似だと幅を超えるが、正確な二項ではぶれの内。金は付かない
+  for (const [n, base] of [[7, 62.3], [8, 65]]) {
+    const view = await draw([{ n, stable: n }, { n: 40, stable: 20 }], base);
+    check(`${n}走中${n}走・平均 ${base} は偶然のぶれの内で金は付かない（正確な二項）`, golds(view).length === 0, JSON.stringify(golds(view)));
+    await view.unmount();
+  }
 }
 {
   // 42走中28走（66.7%・平均 50% との差 +16.7）は幅 ±15.1 を超える
   const view = await draw([{ n: 42, stable: 28 }, { n: 40, stable: 20 }]);
   const g = golds(view);
-  check("42走で差 +16.7 は偶然の幅（±15.1）を超えるので金が付く", g.length === 1 && g[0].text === "+16.7" && g[0].col === 1, JSON.stringify(g));
+  check("42走で差 +16.7 は偶然のぶれ（z 値 1.96）を超えるので金が付く", g.length === 1 && g[0].text === "+16.7" && g[0].col === 1, JSON.stringify(g));
   await view.unmount();
 }
 {
   // 42走中27走（64.3%・差 +14.3）は幅 ±15.1 の内。平均との差が1.0を超えていても付けない
   const view = await draw([{ n: 42, stable: 27 }, { n: 40, stable: 20 }]);
-  check("42走で差 +14.3 は偶然の幅の内なので金は付かない", golds(view).length === 0, JSON.stringify(golds(view)));
+  check("42走で差 +14.3 は偶然のぶれの内なので金は付かない", golds(view).length === 0, JSON.stringify(golds(view)));
   await view.unmount();
 }
 {
@@ -124,7 +132,7 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   await view.act(() => button.click());
   const pop = view.document.querySelector(".term-hint__popover")?.textContent ?? "";
   check("「?」の頭に集計期間（比べる平均の日付と、選手の値はレースより前の走）", /集計期間.*2025-12-02〜2026-11-30.*このレースより前の走/.test(pop), pop);
-  check("「?」に金の枠の条件（偶然の幅を超えたときだけ）と bestLegend との違いを書く", pop.includes("一番良い艇の、差の値だけ") && pop.includes("平均との差が偶然の幅を超えたときだけ") && pop.includes("意味が違い") && pop.includes("抜出は1着の率に差が出ない"), pop);
+  check("「?」に金の枠の条件（偶然のぶれを超えるときだけ）と bestLegend との違いを書く", pop.includes("一番良い艇の、差の値だけ") && pop.includes("走数から見て偶然のぶれを超えるときだけ") && pop.includes("意味が違い") && pop.includes("抜出は1着の率に差が出ない"), pop);
   check("「?」は金の説明を頭（集計期間のすぐ下）に置き、コースの断りはその後ろ。「当社」でなく「当サービスの独自集計」", pop.indexOf("金の枠は") >= 0 && pop.indexOf("金の枠は") < pop.indexOf("コースは枠なり進入") && !pop.includes("当社") && pop.includes("当サービスの独自集計"), pop);
   check("「数える」を使わない（全画面で使わない決まり）", !/数え/.test(pop) && !/数え/.test(ja.termHints.stStable + ja.termHints.stBreakout + ja.termHints.stLate + ja.termHints.flyingCount));
   // 訳の全体を見る（ST考察・出遅れ・F の「?」に旧の言い方が戻らない）
