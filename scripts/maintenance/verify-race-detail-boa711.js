@@ -103,8 +103,8 @@ check(
   const words = ["枠なり進入の想定", "出遅率は安定率と同じ情報", "抜出は1着の率に差が出ない", "意味が違い", "平均との差の最良", "良し悪しの色は付けません"];
   check("ST考察の「?」の文: 枠なり進入の想定・出遅率は安定率と同じ情報・抜出は1着の率に差が出ない・他の表の金の枠とは意味が違う・平均との差の最良", words.every((w) => hint.includes(w)));
   const c = st.stConsideration;
-  check("ST考察の上の行は「下段は同じコース・同じ級別の平均との差」の1行で、期間の行は「選手の値は、このレースより前の走」と日付を含む",
-    c.subtitleDiff === "下段は同じコース・同じ級別の平均との差" && c.periodLine.includes("選手の値は、このレースより前の走") && c.periodLine.includes("{{start}}〜{{end}}"));
+  check("ST考察の上の行は「値の下の±は、同じコース・同じ級別の平均との差」の1行で、期間の行は「選手の値は、このレースより前の走」と日付を含む",
+    c.subtitleDiff === "値の下の±は、同じコース・同じ級別の平均との差" && c.periodLine.includes("選手の値は、このレースより前の走") && c.periodLine.includes("{{start}}〜{{end}}"));
   const hints = [st.termHints.stStable, st.termHints.stBreakout, st.termHints.stLate, st.termHints.flyingCount];
   check("ST考察に関わる訳に「数えます」「数えていません」を使わない（安定率・抜出・出遅率・F）", hints.every((t) => t.includes("除いています") && !t.includes("数えていません") && !t.includes("数えます")));
 }
