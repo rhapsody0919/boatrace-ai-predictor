@@ -4167,6 +4167,7 @@
     "motorGenTrendRate1": "The official race card has no 1st-place rate, so this site works it out from this motor's finishes since its replacement. Races with a result are included (disqualifications in, absences out). Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
     "motorGenTrendExhibitionDiff": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders.",
     "motorGenTrendRate2": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
+    "motorGenTrendRate3": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
     "motorGenTrendExhibitionDiff2": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders. The horizontal axis is days since the motor swap, the same for all six. Tap a boat below to draw it in bold.",
     "motorGenNow": "{{clipped}} {{rowClick}} {{best}}",
     "form": "+ means the national win rate has gone up; − means it has gone down",
@@ -4318,6 +4319,10 @@
     "motor": {
       "title": "What is Motor top-2 rate?",
       "text": "The share of races run with this motor that finished in 1st or 2nd"
+    },
+    "motor3": {
+      "title": "What is Motor top-3 rate?",
+      "text": "The share of races run with this motor that finished in the top 3"
     },
     "basicInfoOfficial": {
       "title": "What is \"Official\"?",

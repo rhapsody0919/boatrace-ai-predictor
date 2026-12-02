@@ -56,7 +56,7 @@ export function MotorViewHead({ view, setView, metric, nowHint = null }) {
       {view === "trend" && (
         <TermHintButton
           // 横の軸・押し方・太線の説明も「?」の中（推移の図の共通の形、取りまとめ 12/01・オーナー「この形で入れる」）
-          termKey={isExDiff(metric) ? "motorGenTrendExhibitionDiff2" : isOwn(metric) ? "motorGenTrendRate1" : "motorGenTrendRate2"}
+          termKey={isExDiff(metric) ? "motorGenTrendExhibitionDiff2" : isOwn(metric) ? "motorGenTrendRate1" : metric === "top3Rate" ? "motorGenTrendRate3" : "motorGenTrendRate2"}
           values={{ n: MOTOR_RATE_MIN_RUNS, metric: t(`analysis.motor.genTrend.metric.${metric}`) }}
           period={t(isExDiff(metric) ? "analysis.motor.genTrend.periodExhibitionDiff" : isOwn(metric) ? "analysis.motor.genTrend.periodRate1" : "analysis.motor.genTrend.periodRate", {
             metric: t(`analysis.motor.genTrend.metric.${metric}`),
