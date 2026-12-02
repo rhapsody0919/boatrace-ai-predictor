@@ -27,6 +27,12 @@
   color: var(--text-secondary);
 }
 
+.rsc-window {
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
 .rsc-loading {
   margin: var(--spacing-2) 0;
   font-size: var(--font-size-sm);
@@ -118,20 +124,20 @@
   font-weight: var(--font-weight-normal);
 }
 
-/* 差は全部灰。良し悪しの色は付けない（束12、オーナー承認 2026-12-02）。
-   金は安定率の差が6艇で一番良い艇の「差の値だけ」を小さな札で囲む（.ind-best の枠・塗り・太字に、
-   セル全体を囲まないための inline-block と左右の余白を足す） */
+/* 差の色。安定率・抜出は高いほど良い、出遅率は低いほど良いので
+   コンポーネント側で向きを判定してから is-better / is-worse を付ける */
 .rsc-diff {
   display: block;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
 
-.rsc-diff.rsc-diff-best {
-  display: inline-block;
-  padding: 0 5px;
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
+.rsc-diff.is-better {
+  color: var(--color-success-text);
+}
+
+.rsc-diff.is-worse {
+  color: var(--color-error-text);
 }
 
 .rsc-note-small {
@@ -156,6 +162,13 @@
 
 .rsc-runs.is-small-sample {
   color: var(--color-warning-text);
+}
+
+.rsc-caveat {
+  margin: var(--spacing-2) 0 0;
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
 @media (max-width: 480px) {

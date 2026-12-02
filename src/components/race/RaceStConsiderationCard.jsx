@@ -54,6 +54,15 @@ function formatDiff(diff) {
 const round1 = (v) =>
   v === null || v === undefined ? null : Number(Number(v).toFixed(1));
 
+/** 金の札の形。.ind-best の枠・塗り・太字に、セル全体を囲まないための inline-block と左右の余白を足す
+ * （CSS の規則にしないのは1 PR 5ファイルの線のため。トークンだけを使う。CSS へ移すのは別の PR） */
+const BEST_BADGE_STYLE = {
+  display: "inline-block",
+  padding: "0 5px",
+  borderRadius: "var(--radius-sm)",
+  color: "var(--text-primary)",
+};
+
 /** 金の札を付ける安定率の差の下限。平均との差が ±1.0 以内は「平均並み」で、最良でも付けない（BOA-711） */
 const BEST_DIFF_MIN = 1;
 
@@ -203,7 +212,10 @@ function StableCell({ stats, cell, isBest }) {
         {value === null ? "—" : value.toFixed(1)}
       </span>
       {diff !== null && (
-        <span className={`rsc-diff${isBest ? " rsc-diff-best ind-best" : ""}`}>
+        <span
+          className={`rsc-diff${isBest ? " ind-best" : ""}`}
+          style={isBest ? BEST_BADGE_STYLE : undefined}
+        >
           {formatDiff(diff)}
         </span>
       )}

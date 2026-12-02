@@ -95,6 +95,9 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   check("「?」の頭に集計期間（比べる平均の日付と、選手の値はレースより前の走）", /集計期間.*2025-12-02〜2026-11-30.*このレースより前の走/.test(pop), pop);
   check("「?」に金の枠の条件と bestLegend との違いを書く", pop.includes("一番良い艇の、差の値だけ") && pop.includes("意味が違い") && pop.includes("抜出は1着の率に差が出ない"), pop);
   check("「数える」を使わない（全画面で使わない決まり）", !/数え/.test(pop) && !/数え/.test(ja.termHints.stStable + ja.termHints.stBreakout + ja.termHints.stLate + ja.termHints.flyingCount));
+  // 訳の全体を見る（ST考察・出遅れ・F の「?」に旧の言い方が戻らない）
+  const RETIRED = ["フライングの走は数えていません", "安定率・出遅率はFの走を除いて数えます", "とも別に数えます"];
+  check("旧の「数えていません」「数えます」が訳のどこにも残らない", RETIRED.every((w) => !JSON.stringify(ja).includes(w)));
   await view.unmount();
 }
 
