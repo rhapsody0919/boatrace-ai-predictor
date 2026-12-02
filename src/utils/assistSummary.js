@@ -80,8 +80,7 @@ export const factsScopeLabel = (scope, venue, boat = null, cls = null) =>
  * 順位に、出走艇の数（racing）を添える。欠場の艇は classes が null になる（欠場の日の実データは未検証）。
  * 順位の艇の数（of）が racing より少ないのは、当地の記録の無い艇などがいるとき（「記録のある5艇中」と書く。BOA-802）
  */
-export const rankWithRacing = (r, today) =>
-  r && { ...r, racing: today?.classes?.filter(Boolean).length || 6 };
+export const rankWithRacing = (r, today) => r && { ...r, racing: today?.classes?.filter(Boolean).length || 6 };
 
 /**
  * 差がつく材料の行。today の6艇の値で、その艇の今日の位置（1＝一番良い、6＝一番悪い）を付ける。
@@ -110,10 +109,7 @@ export function factChips({
     const hit = !off && (bucket === 1 || bucket === 6);
     const pair = bucket === 1 ? r.all[0] : bucket === 6 ? r.all[5] : null;
     // 今日の6艇の順位（欠場で5艇なら of=5。同じ値は from〜to）。今日に使わない材料（off）は順位を出さない
-    const rank =
-      !off && values[r.key]
-        ? rankWithRacing(todayValueRank(values[r.key], r.hib, boat), today)
-        : null;
+    const rank = !off && values[r.key] ? rankWithRacing(todayValueRank(values[r.key], r.hib, boat), today) : null;
     return {
       key: r.key,
       good: r.good,
