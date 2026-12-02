@@ -175,7 +175,7 @@ test("B1（2878）: 前付けの走が0なら1行を DOM に置かない。descr
   await expect(page).toHaveTitle(/勝率4\.21・決まり手/);
 });
 
-// 出走表の勝率（#3258 の #2）は今月を含む6か月の窓で、公式の期とは別物。大きく出さず（2026-12-02 オーナー決定「3つの枠」）、
+// 出走表の勝率（#3258 の #2）は出走表の月を含む6か月の窓で、公式の期とは別物。大きく出さず（2026-12-02 オーナー決定「3つの枠」）、
 // 注の中に日付つきで置いて期間が違うと断る。2連率と F は出さない（出走表の F は期をまたぐと0に戻るので、
 // 公式の期の F と並べると読み違える。F は枠の中の公式の値だけ）
 async function stubLatestEntry(page, row) {
@@ -195,7 +195,7 @@ test("出走表の勝率は大きく出さず、日付つきで注の中に置�
   await page.goto("/racer/4320");
   const note = page.getByTestId("racer-summary-note");
   await expect(note).toHaveText(
-    `勝率は着順点（一般戦は1着10点〜6着1点）の平均で、1着の割合ではありません。出走表の勝率（${today.slice(5).replace("-", "/")} は 8.12）は今月を含む6か月の成績で、期間が違います`,
+    `勝率は着順点（一般戦は1着10点〜6着1点）の平均で、1着の割合ではありません。出走表の勝率（${today.slice(5).replace("-", "/")} は 8.12）は、その出走表の月を含む6か月の成績で、期間が違います`,
   );
   await expect(note).not.toContainText("今期");
   // 旧: 出走表の1行（racer-summary-latest）を大きく出し、公式の値を小さく・F を淡くしていた。逆にした
@@ -220,7 +220,7 @@ test("期をまたいだ出走表でも日付つきの勝率だけを注に出�
   await stubLatestEntry(page, { race_id: "2026-10-01-02-01", win_rate: 4.5, global_2rate: 20.25, f_count: 2 });
   await page.goto("/racer/2878");
   const note = page.getByTestId("racer-summary-note");
-  await expect(note).toContainText("出走表の勝率（10/01 は 4.50）は今月を含む6か月の成績");
+  await expect(note).toContainText("出走表の勝率（10/01 は 4.50）は、その出走表の月を含む6か月の成績");
   await expect(note).not.toContainText("F");
   await expect(page.getByTestId("racer-summary")).not.toContainText("20.3");
 });
@@ -230,7 +230,7 @@ test("出走表の勝率が出ないとき（0.00 の新人など）、注は括
   await stubLatestEntry(page, { race_id: `${e2eTodayJST()}-02-01`, win_rate: 0, global_2rate: 0, f_count: 0 });
   await page.goto("/racer/2878");
   await expect(page.getByTestId("racer-summary-current")).toContainText("98走");
-  await expect(page.getByTestId("racer-summary-note")).toContainText("出走表の勝率は今月を含む6か月の成績で、期間が違います");
+  await expect(page.getByTestId("racer-summary-note")).toContainText("出走表の勝率は、その出走表の月を含む6か月の成績で、期間が違います");
   await expect(page.getByTestId("racer-summary-note")).not.toContainText("出走表の勝率（");
 });
 

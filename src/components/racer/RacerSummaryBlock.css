@@ -47,6 +47,10 @@
   color: var(--text-primary);
 }
 
+.racer-summary__box-head b {
+  font-size: var(--font-size-lg);
+}
+
 .racer-summary__box-head span {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
@@ -59,6 +63,8 @@
   justify-content: space-between;
   gap: var(--spacing-2);
   margin: 0 0 0.125rem;
+  /* PC で値が枠の幅いっぱいに離れて読みにくかったので、並びの幅に上限 */
+  max-width: 34rem;
 }
 
 .racer-summary__stat {

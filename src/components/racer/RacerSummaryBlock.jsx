@@ -142,12 +142,12 @@ function FrontLine({ front }) {
   );
 }
 
-// 出走表の勝率は大きく出さず、この注の中で期間が違うことを断る（今月を含む6か月の窓。公式の期とは別物）
+// 出走表の勝率は大きく出さず、この注の中で期間が違うことを断る（出走表の月を含む6か月の窓。公式の期とは別物）
 function ScopeNote({ line }) {
   const entry = line ? `出走表の勝率（${line.dateLabel.slice(5)} は ${line.winRate.toFixed(2)}）` : "出走表の勝率";
   return (
     <p className="racer-summary__note" data-testid="racer-summary-note">
-      勝率は着順点（一般戦は1着10点〜6着1点）の平均で、1着の割合ではありません。{entry}は今月を含む6か月の成績で、期間が違います
+      勝率は着順点（一般戦は1着10点〜6着1点）の平均で、1着の割合ではありません。{entry}は、その出走表の月を含む6か月の成績で、期間が違います
     </p>
   );
 }
