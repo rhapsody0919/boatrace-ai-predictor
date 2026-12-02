@@ -4162,9 +4162,9 @@
     "meetOriHalfLap": "Exhibition half-lap (1st mark to 2nd mark) time from the previous race this meet and the meet average. Available before this race's exhibition is published",
     "meetOriTurn": "Exhibition turn time from the previous race this meet and the meet average. Smaller means a sharper turn. Available before this race's exhibition is published",
     "meetOriStraight": "Exhibition straight-section time from the previous race this meet and the meet average. Smaller means better straight-line speed. Available before this race's exhibition is published",
-    "prevResult": "The entry course is shown with the finish position (including races on previous days at the same venue). The lower line shows that race's date and race number. If the racer has not raced yet this meet, it shows \"First race of the event\". Races without a finishing position are shown with a mark: F = flying start, L = late start, Abs = absent, Cap = capsized, Fell = fell overboard, Sank = sank, Obs = obstruction, Eng = engine stall, DNF = did not finish, DQ = disqualified, — = no position recorded. If the previous race's result is not in yet, it shows \"Awaiting result\" with that race's date and race number (results update hourly, so it may show \"Awaiting result\" for a while after the race ends)",
+    "prevResult": "The entry course is shown with the finish position (including races on previous days). The lower line shows that race's date and race number. If the racer has not raced yet this meet, it shows \"First race of the event\". Races without a finishing position are shown with a mark: F = flying start, L = late start, Abs = absent, Cap = capsized, Fell = fell overboard, Sank = sank, Obs = obstruction, Eng = engine stall, DNF = did not finish, DQ = disqualified, — = no position recorded. If the previous race's result is not in yet, it shows \"Awaiting result\" with that race's date and race number (results update hourly, so it may show \"Awaiting result\" for a while after the race ends)",
     "technique": "The winning technique (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.) the racer used most often when finishing 1st in the past 90 days. The \"W\" figure below is the total number of 1st places in the past 90 days, regardless of boat number. A clue for reading the turn prediction",
-    "returnRate": "The number of races below is the sample size (reference value only; not a guarantee of results)",
+    "returnRate": "The number of races below is the sample size. With few races, one win can move it a lot (reference value only; not a guarantee of results)",
     "returnRateTool": "Win and place return rates for the six racers in the selected race, from races they ran in the same boat number over the past 180 days. The return rate shows total payouts as a percentage of the amount staked, assuming 100 yen on every race. Above 100% means payouts exceeded the stake. With few starts, a single hit moves the value a lot. These are past results and do not guarantee future outcomes.",
     "turnPrediction": "AI prediction of which boat is likely to win, and with which winning technique (Nige = escape, Sashi = inside pass, Makuri = outside sweep…), shown as the top patterns with probabilities. The technique is mostly decided at the first mark (1st turn)",
     "inKuzureIndex": "How likely Boat 1 (the inside course) is to lose, on a 0–100 scale compared with races at the same venue over the past 90 days (0 = most solid, 100 = most likely to be upset)",
@@ -4187,7 +4187,7 @@
     "stLate": "The share of starts 0.1 seconds or more behind the fastest starter in that race. Because this tends to rise on outer courses, the gap from the average for the same course and class is shown too. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
     "flyingCount": "Class is the value on this race's program. F is the number of flying starts this term (gold = 1, red = 2) and resets to 0 on May 1 and November 1. A \"this meet\" tag means the racer had a flying start between the first day of this meet and yesterday: they still run the rest of the meet but cannot enter this meet's semifinal or final (excluded from prizes; today's F is not counted). L is the number of late starts, which is different from \"Slow\" below. Consistent and Slow exclude races with a flying start",
     "nigeSimulation": "Using only races where the course 1 boat won by Nige (Escape), the share of each course that finished 2nd. This is aggregated from this venue's actual results, not a prediction",
-    "basicInfoOfficial": "\"Official\" shows the win rate, top-2 rate, top-3 rate and Avg ST from the official race card. Avg ST is the official term record, all venues from {{from}} to {{to}}. The national win rate is the race card value and uses a different calculation period. It cannot be filtered by grade, so choosing a grade switches to \"Current term\"",
+    "basicInfoOfficial": "Covers four values: win rate, top-2 rate, top-3 rate and Avg ST. Avg ST is the official term record, all venues from {{from}} to {{to}}. The national win rate is the race card value and uses a different calculation period. It cannot be filtered by grade, so choosing a grade switches to \"Current term\"",
     "basicInfoConditionsNote": "This table is our own tally over all available periods and grades. The bars above show the official records, which are calculated differently, so the numbers will not match.",
     "basicInfoConditionsNoteFiltered": "The bars above use your filter, while this table always covers all periods and grades, so the numbers may differ.",
     "basicInfoConditionsCourse": "This table combines starts from every lane, so its population differs from today's lane. For lane- and course-specific records, see the \"Lane Stats\" tab.",
@@ -4255,15 +4255,15 @@
     },
     "expectedCourseWinRate": {
       "title": "What is Expected-course 1st-place rate?",
-      "text": "The 1st-place rate in the course this racer would take if boats enter in boat-number order"
+      "text": "The 1st-place rate in races where this racer actually entered the course matching the boat number"
     },
     "returnRate": {
       "title": "What is Win return rate?",
-      "text": "What a 100-yen win bet on this racer from this boat number would have paid back on average, over the past 180 days"
+      "text": "The payout as a share of stakes over the past 180 days, assuming a 100-yen win bet on this boat number every time (100% = break-even)"
     },
     "prevResult": {
       "title": "What is Previous race this meet?",
-      "text": "The finish position in the race this racer ran just before this one in the same meet"
+      "text": "The finish position in the racer's last race before this one in the same meet"
     }
   },
   "weatherInEscape": {

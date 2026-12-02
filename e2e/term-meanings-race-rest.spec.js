@@ -5,9 +5,9 @@ import { test, expect } from "./fixtures.js";
 
 const RACE = "/race/2026-10-09-20-09";
 const ROWS = [
-  { label: /^想定コース1着率$/, heading: "想定コース1着率とは", text: "枠なりならこの選手が入るコース" },
-  { label: /^単勝回収率$/, heading: "単勝回収率とは", text: "過去180日に毎回100円ずつ買っていたら" },
-  { label: /^今節の前走$/, heading: "今節の前走とは", text: "このレースの直前に走ったレースの着順" },
+  { label: /^想定コース1着率$/, heading: "想定コース1着率とは", text: "実際に進入したレースの1着率" },
+  { label: /^単勝回収率$/, heading: "単勝回収率とは", text: "100%で損得なし" },
+  { label: /^今節の前走$/, heading: "今節の前走とは", text: "このレースより前に最後に走ったレースの着順" },
 ];
 
 async function expectMeaning(page, button, heading, text) {
