@@ -2953,6 +2953,7 @@
     "promptBets": "{{lead}} 조합을 직접 정하기 위한 재료로, 1번 보트가 1착을 놓칠 때의 조건과 2착, 3착에 들어올 만한 보트의 특징을 데이터에 따라 정리해 주세요.",
     "promptFlow": "{{lead}} 수면 조건(「미취득」 항목은 추측하지 마세요)도 고려해서 1마크에서 어떤 전개가 될지, 주목할 보트를 근거와 함께 알려주세요.",
     "promptData": "{{lead}} 이어서 질문하겠습니다.",
+    "promptQuestion": "{{lead}} {{question}}",
     "promptDisclaimer": "※과거 실적 값이며, 결과를 보장하지 않습니다. AI의 답변도 마찬가지입니다.",
     "followUp1Material": "1번 보트가 1착을 놓칠 근거는?",
     "unpublished": "미취득",

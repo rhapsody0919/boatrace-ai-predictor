@@ -50,6 +50,7 @@ import {
   buildTechniqueRow,
 } from "./useAiCopyTextRows";
 import { AI_COPY_SCOPE, buildResearchSection, entryLines, factsLines, inCautionLines, meetLines } from "./useAiCopyResearchRows";
+import { useAiCopyScope } from "./useAiCopyPrefs";
 import { getAiCopyPromptText } from "../utils/aiCopyPrompts";
 import { isInCautionEnabled } from "../config/featureFlags";
 import { aiCopyPageUrl, buildAiCopyText } from "../utils/aiCopyText";
@@ -211,7 +212,8 @@ function fetchResearch({ raceId, venueCode, players }) {
   ]).then(([facts, scoped, board]) => ({ facts, scoped, board }));
 }
 
-// 「## 龍神レーダーの集計の値」。イン崩れ注意度は、画面のカードと同じく機能フラグの側で、1号艇が欠場でないときだけ
+// 「## 龍神レーダーの集計の値」。イン崩れ注意度は、画面のカードと同じく機能フラグの側で、1号艇が欠場でないときだけ。
+// hasValues は値の入った節が1つでもあるか（質問文の書き出しに「龍神レーダーの集計」を入れるかの根拠。取れなかっただけなら false）
 function buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled }) {
   const { facts, scoped, board } = research;
   const boat1Absent = (analysis.motorMaintenance ?? []).some(
@@ -224,7 +226,7 @@ function buildResearch({ t, raceId, players, prediction, analysis, research, inC
   });
   const records = (list) =>
     Object.fromEntries(players.map((p, i) => [p.racerId, list[i]]));
-  return buildResearchSection(t, [
+  const parts = [
     {
       name: t("inCaution.title"),
       failed: false,
@@ -242,7 +244,11 @@ function buildResearch({ t, raceId, players, prediction, analysis, research, inC
     part(t("aiCopy.researchMeetHeading"), board, (b) =>
       meetLines(t, players, b, raceId),
     ),
-  ]);
+  ];
+  return {
+    text: buildResearchSection(t, parts),
+    hasValues: parts.some((p) => p.lines),
+  };
 }
 
 function buildContext({ raceId, race, prediction, venueCode }) {
@@ -269,6 +275,8 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   const currentMeetFlying = useCurrentMeetFlyingBoats(raceId);
   const originalExhibition = useOriginalExhibition(raceId);
   const players = sortedPlayers(prediction);
+  // 帯で選んだ渡す範囲（コピー・全文・ページ末尾のボタンで同じ範囲を使う）
+  const [scopePref] = useAiCopyScope();
 
   const courseStats = useSixBoatCourseStats({
     raceDate: raceId?.slice(0, 10),
@@ -276,12 +284,20 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
     players,
   });
 
-  // scope: 渡す範囲の2段。TABLE は出走表データだけ、RYUJIN（既定）は龍神の集計も。帯で選ぶ UI は後の PR。
-  // research: loadResearch の結果。まだ取っていない（null）ときは龍神の集計の節を入れない
-  const buildText = (promptType, { scope = AI_COPY_SCOPE.RYUJIN, research = null } = {}) => {
+  // scope: 渡す範囲の2段。TABLE は出走表データだけ、RYUJIN（既定）は龍神の集計も（帯で選んだ範囲が既定）。
+  // research: loadResearch の結果。まだ取っていない（null）ときは龍神の集計の節を入れない。
+  // question: 型の質問の代わりに付ける質問（帯の「この質問でコピー」の例）
+  const buildText = (
+    promptType,
+    { scope = scopePref, research = null, question = null } = {},
+  ) => {
     if (players.length === 0) return "";
     const lang = i18n.resolvedLanguage;
     const inCautionEnabled = isInCautionEnabled();
+    const researchSection =
+      scope === AI_COPY_SCOPE.RYUJIN && research
+        ? buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled })
+        : null;
     return buildAiCopyText({
       t,
       heading: t("aiCopy.markdownHeading", {
@@ -302,11 +318,13 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
       // BOA-822: 機能フラグの側では展開予測を画面から外すので、コピーにも入れない
       turnPrediction: inCautionEnabled ? null : prediction?.turnPrediction,
       // 龍神の集計の節は質問文の直前（展開予測の後ろ）に置く。buildAiCopyText の引数を増やさず、質問文の前に足す
+      // 書き出しは、集計の値を本当に入れたときだけ「龍神レーダーの集計」と言う
       prompt: [
-        scope === AI_COPY_SCOPE.RYUJIN && research
-          ? buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled })
-          : "",
-        getAiCopyPromptText(t, promptType, { inCautionEnabled }),
+        researchSection?.text,
+        getAiCopyPromptText(t, promptType, {
+          research: Boolean(researchSection?.hasValues),
+          question,
+        }),
       ]
         .filter(Boolean)
         .join("\n\n"),
@@ -331,6 +349,8 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
     buildText,
     loadResearch,
     buildTextWithResearch,
+    // 展示が出たか（true/false。取得に失敗して分からないときは null）。帯の「展示前」「展示を反映」の札に使う
+    exhibitionPublished: isExhibitionPublished(analysis),
     isReady:
       players.length > 0 &&
       !analysis.loading &&
