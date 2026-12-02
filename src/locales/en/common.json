@@ -3997,7 +3997,7 @@
     "title": "{{n}} false start(s) this term, as printed on the race card. Resets when the term changes (May 1 / Nov 1)",
     "titleCurrentMeet": "{{n}} false start(s) this term, as printed on the race card. Includes one or more from the first day of this meet through yesterday (today's are not included). The racer still runs the rest of the meet but is excluded from this meet's semifinal and final. Resets when the term changes (May 1 / Nov 1)",
     "currentMeet": "this meet",
-    "lateTitle": "{{n}} late start(s) (L) this term, as printed on the race card: crossing the start line 1 second or more late. Counted separately from false starts and from the \"Slow\" rate in the start timing card",
+    "lateTitle": "{{n}} late start(s) (L) this term, as printed on the race card: crossing the start line more than 1 second after the big clock hits 0. Counted separately from false starts and from the \"Slow\" rate in the start timing card",
     "legend": "F = false starts this term on the race card (gold: 1, red: 2). \"this meet\" means at least one of them was from the first day of this meet through yesterday (today's are not included). That racer still runs the rest of the meet but is excluded from this meet's semifinal and final. L = late starts this term"
   },
   "stConsideration": {
@@ -4199,9 +4199,9 @@
     "basicTermWinRate": "A break in the line means no races in that term.",
     "attackDefense": "Detailed analysis of past race development (attack and defense patterns by course)",
     "pitConfidence": "Shown exactly as it appears on the official site. The official site does not define what the ★ marks mean",
-    "stStable": "The share of starts within 0.05 seconds of the fastest starter in that race. Shows whether the racer keeps pace at the start. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
-    "stBreakout": "The number of times the racer started at least 0.07 seconds ahead of every boat on an inner course. Shows whether they can attack the inside from an outer course. This happens less often the further out the course (0.2–0.4 times per 30 races from courses 5 and 6), and as a percentage it would mostly read 0.0%, so we show a count. \"Average\" is the break rate of racers on the same course and class multiplied by this racer's number of races (how many times an average racer would do it in as many races). Not shown for course 1, which has no boat inside it. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
-    "stLate": "The share of starts 0.1 seconds or more behind the fastest starter in that race. Because this tends to rise on outer courses, the gap from the average for the same course and class is shown too. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
+    "stStable": "Shows whether the racer keeps pace at the start. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
+    "stBreakout": "Shows whether they can attack the inside from an outer course. This happens less often the further out the course (0.2–0.4 times per 30 races from courses 5 and 6), and as a percentage it would mostly read 0.0%, so we show a count. \"Average\" is the break rate of racers on the same course and class multiplied by this racer's number of races (how many times an average racer would do it in as many races). Not shown for course 1, which has no boat inside it. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
+    "stLate": "This share tends to rise on outer courses, so the gap from the average for the same course and class is shown too. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
     "stConsideration": "The gold frame goes only to the gap value of the boat whose \"Consistent\" gap from the same-course, same-class average is the best of the six (only when the gap is over 1.0 and it is beyond what chance alone would explain given the number of runs; not given when that best boat is a ⚠ boat with few runs). This differs from \"A gold frame marks the best value among the six boats\" in other tables: here it is the best gap from the average, not the raw value. We checked its link to the win rate with our own aggregation (it remains after matching course, win rate and motor; weak). It is weaker than the exhibition lap and turn times. \"Slow\" carries the same information as \"Consistent\", and \"Break\" shows no difference in win rate, so they get no frame. Courses assume boats enter in boat-number order (may differ from the actual entry when a boat moves in). The ± under each value is the gap from the average of racers on the same course and class (no good/bad colors)",
     "flyingCount": "Class is the value on this race's program. F is the number of flying starts this term (gold = 1, red = 2) and resets to 0 on May 1 and November 1. A \"this meet\" tag means the racer had a flying start between the first day of this meet and yesterday: they still run the rest of the meet but cannot enter this meet's semifinal or final (excluded from prizes; today's F is not counted). L is the number of late starts, which is different from \"Slow\" below. Consistent and Slow exclude races with a flying start",
     "nigeSimulation": "Using only races where the course 1 boat won by Nige (Escape), the share of each course that finished 2nd. This is aggregated from this venue's actual results, not a prediction",
@@ -4323,6 +4323,26 @@
     "nige": {
       "title": "What is Nige (Escape)?",
       "text": "The winning technique where the course 1 boat turns first at the 1st mark on lap 1 and stays ahead to win"
+    },
+    "stTiming": {
+      "title": "What is ST?",
+      "text": "Start timing: seconds from the big clock hitting 0 to crossing the start line (in 0.01 s)"
+    },
+    "gradeFl": {
+      "title": "What are Class, F and L?",
+      "text": "Class is the racer's grade (A1, A2, B1, B2 from the top). F crosses the start line before 0 seconds, L more than 1 second after 0"
+    },
+    "stStable": {
+      "title": "What is Consistent?",
+      "text": "The share of starts within 0.05 seconds of the fastest starter in the race (boats with F excluded)"
+    },
+    "stBreakout": {
+      "title": "What is Break?",
+      "text": "The number of starts at least 0.07 seconds ahead of every boat inside it"
+    },
+    "stLate": {
+      "title": "What is Slow?",
+      "text": "The share of starts 0.1 seconds or more behind the fastest starter in the race (boats with F excluded). A different count from the official late starts (L)"
     }
   },
   "weatherInEscape": {
