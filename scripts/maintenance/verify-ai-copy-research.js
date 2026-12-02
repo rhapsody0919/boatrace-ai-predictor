@@ -11,7 +11,6 @@
  *   - 取得に失敗した節は節ごと出さずに1行で断り、値が何も無く失敗も無ければ節ごと出さない。末尾に「結果を保証しない」の断り
  *   - 出走表データだけの範囲（AI_COPY_SCOPE.TABLE）の値が定義されている
  */
-import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -19,8 +18,8 @@ import { build as bundle } from "esbuild";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const LANGS = ["ja", "en", "ko", "zh-TW"];
-const loadLocale = (lang) =>
-  JSON.parse(fs.readFileSync(path.join(ROOT, `src/locales/${lang}/common.json`), "utf8"));
+// 訳は require で読む（fs で src/ の本文を読まない。新しい verify の静的な確かめ）
+const loadLocale = (lang) => createRequire(import.meta.url)(`../../src/locales/${lang}/common.json`);
 const lookup = (dict, key) =>
   key.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), dict);
 // i18next の t の、この節で使う範囲だけ（既定値・{{}} の差し込み）
