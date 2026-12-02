@@ -7,6 +7,12 @@
 
 ## 0. 目的と結論
 
+> **段0の計測の後の改め（2026-12-02 夕、窓口の query_logs と Usage）**
+> - Supabase のログ1行は 約3.5〜4KB（11/30 の Log Ingestion 約6.7GB ÷ edge_logs 1,727,906件。Usage の棒の読み取りで誤差あり、推測）。3.1 の分かれ目（h=1 でも 5.2KB）より小さい。**A1 だけを入れるとお金は増える側**（h=0.9 で、画面の要求 100万本あたり 約+$0.9。Vercel の込みの量の残りが大きければ0）
+> - referer の無い2/3（11/28 の 259,511件）は、ほぼ全部が自分のバッチと関数の service_role（node 156,199・Vercel の関数 92,917・その他 5,458）。匿名キーの直叩き・ブラウザ型は 約5,000件。**普通の日は、自分のバッチと関数が画面より多くのログを作っている**（全件の 約41%、画面は 33%）
+> - anon が実行できる関数は12本で全部 STABLE（GET で中継に載せられる）
+> - 改めた順: (1) D Firewall（ボット）(2) 自分のバッチ・関数の本数を減らす（この設計の外、別の作業）(3) B1 で1ページの本数を減らす (4) A1 は Vercel の今の CDN Requests（段0③）が込みの 10M に余裕があるとき、または DB の負荷が問題になったときに入れる。A1 の設計（4.）はそのまま残す
+
 - 目的: PV を月100万に増やしても、Supabase への問い合わせ（転送量・ログの取り込み・DB の負荷）が PV に比例して増えない形にする。JS を動かすボットが来ても同じ
 - 今の作り: ブラウザが Supabase の `/rest/v1`・`/rpc` を匿名キーで直接呼ぶ。キャッシュは各ブラウザのメモリと localStorage（`src/services/core.js` の `withCache`、30分／過去レース7日）だけで、初めて来たブラウザ（ボットは毎回これ）には効かない
 - **推奨（3つを組む）**
@@ -155,7 +161,7 @@ referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで
 | 段 | 中身 | 確かめ |
 |---|---|---|
 | 段0' ADR | 新しい ADR（画面の読み取りを中継に寄せる・ADR-0103 決定5の前提を改める）を段1より前に出す（実装が決定を先取りしない） | オーナーの承認 |
-| 段0 計測（窓口・手元） | ① 1ページの本数（手元の dev と録画で数える）② Supabase のログ1行の大きさ（Usage の GB ÷ 件数）③ referer の無い2/3の内訳（CI・service key・匿名キーの直叩き・ASN）④ Vercel の今月の CDN Requests と転送量 ⑤ `pg_proc.provolatile` ⑥ 関門の observe のログの reason 別の件数 | 3.1 の分かれ目を実数で書き直す。①〜④で A1 のお金が合わなければ B1 と D を先にする |
+| 段0 計測（窓口・手元） | ① 1ページの本数（手元の dev と録画で数える。未）② Supabase のログ1行の大きさ（済: 約3.5〜4KB）③ referer の無い2/3の内訳（済: ほぼ自分の service_role）④ Vercel の今月の CDN Requests と転送量（未）⑤ `pg_proc.provolatile`（済: anon の12本は全部 STABLE）⑥ 関門の observe のログの reason 別の件数（未） | 3.1 の分かれ目を実数で書き直す。①〜④で A1 のお金が合わなければ B1 と D を先にする |
 | 段1 中継だけ出す（画面は切り替えない） | `api/sb/[...path].js`・`sbRelayPolicy.js`・`verify-sb-relay.js`（許可の外・POST・過去の判定・TTL・header の許可） | 本番で `x-vercel-cache` の MISS→HIT、catch-all の配線、関門の reason（claude/ の枝は Preview を作らないので本番で見る） |
 | 段2 日次・不変の表を切り替え | supabaseClient.js の振り分け＋`vite.config.js` の proxy に `sb` を足す（dev で SPA の HTML が返るのを防ぐ） | 段1が本番に出た後に出す（CI の e2e は `/api/sb` を本番へ素通しで送るので、ADR-0106 の定時の配備を待たないと赤）。録画（`*.supabase.co/rest/v1/`）と URL が変わるので、同じ PR か直後に撮り直し |
 | 段3 B1 の1本目 | 機力指数を RPC 1本に（`db-draft.md` の案→オーナーの db-apply→画面の切り替え） | レース詳細の本数が 約22〜30本減るか |
@@ -229,9 +235,10 @@ referer が boat-ai.jp の行のパス別（URL の種類は path＋クエリで
 ## 10. 未確認・決めていない事
 
 1. 1ページの本数の実数（依頼の「約16件」と見積もりの約60〜70本が食い違う）→ 段0①
-2. Supabase のログ1行の大きさ（お金の分かれ目）→ 段0②
-3. referer の無い2/3の内訳 → 段0③
-4. 本番の RPC が STABLE か → 段0⑤
+2. ~~Supabase のログ1行の大きさ~~ → 約3.5〜4KB（段0②、Usage の棒の読みで誤差あり）
+3. ~~referer の無い2/3の内訳~~ → ほぼ自分のバッチと関数の service_role（段0③）
+4. ~~本番の RPC が STABLE か~~ → anon の12本は全部 STABLE（段0⑤）
+8. Vercel の今月の CDN Requests と転送量（A1 を入れるかの決め手）→ 窓口の請求の記録
 5. 本当の HIT 率（上限は日次の表で 80〜99.6%）→ 段2の後
 6. Googlebot の WRS の取得に Sec-Fetch-Site が付くか（付かなくても IP の確かめで通る前提）、bingbot が描画するか → 段0・段1
 7. D（Firewall）をするか・どの ASN か・A1 より先にするか → オーナー
