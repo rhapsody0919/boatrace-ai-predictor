@@ -16,7 +16,7 @@ const signedGap = (d) => {
   return v === "0.0" ? "±0.0" : `${d < 0 ? "−" : "+"}${v}`;
 };
 
-export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
+export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null }) {
   const { t } = useTranslation();
   // 入れ替え後で期間を切り詰めた（使用開始日から数えた）ときは「過去90日」と書かず、始まりの日を書く
   // （ドリルダウンの要約と同じ。windows-inventory.md §9 Q1、オーナー 2026-11-29）
@@ -70,16 +70,23 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         {hasPretest && (
           <th>{t("analysis.motor.pretestTimeHeader")}</th>
         )}
-        {/* 1着率の値は会場公式サイトの集計（venue_motor_stats）で、集計の期間は会場の集計による（stats_period_start は
-            会場によって null）。使用開始日（入れ替え後）と同じ期間とは確かめられないので、「入れ替え後」と日付は書かず、
-            値の出どころだけを書く。期間を確かめられる会場の日付は、行に stats_period_start を通す別の PR で足す
-            （束18 ファン評価 P1、オーナーのまとめC 2026-12-02） */}
+        {/* 1着率の値は会場公式サイトの集計（venue_motor_stats）。行に集計の始まりの日（stats_period_start）があるとき
+            （全艇で同じ日）だけ日付を書く。「入れ替え後」とは、使用開始日と突き合わせた確かめが無いので言わない。
+            日付が無いときは「?」で、期間は会場の集計により入れ替え前の走を含みうると断る
+            （#4066 ファン評価 P2、オーナー決定 2026-12-02） */}
         {showFirstPlaceRate && (
           <th>
             {t("analysis.motor.firstPlaceRateHeader")}
             <span className="motor-head-period">
-              {t("analysis.motor.firstPlaceRateSource")}
+              {firstPlaceStatsStart
+                ? t("analysis.motor.firstPlaceRateSourceSince", {
+                    date: formatGenerationDate(firstPlaceStatsStart, { short: true }),
+                  })
+                : t("analysis.motor.firstPlaceRateSource")}
             </span>
+            {!firstPlaceStatsStart && (
+              <TermHintButton termKey="motorFirstRatePeriod" />
+            )}
           </th>
         )}
         <th>{t("analysis.motor.powerIndexHeader")}</th>
