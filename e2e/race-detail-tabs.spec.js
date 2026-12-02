@@ -47,7 +47,8 @@ for (const path of RACES) {
     const tabs = page.locator(".race-tabs-btn");
     await expect(tabs.first()).toBeVisible({ timeout: 60000 });
 
-    const labels = await tabs.allInnerTexts();
+    // 主の名前（1行目）で比べる。龍神ソナー・直前情報は2行目に小さい字（類似レース・進入・展示）が付く（導線の直し 2026-12）
+    const labels = (await tabs.allInnerTexts()).map((text) => text.split("\n")[0].trim());
     const hasResult = labels.includes("結果");
 
     await test.step("結果タブ以外は決めた順で並ぶ", async () => {
@@ -57,7 +58,7 @@ for (const path of RACES) {
     });
 
     await test.step("結果タブは末尾にだけ出て、出たときは既定で選ばれる", async () => {
-      const active = await page.locator(".race-tabs-btn.is-active").innerText();
+      const active = (await page.locator(".race-tabs-btn.is-active").innerText()).split("\n")[0].trim();
       if (hasResult) {
         expect(labels[labels.length - 1]).toBe("結果");
         // 確定済みレースを開いたら、最初に見えるのは結果
