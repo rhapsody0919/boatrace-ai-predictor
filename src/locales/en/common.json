@@ -2998,6 +2998,14 @@
     "followUp2": "Which boat stands out to you here, and why?",
     "followUp3": "Which boat is likely to be at a disadvantage at the first turn mark, and why?",
     "turnPredictionCandidateNote": "Likely 2nd / Likely 3rd = the boat most likely to finish 2nd / 3rd when that move happens (probability in parentheses). The same boat can appear in both",
+    "researchHeading": "Ryujin Radar aggregate values",
+    "researchParen": "{{main}} ({{note}})",
+    "researchFactsHeading": "Key factors (Ryujin Sonar)",
+    "researchFactsToday": "Boat {{boat}} today",
+    "researchFactsHit": "Boat {{boat}} {{rate}} when today's rank is the same",
+    "researchEntryHeading": "Entry course share",
+    "researchMeetHeading": "Runs in this series",
+    "researchFailedNote": "Note: these aggregates could not be loaded and are left out: {{items}}",
     "inlinePromptCaption": "Copies with the \"{{label}}\" question (change it in the banner above)"
   },
   "review": {

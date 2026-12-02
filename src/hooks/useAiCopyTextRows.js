@@ -318,16 +318,3 @@ export function buildTechniqueRow(t, players, techByBoat, ui) {
     }),
   };
 }
-
-export function buildReturnRateRow(t, players, rateByBoat) {
-  return {
-    key: "returnRate",
-    label: t("dataTable.rowReturnRate"),
-    values: players.map((p) => {
-      const row = rateByBoat.get(p.number);
-      return row && row.sample_count
-        ? `${row.win_return_rate.toFixed(0)}%`
-        : DASH;
-    }),
-  };
-}

@@ -2966,7 +2966,7 @@
     "premiseObservedAt": "{{time}}観測",
     "premiseAsOf": "コピーした時刻",
     "premiseAsOfValue": "{{time}}（日本時間）",
-    "premiseExhibitionUnpublished": "展示: 未反映（展示前、またはこのページを開いた後に発表されたため、展示ST・展示進入は「—」、展示タイムは括弧付きの過去90日平均。体重・チルト・部品交換は発表済みの分だけ入っている）",
+    "premiseExhibitionUnpublished": "展示: 展示前（展示STと展示進入は「—」、展示タイムは括弧付きの過去90日平均。展示が出た後にコピーし直すと入る。ページを開いたままなら読み込み直してから）",
     "notesHeading": "項目の注記",
     "note": {
       "winRate": "F1・F2は出走表の今期フライング本数、「(今節)」付きはそのうち今節の前日までに切ったものがある（この節の準優勝戦・優勝戦の対象外）。L1は今期の出遅れ本数",
@@ -2992,6 +2992,14 @@
     "followUp2": "この中で一番気になる艇はどれ？理由も教えて",
     "followUp3": "1マークで不利になりそうな艇と、その理由は？",
     "turnPredictionCandidateNote": "2着有力・3着有力は、その決まり手のときに2着・3着に入る確率が最も高い艇（括弧はその確率）。同じ艇が両方に入ることがある",
+    "researchHeading": "龍神レーダーの集計の値",
+    "researchParen": "{{main}}（{{note}}）",
+    "researchFactsHeading": "差がつく材料（龍神ソナー）",
+    "researchFactsToday": "{{boat}}号艇の今日",
+    "researchFactsHit": "今日と同じ順位のときの{{boat}}号艇の{{rate}}",
+    "researchEntryHeading": "進入の割合",
+    "researchMeetHeading": "今節の走",
+    "researchFailedNote": "※取得できなかったため入れていない集計: {{items}}",
     "inlinePromptCaption": "質問「{{label}}」付きでコピーします（上のバナーで切り替え）"
   },
   "review": {

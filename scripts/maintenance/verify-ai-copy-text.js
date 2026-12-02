@@ -173,13 +173,16 @@ const bundled = await bundle({
       b.onLoad({ filter: /.*/, namespace: "copy-text" }, () => ({
         contents: "export const aiCopyPageUrl = () => {}; export const buildAiCopyText = ({ rows }) => rows;",
       }));
-      b.onResolve({ filter: /(?:useRaceAnalysisData|useRaceEntryFlyingRows|useCurrentMeetFlyingBoats|useSixBoatCourseStats|(?:^|\/)(?:core|[A-Za-z0-9_]*Queries)[A-Za-z0-9_]*)(?:\.js)?$/ },
+      b.onResolve({ filter: /(?:useRaceAnalysisData|useAnalogyV16|useRaceEntryFlyingRows|useCurrentMeetFlyingBoats|useSixBoatCourseStats|(?:^|\/)(?:core|[A-Za-z0-9_]*Queries)[A-Za-z0-9_]*)(?:\.js)?$/ },
         (args) => ({ path: args.path, namespace: "offline" }));
       b.onLoad({ filter: /.*/, namespace: "offline" }, (args) => ({
         contents: args.path === "translation"
           ? 'export const useTranslation = () => ({ t: (key) => key, i18n: { resolvedLanguage: "ja" } });'
           : args.path.endsWith("useRaceAnalysisData")
             ? 'export const useRaceAnalysisData = () => ({ loading: false });'
+            // 龍神の集計の取得（G1 の AI用にコピー 1/5）。SSR では取得しないので、取得しない状態（idle）を返す
+            : args.path.endsWith("useAnalogyV16")
+              ? 'export const useAnalogyFacts = () => ({ status: "idle", data: null }); export const useAnalogyResource = useAnalogyFacts;'
             : args.path.endsWith("useRaceEntryFlyingRows")
               ? 'export const useRaceEntryFlyingRows = () => new Map();'
               : args.path.endsWith("useSixBoatCourseStats")
@@ -188,7 +191,8 @@ const bundled = await bundle({
                 ? 'export const useCurrentMeetFlyingBoats = () => new Set();'
                 // 名前つき import（../services/raceQueries4.js）で DB を読ませない（BOA-1499。殻 supabaseDataService は RA40 で消えた）
                 : 'const forbidden = () => { throw new Error("DB access forbidden"); };'
-                  + " export const getRaceOriginalExhibition = forbidden;",
+                  + " export const getRaceOriginalExhibition = forbidden;"
+                  + " export const getRacerScopedRaceStats = forbidden; export const getMeetScoreboard = forbidden;",
       }));
     },
   }],

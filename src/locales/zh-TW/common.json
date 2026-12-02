@@ -2992,6 +2992,14 @@
     "followUp2": "這之中你最在意哪一艘？也告訴我理由",
     "followUp3": "第一標可能處於不利的是哪一艘？理由是什麼？",
     "turnPredictionCandidateNote": "第2名熱門、第3名熱門是在該決勝招式下，進入第2、3名機率最高的艇（括號內為該機率）。同一艘艇可能同時出現在兩欄",
+    "researchHeading": "龍神雷達的統計值",
+    "researchParen": "{{main}}（{{note}}）",
+    "researchFactsHeading": "拉開差距的因素（龍神聲納）",
+    "researchFactsToday": "{{boat}}號艇的今日",
+    "researchFactsHit": "與今日相同名次時{{boat}}號艇的{{rate}}",
+    "researchEntryHeading": "進場道次的比例",
+    "researchMeetHeading": "本梯次的出賽",
+    "researchFailedNote": "註：因無法取得而未列入的統計：{{items}}",
     "inlinePromptCaption": "將附上「{{label}}」的提問一起複製（可在上方橫幅切換）"
   },
   "review": {

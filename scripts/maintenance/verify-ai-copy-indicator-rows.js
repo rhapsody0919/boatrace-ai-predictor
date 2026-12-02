@@ -38,7 +38,7 @@ const bundled = await bundle({
       setup(b) {
         b.onResolve({ filter: /^react-i18next$/ }, () => ({ path: "i18n", namespace: "offline" }));
         b.onResolve(
-          { filter: /(?:useRaceAnalysisData|useRaceEntryFlyingRows|useCurrentMeetFlyingBoats|useSixBoatCourseStats|(?:^|\/)(?:core|[A-Za-z0-9_]*Queries)[A-Za-z0-9_]*|analogyService)(?:\.js)?$/ },
+          { filter: /(?:useRaceAnalysisData|useRaceEntryFlyingRows|useCurrentMeetFlyingBoats|useSixBoatCourseStats|useAnalogyV16|(?:^|\/)(?:core|[A-Za-z0-9_]*Queries)[A-Za-z0-9_]*|analogyService)(?:\.js)?$/ },
           (args) => ({ path: args.path, namespace: "offline" }),
         );
         b.onLoad({ filter: /.*/, namespace: "offline" }, (args) => ({
@@ -48,7 +48,9 @@ const bundled = await bundle({
               : 'const forbidden = () => { throw new Error("DB access forbidden"); };' +
                 " export const getRaceOriginalExhibition = forbidden; export const useRaceAnalysisData = forbidden;" +
                 " export const useRaceEntryFlyingRows = forbidden; export const useCurrentMeetFlyingBoats = forbidden;" +
-                " export const useSixBoatCourseStats = forbidden; export const getRaceSt30 = forbidden;",
+                " export const useSixBoatCourseStats = forbidden; export const getRaceSt30 = forbidden;" +
+                " export const useAnalogyFacts = forbidden; export const useAnalogyResource = forbidden;" +
+                " export const getRacerScopedRaceStats = forbidden; export const getMeetScoreboard = forbidden;",
         }));
       },
     },
