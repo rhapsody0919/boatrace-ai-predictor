@@ -73,6 +73,9 @@ function ValueLabel({ chartData, metric, inUseIndex, x0, cw, y, W }) {
   );
 }
 
+// 値が縦軸の範囲の外か（集計中の値は端に寄せて描くので、上の1行でそう断る）
+const outOfAxis = (v, [d0, d1]) => v < Math.min(d0, d1) || v > Math.max(d0, d1);
+
 // 「2025/11/01〜2026/04/30」→「25年11月〜26年4月」
 const spanLabel = (range) =>
   (range ?? "").replace(/^\d{2}(\d{2})\/(\d{2})\/\d{2}〜\d{2}(\d{2})\/(\d{2})\/\d{2}$/, (_, a, b, c, e) => `${a}年${Number(b)}月〜${c}年${Number(e)}月`);
@@ -97,7 +100,8 @@ function PeriodTip({ d, metric, leftPct }) {
   return (
     <div
       className={`rps-tip${leftPct > 55 ? " is-flip" : ""}`}
-      style={{ left: `${leftPct}%` }}
+      // 右端の帯では中身の幅で縮み、54px に潰れた（ファン評価 3周目）ので最小の幅を持たせる
+      style={{ left: `${leftPct}%`, minWidth: "11rem" }}
     >
       <p className="rps-tip-line">
         {d.label}（集計 {d.range}）
@@ -243,7 +247,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
     >
       {mid && (
         <p className="rps-mid-value" data-testid="rps-mid-value" style={{ margin: "0 0 2px", fontSize: "var(--font-size-xs)", color: "var(--text-secondary)" }}>
-          {`集計中（${mid.from}）: ${metric.name} ${metric.fmt(mid.values[metric.key])}（${mid.starts}走中）`}
+          {`集計中（${mid.from}）: ${metric.name} ${metric.fmt(mid.values[metric.key])}（${mid.starts}走中）${outOfAxis(mid.values[metric.key], rateAxis.domain) ? "。図の範囲の外なので、破線は端に置いています" : ""}`}
         </p>
       )}
       <svg
