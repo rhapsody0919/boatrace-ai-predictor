@@ -44,6 +44,38 @@ const load = async (rel) => {
   return m.exports;
 };
 const mod = { exports: await load(PRODUCT) };
+
+// 6艇の表の行を並べる製品の関数（useAiCopyText.js の buildAiCopyRows）。DB を読むフック・サービスだけを偽にして実物を呼ぶ
+const HOOK = "src/hooks/useAiCopyText.js";
+const hookOut = await bundle({
+  entryPoints: [path.join(ROOT, HOOK)],
+  bundle: true, write: false, platform: "node", format: "cjs", packages: "external", jsx: "automatic",
+  plugins: [{
+    name: "offline-rows",
+    setup(b) {
+      b.onResolve({ filter: /^react-i18next$/ }, () => ({ path: "i18n", namespace: "offline" }));
+      b.onResolve(
+        { filter: /(?:useRaceAnalysisData|useRaceEntryFlyingRows|useCurrentMeetFlyingBoats|useSixBoatCourseStats|analogyService|(?:^|\/)(?:core|[A-Za-z0-9_]*Queries)[A-Za-z0-9_]*)(?:\.js)?$/ },
+        (args) => ({ path: args.path, namespace: "offline" }),
+      );
+      b.onLoad({ filter: /.*/, namespace: "offline" }, (args) => ({
+        contents: args.path === "i18n"
+          ? 'export const useTranslation = () => ({ t: (k) => k, i18n: { resolvedLanguage: "ja" } });'
+          : args.path.endsWith("useRaceAnalysisData") ? "export const useRaceAnalysisData = () => ({ loading: false });"
+          : args.path.endsWith("useRaceEntryFlyingRows") ? "export const useRaceEntryFlyingRows = () => new Map();"
+          : args.path.endsWith("useSixBoatCourseStats") ? 'export const useSixBoatCourseStats = () => ({ status: "ready", rows: [] });'
+          : args.path.endsWith("useCurrentMeetFlyingBoats") ? "export const useCurrentMeetFlyingBoats = () => new Set();"
+          : 'const forbidden = () => { throw new Error("DB access forbidden"); };'
+            + " export const getRaceOriginalExhibition = forbidden; export const getAnalogyFacts = forbidden;"
+            + " export const getRacerScopedRaceStats = forbidden; export const getMeetScoreboard = forbidden;",
+      }));
+    },
+  }],
+});
+const hookMod = { exports: {} };
+new Function("require", "module", "exports", hookOut.outputFiles[0].text)(
+  createRequire(import.meta.url), hookMod, hookMod.exports);
+const { buildAiCopyRows } = hookMod.exports;
 const {
   AI_COPY_SCOPE, inCautionLines, factsLines, entryLines, meetLines, buildResearchSection,
 } = mod.exports;
@@ -207,6 +239,16 @@ check("渡す範囲の2段が定義されている",
 const premise = loadLocale("ja").aiCopy.premiseExhibitionUnpublished;
 check("[ja] 展示前の行: 展示前と、コピーし直すと入ることと、括弧の90日平均の説明",
   premise.startsWith("展示: 展示前（") && premise.includes("コピーし直すと入る") && premise.includes("括弧付きの過去90日平均"), premise);
+
+// 単勝回収率の行は6艇の表に出さない（オーナー承認 2026-12-02。AI が「回収率が高い＝買い」と読むため）。
+// 関数の有無でなく、製品が実際に並べる行を見る（行を足し戻す変異で落ちる）
+for (const lang of LANGS) {
+  const t = makeT(loadLocale(lang));
+  const rows = buildAiCopyRows(t, players, {}, { rows: new Map(), currentMeet: new Set() }, RACE_ID, null, { status: "ready", rows: [] });
+  check(`[${lang}] 6艇の表に単勝回収率の行が無い`, Array.isArray(rows) && rows.length > 0 &&
+    !rows.some((r) => r.key === "returnRate" || r.label === t("dataTable.rowReturnRate")),
+    JSON.stringify((rows ?? []).map((r) => r.key)));
+}
 
 // 新しい鍵が4言語に揃っている（追加だけで足す）
 const keys = (l) => Object.keys(loadLocale(l).aiCopy).filter((k) => k.startsWith("research")).sort().join(",");
