@@ -37,7 +37,17 @@ expect(!pastNotes.includes("aiCopy.note.motor\n") && !/aiCopy\.note\.motor$/m.te
 // 当日のレース（自社の値がある）
 const today = [ownRow(1, 52.1, 20), ownRow(2, 33, 0), ownRow(3, 40, 12)];
 expect(motorOf(today).label === "dataTable.rowMotor", "自社の値あり: 名前は過去90日（rowMotor）");
-expect(notesOf(today).includes("- dataTable.rowMotor: aiCopy.note.motor\n"), "自社の値あり: 注記は自社の文");
+// 全艇が自社の値の見本（旧は today を使っていたが、today は艇2が窓の走0で公式の値になる混在だった）
+const allOwn = [ownRow(1, 52.1, 20), ownRow(2, 33, 5), ownRow(3, 40, 12)];
+expect(notesOf(allOwn).includes("- dataTable.rowMotor: aiCopy.note.motor\n"), "自社の値あり: 注記は自社の文");
+
+// 混在（today: 艇1・3は自社、艇2は窓の走が0で公式の値）: 艇ごとに印を付け、注記も混在の文にする（#4108 のファン評価の P2）
+const mixedRow = motorOf(today);
+expect(mixedRow.noteKey === "motorMixed", "混在: 注記は混在の文（motorMixed）");
+expect(mixedRow.values[1].endsWith("aiCopy.motorOfficialMark"), "混在: 公式の値の艇に「公式」の印を付ける");
+expect(!mixedRow.values[0].includes("aiCopy.motorOfficialMark") && !mixedRow.values[2].includes("aiCopy.motorOfficialMark"), "混在: 自社の値の艇には印を付けない");
+expect(notesOf(today).includes("- dataTable.rowMotor: aiCopy.note.motorMixed"), "混在: 注記の行は混在の文を引く");
+expect(!motorOf(allOwn).values.some((v) => v.includes("aiCopy.motorOfficialMark")), "全艇が自社: 印を付けない");
 
 // ほかの行の注記は key で引くまま
 expect(notesOf(today).includes("- dataTable.rowWinRate: aiCopy.note.winRate"), "ほかの行の注記は今までどおり key で引く");

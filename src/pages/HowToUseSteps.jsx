@@ -43,10 +43,10 @@ function HowToStepTabDeepDiveContent() {
             （1コースが逃げたとき2着に来たコースの割合と2連単の出現率）
           </li>
           <li>
-            <strong>モータ情報</strong>: この会場のモーターの成績・調子
+            <strong>モーター</strong>: この会場のモーターの成績・調子
           </li>
           <li>
-            <strong>オッズ一覧</strong>: 発売中のオッズ
+            <strong>オッズ</strong>: 発売中のオッズ
           </li>
           <li>
             <strong>結果</strong>:
