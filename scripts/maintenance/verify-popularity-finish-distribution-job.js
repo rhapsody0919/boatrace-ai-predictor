@@ -11,7 +11,6 @@ import {
 import { monthRanges } from "../../src/pure/racerHistoryWindow.js";
 import { PGlite } from "@electric-sql/pglite";
 import { MIGRATION_220_SQL } from "./verifyData/popularity-finish-distribution-sql.js";
-import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
 
 const quiet = () => {};
 // JST 2026-12-03 08:00
@@ -163,12 +162,11 @@ assert.throws(() => sumCells([[{ popularity: 7, boat_number: 1, boats: "1", race
   assert.equal(seen, true);
 }
 
-// api の maxDuration はレジストリの maxDurationSec と同じ（Vercel はリテラルしか読まない）。本文の字は読まず export を import して見る
+// api の maxDuration は registry の popularity_finish_distribution.maxDurationSec（300）と同じリテラル。本文の字は読まず export を import して見る
+// （registry は大きく、ここから import すると変異を落とせないので、値は直に書いて照らす）
 {
   const api = await import("../../api/cron/popularity-finish-distribution.js");
-  const def = SCRAPE_JOBS.popularity_finish_distribution;
-  assert.ok(def, "registry に popularity_finish_distribution がある");
-  assert.equal(api.config?.maxDuration, def.maxDurationSec);
+  assert.equal(api.config?.maxDuration, 300);
   assert.equal(typeof api.default, "function");
 }
 
