@@ -3614,7 +3614,7 @@
       },
       "weather": {
         "name": "Wind & Course-1 Wins",
-        "description": "How wind direction (tail/head) and strength change the course-1 win rate versus the venue average, from official race results"
+        "description": "How wind direction (tail/head) and strength change the course-1 1st-place rate versus the venue average, from official race results"
       }
     },
     "info": {
@@ -3895,7 +3895,7 @@
       },
       "venueranking": {
         "title": "About Venue Ranking",
-        "dataView": "Aggregates today's finished races by venue and ranks them by four indicators: average trifecta payout (stable/rough), boat 1's Nige success rate, and the big-payout (¥10,000+) occurrence rate. Also shows boat 1's win rate over the past 90 days across all 24 venues (this one indicator alone is a 90-day aggregate, not today-only).",
+        "dataView": "Aggregates today's finished races by venue and ranks them by four indicators: average trifecta payout (stable/rough), the boat 1 Nige rate, and the big-payout (¥10,000+) occurrence rate. Also shows the boat 1 1st-place rate over the past 90 days across all 24 venues (this one indicator alone is a 90-day aggregate, not today-only).",
         "tips": [
           {
             "strong": "Stable venues",
@@ -3951,11 +3951,11 @@
       },
       "weather": {
         "title": "About wind and course-1 wins",
-        "dataView": "Using about 370,000 races from the official results (K files) since February 2020, we convert the wind at race time to the water's direction (tailwind = from Mark 2 toward Mark 1) and compare the course-1 win rate with the same venue's average. The comparison and pass criteria were fixed before looking at the results.",
+        "dataView": "Using about 370,000 races from the official results (K files) since February 2020, we convert the wind at race time to the water's direction (tailwind = from Mark 2 toward Mark 1) and compare the course-1 1st-place rate with the same venue's average. The comparison and pass criteria were fixed before looking at the results.",
         "tips": [
           {
             "strong": "Tailwinds of 4 m+",
-            "text": " lower the course-1 win rate at almost every venue"
+            "text": " lower the course-1 1st-place rate at almost every venue"
           },
           {
             "strong": "Headwinds of 4 m+",
@@ -4292,10 +4292,10 @@
     "toneNote": "The red and green on the difference apply only to bins where the 97.5% range of the difference does not cross 0 ({{bins}}).",
     "toneBin": "{{label}} {{low}} to {{high}} pt",
     "loading": "Loading…",
-    "fetchError": "Could not load the wind and course-1 win data.",
-    "lead": "How wind direction and strength change the course-1 win rate, compared with the average at the same venue.",
+    "fetchError": "Could not load the wind and course-1 1st-place data.",
+    "lead": "How wind direction and strength change the course-1 1st-place rate, compared with the average at the same venue. Course 1 means the boat innermost at the start. Boats 2 and up sometimes move inside when taking their courses, so it is not always boat 1.",
     "pooledTitle": "All 24 venues",
-    "headline": "With a tailwind of 4 m or more, the course-1 win rate falls below the venue average at almost every venue ({{same}} of {{total}}; average {{tail}} pt). With a headwind of 4 m or more, venues differ widely: some drop a lot, others barely change. At 2–3 m there is almost no change.",
+    "headline": "With a tailwind of 4 m or more, the course-1 1st-place rate falls below the venue average at almost every venue ({{same}} of {{total}}; average {{tail}} pt). With a headwind of 4 m or more, venues differ widely: some drop a lot, others barely change. At 2–3 m there is almost no change.",
     "bins": {
       "head_strong": "Strong headwind",
       "head": "Headwind",
@@ -4316,7 +4316,7 @@
       "stand": "Stands",
       "caption": "Tailwind = wind blowing from Mark 2 toward Mark 1. Headwind is the opposite. Mark 1 is on the right, seen from the stands."
     },
-    "barAria": "{{label}}: course-1 win rate {{rate}}% ({{diff}} pt vs venue average)",
+    "barAria": "{{label}}: course-1 1st-place rate {{rate}}% ({{diff}} pt vs venue average)",
     "diffPt": "{{diff}} pt",
     "raceCount_one": "{{countText}} race",
     "raceCount_other": "{{countText}} races",
@@ -4324,7 +4324,7 @@
     "pooledNote": "The vertical line is the overall average ({{base}}%). Each bar is the overall average plus the within-venue difference (the race-weighted average gap from each venue's own average). 97.5% range of the difference: strong tailwind {{tailLow}} to {{tailHigh}} pt, strong headwind {{headLow}} to {{headHigh}} pt.",
     "techniqueTitle": "How winning techniques shift (all 24 venues)",
     "techniqueLead": "Strong headwinds bring more makuri; strong tailwinds bring more sashi.",
-    "techniqueNote": "The technique mix is a descriptive tally. Unlike the course-1 win rate, it was not tested (no ranges or per-venue direction checks).",
+    "techniqueNote": "The technique mix is a descriptive tally. Unlike the course-1 1st-place rate, it was not tested (no ranges or per-venue direction checks).",
     "venueTitle": "Choose a venue",
     "venueAverage": "{{venue}} average: {{rate}}% ({{countText}} races)",
     "tooFew": "Too few races to show",
