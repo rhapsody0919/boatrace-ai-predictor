@@ -210,6 +210,12 @@
   color: var(--text-primary);
 }
 
+/* 節の中の導入は .home-ai-intro p の中央寄せ（720px）を受けず、見出しの左にそろえる */
+.home-ai-intro .home-ai-intro__data p {
+  max-width: none;
+  margin: 0 0 0.75rem;
+}
+
 .home-ai-intro__data ul {
   list-style: none;
   padding: 0;
