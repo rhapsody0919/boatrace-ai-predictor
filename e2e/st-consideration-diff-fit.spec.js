@@ -1,0 +1,67 @@
+import { test, expect } from "./fixtures.js";
+
+/**
+ * ST考察の差の段（オーナー決定 12/2 案A）: ja は「数字＋行見出しと同じ字」（32.9高・1.6低・0.6多・0.2少）。
+ * 375px で各セルの中に収まり（scrollWidth が clientWidth を超えない）、表がカードからはみ出さないこと、
+ * 差の文字と読み上げ（aria-label）の形を、描いたカードで見る。
+ */
+test.use({ viewport: { width: 375, height: 812 } });
+
+test("ST考察の差は数字＋行見出しと同じ字で、375px でセルとカードに収まる", async ({
+  page,
+}) => {
+  await page.goto("/races/2026-08-11");
+  await page.locator(".venue-grid-card--open").first().click();
+  await page.locator(".race-card .predict-btn").first().click();
+  await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
+  const card = page.locator(".rsc-card");
+  await card.waitFor({ state: "visible", timeout: 25000 });
+  await expect(page.locator(".rsc-sub")).toHaveText(
+    "値の下は平均より高い・低い量、その下が平均",
+  );
+
+  const m = await page.evaluate(() => {
+    const cardBox = document.querySelector(".rsc-card").getBoundingClientRect();
+    const grid = document.querySelector(".rsc-grid");
+    const wrap = document.querySelector(".rsc-grid-wrapper");
+    const cells = [...document.querySelectorAll(".rsc-grid tbody td")];
+    const diffs = [...document.querySelectorAll(".rsc-diff")].map((el) => ({
+      text: el.textContent,
+      label: el.getAttribute("aria-label"),
+      row: [...el.closest("tbody").children].indexOf(el.closest("tr")),
+      w: el.getBoundingClientRect().width,
+    }));
+    return {
+      cardW: cardBox.width,
+      gridW: grid.getBoundingClientRect().width,
+      wrapScroll: wrap.scrollWidth,
+      wrapClient: wrap.clientWidth,
+      cellOverflow: cells.filter((c) => c.scrollWidth > c.clientWidth + 1)
+        .length,
+      cellMinW: Math.min(...cells.map((c) => c.getBoundingClientRect().width)),
+      diffMaxW: Math.max(...diffs.map((d) => d.w)),
+      diffs,
+    };
+  });
+  console.log(
+    `[st-diff-fit 375px] card=${m.cardW}px grid=${m.gridW}px wrapper scroll/client=${m.wrapScroll}/${m.wrapClient} ` +
+      `セルのはみ出し=${m.cellOverflow} 最小セル幅=${m.cellMinW.toFixed(1)}px 差の最大幅=${m.diffMaxW.toFixed(1)}px`,
+  );
+  expect(m.diffs.length).toBeGreaterThan(0);
+  expect(m.cellOverflow).toBe(0);
+  expect(m.wrapScroll).toBeLessThanOrEqual(m.wrapClient + 1);
+  expect(m.gridW).toBeLessThanOrEqual(m.cardW + 1);
+  expect(m.diffMaxW).toBeLessThanOrEqual(m.cellMinW + 1);
+  // 行: 2＝安定率（高・低）、3＝抜出（多・少）、4＝出遅率（高・低）
+  const unit = { 2: /^[0-9.]+[高低]?$/, 3: /^[0-9.]+[多少]?$/, 4: /^[0-9.]+[高低]?$/ };
+  const tail = { 高: "高い", 低: "低い", 多: "多い", 少: "少ない" };
+  for (const d of m.diffs) {
+    expect(d.text).toMatch(unit[d.row]);
+    const last = d.text.slice(-1);
+    if (tail[last]) {
+      expect(d.label).toBe(`平均より${d.text.slice(0, -1)}${tail[last]}`);
+    } else {
+      expect(d.label).toBeNull();
+    }
+  }
+});

@@ -40,14 +40,40 @@ import FlyingBadge from "./FlyingBadge";
 import RaceStConsiderationCardFolds from "./RaceStConsiderationCardFolds";
 import "./RaceStConsiderationCard.css";
 
-/** 差の表示（+12.1 / −10.6）。符号は全角マイナスにせずCSSで色を分ける */
-function formatDiff(diff) {
+/** 差の段の語の鍵（行見出しの「高いほど良い・多いほど良い・低いほど良い」と同じ字）。[平均より上, 平均より下] */
+const DIFF_WORDS = {
+  stable: ["High", "Low"],
+  late: ["High", "Low"],
+  breakout: ["More", "Less"],
+};
+
+/**
+ * 差の段の文と読み上げ。ja は「32.9高」「1.6低」「0.6多」「0.2少」（数字＋行見出しと同じ字）、ほかの言語は +/− の符号。
+ * 表示の桁（1桁）で 0 になる差には字・符号を付けない（読み上げも付けない）。差が無いときは null
+ */
+function diffView(t, diff, kind) {
   if (diff === null || diff === undefined) return null;
-  const abs = Math.abs(diff).toFixed(1);
-  // 表示の桁で0になる差に符号を付けない（「−0.0」と出ていた）
-  if (Number(abs) === 0) return abs;
-  const sign = diff > 0 ? "+" : "−";
-  return `${sign}${abs}`;
+  const n = Math.abs(diff).toFixed(1);
+  if (Number(n) === 0) return { text: n, label: undefined };
+  const word = DIFF_WORDS[kind][diff > 0 ? 0 : 1];
+  return {
+    text: t(`stConsideration.diff${word}`, { n }),
+    label: t(`stConsideration.diffAria${word}`, { n }),
+  };
+}
+
+/** 差の段の1つ。読み上げは「平均より18.6低い」のように全部書く（見た目の「18.6低」だけだと何と比べた量か分からない） */
+function DiffSpan({ view, isBest }) {
+  return (
+    <span
+      className={`rsc-diff${isBest ? " ind-best" : ""}`}
+      style={isBest ? BEST_BADGE_STYLE : undefined}
+      role={view.label ? "img" : undefined}
+      aria-label={view.label}
+    >
+      {view.text}
+    </span>
+  );
 }
 
 /** 表示と同じ1桁に丸める。差は丸めた値どうしで出す（BOA-711: 「32.1 −0.7 平均32.9」と
@@ -220,21 +246,14 @@ function RunsRow({ columns }) {
 function StableCell({ stats, cell, isBest }) {
   const { t } = useTranslation();
   const value = stats?.stableRate ?? null;
-  const diff = stableDiffOf({ stats, cell });
+  const view = diffView(t, stableDiffOf({ stats, cell }), "stable");
   const small = isSmallSample(stats);
   return (
     <td className="rsc-cell">
       <span className={`rsc-value${small ? " is-small-sample" : ""}`}>
         {value === null ? "—" : value.toFixed(1)}
       </span>
-      {diff !== null && (
-        <span
-          className={`rsc-diff${isBest ? " ind-best" : ""}`}
-          style={isBest ? BEST_BADGE_STYLE : undefined}
-        >
-          {formatDiff(diff)}
-        </span>
-      )}
+      {view !== null && <DiffSpan view={view} isBest={isBest} />}
       {/* 選手側の値が「—」のとき（その条件での走が無い）は平均も
           出さない。「— 平均5.2」だけが並ぶと比較対象の無い数字が
           独り歩きする（レビュー指摘、2026-09-24） */}
@@ -300,14 +319,13 @@ function BreakoutCell({ course, stats, cell }) {
   const { t } = useTranslation();
   if (course === 1) return <InnerBoatBreakoutCell />;
   const { count, expected, breakoutDiff } = breakoutMetrics(stats, cell);
+  const breakoutView = diffView(t, breakoutDiff, "breakout");
   return (
     <td className="rsc-cell">
       <span className="rsc-value">
         {count === null ? "—" : t("stConsideration.times", { n: count })}
       </span>
-      {breakoutDiff !== null && (
-        <span className="rsc-diff">{formatDiff(breakoutDiff)}</span>
-      )}
+      {breakoutView !== null && <DiffSpan view={breakoutView} />}
       {expected !== null && (
         <span className="rsc-note-small">
           {t("stConsideration.expectedTimes", { n: expected.toFixed(1) })}
@@ -347,13 +365,14 @@ function LateCell({ stats, cell }) {
     round1(cell?.late_rate),
     METRIC_DIRECTION.lateRate,
   );
+  const view = diffView(t, diff, "late");
   const small = isSmallSample(stats);
   return (
     <td className="rsc-cell">
       <span className={`rsc-value${small ? " is-small-sample" : ""}`}>
         {value === null ? "—" : value.toFixed(1)}
       </span>
-      {diff !== null && <span className="rsc-diff">{formatDiff(diff)}</span>}
+      {view !== null && <DiffSpan view={view} />}
       {/* 選手側の値が「—」のとき（その条件での走が無い）は平均も
           出さない。「— 平均5.2」だけが並ぶと比較対象の無い数字が
           独り歩きする（レビュー指摘、2026-09-24） */}

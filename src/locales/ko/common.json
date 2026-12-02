@@ -4023,6 +4023,14 @@
     "histSt": "ST",
     "histStRank": "ST순위",
     "histRank": "착순",
+    "diffHigh": "+{{n}}",
+    "diffLow": "−{{n}}",
+    "diffMore": "+{{n}}",
+    "diffLess": "−{{n}}",
+    "diffAriaHigh": "평균보다 {{n}} 높음",
+    "diffAriaLow": "평균보다 {{n}} 낮음",
+    "diffAriaMore": "평균보다 {{n}} 많음",
+    "diffAriaLess": "평균보다 {{n}} 적음",
     "average": "평균{{value}}"
   },
   "nigeSimulation": {

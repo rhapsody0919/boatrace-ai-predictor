@@ -3994,7 +3994,7 @@
   "stConsideration": {
     "title": "ST考察",
     "subtitle": "下段は同じコース・同じ級別の平均との差。コースは枠なり進入の想定（前付けがあるレースでは実際の進入とずれる）",
-    "subtitleDiff": "値の下の±は、同じコース・同じ級別の平均との差",
+    "subtitleDiff": "値の下は平均より高い・低い量、その下が平均",
     "window": "比べる平均の集計期間 {{start}}〜{{end}}",
     "periodLine": "比べる平均は {{start}}〜{{end}}。選手の値は、このレースより前の走",
     "ownWindow": "選手の値は、このレースより前の走で集計しています",
@@ -4023,6 +4023,14 @@
     "histSt": "ST",
     "histStRank": "ST順",
     "histRank": "着順",
+    "diffHigh": "{{n}}高",
+    "diffLow": "{{n}}低",
+    "diffMore": "{{n}}多",
+    "diffLess": "{{n}}少",
+    "diffAriaHigh": "平均より{{n}}高い",
+    "diffAriaLow": "平均より{{n}}低い",
+    "diffAriaMore": "平均より{{n}}多い",
+    "diffAriaLess": "平均より{{n}}少ない",
     "average": "平均{{value}}"
   },
   "nigeSimulation": {
