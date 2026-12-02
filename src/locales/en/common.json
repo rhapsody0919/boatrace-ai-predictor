@@ -774,7 +774,8 @@
     "noNextRace": "No next race"
   },
   "raceSummary": {
-    "title": "Six entrants"
+    "title": "Six entrants",
+    "helpLabel": "Front-taker tag"
   },
   "frontTaking": {
     "badge": "Front-taker",

@@ -65,6 +65,14 @@
   color: var(--text-secondary);
 }
 
+/* 見出しの右、「?」の前の「イン屋の札」。見出しより小さい灰の字。見出しとは間を空ける */
+.race-entrants__help-label {
+  margin-left: var(--spacing-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-2xs);
+  white-space: nowrap;
+}
+
 .race-entrants__inya-facts {
   /* 札との間は 8px（行の gap 4px と合わせて） */
   margin-left: var(--spacing-1);

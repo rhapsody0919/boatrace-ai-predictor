@@ -66,13 +66,22 @@ export default function RaceEntrantsSummary({ players, raceId = null }) {
       <div className="race-entrants__head">
         <span className="race-entrants__title">{t("raceSummary.title")}</span>
         {hasInya && (
-          <TermHintButton
-            termKey="frontTaking"
-            values={{
-              minRuns: FRONT_TAKING_MIN_RUNS,
-              minRate: FRONT_TAKING_MIN_RATE,
-            }}
-          />
+          <>
+            {/* 「?」が見出しの説明に読めた（ファン評価 P2）ので、何の説明かを「?」の前に言う */}
+            <span
+              className="race-entrants__help-label"
+              data-testid="race-entrants-help-label"
+            >
+              {t("raceSummary.helpLabel")}
+            </span>
+            <TermHintButton
+              termKey="frontTaking"
+              values={{
+                minRuns: FRONT_TAKING_MIN_RUNS,
+                minRate: FRONT_TAKING_MIN_RATE,
+              }}
+            />
+          </>
         )}
       </div>
     <ul
