@@ -51,6 +51,7 @@ for (const [label, handler, path, method, status, reason] of [
   ["POST は 405", tableHandler, "/venues", "POST", 405, "method"],
   ["許可の外の表は 404", tableHandler, "/race_entries?race_id=eq.2026-12-01-01-01", "GET", 404, "not_allowed"],
   ["許可の外の関数は 404", rpcHandler, "/rpc/get_today_races", "GET", 404, "not_allowed"],
+  ["rpc の口は表の許可を使わない", rpcHandler, "/rpc/venues", "GET", 404, "not_allowed"],
   ["許可の外の印の値は 400", tableHandler, "/venues?__a=x", "GET", 400, "accept"],
   ["Prefer の許可の外は 400", tableHandler, "/venues?__p=return%3Drepresentation", "GET", 400, "prefer"],
   ["列の名前でない引数は 400", tableHandler, "/venues?data-%3Ex=eq.1", "GET", 400, "param"],
