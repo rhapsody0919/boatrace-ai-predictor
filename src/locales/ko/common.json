@@ -3002,7 +3002,18 @@
     "researchFailedNote": "참고: 불러오지 못해 넣지 않은 집계: {{items}}",
     "copying": "복사 중…",
     "researchLoading": "용신 레이더 집계를 불러오는 중…",
-    "inlinePromptCaption": "질문 「{{label}}」을(를) 붙여 복사합니다(위 배너에서 변경)"
+    "inlinePromptCaption": "질문 「{{label}}」을(를) 붙여 복사합니다(위 배너에서 변경)",
+    "bannerUsage": "ChatGPT·Gemini 같은 AI에 붙여넣고 이어서 질문할 수 있습니다",
+    "badgeBefore": "전시 전",
+    "badgeAfter": "전시 반영됨",
+    "bannerSummary": "{{scope}}, {{question}}",
+    "bannerChange": "바꾸기",
+    "scopeHeading": "넘길 범위",
+    "scopeTable": "출주표 데이터만",
+    "scopeRyujin": "용신 집계도",
+    "questionHeading": "질문",
+    "chipHeading": "위의 질문 대신 이 질문으로 복사",
+    "exhibitionBeforeNote": "전시 전이라 전시 행은 비어 있습니다. 전시가 나온 뒤 페이지를 다시 열어 복사하면 들어갑니다"
   },
   "review": {
     "finishPosition": "{{position}}착",

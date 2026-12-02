@@ -6,6 +6,9 @@ import { openFixedRaceBeforeStart } from "./helpers.js";
 test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
+  // 全文と質問の型は「変える」を開いた中にある（G1 作り直し 3/5。閉じた形が標準）。開いた状態から始める
+  test.beforeEach(({ page }) => page.addInitScript(() => localStorage.setItem("boatai-user:ai-copy-open", "open")));
+
   test("結果未確定レースでバナー・インラインのコピーボタンが表示される", async ({
     page,
   }) => {
@@ -181,7 +184,7 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     await expect(preview).toContainText("| 項目 |");
     await expect(preview).toContainText("出典: 龍神レーダー");
     // 「データだけ」に切り替えると質問文が差し替わる
-    await page.getByRole("radio", { name: "データだけ" }).click();
+    await page.getByRole("radio", { name: "データだけ", exact: true }).click();
     await expect(preview).toContainText("このあと質問します。");
     // ページ末尾のボタンに、上で選んだ質問が添えられる（BOA-770 ファン評価）
     await expect(page.locator(".ai-copy-inline")).toContainText(

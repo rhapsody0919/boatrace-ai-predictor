@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { aiCopyFollowUpKeys } from "../../utils/aiCopyPrompts";
-import { isInCautionEnabled } from "../../config/featureFlags";
 
 export default function AiCopyBannerPreviewBody({ buildText, loadResearch, promptType }) {
   const { t } = useTranslation();
@@ -61,29 +59,6 @@ export default function AiCopyBannerPreviewBody({ buildText, loadResearch, promp
           {t("aiCopy.researchLoading")}
         </p>
       )}
-      <p
-        style={{
-          margin: "8px 0 0",
-          fontSize: "var(--font-size-sm)",
-          fontWeight: 600,
-          color: "var(--color-gray-700)",
-        }}
-      >
-        {t("aiCopy.followUpHeading")}
-      </p>
-      <ul
-        style={{
-          margin: "4px 0 0",
-          paddingLeft: "1.25rem",
-          fontSize: "var(--font-size-sm)",
-          color: "var(--color-gray-600)",
-          lineHeight: 1.6,
-        }}
-      >
-        {aiCopyFollowUpKeys(isInCautionEnabled()).map((key) => (
-          <li key={key}>{t(key)}</li>
-        ))}
-      </ul>
     </>
   );
 }

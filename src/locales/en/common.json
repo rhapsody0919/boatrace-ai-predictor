@@ -3008,7 +3008,18 @@
     "researchFailedNote": "Note: these aggregates could not be loaded and are left out: {{items}}",
     "copying": "Copying…",
     "researchLoading": "Loading Ryujin Radar aggregates…",
-    "inlinePromptCaption": "Copies with the \"{{label}}\" question (change it in the banner above)"
+    "inlinePromptCaption": "Copies with the \"{{label}}\" question (change it in the banner above)",
+    "bannerUsage": "Paste it into an AI such as ChatGPT or Gemini and keep asking",
+    "badgeBefore": "Before exhibition",
+    "badgeAfter": "Exhibition included",
+    "bannerSummary": "{{scope}}, {{question}}",
+    "bannerChange": "Change",
+    "scopeHeading": "What to include",
+    "scopeTable": "Entry data only",
+    "scopeRyujin": "With Ryujin aggregates",
+    "questionHeading": "Question",
+    "chipHeading": "Copy with this question instead of the one above",
+    "exhibitionBeforeNote": "The exhibition rows are empty because the exhibition has not happened yet. Reopen the page after it is out and copy again to include them"
   },
   "review": {
     "finishPosition": "P{{position}}",
