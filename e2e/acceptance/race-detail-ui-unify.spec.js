@@ -35,8 +35,22 @@ async function openRaceDetail(page) {
   await expect(page).toHaveURL(/\/race\//);
 }
 
+// レース詳細のタブは名前が変わる（導線の直し 2026-12）ので、spec のタブ名から印（data-tab-id）を引いて押す
+const RACE_TAB_IDS = {
+  基本情報: "basic",
+  枠別情報: "waku",
+  イン崩れ: "aiPrediction",
+  モータ情報: "motor",
+  今節: "meet",
+  直前情報: "beforeInfo",
+  オッズ一覧: "oddsList",
+  結果: "result",
+};
+
 // spec のタブ名をそのまま使う。tab ロールで無い実装（ボタン）も許容する
 function tabLocator(page, name) {
+  const id = RACE_TAB_IDS[name];
+  if (id) return page.locator(`.race-tabs-btn[data-tab-id="${id}"]`).first();
   return page
     .getByRole("tab", { name, exact: true })
     .or(page.getByRole("button", { name, exact: true }))
