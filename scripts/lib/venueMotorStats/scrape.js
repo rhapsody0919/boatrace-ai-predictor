@@ -27,15 +27,32 @@ export function createParsers(fetchImpl = fetch) {
   }
 
   return {
-    genericTable: async (venue) => {
-      const html = await fetchHtml(venue.url);
-      return parseGenericMotorTable(cheerio.load(html));
-    },
-    gamagori: async (venue) => {
-      const html = await fetchHtml(venue.url);
-      return parseGamagoriMotorTable(cheerio.load(html));
-    },
+    genericTable: async (venue) =>
+      parseMotorPage(await fetchHtml(venue.url), parseGenericMotorTable),
+    gamagori: async (venue) =>
+      parseMotorPage(await fetchHtml(venue.url), parseGamagoriMotorTable),
   };
+}
+
+/** 新モーターへの切り替えの期間で、会場が成績の表を外して告知だけを出している（構造の変化ではない） */
+export const MOTOR_CHANGEOVER_REASON = "motor_changeover";
+// 唐津（2026-09）・丸亀（2026-09）・児島（2026-11〜12）の告知の実物に共通する語（__fixtures__ の karatsu・marugame、児島は 12/2 に取得）
+const CHANGEOVER_NOTICE_RE = /新モーターを使用/;
+
+/**
+ * 1ページを解析する。表が見つからず、ページに新モーターの告知があれば、理由を motor_changeover にする。
+ * motor_stats_table_not_found のままだと構造の変化の疑い（driftHealth.js）に数えられ、切り替えの期間が
+ * 閾値の14日を超えると誤った警告になる（児島は 11/17〜12/9 で約3週間）。パーサーの戻り値は変えない
+ * @param {string} html
+ * @param {(cheerio: import("cheerio").CheerioAPI) => {data: Array|null, reason: string|null}} parse
+ */
+export function parseMotorPage(html, parse) {
+  const $ = cheerio.load(html);
+  const result = parse($);
+  if (result.data || result.reason !== "motor_stats_table_not_found") return result;
+  return CHANGEOVER_NOTICE_RE.test($("body").text())
+    ? { data: null, reason: MOTOR_CHANGEOVER_REASON }
+    : result;
 }
 
 const defaultParsers = createParsers();
