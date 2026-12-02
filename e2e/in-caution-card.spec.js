@@ -174,7 +174,8 @@ test.describe("イン崩れ注意度のカード（BOA-822、?caution=1）", () 
       .getByRole("link", { name: /類似レースで見ると？/ })
       .click({ timeout: 20000 });
     await expect(
-      page.getByRole("tab", { name: "類似レース", selected: true }),
+      // exact: レース詳細のタブ「龍神ソナー（類似レース）」（導線の直し 2026-12）に部分一致させない
+      page.getByRole("tab", { name: "類似レース", selected: true, exact: true }),
     ).toBeVisible({ timeout: 10000 });
   });
 });
