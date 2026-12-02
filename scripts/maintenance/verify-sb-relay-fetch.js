@@ -13,8 +13,7 @@ process.env.VITE_SUPABASE_URL = "https://example.supabase.test";
 process.env.VITE_SUPABASE_ANON_KEY = "anon-test-key";
 
 import { createClient } from "@supabase/supabase-js";
-import { RELAY_TABLES as API_TABLES } from "../../api/_lib/sbRelay.js";
-import tableHandler from "../../api/sb/rest/v1/[sbRelayTable].js";
+import { RELAY_TABLES as API_TABLES, createRelayHandler } from "../../api/_lib/sbRelay.js";
 import {
   RELAY_TABLES,
   createRelayFetch,
@@ -119,6 +118,8 @@ const throughRelay = async (url, init) => {
   }
   return fakeSupabase(url, init);
 };
+// 入口のファイル（api/sb/rest/v1/[sbRelayTable].js）は1行の組み立てだけで、その確かめは verify-sb-relay.js が持つ
+const tableHandler = createRelayHandler("table", "sbRelayTable");
 const fallbacks = [];
 const relayed = createClient(SB, "anon-test-key", {
   global: { fetch: createRelayFetch(throughRelay, RELAY, (r) => fallbacks.push(r)) },
