@@ -72,7 +72,7 @@ for (const viewport of [
         await expect(section.locator("h2")).toHaveText(
           `ボートレース${name}の出走表・結果・データ`,
         );
-        await expect(section.locator("p")).toContainText(`ボートレース${name}の今日の出走表`);
+        await expect(section.locator("p")).toContainText(`ボートレース${name}の開催日には、その日の出走表`);
         for (const word of ["予想", "競艇", "数え"]) {
           await expect(section).not.toContainText(word);
         }
