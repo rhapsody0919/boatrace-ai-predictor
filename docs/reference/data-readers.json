@@ -10,14 +10,14 @@
     "tableReaders": 996,
     "tableWriters": 208,
     "rpcCallers": 60,
-    "nameMentions": 290,
+    "nameMentions": 294,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 22,
     "unresolved": 39,
     "parseErrors": 0,
-    "uncoveredFiles": 58
+    "uncoveredFiles": 61
   },
   "tables": {
     "accuracy_cache": {
@@ -18334,6 +18334,10 @@
         "scripts/analysis/past-rate-check/label-threshold.py:443",
         "scripts/analysis/past-rate-check/slit-pattern-rates.py:76",
         "scripts/analysis/past-rate-check/slit-pattern-rates.py:90",
+        "scripts/analysis/st-consideration-effect/analyze_st.py:17",
+        "scripts/analysis/st-consideration-effect/analyze_st.py:33",
+        "scripts/analysis/st-consideration-effect/extra_given_avgst.py:18",
+        "scripts/analysis/st-consideration-effect/prep_st.py:63",
         "scripts/maintenance/delete-phantom-races.js:89",
         "scripts/ml/analogy/features.py:303",
         "scripts/ml/analogy/features.py:540",
@@ -30955,6 +30959,9 @@
     "scripts/analysis/original-exhibition/forecast-slit.py",
     "scripts/analysis/past-rate-check/label-threshold.py",
     "scripts/analysis/past-rate-check/slit-pattern-rates.py",
+    "scripts/analysis/st-consideration-effect/analyze_st.py",
+    "scripts/analysis/st-consideration-effect/extra_given_avgst.py",
+    "scripts/analysis/st-consideration-effect/prep_st.py",
     "scripts/maintenance/guard_weakening/tests/test_verify_guard.py",
     "scripts/maintenance/guard_weakening/verify_guard.py",
     "scripts/ml/analogy/db.py",
