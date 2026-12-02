@@ -13,7 +13,7 @@ import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey, LAYOUT_LIMIT } from "../pure/indicatorLayout.js";
-import { MY_CATALOG, MY_SCENE } from "../pure/myParts.js";
+import { MY_CATALOG, MY_PART_PICS, MY_SCENE } from "../pure/myParts.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
 import "./MyDashboard.css";
 
@@ -249,7 +249,32 @@ function PartBody({ card, params }) {
   return Part ? <Part params={params} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>;
 }
 
-function MyBanner({ status }) {
+// 帯の見本に出す部品（主語の要らない物。気になるレースは「＋気になる」で加えるので出さない）
+const SAMPLE_CARDS = ["my.gradeRacesToday", "my.venuesToday", "my.favoriteVenuesToday", "my.upcomingDeadline", "my.todayInCaution", "my.formRanking", "my.favoriteRuns"];
+const SAMPLE_MAX = 4;
+
+/** 既定の帯の中の見本（screens §3「何を足せるかを物で見せる」）。まだ入っていない部品を4つまで横に流し、押せばその場で足す */
+function SampleStrip({ items, onAdd }) {
+  const { t } = useTranslation();
+  const has = new Set(items.map((it) => it.card));
+  const cards = SAMPLE_CARDS.filter((c) => !has.has(c)).slice(0, SAMPLE_MAX);
+  if (cards.length === 0) return null;
+  return (
+    <div className="my-dashboard__samples">
+      {cards.map((card) => (
+        <div key={card} className="my-dashboard__sample">
+          <span className="my-dashboard__sample-pic" aria-hidden="true">
+            {MY_PART_PICS[card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
+          </span>
+          <b>{t(nameKey(card))}</b>
+          <button type="button" onClick={() => onAdd({ card })}>{t("myBoard.add.sampleAdd")}</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MyBanner({ status, items, onAdd }) {
   const { t } = useTranslation();
   if (status === "newer") return <div className="my-dashboard__banner">{t("myBoard.newer")}</div>;
   if (status !== "default") return null;
@@ -258,6 +283,7 @@ function MyBanner({ status }) {
       <b>{t("myBoard.bannerLead")}</b>
       {t("myBoard.bannerRest")}
       <span className="my-dashboard__hint">{t("myBoard.bannerHint")}</span>
+      <SampleStrip items={items} onAdd={onAdd} />
     </div>
   );
 }
@@ -293,7 +319,7 @@ export default function MyDashboard() {
       <div className={`my-dashboard${drag ? " my-dashboard--dragging" : ""}`}>
         <h1 className="my-dashboard__title">{t("myBoard.title")}</h1>
         <p className="my-dashboard__subtitle">{t("myBoard.subtitle")}</p>
-        <MyBanner status={status} />
+        <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})} />
         {status === "empty" ? (
           <div className="my-dashboard__empty">
             <p>{t("myBoard.empty")}</p>
