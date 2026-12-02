@@ -32,8 +32,8 @@ export function termStartOf(today) {
  * @param {readonly TermRow[]} rows 1選手の集計中の期の行（kb・main の層をまたいでよい）
  * @returns {{starts: number, first: number, second: number, f: number, l: number,
  *   winRate: number|null, top2Rate: number|null, gradeUnknown: boolean}}
- *   winRate は小数2桁（careerWinRate と同じ丸め）、top2Rate は%の小数1桁で小数第2位以下を切り捨て（公式の期別成績と同じ。
- *   2027年前期の1,618人で四捨五入だと691人ずれ、切り捨てで説明がつく。窓口の読み取り 2026-12-02）。出走0なら null。
+ *   winRate は小数2桁（careerWinRate と同じ丸め）、top2Rate は%の小数1桁で「小数第2位に四捨五入してから第1位で切り捨て」
+ *   （公式の期別成績と同じ。2027年前期の1,618人で、四捨五入だと691人・切り捨てだと49人ずれ、この形で説明がつく。窓口の読み取り 2026-12-02）。出走0なら null。
  *   グレードの分からない走（race_grade = unknown）があると着順点が決まらないので winRate は null（走数・率は出す）
  */
 export function termProgress(rows) {
@@ -64,7 +64,7 @@ export function termProgress(rows) {
     l: count("l1"),
     winRate:
       starts === 0 || gradeUnknown ? null : Math.floor((points * 200 + starts) / (starts * 2)) / 100,
-    top2Rate: starts === 0 ? null : Math.floor(((first + second) * 1000) / starts) / 10,
+    top2Rate: starts === 0 ? null : Math.floor(Math.round(((first + second) * 10000) / starts) / 10) / 10,
     gradeUnknown,
   };
 }

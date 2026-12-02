@@ -8,7 +8,7 @@
  * 4. グレードの分からない走があれば勝率は出さない（走数・2連対率は出す）。出走0は null
  * 5. 集計中の期の始まりは 5/1・11/1（4/30 は前年の 11/1、10/31 は 5/1）
  * 6. kb と main の層の行を足す（11/1〜12/2 は kb、12/3〜は main の期がある）
- * 7. 2連対率は公式と同じく小数第2位以下を切り捨て
+ * 7. 2連対率は公式と同じく小数第2位に四捨五入してから第1位で切り捨て
  */
 import assert from "node:assert/strict";
 import { termProgress, termStartOf } from "../../src/pure/racerTermProgress.js";
@@ -68,10 +68,16 @@ check("5. 集計中の期の始まり", () => {
   assert.throws(() => termStartOf("2026/12/02"), /YYYY-MM-DD/);
 });
 
-check("7. 2連対率は小数第2位以下を切り捨て（公式と同じ）", () => {
-  assert.equal(termProgress([r({ p1: 4, p2: 6, p6: 56 })]).top2Rate, 15.1); // 10/66 = 15.15…
-  assert.equal(termProgress([r({ p1: 2, p2: 4, p6: 19 })]).top2Rate, 24); // 6/25 = 24.0
-  assert.equal(termProgress([r({ p1: 2, p2: 5, p6: 24 })]).top2Rate, 22.5); // 7/31 = 22.58…
+check("7. 2連対率は小数第2位に四捨五入してから第1位で切り捨て（公式と同じ）", () => {
+  const top2 = (n, starts) => termProgress([r({ p1: n, p6: starts - n })]).top2Rate;
+  // 窓口が公式の期別成績と照らした見本（2026-12-02）
+  assert.equal(top2(10, 66), 15.1); // 15.1515 → 15.15 → 15.1
+  assert.equal(top2(7, 31), 22.5); // 22.5806 → 22.58 → 22.5
+  assert.equal(top2(6, 25), 24); // 24.0
+  assert.equal(top2(5, 41), 12.2); // 12.1951 → 12.20 → 12.2（切り捨てだけだと 12.1）
+  assert.equal(top2(18, 47), 38.3); // 38.2979 → 38.30 → 38.3
+  assert.equal(top2(21, 118), 17.8); // 17.7966 → 17.80 → 17.8
+  assert.equal(top2(27, 86), 31.4); // 31.3953 → 31.40 → 31.4
 });
 
 check("6. 層の行を足す", () => {
