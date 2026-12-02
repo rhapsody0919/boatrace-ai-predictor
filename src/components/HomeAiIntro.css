@@ -195,3 +195,47 @@
     font-size: 0.85rem;
   }
 }
+
+/* 「ボートレースのデータ分析で見られること」の節（2026-12-02）。説明文と同じ幅で、行の頭にリンク、下に1行の説明 */
+.home-ai-intro__data {
+  max-width: 720px;
+  margin: 1.5rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.home-ai-intro__data h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.home-ai-intro__data ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.home-ai-intro__data li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--border-hairline);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* 既定のリンク色はダークの背景で読めないので、テーマで切り替わるアクセント色（.home-ai-intro__facts a と同じ） */
+.home-ai-intro__data a {
+  color: var(--brand-accent-primary);
+  font-weight: var(--font-weight-bold);
+}
+
+.home-ai-intro__data span {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}

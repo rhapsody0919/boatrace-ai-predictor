@@ -7,6 +7,7 @@ import {
 } from "../utils/homeAiIntroFaq.js";
 import { formatUpdatedAtJstParts } from "../utils/formatters.js";
 import { OPERATOR_NAME } from "../constants/index.js";
+import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
 import "./HomeAiIntro.css";
 
 /**
@@ -80,6 +81,8 @@ function HomeAiIntro({ lastUpdated = null }) {
           : t("home.aiIntro.toolsIntroSonarOnly")}
       </p>
 
+      {i18n.resolvedLanguage === "ja" && <HomeDataGuide />}
+
       <div className="home-ai-intro__check">
         <h3>{t("home.aiIntro.checkTitle")}</h3>
         <div className="home-ai-intro__tools">
@@ -138,6 +141,32 @@ function HomeAiIntro({ lastUpdated = null }) {
         </script>
       </div>
     </section>
+  );
+}
+
+/**
+ * 「ボートレースのデータ分析で見られること」の節（2026-12-02、コアアップデートからの回復の手1）。ja だけ。
+ * 過去の実際のレースで数えたデータの深いページへの入口。文と行き先は src/pure/homeDataGuide.js（ボット向けと共有）
+ */
+function HomeDataGuide() {
+  const g = HOME_DATA_GUIDE;
+  return (
+    <div className="home-ai-intro__data">
+      <h3>{g.title}</h3>
+      <p>{g.lead}</p>
+      <ul>
+        {g.items.map((item) => (
+          <li key={item.href}>
+            {item.href.startsWith("#") ? (
+              <a href={item.href}>{item.label}</a>
+            ) : (
+              <Link to={item.href}>{item.label}</Link>
+            )}
+            <span>{item.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
