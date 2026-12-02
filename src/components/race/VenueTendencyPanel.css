@@ -147,10 +147,22 @@
   color: var(--text-secondary);
 }
 
-.vtp-insufficient {
-  font-size: var(--font-size-xs);
+/* 母数が30件未満の値は灰の字（名前・率）。母数・件数の行は元から灰 */
+.vtp-value.is-low-sample .vtp-main {
   color: var(--text-secondary);
-  font-style: italic;
+}
+
+/* 名前と率は別の行。同数の1位は名前を1行ずつにして少し小さくし、375px の列に収める */
+.vtp-name {
+  display: block;
+}
+
+.vtp-main.is-tie .vtp-name {
+  font-size: var(--font-size-2xs);
+}
+
+.vtp-rate {
+  display: block;
 }
 
 .vtp-empty {

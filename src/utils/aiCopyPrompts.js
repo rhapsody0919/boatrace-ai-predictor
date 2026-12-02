@@ -1,115 +1,66 @@
 /**
- * race-ai-copy機能の分析依頼プロンプト種別定義
+ * race-ai-copy機能の質問の型（G1 の AI用にコピー 2/5）。
+ * 龍神はサイトで予想を出さない（オーナー 2026-11-27）ので、AI に1着や買い目を答えさせず、
+ * 使う人が自分で決めるための材料を並べさせる相談の型にする。
  */
-import { getVolatilityLevel } from "./volatilityLevel.js";
 
 export const AI_COPY_PROMPT_TYPES = {
-  WIN: "win",
-  TRIFECTA: "trifecta",
-  TRIO: "trio",
-  // 1マークの展開と注目艇を聞く（BOA-770 推奨8）
+  // 軸の相談
+  AXIS: "axis",
+  // 買い目の相談。予算・点数の欄は文に置かない（金額を主役にしない）。使う人が貼った後に自分で書き足す
+  BETS: "bets",
+  // 1マークの展開と注目艇を聞く
   TURN: "turn",
-  // 質問を付けずデータだけ渡す。貼ってから自分で聞く人向け（BOA-770 推奨8）
+  // 質問を付けずデータだけ渡す。貼ってから自分で聞く人向け
   DATA_ONLY: "dataOnly",
-  VOLATILITY_TRIFECTA: "volatilityTrifecta",
 };
 
 const PROMPT_KEY_MAP = {
-  [AI_COPY_PROMPT_TYPES.WIN]: {
-    promptKey: "aiCopy.promptWin",
-    labelKey: "aiCopy.promptSelectorWin",
+  [AI_COPY_PROMPT_TYPES.AXIS]: {
+    promptKey: "aiCopy.promptAxis",
+    labelKey: "aiCopy.promptSelectorAxis",
   },
-  [AI_COPY_PROMPT_TYPES.TRIFECTA]: {
-    promptKey: "aiCopy.promptTrifecta",
-    labelKey: "aiCopy.promptSelectorTrifecta",
-  },
-  [AI_COPY_PROMPT_TYPES.TRIO]: {
-    promptKey: "aiCopy.promptTrio",
-    labelKey: "aiCopy.promptSelectorTrio",
+  [AI_COPY_PROMPT_TYPES.BETS]: {
+    promptKey: "aiCopy.promptBets",
+    labelKey: "aiCopy.promptSelectorBets",
   },
   [AI_COPY_PROMPT_TYPES.TURN]: {
-    promptKey: "aiCopy.promptTurn",
-    labelKey: "aiCopy.promptSelectorTurn",
+    promptKey: "aiCopy.promptFlow",
+    labelKey: "aiCopy.promptSelectorFlow",
   },
   [AI_COPY_PROMPT_TYPES.DATA_ONLY]: {
-    promptKey: "aiCopy.promptDataOnly",
+    promptKey: "aiCopy.promptData",
     labelKey: "aiCopy.promptSelectorDataOnly",
-  },
-  [AI_COPY_PROMPT_TYPES.VOLATILITY_TRIFECTA]: {
-    promptKey: "aiCopy.promptVolatilityTrifecta",
-    labelKey: "aiCopy.promptSelectorVolatilityTrifecta",
   },
 };
 
-/**
- * @param {function} t - i18nの翻訳関数
- * @param {{volatilityPercentile?: number|null, inCautionLevel?: string|null, inCautionEnabled?: boolean}} [options]
- *   inCautionEnabled（BOA-822 の機能フラグ）が true なら、旧指数ではなくイン崩れ注意度の段（崩れやすい = "high"）で決める
- * @returns {{type:string, label:string}[]}
- *
- * volatilityTrifecta（イン崩れ狙い）は、実際にイン崩れ注意度が高い
- * （getVolatilityLevel === 'high'、他のイン崩れ表示と同じ閾値）レースでしか
- * 前提が成立しないため、該当しないレースでは選択肢自体を出さない
- * （堅いレースで「1号艇が崩れる前提」のプロンプトを出すのは実態と矛盾するため）
- */
-export function getAiCopyPromptOptions(
-  t,
-  {
-    volatilityPercentile,
-    inCautionLevel = null,
-    inCautionEnabled = false,
-  } = {},
-) {
-  const isVolatile = inCautionEnabled
-    ? inCautionLevel === "high"
-    : getVolatilityLevel(volatilityPercentile) === "high";
-  return Object.entries(PROMPT_KEY_MAP)
-    .filter(
-      ([type]) =>
-        type !== AI_COPY_PROMPT_TYPES.VOLATILITY_TRIFECTA || isVolatile,
-    )
-    .map(([type, { labelKey }]) => ({
-      type,
-      label: t(labelKey),
-    }));
+const FALLBACK_TYPE = AI_COPY_PROMPT_TYPES.AXIS;
+
+/** 質問の型の選択肢（表示の順）。どのレースでも同じ4つ */
+export function getAiCopyPromptOptions(t) {
+  return Object.entries(PROMPT_KEY_MAP).map(([type, { labelKey }]) => ({
+    type,
+    label: t(labelKey),
+  }));
 }
 
 /**
- * @param {{inCautionEnabled?: boolean}} [options] true（BOA-822 の機能フラグ）なら、イン崩れ狙いの質問は展開予測に
- *   触れない文にする（展開予測の節をコピーに入れないため）
+ * 質問の文。書き出し（何を渡したか）＋型ごとの依頼＋末尾の断り（全部の型に付ける）
+ * @param {{research?: boolean}} [options] research が false（出走表データだけを渡す範囲）なら、書き出しから龍神レーダーの集計を外す
  */
-export function getAiCopyPromptText(
-  t,
-  promptType,
-  { inCautionEnabled = false } = {},
-) {
-  if (inCautionEnabled) {
-    // 展開予測の節をコピーに入れないので、展開予測に触れない文にする（ファン評価3周目）
-    if (promptType === AI_COPY_PROMPT_TYPES.VOLATILITY_TRIFECTA)
-      return t("aiCopy.promptInCautionTrifecta");
-    if (promptType === AI_COPY_PROMPT_TYPES.TURN)
-      return t("aiCopy.promptTurnInCaution");
-  }
-  const entry =
-    PROMPT_KEY_MAP[promptType] ?? PROMPT_KEY_MAP[AI_COPY_PROMPT_TYPES.WIN];
-  return t(entry.promptKey);
+export function getAiCopyPromptText(t, promptType, { research = true } = {}) {
+  const entry = PROMPT_KEY_MAP[promptType] ?? PROMPT_KEY_MAP[FALLBACK_TYPE];
+  const lead = t(research ? "aiCopy.promptLead" : "aiCopy.promptLeadTable");
+  return `${t(entry.promptKey, { lead })}\n\n${t("aiCopy.promptDisclaimer")}`;
 }
 
 /** 質問の種別の表示名（ページ末尾のボタンに、どの質問付きでコピーするかを添える） */
 export function getAiCopyPromptLabel(t, promptType) {
-  const entry =
-    PROMPT_KEY_MAP[promptType] ?? PROMPT_KEY_MAP[AI_COPY_PROMPT_TYPES.WIN];
+  const entry = PROMPT_KEY_MAP[promptType] ?? PROMPT_KEY_MAP[FALLBACK_TYPE];
   return t(entry.labelKey);
 }
 
-/**
- * 「貼ったあとの質問の例」のキー。inCautionEnabled（BOA-822 の機能フラグ）が true なら、展開予測に触れない例にする
- * @param {boolean} inCautionEnabled
- */
-export function aiCopyFollowUpKeys(inCautionEnabled = false) {
-  return [
-    inCautionEnabled ? "aiCopy.followUp1InCaution" : "aiCopy.followUp1",
-    "aiCopy.followUp2",
-    "aiCopy.followUp3",
-  ];
+/** 「貼ったあとの質問の例」のキー。引数は旧い呼び出しとの互換のため受けて使わない（展開予測に触れない文に一本化した） */
+export function aiCopyFollowUpKeys() {
+  return ["aiCopy.followUp1Material", "aiCopy.followUp2", "aiCopy.followUp3"];
 }
