@@ -44,9 +44,9 @@ function MeetBannerAndCards({ showBanner, venueCode, date, venueRaces, showCards
 
 // 最下部の「ボートレース{会場}の出走表・結果・データ」の節。最初の画面と次のレースへの自動スクロールに当てない置き場。
 // 文は src/pure/venueLead.js（ボット向けと共有）
-function VenueLead({ venueName }) {
+function VenueLead({ venueName, isToday, loading }) {
   const { i18n } = useTranslation();
-  if (i18n.language !== "ja") return null;
+  if (!isToday || loading || i18n.language !== "ja") return null;
   const lead = venueLeadOf(venueName);
   return (
     <section className="venue-lead" data-testid="venue-lead" aria-labelledby="venue-lead-title">
@@ -147,7 +147,7 @@ export default function VenueRaceListView({
           {!loading && <VenueCourseSection venueCode={venueCode} />}
           {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
           {!loading && <VenueGuideArticles venueCode={venueCode} />}
-          {isToday && !loading && <VenueLead venueName={venueName} />}
+          <VenueLead {...{ venueName, isToday, loading }} />
         </div>
       </div>
     </>
