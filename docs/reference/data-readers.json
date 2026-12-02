@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3240,
+    "sourceFiles": 3242,
     "filesWithAccess": 342,
     "tableReaders": 994,
     "tableWriters": 208,
@@ -29844,7 +29844,7 @@
     {
       "job": "race_facts_main",
       "entry": "api/cron/race-facts-main.js",
-      "reachableFiles": 37,
+      "reachableFiles": 38,
       "writes": {
         "race_facts": [
           "scripts/lib/raceFactsWrite.js:33"
@@ -30014,7 +30014,7 @@
     {
       "job": "racer_career_main",
       "entry": "api/cron/racer-career-main.js",
-      "reachableFiles": 31,
+      "reachableFiles": 32,
       "writes": {
         "racer_career_meta": [
           "scripts/lib/racerCareerDb.js:108"
@@ -30748,7 +30748,7 @@
     },
     {
       "file": "scripts/lib/racerCareerCore.js",
-      "line": 226,
+      "line": 227,
       "reason": "表の名前が変数（.from(式)）"
     },
     {
