@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
-import { getAiCopyPromptLabel } from "../../utils/aiCopyPrompts";
+import { AI_COPY_PROMPT_TYPES, getAiCopyPromptLabel } from "../../utils/aiCopyPrompts";
 import { trackEvent } from "../../utils/analytics";
 import { aiCopyEventOf } from "../../utils/shareEvents";
 
@@ -18,6 +18,18 @@ async function writeClipboard(textPromise) {
   }
   await navigator.clipboard.writeText(await textPromise);
 }
+
+const COPY_BUTTON_STYLE = {
+  border: "none",
+  cursor: "pointer",
+  borderRadius: "var(--radius-md)",
+  fontWeight: 700,
+  color: "#ffffff",
+  background: "var(--gradient-primary)",
+  whiteSpace: "nowrap",
+  padding: "10px 18px",
+  fontSize: "1rem",
+};
 
 export default function AiCopyButton({
   variant = "inline",
@@ -61,15 +73,7 @@ export default function AiCopyButton({
 
   // 上のバナーと下のボタンは同じ機能なので、同じ見た目・同じ文言にそろえる（BOA-770 推奨12）
   const style = {
-    border: "none",
-    cursor: "pointer",
-    borderRadius: "var(--radius-md)",
-    fontWeight: 700,
-    color: "#ffffff",
-    background: "var(--gradient-primary)",
-    whiteSpace: "nowrap",
-    padding: "10px 18px",
-    fontSize: "1rem",
+    ...COPY_BUTTON_STYLE,
     ...(variant === "inline" && { marginTop: "0.75rem" }),
   };
 
@@ -105,6 +109,85 @@ export default function AiCopyButton({
           label: getAiCopyPromptLabel(t, promptType),
         })}
       </p>
+    </div>
+  );
+}
+
+// 展示・進入などの取得が終わらないときに、押したままにしない（ボタンを戻して失敗を知らせる）
+const RESULT_WAIT_MS = 20000;
+
+// 押したあとにだけ mount する。useAiCopyText が展示・進入などの取得を始めるのは、このとき（ページを開いただけでは取らない）。
+// 取れたら結果つきの全文を組み、押した操作の中で渡してある Promise に返す
+function ResultTextRunner({ raceId, prediction, race, venueCode, job }) {
+  const { buildTextWithResearch, isReady } = useAiCopyText({ raceId, prediction, race, venueCode });
+  const started = useRef(false);
+  useEffect(() => {
+    if (!isReady || started.current) return;
+    started.current = true;
+    buildTextWithResearch(AI_COPY_PROMPT_TYPES.DATA_ONLY, { withResult: true }).then(job.resolve, job.reject);
+  });
+  return null;
+}
+
+/**
+ * 結果が確定したレース（中止でない）で、帯の代わりに出す「結果つきでコピー」（G1 作り直し 5/5）。
+ * コピーの文は、押したときの範囲の選択に従う出走表データ＋結果と払戻金＋「材料と結果を見比べる」質問＋断り。
+ * 取得は押したときだけ
+ */
+export function AiCopyResultButton({ raceId, prediction, race, venueCode, onCopy }) {
+  const { t } = useTranslation();
+  const [job, setJob] = useState(null);
+
+  const handleCopy = async () => {
+    if (job) return;
+    const settle = {};
+    const text = new Promise((resolve, reject) => Object.assign(settle, { resolve, reject }));
+    const timer = setTimeout(() => settle.reject(new Error("結果つきのコピーの材料が時間内にそろわなかった")), RESULT_WAIT_MS);
+    setJob(settle);
+    try {
+      // Safari のために、押した操作の中で ClipboardItem に Promise のまま渡す（上の AiCopyButton と同じ）
+      await writeClipboard(text);
+      const ev = aiCopyEventOf({ raceId, promptType: "result", place: "banner" });
+      if (ev) trackEvent(ev.name, ev.params);
+      onCopy?.(t("aiCopy.toastSuccess"), "success");
+    } catch (error) {
+      console.error("[aiCopy] 結果つきのコピーに失敗:", error);
+      onCopy?.(t("aiCopy.toastError"), "error");
+    } finally {
+      clearTimeout(timer);
+      setJob(null);
+    }
+  };
+
+  return (
+    <div
+      className="ai-copy-result"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        padding: "12px 16px",
+        marginBottom: "1rem",
+        background: "var(--color-primary-alpha-10)",
+        border: "1px solid var(--color-primary-alpha-30)",
+        borderRadius: "var(--radius-md)",
+      }}
+    >
+      <button
+        type="button"
+        onClick={handleCopy}
+        disabled={Boolean(job)}
+        aria-busy={Boolean(job)}
+        style={{ ...COPY_BUTTON_STYLE, minHeight: 44, ...(job && { opacity: 0.7, cursor: "progress" }) }}
+      >
+        {job ? t("aiCopy.copying") : t("aiCopy.resultBannerButton")}
+      </button>
+      <p style={{ margin: 0, fontSize: "var(--font-size-sm)", lineHeight: 1.5, color: "var(--text-secondary)" }}>
+        {t("aiCopy.resultBannerNote")}
+      </p>
+      {job && (
+        <ResultTextRunner raceId={raceId} prediction={prediction} race={race} venueCode={venueCode} job={job} />
+      )}
     </div>
   );
 }
