@@ -167,6 +167,10 @@ export function renderVenueHtml(model, viewLabel, { siteJsonLd = [] } = {}) {
       : "",
     model.emptyText ? `<p>${escapeHtml(model.emptyText)}</p>` : "",
     items.length > 0 ? `<ol>\n${items.join("\n")}\n</ol>` : "",
+    // 最下部の会場名の語を受ける節（人の VenueLead と同じ並び。ja だけ）
+    model.lead
+      ? `<section>\n<h2>${escapeHtml(model.lead.title)}</h2>\n<p>${escapeHtml(model.lead.text)}</p>\n</section>`
+      : "",
   ]
     .filter(Boolean)
     .join("\n");

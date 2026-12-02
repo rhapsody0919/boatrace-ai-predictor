@@ -47,6 +47,7 @@ import {
   formatUpdatedAtJstParts,
 } from "./formatters.js";
 import { localizePath } from "../pure/localizePath.js";
+import { venueLeadOf } from "../pure/venueLead.js";
 import { raceDetailHref } from "../pure/raceTabHref.js";
 import { IN_CAUTION_PUBLIC } from "../config/inCautionPublic.js";
 import { buildFaqItems, isAssistShown, toFaqPageLd } from "./homeAiIntroFaq.js";
@@ -357,6 +358,8 @@ export function buildVenueModel(
       : null,
     // 人の画面と同じく、0件なら「本日、このレース場での開催はありません」
     emptyText: races.length === 0 ? t("home.noRacesToday") : null,
+    // 最下部の会場名の語を受ける節（人の VenueLead と同じ関数）。ja だけ
+    lead: lang === "ja" ? venueLeadOf(venueName) : null,
     races: races.map((race) => {
       const gradeConfig = gradeConfigOf(race.raceGrade);
       const cancelled = isRaceCancelled(race);
