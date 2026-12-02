@@ -1,5 +1,9 @@
 import { formatPercent, slashDate } from "../../utils/formatters";
+import { useState } from "react";
 import RacerOfficialStatsChart from "./RacerOfficialStatsChart";
+import { TREND_METRICS, metricOf, trendAxis } from "./RacerOfficialStatsLogic";
+import { officialPeriodOf } from "../../pure/basicInfoStatsPeriodMeet.js";
+import { getTodayJST } from "../../utils/dateUtils";
 
 // 選手ページの成績・調子（RacerPerformanceStats）のカード（選手調子・平均ST・会場×枠番の固定時）と勝率の推移
 
@@ -96,17 +100,48 @@ export function SummaryCards({ formSummary, officialAvgSt, aggregatedStats }) {
  * 勝率の推移（公式の期ごと）。全国勝率を期ごとの段で描く（オーナー 2026-11-27「期ごとの段に1つ」）。前は出走表の
  * 全国勝率を日ごとに並べた折れ線（直近約90日、ほぼ平ら）と、公式成績の欄の期別の折れ線の2本があった。
  * 当地勝率は出さない（節ごとに会場が変わる値で、線でつなぐと会場の切り替わりが調子の上下に見える。number-scope.md §5）。
- * 縦軸は winRateAxis で値の幅に合わせ、整数の等間隔（design-system.md、BOA-1196）
+ * 2026-12-02 オーナー: 1着率・2連対率・3連対率・平均ST も切り替えて見られるように。既定は勝率で、見出しは選んだ指標の名前になる。
+ * 縦軸は指標ごとに等間隔（trendAxis。勝率は winRateAxis、design-system.md、BOA-1196）
  */
+const CHIP = {
+  padding: "4px 12px",
+  minHeight: "2rem",
+  border: "1px solid var(--border-hairline)",
+  borderRadius: "999px",
+  background: "var(--surface-card)",
+  color: "var(--text-primary)",
+  fontSize: "var(--font-size-sm)",
+  cursor: "pointer",
+};
+const CHIP_ON = { ...CHIP, background: "var(--brand-accent-primary)", borderColor: "var(--brand-accent-primary)", color: "var(--color-white)", fontWeight: 700 };
+
 export function WinRateChart({ steps }) {
+  const [metricKey, setMetricKey] = useState("winRate");
   if (!(steps.chartData.length > 0)) return null;
+  const metric = metricOf(metricKey);
+  const axis = metricKey === "winRate" ? steps.rateAxis : trendAxis(steps.chartData, metricKey);
+  const inUse = officialPeriodOf(getTodayJST());
   return (
     <div className="racer-stat-chart">
-      <h3>勝率の推移（公式の期ごと）</h3>
-      <RacerOfficialStatsChart
-        chartData={steps.chartData}
-        rateAxis={steps.rateAxis}
-      />
+      <h3>{metric.name}の推移（公式の期ごと）</h3>
+      <div role="group" aria-label="図に出す指標" style={{ display: "flex", flexWrap: "wrap", gap: "var(--spacing-1)", margin: "0 0 var(--spacing-2)" }}>
+        {TREND_METRICS.map((m) => (
+          <button key={m.key} type="button" aria-pressed={m.key === metricKey} data-metric={m.key}
+            style={m.key === metricKey ? CHIP_ON : CHIP} onClick={() => setMetricKey(m.key)}>
+            {m.name}
+          </button>
+        ))}
+      </div>
+      {axis ? (
+        <RacerOfficialStatsChart
+          chartData={steps.chartData}
+          rateAxis={axis}
+          metric={metricKey}
+          inUseKey={inUse ? `${inUse.periodYear}-${inUse.periodNo}` : null}
+        />
+      ) : (
+        <p className="racer-stat-note">この指標の公式の値がありません</p>
+      )}
     </div>
   );
 }

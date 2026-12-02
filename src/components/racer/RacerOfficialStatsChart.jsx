@@ -4,15 +4,18 @@
  * 期の値はその期の間ずっと同じなので、点を結ぶ折れ線でなく横の段にする。期は1つおきに薄い帯で区切り、
  * 期の札は重ならない間隔で間引く（最新の期は必ず出す）。期の帯に触れる・押すと、その期の勝率・集計期間・走数を出す。
  * 縦の目盛りは整数の等間隔（winRateAxis、BOA-1196）。データは props（chartData・rateAxis）で受け取る（plan.md §13）。
+ * 2026-12-02 オーナー: 勝率に加えて 1着率・2連対率・3連対率・平均ST を切り替えて見られるように（metric）。
+ * 公式が今日使っている級を決めた期（inUseKey）を点線の枠で示し、横軸に成績を集め始めた月を添える（初心者が期の呼び名を読めなくても読める）
  */
 import { useState } from "react";
 import { GridLines } from "../race/basic-info/TrendChart";
+import { metricOf } from "./RacerOfficialStatsLogic";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 
-const H = 220;
-const PAD = { l: 34, r: 12, t: 14, b: 28 };
-// 期の札の最小の間隔（px）。「25後」が約22px
-const LABEL_GAP = 34;
+const H = 236;
+const PAD = { l: 34, r: 12, t: 26, b: 42 };
+// 期の札の最小の間隔（px）。2段目の「25年11月〜」が約56px
+const LABEL_GAP = 60;
 
 // 「2025年後期」→「25後」
 const shortLabel = (label) =>
@@ -30,37 +33,51 @@ function geometry(chartData, rateAxis, W) {
   return { n, cw, y, x0, labeled };
 }
 
-// 横（その期の値）と縦（期の変わり目）。出走0の期（winRate null）で切る
-function stepPaths(chartData, x0, cw, y) {
+// 横（その期の値）と縦（期の変わり目）。値の無い期（出走0）で切る
+function stepPaths(chartData, key, x0, cw, y) {
   let flat = "";
   let rise = "";
   chartData.forEach((d, i) => {
-    if (d.winRate == null) return;
+    if (d[key] == null) return;
     const prev = chartData[i - 1];
-    if (prev?.winRate != null)
-      rise += ` M${x0(i)},${y(prev.winRate)} L${x0(i)},${y(d.winRate)}`;
-    flat += ` M${x0(i)},${y(d.winRate)} L${x0(i) + cw},${y(d.winRate)}`;
+    if (prev?.[key] != null)
+      rise += ` M${x0(i)},${y(prev[key])} L${x0(i)},${y(d[key])}`;
+    flat += ` M${x0(i)},${y(d[key])} L${x0(i) + cw},${y(d[key])}`;
   });
   return { flat, rise };
 }
 
-// 最新の期（出走のある最後の期）の段の上に値の札。上の出走表の勝率と食い違って見えないよう、図の終わりの値を示す
-function LatestValue({ chartData, x0, cw, y }) {
-  const i = chartData.findLastIndex((d) => d.winRate != null);
-  if (i < 0) return null;
-  return (
+// 最新の期（値のある最後の期）と、今の級を決めた期の段の上に値の札
+function ValueLabels({ chartData, metric, inUseIndex, x0, cw, y }) {
+  const last = chartData.findLastIndex((d) => d[metric.key] != null);
+  const at = [...new Set([inUseIndex, last])].filter((i) => i >= 0 && chartData[i][metric.key] != null);
+  return at.map((i) => (
     <text
+      key={i}
       x={x0(i) + cw / 2}
-      y={y(chartData[i].winRate) - 6}
+      y={y(chartData[i][metric.key]) - 6}
       className="rps-latest-value"
       textAnchor="middle"
     >
-      {chartData[i].winRate.toFixed(2)}
+      {metric.fmt(chartData[i][metric.key])}
     </text>
+  ));
+}
+
+// 公式が今日使っている級を決めた期の点線の枠（初心者向けの言い方。期の呼び名は札と吹き出しにある）
+function InUseFrame({ i, x0, cw, W }) {
+  if (i < 0) return null;
+  return (
+    <g data-testid="rps-in-use">
+      <rect x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none"
+        stroke="var(--brand-accent-primary)" strokeWidth={1.5} strokeDasharray="4 3" />
+      <text x={Math.min(Math.max(x0(i) + cw / 2, PAD.l + 56), W - PAD.r - 56)} y={PAD.t - 8} textAnchor="middle"
+        fontSize={11} fontWeight={700} fill="var(--brand-accent-primary)">今の級を決めた半年</text>
+    </g>
   );
 }
 
-function PeriodTip({ d, leftPct }) {
+function PeriodTip({ d, metric, leftPct }) {
   return (
     <div
       className={`rps-tip${leftPct > 55 ? " is-flip" : ""}`}
@@ -70,9 +87,9 @@ function PeriodTip({ d, leftPct }) {
         {d.label}（集計 {d.range}）
       </p>
       <p className="rps-tip-line">
-        {d.winRate == null
+        {d[metric.key] == null
           ? "出走なし"
-          : `勝率 ${d.winRate.toFixed(2)}・${d.starts}走`}
+          : `${metric.name} ${metric.fmt(d[metric.key])}・${d.starts}走`}
       </p>
     </div>
   );
@@ -87,11 +104,13 @@ function touchPick(e, W, n, cw, setPick) {
   setPick({ i, pinned: true });
 }
 
-export default function RacerOfficialStatsChart({ chartData, rateAxis }) {
+export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: metricKey = "winRate", inUseKey = null }) {
   const [ref, W] = useChartWidth();
   const [pick, setPick] = useState(null);
+  const metric = metricOf(metricKey);
   const { n, cw, y, x0, labeled } = geometry(chartData, rateAxis, W);
-  const { flat, rise } = stepPaths(chartData, x0, cw, y);
+  const { flat, rise } = stepPaths(chartData, metric.key, x0, cw, y);
+  const inUseIndex = chartData.findIndex((d) => d.key === inUseKey);
   const picked = pick === null ? null : chartData[pick.i];
   return (
     <div
@@ -105,7 +124,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis }) {
         onPointerMove={(e) => touchPick(e, W, n, cw, setPick)}
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label="期ごとの勝率（公式）"
+        aria-label={`期ごとの${metric.name}（公式）`}
       >
         {chartData.map((d, i) =>
           i % 2 === 0 ? (
@@ -124,11 +143,12 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis }) {
           y={y}
           x1={PAD.l}
           x2={W - PAD.r}
-          label={(g) => String(g)}
+          label={(g) => (metric.key === "avgSt" ? g.toFixed(2) : String(g))}
         />
+        <InUseFrame i={inUseIndex} x0={x0} cw={cw} W={W} />
         <path className="rps-rise" d={rise} fill="none" />
         <path className="rps-step" d={flat} fill="none" />
-        <LatestValue chartData={chartData} x0={x0} cw={cw} y={y} />
+        <ValueLabels chartData={chartData} metric={metric} inUseIndex={inUseIndex} x0={x0} cw={cw} y={y} />
         {chartData.map((d, i) =>
           labeled(i) ? (
             <text
@@ -140,6 +160,13 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis }) {
               textAnchor="middle"
             >
               {shortLabel(d.label)}
+            </text>
+          ) : null,
+        )}
+        {chartData.map((d, i) =>
+          labeled(i) ? (
+            <text key={`f${d.label}`} x={x0(i) + cw / 2} y={H - PAD.b + 31} className="trc-tick rps-from" textAnchor="middle" fontSize={10}>
+              {d.from}
             </text>
           ) : null,
         )}
@@ -156,7 +183,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis }) {
           <rect
             key={`h${d.label}`}
             className="rps-hit"
-            data-starts={d.winRate == null ? undefined : "1"}
+            data-starts={d.starts > 0 ? "1" : undefined}
             x={x0(i)}
             y={PAD.t}
             width={cw}
@@ -174,10 +201,10 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis }) {
         ))}
       </svg>
       {picked && (
-        <PeriodTip d={picked} leftPct={((x0(pick.i) + cw / 2) / W) * 100} />
+        <PeriodTip d={picked} metric={metric} leftPct={((x0(pick.i) + cw / 2) / W) * 100} />
       )}
       <p className="racer-official-note">
-        期ごとの勝率（公式）。右端の値は最新の期で、上の「選手調子（全国勝率）」の値は出走表の勝率のため集計の期間が違います。期の帯に触れる・押すと、その期の集計期間と走数が出ます。
+        1本の段が半年分の成績（下の札は公式の呼び名と、成績を集め始めた月）。点線の枠は、今使われている級を決めた半年の成績。級は半年ごとに見直され、5〜10月の成績で翌年1〜6月の級、11〜翌年4月の成績で翌年7〜12月の級が決まります。{metric.key === "firstRate" && "1着率は公式の1着回数÷出走を当サイトで割った値。"}{metric.key === "avgSt" && "平均ST は小さいほど速いので、上ほど速いスタートです。"}上の「選手調子（全国勝率）」は出走表の勝率で、集計の期間が違います。期の帯に触れる・押すと、その期の集計期間と走数が出ます。
       </p>
     </div>
   );
