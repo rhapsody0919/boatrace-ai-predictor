@@ -46,12 +46,15 @@ export function getAiCopyPromptOptions(t) {
 
 /**
  * 質問の文。書き出し（何を渡したか）＋型ごとの依頼＋末尾の断り（全部の型に付ける）
- * @param {{research?: boolean}} [options] research が false（出走表データだけを渡す範囲）なら、書き出しから龍神レーダーの集計を外す
+ * @param {{research?: boolean, question?: string|null}} [options]
+ *   research が false（出走表データだけを渡す範囲・集計を入れなかったとき）なら、書き出しから龍神レーダーの集計を外す。
+ *   question があれば、型の依頼の代わりにその質問を付ける（帯の「この質問でコピー」の例）
  */
-export function getAiCopyPromptText(t, promptType, { research = true } = {}) {
+export function getAiCopyPromptText(t, promptType, { research = true, question = null } = {}) {
   const entry = PROMPT_KEY_MAP[promptType] ?? PROMPT_KEY_MAP[FALLBACK_TYPE];
   const lead = t(research ? "aiCopy.promptLead" : "aiCopy.promptLeadTable");
-  return `${t(entry.promptKey, { lead })}\n\n${t("aiCopy.promptDisclaimer")}`;
+  const body = question ? t("aiCopy.promptQuestion", { lead, question }) : t(entry.promptKey, { lead });
+  return `${body}\n\n${t("aiCopy.promptDisclaimer")}`;
 }
 
 /** 質問の種別の表示名（ページ末尾のボタンに、どの質問付きでコピーするかを添える） */

@@ -2954,6 +2954,7 @@
     "promptBets": "{{lead}}為了讓我自己決定投注組合，請依據數據，整理1號艇錯失第1名時的條件，以及可能進入第2、3名的艇的特徵。",
     "promptFlow": "{{lead}}請考量水面條件（標示「尚未取得」的項目請不要推測），告訴我第一標可能會如何展開，以及值得注意的艇，並說明理由。",
     "promptData": "{{lead}}接下來我會提問。",
+    "promptQuestion": "{{lead}}{{question}}",
     "promptDisclaimer": "※這是過去的實績數值，並不保證結果。AI 的回答也一樣。",
     "followUp1Material": "1號艇可能錯失第1名的因素有哪些？",
     "unpublished": "尚未取得",
