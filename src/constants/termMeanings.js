@@ -39,6 +39,9 @@ export const TERM_MEANING_OF = Object.freeze({
   exhibition: "exhibition",
   exSt: "exSt",
   motor: "motor",
+  // モーターの世代の推移の率（2連率・3連率で鍵を分けた。1着率は公式の出走表に無い当サイトの値なので付けない）
+  motorGenTrendRate2: "motor",
+  motorGenTrendRate3: "motor3",
   // 出走表の残りの行と「公式」の札（inventory/hints-2.md・hints-3.md。枠番勝率の中身は1着率）
   basicInfoOfficial: "basicInfoOfficial",
   courseRate: "courseRate",
