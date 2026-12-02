@@ -30,7 +30,7 @@ export function termStartOf(today) {
 /**
  * @typedef {{race_grade: string, is_final: boolean} & Record<string, unknown>} TermRow
  * @param {readonly TermRow[]} rows 1選手の集計中の期の行（kb・main の層をまたいでよい）
- * @returns {{starts: number, first: number, second: number, f: number, l: number,
+ * @returns {{starts: number, first: number, second: number, third: number, f: number, l: number,
  *   winRate: number|null, top2Rate: number|null, gradeUnknown: boolean}}
  *   winRate は小数2桁（careerWinRate と同じ丸め）、top2Rate は%の小数1桁で「小数第2位に四捨五入してから第1位で切り捨て」
  *   （公式の期別成績と同じ。2027年前期の1,618人で、四捨五入だと691人・切り捨てだと49人ずれ、この形で説明がつく。窓口の読み取り 2026-12-02）。出走0なら null。
@@ -60,11 +60,33 @@ export function termProgress(rows) {
     starts,
     first,
     second,
+    third: count("p3"),
     f: count("f"),
     l: count("l1"),
     winRate:
       starts === 0 || gradeUnknown ? null : Math.floor((points * 200 + starts) / (starts * 2)) / 100,
     top2Rate: starts === 0 ? null : Math.floor(Math.round(((first + second) * 10000) / starts) / 10) / 10,
     gradeUnknown,
+  };
+}
+
+/**
+ * 選手ページの期ごとの推移の図の右端（集計中の期）の値。出走0なら null（段を出さない）。
+ * 平均ST は racer_term_stats に無いので出さない（null）。率の丸めは図の側（期別の表と同じ書き方）
+ * @param {readonly TermRow[]} rows
+ * @returns {{starts: number, values: Record<string, number|null>}|null}
+ */
+export function termChartValues(rows) {
+  const t = termProgress(rows);
+  if (t.starts === 0) return null;
+  return {
+    starts: t.starts,
+    values: {
+      winRate: t.winRate,
+      firstRate: (t.first / t.starts) * 100,
+      top2Rate: t.top2Rate,
+      top3Rate: ((t.first + t.second + t.third) / t.starts) * 100,
+      avgSt: null,
+    },
   };
 }

@@ -8,10 +8,11 @@
  * 4. グレードの分からない走があれば勝率は出さない（走数・2連対率は出す）。出走0は null
  * 5. 集計中の期の始まりは 5/1・11/1（4/30 は前年の 11/1、10/31 は 5/1）
  * 6. kb と main の層の行を足す（11/1〜12/2 は kb、12/3〜は main の期がある）
+ * 8. 推移の図の右端の段の値（1着率・3連対率は件数から、平均ST は無い）。出走0は null
  * 7. 2連対率は公式と同じく小数第2位に四捨五入してから第1位で切り捨て
  */
 import assert from "node:assert/strict";
-import { termProgress, termStartOf } from "../../src/pure/racerTermProgress.js";
+import { termChartValues, termProgress, termStartOf } from "../../src/pure/racerTermProgress.js";
 import { careerFinishPoints } from "../../src/pure/racerCareerStats.js";
 
 const r = (extra) => ({ race_grade: "ippan", is_final: false, ...extra });
@@ -78,6 +79,17 @@ check("7. 2連対率は小数第2位に四捨五入してから第1位で切り�
   assert.equal(top2(18, 47), 38.3); // 38.2979 → 38.30 → 38.3
   assert.equal(top2(21, 118), 17.8); // 17.7966 → 17.80 → 17.8
   assert.equal(top2(27, 86), 31.4); // 31.3953 → 31.40 → 31.4
+});
+
+check("8. 推移の図の右端の段の値", () => {
+  const v = termChartValues([r({ p1: 2, p2: 3, p3: 1, p4: 4, p5: 1, p6: 4 })]);
+  assert.equal(v.starts, 15);
+  assert.equal(v.values.winRate, 4.8);
+  assert.ok(Math.abs(v.values.firstRate - 13.333) < 0.01);
+  assert.equal(v.values.top2Rate, 33.3);
+  assert.equal(v.values.top3Rate, 40);
+  assert.equal(v.values.avgSt, null);
+  assert.equal(termChartValues([]), null);
 });
 
 check("6. 層の行を足す", () => {

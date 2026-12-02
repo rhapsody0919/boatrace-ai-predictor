@@ -68,3 +68,24 @@ export function getRacerMeetMotors(racerId, raceIds) {
     return meetMotorBand(raceIds, own, (m) => poolByStart.get(`${m.venue}-${m.start}`) ?? []);
   });
 }
+
+/**
+ * 集計中の期（5/1・11/1 から今日まで）の着のコードごとの件数（racer_term_stats、ADR-0104。毎晩の Cron が書く）。
+ * 選手1人×1期で、層（kb・main）×グレード×優勝戦かの行が数行。率・勝率は src/pure/racerTermProgress.js で出す。
+ * 公式の期別成績と、2027年前期の1,618人で出走・勝率・2連対率が全員一致（2026-12-02、窓口の照合）
+ * @param {number|string} racerId
+ * @param {string} termStart `YYYY-MM-01`（termStartOf(今日)）
+ * @returns {Promise<object[]>}
+ */
+export function getRacerTermStats(racerId, termStart) {
+  return withCache(`racer-term-stats-v1-${racerId}-${termStart}`, async () => {
+    if (!supabase) throw new Error("Supabase client not initialized");
+    const { data, error } = await supabase
+      .from("racer_term_stats")
+      .select("race_grade, is_final, p1, p2, p3, p4, p5, p6, f, l0, l1, k0, k1, s0, s1, s2")
+      .eq("racer_id", racerId)
+      .eq("term_start", termStart);
+    if (error) throw new Error(`racer_term_stats の読みの失敗（選手 ${racerId}・${termStart}）: ${error.message}`);
+    return data ?? [];
+  });
+}

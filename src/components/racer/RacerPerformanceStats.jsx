@@ -395,7 +395,7 @@ export default function RacerPerformanceStats({
         officialAvgSt={stats?.officialAvgSt}
         aggregatedStats={aggregatedStats}
       />
-      <WinRateChart steps={winSteps} />
+      <WinRateChart steps={winSteps} racerId={racerId} />
       {/* レース条件別の成績（BOA-336）。フィルタには連動しない（全会場・全条件の履歴から集計） */}
       <RacerConditionStats history={vc.vcHistoryAll} />
       {/* 絞り込みの欄と、それが効く節（会場別・枠番別の表、決まり手、推移、レース一覧）を1つの枠にまとめる */}

@@ -1,0 +1,45 @@
+import { test, expect } from "./fixtures.js";
+
+/**
+ * 選手ページの期ごとの推移の図の右端に、集計中の期（5/1・11/1 から今日まで）を点線の段で出すこと
+ * （オーナー 2026-12-02「期の途中のデータも集計して公式以上の価値に」）。
+ * - 値は racer_term_stats の件数から公式と同じ数え方で出す（ここではスタブ: 一般戦の15走、1着2・2着3・3着1）
+ * - 1着率なら 2/15＝13.3%、平均ST は件数の表に無いので段の値を出さず、注に書く
+ * - 読みに失敗しても図は出し、段の代わりに1行で知らせる（「データなし」に化けさせない）
+ * 録画の再生で 3941。期別の行は録画、racer_term_stats だけスタブ
+ */
+
+const TERM_ROWS = [
+  { race_grade: "ippan", is_final: false, p1: 2, p2: 3, p3: 1, p4: 4, p5: 1, p6: 4, f: 0, l0: 0, l1: 0, k0: 0, k1: 0, s0: 0, s1: 0, s2: 0 },
+];
+
+const chartOf = (page) =>
+  page.locator(".racer-stat-chart", { has: page.locator(".racer-official-chart") });
+
+test("集計中の期を右端の点線の段で出し、1着率は件数から、平均ST は出さない", async ({ page }) => {
+  await page.route("**/rest/v1/racer_term_stats?*", (route) => route.fulfill({ json: TERM_ROWS }));
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.goto("/racer/3941");
+  const chart = chartOf(page);
+  await expect(chart.getByTestId("rps-mid")).toBeAttached({ timeout: 30000 });
+  await expect(chart.getByTestId("rps-mid")).toContainText("集計中");
+  await expect(chart.locator(".racer-official-note")).toContainText(/右端の点線は集計中の半年（\d{2}年\d{1,2}月〜・15走/);
+
+  await chart.locator('button[data-metric="firstRate"]').click();
+  await expect(chart.getByTestId("rps-mid")).toContainText("13.3%");
+
+  await chart.locator('button[data-metric="avgSt"]').click();
+  await expect(chart.getByTestId("rps-mid")).not.toContainText(/\d\.\d\d/);
+  await expect(chart.locator(".racer-official-note")).toContainText("集計中の平均ST は出していません");
+  // 公式の期の段（.rps-step）と帯（.rps-hit）は前と同じ数（集計中の段は別の部品）
+  await expect(chart.locator(".rps-step")).toHaveCount(1);
+});
+
+test("集計中の期の読みに失敗しても図を出し、段の代わりに1行で知らせる", async ({ page }) => {
+  await page.route("**/rest/v1/racer_term_stats?*", (route) => route.fulfill({ status: 500, json: { message: "boom" } }));
+  await page.goto("/racer/3941");
+  const chart = chartOf(page);
+  await expect(chart.getByTestId("rps-mid-failed")).toBeVisible({ timeout: 30000 });
+  await expect(chart.locator(".racer-official-chart")).toBeVisible();
+  await expect(chart.getByTestId("rps-mid")).toHaveCount(0);
+});
