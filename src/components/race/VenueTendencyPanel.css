@@ -225,3 +225,38 @@
     display: none;
   }
 }
+
+/* 360px 未満（320px）は6列を収めるため、字と余白をもう一段詰める。「N件中」「まくり・」は折らない */
+@media (max-width: 359px) {
+  .venue-tendency-panel {
+    padding: var(--spacing-1);
+  }
+
+  .vtp-table th,
+  .vtp-table td {
+    padding-inline: 1px;
+  }
+
+  .vtp-table td.vtp-cell {
+    padding-inline: 0;
+  }
+
+  .vtp-boat-th {
+    font-size: var(--font-size-2xs);
+  }
+
+  .vtp-label-cell {
+    min-width: 0;
+    font-size: var(--font-size-2xs);
+  }
+
+  .vtp-main,
+  .vtp-n {
+    font-size: var(--font-size-2xs);
+  }
+
+  .vtp-main.is-tie .vtp-name,
+  .vtp-n.vtp-total {
+    font-size: 0.6rem;
+  }
+}

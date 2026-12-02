@@ -76,12 +76,10 @@ test("レイアウト: 枠番別傾向の「N件中」と同数の1位は 320・
         columns: document.querySelectorAll(".vtp-table thead th.vtp-boat-th").length,
       };
     });
-    expect(m.pageOverflow, `${width}px: ページの横スクロール`).toBeLessThanOrEqual(1);
-    // 320px は表の中だけ横に送れてよい（ページは溢れない）。6列を収める確かめは 375px
-    if (width < 375) continue;
     expect(m.wrapped, `${width}px: 「N件中」・名前（まくり差し以外）が折れた数`).toBe(0);
     expect(m.columns, `${width}px: 艇の列`).toBe(6);
     expect(m.wrapperOverflow, `${width}px: 表の横スクロール`).toBeLessThanOrEqual(1);
+    expect(m.pageOverflow, `${width}px: ページの横スクロール`).toBeLessThanOrEqual(1);
     expect(m.cellOverflow, `${width}px: セルの中身のはみ出し`).toBeLessThanOrEqual(1);
   }
 });
