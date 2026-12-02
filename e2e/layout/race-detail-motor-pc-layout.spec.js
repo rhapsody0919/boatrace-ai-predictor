@@ -1,6 +1,7 @@
 // モータ情報タブの PC の並び（src/components/race/RaceTabs.css の末尾「モータ情報の PC の並び」）。
 // 1200px 以上: 表は全幅、表の下の注記は2列（高さはそろえない）。押して出る部品の名前は全幅。
 // 1199px 以下と分析ページ（/winning-technique）は今の縦並びのまま
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
 const PATH = "/race/2026-09-29-16-12?tab=motor";
@@ -26,7 +27,10 @@ const edgesOf = (page, selector) =>
 
 test.describe("レイアウト: モータ情報の PC の並び", () => {
   test("1200px 以上は表の下の注記が2列で、表は全幅、横にはみ出さない", async ({ page }) => {
-    test.skip(page.viewportSize().width < 1200, "1200px 以上だけの並び");
+    test.skip(
+      page.viewportSize().width < 1200,
+      viewportSkipReason("1200px 以上だけの並び"),
+    );
     await openMotor(page);
     const box = await page.locator(BOX).evaluate((e) => {
       const r = e.getBoundingClientRect();
@@ -62,13 +66,19 @@ test.describe("レイアウト: モータ情報の PC の並び", () => {
   });
 
   test("1199px 以下は注記を縦に積む", async ({ page }) => {
-    test.skip(page.viewportSize().width >= 1200, "1199px 以下だけの並び");
+    test.skip(
+      page.viewportSize().width >= 1200,
+      viewportSkipReason("1199px 以下だけの並び"),
+    );
     await openMotor(page);
     expect(new Set(await lefts(page, NOTES)).size, "注記の列の数").toBe(1);
   });
 
   test("分析ページのモーターの容器は 1200px 以上でも並べ替えない", async ({ page }) => {
-    test.skip(page.viewportSize().width < 1200, "1200px 以上だけの確かめ");
+    test.skip(
+      page.viewportSize().width < 1200,
+      viewportSkipReason("1200px 以上だけの確かめ"),
+    );
     await page.goto("/winning-technique?tab=motor&venue_code=16", {
       waitUntil: "domcontentloaded",
     });
