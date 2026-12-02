@@ -4613,5 +4613,26 @@
       "venueCount_one": "{{count}} venue racing today. View venue list",
       "venueCount_other": "{{count}} venues racing today. View venue list"
     }
+  },
+  "myBoard": {
+    "pageTitle": "My Board | Ryujin Radar",
+    "title": "Your own dashboard",
+    "subtitle": "Deadlines, your favorites' races and more — what you check daily, in one place",
+    "bannerLead": "Add the info you want and arrange it your way.",
+    "bannerRest": "This is the starting layout.",
+    "newer": "A layout saved by a newer version appears after you reload the page",
+    "empty": "My Board is empty. You can restore the starting layout.",
+    "more": "More →",
+    "placeholder": "Contents come in the next version",
+    "parts": {
+      "my_upcomingDeadline": "Races closing soon",
+      "my_todayInCaution": "Today's Lane-1 upset caution level",
+      "my_favoriteRuns": "Your favorite racers' races",
+      "my_formRanking": "Win-rate change",
+      "my_favoriteVenuesToday": "Your favorite venues today",
+      "racer_courseStats": "Racer results by course (official)",
+      "venue_courseFirstRate": "Venue win rate by course",
+      "race_pins": "Races you're watching"
+    }
   }
 }

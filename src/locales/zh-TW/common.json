@@ -4599,5 +4599,26 @@
       "venueCount": "今天有{{count}}個賽場舉辦比賽。前往賽場一覽",
       "venuePage": "賽場頁面"
     }
+  },
+  "myBoard": {
+    "pageTitle": "我的看板 | 龍神雷達",
+    "title": "專屬於你的儀表板",
+    "subtitle": "截止時間、喜愛選手的出賽等，每天要看的資訊集中在一處",
+    "bannerLead": "加入想看的資訊，依喜好排列。",
+    "bannerRest": "目前是初始排列。",
+    "newer": "以較新版本儲存的排列，重新載入頁面後就會顯示",
+    "empty": "我的看板是空的。可以恢復初始排列。",
+    "more": "詳細 →",
+    "placeholder": "內容將在下一版提供",
+    "parts": {
+      "my_upcomingDeadline": "即將截止的比賽",
+      "my_todayInCaution": "今日1號位失守注意度",
+      "my_favoriteRuns": "喜愛選手的出賽",
+      "my_formRanking": "勝率變化",
+      "my_favoriteVenuesToday": "喜愛場地的今日",
+      "racer_courseStats": "選手各進場水道成績（官方）",
+      "venue_courseFirstRate": "場地各進場水道第1名率",
+      "race_pins": "關注的比賽"
+    }
   }
 }

@@ -37,6 +37,7 @@ const EXPECTED_EXCLUSIONS = {
   "admin/rules": "管理画面。非公開",
   "admin/sns-hub": "管理画面（SNSマーケティングハブ）。非公開",
   holmes: "α版・動線非公開ページ",
+  my: "マイボード（端末ごとに中身が変わる個人のページ。noindex・入口は公開の T6 まで出さない。docs/design/my-dashboard/ spec §5）",
   poirot: "α版・動線非公開ページ",
   "share/today-sheet":
     "X の /today 投稿の型 b の画像を撮る撮影用のページ（人が見るページではない。noindex）",

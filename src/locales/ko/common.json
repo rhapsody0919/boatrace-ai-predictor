@@ -4599,5 +4599,26 @@
       "venueCount": "오늘 개최는 {{count}}개 경기장. 경기장 목록으로",
       "venuePage": "경기장 페이지"
     }
+  },
+  "myBoard": {
+    "pageTitle": "마이 보드 | 용신 레이더",
+    "title": "나만의 대시보드",
+    "subtitle": "마감, 즐겨찾기 선수의 출주 등 매일 보는 정보를 한곳에",
+    "bannerLead": "보고 싶은 정보를 추가하고 원하는 순서로 정렬할 수 있습니다.",
+    "bannerRest": "지금은 처음 배열입니다.",
+    "newer": "새 버전에서 저장한 배열은 페이지를 다시 불러오면 표시됩니다",
+    "empty": "마이 보드가 비어 있습니다. 처음 배열로 되돌릴 수 있습니다.",
+    "more": "자세히 →",
+    "placeholder": "내용은 다음 버전에서 제공합니다",
+    "parts": {
+      "my_upcomingDeadline": "마감이 가까운 레이스",
+      "my_todayInCaution": "오늘의 1코스 이변 주의도",
+      "my_favoriteRuns": "즐겨찾기 선수의 출주",
+      "my_formRanking": "승률 변화",
+      "my_favoriteVenuesToday": "즐겨찾기 경기장의 오늘",
+      "racer_courseStats": "선수 진입 코스별 성적(공식)",
+      "venue_courseFirstRate": "경기장 진입 코스별 1착률",
+      "race_pins": "관심 레이스"
+    }
   }
 }
