@@ -9,8 +9,8 @@
 ## 背景
 
 - 画面はブラウザが Supabase の PostgREST を匿名キーで直接呼ぶ。キャッシュは各ブラウザのメモリと localStorage（`src/services/core.js` の `withCache`）だけで、初めて来たブラウザ（JS を動かすボットは毎回これ）には効かない
-- 11/30 は1つのスクレイパーで画面の Supabase の件数が約40万件増えた（窓口の query_logs）。PV の目標（月100万）では、Supabase の転送量・ログの取り込み（Pro 20GB 込み、超過 $0.50/GB、2027年の初めから課金）・DB の負荷が PV に比例して増える
-- 本番の実数（2026-12-02、窓口）: 1日の中で同じ URL が繰り返される割合は日次の集計の表で 80〜99%。ログ1行は約3.5〜4KB。Vercel の CDN Requests は月約2.7M で定額の枠 10M の内
+- 11/30 は1つのスクレイパーで画面の Supabase の件数が大きく増えた（窓口の query_logs。実数は `~/.config/ryujin/private/data-cdn-cache/`）。PV を増やすと、Supabase の転送量・ログの取り込み（Pro 20GB 込み、超過 $0.50/GB、2027年の初めから課金）・DB の負荷が PV に比例して増える
+- 本番の実数（2026-12-02、窓口）: 1日の中で同じ URL が繰り返される割合は日次の集計の表で 80〜99%。ログ1行は約3.5〜4KB。Vercel の CDN Requests の今の使用は定額の枠の3割弱
 
 ## 決定
 
