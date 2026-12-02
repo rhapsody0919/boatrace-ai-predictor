@@ -1,4 +1,4 @@
-/* 選手ページの名前の直下の要約（BOA-1688）。読み込み中も同じ高さを確保する */
+/* 選手ページの名前の直下の要約（BOA-1688、2026-12-02 の「3つの枠」）。読み込み中も同じ高さを確保する */
 .racer-summary {
   margin: var(--spacing-3) 0 var(--spacing-4);
   padding: var(--spacing-3) var(--spacing-4);
@@ -8,31 +8,66 @@
   min-height: 7.5rem;
 }
 
-.racer-summary__stats {
+.racer-summary__title {
   display: flex;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: var(--spacing-2) var(--spacing-4);
+  gap: 0 0.5em;
   margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.racer-summary__title span {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* 枠: 今の級だけ太い枠（強調の色はブランドのアクセント） */
+.racer-summary__box {
+  margin: 0 0 var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.racer-summary__box--current {
+  border: 2px solid var(--brand-accent-primary);
+}
+
+.racer-summary__box-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-2);
+  margin: 0 0 0.25rem;
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+}
+
+.racer-summary__box-head span {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+/* 375px で4つの値が1行に収まる（値の幅だけを取り、余りは間に分ける） */
+.racer-summary__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, auto));
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  margin: 0 0 0.125rem;
 }
 
 .racer-summary__stat {
-  flex: 1 1 4.5rem;
   min-width: 0;
 }
 
 .racer-summary__stat dt {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.25rem;
-}
-
-/* 「公式 2026年後期」は 375px の4列の幅を越えるので、列の中で折り返す（nowrap だと隣の列に重なった、2026-11-23 本番） */
-.racer-summary__period {
-  /* 「公式」と「2026年後期」の間の空白で折り返す（語の途中で切らない）。それでもあふれる時だけ語の中で折る */
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 .racer-summary__stat dd {
@@ -41,6 +76,33 @@
   font-weight: 700;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+}
+
+.racer-summary__basis {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.racer-summary__how {
+  margin: var(--spacing-2) 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.racer-summary__how summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.racer-summary__how p,
+.racer-summary__how ul {
+  margin: 0.25rem 0 0;
+}
+
+.racer-summary__how ul {
+  padding-left: 1.25rem;
 }
 
 .racer-summary__note,

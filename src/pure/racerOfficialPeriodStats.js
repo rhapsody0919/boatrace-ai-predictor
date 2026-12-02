@@ -189,25 +189,68 @@ export function buildRacerSummary(rows, today = null) {
     ? all.find((r) => r.period_year === inUse.periodYear && r.period_no === inUse.periodNo && hasStarts(r))
     : all.findLast(hasStarts);
   if (!latest) return null;
-  const fCols = COURSES.map((c) => num(latest[`c${c}_f`]));
   const sum = (key) => all.reduce((s, r) => s + (num(r[key]) ?? 0), 0);
   return {
-    label: periodLabel(latest.period_year, latest.period_no),
-    rangeLabel: periodRangeLabel(latest.calc_from, latest.calc_to),
-    appliedLabel: periodAppliedLabel(latest.period_year, latest.period_no),
-    grade: latest.grade ?? null,
-    avgSt: num(latest.avg_st),
-    winRate: num(latest.win_rate),
-    top2Rate: num(latest.top2_rate),
-    starts: num(latest.starts),
+    ...periodFacts(latest),
     periodFinals: num(latest.finals) ?? 0,
     periodWins: num(latest.wins) ?? 0,
-    fCount: fCols.every((v) => v === null)
-      ? null
-      : fCols.reduce((s, v) => s + (v ?? 0), 0),
     finals: sum("finals"),
     wins: sum("wins"),
     sinceLabel: periodLabel(all[0].period_year, all[0].period_no),
     dateModified: latest.calc_to ?? null,
   };
+}
+
+// 1期の行から頭の枠に出す値（今の期・次の期で共通）。fCount はコース別 F（c{N}_f）の和で、列が全部 NULL なら null
+function periodFacts(row) {
+  const fCols = COURSES.map((c) => num(row[`c${c}_f`]));
+  return {
+    label: periodLabel(row.period_year, row.period_no),
+    rangeLabel: periodRangeLabel(row.calc_from, row.calc_to),
+    rangeJa: periodRangeJa(row.calc_from, row.calc_to),
+    appliedLabel: periodAppliedLabel(row.period_year, row.period_no),
+    ...periodSpan(row.period_year, row.period_no),
+    grade: row.grade ?? null,
+    avgSt: num(row.avg_st),
+    winRate: num(row.win_rate),
+    top2Rate: num(row.top2_rate),
+    starts: num(row.starts),
+    fCount: fCols.every((v) => v === null) ? null : fCols.reduce((s, v) => s + (v ?? 0), 0),
+  };
+}
+
+/** 集計期間の日本語（「2025年11月〜2026年4月」。同じ年なら「2026年5月〜10月」）。calc_from・calc_to は YYYY-MM-DD */
+export function periodRangeJa(calcFrom, calcTo) {
+  const [fy, fm] = (calcFrom ?? "").split("-").map(Number);
+  const [ty, tm] = (calcTo ?? "").split("-").map(Number);
+  if (!fy || !fm || !ty || !tm) return "";
+  return `${fy}年${fm}月〜${ty === fy ? "" : `${ty}年`}${tm}月`;
+}
+
+/** 期の級が使われる最初の月と最後の月（例 (2026,2) → 2026年7月から・2026年12月まで） */
+export function periodSpan(periodYear, periodNo) {
+  return {
+    fromLabel: `${periodYear}年${periodNo === 1 ? 1 : 7}月`,
+    untilLabel: `${periodYear}年${periodNo === 1 ? 6 : 12}月`,
+  };
+}
+
+/** 日付が使う公式の期の名前（行が無い選手でも「公式の2026年後期は出走なし」と書くため）。日付でなければ null */
+export function periodNameOf(today) {
+  const p = officialPeriodOf(today);
+  return p ? { label: periodLabel(p.periodYear, p.periodNo), ...periodSpan(p.periodYear, p.periodNo) } : null;
+}
+
+/**
+ * 今日使われている期の次の期（周期 1→同じ年の2、2→翌年の1）の頭の枠の値。
+ * その期の行が無い・出走0なら null（空の枠は出さない）。fromLabel が適用の始まり（「2027年1月」）
+ * @param {object[]} rows racer_period_stats の行
+ * @param {string} today JST の今日 `YYYY-MM-DD`
+ */
+export function nextPeriodSummary(rows, today) {
+  const cur = officialPeriodOf(today);
+  if (!cur) throw new Error(`nextPeriodSummary: today が YYYY-MM-DD でない: ${today}`);
+  const next = cur.periodNo === 1 ? [cur.periodYear, 2] : [cur.periodYear + 1, 1];
+  const row = (rows ?? []).find((r) => r.period_year === next[0] && r.period_no === next[1]);
+  return row && (num(row.starts) ?? 0) > 0 ? periodFacts(row) : null;
 }

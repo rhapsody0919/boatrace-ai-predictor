@@ -2,28 +2,112 @@ import { useEffect, useState } from "react";
 import "./RacerSummaryBlock.css";
 import { getRacerLatestEntry } from "../../services/racerQueries6.js";
 import { latestEntryLine } from "../../pure/racerLatestEntry.js";
+import { nextPeriodSummary, periodNameOf } from "../../pure/racerOfficialPeriodStats.js";
 import { getTodayJST } from "../../utils/dateUtils";
 
 /**
- * 選手ページの名前の直下の要約（BOA-1688 R1）。級・最新の期の勝率・2連対率（期の名前と走数つき）・F 数・
- * 優出と優勝の和・前付けの割合を1ブロックで出す。値は公式の期別成績（buildRacerSummary）から。
- * 期の名前はデータから組む。枠番別の回収率は出さない。
+ * 選手ページの名前の直下の要約（BOA-1688 R1、2026-12-02 オーナー決定「3つの枠」の1本目）。
+ * 「級と、それを決めた成績」: 枠1は今の級とそれを決めた期の成績（勝率・2連対率・平均ST・F）、
+ * 枠2は公式が発表済みの次の期の級と成績（行があるときだけ）。値は公式の期別成績（buildRacerSummary・nextPeriodSummary）から。
+ * 出走表の勝率は大きく出さず、注の中で期間が違うことを断る（6か月の窓で、公式の期とは別物）。
  * summary が undefined の間は取得中（高さを確保し、届いた後に下の要素をずらさない）
  */
-// dim: 上に最新の出走表の1行があるとき、公式の期別（集計が終わった期）の値を小さくする（大きな値を今の値と読まないように。ファン評価 1周 P1）
-const DIM_VALUE = { fontSize: "var(--font-size-base)", fontWeight: 600 };
-// F は舟券の判断で最初に見る所なので、公式の期別の F は更に淡くし、上の出走表の F を目立たせる（ファン評価 2周 P2）
-const DIM_F = { ...DIM_VALUE, fontWeight: 400, color: "var(--text-secondary)" };
 
-function Stat({ label, period, value, testId, dim = false, dimStyle = DIM_VALUE }) {
+const dash = "—";
+const fixed = (v, d) => (v == null ? dash : v.toFixed(d));
+
+function Stat({ label, value, testId }) {
   return (
     <div className="racer-summary__stat">
-      <dt>
-        {label}
-        {period && <span className="racer-summary__period">{period}</span>}
-      </dt>
-      <dd data-testid={testId} style={dim ? dimStyle : undefined}>{value}</dd>
+      <dt>{label}</dt>
+      <dd data-testid={testId}>{value}</dd>
     </div>
+  );
+}
+
+// 4つの値の並び。testPrefix が付くと testid は `${testPrefix}-win-rate` 等になる
+function PeriodStats({ facts, ids }) {
+  return (
+    <dl className="racer-summary__stats">
+      <Stat label="勝率" value={fixed(facts.winRate, 2)} testId={ids.winRate} />
+      <Stat label="2連対率" value={facts.top2Rate == null ? dash : `${facts.top2Rate.toFixed(1)}%`} testId={ids.top2Rate} />
+      <Stat label="平均ST" value={fixed(facts.avgSt, 2)} testId={ids.avgSt} />
+      <Stat label="F" value={facts.fCount ?? dash} testId={ids.f} />
+    </dl>
+  );
+}
+
+const CURRENT_IDS = {
+  winRate: "racer-summary-win-rate",
+  top2Rate: "racer-summary-top2-rate",
+  avgSt: "racer-summary-avg-st",
+  f: "racer-summary-f",
+};
+const NEXT_IDS = {
+  winRate: "racer-summary-next-win-rate",
+  top2Rate: "racer-summary-next-top2-rate",
+  avgSt: "racer-summary-next-avg-st",
+  f: "racer-summary-next-f",
+};
+
+// 「← 2025年11月〜2026年4月の成績（93走、公式の呼び名「2026年後期」）」
+function Basis({ facts, nameLead = "公式の呼び名" }) {
+  return (
+    <p className="racer-summary__basis">
+      ← {facts.rangeJa}の成績（{facts.starts}走、{nameLead}「{facts.label}」）
+    </p>
+  );
+}
+
+function CurrentBox({ summary, grade, periodName }) {
+  const shown = summary?.grade ?? grade;
+  return (
+    <div className="racer-summary__box racer-summary__box--current" data-testid="racer-summary-current">
+      <p className="racer-summary__box-head">
+        <b>
+          今の級{shown && <> <span data-testid="racer-summary-grade">{shown}</span></>}
+        </b>
+        <span>{(summary ?? periodName)?.untilLabel}まで</span>
+      </p>
+      {summary ? (
+        <>
+          <PeriodStats facts={summary} ids={CURRENT_IDS} />
+          <Basis facts={summary} />
+        </>
+      ) : (
+        // 新人・長期休みで今日の期の行が無い・出走0。空だと壊れて見えるので理由を一言（ファン評価 #4078 の P2）
+        <p className="racer-summary__basis" data-testid="racer-summary-current-empty">
+          公式の{periodName?.label}は出走なし
+        </p>
+      )}
+    </div>
+  );
+}
+
+function NextBox({ next }) {
+  return (
+    <div className="racer-summary__box" data-testid="racer-summary-next">
+      <p className="racer-summary__box-head">
+        <b>{next.fromLabel}から{next.grade && ` ${next.grade}`}</b>
+        <span>公式発表</span>
+      </p>
+      <PeriodStats facts={next} ids={NEXT_IDS} />
+      <Basis facts={next} nameLead="" />
+    </div>
+  );
+}
+
+// 級の決まり方（既定は閉じる）。公式の期の定義は official-data-spec（前期 5〜10月の成績、後期 11〜翌4月の成績）
+function HowGradeIsDecided() {
+  return (
+    <details className="racer-summary__how" data-testid="racer-summary-how">
+      <summary>級はいつ決まる？（前期・後期のしくみ）</summary>
+      <p>級（A1・A2・B1・B2）は半年ごとに見直されます。半年分の成績で決まり、2か月後から半年間使われます</p>
+      <ul>
+        <li>5月〜10月の成績 → 前期の級（翌年1月〜6月）</li>
+        <li>11月〜翌年4月の成績 → 後期の級（翌年7月〜12月）</li>
+      </ul>
+    </details>
   );
 }
 
@@ -48,33 +132,6 @@ function useLatestEntry(racerId) {
   return load?.racerId === racerId ? load.line : null;
 }
 
-// 1行目: 最新の出走表の値（直近6か月の窓なので「今期」とは書かず、出走表の日付を付ける）
-function LatestEntryLine({ line }) {
-  if (!line) return null;
-  return (
-    // 1PR 5ファイルの線に収めるため CSS ファイルを足さず、2行目との区切りを design-tokens の変数で書く
-    <p
-      className="racer-summary__line"
-      data-testid="racer-summary-latest"
-      style={{
-        margin: "0 0 var(--spacing-2)",
-        paddingBottom: "var(--spacing-2)",
-        borderBottom: "1px solid var(--border-hairline)",
-        fontSize: "var(--font-size-base)",
-      }}
-    >
-      <span className="racer-summary__period">{line.dateLabel} の出走表</span>{" "}
-      勝率 <strong style={{ fontSize: "var(--font-size-3xl)" }}>{line.winRate.toFixed(2)}</strong>
-      {line.top2Rate != null && `・2連率 ${line.top2Rate.toFixed(1)}%`}
-      {line.fCount != null && (
-        <>
-          ・<strong>F{line.fCount}</strong>
-        </>
-      )}
-    </p>
-  );
-}
-
 function FrontLine({ front }) {
   // 前付けの走が0の選手では出さない（DOM に置かない）
   if (!front || !(front.taken > 0) || front.rate == null) return null;
@@ -85,49 +142,36 @@ function FrontLine({ front }) {
   );
 }
 
-export default function RacerSummaryBlock({ racerId, grade, summary, front }) {
+// 出走表の勝率は大きく出さず、この注の中で期間が違うことを断る（今月を含む6か月の窓。公式の期とは別物）
+function ScopeNote({ line }) {
+  const entry = line ? `出走表の勝率（${line.dateLabel.slice(5)} は ${line.winRate.toFixed(2)}）` : "出走表の勝率";
+  return (
+    <p className="racer-summary__note" data-testid="racer-summary-note">
+      勝率は着順点（一般戦は1着10点〜6着1点）の平均で、1着の割合ではありません。{entry}は今月を含む6か月の成績で、期間が違います
+    </p>
+  );
+}
+
+export default function RacerSummaryBlock({ racerId, name, grade, summary, periodRows, front }) {
   const latest = useLatestEntry(racerId);
   if (summary === undefined) {
     return <div className="racer-summary racer-summary--loading" aria-hidden="true" />;
   }
+  const today = getTodayJST();
+  const next = nextPeriodSummary(periodRows, today);
   return (
     <section className="racer-summary" data-testid="racer-summary" aria-label="成績の要約">
-      <LatestEntryLine line={latest} />
-      <dl className="racer-summary__stats">
-        {grade && <Stat label="級" value={grade} testId="racer-summary-grade" />}
-        {summary?.winRate != null && (
-          <Stat
-            label="勝率"
-            period={`公式 ${summary.label}`}
-            dim={latest != null}
-            value={summary.winRate.toFixed(2)}
-            testId="racer-summary-win-rate"
-          />
-        )}
-        {summary?.top2Rate != null && (
-          <Stat
-            label="2連対率"
-            period={`公式 ${summary.label}`}
-            dim={latest != null}
-            value={`${summary.top2Rate.toFixed(1)}%`}
-            testId="racer-summary-top2-rate"
-          />
-        )}
-        {summary?.fCount != null && (
-          <Stat label="F" period={`公式 ${summary.label}`} value={summary.fCount} testId="racer-summary-f" dim={latest != null} dimStyle={DIM_F} />
-        )}
-      </dl>
+      <h2 className="racer-summary__title">
+        {name}の級と、それを決めた成績<span>公式</span>
+      </h2>
+      <CurrentBox summary={summary} grade={grade} periodName={periodNameOf(today)} />
+      {next && <NextBox next={next} />}
+      <HowGradeIsDecided />
+      <ScopeNote line={latest} />
       {summary && (
-        <>
-          <p className="racer-summary__note">
-            公式の期別成績（{summary.label}・{summary.dateModified ? `〜${summary.dateModified.replaceAll("-", "/")} 集計・` : ""}{summary.starts}走）
-            {/* 1行目（出走表）が出ないとき「上の」が何も指さないので、そのときは書かない */}
-            {latest && "。上の出走表の値とは集計の期間が違います"}
-          </p>
-          <p className="racer-summary__line" data-testid="racer-summary-finals">
-            優出 {summary.finals}・優勝 {summary.wins}（{summary.sinceLabel}からの和）
-          </p>
-        </>
+        <p className="racer-summary__line" data-testid="racer-summary-finals">
+          優出 {summary.finals}・優勝 {summary.wins}（{summary.sinceLabel}からの和）
+        </p>
       )}
       <FrontLine front={front} />
     </section>
