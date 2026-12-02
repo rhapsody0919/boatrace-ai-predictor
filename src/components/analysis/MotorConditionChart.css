@@ -634,11 +634,17 @@
   background-color: color-mix(in srgb, var(--text-secondary) 18%, transparent);
 }
 
-/* 見出しの2行目（入れ替え後の始まりの日）。2連率の見出しの期間と同じ書き方 */
+/* 見出しの2行目（入れ替え後の始まりの日）。2連率の見出しの期間と同じ書き方。列の幅は値（18.3%）で決まる
+   ので、この行は幅に数えない（width: 0 と min-width: 100%）。一覧は 375px で右端から「‹」を1回押すと
+   左端へ戻る幅に収まっていて（BOA-742）、数px広がっただけで CI では2回かかった。語の途中で折らず
+   （keep-all）、「入れ替え後」は列の左右の余白の中に収める */
 .motor-head-period {
   display: block;
-  font-size: var(--font-size-xs);
+  width: 0;
+  min-width: 100%;
+  font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-normal);
+  word-break: keep-all;
 }
 
 .motor-waku-n {
