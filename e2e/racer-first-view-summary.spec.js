@@ -298,7 +298,8 @@ test("「級はいつ決まる？」は既定で閉じ、開くと前期・後�
 });
 
 // 狭い幅で4つの値（勝率・2連対率・平均ST・F）が各枠の中の1行に収まり、隣の欄に重ならない（2026-11-23 本番の撮影、visual-designer P1）
-for (const width of [320, 375]) test(`${width}px で要約の4つの値が横にはみ出さず、1行に収まる`, async ({ page }) => {
+// 名前は前と同じ（3つの枠でも幅ごとの横あふれ・重なりは要る確かめ。1行に収まるかを足した）
+for (const width of [320, 375]) test(`${width}px で要約の各欄が横にはみ出さず、隣と重ならない`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 });
   const today = e2eTodayJST();
   await stubPeriods(page, 4320);
