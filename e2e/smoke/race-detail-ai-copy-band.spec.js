@@ -60,6 +60,10 @@ test.describe("AI用にコピー: 帯の見た目", () => {
     await toggle(page).click();
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
     expect(await page.evaluate((k) => localStorage.getItem(k), OPEN_KEY)).toBe("open");
+    // 開く中身と aria-controls で結ぶ（読み上げが「開く先」を辿れる）
+    const controls = await toggle(page).getAttribute("aria-controls");
+    expect(controls).toBeTruthy();
+    await expect(page.locator(".ai-copy-banner__settings")).toHaveAttribute("id", controls);
     const banner = page.locator(".ai-copy-banner");
     await expect(page.getByRole("radio", { name: "出走表データだけ" })).toBeVisible();
     await expect(page.getByRole("radio", { name: "龍神の集計も" })).toHaveAttribute("aria-checked", "true");
