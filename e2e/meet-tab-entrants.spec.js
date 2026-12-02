@@ -103,7 +103,7 @@ for (const path of ["/race/2026-09-25-01-07", "/en/race/2026-09-25-01-07"]) {
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(path);
-    await page.locator(".race-tabs-btn").nth(3).click(); // 今節（基本情報・龍神ソナー・AI予想・今節）
+    await page.locator('.race-tabs-btn[data-tab-id="meet"]').click();
     await expect(page.locator(".rmt-compare tbody tr")).toHaveCount(6, {
       timeout: 30000,
     });
@@ -238,7 +238,7 @@ test("英語の対象外の一覧で、見出しと理由のコロンが二重�
 }) => {
   // 理由を前に出したら「Not ranked: Withdrew: …」とコロンが続いた（BOA-714 セルフレビュー）
   await page.goto("/en/race/2026-09-25-01-07");
-  await page.locator(".race-tabs-btn").nth(3).click(); // 今節（基本情報・龍神ソナー・AI予想・今節）
+  await page.locator('.race-tabs-btn[data-tab-id="meet"]').click();
   const list = page.locator(".rmt-excluded-list");
   await expect(list).toContainText(
     "Not ranked: Excluded from prizes (F this series) – 大澤普司; Withdrew – ",
@@ -288,7 +288,7 @@ test("和文の注記で句点の後に半角スペースを入れない（英�
   expect(ja).toContain("。青い点線より上が");
   expect(ja).not.toMatch(/。 /);
   await page.goto("/en/race/2026-09-23-09-12");
-  await page.locator(".race-tabs-btn").nth(3).click(); // 今節（基本情報・龍神ソナー・AI予想・今節）
+  await page.locator('.race-tabs-btn[data-tab-id="meet"]').click();
   const en = await page
     .locator(".rmt-border-note")
     .innerText({ timeout: 30000 });
@@ -298,7 +298,7 @@ test("和文の注記で句点の後に半角スペースを入れない（英�
 test("韓国語の⚠の説明は走数と分かる書き方にする", async ({ page }) => {
   // 「3주 미만」が「3週間未満」と読めた。表のすぐ下に出すようにしたので目立つ（BOA-738 ファン評価1周目）
   await page.goto("/ko/race/2026-09-23-09-12");
-  await page.locator(".race-tabs-btn").nth(3).click(); // 今節（基本情報・龍神ソナー・AI予想・今節）
+  await page.locator('.race-tabs-btn[data-tab-id="meet"]').click();
   const hint = page.locator(".rmt-hint").nth(1);
   await expect(hint).toHaveText(
     "⚠는 출주 3회 미만입니다(득점률이 아직 불안정).",
