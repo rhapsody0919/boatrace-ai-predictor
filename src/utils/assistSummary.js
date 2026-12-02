@@ -9,6 +9,7 @@ import {
   rateOf,
   scopeKind,
   todayPosition,
+  todayValueRank,
   todayValues,
   usualOf,
 } from "./analogyFacts.js";
@@ -101,14 +102,20 @@ export function factChips({
     const bucket = pos?.bucket ?? null;
     const hit = !off && (bucket === 1 || bucket === 6);
     const pair = bucket === 1 ? r.all[0] : bucket === 6 ? r.all[5] : null;
+    // 今日の6艇の順位（欠場で5艇なら of=5。同じ値は from〜to）。今日に使わない材料（off）は順位を出さない
+    const rank =
+      !off && values[r.key] ? todayValueRank(values[r.key], r.hib, boat) : null;
     return {
       key: r.key,
       good: r.good,
       bad: r.bad,
       level: r.judge.level,
       bucket,
+      rank,
       off,
       hit,
+      // 金の縦線・差の金の字を付ける材料: ぶれ幅が重ならない（unclear・none 以外）
+      gold: hit && r.judge.level !== "unclear" && r.judge.level !== "none",
       pair: hit ? pair : null,
       rate: hit ? rateOf(pair) : null,
       // セオリーカード（TC-F）の「一番良いとき／一番悪いとき」の棒
@@ -117,6 +124,12 @@ export function factChips({
     };
   });
 }
+
+/**
+ * 札の「差」: 今日の位置のときの率と全体の率の差（ポイント）。rate は割合（0〜1、丸めない）、base は全体の率（%、表示と同じ文字）。
+ * 丸めた率から引き直さない（公開している値の差。G1 束10a）
+ */
+export const factDiffPoints = (rate, base) => rate * 100 - Number(base);
 
 /**
  * 軸の要約の「差がつく材料」の入口1行（2026-10-11 ユーザー決定 案D。要約の箱は深掘りと重なるので外した）。
