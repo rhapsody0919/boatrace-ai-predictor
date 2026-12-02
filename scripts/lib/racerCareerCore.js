@@ -12,6 +12,7 @@ import {
   writeMeta,
 } from "./racerCareerDb.js";
 import { KB_FIRST_DATE, KB_LAST_DATE } from "./kbArchiveBoundary.js";
+import { computeSplittingOnTimeout } from "./racerCareerSplit.js";
 
 /** 判定の規則の版。優勝戦は isFinalStage の v2＋2つの名前（kb2）・グレードの補正 v2（class_code の読み替え）・着のコードの体系 v1。規則を変えたら上げ、kb を計算し直す */
 export const RULE_VERSION = "career-v2(stage-v2+kb2,grade-v2,code-v1)";
@@ -306,24 +307,23 @@ async function computeKbCounts(client, inputs, log) {
   const acc = new Map();
   const boatsByYear = {};
   let maxRaceDate = null;
-  for (const r of halfMonthRanges(KB_FIRST_DATE, KB_LAST_DATE)) {
+  const computeOne = (r) =>
+    computeCounts(client, { era: "kb", from: r.from, to: r.to, racerIds: null, inputs });
+  for (const half of halfMonthRanges(KB_FIRST_DATE, KB_LAST_DATE)) {
     const t0 = Date.now();
-    const result = await computeCounts(client, {
-      era: "kb",
-      from: r.from,
-      to: r.to,
-      racerIds: null,
-      inputs,
-    });
-    mergeCareerResult(acc, result, "kb");
-    const y = r.from.slice(0, 4);
-    boatsByYear[y] = (boatsByYear[y] ?? 0) + Number(result.boat_rows ?? 0);
-    maxRaceDate = laterRaceDate(maxRaceDate, result.max_race_date);
-    log(
-      `  ${r.from}〜${r.to}: 艇 ${result.boat_rows} 行（${Date.now() - t0}ms）`,
-    );
+    // 打ち切りで落ちた半月は割って数え直す（racerCareerSplit.js）
+    for (const r of await computeSplittingOnTimeout(computeOne, half, { log })) {
+      const result = r.result;
+      mergeCareerResult(acc, result, "kb");
+      const y = r.from.slice(0, 4);
+      boatsByYear[y] = (boatsByYear[y] ?? 0) + Number(result.boat_rows ?? 0);
+      maxRaceDate = laterRaceDate(maxRaceDate, result.max_race_date);
+      log(
+        `  ${r.from}〜${r.to}: 艇 ${result.boat_rows} 行（${Date.now() - t0}ms）`,
+      );
+    }
   }
   return { acc, boatsByYear, maxRaceDate };
 }
 
-export { laterRaceDate };
+export { laterRaceDate, computeKbCounts };
