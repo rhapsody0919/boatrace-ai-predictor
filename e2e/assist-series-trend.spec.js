@@ -73,8 +73,12 @@ test("深掘りに6艇の線を出し、開いた艇の線を太くする。準�
   const dd = page.locator(".ta-deep dd.ta-series-trend");
   await expect(dd).toContainText("6艇の今節の得点率（各日の終わりの時点、前日まで）");
   await expect(dd).toHaveCSS("grid-column-start", "1");
-  // 右端に艇番と最後の値（小数2桁）を添える
-  await expect(chart.locator("text", { hasText: /^1 \d+\.\d{2}$/ })).toHaveCount(1);
+  // 右端に艇番の札と最後の値（小数2桁）を添える（推移の図の共通の札、TrendLegend.jsx の EndLegend）
+  await expect(
+    chart
+      .locator(".tl-end", { has: page.locator(".tl-badge text", { hasText: /^1$/ }) })
+      .locator(".tl-end-value", { hasText: /^\d+\.\d{2}$/ }),
+  ).toHaveCount(1);
   // 注記は配点の違い（上の平均着順点との違い）を断る。目安の点線が無い日は、目安の文を出さない
   await expect(dd).toContainText("上の平均着順点は全ての走が予選の配点");
   await expect(dd).not.toContainText("点線は今節タブの準優の目安");
