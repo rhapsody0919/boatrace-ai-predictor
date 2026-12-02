@@ -9,7 +9,7 @@ const VENUE_CODE = 2; // 戸田（固定のレースの会場）
 // 固定のレース（戸田8R）を「当日・発走前」で開く。openFixedRaceBeforeStart は8Rの結果しか外さないので、
 // 同じ手順で、戸田の8R以降を結果なし（締切前）にし、10R は中止の確定にして外す。7R以前は結果が出たまま。
 // upcoming=false は8Rだけが締切前（ほかは結果が出たまま）
-async function openVenue(page, { upcoming, failFull = false }) {
+async function openVenue(page, { upcoming, failFull = false, pastDeadline = false }) {
   await page.addInitScript(() => localStorage.setItem("boatai-language", "ja"));
   await page.clock.setFixedTime(FIXED_RACE_BEFORE_START);
   if (failFull) {
@@ -23,6 +23,8 @@ async function openVenue(page, { upcoming, failFull = false }) {
     const races = (body.races || []).map((race) => {
       if (race.venueCode !== VENUE_CODE) return race;
       if (race.raceNumber === 8 || (upcoming && race.raceNumber > 8)) {
+        // 結果は無いが、締切の時刻が今（13:46）を過ぎているレース（ページを開いてから時間が経った状態）
+        if (pastDeadline && race.raceNumber === 9) return { ...race, result: null, startTime: "13:00" };
         return race.raceNumber === 10
           ? { ...race, result: null, cancellationStatus: "confirmed" }
           : { ...race, result: null };
@@ -40,9 +42,9 @@ async function openVenue(page, { upcoming, failFull = false }) {
   await fullLoaded;
 }
 
-async function openBand(page, { upcoming = true, failFull = false } = {}) {
+async function openBand(page, { upcoming = true, failFull = false, pastDeadline = false } = {}) {
   await routeAnalogyV16(page, { preview: false });
-  await openVenue(page, { upcoming, failFull });
+  await openVenue(page, { upcoming, failFull, pastDeadline });
   await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({ timeout: 15000 });
   await page.locator(".ai-copy-banner__summary .ai-copy-banner__toggle").click();
 }
@@ -55,8 +57,9 @@ test.describe("AI用にコピー: 同じ会場の締切前のレースをまと�
   test("締切前のレースが2つ以上あると、範囲つきのボタンが「変える」の中に出る", async ({ page }) => {
     await openBand(page);
     const batch = page.locator(".ai-copy-banner__batch-btn");
-    await expect(batch).toHaveText("戸田の締切前のレースをまとめてコピー（8R〜12R）");
-    await expect(page.locator(".ai-copy-banner__batch")).toContainText("展示と龍神レーダーの集計は入りません");
+    await expect(batch).toHaveText("戸田の締切前のレースをまとめてコピー（8R〜12R・4レース）");
+    await expect(page.locator(".ai-copy-banner__batch")).toContainText("展示・F・L・龍神レーダーの集計は入りません");
+    await expect(page.locator(".ai-copy-banner__batch")).toContainText("上の範囲・質問の選択は使いません");
     const box = await batch.boundingBox();
     expect(box.height).toBeGreaterThanOrEqual(44);
   });
@@ -91,6 +94,21 @@ test.describe("AI用にコピー: 同じ会場の締切前のレースをまと�
     await expect(page.locator(".ai-copy-banner")).toContainText(
       "まとめてコピーは今使えません（同じ会場の他のレースのデータを取れませんでした）",
     );
+  });
+
+  test("締切の時刻を過ぎたレースは、数にも文にも入らない", async ({ page }) => {
+    await openBand(page, { pastDeadline: true });
+    await expect(page.locator(".ai-copy-banner__batch-btn")).toHaveText(
+      "戸田の締切前のレースをまとめてコピー（8R〜12R・3レース）",
+    );
+    await page.locator(".ai-copy-banner__batch-btn").click();
+    await expect(page.getByRole("status")).toContainText("コピーしました");
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    for (const n of [8, 11, 12]) expect(text).toContain(`第${n}レース`);
+    for (const n of [7, 9, 10]) expect(text).not.toContain(`第${n}レース`);
+    // 各レースの見出しの下に、締切・グレードと節・水面の条件が付く
+    expect(text.match(/^- 締切予定: /gm)).toHaveLength(3);
+    expect(text.match(/^- 水面の条件: /gm)).toHaveLength(3);
   });
 
   test("ボタンを押しても、新しい取得をしない", async ({ page }) => {

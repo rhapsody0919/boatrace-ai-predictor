@@ -168,3 +168,7 @@
   cursor: progress;
   opacity: 0.7;
 }
+
+.ai-copy-banner__nowrap {
+  white-space: nowrap;
+}
