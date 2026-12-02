@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import BaseBar from "./BaseBar";
 import ClassLineup from "./ClassLineup";
 import Fold from "./Fold";
@@ -85,11 +86,11 @@ function AxisWhyFold({ why, headerInCaution, venue, va, vaCell, scope }) {
 }
 
 /** 軸の箱: 深掘り（1号艇）への入口1行 */
-function AxisFactsEntry({ entry, onFacts }) {
+function AxisFactsEntry({ entry, chips, onFacts }) {
   if (!entry) return null;
   return (
     // 差がつく材料は深掘り（1号艇）の1か所に出し、ここは入口1行だけ（2026-10-11 ユーザー決定 案D）。
-    // ▲が無い日は深掘りの「全部の材料」を開いて渡す
+    // 今日6艇で一番上か一番下の材料が無い日は、深掘りの「全部の材料」を開いて渡す
     <button
       type="button"
       className="ta-facts-entry"
@@ -101,10 +102,17 @@ function AxisFactsEntry({ entry, onFacts }) {
         </b>
         {entry.hits > 0 && (
           <span className="ta-facts-entry-names">
-            {C.factsEntryNames(
-              entry.keys.map((k) => C.factNames[k]),
-              entry.rest,
-            )}
+            {entry.keys.map((k, i) => (
+              <Fragment key={k}>
+                {/* 材料ごとに折り返さない塊（「直近30走の1着率 6艇中1位」の途中で切れない） */}
+                <span style={{ whiteSpace: "nowrap" }}>
+                  {C.factNames[k]}{" "}
+                  {C.factsEntryRank(chips.find((c) => c.key === k).rank)}
+                </span>
+                {(i < entry.keys.length - 1 || entry.rest > 0) && "・"}
+              </Fragment>
+            ))}
+            {entry.rest > 0 && C.factsEntryRest(entry.rest)}
           </span>
         )}
       </span>
@@ -178,7 +186,7 @@ export function AxisSummary({ m }) {
           vaCell={vaCell}
           scope={scope}
         />
-        <AxisFactsEntry entry={entry} onFacts={onFacts} />
+        <AxisFactsEntry entry={entry} chips={chips} onFacts={onFacts} />
       </section>
     </>
   );

@@ -343,10 +343,12 @@ export const ASSIST_COPY = Object.freeze({
   factsAll: (boat) => `全部の材料（${boat}号艇）`,
   // 軸の要約の入口1行（2026-10-11 ユーザー決定 案D）。押すと深掘りが開く
   factsEntry: (boat, n, target = 1) =>
-    `${boat}号艇の差がつく材料 ▲${n}件${target === 1 ? "" : `（${TARGET_LABEL[target]}）`}`,
-  factsEntryNames: (names, rest) =>
-    `${names.join("・")}${rest > 0 ? ` ほか${rest}件` : ""}`,
-  factsEntryNone: (boat) => `${boat}号艇の全部の材料（今日は▲なし）`,
+    `${boat}号艇の差がつく材料 ${n}項目${target === 1 ? "" : `（${TARGET_LABEL[target]}）`}`,
+  // 2行目は「項目名 6艇中◯位」の塊を「・」でつなぐ（塊の中では折り返さない）。残りは「ほか{n}項目」。
+  // 順位は同じ値の艇なら from〜to、of は値のある艇の数（欠場で5艇。G1 束10b、オーナー承認 2026-12-02）
+  factsEntryRank: (r) => `${r.of}艇中${r.from === r.to ? r.from : `${r.from}〜${r.to}`}位`,
+  factsEntryRest: (rest) => `ほか${rest}項目`,
+  factsEntryNone: (boat) => `${boat}号艇の全部の材料（今日は一番上・一番下の項目なし）`,
   scopeVenue: (venue) => `${venue}・級の並びが同じ`,
   scopeChip: (label, n) => `${label} ${n.toLocaleString("ja-JP")}件`,
   // 同じ呼び名で件数が違う札に、違う理由を短く添える（BOA-809、2026-10-10 ユーザー決定）

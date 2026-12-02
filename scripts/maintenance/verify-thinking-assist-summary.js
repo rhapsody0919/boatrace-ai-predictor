@@ -129,12 +129,23 @@ check(
       factsEntry(null) === null,
   );
   check(
-    "入口1行の文: ▲あり・項目名と「ほか{n}件」・▲なし",
-    ASSIST_COPY.factsEntry(1, 3) === "1号艇の差がつく材料 ▲3件" &&
-      ASSIST_COPY.factsEntryNames(["当地勝率", "平均ST（直近30走）"], 1) ===
-        "当地勝率・平均ST（直近30走） ほか1件" &&
-      ASSIST_COPY.factsEntryNames(["当地勝率"], 0) === "当地勝率" &&
-      ASSIST_COPY.factsEntryNone(1) === "1号艇の全部の材料（今日は▲なし）",
+    "入口1行の文: 項目の数・「ほか{n}項目」・一番上か一番下の項目なし（着順の言葉を含む。旧 scenes-2 の factsEntry の期待をここへ移した）",
+    ASSIST_COPY.factsEntry(1, 3) === "1号艇の差がつく材料 3項目" &&
+      ASSIST_COPY.factsEntry(1, 3, 2) ===
+        "1号艇の差がつく材料 3項目（2着以内）" &&
+      ASSIST_COPY.factsEntryRest(1) === "ほか1項目" &&
+      ASSIST_COPY.factsEntryNone(1) ===
+        "1号艇の全部の材料（今日は一番上・一番下の項目なし）",
+  );
+  check(
+    "入口1行の項目: 今日の順位が付く（hit の材料は順位を持つ。当地勝率は記録のある5艇中5位）",
+    JSON.stringify(
+      e.keys.map((k) => {
+        const r = chipsNc.find((c) => c.key === k).rank;
+        return `${ASSIST_COPY.factNames[k]} ${ASSIST_COPY.factsEntryRank(r)}`;
+      }),
+    ) === JSON.stringify(["当地勝率 5艇中5位", "平均ST（直近30走） 6艇中1位"]),
+    JSON.stringify(e),
   );
 }
 check(
