@@ -9,18 +9,17 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
-import { trackEvent } from "../../utils/analytics";
+import { useRowClickTracker } from "../../hooks/useRowClickTracker";
 import { GRADE_CONFIG } from "../../constants/gradeConfig";
 import { formatMonthDay } from "../../utils/nextOpenDate";
 import { RACER_LIMIT } from "../../pure/favorites";
 
-const track = (rowKind, rowLink, favState) =>
-  trackEvent("today_row_click", {
-    row_kind: rowKind,
-    row_link: rowLink,
-    row_state: "none",
-    fav_state: favState,
-  });
+/** today_row_click の引数（/my の中では my_part_click になる。useRowClickTracker） */
+function useTrack() {
+  const send = useRowClickTracker();
+  return (rowKind, rowLink, favState) =>
+    send({ row_kind: rowKind, row_link: rowLink, row_state: "none", fav_state: favState });
+}
 
 function useVenueStateText(nextOpenDates) {
   const { t, i18n } = useTranslation();
@@ -46,6 +45,7 @@ function useVenueStateText(nextOpenDates) {
 
 /** 出走ありのときの、区画の下の「お気に入りの会場」 */
 export function FavoriteVenueChips({ favVenues, nextOpenDates }) {
+  const track = useTrack();
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const stateText = useVenueStateText(nextOpenDates);
@@ -73,6 +73,7 @@ export function FavoriteVenueChips({ favVenues, nextOpenDates }) {
 }
 
 function FavVenueAlt({ venue, favState, stateText }) {
+  const track = useTrack();
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   return (
@@ -98,6 +99,7 @@ function FavVenueAlt({ venue, favState, stateText }) {
 }
 
 function GradeVenueAlt({ venue, favState }) {
+  const track = useTrack();
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   return (
@@ -133,6 +135,7 @@ function GradeVenueAlt({ venue, favState }) {
 }
 
 function VenueCountLink({ openVenueCount, favState }) {
+  const track = useTrack();
   const { t } = useTranslation();
   return (
     <a

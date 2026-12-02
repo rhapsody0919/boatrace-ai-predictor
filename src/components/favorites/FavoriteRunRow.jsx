@@ -5,7 +5,7 @@ import { displayRacerName, racerSurname } from "../../pure/favoriteRuns";
 import { racerPagePath } from "../../utils/racerPagePath";
 import { getStageChip } from "../../utils/raceDetailHeading";
 import { finishMarkKeyOf } from "../../utils/prevResult";
-import { trackEvent } from "../../utils/analytics";
+import { useRowClickTracker } from "../../hooks/useRowClickTracker";
 import { isAnalogyFinderEnabled } from "../../config/featureFlags";
 import { GRADE_CONFIG } from "../../constants/gradeConfig";
 import BoatBadge from "../race/BoatBadge";
@@ -177,6 +177,7 @@ function RunRaceCell({ row, grade, stage, t }) {
 }
 
 function RunLinks({ links, state, t }) {
+  const track = useRowClickTracker();
   return (
     <div className="favorite-runs__links">
       {links.map((link) => (
@@ -185,7 +186,7 @@ function RunLinks({ links, state, t }) {
           to={link.to}
           className="favorite-runs__link"
           onClick={() =>
-            trackEvent("today_row_click", {
+            track({
               row_kind: "run",
               row_link: link.kind,
               row_state: state,
