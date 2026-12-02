@@ -4,11 +4,14 @@
  * 選んだ艇だけ太線、右に艇の札と値、1・2号艇の縁。段の値を表す横を主役にし、期の変わり目の縦は細く薄く描く。
  * 期は1つおきに薄い帯を敷いて区切る（点線は縦の線と重なって見えないため。visual-designer 11/25）。
  * 横の札は算出期間、その下に選んだ艇の走数。記録の無い期は線を切る。
+ * 押す（←→ Home End Esc）とその期に縦の点線を引き、図の下の決まった枠に6艇の勝率を出す（推移の図の共通の操作、
+ * src/components/common/TrendLegend.jsx の TrendPickFrame。オーナー 12/01「凡例がわかりづらい…部品化で修正すべき」）
  */
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../../utils/colors";
 import { stepLabelParts } from "../../../pure/racerWinRateSteps.js";
 import { Badge, GridLines } from "./TrendChart";
+import { TrendPickFrame } from "../../common/TrendLegend.jsx";
 import { useChartWidth } from "./useChartWidth.js";
 
 const H = 252;
@@ -108,7 +111,8 @@ function EndLabels({ stepsByBoat, selected, xEndOf, y, W }) {
 }
 
 // 期の札（算出期間の2行）と、選んだ艇の走数の行
-function PeriodAxis({ periods, sel, selected, x0, cw }) {
+// 太字の期は押した期（押す前は最新の期）。押した期と太字の期を食い違わせない（ファン評価 12/02 P2）
+function PeriodAxis({ periods, sel, selected, x0, cw, at }) {
   const { t } = useTranslation();
   const base = H - PAD.b;
   return (
@@ -116,7 +120,7 @@ function PeriodAxis({ periods, sel, selected, x0, cw }) {
       {periods.map((p, i) => {
         const { from, to, month } = stepLabelParts(p);
         const cx = x0(i) + cw / 2;
-        const cls = `trc-tick${i === periods.length - 1 ? " trc-latest" : ""}`;
+        const cls = `trc-tick${i === at ? " trc-latest" : ""}`;
         const s = sel[i];
         return (
           <g key={p.calcFrom}>
@@ -142,6 +146,20 @@ function PeriodAxis({ periods, sel, selected, x0, cw }) {
   );
 }
 
+// 押した期の枠の1行: 期の札（算出期間）と6艇のその期の勝率（記録なしは —）
+function pickRowOf(t, period, stepsByBoat, k) {
+  const { from, to, month } = stepLabelParts(period);
+  return {
+    label: `${t("basicInfo.trend.stepFrom", { from })}${month === null ? to : t("basicInfo.trend.stepMonth", { month })} ${t("basicInfo.metrics.winRate")}`,
+    items: [...stepsByBoat.keys()]
+      .sort((a, b) => a - b)
+      .map((boat) => ({
+        boat,
+        value: stepsByBoat.get(boat)[k]?.winRate.toFixed(2) ?? "—",
+      })),
+  };
+}
+
 export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
   const { t } = useTranslation();
   const [ref, W] = useChartWidth();
@@ -149,7 +167,9 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
   const { x0, cw, y, ticks } = scaleOf(stepsByBoat, n, W);
   const order = [...stepsByBoat.keys()].filter((b) => b !== selected);
   if (stepsByBoat.has(selected)) order.push(selected);
-  return (
+  const xs = periods.map((_, i) => x0(i) + cw / 2);
+  const rowOf = (k) => pickRowOf(t, periods[k], stepsByBoat, k);
+  const plot = (pickI) => (
     <svg
       ref={ref}
       className="trc-svg"
@@ -185,6 +205,7 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
         selected={selected}
         x0={x0}
         cw={cw}
+        at={pickI ?? periods.length - 1}
       />
       {order.map((boat) => (
         <Steps
@@ -197,13 +218,36 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
           y={y}
         />
       ))}
-      <EndLabels
-        stepsByBoat={stepsByBoat}
-        selected={selected}
-        xEndOf={(i) => x0(i + 1)}
-        y={y}
-        W={W}
-      />
+      {pickI != null && (
+        <line
+          x1={xs[pickI]}
+          x2={xs[pickI]}
+          y1={PAD.t}
+          y2={H - PAD.b}
+          className="tl-pick-line"
+        />
+      )}
+      {/* 右端は最新の期の値。押している間は薄くし、押した期の値は下の枠で読む */}
+      <g opacity={pickI != null ? 0.35 : 1}>
+        <EndLabels
+          stepsByBoat={stepsByBoat}
+          selected={selected}
+          xEndOf={(i) => x0(i + 1)}
+          y={y}
+          W={W}
+        />
+      </g>
     </svg>
+  );
+  return (
+    <TrendPickFrame
+      xs={xs}
+      width={W}
+      resetKey={periods.length}
+      ariaLabel={t("basicInfo.trend.winRateTitle")}
+      rowOf={rowOf}
+    >
+      {plot}
+    </TrendPickFrame>
   );
 }
