@@ -22,6 +22,13 @@ export const TERM_MEANING_OF = Object.freeze({
   venueTendencyLosing: "technique",
   venueTendencyTopStart: "topStart",
   venueTendencyExhibitionTop: "exhibition",
+  // 分析ツールと選手ページの決まり手（モーター調子・モーターの世代の推移・決まり手の割合・選手の決まり手の傾向）
+  motorOfficialRate2Gap: "motor",
+  motorOfficialRate2GapFirstRate: "motor",
+  motorGenTrendRate2: "motor",
+  motorGenTrendExhibitionDiff2: "exhibition",
+  technique: "technique",
+  racerTechniqueProfile: "technique",
   avgSt: "avgSt",
   avgStOfficialPeriod: "avgSt",
   avgSt30: "avgSt",
