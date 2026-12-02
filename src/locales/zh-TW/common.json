@@ -772,7 +772,8 @@
   },
   "frontTaking": {
     "badge": "內側搶道",
-    "badgeAria": "內側搶道（前付比例較高的選手）"
+    "badgeAria": "內側搶道（前付比例較高的選手）",
+    "facts": "前付 {{runs}}場中{{taken}}場"
   },
   "racerFrontTaking": {
     "title": "前付傾向",
@@ -3164,6 +3165,8 @@
       "finalCountHeader": "優出數",
       "championshipCountHeader": "優勝數",
       "firstPlaceRateHeader": "第1名率",
+      "firstPlaceRunsOf": "{{n}}場中",
+      "firstPlaceRateSource": "賽場官方統計",
       "championshipHistoryHeading": "優勝紀錄",
       "championshipHistoryEmpty": "目前馬達啟用後，尚無優勝戰奪冠紀錄",
       "championshipHistoryUnknownGeneration": "由於無法取得目前馬達的啟用日期，因此不予顯示（以免混入更換前同號碼的其他馬達紀錄）",
@@ -4089,7 +4092,7 @@
     "accidentBadgeLegend": "事故率＝本期事故分÷出賽數（參考）。超過0.70時下次級別審查降為B2級。「還差◯分」是超過B2線為止的事故分（與預賽得分不同）。F、出發延遲20分（本期第2次以後的F為30分），妨害失格15分，選手責任的失格、缺賽10分",
     "racerPeriodSection": "BOAT RACE 官方的各期成績。各期成績在每半年一期結束後才公開，因此與出賽表上的全國勝率統計期間不同。「本期決定的級別」是依該期成績審查決定的級別（用於「適用」期間）。各期勝率走勢圖在本頁的「勝率走勢（官方各期）」。",
     "sixBoatCourseDiffBar": "長條為與全體選手相同道次第1名率（中央線）的差距。綠色代表高於全體、紅色代表低於全體，兩者都僅在依進場次數判斷、差距難以只用偶然波動解釋時才標示（並非差距大小的標記）。細的灰色長條為無法與偶然波動區分的差距（為了在難以分辨顏色時也能從粗細看出，比綠色、紅色細）。虛線為進場次數少、不顯示差距的艇。",
-    "venueCourseBar": "灰色長條為此場的1着率，｜為全國同一道次。長條的綠色代表高於全國、紅色代表低於全國，僅標示於1道次，且只在超過同時比較24場的嚴格標準時標示。2～6道次的場地排名每年會變，因此只顯示數值。",
+    "venueCourseBar": "灰色長條為此場的1着率，｜為全國同一道次。全國為包含本賽場在內全24賽場同一期間的數值。長條的綠色代表高於全國、紅色代表低於全國，僅標示於1道次，且只在超過同時比較24場的嚴格標準時標示。綠色與紅色的判定，是與排除本賽場後的全國比較（因為本賽場的比賽包含在全國之中）。2～6道次的場地排名每年會變，因此只顯示數值。",
     "venueNationalTechnique": "全國為包含本賽場在內全24賽場、同一期間、全部比賽中的比率。",
     "losingReading": "可以讀出「1號艇落敗時，常被切入」等傾向。",
     "exTopReading": "最快率高但第1名率低的艇號，可能有「展示快但正式比賽無法取勝」的傾向。",
@@ -4173,6 +4176,7 @@
     "venueTendencyTopStart": "該艇號最早起跑（最快起跑）的比例",
     "venueTendencyLosing": "該艇號落敗時，最常輸給對手哪種決勝技的傾向",
     "venueTendencyExhibitionTop": "展示時間最快的艇直接拿下第1名的比例",
+    "frontTaking": "前付是指進入比自己艇號更內側的航道的場次。納入的是本場比賽之前、2年以內以2〜6號艇出賽的場次，不含1號艇的場次。「內側搶道」標籤會標在這類場次達{{minRuns}}場以上、且前付達{{minRate}}%以上的選手。這是過去場次的統計，並不代表下一場的進場",
     "motorCondition": "顯示本賽場各馬達近期狀態（勝率變化）的圖表",
     "racerForm": "顯示各出賽選手近期成績變化（勝率升降）的圖表",
     "stDeviation": "分析選手起跑時機的差異與穩定性的資料",
@@ -4594,6 +4598,27 @@
       "gradeLine": "第{{day}}天、12R {{time}} 截止",
       "venueCount": "今天有{{count}}個賽場舉辦比賽。前往賽場一覽",
       "venuePage": "賽場頁面"
+    }
+  },
+  "myBoard": {
+    "pageTitle": "我的看板 | 龍神雷達",
+    "title": "專屬於你的儀表板",
+    "subtitle": "截止時間、喜愛選手的出賽等，每天要看的資訊集中在一處",
+    "bannerLead": "加入想看的資訊，依喜好排列。",
+    "bannerRest": "目前是初始排列。",
+    "newer": "以較新版本儲存的排列，重新載入頁面後就會顯示",
+    "empty": "我的看板是空的。可以恢復初始排列。",
+    "more": "詳細 →",
+    "placeholder": "內容將在下一版提供",
+    "parts": {
+      "my_upcomingDeadline": "即將截止的比賽",
+      "my_todayInCaution": "今日1號位失守注意度",
+      "my_favoriteRuns": "喜愛選手的出賽",
+      "my_formRanking": "勝率變化",
+      "my_favoriteVenuesToday": "喜愛場地的今日",
+      "racer_courseStats": "選手各進場水道成績（官方）",
+      "venue_courseFirstRate": "場地各進場水道第1名率",
+      "race_pins": "關注的比賽"
     }
   }
 }

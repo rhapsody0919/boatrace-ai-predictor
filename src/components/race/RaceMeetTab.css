@@ -220,6 +220,18 @@
   padding-right: var(--spacing-1);
 }
 
+/* 押せる行の右端の「›」の列（束15）。見出しの下線は続け、前検の値との間は詰める */
+.rmt-compare td.rmt-chev {
+  width: 1.25em;
+  padding: var(--spacing-1) 0;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.rmt-compare thead td.rmt-chev {
+  border-bottom: var(--border-width-1) solid var(--border-hairline);
+}
+
 .rmt-warn {
   color: var(--color-warning-text);
   margin-right: 2px;

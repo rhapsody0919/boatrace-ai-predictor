@@ -39,7 +39,9 @@ export function Feat({ chip, venue }) {
       ? C.feat.locTop(venue)
       : chip.id === "tech"
         ? C.feat.tech(chip.technique)
-        : C.feat[chip.id];
+        : chip.id === "recentWin"
+          ? C.feat.recentWin(chip.rank)
+          : C.feat[chip.id];
   const why =
     chip.id === "tech"
       ? C.featWhy.tech(chip.wins, chip.technique, chip.count)
