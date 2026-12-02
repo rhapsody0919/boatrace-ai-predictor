@@ -4119,7 +4119,7 @@
     "basicInfoRelativeBar": "Bar length runs from the lowest to the highest value among these 6 boats. Even a small gap can make a big difference in length, so check the numbers for the actual gap. For avg. ST, the smaller (faster) the value, the longer the bar.",
     "flyingBadgeLegend": "F = false starts this term on the race card (gold: 1, red: 2). \"this meet\" means at least one of them was from the first day of this meet through yesterday (today's are not included). That racer still runs the rest of the meet but is excluded from this meet's semifinal and final. L = late starts this term",
     "accidentBadgeLegend": "Accident rate = accident points this term ÷ starts (estimate). Above 0.70 the racer drops to class B2 at the next class review. \"N pts to B2 line\" counts accident points, not qualifying-series points: F / late start 20 (30 for a second or later F this term), obstruction 15, disqualification or scratch by the racer's fault 10.",
-    "racerPeriodSection": "Official term results from BOAT RACE. Term results are published after each half-year term ends, so the period differs from the national win rate shown on race cards. “Class set in this term” is the class decided by that term’s review (used during its “applied” period). The chart of win rate by term is under “Win rate trend (official, by term)” on this page.",
+    "racerPeriodSection": "Term results are published after each half-year term ends, so the period differs from the national win rate shown on race cards. “Class set in this term” is the class decided by that term’s review (used during its “applied” period). The chart of win rate by term is under “Win rate trend (official, by term)” on this page.",
     "sixBoatCourseDiffBar": "The bar is the gap from the all-racer 1st-place rate for the same course (center line). Green means higher and red means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance alone (they do not mark the size of the gap). Thin gray bars are gaps that cannot be told apart from chance (they are thinner than green and red so the difference shows even without color). Dashed bars are boats with too few entries to show a gap.",
     "venueCourseBar": "Gray bar = this venue's win rate, | = national rate for the same course. National covers all 24 venues over the same period, including this one. A green bar means higher and a red bar means lower than national; they appear only for course 1, when the gap clears the strict line used to compare all 24 venues at once. The green/red check compares this venue with the national figure excluding this venue (because this venue's races are part of the national total). Courses 2–6 show values only, as venue rankings change from year to year.",
     "venueNationalTechnique": "National is the share of all races over the same period across all 24 venues, including this one.",
@@ -4372,6 +4372,14 @@
     "stLate": {
       "title": "What is Slow?",
       "text": "The share of starts 0.1 seconds or more behind the fastest starter in the race (boats with F excluded). A different count from the official late starts (L)"
+    },
+    "periodRecord": {
+      "title": "What are Term results?",
+      "text": "Official results for each half-year term (May 1–Oct 31, Nov 1–Apr 30). They set the racer's class for the half year starting 2 months later"
+    },
+    "kiryoku": {
+      "title": "What is Machine power?",
+      "text": "How well the motor, propeller and boat drive the boat (acceleration and top speed). Tuning and maintenance also change it"
     }
   },
   "weatherInEscape": {

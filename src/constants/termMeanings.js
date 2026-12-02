@@ -22,6 +22,10 @@ export const TERM_MEANING_OF = Object.freeze({
   venueTendencyLosing: "technique",
   venueTendencyTopStart: "topStart",
   venueTendencyExhibitionTop: "exhibition",
+  // 選手ページ（期別成績・機力指数・この選手がこのモーターで出走してからの展示タイム。期は boatrace.jp 用語辞典 07/y_048、機力は辞典に無く「足」01/y_003 に寄せた）
+  racerPeriodSection: "periodRecord",
+  motorPowerIndex: "kiryoku",
+  racerMotorMeetChart: "exhibition",
   avgSt: "avgSt",
   avgStOfficialPeriod: "avgSt",
   avgSt30: "avgSt",
