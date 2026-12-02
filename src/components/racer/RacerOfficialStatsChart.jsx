@@ -193,7 +193,8 @@ function MidStep({ mid, metric, n, x0, cw, y, domain, W }) {
     <g data-testid="rps-mid">
       <rect x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
       <path d={`M${x0(n)},${vy} L${x0(n) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
-      <text x={W - PAD.r} y={vy - 6} textAnchor="end" fontSize={11} fill="var(--text-secondary)">{`${metric.fmt(v)}（${mid.starts}走中）`}</text>
+      <text x={W - PAD.r} y={vy - 6} textAnchor="end" fontSize={11} fill="var(--text-secondary)"
+        stroke="var(--surface-card)" strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">{`${metric.fmt(v)}（${mid.starts}走中）`}</text>
       <text x={tickX(x0(n) + cw / 2, 16, W)} y={H - PAD.b + 31} className="trc-tick" textAnchor="middle" fontSize={10}>集計中</text>
     </g>
   );
