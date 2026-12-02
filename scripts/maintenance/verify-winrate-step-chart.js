@@ -43,6 +43,8 @@ const out = await bundle({
     path.join(ROOT, "src/components/race/basic-info/WinRateStepChart.jsx"),
   ],
   plugins: [i18nStub],
+  // 共通の押す枠（TrendLegend.jsx）が CSS を読むので、束ねるときは CSS を空にする
+  loader: { ".css": "empty" },
   jsx: "automatic",
   bundle: true,
   packages: "external",
