@@ -10,16 +10,16 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3270 |
+| 読んだファイル | 3274 |
 | 読み書きのあるファイル | 344 |
-| 表の読み手（箇所） | 996 |
+| 表の読み手（箇所） | 997 |
 | 表の書き手（箇所） | 208 |
 | RPC の呼び手（箇所） | 60 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 294 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 22 |
+| コードが使うのに写しに無い名前 | 23 |
 | 名前が式で拾えなかった箇所 | 39 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 61 |
@@ -264,10 +264,10 @@
 | result_catchup | api/cron/result-catchup.js | 51 | predictions, race_conditions, race_payouts, race_results, race_start_timings, races, scrape_job_state, scrape_slots |
 | scrape-cleanup | api/cron/scrape-cleanup.js | 24 | scrape_job_state, scrape_slots |
 | scrape-monitor | api/cron/scrape-monitor.js | 29 | scrape_job_state, scrape_slots |
-| sns_auto_plan | api/cron/sns-auto-plan.js | 146 | scrape_job_state, scrape_slots, sns_auto_send_items, sns_drafts, sns_post_tracking, sns_send_events, sns_strategy_insights, sns_x_send_control |
+| sns_auto_plan | api/cron/sns-auto-plan.js | 148 | scrape_job_state, scrape_slots, sns_auto_send_items, sns_drafts, sns_post_tracking, sns_send_events, sns_strategy_insights, sns_x_send_control |
 | sns_daily | api/cron/sns-daily.js | 31 | scrape_job_state, scrape_slots, sns_channel_daily, sns_drafts, sns_strategy_insights |
 | sns_metrics | api/cron/sns-metrics.js | 42 | scrape_job_state, scrape_slots, sns_drafts, sns_metric_jobs, sns_oauth_tokens, sns_strategy_insights |
-| sns_send | api/cron/sns-send.js | 121 | scrape_job_state, scrape_slots, sns_drafts, sns_oauth_tokens, sns_send_events, sns_strategy_insights, sns_x_send_control |
+| sns_send | api/cron/sns-send.js | 123 | scrape_job_state, scrape_slots, sns_drafts, sns_oauth_tokens, sns_send_events, sns_strategy_insights, sns_x_send_control |
 | venue_motor_stats | api/cron/venue-motor-stats.js | 31 | scrape_job_state, scrape_slots, venue_motor_stats |
 
 ## 表ごとの読み手・書き手
@@ -2362,6 +2362,7 @@
 - table `race_facts`: `scripts/lib/boatcast/oritenBackfillIo.js:41`, `scripts/lib/raceFactsWrite.js:33`, `scripts/maintenance/update-venue-stats.js:39`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
+- table `racer_term_stats`: `src/services/racerQueries7.js:86`
 - table `run_facts`: `scripts/lib/raceFactsWrite.js:29`
 - table `site_feedback`: `src/services/analogyFeedback.js:35`
 - table `site_feedback_hourly`: `scripts/maintenance/content-ops-checks/check-site-feedback-received.js:56`

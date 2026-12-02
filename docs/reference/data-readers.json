@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3270,
+    "sourceFiles": 3274,
     "filesWithAccess": 344,
-    "tableReaders": 996,
+    "tableReaders": 997,
     "tableWriters": 208,
     "rpcCallers": 60,
     "nameMentions": 294,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 22,
+    "notInSnapshot": 23,
     "unresolved": 39,
     "parseErrors": 0,
     "uncoveredFiles": 61
@@ -30374,7 +30374,7 @@
     {
       "job": "sns_auto_plan",
       "entry": "api/cron/sns-auto-plan.js",
-      "reachableFiles": 146,
+      "reachableFiles": 148,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30486,7 +30486,7 @@
     {
       "job": "sns_send",
       "entry": "api/cron/sns-send.js",
-      "reachableFiles": 121,
+      "reachableFiles": 123,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30696,6 +30696,13 @@
       "refs": [
         "scripts/lib/racerSexRows.js:61",
         "scripts/lib/racerSexRows.js:97"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "racer_term_stats",
+      "refs": [
+        "src/services/racerQueries7.js:86"
       ]
     },
     {
