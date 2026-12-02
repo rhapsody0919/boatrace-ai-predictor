@@ -63,6 +63,20 @@ export const SPECIAL_SERIES_RULES = Object.freeze([
     grade: "G1",
     seriesKind: null,
   },
+  // 津 2026-10-10〜12 の同じ題の節も、races・月間スケジュールの格は一般だが公式の期別成績は G1 の点で数える。
+  // 2027年前期（2026-05〜10）で勝率が公式より 0.03〜0.05 低かった47人は全員この節の出場者（48人中47人）で、
+  // 着・事故・優勝戦の件数は全員一致していた（2026-12-02 の本番の読み取り、ADR-0104 の「公式の照合を待つもの」）。
+  // main の題はレースごとの題（race_conditions.race_title）が先なので、題では絞らず会場と日付で当てる（1会場1日に節は1つ）
+  {
+    id: "tsu-2026-battle",
+    match: (_t, day) =>
+      Number(day.venue_code) === 9 &&
+      day.race_date >= "2026-10-10" &&
+      day.race_date <= "2026-10-12",
+    kind: "whole",
+    grade: "G1",
+    seriesKind: null,
+  },
 ]);
 
 const pad2 = (n) => String(n).padStart(2, "0");
