@@ -154,6 +154,8 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({
       timeout: 15000,
     });
+    // 全文と質問の型は「変える」を開いた中にある（G1 作り直し 3/5。閉じた形が標準）
+    await page.getByRole("button", { name: "変える" }).click();
     await page.getByRole("button", { name: "コピーされる全文を見る" }).click();
     const preview = page.getByTestId("ai-copy-preview");
     await expect(preview).toContainText("出典: 龍神レーダー");
@@ -176,12 +178,14 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({
       timeout: 15000,
     });
+    // 全文と質問の型は「変える」を開いた中にある（G1 作り直し 3/5。閉じた形が標準）
+    await page.getByRole("button", { name: "変える" }).click();
     await page.getByRole("button", { name: "コピーされる全文を見る" }).click();
     const preview = page.getByTestId("ai-copy-preview");
     await expect(preview).toContainText("| 項目 |");
     await expect(preview).toContainText("出典: 龍神レーダー");
     // 「データだけ」に切り替えると質問文が差し替わる
-    await page.getByRole("radio", { name: "データだけ" }).click();
+    await page.getByRole("radio", { name: "データだけ", exact: true }).click();
     await expect(preview).toContainText("このあと質問します。");
     // ページ末尾のボタンに、上で選んだ質問が添えられる（BOA-770 ファン評価）
     await expect(page.locator(".ai-copy-inline")).toContainText(
