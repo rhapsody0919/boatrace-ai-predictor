@@ -11,7 +11,7 @@
  *   会場ごとに1日まるごと 403 が3日続いたら、その会場を休ませる（cursor.pausedVenues。再開はオーナーが cursor から消す）。
  */
 import { BreakerOpenError } from "../scrapeJobs/circuitBreaker.js";
-import { KB_LAST_DATE } from "../kbArchiveBoundary.js";
+import { KB_LAST_DATE, MAIN_TABLES_START } from "../kbArchiveBoundary.js";
 import { buildOritenUrl, checkCanary, fetchBoatcast, sharedPacer } from "./boatcastClient.js";
 import { processOritenRace } from "./oritenJob.js";
 import { parseOritenText } from "./oritenParser.js";
@@ -192,24 +192,43 @@ async function nextItem(env, run) {
   }
 }
 
+/**
+ * 本体に行のあるレースの取り直し（設計 §3、審査 2026-12-01）。書き直しの前の版なら "retry"、埋めるだけでない版なら "skip"
+ * （書かずに done、warnings に出す）、本体に行が無い・そのまま書いてよいなら null
+ */
+async function refillGate(env, run, raceId, res) {
+  if (raceId.slice(0, 10) < MAIN_TABLES_START) return null;
+  const stored = await env.io.listStoredValues(env.ctx.client, [raceId]);
+  if (stored.length === 0) return null;
+  if (!plan.rewrittenAfterRaceDay(raceId, res.lastModified)) return "retry";
+  if (plan.isFillOnly(stored, res.parsed)) return null;
+  run.warnings.push(`${raceId} は本体の値を埋めるだけの版でないので書かない`);
+  return "skip";
+}
+
+/** その日の会場ごとの対象・取れた数を数える（取り直しは数えない） */
+function countDay(c, raceId, ok) {
+  const jo = venueOfRaceId(raceId);
+  const v = c.dayVenues[jo] ?? { targets: 0, ok: 0 };
+  const hit = ok ? 1 : 0;
+  c.dayVenues = { ...c.dayVenues, [jo]: { targets: v.targets + 1, ok: v.ok + hit } };
+  Object.assign(c, { targets: c.targets + 1, ok: c.ok + hit });
+}
+
 /** 1件を取り、書き、台帳を進める。止めるなら "stop_night"・"error" */
 async function handleOne(env, run, { raceId, prev, retry }) {
   const res = await fetchOne(buildOritenUrl(raceId), env.fetchDeps);
   run.tried += 1;
-  const decision = plan.classifyResponse({ ...res, parsedStatus: res.parsed?.status ?? null });
+  let decision = plan.classifyResponse({ ...res, parsedStatus: res.parsed?.status ?? null });
   if (decision === "stop_night" || decision === "error") return { stop: decision, detail: res.error ?? `HTTP ${res.status}` };
-  if (decision === "done") run.rowsWritten += await writeRace(env, raceId, res);
-  const row = plan.nextProgressRow(prev, { raceId, decision, httpStatus: res.status, nowIso: env.ctx.now().toISOString() });
+  const refill = decision === "done" ? await refillGate(env, run, raceId, res) : null;
+  if (refill === "retry") decision = "retry";
+  if (decision === "done" && refill !== "skip") run.rowsWritten += await writeRace(env, raceId, res);
+  const error = refill === "retry" ? `書き直しの前の版（Last-Modified ${res.lastModified ?? "なし"}）` : null;
+  const row = plan.nextProgressRow(prev, { raceId, decision, httpStatus: res.status, error, nowIso: env.ctx.now().toISOString() });
   await env.io.upsertProgress(env.ctx.client, row);
   run[row.status] += 1;
-  if (!retry) {
-    const c = env.cursor;
-    const jo = venueOfRaceId(raceId);
-    const v = c.dayVenues[jo] ?? { targets: 0, ok: 0 };
-    const hit = decision === "done" ? 1 : 0;
-    c.dayVenues = { ...c.dayVenues, [jo]: { targets: v.targets + 1, ok: v.ok + hit } };
-    Object.assign(c, { targets: c.targets + 1, ok: c.ok + hit });
-  }
+  if (!retry) countDay(env.cursor, raceId, decision === "done");
   return decision === "stop_run" ? { stop: "error", detail: `形の違う本文（${raceId}）` } : {};
 }
 
