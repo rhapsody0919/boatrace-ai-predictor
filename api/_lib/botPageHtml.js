@@ -29,7 +29,19 @@ function aiIntroFactsHtml(f) {
   ].join("\n");
 }
 
-// 人のトップの HomeAiIntro と同じ並び（見出し → 説明文 → 運営・データ・成績の3行 → 紹介文 → 2つの確かめ方 → よくある質問）
+// データの入口の節（人の HomeDataGuide と同じ並び: 見出し → 導入 → リンクと説明の行）。ja 以外は空
+function dataGuideHtml(g) {
+  if (!g) return [];
+  return [
+    "<div>",
+    `<h3>${escapeHtml(g.title)}</h3>`,
+    `<p>${escapeHtml(g.lead)}</p>`,
+    `<ul>\n${g.items.map((i) => `<li>${link(i.href, i.label)}<span>${escapeHtml(i.text)}</span></li>`).join("\n")}\n</ul>`,
+    "</div>",
+  ];
+}
+
+// 人のトップの HomeAiIntro と同じ並び（見出し → 説明文 → 運営・データ・成績の3行 → 紹介文 → 2つの確かめ方 → データの入口 → よくある質問）
 export function aiIntroHtml(a) {
   const tools = a.tools.map(
     (tool) =>
@@ -54,6 +66,7 @@ export function aiIntroHtml(a) {
     `<p>${escapeHtml(a.note)}</p>`,
     `<p>${escapeHtml(a.ageNotice)}</p>`,
     "</div>",
+    ...dataGuideHtml(a.dataGuide),
     "<div>",
     `<h3>${escapeHtml(a.faqTitle)}</h3>`,
     ...faq,
