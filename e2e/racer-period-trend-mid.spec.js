@@ -23,14 +23,20 @@ test("集計中の期を右端の点線の段で出し、1着率は件数から�
   const chart = chartOf(page);
   await expect(chart.getByTestId("rps-mid")).toBeAttached({ timeout: 30000 });
   await expect(chart.getByTestId("rps-mid")).toContainText("集計中");
-  await expect(chart.locator(".racer-official-note")).toContainText(/右端の点線は集計中の半年（\d{2}年\d{1,2}月〜・15走/);
+  await expect(chart.locator(".racer-official-note")).toContainText(/右端の灰の破線は今の半年（\d{2}年\d{1,2}月〜）の途中の成績で、公式の値ではありません/);
+  // 走数の少ない値は灰の字で「（N走中）」を添える
+  await expect(chart.getByTestId("rps-mid")).toContainText("4.80（15走中）");
 
   await chart.locator('button[data-metric="firstRate"]').click();
-  await expect(chart.getByTestId("rps-mid")).toContainText("13.3%");
+  await expect(chart.getByTestId("rps-mid")).toContainText("13.3%（15走中）");
+  // 集計中の段を押すと、その値と走数の吹き出し（隣の公式の期を拾わない）
+  await chart.locator(".rps-mid-hit").click();
+  await expect(chart.locator(".rps-tip")).toContainText("集計中（当サイト集計）");
+  await expect(chart.locator(".rps-tip")).toContainText("1着率 13.3%・15走");
 
+  // 平均ST は件数の表に無いので、集計中の列ごと出さない
   await chart.locator('button[data-metric="avgSt"]').click();
-  await expect(chart.getByTestId("rps-mid")).not.toContainText(/\d\.\d\d/);
-  await expect(chart.locator(".racer-official-note")).toContainText("集計中の平均ST は出していません");
+  await expect(chart.getByTestId("rps-mid")).toHaveCount(0);
   // 公式の期の段（.rps-step）と帯（.rps-hit）は前と同じ数（集計中の段は別の部品）
   await expect(chart.locator(".rps-step")).toHaveCount(1);
 });

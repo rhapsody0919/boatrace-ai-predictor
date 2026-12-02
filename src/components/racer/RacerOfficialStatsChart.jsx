@@ -114,11 +114,12 @@ function PeriodTip({ d, metric, leftPct }) {
 }
 
 // 指のなぞりの位置（x）から期を引いて選ぶ。マウスは帯ごとの当たり（rps-hit）で選ぶ
-function touchPick(e, W, n, cw, setPick) {
+// last: 選べる最後の番号（集計中の段があれば n、無ければ n - 1。隣の公式の期を拾わない）
+function touchPick(e, W, last, cw, setPick) {
   if (e.pointerType !== "touch") return;
   const r = e.currentTarget.getBoundingClientRect();
   const x = ((e.clientX - r.left) * W) / r.width;
-  const i = Math.min(n - 1, Math.max(0, Math.floor((x - PAD.l) / cw)));
+  const i = Math.min(last, Math.max(0, Math.floor((x - PAD.l) / cw)));
   setPick({ i, pinned: true });
 }
 
@@ -180,21 +181,19 @@ function HitBands({ chartData, x0, cw, pick, setPick }) {
   );
 }
 
-// 集計中の期（公式の期別成績はまだ無い）を右端の点線の段で（オーナー 2026-12-02「期の途中のデータも集計して公式以上の価値に」）。
-// 値は racer_term_stats から公式と同じ計算で当サイトが集計。平均ST は無いので段を描かない
-function MidStep({ mid, metric, chartData, n, x0, cw, y, W }) {
+// 集計中の期（公式の期別成績はまだ無い）を右端の破線の段で（オーナー 2026-12-02「期の途中のデータも集計して公式以上の価値に」）。
+// 値は racer_term_stats から公式と同じ計算で当サイトが集計。走数が少なく大きく揺れるので、値は灰の字で「（N走中）」を添え、
+// 公式の段からの縦線でつながない（つなぐと「急落」の向きに見えた。ファン評価 2026-12-02、number-wording.md の30走未満の灰）。
+// 縦軸は公式の期だけで決め、範囲の外の値は端に寄せる
+function MidStep({ mid, metric, n, x0, cw, y, domain, W }) {
   const v = mid.values[metric.key];
-  const prev = chartData[n - 1]?.[metric.key];
+  const [d0, d1] = domain;
+  const vy = y(Math.min(Math.max(v, Math.min(d0, d1)), Math.max(d0, d1)));
   return (
     <g data-testid="rps-mid">
-      <rect x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--border-hairline)" strokeDasharray="2 2" />
-      {v != null && prev != null && <path d={`M${x0(n)},${y(prev)} L${x0(n)},${y(v)}`} className="rps-rise" fill="none" />}
-      {v != null && (
-        <>
-          <path d={`M${x0(n)},${y(v)} L${x0(n) + cw},${y(v)}`} fill="none" stroke="var(--text-primary)" strokeWidth={2.5} strokeDasharray="5 3" />
-          <text x={Math.min(x0(n) + cw / 2, W - PAD.r - 16)} y={y(v) - 6} className="rps-latest-value" textAnchor="middle">{metric.fmt(v)}</text>
-        </>
-      )}
+      <rect x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
+      <path d={`M${x0(n)},${vy} L${x0(n) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
+      <text x={W - PAD.r} y={vy - 6} textAnchor="end" fontSize={11} fill="var(--text-secondary)">{`${metric.fmt(v)}（${mid.starts}走中）`}</text>
       <text x={tickX(x0(n) + cw / 2, 16, W)} y={H - PAD.b + 31} className="trc-tick" textAnchor="middle" fontSize={10}>集計中</text>
     </g>
   );
@@ -207,7 +206,8 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
   const { n, cw, y, x0, labeled } = geometry(chartData, rateAxis, W, mid ? 1 : 0);
   const { flat, rise } = stepPaths(chartData, metric.key, x0, cw, y);
   const inUseIndex = chartData.findIndex((d) => d.key === inUseKey);
-  const picked = pick === null ? null : chartData[pick.i];
+  const midRow = mid && { label: "集計中（当サイト集計）", range: mid.from, starts: mid.starts, ...mid.values };
+  const picked = pick === null ? null : pick.i === n ? midRow : chartData[pick.i];
   return (
     <div
       className="racer-official-chart"
@@ -217,7 +217,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
         ref={ref}
         className="trc-svg rps-svg"
         // スマホは帯が約16px と狭いので、押したまま指でなぞって期を選べる（visual-designer 11/27）
-        onPointerMove={(e) => touchPick(e, W, n, cw, setPick)}
+        onPointerMove={(e) => touchPick(e, W, mid ? n : n - 1, cw, setPick)}
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={`期ごとの${metric.name}（公式）`}
@@ -246,7 +246,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
         <path className="rps-step" d={flat} fill="none" />
         <ValueLabel chartData={chartData} metric={metric} inUseIndex={inUseIndex} x0={x0} cw={cw} y={y} W={W} />
         <PeriodTicks chartData={chartData} labeled={labeled} inUseIndex={inUseIndex} n={n} x0={x0} cw={cw} W={W} hasMid={!!mid} />
-        {mid && <MidStep mid={mid} metric={metric} chartData={chartData} n={n} x0={x0} cw={cw} y={y} W={W} />}
+        {mid && <MidStep mid={mid} metric={metric} n={n} x0={x0} cw={cw} y={y} domain={rateAxis.domain} W={W} />}
         {picked && (
           <rect
             x={x0(pick.i)}
@@ -257,6 +257,11 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
           />
         )}
         <HitBands chartData={chartData} x0={x0} cw={cw} pick={pick} setPick={setPick} />
+        {mid && (
+          <rect className="rps-mid-hit" x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="transparent"
+            onPointerEnter={() => !pick?.pinned && setPick({ i: n, pinned: false })}
+            onClick={() => setPick((p) => (p?.pinned && p.i === n ? null : { i: n, pinned: true }))} />
+        )}
       </svg>
       {picked && (
         <PeriodTip d={picked} metric={metric} leftPct={((x0(pick.i) + cw / 2) / W) * 100} />
@@ -271,7 +276,7 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
         {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走回数。"}
         {metric.key === "avgSt" && "平均ST は上ほど速いスタートです。"}
         {metric.key === "winRate" && "上の「選手調子（全国勝率）」は出走表の勝率で、集計の期間が違います。"}
-        {mid && `右端の点線は集計中の半年（${mid.from}・${mid.starts}走、公式と同じ計算で当サイトが集計。公式の期別成績はこの半年が終わってから出ます）${metric.key === "avgSt" ? "。集計中の平均ST は出していません" : ""}。`}
+        {mid && `右端の灰の破線は今の半年（${mid.from}）の途中の成績で、公式の値ではありません（公式と同じ計算で当サイトが集計）。`}
         期の帯に触れる・押すと、その期の値と走数が出ます。
       </p>
     </div>

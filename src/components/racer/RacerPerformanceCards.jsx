@@ -117,6 +117,14 @@ const CHIP = {
 };
 const CHIP_ON = { ...CHIP, background: "var(--brand-accent-primary)", borderColor: "var(--brand-accent-primary)", color: "var(--surface-page)", fontWeight: 700 };
 
+// 公式の期の集計期間（「2026/05/01〜2026/10/31」）の次の半年の初日（「2026-11-01」）
+const nextTermStart = (range) => {
+  const m = /〜(\d{4})\/(\d{2})\/\d{2}$/.exec(range ?? "");
+  if (!m) return null;
+  const [y, mo] = [Number(m[1]), Number(m[2])];
+  return mo === 12 ? `${y + 1}-01-01` : `${y}-${String(mo + 1).padStart(2, "0")}-01`;
+};
+
 // 集計中の期（5/1・11/1 から今日まで）の値。失敗は図を止めず、段の代わりに1行で知らせる（「データなし」に化けさせない）
 function useTermMid(racerId) {
   const [load, setLoad] = useState(null);
@@ -129,7 +137,7 @@ function useTermMid(racerId) {
         if (cancelled) return;
         const v = termChartValues(rows);
         const [y, m] = start.split("-");
-        setLoad({ racerId, mid: v && { ...v, from: `${y.slice(2)}年${Number(m)}月〜` } });
+        setLoad({ racerId, mid: v && { ...v, start, from: `${y.slice(2)}年${Number(m)}月〜` } });
       })
       .catch((err) => {
         if (cancelled) return;
@@ -147,10 +155,12 @@ export function WinRateChart({ steps, racerId }) {
   const [metricKey, setMetricKey] = useState("winRate");
   const term = useTermMid(racerId);
   if (!(steps.chartData.length > 0)) return null;
-  const mid = term?.mid ?? null;
   const metric = metricOf(metricKey);
-  const axisRows = mid ? [...steps.chartData, mid.values] : steps.chartData;
-  const axis = metricKey === "winRate" && !mid ? steps.rateAxis : trendAxis(axisRows, metricKey);
+  // 集計中の段は、その指標の値があり、公式の最新の期の次の半年のときだけ（期が抜けたまま隣り合わせない。平均ST は件数の表に無い）
+  const m = term?.mid;
+  const mid = m && m.values[metricKey] != null && nextTermStart(steps.chartData.at(-1)?.range) === m.start ? m : null;
+  // 縦軸は公式の期だけで決める（走数の少ない集計中の値で軸が広がり、公式の推移が平らに潰れた。ファン評価 2026-12-02）
+  const axis = metricKey === "winRate" ? steps.rateAxis : trendAxis(steps.chartData, metricKey);
   const inUse = officialPeriodOf(getTodayJST());
   return (
     <div className="racer-stat-chart">
