@@ -96,7 +96,7 @@ const RACE_TABS = [
   },
   {
     key: "inCaution",
-    desc: "顯示1號艇是否容易失守的1號位失守注意度、出現模式，以及過去實際發生的比例",
+    desc: "顯示1號艇是否容易未拿下第1名的1號位失守注意度、過去實際發生的比例，以及1號艇奪冠時的開獎組合",
   },
   { key: "beforeInfo", desc: "展示時間、天氣與賽前報告" },
   { key: "oddsList", desc: "發售中的賠率" },
@@ -153,7 +153,7 @@ function LaneOneSection() {
       <p>
         賽艇預測幾乎都圍繞著同一個問題：
         <strong>1號位能守住嗎？還是會被誰擊敗？</strong>
-        龍神雷達的「1號位失守指數」正是為每場比賽量化這件事。
+        龍神雷達的「1號位失守注意度」會為每場比賽顯示：在勝率差差不多的過去比賽中，1號艇未拿下第1名的比例。
       </p>
     </section>
   );
@@ -224,7 +224,7 @@ function ReadingPredictionSection() {
         <li>
           在<Link to="/zh-TW/">首頁</Link>
           <strong>選擇賽場和場次</strong>
-          。每張賽事卡片都顯示投注截止時間與預測預覽。
+          。每張賽事卡片都顯示投注截止時間與1號位失守注意度。
         </li>
         <li>
           <strong>查看6艇的客觀數據表</strong>。
@@ -233,8 +233,8 @@ function ReadingPredictionSection() {
           <DataPointModels points={DATA_POINTS} />
         </li>
         <li>
-          <strong>打開「AI預測」分頁</strong> —
-          第一轉彎標的展開預測（附各展開的機率）、1號位失守指數（數值高代表容易爆冷：派彩更高、命中率更低），比賽結束後也能在這裡確認預測是否命中。
+          <strong>打開「龍神聲納」與「1號位失守」分頁</strong> —
+          龍神聲納可查看與今日條件相近的過去比賽（相似比賽）的結果；1號位失守分頁以「容易爆冷／中等／穩健」三段顯示1號艇是否容易未拿下第1名。這是過去實績的比例，不保證比賽結果。
         </li>
       </ol>
       <RaceTabsList intro={RACE_TABS_INTRO} tabs={RACE_TABS} />

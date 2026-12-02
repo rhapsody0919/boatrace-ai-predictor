@@ -140,7 +140,7 @@ const RACE_TABS = [
   },
   {
     key: "inCaution",
-    desc: "The Lane-1 upset caution level, which shows whether boat 1 is prone to slipping, plus appearance patterns and the past rate at which it happened",
+    desc: "The Lane-1 upset caution level, which shows whether boat 1 is likely to fail to finish 1st, the past rate at which it happened, and the winning patterns for when boat 1 finishes 1st",
   },
   { key: "beforeInfo", desc: "Exhibition times, weather and the pit report" },
   { key: "oddsList", desc: "Current odds on sale" },
@@ -206,8 +206,9 @@ function LaneOneSection() {
           {" "}
           will lane 1 hold, or will someone take it down?
         </strong>{" "}
-        Ryujin Radar&apos;s &quot;Lane-1 upset index&quot; measures exactly
-        this for every race.
+        Ryujin Radar&apos;s &quot;Lane-1 upset caution level&quot; shows, for
+        every race, how often boat 1 failed to win in past races with about
+        the same win-rate gap.
       </p>
     </section>
   );
@@ -282,7 +283,7 @@ function ReadingPredictionSection() {
         <li>
           <strong>Pick a venue and race</strong> on the{" "}
           <Link to="/en/">top page</Link>. Each race card shows the betting
-          deadline and a forecast preview.
+          deadline and the Lane-1 upset caution level.
         </li>
         <li>
           <strong>View the objective Data Table</strong> for all 6 boats.
@@ -291,11 +292,12 @@ function ReadingPredictionSection() {
           <DataPointModels points={DATA_POINTS} />
         </li>
         <li>
-          <strong>Open the AI Prediction tab</strong> — the First Mark
-          forecast (how the decisive first turn is likely to unfold, with
-          win probabilities per pattern), the Lane-1 upset index (high means
-          chaos is likely: bigger payouts, lower hit rate), and, once the
-          race is over, whether the forecast hit.
+          <strong>Open the Ryujin Sonar and Lane-1 Upset tabs</strong> — Ryujin
+          Sonar shows past races under conditions close to today&apos;s (similar
+          races) and which boats finished where. Lane-1 Upset shows the Lane-1
+          upset caution level (Upset-prone / Medium / Stable), the share of past
+          races in which boat 1 failed to win. It is a past rate and does not
+          guarantee the result.
         </li>
       </ol>
       <RaceTabsList intro={RACE_TABS_INTRO} tabs={RACE_TABS} />
