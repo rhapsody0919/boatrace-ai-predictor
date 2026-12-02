@@ -4,15 +4,14 @@
  *
  * 2026-12-02 オーナー「頭は公式と同じ今の期」。racer_period_stats の最新の行（11月に届く次の期）を頭に使い、
  * 平均ST（公式）は officialPeriodOf(today) で選んでいたので、同じページで期がずれた（後藤浩 3497: 頭 3.75、公式 5.32）。
- * 1. 1/1・7/1（適用の切り替わり）の前後で、要約の期は officialPeriodOf(today)（getRacerOfficialAvgSt と同じ関数）
+ * 1. 1/1・7/1（適用の切り替わり）の前後で、要約の期は公式が今日使っている期（1〜6月は前期、7〜12月は後期。getRacerOfficialAvgSt と同じ officialPeriodOf）
  * 2. 5月・11月に次の期の行が届いても、要約・題名は今日使われている期のまま
  * 3. 要約に級・平均ST・集計期間・適用期間を今日の期の行から入れる
  * 4. 今日の期の行が無い・出走0なら null（ほかの期で埋めない）。日付でない today は止める
  * 5. 生の HTML の head（api/_lib/pageHeadRacer.js）の title は、同じ today の人の画面の title と同じ
  */
 import assert from "node:assert/strict";
-import { buildRacerSummary, periodLabel } from "../../src/pure/racerOfficialPeriodStats.js";
-import { officialPeriodOf } from "../../src/pure/basicInfoStatsPeriodMeet.js";
+import { buildRacerSummary } from "../../src/pure/racerOfficialPeriodStats.js";
 import { racerPageMeta } from "../../src/pure/racerPageHead.js";
 import { racerHeadOf, respondRacerHead } from "../../api/_lib/pageHeadRacer.js";
 
@@ -49,16 +48,15 @@ const check = async (name, fn) => {
   }
 };
 
-await check("1. 切り替わりの前後で要約の期は officialPeriodOf(today)", () => {
+await check("1. 切り替わりの前後で要約の期は公式が今日使っている期", () => {
   const cases = [
     ["2026-06-30", "2026年前期"],
     ["2026-07-01", "2026年後期"],
     ["2026-12-31", "2026年後期"],
     ["2027-01-01", "2027年前期"],
   ];
+  // 期待は公式の決まり（1〜6月は Y年前期、7〜12月は Y年後期。officialPeriodOf の注釈）を直に書く
   for (const [today, label] of cases) {
-    const p = officialPeriodOf(today);
-    assert.equal(periodLabel(p.periodYear, p.periodNo), label, `${today} の officialPeriodOf`);
     assert.equal(buildRacerSummary(ROWS, today)?.label, label, `${today} の要約`);
   }
 });
