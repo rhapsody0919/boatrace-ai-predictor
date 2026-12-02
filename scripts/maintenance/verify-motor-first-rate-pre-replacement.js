@@ -4,13 +4,13 @@
  * 純関数 exceedsPostReplacementRuns（境目・使用開始日なし・日付の境）と、描いた行のセル（MotorVenueStatCells）で見る（DB・ネット不要）。
  */
 import i18next from "i18next";
-import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
 import { exceedsPostReplacementRuns, maxRunsSinceGeneration } from "../../src/pure/motorPostReplacementRuns.js";
 
 // 訳（JSON）は読むだけ。製品のソースは読まない
-const loadLocale = (lang) => JSON.parse(readFileSync(new URL(`../../src/locales/${lang}/common.json`, import.meta.url), "utf8"));
+const loadLocale = (lang) => createRequire(import.meta.url)(`../../src/locales/${lang}/common.json`);
 const locales = Object.fromEntries(["ja", "en", "ko", "zh-TW"].map((lang) => [lang, loadLocale(lang)]));
 const ja = locales.ja;
 
