@@ -6,39 +6,40 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canSkipJscpdLocally, classifyDuplicates } from "./lintDuplicates.js";
+import {
+  ADDED_IN_DIRS,
+  DIRS,
+  INVARIANT_CHANGED,
+  SKIPPABLE,
+  UNTOUCHED,
+} from "./verifyData/lint-duplicates-skip-cases.js";
 
-const DIRS = ["src", "scripts", "api"];
 const row = (file, added) => ({ file, oldFile: added ? null : file, added });
+const rows = (pairs) => pairs.map(([f, a]) => row(f, a));
+const [FIRST] = ADDED_IN_DIRS;
 
 test("手元: src・scripts・api に足した JS があれば回す", () => {
-  for (const f of ["src/pure/a.js", "scripts/lib/b.mjs", "api/c.cjs", "src/components/d.jsx"]) {
+  for (const f of ADDED_IN_DIRS) {
     assert.equal(canSkipJscpdLocally([row(f, true)], DIRS, false), false, f);
   }
 });
 
 test("手元: 変えただけ・外に足した・JS でない物だけなら省く", () => {
-  const changed = [
-    row("src/pure/a.js", false),
-    row("e2e/new.spec.js", true),
-    row("docs/x.md", true),
-    row("src/locales/ja/common.json", true),
-    row("srcx/y.js", true),
-  ];
-  assert.equal(canSkipJscpdLocally(changed, DIRS, false), true);
+  assert.equal(canSkipJscpdLocally(rows(SKIPPABLE), DIRS, false), true);
 });
 
 test("GitHub Actions の中では常に回す", () => {
-  assert.equal(canSkipJscpdLocally([row("src/pure/a.js", false)], DIRS, true), false);
+  assert.equal(canSkipJscpdLocally([row(FIRST, false)], DIRS, true), false);
   assert.equal(canSkipJscpdLocally([], DIRS, true), false);
 });
 
 test("不変: 省ける差分では、どの重なりも赤にならない", () => {
-  const changed = [row("src/pure/a.js", false), row("scripts/lib/b.js", false), row("e2e/n.spec.js", true)];
+  const changed = rows(INVARIANT_CHANGED);
   assert.equal(canSkipJscpdLocally(changed, DIRS, false), true);
   const byFile = new Map(changed.map((c) => [c.file, c]));
   // jscpd の報告に載るのは DIRS の中だけ（e2e/ の足した物は載らない）
   const inDirs = (f) => DIRS.some((d) => f.startsWith(`${d}/`));
-  const names = [...changed.map((c) => c.file).filter(inDirs), "src/other.js", "api/z.js"];
+  const names = [...changed.map((c) => c.file).filter(inDirs), ...UNTOUCHED];
   const dups = names.flatMap((a) =>
     names.map((b) => ({ lines: 20, firstFile: { name: a, start: 1, end: 20 }, secondFile: { name: b, start: 1, end: 20 } })),
   );
