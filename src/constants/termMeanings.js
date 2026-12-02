@@ -22,9 +22,7 @@ export const TERM_MEANING_OF = Object.freeze({
   venueTendencyLosing: "technique",
   venueTendencyTopStart: "topStart",
   venueTendencyExhibitionTop: "exhibition",
-  // 分析ツールと選手ページの決まり手（モーター調子・モーターの世代の推移の展示タイムの差・決まり手の割合・選手の決まり手の傾向。世代の推移の率の「?」は2連率と3連率で共有するので付けない）
-  motorOfficialRate2Gap: "motor",
-  motorOfficialRate2GapFirstRate: "motor",
+  // 分析ツールと選手ページの決まり手（モーターの世代の推移の展示タイムの差・決まり手の割合・選手の決まり手の傾向。世代の推移の率の「?」は2連率と3連率で共有するので付けない。モーター表の公式2連率の「?」は verify-motor-first-rate-period.js が文を完全一致で見ているので付けない）
   motorGenTrendExhibitionDiff2: "exhibition",
   technique: "technique",
   racerTechniqueProfile: "technique",
