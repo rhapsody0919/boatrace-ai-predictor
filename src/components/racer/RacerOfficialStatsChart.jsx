@@ -199,6 +199,34 @@ function MidStep({ mid, metric, n, x0, cw, y, domain, W }) {
   );
 }
 
+// 図の下の注（選んだ指標と、今の級の期・集計中の段の有無で文が変わる）
+function ChartNote({ chartData, metric, inUseIndex, n, mid }) {
+  return (
+    <p className="racer-official-note">
+      1本の段が半年分の成績（下の札は公式の呼び名と、成績を集め始めた月）。級は半年ごとに見直され、
+      {inUseIndex >= 0
+        ? `点線の枠の${spanLabel(chartData[inUseIndex].range)}の成績で今の級が決まりました。${
+            inUseIndex < n - 1 ? `${mid ? "公式の最新の段" : "右端の段"}は次の級を決める半年（${spanLabel(chartData[n - 1].range)}）です。` : ""
+          }`
+        : "11月〜翌年4月の成績でその年の7〜12月の級、5〜10月の成績で翌年1〜6月の級が決まります。"}
+      {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走回数。"}
+      {metric.key === "avgSt" && "平均ST は上ほど速いスタートです。"}
+      {metric.key === "winRate" && "上の「選手調子（全国勝率）」は出走表の勝率で、集計の期間が違います。"}
+      {mid && `右端の灰の破線は今の半年（${mid.from}）の途中の成績で、公式の値ではありません（公式と同じ計算で当サイトが集計）。`}
+      期の帯に触れる・押すと、その期の値と走数が出ます。
+    </p>
+  );
+}
+
+// 集計中の段の当たり（触れる・押すとその値と走数の吹き出し）。公式の期の帯（rps-hit）とは別
+function MidHit({ n, x0, cw, pick, setPick }) {
+  return (
+    <rect className="rps-mid-hit" x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="transparent"
+      onPointerEnter={() => !pick?.pinned && setPick({ i: n, pinned: false })}
+      onClick={() => setPick((p) => (p?.pinned && p.i === n ? null : { i: n, pinned: true }))} />
+  );
+}
+
 export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: metricKey = "winRate", inUseKey = null, mid = null }) {
   const [ref, W] = useChartWidth();
   const [pick, setPick] = useState(null);
@@ -257,28 +285,12 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
           />
         )}
         <HitBands chartData={chartData} x0={x0} cw={cw} pick={pick} setPick={setPick} />
-        {mid && (
-          <rect className="rps-mid-hit" x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="transparent"
-            onPointerEnter={() => !pick?.pinned && setPick({ i: n, pinned: false })}
-            onClick={() => setPick((p) => (p?.pinned && p.i === n ? null : { i: n, pinned: true }))} />
-        )}
+        {mid && <MidHit n={n} x0={x0} cw={cw} pick={pick} setPick={setPick} />}
       </svg>
       {picked && (
         <PeriodTip d={picked} metric={metric} leftPct={((x0(pick.i) + cw / 2) / W) * 100} />
       )}
-      <p className="racer-official-note">
-        1本の段が半年分の成績（下の札は公式の呼び名と、成績を集め始めた月）。級は半年ごとに見直され、
-        {inUseIndex >= 0
-          ? `点線の枠の${spanLabel(chartData[inUseIndex].range)}の成績で今の級が決まりました。${
-              inUseIndex < n - 1 ? `${mid ? "公式の最新の段" : "右端の段"}は次の級を決める半年（${spanLabel(chartData[n - 1].range)}）です。` : ""
-            }`
-          : "11月〜翌年4月の成績でその年の7〜12月の級、5〜10月の成績で翌年1〜6月の級が決まります。"}
-        {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走回数。"}
-        {metric.key === "avgSt" && "平均ST は上ほど速いスタートです。"}
-        {metric.key === "winRate" && "上の「選手調子（全国勝率）」は出走表の勝率で、集計の期間が違います。"}
-        {mid && `右端の灰の破線は今の半年（${mid.from}）の途中の成績で、公式の値ではありません（公式と同じ計算で当サイトが集計）。`}
-        期の帯に触れる・押すと、その期の値と走数が出ます。
-      </p>
+      <ChartNote chartData={chartData} metric={metric} inUseIndex={inUseIndex} n={n} mid={mid} />
     </div>
   );
 }
