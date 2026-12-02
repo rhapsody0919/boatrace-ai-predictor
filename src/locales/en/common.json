@@ -4321,6 +4321,14 @@
     "prevResult": {
       "title": "What is Previous race this meet?",
       "text": "The finish position in the racer's last race before this one in the same meet"
+    },
+    "entryCourse": {
+      "title": "What is Entry course?",
+      "text": "The course a boat actually took before the start (course 1 is the innermost). It can differ from the boat number, e.g. with maezuke"
+    },
+    "nige": {
+      "title": "What is Nige?",
+      "text": "The winning technique where the course 1 boat turns first at the 1st mark on lap 1 and stays ahead to win"
     }
   },
   "weatherInEscape": {

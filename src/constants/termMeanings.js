@@ -36,4 +36,7 @@ export const TERM_MEANING_OF = Object.freeze({
   expectedCourseWinRate: "expectedCourseWinRate",
   returnRate: "returnRate",
   prevResult: "prevResult",
+  // 枠別情報タブ（この枠からの進入コース・1コースが逃げたとき。boatrace.jp 用語辞典 12/y_105・22/y_196）
+  entryCourseDistribution: "entryCourse",
+  nigeSimulation: "nige",
 });
