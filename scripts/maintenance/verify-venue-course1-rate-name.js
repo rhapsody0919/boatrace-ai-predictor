@@ -14,7 +14,14 @@ const check = (label, ok) => {
   console.log(`${ok ? "OK  " : "FAIL"} ${label}`);
   if (!ok) failures.push(label);
 };
-const load = (lang) => JSON.parse(readFileSync(new URL(`../../src/locales/${lang}/common.json`, import.meta.url), "utf8"));
+// 読み先は固定の文字列で書く（guard-weakening が読み先を見つけられるように）
+const FILES = {
+  ja: new URL("../../src/locales/ja/common.json", import.meta.url),
+  en: new URL("../../src/locales/en/common.json", import.meta.url),
+  ko: new URL("../../src/locales/ko/common.json", import.meta.url),
+  "zh-TW": new URL("../../src/locales/zh-TW/common.json", import.meta.url),
+};
+const load = (lang) => JSON.parse(readFileSync(FILES[lang], "utf8"));
 
 // 見る文（キーの道）。会場ランキングの説明は features・info の3つ
 const texts = (c) => [
@@ -27,16 +34,19 @@ const texts = (c) => [
   JSON.stringify(c.weatherInEscape),
 ].join("\n");
 
-const BANNED = {
+// ファイル全体で使わない語（どの画面にも残っていない。新しく足した文にも書かない）
+const BANNED_ANYWHERE = {
   ja: ["イン逃げ率", "イン逃げ成功率", "1号艇勝率"],
   en: ["boat 1 win rate"],
   ko: ["1번 보트 승률"],
-  "zh-TW": ["內道逃走率", "1號艇勝率"],
+  "zh-TW": ["內道逃走率"],
 };
-for (const [lang, words] of Object.entries(BANNED)) {
-  const all = texts(load(lang));
-  for (const w of words) check(`${lang}: 「${w}」と書かない`, !all.includes(w));
+for (const [lang, words] of Object.entries(BANNED_ANYWHERE)) {
+  const whole = readFileSync(FILES[lang], "utf8");
+  for (const w of words) check(`${lang}: ファイル全体に「${w}」と書かない`, !whole.includes(w));
 }
+// 見る文の中だけで使わない語（zh-TW の出目の画面の「1號艇勝率」は別の機能の列名で、この PR の外）
+check("zh-TW: 分析ツールの文に「1號艇勝率」と書かない", !texts(load("zh-TW")).includes("1號艇勝率"));
 
 const ja = load("ja");
 check("ja: タブ名は「🌬️ 風と1コースの1着率」", ja.analysisPage.tabs.weather === "🌬️ 風と1コースの1着率");
