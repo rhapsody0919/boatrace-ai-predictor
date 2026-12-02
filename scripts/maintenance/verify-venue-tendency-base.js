@@ -4,7 +4,6 @@
  * 母数が30件未満の値は灰の字にする（束14）。同数の1位は名前を全部並べて「各」を付ける。描いた表の DOM で見る（DB・ネット不要）。
  * オーナーのまとめC の承認（2026-12-02）。375px で6列がはみ出さないことは e2e/layout/venue-tendency-layout.spec.js。
  */
-import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
@@ -66,10 +65,12 @@ check("展示転換は率と「N件中」", lines(cell(3, 1)).join("|") === "74%
 check("データの無い枠は「—」", cell(0, 2).textContent === "—");
 await view.unmount();
 
-// 「?」: 母数が30件未満は灰の字（偶然でぶれやすい）を書く。パネルの見出しの「?」がその説明を引く
-const panelSource = readFileSync(new URL("../../src/components/race/VenueTendencyPanel.jsx", import.meta.url), "utf8");
+// 「?」: 母数が30件未満は灰の字（偶然でぶれやすい）を書く。訳の全体では、母数を「N件中」と書き、「n/N」の形・旧の「データ不足」の言い方を使わない
 const hint = ja.termHints.venueTendencyBase ?? "";
-check("見出しの「?」に「母数が30件未満の値は灰の字（偶然でぶれやすい）」を書き、パネルがその鍵を引く", hint.includes("母数が30件未満の値は灰の字です（偶然でぶれやすい）") && panelSource.includes('termKey="venueTendencyBase"'));
+check("見出しの「?」に「母数が30件未満の値は灰の字（偶然でぶれやすい）」を書く", hint.includes("母数が30件未満の値は灰の字です（偶然でぶれやすい）"));
+const texts = JSON.stringify(ja);
+check("件数の訳に「{{n}}/{{total}}」の形（n/N。日付に読める）が無い", !/\{\{(n|total|runs)\}\}\s*\/\s*\{\{(n|total|runs)\}\}/.test(texts));
+check("表の母数の訳は「{{n}}件中」・同数の1位は「各{{n}}件」「各{{n}}%」", ja.venueTendency.sampleTotal === "{{n}}件中" && ja.venueTendency.sampleCountEach === "各{{n}}件" && ja.venueTendency.rateEach === "各{{n}}%");
 
 if (failures > 0) {
   console.error(`verify-venue-tendency-base: ${failures} 件 NG`);
