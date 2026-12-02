@@ -28,19 +28,19 @@ await i18n.init({
 });
 
 // n 走のうち stable 走が安定（ST が最速から 0.05 秒以内）、残りは出遅れ。F なし。コース = 艇番
-const rec = (course, st) => ({ actualCourse: course, raceBestSt: 0.1, stForRank: st, innerMinSt: course === 1 ? null : 0.1, isFlying: false });
-const runs = (course, n, stable) => [
-  ...Array.from({ length: stable }, () => rec(course, 0.12)),
-  ...Array.from({ length: n - stable }, () => rec(course, 0.22)),
+const rec = (course, st, inner) => ({ actualCourse: course, raceBestSt: 0.1, stForRank: st, innerMinSt: course === 1 ? null : inner, isFlying: false });
+const runs = (course, n, stable, inner = 0.1) => [
+  ...Array.from({ length: stable }, () => rec(course, 0.12, inner)),
+  ...Array.from({ length: n - stable }, () => rec(course, 0.22, inner)),
 ];
 const base = (course, rate) => ({ course, grade: "A1", stable_rate: rate, late_rate: 10, breakout_rate: 10, window_start: "2025-12-02", window_end: "2026-11-30" });
 
 /** boats: [{ n, stable }]（艇番は 1 から。平均の安定率は baseRate） */
-async function draw(boats, baseRate = 50) {
+async function draw(boats, baseRate = 50, { inner = 0.1, bases = null } = {}) {
   const props = {
     players: boats.map((_, i) => ({ number: i + 1, racerId: 100 + i + 1, grade: "A1" })),
-    scopedByRacer: Object.fromEntries(boats.map((b, i) => [100 + i + 1, runs(i + 1, b.n, b.stable)])),
-    baseline: boats.map((_, i) => base(i + 1, baseRate)),
+    scopedByRacer: Object.fromEntries(boats.map((b, i) => [100 + i + 1, runs(i + 1, b.n, b.stable, inner)])),
+    baseline: boats.map((_, i) => base(i + 1, bases ? bases[i] : baseRate)),
     entryCourseOf: (p) => p.number,
   };
   const view = await renderJsx(CARD, props);
@@ -127,6 +127,29 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
     JSON.stringify(labels) === JSON.stringify([["10.0高", "平均より10.0高い"], ["10.0低", "平均より10.0低い"], ["0.0", null]]), JSON.stringify(labels));
   const rows = [...view.container.querySelectorAll(".rsc-grid tbody tr")].slice(2).map((tr) => [...tr.querySelectorAll(".rsc-diff")].map((el) => el.textContent));
   check("抜出は「多・少」、出遅率は「高・低」の字を付ける（行見出しと同じ字）", rows[1].every((x) => /^[0-9.]+[多少]?$/.test(x)) && rows[2].every((x) => /^[0-9.]+[高低]?$/.test(x)), JSON.stringify(rows));
+  await view.unmount();
+}
+{
+  // 差の字と読み上げを全部の段で完全一致（70走46安定=65.7 vs 平均32.8、40走24安定=60.0 vs 61.6、40走20安定=50.0 vs 50.0）
+  const view = await draw([{ n: 70, stable: 46 }, { n: 40, stable: 24 }, { n: 40, stable: 20 }], 50, { bases: [32.8, 61.6, 50] });
+  const cells = [...view.container.querySelectorAll(".rsc-grid tbody tr")].slice(2).map((tr) => [...tr.querySelectorAll(".rsc-diff")].map((el) => [el.textContent, el.getAttribute("aria-label")]));
+  check("安定率の差は「32.9高」「1.6低」、差0.0は字・読み上げなし（完全一致）",
+    JSON.stringify(cells[0]) === JSON.stringify([["32.9高", "平均より32.9高い"], ["1.6低", "平均より1.6低い"], ["0.0", null]]), JSON.stringify(cells[0]));
+  check("抜出が平均より少ない差は「4.0少」・読み上げ「平均より4.0少ない」（完全一致）",
+    JSON.stringify(cells[1]) === JSON.stringify([["4.0少", "平均より4.0少ない"], ["4.0少", "平均より4.0少ない"]]), JSON.stringify(cells[1]));
+  check("出遅率の差は「24.3高」「30.0高」「40.0高」・読み上げ「平均より24.3高い」等（完全一致）",
+    JSON.stringify(cells[2]) === JSON.stringify([["24.3高", "平均より24.3高い"], ["30.0高", "平均より30.0高い"], ["40.0高", "平均より40.0高い"]]), JSON.stringify(cells[2]));
+  const gold = golds(view);
+  check("金の札は安定率の「32.9高」の1つだけ（1号艇、安定率の行）", gold.length === 1 && gold[0].text === "32.9高" && gold[0].row === 2 && gold[0].col === 1, JSON.stringify(gold));
+  await view.unmount();
+}
+{
+  // 抜出が平均より多い差（内側の最速 ST が遅い場面）
+  const view = await draw([{ n: 70, stable: 46 }, { n: 40, stable: 24 }, { n: 40, stable: 20 }], 50, { inner: 0.2, bases: [32.8, 61.6, 50] });
+  const row = [...view.container.querySelectorAll(".rsc-grid tbody tr")][3];
+  const cells = [...row.querySelectorAll(".rsc-diff")].map((el) => [el.textContent, el.getAttribute("aria-label")]);
+  check("抜出が平均より多い差は「20.0多」「16.0多」・読み上げ「平均より20.0多い」（完全一致）",
+    JSON.stringify(cells) === JSON.stringify([["20.0多", "平均より20.0多い"], ["16.0多", "平均より16.0多い"]]), JSON.stringify(cells));
   await view.unmount();
 }
 {
