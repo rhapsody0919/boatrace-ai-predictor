@@ -31,6 +31,11 @@ export const TERM_MEANING_OF = Object.freeze({
   avgSt30: "avgSt",
   // 出走表の基本情報の行（indicator-parts/inventory/hints-1.md §5。公式の定義は boatrace.jp の用語辞典で確かめた）
   winRate: "winRate",
+  // 決まり手（レース詳細の決まり手型の行・選手ページの決まり手傾向）とモーターの世代の推移の展示タイムの差。世代の推移の率の「?」は2連率と3連率で共有、
+  // モーター表の公式2連率の「?」は verify-motor-first-rate-period.js が文を完全一致で見ているので付けない
+  technique: "technique",
+  racerTechniqueProfile: "technique",
+  motorGenTrendExhibitionDiff2: "exhibition",
   localWinRate: "localWinRate",
   localWinRateDiff: "localWinRate",
   twoRate: "twoRate",

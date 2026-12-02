@@ -4197,7 +4197,7 @@
     "meetOriTurn": "Exhibition turn time from the previous race this meet and the meet average. Smaller means a sharper turn. Available before this race's exhibition is published",
     "meetOriStraight": "Exhibition straight-section time from the previous race this meet and the meet average. Smaller means better straight-line speed. Available before this race's exhibition is published",
     "prevResult": "The entry course is shown with the finish position (including races on previous days). The lower line shows that race's date and race number. If the racer has not raced yet this meet, it shows \"First race of the event\". Races without a finishing position are shown with a mark: F = flying start, L = late start, Abs = absent, Cap = capsized, Fell = fell overboard, Sank = sank, Obs = obstruction, Eng = engine stall, DNF = did not finish, DQ = disqualified, — = no position recorded. If the previous race's result is not in yet, it shows \"Awaiting result\" with that race's date and race number (results update hourly, so it may show \"Awaiting result\" for a while after the race ends)",
-    "technique": "The winning technique (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.) the racer used most often when finishing 1st in the past 90 days. The \"W\" figure below is the total number of 1st places in the past 90 days, regardless of boat number. A clue for reading the turn prediction",
+    "technique": "The winning technique the racer used most often when finishing 1st in the past 90 days. The \"W\" figure below is the total number of 1st places in the past 90 days, regardless of boat number",
     "returnRate": "The number of races below is the sample size. With few races, one win can move it a lot (reference value only; not a guarantee of results)",
     "returnRateTool": "Win and place return rates for the six racers in the selected race, from races they ran in the same boat number over the past 180 days. The return rate shows total payouts as a percentage of the amount staked, assuming 100 yen on every race. Above 100% means payouts exceeded the stake. With few starts, a single hit moves the value a lot. These are past results and do not guarantee future outcomes.",
     "venueTendencyBase": "Past tendencies at this venue by boat number, such as winning techniques and top start rates. \"of N\" is the base (for winning technique, the races this lane won; for losing technique, the races this lane lost; for top start and exhibition conversion, the boats that ran or that were fastest in the exhibition), and the count below is the top technique's own count. Techniques tied for first are all listed. Values whose base is under 30 are shown in grey (they swing easily by chance)",
@@ -4210,7 +4210,7 @@
     "racerForm": "Chart of each racer's recent results trend (win rate going up or down)",
     "stDeviation": "Analysis of each racer's start timing variation and consistency",
     "exhibitionTimeTrend": "Chart of recent exhibition times. Smaller suggests a stronger engine",
-    "racerTechniqueProfile": "Which winning techniques (Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), etc.) each racer has won with in the past",
+    "racerTechniqueProfile": "Of the races this racer won, the share won with each winning technique (% is out of the number of wins)",
     "returnRateAnalysis": "Return rate data based on past results. Reference values only; not a guarantee of results",
     "basicTermWinRate": "A break in the line means no races in that term.",
     "attackDefense": "Detailed analysis of past race development (attack and defense patterns by course)",
@@ -4246,7 +4246,7 @@
     },
     "technique": {
       "title": "What is Winning technique?",
-      "text": "How the 1st-place boat won. Six kinds: Nige, Sashi, Makuri, Makuri-zashi, Nuki and Megumare"
+      "text": "How the 1st-place boat won. Six kinds: Nige (Escape), Sashi (Inside pass), Makuri (Outside sweep), Makuri-zashi (Sweep & pass), Nuki (Overtake) and Megumare (Lucky win)"
     },
     "topStart": {
       "title": "What is Top start?",
