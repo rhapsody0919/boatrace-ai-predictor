@@ -4161,23 +4161,23 @@
     "st": "A smaller value means the racer starts the race at about the same timing as in the exhibition",
     "exSt": "Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
     "exhibition": "Smaller suggests a stronger engine. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
-    "oriLap": "Seconds taken to complete one lap in the exhibition run. Smaller suggests better all-round speed. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
-    "oriHalfLap": "Seconds taken for half a lap (1st mark to 2nd mark) in the exhibition run. Smaller is better. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
-    "oriTurn": "Seconds taken through the turn in the exhibition run. Smaller means a sharper turn, making it easier to get ahead with Sashi (Inside pass) or Makuri-zashi (Sweep & pass). The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
-    "oriStraight": "Seconds on the straight section of the exhibition run. Smaller means better straight-line speed, helping Makuri (Outside sweep) and late charges. Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
+    "oriLap": "Smaller suggests better all-round speed. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
+    "oriHalfLap": "Smaller is better. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
+    "oriTurn": "Smaller means a sharper turn, making it easier to get ahead with Sashi (Inside pass) or Makuri-zashi (Sweep & pass). The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
+    "oriStraight": "Smaller means better straight-line speed, helping Makuri (Outside sweep) and late charges. Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
     "courseRate": "1st-place rate (wins/starts) over the last year of races from this boat number (lane)",
-    "tilt": "The motor's angle (tilt) setting, chosen by the racer for the exhibition. A higher or lower value does not by itself mean a good or poor run",
-    "adjustmentWeight": "Ballast added to the boat to offset the racer's body weight. A higher or lower value does not by itself mean a good or poor run",
+    "tilt": "A smaller angle is said to favor acceleration out of the turn, a larger one top speed. We have not yet checked how this value relates to finishing positions",
+    "adjustmentWeight": "Racers lighter than the minimum carry this weight, so body weight plus this equals the minimum",
     "wakuAllPeriod": "The population differs from the win rate on the official site. The official term resets on May 1 and Nov 1.",
-    "todayWeight": "The racer's weight measured on race day. A higher or lower value does not by itself mean a good or poor run",
-    "partsChanged": "Parts or propellers replaced for this race. A replacement is not by itself good or bad",
+    "todayWeight": "Lighter is said to be an advantage. In our past data, adding it to the other values did not improve how well finishes could be foreseen",
+    "partsChanged": "Parts are often replaced when tuning is not coming together. A replacement is not by itself good or bad",
     "exhibitionCourse": "The official pre-race value as published. Courses that differ from the boat number are colored and marked as moving inside (e.g. maezuke) or outside. The actual race entry may differ",
     "entryCourseDistribution": "How often the boat entered from each course in the race itself, across races where it started from the same boat number as today (since Dec 2025, up to the past 2 years). Wakunari = the course matching the boat number; maezuke = moving into a course inside the boat number. Bars are shown faded for boats with fewer than 6 races",
     "exhibitionTopRate": "1st-place rate, top-2 rate and top-3 rate, limited to races where this boat had the outright fastest exhibition time (since Dec 2025, up to the past 2 years)",
     "meetExhibitionTrend": "The exhibition time from the previous race and the average exhibition time this meet (since the racer started using this motor)",
     "motorVenueRank": "Venue rank counts the top-2 rate in the {{venue}} official site's motor records. The bar is the official top-2 rate from the race card (series start); because the sources differ, bar length and rank can disagree. At some venues it only changes at the end of a meet.",
-    "meetOriLap": "Exhibition full-lap time from the previous race this meet and the meet average. Available before this race's exhibition is published",
-    "meetOriHalfLap": "Exhibition half-lap (1st mark to 2nd mark) time from the previous race this meet and the meet average. Available before this race's exhibition is published",
+    "meetOriLap": "Previous race this meet and the meet average. Smaller suggests better speed. Available before this race's exhibition is published",
+    "meetOriHalfLap": "Previous race this meet and the meet average. Smaller is better. Available before this race's exhibition is published",
     "meetOriTurn": "Exhibition turn time from the previous race this meet and the meet average. Smaller means a sharper turn. Available before this race's exhibition is published",
     "meetOriStraight": "Exhibition straight-section time from the previous race this meet and the meet average. Smaller means better straight-line speed. Available before this race's exhibition is published",
     "prevResult": "The entry course is shown with the finish position (including races on previous days). The lower line shows that race's date and race number. If the racer has not raced yet this meet, it shows \"First race of the event\". Races without a finishing position are shown with a mark: F = flying start, L = late start, Abs = absent, Cap = capsized, Fell = fell overboard, Sank = sank, Obs = obstruction, Eng = engine stall, DNF = did not finish, DQ = disqualified, — = no position recorded. If the previous race's result is not in yet, it shows \"Awaiting result\" with that race's date and race number (results update hourly, so it may show \"Awaiting result\" for a while after the race ends)",
@@ -4227,6 +4227,38 @@
     "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent)."
   },
   "termMeanings": {
+    "oriLap": {
+      "title": "What is Full lap?",
+      "text": "The time for one lap of the exhibition run (the pre-race trial run), published by the venue separately from the official exhibition time (some venues do not publish it)"
+    },
+    "oriHalfLap": {
+      "title": "What is Half lap?",
+      "text": "The time for half a lap of the exhibition run, published by the venue separately from the official exhibition time (the section differs by venue)"
+    },
+    "oriTurn": {
+      "title": "What is Turn speed?",
+      "text": "The time through the turn section of the exhibition run, published by the venue separately from the official exhibition time (the section differs by venue)"
+    },
+    "oriStraight": {
+      "title": "What is Straight?",
+      "text": "The time over the straight section of the exhibition run, published by the venue separately from the official exhibition time (the section differs by venue)"
+    },
+    "tilt": {
+      "title": "What is Tilt?",
+      "text": "The angle at which the motor is mounted on the boat (roughly −0.5 to 3 degrees, depending on the venue)"
+    },
+    "adjustmentWeight": {
+      "title": "What is Adjustment weight?",
+      "text": "Weight added to the boat to make up the shortfall when the racer's body weight is below the minimum (men 52kg, women 47kg)"
+    },
+    "todayWeight": {
+      "title": "What is Today's weight?",
+      "text": "The racer's body weight measured for each race (the official pre-race value)"
+    },
+    "partsChanged": {
+      "title": "What is Parts changed?",
+      "text": "Motor parts or propellers replaced up to this race"
+    },
     "avgSt": {
       "title": "What is Avg. ST?",
       "text": "The average time in seconds from the big clock hitting 0 to crossing the start line"
