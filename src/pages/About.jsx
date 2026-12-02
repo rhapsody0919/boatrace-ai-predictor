@@ -142,10 +142,10 @@ function AboutRaceTabsSection({ inCaution }) {
           本日入る想定コースでの成績に加え、ST考察（安定率・抜出・出遅率を同じコース・同じ級別の平均との差つきで表示）と逃げシミュレーション（1コースが逃げたとき2着に来たコースの割合）
         </li>
         <li>
-          <strong>モータ情報</strong>: この会場のモーターの成績・調子
+          <strong>モーター</strong>: この会場のモーターの成績・調子
         </li>
         <li>
-          <strong>オッズ一覧</strong>: 発売中のオッズ
+          <strong>オッズ</strong>: 発売中のオッズ
         </li>
         <li>
           <strong>結果</strong>:
