@@ -1,0 +1,5 @@
+{
+ "base": "艇番2〜6＋勝率z＋モーター2連率z＋平均ST（同コース同級別との差）z",
+ "results": {"stable_rate":{"coef_per_sd_given_avgst":0.027,"ci95_day_cluster":[0.0172,0.0367],"dlogloss_vs_avgst_model":-0.000112,"ci95":[-0.000224,7e-06]},"late_rate":{"coef_per_sd_given_avgst":0.0056,"ci95_day_cluster":[-0.004,0.0152],"dlogloss_vs_avgst_model":-3e-06,"ci95":[-3.1e-05,2.5e-05]},"brk_count":{"coef_per_sd_given_avgst":0.0139,"ci95_day_cluster":[0.0063,0.0215],"dlogloss_vs_avgst_model":-8.2e-05,"ci95":[-0.000139,-2.3e-05]}},
+ "test_races": 48967
+}

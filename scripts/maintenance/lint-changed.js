@@ -17,7 +17,8 @@
  *   - --ci: 依存の向きの違反が例外の表 dependency-exceptions.json とちょうど合わない・表が増えた（lintDepTree.js）
  *   - --ci: 新しいファイルが、ほかのコードと15行以上重なる（jscpd）。split-data-layer.mjs の出力そのままの PR で、
  *     差分の側が全部移しただけのファイルの重なりは警告（base の殻の字そのまま。lintDuplicates.js）。
- *     master への push の run では赤にせず [dup-on-push] の注記にする（hq が直しの票にする。jscpd の結果が無いのは赤のまま）
+ *     master への push の run では赤にせず [dup-on-push] の注記にする（hq が直しの票にする。jscpd の結果が無いのは赤のまま）。
+ *     手元（GitHub Actions の外）では src・scripts・api に足した JS が無ければ回さない（赤になりえない。canSkipJscpdLocally）
  * 警告だけ（失敗にしない）:
  *   - 既にあるファイルの complexity の越え・既に線を越えていたファイルの max-lines
  *   - --ci: 既にあるファイルの重なり
@@ -35,6 +36,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import {
+  canSkipJscpdLocally,
   judgeDuplicates,
   loadMoveOnly,
   movedFiles,
@@ -166,6 +168,7 @@ if (srcChanged.length > 0 && !changed.some((c) => isTest(c.file))) {
   );
 }
 
+let jscpdSkipped = false;
 if (ci) {
   // --- 大きさ（関数の単位の AST hash を base と比べる）
   const size = runSizeGate({ cwd: ROOT, base: mergeBase, changed });
@@ -180,7 +183,14 @@ if (ci) {
   warnings.push(...dep.warnings);
 
   // --- 重複のコード（jscpd。全体を見て、差分のファイルが片側にある重なりだけを出す）
-  if (changed.some((c) => isJs(c.file))) {
+  const inActionsRun = process.env.GITHUB_ACTIONS === "true";
+  const skipJscpd = canSkipJscpdLocally(changed, GRAPH_DIRS, inActionsRun);
+  jscpdSkipped = skipJscpd && changed.some((c) => isJs(c.file));
+  if (jscpdSkipped)
+    console.log(
+      `jscpd: 手元では回さない（${GRAPH_DIRS.join("・")} に足した JS が無く、赤になりえない。既にあるファイルの重なりの警告は CI が出す）`,
+    );
+  if (!skipJscpd && changed.some((c) => isJs(c.file))) {
     const outDir = fs.mkdtempSync(
       path.join(os.tmpdir(), "lint-changed-jscpd-"),
     );
@@ -249,5 +259,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `lint-changed: OK（差分 ${changed.length} ファイル・eslint ${jsFiles.length} ファイル・警告 ${warnings.length} 件${notes.length ? `・注記 ${notes.length} 件` : ""}${ci ? "・依存の向きと jscpd も見た" : ""}）`,
+  `lint-changed: OK（差分 ${changed.length} ファイル・eslint ${jsFiles.length} ファイル・警告 ${warnings.length} 件${notes.length ? `・注記 ${notes.length} 件` : ""}${ci ? (jscpdSkipped ? "・依存の向きを見た（jscpd は手元では省いた）" : "・依存の向きと jscpd も見た") : ""}）`,
 );
