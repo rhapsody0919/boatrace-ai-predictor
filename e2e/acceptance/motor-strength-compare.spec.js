@@ -144,12 +144,9 @@ const sixTable = (page) =>
     .filter({ has: page.getByRole("columnheader", { name: /会場内順位/ }) })
     .first();
 
+// 名前は変わる（導線の直し 2026-12）ので印（data-tab-id）で押す
 const motorInfoTab = (page) =>
-  page
-    .getByRole("tab", { name: "モータ情報" })
-    .or(page.getByRole("button", { name: "モータ情報" }))
-    .or(page.getByRole("link", { name: "モータ情報" }))
-    .first();
+  page.locator('.race-tabs-btn[data-tab-id="motor"]').first();
 
 /** トップから /race/:raceId へ辿る（レースIDを固定しないため。本番データで変わる） */
 async function findRaceHrefs(page) {
