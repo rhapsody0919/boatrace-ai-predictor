@@ -19,7 +19,7 @@ test.describe.configure({ timeout: 150000 });
 
 async function openMotorTab(page, raceId) {
   await page.goto(`/race/${raceId}`);
-  await page.locator(".race-tabs-btn", { hasText: "モータ情報" }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
   const table = page.locator(".mcc-list-table").first();
   await expect(table).toBeVisible({ timeout: 90000 });
   return table;
