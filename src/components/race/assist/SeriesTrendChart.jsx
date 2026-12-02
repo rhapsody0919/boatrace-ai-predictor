@@ -39,11 +39,12 @@ function rangeOf(values) {
 }
 
 const OUT_WORDS = { awardExcluded: "賞典除外", officialWithdrawn: "途中帰郷", withdrawn: "途中帰郷" };
-// k 日目の値の文字。順位の外の選手は理由、減点のある選手は「＊」
+// k 日目の値の文字。順位の外の理由と減点の「＊」は今の状態なので、最後の日にだけ付ける（ファン評価 12/03 P3）
 const valueAt = (l, k) => {
-  if (l.out) return OUT_WORDS[l.out] ?? "順位外";
+  const isLast = k === l.rates.length - 1;
+  if (l.out && isLast) return OUT_WORDS[l.out] ?? "順位外";
   const v = l.rates[k];
-  return v === null || v === undefined ? "—" : `${v.toFixed(2)}${l.penalty ? "＊" : ""}`;
+  return v === null || v === undefined ? "—" : `${v.toFixed(2)}${l.penalty && isLast ? "＊" : ""}`;
 };
 
 // 線の色は共通の .tl-s-N（1・2・5号艇は縁で見分ける）。順位の外の選手は灰（muted）の破線。
@@ -85,7 +86,7 @@ function Chart({ days, lines, border, boat }) {
     .filter((l) => l.rates[last] !== null && l.rates[last] !== undefined)
     .map((l) => ({ boat: l.boat, px: x(last), y: y(l.rates[last]), value: valueAt(l, last) }));
   const rowOf = (k) => ({
-    label: `${monthDay(days[k])} 時点の得点率`,
+    label: `${monthDay(days[k])} までの得点率`,
     items: lines.map((l) => ({ boat: l.boat, value: valueAt(l, k) })),
   });
   const plot = (pickI) => (

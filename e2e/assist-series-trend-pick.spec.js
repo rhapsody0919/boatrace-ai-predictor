@@ -1,5 +1,5 @@
 // 思考アシストの6艇の今節の得点率も推移の図の共通の操作（TrendLegend.jsx の TrendPickFrame）。押す前は案内の1行、
-// キーで日を選ぶと縦の点線と、図の下の決まった枠に「日付 時点の得点率」と6艇の値、Esc で案内に戻る
+// キーで日を選ぶと縦の点線と、図の下の決まった枠に「日付 までの得点率」と6艇の値、Esc で案内に戻る
 import { test, expect } from "./fixtures.js";
 import {
   THINKING_ASSIST_RACE,
@@ -21,7 +21,7 @@ test("得点率の線は日を選ぶと図の下の枠に6艇の値を出す", a
 
   await frame.focus();
   await page.keyboard.press("End");
-  await expect(dd.locator(".tl-pick-label")).toContainText("時点の得点率");
+  await expect(dd.locator(".tl-pick-label")).toContainText("までの得点率");
   await expect(dd.locator(".tl-pick-values li")).toHaveCount(6);
   await expect(dd.locator(".tl-pick-values li").first()).toHaveText(/^1(\d+\.\d{2}＊?|—|賞典除外|途中帰郷)$/);
   await expect(dd.locator(".tl-pick-line")).toHaveCount(1);
