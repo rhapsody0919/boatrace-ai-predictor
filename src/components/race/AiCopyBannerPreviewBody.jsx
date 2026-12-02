@@ -1,9 +1,21 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { aiCopyFollowUpKeys } from "../../utils/aiCopyPrompts";
 import { isInCautionEnabled } from "../../config/featureFlags";
 
-export default function AiCopyBannerPreviewBody({ buildText, promptType }) {
+export default function AiCopyBannerPreviewBody({ buildText, loadResearch, promptType }) {
   const { t } = useTranslation();
+  // 龍神の集計は全文を開いたときに取る（ページを開いただけでは取らない）。取れるまでは集計の節なしで出す
+  const [research, setResearch] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    loadResearch().then((r) => alive && setResearch(r));
+    return () => {
+      alive = false;
+    };
+    // 開いたときに1回（同じ条件の取得は services のキャッシュを共有する）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <>
       {/* コピーされる全文（表・注記・出典を含む、BOA-770 推奨9）。
@@ -24,7 +36,7 @@ export default function AiCopyBannerPreviewBody({ buildText, promptType }) {
           overflowY: "auto",
         }}
       >
-        {buildText(promptType)
+        {buildText(promptType, { research })
           .split("\n\n")
           .map((block, i) => {
             const isTable = block.startsWith("|");
@@ -44,6 +56,11 @@ export default function AiCopyBannerPreviewBody({ buildText, promptType }) {
             );
           })}
       </div>
+      {!research && (
+        <p role="status" style={{ margin: "8px 0 0", fontSize: "var(--font-size-sm)", color: "var(--text-secondary)" }}>
+          {t("aiCopy.researchLoading")}
+        </p>
+      )}
       <p
         style={{
           margin: "8px 0 0",

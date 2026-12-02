@@ -15,9 +15,16 @@ import { TREND_METRICS, trendSeries } from "../../../pure/racerTrendSeries.js";
 import "./TrendChart.css";
 
 /** 題（今の値／推移）と「今の値｜推移」の切り替えの行。指標の札のすぐ下に置く */
-export function ViewHead({ view, setView, metric }) {
+export function ViewHead({ view, setView, metric, period = null }) {
   const { t } = useTranslation();
-  const metricName = t(`basicInfo.metrics.${metric}`);
+  // 今の値の平均ST は、期が公式なら公式の期別成績、ほかは当サイトの集計と中身が入れ替わるので、名前に期を出す
+  // （定義の統一 §4.3 の1。推移は期を選ばないので出さない）
+  const metricName =
+    view === "now" && metric === "avgSt" && period
+      ? t("basicInfo.trend.avgStNamed", {
+          period: t(`basicInfo.periods.${period}`),
+        })
+      : t(`basicInfo.metrics.${metric}`);
   return (
     <div className="trc-head">
       <p className="trc-title">

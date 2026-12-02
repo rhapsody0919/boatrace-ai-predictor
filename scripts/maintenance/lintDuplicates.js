@@ -95,6 +95,24 @@ export function classifyDuplicates(duplicates, byFile, moved) {
   return { errors, warnings };
 }
 
+/**
+ * 手元（GitHub Actions の外）で jscpd を省いてよいか。赤は差分に足したファイルの側の重なりだけ（classifyDuplicates）で、
+ * jscpd が見るのは dirs の中の JS だけ。だから dirs の中に足した JS が無い差分は赤になりえない（道具の故障の赤を除く）。
+ * jscpd は毎回全体（約3100本・21MB）を読み、CI で約35秒・手元の負荷下で10分を越えた（2026-12-02）。
+ * 既にあるファイルの重なりの警告は CI が出す。CI では常に回す（警告と push の run の注記のため）
+ * @param {{file: string, added: boolean}[]} changed lint-changed.js の差分
+ * @param {string[]} dirs jscpd に渡す所（lint-changed.js の GRAPH_DIRS）
+ * @param {boolean} inActions GitHub Actions の中か
+ */
+export const canSkipJscpdLocally = (changed, dirs, inActions) =>
+  !inActions &&
+  !changed.some(
+    ({ file, added }) =>
+      added &&
+      /\.(js|jsx|mjs|cjs)$/.test(file) &&
+      dirs.some((d) => file.startsWith(`${d}/`)),
+  );
+
 /** master への push の run の重なりの注記の印。hq の deploy-guard がこの字と「重なり N 行: a:s-e と b:s-e」を拾う（字を変えるなら hq も直す） */
 export const DUP_ON_PUSH = "[dup-on-push]";
 

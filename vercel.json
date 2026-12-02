@@ -247,6 +247,14 @@
       "schedule": "30 3 * * *"
     },
     {
+      "path": "/api/cron/popularity-finish-distribution",
+      "schedule": "35 22 * * *"
+    },
+    {
+      "path": "/api/cron/popularity-finish-distribution",
+      "schedule": "35 3 * * *"
+    },
+    {
       "path": "/api/cron/racer-career-main",
       "schedule": "30 14 * * *"
     },
