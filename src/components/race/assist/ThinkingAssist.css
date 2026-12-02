@@ -1625,6 +1625,11 @@
   font-weight: var(--font-weight-bold);
 }
 
+.ta-chip-reason {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
 .ta-chip-level {
   font-size: var(--font-size-xs);
   color: var(--color-info-text);

@@ -12,6 +12,7 @@ import {
   factsScope,
 } from "../../src/utils/assistSummary.js";
 import { ASSIST_COPY as C } from "../../src/data/thinkingAssistCopy.js";
+import { judgeGap, judgeLabelKey } from "../../src/utils/analogyFacts.js";
 import { thinkingAssistFacts } from "../../e2e/thinking-assist-fixture.js";
 
 const fx = { facts: thinkingAssistFacts() };
@@ -202,5 +203,29 @@ assert.equal(C.factFinalOff("準優勝戦"), "準優勝戦の日は使わない"
 assert.equal(C.factsHeading(3), "差がつく材料（3号艇）");
 assert.equal(C.factsNotCause, "過去の割合で、原因とは限らない");
 assert.equal(C.factsAll(2), "全部の材料（2号艇）");
+
+// 灰の札の理由: judgeLabelKey の3通り（unclearTiny＝差5ポイント未満・unclearFew＝少ない側が100件未満・unclear＝件数は足りるがぶれ幅が重なる）で
+// 文を言い分ける。件数が多い NC で「件数が少なく」と出さない（#4054 のファン評価 P2）
+assert.deepEqual(
+  Object.entries(C.factReason),
+  [
+    ["unclearFew", "件数が少なく差ははっきりしない"],
+    ["unclearTiny", "差はほとんど無い"],
+    ["unclear", "ぶれが大きく差ははっきりしない"],
+  ],
+);
+// 札は chip の best・worst から judgeGap → judgeLabelKey で理由の鍵を決める（FactChips と同じ呼び方）
+const keyOf = (c) => judgeLabelKey(judgeGap(c.best, c.worst), c.best, c.worst);
+assert.equal(keyOf(by(chips, "boat_2")), "unclearTiny", "NC のボート2連率は差が5ポイント未満（件数は多い）");
+assert.equal(C.factReason[keyOf(by(chips, "boat_2"))], "差はほとんど無い");
+assert.ok(ncr.filter((c) => c.level === "unclear").every((c) => keyOf(c) === "unclearFew"), "NCR は少ない側が100件未満");
+assert.equal(C.factReason[keyOf(by(ncr, "st_mean30"))], "件数が少なく差ははっきりしない");
+assert.equal(keyOf(by(chips, "st_mean30")), "large", "unclear 以外の鍵は level のまま（理由の文は出さない）");
+// 件数は足りる（300件ずつ）が差が5ポイント以上（diff は割合）でぶれ幅が重なる: 「ぶれが大きく」
+const judgeMany = { level: "unclear", diff: 0.08 };
+assert.equal(judgeLabelKey(judgeMany, [150, 300], [126, 300]), "unclear");
+assert.equal(C.factReason[judgeLabelKey(judgeMany, [150, 300], [126, 300])], "ぶれが大きく差ははっきりしない");
+assert.equal(judgeLabelKey(judgeMany, [150, 300], [10, 99]), "unclearFew", "少ない側が99件なら少ない");
+assert.equal(judgeLabelKey({ level: "unclear", diff: 0.03 }, [150, 300], [140, 300]), "unclearTiny");
 
 console.log("全ての検証に成功しました");
