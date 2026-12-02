@@ -52,7 +52,6 @@ import {
 import { AI_COPY_SCOPE, buildResearchSection, entryLines, factsLines, inCautionLines, meetLines } from "./useAiCopyResearchRows";
 import { useAiCopyScope } from "./useAiCopyPrefs";
 import { getAiCopyPromptText } from "../utils/aiCopyPrompts";
-import { buildResultParts } from "./useAiCopyResultRows";
 import { isInCautionEnabled } from "../config/featureFlags";
 import { aiCopyPageUrl, buildAiCopyText } from "../utils/aiCopyText";
 import { isRaceCancelled } from "../utils/raceCancellation";
@@ -267,9 +266,11 @@ function buildContext({ raceId, race, prediction, venueCode }) {
 }
 
 // 質問の前に置く「結果と払戻金」の節（結果つきでコピーのときだけ）と、質問の文。結果つきは質問も「材料と結果を見比べる」に替わる
-function resultAndQuestion(t, { withResult, result, players, research, promptType, question }) {
-  const parts = withResult ? buildResultParts(t, { result, players, research }) : null;
-  return [parts?.section, parts?.prompt ?? getAiCopyPromptText(t, promptType, { research, question })];
+function resultAndQuestion(t, { resultParts, research, promptType, question }) {
+  return [
+    resultParts?.section,
+    resultParts ? resultParts.buildPrompt(research) : getAiCopyPromptText(t, promptType, { research, question }),
+  ];
 }
 
 export function useAiCopyText({ raceId, prediction, race, venueCode }) {
@@ -294,10 +295,10 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // scope: 渡す範囲の2段。TABLE は出走表データだけ、RYUJIN（既定）は龍神の集計も（帯で選んだ範囲が既定）。
   // research: loadResearch の結果。まだ取っていない（null）ときは龍神の集計の節を入れない。
   // question: 型の質問の代わりに付ける質問（帯の「この質問でコピー」の例）
-  // withResult: 結果と払戻金の節を足し、質問を「材料と結果を見比べる」に替える（結果つきでコピー）
+  // resultParts: 結果つきでコピーの { section, buildPrompt }（components の buildResultParts が組む）。結果と払戻金の節を足し、質問を「材料と結果を見比べる」に替える
   const buildText = (
     promptType,
-    { scope = scopePref, research = null, question = null, withResult } = {},
+    { scope = scopePref, research = null, question = null, resultParts } = {},
   ) => {
     if (players.length === 0) return "";
     const lang = i18n.resolvedLanguage;
@@ -330,9 +331,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
       prompt: [
         researchSection?.text,
         ...resultAndQuestion(t, {
-          withResult,
-          result: prediction?.result,
-          players,
+          resultParts,
           research: Boolean(researchSection?.hasValues),
           promptType,
           question,

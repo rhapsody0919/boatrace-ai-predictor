@@ -4,6 +4,7 @@ import { useAiCopyText } from "../../hooks/useAiCopyText";
 import { AI_COPY_PROMPT_TYPES, getAiCopyPromptLabel } from "../../utils/aiCopyPrompts";
 import { trackEvent } from "../../utils/analytics";
 import { aiCopyEventOf } from "../../utils/shareEvents";
+import { buildResultParts } from "./aiCopyResultText";
 
 // 龍神の集計は押したときに取る。取る間は await が挟まるので、Safari が「押した操作の中」と見なせるよう
 // ClipboardItem に Promise のまま渡す（使えない環境は取ってから writeText）
@@ -119,12 +120,14 @@ const RESULT_WAIT_MS = 20000;
 // 押したあとにだけ mount する。useAiCopyText が展示・進入などの取得を始めるのは、このとき（ページを開いただけでは取らない）。
 // 取れたら結果つきの全文を組み、押した操作の中で渡してある Promise に返す
 function ResultTextRunner({ raceId, prediction, race, venueCode, job }) {
+  const { t } = useTranslation();
   const { buildTextWithResearch, isReady } = useAiCopyText({ raceId, prediction, race, venueCode });
   const started = useRef(false);
   useEffect(() => {
     if (!isReady || started.current) return;
     started.current = true;
-    buildTextWithResearch(AI_COPY_PROMPT_TYPES.DATA_ONLY, { withResult: true }).then(job.resolve, job.reject);
+    const resultParts = buildResultParts(t, { result: prediction?.result, players: prediction?.allPlayers ?? [] });
+    buildTextWithResearch(AI_COPY_PROMPT_TYPES.DATA_ONLY, { resultParts }).then(job.resolve, job.reject);
   });
   return null;
 }
