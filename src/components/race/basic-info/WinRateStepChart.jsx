@@ -146,6 +146,20 @@ function PeriodAxis({ periods, sel, selected, x0, cw, at }) {
   );
 }
 
+// 押した期の枠の1行: 期の札（算出期間）と6艇のその期の勝率（記録なしは —）
+function pickRowOf(t, period, stepsByBoat, k) {
+  const { from, to, month } = stepLabelParts(period);
+  return {
+    label: `${t("basicInfo.trend.stepFrom", { from })}${month === null ? to : t("basicInfo.trend.stepMonth", { month })} ${t("basicInfo.metrics.winRate")}`,
+    items: [...stepsByBoat.keys()]
+      .sort((a, b) => a - b)
+      .map((boat) => ({
+        boat,
+        value: stepsByBoat.get(boat)[k]?.winRate.toFixed(2) ?? "—",
+      })),
+  };
+}
+
 export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
   const { t } = useTranslation();
   const [ref, W] = useChartWidth();
@@ -154,18 +168,7 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
   const order = [...stepsByBoat.keys()].filter((b) => b !== selected);
   if (stepsByBoat.has(selected)) order.push(selected);
   const xs = periods.map((_, i) => x0(i) + cw / 2);
-  const rowOf = (k) => {
-    const { from, to, month } = stepLabelParts(periods[k]);
-    return {
-      label: `${t("basicInfo.trend.stepFrom", { from })}${month === null ? to : t("basicInfo.trend.stepMonth", { month })} ${t("basicInfo.metrics.winRate")}`,
-      items: [...stepsByBoat.keys()]
-        .sort((a, b) => a - b)
-        .map((boat) => ({
-          boat,
-          value: stepsByBoat.get(boat)[k]?.winRate.toFixed(2) ?? "—",
-        })),
-    };
-  };
+  const rowOf = (k) => pickRowOf(t, periods[k], stepsByBoat, k);
   const plot = (pickI) => (
     <svg
       ref={ref}
