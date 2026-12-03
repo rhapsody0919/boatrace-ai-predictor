@@ -18,12 +18,12 @@ const entries = [1, 2, 3, 4, 5, 6].map((number) => ({
 
 // fixture が Cookie の同意（rejected）を先に入れるので、そのままでは既存の端末（legacy）に見える。
 // 新規の端末は初回の日を今日にして始める（legacy の判定そのものは verify-return-reason.js と下の「既存の端末」）
-async function setup(page, { endIn = 2, random = 0.1, store = { "boatai-user:first-day": today } } = {}) {
-  await page.addInitScript(({ random, store }) => {
+async function setup(page, { endIn = 2, random = 0.1, store = { "boatai-user:first-day": today }, seriesDay = 6 - endIn } = {}) {
+  await page.addInitScript(({ store }) => {
     if (sessionStorage.getItem("rr-setup")) return; // 読み込み直しでは保存を戻さない
     sessionStorage.setItem("rr-setup", "1");
     for (const [k, v] of Object.entries(store)) localStorage.setItem(k, v);
-  }, { random, store });
+  }, { store });
   await page.addInitScript(({ random }) => {
     Math.random = () => random;
     window.rrEvents = [];
@@ -36,7 +36,7 @@ async function setup(page, { endIn = 2, random = 0.1, store = { "boatai-user:fir
         updatedAt: new Date().toISOString(),
         races: [{
           raceId, venueCode: VENUE, venue: "住之江", raceNumber: 8, startTime: "23:50",
-          raceGrade: "G1", seriesDay: 3, cancellationStatus: null, entries, predictions: {},
+          raceGrade: "G1", seriesDay, isFinalDay: endIn === 0, cancellationStatus: null, entries, predictions: {},
         }],
       },
     }),
@@ -114,6 +114,7 @@ for (const [name, options, start] of [
   ["既存の端末（同意の答えがある）", { store: {} }, []],
   ["off の組（記録だけ送る）", { random: 0.9 }, [["event", "return_effect_start", { rc_cell: "off_meet" }]]],
   ["節の最終日", { endIn: 0 }, []],
+  ["順延した節（公式の日目が予定の暦より1日遅い）", { seriesDay: 3 }, []],
 ]) {
   test(`${name}には出さない`, async ({ page }) => {
     await setup(page, options);

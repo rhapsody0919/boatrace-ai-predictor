@@ -53,14 +53,12 @@ function enroll(store) {
   return card.arm;
 }
 
-export default function MeetNextCard({ venueCode, raceId, onOpenMeetTab }) {
-  const { t, i18n } = useTranslation();
+export default function MeetNextCard({ venueCode, raceId, race, onOpenMeetTab }) {
   const favorites = useFavorites();
   const today = getDaysAgoJST(0);
   const raceDate = String(raceId ?? "").slice(0, 10);
   const [store] = useState(readStore);
   const [shown, setShown] = useState(null);
-  const [saveFailed, setSaveFailed] = useState(false);
   const favoriteCount = favorites.racers.length + favorites.venues.length;
   const maybe = Boolean(store) && store.firstDay === today && raceDate === today && favoriteCount === 0;
 
@@ -73,7 +71,8 @@ export default function MeetNextCard({ venueCode, raceId, onOpenMeetTab }) {
       (meet) => {
         const end = meet?.end_date ?? null;
         const blocker = returnCardBlocker({
-          firstDay: store.firstDay, today, raceDate, favoriteCount, seriesEnd: end, dismissed: Boolean(store.card?.dismissed),
+          firstDay: store.firstDay, today, raceDate, favoriteCount, seriesStart: meet?.start_date ?? null, seriesEnd: end,
+          seriesDay: race?.seriesDay ?? null, isFinalDay: race?.isFinalDay ?? null, dismissed: Boolean(store.card?.dismissed),
         });
         if (!live || blocker !== null) return;
         const arm = enroll(store);
@@ -84,14 +83,29 @@ export default function MeetNextCard({ venueCode, raceId, onOpenMeetTab }) {
     return () => {
       live = false;
     };
-  }, [maybe, venueCode, today, raceDate, favoriteCount, store, shown]);
+  }, [maybe, venueCode, today, raceDate, favoriteCount, store, shown, race?.seriesDay, race?.isFinalDay]);
 
   if (!shown || shown.arm !== "on" || shown.dismissed) return null;
+  return (
+    <CardBody
+      venueCode={venueCode}
+      today={today}
+      end={shown.end}
+      favorites={favorites}
+      onOpenMeetTab={onOpenMeetTab}
+      onDismissed={() => setShown({ ...shown, dismissed: true })}
+    />
+  );
+}
 
+// 出すと決まった後の1枚（☆・今節タブ・閉じる）
+function CardBody({ venueCode, today, end, favorites, onOpenMeetTab, onDismissed }) {
+  const { t, i18n } = useTranslation();
+  const [saveFailed, setSaveFailed] = useState(false);
   const venue = venueNameOf(t, venueCode);
-  const { daysLeft, month, day } = finalDayInfo(today, shown.end);
+  const { daysLeft, month, day } = finalDayInfo(today, end);
   const weekday = new Intl.DateTimeFormat(i18n.language, { weekday: "short", timeZone: "UTC" })
-    .format(new Date(`${shown.end}T00:00:00Z`));
+    .format(new Date(`${end}T00:00:00Z`));
   const date = t("returnCard.date", { month, day, weekday });
   const added = favorites.isVenueFavorite(Number(venueCode));
   // 文の間の空白は ja・zh-TW には入れない（訳の値に空白を持たせない。wording-editor 2026-12-03）
@@ -110,7 +124,7 @@ export default function MeetNextCard({ venueCode, raceId, onOpenMeetTab }) {
     act("dismiss");
     const card = readStore()?.card;
     if (card) saveCard({ ...card, dismissed: true });
-    setShown({ ...shown, dismissed: true });
+    onDismissed();
   };
 
   return (
