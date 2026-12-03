@@ -3,7 +3,8 @@
 .my-dashboard {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 var(--spacing-4) 48px;
+  /* 下は右下に固定の「ご意見」（高さ約48px＋下16px）に最後の行が隠れないだけ空ける */
+  padding: 0 var(--spacing-4) 88px;
   color: var(--text-primary);
 }
 
@@ -187,6 +188,65 @@
   display: none;
 }
 
+.my-part-zero {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.my-caution__band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 13px;
+}
+
+.my-caution__band:first-child {
+  border-top: 0;
+}
+
+.my-caution__label {
+  min-width: 7.5em;
+  font-weight: 700;
+}
+
+.my-caution__band--high .my-caution__label {
+  color: var(--color-error-text);
+}
+
+.my-caution__band--low .my-caution__label {
+  color: var(--color-success-text);
+}
+
+.my-caution__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.my-caution__more,
+.my-caution__note {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.my-caution__note {
+  margin: 6px 0 0;
+}
+
+.my-part-loading {
+  min-height: 120px;
+}
+
 .my-dashboard__placeholder {
   margin: 0;
   font-size: 12px;
@@ -217,4 +277,20 @@
   font-size: 11px;
   text-align: center;
   color: var(--text-secondary);
+}
+
+/* 元の部品はページ全体の幅を前提に段を組むので、部品の中（2列の半分の幅）では1列に積み直す */
+.my-part .upcoming-deadline {
+  margin: 0;
+}
+
+/* 「まもなく締切のレース」の見出しは部品の題と重なる */
+.my-part .upcoming-deadline__title {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .my-part .upcoming-deadline__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

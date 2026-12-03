@@ -1,0 +1,133 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import InlineFetchError from "../InlineFetchError";
+import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
+import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
+import { useNowHHMM } from "../../hooks/useNowHHMM";
+import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
+import { getMorningDigest, getRaces } from "../../services/scheduleQueries";
+import { getTodaysRacerFormRanking } from "../../services/racerQueries3.js";
+import { pickUpcomingDeadlineRaces } from "../../utils/raceListDisplay";
+import { getTodayJST } from "../../utils/dateUtils";
+
+/**
+ * /my の今日のボードの部品の中身（入口。card id との対応は MyDashboard の PART_COMPONENTS。docs/design/my-dashboard/ plan §3・spec §2）。
+ * 入口は元のページと同じ取りをして、今ある見せ方の部品に props で渡すだけ（写しを作らない）。
+ * 失敗はその部品だけ InlineFetchError（ほかの部品を止めない）、0件は spec §2 の文。表に無い card は呼び手が仮の1行を出す
+ */
+
+/** 取りを1回して { status: loading|ready|failed, data, retry } を返す（呼ぶ関数は withCache が同じ鍵をまとめる） */
+function useFetchOnce(load) {
+  const [state, setState] = useState({ status: "loading", data: null });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    load().then(
+      (data) => alive && setState({ status: "ready", data }),
+      (error) => {
+        console.error("マイボードの部品の取得に失敗:", error);
+        if (alive) setState({ status: "failed", data: null });
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const retry = () => {
+    setState({ status: "loading", data: null });
+    setAttempt((n) => n + 1);
+  };
+  return { ...state, retry };
+}
+
+function Zero({ text }) {
+  return <p className="my-part-zero">{text}</p>;
+}
+
+async function loadTodayRaces() {
+  const result = await getRaces();
+  // 失敗を「今日はレースなし」にしない（VenueGridPage の useTodayVenues と同じ判定）
+  if (!result?.success || !result.data) throw new Error("今日のレースを取得できなかった");
+  return result.data;
+}
+
+export function MyUpcomingDeadlinePart() {
+  const { t } = useTranslation();
+  const { status, data, retry } = useFetchOnce(loadTodayRaces);
+  const nowHHMM = useNowHHMM(true);
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "ready" && pickUpcomingDeadlineRaces(data, nowHHMM).length === 0)
+    return <Zero text={t("myBoard.zero.upcomingDeadline")} />;
+  return <UpcomingDeadlineRaces venuesData={data ?? []} nowHHMM={nowHHMM} loading={status === "loading"} />;
+}
+
+/** 注意度のメモ（形の不正は失敗として出す。/today の TodayInCaution と同じ読み方） */
+const readCaution = (day) => {
+  try {
+    return { ic: readInCautionNotes(day.notes), failed: false };
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    console.error("本日のイン崩れ注意度の形が不正です:", error);
+    return { ic: null, failed: true };
+  }
+};
+
+const CAUTION_CHIPS = 3; // 帯ごとに締切前の早い順に3レース（試作の形。全部は /today へ）
+
+/** 帯1行: 段の名・件数・締切前の早い3レース・ほか N件 */
+function CautionBand({ level, races, nowHHMM }) {
+  const { t } = useTranslation();
+  const open = races.filter((r) => !nowHHMM || String(r.start_time ?? "").slice(0, 5) > nowHHMM);
+  return (
+    <div className={`my-caution__band my-caution__band--${level}`}>
+      <span className="my-caution__label">{t(`myBoard.caution.${level}`, { count: races.length })}</span>
+      {open.slice(0, CAUTION_CHIPS).map((r) => (
+        <Link key={r.race_id} className="my-caution__chip" to={`/race/${r.race_id}?tab=aiPrediction`} translate="no">
+          {String(r.start_time ?? "").slice(0, 5)} {t(`venues.${r.venue_code}`)} {r.race_number}R
+        </Link>
+      ))}
+      {open.length > CAUTION_CHIPS && (
+        <span className="my-caution__more">{t("myBoard.caution.more", { count: open.length - CAUTION_CHIPS })}</span>
+      )}
+    </div>
+  );
+}
+
+/** /my は試作の短い形（帯ごとの件数と次の3レース）。全部の一覧と会場の表は /today（ファン評価 P1: 元の部品は長すぎる） */
+export function MyTodayInCautionPart() {
+  const { t } = useTranslation();
+  const { status, data, retry } = useFetchOnce(() => getMorningDigest(getTodayJST()));
+  const nowHHMM = useNowHHMM(true);
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  const day = data?.state === "not_generated" ? null : data?.day;
+  const { ic, failed } = day ? readCaution(day) : { ic: null, failed: false };
+  if (failed) return <InlineFetchError message="本日のイン崩れ注意度を読み込めませんでした" />;
+  if (!ic || ic.counted === 0) return <Zero text={t("myBoard.zero.todayInCaution")} />;
+  const { high, low } = summarizeInCautionNotes(ic);
+  const byTime = (a, b) => String(a.start_time ?? "").localeCompare(String(b.start_time ?? ""));
+  const mid = ic.races.filter((r) => r.level === "mid").sort(byTime);
+  return (
+    <div className="my-caution">
+      <CautionBand level="high" races={high} nowHHMM={nowHHMM} />
+      <CautionBand level="mid" races={mid} nowHHMM={nowHHMM} />
+      <CautionBand level="low" races={low} nowHHMM={nowHHMM} />
+      <p className="my-caution__note">{t("myBoard.caution.note")}</p>
+    </div>
+  );
+}
+
+const FORM_TOP = 5; // 上がった5人（spec §2。下がった選手は分析の「勝率の変化」のタブで見る）
+
+export function MyFormRankingPart() {
+  const { t } = useTranslation();
+  const { status, data, retry } = useFetchOnce(() => getTodaysRacerFormRanking(FORM_TOP));
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  if (!data?.rising?.length) return <Zero text={t("myBoard.zero.formRanking")} />;
+  return (
+    <FormRankingDiffBars title={t("myBoard.formRankingRisen")} rows={data.rising} direction="up"
+      venueLabel={(row) => t(`venues.${row.venue_code}`)} emptyMessage={t("myBoard.zero.formRanking")} />
+  );
+}
