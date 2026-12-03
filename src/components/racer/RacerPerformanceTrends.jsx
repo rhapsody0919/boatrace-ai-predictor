@@ -15,15 +15,17 @@ import { NARROW_CHART_RUNS, raceTick } from "./racerPerformanceView";
 
 // 選手ページの成績・調子（RacerPerformanceStats）の展示タイム・ST の推移とレース一覧（常時表示、ADR-0063）
 
-// 見出しの期間。データの最初の走の年月から作り、始まりの日は直書きしない（過去の走を足すと前へ伸びる）。
-// スマホ幅は図を直近 N 走に絞るので、見出しもそう書く（図の中身と食い違わない。visual-designer 11/27）
+// 「?」の頭の「集計期間」。データの最初の走の年月から作り、始まりの日は直書きしない（過去の走を足すと前へ伸びる）。
+// スマホ幅は図だけ直近 N 走に絞るので、そのことも書く（点線の平均は全走。母数を取り違えない。visual-designer 11/27）
 const sinceOf = (rows, isNarrow) => {
-  if (isNarrow && rows.length > NARROW_CHART_RUNS)
-    return `直近${NARROW_CHART_RUNS}走`;
   const d = rows[0]?.run?.date;
-  return d
+  const since = d
     ? `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月以降・最大過去2年`
     : "";
+  // 図は直近 N 走だけだが、点線の平均は全走の値（札に「全N走」）。範囲を取り違えないよう両方書く
+  return isNarrow && rows.length > NARROW_CHART_RUNS
+    ? `${since}（図は直近${NARROW_CHART_RUNS}走だけ。点線の平均は全走）`
+    : since;
 };
 
 // 期間の平均の横線（点線）の札。カードと同じ桁（ST は3桁・展示は2桁）と母数（全N走）。絞り込みのときはその名前も
