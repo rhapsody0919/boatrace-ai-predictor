@@ -63,7 +63,7 @@ export function ExhibitionChart({ view, vcActive, vcLabel }) {
   return (
     <div className="racer-stat-chart">
       <h3>
-        展示タイムの推移（{hasVcData ? sinceOf(runs, isNarrow) : "過去90日"}）
+        展示タイムの推移
         <VcScope vcActive={vcActive} vcLabel={vcLabel} />
       </h3>
       {/* 図の前は凡例の1行だけ。読み方・操作は「?」へ（plan.md §14、オーナー 11/28） */}
@@ -71,7 +71,11 @@ export function ExhibitionChart({ view, vcActive, vcLabel }) {
         {hasVcData
           ? "点線は条件の全走の平均"
           : "日ごとの展示タイムの平均。下ほど速い"}
-        {hasVcData && <TermHintButton termKey="racerExhibitionTrend" />}
+        {/* 期間は「?」の頭へ（plan.md §14、オーナー 2026-12-03）。履歴が無いときは日次の集計（過去90日）の説明 */}
+        <TermHintButton
+          termKey={hasVcData ? "racerExhibitionTrend" : "racerExhibitionDaily"}
+          period={hasVcData ? sinceOf(runs, isNarrow) : "過去90日"}
+        />
       </p>
       {hasVcData ? (
         <RacerRunTrend
@@ -136,15 +140,15 @@ export function StTrendChart({ view, vcActive, vcLabel, base }) {
   return (
     <div className="racer-stat-chart racer-st-trend" id={ST_TREND_ID}>
       <h3>
-        {/* 見出しの期間はデータの最初の走から（本番ST は 2025-12 から。直書きしない） */}
-        STの推移（{sinceOf(runs, isNarrow)}）
+        STの推移
         <VcScope vcActive={vcActive} vcLabel={vcLabel} />
       </h3>
       <p className="racer-stat-note">
         点線は条件の全走の平均
         <span style={{ whiteSpace: "nowrap" }}>
           （Fの走を除く）
-          <TermHintButton termKey="racerStTrend" />
+          {/* 期間はデータの最初の走から作り、「?」の頭に出す（本番ST は 2025-12 から。直書きしない） */}
+          <TermHintButton termKey="racerStTrend" period={sinceOf(runs, isNarrow)} />
         </span>
       </p>
       {/* 破線の凡例は別の行に（1行目の「（Fの走を除く）」が破線にも掛かって読めないように。visual-designer 11/28） */}
