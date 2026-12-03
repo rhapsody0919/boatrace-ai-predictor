@@ -22,16 +22,17 @@ import { windSectorOf } from "../../src/pure/windSector.js";
  * 片方の規則で共通の版を上げると、もう片方の全行（kb の run_facts 約221万艇）も書き直す（data-gaps plan.md §3.1）
  * - race 3: wind_sector と、kb の series_kind（race_series の節から）を入れた（2026-11-28）
  * - race 4: field_gender（215）を入れた（2026-12-01、data-gaps plan.md §3.2）
+ * - race 5: official_grade（223）と refund_boats（222）を入れた（2026-12-03、db-draft race-facts-refund-boats）
  */
-export const RACE_FACTS_RULE_VERSION = 4;
+export const RACE_FACTS_RULE_VERSION = 5;
 export const RUN_FACTS_RULE_VERSION = 2;
 
 export const RACE_FACT_COLUMNS = Object.freeze([
   "race_id", "era", "race_date", "venue_code", "race_number", "race_title", "series_day", "is_final_day",
-  "race_grade", "series_kind", "field_gender", "stage_raw", "is_final", "deadline_time", "weather", "wind_speed", "wave_height",
+  "race_grade", "official_grade", "series_kind", "field_gender", "stage_raw", "is_final", "deadline_time", "weather", "wind_speed", "wave_height",
   "wind_sector", "condition_source", "temperature", "water_temperature", "tide_cm", "tide_phase", "technique",
   "dead_heat", "payout_win", "payout_place_1", "payout_place_2", "payout_3tan", "combo_3tan", "payout_3fuku",
-  "has_result", "race_status", "racer_ids", "finish_order", "rule_version",
+  "has_result", "race_status", "refund_boats", "racer_ids", "finish_order", "rule_version",
 ]);
 
 export const RUN_FACT_COLUMNS = Object.freeze([
@@ -99,10 +100,11 @@ export function finishOrderOf(runs) {
 /**
  * @param {object} race kb_archive_races の行
  * @param {object|null} venueDay kb_archive_venue_days の行（無ければ題・日目は NULL）
- * @param {{ grade: string|null, seriesKind: string|null, boats?: object[], sexById?: Map<number, number> }} meta 書き手が決めたグレードと種別、
+ * @param {{ grade: string|null, officialGrade?: string|null, seriesKind: string|null, boats?: object[], sexById?: Map<number, number> }} meta
+ *   書き手が決めたグレード・公式の格（split の補正 → その日の格。raceFactsKbJob.js）・種別、
  *   そのレースの kb_archive_boats の行、選手の性別（racer_sex の racer_id → sex。渡さなければ field_gender は null）
  */
-export function buildKbRaceFact(race, venueDay, { grade, seriesKind, boats = [], sexById = new Map() }) {
+export function buildKbRaceFact(race, venueDay, { grade, officialGrade = null, seriesKind, boats = [], sexById = new Map() }) {
   const date = assertKbRace(race);
   const hasCondition = [race.weather, race.wind_speed, race.wave_height].some((v) => v != null);
   return {
@@ -115,6 +117,7 @@ export function buildKbRaceFact(race, venueDay, { grade, seriesKind, boats = [],
     series_day: orNull(venueDay?.series_day),
     is_final_day: orNull(venueDay?.is_final_day),
     race_grade: orNull(grade),
+    official_grade: orNull(officialGrade),
     series_kind: orNull(seriesKind),
     field_gender: fieldGenderOf(
       boats.map((b) => ({ racer_id: orNull(b.racer_id), absent: b.finish_raw != null && finishMarkFromCode(b.finish_raw)?.finish_mark === "欠" })),
@@ -142,6 +145,7 @@ export function buildKbRaceFact(race, venueDay, { grade, seriesKind, boats = [],
     payout_3fuku: orNull(race.payout_3fuku),
     has_result: race.has_result === true,
     race_status: null,
+    refund_boats: null, // kb_archive に返還艇の列が無い
     racer_ids: racerIdsOf(boats),
     finish_order: finishOrderOf(
       boats.map((b) => ({ boat_number: b.boat_number, rank: b.finish_raw == null ? null : finishMarkFromCode(b.finish_raw)?.finish_rank ?? null })),

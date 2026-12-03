@@ -5,6 +5,8 @@
  *
  * - グレードは 190 と同じ順: 書き手が渡す特別な節の補正 → races.race_grade → race_series.grade → class_code の読み替え
  *   （Lady・Takumi は G3、Rookie・Venus は ippan。ADR-0104 決定4）
+ * - 公式の格（official_grade）は split の補正（officialOverride）→ races.race_grade だけ。race_series・class_code で埋めない（223）
+ * - 返還艇（refund_boats）は race_results.refund_boats の写し（078 と同じ意味。NULL は未判定）
  * - 優勝戦は isCareerFinalStage（190 と同じ）。進入は race_start_timings.entry_course → race_results.actual_course_N
  *   （src/services/racerRaceHistoryRows.js と同じ順）
  * - 条件の出所は行ごと（ADR-0113 決定6）: weather_observed_at が発走の時刻以後なら結果ページの値（'race_result'、
@@ -94,6 +96,7 @@ function resultColumns(result) {
     payout_3fuku: orNull(r.payout_trifecta),
     has_result: Number.isInteger(r.rank1),
     race_status: orNull(r.race_status),
+    refund_boats: orNull(r.refund_boats),
     // 1着から順の艇番（race_results.rank1〜6 のまま。選手ページの履歴の着の位置と同じ出所）
     finish_order: Number.isInteger(r.rank1) ? [r.rank1, r.rank2, r.rank3, r.rank4, r.rank5, r.rank6].map(orNull) : null,
   };
@@ -101,10 +104,11 @@ function resultColumns(result) {
 
 /**
  * @param {{ race: object, result?: object|null, conditions?: object|null, series?: object|null, override?: string|null, overrideKind?: string|null,
- *   entries?: object[], timings?: object[], sexById?: Map<number, number> }} input timings は欠場の判定、sexById は racer_sex（渡さなければ field_gender は null）
+ *   officialOverride?: string|null, entries?: object[], timings?: object[], sexById?: Map<number, number> }} input timings は欠場の判定、sexById は racer_sex（渡さなければ field_gender は null）
  */
 export function buildMainRaceFact({
-  race, result = null, conditions = null, series = null, override = null, overrideKind = null, entries = [], timings = [], sexById = new Map(),
+  race, result = null, conditions = null, series = null, override = null, overrideKind = null, officialOverride = null, entries = [], timings = [],
+  sexById = new Map(),
 }) {
   const date = assertMainRace(race);
   const s = seriesColumns(conditions, series, overrideKind);
@@ -121,6 +125,7 @@ export function buildMainRaceFact({
     series_day: s.series_day,
     is_final_day: s.is_final_day,
     race_grade: mainGradeOf(race, series, override),
+    official_grade: officialOverride ?? race.race_grade ?? null,
     series_kind: s.series_kind,
     field_gender: fieldGenderOf(entries.map((e) => ({ racer_id: orNull(e.racer_id), absent: absentBoats.has(e.boat_number) })), sexById),
     stage_raw: s.stage_raw,
@@ -145,6 +150,7 @@ export function buildMainRaceFact({
     payout_3fuku: r.payout_3fuku,
     has_result: r.has_result,
     race_status: r.race_status,
+    refund_boats: r.refund_boats,
     racer_ids: racerIdsOf(entries),
     finish_order: r.finish_order,
     rule_version: RACE_FACTS_RULE_VERSION,
