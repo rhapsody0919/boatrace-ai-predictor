@@ -37,6 +37,12 @@ export const RACE_FACTS_REFUND_BOATS_SQL = readFileSync(
   "utf8",
 );
 
+/** マイグレーション 223（race_facts に公式の大会の格 official_grade を足す、レーン F）の本文。222 の後に流す */
+export const RACE_FACTS_OFFICIAL_GRADE_SQL = readFileSync(
+  new URL("../../../docs/db-migration/223_race_facts_official_grade.sql", import.meta.url),
+  "utf8",
+);
+
 /** 全てのマイグレーションの [ファイル名, 本文]（名前の順） */
 export function readAllMigrations() {
   return readdirSync(MIGRATION_DIR)
