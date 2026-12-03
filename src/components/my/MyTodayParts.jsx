@@ -5,6 +5,10 @@ import InlineFetchError from "../InlineFetchError";
 import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
 import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
+import VenueGrid from "../race/VenueGrid";
+import { GRADE_CONFIG } from "../../constants/gradeConfig";
+import { buildFavoritesFallback, venuesFromTodayRaces } from "../../pure/favoriteRuns";
+import { trackEvent } from "../../utils/analytics";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
 import { getMorningDigest, getRaces } from "../../services/scheduleQueries";
@@ -143,4 +147,47 @@ export function MyFavoriteRunsPart() {
     <FavoriteRunsSection venuesData={data} nowHHMM={nowHHMM} inMyBoard
       failedView={<InlineFetchError message="お気に入り選手の出走を読み込めませんでした" />} />
   );
+}
+
+/** 今日の SG・G1。☆0の案内（FavoritesFallback）と同じ判定・同じ行の形。無い日は0件の文（spec §2、オーナー 2026-12-02） */
+export function MyGradeRacesTodayPart() {
+  const { t } = useTranslation();
+  const { status, data, retry } = useFetchOnce(loadTodayRaces);
+  const nowHHMM = useNowHHMM(true);
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  const { gradeVenues } = buildFavoritesFallback(venuesFromTodayRaces(data), [], nowHHMM);
+  if (gradeVenues.length === 0) return <Zero text={t("myBoard.zero.gradeRacesToday")} />;
+  return (
+    <ul className="favorite-runs__alt-list">
+      {gradeVenues.map((venue) => (
+        <li key={venue.venueCode} className="favorite-runs__alt">
+          <span className="favorite-runs__alt-label" style={{ backgroundColor: GRADE_CONFIG[venue.grade].color }}>
+            {GRADE_CONFIG[venue.grade].label}
+          </span>
+          <span className="favorite-runs__alt-body">
+            <span className="favorite-runs__alt-venue">{t(`venues.${venue.venueCode}`)}</span>
+            {venue.seriesDay != null && venue.finalStartTime && (
+              <span className="favorite-runs__alt-text">
+                {t("favorites.fallback.gradeLine", { day: venue.seriesDay, time: `${venue.finalStartTime}${t("home.jstNote")}` })}
+              </span>
+            )}
+          </span>
+          <Link to={`/venue/${venue.venueCode}`} className="favorite-runs__link favorite-runs__alt-link"
+            onClick={() => trackEvent("my_part_click", { part_type: "my.gradeRacesToday" })}>
+            {t("favorites.fallback.venuePage")}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 今日の開催。トップの24会場の一覧をそのまま使う（縦に長いので既定の末に置く） */
+export function MyVenuesTodayPart() {
+  const { status, data, retry } = useFetchOnce(loadTodayRaces);
+  const nowHHMM = useNowHHMM(true);
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  return <VenueGrid venuesData={data} getVenueLink={(code) => `/venue/${code}`} nowHHMM={nowHHMM} />;
 }

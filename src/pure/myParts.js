@@ -17,6 +17,8 @@ export const MY_PARTS = Object.freeze({
   "my.favoriteRuns": Object.freeze({ subject: "none", judgement: false }),
   "my.formRanking": Object.freeze({ subject: "none", judgement: false }),
   "my.favoriteVenuesToday": Object.freeze({ subject: "none", judgement: false }),
+  "my.gradeRacesToday": Object.freeze({ subject: "none", judgement: false }),
+  "my.venuesToday": Object.freeze({ subject: "none", judgement: false }),
   "racer.courseStats": Object.freeze({ subject: "racer", judgement: false }),
   "venue.courseFirstRate": Object.freeze({ subject: "venue", judgement: false }),
   "race.pins": Object.freeze({ subject: "races", judgement: false }),

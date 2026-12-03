@@ -5,7 +5,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import {
-  MyFavoriteRunsPart, MyFormRankingPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
+  MyFavoriteRunsPart, MyFormRankingPart, MyGradeRacesTodayPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
+  MyVenuesTodayPart,
 } from "../components/my/MyTodayParts.jsx";
 import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
@@ -38,6 +39,8 @@ const DETAIL_PATH = {
   "my.favoriteRuns": "/",
   "my.formRanking": "/winning-technique?tab=formranking",
   "my.favoriteVenuesToday": "/",
+  "my.gradeRacesToday": "/",
+  "my.venuesToday": "/",
 };
 
 // card の id の「.」は i18next の区切りなので、訳のキーでは「_」にする
@@ -205,6 +208,8 @@ const PART_COMPONENTS = {
   "my.todayInCaution": MyTodayInCautionPart,
   "my.favoriteRuns": MyFavoriteRunsPart,
   "my.formRanking": MyFormRankingPart,
+  "my.gradeRacesToday": MyGradeRacesTodayPart,
+  "my.venuesToday": MyVenuesTodayPart,
 };
 
 /** 部品の中身 */

@@ -4783,7 +4783,8 @@
     "zero": {
       "upcomingDeadline": "今日の締切前のレースは終わった",
       "todayInCaution": "今日の注意度はまだ無い",
-      "formRanking": "今日の勝率の変化はまだ出ていない"
+      "formRanking": "今日の勝率の変化はまだ出ていない",
+      "gradeRacesToday": "今日は SG・G1 の開催がない"
     },
     "bannerHint": "⠿ を長押しして動かす（PC は ⠿ をつかんで動かす）",
     "grip": "{{name}}を動かす",
@@ -4809,7 +4810,9 @@
       "my_favoriteVenuesToday": "お気に入り会場の今日",
       "racer_courseStats": "選手の進入コース別成績（公式）",
       "venue_courseFirstRate": "会場の進入コース別1着率",
-      "race_pins": "気になるレース"
+      "race_pins": "気になるレース",
+      "my_gradeRacesToday": "今日の SG・G1",
+      "my_venuesToday": "今日の開催"
     }
   }
 }
