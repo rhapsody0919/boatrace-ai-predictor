@@ -3197,7 +3197,6 @@
       "championshipCountHeader": "優勝数",
       "firstPlaceRateHeader": "1着率",
       "firstPlaceRunsOf": "{{n}}走中",
-      "firstPlaceIncludesPreReplacement": "入れ替え前​を含む",
       "firstPlaceRateSource": "会場公式​の集計",
       "firstPlaceRateSourceSince": "会場公式​の集計（{{date}}〜）",
       "championshipHistoryHeading": "優勝した日・選手",

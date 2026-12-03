@@ -3206,7 +3206,6 @@
       "championshipCountHeader": "Championships",
       "firstPlaceRateHeader": "1st-place rate",
       "firstPlaceRunsOf": "of {{n}} races",
-      "firstPlaceIncludesPreReplacement": "Incl. pre-replacement",
       "firstPlaceRateSource": "Venue's official totals",
       "firstPlaceRateSourceSince": "Venue's official totals (from {{date}})",
       "championshipHistoryHeading": "Championship wins",
