@@ -62,7 +62,7 @@ function buildStatsByRacer(byRacer) {
 }
 
 /** 1行の欄 */
-function buildRowInfo(row, state, statsByRacer, minRuns) {
+function buildRowInfo(row, state, statsByRacer) {
   if (!state || state.status === "loading") return { ...LOADING_INFO };
   if (state.status === "failed")
     return { loading: false, error: true, stat: null, meet: null };
@@ -74,7 +74,7 @@ function buildRowInfo(row, state, statsByRacer, minRuns) {
   return {
     loading: false,
     error: false,
-    stat: statLineOf(statsByRacer[row.racerId]?.get(row.boat), minRuns),
+    stat: statLineOf(statsByRacer[row.racerId]?.get(row.boat)),
     meet: finishedRuns(getRecentRaces(meet, meet.length)),
   };
 }
@@ -91,10 +91,9 @@ function buildRowInfo(row, state, statsByRacer, minRuns) {
  *
  * @param {Array<{racerId: number, raceId: string, venueCode: number, boat: number}>} rows
  * @param {boolean} visible
- * @param {number} [minRuns] 率を出す走数の下限（statLineOf。トップは30、/my は1）
  * @returns {(row: object) => {loading: boolean, error: boolean, stat: object|null, meet: object[]|null}}
  */
-export function useFavoriteRunStats(rows, visible, minRuns = 30) {
+export function useFavoriteRunStats(rows, visible) {
   const racerIds = useMemo(
     () => [...new Set(rows.map((row) => row.racerId))],
     [rows],
@@ -130,11 +129,11 @@ export function useFavoriteRunStats(rows, visible, minRuns = 30) {
     for (const row of rows) {
       result.set(
         `${row.raceId}|${row.racerId}`,
-        buildRowInfo(row, byRacer[row.racerId], statsByRacer, minRuns),
+        buildRowInfo(row, byRacer[row.racerId], statsByRacer),
       );
     }
     return result;
-  }, [rows, byRacer, statsByRacer, minRuns]);
+  }, [rows, byRacer, statsByRacer]);
 
   return (row) =>
     infoByRow.get(`${row.raceId}|${row.racerId}`) ?? { ...LOADING_INFO };
