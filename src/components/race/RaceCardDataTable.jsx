@@ -16,10 +16,47 @@ import RaceCardPeriodLines from "./RaceCardPeriodLines";
 import { TrendBody } from "./assist/AssistTrendFold";
 import "./RaceCardDataTable.css";
 
+/**
+ * 6艇の平均ST（直近30走）の推移の畳み（V-35、オーナー 2026-12-03 案1「推移の部品を再利用」）。
+ * 基本情報タブ・思考アシストと同じ部品で、押したときだけ6人分の走を取る
+ */
+function St30Trend({ players, raceId }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="rcdt-expand-btn rcdt-st30-btn"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {t("basicInfo.trend.title", { metric: t("basicInfo.metrics.avgSt") })}
+        <span className={`rcdt-chevron ${open ? "rcdt-chevron-open" : ""}`}>
+          ▾
+        </span>
+      </button>
+      {/* 期ごとの線と同じ枠（.rcpl）に入れ、カードの中の図だと分かるようにする（ファン評価 12/03） */}
+      {open && (
+        <section className="rcpl">
+          <TrendBody
+            metric="avgSt"
+            racers={players.map((p) => ({
+              boat: p.number,
+              name: p.name,
+              racerId: p.racerId,
+            }))}
+            raceId={raceId}
+          />
+        </section>
+      )}
+    </>
+  );
+}
+
 function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
-  const [st30Open, setSt30Open] = useState(false);
   // expanded=falseの間はraceIdの代わりにnullを渡し、フックの呼び出し順は
   // 保ったままデータ取得だけを遅延させる（useRaceAnalysisDataはraceId無しなら
   // 内部のuseEffectが何もしないため、フェッチが発生しない）
@@ -67,41 +104,8 @@ function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
         />
       )}
 
-      {/* 開いたときだけ、6艇の平均ST（直近30走）の推移（V-35、オーナー 2026-12-03 案1「推移の部品を再利用」）。
-          基本情報タブ・思考アシストと同じ部品で、押したときだけ6人分の走を取る */}
-      {expanded && (
-        <>
-          <button
-            type="button"
-            className="rcdt-expand-btn rcdt-st30-btn"
-            aria-expanded={st30Open}
-            onClick={() => setSt30Open((v) => !v)}
-          >
-            {t("basicInfo.trend.title", {
-              metric: t("basicInfo.metrics.avgSt"),
-            })}
-            <span
-              className={`rcdt-chevron ${st30Open ? "rcdt-chevron-open" : ""}`}
-            >
-              ▾
-            </span>
-          </button>
-          {/* 期ごとの線と同じ枠（.rcpl）に入れ、カードの中の図だと分かるようにする（ファン評価 12/03） */}
-          {st30Open && (
-            <section className="rcpl">
-              <TrendBody
-                metric="avgSt"
-                racers={sortedPlayers.map((p) => ({
-                  boat: p.number,
-                  name: p.name,
-                  racerId: p.racerId,
-                }))}
-                raceId={raceId}
-              />
-            </section>
-          )}
-        </>
-      )}
+      {/* 開いたときだけ、6艇の平均ST（直近30走）の推移（V-35） */}
+      {expanded && <St30Trend players={sortedPlayers} raceId={raceId} />}
 
       <button
         type="button"
