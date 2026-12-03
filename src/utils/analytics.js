@@ -1,5 +1,8 @@
 import { VISIT_DAYS_KEY, nextVisitDays, favHolder } from "../pure/visitDays.js";
-import { FAVORITES_KEY } from "../pure/favorites.js";
+import { FAVORITES_KEY, parseFavorites } from "../pure/favorites.js";
+import {
+  FIRST_DAY_KEY, RETURN_EFFECT_KEY, firstDayToWrite, startReturnEffect, visitReturnEffect,
+} from "../pure/returnReason.js";
 import { MY_EFFECT_KEY, openMyEffect, addMyEffect, visitMyEffect } from "../pure/myEffect.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
 
@@ -91,6 +94,7 @@ export const trackPageView = (pathWithSearch) => {
   if (lastPageLocation === null) {
     trackVisitDay();
     trackMyEffect("visit");
+    trackReturnEffect("visit");
   }
   lastPageLocation = pageLocation;
 };
@@ -129,6 +133,39 @@ export const trackMyEffect = (kind, { entry, now = new Date() } = {}) => {
           : visitMyEffect(raw, today);
     if (next.state) localStorage.setItem(MY_EFFECT_KEY, JSON.stringify(next.state));
     if (next.event) trackEvent(next.event.name, next.event.params);
+  } catch {
+    // ストレージが使えない環境では送らない
+  }
+};
+
+// 初回の訪問者への案内（src/pure/returnReason.js）。読み込みの最初（main.jsx）に、同意に依らず初めて来た日を端末に書く。
+// 送らない、端末の中だけの印（オーナー 2026-12-03）。トップの訪問の印などが書かれる前に呼ぶ（後だと新規を既存と見誤る）
+export const recordFirstDay = (now = new Date()) => {
+  try {
+    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
+    const value = firstDayToWrite(localStorage.getItem(FIRST_DAY_KEY), keys, getDaysAgoJST(0, now));
+    if (value) localStorage.setItem(FIRST_DAY_KEY, value);
+  } catch {
+    // ストレージが使えない環境では書かない（案内も出さない）
+  }
+};
+
+// 案内の効きの記録。kind: "start"（出す条件を初めて満たした。arm は組）・"visit"（読み込みの最初のページ表示）。
+// visit_day と同じく gtag が無い（Cookie に同意していない）ときは保存も送信もせず、保存できなければ送らない
+export const trackReturnEffect = (kind, { arm, now = new Date() } = {}) => {
+  if (!window.gtag) return;
+  try {
+    const raw = localStorage.getItem(RETURN_EFFECT_KEY);
+    const today = getDaysAgoJST(0, now);
+    const { racers, venues } = parseFavorites(localStorage.getItem(FAVORITES_KEY));
+    const next =
+      kind === "start"
+        ? startReturnEffect(raw, { today, arm })
+        : visitReturnEffect(raw, { today, favoriteCount: racers.length + venues.length });
+    if (!next.state) return;
+    localStorage.setItem(RETURN_EFFECT_KEY, JSON.stringify(next.state));
+    if (kind === "start") window.gtag("set", "user_properties", { return_arm: arm });
+    trackEvent(next.event?.name, next.event?.params);
   } catch {
     // ストレージが使えない環境では送らない
   }
