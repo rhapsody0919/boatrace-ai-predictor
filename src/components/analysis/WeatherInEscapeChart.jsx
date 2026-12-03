@@ -20,6 +20,8 @@ import {
   WIND_BIN_KEYS,
   RANKING_KEYS,
   REFERENCE_MIN_N,
+  RANK_STEP,
+  rankScale,
   formatDiff,
 } from "./weatherInEscapeScale.js";
 import {
@@ -113,13 +115,114 @@ function VenueCard({
   );
 }
 
-function RankingCard({
-  data,
-  rankingKey,
-  setRankingKey,
-  binLabel,
-  venueName,
-}) {
+// 差の棒: 0（会場平均）の点線から、下がる会場は左、上がる会場は右へ灰の棒を伸ばす。差の数字は棒の先の左
+// （上がる会場は軸の左）に書く。色は付けない（会場別の差は97.5%の幅を持たない。ciTone）
+function RankBar({ diff, scale, label }) {
+  const zero = scale.at(0);
+  const tip = scale.at(diff);
+  const left = Math.min(zero, tip);
+  return (
+    <span className="wie-rank-track" role="img" aria-label={label}>
+      <span
+        className={`wie-rank-bar${diff < 0 ? " is-minus" : ""}`}
+        style={{ left: `${left}%`, width: `${Math.abs(tip - zero)}%` }}
+      />
+      <span className="wie-rank-zero" style={{ left: `${zero}%` }} />
+      <span
+        className="wie-rank-diff"
+        style={{ right: `${100 - left}%` }}
+        aria-hidden="true"
+      >
+        {formatDiff(diff)}
+      </span>
+    </span>
+  );
+}
+
+// 目盛り: 10pt ごとの数字と右端、0 の位置に太字の「0」。端の数字は枠の内側へ寄せる。単位 pt は列の見出しに書き、
+// 目盛りと棒の先の差は数字だけ（320px で目盛りの字が重ならず、差が棒の左に収まるように）
+function RankAxis({ scale }) {
+  const ticks = [];
+  for (let v = scale.lo; v <= scale.hi; v += RANK_STEP) {
+    if (v % (2 * RANK_STEP) === 0 || v === scale.hi) ticks.push(v);
+  }
+  return (
+    <span className="wie-rank-axis" aria-hidden="true">
+      {ticks.map((v) => {
+        const at = scale.at(v);
+        const edge = at === 0 ? " is-start" : at === 100 ? " is-end" : "";
+        return (
+          <span
+            key={v}
+            className={`wie-rank-tick${v === 0 ? " is-zero" : ""}${edge}`}
+            style={{ left: `${at}%` }}
+          >
+            {v === 0 ? "0" : formatDiff(v).replace(".0", "")}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+// ランキングの表: 順位・会場・差の棒・1着率と件数（行と2列目の会場名は e2e と verify-sns-rank-data が読む）
+function RankTable({ ranking, scale, venueName }) {
+  const { t } = useTranslation();
+  return (
+    <div className="wie-table-wrap">
+      <table
+        className="wie-table wie-rank-table"
+        data-testid="wie-ranking"
+        style={{ "--wie-rank-steps": (scale.hi - scale.lo) / RANK_STEP }}
+      >
+        <thead>
+          <tr>
+            <th scope="col">{t("analysis.rankHeader")}</th>
+            <th scope="col">{t("analysis.venueHeader")}</th>
+            <th scope="col" className="wie-rank-head">
+              {t("weatherInEscape.diffHeader")}
+              <RankAxis scale={scale} />
+            </th>
+            <th scope="col">
+              {t("weatherInEscape.rateHeader")}
+              <small>{t("weatherInEscape.countHeader")}</small>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {ranking.map((v, i) => (
+            <tr key={v.code}>
+              <td>{i + 1}</td>
+              <td>{venueName(v.code)}</td>
+              <td className="wie-rank-cell">
+                <RankBar
+                  diff={v.diff}
+                  scale={scale}
+                  label={t("weatherInEscape.barAria", {
+                    label: venueName(v.code),
+                    rate: v.rate.toFixed(1),
+                    diff: formatDiff(v.diff),
+                  })}
+                />
+              </td>
+              <td className="wie-rank-value">
+                <strong>{v.rate.toFixed(1)}%</strong>
+                <small>
+                  {t("weatherInEscape.raceCount", {
+                    count: v.n,
+                    countText: v.n.toLocaleString(),
+                  })}
+                </small>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function RankingCard({ data, rankingKey, setRankingKey, binLabel, venueName }) {
   const { t } = useTranslation();
   const ranking = Object.entries(data.venues)
     .map(([code, v]) => ({ code, ...(v.bins[rankingKey] ?? { n: 0 }) }))
@@ -128,6 +231,15 @@ function RankingCard({
   const excluded = Object.entries(data.venues)
     .filter(([, v]) => (v.bins[rankingKey]?.n ?? 0) < SHOW_MIN_N)
     .map(([code]) => venueName(code));
+  // 物差しは切り替えの両方の会場（1,000件以上）から決める（切り替えても棒の長さを見比べられるように）
+  const scale = rankScale(
+    RANKING_KEYS.flatMap((key) =>
+      Object.values(data.venues)
+        .map((v) => v.bins[key])
+        .filter((b) => b && b.n >= SHOW_MIN_N)
+        .map((b) => b.diff),
+    ),
+  );
 
   return (
     <section className="wie-card">
@@ -149,34 +261,7 @@ function RankingCard({
           </button>
         ))}
       </div>
-      <div className="wie-table-wrap">
-        <table className="wie-table" data-testid="wie-ranking">
-          <thead>
-            <tr>
-              <th scope="col">{t("analysis.rankHeader")}</th>
-              <th scope="col">{t("analysis.venueHeader")}</th>
-              <th scope="col">{t("weatherInEscape.diffHeader")}</th>
-              <th scope="col">{t("weatherInEscape.rateHeader")}</th>
-              <th scope="col">{t("weatherInEscape.countHeader")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ranking.map((v, i) => (
-              <tr key={v.code}>
-                <td>{i + 1}</td>
-                <td>{venueName(v.code)}</td>
-                <td>
-                  {t("weatherInEscape.diffPt", {
-                    diff: formatDiff(v.diff),
-                  })}
-                </td>
-                <td>{v.rate.toFixed(1)}%</td>
-                <td>{v.n.toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <RankTable ranking={ranking} scale={scale} venueName={venueName} />
       {excluded.length > 0 && (
         <p className="wie-note">
           {t("weatherInEscape.rankingExcluded", {

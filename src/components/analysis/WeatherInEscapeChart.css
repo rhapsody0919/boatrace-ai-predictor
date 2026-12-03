@@ -308,3 +308,100 @@
   color: var(--text-secondary);
   line-height: 1.7;
 }
+
+/* 強風のランキングの差の棒（2026-12-03）。棒は灰の1色、0（会場平均）は点線、5ptごとに薄い縦線（RateBars の diverge に合わせる） */
+.wie-rank-table th small,
+.wie-rank-value small {
+  display: block;
+  font-size: var(--font-size-2xs);
+  font-weight: normal;
+  color: var(--text-secondary);
+}
+
+.wie-rank-table .wie-rank-head,
+.wie-rank-table .wie-rank-cell {
+  width: 100%;
+  min-width: 6.5rem;
+  text-align: center;
+}
+
+.wie-rank-value strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.wie-rank-track,
+.wie-rank-axis {
+  position: relative;
+  display: block;
+}
+
+.wie-rank-track {
+  height: 1.5rem;
+  background: repeating-linear-gradient(
+    to right,
+    var(--border-hairline) 0 1px,
+    transparent 1px calc(100% / var(--wie-rank-steps))
+  );
+}
+
+.wie-rank-bar {
+  position: absolute;
+  top: 50%;
+  height: 14px;
+  transform: translateY(-50%);
+  background: var(--text-secondary);
+  border-radius: 0 3px 3px 0;
+}
+
+.wie-rank-bar.is-minus {
+  border-radius: 3px 0 0 3px;
+}
+
+.wie-rank-zero {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--text-primary);
+}
+
+.wie-rank-diff {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-right: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+}
+
+.wie-rank-axis {
+  height: 1rem;
+  margin-top: 2px;
+  font-weight: normal;
+}
+
+.wie-rank-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.wie-rank-tick.is-start {
+  transform: none;
+}
+
+.wie-rank-tick.is-end {
+  transform: translateX(-100%);
+}
+
+.wie-rank-tick.is-zero {
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.wie-rank-table th,
+.wie-rank-table td {
+  padding-left: 2px;
+  padding-right: 2px;
+  line-height: 1.25;
+  vertical-align: middle;
+}
