@@ -32,7 +32,21 @@ const formatDiff = (d) =>
 // 区間の無い値（会場別・ランキング）は色を付けない
 const ciTone = (ci) => (!ci ? "" : ci[1] < 0 ? "is-down" : ci[0] > 0 ? "is-up" : "");
 
+// 強風のランキングの差の棒（2026-12-03 オーナー: 差の数字の列は直感的に分かりにくい）。0（会場平均）を軸に、
+// 下がる会場は左、上がる会場は右へ伸ばす。目盛りは5pt刻みで、追い風・強と向かい風・強の両方の値から1つに決め、
+// 切り替えても棒の長さを見比べられるようにする。左は最大の下がり幅が6割に収まる幅（棒の先の左に差の数字を書く余白）
+const RANK_STEP = 5;
+const rankScale = (diffs) => {
+  const down = Math.max(0, ...diffs.map((d) => -d));
+  const up = Math.max(0, ...diffs);
+  const lo = -Math.max(RANK_STEP, Math.ceil(down / 0.6 / RANK_STEP) * RANK_STEP);
+  const hi = Math.max(RANK_STEP, Math.ceil(up / RANK_STEP) * RANK_STEP);
+  return { lo, hi, at: (d) => ((d - lo) / (hi - lo)) * 100 };
+};
+
 export {
+  RANK_STEP,
+  rankScale,
   WIND_BIN_KEYS,
   RANKING_KEYS,
   TECHNIQUES,

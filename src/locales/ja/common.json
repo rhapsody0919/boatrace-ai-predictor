@@ -4476,7 +4476,7 @@
     "tooFew": "件数が少ないため表示しません",
     "rankingTitle": "強風のときの会場別の変化",
     "rankingLead": "下がり方の大きい順。1,000件以上の会場だけ",
-    "diffHeader": "会場平均との差",
+    "diffHeader": "会場平均との差（pt）",
     "rateHeader": "1着率",
     "countHeader": "件数",
     "rankingExcluded": "1,000件未満のため除外: {{venues}}",
