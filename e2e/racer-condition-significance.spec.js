@@ -110,8 +110,8 @@ test("条件別の成績: 30走未満の行は件数だけ、矢印は差が大�
   await expect(row("雨・雪・台風").locator("td").nth(2)).toHaveText("20走中1着8回");
   await expect(row("雨・雪・台風").locator(".racer-cond-diff")).toHaveCount(0);
   // 大きい差: 晴は全体（35.0%）より低い、曇りは高い。1着率に矢印
-  await expect(row("晴").locator("td").nth(2).locator(".racer-cond-diff")).toHaveText(/^−\d+\.\dpt$/);
-  await expect(row("曇り").locator("td").nth(2).locator(".racer-cond-diff")).toHaveText(/^\+\d+\.\dpt$/);
+  await expect(row("晴").locator("td").nth(2).locator(".racer-cond-diff")).toHaveText(/^全体比 −\d+\.\dpt$/);
+  await expect(row("曇り").locator("td").nth(2).locator(".racer-cond-diff")).toHaveText(/^全体比 \+\d+\.\dpt$/);
   // 風5m以上と未満は 35.0% で同じ（差なし）: 率は出るが矢印も色も無い
   for (const label of ["風5m以上", "風5m未満"]) {
     await expect(row(label).locator("td")).toHaveCount(5);
