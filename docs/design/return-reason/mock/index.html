@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>初回の訪問者に次に来る理由を渡す案内のモック</title>
+<style>
+/* 色はサイトの design-tokens.css の意味トークンの値を写す。
+   ?theme=dark でダーク、?variant=meet（今節の続き）/ racers（6選手を☆）、?state=on で押した後 */
+:root {
+  --surface-page: #f7f3ea; --surface-card: #fbf9f3; --border-hairline: #ddd4bf;
+  --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #64748b;
+  --brand-accent-primary: #6b500f; --star-on: #b8901c;
+  --link-text: #0a6dbc; --grade-g1: #dc2626;
+  --boat1-bg:#fff;--boat1-fg:#000;--boat2-bg:#000;--boat2-fg:#fff;--boat3-bg:#c62828;--boat3-fg:#fff;
+  --boat4-bg:#1565c0;--boat4-fg:#fff;--boat5-bg:#fdd835;--boat5-fg:#000;--boat6-bg:#2e7d32;--boat6-fg:#fff;
+}
+html.dark {
+  color-scheme: dark;
+  --surface-page: #0d1b2e; --surface-card: #142842; --border-hairline: #24344d;
+  --text-primary: #f8fafc; --text-secondary: #cbd5e1; --text-muted: #94a3b8;
+  --brand-accent-primary: #c9a227; --star-on: #e8d089; --link-text: #60a5fa;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-page); color: var(--text-primary);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.55; font-size: 15px; }
+.site-header { height: 52px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--border-hairline); background: var(--surface-card); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 8px 16px 40px; }
+.dim { opacity: 0.5; }
+.crumb { font-size: 12px; color: var(--text-muted); margin: 6px 0; }
+.kicker { margin: 4px 0 0; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.grade { background: var(--grade-g1); color: #fff; font-weight: 700; padding: 0 6px; border-radius: 4px; font-size: 12px; }
+h1 { font-size: 20px; margin: 2px 0; line-height: 1.4; }
+.chip { font-size: 12px; font-weight: 600; border: 1px solid var(--border-hairline); border-radius: 999px; padding: 1px 8px; vertical-align: middle; color: var(--text-secondary); }
+.deadline { font-size: 13px; color: var(--text-secondary); font-weight: 400; }
+.rband { display: flex; gap: 4px; overflow: hidden; margin: 8px 0; }
+.rband span { flex: 0 0 auto; min-width: 40px; text-align: center; font-size: 12px; border: 1px solid var(--border-hairline); border-radius: 6px; padding: 4px 0; background: var(--surface-card); }
+.rband span.on { border-color: var(--brand-accent-primary); font-weight: 700; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-hairline); margin: 8px 0 10px; font-size: 13px; overflow: hidden; }
+.tabs span { padding: 8px 10px; white-space: nowrap; }
+.tabs span.on { border-bottom: 2px solid var(--brand-accent-primary); font-weight: 700; }
+.b { display: inline-block; width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 4px; font-size: 12px; font-weight: 700; border: 1px solid var(--border-hairline); }
+.b1{background:var(--boat1-bg);color:var(--boat1-fg)}.b2{background:var(--boat2-bg);color:var(--boat2-fg)}.b3{background:var(--boat3-bg);color:var(--boat3-fg)}
+.b4{background:var(--boat4-bg);color:var(--boat4-fg)}.b5{background:var(--boat5-bg);color:var(--boat5-fg)}.b6{background:var(--boat6-bg);color:var(--boat6-fg)}
+.table { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 10px; }
+.table .row { display: grid; grid-template-columns: 28px 1fr 60px 60px 60px; gap: 6px; align-items: center; padding: 8px 10px; border-top: 1px solid var(--border-hairline); font-size: 13px; }
+.table .row:first-child { border-top: 0; }
+.table .name { display: flex; gap: 4px; align-items: center; }
+.table .star { color: var(--text-muted); }
+.table .bar { height: 8px; border-radius: 4px; background: var(--border-hairline); }
+.label { font-size: 12px; color: var(--text-muted); margin: 0 0 6px; }
+
+/* ===== 新しく足す1枚（ここだけが変更）。出走表の直下・流れの中 ===== */
+.rr { margin: 12px 0; background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 10px; padding: 12px 48px 12px 14px; position: relative; }
+.rr__lead { margin: 0; font-size: 15px; font-weight: 700; }
+.rr__lead em { font-style: normal; color: var(--brand-accent-primary); }
+.rr__note { margin: 2px 0 10px; font-size: 13px; color: var(--text-secondary); }
+.rr__close { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: none; color: var(--text-muted); font-size: 18px; }
+.rr__done { margin: 8px 0 0; font-size: 13px; color: var(--text-primary); }
+.rr__done b { color: var(--brand-accent-primary); }
+.rr__done a, .rr__link { color: var(--link-text); text-decoration: none; }
+.btn { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-hairline); background: var(--surface-page); color: var(--text-primary); font-size: 14px; font-weight: 700; }
+.btn .ico { font-size: 18px; color: var(--text-muted); }
+.btn.on .ico { color: var(--star-on); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.rr__link { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; }
+/* 6選手 */
+.six { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.six .btn { padding: 0 6px; border-radius: 8px; font-size: 13px; font-weight: 600; gap: 4px; white-space: nowrap; justify-content: space-between; }
+@media (min-width: 768px) {
+  .six { grid-template-columns: repeat(6, 1fr); }
+  .rr { max-width: 760px; }
+}
+.below { margin-top: 12px; }
+.card { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 10px; height: 64px; margin-bottom: 8px; }
+.toast { position: fixed; left: 50%; bottom: 112px; transform: translateX(-50%); background: #1e3a5f; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 13px; width: min(343px, 90vw); }
+</style>
+</head>
+<body>
+<header class="site-header">龍神レーダー</header>
+<main class="container">
+  <div class="dim">
+    <div class="crumb">トップ › 住之江 › 8R</div>
+    <p class="kicker"><span class="grade">G1</span><span>（節のタイトル）</span></p>
+    <h1>🚤 住之江 8R <span class="chip">予選</span> <span class="chip">3日目</span> <span class="deadline">締切 15:42</span></h1>
+    <div class="rband"><span>5R</span><span>6R</span><span>7R</span><span class="on">8R</span><span>9R</span><span>10R</span><span>11R</span><span>12R</span></div>
+    <div class="tabs"><span class="on">データ出走表</span><span>龍神ソナー</span><span>直前情報</span><span>今節</span><span>結果</span></div>
+    <div class="table">
+      <div class="row"><span class="b b1">1</span><span class="name">選手A <span class="star">☆</span></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      <div class="row"><span class="b b2">2</span><span class="name">選手B <span class="star">☆</span></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      <div class="row"><span class="b b3">3</span><span class="name">選手C <span class="star">☆</span></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      <div class="row"><span class="b b4">4</span><span class="name">選手D <span class="star">☆</span></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      <div class="row"><span class="b b5">5</span><span class="name">選手E <span class="star">☆</span></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+      <div class="row"><span class="b b6">6</span><span class="name">選手F <span class="star">☆</span></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+    </div>
+  </div>
+
+  <!-- 推す案: 今節の続き -->
+  <section class="rr" id="v-meet" aria-label="今節の続き">
+    <p class="rr__lead">住之江の今節は <em>12/5（土）の優勝戦まで、あと3日</em></p>
+    <p class="rr__note" id="meet-note">☆を押すと、トップに住之江の次のレースと締切が出る（この端末に保存）</p>
+    <div class="actions">
+      <button class="btn" type="button" id="meet-btn"><span class="ico">☆</span><span id="meet-text">住之江をお気に入りに追加</span></button>
+      <a class="rr__link" href="#">今節の成績（今節タブ）→</a>
+    </div>
+    <p class="rr__done" id="meet-done" hidden><b>★ お気に入りに追加した。</b>トップの「お気に入りの会場」に次のレースと締切が出る。<a href="#">トップを見る →</a></p>
+    <button class="rr__close" type="button" aria-label="この案内を閉じる">×</button>
+  </section>
+
+  <!-- 別案: 6選手を☆ -->
+  <section class="rr" id="v-racers" aria-label="選手をお気に入りに" hidden>
+    <p class="rr__lead">気になる選手を☆にする</p>
+    <p class="rr__note" id="racers-note">☆を押すと、出走する日はトップの「お気に入り選手の出走」に締切の順で並ぶ（表の名前の横の☆と同じ。この端末に保存）</p>
+    <div class="six">
+      <button class="btn" type="button"><span class="b b1">1</span>選手A<span class="ico">☆</span></button>
+      <button class="btn" type="button" id="r2"><span class="b b2">2</span>選手B<span class="ico">☆</span></button>
+      <button class="btn" type="button"><span class="b b3">3</span>選手C<span class="ico">☆</span></button>
+      <button class="btn" type="button" id="r4"><span class="b b4">4</span>選手D<span class="ico">☆</span></button>
+      <button class="btn" type="button"><span class="b b5">5</span>選手E<span class="ico">☆</span></button>
+      <button class="btn" type="button"><span class="b b6">6</span>選手F<span class="ico">☆</span></button>
+    </div>
+    <p class="rr__done" id="racers-done" hidden><b>★ 2人をお気に入りに追加した。</b>出走する日はトップに締切の順で並ぶ。<a href="#">トップを見る →</a></p>
+    <button class="rr__close" type="button" aria-label="この案内を閉じる">×</button>
+  </section>
+
+  <div class="below dim">
+    <p class="label">ここから下は今の画面のまま（共有・会場ガイド）</p>
+    <div class="card"></div>
+  </div>
+</main>
+<script>
+const q = new URLSearchParams(location.search);
+if (q.get("theme") === "dark") document.documentElement.classList.add("dark");
+const variant = q.get("variant") || "meet";
+document.getElementById("v-meet").hidden = variant !== "meet";
+document.getElementById("v-racers").hidden = variant !== "racers";
+if (q.get("state") === "on") {
+  if (variant === "meet") {
+    const b = document.getElementById("meet-btn");
+    b.classList.add("on"); b.querySelector(".ico").textContent = "★";
+    document.getElementById("meet-text").textContent = "お気に入りに登録中";
+    document.getElementById("meet-note").hidden = true;
+    document.getElementById("meet-done").hidden = false;
+  } else {
+    for (const id of ["r2", "r4"]) {
+      const b = document.getElementById(id);
+      b.classList.add("on"); b.querySelector(".ico").textContent = "★";
+    }
+    document.getElementById("racers-note").hidden = true;
+    document.getElementById("racers-done").hidden = false;
+  }
+}
+</script>
+</body>
+</html>
