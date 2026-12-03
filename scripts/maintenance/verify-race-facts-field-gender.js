@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { RACE_FACT_COLUMNS, buildKbRaceFact, fieldGenderOf } from "../lib/raceFactsKb.js";
 import { buildMainRaceFact } from "../lib/raceFactsMain.js";
-import { RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL, RACE_FACTS_FIELD_GENDER_SQL } from "./verifyData/race-facts-migration-files.js";
+import { RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL, RACE_FACTS_FIELD_GENDER_SQL, RACE_FACTS_REFUND_BOATS_SQL } from "./verifyData/race-facts-migration-files.js";
 
 // 登番 1〜6 は女子、11〜16 は男子、99 は racer_sex に無い
 const SEX = new Map([1, 2, 3, 4, 5, 6].map((id) => [id, 2]).concat([11, 12, 13, 14, 15, 16].map((id) => [id, 1])));
@@ -64,7 +64,7 @@ test("main: 着欄か成績コードの欠場を除き、結果の前は全艇",
 const db = new PGlite();
 before(async () => {
   await db.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;");
-  await db.exec(`BEGIN;${RACE_FACTS_MIGRATION_SQL}${RACE_FACTS_SAME_RACE_SQL}${RACE_FACTS_FIELD_GENDER_SQL}COMMIT;`);
+  await db.exec(`BEGIN;${RACE_FACTS_MIGRATION_SQL}${RACE_FACTS_SAME_RACE_SQL}${RACE_FACTS_FIELD_GENDER_SQL}${RACE_FACTS_REFUND_BOATS_SQL}COMMIT;`);
 });
 
 const insert = (row) =>
