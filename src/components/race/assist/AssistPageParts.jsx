@@ -8,6 +8,7 @@ import RoughCard from "./RoughCard";
 import { TermButton } from "./SheetButtons";
 import { GAP_TERM_LEAD } from "../../../data/glossaryWinRateGap";
 import RaceLaneBoard from "./RaceLaneBoard";
+import AssistTrendFold from "./AssistTrendFold";
 import BetTypeTabs from "./BetTypeTabs";
 import { FlowConclusion } from "./LensSummary";
 import BoatDeepDive from "./BoatDeepDive";
@@ -151,6 +152,10 @@ export function AssistFigColumn({
               : null
           }
         />
+      )}
+      {/* 6艇比較・展開のレーンの値の推移（R-189・R-172）。基本情報タブと同じ図を畳みの中に */}
+      {!cancelled && (
+        <AssistTrendFold state={state} racers={racers} raceId={raceId} />
       )}
       {/* 機力の差が今日だけか今節ずっとかを確かめる導線（BOA-885）。深掘り中の艇、無ければ1号艇 */}
       {state.lens === "power" && (
