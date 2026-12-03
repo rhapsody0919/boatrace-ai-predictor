@@ -142,7 +142,8 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     ).toBeGreaterThanOrEqual(0);
     await rows.nth(target).click();
     await expect(page.locator(".back-to-ranking-btn")).toBeVisible();
-    await expect(page.locator(".recharts-wrapper")).toBeVisible({
+    // 推移は1走ごとに展示ST と本番ST を結ぶ図（T-24、StRunsDumbbell）。ズレの日平均の recharts の線から替えた
+    await expect(page.locator(".strd-svg")).toBeVisible({
       timeout: 10000,
     });
   });
