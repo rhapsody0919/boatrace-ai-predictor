@@ -14,7 +14,7 @@ import { isPastRace, withCache } from "./core.js";
 import { beforeKey, getMotorGenerationStart } from "./motorQueries.js";
 import {
   fetchPretestByRacer,
-  getMotorPowerIndex,
+  getMotorPowerIndexes,
   getRaceMotorFreshness,
 } from "./motorQueries2.js";
 
@@ -203,17 +203,13 @@ export function getRaceMotorBreakdown(raceId, venueCode = null, days = 90) {
 
         const [powerIndexes, venueMotorStatsList, pretestByRacer] =
           await Promise.all([
-            Promise.all(
-              // このレースの直前まで（BOA-557）。終了後に開いてもそのレース自身の
-              // 結果を含めず、翌日に開いたときと数字をそろえる
-              rows.map((row) =>
-                getMotorPowerIndex(
-                  venueCode,
-                  row.motor_number,
-                  days,
-                  raceId,
-                ),
-              ),
+            // このレースの直前まで（BOA-557）。終了後に開いてもそのレース自身の
+            // 結果を含めず、翌日に開いたときと数字をそろえる。6機を RPC 1本で読む（段3）
+            getMotorPowerIndexes(
+              venueCode,
+              rows.map((row) => row.motor_number),
+              days,
+              raceId,
             ),
             Promise.all(
               rows.map((row) =>
