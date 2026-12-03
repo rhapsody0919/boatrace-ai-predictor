@@ -276,6 +276,7 @@
   border-top: 1px solid var(--border-hairline);
   color: var(--text-primary);
   font-size: 13px;
+  text-decoration: none; /* 行全体が1つのリンク。中の文字ごとに下線を引かない */
 }
 
 .my-pins__state {
