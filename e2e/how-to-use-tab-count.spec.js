@@ -5,9 +5,9 @@ import { test, expect } from "./fixtures.js";
 // タブの名前は IN_CAUTION_PUBLIC=true の公開後の物（AI予想→イン崩れ、#3622）
 const TABS = [
   "基本情報",
-  "今節",
   "枠別情報",
   "モーター",
+  "今節",
   "龍神ソナー",
   "イン崩れ",
   "直前情報",

@@ -63,9 +63,9 @@ test.describe("静的ガイドがレース詳細のタブ構成に追随して�
   // 正本は PredictionPanelTabs.jsx の buildMainTabs（粒度順。結果は isFinished のときだけ）。BOA-822 の公開（2026-11-27）で「AI予想」は「イン崩れ」になり、龍神ソナーも数える
   const TABS = [
     "基本情報",
-    "今節",
     "枠別情報",
     "モーター",
+    "今節",
     "龍神ソナー",
     "イン崩れ",
     "直前情報",
