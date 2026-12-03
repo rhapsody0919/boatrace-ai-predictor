@@ -65,7 +65,7 @@ refund_boats に CHECK 制約は付けない。race_results 側にも無く、�
 当てる時刻: race_facts_main の起動（`*/30`）の合間で、kb の CLI が止まっている間（215 と同じ）。
 
 ## 書き手の変更（適用の後、3段の PR。#3935 → #3936 と同じ型）
-1. **マイグレーションの PR**（人）: M1 の SQL と、`scripts/maintenance/verifyData/race-facts-migration-files.js` にその SQL の export を足す。
+1. **マイグレーションの PR**（人）: M1 の SQL と、`scripts/maintenance/verifyData/race-facts-migration-files.js` にその SQL の export を足す。窓口の分け方（2026-12-03）: 返還艇は 222（#4174）、公式の格（official_grade と2つの COMMENT）は 223 の別の PR にし、同じ回の db-apply で 222 → 223 の順に当てる。書き手の版の上げは2本の後に1回
 2. **verify の準備の PR**: PGlite で `RACE_FACT_COLUMNS` を INSERT する verify 5本に、新しい SQL を流す行を足す。
    - 5本: verify-race-facts-main-rows・kb-rows・wind-sector-rows・field-gender・course-baseline-facts
    - 列を足す前に流しておかないと、書き手の PR で PGlite が列を知らずに落ちる
