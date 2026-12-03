@@ -442,12 +442,18 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       await page.goto(`/race/${DATE}-09-01?tab=aiPrediction`);
       const tabs = page.locator(".race-tabs-btn");
       await expect(tabs.first()).toBeVisible({ timeout: 20000 });
-      // 主の名前（1行目）で比べる。龍神ソナーは2行目に「類似レース」が付く（導線の直し 2026-12）
-      expect((await tabs.allInnerTexts()).slice(0, 3).map((text) => text.split("\n")[0].trim())).toEqual([
+      // 主の名前（1行目）で比べる。龍神ソナーは2行目に「類似レース」が付く（導線の直し 2026-12）。
+      // 並べ替え（1日の流れの順、2026-12）で3つの間に今節・枠別情報・モーターが入ったので、3つの前後だけを見る
+      const order = ["基本情報", "龍神ソナー", "イン崩れ"];
+      const names = (await tabs.allInnerTexts()).map((text) => text.split("\n")[0].trim());
+      expect(names.filter((name) => order.includes(name))).toEqual([
         "基本情報",
         "龍神ソナー",
         "イン崩れ",
       ]);
+      // 前の slice(0, 3) が見ていた「基本情報が先頭」「龍神ソナーのすぐ後がイン崩れ」は、今の並びでも保つ
+      expect(names[0]).toBe("基本情報");
+      expect(names.indexOf("イン崩れ")).toBe(names.indexOf("龍神ソナー") + 1);
       await expect(
         page.locator(".race-tabs-btn", { hasText: /^イン崩れ$/ }),
       ).toHaveAttribute("aria-selected", "true");
