@@ -241,9 +241,13 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(page.locator(".rmt-trend-row")).toHaveCount(6);
     // 横軸は日付（BOA-538）。範囲は「ここに出ている走」の範囲で、節の全日程ではない
     // （表示中レースの直前までしか持たない）。以前は「走った順」と断っていた
-    await expect(page.locator(".rmt-trend-range")).toHaveText(
-      /^横軸は日付（\d+\/\d+〜\d+\/\d+）。1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。右端の札の数字は各艇の前走の値です。$/,
+    // 期間は「?」の頭へ、読み方は「?」の中へ（plan.md §14、オーナー 2026-12-03）
+    await expect(page.locator(".rmt-trend-range")).toHaveText(/^横軸は日付\?$/);
+    await page.locator(".rmt-trend-range .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toHaveText(
+      /^集計期間: 今節の\d+\/\d+〜\d+\/\d+（このレースの前まで）\s*1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。右端の札の数字は各艇の前走の値です。$/,
     );
+    await page.keyboard.press("Escape");
     // 行を押すと下の詳細が変わることを、グラフ側にも書く（表側にだけあった）
     await expect(page.locator(".rmt-hint").last()).toContainText(
       "下の詳細がその選手に変わります",

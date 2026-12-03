@@ -89,7 +89,11 @@ test("選手ページ: STの推移・展示タイムの推移の見出しと横�
     });
   const st = chartOf("STの推移");
   await expect(st).toBeVisible({ timeout: 30000 });
-  await expect(st.locator("h3")).toContainText("2025年12月以降");
+  // 期間は見出しでなく「?」の頭に出す（plan.md §14、オーナー 2026-12-03）
+  await expect(st.locator("h3")).not.toContainText("2025年12月以降");
+  await st.locator(".term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText("集計期間: 2025年12月以降");
+  await page.keyboard.press("Escape");
   // 横軸の日付の目盛り（共通の推移の図、P-31・P-32。"25/12/27" 形式）のうち最初のもの。目盛りは
   // 最初・1/3・2/3・最後の走に付く
   const firstTick = (chart) =>
@@ -120,11 +124,13 @@ test("選手ページ: STの推移・展示タイムの推移の見出しと横�
     const year = `20${(await firstTick(chart)).slice(0, 2)}`;
     return `${year}-${m[1].padStart(2, "0")}`;
   };
-  // 見出しの「2025年12月以降」から年月を読む
+  // 「?」の頭の「集計期間: 2025年12月以降」から年月を読む
   const headingYm = async (chart) => {
-    const m = (await chart.locator("h3").textContent()).match(
-      /(\d{4})年(\d{1,2})月以降/,
+    await chart.locator(".term-hint__button").click();
+    const m = (await page.locator(".term-hint__popover").textContent()).match(
+      /集計期間: (\d{4})年(\d{1,2})月以降/,
     );
+    await page.keyboard.press("Escape");
     expect(m).not.toBeNull();
     return `${m[1]}-${m[2].padStart(2, "0")}`;
   };
@@ -139,6 +145,9 @@ test("選手ページ: STの推移・展示タイムの推移の見出しと横�
   };
   await expectAxisMatchesHeading(st);
   const ex = chartOf("展示タイムの推移");
-  await expect(ex.locator("h3")).toContainText("2025年12月以降");
+  await expect(ex.locator("h3")).not.toContainText("2025年12月以降");
+  await ex.locator(".term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText("集計期間: 2025年12月以降");
+  await page.keyboard.press("Escape");
   await expectAxisMatchesHeading(ex);
 });

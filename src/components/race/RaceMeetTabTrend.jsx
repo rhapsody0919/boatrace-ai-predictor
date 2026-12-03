@@ -10,6 +10,7 @@ import { lastStartTiming } from "../../pure/basicInfoStats.js";
 import { trendScaleOf } from "../../pure/trendMetricScale.js";
 import { dayTicksOf, pointOf } from "./meetTrendPoints";
 import TrendChart from "./basic-info/TrendChart";
+import TermHintButton from "./TermHintButton";
 import "./basic-info/TrendChart.css";
 
 function TrendDayChart({ m }) {
@@ -140,10 +141,17 @@ function TrendRange({ m }) {
   if (!trendRange) return null;
   return (
     <p className="rmt-trend-range">
-      {/* 1日だけの節で「9/20〜9/20」と書かない（BOA-538 ファン評価） */}
-      {trendRange.from === trendRange.to
-        ? t("meetTab.trendChartRangeOneDay", { day: trendRange.from })
-        : t("meetTab.trendChartRange", trendRange)}
+      {t("meetTab.trendAxisLabel")}
+      {/* 期間は「?」の頭へ、読み方は「?」の中へ（plan.md §14、オーナー 2026-12-03）。
+          1日だけの節で「9/20〜9/20」と書かない（BOA-538 ファン評価） */}
+      <TermHintButton
+        termKey="meetTrendAxis"
+        period={
+          trendRange.from === trendRange.to
+            ? t("meetTab.trendPeriodOneDay", { day: trendRange.from })
+            : t("meetTab.trendPeriod", trendRange)
+        }
+      />
       {/* 目盛りから抜けている日の理由（BOA-636）。横軸の範囲の中だけ。
           段落の他の文（2xs）に埋もれないよう、この1文だけ一段大きくする
           （ファン評価3周目、予選確定の一文と同じ大きさ） */}

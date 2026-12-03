@@ -15,15 +15,17 @@ import { NARROW_CHART_RUNS, raceTick } from "./racerPerformanceView";
 
 // 選手ページの成績・調子（RacerPerformanceStats）の展示タイム・ST の推移とレース一覧（常時表示、ADR-0063）
 
-// 見出しの期間。データの最初の走の年月から作り、始まりの日は直書きしない（過去の走を足すと前へ伸びる）。
-// スマホ幅は図を直近 N 走に絞るので、見出しもそう書く（図の中身と食い違わない。visual-designer 11/27）
+// 「?」の頭の「集計期間」。データの最初の走の年月から作り、始まりの日は直書きしない（過去の走を足すと前へ伸びる）。
+// スマホ幅は図だけ直近 N 走に絞るので、そのことも書く（点線の平均は全走。母数を取り違えない。visual-designer 11/27）
 const sinceOf = (rows, isNarrow) => {
-  if (isNarrow && rows.length > NARROW_CHART_RUNS)
-    return `直近${NARROW_CHART_RUNS}走`;
   const d = rows[0]?.run?.date;
-  return d
+  const since = d
     ? `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月以降・最大過去2年`
     : "";
+  // 図は直近 N 走だけだが、点線の平均は全走の値（札に「全N走」）。範囲を取り違えないよう両方書く
+  return isNarrow && rows.length > NARROW_CHART_RUNS
+    ? `${since}（図は直近${NARROW_CHART_RUNS}走だけ。点線の平均は全走）`
+    : since;
 };
 
 // 期間の平均の横線（点線）の札。カードと同じ桁（ST は3桁・展示は2桁）と母数（全N走）。絞り込みのときはその名前も
@@ -63,7 +65,7 @@ export function ExhibitionChart({ view, vcActive, vcLabel }) {
   return (
     <div className="racer-stat-chart">
       <h3>
-        展示タイムの推移（{hasVcData ? sinceOf(runs, isNarrow) : "過去90日"}）
+        展示タイムの推移
         <VcScope vcActive={vcActive} vcLabel={vcLabel} />
       </h3>
       {/* 図の前は凡例の1行だけ。読み方・操作は「?」へ（plan.md §14、オーナー 11/28） */}
@@ -71,7 +73,11 @@ export function ExhibitionChart({ view, vcActive, vcLabel }) {
         {hasVcData
           ? "点線は条件の全走の平均"
           : "日ごとの展示タイムの平均。下ほど速い"}
-        {hasVcData && <TermHintButton termKey="racerExhibitionTrend" />}
+        {/* 期間は「?」の頭へ（plan.md §14、オーナー 2026-12-03）。履歴が無いときは日次の集計（過去90日）の説明 */}
+        <TermHintButton
+          termKey={hasVcData ? "racerExhibitionTrend" : "racerExhibitionDaily"}
+          period={hasVcData ? sinceOf(runs, isNarrow) : "過去90日"}
+        />
       </p>
       {hasVcData ? (
         <RacerRunTrend
@@ -136,15 +142,15 @@ export function StTrendChart({ view, vcActive, vcLabel, base }) {
   return (
     <div className="racer-stat-chart racer-st-trend" id={ST_TREND_ID}>
       <h3>
-        {/* 見出しの期間はデータの最初の走から（本番ST は 2025-12 から。直書きしない） */}
-        STの推移（{sinceOf(runs, isNarrow)}）
+        STの推移
         <VcScope vcActive={vcActive} vcLabel={vcLabel} />
       </h3>
       <p className="racer-stat-note">
         点線は条件の全走の平均
         <span style={{ whiteSpace: "nowrap" }}>
           （Fの走を除く）
-          <TermHintButton termKey="racerStTrend" />
+          {/* 期間はデータの最初の走から作り、「?」の頭に出す（本番ST は 2025-12 から。直書きしない） */}
+          <TermHintButton termKey="racerStTrend" period={sinceOf(runs, isNarrow)} />
         </span>
       </p>
       {/* 破線の凡例は別の行に（1行目の「（Fの走を除く）」が破線にも掛かって読めないように。visual-designer 11/28） */}

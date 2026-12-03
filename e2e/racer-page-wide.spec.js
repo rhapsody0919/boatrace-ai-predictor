@@ -145,7 +145,9 @@ test.describe("選手ページの表とグラフ（BOA-583）", () => {
       has: page.locator("h3", { hasText: "STの推移" }),
     });
     await expect(chart).toBeVisible({ timeout: 30000 });
-    await expect(chart).toContainText("直近50走");
+    // 絞ったことは「?」の頭の「集計期間」に書く（plan.md §14、オーナー 2026-12-03）
+    await chart.locator(".term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText("図は直近50走だけ。点線の平均は全走");
     // 線の頂点と F の札（値の無い走）を合わせた走の数（共通の推移の図、P-32）
     const dots = await chart.evaluate(
       (root) =>
