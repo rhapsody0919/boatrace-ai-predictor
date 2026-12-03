@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
 import { RACE_FACT_COLUMNS, RUN_FACT_COLUMNS } from "../lib/raceFactsKb.js";
 import { buildMainRaceFact, buildMainRunFacts, conditionSourceOf, mainGradeOf } from "../lib/raceFactsMain.js";
-import { RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL, RACE_FACTS_FIELD_GENDER_SQL, RACE_FACTS_REFUND_BOATS_SQL } from "./verifyData/race-facts-migration-files.js";
+import { RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL, RACE_FACTS_FIELD_GENDER_SQL, RACE_FACTS_REFUND_BOATS_SQL, RACE_FACTS_OFFICIAL_GRADE_SQL } from "./verifyData/race-facts-migration-files.js";
 
 const RACE = { race_id: "2026-11-20-12-12", race_date: "2026-11-20", venue_code: 12, race_number: 12, start_time: "16:30:00", race_grade: null };
 const SERIES = { grade: null, class_code: "Lady", kind: "lady", title: "節の題" };
@@ -102,7 +102,7 @@ test("組み立てた行は 212・213 の CHECK を通り、RPC で読める", a
   await db.exec(`BEGIN;${RACE_FACTS_MIGRATION_SQL}COMMIT;`);
   await db.exec(`BEGIN;${RACE_FACTS_SAME_RACE_SQL}COMMIT;`);
   await db.exec(`BEGIN;${RACE_FACTS_FIELD_GENDER_SQL}COMMIT;`);
-  await db.exec(`BEGIN;${RACE_FACTS_REFUND_BOATS_SQL}COMMIT;`);
+  await db.exec(`BEGIN;${RACE_FACTS_REFUND_BOATS_SQL}${RACE_FACTS_OFFICIAL_GRADE_SQL}COMMIT;`);
   const insert = (table, columns, row) =>
     db.query(`INSERT INTO ${table}(${columns.join(", ")}) VALUES (${columns.map((_, i) => `$${i + 1}`).join(", ")})`, columns.map((c) => row[c]));
   await insert("race_facts", RACE_FACT_COLUMNS, buildMainRaceFact({ race: RACE, result: RESULT, conditions: COND, series: SERIES, entries: ENTRIES }));

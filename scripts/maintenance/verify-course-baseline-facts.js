@@ -18,6 +18,7 @@ import {
   RACE_FACTS_SAME_RACE_SQL,
   RACE_FACTS_FIELD_GENDER_SQL,
   RACE_FACTS_REFUND_BOATS_SQL,
+  RACE_FACTS_OFFICIAL_GRADE_SQL,
 } from "./verifyData/race-facts-migration-files.js";
 
 const read = (f) => readFileSync(new URL(`../../docs/db-migration/${f}`, import.meta.url), "utf8");
@@ -37,7 +38,7 @@ CREATE TABLE race_start_timings (race_id text, boat_number smallint, start_timin
 async function makeDb() {
   const db = new PGlite();
   await db.exec(OLD_TABLES);
-  for (const sql of [SQL_094, RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL, RACE_FACTS_FIELD_GENDER_SQL, RACE_FACTS_REFUND_BOATS_SQL, SQL_219, SQL_219]) await db.exec(sql);
+  for (const sql of [SQL_094, RACE_FACTS_MIGRATION_SQL, RACE_FACTS_SAME_RACE_SQL, RACE_FACTS_FIELD_GENDER_SQL, RACE_FACTS_REFUND_BOATS_SQL, RACE_FACTS_OFFICIAL_GRADE_SQL, SQL_219, SQL_219]) await db.exec(sql);
   return db;
 }
 
