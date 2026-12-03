@@ -2,6 +2,7 @@
 import { useTranslation } from "react-i18next";
 import InlineFetchError from "../../InlineFetchError";
 import { OddsTables } from "./OddsTables";
+import TermHintButton from "../TermHintButton.jsx";
 
 // 表の上の案内・取得中・締切時オッズの注記
 function OddsNotices({ useFinal, betType, refreshing, finalOdds, allNoVotes }) {
@@ -15,6 +16,8 @@ function OddsNotices({ useFinal, betType, refreshing, finalOdds, allNoVotes }) {
             ? "oddsList.guide.winPlaceFinal"
             : `oddsList.guide.${betType.id}`,
         )}
+        {/* 拡連複だけ、券種の意味の「?」を案内の末尾に（「?」の無かった7語、オーナー 2026-12-03） */}
+        {betType.id === "wide" && <TermHintButton termKey="oddsWide" />}
       </p>
       {/* 取得中の薄い表示の意味は、表の上（状態の1行の近く）で示す（ファン評価1周目） */}
       {refreshing && (
@@ -95,7 +98,10 @@ export function OddsBody({
       />
       <OddsTables betType={betType} {...tableProps} />
       {betType.id !== "winPlace" && (
-        <p className="rol-legend">💡 {t("oddsList.legend")}</p>
+        <p className="rol-legend">
+          💡 {t("oddsList.legend")}
+          <TermHintButton termKey="oddsPopularity" />
+        </p>
       )}
     </>
   );
