@@ -126,7 +126,7 @@ Node 側  api → api/_lib → scripts/lib → scripts/lib/pure → src/pure
 
 ## 索引（必要なときに読む）
 
-- 作業の前に `docs/knowledge/README.md` を読み、関係する話題ファイルを読む
+- 作業の前に `docs/knowledge/README.md` を読み、関係する話題ファイルを読む。集客・顧客・SNS・記事・指標・収益に触れる作業は `docs/reference/marketing-guideline.md` を土台にする
 - 決定は `docs/adr/`（番号順）。用語・禁止語は `docs/reference/i18n-glossary.md`（「競艇」・禁止語は src は verify、記事は content-pr-gate が見る。ほかの所にも書かない）、見た目は `docs/reference/design-system.md`
 - SPA の SEO の制約（OGP はマウント後に書き換えるので JS を回さないクローラーには届かない）は `docs/reference/seo-architecture-constraints.md`、環境変数は `docs/setup/env-vars.md`
 - 記事の決まりは `docs/operation/content-pr-contract.md`（`verify-content-pr-gate.js` が見る）
