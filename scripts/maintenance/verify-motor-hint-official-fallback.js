@@ -28,7 +28,14 @@ const EXPECTED = [
   ],
 ];
 
+const countValues = (node, text) =>
+  typeof node === "string"
+    ? Number(node === text)
+    : Object.values(node ?? {}).reduce((n, v) => n + countValues(v, text), 0);
+
 for (const [lang, json, expected] of EXPECTED) {
   assert.equal(json.termHints.motor, expected, `${lang}: termHints.motor が期待の全文と違う`);
+  // 同じ説明の写しを別の場所に置かない（片方だけ直って食い違うため）。説明の置き場は termHints.motor の1か所
+  assert.equal(countValues(json, expected), 1, `${lang}: 同じ説明が termHints.motor 以外にもある`);
 }
-console.log("OK: モーター2連率の「?」の全文に、公式に落ちた艇の扱いの説明がある（4言語）");
+console.log("OK: モーター2連率の「?」の全文に、公式に落ちた艇の扱いの説明がある（4言語・置き場は1か所）");
