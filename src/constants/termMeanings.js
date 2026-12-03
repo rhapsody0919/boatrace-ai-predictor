@@ -53,6 +53,8 @@ export const TERM_MEANING_OF = Object.freeze({
   exhibitionCourse: "exhibitionCourse",
   expectedCourseWinRate: "expectedCourseWinRate",
   returnRate: "returnRate",
+  // 思考アシストの切り替えの注記（意味の段だけの「?」。思考アシストは当サイトの画面の名前で、文はよくある質問の a2 と同じ問いの並び）
+  thinkingAssist: "thinkingAssist",
   prevResult: "prevResult",
   // レース詳細の見出しのグレードの札（意味の段だけの「?」。グレードは boatrace.jp 用語辞典 08/y_057）
   raceGrade: "raceGrade",

@@ -8,6 +8,7 @@ import {
   showNewBadge,
   writeRaceView,
 } from "../../../utils/raceView";
+import TermHintButton from "../TermHintButton.jsx";
 import "./AssistViewSwitch.css";
 
 /**
@@ -73,9 +74,14 @@ export default function AssistViewSwitch({ current, raceId }) {
         {button("assist", t("raceDetailPage.assistSwitch.assist"))}
       </div>
       {current === "race" && (
-        <p className="assist-view-switch__note">
-          {t("raceDetailPage.assistSwitch.note")}
-        </p>
+        // 注記の末尾に「思考アシストとは」の「?」（「?」の無かった7語、オーナー 2026-12-03）。
+        // 注記の p は文だけにする（文を完全一致で見る試験がある）ので、「?」は行の枠の中で p の隣に置く
+        <div className="assist-view-switch__note-row">
+          <p className="assist-view-switch__note">
+            {t("raceDetailPage.assistSwitch.note")}
+          </p>
+          <TermHintButton termKey="thinkingAssist" />
+        </div>
       )}
     </div>
   );

@@ -4364,6 +4364,10 @@
       "title": "What is Win return rate?",
       "text": "The payout as a share of stakes over the past 180 days, assuming a 100-yen win bet on this boat number every time (100% = break-even)"
     },
+    "thinkingAssist": {
+      "title": "What is Thinking Assist?",
+      "text": "A screen that shows race card data and racing theory one step at a time, in the order of main pick, race flow, machine power, and opponents"
+    },
     "prevResult": {
       "title": "What is Previous race this meet?",
       "text": "The finish position in the racer's last race before this one in the same meet"
