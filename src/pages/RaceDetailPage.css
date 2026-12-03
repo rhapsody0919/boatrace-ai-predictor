@@ -65,6 +65,12 @@
     --font-size-xs: 0.85rem;
   }
 
+  /* 凡例・拡連複の案内の「?」の字（部品の既定 0.65rem＝10.4px）も、このタブの中だけ上の文字にそろえる。
+     丸の大きさ（16px）は変えない */
+  .race-detail-page-v2 .race-odds-list-tab .term-hint__button {
+    font-size: 0.8rem;
+  }
+
   /* 予選中にいちばん使う得点率早見は、10.4px のままだと広い画面でも読みにくい */
   .race-detail-page-v2 .rmt-forecast-table {
     font-size: 13px;
