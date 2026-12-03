@@ -18,27 +18,46 @@ async function openFinished(page, { scope = null } = {}) {
   await expect(page.locator(".race-result")).toBeVisible({ timeout: 20000 });
 }
 
+// 帯は閉じた形が標準。開くと「結果つきでコピー」が出る
+async function openBand(page) {
+  await page.getByRole("button", { name: "AI用に結果つきでコピー" }).click();
+}
+
 test.describe("AI用にコピー: 結果つきでコピー", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
   test.setTimeout(150000);
 
-  test("結果が確定したレースでは、帯の代わりに「結果つきでコピー」と1行の説明を出す", async ({ page }) => {
+  test("結果が確定したレースでは、帯の代わりに閉じた「AI用に結果つきでコピー」を出し、既定は閉じている", async ({ page }) => {
     await openFinished(page);
-    const button = page.getByRole("button", { name: "結果つきでコピー" });
-    await expect(button).toBeVisible();
-    await expect(page.locator(".ai-copy-result")).toContainText(
-      "結果と払戻金を付けてコピーします。AI と材料と結果を見比べられます",
-    );
-    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    await expect(page.locator(".ai-copy-result")).toContainText("日本国内に住む20歳以上");
+    const toggle = page.getByRole("button", { name: "AI用に結果つきでコピー" });
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("button", { name: "結果つきでコピー", exact: true })).toHaveCount(0);
+    // 閉じた形は低い（前は約165px。開閉の1行だけ）
+    expect((await page.locator(".ai-copy-result").boundingBox()).height).toBeLessThan(90);
     // 未確定の帯・ページ末尾のボタンは出ない
     await expect(page.locator(".ai-copy-banner")).toHaveCount(0);
     await expect(page.locator(".ai-copy-btn-inline")).toHaveCount(0);
   });
 
+  test("開くと「結果つきでコピー」が押せ、1行の説明と年齢の断りが出る", async ({ page }) => {
+    await openFinished(page);
+    await openBand(page);
+    await expect(page.getByRole("button", { name: "AI用に結果つきでコピー" })).toHaveAttribute("aria-expanded", "true");
+    const button = page.getByRole("button", { name: "結果つきでコピー", exact: true });
+    await expect(button).toBeVisible();
+    await expect(button).toBeEnabled();
+    await expect(page.locator(".ai-copy-result")).toContainText(
+      "結果と払戻金を付けてコピーします。AI と材料と結果を見比べられます",
+    );
+    expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator(".ai-copy-result")).toContainText("日本国内に住む20歳以上");
+  });
+
   test("押すと、出走表データ・龍神の集計・着順・決まり手・払戻金・見比べる質問・断りがコピーされる", async ({ page }) => {
     await openFinished(page);
-    await page.getByRole("button", { name: "結果つきでコピー" }).click();
+    await openBand(page);
+    await page.getByRole("button", { name: "結果つきでコピー", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("コピーしました", { timeout: 30000 });
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).toContain("ボートレース出走表データ（戸田 第8レース）");
@@ -59,7 +78,8 @@ test.describe("AI用にコピー: 結果つきでコピー", () => {
 
   test("渡す範囲が「出走表データだけ」なら、龍神の集計は入らず、書き出しもそれに合わせる", async ({ page }) => {
     await openFinished(page, { scope: "table" });
-    await page.getByRole("button", { name: "結果つきでコピー" }).click();
+    await openBand(page);
+    await page.getByRole("button", { name: "結果つきでコピー", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("コピーしました", { timeout: 30000 });
     const text = await page.evaluate(() => navigator.clipboard.readText());
     expect(text).not.toContain("## 龍神レーダーの集計の値");
@@ -71,7 +91,7 @@ test.describe("AI用にコピー: 結果つきでコピー", () => {
     await openFixedRaceBeforeStart(page);
     await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({ timeout: 15000 });
     await expect(page.locator(".ai-copy-result")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "結果つきでコピー" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "AI用に結果つきでコピー" })).toHaveCount(0);
   });
 
   test("ページを開いただけでは取得が増えず、押したときに取る", async ({ page }) => {
@@ -82,11 +102,15 @@ test.describe("AI用にコピー: 結果つきでコピー", () => {
       if (url.includes("race_original_exhibition")) calls.exhibition += 1;
     });
     await openFinished(page);
-    await expect(page.getByRole("button", { name: "結果つきでコピー" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "AI用に結果つきでコピー" })).toBeVisible();
     await page.waitForTimeout(2500);
     expect(calls).toEqual({ facts: 0, exhibition: 0 });
 
-    await page.getByRole("button", { name: "結果つきでコピー" }).click();
+    // 開いただけでも取得は増えない。押したときに取る
+    await openBand(page);
+    await page.waitForTimeout(2500);
+    expect(calls).toEqual({ facts: 0, exhibition: 0 });
+    await page.getByRole("button", { name: "結果つきでコピー", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("コピーしました", { timeout: 30000 });
     expect(calls.facts).toBeGreaterThanOrEqual(1);
     expect(calls.exhibition).toBeGreaterThanOrEqual(1);

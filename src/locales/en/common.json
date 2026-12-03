@@ -2967,6 +2967,7 @@
     "resultOrderLabel": "Finishing order",
     "resultPayoutLabel": "Payouts",
     "resultBannerButton": "Copy with result",
+    "resultToggle": "Copy with result for AI",
     "resultBannerNote": "Copies with the result and payouts, so you can compare the factors and the result with an AI",
     "promptAxis": "{{lead}} To help me decide the anchor boat myself, lay out, based on the data, the factors that support Boat 1 winning and the factors that point to it missing the win.",
     "promptBets": "{{lead}} To help me decide my betting picks myself, organize, based on the data, the conditions under which Boat 1 misses the win and the traits of the boats likely to figure in 2nd and 3rd place.",

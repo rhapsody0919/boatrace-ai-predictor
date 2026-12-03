@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
 import { AI_COPY_PROMPT_TYPES, getAiCopyPromptLabel } from "../../utils/aiCopyPrompts";
 import { trackEvent } from "../../utils/analytics";
 import { aiCopyEventOf } from "../../utils/shareEvents";
 import { buildResultParts } from "./aiCopyResultText";
+import { useAiCopyBandOpen } from "../../hooks/useAiCopyPrefs";
+import "./AiCopyBanner.css";
 
 // 龍神の集計は押したときに取る。取る間は await が挟まるので、Safari が「押した操作の中」と見なせるよう
 // ClipboardItem に Promise のまま渡す（使えない環境は取ってから writeText）
@@ -133,13 +135,16 @@ function ResultTextRunner({ raceId, prediction, race, venueCode, job }) {
 }
 
 /**
- * 結果が確定したレース（中止でない）で、帯の代わりに出す「結果つきでコピー」（G1 作り直し 5/5）。
+ * 結果が確定したレース（中止でない）で、帯の代わりに出す「結果つきでコピー」（G1 作り直し 5/5）。閉じた形が標準（開くとボタン・説明・断り）。
  * コピーの文は、押したときの範囲の選択に従う出走表データ＋結果と払戻金＋「材料と結果を見比べる」質問＋断り。
  * 取得は押したときだけ
  */
 export function AiCopyResultButton({ raceId, prediction, race, venueCode, onCopy }) {
   const { t } = useTranslation();
   const [job, setJob] = useState(null);
+  // 開いているか。締切前の帯の「変える」と同じ保存を使う（既定は閉じた形）
+  const [open, setOpen] = useAiCopyBandOpen();
+  const bodyId = useId();
 
   const handleCopy = async () => {
     if (job) return;
@@ -163,34 +168,34 @@ export function AiCopyResultButton({ raceId, prediction, race, venueCode, onCopy
   };
 
   return (
-    <div
-      className="ai-copy-result"
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        padding: "12px 16px",
-        marginBottom: "1rem",
-        background: "var(--color-primary-alpha-10)",
-        border: "1px solid var(--color-primary-alpha-30)",
-        borderRadius: "var(--radius-md)",
-      }}
-    >
+    <div className="ai-copy-result">
       <button
         type="button"
-        onClick={handleCopy}
-        disabled={Boolean(job)}
-        aria-busy={Boolean(job)}
-        style={{ ...COPY_BUTTON_STYLE, minHeight: 44, ...(job && { opacity: 0.7, cursor: "progress" }) }}
+        className="ai-copy-banner__toggle ai-copy-result__toggle"
+        aria-expanded={open}
+        aria-controls={bodyId}
+        onClick={() => setOpen(!open)}
       >
-        {job ? t("aiCopy.copying") : t("aiCopy.resultBannerButton")}
+        {t("aiCopy.resultToggle")}
+        <span aria-hidden="true" className="ai-copy-banner__caret" data-open={open}>
+          ▾
+        </span>
       </button>
-      <p style={{ margin: 0, fontSize: "var(--font-size-sm)", lineHeight: 1.5, color: "var(--text-secondary)" }}>
-        {t("aiCopy.resultBannerNote")}
-      </p>
-      <p className="ai-copy-result__age" style={{ margin: 0, fontSize: "var(--font-size-sm)", lineHeight: 1.5, color: "var(--text-secondary)" }}>
-        {t("home.aiIntro.ageNotice")}
-      </p>
+      {open && (
+        <div id={bodyId} className="ai-copy-banner__settings">
+          <button
+            type="button"
+            onClick={handleCopy}
+            disabled={Boolean(job)}
+            aria-busy={Boolean(job)}
+            style={{ ...COPY_BUTTON_STYLE, minHeight: 44, ...(job && { opacity: 0.7, cursor: "progress" }) }}
+          >
+            {job ? t("aiCopy.copying") : t("aiCopy.resultBannerButton")}
+          </button>
+          <p className="ai-copy-banner__note">{t("aiCopy.resultBannerNote")}</p>
+          <p className="ai-copy-banner__note">{t("home.aiIntro.ageNotice")}</p>
+        </div>
+      )}
       {job && (
         <ResultTextRunner raceId={raceId} prediction={prediction} race={race} venueCode={venueCode} job={job} />
       )}

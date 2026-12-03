@@ -2961,6 +2961,7 @@
     "resultOrderLabel": "名次",
     "resultPayoutLabel": "派彩",
     "resultBannerButton": "連同結果複製",
+    "resultToggle": "連同結果複製給AI使用",
     "resultBannerNote": "會連同結果與派彩一起複製，讓你能用 AI 對照因素與結果",
     "promptAxis": "{{lead}}為了讓我自己決定軸心艇，請依據數據，列出1號艇拿下第1名的因素與錯失第1名的因素。",
     "promptBets": "{{lead}}為了讓我自己決定投注組合，請依據數據，整理1號艇錯失第1名時的條件，以及可能進入第2、3名的艇的特徵。",
