@@ -4759,6 +4759,20 @@
       "venuePage": "会場ページ"
     }
   },
+  "returnCard": {
+    "label": "今節の続き",
+    "lead": "{{venue}}の今節は",
+    "until": "{{date}}の優勝戦まで、あと{{days}}日",
+    "untilTomorrow": "明日 {{date}}が優勝戦",
+    "date": "{{month}}/{{day}}（{{weekday}}）",
+    "note": "☆を押すと、トップに{{venue}}の次のレースと締切が出る（この端末に保存）",
+    "add": "{{venue}}をお気に入りに追加",
+    "done": "お気に入りに追加した。",
+    "doneRest": "トップの「お気に入りの会場」に次のレースと締切が出る。",
+    "toTop": "トップを見る →",
+    "meetLink": "今節の成績（今節タブ）→",
+    "close": "この案内を閉じる"
+  },
   "myBoard": {
     "pageTitle": "マイボード | 龍神レーダー",
     "title": "自分だけのダッシュボード",
