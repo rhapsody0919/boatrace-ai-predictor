@@ -265,6 +265,14 @@ function buildContext({ raceId, race, prediction, venueCode }) {
   };
 }
 
+// 質問の前に置く「結果と払戻金」の節（結果つきでコピーのときだけ）と、質問の文。結果つきは質問も「材料と結果を見比べる」に替わる
+function resultAndQuestion(t, { resultParts, research, promptType, question }) {
+  return [
+    resultParts?.section,
+    resultParts ? resultParts.buildPrompt(research) : getAiCopyPromptText(t, promptType, { research, question }),
+  ];
+}
+
 export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   const { t, i18n } = useTranslation();
   // venueCodeを渡さないとDataRaceTable側のuseRaceAnalysisData呼び出しと
@@ -287,9 +295,10 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // scope: 渡す範囲の2段。TABLE は出走表データだけ、RYUJIN（既定）は龍神の集計も（帯で選んだ範囲が既定）。
   // research: loadResearch の結果。まだ取っていない（null）ときは龍神の集計の節を入れない。
   // question: 型の質問の代わりに付ける質問（帯の「この質問でコピー」の例）
+  // resultParts: 結果つきでコピーの { section, buildPrompt }（components の buildResultParts が組む）。結果と払戻金の節を足し、質問を「材料と結果を見比べる」に替える
   const buildText = (
     promptType,
-    { scope = scopePref, research = null, question = null } = {},
+    { scope = scopePref, research = null, question = null, resultParts } = {},
   ) => {
     if (players.length === 0) return "";
     const lang = i18n.resolvedLanguage;
@@ -321,8 +330,10 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
       // 書き出しは、集計の値を本当に入れたときだけ「龍神レーダーの集計」と言う
       prompt: [
         researchSection?.text,
-        getAiCopyPromptText(t, promptType, {
+        ...resultAndQuestion(t, {
+          resultParts,
           research: Boolean(researchSection?.hasValues),
+          promptType,
           question,
         }),
       ]
