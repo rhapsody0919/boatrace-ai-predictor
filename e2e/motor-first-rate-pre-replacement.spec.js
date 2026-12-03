@@ -63,8 +63,8 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
   expect(dashed.length).toBeGreaterThanOrEqual(2);
   expect(shown.length).toBeGreaterThanOrEqual(2);
   for (const c of dashed) {
-    expect(c.rate, `${c.motor}号機`).toBe("—入れ替え直後");
-    expect(c.reason).toBe("入れ替え直後");
+    expect(c.rate, `${c.motor}号機`).toBe("—交換直後");
+    expect(c.reason).toBe("交換直後");
     if (iFinal > -1) { expect(c.final).toBe("—"); expect(c.finalGold).toBe(false); }
     if (iChamp > -1) expect(c.champ).toBe("—");
   }

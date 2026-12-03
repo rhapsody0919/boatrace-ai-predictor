@@ -3194,7 +3194,6 @@
       "championshipCountHeader": "우승",
       "firstPlaceRateHeader": "1착률",
       "firstPlaceRunsOf": "{{n}}경주 중",
-      "firstPlaceDashReason": "교체 직후",
       "firstPlaceIncludesPreReplacement": "교체 전 포함",
       "firstPlaceRateSource": "경기장 공식 집계",
       "firstPlaceRateSourceSince": "경기장 공식 집계 ({{date}}~)",

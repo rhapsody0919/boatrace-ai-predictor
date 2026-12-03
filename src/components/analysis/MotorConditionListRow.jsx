@@ -270,7 +270,7 @@ function FirstPlaceRateCell({ row, rate, failedCell, dashed }) {
     return (
       <td className="rate">
         {DASH}
-        <span className="motor-waku-n motor-rate1-dash-reason">{t("analysis.motor.firstPlaceDashReason")}</span>
+        <span className="motor-waku-n motor-rate1-dash-reason">{t("dataTable.motorResetNote")}</span>
       </td>
     );
   }

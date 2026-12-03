@@ -76,7 +76,7 @@ const rateCells = async (row, extra) => {
 const kojima = { generationStart: "2026-08-06", raceDate: "2026-09-30" };
 const full = { race_count: 215, first_place_count: 40, final_count: 3, championship_count: 1 };
 const over = await rateCells(full, kojima);
-check("112 走を超える 215 走の艇は、1着率・優出数・優勝数が「—」で、1着率の「—」の下だけに理由の札「入れ替え直後」が付く（印は出ない）", over.first === "—入れ替え直後" && over.reason === "入れ替え直後" && over.reasonClass.includes("motor-waku-n") && over.reasonOnOthers === false && over.final === "—" && over.champ === "—" && over.mark === false, JSON.stringify(over));
+check("112 走を超える 215 走の艇は、1着率・優出数・優勝数が「—」で、1着率の「—」の下だけに理由の札「交換直後」（既存の dataTable.motorResetNote）が付く（印は出ない）", over.first === "—交換直後" && over.reason === "交換直後" && over.reasonClass.includes("motor-waku-n") && over.reasonOnOthers === false && over.final === "—" && over.champ === "—" && over.mark === false, JSON.stringify(over));
 const within = await rateCells({ ...full, race_count: 100, first_place_count: 20 }, kojima);
 check("超えない艇（100 走）は値を出す（「—」にしない）", within.reason === null && within.first === "20.0%100走中" && within.final === "3" && within.champ === "1" && within.mark === false, JSON.stringify(within));
 const edge = await rateCells({ ...full, race_count: 112, first_place_count: 20 }, kojima);
@@ -89,11 +89,6 @@ const failed = await rateCells({ ...full, venue_stats_failed: true }, kojima);
 check("会場公式の成績の取得失敗の行は「取得失敗」のまま（「—」にしない）", failed.reason === null && failed.first === "取得失敗" && failed.final === "取得失敗" && failed.champ === "取得失敗", JSON.stringify(failed));
 const noRate = await rateCells({ race_count: null, first_place_count: null, final_count: null, championship_count: null }, kojima);
 check("1着率が無い（-）の行は「-」のまま", noRate.first === "-" && noRate.final === "-", JSON.stringify(noRate));
-
-// 訳: 理由の札は4言語にある
-for (const [lang, res] of Object.entries(locales)) {
-  check(`${lang}: 理由の札の訳がある`, typeof res.analysis.motor.firstPlaceDashReason === "string" && res.analysis.motor.firstPlaceDashReason.length > 0);
-}
 
 if (ng.length > 0) {
   console.error(`verify-motor-first-rate-pre-replacement: ${ng.length} 件 NG`);
