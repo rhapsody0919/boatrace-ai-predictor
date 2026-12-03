@@ -9,26 +9,29 @@ import {
 import { isAnalogyFinderEnabled } from "../../config/featureFlags";
 import AssistEntryRow from "./assist/AssistEntryRow";
 import AiCopyBanner from "./AiCopyBanner";
-import AiCopyButton from "./AiCopyButton";
+import AiCopyButton, { AiCopyResultButton } from "./AiCopyButton";
 import Toast from "../Toast";
 import RaceTabs from "./RaceTabs";
 import { OfficialLinkBanner, StatusBanner } from "./PredictionPanelBanners";
 import { ShareSection, VenueGuideLink } from "./PredictionPanelShare";
 import PredictionPanelAnalysisTools from "./PredictionPanelAnalysisTools";
 
+// ページ末尾のボタン（結果の前だけ）と、コピーの結果のトースト（結果つきでコピーも使う）
 function AiCopyFooter({ c }) {
   const { aiCopyToast } = c;
   return (
     <>
-      <AiCopyButton
-        variant="inline"
-        raceId={c.analysisRaceId}
-        prediction={c.prediction}
-        race={c.selectedRace}
-        venueCode={c.venueCode}
-        promptType={c.aiCopyPromptType}
-        onCopy={c.handleAiCopy}
-      />
+      {c.showAiCopy && (
+        <AiCopyButton
+          variant="inline"
+          raceId={c.analysisRaceId}
+          prediction={c.prediction}
+          race={c.selectedRace}
+          venueCode={c.venueCode}
+          promptType={c.aiCopyPromptType}
+          onCopy={c.handleAiCopy}
+        />
+      )}
       <Toast
         message={aiCopyToast.message}
         type={aiCopyToast.type}
@@ -45,6 +48,7 @@ function AiCopyFooter({ c }) {
 
 export default function PredictionPanelBody({ c }) {
   const { analysisRaceId, venueCode, searchParams } = c;
+  const showAiCopyResult = c.isFinished && !c.isCancelled;
   return (
     <>
       {/* 公式サイトリンク */}
@@ -65,6 +69,17 @@ export default function PredictionPanelBody({ c }) {
           venueCode={venueCode}
           promptType={c.aiCopyPromptType}
           onPromptTypeChange={c.setAiCopyPromptType}
+          onCopy={c.handleAiCopy}
+        />
+      )}
+
+      {/* 結果が確定した（中止でない）レースでは、帯の代わりに「結果つきでコピー」（G1 作り直し 5/5） */}
+      {showAiCopyResult && (
+        <AiCopyResultButton
+          raceId={analysisRaceId}
+          prediction={c.prediction}
+          race={c.selectedRace}
+          venueCode={venueCode}
           onCopy={c.handleAiCopy}
         />
       )}
@@ -105,7 +120,7 @@ export default function PredictionPanelBody({ c }) {
         />
       )}
 
-      {c.showAiCopy && <AiCopyFooter c={c} />}
+      {(c.showAiCopy || showAiCopyResult) && <AiCopyFooter c={c} />}
 
       <ShareSection
         shareTitle={c.shareTitle}

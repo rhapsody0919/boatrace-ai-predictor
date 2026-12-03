@@ -77,7 +77,7 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     await expect(page.locator(".app-toast-action")).toHaveCount(0);
   });
 
-  test("結果確定済みレースではコピーボタンが表示されない", async ({ page }) => {
+  test("結果確定済みレースでは、未確定用の帯・ページ末尾のボタンは出ず、閉じた「AI用に結果つきでコピー」が出る", async ({ page }) => {
     // unifiedモデル運用開始日（2026-08-11〜）以降の結果確定済み日付
     await page.goto("/races/2026-08-11");
     await page.locator(".venue-grid-card--open").first().click();
@@ -87,6 +87,7 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
     });
     await expect(page.locator(".ai-copy-banner")).toHaveCount(0);
     await expect(page.locator(".ai-copy-btn-inline")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "AI用に結果つきでコピー" })).toBeVisible();
   });
 
   test("コピー実行後にトーストが表示され、クリップボードに整形済みMarkdownが入る", async ({
