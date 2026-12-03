@@ -3,7 +3,7 @@
  * 初回の訪問者への案内「今節の続き」の出す条件・初回の日・組・効きの記録（return_effect_start・return_effect）の境界を照らす。
  *
  * 1. 初回の日: 無ければ今日、既存の印（同意の答え・トップの訪問の印・ほかの boatai-user:）があれば legacy。あれば書かない
- * 2. 出す条件: 新規の端末・今日のレース・☆0件・最終日でない（節の終わりの日の前日まで）・閉じていない・受け付けの中
+ * 2. 出す条件: 新規の端末・今日のレース・☆0件・最終日でない（節の終わりの日の前日まで、最終日の印）・順延が無い（公式の日目が予定の暦と同じ）・閉じていない・受け付けの中
  * 3. 優勝戦までの日数は今日を含めない。曜日は実行環境のタイムゾーンに依らない
  * 4. 組は乱数で半々。壊れた記録は無い物として扱う
  * 5. return_effect は翌日〜6日後の最初の1回だけ。7日後以降は送らずに閉じる。fav は送る時点の☆
@@ -45,7 +45,10 @@ assert.equal(R.firstDayToWrite("2026-12-01", [], T), null, "あれば書かな�
 assert.equal(R.firstDayToWrite(R.LEGACY, [], T), null);
 
 // 2. 出す条件
-const ok = { firstDay: T, today: T, raceDate: T, favoriteCount: 0, seriesEnd: "2026-12-05", dismissed: false, intakeEnd: null };
+const ok = {
+  firstDay: T, today: T, raceDate: T, favoriteCount: 0, seriesStart: "2026-11-30", seriesEnd: "2026-12-05",
+  seriesDay: 4, isFinalDay: false, dismissed: false, intakeEnd: null,
+};
 assert.equal(R.returnCardBlocker(ok), null, "全部を満たせば出す");
 assert.equal(R.returnCardBlocker({ ...ok, firstDay: "2026-12-02" }), "not_new", "2日目の端末には出さない");
 assert.equal(R.returnCardBlocker({ ...ok, firstDay: R.LEGACY }), "not_new");
@@ -57,6 +60,10 @@ assert.equal(R.returnCardBlocker({ ...ok, seriesEnd: T }), "final_day", "最終�
 assert.equal(R.returnCardBlocker({ ...ok, seriesEnd: "2026-12-02" }), "final_day", "順延で終わりの日を過ぎた節も出さない");
 assert.equal(R.returnCardBlocker({ ...ok, seriesEnd: "2026-12-04" }), null, "前日は出す");
 assert.equal(R.returnCardBlocker({ ...ok, dismissed: true }), "dismissed");
+assert.equal(R.returnCardBlocker({ ...ok, isFinalDay: true }), "final_day", "最終日の印があれば出さない");
+assert.equal(R.returnCardBlocker({ ...ok, seriesDay: 3 }), "postponed", "順延で日目が暦より遅れたら出さない（日付がずれる）");
+assert.equal(R.returnCardBlocker({ ...ok, seriesDay: null }), "no_series_day", "日目が分からなければ出さない");
+assert.equal(R.returnCardBlocker({ ...ok, seriesStart: null }), "no_series");
 assert.equal(R.returnCardBlocker({ ...ok, intakeEnd: T }), null, "受け付けの最後の日は含む");
 assert.equal(R.returnCardBlocker({ ...ok, intakeEnd: "2026-12-02" }), "closed");
 

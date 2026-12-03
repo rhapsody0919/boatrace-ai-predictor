@@ -70,19 +70,27 @@ export function newReturnCard(random) {
  * @param {string} p.today JST の YYYY-MM-DD
  * @param {string} p.raceDate 見ているレースの日
  * @param {number} p.favoriteCount ☆の数（選手と会場の和）
+ * @param {string|null} p.seriesStart 節の初日（race_series.start_date。取れなければ null）
  * @param {string|null} p.seriesEnd 節の終わりの日（race_series.end_date。取れなければ null）
+ * @param {number|null} p.seriesDay そのレースの日目（公式の series_day）
+ * @param {boolean|null} p.isFinalDay そのレースの最終日の印（公式の is_final_day）
  * @param {boolean} p.dismissed 閉じたか
  * @param {string|null} [p.intakeEnd] 受け付けの最後の日（既定は RETURN_INTAKE_END）
  */
 export function returnCardBlocker({
-  firstDay, today, raceDate, favoriteCount, seriesEnd, dismissed, intakeEnd = RETURN_INTAKE_END,
+  firstDay, today, raceDate, favoriteCount, seriesStart, seriesEnd, seriesDay, isFinalDay, dismissed,
+  intakeEnd = RETURN_INTAKE_END,
 }) {
   if (firstDay !== today) return "not_new";
   if (intakeEnd != null && today > intakeEnd) return "closed";
   if (raceDate !== today) return "not_today";
   if (favoriteCount !== 0) return "has_favorite";
-  if (!isDate(seriesEnd)) return "no_series";
-  if (daysBetween(today, seriesEnd) < 1) return "final_day";
+  if (!isDate(seriesStart) || !isDate(seriesEnd)) return "no_series";
+  if (isFinalDay === true || daysBetween(today, seriesEnd) < 1) return "final_day";
+  // race_series は月間の予定で、順延しても日程が直らない（scheduleQueries.js の getSeriesOfDate）。
+  // 公式の日目が予定の暦の日目と違えば順延があったので、優勝戦の日と「あと N 日」がずれる。出さない（ファン評価 2026-12-03）
+  if (!Number.isInteger(seriesDay)) return "no_series_day";
+  if (seriesDay !== daysBetween(seriesStart, today) + 1) return "postponed";
   if (dismissed) return "dismissed";
   return null;
 }
