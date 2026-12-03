@@ -8,6 +8,7 @@
  *   2. 確定前・中止・結果なしは null（結果の無いコピーを作らない）
  *   3. 質問: 書き出しは集計を入れたかで変わり、「材料と結果を見比べる」依頼・末尾「結果の原因は断定しないでください」・保証しない断りが付く（ja・en・ko・zh-TW の全文）
  *   4. 帯に置く「投票は20歳以上」の訳（home.aiIntro.ageNotice）が4言語とも決まりの文
+ *   5. 4言語の訳の全ての値に、予想・買い目・原因の断定を AI に求める語や的中の保証の語が無い
  */
 import assert from "node:assert/strict";
 import { createRequire, register } from "node:module";
@@ -301,6 +302,17 @@ for (const [lang, expected] of [
   ["zh-TW", "只有居住在日本國內、年滿20歲的人才能投注賽艇。"],
 ]) {
   same(`${lang}: 年齢の断りの訳`, lookup(LOCALES[lang], "home.aiIntro.ageNotice"), expected);
+}
+
+// 5. 訳の全ての値（4言語の全体）に、AI に予想・買い目・原因の断定を求める語や的中の保証の語が無い（結果つきのコピーの質問が、そう読める訳に変わらないように）
+const BANNED_IN_TRANSLATIONS = ["予想してください", "買うべき", "何が効いた", "必ず的中", "絶対に当たる"];
+const stringValues = (node) =>
+  typeof node === "string" ? [node] : node && typeof node === "object" ? Object.values(node).flatMap(stringValues) : [];
+for (const [lang, dict] of Object.entries(LOCALES)) {
+  for (const value of stringValues(dict)) {
+    const hit = BANNED_IN_TRANSLATIONS.find((word) => value.includes(word));
+    same(`${lang}: 訳に禁じる語を入れない`, hit === undefined ? "なし" : `${hit} を含む: ${value.slice(0, 40)}`, "なし");
+  }
 }
 
 if (failures.length > 0) {
