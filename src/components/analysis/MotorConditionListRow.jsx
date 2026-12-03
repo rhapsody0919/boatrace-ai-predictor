@@ -6,10 +6,9 @@ import { motorRate3View } from "../../utils/motorFreshRate";
 import RateBar from "../common/RateBar";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
-import { POWER_INDEX_TONE_CLASS } from "./motorConditionView";
+import { POWER_INDEX_TONE_CLASS, isPreReplacement } from "./motorConditionView";
 import TermHintButton from "../race/TermHintButton";
 import { formatGenerationDate } from "../../utils/motorGeneration";
-import { exceedsPostReplacementRuns } from "../../pure/motorPostReplacementRuns.js";
 
 // 差の字（小数1桁、負はマイナス記号）。丸めて 0 は ±0.0
 const signedGap = (d) => {
@@ -260,9 +259,21 @@ function MotorPeriodRateCells({ row, view }) {
   );
 }
 
+// 使用開始日からの日数では走れない数の走（1日2走まで）を含む艇は、入れ替え前の走を必ず含む。会場サイトの値（1着率・優出数・優勝数）は出さず「—」にする
+// （会場内順位の列の防ぎと同じ字。オーナー方針「入れ替え後のデータだけを出す」2026-12-03）
+const DASH = "—";
 // 1着率のセル。最大でも金枠は付けない（母数が艇ごとに違う率の最大は事実の最大でない）。値の下に母数「N走中」
-function FirstPlaceRateCell({ row, rate, failedCell, generationStart, raceDate }) {
+function FirstPlaceRateCell({ row, rate, failedCell, dashed }) {
   const { t } = useTranslation();
+  // 「—」の下に理由の札（「N走中」と同じ小さい字）。機力指数などの「-」（データなし）と見分けるため。優出数・優勝数は同じ行のこの札で足りる
+  if (dashed) {
+    return (
+      <td className="rate">
+        {DASH}
+        <span className="motor-waku-n motor-rate1-dash-reason">{t("dataTable.motorResetNote")}</span>
+      </td>
+    );
+  }
   return (
     <td className="rate">
       {row.venue_stats_failed
@@ -276,18 +287,20 @@ function FirstPlaceRateCell({ row, rate, failedCell, generationStart, raceDate }
           {t("analysis.motor.firstPlaceRunsOf", { n: row.race_count })}
         </span>
       )}
-      {/* 使用開始日からの日数では走れない数の走（1日2走まで）を含む艇は、入れ替え前の走を必ず含むと事実で書く（#4094 のファン評価 P2、オーナー決定 2026-12-02） */}
-      {!row.venue_stats_failed && rate !== null && exceedsPostReplacementRuns(row.race_count, generationStart, raceDate) && (
-        <span className="motor-waku-n motor-rate1-pre">
-          {t("analysis.motor.firstPlaceIncludesPreReplacement")}
-        </span>
-      )}
     </td>
   );
 }
 
+// 優出数・優勝数のセル。「—」の艇は金枠を付けない（同じ行の1着率に理由の札がある）
+function VenueCountCell({ row, value, dashed, rankClass, view }) {
+  const { venueStatsFailedCell, firstMeet } = view;
+  const text = dashed ? DASH : row.venue_stats_failed ? venueStatsFailedCell : firstMeet ? "-" : (value ?? "-");
+  return <td className={`rate ${dashed ? "" : rankClass}`}>{text}</td>;
+}
+
 export function MotorVenueStatCells({ row, i, view, generationStart = null, raceDate = null }) {
-  const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex, firstMeet } = view;
+  const dashed = isPreReplacement(row, generationStart, raceDate);
+  const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex } = view;
   return (
     <>
       {showFirstPlaceRate && (
@@ -295,8 +308,7 @@ export function MotorVenueStatCells({ row, i, view, generationStart = null, race
           row={row}
           rate={firstPlaceRates[i]}
           failedCell={venueStatsFailedCell}
-          generationStart={generationStart}
-          raceDate={raceDate}
+          dashed={dashed}
         />
       )}
       <td
@@ -315,26 +327,10 @@ export function MotorVenueStatCells({ row, i, view, generationStart = null, race
           : "-"}
       </td>
       {showFinalCount && (
-        <td
-          className={`rate ${finalCountRankClass(i)}`}
-        >
-          {row.venue_stats_failed
-            ? venueStatsFailedCell
-            : firstMeet
-              ? "-"
-              : (row.final_count ?? "-")}
-        </td>
+        <VenueCountCell row={row} value={row.final_count} dashed={dashed} rankClass={finalCountRankClass(i)} view={view} />
       )}
       {showChampionshipCount && (
-        <td
-          className={`rate ${championshipCountRankClass(i)}`}
-        >
-          {row.venue_stats_failed
-            ? venueStatsFailedCell
-            : firstMeet
-              ? "-"
-              : (row.championship_count ?? "-")}
-        </td>
+        <VenueCountCell row={row} value={row.championship_count} dashed={dashed} rankClass={championshipCountRankClass(i)} view={view} />
       )}
     </>
   );

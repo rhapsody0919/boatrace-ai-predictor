@@ -1,14 +1,14 @@
 import { test, expect, fetchRecorded } from "./fixtures.js";
 
 /**
- * モータ情報の一覧の1着率: 「N走中」が使用開始日〜レースの日に走れる数（暦日 ×2）を超える艇の行にだけ「入れ替え前を含む」を出す。
- * 児島 2026-09-30 7R（録画）。本番の児島 8/6〜9/30 は56日×2＝112走が上限（純関数の試験は verify-motor-first-rate-pre-replacement.js）。ここでは録画の範囲で描画が成り立つよう使用開始日をレースの日（9/30）にし、1日×2＝2走が上限（#4094 のファン評価 P2、オーナー決定 2026-12-02）。
+ * モータ情報の一覧の会場サイトの値（1着率・優出数・優勝数）: 「N走中」が使用開始日〜レースの日に走れる数（暦日 ×2）を超える艇の行は「—」にし、「入れ替え前を含む」の印は出さない（オーナー方針「入れ替え後のデータだけを出す」2026-12-03。旧: 超える艇に印を付けて値を出していた）。
+ * 児島 2026-09-30 7R（録画）。本番の児島 8/6〜9/30 は56日×2＝112走が上限（純関数の試験は verify-motor-first-rate-pre-replacement.js）。ここでは録画の範囲で描画が成り立つよう使用開始日をレースの日（9/30）にし、1日×2＝2走が上限。
  */
 const KOJIMA_7R = "/winning-technique?tab=motor&venue_code=16&race_id=2026-09-30-16-07";
 
 test.describe.configure({ timeout: 150000 });
 
-test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇だけに「入れ替え前を含む」が出る", async ({ page }) => {
+test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇は 1着率・優出数・優勝数が「—」になり、1着率には理由の札が付く（印は出ない）", async ({ page }) => {
   await page.route(/\/rest\/v1\/venue_motor_start_dates\?/, (route) =>
     route.fulfill({ json: [{ start_date: "2026-09-30" }] }),
   );
@@ -26,6 +26,9 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
       if (row.race_count === undefined) continue;
       row.race_count = countOf.get(motor);
       row.first_place_count = 1;
+      // 超える艇ほど優出が多い値にして、「—」の艇が金枠（最大）を取らないかを見る
+      row.final_count = countOf.get(motor) > 2 ? 5 : 1;
+      row.championship_count = 1;
     }
     const headers = { ...response.headers() };
     delete headers["content-length"];
@@ -35,32 +38,47 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
   await page.goto(KOJIMA_7R);
   const rows = page.locator(".motor-ranking-table tbody tr");
   await expect(rows).toHaveCount(6, { timeout: 90000 });
-  const cells = await rows.evaluateAll((trs) =>
+  const heads = await page.locator(".motor-ranking-table thead th").allTextContents();
+  const col = (prefix) => heads.findIndex((h) => h.startsWith(prefix));
+  const iRate = col("1着率");
+  const iFinal = col("優出");
+  const iChamp = col("優勝");
+  expect(iRate).toBeGreaterThan(-1);
+  const cells = await rows.evaluateAll((trs, idx) =>
     trs.map((tr) => {
-      const n = tr.querySelector(".motor-rate1-n")?.textContent ?? null;
-      const pre = tr.querySelector(".motor-rate1-pre")?.textContent.replace("​", "") ?? null;
-      return { n, pre };
-    }),
-  );
-  const shown = cells.filter((c) => c.n !== null);
-  expect(shown.length).toBeGreaterThanOrEqual(5);
-  const byRuns = new Map();
-  for (const c of shown) {
-    const runs = Number(c.n.replace(/[^\d]/g, ""));
-    expect(c.pre, `${c.n}`).toBe(runs > 2 ? "入れ替え前を含む" : null);
-    byRuns.set(runs, c.pre);
+      const tds = [...tr.querySelectorAll("td")];
+      const text = (i) => (i < 0 ? null : tds[i].textContent.replace("\u200b", ""));
+      return {
+        motor: tr.querySelector(".motor-num")?.firstChild?.textContent?.trim() ?? null,
+        rate: text(idx.iRate), final: text(idx.iFinal), champ: text(idx.iChamp),
+        finalGold: idx.iFinal > -1 ? tds[idx.iFinal].classList.contains("motor-stat-rank1") : false,
+        reason: tr.querySelector(".motor-rate1-dash-reason")?.textContent.replace("\u200b", "") ?? null,
+        hasMark: tr.querySelector(".motor-rate1-pre") !== null || tr.textContent.includes("入れ替え前を含む"),
+      };
+    }), { iRate, iFinal, iChamp });
+  const runsOf = (c) => countOf.get(`eq.${c.motor}`);
+  const dashed = cells.filter((c) => runsOf(c) > 2);
+  const shown = cells.filter((c) => runsOf(c) <= 2);
+  // 超える艇（3・215・20 走）と超えない艇（1・2 走）の両方が、境目（2 と 3）を含めて同じ画面に出ている
+  expect(dashed.length).toBeGreaterThanOrEqual(2);
+  expect(shown.length).toBeGreaterThanOrEqual(2);
+  for (const c of dashed) {
+    expect(c.rate, `${c.motor}号機`).toBe("—交換直後");
+    expect(c.reason).toBe("交換直後");
+    if (iFinal > -1) { expect(c.final).toBe("—"); expect(c.finalGold).toBe(false); }
+    if (iChamp > -1) expect(c.champ).toBe("—");
   }
-  // 印のある艇・無い艇の両方が、境目（2 と 3）を含めて同じ画面に出ている
-  expect(byRuns.has(2) && byRuns.has(1)).toBe(true);
-  expect(byRuns.get(2)).toBeNull();
-  expect(byRuns.get(3)).toBe("入れ替え前を含む");
-  expect(byRuns.get(215)).toBe("入れ替え前を含む");
-  expect(byRuns.get(1)).toBeNull();
+  for (const c of shown) {
+    expect(c.rate, `${c.motor}号機`).toMatch(/%.*走中/);
+    expect(c.reason).toBeNull();
+  }
+  expect(cells.some((c) => c.hasMark)).toBe(false);
 });
 
-test("使用開始日が無い会場では「入れ替え前を含む」を出さない", async ({ page }) => {
+test("使用開始日が無い会場では「—」にも「入れ替え前を含む」にもしない", async ({ page }) => {
   await page.route(/\/rest\/v1\/venue_motor_start_dates\?/, (route) => route.fulfill({ json: [] }));
   await page.goto(KOJIMA_7R);
   await expect(page.locator(".motor-ranking-table tbody tr")).toHaveCount(6, { timeout: 90000 });
   await expect(page.locator(".motor-rate1-pre")).toHaveCount(0);
+  await expect(page.locator(".motor-ranking-table td.rate", { hasText: /^—$/ })).toHaveCount(0);
 });
