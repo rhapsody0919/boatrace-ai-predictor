@@ -84,23 +84,27 @@ const RACE_TABS = [
     key: "basic",
     desc: "勝率、2連對率、3連對率、平均ST，可依賽場（全國/當地）、等級、期間切換比較",
   },
-  {
-    key: "aiPrediction",
-    desc: "第一轉彎標展開預測與1號位失守指數。也能在這裡確認預測是否命中",
-  },
+  { key: "waku", desc: "選手在今日預想航道的成績、起跑分析與逃脫模擬" },
+  { key: "motor", desc: "本賽場馬達的成績與調子" },
   {
     key: "meet",
     desc: "出賽6名選手在本梯次的得分率、梯次名次，以及晉級準優勝戰所需的得分",
   },
+  {
+    key: "sonar",
+    desc: "與今日條件相近的過去比賽（相似比賽）中，哪些艇是如何決出勝負的",
+  },
+  {
+    key: "inCaution",
+    desc: "顯示1號艇是否容易未拿下第1名的1號位失守注意度、過去實際發生的比例，以及1號艇奪冠時的開獎組合",
+  },
   { key: "beforeInfo", desc: "展示時間、天氣與賽前報告" },
-  { key: "waku", desc: "選手在今日預想航道的成績、起跑分析與逃脫模擬" },
-  { key: "motor", desc: "本賽場馬達的成績與調子" },
   { key: "oddsList", desc: "發售中的賠率" },
   { key: "result", desc: "比賽確定後的名次與派彩。確定前不會顯示此分頁" },
 ];
 
 const RACE_TABS_INTRO =
-  "比賽頁面分為以下分頁，依此順序排列。前4個分頁一次比較6艘艇，後面的分頁則是選擇1艘艇深入查看。";
+  "比賽頁面依一天的流程分為以下分頁：展示前就能查看的4個、相似比賽與注意度的2個、展示後的臨場資訊、截止前的賠率，以及比賽確定後的結果。";
 
 function QuickFactsSection() {
   return (
@@ -149,7 +153,7 @@ function LaneOneSection() {
       <p>
         賽艇預測幾乎都圍繞著同一個問題：
         <strong>1號位能守住嗎？還是會被誰擊敗？</strong>
-        龍神雷達的「1號位失守指數」正是為每場比賽量化這件事。
+        龍神雷達的「1號位失守注意度」會為每場比賽顯示：在勝率差差不多的過去比賽中，1號艇未拿下第1名的比例。
       </p>
     </section>
   );
@@ -220,7 +224,7 @@ function ReadingPredictionSection() {
         <li>
           在<Link to="/zh-TW/">首頁</Link>
           <strong>選擇賽場和場次</strong>
-          。每張賽事卡片都顯示投注截止時間與預測預覽。
+          。每張賽事卡片都顯示投注截止時間與1號位失守注意度。
         </li>
         <li>
           <strong>查看6艇的客觀數據表</strong>。
@@ -229,8 +233,8 @@ function ReadingPredictionSection() {
           <DataPointModels points={DATA_POINTS} />
         </li>
         <li>
-          <strong>打開「AI預測」分頁</strong> —
-          第一轉彎標的展開預測（附各展開的機率）、1號位失守指數（數值高代表容易爆冷：派彩更高、命中率更低），比賽結束後也能在這裡確認預測是否命中。
+          <strong>打開「龍神聲納」與「1號位失守」分頁</strong> —
+          龍神聲納可查看與今日條件相近的過去比賽（相似比賽）的結果；1號位失守分頁以「容易爆冷／中等／穩健」三段顯示1號艇是否容易未拿下第1名。這是過去實績的比例，不保證比賽結果。
         </li>
       </ol>
       <RaceTabsList intro={RACE_TABS_INTRO} tabs={RACE_TABS} />

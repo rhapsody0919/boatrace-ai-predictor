@@ -2,17 +2,19 @@
 import { test, expect } from "../fixtures.js";
 
 // BOA-505: 各言語の入門ガイドもタブの名前と並び順を載せる。名前は raceTabs.* の訳と一致させる
+// 並びは1日の流れの順、龍神ソナーとイン崩れは別のタブ（導線の直し 2026-12。前は「AI予想」1つの古い一覧のまま通っていた）
 test.describe("各言語ガイドがレース詳細のタブ構成に追随している（BOA-505）", () => {
   const CASES = [
     [
       "/en/guide",
       [
         "Basic Info",
-        "AI Prediction",
-        "This Series",
-        "Just Before",
         "Lane Stats",
         "Motor",
+        "This Series",
+        "Ryujin Sonar",
+        "Lane-1 Upset",
+        "Just Before",
         "Odds",
         "Result",
       ],
@@ -21,11 +23,12 @@ test.describe("各言語ガイドがレース詳細のタブ構成に追随し�
       "/zh-TW/guide",
       [
         "基本資訊",
-        "AI預測",
-        "本梯次",
-        "臨場資訊",
         "艇號別資訊",
         "馬達",
+        "本梯次",
+        "龍神聲納",
+        "1號位失守",
+        "臨場資訊",
         "賠率",
         "結果",
       ],
@@ -34,11 +37,12 @@ test.describe("各言語ガイドがレース詳細のタブ構成に追随し�
       "/ko/guide",
       [
         "기본 정보",
-        "AI 예상",
-        "이번 시리즈",
-        "직전 정보",
         "번호별 정보",
         "모터",
+        "이번 시리즈",
+        "용신 소나",
+        "1코스 이변",
+        "직전 정보",
         "오즈",
         "결과",
       ],
