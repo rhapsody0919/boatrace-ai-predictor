@@ -9,9 +9,9 @@ test.describe("各言語ガイドがレース詳細のタブ構成に追随し�
       "/en/guide",
       [
         "Basic Info",
-        "This Series",
         "Lane Stats",
         "Motor",
+        "This Series",
         "Ryujin Sonar",
         "Lane-1 Upset",
         "Just Before",
@@ -23,9 +23,9 @@ test.describe("各言語ガイドがレース詳細のタブ構成に追随し�
       "/zh-TW/guide",
       [
         "基本資訊",
-        "本梯次",
         "艇號別資訊",
         "馬達",
+        "本梯次",
         "龍神聲納",
         "1號位失守",
         "臨場資訊",
@@ -37,9 +37,9 @@ test.describe("各言語ガイドがレース詳細のタブ構成に追随し�
       "/ko/guide",
       [
         "기본 정보",
-        "이번 시리즈",
         "번호별 정보",
         "모터",
+        "이번 시리즈",
         "용신 소나",
         "1코스 이변",
         "직전 정보",

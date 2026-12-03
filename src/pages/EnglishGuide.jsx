@@ -126,14 +126,14 @@ const RACE_TABS = [
     desc: "Win rate, top-2/top-3 rates and average ST, switchable by venue (national/local), grade and period",
   },
   {
-    key: "meet",
-    desc: "Each racer's points in this series, standing, and points needed to reach the semifinal",
-  },
-  {
     key: "waku",
     desc: "Results from the lane each racer is expected to start from, start analysis and the Nige simulation",
   },
   { key: "motor", desc: "Stats and condition of this venue's motors" },
+  {
+    key: "meet",
+    desc: "Each racer's points in this series, standing, and points needed to reach the semifinal",
+  },
   {
     key: "sonar",
     desc: "Past races with conditions close to today's (similar races): which boats finished where",
