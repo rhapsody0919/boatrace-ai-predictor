@@ -36,8 +36,8 @@ assert.equal(tied.raceCount, 3);
 assert.equal(tied.runningRacerCount, 2);
 for (const [input, expected] of [
   [{ key: 3, n: 55, top2Rate: 0.382 }, { kind: "rate", n: 55, ratePct: "38.2" }],
-  [{ n: 29, top2Rate: 0.5 }, { kind: "count", n: 29 }],
-  [{ n: 1, top2Rate: null }, { kind: "count", n: 1 }],
+  [{ n: 29, top2Rate: 0.5 }, { kind: "rate", n: 29, ratePct: "50.0" }],
+  [{ n: 1, top2Rate: null }, { kind: "none" }],
   [{ n: 30, top2Rate: 0.5 }, { kind: "rate", n: 30, ratePct: "50.0" }],
   [{ n: 30, top2Rate: 0 }, { kind: "rate", n: 30, ratePct: "0.0" }],
   [{ n: 30, top2Rate: 1 / 3 }, { kind: "rate", n: 30, ratePct: "33.3" }],

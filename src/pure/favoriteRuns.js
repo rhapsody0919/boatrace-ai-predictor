@@ -103,12 +103,11 @@ export const isSmallSampleStat = (stat) => stat?.kind === "rate" && stat.n < 30;
 
 /**
  * aggregateRacerCrossStats の号艇別の行から成績の一言を作る。
- * minRuns 未満は率を出さず走数だけ（トップは30）。/my は1で、30走未満も率を走数つきで出す（オーナー 2026-11-24、spec §2）
+ * 30走未満も率を走数つきで出す（トップ・/my とも。オーナー 2026-11-24、spec §2）。30走未満は画面で灰の字（isSmallSampleStat）
  */
-export function statLineOf(boatRow, minRuns = 30) {
+export function statLineOf(boatRow) {
   if (!boatRow || !(boatRow.n > 0)) return { kind: "none" };
   const { n, top2Rate } = boatRow;
-  if (n < minRuns) return { kind: "count", n };
   if (!Number.isFinite(top2Rate)) return { kind: "none" };
   // RacerPerformanceStats.jsx の枠番別2連率 → utils/formatters.js の
   // formatPercent と同じ (rate * 100).toFixed(1)。ここでは % を付けない。
