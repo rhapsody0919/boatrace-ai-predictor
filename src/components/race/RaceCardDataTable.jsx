@@ -13,11 +13,13 @@ import InlineFetchError from "../InlineFetchError";
 import { sortPlayers, partitionRows } from "./RaceCardDataTableLogic";
 import { RcdtHead, RcdtRows } from "./RaceCardDataTableParts";
 import RaceCardPeriodLines from "./RaceCardPeriodLines";
+import { TrendBody } from "./assist/AssistTrendFold";
 import "./RaceCardDataTable.css";
 
 function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  const [st30Open, setSt30Open] = useState(false);
   // expanded=falseの間はraceIdの代わりにnullを渡し、フックの呼び出し順は
   // 保ったままデータ取得だけを遅延させる（useRaceAnalysisDataはraceId無しなら
   // 内部のuseEffectが何もしないため、フェッチが発生しない）
@@ -63,6 +65,39 @@ function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
           players={sortedPlayers}
           raceDate={String(raceId).slice(0, 10)}
         />
+      )}
+
+      {/* 開いたときだけ、6艇の平均ST（直近30走）の推移（V-35、オーナー 2026-12-03 案1「推移の部品を再利用」）。
+          基本情報タブ・思考アシストと同じ部品で、押したときだけ6人分の走を取る */}
+      {expanded && (
+        <>
+          <button
+            type="button"
+            className="rcdt-expand-btn rcdt-st30-btn"
+            aria-expanded={st30Open}
+            onClick={() => setSt30Open((v) => !v)}
+          >
+            {t("basicInfo.trend.title", {
+              metric: t("basicInfo.metrics.avgSt"),
+            })}
+            <span
+              className={`rcdt-chevron ${st30Open ? "rcdt-chevron-open" : ""}`}
+            >
+              ▾
+            </span>
+          </button>
+          {st30Open && (
+            <TrendBody
+              metric="avgSt"
+              racers={sortedPlayers.map((p) => ({
+                boat: p.number,
+                name: p.name,
+                racerId: p.racerId,
+              }))}
+              raceId={raceId}
+            />
+          )}
+        </>
       )}
 
       <button
