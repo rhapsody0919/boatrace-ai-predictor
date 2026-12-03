@@ -63,4 +63,8 @@ export const TERM_MEANING_OF = Object.freeze({
   stStable: "stStable",
   stBreakout: "stBreakout",
   stLate: "stLate",
+  // 今節タブの見出し・注記の語（意味の段だけの「?」。得点率は boatrace.jp 用語辞典 38/y_287、準優勝戦 12/y_112。勝負駆けは公式に無い通称）
+  meetScoreRate: "scoreRate",
+  meetOnTheBubble: "onTheBubble",
+  meetRounds: "meetRounds",
 });

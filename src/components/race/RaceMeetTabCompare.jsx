@@ -6,6 +6,7 @@ import { FINISH_ABSENT, MEET_SMALL_SAMPLE_RUNS, meetRateHidden } from "../../pur
 import { rankInBorder, EXCLUDED_LABEL_KEY } from "./RaceMeetTabModel";
 import RaceMeetTabCompareSide from "./RaceMeetTabCompareSide";
 import { BoatRowSelectButton } from "./RaceMeetTabForecast";
+import TermHintButton from "./TermHintButton.jsx";
 
 // 得点率は平均なので「1着→6着」と「3着→3着」が同じ5.00になる。
 // 次をどう見るかは並びで変わる
@@ -273,7 +274,11 @@ function CompareTable({ m }) {
       <thead>
         <tr>
           <th scope="col">{t("meetTab.colBoat")}</th>
-          <th scope="col">{t("meetTab.colScore")}</th>
+          {/* 「?」の押せる範囲（::before）は右へ5px出る。見出しの右の余白が0だとセルの外へはみ出す（layout の BOA-619 の試験） */}
+          <th scope="col" style={{ paddingRight: "var(--spacing-2)" }}>
+            {t("meetTab.colScore")}
+            <TermHintButton termKey="meetScoreRate" />
+          </th>
           <th scope="col">{t("meetTab.colRank")}</th>
           <th scope="col">
             {/* Ｗ優勝戦の節では、節内順位は片側（24人前後）の中の順位なのに、
@@ -302,7 +307,10 @@ export default function RaceMeetTabCompare({ m }) {
   if (!(ranking.length > 0 || notYetRun.length > 0)) return null;
   return (
     <div className="rmt-card">
-      <h3 className="rmt-card-title">{t("meetTab.compareTitle")}</h3>
+      <h3 className="rmt-card-title">
+        {t("meetTab.compareTitle")}
+        <TermHintButton termKey="meetRounds" />
+      </h3>
       {/* PC（1200px 以上）は表を左、注記を右の2段（BOA-881） */}
       <div className="race-split">
         <div className="race-split__main">

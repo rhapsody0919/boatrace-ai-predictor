@@ -54,12 +54,10 @@ export default function TermHintButton({
 
   useCloseOnOutside(position, setPosition, buttonRef, popoverRef);
 
-  // 説明文は locales の termHints.* に4言語で置く（BOA-592）。キーが無い用語は ? を出さない
+  // 説明文は locales の termHints.* に4言語で置く（BOA-592）。説明も意味も無い用語は ? を出さない
   const hintKey = `termHints.${termKey}`;
   // i18n の初期化の外（検査の静的な描画で react-i18next の既定を使うとき）は exists が無いので、出さない
-  if (typeof i18n?.exists !== "function" || !i18n.exists(hintKey)) return null;
-  // 段に分けた説明は { reading, verified } の形で置ける（文字列なら今までどおり1つの説明）
-  const explanation = t(hintKey, { ...values, returnObjects: true });
+  if (typeof i18n?.exists !== "function") return null;
   const meaningKey = TERM_MEANING_OF[termKey]
     ? `termMeanings.${TERM_MEANING_OF[termKey]}`
     : null;
@@ -67,6 +65,11 @@ export default function TermHintButton({
     meaningKey && i18n.exists(meaningKey)
       ? t(meaningKey, { returnObjects: true })
       : undefined;
+  const hasHint = i18n.exists(hintKey);
+  // 見出し・注記の語の「?」は意味の段だけで出す（termHints が無くてよい。hints-rule-proposal.md §4、オーナー 2026-12-03）
+  if (!hasHint && !meaning) return null;
+  // 段に分けた説明は { reading, verified } の形で置ける（文字列なら今までどおり1つの説明）
+  const explanation = hasHint ? t(hintKey, { ...values, returnObjects: true }) : undefined;
 
   const handleToggle = (event) => {
     event.stopPropagation();
