@@ -4369,6 +4369,10 @@
       "title": "What is Previous race this meet?",
       "text": "The finish position in the racer's last race before this one in the same meet"
     },
+    "raceGrade": {
+      "title": "What is Race grade?",
+      "text": "The rank of a race: SG, G1 (including Premium G1), G2, G3, and ippan (general) from the top"
+    },
     "entryCourse": {
       "title": "What is Entry course?",
       "text": "The course a boat actually took in the race itself (course 1 is the innermost). It can differ from the boat number, e.g. with maezuke"
