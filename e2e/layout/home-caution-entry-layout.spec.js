@@ -42,3 +42,38 @@ test("英語のトップには出さない（行き先の /today が ja 専用�
   await expect(page.locator(".upcoming-deadline, .venue-grid").first()).toBeVisible({ timeout: 30000 });
   await expect(page.locator(".home-caution-entry")).toHaveCount(0);
 });
+
+// 保証しない旨と › が、右下に浮く「ご意見」のボタン（.site-fb-btn）に隠れない（ファン評価 P2 → 断りの欠けとして直す、窓口 2026-12-03）。
+// 767px 以下では断りの行がボタンの左で折れること（縦の位置に依らない）と、開いたままの最初の画面で見出し・断り・› がボタンと重ならないこと
+test("断りと › が「ご意見」のボタンに隠れない", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const entry = page.locator(".home-caution-entry");
+  await expect(page.locator(".upcoming-deadline")).toBeVisible({ timeout: 20000 });
+  await expect(entry).toBeVisible({ timeout: 20000 });
+  await expect(page.locator(".site-fb-btn")).toBeVisible({ timeout: 20000 });
+  const m = await entry.evaluate((el) => {
+    const box = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    const textRects = (node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()].map(box);
+    };
+    const card = el.getBoundingClientRect();
+    const after = getComputedStyle(el, "::after");
+    const arrowTop = card.top + parseFloat(after.top);
+    const arrowRight = card.right - parseFloat(after.right);
+    return {
+      btn: box(document.querySelector(".site-fb-btn").getBoundingClientRect()),
+      desc: textRects(el.querySelector(".home-caution-entry__desc")),
+      label: textRects(el.querySelector(".home-caution-entry__label")),
+      arrow: { left: arrowRight - 16, top: arrowTop, right: arrowRight, bottom: arrowTop + parseFloat(after.lineHeight) },
+    };
+  });
+  const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const covered = [...m.desc, ...m.label, m.arrow].filter((r) => hit(r, m.btn));
+  expect(covered, "見出し・断り・› がボタンと重ならない").toEqual([]);
+  if (page.viewportSize().width <= 767) {
+    const right = Math.max(...m.desc.map((r) => r.right));
+    expect(right, "断りの行はボタンの左で折れる").toBeLessThanOrEqual(m.btn.left);
+  }
+});
