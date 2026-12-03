@@ -114,8 +114,8 @@ export function buildBatchText({ t, venueName, races, raceId, lang, now }) {
 /**
  * そのレースの会場の、締切前のレースの一覧。キャッシュ済みの日付の予想データから選ぶ（新しい取得は無い）。
  * 戻り値は { dayRaces, failed }（dayRaces は日付の全レース。締切の時刻での選び直しは呼び手が今の時刻で行う）。取れていない間は dayRaces が null。取得に失敗したときは failed（画面に断りを出す）。
- * ページが開いているレースの会場は必ず日付のデータに入るので、会場のレースが1つも無い応答も失敗に数える
- * （RPC のエラーは空のデータで返るため、fetchFailed だけでは拾えない）
+ * ページが開いているレースの会場は必ず日付のデータに入るので、会場のレースが1つも無い応答も失敗に数える。
+ * 取得の失敗（Edge API と RPC の両方）は getPredictions が fetchFailed で返す（RPC の失敗は supabaseClient.js の throwOnError で例外になり、そこで fetchFailed に変わる）
  */
 export function useBatchRaces(raceId, venueCode) {
   const date = parseRaceId(raceId)?.date ?? null;

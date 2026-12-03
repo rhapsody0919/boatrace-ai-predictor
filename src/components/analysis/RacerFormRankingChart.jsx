@@ -8,6 +8,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getTodaysRacerFormRanking } from "../../services/racerQueries3.js";
+import InlineFetchError from "../InlineFetchError";
 import FormRankingDiffBars from "./FormRankingDiffBars";
 import "./MotorConditionChart.css";
 
@@ -42,24 +43,26 @@ function RacerFormRankingChart() {
   const { t } = useTranslation();
   const [ranking, setRanking] = useState({ rising: [], falling: [] });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // 失敗は真偽だけ持ち、取得の生のエラー文は画面に出さない（共通の InlineFetchError。取り直しはこの部分だけ）
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     const loadRanking = async () => {
       try {
         setLoading(true);
-        setError(null);
+        setError(false);
         const data = await getTodaysRacerFormRanking(10);
         setRanking(data);
       } catch (err) {
-        setError(err.message || t("analysis.dataLoadError"));
+        setError(true);
         console.error("Failed to load today's racer form ranking:", err);
       } finally {
         setLoading(false);
       }
     };
     loadRanking();
-  }, []);
+  }, [reloadKey]);
 
   const isEmpty = ranking.rising.length === 0 && ranking.falling.length === 0;
   const venueLabel = (row) =>
@@ -73,10 +76,8 @@ function RacerFormRankingChart() {
       </p>
 
       {loading && <div className="loading-state">{t("analysis.loading")}</div>}
-      {error && (
-        <div className="error-state">
-          {t("analysis.error", { message: error })}
-        </div>
+      {!loading && error && (
+        <InlineFetchError onRetry={() => setReloadKey((k) => k + 1)} />
       )}
 
       {!loading && !error && isEmpty && (
