@@ -319,4 +319,13 @@
   .my-part .favorite-runs__links {
     flex-wrap: wrap;
   }
+
+  /* 部品の中では PC もスマホと同じく4件で畳み、「あと N件を見る」で開く（オーナー 2026-12-03） */
+  .my-part .favorite-runs__row--extra {
+    display: none;
+  }
+
+  .my-part .favorite-runs__toggle--more {
+    display: flex;
+  }
 }

@@ -290,6 +290,7 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
           fallback={fallback}
           favState={favState}
           racerCount={racers.length}
+          inMyBoard={inMyBoard}
         />
       ) : (
         <RunsBody

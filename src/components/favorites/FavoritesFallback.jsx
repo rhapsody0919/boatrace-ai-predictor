@@ -162,17 +162,22 @@ function VenueCountLink({ openVenueCount, favState }) {
   );
 }
 
-/** 出走が無いとき（☆0件・今日の出走なし）の中身 */
+/**
+ * 出走が無いとき（☆0件・今日の出走なし）の中身。
+ * inMyBoard: /my では文と☆の付け方だけを出す（☆会場・SG・G1 は別の部品が出すので2回出さない、spec §2）
+ */
 export default function FavoritesFallback({
   fallback,
   favState,
   racerCount,
   nextOpenDates,
+  inMyBoard = false,
 }) {
   const { t } = useTranslation();
   const stateText = useVenueStateText(nextOpenDates);
   const { favVenues, gradeVenues, openVenueCount } = fallback;
-  const hasGrades = gradeVenues.length > 0;
+  const hasGrades = !inMyBoard && gradeVenues.length > 0;
+  const shownFavVenues = inMyBoard ? [] : favVenues;
   const message =
     favState === "no_runs"
       ? t("favorites.fallback.noRuns", { count: racerCount })
@@ -185,9 +190,9 @@ export default function FavoritesFallback({
   return (
     <>
       <p className="favorite-runs__message">{message}</p>
-      {(favVenues.length > 0 || hasGrades) && (
+      {(shownFavVenues.length > 0 || hasGrades) && (
         <ul className="favorite-runs__alt-list">
-          {favVenues.map((venue) => (
+          {shownFavVenues.map((venue) => (
             <FavVenueAlt
               key={`fav-${venue.venueCode}`}
               venue={venue}
@@ -204,7 +209,7 @@ export default function FavoritesFallback({
           ))}
         </ul>
       )}
-      {!hasGrades && openVenueCount > 0 && (
+      {!inMyBoard && !hasGrades && openVenueCount > 0 && (
         <VenueCountLink openVenueCount={openVenueCount} favState={favState} />
       )}
       {favState === "no_favorites" && (
