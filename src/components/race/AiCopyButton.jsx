@@ -188,6 +188,9 @@ export function AiCopyResultButton({ raceId, prediction, race, venueCode, onCopy
       <p style={{ margin: 0, fontSize: "var(--font-size-sm)", lineHeight: 1.5, color: "var(--text-secondary)" }}>
         {t("aiCopy.resultBannerNote")}
       </p>
+      <p className="ai-copy-result__age" style={{ margin: 0, fontSize: "var(--font-size-sm)", lineHeight: 1.5, color: "var(--text-secondary)" }}>
+        {t("home.aiIntro.ageNotice")}
+      </p>
       {job && (
         <ResultTextRunner raceId={raceId} prediction={prediction} race={race} venueCode={venueCode} job={job} />
       )}

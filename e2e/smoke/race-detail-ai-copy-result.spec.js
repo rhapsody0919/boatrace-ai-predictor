@@ -30,6 +30,7 @@ test.describe("AI用にコピー: 結果つきでコピー", () => {
       "結果と払戻金を付けてコピーします。AI と材料と結果を見比べられます",
     );
     expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator(".ai-copy-result")).toContainText("日本国内に住む20歳以上");
     // 未確定の帯・ページ末尾のボタンは出ない
     await expect(page.locator(".ai-copy-banner")).toHaveCount(0);
     await expect(page.locator(".ai-copy-btn-inline")).toHaveCount(0);
