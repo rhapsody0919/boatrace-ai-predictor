@@ -54,10 +54,10 @@ test("main: 矢印の番号をそのまま5区分。出所が無ければ NULL",
 });
 
 test("版は表ごと: race は RACE_FACTS_RULE_VERSION、run は RUN_FACTS_RULE_VERSION", () => {
-  assert.equal(RACE_FACTS_RULE_VERSION, 4);
+  assert.equal(RACE_FACTS_RULE_VERSION, 5);
   assert.equal(RUN_FACTS_RULE_VERSION, 2, "run の規則は変えていないので上げない（kb の run_facts を書き直さない）");
-  assert.equal(buildKbRaceFact(KB_RACE, null, kbMeta).rule_version, 4);
-  assert.equal(buildMainRaceFact({ race: MAIN_RACE, conditions: MAIN_COND }).rule_version, 4);
+  assert.equal(buildKbRaceFact(KB_RACE, null, kbMeta).rule_version, 5);
+  assert.equal(buildMainRaceFact({ race: MAIN_RACE, conditions: MAIN_COND }).rule_version, 5);
   for (const r of buildKbRunFacts(KB_RACE, KB_BOATS)) assert.equal(r.rule_version, 2);
   for (const r of buildMainRunFacts(MAIN_RACE, MAIN_ENTRIES)) assert.equal(r.rule_version, 2);
 });
@@ -86,10 +86,10 @@ test("wind_sector の入った行・入らない行が 212 の CHECK を通る",
   }
   const got = (await db.query("SELECT race_id, wind_sector, rule_version FROM race_facts ORDER BY race_id")).rows;
   assert.deepEqual(got.map((r) => [r.race_id, r.wind_sector, r.rule_version]), [
-    ["2025-11-30-18-05", "head_strong", 4],
-    ["2025-11-30-18-06", null, 4],
-    ["2026-11-20-18-05", "tail_strong", 4],
-    ["2026-11-20-18-06", null, 4],
+    ["2025-11-30-18-05", "head_strong", 5],
+    ["2025-11-30-18-06", null, 5],
+    ["2026-11-20-18-05", "tail_strong", 5],
+    ["2026-11-20-18-06", null, 5],
   ]);
   await assert.rejects(
     insert("race_facts", RACE_FACT_COLUMNS, { ...rows[1], race_id: "2025-11-30-18-07", race_number: 7, wind_sector: "head" }),
