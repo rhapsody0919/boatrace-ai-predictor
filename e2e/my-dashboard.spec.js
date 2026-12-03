@@ -4,7 +4,9 @@
 import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
-const DEFAULT = ["締切が近いレース", "今日のイン崩れ注意度", "お気に入り選手の出走", "勝率の変化"];
+// 既定の6つ（オーナー 2026-12-02、spec §2）
+const DEFAULT = ["締切が近いレース", "今日のイン崩れ注意度", "今日の SG・G1", "お気に入り選手の出走", "勝率の変化", "今日の開催"];
+const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.favoriteRuns", "my.formRanking", "my.venuesToday"];
 const names = (page) => page.locator(".my-part__title h2").allTextContents();
 const raw = (page) => page.evaluate((k) => localStorage.getItem(k), KEY);
 

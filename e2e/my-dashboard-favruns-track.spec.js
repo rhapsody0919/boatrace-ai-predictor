@@ -17,7 +17,7 @@ const events = (page, name) => page.evaluate((n) => window.myEvents.filter((e) =
 test("/my の中の行のリンクは my_part_click", async ({ page }) => {
   await prepare(page);
   await page.goto("/my", { waitUntil: "domcontentloaded" });
-  const link = page.locator(".my-part .favorite-runs__link").first();
+  const link = page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: "お気に入り選手の出走" }) }).locator(".favorite-runs__link").first();
   await expect(link).toBeVisible({ timeout: 20000 });
   await link.evaluate((el) => el.addEventListener("click", (e) => e.preventDefault(), { once: true }));
   await link.click();

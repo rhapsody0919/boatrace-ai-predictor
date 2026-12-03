@@ -3,7 +3,10 @@
 import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
-const DEFAULT = ["締切が近いレース", "今日のイン崩れ注意度", "お気に入り選手の出走", "勝率の変化"];
+// 既定の6つ（オーナー 2026-12-02、spec §2）
+const DEFAULT = ["締切が近いレース", "今日のイン崩れ注意度", "今日の SG・G1", "お気に入り選手の出走", "勝率の変化", "今日の開催"];
+const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.favoriteRuns", "my.formRanking", "my.venuesToday"];
+const swap01 = (a) => [a[1], a[0], ...a.slice(2)];
 const names = (page) => page.locator(".my-part__title h2").allTextContents();
 const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
 const menu = (page, name) => part(page, name).getByRole("button", { name: `${name}のメニュー` });
@@ -29,7 +32,7 @@ test("⋯で外す→元に戻すで同じ位置・上へ下へ・再読みで�
   await open(page);
   await menu(page, DEFAULT[1]).click();
   await page.getByRole("menuitem", { name: "マイボードから外す" }).click();
-  expect(await names(page)).toEqual([DEFAULT[0], DEFAULT[2], DEFAULT[3]]);
+  expect(await names(page)).toEqual(DEFAULT.filter((_, i) => i !== 1));
   await expect(page.locator(".my-dashboard__banner")).toHaveCount(0); // 保存ができたので帯は消える
   await expect.poll(() => page.evaluate(() => window.myEvents.filter((e) => e[1] === "my_part_remove")))
     .toEqual([["event", "my_part_remove", { part_type: "my.todayInCaution", my_entry: "my_page" }]]);
@@ -39,11 +42,11 @@ test("⋯で外す→元に戻すで同じ位置・上へ下へ・再読みで�
   await menu(page, DEFAULT[0]).click();
   await expect(page.getByRole("menuitem", { name: "上へ" })).toBeDisabled();
   await page.getByRole("menuitem", { name: "下へ" }).click();
-  expect(await names(page)).toEqual([DEFAULT[1], DEFAULT[0], DEFAULT[2], DEFAULT[3]]);
+  expect(await names(page)).toEqual(swap01(DEFAULT));
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator(".my-part__title h2").first()).toHaveText(DEFAULT[1]);
   expect((await stored(page)).items.map((it) => it.card)).toEqual(
-    ["my.todayInCaution", "my.upcomingDeadline", "my.favoriteRuns", "my.formRanking"]);
+    swap01(DEFAULT_CARDS));
 });
 
 test("⋯ は Escape と外を押すと閉じる", async ({ page }) => {
@@ -72,12 +75,12 @@ test("全部外した保存は空の状態。最初の並びに戻せる", async
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "最初の並びに戻す" }).click();
   expect(await names(page)).toEqual(DEFAULT);
-  expect((await stored(page)).items).toHaveLength(4);
+  expect((await stored(page)).items).toHaveLength(DEFAULT.length);
 });
 
 test("壊れた保存・新しい版では ⋯ を出さない", async ({ page }) => {
   await open(page, "{");
-  await expect(page.locator(".my-part")).toHaveCount(4);
+  await expect(page.locator(".my-part")).toHaveCount(DEFAULT.length);
   await expect(page.locator(".my-part__menu-btn")).toHaveCount(0);
 });
 

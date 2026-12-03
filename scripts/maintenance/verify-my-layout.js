@@ -3,7 +3,7 @@
  *
  * 照らす物（docs/design/my-dashboard/spec.md §2・§3、plan.md §7、ADR-0108 決定2）:
  * 保存が無い・壊れた JSON・知らない card・新しい version・空の items・上限12・同じ主語の重複・過ぎたレース、
- * 知らない card を含む保存に足す・外す・並べ替えても残る、保存が無い人が足すと既定の4つ＋1つ、旧 id の読み替え。
+ * 知らない card を含む保存に足す・外す・並べ替えても残る、保存が無い人が足すと既定（6つ）＋1つ、旧 id の読み替え。
  */
 import {
   LAYOUT_LIMIT, addItem, itemKey, layoutKey, moveItem, normalizeLayout, parseLayout,
@@ -21,19 +21,20 @@ const cards = (items) => items.map((it) => it.card);
 const TODAY = "2026-12-01";
 const save = (items, extra = {}) => JSON.stringify({ version: 1, scene: MY_SCENE, items, ...extra });
 const read = (raw) => normalizeLayout(parseLayout(raw, MY_SCENE), MY_CATALOG, TODAY);
-const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.favoriteRuns", "my.formRanking"];
+// 既定の6つ（オーナー 2026-12-02「デフォルトが4つだが、もっとあった方が良い」→ 6つを選んだ、spec §2）
+const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.favoriteRuns", "my.formRanking", "my.venuesToday"];
 
 // キーと既定
 check("キーは boatai-user:layout:my（boatai: でない）", layoutKey(MY_SCENE) === "boatai-user:layout:my");
 check("上限は12", LAYOUT_LIMIT === 12);
-check("既定は 締切→注意度→☆選手の出走→勝率の変化", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
+check("既定は 締切→注意度→SG・G1→☆選手の出走→勝率の変化→今日の開催", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
 // 10種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）
 check("部品は10種", Object.keys(MY_PARTS).length === 10);
 check("見立ては注意度だけ", equal(Object.keys(MY_PARTS).filter((c) => MY_PARTS[c].judgement), ["my.todayInCaution"]));
 
 // 読む: 5つの状態＋空
 const none = read(null);
-check("保存が無い → default で既定の4つ", none.status === "default" && equal(cards(none.items), DEFAULT_CARDS));
+check("保存が無い → default で既定（6つ）", none.status === "default" && equal(cards(none.items), DEFAULT_CARDS));
 for (const raw of ["{bad", "null", "[]", '{"version":"1","scene":"my","items":[]}', '{"version":1,"scene":"my","items":{}}', '{"version":0,"scene":"my","items":[]}']) {
   const r = read(raw);
   check(`壊れた保存 → broken で既定: ${raw}`, r.status === "broken" && equal(cards(r.items), DEFAULT_CARDS));
@@ -77,7 +78,7 @@ check("読んでも保存の文字列を作り直さない（parse は生の ite
 
 // 書く: 足す
 const added = addItem(null, { card: "racer.courseStats", params: { racerId: 4320 } }, MY_CATALOG, TODAY);
-check("保存が無い人が足すと既定の4つ＋1つ", added.result === "added" && equal(cards(added.items), [...DEFAULT_CARDS, "racer.courseStats"]));
+check("保存が無い人が足すと既定（6つ）＋1つ", added.result === "added" && equal(cards(added.items), [...DEFAULT_CARDS, "racer.courseStats"]));
 check("同じ部品と主語は足さない（exists）", addItem(added.items, { card: "racer.courseStats", params: { racerId: 4320 } }, MY_CATALOG, TODAY).result === "exists");
 check("形の違う item は足さない（invalid）", addItem([], { card: "venue.courseFirstRate", params: { venueCode: 0 } }, MY_CATALOG, TODAY).result === "invalid" &&
   addItem([], { card: "future.part" }, MY_CATALOG, TODAY).result === "invalid");
@@ -103,7 +104,7 @@ const down = moveItem(raw, key({ card: "my.upcomingDeadline" }), key({ card: "my
 check("下へ1つ（⋯の下へ）", equal(cards(down.items), ["my.favoriteRuns", "future.a", "my.upcomingDeadline", "future.b", "my.formRanking"]));
 check("知らない鍵の並べ替えは missing", moveItem(raw, "future.a", key({ card: "my.formRanking" }), MY_CATALOG, TODAY).result === "missing");
 const movedDefault = moveItem(null, "my.formRanking", "my.upcomingDeadline", MY_CATALOG, TODAY);
-check("保存が無い人の並べ替えは既定の上で", equal(cards(movedDefault.items), ["my.formRanking", "my.upcomingDeadline", "my.todayInCaution", "my.favoriteRuns"]));
+check("保存が無い人の並べ替えは既定の上で", equal(cards(movedDefault.items), ["my.formRanking", ...DEFAULT_CARDS.filter((c) => c !== "my.formRanking")]));
 
 // 書く: 過ぎたレースは書く時に落とす
 const pinRaw = [{ card: "race.pins", params: { raceIds: ["2026-11-30-12-07", "2026-12-01-01-03"] } }, { card: "future.a" }];
