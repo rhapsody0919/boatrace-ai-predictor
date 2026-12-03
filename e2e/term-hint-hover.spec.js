@@ -61,3 +61,13 @@ test("キーボードは Enter で開き、Esc で閉じて「?」へ戻る", as
   await expect(page.locator(".term-hint__popover")).toBeHidden();
   await expect(button).toBeFocused();
 });
+
+test("通りすがり（重ねて250ms以内に離す）では開かない", async ({ page }) => {
+  const button = await openVenue(page);
+  const box = await button.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(80);
+  await page.mouse.move(2, 2);
+  await page.waitForTimeout(500);
+  await expect(page.locator(".term-hint__popover")).toBeHidden();
+});

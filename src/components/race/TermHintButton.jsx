@@ -40,6 +40,8 @@ function useCloseOnOutside(position, setPosition, buttonRef, popoverRef) {
 
 // マウスを離してから閉じるまでの猶予。「?」から吹き出しへ動く間に閉じない
 const HOVER_CLOSE_DELAY_MS = 150;
+// 重ねてから開くまでの待ち。表をなぞって読むときに、通りすがりの「?」が開いてちらつかない（目安、根拠なし。ファン評価 P2）
+const HOVER_OPEN_DELAY_MS = 250;
 
 // 開き方。マウスを重ねて開いたとき（hover）は離れると閉じ、押した・キーボードで開いたとき（pinned）は
 // 押すか外を押すか Esc まで開いたまま。タッチ・ペンは hover が無いので今までどおり押して開く（オーナー 2026-12-03）
@@ -80,7 +82,10 @@ function useHintOpening(position, setPosition, buttonRef) {
     if (event.pointerType !== "mouse") return;
     cancelClose();
     if (position) return;
-    openFrom(buttonRef.current.querySelector("button"));
+    closeTimer.current = setTimeout(
+      () => openFrom(buttonRef.current.querySelector("button")),
+      HOVER_OPEN_DELAY_MS,
+    );
   };
   const handleHoverLeave = (event) => {
     if (event.pointerType !== "mouse" || pinned.current) return;
