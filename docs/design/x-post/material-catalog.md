@@ -1,4 +1,4 @@
-<!-- inventory: X の機能紹介の投稿に使える龍神の強み・機能（題材の台帳）。行 ID は docs/design/indicator-parts/inventory/*.md に合わせる -->
+<!-- inventory: what=X の機能紹介に使える龍神の強み・機能; key=行ID（indicator-parts の ID か「新」＋部品名）; as-of=2026-12-03 -->
 # X の機能紹介の題材の台帳（龍神の強み・機能）
 
 X の機能紹介の投稿で使う題材（龍神の強み・機能）を並べた台帳。投稿は、ここから1本ずつ題材を選んで作る。
