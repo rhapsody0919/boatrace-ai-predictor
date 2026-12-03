@@ -229,8 +229,9 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     // 見出し（.selected-motor-heading）はクリック直後の1回の描画で一瞬出て、推移の取得中
     // （.loading-state）は消える。見出しだけで終えると推移の要求が録画に入らず、strict
     // 再生で落ちる（BOA-594）。取得が終わってからしか描かれない推移の点まで待つ
+    // 推移は1走1点の共通の図（T-27、RacerRunTrend）。日平均の recharts の線から替えたので、走の線を待つ
     await expect(
-      page.locator(".motor-condition-container .recharts-line-dot").first(),
+      page.locator(".motor-condition-container .racer-run-trend .trc-line.racer-run-series").first(),
     ).toBeVisible({ timeout: 10000 });
     await expect(page.locator(".loading-state")).toHaveCount(0);
     await expect(page.locator(".selected-motor-heading")).toBeVisible();

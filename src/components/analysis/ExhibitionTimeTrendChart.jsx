@@ -3,17 +3,21 @@
  * 本日開催中の会場・レースを選ぶと、そのレースに出走する6選手について
  * 展示タイム（周回展示の2周目の150mのタイム）が過去90日間でどう推移しているかを表示する。
  * 「展示タイム最速艇の1着転換率」（会場・枠番単位）とは異なり、選手個人単位の推移を見る機能。
+ * 推移は1走1点（T-27、オーナー 2026-12-03 承認）。選手ページの展示タイムの推移（P-31）と同じ部品 RacerRunTrend で描く。
+ * 日平均の線は同じ日の別の会場の走を混ぜ、押してもどの走か分からなかった
  */
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getRaceExhibitionTimeBreakdown } from "../../services/raceQueries2.js";
-import { getExhibitionTimeTrend } from "../../services/racerQueries3.js";
+import { getExhibitionTimeRuns } from "../../services/racerQueries8.js";
 import { STADIUM_NAMES as VENUE_NAMES } from "../../constants";
 import { useVenueRaceSelector } from "../../hooks/useVenueRaceSelector";
-import TrendLineChart from "./TrendLineChart";
+import RacerRunTrend from "../racer/RacerRunTrend";
+import { NARROW_CHART_RUNS } from "../racer/racerPerformanceView.js";
 import { bestOf } from "../../utils/bestOf";
 import DrillDownHeader from "./DrillDownHeader";
 import "./MotorConditionChart.css";
+import "../racer/RacerPerformanceStats.css";
 
 function ExTrendVenueRaceControls({
   venues,
@@ -75,9 +79,7 @@ function ExTrendBreakdownRow({ row, bestAvgTimeBoats, setDrillDownRacer, t }) {
   return (
     <tr
       className={`motor-ranking-row ${row.racer_id === null ? "non-clickable-row" : ""}`}
-      onClick={() =>
-        row.racer_id !== null && setDrillDownRacer(row.racer_id)
-      }
+      onClick={() => row.racer_id !== null && setDrillDownRacer(row.racer_id)}
     >
       <td className="rank">{row.boat_number}</td>
       <td translate="no">{row.player_name?.replace(/\s+/g, "")}</td>
@@ -106,30 +108,34 @@ function ExTrendBreakdownTable({
   t,
 }) {
   return (
-    <div className="table-wrapper">
-      <table className="motor-ranking-table">
-        <thead>
-          <tr>
-            <th>{t("analysis.laneHeader")}</th>
-            <th>{t("table.playerName")}</th>
-            <th>{t("analysis.exTrend.todayTimeHeader")}</th>
-            <th>{t("analysis.exTrend.avgTimeHeader")}</th>
-            <th>{t("analysis.sampleCountHeader")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {breakdown.map((row) => (
-            <ExTrendBreakdownRow
-              key={row.boat_number}
-              row={row}
-              bestAvgTimeBoats={bestAvgTimeBoats}
-              setDrillDownRacer={setDrillDownRacer}
-              t={t}
-            />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <div className="table-wrapper">
+        <table className="motor-ranking-table">
+          <thead>
+            <tr>
+              <th>{t("analysis.laneHeader")}</th>
+              <th>{t("table.playerName")}</th>
+              <th>{t("analysis.exTrend.todayTimeHeader")}</th>
+              <th>{t("analysis.exTrend.avgTimeHeader")}</th>
+              <th>{t("analysis.sampleCountHeader")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {breakdown.map((row) => (
+              <ExTrendBreakdownRow
+                key={row.boat_number}
+                row={row}
+                bestAvgTimeBoats={bestAvgTimeBoats}
+                setDrillDownRacer={setDrillDownRacer}
+                t={t}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* 表の行の読み方なので、表を出している間だけ（図を開いた後は表が無い。ファン評価 12/3） */}
+      <p className="table-note">{t("analysis.exTrend.note")}</p>
+    </>
   );
 }
 
@@ -137,9 +143,19 @@ function ExTrendDrillDown({
   drillDownRacer,
   drillDownRacerName,
   setDrillDownRacer,
-  chartData,
+  runs: allRuns,
+  raceId,
   t,
 }) {
+  // 表の「過去の平均展示タイム」と同じく、選んだレースより前の走だけ（展示の後に開いても当日の走を混ぜない）
+  const runs = allRuns.filter((r) => r.raceId < raceId);
+  // 点線は90日の全走の平均（推移の点と同じ走が母数）。スマホ幅は直近50走だけ描き、平均は変えない（選手ページの P-31 と同じ）
+  const narrow = window.matchMedia?.("(max-width: 600px)").matches ?? false;
+  const shown = narrow ? runs.slice(-NARROW_CHART_RUNS) : runs;
+  const avg =
+    runs.length > 0
+      ? runs.reduce((a, r) => a + r.exhibitionTime, 0) / runs.length
+      : null;
   return (
     <>
       <DrillDownHeader
@@ -152,17 +168,21 @@ function ExTrendDrillDown({
         racerLinkLabel={t("analysis.racerPageLink")}
       />
 
-      {chartData.length > 0 ? (
-        <TrendLineChart
-          data={chartData}
-          yAxisLabel={t("analysis.exTrend.yAxis")}
-          yAxisDomain={["dataMin - 0.1", "dataMax + 0.1"]}
-          tooltipFormatter={(value) => value.toFixed(2)}
-          series={[
+      {runs.length > 0 ? (
+        <RacerRunTrend
+          rows={shown.map((r) => ({
+            raceKey: r.raceId,
+            avg_exhibition_time: r.exhibitionTime,
+            run: r,
+          }))}
+          metric="exhibition"
+          label={t("analysis.exTrend.legend")}
+          lines={[
             {
-              dataKey: "exhibition_time",
-              name: t("analysis.exTrend.legend"),
-              stroke: "var(--brand-accent-primary)",
+              value: avg,
+              text: t("wakuInfo.sixBoat.avg", { value: avg?.toFixed(2) }),
+              sub: t("analysis.motor.genTrend.runs", { n: runs.length }),
+              cls: "avg",
             },
           ]}
         />
@@ -205,7 +225,7 @@ async function loadTrend({
   try {
     setLoading(true);
     setError(null);
-    const data = await getExhibitionTimeTrend(drillDownRacer);
+    const data = await getExhibitionTimeRuns(drillDownRacer);
     setTrendData(data);
   } catch (err) {
     setError(err.message || t("analysis.dataLoadError"));
@@ -227,13 +247,6 @@ function bestBoatsOf(breakdown) {
   );
 }
 
-function chartDataOf(trendData) {
-  return (trendData?.trend ?? []).map((row) => ({
-    date: row.date.slice(5),
-    exhibition_time: row.avg_exhibition_time,
-  }));
-}
-
 function racerNameOf(breakdown, drillDownRacer) {
   return breakdown.find((r) => r.racer_id === drillDownRacer)?.player_name;
 }
@@ -242,9 +255,7 @@ function ExTrendHeading({ t }) {
   return (
     <>
       <h2>{t("analysis.exTrend.title")}</h2>
-      <p className="section-description">
-        {t("analysis.exTrend.description")}
-      </p>
+      <p className="section-description">{t("analysis.exTrend.description")}</p>
     </>
   );
 }
@@ -270,7 +281,7 @@ function ExhibitionTimeTrendChart({
 
   const [breakdown, setBreakdown] = useState([]);
   const [drillDownRacer, setDrillDownRacer] = useState(null);
-  const [trendData, setTrendData] = useState(null);
+  const [trendData, setTrendData] = useState([]);
 
   useEffect(() => {
     if (selectedRace === null) return;
@@ -292,8 +303,6 @@ function ExhibitionTimeTrendChart({
   }, [drillDownRacer]);
 
   const bestAvgTimeBoats = bestBoatsOf(breakdown);
-
-  const chartData = chartDataOf(trendData);
 
   const drillDownRacerName = racerNameOf(breakdown, drillDownRacer);
 
@@ -338,12 +347,11 @@ function ExhibitionTimeTrendChart({
           drillDownRacer={drillDownRacer}
           drillDownRacerName={drillDownRacerName}
           setDrillDownRacer={setDrillDownRacer}
-          chartData={chartData}
+          runs={trendData}
+          raceId={selectedRace}
           t={t}
         />
       )}
-
-      <p className="table-note">{t("analysis.exTrend.note")}</p>
     </div>
   );
 }
