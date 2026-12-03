@@ -1,5 +1,5 @@
 import { test, expect, e2eTodayJST } from "./fixtures.js";
-import { stubRacerScopedRuns, runDates } from "./racer-scoped-stub.js";
+import { stubRacerScopedRuns, runDates, answerRacerRunsFrom203 } from "./racer-scoped-stub.js";
 
 /**
  * 選手ページの最初の画面の要約（BOA-1688 R1）の固定。
@@ -66,9 +66,8 @@ async function stubPeriods(page, racerId) {
 // 前付けの走を作る（2〜6号艇で枠番より内のコースに入った走）。runs 走のうち taken 走が前付け
 async function stubFrontTaking(page, { runs, taken }) {
   const dates = runDates(runs);
-  await page.route("**/rest/v1/rpc/get_racer_scoped_race_rows*", (route) =>
-    route.fulfill({
-      json: dates.map((date, i) => ({
+  const scoped = () =>
+    dates.map((date, i) => ({
         race_id: `${date}-02-01`,
         boat_number: 3,
         grade: "A1",
@@ -82,9 +81,12 @@ async function stubFrontTaking(page, { runs, taken }) {
         payout_win: 200,
         // 3号艇が1コースに入れば前付け、3コースなら枠なり
         actual_courses: i < taken ? [2, 3, 1, 4, 5, 6] : [1, 2, 3, 4, 5, 6],
-      })),
-    }),
+      }));
+  await page.route("**/rest/v1/rpc/get_racer_scoped_race_rows*", (route) =>
+    route.fulfill({ json: scoped() }),
   );
+  // 選手の走の元を get_racer_runs に替えた後も同じ走を返す（R-34）
+  await answerRacerRunsFrom203(page, scoped);
 }
 
 const descriptionOf = (page) =>

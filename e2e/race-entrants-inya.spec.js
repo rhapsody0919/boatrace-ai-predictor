@@ -14,6 +14,7 @@ function countScopedReads(page) {
     const url = decodeURIComponent(request.url());
     if (
       url.includes("/rest/v1/rpc/get_racer_scoped_race_rows") ||
+      url.includes("/rest/v1/rpc/get_racer_runs") ||
       (url.includes("/rest/v1/race_entries?") &&
         url.includes("f_count") &&
         url.includes("racer_id=eq."))
