@@ -31,6 +31,12 @@ export const RACE_FACTS_FIELD_GENDER_VALIDATE_SQL = readFileSync(
   "utf8",
 );
 
+/** マイグレーション 222（race_facts に返還艇の枠番 refund_boats を足す、レーン F）の本文。215 の後に流す */
+export const RACE_FACTS_REFUND_BOATS_SQL = readFileSync(
+  new URL("../../../docs/db-migration/222_race_facts_refund_boats.sql", import.meta.url),
+  "utf8",
+);
+
 /** 全てのマイグレーションの [ファイル名, 本文]（名前の順） */
 export function readAllMigrations() {
   return readdirSync(MIGRATION_DIR)
