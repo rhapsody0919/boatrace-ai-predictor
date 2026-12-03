@@ -43,6 +43,23 @@ export function windowsFor({ today, hourJst, cursor }) {
   return { windows, nextCursor: halves[(i + 1) % halves.length].from };
 }
 
+/** 特別な節の補正の判定に足す日数。節の最長6日に、節の切れ目の SERIES_GAP_DAYS（2）を足した */
+export const JUDGE_MARGIN_DAYS = 8;
+
+/**
+ * 特別な節の補正（QC・CC の組分け）を判定する範囲（純関数）。書く窓 [from, to) の前後に JUDGE_MARGIN_DAYS 日を足し、
+ * 終わりは翌日（今日を含む）で切る。窓だけで判定すると、直近の窓（2日）で選手のつながりが割れ、CC の基準の「最終日の12R」も
+ * 窓の最後の日になって、SG 側のレースが G2 に落ちうる（CC は seedMissing にならないので黙って誤る。
+ * docs/design/race-facts-refund-boats/db-draft.md）。補正の Map は race_id で引くので、窓の外の補正が混ざっても害は無い
+ * @param {{ from: string, to: string }} range 書く窓（to は含まない）
+ * @param {string} today JST の今日
+ */
+export function judgeRangeOf(range, today) {
+  const after = addDays(range.to, JUDGE_MARGIN_DAYS);
+  const tomorrow = addDays(today, 1);
+  return { from: addDays(range.from, -JUDGE_MARGIN_DAYS), to: after < tomorrow ? after : tomorrow };
+}
+
 /** 1つの窓の行（純関数）。parts は race_id ごとの本体の行 */
 export function buildMainWindowRows(
   { races, entries, results, timings, exhibitions, conditions, seriesOf }, overrideGrades, overrideKinds = new Map(), sexById = new Map(),
@@ -73,7 +90,7 @@ export function buildMainWindowRows(
 
 /**
  * @param {{ today: string, hourJst: number, cursor: string|null, allowMassDelete?: boolean, log?: (s: string) => void,
- *   loadOverrides: (range: object) => Promise<{raceIds: string[], grades: string[], seriesKinds?: string[]}>,
+ *   loadOverrides: (range: object) => Promise<{raceIds: string[], grades: string[], seriesKinds?: string[]}>,  range は判定の範囲（judgeRangeOf）
  *   loadRacerSex?: () => Promise<Map<number, number>>,
  *   fetchWindow: (range: object) => Promise<object>, fetchExistingKeys: (range: object) => Promise<{race: string[], run: string[]}>,
  *   writeWindow: (plan: object) => Promise<{written: number}> }} deps
@@ -86,7 +103,7 @@ export async function runRaceFactsMainJob({
   const sexById = await loadRacerSex();
   const totals = { races: 0, runs: 0, written: 0, stale: 0 };
   for (const range of windows) {
-    const overrides = await loadOverrides(range);
+    const overrides = await loadOverrides(judgeRangeOf(range, today));
     const { grades: overrideGrades, kinds: overrideKinds } = overrideMapsOf(overrides);
     const { raceRows, runRows } = buildMainWindowRows(await fetchWindow(range), overrideGrades, overrideKinds, sexById);
     const existing = await fetchExistingKeys(range);
