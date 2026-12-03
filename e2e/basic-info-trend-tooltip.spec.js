@@ -1,6 +1,7 @@
 // 推移の線の点の吹き出しとレースへの飛び先（オーナー 2026-11-25 承認、ファン4人の最終案。
 // 棚卸しの追補 parts-inventory/timeseries-hover-links.md の「走」）。選手の走の記録は録画に無いので作った記録で返す
 import { test, expect } from "./fixtures.js";
+import { answerRacerRunsFrom203 } from "./racer-scoped-stub.js";
 
 const RACE = "/race/2026-09-21-02-05";
 const day = (n) =>
@@ -48,6 +49,8 @@ async function openTrend(page) {
       body: JSON.stringify(runsFor(Number(body.p_racer_id))),
     });
   });
+  // 選手の走の元を get_racer_runs に替えた後も同じ走を返す（R-34）
+  await answerRacerRunsFrom203(page, (body) => runsFor(Number(body.p_racer_id)));
   await page.goto(RACE);
   await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
   const head = page.locator(".race-basic-info-tab .trc-head");
