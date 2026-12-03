@@ -60,9 +60,10 @@ export function judgeRangeOf(range, today) {
   return { from: addDays(range.from, -JUDGE_MARGIN_DAYS), to: after < tomorrow ? after : tomorrow };
 }
 
-/** 1つの窓の行（純関数）。parts は race_id ごとの本体の行 */
+/** 1つの窓の行（純関数）。parts は race_id ごとの本体の行。officialGrades は公式の格の split の補正（overrideMapsOf の official） */
 export function buildMainWindowRows(
   { races, entries, results, timings, exhibitions, conditions, seriesOf }, overrideGrades, overrideKinds = new Map(), sexById = new Map(),
+  officialGrades = new Map(),
 ) {
   const by = (rows, key = "race_id") => {
     const m = new Map();
@@ -78,7 +79,7 @@ export function buildMainWindowRows(
     const result = resultOf.get(race.race_id) ?? null;
     raceRows.push(buildMainRaceFact({
       race, result, conditions: conditionsOf.get(race.race_id) ?? null, series: seriesOf(race), override: overrideGrades.get(race.race_id) ?? null,
-      overrideKind: overrideKinds.get(race.race_id) ?? null,
+      overrideKind: overrideKinds.get(race.race_id) ?? null, officialOverride: officialGrades.get(race.race_id) ?? null,
       entries: entriesOf.get(race.race_id) ?? [], timings: timingsOf.get(race.race_id) ?? [], sexById,
     }));
     runRows.push(...buildMainRunFacts(race, entriesOf.get(race.race_id) ?? [], {
@@ -90,7 +91,7 @@ export function buildMainWindowRows(
 
 /**
  * @param {{ today: string, hourJst: number, cursor: string|null, allowMassDelete?: boolean, log?: (s: string) => void,
- *   loadOverrides: (range: object) => Promise<{raceIds: string[], grades: string[], seriesKinds?: string[]}>,  range は判定の範囲（judgeRangeOf）
+ *   loadOverrides: (range: object) => Promise<{raceIds: string[], grades: string[], seriesKinds?: string[], officialGrades?: Array<string|null>}>,  range は判定の範囲（judgeRangeOf）
  *   loadRacerSex?: () => Promise<Map<number, number>>,
  *   fetchWindow: (range: object) => Promise<object>, fetchExistingKeys: (range: object) => Promise<{race: string[], run: string[]}>,
  *   writeWindow: (plan: object) => Promise<{written: number}> }} deps
@@ -104,8 +105,8 @@ export async function runRaceFactsMainJob({
   const totals = { races: 0, runs: 0, written: 0, stale: 0 };
   for (const range of windows) {
     const overrides = await loadOverrides(judgeRangeOf(range, today));
-    const { grades: overrideGrades, kinds: overrideKinds } = overrideMapsOf(overrides);
-    const { raceRows, runRows } = buildMainWindowRows(await fetchWindow(range), overrideGrades, overrideKinds, sexById);
+    const { grades: overrideGrades, kinds: overrideKinds, official } = overrideMapsOf(overrides);
+    const { raceRows, runRows } = buildMainWindowRows(await fetchWindow(range), overrideGrades, overrideKinds, sexById, official);
     const existing = await fetchExistingKeys(range);
     const staleRace = staleKeysOf(existing.race, raceRows.map((r) => r.race_id));
     const staleRun = staleKeysOf(existing.run, runRows.map((r) => `${r.race_id}|${r.boat_number}`));

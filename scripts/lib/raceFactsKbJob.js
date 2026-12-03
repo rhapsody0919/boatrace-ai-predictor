@@ -23,18 +23,27 @@ export function staleKeysOf(existingKeys, builtKeys) {
 /**
  * 特別な節の補正（gradeOverridesOf の返り値）を race_id → グレード・種別の Map にする。main と kb の書き手が共有する。
  * 種別の並び（seriesKinds）が無い補正は種別を直さない（古い呼び手）。数が違えば throw
+ * official は公式の格の補正（split の組だけ。whole の null は Map に入れない）。並び（officialGrades）が無い呼び手は補正なしで、
+ * grades で代わりに埋めない（埋めると whole の G1 が公式の格に漏れる。db-draft race-facts-refund-boats）
  */
-export function overrideMapsOf({ raceIds, grades, seriesKinds }) {
+export function overrideMapsOf({ raceIds, grades, seriesKinds, officialGrades }) {
   if (raceIds.length !== grades.length) throw new Error("グレードの補正のレースとグレードの数が違う");
   if (seriesKinds && seriesKinds.length !== raceIds.length) throw new Error("グレードの補正のレースと種別の数が違う");
+  if (officialGrades && officialGrades.length !== raceIds.length) throw new Error("グレードの補正のレースと公式の格の数が違う");
   return {
     grades: new Map(raceIds.map((id, i) => [id, grades[i]])),
     kinds: new Map(seriesKinds ? raceIds.map((id, i) => [id, seriesKinds[i]]) : []),
+    official: new Map((officialGrades ?? []).flatMap((g, i) => (g == null ? [] : [[raceIds[i], g]]))),
   };
 }
 
-/** 1つの窓の行を組み立てる（純関数）。種別は特別な節の補正を先に、無ければ race_series の節 */
-export function buildWindowRows({ races, boats, venueDays, series = [] }, overrideGrades, overrideKinds = new Map(), sexById = new Map()) {
+/** 補正があればその格、無ければその日の格（kb_archive_venue_days.race_grade） */
+const gradeOf = (overrides, race, day) => overrides.get(race.race_id) ?? day?.race_grade ?? null;
+
+/** 1つの窓の行を組み立てる（純関数）。種別は特別な節の補正を先に、無ければ race_series の節。公式の格は split の補正を先に、無ければその日の格 */
+export function buildWindowRows(
+  { races, boats, venueDays, series = [] }, overrideGrades, overrideKinds = new Map(), sexById = new Map(), officialGrades = new Map(),
+) {
   const dayById = new Map(venueDays.map((d) => [d.venue_day_id, d]));
   const seriesOf = seriesFinder(series);
   const kindOf = (race) => overrideKinds.get(race.race_id) ?? seriesOf(race)?.kind ?? null;
@@ -47,9 +56,10 @@ export function buildWindowRows({ races, boats, venueDays, series = [] }, overri
   const runRows = [];
   for (const race of races) {
     const day = dayById.get(race.venue_day_id) ?? null;
-    const grade = overrideGrades.get(race.race_id) ?? day?.race_grade ?? null;
     const raceBoats = boatsByRace.get(race.race_id) ?? [];
-    raceRows.push(buildKbRaceFact(race, day, { grade, seriesKind: kindOf(race), boats: raceBoats, sexById }));
+    raceRows.push(buildKbRaceFact(race, day, {
+      grade: gradeOf(overrideGrades, race, day), officialGrade: gradeOf(officialGrades, race, day), seriesKind: kindOf(race), boats: raceBoats, sexById,
+    }));
     runRows.push(...buildKbRunFacts(race, raceBoats));
   }
   const raceIds = new Set(races.map((r) => r.race_id));
@@ -61,7 +71,7 @@ export function buildWindowRows({ races, boats, venueDays, series = [] }, overri
 /**
  * @param {{
  *   ranges: Array<{from: string, to: string}>,
- *   overrides: { raceIds: string[], grades: string[], seriesKinds?: string[] },
+ *   overrides: { raceIds: string[], grades: string[], seriesKinds?: string[], officialGrades?: Array<string|null> },
  *   fetchWindow: (range: {from: string, to: string}) => Promise<{races: object[], boats: object[], venueDays: object[], series?: object[]}>,
  *   fetchExistingKeys: (range: {from: string, to: string}) => Promise<{race: string[], run: string[]}>,
  *   writeWindow: (plan: {range: object, raceRows: object[], runRows: object[], staleRace: string[], staleRun: string[]}) => Promise<{written: number}>,
@@ -80,7 +90,7 @@ export async function runKbFacts({
   allowMassDelete = false,
   log = console.log,
 }) {
-  const { grades: overrideGrades, kinds: overrideKinds } = overrideMapsOf(overrides);
+  const { grades: overrideGrades, kinds: overrideKinds, official } = overrideMapsOf(overrides);
   const sexById = await loadRacerSex();
   const totals = { races: 0, runs: 0, written: 0, staleRace: 0, staleRun: 0, windows: 0 };
   for (const range of ranges) {
@@ -89,7 +99,7 @@ export async function runKbFacts({
       log(`${range.from}〜${range.to}: kb のレースなし（飛ばす）`);
       continue;
     }
-    const { raceRows, runRows } = buildWindowRows(window, overrideGrades, overrideKinds, sexById);
+    const { raceRows, runRows } = buildWindowRows(window, overrideGrades, overrideKinds, sexById, official);
     const existing = await fetchExistingKeys(range);
     const staleRace = staleKeysOf(existing.race, raceRows.map((r) => r.race_id));
     const staleRun = staleKeysOf(existing.run, runRows.map((r) => `${r.race_id}|${r.boat_number}`));
