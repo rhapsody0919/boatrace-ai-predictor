@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
-import { supabase, fetchAll } from "../lib/supabaseClient.js";
-import { NOT_NO_RACE_FILTER } from "../lib/raceOutcomeFilters.js";
+import { supabase } from "../lib/supabaseClient.js";
+import { fetchTopStartInputsFromFacts } from "../lib/topStartFacts.js";
 
 const VENUE_NAMES = {
   1: "桐生",
@@ -170,26 +170,15 @@ async function main() {
   const ninetyDaysAgo = getNinetyDaysAgoJST();
   console.log(`過去90日（${ninetyDaysAgo}以降）のデータを取得中...`);
 
-  const startTimings = await fetchAll(
-    "race_start_timings",
-    "race_id, boat_number, start_timing, is_flying, finish_mark",
-    (q) => q.gte("race_id", ninetyDaysAgo).order("race_id").order("boat_number"),
-  );
-  console.log(`race_start_timings取得完了: ${startTimings.length}件`);
+  // 元は run_facts・race_facts（ADR-0113、レーン F）。古い読みとの差は scripts/lib/topStartFacts.js の頭の注釈
+  const { startTimings, raceResults } = await fetchTopStartInputsFromFacts(supabase, ninetyDaysAgo, getTodayDateJST());
+  console.log(`run_facts（着欄のある走）取得完了: ${startTimings.length}件`);
 
   if (startTimings.length === 0) {
     console.log("\nデータがないため終了します");
     return;
   }
-
-  const raceResults = await fetchAll("race_results", "race_id, rank1", (q) =>
-    q
-      .gte("race_id", ninetyDaysAgo)
-      .eq("is_cancelled", false)
-      .or(NOT_NO_RACE_FILTER) // 不成立は race_status で外す（is_no_race は全行 false。BOA-545）
-      .not("rank1", "is", null).order("race_id"),
-  );
-  console.log(`race_results取得完了: ${raceResults.length}件`);
+  console.log(`race_facts（1着のあるレース）取得完了: ${raceResults.length}件`);
 
   const records = aggregateTopStarts(startTimings, raceResults);
   console.log(`\n集計完了: ${records.length}件（会場×枠番）`);
