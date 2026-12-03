@@ -25,7 +25,14 @@ const makeT = (dict) => (key, params = {}) => {
   if (typeof found !== "string") return typeof params === "string" ? params : key;
   return found.replace(/\{\{(\w+)\}\}/g, (_, n) => (params[n] === undefined ? `{{${n}}}` : String(params[n])));
 };
-const tOf = (lang) => makeT(require(`../../src/locales/${lang}/common.json`));
+// 訳は静的なパスで読む（データの場所を機械が見つけられる形にする）
+const LOCALES = {
+  ja: require("../../src/locales/ja/common.json"),
+  en: require("../../src/locales/en/common.json"),
+  ko: require("../../src/locales/ko/common.json"),
+  "zh-TW": require("../../src/locales/zh-TW/common.json"),
+};
+const tOf = (lang) => makeT(LOCALES[lang]);
 
 const players = [
   { number: 1, name: "山田　太郎" },
@@ -293,7 +300,7 @@ for (const [lang, expected] of [
   ["ko", "경정 투표는 일본 국내에 거주하는 20세 이상만 할 수 있습니다."],
   ["zh-TW", "只有居住在日本國內、年滿20歲的人才能投注賽艇。"],
 ]) {
-  same(`${lang}: 年齢の断りの訳`, lookup(require(`../../src/locales/${lang}/common.json`), "home.aiIntro.ageNotice"), expected);
+  same(`${lang}: 年齢の断りの訳`, lookup(LOCALES[lang], "home.aiIntro.ageNotice"), expected);
 }
 
 if (failures.length > 0) {
