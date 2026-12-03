@@ -51,6 +51,21 @@ test("選んだ艇の最新の走が F なら、右端の札は値でなく F", 
       await route.fulfill(res.fulfillOptions({ json: rows }));
     },
   );
+  // 選手の走の元を get_racer_runs に替えた後（R-34）も、同じ走を F にする。進入は走の行の course
+  await page.route("**/rest/v1/rpc/get_racer_runs*", async (route) => {
+    const res = await fetchRecorded(route);
+    const rows = await res.json();
+    const own = rows.filter((r) => r.course === 1 && r.race_id < RACE);
+    const last = own[own.length - 1];
+    if (last) {
+      Object.assign(last, { start_timing: 0.02, is_flying: true });
+      const boat = (last.boats ?? []).find(
+        (b) => b.boat_number === last.boat_number,
+      );
+      if (boat) Object.assign(boat, { start_timing: 0.02, is_flying: true });
+    }
+    await route.fulfill(res.fulfillOptions({ json: rows }));
+  });
   const trend = await openHistory(page);
   await expect(trend.locator(".trc-end-flag")).toHaveText("F", {
     timeout: 30000,
