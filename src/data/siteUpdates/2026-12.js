@@ -1,6 +1,43 @@
 // 更新のお知らせの 2026-12 の分（date の新しい順）。形と決まりは src/data/siteUpdates.js の頭の注釈。
 export default [
   {
+    id: "2026-12-02-home-caution-summary",
+    date: "2026-12-02",
+    kind: "improvement",
+    title: "トップのイン崩れ注意度を3件ずつの要約に",
+    body: "崩れやすい・堅めのレースを3件ずつにまとめ、締切前の何レース中かの札を付けました。全部は本日のデータ一覧で見られます。",
+    path: "/",
+    prs: [4034, 4013],
+  },
+  {
+    id: "2026-12-02-hints-more",
+    date: "2026-12-02",
+    kind: "minor",
+    title: "出走表・会場の決まり手の表・選手ページの「?」に説明を足しました",
+    prs: [4069, 4042, 4036, 4032],
+  },
+  {
+    id: "2026-12-02-rate-names",
+    date: "2026-12-02",
+    kind: "minor",
+    title: "「風と1コースの1着率」など率の呼び名を直しました",
+    prs: [4043, 4041],
+  },
+  {
+    id: "2026-12-02-home-data-guide",
+    date: "2026-12-02",
+    kind: "minor",
+    title: "トップにこのサイトで見られるデータの案内",
+    prs: [4048],
+  },
+  {
+    id: "2026-12-02-venue-grade-text",
+    date: "2026-12-02",
+    kind: "minor",
+    title: "会場ページの今節のモーターの説明に出ていた不要な字を消しました",
+    prs: [4025],
+  },
+  {
     id: "2026-12-02-venue-meet-motors",
     date: "2026-12-02",
     kind: "feature",
