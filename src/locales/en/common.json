@@ -3455,7 +3455,7 @@
       "avgTimeHeader": "Avg. past exhibition time",
       "legend": "Exhibition time",
       "yAxis": "Exhibition time (sec)",
-      "note": "💡 Click a table row to see that racer's exhibition time trend. The highlighted row is the racer with the fastest average past exhibition time in this race. A racer whose exhibition time keeps getting slower may be losing form."
+      "note": "💡 Click a table row to see that racer's exhibition time trend. The highlighted row is the racer with the fastest average past exhibition time in this race. Exhibition times differ by venue, so tap a point on the trend to see which venue that run was at."
     },
     "techProfile": {
       "title": "🏆 Racer Winning Technique Profile",
