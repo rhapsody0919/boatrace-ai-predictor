@@ -826,6 +826,8 @@
     "periodLines": {
       "title": "Official national win rate by period for all 6 boats (last 5 periods)",
       "titleSt": "Official avg ST by period for all 6 boats (last 5 periods)",
+      "titleTop2": "Official national top-2 rate by period for all 6 boats (last 5 periods)",
+      "top2Rate": "National top-2 rate",
       "avgSt": "Avg ST",
       "faster": "↑faster",
       "gradeRow": "Class (earned by that period; bold = changed)",

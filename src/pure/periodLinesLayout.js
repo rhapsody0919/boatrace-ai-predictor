@@ -4,9 +4,10 @@
  */
 import { periodColumns } from "./racerWinRateSteps.js";
 
-/** 指標ごとの縦軸の刻みと向き。平均ST は小さいほど上に描く */
+/** 指標ごとの縦軸の刻みと向き。平均ST は小さいほど上に描く。全国2連率は % の公式値（V-32、オーナー 2026-12-03 案1） */
 export const PERIOD_LINE_METRICS = Object.freeze({
   winRate: { digits: 2, step: 1, invert: false },
+  top2Rate: { digits: 1, step: 10, invert: false },
   avgSt: { digits: 2, step: 0.02, invert: true },
 });
 

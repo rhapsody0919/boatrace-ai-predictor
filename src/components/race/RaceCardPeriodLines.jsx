@@ -30,6 +30,12 @@ const PAD = { l: 34, r: 62, t: 16 };
 const PLOT_H = 124;
 const AXIS_H = 30;
 const ROW_H = 15;
+// 指標ごとの見出し（全国2連率は V-32、オーナー 2026-12-03 案1「推移の部品を再利用」）
+const TITLE_OF = {
+  winRate: "raceCard.periodLines.title",
+  top2Rate: "raceCard.periodLines.titleTop2",
+  avgSt: "raceCard.periodLines.titleSt",
+};
 
 // 座標の幅を図の枠の実際の幅にする（カードは PC でも約300px。基本情報タブの useChartWidth は 343 より狭い枠で縮めるので、文字が9px を切った）
 function useFrameWidth() {
@@ -283,20 +289,12 @@ export default function RaceCardPeriodLines({ players, raceDate }) {
   return (
     <section
       className="rcpl"
-      aria-label={t(
-        metric === "avgSt"
-          ? "raceCard.periodLines.titleSt"
-          : "raceCard.periodLines.title",
-      )}
+      aria-label={t(TITLE_OF[metric])}
     >
       <div className="rcpl-head">
         {/* 読み方（左が古い・横の札・記録なし・級の○）は見出しの「?」へ（オーナー 2026-12-01「注釈は「?」へ」） */}
         <h4 className="rcpl-title">
-          {t(
-            metric === "avgSt"
-              ? "raceCard.periodLines.titleSt"
-              : "raceCard.periodLines.title",
-          )}
+          {t(TITLE_OF[metric])}
           <TermHintButton
             termKey={
               metric === "avgSt"
