@@ -4384,6 +4384,18 @@
       "title": "What is Slow?",
       "text": "The share of starts 0.1 seconds or more behind the fastest starter in the race (boats with F excluded). A different count from the official late starts (L)"
     },
+    "scoreRate": {
+      "title": "What is Score (score rate)?",
+      "text": "The average points per race from qualifying finishes (basically 10, 8, 6, 4, 2, 1 from 1st). Top racers advance to the semifinals or the final"
+    },
+    "onTheBubble": {
+      "title": "Who needs a result? (On the bubble)",
+      "text": "A situation where a racer needs high finishes in the remaining qualifying races to reach the semifinals (or the final if there are none). A fan term"
+    },
+    "meetRounds": {
+      "title": "What are Series and advancing?",
+      "text": "A series (meet) is one event held over several days. Basically, top qualifiers by score rate go to the semifinals (or the final if there are none), and the top finishers of each semifinal go to the final"
+    },
     "periodRecord": {
       "title": "What are Term results?",
       "text": "Official results for each half-year term (May 1–Oct 31, Nov 1–Apr 30). They set the racer's class for the following Jan–Jun or Jul–Dec"

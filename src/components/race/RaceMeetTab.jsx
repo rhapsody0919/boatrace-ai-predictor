@@ -36,6 +36,7 @@ import RaceMeetTabForecast from "./RaceMeetTabForecast";
 import RaceMeetTabTrend from "./RaceMeetTabTrend";
 import RaceMeetTabDetail from "./RaceMeetTabDetail";
 import "./RaceMeetTab.css";
+import TermHintButton from "./TermHintButton.jsx";
 
 // 句点の後に空白を入れない言語（BOA-738）
 const CJK_SENTENCE_LANGS = new Set(["ja", "zh-TW"]);
@@ -198,7 +199,10 @@ function RaceMeetTab({
 
   return (
     <div className="race-meet-tab">
-      <p className="rmt-note">{t("meetTab.note")}</p>
+      <p className="rmt-note">
+        {t("meetTab.note")}
+        <TermHintButton termKey="meetOnTheBubble" />
+      </p>
 
       {/* 1. 6艇横断。レースを開いて最初に見るもの */}
       <RaceMeetTabCompare m={m} />
