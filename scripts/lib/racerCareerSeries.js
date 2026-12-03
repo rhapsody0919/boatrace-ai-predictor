@@ -228,9 +228,10 @@ export function splitByRacerLinks(races, isSeed) {
 
 /**
  * 特別な節のレースごとのグレード（RPC の p_override_race_ids・p_override_grades）と種別（facts の書き手が読む。RPC には渡さない）。
+ * officialGrades は公式の大会の格（race_facts.official_grade）に当てる格: split の組の格だけで、whole（バトルトーナメント）は null（223、db-draft race-facts-refund-boats）。
  * @param {ReturnType<typeof specialSeriesGroups>} groups
  * @param {Array<{race_id: string, race_number: number, stage: string|null, racer_ids: number[]}>} races
- * @returns {{raceIds: string[], grades: string[], seriesKinds: string[], report: object[]}}
+ * @returns {{raceIds: string[], grades: string[], seriesKinds: string[], officialGrades: Array<string|null>, report: object[]}}
  */
 export function gradeOverridesOf(groups, races) {
   const byDay = new Map();
@@ -248,7 +249,7 @@ export function gradeOverridesOf(groups, races) {
       continue;
     }
     if (g.rule.kind === "whole") {
-      for (const r of groupRaces) out.set(r.race_id, [g.rule.grade, g.rule.seriesKind]);
+      for (const r of groupRaces) out.set(r.race_id, [g.rule.grade, g.rule.seriesKind, null]);
       report.push({
         rule: g.rule.id,
         venueDays: g.venueDays,
@@ -271,8 +272,8 @@ export function gradeOverridesOf(groups, races) {
       if (!split.judged.has(r.race_id)) continue;
       const primary = split.primary.has(r.race_id);
       out.set(r.race_id, primary
-        ? [g.rule.primaryGrade, g.rule.primarySeriesKind]
-        : [g.rule.otherGrade, g.rule.otherSeriesKind]);
+        ? [g.rule.primaryGrade, g.rule.primarySeriesKind, g.rule.primaryGrade]
+        : [g.rule.otherGrade, g.rule.otherSeriesKind, g.rule.otherGrade]);
     }
     report.push({
       rule: g.rule.id,
@@ -288,6 +289,7 @@ export function gradeOverridesOf(groups, races) {
     raceIds,
     grades: raceIds.map((id) => out.get(id)[0]),
     seriesKinds: raceIds.map((id) => out.get(id)[1]),
+    officialGrades: raceIds.map((id) => out.get(id)[2]),
     report,
   };
 }
