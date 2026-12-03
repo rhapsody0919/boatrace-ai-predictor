@@ -64,6 +64,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/motorGenerationTrend.js` | モーターの推移の線（今の世代＝会場の入れ替えの後だけ。オーナー 2026-11-25 承認のモック改訂2）。 | motorMeets, motorRateTrend, motorExhibitionTrend, motorExhibitionMeetTrend, motorMeetTip ほか4件 |
 | `src/pure/motorModel.js` | — | makeMotorStat, makeMotorPretest |
 | `src/pure/motorPostReplacementRuns.js` | — | maxRunsSinceGeneration, exceedsPostReplacementRuns |
+| `src/pure/motorPowerSums.js` | 機力指数（BOA-265）を、RPC get_motor_power_sums の機ごとの和から出す（データのキャッシュ 段3、 | powerIndexFromSums, motorNumbersForSums |
 | `src/pure/motorRateTrendView.js` | モーター調子の1基の率の推移の図（MotorRateTrendChart）の点と縦軸（オーナー 2026-12-01「案A で作り直す」、BOA-1743）。 | meetPoints, rateAxis, dotIndexes |
 | `src/pure/myEffect.js` | /my の効きの記録（docs/design/my-dashboard/spec.md §6 の my_effect_start・my_effect）の純関数。 | parseMyEffect, openMyEffect, addMyEffect, visitMyEffect, MY_EFFECT_KEY ほか2件 |
 | `src/pure/myParts.js` | /my 今日のボード（scene `my`）の部品の表（docs/design/my-dashboard/spec.md §2・§3）。 | MY_SCENE, PIN_LIMIT, MY_PARTS, MY_DEFAULT_ITEMS, MY_ALIASES ほか1件 |
@@ -710,7 +711,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/meetQueries4.js` | — | — |
 | `src/services/moriartyService.js` | — | getMoriartyStats, getMoriartyRecommendations, getMoriartyROIHistory, getMoriartyVenueBreakdown, getMoriartyCalibrationData |
 | `src/services/motorQueries.js` | — | findBoatColumnIndex, courseOfBoat, toMaintenanceResult, beforeKey, includeKey ほか8件 |
-| `src/services/motorQueries2.js` | — | fetchPretestByRacer, getMotorPowerIndex, getRaceMotorFreshness, getMotorUsageHistory |
+| `src/services/motorQueries2.js` | — | fetchPretestByRacer, getMotorPowerIndex, getMotorPowerIndexes, getRaceMotorFreshness, getMotorUsageHistory |
 | `src/services/motorQueries3.js` | — | getVenueMotorStats, getRaceMotorBreakdown, getVenueMotorChampionshipHistory, getVenueMotorSnapshot |
 | `src/services/motorQueries4.js` | — | getVenueMotorRanking, getVenueMotorRanks, getVenueMotorList |
 | `src/services/motorQueries5.js` | — | getMotorWakuStats, getMotorRacerWakuStats, getMotorConditionTrend |
@@ -751,4 +752,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 709 ファイル / export 3777 件。
+対象 710 ファイル / export 3780 件。
