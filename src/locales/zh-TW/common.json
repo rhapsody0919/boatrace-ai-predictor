@@ -4738,7 +4738,6 @@
       "meet": "本節",
       "meetFirstDay": "首日（無成績）",
       "statLine": "{{name}}的{{boat}}號艇 出賽數{{n}}、連對率 {{rate}}%",
-      "statLineSmall": "{{name}}的{{boat}}號艇 出賽數{{n}}（未滿30場，不顯示比率）",
       "statFailed": "無法載入成績",
       "linkRacer": "選手頁面",
       "linkSonar": "龍神聲納",

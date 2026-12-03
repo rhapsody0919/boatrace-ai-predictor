@@ -4748,7 +4748,6 @@
       "meet": "This meet",
       "meetFirstDay": "First day (no results)",
       "statLine": "{{name}} in Boat {{boat}}: Starts {{n}}, Top-2 rate {{rate}}%",
-      "statLineSmall": "{{name}} in Boat {{boat}}: Starts {{n}} (rate hidden with fewer than 30 starts)",
       "statFailed": "Couldn't load stats",
       "linkRacer": "Racer page",
       "linkSonar": "Ryujin Sonar",

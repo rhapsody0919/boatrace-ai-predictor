@@ -92,7 +92,7 @@ function RunInfo({ row, info, seriesDay }) {
           </span>
         )}
       </div>
-      {/* 30走未満の率は灰の字（偶然でぶれやすい、docs/knowledge/number-wording.md）。率が出るのは /my だけ */}
+      {/* 30走未満の率は灰の字（偶然でぶれやすい、docs/knowledge/number-wording.md）。statLineOf は rate か none だけを返す */}
       <div
         className={`favorite-runs__stat${isSmallSampleStat(stat) ? " favorite-runs__stat--small" : ""}`}
       >
@@ -100,18 +100,12 @@ function RunInfo({ row, info, seriesDay }) {
           <WithRacerName
             name={racerSurname(row.name)}
             render={(name) =>
-              stat.kind === "rate"
-                ? t("favorites.section.statLine", {
-                    name,
-                    boat: row.boat,
-                    n: stat.n,
-                    rate: stat.ratePct,
-                  })
-                : t("favorites.section.statLineSmall", {
-                    name,
-                    boat: row.boat,
-                    n: stat.n,
-                  })
+              t("favorites.section.statLine", {
+                name,
+                boat: row.boat,
+                n: stat.n,
+                rate: stat.ratePct,
+              })
             }
           />
         )}
