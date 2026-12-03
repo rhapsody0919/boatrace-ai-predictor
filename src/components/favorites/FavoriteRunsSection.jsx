@@ -175,6 +175,7 @@ function RunsBody({
   raceStageOf,
   fallback,
   nextOpenDates,
+  inMyBoard,
 }) {
   const { t } = useTranslation();
   const { upcoming, past, runningRacerCount, raceCount } = runs;
@@ -218,16 +219,23 @@ function RunsBody({
           raceStageOf={raceStageOf}
         />
       )}
-      <FavoriteVenueChips
-        favVenues={fallback.favVenues}
-        nextOpenDates={nextOpenDates}
-      />
+      {/* マイボードでは☆会場は「お気に入り会場の今日」の部品に出す（同じ行を2回出さない、spec §2） */}
+      {!inMyBoard && (
+        <FavoriteVenueChips
+          favVenues={fallback.favVenues}
+          nextOpenDates={nextOpenDates}
+        />
+      )}
       <p className="favorite-runs__note">{t("favorites.section.note")}</p>
     </>
   );
 }
 
-export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates }) {
+/**
+ * inMyBoard: /my の部品の中身として出す（題は部品の枠が出すので出さない・☆会場の行は出さない・
+ * 予測の取得の失敗は隠さず failedView を出す。docs/design/my-dashboard/ plan §3）
+ */
+export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates, inMyBoard = false, failedView = null }) {
   const { t } = useTranslation();
   const { racers, venues: favVenueCodes } = useFavorites();
   const { status, venues } = useTodayEntries(racers.length > 0);
@@ -254,6 +262,7 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
   );
 
   // ☆の選手がいて予測を読み込み中・失敗のときは出さない（「今日は出走なし」と取り違えない）
+  if (inMyBoard && racers.length > 0 && status === "failed") return failedView;
   if (racers.length > 0 && status !== "ready") return null;
   const favState =
     racers.length === 0
@@ -268,11 +277,13 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
       className="favorite-runs"
       data-testid="favorite-runs"
       data-fav-state={favState}
-      aria-labelledby="favorite-runs-title"
+      aria-labelledby={inMyBoard ? undefined : "favorite-runs-title"}
     >
-      <h3 id="favorite-runs-title" className="favorite-runs__title">
-        {t("favorites.section.title")}
-      </h3>
+      {!inMyBoard && (
+        <h3 id="favorite-runs-title" className="favorite-runs__title">
+          {t("favorites.section.title")}
+        </h3>
+      )}
       {favState !== "runs" ? (
         <FavoritesFallback
           nextOpenDates={nextOpenDates}
@@ -294,6 +305,7 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
           raceStageOf={raceStageOf}
           fallback={fallback}
           nextOpenDates={nextOpenDates}
+          inMyBoard={inMyBoard}
         />
       )}
     </section>

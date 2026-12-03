@@ -294,3 +294,29 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* トップの「お気に入り選手の出走」の区画は自前の枠を持つので、部品の中では枠を外して二重にしない */
+.my-part .favorite-runs {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* トップの行は 768px 以上でページ全体の幅の横1行に並ぶので、部品の中（2列の半分）ではスマホの縦積みに戻す */
+@media (min-width: 768px) {
+  .my-part .favorite-runs__row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "time race"
+      "who who"
+      "meet meet"
+      "stat stat"
+      "go go";
+    padding: 0.625rem 0;
+  }
+
+  .my-part .favorite-runs__links {
+    flex-wrap: wrap;
+  }
+}

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
 import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
+import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
 import { getMorningDigest, getRaces } from "../../services/scheduleQueries";
@@ -129,5 +130,17 @@ export function MyFormRankingPart() {
   return (
     <FormRankingDiffBars title={t("myBoard.formRankingRisen")} rows={data.rising} direction="up"
       venueLabel={(row) => t(`venues.${row.venue_code}`)} emptyMessage={t("myBoard.zero.formRanking")} />
+  );
+}
+
+/** お気に入り選手の出走。トップの区画を題なし・☆会場の行なしで使う（☆0なら☆の付け方の案内） */
+export function MyFavoriteRunsPart() {
+  const { status, data, retry } = useFetchOnce(loadTodayRaces);
+  const nowHHMM = useNowHHMM(true);
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  return (
+    <FavoriteRunsSection venuesData={data} nowHHMM={nowHHMM} inMyBoard
+      failedView={<InlineFetchError message="お気に入り選手の出走を読み込めませんでした" />} />
   );
 }
