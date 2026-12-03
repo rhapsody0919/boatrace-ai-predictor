@@ -10,6 +10,7 @@ import {
   formatIndicatorParts,
   getIndicator,
 } from "../../pure/indicatorRegistry.js";
+import { allMotorOfficial } from "../../pure/indicatorMotor.js";
 import { isUnusedMotor, motorUsageCount } from "../../utils/motorUsage";
 import {
   byBoat,
@@ -71,6 +72,7 @@ export function buildRowContext({
     t,
     players,
     analysis,
+    pending,
     ph,
     localizedTechnique,
     motorDeepLink,
@@ -203,36 +205,56 @@ export function buildBasicRatioRows(c) {
   ];
 }
 
-export function buildMotorRow(c) {
-  const { t, ph, players, analysis, motorByBoat, motorDeepLink } = c;
-  const motor = rowFromIndicator(
-    t,
-    { players, analysis },
-    "motor.twoRate.last90d",
-    "motor",
+// モーターの行の定義: 値のある艇が全部公式の値（過去のレース等）なら名前も「公式・節の時点」。
+// 取得中は名前を自社のままにし、値は骨組み（公式の値を出してから名前ごと入れ替えない。定義の統一 §1.3）
+function motorRowDef(c) {
+  const { t, players, analysis, pending } = c;
+  const data = { players, analysis };
+  const own = rowFromIndicator(t, data, "motor.twoRate.last90d", "motor");
+  if (pending.motor) return { ...own, best: new Set(), loading: true };
+  if (allMotorOfficial(own.values)) {
+    return {
+      ...rowFromIndicator(t, data, "motor.twoRate.official", "motor"),
+      hintKey: "motorOfficial",
+      official: true,
+    };
+  }
+  // 自社の名前の行で公式の値に落ちた艇は、値の下に「公式」と書き、最良の比べ合いから外す（定義が違う）
+  const ownOnly = new Map(
+    [...own.values].map(([boat, v]) => [boat, v.source === "own" ? v : { ...v, hidden: true }]),
   );
+  return { ...own, best: bestOfIndicator(getIndicator("motor.twoRate.last90d"), ownOnly), mixed: true };
+}
+
+// 未使用の新モーター（2連率0・使用回数0）があれば、その「—」の意味を注記する（BOA-702）。
+// 使用回数が分からず全艇0%（モーター交換直後）のときは、従来どおり「交換直後」
+function specialMotorNote(t, rates, motorByBoat) {
+  if (rates.some((c) => isUnusedMotor(c.value, motorByBoat.get(c.boat)))) {
+    return t("dataTable.motorUnusedNote");
+  }
+  const values = rates.map((c) => c.value).filter((v) => v !== null);
+  return values.length > 0 && values.every((v) => v === 0)
+    ? t("dataTable.motorResetNote")
+    : null;
+}
+
+export function buildMotorRow(c) {
+  const { t, ph, motorByBoat, motorDeepLink } = c;
+  const { loading, mixed, official = false, ...motor } = motorRowDef(c);
   const cand = {
     motor: [...motor.values].map(([boat, v]) => ({ boat, value: v.value })),
   };
+  const special = specialMotorNote(t, cand.motor, motorByBoat);
   return [
     {
       ...motor,
-      // 未使用の新モーター（2連率0・使用回数0）があれば、その「—」の意味を注記する（BOA-702）。
-      // 使用回数が分からず全艇0%（モーター交換直後）のときは、従来どおり「交換直後」
-      note: (() => {
-        const unused = cand.motor.some((c) =>
-          isUnusedMotor(c.value, motorByBoat.get(c.boat)),
-        );
-        if (unused) return t("dataTable.motorUnusedNote");
-        const values = cand.motor.map((c) => c.value).filter((v) => v !== null);
-        return values.length > 0 && values.every((v) => v === 0)
-          ? t("dataTable.motorResetNote")
-          : null;
-      })(),
+      // 狭い幅だけの期間の札（DataRaceTable の PERIOD_NOTES は「過去90日」）を、公式の行は「公式」にする
+      note: special ?? (official ? t("dataTable.periodOfficial") : null),
+      noteNarrowOnly: !special && official,
       render: (p) => {
         const row = motorByBoat.get(p.number);
         const rate = motor.values.get(p.number)?.value ?? null;
-        if (rate === null) return ph("motor");
+        if (loading || rate === null) return ph("motor");
         // 一度も使われていない新モーター（2連率0・使用回数0）は、0.0% だと「2着以内0回」と読まれるため「—」（BOA-702）。
         // 使用回数が1以上なら本物の0%なので 0.0% のまま
         if (isUnusedMotor(rate, row)) return "—";
@@ -248,6 +270,9 @@ export function buildMotorRow(c) {
               {motor.text(p).text}
               <span className="drt-unit">{motor.text(p).unit}</span>
             </span>
+            {mixed && motor.values.get(p.number)?.source === "official" && (
+              <span className="drt-sub">{t("dataTable.periodOfficial")}</span>
+            )}
             {motorDeepLink && powerIndex !== null && powerIndex !== 0 && (
               <Link
                 to={motorDeepLink(row.motor_number)}
