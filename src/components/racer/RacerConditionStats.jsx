@@ -8,15 +8,15 @@ import {
 import TermHintButton from "../race/TermHintButton";
 import "./RacerConditionStats.css";
 
-// 全体との差（pt、小数第1位）。全角のマイナス記号（−）を使う（レース詳細の前期欄と同じ）
+// 全体との差（pt、小数第1位）。何との差かが読めるよう「全体比」を添える（オーナー決定 2026-12-03）。全角のマイナス記号（−）を使う（レース詳細の前期欄と同じ）
 function DiffLabel({ rate, base }) {
   if (rate === null || base === null) return null;
   const diff = Math.round((rate - base) * 1000) / 10;
   const abs = Math.abs(diff).toFixed(1);
-  if (diff === 0) return <span className="racer-cond-diff">±{abs}pt</span>;
+  if (diff === 0) return <span className="racer-cond-diff">全体比 ±{abs}pt</span>;
   return (
     <span className={`racer-cond-diff ${diff > 0 ? "is-better" : "is-worse"}`}>
-      {diff > 0 ? `+${abs}pt` : `−${abs}pt`}
+      {diff > 0 ? `全体比 +${abs}pt` : `全体比 −${abs}pt`}
     </span>
   );
 }
