@@ -1,7 +1,8 @@
 /* 「AI用にコピー」の帯（G1 作り直し 3/5）。閉じた形が標準で高さは約175px（タブを押し下げない）。
    押せる物は高さ44px。青い文字は、ライトは primary-700、ダークは地に合わせて primary-400（700 はダークで AA に届かない）。
    帯の文字は半透明の青の地に乗るので、意味トークン（--text-*）を使い、生の灰色は使わない */
-.ai-copy-banner {
+.ai-copy-banner,
+.ai-copy-result {
   --aicb-link: var(--color-primary-700);
   display: flex;
   flex-direction: column;
@@ -13,12 +14,14 @@
   margin-bottom: 1rem;
 }
 
-[data-theme="dark"] .ai-copy-banner {
+[data-theme="dark"] .ai-copy-banner,
+[data-theme="dark"] .ai-copy-result {
   --aicb-link: var(--color-primary-400);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ai-copy-banner {
+  :root:not([data-theme="light"]) .ai-copy-banner,
+  :root:not([data-theme="light"]) .ai-copy-result {
     --aicb-link: var(--color-primary-400);
   }
 }
@@ -171,4 +174,11 @@
 
 .ai-copy-banner__nowrap {
   white-space: nowrap;
+}
+
+/* 結果つきでコピー（5/5）。閉じた形は開閉の1行だけ（約70px） */
+.ai-copy-result__toggle {
+  width: 100%;
+  justify-content: space-between;
+  font-size: var(--font-size-base);
 }
