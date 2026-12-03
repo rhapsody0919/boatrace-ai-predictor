@@ -4044,6 +4044,14 @@
     "histSt": "ST",
     "histStRank": "ST順位",
     "histRank": "名次",
+    "diffHigh": "+{{n}}",
+    "diffLow": "−{{n}}",
+    "diffMore": "+{{n}}",
+    "diffLess": "−{{n}}",
+    "diffAriaHigh": "比平均高 {{n}}",
+    "diffAriaLow": "比平均低 {{n}}",
+    "diffAriaMore": "比平均多 {{n}}",
+    "diffAriaLess": "比平均少 {{n}}",
     "average": "平均{{value}}"
   },
   "nigeSimulation": {

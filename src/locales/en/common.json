@@ -4053,6 +4053,14 @@
     "histSt": "ST",
     "histStRank": "ST rank",
     "histRank": "Finish",
+    "diffHigh": "+{{n}}",
+    "diffLow": "−{{n}}",
+    "diffMore": "+{{n}}",
+    "diffLess": "−{{n}}",
+    "diffAriaHigh": "{{n}} above the average",
+    "diffAriaLow": "{{n}} below the average",
+    "diffAriaMore": "{{n}} more than the average",
+    "diffAriaLess": "{{n}} fewer than the average",
     "average": "avg {{value}}"
   },
   "nigeSimulation": {
