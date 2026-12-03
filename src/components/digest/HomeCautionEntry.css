@@ -1,0 +1,68 @@
+/* トップの注意度の一覧への入口。高さの下限を決めて読み込みでずれにくくする。色は意味トークン（ダークでも読める） */
+.home-caution-entry {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 56px;
+  box-sizing: border-box;
+  /* 上の間は締切のブロックの下の余白（1rem）だけにする。375px の最初の画面で、見出しの行と › を「ご意見」のボタン（下端から64px）より上に置く */
+  margin: 0;
+  padding: 0.55rem 1.75rem 0.55rem 0.75rem;
+  position: relative;
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.home-caution-entry::after {
+  /* 別のページへ移る印（近道の行と同じ） */
+  content: "›";
+  position: absolute;
+  /* 見出しの行の高さにそろえる（縦の中央だと、375px で右下に浮く「ご意見」のボタンに隠れた。窓口 2026-12-03） */
+  right: 0.85rem;
+  top: 0.55rem;
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+  color: var(--text-secondary);
+}
+
+.home-caution-entry:hover {
+  border-color: var(--brand-accent-primary);
+}
+
+.home-caution-entry:focus-visible {
+  outline: 2px solid var(--brand-accent-secondary);
+  outline-offset: 2px;
+}
+
+.home-caution-entry__label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.home-caution-entry__desc {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* 767px 以下は、保証しない旨の行を右下の「ご意見」のボタン（右端から約120px、SiteFeedback.css）の手前で折る。
+   最初の画面でボタンが断りの後半を隠していた（ファン評価 P2 → 断りの欠けとして直す、窓口 2026-12-03） */
+@media (max-width: 767px) {
+  .home-caution-entry__desc {
+    margin-right: 6rem;
+  }
+}
+
+/* 768px 以上は全幅の帯にしない（PC で見出しと › が離れて広告の帯に見える。visual-designer 2026-12-03） */
+@media (min-width: 768px) {
+  .home-caution-entry {
+    max-width: 480px;
+  }
+}
