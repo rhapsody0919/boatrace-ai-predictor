@@ -41,48 +41,16 @@ function useCloseOnOutside(position, setPosition, buttonRef, popoverRef) {
 // マウスを離してから閉じるまでの猶予。「?」から吹き出しへ動く間に閉じない
 const HOVER_CLOSE_DELAY_MS = 150;
 
-// values: 説明文の差し込み（例: 平均ST（公式）の期間 {{from}}〜{{to}}、BOA-815）
-// period: 吹き出しの頭に「集計期間: …」の1行で出す日付の範囲・除いた物（訳した文字列。省けば出さない）
-export default function TermHintButton({
-  termKey,
-  values = undefined,
-  period = undefined,
-}) {
-  const { t, i18n } = useTranslation();
-  const [position, setPosition] = useState(null);
-  const buttonRef = useRef(null);
-  const popoverRef = useRef(null);
-  // 吹き出しの id。ボタンの aria-controls で結び、読み上げで開いた物が何かを伝える
-  const popoverId = useId();
-
-  // 開いた経路。マウスを重ねて開いたとき（hover）は離れると閉じ、押した・キーボードで開いたとき（pinned）は
-  // 押すか外を押すか Esc まで開いたまま。タッチは hover が無いので今までどおり押して開く（オーナー 2026-12-03）
+// 開き方。マウスを重ねて開いたとき（hover）は離れると閉じ、押した・キーボードで開いたとき（pinned）は
+// 押すか外を押すか Esc まで開いたまま。タッチ・ペンは hover が無いので今までどおり押して開く（オーナー 2026-12-03）
+function useHintOpening(position, setPosition, buttonRef) {
   const pinned = useRef(false);
   const closeTimer = useRef(null);
   const cancelClose = useCallback(() => clearTimeout(closeTimer.current), []);
-
-  useCloseOnOutside(position, setPosition, buttonRef, popoverRef);
   useEffect(() => {
     if (!position) pinned.current = false;
   }, [position]);
   useEffect(() => cancelClose, [cancelClose]);
-
-  // 説明文は locales の termHints.* に4言語で置く（BOA-592）。説明も意味も無い用語は ? を出さない
-  const hintKey = `termHints.${termKey}`;
-  // i18n の初期化の外（検査の静的な描画で react-i18next の既定を使うとき）は exists が無いので、出さない
-  if (typeof i18n?.exists !== "function") return null;
-  const meaningKey = TERM_MEANING_OF[termKey]
-    ? `termMeanings.${TERM_MEANING_OF[termKey]}`
-    : null;
-  const meaning =
-    meaningKey && i18n.exists(meaningKey)
-      ? t(meaningKey, { returnObjects: true })
-      : undefined;
-  const hasHint = i18n.exists(hintKey);
-  // 見出し・注記の語の「?」は意味の段だけで出す（termHints が無くてよい。hints-rule-proposal.md §4、オーナー 2026-12-03）
-  if (!hasHint && !meaning) return null;
-  // 段に分けた説明は { reading, verified } の形で置ける（文字列なら今までどおり1つの説明）
-  const explanation = hasHint ? t(hintKey, { ...values, returnObjects: true }) : undefined;
 
   const openFrom = (button) => {
     // 表の列見出し・見出しの「?」は、説明している表や図が下にあるので、上に余裕があれば上へ開く
@@ -107,7 +75,7 @@ export default function TermHintButton({
     openFrom(event.currentTarget);
   };
 
-  // マウスの指（hover ができる端末）だけ。タッチ・ペンは押して開く
+  // マウスだけ（hover ができる端末）。タッチ・ペンは押して開く
   const handleHoverEnter = (event) => {
     if (event.pointerType !== "mouse") return;
     cancelClose();
@@ -119,6 +87,42 @@ export default function TermHintButton({
     cancelClose();
     closeTimer.current = setTimeout(() => setPosition(null), HOVER_CLOSE_DELAY_MS);
   };
+  return { handleToggle, handleHoverEnter, handleHoverLeave };
+}
+
+// values: 説明文の差し込み（例: 平均ST（公式）の期間 {{from}}〜{{to}}、BOA-815）
+// period: 吹き出しの頭に「集計期間: …」の1行で出す日付の範囲・除いた物（訳した文字列。省けば出さない）
+export default function TermHintButton({
+  termKey,
+  values = undefined,
+  period = undefined,
+}) {
+  const { t, i18n } = useTranslation();
+  const [position, setPosition] = useState(null);
+  const buttonRef = useRef(null);
+  const popoverRef = useRef(null);
+  // 吹き出しの id。ボタンの aria-controls で結び、読み上げで開いた物が何かを伝える
+  const popoverId = useId();
+
+  useCloseOnOutside(position, setPosition, buttonRef, popoverRef);
+  const { handleToggle, handleHoverEnter, handleHoverLeave } = useHintOpening(position, setPosition, buttonRef);
+
+  // 説明文は locales の termHints.* に4言語で置く（BOA-592）。説明も意味も無い用語は ? を出さない
+  const hintKey = `termHints.${termKey}`;
+  // i18n の初期化の外（検査の静的な描画で react-i18next の既定を使うとき）は exists が無いので、出さない
+  if (typeof i18n?.exists !== "function") return null;
+  const meaningKey = TERM_MEANING_OF[termKey]
+    ? `termMeanings.${TERM_MEANING_OF[termKey]}`
+    : null;
+  const meaning =
+    meaningKey && i18n.exists(meaningKey)
+      ? t(meaningKey, { returnObjects: true })
+      : undefined;
+  const hasHint = i18n.exists(hintKey);
+  // 見出し・注記の語の「?」は意味の段だけで出す（termHints が無くてよい。hints-rule-proposal.md §4、オーナー 2026-12-03）
+  if (!hasHint && !meaning) return null;
+  // 段に分けた説明は { reading, verified } の形で置ける（文字列なら今までどおり1つの説明）
+  const explanation = hasHint ? t(hintKey, { ...values, returnObjects: true }) : undefined;
 
   return (
     <span
