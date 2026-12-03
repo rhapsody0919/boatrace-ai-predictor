@@ -25,7 +25,8 @@ function assistTrendMetric({ lens, metric, stBasis }) {
   return lens === "flow" && stBasis === "overall" ? "avgSt" : null;
 }
 
-function TrendBody({ metric, racers, raceId }) {
+/** 6艇の推移の中身（ミニ出走表の平均ST（直近30走）の推移 V-35 も使う）。racers は {boat, name, racerId} */
+export function TrendBody({ metric, racers, raceId }) {
   const sortedPlayers = racers
     .filter((r) => r.racerId)
     .map((r) => ({ number: r.boat, racerId: r.racerId, name: r.name }));
