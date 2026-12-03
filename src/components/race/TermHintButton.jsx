@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { computePopoverPosition } from "./termHintPosition.js";
@@ -38,6 +38,9 @@ function useCloseOnOutside(position, setPosition, buttonRef, popoverRef) {
   }, [position, setPosition, buttonRef, popoverRef]);
 }
 
+// マウスを離してから閉じるまでの猶予。「?」から吹き出しへ動く間に閉じない
+const HOVER_CLOSE_DELAY_MS = 150;
+
 // values: 説明文の差し込み（例: 平均ST（公式）の期間 {{from}}〜{{to}}、BOA-815）
 // period: 吹き出しの頭に「集計期間: …」の1行で出す日付の範囲・除いた物（訳した文字列。省けば出さない）
 export default function TermHintButton({
@@ -52,7 +55,17 @@ export default function TermHintButton({
   // 吹き出しの id。ボタンの aria-controls で結び、読み上げで開いた物が何かを伝える
   const popoverId = useId();
 
+  // 開いた経路。マウスを重ねて開いたとき（hover）は離れると閉じ、押した・キーボードで開いたとき（pinned）は
+  // 押すか外を押すか Esc まで開いたまま。タッチは hover が無いので今までどおり押して開く（オーナー 2026-12-03）
+  const pinned = useRef(false);
+  const closeTimer = useRef(null);
+  const cancelClose = useCallback(() => clearTimeout(closeTimer.current), []);
+
   useCloseOnOutside(position, setPosition, buttonRef, popoverRef);
+  useEffect(() => {
+    if (!position) pinned.current = false;
+  }, [position]);
+  useEffect(() => cancelClose, [cancelClose]);
 
   // 説明文は locales の termHints.* に4言語で置く（BOA-592）。説明も意味も無い用語は ? を出さない
   const hintKey = `termHints.${termKey}`;
@@ -71,22 +84,49 @@ export default function TermHintButton({
   // 段に分けた説明は { reading, verified } の形で置ける（文字列なら今までどおり1つの説明）
   const explanation = hasHint ? t(hintKey, { ...values, returnObjects: true }) : undefined;
 
+  const openFrom = (button) => {
+    // 表の列見出し・見出しの「?」は、説明している表や図が下にあるので、上に余裕があれば上へ開く
+    // （下へ開くと、読みたい1行目を覆った。visual-designer 11/30）
+    const preferUp = Boolean(button.closest("thead, h2, h3, h4"));
+    setPosition(computePopoverPosition(button.getBoundingClientRect(), { preferUp }));
+  };
+
   const handleToggle = (event) => {
     event.stopPropagation();
+    cancelClose();
+    // マウスを重ねて開いた吹き出しを押したら、閉じずに開いたままにする（離しても閉じない）
+    if (position && !pinned.current) {
+      pinned.current = true;
+      return;
+    }
     if (position) {
       setPosition(null);
       return;
     }
-    // 表の列見出し・見出しの「?」は、説明している表や図が下にあるので、上に余裕があれば上へ開く
-    // （下へ開くと、読みたい1行目を覆った。visual-designer 11/30）
-    const preferUp = Boolean(event.currentTarget.closest("thead, h2, h3, h4"));
-    setPosition(
-      computePopoverPosition(event.currentTarget.getBoundingClientRect(), { preferUp }),
-    );
+    pinned.current = true;
+    openFrom(event.currentTarget);
+  };
+
+  // マウスの指（hover ができる端末）だけ。タッチ・ペンは押して開く
+  const handleHoverEnter = (event) => {
+    if (event.pointerType !== "mouse") return;
+    cancelClose();
+    if (position) return;
+    openFrom(buttonRef.current.querySelector("button"));
+  };
+  const handleHoverLeave = (event) => {
+    if (event.pointerType !== "mouse" || pinned.current) return;
+    cancelClose();
+    closeTimer.current = setTimeout(() => setPosition(null), HOVER_CLOSE_DELAY_MS);
   };
 
   return (
-    <span className="term-hint" ref={buttonRef}>
+    <span
+      className="term-hint"
+      ref={buttonRef}
+      onPointerEnter={handleHoverEnter}
+      onPointerLeave={handleHoverLeave}
+    >
       <button
         type="button"
         className="term-hint__button"
@@ -108,6 +148,9 @@ export default function TermHintButton({
             // 長い説明をキーボードでスクロールできるように（Tab の順には入れない）
             tabIndex={-1}
             className="term-hint__popover"
+            // 吹き出しの上にいる間は閉じない（長い説明をスクロールできるように）
+            onPointerEnter={handleHoverEnter}
+            onPointerLeave={handleHoverLeave}
             style={{
               top: position.top,
               bottom: position.bottom,
