@@ -57,6 +57,9 @@ export const TERM_MEANING_OF = Object.freeze({
   // 直前情報タブ「この枠からの進入コース」と枠別情報タブ「1コースが逃げたとき」（boatrace.jp 用語辞典 12/y_105・22/y_196）
   entryCourseDistribution: "entryCourse",
   nigeSimulation: "nige",
+  // オッズ一覧タブの凡例と拡連複の案内（意味の段だけの「?」。拡連複は boatrace.jp の舟券の種類の説明どおり）
+  oddsPopularity: "oddsPopularity",
+  oddsWide: "wide",
   // ST タブ（ST考察の見出し・級別の行・安定率・抜出・出遅率。F・L は boatrace.jp 用語辞典 28/y_238・19/y_175）
   stConsideration: "stTiming",
   flyingCount: "gradeFl",

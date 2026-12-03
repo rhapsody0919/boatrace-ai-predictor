@@ -4364,6 +4364,14 @@
       "title": "What is Nige (Escape)?",
       "text": "The winning technique where the course 1 boat turns first at the 1st mark on lap 1 and stays ahead to win"
     },
+    "oddsPopularity": {
+      "title": "What are Odds and popularity?",
+      "text": "Odds show how many times your stake comes back if you win. The more a ticket is bought, the lower its odds, and lower odds mean more popular. They move until betting closes"
+    },
+    "wide": {
+      "title": "What is Wide?",
+      "text": "You win if both boats you picked finish in the top 3 (any order)"
+    },
     "stTiming": {
       "title": "What is ST?",
       "text": "Start timing: seconds from the big clock hitting 0 to crossing the start line (in 0.01 s)"
