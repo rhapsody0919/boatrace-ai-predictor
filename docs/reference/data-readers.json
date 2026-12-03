@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3306,
-    "filesWithAccess": 345,
-    "tableReaders": 1010,
+    "sourceFiles": 3311,
+    "filesWithAccess": 346,
+    "tableReaders": 1014,
     "tableWriters": 209,
     "rpcCallers": 61,
     "nameMentions": 294,
@@ -1774,6 +1774,12 @@
         },
         {
           "ref": "src/services/racerQueries3.js:194",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries8.js:25",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -8316,6 +8322,16 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries8.js:17",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
           "ref": "src/services/sherlockService.js:70",
           "op": "select",
           "via": "client",
@@ -8612,6 +8628,7 @@
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:22",
             "src/services/racerQueries7.js:41",
+            "src/services/racerQueries8.js:17",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -8712,6 +8729,7 @@
             "src/services/racerQueries3.js:99",
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:41",
+            "src/services/racerQueries8.js:17",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -9109,7 +9127,8 @@
             "src/services/racerQueries5.js:45",
             "src/services/racerQueries6.js:108",
             "src/services/racerQueries6.js:29",
-            "src/services/racerQueries7.js:22"
+            "src/services/racerQueries7.js:22",
+            "src/services/racerQueries8.js:17"
           ],
           "writers": [
             "scripts/maintenance/backfill-race-entries-racer-id-remaining.js:127",
@@ -11755,6 +11774,12 @@
           "columns": []
         },
         {
+          "ref": "src/services/racerQueries8.js:26",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/ruleMatchService.js:146",
           "op": "select",
           "via": "client",
@@ -13434,6 +13459,12 @@
         },
         {
           "ref": "src/services/racerQueries3.js:113",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries8.js:27",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
