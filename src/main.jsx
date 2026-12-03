@@ -6,7 +6,7 @@ import './index.css'
 import './styles/indicators.css'
 import './i18n'
 import AppRouter from './AppRouter.jsx'
-import { initTrackingIfConsented } from './utils/analytics'
+import { initTrackingIfConsented, recordFirstDay } from './utils/analytics'
 
 // 完全版 f01 の撮影用の頁（docs/design/f01-stable-capture/）。ビルドの旗 VITE_SNS_CAPTURE=1 のときだけ
 // （f01-capture.mjs がローカルの dev サーバーに付ける）。旗の無い本番のビルドでは、この分岐と頁のコードが消える
@@ -23,6 +23,8 @@ if (snsCapture) {
     </StrictMode>,
   )
 } else {
+  // 初めて来た日を端末に書く（同意に依らない・送らない）。画面が印を書く前に呼ぶ（src/pure/returnReason.js）
+  recordFirstDay();
   // 同意済みの場合のみGA+AdSenseを初期化
   initTrackingIfConsented();
 
