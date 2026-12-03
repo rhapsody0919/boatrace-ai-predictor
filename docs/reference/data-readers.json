@@ -28270,7 +28270,7 @@
       "mentions": [
         "api/predictions/[date].js:57",
         "scripts/maintenance/check-anon-access.js:104",
-        "scripts/maintenance/check-anon-access.js:180"
+        "scripts/maintenance/check-anon-access.js:182"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28511,7 +28511,7 @@
       ],
       "mentions": [
         "scripts/maintenance/check-anon-access.js:116",
-        "scripts/maintenance/check-anon-access.js:179"
+        "scripts/maintenance/check-anon-access.js:181"
       ],
       "triggerOn": [],
       "calledByRpc": [],
