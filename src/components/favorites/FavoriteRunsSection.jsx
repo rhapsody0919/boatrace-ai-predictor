@@ -251,7 +251,8 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
 
   const { runs, pastNewestFirst, rows, seriesDayOf, raceStageOf } =
     useSectionRuns(status, venues, racers, nowHHMM);
-  const infoOf = useFavoriteRunStats(rows, visible);
+  // /my は30走未満も率を走数つきで出す（オーナー 2026-11-24、spec §2）。トップは30未満は走数だけ
+  const infoOf = useFavoriteRunStats(rows, visible, inMyBoard ? 1 : 30);
   const fallback = useMemo(
     () =>
       buildFavoritesFallback(

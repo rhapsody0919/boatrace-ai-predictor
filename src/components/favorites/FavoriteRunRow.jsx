@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
-import { displayRacerName, racerSurname } from "../../pure/favoriteRuns";
+import { displayRacerName, isSmallSampleStat, racerSurname } from "../../pure/favoriteRuns";
 import { racerPagePath } from "../../utils/racerPagePath";
 import { getStageChip } from "../../utils/raceDetailHeading";
 import { finishMarkKeyOf } from "../../utils/prevResult";
@@ -92,7 +92,10 @@ function RunInfo({ row, info, seriesDay }) {
           </span>
         )}
       </div>
-      <div className="favorite-runs__stat">
+      {/* 30走未満の率は灰の字（偶然でぶれやすい、docs/knowledge/number-wording.md）。率が出るのは /my だけ */}
+      <div
+        className={`favorite-runs__stat${isSmallSampleStat(stat) ? " favorite-runs__stat--small" : ""}`}
+      >
         {stat.kind !== "none" && (
           <WithRacerName
             name={racerSurname(row.name)}
