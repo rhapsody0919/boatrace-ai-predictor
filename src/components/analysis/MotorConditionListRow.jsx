@@ -291,9 +291,16 @@ function FirstPlaceRateCell({ row, rate, failedCell, dashed }) {
   );
 }
 
+// 優出数・優勝数のセル。「—」の艇は金枠を付けない（同じ行の1着率に理由の札がある）
+function VenueCountCell({ row, value, dashed, rankClass, view }) {
+  const { venueStatsFailedCell, firstMeet } = view;
+  const text = dashed ? DASH : row.venue_stats_failed ? venueStatsFailedCell : firstMeet ? "-" : (value ?? "-");
+  return <td className={`rate ${dashed ? "" : rankClass}`}>{text}</td>;
+}
+
 export function MotorVenueStatCells({ row, i, view, generationStart = null, raceDate = null }) {
   const dashed = isPreReplacement(row, generationStart, raceDate);
-  const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex, firstMeet } = view;
+  const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex } = view;
   return (
     <>
       {showFirstPlaceRate && (
@@ -320,30 +327,10 @@ export function MotorVenueStatCells({ row, i, view, generationStart = null, race
           : "-"}
       </td>
       {showFinalCount && (
-        <td
-          className={`rate ${dashed ? "" : finalCountRankClass(i)}`}
-        >
-          {dashed
-            ? DASH
-            : row.venue_stats_failed
-              ? venueStatsFailedCell
-              : firstMeet
-                ? "-"
-                : (row.final_count ?? "-")}
-        </td>
+        <VenueCountCell row={row} value={row.final_count} dashed={dashed} rankClass={finalCountRankClass(i)} view={view} />
       )}
       {showChampionshipCount && (
-        <td
-          className={`rate ${dashed ? "" : championshipCountRankClass(i)}`}
-        >
-          {dashed
-            ? DASH
-            : row.venue_stats_failed
-              ? venueStatsFailedCell
-              : firstMeet
-                ? "-"
-                : (row.championship_count ?? "-")}
-        </td>
+        <VenueCountCell row={row} value={row.championship_count} dashed={dashed} rankClass={championshipCountRankClass(i)} view={view} />
       )}
     </>
   );
