@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
+import { MyFormRankingPart, MyTodayInCautionPart, MyUpcomingDeadlinePart } from "../components/my/MyTodayParts.jsx";
 import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
@@ -196,6 +197,20 @@ function useDragOrder(keys, moveTo, onHoldHint) {
   return { drag, grabbed, order, gripProps };
 }
 
+// card id → 中身の部品（spec §2）。表に無い card は仮の1行（後のタスクで足す）
+const PART_COMPONENTS = {
+  "my.upcomingDeadline": MyUpcomingDeadlinePart,
+  "my.todayInCaution": MyTodayInCautionPart,
+  "my.formRanking": MyFormRankingPart,
+};
+
+/** 部品の中身 */
+function PartBody({ card }) {
+  const { t } = useTranslation();
+  const Part = PART_COMPONENTS[card];
+  return Part ? <Part /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>;
+}
+
 function MyBanner({ status }) {
   const { t } = useTranslation();
   if (status === "newer") return <div className="my-dashboard__banner">{t("myBoard.newer")}</div>;
@@ -251,7 +266,7 @@ export default function MyDashboard() {
                   onUp={() => moveTo(key, keys[i - 1])} onDown={() => moveTo(key, keys[i + 1])}
                   onRemove={() => removePart(i)} lifted={drag?.key === key} grabbed={grabbed === key}
                   gripProps={gripProps(key, i)}>
-                  <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>
+                  <PartBody card={item.card} />
                 </MyPartFrame>
               );
             })}

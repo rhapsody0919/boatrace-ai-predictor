@@ -114,6 +114,8 @@ const ANON_RPCS = [
   "get_racer_front_taking_counts",
   "get_racer_scoped_race_rows",
   "get_today_races",
+  // 221: 機力指数の材料を会場・機の組で1本に（データのキャッシュ 段3）
+  "get_motor_power_sums",
 ];
 // 読ませない設計のテーブル（RLS有効・ポリシー無し・権限なし）
 const MUST_BE_HIDDEN = [

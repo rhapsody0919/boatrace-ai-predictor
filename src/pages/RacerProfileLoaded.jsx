@@ -52,7 +52,9 @@ export default function RacerProfileLoaded({
         {data.profile && !period.periodFailed && (
           <RacerSummaryBlock
             racerId={racerId}
+            name={displayName}
             grade={data.grade}
+            periodRows={period.periodRows}
             // 期別の行が届く前は undefined（取得中）、届いて出走が無ければ null
             summary={period.periodRows ? summary : undefined}
             front={front.frontTaking}

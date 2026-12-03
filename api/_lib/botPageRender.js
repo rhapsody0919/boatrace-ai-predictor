@@ -16,6 +16,7 @@ import {
   span,
   upcomingDeadlineHtml,
 } from "./botPageHtml.js";
+import { venueLeadHtml } from "./botVenueLeadHtml.js";
 
 // 人のページの HreflangTags と同じ（hreflang の URL は本番のドメインで出す）
 const SITE_ORIGIN = "https://www.boat-ai.jp";
@@ -167,6 +168,8 @@ export function renderVenueHtml(model, viewLabel, { siteJsonLd = [] } = {}) {
       : "",
     model.emptyText ? `<p>${escapeHtml(model.emptyText)}</p>` : "",
     items.length > 0 ? `<ol>\n${items.join("\n")}\n</ol>` : "",
+    // 最下部の会場名の語を受ける節（人の VenueLead と同じ並び。ja だけ）
+    venueLeadHtml(model.lead, escapeHtml),
   ]
     .filter(Boolean)
     .join("\n");
