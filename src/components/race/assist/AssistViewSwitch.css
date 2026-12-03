@@ -80,8 +80,10 @@
   gap: var(--spacing-1);
   max-width: 480px;
   width: 100%;
-  /* 上の切り替えボタンと「?」の押せる範囲を離す（押し間違いで思考アシストへ移らないように。ファン評価 P2） */
-  margin: var(--spacing-2) auto var(--spacing-2);
+  /* 上の切り替えボタンと「?」の押せる範囲を離す（押し間違いで思考アシストへ移らないように。ファン評価 P2）。
+     下の空きをその分だけ削り、行の全体の高さは前と同じにする（下の部品が押し下がると、
+     AI 用コピーのボタンが画面の下の端を越え、押すときにページが動く。race-detail-ai-copy の試験） */
+  margin: var(--spacing-2) auto 0;
 }
 
 .assist-view-switch__note {
