@@ -6,10 +6,9 @@ import { motorRate3View } from "../../utils/motorFreshRate";
 import RateBar from "../common/RateBar";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
-import { POWER_INDEX_TONE_CLASS } from "./motorConditionView";
+import { POWER_INDEX_TONE_CLASS, isPreReplacement } from "./motorConditionView";
 import TermHintButton from "../race/TermHintButton";
 import { formatGenerationDate } from "../../utils/motorGeneration";
-import { exceedsPostReplacementRuns } from "../../pure/motorPostReplacementRuns.js";
 
 // 差の字（小数1桁、負はマイナス記号）。丸めて 0 は ±0.0
 const signedGap = (d) => {
@@ -263,13 +262,18 @@ function MotorPeriodRateCells({ row, view }) {
 // 使用開始日からの日数では走れない数の走（1日2走まで）を含む艇は、入れ替え前の走を必ず含む。会場サイトの値（1着率・優出数・優勝数）は出さず「—」にする
 // （会場内順位の列の防ぎと同じ字。オーナー方針「入れ替え後のデータだけを出す」2026-12-03）
 const DASH = "—";
-const isPreReplacement = (row, generationStart, raceDate) =>
-  !row.venue_stats_failed && exceedsPostReplacementRuns(row.race_count, generationStart, raceDate);
-
 // 1着率のセル。最大でも金枠は付けない（母数が艇ごとに違う率の最大は事実の最大でない）。値の下に母数「N走中」
 function FirstPlaceRateCell({ row, rate, failedCell, dashed }) {
   const { t } = useTranslation();
-  if (dashed) return <td className="rate">{DASH}</td>;
+  // 「—」の下に理由の札（「N走中」と同じ小さい字）。機力指数などの「-」（データなし）と見分けるため。優出数・優勝数は同じ行のこの札で足りる
+  if (dashed) {
+    return (
+      <td className="rate">
+        {DASH}
+        <span className="motor-waku-n motor-rate1-dash-reason">{t("analysis.motor.firstPlaceDashReason")}</span>
+      </td>
+    );
+  }
   return (
     <td className="rate">
       {row.venue_stats_failed
@@ -317,7 +321,7 @@ export function MotorVenueStatCells({ row, i, view, generationStart = null, race
       </td>
       {showFinalCount && (
         <td
-          className={`rate ${finalCountRankClass(i)}`}
+          className={`rate ${dashed ? "" : finalCountRankClass(i)}`}
         >
           {dashed
             ? DASH
@@ -330,7 +334,7 @@ export function MotorVenueStatCells({ row, i, view, generationStart = null, race
       )}
       {showChampionshipCount && (
         <td
-          className={`rate ${championshipCountRankClass(i)}`}
+          className={`rate ${dashed ? "" : championshipCountRankClass(i)}`}
         >
           {dashed
             ? DASH

@@ -8,7 +8,7 @@ const KOJIMA_7R = "/winning-technique?tab=motor&venue_code=16&race_id=2026-09-30
 
 test.describe.configure({ timeout: 150000 });
 
-test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇は 1着率・優出数・優勝数が「—」になり、印は出ない", async ({ page }) => {
+test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇は 1着率・優出数・優勝数が「—」になり、1着率には理由の札が付く（印は出ない）", async ({ page }) => {
   await page.route(/\/rest\/v1\/venue_motor_start_dates\?/, (route) =>
     route.fulfill({ json: [{ start_date: "2026-09-30" }] }),
   );
@@ -26,7 +26,8 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
       if (row.race_count === undefined) continue;
       row.race_count = countOf.get(motor);
       row.first_place_count = 1;
-      row.final_count = 2;
+      // 超える艇ほど優出が多い値にして、「—」の艇が金枠（最大）を取らないかを見る
+      row.final_count = countOf.get(motor) > 2 ? 5 : 1;
       row.championship_count = 1;
     }
     const headers = { ...response.headers() };
@@ -50,6 +51,8 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
       return {
         motor: tr.querySelector(".motor-num")?.firstChild?.textContent?.trim() ?? null,
         rate: text(idx.iRate), final: text(idx.iFinal), champ: text(idx.iChamp),
+        finalGold: idx.iFinal > -1 ? tds[idx.iFinal].classList.contains("motor-stat-rank1") : false,
+        reason: tr.querySelector(".motor-rate1-dash-reason")?.textContent.replace("\u200b", "") ?? null,
         hasMark: tr.querySelector(".motor-rate1-pre") !== null || tr.textContent.includes("入れ替え前を含む"),
       };
     }), { iRate, iFinal, iChamp });
@@ -60,11 +63,15 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
   expect(dashed.length).toBeGreaterThanOrEqual(2);
   expect(shown.length).toBeGreaterThanOrEqual(2);
   for (const c of dashed) {
-    expect(c.rate, `${c.motor}号機`).toBe("—");
-    if (iFinal > -1) expect(c.final).toBe("—");
+    expect(c.rate, `${c.motor}号機`).toBe("—入れ替え直後");
+    expect(c.reason).toBe("入れ替え直後");
+    if (iFinal > -1) { expect(c.final).toBe("—"); expect(c.finalGold).toBe(false); }
     if (iChamp > -1) expect(c.champ).toBe("—");
   }
-  for (const c of shown) expect(c.rate, `${c.motor}号機`).toMatch(/%.*走中/);
+  for (const c of shown) {
+    expect(c.rate, `${c.motor}号機`).toMatch(/%.*走中/);
+    expect(c.reason).toBeNull();
+  }
   expect(cells.some((c) => c.hasMark)).toBe(false);
 });
 

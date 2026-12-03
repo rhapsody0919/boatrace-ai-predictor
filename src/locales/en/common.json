@@ -3203,6 +3203,7 @@
       "championshipCountHeader": "Championships",
       "firstPlaceRateHeader": "1st-place rate",
       "firstPlaceRunsOf": "of {{n}} races",
+      "firstPlaceDashReason": "Just swapped",
       "firstPlaceIncludesPreReplacement": "Incl. pre-replacement",
       "firstPlaceRateSource": "Venue's official totals",
       "firstPlaceRateSourceSince": "Venue's official totals (from {{date}})",

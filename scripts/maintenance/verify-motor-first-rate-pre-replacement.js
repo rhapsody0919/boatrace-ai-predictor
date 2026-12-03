@@ -63,6 +63,9 @@ const rateCells = async (row, extra) => {
   const tds = [...v.container.querySelectorAll("td")];
   const out = {
     first: tds[0].textContent.replace("\u200b", ""),
+    reason: tds[0].querySelector(".motor-rate1-dash-reason")?.textContent.replace("\u200b", "") ?? null,
+    reasonClass: tds[0].querySelector(".motor-rate1-dash-reason")?.className ?? "",
+    reasonOnOthers: tds.slice(1).some((td) => td.querySelector(".motor-rate1-dash-reason") !== null),
     final: tds[2].textContent,
     champ: tds[3].textContent,
     mark: v.container.querySelector(".motor-rate1-pre") !== null || v.container.textContent.includes("入れ替え前を含む"),
@@ -73,19 +76,24 @@ const rateCells = async (row, extra) => {
 const kojima = { generationStart: "2026-08-06", raceDate: "2026-09-30" };
 const full = { race_count: 215, first_place_count: 40, final_count: 3, championship_count: 1 };
 const over = await rateCells(full, kojima);
-check("112 走を超える 215 走の艇は、1着率・優出数・優勝数が「—」で、印は出ない", over.first === "—" && over.final === "—" && over.champ === "—" && over.mark === false, JSON.stringify(over));
+check("112 走を超える 215 走の艇は、1着率・優出数・優勝数が「—」で、1着率の「—」の下だけに理由の札「入れ替え直後」が付く（印は出ない）", over.first === "—入れ替え直後" && over.reason === "入れ替え直後" && over.reasonClass.includes("motor-waku-n") && over.reasonOnOthers === false && over.final === "—" && over.champ === "—" && over.mark === false, JSON.stringify(over));
 const within = await rateCells({ ...full, race_count: 100, first_place_count: 20 }, kojima);
-check("超えない艇（100 走）は値を出す（「—」にしない）", within.first === "20.0%100走中" && within.final === "3" && within.champ === "1" && within.mark === false, JSON.stringify(within));
+check("超えない艇（100 走）は値を出す（「—」にしない）", within.reason === null && within.first === "20.0%100走中" && within.final === "3" && within.champ === "1" && within.mark === false, JSON.stringify(within));
 const edge = await rateCells({ ...full, race_count: 112, first_place_count: 20 }, kojima);
 check("境目ちょうど（112 走）は値を出す", edge.first === "17.9%112走中" && edge.final === "3", JSON.stringify(edge));
 const noStart = await rateCells(full, { generationStart: null, raceDate: "2026-09-30" });
-check("使用開始日が無い艇は値を出す（判定しない）", noStart.first === "18.6%215走中" && noStart.final === "3", JSON.stringify(noStart));
+check("使用開始日が無い艇は値を出す（判定しない）", noStart.reason === null && noStart.first === "18.6%215走中" && noStart.final === "3", JSON.stringify(noStart));
 const noProps = await rateCells(full, {});
 check("使用開始日・レースの日を渡さないと値を出す（既定は判定なし）", noProps.first === "18.6%215走中" && noProps.mark === false, JSON.stringify(noProps));
 const failed = await rateCells({ ...full, venue_stats_failed: true }, kojima);
-check("会場公式の成績の取得失敗の行は「取得失敗」のまま（「—」にしない）", failed.first === "取得失敗" && failed.final === "取得失敗" && failed.champ === "取得失敗", JSON.stringify(failed));
+check("会場公式の成績の取得失敗の行は「取得失敗」のまま（「—」にしない）", failed.reason === null && failed.first === "取得失敗" && failed.final === "取得失敗" && failed.champ === "取得失敗", JSON.stringify(failed));
 const noRate = await rateCells({ race_count: null, first_place_count: null, final_count: null, championship_count: null }, kojima);
 check("1着率が無い（-）の行は「-」のまま", noRate.first === "-" && noRate.final === "-", JSON.stringify(noRate));
+
+// 訳: 理由の札は4言語にある
+for (const [lang, res] of Object.entries(locales)) {
+  check(`${lang}: 理由の札の訳がある`, typeof res.analysis.motor.firstPlaceDashReason === "string" && res.analysis.motor.firstPlaceDashReason.length > 0);
+}
 
 if (ng.length > 0) {
   console.error(`verify-motor-first-rate-pre-replacement: ${ng.length} 件 NG`);

@@ -1,4 +1,5 @@
 /** MotorConditionChart の表示の値（一覧の棒・会場内順位の欄・機力指数の色）（MotorConditionChart.jsx から本文を字のまま移した） */
+import { exceedsPostReplacementRuns } from "../../pure/motorPostReplacementRuns.js";
 import { exhibitionTimeAxis } from "../../utils/chartDomain";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import { powerIndexTone } from "../../utils/smallSampleRate";
@@ -88,6 +89,16 @@ function venueRankCellOf({ t, venueRanks, selectedRace, generationStart }, motor
   );
 }
 
+// 使用開始日からの日数では走れない数の走（1日2走まで）を含む艇は、入れ替え前の走を必ず含む。会場サイトの値は「—」にして出さない
+export const isPreReplacement = (row, generationStart, raceDate) =>
+  !row.venue_stats_failed && exceedsPostReplacementRuns(row.race_count, generationStart, raceDate);
+
+// 「—」にした艇の優出数・優勝数は、金枠の最大の比べに入れない（出さない値が、出ている艇の金枠を消さない）
+const rankBreakdown = (breakdown, generationStart, raceDate) =>
+  breakdown.map((r) =>
+    isPreReplacement(r, generationStart, raceDate) ? { ...r, final_count: null, championship_count: null } : r,
+  );
+
 // 一覧の列を出すか（優出数・優勝数・1着率・前検タイム。src/pure/motorChartView.js）と、失敗の札
 function computeStatColumns(breakdown, t) {
   const venueStatsFailedCell = (
@@ -130,7 +141,7 @@ export function useMotorView(m) {
   return {
     currentParts, expandedParts, ...trend, ...rate, showVenueRank, venueRankCell,
     todayHighlightCourse, ...cols,
-    ...computeRankClasses(breakdown, RATE_DEPS),
+    ...computeRankClasses(rankBreakdown(breakdown, generationStart, selectedRace?.slice(0, 10) ?? null), RATE_DEPS),
     drillPowerIndexTone, venueColsLabel: makeVenueColsLabel(t, cols),
     ...computePeriodView(m, PERIOD_DEPS),
     // ディープリンク先の会場が「本日開催中」の一覧に無い（過去レースへ飛んだとき）。
