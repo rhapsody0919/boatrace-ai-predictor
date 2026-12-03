@@ -288,7 +288,7 @@
     "exhibitionTime": "Exh. time",
     "exhibitionST": "Exh. ST",
     "totalPower": "Overall",
-    "wakuWinRate": "Lane 1st-place rate",
+    "wakuWinRate": "Boat # 1st-place rate",
     "firstPlace": "1st",
     "guideTitle": "How to read the data",
     "guideNationalWinRate": "The racer's nationwide win rate. 6.0+ is A-class level.",
@@ -2904,7 +2904,7 @@
     "rowAvgSt30": "Avg ST (last 30)",
     "rowExSt": "Exhibition ST",
     "exStFlagTitle": "F = false start, L = late start in the start exhibition (official notation). Excluded from the best-value comparison",
-    "rowCourseRate": "Lane 1st-place rate (last year)",
+    "rowCourseRate": "Boat # 1st-place rate (last year)",
     "loading": "Loading analytics…",
     "motorResetNote": "New motors",
     "motorUnusedNote": "New motor, no record",
@@ -3052,7 +3052,7 @@
       "adjustmentWeight": "Adj.wt",
       "partsChanged": "Parts",
       "prevResult": "Last (series)",
-      "courseRate": "Lane",
+      "courseRate": "Boat # 1st",
       "returnRate": "Return",
       "technique": "Style",
       "expectedCourseWinRate": "Expected 1st"
@@ -3472,7 +3472,7 @@
     "raceCard": {
       "title": "📋 Race Card Data",
       "descriptionRows": "Choose a race running today to line up the six racers' race card data (win rates, motor, average ST, exhibition, lane 1st-place rate) by indicator. The bar under each value shows where it sits among the six boats in this race; longer is higher (for average ST and exhibition time, faster is longer).",
-      "note": "💡 Lane 1st-place rate is wins/starts from that lane (boat number) over the last year. Exhibition time and exhibition ST appear after the day's exhibition run."
+      "note": "💡 Boat # 1st-place rate is wins/starts from that lane (boat number) over the last year. Exhibition time and exhibition ST appear after the day's exhibition run."
     },
     "venueRanking": {
       "title": "🏟️ Venue Ranking",
@@ -4345,7 +4345,7 @@
       "text": "The records printed on the official race card (not values calculated by this site)"
     },
     "courseRate": {
-      "title": "What is Lane 1st-place rate?",
+      "title": "What is Boat # 1st-place rate?",
       "text": "This racer's 1st-place rate in races run from this boat number (the share of wins, not finish points)"
     },
     "exhibitionCourse": {
