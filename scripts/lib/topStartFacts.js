@@ -39,5 +39,6 @@ export async function fetchTopStartInputsFromFacts(client, since, until) {
     (q) => q.eq("has_result", true).or(NOT_NO_RACE_FILTER).gte("race_id", since).order("race_id"),
     { client },
   );
-  return { startTimings, raceResults: rank1RowsFromFacts(facts).filter((r) => r.rank1 != null) };
+  // 1着が空の行は残しても aggregateTopStarts が艇番と比べるだけなので数えない（古い読みの rank1 IS NOT NULL と同じ出力）
+  return { startTimings, raceResults: rank1RowsFromFacts(facts) };
 }
