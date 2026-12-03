@@ -54,6 +54,8 @@ export const TERM_MEANING_OF = Object.freeze({
   expectedCourseWinRate: "expectedCourseWinRate",
   returnRate: "returnRate",
   prevResult: "prevResult",
+  // レース詳細の見出しのグレードの札（意味の段だけの「?」。グレードは boatrace.jp 用語辞典 08/y_057）
+  raceGrade: "raceGrade",
   // 直前情報タブ「この枠からの進入コース」と枠別情報タブ「1コースが逃げたとき」（boatrace.jp 用語辞典 12/y_105・22/y_196）
   entryCourseDistribution: "entryCourse",
   nigeSimulation: "nige",

@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 
 import Header from "../components/Header";
 import AssistViewSwitch from "../components/race/assist/AssistViewSwitch";
+import TermHintButton from "../components/race/TermHintButton.jsx";
 
 import Breadcrumb from "../components/Breadcrumb";
 import LoadingScreen from "../components/LoadingScreen";
@@ -51,12 +52,17 @@ function RaceKicker({ gradeConfig, seriesTitle }) {
   return gradeConfig || seriesTitle ? (
     <p className="race-detail-kicker">
       {gradeConfig && (
-        <span
-          className="race-detail-grade"
-          style={{ backgroundColor: gradeConfig.color }}
-          translate="no"
-        >
-          {gradeConfig.label}
+        // 札と「グレードとは」の「?」を1つの塊にし、「?」が節タイトルの説明に見えないようにする
+        // （「?」の無かった7語、オーナー 2026-12-03。ファン評価 P2）
+        <span className="race-detail-grade-group">
+          <span
+            className="race-detail-grade"
+            style={{ backgroundColor: gradeConfig.color }}
+            translate="no"
+          >
+            {gradeConfig.label}
+          </span>
+          <TermHintButton termKey="raceGrade" />
         </span>
       )}
       {seriesTitle && (

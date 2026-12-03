@@ -214,6 +214,12 @@
   color: var(--text-secondary);
 }
 
+.race-detail-grade-group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
 .race-detail-grade {
   flex: none;
   padding: 0.1em 0.5em;
