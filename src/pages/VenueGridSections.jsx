@@ -17,6 +17,7 @@ import { FETCH_FAILED_ERROR } from "../hooks/useDatePredictions";
 import { getHomeBlogPosts, getLatestPosts } from "../data/blogPosts";
 import { getTodayJST } from "../utils/dateUtils";
 import DailyShortcuts from "../components/digest/DailyShortcuts";
+import HomeCautionEntry from "../components/digest/HomeCautionEntry";
 import {
   formatDateShortLocalized,
   formatDateLongLocalized,
@@ -70,6 +71,8 @@ function TodayVenuesSection({
             />
             {/* まもなく締切のレース（PV09 T1、BOA-1690）。案内より上。取得の失敗時は出さない */}
             {!error && <UpcomingDeadlineRaces {...{ venuesData, nowHHMM, loading }} />}
+            {/* 注意度の一覧（崩れやすい・堅め）への入口。最初の画面の近く、締切が近いレースの直下（日和の比較 2026-12-03） */}
+            {i18n.language === "ja" && <HomeCautionEntry />}
             {/* 毎日の近道（導線の点検 2026-12-01）。置き場は締切が近いレースの直下（オーナー 12/1） */}
             {i18n.language === "ja" && <DailyShortcuts />}
             {/* 1200px 以上で、左＝会場の一覧・右＝案内の列にする包み（VenueGridPage.css）。未満は display: contents */}
@@ -120,7 +123,7 @@ function TodayVenuesSection({
                       📋 本日のデータ一覧
                     </span>
                     <span className="home-digest-link__desc">
-                      逃げが堅い選手・まくりが利く選手・昨日のフライング
+                      堅め・崩れやすいレースの一覧、逃げが堅い選手・昨日のフライング
                     </span>
                   </Link>
                 )}
