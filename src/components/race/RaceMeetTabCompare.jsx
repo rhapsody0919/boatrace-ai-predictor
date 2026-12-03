@@ -274,7 +274,8 @@ function CompareTable({ m }) {
       <thead>
         <tr>
           <th scope="col">{t("meetTab.colBoat")}</th>
-          <th scope="col">
+          {/* 「?」の押せる範囲（::before）は右へ5px出る。見出しの右の余白が0だとセルの外へはみ出す（layout の BOA-619 の試験） */}
+          <th scope="col" style={{ paddingRight: "var(--spacing-2)" }}>
             {t("meetTab.colScore")}
             <TermHintButton termKey="meetScoreRate" />
           </th>
