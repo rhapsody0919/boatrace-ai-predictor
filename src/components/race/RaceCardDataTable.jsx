@@ -86,16 +86,19 @@ function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
               ▾
             </span>
           </button>
+          {/* 期ごとの線と同じ枠（.rcpl）に入れ、カードの中の図だと分かるようにする（ファン評価 12/03） */}
           {st30Open && (
-            <TrendBody
-              metric="avgSt"
-              racers={sortedPlayers.map((p) => ({
-                boat: p.number,
-                name: p.name,
-                racerId: p.racerId,
-              }))}
-              raceId={raceId}
-            />
+            <section className="rcpl">
+              <TrendBody
+                metric="avgSt"
+                racers={sortedPlayers.map((p) => ({
+                  boat: p.number,
+                  name: p.name,
+                  racerId: p.racerId,
+                }))}
+                raceId={raceId}
+              />
+            </section>
           )}
         </>
       )}
