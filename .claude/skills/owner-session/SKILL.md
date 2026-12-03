@@ -58,6 +58,8 @@ master の検査（Quality Gates・Post-merge Checks の push の run）が赤�
 - 材料（非公開の数字・他社の写し・生データ）: `~/.config/ryujin/private/<話題>/<日付>/` に置き、記録からパスで指す。`~/company-in` に人の調べを新しく置かない
 - 共有ノート（side-session-notes）はブリーフ・引き継ぎ・承認待ちの画像だけの一時の置き場。コードの注釈・知見の出典にしない（承認は docs/design に写してから指す）
 
+**集客の判断の前に読む**（2026-12-03 オーナー）: 集客・PV・再来・SNS・記事・新しいページの優先を決める・推奨するときは、先に `docs/reference/marketing-guideline.md`（マーケティングの指針の公開の要約）を読み、北極星と梃子に照らす。古い文書（`docs/reference/user-value-proposition.md` 等）と食い違うときは指針に従う
+
 ### 「議論して」のファンパネル
 ユーザーが「議論して」と依頼したら `discussion-panel` skill（`.claude/skills/discussion-panel/`）の手順に従う。熱血ボートレースファン4人（20代・30代の男女）だけで議論する。
 
