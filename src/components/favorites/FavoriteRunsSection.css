@@ -151,6 +151,11 @@
   color: var(--text-secondary);
 }
 
+/* 30走未満の率（/my だけ。number-wording.md の灰の字） */
+.favorite-runs__stat--small {
+  color: var(--text-secondary);
+}
+
 /* ☆の会場（出走ありのとき、区画の下） */
 .favorite-runs__venues {
   margin-top: 0.625rem;
