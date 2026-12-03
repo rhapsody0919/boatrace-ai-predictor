@@ -3,6 +3,7 @@ import { RunRow } from "./FavoriteRunRow";
 import { useTranslation } from "react-i18next";
 import { useFavorites } from "../../hooks/useFavorites";
 import { useFavoriteRunStats } from "../../hooks/useFavoriteRunStats";
+import { RowClickContext } from "../../hooks/useRowClickTracker";
 import { useVisibleOnce } from "../../hooks/useVisibleOnce";
 import {
   buildFavoriteRuns,
@@ -272,6 +273,7 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
         : "runs";
 
   return (
+    <RowClickContext.Provider value={inMyBoard ? "my.favoriteRuns" : null}>
     <section
       ref={sectionRef}
       className="favorite-runs"
@@ -310,5 +312,6 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
         />
       )}
     </section>
+    </RowClickContext.Provider>
   );
 }
