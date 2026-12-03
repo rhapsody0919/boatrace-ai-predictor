@@ -408,8 +408,13 @@ function extractPage(container) {
         hrefOf(li.querySelector("a")),
       ],
     ),
+    // 格の札の「?」（.term-hint、用語の意味を開く飾り）は人の画面だけにあり、照らす中身ではないので除いて比べる（オーナー 2026-12-03）
     kicker: [...container.querySelectorAll(".race-detail-kicker > span")].map(
-      text,
+      (span) => {
+        const c = span.cloneNode(true);
+        c.querySelectorAll(".term-hint").forEach((el) => el.remove());
+        return text(c);
+      },
     ),
     h1: text(h1),
     backLink: hrefOf(container.querySelector(".page-header a.back-link")),
