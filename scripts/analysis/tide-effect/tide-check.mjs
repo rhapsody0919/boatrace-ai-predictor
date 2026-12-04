@@ -77,16 +77,13 @@ export function* readDays(archive) {
 function racesOfDay(day) {
   const deadlines = new Map();
   for (const v of day.b?.venues ?? []) for (const r of v.races ?? []) deadlines.set(`${v.venue_code}|${r.race_number}`, r.deadline_time);
-  const out = [];
-  for (const v of (day.k?.venues ?? []).filter((x) => VENUE_STATION[x.venue_code])) {
-    for (const r of v.races ?? []) {
-      const winner = (r.rows ?? []).find((x) => x.rank === 1);
-      const c1 = (r.rows ?? []).find((x) => x.course === 1);
-      if (!winner || !c1) continue;
-      out.push({ date: day.date, v: v.venue_code, rn: r.race_number, deadline: deadlines.get(`${v.venue_code}|${r.race_number}`), c1win: c1.rank === 1 ? 1 : 0, makuri: r.technique === "まくり" ? 1 : 0 });
-    }
-  }
-  return out;
+  const one = (v, r) => {
+    const rows = r.rows ?? [];
+    const c1 = rows.find((x) => x.course === 1);
+    if (!rows.some((x) => x.rank === 1) || !c1) return null;
+    return { date: day.date, v: v.venue_code, rn: r.race_number, deadline: deadlines.get(`${v.venue_code}|${r.race_number}`), c1win: c1.rank === 1 ? 1 : 0, makuri: r.technique === "まくり" ? 1 : 0 };
+  };
+  return (day.k?.venues ?? []).filter((x) => VENUE_STATION[x.venue_code]).flatMap((v) => (v.races ?? []).map((r) => one(v, r)).filter(Boolean));
 }
 
 function* races(archive) {
