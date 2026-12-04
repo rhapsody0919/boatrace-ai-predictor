@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3388 |
+| 読んだファイル | 3390 |
 | 読み書きのあるファイル | 348 |
 | 表の読み手（箇所） | 1021 |
 | 表の書き手（箇所） | 210 |
@@ -20,7 +20,7 @@
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
 | コードが使うのに写しに無い名前 | 26 |
-| 名前が式で拾えなかった箇所 | 39 |
+| 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 62 |
 
@@ -2400,7 +2400,7 @@
 
 ## 拾えなかったもの
 
-- 名前が式（変数・テンプレートの式）の箇所: 39
+- 名前が式（変数・テンプレートの式）の箇所: 40
   - `api/_lib/sbRelay.js:208` REST の表の名前が式（/rest/v1/${…}）
   - `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:50` 表の名前が変数（.from(式)）
   - `scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:15` 表の名前が変数（.from(式)）
@@ -2437,6 +2437,7 @@
   - `scripts/maintenance/motor-pretest-backfill.js:251` 表の名前が変数（.from(式)）
   - `scripts/maintenance/seo-morning-sheet.js:72` 表の名前が変数（.from(式)）
   - `scripts/maintenance/seo-morning-sheet.js:78` 表の名前が変数（.from(式)）
+  - `scripts/maintenance/slit-course-backfill.js:75` 表の名前が変数（.from(式)）
   - `scripts/maintenance/verifyData/fakeServiceSupabase.js:51` RPC の名前が変数（.rpc(式)）
   - `scripts/maintenance/verifyData/live-odds-wiring-supabase.js:13` RPC の名前が変数（.rpc(式)）
   - `scripts/sns/pushSetsuKiryokuShortStore.js:37` REST の表の名前が式（/rest/v1/${…}）

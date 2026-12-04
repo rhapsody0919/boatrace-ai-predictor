@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3388,
+    "sourceFiles": 3390,
     "filesWithAccess": 348,
     "tableReaders": 1021,
     "tableWriters": 210,
@@ -15,7 +15,7 @@
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 26,
-    "unresolved": 39,
+    "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 62
   },
@@ -31244,6 +31244,11 @@
     {
       "file": "scripts/maintenance/seo-morning-sheet.js",
       "line": 78,
+      "reason": "表の名前が変数（.from(式)）"
+    },
+    {
+      "file": "scripts/maintenance/slit-course-backfill.js",
+      "line": 75,
       "reason": "表の名前が変数（.from(式)）"
     },
     {
