@@ -89,6 +89,7 @@
     "nextOpen": "Next: {{date}}",
     "nextRace": "Next R{{race}}",
     "allFinished": "All races finished",
+    "allCancelled": "All races cancelled or postponed",
     "timeOfDay": {
       "morning": "Morning race",
       "summer": "Summer time race",
