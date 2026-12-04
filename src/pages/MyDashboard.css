@@ -490,3 +490,10 @@
 .my-part .favorite-runs__venues-title {
   display: none;
 }
+
+/* トップの区画の下に置く前提の上の線・余白は、部品の枠の中では外す（隣の部品と題の下をそろえる） */
+.my-part .favorite-runs__venues {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}

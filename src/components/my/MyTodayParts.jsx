@@ -24,7 +24,8 @@ import { buildFavoritesFallback, venuesFromTodayRaces } from "../../pure/favorit
 import { trackEvent } from "../../utils/analytics";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
-import { getMorningDigest, getRaces } from "../../services/scheduleQueries";
+import { getMorningDigest, getRaces, getUpcomingSeries } from "../../services/scheduleQueries";
+import { computeNextOpenDates } from "../../utils/nextOpenDate";
 import { getTodaysRacerFormRanking } from "../../services/racerQueries3.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
 import { clearCache } from "../../services/core.js";
@@ -169,12 +170,19 @@ export function MyFavoriteRunsPart() {
 
 /**
  * お気に入り会場の今日（spec §2）。トップの「お気に入りの会場」の行（FavoriteVenueChips）を、題なしで使う。
- * ☆0 は☆の付け方の文、☆の会場がどこも今日開催していなければ0件の文。リンクは my_part_click（RowClickContext）
+ * ☆0 は☆の付け方の文、☆の会場がどこも今日開催していなければ0件の文。リンクは my_part_click（RowClickContext）。
+ * 開催なしの会場の「次は M/D〜」はトップと同じ取り（race_series）。補助の情報なので、失敗しても行は出して日付だけ出さない
  */
+const loadNextOpenDates = () => {
+  const today = getTodayJST();
+  return getUpcomingSeries(today).then((rows) => computeNextOpenDates(rows, today));
+};
+
 export function MyFavoriteVenuesTodayPart() {
   const { t } = useTranslation();
   const { venues: favVenueCodes } = useFavorites();
   const { status, data, retry } = useFetchOnce(loadTodayRaces);
+  const nextOpen = useFetchOnce(loadNextOpenDates);
   const nowHHMM = useNowHHMM(true);
   if (favVenueCodes.length === 0) return <Zero text={t("myBoard.zero.favoriteVenuesTodayNoFav")} />;
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
@@ -183,7 +191,7 @@ export function MyFavoriteVenuesTodayPart() {
   if (favVenues.every((venue) => venue.state === "closed")) return <Zero text={t("myBoard.zero.favoriteVenuesToday")} />;
   return (
     <RowClickContext.Provider value="my.favoriteVenuesToday">
-      <FavoriteVenueChips favVenues={favVenues} />
+      <FavoriteVenueChips favVenues={favVenues} nextOpenDates={nextOpen.data} />
     </RowClickContext.Provider>
   );
 }
