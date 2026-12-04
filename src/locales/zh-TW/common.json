@@ -4783,11 +4783,11 @@
       "limit": "最多12個。移除1個即可新增",
       "pinsHint": "關注的比賽請在比賽詳情的「＋關注」加入",
       "pick": "從收藏中選擇 ›",
+      "pickVenue": "選擇場地 ›",
+      "otherVenues": "其他場地",
       "back": "‹ 返回部件一覽",
       "noFavRacers": "在選手頁面加上☆，即可在這裡選擇。",
       "findRacers": "尋找選手",
-      "noFavVenues": "在場地頁面加上☆，即可在這裡選擇。",
-      "findVenues": "前往場地一覽",
       "sampleAdd": "＋新增",
       "group": {
         "today": "今日",

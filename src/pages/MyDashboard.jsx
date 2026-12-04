@@ -272,7 +272,7 @@ function SampleStrip({ items, onAdd, onPickSubject }) {
           </span>
           <b>{t(nameKey(card))}</b>
           <button type="button" onClick={() => (needsSubject(card) ? onPickSubject(card) : onAdd({ card }))}>
-            {t(needsSubject(card) ? "myBoard.add.pick" : "myBoard.add.sampleAdd")}
+            {t(MY_PARTS[card].subject === "venue" ? "myBoard.add.pickVenue" : needsSubject(card) ? "myBoard.add.pick" : "myBoard.add.sampleAdd")}
           </button>
         </div>
       ))}
