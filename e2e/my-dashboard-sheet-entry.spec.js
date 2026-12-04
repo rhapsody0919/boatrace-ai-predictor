@@ -23,7 +23,7 @@ test("上の「＋ パネル」は1画面目にあり、足すと「◯◯を足
   await page.getByRole("dialog").locator("[data-card='my.favoriteVenuesToday']").click();
   const toast = page.getByText("お気に入り会場の今日を足した");
   await expect(toast).toBeVisible();
-  await page.getByRole("button", { name: "見る" }).click();
+  await page.locator(".app-toast-action").click();
   await expect(page.locator(".my-part", { hasText: "お気に入り会場の今日" })).toBeInViewport();
 });
 
