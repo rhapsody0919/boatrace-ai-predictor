@@ -53,7 +53,7 @@ boatAI はボートレースの AI 予想サービス（React 19・Vite・react-
 - `playwright`・`vite build` を `npm run` の外で回すときは `run-heavy.sh` を通し、playwright は `--workers=1`。書けない環境は `RYUJIN_HEAVY_LOCK_DIR` を向ける
 - Node の版は `.nvmrc`（24）と package.json の engines（24.x、Vercel の本番もこの版）。手元も CI もこの版で回す
 - E2E は録画を再生し時計を録画の時刻に固定する（`e2e/fixtures.js` の `test` と `fetchRecorded`）。録画に無い `/rest/v1/*`・`/api/*` は本番へ素通しする。Codex は手元で playwright を回さない。verify も期待を今の時刻に依らせず、時刻の区切り（正時・日付）をまたぐ確かめは区切りに依る確かめの後に置く（#3424 が毎時0〜10分に master を赤にした）
-- 画面の確認は手元の dev サーバーと Playwright で行う（DOM の照合とスクリーンショット。ライトとダークの両方）。一時ファイルは消す
+- 画面の確認は手元の dev サーバーと Playwright で行う（DOM の照合とスクリーンショット。ライトとダークの両方）。一時ファイルは消す。本番（www.boat-ai.jp）をブラウザで開くときは Cookie の同意を拒否にし、広告を押さない（同意すると GA4 と AdSense に数えられ、無効なトラフィックになる。12/3 に PV と広告の表示が水増しされた、オーナー 2026-12-04）
 
 ## 構造と依存の向き（リアーキテクチャ、オーナー 2026-11-10）
 
