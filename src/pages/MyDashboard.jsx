@@ -126,13 +126,20 @@ function useLayoutActions(layout, keys, { showToast, hide }, t) {
     for (const it of MY_CATALOG.defaults) if (report(layout.add(it)) !== "added") return;
   };
   // 部品を足す（板から）。足せたら板を閉じる（my_part_add・効きの記録 spec §6）
+  // 足せたら「◯◯を足した」と「見る」（足したパネルは末尾に入り、スマホでは画面の外になる。ファン評価 P2）。
+  // 結果を返し、板は上限を板の中に出す（トーストは板の下に隠れた）
   const addPart = (item, done) => {
     const result = report(layout.add(item));
     if (result === "limit") showToast(t("myBoard.add.limit"), "error", { duration: TOAST_MS });
-    if (result !== "added") return;
+    if (result !== "added") return result;
     trackEvent("my_part_add", { part_type: item.card, my_entry: "my_page" });
     trackMyEffect("add");
     done();
+    const key = itemKey(item, MY_CATALOG);
+    const show = () => document.querySelector(`[data-part-key="${CSS.escape(key)}"]`)?.scrollIntoView({ block: "center" });
+    showToast(t("myBoard.toast.added", { name: partName(item, t) }), "success",
+      { duration: TOAST_MS, action: { label: t("myBoard.toast.show"), onClick: show } });
+    return result;
   };
   return { moveTo, removePart, resetDefaults, addPart };
 }
@@ -325,7 +332,16 @@ export default function MyDashboard() {
       <title>{t("myBoard.pageTitle")}</title>
       <Header />
       <div className={`my-dashboard${drag ? " my-dashboard--dragging" : ""}`}>
-        <h1 className="my-dashboard__title">{t("myBoard.title")}</h1>
+        <div className="my-dashboard__head">
+          <h1 className="my-dashboard__title">{t("myBoard.title")}</h1>
+          {/* 上の入口（screens §3 のタブの行の右端の代わり。タブの行はレースボードと一緒に出す）。スマホでは
+              ページの末の入口が約3画面下になった（ファン評価 P2） */}
+          {status !== "empty" && editable && (
+            <button type="button" className="my-dashboard__add-top" disabled={full} onClick={() => setSheet({ subject: null })}>
+              {t("myBoard.add.openShort")}
+            </button>
+          )}
+        </div>
         <p className="my-dashboard__subtitle">{t("myBoard.subtitle")}</p>
         <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})}
           onPickSubject={(card) => setSheet({ subject: card })} />
