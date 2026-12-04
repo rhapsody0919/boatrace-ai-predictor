@@ -4,14 +4,17 @@
  * 展示STと本番STがどれくらいズレる傾向にあるか（過去実績）を表示する。
  * ズレが小さいほど「展示STが本番の参考になる=安定」という指標。
  * 気になる選手は節を問わず過去レースごとのズレ推移にドリルダウンできる。
+ * 推移は1走ごとに展示ST と本番ST の2点を棒で結ぶ（T-24、オーナー 2026-12-03 承認、StRunsDumbbell）。
+ * 前の「ズレ」の日平均の線は、元の2つの値とどちらが早かったかを消していた
  */
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getRaceStPredictabilityBreakdown } from "../../services/raceQueries.js";
-import { getStDeviationTrend } from "../../services/racerQueries3.js";
+import { getStRuns } from "../../services/racerQueries8.js";
 import { STADIUM_NAMES as VENUE_NAMES } from "../../constants";
 import { useVenueRaceSelector } from "../../hooks/useVenueRaceSelector";
-import TrendLineChart from "./TrendLineChart";
+import StRunsDumbbell from "./StRunsDumbbell";
+import { NARROW_CHART_RUNS } from "../racer/racerPerformanceView.js";
 import { bestOf } from "../../utils/bestOf";
 import { formatExhibitionSt } from "../../utils/formatters";
 import DrillDownHeader from "./DrillDownHeader";
@@ -77,9 +80,7 @@ function StPredBreakdownRow({ row, bestDeviationBoats, setDrillDownRacer, t }) {
   return (
     <tr
       className={`motor-ranking-row ${row.racer_id === null ? "non-clickable-row" : ""}`}
-      onClick={() =>
-        row.racer_id !== null && setDrillDownRacer(row.racer_id)
-      }
+      onClick={() => row.racer_id !== null && setDrillDownRacer(row.racer_id)}
     >
       <td className="rank">{row.boat_number}</td>
       <td translate="no">{row.player_name?.replace(/\s+/g, "")}</td>
@@ -139,9 +140,14 @@ function StPredDrillDown({
   drillDownRacer,
   drillDownRacerName,
   setDrillDownRacer,
-  chartData,
+  runs: allRuns,
+  raceId,
   t,
 }) {
+  // 表の「過去の平均ズレ」と同じく、選んだレースより前の走だけ。スマホ幅は直近50走（選手ページの P-31 と同じ）
+  const runs = allRuns.filter((r) => r.raceId < raceId);
+  const narrow = window.matchMedia?.("(max-width: 600px)").matches ?? false;
+  const shown = narrow ? runs.slice(-NARROW_CHART_RUNS) : runs;
   return (
     <>
       <DrillDownHeader
@@ -154,19 +160,8 @@ function StPredDrillDown({
         racerLinkLabel={t("analysis.racerPageLink")}
       />
 
-      {chartData.length > 0 ? (
-        <TrendLineChart
-          data={chartData}
-          yAxisLabel={t("analysis.st.yAxis")}
-          tooltipFormatter={(value) => value.toFixed(3)}
-          series={[
-            {
-              dataKey: "deviation",
-              name: t("analysis.st.legend"),
-              stroke: "var(--brand-accent-primary)",
-            },
-          ]}
-        />
+      {shown.length > 0 ? (
+        <StRunsDumbbell runs={shown} />
       ) : (
         <div className="empty-state">{t("analysis.racerTrendEmpty")}</div>
       )}
@@ -186,10 +181,7 @@ async function loadBreakdown({
     setLoading(true);
     setError(null);
     setDrillDownRacer(null);
-    const data =
-      await getRaceStPredictabilityBreakdown(
-        selectedRace,
-      );
+    const data = await getRaceStPredictabilityBreakdown(selectedRace);
     setBreakdown(data);
   } catch (err) {
     setError(err.message || t("analysis.dataLoadError"));
@@ -209,8 +201,7 @@ async function loadTrend({
   try {
     setLoading(true);
     setError(null);
-    const data =
-      await getStDeviationTrend(drillDownRacer);
+    const data = await getStRuns(drillDownRacer);
     setTrendData(data);
   } catch (err) {
     setError(err.message || t("analysis.dataLoadError"));
@@ -227,13 +218,6 @@ function bestBoatsOf(breakdown) {
     "min",
     { digits: 3 },
   );
-}
-
-function chartDataOf(trendData) {
-  return (trendData?.trend ?? []).map((row) => ({
-    date: row.date.slice(5),
-    deviation: row.avg_deviation,
-  }));
 }
 
 function racerNameOf(breakdown, drillDownRacer) {
@@ -270,7 +254,7 @@ function StPredictabilityChart({
 
   const [breakdown, setBreakdown] = useState([]);
   const [drillDownRacer, setDrillDownRacer] = useState(null);
-  const [trendData, setTrendData] = useState(null);
+  const [trendData, setTrendData] = useState([]);
 
   useEffect(() => {
     if (selectedRace === null) return;
@@ -292,8 +276,6 @@ function StPredictabilityChart({
   }, [drillDownRacer]);
 
   const bestDeviationBoats = bestBoatsOf(breakdown);
-
-  const chartData = chartDataOf(trendData);
 
   const drillDownRacerName = racerNameOf(breakdown, drillDownRacer);
 
@@ -338,7 +320,8 @@ function StPredictabilityChart({
           drillDownRacer={drillDownRacer}
           drillDownRacerName={drillDownRacerName}
           setDrillDownRacer={setDrillDownRacer}
-          chartData={chartData}
+          runs={trendData}
+          raceId={selectedRace}
           t={t}
         />
       )}
