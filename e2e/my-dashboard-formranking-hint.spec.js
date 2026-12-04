@@ -11,8 +11,9 @@ test("勝率の変化の題の横の「?」で、何の5人か・下がった選
   const title = page.locator(".my-part .frd-title");
   await expect(title).toBeVisible({ timeout: 30000 });
   await title.getByRole("button").click();
-  const hint = page.getByText(/約90日前から上がった幅の上位5人/);
+  const hint = page.getByText(/約90日前より上がった幅の大きい順に5人/);
   await expect(hint).toBeVisible();
   await expect(hint).toContainText("「勝率の変化」のタブ");
-  await expect(hint).toContainText("デビュー直後");
+  await expect(hint).toContainText("デビュー直後は約90日前の勝率が0.00");
+  await expect(hint).not.toContainText("0%"); // 勝率は着順点の平均で割合ではない（ファン評価 P2）
 });
