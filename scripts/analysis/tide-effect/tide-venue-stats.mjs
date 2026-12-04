@@ -20,19 +20,26 @@ function strengthOf(ents, e1, b) { // tide-check-review.mjs と同じ
     (e1.motor_2rate ?? 33) / 10, b.fin ? 1 : 0, (b.sd ?? 3) === 1 ? 1 : 0];
 }
 
+/** 1レースの行。外すレースは skip に数えて null（tide-check-review.mjs の raceRow と同じ規則に、まくり＋まくり差しを足した物） */
+function raceRowOf(day, v, r, bmap, skip) {
+  const rows = r.rows ?? []; const winners = rows.filter((x) => x.rank === 1); const c1 = rows.find((x) => x.course === 1);
+  if (!winners.length) { skip.noWin++; return null; }
+  if (!c1) { skip.noC1++; return null; }
+  if (winners.length > 1) skip.deadHeat++;
+  const b = bmap.get(`${v.venue_code}|${r.race_number}`); const ents = b?.r?.entries ?? []; const e1 = ents.find((e) => e.boat_number === 1);
+  if (!b || !e1 || !b.r.deadline_time) { skip.noB1++; return null; }
+  return { date: day.date, v: v.venue_code, rn: r.race_number, dmin: toMin(b.r.deadline_time), month: Number(day.date.slice(5, 7)),
+    c1win: c1.rank === 1 ? 1 : 0, makuri: r.technique === "まくり" ? 1 : 0, makuri2: r.technique === "まくり" || r.technique === "まくり差し" ? 1 : 0,
+    x: strengthOf(ents, e1, b), half: day.date < SPLIT ? "前" : "後" };
+}
+
 function loadRaces(archive, venues) {
   const out = []; const skip = { noC1: 0, noWin: 0, noB1: 0, deadHeat: 0 };
   for (const day of readDays(archive)) {
     const bmap = new Map();
     for (const v of day.b?.venues ?? []) for (const r of v.races ?? []) bmap.set(`${v.venue_code}|${r.race_number}`, { r, sd: v.series_day, fin: v.is_final_day });
-    for (const v of (day.k?.venues ?? []).filter((x) => venues.includes(x.venue_code))) for (const r of v.races ?? []) {
-      const rows = r.rows ?? []; const winners = rows.filter((x) => x.rank === 1); const c1 = rows.find((x) => x.course === 1);
-      if (!winners.length) { skip.noWin++; continue; } if (!c1) { skip.noC1++; continue; } if (winners.length > 1) skip.deadHeat++;
-      const b = bmap.get(`${v.venue_code}|${r.race_number}`); const ents = b?.r?.entries ?? []; const e1 = ents.find((e) => e.boat_number === 1);
-      if (!b || !e1 || !b.r.deadline_time) { skip.noB1++; continue; }
-      out.push({ date: day.date, v: v.venue_code, rn: r.race_number, dmin: toMin(b.r.deadline_time), month: Number(day.date.slice(5, 7)),
-        c1win: c1.rank === 1 ? 1 : 0, makuri: r.technique === "まくり" ? 1 : 0, makuri2: r.technique === "まくり" || r.technique === "まくり差し" ? 1 : 0,
-        x: strengthOf(ents, e1, b), half: day.date < SPLIT ? "前" : "後" });
+    for (const v of (day.k?.venues ?? []).filter((x) => venues.includes(x.venue_code))) {
+      for (const r of v.races ?? []) { const row = raceRowOf(day, v, r, bmap, skip); if (row) out.push(row); }
     }
   }
   return { out, skip };
