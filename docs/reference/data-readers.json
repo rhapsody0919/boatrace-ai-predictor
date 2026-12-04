@@ -10,14 +10,14 @@
     "tableReaders": 1016,
     "tableWriters": 209,
     "rpcCallers": 62,
-    "nameMentions": 294,
+    "nameMentions": 298,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 24,
     "unresolved": 39,
     "parseErrors": 0,
-    "uncoveredFiles": 61
+    "uncoveredFiles": 62
   },
   "tables": {
     "accuracy_cache": {
@@ -18396,6 +18396,8 @@
         "scripts/analysis/st-consideration-effect/analyze_st.py:33",
         "scripts/analysis/st-consideration-effect/extra_given_avgst.py:18",
         "scripts/analysis/st-consideration-effect/prep_st.py:63",
+        "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:25",
+        "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:29",
         "scripts/maintenance/delete-phantom-races.js:89",
         "scripts/ml/analogy/features.py:303",
         "scripts/ml/analogy/features.py:540",
@@ -27164,7 +27166,9 @@
         "scripts/analysis/k-course-st-rest-days/load_kb.py:13",
         "scripts/analysis/k-course-st-rest-days/load_kb.py:17",
         "scripts/analysis/motor-trend-window/analyze.py:72",
-        "scripts/analysis/motor-trend-window/analyze.py:90"
+        "scripts/analysis/motor-trend-window/analyze.py:90",
+        "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:24",
+        "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28"
       ],
       "external": [],
       "scrapeJobs": []
@@ -31175,6 +31179,7 @@
     "scripts/analysis/st-consideration-effect/analyze_st.py",
     "scripts/analysis/st-consideration-effect/extra_given_avgst.py",
     "scripts/analysis/st-consideration-effect/prep_st.py",
+    "scripts/analysis/x-axes-sashi-makuri/extract-runs.py",
     "scripts/maintenance/guard_weakening/tests/test_verify_guard.py",
     "scripts/maintenance/guard_weakening/verify_guard.py",
     "scripts/ml/analogy/db.py",
