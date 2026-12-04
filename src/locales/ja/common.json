@@ -4774,7 +4774,7 @@
     "more": "詳しく →",
     "placeholder": "中身は次の版で出す",
     "partsOf": {
-      "venue_courseFirstRate": "{{venue}}の進入コース別1着率"
+      "venue_courseFirstRate": "{{venue}}の進入コース別1着率（直近1年）"
     },
     "pin": {
       "off": "＋気になる",

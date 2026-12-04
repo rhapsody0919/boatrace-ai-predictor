@@ -4774,7 +4774,7 @@
     "more": "자세히 →",
     "placeholder": "내용은 다음 버전에서 제공합니다",
     "partsOf": {
-      "venue_courseFirstRate": "{{venue}} 진입 코스별 1착률"
+      "venue_courseFirstRate": "{{venue}} 진입 코스별 1착률(최근 1년)"
     },
     "pin": {
       "off": "＋관심",

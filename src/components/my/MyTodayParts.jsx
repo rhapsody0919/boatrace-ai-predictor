@@ -9,7 +9,8 @@ import VenueGrid from "../race/VenueGrid";
 import VenueCourseTable from "../venue/VenueCourseTable";
 import { VENUE_SUMMARY_STATS } from "../../data/venueSummaryStats";
 import { venueCourseTableRows } from "../../pure/venueCourseTableRows";
-import { formatCount } from "../../utils/venueSummary";
+import { formatCount, venueSummaryPeriod } from "../../utils/venueSummary";
+import TermHintButton from "../race/TermHintButton";
 import { GRADE_CONFIG } from "../../constants/gradeConfig";
 import { buildFavoritesFallback, venuesFromTodayRaces } from "../../pure/favoriteRuns";
 import { trackEvent } from "../../utils/analytics";
@@ -263,18 +264,25 @@ export function MyRacePinsPart({ params }) {
   );
 }
 
-/** 会場の進入コース別1着率（☆の会場1つ）。会場ページの節と同じ静的なデータ・同じ表・同じ期間の札（取りは無い） */
+/**
+ * 会場の進入コース別1着率（☆の会場1つ）。会場ページの節と同じ静的なデータ・同じ表・同じ期間の札（取りは無い）。
+ * 期間は会場ページと同じく、題の「直近1年」と「?」の頭の「集計期間: …」で示す（screens §5・number-wording.md。ファン評価 1周目）
+ */
 export function MyVenueCourseFirstRatePart({ params }) {
   const { t } = useTranslation();
   const national = VENUE_SUMMARY_STATS.national;
   const venue = VENUE_SUMMARY_STATS.venues[params?.venueCode];
   const rows = venueCourseTableRows(venue, national);
   if (!rows) return <Zero text={t("myBoard.zero.venueCourseFirstRate")} />;
+  const period = venueSummaryPeriod();
   return (
     <>
-      <p className="my-part-zero">
-        {t("venueCharacteristics.periodShort", { races: formatCount(venue.courseRaces), nationalRaces: formatCount(national.courseRaces) })}
-      </p>
+      <div className="my-venue-course__period">
+        <p className="my-part-zero">
+          {t("venueCharacteristics.periodShort", { races: formatCount(venue.courseRaces), nationalRaces: formatCount(national.courseRaces) })}
+        </p>
+        <TermHintButton termKey="venueCourseSection" period={t("venueCharacteristics.periodRange", { from: period.from, to: period.to })} />
+      </div>
       <VenueCourseTable t={t} rows={rows} />
     </>
   );

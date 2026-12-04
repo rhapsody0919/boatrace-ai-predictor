@@ -4774,7 +4774,7 @@
     "more": "詳細 →",
     "placeholder": "內容將在下一版提供",
     "partsOf": {
-      "venue_courseFirstRate": "{{venue}}各進場水道第1名率"
+      "venue_courseFirstRate": "{{venue}}各進場水道第1名率（近1年）"
     },
     "pin": {
       "off": "＋關注",

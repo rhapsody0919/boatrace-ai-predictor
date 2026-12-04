@@ -4788,7 +4788,7 @@
     "more": "More →",
     "placeholder": "Contents come in the next version",
     "partsOf": {
-      "venue_courseFirstRate": "Win rate by course at {{venue}}"
+      "venue_courseFirstRate": "Win rate by course at {{venue}} (last 12 months)"
     },
     "pin": {
       "off": "+ Watch",
