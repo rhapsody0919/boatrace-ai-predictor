@@ -187,7 +187,36 @@
     "waterTitle": "Water",
     "waterText": "Water: {{water}}. Tidal range: {{tidal}} (BOAT RACE official venue data).",
     "tidalYes": "yes",
-    "tidalNo": "none"
+    "tidalNo": "none",
+    "tide": {
+      "title": "Tide and results ({{from}}–{{to}})",
+      "all": "All races",
+      "allSub": "Includes races within 30 min of high/low tide",
+      "rising": "Rising tide",
+      "falling": "Falling tide",
+      "metric": {
+        "makuri": "Share of races decided by Makuri (outside sweep)",
+        "c1win": "Course 1 1st-place rate"
+      },
+      "count": "of {{n}} races",
+      "today": "Today's tide (predicted): {{events}}.",
+      "todayRising": "Races with a deadline of {{windows}} are on a rising tide (excluding 30 min before and after high/low tide)",
+      "high": "High {{clock}}",
+      "low": "Low {{clock}}",
+      "window": "{{from}}–{{to}}",
+      "separator": ", ",
+      "substitute": "Tide-prediction station: {{station}} (substitute station)",
+      "aucMeasured": "Added value as a prediction input is unconfirmed (measured, but too small to judge)",
+      "aucUnmeasured": "Added value as a prediction input is unconfirmed",
+      "note1": "Difference from all races (rising / falling). For the Course 1 1st-place rate, the raw difference is {{c1Raw}} percentage points; adjusting for race number, month and the strength of boat 1 gives {{c1Adj}} percentage points ({{c1Late}} percentage points from 2024). For Makuri, the adjusted difference is {{mkAdj}} percentage points ({{mkLate}} percentage points from 2024)",
+      "note2": "The vertical line is all races. The rising and falling rows exclude races within 30 min of high/low tide (all races include them). Bold rows are where the difference exceeds the range of chance even after adjusting for race number, month and the strength of boat 1, and points the same way from 2024. Differences are calculated before rounding",
+      "sourceLead": "Source: Japan Meteorological Agency (JMA) website, \"Tide tables\" (predicted, station: {{station}})",
+      "sourceMid": "; BOAT RACE official website (race results). Processed and compiled by Ryujin Radar from the JMA \"Tide tables\" (",
+      "sourceTail": "). This is not information created by the JMA",
+      "fetchError": "Could not load the tide data.",
+      "diffPt": "{{diff}} pt",
+      "barAria": "{{label}}: {{rate}}% ({{diff}} pt vs all races, of {{n}} races)"
+    }
   },
   "raceDetailPage": {
     "assistSwitch": {
@@ -4320,7 +4349,8 @@
     "periodLinesStGrade": "The classes in the table under the lines are those earned by each period's results (they can take effect at a different time from the class on the race card). A circle marks a change from the previous period; — means no record. Oldest on the left. Labels show the period the stats were taken from. Faster avg ST is higher. No dot means no record (0 starts or absent).",
     "periodLinesWinRateGrade": "The classes in the table under the lines are those earned by each period's results (they can take effect at a different time from the class on the race card). A circle marks a change from the previous period; — means no record. Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent).",
     "periodLinesSt": "Oldest on the left. Labels show the period the stats were taken from. Faster avg ST is higher. No dot means no record (0 starts or absent).",
-    "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent)."
+    "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent).",
+    "venueTide": "Rising and falling tide are the direction of the predicted tide at the deadline time. Races within 30 min of high/low tide are excluded from those rows but included in all races. The Makuri share is the share of races whose winning technique was Makuri; it does not distinguish which boat made it. Tide times are predictions (astronomical tide, which differs from measured tide) from the JMA tide table ({{station}}) and can differ at the venue's own water surface (how much has not been checked). Added value as a prediction input is unconfirmed"
   },
   "termMeanings": {
     "waku": {
