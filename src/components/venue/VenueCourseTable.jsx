@@ -57,7 +57,7 @@ function CourseBar({ t, row, max }) {
   );
 }
 
-export default function VenueCourseTable({ t, rows }) {
+export default function VenueCourseTable({ t, rows, course1Rank = null }) {
   const max = scaleMax(rows);
   return (
     <>
@@ -78,6 +78,10 @@ export default function VenueCourseTable({ t, rows }) {
             <tr key={row.course} data-testid={`venue-course-row-${row.course}`}>
               <th scope="row">
                 {t("venueCharacteristics.courseLabel", { course: row.course })}
+                {/* 24場中の順位は1コースだけ（2〜6コースは偶然の幅で入れ替わる。venueCourseFeature.js） */}
+                {row.course === 1 && course1Rank && (
+                  <small className="venue-course-table__rank">{course1Rank}</small>
+                )}
               </th>
               <td className="venue-course-table__own">
                 {formatRate(row.rate)}%
