@@ -2,15 +2,14 @@
 /**
  * モータ情報の会場サイトの値: 使用開始日より前に取ったスナップショット（入れ替えの直後に会場が表を替えていない間）の成績は、走数が上限の内でも一覧で「—」にし、ドリルダウンの成績・会場内順位も出さない（オーナー方針「入れ替え後のデータだけを出す」2026-12-03 の PR3）。
  * 純関数 isVenueStatsBeforeGeneration・maskDrillVenueSnapshot、行の組み立て（scraped_date を運ぶ）、描いた行のセル（MotorVenueStatCells）で見る（DB・ネット不要）。
+ * 訳は読まない（札の文言「交換直後」は verify-motor-first-rate-pre-replacement.js が見る）。ここでは札の鍵 dataTable.motorResetNote が付くかだけを見る。
  */
 import i18next from "i18next";
-import { createRequire } from "node:module";
 import { initReactI18next } from "react-i18next";
 import { renderJsx } from "../lib/renderJsx.js";
 import { isVenueStatsBeforeGeneration, maskDrillVenueSnapshot } from "../../src/pure/motorPostReplacementRuns.js";
 import { pastMotorRows, recalcMotorRows } from "../../src/pure/raceMotorBreakdown.js";
 
-const ja = createRequire(import.meta.url)("../../src/locales/ja/common.json");
 const ROW_LIST = new URL("../../src/components/analysis/MotorConditionListRow.jsx", import.meta.url);
 
 const ng = [];
@@ -53,7 +52,7 @@ check("当日のレースの行に scraped_date が付く", recalc[0].scraped_da
 // 描いた行: 古いスナップショットの艇は 1着率・優出数・優勝数が「—」、新しい艇は値
 await i18next.use(initReactI18next).init({
   lng: "ja",
-  resources: { ja: { common: ja } },
+  resources: { ja: { common: {} } },
   defaultNS: "common",
   ns: ["common"],
   interpolation: { escapeValue: false },
@@ -79,9 +78,9 @@ const rateCells = async (row) => {
 };
 const small = { race_count: 4, first_place_count: 1, final_count: 1, championship_count: 0 };
 const oldRow = await rateCells({ ...small, scraped_date: "2026-11-16" });
-check("一覧: 使用開始日より前のスナップショットの艇は、走数が上限の内でも 1着率・優出数・優勝数が「—」（1着率に札「交換直後」）", oldRow.first === "—交換直後" && oldRow.final === "—" && oldRow.champ === "—", JSON.stringify(oldRow));
+check("一覧: 使用開始日より前のスナップショットの艇は、走数が上限の内でも 1着率・優出数・優勝数が「—」（1着率に札 dataTable.motorResetNote）", oldRow.first === "—dataTable.motorResetNote" && oldRow.final === "—" && oldRow.champ === "—", JSON.stringify(oldRow));
 const newRow = await rateCells({ ...small, scraped_date: "2026-12-11" });
-check("一覧: 入れ替え後のスナップショットの艇は値を出す", newRow.first === "25.0%4走中" && newRow.final === "1" && newRow.champ === "0", JSON.stringify(newRow));
+check("一覧: 入れ替え後のスナップショットの艇は値を出す", newRow.first === "25.0%analysis.motor.firstPlaceRunsOf" && newRow.final === "1" && newRow.champ === "0", JSON.stringify(newRow));
 
 if (ng.length > 0) {
   console.error(`verify-motor-venue-snapshot-before-generation: ${ng.length} 件 NG`);
