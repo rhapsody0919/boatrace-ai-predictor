@@ -46,7 +46,7 @@ test("記事は風の記事、無ければ会場ガイド、どちらも無け�
 });
 
 const DATE = "2026-09-28";
-const edgeData = (venue) => ({
+const edgeData = () => ({
   generatedAt: `${DATE}T00:00:00Z`,
   updatedAt: `${DATE}T00:00:00Z`,
   races: [],
@@ -55,7 +55,7 @@ const edgeData = (venue) => ({
 async function open(page, venue) {
   await page.clock.setFixedTime(new Date(`${DATE}T14:00:00+09:00`));
   await page.route("**/api/predictions/**", (route) =>
-    route.fulfill({ json: edgeData(venue) }),
+    route.fulfill({ json: edgeData() }),
   );
   await page.goto(`/venue/${venue}`);
   await expect(page.getByTestId("venue-course-section")).toBeAttached({
@@ -83,7 +83,7 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 
         if (flag) await expect(lead).toContainText(flag === "higher" ? "より高い" : "より低い");
         else await expect(lead).toContainText("偶然でも出る程度");
         // 順位は1コースの行だけ
-        await expect(sec.getByTestId("venue-course-row-1").locator("th")).toContainText(rank(code));
+        await expect(sec.getByTestId("venue-course-row-1").locator(".venue-course-table__own")).toContainText(rank(code));
         await expect(sec.locator(".venue-course-table__rank")).toHaveCount(1);
         // 近い会場
         const near = nearVenuesByWater(S.venues, W, code);
