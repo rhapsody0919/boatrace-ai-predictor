@@ -4803,6 +4803,7 @@
       "title": "Favorite venues",
       "open": "Racing today, next: {{race}}R, deadline {{time}}",
       "finished": "Today's races have finished",
+      "cancelled": "Today's races cancelled",
       "closed": "No races today",
       "badge": "Favorite"
     },

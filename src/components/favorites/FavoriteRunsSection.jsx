@@ -13,6 +13,7 @@ import {
 } from "../../pure/favoriteRuns";
 import { getPredictions } from "../../services/predictionQueries2.js";
 import { getTodayJST } from "../../utils/dateUtils";
+import { isRaceCancelled } from "../../utils/raceCancellation";
 import FavoritesFallback, { FavoriteVenueChips } from "./FavoritesFallback";
 import "./FavoriteRunsSection.css";
 
@@ -258,6 +259,7 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
         venuesFromTodayRaces(venuesData),
         favVenueCodes,
         nowHHMM,
+        { isCancelled: isRaceCancelled },
       ),
     [venuesData, favVenueCodes, nowHHMM],
   );
