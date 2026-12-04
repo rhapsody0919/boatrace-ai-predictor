@@ -81,3 +81,13 @@
 .venue-tide-url {
   overflow-wrap: anywhere;
 }
+
+.venue-tide-today {
+  margin: var(--spacing-1) 0 var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-2);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--surface-page);
+  border-radius: 4px;
+}
