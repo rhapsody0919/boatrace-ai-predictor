@@ -30,6 +30,8 @@ import {
   VenueMotorRanking,
   WeatherInEscapeChart,
 } from "../components/analysis";
+// 全国・全場の表（候補④、docs/design/wt-all-venues-board/spec.md）
+import AllVenuesBoard from "../components/analysis/AllVenuesBoard";
 import "./OutcomeDistribution.css";
 import "./WinningTechniqueAnalysis.css";
 
@@ -125,6 +127,7 @@ function TabChartsFirst({
           }
         />
       )}
+      {activeTab === "allvenues" && <AllVenuesBoard initialVenueCode={initialVenueCode} />}
       {activeTab === "technique" && (
         <WinningTechniqueChart initialVenueCode={initialVenueCode} />
       )}

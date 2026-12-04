@@ -24,7 +24,7 @@ for (const prefix of LANGS) {
   test(`道具の絵文字が重ならない（${prefix || "/ja"}）`, async ({ page }) => {
     await page.goto(`${prefix}/winning-technique?tab=motor`, { waitUntil: "domcontentloaded" });
     const buttons = page.locator(".analysis-tab-btn");
-    await expect(buttons).toHaveCount(20);
+    await expect(buttons).toHaveCount(21);
     // スマホの幅では一覧が閉じていて見えないので、見えるかに依らない textContent で読む
     const labels = await buttons.evaluateAll((els) => els.map((el) => el.textContent ?? ""));
     expect(sharedHeads(labels)).toEqual([]);
