@@ -58,7 +58,8 @@ const partName = (item, t) => {
 
 /** 「詳しく →」の行き先。主語のある部品はその主語のページ */
 const detailPath = (item) => {
-  if (item.card === "venue.courseFirstRate") return `/venue/${item.params.venueCode}`;
+  // 会場ページの「コース別成績と特徴」の節へ（VENUE_COURSE_SECTION_ID。ファン評価 #4236 の P2）
+  if (item.card === "venue.courseFirstRate") return `/venue/${item.params.venueCode}#venue-course-section`;
   // 選手ページの「進入コース別成績（公式）」の節へ（選手ページの RACER_COURSE_SECTION_ID。ファン評価 T4b P3）
   if (item.card === "racer.courseStats") return `/racer/${item.params.racerId}#racer-course-section`;
   return DETAIL_PATH[item.card];
