@@ -23,3 +23,29 @@ export function exceedsPostReplacementRuns(raceCount, generationStart, raceDate)
   const max = maxRunsSinceGeneration(generationStart, raceDate);
   return max !== null && Number.isFinite(raceCount) && raceCount > max;
 }
+
+/**
+ * 会場サイトの成績が入れ替え前のモーターの物か。どちらかに当たれば真:
+ * スナップショットの取得日が使用開始日より前（入れ替えの直後に会場が表を替えていない間。会場内順位の防ぎ
+ * isVenueRankSnapshotBeforeGeneration と同じ条件）・走数が使用開始日からの上限を超える。
+ * レースの日が使用開始日より前（前の世代のレース）・使用開始日が無いときは判定しない（false）。
+ * 集計の始まりの日（stats_period_start）は見ない: 会場の書く日と使用開始日（bc_mst）が数日ずれることがあり、本番で照らしていない
+ */
+export function isVenueStatsBeforeGeneration({ scrapedDate, raceCount, generationStart, raceDate }) {
+  if (!generationStart || !raceDate || raceDate < generationStart) return false;
+  if (scrapedDate && scrapedDate < generationStart) return true;
+  return exceedsPostReplacementRuns(raceCount, generationStart, raceDate);
+}
+
+/**
+ * モーターのドリルダウンの会場サイトの値（成績・会場内順位）のうち、入れ替え前のスナップショットの物は出さない（null）。
+ * 取得失敗（fetchFailed）は失敗の札を出すのでそのまま返す
+ */
+export function maskDrillVenueSnapshot({ venueStats, ranking, generationStart, raceDate }) {
+  const before = (scrapedDate, raceCount = null) =>
+    isVenueStatsBeforeGeneration({ scrapedDate, raceCount, generationStart, raceDate });
+  return {
+    venueStats: venueStats && !venueStats.fetchFailed && before(venueStats.scrapedDate, venueStats.raceCount) ? null : venueStats,
+    ranking: ranking && before(ranking.scrapedDate) ? null : ranking,
+  };
+}
