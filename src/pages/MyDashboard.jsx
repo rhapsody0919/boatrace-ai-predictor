@@ -7,7 +7,7 @@ import MyAddSheet from "../components/my/MyAddSheet.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import {
   MyFavoriteRunsPart, MyFormRankingPart, MyGradeRacesTodayPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
-  MyRacePinsPart, MyRacerCourseStatsPart, MyVenueCourseFirstRatePart, MyVenuesTodayPart,
+  MyFavoriteVenuesTodayPart, MyRacePinsPart, MyRacerCourseStatsPart, MyVenueCourseFirstRatePart, MyVenuesTodayPart,
 } from "../components/my/MyTodayParts.jsx";
 import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
@@ -39,7 +39,6 @@ const DETAIL_PATH = {
   "my.todayInCaution": "/today",
   "my.favoriteRuns": "/",
   "my.formRanking": "/winning-technique?tab=formranking",
-  "my.favoriteVenuesToday": "/",
   "my.gradeRacesToday": "/",
   "my.venuesToday": "/",
 };
@@ -240,6 +239,7 @@ const PART_COMPONENTS = {
   "my.venuesToday": MyVenuesTodayPart,
   "race.pins": MyRacePinsPart,
   "venue.courseFirstRate": MyVenueCourseFirstRatePart,
+  "my.favoriteVenuesToday": MyFavoriteVenuesTodayPart,
   "racer.courseStats": MyRacerCourseStatsPart,
 };
 

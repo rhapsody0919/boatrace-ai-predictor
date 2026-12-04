@@ -5,6 +5,9 @@ import InlineFetchError from "../InlineFetchError";
 import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
 import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
+import { FavoriteVenueChips } from "../favorites/FavoritesFallback";
+import { RowClickContext } from "../../hooks/useRowClickTracker";
+import { useFavorites } from "../../hooks/useFavorites";
 import VenueGrid from "../race/VenueGrid";
 import VenueCourseTable from "../venue/VenueCourseTable";
 import { CourseSection } from "../racer/RacerOfficialStats";
@@ -21,7 +24,8 @@ import { buildFavoritesFallback, venuesFromTodayRaces } from "../../pure/favorit
 import { trackEvent } from "../../utils/analytics";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
-import { getMorningDigest, getRaces } from "../../services/scheduleQueries";
+import { getMorningDigest, getRaces, getUpcomingSeries } from "../../services/scheduleQueries";
+import { computeNextOpenDates } from "../../utils/nextOpenDate";
 import { getTodaysRacerFormRanking } from "../../services/racerQueries3.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
 import { clearCache } from "../../services/core.js";
@@ -161,6 +165,37 @@ export function MyFavoriteRunsPart() {
   return (
     <FavoriteRunsSection venuesData={data} nowHHMM={nowHHMM} inMyBoard
       failedView={<InlineFetchError message="お気に入り選手の出走を読み込めませんでした" />} />
+  );
+}
+
+/**
+ * お気に入り会場の今日（spec §2）。トップの「お気に入りの会場」の行（FavoriteVenueChips）を、題なしで使う。
+ * ☆0 は☆の付け方の文、☆の会場がどこも今日開催していなければ0件の文。リンクは my_part_click（RowClickContext）。
+ * 開催なしの会場の「次は M/D〜」はトップと同じ取り（race_series）。補助の情報なので、失敗しても行は出して日付だけ出さない
+ */
+const loadNextOpenDates = () => {
+  const today = getTodayJST();
+  return getUpcomingSeries(today).then((rows) => computeNextOpenDates(rows, today));
+};
+
+export function MyFavoriteVenuesTodayPart() {
+  const { t } = useTranslation();
+  const { venues: favVenueCodes } = useFavorites();
+  const { status, data, retry } = useFetchOnce(loadTodayRaces);
+  const nextOpen = useFetchOnce(loadNextOpenDates);
+  const nowHHMM = useNowHHMM(true);
+  if (favVenueCodes.length === 0) return <Zero text={t("myBoard.zero.favoriteVenuesTodayNoFav")} />;
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  // 中止の判定はトップの「お気に入りの会場」と同じ物を渡す（全中止の会場を「終了」と取り違えない、#4279）
+  const { favVenues } = buildFavoritesFallback(venuesFromTodayRaces(data), favVenueCodes, nowHHMM, { isCancelled: isRaceCancelled });
+  // 全部休みの日も各会場の行（次は M/D〜）は残す。トップが出す情報を /my だけ消さない（取りまとめ 2026-12-04）
+  const allClosed = favVenues.every((venue) => venue.state === "closed");
+  return (
+    <RowClickContext.Provider value="my.favoriteVenuesToday">
+      {allClosed && <Zero text={t("myBoard.zero.favoriteVenuesToday")} />}
+      <FavoriteVenueChips favVenues={favVenues} nextOpenDates={nextOpen.data} />
+    </RowClickContext.Provider>
   );
 }
 

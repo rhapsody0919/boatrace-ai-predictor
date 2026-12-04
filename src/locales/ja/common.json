@@ -4946,7 +4946,9 @@
       "gradeRacesToday": "今日は SG・G1 の開催がない",
       "racePins": "今日の気になるレースは無い",
       "venueCourseFirstRate": "この会場の1着率はまだ無い",
-      "racerCourseStats": "この選手の公式の期別成績はまだ無い"
+      "racerCourseStats": "この選手の公式の期別成績はまだ無い",
+      "favoriteVenuesToday": "お気に入り会場は今日開催なし",
+      "favoriteVenuesTodayNoFav": "お気に入りの会場がまだ無い。会場ページの☆で付けると、ここに今日の開催が出る"
     },
     "bannerHint": "⠿ を長押しして動かす（PC は ⠿ をつかんで動かす）",
     "grip": "{{name}}を動かす",
