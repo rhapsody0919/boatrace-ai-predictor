@@ -66,7 +66,7 @@ function SubjectList({ card, items, onAdd, onBack }) {
       {ids.map(row)}
       {others.length > 0 && (
         <>
-          {ids.length > 0 && <h5 className="my-add-sheet__subgroup">{t("myBoard.add.otherVenues")}</h5>}
+          {ids.length > 0 && <h4 className="my-add-sheet__group">{t("myBoard.add.otherVenues")}</h4>}
           {others.map(row)}
         </>
       )}
