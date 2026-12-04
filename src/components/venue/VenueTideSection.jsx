@@ -64,7 +64,8 @@ function useTideDays(stationCode, date) {
   return { ...state, retry };
 }
 
-// 今日の潮（推算）: 締切の最初〜最後に入る満潮・干潮と、締切が上げ潮になる時間帯。どちらも無ければ出さない
+// 今日の潮（推算）: 締切の最初〜最後に入る満潮・干潮と、締切が上げ潮になる時間帯。
+// 満潮・干潮が範囲に無い日は出さない（前置き「今日の潮（推算）：」が消え、過去の集計の説明に読めるため。ファン評価 12/4）
 function TodayTide({ station, today }) {
   const { t } = useTranslation();
   const { rows, failed, retry } = useTideDays(station.code, today?.date);
@@ -74,14 +75,14 @@ function TodayTide({ station, today }) {
   const day = fromStationDailyRow(rows.find((r) => r.tide_date === today.date));
   const next = fromStationDailyRow(rows.find((r) => r.tide_date > today.date));
   const v = todayTide(day, next, today.startClocks);
-  if (!v || (v.events.length === 0 && v.risingWindows.length === 0)) return null;
+  if (!v || v.events.length === 0) return null;
   const tt = (k, o) => t(`venueCharacteristics.tide.${k}`, o);
   const sep = tt("separator");
   const events = v.events.map((e) => tt(e.kind, { clock: e.clock })).join(sep);
   const windows = v.risingWindows.map((w) => tt("window", w)).join(sep);
   return (
     <p className="venue-tide-today" data-testid="venue-tide-today">
-      {v.events.length > 0 && tt("today", { events })}
+      {tt("today", { events })}
       {v.risingWindows.length > 0 && tt("todayRising", { windows })}
     </p>
   );

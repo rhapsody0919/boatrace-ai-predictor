@@ -86,6 +86,15 @@ test("行が無い（取り込みの前）は1行を出さず、表は出す", a
   await expect(section.locator(".inline-fetch-error")).toHaveCount(0);
 });
 
+test("満潮・干潮が締切の範囲に無い日は出さない（前置きの無い上げ潮だけの文にしない）", async ({ page }) => {
+  // 毎時ずっと上がり、満潮・干潮は範囲の外（0:10 と 23:50）
+  const rising = { ...ROW(DATE), hourly_cm: HOURLY.map((_, h) => 50 + h * 5), high_times: ["23:50:00"], high_cm: [170], low_times: ["00:10:00"], low_cm: [50] };
+  await open(page, { rows: [rising] });
+  const section = page.getByTestId("venue-tide-section");
+  await expect(section.getByTestId("venue-tide-makuri")).toBeVisible();
+  await expect(page.getByTestId("venue-tide-today")).toHaveCount(0);
+});
+
 test("過去の日のページでは出さず、潮位表も読まない", async ({ page }) => {
   let calls = 0;
   await page.route("**/rest/v1/tide_station_daily*", (route) => {
