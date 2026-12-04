@@ -3,13 +3,13 @@ import { ensureOpenVenues, rewriteTodayRaces, setJstNoon, venueCodeOf } from "./
 import { RACER, expectVenueCards, routePredictions, setFavorites } from "./favorite-runs-fixture.js";
 
 /**
- * トップの「お気に入りの会場」: 全レースが中止（cancellationStatus confirmed・結果なし）の会場は「本日は中止」と出し、
+ * トップの「お気に入りの会場」: 全レースが中止（cancellationStatus confirmed・結果なし）の会場は「本日は中止・順延」と出し、
  * 「本日のレースは終了」と取り違えない（取りまとめの依頼 2026-12-04。中止は races.cancellation_status で決め、結果の有無と時刻からは推さない）。
  * 一部だけ中止で残りが走り終えた会場は今までどおり「終了」。
  */
 test.describe.configure({ timeout: 180_000 });
 
-test("全レース中止の☆の会場は「本日は中止」、一部だけ中止の会場は「本日のレースは終了」", async ({ page }) => {
+test("全レース中止の☆の会場は「本日は中止・順延」、一部だけ中止の会場は「本日のレースは終了」", async ({ page }) => {
   const info = {};
   await setJstNoon(page);
   await rewriteTodayRaces(page, (venues) => {
@@ -34,6 +34,10 @@ test("全レース中止の☆の会場は「本日は中止」、一部だけ�
   const section = page.getByTestId("favorite-runs");
   await expect(section).toHaveAttribute("data-fav-state", "runs");
   const texts = section.locator(".favorite-runs__chip small");
-  await expect(texts.nth(0)).toHaveText("本日は中止");
+  await expect(texts.nth(0)).toHaveText("本日は中止・順延");
   await expect(texts.nth(1)).toHaveText("本日のレースは終了");
+  // 同じトップの会場一覧も、全中止の会場に「次 NR」を出さない（札と食い違わない）
+  const card = page.locator(`a.venue-grid-card[href="/venue/${info.allCancelled}"]`);
+  await expect(card).toHaveCount(1);
+  await expect(card).not.toContainText(/次 \d+R/);
 });

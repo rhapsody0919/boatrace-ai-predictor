@@ -4791,7 +4791,7 @@
       "title": "お気に入りの会場",
       "open": "開催中・次は {{race}}R {{time}} 締切",
       "finished": "本日のレースは終了",
-      "cancelled": "本日は中止",
+      "cancelled": "本日は中止・順延",
       "closed": "今日は開催なし",
       "badge": "お気に入り"
     },

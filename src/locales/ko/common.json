@@ -4791,7 +4791,7 @@
       "title": "즐겨찾기 경기장",
       "open": "개최 중, 다음 {{race}}R {{time}} 마감",
       "finished": "오늘 레이스 종료",
-      "cancelled": "오늘 경주는 중지",
+      "cancelled": "오늘 레이스 중지·순연",
       "closed": "오늘 개최 없음",
       "badge": "즐겨찾기"
     },

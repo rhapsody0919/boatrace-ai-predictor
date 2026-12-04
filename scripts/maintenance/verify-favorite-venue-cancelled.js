@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * お気に入りの会場の状態: 全レースが中止（isRaceCancelled）の会場は "cancelled"（本日は中止）にし、"finished"（本日のレースは終了）と取り違えないこと。中止の判定は cancellationStatus で決め、結果の有無・時刻からは推さない。
+ * お気に入りの会場の状態: 全レースが中止（isRaceCancelled）の会場は "cancelled"（本日は中止・順延）にし、中止の疑い（tentative）のレースは走る見込みとして次のレースに数え、"finished"（本日のレースは終了）と取り違えないこと。中止の判定は cancellationStatus で決め、結果の有無・時刻からは推さない。
  * 純関数 buildFavoritesFallback に中止の判定を渡して見、描いた会場の札（FavoriteVenueChips）の訳のキーも見る（DB・ネット不要）。
  */
 import { renderJsx } from "../lib/renderJsx.js";
@@ -23,6 +23,7 @@ const venues = venuesFromTodayRaces([
   { placeCd: 5, races: [race(1, "10:30", { cancellationStatus: "confirmed", result: { rank1: 3 } })] }, // confirmed でも結果があれば行われた
   { placeCd: 6, races: [race(1, "10:30", { cancellationStatus: "tentative" })] }, // 中止の疑い（確定でない）
   { placeCd: 7, races: [race(11, "15:00"), race(12, "15:30", cancelled)] }, // まだ走る
+  { placeCd: 8, races: [race(11, "11:00", cancelled), race(12, "15:00", { cancellationStatus: "tentative" })] }, // 残りが中止の疑いだけ（まだ走る見込み）
 ]);
 const stateOf = (code, now = "12:00", opts) =>
   buildFavoritesFallback(venues, [code], now, opts).favVenues[0].state;
@@ -34,6 +35,7 @@ check("一部だけ中止で残りが走り終えた会場は finished", stateOf
 check("confirmed でも結果がある（行われた）会場は finished", stateOf(5, "12:00", judge) === "finished");
 check("中止の疑い（tentative）だけの会場は中止にしない", stateOf(6, "12:00", judge) === "finished");
 check("まだ走るレースがある会場は open", stateOf(7, "12:00", judge) === "open");
+check("中止の疑い（tentative）のレースしか残らない会場は、走る前に終了にせず open（次は 12R）", stateOf(8, "12:00", judge) === "open" && buildFavoritesFallback(venues, [8], "12:00", judge).favVenues[0].nextRaceNumber === 12);
 check("中止の判定を渡さない呼び手は今までどおり（cancelled にしない）", stateOf(22) === "finished");
 
 // 言語の設定（languages.js）が読む記事の表は import.meta.glob を使うので、写しに差し替える
