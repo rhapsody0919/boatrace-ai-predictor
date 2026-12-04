@@ -60,6 +60,22 @@ test("江戸川: まくりと1コースの1着率を3行ずつ、太字は JSON 
   await expect(section.getByTestId("venue-tide-makuri").locator(".is-bold")).toHaveCount(2);
   await expect(section.getByTestId("venue-tide-c1win").locator(".is-bold")).toHaveCount(0);
   await expect(section.getByTestId("venue-tide-auc")).toContainText("測ったが");
+  // 棒の右端と pt の意味は指標名の横に1回（まくり 20.6% → 30%、1コース 48.4% → 70%）
+  await expect(section.getByTestId("venue-tide-makuri").locator(".venue-tide-metric__scale")).toHaveText("棒の右端は 30%、pt は全体との差");
+  await expect(section.getByTestId("venue-tide-c1win").locator(".venue-tide-metric__scale")).toHaveText("棒の右端は 70%、pt は全体との差");
+  // 太字の行は名前も太い。太字でない行の率は細い
+  const weight = (loc) => loc.evaluate((el) => Number(getComputedStyle(el).fontWeight));
+  const mk = section.getByTestId("venue-tide-makuri").getByTestId("venue-tide-row");
+  expect(await weight(mk.nth(1).locator(".venue-tide-row__label"))).toBeGreaterThanOrEqual(700);
+  const c1 = section.getByTestId("venue-tide-c1win").getByTestId("venue-tide-row");
+  expect(await weight(c1.nth(1).locator(".venue-tide-row__value strong"))).toBeLessThan(700);
+  // 集計期間と、決まり手・コース別の表（直近1年）と期間が違う断りは「?」の中（オーナーの決め 12/3）
+  const to = new Date(Date.parse(`${STATS.period.toExclusive}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+  await section.locator("h3 .term-hint__button").click();
+  const hint = page.locator(".term-hint__popover");
+  await expect(hint).toContainText(`${STATS.period.from.slice(0, 7)}〜${to}`);
+  await expect(hint).toContainText("決まり手・進入コース別の表（直近1年）とは期間が違うため");
+  await section.locator("h3 .term-hint__button").click();
   await expect(section.getByTestId("venue-tide-substitute")).toHaveCount(0);
   const links = section.getByTestId("venue-tide-source").locator(`a[href="${JMA}"]`);
   await expect(links).toHaveCount(2);
@@ -73,7 +89,7 @@ test("鳴門: 代用の地点の行と、予想の上積みを測っていない
   await open(page, 14);
   const section = page.getByTestId("venue-tide-section");
   await expect(section).toBeVisible({ timeout: 20000 });
-  await expect(section.getByTestId("venue-tide-substitute")).toContainText("小松島（代用の地点）");
+  await expect(section.getByTestId("venue-tide-substitute")).toContainText("小松島（会場の水域の外にある代用の地点");
   await expect(section.getByTestId("venue-tide-auc")).toHaveText("予想の材料としての上積みは未確認");
 });
 

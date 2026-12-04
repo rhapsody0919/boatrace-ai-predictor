@@ -70,7 +70,7 @@ function Bar({ label, sub, rate, n, diff, bold, base, scale }) {
 
 function Metric({ metric }) {
   const { t } = useTranslation();
-  const tt = (k) => t(`venueCharacteristics.tide.${k}`);
+  const tt = (k, o) => t(`venueCharacteristics.tide.${k}`, o);
   const scale = barScaleMax(metric);
   return (
     <div className="venue-tide-metric" data-testid={`venue-tide-${metric.key}`}>
