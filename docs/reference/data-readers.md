@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3380 |
+| 読んだファイル | 3381 |
 | 読み書きのあるファイル | 347 |
 | 表の読み手（箇所） | 1020 |
 | 表の書き手（箇所） | 210 |
@@ -777,7 +777,7 @@
   - `scripts/analysis/verify-turn-prediction-accuracy-v6.js:90` select [race_id, wave_height, wind_speed]
   - `scripts/analysis/verify-volatility-predictive-power.js:72` select [race_id, wave_height, wind_speed]
   - `scripts/lib/analogyV16Exhibition.js:191` rest(rest) [race_id, wave_height, weather, weather_observed_at, wind_direction, wind_speed]
-  - `scripts/lib/pointRankRun.js:120` select [race_id, series_day]
+  - `scripts/lib/pointRankRun.js:161` select [race_id, series_day]
   - `scripts/lib/predictionRaceFetch.js:152` select(helper:selectByRaceIds)
   - `scripts/lib/raceConditionsWriter.js:44` select(helper:upsertChangedRows)
   - `scripts/lib/snsAutoPlanRunnerStore.js:58` rest(rest) [race_id, race_stage]
@@ -1500,7 +1500,7 @@
   - `src/services/meetQueries2.js:184` select [meet_start_date, penalty_points, placements, racer_id, remarks, scraped_at, total_points, venue_code]
   - `src/services/meetQueries3.js:65` select [meet_start_date, scraped_at, venue_code]
 - 書き手（1）: 
-  - `scripts/lib/pointRankRun.js:309` upsert(helper:upsertWithOptionalColumns) [?]
+  - `scripts/lib/pointRankRun.js:352` upsert(helper:upsertWithOptionalColumns) [?]
 - コード・RPC・ビューのどれからも名指しの無い列（Python・SQL の直書き・repo の外は見ていない）: id, grade, next_race_1, next_race_2, next_series_day
 
 ### <a id="t-races"></a>races
@@ -1559,7 +1559,7 @@
   - `scripts/lib/motorPretestRows.js:112` select [cancellation_status, race_date, race_id, venue_code]
   - `scripts/lib/pitReportJob.js:157` select [race_date, race_grade, race_id, race_number, start_time]
   - `scripts/lib/pitReportJob.js:232` select [race_date, race_grade, race_id, race_number, start_time]
-  - `scripts/lib/pointRankRun.js:101` select [cancellation_status, race_grade, race_id]
+  - `scripts/lib/pointRankRun.js:142` select [cancellation_status, race_grade, race_id]
   - `scripts/lib/predictionRaceFetch.js:154` select(helper:selectByRaceIds)
   - `scripts/lib/predictionWriteRows.js:35` select(helper:upsertChangedRows)
   - `scripts/lib/predictionWriteSteps.js:187` select(helper:filterUnchangedRows)

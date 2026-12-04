@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3380,
+    "sourceFiles": 3381,
     "filesWithAccess": 347,
     "tableReaders": 1020,
     "tableWriters": 210,
@@ -6344,7 +6344,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/pointRankRun.js:120",
+          "ref": "scripts/lib/pointRankRun.js:161",
           "op": "select",
           "via": "client",
           "columns": [
@@ -6680,7 +6680,7 @@
             "scripts/analysis/verify-turn-prediction-accuracy-v6.js:90",
             "scripts/analysis/verify-volatility-predictive-power.js:72",
             "scripts/lib/analogyV16Exhibition.js:191",
-            "scripts/lib/pointRankRun.js:120",
+            "scripts/lib/pointRankRun.js:161",
             "scripts/lib/snsAutoPlanRunnerStore.js:58",
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/maintenance/backfill-race-conditions.js:161",
@@ -6800,7 +6800,7 @@
         "series_day": {
           "readers": [
             "api/_lib/racerEntryExhibition.js:173",
-            "scripts/lib/pointRankRun.js:120",
+            "scripts/lib/pointRankRun.js:161",
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/maintenance/backfill-series-day.js:175",
             "src/services/currentMeetEntries.js:44",
@@ -15999,7 +15999,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/lib/pointRankRun.js:309",
+          "ref": "scripts/lib/pointRankRun.js:352",
           "op": "upsert",
           "via": "helper:upsertWithOptionalColumns",
           "columns": [
@@ -16635,7 +16635,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/pointRankRun.js:101",
+          "ref": "scripts/lib/pointRankRun.js:142",
           "op": "select",
           "via": "client",
           "columns": [
@@ -17800,7 +17800,7 @@
             "scripts/lib/motorPretestRows.js:112",
             "scripts/lib/pitReportJob.js:157",
             "scripts/lib/pitReportJob.js:232",
-            "scripts/lib/pointRankRun.js:101",
+            "scripts/lib/pointRankRun.js:142",
             "scripts/lib/predictionRefreshSteps.js:127",
             "scripts/lib/raceCancellation.js:118",
             "scripts/lib/raceCancellation.js:149",
@@ -18265,7 +18265,7 @@
             "scripts/lib/morningDigestFetch.js:57",
             "scripts/lib/pitReportJob.js:157",
             "scripts/lib/pitReportJob.js:232",
-            "scripts/lib/pointRankRun.js:101",
+            "scripts/lib/pointRankRun.js:142",
             "scripts/lib/raceInfoRunForRaces.js:34",
             "scripts/lib/snsTodayDigestV3.js:81",
             "scripts/sns/pushFinalsImageStore.js:71",
@@ -18295,7 +18295,7 @@
             "scripts/lib/analogyDispatch.js:75",
             "scripts/lib/inCautionHealth.js:137",
             "scripts/lib/motorPretestRows.js:112",
-            "scripts/lib/pointRankRun.js:101",
+            "scripts/lib/pointRankRun.js:142",
             "scripts/lib/raceCancellation.js:118",
             "scripts/lib/raceCancellation.js:149",
             "scripts/lib/raceCancellation.js:27",
@@ -30078,7 +30078,7 @@
       "reachableFiles": 31,
       "writes": {
         "racer_series_points": [
-          "scripts/lib/pointRankRun.js:309"
+          "scripts/lib/pointRankRun.js:352"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
