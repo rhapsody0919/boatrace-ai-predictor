@@ -18,6 +18,11 @@ const ROWS = [
   [19, 4, "まくり", 27, 42, 64.29],
   [19, 4, "差し", 10, 42, 23.81],
   [19, 4, "まくり差し", 5, 42, 11.9],
+  // 6号艇は全会場が1着30回未満
+  [2, 6, "まくり", 12, 20, 60],
+  [2, 6, "まくり差し", 8, 20, 40],
+  [19, 6, "差し", 5, 10, 50],
+  [19, 6, "まくり", 5, 10, 50],
 ];
 
 function venueRows(venue) {
@@ -56,6 +61,9 @@ test("全会場を並べる: 4号艇をまくりの多い順に並べ、30回未
 
   await page.getByRole("button", { name: "全会場を並べる" }).click();
   await expect(page.locator(".winning-technique-container")).toHaveCount(0);
+  // 切り替えは URL に載る（GA4 の page_view で数え、X から直に開ける）。ほかのパラメータは残す
+  await expect(page).toHaveURL(/[?&]view=all(&|$)/);
+  await expect(page).toHaveURL(/[?&]venue_code=2(&|$)/);
   const view = page.locator(".wt-av");
   await expect(view.locator("#wt-av-lane")).toHaveValue("4");
   await expect(view.locator("#wt-av-sort")).toHaveValue("まくり");
@@ -67,6 +75,14 @@ test("全会場を並べる: 4号艇をまくりの多い順に並べ、30回未
   await expect(view.locator(".recharts-label-list text", { hasText: "60%" })).toHaveCount(0);
   await expect(view.locator(".wt-av-note")).toContainText("30回未満");
 
+  // 並べた決まり手は積み上げの先頭（凡例の先頭）へ。並びを替えても前の順が残らない
+  const legend = view.locator(".recharts-legend-item-text");
+  await expect(legend.first()).toHaveText("まくり");
+  await view.locator("#wt-av-sort").selectOption("差し");
+  await expect(legend.first()).toHaveText("差し");
+  // 差し: 下関 23.81% > 戸田 15.73%、津（20回）は下
+  await expect(tickTexts(page)).toHaveText(["下関 1着42回", "戸田 1着89回", "津 1着20回"]);
+
   await view.locator("#wt-av-sort").selectOption("venue");
   await expect(tickTexts(page)).toHaveText(["戸田 1着89回", "津 1着20回", "下関 1着42回"]);
 
@@ -74,6 +90,30 @@ test("全会場を並べる: 4号艇をまくりの多い順に並べ、30回未
   await view.locator("#wt-av-lane").selectOption("1");
   await expect(view.locator("#wt-av-sort")).toHaveValue("逃げ");
   await expect(tickTexts(page)).toHaveText(["戸田 1着220回"]);
+  await expect(legend.first()).toHaveText("逃げ");
+
+  // 全会場が1着30回未満の艇番は、割合で並べないので並びを場コード順に固定し、選べなくする
+  await view.locator("#wt-av-lane").selectOption("6");
+  await expect(view.locator("#wt-av-sort")).toHaveValue("venue");
+  await expect(view.locator("#wt-av-sort")).toBeDisabled();
+  await expect(tickTexts(page)).toHaveText(["戸田 1着20回", "下関 1着10回"]);
+
+  // 戻すと ?view が消える
+  await page.getByRole("button", { name: "1会場の艇番ごと" }).click();
+  await expect(page.locator(".winning-technique-container")).toHaveCount(1);
+  await expect(page).not.toHaveURL(/view=/);
+});
+
+test("全会場を並べる: ?view=all で開くと最初から全会場の表示", async ({ page }) => {
+  await routeStats(page);
+  await page.goto("/winning-technique?tab=technique&view=all");
+  await expect(page.getByRole("button", { name: "全会場を並べる" })).toHaveAttribute("aria-pressed", "true");
+  await expect(tickTexts(page)).toHaveText(["下関 1着42回", "戸田 1着89回", "津 1着20回"]);
+
+  // ほかのタブへ移ると ?view は消える（GA4 で view=all の行を数えるため）
+  await page.getByRole("button", { name: "💔 負け決まり手", exact: true }).click();
+  await expect(page).toHaveURL(/[?&]tab=losing(&|$)/);
+  await expect(page).not.toHaveURL(/view=/);
 });
 
 test("全会場を並べる: 1会場でも取得に失敗したら、データなしでなく取得の失敗を出す", async ({ page }) => {

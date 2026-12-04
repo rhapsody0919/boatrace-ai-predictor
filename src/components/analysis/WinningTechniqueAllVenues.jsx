@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { getWinningTechniqueStats } from "../../services/venueQueries.js";
 import { laneTechniqueRows, sortLaneRows, topTechnique } from "../../pure/laneTechniqueAcrossVenues.js";
 import { sortTechniquesOfficial } from "../../utils/techniqueColors";
@@ -62,7 +63,11 @@ function AllVenuesView({ t }) {
   const rows = venues ? laneTechniqueRows(venues, lane) : [];
   const allTechniques = sortTechniquesOfficial([...new Set(rows.flatMap((row) => Object.keys(row.shares)))]);
   const top = topTechnique(rows, allTechniques);
-  const sortTechnique = sortKey === VENUE_ORDER ? null : (sortKey ?? top);
+  // 全会場が1着30回未満なら割合で並べない（sortLaneRows は小さい会場を並べ替えない）ので、並びは場コード順に固定する。
+  // 「〇〇の多い順」と出たまま場コード順に並ぶと、一番上を最多と読み違える（ファン評価 P1、2026-12-04）
+  const allSmall = rows.length > 0 && rows.every((row) => row.small);
+  const sortValue = allSmall ? VENUE_ORDER : (sortKey ?? top ?? VENUE_ORDER);
+  const sortTechnique = sortValue === VENUE_ORDER ? null : sortValue;
   const sorted = sortLaneRows(rows, sortTechnique);
   // 並べた決まり手を積み上げの先頭（0% の側）へ。真ん中の段のままだと行ごとに始まりがずれ、並べた理由が棒で見えない。
   // 色は名前で引くので順を変えても変わらない（techniqueColor）
@@ -101,7 +106,7 @@ function AllVenuesView({ t }) {
           ))}
         </select>
         <label htmlFor="wt-av-sort">{a("sortLabel")}</label>
-        <select id="wt-av-sort" value={sortKey ?? top ?? VENUE_ORDER} onChange={(e) => setSortKey(e.target.value)}>
+        <select id="wt-av-sort" value={sortValue} disabled={allSmall} onChange={(e) => setSortKey(e.target.value)}>
           {allTechniques.map((tech) => (
             <option key={tech} value={tech}>{a("sortBy", { technique: techniqueLabel(tech) })}</option>
           ))}
@@ -113,7 +118,8 @@ function AllVenuesView({ t }) {
       {venues && (
         <>
           <p className="wt-av-base">{a("base", { n: lane, venues: rows.length, date: lastUpdated ?? "-" })}</p>
-          <TechniqueShareBars chartData={chartData} allTechniques={stackOrder} techniqueLabel={techniqueLabel} t={t} />
+          {/* key で積み上げの順が変わるたびに作り直す。recharts は Bar の並べ替えを描き直さず、前の順が残る（ファン評価 P2） */}
+          <TechniqueShareBars key={stackOrder.join("|")} chartData={chartData} allTechniques={stackOrder} techniqueLabel={techniqueLabel} t={t} />
           {rows.some((row) => row.small) && <p className="wt-av-note">{a("smallNote")}</p>}
         </>
       )}
@@ -123,7 +129,20 @@ function AllVenuesView({ t }) {
 
 export default function WinningTechniqueTab({ initialVenueCode = null }) {
   const { t } = useTranslation();
-  const [view, setView] = useState("venue");
+  // 切り替えは URL の ?view=all に載せる（GA4 の page_view で「全会場」を見た回数を ?tab と同じく取れ、X から直に開ける）。
+  // ?tab の切り替えと同じく replace で、履歴を増やさない
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get("view") === "all" ? "all" : "venue";
+  const setView = (key) =>
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (key === "all") next.set("view", "all");
+        else next.delete("view");
+        return next;
+      },
+      { replace: true },
+    );
   return (
     <>
       <div className="wt-av-switch" role="group" aria-label={t("analysis.wt.allVenues.viewLabel")}>
