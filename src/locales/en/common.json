@@ -4885,6 +4885,8 @@
     "placeholder": "Contents come in the next version",
     "add": {
       "open": "+ Add a panel ({{count}} / {{max}})",
+      "openShort": "+ Panel",
+      "fromRace": "From race details ›",
       "full": "Up to 12. Remove one to add",
       "title": "Add a panel to today's board ({{count}} / {{max}})",
       "close": "Close",
@@ -4892,6 +4894,7 @@
       "has": "✓ Added",
       "limit": "Up to 12. Remove one to add",
       "pinsHint": "Add races to watch with \"+ Watch\" on the race page",
+      "findRaces": "Find today's races ›",
       "pick": "Choose from favorites ›",
       "pickVenue": "Choose a venue ›",
       "otherVenues": "Other venues",
@@ -4972,6 +4975,8 @@
     "menuRemove": "Remove from My Board",
     "toast": {
       "removed": "Removed {{name}} from My Board",
+      "added": "Added {{name}}",
+      "show": "Show",
       "undo": "Undo",
       "holdHint": "Press and hold ⠿ to pick it up",
       "saveFailed": "Could not save",

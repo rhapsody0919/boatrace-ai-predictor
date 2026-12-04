@@ -86,7 +86,8 @@ function Option({ card, has, onPick }) {
         <small>{t(`myBoard.add.desc.${keyOf(card)}`)}</small>
       </span>
       <span className="my-add-sheet__state">
-        {t(SUBJECT[card] === "venue" ? "myBoard.add.pickVenue" : SUBJECT[card] ? "myBoard.add.pick" : has ? "myBoard.add.has" : "myBoard.add.add")}
+        {t(card === "race.pins" ? "myBoard.add.fromRace"
+          : SUBJECT[card] === "venue" ? "myBoard.add.pickVenue" : SUBJECT[card] ? "myBoard.add.pick" : has ? "myBoard.add.has" : "myBoard.add.add")}
       </span>
     </button>
   );
@@ -143,6 +144,8 @@ function useSubjectFocus(sheetRef, subject) {
 export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null }) {
   const { t } = useTranslation();
   const [pinsHint, setPinsHint] = useState(false);
+  const [limit, setLimit] = useState(items.length >= LAYOUT_LIMIT);
+  const add = (item) => onAdd(item) === "limit" && setLimit(true);
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
   const sheetRef = useRef(null);
@@ -157,7 +160,7 @@ export default function MyAddSheet({ items, onAdd, onClose, initialSubject = nul
   const pick = (card) => {
     if (card === "race.pins") return setPinsHint(true);
     if (SUBJECT[card]) return setSubject(card);
-    return onAdd({ card });
+    return add({ card });
   };
 
   return (
@@ -168,12 +171,20 @@ export default function MyAddSheet({ items, onAdd, onClose, initialSubject = nul
           <h3 id="my-add-sheet-title">{t("myBoard.add.title", { count: items.length, max: LAYOUT_LIMIT })}</h3>
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={onClose}>✕</button>
         </div>
-        {pinsHint && <p className="my-add-sheet__hint" role="status">{t("myBoard.add.pinsHint")}</p>}
-        {subject && <SubjectList card={subject} items={items} onAdd={onAdd} onBack={() => setSubject(null)} />}
+        {limit && <p className="my-add-sheet__hint" role="status">{t("myBoard.add.limit")}</p>}
+        {subject && <SubjectList card={subject} items={items} onAdd={add} onBack={() => setSubject(null)} />}
         {!subject && GROUPS.map((g) => (
           <section key={g.key}>
             <h4 className="my-add-sheet__group">{t(`myBoard.add.group.${g.key}`)}</h4>
-            {g.cards.map((card) => <Option key={card} card={card} has={!SUBJECT[card] && cards.has(card)} onPick={pick} />)}
+            {g.cards.map((card) => [
+              <Option key={card} card={card} has={!SUBJECT[card] && cards.has(card)} onPick={pick} />,
+              // 気になるレースの案内は、押した行のすぐ下に出す（板の頭だと気づかない。ファン評価 P2）
+              card === "race.pins" && pinsHint && (
+                <p key="pins-hint" className="my-add-sheet__hint" role="status">
+                  {t("myBoard.add.pinsHint")} <Link to="/" onClick={onClose}>{t("myBoard.add.findRaces")}</Link>
+                </p>
+              ),
+            ])}
           </section>
         ))}
       </div>

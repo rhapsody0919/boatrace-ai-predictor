@@ -4871,6 +4871,8 @@
     "placeholder": "內容將在下一版提供",
     "add": {
       "open": "＋ 新增面板（{{count}} / {{max}}）",
+      "openShort": "＋ 面板",
+      "fromRace": "從比賽詳情 ›",
       "full": "最多12個。移除1個即可新增",
       "title": "為今日的看板新增面板（{{count}} / {{max}}）",
       "close": "關閉",
@@ -4878,6 +4880,7 @@
       "has": "✓ 已加入",
       "limit": "最多12個。移除1個即可新增",
       "pinsHint": "關注的比賽請在比賽詳情的「＋關注」加入",
+      "findRaces": "尋找今日的比賽 ›",
       "pick": "從收藏中選擇 ›",
       "pickVenue": "選擇場地 ›",
       "otherVenues": "其他場地",
@@ -4958,6 +4961,8 @@
     "menuRemove": "從我的看板移除",
     "toast": {
       "removed": "已將{{name}}從我的看板移除",
+      "added": "已新增{{name}}",
+      "show": "查看",
       "undo": "復原",
       "holdHint": "長按 ⠿ 即可拿起",
       "saveFailed": "無法儲存",
