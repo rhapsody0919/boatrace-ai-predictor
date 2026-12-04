@@ -4775,6 +4775,8 @@
     "placeholder": "中身は次の版で出す",
     "add": {
       "open": "＋ パネルを足す（{{count}} / {{max}}）",
+      "openShort": "＋ パネル",
+      "fromRace": "レース詳細から ›",
       "full": "12個まで。1つ外すと足せる",
       "title": "今日のボードにパネルを足す（{{count}} / {{max}}）",
       "close": "閉じる",
@@ -4862,6 +4864,8 @@
     "menuRemove": "マイボードから外す",
     "toast": {
       "removed": "{{name}}をマイボードから外した",
+      "added": "{{name}}を足した",
+      "show": "見る",
       "undo": "元に戻す",
       "holdHint": "⠿ を長押しすると掴める",
       "saveFailed": "保存できなかった",

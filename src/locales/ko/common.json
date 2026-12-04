@@ -4775,6 +4775,8 @@
     "placeholder": "내용은 다음 버전에서 제공합니다",
     "add": {
       "open": "＋ 패널 추가（{{count}} / {{max}}）",
+      "openShort": "＋ 패널",
+      "fromRace": "레이스 상세에서 ›",
       "full": "12개까지입니다. 하나를 빼면 추가할 수 있습니다",
       "title": "오늘의 보드에 패널 추가（{{count}} / {{max}}）",
       "close": "닫기",
@@ -4862,6 +4864,8 @@
     "menuRemove": "마이 보드에서 빼기",
     "toast": {
       "removed": "{{name}}을(를) 마이 보드에서 뺐습니다",
+      "added": "{{name}}을(를) 추가함",
+      "show": "보기",
       "undo": "되돌리기",
       "holdHint": "⠿ 버튼을 길게 누르면 잡을 수 있습니다",
       "saveFailed": "저장하지 못했습니다",

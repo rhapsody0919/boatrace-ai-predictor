@@ -4775,6 +4775,8 @@
     "placeholder": "內容將在下一版提供",
     "add": {
       "open": "＋ 新增面板（{{count}} / {{max}}）",
+      "openShort": "＋ 面板",
+      "fromRace": "從比賽詳情 ›",
       "full": "最多12個。移除1個即可新增",
       "title": "為今日的看板新增面板（{{count}} / {{max}}）",
       "close": "關閉",
@@ -4862,6 +4864,8 @@
     "menuRemove": "從我的看板移除",
     "toast": {
       "removed": "已將{{name}}從我的看板移除",
+      "added": "已新增{{name}}",
+      "show": "查看",
       "undo": "復原",
       "holdHint": "長按 ⠿ 即可拿起",
       "saveFailed": "無法儲存",
