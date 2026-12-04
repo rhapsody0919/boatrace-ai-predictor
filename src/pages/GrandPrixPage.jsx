@@ -17,6 +17,7 @@ import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { DAYS, EDITION, FAQ, FLOW, PAST_FINALS, PRIZE_RANKING } from "../data/grandPrixFeature.js";
 import { grandPrixPhase } from "../pure/grandPrixPhase.js";
 import { getTodayJST } from "../utils/dateUtils";
+import { getGrandPrixPageTitle } from "../utils/pageMeta.js";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats.js";
 import "./GrandPrixPage.css";
 
@@ -25,7 +26,6 @@ import "./GrandPrixPage.css";
 // 節のページはグランプリを対象外にしている（utils/meetPageModel.js の OUT_OF_SCOPE_TITLE）ので、つなぐ先は会場ページ。
 // 展開予測（AI タブ）は廃止の方針なので、つながない
 const { year, venueName, venueCode } = EDITION;
-const TITLE = `競艇グランプリ${year}特集｜${venueName}${EDITION.shortDates}の日程・トライアルの仕組み・過去の優勝戦｜龍神レーダー`;
 const DESCRIPTION = `競艇（ボートレース）のグランプリ（SG）${year}の出場18人の獲得賞金、トライアル1st・2ndから優勝戦までの勝ち上がり、${venueName}のコース別の1着率、過去の優勝戦、6日間の日程をまとめた特集です。`;
 const SUMMARY_PERIOD = `${VENUE_SUMMARY_STATS.from.replaceAll("-", "/")}〜${VENUE_SUMMARY_STATS.to.replaceAll("-", "/")}`;
 const VENUE_STATS = VENUE_SUMMARY_STATS.venues[String(venueCode)];
@@ -149,7 +149,8 @@ export default function GrandPrixPage() {
   const gpToday = useGrandPrixToday(phase.phase === "during");
   return (
     <>
-      <title>{TITLE}</title>
+      {/* 開催中は日ごとの題名（今日の番組の日目から）。それ以外は特集の題名 */}
+      <title>{getGrandPrixPageTitle(EDITION, gpToday.today).title}</title>
       <meta name="description" content={DESCRIPTION} />
       <link rel="canonical" href="https://www.boat-ai.jp/grandprix" />
       <script type="application/ld+json">{JSON.stringify(faqLd)}</script>
