@@ -60,9 +60,9 @@ test("江戸川: まくりと1コースの1着率を3行ずつ、太字は JSON 
   await expect(section.getByTestId("venue-tide-makuri").locator(".is-bold")).toHaveCount(2);
   await expect(section.getByTestId("venue-tide-c1win").locator(".is-bold")).toHaveCount(0);
   await expect(section.getByTestId("venue-tide-auc")).toContainText("測ったが");
-  // 棒の右端と pt の意味は指標名の横に1回（まくり 20.6% → 30%、1コース 48.4% → 70%）
-  await expect(section.getByTestId("venue-tide-makuri").locator(".venue-tide-metric__scale")).toHaveText("棒の右端は 30%、pt は全体との差");
-  await expect(section.getByTestId("venue-tide-c1win").locator(".venue-tide-metric__scale")).toHaveText("棒の右端は 70%、pt は全体との差");
+  // 縦線・棒の右端・pt の意味は指標名の横に1回（まくり 20.6% → 30%、1コース 48.4% → 70%）
+  await expect(section.getByTestId("venue-tide-makuri").locator(".venue-tide-metric__scale")).toHaveText("縦線は全体、棒の右端は 30%、pt は全体との差");
+  await expect(section.getByTestId("venue-tide-c1win").locator(".venue-tide-metric__scale")).toHaveText("縦線は全体、棒の右端は 70%、pt は全体との差");
   // 太字の行は名前も太い。太字でない行の率は細い
   const weight = (loc) => loc.evaluate((el) => Number(getComputedStyle(el).fontWeight));
   const mk = section.getByTestId("venue-tide-makuri").getByTestId("venue-tide-row");
