@@ -1,11 +1,12 @@
 // 会場ページ「潮と成績」の見せる値（src/pure/tideVenueView.js）を守る: 表の行・注の差・期間、今日の潮の満潮干潮と上げ潮の時間帯
 // - 表: まくり → 1コースの1着率の順、上げ潮・下げ潮の行は JSON の値と bold をそのまま。JSON に無い会場は null、行の欠けは throw
 // - 注: 差は符号つき（+・−・±）で上げ潮／下げ潮の順。期間の終わりは toExclusive の前日、始まりは年月
+// - 棒の目盛り: 最大の率の1.25倍を10の単位に切り上げ、10〜100
 // - 今日の潮: 締切の最初と最後の間（両端を含む）の満潮・干潮だけ、時刻の順。上げ潮の時間帯は満潮・干潮の前後30分を除き、最後の締切で閉じる
 // - 締切の時刻は "HH:MM" と "HH:MM:SS" を読み、読めない物は捨てる。潮位の行か締切が無ければ null
 // 外部接続なし
 import assert from "node:assert/strict";
-import { tideVenueView, todayTide, signedPt, minuteOfClock, TIDE_METRICS } from "../../src/pure/tideVenueView.js";
+import { tideVenueView, todayTide, barScaleMax, signedPt, minuteOfClock, TIDE_METRICS } from "../../src/pure/tideVenueView.js";
 
 // --- 符号つきの差
 assert.equal(signedPt(1.5), "+1.5");
@@ -76,6 +77,13 @@ assert.equal(tideVenueView(null, 3), null);
 assert.throws(() => tideVenueView(STATS, 6), /c1win の行が無い/);
 assert.throws(() => tideVenueView(STATS, 14), /makuri の行が無い/, "下げ潮の行の欠けも throw");
 assert.equal(tideVenueView({ ...STATS, period: { from: "2020-03-01", toExclusive: "2024-03-01" } }, 3).period.to, "2024-02-29", "うるう年の月の境");
+
+// --- 棒の目盛り
+assert.equal(barScaleMax(v3.metrics[0]), 30, "まくり 20.6% → 25.75 → 30");
+assert.equal(barScaleMax(v3.metrics[1]), 70, "1コース 48.4% → 60.5 → 70");
+assert.equal(barScaleMax({ rate: 0, rows: [{ rate: 0 }] }), 10, "下限は10（率が0でも棒の幅が0で割れない）");
+assert.equal(barScaleMax({ rate: 90, rows: [{ rate: 95 }] }), 100, "上限は100");
+assert.equal(barScaleMax({ rate: 40, rows: [{ rate: 8 }] }), 50, "全体の率も見る");
 
 // --- 時刻
 assert.equal(minuteOfClock("10:49"), 649);

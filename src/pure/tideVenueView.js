@@ -44,6 +44,12 @@ export function tideVenueView(stats, venueCode) {
   };
 }
 
+/** 棒の目盛りの右端（%）。指標の行の最大の率の1.25倍を10の単位に切り上げ（差が棒で見える幅。モックの 40・60 に近い） */
+export function barScaleMax(metric) {
+  const top = Math.max(metric.rate, ...metric.rows.map((r) => r.rate));
+  return Math.min(100, Math.max(10, Math.ceil((top * 1.25) / 10) * 10));
+}
+
 const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
 /** "HH:MM"・"HH:MM:SS" → 分。読めなければ null */
