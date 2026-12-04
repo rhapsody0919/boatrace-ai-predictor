@@ -6,7 +6,7 @@ import Header from "../components/Header";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import {
   MyFavoriteRunsPart, MyFormRankingPart, MyGradeRacesTodayPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
-  MyRacePinsPart, MyVenuesTodayPart,
+  MyRacePinsPart, MyVenueCourseFirstRatePart, MyVenuesTodayPart,
 } from "../components/my/MyTodayParts.jsx";
 import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
@@ -45,6 +45,16 @@ const DETAIL_PATH = {
 
 // card の id の「.」は i18next の区切りなので、訳のキーでは「_」にする
 const nameKey = (card) => `myBoard.parts.${card.replace(".", "_")}`;
+
+/** 部品の題。会場の部品は「◯◯の進入コース別1着率」（screens §5。「コース別1着率」と単独で書かない） */
+const partName = (item, t) =>
+  item.card === "venue.courseFirstRate"
+    ? t("myBoard.partsOf.venue_courseFirstRate", { venue: t(`venues.${item.params.venueCode}`) })
+    : t(nameKey(item.card));
+
+/** 「詳しく →」の行き先。主語のある部品はその主語のページ */
+const detailPath = (item) =>
+  item.card === "venue.courseFirstRate" ? `/venue/${item.params.venueCode}` : DETAIL_PATH[item.card];
 
 /** my_parts_count（spec §6）: 既定を描いた時は default、ほかは並びの数の幅 */
 const partsCount = (status, n) => {
@@ -211,6 +221,7 @@ const PART_COMPONENTS = {
   "my.gradeRacesToday": MyGradeRacesTodayPart,
   "my.venuesToday": MyVenuesTodayPart,
   "race.pins": MyRacePinsPart,
+  "venue.courseFirstRate": MyVenueCourseFirstRatePart,
 };
 
 /** 部品の中身 */
@@ -269,7 +280,7 @@ export default function MyDashboard() {
               const item = byKey.get(key);
               const i = keys.indexOf(key);
               return (
-                <MyPartFrame key={key} partKey={key} name={t(nameKey(item.card))} detailTo={DETAIL_PATH[item.card]}
+                <MyPartFrame key={key} partKey={key} name={partName(item, t)} detailTo={detailPath(item)}
                   onDetail={() => trackEvent("my_part_click", { part_type: item.card })}
                   editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
                   onUp={() => moveTo(key, keys[i - 1])} onDown={() => moveTo(key, keys[i + 1])}

@@ -4773,6 +4773,9 @@
     "empty": "마이 보드가 비어 있습니다. 처음 배열로 되돌릴 수 있습니다.",
     "more": "자세히 →",
     "placeholder": "내용은 다음 버전에서 제공합니다",
+    "partsOf": {
+      "venue_courseFirstRate": "{{venue}} 진입 코스별 1착률(최근 1년)"
+    },
     "pin": {
       "off": "＋관심",
       "on": "✓ 관심",
@@ -4807,7 +4810,8 @@
       "todayInCaution": "오늘의 주의도는 아직 없습니다",
       "formRanking": "오늘의 승률 변화는 아직 없습니다",
       "gradeRacesToday": "오늘은 SG, G1 개최가 없습니다",
-      "racePins": "오늘의 관심 레이스는 없습니다"
+      "racePins": "오늘의 관심 레이스는 없습니다",
+      "venueCourseFirstRate": "이 경기장의 1착률은 아직 없습니다"
     },
     "bannerHint": "⠿ 버튼을 길게 눌러 이동 (PC는 ⠿ 버튼을 끌어서 이동)",
     "grip": "{{name}} 이동",

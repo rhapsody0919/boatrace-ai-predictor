@@ -195,6 +195,12 @@
   color: var(--text-secondary);
 }
 
+.my-venue-course__period {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .my-caution__band {
   display: flex;
   flex-wrap: wrap;
