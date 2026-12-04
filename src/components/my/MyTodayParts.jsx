@@ -5,6 +5,9 @@ import InlineFetchError from "../InlineFetchError";
 import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
 import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
+import { FavoriteVenueChips } from "../favorites/FavoritesFallback";
+import { RowClickContext } from "../../hooks/useRowClickTracker";
+import { useFavorites } from "../../hooks/useFavorites";
 import VenueGrid from "../race/VenueGrid";
 import VenueCourseTable from "../venue/VenueCourseTable";
 import { CourseSection } from "../racer/RacerOfficialStats";
@@ -159,6 +162,27 @@ export function MyFavoriteRunsPart() {
   return (
     <FavoriteRunsSection venuesData={data} nowHHMM={nowHHMM} inMyBoard
       failedView={<InlineFetchError message="お気に入り選手の出走を読み込めませんでした" />} />
+  );
+}
+
+/**
+ * お気に入り会場の今日（spec §2）。トップの「お気に入りの会場」の行（FavoriteVenueChips）を、題なしで使う。
+ * ☆0 は☆の付け方の文、☆の会場がどこも今日開催していなければ0件の文。リンクは my_part_click（RowClickContext）
+ */
+export function MyFavoriteVenuesTodayPart() {
+  const { t } = useTranslation();
+  const { venues: favVenueCodes } = useFavorites();
+  const { status, data, retry } = useFetchOnce(loadTodayRaces);
+  const nowHHMM = useNowHHMM(true);
+  if (favVenueCodes.length === 0) return <Zero text={t("myBoard.zero.favoriteVenuesTodayNoFav")} />;
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  const { favVenues } = buildFavoritesFallback(venuesFromTodayRaces(data), favVenueCodes, nowHHMM);
+  if (favVenues.every((venue) => venue.state === "closed")) return <Zero text={t("myBoard.zero.favoriteVenuesToday")} />;
+  return (
+    <RowClickContext.Provider value="my.favoriteVenuesToday">
+      <FavoriteVenueChips favVenues={favVenues} />
+    </RowClickContext.Provider>
   );
 }
 

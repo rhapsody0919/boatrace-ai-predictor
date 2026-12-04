@@ -485,3 +485,8 @@
   border: 0;
   background: none;
 }
+
+/* お気に入り会場の今日: 題は部品の枠が出すので、トップの区画の小見出しは出さない */
+.my-part .favorite-runs__venues-title {
+  display: none;
+}

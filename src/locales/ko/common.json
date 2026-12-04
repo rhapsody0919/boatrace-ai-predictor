@@ -4850,7 +4850,9 @@
       "gradeRacesToday": "오늘은 SG, G1 개최가 없습니다",
       "racePins": "오늘의 관심 레이스는 없습니다",
       "venueCourseFirstRate": "이 경기장의 1착률은 아직 없습니다",
-      "racerCourseStats": "이 선수의 공식 기별 성적은 아직 없습니다"
+      "racerCourseStats": "이 선수의 공식 기별 성적은 아직 없습니다",
+      "favoriteVenuesToday": "즐겨찾기 경기장은 오늘 개최하지 않음",
+      "favoriteVenuesTodayNoFav": "즐겨찾기 경기장이 아직 없음. 경기장 페이지의 ☆로 추가하면 오늘 개최가 여기에 표시됨"
     },
     "bannerHint": "⠿ 버튼을 길게 눌러 이동 (PC는 ⠿ 버튼을 끌어서 이동)",
     "grip": "{{name}} 이동",
