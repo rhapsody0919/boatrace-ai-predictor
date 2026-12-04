@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
+ * （SQL は同じフォルダの a_dates.sql・b_did.sql・c_placebo.sql・d_racer.sql。結果は data/analysis/e30-fuel-venue-shift/）
  * 新燃料（E30）の前後で、会場の1コースの1着率・平均 ST（主）と、コース別の1着率・決まり手（副、探索）が、
  * 季節と全国の年の変化をそろえて、年ごとの自然な揺れを超えて変わったかを判定する。あわせて、選手の2年の窓を E30 で区切るべきかを出す
- * （オーナーの決定 2026-12-04「先に確かめる」。設計と data-scientist の審査は data/analysis/e30-fuel-venue-shift/README.md）。
+ * （オーナーの決定 2026-12-04「先に確かめる」。読み物は docs/design/racer-period-stats/analysis/e30-fuel-venue-shift.md）。
  *
  * 測れるのは「E30 とその世代のモーターの組み合わせ」の効果で、燃料だけの効果ではない（会場は E30 をモーターの入れ替えに合わせて入れた）。
  *
@@ -10,7 +11,7 @@
  *   did.json     e30_b_did.sql     処置の会場と同じ日付の対照の会場の、窓（post・y1・pre_main・pre_main_y1）ごとの数
  *   placebo.json e30_c_placebo.sql E30 の前（kb）の24場×年（2019〜2025、4/15〜10/15）の数
  *   racer.json   e30_d_racer.sql   選手の2年の走のうち E30 の後の割合 f と、ST の標準偏差・走の数
- * 使い方: node scripts/analysis/e30-fuel-venue-shift.js <入力のフォルダ> <出力.json>
+ * 使い方: node scripts/analysis/e30-fuel-venue-shift/judge.js <入力のフォルダ> <出力.json>
  * 本番 DB には繋がない。
  */
 import fs from "node:fs";
@@ -152,12 +153,15 @@ export function analyze({ did, placebo, racer }) {
     const fam = per.filter((x) => x.src === "official" && x.p != null);
     bh(fam.map((x) => x.p), isPrimary ? BH_Q / 2 : BH_Q).forEach((r, i) => { fam[i].changed = r; });
     const eraCheck = official.map(({ v }) => didOf(did, v, metric, "pre_main", "pre_main_y1")).filter(Boolean);
+    // 感度: E30 の前の冬の窓の差の差（元をまたぐ・処置と対照の前からの差）を引いた残り（3重の差。冬と夏で前からの差が同じと置く）
+    const netOfPre = official.map(({ v }) => sub(didOf(did, v, metric), didOf(did, v, metric, "pre_main", "pre_main_y1"))).filter(Boolean);
     out.metrics[name] = {
       kind: isPrimary ? "主" : "副（探索。τ なし。決まり手の割合は合計が1で検定どうしがつながる）",
       tau: pl.tau2 == null ? null : Math.sqrt(pl.tau2),
       placebo_pairs: pl.pairs,
       pooled_official: pooledHK(fam.map((x) => ({ est: x.did, var: x.se ** 2 - tau2 })), tau2),
       era_check_pooled: pooledHK(eraCheck, tau2),
+      net_of_pre_pooled: pooledHK(netOfPre, 2 * tau2),
       venues: per,
     };
   }
@@ -169,7 +173,12 @@ export function analyze({ did, placebo, racer }) {
     out.racer_window = {
       f_med: f,
       f_p90: n(r.f_p90),
-      avg_st: { se_full: seSt, line: seSt / Math.sqrt(f * (1 - f)), verdict: splitVerdict(out.metrics.avg_st.pooled_official, seSt, f) },
+      avg_st: {
+        se_full: seSt,
+        line: seSt / Math.sqrt(f * (1 - f)),
+        verdict: splitVerdict(out.metrics.avg_st.pooled_official, seSt, f),
+        verdict_net_of_pre: splitVerdict(out.metrics.avg_st.net_of_pre_pooled, seSt, f),
+      },
       course1_win: seC1 == null
         ? null
         : { se_full: seC1, line: seC1 / Math.sqrt(f * (1 - f)), verdict: splitVerdict(out.metrics.course1_win.pooled_official, seC1, f) },
@@ -180,13 +189,15 @@ export function analyze({ did, placebo, racer }) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [dir, output] = process.argv.slice(2);
-  if (!dir || !output) throw new Error("使い方: node scripts/analysis/e30-fuel-venue-shift.js <入力のフォルダ> <出力.json>");
+  if (!dir || !output) throw new Error("使い方: node scripts/analysis/e30-fuel-venue-shift/judge.js <入力のフォルダ> <出力.json>");
   const read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
   const result = analyze({ did: read("did.json"), placebo: read("placebo.json"), racer: read("racer.json") });
   fs.writeFileSync(output, `${JSON.stringify(result, null, 2)}\n`);
   for (const name of PRIMARY) {
     const m = result.metrics[name];
     const p = m.pooled_official;
+    const q = m.net_of_pre_pooled;
+    console.log(`  前からの差を引いた残り ${q?.mean.toFixed(4)} [${q?.lo?.toFixed(4)}, ${q?.hi?.toFixed(4)}]`);
     console.log(`${name}: τ=${m.tau?.toFixed(4)}（プラセボ ${m.placebo_pairs}）・公式6場の差の差 ${p?.mean.toFixed(4)} [${p?.lo?.toFixed(4)}, ${p?.hi?.toFixed(4)}]`);
     for (const x of m.venues) if (x.did != null) console.log(`  ${x.v}(${x.src}) ${x.did.toFixed(4)} z=${x.z.toFixed(2)}${x.changed ? " 変わった" : ""}`);
   }
