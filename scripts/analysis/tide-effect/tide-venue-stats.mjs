@@ -29,9 +29,10 @@ function raceRowOf(day, v, r, bmap, skip) {
   const b = bmap.get(`${v.venue_code}|${r.race_number}`); const ents = b?.r?.entries ?? []; const e1 = ents.find((e) => e.boat_number === 1);
   if (!b || !e1 || !b.r.deadline_time) { skip.noB1++; return null; }
   return { date: day.date, v: v.venue_code, rn: r.race_number, dmin: toMin(b.r.deadline_time), month: Number(day.date.slice(5, 7)),
-    c1win: c1.rank === 1 ? 1 : 0, makuri: r.technique === "まくり" ? 1 : 0, makuri2: r.technique === "まくり" || r.technique === "まくり差し" ? 1 : 0,
-    x: strengthOf(ents, e1, b), half: day.date < SPLIT ? "前" : "後" };
+    c1win: c1.rank === 1 ? 1 : 0, ...techniqueFlags(r.technique), x: strengthOf(ents, e1, b), half: day.date < SPLIT ? "前" : "後" };
 }
+
+const techniqueFlags = (t) => ({ makuri: t === "まくり" ? 1 : 0, makuri2: t === "まくり" || t === "まくり差し" ? 1 : 0 });
 
 function loadRaces(archive, venues) {
   const out = []; const skip = { noC1: 0, noWin: 0, noB1: 0, deadHeat: 0 };
