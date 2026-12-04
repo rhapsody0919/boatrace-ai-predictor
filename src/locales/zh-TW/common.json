@@ -4878,6 +4878,12 @@
       "has": "✓ 已加入",
       "limit": "最多12個。移除1個即可新增",
       "pinsHint": "關注的比賽請在比賽詳情的「＋關注」加入",
+      "pick": "從收藏中選擇 ›",
+      "back": "‹ 返回部件一覽",
+      "noFavRacers": "在選手頁面加上☆，即可在這裡選擇。",
+      "findRacers": "尋找選手",
+      "noFavVenues": "在場地頁面加上☆，即可在這裡選擇。",
+      "findVenues": "前往場地一覽",
       "group": {
         "today": "今日",
         "racers": "☆的選手",
@@ -4891,7 +4897,9 @@
         "my_venuesToday": "24個場地的今日開賽",
         "race_pins": "關注比賽的截止、展示、第1名",
         "my_favoriteRuns": "☆的選手今日第幾場、幾號艇",
-        "my_favoriteVenuesToday": "☆的場地今日是否開賽"
+        "my_favoriteVenuesToday": "☆的場地今日是否開賽",
+        "racer_courseStats": "此選手在這個水道強不強",
+        "venue_courseFirstRate": "這個場地內道強不強"
       }
     },
     "partsOf": {
