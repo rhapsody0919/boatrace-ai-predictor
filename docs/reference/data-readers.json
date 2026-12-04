@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3370,
+    "sourceFiles": 3373,
     "filesWithAccess": 347,
     "tableReaders": 1019,
     "tableWriters": 210,
@@ -29377,7 +29377,7 @@
     {
       "job": "analogy_v16_exhibition",
       "entry": "api/cron/analogy-exhibition.js",
-      "reachableFiles": 28,
+      "reachableFiles": 29,
       "writes": {
         "analogy_v16_snapshots": [
           "scripts/lib/analogyV16Exhibition.js:307"
