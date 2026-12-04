@@ -4773,6 +4773,16 @@
     "empty": "마이 보드가 비어 있습니다. 처음 배열로 되돌릴 수 있습니다.",
     "more": "자세히 →",
     "placeholder": "내용은 다음 버전에서 제공합니다",
+    "pins": {
+      "at": "{{time}} 기준",
+      "refresh": "새로고침",
+      "deadline": "마감 {{time}}",
+      "cancelled": "중지",
+      "winner": "1착 {{boat}}번 보트",
+      "closed": "마감됨",
+      "exhibited": "전시 완료",
+      "beforeExhibition": "전시 전"
+    },
     "caution": {
       "high": "이변 쉬움 {{count}}건",
       "mid": "중간 {{count}}건",
@@ -4785,7 +4795,8 @@
       "upcomingDeadline": "오늘 마감 전 레이스는 끝났습니다",
       "todayInCaution": "오늘의 주의도는 아직 없습니다",
       "formRanking": "오늘의 승률 변화는 아직 없습니다",
-      "gradeRacesToday": "오늘은 SG, G1 개최가 없습니다"
+      "gradeRacesToday": "오늘은 SG, G1 개최가 없습니다",
+      "racePins": "오늘의 관심 레이스는 없습니다"
     },
     "bannerHint": "⠿ 버튼을 길게 눌러 이동 (PC는 ⠿ 버튼을 끌어서 이동)",
     "grip": "{{name}} 이동",

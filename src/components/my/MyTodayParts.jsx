@@ -13,8 +13,11 @@ import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
 import { getMorningDigest, getRaces } from "../../services/scheduleQueries";
 import { getTodaysRacerFormRanking } from "../../services/racerQueries3.js";
+import { getPredictions } from "../../services/predictionQueries2.js";
+import { clearCache } from "../../services/core.js";
 import { pickUpcomingDeadlineRaces } from "../../utils/raceListDisplay";
 import { getTodayJST } from "../../utils/dateUtils";
+import { hasRaceResult, isRaceCancelled } from "../../utils/raceCancellation";
 
 /**
  * /my の今日のボードの部品の中身（入口。card id との対応は MyDashboard の PART_COMPONENTS。docs/design/my-dashboard/ plan §3・spec §2）。
@@ -190,4 +193,68 @@ export function MyVenuesTodayPart() {
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
   return <VenueGrid venuesData={data} getVenueLink={(code) => `/venue/${code}`} nowHHMM={nowHHMM} />;
+}
+
+const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+/**
+ * 展示の値が1艇でもあるか。当日体重だけの行（展示の前でも書かれる、BOA-500）は数えない。
+ * 105_data_health_coverage_exhibition_row.sql と同じ基準（展示タイムか ST のどちらかが値）
+ */
+const hasExhibitionValue = (race) =>
+  (race.exhibitionData ?? []).some(
+    (ed) => (ed.exhibition_time ?? ed.exhibitionTime ?? null) !== null || (ed.start_timing ?? ed.startTiming ?? null) !== null,
+  );
+
+/** 気になるレースの1行の状態: 中止・結果（1着）・締切済・展示あり／展示前（spec §5） */
+function pinState(race, nowHHMM, t) {
+  // 中止は共通の判定だけ（tentative は中止にしない・結果があれば中止にしない、BOA-542）
+  if (isRaceCancelled(race)) return t("myBoard.pins.cancelled");
+  if (hasRaceResult(race)) return t("myBoard.pins.winner", { boat: race.result.rank1 });
+  const closed = nowHHMM && race.startTime && race.startTime.slice(0, 5) <= nowHHMM;
+  if (closed) return t("myBoard.pins.closed");
+  return t(hasExhibitionValue(race) ? "myBoard.pins.exhibited" : "myBoard.pins.beforeExhibition");
+}
+
+/**
+ * 気になるレース（race.pins）。今日の予測（light）から締切・展示・1着・中止を出す。予測のキャッシュは30分なので
+ * 「HH:MM 時点」と「更新」（その鍵だけ取り直す）を置く（plan §3）。今日より前の raceId は保存の読みで落ちている
+ */
+export function MyRacePinsPart({ params }) {
+  const { t } = useTranslation();
+  const today = getTodayJST();
+  const [at, setAt] = useState(() => new Date());
+  const { status, data, retry } = useFetchOnce(() => getPredictions(today, { light: true }));
+  const nowHHMM = useNowHHMM(true);
+  const refresh = () => {
+    clearCache(`predictions-light-${today}`);
+    setAt(new Date());
+    retry();
+  };
+  if (status === "failed") return <InlineFetchError onRetry={refresh} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  const byId = new Map((data?.races ?? []).map((r) => [r.raceId, r]));
+  const races = (params?.raceIds ?? []).map((id) => byId.get(id)).filter(Boolean)
+    .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
+  if (races.length === 0) return <Zero text={t("myBoard.zero.racePins")} />;
+  return (
+    <div className="my-pins">
+      <p className="my-pins__at">
+        {t("myBoard.pins.at", { time: hhmm(at) })}
+        <button type="button" className="my-pins__refresh" onClick={refresh}>{t("myBoard.pins.refresh")}</button>
+      </p>
+      <ul className="my-pins__list">
+        {races.map((r) => (
+          <li key={r.raceId}>
+            <Link className="my-pins__row" to={`/race/${r.raceId}`}
+              onClick={() => trackEvent("my_part_click", { part_type: "race.pins" })}>
+              <b translate="no">{t(`venues.${r.venueCode}`)} {r.raceNumber}R</b>
+              <span>{t("myBoard.pins.deadline", { time: String(r.startTime).slice(0, 5) })}</span>
+              <span className="my-pins__state">{pinState(r, nowHHMM, t)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
