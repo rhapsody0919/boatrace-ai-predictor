@@ -32,10 +32,17 @@
   }
 }
 
+/* 板の見出しと ✕ は板の上に留める（会場の格子で中身が長くなると、上へ流れて ✕ が見えなくなった） */
 .my-add-sheet__head {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-top: -12px;
+  padding-top: 12px;
+  background: var(--surface-card);
 }
 
 .my-add-sheet__head h3 {
@@ -139,4 +146,28 @@
   font: inherit;
   font-size: 13px;
   cursor: pointer;
+}
+
+/* 会場の選びは格子（375px の板で3列、24会場が1画面に収まる）。列の数は幅で決める（verify-code-pitfalls）。
+   名前の下に「足す」「✓ 入っている」 */
+.my-add-sheet__venue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.my-add-sheet__opt--venue {
+  grid-template-columns: 1fr;
+  gap: 0;
+  justify-items: center;
+  min-height: 52px;
+  padding: 4px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.my-add-sheet__opt--venue .my-add-sheet__state {
+  font-size: 11px;
 }

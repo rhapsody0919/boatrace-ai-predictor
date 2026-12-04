@@ -4905,7 +4905,8 @@
       "group": {
         "today": "Today",
         "racers": "Favorite racers",
-        "venues": "Favorite venues"
+        "venues": "Favorite venues",
+        "venueData": "Venue data"
       },
       "desc": {
         "my_upcomingDeadline": "Next races to close and caution levels",
