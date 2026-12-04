@@ -4774,8 +4774,10 @@
     "more": "詳細 →",
     "placeholder": "內容將在下一版提供",
     "partsOf": {
-      "venue_courseFirstRate": "{{venue}}各進場水道第1名率（近1年）"
+      "venue_courseFirstRate": "{{venue}}各進場水道第1名率（近1年）",
+      "racer_courseStats": "各進場水道成績（官方）"
     },
+    "racerIdOnly": "登錄號碼 {{racerId}}",
     "pin": {
       "off": "＋關注",
       "on": "✓ 已關注",
@@ -4811,7 +4813,8 @@
       "formRanking": "今日的勝率變化尚未提供",
       "gradeRacesToday": "今日沒有 SG、G1 賽事",
       "racePins": "今日沒有關注的比賽",
-      "venueCourseFirstRate": "此場地尚無第1名率"
+      "venueCourseFirstRate": "此場地尚無第1名率",
+      "racerCourseStats": "此選手尚無官方各期成績"
     },
     "bannerHint": "長按 ⠿ 即可移動（電腦請拖曳 ⠿）",
     "grip": "移動{{name}}",

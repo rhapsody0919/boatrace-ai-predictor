@@ -197,7 +197,8 @@ function CourseTable({ summary }) {
   );
 }
 
-function CourseSection({ summary, courseBaseline }) {
+// /my の「選手の進入コース別成績」の部品でも使う（docs/design/my-dashboard/ plan §3。選手ページと同じ値・母数・期間の札）
+export function CourseSection({ summary, courseBaseline }) {
   const national = courseBaseline?.status === "ready" ? courseBaseline.national : null;
   const first = summary.periods.at(-1);
   const last = summary.periods[0];

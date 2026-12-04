@@ -376,3 +376,19 @@
     display: flex;
   }
 }
+
+.my-racer-course__who {
+  margin: 0;
+  padding: 8px 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* 選手ページの「進入コース別成績（公式）」の節も自前の枠を持つので、部品の中では外す */
+.my-part .racer-official-block {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}

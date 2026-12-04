@@ -4774,8 +4774,10 @@
     "more": "詳しく →",
     "placeholder": "中身は次の版で出す",
     "partsOf": {
-      "venue_courseFirstRate": "{{venue}}の進入コース別1着率（直近1年）"
+      "venue_courseFirstRate": "{{venue}}の進入コース別1着率（直近1年）",
+      "racer_courseStats": "進入コース別成績（公式）"
     },
+    "racerIdOnly": "登録番号 {{racerId}}",
     "pin": {
       "off": "＋気になる",
       "on": "✓ 気になる",
@@ -4811,7 +4813,8 @@
       "formRanking": "今日の勝率の変化はまだ出ていない",
       "gradeRacesToday": "今日は SG・G1 の開催がない",
       "racePins": "今日の気になるレースは無い",
-      "venueCourseFirstRate": "この会場の1着率はまだ無い"
+      "venueCourseFirstRate": "この会場の1着率はまだ無い",
+      "racerCourseStats": "この選手の公式の期別成績はまだ無い"
     },
     "bannerHint": "⠿ を長押しして動かす（PC は ⠿ をつかんで動かす）",
     "grip": "{{name}}を動かす",
