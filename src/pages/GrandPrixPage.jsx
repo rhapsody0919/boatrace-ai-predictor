@@ -95,6 +95,26 @@ function PrizeSection() {
   );
 }
 
+/** 題・日数の帯・会場ページへの導線 */
+function PageHead({ phase }) {
+  return (
+    <header className="gp-head">
+      <span className="gp-badge">SG</span>
+      <h1>
+        ボートレース グランプリ{year} 特集（{venueName} {EDITION.longDates}）
+      </h1>
+      <Countdown
+        phase={phase}
+        openLabel={EDITION.shortDates.split("〜")[0]}
+      />
+      <p>年間の獲得賞金の上位18人が出場する、1年の総決算の大会です。</p>
+      <p className="gp-strong">
+        <Link to={`/venue/${venueCode}`}>{venueName}の会場ページ（その日の出走表）→</Link>
+      </p>
+    </header>
+  );
+}
+
 // 賞金1〜6位（トライアル2ndから出る6人）の登録番号。2nd のカードの組の札に使う
 const SECOND_SEEDS = PRIZE_RANKING.racers.slice(0, 6).map((r) => r.toban);
 
@@ -137,20 +157,7 @@ export default function GrandPrixPage() {
             { name: "グランプリ特集", url: "/grandprix" },
           ]}
         />
-        <header className="gp-head">
-          <span className="gp-badge">SG</span>
-          <h1>
-            ボートレース グランプリ{year} 特集（{venueName} {EDITION.longDates}）
-          </h1>
-          <Countdown
-            phase={phase}
-            openLabel={EDITION.shortDates.split("〜")[0]}
-          />
-          <p>年間の獲得賞金の上位18人が出場する、1年の総決算の大会です。</p>
-          <p className="gp-strong">
-            <Link to={`/venue/${venueCode}`}>{venueName}の会場ページ（その日の出走表）→</Link>
-          </p>
-        </header>
+        <PageHead phase={phase} />
         <GrandPrixToday
           today={gpToday.today}
           days={DAYS}
