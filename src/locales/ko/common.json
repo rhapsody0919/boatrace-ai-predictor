@@ -180,7 +180,7 @@
     "leadPlain": "{{venue}}의 1코스 1착률은 {{rate}}%<nw>({{rank}})</nw>. 전국 {{national}}%와의 차이는 우연으로도 나올 수 있는 정도.",
     "rank": "{{total}}곳 중 {{rank}}위",
     "rankTied": "{{total}}곳 중 공동 {{rank}}위",
-    "nearTitle": "같은 수면({{water}}·간만차 {{tidal}})에서 1코스 1착률이 비슷한 경정장",
+    "nearTitle": "수질과 간만차가 같은 경정장({{water}}·간만차 {{tidal}}) 중 1코스 1착률이 비슷한 곳",
     "nearRate": "1코스 {{rate}}%",
     "articleWind": "{{venue}}의 수면과 바람 기사 읽기 →",
     "articleGuide": "{{venue}} 경정장 가이드 기사 읽기 →",
