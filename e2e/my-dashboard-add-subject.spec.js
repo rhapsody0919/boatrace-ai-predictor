@@ -41,3 +41,10 @@ test("☆0 は☆の付け方の案内とリンク", async ({ page }) => {
   await expect(dialog(page).locator(".my-add-sheet__hint")).toContainText("☆を付けると");
   await expect(dialog(page).getByRole("link", { name: "選手を探す" })).toHaveAttribute("href", "/racers");
 });
+
+test("選手名を取れないときも☆の一覧は「登録番号 N」で誰かを示す", async ({ page }) => {
+  await page.route("**/rest/v1/racer_profiles*", (route) => route.fulfill({ status: 500, body: "{}" }));
+  await open(page, { racers: [4320], venues: [] });
+  await dialog(page).getByRole("button", { name: /選手の進入コース別成績/ }).click();
+  await expect(dialog(page).getByRole("button", { name: /登録番号 4320/ })).toBeVisible();
+});

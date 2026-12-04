@@ -50,7 +50,9 @@ function SubjectList({ card, items, onAdd, onBack }) {
   const ids = isRacer ? racers : venues;
   const paramOf = (id) => (isRacer ? { racerId: id } : { venueCode: id });
   const has = (id) => items.some((it) => it.card === card && (isRacer ? it.params?.racerId === id : it.params?.venueCode === id));
-  const label = (id) => (isRacer ? `${names?.get(id) ?? ""}（${id}）` : t(`venues.${id}`));
+  // 名前が取れない間・取れなかったときも、/my の部品と同じ「登録番号 N」で誰かを示す（ファン評価 T4c-2 P2）
+  const racerLabel = (id) => (names?.get(id) ? `${names.get(id)}（${id}）` : t("myBoard.racerIdOnly", { racerId: id }));
+  const label = (id) => (isRacer ? racerLabel(id) : t(`venues.${id}`));
   return (
     <section>
       <button type="button" className="my-add-sheet__back" onClick={onBack}>{t("myBoard.add.back")}</button>
