@@ -1,7 +1,7 @@
 import { VISIT_DAYS_KEY, nextVisitDays, favHolder } from "../pure/visitDays.js";
 import { FAVORITES_KEY, parseFavorites } from "../pure/favorites.js";
 import {
-  FIRST_DAY_KEY, RETURN_EFFECT_KEY, firstDayToWrite, startReturnEffect, visitReturnEffect,
+  FIRST_DAY_KEY, RETURN_EFFECT_KEY, firstDayToWrite, parseReturnEffect, startReturnEffect, visitReturnEffect,
 } from "../pure/returnReason.js";
 import { MY_EFFECT_KEY, openMyEffect, addMyEffect, visitMyEffect } from "../pure/myEffect.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
@@ -94,6 +94,7 @@ export const trackPageView = (pathWithSearch) => {
   if (lastPageLocation === null) {
     trackVisitDay();
     trackMyEffect("visit");
+    setReturnArm();
     trackReturnEffect("visit");
   }
   lastPageLocation = pageLocation;
@@ -168,6 +169,18 @@ export const trackReturnEffect = (kind, { arm, now = new Date() } = {}) => {
     trackEvent(next.event?.name, next.event?.params);
   } catch {
     // ストレージが使えない環境では送らない
+  }
+};
+
+// 案内の組（return_arm、ユーザー範囲）を読み込みのたびに付け直す。GA4 の web で後の読み込みのイベントに
+// 残るかに頼らない（my_user と同じ）。効きの記録がある端末（開始のときに同意していた）だけで、窓を閉じた後も付ける
+export const setReturnArm = () => {
+  if (!window.gtag) return;
+  try {
+    const recorded = parseReturnEffect(localStorage.getItem(RETURN_EFFECT_KEY));
+    if (recorded) window.gtag("set", "user_properties", { return_arm: recorded.arm });
+  } catch {
+    // ストレージが使えない環境では付けない
   }
 };
 
