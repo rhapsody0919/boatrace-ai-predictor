@@ -1,4 +1,4 @@
-// 選手の走の行（getRacerScopedRaceStats、R-34 ST考察ほか）の元を get_racer_runs に替えても、古い6表の読みと同じ行になり、違いは決めた所（K に進入の無い艇の進入）だけであることを守る
+// 選手の走の行（getRacerScopedRaceStats、R-34 ST考察ほか）の元を get_racer_runs に替えても、古い6表の読みと同じ行になり、違いは決めた所（K に進入の無い艇の進入・発走前の波高・kb の同着と F の ST の揃え）だけであることを守る
 //   - 同じ元の表から、古い読みの6表と、本体の組み立て関数（buildMainRaceFact・buildMainRunFacts）で作った get_racer_runs の行を作り、
 //     どちらも buildRacerScopedRaceRows に通して比べる
 //   - 場面: ふつう・出遅れで K の進入が無い走・自艇以外の欠場（ST の行なし）・F・1着の無いレース・展示の同タイム
@@ -25,14 +25,14 @@ const SCENES = [
   [5, 6, ALL, ALL.map((b) => st(id(5), b, 0.1 + b / 100)), null, [6.7, 6.75, 6.8, 6.72, 6.9, 6.85]],
 ];
 
-const race = (n) => ({ race_id: id(n), race_date: D, venue_code: 5, race_number: n, race_grade: n === 1 ? "G1" : "一般" });
+const race = (n) => ({ race_id: id(n), race_date: D, venue_code: 5, race_number: n, start_time: "10:00:00", race_grade: n === 1 ? "G1" : "一般" });
 const entriesOf = (n, mine) => ALL.map((b) => ({ race_id: id(n), boat_number: b, racer_id: b === mine ? RACER : 5000 + b, grade: "A1", f_count: b === mine ? 1 : 0 }));
 const resultOf = (n, courses, rank1) => ({
   race_id: id(n), rank1, rank2: rank1 == null ? null : (rank1 % 6) + 1, rank3: null, rank4: null, rank5: null, rank6: null,
   race_status: null, is_cancelled: false, winning_technique: rank1 == null ? null : "逃げ", payout_win: rank1 == null ? null : 150,
   ...Object.fromEntries(courses.map((c, i) => [`actual_course_${i + 1}`, c])),
 });
-const conditionOf = (n) => ({ race_id: id(n), race_stage: "予選", race_title: "テスト杯", wave_height: 3, series_day: 2, is_final_day: false, weather: "晴", wind_speed: 2 });
+const conditionOf = (n) => ({ race_id: id(n), race_stage: "予選", race_title: "テスト杯", wave_height: 3, series_day: 2, is_final_day: false, weather: "晴", wind_speed: 2, weather_observed_at: `${D}T10:05:00+09:00` });
 const exhibitionsOf = (n, times) => times.map((t, i) => ({ race_id: id(n), boat_number: i + 1, exhibition_time: t })).filter((x) => x.exhibition_time != null);
 
 // 古い読み（fetchRacerScopedRaceTables と同じ6表）
@@ -105,4 +105,41 @@ test("ST の行の無い艇（他艇の欠場）は、空の ST の行を作ら�
   assert.ok(!t.startTimingRows.some((r) => r.race_id === id(3) && r.boat_number === 5));
   assert.equal(t.startTimingRows.filter((r) => r.race_id === id(3)).length, 5);
   assert.ok(t.startTimingRows.every((r) => r.boat_number === RUNS.find((x) => x.race_id === r.race_id).boat_number || r.is_late_start === null));
+});
+
+// 古い期間（kb）の走: 同着・F の ST の符号・気象の出所（窓口の本番の読み 2026-12-03 で見つかった差）
+const KB_ID = "2024-06-01-05-07";
+const kbRun = (mine, over = {}) => {
+  // 1着の同着が 1号艇と3号艇。finish_order は艇番の順に詰めてある。4号艇は F（kb の ST は負）
+  const ranks = { 1: 1, 3: 1, 2: 3, 5: 4, 6: 5, 4: null };
+  const boats = ALL.map((b) => ({
+    boat_number: b, racer_id: b === mine ? RACER : 5000 + b, course: b, start_timing: b === 4 ? -0.03 : 0.1 + b / 100,
+    is_flying: b === 4, finish_mark: b === 4 ? "F" : String(ranks[b]), finish_rank: ranks[b], exhibition_time: null,
+  }));
+  return {
+    race_id: KB_ID, race_date: "2024-06-01", boat_number: mine, racer_class: "A1", f_count: null, finish_rank: ranks[mine],
+    is_late_start: false,
+    race: { venue_code: 5, finish_order: [1, 3, 2, 5, 6], dead_heat: true, condition_source: "k_file", wave_height: 5, technique: "逃げ", payout_win: 200, ...over },
+    boats,
+  };
+};
+
+test("kb の1着の同着: 艇番の後ろの艇も勝ちに数える。同着でない艇・同着の無いレースは並びを変えない", () => {
+  assert.deepEqual(tablesFromRacerRuns([kbRun(3)], () => null).resultRows[0].rank1, 3, "3号艇（同着の2艇目）を1着の位置へ");
+  assert.deepEqual(tablesFromRacerRuns([kbRun(1)], () => null).resultRows[0].rank1, 1);
+  const third = tablesFromRacerRuns([kbRun(2)], () => null).resultRows[0];
+  assert.deepEqual([third.rank1, third.rank2, third.rank3], [1, 3, 2], "3着の艇は同着でないので動かさない");
+  const noTie = tablesFromRacerRuns([kbRun(3, { dead_heat: false })], () => null).resultRows[0];
+  assert.equal(noTie.rank1, 1, "dead_heat でなければ finish_order のまま");
+  const rows = buildRacerScopedRaceRows(tablesFromRacerRuns([kbRun(3)], () => null));
+  assert.equal(rows[0].rank1, rows[0].boatNumber, "整形の勝ちの判定（rank1 === 艇番）が通る");
+});
+
+test("kb の F の ST は負で入るので絶対値にそろえる。気象は K・結果の出所だけ波高を持つ", () => {
+  const t = tablesFromRacerRuns([kbRun(4)], () => null);
+  assert.equal(t.startTimingRows.find((r) => r.boat_number === 4).start_timing, 0.03);
+  assert.equal(t.startTimingRows.find((r) => r.boat_number === 1).start_timing, 0.11, "F でない艇は変えない");
+  assert.equal(t.conditionRows[0].wave_height, 5, "k_file は数える");
+  assert.equal(tablesFromRacerRuns([kbRun(4, { condition_source: "race_result" })], () => null).conditionRows[0].wave_height, 5);
+  assert.equal(tablesFromRacerRuns([kbRun(4, { condition_source: "before_race" })], () => null).conditionRows[0].wave_height, null, "発走前の値は条件の軸に数えない（ADR-0113 決定6）");
 });

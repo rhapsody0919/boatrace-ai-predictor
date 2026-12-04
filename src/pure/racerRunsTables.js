@@ -12,18 +12,42 @@
  *   行が無い艇は整形が欠場とみなす（他艇の行はあるのに自艇だけ無い）ので、空の行を作るとその判定が変わる
  * - 他艇の出遅れの印は持たない（整形は自艇の出遅れだけを読む。自艇は走の行の is_late_start）
  * - グレードは呼び手が渡す（gradeOf）。race_facts.race_grade は勝率の点の格で、races.race_grade の写しではない
+ * - 古い期間（kb、〜2025-12-02）を読むための揃え（G2 の照らし、窓口の本番の読み 2026-12-03）:
+ *   - 同着（dead_heat）: finish_order は同着を艇番の順に詰めるので、1着の同着の2艇目が rank2 に入り勝ちに数えられない。
+ *     選手の艇を本人の着（finish_rank）の位置へ入れ替える（同じ着の艇とだけ。同着でなければ並びは変わらない）
+ *   - F の ST: kb は負（-0.01 等）、本体は正で持つ。F の艇は絶対値にそろえる（表の「F.01」）
+ *   - 波高: 条件の軸は時点の違う値を混ぜない（ADR-0113 決定6）。発走前の値（before_race）の行は波高を持たせない
+ *   - 着欄の記号: kb には 転・落・妨・エ・不・沈・失 が無く、その走は記号の無い着外になる（直さない。注記の対象）
  */
+
+// 条件の軸に数える気象の出所（K ファイル・結果ページ）。before_race は数えない
+const CONDITION_SOURCES = new Set(["k_file", "race_result"]);
 
 const rankKeys = [1, 2, 3, 4, 5, 6].map((n) => `rank${n}`);
 
 const courseOf = (run, boatNumber) =>
   (run.boats ?? []).find((b) => b.boat_number === boatNumber)?.course ?? null;
 
+const finishRankOf = (run, boatNumber) =>
+  (run.boats ?? []).find((b) => b.boat_number === boatNumber)?.finish_rank ?? null;
+
+/** 着の並び。同着のレースでは選手の艇を本人の着の位置へ（そこに同じ着の艇がいるときだけ）入れ替える */
+const finishOrderOf = (run) => {
+  const order = [...(run.race?.finish_order ?? [])];
+  const at = order.indexOf(run.boat_number);
+  const want = (run.finish_rank ?? 0) - 1;
+  if (run.race?.dead_heat !== true || at < 0 || want < 0 || want >= order.length || at === want) return order;
+  if (finishRankOf(run, order[want]) !== run.finish_rank) return order;
+  [order[at], order[want]] = [order[want], order[at]];
+  return order;
+};
+
 const resultOf = (run) => {
   const race = run.race ?? {};
+  const order = finishOrderOf(run);
   return {
     race_id: run.race_id,
-    ...Object.fromEntries(rankKeys.map((key, i) => [key, race.finish_order?.[i] ?? null])),
+    ...Object.fromEntries(rankKeys.map((key, i) => [key, order[i] ?? null])),
     race_status: race.race_status ?? null,
     ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [`actual_course_${n}`, courseOf(run, n)])),
     winning_technique: race.technique ?? null,
@@ -34,7 +58,7 @@ const resultOf = (run) => {
 const startTimingOf = (run, boat) => ({
   race_id: run.race_id,
   boat_number: boat.boat_number,
-  start_timing: boat.start_timing,
+  start_timing: boat.is_flying === true && boat.start_timing < 0 ? -boat.start_timing : boat.start_timing,
   is_flying: boat.is_flying,
   is_late_start: boat.boat_number === run.boat_number ? run.is_late_start : null,
   finish_mark: boat.finish_mark,
@@ -78,7 +102,7 @@ export function tablesFromRacerRuns(runs, gradeOf) {
       race_id: run.race_id,
       race_stage: run.race?.stage_raw ?? null,
       race_title: run.race?.race_title ?? null,
-      wave_height: run.race?.wave_height ?? null,
+      wave_height: CONDITION_SOURCES.has(run.race?.condition_source) ? (run.race?.wave_height ?? null) : null,
       series_day: run.race?.series_day ?? null,
       is_final_day: run.race?.is_final_day ?? null,
     })),
