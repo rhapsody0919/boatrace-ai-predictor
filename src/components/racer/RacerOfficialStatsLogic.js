@@ -91,3 +91,6 @@ export function winRateStepsData(rows) {
     return { chartData: [], rateAxis: null };
   return { chartData, rateAxis: winRateAxis(rates) };
 }
+
+/** 選手ページの「進入コース別成績（公式）」の節の印。/my の「詳しく →」がここへ飛ぶ（useHashLanding） */
+export const RACER_COURSE_SECTION_ID = "racer-course-section";
