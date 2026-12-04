@@ -34,7 +34,7 @@ test("☆0 の人も、会場の見本から24会場を選んで足せる", asyn
   await page.locator(".my-dashboard__sample", { hasText: "会場の進入コース別1着率" }).getByRole("button", { name: "会場を選ぶ ›" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.locator(".my-add-sheet__opt--subject")).toHaveCount(24);
-  await expect(dialog.locator(".my-add-sheet__subgroup")).toHaveCount(0);
+  await expect(dialog.getByRole("heading", { name: "ほかの会場" })).toHaveCount(0);
   await dialog.getByRole("button", { name: /住之江/ }).click();
   await expect(page.locator(".my-part__title h2").last()).toHaveText("住之江の進入コース別1着率（直近1年）");
 });
@@ -46,5 +46,5 @@ test("☆の会場がある人は☆の会場が先で、その下の「ほか�
   const rows = dialog.locator(".my-add-sheet__opt--subject");
   await expect(rows).toHaveCount(24);
   await expect(rows.first()).toContainText("住之江");
-  await expect(dialog.locator(".my-add-sheet__subgroup")).toHaveText("ほかの会場");
+  await expect(dialog.getByRole("heading", { name: "ほかの会場" })).toBeVisible();
 });
