@@ -16,7 +16,7 @@ async function toolBoxes(page) {
 
 test("道具の選び方: 20個が横にはみ出さず、狭い幅は札から全画面の一覧を開く", async ({ page }) => {
   await page.goto(PATH, { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".analysis-tab-btn")).toHaveCount(20);
+  await expect(page.locator(".analysis-tab-btn")).toHaveCount(21);
   const width = page.viewportSize().width;
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
