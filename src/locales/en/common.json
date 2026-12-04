@@ -4791,6 +4791,7 @@
       "venue_courseFirstRate": "Win rate by course at {{venue}} (last 12 months)",
       "racer_courseStats": "Results by course (official)"
     },
+    "racerIdOnly": "Racer No. {{racerId}}",
     "pin": {
       "off": "+ Watch",
       "on": "✓ Watching",

@@ -4777,6 +4777,7 @@
       "venue_courseFirstRate": "{{venue}}各進場水道第1名率（近1年）",
       "racer_courseStats": "各進場水道成績（官方）"
     },
+    "racerIdOnly": "登錄號碼 {{racerId}}",
     "pin": {
       "off": "＋關注",
       "on": "✓ 已關注",

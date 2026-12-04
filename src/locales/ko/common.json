@@ -4777,6 +4777,7 @@
       "venue_courseFirstRate": "{{venue}} 진입 코스별 1착률(최근 1년)",
       "racer_courseStats": "진입 코스별 성적(공식)"
     },
+    "racerIdOnly": "등록번호 {{racerId}}",
     "pin": {
       "off": "＋관심",
       "on": "✓ 관심",

@@ -310,7 +310,10 @@ export function MyRacerCourseStatsPart({ params }) {
   const courseBaseline = { status: base.status === "failed" ? "error" : base.status, national: base.data?.national ?? null, reload: base.retry };
   return (
     <>
-      {name && <p className="my-part-zero" translate="no">{name}（{racerId}）</p>}
+      {/* 誰の成績かは名前が取れなくても登録番号で示す（ファン評価 T4b P2: 名前の取得の失敗で主語が消えていた） */}
+      <p className="my-racer-course__who" translate="no">
+        {name ? `${name}（${racerId}）` : t("myBoard.racerIdOnly", { racerId })}
+      </p>
       {summary ? <CourseSection summary={summary} courseBaseline={courseBaseline} /> : <Zero text={t("myBoard.zero.racerCourseStats")} />}
     </>
   );

@@ -13,6 +13,7 @@ test("選手の進入コース別成績が選手ページの節と同じ値で�
   const part = page.locator(".my-part");
   await expect(part.locator(".my-part__more")).toHaveAttribute("href", "/racer/4320");
   await expect(sectionOf(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".my-racer-course__who")).toHaveText(/（4320）$/);
   // 部品の枠の中に節の枠を重ねない
   expect(await sectionOf(page).evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
   const mine = (await sectionOf(page).innerText()).replace(/\s+/g, " ").trim();
@@ -21,4 +22,15 @@ test("選手の進入コース別成績が選手ページの節と同じ値で�
   await expect(sectionOf(page)).toBeVisible({ timeout: 30000 });
   const theirs = (await sectionOf(page).innerText()).replace(/\s+/g, " ").trim();
   expect(mine).toBe(theirs);
+});
+
+test("選手名の行が出て、名前を取れないときも登録番号で誰の成績かを示す", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("boatai:cookie-consent", "rejected");
+    localStorage.setItem("boatai-user:layout:my", JSON.stringify({ version: 1, scene: "my", items: [{ card: "racer.courseStats", params: { racerId: 4320 } }] }));
+  });
+  await page.route("**/rest/v1/racer_profiles*", (route) => route.fulfill({ status: 500, body: "{}" }));
+  await page.goto("/my", { waitUntil: "domcontentloaded" });
+  await expect(sectionOf(page)).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".my-racer-course__who")).toHaveText("登録番号 4320");
 });
