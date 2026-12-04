@@ -59,6 +59,10 @@ function VenueLead({ venueName, isToday, loading }) {
   );
 }
 
+// 「潮と成績」の「今日の潮」に渡す日付と締切の時刻。本日のページだけ（文言が「今日」）
+const tideToday = (isToday, error, date, venueRaces) =>
+  isToday && !error ? { date, startClocks: venueRaces.map((r) => r.startTime) } : null;
+
 export default function VenueRaceListView({
   t,
   localize,
@@ -150,7 +154,7 @@ export default function VenueRaceListView({
           {!loading && (
             <VenueCourseSection
               venueCode={venueCode}
-              today={isToday && !error ? { date, startClocks: venueRaces.map((r) => r.startTime) } : null}
+              today={tideToday(isToday, error, date, venueRaces)}
             />
           )}
           {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
