@@ -3572,7 +3572,8 @@
       "venuegrade": "📊 Venue × Grade",
       "volatility": "🌪️ Upset Index Track Record",
       "weather": "🌬️ Wind & Course 1",
-      "volatilityInCaution": "🌪️ Lane-1 upset caution results"
+      "volatilityInCaution": "🌪️ Lane-1 upset caution results",
+      "allvenues": "🗾 All Venues at a Glance"
     },
     "features": {
       "outcome": {
@@ -3654,6 +3655,10 @@
       "weather": {
         "name": "Wind & Course-1 Wins",
         "description": "How wind direction (tail/head) and strength change the course-1 1st-place rate versus the venue average, from official race results"
+      },
+      "allvenues": {
+        "name": "All Venues at a Glance",
+        "description": "See trifecta outcomes and winning techniques for all 24 venues next to the nationwide row"
       }
     },
     "info": {
@@ -4004,6 +4009,24 @@
             "text": "The pre-race wind may be the previous race's value and can change before the start. Use it as a guide."
           }
         ]
+      },
+      "allvenues": {
+        "title": "About All Venues at a Glance",
+        "dataView": "From race results over the past 90 days, this lists each of the 24 venues' trifecta outcomes (the 1-2-3 rate and the top two other combinations) and the share of winning techniques, next to the nationwide row. Updated daily.",
+        "tips": [
+          {
+            "strong": "Nationwide row",
+            "text": " = the comparison baseline, summing each venue's race count once"
+          },
+          {
+            "strong": "Outlined technique",
+            "text": " = differs from the rest of the country by more than chance would explain (Nige, Makuri and Makuri-zashi only)"
+          },
+          {
+            "strong": "Tap a venue name",
+            "text": " = open that venue in the Outcome Distribution or Winning Technique tab"
+          }
+        ]
       }
     },
     "notice": {
@@ -4029,7 +4052,25 @@
     "groupsLabel": "Analysis type",
     "changeTool": "Switch",
     "pickTool": "Choose data to view",
-    "closeToolList": "Close"
+    "closeToolList": "Close",
+    "allVenues": {
+      "lead": "Trifecta outcomes and winning techniques for all 24 venues on one page. Updated daily",
+      "cond": "Past 90 days · {{n}} venues",
+      "updated": "Updated {{date}}",
+      "venue": "Venue",
+      "national": "Nationwide",
+      "nationalPartial": "{{n}}-venue total (excluding {{names}})",
+      "races": "{{n}} races",
+      "stale": "Stopped at {{date}}",
+      "outcome": {
+        "title": "Trifecta outcomes by venue (boat numbers)",
+        "caption": "The 1-2-3 rate and the top two combinations other than 1-2-3. Tap a venue name to open its Outcome Distribution",
+        "others": "Top two other than 1-2-3",
+        "note": "Only races with 1st–3rd places decided (excludes cancelled and void races, and races where refunds left 1st–3rd incomplete). The order of the top two can swap day to day because counts are small. Grey text means fewer than 30 races"
+      },
+      "sep": ", ",
+      "updating": "Being updated"
+    }
   },
   "flyingBadge": {
     "title": "{{n}} false start(s) this term, as printed on the race card. Resets when the term changes (May 1 / Nov 1)",

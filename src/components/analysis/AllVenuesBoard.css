@@ -1,0 +1,112 @@
+/* 全国・全場の表（AllVenuesBoard.jsx、候補④）。クラスは avb- で始める */
+.avb-lead {
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-3, 12px);
+}
+
+.avb-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .avb-grid {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}
+
+.avb-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 12px;
+  scroll-margin-top: 80px;
+}
+/* 題の下に条件と更新を1行（枠を付けない。押せる札に見せない） */
+.avb-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.avb-title {
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+.avb-chip {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+.avb-chip span {
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-left: 8px;
+}
+.avb-caption,
+.avb-note,
+.avb-disclaimer {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  margin: 6px 0;
+}
+
+.avb-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.avb-table th,
+.avb-table td {
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: center;
+  font-size: var(--font-size-sm);
+}
+/* 縦に長い表なので、列見出しを画面の上に残す（サイトの頭の下） */
+.avb-table thead th {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  position: sticky;
+  top: 70px;
+  background: var(--surface-card);
+  z-index: 1;
+}
+.avb-table .avb-venue {
+  text-align: left;
+  width: 26%;
+  padding-left: 6px;
+}
+.avb-venue a {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+.avb-table small {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+.avb-national th,
+.avb-national td {
+  font-weight: 700;
+  border-bottom: 2px solid var(--border-hairline);
+}
+/* 30件未満は灰の字（偶然でぶれやすい。number-wording.md） */
+.avb-few td {
+  color: var(--text-secondary);
+}
+/* 選んだ会場（?venue_code=）は線と薄い地。金は使わない（design-system.md） */
+.avb-selected {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+@media (max-width: 600px) {
+  /* 出目は数字の列が3つなので、会場の列を広く（注記が3〜4行に折れないように） */
+  .avb-outcome .avb-venue {
+    width: 30%;
+  }
+}
