@@ -11,7 +11,9 @@
  *   --apply                  書く（無ければ数えて件数を出すだけ）
  *   --force                  済んだ日も数え直す（数え方の版を上げたとき）
  *
- * 済んだ日（slit_course_days の会場ごとの races_total が race_facts と一致し、版が今の版）は飛ばす。結果の訂正・届き遅れの日は数え直す。
+ * 済んだ日（slit_course_days の会場ごとの races_total が race_facts と一致し、版が今の版）は飛ばす。会場の欠け・結果の届き遅れ
+ * （races_total が増えた日）・古い版の日は数え直す。レース数が同じで着順・ST だけが訂正された日は見分けられず飛ばすので、
+ * --force で数え直す（直近7日は毎晩の書き手が毎回数え直す。kb の期間は訂正が起きない）。
  * race_facts が0件の日は「facts なし」として最後に一覧を出し、終了コード1で終える（kb の組み立てが先。ADR-0113）。
  * 夜間 JST 01〜05 時は race_facts_main が古い半月を組み立て直すので避ける。案: docs/design/wt-all-venues-board/db-draft.md §3-4
  */
