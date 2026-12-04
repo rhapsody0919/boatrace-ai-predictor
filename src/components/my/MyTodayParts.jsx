@@ -188,9 +188,11 @@ export function MyFavoriteVenuesTodayPart() {
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
   const { favVenues } = buildFavoritesFallback(venuesFromTodayRaces(data), favVenueCodes, nowHHMM);
-  if (favVenues.every((venue) => venue.state === "closed")) return <Zero text={t("myBoard.zero.favoriteVenuesToday")} />;
+  // 全部休みの日も各会場の行（次は M/D〜）は残す。トップが出す情報を /my だけ消さない（取りまとめ 2026-12-04）
+  const allClosed = favVenues.every((venue) => venue.state === "closed");
   return (
     <RowClickContext.Provider value="my.favoriteVenuesToday">
+      {allClosed && <Zero text={t("myBoard.zero.favoriteVenuesToday")} />}
       <FavoriteVenueChips favVenues={favVenues} nextOpenDates={nextOpen.data} />
     </RowClickContext.Provider>
   );
