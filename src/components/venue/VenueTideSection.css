@@ -1,9 +1,22 @@
-/* 会場の特徴のカードの「潮と成績」（VenueTideSection.jsx）。棒は灰で良し悪しの色を付けない。太字は台本の判定の行だけ */
+/* 会場の特徴のカードの「潮と成績」（VenueTideSection.jsx）。棒は灰で良し悪しの色を付けない。太字は台本の判定の行だけ。
+   PC で棒が伸びすぎて名前と値が離れないよう、幅を絞る（ファン評価 12/4） */
+.venue-tide {
+  max-width: 720px;
+}
+
 .venue-tide-metric__title {
   margin: var(--spacing-3) 0 var(--spacing-1);
   font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--text-primary);
+}
+
+.venue-tide-metric__scale {
+  margin-left: var(--spacing-2);
+  font-size: var(--font-size-2xs);
+  font-weight: 400;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .venue-tide-row {
@@ -66,14 +79,21 @@
   color: var(--text-secondary);
 }
 
+.venue-tide-row.is-bold .venue-tide-row__label,
 .venue-tide-row.is-bold .venue-tide-diff {
   font-weight: 700;
   color: var(--text-primary);
 }
 
+/* 太字でない行は率も細く、差は副の色のまま（偶然の幅を超えたかを棒の外でも見分ける、ファン評価 12/4）。
+   薄くする opacity はダークで 4.5:1 を割るので使わない */
+.venue-tide-row:not(.is-bold) .venue-tide-row__value strong {
+  font-weight: 400;
+}
+
 .venue-tide-note {
   margin: var(--spacing-2) 0;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-xs);
   line-height: 1.6;
   color: var(--text-secondary);
 }

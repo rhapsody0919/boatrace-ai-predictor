@@ -74,7 +74,10 @@ function Metric({ metric }) {
   const scale = barScaleMax(metric);
   return (
     <div className="venue-tide-metric" data-testid={`venue-tide-${metric.key}`}>
-      <p className="venue-tide-metric__title">{tt(`metric.${metric.key}`)}</p>
+      <p className="venue-tide-metric__title">
+        {tt(`metric.${metric.key}`)}
+        <small className="venue-tide-metric__scale">{tt("metricScale", { max: scale })}</small>
+      </p>
       <Bar label={tt("all")} sub={tt("allSub")} rate={metric.rate} n={metric.n} base={metric.rate} scale={scale} />
       {metric.rows.map((r) => (
         <Bar key={r.phase} label={tt(r.phase)} rate={r.rate} n={r.n} diff={r.diff} bold={r.bold} base={metric.rate} scale={scale} />
@@ -112,7 +115,12 @@ export default function VenueTideSection({ venueCode }) {
     <div className="venue-tide" data-testid="venue-tide-section">
       <h3 className="venue-characteristics-subtitle">
         {t("venueCharacteristics.tide.title", { from: view.period.from, to: view.period.to })}
-        <TermHintButton termKey="venueTide" values={{ station: station.name }} />
+        {/* 集計期間は「?」の頭（オーナーの決め 12/3）。上の決まり手・コース別の表（直近1年）と期間が違う断りも「?」の中 */}
+        <TermHintButton
+          termKey="venueTide"
+          values={{ station: station.name }}
+          period={t("venueCharacteristics.tide.periodRange", { from: view.period.from, to: view.period.to })}
+        />
       </h3>
       {station.substitute && (
         <p className="venue-tide-note" data-testid="venue-tide-substitute">
