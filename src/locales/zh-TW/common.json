@@ -4791,7 +4791,7 @@
       "title": "收藏的賽場",
       "open": "舉辦中、下一場 {{race}}R {{time}} 截止",
       "finished": "今日比賽已結束",
-      "cancelled": "今日比賽中止・延期",
+      "cancelled": "今日比賽中止、延期",
       "closed": "今日未舉辦",
       "badge": "收藏"
     },
