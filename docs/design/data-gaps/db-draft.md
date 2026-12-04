@@ -1,6 +1,6 @@
 # データの欠け（レーン J）の DB の変更の案
 
-> **未審査の案。適用の根拠にしない。** マイグレーションは窓口が作る（番号は PR を作るときに origin/master の最大＋1）。適用はオーナーの db-apply。設計は [plan.md](./plan.md)。system-architect の設計の審査（2026-11-28）と、この文書の審査（2026-11-30、判定「直してから進める」、P0 なし）の指摘は反映済み。SQL はマイグレーションの PR で改めて審査する。
+> **未審査の案。適用の根拠にしない。** マイグレーションは窓口が作る（番号は PR を作るときに origin/master の最大＋1）。適用はオーナーの db-apply。設計は [plan.md](./plan.md)。system-architect の設計の審査（2026-11-28）と、この文書の審査（2026-11-30、判定「直してから進める」、P0 なし）の指摘は反映済み。§2 の 2026-12-04 の直し（全会場・匿名の SELECT）も system-architect が審査し（判定「直してから進める」、P0・P1 なし）、指摘は反映済み。SQL はマイグレーションの PR で改めて審査する。
 
 ## 0. 変えない物と、変える物
 
@@ -10,7 +10,7 @@
 | J1b 女子戦（レース単位） | race_facts に列 `field_gender` | M1（列と NOT VALID の CHECK）→ M2（VALIDATE） | 節の種別では拾えないレースがある（plan.md §5） |
 | J1b の性別の出所 | 新しい表 `racer_sex` | 214（適用済み 2026-11-29。下の §1.5） | 本番の racer_profiles.sex は全行 NULL（2026-11-28 の Q8）。書くのは手動の `fan-backfill.js sync-profiles --apply` だけで Cron は書かず、引退した選手の行も無い |
 | J1a の語彙の守り（任意） | race_facts に CHECK（wind_sector・tide_phase） | M1・M2 に同梱 | 書き手の語彙を DB でも守る。足さなくても動く |
-| J2 潮位 | 新しい表 `tide_station_daily` | M3（検証の後） | どこにも無い |
+| J2 潮位 | 新しい表 `tide_station_daily`（匿名に読ませる） | M3（オーナーの決定 2026-12-04: 干満のある全ての会場で作る） | どこにも無い |
 | J3 結果のページの気象 | 新しい表 `race_result_weather` | M4（V0・V1・ADR-0101 の追記の後） | race_conditions を上書きすると学習に発走の後の値が入る。kb_archive_extra は main の期間に使えない（CHECK `race_date <= '2025-12-02'`） |
 
 - 進みは `backfill_progress`（212）。日の単位でない取得は `unit_id='YYYY-MM-DD|<id>'`（212:202 の CHECK が先頭10文字と target_date の一致を求める）
@@ -69,7 +69,40 @@ J1b の性別の出所。案は 214_racer_sex.sql（#3729）として本番に�
 - 埋まらない所: 新人は次の期の fan に載るまで性別が分からない見込み（未検証）。main の新人の居るレースは最大で半年余り field_gender が NULL。画面の女子戦は plan.md §3.2 の `series_kind` との OR で補う
 - racer_profiles.sex を埋める `sync-profiles --apply` は回さない（読み手が居ない。racer-profiles の Cron と SEASON_COLUMNS を二重に書く）
 
-## 2. M3 `tide_station_daily`（J2、検証の後）
+## 2. M3 `tide_station_daily`（J2、干満のある全ての会場）
+
+### 2026-12-04 の直し（オーナーの決定と検証の結果を受けて）
+- オーナーの決定（12/4、取りまとめ経由）: 潮位は江戸川だけでなく、干満のある全ての会場で作る。原文「潮位は気にしているファンもいると思うので、全てのデータを用意した方が良いと思った」
+- **画面に出すのは事実の値だけ**: そのレースの締切の時刻の潮位、上げ潮・下げ潮、その日の満潮・干潮の時刻。「潮が効く」の判定や文字は出さない（11/28 の決まり）
+  - 効き目を書いてよいのは検証を通った所だけ（江戸川のまくり、[analysis/tide-auc.md](./analysis/tide-auc.md)）。それも出すかはモックの承認のときに聞く
+- **代用の地点の3会場（鳴門・若松・大村）も画面に値を出す**。画面では「推算の地点: ○○」を添え、効き目の主張はしない
+  - facts の `tide_phase`・`tide_cm` は、この3会場では NULL のまま（system-architect の審査 2026-12-04 の推奨。data-scientist は検証で NULL を推した。画面はこの表を直に読むので、facts を埋めなくてもオーナーの決定を満たせる。選手ページの条件の軸に、効き目の無い会場を混ぜない）
+- **匿名に読ませる**: 前の案は「画面は facts の tide_cm・tide_phase だけを読む」だった
+  - 出走表・直前情報は facts を読まず、facts は get_racer_runs の中でしか読めない
+  - 満潮・干潮の時刻も facts に無い
+  - そこで、この表を匿名に SELECT させる。気象庁の公開の推算で、加工した値。ほかの選手やレースの情報を含まない
+  - 画面は会場と日で、その地点の行を1〜2行（締切が日をまたぐなら翌日も）読む
+  - 締切の時刻の潮位と位相は、facts の書き手と同じ純関数（`src/pure/` に置く。検証の台本の `tideAt` と同じ規則）で計算する。画面の値と facts の値の作り方を1つにする
+  - その純関数の規則を変える PR では `RACE_FACTS_RULE_VERSION` を上げる（上げないと facts が作り直されず、画面と黙ってずれる）。固定の入力と出力を照らす verify を新しいファイルで置く
+  - 関数は値（潮位・位相・満潮と干潮の時刻）だけを返し、効き目の判定を持たない（効き目は江戸川だけが検証を通った。持たせるなら別の関数か定数）
+  - 位相の語彙は rising・falling・high・low（満潮・干潮の前後30分）。30分は検証で使った値で、画面の境としては根拠が無い。画面で high・low をどう見せるか（「満潮前後」と出すか、上げ潮・下げ潮に寄せるか）はモックの問いに入れる
+  - 締切の出所: 画面は races の今の締切を使う。facts は書いた時点の締切の値（締切が後で変わると、ずれうる）
+  - 締切が23時台のときは翌日の0時の値が要る。読みはいつも2日分（d と d+1）を取り、翌日の行が要るのに無ければ NULL を返す（throw も、前の日の値で補うこともしない）。実際の締切の最大は本番で未確認（窓口が `max(deadline_time)` を読み取りで確かめる）
+- **出典**: 画面に「出典：気象庁ホームページ（URL）」と加工した旨（plan.md のまま）。地点の名前は、会場と地点の対応の定数（src/data、出典つき）に持たせる
+- **干満差の無い会場**（12会場）: 行を持たず、取りにも行かない。画面は「干満差なし」と出すか非表示（モックで決める）
+  - 「淡水」と書かない。蒲郡・津は汽水、常滑は海水で、どれも干満差が無い。分け方の正本は `src/data/venueWaterProfiles.js` の `tidal`
+  - 会場と地点の対応の定数の鍵は `tidal:true` の12会場と一致させ、verify で照らす
+- **欠けの表示**: 干満差のある会場で行が無い・読みが失敗したときは、InlineFetchError か欠けの表示にする。「干満差なし」とは分ける（AGENTS.md の落とし穴「失敗をデータなしにしない」）
+- **年1回の取り込み**: 翌年分の推算は、前の年の2月末ごろに公開される（2027年分の最終更新 2026-02-27、2026年分 2025-02-21。HEAD の要求で確かめた。2028年分は 2026-12-04 時点で 404）
+  - **Cron は今年と翌年だけ**を取る（ADR-0066:38 の取り直しの設計）。2019〜前年は、同じ関数を呼ぶ `scripts/maintenance/` の CLI で取る（約77ファイル、オーナーが `--apply`）。ADR-0066:35・AGENTS.md の「過去分は CLI」に合わせる（system-architect の推奨）
+  - 404 は「未公開」として正常に扱う。それ以外の 4xx・5xx と書式の違いは error
+  - 地点×年の単位で、行の upsert（1ファイル365行）が済んでから backfill_progress を書く（逆の順だと欠けたまま「済み」になる）。失敗した地点×年は次の日に取り直す
+  - 気象庁は公開の後もファイルを更新しうる。今年と翌年は月に1回 HEAD の Last-Modified を見て、変わっていれば取り直す
+  - 監視: 11月末までに翌年の分が全地点そろっていなければ知らせる（ADR-0066:43 の監視の1系統に乗せる）。無いと 1/1 から画面が黙って欠ける
+  - 年末: 12/31 の締切は翌年 1/1 の行を読む。翌年の分は2月末に公開されるので間に合う
+- **審査**: system-architect（2026-12-04、判定「直してから進める」、P0・P1 なし）の指摘はこの節に反映した
+- **順序**: リンク先の analysis/ の読み物は、検証の PR #4241・#4242 で入る
+
 
 - 1地点×1日を1行。気象庁の潮位表のファイルの1行（1日1地点）と1対1
 - 毎時の行（past-data-backfill db-draft §4 の `venue_tide_hourly`）を取らない理由: 行が24倍（11地点×24時×365日×9年 ≒ 約87万行 対 約3.6万行）。書き手が半月の窓で読むのは 11地点×16日 ≒ 176行で、1000行の上限に掛からない。毎時で SQL から直に引く読み手は今は無い
@@ -95,18 +128,25 @@ CREATE TABLE IF NOT EXISTS public.tide_station_daily (
   CHECK (cardinality(high_times) <= 4 AND cardinality(low_times) <= 4)
 );
 COMMENT ON TABLE public.tide_station_daily IS
-  '気象庁の潮位表（推算・天文潮）の1地点1日1行（docs/design/data-gaps）。hourly_cm は 0〜23時（JST）の毎時の潮位（cm、地点ごとの潮位表基準面。地点の間で比べない）。満潮・干潮は時刻順、予測されない回（9999/999）は詰める。会場と地点の対応は src/data の定数。facts の書き手だけが読む。出典: 気象庁ホームページ';
+  '気象庁の潮位表（推算・天文潮）の1地点1日1行（docs/design/data-gaps）。hourly_cm は 0〜23時（JST）の毎時の潮位（cm、地点ごとの潮位表基準面。地点の間で比べない）。満潮・干潮は時刻順、予測されない回（9999/999）は詰める。会場と地点の対応は src/data の定数。facts の書き手と、出走表・直前情報の画面（匿名の SELECT）が読む。出典: 気象庁ホームページ';
 ALTER TABLE public.tide_station_daily ENABLE ROW LEVEL SECURITY;
+-- 画面が読む（2026-12-04 の直し）。公開の推算の加工値で、ほかの情報を含まない。facts_coverage（212）と同じ書き方
+DROP POLICY IF EXISTS tide_station_daily_read ON public.tide_station_daily;
+CREATE POLICY tide_station_daily_read ON public.tide_station_daily FOR SELECT TO anon, authenticated USING (true);
 REVOKE ALL ON public.tide_station_daily FROM anon;
 REVOKE ALL ON public.tide_station_daily FROM authenticated;
+GRANT SELECT ON public.tide_station_daily TO anon;
+GRANT SELECT ON public.tide_station_daily TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.tide_station_daily TO service_role;
 ```
 
-- GRANT は書かない（214 と同じ）。public に postgres が作る表は、既定の権限で service_role に全権限・claude_ro に SELECT が付く（schema-snapshot.json の defaultPrivileges）。事後に has_table_privilege で確かめる。なお CREATE TABLE の中の array_ndims・array_position は db-apply の許可の外なので、M3 は GRANT が無くても heavy（承認の経路）のまま（dbApplyNameParts.js:43-55）
-- 事前（読み取り）: `SELECT to_regclass('public.tide_station_daily');` が NULL（IF NOT EXISTS は表が既にあると黙って何もしない）
-- 事後（読み取り）: `SELECT contype, count(*) FROM pg_constraint WHERE conrelid='public.tide_station_daily'::regclass GROUP BY 1;` で PK 1・CHECK 5。`relrowsecurity` が true、`has_table_privilege('anon', …, 'select')` が false、service_role の insert・claude_ro の select が true
+- GRANT は facts_coverage（212）と同じく明示する（2026-12-04 の直し。前の案は「書かない」）。claude_ro の SELECT は既定の権限（schema-snapshot.json の defaultPrivileges）。事後に has_table_privilege で確かめる。なお CREATE TABLE の中の array_ndims・array_position は db-apply の許可の外なので、M3 は GRANT が無くても heavy（承認の経路）のまま（dbApplyNameParts.js:43-55）
+- 事前（読み取り）: `SELECT to_regclass('public.tide_station_daily');` が NULL（IF NOT EXISTS は表が既にあると黙って何もしない）。あわせて `SELECT max(deadline_time) FROM public.race_facts;`（締切の最大。23時台があるか）
+- 事後（読み取り）: `SELECT contype, count(*) FROM pg_constraint WHERE conrelid='public.tide_station_daily'::regclass GROUP BY 1;` で PK 1・CHECK 5。`relrowsecurity` が true、`has_table_privilege('anon', …, 'select')` が **true**（2026-12-04 の直し）、anon の insert が false、service_role の insert・claude_ro の select が true。policy は1行（tide_station_daily_read）
 - 容量（推定、実測なし）: 1行 約290B＋PK 約30B（配列5本の分。最初の案の150B は小さすぎた）で 11地点×365日×9年 ≒ 約3.6万行・約12MB、1年あたり約1.3MB
 - time[] は PostgREST が "HH:MM:SS" で返すので、書き手も同じ形で送る（違う形だと `unchangedRows.js` が毎回「変わった」と見て書き直す）
-- 匿名の権限なし。画面は facts の `tide_cm`・`tide_phase` だけを読む（ADR-0113 の読み方のまま）
+- 匿名は SELECT だけ（2026-12-04 の直し）。選手ページの集計は今までどおり facts の `tide_cm`・`tide_phase`（ADR-0113）。出走表・直前情報はこの表を直に読む
+- 匿名の読みの量: 1ページで1〜2行（約300B）。Egress は小さい見込み（未実測）
 - 戻し: `BEGIN; SET LOCAL lock_timeout='10s'; DROP TABLE IF EXISTS public.tide_station_daily; COMMIT;`（書き手と Cron を先に止める。取り直しは気象庁の99ファイル）
 
 ## 3. M4 `race_result_weather`（J3、V0・V1・ADR-0101 の追記の後）
@@ -162,7 +202,7 @@ REVOKE ALL ON public.race_result_weather FROM authenticated;
 
 | ジョブ | 起動 | 1起動の量 | 書く先 | 止め方 |
 |---|---|---|---|---|
-| `tide_table`（J2） | 毎日（fan_period と同じ形、registry.js:323。06:00・06:30 の2行）。cron は UTC で書き JST を注釈。取っていない「地点×年」（2019〜翌年）が無ければ0リクエスト。翌年の分が未公開の間は1日1地点だけ確かめ、backfill_progress に未公開として残す（no_file は「遡れる最古の日より前」の意味なので使わない、212:209。語は書き手の PR で決める） | 最大11ファイル（約50KB/ファイル）＋4,015行。120秒に収まる見込み（気象庁の応答は未検証） | tide_station_daily（`upsertChangedRows` を chunkColumn=tide_date で、90日×11地点≒990行以下の chunkSize。fullPageRows・failOnFetchError を付ける。既定の race_id×100 では1000行の上限に掛かる、unchangedRows.js:395、db-operations.md:22） | 書式の違い（桁・地点記号）は構造の変更とみなし何も書かない（error）。365・366行でなければ error |
+| `tide_table`（J2） | 毎日（fan_period と同じ形、registry.js:323。06:00・06:30 の2行）。cron は UTC で書き JST を注釈。取っていない「地点×年」（**今年と翌年だけ**。2019〜前年は CLI、§2 の 2026-12-04 の直し）が無ければ0リクエスト。翌年の分が未公開の間は1日1地点だけ確かめ、backfill_progress に未公開として残す（no_file は「遡れる最古の日より前」の意味なので使わない、212:209。語は書き手の PR で決める） | 最大11ファイル（約50KB/ファイル）＋4,015行。120秒に収まる見込み（気象庁の応答は未検証） | tide_station_daily（`upsertChangedRows` を chunkColumn=tide_date で、90日×11地点≒990行以下の chunkSize。fullPageRows・failOnFetchError を付ける。既定の race_id×100 では1000行の上限に掛かる、unchangedRows.js:395、db-operations.md:22） | 書式の違い（桁・地点記号）は構造の変更とみなし何も書かない（error）。365・366行でなければ error |
 | fan_period に1段（J1b） | 今の fan_period（毎日、取り込み済みの期は0リクエスト） | 1つの fan の全選手（約1650行。変わらない行は書かない） | racer_sex（racer_period_stats より先） | 書けなければ throw（その期の stats も書かない） |
 | raceresult の過去分（J3） | JST 01:00〜06:00。past-data-backfill §4 の段2 のジョブ。起動の間隔は書き手の PR で決める（5分ごとなら1晩約1,200件、main の前半は約34夜・kb の1年分は約46夜、推定） | 20レース前後（目安）。1起動 20×（2.2秒の間隔＋応答）≒90秒で300秒に収まる見込み（応答は未検証） | race_result_weather | ADR-0101 に J3 の前に追記する（ブレーカーのキーを分けるか・1晩の上限）。それまで live にしない |
 
@@ -170,7 +210,7 @@ REVOKE ALL ON public.race_result_weather FROM authenticated;
 - facts は書き手が毎回全部の出所を読んで作り直す。潮位・水温が入ったら race の版（`RACE_FACTS_RULE_VERSION`）だけ上げる（plan.md §3.1。run の版は上げない）
 - vercel.json の crons は J2 の2行と J3 の1行以上で、82行 → 85行以上。上限は1プロジェクト100（ADR-0066:24）
 - **ADR の追記が先に要る**:
-  - J2: ADR-0066:35 は「過去分は Cron でなく CLI」。J2 は Cron で 2019 年から取るので、ADR-0066 に追記するか、同じ関数を CLI からも呼べるようにする
+  - J2: ADR-0066:35 は「過去分は Cron でなく CLI」。**解決（2026-12-04）**: Cron は今年と翌年だけ、2019〜前年は同じ関数を呼ぶ CLI。ADR の追記は要らない
   - J3: ADR-0113 決定2 は facts の書き手の出所を列挙し、race_result_weather は無い（kb_archive_extra の raceresult の行と役目が重なる）。M4 の前に ADR-0113 に追記する。ADR-0101（止め方）と ADR-0067（取得の増加のオーナーの承認）も J3 の前提
   - #3742（特別な節の補正で種別も直す。QC シリーズは g3、レディース CC は g2、唐津のバトルトーナメントは節のまま）が ADR-0104 決定4 に無い。追記する。series_kind に語彙の CHECK を足すときは g2・g3 を含める
 
@@ -180,9 +220,10 @@ REVOKE ALL ON public.race_result_weather FROM authenticated;
 - 適用（J1b）: 214・書き手・過去分の CLI は済み（2026-11-29）→ §1 の事前の SELECT → M1 → convalidated が false → M2 → true → field_gender の書き手の PR（版 4、verify の部品に M1）→ 定時の配備 → facts の作り直し（kb は CLI、main は毎晩の起動で約3夜、推定）
 - 適用: マイグレーション（窓口）→ db-apply（オーナー）→ 定時の配備 → 書き手・Cron の PR → vercel.json の crons の行（人）→ mode を live（オーナー）→ facts の作り直し（kb は CLI、main は毎晩の起動）
 - 事後:
-  - `relrowsecurity` が true、anon の SELECT が false、claude_ro が新しい表を SELECT できる（166 の既定の権限）
+  - tide_station_daily（M3）: `relrowsecurity` が true、anon の SELECT が **true**・INSERT が false、policy が1行。claude_ro が SELECT できる（166 の既定の権限）。has_table_privilege は GRANT しか見ず、claude_ro は BYPASSRLS なので、行を入れた後に anon のキーの REST（`/rest/v1/tide_station_daily?select=tide_date&limit=1`）で1行返ることを見る
+  - race_result_weather（M4）: `relrowsecurity` が true、anon の SELECT が false
   - 地点ごとの行の数が年の日数と一致
-  - facts の干満差のある会場で `tide_phase` が埋まり、干満差の無い12会場で 'none'。鳴門・若松・大村は検証（plan.md §3.3）で通らなければ NULL のまま
+  - facts の干満差のある会場で `tide_phase` が埋まり、干満差の無い12会場で 'none'。鳴門・若松・大村は facts では NULL のまま（2026-12-04 の審査。画面は表を直に読んで値を出す）
   - Q6 で版ごとの行の数が作り直しの進みと合う
 
 ## 7. 費用の見積り（system-architect 2026-11-30。本番での実測なし、行の大きさは型からの計算）
