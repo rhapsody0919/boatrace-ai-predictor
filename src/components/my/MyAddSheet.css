@@ -141,10 +141,11 @@
   cursor: pointer;
 }
 
-/* 会場の選びは3列の格子（24会場が1画面に収まる）。名前の下に「足す」「✓ 入っている」 */
+/* 会場の選びは格子（375px の板で3列、24会場が1画面に収まる）。列の数は幅で決める（verify-code-pitfalls）。
+   名前の下に「足す」「✓ 入っている」 */
 .my-add-sheet__venue-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 6px;
   margin-bottom: 8px;
 }
