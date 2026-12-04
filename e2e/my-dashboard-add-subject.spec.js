@@ -22,7 +22,7 @@ test("☆の会場から選んで足すと「◯◯の進入コース別1着率�
   await dialog(page).getByRole("button", { name: /会場の進入コース別1着率/ }).click();
   await dialog(page).getByRole("button", { name: /住之江/ }).click();
   await expect(dialog(page)).toHaveCount(0);
-  await expect(page.locator(".my-part__title h2").last()).toHaveText("住之江の進入コース別1着率");
+  await expect(page.locator(".my-part__title h2").last()).toHaveText("住之江の進入コース別1着率（直近1年）");
   await page.locator(".my-dashboard__add").click();
   await dialog(page).getByRole("button", { name: /会場の進入コース別1着率/ }).click();
   await expect(dialog(page).getByRole("button", { name: /住之江/ })).toBeDisabled();
@@ -32,7 +32,7 @@ test("☆の選手から選んで足すと選手の部品が出る", async ({ pa
   await open(page, { racers: [4320], venues: [] });
   await dialog(page).getByRole("button", { name: /選手の進入コース別成績/ }).click();
   await dialog(page).getByRole("button", { name: /4320/ }).click();
-  await expect(page.locator(".my-part__more").last()).toHaveAttribute("href", "/racer/4320");
+  await expect(page.locator(".my-part__more").last()).toHaveAttribute("href", "/racer/4320#racer-course-section");
 });
 
 test("☆0 は☆の付け方の案内とリンク", async ({ page }) => {
