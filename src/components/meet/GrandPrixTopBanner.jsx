@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { EDITION, PRIZE_RANKING } from "../../data/grandPrixFeature.js";
 import { grandPrixPhase } from "../../pure/grandPrixPhase.js";
-import { grandPrixTodayLine, grandPrixTodayOf } from "../../pure/grandPrixToday.js";
+import { dayLabelOf, grandPrixBannerDayOf, grandPrixTodayLine, grandPrixVenueLine } from "../../pure/grandPrixToday.js";
 import { isRaceCancelled } from "../../utils/raceCancellation.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import "../race/SgNowBanner.css";
@@ -15,7 +15,8 @@ import "../race/SgNowBanner.css";
  */
 const WRAP = { display: "flex", flexDirection: "column", margin: "0 0 1rem" };
 const PRIZE_NAMES = PRIZE_RANKING.racers.map((r) => r.name);
-const todayOf = (venuesData) => grandPrixTodayOf(venuesData, EDITION.venueCode, PRIZE_NAMES, isRaceCancelled);
+const todayOf = (venuesData) =>
+  grandPrixBannerDayOf(venuesData, EDITION.venueCode, PRIZE_NAMES, isRaceCancelled, getTodayJST(), EDITION);
 
 // i18n-allow-start: ja のときだけ出す導線（遷移先が ja専用ページ）
 function Banner({ label, title, day, sub, cta }) {
@@ -39,28 +40,29 @@ function Banner({ label, title, day, sub, cta }) {
 /** @param {{venuesData?: object[]}} props - トップの今日のレース（getRaces().data）。無ければ日目と副題を出さない */
 export default function GrandPrixTopBanner({ venuesData }) {
   const p = grandPrixPhase(getTodayJST(), EDITION);
-  if (p.phase === "after") return null;
+  // 暦の上で終わった後も、順延で番組がまだグランプリなら出す（優勝戦が 12/21 以降にずれた日）
+  const today = p.phase === "before" ? null : todayOf(venuesData);
+  if (p.phase === "after" && !today) return null;
   if (p.phase === "before") {
     return <Banner label="グランプリ特集" title={`グランプリ特集（${EDITION.venueName}）`} day={`開幕まで${p.days}日`} cta="特集を見る →" />;
   }
-  const today = todayOf(venuesData);
   return (
     <Banner
       label="グランプリ特集"
       title={`グランプリ開催中（${EDITION.venueName}）`}
-      day={today ? `${today.day}日目` : null}
+      day={today ? dayLabelOf(today.day) : null}
       sub={today ? grandPrixTodayLine(today) : null}
       cta="特集を見る →"
     />
   );
 }
 
-/** 大村の会場ページの帯。番組がグランプリの日（seriesDay 1〜6）のときだけ出す */
+/** 大村の会場ページの帯。番組がグランプリの日（SG・開催の窓の中・seriesDay 1〜6）のときだけ出す */
 export function GrandPrixVenueBanner({ venueCode, races }) {
   const { i18n } = useTranslation();
   if (i18n.language !== "ja" || Number(venueCode) !== EDITION.venueCode) return null;
   const today = todayOf([{ placeCd: venueCode, races }]);
   if (!today) return null;
-  return <Banner label="グランプリ特集" title="今日はグランプリ" day={`${today.day}日目`} sub={grandPrixTodayLine(today)} cta="特集 →" />;
+  return <Banner label="グランプリ特集" title="今日はグランプリ" day={dayLabelOf(today.day)} sub={grandPrixVenueLine(today)} cta="特集 →" />;
 }
 // i18n-allow-end
