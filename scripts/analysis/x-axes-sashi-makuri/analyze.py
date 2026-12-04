@@ -40,6 +40,12 @@ R["inner_dent"] = R.inner_dent.fillna(False).astype(bool)
 R["dent_n"] = R.inner_dent.astype(float)
 R["dent_mk"] = (R.inner_dent & (R.win_mk == 1)).astype(float)
 R["one"] = 1.0
+# ③-D2（票の直しによる追加の軸）: 自分が2コースで凹んだか（d2）。分母は ST のそろった race_ok の走
+d2race = (cent[2] - np.maximum(cent[1], cent[3]) >= 5).rename("self_d2")
+R = R.merge(d2race, left_on="race_key", right_index=True, how="left")
+R["ok_n"] = R.race_ok.astype(float)
+R["d2_n"] = ((R.course == 2) & R.self_d2.fillna(False).astype(bool) & R.race_ok).astype(float)
+R["st_ok"] = np.where(R.race_ok, R.st.fillna(0), 0.0)
 
 
 def past(df, keys, cols, window=None):
@@ -59,7 +65,7 @@ def past(df, keys, cols, window=None):
     return out
 
 
-COLS = ["one", "win", "win_sashi", "win_mk", "dent_n", "dent_mk"]
+COLS = ["one", "win", "win_sashi", "win_mk", "dent_n", "dent_mk", "ok_n", "d2_n", "st_ok"]
 for win, wd in [("all", None), ("365d", 365)]:
     p = past(R, ["racer_id", "course"], COLS, wd)
     for c in COLS: R[f"{win}_{c}"] = p[c]
@@ -73,6 +79,13 @@ R["c1_nwr"] = byc["nwr"].reindex(c1).values
 R["c1_cls"] = byc["cls"].reindex(c1).values
 R["in_nwr"] = byc["nwr"].reindex(inner).values
 R["in_cls"] = byc["cls"].reindex(inner).values
+R["c1_motor"] = byc["motor2"].reindex(c1).values
+R["c3_nwr"] = byc["nwr"].reindex(list(zip(R.race_key, [3] * len(R)))).values
+R["ven_c1rate"] = (byc["ven_win"] / byc["ven_one"].clip(lower=1)).reindex(c1).values
+R["c1_boat"] = byc["boat"].reindex(c1).values
+wc = R[R["rank"] == 1].groupby("race_key").course.min()
+R["y_c1win"] = (R.race_key.map(wc) == 1).astype(float)
+R["y_outwin"] = (R.race_key.map(wc) >= 3).astype(float)
 
 
 def logit_fit(X, y, l2=1e-4, it=30):
@@ -139,9 +152,9 @@ def compare(D, base, add, yname, zline, boot=True):
             "pass_b": bool(np.percentile(boots, 2.5) > 0 and z >= zline and a1 - a0 >= 0.001)}
 
 
-def strat_diff(D, rate, yname, zline, keys=("cls", "band")):
+def strat_diff(D, rate, yname, zline, keys=("cls", "band"), band_col="nwr"):
     T = D[(D.d >= TEST_FROM) & D[rate].notna()].copy()
-    T["band"] = np.floor(T.nwr.astype(float) * 2)
+    T["band"] = np.floor(T[band_col].astype(float) * 2)
     q = T[rate].quantile([1 / 3, 2 / 3]).values
     T["tert"] = np.where(T[rate] <= q[0], "low", np.where(T[rate] > q[1], "high", "mid"))
     num = var = wsum = 0.0
@@ -184,7 +197,9 @@ def add_rate(D, win, k, n, vk, vn, nmin=10):
     return np.where(ok, kk / nn.clip(lower=1), exp), (~ok).astype(float), np.where(ok, kk / nn.clip(lower=1), np.nan)
 
 
-out = {"prereg": "docs/design/course-grid-six-boats/analysis/x-axes-prereg.md",
+PARTS = os.environ.get("XA_PARTS", "q3,q1,d2").split(",")
+out = json.load(open(OUT)) if os.environ.get("XA_MERGE") == "1" and os.path.exists(OUT) else {}
+out |= {"prereg": "docs/design/course-grid-six-boats/analysis/x-axes-prereg.md",
        "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
        "data": {"source": "公式 K・B ファイルの写し（~/boatrace-archive-backup/kb-archive/parsed）", "date_min": str(R.d.min().date()), "date_max": str(R.d.max().date()),
                 "train": f"2020-02-01..{(TEST_FROM - pd.Timedelta(days=1)).date()}", "test": f"{TEST_FROM.date()}..{R.d.max().date()}",
@@ -194,8 +209,8 @@ P = R[R.race_ok & R.nwr.notna() & R.c1_nwr.notna() & R.motor2.notna()].copy()
 P["ven_rate"] = P.ven_win / P.ven_one.clip(lower=1)
 
 # ③
-Q3 = P[P.course == 2].copy(); res3 = {"population": "2コースの艇（race_ok）", "n": int(len(Q3)), "z_line": 2.73, "axes": {}}
-for axis, kc in [("S2_sashi", "win_sashi"), ("M2_makuri", "win_mk")]:
+Q3 = P[P.course == 2].copy() if "q3" in PARTS else P.iloc[:0].copy(); res3 = {"population": "2コースの艇（race_ok）", "n": int(len(Q3)), "z_line": 2.73, "axes": {}}
+for axis, kc in ([("S2_sashi", "win_sashi"), ("M2_makuri", "win_mk")] if "q3" in PARTS else []):
     res3["axes"][axis] = {"reliability_365d": reliability(Q3, "one", kc)}
     for win in ["all", "365d"]:
         Q3["sub_rate"], Q3["sub_miss"], _ = add_rate(Q3, win, "win", "one", "win", "one")
@@ -211,12 +226,12 @@ for axis, kc in [("S2_sashi", "win_sashi"), ("M2_makuri", "win_mk")]:
         r["sensitivity_nmin30"] = compare(Q3, base, ["x_rate10", "x_miss"], "win", 2.73, boot=False)
         r["pass"] = bool(res3["axes"][axis]["reliability_365d"]["pass_a"] and r["win"]["compare"]["pass_b"] and r["win"]["strat"]["pass_c"])
         res3["axes"][axis][win] = r
-out["q3_course2"] = res3
+if "q3" in PARTS: out["q3_course2"] = res3
 
 # ①
-Q1 = P[P.course.isin([2, 3, 4]) & P.in_nwr.notna()].copy(); res1 = {"population": "2〜4コースの艇（race_ok、凹んだレースだけに絞らない）", "n": int(len(Q1)), "z_line": 2.50, "axes": {}}
-Q1["dent_share_all"] = Q1.inner_dent.mean()
-for axis, kc, nc in [("K1_makuri", "win_mk", "one"), ("K2_makuri_when_inner_dent", "dent_mk", "dent_n")]:
+Q1 = P[P.course.isin([2, 3, 4]) & P.in_nwr.notna()].copy() if "q1" in PARTS else P.iloc[:0].copy(); res1 = {"population": "2〜4コースの艇（race_ok、凹んだレースだけに絞らない）", "n": int(len(Q1)), "z_line": 2.50, "axes": {}}
+
+for axis, kc, nc in ([("K1_makuri", "win_mk", "one"), ("K2_makuri_when_inner_dent", "dent_mk", "dent_n")] if "q1" in PARTS else []):
     res1["axes"][axis] = {"reliability_365d": reliability(Q1, nc, kc, nmin=10), "reliability_365d_nmin3": reliability(Q1, nc, kc, nmin=3) if nc != "one" else None}
     for win in ["all", "365d"]:
         Q1["sub_rate"], Q1["sub_miss"], _ = add_rate(Q1, win, "win", "one", "win", "one")
@@ -235,13 +250,62 @@ for axis, kc, nc in [("K1_makuri", "win_mk", "one"), ("K2_makuri_when_inner_dent
             r["d_auc_by_course"][co] = compare(Q1[Q1.course == co], [b for b in base if b != "course_dummy"], ["x_rate10", "x_miss"], "win", 2.50, boot=False)
         r["pass"] = bool(res1["axes"][axis]["reliability_365d"]["pass_a"] and r["win"]["compare"]["pass_b"] and r["win"]["strat"]["pass_c"])
         res1["axes"][axis][win] = r
-res1["inner_dent_share"] = {int(c): round(float(Q1[Q1.course == c].inner_dent.mean()), 4) for c in (2, 3, 4)}
-out["q1_dent_outer"] = res1
+if "q1" in PARTS: res1["inner_dent_share"] = {int(c): round(float(Q1[Q1.course == c].inner_dent.mean()), 4) for c in (2, 3, 4)}
+if "q1" in PARTS: out["q1_dent_outer"] = res1
+
+# ③-D2（票の直しによる追加の軸）と、前付けの事実の1枚
+if "d2" in PARTS:
+    QD = P[(P.course == 2) & P.c1_nwr.notna() & P.c3_nwr.notna() & P.c1_motor.notna()].copy()
+    resd = {"population": "2コースの艇（race_ok）", "n": int(len(QD)), "z_line": 2.50,
+            "reliability_365d": reliability(QD, "ok_n", "d2_n"), "reliability_365d_nmin30": reliability(QD, "ok_n", "d2_n", nmin=30)}
+    for win in ["all", "365d"]:
+        n_ok = QD[f"{win}_ok_n"]
+        QD["sub_st"] = np.where(n_ok >= 10, QD[f"{win}_st_ok"] / n_ok.clip(lower=1), np.nan)
+        QD["sub_miss"] = QD.sub_st.isna().astype(float); QD["sub_st100"] = QD.sub_st.fillna(QD.sub_st.mean()) * 100
+        QD["x_raw"] = np.where(n_ok >= 10, QD[f"{win}_d2_n"] / n_ok.clip(lower=1), np.nan)
+        QD["x_rate10"] = QD.x_raw.fillna(np.nanmean(QD.x_raw)) * 10
+        base = ["c1_cls", "c1_nwr", "c1_motor", "cls", "nwr", "motor2", "c3_nwr", "ven_c1rate", "sub_st100", "sub_miss"]
+        r = {}
+        for y in ["y_c1win", "y_outwin"]:
+            r[y] = {"compare": compare(QD, base, ["x_rate10"], y, 2.50),
+                    "strat": strat_diff(QD, "x_raw", y, 2.50, keys=("c1_cls", "band"), band_col="c1_nwr")}
+        QD["x_raw30"] = np.where(n_ok >= 30, QD[f"{win}_d2_n"] / n_ok.clip(lower=1), np.nan)
+        QD["x_rate10"] = QD.x_raw30.fillna(np.nanmean(QD.x_raw30)) * 10
+        r["sensitivity_nmin30"] = compare(QD, base, ["x_rate10"], "y_c1win", 2.50, boot=False)
+        r["pass"] = bool(resd["reliability_365d"]["pass_a"] and r["y_c1win"]["compare"]["pass_b"] and r["y_c1win"]["strat"]["pass_c"])
+        resd[win] = r
+    out["q3_d2_dent_rate"] = resd
+    # 前付けの事実: 3号艇以上が2コース vs 2号艇が2コース（検証の期間）。1コースの艇の級×勝率0.5刻みの層の中の差
+    F = P[(P.course == 2) & (P.d >= TEST_FROM) & P.c1_nwr.notna()].copy()
+    F["maeduke"] = (F.boat >= 3).astype(float)
+    F["x_raw"] = F.maeduke
+    fact = {"n_maeduke": int(F.maeduke.sum()), "n_normal": int((F.boat == 2).sum()), "period": f"{TEST_FROM.date()}..{R.d.max().date()}"}
+    F2 = F[F.boat >= 2]
+    for y in ["y_c1win", "y_outwin"]:
+        T = F2.copy(); T["band"] = np.floor(T.c1_nwr.astype(float) * 2)
+        num = var = wsum = 0.0
+        for _, g in T.groupby(["c1_cls", "band"]):
+            h, l = g[g.maeduke == 1][y], g[g.maeduke == 0][y]
+            if len(h) < 10 or len(l) < 10: continue
+            w = len(h) * len(l) / (len(h) + len(l)); num += w * (h.mean() - l.mean()); wsum += w
+            var += w ** 2 * (h.mean() * (1 - h.mean()) / len(h) + l.mean() * (1 - l.mean()) / len(l))
+        d = num / wsum; se = np.sqrt(var) / wsum
+        fact[y] = {"raw_maeduke": round(float(F2[F2.maeduke == 1][y].mean()), 4), "raw_normal": round(float(F2[F2.maeduke == 0][y].mean()), 4),
+                   "adjusted_diff": round(float(d), 4), "ci95": [round(float(d - 1.96 * se), 4), round(float(d + 1.96 * se), 4)]}
+    out["fact_maeduke_course2"] = fact
 
 json.dump(out, open(OUT, "w"), ensure_ascii=False, indent=1)
-for q in ["q3_course2", "q1_dent_outer"]:
+for q in [k for k in ["q3_course2", "q1_dent_outer"] if k in out and k.split("_")[0] in PARTS]:
     for a, x in out[q]["axes"].items():
         rel = {k: (v or {}).get("rel_at_median") for k, v in x["reliability_365d"].items() if k != "pass_a"}
         for win in ["all", "365d"]:
             c = x[win]["win"]["compare"]; s = x[win]["win"]["strat"]
             print(q, a, win, "rel", rel, "dAUC", c["d_auc"], c["d_auc_ci95"], "z", c["d_auc_z"], "seam", c["d_auc_by_seam"], "strat", s["adjusted_high_minus_low"], "z", s["z"], "PASS" if x[win]["pass"] else "-")
+if "d2" in PARTS:
+    x = out["q3_d2_dent_rate"]
+    print("D2 rel", {k: (v or {}).get("rel_at_median") for k, v in x["reliability_365d"].items() if k != "pass_a"})
+    for win in ["all", "365d"]:
+        for y in ["y_c1win", "y_outwin"]:
+            c = x[win][y]["compare"]; st_ = x[win][y]["strat"]
+            print("D2", win, y, "dAUC", c["d_auc"], c["d_auc_ci95"], "z", c["d_auc_z"], "strat", st_["adjusted_high_minus_low"], "z", st_["z"], "PASS" if x[win]["pass"] else "-")
+    print("前付け", out["fact_maeduke_course2"])
