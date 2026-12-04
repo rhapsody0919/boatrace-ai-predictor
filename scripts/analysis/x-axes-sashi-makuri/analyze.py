@@ -275,23 +275,62 @@ if "d2" in PARTS:
         r["pass"] = bool(resd["reliability_365d"]["pass_a"] and r["y_c1win"]["compare"]["pass_b"] and r["y_c1win"]["strat"]["pass_c"])
         resd[win] = r
     out["q3_d2_dent_rate"] = resd
-    # 前付けの事実: 3号艇以上が2コース vs 2号艇が2コース（検証の期間）。1コースの艇の級×勝率0.5刻みの層の中の差
-    F = P[(P.course == 2) & (P.d >= TEST_FROM) & P.c1_nwr.notna()].copy()
-    F["maeduke"] = (F.boat >= 3).astype(float)
-    F["x_raw"] = F.maeduke
-    fact = {"n_maeduke": int(F.maeduke.sum()), "n_normal": int((F.boat == 2).sum()), "period": f"{TEST_FROM.date()}..{R.d.max().date()}"}
-    F2 = F[F.boat >= 2]
-    for y in ["y_c1win", "y_outwin"]:
-        T = F2.copy(); T["band"] = np.floor(T.c1_nwr.astype(float) * 2)
+    # D2 の層の差の感度（審査 2026-12-04。結果を見た後の追加で、合否には使わない）: 2コースの選手自身の級・勝率・平均 ST もそろえる
+    def strat_keys(T, x, y, keys):
+        """層 keys の中の、x の上位1/3 − 下位1/3 の y の差（件数で重みつき）。band は1コースの艇、band2 は自分の勝率の0.5刻み"""
+        T = T[T[x].notna()].copy(); T["band"] = np.floor(T.c1_nwr.astype(float) * 2); T["band2"] = np.floor(T.nwr.astype(float) * 2)
+        q = T[x].quantile([1 / 3, 2 / 3]).values
+        T["tert"] = np.where(T[x] <= q[0], "low", np.where(T[x] > q[1], "high", "mid"))
         num = var = wsum = 0.0
-        for _, g in T.groupby(["c1_cls", "band"]):
-            h, l = g[g.maeduke == 1][y], g[g.maeduke == 0][y]
+        for _, g in T.groupby(list(keys)):
+            h, l = g[g.tert == "high"][y], g[g.tert == "low"][y]
             if len(h) < 10 or len(l) < 10: continue
             w = len(h) * len(l) / (len(h) + len(l)); num += w * (h.mean() - l.mean()); wsum += w
             var += w ** 2 * (h.mean() * (1 - h.mean()) / len(h) + l.mean() * (1 - l.mean()) / len(l))
         d = num / wsum; se = np.sqrt(var) / wsum
+        return {"d": round(float(d), 4), "z": round(float(d / se), 2)}
+    n_ok = QD["all_ok_n"]
+    QD["x_raw"] = np.where(n_ok >= 10, QD["all_d2_n"] / n_ok.clip(lower=1), np.nan)
+    QD["sub_st"] = np.where(n_ok >= 10, QD["all_st_ok"] / n_ok.clip(lower=1), np.nan)
+    T = QD[QD.d >= TEST_FROM].copy(); T["st_t"] = pd.qcut(T.sub_st, 5, labels=False)
+    resd["sensitivity_strata_all"] = {
+        "corr_with_self_nwr": round(float(T[["x_raw", "nwr"]].corr().iloc[0, 1]), 3),
+        "corr_with_self_avg_st": round(float(T[["x_raw", "sub_st"]].corr().iloc[0, 1]), 3),
+        "mean_by_self_cls": {k: round(float(v), 4) for k, v in T.groupby("cls").x_raw.mean().items()},
+        **{y: {lab: strat_keys(T, "x_raw", y, keys) for lab, keys in [
+            ("c1", ("c1_cls", "band")), ("c1_self_cls", ("c1_cls", "band", "cls")),
+            ("c1_self_cls_nwr", ("c1_cls", "band", "cls", "band2")), ("c1_self_cls_nwr_st5", ("c1_cls", "band", "cls", "band2", "st_t"))]}
+           for y in ["y_c1win", "y_outwin"]},
+    }
+    # 前付けの事実: 3号艇以上が2コース vs 2号艇が2コース（検証の期間）
+    # 主は1コースの艇と2コースの艇（自分）の両方の級×勝率0.5刻みでそろえた差。1コースの艇だけでそろえた値は副（審査 2026-12-04、前付けする選手は強い）
+    F2 = P[(P.course == 2) & (P.d >= TEST_FROM) & P.c1_nwr.notna() & (P.boat >= 2)].copy()
+    F2["maeduke"] = (F2.boat >= 3).astype(float)
+    F2["y_c2win"] = (F2.race_key.map(wc) == 2).astype(float)
+    F2["band"] = np.floor(F2.c1_nwr.astype(float) * 2); F2["band2"] = np.floor(F2.nwr.astype(float) * 2)
+    def fd(T, y, keys):
+        num = var = wsum = 0.0; nh = 0
+        for _, g in T.groupby(list(keys)):
+            h, l = g[g.maeduke == 1][y], g[g.maeduke == 0][y]
+            if len(h) < 10 or len(l) < 10: continue
+            w = len(h) * len(l) / (len(h) + len(l)); num += w * (h.mean() - l.mean()); wsum += w; nh += len(h)
+            var += w ** 2 * (h.mean() * (1 - h.mean()) / len(h) + l.mean() * (1 - l.mean()) / len(l))
+        d = num / wsum; se = np.sqrt(var) / wsum
+        return {"adjusted_diff": round(float(d), 4), "ci95": [round(float(d - 1.96 * se), 4), round(float(d + 1.96 * se), 4)], "n_maeduke_used": int(nh)}
+    C1, BOTH = ("c1_cls", "band"), ("c1_cls", "band", "cls", "band2")
+    fact = {"n_maeduke": int(F2.maeduke.sum()), "n_normal": int((F2.maeduke == 0).sum()), "period": f"{TEST_FROM.date()}..{R.d.max().date()}",
+            "note": "関連で、原因は言えない。race_ok（F・出遅れのレースを外す）。会場は層に入れていない",
+            "self_cls_share": {k: F2[F2.maeduke == m].cls.value_counts(normalize=True).round(3).to_dict() for k, m in [("maeduke", 1), ("normal", 0)]},
+            "self_nwr_mean": {k: round(float(F2[F2.maeduke == m].nwr.mean()), 3) for k, m in [("maeduke", 1), ("normal", 0)]}}
+    for y in ["y_c1win", "y_outwin", "y_c2win"]:
         fact[y] = {"raw_maeduke": round(float(F2[F2.maeduke == 1][y].mean()), 4), "raw_normal": round(float(F2[F2.maeduke == 0][y].mean()), 4),
-                   "adjusted_diff": round(float(d), 4), "ci95": [round(float(d - 1.96 * se), 4), round(float(d + 1.96 * se), 4)]}
+                   "main_c1_and_self": fd(F2, y, BOTH), "sub_c1_only": fd(F2, y, C1), "boat1_in_c1_only": fd(F2[F2.c1_boat == 1], y, BOTH)}
+    # 前付けの常連か（検証の期間より前の前付けの回数 20 以上）
+    R2 = R[(R.course == 2) & R.race_ok]
+    prior = R2[(R2.boat >= 3) & (R2.d < TEST_FROM)].groupby("racer_id").size()
+    F2["heavy"] = F2.racer_id.map(prior).fillna(0) >= 20
+    fact["by_inya_prior20"] = {lab: {"n_maeduke": int(sub.maeduke.sum()), "y_c1win": fd(sub, "y_c1win", BOTH), "y_outwin": fd(sub, "y_outwin", BOTH)}
+                               for lab, sub in [("20回以上", F2[(F2.maeduke == 0) | F2.heavy]), ("20回未満", F2[(F2.maeduke == 0) | ~F2.heavy])]}
     out["fact_maeduke_course2"] = fact
 
 json.dump(out, open(OUT, "w"), ensure_ascii=False, indent=1)
@@ -308,4 +347,5 @@ if "d2" in PARTS:
         for y in ["y_c1win", "y_outwin"]:
             c = x[win][y]["compare"]; st_ = x[win][y]["strat"]
             print("D2", win, y, "dAUC", c["d_auc"], c["d_auc_ci95"], "z", c["d_auc_z"], "strat", st_["adjusted_high_minus_low"], "z", st_["z"], "PASS" if x[win]["pass"] else "-")
-    print("前付け", out["fact_maeduke_course2"])
+    print("D2 感度", out["q3_d2_dent_rate"]["sensitivity_strata_all"])
+    print("前付け", json.dumps(out["fact_maeduke_course2"], ensure_ascii=False))

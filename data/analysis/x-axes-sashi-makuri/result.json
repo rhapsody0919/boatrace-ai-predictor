@@ -1,6 +1,6 @@
 {
  "prereg": "docs/design/course-grid-six-boats/analysis/x-axes-prereg.md",
- "generated_at": "2026-12-04T01:53:45.953942+00:00",
+ "generated_at": "2026-12-04T02:25:07.496583+00:00",
  "data": {
   "source": "公式 K・B ファイルの写し（~/boatrace-archive-backup/kb-archive/parsed）",
   "date_min": "2020-02-01",
@@ -1221,29 +1221,200 @@
     "d_logloss": -1.3e-05
    },
    "pass": false
+  },
+  "sensitivity_strata_all": {
+   "corr_with_self_nwr": -0.479,
+   "corr_with_self_avg_st": 0.78,
+   "mean_by_self_cls": {
+    "A1": 0.0599,
+    "A2": 0.0763,
+    "B1": 0.1114,
+    "B2": 0.1419
+   },
+   "y_c1win": {
+    "c1": {
+     "d": 0.0266,
+     "z": 8.67
+    },
+    "c1_self_cls": {
+     "d": -0.0055,
+     "z": -1.55
+    },
+    "c1_self_cls_nwr": {
+     "d": -0.0124,
+     "z": -3.3
+    },
+    "c1_self_cls_nwr_st5": {
+     "d": -0.0041,
+     "z": -0.62
+    }
+   },
+   "y_outwin": {
+    "c1": {
+     "d": 0.0522,
+     "z": 17.73
+    },
+    "c1_self_cls": {
+     "d": 0.0282,
+     "z": 8.28
+    },
+    "c1_self_cls_nwr": {
+     "d": 0.0199,
+     "z": 5.51
+    },
+    "c1_self_cls_nwr_st5": {
+     "d": -0.0055,
+     "z": -0.87
+    }
+   }
   }
  },
  "fact_maeduke_course2": {
   "n_maeduke": 7165,
   "n_normal": 139864,
   "period": "2024-01-01..2026-09-30",
+  "note": "関連で、原因は言えない。race_ok（F・出遅れのレースを外す）。会場は層に入れていない",
+  "self_cls_share": {
+   "maeduke": {
+    "A1": 0.446,
+    "B1": 0.313,
+    "A2": 0.223,
+    "B2": 0.017
+   },
+   "normal": {
+    "B1": 0.492,
+    "A1": 0.24,
+    "A2": 0.236,
+    "B2": 0.033
+   }
+  },
+  "self_nwr_mean": {
+   "maeduke": 5.9,
+   "normal": 5.339
+  },
   "y_c1win": {
    "raw_maeduke": 0.4194,
    "raw_normal": 0.5622,
-   "adjusted_diff": -0.1271,
-   "ci95": [
-    -0.1384,
-    -0.1158
-   ]
+   "main_c1_and_self": {
+    "adjusted_diff": -0.106,
+    "ci95": [
+     -0.1182,
+     -0.0939
+    ],
+    "n_maeduke_used": 6189
+   },
+   "sub_c1_only": {
+    "adjusted_diff": -0.1271,
+    "ci95": [
+     -0.1384,
+     -0.1158
+    ],
+    "n_maeduke_used": 7113
+   },
+   "boat1_in_c1_only": {
+    "adjusted_diff": -0.1062,
+    "ci95": [
+     -0.1185,
+     -0.0938
+    ],
+    "n_maeduke_used": 5980
+   }
   },
   "y_outwin": {
    "raw_maeduke": 0.4188,
    "raw_normal": 0.3052,
-   "adjusted_diff": 0.1035,
-   "ci95": [
-    0.092,
-    0.1151
-   ]
+   "main_c1_and_self": {
+    "adjusted_diff": 0.129,
+    "ci95": [
+     0.1167,
+     0.1412
+    ],
+    "n_maeduke_used": 6189
+   },
+   "sub_c1_only": {
+    "adjusted_diff": 0.1035,
+    "ci95": [
+     0.092,
+     0.1151
+    ],
+    "n_maeduke_used": 7113
+   },
+   "boat1_in_c1_only": {
+    "adjusted_diff": 0.1294,
+    "ci95": [
+     0.1169,
+     0.1419
+    ],
+    "n_maeduke_used": 5980
+   }
+  },
+  "y_c2win": {
+   "raw_maeduke": 0.1618,
+   "raw_normal": 0.1326,
+   "main_c1_and_self": {
+    "adjusted_diff": -0.023,
+    "ci95": [
+     -0.032,
+     -0.0139
+    ],
+    "n_maeduke_used": 6189
+   },
+   "sub_c1_only": {
+    "adjusted_diff": 0.0236,
+    "ci95": [
+     0.015,
+     0.0321
+    ],
+    "n_maeduke_used": 7113
+   },
+   "boat1_in_c1_only": {
+    "adjusted_diff": -0.0232,
+    "ci95": [
+     -0.0324,
+     -0.014
+    ],
+    "n_maeduke_used": 5980
+   }
+  },
+  "by_inya_prior20": {
+   "20回以上": {
+    "n_maeduke": 4587,
+    "y_c1win": {
+     "adjusted_diff": -0.114,
+     "ci95": [
+      -0.1295,
+      -0.0985
+     ],
+     "n_maeduke_used": 3653
+    },
+    "y_outwin": {
+     "adjusted_diff": 0.1481,
+     "ci95": [
+      0.1323,
+      0.1639
+     ],
+     "n_maeduke_used": 3653
+    }
+   },
+   "20回未満": {
+    "n_maeduke": 2578,
+    "y_c1win": {
+     "adjusted_diff": -0.1047,
+     "ci95": [
+      -0.1274,
+      -0.0819
+     ],
+     "n_maeduke_used": 1691
+    },
+    "y_outwin": {
+     "adjusted_diff": 0.1136,
+     "ci95": [
+      0.0908,
+      0.1364
+     ],
+     "n_maeduke_used": 1691
+    }
+   }
   }
  }
 }
