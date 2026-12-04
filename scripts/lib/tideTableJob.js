@@ -89,7 +89,8 @@ export function progressRowOf({ year, code }, result, nowIso) {
 
 /**
  * 1つの「地点×年」を取り、書く（Cron と過去分の CLI が共有）。throw しない（結果を返す）
- * @param {{ fetch: (url: string) => Promise<Response>, client: object|null, live: boolean, isCurrentYear: boolean, upsert?: typeof upsertChangedRows }} io upsert は試験の差し替え
+ * @param {{ fetch: (url: string) => Promise<Response>, client: object|null, live: boolean, isCurrentYear: boolean, upsert?: typeof upsertChangedRows }} io
+ *   isCurrentYear: 404 を異常（retry）とみなす年（今年と、過去分の CLI の年）。false は翌年で、404 を未公開として扱う。upsert は試験の差し替え
  * @returns {Promise<{ status: string, httpStatus?: number, error?: string, rows?: number, written?: number }>}
  */
 export async function importStationYear(unit, { fetch, client, live, isCurrentYear, upsert = upsertChangedRows }) {
@@ -119,14 +120,14 @@ export async function importStationYear(unit, { fetch, client, live, isCurrentYe
   return { status: "done", httpStatus: res.status, rows: rows.length, written: up.written };
 }
 
-async function readDoneUnits(client, years) {
+export async function readDoneUnits(client, years) {
   const ids = years.flatMap((y) => STATION_CODES.map((c) => unitIdOf(y, c)));
   const { data, error } = await client.from("backfill_progress").select("unit_id,status").eq("source", TIDE_SOURCE).in("unit_id", ids);
   if (error) throw new Error(`backfill_progress の読みに失敗: ${error.message}`);
   return new Set(data.filter((r) => r.status === "done").map((r) => r.unit_id));
 }
 
-async function writeProgress(client, row) {
+export async function writeProgress(client, row) {
   const { error } = await client.from("backfill_progress").upsert(row, { onConflict: "source,unit_id" });
   if (error) throw new Error(`backfill_progress の書き込みに失敗（${row.unit_id}）: ${error.message}`);
 }
