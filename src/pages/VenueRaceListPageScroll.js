@@ -176,6 +176,17 @@ export function useLandingScroll(savedScrollY, gridRef, markerRef) {
       restoreSavedScroll(savedScrollY, gridRef.current, scrolledRef);
       return undefined;
     }
+    // URL に #<id> があり、その要素が出ていれば、次のレースでなくそこへ着く（/my の「詳しく →」の
+    // #venue-course-section 等）。節は一覧と同じく読み込みの後に出る。上の高さが変わっても5秒は合わせ直す。
+    // 要素が無い hash（古いリンク等）は今までどおり次のレースへ着く。戻る・リロードは上の保存した位置が先
+    const target = window.location.hash
+      ? document.getElementById(decodeURIComponent(window.location.hash.slice(1)))
+      : null;
+    if (target) {
+      scrolledRef.current = true;
+      holdScrollPosition(() => target, document.body);
+      return undefined;
+    }
     landAtNextRaceMarker(markerRef.current, scrolledRef);
     return undefined;
   });
