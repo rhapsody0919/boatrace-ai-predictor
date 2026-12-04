@@ -55,8 +55,31 @@
 /* 767px 以下は、保証しない旨の行を右下の「ご意見」のボタン（右端から約120px、SiteFeedback.css）の手前で折る。
    最初の画面でボタンが断りの後半を隠していた（ファン評価 P2 → 断りの欠けとして直す、窓口 2026-12-03） */
 @media (max-width: 767px) {
+  .home-caution-entry {
+    padding-right: 0.75rem;
+  }
+
+  /* 見出しの行も、断りの行と同じく「ご意見」のボタンの手前（右端から 6.5rem）で折り、› もその手前（右端から 7.5rem）に置く。
+     「ご意見」のボタンの左端が右端から約 120px（SiteFeedback.css）という前提の値。ボタンの幅や文字を変えたらここも見直す。
+     見出しの文字を1行目、札を2行目にして、幅に依らず必ず2行にする（› は ::after のまま。1行目の高さに置く）。
+     枠の中の文字と › がボタンの下に入らないので、入口の縦の位置（更新のお知らせの帯の有無・読み込み中の場所取り）に依らず重ならない */
+  .home-caution-entry__label {
+    flex-wrap: wrap;
+    margin-right: 6.5rem;
+    row-gap: 0.1rem;
+  }
+
+  .home-caution-entry__label > span:last-child {
+    order: -1;
+    flex-basis: 100%;
+  }
+
   .home-caution-entry__desc {
-    margin-right: 6rem;
+    margin-right: 6.5rem;
+  }
+
+  .home-caution-entry::after {
+    right: 7.5rem;
   }
 }
 
