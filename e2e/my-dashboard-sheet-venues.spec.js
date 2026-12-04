@@ -32,3 +32,11 @@ test("会場の選びは3列の格子で、☆の段に「☆の会場」、残�
   expect(ys[1]).toBe(ys[2]);
   expect(ys[3]).toBeGreaterThan(ys[2]);
 });
+
+test("会場の格子で中身が長くても、板の見出しと ✕ は見えたまま", async ({ page }) => {
+  const dialog = await openVenuePick(page, [12, 2]);
+  await dialog.locator("[data-card='venue.courseFirstRate']").click();
+  await dialog.getByRole("button", { name: /大村/ }).scrollIntoViewIfNeeded();
+  await expect(dialog.locator(".my-add-sheet__close")).toBeInViewport();
+  await expect(dialog.locator("#my-add-sheet-title")).toBeInViewport();
+});
