@@ -96,3 +96,37 @@ export function grandPrixTodayOf(venuesData, venueCode, prizeNames, isCancelled)
     }),
   };
 }
+
+/** 日目の呼び方（1日目は「初日」、6日目は「最終日」。公式・日程の表と同じ） */
+export const dayLabelOf = (day) => (day === 1 ? "初日" : day === 6 ? "最終日" : `${day}日目`);
+
+const isAllStopped = (today) => today.races.length > 0 && today.races.every((r) => r.result?.cancelled);
+
+/** トップの帯の副題（「今日のトライアル2nd 第11R・第12R」・最終日は「今日は優勝戦 第12R・順位決定戦 第10R」。全部中止・順延の日はそう言う） */
+export function grandPrixTodayLine(today) {
+  if (isAllStopped(today)) return "今日のグランプリのレースは中止・順延";
+  if (today.day === 6) return "今日は優勝戦 第12R・順位決定戦 第10R";
+  return `今日の${today.day <= 2 ? "トライアル1st" : "トライアル2nd"} 第11R・第12R`;
+}
+
+/** 大村の会場ページの帯の副題（モックの「第11R・第12R はトライアル2nd」の形） */
+export function grandPrixVenueLine(today) {
+  if (isAllStopped(today)) return "グランプリのレースは中止・順延";
+  if (today.day === 6) return "第12R は優勝戦、第10R は順位決定戦";
+  return `第11R・第12R はトライアル${today.day <= 2 ? "1st" : "2nd"}`;
+}
+
+const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+
+/**
+ * 帯に出す「今日のグランプリ」。grandPrixTodayOf に加え、会場の今日のレースが SG で、今日が開催の窓（初日〜最終日の7日後。
+ * 順延を見込む）の中のときだけ返す。番組の日目だけで決めると、大村のふつうの節の1〜6日目にも「今日はグランプリ」と出た（ファン評価 P0）
+ * @param {string} todayYmd - JST の今日
+ * @param {{startDate: string, endDate: string}} edition
+ */
+export function grandPrixBannerDayOf(venuesData, venueCode, prizeNames, isCancelled, todayYmd, { startDate, endDate }) {
+  if (todayYmd < startDate || todayYmd > addDays(endDate, 7)) return null;
+  const venue = (venuesData ?? []).find((v) => Number(v.placeCd) === Number(venueCode));
+  if (!(venue?.races ?? []).some((r) => r.raceGrade === "SG")) return null;
+  return grandPrixTodayOf(venuesData, venueCode, prizeNames, isCancelled);
+}

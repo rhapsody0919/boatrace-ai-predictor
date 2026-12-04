@@ -105,7 +105,7 @@ function TodayVenuesSection({
                       nowHHMM={nowHHMM}
                     />
                     {/* グランプリ特集への導線（BOA-1724。開催の終わりまで、ja のときだけ） */}
-                    {i18n.language === "ja" && <GrandPrixTopBanner />}
+                    {i18n.language === "ja" && <GrandPrixTopBanner venuesData={venuesData} />}
                     {/* SG開催中の会場への導線（集客レーン。SG の日だけ出る） */}
                     <SgNowBanner venuesData={venuesData} />
                     <TodaysVolatilityHighlights

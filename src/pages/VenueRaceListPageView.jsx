@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
 import VenueMeetBanner from "../components/venue/VenueMeetBanner";
+import { GrandPrixVenueBanner } from "../components/meet/GrandPrixTopBanner";
 import VenueGuideArticles from "../components/venue/VenueGuideArticles";
 import VenueMeetMotorsSection from "../components/venue/VenueMeetMotorsSection";
 import {
@@ -26,6 +27,8 @@ import { venueLeadOf } from "../pure/venueLead";
 function MeetBannerAndCards({ showBanner, venueCode, date, venueRaces, showCardsInGrid }) {
   return (
     <>
+      {/* グランプリの開催中だけ、大村の会場ページから特集へ（節のページはグランプリを対象外にしているので VenueMeetBanner は出ない） */}
+      {showBanner && <GrandPrixVenueBanner venueCode={venueCode} races={venueRaces.map((r) => r.rawData)} />}
       {showBanner && (
         <VenueMeetBanner
           venueCode={venueCode}
