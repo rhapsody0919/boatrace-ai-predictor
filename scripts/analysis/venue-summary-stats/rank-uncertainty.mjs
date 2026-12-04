@@ -64,5 +64,6 @@ const result={
   courses:out,
 };
 const path=new URL("../../../data/analysis/venue-summary-stats/rank-uncertainty.json",import.meta.url);
-writeFileSync(path,JSON.stringify(result,null,1)+"\n");
+// コース1つを1行に詰める（PR の行数を小さく保つ。読むときは jq 等で整える）
+writeFileSync(path,`{"generatedBy":${JSON.stringify(result.generatedBy)},\n"source":${JSON.stringify(result.source)},\n"method":${JSON.stringify(result.method)},\n"courses":{\n${Object.entries(out).map(([k,v])=>`${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}}\n`);
 console.log(`書いた: data/analysis/venue-summary-stats/rank-uncertainty.json（コース別の順位の90%区間の幅の中央値: ${Object.entries(out).map(([k,v])=>`${k}コース ${v.medianPostWidth}`).join("・")}）`);
