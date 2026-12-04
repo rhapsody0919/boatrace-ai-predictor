@@ -3,12 +3,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isDayCurrent, parseArgs } from "./slit-course-backfill.js";
-import { SLIT_COURSE_RULE_VERSION } from "../../src/pure/slitCourseTally.js";
 
 const race = (venue, extra = {}) => ({ venue_code: venue, has_result: true, race_status: null, ...extra });
 // 会場1: 3R、会場2: 2R＋不成立1、会場3: 結果なし1（races_total 0）
 const RACES = [race(1), race(1), race(1), race(2), race(2), race(2, { race_status: "no_race" }), race(3, { has_result: false })];
-const V = SLIT_COURSE_RULE_VERSION;
+// 今の数え方の版（src/pure/slitCourseTally.js の SLIT_COURSE_RULE_VERSION）。版を上げたら、ここも上げて済んだ日が数え直しになることを見る
+const V = 1;
 const DONE = [
   { venue_code: 1, races_total: 3, rule_version: V },
   { venue_code: 2, races_total: 2, rule_version: V },
