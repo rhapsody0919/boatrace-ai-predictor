@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * グランプリの開催中の「今日のグランプリ」: 何日目かを暦でなく番組の seriesDay から取り、その日のグランプリのレース（1〜5日目は第11R・第12R、最終日は優勝戦・順位決定戦）だけを艇番の順に出し、2nd の日だけ組の札（2ndから・1st勝ち抜け）、結果（1着）は入ったレースだけに出すこと。
- * 純関数 grandPrixTodayOf に録画の本物の /api/races/today の応答を通して見、描いた部品（GrandPrixToday）も見る（DB・ネット不要）。
+ * 純関数 grandPrixTodayOf に録画から切り出した本物の /api/races/today の応答（verifyData/today-races-sample.js）を通して見、描いた部品（GrandPrixToday）も見る（DB・ネット不要）。
  */
-import { createRequire } from "node:module";
 import { renderJsx } from "../lib/renderJsx.js";
 import { grandPrixTodayOf, stageLabelOfDay } from "../../src/pure/grandPrixToday.js";
 import { DAYS, PRIZE_RANKING } from "../../src/data/grandPrixFeature.js";
 import { transformTodayRaces } from "../../src/utils/todayRaces.js";
 import { isRaceCancelled } from "../../src/utils/raceCancellation.js";
+import { TODAY_RACES_SAMPLE } from "./verifyData/today-races-sample.js";
 
 const VIEW = new URL("../../src/components/meet/GrandPrixToday.jsx", import.meta.url);
 
@@ -18,9 +18,9 @@ function check(name, ok, detail = "") {
   if (!ok) ng.push(name);
 }
 
-// 材料は e2e の録画にある本物の /api/races/today の応答（RPC get_today_races の形: raceNo・racers・result.rank1 だけ）。
-// 先頭の会場を大村（24）の n 日目に見立てる。作り物の形で回すと、本物と欄の名がずれても通ってしまう（ファン評価 1周目の P0）
-const RECORDED = createRequire(import.meta.url)("../../e2e/recordings/bodies/9e406ee093e4683e4d2005c79403746e9867019f.json");
+// 材料は e2e の録画から切り出した本物の /api/races/today の応答（RPC get_today_races の形: raceNo・racers・result.rank1 だけ）。
+// 会場を大村（24）の n 日目に見立てる。作り物の形で回すと、本物と欄の名がずれても通ってしまう（ファン評価 1周目の P0）
+const RECORDED = TODAY_RACES_SAMPLE;
 const SEEDS = PRIZE_RANKING.racers.map((r) => r.name);
 const omuraOnDay = (seriesDay, edit = () => {}) => {
   const data = structuredClone(RECORDED);
