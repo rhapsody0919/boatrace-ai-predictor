@@ -3120,7 +3120,20 @@
       "breakdownTitle": "1착했을 때의 결정수 (그 번호의 1착 안에서의 내역)",
       "smallNote": "1착이 30회 미만인 번호는 막대에 비율 대신 횟수를 적었습니다",
       "tableToggle": "건수 표 열기 ({{rows}}행)",
-      "countLabel": "{{count}}회"
+      "countLabel": "{{count}}회",
+      "allVenues": {
+        "viewLabel": "보기 방식",
+        "view_venue": "경기장 1곳의 번호별",
+        "view_all": "전 경기장",
+        "lead": "선택한 번호의 보트가 1착일 때의 결정수 구성을 경기장별로 한 줄씩 보여줍니다. 막대는 경기장별로 그 번호의 1착 횟수를 100%로 합니다.",
+        "laneLabel": "번호",
+        "sortLabel": "정렬",
+        "sortBy": "{{technique}} 많은 순",
+        "sortVenue": "경기장 코드 순",
+        "rowLabel": "{{venue}} 1착 {{count}}회",
+        "base": "{{n}}번 보트 · 최근 90일 · {{venues}}개 경기장 ({{date}} 갱신). 횟수는 그 경기장에서 {{n}}번 보트가 1착한 횟수",
+        "smallNote": "1착이 30회 미만인 경기장은 비율 대신 횟수를 표시하고, 정렬하지 않고 아래에 모았습니다"
+      }
     },
     "lt": {
       "title": "💔 패배 시 결정수 분석",

@@ -7,8 +7,8 @@ import Footer from "../components/Footer";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { localizePath, getLanguage } from "../config/languages";
 import { isInCautionEnabled } from "../config/featureFlags";
+import WinningTechniqueTab from "../components/analysis/WinningTechniqueAllVenues";
 import {
-  WinningTechniqueChart,
   MotorConditionChart,
   RacerFormChart,
   OutcomeDistributionTable,
@@ -126,7 +126,7 @@ function TabChartsFirst({
         />
       )}
       {activeTab === "technique" && (
-        <WinningTechniqueChart initialVenueCode={initialVenueCode} />
+        <WinningTechniqueTab initialVenueCode={initialVenueCode} />
       )}
       {activeTab === "motor" && (
         <MotorConditionChart

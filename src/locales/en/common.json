@@ -3127,7 +3127,20 @@
       "breakdownTitle": "Winning technique when the boat won (breakdown within that boat's wins)",
       "smallNote": "For boats with fewer than 30 wins, the bars show counts instead of percentages",
       "tableToggle": "Show the count table ({{rows}} rows)",
-      "countLabel": "{{count}}×"
+      "countLabel": "{{count}}×",
+      "allVenues": {
+        "viewLabel": "How to view",
+        "view_venue": "One venue by boat",
+        "view_all": "All venues",
+        "lead": "For the boat number you pick, each row shows how it won at one venue. Each bar is 100% of that boat's wins at the venue.",
+        "laneLabel": "Boat",
+        "sortLabel": "Sort",
+        "sortBy": "Most {{technique}} wins",
+        "sortVenue": "Venue code",
+        "rowLabel": "{{venue}} {{count}} wins",
+        "base": "Boat {{n}} · last 90 days · {{venues}} venues (updated {{date}}). The count is boat {{n}}'s wins at that venue",
+        "smallNote": "Venues with fewer than 30 wins show counts instead of percentages and are listed at the bottom without sorting"
+      }
     },
     "lt": {
       "title": "💔 Losing Technique Analysis",
