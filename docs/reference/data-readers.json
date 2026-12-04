@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3339,
+    "sourceFiles": 3341,
     "filesWithAccess": 346,
-    "tableReaders": 1016,
+    "tableReaders": 1018,
     "tableWriters": 209,
     "rpcCallers": 62,
     "nameMentions": 298,
@@ -2120,7 +2120,7 @@
       },
       "readers": [
         {
-          "ref": "src/services/venueQueries3.js:144",
+          "ref": "src/services/venueQueries3.js:145",
           "op": "select",
           "via": "client",
           "columns": [
@@ -2160,14 +2160,14 @@
         "venue_code": {
           "readers": [
             "scripts/daily/update-exhibition-time-top-stats.js:137",
-            "src/services/venueQueries3.js:144"
+            "src/services/venueQueries3.js:145"
           ],
           "writers": [],
           "sql": []
         },
         "boat_number": {
           "readers": [
-            "src/services/venueQueries3.js:144"
+            "src/services/venueQueries3.js:145"
           ],
           "writers": [],
           "sql": []
@@ -4516,7 +4516,7 @@
       },
       "readers": [
         {
-          "ref": "src/services/venueQueries3.js:55",
+          "ref": "src/services/venueQueries3.js:56",
           "op": "select",
           "via": "client",
           "columns": [
@@ -4557,14 +4557,14 @@
         "venue_code": {
           "readers": [
             "scripts/daily/update-nige-outcome-distribution.js:120",
-            "src/services/venueQueries3.js:55"
+            "src/services/venueQueries3.js:56"
           ],
           "writers": [],
           "sql": []
         },
         "first_boat": {
           "readers": [
-            "src/services/venueQueries3.js:55"
+            "src/services/venueQueries3.js:56"
           ],
           "writers": [],
           "sql": []
@@ -4581,7 +4581,7 @@
         },
         "count_90days": {
           "readers": [
-            "src/services/venueQueries3.js:55"
+            "src/services/venueQueries3.js:56"
           ],
           "writers": [],
           "sql": []
@@ -4643,7 +4643,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/venueQueries3.js:21",
+          "ref": "src/services/venueQueries3.js:22",
           "op": "select",
           "via": "client",
           "columns": [
@@ -4678,28 +4678,28 @@
       "columns": {
         "venue_code": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
         },
         "second_course": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
         },
         "window_start": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
         },
         "window_end": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": [
@@ -4708,42 +4708,42 @@
         },
         "window_days": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
         },
         "total_races": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
         },
         "nige_races": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
         },
         "second_count": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
         },
         "second_rate": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
         },
         "exacta_rate": {
           "readers": [
-            "src/services/venueQueries3.js:21"
+            "src/services/venueQueries3.js:22"
           ],
           "writers": [],
           "sql": []
@@ -4835,6 +4835,20 @@
             "first_boat",
             "venue_code"
           ]
+        },
+        {
+          "ref": "src/services/venueQueries3.js:234",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "count_90days",
+            "first_boat",
+            "last_updated",
+            "second_boat",
+            "third_boat",
+            "total_races",
+            "venue_code"
+          ]
         }
       ],
       "writers": [
@@ -4868,7 +4882,8 @@
           "readers": [
             "api/outcome-distribution/index.js:47",
             "scripts/daily/update-outcome-distribution.js:115",
-            "src/services/venueQueries.js:224"
+            "src/services/venueQueries.js:224",
+            "src/services/venueQueries3.js:234"
           ],
           "writers": [],
           "sql": []
@@ -4877,18 +4892,23 @@
           "readers": [
             "api/outcome-distribution/index.js:47",
             "src/services/venueQueries.js:224",
-            "src/services/venueQueries.js:98"
+            "src/services/venueQueries.js:98",
+            "src/services/venueQueries3.js:234"
           ],
           "writers": [],
           "sql": []
         },
         "second_boat": {
-          "readers": [],
+          "readers": [
+            "src/services/venueQueries3.js:234"
+          ],
           "writers": [],
           "sql": []
         },
         "third_boat": {
-          "readers": [],
+          "readers": [
+            "src/services/venueQueries3.js:234"
+          ],
           "writers": [],
           "sql": []
         },
@@ -4896,13 +4916,16 @@
           "readers": [
             "api/outcome-distribution/index.js:47",
             "src/services/venueQueries.js:224",
-            "src/services/venueQueries.js:98"
+            "src/services/venueQueries.js:98",
+            "src/services/venueQueries3.js:234"
           ],
           "writers": [],
           "sql": []
         },
         "total_races": {
-          "readers": [],
+          "readers": [
+            "src/services/venueQueries3.js:234"
+          ],
           "writers": [],
           "sql": []
         },
@@ -4917,7 +4940,9 @@
           "sql": []
         },
         "last_updated": {
-          "readers": [],
+          "readers": [
+            "src/services/venueQueries3.js:234"
+          ],
           "writers": [],
           "sql": [
             "rpc:data_health_nightly_freshness"
@@ -25882,7 +25907,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/venueQueries3.js:207",
+          "ref": "src/services/venueQueries3.js:208",
           "op": "select",
           "via": "client",
           "columns": [
@@ -25914,7 +25939,7 @@
       "columns": {
         "venue_code": {
           "readers": [
-            "src/services/venueQueries3.js:207"
+            "src/services/venueQueries3.js:208"
           ],
           "writers": [],
           "sql": [
@@ -25923,7 +25948,7 @@
         },
         "race_grade": {
           "readers": [
-            "src/services/venueQueries3.js:207"
+            "src/services/venueQueries3.js:208"
           ],
           "writers": [],
           "sql": [
@@ -25932,7 +25957,7 @@
         },
         "course": {
           "readers": [
-            "src/services/venueQueries3.js:207"
+            "src/services/venueQueries3.js:208"
           ],
           "writers": [],
           "sql": [
@@ -25941,7 +25966,7 @@
         },
         "window_start": {
           "readers": [
-            "src/services/venueQueries3.js:207"
+            "src/services/venueQueries3.js:208"
           ],
           "writers": [],
           "sql": [
@@ -25950,7 +25975,7 @@
         },
         "window_end": {
           "readers": [
-            "src/services/venueQueries3.js:207"
+            "src/services/venueQueries3.js:208"
           ],
           "writers": [],
           "sql": [
@@ -25966,7 +25991,7 @@
         },
         "runs": {
           "readers": [
-            "src/services/venueQueries3.js:207"
+            "src/services/venueQueries3.js:208"
           ],
           "writers": [],
           "sql": [
@@ -25989,7 +26014,7 @@
         },
         "nigashi_rate": {
           "readers": [
-            "src/services/venueQueries3.js:207"
+            "src/services/venueQueries3.js:208"
           ],
           "writers": [],
           "sql": [
@@ -26163,7 +26188,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/venueQueries3.js:172",
+          "ref": "src/services/venueQueries3.js:173",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26181,7 +26206,7 @@
           ]
         },
         {
-          "ref": "src/services/venueQueries3.js:189",
+          "ref": "src/services/venueQueries3.js:190",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26207,15 +26232,15 @@
       "columns": {
         "venue_code": {
           "readers": [
-            "src/services/venueQueries3.js:172",
-            "src/services/venueQueries3.js:189"
+            "src/services/venueQueries3.js:173",
+            "src/services/venueQueries3.js:190"
           ],
           "writers": [],
           "sql": []
         },
         "race_grade": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": [
@@ -26224,63 +26249,63 @@
         },
         "boat_number": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
         },
         "race_count": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
         },
         "wins": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
         },
         "top2": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
         },
         "top3": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
         },
         "technique_breakdown": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
         },
         "payout_count": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
         },
         "manshu_count": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
         },
         "payout_trio_sum": {
           "readers": [
-            "src/services/venueQueries3.js:172"
+            "src/services/venueQueries3.js:173"
           ],
           "writers": [],
           "sql": []
@@ -26732,6 +26757,19 @@
             "venue_code",
             "winning_technique"
           ]
+        },
+        {
+          "ref": "src/services/venueQueries3.js:261",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "period_days",
+            "period_to",
+            "race_count",
+            "total_races",
+            "venue_code",
+            "winning_technique"
+          ]
         }
       ],
       "writers": [
@@ -26759,35 +26797,40 @@
         "venue_code": {
           "readers": [
             "scripts/daily/update-winning-technique-stats.js:183",
-            "src/services/venueQueries.js:25"
+            "src/services/venueQueries.js:25",
+            "src/services/venueQueries3.js:261"
           ],
           "writers": [],
           "sql": []
         },
         "period_days": {
           "readers": [
-            "src/services/venueQueries.js:25"
+            "src/services/venueQueries.js:25",
+            "src/services/venueQueries3.js:261"
           ],
           "writers": [],
           "sql": []
         },
         "winning_technique": {
           "readers": [
-            "src/services/venueQueries.js:25"
+            "src/services/venueQueries.js:25",
+            "src/services/venueQueries3.js:261"
           ],
           "writers": [],
           "sql": []
         },
         "race_count": {
           "readers": [
-            "src/services/venueQueries.js:25"
+            "src/services/venueQueries.js:25",
+            "src/services/venueQueries3.js:261"
           ],
           "writers": [],
           "sql": []
         },
         "total_races": {
           "readers": [
-            "src/services/venueQueries.js:25"
+            "src/services/venueQueries.js:25",
+            "src/services/venueQueries3.js:261"
           ],
           "writers": [],
           "sql": []
@@ -26801,7 +26844,8 @@
         },
         "period_to": {
           "readers": [
-            "src/services/venueQueries.js:25"
+            "src/services/venueQueries.js:25",
+            "src/services/venueQueries3.js:261"
           ],
           "writers": [],
           "sql": []
