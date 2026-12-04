@@ -1,5 +1,6 @@
 // /my の「お気に入り会場の今日」（spec §2）。☆の会場ごとに、トップの「お気に入りの会場」と同じ行
-// （開催中・次の R と締切／終了／開催なし）を題なしで出す。☆0 は☆の付け方の文。リンクは my_part_click
+// （開催中・次の R と締切／終了／開催なし・次は M/D〜）を題なしで出す。☆0 は☆の付け方の文。リンクは my_part_click。
+// 行が会場ページへのリンクなので「詳しく →」は出さない
 import { test, expect } from "./fixtures.js";
 
 const open = async (page, venues) => {
@@ -23,6 +24,7 @@ test("☆の会場ごとに今日の開催の行が出て、押すと my_part_cl
   await expect(chips.nth(0).locator("small")).toHaveText(/開催中・次は|本日のレースは終了|今日は開催なし/);
   await expect(page.locator(".my-part .favorite-runs__venues-title")).toBeHidden();
   await expect(page.locator(".my-part__body")).not.toContainText("中身は次の版で出す");
+  await expect(page.locator(".my-part__more")).toHaveCount(0);
   await chips.nth(0).click();
   await expect.poll(() => page.evaluate(() => window.myEvents.filter((e) => e[1] === "my_part_click")))
     .toEqual([["event", "my_part_click", { part_type: "my.favoriteVenuesToday" }]]);

@@ -39,7 +39,6 @@ const DETAIL_PATH = {
   "my.todayInCaution": "/today",
   "my.favoriteRuns": "/",
   "my.formRanking": "/winning-technique?tab=formranking",
-  "my.favoriteVenuesToday": "/",
   "my.gradeRacesToday": "/",
   "my.venuesToday": "/",
 };
