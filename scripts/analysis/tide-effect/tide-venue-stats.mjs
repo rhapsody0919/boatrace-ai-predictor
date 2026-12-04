@@ -144,10 +144,13 @@ export function buildDisplay(res) {
   return { source: "scripts/analysis/tide-effect/tide-venue-stats.mjs", period: { from: res.from, toExclusive: res.to_exclusive }, lateFrom: "2024-01-01", venues };
 }
 
+/** 結果の JSON の小数を5桁に丸める（差分の大きさを PR の上限の内に収めるため。表示用の値は buildDisplay が丸めの前の値から作る） */
+export const roundReplacer = (_k, x) => (typeof x === "number" && !Number.isInteger(x) ? Math.round(x * 1e5) / 1e5 : x);
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
 const [archive, tideDir, outPath, displayPath, B, vs] = process.argv.slice(2);
 const res = run(archive, tideDir, Number(B ?? 1000), (vs ?? Object.keys(VENUE_STATION).join(",")).split(",").map(Number));
-fs.writeFileSync(outPath, `${JSON.stringify(res, null, 1)}\n`);
+fs.writeFileSync(outPath, `${JSON.stringify(res, roundReplacer)}\n`);
 fs.writeFileSync(displayPath, `${JSON.stringify(buildDisplay(res))}\n`);
 const pt = (x) => (x * 100).toFixed(1); const ci = (a) => `[${pt(a[0])}, ${pt(a[1])}]`;
 console.log(`期間 ${res.from}〜${res.to_exclusive}(含まない) skip ${JSON.stringify(res.skip)}`);
