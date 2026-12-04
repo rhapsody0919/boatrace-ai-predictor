@@ -9,7 +9,6 @@
  * /venue は TRANSLATED_PATHS 対象のため、文言は i18n キー経由
  */
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 import { blogPosts } from "../../data/blogPosts";
 import { VENUE_SUMMARY_STATS } from "../../data/venueSummaryStats";
 import {
@@ -87,6 +86,7 @@ function CourseLead({ t, venueCode, venue, national, rank }) {
   );
 }
 
+// <a> にするのは、この節を Router の外で描く検査（verify-sns-setsu-kiryoku-short）があるため（Link は Router を要る）
 // 水面の行の直後: 同じ水面で1コースの1着率が近い会場（最大3）と、その会場の記事（ja だけ。記事は ja のメタデータ）
 function WaterNeighbors({ t, i18n, venueCode, profile }) {
   const localize = useLocalizedPath();
@@ -124,9 +124,9 @@ function WaterNeighbors({ t, i18n, venueCode, profile }) {
           </p>
           <div className="venue-characteristics-near__grid">
             {near.map((v) => (
-              <Link
+              <a
                 key={v.code}
-                to={localize(`/venue/${v.code}`)}
+                href={localize(`/venue/${v.code}`)}
                 className="venue-characteristics-near__card"
                 data-testid="venue-course-near-venue"
               >
@@ -134,21 +134,21 @@ function WaterNeighbors({ t, i18n, venueCode, profile }) {
                 <small>
                   {t("venueCharacteristics.nearRate", { rate: formatRate(v.rate) })}
                 </small>
-              </Link>
+              </a>
             ))}
           </div>
         </>
       )}
       {article && (
         <p className="venue-characteristics-near__article">
-          <Link to={`/blog/${article.id}`} data-testid="venue-course-article">
+          <a href={`/blog/${article.id}`} data-testid="venue-course-article">
             {t(
               article.kind === "wind"
                 ? "venueCharacteristics.articleWind"
                 : "venueCharacteristics.articleGuide",
               { venue: venueName },
             )}
-          </Link>
+          </a>
         </p>
       )}
     </div>
