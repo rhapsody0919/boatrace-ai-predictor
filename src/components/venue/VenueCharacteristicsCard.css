@@ -206,3 +206,75 @@
     grid-template-columns: 12rem minmax(0, 1fr) 4.5rem;
   }
 }
+
+/* 会場×特徴の2〜3（オーナー承認 2026-12-04）: 見出しの直下の1文・1コースの順位・同じ水面で近い会場と記事 */
+.venue-characteristics-lead {
+  margin: var(--spacing-1) 0 var(--spacing-2) 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.venue-characteristics-nowrap {
+  white-space: nowrap;
+}
+
+.venue-course-table__rank {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.venue-characteristics-near {
+  margin: var(--spacing-3) 0;
+}
+
+.venue-characteristics-near__title {
+  margin: 0 0 var(--spacing-2) 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.venue-characteristics-near__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--spacing-2);
+  max-width: 28rem;
+}
+
+.venue-characteristics-near__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--spacing-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.venue-characteristics-near__card b {
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+}
+
+.venue-characteristics-near__card small {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.venue-characteristics-near__article {
+  margin: var(--spacing-3) 0 0 0;
+}
+
+.venue-characteristics-near__article a {
+  display: inline-block;
+  padding: var(--spacing-3) 0;
+  color: var(--brand-accent-primary);
+}
