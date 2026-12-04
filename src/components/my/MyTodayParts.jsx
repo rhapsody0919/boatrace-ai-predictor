@@ -187,7 +187,8 @@ export function MyFavoriteVenuesTodayPart() {
   if (favVenueCodes.length === 0) return <Zero text={t("myBoard.zero.favoriteVenuesTodayNoFav")} />;
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
-  const { favVenues } = buildFavoritesFallback(venuesFromTodayRaces(data), favVenueCodes, nowHHMM);
+  // 中止の判定はトップの「お気に入りの会場」と同じ物を渡す（全中止の会場を「終了」と取り違えない、#4279）
+  const { favVenues } = buildFavoritesFallback(venuesFromTodayRaces(data), favVenueCodes, nowHHMM, { isCancelled: isRaceCancelled });
   // 全部休みの日も各会場の行（次は M/D〜）は残す。トップが出す情報を /my だけ消さない（取りまとめ 2026-12-04）
   const allClosed = favVenues.every((venue) => venue.state === "closed");
   return (

@@ -2,6 +2,7 @@
 // （開催中・次の R と締切／終了／開催なし・次は M/D〜）を題なしで出す。☆0 は☆の付け方の文。リンクは my_part_click。
 // 行が会場ページへのリンクなので「詳しく →」は出さない
 import { test, expect } from "./fixtures.js";
+import { ensureOpenVenues, rewriteTodayRaces, setJstNoon, venueCodeOf } from "./today-races-rewrite.js";
 
 const open = async (page, venues) => {
   await page.addInitScript((venues) => {
@@ -40,4 +41,21 @@ test("☆の会場が全部休みの日は、0件の文の下に会場ごとの�
   await expect(page.locator(".my-part .my-part-zero")).toHaveText("お気に入り会場は今日開催なし", { timeout: 30000 });
   await expect(page.locator(".my-part .favorite-runs__chip")).toHaveCount(1);
   await expect(page.locator(".my-part .favorite-runs__chip")).toContainText("桐生");
+});
+
+// 全レース中止の☆の会場は「本日は中止・順延」（トップと同じ判定。中止は cancellationStatus で決め、結果と時刻からは推さない）
+test("全レース中止の☆の会場は「本日は中止・順延」で、「終了」と取り違えない", async ({ page }) => {
+  const info = {};
+  await setJstNoon(page);
+  await rewriteTodayRaces(page, (venues) => {
+    const [first] = ensureOpenVenues(venues, 1);
+    for (const r of first.races) Object.assign(r, { cancellationStatus: "confirmed", result: null });
+    info.code = venueCodeOf(first);
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect.poll(() => info.code, { timeout: 30000 }).toBeTruthy();
+  await open(page, [info.code]);
+  const chip = page.locator(".my-part .favorite-runs__chip");
+  await expect(chip).toHaveCount(1, { timeout: 30000 });
+  await expect(chip.locator("small")).toHaveText("本日は中止・順延");
 });
