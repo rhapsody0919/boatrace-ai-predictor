@@ -239,6 +239,14 @@
       "schedule": "10 21 * * *"
     },
     {
+      "path": "/api/cron/slit-course-daily",
+      "schedule": "50 22 * * *"
+    },
+    {
+      "path": "/api/cron/slit-course-daily",
+      "schedule": "50 3 * * *"
+    },
+    {
       "path": "/api/cron/racer-course-technique-stats",
       "schedule": "0 4 * * *"
     },
