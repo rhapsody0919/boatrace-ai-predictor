@@ -145,7 +145,11 @@ function useSubjectFocus(sheetRef, subject) {
   const prev = useRef(subject);
   useEffect(() => {
     const root = sheetRef.current;
-    if (root && subject) root.querySelector(".my-add-sheet__back")?.focus();
+    // 段を移ったら板の頭から見せる（一覧の下の行から入ると、前のスクロールのまま「‹ 戻る」が見出しの下に隠れた）
+    if (root && subject) {
+      root.scrollTop = 0;
+      root.querySelector(".my-add-sheet__back")?.focus();
+    }
     else if (root && prev.current) root.querySelector(`[data-card="${prev.current}"]`)?.focus();
     prev.current = subject;
   }, [subject, sheetRef]);
