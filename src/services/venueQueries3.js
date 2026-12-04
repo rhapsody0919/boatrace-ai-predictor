@@ -288,3 +288,21 @@ export async function getTideStationDays(stationCode, date) {
     .limit(2);
   return data ?? [];
 }
+
+/**
+ * スリット隊形×コースの表（候補④ 段3）。RPC get_slit_course_board（マイグレーション 226）の jsonb をそのまま返す（1000行の上限に掛からない）。
+ * cls は all・A1・A2・B、days は 90・365・null（全期間）。書きかけの日・版の混在・まだ数えていない結果はキャッシュしない
+ * （db-draft §2。次の読みで取り直す）。表の形は src/pure/slitCourseBoard.js
+ */
+export function getSlitCourseBoard(cls, days) {
+  return withCache(
+    `slit-course-board-v1-${cls}-${days ?? "all"}`,
+    async () => {
+      if (!supabase) throw new Error("Supabase client not initialized");
+      const { data } = await supabase.rpc("get_slit_course_board", { p_class: cls, p_days: days });
+      return data;
+    },
+    undefined,
+    (b) => Number(b?.days_inconsistent ?? 0) === 0 && (b?.rule_versions ?? []).length <= 1 && (b?.forms ?? []).length > 0,
+  );
+}
