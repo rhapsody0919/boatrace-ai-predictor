@@ -61,27 +61,36 @@ function loadTides(dir) {
 
 const nextDate = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
 
-function* races(archive) {
+/** 写しの日の json を、期間 [FROM, TO) の分だけ順に読む（tide-check-review.mjs も使う） */
+export function* readDays(archive) {
   for (const m of fs.readdirSync(archive).sort()) {
     const dir = path.join(archive, m);
     if (!fs.statSync(dir).isDirectory()) continue;
-    for (const f of fs.readdirSync(dir).sort()) {
-      if (!f.endsWith(".json.gz")) continue;
+    for (const f of fs.readdirSync(dir).sort().filter((x) => x.endsWith(".json.gz"))) {
       const day = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(dir, f))));
-      if (day.date < FROM || day.date >= TO) continue;
-      const deadlines = new Map();
-      for (const v of day.b?.venues ?? []) for (const r of v.races ?? []) deadlines.set(`${v.venue_code}|${r.race_number}`, r.deadline_time);
-      for (const v of day.k?.venues ?? []) {
-        if (!VENUE_STATION[v.venue_code]) continue;
-        for (const r of v.races ?? []) {
-          const winner = (r.rows ?? []).find((x) => x.rank === 1);
-          const c1 = (r.rows ?? []).find((x) => x.course === 1);
-          if (!winner || !c1) continue;
-          yield { date: day.date, v: v.venue_code, rn: r.race_number, deadline: deadlines.get(`${v.venue_code}|${r.race_number}`), c1win: c1.rank === 1 ? 1 : 0, makuri: r.technique === "まくり" ? 1 : 0 };
-        }
-      }
+      if (day.date >= FROM && day.date < TO) yield day;
     }
   }
+}
+
+/** 1日の、干満差のある会場のレース（1着と1コースの艇があるものだけ） */
+function racesOfDay(day) {
+  const deadlines = new Map();
+  for (const v of day.b?.venues ?? []) for (const r of v.races ?? []) deadlines.set(`${v.venue_code}|${r.race_number}`, r.deadline_time);
+  const out = [];
+  for (const v of (day.k?.venues ?? []).filter((x) => VENUE_STATION[x.venue_code])) {
+    for (const r of v.races ?? []) {
+      const winner = (r.rows ?? []).find((x) => x.rank === 1);
+      const c1 = (r.rows ?? []).find((x) => x.course === 1);
+      if (!winner || !c1) continue;
+      out.push({ date: day.date, v: v.venue_code, rn: r.race_number, deadline: deadlines.get(`${v.venue_code}|${r.race_number}`), c1win: c1.rank === 1 ? 1 : 0, makuri: r.technique === "まくり" ? 1 : 0 });
+    }
+  }
+  return out;
+}
+
+function* races(archive) {
+  for (const day of readDays(archive)) yield* racesOfDay(day);
 }
 
 export function run(archive, tideDir) {
