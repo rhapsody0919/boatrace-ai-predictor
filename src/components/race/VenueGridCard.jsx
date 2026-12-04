@@ -93,7 +93,7 @@ function TimeIcon({ timeIcon, timeLabel }) {
   );
 }
 
-function VenueStatus({ t, nextRace }) {
+function VenueStatus({ t, nextRace, allCancelled }) {
   return (
     <div className="venue-grid-card__status">
       {nextRace ? (
@@ -109,7 +109,8 @@ function VenueStatus({ t, nextRace }) {
         </>
       ) : (
         <span className="venue-grid-card__finished">
-          {t("venueGrid.allFinished")}
+          {/* 全レースが中止（isRaceCancelled）の会場は「終了」と取り違えない。お気に入りの会場の「本日は中止・順延」とそろえる */}
+          {t(allCancelled ? "venueGrid.allCancelled" : "venueGrid.allFinished")}
         </span>
       )}
     </div>
@@ -178,7 +179,7 @@ function OpenVenueCard({ t, venueName, races, linkTo, nowHHMM }) {
         </div>
       )}
 
-      <VenueStatus t={t} nextRace={nextRace} />
+      <VenueStatus t={t} nextRace={nextRace} allCancelled={races.length > 0 && races.every(isRaceCancelled)} />
     </Link>
   );
 }

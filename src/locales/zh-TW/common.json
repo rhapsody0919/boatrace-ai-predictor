@@ -88,6 +88,7 @@
     "nextOpen": "下次舉辦 {{date}}",
     "nextRace": "下一場 {{race}}R",
     "allFinished": "全部比賽已結束",
+    "allCancelled": "全部比賽中止、延期",
     "timeOfDay": {
       "morning": "晨間賽",
       "summer": "夏令時段賽",
