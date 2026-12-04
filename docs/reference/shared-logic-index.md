@@ -64,7 +64,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/motorFinishRates.js` | モーターの1着率・2連率・3連率を、走ごとの着順から集計する（BOA-1744 会場ページの今節のモーター、 | finishRates |
 | `src/pure/motorGenerationTrend.js` | モーターの推移の線（今の世代＝会場の入れ替えの後だけ。オーナー 2026-11-25 承認のモック改訂2）。 | motorMeets, motorRateTrend, motorExhibitionTrend, motorExhibitionMeetTrend, motorMeetTip ほか4件 |
 | `src/pure/motorModel.js` | — | makeMotorStat, makeMotorPretest |
-| `src/pure/motorPostReplacementRuns.js` | — | maxRunsSinceGeneration, exceedsPostReplacementRuns |
+| `src/pure/motorPostReplacementRuns.js` | — | maxRunsSinceGeneration, exceedsPostReplacementRuns, isVenueStatsBeforeGeneration, maskDrillVenueSnapshot |
 | `src/pure/motorPowerSums.js` | 機力指数（BOA-265）を、RPC get_motor_power_sums の機ごとの和から出す（データのキャッシュ 段3、 | powerIndexFromSums, motorNumbersForSums |
 | `src/pure/motorRateTrendView.js` | モーター調子の1基の率の推移の図（MotorRateTrendChart）の点と縦軸（オーナー 2026-12-01「案A で作り直す」、BOA-1743）。 | meetPoints, rateAxis, dotIndexes |
 | `src/pure/myEffect.js` | /my の効きの記録（docs/design/my-dashboard/spec.md §6 の my_effect_start・my_effect）の純関数。 | parseMyEffect, openMyEffect, addMyEffect, visitMyEffect, MY_EFFECT_KEY ほか2件 |
@@ -757,4 +757,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 715 ファイル / export 3816 件。
+対象 715 ファイル / export 3818 件。
