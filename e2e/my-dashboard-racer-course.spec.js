@@ -1,5 +1,5 @@
 // /my の「選手の進入コース別成績（公式）」（T4b、spec §2・plan §3）。選手ページの節と同じ部品・同じ取りで、
-// 同じ見出し（期の数）と同じコース別の値が出る。「詳しく →」はその選手のページ
+// 同じ見出し（期の数）と同じコース別の値が出る。「詳しく →」はその選手のページの同じ節
 import { test, expect } from "./fixtures.js";
 
 const sectionOf = (page) => page.locator(".racer-official-block--bars").first();
@@ -11,7 +11,7 @@ test("選手の進入コース別成績が選手ページの節と同じ値で�
   });
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   const part = page.locator(".my-part");
-  await expect(part.locator(".my-part__more")).toHaveAttribute("href", "/racer/4320");
+  await expect(part.locator(".my-part__more")).toHaveAttribute("href", "/racer/4320#racer-course-section");
   await expect(sectionOf(page)).toBeVisible({ timeout: 30000 });
   await expect(page.locator(".my-racer-course__who")).toHaveText(/（4320）$/);
   // 部品の枠の中に節の枠を重ねない
