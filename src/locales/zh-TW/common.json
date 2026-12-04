@@ -179,7 +179,7 @@
     "leadPlain": "{{venue}}的1道第1名率為{{rate}}%<nw>（{{rank}}）</nw>。與全國{{national}}%的差距，在偶然也會出現的範圍內。",
     "rank": "{{total}}場中第{{rank}}名",
     "rankTied": "{{total}}場中並列第{{rank}}名",
-    "nearTitle": "水質與潮差相同的賽場（{{water}}・潮差{{tidal}}）中，1道第1名率相近者",
+    "nearTitle": "水質與潮差相同的賽場（{{water}}、潮差{{tidal}}）中，1道第1名率相近者",
     "nearRate": "1道 {{rate}}%",
     "articleWind": "閱讀{{venue}}的水面與風文章 →",
     "articleGuide": "閱讀{{venue}}賽場指南文章 →",
