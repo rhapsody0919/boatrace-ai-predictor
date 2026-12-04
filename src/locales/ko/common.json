@@ -4816,6 +4816,31 @@
     "empty": "마이 보드가 비어 있습니다. 처음 배열로 되돌릴 수 있습니다.",
     "more": "자세히 →",
     "placeholder": "내용은 다음 버전에서 제공합니다",
+    "add": {
+      "open": "＋ 부품 추가（{{count}} / {{max}}）",
+      "full": "12개까지입니다. 하나를 빼면 추가할 수 있습니다",
+      "title": "오늘의 보드에 부품 추가（{{count}} / {{max}}）",
+      "close": "닫기",
+      "add": "추가",
+      "has": "✓ 추가됨",
+      "limit": "12개까지입니다. 하나를 빼면 추가할 수 있습니다",
+      "pinsHint": "관심 레이스는 레이스 상세의 \"＋관심\"으로 추가합니다",
+      "group": {
+        "today": "오늘",
+        "racers": "☆ 선수",
+        "venues": "☆ 경기장"
+      },
+      "desc": {
+        "my_upcomingDeadline": "다음 마감 레이스와 주의도",
+        "my_todayInCaution": "이변 쉬운 레이스와 견고한 레이스",
+        "my_gradeRacesToday": "오늘의 SG, G1 개최",
+        "my_formRanking": "약 90일 전보다 승률이 오른 선수",
+        "my_venuesToday": "24개 경기장의 오늘 개최",
+        "race_pins": "관심 레이스의 마감, 전시, 1착",
+        "my_favoriteRuns": "☆ 선수는 오늘 몇 R, 몇 번 보트인가",
+        "my_favoriteVenuesToday": "☆ 경기장은 오늘 개최하는가"
+      }
+    },
     "partsOf": {
       "venue_courseFirstRate": "{{venue}} 진입 코스별 1착률(최근 1년)",
       "racer_courseStats": "진입 코스별 성적(공식)"

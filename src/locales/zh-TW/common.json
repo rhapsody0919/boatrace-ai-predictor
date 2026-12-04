@@ -4816,6 +4816,31 @@
     "empty": "我的看板是空的。可以恢復初始排列。",
     "more": "詳細 →",
     "placeholder": "內容將在下一版提供",
+    "add": {
+      "open": "＋ 新增部件（{{count}} / {{max}}）",
+      "full": "最多12個。移除1個即可新增",
+      "title": "為今日的看板新增部件（{{count}} / {{max}}）",
+      "close": "關閉",
+      "add": "新增",
+      "has": "✓ 已加入",
+      "limit": "最多12個。移除1個即可新增",
+      "pinsHint": "關注的比賽請在比賽詳情的「＋關注」加入",
+      "group": {
+        "today": "今日",
+        "racers": "☆的選手",
+        "venues": "☆的場地"
+      },
+      "desc": {
+        "my_upcomingDeadline": "下一場截止的比賽與注意度",
+        "my_todayInCaution": "易失守與穩固的比賽",
+        "my_gradeRacesToday": "今日的 SG、G1 賽事",
+        "my_formRanking": "約90天來勝率上升的選手",
+        "my_venuesToday": "24個場地的今日開賽",
+        "race_pins": "關注比賽的截止、展示、第1名",
+        "my_favoriteRuns": "☆的選手今日第幾場、幾號艇",
+        "my_favoriteVenuesToday": "☆的場地今日是否開賽"
+      }
+    },
     "partsOf": {
       "venue_courseFirstRate": "{{venue}}各進場水道第1名率（近1年）",
       "racer_courseStats": "各進場水道成績（官方）"
