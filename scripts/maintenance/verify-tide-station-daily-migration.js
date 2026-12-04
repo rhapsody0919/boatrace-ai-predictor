@@ -11,34 +11,28 @@ import { PGlite } from "@electric-sql/pglite";
 import { inspectMigration } from "../lib/dbApplySql.js";
 import { TIDE_STATION_DAILY_MIGRATION_SQL as SQL_224 } from "./verifyData/tide-station-daily-migration-file.js";
 
-const ROLES =
-  "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS; CREATE ROLE applier NOSUPERUSER;" +
-  " GRANT CREATE, USAGE ON SCHEMA public TO applier; GRANT anon, authenticated, service_role TO applier;" +
-  " GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;" +
-  // 本番の既定に似せる: 076 より前の Supabase は anon・authenticated に ALL を付けていた。service_role は今も ALL
-  " ALTER DEFAULT PRIVILEGES FOR ROLE applier IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;";
-const applyAs = (db, sql) => db.exec(`BEGIN; SET LOCAL ROLE applier; ${sql} COMMIT;`);
-const rejects = async (db, q, p = []) => {
-  try {
-    await db.query(q, p);
-    return false;
-  } catch {
-    return true;
-  }
-};
-/** 役を切り替えて1文を流し、permission denied で落ちたかを返す */
-const deniedAs = async (db, role, q) => {
+// 本番に似せた役: applier は superuser でない。076 より前の Supabase の既定（anon・authenticated にも ALL）を再現する
+const SETUP_ROLES = [
+  "CREATE ROLE anon",
+  "CREATE ROLE authenticated",
+  "CREATE ROLE service_role BYPASSRLS",
+  "CREATE ROLE applier NOSUPERUSER",
+  "GRANT CREATE, USAGE ON SCHEMA public TO applier",
+  "GRANT anon, authenticated, service_role TO applier",
+  "GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role",
+  "ALTER DEFAULT PRIVILEGES FOR ROLE applier IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role",
+].join("; ");
+const runMigration = (db) => db.exec(["BEGIN", "SET LOCAL ROLE applier", SQL_224, "COMMIT"].join(";\n"));
+/** 文が失敗すれば true（制約で拒まれたかを見る） */
+const fails = (db, q, p = []) => db.query(q, p).then(() => false, () => true);
+/** role で1文を流し、権限の拒否で落ちたら true。権限以外のエラーは試験の失敗にする */
+async function deniedFor(db, role, q) {
   await db.exec(`SET ROLE ${role}`);
-  try {
-    await db.query(q);
-    return false;
-  } catch (e) {
-    assert.match(String(e?.message), /permission denied/, `${role} のエラーは権限の拒否であること: ${e?.message}`);
-    return true;
-  } finally {
-    await db.exec("RESET ROLE");
-  }
-};
+  const err = await db.query(q).then(() => null, (e) => e);
+  await db.exec("RESET ROLE");
+  if (err) assert.match(String(err.message), /permission denied/, `${role}: ${err.message}`);
+  return err !== null;
+}
 const HOURS = Array.from({ length: 24 }, (_, h) => 100 + h);
 const INSERT =
   "INSERT INTO tide_station_daily(station_code, tide_date, hourly_cm, high_times, high_cm, low_times, low_cm, source) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)";
@@ -49,8 +43,8 @@ const row = (over = {}) => {
 
 async function fresh() {
   const db = new PGlite();
-  await db.exec(ROLES);
-  await applyAs(db, SQL_224);
+  await db.exec(SETUP_ROLES);
+  await runMigration(db);
   return db;
 }
 
@@ -60,7 +54,7 @@ test("db-apply の検査で拒否が無い", () => {
 
 test("superuser でない役で2回当てて落ちない", async () => {
   const db = await fresh();
-  await applyAs(db, SQL_224);
+  await runMigration(db);
   const cols = await db.query(
     "SELECT column_name FROM information_schema.columns WHERE table_name = 'tide_station_daily' ORDER BY ordinal_position",
   );
@@ -86,13 +80,13 @@ test("形の正しい行は入り、崩れた行は拒まれる", async () => {
     "主キーの重なり": {},
   };
   for (const [name, over] of Object.entries(bad)) {
-    assert.ok(await rejects(db, INSERT, row({ d: name === "主キーの重なり" ? "2025-06-01" : "2025-07-01", ...over })), name);
+    assert.ok(await fails(db, INSERT, row({ d: name === "主キーの重なり" ? "2025-06-01" : "2025-07-01", ...over })), name);
   }
   // 2次元・下限が 0 の配列は、パラメータでなく文の中の配列の文字で確かめる
   const lit = (h) =>
     `INSERT INTO tide_station_daily(station_code, tide_date, hourly_cm, source) VALUES ('TK', '2025-08-01', ${h}, 'jma_suisan')`;
-  assert.ok(await rejects(db, lit(`'[0:23]={${HOURS.join(",")}}'::smallint[]`)), "下限が 0");
-  assert.ok(await rejects(db, lit(`'{{${HOURS.slice(0, 12).join(",")}},{${HOURS.slice(12).join(",")}}}'::smallint[]`)), "2次元");
+  assert.ok(await fails(db, lit(`'[0:23]={${HOURS.join(",")}}'::smallint[]`)), "下限が 0");
+  assert.ok(await fails(db, lit(`'{{${HOURS.slice(0, 12).join(",")}},{${HOURS.slice(12).join(",")}}}'::smallint[]`)), "2次元");
   const n = await db.query("SELECT count(*)::int AS n FROM tide_station_daily");
   assert.equal(n.rows[0].n, 2);
 });
@@ -108,10 +102,10 @@ test("RLS が有効で、anon・authenticated は読めるが書けない（既�
     await db.exec("RESET ROLE");
     assert.deepEqual(got.rows, [{ station_code: "TK", d: "2025-06-01" }], `${role} の SELECT`);
     assert.ok(
-      await deniedAs(db, role, "INSERT INTO tide_station_daily(station_code, tide_date, hourly_cm, source) VALUES ('KM', '2025-06-01', '{1}', 'jma_suisan')"),
+      await deniedFor(db, role, "INSERT INTO tide_station_daily(station_code, tide_date, hourly_cm, source) VALUES ('KM', '2025-06-01', '{1}', 'jma_suisan')"),
       `${role} の INSERT`,
     );
-    assert.ok(await deniedAs(db, role, "DELETE FROM tide_station_daily"), `${role} の DELETE`);
+    assert.ok(await deniedFor(db, role, "DELETE FROM tide_station_daily"), `${role} の DELETE`);
   }
 });
 
