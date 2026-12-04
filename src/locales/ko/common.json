@@ -4891,7 +4891,8 @@
       "group": {
         "today": "오늘",
         "racers": "☆ 선수",
-        "venues": "☆ 경기장"
+        "venues": "☆ 경기장",
+        "venueData": "경기장 데이터"
       },
       "desc": {
         "my_upcomingDeadline": "다음 마감 레이스와 주의도",

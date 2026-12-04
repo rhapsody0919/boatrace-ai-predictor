@@ -140,3 +140,26 @@
   font-size: 13px;
   cursor: pointer;
 }
+
+/* 会場の選びは3列の格子（24会場が1画面に収まる）。名前の下に「足す」「✓ 入っている」 */
+.my-add-sheet__venue-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.my-add-sheet__opt--venue {
+  grid-template-columns: 1fr;
+  gap: 0;
+  justify-items: center;
+  min-height: 52px;
+  padding: 4px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.my-add-sheet__opt--venue .my-add-sheet__state {
+  font-size: 11px;
+}

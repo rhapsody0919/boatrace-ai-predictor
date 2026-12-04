@@ -4891,7 +4891,8 @@
       "group": {
         "today": "今日",
         "racers": "☆的選手",
-        "venues": "☆的場地"
+        "venues": "☆的場地",
+        "venueData": "場地數據"
       },
       "desc": {
         "my_upcomingDeadline": "下一場截止的比賽與注意度",
