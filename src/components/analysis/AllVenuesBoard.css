@@ -4,6 +4,25 @@
   margin: 0 0 var(--space-3, 12px);
 }
 
+/* 375px は縦に積むので、上に飛び先（押せる高さ44px）。2列のときは出さない */
+.avb-jump {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.avb-jump a {
+  flex: 1;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+}
+
 .avb-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -13,6 +32,9 @@
 @media (min-width: 1024px) {
   .avb-grid {
     grid-template-columns: 1fr 1.2fr;
+  }
+  .avb-jump {
+    display: none;
   }
 }
 
@@ -108,5 +130,34 @@
   /* 出目は数字の列が3つなので、会場の列を広く（注記が3〜4行に折れないように） */
   .avb-outcome .avb-venue {
     width: 30%;
+  }
+}
+/* 全国と偶然では説明しにくいほど違う所。良し悪しの色は使わず、値は太字、差だけを小さな札で囲む（R3） */
+.avb-mark {
+  font-weight: 700;
+}
+.avb-table .avb-diff {
+  width: fit-content;
+  margin: 1px auto 0;
+  border: 1px solid var(--text-secondary);
+  border-radius: 4px;
+  padding: 0 3px;
+}
+.avb-technique thead th {
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+@media (max-width: 600px) {
+  .avb-technique .avb-venue {
+    width: 25%;
+  }
+  .avb-technique th,
+  .avb-technique td {
+    font-size: var(--font-size-xs);
+  }
+  .avb-technique small,
+  .avb-technique .avb-diff {
+    font-size: var(--font-size-2xs);
+    padding: 0 1px;
   }
 }
