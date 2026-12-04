@@ -8,7 +8,7 @@ test.describe("分析ツールのタブの組", () => {
     const chips = page.locator(".analysis-group-chip");
     await expect(chips).toHaveText(["会場の傾向", "モーター", "選手", "スタート・展示", "レースと実績"]);
     await expect(chips.filter({ hasText: "会場の傾向" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator(".analysis-tab-btn")).toHaveCount(20);
+    await expect(page.locator(".analysis-tab-btn")).toHaveCount(21);
 
     await chips.filter({ hasText: "モーター" }).click();
     await expect(page).toHaveURL(/[?&]tab=motor(&|$)/);
