@@ -144,7 +144,7 @@ function useSubjectFocus(sheetRef, subject) {
 export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null }) {
   const { t } = useTranslation();
   const [pinsHint, setPinsHint] = useState(false);
-  const [limit, setLimit] = useState(false);
+  const [limit, setLimit] = useState(items.length >= LAYOUT_LIMIT);
   const add = (item) => onAdd(item) === "limit" && setLimit(true);
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
@@ -180,7 +180,9 @@ export default function MyAddSheet({ items, onAdd, onClose, initialSubject = nul
               <Option key={card} card={card} has={!SUBJECT[card] && cards.has(card)} onPick={pick} />,
               // 気になるレースの案内は、押した行のすぐ下に出す（板の頭だと気づかない。ファン評価 P2）
               card === "race.pins" && pinsHint && (
-                <p key="pins-hint" className="my-add-sheet__hint" role="status">{t("myBoard.add.pinsHint")}</p>
+                <p key="pins-hint" className="my-add-sheet__hint" role="status">
+                  {t("myBoard.add.pinsHint")} <Link to="/" onClick={onClose}>{t("myBoard.add.findRaces")}</Link>
+                </p>
               ),
             ])}
           </section>

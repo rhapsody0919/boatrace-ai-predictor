@@ -129,8 +129,7 @@ function useLayoutActions(layout, keys, { showToast, hide }, t) {
   // 結果を返し、板は上限を板の中に出す（トーストは板の下に隠れた）
   const addPart = (item, done) => {
     const result = report(layout.add(item));
-    if (result === "limit") showToast(t("myBoard.add.limit"), "error", { duration: TOAST_MS });
-    if (result !== "added") return result;
+    if (result !== "added") return result; // 上限は板の中に出す（トーストと二重に読まれない）
     trackEvent("my_part_add", { part_type: item.card, my_entry: "my_page" });
     trackMyEffect("add");
     done();
@@ -336,7 +335,8 @@ export default function MyDashboard() {
           {/* 上の入口（screens §3 のタブの行の右端の代わり。タブの行はレースボードと一緒に出す）。スマホでは
               ページの末の入口が約3画面下になった（ファン評価 P2） */}
           {status !== "empty" && editable && (
-            <button type="button" className="my-dashboard__add-top" disabled={full} onClick={() => setSheet({ subject: null })}>
+            // 12個でも押せる。板の頭に「12個まで。1つ外すと足せる」を出す（薄いだけでは理由が分からない。ファン評価 P2）
+            <button type="button" className="my-dashboard__add-top" onClick={() => setSheet({ subject: null })}>
               {t("myBoard.add.openShort")}
             </button>
           )}
