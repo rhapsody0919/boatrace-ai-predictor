@@ -5,9 +5,9 @@ import InlineFetchError from "../InlineFetchError";
 /**
  * グランプリの開催中の頭（オーナー承認のモック 2026-12-04）: 日の札・今日の第11R・第12R のカード・明日の案内。
  * 材料は grandPrixTodayOf の結果（today）と日程（days）を props で受ける。予想は出さない（公式の番組と結果だけ）
- * @param {{today: object|null, days: object[], venueCode: number, venueName: string, failed?: boolean, onRetry?: () => void}} props
+ * @param {{today: object|null, days: object[], venueCode: number, failed?: boolean, onRetry?: () => void}} props
  */
-export default function GrandPrixToday({ today, days, venueCode, venueName, failed = false, onRetry }) {
+export default function GrandPrixToday({ today, days, venueCode, failed = false, onRetry }) {
   if (failed) return <InlineFetchError message="今日のグランプリの番組を取れませんでした" onRetry={onRetry} />;
   if (!today) return null;
   const day = days[today.day - 1];
@@ -23,7 +23,14 @@ export default function GrandPrixToday({ today, days, venueCode, venueName, fail
       </div>
       <section className="gp-section" aria-labelledby="gp-today-h">
         <h2 id="gp-today-h">今日のグランプリ</h2>
-        {today.races.length === 0 && <p>今日のグランプリのレースの番組は、まだ取れていません。</p>}
+        {today.races.length === 0 && (
+          <p>
+            今日のグランプリのレースの番組を、公式からまだ取得できていません。
+            <a href={`https://www.boatrace.jp/owpc/pc/race/raceindex?jcd=${venueCode}`} target="_blank" rel="noopener noreferrer">
+              公式の番組を見る →
+            </a>
+          </p>
+        )}
         {today.races.map((r) => (
           <RaceCard key={r.raceNumber} race={r} />
         ))}
@@ -36,11 +43,8 @@ export default function GrandPrixToday({ today, days, venueCode, venueName, fail
             {next.stage}。{next.body}
           </p>
         )}
-        <p className="gp-strong">
-          <Link to={`/venue/${venueCode}`}>{venueName}の会場ページ（今日の全レース）→</Link>
-        </p>
         <p className="gp-note">
-          番組と結果は公式の発表のとおりに出しています。過去のレースと公式のデータを並べるもので、結果を保証するものではありません。
+          番組と結果は公式の発表のとおりに出しています。予想ではなく、結果を保証するものではありません。
         </p>
       </div>
     </>
@@ -54,7 +58,8 @@ function RaceCard({ race }) {
         <span className="gp-strong">
           第{race.raceNumber}R {race.name}
         </span>
-        {race.startTime && <span className="gp-sub">締切予定 {race.startTime}</span>}
+        {/* 終わった・中止のレースは締切を出さない（結果の行で分かるように） */}
+        {race.startTime && !race.result && <span className="gp-sub">締切予定 {race.startTime}</span>}
       </p>
       <table className="gp-today-entries">
         <tbody>
@@ -65,7 +70,7 @@ function RaceCard({ race }) {
               </td>
               <td translate="no">{e.name}</td>
               <td>{e.grade}</td>
-              <td>{e.winRate != null && `勝率 ${e.winRate}`}</td>
+              <td>{e.winRate && `勝率 ${e.winRate}`}</td>
               <td>{e.group && <span className="gp-today-group">{e.group}</span>}</td>
             </tr>
           ))}
@@ -77,8 +82,8 @@ function RaceCard({ race }) {
       {race.result && (
         <p className="gp-today-result" data-testid="gp-today-result">
           {race.result.cancelled
-            ? "結果 中止・不成立"
-            : `結果 ${race.result.order.join("-")}（1着 ${race.result.winnerName ?? `${race.result.order[0]}号艇`}）`}
+            ? "中止"
+            : `結果 1着 ${race.result.winnerLane}号艇${race.result.winnerName ? ` ${race.result.winnerName}` : ""}`}
         </p>
       )}
     </div>
