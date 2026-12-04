@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
@@ -9,6 +10,10 @@ import {
   VenueVsNational,
 } from "../components/meet/GrandPrixCharts";
 import GrandPrixPeriodTrend from "../components/meet/GrandPrixPeriodTrend";
+import GrandPrixToday from "../components/meet/GrandPrixToday";
+import { getRaces } from "../services/scheduleQueries.js";
+import { grandPrixTodayOf } from "../pure/grandPrixToday.js";
+import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { DAYS, EDITION, FAQ, FLOW, PAST_FINALS, PRIZE_RANKING } from "../data/grandPrixFeature.js";
 import { grandPrixPhase } from "../pure/grandPrixPhase.js";
 import { getTodayJST } from "../utils/dateUtils";
@@ -91,7 +96,57 @@ function PrizeSection() {
   );
 }
 
+/** 題・日数の帯・会場ページへの導線 */
+function PageHead({ phase, hasProgramDay }) {
+  return (
+    <header className="gp-head">
+      <span className="gp-badge">SG</span>
+      <h1>
+        ボートレース グランプリ{year} 特集（{venueName} {EDITION.longDates}）
+      </h1>
+      {/* 番組の日目（GrandPrixToday）が出る日は、暦で数える日数の箱を重ねて出さない（順延で数が食い違うため） */}
+      {!hasProgramDay && (
+        <Countdown
+          phase={phase}
+          openLabel={EDITION.shortDates.split("〜")[0]}
+        />
+      )}
+      <p>年間の獲得賞金の上位18人が出場する、1年の総決算の大会です。</p>
+      <p className="gp-strong">
+        <Link to={`/venue/${venueCode}`}>{venueName}の会場ページ（その日の出走表）→</Link>
+      </p>
+    </header>
+  );
+}
+
+// 賞金の順の18人の名前（1〜6位が2ndから）。2nd のカードの組の札に使う（今日のレースの応答に登録番号が無い）
+const PRIZE_NAMES = PRIZE_RANKING.racers.map((r) => r.name);
+
+/** 開催中（暦の上）だけ今日の番組を取る。何日目かは番組の series_day で決める（grandPrixTodayOf） */
+function useGrandPrixToday(during) {
+  const [state, setState] = useState({ today: null, failed: false });
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    if (!during) return undefined;
+    let cancelled = false;
+    getRaces()
+      .then((res) => {
+        if (!cancelled) setState({ today: grandPrixTodayOf(res?.data, venueCode, PRIZE_NAMES, isRaceCancelled), failed: false });
+      })
+      .catch((err) => {
+        console.error("今日のグランプリの番組の取得に失敗", err?.message ?? String(err));
+        if (!cancelled) setState({ today: null, failed: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [during, reload]);
+  return { ...state, retry: () => setReload((n) => n + 1) };
+}
+
 export default function GrandPrixPage() {
+  const phase = grandPrixPhase(getTodayJST(), EDITION);
+  const gpToday = useGrandPrixToday(phase.phase === "during");
   return (
     <>
       <title>{TITLE}</title>
@@ -106,20 +161,14 @@ export default function GrandPrixPage() {
             { name: "グランプリ特集", url: "/grandprix" },
           ]}
         />
-        <header className="gp-head">
-          <span className="gp-badge">SG</span>
-          <h1>
-            ボートレース グランプリ{year} 特集（{venueName} {EDITION.longDates}）
-          </h1>
-          <Countdown
-            phase={grandPrixPhase(getTodayJST(), EDITION)}
-            openLabel={EDITION.shortDates.split("〜")[0]}
-          />
-          <p>年間の獲得賞金の上位18人が出場する、1年の総決算の大会です。</p>
-          <p className="gp-strong">
-            <Link to={`/venue/${venueCode}`}>{venueName}の会場ページ（その日の出走表）→</Link>
-          </p>
-        </header>
+        <PageHead phase={phase} hasProgramDay={gpToday.today !== null} />
+        <GrandPrixToday
+          today={gpToday.today}
+          days={DAYS}
+          venueCode={venueCode}
+          failed={gpToday.failed}
+          onRetry={gpToday.retry}
+        />
         <PrizeSection />
         <Section id="gp-trend-h" title="出場18人の期ごとの成績">
           <GrandPrixPeriodTrend racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />
