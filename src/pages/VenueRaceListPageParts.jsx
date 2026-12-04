@@ -35,8 +35,9 @@ export function VenueCards({ venueCode, date, showCardsInGrid }) {
 }
 
 // 出走表の後の「<会場>のコース別成績と特徴（直近1年）」の節（BOA-1687）。開いた状態で出す
-export function VenueCourseSection({ venueCode }) {
-  return <VenueCharacteristicsCard venueCode={venueCode} />;
+// today: 本日のページだけ { date, startClocks }（「潮と成績」の「今日の潮」の1行。過去の日は null）
+export function VenueCourseSection({ venueCode, today = null }) {
+  return <VenueCharacteristicsCard venueCode={venueCode} today={today} />;
 }
 
 // 見出しの直下の常設の要約2行（BOA-1189）と、その直下の節へのページ内リンク（375px では節が出走表12R分

@@ -5,13 +5,16 @@
  * 数字は静的な JSON（public/data/tide-venue-stats.json、scripts/analysis/tide-effect/tide-venue-stats.mjs が作る）。
  * 太字は台本の判定（そろえても偶然の幅を超え、2024年以降も同じ向き）をそのまま使う。色の良し悪しは付けない（棒は灰）。
  * 読めなければ InlineFetchError（「データなし」にしない）。/venue は TRANSLATED_PATHS 対象のため文言は i18n
+ * 本日のページだけ、見出しの下に「今日の潮」の1行（tide_station_daily の推算と締切の時刻。行が無ければ出さない）
  */
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton";
 import { TIDE_STATIONS } from "../../data/tideStations";
-import { tideVenueView, barScaleMax, signedPt } from "../../pure/tideVenueView";
+import { tideVenueView, barScaleMax, signedPt, todayTide } from "../../pure/tideVenueView";
+import { fromStationDailyRow } from "../../pure/tide";
+import { getTideStationDays } from "../../services/venueQueries3";
 import "./VenueTideSection.css";
 
 const DATA_URL = "/data/tide-venue-stats.json";
@@ -39,6 +42,50 @@ function useTideStats(enabled) {
     setReloadKey((k) => k + 1);
   };
   return { ...state, retry };
+}
+
+function useTideDays(stationCode, date) {
+  const [state, setState] = useState({ rows: null, failed: false });
+  const [reloadKey, setReloadKey] = useState(0);
+  useEffect(() => {
+    if (!stationCode || !date) return undefined;
+    let alive = true;
+    getTideStationDays(stationCode, date)
+      .then((rows) => alive && setState({ rows, failed: false }))
+      .catch(() => alive && setState({ rows: null, failed: true }));
+    return () => {
+      alive = false;
+    };
+  }, [stationCode, date, reloadKey]);
+  const retry = () => {
+    setState({ rows: null, failed: false });
+    setReloadKey((k) => k + 1);
+  };
+  return { ...state, retry };
+}
+
+// 今日の潮（推算）: 締切の最初〜最後に入る満潮・干潮と、締切が上げ潮になる時間帯。
+// 満潮・干潮が範囲に無い日は出さない（前置き「今日の潮（推算）：」が消え、過去の集計の説明に読めるため。ファン評価 12/4）
+function TodayTide({ station, today }) {
+  const { t } = useTranslation();
+  const { rows, failed, retry } = useTideDays(station.code, today?.date);
+  if (!today) return null;
+  if (failed) return <InlineFetchError message={t("venueCharacteristics.tide.fetchError")} onRetry={retry} />;
+  if (!rows) return null;
+  const day = fromStationDailyRow(rows.find((r) => r.tide_date === today.date));
+  const next = fromStationDailyRow(rows.find((r) => r.tide_date > today.date));
+  const v = todayTide(day, next, today.startClocks);
+  if (!v || v.events.length === 0) return null;
+  const tt = (k, o) => t(`venueCharacteristics.tide.${k}`, o);
+  const sep = tt("separator");
+  const events = v.events.map((e) => tt(e.kind, { clock: e.clock })).join(sep);
+  const windows = v.risingWindows.map((w) => tt("window", w)).join(sep);
+  return (
+    <p className="venue-tide-today" data-testid="venue-tide-today">
+      {tt("today", { events })}
+      {v.risingWindows.length > 0 && tt("todayRising", { windows })}
+    </p>
+  );
 }
 
 function Bar({ label, sub, rate, n, diff, bold, base, scale }) {
@@ -103,7 +150,7 @@ function Source({ station }) {
   );
 }
 
-export default function VenueTideSection({ venueCode }) {
+export default function VenueTideSection({ venueCode, today = null }) {
   const { t } = useTranslation();
   const station = TIDE_STATIONS[Number(venueCode)];
   const { data, failed, retry } = useTideStats(Boolean(station));
@@ -127,6 +174,7 @@ export default function VenueTideSection({ venueCode }) {
           {t("venueCharacteristics.tide.substitute", { station: station.name })}
         </p>
       )}
+      <TodayTide station={station} today={today} />
       {view.metrics.map((m) => (
         <Metric key={m.key} metric={m} />
       ))}
