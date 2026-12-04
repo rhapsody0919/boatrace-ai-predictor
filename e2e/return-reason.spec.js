@@ -7,10 +7,11 @@ import { test, expect, e2eTodayJST } from "./fixtures.js";
  */
 
 const VENUE = 12; // 住之江
-const today = e2eTodayJST();
-const raceId = `${today}-12-08`;
+// 日付は試験の中で求める（最上位で録画の時刻を読むと、録画の無い一覧の job（--list）が落ちる）
+const today = () => e2eTodayJST();
+const raceId = () => `${today()}-12-08`;
 const addDays = (n) =>
-  new Date(Date.parse(`${today}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  new Date(Date.parse(`${today()}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
 const entries = [1, 2, 3, 4, 5, 6].map((number) => ({
   number, racerId: 9000 + number, name: `選手${number}`, grade: "A1",
@@ -18,7 +19,8 @@ const entries = [1, 2, 3, 4, 5, 6].map((number) => ({
 
 // fixture が Cookie の同意（rejected）を先に入れるので、そのままでは既存の端末（legacy）に見える。
 // 新規の端末は初回の日を今日にして始める（legacy の判定そのものは verify-return-reason.js と下の「既存の端末」）
-async function setup(page, { endIn = 2, random = 0.1, store = { "boatai-user:first-day": today }, seriesDay = 6 - endIn } = {}) {
+async function setup(page, { endIn = 2, random = 0.1, firstDayIn = 0, seriesDay = 6 - endIn } = {}) {
+  const store = firstDayIn === null ? {} : { "boatai-user:first-day": addDays(firstDayIn) };
   await page.addInitScript(({ store }) => {
     if (sessionStorage.getItem("rr-setup")) return; // 読み込み直しでは保存を戻さない
     sessionStorage.setItem("rr-setup", "1");
@@ -35,7 +37,7 @@ async function setup(page, { endIn = 2, random = 0.1, store = { "boatai-user:fir
         generatedAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
         races: [{
-          raceId, venueCode: VENUE, venue: "住之江", raceNumber: 8, startTime: "23:50",
+          raceId: raceId(), venueCode: VENUE, venue: "住之江", raceNumber: 8, startTime: "23:50",
           raceGrade: "G1", seriesDay, isFinalDay: endIn === 0, cancellationStatus: null, entries, predictions: {},
         }],
       },
@@ -61,7 +63,7 @@ const events = (page, name) =>
 
 test("新規の端末: 出走表の直下に出て、☆で文が変わり、効きの記録を送る", async ({ page }) => {
   await setup(page);
-  await page.goto(`/race/${raceId}`);
+  await page.goto(`/race/${raceId()}`);
   await expect(card(page)).toBeVisible({ timeout: 30000 });
   await expect(card(page).locator(".meet-next-card__lead")).toContainText("住之江の今節は");
   await expect(card(page).locator(".meet-next-card__lead em")).toContainText("の優勝戦まで、あと2日");
@@ -92,7 +94,7 @@ test("新規の端末: 出走表の直下に出て、☆で文が変わり、効
 
 test("今節タブへ移り、閉じたら読み込み直しても出ない", async ({ page }) => {
   await setup(page);
-  await page.goto(`/race/${raceId}`);
+  await page.goto(`/race/${raceId()}`);
   await expect(card(page)).toBeVisible({ timeout: 30000 });
   await card(page).locator(".meet-next-card__link").click();
   await expect.poll(() => new URL(page.url()).searchParams.get("tab")).toBe("meet");
@@ -110,15 +112,15 @@ test("今節タブへ移り、閉じたら読み込み直しても出ない", as
 });
 
 for (const [name, options, start] of [
-  ["2日目の端末", { store: { "boatai-user:first-day": addDays(-1) } }, []],
-  ["既存の端末（同意の答えがある）", { store: {} }, []],
+  ["2日目の端末", { firstDayIn: -1 }, []],
+  ["既存の端末（同意の答えがある）", { firstDayIn: null }, []],
   ["off の組（記録だけ送る）", { random: 0.9 }, [["event", "return_effect_start", { rc_cell: "off_meet" }]]],
   ["節の最終日", { endIn: 0 }, []],
   ["順延した節（公式の日目が予定の暦より1日遅い）", { seriesDay: 3 }, []],
 ]) {
   test(`${name}には出さない`, async ({ page }) => {
     await setup(page, options);
-    await page.goto(`/race/${raceId}`);
+    await page.goto(`/race/${raceId()}`);
     await expect(page.locator(".data-race-table")).toBeVisible({ timeout: 30000 });
     await expect.poll(() => events(page, "return_effect_start"), { timeout: 5000 }).toEqual(start);
     await page.waitForTimeout(1000);
