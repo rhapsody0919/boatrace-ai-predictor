@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useFavorites } from "../../hooks/useFavorites.js";
 import { LAYOUT_LIMIT } from "../../pure/indicatorLayout.js";
+import { MY_PART_PICS as PICS } from "../../pure/myParts.js";
 import { getAllRacersLite } from "../../services/racerQueries.js";
 import "./MyAddSheet.css";
 
@@ -17,24 +18,16 @@ const GROUPS = [
   { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats"] },
   { key: "venues", cards: ["my.favoriteVenuesToday", "venue.courseFirstRate"] },
 ];
-// 形の見本の棒の高さ（%）。中身の図の形を静止画で示すだけ（試作の見本と同じ）
-const PICS = {
-  "my.upcomingDeadline": [40, 60, 50, 70],
-  "my.todayInCaution": [80, 50, 30],
-  "my.gradeRacesToday": [70, 50, 60],
-  "my.formRanking": [90, 75, 60, 50, 40],
-  "my.venuesToday": [50, 50, 50, 50, 50, 50],
-  "race.pins": [30, 70, 50],
-  "my.favoriteRuns": [60, 40, 70],
-  "my.favoriteVenuesToday": [60, 40, 80],
-  "racer.courseStats": [90, 50, 40, 30, 20, 10],
-  "venue.courseFirstRate": [95, 35, 25, 20, 12, 6],
-};
 const SUBJECT = { "racer.courseStats": "racer", "venue.courseFirstRate": "venue" };
 
 const keyOf = (card) => card.replace(".", "_");
 
-/** ☆の選手・会場から主語を選ぶ一覧。もう置いてある主語は「✓ 入っている」。☆0 は案内とリンク */
+const ALL_VENUES = Array.from({ length: 24 }, (_, i) => i + 1);
+
+/**
+ * ☆の選手・会場から主語を選ぶ一覧。もう置いてある主語は「✓ 入っている」。選手の☆0 は案内とリンク。
+ * 会場は☆を先に、その下の「ほかの会場」で24会場のどれでも選べる（☆0 の人も足せる。オーナー 2026-12-04 案A）
+ */
 function SubjectList({ card, items, onAdd, onBack }) {
   const { t } = useTranslation();
   const { racers, venues } = useFavorites();
@@ -48,28 +41,34 @@ function SubjectList({ card, items, onAdd, onBack }) {
     );
   }, [isRacer]);
   const ids = isRacer ? racers : venues;
+  const others = isRacer ? [] : ALL_VENUES.filter((code) => !venues.includes(code));
   const paramOf = (id) => (isRacer ? { racerId: id } : { venueCode: id });
   const has = (id) => items.some((it) => it.card === card && (isRacer ? it.params?.racerId === id : it.params?.venueCode === id));
   // 名前が取れない間・取れなかったときも、/my の部品と同じ「登録番号 N」で誰かを示す（ファン評価 T4c-2 P2）
   const racerLabel = (id) => (names?.get(id) ? `${names.get(id)}（${id}）` : t("myBoard.racerIdOnly", { racerId: id }));
   const label = (id) => (isRacer ? racerLabel(id) : t(`venues.${id}`));
+  const row = (id) => (
+    <button key={id} type="button" className="my-add-sheet__opt my-add-sheet__opt--subject" disabled={has(id)}
+      onClick={() => onAdd({ card, params: paramOf(id) })}>
+      <span translate="no">{label(id)}</span>
+      <span className="my-add-sheet__state">{t(has(id) ? "myBoard.add.has" : "myBoard.add.add")}</span>
+    </button>
+  );
   return (
     <section>
       <button type="button" className="my-add-sheet__back" onClick={onBack}>{t("myBoard.add.back")}</button>
       <h4 className="my-add-sheet__group">{t(`myBoard.parts.${keyOf(card)}`)}</h4>
-      {ids.length === 0 ? (
+      {isRacer && ids.length === 0 && (
         <p className="my-add-sheet__hint">
-          {t(isRacer ? "myBoard.add.noFavRacers" : "myBoard.add.noFavVenues")}{" "}
-          <Link to={isRacer ? "/racers" : "/"}>{t(isRacer ? "myBoard.add.findRacers" : "myBoard.add.findVenues")}</Link>
+          {t("myBoard.add.noFavRacers")} <Link to="/racers">{t("myBoard.add.findRacers")}</Link>
         </p>
-      ) : (
-        ids.map((id) => (
-          <button key={id} type="button" className="my-add-sheet__opt my-add-sheet__opt--subject" disabled={has(id)}
-            onClick={() => onAdd({ card, params: paramOf(id) })}>
-            <span translate="no">{label(id)}</span>
-            <span className="my-add-sheet__state">{t(has(id) ? "myBoard.add.has" : "myBoard.add.add")}</span>
-          </button>
-        ))
+      )}
+      {ids.map(row)}
+      {others.length > 0 && (
+        <>
+          {ids.length > 0 && <h4 className="my-add-sheet__group">{t("myBoard.add.otherVenues")}</h4>}
+          {others.map(row)}
+        </>
       )}
     </section>
   );
@@ -87,16 +86,16 @@ function Option({ card, has, onPick }) {
         <small>{t(`myBoard.add.desc.${keyOf(card)}`)}</small>
       </span>
       <span className="my-add-sheet__state">
-        {t(SUBJECT[card] ? "myBoard.add.pick" : has ? "myBoard.add.has" : "myBoard.add.add")}
+        {t(SUBJECT[card] === "venue" ? "myBoard.add.pickVenue" : SUBJECT[card] ? "myBoard.add.pick" : has ? "myBoard.add.has" : "myBoard.add.add")}
       </span>
     </button>
   );
 }
 
-export default function MyAddSheet({ items, onAdd, onClose }) {
+export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null }) {
   const { t } = useTranslation();
   const [pinsHint, setPinsHint] = useState(false);
-  const [subject, setSubject] = useState(null); // 主語を選んでいる部品の card
+  const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
   const cards = new Set(items.map((it) => it.card));
 

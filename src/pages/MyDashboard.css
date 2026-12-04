@@ -38,6 +38,57 @@
   display: block;
 }
 
+.my-dashboard__samples {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.my-dashboard__sample {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 140px;
+  padding: 6px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--surface-page);
+  font-size: 11px;
+  color: var(--text-primary);
+}
+
+.my-dashboard__sample-pic {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 36px;
+  padding: 4px;
+  border-radius: 4px;
+  background: var(--surface-card);
+}
+
+.my-dashboard__sample-pic i {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--brand-accent-primary);
+  opacity: 0.45;
+}
+
+.my-dashboard__sample button {
+  margin-top: auto;
+  min-height: 44px;
+  border: 1px dashed var(--brand-accent-primary);
+  border-radius: 6px;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .my-dashboard__parts {
   --my-gap: 12px;
   display: grid;
@@ -183,9 +234,14 @@
 .my-dashboard--dragging .my-part__body,
 .my-dashboard--dragging .my-part__sub,
 .my-dashboard--dragging .my-part__more,
-.my-dashboard--dragging .my-part__menu-wrap,
-.my-dashboard--dragging .my-dashboard__banner {
+.my-dashboard--dragging .my-part__menu-wrap {
   display: none;
+}
+
+/* 帯は場所を残して見えなくする。消すと見本の入った帯の高さだけ部品が上へずれ、掴んだ指の下に別の部品が来て
+   落とす先が1つずれた（T4c-3 で帯が高くなって my-dashboard-drag.spec.js が落ちた） */
+.my-dashboard--dragging .my-dashboard__banner {
+  visibility: hidden;
 }
 
 .my-part-zero {
