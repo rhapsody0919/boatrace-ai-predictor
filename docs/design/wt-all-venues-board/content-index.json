@@ -1,0 +1,13 @@
+{
+  "feature": "候補④ 全国・全場の表（/winning-technique のタブ。全場の出目・決まり手、後にスリット隊形×コース）",
+  "released": "2026-12-04",
+  "content": {
+    "static_pages": [],
+    "note_articles": [],
+    "blog_posts": [],
+    "youtube_videos": [],
+    "x_posts": []
+  },
+  "not_applicable": true,
+  "not_applicable_reason": "段1 の公開前の索引。ブログ・note の記事は作らない（検索の需要が小さい、出目 ランキング・決まり手は500帯）。X の機能紹介は公開の後に SNS の専用セッションが手動で1本作り、そのときこの索引の x_posts に足す。"
+}
