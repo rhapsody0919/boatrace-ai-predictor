@@ -95,9 +95,10 @@ function AdjustedNote({ note }) {
   return (
     <details className="venue-tide-note venue-tide-adjusted" data-testid="venue-tide-adjusted">
       <summary>{tt("noteAdjSummary")}</summary>
-      {tt("noteAdjHead")}
-      {tt("noteAdjC1", note)}
-      {tt("noteAdjMk", note)}
+      <span className="venue-tide-adjusted__line">{tt("noteAdjHead")}</span>
+      {/* 並びは棒と同じ（まくり → 1コース）、指標ごとに1行 */}
+      <span className="venue-tide-adjusted__line">{tt("noteAdjMk", note).trim()}</span>
+      <span className="venue-tide-adjusted__line">{tt("noteAdjC1", note).trim()}</span>
     </details>
   );
 }
@@ -189,12 +190,13 @@ export default function VenueTideSection({ venueCode, today = null }) {
         </p>
       )}
       <TodayTide station={station} today={today} />
-      {view.metrics.map((m) => (
-        <Metric key={m.key} metric={m} />
-      ))}
+      {/* 予想の材料の一文は今日の潮の直後（棒の下だと、今日のレースへ当てはめる読みを打ち消せない。ファン評価 12/4） */}
       <p className="venue-tide-note" data-testid="venue-tide-auc">
         {t(view.aucMeasured ? "venueCharacteristics.tide.aucMeasured" : "venueCharacteristics.tide.aucUnmeasured")}
       </p>
+      {view.metrics.map((m) => (
+        <Metric key={m.key} metric={m} />
+      ))}
       <AdjustedNote note={view.note} />
       <p className="venue-tide-note">{t("venueCharacteristics.tide.note2")}</p>
       <Source station={station.name} />

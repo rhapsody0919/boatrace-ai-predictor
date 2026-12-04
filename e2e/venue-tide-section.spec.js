@@ -68,6 +68,18 @@ test("江戸川: まくりと1コースの1着率を3行ずつ、太字は JSON 
   await expect(adjusted).toContainText("1コースの1着率: そのまま \u22121.7／+2.2pt、そろえると \u22120.7／+1.3pt（2024年以降 \u22120.2／+0.5pt）。");
   await expect(adjusted).toContainText("まくり: そろえると +1.4／\u22122.4pt（2024年以降 +0.8／\u22122.0pt）。");
   await expect(section).not.toContainText("ポイント");
+  // 折りたたみの中は棒と同じ並び（まくり → 1コース）で1行ずつ
+  const lines = adjusted.locator(".venue-tide-adjusted__line");
+  await expect(lines).toHaveCount(3);
+  await expect(lines.nth(1)).toContainText("まくり:");
+  await expect(lines.nth(2)).toContainText("1コースの1着率:");
+  // 予想の材料の一文は表より上（今日の潮の直後の位置）
+  const aucAbove = await page.evaluate(() => {
+    const a = document.querySelector('[data-testid="venue-tide-auc"]');
+    const b = document.querySelector('[data-testid="venue-tide-makuri"]');
+    return Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(aucAbove).toBe(true);
   // 縦線・棒の右端・pt の意味は指標名の横に1回（まくり 20.6% → 30%、1コース 48.4% → 70%）
   await expect(section.getByTestId("venue-tide-makuri").locator(".venue-tide-metric__scale")).toHaveText("縦線は全体、棒の右端は 30%、pt は全体との差");
   await expect(section.getByTestId("venue-tide-c1win").locator(".venue-tide-metric__scale")).toHaveText("縦線は全体、棒の右端は 70%、pt は全体との差");
