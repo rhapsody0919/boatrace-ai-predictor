@@ -77,7 +77,7 @@ function SubjectList({ card, items, onAdd, onBack }) {
 function Option({ card, has, onPick }) {
   const { t } = useTranslation();
   return (
-    <button type="button" className="my-add-sheet__opt" disabled={has} onClick={() => onPick(card)}>
+    <button type="button" className="my-add-sheet__opt" data-card={card} disabled={has} onClick={() => onPick(card)}>
       <span className="my-add-sheet__pic" aria-hidden="true">
         {PICS[card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
       </span>
@@ -92,19 +92,67 @@ function Option({ card, has, onPick }) {
   );
 }
 
+const FOCUSABLE = "button:not([disabled]), a[href]";
+
+/**
+ * 板のフォーカス（T4c-1 のファン評価 P2）: 開くと ✕ へ、Tab・Shift+Tab は板の中で回し、Esc で閉じ、
+ * 閉じたら開いたボタンへ戻す。開いている間は背後のページを動かさない
+ */
+function useSheetFocus(sheetRef, closeRef, onCloseRef) {
+  useEffect(() => {
+    const opener = document.activeElement;
+    closeRef.current?.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") return onCloseRef.current();
+      if (e.key !== "Tab" || !sheetRef.current) return undefined;
+      const list = [...sheetRef.current.querySelectorAll(FOCUSABLE)];
+      if (list.length === 0) return undefined;
+      const [first, last] = [list[0], list[list.length - 1]];
+      const inside = sheetRef.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
+      return undefined;
+    };
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 開いた時に1回だけ（onClose は ref で最新を読む）
+}
+
+/** ☆の選びの段に入ったら「‹ 戻る」へ、戻ったら元の行へフォーカスを移す（T4c-2 のファン評価 P2） */
+function useSubjectFocus(sheetRef, subject) {
+  const prev = useRef(subject);
+  useEffect(() => {
+    const root = sheetRef.current;
+    if (root && subject) root.querySelector(".my-add-sheet__back")?.focus();
+    else if (root && prev.current) root.querySelector(`[data-card="${prev.current}"]`)?.focus();
+    prev.current = subject;
+  }, [subject, sheetRef]);
+}
+
 export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null }) {
   const { t } = useTranslation();
   const [pinsHint, setPinsHint] = useState(false);
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
-  const cards = new Set(items.map((it) => it.card));
-
+  const sheetRef = useRef(null);
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    onCloseRef.current = onClose;
+  });
+  const cards = new Set(items.map((it) => it.card));
+  useSheetFocus(sheetRef, closeRef, onCloseRef);
+  useSubjectFocus(sheetRef, subject);
 
   const pick = (card) => {
     if (card === "race.pins") return setPinsHint(true);
@@ -115,7 +163,7 @@ export default function MyAddSheet({ items, onAdd, onClose, initialSubject = nul
   return (
     <>
       <div className="my-add-sheet__dim" onClick={onClose} aria-hidden="true" />
-      <div className="my-add-sheet" role="dialog" aria-modal="true" aria-labelledby="my-add-sheet-title">
+      <div ref={sheetRef} className="my-add-sheet" role="dialog" aria-modal="true" aria-labelledby="my-add-sheet-title">
         <div className="my-add-sheet__head">
           <h3 id="my-add-sheet-title">{t("myBoard.add.title", { count: items.length, max: LAYOUT_LIMIT })}</h3>
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={onClose}>✕</button>
