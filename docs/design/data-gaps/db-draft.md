@@ -87,7 +87,7 @@ J1b の性別の出所。案は 214_racer_sex.sql（#3729）として本番に�
   - 関数は値（潮位・位相・満潮と干潮の時刻）だけを返し、効き目の判定を持たない（効き目は江戸川だけが検証を通った。持たせるなら別の関数か定数）
   - 位相の語彙は rising・falling・high・low（満潮・干潮の前後30分）。30分は検証で使った値で、画面の境としては根拠が無い。画面で high・low をどう見せるか（「満潮前後」と出すか、上げ潮・下げ潮に寄せるか）はモックの問いに入れる
   - 締切の出所: 画面は races の今の締切を使う。facts は書いた時点の締切の値（締切が後で変わると、ずれうる）
-  - 締切が23時台のときは翌日の0時の値が要る。読みはいつも2日分（d と d+1）を取り、翌日の行が要るのに無ければ NULL を返す（throw も、前の日の値で補うこともしない）。実際の締切の最大は本番で未確認（窓口が `max(deadline_time)` を読み取りで確かめる）
+  - 締切が23時台のときは翌日の0時の値が要る。読みはいつも2日分（d と d+1）を取り、翌日の行が要るのに無ければ NULL を返す（throw も、前の日の値で補うこともしない）。本番の race_facts.deadline_time は最大 22:54・最小 06:39 で、23時台は0件（窓口が claude_ro で確かめた、2026-12-04）
 - **出典**: 画面に「出典：気象庁ホームページ（URL）」と加工した旨（plan.md のまま）。地点の名前は、会場と地点の対応の定数（src/data、出典つき）に持たせる
 - **干満差の無い会場**（12会場）: 行を持たず、取りにも行かない。画面は「干満差なし」と出すか非表示（モックで決める）
   - 「淡水」と書かない。蒲郡・津は汽水、常滑は海水で、どれも干満差が無い。分け方の正本は `src/data/venueWaterProfiles.js` の `tidal`
@@ -97,7 +97,7 @@ J1b の性別の出所。案は 214_racer_sex.sql（#3729）として本番に�
   - **Cron は今年と翌年だけ**を取る（ADR-0066:38 の取り直しの設計）。2019〜前年は、同じ関数を呼ぶ `scripts/maintenance/` の CLI で取る（約77ファイル、オーナーが `--apply`）。ADR-0066:35・AGENTS.md の「過去分は CLI」に合わせる（system-architect の推奨）
   - 404 は「未公開」として正常に扱う。それ以外の 4xx・5xx と書式の違いは error
   - 地点×年の単位で、行の upsert（1ファイル365行）が済んでから backfill_progress を書く（逆の順だと欠けたまま「済み」になる）。失敗した地点×年は次の日に取り直す
-  - 気象庁は公開の後もファイルを更新しうる。今年と翌年は月に1回 HEAD の Last-Modified を見て、変わっていれば取り直す
+  - 気象庁は公開の後もファイルを更新しうる。今年と翌年は、月の1日（今年）・2日（翌年）に取り直し、変わった行だけを書く（#4250。HEAD の Last-Modified を見る案は、backfill_progress に持つ列が無いのでやめた。費用は月に22ファイル）
   - 監視: 11月末までに翌年の分が全地点そろっていなければ知らせる（ADR-0066:43 の監視の1系統に乗せる）。無いと 1/1 から画面が黙って欠ける
   - 年末: 12/31 の締切は翌年 1/1 の行を読む。翌年の分は2月末に公開されるので間に合う
 - **審査**: system-architect（2026-12-04、判定「直してから進める」、P0・P1 なし）の指摘はこの節に反映した
@@ -141,7 +141,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.tide_station_daily TO service_rol
 ```
 
 - GRANT は facts_coverage（212）と同じく明示する（2026-12-04 の直し。前の案は「書かない」）。claude_ro の SELECT は既定の権限（schema-snapshot.json の defaultPrivileges）。事後に has_table_privilege で確かめる。なお CREATE TABLE の中の array_ndims・array_position は db-apply の許可の外なので、M3 は GRANT が無くても heavy（承認の経路）のまま（dbApplyNameParts.js:43-55）
-- 事前（読み取り）: `SELECT to_regclass('public.tide_station_daily');` が NULL（IF NOT EXISTS は表が既にあると黙って何もしない）。あわせて `SELECT max(deadline_time) FROM public.race_facts;`（締切の最大。23時台があるか）
+- 事前（読み取り）: `SELECT to_regclass('public.tide_station_daily');` が NULL（IF NOT EXISTS は表が既にあると黙って何もしない）。締切の最大は確かめ済み（22:54、上の §2）
 - 事後（読み取り）: `SELECT contype, count(*) FROM pg_constraint WHERE conrelid='public.tide_station_daily'::regclass GROUP BY 1;` で PK 1・CHECK 5。`relrowsecurity` が true、`has_table_privilege('anon', …, 'select')` が **true**（2026-12-04 の直し）、anon の insert が false、service_role の insert・claude_ro の select が true。policy は1行（tide_station_daily_read）
 - 容量（推定、実測なし）: 1行 約290B＋PK 約30B（配列5本の分。最初の案の150B は小さすぎた）で 11地点×365日×9年 ≒ 約3.6万行・約12MB、1年あたり約1.3MB
 - time[] は PostgREST が "HH:MM:SS" で返すので、書き手も同じ形で送る（違う形だと `unchangedRows.js` が毎回「変わった」と見て書き直す）
@@ -193,7 +193,8 @@ REVOKE ALL ON public.race_result_weather FROM authenticated;
   - **M1 の PR で verify の部品を直す**: verifyData/race-facts-migration-files.js は 212・213 しか流さない。RACE_FACT_COLUMNS に field_gender を足すと、それで INSERT する verify 3本（race-facts-kb-rows:145・race-facts-main-rows:106・wind-sector-rows）が PGlite で列を知らずに落ちる。部品に M1 の SQL を export する1行を足し、212 → 213 → M1 と流す（期待値は緩めない。部品の変更が H5 の分類器に当たるかは未検証）
   - M3: 24でない配列・2次元・下限が0・NULL を含む配列・満潮の時刻と値の数の違い・5回目の満潮が拒まれる。主キーの重なりで upsert が1行のまま
   - M4: 気象が全部 NULL の行・race_id と race_date の食い違いが拒まれる
-  - 全部: `SET ROLE anon` の後の SELECT が permission denied
+  - M3（tide_station_daily、2026-12-04 の直し）: `SET ROLE anon` の後の SELECT が通り、INSERT・UPDATE・DELETE が permission denied。policy は tide_station_daily_read の1行
+  - M4（race_result_weather）と、ほかの匿名に開けない表: `SET ROLE anon` の後の SELECT が permission denied
   - backfill_progress に `unit_id='2019-01-01|TK'`・`target_date='2019-01-01'` の行が入る（source='jma_tide'）。`'TK-2019'` が拒まれる
 - 書き手の純関数（潮位の補い・位相・風向の区分・女子戦の判定）は DB に依らない verify で
 - 表を足したら `node scripts/maintenance/generate-er-diagram.js data-gaps` を回す（db-operations.md:12）
