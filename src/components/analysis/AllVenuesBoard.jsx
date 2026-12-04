@@ -8,6 +8,7 @@
 import { useTranslation } from "react-i18next";
 import { getAllVenuesOutcomeBoard } from "../../services/venueQueries3.js";
 import InlineFetchError from "../InlineFetchError";
+import AllVenuesTechniqueCard from "./AllVenuesTechniqueCard";
 import { Card, NationalHead, VenueHead } from "./AllVenuesBoardParts";
 import { MIN_N, excludedNames, p1, useAllVenuesBoard } from "../../hooks/useAllVenuesBoard.js";
 import "./AllVenuesBoard.css";
@@ -71,8 +72,13 @@ export default function AllVenuesBoard({ initialVenueCode = null }) {
   return (
     <div className="avb">
       <p className="avb-lead">{t("analysisPage.allVenues.lead")}</p>
+      <nav className="avb-jump" aria-label={t("analysisPage.allVenues.jumpLabel")}>
+        <a href="#avb-outcome">{t("analysisPage.allVenues.jumpOutcome")}</a>
+        <a href="#avb-technique">{t("analysisPage.allVenues.jumpTechnique")}</a>
+      </nav>
       <div className="avb-grid">
         <OutcomeCard lang={lang} t={t} selected={selected} />
+        <AllVenuesTechniqueCard lang={lang} t={t} selected={selected} />
       </div>
       <p className="avb-disclaimer">{t("dataTable.tableDisclaimer")}</p>
       <p className="avb-disclaimer">{t("home.aiIntro.ageNotice")}</p>
