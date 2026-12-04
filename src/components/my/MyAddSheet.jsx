@@ -81,10 +81,10 @@ function Option({ card, has, onPick }) {
   );
 }
 
-export default function MyAddSheet({ items, onAdd, onClose }) {
+export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null }) {
   const { t } = useTranslation();
   const [pinsHint, setPinsHint] = useState(false);
-  const [subject, setSubject] = useState(null); // 主語を選んでいる部品の card
+  const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
   const cards = new Set(items.map((it) => it.card));
 
