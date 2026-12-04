@@ -624,12 +624,7 @@ export const SCRAPE_JOBS = Object.freeze({
   // 07:30 JST（cron: 07:30・12:30 JST）なのは、材料の race_results を書く kfile_sync
   // （07:00 / 12:00）より後にするため。GitHub 側の 00:30・00:42 JST は前日分が揃う前で、
   // 前々日までの集計になっていた。
-  outcome_distribution_update: {
-    kind: "daily",
-    targetTimeJst: "07:30",
-    leaseSec: 300,
-    maxDurationSec: 300,
-  },
+  outcome_distribution_update: { kind: "daily", targetTimeJst: "07:30", leaseSec: 300, maxDurationSec: 300 },
 
   // GS00 案2 選手ページの集計の表の main 層（racer_venue_stats・racer_term_stats・racer_course_stats・racer_championships、
   // マイグレーション190）。外部サイトへの通信は無く、数えるのは SQL 側（RPC compute_racer_career_counts）。
@@ -645,6 +640,10 @@ export const SCRAPE_JOBS = Object.freeze({
   // 全国の人気×枠番ごとの着順の数（popularity_finish_distribution、BOA-1745、ADR-0115）。外部サイトへの通信は無い。
   // 365日の窓を月ごとに約13回 RPC で数える（所要は手元で未測。shadow の report の ms で確かめる）。実装: scripts/lib/popularityFinishDistributionJob.js
   popularity_finish_distribution: { kind: "daily", targetTimeJst: "07:30", leaseSec: 300, maxDurationSec: 300 },
+
+  // スリット隊形×コースの1日ごとの件数（slit_course_daily・slit_course_days、マイグレーション 226、候補④の段3）。外部サイトへの通信は無い。
+  // 直近7日を1日ずつ race_facts・run_facts から数え直す（所要は未測。shadow の report の ms で確かめる）。実装: scripts/lib/slitCourseDailyJob.js
+  slit_course_daily: { kind: "daily", targetTimeJst: "07:50", leaseSec: 300, maxDurationSec: 300 },
 
   // facts の表の main 層（race_facts・run_facts、ADR-0113、docs/design/past-data-backfill/plan.md §3）。外部サイトへの通信は無い。
   // 30分ごとに前日と当日を、JST 01〜05時は加えて古い半月を1つ組み立て直す（進みは cursor）。実装: scripts/lib/raceFactsMainJob.js
