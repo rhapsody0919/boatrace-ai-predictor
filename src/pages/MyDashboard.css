@@ -233,9 +233,14 @@
 .my-dashboard--dragging .my-part__body,
 .my-dashboard--dragging .my-part__sub,
 .my-dashboard--dragging .my-part__more,
-.my-dashboard--dragging .my-part__menu-wrap,
-.my-dashboard--dragging .my-dashboard__banner {
+.my-dashboard--dragging .my-part__menu-wrap {
   display: none;
+}
+
+/* 帯は場所を残して見えなくする。消すと見本の入った帯の高さだけ部品が上へずれ、掴んだ指の下に別の部品が来て
+   落とす先が1つずれた（T4c-3 で帯が高くなって my-dashboard-drag.spec.js が落ちた） */
+.my-dashboard--dragging .my-dashboard__banner {
+  visibility: hidden;
 }
 
 .my-part-zero {
