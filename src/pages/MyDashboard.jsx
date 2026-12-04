@@ -13,7 +13,7 @@ import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey, LAYOUT_LIMIT } from "../pure/indicatorLayout.js";
-import { MY_CATALOG, MY_PART_PICS, MY_SCENE } from "../pure/myParts.js";
+import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE } from "../pure/myParts.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
 import "./MyDashboard.css";
 
@@ -250,15 +250,18 @@ function PartBody({ card, params }) {
   return Part ? <Part params={params} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>;
 }
 
-// 帯の見本に出す部品（主語の要らない物。気になるレースは「＋気になる」で加えるので出さない）
-const SAMPLE_CARDS = ["my.gradeRacesToday", "my.venuesToday", "my.favoriteVenuesToday", "my.upcomingDeadline", "my.todayInCaution", "my.formRanking", "my.favoriteRuns"];
+// 帯の見本に出す部品。帯は既定（6つ）の人にだけ出るので、既定に入らない部品から選ぶ（既定と重なる候補では
+// いつも1枚になった。ファン評価 T4c-3 P1）。主語の要る2つは押すと足す板の☆の選びを開く。
+// 気になるレースは「＋気になる」で加えるので出さない
+const SAMPLE_CARDS = ["racer.courseStats", "venue.courseFirstRate", "my.favoriteVenuesToday"];
+const needsSubject = (card) => MY_PARTS[card].subject === "racer" || MY_PARTS[card].subject === "venue";
 const SAMPLE_MAX = 4;
 
 /** 既定の帯の中の見本（screens §3「何を足せるかを物で見せる」）。まだ入っていない部品を4つまで横に流し、押せばその場で足す */
-function SampleStrip({ items, onAdd }) {
+function SampleStrip({ items, onAdd, onPickSubject }) {
   const { t } = useTranslation();
   const has = new Set(items.map((it) => it.card));
-  const cards = SAMPLE_CARDS.filter((c) => !has.has(c)).slice(0, SAMPLE_MAX);
+  const cards = SAMPLE_CARDS.filter((c) => needsSubject(c) || !has.has(c)).slice(0, SAMPLE_MAX);
   if (cards.length === 0) return null;
   return (
     <div className="my-dashboard__samples">
@@ -268,14 +271,16 @@ function SampleStrip({ items, onAdd }) {
             {MY_PART_PICS[card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
           </span>
           <b>{t(nameKey(card))}</b>
-          <button type="button" onClick={() => onAdd({ card })}>{t("myBoard.add.sampleAdd")}</button>
+          <button type="button" onClick={() => (needsSubject(card) ? onPickSubject(card) : onAdd({ card }))}>
+            {t("myBoard.add.sampleAdd")}
+          </button>
         </div>
       ))}
     </div>
   );
 }
 
-function MyBanner({ status, items, onAdd }) {
+function MyBanner({ status, items, onAdd, onPickSubject }) {
   const { t } = useTranslation();
   if (status === "newer") return <div className="my-dashboard__banner">{t("myBoard.newer")}</div>;
   if (status !== "default") return null;
@@ -284,7 +289,7 @@ function MyBanner({ status, items, onAdd }) {
       <b>{t("myBoard.bannerLead")}</b>
       {t("myBoard.bannerRest")}
       <span className="my-dashboard__hint">{t("myBoard.bannerHint")}</span>
-      <SampleStrip items={items} onAdd={onAdd} />
+      <SampleStrip items={items} onAdd={onAdd} onPickSubject={onPickSubject} />
     </div>
   );
 }
@@ -300,12 +305,13 @@ export default function MyDashboard() {
   useRobotsMeta(true);
   useMyOpen(status, items.length);
   const { moveTo, removePart, resetDefaults, addPart } = useLayoutActions(layout, keys, toastApi, t);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  // 足す板。subject があれば、その部品の☆の選びの段から開く（帯の見本の主語の要る部品）
+  const [sheet, setSheet] = useState(null); // null | { subject }
   const full = items.length >= LAYOUT_LIMIT;
   // 「＋部品を足す」（ページの末・空の状態・2列で奇数の時の空き）。12個では押せず「12個まで。1つ外すと足せる」
   const addButton = (className) =>
     editable && (
-      <button type="button" className={className} disabled={full} onClick={() => setSheetOpen(true)}>
+      <button type="button" className={className} disabled={full} onClick={() => setSheet({ subject: null })}>
         {full ? t("myBoard.add.full") : t("myBoard.add.open", { count: items.length, max: LAYOUT_LIMIT })}
       </button>
     );
@@ -320,7 +326,8 @@ export default function MyDashboard() {
       <div className={`my-dashboard${drag ? " my-dashboard--dragging" : ""}`}>
         <h1 className="my-dashboard__title">{t("myBoard.title")}</h1>
         <p className="my-dashboard__subtitle">{t("myBoard.subtitle")}</p>
-        <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})} />
+        <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})}
+          onPickSubject={(card) => setSheet({ subject: card })} />
         {status === "empty" ? (
           <div className="my-dashboard__empty">
             <p>{t("myBoard.empty")}</p>
@@ -349,8 +356,9 @@ export default function MyDashboard() {
           </div>
         )}
         {status !== "empty" && addButton("my-dashboard__add")}
-        {sheetOpen && (
-          <MyAddSheet items={items} onClose={() => setSheetOpen(false)} onAdd={(item) => addPart(item, () => setSheetOpen(false))} />
+        {sheet && (
+          <MyAddSheet items={items} initialSubject={sheet.subject} onClose={() => setSheet(null)}
+            onAdd={(item) => addPart(item, () => setSheet(null))} />
         )}
         <p className="my-dashboard__age">{t("home.aiIntro.ageNotice")}</p>
         {createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
