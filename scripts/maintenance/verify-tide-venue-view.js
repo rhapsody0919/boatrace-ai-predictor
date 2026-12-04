@@ -2,6 +2,7 @@
 // - 表: まくり → 1コースの1着率の順、上げ潮・下げ潮の行は JSON の値と bold をそのまま。JSON に無い会場は null、行の欠けは throw
 // - 注: 差は符号つき（+・−・±）で上げ潮／下げ潮の順。期間の終わりは toExclusive の前日、始まりは年月
 // - 棒の目盛り: 最大の率の1.25倍を10の単位に切り上げ、10〜100
+// - 今日の潮の時間帯: 上げ潮と下げ潮を時刻の順に（上げ潮だけにしない。満潮・干潮の前後30分はどちらにも入れない）
 // - 今日の潮: 締切の最初と最後の間（両端を含む）の満潮・干潮だけ、時刻の順。上げ潮の時間帯は満潮・干潮の前後30分を除き、最後の締切で閉じる
 // - 締切の時刻は "HH:MM" と "HH:MM:SS" を読み、読めない物は捨てる。潮位の行か締切が無ければ null
 // 外部接続なし
@@ -98,6 +99,7 @@ const HOURLY = [100, 90, 80, 70, 60, 55, 60, 70, 80, 90, 100, 120, 140, 150, 145
 const DAY_A = { hourly: HOURLY, highs: [{ minute: 0 }, { minute: 13 * 60 + 12 }], lows: [{ minute: 5 * 60 + 18 }, { minute: 20 * 60 + 15 }] };
 assert.deepEqual(todayTide(DAY_A, null, ["13:00", "10:30", "17:00", null, "未定"]), {
   events: [{ kind: "high", clock: "13:12" }],
+  windows: [{ phase: "rising", from: "10:30", to: "12:41" }, { phase: "falling", from: "13:43", to: "17:00" }],
   risingWindows: [{ from: "10:30", to: "12:41" }],
 }, "締切の外の満潮（0:00）・干潮（5:18・20:15）は出さない。満潮の31分前までが上げ潮");
 
@@ -111,10 +113,16 @@ const B = [50, 50, 50, 50, 50, 50, 50, 50, 50, 60, 70, 80, 90, 80, 70, 60, 70, 8
 const DAY_B = { hourly: B, highs: [{ minute: 12 * 60 }], lows: [{ minute: 15 * 60 }] };
 assert.deepEqual(todayTide(DAY_B, null, ["09:00:00", "18:00:00", "12:00:00"]), {
   events: [{ kind: "high", clock: "12:00" }, { kind: "low", clock: "15:00" }],
+  windows: [
+    { phase: "rising", from: "09:00", to: "11:29" },
+    { phase: "falling", from: "12:31", to: "14:29" },
+    { phase: "rising", from: "15:31", to: "18:00" },
+  ],
   risingWindows: [{ from: "09:00", to: "11:29" }, { from: "15:31", to: "18:00" }],
 }, "上げ潮が2つ。最後の締切で閉じる");
 assert.deepEqual(todayTide(DAY_B, null, ["12:00", "15:00"]), {
   events: [{ kind: "high", clock: "12:00" }, { kind: "low", clock: "15:00" }],
+  windows: [{ phase: "falling", from: "12:31", to: "14:29" }],
   risingWindows: [],
 }, "両端の時刻の満潮・干潮も入る。上げ潮が無ければ空");
 assert.equal(todayTide(null, null, ["10:00"]), null, "潮位の行が無い");
