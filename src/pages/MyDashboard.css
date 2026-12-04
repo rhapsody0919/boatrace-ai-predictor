@@ -14,15 +14,21 @@
   text-wrap: balance;
 }
 
+/* 題は1行のまま（語の途中で折らない）。入らない幅ではボタンが次の行の右へ回る */
 .my-dashboard__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 4px 8px;
+}
+
+.my-dashboard__head .my-dashboard__title {
+  white-space: nowrap;
 }
 
 .my-dashboard__add-top {
   flex: none;
+  margin-left: auto;
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--brand-accent-primary);
