@@ -18,7 +18,7 @@ const RACES_OF_DAY = Object.freeze({
   6: [[12, "優勝戦"], [10, "順位決定戦"]],
 });
 
-/** 選手名の空白を詰める（DB は「峰　　竜太」、賞金の表は「峰竜太」） */
+/** 選手名の空白を詰める（DB は姓と名の間に全角の空白が入る。賞金の表は詰めた「峰竜太」） */
 export const compactName = (name) => splitRacerName(name).join("");
 
 /** 勝率は公式と同じ小数2桁（数でも字でも受ける。読めなければ null） */
@@ -32,13 +32,18 @@ export function stageLabelOfDay(day) {
 }
 
 /**
- * 選手の組（2nd の日だけ）。賞金1〜6位は「2ndから」、ほかは「1st勝ち抜け」。1st の日・最終日は出さない。
- * RPC に登録番号が無いので、空白を詰めた名前で賞金1〜6位の名前と照らす
- * @param {Set<string>} secondSeedNames - 賞金1〜6位の名前（空白なし）
+ * 選手の組（2nd の日だけ）。賞金1〜6位は「2ndから」、7〜18位は「1st勝ち抜け」。1st の日・最終日は出さない。
+ * 3日目は公式の決まり（1〜3号艇が2ndから、4〜6号艇が1stの勝ち抜け）で決める。4・5日目は艇番が抽選なので、
+ * 空白を詰めた名前で賞金の表と照らし、どちらにも当たらなければ札を出さない（誤った札は札が無いより悪い。ファン評価 2周目）
+ * @param {{second: Set<string>, first: Set<string>}} seeds - 賞金1〜6位・7〜18位の名前（空白なし）
  */
-export function groupLabelOf(day, name, secondSeedNames) {
+export function groupLabelOf(day, lane, name, seeds) {
   if (day < 3 || day > 5) return null;
-  return secondSeedNames.has(compactName(name)) ? "2ndから" : "1st勝ち抜け";
+  if (day === 3) return Number(lane) <= 3 ? "2ndから" : "1st勝ち抜け";
+  const n = compactName(name);
+  if (seeds.second.has(n)) return "2ndから";
+  if (seeds.first.has(n)) return "1st勝ち抜け";
+  return null;
 }
 
 /** 結果の材料。中止は { cancelled: true }、1着が入ったら { winnerLane, winnerName }、まだなら null（RPC は1着だけ返す） */
@@ -54,17 +59,18 @@ function resultOf(race, isCancelled) {
  * 今日のグランプリ。大村の今日のレースが無い・何日目か読めない日は null（節を出さない）
  * @param {{placeCd: number|string, races: object[]}[]} venuesData - getRaces().data
  * @param {number} venueCode - 開催の会場（EDITION.venueCode）
- * @param {string[]} secondSeedNames - 賞金1〜6位の名前
+ * @param {string[]} prizeNames - 賞金の順の18人の名前（1〜6位が2ndから）
  * @param {(race: object) => boolean} isCancelled - 中止の判定（src/utils/raceCancellation.js の isRaceCancelled。pure から utils は読めないので渡す）
  * @returns {null | {day: number, stage: string, races: object[]}}
  */
-export function grandPrixTodayOf(venuesData, venueCode, secondSeedNames, isCancelled) {
+export function grandPrixTodayOf(venuesData, venueCode, prizeNames, isCancelled) {
   const venue = (venuesData ?? []).find((v) => Number(v.placeCd) === Number(venueCode));
   const races = venue?.races ?? [];
   const day = Number(races.find((r) => r.seriesDay != null)?.seriesDay);
   const plan = RACES_OF_DAY[day];
   if (!plan) return null;
-  const seeds = new Set(secondSeedNames.map(compactName));
+  const names = prizeNames.map(compactName);
+  const seeds = { second: new Set(names.slice(0, 6)), first: new Set(names.slice(6)) };
   return {
     day,
     stage: stageLabelOfDay(day),
@@ -83,7 +89,7 @@ export function grandPrixTodayOf(venuesData, venueCode, secondSeedNames, isCance
             name: compactName(e.name),
             grade: e.rank ?? null,
             winRate: winRateText(e.winRate),
-            group: groupLabelOf(day, e.name, seeds),
+            group: groupLabelOf(day, e.waku, e.name, seeds),
           })),
         result: resultOf(race, isCancelled),
       }];

@@ -11,7 +11,9 @@ export default function GrandPrixToday({ today, days, venueCode, failed = false,
   if (failed) return <InlineFetchError message="今日のグランプリの番組を取れませんでした" onRetry={onRetry} />;
   if (!today) return null;
   const day = days[today.day - 1];
-  const next = days[today.day];
+  // 全レースが中止・順延の日は次の開催日を出さない（順延なら次は同じ日目のやり直し）
+  const allStopped = today.races.length > 0 && today.races.every((r) => r.result?.cancelled);
+  const next = allStopped ? null : days[today.day];
   return (
     <>
       <div className="gp-today-day" data-testid="gp-today-day">
@@ -44,7 +46,7 @@ export default function GrandPrixToday({ today, days, venueCode, failed = false,
           </p>
         )}
         <p className="gp-note">
-          番組と結果は公式の発表のとおりに出しています。予想ではなく、結果を保証するものではありません。
+          番組と結果は公式の発表のとおりに出しています。予想ではありません。結果を保証するものではありません。
         </p>
       </div>
     </>
@@ -70,7 +72,7 @@ function RaceCard({ race }) {
               </td>
               <td translate="no">{e.name}</td>
               <td>{e.grade}</td>
-              <td>{e.winRate && `勝率 ${e.winRate}`}</td>
+              <td>{e.winRate && `全国勝率 ${e.winRate}`}</td>
               <td>{e.group && <span className="gp-today-group">{e.group}</span>}</td>
             </tr>
           ))}
@@ -82,7 +84,7 @@ function RaceCard({ race }) {
       {race.result && (
         <p className="gp-today-result" data-testid="gp-today-result">
           {race.result.cancelled
-            ? "中止"
+            ? "中止・順延（開催は公式で確かめてください）"
             : `結果 1着 ${race.result.winnerLane}号艇${race.result.winnerName ? ` ${race.result.winnerName}` : ""}`}
         </p>
       )}

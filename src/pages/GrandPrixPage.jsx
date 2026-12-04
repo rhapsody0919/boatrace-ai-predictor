@@ -119,8 +119,8 @@ function PageHead({ phase, hasProgramDay }) {
   );
 }
 
-// 賞金1〜6位（トライアル2ndから出る6人）の名前。2nd のカードの組の札に使う（今日のレースの応答に登録番号が無い）
-const SECOND_SEEDS = PRIZE_RANKING.racers.slice(0, 6).map((r) => r.name);
+// 賞金の順の18人の名前（1〜6位が2ndから）。2nd のカードの組の札に使う（今日のレースの応答に登録番号が無い）
+const PRIZE_NAMES = PRIZE_RANKING.racers.map((r) => r.name);
 
 /** 開催中（暦の上）だけ今日の番組を取る。何日目かは番組の series_day で決める（grandPrixTodayOf） */
 function useGrandPrixToday(during) {
@@ -131,7 +131,7 @@ function useGrandPrixToday(during) {
     let cancelled = false;
     getRaces()
       .then((res) => {
-        if (!cancelled) setState({ today: grandPrixTodayOf(res?.data, venueCode, SECOND_SEEDS, isRaceCancelled), failed: false });
+        if (!cancelled) setState({ today: grandPrixTodayOf(res?.data, venueCode, PRIZE_NAMES, isRaceCancelled), failed: false });
       })
       .catch((err) => {
         console.error("今日のグランプリの番組の取得に失敗", err?.message ?? String(err));
