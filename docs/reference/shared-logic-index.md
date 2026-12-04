@@ -535,7 +535,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/stripNonCode.js` | コメント・文字列・テンプレート・正規表現リテラルの中身を空白に置き換える簡易な字句解析（純関数）。 | stripNonCode |
 | `scripts/lib/supabaseClient.js` | — | fetchAll, supabase, isSupabaseEnabled, VENUE_CODES |
 | `scripts/lib/techniqueFacts.js` | 決まり手の前集計（winning_technique_stats・losing_technique_stats）の元の読み。race_facts（ADR-011… | techniqueResultsFromFacts, fetchTechniqueResultsFromFacts |
-| `scripts/lib/tideTableJob.js` | 気象庁の潮位表（推算）の取り込み（tide_station_daily、docs/design/data-gaps/db-draft.md §2・§5）。共通ラ… | planTideFetches, rowsOfTideFile, missingNextYear, progressRowOf, importStationYear ほか6件 |
+| `scripts/lib/tideTableJob.js` | 気象庁の潮位表（推算）の取り込み（tide_station_daily、docs/design/data-gaps/db-draft.md §2・§5）。共通ラ… | planTideFetches, rowsOfTideFile, missingNextYear, progressRowOf, importStationYear ほか8件 |
 | `scripts/lib/topStartFacts.js` | トップスタートの前集計（top_start_stats、R-24・T-25）の元の読み。run_facts・race_facts（ADR-0113）から、古い読… | fetchTopStartInputsFromFacts |
 | `scripts/lib/turnPrediction.js` | 1マーク展開予測ロジック v5（バックエンド用） | predictFirstMarkV2, predictFirstMark |
 | `scripts/lib/turnPredictionBoats.js` | 1マーク展開予測（turnPrediction.js）の艇ごとの特徴。 | clamp, predictStartTimes, stAdvantageMatrix, motorZScores, playerSkillZScores ほか2件 |
@@ -759,4 +759,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 717 ファイル / export 3833 件。
+対象 717 ファイル / export 3835 件。

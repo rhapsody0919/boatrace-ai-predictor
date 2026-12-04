@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3362,
+    "sourceFiles": 3364,
     "filesWithAccess": 347,
     "tableReaders": 1019,
     "tableWriters": 210,
@@ -30778,7 +30778,7 @@
       "reachableFiles": 28,
       "writes": {
         "backfill_progress": [
-          "scripts/lib/tideTableJob.js:130"
+          "scripts/lib/tideTableJob.js:131"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30898,8 +30898,8 @@
         "scripts/lib/boatcast/oritenBackfillIo.js:27",
         "scripts/lib/boatcast/oritenBackfillIo.js:46",
         "scripts/lib/boatcast/oritenBackfillIo.js:84",
-        "scripts/lib/tideTableJob.js:124",
-        "scripts/lib/tideTableJob.js:130"
+        "scripts/lib/tideTableJob.js:125",
+        "scripts/lib/tideTableJob.js:131"
       ]
     },
     {
