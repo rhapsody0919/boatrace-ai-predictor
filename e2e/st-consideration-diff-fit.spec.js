@@ -75,6 +75,8 @@ for (const width of [375, 320]) {
     await page.locator(".race-card .predict-btn").first().click();
     await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
     await page.locator(".rsc-card").waitFor({ state: "visible", timeout: 25000 });
+    // .rsc-card は統計の読み込み中も出る（「読み込み中」の札だけ）。表（.rsc-grid-wrapper）が出てから測る（本番データの E2E 47276327885 で 375px が null を読んだ。オーナー 2026-12-04）
+    await page.locator(".rsc-grid-wrapper").waitFor({ state: "visible", timeout: 25000 });
     const m = await page.evaluate(() => {
       const diffs = [...document.querySelectorAll(".rsc-diff")].map((el) => {
         const r = el.getBoundingClientRect();
