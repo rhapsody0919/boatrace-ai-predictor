@@ -145,7 +145,9 @@ export function MyFormRankingPart() {
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
   if (!data?.rising?.length) return <Zero text={t("myBoard.zero.formRanking")} />;
   return (
-    <FormRankingDiffBars title={t("myBoard.formRankingRisen")} rows={data.rising} direction="up"
+    // 題の横の「?」（spec §2、wording-editor 2026-12-01）: 何の5人か・下がった選手の見どころ・新人の注意
+    <FormRankingDiffBars title={<>{t("myBoard.formRankingRisen")}<TermHintButton termKey="myFormRanking" /></>}
+      rows={data.rising} direction="up"
       venueLabel={(row) => t(`venues.${row.venue_code}`)} emptyMessage={t("myBoard.zero.formRanking")} />
   );
 }
