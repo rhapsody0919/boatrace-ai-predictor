@@ -12,14 +12,14 @@
 | RPC（写しの関数） | 68 |
 | 読んだファイル | 3379 |
 | 読み書きのあるファイル | 347 |
-| 表の読み手（箇所） | 1019 |
+| 表の読み手（箇所） | 1020 |
 | 表の書き手（箇所） | 210 |
 | RPC の呼び手（箇所） | 62 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 298 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 24 |
+| コードが使うのに写しに無い名前 | 25 |
 | 名前が式で拾えなかった箇所 | 39 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 62 |
@@ -2393,6 +2393,7 @@
 - table `site_feedback`: `src/services/analogyFeedback.js:35`
 - table `site_feedback_hourly`: `scripts/maintenance/content-ops-checks/check-site-feedback-received.js:56`
 - table `sns_send_events`: `scripts/lib/snsSendRunner.js:172`, `scripts/maintenance/verifyData/sns-send-runner-scenes-4.js:174`
+- table `tide_station_daily`: `src/services/venueQueries3.js:283`
 
 ## 拾えなかったもの
 

@@ -12,10 +12,10 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | 区分 | 件数 |
 |---|---|
 | テーブル・ビューの定義 | 131 |
-| 読んでいる（テーブルを直接） | 51 |
+| 読んでいる（テーブルを直接） | 52 |
 | 読んでいる（RPC経由のみ） | 2 |
 | 画面から読んでいない（例外登録あり） | 28 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **50** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **49** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
@@ -24,7 +24,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_today_races` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（50件）
+## 要判断: 画面から読んでいない（例外登録なし）（49件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -76,7 +76,6 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `sns_youtube_quota_attempts` | 表 | 146_sns_shorts_send.sql | なし | 記述なし |  |
 | `sns_youtube_quota_control` | 表 | 146_sns_shorts_send.sql | なし | 記述なし |  |
 | `sns_youtube_quota_reads` | 表 | 146_sns_shorts_send.sql | なし | 記述なし |  |
-| `tide_station_daily` | 表 | 224_tide_station_daily.sql | なし | GRANT（224_tide_station_daily.sql） |  |
 | `venue_rules` | 表 | 008_venue_rules.sql | なし | 記述なし |  |
 
 ## 画面から読んでいない（例外登録あり）（28件）
@@ -112,7 +111,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
 | `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | 記述なし | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
-## 画面から読んでいる（53件）
+## 画面から読んでいる（54件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -160,6 +159,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `sns_metric_observations` | 表 | 136_sns_metric_observations.sql | RPC経由: append_sns_metric_observation(API) | 記述なし |  |
 | `sns_strategy_insights` | 表 | 039_sns_strategy_insights.sql | APIが直接 | 記述なし |  |
 | `st_course_baseline` | 表 | 094_course_baselines.sql | 画面が直接 | GRANT（094_course_baselines.sql） |  |
+| `tide_station_daily` | 表 | 224_tide_station_daily.sql | 画面が直接 | GRANT（224_tide_station_daily.sql） |  |
 | `top_start_stats` | 表 | 025_top_start_stats.sql | 画面が直接 | GRANT（025_top_start_stats.sql） |  |
 | `venue_course_technique_baseline` | 表 | 098_morning_data_digest.sql | 画面が直接 | GRANT（098_morning_data_digest.sql） | 会場×グレード×実進入コースの決まり手ベースライン（098）。上と同じく集計の中間テーブル |
 | `venue_grade_boat_stats` | 表 | 059_venue_grade_boat_stats.sql | 画面が直接 | ポリシー（059_venue_grade_boat_stats.sql） |  |

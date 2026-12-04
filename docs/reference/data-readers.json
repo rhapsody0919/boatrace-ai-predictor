@@ -7,14 +7,14 @@
     "rpcs": 68,
     "sourceFiles": 3379,
     "filesWithAccess": 347,
-    "tableReaders": 1019,
+    "tableReaders": 1020,
     "tableWriters": 210,
     "rpcCallers": 62,
     "nameMentions": 298,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 24,
+    "notInSnapshot": 25,
     "unresolved": 39,
     "parseErrors": 0,
     "uncoveredFiles": 62
@@ -31015,6 +31015,13 @@
       "refs": [
         "scripts/lib/snsSendRunner.js:172",
         "scripts/maintenance/verifyData/sns-send-runner-scenes-4.js:174"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "tide_station_daily",
+      "refs": [
+        "src/services/venueQueries3.js:283"
       ]
     }
   ],
