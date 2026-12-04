@@ -22,6 +22,7 @@ import {
 import VenueCharacteristicsDetails from "./VenueCharacteristicsDetails";
 import VenueCourseTable from "./VenueCourseTable";
 import VenueTechniqueTable from "./VenueTechniqueTable";
+import VenueTideSection from "./VenueTideSection";
 import TermHintButton from "../race/TermHintButton";
 import "./VenueCharacteristicsCard.css";
 
@@ -113,6 +114,8 @@ export default function VenueCharacteristicsCard({ venueCode }) {
             {t("venueCharacteristics.waterTitle")}
           </h3>
           <p className="venue-characteristics-water">{water}</p>
+          {/* 干満差のある会場だけ「潮と成績」（無い会場は何も出さない。水面の行の「干満差はなし」で足りる） */}
+          <VenueTideSection venueCode={venueCode} />
         </>
       )}
 
