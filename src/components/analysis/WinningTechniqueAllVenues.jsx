@@ -27,7 +27,6 @@ function useAllVenuesStats() {
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     let alive = true;
-    setError(null);
     Promise.all(VENUE_CODES.map((code) => getWinningTechniqueStats(code)))
       .then((list) => {
         if (!alive) return;
@@ -45,7 +44,10 @@ function useAllVenuesStats() {
       alive = false;
     };
   }, [reloadKey]);
-  const retry = useCallback(() => setReloadKey((k) => k + 1), []);
+  const retry = useCallback(() => {
+    setError(null);
+    setReloadKey((k) => k + 1);
+  }, []);
   return { venues, lastUpdated, error, retry };
 }
 

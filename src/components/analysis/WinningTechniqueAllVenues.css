@@ -74,6 +74,11 @@
   cursor: pointer;
 }
 
+/* 棒は TechniqueShareBars が最大720px にする。PC で左に寄らないようカードの中央に置く（オーナー 2026-12-04） */
+.wt-av .wt-share-bars {
+  margin-inline: auto;
+}
+
 .wt-av-base,
 .wt-av-loading {
   margin: 0 0 0.5rem;
