@@ -33,6 +33,47 @@ const NEXT_RACE_COLUMN_GROUPS = {
   ],
 };
 
+/** 表が複数ある節の表ごとの行（マイグレーション225） */
+const BY_TABLE = "racer_series_points_by_table";
+
+/** 表ごとの行（pointRankFetch の parseTablesByLabel）→ racer_series_points_by_table の行。同じ選手が2つの表に出ても1行に絞らない（表の名がキーに入る） */
+function buildByTableRows(tables, context) {
+  return (tables ?? []).flatMap((t) =>
+    buildSeriesPointRows(t.rows, context).map((row) => ({ ...row, table_label: t.tableLabel, table_order: t.tableOrder })),
+  );
+}
+
+/**
+ * 表が複数ある節（グランプリ・チャレンジカップ）の表ごとの行を、racer_series_points とは別の文で書く。
+ * 表が無い（225 の適用前）ときは書かずに tableMissing を返す。ほかの失敗は error（呼び出し元が failures に足す。racer_series_points は止めない）
+ * @returns {Promise<{written: number, tableMissing: boolean, error: string|null}>}
+ */
+async function writeByTableRows(client, byTableRows, scrapedAt) {
+  if (byTableRows.length === 0) return { written: 0, tableMissing: false, error: null };
+  const { error } = await upsertWithOptionalColumns(
+    client,
+    BY_TABLE,
+    byTableRows.map((row) => ({ ...row, scraped_at: scrapedAt })),
+    { onConflict: "venue_code,meet_start_date,table_label,racer_id", optionalColumnGroups: NEXT_RACE_COLUMN_GROUPS },
+  );
+  if (error && isScrapeSchemaMissingError(error.cause ?? error, [BY_TABLE]))
+    return { written: 0, tableMissing: true, error: null };
+  if (error) return { written: 0, tableMissing: false, error: `${BY_TABLE} 書き込みエラー: ${error.message}` };
+  return { written: byTableRows.length, tableMissing: false, error: null };
+}
+
+/**
+ * 表が複数ある節（グランプリのトライアル２nd・１st・シリーズ戦）の表ごとの行を書き、結果をログに出す。
+ * racer_series_points・写しの成否に依らず書き、失敗は failures に足す（run の長さを線の内に保つため分けた）
+ */
+async function writeAndLogByTable(client, results, scrapedAt, failures) {
+  const byTable = await writeByTableRows(client, results.flatMap((r) => r.byTableRows ?? []), scrapedAt);
+  if (byTable.error) failures.push(byTable.error);
+  else if (byTable.tableMissing) console.log(`➖ ${BY_TABLE}: 表が無い（マイグレーション225の適用前）。書かない`);
+  else if (byTable.written > 0) console.log(`💾 ${BY_TABLE}: ${byTable.written}件`);
+  return byTable;
+}
+
 /**
  * 日ごとの写しを、値が変わった行と新しい行だけ書く。
  * 表が無い（マイグレーション192の適用前）ときは、書かずに tableMissing を返す（racer_series_points は書き続ける）。
@@ -219,6 +260,7 @@ async function processVenue(
     meetStartDate,
     raceGrade,
   });
+  const byTableRows = buildByTableRows(fetched.tables, { venueCode, meetStartDate, raceGrade });
   // 早見の書式が想定と違う（空欄でないのに番号を読めない）行。書き込みは止めず、報告に出す（BOA-784）
   const nextRaceUnreadable = fetched.rows.filter(
     (r) => r.nextRaceUnreadable,
@@ -235,6 +277,7 @@ async function processVenue(
     meetStartDate,
     asOf: fetched.asOf ?? null,
     rows,
+    byTableRows,
     nextRaceRows,
     nextRaceUnreadable,
   };
@@ -337,10 +380,13 @@ export async function run(date, options = {}) {
     count: error ? 0 : rows.length,
     ...summary,
     daily: dailySummary(daily, dailyVenues),
+    byTable: await writeAndLogByTable(client, results, scrapedAt, failures),
   };
 }
 
 export {
+  buildByTableRows,
+  writeByTableRows,
   writeDailyRows,
   resolveTargetDate,
   getActiveVenueGrades,
