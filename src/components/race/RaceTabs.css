@@ -208,8 +208,13 @@
   }
 
   /* 今節: 得点率の表・得点率早見（640）｜注記 */
-  .race-tabs-panel .rmt-card > .race-split {
+  .race-tabs-panel .rmt-card > .race-split:not(.rmt-trend-split) {
     --race-split-main: 640px;
+  }
+
+  /* 今節: 6艇の今節の推移の図と吹き出し（残りの幅）｜6艇の行と注記（オーナー 2026-12-04 の案1） */
+  .race-tabs-panel .rmt-card > .rmt-trend-split {
+    --race-split-side: 380px;
   }
 
   /* 枠別情報: コース別成績（表 720・全コースの比較）｜注意書き */

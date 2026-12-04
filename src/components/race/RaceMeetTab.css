@@ -54,6 +54,12 @@
   .rmt-card {
     max-width: none;
   }
+
+  /* 6艇の今節の推移は2列（列の割り振りは RaceTabs.css）。図と行の上限を外し、左に寄らないようにする */
+  .rmt-trend-split .rmt-trend-chart,
+  .rmt-trend-split .rmt-trend-rows {
+    max-width: none;
+  }
 }
 
 .rmt-compare th,
