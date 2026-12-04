@@ -121,6 +121,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/siteFeedback.js` | サイト全体のご意見ボックス（site_feedback）の決まり。画面（src/components/siteFeedback/）と | feedbackPageType, isFeedbackHiddenPath, canSendFeedback, buildSiteFeedbackRow, FEEDBACK_KINDS ほか4件 |
 | `src/pure/siteUpdates.js` | — | BANNER_DAYS, NEW_DAYS, MAKING_MAX, isWithinJstDays, visibleUpdates ほか3件 |
 | `src/pure/sixBoatCourseStats.js` | 6艇の想定コース別成績（公式の直近3期、BOA-1291）。取得・表示は呼び出し側で行う。 | courseRowDir, periodsBefore, buildSixBoatCourseRows, buildSixBoatLocalRows, SIX_BOAT_WARN_ENTRIES |
+| `src/pure/slitCourseTally.js` | スリット隊形×コースの1着・2着以内・3着以内を1日分数える（純粋関数）。書き手は slit_course_daily・slit_course_days | boat1ClassOf, judgeRace, tallySlitCourseDay, SLIT_COURSE_RULE_VERSION, SLIT_COURSE_CLASSES ほか2件 |
 | `src/pure/slitForms.js` | スリットの形の判定（純粋関数）。src/utils/analogyScenario.js（凍結）から移した。動きは変えない。 | slitForms, SLIT_FORMS, roundHalfUp, stCent, SLIT_LEVELS |
 | `src/pure/snsObservationChecks.js` | SNS観測の入力の検査（src/utils/snsObservations.js の validateObservationInput の中の検査を、順を変えず… | assertObservationEnvelope, assertMetricAndSource, assertObservedAt, assertPeriodBounds, assertDataThrough ほか7件 |
 | `src/pure/snsObservationWindows.js` | SNS観測の共通契約。ネットワーク・認証・環境変数に依存しない。窓・取得元・指標・時刻の判定（src/utils/snsObservations.js から移し… | windowsFor, displayWindowFor, observationPeriod, OBSERVATION_WINDOWS, FULL_PICTURE_FORMAT ほか10件 |
@@ -473,6 +474,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/sitemapLastmod.js` | sitemap.xml の lastmod を「実際に中身が変わった日」にするための部品（BOA-599）。 | gitLastCommitDate, laterDate, renderUrlEntry |
 | `scripts/lib/sitemapRacerPages.js` | — | racerSitemapEntry |
 | `scripts/lib/sitemapStaticPages.js` | — | staticPages |
+| `scripts/lib/slitCourseDailyJob.js` | スリット隊形×コースの1日ごとの件数（slit_course_daily・slit_course_days、マイグレーション 226）を数えて書く。 | countDayResults, processSlitCourseDay, runSlitCourseDailyJob, SC_DAILY_TABLE, SC_DAYS_TABLE ほか5件 |
 | `scripts/lib/snapshotStatus.js` | AI クローラー向けスナップショット生成（generate-ai-snapshots.js）の結果を、見える形にまとめる。 | summarizeSnapshotRun, addSnapshotGroup, failedSnapshotGroups, racerSnapshotProblems, RACER_SNAPSHOT_STALE_HOURS |
 | `scripts/lib/sns/bundlePublicationBlocked.js` | — | isBundlePublicationBlocked |
 | `scripts/lib/sns/deadlineIso.js` | — | deadlineIso |
@@ -761,4 +763,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 719 ファイル / export 3848 件。
+対象 721 ファイル / export 3865 件。

@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3382,
-    "filesWithAccess": 347,
-    "tableReaders": 1020,
+    "sourceFiles": 3386,
+    "filesWithAccess": 348,
+    "tableReaders": 1021,
     "tableWriters": 210,
     "rpcCallers": 62,
     "nameMentions": 298,
@@ -11387,6 +11387,14 @@
           ]
         },
         {
+          "ref": "scripts/lib/slitCourseDailyJob.js:38",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_id"
+          ]
+        },
+        {
           "ref": "scripts/maintenance/audit-missing-results.js:73",
           "op": "select",
           "via": "helper:fetchAll",
@@ -12004,6 +12012,7 @@
             "scripts/lib/raceResultFix.js:117",
             "scripts/lib/raceResultRun.js:131",
             "scripts/lib/raceStatusJob.js:108",
+            "scripts/lib/slitCourseDailyJob.js:38",
             "scripts/maintenance/audit-race-result-anomalies.js:172",
             "scripts/maintenance/backfill-actual-course.js:111",
             "scripts/maintenance/backfill-actual-course.js:65",
@@ -19174,6 +19183,7 @@
         "result_catchup",
         "scrape-cleanup",
         "scrape-monitor",
+        "slit_course_daily",
         "sns_auto_plan",
         "sns_daily",
         "sns_metrics",
@@ -19744,6 +19754,7 @@
         "result_catchup",
         "scrape-cleanup",
         "scrape-monitor",
+        "slit_course_daily",
         "sns_auto_plan",
         "sns_daily",
         "sns_metrics",
@@ -30601,6 +30612,28 @@
     {
       "job": "scrape-monitor",
       "entry": "api/cron/scrape-monitor.js",
+      "reachableFiles": 29,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "slit_course_daily",
+      "entry": "api/cron/slit-course-daily.js",
       "reachableFiles": 29,
       "writes": {
         "scrape_job_state": [
