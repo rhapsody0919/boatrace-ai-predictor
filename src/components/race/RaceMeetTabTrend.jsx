@@ -180,20 +180,28 @@ export default function RaceMeetTabTrend({ m }) {
         <h3 className="rmt-card-title">{t("meetTab.compareTrendTitle")}</h3>
         <TrendMetricChips m={m} />
       </div>
-      <div className="rmt-trend-chart">
-        <TrendDayChart m={m} />
+      {/* 1200px 以上は左に図と吹き出し・右に6艇の行と注記（.race-split、基本情報の推移と同じ案 A）。
+          それ未満は囲みが無いのと同じで縦に並ぶ（375px は変えない） */}
+      <div className="race-split rmt-trend-split">
+        <div className="race-split__main rmt-trend-chart">
+          <TrendDayChart m={m} />
+        </div>
+        <div className="race-split__side">
+          <ul className="rmt-trend-rows">
+            {trendRows.map((row) => (
+              <TrendRow key={row.player.number} m={m} row={row} />
+            ))}
+          </ul>
+          <TrendRange m={m} />
+          {trendKey === "st" && (
+            <p className="rmt-trend-st-avg-note">
+              {t("meetTab.trendStAvgNote")}
+            </p>
+          )}
+          <p className="rmt-hint">{t("meetTab.compareTrendHint")}</p>
+          <p className="rmt-spark-note">{t("meetTab.trendChartNote")}</p>
+        </div>
       </div>
-      <ul className="rmt-trend-rows">
-        {trendRows.map((row) => (
-          <TrendRow key={row.player.number} m={m} row={row} />
-        ))}
-      </ul>
-      <TrendRange m={m} />
-      {trendKey === "st" && (
-        <p className="rmt-trend-st-avg-note">{t("meetTab.trendStAvgNote")}</p>
-      )}
-      <p className="rmt-hint">{t("meetTab.compareTrendHint")}</p>
-      <p className="rmt-spark-note">{t("meetTab.trendChartNote")}</p>
     </div>
   );
 }
