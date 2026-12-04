@@ -34,3 +34,10 @@ test("☆の会場が0なら☆の付け方の文", async ({ page }) => {
   await open(page, []);
   await expect(page.locator(".my-part .my-part-zero")).toHaveText(/お気に入りの会場がまだ無い/);
 });
+
+test("☆の会場が全部休みの日は、0件の文の下に会場ごとの行も残す", async ({ page }) => {
+  await open(page, [1]);
+  await expect(page.locator(".my-part .my-part-zero")).toHaveText("お気に入り会場は今日開催なし", { timeout: 30000 });
+  await expect(page.locator(".my-part .favorite-runs__chip")).toHaveCount(1);
+  await expect(page.locator(".my-part .favorite-runs__chip")).toContainText("桐生");
+});
