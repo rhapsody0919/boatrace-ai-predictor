@@ -4946,7 +4946,9 @@
       "gradeRacesToday": "今日沒有 SG、G1 賽事",
       "racePins": "今日沒有關注的比賽",
       "venueCourseFirstRate": "此場地尚無第1名率",
-      "racerCourseStats": "此選手尚無官方各期成績"
+      "racerCourseStats": "此選手尚無官方各期成績",
+      "favoriteVenuesToday": "收藏的場地今日皆未開賽",
+      "favoriteVenuesTodayNoFav": "尚無收藏的場地。在場地頁面加上☆，今日的開賽會顯示在這裡"
     },
     "bannerHint": "長按 ⠿ 即可移動（電腦請拖曳 ⠿）",
     "grip": "移動{{name}}",
