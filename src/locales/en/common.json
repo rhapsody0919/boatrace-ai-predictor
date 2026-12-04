@@ -205,7 +205,7 @@
       "low": "Low {{clock}}",
       "window": "{{from}}–{{to}}",
       "separator": ", ",
-      "substitute": "Tide-prediction station: {{station}} (substitute station)",
+      "substitute": "Tide-prediction station: {{station}} (a substitute station outside the venue's waters; tide times can differ from the venue)",
       "aucMeasured": "Added value as a prediction input is unconfirmed (measured, but too small to judge)",
       "aucUnmeasured": "Added value as a prediction input is unconfirmed",
       "note1": "Difference from all races (rising / falling). For the Course 1 1st-place rate, the raw difference is {{c1Raw}} percentage points; adjusting for race number, month and the strength of boat 1 gives {{c1Adj}} percentage points ({{c1Late}} percentage points from 2024). For Makuri, the adjusted difference is {{mkAdj}} percentage points ({{mkLate}} percentage points from 2024)",
@@ -215,7 +215,9 @@
       "sourceTail": "). This is not information created by the JMA",
       "fetchError": "Could not load the tide data.",
       "diffPt": "{{diff}} pt",
-      "barAria": "{{label}}: {{rate}}% ({{diff}} pt vs all races, of {{n}} races)"
+      "barAria": "{{label}}: {{rate}}% ({{diff}} pt vs all races, of {{n}} races)",
+      "periodRange": "{{from}}–{{to}}",
+      "metricScale": "Bar ends at {{max}}%; pt = difference from all races"
     }
   },
   "raceDetailPage": {
@@ -4351,7 +4353,7 @@
     "periodLinesWinRateGrade": "The classes in the table under the lines are those earned by each period's results (they can take effect at a different time from the class on the race card). A circle marks a change from the previous period; — means no record. Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent).",
     "periodLinesSt": "Oldest on the left. Labels show the period the stats were taken from. Faster avg ST is higher. No dot means no record (0 starts or absent).",
     "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent).",
-    "venueTide": "Rising and falling tide are the direction of the predicted tide at the deadline time. Races within 30 min of high/low tide are excluded from those rows but included in all races. The Makuri share is the share of races whose winning technique was Makuri; it does not distinguish which boat made it. Tide times are predictions (astronomical tide, which differs from measured tide) from the JMA tide table ({{station}}) and can differ at the venue's own water surface (how much has not been checked). Added value as a prediction input is unconfirmed"
+    "venueTide": "The period differs from the winning-technique and course tables (last year), so even the all-races values differ. Rising and falling tide are the direction of the predicted tide at the deadline time. Races within 30 min of high/low tide are excluded from those rows but included in all races. The Makuri share is the share of races whose winning technique was Makuri; it does not distinguish which boat made it. Tide times are predictions (astronomical tide, which differs from measured tide) from the JMA tide table ({{station}}) and can differ at the venue's own water surface (how much has not been checked). Added value as a prediction input is unconfirmed"
   },
   "termMeanings": {
     "waku": {
