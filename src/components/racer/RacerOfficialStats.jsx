@@ -4,7 +4,8 @@ import {
   buildCourseRows,
   COURSE_SUM_PERIODS,
 } from "../../pure/racerOfficialPeriodStats.js";
-import { buildChartData, chartRates } from "./RacerOfficialStatsLogic";
+import { buildChartData, chartRates, RACER_COURSE_SECTION_ID } from "./RacerOfficialStatsLogic";
+import { useHashLanding } from "../../hooks/useHashLanding.js";
 import { courseRowDir } from "../../pure/sixBoatCourseStats.js";
 import { toneOf } from "../../pure/compareBaseline.js";
 import InlineFetchError from "../InlineFetchError";
@@ -197,14 +198,16 @@ function CourseTable({ summary }) {
   );
 }
 
-// /my の「選手の進入コース別成績」の部品でも使う（docs/design/my-dashboard/ plan §3。選手ページと同じ値・母数・期間の札）
-export function CourseSection({ summary, courseBaseline }) {
+// /my の「選手の進入コース別成績」の部品でも使う（docs/design/my-dashboard/ plan §3。選手ページと同じ値・母数・期間の札）。
+// anchorId は選手ページだけで渡す（/my に同じ id を2つ置かない）。#<anchorId> で開くとここへ動く
+export function CourseSection({ summary, courseBaseline, anchorId }) {
+  useHashLanding(anchorId, Boolean(anchorId));
   const national = courseBaseline?.status === "ready" ? courseBaseline.national : null;
   const first = summary.periods.at(-1);
   const last = summary.periods[0];
   const rangeText = `${first.range.split("〜")[0]}〜${last.range.split("〜")[1]}`;
   return (
-    <div className="racer-official-block racer-official-block--bars">
+    <div id={anchorId} className="racer-official-block racer-official-block--bars">
       {/* 集計期間の案B（plan.md §14、オーナー 2026-11-30）: 見出しには期の数だけ。日付の範囲・元の期・除いた期と、
           集計の決め方（進入コースで分ける・10走未満・公式サイトと合わない理由・平均ST）は「?」の中 */}
       <h3>
@@ -319,7 +322,7 @@ export default function RacerOfficialStats({ rows, racerName, courseBaseline }) 
       </div>
 
       {courseSummary && (
-        <CourseSection summary={courseSummary} courseBaseline={courseBaseline} />
+        <CourseSection summary={courseSummary} courseBaseline={courseBaseline} anchorId={RACER_COURSE_SECTION_ID} />
       )}
     </section>
   );
