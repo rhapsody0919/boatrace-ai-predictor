@@ -64,8 +64,8 @@ function useTideDays(stationCode, date) {
   return { ...state, retry };
 }
 
-// 今日の潮（推算）: 締切の最初〜最後に入る満潮・干潮と、締切が上げ潮になる時間帯。
-// 満潮・干潮が範囲に無い日は出さない（前置き「今日の潮（推算）：」が消え、過去の集計の説明に読めるため。ファン評価 12/4）
+// 今日の潮（推算）: 締切の最初〜最後に入る満潮・干潮と、締切が上げ潮・下げ潮になる時間帯を時刻の順に。
+// 上げ潮だけを出すと、すぐ下の太字の差と合わせて狙い目の推奨に読めるので、下げ潮も同じ形で並べる（取りまとめ 12/4）
 function TodayTide({ station, today }) {
   const { t } = useTranslation();
   const { rows, failed, retry } = useTideDays(station.code, today?.date);
@@ -75,16 +75,30 @@ function TodayTide({ station, today }) {
   const day = fromStationDailyRow(rows.find((r) => r.tide_date === today.date));
   const next = fromStationDailyRow(rows.find((r) => r.tide_date > today.date));
   const v = todayTide(day, next, today.startClocks);
-  if (!v || v.events.length === 0) return null;
+  if (!v || (v.events.length === 0 && v.windows.length === 0)) return null;
   const tt = (k, o) => t(`venueCharacteristics.tide.${k}`, o);
-  const sep = tt("separator");
-  const events = v.events.map((e) => tt(e.kind, { clock: e.clock })).join(sep);
-  const windows = v.risingWindows.map((w) => tt("window", w)).join(sep);
+  const events = v.events.map((e) => tt(e.kind, { clock: e.clock })).join(tt("separator"));
+  const windows = v.windows.map((w) => tt(`${w.phase}Window`, w)).join(tt("windowSeparator"));
   return (
     <p className="venue-tide-today" data-testid="venue-tide-today">
-      {tt("today", { events })}
-      {v.risingWindows.length > 0 && tt("todayRising", { windows })}
+      {tt("todayLead")}
+      {v.events.length > 0 && tt("todayEvents", { events })}
+      {v.windows.length > 0 && tt("todayWindows", { windows })}
     </p>
+  );
+}
+
+// そろえた差（そのまま・レース番号・月・1号艇の強さをそろえた後・2024年以降）は折りたたみの中（ファン評価 12/4: 8組の数字が初見で読めない）
+function AdjustedNote({ note }) {
+  const { t } = useTranslation();
+  const tt = (k, o) => t(`venueCharacteristics.tide.${k}`, o);
+  return (
+    <details className="venue-tide-note venue-tide-adjusted" data-testid="venue-tide-adjusted">
+      <summary>{tt("noteAdjSummary")}</summary>
+      {tt("noteAdjHead")}
+      {tt("noteAdjC1", note)}
+      {tt("noteAdjMk", note)}
+    </details>
   );
 }
 
@@ -181,7 +195,7 @@ export default function VenueTideSection({ venueCode, today = null }) {
       <p className="venue-tide-note" data-testid="venue-tide-auc">
         {t(view.aucMeasured ? "venueCharacteristics.tide.aucMeasured" : "venueCharacteristics.tide.aucUnmeasured")}
       </p>
-      <p className="venue-tide-note">{t("venueCharacteristics.tide.note1", view.note)}</p>
+      <AdjustedNote note={view.note} />
       <p className="venue-tide-note">{t("venueCharacteristics.tide.note2")}</p>
       <Source station={station.name} />
     </div>
