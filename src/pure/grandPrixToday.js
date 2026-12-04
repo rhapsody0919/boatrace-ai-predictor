@@ -96,3 +96,9 @@ export function grandPrixTodayOf(venuesData, venueCode, prizeNames, isCancelled)
     }),
   };
 }
+
+/** 帯の副題（「今日のトライアル2nd 第11R・第12R」・最終日は「今日は優勝戦 第12R・順位決定戦 第10R」） */
+export function grandPrixTodayLine(today) {
+  if (today.day === 6) return "今日は優勝戦 第12R・順位決定戦 第10R";
+  return `今日の${today.day <= 2 ? "トライアル1st" : "トライアル2nd"} 第11R・第12R`;
+}
