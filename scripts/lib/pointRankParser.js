@@ -41,12 +41,28 @@ export function parsePointRankTable($) {
   );
 
   const rows = [];
+  // 1ページに表が複数ある節で、同じ選手が2つの表に出たら、残す行の優先（小さいほど先）。
+  // racer_series_points のキー (venue_code, meet_start_date, racer_id) が1回の upsert に2つ入ると文ごと 21000 で落ち、
+  // 同じ夜のほかの会場も書けない（グランプリは トライアル２nd・１st に6人、１st・シリーズ戦に6人が重なる。
+  // 2026-12-04 に住之江 GP hd=20251220 の形を手元の PGlite で再現）。th は表ごとに同じなので、表の上の見出し
+  // （div.title9 の span.title9_mainLabel）で見分ける。シリーズ戦でない表を先に、次にページの上の表（２nd ＞ １st ＞ シリーズ戦）。
+  // 表が1枚の節は今までどおり（同じ表の中で重なったら最初の行）
+  const priorityOf = new Map();
+  table.each((i, t) => {
+    const label = $(t).closest("div.table1").prevAll("div.title9").first().find("span.title9_mainLabel").text();
+    priorityOf.set(t, (/シリーズ/u.test(label) ? 100 : 0) + i);
+  });
+  const keptPriority = new Map();
   table.find("tr.is-p10-0").each((_, tr) => {
     const tds = $(tr).find("td");
     if (tds.length < 11) return;
 
     const racerId = parseInt($(tds[1]).text().trim(), 10);
     if (isNaN(racerId)) return;
+    const priority = priorityOf.get($(tr).closest("table").get(0)) ?? 0;
+    if (keptPriority.has(racerId) && keptPriority.get(racerId) <= priority) return;
+    if (keptPriority.has(racerId)) rows.splice(rows.findIndex((r) => r.racerId === racerId), 1);
+    keptPriority.set(racerId, priority);
 
     const rankText = $(tds[0]).text().trim();
     const scoreRateText = $(tds[4]).text().trim();
