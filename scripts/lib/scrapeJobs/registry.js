@@ -322,25 +322,13 @@ export const SCRAPE_JOBS = Object.freeze({
   // 未取り込みなら1回取得する（約180KB）。取り込み済みなら0リクエスト、未公開（404）ならその日は済み。期の終わりから105日を
   // 過ぎたら取得を止めて通知する。2026-10-03 ユーザー承認で手動CLIから自動化。
   // 実装: scripts/lib/fanPeriodJob.js、api/cron/fan-period.js
-  fan_period: {
-    kind: "daily",
-    targetTimeJst: "06:00",
-    leaseSec: 120,
-    maxDurationSec: 120,
-    hosts: ["boatrace.jp"],
-  },
+  fan_period: { kind: "daily", targetTimeJst: "06:00", leaseSec: 120, maxDurationSec: 120, hosts: ["boatrace.jp"] },
 
   // 潮位表（気象庁の推算、tide_station_daily。docs/design/data-gaps/db-draft.md §2・§5、オーナーの決定 2026-12-04）。05:30指定
   // （cron: 05:30・06:10 JST）。今年・翌年の11地点×年のうち取り込んでいない物を、1起動で最大11ファイル（約50KB）取る。
   // 済みなら0リクエスト。翌年分の 404 は未公開で正常。月の1日・2日は今年・翌年を取り直す（変わった行だけ書く）。
   // 2019〜前年は同じ関数の CLI（ADR-0066:35）。実装: scripts/lib/tideTableJob.js、api/cron/tide-table.js
-  tide_table: {
-    kind: "daily",
-    targetTimeJst: "05:30",
-    leaseSec: 120,
-    maxDurationSec: 120,
-    hosts: ["data.jma.go.jp"],
-  },
+  tide_table: { kind: "daily", targetTimeJst: "05:30", leaseSec: 120, maxDurationSec: 120, hosts: ["data.jma.go.jp"] },
 
   // 前夜の締切予定（eve_race_deadlines、マイグレーション202、BOA-1282。オーナー 2026-11-04「前夜の投稿に翌日の締切を書く」）。
   // 20:40指定（cron: 20:40・21:00・21:10・21:20 JST の4回）。対象日（20:40 から解決）の翌日の raceindex を、race_series で節のある

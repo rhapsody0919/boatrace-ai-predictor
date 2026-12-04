@@ -131,6 +131,26 @@ async function writeProgress(client, row) {
   if (error) throw new Error(`backfill_progress の書き込みに失敗（${row.unit_id}）: ${error.message}`);
 }
 
+/** 1起動の結果 → 共通ラッパへの戻り値（純関数）。失敗・上限で残した分・時間切れがあれば incomplete（補足の起動でもう一度回す） */
+export function jobResult(targetDate, results, doneUnits, leftOver) {
+  const year = Number(targetDate.slice(0, 4));
+  const missing = missingNextYear(targetDate, doneUnits);
+  const failed = results.filter((r) => r.status === "retry");
+  const alerts = missing.length > 0
+    ? [{ key: `tide_next_year:${year + 1}`, text: `潮位表（気象庁の推算）の ${year + 1} 年分が、${missing.length} 地点でまだ取り込めていません（${missing.join("・")}）。気象庁の公開を確かめてください。無いと 1/1 から出走表の潮位が欠けます` }]
+    : [];
+  return {
+    rowsWritten: results.reduce((s, r) => s + (r.written ?? 0), 0),
+    rowsParsed: results.reduce((s, r) => s + (r.rows ?? 0), 0),
+    ...(failed.length > 0 || leftOver ? { incomplete: true } : {}),
+    report: {
+      status: failed.length > 0 ? "partial" : "ok",
+      results: results.map(({ year: y, code, refresh, status, httpStatus, error, written }) => ({ y, code, refresh, status, httpStatus, error, written })),
+      ...(alerts.length > 0 ? { alerts } : {}),
+    },
+  };
+}
+
 /**
  * @param {Object} ctx 共通ラッパの文脈（targetDate・mode・politeFetch・client・shouldStop・now）
  * @param {{ upsert?: typeof upsertChangedRows }} [options] 試験の差し替え
@@ -150,19 +170,5 @@ export async function runTideTableJob(ctx, { upsert = upsertChangedRows } = {}) 
     if (r.status === "done") doneUnits.add(unitIdOf(unit.year, unit.code));
     results.push({ ...unit, ...r });
   }
-  const missing = missingNextYear(ctx.targetDate, doneUnits);
-  const failed = results.filter((r) => r.status === "retry");
-  return {
-    rowsWritten: results.reduce((s, r) => s + (r.written ?? 0), 0),
-    rowsParsed: results.reduce((s, r) => s + (r.rows ?? 0), 0),
-    // 失敗・上限で残した分・時間切れがあれば、補足の起動でもう一度回す
-    ...(failed.length > 0 || more || stopped ? { incomplete: true } : {}),
-    report: {
-      status: failed.length > 0 ? "partial" : "ok",
-      results: results.map(({ year: y, code, refresh, status, httpStatus, error, written }) => ({ y, code, refresh, status, httpStatus, error, written })),
-      ...(missing.length > 0
-        ? { alerts: [{ key: `tide_next_year:${year + 1}`, text: `潮位表（気象庁の推算）の ${year + 1} 年分が、${missing.length} 地点でまだ取り込めていません（${missing.join("・")}）。気象庁の公開を確かめてください。無いと 1/1 から出走表の潮位が欠けます` }] }
-        : {}),
-    },
-  };
+  return jobResult(ctx.targetDate, results, doneUnits, more || stopped);
 }
