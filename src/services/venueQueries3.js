@@ -3,6 +3,7 @@
 
 import { supabase } from "./supabaseClient";
 import { isPermissionDeniedError, withCache } from "./core.js";
+import { buildOutcomeBoard, buildTechniqueBoard } from "../pure/allVenuesBoard.js";
 
 /**
  * 逃げシミュレーション（この会場で1コースが逃げたときの2着コース分布）を
@@ -210,4 +211,61 @@ export function getNigashiBaselineRows(course) {
       .eq("course", course);
     return data ?? [];
   });
+}
+
+// 全国・全場の表（候補④、docs/design/wt-all-venues-board/spec.md）。24会場がそろって件数の和が合うときだけキャッシュする
+// （書き手は会場ごとに消してから入れ直すので、書き直しの最中に読んだ欠けた結果を30分残さない）
+const completeBoard = (board) =>
+  board.venues.every((v) => v.status === "ok" || v.status === "stale");
+
+/**
+ * 全会場の出目（outcome_distribution、直近90日）を全件読み、全国・全場の表の形にする（src/pure/allVenuesBoard.js）。
+ * 約2,400行なので並びを決めてから .range() の輪で読む（並びが無いとページの境目で行が重なる・欠ける）
+ */
+export function getAllVenuesOutcomeBoard() {
+  return withCache(
+    "all-venues-outcome-board-v1",
+    async () => {
+      if (!supabase) throw new Error("Supabase client not initialized");
+      const rows = [];
+      const pageSize = 1000;
+      for (let from = 0; ; from += pageSize) {
+        const { data } = await supabase
+          .from("outcome_distribution")
+          .select("venue_code, first_boat, second_boat, third_boat, count_90days, total_races, last_updated")
+          .order("venue_code")
+          .order("first_boat")
+          .order("second_boat")
+          .order("third_boat")
+          .range(from, from + pageSize - 1);
+        rows.push(...(data ?? []));
+        if (!data || data.length < pageSize) break;
+      }
+      return buildOutcomeBoard(rows);
+    },
+    undefined,
+    completeBoard,
+  );
+}
+
+/**
+ * 全会場の決まり手（venue_technique_period_stats の period_days=90、約150行）を、全国・全場の表の形にする。
+ * order は決まり手の列の順（src/utils/techniqueColors.js の OFFICIAL_TECHNIQUE_ORDER）
+ */
+export function getAllVenuesTechniqueBoard(order) {
+  return withCache(
+    "all-venues-technique-board-v1",
+    async () => {
+      if (!supabase) throw new Error("Supabase client not initialized");
+      const { data } = await supabase
+        .from("venue_technique_period_stats")
+        .select("venue_code, winning_technique, race_count, total_races, period_to")
+        .eq("period_days", 90)
+        .order("venue_code")
+        .order("winning_technique");
+      return buildTechniqueBoard(data ?? [], order);
+    },
+    undefined,
+    (board) => board.venues.every((v) => v.status === "ok"),
+  );
 }
