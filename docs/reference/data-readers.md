@@ -2437,7 +2437,7 @@
   - `scripts/maintenance/motor-pretest-backfill.js:251` 表の名前が変数（.from(式)）
   - `scripts/maintenance/seo-morning-sheet.js:72` 表の名前が変数（.from(式)）
   - `scripts/maintenance/seo-morning-sheet.js:78` 表の名前が変数（.from(式)）
-  - `scripts/maintenance/slit-course-backfill.js:75` 表の名前が変数（.from(式)）
+  - `scripts/maintenance/slit-course-backfill.js:77` 表の名前が変数（.from(式)）
   - `scripts/maintenance/verifyData/fakeServiceSupabase.js:51` RPC の名前が変数（.rpc(式)）
   - `scripts/maintenance/verifyData/live-odds-wiring-supabase.js:13` RPC の名前が変数（.rpc(式)）
   - `scripts/sns/pushSetsuKiryokuShortStore.js:37` REST の表の名前が式（/rest/v1/${…}）

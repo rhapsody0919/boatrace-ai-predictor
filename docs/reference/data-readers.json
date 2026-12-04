@@ -31248,7 +31248,7 @@
     },
     {
       "file": "scripts/maintenance/slit-course-backfill.js",
-      "line": 75,
+      "line": 77,
       "reason": "表の名前が変数（.from(式)）"
     },
     {
