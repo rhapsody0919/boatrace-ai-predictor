@@ -93,11 +93,12 @@
 | `return_effect_start` | 初回の日に、出す条件を満たすレース詳細を初めて開いたとき（出す組・出さない組とも同じ条件） | `rc_cell`: `<on\|off>_<案>` |
 | `return_effect` | 初回の日の翌日〜6日後の最初のページ表示（端末ごとに1回） | `rc_cell`: `<on\|off>_<案>_<fav\|nofav>_<1〜6>` |
 
-- ユーザー範囲のプロパティ `return_arm`（`on` / `off`）
+- ユーザー範囲のプロパティ `return_arm`（`on` / `off`）。開始のときと、効きの記録がある端末の読み込みの最初のページ表示のたびに付ける（`my_user` と同じ。#4245）
 - 端末の保存（`boatai-user:` 接頭辞）: `first-day`（初回の日。既存の印 `boatai:cookie-consent`・`boatai:visited-before`・`boatai-user:*` があれば `legacy` にして出さない。公開の時点で既存の端末が新規に見えるのを防ぐ）、`return-card`（`{v, arm, dismissed}`。arm は初回の日に乱数で1回決める）、`return-effect`（同意者だけ）
 - 「出す条件」は on・off で同じ純関数1つにし、verify で固める（ずれると比べられない）
 - 比べ方: 端末を乱数で on・off に分ける。案内の前の期間とは比べない（visit_day は新規を分けられない・11月のコアアップデート・節の日程の差）
 - 主の指標: 組ごとの `return_effect` ÷ `return_effect_start`。on と off の差を相対で見る
+  - 定義は「初回の日の翌日〜6日後に1回でも来た」（累積、最初の1回だけ送る）。GA4 のコホートの D1・D7（ちょうど k 日後に来たか。新規コホートの読み #4106）とは違う指標なので、並べて読むときは定義の違いを書き添え、値を直に比べない
 - 副の指標: ☆の付いた割合、on の組の `today_row_click`（`fav_venue`・`run`）、`fav_entry=return_card` の数
 - 守り: 組ごとの初回の日のページ数・`race_tab_select`
 - 期間（data-scientist 2026-12-03、写しは `~/.config/ryujin/private/return-reason/2026-12-03/sample-size.md`）:
