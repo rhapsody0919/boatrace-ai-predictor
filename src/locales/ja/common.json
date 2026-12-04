@@ -211,7 +211,9 @@
       "sourceLead": "出典：気象庁ホームページ「潮位表」（推算、地点: {{station}}）",
       "sourceMid": "、BOAT RACE オフィシャルウェブサイト（競走成績）。気象庁「潮位表」（",
       "sourceTail": "）を加工して龍神レーダーが作成した。気象庁が作成した情報ではない",
-      "fetchError": "潮位のデータを読み込めませんでした。"
+      "fetchError": "潮位のデータを読み込めませんでした。",
+      "diffPt": "{{diff}}pt",
+      "barAria": "{{label}} {{rate}}%（全体との差 {{diff}}pt、{{n}}レース中）"
     }
   },
   "raceDetailPage": {
