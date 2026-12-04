@@ -35,6 +35,7 @@ function useVenueStateText(nextOpenDates) {
       return `${t("favorites.venues.closed")}${separator}${t("venueGrid.nextOpen", {
         date: formatMonthDay(nextDate),
       })}`;
+    if (venue.state === "cancelled") return t("favorites.venues.cancelled");
     return t(
       venue.state === "finished"
         ? "favorites.venues.finished"

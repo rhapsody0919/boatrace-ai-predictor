@@ -114,8 +114,14 @@ export function statLineOf(boatRow) {
   return { kind: "rate", n, ratePct: (top2Rate * 100).toFixed(1) };
 }
 
-/** ☆の会場は保存順、SG/G1 は先頭レースで判定（sgNowVenues.js と同じ）。 */
-export function buildFavoritesFallback(venuesData, venueCodes, nowHHMM) {
+/**
+ * ☆の会場は保存順、SG/G1 は先頭レースで判定（sgNowVenues.js と同じ）。
+ * 会場の状態: open（次のレースあり）・finished（本日のレースは終了）・cancelled（全レース中止・順延）・closed（開催なし）。
+ * cancelled は中止の判定（src/utils/raceCancellation.js の isRaceCancelled＝cancellationStatus で決め、結果・時刻からは推さない）を
+ * options.isCancelled で渡したときだけ。pure から utils は読めないので呼び手が渡す。渡さない呼び手は今までどおり finished
+ * @param {{isCancelled?: (race: object) => boolean}} [options]
+ */
+export function buildFavoritesFallback(venuesData, venueCodes, nowHHMM, { isCancelled } = {}) {
   const venues = new Map(venuesData.map((venue) => [venue.placeCd, venue]));
   const favVenues = venueCodes.map((venueCode) => {
     const races = venues.get(venueCode)?.races ?? [];
@@ -123,13 +129,16 @@ export function buildFavoritesFallback(venuesData, venueCodes, nowHHMM) {
     const next = races
       .filter(
         (race) =>
-          !race.cancellationStatus &&
+          // 判定を渡されたら、確定した中止だけを外す（中止の疑い tentative は走る見込みとして次のレースに数える）。
+          // 渡されなければ今までどおり cancellationStatus のある行を全部外す
+          !(isCancelled ? isCancelled(race) : race.cancellationStatus) &&
           (nowHHMM === null || race.startTime > nowHHMM),
       )
       .sort(compareRaces)[0];
+    const allCancelled = Boolean(isCancelled) && races.length > 0 && races.every(isCancelled);
     return {
       venueCode,
-      state: next ? "open" : races.length ? "finished" : "closed",
+      state: next ? "open" : allCancelled ? "cancelled" : races.length ? "finished" : "closed",
       nextRaceNumber: next?.raceNumber ?? null,
       nextStartTime: next?.startTime ?? null,
     };
