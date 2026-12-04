@@ -20,6 +20,7 @@ import {
   getMotorWakuStats,
 } from "../../services/motorQueries5.js";
 import { getMotorPartsHistory } from "../../services/motorQueries6.js";
+import { maskDrillVenueSnapshot } from "../../pure/motorPostReplacementRuns.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { countMeetPartsChanges } from "../../utils/motorMeetParts";
 
@@ -288,7 +289,7 @@ function startDrillFetches(m, beforeRaceId, isPast, raceDate) {
   ];
 }
 
-function applyDrillData(m, drill) {
+function applyDrillData(m, drill, generationStart, raceDate) {
   const [
     trend,
     power,
@@ -300,13 +301,15 @@ function applyDrillData(m, drill) {
     wakuStats,
     racerWakuStats,
   ] = drill;
+  // 入れ替え前のスナップショット（会場が表を替えていない間）の成績・会場内順位は出さない（一覧の「—」と同じ）
+  const masked = maskDrillVenueSnapshot({ venueStats, ranking, generationStart, raceDate });
   m.setTrendData(trend);
   m.setPowerIndex(power);
   m.setUsageHistory(history);
   m.setPartsHistory(parts.events ?? []);
-  m.setVenueMotorStats(venueStats);
+  m.setVenueMotorStats(masked.venueStats);
   m.setChampionshipHistory(championships);
-  m.setVenueMotorRanking(ranking);
+  m.setVenueMotorRanking(masked.ranking);
   m.setMotorWakuStats(wakuStats);
   m.setMotorRacerWakuStats(racerWakuStats);
 }
@@ -319,13 +322,10 @@ async function loadTrend(m) {
     m.setDrillPreGeneration(false);
     const raceDate = selectedRace?.slice(0, 10) ?? null;
     const isPast = raceDate !== null && raceDate < getTodayJST();
-    if (isPast) {
-      const generationStart =
-        await getMotorGenerationStart(selectedVenue);
-      if (generationStart !== null && raceDate < generationStart) {
-        m.setDrillPreGeneration(true);
-        return;
-      }
+    const generationStart = await getMotorGenerationStart(selectedVenue);
+    if (isPast && generationStart !== null && raceDate < generationStart) {
+      m.setDrillPreGeneration(true);
+      return;
     }
     // 「このレースの直前まで」で集計する。過去レース（BOA-521）は今日から遡ると
     // レース後の走りまで入り、「このときモーターはどうだったか」を振り返れない。
@@ -336,7 +336,7 @@ async function loadTrend(m) {
     const drill = await Promise.all(
       startDrillFetches(m, beforeRaceId, isPast, raceDate),
     );
-    applyDrillData(m, drill);
+    applyDrillData(m, drill, generationStart, raceDate);
   } catch (err) {
     m.setError(err.message || t("analysis.dataLoadError"));
     console.error("Failed to load motor condition trend:", err);

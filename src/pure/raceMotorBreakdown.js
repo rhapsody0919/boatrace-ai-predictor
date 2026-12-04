@@ -6,9 +6,12 @@
  * 取得した行から値を作る部分だけをここに置く。
  */
 
-// 会場公式の集計の始まりの日（1着率の見出しに期間を書くのに使う）。分かるときだけ行に付ける（会場によって無い）
-const periodStartField = (stats) =>
-  stats?.statsPeriodStart ? { stats_period_start: stats.statsPeriodStart } : {};
+// 会場公式の集計の始まりの日（1着率の見出しに期間を書くのに使う）。分かるときだけ行に付ける（会場によって無い）。
+// スナップショットの取得日（scraped_date）は、入れ替え前の成績かの判定（isVenueStatsBeforeGeneration）に使う
+const periodStartField = (stats) => ({
+  ...(stats?.statsPeriodStart ? { stats_period_start: stats.statsPeriodStart } : {}),
+  ...(stats?.scrapedDate ? { scraped_date: stats.scrapedDate } : {}),
+});
 
 /**
  * 過去レース: 出走表時点の公式値の行（BOA-329）。再計算はしない。

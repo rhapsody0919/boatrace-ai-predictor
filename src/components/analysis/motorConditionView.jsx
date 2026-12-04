@@ -1,5 +1,5 @@
 /** MotorConditionChart の表示の値（一覧の棒・会場内順位の欄・機力指数の色）（MotorConditionChart.jsx から本文を字のまま移した） */
-import { exceedsPostReplacementRuns } from "../../pure/motorPostReplacementRuns.js";
+import { isVenueStatsBeforeGeneration } from "../../pure/motorPostReplacementRuns.js";
 import { exhibitionTimeAxis } from "../../utils/chartDomain";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import { powerIndexTone } from "../../utils/smallSampleRate";
@@ -89,9 +89,11 @@ function venueRankCellOf({ t, venueRanks, selectedRace, generationStart }, motor
   );
 }
 
-// 使用開始日からの日数では走れない数の走（1日2走まで）を含む艇は、入れ替え前の走を必ず含む。会場サイトの値は「—」にして出さない
+// 入れ替え前のモーターの成績を含む艇（使用開始日からの日数では走れない数の走・使用開始日より前のスナップショット）は、
+// 会場サイトの値を「—」にして出さない
 export const isPreReplacement = (row, generationStart, raceDate) =>
-  !row.venue_stats_failed && exceedsPostReplacementRuns(row.race_count, generationStart, raceDate);
+  !row.venue_stats_failed &&
+  isVenueStatsBeforeGeneration({ scrapedDate: row.scraped_date ?? null, raceCount: row.race_count, generationStart, raceDate });
 
 // 「—」にした艇の優出数・優勝数は、金枠の最大の比べに入れない（出さない値が、出ている艇の金枠を消さない）
 const rankBreakdown = (breakdown, generationStart, raceDate) =>
