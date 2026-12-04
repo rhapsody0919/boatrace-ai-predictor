@@ -129,7 +129,7 @@ function WaterNeighbors({ t, i18n, venueCode, profile }) {
                 className="venue-characteristics-near__card"
                 data-testid="venue-course-near-venue"
               >
-                <b translate="no">{t(`venues.${v.code}`)}</b>
+                <b translate="no">{t(`venues.${v.code}`)} ›</b>
                 <small>
                   {t("venueCharacteristics.nearRate", { rate: formatRate(v.rate) })}
                 </small>

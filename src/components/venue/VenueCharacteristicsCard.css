@@ -210,6 +210,7 @@
 .venue-characteristics-near__card b {
   white-space: nowrap;
   font-size: var(--font-size-sm);
+  color: var(--brand-accent-primary);
 }
 
 .venue-characteristics-near__card small {

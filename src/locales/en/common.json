@@ -181,7 +181,7 @@
     "leadPlain": "At {{venue}}, course 1 wins {{rate}}%<nw> ({{rank}})</nw>. The gap from the national {{national}}% is within what chance alone can produce.",
     "rank": "No. {{rank}} of {{total}}",
     "rankTied": "Tied No. {{rank}} of {{total}}",
-    "nearTitle": "Venues with the same water ({{water}}, tidal range: {{tidal}}) and a similar course 1 win rate",
+    "nearTitle": "Venues with the same water type and tidal range ({{water}}, tidal range: {{tidal}}) and a similar course 1 win rate",
     "nearRate": "Course 1 {{rate}}%",
     "articleWind": "Read about {{venue}}'s water and wind →",
     "articleGuide": "Read the {{venue}} venue guide →",
