@@ -55,7 +55,7 @@ function YearFootnote({ t, venue, national, period }) {
   );
 }
 
-export default function VenueCharacteristicsCard({ venueCode }) {
+export default function VenueCharacteristicsCard({ venueCode, today = null }) {
   const { t } = useTranslation();
   const venue = VENUE_SUMMARY_STATS.venues[venueCode];
   const national = VENUE_SUMMARY_STATS.national;
@@ -117,7 +117,7 @@ export default function VenueCharacteristicsCard({ venueCode }) {
           </h3>
           <p className="venue-characteristics-water">{water}</p>
           {/* 干満差のある会場だけ「潮と成績」（無い会場は何も出さない。水面の行の「干満差はなし」で足りる） */}
-          <VenueTideSection venueCode={venueCode} />
+          <VenueTideSection venueCode={venueCode} today={today} />
         </>
       )}
 

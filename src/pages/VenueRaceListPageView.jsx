@@ -147,7 +147,12 @@ export default function VenueRaceListView({
               startTimes={new Map(venueRaces.map((r) => [r.raceNumber, r.startTime]))}
             />
           )}
-          {!loading && <VenueCourseSection venueCode={venueCode} />}
+          {!loading && (
+            <VenueCourseSection
+              venueCode={venueCode}
+              today={isToday && !error ? { date, startClocks: venueRaces.map((r) => r.startTime) } : null}
+            />
+          )}
           {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
           {!loading && <VenueGuideArticles venueCode={venueCode} />}
           <VenueLead {...{ venueName, isToday, loading }} />

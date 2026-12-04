@@ -269,3 +269,22 @@ export function getAllVenuesTechniqueBoard(order) {
     (board) => board.venues.every((v) => v.status === "ok"),
   );
 }
+
+/**
+ * 潮位表（気象庁の推算）の地点の、その日から2日分の行（tide_station_daily、224。anon は SELECT だけ）。
+ * 会場ページ「潮と成績」の「今日の潮」が使う（23時台の締切は翌日の0時の値が要る）。
+ * 行が無ければ空の配列（Cron の取り込みの前）。失敗は throw（画面は取得の失敗の部品）
+ */
+export async function getTideStationDays(stationCode, date) {
+  if (!supabase) {
+    throw new Error("Supabase client not initialized");
+  }
+  const { data } = await supabase
+    .from("tide_station_daily")
+    .select("tide_date, hourly_cm, high_times, high_cm, low_times, low_cm")
+    .eq("station_code", stationCode)
+    .gte("tide_date", date)
+    .order("tide_date")
+    .limit(2);
+  return data ?? [];
+}
