@@ -61,7 +61,9 @@ export default function GrandPrixTopBanner({ venuesData }) {
 export function GrandPrixVenueBanner({ venueCode, races }) {
   const { i18n } = useTranslation();
   if (i18n.language !== "ja" || Number(venueCode) !== EDITION.venueCode) return null;
-  const today = todayOf([{ placeCd: venueCode, races }]);
+  // 会場ページのレース（予想の形）はレース番号が raceNumber で raceNo が無い。今日のレースの形にそろえてから渡す
+  // （そろえないとグランプリのレースが見つからず、中止の日にも「トライアル」と出た。ファン評価 2周目）
+  const today = todayOf([{ placeCd: venueCode, races: races.map((r) => ({ ...r, raceNo: r.raceNo ?? r.raceNumber })) }]);
   if (!today) return null;
   return <Banner label="グランプリ特集" title="今日はグランプリ" day={dayLabelOf(today.day)} sub={grandPrixVenueLine(today)} cta="特集 →" />;
 }

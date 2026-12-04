@@ -83,6 +83,10 @@ setClock("2026-12-18T12:00:00+09:00");
 const races = omuraOnDay(6)[0].races;
 const venue = await draw(mod.GrandPrixVenueBanner, { venueCode: 24, races });
 check("大村の会場ページ: 番組がグランプリの日は帯を出し、特集へ", venue.text.includes("今日はグランプリ") && venue.text.includes("最終日") && venue.text.includes("第12R は優勝戦、第10R は順位決定戦") && venue.href === "/grandprix", venue.text);
+// 会場ページのレースは予想の形（raceNumber で raceNo が無い）。その形でも中止の日は「中止・順延」と出す
+const venueShape = omuraOnDay(4, { cancellationStatus: "confirmed" })[0].races.map(({ raceNo, ...r }) => ({ ...r, raceNumber: raceNo }));
+const venueStopped = await draw(mod.GrandPrixVenueBanner, { venueCode: 24, races: venueShape });
+check("会場ページの形（raceNumber）でも、全部中止の日は「中止・順延」と出す", venueStopped.text.includes("グランプリのレースは中止・順延") && !venueStopped.text.includes("トライアル"), venueStopped.text);
 const ippan = await draw(mod.GrandPrixVenueBanner, { venueCode: 24, races: omuraOnDay(3, { raceGrade: "ippan" })[0].races });
 setClock("2026-12-04T12:00:00+09:00");
 const outside = await draw(mod.GrandPrixVenueBanner, { venueCode: 24, races: omuraOnDay(3)[0].races });
