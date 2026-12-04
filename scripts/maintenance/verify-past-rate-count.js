@@ -2,7 +2,7 @@
 /**
  * BOA-635「過去に発生した割合を見る」の純関数の検証（tasks T1-1・T1-3・T2-1）。DB 接続は不要。
  *
- *   1. src/utils/analogyScenario.js  … slitForms の強さの段（1段目は今と同じ、2段目の線）
+ *   1. src/pure/slitForms.js  … slitForms の強さの段（1段目は今と同じ、2段目の線）
  *   2. src/utils/pastRate/count.js   … 6つの型の一致件数・分母・除いた件数・内訳・点数・同時に起きない形
  *   3. src/utils/pastRate/layer.js   … 切り詰めの判定・使える layer か・v16 公開前のレース
  *   4. src/utils/pastRate/label.js   … 定番／レアの線（15%・5%）と、小分けごとに出すラベル
@@ -25,7 +25,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, "../..");
 
 const TARGETS = {
-  scenario: "src/utils/analogyScenario.js",
+  scenario: "src/pure/slitForms.js",
   count: "src/utils/pastRate/count.js",
   layer: "src/utils/pastRate/layer.js",
   label: "src/utils/pastRate/label.js",
