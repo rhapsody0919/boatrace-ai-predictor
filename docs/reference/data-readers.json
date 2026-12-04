@@ -5,10 +5,10 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3353,
-    "filesWithAccess": 346,
-    "tableReaders": 1018,
-    "tableWriters": 209,
+    "sourceFiles": 3356,
+    "filesWithAccess": 347,
+    "tableReaders": 1019,
+    "tableWriters": 210,
     "rpcCallers": 62,
     "nameMentions": 298,
     "tablesWithoutReaders": 21,
@@ -19178,6 +19178,7 @@
         "sns_daily",
         "sns_metrics",
         "sns_send",
+        "tide_table",
         "venue_motor_stats"
       ]
     },
@@ -19747,6 +19748,7 @@
         "sns_daily",
         "sns_metrics",
         "sns_send",
+        "tide_table",
         "venue_motor_stats"
       ]
     },
@@ -30771,6 +30773,31 @@
       }
     },
     {
+      "job": "tide_table",
+      "entry": "api/cron/tide-table.js",
+      "reachableFiles": 28,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/tideTableJob.js:130"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "venue_motor_stats",
       "entry": "api/cron/venue-motor-stats.js",
       "reachableFiles": 31,
@@ -30870,7 +30897,9 @@
         "scripts/lib/boatcast/oritenBackfillIo.js:17",
         "scripts/lib/boatcast/oritenBackfillIo.js:27",
         "scripts/lib/boatcast/oritenBackfillIo.js:46",
-        "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        "scripts/lib/boatcast/oritenBackfillIo.js:84",
+        "scripts/lib/tideTableJob.js:124",
+        "scripts/lib/tideTableJob.js:130"
       ]
     },
     {
