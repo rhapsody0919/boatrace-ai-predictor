@@ -58,21 +58,23 @@ export function minuteOfClock(t) {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
-function risingWindows(day, nextDay, from, to) {
+/** 締切の範囲で、位相が phase の続く時間帯（[始め, 終わり] の分） */
+function phaseWindows(day, nextDay, from, to, phase) {
   const out = [];
   let start = null;
   for (let m = from; m <= to; m += 1) {
-    const rising = tideAtMinute(day, nextDay, m)?.phase === "rising";
-    if (rising && start == null) start = m;
-    if (!rising && start != null) { out.push([start, m - 1]); start = null; }
+    const hit = tideAtMinute(day, nextDay, m)?.phase === phase;
+    if (hit && start == null) start = m;
+    if (!hit && start != null) { out.push([start, m - 1]); start = null; }
   }
   if (start != null) out.push([start, to]);
   return out;
 }
 
 /**
- * 今日の潮: 締切の最初から最後までに入る満潮・干潮と、締切が上げ潮になる時間帯（満潮・干潮の前後30分は除く）。
- * 潮位の行か締切が無ければ null
+ * 今日の潮: 締切の最初から最後までに入る満潮・干潮と、締切が上げ潮・下げ潮になる時間帯（満潮・干潮の前後30分は除く）。
+ * windows は上げ潮と下げ潮を時刻の順に並べた物（上げ潮だけを出すと狙い目の推奨に読めるので両方、取りまとめ 12/4）。
+ * risingWindows は前の形（画面が windows に移ったら消す）。潮位の行か締切が無ければ null
  * @param {{ hourly: number[], highs: {minute: number}[], lows: {minute: number}[] }|null} day
  * @param {{ hourly: number[] }|null} nextDay
  * @param {Iterable<string|null|undefined>} startClocks その日の締切の時刻
@@ -86,5 +88,8 @@ export function todayTide(day, nextDay, startClocks) {
     .filter((e) => e.minute >= from && e.minute <= to)
     .sort((a, b) => a.minute - b.minute)
     .map((e) => ({ kind: e.kind, clock: clock(e.minute) }));
-  return { events, risingWindows: risingWindows(day, nextDay, from, to).map(([a, b]) => ({ from: clock(a), to: clock(b) })) };
+  const span = (phase) => phaseWindows(day, nextDay, from, to, phase).map(([a, b]) => ({ phase, start: a, from: clock(a), to: clock(b) }));
+  const rising = span("rising");
+  const windows = [...rising, ...span("falling")].sort((a, b) => a.start - b.start).map(({ phase, from: f, to: t }) => ({ phase, from: f, to: t }));
+  return { events, windows, risingWindows: rising.map(({ from: f, to: t }) => ({ from: f, to: t })) };
 }
