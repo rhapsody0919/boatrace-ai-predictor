@@ -78,6 +78,7 @@
 }
 
 .my-dashboard__sample button {
+  margin-top: auto;
   min-height: 44px;
   border: 1px dashed var(--brand-accent-primary);
   border-radius: 6px;

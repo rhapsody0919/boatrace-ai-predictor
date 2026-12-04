@@ -251,8 +251,9 @@ function PartBody({ card, params }) {
 
 // 帯の見本に出す部品。帯は既定（6つ）の人にだけ出るので、既定に入らない部品から選ぶ（既定と重なる候補では
 // いつも1枚になった。ファン評価 T4c-3 P1）。主語の要る2つは押すと足す板の☆の選びを開く。
-// 気になるレースは「＋気になる」で加えるので出さない
-const SAMPLE_CARDS = ["racer.courseStats", "venue.courseFirstRate", "my.favoriteVenuesToday"];
+// 気になるレースは「＋気になる」で加えるので出さない。お気に入り会場の今日は中身の部品が入るまで出さない
+// （足すと「中身は次の版で出す」の枠になる。ファン評価 T4c-3 2周目 P1。足す板には残す）
+const SAMPLE_CARDS = ["racer.courseStats", "venue.courseFirstRate"];
 const needsSubject = (card) => MY_PARTS[card].subject === "racer" || MY_PARTS[card].subject === "venue";
 const SAMPLE_MAX = 4;
 
@@ -271,7 +272,7 @@ function SampleStrip({ items, onAdd, onPickSubject }) {
           </span>
           <b>{t(nameKey(card))}</b>
           <button type="button" onClick={() => (needsSubject(card) ? onPickSubject(card) : onAdd({ card }))}>
-            {t("myBoard.add.sampleAdd")}
+            {t(needsSubject(card) ? "myBoard.add.pick" : "myBoard.add.sampleAdd")}
           </button>
         </div>
       ))}
