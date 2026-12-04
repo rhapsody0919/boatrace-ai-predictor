@@ -107,6 +107,8 @@ export default function VenueCharacteristicsCard({ venueCode }) {
           <VenueTechniqueTable t={t} venue={venue} national={national} />
         </div>
       </div>
+      {/* 直近1年の脚注は2つの表の直後（下の水面・潮と成績は期間が違うので、その後に置くと潮の集計の説明に読める。ファン評価 12/4） */}
+      <YearFootnote t={t} venue={venue} national={national} period={period} />
 
       {water && (
         <>
@@ -119,7 +121,6 @@ export default function VenueCharacteristicsCard({ venueCode }) {
         </>
       )}
 
-      <YearFootnote t={t} venue={venue} national={national} period={period} />
       <VenueCharacteristicsDetails venueCode={venueCode} />
     </section>
   );
