@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3386,
+    "sourceFiles": 3388,
     "filesWithAccess": 348,
     "tableReaders": 1021,
     "tableWriters": 210,
-    "rpcCallers": 62,
+    "rpcCallers": 63,
     "nameMentions": 298,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 25,
+    "notInSnapshot": 26,
     "unresolved": 39,
     "parseErrors": 0,
     "uncoveredFiles": 62
@@ -30912,6 +30912,13 @@
       "name": "get_racer_scoped_race_rows",
       "refs": [
         "src/services/racerQueries4.js:173"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "get_slit_course_board",
+      "refs": [
+        "src/services/venueQueries3.js:302"
       ]
     },
     {
