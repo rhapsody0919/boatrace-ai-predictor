@@ -7,6 +7,7 @@
  * judgement: 見立て（龍神の判定）を含む部品。「結果を保証しない」を出す（ADR-0108 決定1）
  */
 import { parseRaceId } from "./raceId.js";
+import { addItem, pruneItems } from "./indicatorLayout.js";
 
 export const MY_SCENE = "my";
 export const PIN_LIMIT = 10;
@@ -81,3 +82,33 @@ export const MY_CATALOG = Object.freeze({
   pruneItem: keepTodayOrLater,
   drawItem: keepTodayOrLater,
 });
+
+/**
+ * 「＋気になる」（レース詳細のタブの上、spec §4・screens §4）の書く操作: 生の items → { items, result }。
+ * result: "added"（加えた。部品が無ければ部品ごと）・"removed"（外した。最後の1つなら部品ごと）・
+ * "limit"（10件まで、または部品が12個で足せない）・"invalid"（今日のレースでない）。
+ * 書くのは呼び手（useIndicatorLayout の writeLayout）。過ぎたレースは pruneItems で落としてから数える
+ */
+export function togglePinItems(items, raceId, today) {
+  const parsed = parseRaceId(raceId);
+  if (!parsed || parsed.date !== today) return { items, result: "invalid" };
+  const base = pruneItems(items ?? MY_CATALOG.defaults, MY_CATALOG, today);
+  const at = base.findIndex((it) => it.card === "race.pins" && isValid(it));
+  if (at < 0) {
+    const added = addItem(base, { card: "race.pins", params: { raceIds: [raceId] } }, MY_CATALOG, today);
+    return { items: added.items, result: added.result === "added" ? "added" : "limit" };
+  }
+  const ids = base[at].params.raceIds;
+  if (ids.includes(raceId)) {
+    const rest = ids.filter((id) => id !== raceId);
+    const next = rest.length === 0 ? base.filter((_, i) => i !== at)
+      : base.map((it, i) => (i === at ? { ...it, params: { ...it.params, raceIds: rest } } : it));
+    return { items: next, result: "removed" };
+  }
+  if (ids.length >= PIN_LIMIT) return { items: base, result: "limit" };
+  return { items: base.map((it, i) => (i === at ? { ...it, params: { ...it.params, raceIds: [...ids, raceId] } } : it)), result: "added" };
+}
+
+/** 生の items にそのレースが入っているか（ボタンの「✓ 気になる」の表示） */
+export const isPinned = (items, raceId) =>
+  (items ?? []).some((it) => it.card === "race.pins" && Array.isArray(it.params?.raceIds) && it.params.raceIds.includes(raceId));

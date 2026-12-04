@@ -4787,6 +4787,17 @@
     "empty": "My Board is empty. You can restore the starting layout.",
     "more": "More →",
     "placeholder": "Contents come in the next version",
+    "pin": {
+      "off": "+ Watch",
+      "on": "✓ Watching",
+      "added": "Added to races you're watching. It appears on today's board",
+      "removed": "Removed from races you're watching",
+      "limit": "You can watch up to 10 races. Remove another race to add this one",
+      "locked": "Your saved layout can't be read. Open /my to fix it",
+      "openMy": "Open My Board",
+      "saveFailed": "Could not save",
+      "storageFull": "Could not save: this device's storage is full"
+    },
     "pins": {
       "at": "As of {{time}}",
       "refresh": "Refresh",
