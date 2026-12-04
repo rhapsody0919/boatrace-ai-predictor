@@ -63,6 +63,27 @@ function VenueLead({ venueName, isToday, loading }) {
 const tideToday = (isToday, error, date, venueRaces) =>
   isToday && !error ? { date, startClocks: venueRaces.map((r) => r.startTime) } : null;
 
+// 出走表の後の節（今節のモーター・コース別成績と特徴・場別攻略の記事）。画面の関数を100行の線に収めるため分けた
+function SectionsAfterList({ isToday, loading, error, venueCode, date, venueRaces }) {
+  if (loading) return null;
+  return (
+    <>
+      {/* 今節のモーター（BOA-1744）。本日だけ。節の中かは部品が race_series で決める */}
+      {isToday && !error && (
+        <VenueMeetMotorsSection
+          venueCode={venueCode}
+          today={date}
+          startTimes={new Map(venueRaces.map((r) => [r.raceNumber, r.startTime]))}
+        />
+      )}
+      {/* 直近1年のコース別成績と特徴。一覧の後に開いて出す（BOA-1687）。本日は「潮と成績」の今日の潮も */}
+      <VenueCourseSection venueCode={venueCode} today={tideToday(isToday, error, date, venueRaces)} />
+      {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
+      <VenueGuideArticles venueCode={venueCode} />
+    </>
+  );
+}
+
 export default function VenueRaceListView({
   t,
   localize,
@@ -142,23 +163,7 @@ export default function VenueRaceListView({
             nowHHMM={nowHHMM}
             localize={localize}
           />
-          {/* 直近1年のコース別成績と特徴。一覧の後に開いて出す（BOA-1687） */}
-          {/* 今節のモーター（BOA-1744）。本日だけ。節の中かは部品が race_series で決める */}
-          {isToday && !loading && !error && (
-            <VenueMeetMotorsSection
-              venueCode={venueCode}
-              today={date}
-              startTimes={new Map(venueRaces.map((r) => [r.raceNumber, r.startTime]))}
-            />
-          )}
-          {!loading && (
-            <VenueCourseSection
-              venueCode={venueCode}
-              today={tideToday(isToday, error, date, venueRaces)}
-            />
-          )}
-          {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
-          {!loading && <VenueGuideArticles venueCode={venueCode} />}
+          <SectionsAfterList {...{ isToday, loading, error, venueCode, date, venueRaces }} />
           <VenueLead {...{ venueName, isToday, loading }} />
         </div>
       </div>
