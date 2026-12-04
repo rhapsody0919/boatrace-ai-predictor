@@ -3,7 +3,8 @@ import { test, expect } from "./fixtures.js";
 /**
  * 「潮と成績」の「今日の潮」の1行（本日の会場ページだけ）。
  *
- * - 潮位表の行（tide_station_daily）と締切の時刻から、締切の最初〜最後に入る満潮・干潮と、上げ潮の時間帯を出す
+ * - 潮位表の行（tide_station_daily）と締切の時刻から、締切の最初〜最後に入る満潮・干潮と、上げ潮・下げ潮の時間帯を時刻の順に出す
+ *   （上げ潮だけにすると狙い目の推奨に読めるので両方。全部下げ潮の日も出す）
  * - 取得の失敗は取得の失敗の部品（「データなし」にしない）。再読み込みで出る
  * - 行が無い（Cron の取り込みの前）は1行を出さず、表は出す
  * - 過去の日のページでは出さない（文言が「今日」）
@@ -53,11 +54,11 @@ async function open(page, { rows = [ROW(DATE), ROW("2026-09-29")], status = 200 
   return state;
 }
 
-test("満潮と上げ潮の時間帯を、締切の範囲に入る物だけ出す（表より上）", async ({ page }) => {
+test("満潮と、上げ潮・下げ潮の時間帯を時刻の順に、締切の範囲に入る物だけ出す（表より上）", async ({ page }) => {
   const state = await open(page);
   const line = page.getByTestId("venue-tide-today");
   await expect(line).toHaveText(
-    "今日の潮（推算）：満潮 13:12。締切が 10:30〜12:41 のレースは上げ潮（満潮・干潮の前後30分は除く）",
+    "今日の潮（推算）：満潮 13:12。締切の時刻別：上げ潮 10:30〜12:41／下げ潮 13:43〜16:00（満潮・干潮の前後30分のレースは除く）",
   );
   const above = await page.evaluate(() => {
     const a = document.querySelector('[data-testid="venue-tide-today"]');
@@ -86,13 +87,21 @@ test("行が無い（取り込みの前）は1行を出さず、表は出す", a
   await expect(section.locator(".inline-fetch-error")).toHaveCount(0);
 });
 
-test("満潮・干潮が締切の範囲に無い日は出さない（前置きの無い上げ潮だけの文にしない）", async ({ page }) => {
-  // 毎時ずっと上がり、満潮・干潮は範囲の外（0:10 と 23:50）
-  const rising = { ...ROW(DATE), hourly_cm: HOURLY.map((_, h) => 50 + h * 5), high_times: ["23:50:00"], high_cm: [170], low_times: ["00:10:00"], low_cm: [50] };
-  await open(page, { rows: [rising] });
-  const section = page.getByTestId("venue-tide-section");
-  await expect(section.getByTestId("venue-tide-makuri")).toBeVisible();
-  await expect(page.getByTestId("venue-tide-today")).toHaveCount(0);
+test("満潮・干潮が締切の範囲に無い日も、前置きつきで時間帯を出す（上げ潮だけの日・下げ潮だけの日）", async ({ page }) => {
+  // 毎時ずっと上がる日（満潮・干潮は範囲の外の 0:10 と 23:50）
+  const up = { ...ROW(DATE), hourly_cm: HOURLY.map((_, h) => 50 + h * 5), high_times: ["23:50:00"], high_cm: [170], low_times: ["00:10:00"], low_cm: [50] };
+  await open(page, { rows: [up] });
+  await expect(page.getByTestId("venue-tide-today")).toHaveText(
+    "今日の潮（推算）：締切の時刻別：上げ潮 10:30〜16:00（満潮・干潮の前後30分のレースは除く）",
+  );
+});
+
+test("全部下げ潮の日も出す（上げ潮の日だけを出さない）", async ({ page }) => {
+  const down = { ...ROW(DATE), hourly_cm: HOURLY.map((_, h) => 170 - h * 5), high_times: ["00:10:00"], high_cm: [170], low_times: ["23:50:00"], low_cm: [50] };
+  await open(page, { rows: [down] });
+  await expect(page.getByTestId("venue-tide-today")).toHaveText(
+    "今日の潮（推算）：締切の時刻別：下げ潮 10:30〜16:00（満潮・干潮の前後30分のレースは除く）",
+  );
 });
 
 test("過去の日のページでは出さず、潮位表も読まない", async ({ page }) => {
