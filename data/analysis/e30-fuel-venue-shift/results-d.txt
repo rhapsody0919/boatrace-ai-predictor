@@ -1,0 +1,3 @@
+# e30_d_racer.sql  回した時刻: 2026-12-04 09:55 JST  役: claude_ro（読み取りだけ、窓口が回した）
+racers_n100	f_med	f_p90	st_n_med	st_sd_med	n1_med
+1618	0.081	0.136	418	0.0683	65
