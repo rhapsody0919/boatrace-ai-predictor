@@ -231,6 +231,14 @@
       "schedule": "30 21 * * *"
     },
     {
+      "path": "/api/cron/tide-table",
+      "schedule": "30 20 * * *"
+    },
+    {
+      "path": "/api/cron/tide-table",
+      "schedule": "10 21 * * *"
+    },
+    {
       "path": "/api/cron/racer-course-technique-stats",
       "schedule": "0 4 * * *"
     },
