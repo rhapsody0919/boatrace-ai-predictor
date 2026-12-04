@@ -39,7 +39,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/finishPosition.js` | レース内順位の判定（純関数）。 | finishPositionOf |
 | `src/pure/grandPrixPeriodTrend.js` | グランプリの特集（/grandprix）の、出場18人の公式の期ごとの成績の推移（オーナー 2026-12-01「特集に足す」）。 | grandPrixPeriodTrend, countUpDown, stackLabels, GP_TREND_METRICS |
 | `src/pure/grandPrixPhase.js` | グランプリの特集（/grandprix）の日数の帯と金額の書き方（BOA-1724）。日付は JST の暦の日（YYYY-MM-DD）で数える。 | grandPrixPhase, formatYenMan |
-| `src/pure/grandPrixToday.js` | グランプリの開催中の「今日のグランプリ」（/grandprix、オーナー承認のモック 2026-12-04）。 | stageLabelOfDay, groupLabelOf, grandPrixTodayOf, compactName |
+| `src/pure/grandPrixToday.js` | グランプリの開催中の「今日のグランプリ」（/grandprix、オーナー承認のモック 2026-12-04）。 | stageLabelOfDay, groupLabelOf, grandPrixTodayOf, grandPrixTodayLine, grandPrixVenueLine ほか3件 |
 | `src/pure/harville.js` | — | normalizeProbs, impliedProbsFromOdds, condSecond, condThird, exactaProb ほか6件 |
 | `src/pure/hitJudge.js` | 複勝的中判定（2着以内） | isPlaceHit, isShowHit |
 | `src/pure/homeDataGuide.js` | — | HOME_DATA_GUIDE |
@@ -759,4 +759,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 717 ファイル / export 3835 件。
+対象 717 ファイル / export 3839 件。
