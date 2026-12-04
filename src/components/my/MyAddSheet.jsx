@@ -16,7 +16,9 @@ import "./MyAddSheet.css";
 const GROUPS = [
   { key: "today", cards: ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.formRanking", "my.venuesToday", "race.pins"] },
   { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats"] },
-  { key: "venues", cards: ["my.favoriteVenuesToday", "venue.courseFirstRate"] },
+  { key: "venues", cards: ["my.favoriteVenuesToday"] },
+  // 会場の進入コース別1着率は☆が無くても24会場から選べるので、「☆の会場」の下に置かない（ファン評価 T4c-3 P2）
+  { key: "venueData", cards: ["venue.courseFirstRate"] },
 ];
 const SUBJECT = { "racer.courseStats": "racer", "venue.courseFirstRate": "venue" };
 
@@ -48,7 +50,8 @@ function SubjectList({ card, items, onAdd, onBack }) {
   const racerLabel = (id) => (names?.get(id) ? `${names.get(id)}（${id}）` : t("myBoard.racerIdOnly", { racerId: id }));
   const label = (id) => (isRacer ? racerLabel(id) : t(`venues.${id}`));
   const row = (id) => (
-    <button key={id} type="button" className="my-add-sheet__opt my-add-sheet__opt--subject" disabled={has(id)}
+    <button key={id} type="button" disabled={has(id)}
+      className={`my-add-sheet__opt my-add-sheet__opt--subject${isRacer ? "" : " my-add-sheet__opt--venue"}`}
       onClick={() => onAdd({ card, params: paramOf(id) })}>
       <span translate="no">{label(id)}</span>
       <span className="my-add-sheet__state">{t(has(id) ? "myBoard.add.has" : "myBoard.add.add")}</span>
@@ -63,11 +66,18 @@ function SubjectList({ card, items, onAdd, onBack }) {
           {t("myBoard.add.noFavRacers")} <Link to="/racers">{t("myBoard.add.findRacers")}</Link>
         </p>
       )}
-      {ids.map(row)}
+      {isRacer && ids.map(row)}
+      {/* 会場は格子に並べる（縦一列だと 375px で24会場に約2画面半かかった）。☆の段には「☆の会場」の見出し */}
+      {!isRacer && ids.length > 0 && (
+        <>
+          <h4 className="my-add-sheet__group">{t("myBoard.add.group.venues")}</h4>
+          <div className="my-add-sheet__venue-grid">{ids.map(row)}</div>
+        </>
+      )}
       {others.length > 0 && (
         <>
           {ids.length > 0 && <h4 className="my-add-sheet__group">{t("myBoard.add.otherVenues")}</h4>}
-          {others.map(row)}
+          <div className="my-add-sheet__venue-grid">{others.map(row)}</div>
         </>
       )}
     </section>

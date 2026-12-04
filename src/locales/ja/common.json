@@ -4795,7 +4795,8 @@
       "group": {
         "today": "今日",
         "racers": "☆の選手",
-        "venues": "☆の会場"
+        "venues": "☆の会場",
+        "venueData": "会場のデータ"
       },
       "desc": {
         "my_upcomingDeadline": "次に締切のレースと注意度",
