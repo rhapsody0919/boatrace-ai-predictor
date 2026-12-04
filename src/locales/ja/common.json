@@ -4879,11 +4879,11 @@
       "limit": "12個まで。1つ外すと足せる",
       "pinsHint": "気になるレースは、レース詳細の「＋気になる」で加える",
       "pick": "お気に入りから選ぶ ›",
+      "pickVenue": "会場を選ぶ ›",
+      "otherVenues": "ほかの会場",
       "back": "‹ 部品の一覧へ戻る",
       "noFavRacers": "選手ページの☆を付けると、ここで選べる。",
       "findRacers": "選手を探す",
-      "noFavVenues": "会場ページの☆を付けると、ここで選べる。",
-      "findVenues": "会場の一覧へ",
       "sampleAdd": "＋足す",
       "group": {
         "today": "今日",
