@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
@@ -9,6 +10,9 @@ import {
   VenueVsNational,
 } from "../components/meet/GrandPrixCharts";
 import GrandPrixPeriodTrend from "../components/meet/GrandPrixPeriodTrend";
+import GrandPrixToday from "../components/meet/GrandPrixToday";
+import { getRaces } from "../services/scheduleQueries.js";
+import { grandPrixTodayOf } from "../pure/grandPrixToday.js";
 import { DAYS, EDITION, FAQ, FLOW, PAST_FINALS, PRIZE_RANKING } from "../data/grandPrixFeature.js";
 import { grandPrixPhase } from "../pure/grandPrixPhase.js";
 import { getTodayJST } from "../utils/dateUtils";
@@ -91,7 +95,34 @@ function PrizeSection() {
   );
 }
 
+// 賞金1〜6位（トライアル2ndから出る6人）の登録番号。2nd のカードの組の札に使う
+const SECOND_SEEDS = PRIZE_RANKING.racers.slice(0, 6).map((r) => r.toban);
+
+/** 開催中（暦の上）だけ今日の番組を取る。何日目かは番組の series_day で決める（grandPrixTodayOf） */
+function useGrandPrixToday(during) {
+  const [state, setState] = useState({ today: null, failed: false });
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    if (!during) return undefined;
+    let cancelled = false;
+    getRaces()
+      .then((res) => {
+        if (!cancelled) setState({ today: grandPrixTodayOf(res?.data, venueCode, SECOND_SEEDS), failed: false });
+      })
+      .catch((err) => {
+        console.error("今日のグランプリの番組の取得に失敗", err?.message ?? String(err));
+        if (!cancelled) setState({ today: null, failed: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [during, reload]);
+  return { ...state, retry: () => setReload((n) => n + 1) };
+}
+
 export default function GrandPrixPage() {
+  const phase = grandPrixPhase(getTodayJST(), EDITION);
+  const gpToday = useGrandPrixToday(phase.phase === "during");
   return (
     <>
       <title>{TITLE}</title>
@@ -112,7 +143,7 @@ export default function GrandPrixPage() {
             ボートレース グランプリ{year} 特集（{venueName} {EDITION.longDates}）
           </h1>
           <Countdown
-            phase={grandPrixPhase(getTodayJST(), EDITION)}
+            phase={phase}
             openLabel={EDITION.shortDates.split("〜")[0]}
           />
           <p>年間の獲得賞金の上位18人が出場する、1年の総決算の大会です。</p>
@@ -120,6 +151,14 @@ export default function GrandPrixPage() {
             <Link to={`/venue/${venueCode}`}>{venueName}の会場ページ（その日の出走表）→</Link>
           </p>
         </header>
+        <GrandPrixToday
+          today={gpToday.today}
+          days={DAYS}
+          venueCode={venueCode}
+          venueName={venueName}
+          failed={gpToday.failed}
+          onRetry={gpToday.retry}
+        />
         <PrizeSection />
         <Section id="gp-trend-h" title="出場18人の期ごとの成績">
           <GrandPrixPeriodTrend racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />

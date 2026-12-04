@@ -109,3 +109,68 @@
 .gp-links li {
   padding: 4px 0;
 }
+
+/* 開催中の頭（components/meet/GrandPrixToday.jsx、オーナー承認のモック 2026-12-04） */
+.gp-today-day {
+  padding: var(--spacing-3);
+  border-left: 4px solid var(--gp-sg);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.gp-page .gp-today-day-num {
+  font-size: var(--font-size-2xl);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.gp-today-day-num span {
+  margin-left: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.gp-today-race {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.gp-page .gp-today-race-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+
+.gp-today-entries {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+}
+
+.gp-today-entries td {
+  padding: var(--spacing-1);
+  border-bottom: 1px solid var(--border-hairline);
+  white-space: nowrap;
+}
+
+.gp-today-group {
+  padding: 0 var(--spacing-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+.gp-page .gp-today-result {
+  padding-top: var(--spacing-2);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.gp-today-next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
