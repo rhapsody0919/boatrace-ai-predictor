@@ -84,7 +84,11 @@ export const trackPageView = (pathWithSearch) => {
   const pathname = pathWithSearch.split("?")[0];
   if (isExcludedFromPageView(pathname)) return;
 
-  if (lastPageLocation === null) trackAnalogyReturnVisit();
+  if (lastPageLocation === null) {
+    trackAnalogyReturnVisit();
+    // 読み込みの最初の page_view にも組が付くよう、送る前に付ける（イベントの時点の値で報告される場合に備える）
+    setReturnArm();
+  }
   const pageLocation = `${window.location.origin}${pathWithSearch}`;
   window.gtag("event", "page_view", {
     page_location: pageLocation,
@@ -94,7 +98,6 @@ export const trackPageView = (pathWithSearch) => {
   if (lastPageLocation === null) {
     trackVisitDay();
     trackMyEffect("visit");
-    setReturnArm();
     trackReturnEffect("visit");
   }
   lastPageLocation = pageLocation;
