@@ -84,34 +84,33 @@ export function pairedDiff(diffs) {
   return { diff: mean / STAKE, diffLo: mean / STAKE - Z * se, diffHi: mean / STAKE + Z * se };
 }
 
-export function summarize(races) {
-  const out = [];
-  for (const model of MODELS) {
-    for (const kind of ["win", "tri"]) {
-      if (model === "lane1" && kind === "tri") continue;
-      for (const level of ["all", "low", "mid", "high", "none"]) {
-        const pays = [];
-        const base = [];
-        let hits = 0;
-        for (const r of races) {
-          if (level !== "all" && r.level !== level) continue;
-          const picks = picksOf(r, model);
-          if (!picks) continue;
-          pays.push(payoutOf(r, kind, picks));
-          base.push(payoutOf(r, "win", [1]));
-          if (isHit(r, kind, picks)) hits++;
-        }
-        const s = roiOf(pays, hits);
-        if (!s) continue;
-        const judged = model !== "lane1" && ["low", "mid", "high"].includes(level);
-        const verdict = !judged ? "参考" : s.roi >= 1 && s.lo >= 0.9 ? "候補（前向きの記録へ）" : "越えない";
-        const lane1Same = roiOf(base, 0).roi;
-        const paired = model === "lane1" || kind === "tri" ? {} : pairedDiff(pays.map((p, i) => p - base[i]));
-        out.push({ model, kind, level, ...s, lane1Same, ...paired, verdict });
-      }
-    }
+/** 1つの (モデル, 券種, 段) の集計。予想が1件も無ければ null */
+function cellOf(races, model, kind, level) {
+  const pays = [];
+  const base = [];
+  let hits = 0;
+  for (const r of races) {
+    const picks = level === "all" || r.level === level ? picksOf(r, model) : null;
+    if (!picks) continue;
+    pays.push(payoutOf(r, kind, picks));
+    base.push(payoutOf(r, "win", [1]));
+    if (isHit(r, kind, picks)) hits++;
   }
-  return out;
+  const s = roiOf(pays, hits);
+  if (!s) return null;
+  const judged = model !== "lane1" && ["low", "mid", "high"].includes(level);
+  const verdict = !judged ? "参考" : s.roi >= 1 && s.lo >= 0.9 ? "候補（前向きの記録へ）" : "越えない";
+  const paired = model === "lane1" || kind === "tri" ? {} : pairedDiff(pays.map((p, i) => p - base[i]));
+  return { model, kind, level, ...s, lane1Same: roiOf(base, 0).roi, ...paired, verdict };
+}
+
+export function summarize(races) {
+  const cells = MODELS.flatMap((model) =>
+    (model === "lane1" ? ["win"] : ["win", "tri"]).flatMap((kind) =>
+      ["all", "low", "mid", "high", "none"].map((level) => cellOf(races, model, kind, level)),
+    ),
+  );
+  return cells.filter(Boolean);
 }
 
 const sql = (a, b) => `WITH r AS (
