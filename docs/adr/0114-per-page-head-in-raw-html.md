@@ -25,6 +25,7 @@
 | `/race/:raceId`（レース詳細） | `/api/predictions/{date}?light=true`（中止・結果の有無） | `getRaceDetailMeta` |
 | `/venue/:code`（本日の会場、1〜24） | `/api/races/today`（SG・G1 の節の名前） | `getTodayVenuePageMeta` |
 | `/racer/:id`（選手、4桁） | 選手のプロフィール・級・期別の要約（anon キーで読む） | `RacerProfile.jsx` の title・description・JSON-LD の組み方を `src/pure` へ移した物 |
+| `/venue/:code/meet/:startDate`（節、1〜24・実在する初日。2026-12-05 追記、BOA-1748・#4341） | `race_series` の1行（会場と初日の主キー、anon キーで読む） | `MeetPage.jsx` の `MeetPageView` と同じ ja の訳の文（`meetPage.metaTitle`・`metaDescription`）に NFKC でそろえた節名。差し込むのは画面が索引させる節（節名あり・SG・G1・G2・グランプリ等の題でない・初日が今日以前）だけで、ほかは素通り |
 
 - 言語版（/en/venue/… 等）・トップ・/today・ブログは第1段に入れない。言語版の race は noindex（ADR-0107）。トップは title が既に index.html と同じ。ブログは観測された被害（正規の取り違え）があるが、BOA-1726（SSG）で本文ごと扱う。外すことで効きが遅れる大きさは未確認（未確認6）
 - 入れるのは title・meta description・link canonical・JSON-LD（人の画面が出している物だけ）。og・twitter は変えない（SNS のボットは ADR-0089・0032 の本文の HTML を受ける）
@@ -77,6 +78,7 @@ middleware.js ──(AI の UA で ADR-0089・0032 の対象)──▶ 今どお
 | race（本日） | `public, max-age=0, s-maxage=300, stale-while-revalidate=60, stale-if-error=3600`（2026-11-28 に 60/30 から変えた。下の「本番の結果」） |
 | race（過去日） | `public, max-age=0, s-maxage=86400, stale-while-revalidate=3600, stale-if-error=3600` |
 | racer | `public, max-age=0, s-maxage=21600, stale-while-revalidate=3600, stale-if-error=3600` |
+| meet | `public, max-age=0, s-maxage=86400, stale-while-revalidate=3600, stale-if-error=3600`（節の題・グレードは節の間に変わらない） |
 
 - 本日・過去日の境は JST の日付（`/api/predictions` の UTC の判定との差は ADR-0089 第2段の未確認3と同じ。過去日の長いキャッシュは JST の翌日から）
 - JSON は配備と Instant Rollback をまたいで s-maxage の間残るので、パスに版（`/v1/`）を入れ、中身にも `v` を持たせる。middleware は版が違えば素通りにする
@@ -170,3 +172,9 @@ middleware.js ──(AI の UA で ADR-0089・0032 の対象)──▶ 今どお
   - 会場の head の関数は節の行（race_series）を読まない（#3696）。head の値は本日のレースだけから組み、節の行は開催の帯にしか効かない
   - stale-while-revalidate を長くする案は、日本の MISS を「同じ配備の再訪問・配備の境・その地域で初めて」に分けてから決める。配備の境の26秒後に同じ地域・同じ path が HIT から時間切れに変わった例が1件あり、配備ごとに CDN が分かれる側の材料だが、閉じてはいない（未確認3）
 
+## 節のページを足した（2026-12-05 追記）
+
+- 節のページ（kind=meet）を決定1の表に足した（BOA-1748、#4341）。Search Console で節がソフト 404 と「Google がトップを正規に選んだ」に出ており、生の HTML の title がトップと同じで canonical が無いことが一因という仮説（未確認）による
+- 節名は title に入れる。URL だけで「{M/D}開幕の節」を組むと描画の後の title と食い違うため、材料の関数 `/api/page-head/v1/meet/{会場}-{初日}` が `race_series` を1行読む
+- 入切は他の種類と同じく `PAGE_HEAD_KINDS`。2026-12-05 の時点で、本番の `PAGE_HEAD_KINDS` に meet はまだ足されておらず、節の差し込みは切れている（足すのはオーナーの操作。窓口からオーナーへ頼む段、龍神の窓口の連絡による）
+- グランプリの節は画面が対象外（noindex）にするので、差し込みも素通り
