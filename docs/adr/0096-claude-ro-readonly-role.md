@@ -76,3 +76,15 @@ Supabase の `postgres` は `rolbypassrls=true`・`rolcreaterole=true`（2026-10
 - hq 自身が持つ本番の鍵は claude_ro（読み取り専用）だけ。本番に書くのは、同じ Mac の本リポジトリで龍神のスクリプトを `node --env-file=.env.local` で動かす道に限る（service key は node のプロセスだけが読む）
 - 今ある道: `scripts/sns/push-full-picture.js`（全貌の下書き・item・承認）と `scripts/sns/push-today-types.js`（/today の型の列 `sns_today_type_schedule`）。形・禁止表現の検査は龍神のスクリプトが持ち、hq の側に写しを置かない
 - 書いた結果は hq が claude_ro で読み返す
+
+## 追記: マーケの窓口の読み取り（2026-12-05 オーナー）
+
+オーナーが「マーケ関連はまとめて窓口を用意して管理する」「マーケの窓口に DB の読み取りも持たせる」と決めた。マーケの窓口（旧「マーケの取りまとめ」、2026-12-04 に立てたセッション）は、マーケの数字（`growth_*` 等）を自分で読むため claude_ro を使ってよい。読み取りだけで、書き込み・鍵の読み出し・マイグレーションはしない。
+
+- 接続先は、`SUPABASE_RO_DB_URL` の1行だけを入れた別の env ファイル `$HOME/.config/ryujin/private/ro-db.env`（作るのはオーナー、権限 600）。`.env.local` は読み込まない（`--env-file=.env.local` は管理者キーも process.env に載せ、同じシェルの後のコマンドが本番キーで動く）
+- 呼び方は `node --env-file=$HOME/.config/ryujin/private/ro-db.env scripts/db/ro-query.js "<SELECT>"` だけ。作業ツリー（.env の無い複製）から回し、メインの checkout へ移らない
+- 読む表はマーケの表（`growth_*`・GA4・GSC の取り込み）を主にする。claude_ro は public の表を広く読めるので、利用者の入力を含む表（`analogy_feedback` 等）は読まない運用にする
+- 読んだ数字は非公開。PR・docs・コミットに実数を書かず、`~/.config/ryujin/private/` に置く
+- 接続の上限2本は、窓口の ro-query.js と CI の材料の job（ADR-0097）と取り合う。繋がらなければ待って1回だけやり直し、続けて落ちたら窓口に頼む
+- AGENTS.md の安全の #2（作り手は本番に接続しない）の例外は、この1つのセッションの役目だけ。マーケの窓口が立てる作り手のセッションには渡さない
+- GA4・GSC の API の写しは、毎朝の `scripts/maintenance/google-detail-collect.js`（launchd）が非公開の outDir に書く物を読む。API を手で回さない
