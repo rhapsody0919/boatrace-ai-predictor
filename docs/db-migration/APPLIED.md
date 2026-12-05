@@ -265,4 +265,5 @@
 | 224 | 224_tide_station_daily.sql | 適用済み（2026-12-04、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/47275499099、sha256: `a815bbc869238f3b…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 225 | 225_racer_series_points_by_table.sql | 適用済み（2026-12-04、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/47324403473、sha256: `9f5b782362eef228…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 226 | 226_slit_course_daily.sql | 適用済み（2026-12-04、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/47324566762、sha256: `84e2b5cf8213717d…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
+| 227 | 227_data_health_growth_ga4_freshness.sql | 適用済み（2026-12-05、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/47516633302、sha256: `44c228482f9d4ea7…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | （番号なし） | add-defense-distribution.sql | 適用済み | 列 racer_aggregated_stats.defense_distribution・course_race_counts が存在 |
