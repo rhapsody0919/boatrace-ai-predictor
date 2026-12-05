@@ -40,6 +40,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/grandPrixPeriodTrend.js` | グランプリの特集（/grandprix）の、出場18人の公式の期ごとの成績の推移（オーナー 2026-12-01「特集に足す」）。 | grandPrixPeriodTrend, countUpDown, stackLabels, GP_TREND_METRICS |
 | `src/pure/grandPrixPhase.js` | グランプリの特集（/grandprix）の日数の帯と金額の書き方（BOA-1724）。日付は JST の暦の日（YYYY-MM-DD）で数える。 | grandPrixPhase, formatYenMan |
 | `src/pure/grandPrixToday.js` | グランプリの開催中の「今日のグランプリ」（/grandprix、オーナー承認のモック 2026-12-04）。 | stageLabelOfDay, groupLabelOf, grandPrixTodayOf, grandPrixTodayLine, grandPrixVenueLine ほか3件 |
+| `src/pure/grandPrixWins.js` | グランプリの特集の「出場18人のこの1年の優勝」（オーナー 2026-12-04、X の機能紹介の題材）の組み立て（純関数）。 | winsPeriodOf, isFinalStage, grandPrixWinsOf |
 | `src/pure/harville.js` | — | normalizeProbs, impliedProbsFromOdds, condSecond, condThird, exactaProb ほか6件 |
 | `src/pure/hitJudge.js` | 複勝的中判定（2着以内） | isPlaceHit, isShowHit |
 | `src/pure/homeDataGuide.js` | — | HOME_DATA_GUIDE |
@@ -749,6 +750,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/racerQueries6.js` | — | getRacerTodayRuns, getRaceFrontTakingByRacer, getRacerLatestEntry |
 | `src/services/racerQueries7.js` | — | getRacerMeetMotors, getRacerTermStats |
 | `src/services/racerQueries8.js` | — | getExhibitionTimeRuns, getStRuns |
+| `src/services/racerQueries9.js` | — | getRacersFinalWinRows |
 | `src/services/racerRaceHistoryRows.js` | 選手の出走履歴の行（getRacerRaceHistory の返り値）の整形（純関数）。 | isUnrankedFinishMark, buildRacerRaceHistoryRows |
 | `src/services/racerScopedRaceRows.js` | 選手の走ごとの行（getRacerScopedRaceStats の返り値）の整形（純関数）。 | buildRacerScopedRaceRows |
 | `src/services/ruleMatchService.js` | 会場別ルールマッチングサービス | getMatchingRules, getBetTypeName, getReliabilityName, getVenueName, getTodaysMatchingRaces ほか1件 |
@@ -764,4 +766,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 722 ファイル / export 3875 件。
+対象 724 ファイル / export 3879 件。

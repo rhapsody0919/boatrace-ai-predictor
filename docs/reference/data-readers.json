@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3390,
-    "filesWithAccess": 348,
-    "tableReaders": 1021,
+    "sourceFiles": 3394,
+    "filesWithAccess": 349,
+    "tableReaders": 1026,
     "tableWriters": 210,
     "rpcCallers": 63,
     "nameMentions": 298,
@@ -6603,6 +6603,16 @@
           "op": "select",
           "via": "helper:selectByRaceIds",
           "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries9.js:29",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_id",
+            "race_stage",
+            "race_title"
+          ]
         }
       ],
       "writers": [
@@ -6701,7 +6711,8 @@
             "src/services/meetQueries2.js:106",
             "src/services/meetQueries3.js:43",
             "src/services/motorQueries.js:205",
-            "src/services/motorQueries3.js:282"
+            "src/services/motorQueries3.js:282",
+            "src/services/racerQueries9.js:29"
           ],
           "writers": [],
           "sql": [
@@ -6788,7 +6799,8 @@
           "readers": [
             "scripts/lib/snsTodayDigestV3.js:85",
             "src/services/meetQueries2.js:106",
-            "src/services/meetQueries3.js:43"
+            "src/services/meetQueries3.js:43",
+            "src/services/racerQueries9.js:29"
           ],
           "writers": [],
           "sql": [
@@ -6858,7 +6870,8 @@
             "scripts/verification/verify-series-points-official.mjs:158",
             "src/services/meetQueries2.js:106",
             "src/services/meetQueries3.js:43",
-            "src/services/motorQueries3.js:282"
+            "src/services/motorQueries3.js:282",
+            "src/services/racerQueries9.js:29"
           ],
           "writers": [],
           "sql": [
@@ -8373,6 +8386,16 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries9.js:22",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
           "ref": "src/services/sherlockService.js:70",
           "op": "select",
           "via": "client",
@@ -8671,6 +8694,7 @@
             "src/services/racerQueries7.js:41",
             "src/services/racerQueries8.js:17",
             "src/services/racerQueries8.js:51",
+            "src/services/racerQueries9.js:22",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -8773,6 +8797,7 @@
             "src/services/racerQueries7.js:41",
             "src/services/racerQueries8.js:17",
             "src/services/racerQueries8.js:51",
+            "src/services/racerQueries9.js:22",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -9172,7 +9197,8 @@
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:22",
             "src/services/racerQueries8.js:17",
-            "src/services/racerQueries8.js:51"
+            "src/services/racerQueries8.js:51",
+            "src/services/racerQueries9.js:22"
           ],
           "writers": [
             "scripts/maintenance/backfill-race-entries-racer-id-remaining.js:127",
@@ -11832,6 +11858,12 @@
           "columns": []
         },
         {
+          "ref": "src/services/racerQueries9.js:44",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/ruleMatchService.js:146",
           "op": "select",
           "via": "client",
@@ -12977,6 +13009,18 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries9.js:36",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "end_date",
+            "grade",
+            "start_date",
+            "title",
+            "venue_code"
+          ]
+        },
+        {
           "ref": "src/services/scheduleQueries.js:71",
           "op": "select",
           "via": "client",
@@ -13025,6 +13069,7 @@
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
             "src/services/raceQueries2.js:254",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13045,6 +13090,7 @@
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
             "src/services/raceQueries2.js:254",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13065,6 +13111,7 @@
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
             "src/services/raceQueries2.js:254",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13092,6 +13139,7 @@
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries8.js:69",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:99"
           ],
           "writers": [],
@@ -13115,6 +13163,7 @@
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries8.js:69",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:99"
           ],
           "writers": [],
@@ -17510,6 +17559,12 @@
           "ref": "src/services/racerQueries6.js:34",
           "op": "select",
           "via": "helper:selectByRaceIds",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries9.js:45",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
