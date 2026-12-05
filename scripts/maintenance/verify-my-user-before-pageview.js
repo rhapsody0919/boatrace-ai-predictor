@@ -9,18 +9,29 @@
  */
 import assert from "node:assert/strict";
 
+// 端末の保存と gtag の作り物（読み込みの最初の処理が key・length も読む）
 const store = new Map();
-globalThis.localStorage = {
-  getItem: (k) => (store.has(k) ? store.get(k) : null),
-  setItem: (k, v) => store.set(k, String(v)),
-  removeItem: (k) => store.delete(k),
-  key: (i) => [...store.keys()][i] ?? null,
-  get length() {
-    return store.size;
-  },
-};
 const calls = [];
-globalThis.window = { location: { origin: "https://example.test" }, gtag: (...a) => calls.push(a) };
+Object.assign(globalThis, {
+  localStorage: {
+    getItem(k) {
+      return store.get(k) ?? null;
+    },
+    setItem(k, v) {
+      store.set(k, `${v}`);
+    },
+    removeItem(k) {
+      store.delete(k);
+    },
+    key(i) {
+      return Array.from(store.keys())[i] ?? null;
+    },
+    get length() {
+      return store.size;
+    },
+  },
+  window: { gtag: (...a) => calls.push(a), location: { origin: "https://example.test" } },
+});
 
 const { MY_EFFECT_KEY, myUserOf } = await import("../../src/pure/myEffect.js");
 const { trackPageView, trackMyEffect } = await import("../../src/utils/analytics.js");
