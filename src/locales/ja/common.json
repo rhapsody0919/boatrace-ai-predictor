@@ -3158,7 +3158,20 @@
       "breakdownTitle": "勝ったときの決まり手（その枠の1着の中の内訳）",
       "smallNote": "1着が30回未満の枠は、割合でなく回数を棒に書いています",
       "tableToggle": "件数の表を開く（{{rows}}行）",
-      "countLabel": "{{count}}回"
+      "countLabel": "{{count}}回",
+      "allVenues": {
+        "viewLabel": "決まり手の見方",
+        "view_venue": "1会場の艇番ごと",
+        "view_all": "全会場を並べる",
+        "lead": "選んだ艇番が1着になったときの決まり手の内訳を、会場ごとに1行で並べています。棒は会場ごとに、その艇番の1着の回数を100%にしています。",
+        "laneLabel": "艇番",
+        "sortLabel": "並び",
+        "sortBy": "{{technique}}の多い順",
+        "sortVenue": "場コード順",
+        "rowLabel": "{{venue}} 1着{{count}}回",
+        "base": "{{n}}号艇・過去90日・{{venues}}会場（{{date}} 更新）。行の回数はその会場で{{n}}号艇が1着になった回数",
+        "smallNote": "1着が30回未満の会場は、割合でなく回数を棒に書き、並べ替えずに下にまとめています"
+      }
     },
     "lt": {
       "title": "💔 負け決まり手データ分析",

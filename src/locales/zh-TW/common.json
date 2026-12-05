@@ -3158,7 +3158,20 @@
       "breakdownTitle": "獲勝時的獲勝方式（該艇號第1名中的組成）",
       "smallNote": "第1名未滿30次的艇號，長條上標示次數而非比例",
       "tableToggle": "開啟件數表（{{rows}}列）",
-      "countLabel": "{{count}}次"
+      "countLabel": "{{count}}次",
+      "allVenues": {
+        "viewLabel": "檢視方式",
+        "view_venue": "單一賽場的各艇號",
+        "view_all": "排列全部賽場",
+        "lead": "依賽場逐列顯示所選艇號獲得第1名時的獲勝方式組成。每條長條以該艇號在該賽場的第1名次數為100%。",
+        "laneLabel": "艇號",
+        "sortLabel": "排序",
+        "sortBy": "{{technique}}較多的順序",
+        "sortVenue": "賽場代碼順序",
+        "rowLabel": "{{venue}} 第1名{{count}}次",
+        "base": "{{n}}號艇、過去90天、{{venues}}個賽場（{{date}} 更新）。次數為該賽場{{n}}號艇獲得第1名的次數",
+        "smallNote": "第1名未滿30次的賽場，以次數而非比例顯示，並不排序、集中於下方"
+      }
     },
     "lt": {
       "title": "💔 落敗時獲勝方式分析",

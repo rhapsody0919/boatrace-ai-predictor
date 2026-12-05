@@ -7,8 +7,8 @@ import Footer from "../components/Footer";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { localizePath, getLanguage } from "../config/languages";
 import { isInCautionEnabled } from "../config/featureFlags";
+import WinningTechniqueTab from "../components/analysis/WinningTechniqueAllVenues";
 import {
-  WinningTechniqueChart,
   MotorConditionChart,
   RacerFormChart,
   OutcomeDistributionTable,
@@ -129,7 +129,7 @@ function TabChartsFirst({
       )}
       {activeTab === "allvenues" && <AllVenuesBoard initialVenueCode={initialVenueCode} />}
       {activeTab === "technique" && (
-        <WinningTechniqueChart initialVenueCode={initialVenueCode} />
+        <WinningTechniqueTab initialVenueCode={initialVenueCode} />
       )}
       {activeTab === "motor" && (
         <MotorConditionChart
@@ -314,6 +314,8 @@ function WinningTechniqueAnalysis() {
   const setActiveTab = (key) => {
     const next = new URLSearchParams(location.search);
     next.set("tab", key);
+    // ?view は決まり手タブの中の切り替え。ほかのタブの URL に残すと GA4 の view=all の数が水増しになる
+    if (key !== "technique") next.delete("view");
     navigate({ search: `?${next.toString()}` }, { replace: true });
   };
 
