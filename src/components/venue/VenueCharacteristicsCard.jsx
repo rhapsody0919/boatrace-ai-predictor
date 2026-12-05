@@ -23,6 +23,7 @@ import VenueCharacteristicsDetails from "./VenueCharacteristicsDetails";
 import VenueCourseTable from "./VenueCourseTable";
 import VenueTechniqueTable from "./VenueTechniqueTable";
 import VenueTideSection from "./VenueTideSection";
+import VenueWindSection from "./VenueWindSection";
 import TermHintButton from "../race/TermHintButton";
 import "./VenueCharacteristicsCard.css";
 
@@ -109,6 +110,8 @@ export default function VenueCharacteristicsCard({ venueCode, today = null }) {
       </div>
       {/* 直近1年の脚注は2つの表の直後（下の水面・潮と成績は期間が違うので、その後に置くと潮の集計の説明に読める。ファン評価 12/4） */}
       <YearFootnote t={t} venue={venue} national={national} period={period} />
+      {/* 風の区分ごとの1コースの1着率（id="wind"。期間は 2020/2〜で、上の直近1年の表と違うので脚注の後。会場の特徴のレーン 12/6） */}
+      <VenueWindSection venueCode={venueCode} />
 
       {water && (
         <>
