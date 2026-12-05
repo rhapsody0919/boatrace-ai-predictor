@@ -10,7 +10,10 @@ import { useTranslation } from "react-i18next";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton";
 import CompareBar from "../dataDisplay/CompareBar";
-import { venueWindRows, venueWindCompass, VENUE_WIND_SECTION_ID } from "../../pure/venueWindRows";
+import { venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID } from "../../pure/venueWindRows";
+
+// 波の小見出しの id（/venue/<code>#wave）
+const VENUE_WAVE_SECTION_ID = "wave";
 
 const DATA_URL = "/data/weather-in-escape.json";
 // 棒の端（±pt）。モックの軸と同じ
@@ -42,30 +45,28 @@ function useWindStats() {
 const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)}`;
 
 // 300レース未満は値を出さず、件数だけの行（分析ツールの HiddenVenueRow と同じ扱い）
-function HiddenRow({ row, label }) {
+function HiddenRow({ row, label, sub, testId }) {
   const { t } = useTranslation();
   return (
-    <div className="venue-wind-row is-hidden" data-testid="venue-wind-row" data-bin={row.key}>
+    <div className="venue-wind-row is-hidden" data-testid={testId} data-bin={row.key}>
       <div className="venue-wind-row__label">
         {label}
-        <small>{t(`venueCharacteristics.wind.binSubs.${row.key}`, { n: row.n.toLocaleString() })}</small>
+        <small>{sub}</small>
       </div>
       <p className="venue-wind-note venue-wind-row__few">{t("weatherInEscape.tooFew")}</p>
     </div>
   );
 }
 
-function WindRow({ row }) {
+// 風と波で同じ行（名前・件数・棒・率と差）。label と sub は呼ぶ側が訳す
+function BinRow({ row, label, sub, testId }) {
   const { t } = useTranslation();
-  const label = t(`weatherInEscape.bins.${row.key}`);
-  if (row.hidden) return <HiddenRow row={row} label={label} />;
+  if (row.hidden) return <HiddenRow row={row} label={label} sub={sub} testId={testId} />;
   return (
-    <div className="venue-wind-row" data-testid="venue-wind-row" data-bin={row.key}>
+    <div className="venue-wind-row" data-testid={testId} data-bin={row.key}>
       <div className="venue-wind-row__label">
         {label}
-        <small>
-          {t(`venueCharacteristics.wind.binSubs.${row.key}`, { n: row.n.toLocaleString() })}
-        </small>
+        <small>{sub}</small>
         {row.reference && <small>{t("weatherInEscape.reference")}</small>}
       </div>
       <div
@@ -78,6 +79,37 @@ function WindRow({ row }) {
         <strong>{row.rate.toFixed(1)}%</strong>
         <small>{t("venueCharacteristics.wind.diffPt", { diff: signed(row.diff) })}</small>
       </div>
+    </div>
+  );
+}
+
+// 波の高さの区分ごとの1コースの1着率（全レース。会場の特徴のレーン、オーナー承認 2026-12-05「波も残して進めて」）。
+// 差の半分以上は風と重なる（6〜9cm の84%は風4m以上）ので、「波の効果」と言わない断りを表の上に置く（results.md §4）。
+// 値を出せる区分が2つ未満の会場（江戸川・平和島・住之江）は出さない
+function WaveRows({ data, venueCode, venue, period }) {
+  const { t } = useTranslation();
+  const view = venueWaveRows(data, venueCode);
+  if (!view) return null;
+  return (
+    <div className="venue-wave" id={VENUE_WAVE_SECTION_ID} data-testid="venue-wave-section">
+      <h3 className="venue-characteristics-subtitle">
+        {t("venueCharacteristics.wave.title")}
+        <TermHintButton termKey="venueWave" values={{ venue }} period={period} />
+      </h3>
+      <p className="venue-wind-note" data-testid="venue-wave-overlap">{t("venueCharacteristics.wave.overlap")}</p>
+      <p className="venue-wind-note">
+        {t("venueCharacteristics.wave.scale", { venue, rate: view.venueRate.toFixed(1), n: view.venueN.toLocaleString() })}
+      </p>
+      {view.rows.map((row) => (
+        <BinRow
+          key={row.key}
+          row={row}
+          label={t(`venueCharacteristics.wave.bins.${row.key}`)}
+          sub={t("venueCharacteristics.wave.count", { n: row.n.toLocaleString() })}
+          testId="venue-wave-row"
+        />
+      ))}
+      <p className="venue-wind-note">{t("venueCharacteristics.wind.note")}</p>
     </div>
   );
 }
@@ -115,9 +147,16 @@ export default function VenueWindSection({ venueCode }) {
         {t("venueCharacteristics.wind.scale", { venue, rate: view.venueRate.toFixed(1), n: view.venueN.toLocaleString() })}
       </p>
       {view.rows.map((row) => (
-        <WindRow key={row.key} row={row} />
+        <BinRow
+          key={row.key}
+          row={row}
+          label={t(`weatherInEscape.bins.${row.key}`)}
+          sub={t(`venueCharacteristics.wind.binSubs.${row.key}`, { n: row.n.toLocaleString() })}
+          testId="venue-wind-row"
+        />
       ))}
       <p className="venue-wind-note">{t("venueCharacteristics.wind.note")}</p>
+      <WaveRows data={data} venueCode={venueCode} venue={venue} period={period} />
     </div>
   );
 }
