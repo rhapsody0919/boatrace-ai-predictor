@@ -196,6 +196,13 @@
 
 .venue-wind-note {
   margin: var(--spacing-1) 0;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-xs); /* 期間・方位の対応は表を読む鍵なので、上の脚注と同じ大きさ（ファン評価 2周目） */
   color: var(--text-secondary);
+}
+
+/* PC は名前の列を広げ、「横風（強さを問わず）か1m以下」を1行に収める */
+@media (min-width: 768px) {
+  .venue-wind-row {
+    grid-template-columns: 12rem minmax(0, 1fr) 4.5rem;
+  }
 }

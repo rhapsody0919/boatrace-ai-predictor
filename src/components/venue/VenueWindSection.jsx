@@ -92,8 +92,9 @@ export default function VenueWindSection({ venueCode }) {
   const period = t("venueCharacteristics.tide.periodRange", view.period);
   // 直前情報の風向（本当の方位）と区分の対応（ファン評価 12/6 の P1）
   const compass = venueWindCompass(venueCode);
+  // 範囲の途中で改行させない（「向かい風は東／南東〜」と折れると別の方位に読める。ファン評価 2周目）。文字の間に WORD JOINER
   const arc = ({ from, to }) =>
-    t("venueCharacteristics.wind.arc", { from: t(`beforeInfo.windDirection.${from}`), to: t(`beforeInfo.windDirection.${to}`) });
+    [...t("venueCharacteristics.wind.arc", { from: t(`beforeInfo.windDirection.${from}`), to: t(`beforeInfo.windDirection.${to}`) })].join("\u2060");
   return (
     <div className="venue-wind" id={VENUE_WIND_SECTION_ID} data-testid="venue-wind-section">
       <h3 className="venue-characteristics-subtitle">
