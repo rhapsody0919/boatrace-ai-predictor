@@ -32,6 +32,10 @@ test("pc-zero: 1440px 以上は左に6艇の面、本文は 1088px 以上、浮�
   expect(Math.round(railBox.width)).toBe(248);
   expect(mainBox.width).toBeGreaterThanOrEqual(1088);
   expect(mainBox.x).toBeGreaterThan(railBox.x + railBox.width);
+  // ヘッダーの左右も同じ中身の幅にそろう
+  const page2 = await page.locator(".race-detail-page-v2").boundingBox();
+  const header = await page.locator(".header-content").boundingBox();
+  expect(Math.abs(header.width - page2.width)).toBeLessThanOrEqual(2);
   // 同じ6艇を2回出さない（出走6艇の行は左の面の中の1つだけ）
   await expect(page.getByTestId("race-entrants")).toHaveCount(1);
   await expect(page.locator(".site-fb-btn")).toBeHidden();

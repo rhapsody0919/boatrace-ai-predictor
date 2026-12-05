@@ -174,6 +174,7 @@ function RaceDetailLoaded({
   onVenueChange,
 }) {
   const isPc = useMinWidth(1440);
+  useRootClass("body", "race-pc-header", isPc);
   const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
   const main = (
     <RaceDetailMain
