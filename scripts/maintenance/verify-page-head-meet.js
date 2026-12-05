@@ -12,12 +12,11 @@
  * 5. 読みの失敗・壊れた行・鍵が無いは 503・no-store。形の外は 404、GET・HEAD の外は 405
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { pageHeadApiRoute } from "../../src/pure/pageHead.js";
 import { respondWithPageHead } from "../../api/_lib/pageHeadMiddleware.js";
 import { createMeetHeadHandler, createMeetSource, respondMeetHead } from "../../api/_lib/pageHeadMeet.js";
+import JA from "../../src/locales/ja/common.json" with { type: "json" };
 
-const JA = JSON.parse(readFileSync(new URL("../../src/locales/ja/common.json", import.meta.url), "utf8"));
 const ENV = { SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "anon-key-value", SUPABASE_SERVICE_KEY: "service-sentinel" };
 const ROW = {
   venue_code: 12, start_date: "2026-10-01", end_date: "2026-10-06", total_days: 6,
