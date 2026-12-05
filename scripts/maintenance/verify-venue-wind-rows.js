@@ -37,7 +37,17 @@ assert.equal(venueWindRows(mk(1000), 5).rows[0].dir, "unclear");
 const omura = venueWindRows(data, 24).rows.find((r) => r.key === "tail");
 assert.equal(omura.dir, "low", "大村の追い風は下がる向き");
 
-// 4. 会場の行が無い・JSON が無いときは null（節を出さない）
+// 4. 色の付く区分の数は、data-scientist の会場×日のブロック・ブートストラップ（2026-12-06、24会場の1,000レース以上の区分）と同じ74
+let toned = 0;
+for (let code = 1; code <= 24; code += 1)
+  toned += venueWindRows(data, code).rows.filter((r) => r.dir === "high" || r.dir === "low").length;
+assert.equal(toned, 74, "色の付く区分の数");
+
+// 5. 区分が会場の全部（区分の外が無い）なら判定しない
+const all = { period: { from: "a", to: "b" }, venues: { 5: { n: 2000, rate: 50, bins: { head: { n: 2000, rate: 50, diff: 0 } } } } };
+assert.equal(venueWindRows(all, 5).rows[0].dir, null);
+
+// 6. 会場の行が無い・JSON が無いときは null（節を出さない）
 assert.equal(venueWindRows(null, 24), null);
 assert.equal(venueWindRows({ period: {}, venues: {} }, 24), null);
 assert.equal(VENUE_WIND_SECTION_ID, "wind");

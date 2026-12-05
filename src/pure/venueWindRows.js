@@ -1,13 +1,14 @@
 /**
  * 会場ページの特徴の節「風の向きと強さで、1コースの1着率は変わる？」の行を組む（会場の特徴のレーン、オーナー承認 2026-12-05）。
  *
- * 値は分析ツールの「風とイン逃げ率」と同じ静的な集計（public/data/weather-in-escape.json の venues[code].bins。
+ * 値は分析ツールの「風と1コースの1着率」と同じ静的な集計（public/data/weather-in-escape.json の venues[code].bins。
  * scripts/analysis/analyze-weather-in-escape.js が作る）。新しい DB の読みは足さない。
  * - 行は向かい風・強 → 向かい風 → 弱い・横風 → 追い風 → 追い風・強 の5つ（分析ツールと同じ並び）
  * - 300レース未満の区分は出さない。1,000レース未満は参考値（分析ツールの会場の欄と同じ線）
  * - 差は集計の diff（同じ会場の平均との差、丸める前の値から計算済み）をそのまま使う
- * - 色の判定は judgeRateVsBaseline。基準はその区分を除いた会場の残りの率（区分は会場の平均に含まれるので、
- *   平均と比べると独立でない）。24会場×5区分を同じ画面で並べないので線は Z_LINE
+ * - 色の判定は judgeRateVsBaseline。基準は会場の平均、n は n_b·N/(N−n_b)（区分と区分の外の2標本の z と同じ大きさ。
+ *   区分は会場の平均に含まれるので素の n では独立でない）。会場×日のブロック・ブートストラップと色付きのセルが一致した
+ *   （data-scientist 2026-12-06、風 74/74）。1ページに出るのは1会場だけなので線は Z_LINE
  */
 import { judgeRateVsBaseline, Z_LINE } from "./compareBaseline.js";
 
@@ -28,12 +29,10 @@ export const WIND_REFERENCE_BELOW = 1000;
 
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
-// その区分を除いた会場の残りの1着率（%）。勝ちの数は率×件数から戻す（率は小数1桁に丸めた値なので近似）
-function restRate(venue, bin) {
-  const restN = venue.n - bin.n;
-  if (!(restN > 0)) return null;
-  const restWins = (venue.rate / 100) * venue.n - (bin.rate / 100) * bin.n;
-  return (restWins / restN) * 100;
+// 区分と区分の外の2標本の z に合わせた n。区分が会場の全部なら判定しない（null）
+function twoSampleN(venueN, binN) {
+  const rest = venueN - binN;
+  return rest > 0 ? (binN * venueN) / rest : null;
 }
 
 /**
@@ -51,9 +50,12 @@ export function venueWindRows(data, venueCode) {
     if (!bin || !isNum(bin.n) || !isNum(bin.rate) || !isNum(bin.diff)) return [];
     if (bin.n < WIND_HIDE_BELOW) return [];
     const reference = bin.n < WIND_REFERENCE_BELOW;
+    const n = twoSampleN(venue.n, bin.n);
     const judged = reference
       ? { dir: "few" }
-      : judgeRateVsBaseline({ rate: bin.rate, baseline: restRate(venue, bin), n: bin.n, zLine: Z_LINE });
+      : n == null
+        ? null
+        : judgeRateVsBaseline({ rate: bin.rate, baseline: venue.rate, n, zLine: Z_LINE });
     return [{ key, n: bin.n, rate: bin.rate, diff: bin.diff, dir: judged?.dir ?? null, reference }];
   });
   if (rows.length === 0) return null;
