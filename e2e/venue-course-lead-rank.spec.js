@@ -75,7 +75,7 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 
     test.use({ viewport });
 
     for (const code of [12, 24, 2]) {
-      test(`/venue/${code}: 1文・1コースの順位・近い会場・記事`, async ({ page }) => {
+      test(`/venue/${code}: 1文・1コースの順位・近い会場・記事 @blog`, async ({ page }) => {
         const sec = await open(page, code);
         const lead = sec.getByTestId("venue-course-lead");
         await expect(lead).toContainText(`1コースの1着率は${r1(code)}%（${rank(code)}）`);
