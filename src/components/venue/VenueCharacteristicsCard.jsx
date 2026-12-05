@@ -8,17 +8,31 @@
  * 下の「もっと詳しく」は過去90日・枠番別の2連率・3連率と、勝ったときの決まり手（VenueCharacteristicsDetails）。
  * /venue は TRANSLATED_PATHS 対象のため、文言は i18n キー経由
  */
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { Link, useInRouterContext } from "react-router-dom";
+import { blogPosts } from "../../data/blogPosts";
 import { VENUE_SUMMARY_STATS } from "../../data/venueSummaryStats";
-import { venueWaterProfile } from "../../data/venueWaterProfiles";
+import {
+  VENUE_WATER_PROFILES,
+  venueWaterProfile,
+} from "../../data/venueWaterProfiles";
+import { useLocalizedPath } from "../../hooks/useLocalizedPath";
+import {
+  nearVenuesByWater,
+  venueCourse1Rank,
+  venueFeatureArticle,
+} from "../../pure/venueCourseFeature";
+import { VENUE_GUIDE_CATEGORY } from "../../pure/venueGuideArticles";
 import {
   VENUE_COURSE_SECTION_ID,
   venueCourseTableRows,
 } from "../../pure/venueCourseTableRows";
 import {
   formatCount,
+  formatRate,
   venueSummaryPeriod,
 } from "../../utils/venueSummary";
+import { getVenueBlogId } from "../../utils/venueUtils";
 import VenueCharacteristicsDetails from "./VenueCharacteristicsDetails";
 import VenueCourseTable from "./VenueCourseTable";
 import VenueTechniqueTable from "./VenueTechniqueTable";
@@ -41,6 +55,110 @@ function waterText(t, venueCode) {
 }
 
 
+function rankText(t, rank) {
+  if (!rank) return null;
+  return t(
+    rank.tied
+      ? "venueCharacteristics.rankTied"
+      : "venueCharacteristics.rank",
+    { rank: rank.rank, total: rank.total },
+  );
+}
+
+// 見出しの直下で、1コースの1着率を数字で答える1文。高い・低いは全国との差が偶然の幅を超えた会場だけ（vsNational.course1）
+function CourseLead({ t, venueCode, venue, national, rank }) {
+  const dir = venue.vsNational?.course1 ?? null;
+  const key = { higher: "leadHigher", lower: "leadLower" }[dir] ?? "leadPlain";
+  return (
+    <p className="venue-characteristics-lead" data-testid="venue-course-lead">
+      <Trans
+        t={t}
+        i18nKey={`venueCharacteristics.${key}`}
+        values={{
+          venue: t(`venues.${venueCode}`),
+          rate: formatRate(venue.courses.find((c) => c.course === 1).rate),
+          rank,
+          national: formatRate(national.courses.find((c) => c.course === 1).rate),
+        }}
+        components={{ nw: <span className="venue-characteristics-nowrap" /> }}
+      />
+    </p>
+  );
+}
+
+// 画面では <Link>（SPA の中の移動）。Router の外で描く検査（verify-sns-setsu-kiryoku-short）では <a>（Link は Router を要る）
+function SectionLink({ to, ...rest }) {
+  return useInRouterContext() ? <Link to={to} {...rest} /> : <a href={to} {...rest} />;
+}
+
+// 水面の行の直後: 同じ水面で1コースの1着率が近い会場（最大3）と、その会場の記事（ja だけ。記事は ja のメタデータ）
+function WaterNeighbors({ t, i18n, venueCode, profile }) {
+  const localize = useLocalizedPath();
+  const near = nearVenuesByWater(
+    VENUE_SUMMARY_STATS.venues,
+    VENUE_WATER_PROFILES,
+    venueCode,
+  );
+  const venueName = t(`venues.${venueCode}`);
+  const article =
+    i18n.language === "ja"
+      ? venueFeatureArticle(
+          blogPosts.filter(
+            (p) =>
+              p.category === VENUE_GUIDE_CATEGORY &&
+              p.tags.includes(venueName),
+          ),
+          getVenueBlogId(venueCode),
+        )
+      : null;
+  if (near.length === 0 && !article) return null;
+  return (
+    <div className="venue-characteristics-near" data-testid="venue-course-near">
+      {near.length > 0 && (
+        <>
+          <p className="venue-characteristics-near__title">
+            {t("venueCharacteristics.nearTitle", {
+              water: t(`venueCharacteristics.waterType.${profile.waterType}`),
+              tidal: t(
+                profile.tidal
+                  ? "venueCharacteristics.tidalYes"
+                  : "venueCharacteristics.tidalNo",
+              ),
+            })}
+          </p>
+          <div className="venue-characteristics-near__grid">
+            {near.map((v) => (
+              <SectionLink
+                key={v.code}
+                to={localize(`/venue/${v.code}`)}
+                className="venue-characteristics-near__card"
+                data-testid="venue-course-near-venue"
+              >
+                <b translate="no">{t(`venues.${v.code}`)} ›</b>
+                <small>
+                  {t("venueCharacteristics.nearRate", { rate: formatRate(v.rate) })}
+                </small>
+              </SectionLink>
+            ))}
+          </div>
+        </>
+      )}
+      {article && (
+        <p className="venue-characteristics-near__article">
+          <SectionLink to={`/blog/${article.id}`} data-testid="venue-course-article">
+            {t(
+              article.kind === "wind"
+                ? "venueCharacteristics.articleWind"
+                : "venueCharacteristics.articleGuide",
+              { venue: venueName },
+            )}
+          </SectionLink>
+        </p>
+      )}
+    </div>
+  );
+}
+
 // 直近1年の脚注は、1年の表の直後・過去90日の「もっと詳しく」より上に置く（90日の説明に読ませない）
 function YearFootnote({ t, venue, national, period }) {
   return (
@@ -56,13 +174,17 @@ function YearFootnote({ t, venue, national, period }) {
 }
 
 export default function VenueCharacteristicsCard({ venueCode, today = null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const venue = VENUE_SUMMARY_STATS.venues[venueCode];
   const national = VENUE_SUMMARY_STATS.national;
   const rows = venueCourseTableRows(venue, national);
   if (!rows) return null;
   const period = venueSummaryPeriod();
   const water = waterText(t, venueCode);
+  const rank = rankText(
+    t,
+    venueCourse1Rank(VENUE_SUMMARY_STATS.venues, venueCode),
+  );
 
   return (
     <section
@@ -86,6 +208,13 @@ export default function VenueCharacteristicsCard({ venueCode, today = null }) {
           })}
         />
       </h2>
+      <CourseLead
+        t={t}
+        venueCode={venueCode}
+        venue={venue}
+        national={national}
+        rank={rank}
+      />
       <p
         className="venue-characteristics-period"
         data-testid="venue-course-period"
@@ -101,7 +230,7 @@ export default function VenueCharacteristicsCard({ venueCode, today = null }) {
           <h3 className="venue-characteristics-subtitle">
             {t("venueCharacteristics.courseTitle")}
           </h3>
-          <VenueCourseTable t={t} rows={rows} />
+          <VenueCourseTable t={t} rows={rows} course1Rank={rank} />
         </div>
         <div>
           <VenueTechniqueTable t={t} venue={venue} national={national} />
@@ -116,6 +245,12 @@ export default function VenueCharacteristicsCard({ venueCode, today = null }) {
             {t("venueCharacteristics.waterTitle")}
           </h3>
           <p className="venue-characteristics-water">{water}</p>
+          <WaterNeighbors
+            t={t}
+            i18n={i18n}
+            venueCode={venueCode}
+            profile={venueWaterProfile(venueCode)}
+          />
           {/* 干満差のある会場だけ「潮と成績」（無い会場は何も出さない。水面の行の「干満差はなし」で足りる） */}
           <VenueTideSection venueCode={venueCode} today={today} />
         </>
