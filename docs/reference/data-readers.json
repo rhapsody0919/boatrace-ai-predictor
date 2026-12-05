@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3396,
-    "filesWithAccess": 349,
-    "tableReaders": 1026,
+    "sourceFiles": 3400,
+    "filesWithAccess": 351,
+    "tableReaders": 1028,
     "tableWriters": 210,
     "rpcCallers": 63,
     "nameMentions": 298,
@@ -12853,6 +12853,12 @@
           "columns": []
         },
         {
+          "ref": "api/_lib/pageHeadMeet.js:52",
+          "op": "select",
+          "via": "rest",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/eveDeadlinesJob.js:66",
           "op": "select",
           "via": "client",
@@ -12924,6 +12930,16 @@
           "op": "select",
           "via": "helper:readAll",
           "columns": []
+        },
+        {
+          "ref": "scripts/maintenance/verify-page-head-meet.js:119",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "start_date",
+            "venue_code"
+          ],
+          "test": true
         },
         {
           "ref": "scripts/maintenance/verify-sb-relay-fetch.js:46",
@@ -13064,6 +13080,7 @@
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
             "scripts/lib/snsTodayDigestV3.js:96",
+            "scripts/maintenance/verify-page-head-meet.js:119",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries7.js:21",
@@ -13085,6 +13102,7 @@
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
             "scripts/lib/snsTodayDigestV3.js:96",
+            "scripts/maintenance/verify-page-head-meet.js:119",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries7.js:21",
@@ -30711,7 +30729,7 @@
     {
       "job": "sns_auto_plan",
       "entry": "api/cron/sns-auto-plan.js",
-      "reachableFiles": 150,
+      "reachableFiles": 151,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30823,7 +30841,7 @@
     {
       "job": "sns_send",
       "entry": "api/cron/sns-send.js",
-      "reachableFiles": 125,
+      "reachableFiles": 126,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
