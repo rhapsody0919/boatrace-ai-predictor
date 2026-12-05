@@ -25,6 +25,7 @@ import { isRaceCancelled } from "../utils/raceCancellation";
 import { formatDateLocalized } from "../utils/formatters";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
+import RacePcNow from "../components/race/RacePcNow";
 
 // ヘッダーの左右を本文の列にそろえる（Header.css の body.race-wide-header）
 const WIDE_HEADER = "race-wide-header";
@@ -174,6 +175,8 @@ function RaceDetailLoaded({
   onVenueChange,
 }) {
   const isPc = useMinWidth(1440);
+  // 1800px 以上はレースだけ右に「レースの今」の面（pc-zero 2/5）
+  const hasSide = useMinWidth(1800);
   useRootClass("body", "race-pc-header", isPc);
   const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
   const main = (
@@ -197,7 +200,7 @@ function RaceDetailLoaded({
         // PC（1440px 以上）の配置（pc-zero、2026-12-05 オーナー承認）。左に6艇の面（貼り付く）＋本文。
         // 1439px 以下（スマホを含む）は下の元の並び。1200〜1439px の帯は、イン屋の札と前付けの事実が
         // 1艇 約160px に入らないので見送った（e2e/race-entrants-inya-facts.spec.js の札と事実の間 8px）
-        <div className={`race-pc${showEntrants ? "" : " race-pc--no-rail"}`}>
+        <div className={`race-pc${showEntrants ? (hasSide ? " race-pc--side" : "") : " race-pc--no-rail"}`}>
           {showEntrants && (
             <aside className="race-pc__rail">
               <RaceEntrantsSummary
@@ -208,6 +211,11 @@ function RaceDetailLoaded({
             </aside>
           )}
           <div className="race-pc__main">{main}</div>
+          {showEntrants && hasSide && (
+            <aside className="race-pc__side">
+              <RacePcNow prediction={prediction} racePrediction={racePrediction} />
+            </aside>
+          )}
         </div>
       ) : (
         <>

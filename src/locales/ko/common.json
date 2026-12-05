@@ -813,6 +813,20 @@
     "pcMotor": "모터",
     "pcFeedback": "의견·오류 보내기"
   },
+  "raceNow": {
+    "title": "레이스 현황",
+    "resultTitle": "레이스 결과",
+    "order": "착순",
+    "trifecta": "삼쌍승",
+    "popularity": "({{n}}번 인기)",
+    "refund": "반환",
+    "refundNone": "없음",
+    "deadline": "마감",
+    "weather": "날씨",
+    "wind": "바람",
+    "wave": "파도",
+    "noWeather": "기상 정보 없음"
+  },
   "frontTaking": {
     "badge": "인야",
     "badgeAria": "인야 (전부 진입 비율이 높은 선수)",

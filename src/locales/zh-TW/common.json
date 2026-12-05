@@ -813,6 +813,20 @@
     "pcMotor": "機",
     "pcFeedback": "意見、錯誤回報"
   },
+  "raceNow": {
+    "title": "比賽現況",
+    "resultTitle": "比賽結果",
+    "order": "名次",
+    "trifecta": "3連單",
+    "popularity": "（第{{n}}人氣）",
+    "refund": "退款",
+    "refundNone": "無",
+    "deadline": "截止",
+    "weather": "天氣",
+    "wind": "風",
+    "wave": "波浪",
+    "noWeather": "尚無氣象資料"
+  },
   "frontTaking": {
     "badge": "內側搶道",
     "badgeAria": "內側搶道（前付比例較高的選手）",
