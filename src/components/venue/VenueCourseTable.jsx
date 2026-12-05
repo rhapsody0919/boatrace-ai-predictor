@@ -57,7 +57,7 @@ function CourseBar({ t, row, max }) {
   );
 }
 
-export default function VenueCourseTable({ t, rows }) {
+export default function VenueCourseTable({ t, rows, course1Rank = null }) {
   const max = scaleMax(rows);
   return (
     <>
@@ -81,6 +81,11 @@ export default function VenueCourseTable({ t, rows }) {
               </th>
               <td className="venue-course-table__own">
                 {formatRate(row.rate)}%
+                {/* 24場中の順位は1コースだけ（2〜6コースは偶然の幅で入れ替わる。venueCourseFeature.js）。
+                    率の直後に置く（行の文字が「1コース59.3%」の並びのまま読めるよう） */}
+                {row.course === 1 && course1Rank && (
+                  <small className="venue-course-table__rank">{course1Rank}</small>
+                )}
                 {/* ▲▼ の代わりに全国との符号つきの差（plan.md §14）。色の付く行だけ。主語と単位を付けて
                     この会場の率の側に置く（全国の列の下だと「全国が +3.8」と読まれる。ファン評価 11/30 P2） */}
                 {row.dir && row.nationalRate != null && (
