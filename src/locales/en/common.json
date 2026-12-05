@@ -224,6 +224,22 @@
       "noteAdjHead": "Differences from all races, in the order rising / falling.",
       "noteAdjC1": " Course 1 1st-place rate: raw {{c1Raw}} pt, adjusted {{c1Adj}} pt ({{c1Late}} pt from 2024).",
       "noteAdjMk": " Makuri: adjusted {{mkAdj}} pt ({{mkLate}} pt from 2024)."
+    },
+    "wind": {
+      "title": "Does wind direction and strength change the course-1 1st-place rate?",
+      "binSubs": {
+        "head_strong": "4 m+ · {{n}} races",
+        "head": "2–3 m · {{n}} races",
+        "calm_cross": "Crosswind (any strength) or ≤1 m · {{n}} races",
+        "tail": "2–3 m · {{n}} races",
+        "tail_strong": "4 m+ · {{n}} races"
+      },
+      "scale": "Vertical line: {{venue}} average {{rate}}% ({{n}} races). Bars show the difference by wind; left means lower",
+      "diffPt": "{{diff}} pt",
+      "note": "Groups under 1,000 races have a dotted outline (reference only); groups under 300 races show the race count only. Bars are colored only when the difference exceeds chance variation. Past figures; they do not guarantee today's results.",
+      "period": "Period {{from}}–{{to}} (differs from the last-year table above)",
+      "compass": "By the pre-race wind direction, a tailwind at {{venue}} is {{tail}} and a headwind is {{head}} (both 2 m+). Other directions are crosswinds",
+      "arc": "{{from}}–{{to}}"
     }
   },
   "raceDetailPage": {
@@ -4391,6 +4407,7 @@
     "periodLinesSt": "Oldest on the left. Labels show the period the stats were taken from. Faster avg ST is higher. No dot means no record (0 starts or absent).",
     "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent).",
     "venueTide": "The period differs from the winning-technique and course tables (last year), so even the all-races values differ. Rising and falling tide are the direction of the predicted tide at the deadline time. Races within 30 min of high/low tide are excluded from those rows but included in all races. The Makuri share is the share of races whose winning technique was Makuri; it does not distinguish which boat made it. Tide times are predictions (astronomical tide, which differs from measured tide) from the JMA tide table ({{station}}) and can differ at the venue's own water surface (how much has not been checked). Added value as a prediction input is unconfirmed. The number of rising-tide and falling-tide races differs by venue (it mainly depends on which tide direction overlaps more with the venue's deadline times).",
+    "venueWind": "The period is longer than the course table above (last year), so the {{venue}} average differs. Wind is the official value at race time, converted to the water's orientation (tailwind = blowing from Mark 2 toward Mark 1) and split into five groups. Course 1 is the boat that actually started innermost, not necessarily boat 1. The difference is versus the same venue's average. Same figures as the Wind & Course-1 Wins analysis tool.",
     "pcRailNumbers": "Both are the official race card values. The national win rate covers the six months up to the race card month; the motor top-2 rate covers races since the motor was put into use. Other periods are in each tab"
   },
   "termMeanings": {

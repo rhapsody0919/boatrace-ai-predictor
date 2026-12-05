@@ -154,3 +154,55 @@
     margin-top: 0;
   }
 }
+
+/* 「風の向きと強さで、1コースの1着率は変わる？」（VenueWindSection.jsx、会場の特徴のレーン 2026-12-06）。
+   名前・棒・値の3列。PC で棒が伸びすぎて名前と値が離れないよう、幅は潮と成績とそろえる */
+.venue-wind {
+  max-width: 720px;
+  scroll-margin-top: 80px; /* 節の頭と同じ（固定のヘッダーの下に見出しが隠れない） */
+}
+
+.venue-wind-row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) 4.5rem;
+  gap: var(--spacing-2);
+  align-items: center;
+  padding: var(--spacing-1) 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.venue-wind-row__label {
+  line-height: 1.25;
+}
+
+/* 件数だけの行は、棒と値の2列を1つの文で埋める */
+.venue-wind-row__few {
+  grid-column: 2 / 4;
+}
+
+.venue-wind-row__label small,
+.venue-wind-row__value small {
+  display: block;
+  font-size: var(--font-size-2xs);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.venue-wind-row__value {
+  text-align: right;
+  line-height: 1.2;
+}
+
+.venue-wind-note {
+  margin: var(--spacing-1) 0;
+  font-size: var(--font-size-xs); /* 期間・方位の対応は表を読む鍵なので、上の脚注と同じ大きさ（ファン評価 2周目） */
+  color: var(--text-secondary);
+}
+
+/* PC は名前の列を広げ、「横風（強さを問わず）か1m以下」を1行に収める */
+@media (min-width: 768px) {
+  .venue-wind-row {
+    grid-template-columns: 12rem minmax(0, 1fr) 4.5rem;
+  }
+}
