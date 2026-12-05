@@ -573,8 +573,9 @@
     padding-right: 0;
   }
 
-  /* ヘッダーの左右も同じ中身の幅にそろえる（印は RaceDetailView が 1440px 以上で付ける） */
-  body.race-wide-header.race-pc-header .header-content {
+  /* ヘッダーの左右も同じ中身の幅にそろえる（印は RaceDetailView が 1440px 以上で付ける。Header.css の
+     body.race-wide-header（最大 1200px）より強くするため html から書く） */
+  html body.race-pc-header .header-content {
     max-width: min(calc(100vw - 80px), 1760px);
   }
 
