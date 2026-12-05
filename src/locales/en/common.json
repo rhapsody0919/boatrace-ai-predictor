@@ -4882,6 +4882,20 @@
       "venueCount_other": "{{count}} venues racing today. View venue list"
     }
   },
+  "returnCard": {
+    "label": "This series continues",
+    "lead": "{{venue}}: this series runs",
+    "until": "until the Final on {{date}} ({{days}} days left)",
+    "untilTomorrow": "until the Final tomorrow, {{date}}",
+    "date": "{{month}}/{{day}} ({{weekday}})",
+    "note": "Tap ☆ to show {{venue}}'s next race and deadline on the home page (saved on this device)",
+    "add": "Add {{venue}} to favorites",
+    "done": "Added to favorites.",
+    "doneRest": "The next race and deadline appear under \"Favorite venues\" on the home page.",
+    "toTop": "Go to home page →",
+    "meetLink": "This Series results (This Series tab) →",
+    "close": "Close this notice"
+  },
   "myBoard": {
     "pageTitle": "My Board | Ryujin Radar",
     "title": "Your own dashboard",

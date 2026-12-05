@@ -4868,6 +4868,20 @@
       "venuePage": "경기장 페이지"
     }
   },
+  "returnCard": {
+    "label": "이번 시리즈 계속",
+    "lead": "{{venue}}의 이번 시리즈는",
+    "until": "{{date}} 우승전까지, {{days}}일 남았어요",
+    "untilTomorrow": "내일 {{date}}에 우승전이에요",
+    "date": "{{month}}/{{day}}({{weekday}})",
+    "note": "☆를 누르면 홈에 {{venue}}의 다음 레이스와 마감 시간이 표시돼요(이 기기에 저장)",
+    "add": "{{venue}} 즐겨찾기에 추가",
+    "done": "즐겨찾기에 추가했어요.",
+    "doneRest": "홈의 ‘즐겨찾기 경기장’에 다음 레이스와 마감 시간이 표시돼요.",
+    "toTop": "홈으로 →",
+    "meetLink": "이번 시리즈 성적(이번 시리즈 탭) →",
+    "close": "이 안내 닫기"
+  },
   "myBoard": {
     "pageTitle": "마이 보드 | 용신 레이더",
     "title": "나만의 대시보드",
