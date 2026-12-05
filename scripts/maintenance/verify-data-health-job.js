@@ -135,6 +135,7 @@ const MIGRATION_FILES = Object.freeze([
   "170_data_health_freshness.sql",
   "207_data_health_growth_gsc_freshness.sql",
   "211_data_health_site_feedback.sql",
+  "227_data_health_growth_ga4_freshness.sql",
 ]);
 const MIGRATION_FILE = MIGRATION_FILES[0];
 const migrationSqlByFile = new Map(
@@ -168,6 +169,7 @@ CREATE TABLE race_history_cache (key text primary key, updated_at timestamptz);
 CREATE TABLE racer_grade_cache (key text primary key, updated_at timestamptz);
 CREATE TABLE model_performance_daily (model_id text, date date);
 CREATE TABLE growth_gsc_daily (date date, query text, page text);
+CREATE TABLE growth_ga4_daily (date date, series text, channel text);
 CREATE TABLE site_feedback_hourly (hour timestamptz primary key, received integer);
 CREATE TABLE site_feedback (created_at timestamptz);
 ALTER TABLE racer_series_points ADD COLUMN scraped_at timestamptz;
