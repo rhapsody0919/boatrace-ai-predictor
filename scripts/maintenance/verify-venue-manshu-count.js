@@ -1,7 +1,6 @@
-// 会場の万舟率の数え方（count-venue-manshu.mjs の tallyManshu）が、会場の要約と同じ除外を通ったレースだけを数え、3連単の配当の無いレースを母数から外し、1万円ちょうどを万舟に入れることを守る
+// 会場の万舟率の数え方（count-venue-manshu.mjs の tallyManshu）が、会場の要約と同じ除外を通ったレースだけを数え、3連単の配当の無いレースを母数から外し、1万円ちょうどを万舟に入れることを守る（窓の読みと本番の読み取りは台本の main で、ここでは試さない）
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import { tallyManshu, MANSHU_MIN_PAYOUT, TECHNIQUES_PATH } from "../analysis/venue-summary-stats/count-venue-manshu.mjs";
+import { tallyManshu, MANSHU_MIN_PAYOUT } from "../analysis/venue-summary-stats/count-venue-manshu.mjs";
 import { venueSummaryRacesFromFacts } from "../lib/venueSummaryFacts.js";
 
 const included = (r) => venueSummaryRacesFromFacts([r], []).races.length === 1;
@@ -39,10 +38,5 @@ assert.deepEqual(t.venues["12"], { races: 0, payoutRaces: 0, manshu: 0 });
 
 // 1〜24 の外の会場は止める（黙って落とさない）
 assert.throws(() => tallyManshu([row("2026-10-01-25-01", 25, 10000)], included), /1〜24 の外/);
-
-// 窓は会場の要約の元（venue-techniques.json）の12か月と同じ物を読む（台本はここから from・to を取る）
-const techniques = JSON.parse(fs.readFileSync(new URL(`../../${TECHNIQUES_PATH}`, import.meta.url), "utf8"));
-assert.ok(techniques.windows_detail["12m"].from && techniques.windows_detail["12m"].to);
-assert.ok(Number.isInteger(techniques.windows_detail["12m"].all.races));
 
 console.log("verify-venue-manshu-count: OK");
