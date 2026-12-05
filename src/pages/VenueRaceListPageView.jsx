@@ -88,7 +88,7 @@ function SectionsAfterList({ isToday, loading, error, venueCode, date, venueRace
 }
 
 // PC（1440px 以上、pc-zero 3/5、2026-12-05 オーナー承認の見本）: 左にこの日の12R＋会場の要約、本文は今の並び
-// （12R のカードも本文に残す）。左の面から各レースへ行けるので、見出しの 1R〜12R は CSS で隠す。面が無ければ今の1本の列
+// （12R のカードも本文に残す）。見出しの 1R〜12R（ページの中のカードへ移る）は残す。面が無ければ今の1本の列
 function VenueColumns({ rail, summary, children }) {
   if (!rail) {
     return (

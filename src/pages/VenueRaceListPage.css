@@ -201,11 +201,6 @@
     overflow-y: auto;
   }
 
-  /* 見出しの 1R〜12R は左の面と同じ行き先なので出さない */
-  .venue-race-list-container:has(.venue-pc) .venue-meet-heading__races {
-    display: none;
-  }
-
   /* 今節のモーター: 表は中身の幅、推移の図は残りに横に並べる */
   .venue-pc .vmm-card > .vmm-pair {
     display: grid;

@@ -1,6 +1,6 @@
 // 会場ページの PC の配置（pc-zero 3/5、2026-12-05 オーナー承認の見本）。
 // 1440px 以上: 左にこの日の12R の面（248px、貼り付く）＋本文（1088〜1200px）。12R のカードは本文に残す（見本のファン評価 P1）。
-// 見出しの 1R〜12R・浮いたご意見のボタンは出さず、面の一番下に入口。1439px 以下は今の1本の列のまま
+// 見出しの 1R〜12R（ページの中のカードへ移る）は残す。浮いたご意見のボタンは出さず、面の一番下に入口。1439px 以下は今の1本の列のまま
 import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 import { OVERFLOW_TOLERANCE_PX } from "./helpers.js";
@@ -41,7 +41,6 @@ test("pc-zero 3/5: 1440px 以上は左に12R の面、本文は 1088〜1200px、
   const pageBox = await page.locator(".venue-race-list-page").boundingBox();
   const header = await page.locator(".header-content").boundingBox();
   expect(Math.abs(header.width - pageBox.width)).toBeLessThanOrEqual(2);
-  await expect(page.locator(".venue-meet-heading__races")).toBeHidden();
   await expect(page.locator(".site-fb-btn")).toBeHidden();
   await expect(rail.getByRole("button", { name: "ご意見・不具合を送る" })).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
