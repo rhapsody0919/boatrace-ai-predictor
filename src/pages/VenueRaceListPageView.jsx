@@ -87,6 +87,25 @@ function SectionsAfterList({ isToday, loading, error, venueCode, date, venueRace
   );
 }
 
+// PC（1440px 以上、pc-zero 3/5、2026-12-05 オーナー承認の見本）: 左にこの日の12R＋会場の要約、本文は今の並び
+// （12R のカードも本文に残す）。左の面から各レースへ行けるので、見出しの 1R〜12R は CSS で隠す。面が無ければ今の1本の列
+function VenueColumns({ rail, summary, children }) {
+  if (!rail) {
+    return (
+      <>
+        {summary}
+        {children}
+      </>
+    );
+  }
+  return (
+    <div className="venue-pc">
+      <aside className="venue-pc__rail">{rail}</aside>
+      <div className="venue-pc__main">{children}</div>
+    </div>
+  );
+}
+
 export default function VenueRaceListView({
   t,
   localize,
@@ -109,8 +128,7 @@ export default function VenueRaceListView({
   markerRef,
 }) {
   // PC（1440px 以上）は左に12R の面（pc-zero 3/5）。並びが決まる前・失敗・レースが無い日は今の1列のまま
-  const isPc = useMinWidth(1440);
-  const hasRail = isPc && !loading && !error && venueRaces.length > 0;
+  const hasRail = useMinWidth(1440) && !loading && !error && venueRaces.length > 0;
   useRootClass("body", "venue-pc-header", hasRail);
   const noRacesMessage = isToday
     ? t("home.noRacesToday")
@@ -177,21 +195,12 @@ export default function VenueRaceListView({
             heading={{ loading, error, venueRaces, liveNextIndex, gridRef }}
           />
 
-          {hasRail ? (
-            // PC（pc-zero 3/5、2026-12-05 オーナー承認の見本）: 左にこの日の12R＋会場の要約、本文は今の並び
-            // （12R のカードも本文に残す）。左の面から各レースへ行けるので、見出しの 1R〜12R は CSS で隠す
-            <div className="venue-pc">
-              <aside className="venue-pc__rail">
-                <VenuePcRail {...{ venueRaces, liveNextIndex, isToday, localize }} summary={summary} />
-              </aside>
-              <div className="venue-pc__main">{listAndAfter}</div>
-            </div>
-          ) : (
-            <>
-              {summary}
-              {listAndAfter}
-            </>
-          )}
+          <VenueColumns
+            rail={hasRail ? <VenuePcRail {...{ venueRaces, liveNextIndex, isToday, localize }} summary={summary} /> : null}
+            summary={summary}
+          >
+            {listAndAfter}
+          </VenueColumns>
         </div>
       </div>
     </>
