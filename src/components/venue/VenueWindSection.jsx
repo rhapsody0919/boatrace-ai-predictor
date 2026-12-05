@@ -90,12 +90,28 @@ function WaveRows({ data, venueCode, venue, period }) {
   const { t } = useTranslation();
   const view = venueWaveRows(data, venueCode);
   if (!view) return null;
+  // 幅・ヘッダーの下の着地は風の表と同じ（venue-wind の CSS。同じ物差しで棒を比べる。ファン評価 12/6 の P1）
   return (
-    <div className="venue-wave" id={VENUE_WAVE_SECTION_ID} data-testid="venue-wave-section">
+    <div className="venue-wind venue-wave" id={VENUE_WAVE_SECTION_ID} data-testid="venue-wave-section">
       <h3 className="venue-characteristics-subtitle">
         {t("venueCharacteristics.wave.title")}
         <TermHintButton termKey="venueWave" values={{ venue }} period={period} />
       </h3>
+      {view.omitted ? (
+        <p className="venue-wind-note" data-testid="venue-wave-omitted">{t("venueCharacteristics.wave.omitted", { venue })}</p>
+      ) : (
+        <WaveBody view={view} venue={venue} />
+      )}
+    </div>
+  );
+}
+
+function WaveBody({ view, venue }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <p className="venue-wind-note" data-testid="venue-wave-period">{t("venueCharacteristics.wind.period", view.period)}</p>
+      <p className="venue-wind-note">{t("venueCharacteristics.wave.howto")}</p>
       <p className="venue-wind-note" data-testid="venue-wave-overlap">{t("venueCharacteristics.wave.overlap")}</p>
       <p className="venue-wind-note">
         {t("venueCharacteristics.wave.scale", { venue, rate: view.venueRate.toFixed(1), n: view.venueN.toLocaleString() })}
@@ -110,7 +126,7 @@ function WaveRows({ data, venueCode, venue, period }) {
         />
       ))}
       <p className="venue-wind-note">{t("venueCharacteristics.wind.note")}</p>
-    </div>
+    </>
   );
 }
 

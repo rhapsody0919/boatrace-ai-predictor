@@ -38,9 +38,11 @@ function twoSampleN(venueN, binN) {
 
 // 会場の区分の行（風と波で同じ）。300未満は値を出さず件数だけの行にする（黙って消すと「データが無い」と「影響が無い」が
 // 区別できない。ファン評価 12/6）。1,000未満は参考値で色を付けない
-function binRows(venue, keys) {
+// zeroAsHidden: 区分の鍵が無い（0レース）を件数0の行にする（波で、6cm以上がほぼ立たない会場をそれと読めるように。ファン評価 12/6）
+function binRows(venue, keys, { zeroAsHidden = false } = {}) {
   return keys.flatMap((key) => {
     const bin = venue.bins?.[key];
+    if (!bin && zeroAsHidden) return [{ key, n: 0, hidden: true }];
     if (!bin || !isNum(bin.n) || !isNum(bin.rate) || !isNum(bin.diff)) return [];
     if (bin.n < WIND_HIDE_BELOW) return [{ key, n: bin.n, hidden: true }];
     const reference = bin.n < WIND_REFERENCE_BELOW;
@@ -82,13 +84,14 @@ export const WAVE_MIN_SHOWN_BINS = 2;
 /**
  * 波の高さの区分ごとの1コースの1着率（全レース＝風を問わない。data.waveVenues、results.md §4 の事後の評価）。
  * 会場の平均は風の表と同じ値。行の作り方・線・色の判定は風の表と同じ
- * @returns {ReturnType<typeof venueWindRows>} 値を出せる区分が2つ未満なら null（江戸川・平和島・住之江）
+ * @returns {ReturnType<typeof venueWindRows> & { omitted?: true }} 値を出せる区分が2つ未満なら { omitted: true }（江戸川・平和島・住之江。
+ *   黙って消すと取得漏れに見えるので、出さない理由の1行を出す）。会場の行が無ければ null
  */
 export function venueWaveRows(data, venueCode) {
   const venue = venueOf(data?.waveVenues, venueCode);
   if (!venue || !data.period) return null;
-  const rows = binRows(venue, VENUE_WAVE_BIN_KEYS);
-  if (rows.filter((r) => !r.hidden).length < WAVE_MIN_SHOWN_BINS) return null;
+  const rows = binRows(venue, VENUE_WAVE_BIN_KEYS, { zeroAsHidden: true });
+  if (rows.filter((r) => !r.hidden).length < WAVE_MIN_SHOWN_BINS) return { omitted: true };
   return { venueRate: venue.rate, venueN: venue.n, period: data.period, rows };
 }
 
