@@ -1,6 +1,39 @@
 // 更新のお知らせの 2026-12 の分の続き（2026-12-03 から。date の新しい順）。形と決まりは src/data/siteUpdates.js の頭の注釈。
 export default [
   {
+    id: "2026-12-05-technique-all-venues",
+    date: "2026-12-05",
+    kind: "feature",
+    title: "決まり手を艇番ごとに24会場で並べて見比べる",
+    body: "データ分析ツールの決まり手で「全会場を並べる」を選ぶと、選んだ艇番の決まり手の割合を24会場1行ずつの棒で見比べられます。",
+    path: "/winning-technique?tab=technique",
+    prs: [4287],
+  },
+  {
+    id: "2026-12-05-grandprix-wins",
+    date: "2026-12-05",
+    kind: "feature",
+    title: "グランプリ特集に出場18人のこの1年の優勝",
+    body: "出場する18人ごとに、この1年に優勝した節を日付・会場・格つきで新しい順に並べました。優勝が無い選手は「なし」と出します。",
+    path: "/grandprix",
+    prs: [4312],
+  },
+  {
+    id: "2026-12-05-tide-falling",
+    date: "2026-12-05",
+    kind: "improvement",
+    title: "今日の潮に下げ潮の時間帯も",
+    body: "会場ページの「潮と成績」で、今日の上げ潮・下げ潮の時間帯を締切の時刻の順に並べて出します。",
+    prs: [4314],
+  },
+  {
+    id: "2026-12-05-home-caution-entry-mobile",
+    date: "2026-12-05",
+    kind: "minor",
+    title: "スマホのトップで「イン崩れ注意度」の入口が「ご意見」に隠れないよう直しました",
+    prs: [4325],
+  },
+  {
     id: "2026-12-05-venue-tide",
     date: "2026-12-05",
     kind: "feature",
