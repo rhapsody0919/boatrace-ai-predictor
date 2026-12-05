@@ -11,6 +11,7 @@ import {
 } from "../components/meet/GrandPrixCharts";
 import GrandPrixPeriodTrend from "../components/meet/GrandPrixPeriodTrend";
 import GrandPrixToday from "../components/meet/GrandPrixToday";
+import GrandPrixWins from "../components/meet/GrandPrixWins";
 import { getRaces } from "../services/scheduleQueries.js";
 import { grandPrixTodayOf } from "../pure/grandPrixToday.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
@@ -173,6 +174,12 @@ export default function GrandPrixPage() {
         <PrizeSection />
         <Section id="gp-trend-h" title="出場18人の期ごとの成績">
           <GrandPrixPeriodTrend racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />
+        </Section>
+        <Section id="gp-wins-h" title="出場18人のこの1年の優勝">
+          <GrandPrixWins racers={PRIZE_RANKING.racers} today={getTodayJST()} />
+          <p className="gp-note">
+            優勝は、節の優勝戦の1着です。龍神レーダーが取り込んだ公式のレース結果から出しています。Ｗ優勝戦の節は、2つの優勝戦のどちらの1着も優勝に入ります。プレミアムG1は G1 の札で出します。選手の名前から選手のページへ移れます。
+          </p>
         </Section>
         <Section id="gp-flow-h" title="勝ち上がり" answer="18人から、6日間で優勝戦の6人にしぼられる">
           <AdvanceFlow stages={FLOW} />

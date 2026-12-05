@@ -1,0 +1,126 @@
+/* グランプリの特集の「出場18人のこの1年の優勝」。カードの枠は GrandPrixCharts.css の .gp-card */
+.gpw {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.gpw-sub {
+  color: var(--text-secondary);
+}
+
+.gpw-count b {
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+}
+
+.gpw-list,
+.gpw-wins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gpw-racer {
+  padding: var(--spacing-2) 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.gpw-racer:first-child {
+  border-top: none;
+}
+
+.gpw-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+}
+
+.gpw-rank {
+  min-width: 1.6em;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gpw-name {
+  flex: 1;
+  font-weight: 700;
+}
+
+.gpw-num {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.gpw-racer:not(:has(.gpw-wins)) .gpw-num {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.gpw-wins {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--spacing-1);
+  padding-left: calc(1.6em + var(--spacing-2));
+}
+
+.gpw-wins li {
+  display: grid;
+  grid-template-columns: 5.6em 3.6em 3em minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.gpw-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.gpw-grade {
+  justify-self: start;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+  color: var(--color-white);
+}
+
+.gpw-grade--sg {
+  background: var(--color-grade-sg);
+}
+
+.gpw-grade--g1 {
+  background: var(--color-grade-g1);
+}
+
+.gpw-grade--g2 {
+  background: var(--color-grade-g2);
+}
+
+.gpw-grade--g3 {
+  background: var(--color-grade-g3);
+}
+
+.gpw-grade--plain {
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hairline);
+}
+
+.gpw-title {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+
+.gpw .gp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
