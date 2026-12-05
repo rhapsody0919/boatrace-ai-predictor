@@ -107,6 +107,9 @@ export const WAVE_BINS = [
   { key: "w10", label: "10cm以上", test: (w) => w >= 10 },
 ];
 
+// 会場ページの波の表に出す区分（10cm以上は全レースでも判定が不合格で、300件以上は1会場だけ。data-scientist 2026-12-06）
+export const VENUE_PAGE_WAVE_BINS = ["w0_2", "w3_5", "w6_9"];
+
 const CLASSES = ["A1", "A2", "B1", "B2"];
 
 /** 追い風からの角度（度、−180〜180）。風向が分からなければ null */
@@ -273,6 +276,28 @@ export function buildDisplay(out) {
         diff: out.waveWithinCalm.pooled.w6_9.diffVsVenue,
       },
     },
+    // 会場ページの波の表（全レース＝風を問わない。事前登録の外の事後の評価、results.md §4）。10cm以上は出さない
+    wavePooled: {
+      w6_9: {
+        n: out.waveAll.pooled.w6_9.n,
+        diff: out.waveAll.pooled.w6_9.diffVsVenue,
+        ci: out.waveAll.pooled.w6_9.ci,
+      },
+    },
+    waveVenues: Object.fromEntries(
+      Object.entries(out.waveAll.venues).map(([code, v]) => [
+        code,
+        {
+          n: v.all.n,
+          rate: v.all.inWinRate,
+          bins: Object.fromEntries(
+            Object.entries(v.bins)
+              .filter(([k]) => VENUE_PAGE_WAVE_BINS.includes(k))
+              .map(([k, b]) => [k, { n: b.n, rate: b.inWinRate, diff: b.diffVsVenue }]),
+          ),
+        },
+      ]),
+    ),
     venues: Object.fromEntries(
       Object.entries(out.wind.venues).map(([code, v]) => [
         code,
@@ -298,6 +323,9 @@ function main() {
       ? (WAVE_BINS.find((b) => b.test(r.wave))?.key ?? null)
       : null;
 
+  const waveBinAll = (r) =>
+    r.wave != null ? (WAVE_BINS.find((b) => b.test(r.wave))?.key ?? null) : null;
+
   const out = {
     preregistration: "docs/design/weather-in-escape/preregistration.md",
     source: "kb-day/v1 parsed (K/B files)",
@@ -315,13 +343,17 @@ function main() {
       "tail_strong",
     ]),
     waveWithinCalm: analyze(races, WAVE_BINS, waveBinOf, ["w6_9", "w10"]),
+    // 全レース（風を問わない）の波。会場ページの波の表の推定量（事後の評価。風と重なる、results.md §4）
+    waveAll: analyze(races, WAVE_BINS, waveBinAll, ["w6_9"]),
     sensitivity: {
       tailwindComponent: compare(races, WIND_BINS, (r) => r.windC).pooled,
       previousRaceWind: compare(races, WIND_BINS, (r) => r.prevWind).pooled,
     },
   };
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
-  fs.writeFileSync(OUT_PATH, JSON.stringify(out, null, 2) + "\n");
+  // 全レースの波の会場別は表示用の JSON（waveVenues）に置き、分析の全結果には判定と全会場の集約だけを残す（差分の大きさ）
+  const record = { ...out, waveAll: { ...out.waveAll, venues: undefined } };
+  fs.writeFileSync(OUT_PATH, JSON.stringify(record, null, 2) + "\n");
   fs.mkdirSync(path.dirname(DISPLAY_PATH), { recursive: true });
   fs.writeFileSync(DISPLAY_PATH, JSON.stringify(buildDisplay(out)) + "\n");
 
@@ -339,6 +371,7 @@ function main() {
   };
   print("風", out.wind);
   print("波高（弱い・横風のみ）", out.waveWithinCalm);
+  print("波高（全レース、事後の評価）", out.waveAll);
   for (const [name, pooled] of Object.entries(out.sensitivity)) {
     console.log(`\n[感度: ${name}]`);
     for (const p of Object.values(pooled))
