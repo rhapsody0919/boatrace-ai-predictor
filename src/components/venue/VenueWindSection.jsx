@@ -128,7 +128,8 @@ export default function VenueWindSection({ venueCode }) {
   const arc = ({ from, to }) =>
     [...t("venueCharacteristics.wind.arc", { from: t(`beforeInfo.windDirection.${from}`), to: t(`beforeInfo.windDirection.${to}`) })].join("\u2060");
   return (
-    <div className="venue-wind" id={VENUE_WIND_SECTION_ID} data-testid="venue-wind-section">
+    <>
+      <div className="venue-wind" id={VENUE_WIND_SECTION_ID} data-testid="venue-wind-section">
       <h3 className="venue-characteristics-subtitle">
         {t("venueCharacteristics.wind.title")}
         <TermHintButton termKey="venueWind" values={{ venue }} period={period} />
@@ -156,7 +157,9 @@ export default function VenueWindSection({ venueCode }) {
         />
       ))}
       <p className="venue-wind-note">{t("venueCharacteristics.wind.note")}</p>
+      </div>
+      {/* 波は #wind の外の兄弟（#wind の中の小見出しは風だけ） */}
       <WaveRows data={data} venueCode={venueCode} venue={venue} period={period} />
-    </div>
+    </>
   );
 }
