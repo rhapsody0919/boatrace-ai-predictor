@@ -563,12 +563,13 @@
   white-space: nowrap;
 }
 
-/* PC の配置（pc-zero、2026-12-05 オーナー承認の骨組みと見本）。1440px 以上は 左 248px（出走6艇の面）＋本文（下限 1088px）、
-   中身の幅は min(画面−80px, 1760px)。左の面は aside ごと貼り付ける（中の要素の sticky は、親が中身と同じ高さで効かない）。
+/* PC の配置（pc-zero、2026-12-05 オーナー承認の骨組みと見本）。1440px 以上は 左 248px（出走6艇の面）＋本文（1088〜1200px）、
+   中身の幅は min(画面−80px, 1472px)。本文の上限 1200px は、1行1艇のリスト・推移の図を 1200px で止める決まり（BOA-612）を保つため。
+   1800px 以上の右の面（レースの今）は別の PR で足し、そのとき中身の幅を広げる。左の面は aside ごと貼り付ける（中の要素の sticky は、親が中身と同じ高さで効かない）。
    1439px 以下は今の1本の列のまま */
 @media (min-width: 1440px) {
   .race-detail-page-v2 {
-    max-width: min(calc(100vw - 80px), 1760px);
+    max-width: min(calc(100vw - 80px), 1472px);
     padding-left: 0;
     padding-right: 0;
   }
@@ -576,19 +577,20 @@
   /* ヘッダーの左右も同じ中身の幅にそろえる（印は RaceDetailView が 1440px 以上で付ける。Header.css の
      body.race-wide-header（最大 1200px）より強くするため html から書く） */
   html body.race-pc-header .header-content {
-    max-width: min(calc(100vw - 80px), 1760px);
+    max-width: min(calc(100vw - 80px), 1472px);
   }
 
   .race-pc {
     display: grid;
-    grid-template-columns: 248px minmax(1088px, 1fr);
+    grid-template-columns: 248px minmax(1088px, 1200px);
     gap: 24px;
     align-items: start;
   }
 
   /* 6艇の面を出さないレース（中止・出走表なし）は本文だけの1列。列は名指しし、本文が 248px の列に入らないようにする */
   .race-pc--no-rail {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1200px);
+    justify-content: center;
   }
 
   .race-pc__main {
