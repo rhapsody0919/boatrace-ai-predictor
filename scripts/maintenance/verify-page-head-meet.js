@@ -24,39 +24,39 @@ const ROW = {
   class_code: "G1", kind: "g1", grade: "G1", title: "Ｇ１太閤賞競走開設６９周年記念",
 };
 
-function fakeRest(rows, { status = 200, raw } = {}) {
+// REST の差し替え。送った要求（URL と見出し）を残す
+const fakeRest = (rows, { status = 200, raw } = {}) => {
   const sent = [];
-  const fetchImpl = async (url, init) => {
-    sent.push(JSON.stringify({ url: String(url), headers: init.headers }));
-    if (raw) return raw();
-    return new Response(JSON.stringify(rows), { status });
+  return {
+    sent,
+    fetchImpl: async (url, init) => {
+      sent.push(JSON.stringify({ url: String(url), headers: init.headers }));
+      return raw ? raw() : new Response(JSON.stringify(rows), { status });
+    },
   };
-  return { fetchImpl, sent };
-}
+};
 
 const call = (getSeries, { url = "/api/page-head/v1/meet/12-2026-10-01", method = "GET", today = "2026-12-05" } = {}) =>
   respondMeetHead({ method, url }, { getSeries, today: () => today, getJa: () => JA });
 const sourceOf = (rows, opts) => createMeetSource({ fetchImpl: fakeRest(rows, opts).fetchImpl, env: ENV });
 
-let failures = 0;
-const check = async (name, fn) => {
-  try {
-    await fn();
-    console.log(`ok   ${name}`);
-  } catch (error) {
-    failures += 1;
-    console.error(`FAIL ${name}\n     ${error.message}`);
-  }
-};
-const quietly = async (fn) => {
-  const keep = console.error;
+// 503 の行の console.error を黙らせて呼ぶ
+const silenced = (fn) => {
+  const original = console.error;
   console.error = () => {};
-  try {
-    return await fn();
-  } finally {
-    console.error = keep;
-  }
+  return Promise.resolve().then(fn).finally(() => {
+    console.error = original;
+  });
 };
+
+const results = [];
+const check = (name, fn) =>
+  Promise.resolve()
+    .then(fn)
+    .then(
+      () => results.push({ name, ok: true }),
+      (error) => results.push({ name, ok: false, message: error.message }),
+    );
 
 await check("1. route は節の形だけを kind=meet にする", async () => {
   assert.deepEqual(pageHeadApiRoute("/venue/12/meet/2026-12-15"), { kind: "meet", apiPath: "/api/page-head/v1/meet/12-2026-12-15" });
@@ -156,7 +156,7 @@ await check("5. 読みの失敗は 503、形の外は 404、405、ハンドラ�
     sourceOf([{ ...ROW, total_days: 9 }]),
   ];
   for (const getSeries of failing) {
-    const res = await quietly(() => call(getSeries));
+    const res = await silenced(() => call(getSeries));
     assert.equal(res.status, 503);
     assert.equal(res.headers["Cache-Control"], "no-store");
     assert.equal(res.headers["Retry-After"], "300");
@@ -173,8 +173,13 @@ await check("5. 読みの失敗は 503、形の外は 404、405、ハンドラ�
   assert.deepEqual([out.statusCode, out.body], [200, undefined]);
 });
 
-if (failures > 0) {
-  console.error(`\n${failures} 件の失敗`);
+for (const r of results) {
+  if (r.ok) console.log(`ok   ${r.name}`);
+  else console.error(`FAIL ${r.name}\n     ${r.message}`);
+}
+const failed = results.filter((r) => !r.ok).length;
+if (failed > 0) {
+  console.error(`\n${failed} 件の失敗`);
   process.exit(1);
 }
 console.log("\nverify-page-head-meet: すべて通った");
