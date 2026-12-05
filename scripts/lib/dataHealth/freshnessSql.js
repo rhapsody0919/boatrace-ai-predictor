@@ -64,6 +64,15 @@ export const NIGHTLY_FRESHNESS_ITEMS = Object.freeze([
     lagDays: 3,
     observed: "(select max(date) from growth_gsc_daily)",
   },
+  // GA4 の日別（growth-ga4-daily.yml、JST 10 時台に GA4 の 7daysAgo〜yesterday を取り直す）。06:35 JST の評価（p_to = 前日）で
+  // 平常の max(date) は p_to − 1（前日の取り込みが取った昨日）。lagDays=2 で余裕は1日（目安・根拠なし、GSC と同じ幅）
+  {
+    key: "growth_ga4_daily",
+    table: "growth_ga4_daily",
+    kind: "date_lag",
+    lagDays: 2,
+    observed: "(select max(date) from growth_ga4_daily where series = 'site')",
+  },
   // calculate-accuracy の5本のうち、画面が読むキャッシュ（models は画面の代わりの経路だけが読むので見ない）
   ...[
     ["accuracy_summary", "accuracy_cache"],

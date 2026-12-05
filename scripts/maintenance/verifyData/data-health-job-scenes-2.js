@@ -107,6 +107,31 @@ async function scene1() {
       String(gscOk.observed).startsWith("2026-09-15"),
     show([gscOk, gscStale]),
   );
+  check(
+    "鮮度の関数（夜）: GA4 の日別は行が無ければ未達で observed=null",
+    okOf(night, "growth_ga4_daily") === false && night.growth_ga4_daily.observed === null,
+    show(night.growth_ga4_daily),
+  );
+  // 境界: p_to=09-18、lagDays=2 なので 09-16 は ok、09-15 は未達。site 以外の系列だけが新しくても未達
+  const ga4At = async (rows) => {
+    await db.exec(`BEGIN; INSERT INTO growth_ga4_daily (date, series, channel) VALUES ${rows};`);
+    const n = await call("data_health_nightly_freshness", "2026-09-18");
+    await db.exec("ROLLBACK;");
+    return n.growth_ga4_daily;
+  };
+  const ga4Ok = await ga4At("('2026-09-16', 'site', '(all)')");
+  const ga4Stale = await ga4At("('2026-09-15', 'site', '(all)')");
+  const ga4OnlyChannel = await ga4At("('2026-09-15', 'site', '(all)'), ('2026-09-17', 'channel', 'Organic Search')");
+  check(
+    "鮮度の関数（夜）: GA4 の日別は site の行が評価の終端の2日前まで進んだら ok（09-16 は ok・09-15 は未達）、observed は実際の最終日",
+    ga4Ok.ok === true && ga4Stale.ok === false && String(ga4Ok.observed).startsWith("2026-09-16"),
+    show([ga4Ok, ga4Stale]),
+  );
+  check(
+    "鮮度の関数（夜）: GA4 の日別は site 以外の系列だけが新しくても未達（series = 'site' の絞り）",
+    ga4OnlyChannel.ok === false && String(ga4OnlyChannel.observed).startsWith("2026-09-15"),
+    show(ga4OnlyChannel),
+  );
   return { morning, morningNoRace };
 }
 
