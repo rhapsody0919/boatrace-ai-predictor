@@ -226,11 +226,11 @@
     "wind": {
       "title": "風向與風力會改變1道的第1名率嗎？",
       "binSubs": {
-        "head_strong": "4m以上・{{n}}場",
-        "head": "2〜3m・{{n}}場",
-        "calm_cross": "側風（不論強弱）或1m以下・{{n}}場",
-        "tail": "2〜3m・{{n}}場",
-        "tail_strong": "4m以上・{{n}}場"
+        "head_strong": "4m以上、{{n}}場",
+        "head": "2〜3m、{{n}}場",
+        "calm_cross": "側風（不論強弱）或1m以下、{{n}}場",
+        "tail": "2〜3m、{{n}}場",
+        "tail_strong": "4m以上、{{n}}場"
       },
       "scale": "縱線為{{venue}}平均 {{rate}}%（{{n}}場）。長條為各風況的差，向左表示下降",
       "diffPt": "{{diff}}pt",
