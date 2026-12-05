@@ -1,6 +1,5 @@
 // 会場ページの波の表の元（public/data/weather-in-escape.json の waveVenues・wavePooled）が、風の表と同じ会場の平均を物差しにし、0〜9cm の3区分だけを持ち、buildDisplay が分析の全レースの波から写すことを守る
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import {
   buildDisplay,
   tailwindAngle,
@@ -11,7 +10,7 @@ import {
   WIND_BINS,
 } from "../analysis/analyze-weather-in-escape.js";
 
-const data = JSON.parse(fs.readFileSync(new URL("../../public/data/weather-in-escape.json", import.meta.url), "utf8"));
+import data from "../../public/data/weather-in-escape.json" with { type: "json" };
 
 // 1. 24会場すべてで、波の表の会場の平均（n・率）は風の表の会場の平均と同じ（波高・風の欠けが0件なので同じ母数）
 assert.equal(Object.keys(data.waveVenues).length, 24);
