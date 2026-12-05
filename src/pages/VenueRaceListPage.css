@@ -164,3 +164,181 @@
   font-size: var(--font-size-sm);
   line-height: 1.7;
 }
+
+/* PC の配置（pc-zero 3/5、2026-12-05 オーナー承認の見本）。1440px 以上は 左 248px（この日の12R の面）＋本文（1088〜1200px）、
+   中身の幅は min(画面−80px, 1472px)（レース詳細と同じ）。本文の上限 1200px は保つ。1439px 以下は今の1本の列のまま */
+@media (min-width: 1440px) {
+  .venue-race-list-page:has(.venue-pc),
+  html body.venue-pc-header .header-content {
+    max-width: min(calc(100vw - 80px), 1472px);
+  }
+
+  .venue-race-list-page:has(.venue-pc) {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .venue-pc {
+    display: grid;
+    grid-template-columns: 248px minmax(1088px, 1200px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .venue-pc__main {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  /* 左の面は aside ごと貼り付ける（中の要素の sticky は、親が中身と同じ高さで効かない） */
+  .venue-pc__rail {
+    grid-column: 1;
+    position: sticky;
+    top: 64px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+  }
+
+  /* 見出しの 1R〜12R は左の面と同じ行き先なので出さない */
+  .venue-race-list-container:has(.venue-pc) .venue-meet-heading__races {
+    display: none;
+  }
+
+  /* 今節のモーター: 表は中身の幅、推移の図は残りに横に並べる */
+  .venue-pc .vmm-card > .vmm-pair {
+    display: grid;
+    grid-template-columns: fit-content(760px) minmax(320px, 1fr);
+    gap: 24px;
+    align-items: start;
+    max-width: none;
+  }
+
+  .venue-pc .vmm-pair > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+.vpc-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vpc-rail__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.vpc-rail__title small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.vpc-rail__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.vpc-rail__list li + li {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.vpc-rail__row {
+  display: grid;
+  grid-template-columns: 3em 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.vpc-rail__row:hover {
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.vpc-rail__no,
+.vpc-rail__state {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.vpc-rail__stage {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.vpc-rail__state small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.vpc-rail__row.is-done {
+  color: var(--text-secondary);
+}
+
+.vpc-rail__row.is-done .vpc-rail__no,
+.vpc-rail__row.is-done .vpc-rail__state {
+  font-weight: 400;
+}
+
+.vpc-rail__row.is-next {
+  box-shadow: inset 3px 0 0 var(--brand-accent-primary);
+}
+
+/* 会場の要約は左の面では1コース1着率の1文だけ（決まり手の長文と節へのリンクは本文のコース別の節に任せる。審査 P2） */
+.vpc-rail__summary {
+  padding: 10px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.vpc-rail__summary .venue-summary-lines,
+.vpc-rail__summary p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.vpc-rail__summary .venue-summary-lines__techniques,
+.vpc-rail__summary .venue-race-list__course-link {
+  display: none;
+}
+
+/* 面が溢れても見えるよう下端に貼り付ける */
+.vpc-rail__feedback {
+  position: sticky;
+  bottom: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--brand-accent-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: 0 -6px 8px var(--surface-page);
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}

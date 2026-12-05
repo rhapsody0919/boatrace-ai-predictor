@@ -833,6 +833,13 @@
     "wave": "Waves",
     "noWeather": "No weather data yet"
   },
+  "venuePcRail": {
+    "titleToday": "Today's 12 races",
+    "titleDate": "12 races on this day",
+    "note": "Right: deadline; finished races show 1-2-3",
+    "cancelled": "Cancelled",
+    "next": "Next {{time}}"
+  },
   "frontTaking": {
     "badge": "Front-taker",
     "badgeAria": "Front-taker (racer who often takes an inner course than their lane)",

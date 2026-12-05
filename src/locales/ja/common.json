@@ -2819,6 +2819,13 @@
     "wave": "波",
     "noWeather": "気象は未取得"
   },
+  "venuePcRail": {
+    "titleToday": "本日の12R",
+    "titleDate": "この日の12R",
+    "note": "右は締切の時刻、終わった回は 1-2-3",
+    "cancelled": "中止",
+    "next": "次 {{time}}"
+  },
   "frontTaking": {
     "badge": "イン屋",
     "badgeAria": "イン屋（前付けの割合が高い選手）",
