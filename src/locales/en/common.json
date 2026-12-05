@@ -813,7 +813,11 @@
   },
   "raceSummary": {
     "title": "Six entrants",
-    "helpLabel": "Front-taker tag"
+    "helpLabel": "Front-taker tag",
+    "pcLegend": "Win = national win rate, Motor = motor top-2 rate",
+    "pcWinRate": "Win",
+    "pcMotor": "Motor",
+    "pcFeedback": "Send feedback"
   },
   "frontTaking": {
     "badge": "Front-taker",
@@ -4372,7 +4376,8 @@
     "periodLinesWinRateGrade": "The classes in the table under the lines are those earned by each period's results (they can take effect at a different time from the class on the race card). A circle marks a change from the previous period; — means no record. Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent).",
     "periodLinesSt": "Oldest on the left. Labels show the period the stats were taken from. Faster avg ST is higher. No dot means no record (0 starts or absent).",
     "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent).",
-    "venueTide": "The period differs from the winning-technique and course tables (last year), so even the all-races values differ. Rising and falling tide are the direction of the predicted tide at the deadline time. Races within 30 min of high/low tide are excluded from those rows but included in all races. The Makuri share is the share of races whose winning technique was Makuri; it does not distinguish which boat made it. Tide times are predictions (astronomical tide, which differs from measured tide) from the JMA tide table ({{station}}) and can differ at the venue's own water surface (how much has not been checked). Added value as a prediction input is unconfirmed. The number of rising-tide and falling-tide races differs by venue (it mainly depends on which tide direction overlaps more with the venue's deadline times)."
+    "venueTide": "The period differs from the winning-technique and course tables (last year), so even the all-races values differ. Rising and falling tide are the direction of the predicted tide at the deadline time. Races within 30 min of high/low tide are excluded from those rows but included in all races. The Makuri share is the share of races whose winning technique was Makuri; it does not distinguish which boat made it. Tide times are predictions (astronomical tide, which differs from measured tide) from the JMA tide table ({{station}}) and can differ at the venue's own water surface (how much has not been checked). Added value as a prediction input is unconfirmed. The number of rising-tide and falling-tide races differs by venue (it mainly depends on which tide direction overlaps more with the venue's deadline times).",
+    "pcRailNumbers": "Both are the official race card values. The national win rate covers the six months up to the race card month; the motor top-2 rate covers races since the motor was put into use. Other periods are in each tab"
   },
   "termMeanings": {
     "waku": {

@@ -562,3 +562,153 @@
   color: var(--text-primary);
   white-space: nowrap;
 }
+
+/* PC の配置（pc-zero、2026-12-05 オーナー承認の骨組みと見本）。1440px 以上は 左 248px（出走6艇の面）＋本文（1088〜1200px）、
+   中身の幅は min(画面−80px, 1472px)。本文の上限 1200px は、1行1艇のリスト・推移の図を 1200px で止める決まり（BOA-612）を保つため。
+   1800px 以上の右の面（レースの今）は別の PR で足し、そのとき中身の幅を広げる。左の面は aside ごと貼り付ける（中の要素の sticky は、親が中身と同じ高さで効かない）。
+   1439px 以下は今の1本の列のまま */
+@media (min-width: 1440px) {
+  .race-detail-page-v2 {
+    max-width: min(calc(100vw - 80px), 1472px);
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* ヘッダーの左右も同じ中身の幅にそろえる（印は RaceDetailView が 1440px 以上で付ける。Header.css の
+     body.race-wide-header（最大 1200px）より強くするため html から書く） */
+  html body.race-pc-header .header-content {
+    max-width: min(calc(100vw - 80px), 1472px);
+  }
+
+  .race-pc {
+    display: grid;
+    grid-template-columns: 248px minmax(1088px, 1200px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* 6艇の面を出さないレース（中止・出走表なし）は本文だけの1列。列は名指しし、本文が 248px の列に入らないようにする */
+  .race-pc--no-rail {
+    grid-template-columns: minmax(0, 1200px);
+    justify-content: center;
+  }
+
+  .race-pc__main {
+    grid-column: -2;
+  }
+
+  .race-pc__rail {
+    grid-column: 1;
+    position: sticky;
+    top: 64px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+  }
+
+  /* 外の余白が 40px になり、画面に留まるご意見のボタンが本文の右端の数字を隠す。左の面の一番下に移す */
+  body.pc-rail-page .site-fb-btn {
+    display: none;
+  }
+}
+
+.race-pc__main {
+  min-width: 0;
+}
+
+.race-entrants-pc .race-entrants__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.race-entrants__nums {
+  display: grid;
+  grid-template-columns: 6.5em auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.race-entrants__k {
+  color: var(--text-secondary);
+}
+
+/* 左の面: 1艇1行の枠つきの一覧。名前と級の下に2行目の数字 */
+.race-entrants-pc--rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.race-entrants-pc--rail .race-entrants__head {
+  font-weight: 700;
+}
+
+.race-entrants-pc--rail .race-entrants__head {
+  order: -2;
+  margin: 0;
+}
+
+.race-entrants-pc--rail .race-entrants__legend {
+  order: -1;
+  margin-top: -8px;
+}
+
+.race-entrants-pc--rail .race-entrants-pc__list {
+  display: contents;
+}
+
+.race-entrants-pc--rail .race-entrants {
+  flex-direction: column;
+  margin: 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.race-entrants-pc--rail .race-entrants__item {
+  column-gap: 6px;
+  padding: 2px 10px 6px;
+}
+
+.race-entrants-pc--rail .race-entrants__item + .race-entrants__item {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.race-entrants-pc--rail .race-entrants__nums {
+  flex-basis: 100%;
+  padding-left: 30px;
+}
+
+/* 名前は本文の表と同じ色。下線は hover のときだけ（6本の青い下線がうるさい。審査 P2） */
+.race-entrants-pc .race-entrants__name {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.race-entrants-pc .race-entrants__name:hover {
+  text-decoration: underline;
+}
+
+.race-entrants-pc__feedback {
+  position: sticky;
+  bottom: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--brand-accent-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: 0 -6px 8px var(--surface-page);
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+

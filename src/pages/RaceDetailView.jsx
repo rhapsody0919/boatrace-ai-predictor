@@ -24,6 +24,7 @@ import { RACE_STATUS } from "../utils/raceStatus";
 import { isRaceCancelled } from "../utils/raceCancellation";
 import { formatDateLocalized } from "../utils/formatters";
 import { useRootClass } from "../hooks/useRootClass";
+import { useMinWidth } from "../hooks/useMinWidth";
 
 // ヘッダーの左右を本文の列にそろえる（Header.css の body.race-wide-header）
 const WIDE_HEADER = "race-wide-header";
@@ -172,6 +173,15 @@ function RaceDetailLoaded({
   onNavigate,
   onVenueChange,
 }) {
+  const isPc = useMinWidth(1440);
+  useRootClass("body", "race-pc-header", isPc);
+  const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
+  const main = (
+    <RaceDetailMain
+      {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
+      {...{ venueRaces, venues, isAnalyzing, loading, onNavigate, onVenueChange }}
+    />
+  );
   return (
     <>
       {/* 1R〜12R の帯と出走6艇の1〜2行（BOA-1189 GS01-c、2026-10-31 オーナー決定、11-01 A案で要約を縮めた）。タブの上に置く */}
@@ -183,10 +193,54 @@ function RaceDetailLoaded({
         raceGrade={racePrediction.raceGrade ?? null}
         raceTitle={racePrediction.raceTitle ?? null}
       />
-      {/* 中止のレースは出走6艇を出さない。中止の知らせを最初の画面に残す（ファン評価1周目 指摘1） */}
-      {!prediction?.error && !isRaceCancelled(prediction) && (
-        <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
+      {isPc ? (
+        // PC（1440px 以上）の配置（pc-zero、2026-12-05 オーナー承認）。左に6艇の面（貼り付く）＋本文。
+        // 1439px 以下（スマホを含む）は下の元の並び。1200〜1439px の帯は、イン屋の札と前付けの事実が
+        // 1艇 約160px に入らないので見送った（e2e/race-entrants-inya-facts.spec.js の札と事実の間 8px）
+        <div className={`race-pc${showEntrants ? "" : " race-pc--no-rail"}`}>
+          {showEntrants && (
+            <aside className="race-pc__rail">
+              <RaceEntrantsSummary
+                players={prediction?.allPlayers}
+                raceId={raceId}
+                variant="rail"
+              />
+            </aside>
+          )}
+          <div className="race-pc__main">{main}</div>
+        </div>
+      ) : (
+        <>
+          {/* 中止のレースは出走6艇を出さない。中止の知らせを最初の画面に残す（ファン評価1周目 指摘1） */}
+          {showEntrants && (
+            <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
+          )}
+          {main}
+        </>
       )}
+    </>
+  );
+}
+
+// タブと下の案内（PC とスマホで同じ）
+function RaceDetailMain({
+  t,
+  raceId,
+  parsed,
+  date,
+  isToday,
+  status,
+  prediction,
+  selectedRace,
+  venueRaces,
+  venues,
+  isAnalyzing,
+  loading,
+  onNavigate,
+  onVenueChange,
+}) {
+  return (
+    <>
       <PredictionSection
         prediction={prediction}
         selectedRace={selectedRace}
