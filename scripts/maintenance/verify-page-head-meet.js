@@ -14,8 +14,7 @@
 import assert from "node:assert/strict";
 import { pageHeadApiRoute } from "../../src/pure/pageHead.js";
 import { respondWithPageHead } from "../../api/_lib/pageHeadMiddleware.js";
-import { createMeetHeadHandler, createMeetSource, respondMeetHead } from "../../api/_lib/pageHeadMeet.js";
-import JA from "../../src/locales/ja/common.json" with { type: "json" };
+import { createMeetHeadHandler, createMeetSource } from "../../api/_lib/pageHeadMeet.js";
 
 const ENV = { SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "anon-key-value", SUPABASE_SERVICE_KEY: "service-sentinel" };
 const ROW = {
@@ -35,8 +34,19 @@ const fakeRest = (rows, { status = 200, raw } = {}) => {
   };
 };
 
-const call = (getSeries, { url = "/api/page-head/v1/meet/12-2026-10-01", method = "GET", today = "2026-12-05" } = {}) =>
-  respondMeetHead({ method, url }, { getSeries, today: () => today, getJa: () => JA });
+// 関数のハンドラを通して呼ぶ。訳は関数が同梱の ja の common.json を読む既定のまま（画面と同じ文かを本物の訳で見る）
+async function call(getSeries, { url = "/api/page-head/v1/meet/12-2026-10-01", method = "GET", today = "2026-12-05" } = {}) {
+  const out = { status: 0, headers: {}, body: undefined };
+  await createMeetHeadHandler({ getSeries, today: () => today })(
+    { method, url },
+    {
+      set statusCode(v) { out.status = v; },
+      setHeader(k, v) { out.headers[k] = v; },
+      end(b) { out.body = b; },
+    },
+  );
+  return out;
+}
 const sourceOf = (rows, opts) => createMeetSource({ fetchImpl: fakeRest(rows, opts).fetchImpl, env: ENV });
 
 // 503 の行の console.error を黙らせて呼ぶ
@@ -164,12 +174,8 @@ await check("5. 読みの失敗は 503、形の外は 404、405、ハンドラ�
     assert.equal((await call(sourceOf([ROW]), { url })).status, 404, url);
   }
   assert.equal((await call(sourceOf([ROW]), { method: "POST" })).status, 405);
-  const out = { statusCode: 0, body: "unset" };
-  await createMeetHeadHandler({ getSeries: sourceOf([ROW]), today: () => "2026-12-05", getJa: () => JA })(
-    { method: "HEAD", url: "/api/page-head/v1/meet/12-2026-10-01" },
-    { set statusCode(v) { out.statusCode = v; }, setHeader() {}, end(b) { out.body = b; } },
-  );
-  assert.deepEqual([out.statusCode, out.body], [200, undefined]);
+  const head = await call(sourceOf([ROW]), { method: "HEAD" });
+  assert.deepEqual([head.status, head.body], [200, undefined]);
 });
 
 for (const r of results) {
