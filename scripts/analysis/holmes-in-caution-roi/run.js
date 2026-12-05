@@ -6,7 +6,13 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { roundOf } from "../../../src/utils/inCautionLevel.js";
+import { getRaceStageCategory } from "../../../src/pure/raceStageConfig.js";
+
+/** src/utils/inCautionLevel.js の roundOf と同じ（scripts から src/utils は読めないので、src/pure の分類から作る） */
+const roundOf = (raceStage) => {
+  const key = getRaceStageCategory(raceStage)?.key;
+  return key === "semifinal" ? "junyu" : key === "final" ? "yusho" : "other";
+};
 
 const OUT = "data/analysis/holmes-in-caution-roi/result.json";
 const RACES_OUT = process.env.RACES_OUT ?? `${homedir()}/.config/ryujin/private/ai-prediction/holmes-in-caution-races.json`;
