@@ -100,7 +100,6 @@ const DAY_A = { hourly: HOURLY, highs: [{ minute: 0 }, { minute: 13 * 60 + 12 }]
 assert.deepEqual(todayTide(DAY_A, null, ["13:00", "10:30", "17:00", null, "未定"]), {
   events: [{ kind: "high", clock: "13:12" }],
   windows: [{ phase: "rising", from: "10:30", to: "12:41" }, { phase: "falling", from: "13:43", to: "17:00" }],
-  risingWindows: [{ from: "10:30", to: "12:41" }],
 }, "締切の外の満潮（0:00）・干潮（5:18・20:15）は出さない。満潮の31分前までが上げ潮");
 
 assert.deepEqual(todayTide(DAY_A, null, ["05:00", "20:30"]).events, [
@@ -118,17 +117,15 @@ assert.deepEqual(todayTide(DAY_B, null, ["09:00:00", "18:00:00", "12:00:00"]), {
     { phase: "falling", from: "12:31", to: "14:29" },
     { phase: "rising", from: "15:31", to: "18:00" },
   ],
-  risingWindows: [{ from: "09:00", to: "11:29" }, { from: "15:31", to: "18:00" }],
 }, "上げ潮が2つ。最後の締切で閉じる");
 assert.deepEqual(todayTide(DAY_B, null, ["12:00", "15:00"]), {
   events: [{ kind: "high", clock: "12:00" }, { kind: "low", clock: "15:00" }],
   windows: [{ phase: "falling", from: "12:31", to: "14:29" }],
-  risingWindows: [],
-}, "両端の時刻の満潮・干潮も入る。上げ潮が無ければ空");
+}, "両端の時刻の満潮・干潮も入る。上げ潮が無ければ下げ潮だけ");
 assert.equal(todayTide(null, null, ["10:00"]), null, "潮位の行が無い");
 assert.equal(todayTide(DAY_A, null, []), null, "締切が無い");
 assert.equal(todayTide(DAY_A, null, ["未定"]), null);
 assert.equal(todayTide(DAY_A, null, undefined), null);
-assert.deepEqual(todayTide(DAY_A, null, new Map([[1, "10:30"], [2, "10:31"]]).values()).risingWindows, [{ from: "10:30", to: "10:31" }], "Map の値も読む");
+assert.deepEqual(todayTide(DAY_A, null, new Map([[1, "10:30"], [2, "10:31"]]).values()).windows, [{ phase: "rising", from: "10:30", to: "10:31" }], "Map の値も読む");
 
 console.log("verify-tide-venue-view: ok");
