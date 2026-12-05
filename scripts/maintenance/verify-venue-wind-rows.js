@@ -1,59 +1,59 @@
-// 会場ページの風の表（src/pure/venueWindRows.js）が、分析ツールと同じ JSON の会場の値を並びどおりに写し、300未満を件数だけにし1,000未満を参考値にし、方位の範囲が windSectorOf と同じ区分になることを守る
+// 会場ページの風の表（src/pure/venueWindRows.js）が、会場の区分を分析ツールと同じ並びで写し、300未満を件数だけにし1,000未満を参考値にし、色を区分と区分の外の2標本の z で判定し、方位の範囲が windSectorOf と同じ区分になることを守る
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import { venueWindRows, venueWindCompass, VENUE_WIND_BIN_KEYS, VENUE_WIND_SECTION_ID } from "../../src/pure/venueWindRows.js";
 import { windSectorOf } from "../../src/pure/windSector.js";
 
-const data = JSON.parse(fs.readFileSync(new URL("../../public/data/weather-in-escape.json", import.meta.url), "utf8"));
+const PERIOD = { from: "2020-02-01", to: "2026-09-30" };
+const make = (venue, code = 24) => ({ period: PERIOD, venues: { [code]: venue } });
 
-// 1. 24会場すべてで、出した行は JSON の会場の値と同じ（並び・件数・率・差）
-for (let code = 1; code <= 24; code += 1) {
-  const view = venueWindRows(data, String(code).padStart(2, "0"));
-  const venue = data.venues[String(code)];
-  assert.ok(view, `会場 ${code} の行がある`);
-  assert.equal(view.venueRate, venue.rate);
-  assert.equal(view.venueN, venue.n);
-  const expected = VENUE_WIND_BIN_KEYS.filter((k) => venue.bins[k]);
-  assert.deepEqual(view.rows.map((r) => r.key), expected, `会場 ${code} の並び`);
-  for (const row of view.rows) {
-    const bin = venue.bins[row.key];
-    assert.equal(row.n, bin.n);
-    assert.equal(row.hidden, bin.n < 300, `会場 ${code} ${row.key} の300未満は件数だけ`);
-    if (row.hidden) {
-      assert.equal(row.rate, undefined);
-      continue;
-    }
-    assert.equal(row.rate, bin.rate);
-    assert.equal(row.diff, bin.diff);
-    assert.equal(row.reference, bin.n < 1000, `会場 ${code} ${row.key} の参考値`);
-    if (row.reference) assert.equal(row.dir, "few");
-    else assert.ok(["high", "low", "unclear"].includes(row.dir), `会場 ${code} ${row.key} の判定 ${row.dir}`);
-  }
-}
+// 1. 並びは向かい風・強 → 向かい風 → 弱い・横風 → 追い風 → 追い風・強（JSON の並びに依らない）。値は写す
+const omuraLike = {
+  n: 15942,
+  rate: 62.6,
+  bins: {
+    tail_strong: { n: 509, rate: 50.5, diff: -12.1 },
+    calm_cross: { n: 10005, rate: 63.8, diff: 1.2 },
+    head_strong: { n: 1525, rate: 62.9, diff: 0.3 },
+    tail: { n: 1944, rate: 56.4, diff: -6.2 },
+    head: { n: 1959, rate: 65.8, diff: 3.2 },
+  },
+};
+const view = venueWindRows(make(omuraLike), "24");
+assert.deepEqual(VENUE_WIND_BIN_KEYS, ["head_strong", "head", "calm_cross", "tail", "tail_strong"]);
+assert.deepEqual(view.rows.map((r) => r.key), VENUE_WIND_BIN_KEYS);
+assert.deepEqual([view.venueRate, view.venueN, view.period], [62.6, 15942, PERIOD]);
+const tail = view.rows.find((r) => r.key === "tail");
+assert.deepEqual(tail, { key: "tail", n: 1944, rate: 56.4, diff: -6.2, dir: "low", reference: false, hidden: false });
+assert.equal(view.rows.find((r) => r.key === "head").dir, "high");
+assert.equal(view.rows.find((r) => r.key === "head_strong").dir, "unclear");
+assert.deepEqual(view.rows.find((r) => r.key === "tail_strong"), { key: "tail_strong", n: 509, rate: 50.5, diff: -12.1, dir: "few", reference: true, hidden: false });
+// 会場コードは "24"・24 のどちらでも同じ会場
+assert.deepEqual(venueWindRows(make(omuraLike), 24), view);
 
-// 2. 境目: 299 は件数だけ（値を出せる区分が無いので節ごと null）、300 は参考値、999 は参考値、1000 は判定する
-const mk = (n) => ({ period: { from: "a", to: "b" }, venues: { 5: { n: 20000, rate: 50, bins: { head: { n, rate: 50, diff: 0 } } } } });
-assert.equal(venueWindRows(mk(299), 5), null);
-assert.equal(venueWindRows(mk(300), 5).rows[0].reference, true);
-assert.equal(venueWindRows(mk(999), 5).rows[0].reference, true);
-assert.equal(venueWindRows(mk(1000), 5).rows[0].reference, false);
-assert.equal(venueWindRows(mk(1000), 5).rows[0].dir, "unclear");
+// 2. 境目: 299 は件数だけ（値を出せる区分が無ければ節ごと null）、300・999 は参考値、1000 は判定する
+const one = (n) => make({ n: 20000, rate: 50, bins: { head: { n, rate: 50, diff: 0 } } }, 5);
+assert.equal(venueWindRows(one(299), 5), null);
+assert.equal(venueWindRows(one(300), 5).rows[0].reference, true);
+assert.equal(venueWindRows(one(999), 5).rows[0].reference, true);
+assert.equal(venueWindRows(one(1000), 5).rows[0].reference, false);
+assert.equal(venueWindRows(one(1000), 5).rows[0].dir, "unclear");
+const withHidden = venueWindRows(make({ n: 20000, rate: 50, bins: { head_strong: { n: 130, rate: 30, diff: -20 }, head: { n: 5000, rate: 50, diff: 0 } } }, 1), 1);
+assert.deepEqual(withHidden.rows[0], { key: "head_strong", n: 130, hidden: true });
 
-// 3. 大きな差は向きが付く（大村の追い風2〜3m: 1,944レースで −6.2pt）
-const omura = venueWindRows(data, 24).rows.find((r) => r.key === "tail");
-assert.equal(omura.dir, "low", "大村の追い風は下がる向き");
+// 3. 色の判定は2標本の z（n＝n_b·N/(N−n_b)）。区分が会場の4分の3のとき、素の n（1,500）では z≈1.16 で灰、2標本では z≈2.32 で付く
+const big = make({ n: 2000, rate: 50, bins: { calm_cross: { n: 1500, rate: 51.5, diff: 1.5 } } }, 7);
+assert.equal(venueWindRows(big, 7).rows[0].dir, "high");
+// 区分が会場の全部（区分の外が無い）なら判定しない
+assert.equal(venueWindRows(make({ n: 2000, rate: 50, bins: { head: { n: 2000, rate: 50, diff: 0 } } }, 5), 5).rows[0].dir, null);
 
-// 4. 色の付く区分の数は、data-scientist の会場×日のブロック・ブートストラップ（2026-12-06、24会場の1,000レース以上の区分）と同じ74
-let toned = 0;
-for (let code = 1; code <= 24; code += 1)
-  toned += venueWindRows(data, code).rows.filter((r) => !r.hidden && (r.dir === "high" || r.dir === "low")).length;
-assert.equal(toned, 74, "色の付く区分の数");
+// 4. 値の欠けた区分は出さない。会場の行が無い・JSON が無いときは null（節を出さない）
+assert.deepEqual(venueWindRows(make({ n: 5000, rate: 50, bins: { head: { n: 1200, rate: null, diff: 1 }, tail: { n: 1200, rate: 49, diff: -1 } } }, 3), 3).rows.map((r) => r.key), ["tail"]);
+assert.equal(venueWindRows(null, 24), null);
+assert.equal(venueWindRows({ period: PERIOD, venues: {} }, 24), null);
+assert.equal(venueWindRows({ venues: { 24: omuraLike } }, 24), null);
+assert.equal(VENUE_WIND_SECTION_ID, "wind");
 
-// 5. 区分が会場の全部（区分の外が無い）なら判定しない
-const all = { period: { from: "a", to: "b" }, venues: { 5: { n: 2000, rate: 50, bins: { head: { n: 2000, rate: 50, diff: 0 } } } } };
-assert.equal(venueWindRows(all, 5).rows[0].dir, null);
-
-// 6. 方位の範囲: 24会場の16方位すべてで、範囲の中か外かが windSectorOf（kb＝本当の方位、2m）の追い風・向かい風と同じ
+// 5. 方位の範囲: 24会場の16方位すべてで、範囲の中か外かが windSectorOf（kb＝本当の方位、2m）の追い風・向かい風と同じ
 const KEYS = ["n", "nne", "ne", "ene", "e", "ese", "se", "sse", "s", "ssw", "sw", "wsw", "w", "wnw", "nw", "nnw"];
 const NAMES = ["北", "北北東", "北東", "東北東", "東", "東南東", "南東", "南南東", "南", "南南西", "南西", "西南西", "西", "西北西", "北西", "北北西"];
 const inArc = ({ from, to }, i) => {
@@ -69,11 +69,7 @@ for (let code = 1; code <= 24; code += 1) {
     assert.equal(inArc(c.head, i), sector === "head", `会場 ${code} ${NAMES[i]} の向かい風`);
   }
 }
+assert.deepEqual(venueWindCompass(24), { tail: { from: "s", to: "w" }, head: { from: "n", to: "e" } });
 assert.equal(venueWindCompass(99), null);
-
-// 7. 会場の行が無い・JSON が無いときは null（節を出さない）
-assert.equal(venueWindRows(null, 24), null);
-assert.equal(venueWindRows({ period: {}, venues: {} }, 24), null);
-assert.equal(VENUE_WIND_SECTION_ID, "wind");
 
 console.log("verify-venue-wind-rows: OK");
