@@ -31,8 +31,9 @@ test.describe("レース詳細の広い画面（BOA-612）", () => {
         .first()
         .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
-    // ページは 出走6艇の面 248 ＋ 間 24 ＋ 本文 1200 = 1472（pc-zero、2026-12-05 オーナー承認。BOA-881 の 1200＋余白24 から）
-    expect(await width(".race-detail-page-v2")).toBe(1472);
+    // ページは 出走6艇の面 248 ＋ 間 24 ＋ 本文 1200 ＋ 間 24 ＋ レースの今の面 320 = 1816
+    // （pc-zero 2/5、2026-12-05 オーナー承認。1/5 の 1472 に 1800px 以上の右の面を足した。本文は 1200 のまま）
+    expect(await width(".race-detail-page-v2")).toBe(1816);
     // 6艇の列を持つ表は、本文の列（1200）の中のカードの内側いっぱい（1920px で 1166px）
     expect(await width(".drt-table")).toBeGreaterThanOrEqual(1150);
     // 1行に1艇のバーは 1200px で止める（名前と数値が離れすぎない。ファン評価1周目）

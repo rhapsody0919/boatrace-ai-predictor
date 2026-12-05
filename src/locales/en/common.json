@@ -819,6 +819,20 @@
     "pcMotor": "Motor",
     "pcFeedback": "Send feedback"
   },
+  "raceNow": {
+    "title": "Race now",
+    "resultTitle": "Race result",
+    "order": "Finish",
+    "trifecta": "Trifecta",
+    "popularity": "(No. {{n}} favorite)",
+    "refund": "Refunded",
+    "refundNone": "None",
+    "deadline": "Deadline",
+    "weather": "Weather",
+    "wind": "Wind",
+    "wave": "Waves",
+    "noWeather": "No weather data yet"
+  },
   "frontTaking": {
     "badge": "Front-taker",
     "badgeAria": "Front-taker (racer who often takes an inner course than their lane)",

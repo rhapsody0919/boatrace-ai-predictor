@@ -29,15 +29,22 @@ const column = (vw) => {
 
 // pc-zero（2026-12-05 オーナー承認の骨組みと見本、BOA-881 の列を置き換え）: 1440px 以上のレース詳細は、
 // ページの列 min(画面幅 − 80, 1472) を画面の中央に置き、その左 248px＋間 24px が出走6艇の面、残り（1088〜1200）が本文の列。
-// ヘッダー・パンくずはページの列、タブ・本文・下の案内は本文の列にそろう。1439px 以下は上の column のまま
+// ヘッダー・パンくずはページの列、タブ・本文・下の案内は本文の列にそろう。1439px 以下は上の column のまま。
+// 1800px 以上（pc-zero 2/5）は右に「レースの今」の面 320px＋間 24px が付き、ページの列は min(画面幅 − 80, 1816)。
+// 本文の列は同じく 1088〜1200（1920px で 1200）
 const racePage = (vw) => {
   if (vw < 1440) return column(vw);
-  const width = Math.min(vw - 80, 1472);
+  const width = Math.min(vw - 80, vw >= 1800 ? 1816 : 1472);
   const left = (vw - width) / 2;
   return { left, right: left + width };
 };
 const raceBody = (vw) =>
-  vw < 1440 ? column(vw) : { left: racePage(vw).left + 248 + 24, right: racePage(vw).right };
+  vw < 1440
+    ? column(vw)
+    : {
+        left: racePage(vw).left + 248 + 24,
+        right: racePage(vw).right - (vw >= 1800 ? 320 + 24 : 0),
+      };
 
 const rectOf = (page, selector) =>
   page.evaluate((sel) => {

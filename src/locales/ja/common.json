@@ -2805,6 +2805,20 @@
     "pcMotor": "機",
     "pcFeedback": "ご意見・不具合を送る"
   },
+  "raceNow": {
+    "title": "レースの今",
+    "resultTitle": "レースの結果",
+    "order": "着順",
+    "trifecta": "3連単",
+    "popularity": "（{{n}}番人気）",
+    "refund": "返還",
+    "refundNone": "なし",
+    "deadline": "締切",
+    "weather": "天候",
+    "wind": "風",
+    "wave": "波",
+    "noWeather": "気象は未取得"
+  },
   "frontTaking": {
     "badge": "イン屋",
     "badgeAria": "イン屋（前付けの割合が高い選手）",

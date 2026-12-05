@@ -594,7 +594,11 @@
   }
 
   .race-pc__main {
-    grid-column: -2;
+    grid-column: 2;
+  }
+
+  .race-pc--no-rail .race-pc__main {
+    grid-column: 1;
   }
 
   .race-pc__rail {
@@ -712,3 +716,90 @@
   cursor: pointer;
 }
 
+
+/* pc-zero 2/5: 1800px 以上はレースだけ右に「レースの今」の面 320px。列は 248＋24＋本文（1088〜1200）＋24＋320、
+   中身の幅は min(画面−80px, 1816px)。本文の上限 1200px（BOA-612）は保つ。右の面も aside ごと貼り付ける */
+@media (min-width: 1800px) {
+  .race-detail-page-v2,
+  html body.race-pc-header .header-content {
+    max-width: min(calc(100vw - 80px), 1816px);
+  }
+
+  .race-pc--side {
+    grid-template-columns: 248px minmax(1088px, 1200px) 320px;
+  }
+
+  .race-pc__side {
+    grid-column: 3;
+    position: sticky;
+    top: 64px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+  }
+}
+
+.rpn {
+  padding: 12px 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.rpn__title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rpn__parts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rpn__dl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.rpn__dl > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rpn__dl dt {
+  min-width: 3em;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.rpn__dl dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rpn__dl dd small {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.rpn__order,
+.rpn__order-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rpn__muted {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
