@@ -4868,6 +4868,20 @@
       "venuePage": "賽場頁面"
     }
   },
+  "returnCard": {
+    "label": "本梯次後續",
+    "lead": "{{venue}}本梯次",
+    "until": "至{{date}}優勝戰，還有{{days}}天",
+    "untilTomorrow": "明天{{date}}為優勝戰",
+    "date": "{{month}}/{{day}}（{{weekday}}）",
+    "note": "按下☆後，首頁會顯示{{venue}}的下一場比賽與截止時間（儲存於此裝置）",
+    "add": "將{{venue}}加入收藏",
+    "done": "已加入收藏。",
+    "doneRest": "首頁的「收藏的賽場」會顯示下一場比賽與截止時間。",
+    "toTop": "前往首頁 →",
+    "meetLink": "本梯次成績（本梯次分頁）→",
+    "close": "關閉此提示"
+  },
   "myBoard": {
     "pageTitle": "我的看板 | 龍神雷達",
     "title": "專屬於你的儀表板",

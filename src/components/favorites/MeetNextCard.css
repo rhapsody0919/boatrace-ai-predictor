@@ -1,0 +1,114 @@
+/* 今節の続き（docs/design/return-reason/mock/approved-375.jpg・approved-1440.jpg）。色は意味トークンだけ */
+.meet-next-card {
+  position: relative;
+  margin: var(--spacing-3) 0;
+  padding: var(--spacing-3) 48px var(--spacing-3) var(--spacing-3-5);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.meet-next-card__lead {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+
+.meet-next-card__lead em {
+  font-style: normal;
+  color: var(--brand-accent-primary);
+}
+
+.meet-next-card__note {
+  margin: 2px 0 var(--spacing-2-5);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.meet-next-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1) var(--spacing-3);
+}
+
+.meet-next-card__star {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1-5);
+  min-height: 44px;
+  padding: 0 var(--spacing-3-5);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-full);
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.meet-next-card__icon {
+  font-size: var(--font-size-xl);
+  color: var(--text-secondary);
+}
+
+.meet-next-card__star[aria-pressed="true"] .meet-next-card__icon {
+  color: var(--brand-accent-primary);
+}
+
+.meet-next-card__link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-info-text);
+  font: inherit;
+  font-size: var(--font-size-base);
+  cursor: pointer;
+}
+
+.meet-next-card__done {
+  margin: var(--spacing-2) 0 0;
+  font-size: var(--font-size-sm);
+}
+
+.meet-next-card__done b {
+  color: var(--brand-accent-primary);
+}
+
+.meet-next-card__done a {
+  color: var(--color-info-text);
+  text-decoration: none;
+}
+
+.meet-next-card__error {
+  margin: var(--spacing-2) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-error-text);
+}
+
+.meet-next-card__close {
+  position: absolute;
+  top: var(--spacing-1);
+  right: var(--spacing-1);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xl);
+  cursor: pointer;
+}
+
+.meet-next-card :focus-visible {
+  outline: 2px solid var(--brand-accent-primary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .meet-next-card {
+    max-width: 760px;
+  }
+}
