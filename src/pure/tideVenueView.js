@@ -74,7 +74,7 @@ function phaseWindows(day, nextDay, from, to, phase) {
 /**
  * 今日の潮: 締切の最初から最後までに入る満潮・干潮と、締切が上げ潮・下げ潮になる時間帯（満潮・干潮の前後30分は除く）。
  * windows は上げ潮と下げ潮を時刻の順に並べた物（上げ潮だけを出すと狙い目の推奨に読めるので両方、取りまとめ 12/4）。
- * risingWindows は前の形（画面が windows に移ったら消す）。潮位の行か締切が無ければ null
+ * 潮位の行か締切が無ければ null
  * @param {{ hourly: number[], highs: {minute: number}[], lows: {minute: number}[] }|null} day
  * @param {{ hourly: number[] }|null} nextDay
  * @param {Iterable<string|null|undefined>} startClocks その日の締切の時刻
@@ -89,7 +89,6 @@ export function todayTide(day, nextDay, startClocks) {
     .sort((a, b) => a.minute - b.minute)
     .map((e) => ({ kind: e.kind, clock: clock(e.minute) }));
   const span = (phase) => phaseWindows(day, nextDay, from, to, phase).map(([a, b]) => ({ phase, start: a, from: clock(a), to: clock(b) }));
-  const rising = span("rising");
-  const windows = [...rising, ...span("falling")].sort((a, b) => a.start - b.start).map(({ phase, from: f, to: t }) => ({ phase, from: f, to: t }));
-  return { events, windows, risingWindows: rising.map(({ from: f, to: t }) => ({ from: f, to: t })) };
+  const windows = [...span("rising"), ...span("falling")].sort((a, b) => a.start - b.start).map(({ phase, from: f, to: t }) => ({ phase, from: f, to: t }));
+  return { events, windows };
 }
