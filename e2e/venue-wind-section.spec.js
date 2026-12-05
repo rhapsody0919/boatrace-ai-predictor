@@ -44,6 +44,9 @@ test("大村: 5区分を JSON の値で並べ、1,000レース未満は参考値
   const v = STATS.venues["24"];
   await expect(section).toContainText(`大村の平均 ${v.rate.toFixed(1)}%`);
   const rows = section.getByTestId("venue-wind-row");
+  await expect(section.getByTestId("venue-wind-period")).toContainText(`期間 ${STATS.period.from}〜${STATS.period.to}`);
+  // 直前情報の風向との対応（大村の追い風は南〜西、向かい風は北〜東。src/pure/windSector.js の会場の向き）
+  await expect(section.getByTestId("venue-wind-compass")).toContainText("大村の追い風は南〜西、向かい風は北〜東");
   const keys = ["head_strong", "head", "calm_cross", "tail", "tail_strong"].filter((k) => v.bins[k].n >= 300);
   await expect(rows).toHaveCount(keys.length);
   for (let i = 0; i < keys.length; i += 1) {
@@ -54,6 +57,18 @@ test("大村: 5区分を JSON の値で並べ、1,000レース未満は参考値
     await expect(rows.nth(i).locator(".compare-bar--few")).toHaveCount(b.n < 1000 ? 1 : 0);
   }
   await expect(section).toContainText("今日の結果を保証するものではありません");
+});
+
+test("桐生: 300レース未満の区分（向かい風・強）は値を出さず件数だけの行", async ({ page }) => {
+  await open(page, 1);
+  const section = page.locator("#wind");
+  await expect(section).toBeVisible({ timeout: 20000 });
+  const b = STATS.venues["1"].bins.head_strong;
+  expect(b.n).toBeLessThan(300);
+  const row = section.locator('[data-bin="head_strong"]');
+  await expect(row).toContainText(`${b.n.toLocaleString("en-US")}レース`);
+  await expect(row).toContainText("件数が少ないため表示しません");
+  await expect(row.locator(".compare-bar")).toHaveCount(0);
 });
 
 test("/venue/24#wind で着くと風の節が画面に入る", async ({ page }) => {

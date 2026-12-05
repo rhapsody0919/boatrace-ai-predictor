@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton";
 import CompareBar from "../dataDisplay/CompareBar";
-import { venueWindRows, VENUE_WIND_SECTION_ID } from "../../pure/venueWindRows";
+import { venueWindRows, venueWindCompass, VENUE_WIND_SECTION_ID } from "../../pure/venueWindRows";
 
 const DATA_URL = "/data/weather-in-escape.json";
 // 棒の端（±pt）。モックの軸と同じ
@@ -41,9 +41,24 @@ function useWindStats() {
 
 const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)}`;
 
+// 300レース未満は値を出さず、件数だけの行（分析ツールの HiddenVenueRow と同じ扱い）
+function HiddenRow({ row, label }) {
+  const { t } = useTranslation();
+  return (
+    <div className="venue-wind-row is-hidden" data-testid="venue-wind-row" data-bin={row.key}>
+      <div className="venue-wind-row__label">
+        {label}
+        <small>{t(`venueCharacteristics.wind.binSubs.${row.key}`, { n: row.n.toLocaleString() })}</small>
+      </div>
+      <p className="venue-wind-note venue-wind-row__few">{t("weatherInEscape.tooFew")}</p>
+    </div>
+  );
+}
+
 function WindRow({ row }) {
   const { t } = useTranslation();
   const label = t(`weatherInEscape.bins.${row.key}`);
+  if (row.hidden) return <HiddenRow row={row} label={label} />;
   return (
     <div className="venue-wind-row" data-testid="venue-wind-row" data-bin={row.key}>
       <div className="venue-wind-row__label">
@@ -75,13 +90,26 @@ export default function VenueWindSection({ venueCode }) {
   if (!view) return null;
   const venue = t(`venues.${venueCode}`);
   const period = t("venueCharacteristics.tide.periodRange", view.period);
+  // 直前情報の風向（本当の方位）と区分の対応（ファン評価 12/6 の P1）
+  const compass = venueWindCompass(venueCode);
+  const arc = ({ from, to }) =>
+    t("venueCharacteristics.wind.arc", { from: t(`beforeInfo.windDirection.${from}`), to: t(`beforeInfo.windDirection.${to}`) });
   return (
     <div className="venue-wind" id={VENUE_WIND_SECTION_ID} data-testid="venue-wind-section">
       <h3 className="venue-characteristics-subtitle">
         {t("venueCharacteristics.wind.title")}
         <TermHintButton termKey="venueWind" values={{ venue }} period={period} />
       </h3>
+      {/* 期間は上の直近1年の表と違うので、見出しのすぐ下に出す（ファン評価 12/6 の P1: 同じカードで 61.0% と 62.6% が並ぶ） */}
+      <p className="venue-wind-note" data-testid="venue-wind-period">
+        {t("venueCharacteristics.wind.period", view.period)}
+      </p>
       <p className="venue-wind-note">{t("weatherInEscape.diagram.caption")}</p>
+      {compass && (
+        <p className="venue-wind-note" data-testid="venue-wind-compass">
+          {t("venueCharacteristics.wind.compass", { venue, tail: arc(compass.tail), head: arc(compass.head) })}
+        </p>
+      )}
       <p className="venue-wind-note">
         {t("venueCharacteristics.wind.scale", { venue, rate: view.venueRate.toFixed(1), n: view.venueN.toLocaleString() })}
       </p>

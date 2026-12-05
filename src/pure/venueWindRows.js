@@ -4,13 +4,14 @@
  * 値は分析ツールの「風と1コースの1着率」と同じ静的な集計（public/data/weather-in-escape.json の venues[code].bins。
  * scripts/analysis/analyze-weather-in-escape.js が作る）。新しい DB の読みは足さない。
  * - 行は向かい風・強 → 向かい風 → 弱い・横風 → 追い風 → 追い風・強 の5つ（分析ツールと同じ並び）
- * - 300レース未満の区分は出さない。1,000レース未満は参考値（分析ツールの会場の欄と同じ線）
+ * - 300レース未満の区分は値を出さず件数だけ（hidden）。1,000レース未満は参考値（分析ツールの会場の欄と同じ線）
  * - 差は集計の diff（同じ会場の平均との差、丸める前の値から計算済み）をそのまま使う
  * - 色の判定は judgeRateVsBaseline。基準は会場の平均、n は n_b·N/(N−n_b)（区分と区分の外の2標本の z と同じ大きさ。
  *   区分は会場の平均に含まれるので素の n では独立でない）。会場×日のブロック・ブートストラップと色付きのセルが一致した
  *   （data-scientist 2026-12-06、風 74/74）。1ページに出るのは1会場だけなので線は Z_LINE
  */
 import { judgeRateVsBaseline, Z_LINE } from "./compareBaseline.js";
+import { VENUE_ARROW_OFFSET } from "./windSector.js";
 
 /** 節の id。記事・「この日の水面傾向」のリンクの行き先（/venue/<code>#wind） */
 export const VENUE_WIND_SECTION_ID = "wind";
@@ -39,8 +40,8 @@ function twoSampleN(venueN, binN) {
  * @param {unknown} data public/data/weather-in-escape.json の中身
  * @param {string|number} venueCode
  * @returns {{ venueRate: number, venueN: number, period: {from: string, to: string},
- *   rows: {key: string, n: number, rate: number, diff: number, dir: "high"|"low"|"unclear"|"few"|null, reference: boolean}[] } | null}
- *   会場の行が無い・出せる区分が1つも無ければ null（節を出さない）
+ *   rows: ({key: string, n: number, hidden: true} | {key: string, n: number, rate: number, diff: number, dir: "high"|"low"|"unclear"|"few"|null, reference: boolean, hidden: false})[] } | null}
+ *   会場の行が無い・値を出せる区分が1つも無ければ null（節を出さない）
  */
 export function venueWindRows(data, venueCode) {
   const venue = data?.venues?.[String(Number(venueCode))];
@@ -48,7 +49,8 @@ export function venueWindRows(data, venueCode) {
   const rows = VENUE_WIND_BIN_KEYS.flatMap((key) => {
     const bin = venue.bins?.[key];
     if (!bin || !isNum(bin.n) || !isNum(bin.rate) || !isNum(bin.diff)) return [];
-    if (bin.n < WIND_HIDE_BELOW) return [];
+    // 300未満は値を出さず件数だけの行にする（黙って消すと「データが無い」と「影響が無い」が区別できない。ファン評価 12/6）
+    if (bin.n < WIND_HIDE_BELOW) return [{ key, n: bin.n, hidden: true }];
     const reference = bin.n < WIND_REFERENCE_BELOW;
     const n = twoSampleN(venue.n, bin.n);
     const judged = reference
@@ -56,8 +58,40 @@ export function venueWindRows(data, venueCode) {
       : n == null
         ? null
         : judgeRateVsBaseline({ rate: bin.rate, baseline: venue.rate, n, zLine: Z_LINE });
-    return [{ key, n: bin.n, rate: bin.rate, diff: bin.diff, dir: judged?.dir ?? null, reference }];
+    return [{ key, n: bin.n, rate: bin.rate, diff: bin.diff, dir: judged?.dir ?? null, reference, hidden: false }];
   });
-  if (rows.length === 0) return null;
+  if (!rows.some((r) => !r.hidden)) return null;
   return { venueRate: venue.rate, venueN: venue.n, period: data.period, rows };
+}
+
+// 本当の方位（北から時計回り）の訳のキー（beforeInfo.windDirection.*。直前情報の風向と同じ呼び名）
+const COMPASS_KEYS = Object.freeze(["n", "nne", "ne", "ene", "e", "ese", "se", "sse", "s", "ssw", "sw", "wsw", "w", "wnw", "nw", "nnw"]);
+
+// 本当の方位の番号 i の、追い風からの角度の大きさ（度）。windSector.js の kb と同じ（矢印の番号 r = (i + offset) mod 16）
+function tailAngle(i, offset) {
+  const deg = (((i + offset) % 16) - 4) * 22.5;
+  return Math.abs(deg > 180 ? deg - 360 : deg);
+}
+
+// 輪の上で続く番号の集まりを、時計回りの始まりと終わりにする
+function arcOf(indices) {
+  const set = new Set(indices);
+  const start = indices.find((i) => !set.has((i + 15) % 16));
+  const end = indices.find((i) => !set.has((i + 1) % 16));
+  return { from: COMPASS_KEYS[start], to: COMPASS_KEYS[end] };
+}
+
+/**
+ * 直前情報の風向（本当の方位）のうち、この会場で追い風・向かい風に当たる範囲（ファン評価 12/6 の P1: 方位から区分を引けない）。
+ * 区分の線は windSectorOf と同じ（追い風から ±45° 以内が追い風、135° 以上が向かい風、ほかは横風）
+ * @returns {{ tail: {from: string, to: string}, head: {from: string, to: string} } | null} キーは COMPASS_KEYS
+ */
+export function venueWindCompass(venueCode) {
+  const offset = VENUE_ARROW_OFFSET[Number(venueCode)];
+  if (offset == null) return null;
+  const all = COMPASS_KEYS.map((_, i) => i);
+  return {
+    tail: arcOf(all.filter((i) => tailAngle(i, offset) <= 45)),
+    head: arcOf(all.filter((i) => tailAngle(i, offset) >= 135)),
+  };
 }

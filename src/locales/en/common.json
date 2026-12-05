@@ -230,13 +230,16 @@
       "binSubs": {
         "head_strong": "4 m+ · {{n}} races",
         "head": "2–3 m · {{n}} races",
-        "calm_cross": "≤1 m or crosswind · {{n}} races",
+        "calm_cross": "Crosswind (any strength) or ≤1 m · {{n}} races",
         "tail": "2–3 m · {{n}} races",
         "tail_strong": "4 m+ · {{n}} races"
       },
       "scale": "Vertical line: {{venue}} average {{rate}}% ({{n}} races). Bars show the difference by wind; left means lower",
       "diffPt": "{{diff}} pt",
-      "note": "Groups under 1,000 races have a dotted outline (reference only); groups under 300 races are hidden. Bars are colored only when the difference exceeds chance variation. Past figures; they do not guarantee today's results."
+      "note": "Groups under 1,000 races have a dotted outline (reference only); groups under 300 races show the race count only. Bars are colored only when the difference exceeds chance variation. Past figures; they do not guarantee today's results.",
+      "period": "Period {{from}}–{{to}} (differs from the last-year table above)",
+      "compass": "By the pre-race wind direction, a tailwind at {{venue}} is {{tail}} and a headwind is {{head}} (both 2 m+). Other directions are crosswinds",
+      "arc": "{{from}}–{{to}}"
     }
   },
   "raceDetailPage": {

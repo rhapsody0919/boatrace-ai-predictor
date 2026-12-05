@@ -164,7 +164,7 @@
 
 .venue-wind-row {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr) 4.5rem;
+  grid-template-columns: 8.5rem minmax(0, 1fr) 4.5rem;
   gap: var(--spacing-2);
   align-items: center;
   padding: var(--spacing-1) 0;
@@ -174,7 +174,11 @@
 
 .venue-wind-row__label {
   line-height: 1.25;
-  white-space: nowrap;
+}
+
+/* 件数だけの行は、棒と値の2列を1つの文で埋める */
+.venue-wind-row__few {
+  grid-column: 2 / 4;
 }
 
 .venue-wind-row__label small,
