@@ -152,5 +152,7 @@ export async function getRacerCurrentMotorStatus(racerId) {
     // 節の行が引けなければ null（終わったかどうか分からない。壁時計の推定はしない）
     meetEnded: series ? series.end_date < getTodayJST() : null,
     preGeneration,
+    // 機力指数の札「入れ替え後（M/D〜）」に使う（YYYY-MM-DD か null）
+    generationStart,
   };
 }
