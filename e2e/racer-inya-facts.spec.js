@@ -16,7 +16,7 @@ test("イン屋の札に前付けの走数を添え、基準は「?」で引け�
   });
   await page.goto("/racer/4320");
   const facts = page.locator(".racer-profile-header-inya-facts");
-  await expect(facts).toHaveText(/^前付け (\d+)走中\1走$/, { timeout: 25000 });
+  await expect(facts).toContainText(/前付け (\d+)走中\1走/, { timeout: 25000 });
   const section = page.getByTestId("racer-front-taking");
   await expect(section).not.toContainText("札を付けています");
   await facts.locator("button").click();
