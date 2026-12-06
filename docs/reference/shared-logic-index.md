@@ -139,6 +139,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/trendMetricScale.js` | 推移の図（TrendChart・TrendTooltip）の指標ごとの尺度（オーナー 2026-11-26、時系列の残り44件の前提 PR-0）。 | trendScaleOf, formatTrendValue, TREND_SCALES |
 | `src/pure/upcomingDeadlineRaces.js` | トップの「まもなく締切のレース」の節（PV09 T1・案 B、BOA-1690）の行を選ぶ純関数。 | selectUpcomingDeadlineRaces, moreButtonVenues, UPCOMING_MAX_ROWS, UPCOMING_MOBILE_VISIBLE, UPCOMING_MORE_VENUE_NAMES |
 | `src/pure/venueCourseTableRows.js` | 会場ページの「コース別成績と特徴（直近1年）」の表の行を組む（BOA-1687 GS02 V1）。 | venueCourseTableRows, VENUE_COURSE_SECTION_ID |
+| `src/pure/venueDayStrip.js` | 会場ページの「この日の水面傾向」の 1R〜12R の帯（会場の特徴のレーン、オーナー承認 2026-12-05）。行は「風」「波」「1着」の3つ。 | windKindOf, venueDayStrip, boat1WinsOf, winnersOf, WAVE_BAR_CAP_CM |
 | `src/pure/venueGuideArticles.js` | 会場ページの「<会場>の攻略記事」に出す記事を選ぶ（BOA-1692 GS02 V2）。 | venueGuideTitle, selectVenueGuideArticles, VENUE_GUIDE_CATEGORY, MAX_VENUE_GUIDE_ARTICLES |
 | `src/pure/venueLead.js` | — | venueLeadOf |
 | `src/pure/venueMeetMotors.js` | 会場ページの「今節のモーター」の計算（BOA-1744。設計は docs/design/venue-meet-motors/plan.md、 | motorRates, monthsBetween, monthlyCumulative, pickHighLow, tableRows ほか5件 |
@@ -765,9 +766,9 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/supabaseClient.js` | Supabase クライアント（フロントエンド用） | supabase |
 | `src/services/venueQueries.js` | — | getVenueTechniquePeriodStats, getVenueCharacteristics, getNationalAverageOutcomeDistribution, getOutcomeDistribution, getWinningTechniqueStats ほか1件 |
 | `src/services/venueQueries2.js` | — | getTodaysVenueRanking, getTodaysVenueRates, getVenueDaySummary, getVenueFirstWinRateRanking, getTopStartStats ほか2件 |
-| `src/services/venueQueries3.js` | — | getNigeSimulation, getNigeOutcomeDistribution, getExhibitionTimeTopStats, getVenueGradeBoatStats, getVenuesWithGradeStats ほか5件 |
+| `src/services/venueQueries3.js` | — | getNigeSimulation, getNigeOutcomeDistribution, getExhibitionTimeTopStats, getVenueGradeBoatStats, getVenuesWithGradeStats ほか6件 |
 | `src/services/watsonService.js` | ワトソン予想 データ取得サービス | getWatsonModelInfo, getWatsonPredictions |
 
 ---
 
-対象 728 ファイル / export 3894 件。
+対象 729 ファイル / export 3900 件。
