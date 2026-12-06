@@ -81,7 +81,7 @@ test("今・数字3つ・#wind へのリンク", async ({ page }) => {
   await expect(card).toContainText("決まり手別");
   // (4) #wind へのリンク
   const link = card.getByTestId("venue-day-water-link");
-  await expect(link).toContainText("向かい風 4m のとき、1コースは");
+  await expect(link).toContainText("向かい風・強（4m以上）のとき、1コースは");
   await expect(link).toHaveAttribute("href", "#wind");
 });
 

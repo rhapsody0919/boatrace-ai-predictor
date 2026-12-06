@@ -61,8 +61,12 @@ function WindMark({ kind, size = 18 }) {
   );
 }
 
-function Now({ latest, venueCode }) {
+// 今日（JST）の日付。過去の日のページでは「今」と言わない（ファン評価 12/6）
+const todayJst = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" }).format(new Date());
+
+function Now({ latest, venueCode, date }) {
   const { t } = useTranslation();
+  const isNow = date === todayJst() && !latest.isLastRace;
   const kind = windKindOf(venueCode, latest.windDirection, latest.windSpeed);
   const time = formatObservedTime(latest.observedAt);
   return (
@@ -74,7 +78,7 @@ function Now({ latest, venueCode }) {
           {latest.waveHeight != null && <span>{t("venueDayWater.wave", { cm: latest.waveHeight })}</span>}
         </p>
         <p className="vdw-sub">
-          {t(latest.isLastRace ? "venueDayWater.atLast" : "venueDayWater.at", { race: latest.raceNumber, time: time ?? "" })}
+          {t(isNow ? "venueDayWater.at" : "venueDayWater.atLast", { race: latest.raceNumber, time: time ?? "" })}
         </p>
       </div>
     </div>
@@ -100,6 +104,7 @@ function Tiles({ summary }) {
             <span>{t(`venueDayWater.tile.${key}`)}</span>
           </span>
         ))}
+        <span className="vdw-sub vdw-tiles__more">{t("venueDaySummary.breakdownToggle")} {open ? "▴" : "▾"}</span>
       </button>
       {open && (
         <div className="vdw-detail">
@@ -112,17 +117,17 @@ function Tiles({ summary }) {
 }
 
 // (1) 今・(3) 数字・(4) リンク。直前情報が無ければ何も出さない（(2) 1R〜12R の帯は次の PR）
-function Weather({ latest, summary, venueCode }) {
+function Weather({ latest, summary, venueCode, date }) {
   const { t } = useTranslation();
   if (!latest) return null;
-  const kind = windKindOf(venueCode, latest.windDirection, latest.windSpeed);
+  const { sector } = latest;
   return (
     <>
-      <Now latest={latest} venueCode={venueCode} />
+      <Now latest={latest} venueCode={venueCode} date={date} />
       {summary.raceCount > 0 && <Tiles summary={summary} />}
-      {kind && latest.windSpeed != null && (
+      {sector && (
         <a className="vdw-go" href={`#${VENUE_WIND_SECTION_ID}`} data-testid="venue-day-water-link">
-          <span>{t("venueDayWater.link", { kind: t(`venueDayWater.kind.${kind}`), speed: latest.windSpeed })}</span>
+          <span>{t("venueDayWater.link", { bin: t(`weatherInEscape.bins.${sector}`), sub: t(`weatherInEscape.binSubs.${sector}`) })}</span>
           <span aria-hidden="true">›</span>
         </a>
       )}
@@ -165,7 +170,9 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
   const conditions = data.conditions ?? [];
   const latest = latestVenueCondition(conditions, venueCode);
   if (!latest && !(summary.raceCount > 0) && !conditionsFailed) return null;
-  const teaser = t("venueDayWater.teaser", { n: summary.raceCount, wins: boat1WinsOf(summary.byRace).wins });
+  const teaser = summary.raceCount > 0
+    ? t("venueDayWater.teaser", { n: summary.raceCount, wins: boat1WinsOf(summary.byRace).wins })
+    : t("venueDayWater.teaserWaiting");
   return (
     <section className={`vdw-card${collapsible ? " is-collapsible" : ""}`} data-testid="venue-day-water-card">
       <CollapsibleSection
@@ -180,7 +187,7 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
       >
         <Head collapsible={collapsible} />
         {conditionsFailed && <InlineFetchError onRetry={retry} />}
-        <Weather latest={latest} summary={summary} venueCode={venueCode} />
+        <Weather latest={latest} summary={summary} venueCode={venueCode} date={date} />
         {!latest && summary.raceCount > 0 && <Tiles summary={summary} />}
       </CollapsibleSection>
     </section>

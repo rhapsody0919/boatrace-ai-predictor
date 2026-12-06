@@ -23,9 +23,7 @@
   gap: var(--spacing-2);
 }
 
-.vdw-collapsed-head .vdw-title {
-  margin: 0;
-}
+.vdw-collapsed-head .vdw-title { margin: 0; }
 
 .vdw-sub {
   margin: 0;
@@ -47,8 +45,6 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-3);
-  padding-bottom: var(--spacing-3);
-  border-bottom: var(--border-width-1) solid var(--border-hairline);
 }
 
 .vdw-now__mark {
@@ -110,13 +106,14 @@
   color: var(--text-secondary);
 }
 
-.vdw-detail {
-  padding-top: var(--spacing-2);
-}
+.vdw-detail { padding-top: var(--spacing-2); }
+.vdw-tiles__more { grid-column: 1 / -1; margin-top: var(--spacing-2); }
 
 /* (4) 会場の特徴の風の表へ */
 .vdw-go {
   display: flex;
+  align-items: center;
+  min-height: 44px;
   justify-content: space-between;
   margin-top: var(--spacing-3);
   color: var(--brand-accent-primary);
@@ -124,3 +121,6 @@
   font-size: var(--font-size-sm);
   text-decoration: none;
 }
+
+/* PC で数字どうしが離れすぎないよう、数字・内訳・リンクは 720px まで（風の表とそろえる） */
+.vdw-tiles, .vdw-detail, .vdw-go { max-width: 720px; }
