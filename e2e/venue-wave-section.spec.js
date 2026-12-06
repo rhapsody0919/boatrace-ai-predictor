@@ -64,9 +64,10 @@ test("江戸川: 値を出せる区分が1つだけなので、表の代わり�
   await expect(page.locator("#wind")).toBeVisible({ timeout: 20000 });
   const omitted = page.getByTestId("venue-wave-omitted");
   await expect(omitted).toContainText("江戸川は、波の高さ0〜9cmのレースの100.0%が3〜5cmに集まり");
-  // 10cm以上は表の外。江戸川は全体の3分の1を超えるので、それも書く（「1区分に集まる」だけでは事実と逆に読める）
+  // 10cm以上はこの比べ方の外。江戸川は全体の3分の1を超えるので、数と外す理由も書く（「1区分に集まる」だけでは事実と逆に読める）
   const outside = STATS.waveVenues["3"].n - STATS.waveVenues["3"].bins.w3_5.n;
   await expect(omitted).toContainText(`10cm以上の${outside.toLocaleString("en-US")}レース`);
+  await expect(omitted).toContainText("この比べ方に入れていません");
   await expect(page.getByTestId("venue-wave-row")).toHaveCount(0);
 });
 
