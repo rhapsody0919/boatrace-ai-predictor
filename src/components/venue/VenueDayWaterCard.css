@@ -1,0 +1,176 @@
+/* 会場ページの「この日の水面傾向」（VenueDayWaterCard.jsx）。色は意味トークンだけ（ダークで消えない） */
+.vdw-card {
+  background: var(--surface-card);
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+  color: var(--text-primary);
+}
+
+.vdw-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-base);
+}
+
+.vdw-collapsed-head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-2);
+}
+
+.vdw-collapsed-head .vdw-title {
+  margin: 0;
+}
+
+.vdw-sub {
+  margin: 0;
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+}
+
+.vdw-hint-row {
+  text-align: right;
+}
+
+/* (1) 今 */
+.vdw-now {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding-bottom: var(--spacing-3);
+  border-bottom: var(--border-width-1) solid var(--border-hairline);
+}
+
+.vdw-now__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.vdw-now__main {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2);
+}
+
+.vdw-now__main b {
+  font-size: var(--font-size-xl);
+}
+
+.vdw-now__main span {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* (2) 1R〜12R の帯。列の数はレースの数 */
+.vdw-strip {
+  display: grid;
+  grid-template-columns: 2rem repeat(var(--vdw-cols), minmax(0, 1fr));
+  align-items: center;
+  row-gap: var(--spacing-1);
+  margin-top: var(--spacing-3);
+  text-align: center;
+  font-size: var(--font-size-xs);
+}
+
+.vdw-strip > .is-current {
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.vdw-strip__label {
+  text-align: left;
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+}
+
+.vdw-wind,
+.vdw-wave {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  line-height: 1.1;
+}
+
+.vdw-wave {
+  min-height: 34px;
+}
+
+.vdw-wave i {
+  display: block;
+  width: 10px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-info);
+}
+
+.vdw-dot,
+.vdw-calm {
+  color: var(--text-secondary);
+}
+
+.vdw-calm {
+  font-size: var(--font-size-2xs);
+}
+
+.vdw-legend {
+  margin-top: var(--spacing-2);
+}
+
+/* (3) 数字3つ。押すと内訳 */
+.vdw-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  margin-top: var(--spacing-3);
+  padding: var(--spacing-3) 0;
+  background: none;
+  border: 0;
+  border-top: var(--border-width-1) solid var(--border-hairline);
+  border-bottom: var(--border-width-1) solid var(--border-hairline);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vdw-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.vdw-tile b {
+  font-size: var(--font-size-xl);
+}
+
+.vdw-tile span {
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+}
+
+.vdw-detail {
+  padding-top: var(--spacing-2);
+}
+
+/* (4) 会場の特徴の風の表へ */
+.vdw-go {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--spacing-3);
+  color: var(--brand-accent-primary);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}

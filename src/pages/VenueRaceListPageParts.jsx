@@ -11,7 +11,7 @@ import VenueCharacteristicsCard from "../components/venue/VenueCharacteristicsCa
 import VenueMeetHeading from "../components/venue/VenueMeetHeading";
 import VenueSummaryLines from "../components/venue/VenueSummaryLines";
 import { VenueMeetMotorsLink } from "../components/venue/VenueMeetMotorsSection";
-import VenueDaySummaryCard from "../components/race/VenueDaySummaryCard";
+import VenueDayWaterCard from "../components/venue/VenueDayWaterCard";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats";
 import {
   VENUE_COURSE_SECTION_ID,
@@ -22,11 +22,11 @@ import { FETCH_FAILED_ERROR } from "../hooks/useDatePredictions";
 import { formatDate } from "../utils/formatters";
 import { holdScrollPosition } from "./VenueRaceListPageScroll";
 
-// 次のレースの直上（または最上部）に置く会場カード。この日の水面傾向だけ。
-// 直近1年の「コース別成績と特徴」は畳まずに出走表の後へ移した（BOA-1687 GS02 V1。VenueCourseSection）
+// 次のレースの直上（または最上部）に置く会場カード。この日の水面傾向だけ（会場ページ用の4段、オーナー承認 2026-12-05。
+// 結果タブは VenueDaySummaryCard のまま）。直近1年の「コース別成績と特徴」は畳まずに出走表の後へ移した（BOA-1687 GS02 V1。VenueCourseSection）
 export function VenueCards({ venueCode, date, showCardsInGrid }) {
   return (
-    <VenueDaySummaryCard
+    <VenueDayWaterCard
       venueCode={venueCode}
       date={date}
       collapsible={showCardsInGrid}
