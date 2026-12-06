@@ -111,6 +111,7 @@ export function PageHeader({
   backLink,
   t,
   heading,
+  action = null,
 }) {
   return (
     <header className="page-header">
@@ -129,6 +130,8 @@ export function PageHeader({
           withLabel
         />
       </div>
+      {/* 1200〜1439px のご意見の札（pc-zero 5/5）。戻るのリンクの左 */}
+      {action}
       <Link to={backLink} className="back-link">
         {t("venueRaceList.backToVenues")}
       </Link>
