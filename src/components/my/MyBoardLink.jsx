@@ -16,15 +16,23 @@ function readMyArm() {
 
 /**
  * ヘッダの「マイボード」の入口（docs/design/my-dashboard/spec.md §4・screens §4）。☰ の左に置く。
- * 768px 以下は四つの四角の絵だけ（字は .nav-btn-label-full で隠す）。出すかは読み込みの時に1回だけ決める
+ * 768px 以下は四つの四角の絵だけ（字は .nav-btn-label-full で隠す）。480px 以下はロゴの名が2行に折れるので、
+ * ヘッダには出さず ☰ の中の一番上に置く（inMenu。screens §4 の「収まらなければ☰ の中」）。出すかは読み込みの時に1回だけ決める
  * （出し分け my_arm の組は main.jsx の recordMyArm が先に保存している）
  */
-export default function MyBoardLink({ currentLng }) {
+export default function MyBoardLink({ currentLng, inMenu = false, onClose }) {
   const { t } = useTranslation();
   const [visible] = useState(() =>
     myBoardLinkVisible({ isPublic: MY_DASHBOARD_PUBLIC, lng: currentLng, arm: readMyArm(), today: getDaysAgoJST(0), until: MY_ARM_UNTIL }),
   );
   if (!visible) return null;
+  if (inMenu) {
+    return (
+      <Link to="/my" state={{ myEntry: "header" }} className="submenu-item nav-my-menu" onClick={onClose}>
+        {t("nav.myBoard")}
+      </Link>
+    );
+  }
   return (
     <Link to="/my" state={{ myEntry: "header" }} className="nav-btn nav-btn-primary nav-btn-my" aria-label={t("nav.myBoard")}>
       <span className="nav-btn-my__icon" aria-hidden="true">

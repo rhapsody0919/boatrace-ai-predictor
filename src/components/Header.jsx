@@ -137,6 +137,7 @@ function Submenu({ activeTab, currentLng, showVenues, onTab, onClose }) {
         <LanguageSwitcher />
         {THEME_SWITCHING_ENABLED && <ThemeToggle />}
       </div>
+      <MyBoardLink currentLng={currentLng} inMenu onClose={onClose} />
       <SubmenuButton
         tab="races"
         activeTab={activeTab}
