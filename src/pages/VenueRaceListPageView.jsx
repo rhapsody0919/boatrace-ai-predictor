@@ -23,6 +23,7 @@ import { venueLeadOf } from "../pure/venueLead";
 import VenuePcRail from "../components/venue/VenuePcRail";
 import { useMinWidth } from "../hooks/useMinWidth";
 import { useRootClass } from "../hooks/useRootClass";
+import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
 
 // SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189）。会場カードの頭に置き、
 // 次のレースの直前の塊（自動スクロールの着地点）に一緒に入れる。一覧の頭に置くと、着いたときに上へ隠れていた
@@ -87,7 +88,30 @@ function SectionsAfterList({ isToday, loading, error, venueCode, date, venueRace
   );
 }
 
+// 1200〜1439px（pc-zero 5/5、案A）: 見出しの 1R〜12R をそのまま帯に使い（12R の帯は足さない。同じ行が2段並ぶのを避ける）、
+// 要約は1行目だけ（決まり手の行は本文のコース別の節に任せる。1440px 以上の左の面と同じ。CSS）、ご意見は見出しの行の右の札にして
+// 浮いたボタンを消す（要約の前後に置くと、見出し→要約→節へのリンクの隣り合いの詰め（:has）が外れる）
+function VenueBandFeedback({ loading, error, count }) {
+  const { t } = useTranslation();
+  const atLeast1200 = useMinWidth(1200);
+  const atLeast1440 = useMinWidth(1440);
+  const show = atLeast1200 && !atLeast1440 && !loading && !error && count > 0;
+  useRootClass("body", "venue-band-page", show);
+  if (!show) return null;
+  return (
+    <button
+      type="button"
+      className="venue-band-fb"
+      data-testid="venue-band-feedback"
+      onClick={() => window.dispatchEvent(new Event(OPEN_SITE_FEEDBACK_EVENT))}
+    >
+      {t("raceSummary.pcFeedback")}
+    </button>
+  );
+}
+
 // PC（1440px 以上、pc-zero 3/5、2026-12-05 オーナー承認の見本）: 左にこの日の12R＋会場の要約、本文は今の並び
+// （並びが決まる前・失敗・レースが無い日は面を出さない）
 // （12R のカードも本文に残す）。見出しの 1R〜12R（ページの中のカードへ移る）は残す。面が無ければ今の1本の列
 function VenueColumns({ rail, summary, children }) {
   if (!rail) {
@@ -127,7 +151,6 @@ export default function VenueRaceListView({
   gridRef,
   markerRef,
 }) {
-  // PC（1440px 以上）は左に12R の面（pc-zero 3/5）。並びが決まる前・失敗・レースが無い日は今の1列のまま
   const hasRail = useMinWidth(1440) && !loading && !error && venueRaces.length > 0;
   useRootClass("body", "venue-pc-header", hasRail);
   const noRacesMessage = isToday
@@ -193,6 +216,7 @@ export default function VenueRaceListView({
             backLink={backLink}
             t={t}
             heading={{ loading, error, venueRaces, liveNextIndex, gridRef }}
+            action={<VenueBandFeedback {...{ loading, error }} count={venueRaces.length} />}
           />
 
           <VenueColumns

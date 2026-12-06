@@ -337,3 +337,29 @@
   text-align: left;
   cursor: pointer;
 }
+
+/* pc-zero 5/5（案A）: 1200〜1439px は見出しの 1R〜12R をそのまま帯に使い、要約は1行目だけ、ご意見は見出しの行の右（戻るのリンクの左）の札。
+   印（body の venue-band-page）は VenueBandFeedback が付ける */
+@media (min-width: 1200px) and (max-width: 1439px) {
+  body.venue-band-page .site-fb-btn {
+    display: none;
+  }
+
+  body.venue-band-page .venue-summary-lines__techniques {
+    display: none;
+  }
+
+  .venue-race-list-container .page-header .venue-band-fb {
+    min-height: 32px;
+    margin-left: auto;
+    padding: 0 12px;
+    border: 1px solid var(--brand-accent-primary);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    color: var(--brand-accent-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
