@@ -206,3 +206,62 @@
     grid-template-columns: 12rem minmax(0, 1fr) 4.5rem;
   }
 }
+
+/* 今日の風の2行と答えの1文（VenueWindToday.jsx、見本 v3・オーナー 2026-12-06）と、表の今日の行の印 */
+.venue-wind-today {
+  margin: var(--spacing-1) 0 var(--spacing-2);
+}
+
+.venue-wind-today__now {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.venue-wind-today__soft {
+  font-weight: 400;
+}
+
+.venue-wind-today__at {
+  font-weight: 400;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.venue-wind-today__note {
+  max-width: 28rem;
+}
+
+.venue-wind-today__lead {
+  margin: var(--spacing-1) 0 0;
+  max-width: 28rem;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  color: var(--text-primary);
+}
+
+.venue-wind-today-tag {
+  display: inline-block;
+  margin: 0 0.375rem;
+  padding: 0 0.375rem;
+  border: var(--border-width-1) solid var(--text-primary);
+  border-radius: 999px;
+  font-size: var(--font-size-2xs);
+  font-weight: 400;
+  line-height: 1.6;
+  vertical-align: 1px;
+  color: var(--text-primary);
+}
+
+.venue-wind-today__now .venue-wind-today-tag {
+  margin-left: 0;
+}
+
+/* 地は文字の色の 6%・左の線。列の位置を他の行とそろえるため、内側の余白を外の負の余白で打ち消す */
+.venue-wind-row.is-today {
+  margin-inline: calc(-1 * var(--spacing-2));
+  padding-inline: var(--spacing-2);
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  box-shadow: inset 3px 0 0 var(--text-primary);
+}
