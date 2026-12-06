@@ -143,8 +143,7 @@
     "public/blog/why-you-lose-en.md",
     "public/blog/why-you-lose-ko.md",
     "public/blog/why-you-lose-zh-tw.md",
-    "public/blog/why-you-lose.md",
-    "public/blog/womens-race-strategy.md"
+    "public/blog/why-you-lose.md"
   ],
   "allowedReviewAgents": {
     "content-qa": [
