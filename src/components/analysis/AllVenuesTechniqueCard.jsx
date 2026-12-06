@@ -30,7 +30,7 @@ export default function AllVenuesTechniqueCard({ lang, t, selected }) {
   const a = (k, o) => t(`analysisPage.allVenues.${k}`, o);
   const natCells = board && OFFICIAL_TECHNIQUE_ORDER.map((tq) => ({ technique: tq, count: board.national.counts[tq], rate: board.national.rates[tq] }));
   return (
-    <Card id="avb-technique" title={a("technique.title")} cond={a("cond", { n: board?.national.venueCount ?? 24 })} updated={board?.venues.find((v) => v.periodTo)?.periodTo} caption={a("technique.caption")} note={a("technique.note")} t={t}>
+    <Card id="avb-technique" title={a("technique.title")} cond={a("technique.cond", { n: board?.national.venueCount ?? 24 })} updated={board?.venues.find((v) => v.periodTo)?.periodTo} caption={a("technique.caption")} note={a("technique.note")} t={t}>
       {error && <InlineFetchError message={t("analysis.dataLoadError")} onRetry={retry} />}
       {board && (
         <table className="avb-table avb-technique">
