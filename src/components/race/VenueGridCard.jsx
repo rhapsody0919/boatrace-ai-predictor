@@ -10,6 +10,7 @@ import {
   venueNameOf,
   venueCardHeadline,
   raceNumberLabel,
+  findNextRace,
 } from "../../utils/raceListDisplay";
 import {
   getRaceStageKey,
@@ -27,15 +28,6 @@ const TIME_OF_DAY_ICON = {
   [TIME_OF_DAY.NIGHTER]: "🌙",
   [TIME_OF_DAY.MIDNIGHT]: "⭐",
 };
-
-// 現在時刻（JST基準のHH:MM文字列）より後の最初のレースを返す。
-// startTimeが欠損しているレース（データ取り込み遅延等）は「まだ判定できない」ため、
-// 安全側に倒して常に候補に含める（除外すると本当は残っているのに「終了」と誤表示されるため）
-// 中止が確定したレース（isRaceCancelled）は「次のレース」にしない。全中止の会場を「次 4R」と出し、
-// お気に入りの会場の「本日は中止・順延」と食い違っていた（ファン評価 2026-12-04）
-function findNextRace(races, nowHHMM) {
-  return races.find((r) => !isRaceCancelled(r) && (!r.startTime || r.startTime > nowHHMM)) || null;
-}
 
 // 本日この会場で優勝戦・準優勝戦が組まれていれば、会場一覧でも一目で
 // わかるようにする（BOA-226）。同日に両方組まれるケースでは優勝戦を優先する
