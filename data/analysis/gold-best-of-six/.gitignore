@@ -1,0 +1,2 @@
+# 中間データ（runs.pkl・rows.pkl、本番の書き出し prod-boats.csv）は置かない。load_kb.py・prep.py で作り直せる
+work/
