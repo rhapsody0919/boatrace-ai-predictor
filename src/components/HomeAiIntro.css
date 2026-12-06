@@ -245,3 +245,81 @@
   color: var(--text-secondary);
   font-size: 0.95rem;
 }
+
+/* 「データの出どころ・集計の期間・分析の限界」の節（打ち手 C、2026-12-06）。ja だけ。兄弟の節（__data・__faq）と同じ幅・区切り・見出し */
+.home-ai-intro__source {
+  max-width: 880px;
+  margin: 1.5rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.home-ai-intro__source h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.home-ai-intro__source dl {
+  margin: 0;
+}
+
+.home-ai-intro__source-row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 0.25rem 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border-hairline);
+  line-height: 1.7;
+}
+
+.home-ai-intro__source-row:first-child {
+  border-top: 0;
+}
+
+.home-ai-intro__source dt {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.home-ai-intro__source dd {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.home-ai-intro__source ul {
+  margin: 0.15rem 0 0;
+  padding-left: 1.25em;
+}
+
+.home-ai-intro__source li + li {
+  margin-top: 0.15rem;
+}
+
+@media (max-width: 768px) {
+  .home-ai-intro__source-row {
+    font-size: var(--font-size-base);
+  }
+}
+
+@media (max-width: 480px) {
+  .home-ai-intro__source-row {
+    grid-template-columns: 1fr;
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* 運営者の行（節の一番下、全言語。オーナー 2026-12-06）。.home-ai-intro p の中央寄せ720px を受けず、上の節と同じ880px の列の左にそろえる */
+.home-ai-intro .home-ai-intro__operator {
+  max-width: 880px;
+  margin: 1.5rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-hairline);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.home-ai-intro__operator a {
+  color: var(--brand-accent-primary);
+}

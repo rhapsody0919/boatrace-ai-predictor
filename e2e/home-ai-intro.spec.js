@@ -7,7 +7,7 @@ import { test, expect } from "./fixtures.js";
  * - 的中率・回収率の数値は出さない（2026-10-01 ユーザー判断。展開予測の実測的中率は、決まり手を見ずに
  *   判定しており、予想なしの基準を下回ることが分かった。BOA-617）
  * - 言語プレフィックス付きのトップでも、日本語のみのページへは言語プレフィックス無しでリンクする
- * - 説明文の直後に運営・データ・成績の3行（PV09 T2、BOA-1689）。/accuracy・/hit-races のリンクは③の行だけ
+ * - 説明文の直後にデータ・成績の2行（PV09 T2、BOA-1689。運営の行は 2026-12-06 オーナーの指示で節の一番下へ）。/accuracy・/hit-races のリンクは②の行だけ
  */
 
 test.describe("トップのAI予想説明セクション", () => {
@@ -34,7 +34,11 @@ test.describe("トップのAI予想説明セクション", () => {
     const hrefs = await section
       .locator(".home-ai-intro__facts a")
       .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    expect(hrefs).toEqual(["/profile", "/accuracy"]);
+    expect(hrefs).toEqual(["/accuracy"]);
+    // 運営者のリンクは節の一番下の行へ移した（オーナー 2026-12-06）。接頭辞なしで残る
+    await expect(
+      section.locator(".home-ai-intro__operator a"),
+    ).toHaveAttribute("href", "/profile");
 
     // トップは実績の数値を取りに行かない（このセクションのために accuracy_cache を読まない）
     expect(accuracyRequested).toBe(false);
@@ -53,7 +57,11 @@ test.describe("トップのAI予想説明セクション", () => {
     const hrefs = await section
       .locator(".home-ai-intro__facts a")
       .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    expect(hrefs).toEqual(["/profile", "/accuracy"]);
+    expect(hrefs).toEqual(["/accuracy"]);
+    // 運営者のリンクは節の一番下の行へ移した（オーナー 2026-12-06）。接頭辞なしで残る
+    await expect(
+      section.locator(".home-ai-intro__operator a"),
+    ).toHaveAttribute("href", "/profile");
   });
 });
 
@@ -245,7 +253,7 @@ test.describe("よくある質問と FAQPage（A2）", () => {
   });
 });
 
-// PV09 T2（BOA-1689）。説明文（home.aiIntro.lead）の直後に運営・データ・成績の3行。
+// PV09 T2（BOA-1689）。説明文（home.aiIntro.lead）の直後にデータ・成績の2行（運営は節の一番下、オーナー 2026-12-06）。
 // 「公式」はデータの出どころだけ、集計は当サイト。更新の時刻は年つきの JST の time 要素。
 // /profile・/accuracy は ja だけのページなので、どの言語でも接頭辞なしで1本ずつ
 test.describe("運営・データ・成績の3行（PV09 T2）", () => {
@@ -258,7 +266,7 @@ test.describe("運営・データ・成績の3行（PV09 T2）", () => {
     { width: 1280, height: 800 },
   ]) {
     for (const path of ["/", "/en/"]) {
-      test(`${width}px ${path}: 説明文の直後に3行、リンクは1本ずつ接頭辞なし、時刻は年つき`, async ({
+      test(`${width}px ${path}: 説明文の直後に2行、運営は節の最後、リンクは1本ずつ接頭辞なし、時刻は年つき`, async ({
         page,
       }) => {
         await page.setViewportSize({ width, height });
@@ -266,9 +274,14 @@ test.describe("運営・データ・成績の3行（PV09 T2）", () => {
         const section = intro(page);
         await expect(section).toBeVisible({ timeout: 30000 });
         const facts = section.locator(".home-ai-intro__facts");
-        await expect(facts.locator(":scope > li")).toHaveCount(3);
+        await expect(facts.locator(":scope > li")).toHaveCount(2);
+        // 運営者の行は節の一番下（オーナー 2026-12-06）
+        const last = await section.evaluate(
+          (el) => el.lastElementChild?.className ?? null,
+        );
+        expect(last).toBe("home-ai-intro__operator");
 
-        // DOM の順: 見出しの次の p（説明文）の直後が3行
+        // DOM の順: 見出しの次の p（説明文）の直後が2行
         const order = await section.evaluate((el) => {
           const lead = el.querySelector(":scope > h2 + p");
           return lead?.nextElementSibling?.className ?? null;
@@ -308,22 +321,22 @@ test.describe("運営・データ・成績の3行（PV09 T2）", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const items = intro(page).locator(".home-ai-intro__facts > li");
+    await expect(
+      intro(page).locator(".home-ai-intro__operator"),
+    ).toContainText("運営: らぷそでぃ（龍神レーダー開発者）");
     await expect(items.nth(0)).toContainText(
-      "運営: らぷそでぃ（龍神レーダー開発者）",
-    );
-    await expect(items.nth(1)).toContainText(
       "データ: ボートレース公式サイトで公表の出走表・結果をもとに当サイトが集計",
     );
-    await expect(items.nth(1).locator("time")).toHaveText(
+    await expect(items.nth(0).locator("time")).toHaveText(
       /^\d{4}年\d{1,2}月\d{1,2}日 \d{2}:\d{2} データ更新$/,
     );
-    await expect(items.nth(2)).toContainText(
+    await expect(items.nth(1)).toContainText(
       "実績: イン崩れ注意度の段ごとに、1号艇が1着を逃した割合を実際のレースの結果で数えた記録",
     );
-    await expect(items.nth(2)).toContainText("全レースで数えています");
+    await expect(items.nth(1)).toContainText("全レースで数えています");
   });
 
-  test("scrapedAt が読めない応答では time 要素だけ無く、3行は残る", async ({
+  test("scrapedAt が読めない応答では time 要素だけ無く、2行は残る", async ({
     page,
   }) => {
     const body = { success: true, scrapedAt: "not-a-date", data: [] };
@@ -336,9 +349,12 @@ test.describe("運営・データ・成績の3行（PV09 T2）", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const facts = intro(page).locator(".home-ai-intro__facts");
     await expect(facts).toBeVisible({ timeout: 30000 });
-    await expect(facts.locator(":scope > li")).toHaveCount(3);
+    await expect(facts.locator(":scope > li")).toHaveCount(2);
     await expect(facts.locator("time")).toHaveCount(0);
-    await expect(facts.locator('a[href="/profile"]')).toHaveCount(1);
+    // 運営者のリンクは節の一番下の行へ移した（オーナー 2026-12-06）
+    await expect(
+      intro(page).locator('.home-ai-intro__operator a[href="/profile"]'),
+    ).toHaveCount(1);
     await expect(facts.locator('a[href="/accuracy"]')).toHaveCount(1);
     // /hit-races は BOA-822 で /accuracy へ転送したので、節のリンクに残さない
     await expect(facts.locator('a[href="/hit-races"]')).toHaveCount(0);
