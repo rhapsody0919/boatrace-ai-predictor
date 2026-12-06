@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures.js";
  *
  * - 今（最後に観測した直前情報）・数字3つ（1号艇の1着・万舟・3連単の平均配当）・#wind へのリンク（1R〜12R の帯は次の PR）
  * - 「1号艇の1着」は決まり手を見ない（逃げ以外の1着も数える）。母数は確定レース
- * - 12R の観測が最後なら「今」と言わず「12R 発走時」
+ * - 12R の観測が最後なら「今」と言わず「12Rの直前情報」
  * - 結果も直前情報も無い日はカードを出さない。直前情報の取得の失敗は取得の失敗の部品（「データなし」にしない）
  *
  * Supabase の REST（races・race_results・race_conditions）と Edge API を page.route で差し替える（本番へ繋がない）。
@@ -85,12 +85,18 @@ test("今・数字3つ・#wind へのリンク", async ({ page }) => {
   await expect(link).toHaveAttribute("href", "#wind");
 });
 
-test("12R の観測が最後なら「今」と言わず「12R 発走時」", async ({ page }) => {
+test("12R の観測が最後なら「今」と言わず「12Rの直前情報」", async ({ page }) => {
   await open(page, { conditions: [...CONDITIONS, { ...cond(12, "東", 5, 4, "16:40") }] });
   const now = page.getByTestId("venue-day-water-now");
-  await expect(now).toContainText("12R 発走時（16:40 の観測）", { timeout: 20000 });
+  await expect(now).toContainText("12Rの直前情報（16:40 の観測）", { timeout: 20000 });
   await expect(now).not.toContainText("今（");
   await expect(now).toContainText("追い風 5m");
+});
+
+test("横風 5m のリンクは風の表の区分名（弱い・横風）と、強さを問わない補足", async ({ page }) => {
+  await open(page, { conditions: [...CONDITIONS, { ...cond(10, "北", 5, 4, "15:00") }] });
+  await expect(page.getByTestId("venue-day-water-now")).toContainText("横風 5m", { timeout: 20000 });
+  await expect(page.getByTestId("venue-day-water-link")).toContainText("弱い・横風（強さを問わず横風か1m以下）のとき");
 });
 
 test("結果も直前情報も無い日はカードを出さない", async ({ page }) => {

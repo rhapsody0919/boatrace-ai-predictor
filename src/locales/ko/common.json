@@ -4288,7 +4288,7 @@
     },
     "link": "{{bin}}({{sub}})일 때 1코스는",
     "teaserWaiting": "1R 결과 대기",
-    "calmSub": "옆바람(세기 무관) 또는 1m 이하"
+    "calmSub": "세기 무관 옆바람 또는 1m 이하"
   },
   "loadingScreen": {
     "title": "데이터를 불러오는 중...",

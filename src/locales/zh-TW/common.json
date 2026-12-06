@@ -4288,7 +4288,7 @@
     },
     "link": "{{bin}}（{{sub}}）時，1道是",
     "teaserWaiting": "等待1R結果",
-    "calmSub": "側風（不論強弱）或1m以下"
+    "calmSub": "不論強弱的側風或1m以下"
   },
   "loadingScreen": {
     "title": "資料載入中...",

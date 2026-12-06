@@ -4288,7 +4288,7 @@
     },
     "link": "{{bin}}（{{sub}}）のとき、1コースは",
     "teaserWaiting": "1Rの結果待ち",
-    "calmSub": "横風（強さを問わず）か1m以下"
+    "calmSub": "強さを問わず横風か1m以下"
   },
   "loadingScreen": {
     "title": "データを読み込み中...",

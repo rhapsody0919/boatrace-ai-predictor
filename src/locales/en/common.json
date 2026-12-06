@@ -4297,7 +4297,7 @@
     },
     "link": "{{bin}} ({{sub}}): course 1 is",
     "teaserWaiting": "Waiting for R1 result",
-    "calmSub": "crosswind of any strength or ≤1 m"
+    "calmSub": "any-strength crosswind or ≤1 m"
   },
   "loadingScreen": {
     "title": "Loading data...",
