@@ -20,6 +20,7 @@ import { grandPrixPhase } from "../pure/grandPrixPhase.js";
 import { getTodayJST } from "../utils/dateUtils";
 import { getGrandPrixPageTitle } from "../utils/pageMeta.js";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats.js";
+import GrandPrixCompare from "../components/meet/GrandPrixCompare";
 import "./GrandPrixPage.css";
 
 // グランプリの特集（/grandprix、ja 専用、BOA-1724）。年なしの永続の URL に毎年積む（seo-marketer 審査 2026-11-27）。
@@ -172,6 +173,12 @@ export default function GrandPrixPage() {
           onRetry={gpToday.retry}
         />
         <PrizeSection />
+        <Section id="gp-compare-h" title="出場18人で比べる">
+          <GrandPrixCompare racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />
+          <p className="gp-note">
+            値は公式の期別成績の、選手ごとに出走のある新しい3期の合算で、選手のページの「進入コース別成績（公式）」と同じ出し方です。行を押すと、その選手を太く出します。
+          </p>
+        </Section>
         <Section id="gp-trend-h" title="出場18人の期ごとの成績">
           <GrandPrixPeriodTrend racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />
         </Section>
