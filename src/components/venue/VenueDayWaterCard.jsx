@@ -127,7 +127,7 @@ function Weather({ latest, summary, venueCode, date }) {
       {summary.raceCount > 0 && <Tiles summary={summary} />}
       {sector && (
         <a className="vdw-go" href={`#${VENUE_WIND_SECTION_ID}`} data-testid="venue-day-water-link">
-          <span>{t("venueDayWater.link", { bin: t(`weatherInEscape.bins.${sector}`), sub: t(`weatherInEscape.binSubs.${sector}`) })}</span>
+          <span>{t("venueDayWater.link", { bin: t(`weatherInEscape.bins.${sector}`), sub: t(sector === "calm_cross" ? "venueDayWater.calmSub" : `weatherInEscape.binSubs.${sector}`) })}</span>
           <span aria-hidden="true">›</span>
         </a>
       )}
@@ -153,6 +153,16 @@ function Head({ collapsible }) {
   );
 }
 
+// 畳んだ要約の1行: 確定の数と1号艇の1着、今の風（押さずに今の風が分かる。ファン評価 12/6）
+function teaserOf(t, summary, latest, venueCode) {
+  const kind = latest && windKindOf(venueCode, latest.windDirection, latest.windSpeed);
+  const now = kind ? `${t(`venueDayWater.kind.${kind}`)}${latest.windSpeed != null ? ` ${latest.windSpeed}m` : ""}` : null;
+  const result = summary.raceCount > 0
+    ? t("venueDayWater.teaser", { n: summary.raceCount, wins: boat1WinsOf(summary.byRace).wins })
+    : t("venueDayWater.teaserWaiting");
+  return [result, now].filter(Boolean).join(t("listSeparator"));
+}
+
 export default function VenueDayWaterCard({ venueCode, date, collapsible = false }) {
   const { t } = useTranslation();
   const { data, failed, retry } = useDay(venueCode, date);
@@ -170,9 +180,7 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
   const conditions = data.conditions ?? [];
   const latest = latestVenueCondition(conditions, venueCode);
   if (!latest && !(summary.raceCount > 0) && !conditionsFailed) return null;
-  const teaser = summary.raceCount > 0
-    ? t("venueDayWater.teaser", { n: summary.raceCount, wins: boat1WinsOf(summary.byRace).wins })
-    : t("venueDayWater.teaserWaiting");
+  const teaser = teaserOf(t, summary, latest, venueCode);
   return (
     <section className={`vdw-card${collapsible ? " is-collapsible" : ""}`} data-testid="venue-day-water-card">
       <CollapsibleSection

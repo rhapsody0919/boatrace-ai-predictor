@@ -25,20 +25,11 @@
 
 .vdw-collapsed-head .vdw-title { margin: 0; }
 
-.vdw-sub {
-  margin: 0;
-  font-size: var(--font-size-2xs);
-  color: var(--text-secondary);
-}
+.vdw-sub { margin: 0; font-size: var(--font-size-2xs); color: var(--text-secondary); }
 
-.vdw-hint-row {
-  text-align: right;
-}
+.vdw-hint-row { text-align: right; }
 
-.vdw-calm {
-  color: var(--text-secondary);
-  font-size: var(--font-size-2xs);
-}
+.vdw-calm { color: var(--text-secondary); font-size: var(--font-size-2xs); }
 
 /* (1) 今 */
 .vdw-now {
