@@ -15,7 +15,6 @@ function scrollToFrontTaking() {
 }
 
 // PC（1440px 以上、pc-zero 4/5）の見出しの1行に足す 登録番号・登録期・年齢（骨組みの見出し。プロフィールの同じ3つは本文で隠す）
-// 見出しの1行の並び（RacerProfile.css）はこの要素の有無で切り替える
 function PcFacts({ wide, profile, racerId }) {
   if (!wide || !profile) return null;
   const age = racerAgeOn(profile.birth_date, getTodayJST());
@@ -30,6 +29,10 @@ function PcFacts({ wide, profile, racerId }) {
     </span>
   );
 }
+
+// 1440px 以上は見出しを1行に並べる印（RacerProfile.css。選手の CSS は :has() を使わない、verify-racer-css-no-has）
+const headerClassOf = (wide) =>
+  wide ? "racer-profile-header racer-profile-header--pc" : "racer-profile-header";
 
 /**
  * 選手個別ページのヒーロー部分（氏名・よみ・支部・級別）
@@ -49,7 +52,7 @@ export default function RacerProfileHeader({
   const kana = formatRacerKana(profile?.name_kana);
 
   return (
-    <div className="racer-profile-header">
+    <div className={headerClassOf(wide)}>
       <div className="favorite-star-header-row">
         <h1 translate="no">{name}</h1>
         {racerId && (
