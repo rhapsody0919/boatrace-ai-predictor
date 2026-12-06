@@ -69,22 +69,25 @@ function useShrinkOnScroll() {
     let lastPos = 0;
     let turn = 0;
     let down = true;
-    let anchor = null;
-    let anchorTop = 0;
+    // 目印とその祖先（body の手前まで）と、選んだときの上端。目印が差し替わっても、残った一番近い祖先で測る
+    let chain = [];
     let height = 0;
     const repick = () => {
       lastY = window.scrollY;
       height = document.documentElement.scrollHeight;
-      anchor = pickAnchor();
-      anchorTop = anchor?.getBoundingClientRect().top ?? 0;
+      chain = [];
+      for (let el = pickAnchor(); el && el !== document.body; el = el.parentElement)
+        chain.push({ el, top: el.getBoundingClientRect().top });
     };
-    // 前の要素が描き直しで消えていたら: 選んだ後に中身の高さが変わっていれば、その間の scrollY の動きはずれと見なす
+    // 目印が描き直しで消えていたら、残った一番近い祖先が動いた量で測る（祖先の上端は、中の差し替えでは動かない。
+    // トップの 768px で締切の仮の枠が差し替わる直後に読んだ分を捨て、隠れなかった。2026-12-07）。
+    // 祖先も無ければ: 選んだ後に中身の高さが変わっていれば、その間の scrollY の動きはずれと見なす
     // （利用者の分は数えない）。変わっていなければ scrollY の差で代える。高さの変化の通知（byLayout）と
     // スクロールの通知のどちらが先に来ても同じに数える（#3911 の CI では通知の順で落ちた）
     const update = (byLayout) => {
       const y = window.scrollY;
-      if (anchor?.isConnected)
-        pos += anchorTop - anchor.getBoundingClientRect().top;
+      const kept = chain.find((c) => c.el.isConnected);
+      if (kept) pos += kept.top - kept.el.getBoundingClientRect().top;
       else if (
         byLayout !== true &&
         document.documentElement.scrollHeight === height
