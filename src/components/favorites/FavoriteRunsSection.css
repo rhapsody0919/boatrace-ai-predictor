@@ -360,3 +360,23 @@
     padding: 0 0.5rem;
   }
 }
+
+/* 題の右に /my の入口（「マイボードで並べる」） */
+.favorite-runs__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+/* 押せる高さ（約45px）は padding で取り、負の margin で行の高さを題のままにする（ファン評価 P3） */
+.favorite-runs__my-link {
+  display: inline-block;
+  padding-block: 0.75rem;
+  margin-block: -0.75rem;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--brand-accent-primary);
+  white-space: nowrap;
+}
