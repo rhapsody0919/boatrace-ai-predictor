@@ -1,0 +1,17 @@
+/* 決めた位置の広告の枠（AdSlot.jsx）。300×250 の高さを先に取り、届いた広告で中身をずらさない */
+.ad-slot {
+  display: flex;
+  justify-content: center;
+  margin: var(--spacing-6) 0;
+}
+
+.ad-slot__ins {
+  display: inline-block;
+  width: 300px;
+  height: 250px;
+}
+
+/* 埋まらなかった枠は畳む。枠はページ・本文の終わりにだけ置くので、畳んでも読んでいる所はずれない */
+.ad-slot:has(.ad-slot__ins[data-ad-status="unfilled"]) {
+  display: none;
+}

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { localizePath } from "../config/languages";
 import { buildFaqPageSchema } from "../utils/blogFaqSchema";
 import { useRootClass } from "../hooks/useRootClass";
+import AdSlot from "../components/AdSlot";
 
 function ArticleHeadMeta({
   post,
@@ -233,13 +234,17 @@ function RelatedPostsSection({ relatedPosts, t, lang }) {
 
 function PostCta({ t }) {
   return (
-    <div className="post-cta">
-      <h3>{t.ctaTitle}</h3>
-      <p>{t.ctaDesc}</p>
-      <Link to={t.homeHref} className="cta-button">
-        {t.ctaButton}
-      </Link>
-    </div>
+    <>
+      {/* 広告は読み終わった所（本文・関連記事の後）にだけ置く。本文の途中に差し込まない（オーナー 2026-12-06「日和の型」） */}
+      <AdSlot placement="articleEnd" />
+      <div className="post-cta">
+        <h3>{t.ctaTitle}</h3>
+        <p>{t.ctaDesc}</p>
+        <Link to={t.homeHref} className="cta-button">
+          {t.ctaButton}
+        </Link>
+      </div>
+    </>
   );
 }
 
