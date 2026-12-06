@@ -238,8 +238,9 @@
       "diffPt": "{{diff}} pt",
       "compass": "At {{venue}}, a tailwind is {{tail}} and a headwind is {{head}} (pre-race wind direction)",
       "arc": "{{from}}–{{to}}",
-      "summary": "{{venue}} average {{rate}}% · {{n}} races · period {{from}}–{{to}}",
-      "footer": "Past figures; they do not guarantee today's results."
+      "summary": "{{venue}} average {{rate}}% · {{n}} races · period {{from}}–{{to}} (differs from the last-year table above)",
+      "footer": "Past figures; they do not guarantee today's results.",
+      "reference": "Reference (under 1,000 races)"
     },
     "wave": {
       "title": "Does wave height change the course-1 1st-place rate?",
@@ -252,7 +253,7 @@
       "omitted": "At {{venue}}, {{share}}% of races with 0–9 cm waves fall into {{bin}}, so the groups cannot be compared and the wave table is not shown.",
       "none": "No records in this period",
       "omittedOutside": "The {{outside}} races at 10 cm+ ({{outsideShare}}% of all) are not part of this comparison: only Edogawa has 300+ such races, and the all-venue difference did not reach the 3 pt threshold.",
-      "footer": "These differences overlap with wind differences. Past figures; they do not guarantee today's results."
+      "footer": "High-wave days are often windy too, so these differences overlap with wind differences. Past figures; they do not guarantee today's results."
     }
   },
   "raceDetailPage": {

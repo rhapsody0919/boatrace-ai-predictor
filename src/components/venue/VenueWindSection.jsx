@@ -78,7 +78,7 @@ function BinRow({ row, label, sub, testId }) {
       <div className="venue-wind-row__label">
         {label}
         <small>{sub}</small>
-        {row.reference && <small>{t("weatherInEscape.reference")}</small>}
+        {row.reference && <small>{t("venueCharacteristics.wind.reference")}</small>}
       </div>
       <div
         role="img"
