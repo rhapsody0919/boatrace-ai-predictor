@@ -103,8 +103,11 @@ function ReturnTrend({ vc, filter, boat, onSelect }) {
         <>
           {/* 枠番・絞り込みが替わったら押した位置を捨てる（残ると点の数が減ったときに落ちた。ファン評価 P0 2026-11-26） */}
           <RacerBoatReturnChart key={`${boat}-${points.length}`} points={points} />
-          {/* 図の下は凡例の1行だけ。偶然の幅・読み方・操作は「?」へ（plan.md §14、P-23） */}
-          <p className="racer-vc-note">○は単勝の払戻金が1,000円以上だった走</p>
+          {/* 図の下は凡例と操作の1行だけ。偶然の幅・読み方は「?」へ（plan.md §14、P-23）。
+              操作の案内は押す前に見えないと意味が無いので本文に残す（ファン評価 2026-12-07） */}
+          <p className="racer-vc-note">
+            ○は単勝の払戻金が1,000円以上だった走。図を押すと、その走の値が上に出ます
+          </p>
         </>
       ) : (
         <p className="racer-vc-note">この枠番の走が{TREND_FROM + 1}走未満のため、推移の線は出しません</p>
@@ -140,12 +143,13 @@ export default function RacerBoatReturns({ vc, vcLabel }) {
         <span className="racer-return-fold-hint">参考・{total}走・上の絞り込みが全て効きます</span>
       </summary>
       <ReturnTable rows={rows} />
-      <ReturnTrend vc={vc} filter={filter} boat={boat} onSelect={setPicked} />
-      {/* 表の下は凡例の1行だけ。定義・偶然の幅・読み方は「?」へ（plan.md §14、P-23） */}
+      {/* 表の直下は凡例の1行だけ。定義・偶然の幅・読み方は「?」へ（plan.md §14、P-23）。
+          「?」は表から離さない（ファン評価 2026-12-07） */}
       <p className="racer-vc-note">
         薄い字の行は6走未満
         <TermHintButton termKey="racerBoatReturnTable" />
       </p>
+      <ReturnTrend vc={vc} filter={filter} boat={boat} onSelect={setPicked} />
     </details>
   );
 }
