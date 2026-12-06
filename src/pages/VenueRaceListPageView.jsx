@@ -24,6 +24,7 @@ import VenuePcRail from "../components/venue/VenuePcRail";
 import { useMinWidth } from "../hooks/useMinWidth";
 import { useRootClass } from "../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
+import AdSlot from "../components/AdSlot";
 
 // SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189）。会場カードの頭に置き、
 // 次のレースの直前の塊（自動スクロールの着地点）に一緒に入れる。一覧の頭に置くと、着いたときに上へ隠れていた
@@ -84,6 +85,8 @@ function SectionsAfterList({ isToday, loading, error, venueCode, date, venueRace
       <VenueCourseSection venueCode={venueCode} today={tideToday(isToday, error, date, venueRaces)} />
       {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
       <VenueGuideArticles venueCode={venueCode} />
+      {/* 広告は一覧と後ろの節の後にだけ置く。読み込み中は出さない（上の return null）（オーナー 2026-12-06「日和の型」） */}
+      <AdSlot placement="venueEnd" />
     </>
   );
 }

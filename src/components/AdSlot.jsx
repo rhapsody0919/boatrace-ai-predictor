@@ -14,6 +14,10 @@ const AD_SLOTS = {
   raceEnd: "5430153476",
   // 記事の終わり（本文・関連記事の後、案内の前）
   articleEnd: "5492511463",
+  // トップ・会場のレース一覧・/today の一番下
+  homeEnd: "7322653799",
+  venueEnd: "7435489383",
+  todayEnd: "9757245440",
 };
 
 const AD_CLIENT = "ca-pub-4942038531343866";

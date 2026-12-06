@@ -1,0 +1,50 @@
+// トップ・会場・/today の広告の枠は中身の後（ページの一番下）にだけ、高さ 250px を先に取って出し、同意の無い端末には出さない
+// （オーナー 2026-12-06「日和の型」の2本目。src/components/AdSlot.jsx）
+import { test, expect } from "../fixtures.js";
+
+// [ページ, 枠の番号, 枠より上にあるべき中身]
+const PAGES = [
+  ["/", "7322653799", ".venue-grid-card--open, .venue-grid-card--closed"],
+  ["/venue/2", "7435489383", ".race-grid"],
+  ["/today", "9757245440", ".digest-grid"],
+];
+
+test.describe("同意した端末", () => {
+  test.use({ cookieConsent: "accepted" });
+
+  for (const [path, slotId, content] of PAGES) {
+    test(`${path}: 中身の後に 300×250 の枠を1つだけ置く`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator(content).first()).toBeAttached();
+      const slot = page.locator(".ad-slot ins.adsbygoogle");
+      await expect(slot).toHaveCount(1);
+      await expect(slot).toHaveAttribute("data-ad-slot", slotId);
+      // 中身が後から読み込まれて伸びるので、枠と中身を同じ時点で測り、そろうまで待つ
+      await expect
+        .poll(() =>
+          page.evaluate((sel) => {
+            const s = document.querySelector(".ad-slot ins.adsbygoogle").getBoundingClientRect();
+            const bottoms = [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect().bottom);
+            return { w: s.width, h: s.height, afterContent: s.top >= Math.max(...bottoms) };
+          }, content),
+        )
+        .toEqual({ w: 300, h: 250, afterContent: true });
+    });
+  }
+
+  test("/: 枠はトップの本文の最後の要素（途中に入らない）", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".main-content > .ad-slot")).toHaveCount(1);
+    expect(
+      await page.evaluate(() => document.querySelector(".main-content").lastElementChild.className),
+    ).toBe("ad-slot");
+  });
+});
+
+test("同意していない端末には3ページとも枠を描かない", async ({ page }) => {
+  for (const [path, , content] of PAGES) {
+    await page.goto(path);
+    await expect(page.locator(content).first()).toBeAttached();
+    await expect(page.locator(".ad-slot")).toHaveCount(0);
+  }
+});
