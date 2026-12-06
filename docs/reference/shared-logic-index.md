@@ -44,6 +44,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/harville.js` | — | normalizeProbs, impliedProbsFromOdds, condSecond, condThird, exactaProb ほか6件 |
 | `src/pure/hitJudge.js` | 複勝的中判定（2着以内） | isPlaceHit, isShowHit |
 | `src/pure/homeDataGuide.js` | — | HOME_DATA_GUIDE |
+| `src/pure/homeDataSource.js` | — | HOME_DATA_SOURCE |
 | `src/pure/inCautionMetrics.js` | /accuracy のイン崩れ注意度の実績で見せる2つの値（オーナー 2026-11-30）: 1号艇の1着率と3着外の率（4着以下。 | metricCount, metricRate, metricInterval, placeBreakdown, defaultTab ほか3件 |
 | `src/pure/indicatorBeforeRace.js` | 指標の定義: 大分類「直前（展示・気象・調整）」（ADR-0108、設計 docs/design/indicator-parts/plan.md §3、族は c… | BEFORE_RACE_INDICATORS |
 | `src/pure/indicatorLayout.js` | 画面の並べ方の保存（ADR-0108 決定2、docs/design/my-dashboard/spec.md §3）。 | layoutKey, parseLayout, serializeLayout, itemKey, normalizeLayout ほか6件 |
@@ -773,4 +774,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 731 ファイル / export 3909 件。
+対象 732 ファイル / export 3910 件。
