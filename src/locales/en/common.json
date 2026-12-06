@@ -3388,7 +3388,11 @@
         "neutral": "No major change before/after"
       },
       "partsHistoryEmpty": "No parts or propeller change records found for this motor",
-      "partsHistoryNote": "💡 A parts or propeller change alone can be either a sign of declining motor performance or a sign of improvement right after maintenance. The badge compares average exhibition time before and after the change as a rough guide only, and does not guarantee results.",
+      "partsHistoryNote": "💡 A parts or propeller change alone can be either a sign of declining motor performance or a sign of improvement right after maintenance. The average exhibition time before and after the change (up to 3 days each) is shown as a rough guide only, and does not guarantee results.",
+      "partsExhibitionDiff": "Exhibition time: {{before}} over {{beforeDays}} days before → {{after}} over {{afterDays}} days after ({{diff}})",
+      "partsExhibitionFaster": "{{sec}}s faster",
+      "partsExhibitionSlower": "{{sec}}s slower",
+      "partsExhibitionSame": "no change",
       "note": "💡 Click a table row to see that motor's trend across meets. The gold-framed value is the motor with the highest official top-2 rate in this race.",
       "highlightNote": "💡 The gold-framed value is the motor with the highest official top-2 rate in this race.",
       "rowClickNote": "💡 Click a table row to see that motor's trend across meets.",
