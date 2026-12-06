@@ -14,6 +14,10 @@ import RacerMeetStanding from "../components/racer/RacerMeetStanding";
 import { Link } from "react-router-dom";
 import DataFetchError from "../components/DataFetchError";
 import InlineFetchError from "../components/InlineFetchError";
+import { useTranslation } from "react-i18next";
+import { useMinWidth } from "../hooks/useMinWidth";
+import { useRootClass } from "../hooks/useRootClass";
+import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
 
 function PeriodSection({ periodFailed, periodRows, onRetry, racerName, courseBaseline }) {
   if (periodFailed) return <InlineFetchError onRetry={onRetry} />;
@@ -24,14 +28,13 @@ function PeriodSection({ periodFailed, periodRows, onRetry, racerName, courseBas
   );
 }
 
-// 取得が終わって失敗しなかったときの本体（元の RacerProfile の `!loading && !error` の中身）
-export default function RacerProfileLoaded({
+// プロフィールからニュースまでの節（PC とスマホで同じ並び）
+function RacerSections({
   racerId,
   data,
   displayName,
   front,
   period,
-  summary,
   motorStatus,
   stats,
   statsLoading,
@@ -40,28 +43,6 @@ export default function RacerProfileLoaded({
 }) {
   return (
     <>
-      <RacerProfileHeader
-        profile={data.profile}
-        grade={data.grade}
-        racerId={racerId}
-        isInya={front.frontTaking?.isInya === true}
-      />
-      {/* PC（1200px 以上）で今日の出走｜成績の要約の2列にする包み。1199px 以下は display: contents（RacerProfile.css） */}
-      <div className="racer-profile-top">
-        {data.profile && <RacerTodayRuns racerId={racerId} periodRows={period.periodRows} />}
-        {data.profile && !period.periodFailed && (
-          <RacerSummaryBlock
-            racerId={racerId}
-            name={displayName}
-            grade={data.grade}
-            periodRows={period.periodRows}
-            // 期別の行が届く前は undefined（取得中）、届いて出走が無ければ null
-            summary={period.periodRows ? summary : undefined}
-            front={front.frontTaking}
-          />
-        )}
-      </div>
-      {data.profile && <RacerPageToc />}
       <div id="racer-profile">
         <RacerProfileCard profile={data.profile} racerId={racerId} />
         {data.profile && (
@@ -104,6 +85,88 @@ export default function RacerProfileLoaded({
           <RacerNewsList news={data.news} />
         </div>
       )}
+    </>
+  );
+}
+
+// PC（1440px 以上）の左の面: 今日の出走・ご意見の入口。目次は本文の頭に横の一覧のまま（既存の目次の試験の形、見本との違い）。浮いたご意見のボタンは body の pc-rail-page で消す
+function RacerPcRail({ todayRuns }) {
+  const { t } = useTranslation();
+  useRootClass("body", "pc-rail-page");
+  useRootClass("body", "racer-pc-header");
+  return (
+    <>
+      {todayRuns}
+      <button
+        type="button"
+        className="racer-pc__feedback"
+        onClick={() => window.dispatchEvent(new Event(OPEN_SITE_FEEDBACK_EVENT))}
+      >
+        {t("raceSummary.pcFeedback")}
+      </button>
+    </>
+  );
+}
+
+// 取得が終わって失敗しなかったときの本体（元の RacerProfile の `!loading && !error` の中身）
+export default function RacerProfileLoaded({
+  racerId,
+  data,
+  displayName,
+  front,
+  period,
+  summary,
+  motorStatus,
+  stats,
+  statsLoading,
+  todayVenueCode,
+  onHistoryStateChange,
+}) {
+  // PC（1440px 以上、pc-zero 4/5、2026-12-05 オーナー承認の見本）: 見出しを1行に、左に今日の出走（貼り付く）、本文に成績
+  const wide = useMinWidth(1440) && Boolean(data.profile);
+  const todayRuns = data.profile && <RacerTodayRuns racerId={racerId} periodRows={period.periodRows} />;
+  const summaryBlock = data.profile && !period.periodFailed && (
+    <RacerSummaryBlock
+      racerId={racerId}
+      name={displayName}
+      grade={data.grade}
+      periodRows={period.periodRows}
+      // 期別の行が届く前は undefined（取得中）、届いて出走が無ければ null
+      summary={period.periodRows ? summary : undefined}
+      front={front.frontTaking}
+    />
+  );
+  const body = <RacerSections {...{ racerId, data, displayName, front, period, motorStatus, stats }} {...{ statsLoading, todayVenueCode, onHistoryStateChange }} />;
+  return (
+    <>
+      <RacerProfileHeader
+        profile={data.profile}
+        grade={data.grade}
+        racerId={racerId}
+        isInya={front.frontTaking?.isInya === true}
+        wide={wide}
+      />
+      {/* 幅が変わっても下の節（絞り込みの状態を持つ）を作り直さないよう、本文の包みと目次・節の位置は PC とスマホで同じにする */}
+      <div className={wide ? "racer-pc" : undefined}>
+        {wide && (
+          <aside className="racer-pc__rail">
+            <RacerPcRail todayRuns={todayRuns} />
+          </aside>
+        )}
+        <div className="racer-pc__main">
+          {wide ? (
+            summaryBlock
+          ) : (
+            // PC（1200〜1439px）で今日の出走｜成績の要約の2列にする包み。1199px 以下は display: contents（RacerProfile.css）
+            <div className="racer-profile-top">
+              {todayRuns}
+              {summaryBlock}
+            </div>
+          )}
+          {data.profile && <RacerPageToc />}
+          {body}
+        </div>
+      </div>
     </>
   );
 }

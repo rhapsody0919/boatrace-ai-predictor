@@ -155,3 +155,93 @@
     display: none;
   }
 }
+
+/* PC の配置（pc-zero 4/5、2026-12-05 オーナー承認の見本と骨組み）。1440px 以上は 見出しを全幅の1行、その下に
+   左 248px（今日の出走・ご意見、貼り付く）＋本文（1088〜1200px）。中身の幅は min(画面−80px, 1472px)（レース・会場と同じ）。
+   本文の上限 1200px は保つ。1439px 以下は上の並びのまま。印（body の racer-pc-header・racer-profile-header--pc）は RacerProfileLoaded と見出しが付ける。:has() は使わない */
+@media (min-width: 1440px) {
+  html body.racer-pc-header .racer-profile-page,
+  html body.racer-pc-header .header-content {
+    max-width: min(calc(100vw - 80px), 1472px);
+  }
+
+  html body.racer-pc-header .racer-profile-page {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* 見出し: 名前・お気に入り・よみ・支部・級・登録番号・期・年齢・イン屋 を1行に */
+  .racer-profile-page .racer-profile-header--pc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--spacing-4);
+    row-gap: var(--spacing-1);
+    padding: var(--spacing-2) 0 var(--spacing-4);
+  }
+
+  .racer-profile-page .racer-profile-header--pc :is(h1, .racer-profile-header-kana) {
+    margin: 0;
+  }
+
+  .racer-profile-page .racer-profile-header--pc .racer-profile-header-meta {
+    align-items: center;
+  }
+
+  .racer-profile-page .racer-profile-header-pcfacts {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .racer-pc {
+    display: grid;
+    grid-template-columns: 248px minmax(1088px, 1200px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .racer-pc__main {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  /* 左の面は aside ごと貼り付ける（中の要素の sticky は、親が中身と同じ高さで効かない） */
+  .racer-pc__rail {
+    grid-column: 1;
+    position: sticky;
+    top: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+  }
+
+  .racer-pc__rail [data-testid="racer-today-runs"] {
+    margin: 0;
+  }
+
+  /* 登録番号・支部・登録期は見出しの1行にあるので、プロフィールの最初の3枠は出さない（詳細の畳みは残す） */
+  .racer-pc__main .racer-profile-card > .racer-profile-facts-grid:first-child {
+    display: none;
+  }
+
+  .racer-pc__feedback {
+    position: sticky;
+    bottom: 0;
+    flex: none;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--brand-accent-primary);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    box-shadow: 0 -6px 8px var(--surface-page);
+    color: var(--brand-accent-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+}

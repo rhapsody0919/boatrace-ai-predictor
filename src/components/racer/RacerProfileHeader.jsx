@@ -3,6 +3,8 @@ import FavoriteStarButton from "../common/FavoriteStarButton.jsx";
 import "./RacerProfileHeader.css";
 import { formatRacerKana } from "../../utils/racerName";
 import { RACER_FRONT_TAKING_ID } from "./RacerFrontTaking";
+import { racerAgeOn } from "../../pure/racerAge";
+import { getTodayJST } from "../../utils/dateUtils";
 
 // 札を押すと前付けの説明へ移る。「動きを減らす」設定のときはスクロールを滑らかにしない
 function scrollToFrontTaking() {
@@ -11,6 +13,26 @@ function scrollToFrontTaking() {
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
+
+// PC（1440px 以上、pc-zero 4/5）の見出しの1行に足す 登録番号・登録期・年齢（骨組みの見出し。プロフィールの同じ3つは本文で隠す）
+function PcFacts({ wide, profile, racerId }) {
+  if (!wide || !profile) return null;
+  const age = racerAgeOn(profile.birth_date, getTodayJST());
+  const facts = [
+    `登録番号 ${racerId}`,
+    profile.registration_period ?? null, // 値は「43期」の形（DB のまま）
+    age != null ? `${age}歳` : null,
+  ].filter(Boolean);
+  return (
+    <span className="racer-profile-header-pcfacts" translate="no" data-testid="racer-header-pc-facts">
+      {facts.join("・")}
+    </span>
+  );
+}
+
+// 1440px 以上は見出しを1行に並べる印（RacerProfile.css。選手の CSS は :has() を使わない、verify-racer-css-no-has）
+const headerClassOf = (wide) =>
+  wide ? "racer-profile-header racer-profile-header--pc" : "racer-profile-header";
 
 /**
  * 選手個別ページのヒーロー部分（氏名・よみ・支部・級別）
@@ -22,6 +44,7 @@ export default function RacerProfileHeader({
   grade,
   racerId,
   isInya = false,
+  wide = false,
 }) {
   const { t } = useTranslation();
   const name =
@@ -29,7 +52,7 @@ export default function RacerProfileHeader({
   const kana = formatRacerKana(profile?.name_kana);
 
   return (
-    <div className="racer-profile-header">
+    <div className={headerClassOf(wide)}>
       <div className="favorite-star-header-row">
         <h1 translate="no">{name}</h1>
         {racerId && (
@@ -54,6 +77,7 @@ export default function RacerProfileHeader({
           </span>
         )}
         {grade && <span className="racer-profile-header-grade">{grade}</span>}
+        <PcFacts wide={wide} profile={profile} racerId={racerId} />
         {isInya && (
           <button
             type="button"
