@@ -33,6 +33,7 @@ import "./VenueGridPage.css";
 // 過去日付ビューのレイアウト（.race-detail-page/.page-header/.back-link等）は
 // 旧RaceDetail.jsxのスタイルを流用する
 import "./RaceDetail.css";
+import AdSlot from "../components/AdSlot";
 import {
   TodayVenuesSection,
   HomeBlogSection,
@@ -200,6 +201,8 @@ function TodayVenueGridPage() {
           <HomeAiIntro lastUpdated={lastUpdated} />
 
           <HomeBlogSection t={t} i18n={i18n} localize={localize} />
+          {/* 広告はページの一番下にだけ置く（オーナー 2026-12-06「日和の型」） */}
+          <AdSlot placement="homeEnd" />
         </main>
       </div>
 

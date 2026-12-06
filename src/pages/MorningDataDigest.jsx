@@ -53,6 +53,7 @@ import TodayInCaution from "../components/digest/InCautionDigestSections";
 import DailyShortcuts from "../components/digest/DailyShortcuts";
 import { isInCautionEnabled } from "../config/featureFlags";
 import "./MorningDataDigest.css";
+import AdSlot from "../components/AdSlot";
 
 // 文言は src/data/morningDigestCopy.js が唯一の出所。AIクローラー向け
 // スナップショット（scripts/generate-ai-snapshots.js）も同じ定数を読むため、
@@ -440,6 +441,8 @@ function MorningDataDigest() {
         />
 
         {digest?.state === "generated" && <GeneratedDigest view={view} t={t} />}
+        {/* 広告は中身の後にだけ置く（オーナー 2026-12-06「日和の型」） */}
+        {digest?.state === "generated" && <AdSlot placement="todayEnd" />}
       </div>
     </>
   );
