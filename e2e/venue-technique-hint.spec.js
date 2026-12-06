@@ -9,6 +9,11 @@ const techniqueRows = [
 ].map((r) => ({ id: 1, venue_code: VENUE, last_updated: "2026-10-01", created_at: null, ...r }));
 
 test("決まり手の節の本文に注意書きを置かず、見出しの「?」に入れる", async ({ page }) => {
+  await page.route("**/api/outcome-distribution*", (route) =>
+    route.fulfill({
+      json: { venue_code: VENUE, venue_name: "戸田", total_races: 40, last_updated: "2026-10-01", data: { 1: [{ second_boat: 2, third_boat: 3, count: 20, probability: 50 }] } },
+    }),
+  );
   await page.route("**/rest/v1/winning_technique_stats*", (route) =>
     route.fulfill({ json: techniqueRows }),
   );
