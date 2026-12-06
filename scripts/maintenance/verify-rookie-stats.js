@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {
   kmMedian,
+  kmCumulativeAt,
   bootstrapInterval,
   withinRacerChange,
   bandTotals,
@@ -22,6 +23,10 @@ const wonOnly = racers.filter((r) => r.firstWin != null);
 assert.equal(kmMedian(wonOnly), 100, "勝った人だけなら 50・100・200 の中央値 100");
 assert.equal(kmMedian(racers), 200, "打ち切りを含めると、生存が 0.5 を割るのは 200 走目");
 assert.equal(kmMedian([{ total: 80, firstWin: null }]), null, "誰も勝っていなければ中央値は出ない");
+// 累積の割合は 1−生存: 100走目までに 1−(4/5)(3/4)=0.4、200走目までに 0.7
+assert.ok(Math.abs(kmCumulativeAt(racers, 100) - 0.4) < 1e-9);
+assert.ok(Math.abs(kmCumulativeAt(racers, 200) - 0.7) < 1e-9);
+assert.equal(kmCumulativeAt(racers, 10), 0);
 
 // 乱数は種で決まる（区間が再実行で同じ）
 const a = seededRandom(7);

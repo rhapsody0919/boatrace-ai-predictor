@@ -35,10 +35,10 @@ export const BANDS = [
 export const MIN_RUNS_IN_BAND = 40;
 
 const RUNS_CTE = `with rp as (
-  select racer_id, nullif(regexp_replace(registration_period, '\\D', '', 'g'), '')::int pn from racer_profiles
+  select racer_id, branch, nullif(regexp_replace(registration_period, '\\D', '', 'g'), '')::int pn from racer_profiles
 ), latest as (select max(pn) mx from rp),
 runs as (
-  select f.racer_id, rp.pn, f.course, f.start_timing, f.finish_code,
+  select f.racer_id, rp.branch, rp.pn, f.course, f.start_timing, f.finish_code,
     row_number() over (partition by f.racer_id order by f.race_date, f.race_id) k
   from run_facts f join rp using (racer_id), latest
   where rp.pn >= latest.mx - ${PERIODS_BACK}
@@ -48,8 +48,8 @@ runs as (
 const ST_OK = "start_timing > 0 and start_timing < 1 and finish_code not in ('F', 'L0', 'L1')";
 
 export const SQL_RACERS = `${RUNS_CTE}
-select racer_id, pn, max(k)::int total, (min(k) filter (where finish_code = '01'))::int first_win
-from runs group by 1, 2`;
+select racer_id, branch, pn, max(k)::int total, (min(k) filter (where finish_code = '01'))::int first_win
+from runs group by 1, 2, 3`;
 
 export const SQL_BANDS = `${RUNS_CTE}
 select racer_id,
@@ -93,6 +93,26 @@ export function kmMedian(racers) {
   }
   return null;
 }
+
+/**
+ * 初1着の累積の割合（1−生存）。t 走目までに初1着を挙げた人の割合を、打ち切りを含めて出す。
+ * @returns {number} 0〜1
+ */
+export function kmCumulativeAt(racers, t) {
+  const events = racers.map((r) => (r.firstWin != null ? { t: r.firstWin, won: true } : { t: r.total, won: false }));
+  const times = [...new Set(events.map((e) => e.t))].filter((x) => x <= t).sort((x, y) => x - y);
+  let atRisk = events.length;
+  let survival = 1;
+  for (const u of times) {
+    const wins = events.filter((e) => e.t === u && e.won).length;
+    const censored = events.filter((e) => e.t === u && !e.won).length;
+    if (wins > 0) survival *= 1 - wins / atRisk;
+    atRisk -= wins + censored;
+  }
+  return 1 - survival;
+}
+
+export const CUMULATIVE_AT = [50, 100, 200];
 
 /** 選手を単位に引き直すブートストラップの 95% 区間（中央値が出なかった回は除く） */
 export function bootstrapInterval(items, stat, { reps = 2000, seed = 1 } = {}) {
@@ -181,6 +201,7 @@ async function main() {
     const extended = { query: (text) => client.query({ text, queryMode: "extended" }) };
     const racers = (await query(extended, SQL_RACERS)).map((r) => ({
       racerId: String(r.racer_id),
+      branch: r.branch == null ? null : String(r.branch),
       period: Number(r.pn),
       total: Number(r.total),
       firstWin: r.first_win == null ? null : Number(r.first_win),
@@ -211,6 +232,12 @@ async function main() {
         won: racers.filter((r) => r.firstWin != null).length,
         km_median_run: kmMedian(racers),
         km_median_ci95: bootstrapInterval(racers, kmMedian),
+        km_cumulative: CUMULATIVE_AT.map((t) => ({ run: t, share: Math.round(kmCumulativeAt(racers, t) * 1000) / 1000 })),
+        fukuoka: (() => {
+          // 福岡支部（SNS の最初の領域）。全国との差は言えない（区間が重なる）ので、比べずに値だけ残す
+          const fk = racers.filter((r) => r.branch === "福岡");
+          return { racers: fk.length, won: fk.filter((r) => r.firstWin != null).length, km_median_run: kmMedian(fk), km_median_ci95: bootstrapInterval(fk, kmMedian) };
+        })(),
       },
       bands: bandTotals(bands),
       within: {

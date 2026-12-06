@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T14:02:45.042Z",
+  "generated_at": "2026-12-06T14:24:00.814Z",
   "definition": {
     "periods": [
       134,
@@ -17,7 +17,30 @@
     "km_median_ci95": [
       138,
       196
-    ]
+    ],
+    "km_cumulative": [
+      {
+        "run": 50,
+        "share": 0.107
+      },
+      {
+        "run": 100,
+        "share": 0.297
+      },
+      {
+        "run": 200,
+        "share": 0.607
+      }
+    ],
+    "fukuoka": {
+      "racers": 22,
+      "won": 10,
+      "km_median_run": 155,
+      "km_median_ci95": [
+        120,
+        243
+      ]
+    }
   },
   "bands": [
     {
