@@ -5,6 +5,8 @@ import {
 } from "../pure/returnReason.js";
 import { MY_EFFECT_KEY, openMyEffect, addMyEffect, visitMyEffect, myUserOf } from "../pure/myEffect.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
+import { MY_ARM_KEY, assignMyArm, parseMyArm } from "../pure/myArm.js";
+import { MY_DASHBOARD_PUBLIC, MY_ARM_UNTIL } from "../config/featureFlags.js";
 
 // Cookie同意管理
 const CONSENT_KEY = "boatai:cookie-consent";
@@ -89,6 +91,7 @@ export const trackPageView = (pathWithSearch) => {
     // 読み込みの最初の page_view にも組が付くよう、送る前に付ける（イベントの時点の値で報告される場合に備える）
     setReturnArm();
     setMyUser();
+    setMyArm();
   }
   const pageLocation = `${window.location.origin}${pathWithSearch}`;
   window.gtag("event", "page_view", {
@@ -199,6 +202,29 @@ export const setMyUser = () => {
   if (!window.gtag) return;
   try {
     window.gtag("set", "user_properties", { my_user: myUserOf(localStorage.getItem(MY_EFFECT_KEY)) });
+  } catch {
+    // ストレージが使えない環境では付けない
+  }
+};
+
+// ヘッダの出し分けの組（my_arm、src/pure/myArm.js）を、公開の後の読み込みの最初（main.jsx）に決めて端末に保存する。
+// 同意に依らない・送らない。保存できない端末（プライベートモード等）は組を持たない（読み込みのたびに組が変わるので比べに入れない）
+export const recordMyArm = (now = new Date(), { isPublic = MY_DASHBOARD_PUBLIC, until = MY_ARM_UNTIL, rand = Math.random() } = {}) => {
+  if (!isPublic) return;
+  try {
+    const { save } = assignMyArm(localStorage.getItem(MY_ARM_KEY), { today: getDaysAgoJST(0, now), until, rand });
+    if (save) localStorage.setItem(MY_ARM_KEY, save);
+  } catch {
+    // ストレージが使えない環境では組を持たない（ヘッダは出す）
+  }
+};
+
+// 組を持つ端末だけ、読み込みの最初の page_view より前に my_arm を付ける（窓の後も付け続ける。比べるときは期間を窓に絞る）
+export const setMyArm = () => {
+  if (!window.gtag) return;
+  try {
+    const arm = parseMyArm(localStorage.getItem(MY_ARM_KEY));
+    if (arm) window.gtag("set", "user_properties", { my_arm: arm });
   } catch {
     // ストレージが使えない環境では付けない
   }
