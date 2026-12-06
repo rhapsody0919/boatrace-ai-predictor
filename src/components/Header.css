@@ -166,7 +166,7 @@
 }
 
 /* 480px 以下は ☰ の中の一番上だけに出す（ヘッダに置くとロゴの名が2行に折れる） */
-.nav-my-menu {
+.submenu .nav-my-menu {
   display: none;
 }
 
