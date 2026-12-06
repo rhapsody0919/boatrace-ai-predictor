@@ -42,11 +42,6 @@
   color: var(--text-primary);
 }
 
-.vds-lede-accent {
-  font-weight: var(--font-weight-bold);
-  color: var(--brand-accent-primary);
-}
-
 .vds-stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));

@@ -141,12 +141,11 @@ function Lede({ summary, trend }) {
       )}
       {trend.nigeRate !== null && (
         <>
+          {/* 強調色を外した。偶然の幅を見ずに1つの率だけを目立たせていた（plan.md §14、V-24） */}
           {" "}
-          <span className="vds-lede-accent">
-            {t("venueDaySummary.ledeNige", {
-              rate: trend.nigeRate.toFixed(0),
-            })}
-          </span>
+          {t("venueDaySummary.ledeNige", {
+            rate: trend.nigeRate.toFixed(0),
+          })}
         </>
       )}
       {/* 当日は1着艇の実進入コースが取れないため、コース付き／コース無しの
