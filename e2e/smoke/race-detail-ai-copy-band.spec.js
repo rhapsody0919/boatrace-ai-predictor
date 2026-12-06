@@ -1,4 +1,4 @@
-// 「AI用にコピー」の帯の見た目（G1 作り直し 3/5）: 閉じた形が標準・「変える」の開閉と覚え・質問の例・範囲・44px・ダークの色
+// 「AI用にコピー」の帯の見た目（G1 作り直し 3/5）: 閉じた形が標準・「変える」の開閉（覚えない）・質問の例・範囲・44px・ダークの色
 import { test, expect } from "../fixtures.js";
 import { openFixedRaceBeforeStart } from "./helpers.js";
 import { routeAnalogyV16 } from "../analogy-v16-fixture.js";
@@ -53,13 +53,13 @@ test.describe("AI用にコピー: 帯の見た目", () => {
     });
   }
 
-  test("「変える」を開くと範囲・質問・質問の例・全文・断りと20歳以上の1行が出て、開閉は覚えられる", async ({ page }) => {
-    // 再読み込みを2回挟むので、手元の負荷で60秒を超えないよう伸ばす（期待は変えない）
+  test("「変える」を開くと範囲・質問・質問の例・全文・断りと20歳以上の1行が出て、開閉は覚えない（開き直すと閉じた形）", async ({ page }) => {
+    // 再読み込みを挟むので、手元の負荷で60秒を超えないよう伸ばす
     test.setTimeout(150000);
     await openRace(page);
     await toggle(page).click();
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
-    expect(await page.evaluate((k) => localStorage.getItem(k), OPEN_KEY)).toBe("open");
+    expect(await page.evaluate((k) => localStorage.getItem(k), OPEN_KEY)).toBeNull();
     // 開く中身と aria-controls で結ぶ（読み上げが「開く先」を辿れる）
     const controls = await toggle(page).getAttribute("aria-controls");
     expect(controls).toBeTruthy();
@@ -75,13 +75,20 @@ test.describe("AI用にコピー: 帯の見た目", () => {
     await expect(banner).toContainText("日本国内に住む20歳以上");
     // 予算・点数の欄は置かない
     await expect(banner.getByRole("textbox")).toHaveCount(0);
+    // 一度開いても、開き直すと閉じた形（どのレースでも長い帯にならない。オーナー 2026-12-06）
     await page.reload();
     await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({ timeout: 15000 });
-    await expect(toggle(page)).toHaveAttribute("aria-expanded", "true");
-    await toggle(page).click();
-    expect(await page.evaluate((k) => localStorage.getItem(k), OPEN_KEY)).toBe("closed");
-    await page.reload();
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("radiogroup")).toHaveCount(0);
+  });
+
+  test("前に開閉を覚えた端末（ai-copy-open=open が残る）でも、閉じた形で出る", async ({ page }) => {
+    await page.addInitScript((k) => localStorage.setItem(k, "open"), OPEN_KEY);
+    await openRace(page);
+    await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("radiogroup")).toHaveCount(0);
+    const box = await page.locator(".ai-copy-banner").boundingBox();
+    expect(box.height).toBeLessThanOrEqual(CLOSED_HEIGHT_MAX);
   });
 
   test("「変える」を開いただけでは、新しい取得（/rest/v1）が増えない（質問の例は押したときだけ文を組む）", async ({ page }) => {

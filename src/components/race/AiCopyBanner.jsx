@@ -4,7 +4,7 @@ import AiCopyButton from "./AiCopyButton";
 import AiCopyBatchButton from "./AiCopyBatchButton";
 import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
-import { useAiCopyBandOpen, useAiCopyScope } from "../../hooks/useAiCopyPrefs";
+import { useAiCopyScope } from "../../hooks/useAiCopyPrefs";
 import { AI_COPY_SCOPE } from "../../hooks/useAiCopyResearchRows";
 import { getAiCopyPromptLabel, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
 import { trackEvent } from "../../utils/analytics";
@@ -108,7 +108,8 @@ export default function AiCopyBanner({
   onCopy,
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useAiCopyBandOpen();
+  // 開閉は覚えず、毎回閉じた形から（オーナー 2026-12-06「長くてうざい」）
+  const [open, setOpen] = useState(false);
   const [scope] = useAiCopyScope();
   const settingsId = useId();
   // AiCopyButton自体もisReadyで自身を隠すが、帯の他の要素だけが先に出て肝心のボタンが無い

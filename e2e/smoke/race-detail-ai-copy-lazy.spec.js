@@ -36,13 +36,13 @@ test.describe("AI用にコピー: 龍神の集計は押したときだけ取る"
   });
 
   test("全文を開いたときに取り、取れるまでは「読み込み中」を出す", async ({ page }) => {
-    // 全文は「変える」を開いた中にある（G1 作り直し 3/5）。開いた状態から始める
-    await page.addInitScript(() => localStorage.setItem("boatai-user:ai-copy-open", "open"));
+    // 全文は「変える」を開いた中にある（G1 作り直し 3/5。開閉は覚えないので、帯が出てから開く）
     await routeAnalogyV16(page, { preview: false });
     const calls = countResearchCalls(page);
     await openFixedRaceBeforeStart(page);
     await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({ timeout: 15000 });
     expect(calls.facts).toBe(0);
+    await page.locator(".ai-copy-banner__summary .ai-copy-banner__toggle").click();
     await page.getByRole("button", { name: "コピーされる全文を見る" }).click();
     const preview = page.getByTestId("ai-copy-preview");
     await expect(preview).toContainText("## 龍神レーダーの集計の値");

@@ -1,5 +1,7 @@
 /**
- * 「AI用にコピー」の帯の設定（渡す範囲・「変える」を開いたか）を覚える。
+ * 「AI用にコピー」の帯の渡す範囲を覚える。
+ * 「変える」の開閉は覚えない（一度開くとどのレースでも開いた形になり、帯が長くなる。オーナー 2026-12-06）。
+ * 前に覚えた boatai-user:ai-copy-open は読まない。
  * キーは boatai-user: 接頭辞（キャッシュの全削除 boatai:* で消えないユーザー保存の名前空間、BOA-665）。
  * 帯・全文・ページ末尾のボタンが同じ値を見るので、モジュールの値を useSyncExternalStore で共有する。
  */
@@ -7,7 +9,6 @@ import { useSyncExternalStore } from "react";
 import { AI_COPY_SCOPE } from "./useAiCopyResearchRows";
 
 export const AI_COPY_SCOPE_KEY = "boatai-user:ai-copy-scope";
-export const AI_COPY_OPEN_KEY = "boatai-user:ai-copy-open";
 
 const memory = new Map();
 const listeners = new Set();
@@ -41,7 +42,6 @@ const subscribe = (notify) => {
 };
 
 const isScope = (v) => v === AI_COPY_SCOPE.TABLE || v === AI_COPY_SCOPE.RYUJIN;
-const isFlag = (v) => v === "open" || v === "closed";
 
 /** 渡す範囲。既定は龍神の集計も（ファン評価 12/2 の一番の不足） */
 export function useAiCopyScope() {
@@ -51,14 +51,4 @@ export function useAiCopyScope() {
     () => AI_COPY_SCOPE.RYUJIN, // サーバー描画（verify の renderToString 等）は保存を読めないので既定
   );
   return [scope, (next) => isScope(next) && writeValue(AI_COPY_SCOPE_KEY, next)];
-}
-
-/** 「変える」を開いているか。既定は閉じた形（高さを抑え、タブを押し下げない） */
-export function useAiCopyBandOpen() {
-  const flag = useSyncExternalStore(
-    subscribe,
-    () => readValue(AI_COPY_OPEN_KEY, "closed", isFlag),
-    () => "closed",
-  );
-  return [flag === "open", (open) => writeValue(AI_COPY_OPEN_KEY, open ? "open" : "closed")];
 }
