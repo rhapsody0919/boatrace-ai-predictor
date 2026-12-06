@@ -5,6 +5,7 @@ import { supabase } from "./supabaseClient";
 import { isNoRaceResult } from "../utils/raceResultUsable.js";
 import { toReturnRate } from "../utils/racerVenueBoatStats.js";
 import { fetchAllByIn, withCache } from "./core.js";
+import { raceWindowStart } from "../pure/raceId.js";
 import { raceOddsCacheTtl } from "./raceQueries.js";
 
 /**
@@ -235,9 +236,8 @@ export function getRaceRacerBoatReturnRate(raceId) {
         return withEmptyReturnRate(entries);
       }
 
-      const cutoffDate = new Date();
-      cutoffDate.setDate(cutoffDate.getDate() - 180);
-      const cutoffStr = cutoffDate.toISOString().split("T")[0];
+      // 起点はレースの日（見た日でない。windows-inventory §8.1）
+      const cutoffStr = raceWindowStart(raceId, 180);
 
       const relevantPastEntries = await fetchPastEntriesByRacer(
         racerIds,
@@ -320,9 +320,8 @@ export function getRaceTechniqueProfileBreakdown(raceId) {
         }));
       }
 
-      const ninetyDaysAgo = new Date();
-      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      const cutoffStr = ninetyDaysAgo.toISOString().split("T")[0];
+      // 起点はレースの日（見た日でない。windows-inventory §8.1）
+      const cutoffStr = raceWindowStart(raceId, 90);
 
       const { data: pastEntries } = await supabase
         .from("race_entries")
