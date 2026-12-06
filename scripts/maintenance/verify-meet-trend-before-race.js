@@ -6,7 +6,23 @@
  */
 import assert from "node:assert/strict";
 import { buildSelectedModel } from "../../src/pure/meetTrendRows.js";
-import { rec } from "./verifyData/frontend-pure-functions-common.js";
+
+// 走の行（getRacerScopedRaceStats の形の、この検査に要る列だけ）。共通の rec は製品の dateUtils を読むので使わない
+const rec = ({ raceId, boatNumber, startTiming }) => ({
+  raceId,
+  date: raceId.slice(0, 10),
+  venueCode: Number(raceId.slice(11, 13)),
+  boatNumber,
+  raceGrade: "ippan",
+  rank1: 1,
+  rank2: 2,
+  rank3: 3,
+  rank4: 4,
+  rank5: 5,
+  rank6: 6,
+  startTiming,
+  actualCourse: null,
+});
 
 const raceId = "2026-09-20-01-05";
 const records = [
