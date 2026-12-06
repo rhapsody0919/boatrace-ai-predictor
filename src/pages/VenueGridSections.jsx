@@ -4,6 +4,7 @@ import Footer from "../components/Footer";
 import UpdateStatus from "../components/UpdateStatus";
 import IntroBanner from "../components/IntroBanner";
 import FavoriteRunsSection from "../components/favorites/FavoriteRunsSection";
+import { useFavorites } from "../hooks/useFavorites";
 import FirstVisitGuideCard from "../components/FirstVisitGuideCard";
 import UpcomingDeadlineRaces from "../components/UpcomingDeadlineRaces";
 import {
@@ -35,6 +36,96 @@ function TitledVenueGrid({ t, localize, venuesData, nowHHMM, nextOpenDates }) {
         nextOpenDates={nextOpenDates}
       />
     </>
+  );
+}
+
+// 会場の一覧の場所（読み込み中は骨組み、失敗はエラー、取れたら見出しつきの一覧）
+function BoardVenueGrid({ t, localize, venuesData, nowHHMM, nextOpenDates, loading, error }) {
+  return loading ? (
+    <VenueGridSkeleton />
+  ) : error ? (
+    /* 取得に失敗したら会場グリッドを出さない。出すと venuesData が空のため
+       24会場すべてが「本日開催なし」になり、エラー表示と矛盾する（BOA-668）。
+       「本日開催なし」は取得に成功して0件だったときだけ出す */
+    <DataFetchError
+      detail={error === FETCH_FAILED_ERROR ? null : error}
+    />
+  ) : (
+    <TitledVenueGrid
+      {...{ t, localize, venuesData, nowHHMM, nextOpenDates }}
+    />
+  );
+}
+
+// 会場の一覧と案内の包み
+function HomeTodayBoard({
+  t,
+  i18n,
+  localize,
+  nowHHMM,
+  isFirstVisit,
+  venuesData,
+  loading,
+  error,
+  nextOpenDates,
+}) {
+  const { racers, venues: favVenues } = useFavorites();
+  const hasFavorites = racers.length > 0 || favVenues.length > 0;
+  const venueGridReady = !loading && !error;
+  // ☆の選手の今日の出走（GS04-6〜8）。出走の行は予測の応答を自分で読む
+  // （venuesData は racerId を持たない）。venuesData は代わりの表示
+  // （☆の会場・今日の SG・G1）だけに使う
+  const favoriteRuns = (
+    <FavoriteRunsSection
+      nextOpenDates={nextOpenDates}
+      venuesData={venuesData}
+      nowHHMM={nowHHMM}
+    />
+  );
+  return (
+      <div className="home-today-board">
+        {/* 1200px 以上で、左＝会場の一覧・右＝案内の列にする包み（VenueGridPage.css）。未満は display: contents */}
+        {/* 並びは 締切 → 入口 → 近道 → 会場の一覧 → 案内（オーナー 2026-12-06 の B′。会場の一覧が 375px で
+            2203px＝画面2.7枚分の下に在り、広告も入ってスクロールが面倒だった）。CSS の order でなく DOM の順で
+            並べ、読み上げ・Tab の順を見た目と合わせる。お気に入りに登録がある人は、その出走を会場の一覧の上に残す */}
+        {hasFavorites && venueGridReady && favoriteRuns}
+
+        <BoardVenueGrid {...{ t, localize, venuesData, nowHHMM, nextOpenDates, loading, error }} />
+
+        {isFirstVisit && i18n.language === "ja" ? (
+          <FirstVisitGuideCard />
+        ) : (
+          <IntroBanner />
+        )}
+
+        {venueGridReady && (
+          <>
+            {!hasFavorites && favoriteRuns}
+            {/* グランプリ特集への導線（BOA-1724。開催の終わりまで、ja のときだけ） */}
+            {i18n.language === "ja" && <GrandPrixTopBanner venuesData={venuesData} />}
+            {/* SG開催中の会場への導線（集客レーン。SG の日だけ出る） */}
+            <SgNowBanner venuesData={venuesData} />
+            <TodaysVolatilityHighlights
+              venuesData={venuesData}
+              nowHHMM={nowHHMM}
+            />
+          </>
+        )}
+        {/* 本日のデータ一覧（BOA-402）への導線。高さを固定してCLSを出さない。
+            /today は ja専用なので、ヘッダーと同じく ja のときだけ出す（BOA-653） */}
+        {/* i18n-allow-start: ja のときだけ出す導線（遷移先が ja専用ページ） */}
+        {!loading && i18n.language === "ja" && (
+          <Link to="/today" className="home-digest-link">
+            <span className="home-digest-link__label">
+              📋 本日のデータ一覧
+            </span>
+            <span className="home-digest-link__desc">
+              堅め・崩れやすいレースの一覧、逃げが堅い選手・昨日のフライング
+            </span>
+          </Link>
+        )}
+        {/* i18n-allow-end */}
+      </div>
   );
 }
 
@@ -75,67 +166,9 @@ function TodayVenuesSection({
             {i18n.language === "ja" && <HomeCautionEntry />}
             {/* 毎日の近道（導線の点検 2026-12-01）。置き場は締切が近いレースの直下（オーナー 12/1） */}
             {i18n.language === "ja" && <DailyShortcuts />}
-            {/* 1200px 以上で、左＝会場の一覧・右＝案内の列にする包み（VenueGridPage.css）。未満は display: contents */}
-            <div className="home-today-board">
-            {isFirstVisit && i18n.language === "ja" ? (
-              <FirstVisitGuideCard />
-            ) : (
-              <IntroBanner />
-            )}
-
-            {loading ? (
-              <VenueGridSkeleton />
-            ) : (
-              <>
-                {/* 取得に失敗したら会場グリッドを出さない。出すと venuesData が空のため
-                    24会場すべてが「本日開催なし」になり、エラー表示と矛盾する（BOA-668）。
-                    「本日開催なし」は取得に成功して0件だったときだけ出す */}
-                {error ? (
-                  <DataFetchError
-                    detail={error === FETCH_FAILED_ERROR ? null : error}
-                  />
-                ) : (
-                  <>
-                    {/* ☆の選手の今日の出走（GS04-6〜8）。出走の行は予測の応答を自分で読む
-                        （venuesData は racerId を持たない）。venuesData は代わりの表示
-                        （☆の会場・今日の SG・G1）だけに使う */}
-                    <FavoriteRunsSection
-                      nextOpenDates={nextOpenDates}
-                      venuesData={venuesData}
-                      nowHHMM={nowHHMM}
-                    />
-                    {/* グランプリ特集への導線（BOA-1724。開催の終わりまで、ja のときだけ） */}
-                    {i18n.language === "ja" && <GrandPrixTopBanner venuesData={venuesData} />}
-                    {/* SG開催中の会場への導線（集客レーン。SG の日だけ出る） */}
-                    <SgNowBanner venuesData={venuesData} />
-                    <TodaysVolatilityHighlights
-                      venuesData={venuesData}
-                      nowHHMM={nowHHMM}
-                    />
-                  </>
-                )}
-                {/* 本日のデータ一覧（BOA-402）への導線。高さを固定してCLSを出さない。
-                    /today は ja専用なので、ヘッダーと同じく ja のときだけ出す（BOA-653） */}
-                {/* i18n-allow-start: ja のときだけ出す導線（遷移先が ja専用ページ） */}
-                {i18n.language === "ja" && (
-                  <Link to="/today" className="home-digest-link">
-                    <span className="home-digest-link__label">
-                      📋 本日のデータ一覧
-                    </span>
-                    <span className="home-digest-link__desc">
-                      堅め・崩れやすいレースの一覧、逃げが堅い選手・昨日のフライング
-                    </span>
-                  </Link>
-                )}
-                {/* i18n-allow-end */}
-                {!error && (
-                  <TitledVenueGrid
-                    {...{ t, localize, venuesData, nowHHMM, nextOpenDates }}
-                  />
-                )}
-              </>
-            )}
-            </div>
+            <HomeTodayBoard
+              {...{ t, i18n, localize, nowHHMM, isFirstVisit, venuesData, loading, error, nextOpenDates }}
+            />
           </section>
   );
 }
