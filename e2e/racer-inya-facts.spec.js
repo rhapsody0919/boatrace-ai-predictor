@@ -16,7 +16,8 @@ test("イン屋の札に前付けの走数を添え、基準は「?」で引け�
   });
   await page.goto("/racer/4320");
   const facts = page.locator(".racer-profile-header-inya-facts");
-  await expect(facts).toContainText(/前付け (\d+)走中\1走/, { timeout: 25000 });
+  // 進入が分からない走があるので、全部が前付けとは限らない（N と n の一致は見ない）
+  await expect(facts).toContainText(/前付け \d+走中\d+走/, { timeout: 25000 });
   const section = page.getByTestId("racer-front-taking");
   await expect(section).not.toContainText("札を付けています");
   await facts.locator("button").click();
