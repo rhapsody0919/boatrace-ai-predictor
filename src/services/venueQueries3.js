@@ -2,7 +2,7 @@
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
 import { supabase } from "./supabaseClient";
-import { isPermissionDeniedError, withCache } from "./core.js";
+import { fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
 import { buildOutcomeBoard, buildTechniqueBoard } from "../pure/allVenuesBoard.js";
 
 /**
@@ -304,5 +304,45 @@ export function getSlitCourseBoard(cls, days) {
     },
     undefined,
     (b) => Number(b?.days_inconsistent ?? 0) === 0 && (b?.rule_versions ?? []).length <= 1 && (b?.forms ?? []).length > 0,
+  );
+}
+
+// numeric の列は PostgREST の設定で文字列で来ることがあるので数に直す（空・数でない物は null）
+const toNumber = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+
+/**
+ * 会場×日の直前情報の気象（race_conditions、1レース1行）。会場ページの「この日の水面傾向」の「今」の段と 1R〜12R の帯が使う
+ * （会場の特徴のレーン、オーナー承認 2026-12-05）。最後の観測を選ぶのは src/pure/latestVenueCondition.js。
+ * 開催が無い日・直前情報の前は空の配列。失敗は throw（画面は取得の失敗の部品）。直前情報はレースごとに増えるので2分だけ持つ
+ * @returns {Promise<{raceNumber: number, windDirection: string|null, windSpeed: number|null, waveHeight: number|null, observedAt: string|null}[]>}
+ */
+export function getVenueDayConditions(venueCode, date) {
+  return withCache(
+    `venue-day-conditions-v1-${venueCode}-${date}`,
+    async () => {
+      if (!supabase) throw new Error("Supabase client not initialized");
+      const { data: races } = await supabase
+        .from("races")
+        .select("race_id")
+        .eq("race_date", date)
+        .eq("venue_code", venueCode);
+      if (!races || races.length === 0) return [];
+      const rows = await fetchAllByIn(
+        "race_conditions",
+        "race_id, wind_direction, wind_speed, wave_height, weather_observed_at",
+        "race_id",
+        races.map((r) => r.race_id),
+      );
+      return rows
+        .map((r) => ({
+          raceNumber: Number(r.race_id.slice(-2)),
+          windDirection: r.wind_direction ?? null,
+          windSpeed: toNumber(r.wind_speed),
+          waveHeight: toNumber(r.wave_height),
+          observedAt: r.weather_observed_at ?? null,
+        }))
+        .sort((a, b) => a.raceNumber - b.raceNumber);
+    },
+    2 * 60 * 1000,
   );
 }
