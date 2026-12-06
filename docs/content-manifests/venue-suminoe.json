@@ -1,0 +1,64 @@
+{
+  "schema": "content-pr-manifest/v1",
+  "id": "venue-suminoe",
+  "kind": "revision",
+  "ticket": "D40-2026-12-06",
+  "paths": [
+    "public/blog/venue-suminoe.md",
+    "src/data/blog-posts/venue-suminoe.json"
+  ],
+  "files": {
+    "public/blog/venue-suminoe.md": "1a6054b8f2953b684b999c74024ba24ebd02c2976f9ab9d6b5b3c0d453015a22",
+    "src/data/blog-posts/venue-suminoe.json": "b18f1f3bd9a46a523ee053e729a645d5feda859fcea2f116b11dab1551d61c0b"
+  },
+  "content_sha256": "0b4e8eabc0dc52b6a26058b6cb2bb2590823106e9b81ac30d2cae7b9f7676992",
+  "content_at": "2026-12-06T22:34:01+09:00",
+  "judgement_words": [],
+  "reviews": [
+    {
+      "role": "content-qa",
+      "agent": "content-qa",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "0b4e8eabc0dc52b6a26058b6cb2bb2590823106e9b81ac30d2cae7b9f7676992",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-06T13:35:19Z"
+    },
+    {
+      "role": "wording-editor",
+      "agent": "wording-editor",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "0b4e8eabc0dc52b6a26058b6cb2bb2590823106e9b81ac30d2cae7b9f7676992",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-06T13:35:19Z"
+    },
+    {
+      "role": "fan",
+      "agent": "boatrace-fan-reviewer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "0b4e8eabc0dc52b6a26058b6cb2bb2590823106e9b81ac30d2cae7b9f7676992",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-06T13:35:19Z"
+    },
+    {
+      "role": "seo-marketer",
+      "agent": "seo-marketer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "0b4e8eabc0dc52b6a26058b6cb2bb2590823106e9b81ac30d2cae7b9f7676992",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-06T13:35:19Z"
+    }
+  ],
+  "author": {
+    "model": "claude-opus-5-5",
+    "lane": "marketing-window"
+  },
+  "created_at": "2026-12-06T13:35:20Z"
+}
