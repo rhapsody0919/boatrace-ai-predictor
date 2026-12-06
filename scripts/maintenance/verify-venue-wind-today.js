@@ -29,6 +29,8 @@ assert.deepEqual(
   { race: 7, kind: "head", speed: 5, compass: "s", sector: "head_strong", row: "head_strong" },
   "住之江の矢印の西 5m は向かい風・強、本当の方位は南",
 );
+assert.equal(today.isLastRace, false, "最終レースでなければ次のレースの断りを出す");
+assert.equal(venueWindToday(latest({ isLastRace: true }), view, 12).isLastRace, true, "最終レースの値なら「次のレースまで」と言わない");
 assert.equal(venueWindToday(null, view, 12), null, "直前情報が無ければ出さない");
 assert.equal(venueWindToday(latest({ sector: null }), view, 12), null, "区分が分からなければ出さない");
 assert.equal(venueWindToday(latest(), null, 12), null, "表が無ければ出さない");

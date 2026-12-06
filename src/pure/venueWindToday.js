@@ -30,7 +30,7 @@ export function compassKeyOf(venueCode, direction) {
  * @param {ReturnType<typeof import("./venueWindRows.js").venueWindRows>} view 風の表の行（無ければ null）
  * @param {number|string} venueCode
  * @returns {{ raceNumber: number, kind: "tail"|"head"|"cross"|"calm"|null, speed: number|null, compass: string|null,
- *   sector: string, row: object } | null}
+ *   sector: string, row: object, isLastRace: boolean } | null}
  */
 export function venueWindToday(latest, view, venueCode) {
   if (!latest?.sector || !view) return null;
@@ -43,6 +43,7 @@ export function venueWindToday(latest, view, venueCode) {
     compass: compassKeyOf(venueCode, latest.windDirection),
     sector: latest.sector,
     row,
+    isLastRace: Boolean(latest.isLastRace),
   };
 }
 
