@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFirstBoat, useOutcomeData } from "./OutcomePatternPreviewHooks.jsx";
 import OutcomePatternPreviewTable from "./OutcomePatternPreviewTable.jsx";
+import { boatWinsOf } from "../../pure/outcomePreview.js";
 import "./OutcomePatternPreview.css";
 
 function OutcomePatternPreview({
@@ -17,7 +18,7 @@ function OutcomePatternPreview({
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const firstBoat = useFirstBoat(prediction, selectedModel);
-  const { outcomeData, boatTotalRaces, loading, error } = useOutcomeData(
+  const { outcomeData, loading, error } = useOutcomeData(
     expanded,
     venueCode,
     firstBoat,
@@ -30,6 +31,8 @@ function OutcomePatternPreview({
 
   const patterns = outcomeData?.data?.[firstBoat] || [];
   const topPatterns = patterns.slice(0, 10);
+  // 分母は切る前の全組の回数の和（分析ツールの出目分布の M レースと同じ。E-14）
+  const boatTotalRaces = boatWinsOf(patterns);
 
   return (
     <div className="outcome-pattern-preview">
