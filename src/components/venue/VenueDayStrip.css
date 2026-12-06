@@ -1,5 +1,7 @@
 /* 「この日の水面傾向」の 1R〜12R の帯（VenueDayStrip.jsx）。行ごとの flex で、列は同じ幅に分ける。色は意味トークンだけ */
+/* PC で列が離れすぎないよう、下の数字・リンクと同じ 720px まで（ファン評価 12/6） */
 .vdw-strip {
+  max-width: 720px;
   margin-top: var(--spacing-3);
   font-size: var(--font-size-xs);
   text-align: center;

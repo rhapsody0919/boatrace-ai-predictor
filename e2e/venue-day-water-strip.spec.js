@@ -86,6 +86,15 @@ test("帯: 12列、風・波・1着の行、今の列だけ地を薄く", async 
   await expect(strip).toContainText("→ 追い風");
 });
 
+test("1440px: 帯は下の数字と同じ 720px まで（列が離れすぎない）", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const strip = page.getByTestId("venue-day-water-strip");
+  await expect(strip).toBeVisible({ timeout: 20000 });
+  const box = await strip.boundingBox();
+  expect(box.width).toBeLessThanOrEqual(720);
+});
+
 test("直前情報が無い日は帯を出さない（結果の数字は出す）", async ({ page }) => {
   await open(page, { conditions: [] });
   await expect(page.getByTestId("venue-day-water-tiles")).toBeVisible({ timeout: 20000 });

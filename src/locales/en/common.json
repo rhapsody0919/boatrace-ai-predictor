@@ -4302,7 +4302,7 @@
     "rowWind": "Wind",
     "rowWave": "Wave",
     "rowWinner": "1st",
-    "legend": "→ tailwind  ← headwind  ↑ crosswind  ● calm. Numbers are wind speed (m) and waves (cm); badges are the winning boat"
+    "legend": "→ tailwind  ← headwind  ↑ crosswind  ● calm. Numbers are wind speed (m) and waves (cm); badges are the winning boat. The shaded column is the latest observed race"
   },
   "loadingScreen": {
     "title": "Loading data...",
