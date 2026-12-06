@@ -158,7 +158,7 @@
 
 /* PC の配置（pc-zero 4/5、2026-12-05 オーナー承認の見本と骨組み）。1440px 以上は 見出しを全幅の1行、その下に
    左 248px（今日の出走・目次・ご意見、貼り付く）＋本文（1088〜1200px）。中身の幅は min(画面−80px, 1472px)（レース・会場と同じ）。
-   本文の上限 1200px は保つ。1439px 以下は上の並びのまま。印（racer-profile-header--pc・racer-pc）は RacerProfileLoaded が付ける */
+   本文の上限 1200px は保つ。1439px 以下は上の並びのまま。見出しの1行は登録番号・期・年齢の要素（1440px 以上だけ描く）の有無で切り替える */
 @media (min-width: 1440px) {
   .racer-profile-page:has(.racer-pc),
   html body.racer-pc-header .header-content {
@@ -171,7 +171,7 @@
   }
 
   /* 見出し: 名前・お気に入り・よみ・支部・級・登録番号・期・年齢・イン屋 を1行に */
-  .racer-profile-page .racer-profile-header--pc {
+  .racer-profile-page .racer-profile-header:has(.racer-profile-header-pcfacts) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -180,11 +180,11 @@
     padding: var(--spacing-2) 0 var(--spacing-4);
   }
 
-  .racer-profile-page .racer-profile-header--pc :is(h1, .racer-profile-header-kana) {
+  .racer-profile-page .racer-profile-header:has(.racer-profile-header-pcfacts) :is(h1, .racer-profile-header-kana) {
     margin: 0;
   }
 
-  .racer-profile-page .racer-profile-header--pc .racer-profile-header-meta {
+  .racer-profile-page .racer-profile-header:has(.racer-profile-header-pcfacts) .racer-profile-header-meta {
     align-items: center;
   }
 

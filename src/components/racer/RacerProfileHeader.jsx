@@ -15,8 +15,9 @@ function scrollToFrontTaking() {
 }
 
 // PC（1440px 以上、pc-zero 4/5）の見出しの1行に足す 登録番号・登録期・年齢（骨組みの見出し。プロフィールの同じ3つは本文で隠す）
-function PcFacts({ profile, racerId }) {
-  if (!profile) return null;
+// 見出しの1行の並び（RacerProfile.css）はこの要素の有無で切り替える
+function PcFacts({ wide, profile, racerId }) {
+  if (!wide || !profile) return null;
   const age = racerAgeOn(profile.birth_date, getTodayJST());
   const facts = [
     `登録番号 ${racerId}`,
@@ -48,7 +49,7 @@ export default function RacerProfileHeader({
   const kana = formatRacerKana(profile?.name_kana);
 
   return (
-    <div className={wide ? "racer-profile-header racer-profile-header--pc" : "racer-profile-header"}>
+    <div className="racer-profile-header">
       <div className="favorite-star-header-row">
         <h1 translate="no">{name}</h1>
         {racerId && (
@@ -73,7 +74,7 @@ export default function RacerProfileHeader({
           </span>
         )}
         {grade && <span className="racer-profile-header-grade">{grade}</span>}
-        {wide && <PcFacts profile={profile} racerId={racerId} />}
+        <PcFacts wide={wide} profile={profile} racerId={racerId} />
         {isInya && (
           <button
             type="button"
