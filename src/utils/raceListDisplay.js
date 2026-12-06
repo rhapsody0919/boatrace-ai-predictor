@@ -43,9 +43,14 @@ export function deadlineValueText(t, startTime) {
   return `${startTime}${t("home.jstNote")}`;
 }
 
-/** JST の HH:MM より後の最初のレース。時刻欠損は候補に含める（VenueGridCard と同じ判定）。 */
+/**
+ * JST の HH:MM より後の最初のレース。人の会場カード（VenueGridCard）とボット向け HTML（botPageModel）の1本（L 組11）。
+ * - 時刻が欠けたレース（取り込みの遅れ等）は「まだ判定できない」ので候補に含める（除くと残っているのに「終了」と出る）
+ * - 中止が確定したレース（isRaceCancelled）は「次のレース」にしない。全中止の会場を「次 4R」と出し、
+ *   お気に入りの会場の「本日は中止・順延」と食い違っていた（ファン評価 2026-12-04）。前はボット側だけ中止を数えていた
+ */
 export function findNextRace(races, nowHHMM) {
-  return races.find((r) => !r.startTime || r.startTime > nowHHMM) || null;
+  return races.find((r) => !isRaceCancelled(r) && (!r.startTime || r.startTime > nowHHMM)) || null;
 }
 
 /** トップの「まもなく締切のレース」の行（BOA-1690）。人とボットが同じ部品（中止・グレード・選手名）で src/pure の選び方を呼ぶ */
