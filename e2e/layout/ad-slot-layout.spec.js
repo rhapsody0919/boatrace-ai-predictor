@@ -45,7 +45,7 @@ test.describe("同意した端末", () => {
       .toBe(true);
   });
 
-  test("記事: 本文と関連記事の後（案内の前）に枠を置き、本文の途中には置かない", async ({ page }) => {
+  test("記事: 本文と関連記事の後（案内の前）に枠を置き、本文の途中には置かない @blog", async ({ page }) => {
     await page.goto(BLOG);
     const article = page.locator("article.blog-post-content");
     await expect(article).toBeVisible();
@@ -70,7 +70,7 @@ test.describe("同意した端末", () => {
   });
 });
 
-test("同意していない端末には枠を描かない（空きの 250px も取らない）", async ({ page }) => {
+test("同意していない端末には枠を描かない（空きの 250px も取らない） @blog", async ({ page }) => {
   await page.goto(RACE);
   await expect(page.locator(".race-nav-card")).toBeVisible();
   await expect(page.locator(".ad-slot")).toHaveCount(0);
