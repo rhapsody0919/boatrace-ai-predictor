@@ -3,6 +3,7 @@
 
 import { supabase } from "./supabaseClient";
 import { officialPeriodOf } from "../pure/basicInfoStats.js";
+import { raceWindowStart } from "../pure/raceId.js";
 import { toWakuRacerStats } from "../utils/racerStats.js";
 import { fetchAllByIn, withCache } from "./core.js";
 import { raceOddsCacheTtl } from "./raceQueries.js";
@@ -17,9 +18,8 @@ function withoutPastAverage(entries, exhibitionByBoat) {
 }
 
 async function fetchPastEntries(racerIds, raceId) {
-  const ninetyDaysAgo = new Date();
-  ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-  const cutoffStr = ninetyDaysAgo.toISOString().split("T")[0];
+  // 起点はレースの日（見た日でない。windows-inventory §8.1）
+  const cutoffStr = raceWindowStart(raceId, 90);
 
   const { data: pastEntries } = await supabase
     .from("race_entries")
