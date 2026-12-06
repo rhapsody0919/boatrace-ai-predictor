@@ -229,16 +229,16 @@
     "windToday": {
       "tag": "Today",
       "compass": " ({{compass}} wind)",
-      "bin": " · category: {{bin}}",
-      "at": " · pre-race info for R{{race}}",
+      "bin": " · category: \"{{bin}}\"",
+      "at": " · value from the R{{race}} pre-race info",
       "crossNote": "Crosswinds count as \"light / crosswind\" regardless of strength. ",
       "note": "Today's wind is from the pre-race info and may not last until the next race. The table below is a past tally and does not indicate future results.",
       "refSuffix": ", reference value",
       "lead": {
-        "plain": "In {{bin}} ({{sub}}) races, the course 1 win rate at {{venue}} is {{rate}}% ({{n}} races{{ref}}). {{venue}} overall: {{venueRate}}%.",
-        "high": "In {{bin}} ({{sub}}) races, the course 1 win rate at {{venue}} is {{rate}}% ({{n}} races), higher than {{venue}} overall at {{venueRate}}% (beyond the range of chance).",
-        "low": "In {{bin}} ({{sub}}) races, the course 1 win rate at {{venue}} is {{rate}}% ({{n}} races), lower than {{venue}} overall at {{venueRate}}% (beyond the range of chance).",
-        "few": "There are only {{n}} {{bin}} ({{sub}}) races, so no rate is shown."
+        "plain": "In {{bin}} ({{sub}}) races from {{period}}, the course-1 1st-place rate at {{venue}} is {{rate}}% ({{n}} races{{ref}}). {{venue}} overall in the same period: {{venueRate}}%.",
+        "high": "In {{bin}} ({{sub}}) races from {{period}}, the course-1 1st-place rate at {{venue}} is {{rate}}% ({{n}} races), higher than {{venue}} overall in the same period at {{venueRate}}% (beyond the range of chance).",
+        "low": "In {{bin}} ({{sub}}) races from {{period}}, the course-1 1st-place rate at {{venue}} is {{rate}}% ({{n}} races), lower than {{venue}} overall in the same period at {{venueRate}}% (beyond the range of chance).",
+        "few": "There are only {{n}} {{bin}} ({{sub}}) races from {{period}}, so no rate is shown."
       }
     },
     "wind": {

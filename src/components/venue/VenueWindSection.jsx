@@ -197,7 +197,7 @@ export default function VenueWindSection({ venueCode }) {
         {t("venueCharacteristics.wind.title")}
         <TermHintButton termKey="venueWind" values={{ venue }} period={period} />
       </h3>
-      <VenueWindToday condition={condition} view={view} venueCode={venueCode} venue={venue} />
+      <VenueWindToday condition={condition} view={view} venueCode={venueCode} venue={venue} period={period} />
       {/* 期間は上の直近1年の表と違うので、見出しのすぐ下に出す（ファン評価 12/6 の P1: 同じカードで 61.0% と 62.6% が並ぶ） */}
       <p className="venue-wind-note" data-testid="venue-wind-period">
         {t("venueCharacteristics.wind.period", view.period)}

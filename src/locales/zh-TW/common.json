@@ -227,16 +227,16 @@
     "windToday": {
       "tag": "今日",
       "compass": "（{{compass}}風）",
-      "bin": "，分類為{{bin}}",
-      "at": "，{{race}}R 的賽前資訊",
+      "bin": "，分類為「{{bin}}」",
+      "at": "，{{race}}R 賽前資訊的數值",
       "crossNote": "側風不論強弱都歸入「弱風、側風」分類。",
       "note": "今日的風為賽前資訊的數值，不一定會持續到下一場比賽。下表為過去的統計，並不代表今後的結果。",
       "refSuffix": "，參考值",
       "lead": {
-        "plain": "{{bin}}（{{sub}}）的比賽中，{{venue}}1號道的第1名率為{{rate}}%（{{n}}場{{ref}}）。{{venue}}整體為{{venueRate}}%。",
-        "high": "{{bin}}（{{sub}}）的比賽中，{{venue}}1號道的第1名率為{{rate}}%（{{n}}場），高於{{venue}}整體的{{venueRate}}%（差距超出偶然的範圍）。",
-        "low": "{{bin}}（{{sub}}）的比賽中，{{venue}}1號道的第1名率為{{rate}}%（{{n}}場），低於{{venue}}整體的{{venueRate}}%（差距超出偶然的範圍）。",
-        "few": "{{bin}}（{{sub}}）的比賽只有{{n}}場，數量少，因此不顯示比率。"
+        "plain": "{{period}}的{{bin}}（{{sub}}）比賽中，{{venue}}1道的第1名率為{{rate}}%（{{n}}場{{ref}}）。同期間{{venue}}整體為{{venueRate}}%。",
+        "high": "{{period}}的{{bin}}（{{sub}}）比賽中，{{venue}}1道的第1名率為{{rate}}%（{{n}}場），高於同期間{{venue}}整體的{{venueRate}}%（差距超出偶然的範圍）。",
+        "low": "{{period}}的{{bin}}（{{sub}}）比賽中，{{venue}}1道的第1名率為{{rate}}%（{{n}}場），低於同期間{{venue}}整體的{{venueRate}}%（差距超出偶然的範圍）。",
+        "few": "{{period}}的{{bin}}（{{sub}}）比賽只有{{n}}場，數量少，因此不顯示比率。"
       }
     },
     "wind": {

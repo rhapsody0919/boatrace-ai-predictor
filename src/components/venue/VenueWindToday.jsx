@@ -14,7 +14,7 @@ export function TodayTag() {
   return <span className="venue-wind-today-tag">{t("venueCharacteristics.windToday.tag")}</span>;
 }
 
-function Lead({ today, venue, view }) {
+function Lead({ today, venue, view, period }) {
   const { t } = useTranslation();
   const { row, sector } = today;
   const kind = windTodayLeadKind(row);
@@ -27,6 +27,7 @@ function Lead({ today, venue, view }) {
     n: row.n.toLocaleString(),
     rate: row.rate?.toFixed(1),
     venueRate: view.venueRate.toFixed(1),
+    period,
     ref: row.reference ? t("venueCharacteristics.windToday.refSuffix") : "",
   };
   return (
@@ -36,7 +37,7 @@ function Lead({ today, venue, view }) {
   );
 }
 
-export default function VenueWindToday({ condition, view, venueCode, venue }) {
+export default function VenueWindToday({ condition, view, venueCode, venue, period }) {
   const { t } = useTranslation();
   if (condition.failed) return <InlineFetchError onRetry={condition.retry} />;
   const today = venueWindToday(condition.latest, view, venueCode);
@@ -61,7 +62,7 @@ export default function VenueWindToday({ condition, view, venueCode, venue }) {
         {kind === "cross" && t("venueCharacteristics.windToday.crossNote")}
         {t("venueCharacteristics.windToday.note")}
       </p>
-      <Lead today={today} venue={venue} view={view} />
+      <Lead today={today} venue={venue} view={view} period={period} />
     </div>
   );
 }
