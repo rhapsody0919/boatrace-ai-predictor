@@ -17,6 +17,7 @@ import { getTodayJST } from "../../utils/dateUtils";
 import { isRaceCancelled } from "../../utils/raceCancellation";
 import FavoritesFallback, { FavoriteVenueChips } from "./FavoritesFallback";
 import { MY_DASHBOARD_PUBLIC } from "../../config/featureFlags";
+import { myBoardLinkVisible } from "../../pure/myArm.js";
 import "./FavoriteRunsSection.css";
 
 /** 375px（〜767px）で最初に出す締切前の行の数 */
@@ -236,11 +237,31 @@ function RunsBody({
 }
 
 /**
+ * 題と、右上の /my の入口「マイボードで並べる」（docs/design/my-dashboard/spec.md §4）。
+ * 出す条件はヘッダの入口と同じ（公開の後・ja だけ）。出し分け（my_arm）はヘッダだけなので arm は渡さない
+ */
+function SectionHead() {
+  const { t, i18n } = useTranslation();
+  const showMyLink = myBoardLinkVisible({ isPublic: MY_DASHBOARD_PUBLIC, lng: i18n.language, arm: null });
+  return (
+    <div className="favorite-runs__head">
+      <h3 id="favorite-runs-title" className="favorite-runs__title">
+        {t("favorites.section.title")}
+      </h3>
+      {showMyLink && (
+        <Link to="/my" state={{ myEntry: "home_favorites" }} className="favorite-runs__my-link" data-testid="favorite-runs-my-link">
+          {t("favorites.section.toMyBoard")}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+/**
  * inMyBoard: /my の部品の中身として出す（題は部品の枠が出すので出さない・☆会場の行は出さない・
  * 予測の取得の失敗は隠さず failedView を出す。docs/design/my-dashboard/ plan §3）
  */
 export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates, inMyBoard = false, failedView = null }) {
-  const { t, i18n } = useTranslation();
   const { racers, venues: favVenueCodes } = useFavorites();
   const { status, venues } = useTodayEntries(racers.length > 0);
   const [showMore, setShowMore] = useState(false);
@@ -285,19 +306,7 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
       data-fav-state={favState}
       aria-labelledby={inMyBoard ? undefined : "favorite-runs-title"}
     >
-      {!inMyBoard && (
-        <div className="favorite-runs__head">
-          <h3 id="favorite-runs-title" className="favorite-runs__title">
-            {t("favorites.section.title")}
-          </h3>
-          {/* /my の入口（ja だけ・公開の後。docs/design/my-dashboard/spec.md §4） */}
-          {MY_DASHBOARD_PUBLIC && i18n.language === "ja" && (
-            <Link to="/my" state={{ myEntry: "home_favorites" }} className="favorite-runs__my-link" data-testid="favorite-runs-my-link">
-              {t("favorites.section.toMyBoard")}
-            </Link>
-          )}
-        </div>
-      )}
+      {!inMyBoard && <SectionHead />}
       {favState !== "runs" ? (
         <FavoritesFallback
           nextOpenDates={nextOpenDates}
