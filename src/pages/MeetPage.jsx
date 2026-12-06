@@ -20,6 +20,7 @@ import {
 } from "../pure/seriesPoints.js";
 import { pickShobugake } from "../utils/meetPageModel";
 import "./MeetPage.css";
+import { pickMeetWinner } from "../pure/meetWinner.js";
 
 const md = (date) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 
@@ -185,7 +186,7 @@ function MeetPageView({
           endDate={page?.endDate ?? null}
           seriesDay={page?.seriesDayToday ?? null}
           state={page?.state ?? null}
-          winner={pickWinner(page)}
+          winner={pickMeetWinner(page)}
         />
         {body}
       </div>
@@ -193,12 +194,6 @@ function MeetPageView({
   );
 }
 
-/** 節が終わっていれば優勝者（決勝の1着）。それ以外は null */
-function pickWinner(page) {
-  return page?.state === "finished"
-    ? (page.qualifiers?.finals?.[0]?.boats ?? []).find((b) => b.finish === 1)
-    : null;
-}
 
 /** 節の見出し（会場・節タイトル・グレード・期間・何日目・段階。spec FR-1.1） */
 function MeetHeader({
