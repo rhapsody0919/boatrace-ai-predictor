@@ -145,6 +145,24 @@
   display: none;
 }
 
+/* マイボードの入口（MyBoardLink）。四つの四角の絵は字の色に合わせる */
+.nav-btn-my {
+  gap: 0.35rem;
+}
+
+.nav-btn-my__icon {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 0.4rem);
+  gap: 0.15rem;
+}
+
+.nav-btn-my__icon i {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 1px;
+  background: currentColor;
+}
+
 /* メニュー背景オーバーレイ */
 .menu-overlay {
   position: fixed;

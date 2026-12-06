@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import MyBoardLink from "./my/MyBoardLink";
 import { useLocalizedPath } from "../hooks/useLocalizedPath";
 import { parseLangFromPath, getAvailableLanguages } from "../config/languages";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -238,6 +239,7 @@ function HeaderNav({
         {t("nav.predictions")}
       </button>
       {currentLng === "ja" && <RacerSearchBox />}
+      <MyBoardLink currentLng={currentLng} />
       <button
         className="nav-btn menu-btn"
         onClick={() => setIsMenuOpen(!isMenuOpen)}
