@@ -7,6 +7,7 @@ import {
   buildMeetTrend,
   getRecentRaces,
   lastStartTiming,
+  recordsBeforeRace,
 } from "./basicInfoStats.js";
 
 // 表の日付（9/22）と同じ形。`slice` だけだと「09/22」でゼロ埋めが残る
@@ -70,7 +71,8 @@ export function buildSelectedModel(f) {
   );
   return {
     meet,
-    st: buildMeetTrend(meet, records ?? []).st,
+    // 通常の平均はこのレースより前の走だけ（後の結果を入れない。windows-inventory §8.2、E-23）
+    st: buildMeetTrend(meet, recordsBeforeRace(records ?? [], raceId)).st,
     pre: pretestOf(selectedPlayer?.racerId),
     firstMeetDate,
     stRankByRace,
