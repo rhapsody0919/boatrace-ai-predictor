@@ -26,18 +26,21 @@ export default function MyBoardLink({ currentLng, inMenu = false, onClose }) {
     myBoardLinkVisible({ isPublic: MY_DASHBOARD_PUBLIC, lng: currentLng, arm: readMyArm(), today: getDaysAgoJST(0), until: MY_ARM_UNTIL }),
   );
   if (!visible) return null;
+  const icon = (
+    <span className="nav-btn-my__icon" aria-hidden="true">
+      <i /><i /><i /><i />
+    </span>
+  );
   if (inMenu) {
     return (
       <Link to="/my" state={{ myEntry: "header" }} className="submenu-item nav-my-menu" onClick={onClose}>
-        {t("nav.myBoard")}
+        {icon} {t("nav.myBoard")}
       </Link>
     );
   }
   return (
     <Link to="/my" state={{ myEntry: "header" }} className="nav-btn nav-btn-primary nav-btn-my" aria-label={t("nav.myBoard")}>
-      <span className="nav-btn-my__icon" aria-hidden="true">
-        <i /><i /><i /><i />
-      </span>
+      {icon}
       <span className="nav-btn-label-full">{t("nav.myBoard")}</span>
     </Link>
   );
