@@ -101,7 +101,8 @@ export async function getRacerCurrentMotorStatus(racerId) {
   const generationStart = await getMotorGenerationStart(venueCode);
   const preGeneration = generationStart !== null && date < generationStart;
   const [powerIndex, meetEntries, venueMotorStats, series] = await Promise.all([
-    preGeneration ? null : getMotorPowerIndex(venueCode, data.motor_number),
+    // 機力指数は今の世代の全部（入れ替えから全部。definition-unify Q1、E-18）。90日で切らない
+    preGeneration ? null : getMotorPowerIndex(venueCode, data.motor_number, null),
     fetchCurrentMeetRaceEntries(supabase, racerId, data.motor_number),
     preGeneration ? null : getVenueMotorStats(venueCode, data.motor_number),
     preGeneration ? null : getSeriesOfRace(venueCode, date),

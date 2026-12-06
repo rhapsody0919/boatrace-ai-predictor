@@ -31,11 +31,8 @@ function freshnessBadges(venueMotorStats) {
 function PowerIndexSection({ powerIndex }) {
   return (
     <p className="racer-motor-status-index">
-      機力指数 {formatPowerIndex(powerIndex.power_index)}（
-      {powerIndex.clipped_by_generation
-        ? "現行モーターの使用開始以降"
-        : "過去90日"}
-      ・{powerIndex.sample_count}走の平均）
+      機力指数 {formatPowerIndex(powerIndex.power_index)}（現行モーターの使用開始以降・
+      {powerIndex.sample_count}走の平均）
       <TermHintButton termKey="motorPowerIndex" />
     </p>
   );
