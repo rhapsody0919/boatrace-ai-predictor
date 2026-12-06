@@ -62,7 +62,11 @@ test("大村: 波の3区分を JSON の値で並べ、風の差が重なる断�
 test("江戸川: 値を出せる区分が1つだけなので、表の代わりに出さない理由の1行を出す", async ({ page }) => {
   await open(page, 3);
   await expect(page.locator("#wind")).toBeVisible({ timeout: 20000 });
-  await expect(page.getByTestId("venue-wave-omitted")).toContainText("江戸川は、波の高さの記録が1つの区分に集まり");
+  const omitted = page.getByTestId("venue-wave-omitted");
+  await expect(omitted).toContainText("江戸川は、波の高さ0〜9cmのレースの100.0%が3〜5cmに集まり");
+  // 10cm以上は表の外。江戸川は全体の3分の1を超えるので、それも書く（「1区分に集まる」だけでは事実と逆に読める）
+  const outside = STATS.waveVenues["3"].n - STATS.waveVenues["3"].bins.w3_5.n;
+  await expect(omitted).toContainText(`10cm以上の${outside.toLocaleString("en-US")}レース`);
   await expect(page.getByTestId("venue-wave-row")).toHaveCount(0);
 });
 

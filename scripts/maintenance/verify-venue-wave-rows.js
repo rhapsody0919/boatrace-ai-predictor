@@ -25,12 +25,13 @@ assert.deepEqual(view.rows[0], { key: "w0_2", n: 13007, rate: 63.2, diff: 0.5, d
 assert.equal(view.rows[1].dir, "low");
 assert.deepEqual(view.rows[2], { key: "w6_9", n: 474, rate: 59.9, diff: -2.7, dir: "few", reference: true, hidden: false });
 
-// 2. 300未満は件数だけの行。値を出せる区分が2つ未満なら { omitted: true }（江戸川は 3〜5cm だけ、平和島は 0〜2cm が 78 レース）
+// 2. 300未満は件数だけの行。値を出せる区分が2つ未満なら omitted と理由の数（江戸川は 3〜5cm だけ、平和島は 0〜2cm が 78 レース）
 assert.equal(WAVE_MIN_SHOWN_BINS, 2);
 const two = venueWaveRows(make({ n: 15000, rate: 55, bins: { w0_2: { n: 12000, rate: 56, diff: 1 }, w3_5: { n: 2800, rate: 51, diff: -4 }, w6_9: { n: 1, rate: 0, diff: -55 } } }, 6), 6);
 assert.deepEqual(two.rows[2], { key: "w6_9", n: 1, hidden: true });
-assert.deepEqual(venueWaveRows(make({ n: 14048, rate: 46.3, bins: { w3_5: { n: 8991, rate: 46.8, diff: 0.5 } } }, 3), 3), { omitted: true });
-assert.deepEqual(venueWaveRows(make({ n: 14461, rate: 44.9, bins: { w0_2: { n: 78, rate: 44.9, diff: -0.1 }, w3_5: { n: 14045, rate: 45, diff: 0.1 }, w6_9: { n: 265, rate: 41.9, diff: -3.1 } } }, 4), 4), { omitted: true });
+// 出さない理由の数: 0〜9cm が集まった区分と割合、表の外（10cm以上）の数と割合。江戸川は 0〜9cm の全部が 3〜5cm で、全体の36%が10cm以上
+assert.deepEqual(venueWaveRows(make({ n: 14048, rate: 46.3, bins: { w3_5: { n: 8991, rate: 46.8, diff: 0.5 } } }, 3), 3), { omitted: true, topKey: "w3_5", topShare: 100, outsideN: 5057, outsideShare: 36 });
+assert.deepEqual(venueWaveRows(make({ n: 14461, rate: 44.9, bins: { w0_2: { n: 78, rate: 44.9, diff: -0.1 }, w3_5: { n: 14045, rate: 45, diff: 0.1 }, w6_9: { n: 265, rate: 41.9, diff: -3.1 } } }, 4), 4), { omitted: true, topKey: "w3_5", topShare: 97.6, outsideN: 73, outsideShare: 0.5 });
 // 0レースの区分（鍵が無い）は件数0の行（蒲郡の 6〜9cm）。黙って消さない
 const gamagoriLike = venueWaveRows(make({ n: 15597, rate: 55.7, bins: { w0_2: { n: 14566, rate: 56.2, diff: 0.5 }, w3_5: { n: 1031, rate: 48.4, diff: -7.3 } } }, 7), 7);
 assert.deepEqual(gamagoriLike.rows.map((r) => [r.key, r.n, r.hidden]), [["w0_2", 14566, false], ["w3_5", 1031, false], ["w6_9", 0, true]]);

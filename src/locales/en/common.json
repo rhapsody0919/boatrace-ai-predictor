@@ -251,8 +251,11 @@
       },
       "count": "{{n}} races",
       "scale": "Vertical line: {{venue}} average {{rate}}% ({{n}} races). Bars show the difference by wave height; left means lower",
-      "omitted": "At {{venue}}, wave-height records fall almost entirely into one group, so the groups cannot be compared and the wave table is not shown.",
-      "howto": "Look at the row that matches the pre-race wave height (cm). Table values are the official values at race time"
+      "omitted": "At {{venue}}, {{share}}% of races with 0–9 cm waves fall into {{bin}}, so the groups cannot be compared and the wave table is not shown.",
+      "howto": "Look at the row that matches the pre-race wave height (cm). Table values are the official values at race time",
+      "period": "Period {{from}}–{{to}} (same as the wind table above; differs from the last-year course table)",
+      "none": "No records in this period",
+      "omittedOutside": "The {{outside}} races at 10 cm+ ({{outsideShare}}% of all) are outside this table."
     }
   },
   "raceDetailPage": {

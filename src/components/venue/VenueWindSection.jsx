@@ -53,7 +53,9 @@ function HiddenRow({ row, label, sub, testId }) {
         {label}
         <small>{sub}</small>
       </div>
-      <p className="venue-wind-note venue-wind-row__few">{t("weatherInEscape.tooFew")}</p>
+      <p className="venue-wind-note venue-wind-row__few">
+        {t(row.n === 0 ? "venueCharacteristics.wave.none" : "weatherInEscape.tooFew")}
+      </p>
     </div>
   );
 }
@@ -95,10 +97,22 @@ function WaveRows({ data, venueCode, venue, period }) {
     <div className="venue-wind venue-wave" id={VENUE_WAVE_SECTION_ID} data-testid="venue-wave-section">
       <h3 className="venue-characteristics-subtitle">
         {t("venueCharacteristics.wave.title")}
-        <TermHintButton termKey="venueWave" values={{ venue }} period={period} />
+        {/* 表を出さない会場では、表の読み方の「?」を出さない（ファン評価 12/6） */}
+        {!view.omitted && <TermHintButton termKey="venueWave" values={{ venue }} period={period} />}
       </h3>
       {view.omitted ? (
-        <p className="venue-wind-note" data-testid="venue-wave-omitted">{t("venueCharacteristics.wave.omitted", { venue })}</p>
+        <p className="venue-wind-note" data-testid="venue-wave-omitted">
+          {t("venueCharacteristics.wave.omitted", {
+            venue,
+            bin: t(`venueCharacteristics.wave.bins.${view.topKey}`),
+            share: view.topShare.toFixed(1),
+          })}
+          {view.outsideN > 0 &&
+            t("venueCharacteristics.wave.omittedOutside", {
+              outside: view.outsideN.toLocaleString(),
+              outsideShare: view.outsideShare.toFixed(1),
+            })}
+        </p>
       ) : (
         <WaveBody view={view} venue={venue} />
       )}
@@ -110,7 +124,7 @@ function WaveBody({ view, venue }) {
   const { t } = useTranslation();
   return (
     <>
-      <p className="venue-wind-note" data-testid="venue-wave-period">{t("venueCharacteristics.wind.period", view.period)}</p>
+      <p className="venue-wind-note" data-testid="venue-wave-period">{t("venueCharacteristics.wave.period", view.period)}</p>
       <p className="venue-wind-note">{t("venueCharacteristics.wave.howto")}</p>
       <p className="venue-wind-note" data-testid="venue-wave-overlap">{t("venueCharacteristics.wave.overlap")}</p>
       <p className="venue-wind-note">
