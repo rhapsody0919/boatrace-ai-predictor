@@ -42,6 +42,15 @@ function useWindStats() {
   return { ...state, retry };
 }
 
+// 表の上の1行の値（会場の平均・母数・期間）
+const summaryOf = (view, venue) => ({
+  venue,
+  rate: view.venueRate.toFixed(1),
+  n: view.venueN.toLocaleString(),
+  from: view.period.from,
+  to: view.period.to,
+});
+
 const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)}`;
 
 // 300レース未満は値を出さず、件数だけの行（分析ツールの HiddenVenueRow と同じ扱い）
@@ -124,12 +133,7 @@ function WaveBody({ view, venue }) {
   const { t } = useTranslation();
   return (
     <>
-      <p className="venue-wind-note" data-testid="venue-wave-period">{t("venueCharacteristics.wave.period", view.period)}</p>
-      <p className="venue-wind-note">{t("venueCharacteristics.wave.howto")}</p>
-      <p className="venue-wind-note" data-testid="venue-wave-overlap">{t("venueCharacteristics.wave.overlap")}</p>
-      <p className="venue-wind-note">
-        {t("venueCharacteristics.wave.scale", { venue, rate: view.venueRate.toFixed(1), n: view.venueN.toLocaleString() })}
-      </p>
+      <p className="venue-wind-note" data-testid="venue-wave-period">{t("venueCharacteristics.wind.summary", summaryOf(view, venue))}</p>
       {view.rows.map((row) => (
         <BinRow
           key={row.key}
@@ -139,7 +143,7 @@ function WaveBody({ view, venue }) {
           testId="venue-wave-row"
         />
       ))}
-      <p className="venue-wind-note">{t("venueCharacteristics.wind.note")}</p>
+      <p className="venue-wind-note" data-testid="venue-wave-overlap">{t("venueCharacteristics.wave.footer")}</p>
     </>
   );
 }
@@ -164,19 +168,13 @@ export default function VenueWindSection({ venueCode }) {
         {t("venueCharacteristics.wind.title")}
         <TermHintButton termKey="venueWind" values={{ venue }} period={period} />
       </h3>
-      {/* 期間は上の直近1年の表と違うので、見出しのすぐ下に出す（ファン評価 12/6 の P1: 同じカードで 61.0% と 62.6% が並ぶ） */}
-      <p className="venue-wind-note" data-testid="venue-wind-period">
-        {t("venueCharacteristics.wind.period", view.period)}
-      </p>
-      <p className="venue-wind-note">{t("weatherInEscape.diagram.caption")}</p>
+      {/* 表の上は事実だけ（平均・母数・期間と、直前情報の風向の範囲）。定義・読み方・線の意味は「?」の中（オーナー 2026-12-06「文字が多すぎる」） */}
+      <p className="venue-wind-note" data-testid="venue-wind-period">{t("venueCharacteristics.wind.summary", summaryOf(view, venue))}</p>
       {compass && (
         <p className="venue-wind-note" data-testid="venue-wind-compass">
           {t("venueCharacteristics.wind.compass", { venue, tail: arc(compass.tail), head: arc(compass.head) })}
         </p>
       )}
-      <p className="venue-wind-note">
-        {t("venueCharacteristics.wind.scale", { venue, rate: view.venueRate.toFixed(1), n: view.venueN.toLocaleString() })}
-      </p>
       {view.rows.map((row) => (
         <BinRow
           key={row.key}
@@ -186,7 +184,7 @@ export default function VenueWindSection({ venueCode }) {
           testId="venue-wind-row"
         />
       ))}
-      <p className="venue-wind-note">{t("venueCharacteristics.wind.note")}</p>
+      <p className="venue-wind-note">{t("venueCharacteristics.wind.footer")}</p>
       </div>
       {/* 波は #wind の外の兄弟（#wind の中の小見出しは風だけ） */}
       <WaveRows data={data} venueCode={venueCode} venue={venue} period={period} />
