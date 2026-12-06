@@ -148,6 +148,8 @@
 /* マイボードの入口（MyBoardLink）。四つの四角の絵は字の色に合わせる */
 .nav-btn-my {
   gap: 0.35rem;
+  min-width: 44px;
+  justify-content: center;
 }
 
 .nav-btn-my__icon {
