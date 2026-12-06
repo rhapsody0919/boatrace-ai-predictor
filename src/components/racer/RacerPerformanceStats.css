@@ -108,13 +108,6 @@
   max-width: max-content;
 }
 
-.racer-vc-course-note {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-}
-
 .racer-vc-scope {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-normal);
