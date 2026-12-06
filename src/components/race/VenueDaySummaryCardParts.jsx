@@ -46,7 +46,8 @@ function StatGrid({ summary }) {
   );
 }
 
-function TechniqueBreakdown({ summary }) {
+// 会場ページの VenueDayWaterCard も数字を押したときの内訳に使う
+export function TechniqueBreakdown({ summary }) {
   const { t } = useTranslation();
   return (
     <div className="vds-breakdown">
@@ -68,7 +69,7 @@ function TechniqueBreakdown({ summary }) {
   );
 }
 
-function CourseWinBreakdown({ summary }) {
+export function CourseWinBreakdown({ summary }) {
   const { t } = useTranslation();
   return (
     <div className="vds-breakdown">
