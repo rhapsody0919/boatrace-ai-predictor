@@ -157,7 +157,7 @@
 }
 
 /* PC の配置（pc-zero 4/5、2026-12-05 オーナー承認の見本と骨組み）。1440px 以上は 見出しを全幅の1行、その下に
-   左 248px（今日の出走・目次・ご意見、貼り付く）＋本文（1088〜1200px）。中身の幅は min(画面−80px, 1472px)（レース・会場と同じ）。
+   左 248px（今日の出走・ご意見、貼り付く）＋本文（1088〜1200px）。中身の幅は min(画面−80px, 1472px)（レース・会場と同じ）。
    本文の上限 1200px は保つ。1439px 以下は上の並びのまま。見出しの1行は登録番号・期・年齢の要素（1440px 以上だけ描く）の有無で切り替える */
 @media (min-width: 1440px) {
   .racer-profile-page:has(.racer-pc),
@@ -220,21 +220,6 @@
 
   .racer-pc__rail [data-testid="racer-today-runs"] {
     margin: 0;
-  }
-
-  /* 目次は左の面の中で縦の一覧にする */
-  .racer-pc__rail .racer-toc--vertical {
-    position: static;
-    margin: 0;
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-md);
-    background: var(--surface-card);
-  }
-
-  .racer-pc__rail .racer-toc--vertical .racer-toc__list {
-    flex-direction: column;
-    gap: 0;
-    overflow-x: visible;
   }
 
   /* 登録番号・支部・登録期は見出しの1行にあるので、プロフィールの最初の3枠は出さない（詳細の畳みは残す） */

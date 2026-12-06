@@ -89,7 +89,7 @@ function RacerSections({
   );
 }
 
-// PC（1440px 以上）の左の面: 今日の出走・目次（縦の一覧）・ご意見の入口。浮いたご意見のボタンは body の pc-rail-page で消す
+// PC（1440px 以上）の左の面: 今日の出走・ご意見の入口。目次は本文の頭に横の一覧のまま（既存の目次の試験の形、見本との違い）。浮いたご意見のボタンは body の pc-rail-page で消す
 function RacerPcRail({ todayRuns }) {
   const { t } = useTranslation();
   useRootClass("body", "pc-rail-page");
@@ -97,7 +97,6 @@ function RacerPcRail({ todayRuns }) {
   return (
     <>
       {todayRuns}
-      <RacerPageToc vertical />
       <button
         type="button"
         className="racer-pc__feedback"
@@ -106,15 +105,6 @@ function RacerPcRail({ todayRuns }) {
         {t("raceSummary.pcFeedback")}
       </button>
     </>
-  );
-}
-
-function RacerPcColumns({ rail, children }) {
-  return (
-    <div className="racer-pc" data-testid="racer-pc">
-      <aside className="racer-pc__rail">{rail}</aside>
-      <div className="racer-pc__main">{children}</div>
-    </div>
   );
 }
 
@@ -132,7 +122,7 @@ export default function RacerProfileLoaded({
   todayVenueCode,
   onHistoryStateChange,
 }) {
-  // PC（1440px 以上、pc-zero 4/5、2026-12-05 オーナー承認の見本）: 見出しを1行に、左に今日の出走・目次（貼り付く）、本文に成績
+  // PC（1440px 以上、pc-zero 4/5、2026-12-05 オーナー承認の見本）: 見出しを1行に、左に今日の出走（貼り付く）、本文に成績
   const wide = useMinWidth(1440) && Boolean(data.profile);
   const todayRuns = data.profile && <RacerTodayRuns racerId={racerId} periodRows={period.periodRows} />;
   const summaryBlock = data.profile && !period.periodFailed && (
@@ -156,22 +146,27 @@ export default function RacerProfileLoaded({
         isInya={front.frontTaking?.isInya === true}
         wide={wide}
       />
-      {wide ? (
-        <RacerPcColumns rail={<RacerPcRail todayRuns={todayRuns} />}>
-          {summaryBlock}
-          {body}
-        </RacerPcColumns>
-      ) : (
-        <>
-          {/* PC（1200px 以上）で今日の出走｜成績の要約の2列にする包み。1199px 以下は display: contents（RacerProfile.css） */}
-          <div className="racer-profile-top">
-            {todayRuns}
-            {summaryBlock}
-          </div>
+      {/* 幅が変わっても下の節（絞り込みの状態を持つ）を作り直さないよう、本文の包みと目次・節の位置は PC とスマホで同じにする */}
+      <div className={wide ? "racer-pc" : undefined}>
+        {wide && (
+          <aside className="racer-pc__rail">
+            <RacerPcRail todayRuns={todayRuns} />
+          </aside>
+        )}
+        <div className="racer-pc__main">
+          {wide ? (
+            summaryBlock
+          ) : (
+            // PC（1200〜1439px）で今日の出走｜成績の要約の2列にする包み。1199px 以下は display: contents（RacerProfile.css）
+            <div className="racer-profile-top">
+              {todayRuns}
+              {summaryBlock}
+            </div>
+          )}
           {data.profile && <RacerPageToc />}
           {body}
-        </>
-      )}
+        </div>
+      </div>
     </>
   );
 }

@@ -88,18 +88,15 @@ function useTocHeightVar(navRef, shown) {
   }, [navRef, shown]);
 }
 
-/**
- * 節へ飛ぶ目次。実在する節だけを1行の横スクロールで出し、上に貼り付ける。
- * vertical は PC（1440px 以上）の左の面の中の縦の一覧（pc-zero 4/5）。面ごと貼り付くので、目次の高さを上に空けない
- */
-export function RacerPageToc({ vertical = false }) {
+/** 節へ飛ぶ目次。実在する節だけを1行の横スクロールで出し、上に貼り付ける */
+export function RacerPageToc() {
   const ids = usePresentSectionIds();
   const top = useHeaderHeight();
   const navRef = useRef(null);
   const items = RACER_SECTIONS.filter((s) => ids.includes(s.id));
   const shown = items.length > 0;
-  useTocHeightVar(navRef, shown && !vertical);
-  useRootClass("html", "racer-toc-shown", shown && !vertical);
+  useTocHeightVar(navRef, shown);
+  useRootClass("html", "racer-toc-shown", shown);
   if (!shown) return null;
 
   const jump = (event, id) => {
@@ -110,7 +107,7 @@ export function RacerPageToc({ vertical = false }) {
       target.getBoundingClientRect().top +
       window.scrollY -
       top -
-      (vertical ? 0 : (navRef.current?.offsetHeight ?? 0)) -
+      (navRef.current?.offsetHeight ?? 0) -
       8;
     window.scrollTo({ top: Math.max(0, y), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
@@ -118,9 +115,9 @@ export function RacerPageToc({ vertical = false }) {
   return (
     <nav
       ref={navRef}
-      className={vertical ? "racer-toc racer-toc--vertical" : "racer-toc"}
+      className="racer-toc"
       aria-label="このページの内容"
-      style={vertical ? undefined : { top }}
+      style={{ top }}
     >
       <ul className="racer-toc__list">
         {items.map((s) => (

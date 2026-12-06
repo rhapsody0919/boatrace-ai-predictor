@@ -1,5 +1,6 @@
 // 選手ページの PC の配置（pc-zero 4/5、2026-12-05 オーナー承認の見本と骨組み）。
-// 1440px 以上: 見出しを全幅の1行（名前・支部・級・登録番号・期・年齢）、その下に左 248px（今日の出走・目次・ご意見、貼り付く）＋本文（1088〜1200px）。
+// 1440px 以上: 見出しを全幅の1行（名前・支部・級・登録番号・期・年齢）、その下に左 248px（今日の出走・ご意見、貼り付く）＋本文（1088〜1200px）。
+// 目次は本文の頭の横の一覧のまま（e2e/racer-page-toc.spec.js の形）。
 // 1439px 以下: 今の並び（今日の出走｜要約の2列、上に貼り付く横の目次）のまま
 import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
@@ -19,7 +20,7 @@ const noOverflow = (page) =>
     OVERFLOW_TOLERANCE_PX,
   );
 
-test("pc-zero 4/5: 1440px 以上は見出しが1行、左に今日の出走・目次、本文は 1088〜1200px", async ({ page }) => {
+test("pc-zero 4/5: 1440px 以上は見出しが1行、左に今日の出走とご意見、本文は 1088〜1200px", async ({ page }) => {
   test.skip(page.viewportSize().width < 1440, viewportSkipReason("1440px 以上だけの並び"));
   await openRacer(page);
   // 見出しの1行: 登録番号・期・年齢が名前と同じ行に並ぶ
@@ -32,8 +33,8 @@ test("pc-zero 4/5: 1440px 以上は見出しが1行、左に今日の出走・�
   await expect(page.locator(".racer-pc__main .racer-profile-card > .racer-profile-facts-grid").first()).toBeHidden();
 
   const rail = page.locator(".racer-pc__rail");
-  await expect(rail.locator(".racer-toc--vertical")).toBeVisible();
-  await expect(rail.locator(".racer-toc__list a").first()).toHaveText("プロフィール");
+  // 目次は本文の列の中
+  await expect(page.locator(".racer-pc__main nav.racer-toc")).toBeVisible();
   await expect(rail.getByRole("button", { name: "ご意見・不具合を送る" })).toBeVisible();
   await expect(page.locator(".site-fb-btn")).toBeHidden();
   const railBox = await rail.boundingBox();
@@ -48,13 +49,12 @@ test("pc-zero 4/5: 1440px 以上は見出しが1行、左に今日の出走・�
   expect(Math.abs(header.width - pageBox.width)).toBeLessThanOrEqual(2);
   expect(await noOverflow(page)).toBe(true);
 
-  // 目次を押すと、その節が見出しの下に来る（左の面の目次の高さを引かない）
-  await rail.locator(".racer-toc__list a", { hasText: "公式成績" }).click();
-  await expect
-    .poll(() => page.locator("#racer-official").evaluate((e) => e.getBoundingClientRect().top))
-    .toBeLessThan(160);
   // スクロールしても左の面が画面に残る
-  await expect(rail.locator(".racer-toc--vertical")).toBeInViewport();
+  await page.mouse.wheel(0, 1500);
+  await expect
+    .poll(async () => (await rail.boundingBox()).y)
+    .toBeLessThan(120);
+  await expect(rail.getByRole("button", { name: "ご意見・不具合を送る" })).toBeInViewport();
 });
 
 test("pc-zero 4/5: 1439px 以下は見出しの1行も左の面も出さない", async ({ page }) => {
@@ -62,5 +62,5 @@ test("pc-zero 4/5: 1439px 以下は見出しの1行も左の面も出さない",
   await openRacer(page);
   await expect(page.getByTestId("racer-header-pc-facts")).toHaveCount(0);
   await expect(page.locator(".racer-pc")).toHaveCount(0);
-  await expect(page.locator(".racer-toc--vertical")).toHaveCount(0);
+  await expect(page.locator(".racer-pc__rail")).toHaveCount(0);
 });
