@@ -360,3 +360,22 @@
     padding: 0 0.5rem;
   }
 }
+
+/* 題の右に /my の入口（「マイボードで並べる」） */
+.favorite-runs__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.favorite-runs__my-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--brand-accent-primary);
+  white-space: nowrap;
+}

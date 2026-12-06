@@ -4907,6 +4907,7 @@
       "close": "Close"
     },
     "section": {
+      "toMyBoard": "Arrange on My board",
       "title": "Favorite racers' races",
       "lead": "{{running}} of your {{racers}} favorite racers are racing today in {{races}} races (by deadline). Stats are by boat number across all venues since December 2025",
       "deadline": "Deadline",

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { RunRow } from "./FavoriteRunRow";
 import { useTranslation } from "react-i18next";
 import { useFavorites } from "../../hooks/useFavorites";
@@ -15,6 +16,7 @@ import { getPredictions } from "../../services/predictionQueries2.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { isRaceCancelled } from "../../utils/raceCancellation";
 import FavoritesFallback, { FavoriteVenueChips } from "./FavoritesFallback";
+import { MY_DASHBOARD_PUBLIC } from "../../config/featureFlags";
 import "./FavoriteRunsSection.css";
 
 /** 375px（〜767px）で最初に出す締切前の行の数 */
@@ -238,7 +240,7 @@ function RunsBody({
  * 予測の取得の失敗は隠さず failedView を出す。docs/design/my-dashboard/ plan §3）
  */
 export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates, inMyBoard = false, failedView = null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { racers, venues: favVenueCodes } = useFavorites();
   const { status, venues } = useTodayEntries(racers.length > 0);
   const [showMore, setShowMore] = useState(false);
@@ -284,9 +286,17 @@ export default function FavoriteRunsSection({ venuesData, nowHHMM, nextOpenDates
       aria-labelledby={inMyBoard ? undefined : "favorite-runs-title"}
     >
       {!inMyBoard && (
-        <h3 id="favorite-runs-title" className="favorite-runs__title">
-          {t("favorites.section.title")}
-        </h3>
+        <div className="favorite-runs__head">
+          <h3 id="favorite-runs-title" className="favorite-runs__title">
+            {t("favorites.section.title")}
+          </h3>
+          {/* /my の入口（ja だけ・公開の後。docs/design/my-dashboard/spec.md §4） */}
+          {MY_DASHBOARD_PUBLIC && i18n.language === "ja" && (
+            <Link to="/my" state={{ myEntry: "home_favorites" }} className="favorite-runs__my-link" data-testid="favorite-runs-my-link">
+              {t("favorites.section.toMyBoard")}
+            </Link>
+          )}
+        </div>
       )}
       {favState !== "runs" ? (
         <FavoritesFallback
