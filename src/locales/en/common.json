@@ -232,8 +232,8 @@
       "bin": " · category: \"{{bin}}\"",
       "at": " · value from the R{{race}} pre-race info",
       "crossNote": "Crosswinds and winds of 1m or less count as \"light / crosswind\" regardless of strength or direction. ",
-      "note": "Today's wind is from the pre-race info and may not last until the next race. The table below is a past tally and does not indicate future results.",
-      "noteLast": "Today's wind is from the pre-race info for the last race. The table below is a past tally and does not indicate future results.",
+      "note": "Today's wind is from the pre-race info and may not last until the next race.",
+      "noteLast": "Today's wind is from the pre-race info for the last race.",
       "refSuffix": ", reference value",
       "lead": {
         "plain": "In {{bin}} ({{sub}}) races from {{period}}, the course-1 1st-place rate at {{venue}} is {{rate}}% ({{n}} races{{ref}}). {{venue}} overall in the same period: {{venueRate}}%.",
