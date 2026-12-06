@@ -6,6 +6,7 @@ import { stDeviation } from "../utils/stDeviation.js";
 import { winnerEntryCourseOf } from "../utils/raceOutcome.js";
 import { chunkArray, fetchAllByIn, withCache } from "./core.js";
 import { makeRaceEntry } from "../pure/raceModel.js";
+import { raceWindowStart } from "../pure/raceId.js";
 
 /**
  * オッズ（race_odds・race_odds_final）のキャッシュTTL。本日以降のレースは、発走前は数分おきに、締切後は締切時オッズが
@@ -180,13 +181,10 @@ export function getRaceRacerFormBreakdown(raceId) {
       );
       if (racerIds.length === 0) return current;
 
-      // 約90日前時点の直近の記録を探す（cutoff以前・探索窓2週間で最新のもの）
-      const ninetyDaysAgo = new Date();
-      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      const cutoff = ninetyDaysAgo.toISOString().split("T")[0];
-      const windowStart = new Date(ninetyDaysAgo);
-      windowStart.setDate(windowStart.getDate() - 14);
-      const windowStartStr = windowStart.toISOString().split("T")[0];
+      // レースの日から約90日前時点の直近の記録を探す（cutoff以前・探索窓2週間で最新のもの）。
+      // 起点は見た日でなくレースの日（windows-inventory §8.1）
+      const cutoff = raceWindowStart(raceId, 90);
+      const windowStartStr = raceWindowStart(raceId, 90 + 14);
 
       const { data: past } = await supabase
         .from("race_entries")
@@ -299,10 +297,8 @@ async function computeStPredictabilityClientSide(raceId) {
     return withoutDeviation(entries, exhibitionByBoat);
   }
 
-  // 過去90日、当該レースより前の出走を選手ごとに収集
-  const ninetyDaysAgo = new Date();
-  ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-  const cutoffStr = ninetyDaysAgo.toISOString().split("T")[0];
+  // レースの日から過去90日、当該レースより前の出走を選手ごとに収集（起点はレースの日、§8.1）
+  const cutoffStr = raceWindowStart(raceId, 90);
 
   const { data: pastEntries } = await supabase
     .from("race_entries")

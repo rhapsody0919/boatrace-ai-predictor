@@ -26,6 +26,7 @@ import { formatDateLocalized } from "../utils/formatters";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
 import RacePcNow from "../components/race/RacePcNow";
+import AdSlot from "../components/AdSlot";
 
 // ヘッダーの左右を本文の列にそろえる（Header.css の body.race-wide-header）
 const WIDE_HEADER = "race-wide-header";
@@ -276,6 +277,9 @@ function RaceDetailMain({
         selectedVenueId={parsed.venueCode}
         onVenueChange={onVenueChange}
       />
+
+      {/* 広告は移動の節の後、ページの一番下にだけ置く（操作の途中に入れない。オーナー 2026-12-06「日和の型」） */}
+      <AdSlot placement="raceEnd" />
     </>
   );
 }

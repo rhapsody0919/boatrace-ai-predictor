@@ -317,13 +317,15 @@
   }
 }
 
-/* 768〜1023px は1件2行（全件を出すので、375px の縦積みのままだと区画が長くなりすぎる。ファン評価 2周目） */
+/* 768〜1023px は1件2行（全件を出すので、375px の縦積みのままだと区画が長くなりすぎる。ファン評価 2周目）。
+   2段目の今節は締切と場の2列に渡す。1列（6.5rem）だと「今節 初日（成績なし）」が Linux の字幅で
+   「初日（成績な／し）」と3行に折れ、行が 182px になった（2026-12-06 の CI、e2e/home-favorite-runs.spec.js の 768px） */
 @media (min-width: 768px) and (max-width: 1023px) {
   .favorite-runs__row {
     grid-template-columns: 6.5rem 8rem minmax(0, 1fr);
     grid-template-areas:
       "time race who"
-      "meet stat stat"
+      "meet meet stat"
       "go go go";
     align-items: center;
   }
