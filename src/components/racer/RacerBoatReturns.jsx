@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { BOAT_COLORS } from "../../utils/colors";
 import { boatReturnRows, boatReturnSeries, boatTopWinShares } from "../../pure/racerBoatReturns.js";
 import RacerBoatReturnChart from "./RacerBoatReturnChart";
+import TermHintButton from "../race/TermHintButton";
 import "./RacerBoatReturns.css";
 
 /**
@@ -90,7 +91,10 @@ function ReturnTrend({ vc, filter, boat, onSelect }) {
   const points = all.slice(TREND_FROM - 1);
   return (
     <div className="rbr-trend">
-      <p className="rbr-trend-title">推移（各走の時点までの通算）</p>
+      <p className="rbr-trend-title">
+        推移（各走の時点までの通算）
+        <TermHintButton termKey="racerBoatReturnTrend" />
+      </p>
       {!vc.vcBoatFixed && <BoatPicker selected={boat} onSelect={onSelect} />}
       <p className="rbr-trend-sub">
         {boat}号艇・{all.length}走・{TREND_FROM}走目から・点線は100%
@@ -99,9 +103,8 @@ function ReturnTrend({ vc, filter, boat, onSelect }) {
         <>
           {/* 枠番・絞り込みが替わったら押した位置を捨てる（残ると点の数が減ったときに落ちた。ファン評価 P0 2026-11-26） */}
           <RacerBoatReturnChart key={`${boat}-${points.length}`} points={points} />
-          <p className="racer-vc-note">
-            線の上下の大半は偶然によるもので、調子や次の結果を示すものではありません。走が少ないうちは1回の払戻で大きく動きます。図を押すと、その走の値が上に出ます。○は単勝の払戻金が1,000円以上だった走。いちばん大きい走に日付を付けています。
-          </p>
+          {/* 図の下は凡例の1行だけ。偶然の幅・読み方・操作は「?」へ（plan.md §14、P-23） */}
+          <p className="racer-vc-note">○は単勝の払戻金が1,000円以上だった走</p>
         </>
       ) : (
         <p className="racer-vc-note">この枠番の走が{TREND_FROM + 1}走未満のため、推移の線は出しません</p>
@@ -138,8 +141,10 @@ export default function RacerBoatReturns({ vc, vcLabel }) {
       </summary>
       <ReturnTable rows={rows} />
       <ReturnTrend vc={vc} filter={filter} boat={boat} onSelect={setPicked} />
+      {/* 表の下は凡例の1行だけ。定義・偶然の幅・読み方は「?」へ（plan.md §14、P-23） */}
       <p className="racer-vc-note">
-        回収率は、単勝・複勝の払戻金（100円あたり）の合計を「出走数×100円」で割った値です。走数が少ないとぶれが大きく、1号艇でも30走で単勝は±40ポイントほど動きます。外の枠は払戻が大きく振れやすく、これより大きくぶれます。1回の大きな払戻で値が跳ね上がることがあり、「最大の1回が◯%」は単勝の払戻のうち最大の1回が占める割合です。薄い字の行は6走未満です。選手の力の差や次の結果を示す値ではありません。
+        薄い字の行は6走未満
+        <TermHintButton termKey="racerBoatReturnTable" />
       </p>
     </details>
   );
