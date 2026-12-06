@@ -43,8 +43,11 @@ test("大村: 波の3区分を JSON の値で並べ、風の差が重なる断�
   await expect(section).toBeVisible({ timeout: 20000 });
   await expect(section.locator("h3")).toContainText("波の高さで、1コースの1着率は変わる？");
   await expect(section.getByTestId("venue-wave-overlap")).toContainText("風の差が重なっている");
-  await expect(section.getByTestId("venue-wave-period")).toContainText(`期間 ${STATS.period.from}〜${STATS.period.to}`);
   const v = STATS.waveVenues["24"];
+  // 期間・母数は「?」の頭の「集計期間」の行（オーナー 2026-12-06「集計期間は hover に」）
+  await section.locator("h3 .term-hint__button").click();
+  await expect(page.getByRole("note")).toContainText(`集計期間: ${STATS.period.from}〜${STATS.period.to}・${v.n.toLocaleString("en-US")}レース`);
+  await page.keyboard.press("Escape");
   await expect(section).toContainText(`大村の平均 ${v.rate.toFixed(1)}%`);
   const rows = section.getByTestId("venue-wave-row");
   await expect(rows).toHaveCount(3);
