@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-12-06T14:24:00.814Z",
+  "definition": {
+    "periods": [
+      134,
+      139
+    ],
+    "runs": "run_facts の finish_code があり欠場（K0・K1）を除く走。1着＝01、3連対＝01〜03、F・L・S・00 は着外",
+    "st": "0〜1秒で F・L の走を除く",
+    "within": "同じ選手の2つの帯の両方に 40 走以上ある人の差（後−前）の平均と正規近似の95%半幅",
+    "caveat": "帯の合計は走で重みを付けた値。後ろの帯ほど早くデビューし走の多い人だけが残る（伸びは within で見る）。個人の値は出さない"
+  },
+  "racers": 158,
+  "first_win": {
+    "won": 88,
+    "km_median_run": 167,
+    "km_median_ci95": [
+      138,
+      196
+    ],
+    "km_cumulative": [
+      {
+        "run": 50,
+        "share": 0.107
+      },
+      {
+        "run": 100,
+        "share": 0.297
+      },
+      {
+        "run": 200,
+        "share": 0.607
+      }
+    ],
+    "fukuoka": {
+      "racers": 22,
+      "won": 10,
+      "km_median_run": 155,
+      "km_median_ci95": [
+        120,
+        243
+      ]
+    }
+  },
+  "bands": [
+    {
+      "band": "1-50",
+      "racers": 158,
+      "runs": 6958,
+      "wins": 18,
+      "top3": 157,
+      "avgSt": 0.208
+    },
+    {
+      "band": "51-100",
+      "racers": 133,
+      "runs": 6289,
+      "wins": 37,
+      "top3": 352,
+      "avgSt": 0.192
+    },
+    {
+      "band": "101-200",
+      "racers": 109,
+      "runs": 9421,
+      "wins": 134,
+      "top3": 1025,
+      "avgSt": 0.186
+    },
+    {
+      "band": "201-400",
+      "racers": 81,
+      "runs": 9350,
+      "wins": 509,
+      "top3": 2195,
+      "avgSt": 0.175
+    },
+    {
+      "band": "401-",
+      "racers": 14,
+      "runs": 753,
+      "wins": 97,
+      "top3": 360,
+      "avgSt": 0.152
+    }
+  ],
+  "within": {
+    "1-50_to_101-200": {
+      "racers": 97,
+      "fasterRacers": 79,
+      "stDiff": {
+        "n": 97,
+        "mean": -0.023658958266518888,
+        "halfWidth": 0.006080685020851668
+      },
+      "top3Diff": {
+        "n": 97,
+        "mean": 0.08611021758353028,
+        "halfWidth": 0.015851196089540952
+      }
+    },
+    "1-50_to_201-400": {
+      "racers": 67,
+      "fasterRacers": 62,
+      "stDiff": {
+        "n": 67,
+        "mean": -0.03219923403291751,
+        "halfWidth": 0.005962080050434977
+      },
+      "top3Diff": {
+        "n": 67,
+        "mean": 0.19756631306969946,
+        "halfWidth": 0.031718530206988796
+      }
+    }
+  },
+  "courses_after_100": {
+    "total_runs": 19520,
+    "by_course": [
+      {
+        "course": 1,
+        "runs": 748
+      },
+      {
+        "course": 2,
+        "runs": 1083
+      },
+      {
+        "course": 3,
+        "runs": 1357
+      },
+      {
+        "course": 4,
+        "runs": 3421
+      },
+      {
+        "course": 5,
+        "runs": 4342
+      },
+      {
+        "course": 6,
+        "runs": 8569
+      }
+    ]
+  }
+}
