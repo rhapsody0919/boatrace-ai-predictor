@@ -67,8 +67,8 @@
 
 /* (3) 数字3つ。押すと内訳 */
 .vdw-tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   width: 100%;
   margin-top: var(--spacing-3);
   padding: var(--spacing-3) 0;
@@ -82,6 +82,7 @@
 }
 
 .vdw-tile {
+  flex: 1 1 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -98,7 +99,7 @@
 }
 
 .vdw-detail { padding-top: var(--spacing-2); }
-.vdw-tiles__more { grid-column: 1 / -1; margin-top: var(--spacing-2); }
+.vdw-tiles__more { flex-basis: 100%; margin-top: var(--spacing-2); }
 
 /* (4) 会場の特徴の風の表へ */
 .vdw-go {

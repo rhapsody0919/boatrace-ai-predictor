@@ -168,7 +168,7 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
   const { data, failed, retry } = useDay(venueCode, date);
   if (failed) {
     return (
-      <section className="vdw-card">
+      <section className="vds-card vdw-card">
         <h3 className="vdw-title">{t("venueDaySummary.title")}</h3>
         <InlineFetchError onRetry={retry} />
       </section>
@@ -182,7 +182,8 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
   if (!latest && !(summary.raceCount > 0) && !conditionsFailed) return null;
   const teaser = teaserOf(t, summary, latest, venueCode);
   return (
-    <section className={`vdw-card${collapsible ? " is-collapsible" : ""}`} data-testid="venue-day-water-card">
+    // vds-card は「この日の水面傾向」の共通の印（結果タブと会場ページの両方に出ることを e2e/smoke/race-detail-basic-1.spec.js が見る）
+    <section className={`vds-card vdw-card${collapsible ? " is-collapsible" : ""}`} data-testid="venue-day-water-card">
       <CollapsibleSection
         collapsible={collapsible}
         storageKey="venueDaySummary"
