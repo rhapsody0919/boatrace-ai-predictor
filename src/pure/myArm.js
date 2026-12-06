@@ -38,3 +38,8 @@ export function assignMyArm(raw, { today, until, rand }) {
 export function showMyHeader(arm, { today, until }) {
   return !(arm === "off" && until && today <= until);
 }
+
+/** ヘッダの「マイボード」の入口を描くか（spec §4: ja だけ。公開の前は出さない。公開の後は showMyHeader に従う） */
+export function myBoardLinkVisible({ isPublic, lng, arm, today, until }) {
+  return Boolean(isPublic) && lng === "ja" && showMyHeader(arm, { today, until });
+}
