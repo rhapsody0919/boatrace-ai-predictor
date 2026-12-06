@@ -843,6 +843,13 @@
     "wave": "파도",
     "noWeather": "기상 정보 없음"
   },
+  "venuePcRail": {
+    "titleToday": "오늘의 12R",
+    "titleDate": "이날의 12R",
+    "note": "오른쪽은 마감 시각, 끝난 레이스는 1-2-3",
+    "cancelled": "중지",
+    "next": "다음 {{time}}"
+  },
   "frontTaking": {
     "badge": "인야",
     "badgeAria": "인야 (전부 진입 비율이 높은 선수)",

@@ -843,6 +843,13 @@
     "wave": "波浪",
     "noWeather": "尚無氣象資料"
   },
+  "venuePcRail": {
+    "titleToday": "本日12R",
+    "titleDate": "當日12R",
+    "note": "右側為截止時間，已結束的場次顯示1-2-3",
+    "cancelled": "停賽",
+    "next": "下一場 {{time}}"
+  },
   "frontTaking": {
     "badge": "內側搶道",
     "badgeAria": "內側搶道（前付比例較高的選手）",

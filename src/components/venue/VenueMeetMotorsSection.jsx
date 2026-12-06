@@ -199,8 +199,15 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
   } else if (data) {
     body = (
       <>
-        <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} />
-        <VenueMeetMotorsTrend data={data} />
+        {/* PC の会場ページ（1440px 以上、pc-zero 3/5）では表と推移の図を横に並べる（VenueRaceListPage.css の .venue-pc） */}
+        <div className="vmm-pair">
+          <div>
+            <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} />
+          </div>
+          <div>
+            <VenueMeetMotorsTrend data={data} />
+          </div>
+        </div>
         <RankingLine venueCode={venueCode} />
       </>
     );
