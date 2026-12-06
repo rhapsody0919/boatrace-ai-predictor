@@ -154,6 +154,7 @@
 
 .nav-btn-my__icon {
   display: inline-grid;
+  vertical-align: middle;
   grid-template-columns: repeat(2, 0.4rem);
   gap: 0.15rem;
 }
