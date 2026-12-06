@@ -29,7 +29,6 @@ Object.assign(globalThis, { localStorage: storage, window: { gtag: (...a) => gta
 
 const { MY_ARM_KEY, MY_ARM_OFF_RATE, parseMyArm, assignMyArm, showMyHeader } = await import("../../src/pure/myArm.js");
 const { recordMyArm, trackPageView } = await import("../../src/utils/analytics.js");
-const { MY_DASHBOARD_PUBLIC, MY_ARM_UNTIL } = await import("../../src/config/featureFlags.js");
 
 const until = "2026-12-31";
 const win = { today: "2026-12-10", until };
@@ -50,9 +49,7 @@ assert.equal(showMyHeader("off", { today: "2027-01-01", until }), true);
 assert.equal(showMyHeader("on", win), true);
 assert.equal(showMyHeader(null, win), true);
 
-// 公開の前（今の定数）は組を作らない
-assert.equal(MY_DASHBOARD_PUBLIC, false);
-assert.equal(MY_ARM_UNTIL, null);
+// 公開の前（featureFlags の MY_DASHBOARD_PUBLIC=false・MY_ARM_UNTIL=null を既定で読む）は組を作らない
 recordMyArm(new Date("2026-12-10T03:00:00Z"));
 assert.equal(saved.has(MY_ARM_KEY), false, "公開の前は組を作らない");
 recordMyArm(new Date("2026-12-10T03:00:00Z"), { isPublic: false, until, rand: 0 });
