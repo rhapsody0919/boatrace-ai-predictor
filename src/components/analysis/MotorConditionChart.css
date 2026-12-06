@@ -200,7 +200,7 @@
 }
 
 /* 数値の列。以前は値に関係なく全セルを緑にしていたが、緑は「基準より良い」専用にした
-   （docs/design/race-detail-ui-unify R5）。良し悪しの色は power-index-good/-bad 等が付ける */
+   （docs/design/race-detail-ui-unify R5）。機力指数も符号では色を付けない（plan.md §14） */
 .motor-ranking-table td.rate {
   font-weight: var(--font-weight-medium);
 }
@@ -234,28 +234,10 @@
 /* 棒と会場内順位の見出しは2行に折ってよい（承認済みのモックと同じ。列幅を中身で決める） */
 
 
-.motor-ranking-table td.power-index-good {
-  color: var(--color-success-text);
-  font-weight: var(--font-weight-semibold);
-}
-
-.motor-ranking-table td.power-index-bad {
-  color: var(--color-error-text);
-  font-weight: var(--font-weight-semibold);
-}
-
 .power-index-summary {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   margin-bottom: var(--spacing-4);
-}
-
-.power-index-summary.power-index-good {
-  color: var(--color-success-text);
-}
-
-.power-index-summary.power-index-bad {
-  color: var(--color-error-text);
 }
 
 /* モーター鮮度・通算成績のバッジ行はMotorStatBadgeRow.cssで共通化（BOA-264）。

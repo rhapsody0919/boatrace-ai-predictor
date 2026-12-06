@@ -22,9 +22,9 @@ import {
 } from "../../pure/motorChartView.js";
 
 // 機力指数の色（小標本は枠番別成績と同じ参考値の色。BOA-549）
+// 機力指数の符号で緑・赤を付けない（plan.md §14: 色は偶然の幅を超えた所だけ。機力指数には幅が無い）。
+// 走数が少ない参考値の印だけ残す（BOA-549）
 export const POWER_INDEX_TONE_CLASS = {
-  good: "power-index-good",
-  bad: "power-index-bad",
   small: "is-small-sample",
 };
 
