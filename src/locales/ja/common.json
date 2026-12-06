@@ -4281,10 +4281,6 @@
     "wave": "波 {{cm}}cm",
     "at": "今（{{race}}R {{time}} の観測）",
     "atLast": "{{race}}R 発走時（{{time}} の観測）",
-    "rowWind": "風",
-    "rowWave": "波",
-    "rowWinner": "1着",
-    "legend": "→ 追い風　← 向かい風　↑ 横風　● 無風。数字は風速（m）と波（cm）",
     "tile": {
       "boat1": "1号艇の1着",
       "manshu": "万舟（3連単）",

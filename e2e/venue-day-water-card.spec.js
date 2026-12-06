@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.js";
 /**
  * 会場ページの「この日の水面傾向」（VenueDayWaterCard、会場の特徴のレーン、オーナー承認 2026-12-05）。
  *
- * - 4段: 今（最後に観測した直前情報）・1R〜12R の帯（風・波・1着）・数字3つ（1号艇の1着・万舟・3連単の平均配当）・#wind へのリンク
+ * - 今（最後に観測した直前情報）・数字3つ（1号艇の1着・万舟・3連単の平均配当）・#wind へのリンク（1R〜12R の帯は次の PR）
  * - 「1号艇の1着」は決まり手を見ない（逃げ以外の1着も数える）。母数は確定レース
  * - 12R の観測が最後なら「今」と言わず「12R 発走時」
  * - 結果も直前情報も無い日はカードを出さない。直前情報の取得の失敗は取得の失敗の部品（「データなし」にしない）
@@ -61,7 +61,7 @@ async function open(page, { conditions = CONDITIONS, results = RESULTS, conditio
   await expect(page.locator(".race-card")).toHaveCount(12, { timeout: 20000 });
 }
 
-test("4段: 今・帯・数字3つ・#wind へのリンク", async ({ page }) => {
+test("今・数字3つ・#wind へのリンク", async ({ page }) => {
   await open(page);
   const card = page.getByTestId("venue-day-water-card");
   await expect(card).toBeVisible({ timeout: 20000 });
@@ -70,11 +70,6 @@ test("4段: 今・帯・数字3つ・#wind へのリンク", async ({ page }) =>
   await expect(now).toContainText("向かい風 4m");
   await expect(now).toContainText("波 3cm");
   await expect(now).toContainText("今（9R 14:20 の観測）");
-  // (2) 帯: 12列、1着の札は確定の8つ、今のレース（9R）の列だけ地を薄く
-  const strip = card.getByTestId("venue-day-water-strip");
-  await expect(strip).toContainText("12R");
-  await expect(strip.locator(".rol-boat-badge")).toHaveCount(8);
-  await expect(strip.locator(".is-current")).toHaveCount(4); // レース番号・風・波・1着の4行
   // (3) 数字3つ: 1号艇の1着は決まり手によらず 5/8（逃げだけなら 3/8）。万舟 1/8、平均配当
   const tiles = card.getByTestId("venue-day-water-tiles");
   await expect(tiles).toContainText("5/8");

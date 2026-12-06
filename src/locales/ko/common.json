@@ -4281,10 +4281,6 @@
     "wave": "파도 {{cm}}cm",
     "at": "지금({{race}}R {{time}} 관측)",
     "atLast": "{{race}}R 출주 시({{time}} 관측)",
-    "rowWind": "바람",
-    "rowWave": "파도",
-    "rowWinner": "1착",
-    "legend": "→ 뒷바람, ← 맞바람, ↑ 옆바람, ● 무풍. 숫자는 풍속(m)과 파도(cm)",
     "tile": {
       "boat1": "1번 보트 1착",
       "manshu": "만주(3연단)",

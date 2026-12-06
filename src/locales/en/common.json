@@ -4290,10 +4290,6 @@
     "wave": "Waves {{cm}} cm",
     "at": "Now (observed at R{{race}} {{time}})",
     "atLast": "At R{{race}} start (observed {{time}})",
-    "rowWind": "Wind",
-    "rowWave": "Wave",
-    "rowWinner": "1st",
-    "legend": "→ tailwind  ← headwind  ↑ crosswind  ● calm. Numbers are wind speed (m) and waves (cm)",
     "tile": {
       "boat1": "Boat 1 won",
       "manshu": "Trifecta 10,000 yen+",

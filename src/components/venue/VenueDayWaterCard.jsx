@@ -1,8 +1,8 @@
 /**
  * VenueDayWaterCard - 会場ページの「この日の水面傾向」（会場の特徴のレーン、オーナー承認 2026-12-05「この形で進めて」）
  *
- * 上から4段: (1) 今（最後に観測した直前情報の風と波）(2) 1R〜12R の帯（風・波・1着）(3) 数字3つ（1号艇の1着・万舟・3連単の平均配当）
- * (4) 会場の特徴の風の表（#wind）へのリンク。モックは side-session-notes の venue-today-wx/。
+ * 上から4段: (1) 今（最後に観測した直前情報の風と波）(2) 1R〜12R の帯（風・波・1着。次の PR で足す）(3) 数字3つ（1号艇の1着・万舟・
+ * 3連単の平均配当）(4) 会場の特徴の風の表（#wind）へのリンク。モックは side-session-notes の venue-today-wx/。
  * 結果タブは今までの VenueDaySummaryCard のまま（承認は会場ページの形。窓口 2026-12-06）。
  * 次のレースの直前に差し込むとき（collapsible）は、今までどおり見出しと要約1行に畳む（venue-next-race.spec.js）。
  * 直前情報の前・開催の無い日は (1)(2) を出さない。結果も直前情報も無ければカードごと出さない
@@ -11,13 +11,12 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton";
-import BoatBadge from "../race/BoatBadge";
 import CollapsibleSection from "./CollapsibleSection";
 import { TechniqueBreakdown, CourseWinBreakdown } from "../race/VenueDaySummaryCardParts";
 import { getVenueDaySummary } from "../../services/venueQueries2.js";
 import { getVenueDayConditions } from "../../services/venueQueries3.js";
 import { latestVenueCondition } from "../../pure/latestVenueCondition.js";
-import { boat1WinsOf, venueDayStrip, windKindOf, winnersOf } from "../../pure/venueDayStrip.js";
+import { boat1WinsOf, windKindOf } from "../../pure/venueDayStrip.js";
 import { VENUE_WIND_SECTION_ID } from "../../pure/venueWindRows.js";
 import { formatObservedTime } from "../../utils/weatherInfo.js";
 import "./VenueDayWaterCard.css";
@@ -82,29 +81,6 @@ function Now({ latest, venueCode }) {
   );
 }
 
-function Strip({ strip, current }) {
-  const { t } = useTranslation();
-  const dot = <span className="vdw-dot">·</span>;
-  const cell = (c, body) => (
-    <div key={c.raceNumber} className={c.raceNumber === current ? "is-current" : undefined}>{body}</div>
-  );
-  return (
-    <>
-      <div className="vdw-strip" style={{ "--vdw-cols": strip.length }} data-testid="venue-day-water-strip">
-        <div />
-        {strip.map((c) => cell(c, <span className="vdw-sub">{c.raceNumber}R</span>))}
-        <div className="vdw-strip__label">{t("venueDayWater.rowWind")}</div>
-        {strip.map((c) => cell(c, c.wind ? <span className="vdw-wind"><WindMark kind={c.wind.kind} /><b>{c.wind.speed ?? ""}</b></span> : dot))}
-        <div className="vdw-strip__label">{t("venueDayWater.rowWave")}</div>
-        {strip.map((c) => cell(c, c.wave ? <span className="vdw-wave"><i style={{ height: `${Math.max(2, c.wave.barHeight * 20)}px` }} /><b>{c.wave.cm}</b></span> : dot))}
-        <div className="vdw-strip__label">{t("venueDayWater.rowWinner")}</div>
-        {strip.map((c) => cell(c, c.winner ? <BoatBadge n={c.winner} size="xs" /> : dot))}
-      </div>
-      <p className="vdw-sub vdw-legend">{t("venueDayWater.legend")}</p>
-    </>
-  );
-}
-
 function Tiles({ summary }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -135,17 +111,14 @@ function Tiles({ summary }) {
   );
 }
 
-// (1) 今・(2) 帯・(4) リンク。直前情報が無ければ何も出さない
-function Weather({ latest, conditions, summary, venueCode }) {
+// (1) 今・(3) 数字・(4) リンク。直前情報が無ければ何も出さない（(2) 1R〜12R の帯は次の PR）
+function Weather({ latest, summary, venueCode }) {
   const { t } = useTranslation();
   if (!latest) return null;
-  const raceNumbers = Array.from({ length: Math.max(12, ...conditions.map((c) => c.raceNumber)) }, (_, i) => i + 1);
-  const strip = venueDayStrip({ raceNumbers, conditions, winners: winnersOf(summary.byRace), venueCode });
   const kind = windKindOf(venueCode, latest.windDirection, latest.windSpeed);
   return (
     <>
       <Now latest={latest} venueCode={venueCode} />
-      <Strip strip={strip} current={latest.raceNumber} />
       {summary.raceCount > 0 && <Tiles summary={summary} />}
       {kind && latest.windSpeed != null && (
         <a className="vdw-go" href={`#${VENUE_WIND_SECTION_ID}`} data-testid="venue-day-water-link">
@@ -207,7 +180,7 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
       >
         <Head collapsible={collapsible} />
         {conditionsFailed && <InlineFetchError onRetry={retry} />}
-        <Weather latest={latest} conditions={conditions} summary={summary} venueCode={venueCode} />
+        <Weather latest={latest} summary={summary} venueCode={venueCode} />
         {!latest && summary.raceCount > 0 && <Tiles summary={summary} />}
       </CollapsibleSection>
     </section>
