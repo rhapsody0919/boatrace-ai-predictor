@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3429 |
+| 読んだファイル | 3430 |
 | 読み書きのあるファイル | 351 |
 | 表の読み手（箇所） | 1030 |
 | 表の書き手（箇所） | 210 |
@@ -177,8 +177,8 @@
 | get_predictions_by_date_light | anon 可 |  | api/predictions/[date].js:61, scripts/maintenance/verify-predictions-response.js:156, src/services/predictionQueries2.js:216 / 名前の文字列: api/predictions/[date].js:57, scripts/maintenance/check-anon-access.js:104, scripts/maintenance/check-anon-access.js:182 |  | exhibition_data, prediction_odds, predictions, race_conditions, race_entries, race_payouts, race_results, races |  |  |
 | get_race_exhibition_trend | anon 可 |  | scripts/lib/raceIndicatorData.js:47, src/services/raceQueries2.js:126 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:333, scripts/maintenance/check-anon-access.js:105 |  | exhibition_data, race_entries |  |  |
 | get_race_history_summary | service だけ |  | なし |  | predictions, races |  |  |
-| get_race_return_rate | anon 可 |  | scripts/lib/raceIndicatorData.js:37, src/services/raceQueries3.js:221 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:358, scripts/maintenance/check-anon-access.js:106 |  | race_entries, race_results |  |  |
-| get_race_st_predictability | anon 可 |  | scripts/lib/raceIndicatorData.js:32, src/services/raceQueries.js:348 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:324, scripts/maintenance/check-anon-access.js:107 |  | exhibition_data, race_entries, race_start_timings |  |  |
+| get_race_return_rate | anon 可 |  | scripts/lib/raceIndicatorData.js:37, src/services/raceQueries3.js:222 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:358, scripts/maintenance/check-anon-access.js:106 |  | race_entries, race_results |  |  |
+| get_race_st_predictability | anon 可 |  | scripts/lib/raceIndicatorData.js:32, src/services/raceQueries.js:344 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:324, scripts/maintenance/check-anon-access.js:107 |  | exhibition_data, race_entries, race_start_timings |  |  |
 | get_race_technique_profile | anon 可 |  | scripts/lib/raceIndicatorData.js:42, src/services/raceQueries3.js:301 / 名前の文字列: scripts/analysis/verify-race-analysis-rpc.js:342, scripts/maintenance/check-anon-access.js:108 |  | race_entries, race_results |  |  |
 | get_racer_accident_records | anon 可 |  | src/services/racerQueries4.js:129 / 名前の文字列: scripts/maintenance/check-anon-access.js:112, scripts/maintenance/verifyData/full-picture-scene2-b-3.js:129, sns-video-studio/remotion/scripts/full-picture/fetch-materials.mjs:683 |  | race_conditions, race_entries, race_start_timings |  |  |
 | get_today_races | anon 可 |  | api/_lib/pageHeadApi.js:166, api/races/today.js:30, scripts/maintenance/verify-display-coverage.js:175, scripts/maintenance/verify-page-head-venue-rpc.js:50 ほか4 / 名前の文字列: scripts/maintenance/check-anon-access.js:116, scripts/maintenance/check-anon-access.js:181 |  | predictions, race_conditions, race_entries, race_results, races |  |  |
@@ -424,13 +424,13 @@
   - `src/services/motorQueries6.js:136` select [adjustment_weight, boat_number, exhibition_time, parts_changed, propeller_change, race_id, tilt]
   - `src/services/motorQueries7.js:114` select [boat_number, exhibition_time, parts_changed, propeller_change, race_id]
   - `src/services/motorQueries8.js:102` select(helper:fetchAllByIn)
-  - `src/services/raceQueries.js:35` select [boat_number, race_id, start_flag]
-  - `src/services/raceQueries.js:239` select(helper:fetchAllByIn)
-  - `src/services/raceQueries.js:288` select [boat_number, race_id, start_timing]
+  - `src/services/raceQueries.js:36` select [boat_number, race_id, start_flag]
+  - `src/services/raceQueries.js:237` select(helper:fetchAllByIn)
+  - `src/services/raceQueries.js:286` select [boat_number, race_id, start_timing]
   - `src/services/raceQueries2.js:66` select [boat_number, exhibition_time, race_id]
   - `src/services/raceQueries2.js:90` select(helper:fetchAllByIn)
   - `src/services/raceQueries2.js:188` select [boat_number, exhibition_time, is_absent, race_id, start_flag, start_timing, tilt]
-  - `src/services/raceQueries3.js:90` select [boat_number, exhibition_time, race_id, start_flag, start_timing]
+  - `src/services/raceQueries3.js:91` select [boat_number, exhibition_time, race_id, start_flag, start_timing]
   - `src/services/racerQueries2.js:202` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:331` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:119` select(helper:fetchAllByIn)
@@ -957,19 +957,19 @@
   - `src/services/motorQueries9.js:18` select [boat_number, grade, motor_number, race_id, racer_id]
   - `src/services/motorQueries9.js:48` select(helper:fetchAllByIn)
   - `src/services/mycroftService.js:83` select [boat_number, player_name, race_id]
-  - `src/services/raceQueries.js:144` select [boat_number, f_count, global_2rate, global_3rate, l_count, local_2rate, local_3rate, local_win_rate, race_id, win_rate]
-  - `src/services/raceQueries.js:169` select [boat_number, local_win_rate, player_name, race_id, racer_id, win_rate]
-  - `src/services/raceQueries.js:192` select [race_id, racer_id, win_rate]
-  - `src/services/raceQueries.js:278` select [boat_number, player_name, race_id, racer_id]
-  - `src/services/raceQueries.js:308` select [boat_number, race_id, racer_id]
+  - `src/services/raceQueries.js:145` select [boat_number, f_count, global_2rate, global_3rate, l_count, local_2rate, local_3rate, local_win_rate, race_id, win_rate]
+  - `src/services/raceQueries.js:170` select [boat_number, local_win_rate, player_name, race_id, racer_id, win_rate]
+  - `src/services/raceQueries.js:190` select [race_id, racer_id, win_rate]
+  - `src/services/raceQueries.js:276` select [boat_number, player_name, race_id, racer_id]
+  - `src/services/raceQueries.js:304` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries2.js:25` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries2.js:56` select [boat_number, player_name, race_id, racer_id]
   - `src/services/raceQueries2.js:158` select [boat_number, race_id, weight_kg]
   - `src/services/raceQueries2.js:264` select [boat_number, race_id, racer_id]
-  - `src/services/raceQueries3.js:83` select [age, boat_number, global_2rate, grade, local_win_rate, motor_2rate, motor_number, player_name, race_id, win_rate]
-  - `src/services/raceQueries3.js:137` select [boat_number, player_name, race_id, racer_id]
-  - `src/services/raceQueries3.js:164` select [boat_number, race_id, racer_id]
-  - `src/services/raceQueries3.js:328` select [boat_number, race_id, racer_id]
+  - `src/services/raceQueries3.js:84` select [age, boat_number, global_2rate, grade, local_win_rate, motor_2rate, motor_number, player_name, race_id, win_rate]
+  - `src/services/raceQueries3.js:138` select [boat_number, player_name, race_id, racer_id]
+  - `src/services/raceQueries3.js:165` select [boat_number, race_id, racer_id]
+  - `src/services/raceQueries3.js:327` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries.js:19` select [?, race_id, racer_id]
   - `src/services/racerQueries.js:47` select [local_win_rate, race_id, racer_id, win_rate]
   - `src/services/racerQueries.js:83` select [local_win_rate, race_id, racer_id, win_rate]
@@ -1068,7 +1068,7 @@
 - 読み手（3）: 
   - `scripts/analysis/check-win-odds-vs-final.js:50` select(helper:fetchAll)
   - `scripts/lib/scrapeJobs/finalOddsHandlers.js:129` select [?, race_id]
-  - `src/services/raceQueries3.js:31` select [captured_at, exacta_all, place_all, quinella_all, race_id, trifecta_all, trio_all, wide_all, win_all]
+  - `src/services/raceQueries3.js:32` select [captured_at, exacta_all, place_all, quinella_all, race_id, trifecta_all, trio_all, wide_all, win_all]
 - 書き手（1）: 
   - `scripts/lib/scrapeJobs/finalOddsHandlers.js:144` upsert [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
@@ -1261,10 +1261,10 @@
   - `src/services/motorQueries5.js:53` select(helper:fetchAllByIn)
   - `src/services/motorQueries8.js:104` select(helper:fetchAllByIn)
   - `src/services/motorQueries9.js:49` select(helper:fetchAllByIn)
-  - `src/services/raceQueries.js:84` select(helper:fetchAllByIn)
-  - `src/services/raceQueries3.js:125` select [race_id, race_status, rank1, rank2, rank3, winning_technique]
+  - `src/services/raceQueries.js:85` select(helper:fetchAllByIn)
+  - `src/services/raceQueries3.js:126` select [race_id, race_status, rank1, rank2, rank3, winning_technique]
   - `src/services/raceQueries3.js:255` select(helper:fetchAllByIn)
-  - `src/services/raceQueries3.js:346` select(helper:fetchAllByIn)
+  - `src/services/raceQueries3.js:345` select(helper:fetchAllByIn)
   - `src/services/raceQueries4.js:29` select [actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6, race_id]
   - `src/services/racerQueries.js:150` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:54` select(helper:fetchAllByIn)
@@ -1365,8 +1365,8 @@
   - `src/services/meetQueries.js:111` select [boat_number, entry_course, finish_mark, race_id]
   - `src/services/meetQueries2.js:167` select [boat_number, finish_mark, is_flying, race_id, start_timing]
   - `src/services/motorQueries8.js:106` select(helper:fetchAllByIn)
-  - `src/services/raceQueries.js:97` select(helper:fetchAllByIn)
-  - `src/services/raceQueries.js:233` select(helper:fetchAllByIn)
+  - `src/services/raceQueries.js:98` select(helper:fetchAllByIn)
+  - `src/services/raceQueries.js:231` select(helper:fetchAllByIn)
   - `src/services/raceQueries4.js:22` select [boat_number, entry_course, finish_mark, finish_rank, is_flying, is_late_start, race_id, start_timing]
   - `src/services/racerQueries2.js:194` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:345` select(helper:fetchAllByIn)
