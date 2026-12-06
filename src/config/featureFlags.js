@@ -24,6 +24,11 @@ import { IN_CAUTION_PUBLIC } from "./inCautionPublic.js";
 export { IN_CAUTION_PUBLIC };
 export const IN_CAUTION_PREVIEW_KEY = "boatai-user:in-caution-preview";
 
+// /my マイボード（docs/design/my-dashboard/plan.md §6）。false の間は入口を出さず、出し分け my_arm の組も作らない。
+// 公開の PR（T6）で true にし、MY_ARM_UNTIL に公開の日から28日目（JST の YYYY-MM-DD）を入れる（src/pure/myArm.js）
+export const MY_DASHBOARD_PUBLIC = false;
+export const MY_ARM_UNTIL = null;
+
 /** URL のクエリ queryName（"1" で覚える・"0" で忘れる）と localStorage の storageKey で、内部確認の印を読む */
 function readPreviewFlag(queryName, storageKey) {
   try {
