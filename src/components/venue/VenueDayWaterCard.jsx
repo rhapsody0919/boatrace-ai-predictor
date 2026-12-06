@@ -136,7 +136,8 @@ function Weather({ latest, summary, venueCode, date }) {
 }
 
 // 畳むときは見出しが summary にあるので、中の見出しは出さない（「?」は中身の頭の行に置く）
-function Head({ collapsible }) {
+// 畳まない形は見出しの下に要約の1文（畳んだときと同じ。旧カードと同じ印 vds-lede、race-detail-basic-1.spec.js が見る）
+function Head({ collapsible, teaser }) {
   const { t } = useTranslation();
   if (collapsible) {
     return (
@@ -145,12 +146,13 @@ function Head({ collapsible }) {
       </p>
     );
   }
-  return (
-    <h3 className="vdw-title">
+  return [
+    <h3 key="title" className="vdw-title">
       {t("venueDaySummary.title")}
       <TermHintButton termKey="venueDayWater" />
-    </h3>
-  );
+    </h3>,
+    <p key="lede" className="vds-lede">{teaser}</p>,
+  ];
 }
 
 // 畳んだ要約の1行: 確定の数と1号艇の1着、今の風（押さずに今の風が分かる。ファン評価 12/6）
@@ -194,7 +196,7 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
           </span>
         }
       >
-        <Head collapsible={collapsible} />
+        <Head collapsible={collapsible} teaser={teaser} />
         {conditionsFailed && <InlineFetchError onRetry={retry} />}
         <Weather latest={latest} summary={summary} venueCode={venueCode} date={date} />
         {!latest && summary.raceCount > 0 && <Tiles summary={summary} />}
