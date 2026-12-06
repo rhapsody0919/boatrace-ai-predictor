@@ -4289,7 +4289,11 @@
     },
     "link": "{{bin}}（{{sub}}）時，1道是",
     "teaserWaiting": "等待1R結果",
-    "calmSub": "不論強弱的側風或1m以下"
+    "calmSub": "不論強弱的側風或1m以下",
+    "rowWind": "風",
+    "rowWave": "波",
+    "rowWinner": "第1名",
+    "legend": "→ 順風　← 逆風　↑ 側風　● 無風。數字為風速（m）與波浪（cm），標記為第1名的艇。有底色的欄為最後觀測的比賽"
   },
   "loadingScreen": {
     "title": "資料載入中...",

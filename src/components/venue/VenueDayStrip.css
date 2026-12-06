@@ -1,0 +1,55 @@
+/* 「この日の水面傾向」の 1R〜12R の帯（VenueDayStrip.jsx）。行ごとの flex で、列は同じ幅に分ける。色は意味トークンだけ */
+/* PC で列が離れすぎないよう、下の数字・リンクと同じ 720px まで（ファン評価 12/6） */
+.vdw-strip {
+  max-width: 720px;
+  margin-top: var(--spacing-3);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.vdw-strip__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  margin-bottom: var(--spacing-1);
+}
+
+.vdw-strip__label {
+  flex: 0 0 2rem;
+  align-self: center;
+  text-align: left;
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+}
+
+.vdw-strip__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.vdw-strip__cell.is-current {
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.vdw-wind,
+.vdw-wave {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  line-height: 1.1;
+}
+
+.vdw-wave { min-height: 34px; }
+
+.vdw-wave i {
+  display: block;
+  width: 10px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-info);
+}
+
+.vdw-dot { color: var(--text-secondary); }
+.vdw-legend { margin-top: var(--spacing-2); }

@@ -1,7 +1,7 @@
 /**
  * VenueDayWaterCard - 会場ページの「この日の水面傾向」（会場の特徴のレーン、オーナー承認 2026-12-05「この形で進めて」）
  *
- * 上から4段: (1) 今（最後に観測した直前情報の風と波）(2) 1R〜12R の帯（風・波・1着。次の PR で足す）(3) 数字3つ（1号艇の1着・万舟・
+ * 上から4段: (1) 今（最後に観測した直前情報の風と波）(2) 1R〜12R の帯（風・波・1着。VenueDayStrip）(3) 数字3つ（1号艇の1着・万舟・
  * 3連単の平均配当）(4) 会場の特徴の風の表（#wind）へのリンク。モックは side-session-notes の venue-today-wx/。
  * 結果タブは今までの VenueDaySummaryCard のまま（承認は会場ページの形。窓口 2026-12-06）。
  * 次のレースの直前に差し込むとき（collapsible）は、今までどおり見出しと要約1行に畳む（venue-next-race.spec.js）。
@@ -16,9 +16,10 @@ import { TechniqueBreakdown, CourseWinBreakdown } from "../race/VenueDaySummaryC
 import { getVenueDaySummary } from "../../services/venueQueries2.js";
 import { getVenueDayConditions } from "../../services/venueQueries3.js";
 import { latestVenueCondition } from "../../pure/latestVenueCondition.js";
-import { boat1WinsOf, windKindOf } from "../../pure/venueDayStrip.js";
+import { boat1WinsOf, venueDayStrip, windKindOf, winnersOf } from "../../pure/venueDayStrip.js";
 import { VENUE_WIND_SECTION_ID } from "../../pure/venueWindRows.js";
 import { formatObservedTime } from "../../utils/weatherInfo.js";
+import VenueDayStrip, { WindMark } from "./VenueDayStrip";
 import "./VenueDayWaterCard.css";
 
 // 結果（getVenueDaySummary）と直前情報（getVenueDayConditions）を別に取る。直前情報だけの失敗は「今」と帯の所で出し、
@@ -47,18 +48,6 @@ function useDay(venueCode, date) {
     };
   }, [venueCode, date, key]);
   return { ...(state.key === key ? state : { data: null, failed: false }), retry: () => setReloadKey((k) => k + 1) };
-}
-
-// 矢印（追い風は右、向かい風は左、横風は上、無風は点）。色は文字の色
-const ARROW = { tail: "M2 6h13m0 0l-4-4m4 4l-4 4", head: "M16 6H3m0 0l4-4m-4 4l4 4", cross: "M9 11V1m0 0L5 5m4-4l4 4" };
-function WindMark({ kind, size = 18 }) {
-  if (kind === "calm") return <span className="vdw-calm" aria-hidden="true">●</span>;
-  if (!ARROW[kind]) return null;
-  return (
-    <svg width={size} height={(size * 2) / 3} viewBox="0 0 18 12" aria-hidden="true">
-      <path d={ARROW[kind]} stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
-    </svg>
-  );
 }
 
 // 今日（JST）の日付。過去の日のページでは「今」と言わない（ファン評価 12/6）
@@ -116,14 +105,17 @@ function Tiles({ summary }) {
   );
 }
 
-// (1) 今・(3) 数字・(4) リンク。直前情報が無ければ何も出さない（(2) 1R〜12R の帯は次の PR）
-function Weather({ latest, summary, venueCode, date }) {
+// (1) 今・(2) 1R〜12R の帯・(3) 数字・(4) リンク。直前情報が無ければ何も出さない
+function Weather({ latest, conditions, summary, venueCode, date }) {
   const { t } = useTranslation();
   if (!latest) return null;
   const { sector } = latest;
+  const raceNumbers = Array.from({ length: Math.max(12, ...conditions.map((c) => c.raceNumber)) }, (_, i) => i + 1);
+  const strip = venueDayStrip({ raceNumbers, conditions, winners: winnersOf(summary.byRace), venueCode });
   return (
     <>
       <Now latest={latest} venueCode={venueCode} date={date} />
+      <VenueDayStrip strip={strip} current={latest.raceNumber} />
       {summary.raceCount > 0 && <Tiles summary={summary} />}
       {sector && (
         <a className="vdw-go" href={`#${VENUE_WIND_SECTION_ID}`} data-testid="venue-day-water-link">
@@ -198,7 +190,7 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
       >
         <Head collapsible={collapsible} teaser={teaser} />
         {conditionsFailed && <InlineFetchError onRetry={retry} />}
-        <Weather latest={latest} summary={summary} venueCode={venueCode} date={date} />
+        <Weather latest={latest} conditions={conditions} summary={summary} venueCode={venueCode} date={date} />
         {!latest && summary.raceCount > 0 && <Tiles summary={summary} />}
       </CollapsibleSection>
     </section>

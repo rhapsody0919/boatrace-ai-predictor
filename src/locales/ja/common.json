@@ -4289,7 +4289,11 @@
     },
     "link": "{{bin}}（{{sub}}）のとき、1コースは",
     "teaserWaiting": "1Rの結果待ち",
-    "calmSub": "強さを問わず横風か1m以下"
+    "calmSub": "強さを問わず横風か1m以下",
+    "rowWind": "風",
+    "rowWave": "波",
+    "rowWinner": "1着",
+    "legend": "→ 追い風　← 向かい風　↑ 横風　● 無風。数字は風速（m）と波（cm）、札は1着の艇。地の付いた列は最後に観測したレース"
   },
   "loadingScreen": {
     "title": "データを読み込み中...",
