@@ -155,7 +155,7 @@
     "fetchError": "無法載入近90天各艇號的數據。",
     "details": {
       "summary": "查看更多（近90天、各艇號的2連率、3連率與獲勝時的決勝方式）",
-      "windowNoteShort": "與上方表格的期間與統計方式不同，數值不會一致。",
+      "windowNoteShort": "上方表格是依進場道次、近1年統計，數值不會一致。",
       "placeRatesTitle": "各艇號的2連率、3連率（近90天）",
       "placeRatesNote": "2連率為進入前2名、3連率為進入前3名的比例（{{count}}場）",
       "boat": "艇",
