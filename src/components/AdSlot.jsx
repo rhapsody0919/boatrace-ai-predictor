@@ -3,7 +3,7 @@ import { getCookieConsent } from "../utils/analytics";
 import "./AdSlot.css";
 
 /**
- * 決めた位置の広告の枠（AdSense のディスプレイ広告、固定 300×250）。
+ * 決めた位置の広告の枠（AdSense のディスプレイ広告、固定 300×250。細いバナーの置き場は 320×50・728×90）。
  * 自動広告の差し込み・全画面・アンカーに代えて、読み終わった所にだけ出す（オーナー 2026-12-06「日和の型」）。
  * 高さ 250px を CSS で先に取るので、広告が届いても中身はずれない（CLS を出さない）。
  * Cookie の同意が無い端末と、枠の番号（AdSense の広告ユニット）が未設定の置き場では何も描かない。
@@ -21,7 +21,16 @@ const AD_SLOTS = {
   homeEnd: "7322653799",
   venueEnd: "7435489383",
   todayEnd: "9757245440",
+  // 細いバナー（スマホ 320×50、1024px 以上は 728×90）。読み終わった節の区切りにだけ置く（オーナー 2026-12-07「T2 と R2」）。
+  // 番号はオーナーが AdSense で作るまで空（空の間は描かない）
+  // トップ: 会場の一覧・本日のデータ一覧の後、サイトの説明の前
+  homeMid: "",
+  // レース詳細: タブの中身の後、前後のレース・会場の移動の節の前
+  raceMid: "",
 };
+
+// 細いバナーの置き場（大きさを CSS の .ad-slot--banner で決める）
+const BANNER_PLACEMENTS = new Set(["homeMid", "raceMid"]);
 
 const AD_CLIENT = "ca-pub-4942038531343866";
 
@@ -42,7 +51,7 @@ export default function AdSlot({ placement }) {
 
   if (!enabled) return null;
   return (
-    <div className="ad-slot">
+    <div className={BANNER_PLACEMENTS.has(placement) ? "ad-slot ad-slot--banner" : "ad-slot"}>
       <ins
         key={slot}
         ref={ref}

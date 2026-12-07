@@ -11,7 +11,26 @@
   height: 250px;
 }
 
-/* 埋まらなかった枠は畳む。枠はページ・本文の終わりにだけ置くので、畳んでも読んでいる所はずれない */
+/* 細いバナー（homeMid・raceMid）。節の区切りに置くので、上下の押せるカードから広く離す
+   （ファン評価 P2「押せる物に挟まれる」。48px は目安で根拠なし） */
+.ad-slot--banner {
+  margin: var(--spacing-12) 0;
+}
+
+.ad-slot--banner .ad-slot__ins {
+  width: 320px;
+  height: 50px;
+}
+
+/* 728px は 768px の幅のレース詳細（中身の幅 720px）に入らないので、1024px から */
+@media (min-width: 1024px) {
+  .ad-slot--banner .ad-slot__ins {
+    width: 728px;
+    height: 90px;
+  }
+}
+
+/* 埋まらなかった枠は畳む。300×250 はページ・本文の終わり、細いバナーは読み終えた節の区切りにだけ置くので、畳んでも読んでいる所の上はずれない */
 .ad-slot:has(.ad-slot__ins[data-ad-status="unfilled"]) {
   display: none;
 }
