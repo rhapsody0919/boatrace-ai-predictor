@@ -736,6 +736,11 @@
     max-height: calc(100vh - 76px);
     overflow-y: auto;
   }
+
+  /* 右の列の広告（AdSlot の raceSide）は面のすぐ下。面と重ならず、面ごと貼り付く */
+  .race-pc__side .ad-slot {
+    margin: 12px 0 0;
+  }
 }
 
 .rpn {
