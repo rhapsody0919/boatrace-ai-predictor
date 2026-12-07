@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T10:52:03.758Z",
+  "generated_at": "2026-12-07T11:26:43.891Z",
   "definition": {
     "periods": [124,136],
     "racer_ids": [5070,5420],
@@ -84,5 +84,28 @@
       ],
       "test_all_branches": {"branches":18,"chiSquare":20.82201628472934,"p":0.2206779322067793,"reps":10000,"seed":1}
     }
-  ]
+  ],
+  "runs_to_win": {
+    "national": {"n":351,"won":333,"not_yet":18,"not_yet_retired":5,"mean":146.1,"median":135,"min":8,"max":416,"km_median":139},
+    "branches": [
+      {"branch":"福岡","n":64,"won":61,"not_yet":3,"not_yet_retired":2,"mean":168.3,"median":165,"min":16,"max":366,"km_median":166},
+      {"branch":"愛知","n":36,"won":35,"not_yet":1,"not_yet_retired":0,"mean":155.7,"median":129,"min":48,"max":331,"km_median":129},
+      {"branch":"埼玉","n":28,"won":25,"not_yet":3,"not_yet_retired":1,"mean":118.2,"median":96,"min":15,"max":415,"km_median":99},
+      {"branch":"東京","n":28,"won":26,"not_yet":2,"not_yet_retired":1,"mean":149.3,"median":144,"min":14,"max":301,"km_median":145},
+      {"branch":"群馬","n":19,"won":18,"not_yet":1,"not_yet_retired":0,"mean":165.3,"median":164.5,"min":44,"max":310,"km_median":167},
+      {"branch":"山口","n":19,"won":15,"not_yet":4,"not_yet_retired":0,"mean":169.9,"median":156,"min":24,"max":322,"km_median":180},
+      {"branch":"大阪","n":18,"won":15,"not_yet":3,"not_yet_retired":1,"mean":115.8,"median":101,"min":16,"max":242,"km_median":129},
+      {"branch":"静岡","n":17,"won":17,"not_yet":0,"not_yet_retired":0,"mean":134.9,"median":148,"min":33,"max":260,"km_median":148},
+      {"branch":"岡山","n":15,"won":15,"not_yet":0,"not_yet_retired":0,"mean":158.9,"median":193,"min":11,"max":336,"km_median":193},
+      {"branch":"香川","n":15,"won":15,"not_yet":0,"not_yet_retired":0,"mean":134.6,"median":137,"min":10,"max":272,"km_median":137},
+      {"branch":"兵庫","n":14,"won":14,"not_yet":0,"not_yet_retired":0,"mean":143.1,"median":109,"min":33,"max":416,"km_median":100},
+      {"branch":"佐賀","n":12,"won":12,"not_yet":0,"not_yet_retired":0,"mean":136.4,"median":115,"min":8,"max":260,"km_median":111},
+      {"branch":"滋賀","n":12,"won":12,"not_yet":0,"not_yet_retired":0,"mean":109.1,"median":94.5,"min":15,"max":236,"km_median":89},
+      {"branch":"三重","n":11,"won":10,"not_yet":1,"not_yet_retired":0,"mean":110.1,"median":120,"min":11,"max":203,"km_median":127},
+      {"branch":"長崎","n":11,"won":11,"not_yet":0,"not_yet_retired":0,"mean":152.1,"median":90,"min":68,"max":388,"km_median":90},
+      {"branch":"徳島","n":11,"won":11,"not_yet":0,"not_yet_retired":0,"mean":168.6,"median":164,"min":71,"max":288,"km_median":164},
+      {"branch":"福井","n":11,"won":11,"not_yet":0,"not_yet_retired":0,"mean":125,"median":112,"min":11,"max":239,"km_median":112},
+      {"branch":"広島","n":10,"won":10,"not_yet":0,"not_yet_retired":0,"mean":118.5,"median":125,"min":20,"max":185,"km_median":120}
+    ]
+  }
 }

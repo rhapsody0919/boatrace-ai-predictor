@@ -9,6 +9,7 @@ import {
   summarize,
   registrationMonth,
   checkCohort,
+  runsToWin,
   PERIODS,
 } from "../analysis/rookie-branch-first-win/count-rookie-branch-first-win.mjs";
 
@@ -85,5 +86,21 @@ assert.ok(s.test_all_branches.p < 0.1, "甲と乙の差を拾う");
 // その他の支部: 甲を除いた20人のうち達成は 3+5=8
 assert.equal(byName["甲"].others.n, 20);
 assert.equal(byName["甲"].others.achieved, 8);
+
+// 初1着までの走数: 平均・中央値は挙げた人だけ。まだの人と引退した人を数え、KM 中央値はまだの人を打ち切りとして含める
+const rw = runsToWin([
+  { branch: "甲", firstWin: 10, total: 300, lastRun: "2026-12-01" },
+  { branch: "甲", firstWin: 30, total: 300, lastRun: "2026-12-01" },
+  { branch: "甲", firstWin: null, total: 40, lastRun: "2026-01-01" },
+  { branch: "甲", firstWin: null, total: 300, lastRun: "2026-12-01" },
+  { branch: "乙", firstWin: 50, total: 300, lastRun: "2026-12-01" },
+]);
+const ko = rw.branches.find((b) => b.branch === "甲");
+assert.deepEqual([ko.n, ko.won, ko.not_yet, ko.not_yet_retired], [4, 2, 2, 1]);
+assert.deepEqual([ko.mean, ko.median, ko.min, ko.max], [20, 20, 10, 30]);
+assert.equal(ko.km_median, 30, "40走で辞めた人を打ち切りにすると、生存は 30走目で 3/4×2/3＝0.5");
+assert.equal(rw.national.n, 5);
+assert.equal(rw.national.mean, 30);
+assert.equal(runsToWin([{ branch: "丙", firstWin: null, total: 9, lastRun: "2026-12-01" }]).national.mean, null);
 
 console.log("verify-rookie-branch-first-win: OK");
