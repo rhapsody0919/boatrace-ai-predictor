@@ -277,7 +277,7 @@ function courseDiffOf(row) {
 
 /**
  * 想定コース1着率の行（BOA-1296、spec §1.5）。率は整数%、下に 1着数/進入数。
- * reliability: "warn" は灰の字と ⚠、"none"（10走未満）は「—」と N走。金枠は "ok" の艇だけを候補にする。
+ * reliability: "warn" は灰の字と ⚠、"none"（10走未満）は「—」と N走。金枠は付けない（M 規則2）。
  * 取得中はほかの行と同じ読み込みの印、失敗は「—」（0% を出さない）
  */
 function buildExpectedCourseWinRateRow(t, { status, rows }) {
@@ -292,13 +292,9 @@ function buildExpectedCourseWinRateRow(t, { status, rows }) {
     wrapNote: true,
     // 旧い行の「超展開データ」（枠番で数える会場の集計）へは送らない。値の元は枠別情報タブの6艇の表
     tab: null,
-    best: bestOf(
-      [...byBoat.values()]
-        .filter((r) => r.reliability === "ok")
-        .map((r) => ({ boat: r.boat, value: r.winRate })),
-      "max",
-      { digits: 0 },
-    ),
+    // 金枠は付けない。違うコースの率を横に並べて1位を取るので、金の94〜96%が1号艇で「1号艇」の言い換えになる
+    // （M 規則2、オーナー 2026-12-07、docs/design/gold-best-of-six/result.md）。全国の同じコースとの差（courseDiffOf）は残す
+    best: new Set(),
     render: (p) => {
       if (status === "loading")
         return <span className="drt-skeleton" aria-hidden="true" />;
