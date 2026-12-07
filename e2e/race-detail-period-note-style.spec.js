@@ -88,7 +88,8 @@ test("1440pxでは範囲と回数の間に0.25emの間隔を残す", async ({ pa
   );
 });
 
-test("前々期までだという注記は12pxの本文色で表示する", async ({ page }) => {
+// 1440px は PC の字の段（注 13px、pc-zero、オーナー承認 2026-12-05・12-07）。12px だった
+test("前々期までだという注記は13pxの本文色で表示する", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openConditions(page, "2026-09-29-13-12");
   // 差を外したので、差を出さない理由の注記は無く、取り込み前の注記だけ（オーナー 2026-11-29 案A）
@@ -100,7 +101,7 @@ test("前々期までだという注記は12pxの本文色で表示する", asyn
       (value) => document.documentElement.setAttribute("data-theme", value),
       theme,
     );
-    await expect(notes.first()).toHaveCSS("font-size", "12px");
+    await expect(notes.first()).toHaveCSS("font-size", "13px");
     const color = await page
       .locator(".rbit-period-values")
       .evaluate((el) => getComputedStyle(el).color);
