@@ -43,6 +43,9 @@ test.describe("同意した端末", () => {
     const ad = page.locator(SIDE_AD);
     await expect(ad).toHaveCount(1);
     await expect(ad).toHaveAttribute("data-ad-slot", RACE_SIDE_SLOT);
+    // ページ全体では右の列の枠と一番下の枠（raceEnd）の2つだけ
+    await expect(page.locator(".ad-slot ins.adsbygoogle")).toHaveCount(2);
+    await expect(page.locator('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]')).toHaveCount(1);
     const expected = { w: 300, h: 250, belowNow: true, insideSide: true, notClipped: true };
     for (const theme of ["light", "dark"]) {
       await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
