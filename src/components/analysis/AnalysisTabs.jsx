@@ -1,11 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { isInCautionEnabled } from "../../config/featureFlags";
 import { TAB_GROUPS } from "./analysisTabGroups";
 
-// BOA-822（機能フラグの側）: volatility タブのラベルは新しいキー。analysisPage.tabs.volatility を上書きすると
-// ボット向けの静的ページ（generate-ai-snapshots.js）が公開前に変わる（plan「URL」、design-reviewer 指摘9）
-const tabLabelKey = (key) =>
-  key === "volatility" && isInCautionEnabled() ? "volatilityInCaution" : key;
+// BOA-822: volatility タブのラベルは新しいキー。analysisPage.tabs.volatility はボット向けの静的ページ
+// （generate-ai-snapshots.js）が読むので残す（plan「URL」、design-reviewer 指摘9）
+const tabLabelKey = (key) => (key === "volatility" ? "volatilityInCaution" : key);
 
 const groupOfTab = (key) =>
   TAB_GROUPS.find((group) => group.tabs.includes(key)) ?? TAB_GROUPS[0];
