@@ -44,7 +44,10 @@ test("大村: 5区分を JSON の値で並べ、1,000レース未満は参考値
   const v = STATS.venues["24"];
   await expect(section).toContainText(`大村の平均 ${v.rate.toFixed(1)}%`);
   const rows = section.getByTestId("venue-wind-row");
-  await expect(section.getByTestId("venue-wind-period")).toContainText(`期間 ${STATS.period.from}〜${STATS.period.to}`);
+  // 期間・母数は「?」の頭の「集計期間」の行（オーナー 2026-12-06「集計期間は hover に」）
+  await section.locator("h3 .term-hint__button").click();
+  await expect(page.getByRole("note")).toContainText(`集計期間: ${STATS.period.from}〜${STATS.period.to}・${v.n.toLocaleString("en-US")}レース`);
+  await page.keyboard.press("Escape");
   // 直前情報の風向との対応（大村の追い風は南〜西、向かい風は北〜東。src/pure/windSector.js の会場の向き）
   // 範囲は改行させないため文字の間に WORD JOINER（U+2060）を挟む。取り除いて比べる
   const compass = (await section.getByTestId("venue-wind-compass").textContent()).replaceAll("\u2060", "");

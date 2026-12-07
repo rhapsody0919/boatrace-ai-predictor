@@ -235,28 +235,26 @@
         "tail": "2–3 m · {{n}} races",
         "tail_strong": "4 m+ · {{n}} races"
       },
-      "scale": "Vertical line: {{venue}} average {{rate}}% ({{n}} races). Bars show the difference by wind; left means lower",
       "diffPt": "{{diff}} pt",
-      "note": "Groups under 1,000 races have a dotted outline (reference only); groups under 300 races show the race count only. Bars are colored only when the difference exceeds chance variation. Past figures; they do not guarantee today's results.",
-      "period": "Period {{from}}–{{to}} (differs from the last-year table above)",
-      "compass": "By the pre-race wind direction, a tailwind at {{venue}} is {{tail}} and a headwind is {{head}} (both 2 m+). Other directions are crosswinds",
-      "arc": "{{from}}–{{to}}"
+      "compass": "At {{venue}}, a tailwind is {{tail}} and a headwind is {{head}} (pre-race wind direction)",
+      "arc": "{{from}}–{{to}}",
+      "summary": "{{venue}} average {{rate}}%",
+      "footer": "Past figures; they do not guarantee today's results.",
+      "reference": "Reference (under 1,000 races)",
+      "hintPeriod": "{{from}}–{{to}} · {{n}} races (differs from the last-year table above)"
     },
     "wave": {
       "title": "Does wave height change the course-1 1st-place rate?",
-      "overlap": "Races with high waves often have strong wind too, so these differences overlap with the wind differences (across all venues, over 80% of 6–9 cm races had wind of 4 m+)",
       "bins": {
         "w0_2": "0–2 cm",
         "w3_5": "3–5 cm",
         "w6_9": "6–9 cm"
       },
       "count": "{{n}} races",
-      "scale": "Vertical line: {{venue}} average {{rate}}% ({{n}} races). Bars show the difference by wave height; left means lower",
       "omitted": "At {{venue}}, {{share}}% of races with 0–9 cm waves fall into {{bin}}, so the groups cannot be compared and the wave table is not shown.",
-      "howto": "Look at the row that matches the pre-race wave height (cm). Table values are the official values at race time",
-      "period": "Period {{from}}–{{to}} (same as the wind table above; differs from the last-year course table)",
       "none": "No records in this period",
-      "omittedOutside": "The {{outside}} races at 10 cm+ ({{outsideShare}}% of all) are not part of this comparison: only Edogawa has 300+ such races, and the all-venue difference did not reach the 3 pt threshold."
+      "omittedOutside": "The {{outside}} races at 10 cm+ ({{outsideShare}}% of all) are not part of this comparison: only Edogawa has 300+ such races, and the all-venue difference did not reach the 3 pt threshold.",
+      "footer": "High-wave days are often windy too, so these differences overlap with wind differences. Past figures; they do not guarantee today's results."
     }
   },
   "raceDetailPage": {
@@ -4497,8 +4495,8 @@
     "periodLinesWinRate": "Oldest on the left. Labels show the period the stats were taken from. No dot means no record (0 starts or absent).",
     "venueTide": "The period differs from the winning-technique and course tables (last year), so even the all-races values differ. Rising and falling tide are the direction of the predicted tide at the deadline time. Races within 30 min of high/low tide are excluded from those rows but included in all races. The Makuri share is the share of races whose winning technique was Makuri; it does not distinguish which boat made it. Tide times are predictions (astronomical tide, which differs from measured tide) from the JMA tide table ({{station}}) and can differ at the venue's own water surface (how much has not been checked). Added value as a prediction input is unconfirmed. The number of rising-tide and falling-tide races differs by venue (it mainly depends on which tide direction overlaps more with the venue's deadline times).",
     "inCautionListNote": "The share (%) is how often Boat 1 failed to win in past races nationwide (April 2019 to the previous day) where the gap between Boat 1's national win rate and the highest among the other boats (the win-rate gap) was about the same. Semifinals and finals use past semifinals only and past finals only.",
-    "venueWind": "The period is longer than the course table above (last year), so the {{venue}} average differs. Wind is the official value at race time, converted to the water's orientation (tailwind = blowing from Mark 2 toward Mark 1) and split into five groups. Course 1 is the boat that actually started innermost, not necessarily boat 1. The difference is versus the same venue's average. Same figures as the Wind & Course-1 Wins analysis tool.",
-    "venueWave": "The period and the {{venue}} average are the same as the wind table above. Wave height is the official value at race time, and all races are split regardless of wind direction or strength. 10 cm+ is not shown: only Edogawa has 300+ such races, and the all-venue difference did not reach the 3 pt threshold. More than half of the difference overlaps with wind (across all venues, comparing within the same venue and wind group shrinks the 6–9 cm difference from −5.9 pt to −2.5 pt). Even limited to races with wind of ≤1 m or crosswind, 6–9 cm is 6.1 pt below the venue average across all venues combined (not enough races per venue). Wave records use different steps by venue (some record in 5 cm steps), so do not compare the same group across venues.",
+    "venueWind": "Tailwind = blowing from Mark 2 toward Mark 1; headwind is the opposite (Mark 1 is on the right as seen from the stand). The directions above are pre-race wind directions, both 2 m+; other directions are crosswinds. The vertical line is the {{venue}} average and bars show the difference from that average; left means lower. Groups under 1,000 races have a dotted outline (reference only); under 300 races show the race count only. Bars are colored only when the difference exceeds chance variation. Wind is the official value at race time, converted to the water's orientation and split into five groups. Course 1 is the boat that actually started innermost, not necessarily boat 1. Same figures as the Wind & Course-1 Wins analysis tool.",
+    "venueWave": "Look at the row that matches the pre-race wave height (cm). Races with high waves often have strong wind too; across all venues combined, over 80% of 6–9 cm races had wind of 4 m+. The vertical line is the {{venue}} average and bars show the difference from that average; left means lower. Under 1,000 races: dotted outline (reference only); under 300: race count only; color only when the difference exceeds chance variation. The period and the {{venue}} average are the same as the wind table above. Wave height is the official value at race time, and all races are split regardless of wind direction or strength. 10 cm+ is not shown: only Edogawa has 300+ such races, and the all-venue difference did not reach the 3 pt threshold. More than half of the difference overlaps with wind (across all venues, comparing within the same venue and wind group shrinks the 6–9 cm difference from −5.9 pt to −2.5 pt). Even limited to races with wind of ≤1 m or crosswind, 6–9 cm is 6.1 pt below the venue average across all venues combined (not enough races per venue). Wave records use different steps by venue (some record in 5 cm steps), so do not compare the same group across venues.",
     "venueDayWater": "How to read: \"Now\" is today's latest observed (on past days or after the last race it says \"R{N} pre-race info\") wind speed (m) and waves (cm). Tailwind blows from Mark 2 toward Mark 1; headwind is the opposite; crosswind blows from the stand side or the far side. Diagonal winds go to the nearer group. The link below names the wind table group that wind falls into. Source: each race's pre-race information (observed at the exhibition). 1st places, 10,000 yen+ trifectas and payouts count settled races only; the base for 10,000 yen+ and the average payout is races with a trifecta payout. Tap the numbers for the breakdown by winning technique and entry course. \"Boat 1 won\" counts by boat number and can differ from the entry-course breakdown when boats move in. Note: this lists that day's observations and does not guarantee the next race's wind or result.",
     "pcRailNumbers": "Both are the official race card values. The national win rate covers the six months up to the race card month; the motor top-2 rate covers races since the motor was put into use. Other periods are in each tab"
   },
