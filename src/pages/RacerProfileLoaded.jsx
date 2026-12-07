@@ -144,6 +144,7 @@ export default function RacerProfileLoaded({
         grade={data.grade}
         racerId={racerId}
         isInya={front.frontTaking?.isInya === true}
+        inyaFacts={front.frontTaking}
         wide={wide}
       />
       {/* 幅が変わっても下の節（絞り込みの状態を持つ）を作り直さないよう、本文の包みと目次・節の位置は PC とスマホで同じにする */}

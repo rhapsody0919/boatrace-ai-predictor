@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "../race/TermHintButton";
 import {
   FRONT_TAKING_MIN_RATE,
   FRONT_TAKING_MIN_RUNS,
@@ -43,17 +44,6 @@ export default function RacerFrontTaking({ summary, failed, onRetry }) {
             )}
           </ul>
         )}
-        <p className="racer-front-taking__note">
-          {summary.isInya
-            ? t("racerFrontTaking.badgeOn", {
-                minRuns: FRONT_TAKING_MIN_RUNS,
-                minRate: FRONT_TAKING_MIN_RATE,
-              })
-            : t("racerFrontTaking.badgeOff", {
-                minRuns: FRONT_TAKING_MIN_RUNS,
-                minRate: FRONT_TAKING_MIN_RATE,
-              })}
-        </p>
       </>
     );
   }
@@ -64,7 +54,14 @@ export default function RacerFrontTaking({ summary, failed, onRetry }) {
       className="racer-front-taking"
       data-testid="racer-front-taking"
     >
-      <h2 className="racer-front-taking__title">{t("racerFrontTaking.title")}</h2>
+      {/* 札の基準は本文の注でなく見出しの「?」へ（plan.md §14、P-01） */}
+      <h2 className="racer-front-taking__title">
+        {t("racerFrontTaking.title")}
+        <TermHintButton
+          termKey="racerFrontTaking"
+          values={{ minRuns: FRONT_TAKING_MIN_RUNS, minRate: FRONT_TAKING_MIN_RATE }}
+        />
+      </h2>
       {body}
     </section>
   );

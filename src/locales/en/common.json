@@ -4429,6 +4429,7 @@
     "frontTaking": "\"Front-taking\" means entering a course inside the boat's own lane number. Only races before this one, within the past two years, run from lanes 2 to 6 are included; lane 1 races are not. The \"Front-taker\" tag goes to racers with at least {{minRuns}} such races and a front-taking share of {{minRate}}% or more. It summarizes past races and does not show how the next race will be entered",
     "motorCondition": "Chart of each motor's recent condition at this venue (win rate trend)",
     "racerForm": "Chart of each racer's recent results trend (win rate going up or down)",
+    "racerFrontTaking": "Front-taking means entering a course inside the boat number. It counts races within the last 2 years as boats 2 to 6; races as boat 1 are excluded. The \"In-taker\" tag is given to racers with at least {{minRuns}} such races and a front-taking rate of {{minRate}}% or more. It is a tally of past races and does not indicate the entry in the next race",
     "stDeviation": "Analysis of each racer's start timing variation and consistency",
     "exhibitionTimeTrend": "Chart of recent exhibition times. Smaller suggests a stronger engine",
     "racerTechniqueProfile": "Of the races this racer won, the share won with each winning technique (% is out of the number of wins)",

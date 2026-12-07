@@ -3,6 +3,8 @@ import FavoriteStarButton from "../common/FavoriteStarButton.jsx";
 import "./RacerProfileHeader.css";
 import { formatRacerKana } from "../../utils/racerName";
 import { RACER_FRONT_TAKING_ID } from "./RacerFrontTaking";
+import TermHintButton from "../race/TermHintButton";
+import { FRONT_TAKING_MIN_RATE, FRONT_TAKING_MIN_RUNS } from "../../utils/frontTaking";
 import { racerAgeOn } from "../../pure/racerAge";
 import { getTodayJST } from "../../utils/dateUtils";
 
@@ -34,6 +36,31 @@ function PcFacts({ wide, profile, racerId }) {
 const headerClassOf = (wide) =>
   wide ? "racer-profile-header racer-profile-header--pc" : "racer-profile-header";
 
+// 「イン屋」の札と、その根拠の事実・札の基準の「?」（plan.md §14、P-01。レース詳細の出走6艇と同じ形）
+function InyaBadge({ t, facts }) {
+  return (
+    <>
+      <button
+        type="button"
+        className="racer-profile-header-inya"
+        aria-label={t("frontTaking.badgeAria")}
+        onClick={scrollToFrontTaking}
+      >
+        {t("frontTaking.badge")}
+      </button>
+      {facts && (
+        <span className="racer-profile-header-inya-facts">
+          {t("frontTaking.facts", { runs: facts.runs, taken: facts.taken })}
+          <TermHintButton
+            termKey="racerFrontTaking"
+            values={{ minRuns: FRONT_TAKING_MIN_RUNS, minRate: FRONT_TAKING_MIN_RATE }}
+          />
+        </span>
+      )}
+    </>
+  );
+}
+
 /**
  * 選手個別ページのヒーロー部分（氏名・よみ・支部・級別）
  * よみは「選手名のよみ」で探す人と同姓同名の見分けのために出す（GS00、2026-10-28）
@@ -44,6 +71,7 @@ export default function RacerProfileHeader({
   grade,
   racerId,
   isInya = false,
+  inyaFacts = null,
   wide = false,
 }) {
   const { t } = useTranslation();
@@ -78,16 +106,7 @@ export default function RacerProfileHeader({
         )}
         {grade && <span className="racer-profile-header-grade">{grade}</span>}
         <PcFacts wide={wide} profile={profile} racerId={racerId} />
-        {isInya && (
-          <button
-            type="button"
-            className="racer-profile-header-inya"
-            aria-label={t("frontTaking.badgeAria")}
-            onClick={scrollToFrontTaking}
-          >
-            {t("frontTaking.badge")}
-          </button>
-        )}
+        {isInya && <InyaBadge t={t} facts={inyaFacts} />}
       </div>
     </div>
   );
