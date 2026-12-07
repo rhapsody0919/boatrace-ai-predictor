@@ -4,6 +4,8 @@
  *   .ind-best … 6艇の中の最良（同値は全部）。金の薄い塗り＋枠＋太字
  *   .ind-good … 基準より良い（緑）。↑ や ＋ を文字で必ず添える
  *   .ind-bad  … 基準より悪い（赤）。↓ や − を文字で必ず添える
+ *   .ind-selected … 押して選んだ艇（M 規則3、design-system.md 決まり3）。--text-primary の左右の線と薄い地。
+ *                   金（.ind-best）と重なったら金の地と枠に左右の線を足す。「今日の枠」等の押していない印には使わない
  *
  * 各表の指定（`.motor-ranking-table td` の文字色、偶数行の縞の background）に負けないよう、
  * 同じクラスを3つ重ねて詳細度を上げる。塗りは background ではなく inset の box-shadow で
@@ -24,4 +26,19 @@
 .ind-bad.ind-bad.ind-bad {
   color: var(--color-error-text);
   font-weight: var(--font-weight-bold);
+}
+
+.ind-selected.ind-selected.ind-selected {
+  box-shadow:
+    inset 2px 0 0 var(--text-primary),
+    inset -2px 0 0 var(--text-primary),
+    inset 0 0 0 100vmax var(--ind-selected-bg);
+}
+
+.ind-best.ind-best.ind-best.ind-selected {
+  box-shadow:
+    inset 2px 0 0 var(--text-primary),
+    inset -2px 0 0 var(--text-primary),
+    inset 0 0 0 1px var(--ind-best-ring),
+    inset 0 0 0 100vmax var(--ind-best-bg);
 }
