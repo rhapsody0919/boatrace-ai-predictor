@@ -7,6 +7,13 @@
  */
 import { toNumber } from "./raceIndicatorText.js";
 
+// 勝率の 0.00 は「走っていない」とみなし、値も棒も出さない（分析ツールの出走表と同じ扱い。部品化 T-29、オーナー 2026-12-07）。
+// 出走表に当地・期の出走数が無いので、F・L・失格だけで 0 点の選手も「—」になる（6着でも点が付くので、それ以外で走れば 0 にならない）
+const rateOrNone = (raw) => {
+  const n = toNumber(raw);
+  return n === 0 ? null : n;
+};
+
 /** players（6艇）から艇番ごとの { value, n, hidden } を作る。出走表の値なので母数は持たない */
 const perBoatFromPlayers = (players, pick) =>
   new Map(
@@ -34,7 +41,8 @@ export const RACER_POWER_INDICATORS = [
     window: "公式の出走表（最新の期）",
     format: "formatWinRate",
     compare: { direction: "max", digits: 2, minN: null, gold: "verified" },
-    select: ({ players }) => perBoatFromPlayers(players, (p) => p.winRate),
+    select: ({ players }) =>
+      perBoatFromPlayers(players, (p) => rateOrNone(p.winRate)),
     detailTab: null,
     adornment: "gradeBadge",
   },
@@ -55,7 +63,8 @@ export const RACER_POWER_INDICATORS = [
     window: "公式の出走表（当地）",
     format: "formatWinRate",
     compare: { direction: "max", digits: 2, minN: null, gold: "verified" },
-    select: ({ players }) => perBoatFromPlayers(players, (p) => p.localWinRate),
+    select: ({ players }) =>
+      perBoatFromPlayers(players, (p) => rateOrNone(p.localWinRate)),
     detailTab: "racecard",
     adornment: null,
   },
