@@ -195,6 +195,7 @@ export const BEST_RULES = {
  * - 当地勝率の 0.00 は記録なし（#1297）
  * - 展示ST の F（flying: true）は候補から外す
  * - 優勝戦・準優勝戦の今節の平均着順点には付けない（FR-3a・v16 Q7）
+ * - モーター2連率（公式の値）には付けない（M 規則2）
  * @param {string} metric BEST_RULES のキー
  * @param {{boat: number, value: number|null, runs?: number, flying?: boolean}[]} values
  * @param {{finalRound?: boolean}} [options]
@@ -204,6 +205,9 @@ export function bestBoats(metric, values, { finalRound = false } = {}) {
   const rule = BEST_RULES[metric];
   if (!rule) throw new Error(`bestBoats: 向きの決まっていない項目 ${metric}`);
   if (metric === "series_score" && finalRound) return new Set();
+  // モーター2連率はここでは出走表の公式の値（入れ替えからの累計）。金の艇が艇番からの期待を 2pt 以上上回らず、
+  // 効き目を確かめて退けたので金を付けない（M 規則2、オーナー 2026-12-07、docs/design/gold-best-of-six/result.md）
+  if (metric === "motor_2") return new Set();
   const candidates = (values ?? [])
     .filter((v) => !(metric === "exh_st" && v.flying))
     .map((v) => ({
