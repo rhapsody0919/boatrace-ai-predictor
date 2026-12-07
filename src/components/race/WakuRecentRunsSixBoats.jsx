@@ -43,7 +43,8 @@ function RunCell({ run, boat, selected, onSelect }) {
   return (
     <RecentRunsRankCell
       r={run}
-      className={`wrrs-cell${isSelected ? " is-selected" : ""}`}
+      // 選んだ走の印は共通の .ind-selected（M 規則3、design-system.md 決まり3）
+      className={`wrrs-cell${isSelected ? " is-selected ind-selected" : ""}`}
       aria-pressed={isSelected}
       data-race-id={run.raceId}
       onClick={() => onSelect(isSelected ? null : { boat, raceId: run.raceId })}

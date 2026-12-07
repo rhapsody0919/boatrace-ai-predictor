@@ -68,11 +68,8 @@
   cursor: default;
 }
 
-.wrrs-cell.is-selected {
-  /* 選択は1着の金と別の色にする（金の1を金で囲むと選んだことが見えない。visual-designer 11/29） */
-  outline: 2px solid var(--text-primary);
-  outline-offset: -1px;
-}
+/* 選んだ走の印は共通の .ind-selected（src/styles/indicators.css、M 規則3）。
+   1着の金の字と別の色（本文色の線と薄い地）なので、金の1を選んでも選んだことが見える（visual-designer 11/29） */
 
 /* 色で目立たせるのは1着の金だけ。6艇を比べる図で赤が並ぶと判定の印に読まれる（plan §14、visual-designer 11/29） */
 .wrrs-cell.rrb-rank-first {
