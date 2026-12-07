@@ -6,7 +6,6 @@
 import { useRef, useState } from "react";
 import { useParams, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { isInCautionEnabled } from "../config/featureFlags";
 import { useVisibleOnce } from "../hooks/useVisibleOnce";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { trackEvent } from "../utils/analytics";
@@ -42,7 +41,7 @@ function VenueRaceListPage() {
   const { races: allRaces, loading, error } = useDatePredictions(date);
   // 注意度の定義の1行（一覧の札の上）が画面に入ったら、会場・日付ごとに1回 caution_visible（BOA-822 task 27）
   const cautionNoteRef = useVisibleOnce(
-    isInCautionEnabled() ? `race_list|${date}|${venueCodeParam}` : null,
+    `race_list|${date}|${venueCodeParam}`,
     () => {
       const ev = cautionVisibleEvent({ surface: "race_list" });
       if (ev) trackEvent(ev.name, ev.params);

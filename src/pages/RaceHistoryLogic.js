@@ -33,17 +33,3 @@ export function groupByMonth(dates) {
 export function latestMonthOf(grouped) {
   return Object.keys(grouped).sort().reverse()[0];
 }
-
-// 月のサマリーを計算（展開予測的中率の月内平均）
-export function getMonthSummary(dates) {
-  const totalRaces = dates.reduce((sum, d) => sum + d.turnRaces, 0);
-  let totalTurnHits = 0;
-  dates.forEach((d) => {
-    if (d.turnHitRate != null) {
-      totalTurnHits += (d.turnHitRate / 100) * d.turnRaces;
-    }
-  });
-  const avgTurnHitRate =
-    totalRaces > 0 ? ((totalTurnHits / totalRaces) * 100).toFixed(1) : null;
-  return { totalRaces, avgTurnHitRate, days: dates.length };
-}
