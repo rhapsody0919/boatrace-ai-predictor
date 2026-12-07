@@ -10,7 +10,7 @@
  * 日別（gsc_daily.json・gsc_page_daily.json）: 直近 dailyDays 日（末日は窓と同じ lagDays 日前、日付は GSC の PT のまま）の
  *   date×query×page と date×page を growth_gsc_daily・growth_gsc_page_daily と同じ行で保存する（seo-morning-sheet --local-dir が読む）。
  *   取得は scripts/lib/growth/gscDaily.js・gscPageDaily.js の fetchDay・fetchPageDay（1日ずつ・25000行のページ送り）。
- * GA4 の日別（ga4_daily.json）: GSC の日別と同じ日付の [date, channel] の PV と google の自然検索の着地 sessions を、ページの型ごとに
+ * GA4 の日別（ga4_daily.json）: 末日だけ ga4LagDays（既定2）日前で、GSC の日別より新しい日まで取る。 [date, channel] の PV と google の自然検索の着地 sessions を、ページの型ごとに
  *   （要求は scripts/lib/growth/ga4Daily.js。hostName は設定の ga4Host、既定 www.boat-ai.jp。ga4Timezone はプロパティの時間帯の控え）。
  * 再訪の基準値（ga4_visit_day.json と台帳）: visit_day を active_days_7d 別に日ごと（scripts/lib/growth/visitDay.js）。台帳は設定の
  *   visitDayLedger（既定 ~/.config/ryujin/private/ga4-visit-day.json）。日ごとに置き換えるので再実行で二重にならない。
@@ -38,11 +38,11 @@ const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /** 取得の日（設定の timezone の暦日）と、現と前の2つの窓（両端を含む windowDays 日、末日は lagDays 日前） */
-export function windowsFor(now, { timezone, windowDays, lagDays }) {
+export function windowsFor(now, { timezone, windowDays, lagDays, minLagDays = 3 }) {
   if (!Number.isInteger(windowDays) || windowDays < 1)
     throw new Error("windowDays は正の整数");
-  if (!Number.isInteger(lagDays) || lagDays < 3)
-    throw new Error("lagDays は3以上の整数（GSC の確定の遅れ）");
+  if (!Number.isInteger(lagDays) || lagDays < minLagDays)
+    throw new Error(`lagDays は${minLagDays}以上の整数（${minLagDays === 3 ? "GSC" : "GA4"} の確定の遅れ）`);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: timezone,
     year: "numeric",
@@ -59,10 +59,10 @@ export function windowsFor(now, { timezone, windowDays, lagDays }) {
 }
 
 /** 日別の取得の日付（古い順）。末日は windowsFor と同じ（lagDays 日前）、日付は timezone（GSC は PT）の暦日 */
-export function dailyDatesFor(now, { timezone, dailyDays, lagDays }) {
+export function dailyDatesFor(now, { timezone, dailyDays, lagDays, minLagDays = 3 }) {
   if (!Number.isInteger(dailyDays) || dailyDays < 1)
     throw new Error("dailyDays は正の整数");
-  const { windows } = windowsFor(now, { timezone, windowDays: 1, lagDays });
+  const { windows } = windowsFor(now, { timezone, windowDays: 1, lagDays, minLagDays });
   const end = windows[0].endDate;
   const start = iso(Date.parse(`${end}T00:00:00Z`) - (dailyDays - 1) * DAY);
   return dateRange(start, end);
@@ -293,9 +293,17 @@ async function collectWindow({ sc, ga }, cfg, property, window, now) {
   ];
 }
 
-/** GA4 の日別。日付は GSC の日別と同じ（lagDays 日前まで dailyDays 日）。1つでも落ちたら投げる */
+/**
+ * GA4 の日別の日付。GA4 は GSC より早く数がそろうので、末日は ga4LagDays（既定2・1以上）日前（オーナー 2026-12-07「直して」）。
+ * 日付の数え方（設定の timezone の暦日から引く）は GSC の日別と同じ
+ */
+export function ga4DailyDatesFor(now, cfg) {
+  return dailyDatesFor(now, { timezone: cfg.timezone, dailyDays: cfg.dailyDays ?? 60, lagDays: cfg.ga4LagDays ?? 2, minLagDays: 1 });
+}
+
+/** GA4 の日別（ga4DailyDatesFor の日付）。1つでも落ちたら投げる */
 async function collectGa4Daily(ga, cfg, property, now) {
-  const dates = dailyDatesFor(now, { timezone: cfg.timezone, dailyDays: cfg.dailyDays ?? 60, lagDays: cfg.lagDays ?? 3 });
+  const dates = ga4DailyDatesFor(now, cfg);
   const window = { name: "daily", startDate: dates[0], endDate: dates.at(-1) };
   const host = cfg.ga4Host ?? "www.boat-ai.jp";
   const series = {};
