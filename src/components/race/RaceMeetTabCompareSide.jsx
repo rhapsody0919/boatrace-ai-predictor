@@ -17,8 +17,16 @@ const EXCLUDED_LIST_MAX = 6;
 // 「前検（48人中）」と食い違って見えた（BOA-714）。準優の目安の段落よりも
 // 先に置く。後ろにあると「準優の目安は12位」が、母数（24人）の説明より先に
 // 出て、見出しの48人の中の12位と読めた（BOA-722 ファン評価1周目）
+// 併催の G2 は準優が無く、優勝戦の目安（節のページ・選手ページと同じ言い方）。文のキーの末尾に Final を付ける
+const goalSuffix = (m) => (m.jointGoal === "final" ? "Final" : "");
+
 function SeriesNote({ m }) {
   const { t, board, seriesSplit, showBorderBadge, meetTotal, rankedOnly } = m;
+  // SG と G2 の併催（G3 の残2）。Ｗ優勝戦の文では誤りになるので分ける
+  if (m.jointGoal) {
+    const key = showBorderBadge ? `meetTab.jointSplitNote${goalSuffix(m)}` : "meetTab.jointSplitNoteNoBorder";
+    return <p className="rmt-series-note">{t(key, { meetTotal })}</p>;
+  }
   if (!board?.isSplitMeet) return null;
   return (
     <p className="rmt-series-note">
@@ -47,24 +55,28 @@ function BorderNote({ m }) {
           平均0.46点ずれる（BOA-690 の実測。数値は画面に出さない） */}
       {showBorderBadge &&
         [
-          t("meetTab.borderLine", { slots, rate: border.toFixed(2) }),
+          t(`meetTab.borderLine${goalSuffix(m)}`, { slots, rate: border.toFixed(2) }),
           // 点線は目安内の最後の艇の行の下に引くので、表の6艇に目安内が
           // 1艇もいないと点線が無い。そのときに「点線より上が…」と書くと、
           // 無い線を探させた（BOA-756、PR #1234 ファン評価3周目）
           t(
             tableHasInBorder
-              ? "meetTab.borderNote"
-              : "meetTab.borderNoneInTable",
+              ? `meetTab.borderNote${goalSuffix(m)}`
+              : `meetTab.borderNoneInTable${goalSuffix(m)}`,
           ),
           t("meetTab.borderAsOfRuns", { runs: medianRuns }),
+          // G2 の優勝戦の目安は公式の決まりでなく当社の推定（節のページと同じ断り）
+          ...(m.jointGoal === "final" ? [t("meetPage.jointFinalNote")] : []),
         ].join(sp)}
       {/* まだ全員が走っていない間は目安を出さない理由を書く（BOA-690）。
           Ｗ優勝戦では「出場選手」が24人か48人か読めないので書き分ける */}
       {borderPendingShown &&
         t(
-          seriesSplit
-            ? "meetTab.borderPendingSeries"
-            : "meetTab.borderPending",
+          m.jointGoal === "final"
+            ? "meetTab.borderPendingFinal"
+            : seriesSplit
+              ? "meetTab.borderPendingSeries"
+              : "meetTab.borderPending",
         )}
     </p>
   );

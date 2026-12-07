@@ -229,11 +229,13 @@ function ForecastMain({ m }) {
 function ForecastSide({ m }) {
   const { t, slots, border, showBorderBadge } = m;
   const hasBorder = showBorderBadge && border !== undefined;
+  // 併催の G2 は優勝戦の目安（G3 の残2）
+  const fin = m.jointGoal === "final" ? "Final" : "";
   return (
     <div className="race-split__side">
       <p className="rmt-sub">
         {hasBorder
-          ? t("meetTab.forecastNote", {
+          ? t(`meetTab.forecastNote${fin}`, {
               slots,
               rate: border.toFixed(2),
             })
@@ -241,7 +243,7 @@ function ForecastSide({ m }) {
       </p>
       {/* 得点率の列の青い文字の意味（BOA-711 U2 のファン評価: どこにも書かれていなかった）。
           文をつなぐ空白の扱い（和文で「。 」にしない）が要らないよう、段落を分ける */}
-      {hasBorder && <p className="rmt-sub">{t("meetTab.forecastRateBlueNote")}</p>}
+      {hasBorder && <p className="rmt-sub">{t(`meetTab.forecastRateBlueNote${fin}`)}</p>}
       {/* 目安の出し方と誤差、必要得点の式は長いので折りたたむ。
           実測の差（若松G1 0.07 / 桐生一般 0.83）まで書くのは、
           「数位ずれる」を具体で示さないと目安の精度を過信されるため */}
