@@ -98,9 +98,13 @@ export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, em
   const { t } = useTranslation();
   return (
     <>
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.exhibitionTrendHeading")}
-      </h3>
+      {/* 各点の出どころ（その日の最初の展示）・上ほど速い向き・整備で変わることは「?」へ（plan.md §14、部品 R-141・T-13） */}
+      <div className="usage-history-head">
+        <h3 className="selected-motor-heading">
+          {t("analysis.motor.exhibitionTrendHeading")}
+        </h3>
+        <TermHintButton termKey="motorExhibitionTrend" />
+      </div>
       {exhibitionChartData.length > 0 ? (
         <TrendLineChart
           data={exhibitionChartData}
@@ -127,9 +131,6 @@ export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, em
           {t(emptyKey("analysis.motor.exhibitionTrendEmpty"))}
         </div>
       )}
-      <p className="table-note">
-        {t("analysis.motor.exhibitionTrendNote")}
-      </p>
     </>
   );
 }
