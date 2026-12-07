@@ -17,7 +17,7 @@
 .rfd-row,
 .rfd-scale {
   display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr) 3.2rem;
+  grid-template-columns: 7rem minmax(0, 1fr) 3.2rem 2.8rem;
   gap: var(--space-2);
   align-items: center;
 }
@@ -118,8 +118,7 @@
 }
 
 .rfd-delta {
-  position: absolute;
-  top: 5px;
+  text-align: right;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;

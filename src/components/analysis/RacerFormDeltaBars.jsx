@@ -11,8 +11,8 @@ import "./RacerFormDeltaBars.css";
 
 // 物差しの半分の幅（勝率の差）。6艇の差がこれより小さくても、小さな差を大きく見せない下限（visual-designer 12/7）
 const MIN_HALF_SCALE = 0.5;
-// 棒の最大の長さ（中央から片側の %）。棒の先に差の数字（−0.64 など）が入る分を残す（375px で名前の欄に食い込まない）
-const MAX_BAR_PERCENT = 24;
+// 棒の最大の長さ（中央から片側の %）。差の数字は棒の先でなく専用の列に出す（375px で名前の欄に食い込まない、ファン評価 12/7）
+const MAX_BAR_PERCENT = 46;
 
 /** 棒の幅（中央から片側の % ）。差が無い・値が無いときは 0 */
 function barWidthPercent(delta, halfScale) {
@@ -47,20 +47,13 @@ function DeltaRow({ t, row, halfScale, setDrillDownRacer }) {
       <span className="rfd-track" aria-hidden={delta === null}>
         <span className="rfd-axis" />
         {delta !== null && (
-          <>
-            <span
-              className={`rfd-bar ${delta >= 0 ? "rfd-bar--up" : "rfd-bar--down"}`}
-              style={{ width: `${width}%` }}
-            />
-            <span
-              className={`rfd-delta ${delta >= 0 ? "rfd-delta--up" : "rfd-delta--down"}`}
-              style={delta >= 0 ? { left: `calc(50% + ${width}% + 4px)` } : { right: `calc(50% + ${width}% + 4px)` }}
-            >
-              {formatSigned(delta, 2)}
-            </span>
-          </>
+          <span
+            className={`rfd-bar ${delta >= 0 ? "rfd-bar--up" : "rfd-bar--down"}`}
+            style={{ width: `${width}%` }}
+          />
         )}
       </span>
+      <span className="rfd-delta">{delta !== null ? formatSigned(delta, 2) : ""}</span>
       <span className="rfd-current">{row.win_rate?.toFixed(2) ?? "—"}</span>
     </button>
   );
@@ -78,6 +71,7 @@ export default function RacerFormDeltaBars({ t, breakdown, setDrillDownRacer }) 
       <div className="rfd-head" aria-hidden="true">
         <span />
         <span className="rfd-head-axis">{t("analysis.racerForm.axisLabel")}</span>
+        <span />
         <span className="rfd-head-current">{t("analysis.racerForm.currentShort")}</span>
       </div>
       <div className="rfd-rows">
@@ -99,6 +93,7 @@ export default function RacerFormDeltaBars({ t, breakdown, setDrillDownRacer }) 
           <span style={{ left: "50%" }}>{formatSigned(0, 2)}</span>
           <span style={{ left: `${50 + MAX_BAR_PERCENT}%` }}>{formatSigned(halfScale, 2)}</span>
         </span>
+        <span />
         <span />
       </div>
     </div>

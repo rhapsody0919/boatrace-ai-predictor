@@ -31,7 +31,7 @@ for (const width of [375, 1440]) {
     await expect(rows).toHaveCount(6, { timeout: 30000 });
 
     // 差は符号つき（+ / −、ASCII の - も許す）の小数2桁。0 は「±0.00」（M 規則1 の後）か「0.00」。矢印は無い
-    const deltas = await page.locator(".rfd-delta").allTextContents();
+    const deltas = (await page.locator(".rfd-delta").allTextContents()).filter(Boolean);
     expect(deltas).toHaveLength(5); // 約90日前の無い5号艇は差を出さない
     for (const d of deltas) expect(d).toMatch(/^([+\-−]\d+\.\d{2}|±?0\.00)$/);
     await expect(page.locator(".rfd-rows")).not.toContainText(/[↑↓→←]/); // 見出しの「→」・軸の「← 下がった｜上がった →」は向きの札で、値の矢印ではない
@@ -43,7 +43,7 @@ for (const width of [375, 1440]) {
         const bar = el.querySelector(".rfd-bar");
         const axis = el.querySelector(".rfd-axis");
         const d = el.querySelector(".rfd-delta");
-        if (!bar || !d) return [];
+        if (!bar || !d || !d.textContent) return [];
         const b = bar.getBoundingClientRect();
         const a = axis.getBoundingClientRect().left;
         const negative = /^[-−]/.test(d.textContent);
@@ -56,7 +56,7 @@ for (const width of [375, 1440]) {
     const overlaps = await rows.evaluateAll((els) =>
       els.flatMap((el) => {
         const d = el.querySelector(".rfd-delta");
-        if (!d) return [];
+        if (!d || !d.textContent) return [];
         const r = d.getBoundingClientRect();
         const who = el.querySelector(".rfd-who").getBoundingClientRect();
         const cur = el.querySelector(".rfd-current").getBoundingClientRect();
