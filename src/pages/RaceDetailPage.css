@@ -737,9 +737,10 @@
     overflow-y: auto;
   }
 
-  /* 右の列の広告（AdSlot の raceSide）は面のすぐ下。面と重ならず、面ごと貼り付く */
+  /* 右の列の広告（AdSlot の raceSide）は面の下。面と重ならず、面ごと貼り付く。
+     カードの間（約14px）より広く空け、面の続きに見せない（ファン評価 P2） */
   .race-pc__side .ad-slot {
-    margin: 12px 0 0;
+    margin: 24px 0 0;
   }
 }
 
