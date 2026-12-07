@@ -89,14 +89,15 @@ function RacerSections({
   );
 }
 
-// PC（1440px 以上）の左の面: 今日の出走・ご意見の入口。目次は本文の頭に横の一覧のまま（既存の目次の試験の形、見本との違い）。浮いたご意見のボタンは body の pc-rail-page で消す
-function RacerPcRail({ todayRuns }) {
+// PC（1440px 以上）の左の面: 今日の出走・目次（縦の一覧）・ご意見の入口。浮いたご意見のボタンは body の pc-rail-page で消す
+function RacerPcRail({ todayRuns, toc }) {
   const { t } = useTranslation();
   useRootClass("body", "pc-rail-page");
   useRootClass("body", "racer-pc-header");
   return (
     <>
       {todayRuns}
+      {toc}
       <button
         type="button"
         className="racer-pc__feedback"
@@ -151,7 +152,7 @@ export default function RacerProfileLoaded({
       <div className={wide ? "racer-pc" : undefined}>
         {wide && (
           <aside className="racer-pc__rail">
-            <RacerPcRail todayRuns={todayRuns} />
+            <RacerPcRail todayRuns={todayRuns} toc={<RacerPageToc rail />} />
           </aside>
         )}
         <div className="racer-pc__main">
@@ -164,7 +165,7 @@ export default function RacerProfileLoaded({
               {summaryBlock}
             </div>
           )}
-          {data.profile && <RacerPageToc />}
+          {data.profile && !wide && <RacerPageToc />}
           {body}
         </div>
       </div>
