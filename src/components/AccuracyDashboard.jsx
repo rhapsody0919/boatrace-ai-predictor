@@ -1,16 +1,5 @@
 import { Link } from "react-router-dom";
-import UpdateStatus from "./UpdateStatus";
-import { ReliabilityWarning, VolatilityAccuracySection } from "./accuracy";
-import useAccuracySummary from "./AccuracyDashboardSummary";
-import {
-  AccuracyDashboardLoading,
-  AccuracyDashboardUnavailable,
-} from "./AccuracyDashboardStates";
-import AccuracyDashboardHero from "./AccuracyDashboardHero";
-import AccuracyDashboardInfo from "./AccuracyDashboardInfo";
 import "./AccuracyDashboard.css";
-import { formatTodayHeadingJST } from "../utils/dateUtils.js";
-import { isInCautionEnabled } from "../config/featureFlags";
 import InCautionAccuracyChart from "./analysis/InCautionAccuracyChart";
 
 const PAGE_TITLE = "成績 | 龍神レーダー";
@@ -46,67 +35,5 @@ function InCautionAccuracyDashboard() {
   );
 }
 
-function AccuracyDashboard(props) {
-  return isInCautionEnabled() ? (
-    <InCautionAccuracyDashboard />
-  ) : (
-    <LegacyAccuracyDashboard {...props} />
-  );
-}
-
-function LegacyAccuracyDashboard({ onRefresh, isRefreshing }) {
-  const { modelAccuracy, volatilityStats, loading, error } =
-    useAccuracySummary();
-
-  // メタタグは loading / error 分岐でも出力する（React 19 が <head> にホイスティング）
-  const pageMeta = (
-    <>
-      <title>{PAGE_TITLE}</title>
-      <meta
-        name="description"
-        content="龍神レーダーのAI予想（展開予測・イン崩れ指数）の実測精度を公開中。過去のレース結果と機械的に照合した実績データです。"
-      />
-      <link rel="canonical" href="https://www.boat-ai.jp/accuracy" />
-    </>
-  );
-
-  if (loading) return <AccuracyDashboardLoading pageMeta={pageMeta} />;
-
-  const hasData = modelAccuracy && modelAccuracy.turn.totalRaces > 0;
-
-  if (error || !modelAccuracy || !hasData) {
-    return <AccuracyDashboardUnavailable pageMeta={pageMeta} />;
-  }
-
-  return (
-    <>
-      {pageMeta}
-      <div className="accuracy-dashboard">
-        <div className="dashboard-header">
-          <h2>📊 成績</h2>
-          <p className="last-updated">{formatTodayHeadingJST()}</p>
-        </div>
-        <UpdateStatus
-          lastUpdated={modelAccuracy.calculatedAt}
-          dataType="成績データ"
-          onRefresh={onRefresh}
-          isRefreshing={isRefreshing}
-        />
-
-        <ReliabilityWarning races={modelAccuracy.turn.totalRaces} />
-
-        <AccuracyDashboardHero turn={modelAccuracy.turn} />
-
-        {volatilityStats && (
-          <VolatilityAccuracySection stats={volatilityStats} />
-        )}
-
-        {HISTORY_LINK}
-
-        <AccuracyDashboardInfo />
-      </div>
-    </>
-  );
-}
-
-export default AccuracyDashboard;
+// 旧の展開予測・イン崩れ指数の実績（機能の旗が false のときの枝）は、2026-11-27 の公開で使われなくなったので消した（部品化 L 組10、オーナー 12/7）
+export default InCautionAccuracyDashboard;
