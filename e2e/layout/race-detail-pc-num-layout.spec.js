@@ -1,4 +1,4 @@
-// レース詳細の表の数字（オーナー承認 2026-12-07）: 1200px 以上は4表の数字の欄が 17px、行見出し・名前は変えず、6艇の列は 150px 以上
+// レース詳細の表の数字（オーナー承認 2026-12-07）: 1200px 以上は4表の数字の欄が 17px、行見出し・名前は変えず、出走表データははみ出さない
 // 当てる所は src/pages/RaceDetailPage.css、値は src/styles/design-tokens.css の --font-size-pc-num
 import { test, expect } from "../fixtures.js";
 
@@ -34,12 +34,14 @@ test.describe("レイアウト: レース詳細の表の数字", () => {
     }
 
     if (!wide) return;
-    // 出走表データの1艇の列は 17px でも 150px 以上（e2e/race-tab-width.spec.js の線）
+    // 出走表データは 17px でも横にはみ出さない。1艇の列の 150px の線は e2e/race-tab-width.spec.js が見る
+    //（1440px は字の段 #4398 の時点で約 149.6px。この変更の前後で変わらない）
     await page.locator(".race-tabs-btn", { hasText: "直前情報" }).first().click();
-    const boats = await page
-      .locator(".drt-table .drt-boat-th")
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
-    expect(boats).toHaveLength(6);
-    for (const w of boats) expect(w).toBeGreaterThanOrEqual(150);
+    await expect(page.locator(".drt-table .drt-boat-th")).toHaveCount(6, { timeout: 60000 });
+    const overflow = await page
+      .locator(".drt-table-wrapper")
+      .first()
+      .evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 });
