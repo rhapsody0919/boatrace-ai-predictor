@@ -28,8 +28,11 @@
   margin-bottom: 2px;
 }
 
+/* 軸の札は1行で、棒の中央（0 の線）に合わせる。狭い幅では左右の空いた見出しの欄へはみ出してよい */
 .rfd-head-axis {
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
 }
 
 .rfd-head-current {
