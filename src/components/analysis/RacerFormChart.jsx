@@ -1,7 +1,7 @@
 /**
  * RacerFormChart - 選手勝率上昇/下降（BOA-152）
  * 本日開催中の会場・レースを選ぶと、そのレースに出走する6選手の
- * 現在の全国勝率と約90日前時点の全国勝率を比較し、調子の変化を示す。
+ * 現在の全国勝率と約90日前時点の全国勝率を比較し、差を0を中央にした棒で並べる（T-20 案A、RacerFormDeltaBars）。
  * 気になる選手は節ごとの推移グラフにドリルダウンできる。
  */
 import { useState, useEffect } from "react";
@@ -11,7 +11,7 @@ import { getRacerFormTrend } from "../../services/racerQueries.js";
 import { STADIUM_NAMES as VENUE_NAMES } from "../../constants";
 import { useVenueRaceSelector } from "../../hooks/useVenueRaceSelector";
 import TrendLineChart from "./TrendLineChart";
-import { bestOf } from "../../utils/bestOf";
+import RacerFormDeltaBars from "./RacerFormDeltaBars";
 import DrillDownHeader from "./DrillDownHeader";
 import "./MotorConditionChart.css";
 
@@ -65,76 +65,6 @@ function RacerFormSelectors({
           </select>
         </>
       )}
-    </div>
-  );
-}
-
-function RacerFormDeltaCell({ row, bestDeltaBoats }) {
-  return (
-    <td
-      className={`rate${bestDeltaBoats.has(row.boat_number) && row.delta > 0 ? " ind-best" : ""}`}
-    >
-      {row.delta !== null ? (
-        <span
-          className={
-            row.delta > 0 ? "delta-up" : row.delta < 0 ? "delta-down" : ""
-          }
-        >
-          {row.delta > 0 ? "↑" : row.delta < 0 ? "↓" : "→"}{" "}
-          {Math.abs(row.delta).toFixed(2)}
-        </span>
-      ) : (
-        "-"
-      )}
-    </td>
-  );
-}
-
-function RacerFormRow({ t, row, bestDeltaBoats, setDrillDownRacer }) {
-  return (
-    <tr
-      className={`motor-ranking-row ${row.racer_id === null ? "non-clickable-row" : ""}`}
-      onClick={() => row.racer_id !== null && setDrillDownRacer(row.racer_id)}
-    >
-      <td className="rank">{row.boat_number}</td>
-      <td translate="no">{row.player_name?.replace(/\s+/g, "")}</td>
-      <td className="rate">{row.win_rate?.toFixed(2)}</td>
-      <td className="rate">
-        {row.past_win_rate !== null
-          ? row.past_win_rate.toFixed(2)
-          : t("analysis.noData")}
-      </td>
-      {/* 最良は行全体ではなく、比べている値（Δ）のセルに金枠（race-detail-ui-unify R1） */}
-      <RacerFormDeltaCell row={row} bestDeltaBoats={bestDeltaBoats} />
-    </tr>
-  );
-}
-
-function RacerFormTable({ t, breakdown, bestDeltaBoats, setDrillDownRacer }) {
-  return (
-    <div className="table-wrapper">
-      <table className="motor-ranking-table">
-        <thead>
-          <tr>
-            <th>{t("analysis.laneHeader")}</th>
-            <th>{t("table.playerName")}</th>
-            <th>{t("analysis.racerForm.currentWinRateHeader")}</th>
-            <th>{t("analysis.racerForm.past90Header")}</th>
-            <th>{t("analysis.racerForm.deltaHeader")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {breakdown.map((row) => (
-            <RacerFormRow
-              key={row.boat_number}
-              t={t}
-              row={row}
-              bestDeltaBoats={bestDeltaBoats}
-              setDrillDownRacer={setDrillDownRacer}
-            />
-          ))}
-        </tbody>
-      </table>
     </div>
   );
 }
@@ -225,7 +155,6 @@ function RacerFormContent({
   error,
   drillDownRacer,
   breakdown,
-  bestDeltaBoats,
   setDrillDownRacer,
   trendData,
 }) {
@@ -242,10 +171,9 @@ function RacerFormContent({
         !error &&
         drillDownRacer === null &&
         breakdown.length > 0 && (
-          <RacerFormTable
+          <RacerFormDeltaBars
             t={t}
             breakdown={breakdown}
-            bestDeltaBoats={bestDeltaBoats}
             setDrillDownRacer={setDrillDownRacer}
           />
         )}
@@ -316,14 +244,7 @@ function RacerFormChart({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drillDownRacer]);
 
-  // 調子（Δ）が最も上がった艇（同値は全部）。表示と同じ小数2桁で比べる（R1）。
-  // 全員が下がっているときは強調しない（> 0 の条件は以前から）
-  const bestDeltaBoats = bestOf(
-    breakdown.map((r) => ({ boat: r.boat_number, value: r.delta })),
-    "max",
-    { digits: 2 },
-  );
-
+  // 差は6艇の棒で並べ、最良の金枠は付けない（勝率の変化の金は効き目を確かめて退けた。M 規則2・T-20、オーナー 2026-12-07）
   return (
     <div className="motor-condition-container">
       <RacerFormTop
@@ -339,7 +260,6 @@ function RacerFormChart({
         error={error}
         drillDownRacer={drillDownRacer}
         breakdown={breakdown}
-        bestDeltaBoats={bestDeltaBoats}
         setDrillDownRacer={setDrillDownRacer}
         trendData={trendData}
       />
