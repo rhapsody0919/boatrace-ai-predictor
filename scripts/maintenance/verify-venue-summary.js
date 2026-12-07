@@ -25,6 +25,7 @@ import {
 } from "../analysis/venue-summary-stats/build-venue-summary.mjs";
 import { VENUE_SUMMARY_STATS } from "../../src/data/venueSummaryStats.js";
 import { venueSummaryLines } from "../../src/utils/venueSummary.js";
+import { formatSigned } from "../../src/pure/dataFormat.js";
 
 const root = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -189,14 +190,16 @@ for (const lang of LANGS) {
       lines.course.includes(t(`venues.${code}`)),
       true,
     );
-    const dir = S.venues[code].vsNational.course1 ?? "unclear";
-    for (const [k, w] of Object.entries(words)) {
-      check(
-        `${lang} 会場${code}: 1行目の「${w}」は向き ${dir} のときだけ`,
-        lines.course.includes(w),
-        k === dir,
-      );
+    // 全国との比べは字で書かず、差の数字で書く（plan.md §14 V-22）。どの会場にも比べの字が無い
+    for (const w of Object.values(words)) {
+      check(`${lang} 会場${code}: 比べの字「${w}」が無い`, text.includes(w), false);
     }
+    const diffText = (a, b) => formatSigned(Number(a.toFixed(1)) - Number(b.toFixed(1)), 1);
+    check(
+      `${lang} 会場${code}: 1行目に全国との差の数字`,
+      lines.course.includes(diffText(S.venues[code].courses[0].rate, S.national.courses[0].rate)),
+      true,
+    );
     check(
       `${lang} 会場${code}: 1行目に1コースの1着率と全国の値`,
       lines.course.includes(`${S.venues[code].courses[0].rate.toFixed(1)}%`) &&
@@ -230,44 +233,23 @@ for (const lang of LANGS) {
       const listed = ["sashi", "makuri", "makurizashi", "nuki"]
         .sort((a, b) => v.techniques[b].count - v.techniques[a].count)
         .slice(0, 3);
-      // 差が確かめられない決まり手は「はっきりしない」と書く（1つも無ければ「差がはっきりした決まり手は無い」）
-      const flaggedCount = listed.filter((slug) => v.vsNational[slug]).length;
-      check(
-        `${lang} 会場${code}: 差が確かめられない決まり手を黙らない`,
-        [
-          lines.techniques.includes(t("venueSummary.techniquesNone")),
-          lines.techniques.includes(t("venueSummary.techniquesRest")),
-        ],
-        [flaggedCount === 0, flaggedCount > 0 && flaggedCount < 3],
-      );
-      // 文の型から names を除いた固定の部分（「は全国より多い」等）。向きの無い会場に出ていないことを見る
-      const stemOf = (dir) =>
-        t(
-          dir === "higher"
-            ? "venueSummary.techniquesHigher"
-            : "venueSummary.techniquesLower",
-          { names: "\u0000" },
-        )
-          .split("\u0000")
-          .sort((x, y) => y.length - x.length)[0];
-      for (const dir of ["higher", "lower"]) {
-        const expected = listed
-          .filter((slug) => v.vsNational[slug] === dir)
-          .map((slug) => t(`techniques.${slug}`));
-        const phrase = t(
-          dir === "higher"
-            ? "venueSummary.techniquesHigher"
-            : "venueSummary.techniquesLower",
-          { names: expected.join(t("venueSummary.namesSeparator")) },
-        );
+      for (const slug of listed) {
         check(
-          `${lang} 会場${code}: 2行目の「全国より${dir === "higher" ? "多い" : "少ない"}」は差が確かめられた決まり手だけ`,
-          expected.length > 0
-            ? lines.techniques.includes(phrase)
-            : !lines.techniques.includes(stemOf(dir)),
+          `${lang} 会場${code}: 2行目の ${slug} に全国との差の数字`,
+          lines.techniques.includes(diffText(v.techniques[slug].rate, S.national.techniques[slug].rate)),
           true,
         );
       }
+      // 偶然の幅を超えた差（Bonferroni を通った物）の名前は「?」へ（本文の字の判定の代わり）
+      const expectedNotable = [
+        v.vsNational.course1 ? t("venueSummary.course1Name") : null,
+        ...listed.filter((slug) => v.vsNational[slug]).map((slug) => t(`techniques.${slug}`)),
+      ].filter(Boolean);
+      check(
+        `${lang} 会場${code}: 偶然の幅を超えた差の名前は Bonferroni を通った物だけ`,
+        lines.notable,
+        expectedNotable.length > 0 ? expectedNotable.join(t("venueSummary.namesSeparator")) : null,
+      );
     }
     if (lang === "ja") {
       check(
