@@ -52,7 +52,7 @@ for (const width of [375, 1440]) {
     );
     for (const s of sides) expect(s.negative ? s.left : s.right).toBe(true);
 
-    // 差の数字は名前の欄と今の値の欄に重ならない（一番長い棒でも）
+    // 差の数字は名前の欄と今の値の欄に重ならず、4px 以上離れる（一番長い棒でも、ファン評価 12/7 P2）
     const overlaps = await rows.evaluateAll((els) =>
       els.flatMap((el) => {
         const d = el.querySelector(".rfd-delta");
@@ -60,7 +60,7 @@ for (const width of [375, 1440]) {
         const r = d.getBoundingClientRect();
         const who = el.querySelector(".rfd-who").getBoundingClientRect();
         const cur = el.querySelector(".rfd-current").getBoundingClientRect();
-        return r.left < who.right - 1 || r.right > cur.left + 1 ? [d.textContent] : [];
+        return r.left < who.right + 4 || r.right > cur.left - 4 ? [d.textContent] : []; // 4px 以上あける（「2.40-0.64」とくっつかない）
       }),
     );
     expect(overlaps).toEqual([]);

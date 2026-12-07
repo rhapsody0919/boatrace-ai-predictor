@@ -134,7 +134,7 @@ function RacerFormTop({ t, embedded, loading, selectors }) {
         <>
           <h2>{t("analysis.racerForm.title")}</h2>
           <p className="section-description">
-            {t("analysis.racerForm.description")}
+            {t("analysis.racerForm.descriptionBars")}
           </p>
         </>
       )}
