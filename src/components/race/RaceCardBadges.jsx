@@ -10,33 +10,10 @@ import { DEADLINE_STATUS } from "../../utils/raceDeadlineStatus";
 import RaceCardBadge from "./RaceCardBadge";
 import InCautionBadge from "./InCautionBadge";
 
-function VolatilityBadge({ s }) {
-  const { t } = useTranslation();
-  if (!s.showBadge) return null;
-  const badgeColor = s.isHighVolatility ? "#c62828" : "#2e7d32";
-  const badgeLabel = s.isHighVolatility
-    ? `🌪️ ${t("volatility.levelHigh")}`
-    : `🎯 ${t("volatility.levelLow")}`;
-  return <RaceCardBadge color={badgeColor}>{badgeLabel}</RaceCardBadge>;
-}
-
-function HitMissBadge({ s }) {
-  const { t } = useTranslation();
-  if (!s.showHitMissBadge) return null;
-  return (
-    <RaceCardBadge
-      color={s.isTurnHit ? "var(--color-success)" : "var(--color-error)"}
-    >
-      {s.isTurnHit ? t("raceCard.badgeTurn") : t("raceCard.missBadge")}
-    </RaceCardBadge>
-  );
-}
-
 function OutcomeBadges({ s }) {
   const { t } = useTranslation();
   return (
     <>
-      <HitMissBadge s={s} />
       {s.isNoRace && (
         <RaceCardBadge color="var(--color-gray-600)">
           {t("raceCard.noRace")}
@@ -126,7 +103,6 @@ export default function RaceCardBadges({ s, racePrediction }) {
         flexWrap: "wrap",
       }}
     >
-      <VolatilityBadge s={s} />
       {s.inCaution && (
         <InCautionBadge level={s.inCaution.level} pct={s.inCaution.pct} />
       )}

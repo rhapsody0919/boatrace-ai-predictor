@@ -79,13 +79,6 @@
   color: var(--text-secondary);
 }
 
-.volatility-highlights__percentile-max {
-  margin-left: 0.2em;
-  font-size: 0.8em;
-  font-weight: var(--font-weight-normal);
-  color: var(--text-secondary);
-}
-
 .volatility-highlights__accuracy-link,
 .volatility-highlights__today-link {
   margin: 0.6rem 0 0;
