@@ -1,15 +1,6 @@
-import { useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Header from "../components/Header";
 import { useSocialMeta } from "../hooks/useSocialMeta";
-import { isInCautionEnabled } from "../config/featureFlags";
-import {
-  AboutAccuracySection,
-  AboutAiMechanismSection,
-  AboutCtaSection,
-  AboutFeaturesSection,
-  AboutWhatIsSection,
-} from "./AboutLegacySections";
 import {
   InCautionCtaSection,
   InCautionFeaturesSection,
@@ -21,10 +12,6 @@ import {
 } from "./AboutInCautionSections";
 import "./About.css";
 
-const TITLE = "龍神レーダーについて | AIボートレース予想サービスの詳細";
-const KEYWORDS =
-  "龍神レーダー,ボートレース,AI分析,機械学習,データ分析,データサイエンス,無料";
-
 // イン崩れ注意度の公開の後（BOA-822 task 38、フラグの側）。「AI予想」と言わない・「数える」を使わない（wording-editor 2026-11-24）
 const IN_CAUTION_META = {
   title: "龍神レーダーについて | ボートレースのデータ分析サービスの詳細",
@@ -33,82 +20,20 @@ const IN_CAUTION_META = {
     "龍神レーダーは、選手成績・モーター・展示・スタートのデータを、過去の実際のレース結果から割合を出して見える化するボートレースのデータ分析サービスです。完全無料・登録不要で使えます。",
   keywords: "龍神レーダー,ボートレース,データ分析,イン崩れ,過去データ,無料",
 };
-const DESCRIPTION =
-  "龍神レーダーは、選手成績・モーター・展示・スタートのデータを、過去の実際のレース結果で数えて見える化するボートレースのデータ分析サービスです。完全無料・登録不要で使えます。";
 
-function AboutHeroVideoSection({ mobileVideoRef, desktopVideoRef, videoStarted, handlePlayVideo }) {
-  return (
-    <section className="about-hero-video">
-      <div className="hero-video-wrapper">
-        <video
-          ref={mobileVideoRef}
-          className="hero-video hero-video-mobile"
-          loop
-          playsInline
-          controls={videoStarted}
-          preload="none"
-          poster="/videos/about-hero-mobile-poster.jpg"
-        >
-          <source src="/videos/about-hero-mobile.mp4" type="video/mp4" />
-        </video>
-        <video
-          ref={desktopVideoRef}
-          className="hero-video hero-video-desktop"
-          loop
-          playsInline
-          controls={videoStarted}
-          preload="none"
-          poster="/videos/about-hero-desktop-poster.jpg"
-        >
-          <source src="/videos/about-hero-desktop.mp4" type="video/mp4" />
-        </video>
-        {!videoStarted && (
-          <button
-            type="button"
-            className="hero-video-play-button"
-            onClick={handlePlayVideo}
-            aria-label="動画を再生"
-          >
-            ▶
-          </button>
-        )}
-      </div>
-      <p className="hero-video-credit">
-        音楽:「Rocket Power」by Kevin MacLeod (incompetech.com) — Licensed
-        under Creative Commons: By Attribution 4.0
-      </p>
-    </section>
-  );
-}
-
-function AboutRaceTabsSection({ inCaution }) {
+function AboutRaceTabsSection() {
   return (
     <section className="about-section">
       <h2>🗂️ レース詳細で見られるもの（タブ構成）</h2>
       <p>
         各レースの詳細ページは、見たい切り口ごとにタブに分かれています。発走前は
-        {/* フラグの側は龍神ソナーのタブも数える（ファン評価 2026-11-24 P2） */}
-        <strong>{inCaution ? "8つ" : "7つ"}</strong>
+        {/* 龍神ソナーのタブも数える（ファン評価 2026-11-24 P2） */}
+        <strong>8つ</strong>
         、レースが確定すると「結果」が加わって
-        <strong>{inCaution ? "9つ" : "8つ"}</strong>
+        <strong>9つ</strong>
         になります。
-        {inCaution ? (
-          <InCautionTabIntro />
-        ) : (
-          <>
-            AI予想はそのうちの1つで、残りは
-            <strong>誰が見ても同じ客観的なデータ</strong>
-            です。予想を受け取るだけでなく、その根拠を自分で確かめられる構成にしています。
-          </>
-        )}
+        <InCautionTabIntro />
       </p>
-      {!inCaution && (
-        <p>
-          並びは粒度順で、
-          <strong>前半の4つは6艇をまとめて見るタブ</strong>、
-          <strong>後半は艇を1つ選んで掘るタブ</strong>です。
-        </p>
-      )}
       <ul className="about-tab-list">
         <li>
           <strong>基本情報</strong>:
@@ -125,21 +50,12 @@ function AboutRaceTabsSection({ inCaution }) {
           <strong>今節</strong>:
           出走6選手の今節の得点率・節内順位・準優の目安までの必要得点。勝負駆けがかかっているのが誰かを読めます
         </li>
-        {inCaution && (
-          <li>
-            <strong>龍神ソナー</strong>:
-            今日と条件の近い過去のレース（類似レース）で、どの艇がどう決まったか
-          </li>
-        )}
         <li>
-          {inCaution ? (
-            <InCautionTabItem />
-          ) : (
-            <>
-              <strong>AI予想</strong>:
-              1マークの展開予測と、1号艇が崩れやすいかを示すイン崩れ注意度。展開予測が的中したかどうかもここで確認できます
-            </>
-          )}
+          <strong>龍神ソナー</strong>:
+          今日と条件の近い過去のレース（類似レース）で、どの艇がどう決まったか
+        </li>
+        <li>
+          <InCautionTabItem />
         </li>
         <li>
           <strong>直前情報</strong>: 展示タイム・気象・ピットレポート
@@ -236,26 +152,12 @@ function AboutTermsSection() {
   );
 }
 
-/** 本文の節。フラグの側（BOA-822）は「AI予想」・展開予測の節を注意度の節に替える */
-function AboutSections({ inCaution, navigate }) {
-  if (!inCaution) {
-    return (
-      <>
-        <AboutWhatIsSection />
-        <AboutRaceTabsSection inCaution={false} />
-        <AboutDataSection />
-        <AboutFeaturesSection />
-        <AboutAiMechanismSection />
-        <AboutAccuracySection />
-        <AboutTermsSection />
-        <AboutCtaSection navigate={navigate} />
-      </>
-    );
-  }
+/** 本文の節（BOA-822 の公開で「AI予想」・展開予測の節を注意度の節に替えた） */
+function AboutSections({ navigate }) {
   return (
     <>
       <InCautionWhatIsSection />
-      <AboutRaceTabsSection inCaution />
+      <AboutRaceTabsSection />
       <AboutDataSection />
       <InCautionFeaturesSection />
       <InCautionHowSection />
@@ -268,20 +170,7 @@ function AboutSections({ inCaution, navigate }) {
 
 export default function About() {
   const navigate = useNavigate();
-  const mobileVideoRef = useRef(null);
-  const desktopVideoRef = useRef(null);
-  const [videoStarted, setVideoStarted] = useState(false);
-
-  const handlePlayVideo = () => {
-    setVideoStarted(true);
-    mobileVideoRef.current?.play();
-    desktopVideoRef.current?.play();
-  };
-
-  const inCaution = isInCautionEnabled();
-  const meta = inCaution
-    ? IN_CAUTION_META
-    : { title: TITLE, description: DESCRIPTION, keywords: KEYWORDS };
+  const meta = IN_CAUTION_META;
 
   useSocialMeta({
     title: meta.title,
@@ -323,19 +212,10 @@ export default function About() {
       <div className="about-container">
         <div className="about-header">
           <h1>🚀 龍神レーダーについて</h1>
-          <p>
-            {inCaution
-              ? IN_CAUTION_META.subtitle
-              : "AI技術でボートレース予想を革新する"}
-          </p>
+          <p>{meta.subtitle}</p>
         </div>
 
-        {/* 紹介動画とポスターは「AI予想」「展開予測の的中率」を映すので、フラグの側では出さない（ファン評価 2026-11-24 P1。差し替えは別に） */}
-        {!inCaution && (
-          <AboutHeroVideoSection mobileVideoRef={mobileVideoRef} desktopVideoRef={desktopVideoRef} videoStarted={videoStarted} handlePlayVideo={handlePlayVideo} />
-        )}
-
-        <AboutSections inCaution={inCaution} navigate={navigate} />
+        <AboutSections navigate={navigate} />
       </div>
     </>
   );

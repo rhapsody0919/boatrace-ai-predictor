@@ -1,4 +1,3 @@
-import { isInCautionEnabled } from "../config/featureFlags";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
 import LoadingScreen from "../components/LoadingScreen";
@@ -17,19 +16,13 @@ function RaceHistory() {
     { name: "過去のレース結果", url: "/races" },
   ];
 
-  // BOA-822（機能フラグの側、task 25・screens S-6）: 展開予測の的中率を外し、開催日ごとのレース一覧への入口にする
-  const inCaution = isInCautionEnabled();
-
+  // BOA-822（task 25・screens S-6）: 展開予測の的中率を外し、開催日ごとのレース一覧への入口にする
   return (
     <>
       <title>過去のAI予想データ - 龍神レーダー</title>
       <meta
         name="description"
-        content={
-          inCaution
-            ? "龍神レーダーの過去のレースを開催日ごとに確認できます。日付を選ぶと、その日の会場ごとのレース一覧と結果を見られます。"
-            : "龍神レーダーの過去のレース予想データと的中実績を確認できます。日別の展開予測的中率をチェックして、AIの精度を検証してください。"
-        }
+        content="龍神レーダーの過去のレースを開催日ごとに確認できます。日付を選ぶと、その日の会場ごとのレース一覧と結果を見られます。"
       />
       <link rel="canonical" href="https://www.boat-ai.jp/races" />
 
@@ -42,9 +35,7 @@ function RaceHistory() {
           <header className="page-header">
             <h1>📅 過去のレース結果</h1>
             <p className="page-description">
-              {inCaution
-                ? "過去のレースを開催日ごとに確認できます。日付を選ぶと、その日の会場ごとのレース一覧と結果を見られます。"
-                : "過去のレース予想と展開予測の的中実績を日付別に確認できます。"}
+              過去のレースを開催日ごとに確認できます。日付を選ぶと、その日の会場ごとのレース一覧と結果を見られます。
             </p>
           </header>
 
@@ -69,7 +60,6 @@ function RaceHistory() {
                       key={yearMonth}
                       dates={groupedDates[yearMonth]}
                       isExpanded={expandedMonths[yearMonth]}
-                      inCaution={inCaution}
                       onToggle={() => toggleMonth(yearMonth)}
                     />
                   ))}
