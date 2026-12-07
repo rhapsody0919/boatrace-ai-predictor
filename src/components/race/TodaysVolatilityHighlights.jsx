@@ -12,6 +12,7 @@
  * フラグの外は今のまま（旧指数）。
  */
 import { Link } from "react-router-dom";
+import TermHintButton from "./TermHintButton";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import { getRaceId } from "../../utils/raceId";
@@ -291,8 +292,10 @@ function InCautionHighlights({ venuesData, nowHHMM }) {
       <h2 className="volatility-highlights__title">
         {t("inCaution.home.title")}
       </h2>
+      {/* 定義の1行は短く、勝率差の決め方・期間（2019年4月〜前日）・準優勝戦と優勝戦の扱いは「?」へ（V-26、plan.md §14、H5 オーナー承認 12/7） */}
       <p className="volatility-highlights__scale-note">
-        {t("inCaution.listNote")}
+        {t("inCaution.listNoteShort")}
+        <TermHintButton termKey="inCautionListNote" />
       </p>
       {allClosed && (
         <p className="volatility-highlights__closed-note">

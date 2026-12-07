@@ -2,6 +2,7 @@
  * VenueRaceListPage の表示の部品（見出し・会場カード・一覧・出走表の後のコース別の節）。
  */
 import { useTranslation } from "react-i18next";
+import TermHintButton from "../components/race/TermHintButton";
 import { Link } from "react-router-dom";
 import { isInCautionEnabled } from "../config/featureFlags";
 import FavoriteStarButton from "../components/common/FavoriteStarButton.jsx";
@@ -270,10 +271,12 @@ export function RaceListBody({
   return (
     <section className="race-list-section">
       {/* BOA-822（機能フラグの側）: 札の割合が何か（全国の勝率差の帯）を一覧の上に1行。会場の「この会場の特徴」と
-          並ぶので、当地の割合と読み違えない（#1602 ファン評価1周目 指摘1） */}
+          並ぶので、当地の割合と読み違えない（#1602 ファン評価1周目 指摘1）。定義の細部と期間は「?」へ（V-26、plan.md §14、H5 オーナー承認 12/7）。
+          この要素は GA4 の caution_visible の見える判定にも使うので消さない */}
       {isInCautionEnabled() && (
         <p className="venue-race-list__in-caution-note" ref={cautionNoteRef}>
-          {t("inCaution.listNote")}
+          {t("inCaution.listNoteShort")}
+          <TermHintButton termKey="inCautionListNote" />
         </p>
       )}
       <RaceGrid {...gridProps} t={t} />
