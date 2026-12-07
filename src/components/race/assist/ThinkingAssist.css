@@ -580,9 +580,8 @@
   cursor: pointer;
 }
 
+/* 選んだ艇の印は共通の .ind-selected（src/styles/indicators.css、M 規則3）。情報色の枠はやめた。角だけここで丸める */
 .ta-boat-btn[aria-current="true"] {
-  outline: 2px solid var(--color-info-text);
-  outline-offset: -2px;
   border-radius: var(--radius-sm);
 }
 
