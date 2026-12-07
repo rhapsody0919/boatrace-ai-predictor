@@ -13,7 +13,7 @@
  *
  * 使い方: node --env-file=<claude_ro の接続を置いた env> scripts/analysis/rookie-branch-first-win/count-rookie-branch-first-win.mjs
  * 出力: data/analysis/rookie-branch-first-win/result.json
- * 検証: scripts/maintenance/verify-rookie-branch-first-win.js（純関数の振る舞い）
+ * 検証: 同じ名の verify（純関数の振る舞い）
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -176,10 +176,10 @@ export function summarize(racers, line) {
   };
 }
 
-/** 2段の字下げ。1行に収まる（160字まで）物は1行に書く（支部の表を1支部1行で読めるように） */
+/** 2段の字下げ。1行に収まる（240字まで）物は1行に書く（支部の表を1支部1行で読めるように） */
 export function compactJson(value, indent = "") {
   const flat = JSON.stringify(value);
-  if (value === null || typeof value !== "object" || flat.length + indent.length <= 160) return flat;
+  if (value === null || typeof value !== "object" || flat.length + indent.length <= 240) return flat;
   const inner = `${indent}  `;
   const items = Array.isArray(value)
     ? value.map((v) => `${inner}${compactJson(v, inner)}`)
