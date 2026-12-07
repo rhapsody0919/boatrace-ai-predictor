@@ -51,7 +51,8 @@ const RATE_SERIES = [
   { key: "motor_1rate", nameKey: "legend1Short", longKey: "legend1", color: "var(--color-info-text)", runsKey: "motor_1runs" },
 ];
 
-export function RateTrendSection({ chartData, trendData, drillTallyState, firstRatedIndex, emptyKey }) {
+// 先頭の 0 を落としたとき展示タイムの図と始まりがずれる理由は、展示タイムの「?」に書く（R-141・T-13、オーナー 12/7）
+export function RateTrendSection({ chartData, trendData, drillTallyState, emptyKey }) {
   const { t } = useTranslation();
   const has1 = chartData.some((row) => row.motor_1rate != null);
   const heading = t(has1 ? "analysis.motor.rateTrendHeadingWith1" : "analysis.motor.rateTrendHeading");
@@ -86,10 +87,6 @@ export function RateTrendSection({ chartData, trendData, drillTallyState, firstR
               : t("analysis.motor.trendOfficialZeroUnknown")}
         </div>
       )}
-      {/* 先頭の 0 を落としたとき、下の展示タイムのグラフと始まりの日がずれる理由 */}
-      {firstRatedIndex > 0 && (
-        <p className="table-note">{t("analysis.motor.trendStartNote")}</p>
-      )}
     </>
   );
 }
@@ -98,12 +95,12 @@ export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, em
   const { t } = useTranslation();
   return (
     <>
-      {/* 各点の出どころ（その日の最初の展示）・上ほど速い向き・整備で変わることは「?」へ（plan.md §14、部品 R-141・T-13）。
-          見出しは包まず「?」と兄弟に並べる（節の区切りは見出しの h3 で数える） */}
-      <h3 className="selected-motor-heading motor-exhibition-heading">
-        {t("analysis.motor.exhibitionTrendHeading")}
-      </h3>
-      <TermHintButton termKey="motorExhibitionTrend" />
+      {/* 各点の出どころ（その日の最初の展示）・上ほど速い向き・整備で変わること・率の図と始まりがずれる理由は
+          「?」へ（plan.md §14、部品 R-141・T-13）。見出しの横に並べる（率の推移・使用履歴と同じ並び） */}
+      <div className="usage-history-head">
+        <h3 className="selected-motor-heading">{t("analysis.motor.exhibitionTrendHeading")}</h3>
+        <TermHintButton termKey="motorExhibitionTrend" />
+      </div>
       {exhibitionChartData.length > 0 ? (
         <TrendLineChart
           data={exhibitionChartData}

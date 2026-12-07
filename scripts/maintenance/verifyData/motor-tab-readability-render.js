@@ -169,13 +169,18 @@ export function chartsByHeading(container) {
   return out;
 }
 
-/** 見出しの下の、次の見出しまでの文（節の本文） */
+// 見出しは「?」と並べるために .usage-history-head で包むことがある。包んだときは包みを見出しの位置として数える
+const headOf = (h) => (h.parentElement?.matches(".usage-history-head") ? h.parentElement : h);
+const isHead = (el) =>
+  el.matches("h3.selected-motor-heading") || el.querySelector(":scope > h3.selected-motor-heading") !== null;
+
+/** 見出しの下の、次の見出しまでの文（節の本文。見出しの横の「?」は含めない） */
 export function sectionText(container, headingText) {
   const nodes = [...container.querySelectorAll("h3.selected-motor-heading")];
   const at = nodes.findIndex((h) => h.textContent === headingText);
   if (at === -1) return null;
   const parts = [];
-  for (let el = nodes[at].nextElementSibling; el && !el.matches("h3.selected-motor-heading"); el = el.nextElementSibling) {
+  for (let el = headOf(nodes[at]).nextElementSibling; el && !isHead(el); el = el.nextElementSibling) {
     parts.push(el.textContent);
   }
   return parts.join("\n");

@@ -319,9 +319,10 @@ export async function section3(ctx) {
     },
   });
   check(
-    "推移グラフ: 先頭の 0 を落としたときは、展示タイムと始まりがずれる理由を書く（描いたドリルダウン。落とさないときは書かない）",
-    drill.notes.includes(H("trendStartNote")) &&
-      !noLeadingZero.notes.includes(H("trendStartNote")),
+    "推移グラフ: 展示タイムと始まりがずれる理由は図の下に書かず、展示タイムの「?」に書く（描いたドリルダウン。H5 オーナー承認 12/7、R-141・T-13）",
+    !drill.notes.includes(H("trendStartNote")) &&
+      !noLeadingZero.notes.includes(H("trendStartNote")) &&
+      tJa("termHints.motorExhibitionTrend").includes("始まりが遅い"),
   );
   check(
     "使用履歴: 今日これから走るレースは「未」と出し、欠場等の「-」と区別する（描いた使用履歴）",
