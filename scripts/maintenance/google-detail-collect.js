@@ -19,6 +19,8 @@
  *   （定義は scripts/lib/growth/cohortRetention.js。コホートの日数は設定の cohortDays、既定63）。
  * URL 検査（url_inspection.json）: 設定の inspection（{ sitemap: 既定 本番の sitemap.xml の URL（ファイルのパスも可）, max: 既定200 }、false で止める）。
  *   GSC・GA4 を書いた後に回し、URL ごとの最新の行の写しを書く（scripts/lib/growth/localInspection.js。seo-morning-sheet --local-dir が読む）。
+ * AdSense（adsense_daily.json）: 設定に adsense（{ clientFile, tokenFile, account?, days?: 既定60 }）があるときだけ、GSC・GA4 を
+ *   書いた後に取る（scripts/lib/growth/adsenseDaily.js）。URL 検査と AdSense は互いに独立に回し、落ちた物だけ書かず終了コード1。
  * 数字は公開リポジトリに入れない（outDir はリポジトリの外）。全部の API が取れたときだけ日付の置き場に書く。
  * --now に過去の時刻を渡すと、その日の回を取り直せる（窓は日付から決まるので、抜けた日も後から同じ物が取れる）。
  */
@@ -33,6 +35,7 @@ import { returningDevicesByDay, toVisitDayRows, visitDayQuery, visitDayWindow, w
 import { cohortDates, cohortRequest, toCohortDays, weeklyRetention } from "../lib/growth/cohortRetention.js";
 import { ga4PvBreaksWithin } from "../lib/ga4MeasurementBreaks.js";
 import { collectInspections, readPreviousSnapshot } from "../lib/growth/localInspection.js";
+import { writeAdsenseDaily } from "../lib/growth/adsenseDaily.js";
 
 const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -410,7 +413,15 @@ async function main(argv) {
     );
   console.log(`google-detail-collect: ${outDir} に ${files.length} ファイル`);
   writeVisitLedger(cfg, visit, outDir, now);
-  if (cfg.inspection !== false) await writeInspection(c.sc, cfg, outDir, today, now);
+  await writeLaterStages(c.sc, cfg, outDir, today, now);
+}
+
+/** URL 検査と AdSense は互いに独立の段なので、片方が落ちても他方を回し、落ちた物をまとめて投げる */
+async function writeLaterStages(sc, cfg, outDir, today, now) {
+  const errors = [];
+  if (cfg.inspection !== false) await writeInspection(sc, cfg, outDir, today, now).catch((e) => errors.push(e.message));
+  if (cfg.adsense) await writeAdsenseDaily(cfg.adsense, outDir, now).then((m) => console.log(`google-detail-collect: ${m}`), (e) => errors.push(e.message));
+  if (errors.length) throw new Error(errors.join(" / "));
 }
 
 if (
