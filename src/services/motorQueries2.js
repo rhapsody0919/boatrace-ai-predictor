@@ -12,9 +12,13 @@ import {
 import { computeMotorPowerIndex } from "../utils/motorPowerIndex.js";
 import { chunkArray, isPermissionDeniedError, withCache } from "./core.js";
 import { makeMotorPretest } from "../pure/motorModel.js";
-import { motorNumbersForSums, powerIndexFromSums } from "../pure/motorPowerSums.js";
+import {
+  motorNumbersForSums,
+  powerIndexFromSums,
+} from "../pure/motorPowerSums.js";
 import {
   beforeKey,
+  courseOfBoat,
   findBoatColumnIndex,
   getMotorGenerationStart,
   getRacesForVenueSince,
@@ -47,7 +51,9 @@ export async function fetchPretestByRacer(venueCode, date) {
   // venue_code は eq で1つに決まるので select に足さず（録画の URL を変えない）、行に付けてから makeMotorPretest に通す。
   // 不変条件の破れ（RangeError）は上の取得の失敗と同じく投げる（呼び手 getRaceMotorBreakdown の withCache は保存せず、画面は取得失敗）
   return pickLatestPretestByRacer(
-    (data ?? []).map((row) => makeMotorPretest({ venue_code: venueCode, ...row })),
+    (data ?? []).map((row) =>
+      makeMotorPretest({ venue_code: venueCode, ...row }),
+    ),
   );
 }
 
@@ -66,84 +72,89 @@ export async function fetchPretestByRacer(venueCode, date) {
  * 同じ番号の別モーターを混ぜない）。使用開始日が不明な会場は集計せず
  * generation_unknown: true を返す
  */
-export function getMotorPowerIndex(venueCode, motorNumber, days = 90, beforeRaceId = null) {
-    return withCache(
-      // v3: 期間を現行モーターの世代で切り詰め、generation_unknown・
-      // clipped_by_generationを追加（BOA-329）
-      `motor-power-index-v3-${venueCode}-${motorNumber}-${days}${beforeKey(beforeRaceId)}`,
-      async () => {
-        const empty = {
-          venue_code: venueCode,
-          motor_number: motorNumber,
-          sample_count: 0,
-          actual_rate2: null,
-          actual_rate3: null,
-          avg_baseline_rate2: null,
-          power_index: null,
-          generation_unknown: false,
-          clipped_by_generation: false,
-        };
-        if (!supabase) {
-          console.error("Supabase client not initialized");
-          return empty;
-        }
+export function getMotorPowerIndex(
+  venueCode,
+  motorNumber,
+  days = 90,
+  beforeRaceId = null,
+) {
+  return withCache(
+    // v3: 期間を現行モーターの世代で切り詰め、generation_unknown・
+    // clipped_by_generationを追加（BOA-329）
+    `motor-power-index-v3-${venueCode}-${motorNumber}-${days}${beforeKey(beforeRaceId)}`,
+    async () => {
+      const empty = {
+        venue_code: venueCode,
+        motor_number: motorNumber,
+        sample_count: 0,
+        actual_rate2: null,
+        actual_rate3: null,
+        avg_baseline_rate2: null,
+        power_index: null,
+        generation_unknown: false,
+        clipped_by_generation: false,
+      };
+      if (!supabase) {
+        console.error("Supabase client not initialized");
+        return empty;
+      }
 
-        const window = await motorWindowStart(venueCode, days, beforeRaceId);
-        if (window.since === null) {
-          return { ...empty, generation_unknown: true };
-        }
-        const windowed = {
-          ...empty,
-          clipped_by_generation: window.clippedByGeneration,
-        };
-        const races = await getRacesForVenueSince(
-          venueCode,
-          window.since,
-          beforeRaceId,
-        );
-        if (races.length === 0) return windowed;
+      const window = await motorWindowStart(venueCode, days, beforeRaceId);
+      if (window.since === null) {
+        return { ...empty, generation_unknown: true };
+      }
+      const windowed = {
+        ...empty,
+        clipped_by_generation: window.clippedByGeneration,
+      };
+      const races = await getRacesForVenueSince(
+        venueCode,
+        window.since,
+        beforeRaceId,
+      );
+      if (races.length === 0) return windowed;
 
-        const raceIds = races.map((r) => r.race_id);
-        const entryChunks = chunkArray(raceIds, 500);
+      const raceIds = races.map((r) => r.race_id);
+      const entryChunks = chunkArray(raceIds, 500);
 
-        const entryResults = await Promise.all(
-          entryChunks.map((chunk) =>
-            supabase
-              .from("race_entries")
-              .select("race_id, boat_number, global_2rate")
-              .in("race_id", chunk)
-              .eq("motor_number", motorNumber),
-          ),
-        );
-        let entries = [];
-        entryResults.forEach(({ data }) => {
-          entries = entries.concat(data ?? []);
-        });
-        if (entries.length === 0) return windowed;
+      const entryResults = await Promise.all(
+        entryChunks.map((chunk) =>
+          supabase
+            .from("race_entries")
+            .select("race_id, boat_number, global_2rate")
+            .in("race_id", chunk)
+            .eq("motor_number", motorNumber),
+        ),
+      );
+      let entries = [];
+      entryResults.forEach(({ data }) => {
+        entries = entries.concat(data ?? []);
+      });
+      if (entries.length === 0) return windowed;
 
-        const resultChunks = chunkArray(
-          entries.map((e) => e.race_id),
-          500,
-        );
-        const resultResults = await Promise.all(
-          resultChunks.map((chunk) =>
-            supabase
-              .from("race_results")
-              .select("race_id, rank1, rank2, rank3")
-              .in("race_id", chunk),
-          ),
-        );
-        const resultByRaceId = new Map();
-        resultResults.forEach(({ data }) => {
-          (data ?? []).forEach((r) => resultByRaceId.set(r.race_id, r));
-        });
+      const resultChunks = chunkArray(
+        entries.map((e) => e.race_id),
+        500,
+      );
+      const resultResults = await Promise.all(
+        resultChunks.map((chunk) =>
+          supabase
+            .from("race_results")
+            .select("race_id, rank1, rank2, rank3")
+            .in("race_id", chunk),
+        ),
+      );
+      const resultByRaceId = new Map();
+      resultResults.forEach(({ data }) => {
+        (data ?? []).forEach((r) => resultByRaceId.set(r.race_id, r));
+      });
 
-        // 指数の計算は src/utils/motorPowerIndex.js（BOA-1245。龍神ボート番付と共有するため手を加えずに移した）
-        const index = computeMotorPowerIndex(entries, resultByRaceId);
-        return index ? { ...windowed, ...index } : windowed;
-      },
-    );
-  }
+      // 指数の計算は src/utils/motorPowerIndex.js（BOA-1245。龍神ボート番付と共有するため手を加えずに移した）
+      const index = computeMotorPowerIndex(entries, resultByRaceId);
+      return index ? { ...windowed, ...index } : windowed;
+    },
+  );
+}
 
 // RPC get_motor_power_sums が本番に無い（未適用: PostgREST は PGRST202、PostgreSQL は 42883）か、呼ぶ権限が無いか。
 // そのときは機ごとの今の読み（getMotorPowerIndex）に落とす。他の失敗は投げる（データなしにしない）
@@ -154,7 +165,11 @@ const isPowerSumsRpcUnavailable = (error) =>
 
 async function fetchPowerSumsOrNull(venueCode, motors, since, beforeRaceId) {
   // null の引数は鍵ごと外す（GET で送ると "null" の文字列になる。db-draft §6）
-  const args = { p_venue_code: venueCode, p_motor_numbers: motors, p_since: since };
+  const args = {
+    p_venue_code: venueCode,
+    p_motor_numbers: motors,
+    p_since: since,
+  };
   if (beforeRaceId !== null) args.p_before_race_id = beforeRaceId;
   try {
     const { data } = await supabase.rpc("get_motor_power_sums", args);
@@ -171,7 +186,12 @@ async function fetchPowerSumsOrNull(venueCode, motors, since, beforeRaceId) {
  * レース詳細の出走表・新しいモーターの列が同じ引数で呼ぶので、withCache の取り込みの重複の省きで1本にまとまる。
  * キーの末尾は beforeKey（race_id）にして、過去レースの長い TTL を効かせる
  */
-export function getMotorPowerIndexes(venueCode, motorNumbers, days = 90, beforeRaceId = null) {
+export function getMotorPowerIndexes(
+  venueCode,
+  motorNumbers,
+  days = 90,
+  beforeRaceId = null,
+) {
   const motors = motorNumbersForSums(motorNumbers);
   const blank = (motorNumber) => ({
     venue_code: venueCode,
@@ -192,9 +212,18 @@ export function getMotorPowerIndexes(venueCode, motorNumbers, days = 90, beforeR
       if (window.since === null) {
         return motors.map((m) => ({ ...blank(m), generation_unknown: true }));
       }
-      const sums = await fetchPowerSumsOrNull(venueCode, motors, window.since, beforeRaceId);
+      const sums = await fetchPowerSumsOrNull(
+        venueCode,
+        motors,
+        window.since,
+        beforeRaceId,
+      );
       if (sums === null) {
-        return Promise.all(motors.map((m) => getMotorPowerIndex(venueCode, m, days, beforeRaceId)));
+        return Promise.all(
+          motors.map((m) =>
+            getMotorPowerIndex(venueCode, m, days, beforeRaceId),
+          ),
+        );
       }
       return motors.map((m) => ({
         ...blank(m),
@@ -204,7 +233,9 @@ export function getMotorPowerIndexes(venueCode, motorNumbers, days = 90, beforeR
     },
   );
   return list.then((rows) =>
-    motorNumbers.map((n) => rows.find((row) => row.motor_number === n) ?? blank(n ?? null)),
+    motorNumbers.map(
+      (n) => rows.find((row) => row.motor_number === n) ?? blank(n ?? null),
+    ),
   );
 }
 
@@ -229,81 +260,89 @@ export function getMotorPowerIndexes(venueCode, motorNumbers, days = 90, beforeR
  * @returns {Promise<{columns: Array<Object>, freshness: {generationStart: string|null, firstMeet: boolean}, failed: boolean}>}
  */
 export async function getRaceMotorFreshness(raceId, venueCode, rows) {
-    const raceDate = raceId.slice(0, 10);
-    const none = rows.map(() => ({
-      generation_runs: null,
-      generation_rate2: null,
-      generation_rate3: null,
-      generation_power_index: null,
-      prior_meet_runs: null,
-    }));
-    let failed = false;
-    let generationStart = null;
-    try {
-      generationStart = await getMotorGenerationStart(venueCode);
-    } catch (err) {
-      console.error("モーター使用開始日の取得に失敗:", err.message);
-      failed = true;
-    }
-    if (generationStart === null || raceDate < generationStart) {
-      return {
-        columns: none,
-        freshness: { generationStart: null, firstMeet: false },
-        failed,
-      };
-    }
-    const official = rows.map((r) =>
-      r.motor_2rate === null || r.motor_2rate === undefined
-        ? null
-        : Number(r.motor_2rate),
-    );
-    const fresh = isWithinFreshMotorWindow(generationStart, raceDate);
-    const needOwn = fresh || official.some((v) => v === 0);
-    // 節の初日・全行0の確認は、取れなくても他の列は出す（その材料だけ出さず、保存しない）
-    const softFail = (label, fallback) => (err) => {
-      console.error(`${label}の取得に失敗:`, err.message);
-      failed = true;
-      return fallback;
-    };
-    const [own, meetStart, firstMeet] = await Promise.all([
-      // 出走表（getRaceMotorBreakdown）と同じ引数のまとめ読み。取り込みの重複の省きで RPC 1本になる
-      needOwn
-        ? getMotorPowerIndexes(venueCode, rows.map((r) => r.motor_number), 90, raceId)
-        : null,
-      fresh
-        ? getVenueMeetStart(venueCode, raceDate).catch(
-            softFail("節の初日", null),
-          )
-        : null,
-      // 最初の節は、入れ替えから90日以内で、このレースにも公式0の艇があるときだけ確かめる。
-      // 公式の値が取れていない日（全行 null）を、何か月後でも最初の節と取り違えないため
-      fresh && official.some((v) => v === 0)
-        ? isAllOfficialMotorRateZero(venueCode, raceDate).catch(
-            softFail("公式2連率の確認", false),
-          )
-        : false,
-    ]);
-    // 節の初日より前（race_id < "YYYY-MM-DD"）の走数。公式は節の途中で変わらないので、
-    // 公式の値はこの走りで出た数字
-    // 6機を1本で読み、公式 > 0 の艇だけ使う
-    const prior =
-      meetStart !== null
-        ? (
-            await getMotorPowerIndexes(venueCode, rows.map((r) => r.motor_number), 90, meetStart)
-          ).map((index, i) => (official[i] > 0 ? index : null))
-        : null;
+  const raceDate = raceId.slice(0, 10);
+  const none = rows.map(() => ({
+    generation_runs: null,
+    generation_rate2: null,
+    generation_rate3: null,
+    generation_power_index: null,
+    prior_meet_runs: null,
+  }));
+  let failed = false;
+  let generationStart = null;
+  try {
+    generationStart = await getMotorGenerationStart(venueCode);
+  } catch (err) {
+    console.error("モーター使用開始日の取得に失敗:", err.message);
+    failed = true;
+  }
+  if (generationStart === null || raceDate < generationStart) {
     return {
-      columns: rows.map((_, i) => ({
-        generation_runs: own?.[i]?.sample_count ?? null,
-        generation_rate2: own?.[i]?.actual_rate2 ?? null,
-        generation_rate3: own?.[i]?.actual_rate3 ?? null,
-        generation_power_index: own?.[i]?.power_index ?? null,
-        prior_meet_runs: prior?.[i]?.sample_count ?? null,
-      })),
-      freshness: { generationStart, firstMeet },
+      columns: none,
+      freshness: { generationStart: null, firstMeet: false },
       failed,
     };
   }
+  const official = rows.map((r) =>
+    r.motor_2rate === null || r.motor_2rate === undefined
+      ? null
+      : Number(r.motor_2rate),
+  );
+  const fresh = isWithinFreshMotorWindow(generationStart, raceDate);
+  const needOwn = fresh || official.some((v) => v === 0);
+  // 節の初日・全行0の確認は、取れなくても他の列は出す（その材料だけ出さず、保存しない）
+  const softFail = (label, fallback) => (err) => {
+    console.error(`${label}の取得に失敗:`, err.message);
+    failed = true;
+    return fallback;
+  };
+  const [own, meetStart, firstMeet] = await Promise.all([
+    // 出走表（getRaceMotorBreakdown）と同じ引数のまとめ読み。取り込みの重複の省きで RPC 1本になる
+    needOwn
+      ? getMotorPowerIndexes(
+          venueCode,
+          rows.map((r) => r.motor_number),
+          90,
+          raceId,
+        )
+      : null,
+    fresh
+      ? getVenueMeetStart(venueCode, raceDate).catch(softFail("節の初日", null))
+      : null,
+    // 最初の節は、入れ替えから90日以内で、このレースにも公式0の艇があるときだけ確かめる。
+    // 公式の値が取れていない日（全行 null）を、何か月後でも最初の節と取り違えないため
+    fresh && official.some((v) => v === 0)
+      ? isAllOfficialMotorRateZero(venueCode, raceDate).catch(
+          softFail("公式2連率の確認", false),
+        )
+      : false,
+  ]);
+  // 節の初日より前（race_id < "YYYY-MM-DD"）の走数。公式は節の途中で変わらないので、
+  // 公式の値はこの走りで出た数字
+  // 6機を1本で読み、公式 > 0 の艇だけ使う
+  const prior =
+    meetStart !== null
+      ? (
+          await getMotorPowerIndexes(
+            venueCode,
+            rows.map((r) => r.motor_number),
+            90,
+            meetStart,
+          )
+        ).map((index, i) => (official[i] > 0 ? index : null))
+      : null;
+  return {
+    columns: rows.map((_, i) => ({
+      generation_runs: own?.[i]?.sample_count ?? null,
+      generation_rate2: own?.[i]?.actual_rate2 ?? null,
+      generation_rate3: own?.[i]?.actual_rate3 ?? null,
+      generation_power_index: own?.[i]?.power_index ?? null,
+      prior_meet_runs: prior?.[i]?.sample_count ?? null,
+    })),
+    freshness: { generationStart, firstMeet },
+    failed,
+  };
+}
 
 /** 指定モーター番号の出走を、対象レース群からまとめて引く（getMotorUsageHistory 用）。 */
 async function fetchMotorEntries(races, motorNumber) {
@@ -334,8 +373,7 @@ function groupEntriesIntoMeets(entries) {
   sorted.forEach((e) => {
     const date = e.race_id.slice(0, 10);
     if (current && current.racerId === e.racer_id) {
-      const gapDays =
-        (new Date(date) - new Date(current.lastDate)) / 86400000;
+      const gapDays = (new Date(date) - new Date(current.lastDate)) / 86400000;
       if (gapDays <= 2) {
         current.entries.push(e);
         current.lastDate = date;
@@ -373,100 +411,101 @@ function groupEntriesIntoMeets(entries) {
  * 初日の初走でも今節の firstDate が取れるようにするための口
  */
 export function getMotorUsageHistory(
-    venueCode,
-    motorNumber,
-    beforeRaceId = null,
-    { includeTarget = false } = {},
-  ) {
-    return withCache(
-      // v2: 期間を現行モーターの世代で切り詰める（BOA-329）
-      // v3: 着順の付かなかった走（失格等）も分母に数える（BOA-549）
-      // v5: 期間を90日でなく世代の全部にする（windows-inventory.md §9 Q1）
-      // v6: 走ごとに counted（finishRates の約束、BOA-1743）を持たせる
-      `motor-usage-history-v6-${venueCode}-${motorNumber}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
-      async () => {
-        if (!supabase) {
-          console.error("Supabase client not initialized");
-          return [];
-        }
+  venueCode,
+  motorNumber,
+  beforeRaceId = null,
+  { includeTarget = false } = {},
+) {
+  return withCache(
+    // v2: 期間を現行モーターの世代で切り詰める（BOA-329）
+    // v3: 着順の付かなかった走（失格等）も分母に数える（BOA-549）
+    // v5: 期間を90日でなく世代の全部にする（windows-inventory.md §9 Q1）
+    // v6: 走ごとに counted（finishRates の約束、BOA-1743）を持たせる
+    // v7: 節の2連率の分母を counted にそろえる（欠場を外す、E-17）
+    `motor-usage-history-v7-${venueCode}-${motorNumber}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
+    async () => {
+      if (!supabase) {
+        console.error("Supabase client not initialized");
+        return [];
+      }
 
-        const window = await motorWindowStart(venueCode, null, beforeRaceId);
-        if (window.since === null) return [];
-        const races = await getRacesForVenueSince(
-          venueCode,
-          window.since,
-          beforeRaceId,
-          { includeTarget },
-        );
-        if (races.length === 0) return [];
+      const window = await motorWindowStart(venueCode, null, beforeRaceId);
+      if (window.since === null) return [];
+      const races = await getRacesForVenueSince(
+        venueCode,
+        window.since,
+        beforeRaceId,
+        { includeTarget },
+      );
+      if (races.length === 0) return [];
 
-        const entries = await fetchMotorEntries(races, motorNumber);
-        if (entries.length === 0) return [];
+      const entries = await fetchMotorEntries(races, motorNumber);
+      if (entries.length === 0) return [];
 
-        const resultChunks = chunkArray(
-          entries.map((e) => e.race_id),
-          500,
-        );
-        const resultResults = await Promise.all(
-          resultChunks.map((chunk) =>
-            supabase
-              .from("race_results")
-              .select(
-                "race_id, rank1, rank2, rank3, rank4, rank5, rank6, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
-              )
-              .in("race_id", chunk),
-          ),
-        );
-        const resultByRaceId = new Map();
-        resultResults.forEach(({ data }) => {
-          (data ?? []).forEach((r) => resultByRaceId.set(r.race_id, r));
-        });
+      const resultChunks = chunkArray(
+        entries.map((e) => e.race_id),
+        500,
+      );
+      const resultResults = await Promise.all(
+        resultChunks.map((chunk) =>
+          supabase
+            .from("race_results")
+            .select(
+              "race_id, rank1, rank2, rank3, rank4, rank5, rank6, race_status, actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6",
+            )
+            .in("race_id", chunk),
+        ),
+      );
+      const resultByRaceId = new Map();
+      resultResults.forEach(({ data }) => {
+        (data ?? []).forEach((r) => resultByRaceId.set(r.race_id, r));
+      });
 
-        const rankOf = (result, boatNumber) =>
-          findBoatColumnIndex(result, "rank", boatNumber);
+      const rankOf = (result, boatNumber) =>
+        findBoatColumnIndex(result, "rank", boatNumber);
 
-        const meets = groupEntriesIntoMeets(entries);
+      const meets = groupEntriesIntoMeets(entries);
 
-        return meets
-          .map((meet) => {
-            let hits2 = 0;
-            let hits3 = 0;
-            let n = 0;
-            const races = meet.entries.map((e) => {
-              const result = resultByRaceId.get(e.race_id);
-              const rank = rankOf(result, e.boat_number);
-              // 着順の付かなかった走（失格・転覆等）も、結果の出たレースなら1走に数える。
-              // 機力指数・枠番別成績と同じ数え方にそろえる（BOA-549。以前は節の2連率
-              // だけ分母から外していて、同じモーターの2連率が画面の中で食い違った）。
-              // 公式のモーター2連率は選手責任外の失格（S0）・欠場を数えないが、2026年の
-              // データにはそれを見分ける列が無い（実測では着順なしの走の約76%が公式でも
-              // 出走に数えられていた）。公式の成績コードの取り込みは別チケット
-              if (rank !== null) {
-                n += 1;
-                if (rank <= 2) hits2 += 1;
-                if (rank <= 3) hits3 += 1;
-              } else if (isUsableRaceResult(result)) {
-                n += 1;
-              }
-              // counted は finishRates（src/pure/motorFinishRates.js）の約束: 結果の出たレースで、進入コースのある走（欠場を除く）。
-              // 上の n（v3、欠場も数える）とは数え方が違う。1着率の通算の線（BOA-1743）だけがこれを使う
-              const counted =
-                isUsableRaceResult(result) && result[`actual_course_${e.boat_number}`] != null;
-              return { date: e.race_id.slice(0, 10), rank, counted };
-            });
-            return {
-              racerId: meet.racerId,
-              playerName: meet.playerName,
-              grade: meet.grade,
-              firstDate: meet.firstDate,
-              lastDate: meet.lastDate,
-              races,
-              sampleCount: n,
-              rate2: n > 0 ? (hits2 / n) * 100 : null,
-              rate3: n > 0 ? (hits3 / n) * 100 : null,
-            };
-          })
-          .reverse();
-      },
-    );
-  }
+      return meets
+        .map((meet) => {
+          let hits2 = 0;
+          let hits3 = 0;
+          let n = 0;
+          const races = meet.entries.map((e) => {
+            const result = resultByRaceId.get(e.race_id);
+            const rank = rankOf(result, e.boat_number);
+            // 分母は、結果の出たレースで進入コースのある走（欠場を除く）。進入コース別・選手×コースの2連率
+            // （motorQueries5.js の getMotorWakuStats。courseOfBoat の艇番の代わりも同じ）と同じ数え方。
+            // F・L・失格・転覆は分母に残し「2着以内でない」に数える（definition-unify §1.3・E-17。前は欠場も
+            // 分母に入れていた。BOA-549 の「着順の付かなかった走も数える」はそのまま）
+            const course = isUsableRaceResult(result)
+              ? courseOfBoat(result, e.boat_number)
+              : null;
+            if (course >= 1 && course <= 6) {
+              n += 1;
+              if (rank !== null && rank <= 2) hits2 += 1;
+              if (rank !== null && rank <= 3) hits3 += 1;
+            }
+            // counted は finishRates（src/pure/motorFinishRates.js）の約束: 結果の出たレースで、進入コースのある走（欠場を除く）。
+            // 1着率の通算の線（BOA-1743）だけがこれを使う（艇番の代わりを使わない）
+            const counted =
+              isUsableRaceResult(result) &&
+              result[`actual_course_${e.boat_number}`] != null;
+            return { date: e.race_id.slice(0, 10), rank, counted };
+          });
+          return {
+            racerId: meet.racerId,
+            playerName: meet.playerName,
+            grade: meet.grade,
+            firstDate: meet.firstDate,
+            lastDate: meet.lastDate,
+            races,
+            sampleCount: n,
+            rate2: n > 0 ? (hits2 / n) * 100 : null,
+            rate3: n > 0 ? (hits3 / n) * 100 : null,
+          };
+        })
+        .reverse();
+    },
+  );
+}
