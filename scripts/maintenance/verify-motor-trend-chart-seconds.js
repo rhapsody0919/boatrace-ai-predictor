@@ -6,6 +6,11 @@
  * 図の下の枠の見出しと値の桁と単位・右端の値の桁を確かめる。率の既定（節ごとの点・いちばん上に %・1桁）も確かめる。
  */
 import { drawPart } from "./verifyData/motor-tab-readability-render.js";
+import { monthTickIndexes } from "../../src/pure/motorRateTrendView.js";
+
+// 製品の図の部品（この verify の場所からの相対パス）。drawPart は src/ からの相対で受ける
+const CHART_SRC = "../../src/components/analysis/MotorRateTrendChart.jsx";
+const chart = CHART_SRC.replace("../../src/", "");
 
 const say = console.log.bind(console);
 const failures = [];
@@ -28,7 +33,6 @@ const read = (c) => {
     dots: c.querySelectorAll(".mrt-line circle").length,
   };
 };
-const chart = "components/analysis/MotorRateTrendChart.jsx";
 
 // 展示タイム: 10-05 と 10-09 は同じ 6.80（節ごとにまとめると落ちる）
 const sec = await drawPart(
@@ -78,6 +82,12 @@ const months = await drawPart(
 );
 // 8点を幅 240 に並べると隣は約34。12/10 の次の 1/5 は近すぎて落とし、年をまたいだ 2/1 は打つ
 check("秒: 横軸の目盛りは月の変わった最初の点で、前の目盛りに近すぎる月は落とす（年をまたいでも）", months.xLabels.join(" ") === "10/1 11/2 12/10 2/1");
+check(
+  "月の目盛りの番号: 先頭は必ず打ち、月の変わり目だけ、近すぎる目盛りは落とす（部品の外の計算）",
+  monthTickIndexes(["10-01", "10-20", "11-02", "11-30", "12-01"], [0, 10, 50, 60, 70], 40).join(",") === "0,2" &&
+    monthTickIndexes(["10-01", "11-01", "12-01"], [0, 40, 80], 40).join(",") === "0,1,2" &&
+    monthTickIndexes(["01-05"], [0], 40).join(",") === "0",
+);
 
 // 率（既定）: 節の途中の同じ値の日は落とし、いちばん上の目盛りに %、値は1桁
 const rate = await drawPart(
