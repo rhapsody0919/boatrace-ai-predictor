@@ -68,10 +68,7 @@ export function registrationMonth(pn) {
   return `${year}-${(pn - 124) % 2 === 0 ? "05" : "11"}`;
 }
 
-const nextMonth = (ym) => {
-  const [y, m] = ym.split("-").map(Number);
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
-};
+const nextMonth = (ym) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 1)).toISOString().slice(0, 7);
 
 /**
  * 番号の範囲の確かめ（毎回）。止める: 範囲の前に出走のある人（ベテランの混入）・名簿に無い人のデビューの月が登録の月かその翌月でない。
@@ -233,10 +230,7 @@ async function main() {
         caveat: "個人の値は出さない。検定が有意でなければ『最も早い』と言わない。上位と下位だけを抜き出して見せない",
       },
       racers: racers.length,
-      per_period: ranges.map((r) => {
-        const rs = racers.filter((x) => x.pn === r.pn);
-        return { ...r, racers: rs.length, unlisted: rs.filter((x) => !x.inProfiles).length };
-      }),
+      per_period: ranges.map((r) => ({ ...r, racers: racers.filter((x) => x.pn === r.pn).length, unlisted: racers.filter((x) => x.pn === r.pn && !x.inProfiles).length })),
       cohort_check: checkCohort(racers),
       branch_fallback: racers.filter((r) => r.fallback).length,
       lines: RUN_LINES.map((line) => summarize(racers, line)),
