@@ -3,7 +3,8 @@
  * 推移の図の共通の形（MotorRateTrendChart）が、秒の値（展示タイム）を上ほど速い向き・行ごとの点・2桁で描けることと、率の図の既定の描き方を変えないことを守る（R-141・T-13、オーナー 12/7）。
  *
  * 部品を ja の訳で描き、目盛りの並び（小さい値ほど上）・いちばん上の目盛りの単位・同じ値の続く日も点を残すこと・
- * 図の下の枠の見出しと値の桁と単位・右端の値の桁を確かめる。率の既定（節ごとの点・いちばん上に %・1桁）も確かめる。
+ * 図の下の枠の見出しと値の桁と単位・右端の値の桁、箱の幅いっぱいに描くこと・余白・枠の下の詳しい1行を確かめる。
+ * 率の既定（節ごとの点・いちばん上に %・1桁・幅 340 で最大 480px）も確かめる。
  */
 import { drawPart } from "./verifyData/motor-tab-readability-render.js";
 import { monthTickIndexes } from "../../src/pure/motorRateTrendView.js";
@@ -89,6 +90,54 @@ check(
     monthTickIndexes(["01-05"], [0], 40).join(",") === "0",
 );
 
+// 箱の幅いっぱい（fitWidth）: 箱が 900px なら viewBox の幅も 900（文字の大きさを変えずに広げる）。右端の値・枠の下の1行・目盛りの単位
+const RealRO = globalThis.ResizeObserver;
+globalThis.ResizeObserver = class {
+  constructor(cb) {
+    this.cb = cb;
+  }
+  observe() {
+    this.cb([{ contentRect: { width: 900 } }]);
+  }
+  disconnect() {}
+};
+const wide = await drawPart(
+  chart,
+  {
+    data: [
+      { date: "09-01", exhibition_time: 6.8, days: "9/1 6.80" },
+      { date: "09-10", exhibition_time: 6.71, days: "9/10 6.70・9/11 6.72" },
+    ],
+    series: [{ key: "exhibition_time", name: "展示", color: "var(--brand-accent-primary)" }],
+    ariaLabel: "展示タイムの推移",
+    axis: { lo: 6.6, hi: 7, ticks: [6.6, 6.8, 7] },
+    reversed: true,
+    everyRow: true,
+    digits: 2,
+    tickDigits: 2,
+    unit: "秒",
+    tickUnit: "秒",
+    endUnit: "秒",
+    left: 42,
+    right: 80,
+    fitWidth: true,
+    frameLabel: (date, point) => `${date} の節（${point.days.split("・").length}日）`,
+    frameDetail: (point) => point.days,
+  },
+  (c) => ({
+    ...read(c),
+    viewBox: c.querySelector(".mrt-svg")?.getAttribute("viewBox"),
+    boxStyle: c.querySelector(".mrt")?.getAttribute("style") ?? "",
+    detail: c.querySelector(".mrt-pick-detail")?.textContent ?? null,
+    firstX: Number(c.querySelector(".mrt-pt")?.getAttribute("data-x")),
+  }),
+);
+globalThis.ResizeObserver = RealRO;
+check("全幅: 箱の幅に viewBox の幅を合わせ、幅の上限を付けない", wide.viewBox === "0 0 900 200" && !wide.boxStyle.includes("max-width"));
+check("全幅: 左の余白を渡した幅にする（最初の点は左の余白の位置）", wide.firstX === 42);
+check("秒: いちばん上（速い側）の目盛りと右端の値に単位を付ける", wide.tickTexts[0] === "6.60秒" && wide.tickTexts.filter((x) => x.includes("秒")).length === 1 && wide.endValues.join("/") === "6.71秒");
+check("枠: 見出しは点を受け取って作り、値の下に点の詳しい1行を出す", wide.frameLabel === "9/10 の節（2日）" && wide.detail === "9/10 6.70・9/11 6.72");
+
 // 率（既定）: 節の途中の同じ値の日は落とし、いちばん上の目盛りに %、値は1桁
 const rate = await drawPart(
   chart,
@@ -104,12 +153,18 @@ const rate = await drawPart(
     ],
     ariaLabel: "率の推移",
   },
-  read,
+  (c) => ({
+    ...read(c),
+    viewBox: c.querySelector(".mrt-svg")?.getAttribute("viewBox"),
+    boxStyle: c.querySelector(".mrt")?.getAttribute("style") ?? "",
+    detail: c.querySelector(".mrt-pick-detail")?.textContent ?? null,
+  }),
 );
 check("率: 値の変わらない日を落とし、節ごとに点", rate.dates.join("/") === "10-01/10-05");
 check("率: 大きい値ほど上に描き、いちばん上の目盛りにだけ % を付ける", rate.tickYs.every((y, i) => i === 0 || y < rate.tickYs[i - 1]) && rate.tickTexts.filter((x) => x.endsWith("%")).length === 1 && rate.tickTexts[rate.tickTexts.length - 1].endsWith("%"));
 check("率: 枠の値は1桁と %", rate.frameValues.join("/") === "55.0%/35.0%");
 check("率: 横軸の目盛りは先頭と最新（節ごと）で、節の点に丸", rate.xLabels.join(" ") === "10/1 10/5" && rate.dots === 4);
+check("率: 既定は幅 340 で最大 480px、枠の下の1行は出さない", rate.viewBox === "0 0 340 200" && rate.boxStyle.includes("max-width: 480px") && rate.detail === null);
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} 件 NG`);
