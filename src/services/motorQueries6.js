@@ -11,6 +11,7 @@ import {
   includeKey,
   toMaintenanceResult,
 } from "./motorQueries.js";
+import { sameMeetWindow } from "../pure/sameMeetWindow.js";
 
 /**
  * 指定モーターのプロペラ交換・部品交換の履歴を取得する（BOA-221）
@@ -30,7 +31,8 @@ export function getMotorPartsHistory(
     return withCache(
       // v2: 期間を現行モーターの世代で切り詰める（BOA-329）
       // v3: 交換が記録されたレース番号（raceNos）を追加（BOA-513）
-      `motor-parts-history-v3-${venueCode}-${motorNumber}-${days}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
+      // v4: 前後の展示タイムの平均と日数を追加（plan.md §14）
+      `motor-parts-history-v4-${venueCode}-${motorNumber}-${days}${includeKey(beforeRaceId, includeTarget)}${beforeKey(beforeRaceId)}`,
       async () => {
         const { series: dateSeries } = await fetchMotorDailySeries(
           venueCode,
@@ -53,12 +55,14 @@ export function getMotorPartsHistory(
         dateSeries.forEach((d, i) => {
           if (!d.propellerChanged && !(d.parts && d.parts.length > 0)) return;
 
-          const before = avgOf(
-            dateSeries.slice(Math.max(0, i - INTERPRETATION_WINDOW_DAYS), i),
+          // 窓は同じ節（交換の日と続いた日）だけ。前の節の別の選手の展示を混ぜない（ファン評価 12/07）
+          const { before: beforeList, after: afterList } = sameMeetWindow(
+            dateSeries,
+            i,
+            INTERPRETATION_WINDOW_DAYS,
           );
-          const after = avgOf(
-            dateSeries.slice(i + 1, i + 1 + INTERPRETATION_WINDOW_DAYS),
-          );
+          const before = avgOf(beforeList);
+          const after = avgOf(afterList);
           let interpretation = null;
           if (before !== null && after !== null) {
             // 展示タイムは速いほど良い（小さいほど良い）ため、after<beforeは好転
@@ -75,6 +79,11 @@ export function getMotorPartsHistory(
             propellerChanged: d.propellerChanged,
             parts: d.parts,
             interpretation,
+            // 画面は判定語でなく、前後の展示タイムの平均と日数を出す（plan.md §14）
+            exhibitionBefore: before,
+            exhibitionAfter: after,
+            exhibitionBeforeDays: beforeList.filter((x) => x.exhibitionTime !== null).length,
+            exhibitionAfterDays: afterList.filter((x) => x.exhibitionTime !== null).length,
           });
         });
 
