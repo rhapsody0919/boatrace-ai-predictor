@@ -9,6 +9,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "../race/TermHintButton";
 import { placeRatesByBoat } from "../../utils/venuePlaceRates";
 import { useVenueDetailsData } from "./VenueCharacteristicsDetailsData";
 import {
@@ -44,9 +45,10 @@ export default function VenueCharacteristicsDetails({ venueCode }) {
         {t("venueCharacteristics.details.summary")}
       </summary>
       <div className="venue-details__body">
-        {/* 上の直近1年（進入コース別）と窓・数え方が違うことを先に書く（オーナー 2026-11-25） */}
+        {/* 上の直近1年（進入コース別）と一致しないことだけを値のそばに書き、窓と数え方の説明は「?」へ（plan.md §14、オーナー 2026-12-07 の H5 承認。2026-11-25 の先頭の注を置き換え） */}
         <p className="venue-details__lead">
-          {t("venueCharacteristics.details.windowNote")}
+          {t("venueCharacteristics.details.windowNoteShort")}
+          <TermHintButton termKey="venueDetailsWindow" />
         </p>
         <PlaceRatesSection t={t} outcomeData={outcomeData} rates={rates} />
 
