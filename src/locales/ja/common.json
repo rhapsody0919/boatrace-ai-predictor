@@ -1376,7 +1376,7 @@
         "hintOther": "枠なり以外を選んでいる。この手がかりは枠なりのときのものなので、そのまま当てはまらない（STEP2の札も外している）",
         "hintSrc": "使う平均ST",
         "hintSrcs": {
-          "course": "このコース",
+          "course": "このコース（枠なり）",
           "overall": "全体"
         },
         "hintPicCourse": "各選手が、今日のコースで枠なりだったときの直近30走の平均ST（期間はおよそ半年〜1年）。点線は、{{venue}}でそのコースを走った全選手の平均（級別を問わない）。点線より右＝その平均より早い。",
@@ -1384,7 +1384,7 @@
         "hintFilled": "{{boats}}号艇はこのコースの走が5走未満なので、「全体」（コースを問わない平均ST）で埋めている。",
         "hintRowHead": "平均ST（秒）",
         "hintVenue": "{{venue}}で",
-        "hintVenueAll": "{{venue}}の全選手（コース別）",
+        "hintVenueAll": "{{venue}}の全選手（コース別・全期間）",
         "hintExh": "今日の展示",
         "hintStTrend": "選手ページのSTの推移",
         "hintStTrendLink": "{{boat}}号艇の選手のSTの推移（選手ページ）",
@@ -1498,7 +1498,7 @@
         "entryHowTo": "進入の見方",
         "termsFold": "用語・割合の出し方",
         "hintTable": "数字で見る（平均STの表）",
-        "hintRefShort": "{{venue}}の全選手の平均",
+        "hintRefShort": "{{venue}}の全選手の平均（全期間）",
         "slitRefLegend": "点線＝{{name}}",
         "slitFaster": "早い →",
         "resultNotSplit": "STEP4の結果は、STEP3の攻める艇の順位では分けていない。",
@@ -1559,7 +1559,7 @@
         "hintTagWaku": "枠なりの場合",
         "hintSrcAria": "このコースと全体の違い",
         "hintSrcDef": {
-          "course": "このコース＝今日のコースに入ったときだけの平均（コースの差が入らないので比べやすい）",
+          "course": "このコース（枠なり）＝枠なりのレースで今日のコースに入ったときだけの平均（コースの差が入らないので比べやすい）",
           "overall": "全体＝コースを問わない平均（スタートの位置の違いがまざる）"
         },
         "hintDownTag": "むしろなりにくい",

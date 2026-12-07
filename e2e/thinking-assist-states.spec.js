@@ -685,7 +685,7 @@ test.describe("思考アシスト: レンズの要約と深掘り（PR4）", () 
       .click();
     await expect(
       page.getByRole("button", {
-        name: /平均ST（このコース・直近30走）に戻す/,
+        name: /平均ST（このコース・枠なり・直近30走）に戻す/,
       }),
     ).toBeVisible();
   });
@@ -1504,11 +1504,11 @@ test.describe("思考アシスト: 平均ST の期間と「このコース」（
       group.getByRole("button", { name: "このコース" }),
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
-      page.getByText("平均ST（このコース・直近30走） 左ほど早い"),
+      page.getByText("平均ST（このコース・枠なり・直近30走） 左ほど早い"),
     ).toBeVisible();
     await expect(
       page.getByRole("button", {
-        name: "平均ST（このコース・直近30走） 0.148、6艇で比べる",
+        name: "平均ST（このコース・枠なり・直近30走） 0.148、6艇で比べる",
       }),
     ).toBeVisible();
     await group.getByRole("button", { name: "直近30走" }).click();
@@ -1536,7 +1536,7 @@ test.describe("思考アシスト: 平均ST の期間と「このコース」（
     await expect(
       deep.getByText("平均ST（直近30走）", { exact: true }),
     ).toBeVisible();
-    await expect(deep.getByText("このコース .148（30走）")).toBeVisible();
+    await expect(deep.getByText("このコース（枠なり） .148（30走）")).toBeVisible();
   });
 
   test("808 6: v16 の保存が無いレースは、軸レンズに平均ST を出せない理由を書く", async ({
@@ -2178,7 +2178,7 @@ test.describe("思考アシスト: 展開レンズの図と結論（spec D-47、
     await lensTab(page, "展開").click();
     const board = page.getByRole("figure", { name: /展開/ });
     await expect(
-      board.getByText("平均ST（このコース・直近30走） 左ほど早い"),
+      board.getByText("平均ST（このコース・枠なり・直近30走） 左ほど早い"),
     ).toBeVisible();
     // 図の見出し（横軸）は平均ST。展示ST は入口のボタン（ファン評価 1周目 指摘3・4）から開く6艇比較だけ
     await expect(board.locator(".ta-board-title")).not.toContainText("展示ST");
@@ -2283,7 +2283,7 @@ test.describe("思考アシスト: 展開レンズ PR-1 のファン評価 1周�
     await open(page);
     await lensTab(page, "展開").click();
     const note = page.getByText(
-      "手がかりは平均ST（このコース）で見ている。図は直近30走",
+      "手がかりは平均ST（このコース・枠なり）で見ている。図は直近30走",
     );
     await expect(note).toHaveCount(0);
     await page
