@@ -79,6 +79,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/myParts.js` | /my 今日のボード（scene `my`）の部品の表（docs/design/my-dashboard/spec.md §2・§3）。 | togglePinItems, MY_SCENE, PIN_LIMIT, MY_PARTS, MY_DEFAULT_ITEMS ほか4件 |
 | `src/pure/nigashiStats.js` | 逃し率（オーナー 2026-11-25）: 2〜6コースに入った走のうち、1コースの艇に逃げで1着を取られた走の割合。 | buildNigashiBreakdown, nationalNigashiBaseline, nigashiByCourse |
 | `src/pure/oddsMath.js` | オッズの計算（BOA-430 で RaceOddsListTab.jsx から移した。計算は変えていない）。 | formatOdds, compositeOdds, latestSnapshotWith, popularityRanks, expandTickets ほか2件 |
+| `src/pure/outcomePreview.js` | AI予想タブの出目分布の参考表（「{n}号艇が1着の場合の出現パターン」）の分母。 | boatWinsOf, patternRate |
 | `src/pure/pageHead.js` | 生の HTML の head（JS の前の HTML にページごとの title・description・canonical・JSON-LD を全ての UA に… | pageHeadRoute, pageHeadApiRoute, getPastVenuePageMeta, getPastVenueBreadcrumbItems, breadcrumbListLd ほか4件 |
 | `src/pure/periodLinesLayout.js` | ミニ出走表の6艇の期ごとの線（V-29・V-34、オーナー 2026-12-01 案B）の並べ方と座標の計算。描くのは | periodLinesOf, periodLineScale, periodLineSegments, periodLineEnds, gradeChangedAt ほか2件 |
 | `src/pure/predictionAssistBets.js` | 思考アシスト（BOA-430）の艇の行・賭式・オッズ・更新の間隔の計算。純粋関数だけ。 | courseFilled, buildRacers, oddsByBetType, boxBets, roughState ほか12件 |
@@ -775,4 +776,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 733 ファイル / export 3912 件。
+対象 734 ファイル / export 3914 件。
