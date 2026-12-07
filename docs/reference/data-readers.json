@@ -10,14 +10,14 @@
     "tableReaders": 1030,
     "tableWriters": 210,
     "rpcCallers": 63,
-    "nameMentions": 303,
+    "nameMentions": 308,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 26,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 64
+    "uncoveredFiles": 66
   },
   "tables": {
     "accuracy_cache": {
@@ -18494,6 +18494,9 @@
         "scripts/analysis/boa845-axis-place/display.py:58",
         "scripts/analysis/boa845-axis-place/mark_rule.py:82",
         "scripts/analysis/boa845-axis-place/today_counts.py:42",
+        "scripts/analysis/gold-best-of-six/load_kb.py:19",
+        "scripts/analysis/gold-best-of-six/load_kb.py:23",
+        "scripts/analysis/gold-best-of-six/prep.py:151",
         "scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:6",
         "scripts/analysis/in-collapse-caution/round2/c2_rebuild.py:25",
         "scripts/analysis/in-collapse-caution/round3/c2_round3.py:29",
@@ -27313,6 +27316,8 @@
         "__a"
       ],
       "mentions": [
+        "scripts/analysis/gold-best-of-six/load_kb.py:18",
+        "scripts/analysis/gold-best-of-six/load_kb.py:22",
         "scripts/analysis/k-course-st-rest-days/load_kb.py:13",
         "scripts/analysis/k-course-st-rest-days/load_kb.py:17",
         "scripts/analysis/motor-trend-window/analyze.py:72",
@@ -31386,6 +31391,8 @@
     "scripts/analysis/boa845-axis-place/effect.py",
     "scripts/analysis/boa845-axis-place/mark_rule.py",
     "scripts/analysis/boa845-axis-place/today_counts.py",
+    "scripts/analysis/gold-best-of-six/load_kb.py",
+    "scripts/analysis/gold-best-of-six/prep.py",
     "scripts/analysis/in-collapse-caution/round2/c2_rebuild.py",
     "scripts/analysis/in-collapse-caution/round3/c2_round3.py",
     "scripts/analysis/in-collapse-caution/round4/sparse_cells.py",
