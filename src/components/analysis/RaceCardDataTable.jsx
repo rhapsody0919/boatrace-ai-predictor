@@ -156,7 +156,8 @@ const METRICS = [
     dir: "max",
   },
   {
-    key: "table.motorTop2Rate",
+    // 値は公式の出走表のモーター2連率（入れ替えから節の初日まで）。データ出走表の公式の行と同じ名前（部品化 T-29、オーナー 2026-12-07）
+    key: "dataTable.rowMotorOfficial",
     num: (r) => toNumber(r.motor_2rate),
     digits: 1,
     pct: true,
