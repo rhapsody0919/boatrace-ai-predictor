@@ -128,6 +128,69 @@ function valueText(t, s, p, digits, unit) {
   return `${p[s.key].toFixed(digits)}${unit}`;
 }
 
+const DEFAULTS = {
+  reversed: false, everyRow: false, digits: 1, tickDigits: 0, unit: "%", tickUnit: "%",
+  endUnit: "", left: 30, right: 70, fitWidth: false,
+};
+
+// 点・横の位置・縦軸・丸を打つ番号（描く前の計算）
+function layoutOf(o, W) {
+  const keys = o.series.map((s) => s.key);
+  const pts = o.everyRow ? o.data : meetPoints(o.data, keys);
+  const span = Math.max(1, o.data.length - 1);
+  const xs = pts.map((p) => ({ date: p.date, x: o.left + (o.data.indexOf(p) / span) * (W - o.left - o.right) }));
+  const axis = o.axis ?? rateAxis(pts.flatMap((p) => keys.map((k) => p[k])).filter(has));
+  const share = (v) => ((v - axis.lo) / (axis.hi - axis.lo)) * (BOTTOM - TOP);
+  const y = (v) => (o.reversed ? TOP + share(v) : BOTTOM - share(v));
+  // 日ごとの点は丸を打たない（間引いた丸が値と関係の無い日の印に見える。ファン評価 12/7）。最新の点・押した点だけ
+  const dots = o.everyRow ? new Set() : dotIndexes(xs.map((e) => e.x), 12);
+  return { pts, xs, axis, y, dots };
+}
+
+// 右端は最新の値。押している間は薄くし、押した節の値は下の枠で読む（ファン評価 12/01: 2組の数字が並ぶ）
+function EndLabels({ o, pts, xs, y, W, picked }) {
+  const last = pts[pts.length - 1];
+  const ends = endLabelLayout(
+    o.series.filter((s) => has(last[s.key])).map((s) => ({ s, y: y(last[s.key]), px: xs[xs.length - 1].x })),
+    { gap: 14, top: TOP, bottom: BOTTOM },
+  );
+  const R = o.right;
+  return ends.map((e) => (
+    <g key={e.s.key} className="tl-end" opacity={picked ? 0.35 : 1}>
+      <line x1={e.px + 4} y1={e.y} x2={W - R + 8} y2={e.yy} className="tl-leader" />
+      <text x={W - R + 11} y={e.yy + 4} style={{ fontSize: 11, fontWeight: 700, fill: e.s.color }}>
+        {e.s.name}
+      </text>
+      <text x={W - R + 45} y={e.yy + 4} className="tl-end-value mrt-end-value" style={{ fontWeight: 700 }}>
+        {last[e.s.key].toFixed(o.digits)}
+        {o.endUnit}
+      </text>
+    </g>
+  ));
+}
+
+// 図の下の決まった枠（押した点か、押す前は最新の点の値）
+function PickFrame({ o, p }) {
+  const { t } = useTranslation();
+  const date = md(p.date);
+  const detail = o.frameDetail?.(p, md);
+  return (
+    <div className="tl-pick" aria-live="polite">
+      <p className="tl-pick-hint">{t("trendLegend.pickHint")}</p>
+      <p className="tl-pick-label mrt-pick-label">{o.frameLabel ? o.frameLabel(date, p, md) : t("analysis.motor.rateFrameLabel", { date })}</p>
+      <ul className="tl-pick-values" style={{ gridTemplateColumns: "1fr" }}>
+        {o.series.map((s) => (
+          <li key={s.key}>
+            <span style={{ display: "inline-block", width: 14, height: 3, borderRadius: 2, background: s.color }} />
+            {s.longName ?? s.name} <b>{valueText(t, s, p, o.digits, o.unit)}</b>
+          </li>
+        ))}
+      </ul>
+      {detail && <p className="tl-pick-hint mrt-pick-detail">{detail}</p>}
+    </div>
+  );
+}
+
 /**
  * @param {{data: Array<object>, series: Array<{key: string, name: string, longName?: string, runsKey?: string, color: string}>, ariaLabel: string}} props
  *   name は右端の札、longName は図の下の枠の名（出どころつき）。runsKey は走数の列
@@ -143,31 +206,13 @@ function valueText(t, s, p, digits, unit) {
  * @param {number} [props.left] 左の余白（目盛りの文の幅。既定30）・[props.right] 右の余白（右端の札。既定70）
  * @param {boolean} [props.fitWidth] 箱の幅いっぱいに描く（既定は幅 340 を最大 480px に伸ばす）
  */
-export default function MotorRateTrendChart({
-  data, series, ariaLabel, axis: givenAxis, reversed = false, everyRow = false,
-  digits = 1, tickDigits = 0, unit = "%", tickUnit = "%", frameLabel, frameDetail,
-  endUnit = "", left: L = 30, right: R = 70, fitWidth = false,
-}) {
-  const { t } = useTranslation();
+export default function MotorRateTrendChart(props) {
+  const o = { ...DEFAULTS, ...props };
   const [boxRef, boxWidth] = useBoxWidth();
-  const W = fitWidth && boxWidth ? Math.max(NARROW, Math.round(boxWidth)) : NARROW;
-  const keys = series.map((s) => s.key);
-  const pts = everyRow ? data : meetPoints(data, keys);
+  const W = o.fitWidth && boxWidth ? Math.max(NARROW, Math.round(boxWidth)) : NARROW;
+  const { pts, xs, axis, y, dots } = layoutOf(o, W);
   const { pick, setPick, onKeyDown } = useMeetPick(pts.length);
   const at = pick ?? pts.length - 1;
-  const span = Math.max(1, data.length - 1);
-  const xs = pts.map((p) => ({ date: p.date, x: L + (data.indexOf(p) / span) * (W - L - R) }));
-  const axis = givenAxis ?? rateAxis(pts.flatMap((p) => keys.map((k) => p[k])).filter(has));
-  const share = (v) => ((v - axis.lo) / (axis.hi - axis.lo)) * (BOTTOM - TOP);
-  const y = (v) => (reversed ? TOP + share(v) : BOTTOM - share(v));
-  // 日ごとの点は丸を打たない（間引いた丸が値と関係の無い日の印に見える。ファン評価 12/7）。最新の点・押した点だけ
-  const dots = everyRow ? new Set() : dotIndexes(xs.map((e) => e.x), 12);
-  const ends = endLabelLayout(
-    series
-      .filter((s) => has(pts[pts.length - 1][s.key]))
-      .map((s) => ({ s, y: y(pts[pts.length - 1][s.key]), px: xs[xs.length - 1].x })),
-    { gap: 14, top: TOP, bottom: BOTTOM },
-  );
   const onClick = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     const px = ((e.clientX - r.left) * W) / r.width;
@@ -175,45 +220,21 @@ export default function MotorRateTrendChart({
     setPick(k === pick ? null : k);
   };
   return (
-    <div className="mrt" ref={boxRef} style={fitWidth ? undefined : { maxWidth: 480 }}>
-      <div className="tl-frame" tabIndex={0} role="group" aria-label={ariaLabel} onClick={onClick} onKeyDown={onKeyDown}>
+    <div className="mrt" ref={boxRef} style={o.fitWidth ? undefined : { maxWidth: 480 }}>
+      <div className="tl-frame" tabIndex={0} role="group" aria-label={o.ariaLabel} onClick={onClick} onKeyDown={onKeyDown}>
         <svg className="mrt-svg" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }}>
-          <Axis axis={axis} y={y} xs={xs} top={reversed ? axis.lo : axis.hi} tickUnit={tickUnit} tickDigits={tickDigits} everyRow={everyRow} g={{ W, L, R }} />
+          <Axis axis={axis} y={y} xs={xs} top={o.reversed ? axis.lo : axis.hi} tickUnit={o.tickUnit} tickDigits={o.tickDigits} everyRow={o.everyRow} g={{ W, L: o.left, R: o.right }} />
           {pts.map((p, k) => (
             <g key={p.date} className="mrt-pt" data-date={p.date} data-x={xs[k].x} />
           ))}
-          {series.map((s) => (
+          {o.series.map((s) => (
             <Line key={s.key} s={s} pts={pts} xs={xs} y={y} dots={dots} at={at} />
           ))}
           {pick != null && <line x1={xs[at].x} x2={xs[at].x} y1={TOP} y2={BOTTOM} className="tl-pick-line" />}
-          {ends.map((e) => (
-            // 右端は最新の値。押している間は薄くし、押した節の値は下の枠で読む（ファン評価 12/01: 2組の数字が並ぶ）
-            <g key={e.s.key} className="tl-end" opacity={pick != null ? 0.35 : 1}>
-              <line x1={e.px + 4} y1={e.y} x2={W - R + 8} y2={e.yy} className="tl-leader" />
-              <text x={W - R + 11} y={e.yy + 4} style={{ fontSize: 11, fontWeight: 700, fill: e.s.color }}>
-                {e.s.name}
-              </text>
-              <text x={W - R + 45} y={e.yy + 4} className="tl-end-value mrt-end-value" style={{ fontWeight: 700 }}>
-                {pts[pts.length - 1][e.s.key].toFixed(digits)}
-                {endUnit}
-              </text>
-            </g>
-          ))}
+          <EndLabels o={o} pts={pts} xs={xs} y={y} W={W} picked={pick != null} />
         </svg>
       </div>
-      <div className="tl-pick" aria-live="polite">
-        <p className="tl-pick-hint">{t("trendLegend.pickHint")}</p>
-        <p className="tl-pick-label mrt-pick-label">{frameLabel ? frameLabel(md(pts[at].date), pts[at], md) : t("analysis.motor.rateFrameLabel", { date: md(pts[at].date) })}</p>
-        <ul className="tl-pick-values" style={{ gridTemplateColumns: "1fr" }}>
-          {series.map((s) => (
-            <li key={s.key}>
-              <span style={{ display: "inline-block", width: 14, height: 3, borderRadius: 2, background: s.color }} />
-              {s.longName ?? s.name} <b>{valueText(t, s, pts[at], digits, unit)}</b>
-            </li>
-          ))}
-        </ul>
-        {frameDetail?.(pts[at], md) && <p className="tl-pick-hint mrt-pick-detail">{frameDetail(pts[at], md)}</p>}
-      </div>
+      <PickFrame o={o} p={pts[at]} />
     </div>
   );
 }
