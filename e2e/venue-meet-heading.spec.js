@@ -50,7 +50,8 @@ async function open(
 const raceButtons = (heading) =>
   heading.getByRole("navigation").getByRole("button");
 
-for (const width of [375, 768, 1440]) {
+// 1440px 以上は左の面（この日の12R）があるので見出しのボタンを出さない（下の試験）。1280px は帯として出す（#4367）
+for (const width of [375, 768, 1280]) {
   test.describe(`${width}px`, () => {
     test.use({ viewport: { width, height: 800 } });
 
@@ -87,6 +88,25 @@ for (const width of [375, 768, 1440]) {
     });
   });
 }
+
+test.describe("1440px: 左の面がある間", () => {
+  test.use({ viewport: { width: 1440, height: 800 } });
+
+  test("節の行・日付と日目は出し、1R〜12R のボタンは出さない（左の面の12R と同じ行が2回並ぶため。オーナー承認 2026-12-07）", async ({
+    page,
+  }) => {
+    const heading = await open(page);
+    await expect(page.getByTestId("venue-pc-rail")).toBeVisible();
+    await expect(heading.locator(".venue-meet-heading__meet")).toHaveText(
+      `G3${LONG_TITLE.normalize("NFKC")}`,
+    );
+    await expect(heading).toContainText("9月28日 / 6日目");
+    await expect(heading.getByRole("navigation")).toBeHidden();
+    await expect(
+      page.getByTestId("venue-pc-rail").locator(".vpc-rail__row"),
+    ).toHaveCount(12);
+  });
+});
 
 test.describe("押して移る・過去日付・一般戦", () => {
   test.use({ viewport: { width: 375, height: 800 } });
