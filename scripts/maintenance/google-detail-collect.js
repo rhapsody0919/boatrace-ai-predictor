@@ -405,9 +405,13 @@ async function main(argv) {
     );
   console.log(`google-detail-collect: ${outDir} に ${files.length} ファイル`);
   writeVisitLedger(cfg, visit, outDir, now);
-  // URL 検査と AdSense は互いに独立の段なので、片方が落ちても他方を回し、落ちた物をまとめて投げる
+  await writeLaterStages(c.sc, cfg, outDir, today, now);
+}
+
+/** URL 検査と AdSense は互いに独立の段なので、片方が落ちても他方を回し、落ちた物をまとめて投げる */
+async function writeLaterStages(sc, cfg, outDir, today, now) {
   const errors = [];
-  if (cfg.inspection !== false) await writeInspection(c.sc, cfg, outDir, today, now).catch((e) => errors.push(e.message));
+  if (cfg.inspection !== false) await writeInspection(sc, cfg, outDir, today, now).catch((e) => errors.push(e.message));
   if (cfg.adsense) await writeAdsenseDaily(cfg.adsense, outDir, now).then((m) => console.log(`google-detail-collect: ${m}`), (e) => errors.push(e.message));
   if (errors.length) throw new Error(errors.join(" / "));
 }
