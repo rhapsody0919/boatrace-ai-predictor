@@ -3527,14 +3527,18 @@
     "racerForm": {
       "title": "📈 Racer Form",
       "description": "Select a race being held today to compare each racer's current national win rate with their rate about 90 days ago and see whether their form is rising or falling.",
+      "currentWinRateHeader": "Current national win rate",
+      "past90Header": "~90 days ago",
+      "deltaHeader": "Change",
       "legendNational": "National win rate",
       "legendLocal": "Local win rate",
       "yAxis": "Win rate",
-      "note": "💡 Tap a racer's name to see their national/local win rate trend by meet. \"~90 days ago\" appears only when data exists for that period. Racers with no data may be rookies or recent transfers.",
+      "note": "💡 Click a table row to see that racer's national/local win rate trend by meet. \"~90 days ago\" appears only when data exists for that period. Racers with no data may be rookies or recent transfers.",
       "barsTitle": "Change in national win rate (~90 days ago → now)",
       "axisLabel": "← Down | Up →",
       "currentShort": "Now",
-      "pastShort": "~90 days ago {{rate}}"
+      "pastShort": "~90 days ago {{rate}}",
+      "noteBars": "💡 Tap a racer's name to see their national/local win rate trend by meet. \"~90 days ago\" appears only when data exists for that period. Racers with no data may be rookies or recent transfers."
     },
     "formRanking": {
       "title": "↕️ Win Rate Change of Today's Racers",

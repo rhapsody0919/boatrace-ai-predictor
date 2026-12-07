@@ -264,7 +264,7 @@ function RacerFormChart({
         trendData={trendData}
       />
 
-      <p className="table-note">{t("analysis.racerForm.note")}</p>
+      <p className="table-note">{t("analysis.racerForm.noteBars")}</p>
     </div>
   );
 }
