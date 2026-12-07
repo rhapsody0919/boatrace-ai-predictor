@@ -19,7 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkRoUrl, runReadOnlyQuery } from "../../lib/roQuery.js";
-import { seededRandom } from "../rookie-stats/count-rookie-stats.mjs";
+import { kmMedian, seededRandom } from "../rookie-stats/count-rookie-stats.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const OUTPUT_PATH = "data/analysis/rookie-branch-first-win/result.json";
@@ -184,6 +184,27 @@ export function compactJson(value, indent = "") {
   return Array.isArray(value) ? `[\n${items.join(",\n")}\n${indent}]` : `{\n${items.join(",\n")}\n${indent}}`;
 }
 
+/**
+ * 支部ごとの初1着までの走数（オーナーの案 2026-12-07）。平均・中央値・最小・最大は挙げた人だけ。
+ * まだの人を抜くと遅い人が抜けて短く出るので、まだの人数と、まだの人を打ち切りとして含めた KM 中央値を並べる（比べるのは km_median）
+ */
+export function runsToWin(racers, retiredBefore = RETIRED_BEFORE) {
+  const row = (rs) => {
+    const won = rs.filter((r) => r.firstWin != null).map((r) => r.firstWin).sort((a, b) => a - b);
+    const not = rs.filter((r) => r.firstWin == null);
+    const n = won.length;
+    return {
+      n: rs.length, won: n, not_yet: not.length, not_yet_retired: not.filter((r) => r.lastRun < retiredBefore).length,
+      mean: n ? Math.round((won.reduce((a, b) => a + b, 0) / n) * 10) / 10 : null,
+      median: n ? (n % 2 ? won[(n - 1) / 2] : (won[n / 2 - 1] + won[n / 2]) / 2) : null,
+      min: n ? won[0] : null, max: n ? won[n - 1] : null, km_median: kmMedian(rs),
+    };
+  };
+  const by = new Map();
+  for (const r of racers) by.set(r.branch, [...(by.get(r.branch) ?? []), r]);
+  return { national: row(racers), branches: [...by].map(([branch, rs]) => ({ branch, ...row(rs) })).sort((a, b) => b.n - a.n || a.branch.localeCompare(b.branch, "ja")) };
+}
+
 async function main() {
   const pg = (await import("pg")).default;
   const client = new pg.Client({
@@ -234,6 +255,7 @@ async function main() {
       cohort_check: checkCohort(racers),
       branch_fallback: racers.filter((r) => r.fallback).length,
       lines: RUN_LINES.map((line) => summarize(racers, line)),
+      runs_to_win: runsToWin(racers),
     };
     const out = path.join(ROOT, OUTPUT_PATH);
     fs.mkdirSync(path.dirname(out), { recursive: true });
