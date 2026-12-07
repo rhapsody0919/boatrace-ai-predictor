@@ -264,6 +264,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/ga4MeasurementBreaks.js` | GA4 の計測方法が変わった日（この日の前後で PV を比較してはいけない日）の一覧と、 | ga4PvBreaksWithin, formatGa4PvBreakNotice, GA4_PV_BREAKS |
 | `scripts/lib/ghaSkipGate.js` | GitHub Actions 側の取得を止める判定（フェイルセーフ付きSKIP。自動フェイルオーバー）。 | evaluateJobHealth, decideFromRows, createRestJobStateClient, shouldSkipOnGha, isGhaFetchStopped ほか4件 |
 | `scripts/lib/googleServiceAuth.js` | Googleサービスアカウント認証の共通ヘルパー（BOA-139） | getGoogleAuthClient |
+| `scripts/lib/growth/adsenseDaily.js` | AdSense Management API v2 の日別の売上と表示（サイト全体と広告ユニット別）を取り、adsense_daily.json の中身にする。 | adsenseRange, reportParams, toRows, resolveAccount, collectAdsense ほか4件 |
 | `scripts/lib/growth/cohortRetention.js` | 新規コホートの再訪（D1・D7）の取得と集計の部品。google-detail-collect.js が毎朝使う（OD-01 の価値の指標、2026-12-02… | cohortDates, cohortRequest, toCohortDays, weekStart, weeklyRetention |
 | `scripts/lib/growth/ga4Daily.js` | GA4 の日別の PV（screenPageViews＝page_view の数）と google の自然検索の着地 sessions を取る要求と、週の行を組… | ga4DailyQueries, pageTypeOf, weekWindows, change, pvWeekLines ほか2件 |
 | `scripts/lib/growth/ga4DailyStore.js` | GA4 の日別（チャネル別の PV・sessions・ユーザー、ページの型ごとの PV、google の自然検索の着地）を growth_ga4_daily の… | storeQueries, toRows, otherRows, planDay, fetchRange ほか8件 |
@@ -776,4 +777,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 734 ファイル / export 3914 件。
+対象 735 ファイル / export 3923 件。
