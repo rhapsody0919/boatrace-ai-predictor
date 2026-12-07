@@ -14,7 +14,7 @@
  * G2 には準優勝戦が無い（予選の後は最終日の特別選抜戦と優勝戦）。2025 福岡では女子の表の1〜6位が
  * 優勝戦に乗った。公式の文の規則は未確認なので、画面は「優勝戦の目安」を当社の推定と断って出す。
  */
-import { prelimEndRaceIdOf, seriesComponentsOf } from "./seriesPoints.js";
+import { prelimEndRaceIdOf, seriesComponentsOf, SEMIFINAL_DEFAULT_SLOTS } from "./seriesPoints.js";
 
 /** 準優勝戦の無い G2 の、優勝戦の目安の人数（2025 福岡の実績からの推定） */
 export const JOINT_FINAL_SLOTS = 6;
@@ -78,4 +78,36 @@ export function jointMeetSeriesOf(conditions, racersByRace) {
     );
     return { ...s, conditions: own, prelimEndRaceId: prelimEndRaceIdOf(own) };
   });
+}
+
+/**
+ * レース詳細の今節タブの board を、表示中の6艇が属する開催（seriesBoards の組）に差し替える（G3 の残2）。
+ * 節のページ（MeetPage.jsx の seriesViewsOf）・選手ページ（racerMeetStanding.js の viewOf）と同じ差し替え。
+ * 6艇全員が同じ組に居るときだけ差し替え、両方の選手が乗るレースは節全体のまま（男女Ｗ優勝戦の currentSeries と同じ考え）。
+ * 準優の枠数が決まらない組は節のページと同じく既定の18枠。
+ * @param {object|null} board getMeetScoreboard の戻り値
+ * @param {Array<number|string|null>} racerIds 表示中のレースの選手
+ * @returns {{board: object|null, jointGoal: "semifinal"|"final"|null}} 併催でない・混ざるなら jointGoal は null
+ */
+export function jointViewForRace(board, racerIds) {
+  const ids = (racerIds ?? []).filter((id) => id !== null && id !== undefined).map(String);
+  const own =
+    ids.length > 0
+      ? board?.seriesBoards?.find((s) => {
+          const set = new Set(s.racerIds.map(String));
+          return ids.every((id) => set.has(id));
+        })
+      : null;
+  if (!own) return { board, jointGoal: null };
+  const set = new Set(own.racerIds.map(String));
+  return {
+    jointGoal: own.goal,
+    board: {
+      ...board,
+      seriesRacerIds: own.racerIds,
+      semifinalSlots: own.slots ?? SEMIFINAL_DEFAULT_SLOTS,
+      prelimEndRaceId: own.prelimEndRaceId,
+      notYetStartedRacerIds: (board.notYetStartedRacerIds ?? []).filter((id) => set.has(String(id))),
+    },
+  };
 }
