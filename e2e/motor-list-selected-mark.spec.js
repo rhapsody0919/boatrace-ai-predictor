@@ -35,3 +35,16 @@ for (const theme of ["light", "dark"]) {
     expect(other).not.toMatch(/0px 0px 0px \d{3,}px inset/);
   });
 }
+
+test("金（優出数・優勝数の1位）のセルがある行を選んでも、金の枠は残り行の上下の線が足される", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/race/2026-09-29-16-12?tab=motor&boat=1");
+  const selected = page.locator(".mcc-list-table .motor-ranking-row.ind-selected-row");
+  await expect(selected).toHaveCount(1, { timeout: 90000 });
+  const gold = selected.locator("td.motor-stat-rank1");
+  await expect(gold.first()).toBeVisible();
+  const shadow = await gold.first().evaluate((td) => getComputedStyle(td).boxShadow);
+  expect(shadow).toMatch(/0px 0px 0px 1px inset/);
+  expect(shadow).toMatch(/0px 2px 0px 0px inset/);
+});
