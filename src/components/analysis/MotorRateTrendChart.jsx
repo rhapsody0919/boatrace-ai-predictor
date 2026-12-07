@@ -3,6 +3,7 @@
  * 推移の図の共通の形: 1枚の図・共通の縦軸に線を重ね、右端に名前と値、押す（←→ Home End Esc）と縦の点線と
  * 図の下の決まった枠に値を出す。押す前は最新の点を出す。点は節ごとに1つ（src/pure/motorRateTrendView.js）。
  * 横の位置は推移の行の番号（年をまたぐ MM-DD を日付として並べない）
+ * 秒の値（展示タイム）にも使う: 縦軸を渡し、上ほど速い向き（reversed）、点は行ごと（everyRow）、桁と単位を選ぶ（R-141・T-13、オーナー 12/7）
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -41,15 +42,16 @@ function useMeetPick(n) {
   return { pick: p, setPick, onKeyDown };
 }
 
-function Axis({ axis, y, xs }) {
+function Axis({ axis, y, xs, top, tickUnit, tickDigits }) {
   const labels = [...new Set([0, Math.floor((xs.length - 1) / 2), xs.length - 1])];
   return (
     <>
       {axis.ticks.map((v) => (
         <g key={v}>
           <line x1={L} x2={W - R + 4} y1={y(v)} y2={y(v)} className="tl-leader" />
-          <text x={L - 4} y={y(v) + 4} textAnchor="end" className="tl-tick">
-            {v === axis.hi ? `${v}%` : v}
+          <text x={L - 4} y={y(v) + 4} textAnchor="end" className="tl-tick mrt-y" data-tick={v.toFixed(tickDigits)}>
+            {v.toFixed(tickDigits)}
+            {v === top ? tickUnit : ""}
           </text>
         </g>
       ))}
@@ -103,27 +105,37 @@ function Line({ s, pts, xs, y, dots, at }) {
 }
 
 // 枠の1行の値。runsKey のある系列（1着率）は走数を添える（走数の少ない間の振れを読めるように）
-function valueText(t, s, p) {
+function valueText(t, s, p, digits, unit) {
   if (!has(p[s.key])) return "—";
-  if (s.runsKey) return t("analysis.motor.rate1WithRuns", { rate: p[s.key].toFixed(1), n: p[s.runsKey] });
-  return `${p[s.key].toFixed(1)}%`;
+  if (s.runsKey) return t("analysis.motor.rate1WithRuns", { rate: p[s.key].toFixed(digits), n: p[s.runsKey] });
+  return `${p[s.key].toFixed(digits)}${unit}`;
 }
 
 /**
  * @param {{data: Array<object>, series: Array<{key: string, name: string, longName?: string, runsKey?: string, color: string}>, ariaLabel: string}} props
  *   name は右端の札、longName は図の下の枠の名（出どころつき）。runsKey は走数の列
  *   data は推移の行（古い順、date は MM-DD）
+ * @param {{lo: number, hi: number, ticks: number[]}} [props.axis] 縦軸（既定は率の rateAxis）
+ * @param {boolean} [props.reversed] 小さい値ほど上（展示タイム）
+ * @param {boolean} [props.everyRow] 行ごとに点（既定は値の変わった行だけ＝節ごと）
+ * @param {number} [props.digits] 値の小数の桁（既定1）。目盛りは tickDigits（既定0）
+ * @param {string} [props.unit] 値の単位（既定 %）。tickUnit（既定 %）は図のいちばん上の目盛りにだけ付ける
+ * @param {(date: string) => string} [props.frameLabel] 図の下の枠の見出し（date は M/D。既定は率の「節の初日の値」）
  */
-export default function MotorRateTrendChart({ data, series, ariaLabel }) {
+export default function MotorRateTrendChart({
+  data, series, ariaLabel, axis: givenAxis, reversed = false, everyRow = false,
+  digits = 1, tickDigits = 0, unit = "%", tickUnit = "%", frameLabel,
+}) {
   const { t } = useTranslation();
   const keys = series.map((s) => s.key);
-  const pts = meetPoints(data, keys);
+  const pts = everyRow ? data : meetPoints(data, keys);
   const { pick, setPick, onKeyDown } = useMeetPick(pts.length);
   const at = pick ?? pts.length - 1;
   const span = Math.max(1, data.length - 1);
   const xs = pts.map((p) => ({ date: p.date, x: L + (data.indexOf(p) / span) * (W - L - R) }));
-  const axis = rateAxis(pts.flatMap((p) => keys.map((k) => p[k])).filter(has));
-  const y = (v) => BOTTOM - ((v - axis.lo) / (axis.hi - axis.lo)) * (BOTTOM - TOP);
+  const axis = givenAxis ?? rateAxis(pts.flatMap((p) => keys.map((k) => p[k])).filter(has));
+  const share = (v) => ((v - axis.lo) / (axis.hi - axis.lo)) * (BOTTOM - TOP);
+  const y = (v) => (reversed ? TOP + share(v) : BOTTOM - share(v));
   const dots = dotIndexes(xs.map((e) => e.x), 12);
   const ends = endLabelLayout(
     series
@@ -141,7 +153,7 @@ export default function MotorRateTrendChart({ data, series, ariaLabel }) {
     <div className="mrt" style={{ maxWidth: 480 }}>
       <div className="tl-frame" tabIndex={0} role="group" aria-label={ariaLabel} onClick={onClick} onKeyDown={onKeyDown}>
         <svg className="mrt-svg" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }}>
-          <Axis axis={axis} y={y} xs={xs} />
+          <Axis axis={axis} y={y} xs={xs} top={reversed ? axis.lo : axis.hi} tickUnit={tickUnit} tickDigits={tickDigits} />
           {pts.map((p, k) => (
             <g key={p.date} className="mrt-pt" data-date={p.date} data-x={xs[k].x} />
           ))}
@@ -157,7 +169,7 @@ export default function MotorRateTrendChart({ data, series, ariaLabel }) {
                 {e.s.name}
               </text>
               <text x={W - R + 45} y={e.yy + 4} className="tl-end-value mrt-end-value" style={{ fontWeight: 700 }}>
-                {pts[pts.length - 1][e.s.key].toFixed(1)}
+                {pts[pts.length - 1][e.s.key].toFixed(digits)}
               </text>
             </g>
           ))}
@@ -165,12 +177,12 @@ export default function MotorRateTrendChart({ data, series, ariaLabel }) {
       </div>
       <div className="tl-pick" aria-live="polite">
         <p className="tl-pick-hint">{t("trendLegend.pickHint")}</p>
-        <p className="tl-pick-label mrt-pick-label">{t("analysis.motor.rateFrameLabel", { date: md(pts[at].date) })}</p>
+        <p className="tl-pick-label mrt-pick-label">{frameLabel ? frameLabel(md(pts[at].date)) : t("analysis.motor.rateFrameLabel", { date: md(pts[at].date) })}</p>
         <ul className="tl-pick-values" style={{ gridTemplateColumns: "1fr" }}>
           {series.map((s) => (
             <li key={s.key}>
               <span style={{ display: "inline-block", width: 14, height: 3, borderRadius: 2, background: s.color }} />
-              {s.longName ?? s.name} <b>{valueText(t, s, pts[at])}</b>
+              {s.longName ?? s.name} <b>{valueText(t, s, pts[at], digits, unit)}</b>
             </li>
           ))}
         </ul>
