@@ -1,7 +1,7 @@
 # 5号艇・6号艇アラートと、女子戦・新人を応援する一覧 spec
 
 種別: UI＋データ・予想の朝の生成（新しいモデルの本番化を含む）
-決定: オーナー 2026-12-07「5・6号艇の3着内・女子戦・新人戦に特化し、サイトの AI 予想と SNS で認知を取る」「新人を応援したくなるサイト」「上位5%で良い」「この順で直す」。モック4版を承認（[mock/APPROVED.md](mock/APPROVED.md)）
+決定: オーナー 2026-12-07「5・6号艇の3着内・女子戦・新人戦に特化し、サイトの AI 予想と SNS で認知を取る」「新人を応援したくなるサイト」「上位5%で良い」「この順で直す」。モック4版を承認（[mock/approved.md](mock/APPROVED.md)）
 材料（非公開）: `~/.config/ryujin/private/decisions/niche-56-joshi-rookie-2026-12-07.md`、`~/.config/ryujin/private/ai-prediction/2026-12-07/`（value-proposal-draft.md に審査3本の記録）
 
 ## 位置づけ
