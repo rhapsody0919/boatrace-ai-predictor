@@ -47,12 +47,23 @@ export function officialRateGapsOf(candidates) {
   return out;
 }
 
-// 展示タイムの推移グラフの元データ（展示の無い日は描かない）
+// 展示タイムの推移グラフの元データ（展示の無い日は描かない）。meet は節の番号（暦の日が続いた日。展示の無い日も走った日として
+// 続きを数えてから落とす。年をまたいでも続けば同じ節）。節ごとの平均の点にまとめる（src/pure/exhibitionMeetPoints.js）用
+const DAY_MS = 24 * 60 * 60 * 1000;
+const dayGap = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY_MS);
+
 export function exhibitionChartDataOf(trendData) {
-  return (trendData?.trend ?? [])
-    .filter((row) => row.exhibition_time !== null)
-    .map((row) => ({
+  const trend = trendData?.trend ?? [];
+  let meet = 0;
+  return trend
+    .map((row, i) => {
+      if (i > 0 && dayGap(trend[i - 1].date, row.date) !== 1) meet += 1;
+      return { row, meet };
+    })
+    .filter(({ row }) => row.exhibition_time !== null)
+    .map(({ row, meet: m }) => ({
       date: row.date.slice(5),
+      meet: m,
       exhibition_time: row.exhibition_time,
     }));
 }
