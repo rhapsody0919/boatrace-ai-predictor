@@ -2,7 +2,6 @@
  * 思考アシストのページの本体で組む値（hooks なし）。データ・状態から、ヘッダー・買い目・オッズ・シート・案内の段の値を出す。
  * src/pages/ThinkingAssistPage.jsx から本文を変えずに移した（振る舞いは変えない）。utils と文言を読むので src/pure ではなくここに置く
  */
-import { isInCautionEnabled } from "../../../config/featureFlags";
 import { ASSIST_COPY } from "../../../data/thinkingAssistCopy";
 import {
   ASSIST_BET_TYPES,
@@ -159,12 +158,11 @@ export function assistRoughOf(c) {
   const { placeAuto, placeAxis } = placeAxisOf(state, data.absentBoats);
   const placeF = winFollowers(vaScenario, placeAxis);
   const venueAll = anyCell(data.scenario.va.data);
-  // BOA-822（機能フラグの側）: 1着のバーはイン崩れ注意度の裏返し。案内（guideSteps）・カード・シートで同じ値を使う
-  const inCautionMode = isInCautionEnabled();
-  const inCaution = inCautionMode ? (race?.inCaution ?? null) : null;
-  const rough = inCautionMode
-    ? roughWithInCaution(roughCard(scope, national), inCaution)
-    : roughCard(scope, national);
+  // BOA-822: 1着のバーはイン崩れ注意度の裏返し。案内（guideSteps）・カード・シートで同じ値を使う。
+  // RoughCard の inCautionMode=false の側は公開前の物で、既存の検査が描いて見ているので残す（消すのは H5）
+  const inCautionMode = true;
+  const inCaution = race?.inCaution ?? null;
+  const rough = roughWithInCaution(roughCard(scope, national), inCaution);
   const lineup = classLineup(today?.classes, 1);
   const similar = v16Off ? null : similarSummary(data.similar.data?.similar);
   const similarFailed = !v16Off && data.similar.status === "error";

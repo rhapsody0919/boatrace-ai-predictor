@@ -52,7 +52,6 @@ import {
 import { AI_COPY_SCOPE, buildResearchSection, entryLines, factsLines, inCautionLines, meetLines } from "./useAiCopyResearchRows";
 import { useAiCopyScope } from "./useAiCopyPrefs";
 import { getAiCopyPromptText } from "../utils/aiCopyPrompts";
-import { isInCautionEnabled } from "../config/featureFlags";
 import { aiCopyPageUrl, buildAiCopyText } from "../utils/aiCopyText";
 import { isRaceCancelled } from "../utils/raceCancellation";
 import { splitRacerName } from "../utils/racerName";
@@ -212,9 +211,9 @@ function fetchResearch({ raceId, venueCode, players }) {
   ]).then(([facts, scoped, board]) => ({ facts, scoped, board }));
 }
 
-// 「## 龍神レーダーの集計の値」。イン崩れ注意度は、画面のカードと同じく機能フラグの側で、1号艇が欠場でないときだけ。
+// 「## 龍神レーダーの集計の値」。イン崩れ注意度は、画面のカードと同じく1号艇が欠場でないときだけ。
 // hasValues は値の入った節が1つでもあるか（質問文の書き出しに「龍神レーダーの集計」を入れるかの根拠。取れなかっただけなら false）
-function buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled }) {
+function buildResearch({ t, raceId, players, prediction, analysis, research }) {
   const { facts, scoped, board } = research;
   const boat1Absent = (analysis.motorMaintenance ?? []).some(
     (r) => r.boat_number === 1 && r.is_absent === true,
@@ -230,10 +229,7 @@ function buildResearch({ t, raceId, players, prediction, analysis, research, inC
     {
       name: t("inCaution.title"),
       failed: false,
-      lines:
-        inCautionEnabled && !boat1Absent
-          ? inCautionLines(t, prediction?.inCaution ?? null)
-          : null,
+      lines: boat1Absent ? null : inCautionLines(t, prediction?.inCaution ?? null),
     },
     part(t("aiCopy.researchFactsHeading"), facts, (d) =>
       factsLines(t, d, d?.status === "exhibition_ready"),
@@ -302,10 +298,9 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   ) => {
     if (players.length === 0) return "";
     const lang = i18n.resolvedLanguage;
-    const inCautionEnabled = isInCautionEnabled();
     const researchSection =
       scope === AI_COPY_SCOPE.RYUJIN && research
-        ? buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled })
+        ? buildResearch({ t, raceId, players, prediction, analysis, research })
         : null;
     return buildAiCopyText({
       t,
@@ -324,8 +319,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
         originalExhibition,
         courseStats,
       ),
-      // BOA-822: 機能フラグの側では展開予測を画面から外すので、コピーにも入れない
-      turnPrediction: inCautionEnabled ? null : prediction?.turnPrediction,
+      // BOA-822: 展開予測は画面から外したので、コピーにも入れない（turnPrediction を渡さない）
       // 龍神の集計の節は質問文の直前（展開予測の後ろ）に置く。buildAiCopyText の引数を増やさず、質問文の前に足す
       // 書き出しは、集計の値を本当に入れたときだけ「龍神レーダーの集計」と言う
       prompt: [
