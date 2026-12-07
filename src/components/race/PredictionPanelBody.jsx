@@ -132,8 +132,6 @@ export default function PredictionPanelBody({ c }) {
         search={c.search}
         analysisRaceId={analysisRaceId}
         isFinished={c.isFinished}
-        isCancelled={c.isCancelled}
-        inCautionShare={c.inCautionShare}
       />
 
       <VenueGuideLink venueCode={venueCode} venueName={c.venueName} t={c.t} />
