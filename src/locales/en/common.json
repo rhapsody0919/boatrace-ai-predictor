@@ -3599,6 +3599,7 @@
       "empty": "Advanced race data for this race has not been generated yet"
     },
     "raceCard": {
+      "rowMotorOfficial": "Motor top-2 rate (official)",
       "title": "📋 Race Card Data",
       "descriptionRows": "Choose a race running today to line up the six racers' race card data (win rates, motor, average ST, exhibition, lane 1st-place rate) by indicator. The bar under each value shows where it sits among the six boats in this race; longer is higher (for average ST and exhibition time, faster is longer).",
       "note": "💡 Boat # 1st-place rate is wins/starts from that lane (boat number) over the last year. Exhibition time and exhibition ST appear after the day's exhibition run."
