@@ -52,7 +52,7 @@ export function pageTypeOf(page) {
   return PAGE_TYPES.find((t) => new RegExp(t.re).test(p))?.name ?? null;
 }
 
-/** 今週（末日まで7日）・前週・4週前の7日。末日は ga4_daily の meta.to（GSC と同じ lagDays 日前） */
+/** 今週（末日まで7日）・前週・4週前の7日。末日は ga4_daily の meta.to（GSC より1日新しいことがある） */
 export function weekWindows(to) {
   const w = (end) => ({ from: shift(end, -6), to: end });
   return { cur: w(to), prev: w(shift(to, -7)), base: w(shift(to, -28)) };
@@ -89,6 +89,9 @@ export function pvWeekLines(ga4, gscPageDaily = []) {
   };
   const organic = (r) => r.sessionDefaultChannelGroup === "Organic Search";
   const days = new Set(rows("pv_total").filter(inWindow(W.cur)).map((r) => r.date));
+  // 比の窓は GSC の末日で切る（GA4 は GSC より新しい日まで取るので、同じ窓だとクリックの無い日の sessions が入る）
+  const gscTo = gscPageDaily.reduce((m, r) => (r.date > m ? r.date : m), "");
+  const R = gscTo && gscTo < to ? weekWindows(gscTo) : W;
   const ratio = (w, type) => {
     const clicks = sum(gscPageDaily, "clicks", w, (r) => type === undefined || pageTypeOf(r.page) === type);
     return clicks > 0 ? (sum(rows(type === undefined ? "landing_total" : `landing:${type}`), "sessions", w) / clicks).toFixed(2) : "-";
@@ -104,8 +107,8 @@ export function pvWeekLines(ga4, gscPageDaily = []) {
     ...PAGE_TYPES.map((t) => line(`PV: ${t.name}`, `pv:${t.name}`, "screenPageViews")),
     line("google の自然検索の着地 sessions", "landing_total", "sessions"),
     ...PAGE_TYPES.map((t) => line(`着地: ${t.name}`, `landing:${t.name}`, "sessions")),
-    `- 着地 sessions ÷ GSC クリック: 今週 ${ratio(W.cur)}・前週 ${ratio(W.prev)}・4週前 ${ratio(W.base)}（大きく動いたら計測の変化を先に疑う）`,
-    ...PAGE_TYPES.map((t) => `  - ${t.name}: 今週 ${ratio(W.cur, t.name)}・前週 ${ratio(W.prev, t.name)}`),
+    `- 着地 sessions ÷ GSC クリック（GSC の末日 ${R.cur.to} までの7日）: 今週 ${ratio(R.cur)}・前週 ${ratio(R.prev)}・4週前 ${ratio(R.base)}（大きく動いたら計測の変化を先に疑う）`,
+    ...PAGE_TYPES.map((t) => `  - ${t.name}: 今週 ${ratio(R.cur, t.name)}・前週 ${ratio(R.prev, t.name)}`),
   ];
   const breaks = ga4PvBreaksWithin(from, to);
   if (breaks.length > 0) out.push(`- 取得の期間に計測の切れ目: ${breaks.map((b) => b.date).join("・")}（その日をまたいで比べない）`);
