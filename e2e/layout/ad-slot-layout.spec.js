@@ -11,14 +11,17 @@ test.describe("同意した端末", () => {
   test("レース詳細: 移動の節の後に 300×250 の枠を先に取る", async ({ page }) => {
     await page.goto(RACE);
     await expect(page.locator(".race-nav-card")).toBeVisible();
-    const slot = page.locator(".ad-slot ins.adsbygoogle");
+    // 1800px 以上は右の列にも枠（raceSide）があるので、一番下の枠（raceEnd）を番号で数える。
+    // ページ全体の枠の数は e2e/layout/race-detail-side-ad-layout.spec.js が幅ごとに見る
+    const slot = page.locator('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]');
     await expect(slot).toHaveCount(1);
-    await expect(slot).toHaveAttribute("data-ad-slot", "5430153476");
     // タブの中身が後から読み込まれてページが伸びるので、枠と移動の節を同じ時点で測る（別々に測ると間に伸びる）
     await expect
       .poll(() =>
         page.evaluate(() => {
-          const s = document.querySelector(".ad-slot ins.adsbygoogle").getBoundingClientRect();
+          const s = document
+            .querySelector('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]')
+            .getBoundingClientRect();
           const nav = document.querySelector(".race-nav-card").getBoundingClientRect();
           return { w: s.width, h: s.height, afterNav: s.top >= nav.bottom };
         }),

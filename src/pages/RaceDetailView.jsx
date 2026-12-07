@@ -215,6 +215,8 @@ function RaceDetailLoaded({
           {showEntrants && hasSide && (
             <aside className="race-pc__side">
               <RacePcNow prediction={prediction} racePrediction={racePrediction} />
+              {/* 右の列の広告は面の下に1つ。右の列がある幅（1800px 以上）でだけ描き、狭い幅で CSS で隠した枠を残さない */}
+              <AdSlot placement="raceSide" />
             </aside>
           )}
         </div>
