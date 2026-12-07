@@ -122,7 +122,7 @@ async function section4_4(ctx) {
   }
   check(
     "選手ページ: 機力指数は値・期間・走数と「?」だけで、良し悪しや参考値の言葉を付けない（plan.md §14、描いたカード）",
-    /^機力指数 0\.0（過去90日・4走の平均）\?$/.test(card.index) && !card.index.includes(" — "),
+    /^機力指数 0\.0（入れ替え後 \d{1,2}\/\d{1,2}〜・4走の平均）\?$/.test(card.index) && !card.index.includes(" — "),
   );
 }
 
