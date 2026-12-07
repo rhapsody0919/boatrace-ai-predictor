@@ -103,6 +103,8 @@
   .race-detail-page-v2 .drt-table tbody td:not(:first-child),
   .race-detail-page-v2 .race-history-table td:not(:first-child):not(.race-history-table-title),
   .race-detail-page-v2 .motor-ranking-table td:not(:first-child):not(:nth-child(2)),
+  /* 公式2連率の値は棒の部品（RateBar）の札が 13px を自前で持つので、札にも当てる（ファン評価: 3連率だけ大きく見えた） */
+  .race-detail-page-v2 .motor-ranking-table td.motor-rate-bar-cell .rate-bar-label,
   .race-detail-page-v2 .rr-amount {
     font-size: var(--font-size-pc-num);
   }

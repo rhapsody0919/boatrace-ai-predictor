@@ -23,6 +23,7 @@ test.describe("レイアウト: レース詳細の表の数字", () => {
       ["直前情報", ".drt-table tbody td:not(:first-child)", ".drt-table tbody td:first-child"],
       ["今節", ".race-history-table td:not(:first-child):not(.race-history-table-title)", null],
       ["モーター", ".motor-ranking-table td:not(:first-child):not(:nth-child(2))", ".motor-ranking-table td:nth-child(2)"],
+      ["モーター", ".motor-ranking-table td.motor-rate-bar-cell .rate-bar-label", null],
       ["結果", ".rr-amount", null],
     ];
     for (const [tab, num, other] of cases) {
