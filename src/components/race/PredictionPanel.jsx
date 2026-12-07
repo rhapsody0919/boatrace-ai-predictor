@@ -13,8 +13,6 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRaceData } from "../../hooks/useRaceData";
 import { SONAR_RACE_TAB } from "../../utils/raceUrlState";
-import { isInCautionEnabled } from "../../config/featureFlags";
-import { useRaceWinnerCourse } from "../../hooks/useRaceWinnerCourse";
 import PredictionLoadingOverlay from "./PredictionLoadingOverlay";
 import { getRaceId } from "../../utils/raceId";
 import { AI_COPY_PROMPT_TYPES } from "../../utils/aiCopyPrompts";
@@ -82,11 +80,6 @@ function PredictionPanel({
   const tabRequests = useTabRequests(navigate);
   const { sixBoatPeriod, setSixBoatPeriod } = useSixBoatPeriod(analysisRaceId);
   const aiCopy = useAiCopyToast({ analysisRaceId, t, i18n, navigate });
-  // 結果確定後の共有文に使う、1着の艇の進入コース（早期 return より前に呼ぶ。フックの順序の規則）
-  const winnerCourse = useRaceWinnerCourse(
-    selectedRace?.id,
-    Boolean(prediction?.result?.finished),
-  );
 
   if (!prediction && !isAnalyzing) return null;
 
@@ -96,16 +89,13 @@ function PredictionPanel({
 
   const raceDate = resolveRaceDate(date, selectedRace);
   const flags = deriveRaceFlags(prediction, status);
-  const inCautionShare = isInCautionEnabled();
   const shareTitle = buildShareTitle({
     isFinished: flags.isFinished,
-    inCautionShare,
     venueName,
     selectedRace,
     raceDate,
     isCancelled: flags.isCancelled,
     prediction,
-    winnerCourse,
     t,
   });
 
@@ -146,7 +136,6 @@ function PredictionPanel({
     showPreRaceAnalysisTools:
       !PRE_RACE_TOOLS_HIDDEN_TABS.includes(activeMainTab),
     shareTitle,
-    inCautionShare,
   };
   return <PredictionPanelBody c={{ ...ctx, tabs: buildMainTabs(ctx) }} />;
 }
