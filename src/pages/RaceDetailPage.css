@@ -803,3 +803,90 @@
   font-size: 13px;
   color: var(--text-secondary);
 }
+
+/* pc-zero: 1200〜1439px は左の面が無い幅なので、タブの上の頭を詰めて、最初の画面（720px）にタブの中身が出るようにする
+   （オーナー承認 2026-12-07、見本 zz-pczero-race-1280）。値・言葉・色は変えず、並べ方と詰め方だけ。
+   h2「データ分析結果」は見出しの重複なので、見た目だけ消す。公式サイトのリンク・AI 用にコピー・思考アシストは、
+   タブの上の1つの帯に並べる（入りきらなければ折り返す）。1440px 以上・1199px 以下はそのまま。
+   出走6艇の2行目（勝率・機）は帯に入れない（1艇 約160px で2段に折れる） */
+@media (min-width: 1200px) and (max-width: 1439.98px) {
+  .race-detail-page-v2 .prediction-section {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px 12px;
+    margin-top: 0;
+  }
+
+  .race-detail-page-v2 .prediction-section > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .race-detail-page-v2 .prediction-section > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 帯に並べる3つ。余りの幅は AI 用にコピーが取る */
+  .race-detail-page-v2 .prediction-section > .official-link-banner {
+    /* 「（新しいタブで開きます）」は2行目に回し、幅を AI 用にコピーへ回す */
+    flex: 0 0 300px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    /* 部品の中の style の余白を打ち消す（style 属性は詳細度で上書きできない） */
+    margin: 0 !important;
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  .race-detail-page-v2 .prediction-section > .assist-entry-row {
+    /* 2行に折って幅を AI 用にコピーへ回す */
+    flex: 0 0 190px;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-2);
+    width: auto;
+    margin: 0;
+    padding: 0 var(--spacing-3);
+  }
+
+  .race-detail-page-v2 .prediction-section > :is(.ai-copy-banner, .ai-copy-result) {
+    flex: 1 1 0;
+    min-width: 280px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 6px 12px;
+  }
+
+  /* AI 用にコピーが無いレース（中止・順延）は、公式サイトと思考アシストが余りの幅を分ける（小さな箱が左に取り残されない。ファン評価 P2） */
+  .race-detail-page-v2 .prediction-section:not(:has(> :is(.ai-copy-banner, .ai-copy-result)))
+    > :is(.official-link-banner, .assist-entry-row) {
+    flex-grow: 1;
+  }
+
+  /* 開いた中身（質問の型・全文など）は帯の幅いっぱいに出す */
+  .race-detail-page-v2 .prediction-section > :is(.ai-copy-banner, .ai-copy-result):has([aria-expanded="true"]) {
+    flex-basis: 100%;
+  }
+
+  .race-detail-page-v2 .ai-copy-banner__head {
+    flex: 1 1 100%;
+  }
+
+  .race-detail-page-v2 .ai-copy-banner__summary {
+    flex: 1 1 auto;
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .race-detail-page-v2 .ai-copy-banner__settings {
+    flex: 1 1 100%;
+  }
+}
