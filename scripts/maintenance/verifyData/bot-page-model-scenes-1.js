@@ -4,6 +4,7 @@
  */
 
 import i18next from "i18next";
+import { formatSigned } from "../../../src/pure/dataFormat.js";
 
 let read, failures, check, i18nAll, tOf, fresh, TODAY, buildTopModel, buildVenueModel;
 let locales, i18n, top, kiryu;
@@ -158,12 +159,13 @@ async function scene4() {
   // ---- 2. 会場ページの title（予想・出走表）と常設の要約2行（BOA-1189 GS02-b）。24場すべて ----
   {
     const { venueSummaryLines } = await import("../../../src/utils/venueSummary.js");
-    // 数字は月1回作り直すので、期待の文は静的な値から組む（文の形と、高い・はっきりしないの出し分けを見る）
+    // 数字は月1回作り直すので、期待の文は静的な値から組む。全国との比べは字でなく差の数字（plan.md §14 V-22、12/7）
     const { VENUE_SUMMARY_STATS: S } =
       await import("../../../src/data/venueSummaryStats.js");
     const c1 = (b) => b.courses[0].rate.toFixed(1);
     const n = (x) => x.toLocaleString("en-US");
-    const nat = `全国（${n(S.national.races)}レース）の${c1(S.national)}%`;
+    const nat = `全国（${n(S.national.races)}レース）は${c1(S.national)}%で、差は`;
+    const d1 = (v) => formatSigned(Number(c1(v)) - Number(c1(S.national)), 1);
     const to = S.to.replaceAll("-", "/");
     for (let code = 1; code <= 24; code += 1) {
       const model = buildVenueModel(fresh(), code, { t });
@@ -186,14 +188,14 @@ async function scene4() {
       );
     }
     check(
-      "若松: 要約の1行目（全国より高い会場）",
+      "若松: 要約の1行目（全国より高い会場も字でなく差の数字）",
       buildVenueModel(fresh(), 20, { t }).summaryLines[0],
-      `若松の直近1年（${to}まで、${n(S.venues[20].races)}レース）、1コースの1着率は${c1(S.venues[20])}%で、${nat}より高い`,
+      `若松の直近1年（${to}まで、${n(S.venues[20].races)}レース）、1コースの1着率は${c1(S.venues[20])}%。${nat}${d1(S.venues[20])}pt`,
     );
     check(
-      "多摩川: 要約の1行目（全国との差が確かめられない会場）",
+      "多摩川: 要約の1行目（全国との差が確かめられない会場も差の数字）",
       buildVenueModel(fresh(), 5, { t }).summaryLines[0],
-      `多摩川の直近1年（${to}まで、${n(S.venues[5].races)}レース）、1コースの1着率は${c1(S.venues[5])}%。${nat}との差ははっきりしない`,
+      `多摩川の直近1年（${to}まで、${n(S.venues[5].races)}レース）、1コースの1着率は${c1(S.venues[5])}%。${nat}${d1(S.venues[5])}pt`,
     );
   }
   check("桐生: 1R", kiryu.races[0], {

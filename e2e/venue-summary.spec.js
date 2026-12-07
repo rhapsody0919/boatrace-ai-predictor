@@ -8,7 +8,7 @@ import { formatSigned } from "../src/pure/dataFormat.js";
  *
  * - 24場で、見出しの直下に要約2行が出て、title が「{会場}競艇の予想・出走表」で始まる
  * - 全国との比べは字（高い・低い・はっきりしない）でなく差の数字（plan.md §14 V-22、H5 オーナー承認 12/7）。
- *   偶然の幅を超えた差（Bonferroni を通った物、vsNational）はどれかを「?」で示す
+ *   偶然の幅を超えた差（Bonferroni を通った物、vsNational）はどれかは「?」で示す（別の PR の e2e/venue-summary-diff-hint.spec.js）
  * - カードは直近1年・進入コース別。以前の「過去90日・枠番別の1着率」を同じ画面に並べない
  * - SG・G1・G2 の開催中だけ、節のページへの帯を出す。取得に失敗したら、帯が無いのと区別してエラーを出す
  *
@@ -87,9 +87,8 @@ test("24場で要約2行と title が出て、全国との比べは差の数字�
     await expect(summary).toBeVisible({ timeout: 20000 });
     const head = `${name}の直近1年（${S.to.replaceAll("-", "/")}まで、${n(v.races)}レース）、1コースの1着率は${r1(v)}%`;
     const first = summary.locator("p").first();
-    // 末尾の「?」は差の読み方と偶然の幅を超えた差の説明（V-22）
     await expect(first).toHaveText(
-      `${head}。${nat}${diff(v.courses[0].rate, S.national.courses[0].rate)}pt?`,
+      `${head}。${nat}${diff(v.courses[0].rate, S.national.courses[0].rate)}pt`,
     );
     await expect(summary.locator("p").nth(1)).toContainText(
       "逃げ以外の決まり手の上位3つは",
@@ -104,7 +103,7 @@ test("24場で要約2行と title が出て、全国との比べは差の数字�
   }
 });
 
-test("英語でも差の数字で書き、偶然の幅を超えた差は「?」で若松は1コース・多摩川は無しと出し分ける（BOA-1189、V-22）", async ({
+test("英語でも全国との比べを字でなく差の数字で書く（BOA-1189、V-22）", async ({
   page,
 }) => {
   await openVenue(page, 20, {}, "/en/venue/20");
@@ -113,12 +112,9 @@ test("英語でも差の数字で書き、偶然の幅を超えた差は「?」�
     `vs. ${r1(S.national)}% nationally (${n(S.national.races)} races), a difference of ${diff(S.venues[20].courses[0].rate, S.national.courses[0].rate)} pts`,
   );
   await expect(summary).not.toContainText(/higher than|lower than|not clear/);
-  await summary.locator("button").click();
-  await expect(page.getByRole("note")).toContainText("the course-1 1st-place rate");
   await openVenue(page, 5, {}, "/en/venue/5");
+  await expect(summary).toContainText("a difference of");
   await expect(summary).not.toContainText(/higher than|lower than|not clear/);
-  await summary.locator("button").click();
-  await expect(page.getByRole("note")).toContainText("no difference remains");
 });
 
 test("カードは直近1年・進入コース別で、過去90日の枠番別の1着率を並べない（BOA-1189）", async ({
@@ -375,7 +371,7 @@ test("英語の決まり手は用語集どおり「Nige (Escape)」の形で、�
 });
 // 2026-11-01 オーナー決定: 2行目の決まり手のどれにも全国の値を添える（ファン評価2周目: 上位がどの会場もまくりで、
 // 全国より多いと読まれた）。多い・少ないの字は差の数字に置き換え、偶然の幅を超えた差は「?」へ（plan.md §14 V-22、12/7）
-test("要約2行目の決まり手に全国の値と差を添え、偶然の幅を超えた差は「?」で示す（BOA-1189、V-22）", async ({
+test("要約2行目の決まり手に全国の値と差を添え、多い・少ないの字を書かない（BOA-1189、V-22）", async ({
   page,
 }) => {
   const rateOf = (code, slug) =>
@@ -395,9 +391,6 @@ test("要約2行目の決まり手に全国の値と差を添え、偶然の幅�
     `差し${rateOf(13, "sashi")}%（全国${nat("sashi")}%、差${d(13, "sashi")}pt）`,
   );
   await expect(second).not.toContainText(/全国より|はっきり/);
-  await summary.locator("button").click();
-  await expect(page.getByRole("note")).toContainText("この会場では1コースの1着率・まくりです");
-  await page.keyboard.press("Escape");
   // 多摩川: 1コースも上位3つの決まり手も、偶然の幅を超えた差が無い
   expect(S.venues[5].vsNational.course1).toBe(null);
   expect(S.venues[5].vsNational.makuri).toBe(null);
@@ -405,8 +398,6 @@ test("要約2行目の決まり手に全国の値と差を添え、偶然の幅�
   await openVenue(page, 5);
   await expect(summary.locator("p").nth(1)).toContainText(`（全国${nat("makuri")}%、差`);
   await expect(summary).not.toContainText(/全国より(多い|少ない|高い|低い)|はっきり/);
-  await summary.locator("button").click();
-  await expect(page.getByRole("note")).toContainText("偶然のぶれでは説明しにくい差はありません");
 });
 
 test("1440pxで進入コースの表が横に広がりすぎない（720px 以内、BOA-1687）", async ({
