@@ -30,6 +30,23 @@
   }
 }
 
+/* PC（1200px 以上）のタブの中の字の段（pc-zero、design-tokens.css の --font-size-pc-*）。
+   10.4px（--font-size-2xs）・12px（--font-size-xs）は注の 13px へ、14.4px（--font-size-base）は本文の 15px へ。
+   タブの部品は 384 か所でこの2つの値を使うので、部品を1つずつ直さず、タブの中だけ値を差し替える */
+@media (min-width: 1200px) {
+  .race-detail-page-v2 .race-tabs-panel {
+    --font-size-2xs: var(--font-size-pc-note);
+    --font-size-xs: var(--font-size-pc-note);
+    --font-size-base: var(--font-size-pc-body);
+  }
+
+  /* ST考察の行見出しの列（72px）は、13px の「高いほど良い」（約 80px）が「良／い」で折れるので広げる */
+  .race-detail-page-v2 .race-tabs-panel .rsc-grid .rsc-label-th:first-child,
+  .race-detail-page-v2 .race-tabs-panel .rsc-grid thead th:first-child {
+    width: 88px;
+  }
+}
+
 /* 広い画面ではデータ出走表の文字も一段大きくする（13.6px → 15px）。
    表の部品（DataRaceTable.css）ではなくページ側で指定する。表はこのページ以外でも使う */
 @media (min-width: 1280px) {
@@ -61,7 +78,7 @@
      ままだった（BOA-612 ファン評価2周目）。広い画面では、このタブの中だけ文字サイズの値を一段上げる */
   .race-detail-page-v2 .race-meet-tab,
   .race-detail-page-v2 .race-odds-list-tab {
-    --font-size-2xs: 0.8rem;
+    --font-size-2xs: var(--font-size-pc-note);
     --font-size-xs: 0.85rem;
   }
 

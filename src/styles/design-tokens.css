@@ -221,6 +221,12 @@
   --font-size-7xl: 2.5rem; /* 40px - ヒーロー: 13回使用 */
   --font-size-8xl: 3rem; /* 48px - 超大見出し: 8回使用 */
 
+  /* PC（1200px 以上）の字の段（pc-zero、オーナー承認 2026-12-05）: 注 13・本文 15・表の数字 17px。
+     PC では 13px 未満を使わない。当てる所はページの CSS（例 RaceDetailPage.css）で上の値を差し替える */
+  --font-size-pc-note: 0.8125rem; /* 13px - 注・凡例・補足 */
+  --font-size-pc-body: 0.9375rem; /* 15px - 本文 */
+  --font-size-pc-num: 1.0625rem; /* 17px - 表の数字 */
+
   /* フォントウェイト */
   --font-weight-normal: 400;
   --font-weight-medium: 500;
