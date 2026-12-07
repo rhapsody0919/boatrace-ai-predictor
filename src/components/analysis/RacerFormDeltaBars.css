@@ -1,0 +1,156 @@
+/* 選手調子の差の棒（T-20 案A）。上下の色・金は使わない（plan.md §14）。名前・今の値は本文の色、棒は1段淡い灰 */
+.rfd {
+  max-width: 720px;
+}
+
+.rfd-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.rfd-head,
+.rfd-row,
+.rfd-scale {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 3.2rem 2.8rem;
+  gap: var(--spacing-2);
+  align-items: center;
+}
+
+.rfd-head {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+/* 軸の札は1行で、棒の中央（0 の線）に合わせる。狭い幅では左右の空いた見出しの欄へはみ出してよい */
+.rfd-head-axis {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.rfd-head-current {
+  text-align: right;
+}
+
+.rfd-rows {
+  border-bottom: var(--border-width-1) solid var(--border-hairline);
+}
+
+/* 行は押すと節ごとの推移へ（今までの表の行と同じ .motor-ranking-row）。押せる高さ 44px 以上 */
+.rfd-row {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--spacing-1) 0;
+  border: 0;
+  border-top: var(--border-width-1) solid var(--border-hairline);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+}
+
+.rfd-row:disabled {
+  cursor: default;
+}
+
+.rfd-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.rfd-name-line {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-width: 0;
+}
+
+.rfd-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rfd-past {
+  padding-left: 1.6rem;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rfd-track {
+  position: relative;
+  height: 28px;
+}
+
+.rfd-axis {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1.5px solid var(--text-primary);
+}
+
+.rfd-bar {
+  position: absolute;
+  top: 6px;
+  height: 16px;
+  min-width: 2px;
+  background: color-mix(in srgb, var(--text-secondary) 75%, var(--surface-card));
+}
+
+.rfd-bar--up {
+  left: 50%;
+  border-radius: 0 3px 3px 0;
+}
+
+.rfd-bar--down {
+  right: 50%;
+  border-radius: 3px 0 0 3px;
+}
+
+.rfd-delta {
+  text-align: right;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.rfd-current {
+  text-align: right;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.rfd-scale {
+  margin-top: 2px;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rfd-scale-marks {
+  position: relative;
+  height: 1.2em;
+}
+
+.rfd-scale-marks > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
