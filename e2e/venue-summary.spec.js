@@ -400,6 +400,8 @@ test("要約2行目の決まり手に全国の値と差を添え、多い・少�
   await expect(summary).not.toContainText(/全国より(多い|少ない|高い|低い)|はっきり/);
 });
 
+// ファン評価3周目: 1440px で棒が列いっぱいに広がり、6コースの棒から値まで約1000px 離れた。
+// 進入コースの表（BOA-1687）も 720px を上限にする（docs/knowledge/ui-layout.md）
 test("1440pxで進入コースの表が横に広がりすぎない（720px 以内、BOA-1687）", async ({
   page,
 }) => {
