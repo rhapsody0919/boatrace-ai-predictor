@@ -14,7 +14,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../hooks/useLocalizedPath";
-import { isInCautionEnabled } from "../config/featureFlags";
 import { getRaceStageBadge } from "../constants/raceStageConfig";
 import {
   raceNumberLabel,
@@ -46,7 +45,7 @@ function moreLabel(t, rows) {
   );
 }
 
-function RaceRow({ row, hidden, showCaution }) {
+function RaceRow({ row, hidden }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   return (
@@ -102,7 +101,7 @@ function RaceRow({ row, hidden, showCaution }) {
               )}
             </span>
           )}
-          {showCaution && row.cautionHigh && <InCautionBadge level="high" />}
+          {row.cautionHigh && <InCautionBadge level="high" />}
         </span>
       </Link>
     </li>
@@ -122,7 +121,6 @@ export default function UpcomingDeadlineRaces({ venuesData, nowHHMM, loading }) 
   }
   const rows = pickUpcomingDeadlineRaces(venuesData, nowHHMM);
   if (rows.length === 0) return null;
-  const showCaution = isInCautionEnabled();
   const hasMore = rows.length > UPCOMING_MOBILE_VISIBLE;
   return (
     <section
@@ -138,7 +136,6 @@ export default function UpcomingDeadlineRaces({ venuesData, nowHHMM, loading }) 
             key={row.raceId}
             row={row}
             hidden={i >= UPCOMING_MOBILE_VISIBLE}
-            showCaution={showCaution}
           />
         ))}
       </ul>
