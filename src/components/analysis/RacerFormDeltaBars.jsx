@@ -11,11 +11,13 @@ import "./RacerFormDeltaBars.css";
 
 // 物差しの半分の幅（勝率の差）。6艇の差がこれより小さくても、小さな差を大きく見せない下限（visual-designer 12/7）
 const MIN_HALF_SCALE = 0.5;
+// 棒の最大の長さ（中央から片側の %）。棒の先に差の数字（−0.64 など）が入る分を残す（375px で名前の欄に食い込まない）
+const MAX_BAR_PERCENT = 32;
 
 /** 棒の幅（中央から片側の % ）。差が無い・値が無いときは 0 */
 function barWidthPercent(delta, halfScale) {
   if (delta === null || delta === undefined || !Number.isFinite(delta)) return 0;
-  return (Math.min(Math.abs(delta), halfScale) / halfScale) * 50;
+  return (Math.min(Math.abs(delta), halfScale) / halfScale) * MAX_BAR_PERCENT;
 }
 
 function DeltaRow({ t, row, halfScale, setDrillDownRacer }) {
@@ -91,10 +93,11 @@ export default function RacerFormDeltaBars({ t, breakdown, setDrillDownRacer }) 
       </div>
       <div className="rfd-scale" aria-hidden="true">
         <span />
+        {/* 目盛りは棒の端（中央 ± MAX_BAR_PERCENT）に置く */}
         <span className="rfd-scale-marks">
-          <span>{formatSigned(-halfScale, 2)}</span>
-          <span>{formatSigned(0, 2)}</span>
-          <span>{formatSigned(halfScale, 2)}</span>
+          <span style={{ left: `${50 - MAX_BAR_PERCENT}%` }}>{formatSigned(-halfScale, 2)}</span>
+          <span style={{ left: "50%" }}>{formatSigned(0, 2)}</span>
+          <span style={{ left: `${50 + MAX_BAR_PERCENT}%` }}>{formatSigned(halfScale, 2)}</span>
         </span>
         <span />
       </div>

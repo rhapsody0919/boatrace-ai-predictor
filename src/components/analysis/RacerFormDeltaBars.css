@@ -142,6 +142,13 @@
 }
 
 .rfd-scale-marks {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 1.2em;
+}
+
+.rfd-scale-marks > span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
