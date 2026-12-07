@@ -19,15 +19,10 @@ import {
 import { DrillPreGenerationView, MotorListView } from "./MotorConditionList";
 import MotorGenerationTrend, { MotorMetricChips, MotorViewHead } from "./MotorGenerationTrend";
 
-// 走数が少ないときは評価の言葉を出さず、参考値と書く（BOA-549）
+// 評価の言葉（実力以上に走っている・低調）は出さず、値と期間・走数だけにする（plan.md §14）。
+// 走数が少ないときだけ参考値と書く（BOA-549）
 function powerIndexVerdict(t, tone) {
-  return tone === "small"
-    ? t("analysis.motor.powerIndexSmallSample")
-    : tone === "good"
-      ? ` — ${t("analysis.motor.powerIndexGood")}`
-      : tone === "bad"
-        ? ` — ${t("analysis.motor.powerIndexBad")}`
-        : "";
+  return tone === "small" ? t("analysis.motor.powerIndexSmallSample") : "";
 }
 
 function PowerIndexSummary({ powerIndex, tone, generationStart, periodDays }) {
