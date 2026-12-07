@@ -301,26 +301,13 @@
   padding: 0.1rem 0.5rem;
 }
 
-.parts-history-badge {
+/* 交換の前後の展示タイムの平均と差。良し悪しの色は付けない（plan.md §14） */
+.parts-history-exdiff {
+  /* 狭い幅では日付・部品の札の下に1行で置き、左端をそろえる */
+  flex-basis: 100%;
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  border-radius: var(--radius-sm);
-  padding: 0.1rem 0.5rem;
-}
-
-.parts-history-badge-improved {
-  color: var(--color-success-text);
-  background: color-mix(in srgb, var(--color-success-text) 14%, transparent);
-}
-
-.parts-history-badge-declined {
-  color: var(--color-error-text);
-  background: color-mix(in srgb, var(--color-error-text) 14%, transparent);
-}
-
-.parts-history-badge-neutral {
   color: var(--text-secondary);
-  background: var(--surface-card);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 調子の変化。上がった＝緑、下がった＝赤（データ出走表の .drt-up/.drt-down・選手ページと同じ。

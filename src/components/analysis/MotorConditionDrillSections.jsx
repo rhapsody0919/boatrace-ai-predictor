@@ -222,13 +222,24 @@ export function UsageHistorySection({ usageHistory, usageHistoryChartData, empty
   );
 }
 
+// 展示タイムの差（後−前）を「0.05秒速い／遅い」の事実の文に。丸めて0なら「差なし」（判定語でなく向きと大きさ）
+function exhibitionDiffText(t, diff) {
+  const sec = Math.abs(diff).toFixed(2);
+  if (Number(sec) === 0) return t("analysis.motor.partsExhibitionSame");
+  return t(diff < 0 ? "analysis.motor.partsExhibitionFaster" : "analysis.motor.partsExhibitionSlower", { sec });
+}
+
 export function PartsHistorySection({ partsHistory }) {
   const { t } = useTranslation();
   return (
     <>
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.partsHistoryHeading")}
-      </h3>
+      {/* 説明は「?」へ（plan.md §14。下に長い注を残さない） */}
+      <div className="usage-history-head">
+        <h3 className="selected-motor-heading">
+          {t("analysis.motor.partsHistoryHeading")}
+        </h3>
+        <TermHintButton termKey="motorPartsHistory" />
+      </div>
       {partsHistory.length > 0 ? (
         <ul className="history-list">
           {partsHistory.map((event, i) => (
@@ -254,13 +265,20 @@ export function PartsHistorySection({ partsHistory }) {
                   </span>
                 )}
               </span>
-              {event.interpretation && (
-                <span
-                  className={`parts-history-badge parts-history-badge-${event.interpretation}`}
-                >
-                  {t(
-                    `analysis.motor.partsInterpretation.${event.interpretation}`,
-                  )}
+              {/* 同じ節の前後のどちらかが無い交換（節の初日・最終日・今日の交換）は、差を出さない理由を書く（ファン評価 12/07） */}
+              {(event.exhibitionBefore == null || event.exhibitionAfter == null) && (
+                <span className="parts-history-exdiff">{t("analysis.motor.partsExhibitionNone")}</span>
+              )}
+              {event.exhibitionBefore != null && event.exhibitionAfter != null && (
+                // 判定語（改善・悪化）と緑・赤は出さず、前後の展示タイムの平均と差だけ（plan.md §14）
+                <span className="parts-history-exdiff">
+                  {t("analysis.motor.partsExhibitionDiff", {
+                    beforeDays: event.exhibitionBeforeDays,
+                    before: event.exhibitionBefore.toFixed(2),
+                    afterDays: event.exhibitionAfterDays,
+                    after: event.exhibitionAfter.toFixed(2),
+                    diff: exhibitionDiffText(t, event.exhibitionAfter - event.exhibitionBefore),
+                  })}
                 </span>
               )}
             </li>
@@ -271,7 +289,6 @@ export function PartsHistorySection({ partsHistory }) {
           {t("analysis.motor.partsHistoryEmpty")}
         </div>
       )}
-      <p className="table-note">{t("analysis.motor.partsHistoryNote")}</p>
     </>
   );
 }
