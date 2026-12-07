@@ -2654,6 +2654,21 @@ button.af-bar {
   }
 }
 
+/*
+ * 1200px 以上の図を右に（pc-zero、オーナー承認 2026-12-05）: 一覧・表＝主（残り）、図＝対（320〜440px）。
+ * 図は今の大きさ（440px）を上限にし、残りを一覧に回して右の空きを作らない。左右は grid の order だけで入れ替え、
+ * 読み上げ・タブ移動の順（図 → 一覧）は変えない
+ */
+@media (min-width: 1200px) {
+  .af-split--fig-right {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+  }
+
+  .af-split--fig-right > .af-split-fig {
+    order: 2;
+  }
+}
+
 /* 図が画面の高さに収まるときだけ止める（ノート PC で図が画面を占めないように。ファンパネル） */
 @media (min-width: 1024px) and (min-height: 800px) {
   .af-split-fig {

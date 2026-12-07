@@ -249,6 +249,7 @@ export default function SimilarSonar({
   // PC ではスライダー（figTop）とソナーを左に止め、点の近くの類似レースと結果（children）を右に（BOA-813）
   return (
     <AnalogySplit
+      figRight
       fig={
         <>
           {figTop}
