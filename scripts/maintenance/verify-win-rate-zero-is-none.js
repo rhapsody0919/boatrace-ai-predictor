@@ -1,7 +1,7 @@
 /**
  * 出走表の全国勝率・当地勝率の 0.00 を「走っていない」として値なし（画面は「—」）にすること（登録簿 racer.winRate.official・racer.localWinRate.official、部品化 T-29、オーナー 2026-12-07）
  *
- * 勝率は6着でも点が付くので、走れば 0 にならない。分析ツールの出走表（RaceCardDataTable の rateOrNone）は「—」、
+ * 勝率は6着でも点が付くので、F・L・失格だけの選手を除けば、走れば 0 にならない（出走表に出走数が無いので、その選手も値なしになる）。分析ツールの出走表（RaceCardDataTable の rateOrNone）は「—」、
  * データ出走表は「0.00」と出し、同じ値の出し方が画面で違った。全国2連率の 0.0% は「走って2着以内が無い」なので変えない。
  * DB・通信なし。実行: node scripts/maintenance/verify-win-rate-zero-is-none.js
  */
