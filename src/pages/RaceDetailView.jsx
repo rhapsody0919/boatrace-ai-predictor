@@ -271,6 +271,9 @@ function RaceDetailMain({
         </div>
       )}
 
+      {/* 細いバナーはタブの中身を読み終えた後、移動の節の前（タブの上には置かない。オーナー 2026-12-07） */}
+      <AdSlot placement="raceMid" />
+
       <RaceNavCard
         races={venueRaces}
         selectedRace={selectedRace}

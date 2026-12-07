@@ -198,6 +198,8 @@ function TodayVenueGridPage() {
           />
 
           {/* 何のサイトかを説明する本文と実績（集客レーン Phase3。検索向けにクロールできる本文として置く） */}
+          {/* 細いバナーは案内のリンクを全部通った後、説明の前（締切のレースへの通り道に入れない。オーナー 2026-12-07） */}
+          <AdSlot placement="homeMid" />
           <HomeAiIntro lastUpdated={lastUpdated} />
 
           <HomeBlogSection t={t} i18n={i18n} localize={localize} />
