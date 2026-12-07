@@ -29,7 +29,7 @@ export const RETIRED_BEFORE = "2026-06-01";
 export const MIN_RACERS = 15;
 export const PERMUTATIONS = 10000;
 
-export const SQL_BOUNDS = `select nullif(regexp_replace(registration_period, '\\D', '', 'g'), '')::int pn, min(racer_id::int) lo
+export const SQL_BOUNDS = `select nullif(regexp_replace(registration_period, '\\D', '', 'g'), '')::int pn, min(racer_id::int) lo, max(racer_id::int) max_id
 from racer_profiles group by 1 having nullif(regexp_replace(registration_period, '\\D', '', 'g'), '')::int between ${PERIODS[0]} and ${PERIODS[1] + 1}
 order by 1`;
 
@@ -41,7 +41,8 @@ export function periodRanges(bounds) {
     const lo = byPn.get(pn);
     const next = byPn.get(pn + 1);
     if (lo == null || next == null) throw new Error(`${pn}期か${pn + 1}期の名簿が無い。番号の範囲を作れない`);
-    if (next <= lo) throw new Error(`${pn + 1}期の最小の番号 ${next} が ${pn}期の ${lo} 以下`);
+    const maxId = Number(bounds.find((b) => Number(b.pn) === pn).max_id ?? lo);
+    if (maxId >= next) throw new Error(`${pn}期の名簿の最大 ${maxId} が ${pn + 1}期の最小 ${next} 以上。番号の範囲が重なる`);
     out.push({ pn, lo, hi: next - 1 });
   }
   return out;
@@ -54,10 +55,39 @@ export const sqlRacers = (lo, hi) => `with runs as (
   select distinct on (racer_id) racer_id, branch from racer_period_stats
   where racer_id between ${lo} and ${hi} and branch is not null order by racer_id, period_year, period_no
 )
-select r.racer_id, max(r.k)::int total, (min(r.k) filter (where r.finish_code = '01'))::int first_win, max(r.race_date)::text last_run,
+select r.racer_id, to_char(min(r.race_date), 'YYYY-MM') debut_month,
+  (select count(*) from racer_period_stats s where s.racer_id = r.racer_id and s.starts > 0 and s.calc_to < min(r.race_date))::int prior_periods,
+  max(r.k)::int total, (min(r.k) filter (where r.finish_code = '01'))::int first_win, max(r.race_date)::text last_run,
   db.branch debut_branch, rp.branch profile_branch
 from runs r left join db using (racer_id) left join racer_profiles rp on rp.racer_id::text = r.racer_id::text
 group by r.racer_id, db.branch, rp.branch`;
+
+/** 期の登録の月（偶数の期は5月、奇数の期は11月。124期＝2019-05） */
+export function registrationMonth(pn) {
+  const year = 2019 + Math.floor((pn - 124) / 2);
+  return `${year}-${(pn - 124) % 2 === 0 ? "05" : "11"}`;
+}
+
+const nextMonth = (ym) => {
+  const [y, m] = ym.split("-").map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+};
+
+/**
+ * 番号の範囲の確かめ（毎回）。止める: 範囲の前に出走のある人（ベテランの混入）・名簿に無い人のデビューの月が登録の月かその翌月でない。
+ * 出すだけ: 名簿にある人の月のずれ（デビューの遅れ。番号の方を正とする）
+ */
+export function checkCohort(racers) {
+  const late = (r) => ![registrationMonth(r.pn), nextMonth(registrationMonth(r.pn))].includes(r.debutMonth);
+  const veterans = racers.filter((r) => r.priorPeriods > 0);
+  const badUnlisted = racers.filter((r) => !r.inProfiles && late(r));
+  if (veterans.length || badUnlisted.length)
+    throw new Error(`番号の範囲が崩れた: 前に出走のある人 ${veterans.length}・名簿に無く月の合わない人 ${badUnlisted.length}`);
+  return {
+    unlisted: racers.filter((r) => !r.inProfiles).map((r) => ({ pn: r.pn, debut_month: r.debutMonth })),
+    late_debut: racers.filter((r) => r.inProfiles && late(r)).map((r) => ({ pn: r.pn, debut_month: r.debutMonth })),
+  };
+}
 
 /** @returns {"achieved" | "missed" | "retired" | "excluded"} */
 export function classify({ total, firstWin, lastRun }, line, retiredBefore = RETIRED_BEFORE) {
@@ -134,17 +164,27 @@ export function summarize(racers, line) {
   const byBranch = new Map();
   for (const r of used) byBranch.set(r.branch, [...(byBranch.get(r.branch) ?? []), r]);
   const branches = [...byBranch]
-    .map(([branch, rs]) => ({ branch, ...row(rs), ranked: rs.length >= MIN_RACERS }))
+    .map(([branch, rs]) => ({ branch, ...row(rs), others: row(used.filter((r) => r.branch !== branch)), ranked: rs.length >= MIN_RACERS }))
     .sort((a, b) => b.n - a.n || a.branch.localeCompare(b.branch, "ja"));
-  const rankedSet = new Set(branches.filter((b) => b.ranked).map((b) => b.branch));
-  const testItems = used.filter((r) => rankedSet.has(r.branch)).map((r) => ({ group: r.branch, stratum: r.pn, hit: hit(r) }));
+  const testItems = used.filter((r) => r.branch !== "不明").map((r) => ({ group: r.branch, stratum: r.pn, hit: hit(r) }));
   return {
     line,
     counts: Object.fromEntries(["achieved", "missed", "retired", "excluded"].map((c) => [c, racers.filter((r) => classify(r, line) === c).length])),
     national: row(used),
     branches,
-    test_ranked_branches: permutationTest(testItems),
+    test_all_branches: { branches: new Set(testItems.map((x) => x.group)).size, ...permutationTest(testItems) },
   };
+}
+
+/** 2段の字下げ。1行に収まる（160字まで）物は1行に書く（支部の表を1支部1行で読めるように） */
+export function compactJson(value, indent = "") {
+  const flat = JSON.stringify(value);
+  if (value === null || typeof value !== "object" || flat.length + indent.length <= 160) return flat;
+  const inner = `${indent}  `;
+  const items = Array.isArray(value)
+    ? value.map((v) => `${inner}${compactJson(v, inner)}`)
+    : Object.entries(value).map(([k, v]) => `${inner}${JSON.stringify(k)}: ${compactJson(v, inner)}`);
+  return Array.isArray(value) ? `[\n${items.join(",\n")}\n${indent}]` : `{\n${items.join(",\n")}\n${indent}}`;
 }
 
 async function main() {
@@ -171,6 +211,8 @@ async function main() {
       total: Number(r.total),
       firstWin: r.first_win == null ? null : Number(r.first_win),
       lastRun: r.last_run,
+      debutMonth: r.debut_month,
+      priorPeriods: Number(r.prior_periods),
       branch: r.debut_branch ?? r.profile_branch ?? "不明",
       fallback: r.debut_branch == null,
       inProfiles: r.profile_branch != null,
@@ -184,19 +226,21 @@ async function main() {
         runs: "run_facts の finish_code があり欠場（K0・K1）を除く走。1着＝01",
         classes: `達成＝線までに1着／未達＝線に届いて1着なし、または線の前に最後の走が ${RETIRED_BEFORE} より前／除外＝線に届かずまだ走っている`,
         branch: "racer_period_stats のいちばん古い期の branch（デビュー時の支部）",
-        ranked: `${MIN_RACERS}人以上の支部だけを検定と順位に入れる（目安で根拠なし）`,
-        test: `支部の名前を同じ期の中だけで入れ替える並べ替え検定（カイ二乗、${PERMUTATIONS}回、種1）`,
+        runs_note: "走の番号は run_facts で数えた走。公式の出走数とは1期あたり数走ずれる行がある",
+        ranked: `${MIN_RACERS}人以上の支部だけを順位として見せる（目安で根拠なし）。検定は全支部（人数で選んでから検定しない）`,
+        test: `支部の名前を同じ期の中だけで入れ替える並べ替え検定（カイ二乗、${PERMUTATIONS}回、種1）。力は弱く、有意でなければ『この人数では見分けられない』と書く`,
+        others: "1つの支部を名指しで比べるときは others（その支部を除いた値）と比べる。national は全員",
         caveat: "個人の値は出さない。検定が有意でなければ『最も早い』と言わない。上位と下位だけを抜き出して見せない",
       },
       racers: racers.length,
       per_period: ranges.map((r) => ({ ...r, racers: racers.filter((x) => x.pn === r.pn).length })),
-      not_in_profiles: racers.filter((r) => !r.inProfiles).length,
+      cohort_check: checkCohort(racers),
       branch_fallback: racers.filter((r) => r.fallback).length,
       lines: RUN_LINES.map((line) => summarize(racers, line)),
     };
     const out = path.join(ROOT, OUTPUT_PATH);
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, `${JSON.stringify(result, null, 2)}\n`);
+    fs.writeFileSync(out, `${compactJson(result)}\n`);
     console.log(`rookie-branch-first-win: ${OUTPUT_PATH} に書いた（${racers.length}人）`);
   } finally {
     await client.end();

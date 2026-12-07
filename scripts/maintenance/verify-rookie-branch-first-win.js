@@ -7,6 +7,8 @@ import {
   chiSquare,
   permutationTest,
   summarize,
+  registrationMonth,
+  checkCohort,
   PERIODS,
 } from "../analysis/rookie-branch-first-win/count-rookie-branch-first-win.mjs";
 
@@ -17,6 +19,18 @@ const ranges = periodRanges(bounds);
 assert.equal(ranges.length, PERIODS[1] - PERIODS[0] + 1);
 assert.deepEqual(ranges[0], { pn: PERIODS[0], lo: 5000, hi: 5029 });
 assert.throws(() => periodRanges(bounds.filter((b) => b.pn !== 130)), /名簿が無い/, "期が欠けたら範囲を作らない");
+assert.throws(() => periodRanges(bounds.map((b) => (b.pn === 124 ? { ...b, max_id: 5030 } : b))), /重なる/, "名簿の最大が次の期に食い込めば止める");
+
+// 期の登録の月と、範囲の確かめ: ベテランの混入と、月の合わない引退した人は止める。名簿にある人の遅れは出すだけ
+assert.equal(registrationMonth(124), "2019-05");
+assert.equal(registrationMonth(125), "2019-11");
+assert.equal(registrationMonth(132), "2023-05");
+const ok = { pn: 132, debutMonth: "2023-05", priorPeriods: 0, inProfiles: true };
+const chk = checkCohort([ok, { ...ok, debutMonth: "2024-03" }, { ...ok, inProfiles: false, debutMonth: "2023-06" }]);
+assert.equal(chk.late_debut.length, 1, "名簿にある人のデビューの遅れは出すだけ");
+assert.equal(chk.unlisted.length, 1);
+assert.throws(() => checkCohort([{ ...ok, priorPeriods: 1 }]), /前に出走のある人 1/, "範囲に戻ったベテランが混ざれば止める");
+assert.throws(() => checkCohort([{ ...ok, inProfiles: false, debutMonth: "2024-03" }]), /月の合わない人 1/);
 
 // 分け方: 線までの1着だけが達成。線に届かず辞めた人は未達、まだ走っている人は除外
 const C = (total, firstWin, lastRun = "2026-12-01") => classify({ total, firstWin, lastRun }, 100, "2026-06-01");
@@ -65,7 +79,11 @@ assert.equal(s.national.n, 35);
 assert.equal(s.national.achieved, 17);
 const byName = Object.fromEntries(s.branches.map((b) => [b.branch, b]));
 assert.equal(byName["甲"].rate, 0.6);
-assert.equal(byName["丙"].ranked, false, "5人の支部は順位に入れない");
-assert.ok(s.test_ranked_branches.p < 0.1, "検定は15人以上の支部だけで、甲と乙の差を拾う");
+assert.equal(byName["丙"].ranked, false, "5人の支部は順位として見せない");
+assert.equal(s.test_all_branches.branches, 3, "検定は人数で選ばず全支部");
+assert.ok(s.test_all_branches.p < 0.1, "甲と乙の差を拾う");
+// その他の支部: 甲を除いた20人のうち達成は 3+5=8
+assert.equal(byName["甲"].others.n, 20);
+assert.equal(byName["甲"].others.achieved, 8);
 
 console.log("verify-rookie-branch-first-win: OK");

@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-07T10:50:25.566Z",
+  "definition": {
+    "periods": [124,136],
+    "racer_ids": [5070,5420],
+    "cohort": "登録番号の範囲（racer_profiles の期ごとの最小の番号から）。名簿に無い引退した人も含む",
+    "runs": "run_facts の finish_code があり欠場（K0・K1）を除く走。1着＝01",
+    "classes": "達成＝線までに1着／未達＝線に届いて1着なし、または線の前に最後の走が 2026-06-01 より前／除外＝線に届かずまだ走っている",
+    "branch": "racer_period_stats のいちばん古い期の branch（デビュー時の支部）",
+    "runs_note": "走の番号は run_facts で数えた走。公式の出走数とは1期あたり数走ずれる行がある",
+    "ranked": "15人以上の支部だけを順位として見せる（目安で根拠なし）。検定は全支部（人数で選んでから検定しない）",
+    "test": "支部の名前を同じ期の中だけで入れ替える並べ替え検定（カイ二乗、10000回、種1）。力は弱く、有意でなければ『この人数では見分けられない』と書く",
+    "others": "1つの支部を名指しで比べるときは others（その支部を除いた値）と比べる。national は全員",
+    "caveat": "個人の値は出さない。検定が有意でなければ『最も早い』と言わない。上位と下位だけを抜き出して見せない"
+  },
+  "racers": 351,
+  "per_period": [
+    {"pn":124,"lo":5070,"hi":5094,"racers":25},
+    {"pn":125,"lo":5095,"hi":5122,"racers":28},
+    {"pn":126,"lo":5123,"hi":5146,"racers":24},
+    {"pn":127,"lo":5147,"hi":5175,"racers":29},
+    {"pn":128,"lo":5176,"hi":5203,"racers":28},
+    {"pn":129,"lo":5204,"hi":5231,"racers":28},
+    {"pn":130,"lo":5232,"hi":5258,"racers":27},
+    {"pn":131,"lo":5259,"hi":5283,"racers":25},
+    {"pn":132,"lo":5284,"hi":5310,"racers":27},
+    {"pn":133,"lo":5311,"hi":5337,"racers":27},
+    {"pn":134,"lo":5338,"hi":5362,"racers":25},
+    {"pn":135,"lo":5363,"hi":5391,"racers":29},
+    {"pn":136,"lo":5392,"hi":5420,"racers":29}
+  ],
+  "cohort_check": {
+    "unlisted": [
+      {"pn":136,"debut_month":"2025-05"},
+      {"pn":127,"debut_month":"2020-11"},
+      {"pn":124,"debut_month":"2019-05"},
+      {"pn":127,"debut_month":"2020-11"},
+      {"pn":136,"debut_month":"2025-05"},
+      {"pn":130,"debut_month":"2022-05"},
+      {"pn":129,"debut_month":"2021-11"},
+      {"pn":125,"debut_month":"2019-11"},
+      {"pn":131,"debut_month":"2022-11"},
+      {"pn":129,"debut_month":"2021-11"},
+      {"pn":127,"debut_month":"2020-11"},
+      {"pn":125,"debut_month":"2019-11"},
+      {"pn":125,"debut_month":"2019-11"},
+      {"pn":125,"debut_month":"2019-11"},
+      {"pn":127,"debut_month":"2020-11"},
+      {"pn":124,"debut_month":"2019-05"},
+      {"pn":128,"debut_month":"2021-05"}
+    ],
+    "late_debut": [{"pn":132,"debut_month":"2024-03"}]
+  },
+  "branch_fallback": 0,
+  "lines": [
+    {
+      "line": 100,
+      "counts": {"achieved":111,"missed":237,"retired":3,"excluded":0},
+      "national": {"n":351,"achieved":111,"rate":0.316,"ci95":[0.27,0.367]},
+      "branches": [
+        {"branch":"福岡","n":64,"achieved":13,"rate":0.203,"ci95":[0.123,0.317],"others":{"n":287,"achieved":98,"rate":0.341,"ci95":[0.289,0.398]},"ranked":true},
+        {"branch":"愛知","n":36,"achieved":8,"rate":0.222,"ci95":[0.117,0.381],"others":{"n":315,"achieved":103,"rate":0.327,"ci95":[0.278,0.381]},"ranked":true},
+        {"branch":"埼玉","n":28,"achieved":14,"rate":0.5,"ci95":[0.326,0.674],"others":{"n":323,"achieved":97,"rate":0.3,"ci95":[0.253,0.352]},"ranked":true},
+        {"branch":"東京","n":28,"achieved":9,"rate":0.321,"ci95":[0.179,0.507],"others":{"n":323,"achieved":102,"rate":0.316,"ci95":[0.268,0.368]},"ranked":true},
+        {"branch":"群馬","n":19,"achieved":2,"rate":0.105,"ci95":[0.029,0.314],"others":{"n":332,"achieved":109,"rate":0.328,"ci95":[0.28,0.381]},"ranked":true},
+        {"branch":"山口","n":19,"achieved":3,"rate":0.158,"ci95":[0.055,0.376],"others":{"n":332,"achieved":108,"rate":0.325,"ci95":[0.277,0.377]},"ranked":true},
+        {"branch":"大阪","n":18,"achieved":7,"rate":0.389,"ci95":[0.203,0.614],"others":{"n":333,"achieved":104,"rate":0.312,"ci95":[0.265,0.364]},"ranked":true},
+        {"branch":"静岡","n":17,"achieved":7,"rate":0.412,"ci95":[0.216,0.64],"others":{"n":334,"achieved":104,"rate":0.311,"ci95":[0.264,0.363]},"ranked":true},
+        {"branch":"岡山","n":15,"achieved":5,"rate":0.333,"ci95":[0.152,0.583],"others":{"n":336,"achieved":106,"rate":0.315,"ci95":[0.268,0.367]},"ranked":true},
+        {"branch":"香川","n":15,"achieved":5,"rate":0.333,"ci95":[0.152,0.583],"others":{"n":336,"achieved":106,"rate":0.315,"ci95":[0.268,0.367]},"ranked":true},
+        {"branch":"兵庫","n":14,"achieved":7,"rate":0.5,"ci95":[0.268,0.732],"others":{"n":337,"achieved":104,"rate":0.309,"ci95":[0.262,0.36]},"ranked":false},
+        {"branch":"佐賀","n":12,"achieved":5,"rate":0.417,"ci95":[0.193,0.68],"others":{"n":339,"achieved":106,"rate":0.313,"ci95":[0.266,0.364]},"ranked":false},
+        {"branch":"滋賀","n":12,"achieved":7,"rate":0.583,"ci95":[0.32,0.807],"others":{"n":339,"achieved":104,"rate":0.307,"ci95":[0.26,0.358]},"ranked":false},
+        {"branch":"三重","n":11,"achieved":3,"rate":0.273,"ci95":[0.097,0.566],"others":{"n":340,"achieved":108,"rate":0.318,"ci95":[0.27,0.369]},"ranked":false},
+        {"branch":"長崎","n":11,"achieved":7,"rate":0.636,"ci95":[0.354,0.848],"others":{"n":340,"achieved":104,"rate":0.306,"ci95":[0.259,0.357]},"ranked":false},
+        {"branch":"徳島","n":11,"achieved":4,"rate":0.364,"ci95":[0.152,0.646],"others":{"n":340,"achieved":107,"rate":0.315,"ci95":[0.268,0.366]},"ranked":false},
+        {"branch":"福井","n":11,"achieved":3,"rate":0.273,"ci95":[0.097,0.566],"others":{"n":340,"achieved":108,"rate":0.318,"ci95":[0.27,0.369]},"ranked":false},
+        {"branch":"広島","n":10,"achieved":2,"rate":0.2,"ci95":[0.057,0.51],"others":{"n":341,"achieved":109,"rate":0.32,"ci95":[0.272,0.371]},"ranked":false}
+      ],
+      "test_all_branches": {"branches":18,"chiSquare":29.79640257864873,"p":0.0245975402459754,"reps":10000,"seed":1}
+    },
+    {
+      "line": 150,
+      "counts": {"achieved":188,"missed":159,"retired":4,"excluded":0},
+      "national": {"n":351,"achieved":188,"rate":0.536,"ci95":[0.483,0.587]},
+      "branches": [
+        {"branch":"福岡","n":64,"achieved":27,"rate":0.422,"ci95":[0.309,0.544],"others":{"n":287,"achieved":161,"rate":0.561,"ci95":[0.503,0.617]},"ranked":true},
+        {"branch":"愛知","n":36,"achieved":20,"rate":0.556,"ci95":[0.396,0.705],"others":{"n":315,"achieved":168,"rate":0.533,"ci95":[0.478,0.588]},"ranked":true},
+        {"branch":"埼玉","n":28,"achieved":19,"rate":0.679,"ci95":[0.493,0.821],"others":{"n":323,"achieved":169,"rate":0.523,"ci95":[0.469,0.577]},"ranked":true},
+        {"branch":"東京","n":28,"achieved":14,"rate":0.5,"ci95":[0.326,0.674],"others":{"n":323,"achieved":174,"rate":0.539,"ci95":[0.484,0.592]},"ranked":true},
+        {"branch":"群馬","n":19,"achieved":7,"rate":0.368,"ci95":[0.191,0.59],"others":{"n":332,"achieved":181,"rate":0.545,"ci95":[0.491,0.598]},"ranked":true},
+        {"branch":"山口","n":19,"achieved":6,"rate":0.316,"ci95":[0.154,0.54],"others":{"n":332,"achieved":182,"rate":0.548,"ci95":[0.494,0.601]},"ranked":true},
+        {"branch":"大阪","n":18,"achieved":10,"rate":0.556,"ci95":[0.337,0.754],"others":{"n":333,"achieved":178,"rate":0.535,"ci95":[0.481,0.587]},"ranked":true},
+        {"branch":"静岡","n":17,"achieved":9,"rate":0.529,"ci95":[0.31,0.738],"others":{"n":334,"achieved":179,"rate":0.536,"ci95":[0.482,0.589]},"ranked":true},
+        {"branch":"岡山","n":15,"achieved":7,"rate":0.467,"ci95":[0.248,0.699],"others":{"n":336,"achieved":181,"rate":0.539,"ci95":[0.485,0.591]},"ranked":true},
+        {"branch":"香川","n":15,"achieved":9,"rate":0.6,"ci95":[0.357,0.802],"others":{"n":336,"achieved":179,"rate":0.533,"ci95":[0.479,0.585]},"ranked":true},
+        {"branch":"兵庫","n":14,"achieved":9,"rate":0.643,"ci95":[0.388,0.837],"others":{"n":337,"achieved":179,"rate":0.531,"ci95":[0.478,0.584]},"ranked":false},
+        {"branch":"佐賀","n":12,"achieved":7,"rate":0.583,"ci95":[0.32,0.807],"others":{"n":339,"achieved":181,"rate":0.534,"ci95":[0.481,0.586]},"ranked":false},
+        {"branch":"滋賀","n":12,"achieved":9,"rate":0.75,"ci95":[0.468,0.911],"others":{"n":339,"achieved":179,"rate":0.528,"ci95":[0.475,0.581]},"ranked":false},
+        {"branch":"三重","n":11,"achieved":7,"rate":0.636,"ci95":[0.354,0.848],"others":{"n":340,"achieved":181,"rate":0.532,"ci95":[0.479,0.585]},"ranked":false},
+        {"branch":"長崎","n":11,"achieved":7,"rate":0.636,"ci95":[0.354,0.848],"others":{"n":340,"achieved":181,"rate":0.532,"ci95":[0.479,0.585]},"ranked":false},
+        {"branch":"徳島","n":11,"achieved":5,"rate":0.455,"ci95":[0.213,0.72],"others":{"n":340,"achieved":183,"rate":0.538,"ci95":[0.485,0.591]},"ranked":false},
+        {"branch":"福井","n":11,"achieved":8,"rate":0.727,"ci95":[0.434,0.903],"others":{"n":340,"achieved":180,"rate":0.529,"ci95":[0.476,0.582]},"ranked":false},
+        {"branch":"広島","n":10,"achieved":8,"rate":0.8,"ci95":[0.49,0.943],"others":{"n":341,"achieved":180,"rate":0.528,"ci95":[0.475,0.58]},"ranked":false}
+      ],
+      "test_all_branches": {"branches":18,"chiSquare":20.82201628472934,"p":0.2206779322067793,"reps":10000,"seed":1}
+    }
+  ]
+}
