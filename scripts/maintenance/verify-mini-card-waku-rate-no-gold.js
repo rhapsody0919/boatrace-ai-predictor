@@ -13,11 +13,14 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
+// 製品の行定義（ミニ出走表の buildIndicatorRows）。この verify の場所からの相対パス
+const ENTRY = "../../src/components/race/raceIndicators.jsx";
+
 // DB を読むフック・サービスと訳は置き換え、行定義の本体は実物を使う
 const bundled = await bundle({
   stdin: {
-    contents: 'export { buildIndicatorRows } from "./raceIndicators";',
-    resolveDir: path.join(ROOT, "src/components/race"),
+    contents: `export { buildIndicatorRows } from ${JSON.stringify(ENTRY)};`,
+    resolveDir: path.dirname(fileURLToPath(import.meta.url)),
     loader: "js",
   },
   bundle: true,
