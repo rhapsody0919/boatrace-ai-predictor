@@ -159,10 +159,6 @@ test.describe("イン崩れ注意度の一覧の札とホーム（BOA-822、?cau
     const section = page.locator(".volatility-highlights");
     await expect(section).toBeVisible({ timeout: 30000 });
     await expect(section).toContainText("今日のイン崩れ注意度");
-    // 勝率差が誰と誰の差かを書く（#1602 ファン評価1周目 指摘2）
-    await expect(section).toContainText(
-      "1号艇と、他の艇で一番高い全国勝率の差（勝率差）",
-    );
     const columns = await section
       .locator(".volatility-highlights__column")
       .evaluateAll((cols) =>
@@ -197,6 +193,8 @@ test.describe("イン崩れ注意度の一覧の札とホーム（BOA-822、?cau
     await expect(scaleNote).toContainText("勝率差が同じくらいの全国の過去レース");
     await scaleNote.locator("button").click();
     const hint = page.getByRole("note");
+    // 勝率差が誰と誰の差かを書く（#1602 ファン評価1周目 指摘2）。V-26 の後は「?」の中
+    await expect(hint).toContainText("1号艇と、他の艇で一番高い全国勝率の差（勝率差）");
     await expect(hint).toContainText("全国の過去レース（2019年4月〜前日）");
     // 準優勝戦・優勝戦はラウンドで分けた値（#1602 ファン評価3周目、1周目 P3 の再発）
     await expect(hint).toContainText(
