@@ -11,6 +11,7 @@ import { endLabelLayout } from "../../pure/endLabelLayout.js";
 import {
   dotIndexes,
   meetPoints,
+  monthTickIndexes,
   rateAxis,
 } from "../../pure/motorRateTrendView.js";
 import "../common/TrendLegend.css";
@@ -42,8 +43,11 @@ function useMeetPick(n) {
   return { pick: p, setPick, onKeyDown };
 }
 
-function Axis({ axis, y, xs, top, tickUnit, tickDigits }) {
-  const labels = [...new Set([0, Math.floor((xs.length - 1) / 2), xs.length - 1])];
+function Axis({ axis, y, xs, top, tickUnit, tickDigits, everyRow }) {
+  // 節ごとの点（率）は先頭・真ん中・最新。日ごとの点（展示タイム）は月の変わり目（点が多く、真ん中1つでは時期が読めない）
+  const labels = everyRow
+    ? monthTickIndexes(xs.map((e) => e.date), xs.map((e) => e.x), 40)
+    : [...new Set([0, Math.floor((xs.length - 1) / 2), xs.length - 1])];
   return (
     <>
       {axis.ticks.map((v) => (
@@ -136,7 +140,8 @@ export default function MotorRateTrendChart({
   const axis = givenAxis ?? rateAxis(pts.flatMap((p) => keys.map((k) => p[k])).filter(has));
   const share = (v) => ((v - axis.lo) / (axis.hi - axis.lo)) * (BOTTOM - TOP);
   const y = (v) => (reversed ? TOP + share(v) : BOTTOM - share(v));
-  const dots = dotIndexes(xs.map((e) => e.x), 12);
+  // 日ごとの点は丸を打たない（間引いた丸が値と関係の無い日の印に見える。ファン評価 12/7）。最新の点・押した点だけ
+  const dots = everyRow ? new Set() : dotIndexes(xs.map((e) => e.x), 12);
   const ends = endLabelLayout(
     series
       .filter((s) => has(pts[pts.length - 1][s.key]))
@@ -153,7 +158,7 @@ export default function MotorRateTrendChart({
     <div className="mrt" style={{ maxWidth: 480 }}>
       <div className="tl-frame" tabIndex={0} role="group" aria-label={ariaLabel} onClick={onClick} onKeyDown={onKeyDown}>
         <svg className="mrt-svg" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }}>
-          <Axis axis={axis} y={y} xs={xs} top={reversed ? axis.lo : axis.hi} tickUnit={tickUnit} tickDigits={tickDigits} />
+          <Axis axis={axis} y={y} xs={xs} top={reversed ? axis.lo : axis.hi} tickUnit={tickUnit} tickDigits={tickDigits} everyRow={everyRow} />
           {pts.map((p, k) => (
             <g key={p.date} className="mrt-pt" data-date={p.date} data-x={xs[k].x} />
           ))}

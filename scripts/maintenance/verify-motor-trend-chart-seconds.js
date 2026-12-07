@@ -24,6 +24,8 @@ const read = (c) => {
     frameLabel: c.querySelector(".mrt-pick-label")?.textContent ?? null,
     frameValues: [...c.querySelectorAll(".tl-pick-values b")].map((el) => el.textContent),
     endValues: [...c.querySelectorAll(".mrt-end-value")].map((el) => el.textContent),
+    xLabels: [...c.querySelectorAll(".mrt-x")].map((el) => el.textContent),
+    dots: c.querySelectorAll(".mrt-line circle").length,
   };
 };
 const chart = "components/analysis/MotorRateTrendChart.jsx";
@@ -57,6 +59,25 @@ check("秒: 目盛りに % を付けない", sec.tickTexts.every((x) => !x.inclu
 check("秒: 同じ値が続く日も点を残す（行ごと）", sec.dates.join("/") === "10-01/10-05/10-09/10-12");
 check("秒: 図の下の枠は渡した見出しで、最新の日の値を2桁と単位で出す", sec.frameLabel === "10/12 の展示タイム" && sec.frameValues.join("/") === "6.92秒");
 check("秒: 右端の値は2桁", sec.endValues.join("/") === "6.92");
+check("秒: 日ごとの点には丸を打たず、最新の点だけ丸", sec.dots === 1);
+
+// 日ごとの点の横軸の目盛りは月の変わり目（近すぎる目盛りは落とす）
+const months = await drawPart(
+  chart,
+  {
+    data: ["10-01", "10-20", "11-02", "11-03", "12-10", "01-05", "01-06", "02-01"].map((date, i) => ({ date, exhibition_time: 6.8 + i / 100 })),
+    series: [{ key: "exhibition_time", name: "展示", color: "var(--brand-accent-primary)" }],
+    ariaLabel: "展示タイムの推移",
+    axis: { lo: 6.6, hi: 7, ticks: [6.6, 6.8, 7] },
+    reversed: true,
+    everyRow: true,
+    digits: 2,
+    tickDigits: 2,
+  },
+  read,
+);
+// 8点を幅 240 に並べると隣は約34。12/10 の次の 1/5 は近すぎて落とし、年をまたいだ 2/1 は打つ
+check("秒: 横軸の目盛りは月の変わった最初の点で、前の目盛りに近すぎる月は落とす（年をまたいでも）", months.xLabels.join(" ") === "10/1 11/2 12/10 2/1");
 
 // 率（既定）: 節の途中の同じ値の日は落とし、いちばん上の目盛りに %、値は1桁
 const rate = await drawPart(
@@ -78,6 +99,7 @@ const rate = await drawPart(
 check("率: 値の変わらない日を落とし、節ごとに点", rate.dates.join("/") === "10-01/10-05");
 check("率: 大きい値ほど上に描き、いちばん上の目盛りにだけ % を付ける", rate.tickYs.every((y, i) => i === 0 || y < rate.tickYs[i - 1]) && rate.tickTexts.filter((x) => x.endsWith("%")).length === 1 && rate.tickTexts[rate.tickTexts.length - 1].endsWith("%"));
 check("率: 枠の値は1桁と %", rate.frameValues.join("/") === "55.0%/35.0%");
+check("率: 横軸の目盛りは先頭と最新（節ごと）で、節の点に丸", rate.xLabels.join(" ") === "10/1 10/5" && rate.dots === 4);
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} 件 NG`);
