@@ -239,8 +239,9 @@ for (const lang of LANGS) {
     basic?.note === t("dataTable.expectedCourseWinRateNote"));
   check(`[${lang}] データ出走表から旧い枠番勝率の行が消える`,
     !buildBasicIndicatorRows(args).some((r) => r.key === "courseRate"));
-  // 5号艇の 90% は warn なので金枠の候補にしない
-  check(`[${lang}] 金枠は ok の艇だけで比べる`, basic?.best?.size === 1 && basic.best.has(1),
+  // 想定コース1着率には金枠を付けない。金の94〜96%が1号艇で「1号艇」の言い換えになる
+  // （M 規則2、H5 オーナー承認 2026-12-07、docs/design/gold-best-of-six/result.md。前は ok の艇だけで比べて1号艇に金）
+  check(`[${lang}] 想定コース1着率に金枠を付けない`, basic?.best?.size === 0,
     JSON.stringify([...(basic?.best ?? [])]));
   check(`[${lang}] 一覧カード（buildIndicatorRows）は旧い行のまま`,
     buildIndicatorRows({ t, players, analysis: {} }).some((r) => r.key === "courseRate"));
