@@ -15,6 +15,7 @@ export function OfficialLinkBanner({ officialUrl, t }) {
   if (!officialUrl) return null;
   return (
     <div
+      className="official-link-banner"
       style={{
         marginTop: "1rem",
         marginBottom: "1.5rem",

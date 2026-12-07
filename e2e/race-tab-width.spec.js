@@ -89,8 +89,15 @@ for (const width of [1280, 1440, 1920, 2560]) {
     ]) {
       const r = await rectOf(page, sel);
       expect(r, `${sel} がある`).not.toBeNull();
-      near(r.left, col.left, `${sel} の左端`);
       near(r.right, col.right, `${sel} の右端`);
+      // 1200〜1439px は思考アシストの入口をタブの上の帯の右端に置く（pc-zero、オーナー承認 2026-12-07）。
+      // 左端は列の中（列の左端より右、右端より左）
+      if (sel === ".assist-entry-row" && width < 1440) {
+        expect(r.left, `${sel} の左端は列の左端より右`).toBeGreaterThan(col.left);
+        expect(r.left, `${sel} の左端は列の中`).toBeLessThan(col.right);
+      } else {
+        near(r.left, col.left, `${sel} の左端`);
+      }
     }
 
     // どのタブでも、中身の一番外の箱は列の左右の端と同じ
