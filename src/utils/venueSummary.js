@@ -30,7 +30,7 @@ const diffOf = (rate, national) =>
  * @param {(key: string, params?: object) => string} t
  * @param {number} venueCode - 1〜24
  * @param {typeof VENUE_SUMMARY_STATS} [stats]
- * @returns {{course: string, techniques: string} | null} 会場の値が無ければ null
+ * @returns {{course: string, techniques: string, notable: string|null} | null} 会場の値が無ければ null。notable は偶然の幅を超えた差の名前（無ければ null）
  */
 export function venueSummaryLines(t, venueCode, stats = VENUE_SUMMARY_STATS) {
   const venue = stats.venues[venueCode];
@@ -71,7 +71,16 @@ export function venueSummaryLines(t, venueCode, stats = VENUE_SUMMARY_STATS) {
   const techniques = t("venueSummary.techniques", {
     list: items.join(t("listSeparator")),
   });
-  return { course, techniques };
+  // 偶然の幅を超えた差（Bonferroni を通った物、vsNational）の名前。字の判定の代わりに「?」で示す（plan.md §14 V-22）
+  const notable = [
+    venue.vsNational.course1 ? t("venueSummary.course1Name") : null,
+    ...topSlugs.filter((slug) => venue.vsNational[slug]).map((slug) => t(`techniques.${slug}`)),
+  ].filter(Boolean);
+  return {
+    course,
+    techniques,
+    notable: notable.length > 0 ? notable.join(t("venueSummary.namesSeparator")) : null,
+  };
 }
 
 /** 要約の期間（2025/10/31〜2026/10/30 の形。カードの脚注と同じ） */
