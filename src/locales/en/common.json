@@ -4121,7 +4121,7 @@
       },
       "allvenues": {
         "title": "About All Venues at a Glance",
-        "dataView": "From race results over the past 90 days, this lists each of the 24 venues' trifecta outcomes (the 1-2-3 rate and the top two other combinations) and the share of winning techniques, next to the nationwide row. Updated daily.",
+        "dataView": "This lists each of the 24 venues' trifecta outcomes (past 90 days; the 1-2-3 rate and the top two other combinations) and the share of winning techniques (past year), next to the nationwide row. Updated daily.",
         "tips": [
           {
             "strong": "Nationwide row",
@@ -4184,7 +4184,8 @@
       "jumpTechnique": "To techniques ↓",
       "technique": {
         "title": "Winning techniques by venue",
-        "caption": "Share of the winner's technique (%). Megumare is a count. Bold values with a boxed difference (pt) differ from the rest of the country by more than chance would explain (Nige, Makuri and Makuri-zashi only). Tap a venue name to open its Winning Technique tab",
+        "cond": "Past year · {{n}} venues",
+        "caption": "Share of the winner's technique (%). Megumare is a count. Bold values with a boxed difference (pt) differ from the rest of the country by more than chance would explain (Nige, Makuri and Makuri-zashi only). Tap a venue name to open its Winning Technique tab (past 90 days)",
         "times": "{{n}}",
         "note": "Excludes cancelled and void races and races without a recorded technique. Nige largely overlaps with a 1st-place finish from course 1. Grey text means fewer than 30 races",
         "diff": "{{d}}pt"
