@@ -44,7 +44,9 @@ function OutcomePatternPreviewTable({
               </td>
               <td className="count">{pattern.count}</td>
               <td className="probability">
-                {patternRate(pattern, boatTotalRaces)?.toFixed(2) ?? "-"}%
+                {patternRate(pattern, boatTotalRaces) == null
+                  ? "-"
+                  : `${patternRate(pattern, boatTotalRaces).toFixed(2)}%`}
               </td>
               <td className="payout">
                 {pattern.avg_payout
