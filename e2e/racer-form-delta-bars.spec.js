@@ -52,6 +52,19 @@ for (const width of [375, 1440]) {
     );
     for (const s of sides) expect(s.negative ? s.left : s.right).toBe(true);
 
+    // 差の数字は名前の欄と今の値の欄に重ならない（一番長い棒でも）
+    const overlaps = await rows.evaluateAll((els) =>
+      els.flatMap((el) => {
+        const d = el.querySelector(".rfd-delta");
+        if (!d) return [];
+        const r = d.getBoundingClientRect();
+        const who = el.querySelector(".rfd-who").getBoundingClientRect();
+        const cur = el.querySelector(".rfd-current").getBoundingClientRect();
+        return r.left < who.right - 1 || r.right > cur.left + 1 ? [d.textContent] : [];
+      }),
+    );
+    expect(overlaps).toEqual([]);
+
     // 今の全国勝率と約90日前の値は数字で出る
     await expect(rows.first().locator(".rfd-current")).toHaveText(/^\d+\.\d{2}$/);
     await expect(page.locator(".rfd-past").first()).toContainText(/約90日前 \d+\.\d{2}|データなし/);
