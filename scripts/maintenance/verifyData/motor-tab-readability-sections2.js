@@ -75,11 +75,22 @@ async function section6_3(ctx) {
   const H = (key) => tJa(`analysis.motor.${key}`);
   const exhibitionTicks = (times) =>
     exhibitionTimeAxis(times).ticks.map((x) => x.toFixed(2));
-  const ex = drill.charts[H("exhibitionTrendHeading")];
+  const ex = drill.trendCharts[H("exhibitionTrendHeading")];
   check(
     "モータ情報の展示タイムの推移は縦軸を反転し（速いほど上）、渡した目盛りを全部出す（描いたグラフ）",
     ex?.yTicks.join("/") === exhibitionTicks([6.8, 6.9, 6.75]).join("/") &&
       ex.yTickYs.every((y, i) => i === 0 || y > ex.yTickYs[i - 1]),
+  );
+  // 節の平均（オーナー 12/7「節の平均・全幅」）: 暦の日が続いた 10/1〜10/3 は1点（平均 6.90）、10/10 は別の節。押す前の枠は最新の節（途中のことがあるので「ここまで」）の各日
+  const row = (date, exhibition_time) => ({ date, motor_2rate: 30, motor_3rate: 50, exhibition_time });
+  const meet = await ctx.scenes.drillScene({
+    trendData: { trend: [row("2026-10-01", 6.8), row("2026-10-02", 6.9), row("2026-10-03", 7.0), row("2026-10-10", 6.7)] },
+  });
+  check(
+    "モータ情報の展示タイムの推移は節ごとの平均の点で描き、押す前の枠に最新の節の各日の値を出す（描いたグラフ）",
+    meet.trendCharts[H("exhibitionTrendHeading")]?.xTicks.join("/") === "10-01/10-10" &&
+      meet.text.includes(tJa("analysis.motor.exhibitionFrameDays", { list: "10/10\u00a06.70" })) &&
+      meet.text.includes(tJa("analysis.motor.exhibitionFrameLabelLatest", { start: "10/10", n: 1 })),
   );
 }
 
@@ -87,7 +98,7 @@ async function section6_4(ctx) {
   const { check, drill, exhibitionTimeAxis, racerCardView: card, tJa } = ctx;
   const exhibitionTicks = (times) =>
     exhibitionTimeAxis(times).ticks.map((x) => x.toFixed(2));
-  const ex = drill.charts[tJa("analysis.motor.exhibitionTrendHeading")];
+  const ex = drill.trendCharts[tJa("analysis.motor.exhibitionTrendHeading")];
   // 展示タイムの縦軸の端は0.2秒の倍数（6.43 / 6.63 … や上端だけ7.10にしない）
   // 範囲だけ渡すと recharts が5本に等分し、幅0.6秒で 6.80/6.95/7.10… になった（ファン評価）
   const axisA = exhibitionTimeAxis([6.86, 7.31]);

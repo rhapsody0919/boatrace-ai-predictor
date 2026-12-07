@@ -21,7 +21,8 @@ async function section4_1(ctx) {
     Object.values(drill.charts)
       .filter(Boolean)
       .every((c) => c.yLabelAnchor === "middle") &&
-      drill.charts[H("exhibitionTrendHeading")]?.yTicks.every((x) =>
+      // 展示タイムは共通の推移の図（縦軸の名前は持たず単位は値に付ける。R-141・T-13 の H5、オーナー承認 12/7）
+      drill.trendCharts[H("exhibitionTrendHeading")]?.yTicks.every((x) =>
         /^\d+\.\d{2}$/.test(x),
       ),
   );

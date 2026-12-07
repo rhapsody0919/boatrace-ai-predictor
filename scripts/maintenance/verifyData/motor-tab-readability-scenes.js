@@ -166,6 +166,30 @@ export function drillState(over = {}) {
   };
 }
 
+/** 描いた共通の推移の図（MotorRateTrendChart の SVG）の読み: 点の日・縦軸の目盛りの値と y・線 */
+function trendChartFacts(root) {
+  const yTicks = [...root.querySelectorAll(".mrt-y")];
+  return {
+    xTicks: [...root.querySelectorAll(".mrt-pt")].map((el) => el.getAttribute("data-date")),
+    yTicks: yTicks.map((el) => el.getAttribute("data-tick")),
+    yTickYs: yTicks.map((el) => Number(el.getAttribute("y"))),
+    curves: [...root.querySelectorAll(".mrt-line polyline")].map((el) => el.getAttribute("points") ?? ""),
+  };
+}
+
+/** 見出し → その下に描いた共通の推移の図（率・展示タイム。R-141・T-13。無ければ null） */
+function trendChartsByHeading(container) {
+  const out = {};
+  let heading = null;
+  for (const el of container.querySelectorAll("h3.selected-motor-heading, .mrt")) {
+    if (el.matches("h3")) {
+      heading = el.textContent;
+      out[heading] = null;
+    } else if (heading !== null) out[heading] = trendChartFacts(el);
+  }
+  return out;
+}
+
 /** ドリルダウンを描き、見出し → グラフ、見出し → 節の本文、注記・機力指数の行・会場内順位の札を返す */
 export async function drillScene(over = {}) {
   return drawMotor(drillState(over), (c) => {
@@ -173,8 +197,13 @@ export async function drillScene(over = {}) {
     return {
       headings,
       charts: chartsByHeading(c),
-      // 率の推移は recharts でなく SVG の図（MotorRateTrendChart、2026-12-01）。節ごとの点の日（MM-DD）
-      rateDates: [...c.querySelectorAll(".mrt-pt")].map((el) => el.getAttribute("data-date")),
+      // 共通の推移の図（率・展示タイム、MotorRateTrendChart の SVG）の見出し → 読み
+      trendCharts: trendChartsByHeading(c),
+      // 率の推移は recharts でなく SVG の図（MotorRateTrendChart、2026-12-01）。節ごとの点の日（MM-DD）。
+      // 展示タイムの推移も同じ図（R-141・T-13）なので、率の図（展示タイムの見出しの名でない図）の点だけ
+      rateDates: [...c.querySelectorAll(".mrt")]
+        .filter((m) => m.querySelector(".tl-frame")?.getAttribute("aria-label") !== tJa("analysis.motor.exhibitionTrendHeading"))
+        .flatMap((m) => [...m.querySelectorAll(".mrt-pt")].map((el) => el.getAttribute("data-date"))),
       sections: Object.fromEntries(headings.map((h) => [h, sectionText(c, h)])),
       notes: texts(c, ".table-note"),
       empties: texts(c, ".empty-state"),
