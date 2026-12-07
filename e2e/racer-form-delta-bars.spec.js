@@ -57,7 +57,9 @@ for (const width of [375, 1440]) {
       els.flatMap((el) => {
         const d = el.querySelector(".rfd-delta");
         if (!d || !d.textContent) return [];
-        const r = d.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(d);
+        const r = range.getBoundingClientRect(); // 列の箱でなく、数字の文字そのものの幅
         const who = el.querySelector(".rfd-who").getBoundingClientRect();
         const cur = el.querySelector(".rfd-current").getBoundingClientRect();
         return r.left < who.right + 4 || r.right > cur.left - 4 ? [d.textContent] : []; // 4px 以上あける（「2.40-0.64」とくっつかない）

@@ -6,8 +6,8 @@
 .rfd-title {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
-  margin: 0 0 var(--space-2);
+  gap: var(--spacing-1);
+  margin: 0 0 var(--spacing-2);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
@@ -18,7 +18,7 @@
 .rfd-scale {
   display: grid;
   grid-template-columns: 7rem minmax(0, 1fr) 3.2rem 2.8rem;
-  gap: var(--space-2);
+  gap: var(--spacing-2);
   align-items: center;
 }
 
@@ -44,7 +44,7 @@
 .rfd-row {
   width: 100%;
   min-height: 44px;
-  padding: var(--space-1) 0;
+  padding: var(--spacing-1) 0;
   border: 0;
   border-top: var(--border-width-1) solid var(--border-hairline);
   background: transparent;
@@ -67,7 +67,7 @@
 .rfd-name-line {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--spacing-1);
   min-width: 0;
 }
 
