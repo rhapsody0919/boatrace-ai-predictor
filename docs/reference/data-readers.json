@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3459,
+    "sourceFiles": 3452,
     "filesWithAccess": 351,
     "tableReaders": 1030,
     "tableWriters": 210,
@@ -1632,7 +1632,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/motorQueries6.js:120",
+          "ref": "src/services/motorQueries6.js:129",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1655,7 +1655,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries6.js:136",
+          "ref": "src/services/motorQueries6.js:145",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1866,8 +1866,8 @@
             "scripts/maintenance/verifyData/pre-race-parsers-scenes-5.js:247",
             "scripts/sns/pushSetsuKiryokuShortStore.js:120",
             "src/services/meetQueries2.js:157",
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
             "src/services/motorQueries7.js:115",
             "src/services/raceQueries.js:286",
             "src/services/raceQueries.js:36",
@@ -1899,8 +1899,8 @@
             "scripts/maintenance/verify-analogy-v16.js:318",
             "scripts/maintenance/verifyData/pre-race-parsers-scenes-5.js:247",
             "src/services/meetQueries2.js:157",
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
             "src/services/motorQueries7.js:115",
             "src/services/raceQueries.js:286",
             "src/services/raceQueries.js:36",
@@ -1928,8 +1928,8 @@
             "scripts/lib/exhibitionRunForRaces.js:196",
             "scripts/maintenance/verify-analogy-v16.js:318",
             "src/services/meetQueries2.js:157",
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
             "src/services/motorQueries7.js:115",
             "src/services/raceQueries2.js:188",
             "src/services/raceQueries2.js:66",
@@ -1964,8 +1964,8 @@
         },
         "tilt": {
           "readers": [
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
             "src/services/raceQueries2.js:188"
           ],
           "writers": [],
@@ -1973,8 +1973,8 @@
         },
         "propeller_change": {
           "readers": [
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
             "src/services/motorQueries7.js:115"
           ],
           "writers": [],
@@ -1982,8 +1982,8 @@
         },
         "parts_changed": {
           "readers": [
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
             "src/services/motorQueries7.js:115"
           ],
           "writers": [],
@@ -1991,43 +1991,43 @@
         },
         "adjustment_weight": {
           "readers": [
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136"
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145"
           ],
           "writers": [],
           "sql": []
         },
         "today_weight": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
         },
         "prev_race_no": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
         },
         "prev_entry_course": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
         },
         "prev_start_timing": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
         },
         "prev_finish_rank": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
@@ -2039,7 +2039,7 @@
         },
         "updated_at": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": [
@@ -2049,7 +2049,7 @@
         "exhibition_course": {
           "readers": [
             "scripts/lib/analogyV16Exhibition.js:156",
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
@@ -2066,7 +2066,7 @@
         },
         "prev_finish_mark": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
@@ -2083,7 +2083,7 @@
             "scripts/lib/snsTodayDigestV3.js:93",
             "scripts/maintenance/verify-analogy-v16.js:318",
             "scripts/sns/pushSetsuKiryokuShortStore.js:120",
-            "src/services/motorQueries6.js:120",
+            "src/services/motorQueries6.js:129",
             "src/services/raceQueries2.js:188"
           ],
           "writers": [],
