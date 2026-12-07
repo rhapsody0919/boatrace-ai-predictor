@@ -3,9 +3,10 @@
  * 推移の図の共通の形: 1枚の図・共通の縦軸に線を重ね、右端に名前と値、押す（←→ Home End Esc）と縦の点線と
  * 図の下の決まった枠に値を出す。押す前は最新の点を出す。点は節ごとに1つ（src/pure/motorRateTrendView.js）。
  * 横の位置は推移の行の番号（年をまたぐ MM-DD を日付として並べない）
- * 秒の値（展示タイム）にも使う: 縦軸を渡し、上ほど速い向き（reversed）、点は行ごと（everyRow）、桁と単位を選ぶ（R-141・T-13、オーナー 12/7）
+ * 秒の値（展示タイム）にも使う: 縦軸を渡し、上ほど速い向き（reversed）、点は行ごと（everyRow）、桁と単位を選ぶ（R-141・T-13、オーナー 12/7）。
+ * fitWidth は箱の幅いっぱいに描く（viewBox の幅を箱の幅に合わせ、文字の大きさは変えない。1440px で詰まらないように、オーナー 12/7「全幅」）
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { endLabelLayout } from "../../pure/endLabelLayout.js";
 import {
@@ -16,10 +17,8 @@ import {
 } from "../../pure/motorRateTrendView.js";
 import "../common/TrendLegend.css";
 
-const W = 340;
+const NARROW = 340;
 const H = 200;
-const L = 30;
-const R = 70;
 const TOP = 8;
 const BOTTOM = H - 22;
 const md = (mmdd) => mmdd.replace(/^0/, "").replace("-0", "/").replace("-", "/");
@@ -43,7 +42,21 @@ function useMeetPick(n) {
   return { pick: p, setPick, onKeyDown };
 }
 
-function Axis({ axis, y, xs, top, tickUnit, tickDigits, everyRow }) {
+// 箱の幅（px）。ResizeObserver の無い所（試しの描画）は null で、既定の幅で描く
+function useBoxWidth() {
+  const ref = useRef(null);
+  const [width, setWidth] = useState(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width];
+}
+
+function Axis({ axis, y, xs, top, tickUnit, tickDigits, everyRow, g: { W, L, R } }) {
   // 節ごとの点（率）は先頭・真ん中・最新。日ごとの点（展示タイム）は月の変わり目（点が多く、真ん中1つでは時期が読めない）
   const labels = everyRow
     ? monthTickIndexes(xs.map((e) => e.date), xs.map((e) => e.x), 40)
@@ -124,13 +137,20 @@ function valueText(t, s, p, digits, unit) {
  * @param {boolean} [props.everyRow] 行ごとに点（既定は値の変わった行だけ＝節ごと）
  * @param {number} [props.digits] 値の小数の桁（既定1）。目盛りは tickDigits（既定0）
  * @param {string} [props.unit] 値の単位（既定 %）。tickUnit（既定 %）は図のいちばん上の目盛りにだけ付ける
- * @param {(date: string) => string} [props.frameLabel] 図の下の枠の見出し（date は M/D。既定は率の「節の初日の値」）
+ * @param {(date: string, point: object, md: (mmdd: string) => string) => string} [props.frameLabel] 図の下の枠の見出し（date は M/D。既定は率の「節の初日の値」）
+ * @param {(point: object, md: (mmdd: string) => string) => string|null} [props.frameDetail] 枠の値の下の1行（節の各日の値等）
+ * @param {string} [props.endUnit] 右端の値の単位（既定なし）
+ * @param {number} [props.left] 左の余白（目盛りの文の幅。既定30）・[props.right] 右の余白（右端の札。既定70）
+ * @param {boolean} [props.fitWidth] 箱の幅いっぱいに描く（既定は幅 340 を最大 480px に伸ばす）
  */
 export default function MotorRateTrendChart({
   data, series, ariaLabel, axis: givenAxis, reversed = false, everyRow = false,
-  digits = 1, tickDigits = 0, unit = "%", tickUnit = "%", frameLabel,
+  digits = 1, tickDigits = 0, unit = "%", tickUnit = "%", frameLabel, frameDetail,
+  endUnit = "", left: L = 30, right: R = 70, fitWidth = false,
 }) {
   const { t } = useTranslation();
+  const [boxRef, boxWidth] = useBoxWidth();
+  const W = fitWidth && boxWidth ? Math.max(NARROW, Math.round(boxWidth)) : NARROW;
   const keys = series.map((s) => s.key);
   const pts = everyRow ? data : meetPoints(data, keys);
   const { pick, setPick, onKeyDown } = useMeetPick(pts.length);
@@ -155,10 +175,10 @@ export default function MotorRateTrendChart({
     setPick(k === pick ? null : k);
   };
   return (
-    <div className="mrt" style={{ maxWidth: 480 }}>
+    <div className="mrt" ref={boxRef} style={fitWidth ? undefined : { maxWidth: 480 }}>
       <div className="tl-frame" tabIndex={0} role="group" aria-label={ariaLabel} onClick={onClick} onKeyDown={onKeyDown}>
         <svg className="mrt-svg" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }}>
-          <Axis axis={axis} y={y} xs={xs} top={reversed ? axis.lo : axis.hi} tickUnit={tickUnit} tickDigits={tickDigits} everyRow={everyRow} />
+          <Axis axis={axis} y={y} xs={xs} top={reversed ? axis.lo : axis.hi} tickUnit={tickUnit} tickDigits={tickDigits} everyRow={everyRow} g={{ W, L, R }} />
           {pts.map((p, k) => (
             <g key={p.date} className="mrt-pt" data-date={p.date} data-x={xs[k].x} />
           ))}
@@ -175,6 +195,7 @@ export default function MotorRateTrendChart({
               </text>
               <text x={W - R + 45} y={e.yy + 4} className="tl-end-value mrt-end-value" style={{ fontWeight: 700 }}>
                 {pts[pts.length - 1][e.s.key].toFixed(digits)}
+                {endUnit}
               </text>
             </g>
           ))}
@@ -182,7 +203,7 @@ export default function MotorRateTrendChart({
       </div>
       <div className="tl-pick" aria-live="polite">
         <p className="tl-pick-hint">{t("trendLegend.pickHint")}</p>
-        <p className="tl-pick-label mrt-pick-label">{frameLabel ? frameLabel(md(pts[at].date)) : t("analysis.motor.rateFrameLabel", { date: md(pts[at].date) })}</p>
+        <p className="tl-pick-label mrt-pick-label">{frameLabel ? frameLabel(md(pts[at].date), pts[at], md) : t("analysis.motor.rateFrameLabel", { date: md(pts[at].date) })}</p>
         <ul className="tl-pick-values" style={{ gridTemplateColumns: "1fr" }}>
           {series.map((s) => (
             <li key={s.key}>
@@ -191,6 +212,7 @@ export default function MotorRateTrendChart({
             </li>
           ))}
         </ul>
+        {frameDetail?.(pts[at], md) && <p className="tl-pick-hint mrt-pick-detail">{frameDetail(pts[at], md)}</p>}
       </div>
     </div>
   );
