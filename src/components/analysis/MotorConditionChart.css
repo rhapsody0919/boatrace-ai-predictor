@@ -411,7 +411,7 @@
 
 /* 選んだ行（.ind-selected-row）の1位のセルは、行の地で金を塗りつぶさず、金の地と枠に行の上下の線を足す
    （M 規則3 のファン評価 12/7: 金と重なった所） */
-.ind-selected-row.ind-selected-row > td.motor-stat-rank1 {
+.mcc-list-table .ind-selected-row > td.motor-stat-rank1 {
   box-shadow:
     inset 0 2px 0 var(--text-primary),
     inset 0 -2px 0 var(--text-primary),
