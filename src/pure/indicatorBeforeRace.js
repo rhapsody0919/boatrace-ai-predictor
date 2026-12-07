@@ -22,7 +22,7 @@ export const BEFORE_RACE_INDICATORS = [
     sources: ["race.exhibitionTime"],
     window: "このレースの展示",
     format: "fixed",
-    compare: { direction: "min", digits: 2, minN: null },
+    compare: { direction: "min", digits: 2, minN: null, gold: "verified" },
     select: ({ analysis }) =>
       new Map(
         (analysis?.exhibitionTime ?? []).map((r) => [
@@ -49,7 +49,7 @@ export const BEFORE_RACE_INDICATORS = [
     sources: ["race.stPredictability"],
     window: "このレースの展示",
     format: "fixed",
-    compare: { direction: "min", digits: 2, minN: null },
+    compare: { direction: "min", digits: 2, minN: null, gold: "unmeasured" },
     // 展示でフライング・出遅れした艇（F.01 等）は値を持たせない。印を外した正の数のままだと、
     // F の艇が一番早く見えて金枠が付いた（BOA-759）。次に早い艇が最良になる（今までどおり）
     select: ({ analysis }) =>

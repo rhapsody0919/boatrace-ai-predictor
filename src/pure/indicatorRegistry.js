@@ -3,7 +3,12 @@
  * 定義の型と決まりは docs/design/indicator-parts/plan.md §3。
  *
  * - getIndicator: id から定義を引く。改名した id は ALIASES（旧 id → 新 id）で読み替える
- * - bestOfIndicator: 定義の比べ方（向き・表示の桁・hidden の除外）で6艇の最良を返す
+ * - bestOfIndicator: 定義の比べ方（向き・表示の桁・hidden の除外）で6艇の最良を返す。
+ *   compare.gold は金の枠の効き目の根拠（M 規則2、オーナー 2026-12-07）:
+ *     "verified"   金の艇が艇番からの期待を偶然の幅を超えて上回ると確かめた（docs/design/gold-best-of-six/result.md）
+ *     "rejected"   確かめて上回らなかった・1号艇の言い換えだった → 金を付けない
+ *     "unmeasured" 手元のデータで測れず、本番の読み取りを待つ → 測るまで今の金のまま
+ *   欄の無い定義は、まだ振り分けていない物として今の金のまま
  * - formatIndicatorParts: 定義の書き方（src/pure/dataFormat.js の関数の名前）で { text, unit } を返す
  */
 import { bestOf } from "./bestOf.js";
@@ -31,11 +36,11 @@ export const getIndicator = (id) => BY_ID.get(ALIASES[id] ?? id) ?? null;
 /**
  * @param {object} def 指標の定義
  * @param {Map<number, {value: number|null, hidden?: boolean}>} values select の戻り値
- * @returns {Set<number>} 最良の艇番（比べない指標・差が無いときは空）
+ * @returns {Set<number>} 最良の艇番（比べない指標・効き目を確かめて退けた指標・差が無いときは空）
  */
 export function bestOfIndicator(def, values) {
-  const { direction, digits } = def.compare ?? {};
-  if (!direction) return new Set();
+  const { direction, digits, gold } = def.compare ?? {};
+  if (!direction || gold === "rejected") return new Set();
   const candidates = [...(values ?? new Map())].map(([boat, v]) => ({
     boat,
     value: v?.value ?? null,

@@ -59,7 +59,7 @@ export const MOTOR_INDICATORS = [
     sources: ["race.motor", "players"],
     window: "過去90日（自社の再計算。窓の走が0の艇は公式の値）",
     format: "rateParts",
-    compare: { direction: "max", digits: 1, minN: null },
+    compare: { direction: "max", digits: 1, minN: null, gold: "verified" },
     select: selectMotorRates,
     detailTab: "motor",
     adornment: "motorPowerLink",
