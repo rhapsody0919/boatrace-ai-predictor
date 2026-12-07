@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T10:50:25.566Z",
+  "generated_at": "2026-12-07T10:52:03.758Z",
   "definition": {
     "periods": [124,136],
     "racer_ids": [5070,5420],
@@ -15,42 +15,21 @@
   },
   "racers": 351,
   "per_period": [
-    {"pn":124,"lo":5070,"hi":5094,"racers":25},
-    {"pn":125,"lo":5095,"hi":5122,"racers":28},
-    {"pn":126,"lo":5123,"hi":5146,"racers":24},
-    {"pn":127,"lo":5147,"hi":5175,"racers":29},
-    {"pn":128,"lo":5176,"hi":5203,"racers":28},
-    {"pn":129,"lo":5204,"hi":5231,"racers":28},
-    {"pn":130,"lo":5232,"hi":5258,"racers":27},
-    {"pn":131,"lo":5259,"hi":5283,"racers":25},
-    {"pn":132,"lo":5284,"hi":5310,"racers":27},
-    {"pn":133,"lo":5311,"hi":5337,"racers":27},
-    {"pn":134,"lo":5338,"hi":5362,"racers":25},
-    {"pn":135,"lo":5363,"hi":5391,"racers":29},
-    {"pn":136,"lo":5392,"hi":5420,"racers":29}
+    {"pn":124,"lo":5070,"hi":5094,"racers":25,"unlisted":2},
+    {"pn":125,"lo":5095,"hi":5122,"racers":28,"unlisted":4},
+    {"pn":126,"lo":5123,"hi":5146,"racers":24,"unlisted":0},
+    {"pn":127,"lo":5147,"hi":5175,"racers":29,"unlisted":4},
+    {"pn":128,"lo":5176,"hi":5203,"racers":28,"unlisted":1},
+    {"pn":129,"lo":5204,"hi":5231,"racers":28,"unlisted":2},
+    {"pn":130,"lo":5232,"hi":5258,"racers":27,"unlisted":1},
+    {"pn":131,"lo":5259,"hi":5283,"racers":25,"unlisted":1},
+    {"pn":132,"lo":5284,"hi":5310,"racers":27,"unlisted":0},
+    {"pn":133,"lo":5311,"hi":5337,"racers":27,"unlisted":0},
+    {"pn":134,"lo":5338,"hi":5362,"racers":25,"unlisted":0},
+    {"pn":135,"lo":5363,"hi":5391,"racers":29,"unlisted":0},
+    {"pn":136,"lo":5392,"hi":5420,"racers":29,"unlisted":2}
   ],
-  "cohort_check": {
-    "unlisted": [
-      {"pn":136,"debut_month":"2025-05"},
-      {"pn":127,"debut_month":"2020-11"},
-      {"pn":124,"debut_month":"2019-05"},
-      {"pn":127,"debut_month":"2020-11"},
-      {"pn":136,"debut_month":"2025-05"},
-      {"pn":130,"debut_month":"2022-05"},
-      {"pn":129,"debut_month":"2021-11"},
-      {"pn":125,"debut_month":"2019-11"},
-      {"pn":131,"debut_month":"2022-11"},
-      {"pn":129,"debut_month":"2021-11"},
-      {"pn":127,"debut_month":"2020-11"},
-      {"pn":125,"debut_month":"2019-11"},
-      {"pn":125,"debut_month":"2019-11"},
-      {"pn":125,"debut_month":"2019-11"},
-      {"pn":127,"debut_month":"2020-11"},
-      {"pn":124,"debut_month":"2019-05"},
-      {"pn":128,"debut_month":"2021-05"}
-    ],
-    "late_debut": [{"pn":132,"debut_month":"2024-03"}]
-  },
+  "cohort_check": {"unlisted":17,"late_debut":[{"pn":132,"debut_month":"2024-03"}]},
   "branch_fallback": 0,
   "lines": [
     {

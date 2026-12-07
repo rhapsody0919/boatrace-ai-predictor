@@ -84,7 +84,7 @@ export function checkCohort(racers) {
   if (veterans.length || badUnlisted.length)
     throw new Error(`番号の範囲が崩れた: 前に出走のある人 ${veterans.length}・名簿に無く月の合わない人 ${badUnlisted.length}`);
   return {
-    unlisted: racers.filter((r) => !r.inProfiles).map((r) => ({ pn: r.pn, debut_month: r.debutMonth })),
+    unlisted: racers.filter((r) => !r.inProfiles).length,
     late_debut: racers.filter((r) => r.inProfiles && late(r)).map((r) => ({ pn: r.pn, debut_month: r.debutMonth })),
   };
 }
@@ -233,7 +233,10 @@ async function main() {
         caveat: "個人の値は出さない。検定が有意でなければ『最も早い』と言わない。上位と下位だけを抜き出して見せない",
       },
       racers: racers.length,
-      per_period: ranges.map((r) => ({ ...r, racers: racers.filter((x) => x.pn === r.pn).length })),
+      per_period: ranges.map((r) => {
+        const rs = racers.filter((x) => x.pn === r.pn);
+        return { ...r, racers: rs.length, unlisted: rs.filter((x) => !x.inProfiles).length };
+      }),
       cohort_check: checkCohort(racers),
       branch_fallback: racers.filter((r) => r.fallback).length,
       lines: RUN_LINES.map((line) => summarize(racers, line)),

@@ -28,7 +28,7 @@ assert.equal(registrationMonth(132), "2023-05");
 const ok = { pn: 132, debutMonth: "2023-05", priorPeriods: 0, inProfiles: true };
 const chk = checkCohort([ok, { ...ok, debutMonth: "2024-03" }, { ...ok, inProfiles: false, debutMonth: "2023-06" }]);
 assert.equal(chk.late_debut.length, 1, "名簿にある人のデビューの遅れは出すだけ");
-assert.equal(chk.unlisted.length, 1);
+assert.equal(chk.unlisted, 1);
 assert.throws(() => checkCohort([{ ...ok, priorPeriods: 1 }]), /前に出走のある人 1/, "範囲に戻ったベテランが混ざれば止める");
 assert.throws(() => checkCohort([{ ...ok, inProfiles: false, debutMonth: "2024-03" }]), /月の合わない人 1/);
 
