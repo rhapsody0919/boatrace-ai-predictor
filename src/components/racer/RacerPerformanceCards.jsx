@@ -1,4 +1,5 @@
 import { formatPercent, slashDate } from "../../utils/formatters";
+import { formatSigned } from "../../pure/dataFormat.js";
 import { useEffect, useState } from "react";
 import RacerOfficialStatsChart from "./RacerOfficialStatsChart";
 import { TREND_METRICS, metricOf, trendAxis } from "./RacerOfficialStatsLogic";
@@ -17,18 +18,10 @@ function FormCard({ formSummary }) {
         <span className="racer-stat-value">
           {formSummary.current_win_rate?.toFixed(2)}
         </span>
+        {/* 差は符号つきの数字だけ。↑↓と緑・赤は偶然の幅を見ない判定なので外した（plan.md §14、オーナー 12/6） */}
         {formSummary.delta !== null && (
-          <span
-            className={`racer-stat-delta ${
-              formSummary.delta > 0
-                ? "racer-stat-delta-up"
-                : formSummary.delta < 0
-                  ? "racer-stat-delta-down"
-                  : ""
-            }`}
-          >
-            {formSummary.delta > 0 ? "↑" : formSummary.delta < 0 ? "↓" : "→"}{" "}
-            {Math.abs(formSummary.delta).toFixed(2)}
+          <span className="racer-stat-delta">
+            {formatSigned(formSummary.delta, 2)}
           </span>
         )}
       </div>

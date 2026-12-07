@@ -175,14 +175,6 @@ tr.racer-vc-row-highlight td:first-child {
   color: var(--text-secondary);
 }
 
-.racer-stat-delta-up {
-  color: var(--color-success-text);
-}
-
-.racer-stat-delta-down {
-  color: var(--color-error-text);
-}
-
 .racer-stat-note {
   margin: var(--spacing-2) 0 0 0;
   font-size: var(--font-size-sm);
