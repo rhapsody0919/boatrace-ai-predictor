@@ -513,6 +513,78 @@ thead .rwit-today-label-th {
   border-top: var(--border-width-1) solid var(--border-hairline);
 }
 
+/* 全国の同じコースの行（比べる相手。部品 R-31）。本人の「直近3期」の直下に、弱い字・字下げで1組に見せる。
+   上の線は付けず、次の本人の行との間にだけ線を引く */
+.rwit-today-national + .rwit-today-row .rwit-today-label-th,
+.rwit-today-national + .rwit-today-row .rwit-today-metric-td,
+.rwit-today-national + .rwit-today-row .rwit-today-n-td {
+  border-top: var(--border-width-1) solid var(--border-hairline);
+}
+
+.rwit-today-national .rwit-today-label-th,
+.rwit-today-national .rwit-today-metric-td {
+  padding-top: 0;
+}
+
+/* 全選手の行は背景を変え、本人の行と型を分ける（ファン評価 12/07 G1-1・G1-2） */
+.rwit-today-national > *,
+.rwit-grid-national-row > * {
+  background: var(--surface-page);
+}
+
+.rwit-today-national-label {
+  display: block;
+  padding-left: var(--spacing-3);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.rwit-today-national-value {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 全コース表の足の全国の行（部品 R-32）。本人のセルより弱く、上に区切りの線 */
+.rwit-grid-national-row th,
+.rwit-grid-national-row td {
+  border-top: var(--border-width-1) solid var(--border-hairline);
+  padding-top: var(--spacing-2);
+  padding-bottom: var(--spacing-3);
+}
+
+.rwit-grid-national-cell {
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 値と母数を本人のセルと同じく縦に積む（375px で6列が横にあふれないよう、横に並べない） */
+.rwit-grid-national-cell .rwit-grid-value,
+.rwit-grid-national-cell .rwit-grid-n {
+  display: block;
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-normal);
+}
+
+/* 全選手の母数「8.2万」は1行のまま（375px で「(n=8.2」「万)」と折れた） */
+.rwit-grid-national-cell .rwit-grid-n {
+  white-space: nowrap;
+}
+
+/* 想定コースの表の札「全選手の1コース（直近3期）」は折ってよい。1行のままだと見出しの列が広がり、
+   375px で「2連対率」「3連対率」の見出しが2行に折れた（ファン評価 12/07 2周目） */
+.rwit-today-national-label {
+  white-space: normal;
+  max-width: 7.5em;
+}
+
+/* 札「全選手（直近3期）」は2行に折ってよい（見出しの列を広げない） */
+.rwit-grid-national-row .rwit-grid-label-th {
+  white-space: normal;
+}
+
 /* 行ごと押せる見た目にはせず、行ラベルだけをボタンにする。表の数字の上に
    ボタンの枠が重なると数字が読みにくくなるため（モバイル390px） */
 .rwit-today-label-button {
