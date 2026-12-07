@@ -6,7 +6,6 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { localizePath, getLanguage } from "../config/languages";
-import { isInCautionEnabled } from "../config/featureFlags";
 import WinningTechniqueTab from "../components/analysis/WinningTechniqueAllVenues";
 import {
   MotorConditionChart,
@@ -25,7 +24,6 @@ import {
   RaceCardDataTable,
   VenueRankingChart,
   VenueGradeMatrix,
-  VolatilityAccuracyChart,
   InCautionAccuracyChart,
   VenueMotorRanking,
   WeatherInEscapeChart,
@@ -220,12 +218,7 @@ function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId }) {
       {activeTab === "venueranking" && <VenueRankingChart />}
       {activeTab === "venuegrade" && <VenueGradeMatrix />}
       {/* BOA-822（機能フラグの側）: 旧イン崩れ指数の実績をイン崩れ注意度の段ごとの実績に。タブのキーは据え置き（?tab=volatility を壊さない） */}
-      {activeTab === "volatility" &&
-        (isInCautionEnabled() ? (
-          <InCautionAccuracyChart />
-        ) : (
-          <VolatilityAccuracyChart />
-        ))}
+      {activeTab === "volatility" && <InCautionAccuracyChart />}
       {activeTab === "weather" && (
         <WeatherInEscapeChart initialVenueCode={initialVenueCode} />
       )}
@@ -366,7 +359,7 @@ function WinningTechniqueAnalysis() {
           <section className="info-section">
             {/* BOA-822（機能フラグの側）: 旧指数の説明は出さない。注意度の中身は InCautionAccuracyChart の中に書く */}
             {TAB_KEYS.includes(activeTab) &&
-              !(activeTab === "volatility" && isInCautionEnabled()) && (
+              activeTab !== "volatility" && (
                 <TabInfo t={t} i18n={i18n} activeTab={activeTab} />
               )}
 
