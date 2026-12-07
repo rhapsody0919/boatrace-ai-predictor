@@ -119,10 +119,10 @@ test("F率には走数を添え、「?」で期間と、公式の期別成績の
   page,
 }) => {
   // 3941 は 2025年12月以降に F がある（ファン評価 GS00 3周目で「F率 0.4%」と公式の F0回が食い違って見えた）
-  // 期間・集計の違いは本文から「?」へ移した（plan.md §14 P-20、H5 オーナー承認 12/7）。走数は本文に残す
+  // 期間・集計の違いは本文から「?」へ移した（plan.md §14 P-20、H5 オーナー承認 12/7）。走数と本数は本文に残す（上の要約の F と食い違って見えないように）
   await page.goto("/racer/3941");
   const fRate = page.locator(".racer-stat-sub", { hasText: "F率" });
-  await expect(fRate).toContainText(/（\d+走）/);
+  await expect(fRate).toContainText(/（\d+走中\d+本）/);
   await fRate.locator("button").click();
   const note = page.getByRole("note");
   await expect(note).toContainText("2025年12月以降");

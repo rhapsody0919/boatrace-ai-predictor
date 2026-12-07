@@ -57,8 +57,10 @@ function AvgStCard({ officialAvgSt, aggregatedStats }) {
         {aggregatedStats?.flying_rate > 0 && (
           <span className="racer-stat-sub">
             F率 {(aggregatedStats.flying_rate * 100).toFixed(1)}%
+            {/* 本数も書く。上の要約の F（公式の期の本数）と窓が違っても、本文だけで食い違いに見えない（ファン評価 P2）。
+                flying_rate は F の走 ÷ 走数を4桁で丸めた値なので、掛け戻して丸めれば本数に戻る */}
             {aggregatedStats.total_races > 0
-              ? `（${aggregatedStats.total_races}走）`
+              ? `（${aggregatedStats.total_races}走中${Math.round(aggregatedStats.flying_rate * aggregatedStats.total_races)}本）`
               : ""}
             <TermHintButton termKey="racerFlyingRate" period="2025年12月以降" />
           </span>
