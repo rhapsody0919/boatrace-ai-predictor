@@ -9,16 +9,13 @@
 import { useTranslation } from "react-i18next";
 import { translateTechnique } from "./raceIndicators";
 import { parseRaceId } from "../../utils/raceId";
-import VenueDaySummaryCard from "./VenueDaySummaryCard";
 import RaceStartFormation from "./RaceStartFormation";
+import { useMinWidth } from "../../hooks/useMinWidth";
+import { PayoutCell, ResultBody, WaterCell } from "./RaceResultLayout";
 
 import { RaceResultTable } from "./RaceResultTable";
-import { RaceResultPayoutSection } from "./RaceResultPayoutSection";
 import { useRaceResultData } from "./RaceResultData";
 import InlineFetchError from "../InlineFetchError";
-import PastRateLayerGate from "./pastRate/PastRateLayerGate";
-import PastRateReview from "./pastRate/PastRateReview";
-import { getDeadlineDate } from "../../utils/raceDeadlineStatus";
 import {
   FINISH_MARKS,
   RACE_OUTCOME,
@@ -32,7 +29,6 @@ import {
   deriveStartTimingInfo,
   podiumDecision,
 } from "./raceResultPayoutInfo";
-import { PayoutRowsTable } from "./RaceResultPayoutRows";
 // 結果表の行を組み立てる（BOA-543）。rank1〜rank6 は公式ページの並び順のままで、
 // 返還艇（F・L・欠）や不成立レースの艇も着順の列に入っている（浜名湖 2026-09-14 6R の
 // rank=4-1-2 はうち1・2号艇がF）。そのため race_start_timings の finish_rank・finish_mark が
@@ -241,8 +237,14 @@ function ResultTableNotes({
   );
 }
 
-// PC（1200px 以上）はスタート隊形を左、着順の表を右の2段（BOA-881）
-function StartSplit({
+function FormationCell({ info, isLoadingStartTimings }) {
+  // スタート隊形（コース順）の絵（BOA-811、承認モック docs/design/race-result-start-formation/mock）。
+  // 進入の並びもこの絵で見る（前の「進入」の1行は外した）
+  if (isLoadingStartTimings || !info.formationRows) return null;
+  return <RaceStartFormation rows={info.formationRows} />;
+}
+
+function RankCell({
   rows,
   players,
   boatsInRace,
@@ -254,90 +256,28 @@ function StartSplit({
   t,
 }) {
   return (
-    <div className="race-split">
-      <div className="race-split__main">
-        {!isLoadingStartTimings && info.formationRows && (
-          // スタート隊形（コース順）の絵。結果の表の上（BOA-811、承認モック
-          // docs/design/race-result-start-formation/mock）。進入の並びもこの絵で見る（前の「進入」の1行は外した）
-          <RaceStartFormation rows={info.formationRows} />
-        )}
-      </div>
-      <div className="race-split__side">
-        {isLoadingStartTimings ? (
-          <ResultSkeleton boatsInRace={boatsInRace} />
-        ) : (
-          <RaceResultTable
-            rows={rows}
-            players={players}
-            startTimingByBoat={info.startTimingByBoat}
-            fastestStartTiming={info.fastestStartTiming}
-            isNoRace={isNoRace}
-            t={t}
-          />
-        )}
-        {startTimingFailed && <InlineFetchError onRetry={onRetry} />}
-        <ResultTableNotes
-          isLoadingStartTimings={isLoadingStartTimings}
+    <>
+      {isLoadingStartTimings ? (
+        <ResultSkeleton boatsInRace={boatsInRace} />
+      ) : (
+        <RaceResultTable
+          rows={rows}
+          players={players}
+          startTimingByBoat={info.startTimingByBoat}
+          fastestStartTiming={info.fastestStartTiming}
           isNoRace={isNoRace}
-          info={info}
-          rowCount={rows.length}
           t={t}
         />
-      </div>
-    </div>
-  );
-}
-
-// PC（1200px 以上）は払戻金を左、この日の水面傾向を右の2段（BOA-881）
-function PayoutSplit({
-  payoutInfo,
-  raceId,
-  raceStartTime,
-  isNoRace,
-  decision,
-  parsedRaceId,
-  t,
-}) {
-  const { payoutRowsToShow, partialVoid, hasFinalOddsPopularity } = payoutInfo;
-  return (
-    <div className="race-split">
-      <div className="race-split__main">
-        {payoutRowsToShow && (
-          <RaceResultPayoutSection
-            payoutRows={payoutRowsToShow}
-            partialVoid={partialVoid}
-            hasFinalOddsPopularity={hasFinalOddsPopularity}
-            t={t}
-          >
-            <PayoutRowsTable rows={payoutRowsToShow} t={t} />
-          </RaceResultPayoutSection>
-        )}
-        {/* 過去に発生した割合を見る の振り返り（BOA-635 spec FR-4）。不成立のレースでは出さない */}
-        {raceId && !isNoRace && (
-          <PastRateLayerGate raceId={raceId}>
-            {(layer) => (
-              <PastRateReview
-                layer={layer}
-                raceId={raceId}
-                deadline={getDeadlineDate(raceId, raceStartTime)}
-                decision={decision}
-              />
-            )}
-          </PastRateLayerGate>
-        )}
-      </div>
-      <div className="race-split__side">
-        {/* この日の水面傾向（phase a FR-5 / BOA-222）。払戻の下＝結果タブの最下部。
-            払戻が無い過去データでも出すため、払戻の条件ブロックの外に置く */}
-        {parsedRaceId && (
-          <VenueDaySummaryCard
-            venueCode={parsedRaceId.venueCode}
-            date={parsedRaceId.date}
-            raceId={raceId}
-          />
-        )}
-      </div>
-    </div>
+      )}
+      {startTimingFailed && <InlineFetchError onRetry={onRetry} />}
+      <ResultTableNotes
+        isLoadingStartTimings={isLoadingStartTimings}
+        isNoRace={isNoRace}
+        info={info}
+        rowCount={rows.length}
+        t={t}
+      />
+    </>
   );
 }
 
@@ -345,6 +285,7 @@ function RaceResult({ prediction, raceId, raceStartTime = null }) {
   // 会場コードと開催日は raceId から導出する（propsを増やさない）
   const parsedRaceId = parseRaceId(raceId);
   const { t } = useTranslation();
+  const pc = useMinWidth(1200);
   const result = prediction?.result;
   const finished = Boolean(result?.finished);
   const { startTimingState, finalOddsState, reload } = useRaceResultData(
@@ -389,6 +330,7 @@ function RaceResult({ prediction, raceId, raceStartTime = null }) {
     boatsInRace,
     finalOdds: finalOddsState.raceId === raceId ? finalOddsState.data : null,
   });
+  const startInfo = deriveStartTimingInfo(startTimings);
 
   return (
     <div className="race-result">
@@ -399,25 +341,38 @@ function RaceResult({ prediction, raceId, raceStartTime = null }) {
         noRaceReasonText={isNoRace ? noRaceReason(t, rows) : null}
         t={t}
       />
-      <StartSplit
-        rows={rows}
-        players={players}
-        boatsInRace={boatsInRace}
-        info={deriveStartTimingInfo(startTimings)}
-        isNoRace={isNoRace}
-        isLoadingStartTimings={isLoadingStartTimings}
-        startTimingFailed={startTimingFailed}
-        onRetry={reload}
-        t={t}
-      />
-      <PayoutSplit
-        payoutInfo={payoutInfo}
-        raceId={raceId}
-        raceStartTime={raceStartTime}
-        isNoRace={isNoRace}
-        decision={podiumDecision(rows)}
-        parsedRaceId={parsedRaceId}
-        t={t}
+      <ResultBody
+        pc={pc}
+        formation={
+          <FormationCell
+            info={startInfo}
+            isLoadingStartTimings={isLoadingStartTimings}
+          />
+        }
+        rank={
+          <RankCell
+            rows={rows}
+            players={players}
+            boatsInRace={boatsInRace}
+            info={startInfo}
+            isNoRace={isNoRace}
+            isLoadingStartTimings={isLoadingStartTimings}
+            startTimingFailed={startTimingFailed}
+            onRetry={reload}
+            t={t}
+          />
+        }
+        payout={
+          <PayoutCell
+            payoutInfo={payoutInfo}
+            raceId={raceId}
+            raceStartTime={raceStartTime}
+            isNoRace={isNoRace}
+            decision={podiumDecision(rows)}
+            t={t}
+          />
+        }
+        water={<WaterCell parsedRaceId={parsedRaceId} raceId={raceId} />}
       />
     </div>
   );
