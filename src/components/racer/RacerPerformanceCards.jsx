@@ -1,5 +1,6 @@
 import { formatPercent, slashDate } from "../../utils/formatters";
 import { formatSigned } from "../../pure/dataFormat.js";
+import TermHintButton from "../race/TermHintButton";
 import { useEffect, useState } from "react";
 import RacerOfficialStatsChart from "./RacerOfficialStatsChart";
 import { TREND_METRICS, metricOf, trendAxis } from "./RacerOfficialStatsLogic";
@@ -36,39 +37,40 @@ function FormCard({ formSummary }) {
 }
 
 function AvgStCard({ officialAvgSt, aggregatedStats }) {
+  const period = officialAvgSt?.period
+    ? `${slashDate(officialAvgSt.period.calcFrom)}〜${slashDate(officialAvgSt.period.calcTo)}`
+    : undefined;
   return (
     <div className="racer-stat-card">
       {/* 全会場・全条件の値で、上の絞り込みには連動しない（連動すると「桐生での平均ST」と
           読まれていた、BOA-583）。絞り込み後の平均STは下の表。
-          データ出走表と同じ二本立て（BOA-815）: 主は公式の出走表と同じ値（2桁）、注記に直近30走 */}
-      <h3>平均ST（公式）</h3>
+          データ出走表と同じ二本立て（BOA-815）: 主は公式の出走表と同じ値（2桁）、注記に直近30走。
+          集計の期間・集計の違いは本文に書かず「?」へ（plan.md §14、P-20）。走数は残す */}
+      <h3>
+        平均ST（公式）
+        <TermHintButton termKey="racerAvgStCard" period={period} />
+      </h3>
       <div className="racer-stat-value-row">
         <span className="racer-stat-value">
           {officialAvgSt?.avgSt != null ? officialAvgSt.avgSt.toFixed(2) : "—"}
         </span>
         {aggregatedStats?.flying_rate > 0 && (
           <span className="racer-stat-sub">
-            {/* 期間と走数を添える。公式の期別成績（その期の F の回数）と別の集計だと分かるように（ファン評価 GS00 3周目） */}
             F率 {(aggregatedStats.flying_rate * 100).toFixed(1)}%
-            （当サイト集計・2025年12月以降
+            {/* 本数も書く。上の要約の F（公式の期の本数）と窓が違っても、本文だけで食い違いに見えない（ファン評価 P2）。
+                flying_rate は F の走 ÷ 走数を4桁で丸めた値なので、掛け戻して丸めれば本数に戻る */}
             {aggregatedStats.total_races > 0
-              ? `・${aggregatedStats.total_races}走`
+              ? `（${aggregatedStats.total_races}走中${Math.round(aggregatedStats.flying_rate * aggregatedStats.total_races)}本）`
               : ""}
-            ）
+            <TermHintButton termKey="racerFlyingRate" period="2025年12月以降" />
           </span>
         )}
       </div>
-      <p className="racer-stat-note">
-        {officialAvgSt?.period
-          ? `${slashDate(officialAvgSt.period.calcFrom)}〜${slashDate(officialAvgSt.period.calcTo)} の公式の期別成績・全会場（「選手調子（全国勝率）」は出走表の値で、集計の期間が違います）`
-          : "公式の期別成績・全会場"}
-      </p>
       <p className="racer-stat-note">
         直近30走:{" "}
         {aggregatedStats?.avg_st_last_30 != null
           ? Number(aggregatedStats.avg_st_last_30).toFixed(3)
           : "—"}
-        （F・Lを除く。龍神ソナー・思考アシストと同じ考え方）
       </p>
     </div>
   );
