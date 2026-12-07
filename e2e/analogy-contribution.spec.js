@@ -1331,7 +1331,7 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       await section.getByRole("tab", { name: "展開シナリオ" }).click();
       // 固定データ: このコースの平均ST ①.150 ②.150 ③.133 ④.127 で、当てはまるのはカド一撃（kado4）だけ
       await expect(section).toContainText(
-        "今日の並びが当てはまる条件（このコースの平均ST）",
+        "今日の並びが当てはまる条件（このコース（枠なり）の平均ST）",
       );
       const cards = section.getByTestId("analogy-hint-card");
       await expect(cards).toHaveCount(1);
@@ -1400,7 +1400,7 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       };
       // 固定データ: このコース・全体は4号艇（.127・.109）、会場は5号艇（.120）が一番早い
       let section = await open();
-      expect(await bestIn(section, "このコース")).toEqual([4]);
+      expect(await bestIn(section, "このコース（枠なり）")).toEqual([4]);
       expect(await bestIn(section, "全体")).toEqual([4]);
       expect(await bestIn(section, "津で")).toEqual([5]);
 
@@ -1412,7 +1412,7 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       };
       await page.reload();
       section = await open();
-      expect(await bestIn(section, "このコース")).toEqual([]);
+      expect(await bestIn(section, "このコース（枠なり）")).toEqual([]);
       expect(await bestIn(section, "津で")).toEqual([]);
       expect(await bestIn(section, "全体")).toEqual([4]);
     });

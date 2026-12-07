@@ -165,7 +165,7 @@ function scene2() {
   });
   check(
     "展開レンズ（展示後）: 横軸は展示前と同じ平均ST（このコース）。展示ST は図にしない（spec D-47 (1)）",
-    flow.title === "平均ST（このコース・直近30走） 左ほど早い" &&
+    flow.title === "平均ST（このコース・枠なり・直近30走） 左ほど早い" &&
       flow.basis === "course" &&
       flow.rows[2].dotText === ".142" &&
       flow.rows.every((r) => !r.flying),
@@ -198,7 +198,7 @@ function scene3() {
   check(
     "展示ST の6艇比較: 名前は「展示ST（本番のスタートとは別）」、戻るは「平均ST（このコース・直近30走）に戻す」。5号艇の F は .00 より左（BOA-801 2）、最良は F を外して4号艇（.05）",
     exhCmp.title === "展示ST（本番のスタートとは別）を6艇で比べる" &&
-      exhCmp.back === "平均ST（このコース・直近30走）に戻す" &&
+      exhCmp.back === "平均ST（このコース・枠なり・直近30走）に戻す" &&
       exhCmp.rows[4].x < 0 &&
       exhCmp.rows[4].flying === true &&
       exhCmp.rows.filter((r) => r.flying).length === 1 &&
@@ -225,7 +225,7 @@ function scene3() {
   // 平均ST の定義（BOA-815）: このコースは判定と同じ補った値（course_filled）・走数、5走未満は「全体で補った」
   check(
     "展開レンズ（展示前）: 横軸の名前に期間、切り替えは「このコース」。course_n・course_filled の無い古い保存は course をそのまま使い、補った印を付けない",
-    flowPre.title === "平均ST（このコース・直近30走） 左ほど早い" &&
+    flowPre.title === "平均ST（このコース・枠なり・直近30走） 左ほど早い" &&
       flowPre.basis === "course" &&
       flowPre.rows.every((r) => r.filled === false) &&
       racers[0].stCourse === 0.148 &&

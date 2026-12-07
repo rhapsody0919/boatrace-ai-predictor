@@ -70,7 +70,7 @@ export const METRICS = {
   // 展開レンズの点の値（押すと6艇比較。ファン評価で PR4 に回した「スタートの値の数字ボタン」）
   st_course: {
     // 名前に期間を付ける（BOA-815 方針1）。値は v16 の course_filled（5走未満は直近30走で補った値。判定と同じ）
-    label: "平均ST（このコース・直近30走）",
+    label: "平均ST（このコース・枠なり・直近30走）",
     short: "ST",
     value: (r) => r.stCourse,
     text: (v) => stText(v),

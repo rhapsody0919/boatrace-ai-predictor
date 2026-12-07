@@ -449,7 +449,7 @@ export const ASSIST_COPY = Object.freeze({
   // 展示後の展示ST の入口（平均ST の点が無いレースでも入れる。ファン評価 1周目 指摘3・4）
   exhStOpen: "展示STを6艇で比べる",
   // 直近30走に切り替えても、手がかりは「このコース」の平均ST で見ている（ファン評価 1周目 指摘2）
-  flowHintBasis: "手がかりは平均ST（このコース）で見ている。図は直近30走",
+  flowHintBasis: "手がかりは平均ST（このコース・枠なり）で見ている。図は直近30走",
   // 何の形のときの攻め手かを書く（同 指摘9）
   attackMark: (form) => `${form}なら攻め手`,
   // 買い目の図の「過去の1着」がどの範囲の値か（艇ごとに違う。271 の指摘の型「どのレースから出した数字か」）
@@ -524,10 +524,10 @@ export const ASSIST_COPY = Object.freeze({
   orgVenueNote: "会場ごとに測る区間が違うので、この会場の中での順位で見る。",
   orgToPower: "秒数は機力レンズ",
   flowMissBar: "当てはまらないとき",
-  flowHintSource: "平均ST（このコース・直近30走）の並び。展示STではない",
+  flowHintSource: "平均ST（このコース・枠なり・直近30走）の並び。展示STではない",
   // 展開レンズの展示前の横軸の切り替え（BOA-815 案A。龍神ソナーと同じ「このコース｜直近30走」）
   stBasisGroup: "使う平均ST",
-  stBasis: Object.freeze({ course: "このコース", overall: "直近30走" }),
+  stBasis: Object.freeze({ course: "このコース（枠なり）", overall: "直近30走" }),
   stFilled: "全体で補った",
   flowCourseNote:
     "枠なりのレースでこの枠を走った直近30走の平均（F・Lを除く、前日まで）。この枠の走が5走未満の艇は、直近30走（どの枠でも）で補って「全体で補った」と出す",
@@ -642,7 +642,7 @@ export const ASSIST_COPY = Object.freeze({
   courseNote: "進入コース・直近2年", courseAssumedSub: "艇番どおりに入る想定",
   // 走数を出す。5走未満は直近30走で補った値（BOA-815 方針4）
   stCourseChip: (v, n, filled) =>
-    filled ? `このコース ${v}（全体で補った）` : `このコース ${v}（${n}走）`,
+    filled ? `このコース（枠なり） ${v}（全体で補った）` : `このコース（枠なり） ${v}（${n}走）`,
   kvStLabel: "平均ST（直近30走）",
   stVenueChip: (venue, v) => `${venue} ${v}`,
   seriesRank: (rank) =>
@@ -723,7 +723,7 @@ export const ASSIST_COPY = Object.freeze({
   theoryHintNotDecisive: (form) =>
     `当てはまっても、${form}にならない方が多い（決め手ではなく手がかり）`,
   theoryTodayHint: (vals) =>
-    `平均STの並びが条件に合う（このコース・直近30走: ${vals}）`,
+    `平均STの並びが条件に合う（このコース・枠なり・直近30走: ${vals}）`,
   theoryMissHint: "平均STの並びは条件に合わない",
   theoryEntryShare: (name) => `${name}になったレース`,
   theoryFactTitle: (name, boat) => `${boat}号艇の${name}`,
@@ -861,7 +861,7 @@ export const GLOSSARY = Object.freeze({
   平均ST: {
     lead: "スタートタイミング（大時計が0秒を指してからスタートラインを通るまでの秒数）の平均。直近30走、Fを除く",
     items: [
-      "「このコース」は、枠なりのレースで今日と同じ枠を走ったときだけの平均",
+      "「このコース（枠なり）」は、枠なりのレースで今日と同じ枠を走ったときだけの平均",
       "0に近いほど早い",
     ],
     stScale: true,
