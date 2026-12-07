@@ -74,7 +74,10 @@ test("英語のもっと詳しくでは枠番を Lane で統一する（BOA-1369
   await expect(details).not.toContainText("boat number");
   await expect(details).not.toContainText(/\bBoat\b/);
   await expect(details).toContainText("each lane won");
-  await expect(details).toContainText("lanes with few wins");
+  // 少ない回数の注意書きは決まり手の見出しの「?」の中（V-50、plan.md §14、H5 オーナー承認 2026-12-07）。語は Lane のまま
+  await details.locator("h3", { hasText: "winning technique" }).locator("button").click();
+  await expect(page.getByRole("note")).toContainText("lanes with few wins");
+  await expect(page.getByRole("note")).not.toContainText(/\bBoat\b|boat number/);
 
   await expect(details).toContainText("Top 2");
   await expect(page.getByTestId("venue-details-technique-3")).toContainText(
