@@ -1007,8 +1007,8 @@
       "recent3": "최근 3기"
     },
     "smallSampleTitle": "표본이 적어 참고값입니다",
-    "nationalRow": "전국 {{course}}코스 (최근 3기)",
-    "nationalRowGrid": "전국",
+    "nationalRow": "전체 선수 {{course}}코스 (최근 3기)",
+    "nationalRowGrid": "전체 선수 (최근 3기)",
     "gridTitleWithMetric": "코스별 성적: {{metric}}",
     "todayMark": "예상",
     "todayCourseHeading": "이 경주의 예상 진입: {{course}}코스",

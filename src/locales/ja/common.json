@@ -2396,8 +2396,8 @@
       "recent3": "直近3期"
     },
     "smallSampleTitle": "サンプルが少ないため参考値です",
-    "nationalRow": "全国の{{course}}コース（直近3期）",
-    "nationalRowGrid": "全国",
+    "nationalRow": "全選手の{{course}}コース（直近3期）",
+    "nationalRowGrid": "全選手（直近3期）",
     "gridTitleWithMetric": "コース別成績：{{metric}}",
     "todayMark": "想定",
     "todayCourseHeading": "このレースの想定進入：{{course}}コース",

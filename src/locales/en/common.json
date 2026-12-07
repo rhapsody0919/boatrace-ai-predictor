@@ -1013,8 +1013,8 @@
       "recent3": "Last 3 terms"
     },
     "smallSampleTitle": "Small sample; treat as a rough guide",
-    "nationalRow": "National, course {{course}} (last 3 terms)",
-    "nationalRowGrid": "National",
+    "nationalRow": "All racers, course {{course}} (last 3 terms)",
+    "nationalRowGrid": "All racers (last 3 terms)",
     "gridTitleWithMetric": "Record by course: {{metric}}",
     "todayMark": "est.",
     "todayCourseHeading": "Expected start in this race: course {{course}}",
