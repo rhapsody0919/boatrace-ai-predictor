@@ -344,7 +344,8 @@ export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onF
         "motor-ranking-row",
         // 他のタブで選んだ艇は、一覧のまま行で示す（ドリルダウンは
         // 自動で開かない。一覧が主役で、初回の表示を変えない。BOA-494 案A）
-        row.boat_number === focusedBoat ? "is-focused" : "",
+        // 印は共通の行の形 .ind-selected-row（M 規則3、design-system.md 決まり3）
+        row.boat_number === focusedBoat ? "is-focused ind-selected-row" : "",
       ]
         .filter(Boolean)
         .join(" ")}
