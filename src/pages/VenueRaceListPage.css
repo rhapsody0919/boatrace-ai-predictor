@@ -178,6 +178,12 @@
     padding-right: 0;
   }
 
+  /* 左の面（この日の12R）がある間は、見出しの 1R〜12R のボタンを出さない（同じ12行が2回並ぶ。オーナー承認 2026-12-07）。
+     body の印 venue-pc-header は左の面を描くときだけ付く（VenueRaceListPageView.jsx）。1439px 以下は帯として残す（#4367） */
+  html body.venue-pc-header .venue-meet-heading__races {
+    display: none;
+  }
+
   .venue-pc {
     display: grid;
     grid-template-columns: 248px minmax(1088px, 1200px);
