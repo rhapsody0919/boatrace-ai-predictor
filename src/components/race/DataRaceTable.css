@@ -259,11 +259,7 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   box-shadow: inset 2px 0 0 var(--text-primary), inset -2px 0 0 var(--text-primary);
 }
 
-.drt-table tbody tr td.drt-cell.drt-selected {
-  background: color-mix(in srgb, var(--text-primary) 6%, var(--surface-card));
-  box-shadow: inset 2px 0 0 var(--text-primary), inset -2px 0 0 var(--text-primary);
-}
-
+/* 選んだ艇の列のセルは共通の .ind-selected（src/styles/indicators.css、M 規則3）。金と重なるセルだけここで両方を描く */
 .drt-table tbody tr td.drt-cell.drt-best.drt-selected {
   background: var(--ind-best-bg);
   box-shadow:
