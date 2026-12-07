@@ -157,6 +157,24 @@ function teaserOf(t, summary, latest, venueCode) {
   return [result, now].filter(Boolean).join(t("listSeparator"));
 }
 
+// 次のレースの直前に畳んで差し込むときの、取得中の形（畳んだ見出しの行と同じ高さ）。取得を待って何も出さないと、着いた
+// 後にカードが現れて次のレースの目印が約74px 下へずれる（節の帯の is-pending と同じ直し、ファン評価 #3975）
+function PendingHead() {
+  const { t } = useTranslation();
+  return (
+    <section className="vds-card vdw-card is-collapsible is-pending" aria-hidden="true" data-testid="venue-day-water-card-pending">
+      <div className="collapsible-section">
+        <div className="collapsible-section__summary">
+          <span className="vdw-collapsed-head">
+            <h3 className="vdw-title">{t("venueDaySummary.title")}</h3>
+            <span className="vdw-sub">{t("venueDaySummary.loading")}</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function VenueDayWaterCard({ venueCode, date, collapsible = false }) {
   const { t } = useTranslation();
   const { data, failed, retry } = useDay(venueCode, date);
@@ -168,7 +186,7 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
       </section>
     );
   }
-  if (!data) return null;
+  if (!data) return collapsible ? <PendingHead /> : null;
   const { summary } = data;
   const conditionsFailed = data.conditions === null;
   const conditions = data.conditions ?? [];
