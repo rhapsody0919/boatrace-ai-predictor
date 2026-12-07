@@ -222,6 +222,26 @@
     margin: 0;
   }
 
+  /* 目次は左の面の中の縦の一覧（面ごと貼り付くので自分では貼り付かない）。今日の出走と同じ枠 */
+  .racer-pc__rail .racer-toc--rail {
+    position: static;
+    margin: 0;
+    padding: var(--spacing-2) var(--spacing-3);
+    background: var(--surface-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+  }
+
+  .racer-pc__rail .racer-toc--rail .racer-toc__list {
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+  }
+
+  .racer-pc__rail .racer-toc--rail .racer-toc__list a {
+    padding: var(--spacing-2) 0;
+  }
+
   /* 登録番号・支部・登録期は見出しの1行にあるので、プロフィールの最初の3枠は出さない（詳細の畳みは残す） */
   .racer-pc__main .racer-profile-card > .racer-profile-facts-grid:first-child {
     display: none;

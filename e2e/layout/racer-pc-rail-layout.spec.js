@@ -1,6 +1,6 @@
 // 選手ページの PC の配置（pc-zero 4/5、2026-12-05 オーナー承認の見本と骨組み）。
-// 1440px 以上: 見出しを全幅の1行（名前・支部・級・登録番号・期・年齢）、その下に左 248px（今日の出走・ご意見、貼り付く）＋本文（1088〜1200px）。
-// 目次は本文の頭の横の一覧のまま（e2e/racer-page-toc.spec.js の形）。
+// 1440px 以上: 見出しを全幅の1行（名前・支部・級・登録番号・期・年齢）、その下に左 248px（今日の出走・目次・ご意見、貼り付く）＋本文（1088〜1200px）。
+// 目次は左の面の中の縦の一覧（e2e/racer-page-toc.spec.js の形）。
 // 1439px 以下: 今の並び（今日の出走｜要約の2列、上に貼り付く横の目次）のまま
 import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
@@ -33,8 +33,9 @@ test("pc-zero 4/5: 1440px 以上は見出しが1行、左に今日の出走と�
   await expect(page.locator(".racer-pc__main .racer-profile-card > .racer-profile-facts-grid").first()).toBeHidden();
 
   const rail = page.locator(".racer-pc__rail");
-  // 目次は本文の列の中
-  await expect(page.locator(".racer-pc__main nav.racer-toc")).toBeVisible();
+  // 目次は左の面の中（縦の一覧）で、本文の列には無い
+  await expect(rail.locator("nav.racer-toc")).toBeVisible();
+  await expect(page.locator(".racer-pc__main nav.racer-toc")).toHaveCount(0);
   await expect(rail.getByRole("button", { name: "ご意見・不具合を送る" })).toBeVisible();
   await expect(page.locator(".site-fb-btn")).toBeHidden();
   const railBox = await rail.boundingBox();
