@@ -117,6 +117,30 @@ export function getCourseRecentRuns(
 export const TODAY_METRICS = ["winRate", "top2Rate", "top3Rate"];
 
 /**
+ * 全選手の母数（数万走）を短く書く（ja「8.2万」、en「82K」）。375px で表の列を広げない（ファン評価 12/07 2周目）
+ * @param {number} n 走数
+ * @param {string} lang 言語（Intl のロケール）
+ * @returns {string}
+ */
+export const compactCount = (n, lang) =>
+  new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
+/**
+ * 全選手の同じコースの1着率と母数（直近3期。get_course_win_rate_baseline の national）。6艇の表の比べの基準（row.avg）と同じ値。
+ * @param {{status: string, baseline?: {national?: Object<string, {wins: number, entries: number, winRate: number|null}>}}} sixBoatStats
+ * @returns {Object<number, {rate: number, entries: number}>} 値の無いコースは入れない
+ */
+export function nationalWinRateByCourse(sixBoatStats) {
+  if (sixBoatStats?.status !== "ready") return {};
+  const national = sixBoatStats.baseline?.national ?? {};
+  return Object.fromEntries(
+    Object.entries(national)
+      .filter(([, v]) => typeof v?.winRate === "number" && v.entries > 0)
+      .map(([course, v]) => [Number(course), { rate: v.winRate, entries: v.entries }]),
+  );
+}
+
+/**
  * 今日の想定コース1本に絞って、行（期間・条件）× 3指標 + n を組み立てる（純関数）。
  *
  * 2026-09-24のユーザー判断で既定ビューをこれに変えた。6コース×1指標の表は

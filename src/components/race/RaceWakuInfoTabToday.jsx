@@ -1,5 +1,6 @@
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
-import { TODAY_METRICS } from "../../pure/courseGridStats.js";
+import { useTranslation } from "react-i18next";
+import { TODAY_METRICS, nationalWinRateByCourse, compactCount } from "../../pure/courseGridStats.js";
 import RecentRunsBar from "./RecentRunsBar";
 
 // 1艇ずつの表の先頭の「直近3期」の行（BOA-1295）。値は6艇の表の同じ艇の行（公式の期別成績）。
@@ -61,6 +62,32 @@ export function Recent3Row({ stats, boat, t }) {
         )}
         {row.entries}
       </td>
+    </tr>
+  );
+}
+
+// 比べる相手の行: 全選手の同じコースの1着率と母数（直近3期。本人の「直近3期」の行と同じ期間）。
+// 「全国」は本人の全国成績に読まれるので「全選手」と書き、背景を変えて本人の行と分ける（ファン評価 12/07 G1-1）。
+// 2連対・3連対は全選手の値が無いので空
+function NationalRow({ stats, course, t }) {
+  const { i18n } = useTranslation();
+  const national = nationalWinRateByCourse(stats)[course];
+  if (!national) return null;
+  return (
+    <tr className="rwit-today-national">
+      <th className="rwit-today-label-th" scope="row">
+        <span className="rwit-today-national-label">
+          {t("wakuInfo.nationalRow", { course })}
+        </span>
+      </th>
+      {TODAY_METRICS.map((m) => (
+        <td key={m} className="rwit-today-metric-td">
+          {m === "winRate" && (
+            <span className="rwit-today-national-value">{national.rate.toFixed(1)}</span>
+          )}
+        </td>
+      ))}
+      <td className="rwit-today-n-td rwit-today-national-value">{compactCount(national.entries, i18n.language)}</td>
     </tr>
   );
 }
@@ -153,6 +180,8 @@ export function TodayTable({
       <TodayHead t={t} />
       <tbody>
         <Recent3Row stats={sixBoatStats} boat={boat} t={t} />
+        {/* 同じ期間（直近3期）の本人の行の直下に、比べる相手の行。行のクラスは本人の行（.rwit-today-row）と分ける */}
+        <NationalRow stats={sixBoatStats} course={todayCourse ?? boat} t={t} />
         {todayRows.map((row) => (
           <TodayRow
             key={row.key}
