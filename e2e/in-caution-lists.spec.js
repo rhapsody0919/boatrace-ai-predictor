@@ -192,9 +192,14 @@ test.describe("イン崩れ注意度の一覧の札とホーム（BOA-822、?cau
       .locator(".volatility-highlights__accuracy-link a")
       .boundingBox();
     expect(accuracy.height).toBeGreaterThanOrEqual(44);
-    await expect(section).toContainText("全国の過去レース（2019年4月〜前日）");
+    // 定義の1行は短く、期間と準優勝戦・優勝戦の扱いは「?」の中（V-26、plan.md §14、オーナー 2026-12-07 の H5 承認）
+    const scaleNote = section.locator(".volatility-highlights__scale-note");
+    await expect(scaleNote).toContainText("勝率差が同じくらいの全国の過去レース");
+    await scaleNote.locator("button").click();
+    const hint = page.getByRole("note");
+    await expect(hint).toContainText("全国の過去レース（2019年4月〜前日）");
     // 準優勝戦・優勝戦はラウンドで分けた値（#1602 ファン評価3周目、1周目 P3 の再発）
-    await expect(section).toContainText(
+    await expect(hint).toContainText(
       "準優勝戦・優勝戦は、それぞれ準優勝戦だけ・優勝戦だけ",
     );
   });
@@ -234,9 +239,11 @@ test.describe("イン崩れ注意度の一覧の札とホーム（BOA-822、?cau
       page.locator(".venue-race-block__links a").filter({ hasText: /^イン崩れ$/ }),
     ).toHaveCount(0);
     // 札の割合が何か（全国の勝率差の帯）を一覧の上に書く（#1602 ファン評価1周目 指摘1）
-    await expect(
-      page.locator(".venue-race-list__in-caution-note"),
-    ).toContainText(
+    // 勝率差の決め方は「?」の中（V-26、plan.md §14、オーナー 2026-12-07 の H5 承認）
+    const note = page.locator(".venue-race-list__in-caution-note");
+    await expect(note).toContainText("勝率差が同じくらいの全国の過去レース");
+    await note.locator("button").click();
+    await expect(page.getByRole("note")).toContainText(
       "他の艇で一番高い全国勝率の差（勝率差）が同じくらいの全国の過去レース",
     );
   });
