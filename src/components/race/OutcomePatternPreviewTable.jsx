@@ -1,11 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { trackEvent } from "../../utils/analytics";
-
-// この艇が1着だった場合の確率に補正する。分母データが取得できない場合のみ
-// 元の値（会場全体のレース数が分母、実際より過小な数値）にフォールバックする
-const displayRate = (pattern, boatTotalRaces) =>
-  boatTotalRaces ? (pattern.count / boatTotalRaces) * 100 : pattern.probability;
+import { patternRate } from "../../pure/outcomePreview.js";
 
 function OutcomePatternPreviewTable({
   topPatterns,
@@ -48,7 +44,9 @@ function OutcomePatternPreviewTable({
               </td>
               <td className="count">{pattern.count}</td>
               <td className="probability">
-                {displayRate(pattern, boatTotalRaces).toFixed(2)}%
+                {patternRate(pattern, boatTotalRaces) == null
+                  ? "-"
+                  : `${patternRate(pattern, boatTotalRaces).toFixed(2)}%`}
               </td>
               <td className="payout">
                 {pattern.avg_payout

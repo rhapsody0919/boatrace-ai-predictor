@@ -1,9 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  getOutcomeDistribution,
-  getWinningTechniqueStats,
-} from "../../services/venueQueries.js";
+import { getOutcomeDistribution } from "../../services/venueQueries.js";
 
 // prediction から topPick を取得し、1着コースを抽出
 export function useFirstBoat(prediction, selectedModel) {
@@ -40,7 +37,6 @@ export function useFirstBoat(prediction, selectedModel) {
 export function useOutcomeData(expanded, venueCode, firstBoat) {
   const { t } = useTranslation();
   const [outcomeData, setOutcomeData] = useState(null);
-  const [boatTotalRaces, setBoatTotalRaces] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -53,19 +49,8 @@ export function useOutcomeData(expanded, venueCode, firstBoat) {
       try {
         setLoading(true);
         setError(null);
-        // outcome_distributionのprobability列は「会場の総レース数」を分母にした
-        // 出現率のため、この艇が1着だった場合の確率としては過小評価になる
-        // （例: 1号艇の勝率55%の会場では実際の約半分の数値になる）。
-        // winning_technique_stats.total_races（=この枠番が1着だった回数、
-        // 決まり手行の分母と同一）を分母に取り直して再計算する
-        const [data, techniqueStats] = await Promise.all([
-          getOutcomeDistribution(venueCode),
-          getWinningTechniqueStats(venueCode),
-        ]);
-        setOutcomeData(data);
-        setBoatTotalRaces(
-          techniqueStats?.data?.[firstBoat]?.total_races ?? null,
-        );
+        // 分母は同じ表の組の回数の和で取る（boatWinsOf、E-14）。決まり手の表は読まない
+        setOutcomeData(await getOutcomeDistribution(venueCode));
       } catch (err) {
         setError(err.message || t("outcomePreview.fetchError"));
         console.error("Failed to load outcome data:", err);
@@ -77,5 +62,5 @@ export function useOutcomeData(expanded, venueCode, firstBoat) {
     loadData();
   }, [expanded, venueCode, firstBoat, t]);
 
-  return { outcomeData, boatTotalRaces, loading, error };
+  return { outcomeData, loading, error };
 }
