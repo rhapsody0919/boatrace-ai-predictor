@@ -5,13 +5,24 @@
  * MotorConditionDrillSections の ExhibitionTrendSection を ja の訳で描き、
  * 図の下に注（table-note の exhibitionTrendNote）が無いこと、見出しと「?」（termHints.motorExhibitionTrend）が1つの包み（.usage-history-head）に並ぶこと、
  * 率の推移（RateTrendSection）の図の下に始まりの注（trendStartNote）が無いこと、
- * 「?」の説明が4言語とも各点の出どころ（その日の最初のレース）・上ほど速い向き・率の図より始まりが早いことを書くこと、
- * 率の推移の「?」（termHints.motorRate1Source）にも始まりが遅い理由があることを確かめる。
+ * 「?」を押すと各点の出どころ（その日の最初のレース）・上ほど速い向き・率の図より始まりが早いことが出ること、
+ * 率の推移の「?」（termHints.motorRate1Source）にも始まりが遅い理由が出ることを ja の描画で確かめる（4言語の揃いは verify-i18n-consistency）。
  */
-import { readFileSync } from "node:fs";
 import { drawPart, tJa } from "./verifyData/motor-tab-readability-render.js";
 
+// 製品の部品（この verify の場所からの相対パス）。drawPart は src/ からの相対で受ける
+const SECTIONS_SRC = "../../src/components/analysis/MotorConditionDrillSections.jsx";
+const sections = SECTIONS_SRC.replace("../../src/", "");
+
 const say = console.log.bind(console);
+
+// 見出しの横の「?」を押し、開いた吹き出しの文を返す（吹き出しは body の末尾に出る）
+async function openHint(c, view) {
+  const button = c.querySelector(".usage-history-head .term-hint__button");
+  if (!button) return "";
+  await view.act(async () => button.click());
+  return c.ownerDocument.querySelector(".term-hint__popover")?.textContent ?? "";
+}
 const failures = [];
 const check = (label, ok) => {
   say(`${ok ? "OK  " : "FAIL"} ${label}`);
@@ -29,7 +40,7 @@ const props = {
 };
 
 const seen = await drawPart(
-  "components/analysis/MotorConditionDrillSections.jsx",
+  sections,
   props,
   (c) => {
     const heading = c.querySelector("h3.selected-motor-heading");
@@ -43,6 +54,7 @@ const seen = await drawPart(
   },
   "ExhibitionTrendSection",
 );
+const exhibitionHint = await drawPart(sections, props, openHint, "ExhibitionTrendSection");
 
 check("見出しは展示タイムの推移", seen.heading === tJa("analysis.motor.exhibitionTrendHeading"));
 check("図の下に展示タイムの注を出さない", seen.notes.length === 0);
@@ -50,7 +62,7 @@ check("見出しの横に「?」がある（見出しと1つの包みに並ぶ�
 
 // 率の推移: 先頭の 0 を落とした（累計が付く前の日がある）ときも、図の下に始まりの注を出さない
 const rateNotes = await drawPart(
-  "components/analysis/MotorConditionDrillSections.jsx",
+  sections,
   {
     chartData: [
       { date: "10-05", motor_2rate: 30, motor_3rate: 50 },
@@ -66,19 +78,27 @@ const rateNotes = await drawPart(
 );
 check("率の推移の図の下に、始まりがずれる理由の注を出さない", !rateNotes.includes(tJa("analysis.motor.trendStartNote")));
 
-const pattern = {
-  ja: [/最初のレース/, /上ほど速く/, /始まりが遅い/],
-  en: [/first race/, /higher is faster/, /start later/],
-  ko: [/첫 레이스/, /위로 갈수록 빠르게/, /늦게 시작/],
-  "zh-TW": [/第一場/, /越上方越快/, /晚開始/],
-};
-for (const [lang, res] of Object.entries(pattern)) {
-  const dict = JSON.parse(readFileSync(new URL(`../../src/locales/${lang}/common.json`, import.meta.url), "utf8"));
-  const hint = dict.termHints?.motorExhibitionTrend ?? "";
-  check(`${lang}: 「?」の説明が各点の出どころ・上下の向き・率の図と始まりがずれる理由を書く`, res.every((re) => re.test(hint)));
-  // 始まりのずれに気づくのは率の図を見ているときなので、率の推移の「?」にも同じ理由を書く（ファン評価 12/7 の P2）
-  check(`${lang}: 率の推移の「?」にも、展示タイムの図より始まりが遅い理由を書く`, res[2].test(dict.termHints?.motorRate1Source ?? ""));
-}
+// 率の推移（1着率がある＝見出しの横に「?」がある）の「?」
+const rateHint = await drawPart(
+  sections,
+  {
+    chartData: [
+      { date: "10-05", motor_2rate: 30, motor_3rate: 50, motor_1rate: 15, motor_1runs: 20 },
+      { date: "10-09", motor_2rate: 35, motor_3rate: 55, motor_1rate: 16, motor_1runs: 30 },
+    ],
+    trendData: { trend: [] },
+    drillTallyState: "done",
+    emptyKey: (k) => k,
+  },
+  openHint,
+  "RateTrendSection",
+);
+check(
+  "展示タイムの「?」を押すと、各点の出どころ（その日の最初のレース）・上ほど速い向き・率の図と始まりがずれる理由が出る",
+  [/最初のレース/, /上ほど速く/, /始まりが遅い/].every((re) => re.test(exhibitionHint)),
+);
+// 始まりのずれに気づくのは率の図を見ているときなので、率の推移の「?」にも同じ理由を書く（ファン評価 12/7 の P2）
+check("率の推移の「?」を押すと、展示タイムの図より始まりが遅い理由も出る", /始まりが遅い/.test(rateHint));
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} 件 NG`);
