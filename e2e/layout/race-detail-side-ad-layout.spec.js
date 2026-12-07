@@ -6,9 +6,8 @@ import { OVERFLOW_TOLERANCE_PX } from "./helpers.js";
 
 // 児島 2026-09-29 12R（確定済み。右の面は「レースの結果」）
 const PATH = "/race/2026-09-29-16-12?tab=waku";
-// src/components/AdSlot.jsx の AD_SLOTS.raceSide と同じ番号。オーナーが AdSense で広告ユニットを作るまで空で、
-// 空の間は枠を描かない（下の「描く」試験は番号が入ったら走る。描かない側の試験は今も走る）
-const RACE_SIDE_SLOT = "";
+// src/components/AdSlot.jsx の AD_SLOTS.raceSide と同じ番号（AdSense の「レース詳細 右の列」）
+const RACE_SIDE_SLOT = "1690133292";
 
 const SIDE_AD = ".race-pc__side .ad-slot ins.adsbygoogle";
 
@@ -39,7 +38,6 @@ test.describe("同意した端末", () => {
 
   test("1920px: 右の列の「レースの今」の面の下に 300×250 を1つ、スクロールしても面と重ならない（ライト・ダーク）", async ({ page }) => {
     test.skip(page.viewportSize().width !== 1920, viewportSkipReason("1800px 以上だけの並び"));
-    test.skip(!RACE_SIDE_SLOT, "AdSense の広告ユニットの番号が未設定");
     await openRace(page);
     await expect(page.getByTestId("race-pc-now")).toBeVisible();
     const ad = page.locator(SIDE_AD);
@@ -67,7 +65,6 @@ test.describe("同意した端末", () => {
 
   test("1800×900: 右の列の中で枠が切れない", async ({ page }) => {
     test.skip(page.viewportSize().width !== 1920, viewportSkipReason("1800px は 1920px の組で1回だけ見る"));
-    test.skip(!RACE_SIDE_SLOT, "AdSense の広告ユニットの番号が未設定");
     await page.setViewportSize({ width: 1800, height: 900 });
     await openRace(page);
     await expect(page.locator(SIDE_AD)).toHaveCount(1);
