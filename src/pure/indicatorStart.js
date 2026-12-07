@@ -31,7 +31,7 @@ export const START_INDICATORS = [
     // 公式の出走表と同じ期（期の決め方は getRaceOfficialAvgSt。期間は「?」に出す、BOA-815）
     window: "公式の期別成績（勝率と同じ期）",
     format: "fixed",
-    compare: { direction: "min", digits: 2, minN: null },
+    compare: { direction: "min", digits: 2, minN: null, gold: "unmeasured" },
     select: ({ analysis }) =>
       perBoat(
         analysis?.officialAvgSt?.rows,
@@ -57,7 +57,7 @@ export const START_INDICATORS = [
     sources: ["race.st30"],
     window: "直近30走（v16 の st_mean30）",
     format: "fixed",
-    compare: { direction: "min", digits: 3, minN: null },
+    compare: { direction: "min", digits: 3, minN: null, gold: "verified" },
     select: ({ analysis }) =>
       perBoat(
         analysis?.st30,
@@ -80,7 +80,7 @@ export const START_INDICATORS = [
     // 画面の名前は「ST安定度」。中身は展示STと本番STのズレの平均（get_race_st_predictability、BOA-153）。期間は未確認
     window: "過去の展示STと本番STのズレの平均（期間は未確認）",
     format: "fixed",
-    compare: { direction: "min", digits: 2, minN: null },
+    compare: { direction: "min", digits: 2, minN: null, gold: "unmeasured" },
     // 走数0の艇は値を持たない（比べない）
     select: ({ analysis }) =>
       perBoat(
