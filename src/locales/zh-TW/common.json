@@ -1007,6 +1007,8 @@
       "recent3": "最近3期"
     },
     "smallSampleTitle": "樣本數少，僅供參考",
+    "nationalRow": "全體選手{{course}}航道（最近3期）",
+    "nationalRowGrid": "全體選手（最近3期）",
     "gridTitleWithMetric": "各航道成績：{{metric}}",
     "todayMark": "預想",
     "todayCourseHeading": "本場比賽預想進入：{{course}}航道",
