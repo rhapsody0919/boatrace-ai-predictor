@@ -33,6 +33,7 @@ import { fetchAll } from "../lib/supabaseClient.js";
 import { upsertChangedRows } from "../lib/unchangedRows.js";
 import { isNoRaceResult, placedRanks } from "../lib/raceOutcomeFilters.js";
 import { isDirectRun } from "../lib/isDirectRun.js";
+import { jstToday } from "../lib/kbBackfillPlan.js";
 import {
   findCourseOfBoat,
   buildEntryBoatMap,
@@ -123,7 +124,8 @@ async function calculateRacerSTStats(racerId, venueCode = null) {
   if (filteredEntries.length === 0) return null;
 
   const timings = await fetchStartTimingsForEntries(supabase, filteredEntries);
-  return computeRacerStStats(filteredEntries, timings);
+  // 直近30走の窓は前日まで（v16 の st_mean30 と同じ。今日の未発走のレースを窓に入れない、E-15）
+  return computeRacerStStats(filteredEntries, timings, { before: jstToday() });
 }
 
 /**
