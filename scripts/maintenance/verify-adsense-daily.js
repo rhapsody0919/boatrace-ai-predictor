@@ -45,12 +45,14 @@ await rejects("列が頼んだ物と違えば止める", () => toRows({ ...unitR
 await rejects("切れていたら止める", () => toRows({ ...unitResult, totalMatchedRows: "2" }, ["DATE", "AD_UNIT_ID", "AD_UNIT_NAME"], "t"), /2 行のうち 1 行/);
 
 // 偽の client: accounts.list と reports.generate
-const fake = ({ accounts = [{ name: "accounts/pub-x" }], failUnit = false } = {}) => {
+const acct = (name, id = "Asia/Tokyo") => ({ name, timeZone: { id } });
+const fake = ({ accounts = [acct("accounts/pub-x")], failUnit = false } = {}) => {
   const calls = [];
   return {
     calls,
     accounts: {
       list: async () => ({ data: { accounts } }),
+      get: async ({ name }) => ({ data: acct(name, "America/Los_Angeles") }),
       reports: {
         generate: async (params) => {
           calls.push(params.dimensions.join("×"));
@@ -63,14 +65,16 @@ const fake = ({ accounts = [{ name: "accounts/pub-x" }], failUnit = false } = {}
     },
   };
 };
-const ok = await collectAdsense(fake(), { timezone: "Asia/Tokyo", days: 60 }, now);
+const ok = await collectAdsense(fake(), { days: 60 }, now);
 check("全体と広告ユニット別の両方", [ok.site_rows.length, ok.ad_unit_rows.length, ok.meta.account, ok.meta.currency], [1, 1, "accounts/pub-x", "JPY"]);
-check("meta の期間", [ok.meta.from, ok.meta.to, ok.meta.days], ["2026-10-08", "2026-12-06", 60]);
+check("期間はアカウントの時間帯（JST）の暦日", [ok.meta.from, ok.meta.to, ok.meta.days, ok.meta.timezone], ["2026-10-08", "2026-12-06", 60, "Asia/Tokyo"]);
 const f = fake();
-await collectAdsense(f, { account: "pub-y" }, now);
-check("設定の account を使い、報告は2つ", f.calls, ["DATE", "DATE×AD_UNIT_ID×AD_UNIT_NAME"]);
+const got = await collectAdsense(f, { account: "pub-y", days: 1 }, now);
+check("設定の account を get で引き、報告は2つ", [got.meta.account, ...f.calls], ["accounts/pub-y", "DATE", "DATE×AD_UNIT_ID×AD_UNIT_NAME"]);
+check("アカウントの時間帯が PT なら PT の昨日", [got.meta.from, got.meta.timezone], ["2026-12-05", "America/Los_Angeles"]);
+await rejects("アカウントの時間帯が返らなければ止める", () => collectAdsense(fake({ accounts: [{ name: "a" }] }), {}, now), /timeZone/);
 await rejects("片方が落ちたら投げる（書かない）", () => collectAdsense(fake({ failUnit: true }), {}, now), /DATE×AD_UNIT: API 500/);
-await rejects("アカウントが2件なら選ばせる", () => collectAdsense(fake({ accounts: [{ name: "a" }, { name: "b" }] }), {}, now), /2 件/);
+await rejects("アカウントが2件なら選ばせる", () => collectAdsense(fake({ accounts: [acct("a"), acct("b")] }), {}, now), /2 件/);
 
 if (failures.length > 0) {
   console.error("NG: AdSense の毎朝の取得");

@@ -5,8 +5,10 @@
  * 数字は公開のリポジトリとログに出さない（出力はリポジトリの外の outDir）。
  * 出典: https://developers.google.com/adsense/management/reference/rest/v2/accounts.reports/generate
  *   ESTIMATED_EARNINGS は「昨日までは正確、それより新しいのは見積もり」（Metric の説明）。今日は取らず、days 日を毎回取り直す。
+ *   日付は reportingTimeZone の既定（アカウントの時間帯）で切れるので、期間も Account.timeZone の暦日で決める（設定の時間帯は使わない）。
  */
 import fs from "node:fs";
+import path from "node:path";
 
 export const SCOPE = "https://www.googleapis.com/auth/adsense.readonly";
 const DAY = 86400000;
@@ -73,26 +75,34 @@ async function call(label, fn) {
   } catch (e) {
     const status = e.response?.status ?? e.code ?? "unknown";
     const hint = String(e.message).includes("invalid_grant")
-      ? "（refresh token の失効。adsense-oauth-consent.js を回し直す）"
-      : "";
+      ? "（refresh token の失効・取り消し。同意画面が「テスト中」なら7日で切れる。adsense-oauth-consent.js --force を回し直す）"
+      : Number(status) === 403
+        ? "（GCP のプロジェクトで AdSense Management API が有効か、同意した Google アカウントが AdSense の持ち主かを確かめる）"
+        : "";
     throw new Error(`AdSense ${label}: API ${status}: ${e.message}${hint}`);
   }
 }
 
-/** account が設定に無ければ accounts.list がちょうど1件のときだけ使う */
+/** Account（name・timeZone）。設定に無ければ accounts.list がちょうど1件のときだけ使う */
 export async function resolveAccount(adsense, configured) {
-  if (configured) return configured.startsWith("accounts/") ? configured : `accounts/${configured}`;
-  const data = await call("accounts.list", () => adsense.accounts.list({}));
-  const list = data.accounts ?? [];
-  if (list.length !== 1) throw new Error(`AdSense: アカウントが ${list.length} 件。設定の adsense.account で選ぶ`);
-  return list[0].name;
+  let account;
+  if (configured) {
+    const name = configured.startsWith("accounts/") ? configured : `accounts/${configured}`;
+    account = await call("accounts.get", () => adsense.accounts.get({ name }));
+  } else {
+    const list = (await call("accounts.list", () => adsense.accounts.list({}))).accounts ?? [];
+    if (list.length !== 1) throw new Error(`AdSense: アカウントが ${list.length} 件。設定の adsense.account で選ぶ`);
+    [account] = list;
+  }
+  if (!account?.name || !account.timeZone?.id) throw new Error("AdSense: アカウントの name・timeZone が返らない");
+  return account;
 }
 
 /** サイト全体（DATE）と広告ユニット別（DATE×AD_UNIT）。1つでも落ちたら投げる（全部取れたときだけ書く） */
 export async function collectAdsense(adsense, cfg, now) {
-  const timezone = cfg.timezone ?? "Asia/Tokyo";
+  const { name: account, timeZone } = await resolveAccount(adsense, cfg.account);
+  const timezone = timeZone.id;
   const range = adsenseRange(now, { timezone, days: cfg.days ?? 60 });
-  const account = await resolveAccount(adsense, cfg.account);
   const site = await call("DATE", () => adsense.accounts.reports.generate(reportParams(account, range, ["DATE"])));
   const unit = await call("DATE×AD_UNIT", () => adsense.accounts.reports.generate(reportParams(account, range, UNIT_DIMS)));
   const currency = (site.headers ?? []).find((h) => h.currencyCode)?.currencyCode ?? null;
@@ -108,14 +118,21 @@ export async function collectAdsense(adsense, cfg, now) {
   return { meta, site_rows: toRows(site, ["DATE"], "DATE"), ad_unit_rows: toRows(unit, UNIT_DIMS, "DATE×AD_UNIT") };
 }
 
+/** 取って outDir/adsense_daily.json に書く（全部取れたときだけ。ログは件数だけで売上・RPM を出さない） */
+export async function writeAdsenseDaily(cfg, outDir, now) {
+  const data = await collectAdsense(await adsenseClient(cfg), cfg, now);
+  fs.writeFileSync(path.join(outDir, "adsense_daily.json"), `${JSON.stringify(data, null, 2)}\n`);
+  return `AdSense ${data.meta.from}〜${data.meta.to} 全体 ${data.site_rows.length} 行・広告ユニット別 ${data.ad_unit_rows.length} 行`;
+}
+
 /** 設定のクライアント（Desktop 型の JSON）と refresh token のファイルから OAuth2 の client（値は出力しない） */
 export async function adsenseClient(cfg) {
   for (const key of ["clientFile", "tokenFile"])
     if (!cfg[key]) throw new Error(`設定の adsense.${key} が無い`);
   const { google } = await import("googleapis");
   const c = JSON.parse(fs.readFileSync(cfg.clientFile, "utf8"));
-  const installed = c.installed ?? c.web;
-  if (!installed?.client_id) throw new Error("adsense.clientFile が OAuth クライアントの JSON でない");
+  const { installed } = c;
+  if (!installed?.client_id) throw new Error("adsense.clientFile が Desktop app 型の OAuth クライアントの JSON でない（installed が無い）");
   const { refresh_token } = JSON.parse(fs.readFileSync(cfg.tokenFile, "utf8"));
   if (!refresh_token) throw new Error("adsense.tokenFile に refresh_token が無い（adsense-oauth-consent.js を回す）");
   const auth = new google.auth.OAuth2(installed.client_id, installed.client_secret);
