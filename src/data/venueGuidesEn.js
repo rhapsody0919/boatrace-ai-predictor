@@ -1103,7 +1103,7 @@ export const VENUE_GUIDES_EN = [
     facts: {
       water: "Freshwater, firm and calm — technique-friendly",
       character:
-        "One of the most inside-favored venues in Japan (lane 1 wins 60%+)",
+        "One of the most inside-favored venues in Japan",
       nightRace: false,
     },
     tip: "With lane 1 winning this often, our AI weighs start-course strength especially heavily in every Amagasaki prediction.",
@@ -1915,7 +1915,7 @@ export const VENUE_GUIDES_EN = [
     facts: {
       water: "Seawater, wind-screened for night racing",
       character:
-        "One of the most inside-favored venues in Japan (lane 1 wins ~63%)",
+        "One of the most inside-favored venues in Japan",
       nightRace: true,
     },
     tip: "With lane 1 winning this often, our AI weighs start-course strength especially heavily in every Omura prediction.",
