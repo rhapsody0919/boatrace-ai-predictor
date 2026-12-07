@@ -34,7 +34,7 @@ const seen = await drawPart(
     return {
       heading: heading?.textContent ?? null,
       notes: [...c.querySelectorAll(".table-note")].map((el) => el.textContent),
-      hintNextToHeading: Boolean(heading?.parentElement?.querySelector(".term-hint")),
+      hintNextToHeading: Boolean(heading?.nextElementSibling?.matches(".term-hint")),
     };
   },
   "ExhibitionTrendSection",

@@ -800,3 +800,10 @@ td.rate.is-small-sample {
 .usage-history-head .selected-motor-heading {
   margin: 0;
 }
+
+/* 展示タイムの推移の見出しと「?」を1行に並べる（見出しは包まない。R-141・T-13） */
+.motor-exhibition-heading {
+  display: inline-block;
+  margin-right: 0.375rem;
+  vertical-align: middle;
+}
