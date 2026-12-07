@@ -156,9 +156,9 @@ const METRICS = [
     dir: "max",
   },
   {
-    // 値は公式の出走表のモーター2連率（入れ替えから節の初日まで）。自社の過去90日と名前で分ける。データ出走表の
-    // 「（公式・節の時点）」は列が狭いこの表では4行に折れるので短くした（部品化 T-29、オーナー 2026-12-07）
-    key: "analysis.raceCard.rowMotorOfficial",
+    // 値は公式の出走表のモーター2連率（入れ替えから節の初日まで）。データ出走表で公式の値を出す行と同じ名前にし、
+    // 自社の過去90日と名前で分ける（部品化 T-29、オーナー 2026-12-07）
+    key: "dataTable.rowMotorOfficial",
     num: (r) => toNumber(r.motor_2rate),
     digits: 1,
     pct: true,
