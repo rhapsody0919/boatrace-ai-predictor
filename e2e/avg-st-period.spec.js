@@ -165,7 +165,7 @@ async function stubCourseStats(page, opts) {
 
 test.describe("データ出走表の想定コース1着率（BOA-1296）", () => {
   for (const width of [320, 375, 1440]) {
-    test(`${width}px: 直近3期の想定コース1着率を 62% 63/102 の形で出し、灰色の艇を金枠にしない`, async ({ page }) => {
+    test(`${width}px: 直近3期の想定コース1着率を 62% 63/102 の形で出し、金枠を付けない`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await stubCourseStats(page, { failed: false });
       await page.goto(RACE);
@@ -183,9 +183,8 @@ test.describe("データ出走表の想定コース1着率（BOA-1296）", () =>
       await expect(cells.nth(1)).toContainText("12/15");
       await expect(cells.nth(2)).toHaveText("—3走");
       await expect(cells.nth(3)).toContainText("20%");
-      // 金枠は ok の艇だけ（2号艇の 80% は 30走未満で候補にしない）
-      await expect(row.locator("td.drt-best")).toHaveCount(1);
-      await expect(cells.nth(0)).toHaveClass(/drt-best/);
+      // 金枠は付けない（M 規則2: 想定コース1着率は金の効き目が確かめられず外した。オーナー 12/7）
+      await expect(row.locator("td.drt-best")).toHaveCount(0);
       // ⚠ の艇は率も件数も灰の字
       const colors = await cells.nth(1).evaluate((el) => {
         const v = el.querySelector(".drt-value");
