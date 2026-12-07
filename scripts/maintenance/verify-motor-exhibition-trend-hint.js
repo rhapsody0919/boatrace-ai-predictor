@@ -5,7 +5,8 @@
  * MotorConditionDrillSections の ExhibitionTrendSection を ja の訳で描き、
  * 図の下に注（table-note の exhibitionTrendNote）が無いこと、見出しと「?」（termHints.motorExhibitionTrend）が1つの包み（.usage-history-head）に並ぶこと、
  * 率の推移（RateTrendSection）の図の下に始まりの注（trendStartNote）が無いこと、
- * 「?」の説明が4言語とも各点の出どころ（その日の最初のレース）・上ほど速い向き・率の図より始まりが早いことを書くことを確かめる。
+ * 「?」の説明が4言語とも各点の出どころ（その日の最初のレース）・上ほど速い向き・率の図より始まりが早いことを書くこと、
+ * 率の推移の「?」（termHints.motorRate1Source）にも始まりが遅い理由があることを確かめる。
  */
 import { readFileSync } from "node:fs";
 import { drawPart, tJa } from "./verifyData/motor-tab-readability-render.js";
@@ -75,6 +76,8 @@ for (const [lang, res] of Object.entries(pattern)) {
   const dict = JSON.parse(readFileSync(new URL(`../../src/locales/${lang}/common.json`, import.meta.url), "utf8"));
   const hint = dict.termHints?.motorExhibitionTrend ?? "";
   check(`${lang}: 「?」の説明が各点の出どころ・上下の向き・率の図と始まりがずれる理由を書く`, res.every((re) => re.test(hint)));
+  // 始まりのずれに気づくのは率の図を見ているときなので、率の推移の「?」にも同じ理由を書く（ファン評価 12/7 の P2）
+  check(`${lang}: 率の推移の「?」にも、展示タイムの図より始まりが遅い理由を書く`, res[2].test(dict.termHints?.motorRate1Source ?? ""));
 }
 
 if (failures.length > 0) {
