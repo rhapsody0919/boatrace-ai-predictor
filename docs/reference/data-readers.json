@@ -1669,7 +1669,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries7.js:114",
+          "ref": "src/services/motorQueries7.js:115",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1868,7 +1868,7 @@
             "src/services/meetQueries2.js:157",
             "src/services/motorQueries6.js:120",
             "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114",
+            "src/services/motorQueries7.js:115",
             "src/services/raceQueries.js:286",
             "src/services/raceQueries.js:36",
             "src/services/raceQueries2.js:188",
@@ -1901,7 +1901,7 @@
             "src/services/meetQueries2.js:157",
             "src/services/motorQueries6.js:120",
             "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114",
+            "src/services/motorQueries7.js:115",
             "src/services/raceQueries.js:286",
             "src/services/raceQueries.js:36",
             "src/services/raceQueries2.js:188",
@@ -1930,7 +1930,7 @@
             "src/services/meetQueries2.js:157",
             "src/services/motorQueries6.js:120",
             "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114",
+            "src/services/motorQueries7.js:115",
             "src/services/raceQueries2.js:188",
             "src/services/raceQueries2.js:66",
             "src/services/raceQueries3.js:91",
@@ -1975,7 +1975,7 @@
           "readers": [
             "src/services/motorQueries6.js:120",
             "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114"
+            "src/services/motorQueries7.js:115"
           ],
           "writers": [],
           "sql": []
@@ -1984,7 +1984,7 @@
           "readers": [
             "src/services/motorQueries6.js:120",
             "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114"
+            "src/services/motorQueries7.js:115"
           ],
           "writers": [],
           "sql": []
