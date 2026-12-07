@@ -18,12 +18,6 @@
   text-shadow: 0 2px 4px rgba(14, 165, 233, 0.3);
 }
 
-.last-updated {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
 /* .loading/.error-message は他ページのCSSにも同名クラスがあり、CSSが全ページ分
    1つのバンドルに結合されるためビルド順で意図しない側が勝つことがある。
    .accuracy-dashboardでスコープする（BOA-207） */
@@ -48,60 +42,6 @@
 
 .accuracy-dashboard .error-message p {
   margin-bottom: 1rem;
-}
-
-.reload-button {
-  background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
-  color: white;
-  border: none;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
-}
-
-.reload-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.5);
-}
-
-/* 信頼性警告 */
-.reliability-warning {
-  display: flex;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
-  /* 薄いアンバー背景+濃色文字はダークテーマ非対応のため、濃い単色背景+白文字に統一 */
-  background: #b45309;
-  border-left: 4px solid #f59e0b;
-  border-radius: 8px;
-  margin-bottom: 2rem;
-  align-items: flex-start;
-}
-
-.reliability-warning .warning-icon {
-  font-size: 1.5rem;
-  flex-shrink: 0;
-}
-
-.reliability-warning .warning-content {
-  flex: 1;
-}
-
-.reliability-warning strong {
-  display: block;
-  color: white;
-  margin-bottom: 0.5rem;
-  font-size: 1rem;
-}
-
-.reliability-warning p {
-  color: white;
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
 }
 
 /* 展開予測の実測的中率（主役指標） */
@@ -137,58 +77,6 @@
   color: var(--text-secondary);
   margin: 0;
   line-height: 1.6;
-}
-
-/* 会場別の的中率（折りたたみ） */
-.turn-accuracy-venue-details {
-  margin-top: 1.5rem;
-  text-align: left;
-}
-
-.turn-accuracy-venue-details summary {
-  cursor: pointer;
-  color: var(--brand-accent-secondary);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-.turn-accuracy-venue-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 0.75rem;
-  background: var(--surface-page);
-  border-radius: 8px;
-  overflow: hidden;
-  font-size: 0.9rem;
-}
-
-.turn-accuracy-venue-table th {
-  background: var(--surface-card);
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.turn-accuracy-venue-table td {
-  padding: 0.5rem 0.75rem;
-  border-top: 1px solid var(--border-hairline);
-  color: var(--text-primary);
-}
-
-.turn-accuracy-venue-table__name {
-  font-weight: 600;
-}
-
-.turn-accuracy-venue-ref-note {
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-}
-
-.turn-accuracy-venue-ref-desc {
-  margin-top: 0.5rem;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
 }
 
 /* 的中率についての説明 */
