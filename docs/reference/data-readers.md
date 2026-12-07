@@ -812,7 +812,7 @@
   - `src/services/racerQueries2.js:337` select(helper:fetchAllByIn)
   - `src/services/racerQueries6.js:36` select(helper:selectByRaceIds)
   - `src/services/racerQueries9.js:29` select [race_id, race_stage, race_title]
-  - `src/services/venueQueries3.js:330` select(helper:fetchAllByIn)
+  - `src/services/venueQueries3.js:332` select(helper:fetchAllByIn)
 - 書き手（6）: 
   - `scripts/lib/raceConditionsWriter.js:44` upsert(helper:upsertChangedRows) [?]
   - `scripts/maintenance/backfill-race-conditions.js:161` upsert [?]
@@ -1678,7 +1678,7 @@
   - `src/services/sherlockService.js:66` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/venueQueries2.js:41` select [race_date, race_id, venue_code]
   - `src/services/venueQueries2.js:137` select [race_date, race_id, venue_code]
-  - `src/services/venueQueries3.js:325` select [race_date, race_id, venue_code]
+  - `src/services/venueQueries3.js:327` select [race_date, race_id, venue_code]
   - `src/services/watsonService.js:72` select [race_date, race_id, race_number, start_time, venue_code]
 - 書き手（18）: 
   - `scripts/lib/predictionRefreshSteps.js:127` update [?]
@@ -2314,7 +2314,7 @@
 - 本体で読む RPC: data_health_nightly_freshness
 - 読み手（2）: 
   - `src/services/venueQueries.js:25` select [last_updated, period_days, period_from, period_to, race_count, total_races, venue_code, winning_technique]
-  - `src/services/venueQueries3.js:261` select [period_days, period_to, race_count, total_races, venue_code, winning_technique]
+  - `src/services/venueQueries3.js:263` select [period_days, period_to, race_count, total_races, venue_code, winning_technique]
 - 書き手（2）: 
   - `scripts/daily/update-winning-technique-stats.js:183` delete
   - `scripts/daily/update-winning-technique-stats.js:192` insert [?]
@@ -2388,7 +2388,7 @@
 - rpc `get_motor_power_sums`: `src/services/motorQueries2.js:160`
 - rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:202`
 - rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:173`
-- rpc `get_slit_course_board`: `src/services/venueQueries3.js:302`
+- rpc `get_slit_course_board`: `src/services/venueQueries3.js:304`
 - table `a`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:186`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:187`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:188`
 - table `backfill_progress`: `scripts/lib/boatcast/oritenBackfillIo.js:17`, `scripts/lib/boatcast/oritenBackfillIo.js:27`, `scripts/lib/boatcast/oritenBackfillIo.js:46`, `scripts/lib/boatcast/oritenBackfillIo.js:84`, `scripts/lib/tideTableJob.js:125` ほか1
 - table `eve_race_deadlines`: `scripts/lib/eveDeadlinesJob.js:80`, `scripts/lib/eveDeadlinesJob.js:274`, `scripts/lib/eveDeadlinesJob.js:399`
@@ -2405,7 +2405,7 @@
 - table `site_feedback`: `src/services/analogyFeedback.js:35`
 - table `site_feedback_hourly`: `scripts/maintenance/content-ops-checks/check-site-feedback-received.js:56`
 - table `sns_send_events`: `scripts/lib/snsSendRunner.js:172`, `scripts/maintenance/verifyData/sns-send-runner-scenes-4.js:174`
-- table `tide_station_daily`: `src/services/venueQueries3.js:283`
+- table `tide_station_daily`: `src/services/venueQueries3.js:285`
 
 ## 拾えなかったもの
 

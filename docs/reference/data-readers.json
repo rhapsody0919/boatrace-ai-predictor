@@ -6615,7 +6615,7 @@
           ]
         },
         {
-          "ref": "src/services/venueQueries3.js:330",
+          "ref": "src/services/venueQueries3.js:332",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -17662,7 +17662,7 @@
           ]
         },
         {
-          "ref": "src/services/venueQueries3.js:325",
+          "ref": "src/services/venueQueries3.js:327",
           "op": "select",
           "via": "client",
           "columns": [
@@ -17965,7 +17965,7 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
-            "src/services/venueQueries3.js:325",
+            "src/services/venueQueries3.js:327",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18065,7 +18065,7 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
-            "src/services/venueQueries3.js:325",
+            "src/services/venueQueries3.js:327",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18146,7 +18146,7 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
-            "src/services/venueQueries3.js:325",
+            "src/services/venueQueries3.js:327",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -26868,7 +26868,7 @@
           ]
         },
         {
-          "ref": "src/services/venueQueries3.js:261",
+          "ref": "src/services/venueQueries3.js:263",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26907,7 +26907,7 @@
           "readers": [
             "scripts/daily/update-winning-technique-stats.js:183",
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:263"
           ],
           "writers": [],
           "sql": []
@@ -26915,7 +26915,7 @@
         "period_days": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:263"
           ],
           "writers": [],
           "sql": []
@@ -26923,7 +26923,7 @@
         "winning_technique": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:263"
           ],
           "writers": [],
           "sql": []
@@ -26931,7 +26931,7 @@
         "race_count": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:263"
           ],
           "writers": [],
           "sql": []
@@ -26939,7 +26939,7 @@
         "total_races": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:263"
           ],
           "writers": [],
           "sql": []
@@ -26954,7 +26954,7 @@
         "period_to": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:263"
           ],
           "writers": [],
           "sql": []
@@ -31020,7 +31020,7 @@
       "kind": "rpc",
       "name": "get_slit_course_board",
       "refs": [
-        "src/services/venueQueries3.js:302"
+        "src/services/venueQueries3.js:304"
       ]
     },
     {
@@ -31163,7 +31163,7 @@
       "kind": "table",
       "name": "tide_station_daily",
       "refs": [
-        "src/services/venueQueries3.js:283"
+        "src/services/venueQueries3.js:285"
       ]
     }
   ],
