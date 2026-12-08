@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useParams } from "react-router-dom";
 import {
   buildPeriodRows,
   buildCourseRows,
@@ -10,6 +11,7 @@ import { courseRowDir } from "../../pure/sixBoatCourseStats.js";
 import { toneOf } from "../../pure/compareBaseline.js";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton";
+import MyAddPartButton from "../my/MyAddPartButton.jsx";
 import "./RacerOfficialStats.css";
 
 /**
@@ -200,7 +202,8 @@ function CourseTable({ summary }) {
 
 // /my の「選手の進入コース別成績」の部品でも使う（docs/design/my-dashboard/ plan §3。選手ページと同じ値・母数・期間の札）。
 // anchorId は選手ページだけで渡す（/my に同じ id を2つ置かない）。#<anchorId> で開くとここへ動く
-export function CourseSection({ summary, courseBaseline, anchorId }) {
+// action: 見出しの直下のボタン（選手ページの「＋マイボードに足す」。/my の部品の中では渡さない）
+export function CourseSection({ summary, courseBaseline, anchorId, action = null }) {
   useHashLanding(anchorId, Boolean(anchorId));
   const national = courseBaseline?.status === "ready" ? courseBaseline.national : null;
   const first = summary.periods.at(-1);
@@ -220,6 +223,7 @@ export function CourseSection({ summary, courseBaseline, anchorId }) {
           period={`${rangeText}（${[...summary.periods].reverse().map((p) => p.label).join("・")}）`}
         />
       </h3>
+      {action}
       <ul className="racer-official-bars" aria-label="進入コース別の2連対率">
         {summary.courses.map((c) => (
           <li key={c.course} className="racer-official-bar-row">
@@ -264,6 +268,11 @@ export function CourseSection({ summary, courseBaseline, anchorId }) {
 }
 
 export default function RacerOfficialStats({ rows, racerName, courseBaseline }) {
+  // 選手ページ（/racer/:racerId）の「＋マイボードに足す」（/my の spec §4、T5b）。公開までと ja 以外は描かない
+  const racerId = Number(useParams().racerId);
+  const addAction = Number.isInteger(racerId) && racerId > 0
+    ? <MyAddPartButton card="racer.courseStats" params={{ racerId }} entry="racer_page" />
+    : null;
   const periodRows = useMemo(() => buildPeriodRows(rows), [rows]);
   const courseSummary = useMemo(
     () => buildCourseRows(rows, COURSE_SUM_PERIODS),
@@ -322,7 +331,7 @@ export default function RacerOfficialStats({ rows, racerName, courseBaseline }) 
       </div>
 
       {courseSummary && (
-        <CourseSection summary={courseSummary} courseBaseline={courseBaseline} anchorId={RACER_COURSE_SECTION_ID} />
+        <CourseSection summary={courseSummary} courseBaseline={courseBaseline} anchorId={RACER_COURSE_SECTION_ID} action={addAction} />
       )}
     </section>
   );

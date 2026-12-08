@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 /**
- * 「AI用にコピー」の質問の型は相談の型4つで、AI に予想（1着・買い目）を答えさせず、全部の型の末尾に「結果を保証しない」の断りが付くことを守る。
+ * 「AI用にコピー」の質問の型は相談の型4つで、買い目の相談は選んだ券種・形・点数・狙いで買い目を求め、全部の型の末尾に「結果を保証しない」の断りが付くことを守る。
  *
  * src/utils/aiCopyPrompts.js と実際の locale（ja / en / ko / zh-TW）で次を確かめる（G1 の AI用にコピー 2/5）。DB 接続は不要。
  *   - 型は 軸の相談・買い目の相談・展開の相談・データだけ の4つで、どのレースでも同じ（イン崩れ狙いは出ない）
  *   - 質問の文は書き出し（龍神レーダーの集計あり／出走表データだけ）＋依頼＋末尾の断り。{{}} やキーがそのまま出ない
  *   - 旧い型（単勝・3連単・3連複・イン崩れ狙い）の鍵と、「予想して」の質問の例が locale に無い
- *   - 買い目の相談の文に予算・点数・金額の欄を置かない（金額を主役にしない）
+ *   - 買い目の相談の文は選んだ券種・点数・形・狙いを入れ、単勝では形を入れない。知らない値は既定（3連単・おまかせ・8点・指定なし）に倒す
+ *     （11/27 の「予想を出さない」で置いた「予算・点数・金額の欄を置かない」は、12/6 の取り消しと 12/8 のオーナーの承認で外した）
  *   - 質問の文に「競艇」・予想させる語・的中や収益を示唆する語が無い（ja）
  */
 import { createRequire } from "node:module";
 import {
+  AI_COPY_BETS,
+  AI_COPY_BETS_DEFAULT,
   AI_COPY_PROMPT_TYPES,
   aiCopyFollowUpKeys,
   getAiCopyPromptLabel,
@@ -59,8 +62,6 @@ const REMOVED_KEYS = [
   "promptSelectorTurn",
   "followUp1",
 ];
-// 予算・点数・金額を主役にする語（買い目の相談の文に置かない）
-const MONEY = /予算|点数|円|budget|number of|예산|점수|원|預算|點數|元/i;
 // AI に予想・推奨・当てることを求める語（ja）
 const PREDICT = /予想|当て|狙うべき|提案|おすすめ|推奨|的中|当た|勝てる|儲|稼|狙い目|競艇/;
 
@@ -107,8 +108,52 @@ for (const lang of LANGS) {
     );
   }
 
-  const bets = getAiCopyPromptText(t, AI_COPY_PROMPT_TYPES.BETS);
-  check(`[${lang}] 買い目の相談に予算・点数・金額の欄が無い`, !MONEY.test(bets), bets);
+  const BETS = AI_COPY_PROMPT_TYPES.BETS;
+  const betsText = (bets, research = true) => getAiCopyPromptText(t, BETS, { bets, research });
+  const shapeText = (shape) => ai[`betsShapeText${shape[0].toUpperCase()}${shape.slice(1)}`];
+  const ticketLabel = (ticket) => ai[`betsTicket${ticket[0].toUpperCase()}${ticket.slice(1)}`];
+  check(
+    `[${lang}] 買い目の相談は、選びが無ければ既定（3連単・おまかせ・8点・指定なし）`,
+    betsText(null) === betsText(AI_COPY_BETS_DEFAULT) &&
+      betsText(null).includes(ticketLabel("trifecta")) &&
+      betsText(null).includes("8") &&
+      betsText(null).includes(shapeText("auto")),
+    betsText(null),
+  );
+  check(
+    `[${lang}] 知らない選びは既定に倒す`,
+    betsText({ ticket: "wide", shape: "x", points: 99, aim: "y" }) === betsText(AI_COPY_BETS_DEFAULT),
+  );
+  for (const ticket of AI_COPY_BETS.tickets)
+    for (const shape of AI_COPY_BETS.shapes)
+      for (const points of AI_COPY_BETS.points)
+        for (const aim of AI_COPY_BETS.aims) {
+          const text = betsText({ ticket, shape, points, aim });
+          const tag = `[${lang}/bets ${ticket}・${shape}・${points}・${aim}]`;
+          check(`${tag} 券種と点数が入る`, text.includes(ticketLabel(ticket)) && text.includes(String(points)), text);
+          check(
+            `${tag} 形は単勝では入れず、ほかは選んだ形が入る`,
+            ticket === "win"
+              ? AI_COPY_BETS.shapes.every((s) => !text.includes(shapeText(s)))
+              : text.includes(shapeText(shape)),
+            text,
+          );
+          check(
+            `${tag} 狙いは指定なしなら入れず、ほかは入る`,
+            aim === "any"
+              ? ["safe", "longshot"].every((a) => !text.includes(ai[`betsAimText${a === "safe" ? "Safe" : "Longshot"}`]))
+              : text.includes(ai[`betsAimText${aim === "safe" ? "Safe" : "Longshot"}`]),
+            text,
+          );
+          check(`${tag} 差し込みの残りやキーが出ない`, !/\{\{|aiCopy\./.test(text + betsText({ ticket, shape, points, aim }, false)));
+        }
+  for (const key of [
+    ...AI_COPY_BETS.tickets.map((x) => `betsTicket${x[0].toUpperCase()}${x.slice(1)}`),
+    ...AI_COPY_BETS.shapes.map((x) => `betsShape${x[0].toUpperCase()}${x.slice(1)}`),
+    "betsAimAny", "betsAimSafe", "betsAimLongshot",
+    "betsHeadingTicket", "betsHeadingShape", "betsHeadingPoints", "betsHeadingAim", "betsPoints",
+  ])
+    check(`[${lang}] 買い目の選びの札 ${key} がある`, typeof ai[key] === "string" && ai[key].length > 0);
   check(
     `[${lang}] 知らない型は軸の相談に倒す`,
     getAiCopyPromptText(t, "win") === getAiCopyPromptText(t, "axis") &&
