@@ -14,7 +14,9 @@ const PAGES = [
 test.use({ cookieConsent: "accepted" });
 
 for (const [path, ready] of PAGES) {
-  test(`${path}: どの枠も style 属性の幅・高さで描かれる`, async ({ page }) => {
+  // 記事の試験には @blog の印（記事だけの PR の軽い組でも流す。scripts/maintenance/check-e2e-blog-tags.js）
+  const tag = path.startsWith("/blog/") ? " @blog" : "";
+  test(`${path}: どの枠も style 属性の幅・高さで描かれる${tag}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator(ready).first()).toBeAttached();
     await expect(page.locator(".ad-slot ins.adsbygoogle").first()).toBeAttached();

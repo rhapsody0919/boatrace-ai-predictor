@@ -39,6 +39,7 @@ import VenueTechniqueTable from "./VenueTechniqueTable";
 import VenueTideSection from "./VenueTideSection";
 import VenueWindSection from "./VenueWindSection";
 import TermHintButton from "../race/TermHintButton";
+import MyAddPartButton from "../my/MyAddPartButton.jsx";
 import "./VenueCharacteristicsCard.css";
 
 // 水面（水質と干満差）。公式の場データ（src/data/venueWaterProfiles.js）
@@ -175,6 +176,7 @@ function YearFootnote({ t, venue, national, period }) {
 }
 
 export default function VenueCharacteristicsCard({ venueCode, today = null }) {
+  const inRouter = useInRouterContext();
   const { t, i18n } = useTranslation();
   const venue = VENUE_SUMMARY_STATS.venues[venueCode];
   const national = VENUE_SUMMARY_STATS.national;
@@ -209,6 +211,9 @@ export default function VenueCharacteristicsCard({ venueCode, today = null }) {
           })}
         />
       </h2>
+      {/* 「＋マイボードに足す」（/my の spec §4、T5b）。公開（MY_DASHBOARD_PUBLIC）までと ja 以外は何も描かない。
+          Router の外で描く検査（verify-sns-setsu-kiryoku-short）では出さない（ボタンは useNavigate を要る） */}
+      {inRouter && <MyAddPartButton card="venue.courseFirstRate" params={{ venueCode }} entry="venue_page" />}
       <CourseLead
         t={t}
         venueCode={venueCode}
