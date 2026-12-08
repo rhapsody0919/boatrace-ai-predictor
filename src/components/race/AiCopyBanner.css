@@ -112,6 +112,10 @@
   border-radius: var(--radius-md);
 }
 
+.ai-copy-banner__choices--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .ai-copy-banner__choice {
   min-height: 44px;
   padding: 4px 8px;
