@@ -9,6 +9,7 @@
 - 「オーナー」の印の無い行は作り手の案で、オーナーは未確認。結果とオーナーの指摘で直す
 - 実数（再生・登録者・GA4）は repo が公開なので書かない。記録は非公開の `~/.config/ryujin/private/sns/youtube-shorts-log.md`
 - X の機能紹介の決まり（[x-post/how-to-make.md](../x-post/how-to-make.md)）は X の物。ここで同じにする物は、行ごとに書く
+- 題・サムネイルの文字・冒頭の見出しと声の1文目は、X と共通の [sns-copy/copy-rules.md](../sns-copy/copy-rules.md) に従い、オーナーに見せる前に copy-marketer を通す（オーナー 2026-12-08「天才マーケターの目線で」「ハーネスを構築したい」）
 
 ## 1. 狙いと測る物
 
