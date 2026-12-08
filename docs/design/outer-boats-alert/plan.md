@@ -1,0 +1,227 @@
+# 5号艇・6号艇アラートと新人・女子戦の一覧: システム設計（plan）
+
+元: [spec.md](spec.md)（FR-5 朝の生成）、承認したモック [mock/approved.md](mock/approved.md)。DB は [db-draft.md](db-draft.md)（未審査の案）
+決定: オーナー 2026-12-07 モック承認・2026-12-08「plan に進む」。12/8 に URL を増やす手の止めが解けた（窓口経由、§9）
+審査: system-architect・design-reviewer 2026-12-08（P1 9件を反映。§12）
+
+## 0. 目的と最短の道
+
+- 目的: 研究で登録した2つのモデルを本番で毎朝回す。研究の台本と同じ値を締切の前に出し、締切の後は書き換えない
+- 最短の道: 今のポアロ・ワトソンと同じく、Python で推論して Node で書く。起動はイン崩れ注意度と同じ Vercel Cron→workflow_dispatch（GitHub の schedule は遅れ・欠落が常態、in-caution-nightly.yml）。新しい仕組みは作らない
+- 同じ原因で直す物: 特徴量を本番用に書き直すと研究とずれる。研究の `features.py` を本番の部品へ移し、研究も本番もそれを読む
+
+## 1. 全体の流れ
+
+```
+Vercel Cron JST 07:40 と 08:10（両方とも毎回起動。冪等）
+  → api/cron/outer-alert-dispatch.js → outer-alert-morning.yml（prod-jobs、concurrency group で直列）
+     1. node scripts/ml/outer_alert/download.js        … models/outer_alert/v1/ の2本。無い・sha256 が manifest と違えば失敗
+     2. node scripts/ml/outer_alert/export.js          … 今日の出走表＋選手の履歴の集計（RPC）を JSON に
+     3. python scripts/ml/outer_alert/predict.py       … 関門 → 汎用モデル → 3連単 → 艇ごとの3着内 → 新人は成長モデル
+     4. node scripts/daily/generate-outer-alert.js     … 締切の10分前より先のレースだけ、ON CONFLICT DO NOTHING
+     5. node scripts/daily/generate-rookie-daily.js    … 新人の要約・節目・前日の結果の要約
+        ↓
+outer_alert_predictions・outer_alert_daily・rookie_daily・rookie_milestones → 画面（anon の SELECT）
+```
+
+- 時刻: 12/8 の出走表は JST 05:01〜05:08 に 132R 分が全部入った（観測は1日。影の運転で2週を見る）。最初の締切は 11/25〜12/8 で最も早い日が 08:35
+- 関門（純粋関数、pytest で守る）: 6艇がそろい、研究で欠けなかった列（cls・nwr・m2・age・stage）が全部ある。満たさないレースは書かず、08:10 の回へ回す。08:10 でも満たさなければ、そのレースは出さない
+- 書いた後は直さない。欠場・中止は画面の側で外す（race_start_timings の「欠」、races.cancellation_status）
+
+## 2. 特徴量（研究と本番で同じ値にする）
+
+12/8 に本番を claude_ro で読み、照らした。研究の `features.py` は FULL の26列。
+
+| 特徴量 | 研究 | 本番の朝 | 扱い |
+|---|---|---|---|
+| boat・cls・nwr・lwr・m2・age | race_entries | 同じ（12/8 は 792/792 埋まる） | 差なし。lwr の0は NaN（研究と同じ） |
+| v・rn・grade | race_facts | race_facts の今日の行は欠ける（12/8 10:38 で 123/132R）。races・race_series と特別な節の補正（loadJudgeInputs）から、race_facts と同じ部品（`raceFactsMain.js`）で作る | 部品の共有で差なし |
+| stage・fixed_course | race_facts.stage_raw（元は race_conditions.race_stage） | 同じ列 | 12/8 10:38 は stage_raw 123/123 が埋まり、series_day は 19/123。朝の埋まり方は影の運転で測る。欠ければ関門で書かない |
+| sd | race_facts.series_day | race_conditions.series_day が無ければ `deriveSeriesDay`（`raceSeriesLookup.js`）で補う | DB も後からこの規則で埋まるので、研究の値の作り方と同じ。節の途中に丸一日の中止があると+1ずれる（既知、0.26%） |
+| female・n_female | レースの日より前に field_gender='female' のレースに出た（2019-04〜、has_result だけ） | RPC で選手ごとの「最初の女子戦の日」 | 差なし。racer_sex は使わない |
+| days_since_debut・rookie・n_rookie | has_result の走の最初の日（2019-07-01 以降の選手だけ）。今日が初出なら0 | RPC の「最初の走の日」と今日の出走表の小さい方 | 差なし。**公式のデビュー日は使わない**（下の注） |
+| maezuke・form・race_maezuke_max_outer | run_facts の月ごとの集計、前月末まで | RPC で直近9か月の月ごとの集計（研究の monthlySql と同じ式） | 差なし |
+| nwr_rank・nwr_minus_b1・n_a1・b1_cls・gap_band・venue_boat | レースの中の相対 | 同じ計算 | 差なし |
+
+成長モデルの入力（GBM_COLS）:
+- lp3 は汎用モデルの p3 から作る
+- 履歴の列（n_runs・avg10・avg30・trend・top3_20）は研究の `history()` と同じ規則で作る
+  - has_result のレースの走だけを (日, R) の順に並べる
+  - pos=7（失格・欠場）は6に丸める
+  - 同じ日の2走目以降も、前日までの値にそろえる
+- RPC は新人の全部の走（デビューから前日まで）を返す。1人あたり数百行（推定）
+
+新人の定義:
+- 汎用モデルの rookie 列: 研究どおり「初出が 2019-07-01 以降で730日以内」
+- 画面の新人（is_rookie・成長モデル・rookie_daily）: 成長モデルの定義で「登録番号 >5069 で730日以内」。5069 は manifest で固定する
+
+公式のデビュー日を使わない理由（spec の未決 4。spec も直した）:
+- racer_profiles には登録期しかない（列で確かめた）
+- 研究は「表での初出の日」で学んだ
+- run_facts は 2019-04-01 から途切れずにある
+
+集計の経路（RPC）:
+- 朝のジョブの鍵は service_role の PostgREST だけで、GROUP BY を流せない
+- そこで `outer_alert_racer_history(p_racer_ids int[], p_month_from date, p_before date)` を作る（db-draft）。返すのは選手ごとの「最初の走の日」「最初の女子戦の日」、月ごとの集計、新人の走の行
+- 対象は今日の出走の約800人で、全期間を読まずに済む
+- 実行できるのは service_role だけ
+
+days_since_debut は年とともに学習の範囲を超える。730日の判定には効かない。§6 の較正の見張りで見る。
+
+## 3. モデルと固定する値（`scripts/ml/outer_alert/manifest.json`）
+
+- 汎用モデル `outer_alert_v1.txt`: 研究の registered.txt（2023年まで、400回、λ 0.6/0.5）と sha256
+- 成長モデル `rookie_growth_v1.txt`: 研究ではメモリの中だけで、保存していない。同じ入力で学び直して保存する
+  - 入力: 2020〜2023 の features-all.pkl と preds.pkl（年ごとの学び直しの予測）
+  - 235回で固定。deterministic=True・num_threads=1
+  - 照合: 確認の期の logloss・AUC・平均の予測が rookie-growth.json と小数第4位まで一致すること。行ごとの予測は残っていないので、集計の値で照らす
+- 線: 5号艇 0.5939・6号艇 0.5070（探索の期の上位5%）
+- 帯の境目（確認の期のアラートの3分位）: 5号艇 0.6257・0.6705、6号艇 0.5446・0.6027
+- 帯の実績: 5号艇 1,264/1,895・1,324/1,894・1,461/1,894、6号艇 1,080/1,774・1,184/1,773・1,317/1,773
+- 新人の艇はアラートを出さない（db-draft の CHECK）
+  - 汎用モデルは新人を約2倍に見る（1年以内で 0.117 対 実際 0.061）。帯の実績は新人を含む全体の値なので、新人の艇には当てはまらない
+  - 外れるアラートの数は実装の PR で数える
+- Python の依存は `scripts/ml/outer_alert/requirements.txt` で研究と同じ版に固定する（lightgbm 4.7.0・pandas 3.1.2・numpy 2.4.6・scikit-learn 1.9.1）
+- モデルは自動で学び直さない。変えるときは研究で登録し直し、manifest の版と帯の実績を測り直す
+- Storage への上げは鍵を使うのでオーナーが行う。置き場は `poirot/models/outer_alert/v1/`。今の `storage-models.js` の MODEL_FILES には足さない（ポアロのジョブに混ぜない）
+
+## 4. 表（SQL は db-draft.md）
+
+```mermaid
+erDiagram
+  races ||--o| outer_alert_predictions : race_id
+  outer_alert_predictions {
+    text race_id PK
+    date race_date
+    int_array racer_ids
+    real_array p_win
+    real_array p_top3
+    real_array p_top3_rookie
+    boolean is_female_race
+    smallint alert5_band
+    smallint alert6_band
+    text model_version
+  }
+  outer_alert_daily {
+    date race_date PK
+    jsonb boats
+    jsonb rookie_monthly_avg
+  }
+  rookie_daily {
+    date race_date PK
+    integer racer_id PK
+    date first_run_date
+    jsonb monthly_top3
+  }
+  rookie_milestones {
+    integer racer_id PK
+    text kind PK
+    date achieved_on
+    text race_id
+  }
+```
+
+- outer_alert_predictions は1レース1行で、艇ごとの値は配列に入れる
+  - 1文の INSERT でレースが丸ごと入るか、入らないかのどちらかになる。書きかけが出ない
+  - 書くのは `ignoreDuplicates: true`（ON CONFLICT DO NOTHING）。先に読んで有無を確かめない。読むと1000行で切れ、締切の前のレースを上書きしうる
+  - 新人の艇は p_top3_rookie を持ち、画面は p_win・p_top3 を出さない（spec FR-4）
+- outer_alert_daily は前日の要約で、毎朝1行書く
+  - 艇ごとの全レースの n・3着内、アラートの n・3着内
+  - 新人全体の月ごとの3着内の平均（FR-2 の点線）
+  - 画面は直近30日の普段の率をこの31行から出す。race_facts を毎回ページ送りで読まない
+- rookie_milestones（初勝利・初優出＝優勝戦への出走・初の3着内）は ON CONFLICT DO NOTHING で書く
+  - 前日の分を race_facts と照らし、結果の訂正で消えた節目は消す
+  - 過去の分は同じ規則の CLI で埋める
+- 外部キーは付けない。races の作り直しで CASCADE すると、二度と作れない締切の前の値が消える。参照の確かめは、書き手と見張りで行う
+
+## 5. 画面への経路（`src/services/predictionQueries*.js` に名前付きで足す）
+
+| 画面 | 読む物 |
+|---|---|
+| 今日のアラート（FR-1） | outer_alert_predictions の今日で、帯のある行。欠場・中止は race_start_timings・races.cancellation_status で外す |
+| 昨日の結果 | 昨日の帯のある行と race_facts の finish_order。返還・欠場のレースは数えない（研究の prep と同じ） |
+| 直近30日・普段の率 | outer_alert_daily の31行 |
+| 新人と節目（FR-2） | rookie_daily（今日）・rookie_milestones（直近7日）・outer_alert_daily.rookie_monthly_avg |
+| 今日の女子戦（FR-3） | outer_alert_predictions.is_female_race（朝の出走表と racer_sex で決める。race_facts の今日の行は欠けうるため）。0件の日の「次の開催」は §11 |
+| レース詳細（FR-4） | その race_id の1行、帯の実績（manifest の写しを `src/constants` に）、展示の進入（既存の取得）、確定後の着（race_facts） |
+
+- 女子戦の1号艇の1着率の表は、研究の固定の値を文に置く（29,531R 対 337,914R、2019-04〜2025-12）
+- 失敗は throw し、InlineFetchError を出す。「0件」と取り違えない
+- 新しい表は ADR-0116 の中継（RELAY_TABLES）に無いので、Supabase を直に読む。締切の後は値が変わらないので、後で中継に載せる候補になる
+
+## 6. 見張り
+
+- data_health（`coverageSpec.js`）: 締切が 08:20 より後のレースのうち、行のあるレースの割合
+- job-watch: workflow の失敗
+- 較正（月1回、`scripts/maintenance/outer-alert-drift.js`、記述だけ）: 前月の帯ごとの実際の率を manifest の値と比べる。二項の95%の幅を外れたら Slack。1日の件数が7日続けて確認の期の5〜95%の外でも Slack。モデルは自動で変えない
+
+## 7. 検証
+
+| 何を | どこで | 条件 |
+|---|---|---|
+| 関門・締切・帯・新人の定義・配列の組み立て | `scripts/ml/outer_alert/tests/`（pytest。モデルの要らない純粋関数） | CI の ml-tests に載せる（人の PR H1） |
+| Python の一致 | 手元（モデルは Storage にあり CI には鍵が無い） | 本体の期の1か月の全レースで、export→features→predict の値が研究の features-all.pkl・preds の p_full と 1e-6 以内 |
+| 朝の値の一致 | 影の運転 | 朝に作った特徴量（Storage に JSON で残す）を、翌日に組み直した特徴量と比べる。列ごとの不一致の率と p_top3 の差 |
+| 取得と画面 | `e2e/outer-alert.spec.js`（表に行ができてから録る）・layout | アラート・昨日の結果・新人・カード・0件の日 |
+
+## 8. PR の順（1本は300行・5ファイル以内。H は人の PR）
+
+```
+1  この plan・db-draft（docs）
+2  研究の台本と結果を stat-findings に（研究の枝）
+H1 quality-gates.yml の ml-tests に scripts/ml/outer_alert/tests を足す
+3  features.py（研究から移す）・predict.py・manifest・requirements・純粋関数の pytest
+4  成長モデルの学び直しと照合 → オーナーが Storage に上げる
+5  マイグレーション（人、db-draft から）→ オーナーの db-apply
+6a export.js・generate-outer-alert.js・download.js（scripts/lib・.upsert( は人の判断の道。config/pr-path-rules.json）
+6b generate-rookie-daily.js・節目の過去分の CLI
+H2 outer-alert-morning.yml・job-watch.yml・job-watch.json → master で手動の dispatch で確かめる
+6c api/cron/outer-alert-dispatch.js・analogyDispatch.js の1行・registry.js・workflowCoverage.js（H2 の後。verify-analogy-dispatch が workflow のファイルを読む）
+H3 vercel.json の cron（UTC 22:40・23:10）→ オーナーが scrape_job_state を off → shadow → live
+   影の運転 2週（表に書き、画面は出さない）
+7  画面: FR-1 → FR-4 → FR-2 → FR-3（1画面1PR、ファン評価と mock-diff-checker）
+8  見張り（§6）
+ADR 締切の前の値を固定する・モデルを sha256 で固定し自動で学び直さない・外部キーを付けない（ワトソンの上書きと逆の方針なので記録する）
+```
+
+## 9. 公開の日取り
+
+- 12/8 のオーナーの決定で、URL を増やす手の止めは外れた。/holmes は検索に出す（noindex を外す）。ほかの URL を増やす手と出す日をずらさない（オーナー 2026-12-08、data-scientist の「1週ずつずらす」の推奨より優先）
+- 今の案は既存のトップ・/today・レース詳細の中に置き、URL を増やさない。公開は影の運転（§8）の後
+
+## 10. 壊れ方と戻し
+
+| 起きること | 壊れ方 | 備え |
+|---|---|---|
+| 出走表・段が欠ける | そのレースが出ない | 関門で書かず、08:10 に再挑戦 |
+| 07:40 と 08:10 が重なる | 二重に書く | concurrency の group と ON CONFLICT DO NOTHING |
+| 手順5だけ失敗 | 新人・前日の要約が欠ける | workflow が赤になる。08:10 で埋まる（冪等な upsert） |
+| モデルの取り違え | 全部の値がずれる | sha256 で止める |
+| 結果の訂正 | 節目が誤る | 前日の節目を race_facts と照らす |
+
+- 戻し（公開の前）: 表を消してよい
+- 戻し（公開の後）: 画面を外し、ジョブを止めるだけにする。締切の前の値は作り直せないので、表は残す
+
+## 11. 決まっていない点
+
+1. 新しい URL にするか（§9）→ 窓口・マーケの取りまとめ
+2. 影の運転の合否の線: 推奨は「行のある割合 99% 以上（目安、根拠なし）」「1日の件数と帯の率が確認の期の5〜95%の幅の中」
+3. 女子戦の0件の日の「次の開催」: race_series の題（ヴィーナス・レディース等）で決めるかを、official-data-spec に確かめる
+
+## 12. 審査の反映（2026-12-08）
+
+| 指摘 | 対応 |
+|---|---|
+| GRANT が無いと anon が読めない（076） | db-draft を 226 の型に（REVOKE ALL・GRANT SELECT・DROP POLICY IF EXISTS） |
+| 先に読む書き方は1000行で切れ、書きかけが固定される | 1レース1行＋ON CONFLICT DO NOTHING |
+| 入力が欠けたまま固定される | 関門（§1） |
+| stage も朝に欠けうる | §2 に足し、関門の列に入れた |
+| female の定義の書き違い | 「レースの日より前」に直した |
+| 朝のジョブは GROUP BY を流せない | RPC（§2・db-draft） |
+| pytest を CI が回さない | H1 を足し、モデルの照合は手元と影の運転に |
+| analogyDispatch の1行が workflow より先だと verify が赤 | §8 の順（H2 → 6c） |
+| 成長モデルの列・新人の定義・今日デビューの選手 | §2 に足した |
+| 普段の率を画面がページ送りで数える／平均の点線の出どころ | outer_alert_daily |
+| 新人の艇のアラート | 出さない（§3） |
+| storage-models.js は sha256 を見ず、欠けても続く | 専用の download.js |
+| 公開の後の DROP は取り返せない | 戻しを2段に |
