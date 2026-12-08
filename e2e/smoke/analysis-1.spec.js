@@ -89,12 +89,11 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     await expect(breakdown).toHaveCount(6); // 6艇分
     await breakdown.first().click();
     await expect(page.locator(".back-to-ranking-btn")).toBeVisible();
-    // BOA-265で展示タイム推移・使用履歴グラフが追加され2連率/3連率グラフと合わせて
-    // 最大3つになりうるが、使用履歴・展示タイムは実データの有無で0〜2個の幅がある
-    // ため、固定数ではなく「最低限2連率/3連率グラフは出る」の下限のみ検証する
+    // 率・展示タイムの推移は共通の推移の図（.mrt、SVG）。使用履歴の recharts の折れ線はやめた（H5、オーナー 2026-12-08）。
+    // 展示タイムは実データの有無で出ないことがあるため、固定数ではなく「最低限 率の推移の図は出る」の下限のみ検証する
     await expect(async () => {
       expect(
-        await page.locator(".recharts-wrapper").count(),
+        await page.locator(".mrt").count(),
       ).toBeGreaterThanOrEqual(1);
     }).toPass({ timeout: 10000 });
   });
