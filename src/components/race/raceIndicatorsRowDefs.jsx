@@ -4,7 +4,7 @@
  */
 import { Link } from "react-router-dom";
 import { localVsNational } from "../../pure/localVsNational.js";
-import { EMPTY } from "../../pure/dataFormat.js";
+import { EMPTY, formatSigned } from "../../pure/dataFormat.js";
 import {
   bestOfIndicator,
   formatIndicatorParts,
@@ -132,7 +132,8 @@ function localDiffText(t, p) {
   if (diff === null) return null;
   return (
     <span className="drt-sub drt-local-diff">
-      {t("dataTable.localVsNational", { diff: `${diff > 0 ? "+" : diff === 0 ? "±" : ""}${diff.toFixed(2)}` })}
+      {/* 符号は共通の + / −（U+2212）/ ±（M 規則1、オーナー 2026-12-07） */}
+      {t("dataTable.localVsNational", { diff: formatSigned(diff, 2) })}
     </span>
   );
 }
@@ -308,19 +309,8 @@ export function buildFormRow(c) {
         if (!row || row.delta === null || row.delta === undefined)
           return ph("racerForm");
         // 90日前との差は符号つきの数字だけ。↑↓と緑・赤は偶然の幅を見ない判定なので出さない（plan.md §14、G1 束1）
-        // 符号は表示の桁に丸めた後の値で決める（-0.00 を出さない）。0 は当地の差（localDiffText）と同じ ±
-        const shown = formatIndicatorParts(
-          getIndicator("racer.form.winRateDelta90d"),
-          Math.abs(row.delta),
-        ).text;
-        const sign =
-          Number(shown) === 0 ? "±" : row.delta > 0 ? "+" : "-";
-        return (
-          <span className="drt-value">
-            {sign}
-            {shown}
-          </span>
-        );
+        // 符号は共通の + / −（U+2212）/ ±（M 規則1、オーナー 2026-12-07）。表示の桁に丸めて 0 なら ±0.00
+        return <span className="drt-value">{formatSigned(row.delta, 2)}</span>;
       },
     },
   ];
