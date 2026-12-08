@@ -5106,6 +5106,12 @@
       "racer_courseStats": "各進場水道成績（官方）"
     },
     "racerIdOnly": "登錄號碼 {{racerId}}",
+    "addButton": {
+      "off": "＋加入我的看板",
+      "on": "✓ 已在我的看板",
+      "added": "已加入我的看板",
+      "removed": "已從我的看板移除"
+    },
     "pin": {
       "off": "＋關注",
       "on": "✓ 已關注",

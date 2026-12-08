@@ -5120,6 +5120,12 @@
       "racer_courseStats": "Results by course (official)"
     },
     "racerIdOnly": "Racer No. {{racerId}}",
+    "addButton": {
+      "off": "+ Add to My Board",
+      "on": "✓ On My Board",
+      "added": "Added to My Board",
+      "removed": "Removed from My Board"
+    },
     "pin": {
       "off": "+ Watch",
       "on": "✓ Watching",
