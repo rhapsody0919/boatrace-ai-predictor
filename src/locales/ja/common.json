@@ -2082,6 +2082,7 @@
     "compareSubSeriesExcluded": "同じ優勝戦をめざすのは{{all}}人（順位の対象は{{total}}人。下に名前を出した{{excluded}}人を除く）。",
     "compareSubSeries": "同じ優勝戦をめざすのは{{total}}人。",
     "borderLine": "準優の目安は{{slots}}位（{{rate}}）。",
+    "borderLineDotted": "{{goal}}の目安は{{slots}}位（{{rate}}）＝青い点線。",
     "rankTiedTitle": "同率{{tied}}人",
     "pretestCell": "{{time}}（{{rank}}位）",
     "rowHint": "行をタップすると、下の詳細がその選手に変わります。",

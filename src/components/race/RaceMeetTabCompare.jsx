@@ -5,8 +5,52 @@
 import { FINISH_ABSENT, MEET_SMALL_SAMPLE_RUNS, meetRateHidden } from "../../pure/seriesPoints.js";
 import { rankInBorder, EXCLUDED_LABEL_KEY } from "./RaceMeetTabModel";
 import RaceMeetTabCompareSide from "./RaceMeetTabCompareSide";
+import { mdOf } from "./RaceMeetTabTrendModel";
 import { BoatRowSelectButton } from "./RaceMeetTabForecast";
 import TermHintButton from "./TermHintButton.jsx";
+
+// 併催の G2 は準優が無く、優勝戦の目安。文のキーの末尾に Final を付ける（RaceMeetTabCompareSide と同じ）
+const goalSuffix = (m) => (m.jointGoal === "final" ? "Final" : "");
+
+// 列「節内順位」の「?」の説明。目安の読み方（点線・確定でない・何走時点か）と、順位の出どころ（当社計算か公式か・外す選手）。
+// 前は表の下の2段落（rmt-border-note の2文目以降・rmt-rank-note）。文はそのまま移した
+function rankHintText(m) {
+  const { t, sp, board, usesOfficialScore, prelimOver, medianRuns } = m;
+  const border = m.showBorderBadge
+    ? [
+        // 点線が無いときに「点線より上が…」と書くと、無い線を探させた（BOA-756、PR #1234 ファン評価3周目）
+        t(
+          m.tableHasInBorder
+            ? `meetTab.borderNote${goalSuffix(m)}`
+            : `meetTab.borderNoneInTable${goalSuffix(m)}`,
+        ),
+        // 何走時点の目安か。2日目の朝の目安は、予選終了時の目安と平均0.46点ずれる（BOA-690 の実測）
+        t("meetTab.borderAsOfRuns", { runs: medianRuns }),
+        // G2 の優勝戦の目安は公式の決まりでなく当社の推定（節のページと同じ断り）
+        ...(m.jointGoal === "final" ? [t("meetPage.jointFinalNote")] : []),
+      ]
+    : [];
+  // 公式の備考で外すのは予選の後だけで、そのときは得点率も公式の値になる（PR #1149 ファン評価2周目）。
+  // 予選中は公式の前夜の減点・途中帰郷を足している（BOA-782）。予選の後の扱いは予選が終わってから出す
+  const rank = [
+    t(usesOfficialScore ? "meetTab.rankSourceNoteOfficial" : "meetTab.rankSourceNote"),
+    ...(!usesOfficialScore && board?.officialPrelimAsOf
+      ? [t("meetTab.rankSourceNotePrelimOfficial", { date: mdOf(board.officialPrelimAsOf) })]
+      : []),
+    ...(!usesOfficialScore && prelimOver ? [t("meetTab.rankSourceNoteAfterPrelim")] : []),
+  ];
+  return [...border, ...rank].join(sp);
+}
+
+// 見出し「6艇の今節」の「?」に足す金枠の凡例（前は表の下の rmt-table-notes。PR #1187 ファン評価1周目: 説明がどこにも無かった）。
+// ⚠の艇に金枠を付けない断りは、表に⚠があるときだけ（BOA-746）。金枠が無ければ足さない
+function bestLegendText(m) {
+  const { t, sp, showBestLegend, showSmallSampleLegend } = m;
+  if (!showBestLegend) return undefined;
+  return showSmallSampleLegend
+    ? [t("meetTab.bestLegend"), t("meetTab.bestLegendWarn")].join(sp)
+    : t("meetTab.bestLegend");
+}
 
 // 得点率は平均なので「1着→6着」と「3着→3着」が同じ5.00になる。
 // 次をどう見るかは並びで変わる
@@ -279,7 +323,12 @@ function CompareTable({ m }) {
             {t("meetTab.colScore")}
             <TermHintButton termKey="meetScoreRate" />
           </th>
-          <th scope="col">{t("meetTab.colRank")}</th>
+          {/* 目安の読み方（点線・何走時点か）と順位の出どころ（当社計算か公式か・外す選手）は、表の下の段落から
+              この「?」へ移した（plan.md §14、オーナー承認 12/9）。右の余白は得点率の列と同じ理由 */}
+          <th scope="col" style={{ paddingRight: "var(--spacing-2)" }}>
+            {t("meetTab.colRank")}
+            <TermHintButton termKey="meetRank" explanation={rankHintText(m)} />
+          </th>
           <th scope="col">
             {/* Ｗ優勝戦の節では、節内順位は片側（24人前後）の中の順位なのに、
                 前検の順位は節全体の中の順位（公式の値）。分母を見出しに出す（BOA-690） */}
@@ -309,7 +358,8 @@ export default function RaceMeetTabCompare({ m }) {
     <div className="rmt-card">
       <h3 className="rmt-card-title">
         {t("meetTab.compareTitle")}
-        <TermHintButton termKey="meetRounds" />
+        {/* 金枠の凡例は表の下の段落からこの「?」へ移した（plan.md §14、オーナー承認 12/9） */}
+        <TermHintButton termKey="meetRounds" explanation={bestLegendText(m)} />
       </h3>
       {/* PC（1200px 以上）は表を左、注記を右の2段（BOA-881） */}
       <div className="race-split">
