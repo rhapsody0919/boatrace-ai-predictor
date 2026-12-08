@@ -33,5 +33,16 @@ for (const theme of ["light", "dark"]) {
     expect(look.outline).toBe(`solid 2px ${look.text}`);
     // 札の地は選んでいない札と同じ（艇の色で塗らない）
     expect(look.bg).toBe(look.otherBg);
+
+    // キーボードの焦点は内側の輪。選んでいない札の外側の線は透明で、選んだ印と同じ形の線を出さない（ファン評価 12/8 の P2）
+    const other = chips.nth(4);
+    await other.focus();
+    await page.keyboard.press("Shift");
+    const focus = await other.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { outlineColor: s.outlineColor, shadow: s.boxShadow };
+    });
+    expect(focus.outlineColor).toBe("rgba(0, 0, 0, 0)");
+    expect(focus.shadow).toMatch(/0px 0px 0px 2px inset.*0px 0px 0px 4px inset/);
   });
 }
