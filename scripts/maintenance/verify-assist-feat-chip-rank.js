@@ -12,6 +12,8 @@ import {
   factsScope,
   featChips,
 } from "../../src/utils/assistSummary.js";
+import { fmtFactValue } from "../../src/utils/analogyFormat.js";
+import { fmtFactPair } from "../../src/pure/predictionAssistDeepDive.js";
 import { ASSIST_COPY as C } from "../../src/data/thinkingAssistCopy.js";
 import { thinkingAssistFacts } from "../../e2e/thinking-assist-fixture.js";
 
@@ -176,6 +178,31 @@ assert.deepEqual([nat.rank.of, nat.rank.value, nat.rank.next], [6, 7.29, 6.16]);
 const loc = chipOf(3, "locTop");
 assert.deepEqual([loc.rank.of, loc.rank.value, loc.rank.next], [5, 7.57, 6.93]);
 assert.equal(C.feat.locTop(loc.rank), "当地勝率 記録のある5艇中1位");
+// 同じ値で一番を分け合うとき: 札は「1〜2位」、次の艇は同じ値の艇でなく、その下の一番（ファン評価 P2）
+const stTie = structuredClone(base);
+stTie.items.st_mean30.values[4] = 0.132;
+const tieChip = featChips({ boat: 1, today: stTie, finalRound: true }).find(
+  (f) => f.id === "stFast",
+);
+assert.equal(C.feat.stFast(tieChip.rank), "平均ST 6艇中1〜2位");
+assert.equal(tieChip.rank.next, 0.1469);
+// 今日の値の表記で同じに見えるときだけ1桁足す（順位は丸める前の値で付ける。ファン評価 P2）
+assert.deepEqual(fmtFactPair(fmtFactValue, "st_mean30", 0.132, 0.1383), [
+  "0.13",
+  "0.14",
+]);
+assert.deepEqual(fmtFactPair(fmtFactValue, "st_mean30", 0.132, 0.134), [
+  "0.132",
+  "0.134",
+]);
+assert.deepEqual(fmtFactPair(fmtFactValue, "recent_win30", 0.421, 0.418), [
+  "42.1%",
+  "41.8%",
+]);
+assert.deepEqual(fmtFactPair(fmtFactValue, "nat_win", 7.29, null), [
+  "7.29",
+  "—",
+]);
 assert.equal(C.featTitle, "成績から付けた札");
 assert.deepEqual(Object.values(C.factNames), [
   "全国勝率",

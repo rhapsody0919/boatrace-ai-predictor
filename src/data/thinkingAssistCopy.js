@@ -613,9 +613,8 @@ export const ASSIST_COPY = Object.freeze({
     [cls, age != null && `${age}歳`, weight != null && `${weight}kg`]
       .filter(Boolean)
       .join("・"),
-  // 成績から付けた札（D-41。「数えた値の札」から言い換え）
+  // 成績から付けた札（D-41。札は「項目名 6艇中N位」、押すと値と次の艇の値。オーナー 12/8）
   featTitle: "成績から付けた札",
-  // 札は「項目名 6艇中N位」（factMark）。押すと値と次の艇の値（オーナー 12/8「5件とも推奨どおり」）
   feat: Object.freeze({
     stFast: (r) => ASSIST_COPY.factMark("平均ST（直近30走）", r),
     seriesGood: (r) => ASSIST_COPY.factMark("今節の平均着順点", r),
@@ -632,8 +631,7 @@ export const ASSIST_COPY = Object.freeze({
     natTop: (v, n) => `全国勝率 ${v}（次の艇 ${n}）`,
     locTop: (v, n) => `当地勝率 ${v}（次の艇 ${n}）`,
     locNone: "当地勝率の記録が無い",
-    tech: (wins, t, k) =>
-      `直近90日の1着${wins}回のうち${t}が${k}回（6艇の比べではない）`,
+    tech: (wins, t, k) => `直近90日の1着${wins}回のうち${t}が${k}回（6艇の比べではない）`,
   }),
   kvSt: "平均ST",
   kvPretest: "前検タイム",

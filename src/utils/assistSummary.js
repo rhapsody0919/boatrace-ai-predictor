@@ -24,7 +24,7 @@ import {
 import { trifectaList } from "./analogyAggregate.js";
 import { wilsonInterval } from "./wilson.js";
 import { FEW_ROUND, bestBoats, sameClassLabel } from "./assistModel.js";
-import { hasNoLocWin, techChip } from "../pure/predictionAssistDeepDive.js";
+import { hasNoLocWin, nextBelow, techChip } from "../pure/predictionAssistDeepDive.js";
 import { OX_RULE, num } from "../pure/predictionAssistPower.js";
 
 // ---- 差がつく材料の範囲（D-37）----
@@ -80,8 +80,7 @@ export const factsScopeLabel = (scope, venue, boat = null, cls = null) =>
  * 順位に、出走艇の数（racing）を添える。欠場の艇は classes が null になる（欠場の日の実データは未検証）。
  * 順位の艇の数（of）が racing より少ないのは、当地の記録の無い艇などがいるとき（「記録のある5艇中」と書く。BOA-802）
  */
-export const rankWithRacing = (r, today) =>
-  r && { ...r, racing: today?.classes?.filter(Boolean).length || 6 };
+export const rankWithRacing = (r, today) => r && { ...r, racing: today?.classes?.filter(Boolean).length || 6 };
 
 /**
  * 差がつく材料の行。today の6艇の値で、その艇の今日の位置（1＝一番良い、6＝一番悪い）を付ける。
@@ -110,10 +109,7 @@ export function factChips({
     const hit = !off && (bucket === 1 || bucket === 6);
     const pair = bucket === 1 ? r.all[0] : bucket === 6 ? r.all[5] : null;
     // 今日の6艇の順位（欠場で5艇なら of=5。同じ値は from〜to）。今日に使わない材料（off）は順位を出さない
-    const rank =
-      !off && values[r.key]
-        ? rankWithRacing(todayValueRank(values[r.key], r.hib, boat), today)
-        : null;
+    const rank = !off && values[r.key] ? rankWithRacing(todayValueRank(values[r.key], r.hib, boat), today) : null;
     return {
       key: r.key,
       good: r.good,
@@ -240,11 +236,7 @@ export function attackTech(scenario, form) {
     .filter(([, k]) => k > 0);
   // 抜き・恵まれ等は「ほか」にまとめ、行の合計を1着の件数にそろえる（data-accuracy-verifier の指摘: 36件の内訳が95%で終わる）
   const other = w - rows.reduce((s, [, k]) => s + k, 0);
-  return {
-    att: a.attacker,
-    w,
-    rows: other > 0 ? [...rows, ["other", other]] : rows,
-  };
+  return { att: a.attacker, w, rows: other > 0 ? [...rows, ["other", other]] : rows };
 }
 
 const BANDS = ["top", "mid", "low"];
@@ -561,44 +553,26 @@ export function exhibitionTable({ racers, maintenance, original }) {
   };
 }
 
-// 札の材料 key の6艇の値。会場の成績（loc_win）は 0 を「無し」として外す
-const valuesOf = (today, key) => {
+// 札の材料 key で boat が6艇の一番（同値を含む）なら、6艇中の順位（記録のある艇の数・走る艇の数つき）と次の艇の値。
+// 次の艇は boat より悪い艇の一番（同じ値で一番を分け合う艇は数えない）。会場の成績（loc_win）は 0 を「無し」として外す
+const firstOfSix = (today, key, hib, boat) => {
   const v = today?.items?.[key]?.values;
   if (!Array.isArray(v)) return null;
-  return key === "loc_win" ? v.map((x) => (x === 0 ? null : x)) : v;
-};
-
-// 札の材料 key の6艇の中で boat が一番（同値を含む）か
-const isFirstOfSix = (today, key, hib, boat) => {
-  const vals = valuesOf(today, key);
-  return !!vals && todayPosition(vals, hib, boat)?.bucket === 1;
-};
-
-// boat の6艇中の順位（記録のある艇の数・走る艇の数つき）と、次の艇（boat を除いた一番）の値
-const rankOfSix = (today, key, hib, boat) => {
-  const vals = valuesOf(today, key);
+  const vals = key === "loc_win" ? v.map((x) => (x === 0 ? null : x)) : v;
+  if (todayPosition(vals, hib, boat)?.bucket !== 1) return null;
   const r = rankWithRacing(todayValueRank(vals, hib, boat), today);
-  const others = vals.filter((x, i) => i !== boat - 1 && Number.isFinite(x));
-  const next = others.length
-    ? hib
-      ? Math.max(...others)
-      : Math.min(...others)
-    : null;
-  return r && { ...r, next };
+  return r && { ...r, next: nextBelow(vals, hib, r.value) };
 };
 
 /**
  * 成績から付けた札（D-41。承認モック v7 の featChips）。6艇の中の一番（同値を含む）だけ。
  * 優勝戦・準優勝戦の日は「今節好調」を出さない（FR-5）
  * @param {{boat: number, today: object|null, finalRound: boolean, technique?: {win_count: number, techniques: Array<{technique: string, count: number}>}|null}} args
- * @returns {Array<{id: string, key?: string, rank?: {value: number, of: number, from: number, to: number, next: number|null}, technique?: string, wins?: number, count?: number}>} rank は6艇中の順位と次の艇の値（決まり手と当地の記録なしは無し）
+ * @returns {Array<{id: string, key?: string, rank?: {value: number, of: number, from: number, to: number, next: number|null}, technique?: string, wins?: number, count?: number}>} rank は6艇中の順位と次の艇の値（決まり手・当地の記録なしは無し）
  */
 export function featChips({ boat, today, finalRound, technique = null }) {
   const out = [];
-  const add = (id, key, hib) => {
-    if (isFirstOfSix(today, key, hib, boat))
-      out.push({ id, key, rank: rankOfSix(today, key, hib, boat) });
-  };
+  const add = (id, key, hib, rank = firstOfSix(today, key, hib, boat)) => rank && out.push({ id, key, rank });
   add("stFast", "st_mean30", false);
   if (!finalRound) add("seriesGood", "series_score", true);
   add("recentWin", "recent_win30", true);
