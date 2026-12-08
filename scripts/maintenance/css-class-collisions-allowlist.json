@@ -77,13 +77,6 @@
       ]
     },
     {
-      "class": "stat-item",
-      "files": [
-        "src/components/HitRaces.css",
-        "src/pages/admin/AdminRules.css"
-      ]
-    },
-    {
       "class": "step-content",
       "files": [
         "src/pages/About.css",
