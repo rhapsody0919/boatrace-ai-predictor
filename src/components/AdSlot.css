@@ -1,33 +1,14 @@
-/* 決めた位置の広告の枠（AdSlot.jsx）。300×250 の高さを先に取り、届いた広告で中身をずらさない */
+/* 決めた位置の広告の枠（AdSlot.jsx）。枠の大きさは ins の style 属性（外部の CSS で決めない。AdSense が正式にサポートしない） */
 .ad-slot {
   display: flex;
   justify-content: center;
   margin: var(--spacing-6) 0;
 }
 
-.ad-slot__ins {
-  display: inline-block;
-  width: 300px;
-  height: 250px;
-}
-
 /* 細いバナー（homeMid・raceMid）。節の区切りに置くので、上下の押せるカードから広く離す
    （ファン評価 P2「押せる物に挟まれる」。48px は目安で根拠なし） */
 .ad-slot--banner {
   margin: var(--spacing-12) 0;
-}
-
-.ad-slot--banner .ad-slot__ins {
-  width: 320px;
-  height: 50px;
-}
-
-/* 728px は 768px の幅のレース詳細（中身の幅 720px）に入らないので、1024px から */
-@media (min-width: 1024px) {
-  .ad-slot--banner .ad-slot__ins {
-    width: 728px;
-    height: 90px;
-  }
 }
 
 /* 埋まらなかった枠は畳む。300×250 はページ・本文の終わり、細いバナーは読み終えた節の区切りにだけ置くので、畳んでも読んでいる所の上はずれない */

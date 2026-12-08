@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 import { getCookieConsent } from "../utils/analytics";
+import { useMinWidth } from "../hooks/useMinWidth";
 import "./AdSlot.css";
 
 /**
  * 決めた位置の広告の枠（AdSense のディスプレイ広告、固定 300×250。細いバナーの置き場は 320×50・728×90）。
  * 自動広告の差し込み・全画面・アンカーに代えて、読み終わった所にだけ出す（オーナー 2026-12-06「日和の型」）。
- * 高さ 250px を CSS で先に取るので、広告が届いても中身はずれない（CLS を出さない）。
+ * 大きさを ins の style 属性で先に取るので、広告が届いても中身はずれない（CLS を出さない）。
+ * 大きさを外部の CSS で決めるのは AdSense が正式にサポートしない（support.google.com/adsense/answer/9183363）ので、style 属性に書く。
  * Cookie の同意が無い端末と、枠の番号（AdSense の広告ユニット）が未設定の置き場では何も描かない。
  * 番号は AdSense の HTML に載る公開の値で、秘密ではない。
  */
@@ -29,8 +31,14 @@ const AD_SLOTS = {
   raceMid: "4454298940",
 };
 
-// 細いバナーの置き場（大きさを CSS の .ad-slot--banner で決める）
+// 細いバナーの置き場（スマホ 320×50、1024px 以上 728×90。間は CSS の .ad-slot--banner）
 const BANNER_PLACEMENTS = new Set(["homeMid", "raceMid"]);
+
+// 枠の大きさ。728px は 768px の幅のレース詳細（中身の幅 720px）に入らないので、1024px から
+function adSize(isBanner, wide) {
+  if (!isBanner) return { width: 300, height: 250 };
+  return wide ? { width: 728, height: 90 } : { width: 320, height: 50 };
+}
 
 const AD_CLIENT = "ca-pub-4942038531343866";
 
@@ -38,6 +46,8 @@ export default function AdSlot({ placement }) {
   const slot = AD_SLOTS[placement];
   const ref = useRef(null);
   const enabled = Boolean(slot) && getCookieConsent() === "accepted";
+  const isBanner = BANNER_PLACEMENTS.has(placement);
+  const { width, height } = adSize(isBanner, useMinWidth(1024));
 
   useEffect(() => {
     if (!enabled || ref.current?.dataset.adsbygoogleStatus) return;
@@ -47,17 +57,19 @@ export default function AdSlot({ placement }) {
       // 広告の読み込みの失敗で画面を落とさない（枠は空のまま。広告の拒否・遮断の拡張でも起きる）
       console.warn("AdSlot: adsbygoogle.push failed", error);
     }
-  }, [enabled, slot]);
+  }, [enabled, slot, width, height]);
 
   if (!enabled) return null;
   return (
-    <div className={BANNER_PLACEMENTS.has(placement) ? "ad-slot ad-slot--banner" : "ad-slot"}>
+    <div className={isBanner ? "ad-slot ad-slot--banner" : "ad-slot"}>
+      {/* 幅が 1024px をまたいで大きさが変わったら、枠を作り直して広告を取り直す */}
       <ins
-        key={slot}
+        key={`${slot}-${width}x${height}`}
         ref={ref}
         className="adsbygoogle ad-slot__ins"
         data-ad-client={AD_CLIENT}
         data-ad-slot={slot}
+        style={{ display: "inline-block", width: `${width}px`, height: `${height}px` }}
       />
     </div>
   );

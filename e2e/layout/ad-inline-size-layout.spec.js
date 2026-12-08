@@ -1,0 +1,38 @@
+// 広告の枠の大きさは ins の style 属性に書き（外部の CSS で決めるのは AdSense が正式にサポートしない）、描かれた大きさと一致する
+// （support.google.com/adsense/answer/9183363。src/components/AdSlot.jsx）
+import { test, expect } from "../fixtures.js";
+
+// 枠のあるページと、枠より先に出る中身
+const PAGES = [
+  ["/race/2026-09-29-16-12", ".race-nav-card"],
+  ["/", ".home-ai-intro"],
+  ["/venue/2", ".race-grid"],
+  ["/today", ".digest-grid"],
+  ["/blog/10000-races-analysis", "article.blog-post-content"],
+];
+
+test.use({ cookieConsent: "accepted" });
+
+for (const [path, ready] of PAGES) {
+  test(`${path}: どの枠も style 属性の幅・高さで描かれる`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator(ready).first()).toBeAttached();
+    await expect(page.locator(".ad-slot ins.adsbygoogle").first()).toBeAttached();
+    const vw = page.viewportSize().width;
+    const bannerSize = vw >= 1024 ? ["728px", "90px"] : ["320px", "50px"];
+    // 枠ごとに [style の幅・高さ, 描かれた幅・高さ, 期待] をそろえ、全部が期待と一致するまで待つ
+    await expect
+      .poll(() =>
+        page.evaluate((bannerSize) => {
+          return [...document.querySelectorAll(".ad-slot ins.adsbygoogle")].map((el) => {
+            const r = el.getBoundingClientRect();
+            const want = el.parentElement.classList.contains("ad-slot--banner") ? bannerSize : ["300px", "250px"];
+            const style = [el.style.width, el.style.height];
+            const drawn = [`${r.width}px`, `${r.height}px`];
+            return style.join() === want.join() && drawn.join() === want.join();
+          });
+        }, bannerSize),
+      )
+      .not.toContain(false);
+  });
+}
