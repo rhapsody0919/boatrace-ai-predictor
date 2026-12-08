@@ -10,6 +10,8 @@ import {
 } from "../../utils/frontTaking.js";
 import { entrantRowsOf } from "../../utils/raceEntrants";
 import { getRaceFrontTakingByRacer } from "../../services/racerQueries6.js";
+import { getRaceRookieStarts } from "../../services/racerQueries9.js";
+import { raceDateOf, rookieBadgeOf, rookieCandidateIds } from "../../pure/raceRookie.js";
 import { useRootClass } from "../../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../siteFeedback/openEvent";
 import "./RaceEntrantsSummary.css";
@@ -41,6 +43,36 @@ function useInyaRacerIds(rows, raceId) {
       })
       .catch((err) => {
         console.error("前付けの傾向の取得エラー:", err?.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [racerKey, raceId]);
+  return found;
+}
+
+// 新人の札（docs/design/race-rookie-badge/spec.md、オーナー承認 2026-12-08）の対象の選手と、レースの日の前日までの出走の数。
+// 登録番号 5070 以上の選手だけを読む（新人のいないレースは要求0回）。結果は「raceId:racerId」→ 札の中身で持ち、
+// 別のレースの値を混ぜない。取得に失敗したら札なし（欄そのものは崩さない。イン屋の札と同じ）
+function useRookieBadges(rows, raceId) {
+  const [found, setFound] = useState(() => new Map());
+  const racerKey = rows.map((r) => r.racerId ?? "").join(",");
+  useEffect(() => {
+    const raceDate = raceDateOf(raceId);
+    const ids = rookieCandidateIds(racerKey.split(","), raceDate);
+    if (!raceDate || ids.length === 0) return undefined;
+    let cancelled = false;
+    getRaceRookieStarts(ids, raceDate)
+      .then((byRacer) => {
+        if (cancelled) return;
+        const badges = ids
+          .map((id) => [id, byRacer[id] && rookieBadgeOf({ raceDate, ...byRacer[id] })])
+          .filter(([, badge]) => badge);
+        if (badges.length === 0) return;
+        setFound((prev) => new Map([...prev, ...badges.map(([id, badge]) => [`${raceId}:${id}`, badge])]));
+      })
+      .catch((err) => {
+        console.error("新人の札の走数の取得エラー:", err?.message);
       });
     return () => {
       cancelled = true;
@@ -88,8 +120,11 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
   const rows = entrantRowsOf(players);
   const byNumber = new Map((players ?? []).map((p) => [p?.number, p]));
   const inyaIds = useInyaRacerIds(rows, raceId);
+  const rookies = useRookieBadges(rows, raceId);
   // 「?」は欄の見出しに1つだけ（札の基準の説明。札が付く選手がいなければ説明する物も無い）
   const hasInya = rows.some((p) => inyaIds.has(`${raceId}:${p.racerId}`));
+  const rookieOf = (p) => (p.racerId ? rookies.get(`${raceId}:${p.racerId}`) : undefined);
+  const hasRookie = rows.some((p) => rookieOf(p));
   if (rows.length === 0) return null;
   const list = (
     <>
@@ -112,6 +147,14 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
                 minRate: FRONT_TAKING_MIN_RATE,
               }}
             />
+          </>
+        )}
+        {hasRookie && (
+          <>
+            <span className="race-entrants__help-label" data-testid="race-entrants-rookie-help-label">
+              {t("raceSummary.rookieHelpLabel")}
+            </span>
+            <TermHintButton termKey="rookie" />
           </>
         )}
       </div>
@@ -150,6 +193,19 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
                 {t("frontTaking.facts", inyaIds.get(`${raceId}:${p.racerId}`))}
               </span>
             </>
+          )}
+          {rookieOf(p) && (
+            // 札と事実は一組で折る（事実だけが次の行へ落ちないように。visual-designer の審査）
+            <span className="race-entrants__rookie-tag" data-testid={`race-entrants-rookie-${p.number}`}>
+              <span className="race-entrants__rookie" aria-label={t("rookieBadge.badgeAria")}>
+                {t("rookieBadge.badge")}
+              </span>
+              <span className="race-entrants__rookie-facts">
+                {rookieOf(p).starts === 0
+                  ? t("rookieBadge.firstRun")
+                  : t("rookieBadge.facts", { starts: rookieOf(p).starts })}
+              </span>
+            </span>
           )}
         </li>
       ))}

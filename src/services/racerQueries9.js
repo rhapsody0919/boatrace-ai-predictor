@@ -1,7 +1,8 @@
-// 選手の組の優勝（節の優勝戦の1着）の材料の取得（グランプリの特集の「出場18人のこの1年の優勝」）。領域: racer
+// 選手の組の優勝（節の優勝戦の1着）の材料と、出走6艇の新人の札の走数の取得。領域: racer
 import { supabase } from "./supabaseClient";
 import { FETCH_ALL_BY_IN_ORDER, fetchAllByIn, withCache } from "./core.js";
 import { fetchAllPages } from "./fetchAllPages.js";
+import { CAREER_START_CODES } from "../pure/raceRookie.js";
 
 const ordered = (query, keys) => keys.reduce((q, k) => q.order(k), query);
 
@@ -52,3 +53,35 @@ const shiftMonth = (date, months) => {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1 + months, d)).toISOString().slice(0, 10);
 };
+
+/**
+ * 出走6艇の新人の札（docs/design/race-rookie-badge/spec.md）の材料。選手ごとに、レースの日（raceDate）の前日までの
+ * 公式の出走の数（count）と最初の出走の日（並べた1行目）を、run_facts（索引 racer_id, race_id）への1回の要求で取る。
+ * 新人の判定は src/pure/raceRookie.js の rookieBadgeOf。失敗は意味の分かる文で投げる（呼び手が札を出さない）
+ * @param {string[]} racerIds rookieCandidateIds の結果（登録番号 5070 以上だけ、多くて6人）
+ * @param {string} raceDate `YYYY-MM-DD`
+ * @returns {Promise<Record<string, {firstDate: string|null, starts: number}>>}
+ */
+export function getRaceRookieStarts(racerIds, raceDate) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  if (racerIds.length === 0) return Promise.resolve({});
+  return withCache(`race-rookie-starts-v1-${raceDate}|${racerIds.join(",")}`, async () => {
+    const pairs = await Promise.all(
+      racerIds.map(async (id) => {
+        // race_id は日付で始まるので、日付より小さい race_id が前日までの走
+        const { data, count, error } = await supabase
+          .from("run_facts")
+          .select("race_date", { count: "exact" })
+          .eq("racer_id", Number(id))
+          .lt("race_id", raceDate)
+          .in("finish_code", CAREER_START_CODES)
+          .order("race_id")
+          .limit(1);
+        if (error) throw new Error(`run_facts: 選手 ${id} の出走の数の読みの失敗: ${error.message}`);
+        if (typeof count !== "number") throw new Error(`run_facts: 選手 ${id} の出走の数が返らない`);
+        return [id, { firstDate: data?.[0]?.race_date ?? null, starts: count }];
+      }),
+    );
+    return Object.fromEntries(pairs);
+  });
+}
