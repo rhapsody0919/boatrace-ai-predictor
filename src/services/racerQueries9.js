@@ -57,7 +57,7 @@ const shiftMonth = (date, months) => {
 /**
  * 出走6艇の新人の札（docs/design/race-rookie-badge/spec.md）の材料。選手ごとに、レースの日（raceDate）の前日までの
  * 公式の出走の数（count）と最初の出走の日（並べた1行目）を、run_facts（索引 racer_id, race_id）への1回の要求で取る。
- * 新人の判定は src/pure/raceRookie.js の rookieBadgeOf。失敗は意味の分かる文で投げる（呼び手が札を出さない）
+ * 新人の判定は src/pure/raceRookie.js の rookieBadgeOf。失敗は例外のまま（呼び手が札を出さない）
  * @param {string[]} racerIds rookieCandidateIds の結果（登録番号 5070 以上だけ、多くて6人）
  * @param {string} raceDate `YYYY-MM-DD`
  * @returns {Promise<Record<string, {firstDate: string|null, starts: number}>>}
@@ -69,7 +69,8 @@ export function getRaceRookieStarts(racerIds, raceDate) {
     const pairs = await Promise.all(
       racerIds.map(async (id) => {
         // race_id は日付で始まるので、日付より小さい race_id が前日までの走
-        const { data, count, error } = await supabase
+        // 失敗は client の throwOnError で例外になり、呼び手（札を出さない）へ上がる（ADR-0069）
+        const { data, count } = await supabase
           .from("run_facts")
           .select("race_date", { count: "exact" })
           .eq("racer_id", Number(id))
@@ -77,7 +78,6 @@ export function getRaceRookieStarts(racerIds, raceDate) {
           .in("finish_code", CAREER_START_CODES)
           .order("race_id")
           .limit(1);
-        if (error) throw new Error(`run_facts: 選手 ${id} の出走の数の読みの失敗: ${error.message}`);
         if (typeof count !== "number") throw new Error(`run_facts: 選手 ${id} の出走の数が返らない`);
         return [id, { firstDate: data?.[0]?.race_date ?? null, starts: count }];
       }),
