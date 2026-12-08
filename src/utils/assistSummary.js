@@ -24,7 +24,7 @@ import {
 import { trifectaList } from "./analogyAggregate.js";
 import { wilsonInterval } from "./wilson.js";
 import { FEW_ROUND, bestBoats, sameClassLabel } from "./assistModel.js";
-import { hasNoLocWin, techChip } from "../pure/predictionAssistDeepDive.js";
+import { hasNoLocWin, nextBelow, techChip } from "../pure/predictionAssistDeepDive.js";
 import { OX_RULE, num } from "../pure/predictionAssistPower.js";
 
 // ---- 差がつく材料の範囲（D-37）----
@@ -553,29 +553,31 @@ export function exhibitionTable({ racers, maintenance, original }) {
   };
 }
 
-// 札の材料 key の6艇の中で boat が一番（同値を含む）か。会場の成績（loc_win）は 0 を「無し」として外す
-const isFirstOfSix = (today, key, hib, boat) => {
+// 札の材料 key で boat が6艇の一番（同値を含む）なら、6艇中の順位（記録のある艇の数・走る艇の数つき）と次の艇の値。
+// 次の艇は boat より悪い艇の一番（同じ値で一番を分け合う艇は数えない）。会場の成績（loc_win）は 0 を「無し」として外す
+const firstOfSix = (today, key, hib, boat) => {
   const v = today?.items?.[key]?.values;
-  if (!Array.isArray(v)) return false;
+  if (!Array.isArray(v)) return null;
   const vals = key === "loc_win" ? v.map((x) => (x === 0 ? null : x)) : v;
-  return todayPosition(vals, hib, boat)?.bucket === 1;
+  if (todayPosition(vals, hib, boat)?.bucket !== 1) return null;
+  const r = rankWithRacing(todayValueRank(vals, hib, boat), today);
+  return r && { ...r, next: nextBelow(vals, hib, r.value) };
 };
 
 /**
  * 成績から付けた札（D-41。承認モック v7 の featChips）。6艇の中の一番（同値を含む）だけ。
  * 優勝戦・準優勝戦の日は「今節好調」を出さない（FR-5）
  * @param {{boat: number, today: object|null, finalRound: boolean, technique?: {win_count: number, techniques: Array<{technique: string, count: number}>}|null}} args
- * @returns {Array<{id: string, rank?: {of: number, from: number, to: number}, technique?: string, wins?: number, count?: number}>} rank は recentWin の6艇中の順位
+ * @returns {Array<{id: string, key?: string, rank?: {value: number, of: number, from: number, to: number, next: number|null}, technique?: string, wins?: number, count?: number}>} rank は6艇中の順位と次の艇の値（決まり手・当地の記録なしは無し）
  */
 export function featChips({ boat, today, finalRound, technique = null }) {
   const out = [];
-  const first = (key, hib) => isFirstOfSix(today, key, hib, boat);
-  if (first("st_mean30", false)) out.push({ id: "stFast" });
-  if (!finalRound && first("series_score", true))
-    out.push({ id: "seriesGood" });
-  if (first("recent_win30", true)) out.push({ id: "recentWin", rank: rankWithRacing(todayValueRank(today.items.recent_win30.values, true, boat), today) });
-  if (first("nat_win", true)) out.push({ id: "natTop" });
-  if (first("loc_win", true)) out.push({ id: "locTop" });
+  const add = (id, key, hib, rank = firstOfSix(today, key, hib, boat)) => rank && out.push({ id, key, rank });
+  add("stFast", "st_mean30", false);
+  if (!finalRound) add("seriesGood", "series_score", true);
+  add("recentWin", "recent_win30", true);
+  add("natTop", "nat_win", true);
+  add("locTop", "loc_win", true);
   if (hasNoLocWin(today, boat)) out.push({ id: "locNone" });
   const tech = techChip(technique);
   if (tech) out.push(tech);

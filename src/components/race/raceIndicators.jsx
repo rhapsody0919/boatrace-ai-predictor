@@ -8,6 +8,7 @@
  * 行の定義は raceIndicatorsRowDefs*.jsx に分け、buildRowDefs が順に並べる
  */
 import { bestOf } from "../../utils/bestOf";
+import { formatSigned } from "../../pure/dataFormat.js";
 import {
   byBoat,
   toNumber,
@@ -110,7 +111,6 @@ function buildRowDefs({
   players,
   analysis,
   pending = {},
-  motorDeepLink = null,
   originalExhibition = null,
   entryWeights = null,
   // 級別の後ろに付けるバッジ（F・L数、BOA-638）。(p) => ReactNode。一覧カードの出走表は渡さない
@@ -121,7 +121,6 @@ function buildRowDefs({
     players,
     analysis,
     pending,
-    motorDeepLink,
     entryWeights,
     gradeBadge,
   });
@@ -270,7 +269,7 @@ function courseDiffOf(row) {
   const tone = { good: " ind-good", bad: " ind-bad" }[toneOf(dir, "high")] ?? "";
   return (
     <span className={`drt-sub drt-course-diff${tone}`} data-tone={toneOf(dir, "high") ?? "plain"}>
-      {`${diff > 0 ? "+" : ""}${diff}pt`}
+      {`${formatSigned(diff, 0)}pt`}
     </span>
   );
 }

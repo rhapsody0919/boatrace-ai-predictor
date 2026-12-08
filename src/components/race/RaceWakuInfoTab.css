@@ -30,7 +30,8 @@
 .rwit-chip.is-active {
   background: var(--brand-accent-primary);
   border-color: var(--brand-accent-primary);
-  color: var(--color-white);
+  /* 白の字はダークの金（gold-500）の地で比 2.42 だった。金の地の字はほかの部品と同じ面の色（実測 2026-12-08） */
+  color: var(--surface-card);
   font-weight: var(--font-weight-bold);
 }
 

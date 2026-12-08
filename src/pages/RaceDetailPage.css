@@ -532,17 +532,17 @@
   }
 
   /* 補足の行・バッジは 12px 固定で、表の文字を下げても縮まなかった。前走の「9/28 11R」（49px）、
-     「2コース」・モーターの「機力↑」（42px）が列を押し広げていた */
+     「2コース」（42px）が列を押し広げていた */
   .race-detail-page-v2 .drt-table .drt-sub,
-  .race-detail-page-v2 .drt-table .drt-motor-badge,
   .race-detail-page-v2 .drt-table .drt-badge {
     font-size: 11px;
   }
 
+  /* 「?」の字はほかの「?」（部品の既定 0.65rem＝10.4px）と揃える。丸は 14px のまま（実測 2026-12-08） */
   .race-detail-page-v2 .drt-label-cell .term-hint__button {
     width: 14px;
     height: 14px;
-    font-size: 9px;
+    font-size: 0.65rem;
   }
 }
 
