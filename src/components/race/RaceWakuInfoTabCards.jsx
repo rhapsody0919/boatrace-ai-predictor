@@ -1,5 +1,5 @@
 import TermHintButton from "./TermHintButton.jsx";
-import { BOAT_COLORS } from "../../utils/colors";
+import BoatBadge from "./BoatBadge";
 import { isRaceBeforeTodayJST } from "../../utils/dateUtils";
 import { translateTechnique } from "./raceIndicators";
 import Course1LossCard from "./Course1LossCard";
@@ -10,36 +10,18 @@ import {
   computeTechniqueAsOf,
 } from "./RaceWakuInfoTabData";
 
+// 艇番は表・一覧の正の丸（BoatBadge、M 規則4）。選んだ札は共通の印 .ind-selected-chip（本文色の外側の線、M 規則3）。
+// 前は選んだ札だけ札全体を艇の色で塗り、艇番の丸を反対の白黒にしていた（BOA-693・BOA-703）
 function BoatChip({ player, active, onFocusBoat }) {
   const p = player;
-  const color = BOAT_COLORS[p.number] || {};
   return (
     <button
       type="button"
-      className={`rwit-boat-chip${active ? " is-active" : ""}`}
-      // 艇番の丸は、選んだときだけ艇の文字色で塗り、数字はその反対の白黒にする。
-      // ページの地の色のままだと、1・5号艇（黒字）はダークで、2・3・4・6号艇（白字）は
-      // ライトで、丸の地と数字が同化した。数字を艇の色にすると、赤・青では白との
-      // コントラストが約4:1で足りない（BOA-693）
-      style={
-        active
-          ? {
-              // 赤・青・緑は白い名前とのコントラストが足りないので、一段濃い色にする
-              // （トークンがある艇だけ。白・黒・黄は公式の色のまま。BOA-703）
-              background: color.bg
-                ? `var(--boat-${p.number}-strong, ${color.bg})`
-                : undefined,
-              color: color.text,
-              "--rwit-chip-num-bg": color.text,
-              "--rwit-chip-num-fg":
-                color.text === "#ffffff" ? "#000000" : "#ffffff",
-            }
-          : undefined
-      }
+      className={`rwit-boat-chip${active ? " is-active ind-selected-chip" : ""}`}
       onClick={() => onFocusBoat(p.number)}
       aria-pressed={active}
     >
-      <span className="rwit-boat-chip-num">{p.number}</span>
+      <BoatBadge n={p.number} size="sm" className="rwit-boat-chip-num" />
       <span className="rwit-boat-chip-name" translate="no">
         {p.name?.replace(/\s+/g, "")}
       </span>
