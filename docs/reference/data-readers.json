@@ -10,14 +10,14 @@
     "tableReaders": 1038,
     "tableWriters": 210,
     "rpcCallers": 63,
-    "nameMentions": 316,
+    "nameMentions": 317,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 26,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 72
+    "uncoveredFiles": 73
   },
   "tables": {
     "accuracy_cache": {
@@ -18594,6 +18594,7 @@
         "scripts/analysis/stage1-condition-search/alert_band_daily.py:31",
         "scripts/analysis/stage1-condition-search/hitrate.py:95",
         "scripts/analysis/stage1-condition-search/register.py:39",
+        "scripts/analysis/stage1-condition-search/stage1b_a_model.py:50",
         "scripts/analysis/stage1-condition-search/stage1c_gate.py:31",
         "scripts/analysis/stage1-condition-search/stage1c_odds.py:66",
         "scripts/analysis/stage1-condition-search/stage1c_odds.py:74",
@@ -31521,6 +31522,7 @@
     "scripts/analysis/stage1-condition-search/alert_band_daily.py",
     "scripts/analysis/stage1-condition-search/hitrate.py",
     "scripts/analysis/stage1-condition-search/register.py",
+    "scripts/analysis/stage1-condition-search/stage1b_a_model.py",
     "scripts/analysis/stage1-condition-search/stage1c_gate.py",
     "scripts/analysis/stage1-condition-search/stage1c_odds.py",
     "scripts/analysis/stage1-condition-search/zb2_eval.py",
