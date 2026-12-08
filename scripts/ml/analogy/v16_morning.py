@@ -204,7 +204,25 @@ def write_local(out: Path, rel: str, obj) -> None:
 BUCKET = "analogy-v16"
 
 
-def _storage(method: str, path: str, body: bytes | None = None, headers: dict | None = None):
+# 一時的な失敗（Cloudflare の 52x・ゲートウェイの 50x・接続切れ）は、間を空けて取り直す。
+# 12/8 朝、132レースを作り終えた後の1ファイルが HTTP 520 で落ち、8分の計算を捨てて 07:40 の回に頼った
+STORAGE_RETRY_STATUSES = frozenset({500, 502, 503, 504, 520, 521, 522, 523, 524})
+STORAGE_RETRY_WAITS = (2.0, 6.0, 15.0)
+
+
+def _urlopen(req, timeout):
+    import urllib.request
+
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
+def _is_duplicate(code: int, text: str) -> bool:
+    """x-upsert: false の POST で同じパスが既にある（Storage は 400 か 409 で "Duplicate"・"already exists" を返す）"""
+    return code in (400, 409) and ("Duplicate" in text or "already exists" in text)
+
+
+def _storage(method: str, path: str, body: bytes | None = None, headers: dict | None = None,
+             sleep=time.sleep):
     import urllib.error
     import urllib.request
 
@@ -212,14 +230,25 @@ def _storage(method: str, path: str, body: bytes | None = None, headers: dict | 
 
     url, key = _env()
     h = {"apikey": key, "Authorization": f"Bearer {key}"} | (headers or {})
-    req = urllib.request.Request(f"{url}/storage/v1/{path}", data=body, method=method, headers=h)
-    try:
-        with urllib.request.urlopen(req, timeout=120) as res:
-            return res.status, res.read()
-    except urllib.error.HTTPError as e:
-        if e.code in (400, 404) and method == "GET":
-            return e.code, e.read()
-        raise PostgrestError(f"storage {method} {path}: HTTP {e.code} {e.read().decode(errors='replace')[:300]}") from e
+    for attempt in range(len(STORAGE_RETRY_WAITS) + 1):
+        req = urllib.request.Request(f"{url}/storage/v1/{path}", data=body, method=method, headers=h)
+        last = attempt == len(STORAGE_RETRY_WAITS)
+        try:
+            with _urlopen(req, timeout=120) as res:
+                return res.status, res.read()
+        except urllib.error.HTTPError as e:
+            text = e.read().decode(errors="replace")
+            if e.code in (400, 404) and method == "GET":
+                return e.code, text.encode()
+            # 前の試みが 5xx を返しつつ実は置けていた場合、取り直しは「既にある」になる。中身は同じ run の同じファイルなので成功とみなす
+            if attempt > 0 and method == "POST" and _is_duplicate(e.code, text):
+                return 200, b""
+            if e.code not in STORAGE_RETRY_STATUSES or last:
+                raise PostgrestError(f"storage {method} {path}: HTTP {e.code} {text[:300]}") from e
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:  # 接続切れ・時間切れ（HTTPError は上で受ける）
+            if last:
+                raise PostgrestError(f"storage {method} {path}: {getattr(e, 'reason', e)}") from e
+        sleep(STORAGE_RETRY_WAITS[attempt])
 
 
 def ensure_bucket() -> None:
