@@ -1,7 +1,7 @@
 // 直前情報の過去分（段3）の純関数（scripts/lib/beforeinfoBackfill/plan.js）が、設計 beforeinfo-backfill.md §4・§6 と db-draft §3.2 どおりに判断し行を作ることを守る
 // - 403（素の 403・パスのブレーカー）は off、429・503・ホストのブレーカーは今夜を止める、5xx・時間切れは error、6艇を読めないページは retry
 // - kb の行は exhibition_data の extended と同じ意味（F は正の ST と 'F'、欠場は is_absent と体重だけ、部品交換が無ければ NULL）。kb の期間の外は throw
-// - db-draft §3.2 の SQL を 212・216 の後に流した PGlite で、作った行が入り、レースの行・別の source の艇の行に新しい列を入れると CHECK で落ちる
+// - db-draft §3.2 の SQL を 212（と 216 の3列）の後に流した PGlite で、作った行が入り、レースの行・別の source の艇の行に新しい列を入れると CHECK で落ちる
 // - V0: 列ごとの分け（NULL が意味を持つ列は進入のある艇だけ）、比べた艇が300に届くまで合否を出さない、K との比べ、抜き取りの日
 // 外部接続なし
 import { test, before } from "node:test";
@@ -16,7 +16,9 @@ const fixture = (name) => parseBeforeInfoPage(fs.readFileSync(new URL(`../lib/__
 const PARTS_F = fixture("2026-09-20-12-01-parts-f");
 const ABSENT = fixture("2026-09-16-23-12-absent");
 const NOW = "2026-12-08T13:00:00.000Z";
-const META_SQL = fs.readFileSync(new URL("../../docs/db-migration/216_kb_archive_extra_source_meta.sql", import.meta.url), "utf8");
+// 216 で足した元の情報の3列（レースの行の content_hash・parser_version を入れるため。216 の CHECK は verify-oriten-meta-migration.js が見る）
+const META_SQL = `ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS source_last_modified timestamptz,
+  ADD COLUMN IF NOT EXISTS content_hash text, ADD COLUMN IF NOT EXISTS parser_version text;`;
 // db-draft.md §3.2 と同じ文（マイグレーションを作るときはこの文と照らす）
 const DRAFT_SQL = `
 ALTER TABLE public.kb_archive_extra
@@ -96,6 +98,8 @@ test("db-draft §3.2 の CHECK を通り、レースの行・別の source に�
   await assert.rejects(() => insert({ ...race, is_absent: false }), /kb_archive_extra_beforeinfo_boat_row/);
   await assert.rejects(() => insert({ ...boats[0], source: "raceresult" }), /kb_archive_extra_beforeinfo_boat_row/);
   await assert.rejects(() => insert({ ...boats[0], race_id: "2025-12-03-12-01", race_date: "2025-12-03" }));
+  const priv = await db.query("SELECT has_table_privilege('anon','public.kb_archive_extra','select') AS a, has_table_privilege('authenticated','public.kb_archive_extra','select') AS b");
+  assert.deepEqual(priv.rows[0], { a: false, b: false }, "anon・authenticated は読めないまま");
 });
 
 test("V0 (a): 列ごとの分けと合否", () => {
