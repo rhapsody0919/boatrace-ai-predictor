@@ -60,7 +60,7 @@ export function getTodayVenuePageMeta(t, venueCode, races, lang = "ja") {
 
 /**
  * 会場ページの description の頭に置く要約1文（会場×特徴、オーナー 2026-12-04「今の文には触れず頭に1文だけ足す」）。
- * 「〇〇 競艇 特徴」の検索の抜粋に、1コースの1着率を母数と窓の終わりの日つきで出す。高い・低いは画面の1文（#4474）と同じく
+ * 会場×特徴の検索の抜粋に、1コースの1着率を母数と窓の終わりの日つきで出す。高い・低いは画面の1文（#4474）と同じく
  * 全国との差が偶然の幅を超えた会場だけ（vsNational.course1）。値が無い会場は null
  *
  * @param {(key: string, params?: object) => string} t
