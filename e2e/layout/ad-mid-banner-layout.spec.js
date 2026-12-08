@@ -2,9 +2,9 @@
 // （オーナー 2026-12-07「T2 と R2」。src/components/AdSlot.jsx の homeMid・raceMid）
 import { test, expect } from "../fixtures.js";
 
-// AdSlot.jsx の番号と同じ値。オーナーが AdSense で作るまで空（空の間は描かない）
-const HOME_MID = "";
-const RACE_MID = "";
+// AdSlot.jsx の番号と同じ値（オーナーが 12/8 に作成）
+const HOME_MID = "5356317079";
+const RACE_MID = "4454298940";
 const RACE = "/race/2026-09-29-16-12";
 
 // [ページ, 番号, 枠の上にあるべき物, 枠の下にあるべき物]

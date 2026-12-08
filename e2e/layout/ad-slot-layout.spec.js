@@ -33,14 +33,17 @@ test.describe("同意した端末", () => {
     const width = page.viewportSize().width;
     test.skip(width > 768, "下の移動の帯は 768px 以下だけ");
     await page.goto(RACE);
-    await expect(page.locator(".ad-slot ins.adsbygoogle")).toHaveCount(1);
+    // 途中の細いバナー（raceMid）もあるので、一番下の枠（raceEnd）を番号で見る
+    await expect(page.locator('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]')).toHaveCount(1);
     await expect(page.locator(".race-bottom-nav")).toBeVisible();
     // 送った後に中身が伸びても一番下で測れるよう、送ると測るを同じ時点で行い、そろうまで繰り返す
     await expect
       .poll(() =>
         page.evaluate(() => {
           window.scrollTo(0, document.documentElement.scrollHeight);
-          const slot = document.querySelector(".ad-slot ins.adsbygoogle").getBoundingClientRect();
+          const slot = document
+            .querySelector('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]')
+            .getBoundingClientRect();
           const nav = document.querySelector(".race-bottom-nav").getBoundingClientRect();
           return slot.bottom <= nav.top;
         }),
