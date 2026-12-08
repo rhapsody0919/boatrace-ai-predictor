@@ -157,14 +157,6 @@ async function section7_1(ctx) {
 const usageChartOf = (scene, H) =>
   scene.charts[H("usageHistoryHeadingSinceChange")] ?? scene.charts[H("usageHistoryHeading")];
 
-// 横軸が節の初日（見本は全部 10/1）で、選手名・斜めの目盛りが無く、線は直線（path に C・Q が無い）
-const usageAxisIsMeetDate = (usage, names) =>
-  usage?.xTicks.length > 0 &&
-  usage.xTicks.every((x) => x === "10/1") &&
-  !usage.xTicks.some((x) => names.some((n) => x.includes(n))) &&
-  !usage.xTickTransforms.some((x) => x.startsWith("rotate(")) &&
-  usage.curves.length === 2 &&
-  usage.curves.every((d) => !/[CQ]/.test(d));
 
 async function section7_2(ctx) {
   const { check, racerCardView: card, scenes, tJa } = ctx;
@@ -183,9 +175,9 @@ async function section7_2(ctx) {
     })),
   });
   check(
-    // 横軸は選手名を外し節の初日にした（凡例と重なった。オーナー 2026-11-30）。前は「8つの選手名を斜めに全部出す」を見ていた
-    "使用履歴のグラフの横軸は節の初日で選手名を出さず、斜めにせず、直線でつなぐ（描いた8節のグラフ）",
-    usageAxisIsMeetDate(usageChartOf(many, H), names),
+    // 使用履歴の節ごとの折れ線はやめた（H5、オーナー 2026-12-08）。前は「横軸は節の初日で選手名を出さず、斜めにせず、直線」を見ていた
+    "使用履歴は8節でも折れ線を描かず、8節の2連率を一覧に全部出す（描いた8節の一覧）",
+    usageChartOf(many, H) === undefined && many.usageRates.length === 8,
   );
   const { single } = await ctx.racerCard();
   check(
