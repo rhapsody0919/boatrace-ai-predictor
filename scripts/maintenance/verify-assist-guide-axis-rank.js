@@ -30,8 +30,8 @@ for (const post of [false, true]) {
     sub,
   );
   check(
-    `${post ? "展示後" : "展示前"}: 段②は札の「6艇中◯位」を指す`,
-    sub.includes("6艇中◯位"),
+    `${post ? "展示後" : "展示前"}: 段②は札が今日の6艇での順位だと案内する`,
+    sub.includes("6艇での順位"),
     sub,
   );
   check(
