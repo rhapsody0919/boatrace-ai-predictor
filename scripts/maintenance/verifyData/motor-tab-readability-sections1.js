@@ -196,7 +196,7 @@ async function section2_2(ctx) {
   check(
     "推移グラフは、入れ替え直後の 2連率・3連率とも 0 の先頭の点を描かない（描いた推移の横軸は 0 でない日から）",
     drill.rateDates.join("/") === "10-05/10-09" &&
-      drill.charts[H("exhibitionTrendHeading")]?.xTicks.join("/") ===
+      drill.trendCharts[H("exhibitionTrendHeading")]?.xTicks.join("/") ===
         "10-01/10-05/10-09",
   );
 }

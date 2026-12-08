@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import TrendLineChart from "./TrendLineChart";
 import MotorRateTrendChart from "./MotorRateTrendChart";
+import { exhibitionMeetPoints } from "../../pure/exhibitionMeetPoints.js";
+import { exhibitionTimeAxis } from "../../utils/chartDomain";
 import InlineFetchError from "../InlineFetchError";
 import { getTodayJST } from "../../utils/dateUtils";
 import { formatGenerationDate } from "../../utils/motorGeneration";
@@ -91,34 +93,57 @@ export function RateTrendSection({ chartData, trendData, drillTallyState, emptyK
   );
 }
 
-export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, emptyKey }) {
+export function ExhibitionTrendSection({ exhibitionChartData, emptyKey }) {
   const { t } = useTranslation();
+  const meets = exhibitionMeetPoints(exhibitionChartData);
+  // 縦軸は描く平均の値で作る（日ごとの値で作ると、平均の届かない帯が上下に空く。ファン評価 12/7 の2周目）
+  const axis = exhibitionTimeAxis(meets.map((p) => p.exhibition_time));
   return (
     <>
       {/* 各点の出どころ（その日の最初の展示）・上ほど速い向き・整備で変わること・率の図と始まりがずれる理由は
           「?」へ（plan.md §14、部品 R-141・T-13）。見出しの横に並べる（率の推移・使用履歴と同じ並び） */}
       <div className="usage-history-head">
         <h3 className="selected-motor-heading">{t("analysis.motor.exhibitionTrendHeading")}</h3>
-        <TermHintButton termKey="motorExhibitionTrend" />
+        <TermHintButton termKey="motorExhibitionMeetTrend" />
       </div>
       {exhibitionChartData.length > 0 ? (
-        <TrendLineChart
-          data={exhibitionChartData}
-          yAxisLabel={t("analysis.motor.exhibitionYAxis")}
-          yTickDecimals={2}
-          yAxisDomain={exhibitionAxis?.domain}
-          yTicks={exhibitionAxis?.ticks}
-          // 速い（小さい）ほど上。素の向きだと「線が上がった＝良くなった」と
-          // 逆に読まれる（race-detail-ui-unify FR-5、今節タブのスパークラインと同じ向き）
-          yReversed
-          tooltipFormatter={(value) => value.toFixed(2)}
+        // 率の推移と同じ共通の推移の図（右端に名前と値、押すと図の下の枠に値。R-141・T-13、オーナー 12/7）。
+        // 点は節ごとの平均（各日の値は押したときの枠の下の行。オーナー 12/7「節の平均・全幅」）。速い（小さい）ほど上（race-detail-ui-unify FR-5）
+        <MotorRateTrendChart
+          data={meets}
+          ariaLabel={t("analysis.motor.exhibitionTrendHeading")}
+          axis={axis && { lo: axis.domain[0], hi: axis.domain[1], ticks: axis.ticks }}
+          reversed
+          everyRow
+          fitWidth
+          digits={2}
+          tickDigits={2}
+          unit={t("analysis.motor.exhibitionUnit")}
+          tickUnit={t("analysis.motor.exhibitionUnit")}
+          endUnit={t("analysis.motor.exhibitionUnit")}
+          left={44}
+          right={84}
+          // 最新の節は途中のことがある（「ここまで◯日」。ファン評価 12/7 の2周目: 1日だけの節に見えた）
+          frameLabel={(start, p, md) =>
+            p === meets[meets.length - 1]
+              ? t("analysis.motor.exhibitionFrameLabelLatest", { start, n: p.n })
+              : p.n > 1
+                ? t("analysis.motor.exhibitionFrameLabel", { start, end: md(p.end), n: p.n })
+                : t("analysis.motor.exhibitionFrameLabelOneDay", { start })
+          }
+          frameDetail={(p, md) =>
+            t("analysis.motor.exhibitionFrameDays", {
+              // 日付と値の組の中で改行しない（ファン評価 12/7 の2周目）
+              list: p.days.map((d) => `${md(d.date)}\u00a0${d.exhibition_time.toFixed(2)}`).join(t("listSeparator")),
+            })
+          }
           series={[
             {
-              dataKey: "exhibition_time",
-              name: t("analysis.motor.exhibitionLegend"),
-              stroke: "var(--brand-accent-primary)",
-              // 点はレースごとの別々の値。曲線だと間に値があるように見える
-              type: "linear",
+              key: "exhibition_time",
+              name: t("analysis.motor.exhibitionLegendShort"),
+              longName: t("analysis.motor.exhibitionLegend"),
+              // 率の図の3本（金・銀・青）と別の色（ファン評価 12/7 の P3: 2連率と同じ色）
+              color: "var(--text-primary)",
             },
           ]}
         />
