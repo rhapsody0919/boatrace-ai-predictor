@@ -77,7 +77,8 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/motorRateTrendView.js` | モーター調子の1基の率の推移の図（MotorRateTrendChart）の点と縦軸（オーナー 2026-12-01「案A で作り直す」、BOA-1743）。 | meetPoints, rateAxis, dotIndexes, monthTickIndexes |
 | `src/pure/myArm.js` | ヘッダの「マイボード」の出し分け my_arm（docs/design/my-dashboard/spec.md §6 の (c)）の純関数。 | parseMyArm, assignMyArm, showMyHeader, myBoardLinkVisible, MY_ARM_KEY ほか1件 |
 | `src/pure/myEffect.js` | /my の効きの記録（docs/design/my-dashboard/spec.md §6 の my_effect_start・my_effect）の純関数。 | parseMyEffect, openMyEffect, addMyEffect, visitMyEffect, myUserOf ほか3件 |
-| `src/pure/myParts.js` | /my 今日のボード（scene `my`）の部品の表（docs/design/my-dashboard/spec.md §2・§3）。 | togglePinItems, MY_SCENE, PIN_LIMIT, MY_PARTS, MY_DEFAULT_ITEMS ほか4件 |
+| `src/pure/myParts.js` | /my 今日のボード（scene `my`）の部品の表（docs/design/my-dashboard/spec.md §2・§3）。 | togglePinItems, toggleSubjectItems, MY_SCENE, PIN_LIMIT, MY_PARTS ほか6件 |
+| `src/pure/myRaceParts.js` | /my のレースボード（scene `myRace`）の部品の表（docs/design/my-dashboard/race-board.md §3・§5）。 | readRaceParam, myPartsCount, MY_RACE_SCENE, MY_RACE_CARDS, MY_RACE_DEFAULT_ITEMS ほか1件 |
 | `src/pure/nigashiStats.js` | 逃し率（オーナー 2026-11-25）: 2〜6コースに入った走のうち、1コースの艇に逃げで1着を取られた走の割合。 | buildNigashiBreakdown, nationalNigashiBaseline, nigashiByCourse |
 | `src/pure/oddsMath.js` | オッズの計算（BOA-430 で RaceOddsListTab.jsx から移した。計算は変えていない）。 | formatOdds, compositeOdds, latestSnapshotWith, popularityRanks, expandTickets ほか2件 |
 | `src/pure/outcomePreview.js` | AI予想タブの出目分布の参考表（「{n}号艇が1着の場合の出現パターン」）の分母。 | boatWinsOf, patternRate |
@@ -85,7 +86,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/periodLinesLayout.js` | ミニ出走表の6艇の期ごとの線（V-29・V-34、オーナー 2026-12-01 案B）の並べ方と座標の計算。描くのは | periodLinesOf, periodLineScale, periodLineSegments, periodLineEnds, gradeChangedAt ほか2件 |
 | `src/pure/predictionAssistBets.js` | 思考アシスト（BOA-430）の艇の行・賭式・オッズ・更新の間隔の計算。純粋関数だけ。 | courseFilled, buildRacers, oddsByBetType, boxBets, roughState ほか12件 |
 | `src/pure/predictionAssistBoardParts.js` | 思考アシスト（BOA-430）のボードの部品のうち、文言（src/data）を読まない計算。純粋関数だけ。 | firstPlaceComposite, missingFirstBoats, LENSES, stText, METRICS ほか1件 |
-| `src/pure/predictionAssistDeepDive.js` | predictionAssistDeepDive - 思考アシストの深掘りの部品（今節の各走・前の5走・コースの1着・着の色と点・会場の成績の無い艇・得意の決ま… | meetRuns, priorRuns, courseWins, finishOf, monthDay ほか2件 |
+| `src/pure/predictionAssistDeepDive.js` | predictionAssistDeepDive - 思考アシストの深掘りの部品（今節の各走・前の5走・コースの1着・着の色と点・会場の成績の無い艇・得意の決ま… | meetRuns, priorRuns, courseWins, fmtFactPair, finishOf ほか4件 |
 | `src/pure/predictionAssistGuide.js` | 思考アシスト（BOA-430）のガイドの段の組み立て。純粋関数だけ。 | guideStepsWith |
 | `src/pure/predictionAssistPower.js` | predictionAssistPower - 思考アシストの機力の部品（項目ごとの一番・部品交換・チルトの違う艇・オリジナル展示の種別）。 | powerWinners, partsChangedBoats, tiltOutliers, OX_RULE |
 | `src/pure/predictionAssistScope.js` | 思考アシスト（BOA-430）の画面のモデルのうち、範囲・荒れ・類似レース・級の並び・最良値・決まり手の計算。純粋関数だけ。 | sameClassLabel, baseVerdict, roughCard, roughWithInCaution, similarSummary ほか11件 |
@@ -126,6 +127,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/sameMeetWindow.js` | 部品交換の前後の展示タイムの窓（モーターの日ごとの系列から、交換の日の前・後の日を最大 n 日）。 | sameMeetWindow |
 | `src/pure/scheduleModel.js` | — | makeDigestDay, makeDigestRow |
 | `src/pure/semifinalCount.js` | — | countSemifinalsByRacer |
+| `src/pure/seriesDailyRanks.js` | 今節の順位（当サイトの計算）を、選手ごとに「その日の終わりの時点」で日ごとに並べる（純関数、/my のレースボードの R3a）。 | seriesDailyRanks |
 | `src/pure/seriesDailyRates.js` | 今節の平均着順点（得点率）を、選手ごとに「その日の終わりの時点」で日ごとに並べる（純関数、R-205）。 | seriesDailyRates |
 | `src/pure/seriesPoints.js` | seriesPoints - 今節の得点率（phase a FR-3 Phase B） | normalizeStage, classifyStage, isExcludedStage, scoreTableFor, prelimEndRaceIdOf ほか21件 |
 | `src/pure/seriesPointsParts.js` | — | prelimEndDayOf, noRaceDaysOf, semifinalRaceIdsOf, semifinalSlotsOf, isAbsentStartRow ほか10件 |
@@ -269,6 +271,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/fortuneTelling/shichuSuimei.js` | 四柱推命（日柱まで。時柱は出生時刻不明のため省略、spec.md準拠） | calculateScore |
 | `scripts/lib/fortuneTelling/westernAstrology.js` | 西洋占星術（太陽星座ベースのトランジット計算） | calculateScore |
 | `scripts/lib/ga4MeasurementBreaks.js` | GA4 の計測方法が変わった日（この日の前後で PV を比較してはいけない日）の一覧と、 | ga4PvBreaksWithin, formatGa4PvBreakNotice, GA4_PV_BREAKS |
+| `scripts/lib/gamagoriCommentParser.js` | 蒲郡の公式サイトの「全選手コメント＆モーター評価」のデータ JS のパーサー（純関数。取得・DB に触れない） | buildGamagoriJsUrls, parseGamagoriCommentJs, parseGamagoriMotorJs, GAMAGORI_PARSER_VERSION, GAMAGORI_STATUSES |
 | `scripts/lib/ghaSkipGate.js` | GitHub Actions 側の取得を止める判定（フェイルセーフ付きSKIP。自動フェイルオーバー）。 | evaluateJobHealth, decideFromRows, createRestJobStateClient, shouldSkipOnGha, isGhaFetchStopped ほか4件 |
 | `scripts/lib/googleServiceAuth.js` | Googleサービスアカウント認証の共通ヘルパー（BOA-139） | getGoogleAuthClient |
 | `scripts/lib/growth/adsenseDaily.js` | AdSense Management API v2 の日別の売上と表示（サイト全体と広告ユニット別）を取り、adsense_daily.json の中身にする。 | adsenseRange, reportParams, toRows, resolveAccount, collectAdsense ほか4件 |
@@ -784,4 +787,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 742 ファイル / export 3971 件。
+対象 745 ファイル / export 3987 件。

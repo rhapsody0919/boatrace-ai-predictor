@@ -105,7 +105,7 @@ export const RACER_POWER_INDICATORS = [
     sources: ["race.racerForm"],
     window: "全国勝率の約90日前との差",
     format: "fixed",
-    compare: { direction: "max", digits: 2, minN: null },
+    compare: { direction: "max", digits: 2, minN: null, gold: "rejected" },
     // 上がった艇（Δ > 0）の中の最良だけを強調する。全員が下がっているときに「下がり方が最も小さい艇」へ
     // 金枠を付けると、赤（悪い）の値に金（最良）が重なる（R1・R2）。上がっていない艇は hidden
     select: ({ analysis }) =>
@@ -134,7 +134,7 @@ export const RACER_POWER_INDICATORS = [
     sources: ["race.returnRate"],
     window: "過去180日・同じ艇番で出走したレースの単勝回収率",
     format: "rateParts",
-    compare: { direction: "max", digits: 0, minN: null },
+    compare: { direction: "max", digits: 0, minN: null, gold: "rejected" },
     // 走数0の艇は値を持たない（比べない）
     select: ({ analysis }) =>
       new Map(

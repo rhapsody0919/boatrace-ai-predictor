@@ -210,20 +210,12 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
       ? `/winning-technique?venue_code=${venueCode}&race_id=${raceId}&tab=${tab}`
       : `/winning-technique?tab=${tab}`;
 
-  // 機力指数バッジ（BOA-265）: 個々の艇のモーターがどちら向きかを予告し、
-  // クリックで該当モーターのドリルダウン画面に直接遷移させる
-  const motorDeepLink = (motorNumber) =>
-    venueCode && raceId
-      ? `/winning-technique?venue_code=${venueCode}&race_id=${raceId}&tab=motor&motor=${motorNumber}`
-      : `/winning-technique?tab=motor`;
-
   const rows = buildBasicIndicatorRows({
     t,
     players,
     analysis,
     courseStats,
     pending: analysis.pending,
-    motorDeepLink,
     gradeBadge: (p) => (
       <RaceGradeAdornment
         grade={p.grade}
