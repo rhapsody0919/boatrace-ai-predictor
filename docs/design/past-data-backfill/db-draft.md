@@ -93,28 +93,33 @@ COMMENT ON COLUMN public.kb_archive_extra.source_last_modified IS '取得した�
 > **未審査の案。適用の根拠にしない。** マイグレーションは人が作る（AGENTS.md 安全の3）。番号は PR を作るときの origin/master の最大＋1。
 
 - なぜ: 212 の kb_archive_extra は beforeinfo の source を持ち、チルト・部品交換の列もあるが、展示ST・F/L・展示の進入・体重・プロペラ・欠場の列が無い。新しい表（案 B）より、出所 × 行の種類の型がそろっている今の表を広げる（案 A）を推す。案 B は日付の CHECK を持たない別表で、本体の期間の欠け（beforeinfo-backfill.md §8）も同じ表に入れられるが、facts の書き手が読む表が1つ増え、era の境目の守りを作り直す
-- 列の意味は本体の `exhibition_data` と同じ（展示 F は start_flag='F' と正の ST、展示 L は 'L' と NULL の ST。docs/knowledge/data-columns.md）。名は kb_archive_boats の本番の start_timing と混ざらないよう `exhibition_` を付ける
+- 列の定義と型は本体の `exhibition_data` と同じ（展示 F は start_flag='F' と正の ST、展示 L は 'L'。ST は numeric(4,2)、体重は numeric(4,1)。docs/knowledge/data-columns.md）。値の意味は「後日取った、その日の終わりの公式ページの値」で、締切前に取った本体の値と同じとは決めつけない（official-data-spec 2026-12-08）。名は kb_archive_boats の本番の start_timing と混ざらないよう `exhibition_` を付ける
+- **1つの ALTER TABLE にまとめる**（CHECK を文ごとに分けると、ACCESS EXCLUSIVE のまま全件の走査が CHECK の数だけ走る見込み。system-architect 2026-12-08）。当てる前に claude_ro で kb_archive_extra の行数（段1の kb 分で約70万行と推定、未検証）と表・DB の大きさを読み、昼の :00・:30 と段1の夜（23:00〜05:30）を避ける
+- L と ST の CHECK（L なら ST が NULL）は足さない。「L.05」の表記なら parser が ST を入れ、書き込みが CHECK で落ちてジョブが止まる。V0 (b) の F・L の数で見る
+- 表の COMMENT（212）の「読むのは facts の書き手だけ」は、研究が claude_ro で直に読むことを足して直す（マイグレーションを作るとき）
 - 置くのは艇の行（boat 1〜6）だけ、source='beforeinfo' だけ。レースの行（boat 0）は 216 の content_hash・parser_version を使う（source_last_modified は boatrace.jp が返さなければ NULL、未検証）
 - 戻し: `ALTER TABLE public.kb_archive_extra DROP CONSTRAINT IF EXISTS kb_archive_extra_beforeinfo_boat_row; ALTER TABLE public.kb_archive_extra DROP COLUMN IF EXISTS exhibition_course, DROP COLUMN IF EXISTS exhibition_start_timing, DROP COLUMN IF EXISTS exhibition_start_flag, DROP COLUMN IF EXISTS today_weight, DROP COLUMN IF EXISTS adjustment_weight, DROP COLUMN IF EXISTS propeller_change, DROP COLUMN IF EXISTS is_absent;`（取り込んだ値は失い、取り直しになる。頭に `-- db-apply: no-backup …` が要る）
 - 事後: 7列が information_schema.columns にある。anon・authenticated の SELECT は false のまま
-- 試験: 過去分のジョブの verify が下と同じ文を 212・216 の後に流した PGlite で、作った行が CHECK を通り、艇の行でない・source が違う行を拒むことを見る（マイグレーションを作るときはこの文と照らす）
+- 試験: scripts/maintenance/verify-beforeinfo-backfill-plan.js が下と同じ文を 212・216 の後に流した PGlite で、作った行が CHECK を通り、艇の行でない・source が違う行を拒むことを見る（マイグレーションを作るときはこの文と照らす）
 - 量: 約36.8万レース×7行≒約257万行（推定）。kb_archive_boats（約221万行）と同じ桁
 
 ```sql
 SET LOCAL lock_timeout = '10s';
-ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS exhibition_course smallint CHECK (exhibition_course BETWEEN 1 AND 6);
-ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS exhibition_start_timing numeric CHECK (exhibition_start_timing >= 0);
-ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS exhibition_start_flag text CHECK (exhibition_start_flag IN ('F', 'L'));
-ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS today_weight numeric;
-ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS adjustment_weight numeric;
-ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS propeller_change text;
-ALTER TABLE public.kb_archive_extra ADD COLUMN IF NOT EXISTS is_absent boolean;
-ALTER TABLE public.kb_archive_extra ADD CONSTRAINT kb_archive_extra_beforeinfo_boat_row CHECK (
-  (exhibition_course IS NULL AND exhibition_start_timing IS NULL AND exhibition_start_flag IS NULL AND today_weight IS NULL
-    AND adjustment_weight IS NULL AND propeller_change IS NULL AND is_absent IS NULL)
-  OR (source = 'beforeinfo' AND boat_number BETWEEN 1 AND 6));
-COMMENT ON COLUMN public.kb_archive_extra.exhibition_start_timing IS '展示の ST（beforeinfo の過去分。F は正の値と exhibition_start_flag=F、L は NULL と L。exhibition_data.start_timing と同じ意味）';
-COMMENT ON COLUMN public.kb_archive_extra.exhibition_course IS '展示の進入コース（スタート展示の行順。exhibition_data.exhibition_course と同じ）';
+ALTER TABLE public.kb_archive_extra
+  ADD COLUMN IF NOT EXISTS exhibition_course smallint CHECK (exhibition_course BETWEEN 1 AND 6),
+  ADD COLUMN IF NOT EXISTS exhibition_start_timing numeric(4,2) CHECK (exhibition_start_timing >= 0),
+  ADD COLUMN IF NOT EXISTS exhibition_start_flag text CHECK (exhibition_start_flag IN ('F', 'L')),
+  ADD COLUMN IF NOT EXISTS today_weight numeric(4,1),
+  ADD COLUMN IF NOT EXISTS adjustment_weight numeric(4,1),
+  ADD COLUMN IF NOT EXISTS propeller_change text,
+  ADD COLUMN IF NOT EXISTS is_absent boolean,
+  ADD CONSTRAINT kb_archive_extra_beforeinfo_boat_row CHECK (
+    (exhibition_course IS NULL AND exhibition_start_timing IS NULL AND exhibition_start_flag IS NULL AND today_weight IS NULL
+      AND adjustment_weight IS NULL AND propeller_change IS NULL AND is_absent IS NULL)
+    OR (source = 'beforeinfo' AND boat_number BETWEEN 1 AND 6));
+COMMENT ON COLUMN public.kb_archive_extra.exhibition_start_timing IS '展示の ST（beforeinfo の過去分。後日取った、その日の終わりの公式ページの値。F は正の値と exhibition_start_flag=F、L は L。列の定義は exhibition_data.start_timing と同じ）';
+COMMENT ON COLUMN public.kb_archive_extra.exhibition_course IS '展示の進入コース（スタート展示の行順。後日取った、その日の終わりの公式ページの値。列の定義は exhibition_data.exhibition_course と同じ）';
+COMMENT ON COLUMN public.kb_archive_extra.is_absent IS '欠場の印（その日の終わりの状態。展示の後の欠場を含みうるので、展示の後の予測の入力に使う前に確かめる）';
 ```
 
 ## 4. `venue_tide_hourly`（潮位、plan.md §5 の検証の後）
