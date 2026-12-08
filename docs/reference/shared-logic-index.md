@@ -77,7 +77,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/motorRateTrendView.js` | モーター調子の1基の率の推移の図（MotorRateTrendChart）の点と縦軸（オーナー 2026-12-01「案A で作り直す」、BOA-1743）。 | meetPoints, rateAxis, dotIndexes, monthTickIndexes |
 | `src/pure/myArm.js` | ヘッダの「マイボード」の出し分け my_arm（docs/design/my-dashboard/spec.md §6 の (c)）の純関数。 | parseMyArm, assignMyArm, showMyHeader, myBoardLinkVisible, MY_ARM_KEY ほか1件 |
 | `src/pure/myEffect.js` | /my の効きの記録（docs/design/my-dashboard/spec.md §6 の my_effect_start・my_effect）の純関数。 | parseMyEffect, openMyEffect, addMyEffect, visitMyEffect, myUserOf ほか3件 |
-| `src/pure/myParts.js` | /my 今日のボード（scene `my`）の部品の表（docs/design/my-dashboard/spec.md §2・§3）。 | togglePinItems, MY_SCENE, PIN_LIMIT, MY_PARTS, MY_DEFAULT_ITEMS ほか4件 |
+| `src/pure/myParts.js` | /my 今日のボード（scene `my`）の部品の表（docs/design/my-dashboard/spec.md §2・§3）。 | togglePinItems, toggleSubjectItems, MY_SCENE, PIN_LIMIT, MY_PARTS ほか6件 |
 | `src/pure/nigashiStats.js` | 逃し率（オーナー 2026-11-25）: 2〜6コースに入った走のうち、1コースの艇に逃げで1着を取られた走の割合。 | buildNigashiBreakdown, nationalNigashiBaseline, nigashiByCourse |
 | `src/pure/oddsMath.js` | オッズの計算（BOA-430 で RaceOddsListTab.jsx から移した。計算は変えていない）。 | formatOdds, compositeOdds, latestSnapshotWith, popularityRanks, expandTickets ほか2件 |
 | `src/pure/outcomePreview.js` | AI予想タブの出目分布の参考表（「{n}号艇が1着の場合の出現パターン」）の分母。 | boatWinsOf, patternRate |
@@ -153,6 +153,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/venueMeetMotors.js` | 会場ページの「今節のモーター」の計算（BOA-1744。設計は docs/design/venue-meet-motors/plan.md、 | motorRates, monthsBetween, monthlyCumulative, pickHighLow, tableRows ほか5件 |
 | `src/pure/venueModel.js` | — | makeVenue |
 | `src/pure/venueWindRows.js` | 会場ページの特徴の節「風の向きと強さで、1コースの1着率は変わる？」の行を組む（会場の特徴のレーン、オーナー承認 2026-12-05）。 | venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID, VENUE_WIND_BIN_KEYS ほか4件 |
+| `src/pure/venueWindToday.js` | 会場ページの風の表（#wind）に、今日の風を上乗せする値を組む（会場の特徴のレーン。形は見本 v3、オーナー 2026-12-06「方位つきで作って」→「1行… | compassKeyOf, venueWindToday |
 | `src/pure/visitDays.js` | — | VISIT_DAYS_KEY, VISIT_WINDOW_DAYS, nextVisitDays, favHolder |
 | `src/pure/wilson.js` | wilson - 二項比率のWilson信頼区間（純関数） | wilsonLowerBound, wilsonInterval, wilsonLowerBoundFromRate, isSmallSample |
 | `src/pure/windSector.js` | 風の扇形×風速の5区分（weather-in-escape の事前登録 3.1、docs/design/data-gaps/plan.md §3.1）。 | windSectorOf, WIND_SECTORS, VENUE_ARROW_OFFSET |
@@ -175,6 +176,9 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/archiveDownloader.js` | 公式サイトの静的ファイル・ページを、生のまま保管する取得ループ（fan・月間スケジュールのCLI共通） | fetchOnce, planItems, runArchiveDownload, HARD_MIN_INTERVAL_MS, FETCH_TIMEOUT_MS ほか1件 |
 | `scripts/lib/archiveFiles.js` | 取得ループ（archiveDownloader.js）の、マニフェスト（JSONL）と内容ハッシュの小さな部品。 | readJsonl, sha256, appendJsonl |
 | `scripts/lib/beforeInfoParser.js` | 公式の直前情報ページ（boatrace.jp beforeinfo）の全項目パーサー（純関数。DB・取得先に接続しない） | parseStartExhibitionCell, parseBeforeInfoDocument, parseBeforeInfoPage, BEFOREINFO_PARSER_VERSION |
+| `scripts/lib/beforeinfoBackfill/io.js` | 直前情報の過去分（段3）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/beforeinfo… | countTriedSince, listRetries, listKbRaces, listTargets, hasBeforeinfoColumns ほか3件 |
+| `scripts/lib/beforeinfoBackfill/job.js` | 直前情報（beforeinfo）の過去分の取り込み（段3）のジョブ。api/cron/beforeinfo-backfill.js が共通ラッパの run で呼… | runBeforeinfoBackfill, BEFOREINFO_BACKFILL_JOB, initialCursor |
+| `scripts/lib/beforeinfoBackfill/plan.js` | 直前情報（beforeinfo）の過去分の取り込み（段3）の判断を決める純関数（DB・取得先に接続しない）。 | isProfileMorning, windowPolicyFor, beforeinfoUrl, classifyResponse, nextProgressRow ほか15件 |
 | `scripts/lib/beforeinfoWeather.js` | 公式ページの「水面気象情報」の解析（BOA-358） | convertWindDirection, scrapeObservedPoint, scrapeConditions, hasAnyWeather, resolveObservedAt ほか5件 |
 | `scripts/lib/blogChartPng.js` | ブログの図の PNG をビルドで書き出す（ADR 0099、docs/design/blog-charts/contract.md 8節）。 | planBlogChartPngs, enterExportMode, exportBlogChartPngs |
 | `scripts/lib/blogImageDimensions.js` | ブログ画像（public/images/blog/）の実寸を、画像のヘッダーから読む（BOA-908）。 | readJpegSize, buildImageDimensions |
@@ -468,7 +472,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/scrapeJobs/preRaceHandlers.js` | レース情報（A1）・展示（A2）の Vercel Cron ハンドラー（共通ラッパ cronWrapper.js に渡す関数の組み立て）。 | parsePreRaceId, createScheduleLoader, createSeriesDayLoader, createRaceInfoSlotHandler, createExhibitionSlotHandler ほか5件 |
 | `scripts/lib/scrapeJobs/predictionOddsHandlers.js` | 買い目オッズ（A4、prediction_odds）を、A3（オッズ取得、race_odds）の成功フックから導出する（BOA-404、 | fetchPredictionsByModel, fetchLatestRaceOdds, deriveRowsForRaces, buildShadowDigest, deriveAndUpsertPredictionOdds ほか3件 |
 | `scripts/lib/scrapeJobs/registry.js` | ジョブレジストリ: 窓・許容幅・再試行・リース・並列度・実行時間の定義（plan.md §3.6・§4.3・§4.4）。 | nextPollTime, graceOverridesOf, windowJobNames, slotDefsFor, validateRegistry ほか3件 |
-| `scripts/lib/scrapeJobs/registryParts.js` | registry.js から移した、レジストリの定義を読む小さな純関数（registryValidate.js と registry.js が共有する。循環を避… | isCatchupOffset, isWeightOnlyOffset, mainWindowOffsetsOf, graceMinFor, activeMinutesOf ほか3件 |
+| `scripts/lib/scrapeJobs/registryParts.js` | registry.js から移した、レジストリの定義を読む小さな純関数（registryValidate.js と registry.js が共有する。循環を避… | isCatchupOffset, isWeightOnlyOffset, mainWindowOffsetsOf, graceMinFor, activeMinutesOf ほか4件 |
 | `scripts/lib/scrapeJobs/registryValidate.js` | registry.js の validateRegistry から移した、ジョブ定義ごとの検査（problems へ追記する。順・文は元のまま）。 | validateJobDef |
 | `scripts/lib/scrapeJobs/resultDigest.js` | 結果取得（A6）の shadow で記録する result_digest（scrape_slots.result_digest）の計算。 | pickResultColumns, pickStartTimingColumns, computeResultDigest, RESULT_DIGEST_COLUMNS, START_TIMING_DIGEST_COLUMNS |
 | `scripts/lib/scrapeJobs/resultHandlerParts.js` | resultHandlers.js の catch-up（createResultCatchupRun）と Kファイル同期（createKFileSyncRun… | catchupCandidates, summarizeCatchupResults, expiredResultSlots, racesWithoutConfirmedCancellation, openResultSlots ほか9件 |
@@ -596,7 +600,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | ファイル | 役割 | 主なexport |
 | --- | --- | --- |
 | `src/utils/accidentRate.js` | — | currentPeriodRange, computeAccidentStats, ACCIDENT_RATE_LINE, ACCIDENT_NEAR_POINTS, ACCIDENT_BADGE_MIN_STARTS |
-| `src/utils/aiCopyPrompts.js` | race-ai-copy機能の質問の型（G1 の AI用にコピー 2/5）。 | getAiCopyPromptOptions, getAiCopyPromptText, getAiCopyPromptLabel, aiCopyFollowUpKeys, AI_COPY_PROMPT_TYPES |
+| `src/utils/aiCopyPrompts.js` | race-ai-copy機能の質問の型（G1 の AI用にコピー 2/5）。 | normalizeAiCopyBets, getAiCopyPromptOptions, getAiCopyPromptText, getAiCopyPromptLabel, aiCopyFollowUpKeys ほか3件 |
 | `src/utils/aiCopyText.js` | 「AI用にコピー」（BOA-194）の文面を組み立てる純関数（BOA-770）。 | formatJstDateTime, toMarkdownTable, buildTurnPredictionSection, buildPremiseLines, buildNotes ほか3件 |
 | `src/utils/analogyAggregate.js` | 再 export だけのファイル。本体は `src/pure/analogyAggregate.js`。 | — |
 | `src/utils/analogyContribution.js` | アナロジー・ファインダーの寄与度（BOA-271 FR-1）の純粋関数。 | sliceCandidates, resolveContributionSlice, themeEntries, roundToTotal, MIN_RACES ほか6件 |
@@ -780,4 +784,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 738 ファイル / export 3934 件。
+対象 742 ファイル / export 3973 件。

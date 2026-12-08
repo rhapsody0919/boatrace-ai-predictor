@@ -39,6 +39,7 @@ import VenueTechniqueTable from "./VenueTechniqueTable";
 import VenueTideSection from "./VenueTideSection";
 import VenueWindSection from "./VenueWindSection";
 import TermHintButton from "../race/TermHintButton";
+import MyAddPartButton from "../my/MyAddPartButton.jsx";
 import "./VenueCharacteristicsCard.css";
 
 // 水面（水質と干満差）。公式の場データ（src/data/venueWaterProfiles.js）
@@ -175,6 +176,7 @@ function YearFootnote({ t, venue, national, period }) {
 }
 
 export default function VenueCharacteristicsCard({ venueCode, today = null }) {
+  const inRouter = useInRouterContext();
   const { t, i18n } = useTranslation();
   const venue = VENUE_SUMMARY_STATS.venues[venueCode];
   const national = VENUE_SUMMARY_STATS.national;
@@ -209,6 +211,9 @@ export default function VenueCharacteristicsCard({ venueCode, today = null }) {
           })}
         />
       </h2>
+      {/* 「＋マイボードに足す」（/my の spec §4、T5b）。公開（MY_DASHBOARD_PUBLIC）までと ja 以外は何も描かない。
+          Router の外で描く検査（verify-sns-setsu-kiryoku-short）では出さない（ボタンは useNavigate を要る） */}
+      {inRouter && <MyAddPartButton card="venue.courseFirstRate" params={{ venueCode }} entry="venue_page" />}
       <CourseLead
         t={t}
         venueCode={venueCode}
@@ -240,7 +245,8 @@ export default function VenueCharacteristicsCard({ venueCode, today = null }) {
       {/* 直近1年の脚注は2つの表の直後（下の水面・潮と成績は期間が違うので、その後に置くと潮の集計の説明に読める。ファン評価 12/4） */}
       <YearFootnote t={t} venue={venue} national={national} period={period} />
       {/* 風の区分ごとの1コースの1着率（id="wind"。期間は 2020/2〜で、上の直近1年の表と違うので脚注の後。会場の特徴のレーン 12/6） */}
-      <VenueWindSection venueCode={venueCode} />
+      {/* 今日の風の1行と行の印は本日のページだけ（today は本日だけ渡る） */}
+      <VenueWindSection venueCode={venueCode} date={today?.date ?? null} />
 
       {water && (
         <>
