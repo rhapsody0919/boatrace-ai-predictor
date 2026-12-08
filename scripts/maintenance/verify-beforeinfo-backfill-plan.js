@@ -77,6 +77,9 @@ test("kb の行は exhibition_data の extended と同じ意味", () => {
   const { race, boats } = plan.buildKbExtraRows(PARTS_F, { raceId: "2025-06-14-12-01", fetchedAt: NOW });
   assert.equal(race.boat_number, 0);
   assert.equal(race.content_hash, plan.computeBeforeinfoHash(PARTS_F));
+  assert.equal(race.parser_version, "beforeinfo/v1", "解析の版を変えたら過去分の取り直しを判断する");
+  assert.deepEqual(plan.V0_COLUMNS.map((s) => s.col), ["exhibition_time", "start_timing", "exhibition_course", "tilt", "today_weight", "adjustment_weight", "start_flag", "propeller_change", "parts_changed", "is_absent"]);
+  assert.equal(plan.V0_POLICY.maxMismatches, 20);
   assert.equal(boats.length, 6);
   const b5 = boats.find((b) => b.boat_number === 5);
   assert.deepEqual([b5.exhibition_start_flag, b5.exhibition_start_timing, b5.exhibition_course, b5.parts_changed], ["F", 0.03, 5, ["電気", "キャブ"]]);
