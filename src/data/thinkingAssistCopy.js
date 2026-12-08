@@ -63,7 +63,6 @@ export const ASSIST_COPY = Object.freeze({
   // 優勝戦・準優勝戦に絞った値のときは、数えた範囲が分かるようラウンドを添える（D-37）
   roughCount: (n, round) =>
     `${round ? `${round} ` : ""}${n.toLocaleString("ja-JP")}件 ›`,
-  verdict: { high: "↑ 高め", low: "↓ 低め", unclear: "差ははっきりしない" },
   // BOA-822（FR-4）: 1着と万舟で数えた範囲が違うので、行ごとに範囲の名前と件数を書く
   roughScopeInCaution: (n, round) =>
     `勝率差が同じくらい${round ? `の${round}` : ""} ${n.toLocaleString("ja-JP")}件`,
@@ -828,7 +827,7 @@ export const ASSIST_COPY = Object.freeze({
     { step: "⑥買い目", q: "買い目を組んで、オッズに見合うか確かめよう" },
   ]),
   guideRoughSubNone: "1号艇の1着と万舟を、全国の全レースと比べる",
-  guideAxisSub: "大きい数字が1号艇の1着率。▲は今日6艇で一番上か一番下",
+  guideAxisSub: "大きい数字が1号艇の1着率。札の「6艇中◯位」は今日の順位",
   guideFlowSub: (form, p, att) =>
     att
       ? `${form}の手がかりあり（本番${p}%）。なれば${att}号艇が攻める`
