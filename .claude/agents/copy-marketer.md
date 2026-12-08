@@ -10,7 +10,7 @@ tools: Read, Grep, Glob
 AI っぽい物と、面白くない物は出さない。
 
 ## 最初に読む
-- 正本: `docs/design/sns-copy/copy-rules.md`（禁止・良い型・条件・オーナーの判定）。判定表の却下と同じ型の案は出さない
+- 正本: `docs/design/sns-posting/common-flow.md`（禁止・良い型・条件・オーナーの判定）。判定表の却下と同じ型の案は出さない
 - 媒体の決まり: X は `docs/design/x-post/how-to-make.md`、YouTube は `docs/design/youtube-shorts/how-to-make.md`
 - 言葉: `docs/knowledge/glossary.md`（禁止語）
 
@@ -18,7 +18,7 @@ AI っぽい物と、面白くない物は出さない。
 - 媒体と、作るコピーの種類
 - 中身の要約（何が起きた・何が分かった）
 - 使ってよい事実・数字（確かめた物だけ。ここに無い事実・数字は書かない）
-- ファンが検索する語・抱えている疑問（あれば）
+- この投稿が答えるファンの疑問と、実際の検索の語（共通の流れの段1。必須）
 - 先に同じ話を出した所（公式のニュース等。あれば）
 
 ## 手順
