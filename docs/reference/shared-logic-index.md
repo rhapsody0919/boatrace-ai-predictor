@@ -271,6 +271,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/fortuneTelling/shichuSuimei.js` | 四柱推命（日柱まで。時柱は出生時刻不明のため省略、spec.md準拠） | calculateScore |
 | `scripts/lib/fortuneTelling/westernAstrology.js` | 西洋占星術（太陽星座ベースのトランジット計算） | calculateScore |
 | `scripts/lib/ga4MeasurementBreaks.js` | GA4 の計測方法が変わった日（この日の前後で PV を比較してはいけない日）の一覧と、 | ga4PvBreaksWithin, formatGa4PvBreakNotice, GA4_PV_BREAKS |
+| `scripts/lib/gamagoriCommentParser.js` | 蒲郡の公式サイトの「全選手コメント＆モーター評価」のデータ JS のパーサー（純関数。取得・DB に触れない） | buildGamagoriJsUrls, parseGamagoriCommentJs, parseGamagoriMotorJs, GAMAGORI_PARSER_VERSION, GAMAGORI_STATUSES |
 | `scripts/lib/ghaSkipGate.js` | GitHub Actions 側の取得を止める判定（フェイルセーフ付きSKIP。自動フェイルオーバー）。 | evaluateJobHealth, decideFromRows, createRestJobStateClient, shouldSkipOnGha, isGhaFetchStopped ほか4件 |
 | `scripts/lib/googleServiceAuth.js` | Googleサービスアカウント認証の共通ヘルパー（BOA-139） | getGoogleAuthClient |
 | `scripts/lib/growth/adsenseDaily.js` | AdSense Management API v2 の日別の売上と表示（サイト全体と広告ユニット別）を取り、adsense_daily.json の中身にする。 | adsenseRange, reportParams, toRows, resolveAccount, collectAdsense ほか4件 |
@@ -786,4 +787,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 744 ファイル / export 3980 件。
+対象 745 ファイル / export 3985 件。
