@@ -61,8 +61,9 @@
     inset 0 0 0 4px var(--surface-card);
 }
 
+/* 透明の線にしておくと、ハイコントラスト表示（forced-colors。box-shadow は描かれない）でだけ焦点の線が出る */
 .mft-boat:focus-visible:not(.ind-selected-chip) {
-  outline: none;
+  outline: 2px solid transparent;
 }
 
 .mft-chart {

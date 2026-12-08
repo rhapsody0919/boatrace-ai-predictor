@@ -74,7 +74,8 @@ test("キーボードの焦点が選んだ札に乗っても外側の線は残�
   await expect(other).toBeFocused();
   const onOther = await look(other);
   expect(onOther.fv).toBe(true);
-  expect(onOther.outline).toBe("none");
+  // 隣の札の焦点は外側に色の付いた線を出さない（ハイコントラスト表示のための透明の線だけ）
+  expect(onOther.outlineColor).toBe("rgba(0, 0, 0, 0)");
   expect(onOther.ring).toBe(onSelected.ring);
   expect((await look(selected)).outline).toBe("solid");
 });
