@@ -31,7 +31,8 @@
 .mft-boats {
   display: flex;
   gap: 6px;
-  margin-bottom: var(--spacing-1);
+  /* 選んだ札の外側の線（札の縁から4px）が図の上端に接しないよう、上のタブとの間と同じ4px を残す */
+  margin-bottom: var(--spacing-2);
 }
 
 .mft-boat {
@@ -41,18 +42,28 @@
   border: 2px solid var(--border-hairline);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
-  opacity: 0.5;
 }
 
-.mft-boat.is-active {
-  opacity: 1;
-  border-color: var(--brand-accent-primary);
-}
+/* 選んだ艇の印は共通の .ind-selected-chip（src/styles/indicators.css、M 規則3）。金茶の枠とほかの艇を薄くするのはやめた
+   （オーナー 2026-12-08。図の線の強弱はそのまま） */
 
-.mft-metric:focus-visible,
-.mft-boat:focus-visible {
+.mft-metric:focus-visible {
   outline: 2px solid var(--brand-accent-primary);
   outline-offset: 2px;
+}
+
+/* 札の焦点は内側の2色の輪（金茶と地の色の帯）で示す。外側の線は選んだ印（.ind-selected-chip）だけが使い、
+   焦点が乗っても消さず、同じ形の輪が2つ並んで色だけで分けることにもしない（ファン評価1周目の P2）。
+   金茶だけの枠は赤・青・緑（ライト）や黄（ダーク）の札の地に溶けるので、地の色の帯で艇の色と分ける（2周目の P2） */
+.mft-boat:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--brand-accent-primary),
+    inset 0 0 0 4px var(--surface-card);
+}
+
+/* 透明の線にしておくと、ハイコントラスト表示（forced-colors。box-shadow は描かれない）でだけ焦点の線が出る */
+.mft-boat:focus-visible:not(.ind-selected-chip) {
+  outline: 2px solid transparent;
 }
 
 .mft-chart {
