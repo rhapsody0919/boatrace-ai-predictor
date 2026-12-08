@@ -3094,7 +3094,6 @@
     "resultToggle": "Copy with result for AI",
     "resultBannerNote": "Copies with the result and payouts, so you can compare the factors and the result with an AI",
     "promptAxis": "{{lead}} To help me decide the anchor boat myself, lay out, based on the data, the factors that support Boat 1 winning and the factors that point to it missing the win.",
-    "promptBets": "{{lead}} To help me decide my betting picks myself, organize, based on the data, the conditions under which Boat 1 misses the win and the traits of the boats likely to figure in 2nd and 3rd place.",
     "promptBetsPicks": "{{lead}} Build {{ticket}} betting picks{{shape}}. Use at most {{points}} combinations. {{aim}}Answer in this order: (a) based on the data, lay out the factors for Boat 1 winning and for missing the win, and the boats likely to figure in the places; (b) the list of picks (for nagashi, the anchor and partners; for a formation, the boats for each finishing position) with the number of combinations; (c) the reason for each pick; (d) the conditions under which these picks would miss. If the chosen format cannot fit the number of combinations, use the closest format that fits and say why. If the race is not worth betting on, you may answer that you would pass, without giving picks. Do not promise any outcome or profit. Give a guide for splitting money across the picks only if a budget is written below. Do not calculate amounts that equalize payouts.\nBudget (add one to get a split guide): ",
     "betsHeadingTicket": "Bet type",
     "betsHeadingShape": "Format",
