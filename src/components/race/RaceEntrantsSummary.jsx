@@ -122,9 +122,11 @@ function RookieHelp({ t }) {
 
 // 札「新人」と事実「デビューから87走」（前日まで0走は「初出走」）。札と事実は一組で折る
 // （事実だけが次の行へ落ちないように。visual-designer の審査）
-function RookieTag({ number, badge, t }) {
+function RookieTag({ number, badge, rail, t }) {
   return (
-    <span className="race-entrants__rookie-tag" data-testid={`race-entrants-rookie-${number}`}>
+    <span
+      className={`race-entrants__rookie-tag${rail ? " race-entrants__rookie-tag--rail" : ""}`}
+      data-testid={`race-entrants-rookie-${number}`}>
       <span className="race-entrants__rookie" aria-label={t("rookieBadge.badgeAria")}>
         {t("rookieBadge.badge")}
       </span>
@@ -214,7 +216,9 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
               </span>
             </>
           )}
-          {rookieOf(p) && <RookieTag number={p.number} badge={rookieOf(p)} t={t} />}
+          {rookieOf(p) && (
+            <RookieTag number={p.number} badge={rookieOf(p)} rail={variant === "rail"} t={t} />
+          )}
         </li>
       ))}
     </ul>

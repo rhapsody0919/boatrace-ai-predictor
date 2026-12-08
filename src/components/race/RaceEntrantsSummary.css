@@ -104,9 +104,8 @@
   font-size: var(--font-size-xs);
 }
 
-/* PC の左の面（rail）は数字の行の下の3行目。数字の行と同じ字下げ。数字の行は rail にだけある
-   （面のクラスはページの CSS が持つので、ここでは数字の行の後ろかどうかで当てる） */
-.race-entrants__nums ~ .race-entrants__rookie-tag {
+/* PC の左の面（rail）は数字の行の下の3行目。数字の行と同じ字下げ（面のクラスはページの CSS が持つので、札に印を付ける） */
+.race-entrants__rookie-tag--rail {
   flex-basis: 100%;
   padding-left: 30px;
 }
