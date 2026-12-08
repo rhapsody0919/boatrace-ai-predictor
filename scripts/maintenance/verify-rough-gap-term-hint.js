@@ -21,14 +21,15 @@ const inCaution = { pct: 58, n: 1234, nonWin: 716, basePct: 45, lowSample: false
 const rough = { b1: rate(0.42, 0.55), manshu: rate(0.11, 0.09), few: false, inCaution };
 const marker = createElement("button", { type: "button", "data-testid": "gap-term" }, "?");
 
-const card = async (withCaution, termSlot) => {
+const card = async (inCautionMode, termSlot) => {
   const r = await renderJsx(new URL("../../src/components/race/assist/RoughCard.jsx", import.meta.url), {
-    rough: withCaution ? rough : { ...rough, inCaution: undefined },
+    rough: inCautionMode ? rough : { ...rough, inCaution: undefined },
     scope,
     lineup: null,
     classes: null,
     status: "ready",
     onOpen: () => {},
+    inCautionMode,
     termSlot,
   });
   const out = { ...buttonFacts(r.container), ...flipFacts(r.container) };
