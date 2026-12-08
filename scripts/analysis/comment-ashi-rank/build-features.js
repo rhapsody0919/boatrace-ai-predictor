@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isCancellationConfirmed } from "../../lib/cancellationStatus.js";
 import { parseGamagoriCommentJs, parseGamagoriMotorJs, GAMAGORI_STATUSES } from "../../lib/gamagoriCommentParser.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -142,7 +143,7 @@ function featureLine(r, f, a, motorPrev, motorSame, beforeScore, n1, n2) {
 
 function build(rawDir, resultsCsv, abilityCsv, outCsv) {
   const ability = new Map(readCsv(abilityCsv).map((a) => [`${a.race_date}/${a.race_number}/${a.boat_number}`, a]));
-  const rows = readCsv(resultsCsv).filter((r) => r.is_absent !== "true" && r.cancellation_status !== "confirmed");
+  const rows = readCsv(resultsCsv).filter((r) => r.is_absent !== "true" && !isCancellationConfirmed(r.cancellation_status));
   const form = seriesForm(rows);
   const cache = new Map();
   const day = (kind, d) => {
