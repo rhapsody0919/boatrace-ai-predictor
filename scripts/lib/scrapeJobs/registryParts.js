@@ -97,3 +97,20 @@ export function isScheduledDate(def, dateJst) {
   const day = Number(dateJst.slice(8, 10));
   return (days[month] ?? days.default ?? []).includes(day);
 }
+
+/**
+ * 過去分の取り込みのジョブの定義（registry.js の SCRAPE_JOBS が展開する。registry.js の大きさの上限のため移した。中身は元のまま）
+ */
+export const BACKFILL_JOB_DEFS = Object.freeze({
+  // 段1 オリジナル展示（bc_oriten）の過去分（2024-03-11〜前日。docs/design/past-data-backfill/oriten-backfill.md、ADR-0101 の追記 2026-11-29）。
+  // cron（vercel.json に人が足す）は5分ごとの JST 23:00〜05:55、ジョブの中で 23:00〜05:30 だけ動く。1夜の上限は段（1000→3000→6000→
+  // 窓で取れるだけ）、1起動100件・始めから240秒で新しい1件を始めない。leaseSec ≥ maxDurationSec を保つ（下回ると起動が重なり速さが2倍）。
+  // 死活は日をまたぐ稼働時間を持てないので 23:00〜23:59 だけを見る（昼に誤って鳴らさない）。実装: scripts/lib/boatcast/oritenBackfillJob.js
+  boatcast_oriten_backfill: { kind: "continuous", fetchPaths: ["/txt/{jo}/bc_oriten_{YYYYMMDD}_{jo}_{RR}.txt"], leaseSec: 300, maxDurationSec: 300, hosts: ["race.boatcast.jp"], activeHoursJst: { start: "23:00", end: "23:59" } },
+  // 段3 直前情報（beforeinfo）の過去分（2019-04-01〜2025-12-02。docs/design/past-data-backfill/beforeinfo-backfill.md、ADR-0101 の追記 2026-12-08）。
+  // cron（vercel.json に人が足す）は5分ごとの JST 23:00〜04:55、ジョブの中で 23:00〜04:45 だけ動く（05:00 の races_init 等を避ける。racer_profiles の
+  // 朝は 03:00 まで）。段で間隔6秒→3秒・1起動60件・1夜 500→…→窓で取れるだけ。leaseSec ≥ maxDurationSec を保つ（下回ると起動が重なり速さが2倍）。
+  // breakerUrls: 起動の最初に beforeinfo のパスのブレーカーも見る（本番が拒否された日の夜は取りに行かない）。403 は共通の politeFetch がパスを開き、
+  // ジョブ自身が off にする。死活は日をまたげないので 23:00〜23:59 だけを見る。実装: scripts/lib/beforeinfoBackfill/job.js
+  beforeinfo_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/beforeinfo"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/beforeinfo"], activeHoursJst: { start: "23:00", end: "23:59" } },
+});
