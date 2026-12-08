@@ -104,6 +104,42 @@ function seriesForm(rows) {
   return out;
 }
 
+/** 前日のコメント（D の版の before）の向きの点。D−1 の版の today と同じ文のときだけ使う */
+function beforeScoreOf(comment, prevComment, racerId, stats) {
+  if (!usable(comment)) return null;
+  const b = comment.before.find((c) => c.racerId === racerId);
+  const t = usable(prevComment) ? prevComment.today.find((c) => c.racerId === racerId) : null;
+  if (!b || !t) return null;
+  stats.beforeChecked += 1;
+  if (b.text !== t.text) return null;
+  stats.beforeMatched += 1;
+  return textScore(b.text);
+}
+
+/** afterRace ≤ maxAfter の todayNew の向きの点の和（無ければ null） */
+function newScoreOf(comment, racerId, maxAfter) {
+  if (!usable(comment)) return null;
+  const cs = comment.todayNew.filter((c) => c.racerId === racerId && c.afterRace !== null && c.afterRace <= maxAfter);
+  return cs.length ? cs.reduce((s, c) => s + textScore(c.text), 0) : null;
+}
+
+const blankIfNull = (v) => v ?? "";
+const signOrBlank = (v) => (v === null ? "" : sign(v));
+
+function featureLine(r, f, a, motorPrev, motorSame, beforeScore, n1, n2) {
+  const both = (n) => (beforeScore === null && n === null ? "" : sign((beforeScore ?? 0) + (n ?? 0)));
+  const powerNew = motorPrev ? (motorPrev.isNew ? 1 : 0) : "";
+  return [
+    r.race_date, r.race_number, r.boat_number, f.series, r.motor_number, r.motor_2rate,
+    blankIfNull(a.win_rate), blankIfNull(a.grade), blankIfNull(a.global_2rate),
+    f.priorN, f.priorTop2,
+    blankIfNull(motorPrev?.markSum), powerNew, blankIfNull(motorPrev?.power),
+    blankIfNull(motorSame?.markSum),
+    signOrBlank(beforeScore), signOrBlank(n1), both(n1), both(n2),
+    r.finish,
+  ].join(",");
+}
+
 function build(rawDir, resultsCsv, abilityCsv, outCsv) {
   const ability = new Map(readCsv(abilityCsv).map((a) => [`${a.race_date}/${a.race_number}/${a.boat_number}`, a]));
   const rows = readCsv(resultsCsv).filter((r) => r.is_absent !== "true" && r.cancellation_status !== "confirmed");
@@ -114,47 +150,20 @@ function build(rawDir, resultsCsv, abilityCsv, outCsv) {
     if (!cache.has(k)) cache.set(k, loadDay(rawDir, kind, d));
     return cache.get(k);
   };
+  const motorOf = (d, motorNumber) => motorIndex(day("motor", d))?.get(Number(motorNumber)) ?? null;
   const stats = { anomalyDays: new Set(), beforeChecked: 0, beforeMatched: 0 };
-  const lines = [];
-  for (const r of rows) {
+  const lines = rows.map((r) => {
     const d = r.race_date;
     const race = Number(r.race_number);
     const comment = day("comment", d);
     if (comment && comment.status === GAMAGORI_STATUSES.unrecognized) stats.anomalyDays.add(d);
-    const motorPrev = motorIndex(day("motor", prevDate(d)))?.get(Number(r.motor_number)) ?? null;
-    const motorSame = motorIndex(day("motor", d))?.get(Number(r.motor_number)) ?? null;
-    const prevComment = day("comment", prevDate(d));
-    let beforeScore = null;
-    if (usable(comment)) {
-      const b = comment.before.find((c) => c.racerId === r.racer_id);
-      const t = usable(prevComment) ? prevComment.today.find((c) => c.racerId === r.racer_id) : null;
-      if (b && t) {
-        stats.beforeChecked += 1;
-        if (b.text === t.text) {
-          stats.beforeMatched += 1;
-          beforeScore = textScore(b.text);
-        }
-      }
-    }
-    const newScore = (maxAfter) => {
-      if (!usable(comment)) return null;
-      const cs = comment.todayNew.filter((c) => c.racerId === r.racer_id && c.afterRace !== null && c.afterRace <= maxAfter);
-      return cs.length ? cs.reduce((s, c) => s + textScore(c.text), 0) : null;
-    };
-    const n1 = newScore(race - 1);
-    const n2 = newScore(race - 2);
-    const both = (n) => (beforeScore === null && n === null ? "" : sign((beforeScore ?? 0) + (n ?? 0)));
+    const beforeScore = beforeScoreOf(comment, day("comment", prevDate(d)), r.racer_id, stats);
     const a = ability.get(`${d}/${r.race_number}/${r.boat_number}`) ?? {};
-    const f = form.get(r);
-    lines.push([
-      d, r.race_number, r.boat_number, f.series, r.motor_number, r.motor_2rate, a.win_rate ?? "", a.grade ?? "", a.global_2rate ?? "",
-      f.priorN, f.priorTop2,
-      motorPrev?.markSum ?? "", motorPrev ? (motorPrev.isNew ? 1 : 0) : "", motorPrev?.power ?? "",
-      motorSame?.markSum ?? "",
-      beforeScore === null ? "" : sign(beforeScore), n1 === null ? "" : sign(n1), both(n1), both(n2),
-      r.finish,
-    ].join(","));
-  }
+    return featureLine(
+      r, form.get(r), a, motorOf(prevDate(d), r.motor_number), motorOf(d, r.motor_number),
+      beforeScore, newScoreOf(comment, r.racer_id, race - 1), newScoreOf(comment, r.racer_id, race - 2),
+    );
+  });
   const head = "race_date,race_number,boat_number,series,motor_number,motor_2rate,win_rate,grade,global_2rate,prior_n,prior_top2,mark_sum_prev,power_new_prev,power_prev,mark_sum_same,before_pol,new_pol,comment_pol,comment_pol_r2,finish";
   fs.writeFileSync(outCsv, `${head}\n${lines.join("\n")}\n`);
   console.log(JSON.stringify({ rows: lines.length, anomalyDays: [...stats.anomalyDays].length, beforeChecked: stats.beforeChecked, beforeMatched: stats.beforeMatched }));
