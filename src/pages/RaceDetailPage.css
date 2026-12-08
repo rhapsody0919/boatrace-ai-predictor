@@ -538,10 +538,11 @@
     font-size: 11px;
   }
 
+  /* 「?」の字はほかの「?」（部品の既定 0.65rem＝10.4px）と揃える。丸は 14px のまま（実測 2026-12-08） */
   .race-detail-page-v2 .drt-label-cell .term-hint__button {
     width: 14px;
     height: 14px;
-    font-size: 9px;
+    font-size: 0.65rem;
   }
 }
 
