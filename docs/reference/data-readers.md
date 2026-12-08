@@ -432,7 +432,7 @@
   - `src/services/raceQueries.js:286` select [boat_number, race_id, start_timing]
   - `src/services/raceQueries2.js:66` select [boat_number, exhibition_time, race_id]
   - `src/services/raceQueries2.js:90` select(helper:fetchAllByIn)
-  - `src/services/raceQueries2.js:188` select [boat_number, exhibition_time, is_absent, race_id, start_flag, start_timing, tilt]
+  - `src/services/raceQueries2.js:193` select [boat_number, exhibition_time, is_absent, race_id, start_flag, start_timing, tilt]
   - `src/services/raceQueries3.js:91` select [boat_number, exhibition_time, race_id, start_flag, start_timing]
   - `src/services/racerQueries2.js:202` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:331` select(helper:fetchAllByIn)
@@ -747,7 +747,7 @@
   - `scripts/maintenance/verifyData/full-picture-scene2-b-7.js:159` rest(rest)
   - `src/services/adminRuleService.js:26` select [confidence, model_id, predicted_at, race_id, top_2nd, top_3rd, top_pick]
   - `src/services/predictionQueries3.js:133` select [is_hit_place, is_hit_trifecta, is_hit_trio, is_hit_win, model_id, payout_place, payout_trifecta, payout_trio, payout_win, race_id]
-  - `src/services/raceQueries2.js:226` select [feature_contributions, model_id, predicted_at, race_id]
+  - `src/services/raceQueries2.js:231` select [feature_contributions, model_id, predicted_at, race_id]
   - `src/services/ruleMatchService.js:124` select [confidence, model_id, predicted_at, race_id, top_2nd, top_3rd, top_pick]
 - 書き手（10）: 
   - `scripts/lib/predictionHitFix.js:73` update [?]
@@ -968,8 +968,8 @@
   - `src/services/raceQueries.js:304` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries2.js:25` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries2.js:56` select [boat_number, player_name, race_id, racer_id]
-  - `src/services/raceQueries2.js:158` select [boat_number, race_id, weight_kg]
-  - `src/services/raceQueries2.js:264` select [boat_number, race_id, racer_id]
+  - `src/services/raceQueries2.js:163` select [boat_number, race_id, weight_kg]
+  - `src/services/raceQueries2.js:269` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries3.js:84` select [age, boat_number, global_2rate, grade, local_win_rate, motor_2rate, motor_number, player_name, race_id, win_rate]
   - `src/services/raceQueries3.js:138` select [boat_number, player_name, race_id, racer_id]
   - `src/services/raceQueries3.js:165` select [boat_number, race_id, racer_id]
@@ -1057,7 +1057,7 @@
   - `scripts/lib/scrapeJobs/predictionOddsHandlers.js:81` select [captured_at, race_id, trifecta_all, trio_all]
   - `scripts/maintenance/check-odds-shadow.js:201` select [?, race_id, source]
   - `scripts/ml/export-training-data.js:285` select(helper:fetchAll)
-  - `src/services/raceQueries2.js:320` select [?, captured_at, race_id]
+  - `src/services/raceQueries2.js:325` select [?, captured_at, race_id]
   - `src/services/sherlockService.js:80` select [captured_at, odds_win_1, odds_win_2, odds_win_3, odds_win_4, odds_win_5, odds_win_6, race_id]
 - 書き手（3）: 
   - `scripts/daily/scrape-odds.js:279` upsert [?]
@@ -1322,7 +1322,7 @@
   - `src/services/meetQueries3.js:35` select [class_code, end_date, grade, kind, start_date, title, total_days, venue_code]
   - `src/services/motorQueries7.js:21` select [end_date, start_date, venue_code]
   - `src/services/motorQueries8.js:69` select [end_date, grade, start_date, title, total_days, venue_code]
-  - `src/services/raceQueries2.js:254` select [end_date, start_date, venue_code]
+  - `src/services/raceQueries2.js:259` select [end_date, start_date, venue_code]
   - `src/services/racerQueries9.js:36` select [end_date, grade, start_date, title, venue_code]
   - `src/services/scheduleQueries.js:71` select [class_code, end_date, kind, start_date, total_days, venue_code]
   - `src/services/scheduleQueries.js:99` select [class_code, end_date, grade, kind, start_date, title, total_days, venue_code]
@@ -1464,7 +1464,7 @@
   - `scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9` select [*, period_no, period_year, racer_id]
   - `scripts/maintenance/verifyData/full-picture-scene2-b-10.js:128` rest(rest)
   - `scripts/maintenance/verifyData/full-picture-scene2-b-5.js:178` rest(rest)
-  - `src/services/raceQueries2.js:270` select [avg_st, period_no, period_year, racer_id]
+  - `src/services/raceQueries2.js:275` select [avg_st, period_no, period_year, racer_id]
   - `src/services/racerQueries.js:227` select [avg_st, period_no, period_year, racer_id]
   - `src/services/racerQueries.js:266` select [?, period_no, period_year, racer_id]
   - `src/services/racerQueries4.js:72` select [?, period_year, racer_id]
