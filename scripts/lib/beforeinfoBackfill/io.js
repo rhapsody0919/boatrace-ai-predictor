@@ -19,11 +19,11 @@ export async function countTriedSince(client, nightStart, until = null) {
   return must("backfill_progress の夜の数の読み取りに失敗しました", await q);
 }
 
-/** 前の夜までに retry になった物（古い日から） */
+/** 前の夜までに retry になった物（新しい日から。取る順にそろえる） */
 export async function listRetries(client, nightStart, limit) {
   const rows = must("backfill_progress の取り直しの読み取りに失敗しました",
     await client.from("backfill_progress").select("unit_id, attempts").eq("source", SOURCE).eq("status", "retry")
-      .lt("last_attempt_at", nightStart).order("target_date").order("unit_id").limit(Math.min(limit, 1000)));
+      .lt("last_attempt_at", nightStart).order("target_date", { ascending: false }).order("unit_id").limit(Math.min(limit, 1000)));
   return rows.map((r) => ({ raceId: r.unit_id, prev: r }));
 }
 
