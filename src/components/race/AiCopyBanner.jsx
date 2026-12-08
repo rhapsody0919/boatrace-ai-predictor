@@ -4,17 +4,21 @@ import AiCopyButton from "./AiCopyButton";
 import AiCopyBatchButton from "./AiCopyBatchButton";
 import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
-import { useAiCopyScope } from "../../hooks/useAiCopyPrefs";
+import { useAiCopyBets, useAiCopyScope } from "../../hooks/useAiCopyPrefs";
 import { AI_COPY_SCOPE } from "../../hooks/useAiCopyResearchRows";
-import { getAiCopyPromptLabel, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
+import { AI_COPY_BETS, AI_COPY_PROMPT_TYPES, getAiCopyPromptLabel, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
 import { trackEvent } from "../../utils/analytics";
 import { aiCopyEventOf } from "../../utils/shareEvents";
 import "./AiCopyBanner.css";
 
-// 2〜4個の選択肢を、押せる高さ（44px）のラジオとして並べる
-function Choices({ label, options, value, onChange }) {
+// 2〜5個の選択肢を、押せる高さ（44px）のラジオとして並べる。wide は短い札（券種・点数・狙い）を幅に応じて並べる
+function Choices({ label, options, value, onChange, wide = false }) {
   return (
-    <div role="radiogroup" aria-label={label} className="ai-copy-banner__choices">
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={`ai-copy-banner__choices${wide ? " ai-copy-banner__choices--short" : ""}`}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -28,6 +32,38 @@ function Choices({ label, options, value, onChange }) {
         </button>
       ))}
     </div>
+  );
+}
+
+const capKey = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// 買い目の相談の選び（オーナー 2026-12-08: 券種・形・点数・狙い）。単勝は形を選ばない（文にも入れない）。
+// 3連単のボックスは3艇で6点なので、5点はボックスと両立せず選べなくする（wording-editor 12/8）
+function BetsChoices() {
+  const { t } = useTranslation();
+  const [bets, setBets] = useAiCopyBets();
+  const group = (heading, field, values, labelOf, wide = true) => (
+    <>
+      <p className="ai-copy-banner__label">{t(`aiCopy.betsHeading${heading}`)}</p>
+      <Choices
+        label={t(`aiCopy.betsHeading${heading}`)}
+        options={values.map((v) => ({ value: v, label: labelOf(v) }))}
+        value={bets[field]}
+        onChange={(v) => setBets({ [field]: v })}
+        wide={wide}
+      />
+    </>
+  );
+  const boxFive = bets.ticket === "trifecta" && bets.shape === "box";
+  const points = AI_COPY_BETS.points.filter((n) => !(boxFive && n === 5));
+  return (
+    <>
+      {group("Ticket", "ticket", AI_COPY_BETS.tickets, (v) => t(`aiCopy.betsTicket${capKey(v)}`))}
+      {bets.ticket !== "win" &&
+        group("Shape", "shape", AI_COPY_BETS.shapes, (v) => t(`aiCopy.betsShape${capKey(v)}`), false)}
+      {group("Points", "points", points, (n) => t("aiCopy.betsPoints", { n }))}
+      {group("Aim", "aim", AI_COPY_BETS.aims, (v) => t(`aiCopy.betsAim${capKey(v)}`))}
+    </>
   );
 }
 
@@ -67,6 +103,7 @@ function AiCopyBannerSettings({
         value={promptType}
         onChange={onPromptTypeChange}
       />
+      {promptType === AI_COPY_PROMPT_TYPES.BETS && <BetsChoices />}
       <p className="ai-copy-banner__label ai-copy-banner__label--divided">{t("aiCopy.chipHeading")}</p>
       <div className="ai-copy-banner__chips">
         {exampleKeys.map((key) => (
