@@ -79,7 +79,8 @@ LANGUAGE sql STABLE SECURITY INVOKER
 SET search_path = public
 AS $$
   WITH runs AS (
-    SELECT r.racer_id, r.race_date, r.race_id, r.boat_number, r.course, r.finish_rank, f.field_gender, f.race_number
+    SELECT r.racer_id, r.race_date, r.race_id, r.boat_number, r.course, r.finish_rank, f.field_gender, f.race_number,
+      r.is_flying, r.is_late_start, r.start_timing
     FROM run_facts r JOIN race_facts f USING (race_id)
     WHERE r.racer_id = ANY (p_racer_ids) AND r.race_date < p_before AND f.has_result
   )
@@ -92,7 +93,19 @@ AS $$
         count(*) FILTER (WHERE boat_number >= 4 AND course BETWEEN 1 AND 3) AS out_in,
         count(finish_rank) AS fin_n,
         sum(CASE finish_rank WHEN 1 THEN 10 WHEN 2 THEN 8 WHEN 3 THEN 6 WHEN 4 THEN 4 WHEN 5 THEN 2 WHEN 6 THEN 1 END) AS pts
-      FROM runs WHERE race_date >= p_month_from GROUP BY 1, 2) m)
+      FROM runs WHERE race_date >= p_month_from GROUP BY 1, 2) m),
+    -- M の足した列（plan §2）: 月×コースの走数・1着・3着内、月の F の数と ST（F・L を除く）
+    'course', (SELECT coalesce(jsonb_agg(c), '[]') FROM (
+      SELECT racer_id AS r, to_char(race_date, 'YYYY-MM') AS m, course AS c, count(finish_rank) AS n,
+        count(*) FILTER (WHERE finish_rank = 1) AS w1, count(*) FILTER (WHERE finish_rank <= 3) AS t3,
+        count(*) FILTER (WHERE is_flying) AS fl,
+        count(start_timing) FILTER (WHERE NOT coalesce(is_flying, false) AND NOT coalesce(is_late_start, false)) AS st_n,
+        sum(start_timing) FILTER (WHERE NOT coalesce(is_flying, false) AND NOT coalesce(is_late_start, false)) AS st_sum
+      FROM runs WHERE race_date >= p_before - 400 GROUP BY 1, 2, 3) c),
+    -- 今節の前日までの着（同じ会場・前6日）。会場は race_id の場の番号
+    'recent', (SELECT coalesce(jsonb_agg(x), '[]') FROM (
+      SELECT racer_id AS r, race_date AS d, split_part(race_id, '-', 4) AS v, finish_rank AS pos
+      FROM runs WHERE race_date >= p_before - 6) x)
   );
 $$;
 REVOKE ALL ON FUNCTION public.outer_alert_racer_history(integer[], date, date) FROM PUBLIC, anon, authenticated;
@@ -100,7 +113,7 @@ GRANT EXECUTE ON FUNCTION public.outer_alert_racer_history(integer[], date, date
 ```
 
 - 新人の走の行（成長モデルの履歴）は、`get_racer_runs` の型で別の RPC にするか、上の RPC に `rookie_runs` を足すかを実装の PR で決める。返すのは登録番号 >5069 の選手だけ
-- monthly の式は研究の `fetch.js` の monthlySql と同じ。違えば一致の照合（plan §7）で落ちる
+- monthly の式は研究の `fetch.js` の monthlySql と同じ、course は `fetch_more.js` の courseSql と同じ。違えば一致の照合（plan §7）で落ちる
 - 外部キーは付けない（plan §4）
 - 行の数: outer_alert_predictions は1日約130行（年に約5万行）、outer_alert_daily は1日1行、rookie_daily は1日約30行
 
