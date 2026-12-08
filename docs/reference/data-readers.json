@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3445,
-    "filesWithAccess": 351,
-    "tableReaders": 1030,
+    "sourceFiles": 3451,
+    "filesWithAccess": 352,
+    "tableReaders": 1038,
     "tableWriters": 210,
     "rpcCallers": 63,
     "nameMentions": 310,
@@ -1491,6 +1491,34 @@
           ]
         },
         {
+          "ref": "scripts/lib/beforeinfoBackfill/io.js:57",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/beforeinfoBackfill/io.js:64",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "adjustment_weight",
+            "boat_number",
+            "exhibition_course",
+            "exhibition_time",
+            "is_absent",
+            "parts_changed",
+            "propeller_change",
+            "race_id",
+            "start_flag",
+            "start_timing",
+            "tilt",
+            "today_weight"
+          ]
+        },
+        {
           "ref": "scripts/lib/exhibitionJobParts.js:70",
           "op": "select",
           "via": "helper:upsertChangedRows",
@@ -1858,6 +1886,8 @@
             "scripts/analysis/verify-race-analysis-rpc.js:35",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
+            "scripts/lib/beforeinfoBackfill/io.js:57",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "scripts/lib/exhibitionRunForRaces.js:196",
             "scripts/lib/sns/todayDigestStatus.js:39",
             "scripts/lib/snsTodayDigestV3.js:93",
@@ -1894,6 +1924,8 @@
             "scripts/analysis/verify-race-analysis-rpc.js:35",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
+            "scripts/lib/beforeinfoBackfill/io.js:57",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "scripts/lib/sns/todayDigestStatus.js:39",
             "scripts/lib/snsTodayDigestV3.js:93",
             "scripts/maintenance/verify-analogy-v16.js:318",
@@ -1925,6 +1957,7 @@
             "scripts/analysis/verify-race-analysis-rpc.js:151",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "scripts/lib/exhibitionRunForRaces.js:196",
             "scripts/maintenance/verify-analogy-v16.js:318",
             "src/services/meetQueries2.js:157",
@@ -1948,6 +1981,7 @@
           "readers": [
             "scripts/analysis/verify-race-analysis-rpc.js:35",
             "scripts/lib/analogyV16Exhibition.js:156",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "scripts/lib/exhibitionRunForRaces.js:196",
             "src/services/raceQueries.js:286",
             "src/services/raceQueries2.js:188",
@@ -1964,6 +1998,7 @@
         },
         "tilt": {
           "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "src/services/motorQueries6.js:129",
             "src/services/motorQueries6.js:145",
             "src/services/raceQueries2.js:188"
@@ -1973,6 +2008,7 @@
         },
         "propeller_change": {
           "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "src/services/motorQueries6.js:129",
             "src/services/motorQueries6.js:145",
             "src/services/motorQueries7.js:115"
@@ -1982,6 +2018,7 @@
         },
         "parts_changed": {
           "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "src/services/motorQueries6.js:129",
             "src/services/motorQueries6.js:145",
             "src/services/motorQueries7.js:115"
@@ -1991,6 +2028,7 @@
         },
         "adjustment_weight": {
           "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "src/services/motorQueries6.js:129",
             "src/services/motorQueries6.js:145"
           ],
@@ -1999,6 +2037,7 @@
         },
         "today_weight": {
           "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "src/services/motorQueries6.js:129"
           ],
           "writers": [],
@@ -2049,6 +2088,7 @@
         "exhibition_course": {
           "readers": [
             "scripts/lib/analogyV16Exhibition.js:156",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "src/services/motorQueries6.js:129"
           ],
           "writers": [],
@@ -2057,6 +2097,7 @@
         "start_flag": {
           "readers": [
             "scripts/lib/analogyV16Exhibition.js:156",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "src/services/raceQueries.js:36",
             "src/services/raceQueries2.js:188",
             "src/services/raceQueries3.js:91"
@@ -2079,6 +2120,7 @@
             "api/_lib/snsClaimCheckReaders.js:41",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "scripts/lib/sns/todayDigestStatus.js:39",
             "scripts/lib/snsTodayDigestV3.js:93",
             "scripts/maintenance/verify-analogy-v16.js:318",
@@ -2570,6 +2612,20 @@
             "race_id",
             "start_timing"
           ]
+        },
+        {
+          "ref": "scripts/lib/beforeinfoBackfill/io.js:70",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "course",
+            "exhibition_time",
+            "finish_raw",
+            "race_id",
+            "racer_id",
+            "weight"
+          ]
         }
       ],
       "writers": [],
@@ -2579,20 +2635,24 @@
       "columns": {
         "race_id": {
           "readers": [
-            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83"
+            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83",
+            "scripts/lib/beforeinfoBackfill/io.js:70"
           ],
           "writers": [],
           "sql": []
         },
         "boat_number": {
           "readers": [
-            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83"
+            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83",
+            "scripts/lib/beforeinfoBackfill/io.js:70"
           ],
           "writers": [],
           "sql": []
         },
         "racer_id": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:70"
+          ],
           "writers": [],
           "sql": []
         },
@@ -2612,7 +2672,9 @@
           "sql": []
         },
         "weight": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:70"
+          ],
           "writers": [],
           "sql": []
         },
@@ -2657,13 +2719,16 @@
           "sql": []
         },
         "exhibition_time": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:70"
+          ],
           "writers": [],
           "sql": []
         },
         "course": {
           "readers": [
-            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83"
+            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83",
+            "scripts/lib/beforeinfoBackfill/io.js:70"
           ],
           "writers": [],
           "sql": []
@@ -2691,7 +2756,8 @@
         },
         "finish_raw": {
           "readers": [
-            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83"
+            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83",
+            "scripts/lib/beforeinfoBackfill/io.js:70"
           ],
           "writers": [],
           "sql": []
@@ -19237,6 +19303,7 @@
         "analogy_dispatch_morning",
         "analogy_dispatch_train",
         "analogy_v16_exhibition",
+        "beforeinfo_backfill",
         "boatcast_motor_start",
         "boatcast_oriten",
         "boatcast_oriten_backfill",
@@ -19808,6 +19875,7 @@
         "analogy_dispatch_morning",
         "analogy_dispatch_train",
         "analogy_v16_exhibition",
+        "beforeinfo_backfill",
         "boatcast_motor_start",
         "boatcast_oriten",
         "boatcast_oriten_backfill",
@@ -29515,6 +29583,35 @@
       }
     },
     {
+      "job": "beforeinfo_backfill",
+      "entry": "api/cron/beforeinfo-backfill.js",
+      "reachableFiles": 35,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        ],
+        "kb_archive_extra": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "boatcast_motor_start",
       "entry": "api/cron/boatcast-motor-start.js",
       "reachableFiles": 30,
@@ -31038,6 +31135,9 @@
       "kind": "table",
       "name": "backfill_progress",
       "refs": [
+        "scripts/lib/beforeinfoBackfill/io.js:16",
+        "scripts/lib/beforeinfoBackfill/io.js:25",
+        "scripts/lib/beforeinfoBackfill/io.js:41",
         "scripts/lib/boatcast/oritenBackfillIo.js:17",
         "scripts/lib/boatcast/oritenBackfillIo.js:27",
         "scripts/lib/boatcast/oritenBackfillIo.js:46",
@@ -31095,6 +31195,7 @@
       "kind": "table",
       "name": "kb_archive_extra",
       "refs": [
+        "scripts/lib/beforeinfoBackfill/io.js:48",
         "scripts/lib/boatcast/oritenBackfillIo.js:76",
         "scripts/lib/boatcast/oritenBackfillIo.js:93"
       ]
@@ -31103,6 +31204,7 @@
       "kind": "table",
       "name": "race_facts",
       "refs": [
+        "scripts/lib/beforeinfoBackfill/io.js:33",
         "scripts/lib/boatcast/oritenBackfillIo.js:42",
         "scripts/lib/raceFactsWrite.js:33",
         "scripts/maintenance/update-venue-stats.js:39"
