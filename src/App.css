@@ -996,6 +996,8 @@ input:focus-visible,
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+  /* 丸の札（狭い幅で 1.2rem）より区切りの行が高いと、区切りを持つ2つ目以降の札だけ背が伸び、中央揃えで上端がずれる */
+  line-height: 1;
 }
 
 .rr-pop {
