@@ -110,7 +110,7 @@ export function computeBeforeinfoHash(parsed) {
 
 /**
  * kb の期間の kb_archive_extra の行（db-draft.md §3.2）。レースの行（boat 0、元の情報）と艇の行は列の集合が違うので別々に返す。
- * @param {ReturnType<import("../beforeinfoParser.js").parseBeforeInfoPage>} parsed
+ * @param {ReturnType<import("../beforeInfoParser.js").parseBeforeInfoPage>} parsed
  * @param {{raceId: string, fetchedAt: string}} p
  */
 export function buildKbExtraRows(parsed, { raceId, fetchedAt }, policy = BEFOREINFO_BACKFILL_POLICY) {

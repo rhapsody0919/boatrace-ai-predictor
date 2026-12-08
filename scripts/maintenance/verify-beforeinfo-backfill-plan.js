@@ -8,7 +8,7 @@ import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { parseBeforeInfoPage } from "../lib/beforeinfoParser.js";
+import { parseBeforeInfoPage } from "../lib/beforeInfoParser.js";
 import * as plan from "../lib/beforeinfoBackfill/plan.js";
 import { RACE_FACTS_MIGRATION_SQL } from "./verifyData/race-facts-migration-files.js";
 
