@@ -60,9 +60,6 @@ export const ASSIST_COPY = Object.freeze({
   // D-37: 少ないのは同じラウンドの件数。全ラウンドへ広げた後の件数とは分ける（BOA-893）
   roughRoundFallback: (round) =>
     `${round}だけでは30件未満のため、全ラウンドの値（矢印なし）`,
-  // 優勝戦・準優勝戦に絞った値のときは、数えた範囲が分かるようラウンドを添える（D-37）
-  roughCount: (n, round) =>
-    `${round ? `${round} ` : ""}${n.toLocaleString("ja-JP")}件 ›`,
   verdict: { high: "↑ 高め", low: "↓ 低め", unclear: "差ははっきりしない" },
   // BOA-822（FR-4）: 1着と万舟で数えた範囲が違うので、行ごとに範囲の名前と件数を書く
   roughScopeInCaution: (n, round) =>

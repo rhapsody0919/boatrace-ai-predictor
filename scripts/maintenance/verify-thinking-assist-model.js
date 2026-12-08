@@ -198,7 +198,7 @@ new Function("require", "module", "exports", componentBundle.outputFiles[0].text
   componentModule.exports,
 );
 const RoughCard = componentModule.exports.default;
-const renderRough = (scope, inCautionMode, inCaution = null) => {
+const renderRough = (scope, inCaution = null) => {
   const rough = roughCard(scope, na);
   return renderToStaticMarkup(createElement(RoughCard, {
     scope,
@@ -207,23 +207,20 @@ const renderRough = (scope, inCautionMode, inCaution = null) => {
     classes: null,
     status: "ready",
     onOpen: () => {},
-    inCautionMode,
   }));
 };
 for (const [round, label] of [["junyu", "準優勝戦"], ["yusho", "優勝戦"]]) {
   const fallback = sameClassScope({
     today: { ...fx.today, round }, scenarios: fewScenarios,
   });
-  for (const mode of [false, true]) {
-    const html = renderRough(fallback, mode);
-    check(
-      `${label} NCR29件→NC3,276件（注意度モード${mode}）: 件数少なめを付けず、広げた理由と矢印なしを説明`,
-      !html.includes("件数少なめ") && html.includes("3,276件") &&
-        html.includes(`${label}だけでは30件未満のため、全ラウンドの値（矢印なし）`),
-    );
-  }
+  const html = renderRough(fallback);
+  check(
+    `${label} NCR29件→NC3,276件: 件数少なめを付けず、広げた理由と矢印なしを説明`,
+    !html.includes("件数少なめ") && html.includes("3,276件") &&
+      html.includes(`${label}だけでは30件未満のため、全ラウンドの値（矢印なし）`),
+  );
 }
-const lowSampleHtml = renderRough(fewScope, true, {
+const lowSampleHtml = renderRough(fewScope, {
   pct: 51, n: 200, nonWin: 101, basePct: 45, lowSample: true,
 });
 check(
@@ -238,7 +235,7 @@ for (const n of [30, 112]) {
     n, b1_win: Math.round(n * 0.58), manshu: Math.round(n * 0.21), payout_known: n,
   });
   const enough = sameClassScope({ today: fx.today, scenarios });
-  const html = renderRough(enough, true);
+  const html = renderRough(enough);
   check(
     `NCR${n}件は同じラウンドのまま、広げた理由を出さない`,
     enough.kind === "NCR" && !enough.few &&
@@ -254,7 +251,7 @@ check(
   "予選（round=null）は NC のまま、広げた理由を出さない",
   qualifying.round === null && !qualifying.few &&
     roughCard(qualifying, na).manshu.verdict !== null &&
-    !renderRough(qualifying, true).includes("全ラウンドの値"),
+    !renderRough(qualifying).includes("全ラウンドの値"),
 );
 const noNcrToday = {
   ...fx.today,

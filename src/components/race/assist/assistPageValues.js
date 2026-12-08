@@ -159,8 +159,6 @@ export function assistRoughOf(c) {
   const placeF = winFollowers(vaScenario, placeAxis);
   const venueAll = anyCell(data.scenario.va.data);
   // BOA-822: 1着のバーはイン崩れ注意度の裏返し。案内（guideSteps）・カード・シートで同じ値を使う。
-  // RoughCard の inCautionMode=false の側は公開前の物で、既存の検査が描いて見ているので残す（消すのは H5）
-  const inCautionMode = true;
   const inCaution = race?.inCaution ?? null;
   const rough = roughWithInCaution(roughCard(scope, national), inCaution);
   const lineup = classLineup(today?.classes, 1);
@@ -173,7 +171,6 @@ export function assistRoughOf(c) {
     placeAxis,
     placeF,
     venueAll,
-    inCautionMode,
     inCaution,
     rough,
     lineup,

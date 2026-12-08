@@ -31,36 +31,12 @@ function RowLabel({ name, scopeText }) {
   );
 }
 
-/** バーの名前。inCautionMode のときだけ範囲の件数を並べる */
-function BarLabel({ name, scopeText, inCautionMode }) {
-  return inCautionMode ? (
-    <RowLabel name={name} scopeText={scopeText} />
-  ) : (
-    name
-  );
-}
-
 /** 級の並びの絵は万舟の範囲。1着の根拠に見えないよう名前を付ける（#1604 ファン評価1周目 P2） */
-function LineupBlock({ lineup, inCautionMode }) {
-  return inCautionMode ? (
+function LineupBlock({ lineup }) {
+  return (
     <span className="ta-rough-lineup">
       <span className="ta-rough-scope">{ASSIST_COPY.roughManshuScope}</span>
       <ClassLineup lineup={lineup} />
-    </span>
-  ) : (
-    <ClassLineup lineup={lineup} />
-  );
-}
-
-/** 足元の注記（件数、または材料のシートへの誘い） */
-function FootNote({ scope, round, inCautionMode }) {
-  return (
-    <span className="ta-note ta-num">
-      {inCautionMode ? (
-        ASSIST_COPY.roughOpen
-      ) : (
-        <>{ASSIST_COPY.roughCount(scope.cell.n, round)}</>
-      )}
     </span>
   );
 }
@@ -68,46 +44,39 @@ function FootNote({ scope, round, inCautionMode }) {
 /** 2本のバー＋級の並び＋件数を載せた、材料のシートを開くボタン */
 export default function RoughCardButton({
   rough,
-  scope,
   lineup,
-  round,
   onOpen,
-  inCautionMode,
   b1Scope,
   classScope,
 }) {
   return (
     <button
       type="button"
-      className={
-        inCautionMode ? "ta-rough-btn ta-rough-btn--scoped" : "ta-rough-btn"
-      }
+      className="ta-rough-btn ta-rough-btn--scoped"
       aria-label={ASSIST_COPY.roughButton}
       onClick={onOpen}
     >
       <MiniBar
         label={
-          <BarLabel
+          <RowLabel
             name={ASSIST_COPY.roughB1}
             scopeText={b1Scope}
-            inCautionMode={inCautionMode}
           />
         }
         row={rough.b1}
       />
       <MiniBar
         label={
-          <BarLabel
+          <RowLabel
             name={ASSIST_COPY.roughManshu}
             scopeText={classScope}
-            inCautionMode={inCautionMode}
           />
         }
         row={rough.manshu}
       />
       <span className="ta-rough-foot">
-        <LineupBlock lineup={lineup} inCautionMode={inCautionMode} />
-        <FootNote scope={scope} round={round} inCautionMode={inCautionMode} />
+        <LineupBlock lineup={lineup} />
+        <span className="ta-note ta-num">{ASSIST_COPY.roughOpen}</span>
       </span>
     </button>
   );

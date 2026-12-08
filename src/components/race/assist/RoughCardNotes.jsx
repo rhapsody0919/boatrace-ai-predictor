@@ -14,7 +14,7 @@ function EmptyNote({ status }) {
   );
 }
 
-/** イン崩れ注意度の裏返し（inCautionMode のとき）の2行 */
+/** イン崩れ注意度の裏返しの2行 */
 function CautionNotes({ ic, termSlot }) {
   return (
     <>
@@ -43,7 +43,6 @@ export default function RoughCardNotes({
   classes,
   counts,
   status,
-  inCautionMode,
   ic,
   termSlot = null,
 }) {
@@ -54,7 +53,7 @@ export default function RoughCardNotes({
           {ASSIST_COPY.roughRoundFallback(ROUND_LABEL[scope.round])}
         </p>
       )}
-      {inCautionMode && <CautionNotes ic={ic} termSlot={termSlot} />}
+      <CautionNotes ic={ic} termSlot={termSlot} />
       {rough && counts && (
         <p className="ta-note">
           {ASSIST_COPY.classNote(1, classes[0], counts)}
