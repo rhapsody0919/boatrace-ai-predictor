@@ -57,20 +57,12 @@ export default function RoughCardButton({
       onClick={onOpen}
     >
       <MiniBar
-        label={
-          <RowLabel
-            name={ASSIST_COPY.roughB1}
-            scopeText={b1Scope}
-          />
-        }
+        label={<RowLabel name={ASSIST_COPY.roughB1} scopeText={b1Scope} />}
         row={rough.b1}
       />
       <MiniBar
         label={
-          <RowLabel
-            name={ASSIST_COPY.roughManshu}
-            scopeText={classScope}
-          />
+          <RowLabel name={ASSIST_COPY.roughManshu} scopeText={classScope} />
         }
         row={rough.manshu}
       />
