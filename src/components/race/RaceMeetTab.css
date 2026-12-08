@@ -808,3 +808,12 @@
   color: var(--text-secondary);
   line-height: 1.6;
 }
+
+/* スマホ（768px 以下）の今節タブは、10.4px（--font-size-2xs）の字を 12px（--font-size-xs）へ上げる。
+   成績表・得点率早見の数字・選手名・注がほぼ全部 10.4px だった（実測 2026-12-08）。
+   得点率早見の表が横にスクロールする（5着・6着の列が右に隠れる）のは承知の上（オーナー承認 2026-12-08） */
+@media (max-width: 768px) {
+  .race-detail-page-v2 .race-meet-tab {
+    --font-size-2xs: var(--font-size-xs);
+  }
+}

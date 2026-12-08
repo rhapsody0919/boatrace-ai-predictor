@@ -118,11 +118,16 @@ test.describe("レースページ再設計（BOA-168）", () => {
 
     // 375pxの早見で、除外の文言1件のために必要得点の列が広がり、着順の列が
     // 画面外へ押し出されない（ファン評価2周目: 表幅398px／枠293px）
+    // H5（オーナー承認 2026-12-08）: 375px の今節の字を 12px に上げ、早見が横に送る表になるのは承知の上。
+    // 旧は「表の幅 360px 以下」。新は、除外の文言が 4.5 字の幅で2行に折れて列を広げないことを、字の大きさに依らずに見る
     await page.setViewportSize({ width: 375, height: 812 });
-    const widths = await page
-      .locator(".rmt-forecast-scroll")
-      .evaluate((el) => [el.scrollWidth, el.clientWidth]);
-    expect(widths[0]).toBeLessThanOrEqual(360);
+    const excluded = await forecast
+      .locator(".rmt-excluded")
+      .evaluate((el) => [
+        el.getBoundingClientRect().width,
+        parseFloat(getComputedStyle(el).fontSize),
+      ]);
+    expect(excluded[0]).toBeLessThanOrEqual(excluded[1] * 4.5 + 1);
   });
 
   test("予選が終わった後は、予選終了までのFだけで賞典除外を判定し、最終日のレースごとに順位が動かない（BOA-587）", async ({
