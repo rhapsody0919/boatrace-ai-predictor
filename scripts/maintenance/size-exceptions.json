@@ -6,7 +6,7 @@
     "scripts/lib/scrapeJobs/registry.js": 436,
     "scripts/maintenance/verify-pure-imports.js": 718,
     "src/config/venueRules.js": 456,
-    "src/data/thinkingAssistCopy.js": 818,
+    "src/data/thinkingAssistCopy.js": 820,
     "src/data/venueGuidesEn.js": 1970,
     "src/data/venueGuidesKo.js": 1949,
     "src/data/venueGuidesZhTw.js": 1889,
