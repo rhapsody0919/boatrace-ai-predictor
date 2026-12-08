@@ -10,14 +10,14 @@
     "tableReaders": 1038,
     "tableWriters": 210,
     "rpcCallers": 63,
-    "nameMentions": 310,
+    "nameMentions": 311,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 26,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 68
+    "uncoveredFiles": 69
   },
   "tables": {
     "accuracy_cache": {
@@ -18591,6 +18591,7 @@
         "scripts/analysis/st-consideration-effect/analyze_st.py:33",
         "scripts/analysis/st-consideration-effect/extra_given_avgst.py:18",
         "scripts/analysis/st-consideration-effect/prep_st.py:63",
+        "scripts/analysis/stage1-condition-search/alert_band_daily.py:31",
         "scripts/analysis/stage1-condition-search/hitrate.py:95",
         "scripts/analysis/stage1-condition-search/register.py:39",
         "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:25",
@@ -31512,6 +31513,7 @@
     "scripts/analysis/st-consideration-effect/analyze_st.py",
     "scripts/analysis/st-consideration-effect/extra_given_avgst.py",
     "scripts/analysis/st-consideration-effect/prep_st.py",
+    "scripts/analysis/stage1-condition-search/alert_band_daily.py",
     "scripts/analysis/stage1-condition-search/hitrate.py",
     "scripts/analysis/stage1-condition-search/register.py",
     "scripts/analysis/x-axes-sashi-makuri/extract-runs.py",
