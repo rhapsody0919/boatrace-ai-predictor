@@ -146,3 +146,85 @@ def test_today_payload_loc_win_zero_is_missing():
     assert loc["values"] == [6.5, None, 5.0, None, 4.0, 3.0]
     assert loc["positions"] == [[1], [], [2], [], [3], [4, 6]]
     assert p["items"]["nat_win"]["positions"][5] == [6]  # 他の項目は変えない
+
+
+def _storage_with(monkeypatch, outcomes):
+    """_storage の HTTP を outcomes の順に返す（int は HTTPError の状態、"ok" は 200、Exception はそのまま投げる）"""
+    import io
+    import urllib.error
+
+    import db
+
+    monkeypatch.setattr(db, "_env", lambda: ("https://example.test", "k"))
+    calls, waits = [], []
+
+    class Res:
+        status = 200
+
+        def read(self):
+            return b"ok"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_open(req, timeout):
+        o = outcomes[len(calls)]
+        calls.append(req.full_url)
+        if o == "ok":
+            return Res()
+        if isinstance(o, Exception):
+            raise o
+        code, body = o if isinstance(o, tuple) else (o, b"err")
+        raise urllib.error.HTTPError(req.full_url, code, "x", {}, io.BytesIO(body))
+
+    monkeypatch.setattr(M, "_urlopen", fake_open)
+    return calls, waits
+
+
+def test_storage_retries_transient_5xx_then_succeeds(monkeypatch):
+    calls, waits = _storage_with(monkeypatch, [520, 503, "ok"])
+    assert M._storage("POST", "object/b/p.gz", b"x", sleep=waits.append) == (200, b"ok")
+    assert len(calls) == 3 and waits == list(M.STORAGE_RETRY_WAITS[:2])
+
+
+def test_storage_retries_connection_errors(monkeypatch):
+    import urllib.error
+
+    calls, waits = _storage_with(monkeypatch, [urllib.error.URLError("reset"), TimeoutError("t"), "ok"])
+    assert M._storage("POST", "object/b/p.gz", b"x", sleep=waits.append)[0] == 200
+    assert len(calls) == 3
+
+
+def test_storage_gives_up_after_all_retries(monkeypatch):
+    import db
+
+    n = len(M.STORAGE_RETRY_WAITS) + 1
+    calls, waits = _storage_with(monkeypatch, [520] * n)
+    with pytest.raises(db.PostgrestError, match="HTTP 520"):
+        M._storage("POST", "object/b/p.gz", b"x", sleep=waits.append)
+    assert len(calls) == n
+
+
+def test_storage_does_not_retry_client_errors(monkeypatch):
+    import db
+
+    calls, waits = _storage_with(monkeypatch, [(409, b'{"error":"Duplicate"}')])
+    with pytest.raises(db.PostgrestError, match="HTTP 409"):
+        M._storage("POST", "object/b/p.gz", b"x", sleep=waits.append)
+    assert len(calls) == 1 and waits == []
+
+
+def test_storage_duplicate_after_transient_counts_as_placed(monkeypatch):
+    """1回目が 520 でも実は置けていた: 取り直しの「既にある」は成功（同じ run の同じファイル）"""
+    calls, waits = _storage_with(monkeypatch, [520, (409, b'{"error":"Duplicate","message":"The resource already exists"}')])
+    assert M._storage("POST", "object/b/p.gz", b"x", sleep=waits.append) == (200, b"")
+    assert len(calls) == 2
+
+
+def test_storage_get_404_is_returned_not_retried(monkeypatch):
+    calls, waits = _storage_with(monkeypatch, [(404, b"nf")])
+    assert M._storage("GET", "bucket/b", sleep=waits.append) == (404, b"nf")
+    assert len(calls) == 1
