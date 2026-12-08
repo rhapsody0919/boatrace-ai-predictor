@@ -79,23 +79,24 @@
 /* 進入コースは艇の色で塗らない（1コース＝1号艇とは限らない。決まり7）。
    系列は茶の濃淡と灰（design-system「表とグラフ」4、決まり手の帯 .adb-seg と同じ作り）。1コースが一番濃く、6コースは灰 */
 .ecd-c1 {
-  --ecd-c: color-mix(in srgb, var(--ryujin-gold-500) 30%, var(--text-primary));
+  --ecd-c: color-mix(in srgb, var(--ryujin-gold-500) 20%, var(--text-primary));
   --ecd-t: var(--surface-card);
 }
 .ecd-c2 {
   --ecd-c: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary));
   --ecd-t: var(--surface-card);
 }
+/* 3コースの字は金の地の上。本文色だとダークで白になり 2.3:1 に落ちるので濃い字に固定 */
 .ecd-c3 {
   --ecd-c: var(--ryujin-gold-500);
-  --ecd-t: var(--text-primary);
+  --ecd-t: var(--color-gray-900);
 }
 .ecd-c4 {
-  --ecd-c: color-mix(in srgb, var(--ryujin-gold-500) 65%, var(--surface-card));
+  --ecd-c: color-mix(in srgb, var(--ryujin-gold-500) 70%, var(--surface-card));
   --ecd-t: var(--text-primary);
 }
 .ecd-c5 {
-  --ecd-c: color-mix(in srgb, var(--ryujin-gold-500) 40%, var(--surface-card));
+  --ecd-c: color-mix(in srgb, var(--ryujin-gold-500) 30%, var(--surface-card));
   --ecd-t: var(--text-primary);
 }
 .ecd-c6 {

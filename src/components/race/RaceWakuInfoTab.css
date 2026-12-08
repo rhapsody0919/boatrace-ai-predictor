@@ -346,9 +346,8 @@
   font-size: var(--font-size-xs);
   border-radius: var(--radius-sm);
   min-width: 42px;
-  /* 進入コースは艇の色でなく色の無い枠の数字（決まり7） */
-  border: var(--border-width-1) solid var(--border-hairline);
-  background: var(--surface-card);
+  /* 進入コースは艇の色でなく色の無い数字（決まり7）。値のセルの箱と見分けるよう、見出しは地の上の数字にする */
+  background: transparent;
   color: var(--text-primary);
 }
 
