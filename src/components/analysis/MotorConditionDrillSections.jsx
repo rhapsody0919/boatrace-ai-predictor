@@ -1,7 +1,6 @@
 /** MotorConditionChart のドリルダウンの節（優勝・推移・使用履歴・部品交換）（MotorConditionChart.jsx から本文を字のまま移した） */
 import { useTranslation } from "react-i18next";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
-import TrendLineChart from "./TrendLineChart";
 import MotorRateTrendChart from "./MotorRateTrendChart";
 import { exhibitionMeetPoints } from "../../pure/exhibitionMeetPoints.js";
 import { exhibitionTimeAxis } from "../../utils/chartDomain";
@@ -157,7 +156,8 @@ export function ExhibitionTrendSection({ exhibitionChartData, emptyKey }) {
 }
 
 // 集計期間は見出しの短い札（入れ替え後）、日付の範囲と読み方は「?」（plan.md §14 の案B、オーナー 2026-11-30）
-export function UsageHistorySection({ usageHistory, usageHistoryChartData, emptyKey, generationStart = null }) {
+// 節ごとの2連率・3連率の折れ線は描かない（上の率の推移の図と2回になる。節ごとの値は下の一覧。R-140 の並存、オーナー 2026-12-08）
+export function UsageHistorySection({ usageHistory, emptyKey, generationStart = null }) {
   const { t } = useTranslation();
   // 節が無いとき（過去のレースでその時点より後の入れ替え日しか引けない等）は、期間の行を出さない
   const period = generationStart && usageHistory?.length > 0
@@ -171,39 +171,6 @@ export function UsageHistorySection({ usageHistory, usageHistoryChartData, empty
         </h3>
         <TermHintButton termKey="motorUsageHistory" period={period} />
       </div>
-      {usageHistoryChartData.length > 1 && (
-        <TrendLineChart
-          data={usageHistoryChartData}
-          yAxisLabel={t("analysis.motor.yAxis")}
-          tooltipFormatter={(value) => `${value.toFixed(1)}%`}
-          // 横軸は節の初日（M/D）。最初の節（期間の始まり）の日付を間引かず、縦軸の「0」と接しないよう左を空ける。
-          // 吹き出しには選手名も出す（オーナー 2026-11-30。選手名の斜めの横軸が凡例と重なった）
-          xInterval="preserveStartEnd"
-          xPaddingLeft={20}
-          tooltipLabelFormatter={(date, payload) => {
-            const meet = payload?.[0]?.payload;
-            if (!meet?.player) return date;
-            const span = meet.lastDate && meet.lastDate !== date ? `${date}〜${meet.lastDate}` : date;
-            return `${span} ${meet.player}${meet.grade ? `（${meet.grade}）` : ""}`;
-          }}
-          series={[
-            {
-              dataKey: "rate2",
-              name: t("analysis.motor.legend2"),
-              stroke: "var(--brand-accent-primary)",
-              // 点は選手（節）ごとの別々の値。曲線でつなぐと間に値があるように
-              // 見えるので直線にする（BOA-557）
-              type: "linear",
-            },
-            {
-              dataKey: "rate3",
-              name: t("analysis.motor.legend3"),
-              stroke: "var(--brand-accent-secondary)",
-              type: "linear",
-            },
-          ]}
-        />
-      )}
       {usageHistory.length > 0 ? (
         <ul className="history-list">
           {usageHistory.map((meet, i) => (

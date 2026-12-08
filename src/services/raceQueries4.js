@@ -190,5 +190,9 @@ export function getRaceOriginalExhibition(raceId) {
 
       // 整形は src/utils/originalExhibition.js（2026-10-25、全貌動画の材料と共有するため手を加えずに移した）
       return shapeOriginalExhibition(headerRes.data, valueRes.data ?? []);
-    });
+    },
+    undefined,
+    // 公開の前（state が published でない）の結果は保存しない（展示が入った後に開き直すと出るように）
+    (data) => data?.state === "published" && !data.fetchFailed,
+  );
   }
