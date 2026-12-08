@@ -2,7 +2,7 @@
  * 直前情報（beforeinfo）の過去分の取り込み（段3）のジョブ。api/cron/beforeinfo-backfill.js が共通ラッパの run で呼ぶ。
  * 設計: docs/design/past-data-backfill/beforeinfo-backfill.md。判断は plan.js と段1の oritenBackfillPlan.js（policy を渡す）、DB は io.js。
  *
- * live: kb の期間（2019-04-01〜2025-12-02）を古い日から、1レース1ページを3秒おきに取り、kb_archive_extra（source=beforeinfo）へ書き、
+ * live: kb の期間（2019-04-01〜2025-12-02）を新しい日から（案B）、1レース1ページを2秒おきに取り、kb_archive_extra（source=beforeinfo）へ書き、
  *   台帳 backfill_progress を進める。db-draft §3.2 の列が無ければ取らない。
  * shadow: V0（設計 §6）。どのデータの表にも書かない。
  * 止め方（自分で off にするときも outcome ok で返し cursor を残す。共通ラッパは error のとき cursor を保存しない）:
@@ -19,9 +19,10 @@ import * as defaultIo from "./io.js";
 export const BEFOREINFO_BACKFILL_JOB = "beforeinfo_backfill";
 const P = plan.BEFOREINFO_BACKFILL_POLICY;
 const V = plan.V0_POLICY;
-const addDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+const prevDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
 
-export const initialCursor = () => ({ date: P.firstDate, targets: 0, ok: 0, emptyDays: 0, stoppedNight: null });
+// order: 取る向き。案B で古い順→新しい順に変えた。向きの印の無い cursor（旧コードが保存した物）は取らない（審査 2026-12-08 の P2-1）
+export const initialCursor = () => ({ date: P.lastDate, order: "desc", targets: 0, ok: 0, emptyDays: 0, stoppedNight: null });
 
 /** 1件取る（throw しない）。ブレーカーは breakerKey（403 ならパスのキー）、通信の失敗は timedOut */
 async function fetchOne(env, raceId) {
@@ -91,6 +92,10 @@ async function openRamp(env) {
 async function preflight(env) {
   const { ctx, cursor, win } = env;
   if (!win.inWindow) return result(env, null, { skipped: "outside_window" });
+  if (env.savedOrder !== undefined && env.savedOrder !== "desc") {
+    const text = "直前情報の過去分: 取る向きの印の無い cursor が残っています（旧コードの保存。新しい日から取るので、cursor を消してから再開）";
+    return { ...result(env, null, { skipped: "cursor_order_mismatch" }), report: { skipped: "cursor_order_mismatch", alerts: [{ key: "cursor_order", text, until: new Date(ctx.now().getTime() + 86400000).toISOString() }] } };
+  }
   if (cursor.stoppedNight === win.nightId) return result(env, null, { skipped: "stopped_tonight" });
   if (ctx.mode !== "live") return cursor.v0?.phase === "done" ? result(env, null, { skipped: "v0_done" }) : null;
   if (!(await env.io.hasBeforeinfoColumns(ctx.client))) return result(env, null, { skipped: "columns_missing" });
@@ -98,7 +103,7 @@ async function preflight(env) {
   return env.budget === 0 ? result(env, null, { skipped: "nightly_cap" }) : null;
 }
 
-/** 次の1件。retry を先に、尽きたら cursor の日から。{item}・{done}・{off} */
+/** 次の1件。retry を先に、尽きたら cursor の日から（日は新しい方から古い方へ進む）。{item}・{done}・{off} */
 async function nextItem(env, run) {
   const c = env.cursor;
   for (;;) {
@@ -106,10 +111,10 @@ async function nextItem(env, run) {
     if (!run.inRetries) {
       const day = base.closeDay(c.emptyDays, c, P);
       if (day.stop) return { off: `${c.date} までの${day.emptyDays}日、スタート展示のあるページが1件もありませんでした` };
-      Object.assign(c, { emptyDays: day.emptyDays, date: addDay(c.date), targets: 0, ok: 0 });
+      Object.assign(c, { emptyDays: day.emptyDays, date: prevDay(c.date), targets: 0, ok: 0 });
     }
     run.inRetries = false;
-    if (c.date > P.lastDate) return { done: true };
+    if (c.date < P.firstDate) return { done: true };
     const { targets, raceCount } = await env.io.listTargets(env.ctx.client, c.date);
     if (raceCount === 0) run.warnings.push(`${c.date} は race_facts に結果のあるレースが0件`);
     run.queue = targets;
@@ -201,6 +206,7 @@ export async function runBeforeinfoBackfill(ctx, deps = {}) {
     ctx,
     io: deps.io ?? defaultIo,
     cursor: { ...initialCursor(), ...(ctx.state?.cursor ?? {}) },
+    savedOrder: ctx.state?.cursor ? (ctx.state.cursor.order ?? null) : undefined,
     win: base.nightWindow(ctx.now(), plan.windowPolicyFor(ctx.now())),
     late: () => ctx.shouldStop() || base.pastRunDeadline(startedMs, ctx.now().getTime(), P),
   };

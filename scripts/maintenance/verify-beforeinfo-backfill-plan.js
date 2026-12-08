@@ -77,6 +77,9 @@ test("kb の行は exhibition_data の extended と同じ意味", () => {
   const { race, boats } = plan.buildKbExtraRows(PARTS_F, { raceId: "2025-06-14-12-01", fetchedAt: NOW });
   assert.equal(race.boat_number, 0);
   assert.equal(race.content_hash, plan.computeBeforeinfoHash(PARTS_F));
+  assert.equal(race.parser_version, "beforeinfo/v1", "解析の版を変えたら過去分の取り直しを判断する");
+  assert.deepEqual(plan.V0_COLUMNS.map((s) => s.col), ["exhibition_time", "start_timing", "exhibition_course", "tilt", "today_weight", "adjustment_weight", "start_flag", "propeller_change", "parts_changed", "is_absent"]);
+  assert.equal(plan.V0_POLICY.maxMismatches, 20);
   assert.equal(boats.length, 6);
   const b5 = boats.find((b) => b.boat_number === 5);
   assert.deepEqual([b5.exhibition_start_flag, b5.exhibition_start_timing, b5.exhibition_course, b5.parts_changed], ["F", 0.03, 5, ["電気", "キャブ"]]);
@@ -135,8 +138,10 @@ test("窓・段の間隔・V0 で落ちた列は明示の NULL", () => {
   assert.equal(plan.isProfileMorning(new Date("2026-11-08T19:00:00Z")), true, "JST 11/9");
   assert.equal(plan.isProfileMorning(new Date("2026-12-08T19:00:00Z")), false);
   assert.equal(plan.windowPolicyFor(new Date("2026-12-01T19:00:00Z")).windowEndMin, 180);
-  assert.equal(plan.windowPolicyFor(new Date("2026-12-08T19:00:00Z")).windowEndMin, 4 * 60 + 45);
-  assert.deepEqual([plan.intervalOf(null), plan.intervalOf({ stage: 1 }), plan.intervalOf({ stage: 2 }), plan.intervalOf({ stage: 4 })], [6000, 6000, 3000, 3000]);
+  assert.equal(plan.windowPolicyFor(new Date("2026-12-08T19:00:00Z")).windowEndMin, 4 * 60 + 50);
+  assert.deepEqual([plan.intervalOf(null), plan.intervalOf({ stage: 1 }), plan.intervalOf({ stage: 2 }), plan.intervalOf({ stage: 4 })], [2000, 2000, 2000, 2000]);
+  const steps = { ...plan.BEFOREINFO_BACKFILL_POLICY, intervalsMs: [6000, 4000, 3000] };
+  assert.deepEqual([plan.intervalOf(null, steps), plan.intervalOf({ stage: 1 }, steps), plan.intervalOf({ stage: 2 }, steps), plan.intervalOf({ stage: 9 }, steps)], [6000, 4000, 3000, 6000], "段で間隔を引き、表の外は段0");
   const policy = { ...plan.BEFOREINFO_BACKFILL_POLICY, nullColumns: ["tilt"] };
   const boats = plan.buildKbExtraRows(PARTS_F, { raceId: "2025-06-14-12-01", fetchedAt: NOW }, policy).boats;
   assert.ok(boats.every((b) => "tilt" in b && b.tilt === null), "列を省かず NULL で書く");
