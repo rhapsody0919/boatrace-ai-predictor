@@ -176,8 +176,11 @@ async function section7_2(ctx) {
   });
   check(
     // 使用履歴の節ごとの折れ線はやめた（H5、オーナー 2026-12-08）。前は「横軸は節の初日で選手名を出さず、斜めにせず、直線」を見ていた
-    "使用履歴は8節でも折れ線を描かず、8節の2連率を一覧に全部出す（描いた8節の一覧）",
-    usageChartOf(many, H) === undefined && many.usageRates.length === 8,
+    "使用履歴は8節でも折れ線を描かず、8節の2連率を一覧に全部・その節の値で出す（描いた8節の一覧）",
+    usageChartOf(many, H) === undefined &&
+      many.usageRates.join("|") ===
+        names.map((_, i) => `${H("legend2")} ${(30 + (i % 3) * 20).toFixed(1)}%`).join("|") &&
+      !many.sections[H("usageHistoryHeadingSinceChange")]?.includes(H("yAxis")),
   );
   const { single } = await ctx.racerCard();
   check(
