@@ -108,6 +108,33 @@ function PcNums({ player, t }) {
   );
 }
 
+// 見出しの「新人の札 ?」（新人が1人以上いるときだけ）
+function RookieHelp({ t }) {
+  return (
+    <>
+      <span className="race-entrants__help-label" data-testid="race-entrants-rookie-help-label">
+        {t("raceSummary.rookieHelpLabel")}
+      </span>
+      <TermHintButton termKey="rookie" />
+    </>
+  );
+}
+
+// 札「新人」と事実「デビューから87走」（前日まで0走は「初出走」）。札と事実は一組で折る
+// （事実だけが次の行へ落ちないように。visual-designer の審査）
+function RookieTag({ number, badge, t }) {
+  return (
+    <span className="race-entrants__rookie-tag" data-testid={`race-entrants-rookie-${number}`}>
+      <span className="race-entrants__rookie" aria-label={t("rookieBadge.badgeAria")}>
+        {t("rookieBadge.badge")}
+      </span>
+      <span className="race-entrants__rookie-facts">
+        {badge.starts === 0 ? t("rookieBadge.firstRun") : t("rookieBadge.facts", { starts: badge.starts })}
+      </span>
+    </span>
+  );
+}
+
 /**
  * variant（PC の配置、pc-zero 2026-12-05 オーナー承認の骨組みと見本）:
  * - "rail": 1440px 以上の左の面。各艇の2行目に全国勝率・モーター2連率。画面に留まるご意見のボタンが本文の右端の
@@ -149,14 +176,7 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
             />
           </>
         )}
-        {hasRookie && (
-          <>
-            <span className="race-entrants__help-label" data-testid="race-entrants-rookie-help-label">
-              {t("raceSummary.rookieHelpLabel")}
-            </span>
-            <TermHintButton termKey="rookie" />
-          </>
-        )}
+        {hasRookie && <RookieHelp t={t} />}
       </div>
     <ul
       className="race-entrants"
@@ -194,19 +214,7 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
               </span>
             </>
           )}
-          {rookieOf(p) && (
-            // 札と事実は一組で折る（事実だけが次の行へ落ちないように。visual-designer の審査）
-            <span className="race-entrants__rookie-tag" data-testid={`race-entrants-rookie-${p.number}`}>
-              <span className="race-entrants__rookie" aria-label={t("rookieBadge.badgeAria")}>
-                {t("rookieBadge.badge")}
-              </span>
-              <span className="race-entrants__rookie-facts">
-                {rookieOf(p).starts === 0
-                  ? t("rookieBadge.firstRun")
-                  : t("rookieBadge.facts", { starts: rookieOf(p).starts })}
-              </span>
-            </span>
-          )}
+          {rookieOf(p) && <RookieTag number={p.number} badge={rookieOf(p)} t={t} />}
         </li>
       ))}
     </ul>
