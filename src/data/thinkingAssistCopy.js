@@ -63,7 +63,6 @@ export const ASSIST_COPY = Object.freeze({
   // 優勝戦・準優勝戦に絞った値のときは、数えた範囲が分かるようラウンドを添える（D-37）
   roughCount: (n, round) =>
     `${round ? `${round} ` : ""}${n.toLocaleString("ja-JP")}件 ›`,
-  verdict: { high: "↑ 高め", low: "↓ 低め", unclear: "差ははっきりしない" },
   // BOA-822（FR-4）: 1着と万舟で数えた範囲が違うので、行ごとに範囲の名前と件数を書く
   roughScopeInCaution: (n, round) =>
     `勝率差が同じくらい${round ? `の${round}` : ""} ${n.toLocaleString("ja-JP")}件`,
@@ -613,25 +612,25 @@ export const ASSIST_COPY = Object.freeze({
     [cls, age != null && `${age}歳`, weight != null && `${weight}kg`]
       .filter(Boolean)
       .join("・"),
-  // 成績から付けた札（D-41。「数えた値の札」から言い換え）
+  // 成績から付けた札（D-41。札は「項目名 6艇中N位」、押すと値と次の艇の値。オーナー 12/8）
   featTitle: "成績から付けた札",
   feat: Object.freeze({
-    stFast: "スタートが早い",
-    seriesGood: "今節好調",
+    stFast: (r) => ASSIST_COPY.factMark("平均ST（直近30走）", r),
+    seriesGood: (r) => ASSIST_COPY.factMark("今節の平均着順点", r),
     recentWin: (r) => ASSIST_COPY.factMark("直近30走の1着率", r),
-    natTop: "実力上位",
-    locTop: (venue) => `${venue}が得意`,
+    natTop: (r) => ASSIST_COPY.factMark("全国勝率", r),
+    locTop: (r) => ASSIST_COPY.factMark("当地勝率", r),
     locNone: "当地の記録なし",
-    tech: (t) => `${t}で勝つことが多い`,
+    tech: (t, wins, k) => `勝ち決まり手 ${t}（1着${wins}回中${k}回）`,
   }),
   featWhy: Object.freeze({
-    stFast: "平均ST（直近30走）が6艇で一番早い",
-    seriesGood: "今節の平均着順点（前日まで）が6艇で一番高い",
-    recentWin: "直近30走の1着率が6艇で一番高い",
-    natTop: "全国勝率が6艇で一番高い",
-    locTop: "当地勝率が6艇で一番高い",
+    stFast: (v, n) => `平均ST（直近30走） ${v}（次に早い艇 ${n}）`,
+    seriesGood: (v, n) => `今節の平均着順点（前日まで） ${v}点（次の艇 ${n}点）`,
+    recentWin: (v, n) => `直近30走の1着率 ${v}（次の艇 ${n}）`,
+    natTop: (v, n) => `全国勝率 ${v}（次の艇 ${n}）`,
+    locTop: (v, n) => `当地勝率 ${v}（次の艇 ${n}）`,
     locNone: "当地勝率の記録が無い",
-    tech: (wins, t, k) => `直近90日の1着${wins}回のうち${t}が${k}回`,
+    tech: (wins, t, k) => `直近90日の1着${wins}回のうち${t}が${k}回（6艇の比べではない）`,
   }),
   kvSt: "平均ST",
   kvPretest: "前検タイム",
@@ -828,7 +827,7 @@ export const ASSIST_COPY = Object.freeze({
     { step: "⑥買い目", q: "買い目を組んで、オッズに見合うか確かめよう" },
   ]),
   guideRoughSubNone: "1号艇の1着と万舟を、全国の全レースと比べる",
-  guideAxisSub: "大きい数字が1号艇の1着率。▲は今日6艇で一番上か一番下",
+  guideAxisSub: "大きい数字が1号艇の1着率。札は今日の6艇での順位",
   guideFlowSub: (form, p, att) =>
     att
       ? `${form}の手がかりあり（本番${p}%）。なれば${att}号艇が攻める`

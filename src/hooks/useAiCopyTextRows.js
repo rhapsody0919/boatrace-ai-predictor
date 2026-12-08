@@ -5,6 +5,7 @@
  * 引数 ui で受け取る（useAiCopyText.js が src/pure/raceIndicatorText.js から渡す。RA41d で画面の部品から pure へ移した）。
  */
 import { formatExhibitionSt } from "../utils/formatters";
+import { formatSigned } from "../pure/dataFormat.js";
 import {
   formatIndicatorParts,
   getIndicator,
@@ -123,11 +124,8 @@ export function buildFormRow(t, players, formByBoat) {
     values: players.map((p) => {
       const row = formByBoat.get(p.number);
       if (!row || row.delta === null || row.delta === undefined) return DASH;
-      // 出走表と同じ字（符号つきの差。丸めて 0 なら ±、plan.md §14・G1 束1）
-      const def = getIndicator("racer.form.winRateDelta90d");
-      const shown = formatIndicatorParts(def, Math.abs(row.delta)).text;
-      const sign = Number(shown) === 0 ? "±" : row.delta > 0 ? "+" : "-";
-      return `${sign}${shown}`;
+      // 出走表と同じ字（符号は + / −（U+2212）/ ±、M 規則1・plan.md §14・G1 束1）
+      return formatSigned(row.delta, 2);
     }),
   };
 }

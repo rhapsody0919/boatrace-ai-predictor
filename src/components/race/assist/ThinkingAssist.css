@@ -2534,3 +2534,24 @@
     font-size: var(--font-size-sm);
   }
 }
+
+/* PC（1200px 以上）の字の段（注 13px・本文 15px、design-tokens.css の --font-size-pc-*）。
+   レース詳細のタブの中（RaceDetailPage.css）と同じ上書き。思考アシストは別のルート（.ta-page）なので届いていなかった。
+   盤が左に寄る並びは変えない（オーナー承認 2026-12-08） */
+@media (min-width: 1200px) {
+  .ta-page {
+    --font-size-2xs: var(--font-size-pc-note);
+    --font-size-xs: var(--font-size-pc-note);
+    --font-size-base: var(--font-size-pc-body);
+  }
+
+  /* 堅い？荒れる？の棒の点線の下の名前（「全国」）は BaselineBar.css が 10px を直に持つので、ここだけ 13px へ。
+     名前は棒の下 12px に置くので、行の下の空きも字の大きさの差（3px）だけ足す */
+  .ta-page .baseline-bar-base-label {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .ta-page .baseline-bar--labeled {
+    padding-bottom: 15px;
+  }
+}

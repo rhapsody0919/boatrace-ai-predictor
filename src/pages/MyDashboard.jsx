@@ -14,6 +14,7 @@ import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey, LAYOUT_LIMIT } from "../pure/indicatorLayout.js";
 import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE } from "../pure/myParts.js";
+import { myPartsCount } from "../pure/myRaceParts.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
 import "./MyDashboard.css";
 
@@ -65,13 +66,6 @@ const detailPath = (item) => {
 };
 
 /** my_parts_count（spec §6）: 既定を描いた時は default、ほかは並びの数の幅 */
-const partsCount = (status, n) => {
-  if (!EDITABLE.has(status) || status === "default") return "default";
-  if (n === 0) return "0";
-  if (n <= 2) return "1-2";
-  return n <= 5 ? "3-5" : "6+";
-};
-
 /** ドラッグ中の見かけの並び（from を over の位置へ。落とすと moveItem が同じ並びにする） */
 const previewOrder = (keys, from, over) => {
   const next = keys.filter((k) => k !== from);
@@ -88,7 +82,7 @@ function useMyOpen(status, count) {
     if (opened.current || status === "unread") return;
     opened.current = true;
     const entry = location.state?.myEntry ?? "direct";
-    trackEvent("my_open", { my_parts_count: partsCount(status, count), my_entry: entry });
+    trackEvent("my_open", { my_parts_count: myPartsCount(status, count), my_entry: entry });
     trackMyEffect("open", { entry });
     if (location.state?.myEntry) {
       navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
