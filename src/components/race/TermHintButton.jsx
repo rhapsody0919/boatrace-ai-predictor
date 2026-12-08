@@ -97,10 +97,13 @@ function useHintOpening(position, setPosition, buttonRef) {
 
 // values: 説明文の差し込み（例: 平均ST（公式）の期間 {{from}}〜{{to}}、BOA-815）
 // period: 吹き出しの頭に「集計期間: …」の1行で出す日付の範囲・除いた物（訳した文字列。省けば出さない）
+// explanation: 説明を画面の側で組んで渡す（訳した文字列か { reading, verified }）。状態で文が変わる注記を「?」へ移すとき用
+//   （今節タブの注記、indicator-parts/plan.md §14）。渡せば termHints.* は引かない
 export default function TermHintButton({
   termKey,
   values = undefined,
   period = undefined,
+  explanation: givenExplanation = undefined,
 }) {
   const { t, i18n } = useTranslation();
   const [position, setPosition] = useState(null);
@@ -123,11 +126,12 @@ export default function TermHintButton({
     meaningKey && i18n.exists(meaningKey)
       ? t(meaningKey, { returnObjects: true })
       : undefined;
-  const hasHint = i18n.exists(hintKey);
+  const hasHint = givenExplanation !== undefined || i18n.exists(hintKey);
   // 見出し・注記の語の「?」は意味の段だけで出す（termHints が無くてよい。hints-rule-proposal.md §4、オーナー 2026-12-03）
   if (!hasHint && !meaning) return null;
   // 段に分けた説明は { reading, verified } の形で置ける（文字列なら今までどおり1つの説明）
-  const explanation = hasHint ? t(hintKey, { ...values, returnObjects: true }) : undefined;
+  const explanation =
+    givenExplanation ?? (hasHint ? t(hintKey, { ...values, returnObjects: true }) : undefined);
 
   return (
     <span
