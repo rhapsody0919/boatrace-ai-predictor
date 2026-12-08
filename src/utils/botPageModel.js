@@ -346,8 +346,9 @@ export function buildVenueModel(
     // 人の画面のパンくず（BreadcrumbList の JSON-LD に使う）
     breadcrumbItems: getTodayVenueBreadcrumbItems(t, venueCode, lang),
     heading: `🏁 ${venueName} ${t("venueRaceList.todayTitle")}`,
-    // 見出しの直下の要約2行（直近1年の1コースの1着率・決まり手）。開催の有無に関係なく出す（人の画面と同じ）
-    summaryLines: summary ? [summary.course, summary.techniques] : [],
+    // 見出しの直下の要約の1行目（直近1年の1コースの1着率）だけ。開催の有無に関係なく出す。
+    // 2行目（決まり手）は人の 1200〜1439px で隠れる（#4367）ので bot に出さない（bot ⊆ 人の画面、オーナー 2026-12-09）
+    summaryLines: summary ? [summary.course] : [],
     meetBannerEligible: Boolean(bannerSeries),
     meetBanner: meet
       ? {

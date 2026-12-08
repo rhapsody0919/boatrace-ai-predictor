@@ -177,9 +177,9 @@ async function scene4() {
       );
       const lines = venueSummaryLines(t, code);
       check(
-        `会場${code}: 要約2行は人の画面と同じ関数の文（開催なしの日も出す）`,
+        `会場${code}: 要約は人の 1200〜1439px で見える1行目だけ（#4367、H5 オーナー承認 12/9。開催なしの日も出す）`,
         model.summaryLines,
-        [lines.course, lines.techniques],
+        [lines.course],
       );
       check(
         `会場${code}: 要約の1行目は会場名と直近1年で始まる`,
