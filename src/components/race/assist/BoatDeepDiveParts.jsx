@@ -2,7 +2,8 @@ import { useState } from "react";
 import { METRICS } from "../../../utils/assistModel";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { TermButton } from "./SheetButtons";
-import { fmtFactPair } from "../../../utils/analogyFormat";
+import { fmtFactValue } from "../../../utils/analogyFormat";
+import { fmtFactPair } from "../../../pure/predictionAssistDeepDive";
 
 /** 用語の「?」つきの見出し（dt） */
 export const Dt = ({ term, children }) => (
@@ -48,7 +49,7 @@ export function Feat({ chip }) {
     chip.id === "tech"
       ? w(chip.wins, chip.technique, chip.count)
       : r
-        ? w(...fmtFactPair(chip.key, r.value, r.next))
+        ? w(...fmtFactPair(fmtFactValue, chip.key, r.value, r.next))
         : w;
   return (
     <span className="ta-feat-item">
