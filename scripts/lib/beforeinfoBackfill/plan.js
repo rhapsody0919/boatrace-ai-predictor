@@ -11,7 +11,7 @@ export const BEFOREINFO_BLOCK_PATH = "/owpc/pc/race/beforeinfo";
 
 /** 値は全て目安（根拠なし）。段1（ORITEN_BACKFILL_POLICY）と同じ名で持ち、段1の関数がそのまま読める */
 export const BEFOREINFO_BACKFILL_POLICY = Object.freeze({
-  // JST 22:00〜04:50（案B、オーナー 2026-12-08「案Bでよい」）。05:00 の races_init・05:20 の motor_pretest の前に終える。22:00 の point_rank・
+  // JST 22:00〜04:50（案B、オーナー 2026-12-08「案Bでよい」）。05:00 の races_init・05:30 の motor_pretest の前に終える。22:00 の point_rank・
   // 22:30 の race_notices は重なるが、本番の1分の最大（22時台22・23時台25、2026-12 の fetch_counts_minute）と過去分の30を足して目安60の内。
   // racer_profiles の朝（毎月2日、5・11月は9日・16日も、03:00〜05:50）は 03:00 で切る（profileMorningEndMin）
   windowStartMin: 22 * 60,

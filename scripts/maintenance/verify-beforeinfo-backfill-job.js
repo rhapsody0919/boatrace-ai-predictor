@@ -1,5 +1,5 @@
 // 直前情報の過去分（段3）のジョブ（scripts/lib/beforeinfoBackfill/job.js）が、窓・上限・止め方を設計 beforeinfo-backfill.md §4・§5 どおりに守ることを守る
-// - 窓の外（racer_profiles の朝の 03:00 以降を含む）・今夜を止めた夜・今夜の上限・db-draft §3.2 の列が無いときは、1件も取らない
+// - 窓の外（racer_profiles の朝の 03:00 以降を含む）・今夜を止めた夜・今夜の上限・db-draft §3.2 の列が無い・取る向きの印の無い cursor のときは、1件も取らない
 // - 200 は kb_archive_extra に書いて台帳 done、艇の無いページは no_file で続ける、日の対象が尽きたら前の日へ進む（新しい日から取る、案B）
 // - 403（パスのブレーカーの BreakerOpenError）はジョブ自身を off にし、outcome ok で cursor を残す（台帳は変えない）
 // - ホストのブレーカー・429 は台帳を変えず今夜を止める。5xx は error、consecutive_failures を足して3回で off
@@ -46,7 +46,7 @@ function harness({ targets = {}, tried = 0, page = () => ({ status: 200, body: F
   return { run: () => runBeforeinfoBackfill(ctx, { io, pacer: { wait: async () => {} } }), calls };
 }
 
-const at = (date, extra = {}) => ({ date, ...extra });
+const at = (date, extra = {}) => ({ date, order: "desc", ...extra });
 const ids = (date, n) => Array.from({ length: n }, (_, i) => `${date}-${String((i % 24) + 1).padStart(2, "0")}-${String(Math.floor(i / 24) + 1).padStart(2, "0")}`);
 
 test("取らない時: 窓の外・racer_profiles の朝・今夜を止めた夜・上限・列が無い", async () => {
@@ -66,12 +66,20 @@ test("取らない時: 窓の外・racer_profiles の朝・今夜を止めた夜
   }
 });
 
-test("窓は JST 22:00〜04:50（22:30・04:45 は取り、04:55 は取らない）", async () => {
-  for (const [iso, want] of [["2026-12-08T13:30:00Z", true], ["2026-12-08T19:45:00Z", true], ["2026-12-08T19:55:00Z", false]]) {
+test("窓は JST 22:00〜04:50（21:55・04:55 は取らず、22:00・22:30・04:45 は取る）", async () => {
+  for (const [iso, want] of [["2026-12-08T12:55:00Z", false], ["2026-12-08T13:00:00Z", true], ["2026-12-08T13:30:00Z", true], ["2026-12-08T19:45:00Z", true], ["2026-12-08T19:55:00Z", false]]) {
     const h = harness({ now: new Date(iso), cursor: at("2025-12-02"), targets: { "2025-12-02": ["2025-12-02-02-01"] } });
     await h.run();
     assert.equal(h.calls.urls.length > 0, want, iso);
   }
+});
+
+test("取る向きの印の無い cursor（旧コードの保存）は取らずに知らせる", async () => {
+  const h = harness({ cursor: { date: "2019-04-01" }, targets: { "2019-04-01": ["2019-04-01-02-01"] } });
+  const res = await h.run();
+  assert.equal(h.calls.urls.length, 0);
+  assert.equal(res.report.skipped, "cursor_order_mismatch");
+  assert.equal(res.report.alerts[0].key, "cursor_order");
 });
 
 test("200 は書いて done、艇の無いページは no_file で続け、尽きたら前の日へ（新しい日から取る）", async () => {

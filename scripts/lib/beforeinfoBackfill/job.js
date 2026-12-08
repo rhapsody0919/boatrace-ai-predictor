@@ -21,7 +21,8 @@ const P = plan.BEFOREINFO_BACKFILL_POLICY;
 const V = plan.V0_POLICY;
 const prevDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
 
-export const initialCursor = () => ({ date: P.lastDate, targets: 0, ok: 0, emptyDays: 0, stoppedNight: null });
+// order: 取る向き。案B で古い順→新しい順に変えた。向きの印の無い cursor（旧コードが保存した物）は取らない（審査 2026-12-08 の P2-1）
+export const initialCursor = () => ({ date: P.lastDate, order: "desc", targets: 0, ok: 0, emptyDays: 0, stoppedNight: null });
 
 /** 1件取る（throw しない）。ブレーカーは breakerKey（403 ならパスのキー）、通信の失敗は timedOut */
 async function fetchOne(env, raceId) {
@@ -91,6 +92,10 @@ async function openRamp(env) {
 async function preflight(env) {
   const { ctx, cursor, win } = env;
   if (!win.inWindow) return result(env, null, { skipped: "outside_window" });
+  if (env.savedOrder !== undefined && env.savedOrder !== "desc") {
+    const text = "直前情報の過去分: 取る向きの印の無い cursor が残っています（旧コードの保存。新しい日から取るので、cursor を消してから再開）";
+    return { ...result(env, null, { skipped: "cursor_order_mismatch" }), report: { skipped: "cursor_order_mismatch", alerts: [{ key: "cursor_order", text, until: new Date(ctx.now().getTime() + 86400000).toISOString() }] } };
+  }
   if (cursor.stoppedNight === win.nightId) return result(env, null, { skipped: "stopped_tonight" });
   if (ctx.mode !== "live") return cursor.v0?.phase === "done" ? result(env, null, { skipped: "v0_done" }) : null;
   if (!(await env.io.hasBeforeinfoColumns(ctx.client))) return result(env, null, { skipped: "columns_missing" });
@@ -201,6 +206,7 @@ export async function runBeforeinfoBackfill(ctx, deps = {}) {
     ctx,
     io: deps.io ?? defaultIo,
     cursor: { ...initialCursor(), ...(ctx.state?.cursor ?? {}) },
+    savedOrder: ctx.state?.cursor ? (ctx.state.cursor.order ?? null) : undefined,
     win: base.nightWindow(ctx.now(), plan.windowPolicyFor(ctx.now())),
     late: () => ctx.shouldStop() || base.pastRunDeadline(startedMs, ctx.now().getTime(), P),
   };
