@@ -5124,7 +5124,9 @@
       "off": "+ Add to My Board",
       "on": "✓ On My Board",
       "added": "Added to My Board",
-      "removed": "Removed from My Board"
+      "removed": "Removed from My Board (star kept)",
+      "addedStar": "Added to My Board. Also starred",
+      "starLimit": "{{max}} starred racers. Unstar one first"
     },
     "pin": {
       "off": "+ Watch",

@@ -43,6 +43,7 @@ export default function MyAddPartButton({ card, params, entry }) {
     if (LOCKED.has(status)) return showToast(t("myBoard.pin.locked"), "error", { duration: TOAST_MS, action: openMy });
     if (on) {
       const result = write();
+      // 外しても☆は残す（spec §4）。残すことを知らせる（ファン評価 T5b P2）
       if (result === "removed") return showToast(t("myBoard.addButton.removed"), "success", { duration: TOAST_MS });
       return fail(result === "storage_full" ? "myBoard.pin.storageFull" : "myBoard.pin.saveFailed");
     }
@@ -50,7 +51,8 @@ export default function MyAddPartButton({ card, params, entry }) {
     let starAdded = false;
     if (!starred) {
       const star = toggleStar();
-      if (star === "limit") return fail("favorites.toast.racerLimit");
+      // ☆の上限の知らせは短くする（押せる1行の無い知らせは折り返さず、375px で切れた。ファン評価 T5b P2）
+      if (star === "limit") return fail("myBoard.addButton.starLimit");
       if (star !== "added") return fail("myBoard.pin.saveFailed");
       starAdded = true;
     }
@@ -58,21 +60,24 @@ export default function MyAddPartButton({ card, params, entry }) {
     if (result === "added") {
       trackEvent("my_part_add", { part_type: card, my_entry: entry });
       trackMyEffect("add");
-      return showToast(t("myBoard.addButton.added"), "success", { duration: TOAST_MS, action: openMy });
+      // ☆も付けたことを知らせる（トップに出走が出るようになる。ファン評価 T5b P2）
+      return showToast(t(starAdded ? "myBoard.addButton.addedStar" : "myBoard.addButton.added"), "success", { duration: TOAST_MS, action: openMy });
     }
     if (starAdded) toggleStar();
     if (result === "locked") return showToast(t("myBoard.pin.locked"), "error", { duration: TOAST_MS, action: openMy });
-    const key = { limit: "myBoard.add.limit", storage_full: "myBoard.pin.storageFull" }[result] ?? "myBoard.pin.saveFailed";
-    fail(key);
+    // 12個は /my で外すので「マイボードを開く」を付ける（ファン評価 T5b P3）
+    if (result === "limit") return showToast(t("myBoard.add.limit"), "error", { duration: TOAST_MS, action: openMy });
+    fail(result === "storage_full" ? "myBoard.pin.storageFull" : "myBoard.pin.saveFailed");
   };
 
+  // div で包む: 選手ページの節は 1200px 以上で子を列いっぱいに伸ばすグリッドなので、ボタンを直に置くと帯になる（ファン評価 T5b P2）
   return (
-    <>
+    <div className="my-add-part">
       <button type="button" className={`race-pin-button my-add-part-button${on ? " race-pin-button--on" : ""}`}
         aria-pressed={on} onClick={toggle} data-testid="my-add-part-button">
         {t(on ? "myBoard.addButton.on" : "myBoard.addButton.off")}
       </button>
       {createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
-    </>
+    </div>
   );
 }
