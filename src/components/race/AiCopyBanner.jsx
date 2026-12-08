@@ -11,13 +11,13 @@ import { trackEvent } from "../../utils/analytics";
 import { aiCopyEventOf } from "../../utils/shareEvents";
 import "./AiCopyBanner.css";
 
-// 2〜5個の選択肢を、押せる高さ（44px）のラジオとして並べる。wide は3列（券種・点数・狙いの短い札）
+// 2〜5個の選択肢を、押せる高さ（44px）のラジオとして並べる。wide は短い札（券種・点数・狙い）を幅に応じて並べる
 function Choices({ label, options, value, onChange, wide = false }) {
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className={`ai-copy-banner__choices${wide ? " ai-copy-banner__choices--3" : ""}`}
+      className={`ai-copy-banner__choices${wide ? " ai-copy-banner__choices--short" : ""}`}
     >
       {options.map((o) => (
         <button
