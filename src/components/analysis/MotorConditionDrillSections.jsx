@@ -134,7 +134,7 @@ export function ExhibitionTrendSection({ exhibitionChartData, emptyKey }) {
           frameDetail={(p, md) =>
             t("analysis.motor.exhibitionFrameDays", {
               // 日付と値の組の中で改行しない（ファン評価 12/7 の2周目）
-              list: p.days.map((d) => `${md(d.date)}\u00a0${d.exhibition_time.toFixed(2)}`).join("・"),
+              list: p.days.map((d) => `${md(d.date)}\u00a0${d.exhibition_time.toFixed(2)}`).join(t("listSeparator")),
             })
           }
           series={[
