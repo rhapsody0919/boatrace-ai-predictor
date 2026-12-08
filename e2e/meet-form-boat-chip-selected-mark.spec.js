@@ -44,3 +44,33 @@ for (const { theme, boat } of cases) {
     }
   });
 }
+
+test("キーボードの焦点が選んだ札に乗っても外側の線は残り、焦点は内側の枠で示す（隣の札の焦点は外側の線を使わない）", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/race/2026-10-14-22-12?tab=beforeInfo&boat=2", { waitUntil: "domcontentloaded" });
+  const card = page.getByTestId("meet-form-trend");
+  await expect(card.locator("svg")).toBeVisible({ timeout: 60000 });
+  const look = (loc) =>
+    loc.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { fv: el.matches(":focus-visible"), outline: cs.outlineStyle, border: cs.borderTopColor };
+    });
+  const selected = card.locator("button[data-boat='2']");
+  const other = card.locator("button[data-boat='3']");
+  const before = await look(selected);
+  // キーボードの操作の後の焦点（:focus-visible が付く）
+  await selected.focus();
+  await page.keyboard.press("Shift");
+  const onSelected = await look(selected);
+  expect(onSelected.fv).toBe(true);
+  expect(onSelected.outline).toBe("solid");
+  expect(onSelected.border).not.toBe(before.border);
+  await page.keyboard.press("Tab");
+  await expect(other).toBeFocused();
+  const onOther = await look(other);
+  expect(onOther.fv).toBe(true);
+  expect(onOther.outline).toBe("none");
+  expect(onOther.border).toBe(onSelected.border);
+  expect((await look(selected)).outline).toBe("solid");
+});

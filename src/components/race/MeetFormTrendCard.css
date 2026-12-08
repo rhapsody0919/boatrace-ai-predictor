@@ -31,7 +31,8 @@
 .mft-boats {
   display: flex;
   gap: 6px;
-  margin-bottom: var(--spacing-1);
+  /* 選んだ札の外側の線（札の縁から4px）が図の上端に接しないよう、上のタブとの間と同じ4px を残す */
+  margin-bottom: var(--spacing-2);
 }
 
 .mft-boat {
@@ -46,10 +47,19 @@
 /* 選んだ艇の印は共通の .ind-selected-chip（src/styles/indicators.css、M 規則3）。金茶の枠とほかの艇を薄くするのはやめた
    （オーナー 2026-12-08。図の線の強弱はそのまま） */
 
-.mft-metric:focus-visible,
-.mft-boat:focus-visible {
+.mft-metric:focus-visible {
   outline: 2px solid var(--brand-accent-primary);
   outline-offset: 2px;
+}
+
+/* 札の焦点は内側の枠で示す。外側の線は選んだ印（.ind-selected-chip）だけが使い、焦点が乗っても消さず、
+   同じ形の輪が2つ並んで色だけで分けることにもしない（ファン評価1周目の P2） */
+.mft-boat:focus-visible {
+  border-color: var(--brand-accent-primary);
+}
+
+.mft-boat:focus-visible:not(.ind-selected-chip) {
+  outline: none;
 }
 
 .mft-chart {
