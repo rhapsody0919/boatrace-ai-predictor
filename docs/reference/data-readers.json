@@ -897,8 +897,8 @@
       },
       "columnsNotInSnapshot": [],
       "mentions": [
-        "scripts/ml/analogy/v16_morning.py:259",
-        "scripts/ml/analogy/v16_morning.py:295"
+        "scripts/ml/analogy/v16_morning.py:288",
+        "scripts/ml/analogy/v16_morning.py:324"
       ],
       "external": [],
       "scrapeJobs": [
@@ -2097,7 +2097,7 @@
         "scripts/maintenance/delete-phantom-races.js:86",
         "scripts/maintenance/fix-opening-day-race-id-date.js:72",
         "scripts/maintenance/fix-tsu-2025-12-02-date.js:45",
-        "scripts/ml/analogy/v16_morning.py:292"
+        "scripts/ml/analogy/v16_morning.py:321"
       ],
       "external": [],
       "scrapeJobs": [
@@ -9315,7 +9315,7 @@
         "scripts/maintenance/delete-phantom-races.js:88",
         "scripts/maintenance/fix-opening-day-race-id-date.js:66",
         "scripts/maintenance/fix-tsu-2025-12-02-date.js:39",
-        "scripts/ml/analogy/v16_morning.py:292"
+        "scripts/ml/analogy/v16_morning.py:321"
       ],
       "external": [],
       "scrapeJobs": [
@@ -18541,8 +18541,8 @@
         "scripts/ml/analogy/tests/test_v16_scenario.py:59",
         "scripts/ml/analogy/tests/test_v16_scenario.py:64",
         "scripts/ml/analogy/v16_history.py:53",
-        "scripts/ml/analogy/v16_morning.py:289",
-        "scripts/ml/analogy/v16_morning.py:373",
+        "scripts/ml/analogy/v16_morning.py:318",
+        "scripts/ml/analogy/v16_morning.py:402",
         "scripts/ml/analogy/v16_pool.py:74",
         "scripts/ml/analogy/v16_scenario.py:69"
       ],
