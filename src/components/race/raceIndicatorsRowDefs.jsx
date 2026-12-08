@@ -2,9 +2,8 @@
  * raceIndicators の行定義（基本の指標）と、行定義の共通の文脈（buildRowContext）。
  * buildRowDefs が各 build*Rows を順に並べる
  */
-import { Link } from "react-router-dom";
 import { localVsNational } from "../../pure/localVsNational.js";
-import { EMPTY } from "../../pure/dataFormat.js";
+import { EMPTY, formatSigned } from "../../pure/dataFormat.js";
 import {
   bestOfIndicator,
   formatIndicatorParts,
@@ -14,7 +13,6 @@ import { allMotorOfficial } from "../../pure/indicatorMotor.js";
 import { isUnusedMotor, motorUsageCount } from "../../utils/motorUsage";
 import {
   byBoat,
-  toNumber,
   translateTechnique,
   wakuRateOf,
 } from "./raceIndicatorsHelpers";
@@ -24,7 +22,6 @@ export function buildRowContext({
   players,
   analysis,
   pending = {},
-  motorDeepLink = null,
   entryWeights = null,
   gradeBadge = null,
 }) {
@@ -75,7 +72,6 @@ export function buildRowContext({
     pending,
     ph,
     localizedTechnique,
-    motorDeepLink,
     entryWeights,
     gradeBadge,
     racerForm,
@@ -132,7 +128,8 @@ function localDiffText(t, p) {
   if (diff === null) return null;
   return (
     <span className="drt-sub drt-local-diff">
-      {t("dataTable.localVsNational", { diff: `${diff > 0 ? "+" : diff === 0 ? "±" : ""}${diff.toFixed(2)}` })}
+      {/* 符号は共通の + / −（U+2212）/ ±（M 規則1、オーナー 2026-12-07） */}
+      {t("dataTable.localVsNational", { diff: formatSigned(diff, 2) })}
     </span>
   );
 }
@@ -239,7 +236,7 @@ function specialMotorNote(t, rates, motorByBoat) {
 }
 
 export function buildMotorRow(c) {
-  const { t, ph, motorByBoat, motorDeepLink } = c;
+  const { t, ph, motorByBoat } = c;
   const { loading, mixed, official = false, ...motor } = motorRowDef(c);
   const cand = {
     motor: [...motor.values].map(([boat, v]) => ({ boat, value: v.value })),
@@ -262,7 +259,6 @@ export function buildMotorRow(c) {
         const values = cand.motor.map((c) => c.value).filter((v) => v !== null);
         const allZero = values.length > 0 && values.every((v) => v === 0);
         if (allZero && motorUsageCount(row) === null) return "—";
-        const powerIndex = toNumber(row?.power_index);
         return (
           <span className="drt-value">
             {/* 単位は別の要素にし、狭い一覧カードでは一回り小さくする（RaceCardDataTable.css、BOA-586） */}
@@ -272,18 +268,6 @@ export function buildMotorRow(c) {
             </span>
             {mixed && motor.values.get(p.number)?.source === "official" && (
               <span className="drt-sub">{t("dataTable.periodOfficial")}</span>
-            )}
-            {motorDeepLink && powerIndex !== null && powerIndex !== 0 && (
-              <Link
-                to={motorDeepLink(row.motor_number)}
-                className={`drt-motor-badge ${
-                  powerIndex > 0 ? "drt-motor-badge-up" : "drt-motor-badge-down"
-                }`}
-              >
-                {powerIndex > 0
-                  ? t("dataTable.motorBadgeUp")
-                  : t("dataTable.motorBadgeDown")}
-              </Link>
             )}
           </span>
         );
@@ -308,19 +292,8 @@ export function buildFormRow(c) {
         if (!row || row.delta === null || row.delta === undefined)
           return ph("racerForm");
         // 90日前との差は符号つきの数字だけ。↑↓と緑・赤は偶然の幅を見ない判定なので出さない（plan.md §14、G1 束1）
-        // 符号は表示の桁に丸めた後の値で決める（-0.00 を出さない）。0 は当地の差（localDiffText）と同じ ±
-        const shown = formatIndicatorParts(
-          getIndicator("racer.form.winRateDelta90d"),
-          Math.abs(row.delta),
-        ).text;
-        const sign =
-          Number(shown) === 0 ? "±" : row.delta > 0 ? "+" : "-";
-        return (
-          <span className="drt-value">
-            {sign}
-            {shown}
-          </span>
-        );
+        // 符号は共通の + / −（U+2212）/ ±（M 規則1、オーナー 2026-12-07）。表示の桁に丸めて 0 なら ±0.00
+        return <span className="drt-value">{formatSigned(row.delta, 2)}</span>;
       },
     },
   ];

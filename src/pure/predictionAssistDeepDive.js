@@ -117,4 +117,27 @@ const techChip = (technique) => {
   return null;
 };
 
+/** 成績の札の次の艇の値: value より悪い艇の一番（同じ値で一番を分け合う艇は数えない）。無ければ null */
+export const nextBelow = (values, hib, value) => {
+  const w = values.filter(
+    (x) => Number.isFinite(x) && (hib ? x < value : x > value),
+  );
+  return w.length ? (hib ? Math.max(...w) : Math.min(...w)) : null;
+};
+
+/**
+ * 札を押した後の値と次の艇の値の表記。今日の値の表記（fmt）で同じに見えるときだけ1桁足す
+ * （順位は丸める前の値で付けるので、0.132 と 0.134 が「0.13（次に早い艇 0.13）」に見えないように）
+ * @param {(key: string, v: number|null) => string} fmt 今日の値の表記（utils/analogyFormat の fmtFactValue）
+ * @returns {[string, string]}
+ */
+export function fmtFactPair(fmt, key, value, next) {
+  const [a, b] = [fmt(key, value), fmt(key, next)];
+  if (a !== b || !Number.isFinite(value) || !Number.isFinite(next))
+    return [a, b];
+  const fine = (v) =>
+    key === "recent_win30" ? `${(v * 100).toFixed(1)}%` : v.toFixed(3);
+  return [fine(value), fine(next)];
+}
+
 export { hasNoLocWin, techChip };

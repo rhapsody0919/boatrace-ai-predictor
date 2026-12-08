@@ -81,7 +81,7 @@ export const MOTOR_INDICATORS = [
     sources: ["race.motor", "players"],
     window: "公式（入れ替えから節の初日まで）",
     format: "rateParts",
-    compare: { direction: "max", digits: 1, minN: null },
+    compare: { direction: "max", digits: 1, minN: null, gold: "rejected" },
     select: selectMotorRates,
     detailTab: "motor",
     adornment: "motorPowerLink",

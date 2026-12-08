@@ -3,6 +3,7 @@ import BoatBadge from "./BoatBadge";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import CompareBar from "../dataDisplay/CompareBar";
 import { courseRowDir } from "../../pure/sixBoatCourseStats.js";
+import { formatSigned } from "../../pure/dataFormat.js";
 
 const rate = (value) => (value == null ? "—" : value.toFixed(1));
 // 10走未満（reliability "none"）は率を出さない（spec §1.2）。直近3期は純関数が null にしているが、
@@ -41,7 +42,8 @@ function RateCells({ row, text, diffTitle, isLocal }) {
           {row.diff == null
             ? "—"
             : text("diff", {
-                value: `${row.diff >= 0 ? "+" : ""}${row.diff.toFixed(1)}`,
+                // 符号は共通の + / −（U+2212）/ ±（M 規則1、オーナー 2026-12-07）
+                value: formatSigned(row.diff, 1),
               })}
         </small>
         {barDiff == null ? (

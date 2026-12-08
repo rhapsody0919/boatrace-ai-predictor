@@ -1798,12 +1798,13 @@ input:focus-visible,
   transition: color 0.3s ease;
 }
 
-:is(.race-detail-page, .blog-post-header, .venue-race-list-page) .back-link {
+/* レース詳細は .race-detail-page-v2 で、ここに無いとブラウザの既定の青のまま（ダークで紺の地に濃い青、比 1.84。実測 2026-12-08） */
+:is(.race-detail-page, .race-detail-page-v2, .blog-post-header, .venue-race-list-page) .back-link {
   color: var(--brand-accent-secondary);
   text-decoration: none;
 }
 
-:is(.race-detail-page, .blog-post-header, .venue-race-list-page) .back-link:hover {
+:is(.race-detail-page, .race-detail-page-v2, .blog-post-header, .venue-race-list-page) .back-link:hover {
   color: var(--text-primary);
   text-decoration: underline;
 }
