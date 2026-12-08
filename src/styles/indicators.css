@@ -6,6 +6,8 @@
  *   .ind-bad  … 基準より悪い（赤）。↓ や − を文字で必ず添える
  *   .ind-selected … 押して選んだ艇（M 規則3、design-system.md 決まり3）。--text-primary の左右の線と薄い地。
  *                   金（.ind-best）と重なったら金の地と枠に左右の線を足す。「今日の枠」等の押していない印には使わない
+ *   .ind-selected-chip … 艇の色で塗った札（ボタン）を押して選んだときの印。外側に --text-primary の線（2px、2px 離す）。
+ *                   内側の線と地は艇の色（2号艇の黒・ダークの1号艇の白）に溶けるので使わない。ほかの札は薄くしない（オーナー 2026-12-08）
  *
  * 各表の指定（`.motor-ranking-table td` の文字色、偶数行の縞の background）に負けないよう、
  * 同じクラスを3つ重ねて詳細度を上げる。塗りは background ではなく inset の box-shadow で
@@ -41,4 +43,9 @@
     inset -2px 0 0 var(--text-primary),
     inset 0 0 0 1px var(--ind-best-ring),
     inset 0 0 0 100vmax var(--ind-best-bg);
+}
+
+.ind-selected-chip {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
 }

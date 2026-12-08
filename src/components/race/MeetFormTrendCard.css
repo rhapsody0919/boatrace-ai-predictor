@@ -41,13 +41,10 @@
   border: 2px solid var(--border-hairline);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
-  opacity: 0.5;
 }
 
-.mft-boat.is-active {
-  opacity: 1;
-  border-color: var(--brand-accent-primary);
-}
+/* 選んだ艇の印は共通の .ind-selected-chip（src/styles/indicators.css、M 規則3）。金茶の枠とほかの艇を薄くするのはやめた
+   （オーナー 2026-12-08。図の線の強弱はそのまま） */
 
 .mft-metric:focus-visible,
 .mft-boat:focus-visible {

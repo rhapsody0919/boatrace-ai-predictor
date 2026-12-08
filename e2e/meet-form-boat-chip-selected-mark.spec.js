@@ -1,0 +1,46 @@
+import { test, expect } from "./fixtures.js";
+
+/**
+ * 今節の調子の艇の札で選んだ艇の印は共通の .ind-selected-chip（M 規則3、オーナー 2026-12-08 の b）。
+ * 札の外側に --text-primary の線（2px、2px 離す）を引き、ほかの札は薄くしない。艇の色に溶ける
+ * ライトの2号艇（黒）・ダークの1号艇（白）でも、外側の線は地の上に出るので見える。録画にある福岡12R。
+ */
+const cases = [
+  { theme: "light", boat: "2" },
+  { theme: "dark", boat: "1" },
+];
+
+for (const { theme, boat } of cases) {
+  test(`${theme}: 今節の調子で ${boat}号艇を選ぶと札の外側に本文色の線、ほかの札は薄くしない`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.addInitScript((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await page.goto(`/race/2026-10-14-22-12?tab=beforeInfo&boat=${boat}`, { waitUntil: "domcontentloaded" });
+    const card = page.getByTestId("meet-form-trend");
+    await expect(card.locator("svg")).toBeVisible({ timeout: 60000 });
+    const selected = card.locator("button[data-boat][aria-pressed=true]");
+    await expect(selected).toHaveText(boat);
+
+    const looks = await card.locator("button[data-boat]").evaluateAll((els) => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--text-primary)";
+      document.body.appendChild(probe);
+      const text = getComputedStyle(probe).color;
+      probe.remove();
+      return els.map((el) => {
+        const cs = getComputedStyle(el);
+        return {
+          pressed: el.getAttribute("aria-pressed") === "true",
+          opacity: cs.opacity,
+          outline: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor} ${cs.outlineOffset}`,
+          text,
+        };
+      });
+    });
+    for (const l of looks) {
+      expect(l.opacity).toBe("1");
+      if (l.pressed) expect(l.outline).toBe(`solid 2px ${l.text} 2px`);
+      else expect(l.outline).not.toContain("solid 2px");
+    }
+  });
+}
