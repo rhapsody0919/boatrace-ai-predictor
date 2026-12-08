@@ -80,7 +80,7 @@ SET search_path = public
 AS $$
   WITH runs AS (
     SELECT r.racer_id, r.race_date, r.race_id, r.boat_number, r.course, r.finish_rank, f.field_gender, f.race_number,
-      r.is_flying, r.is_late_start, r.start_timing
+      r.is_flying, r.is_late_start, r.start_timing, f.venue_code
     FROM run_facts r JOIN race_facts f USING (race_id)
     WHERE r.racer_id = ANY (p_racer_ids) AND r.race_date < p_before AND f.has_result
   )
@@ -104,7 +104,7 @@ AS $$
       FROM runs WHERE race_date >= p_before - 400 GROUP BY 1, 2, 3) c),
     -- 今節の前日までの着（同じ会場・前6日）。会場は race_id の場の番号
     'recent', (SELECT coalesce(jsonb_agg(x), '[]') FROM (
-      SELECT racer_id AS r, race_date AS d, split_part(race_id, '-', 4) AS v, finish_rank AS pos
+      SELECT racer_id AS r, race_date AS d, venue_code AS v, finish_rank AS pos
       FROM runs WHERE race_date >= p_before - 6) x)
   );
 $$;
@@ -113,7 +113,7 @@ GRANT EXECUTE ON FUNCTION public.outer_alert_racer_history(integer[], date, date
 ```
 
 - 新人の走の行（成長モデルの履歴）は、`get_racer_runs` の型で別の RPC にするか、上の RPC に `rookie_runs` を足すかを実装の PR で決める。返すのは登録番号 >5069 の選手だけ
-- monthly の式は研究の `fetch.js` の monthlySql と同じ、course は `fetch_more.js` の courseSql と同じ。違えば一致の照合（plan §7）で落ちる
+- monthly は研究の `fetch.js` の monthlySql と同じ集計だが、研究は has_result で絞らず、RPC は絞る（着の無い中止のレースで course の入った走があるときだけ out_n・out_in がずれる。件数は未検証。照合で差が出たらどちらかに揃える）。course は `fetch_more.js` の courseSql と同じ。違えば一致の照合（plan §7）で落ちる
 - 外部キーは付けない（plan §4）
 - 行の数: outer_alert_predictions は1日約130行（年に約5万行）、outer_alert_daily は1日1行、rookie_daily は1日約30行
 
@@ -123,11 +123,11 @@ GRANT EXECUTE ON FUNCTION public.outer_alert_racer_history(integer[], date, date
 2. p_top3_rookie[5] が値を持つ行に alert5_band を入れると落ちる
 3. 同じ race_id を ON CONFLICT DO NOTHING で2回入れても、1行のまま中身が変わらない
 4. anon で4表の SELECT が通り、INSERT は拒否。anon は RPC を EXECUTE できない
-5. 走の多い選手を含む約800人で、RPC の EXPLAIN (ANALYZE, BUFFERS) が数秒以内（目安、根拠なし）
+5. 走の多い選手を含む約800人で、RPC の EXPLAIN (ANALYZE, BUFFERS) が PostgREST の8秒の十分下（最悪の組で、目安 3秒以内、根拠なし）。超えるなら呼び出しを選手100人ずつに分けるか、first を別の RPC にし、monthly・course は `p_before - 400` で絞った CTE から読む。朝のジョブは時間切れで throw し、08:10 の回で再挑戦する
 
 ## 適用と戻し
 
 - 適用: マイグレーションの PR（人）→ オーナーの db-apply → 事後の確認を1文で（SQL Editor は最後の文しか出さない）:
-  `SELECT bool_and(c.relrowsecurity), bool_and(has_table_privilege('anon', c.oid, 'select')), bool_or(has_table_privilege('anon', c.oid, 'insert')), bool_or(has_table_privilege('anon', c.oid, 'truncate')), has_function_privilege('anon', 'public.outer_alert_racer_history(integer[], date, date)', 'execute') FROM pg_class c WHERE c.relname IN ('outer_alert_predictions','outer_alert_daily','rookie_daily','rookie_milestones');` → true・true・false・false・false
+  `SELECT bool_and(c.relrowsecurity), bool_and(has_table_privilege('anon', c.oid, 'select')), bool_or(has_table_privilege('anon', c.oid, 'insert')), bool_or(has_table_privilege('anon', c.oid, 'truncate')), has_function_privilege('anon', 'public.outer_alert_racer_history(integer[], date, date)', 'execute'), has_function_privilege('authenticated', 'public.outer_alert_racer_history(integer[], date, date)', 'execute') FROM pg_class c WHERE c.relname IN ('outer_alert_predictions','outer_alert_daily','rookie_daily','rookie_milestones');` → true・true・false・false・false・false
 - 戻し（公開の前）: ジョブを止めてから `BEGIN; SET LOCAL lock_timeout = '10s'; DROP FUNCTION IF EXISTS public.outer_alert_racer_history(integer[], date, date); DROP TABLE IF EXISTS public.rookie_milestones, public.rookie_daily, public.outer_alert_daily, public.outer_alert_predictions; COMMIT;`
 - 戻し（公開の後）: 画面を外し、ジョブを止めるだけにする。締切の前に固定した値は作り直せないので、表は消さない。どうしても消すなら、先に CSV に書き出す

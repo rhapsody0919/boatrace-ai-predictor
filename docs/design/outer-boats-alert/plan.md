@@ -8,7 +8,7 @@
 
 - 目的: 研究で登録した2つのモデルを本番で毎朝回す。研究の台本と同じ値を締切の前に出し、締切の後は書き換えない
 - 最短の道: 今のポアロ・ワトソンと同じく、Python で推論して Node で書く。起動はイン崩れ注意度と同じ Vercel Cron→workflow_dispatch（GitHub の schedule は遅れ・欠落が常態、in-caution-nightly.yml）。新しい仕組みは作らない
-- 同じ原因で直す物: 特徴量を本番用に書き直すと研究とずれる。研究の `features.py` を本番の部品へ移し、研究も本番もそれを読む
+- 同じ原因で直す物: 特徴量を本番用に書き直すと研究とずれる。研究の `features.py` と `more_model.py` の load() の M の部分（コース別・F・ST・前6日・地元・b2_rank）を本番の部品へ移し、研究も本番もそれを読む
 
 ## 1. 全体の流れ
 
@@ -43,9 +43,12 @@ outer_alert_predictions・outer_alert_daily・rookie_daily・rookie_milestones �
 | maezuke・form・race_maezuke_max_outer | run_facts の月ごとの集計、前月末まで | RPC で直近9か月の月ごとの集計（研究の monthlySql と同じ式） | 差なし |
 | nwr_rank・nwr_minus_b1・n_a1・b1_cls・gap_band・venue_boat | レースの中の相対 | 同じ計算 | 差なし |
 | b2・b2_rank（M） | ボート2連率（kb は B ファイル、本体は race_entries.boat_2rate）。0 は NaN、レースの中の順位 | race_entries.boat_2rate | 0 の割合が B と出走表で違う（研究の rate-check）。本体の期の評価は出走表の値で済み |
-| w（M） | 体重（kb は B ファイルの登録体重、本体は race_entries.weight_kg） | race_entries.weight_kg は直前の体重で朝に欠けうる | §3 のとおり、外すかを決めてから manifest に入れる |
+| w（M） | 体重（kb は B ファイルの登録体重、本体は race_entries.weight_kg） | race_entries.weight_kg（出走表の体重。exhibition_data.today_weight と約99%同じ。B の登録体重とは別。朝の埋まり方は未検証） | §3 のとおり、外すかを決めてから manifest に入れる |
 | home（M） | 支部の都道府県が会場の都道府県と同じか（研究の more_model.py の VENUE_PREF。支部が無ければ NaN） | race_entries.branch と同じ表 | 本体の期の 2026-02〜09 は branch が大半欠けで、評価の多くは NaN の枝 |
 | c_n・c_win・c_top3（M） | run_facts のその艇番のコースに入った走の数・1着率・3着内率。直近12か月・前月末まで、5走未満は NaN | RPC の月×コースの集計（db-draft の course） | 研究の fetch_more.js の courseSql と同じ式にする |
+
+窓に走が無いときの規則（研究の window_sums に合わせる）: c_n・f6・sr_n は 0、c_win・c_top3・st6・sr_pts は NaN。研究で c_n が NaN になる行（そのコースに全期間で一度も入っていない選手。全期間には後の月も含まれる、2024 年以降で 554 行）は本番では 0 になる。既知の差として記録し、pytest の純粋関数で守る
+
 | f6・st6（M） | 直近6か月・前月末までの F の数と、F・L を除く ST の平均（10走未満は NaN） | RPC の月ごとの集計（fl・st_n・st_sum） | 公式の F 数（期で数え直す）とは別。f_count は使わない |
 | sr_pts・sr_n（M） | 同じ選手・同じ会場で、レースの日の前6日（当日を含まない）の走の着順点（10・8・6・4・2・1、着の無い走は0点で数える）の平均と走数 | RPC の直近の走（db-draft の recent） | has_result のレースの走だけを数える（研究の features-all と同じ） |
 
@@ -77,15 +80,15 @@ days_since_debut は年とともに学習の範囲を超える。730日の判定
 ## 3. モデルと固定する値（`scripts/ml/outer_alert/manifest.json`）
 
 - 汎用モデル `outer_alert_v1.txt`: 研究の more_model_M.txt（M。FULL の26列＋足した11列、2023年まで、400回、seed 7、λ 0.6/0.5）と sha256。12/8 の朝のやり直しで旧 registered.txt（FULL）から差し替えた（1着 log loss は確認の期・本体の期とも FULL より良い。数は非公開の記録）
-- 体重 w は、学習（B ファイル）が登録体重で、本体の出走表が直前の体重（today_weight と一致）で、意味が違う。w を抜いた M との比べ（研究の verify_m_eval.py）で、外すかを manifest を作る前に決める
-- 成長モデル `rookie_growth_v1.txt`: 研究ではメモリの中だけで、保存していない。同じ入力で学び直して保存する
-  - 入力: 2020〜2023 の features-all.pkl と preds.pkl（年ごとの学び直しの予測）
-  - 235回で固定。deterministic=True・num_threads=1
-  - 照合: 確認の期の logloss・AUC・平均の予測が rookie-growth.json と小数第4位まで一致すること。行ごとの予測は残っていないので、集計の値で照らす
+- 体重 w は、学習（B ファイル）が登録体重で、本体の出走表は当日の体重（today_weight と約99%同じ）で、意味が違う。w を抜いた M との比べ（研究の verify_m_eval.py）で、外すかを manifest を作る前に決める。抜くなら作り直す物: 汎用モデル・線・帯の境目・帯の実績・isotonic・成長モデル・spec の表の数
+- 本番に近い期の記述: w・branch が埋まった 2026-10-01〜12-05（9,907R）でも、M が FULL より良く、アラートの率も本体の期と同じ水準（数は非公開の記録）
+- 成長モデル `rookie_growth_v1.txt`: 研究ではメモリの中だけで、保存していない。研究の `remeasure_m.py` の rookie() と同じ作りで学び直して保存する
+  - 入力: M の期の外の予測（m-preds-explore.pkl）と features-all.pkl。学習は 2020〜2022、回数は gbm_rounds の早止めで 227回に固定。deterministic=True・num_threads=1
+  - 照合: 本体の期の logloss・AUC・平均の予測が remeasure-m.json の rookie と小数第4位まで一致すること。2023 も学習に入れるなら測り直しが要る
 - 線: 5号艇 0.6088・6号艇 0.5062（2023 年の M の期の外の予測の上位5%）
 - 帯の境目（2023 年の M のアラートの3分位）: 5号艇 0.6448・0.6905、6号艇 0.5501・0.6168
 - 帯の実績（確認の期）: 5号艇 1,328/1,944・1,252/1,738・1,373/1,773、6号艇 1,290/2,063・1,283/1,983・1,386/1,832
-- 6艇の3着内の補正: 艇ごとの isotonic（2020〜2022 の期の外の予測で当てた候補 4つから 2023 で選び、2020〜2023 で当て直した）。順序を変えないのでアラートの札は変わらない。manifest に艇ごとの区切りと値を入れる
+- 6艇の3着内の補正: 艇ごとの isotonic（2020〜2022 の期の外の予測で当てた候補 4つから 2023 で選び、2020〜2023 で当て直した）。順序を変えないのでアラートの札は変わらない。manifest に艇ごとの X_thresholds_・y_thresholds_ を入れ、np.interp と clip（1e-6〜1−1e-6）で再現する（sklearn の predict と同じ線形の補間）。入力は race_matrix→trifecta_probs(λ)→top3_prob の3着内。本体の期で sklearn との差が 1e-9 以内を pytest にする
 - 新人の艇はアラートを出さない（db-draft の CHECK）
   - 汎用モデルは新人を約2倍に見る（M で1年以内 0.115 対 実際 0.062、本体の期）。帯の実績は新人を含む全体の値なので、新人の艇には当てはまらない
   - 外れるアラートの数は実装の PR で数える
@@ -168,7 +171,7 @@ erDiagram
 | 何を | どこで | 条件 |
 |---|---|---|
 | 関門・締切・帯・新人の定義・配列の組み立て | `scripts/ml/outer_alert/tests/`（pytest。モデルの要らない純粋関数） | CI の ml-tests に載せる（人の PR H1） |
-| Python の一致 | 手元（モデルは Storage にあり CI には鍵が無い） | 本体の期の1か月の全レースで、export→features→predict の値が研究の features-all.pkl・preds の p_full と 1e-6 以内 |
+| Python の一致 | 手元（モデルは Storage にあり CI には鍵が無い） | 本体の期の1か月の全レースで、export→features→predict の値が研究の more_model.load() の出力（FULL の26列＋M の11列）と more-preds-main.pkl の p_M と 1e-6 以内 |
 | 朝の値の一致 | 6a の PR と本番の初日 | 例のレースで、本番の朝の特徴量と研究の台本の値を1行ずつ照らす（spec FR-5 の受入）。朝に作った特徴量は Storage に JSON で残し、初日の翌日に組み直した値と比べる |
 | 取得と画面 | `e2e/outer-alert.spec.js`（表に行ができてから録る）・layout | アラート・昨日の結果・新人・カード・0件の日 |
 
@@ -195,6 +198,8 @@ ADR 締切の前の値を固定する・モデルを sha256 で固定し自動�
 
 - 12/8 のオーナーの決定で、URL を増やす手の止めは外れた。/holmes は検索に出す（noindex を外す）。ほかの URL を増やす手と出す日をずらさない（オーナー 2026-12-08、data-scientist の「1週ずつずらす」の推奨より優先）
 - 今の案は既存のトップ・/today・レース詳細の中に置き、URL を増やさない。公開は本番の朝の行が1夜分できて、画面の e2e を録れた後（影の運転はしない、オーナー 2026-12-09）
+- 公開の条件（目安、根拠なし）: 初日の全レースで、朝の特徴量と翌日に組み直した値の列ごとの不一致が 1% 以下、p_top3 の差の最大が 0.01 以下。合わなければ公開の前に表を消して作り直す（§10 の公開の前の戻し）
+- 朝の関門の記録に M の入力の埋まりを足す: b2・w・branch の非 NaN 率、course の行がある選手の割合。前日の race_facts の has_result の割合と、今日の選手の course の行の割合が一定以上でなければ書かず、08:10 の回へ回す（前日の結果が入っていない朝を値の固定から外す）
 
 ## 10. 壊れ方と戻し
 
