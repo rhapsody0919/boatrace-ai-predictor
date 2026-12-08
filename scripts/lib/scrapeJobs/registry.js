@@ -18,7 +18,7 @@
  * （二重取得）。validateRegistry がこの関係を検査する。
  */
 
-import { graceMinFor } from "./registryParts.js";
+import { BACKFILL_JOB_DEFS, graceMinFor } from "./registryParts.js";
 import { validateJobDef } from "./registryValidate.js";
 
 export {
@@ -434,11 +434,8 @@ export const SCRAPE_JOBS = Object.freeze({
     hosts: ["race.boatcast.jp"],
   },
 
-  // 段1 オリジナル展示（bc_oriten）の過去分（2024-03-11〜前日。docs/design/past-data-backfill/oriten-backfill.md、ADR-0101 の追記 2026-11-29）。
-  // cron（vercel.json に人が足す）は5分ごとの JST 23:00〜05:55、ジョブの中で 23:00〜05:30 だけ動く。1夜の上限は段（1000→3000→6000→
-  // 窓で取れるだけ）、1起動100件・始めから240秒で新しい1件を始めない。leaseSec ≥ maxDurationSec を保つ（下回ると起動が重なり速さが2倍）。
-  // 死活は日をまたぐ稼働時間を持てないので 23:00〜23:59 だけを見る（昼に誤って鳴らさない）。実装: scripts/lib/boatcast/oritenBackfillJob.js
-  boatcast_oriten_backfill: { kind: "continuous", fetchPaths: ["/txt/{jo}/bc_oriten_{YYYYMMDD}_{jo}_{RR}.txt"], leaseSec: 300, maxDurationSec: 300, hosts: ["race.boatcast.jp"], activeHoursJst: { start: "23:00", end: "23:59" } },
+  // 過去分の取り込み（段1 オリジナル展示・段3 直前情報）。定義と注釈は registryParts.js の BACKFILL_JOB_DEFS（registry.js の大きさの上限のため移した）
+  ...BACKFILL_JOB_DEFS,
 
   // T4a-10 の疑似ジョブ: 取得先へアクセスせず、スロットを消化するだけ（重複配信・二重claim・リースの奪取・
   // 期限計算の検証用。api/cron/scrape-pseudo.js）。Cronには登録しない（手動リクエストのみ）。検証後は削除してよい
