@@ -345,21 +345,8 @@
   background-color: color-mix(in srgb, var(--brand-accent-primary) 24%, transparent);
 }
 
-/* 他のタブで選んでいる艇（BOA-494）。金は最良だけなので本文の色の線（2026-11-23 visual-designer 判定 B）。最良モーターの背景色と重なっても区別できる
-   よう、背景ではなく線で示す。375pxで表を横に送ると1列目が見えなくなるので、
-   左の帯だけでなく全セルの上下にも線を引く（ファン評価） */
-.motor-ranking-row.is-focused > td {
-  box-shadow:
-    inset 0 2px 0 var(--text-primary),
-    inset 0 -2px 0 var(--text-primary);
-}
-
-.motor-ranking-row.is-focused > td:first-child {
-  box-shadow:
-    inset 3px 0 0 var(--text-primary),
-    inset 0 2px 0 var(--text-primary),
-    inset 0 -2px 0 var(--text-primary);
-}
+/* 他のタブで選んでいる艇（BOA-494）は共通の行の形 .ind-selected-row（src/styles/indicators.css、M 規則3）。
+   全セルの上下の本文色の線と薄い地なので、横に送っても、最良モーターの地と重なっても分かる */
 
 /* モーター一覧の枠と選手名の列は、横に送っても残す。送ると右端に枠も選手名も1つも残らず、
    どの艇の値か分からなかった（BOA-699）。375px だけでなく 769〜950px 付近でも表が溢れる。
@@ -411,7 +398,8 @@
   box-shadow:
     inset -1px 0 0 var(--hscroll-edge-line, var(--border-hairline)),
     inset 0 2px 0 var(--text-primary),
-    inset 0 -2px 0 var(--text-primary);
+    inset 0 -2px 0 var(--text-primary),
+    inset 0 0 0 100vmax var(--ind-selected-bg);
 }
 
 /* 優出数・優勝数・1着率の1位のセル強調（同値は全部。2位の薄い金はやめた。R1） */
@@ -419,6 +407,16 @@
   background-color: var(--ind-best-bg);
   box-shadow: inset 0 0 0 1px var(--ind-best-ring);
   font-weight: var(--font-weight-bold);
+}
+
+/* 選んだ行（.ind-selected-row）の1位のセルは、行の地で金を塗りつぶさず、金の地と枠に行の上下の線を足す
+   （M 規則3 のファン評価 12/7: 金と重なった所） */
+.mcc-list-table .ind-selected-row > td.motor-stat-rank1 {
+  box-shadow:
+    inset 0 2px 0 var(--text-primary),
+    inset 0 -2px 0 var(--text-primary),
+    inset 0 0 0 1px var(--ind-best-ring),
+    inset 0 0 0 100vmax var(--ind-best-bg);
 }
 
 .back-to-ranking-btn {
