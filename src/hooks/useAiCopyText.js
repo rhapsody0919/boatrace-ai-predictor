@@ -50,7 +50,7 @@ import {
   buildTechniqueRow,
 } from "./useAiCopyTextRows";
 import { AI_COPY_SCOPE, buildResearchSection, entryLines, factsLines, inCautionLines, meetLines } from "./useAiCopyResearchRows";
-import { useAiCopyScope } from "./useAiCopyPrefs";
+import { useAiCopyBets, useAiCopyScope } from "./useAiCopyPrefs";
 import { getAiCopyPromptText } from "../utils/aiCopyPrompts";
 import { aiCopyPageUrl, buildAiCopyText } from "../utils/aiCopyText";
 import { isRaceCancelled } from "../utils/raceCancellation";
@@ -262,10 +262,10 @@ function buildContext({ raceId, race, prediction, venueCode }) {
 }
 
 // 質問の前に置く「結果と払戻金」の節（結果つきでコピーのときだけ）と、質問の文。結果つきは質問も「材料と結果を見比べる」に替わる
-function resultAndQuestion(t, { resultParts, research, promptType, question }) {
+function resultAndQuestion(t, { resultParts, research, promptType, question, bets }) {
   return [
     resultParts?.section,
-    resultParts ? resultParts.buildPrompt(research) : getAiCopyPromptText(t, promptType, { research, question }),
+    resultParts ? resultParts.buildPrompt(research) : getAiCopyPromptText(t, promptType, { research, question, bets }),
   ];
 }
 
@@ -281,6 +281,8 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   const players = sortedPlayers(prediction);
   // 帯で選んだ渡す範囲（コピー・全文・ページ末尾のボタンで同じ範囲を使う）
   const [scopePref] = useAiCopyScope();
+  // 買い目の相談の選び（帯の「変える」の中で選ぶ。コピー・全文で同じ値を使う）
+  const [betsPref] = useAiCopyBets();
 
   const courseStats = useSixBoatCourseStats({
     raceDate: raceId?.slice(0, 10),
@@ -329,6 +331,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
           research: Boolean(researchSection?.hasValues),
           promptType,
           question,
+          bets: betsPref,
         }),
       ]
         .filter(Boolean)
