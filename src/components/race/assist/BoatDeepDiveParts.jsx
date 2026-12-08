@@ -2,6 +2,8 @@ import { useState } from "react";
 import { METRICS } from "../../../utils/assistModel";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { TermButton } from "./SheetButtons";
+import { fmtFactValue } from "../../../utils/analogyFormat";
+import { fmtFactPair } from "../../../pure/predictionAssistDeepDive";
 
 /** 用語の「?」つきの見出し（dt） */
 export const Dt = ({ term, children }) => (
@@ -31,21 +33,24 @@ export function Val({ metric, racer, onMetric }) {
   );
 }
 
-/** 成績から付けた札（D-41）。押すと付けた理由を1行で出す */
-export function Feat({ chip, venue }) {
+/** 成績から付けた札（D-41）。札は6艇中の順位、押すと値と次の艇の値を1行で出す（決まり手は順位でなく内訳） */
+export function Feat({ chip }) {
   const [open, setOpen] = useState(false);
+  const f = C.feat[chip.id];
+  const w = C.featWhy[chip.id];
+  const r = chip.rank;
   const label =
-    chip.id === "locTop"
-      ? C.feat.locTop(venue)
-      : chip.id === "tech"
-        ? C.feat.tech(chip.technique)
-        : chip.id === "recentWin"
-          ? C.feat.recentWin(chip.rank)
-          : C.feat[chip.id];
+    chip.id === "tech"
+      ? f(chip.technique, chip.wins, chip.count)
+      : r
+        ? f(r)
+        : f;
   const why =
     chip.id === "tech"
-      ? C.featWhy.tech(chip.wins, chip.technique, chip.count)
-      : C.featWhy[chip.id];
+      ? w(chip.wins, chip.technique, chip.count)
+      : r
+        ? w(...fmtFactPair(fmtFactValue, chip.key, r.value, r.next))
+        : w;
   return (
     <span className="ta-feat-item">
       <button
