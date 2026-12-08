@@ -228,34 +228,56 @@ export function v0Verdicts(cols, p = V0_POLICY) {
   }));
 }
 
+const inc = (cond) => (cond ? 1 : 0);
+
+/** (b) の1艇の K との一致（合否と参考） */
+function matchKb(c, b, k) {
+  const absent = /^K/.test(k.finish_raw ?? "");
+  return {
+    ...c,
+    etMatch: c.etMatch + inc(same(b.exhibition_time, k.exhibition_time)),
+    idMatch: c.idMatch + inc(b.racer_id === k.racer_id),
+    courseSame: c.courseSame + inc(b.exhibition_course != null && b.exhibition_course === k.course),
+    kAbsent: c.kAbsent + inc(absent),
+    kAbsentShown: c.kAbsentShown + inc(absent && b.exhibition_time != null),
+  };
+}
+
+/** (b) の1艇の年ごとの見張り */
+function watchYear(y, b, k) {
+  const weighed = b.weight_kg != null && k.weight != null;
+  return {
+    ...y,
+    courseN: y.courseN + inc(b.exhibition_course != null),
+    stN: y.stN + inc(b.start_timing != null),
+    stSum: y.stSum + (b.start_timing ?? 0),
+    f: y.f + inc(b.start_flag === "F"),
+    l: y.l + inc(b.start_flag === "L"),
+    tiltOut: y.tiltOut + inc(b.tilt != null && (b.tilt < -0.5 || b.tilt > 3)),
+    wN: y.wN + inc(weighed),
+    wDiffSum: y.wDiffSum + (weighed ? b.weight_kg - Number(k.weight) : 0),
+    parts: [...new Set([...y.parts, ...b.parts_changed])].sort(),
+  };
+}
+
 /**
  * (b) 1レースを K（kb_archive_boats）と比べて数えに足す。登番・展示タイムは合否、ほかは年ごとの見張り（審査 official-data-spec 2026-12-08 の P1）:
  * 展示ST の和と F・L の数、展示の進入が出た艇の 1..n に並ぶか、チルトの範囲の外（-0.5〜3.0）、部品交換の名前、当日体重と B の体重の差の和、
  * K の欠場（K0・K1）の艇のページの形。展示の進入と本番の進入（K の course）の一致は参考（同じ値ではない）
  */
 export function tallyKb(acc, kbBoats, parsed, year) {
-  const c = { races: 0, boats: 0, etMatch: 0, idMatch: 0, courseSame: 0, badPages: 0, kAbsent: 0, kAbsentShown: 0, years: {}, ...acc };
-  const y = { boats: 0, stN: 0, stSum: 0, f: 0, l: 0, courseN: 0, courseBad: 0, tiltOut: 0, wN: 0, wDiffSum: 0, parts: [], ...(c.years[year] ?? {}) };
-  c.races += 1;
-  if (parsed.boats.length !== 6 || parsed.anomalies.length) c.badPages += 1;
+  let c = { races: 0, boats: 0, etMatch: 0, idMatch: 0, courseSame: 0, badPages: 0, kAbsent: 0, kAbsentShown: 0, years: {}, ...acc };
+  let y = { boats: 0, stN: 0, stSum: 0, f: 0, l: 0, courseN: 0, courseBad: 0, tiltOut: 0, wN: 0, wDiffSum: 0, parts: [], ...(c.years[year] ?? {}) };
   const courses = parsed.boats.map((b) => b.exhibition_course).filter((v) => v != null).sort();
-  if (courses.length && courses.some((v, i) => v !== i + 1)) y.courseBad += 1;
+  c = { ...c, races: c.races + 1, badPages: c.badPages + inc(parsed.boats.length !== 6 || parsed.anomalies.length > 0) };
+  y = { ...y, courseBad: y.courseBad + inc(courses.some((v, i) => v !== i + 1)) };
   for (const k of kbBoats) {
     const b = parsed.boats.find((x) => x.boat_number === k.boat_number);
-    c.boats += 1;
-    y.boats += 1;
+    c = { ...c, boats: c.boats + 1 };
+    y = { ...y, boats: y.boats + 1 };
     if (!b) continue;
-    if (same(b.exhibition_time, k.exhibition_time)) c.etMatch += 1;
-    if (b.racer_id === k.racer_id) c.idMatch += 1;
-    if (b.exhibition_course != null && b.exhibition_course === k.course) c.courseSame += 1;
-    if (/^K/.test(k.finish_raw ?? "")) Object.assign(c, { kAbsent: c.kAbsent + 1, kAbsentShown: c.kAbsentShown + (b.exhibition_time != null ? 1 : 0) });
-    y.courseN += b.exhibition_course != null ? 1 : 0;
-    if (b.start_timing != null) Object.assign(y, { stN: y.stN + 1, stSum: y.stSum + b.start_timing });
-    y.f += b.start_flag === "F" ? 1 : 0;
-    y.l += b.start_flag === "L" ? 1 : 0;
-    y.tiltOut += b.tilt != null && (b.tilt < -0.5 || b.tilt > 3) ? 1 : 0;
-    if (b.weight_kg != null && k.weight != null) Object.assign(y, { wN: y.wN + 1, wDiffSum: y.wDiffSum + b.weight_kg - Number(k.weight) });
-    y.parts = [...new Set([...y.parts, ...b.parts_changed])].sort();
+    c = matchKb(c, b, k);
+    y = watchYear(y, b, k);
   }
   return { ...c, years: { ...c.years, [year]: y } };
 }
