@@ -11,6 +11,9 @@ import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton";
 import CompareBar from "../dataDisplay/CompareBar";
 import { venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID } from "../../pure/venueWindRows";
+import { venueWindToday } from "../../pure/venueWindToday.js";
+import { getVenueDayConditions } from "../../services/venueQueries3.js";
+import { latestVenueCondition } from "../../pure/latestVenueCondition.js";
 
 // 波の小見出しの id（/venue/<code>#wave）
 const VENUE_WAVE_SECTION_ID = "wave";
@@ -42,6 +45,32 @@ function useWindStats() {
   return { ...state, retry };
 }
 
+/**
+ * 今日の最後の直前情報（「この日の水面傾向」と同じ getVenueDayConditions。2分のキャッシュで同じ取得を使い回す）（latestVenueCondition）を読む
+ * date は本日のページだけ渡る（過去の日・明日のページは null で、取得もせず今日の1行も行の印も出さない。ファン評価 12/6 の P2）
+ * @returns {{ latest: object|null, failed: boolean, retry: () => void }}
+ */
+function useTodayCondition(venueCode, date) {
+  const [state, setState] = useState({ key: null, latest: null, failed: false });
+  const [reloadKey, setReloadKey] = useState(0);
+  const key = `${venueCode}-${reloadKey}`;
+  useEffect(() => {
+    if (!date) return undefined;
+    let alive = true;
+    getVenueDayConditions(venueCode, date)
+      .then((rows) => alive && setState({ key, latest: latestVenueCondition(rows, venueCode), failed: false }))
+      .catch((err) => {
+        console.error("今日の風（直前情報）の取得エラー:", err?.message ?? String(err));
+        if (alive) setState({ key, latest: null, failed: true });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [venueCode, date, key]);
+  const current = date && state.key === key ? state : { latest: null, failed: false };
+  return { ...current, retry: () => setReloadKey((k) => k + 1) };
+}
+
 // 表の上の1行の値（比べる相手＝会場の平均）
 const summaryOf = (view, venue) => ({ venue, rate: view.venueRate.toFixed(1) });
 
@@ -49,15 +78,48 @@ const summaryOf = (view, venue) => ({ venue, rate: view.venueRate.toFixed(1) });
 const hintPeriodOf = (t, view) =>
   t("venueCharacteristics.wind.hintPeriod", { ...view.period, n: view.venueN.toLocaleString() });
 
+/** 札「今日」（今日の1行と表の今日の行に同じ物を付ける） */
+function TodayTag() {
+  const { t } = useTranslation();
+  return <span className="venue-wind-today-tag">{t("venueCharacteristics.windToday.tag")}</span>;
+}
+
+/**
+ * 風の表の行の直前に置く「今日の風」の1行（オーナー 2026-12-06「1行に絞る」・行の印は「この形でよい」）。
+ * 区分の名・率は表の今日の行が持つので、向き・風速・方位・何R だけ。断りは表の下の脚注1つ（wind.footer）。
+ * 直前情報の前・開催の無い日・区分が分からない日は出さない。取得の失敗は InlineFetchError（「データなし」にしない）
+ */
+function WindTodayLine({ condition, view, venueCode }) {
+  const { t } = useTranslation();
+  if (condition.failed) return <InlineFetchError onRetry={condition.retry} />;
+  const today = venueWindToday(condition.latest, view, venueCode);
+  if (!today) return null;
+  const { kind, speed, compass, sector, raceNumber } = today;
+  return (
+    <p className="venue-wind-today" data-testid="venue-wind-today" data-sector={sector}>
+      <TodayTag />
+      {kind && t(`venueDayWater.kind.${kind}`)}
+      {speed != null && kind !== "calm" && ` ${speed}m`}
+      {compass && (
+        <span className="venue-wind-today__soft">
+          {t("venueCharacteristics.windToday.compass", { compass: t(`beforeInfo.windDirection.${compass}`) })}
+        </span>
+      )}
+      <span className="venue-wind-today__at">{t("venueCharacteristics.windToday.at", { race: raceNumber })}</span>
+    </p>
+  );
+}
+
 const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(v).toFixed(1)}`;
 
 // 300レース未満は値を出さず、件数だけの行（分析ツールの HiddenVenueRow と同じ扱い）
-function HiddenRow({ row, label, sub, testId }) {
+function HiddenRow({ row, label, sub, testId, today = false }) {
   const { t } = useTranslation();
   return (
-    <div className="venue-wind-row is-hidden" data-testid={testId} data-bin={row.key}>
+    <div className={`venue-wind-row is-hidden${today ? " is-today" : ""}`} data-testid={testId} data-bin={row.key} aria-current={today || undefined}>
       <div className="venue-wind-row__label">
         {label}
+        {today && <TodayTag />}
         <small>{sub}</small>
       </div>
       <p className="venue-wind-note venue-wind-row__few">
@@ -68,13 +130,15 @@ function HiddenRow({ row, label, sub, testId }) {
 }
 
 // 風と波で同じ行（名前・件数・棒・率と差）。label と sub は呼ぶ側が訳す
-function BinRow({ row, label, sub, testId }) {
+// today: 今日の風の区分の行（地・左の線・「今日」の札）
+function BinRow({ row, label, sub, testId, today = false }) {
   const { t } = useTranslation();
-  if (row.hidden) return <HiddenRow row={row} label={label} sub={sub} testId={testId} />;
+  if (row.hidden) return <HiddenRow row={row} label={label} sub={sub} testId={testId} today={today} />;
   return (
-    <div className="venue-wind-row" data-testid={testId} data-bin={row.key}>
+    <div className={`venue-wind-row${today ? " is-today" : ""}`} data-testid={testId} data-bin={row.key} aria-current={today || undefined}>
       <div className="venue-wind-row__label">
         {label}
+        {today && <TodayTag />}
         <small>{sub}</small>
         {row.reference && <small>{t("venueCharacteristics.wind.reference")}</small>}
       </div>
@@ -146,9 +210,11 @@ function WaveBody({ view, venue }) {
   );
 }
 
-export default function VenueWindSection({ venueCode }) {
+// date: 本日のページの日付（過去の日・明日は null）
+export default function VenueWindSection({ venueCode, date = null }) {
   const { t } = useTranslation();
   const { data, failed, retry } = useWindStats();
+  const condition = useTodayCondition(venueCode, date);
   if (failed) return <InlineFetchError message={t("weatherInEscape.fetchError")} onRetry={retry} />;
   const view = venueWindRows(data, venueCode);
   if (!view) return null;
@@ -172,6 +238,7 @@ export default function VenueWindSection({ venueCode }) {
           {t("venueCharacteristics.wind.compass", { venue, tail: arc(compass.tail), head: arc(compass.head) })}
         </p>
       )}
+      <WindTodayLine condition={condition} view={view} venueCode={venueCode} />
       {view.rows.map((row) => (
         <BinRow
           key={row.key}
@@ -179,6 +246,7 @@ export default function VenueWindSection({ venueCode }) {
           label={t(`weatherInEscape.bins.${row.key}`)}
           sub={t(`venueCharacteristics.wind.binSubs.${row.key}`, { n: row.n.toLocaleString() })}
           testId="venue-wind-row"
+          today={row.key === condition.latest?.sector}
         />
       ))}
       <p className="venue-wind-note">{t("venueCharacteristics.wind.footer")}</p>
