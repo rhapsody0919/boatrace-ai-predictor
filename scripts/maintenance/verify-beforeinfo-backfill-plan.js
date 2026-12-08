@@ -137,6 +137,8 @@ test("窓・段の間隔・V0 で落ちた列は明示の NULL", () => {
   assert.equal(plan.windowPolicyFor(new Date("2026-12-01T19:00:00Z")).windowEndMin, 180);
   assert.equal(plan.windowPolicyFor(new Date("2026-12-08T19:00:00Z")).windowEndMin, 4 * 60 + 50);
   assert.deepEqual([plan.intervalOf(null), plan.intervalOf({ stage: 1 }), plan.intervalOf({ stage: 2 }), plan.intervalOf({ stage: 4 })], [2000, 2000, 2000, 2000]);
+  const steps = { ...plan.BEFOREINFO_BACKFILL_POLICY, intervalsMs: [6000, 4000, 3000] };
+  assert.deepEqual([plan.intervalOf(null, steps), plan.intervalOf({ stage: 1 }, steps), plan.intervalOf({ stage: 2 }, steps), plan.intervalOf({ stage: 9 }, steps)], [6000, 4000, 3000, 6000], "段で間隔を引き、表の外は段0");
   const policy = { ...plan.BEFOREINFO_BACKFILL_POLICY, nullColumns: ["tilt"] };
   const boats = plan.buildKbExtraRows(PARTS_F, { raceId: "2025-06-14-12-01", fetchedAt: NOW }, policy).boats;
   assert.ok(boats.every((b) => "tilt" in b && b.tilt === null), "列を省かず NULL で書く");
