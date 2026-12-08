@@ -147,6 +147,11 @@
     "metaDescriptionSeries": "Today's race card and AI predictions for every race at {{venue}} boat race stadium during {{series}}, plus the meet's score rate ranking."
   },
   "venueCharacteristics": {
+    "windToday": {
+      "tag": "Today",
+      "compass": " ({{compass}} wind)",
+      "at": " · R{{race}} pre-race info"
+    },
     "footnote": "Based on {{count}} races from {{from}} to {{to}} (excluding cancelled and void races). National figures cover {{nationalCount}} races in the same period. Courses 4–6 have few wins, so venue rankings can change from year to year. Past figures only; they do not indicate future results.",
     "waterType": {
       "fresh": "Freshwater",

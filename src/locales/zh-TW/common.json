@@ -146,6 +146,11 @@
     "metaDescriptionSeries": "{{venue}}賽艇場舉辦{{series}}期間的今日出走表與全部比賽AI預測，並可查看本節的得分率排名。"
   },
   "venueCharacteristics": {
+    "windToday": {
+      "tag": "今日",
+      "compass": "（{{compass}}風）",
+      "at": "，{{race}}R 賽前資訊"
+    },
     "footnote": "統計{{from}}〜{{to}}的{{count}}場比賽（不含停賽、不成立）。全國數值為同期間{{nationalCount}}場比賽。4〜6道第1名次數較少，賽場的排名可能逐年變動。僅為過去的統計，不代表未來結果。",
     "waterType": {
       "fresh": "淡水",

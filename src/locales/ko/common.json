@@ -146,6 +146,11 @@
     "metaDescriptionSeries": "{{series}} 개최 중인 {{venue}} 경정장의 오늘 출주표와 전 경주 AI 예측, 이번 시리즈의 득점률 순위를 공개합니다."
   },
   "venueCharacteristics": {
+    "windToday": {
+      "tag": "오늘",
+      "compass": "({{compass}}풍)",
+      "at": " · {{race}}R 직전 정보"
+    },
     "footnote": "{{from}}~{{to}}의 {{count}}경주(중지·불성립 제외)를 집계. 전국 수치는 같은 기간 {{nationalCount}}경주 기준입니다. 4~6코스는 1착 건수가 적어 경정장 순위가 해마다 바뀔 수 있습니다. 과거 집계이며 앞으로의 결과를 나타내지 않습니다.",
     "waterType": {
       "fresh": "담수",

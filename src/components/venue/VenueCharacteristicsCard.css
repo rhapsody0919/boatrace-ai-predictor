@@ -279,3 +279,52 @@
   padding: var(--spacing-3) 0;
   color: var(--brand-accent-primary);
 }
+
+
+/* 今日の風の1行（VenueWindSection.jsx、オーナー 2026-12-06「1行に絞る」）と、表の今日の行の印 */
+.venue-wind-today {
+  margin: var(--spacing-1) 0 var(--spacing-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.venue-wind-today__soft {
+  font-weight: 400;
+}
+
+.venue-wind-today__at {
+  font-weight: 400;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.venue-wind-today-tag {
+  display: inline-block;
+  margin: 0 0.375rem;
+  padding: 0 0.375rem;
+  border: var(--border-width-1) solid var(--text-primary);
+  border-radius: 999px;
+  font-size: var(--font-size-2xs);
+  font-weight: 400;
+  line-height: 1.6;
+  vertical-align: 1px;
+  color: var(--text-primary);
+}
+
+.venue-wind-today > .venue-wind-today-tag {
+  margin-left: 0;
+}
+
+/* 地は文字の色の 6%・左の線。列の位置を他の行とそろえるため、内側の余白を外の負の余白で打ち消す */
+.venue-wind-row.is-today {
+  margin-inline: calc(-1 * var(--spacing-2));
+  padding-inline: var(--spacing-2);
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  box-shadow: inset 3px 0 0 var(--text-primary);
+}
+
+/* 今日の行の説明（「横風（強さを問わず）か1m以下」等）を本文の色に。横風 5m が「弱い・横風」の行に入る理由を読ませる（ファン評価 12/6 の P2） */
+.venue-wind-row.is-today .venue-wind-row__label small {
+  color: var(--text-primary);
+}
