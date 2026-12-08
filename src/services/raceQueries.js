@@ -356,7 +356,11 @@ async function fetchStPredictabilityRows(raceId) {
  */
 export function getRaceStPredictabilityBreakdown(raceId) {
   // 印を足した形をキャッシュする（印の無い旧い形と混ざらないよう、キーを変えた）
-  return withCache(`race-st-predictability-v2-${raceId}`, async () =>
-    attachExhibitionStartFlags(raceId, await fetchStPredictabilityRows(raceId)),
+  return withCache(
+    `race-st-predictability-v2-${raceId}`,
+    async () => attachExhibitionStartFlags(raceId, await fetchStPredictabilityRows(raceId)),
+    undefined,
+    // 展示STが1艇も無い結果（展示の前）は保存しない（展示が入った後に開き直すと出るように）
+    (rows) => Array.isArray(rows) && rows.some((r) => r.exhibition_st != null),
   );
 }
