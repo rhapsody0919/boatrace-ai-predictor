@@ -2686,6 +2686,8 @@
     "finishDq": "失格",
     "finishAbsent": "缺",
     "smallSampleLegend": "⚠ 表示未滿3場（得分率仍不穩定）。",
+    "smallSampleLegendShort": "⚠＝未滿3場。",
+    "countLineOwnCalc": "名次為本站計算。",
     "finishLabel": "名次",
     "finishLabelPrelim": "預賽名次",
     "borderNote": "藍色虛線以上為準優門檻之內（賽程尚未排定，並非確定）。",

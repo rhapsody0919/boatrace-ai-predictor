@@ -190,11 +190,6 @@ export default function RaceMeetTabCompareSide({ m }) {
   return (
     <div className="race-split__side">
       <p className="rmt-hint">{t("meetTab.rowHint")}</p>
-      {/* ⚠の意味は表のすぐ下に出す。予選序盤は6艇すべてに⚠が付き、説明が表の下
-          4段落目では「この記号は何か」を探すことになった（BOA-738、ファン評価2周続けて） */}
-      {showSmallSampleLegend && (
-        <p className="rmt-hint">{t("meetTab.smallSampleLegend")}</p>
-      )}
       <SeriesNote m={m} />
       <BorderNote m={m} />
       <p className="rmt-sub">
@@ -203,7 +198,14 @@ export default function RaceMeetTabCompareSide({ m }) {
             前検51位の選手がいた） */}
         {/* Ｗ優勝戦で分けたときは「節の出場」と書かない。下の注記の
             「節全体は◯人」と食い違って読める（BOA-660） */}
-        {countLineText(m)}
+        {/* ⚠の意味は母数の行の頭に短く置く（行を増やさない）。前は表のすぐ下に1段落あった
+            （BOA-738）。順位の出どころは当社計算のときだけ末に断る（公式の値の日は下の注記が言う）。
+            plan.md §14、ファン役・visual-designer の審査の1・2点目、オーナー承認 12/9 */}
+        {[
+          ...(showSmallSampleLegend ? [t("meetTab.smallSampleLegendShort")] : []),
+          countLineText(m),
+          ...(m.usesOfficialScore ? [] : [t("meetTab.countLineOwnCalc")]),
+        ].join(sp)}
       </p>
       <ExcludedList m={m} />
       <BestLegend m={m} />

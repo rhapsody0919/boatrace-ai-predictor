@@ -2092,6 +2092,8 @@
     "finishDq": "失",
     "finishAbsent": "欠",
     "smallSampleLegend": "⚠ は3走未満（得点率がまだ荒い）。",
+    "smallSampleLegendShort": "⚠＝3走未満。",
+    "countLineOwnCalc": "順位は当社計算。",
     "finishLabel": "着順",
     "finishLabelPrelim": "予選の着順",
     "borderNote": "青い点線より上が準優の目安内（番組は未定のため確定ではありません）。",
