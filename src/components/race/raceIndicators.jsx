@@ -110,7 +110,6 @@ function buildRowDefs({
   players,
   analysis,
   pending = {},
-  motorDeepLink = null,
   originalExhibition = null,
   entryWeights = null,
   // 級別の後ろに付けるバッジ（F・L数、BOA-638）。(p) => ReactNode。一覧カードの出走表は渡さない
@@ -121,7 +120,6 @@ function buildRowDefs({
     players,
     analysis,
     pending,
-    motorDeepLink,
     entryWeights,
     gradeBadge,
   });
