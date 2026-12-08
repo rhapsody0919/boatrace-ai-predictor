@@ -62,45 +62,54 @@ function readSimpleComments(body) {
     .filter((c) => c.text !== "");
 }
 
-/** funcToDayNewComment の if の連なりを行ごとに読み、登番×順番の文・書き手・何R を組む */
-function readNewComments(body, anomalies) {
+const FIELD_BY_TYPE = { 1: "text", 2: "author", 3: "race" };
+
+/** 1行の if の条件（登番・順番・type）を今の状態に重ねる */
+function advanceState(state, line) {
+  const touban = /strTouban === '(\d{4})'/.exec(line);
+  const ord = /strOrder === '(\d)'/.exec(line);
+  const ty = /strType === '(\d)'/.exec(line);
+  return {
+    racerId: touban ? touban[1] : state.racerId,
+    order: ord ? Number(ord[1]) : state.order,
+    type: ty ? ty[1] : state.type,
+  };
+}
+
+/** funcToDayNewComment の if の連なりを行ごとに読み、登番×順番の文・書き手・何R の枠を組む */
+function collectNewCommentCells(body) {
   const cells = new Map();
-  let racerId = null;
-  let order = null;
-  let type = null;
+  let state = { racerId: null, order: null, type: null };
   for (const line of body.split("\n")) {
-    const touban = /strTouban === '(\d{4})'/.exec(line);
-    if (touban) racerId = touban[1];
-    const ord = /strOrder === '(\d)'/.exec(line);
-    if (ord) order = Number(ord[1]);
-    const ty = /strType === '(\d)'/.exec(line);
-    if (ty) type = ty[1];
+    state = advanceState(state, line);
     const value = /strComment = '((?:[^'\\]|\\.)*)';/.exec(line);
+    const { racerId, order, type } = state;
     // type の if と文の代入は別の行。代入を読んだら type を戻し、else の枝の空の代入を拾わない
     if (!value || type === null || racerId === null || order === null) continue;
     const key = `${racerId}/${order}`;
     const cell = cells.get(key) ?? { racerId, order, text: "", author: "", race: "" };
-    cell[{ 1: "text", 2: "author", 3: "race" }[type]] = unquote(value[1]).trim();
+    cell[FIELD_BY_TYPE[type]] = unquote(value[1]).trim();
     cells.set(key, cell);
-    type = null;
+    state = { ...state, type: null };
   }
-  const out = [];
-  for (const c of cells.values()) {
-    if (c.text === "") continue;
-    const author = c.author === "" ? null : AUTHOR[c.author];
-    if (author === undefined) anomalies.push(`書き手の印が未知: ${c.racerId}/${c.order} = ${c.author}`);
-    const race = Number(c.race);
-    if (!Number.isInteger(race) || race < 0 || race > 12)
-      anomalies.push(`何R が不正: ${c.racerId}/${c.order} = ${c.race}`);
-    out.push({
-      racerId: c.racerId,
-      order: c.order,
-      text: c.text,
-      author: author ?? null,
-      afterRace: race > 0 ? race : null,
-    });
-  }
-  return out;
+  return [...cells.values()];
+}
+
+/** 1枠を出す形にし、未知の書き手の印・範囲の外の何R を anomalies に積む */
+function toNewComment(c, anomalies) {
+  const author = c.author === "" ? null : AUTHOR[c.author];
+  if (author === undefined) anomalies.push(`書き手の印が未知: ${c.racerId}/${c.order} = ${c.author}`);
+  const race = Number(c.race);
+  if (!Number.isInteger(race) || race < 0 || race > 12)
+    anomalies.push(`何R が不正: ${c.racerId}/${c.order} = ${c.race}`);
+  return { racerId: c.racerId, order: c.order, text: c.text, author: author ?? null, afterRace: race > 0 ? race : null };
+}
+
+/** 当日の新しいコメント（文の無い枠は落とす） */
+function readNewComments(body, anomalies) {
+  return collectNewCommentCells(body)
+    .filter((c) => c.text !== "")
+    .map((c) => toNewComment(c, anomalies));
 }
 
 /** コメントの JS を読む */
