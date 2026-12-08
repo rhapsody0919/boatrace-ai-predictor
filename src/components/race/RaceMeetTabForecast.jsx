@@ -4,7 +4,7 @@
  * ボーダー自体が推定のため。公式も「毎日変動します」と注記している）。
  * 値は RaceMeetTabModel の `buildMeetModel` の結果（m）で受け取る。
  */
-import { BOAT_COLORS, getBoatChipBackground } from "../../utils/colors";
+import BoatBadge from "./BoatBadge";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import { MEET_SMALL_SAMPLE_RUNS, meetRateHidden } from "../../pure/seriesPoints.js";
 import { EXCLUDED_LABEL_KEY } from "./RaceMeetTabModel";
@@ -33,7 +33,6 @@ function ForecastHead({ m }) {
 // 行見出しの選択ボタン（艇番のチップ＋名前。children は名前の後ろに続く）。比較表と共有
 export function BoatRowSelectButton({ m, p, children }) {
   const { onFocusBoat, selectedBoat } = m;
-  const color = BOAT_COLORS[p.number] || {};
   return (
     <button
       type="button"
@@ -41,15 +40,8 @@ export function BoatRowSelectButton({ m, p, children }) {
       onClick={() => onFocusBoat(p.number)}
       aria-pressed={p.number === selectedBoat}
     >
-      <span
-        className="rmt-boat-chip"
-        style={{
-          background: getBoatChipBackground(p.number),
-          color: color.text,
-        }}
-      >
-        {p.number}
-      </span>
+      {/* 艇番は表・一覧の正の丸（M 規則4、design-system.md 決まり7） */}
+      <BoatBadge n={p.number} className="rmt-boat-chip" />
       <span className="rmt-name" translate="no">
         {p.name?.replace(/\s+/g, "")}
       </span>

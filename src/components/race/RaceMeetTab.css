@@ -194,19 +194,6 @@
   padding-left: 6px;
 }
 
-.rmt-boat-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5em;
-  height: 1.5em;
-  border-radius: var(--radius-full);
-  border: var(--border-width-1) solid var(--border-hairline);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  flex-shrink: 0;
-}
-
 .rmt-name {
   overflow: hidden;
   text-overflow: ellipsis;

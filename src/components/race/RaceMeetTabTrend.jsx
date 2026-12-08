@@ -5,7 +5,7 @@
  * 別の日にならないよう、節の日を等間隔に並べて各走をその日の位置に置く）。下の6行は艇を選ぶ行で、前走と
  * 今節平均 ST・6艇中の順位を出す。値は RaceMeetTabModel の `buildMeetModel` の結果（m）で受け取る。
  */
-import { BOAT_COLORS, getBoatChipBackground } from "../../utils/colors";
+import BoatBadge from "./BoatBadge";
 import { lastStartTiming } from "../../pure/basicInfoStats.js";
 import { trendScaleOf } from "../../pure/trendMetricScale.js";
 import { dayTicksOf, pointOf } from "./meetTrendPoints";
@@ -91,7 +91,6 @@ function TrendStAvg({ m, p }) {
 function TrendRow({ m, row }) {
   const { player: p, runs } = row;
   const { trendKey, selectedBoat, onFocusBoat } = m;
-  const color = BOAT_COLORS[p.number] || {};
   // 右端の「前走」。STは直前がFならFと出す（BOA-597）。展示はFでも
   // 走っている（展示タイムはある）ので、数値のある最後の走のまま
   const lastRun = lastStartTiming(runs, {
@@ -111,15 +110,8 @@ function TrendRow({ m, row }) {
         aria-pressed={p.number === selectedBoat}
       >
         <span className="rmt-trend-label">
-          <span
-            className="rmt-boat-chip"
-            style={{
-              background: getBoatChipBackground(p.number),
-              color: color.text,
-            }}
-          >
-            {p.number}
-          </span>
+          {/* 艇番は表・一覧の正の丸（M 規則4、design-system.md 決まり7） */}
+          <BoatBadge n={p.number} className="rmt-boat-chip" />
           <span className="rmt-name" translate="no">
             {p.name?.replace(/\s+/g, "")}
           </span>
