@@ -146,7 +146,7 @@
     "metaDescriptionSeries": "{{venue}}競艇（ボートレース{{venue}}）で{{series}}開催中。今日の出走表・レース結果と全レースのAI予想、節の得点率ランキングを無料・登録不要で公開しています。"
   },
   "venueCharacteristics": {
-    "footnote": "{{from}}〜{{to}}の{{count}}レース（中止・不成立を除く）を集計。全国の値は同じ期間の{{nationalCount}}レース。4〜6コースは1着の件数が少なく、会場の順位は年によって変わりえます。過去の集計で、今後の結果を示すものではありません。",
+    "footnote": "{{from}}〜{{to}}の{{count}}レース（中止・不成立を除く）を集計。全国の値は同じ期間の{{nationalCount}}レース。順位は1コースの1着率の高い順で、前後数位は偶然の幅で入れ替わりえます。2〜6コースは1着の件数が少なく、会場の順位は偶然の幅で入れ替わりうるため出しません。過去の集計で、今後の結果を示すものではありません。",
     "waterType": {
       "fresh": "淡水",
       "brackish": "汽水",
@@ -175,6 +175,15 @@
     "techniqueNational": "全国",
     "megumareNote": "恵まれは{{races}}レース中{{count}}回（全国は{{nationalRaces}}レース中{{nationalCount}}回）。回数が少ないので割合で会場を比べません。",
     "sectionTitle": "{{venue}}のコース別成績と特徴（直近1年）",
+    "leadHigher": "{{venue}}の1コースの1着率は{{rate}}%<nw>（{{rank}}）</nw>で、<nw>全国{{national}}%より高い。</nw>",
+    "leadLower": "{{venue}}の1コースの1着率は{{rate}}%<nw>（{{rank}}）</nw>で、<nw>全国{{national}}%より低い。</nw>",
+    "leadPlain": "{{venue}}の1コースの1着率は{{rate}}%<nw>（{{rank}}）</nw>。全国{{national}}%との差は、偶然でも出る程度。",
+    "rank": "{{total}}場中{{rank}}位",
+    "rankTied": "{{total}}場中同率{{rank}}位",
+    "nearTitle": "水質と干満差が同じ会場（{{water}}・干満差{{tidal}}）で、1コースの1着率が近いところ",
+    "nearRate": "1コース {{rate}}%",
+    "articleWind": "{{venue}}の水面と風を記事で読む →",
+    "articleGuide": "{{venue}}の会場ガイドを記事で読む →",
     "periodShort": "{{races}}レース（全国{{nationalRaces}}レース）",
     "periodRange": "{{from}}〜{{to}}（中止・不成立を除く）",
     "courseColumn": "進入コース",
