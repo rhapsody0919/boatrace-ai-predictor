@@ -683,21 +683,6 @@ input:focus-visible,
   color: var(--podium-bronze-text);
 }
 
-/* BOA-238: 艇番カラーチップ（公式配色、BOAT_COLORS）。結果の表・払戻金は BoatBadge（丸、M 規則4）に移ったので、
-   この四角はモーター一覧の枠の列だけ（BoatBadge に付けた rr-boat-chip は e2e のセレクタのため。見た目はここで変えない） */
-.rr-boat-chip:not(.rol-boat-badge) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.45rem;
-  height: 1.45rem;
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-extrabold);
-  line-height: 1;
-  border: var(--border-width-1) solid var(--border-hairline);
-}
-
 /* BOA-543: 着順の無い艇（返還・失格・不成立）は、名前の下に記号の意味（.rr-mark-label）を添える */
 .rr-name {
   display: flex;
