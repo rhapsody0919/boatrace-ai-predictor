@@ -2777,6 +2777,7 @@
     "postPrelimFlyingNote": "순위 아래의 \"예선 후 F\"는 예선이 끝난 뒤의 경주에서 플라잉을 한 선수입니다. 공식도 예선 순위를 그대로 두므로 위의 \"순위 대상\"에 포함합니다.",
     "trendStAvg": "평균 {{avg}}, {{rank}}위({{n}}주)",
     "trendStAvgTooFew": "{{n}}주이므로 표시하지 않음",
+    "trendStAvgTooFewSubject": "평균 ST는 {{n}}주이므로 표시하지 않음",
     "trendStAvgNote": "이번 시리즈 평균 ST(플라잉한 경주 제외)와 6척 중 빠른 순위입니다. 3주 미만은 표시하지 않습니다. 이번 시리즈 평균 ST의 효과는 미검증이며 참고용 값입니다."
   },
   "basicInfo": {

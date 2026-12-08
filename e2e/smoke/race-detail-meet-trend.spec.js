@@ -7,6 +7,17 @@ import { test, expect } from "../fixtures.js";
 const trendCard = (page) =>
   page.locator(".rmt-card").filter({ has: page.locator(".rmt-trend-rows") });
 
+// 推移の読み方（平均 ST の注・重ね方・点の数字）は図の下の段落から見出し「6艇の今節の推移」の「?」へ移した
+// （H5 オーナー承認 12/9、plan.md §14）。開いて文を読む
+async function trendHint(page, card) {
+  await card.locator(".rmt-card-title .term-hint__button").click();
+  const pop = page.locator(".term-hint__popover");
+  await expect(pop).toBeVisible();
+  const text = await pop.innerText();
+  await page.keyboard.press("Escape");
+  return text;
+}
+
 // 選んだ艇の線（点の中の着順と、上の帯の値の無い走の記号を持つ）
 const activeLine = (card) => card.locator(".rmt-trend-series.is-active");
 
@@ -48,19 +59,17 @@ test("今節のSTだけに平均・順位を控えめに表示し375pxで折り�
   await card.getByRole("button", { name: "ST", exact: true }).click();
   const summaries = card.locator(".rmt-trend-st-avg");
   await expect(summaries).toHaveCount(6);
-  await expect(card.locator(".rmt-trend-st-avg-note")).toContainText("未検証");
+  const hint = await trendHint(page, card);
+  expect(hint).toContain("未検証");
   await expect(card.locator(".rmt-trend-last .rmt-trend-st-avg")).toHaveCount(
     0,
   );
   await expect(card.locator(".rmt-trend-row > .rmt-trend-st-avg")).toHaveCount(
     6,
   );
-  await expect(card.locator(".rmt-trend-st-avg-note")).not.toHaveClass(
-    /rmt-spark-note/,
-  );
-  await expect(card.locator(".rmt-spark-note").first()).toContainText(
-    "点の中の数字はその走の着順です",
-  );
+  // 図の下に注の段落は残さない（読み方は見出しの「?」の中）
+  await expect(card.locator(".rmt-trend-st-avg-note, .rmt-spark-note")).toHaveCount(0);
+  expect(hint).toContain("点の中の数字はその走の着順です");
   const chartBounds = () =>
     card.locator(".trc-svg").evaluateAll((els) =>
       els.map((el) => {
@@ -76,7 +85,7 @@ test("今節のSTだけに平均・順位を控えめに表示し375pxで折り�
   ).toBe(0);
   for (const summary of await summaries.all()) {
     await expect(summary).toHaveText(
-      /^(平均\d+\.\d{2}・[1-6]位（\d+走）|[0-2]走のため出さない)$/,
+      /^(平均\d+\.\d{2}・[1-6]位（\d+走）|平均STは[0-2]走のため出さない)$/,
     );
     expect(
       await summary.evaluate((el) => {
@@ -103,7 +112,7 @@ test("今節のSTだけに平均・順位を控えめに表示し375pxで折り�
   await card.getByRole("button", { name: "展示", exact: true }).click();
   await expect(summaries).toHaveCount(0);
   expect(await chartBounds()).toEqual(stBounds);
-  await expect(card.locator(".rmt-trend-st-avg-note")).toHaveCount(0);
+  expect(await trendHint(page, card)).not.toContain("今節平均ST");
 });
 
 test.describe("レースページ再設計（BOA-168）", () => {
@@ -132,9 +141,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(line.locator(".trc-flag-tag")).toHaveCount(1);
     // 数字どうしが重ならない
     expect(overlapsOf(await rectsOf(line.locator(".trc-mark-dot")))).toBe(0);
-    await expect(page.locator(".rmt-spark-note").first()).toContainText(
-      "点の中の数字はその走の着順です",
-    );
+    expect(await trendHint(page, card)).toContain("点の中の数字はその走の着順です");
     await expect(card.locator(".trc-svg")).toHaveAttribute(
       "aria-label",
       "6艇の今節の推移",

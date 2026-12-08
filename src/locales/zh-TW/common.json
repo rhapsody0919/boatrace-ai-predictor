@@ -2777,6 +2777,7 @@
     "postPrelimFlyingNote": "名次下方的「預賽後F」為預賽結束後的比賽中偷跑的選手。官方也保留預賽名次不變，因此計入上方的「列入名次」人數。",
     "trendStAvg": "平均{{avg}}、第{{rank}}名（{{n}}場）",
     "trendStAvgTooFew": "僅{{n}}場，不顯示",
+    "trendStAvgTooFewSubject": "平均ST僅{{n}}場，不顯示",
     "trendStAvgNote": "本節平均ST（不含偷跑場次）與6艇中由快至慢的排名。少於3場不顯示。本節平均ST的效果未驗證，僅供參考。"
   },
   "basicInfo": {

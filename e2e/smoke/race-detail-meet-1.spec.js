@@ -249,12 +249,20 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 期間は「?」の頭へ、読み方は「?」の中へ（plan.md §14、オーナー 2026-12-03）
     await expect(page.locator(".rmt-trend-range")).toHaveText(/^横軸は日付\?$/);
     await page.locator(".rmt-trend-range .term-hint__button").click();
+    // 横軸の「?」は日付の意味（集計期間）だけ。読み方は見出し「6艇の今節の推移」の「?」へ移した（H5 オーナー承認 12/9）
     await expect(page.locator(".term-hint__popover")).toHaveText(
-      /^集計期間: 今節の\d+\/\d+〜\d+\/\d+（このレースの前まで）\s*1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。右端の札の数字は各艇の前走の値です。$/,
+      /^集計期間: 今節の\d+\/\d+〜\d+\/\d+（このレースの前まで）$/,
     );
     await page.keyboard.press("Escape");
-    // 行を押すと下の詳細が変わることを、グラフ側にも書く（表側にだけあった）
-    await expect(page.locator(".rmt-hint").last()).toContainText(
+    const trend = page.locator(".rmt-card").filter({ has: page.locator(".rmt-trend-rows") });
+    await trend.locator(".rmt-card-title .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。",
+    );
+    await page.keyboard.press("Escape");
+    // 「行をタップ」は6艇の今節の表の下の1行だけにし、推移の側には出さない（審査の7点目、H5 12/9）
+    await expect(trend.locator(".rmt-hint")).toHaveCount(0);
+    await expect(page.locator(".rmt-hint").first()).toContainText(
       "下の詳細がその選手に変わります",
     );
     await page.locator(".rmt-metric-chip", { hasText: "展示" }).click();
