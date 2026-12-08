@@ -111,6 +111,6 @@ export const BACKFILL_JOB_DEFS = Object.freeze({
   // cron（vercel.json に人が足す）は5分ごとの JST 22:00〜04:55、ジョブの中で 22:00〜04:50 だけ動く（05:00 の races_init 等を避ける。racer_profiles の
   // 朝は 03:00 まで）。案B（オーナー 2026-12-08）: 2秒おき・1起動120件・1夜 1000→3000→6000→窓で取れるだけ・新しい日から。leaseSec ≥ maxDurationSec を保つ（下回ると起動が重なり速さが2倍）。
   // breakerUrls: 起動の最初に beforeinfo のパスのブレーカーも見る（本番が拒否された日の夜は取りに行かない）。403 は共通の politeFetch がパスを開き、
-  // ジョブ自身が off にする。死活は日をまたげないので 22:00〜23:59 だけを見る。実装: scripts/lib/beforeinfoBackfill/job.js
-  beforeinfo_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/beforeinfo"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/beforeinfo"], activeHoursJst: { start: "22:00", end: "23:59" } },
+  // ジョブ自身が off にする。死活は日をまたげないので 23:00〜23:59 だけを見る。実装: scripts/lib/beforeinfoBackfill/job.js
+  beforeinfo_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/beforeinfo"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/beforeinfo"], activeHoursJst: { start: "23:00", end: "23:59" } },
 });
