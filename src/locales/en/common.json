@@ -859,6 +859,7 @@
   "raceSummary": {
     "title": "Six entrants",
     "helpLabel": "Front-taker tag",
+    "rookieHelpLabel": "Rookie tag",
     "pcLegend": "Win = national win rate, Motor = motor top-2 rate",
     "pcWinRate": "Win",
     "pcMotor": "Motor",
@@ -889,6 +890,12 @@
     "badge": "Front-taker",
     "badgeAria": "Front-taker (racer who often takes an inner course than their lane)",
     "facts": "Front-taking: {{taken}} of {{runs}} races"
+  },
+  "rookieBadge": {
+    "badge": "Rookie",
+    "badgeAria": "Rookie (racer within two years of their first race)",
+    "facts": "Career: {{starts}} races",
+    "firstRun": "First race"
   },
   "racerFrontTaking": {
     "title": "Front-taking tendency",
@@ -4428,7 +4435,7 @@
     "racerConditionStats": "A signed number (+/−) shows the gap from the overall rate (pt). Conditions with fewer than 30 runs show the run count only. Weather, wind and wave height are the values announced just before the race. The number is shown only for a rate whose gap between runs in that condition and all other runs exceeds a rough threshold (|z| ≥ 1.96, no multiple-comparison correction). Conditions with fewer than 5 runs are not listed. Wave height excludes Edogawa (it is recorded in 5 cm steps).",
     "twoRate": "A higher value means the racer finishes in 1st or 2nd more often",
     "localWinRateDiff": "The small figure below is the gap from their own national win rate (+ means higher here). Not shown for racers with no starts here.",
-    "dataRaceTable": "Each row lines up the six racers. Win rate, local win rate, national top-2 rate and avg. ST (official) are official race-card values; the expected-course 1st-place rate combines the last 3 terms of official term results; weight and the previous run this meet are official same-day information. Motor, win rate change, avg. ST (30 starts), ST stability, winning technique and return rate are values we derive from past results. Each row's period is shown under its name. A gold frame marks the best value among the six boats in that row (for avg. ST and ST stability, smaller is better; it does not mean an advantage). Rows with “›” open a detailed analysis page.",
+    "dataRaceTable": "Each row lines up the six racers. Win rate, local win rate, national top-2 rate and avg. ST (official) are official race-card values; the expected-course 1st-place rate combines the last 3 terms of official term results; weight and the previous run this meet are official same-day information. Motor, win rate change, avg. ST (30 starts), ST stability, winning technique and return rate are values we derive from past results. Each row's period is shown under its name. A gold frame marks the best value among the six boats in that row (for avg. ST and ST stability, smaller is better; it does not mean an advantage). Expected-course 1st-place rate, win rate change, return rate and the official motor top-2 rate get no gold frame, because checking them against results showed no difference. Rows with “›” open a detailed analysis page.",
     "racerVenueBreakdown": "This racer's results listed venue by venue. Venues with fewer than 5 starts are left out.",
     "racerBoatBreakdown": "Results grouped by the boat number raced from, not by the course actually entered.",
     "racerBoatReturnTable": "The return rate is the total win and place payouts (per 100 yen) divided by races run × 100 yen. With few races it swings widely: even boat 1 moves about ±40 points over 30 races for win bets. Outer boats swing more. One large payout can push the value up; \"Largest single\" is the share of the largest single win payout. It does not show a difference in ability or the next result",
@@ -4495,6 +4502,7 @@
     "venueTendencyLosing": "When this boat number lost, which of the opponent's winning techniques it most often lost to",
     "venueTendencyExhibitionTop": "When this boat number had the fastest exhibition time, how often it went on to finish 1st (races with a tie for fastest are excluded)",
     "frontTaking": "\"Front-taking\" means entering a course inside the boat's own lane number. Only races before this one, within the past two years, run from lanes 2 to 6 are included; lane 1 races are not. The \"Front-taker\" tag goes to racers with at least {{minRuns}} such races and a front-taking share of {{minRate}}% or more. It summarizes past races and does not show how the next race will be entered",
+    "rookie": "The \"Rookie\" tag goes to racers with registration number 5070 or higher who are within two years (730 days) of their first race. This is a different line from the official Rookie Series (under six years since registration). \"Career\" is the number of races up to the day before this race. False starts, late starts and disqualifications are included; absences are not. Across 158 rookies nationwide (terms 134-139), the top-3 rate was 2.3% in races 1-50 (6,958 races), 5.6% in races 51-100 (6,289), 10.9% in races 101-200 (9,421) and 23.5% in races 201-400 (9,350). These are overall figures not adjusted for course or class, not an outlook for this racer. The number of races is a guide to experience and does not show the result of this race",
     "motorCondition": "Chart of each motor's recent condition at this venue (win rate trend)",
     "racerForm": "Chart of each racer's recent results trend (win rate going up or down)",
     "racerFrontTaking": "Front-taking means entering a course inside the boat number. It counts races within the last 2 years as boats 2 to 6; races as boat 1 are excluded. The \"In-taker\" tag is given to racers with at least {{minRuns}} such races and a front-taking rate of {{minRate}}% or more. It is a tally of past races and does not indicate the entry in the next race",

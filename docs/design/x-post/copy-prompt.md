@@ -48,4 +48,4 @@ docs/design/sns-posting/common-flow.md の「禁止」「面白いコピーの�
 
 ## 結果の記録
 
-使ったときは、オーナーが選んだ題・本文と、選ばれなかった理由を非公開の記録（`~/.config/ryujin/private/sns/x-feature-log.md`）に残す。却下と採用は common-flow.md の「オーナーの判定」に1行ずつ足す。
+使ったときは、オーナーが選んだ題・本文と、選ばれなかった理由を非公開の記録（`~/.config/ryujin/private/sns/x-feature-log.md`）に残す。却下と採用は common-flow.md の6章「オーナーの判定」に1行ずつ足す。

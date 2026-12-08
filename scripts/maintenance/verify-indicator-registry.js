@@ -107,11 +107,13 @@ const motorValues = motor.select({
 expectEq("モーターは自社の再計算を先に使う", motorValues.get(1).value, 45.04);
 expectEq("モーターは取れないとき公式の値", motorValues.get(2).value, 40);
 expectEq("モーターの最良", sorted(bestOfIndicator(motor, motorValues)), [1]);
+expectEq("公式のモーター2連率は金を付けない（gold: \"rejected\"）", sorted(bestOfIndicator(getIndicator("motor.twoRate.official"), motorValues)), []);
 
 const form = getIndicator("racer.form.winRateDelta90d");
 const formOf = (...deltas) =>
   form.select({ analysis: { racerForm: deltas.map((delta, i) => ({ boat_number: i + 1, delta })) } });
-expectEq("調子は上がった艇の最良", sorted(bestOfIndicator(form, formOf(0.3, 0.5, -0.1))), [2]);
+// 勝率の変化と単勝回収率は金を付けない（gold: "rejected"、M 規則2、オーナー 2026-12-07 決定・12/8 H5 承認）
+expectEq("調子は上がった艇の最良", sorted(bestOfIndicator(form, formOf(0.3, 0.5, -0.1))), []);
 expectEq("調子は全員が下がっていれば強調しない", sorted(bestOfIndicator(form, formOf(-0.3, -0.05, -0.1))), []);
 expectEq("調子の書き方は2桁", formatIndicatorParts(form, 0.5), { text: "0.50", unit: "" });
 
@@ -135,7 +137,7 @@ expectEq("展示タイムは小さいほど良い（値の無い艇は比べな�
 
 const ret = getIndicator("racer.winReturnRate.waku180d");
 const retRows = [[1, 0, 300], [2, 12, 104.4], [3, 30, 98]].map(([b, n, v]) => ({ boat_number: b, sample_count: n, win_return_rate: v }));
-expectEq("回収率は走数0の艇を比べない", sorted(bestOfIndicator(ret, ret.select({ analysis: { returnRate: retRows } }))), [2]);
+expectEq("回収率は走数0の艇を比べない", sorted(bestOfIndicator(ret, ret.select({ analysis: { returnRate: retRows } }))), []);
 expectEq("回収率は整数の %", formatIndicatorParts(ret, 104.4), { text: "104", unit: "%" });
 
 const hidden = new Map([[1, { value: 9, hidden: true }], [2, { value: 5, hidden: false }], [3, { value: 3 }]]);
