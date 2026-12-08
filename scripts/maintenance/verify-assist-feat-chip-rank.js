@@ -124,44 +124,58 @@ assert.equal(
   C.feat.recentWin({ of: 4, from: 2, to: 3, racing: 4 }),
   "直近30走の1着率 4艇中2〜3位",
 );
+// 札5種（オーナー 12/8「5件とも推奨どおり」）: 判定の言葉をやめ「項目名 6艇中N位」。押すと値と次の艇の値。決まり手は順位でなく内訳
 assert.deepEqual(
   [
-    C.feat.stFast,
-    C.feat.seriesGood,
-    C.feat.natTop,
-    C.feat.locTop("徳山"),
+    C.feat.stFast(r6(1)),
+    C.feat.seriesGood(r6(1)),
+    C.feat.natTop(r6(1)),
+    C.feat.locTop({ of: 5, from: 1, to: 1, racing: 6 }),
     C.feat.locNone,
-    C.feat.tech("まくり"),
+    C.feat.tech("まくり", 8, 3),
   ],
   [
-    "スタートが早い",
-    "今節好調",
-    "実力上位",
-    "徳山が得意",
+    "平均ST 6艇中1位",
+    "今節の平均着順点 6艇中1位",
+    "全国勝率 6艇中1位",
+    "当地勝率 記録のある5艇中1位",
     "当地の記録なし",
-    "まくりで勝つことが多い",
+    "勝ち決まり手 まくり（1着8回中3回）",
   ],
 );
 assert.deepEqual(
   [
-    C.featWhy.stFast,
-    C.featWhy.seriesGood,
-    C.featWhy.recentWin,
-    C.featWhy.natTop,
-    C.featWhy.locTop,
+    C.featWhy.stFast("0.13", "0.14"),
+    C.featWhy.seriesGood("9.50", "8.57"),
+    C.featWhy.recentWin("42%", "30%"),
+    C.featWhy.natTop("7.29", "6.16"),
+    C.featWhy.locTop("7.57", "6.93"),
     C.featWhy.locNone,
     C.featWhy.tech(5, "まくり", 3),
   ],
   [
-    "平均ST（直近30走）が6艇で一番早い",
-    "今節の平均着順点（前日まで）が6艇で一番高い",
-    "直近30走の1着率が6艇で一番高い",
-    "全国勝率が6艇で一番高い",
-    "当地勝率が6艇で一番高い",
+    "平均ST（直近30走） 0.13（次に早い艇 0.14）",
+    "今節の平均着順点（前日まで） 9.50点（次の艇 8.57点）",
+    "直近30走の1着率 42%（次の艇 30%）",
+    "全国勝率 7.29（次の艇 6.16）",
+    "当地勝率 7.57（次の艇 6.93）",
     "当地勝率の記録が無い",
-    "直近90日の1着5回のうちまくりが3回",
+    "直近90日の1着5回のうちまくりが3回（6艇の比べではない）",
   ],
 );
+// 札の順位と次の艇の値（固定データ）: 平均ST は1号艇が一番早く次は5号艇 0.1383。全国勝率・当地勝率は3号艇が一番で、当地は6号艇の 0.00 を外した5艇
+const chipOf = (boat, id) =>
+  featChips({ boat, today: base, finalRound: true }).find((f) => f.id === id);
+const st = chipOf(1, "stFast");
+assert.deepEqual(
+  [st.key, st.rank.of, st.rank.from, st.rank.to, st.rank.value, st.rank.next],
+  ["st_mean30", 6, 1, 1, 0.132, 0.1383],
+);
+const nat = chipOf(3, "natTop");
+assert.deepEqual([nat.rank.of, nat.rank.value, nat.rank.next], [6, 7.29, 6.16]);
+const loc = chipOf(3, "locTop");
+assert.deepEqual([loc.rank.of, loc.rank.value, loc.rank.next], [5, 7.57, 6.93]);
+assert.equal(C.feat.locTop(loc.rank), "当地勝率 記録のある5艇中1位");
 assert.equal(C.featTitle, "成績から付けた札");
 assert.deepEqual(Object.values(C.factNames), [
   "全国勝率",
