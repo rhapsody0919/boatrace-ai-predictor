@@ -132,7 +132,12 @@ export function getRaceExhibitionTimeBreakdown(raceId) {
       }
 
       return aggregateExhibitionTrendOnClient(raceId);
-    });
+    },
+    undefined,
+    // 展示タイムが1艇も無い結果（展示の前）は保存しない。保存すると展示が DB に入った後も30分、
+    // 開き直しても画面と AI用にコピーに展示が出ない（BOA-497 のモーターと同じ守り）
+    (rows) => Array.isArray(rows) && rows.some((r) => r.exhibition_time != null),
+  );
   }
 
 /**
