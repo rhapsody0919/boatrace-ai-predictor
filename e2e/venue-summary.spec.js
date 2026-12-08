@@ -87,8 +87,9 @@ test("24場で要約2行と title が出て、全国との比べは差の数字�
     await expect(summary).toBeVisible({ timeout: 20000 });
     const head = `${name}の直近1年（${S.to.replaceAll("-", "/")}まで、${n(v.races)}レース）、1コースの1着率は${r1(v)}%`;
     const first = summary.locator("p").first();
+    // 末尾の「?」は差の読み方と偶然の幅を超えた差の説明（V-22、e2e/venue-summary-diff-hint.spec.js）
     await expect(first).toHaveText(
-      `${head}。${nat}${diff(v.courses[0].rate, S.national.courses[0].rate)}pt`,
+      `${head}。${nat}${diff(v.courses[0].rate, S.national.courses[0].rate)}pt?`,
     );
     await expect(summary.locator("p").nth(1)).toContainText(
       "逃げ以外の決まり手の上位3つは",
