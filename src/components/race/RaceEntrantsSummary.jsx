@@ -153,7 +153,6 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
   // 「?」は欄の見出しに1つだけ（札の基準の説明。札が付く選手がいなければ説明する物も無い）
   const hasInya = rows.some((p) => inyaIds.has(`${raceId}:${p.racerId}`));
   const rookieOf = (p) => (p.racerId ? rookies.get(`${raceId}:${p.racerId}`) : undefined);
-  const hasRookie = rows.some((p) => rookieOf(p));
   if (rows.length === 0) return null;
   const list = (
     <>
@@ -178,7 +177,7 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
             />
           </>
         )}
-        {hasRookie && <RookieHelp t={t} />}
+        {rows.some(rookieOf) && <RookieHelp t={t} />}
       </div>
     <ul
       className="race-entrants"
@@ -216,9 +215,7 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
               </span>
             </>
           )}
-          {rookieOf(p) && (
-            <RookieTag number={p.number} badge={rookieOf(p)} rail={variant === "rail"} t={t} />
-          )}
+          {rookieOf(p) && <RookieTag number={p.number} badge={rookieOf(p)} rail={variant === "rail"} t={t} />}
         </li>
       ))}
     </ul>
