@@ -45,7 +45,8 @@
     inset 0 0 0 100vmax var(--ind-best-bg);
 }
 
-.ind-selected-chip {
+/* 2つ重ねて、App.css の button:focus-visible（空色の outline）に焦点が乗っても負けないようにする */
+.ind-selected-chip.ind-selected-chip {
   outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }

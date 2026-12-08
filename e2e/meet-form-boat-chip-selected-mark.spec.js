@@ -45,7 +45,7 @@ for (const { theme, boat } of cases) {
   });
 }
 
-test("キーボードの焦点が選んだ札に乗っても外側の線は残り、焦点は内側の枠で示す（隣の札の焦点は外側の線を使わない）", async ({ page }) => {
+test("キーボードの焦点が選んだ札に乗っても外側の線は残り、焦点は内側の2色の輪で示す（隣の札の焦点は外側の線を使わない）", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/race/2026-10-14-22-12?tab=beforeInfo&boat=2", { waitUntil: "domcontentloaded" });
@@ -54,7 +54,7 @@ test("キーボードの焦点が選んだ札に乗っても外側の線は残�
   const look = (loc) =>
     loc.evaluate((el) => {
       const cs = getComputedStyle(el);
-      return { fv: el.matches(":focus-visible"), outline: cs.outlineStyle, border: cs.borderTopColor };
+      return { fv: el.matches(":focus-visible"), outline: cs.outlineStyle, outlineColor: cs.outlineColor, ring: cs.boxShadow };
     });
   const selected = card.locator("button[data-boat='2']");
   const other = card.locator("button[data-boat='3']");
@@ -65,12 +65,16 @@ test("キーボードの焦点が選んだ札に乗っても外側の線は残�
   const onSelected = await look(selected);
   expect(onSelected.fv).toBe(true);
   expect(onSelected.outline).toBe("solid");
-  expect(onSelected.border).not.toBe(before.border);
+  // 焦点が乗っても選んだ線の色は本文色のまま（全体の button:focus-visible の空色に負けない）
+  expect(onSelected.outlineColor).toBe(before.outlineColor);
+  expect(before.ring).toBe("none");
+  // 金茶の 2px と、地の色の 4px の帯（艇の色と分ける）
+  expect(onSelected.ring).toMatch(/0px 0px 0px 2px inset.*0px 0px 0px 4px inset/);
   await page.keyboard.press("Tab");
   await expect(other).toBeFocused();
   const onOther = await look(other);
   expect(onOther.fv).toBe(true);
   expect(onOther.outline).toBe("none");
-  expect(onOther.border).toBe(onSelected.border);
+  expect(onOther.ring).toBe(onSelected.ring);
   expect((await look(selected)).outline).toBe("solid");
 });

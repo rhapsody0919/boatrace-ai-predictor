@@ -52,10 +52,13 @@
   outline-offset: 2px;
 }
 
-/* 札の焦点は内側の枠で示す。外側の線は選んだ印（.ind-selected-chip）だけが使い、焦点が乗っても消さず、
-   同じ形の輪が2つ並んで色だけで分けることにもしない（ファン評価1周目の P2） */
+/* 札の焦点は内側の2色の輪（金茶と地の色の帯）で示す。外側の線は選んだ印（.ind-selected-chip）だけが使い、
+   焦点が乗っても消さず、同じ形の輪が2つ並んで色だけで分けることにもしない（ファン評価1周目の P2）。
+   金茶だけの枠は赤・青・緑（ライト）や黄（ダーク）の札の地に溶けるので、地の色の帯で艇の色と分ける（2周目の P2） */
 .mft-boat:focus-visible {
-  border-color: var(--brand-accent-primary);
+  box-shadow:
+    inset 0 0 0 2px var(--brand-accent-primary),
+    inset 0 0 0 4px var(--surface-card);
 }
 
 .mft-boat:focus-visible:not(.ind-selected-chip) {
