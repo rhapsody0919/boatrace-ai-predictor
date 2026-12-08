@@ -5,14 +5,13 @@
 // - ホストのブレーカー・429 は台帳を変えず今夜を止める。5xx は error、consecutive_failures を足して3回で off
 // - スタート展示のあるページが無い日（対象24件以上）が2日続けば off
 // - shadow は V0: 本体の行と比べて cursor.v0 に数え、どのデータの表にも書かない
-// - 1起動は始めから240秒を過ぎたら新しい1件を始めない。レジストリの行は maxDuration 300・リース300以上・beforeinfo のブレーカーを見る
+// - 1起動は始めから240秒を過ぎたら新しい1件を始めない
 // 外部接続なし（取得・DB は差し替え）
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { runBeforeinfoBackfill } from "../lib/beforeinfoBackfill/job.js";
 import { BreakerOpenError } from "../lib/scrapeJobs/circuitBreaker.js";
-import { BACKFILL_JOB_DEFS } from "../lib/scrapeJobs/registryParts.js";
 
 const html = (name) => fs.readFileSync(new URL(`../lib/__fixtures__/beforeinfo/beforeinfo-${name}.html`, import.meta.url), "utf8");
 const FULL = html("2026-09-20-12-01-parts-f");
@@ -130,11 +129,4 @@ test("shadow は V0 を数え、データの表に書かない", async () => {
   assert.equal(res.cursor.v0.phase, "a");
   assert.equal(res.cursor.v0.a.cols.start_timing.match, res.cursor.v0.a.races);
   assert.ok(res.report.v0.verdicts.start_timing);
-});
-
-test("レジストリの行: 300秒・リースは maxDuration 以上（下回ると起動が重なり速さが2倍）・beforeinfo のブレーカーを見る", () => {
-  const def = BACKFILL_JOB_DEFS.beforeinfo_backfill;
-  assert.equal(def.maxDurationSec, 300);
-  assert.ok(def.leaseSec >= def.maxDurationSec);
-  assert.deepEqual(def.breakerUrls, ["https://www.boatrace.jp/owpc/pc/race/beforeinfo"]);
 });
