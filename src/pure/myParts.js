@@ -7,7 +7,7 @@
  * judgement: 見立て（龍神の判定）を含む部品。「結果を保証しない」を出す（ADR-0108 決定1）
  */
 import { parseRaceId } from "./raceId.js";
-import { addItem, pruneItems } from "./indicatorLayout.js";
+import { addItem, itemKey, pruneItems, removeItem } from "./indicatorLayout.js";
 
 export const MY_SCENE = "my";
 export const PIN_LIMIT = 10;
@@ -112,6 +112,22 @@ export function togglePinItems(items, raceId, today) {
 /** 生の items にそのレースが入っているか（ボタンの「✓ 気になる」の表示） */
 export const isPinned = (items, raceId) =>
   (items ?? []).some((it) => it.card === "race.pins" && Array.isArray(it.params?.raceIds) && it.params.raceIds.includes(raceId));
+
+/**
+ * 選手・会場のページの「＋マイボードに足す」（spec §4、T5b）の書く操作: 生の items → { items, result }。
+ * 無ければ足す（保存が無い人は既定の上に足す）、あれば外す。result: "added"・"removed"・"limit"（12個）・"invalid"
+ */
+export function toggleSubjectItems(items, item, today) {
+  const added = addItem(items, item, MY_CATALOG, today);
+  if (added.result !== "exists") return added;
+  return removeItem(added.items, itemKey(item, MY_CATALOG), MY_CATALOG, today);
+}
+
+/** 描く items にその部品と主語があるか（ボタンの「✓ マイボードに入っている」の表示） */
+export const hasSubjectItem = (items, item) => {
+  const key = itemKey(item, MY_CATALOG);
+  return (items ?? []).some((it) => itemKey(it, MY_CATALOG) === key);
+};
 
 /** 形の見本の棒の高さ（%）。「部品を足す」の板と既定の帯の見本で、中身の図の形を静止画で示す（screens §3） */
 export const MY_PART_PICS = Object.freeze({
