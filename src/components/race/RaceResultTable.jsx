@@ -2,7 +2,7 @@
  * RaceResult の着順の表（列見出し＋着／艇／選手名／ST／タイムの行）。
  * RaceResult.jsx から移しただけで、描く DOM・文言は変えない。
  */
-import { BOAT_COLORS, getBoatChipBackground } from "../../utils/colors";
+import BoatBadge from "./BoatBadge";
 import { FINISH_MARKS } from "../../utils/raceOutcome";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { formatStShort } from "../../pure/stFormat.js";
@@ -13,16 +13,9 @@ function displayName(name) {
   return name ? name.replace(/[\s\u3000]+/g, " ").trim() : name;
 }
 
+// 艇番は表・一覧の正の BoatBadge（M 規則4、design-system.md 決まり7）。rr-boat-chip は e2e のセレクタのために残す
 export function BoatChip({ number }) {
-  const color = BOAT_COLORS[number] || BOAT_COLORS[1];
-  return (
-    <span
-      className="rr-boat-chip"
-      style={{ background: getBoatChipBackground(number), color: color.text }}
-    >
-      {number}
-    </span>
-  );
+  return <BoatBadge n={number} className="rr-boat-chip" />;
 }
 
 // 着欄の記号の短いラベル（「F（フライング・返還）」等）。記号が分からない返還艇は「返還」、

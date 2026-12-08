@@ -683,8 +683,9 @@ input:focus-visible,
   color: var(--podium-bronze-text);
 }
 
-/* BOA-238: 艇番カラーチップ（公式配色、BOAT_COLORS）。結果テーブルと払戻金の組番表示で共用 */
-.rr-boat-chip {
+/* BOA-238: 艇番カラーチップ（公式配色、BOAT_COLORS）。結果の表・払戻金は BoatBadge（丸、M 規則4）に移ったので、
+   この四角はモーター一覧の枠の列だけ（BoatBadge に付けた rr-boat-chip は e2e のセレクタのため。見た目はここで変えない） */
+.rr-boat-chip:not(.rol-boat-badge) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -995,6 +996,8 @@ input:focus-visible,
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+  /* 丸の札（狭い幅で 1.2rem）より区切りの行が高いと、区切りを持つ2つ目以降の札だけ背が伸び、中央揃えで上端がずれる */
+  line-height: 1;
 }
 
 .rr-pop {
