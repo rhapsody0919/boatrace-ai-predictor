@@ -99,7 +99,7 @@ shadow の mode で回す（書くのは scrape_job_state だけ）。間隔は�
 | 4 | 監視: 過去分の進み（台帳の status ごとの件数）を朝に出す（段1の分と合わせて） |
 | 人 | db-draft §3.2 のマイグレーション（live の前。shadow には要らない）。vercel.json の cron の行（`*/5 14-19 * * *` = JST 23:00〜04:55。ジョブが 04:45 で切る） |
 
-- 変えない物: 今の定時の取得（exhibition）・共通ラッパ・ブレーカー・politeFetch・`beforeinfoParser.js`
+- 変えない物: 今の定時の取得（exhibition）・共通ラッパ・ブレーカー・politeFetch・`beforeInfoParser.js`
 - 取り込んでも、facts の書き手は今これらの列を run_facts に入れない（tilt・parts_changed は NULL で埋めている）。研究は kb_archive_extra を直に読む（service_role・claude_ro）。書き手を直す票は別
 
 ## 8. 範囲の外で見つけた事（2026-12-08、claude_ro）
