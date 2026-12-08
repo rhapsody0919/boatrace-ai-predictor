@@ -112,6 +112,11 @@
   border-radius: var(--radius-md);
 }
 
+.ai-copy-banner__choices--short {
+  /* 短い札（券種・点数・狙い）は幅に応じて並べる（375px で3列） */
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+}
+
 .ai-copy-banner__choice {
   min-height: 44px;
   padding: 4px 8px;
