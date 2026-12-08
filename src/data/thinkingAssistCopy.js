@@ -827,7 +827,7 @@ export const ASSIST_COPY = Object.freeze({
     { step: "⑥買い目", q: "買い目を組んで、オッズに見合うか確かめよう" },
   ]),
   guideRoughSubNone: "1号艇の1着と万舟を、全国の全レースと比べる",
-  guideAxisSub: "大きい数字が1号艇の1着率。札の「6艇中◯位」は今日の順位",
+  guideAxisSub: "大きい数字が1号艇の1着率。札は今日の6艇での順位",
   guideFlowSub: (form, p, att) =>
     att
       ? `${form}の手がかりあり（本番${p}%）。なれば${att}号艇が攻める`
