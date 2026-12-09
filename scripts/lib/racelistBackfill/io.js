@@ -1,0 +1,78 @@
+/**
+ * 出走表の取り直し（段4）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/weather-racelist-backfill.md §5・§6。
+ * 読み取りの失敗は throw（「対象なし」「0件」にしない。ADR-0069）。既存の行が読めなければ書く行を作らない（job.js）。
+ */
+import { FILL_COLUMNS, RACELIST_BACKFILL_SOURCE as SOURCE } from "./plan.js";
+
+export { setModeOff, upsertProgress } from "../boatcast/oritenBackfillIo.js";
+
+const must = (label, { data, error, count }) => {
+  if (error) throw new Error(`${label}: ${error.message}`);
+  return count ?? data ?? [];
+};
+const PAGE = 1000;
+const NULL_FILTER = FILL_COLUMNS.map((c) => `${c}.is.null`).join(",");
+
+/** 今夜（nightStart 以降、until より前）に試した台帳の行の数 */
+export async function countTriedSince(client, nightStart, until = null) {
+  let q = client.from("backfill_progress").select("unit_id", { count: "exact", head: true })
+    .eq("source", SOURCE).gte("last_attempt_at", nightStart);
+  if (until) q = q.lt("last_attempt_at", until);
+  return must("backfill_progress の夜の数の読み取りに失敗しました", await q);
+}
+
+/** 前の夜までに retry になった物（新しい日から） */
+export async function listRetries(client, nightStart, limit) {
+  const rows = must("backfill_progress の取り直しの読み取りに失敗しました",
+    await client.from("backfill_progress").select("unit_id, attempts").eq("source", SOURCE).eq("status", "retry")
+      .lt("last_attempt_at", nightStart).order("target_date", { ascending: false }).order("unit_id").limit(Math.min(limit, PAGE)));
+  return rows.map((r) => ({ raceId: r.unit_id, prev: r }));
+}
+
+/** その日の欠けのある艇を持つレース（1日の欠けの行は 1000 を越える日があるので range の輪で読む） */
+export async function listGapRaceIds(client, date) {
+  const ids = new Set();
+  for (let from = 0; ; from += PAGE) {
+    const rows = must("race_entries の欠けの読み取りに失敗しました",
+      await client.from("race_entries").select("race_id").like("race_id", `${date}-%`).or(NULL_FILTER)
+        .order("race_id").order("boat_number").range(from, from + PAGE - 1));
+    for (const r of rows) ids.add(r.race_id);
+    if (rows.length < PAGE) return [...ids].sort();
+  }
+}
+
+/** 1日の対象（台帳に行の無い物）と、欠けのあるレースの数 */
+export async function listTargets(client, date) {
+  const races = await listGapRaceIds(client, date);
+  const tried = must("backfill_progress の読み取りに失敗しました",
+    await client.from("backfill_progress").select("unit_id").eq("source", SOURCE).eq("target_date", date));
+  const skip = new Set(tried.map((r) => r.unit_id));
+  return { targets: races.filter((id) => !skip.has(id)).map((raceId) => ({ raceId, prev: null })), raceCount: races.length };
+}
+
+/** 1レースの今の行（書く行はこの値を持ち回る。読めなければ throw して書かない） */
+export async function listExisting(client, raceId) {
+  return must("race_entries の読み取りに失敗しました",
+    await client.from("race_entries").select(["race_id", "boat_number", ...FILL_COLUMNS].join(", ")).eq("race_id", raceId).order("boat_number"));
+}
+
+/** 列の集合を固定した行を1回の upsert で書く（plan.buildFixedFillRows が集合をそろえて作る）。書いた行の数 */
+export async function writeFill(client, rows) {
+  if (rows.length === 0) return 0;
+  const { error } = await client.from("race_entries").upsert(rows, { onConflict: "race_id,boat_number" });
+  if (error) throw new Error(`race_entries の書き込みに失敗しました: ${error.message}`);
+  return rows.length;
+}
+
+/** V0: その日に本体の出走表のあるレース（1号艇の行で数える。1000 行の内） */
+export async function listStoredRaceIds(client, date) {
+  const rows = must("race_entries の読み取りに失敗しました",
+    await client.from("race_entries").select("race_id").like("race_id", `${date}-%`).eq("boat_number", 1).order("race_id"));
+  return rows.map((r) => r.race_id);
+}
+
+/** V0: 1レースの本体の行（書く4列と参考の勝率・モーター番号） */
+export async function listStoredRows(client, raceId) {
+  return must("race_entries の読み取りに失敗しました",
+    await client.from("race_entries").select(["boat_number", ...FILL_COLUMNS, "win_rate", "motor_number"].join(", ")).eq("race_id", raceId));
+}
