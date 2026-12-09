@@ -665,6 +665,9 @@
     "accept": "동의",
     "reject": "거부"
   },
+  "adSlot": {
+    "label": "광고"
+  },
   "contactPage": {
     "formTitle": "문의 양식"
   },
