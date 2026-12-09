@@ -4448,8 +4448,12 @@
     "winRate": "In regular races, finish points are 10 for 1st, 8 for 2nd, 6 for 3rd, 4 for 4th, 2 for 5th and 1 for 6th. A higher value means a stronger racer",
     "localWinRate": "The racer's win rate at this venue. A guide to whether this is one of their strong venues",
     "racerConditionStats": "A signed number (+/−) shows the gap from the overall rate (pt). Conditions with fewer than 30 runs show the run count only. Weather, wind and wave height are the values announced just before the race. The number is shown only for a rate whose gap between runs in that condition and all other runs exceeds a rough threshold (|z| ≥ 1.96, no multiple-comparison correction). Conditions with fewer than 5 runs are not listed. Wave height excludes Edogawa (it is recorded in 5 cm steps).",
-    "twoRate": "A higher value means the racer finishes in 1st or 2nd more often",
-    "localWinRateDiff": "The small figure below is the gap from their own national win rate (+ means higher here). Not shown for racers with no starts here.",
+    "twoRate": {
+      "reading": "A higher value means the racer finishes in 1st or 2nd more often"
+    },
+    "localWinRateDiff": {
+      "reading": "The small figure below is the gap from their own national win rate (+ means higher here). Not shown for racers with no starts here."
+    },
     "dataRaceTable": "Each row lines up the six racers. Win rate, local win rate, national top-2 rate and avg. ST (official) are official race-card values; the expected-course 1st-place rate combines the last 3 terms of official term results; weight and the previous run this meet are official same-day information. Motor, win rate change, avg. ST (30 starts), ST stability, winning technique and return rate are values we derive from past results. Each row's period is shown under its name. A gold frame marks the best value among the six boats in that row (for avg. ST and ST stability, smaller is better; it does not mean an advantage). Expected-course 1st-place rate, win rate change, return rate and the official motor top-2 rate get no gold frame, because checking them against results showed no difference. Rows with “›” open a detailed analysis page.",
     "racerVenueBreakdown": "This racer's results listed venue by venue. Venues with fewer than 5 starts are left out.",
     "racerBoatBreakdown": "Results grouped by the boat number raced from, not by the course actually entered.",
@@ -4480,12 +4484,18 @@
     "motorGenTrendRate3": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
     "motorGenTrendExhibitionDiff2": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders. The horizontal axis is days since the motor swap, the same for all six. Tap a boat below to draw it in bold.",
     "motorGenNow": "{{clipped}} {{rowClick}} {{best}}",
-    "form": "+ means the national win rate has gone up; − means it has gone down",
+    "form": {
+      "reading": "+ means the national win rate has gone up; − means it has gone down"
+    },
     "avgSt": "The average start timing on the official race card (official term record, all venues). The national win rate is the race card value and uses a different calculation period. Smaller means faster starts",
     "avgStOfficialPeriod": "The average start timing on the official race card (record from {{from}} to {{to}}, official term record, all venues). The national win rate is the race card value and uses a different calculation period. Smaller means faster starts",
     "avgSt30": "Average start timing over the last 30 races up to the previous day (excludes flying and late starts). Same value as Ryujin Sonar and Thinking Assist. Smaller means faster starts",
-    "st": "A smaller value means the racer starts the race at about the same timing as in the exhibition",
-    "exSt": "Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
+    "st": {
+      "reading": "A smaller value means the racer starts the race at about the same timing as in the exhibition"
+    },
+    "exSt": {
+      "verified": "Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown"
+    },
     "exhibition": "Smaller suggests a stronger engine. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriLap": "Smaller suggests better all-round speed. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriHalfLap": "Smaller is better. Few venues measure it, so there is not yet enough data to check how the fastest of the six relates to 1st place, and no gold frame is shown",
@@ -4496,8 +4506,12 @@
     "adjustmentWeight": "Racers lighter than the minimum carry this weight, so body weight plus this equals the minimum",
     "wakuAllPeriod": "The population differs from the win rate on the official site. The official term resets on May 1 and Nov 1.",
     "todayWeight": "Lighter is said to be an advantage. In our past data, adding it to the other values did not improve how well finishes could be foreseen",
-    "partsChanged": "Parts are often replaced when tuning is not coming together. A replacement is not by itself good or bad",
-    "exhibitionCourse": "The official pre-race value as published. Courses that differ from the boat number are colored and marked as moving inside (e.g. maezuke) or outside. The actual race entry may differ",
+    "partsChanged": {
+      "reading": "Parts are often replaced when tuning is not coming together. A replacement is not by itself good or bad"
+    },
+    "exhibitionCourse": {
+      "reading": "The official pre-race value as published. Courses that differ from the boat number are colored and marked as moving inside (e.g. maezuke) or outside. The actual race entry may differ"
+    },
     "entryCourseDistribution": "How often the boat entered from each course in the race itself, across races where it started from the same boat number as today (since Dec 2025, up to the past 2 years). Wakunari = the course matching the boat number; maezuke = moving into a course inside the boat number. Bars are shown faded for boats with fewer than 6 races",
     "exhibitionTopRate": "1st-place rate, top-2 rate and top-3 rate, limited to races where this boat had the outright fastest exhibition time (since Dec 2025, up to the past 2 years)",
     "meetExhibitionTrend": "The exhibition time from the previous race and the average exhibition time this meet (since the racer started using this motor)",
