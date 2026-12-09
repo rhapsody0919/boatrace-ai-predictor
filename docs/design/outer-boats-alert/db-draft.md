@@ -21,10 +21,12 @@ CREATE TABLE IF NOT EXISTS public.outer_alert_predictions (
   alert6_band    smallint    CHECK (alert6_band BETWEEN 0 AND 2),
   inputs         jsonb       NOT NULL,  -- 朝に使った見込みの元の値（FR-4）。{"1":{"cls":"A1","nwr":6.5,"m2":38.2},"5":{…},"6":{…}}。race_entries は後で上書きされうる
   top_trifecta   jsonb,                 -- 出やすい並び（3連単の組の見込みの上位3〜5件、高い順）。[{"c":[1,5,3],"p":0.079}, …]。作り方の検証が済むまで NULL（画面は NULL なら出さない）
+  top_winners    jsonb,                 -- 1着の見込みの上位3艇と、その艇が1着なら2・3着に来やすい2艇。[{"w":1,"next":[5,3]}, …]。新人の艇は w にしない。% は組の較正の後に足しうる。無ければ NULL
   model_version  text        NOT NULL,
   generated_at   timestamptz NOT NULL DEFAULT now(),
   CHECK (left(race_id, 10) = to_char(race_date, 'YYYY-MM-DD')),
   CHECK (top_trifecta IS NULL OR (jsonb_typeof(top_trifecta) = 'array' AND jsonb_array_length(top_trifecta) BETWEEN 1 AND 5)),
+  CHECK (top_winners IS NULL OR (jsonb_typeof(top_winners) = 'array' AND jsonb_array_length(top_winners) BETWEEN 1 AND 3)),  -- 要素の形は広がりうるので縛らない
   -- 配列は1次元・添字1から・6要素（[5] が5号艇を指す。213 の finish_order と同じ型）
   CHECK (array_ndims(racer_ids) = 1 AND array_lower(racer_ids, 1) = 1 AND cardinality(racer_ids) = 6),
   CHECK (array_ndims(p_win) = 1 AND array_lower(p_win, 1) = 1 AND cardinality(p_win) = 6),
@@ -265,6 +267,12 @@ BEGIN
     VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', '{"c":[1,2,3]}', 't');
     RAISE EXCEPTION 'T1d: 配列でない top_trifecta が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
+  -- T1e. top_winners は NULL か 1〜3件の配列
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, top_winners, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', '[{},{},{},{}]', 't');
+    RAISE EXCEPTION 'T1e: 4件の top_winners が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
   -- T2. 5号艇が新人（p_top3_rookie[5] が値を持つ）の行に alert5_band は入らない
   BEGIN
     INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert5_band, inputs, model_version)
@@ -376,7 +384,7 @@ FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace
 | P2 新人の月の集計の母数 | COMMENT に定義、同じ関数で作る |
 | P3 配列の次元・GRANT を1表ずつ・jsonb_agg の順・途中の月・generated_at・今日デビュー・キーの明示 | 反映 |
 
-追記 2026-12-09（画面のセッションの依頼、オーナーの直し）: outer_alert_predictions.top_trifecta（出やすい並び）。作り方は検証中なので NULL を許す列として先に用意した（マイグレーションの後に列を足す手間を避ける）。
+追記 2026-12-09（画面のセッションの依頼、オーナーの直し）: outer_alert_predictions.top_trifecta（出やすい並び）と top_winners（1着の上位3艇と2・3着に来やすい艇）。作り方は検証中なので NULL を許す列として先に用意した（マイグレーションの後に列を足す手間を避ける）。
 
 追記 2026-12-09（alert-model の照合）: RPC に st_all（平均 ST の材料を 2019-04 から）。
 
