@@ -117,4 +117,9 @@ export const BACKFILL_JOB_DEFS = Object.freeze({
   // cron（vercel.json に人が足す）は5分ごとの JST 01:00〜02:55、ジョブの中で 01:00〜03:00 だけ動く（段3 と窓を分ける）。2秒おき・1起動120件・1夜 1000→3000。
   // breakerUrls に racelist を載せる（ADR-0101 の 12-09 の追記の (i)）: パスのブレーカーの対象はプロセス全体に効くので、本番の出走表の取得も 403 で止まる側になる。
   racelist_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/racelist"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/racelist"], activeHoursJst: { start: "01:00", end: "02:55" } },
+  // 段2a 結果のページ（raceresult）の気象の取り直し（2025-12-03〜2026-09-18。docs/design/past-data-backfill/weather-racelist-backfill.md、ADR-0101 の追記 2026-12-09）。
+  // cron（vercel.json に人が足す）は5分ごとの JST 03:00〜04:55、ジョブの中で 03:00〜04:50 だけ動く。racer_profiles の朝は外す。
+  // breakerUrls に raceresult を載せる（ADR-0101 の 12-09 の追記の (i)）: パスのブレーカーの対象はプロセス全体に効くので、本番の結果の取得も 403 で止まる側になる。
+  // 死活は 03:00〜04:45 を見る。実装: scripts/lib/raceresultBackfill/job.js
+  raceresult_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/raceresult"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/raceresult"], activeHoursJst: { start: "03:00", end: "04:45" } },
 });
