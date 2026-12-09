@@ -4556,7 +4556,7 @@
     "venueDayWater": "How to read: \"Now\" is today's latest observed (on past days or after the last race it says \"R{N} pre-race info\") wind speed (m) and waves (cm). Tailwind blows from Mark 2 toward Mark 1; headwind is the opposite; crosswind blows from the stand side or the far side. Diagonal winds go to the nearer group. The link below names the wind table group that wind falls into. Source: each race's pre-race information (observed at the exhibition). 1st places, 10,000 yen+ trifectas and payouts count settled races only; the base for 10,000 yen+ and the average payout is races with a trifecta payout. Tap the numbers for the breakdown by winning technique and entry course. \"Boat 1 won\" counts by boat number and can differ from the entry-course breakdown when boats move in. Note: this lists that day's observations and does not guarantee the next race's wind or result.",
     "pcRailNumbers": "Both are the official race card values. The national win rate covers the six months up to the race card month; the motor top-2 rate covers races since the motor was put into use. Other periods are in each tab",
     "nigashi": {
-      "reading": "Figures for under 30 runs are shown in a lighter color. The denominator is every run from starting course 2. Today's Boat 2 is assumed to start from course 2; this may differ from the actual entry when a boat moves in.",
+      "reading": "Figures for under 30 runs are shown in a lighter color. Today's Boat 2 is assumed to start from course 2; this may differ from the actual entry when a boat moves in.",
       "verified": "With this many runs, most of the difference between racers is chance. This rate does not describe a racer's trait."
     }
   },
