@@ -346,6 +346,8 @@ check(
   [...bestBoats("loc_win", v([0, 0, 0, 0, 0, 5.2]))].join() === "" &&
     [...bestBoats("loc_win", v([0, 4.1, 6.2, null, 3, 5.2]))].join() === "3",
 );
+// 展示ST には金を付けない（M 規則2、H5 オーナー承認 12/9）。F の艇を含めても、F でない最良の艇（2号艇）にも付かない。
+// 試験の名前は前のまま（guard-weakening が名前の消えた試験を弱めたと数えるため）
 check(
   "bestBoats: 展示ST の F は候補から外す",
   [
@@ -354,7 +356,7 @@ check(
       { boat: 2, value: 0.08 },
       { boat: 3, value: 0.12 },
     ]),
-  ].join() === "2",
+  ].join() === "",
 );
 check(
   "bestBoats: 走数が少ない最良には付けず、次の艇にも繰り下げない",
