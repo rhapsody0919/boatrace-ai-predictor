@@ -6,19 +6,15 @@
  * （オーナー 2026-11-26「既に線がある部品を共通の図へ」）。基準（ST の通常の平均・展示のその日の会場平均）は破線で重ねる。
  */
 import { trendScaleOf } from "../../pure/trendMetricScale.js";
+import { formatSigned } from "../../pure/dataFormat.js";
 import { dayTicksOf, pointOf } from "./meetTrendPoints";
 import TrendChart from "./basic-info/TrendChart";
 import TermHintButton from "./TermHintButton";
 import "./basic-info/TrendChart.css";
 
-// 差の数字に −/+ が付く。緑・赤は付けない（0.02 の線は偶然の幅でない。plan.md §14、G1 束4）。
-// 「踏んでいる」等の文字も出さない（オーナー 2026-11-28）
-const signedDiff = (d) => {
-  const r = Math.round(d * 100) / 100;
-  return r < 0
-    ? `\u2212${Math.abs(r).toFixed(2)}`
-    : `${r > 0 ? "+" : ""}${r.toFixed(2)}`;
-};
+// 差の数字は + / −（U+2212）/ ±0.00（formatSigned、M 規則1）。緑・赤は付けない（0.02 の線は偶然の幅でない。
+// plan.md §14、G1 束4）。「踏んでいる」等の文字も出さない（オーナー 2026-11-28）
+const signedDiff = (d) => formatSigned(d, 2);
 // 「差」の札を付ける（札が無いと直前の「通常 0.14」の幅や式に読める）。札ごと改行で割らない（visual-designer 11/28）
 function StVerdict({ m }) {
   const { t, st } = m;
