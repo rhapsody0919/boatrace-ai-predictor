@@ -76,16 +76,21 @@ function stopOf(decision, res, raceId) {
   return null;
 }
 
+/** 前の夜に試した数（締めに使う）。前の夜が無い・今夜と同じなら null */
+async function triedOnPrevNight(env) {
+  const prevId = env.cursor.ramp?.nightId ?? null;
+  if (prevId === null || prevId === env.win.nightId) return null;
+  const from = base.nightStartOf(prevId, P);
+  return env.io.countTriedSince(env.ctx.client, from, new Date(Date.parse(from) + 86400000).toISOString());
+}
+
+/** 夜の段を決め、今夜の残りを env.budget に置く（前の夜は台帳の数で締める。段1・段3 と同じ決まり） */
 async function openRamp(env) {
-  const { ctx, cursor, win } = env;
-  const prevId = cursor.ramp?.nightId ?? null;
-  let prevTried = null;
-  if (prevId !== null && prevId !== win.nightId) {
-    const start = base.nightStartOf(prevId, P);
-    prevTried = await env.io.countTriedSince(ctx.client, start, new Date(Date.parse(start) + 86400000).toISOString());
-  }
-  cursor.ramp = base.nextRamp(cursor.ramp, { nightId: win.nightId, prevTried, troubled: (ctx.state?.consecutive_failures ?? 0) > 0 }, P);
-  env.budget = base.remainingBudget(await env.io.countTriedSince(ctx.client, win.nightStart), base.nightlyCapOf(cursor.ramp, P), P);
+  const troubled = (env.ctx.state?.consecutive_failures ?? 0) > 0;
+  const ramp = base.nextRamp(env.cursor.ramp, { nightId: env.win.nightId, prevTried: await triedOnPrevNight(env), troubled }, P);
+  env.cursor.ramp = ramp;
+  const tonight = await env.io.countTriedSince(env.ctx.client, env.win.nightStart);
+  env.budget = base.remainingBudget(tonight, base.nightlyCapOf(ramp, P), P);
 }
 
 async function preflight(env) {
