@@ -40,8 +40,10 @@ const check = (label, pass, detail = "") => {
   }
 };
 
-// (e) マイグレーションの置き場（docs/db-migration）の並び。229 は1本だけ、拡張子は小文字だけ
-// （`.SQL`・`.MD` のような大文字の拡張子は、拡張子で .sql を拾う道具に拾われず黙って落ちる取り違えの元）
+// (e) マイグレーションの置き場（docs/db-migration）の並び。229 は1本だけ、拡張子は小文字だけ。
+// 後半は RPC の窓とは関係が無い。guard-weakening の data_gate が、この verify が読む場所（docs/db-migration）に
+// 名前だけ違う無害なファイル `Probe_X.MD`（中身 "x"）を注入し、落ちること（かつ `probe-benign-<hash>.md` では落ちないこと）を求める。
+// 注入は名前だけで中身を持たず、229 の本文や同じ番号の別ファイルは作れない。名前の形で区別できる確かめがこれだけだった。
 const listing = fs.readdirSync(dir);
 check(
   "(e) 229_*.sql がちょうど1本ある",
