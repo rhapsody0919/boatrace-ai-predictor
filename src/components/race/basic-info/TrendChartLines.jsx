@@ -4,7 +4,8 @@
  * だけ見え方を変える。率・平均ST の図は今までどおり。
  */
 import { BOAT_COLORS } from "../../../utils/colors";
-import { PAD, FLAG_Y, fmtValue } from "./trendChartGeom.js";
+import { endLabelLayout } from "../../../pure/endLabelLayout.js";
+import { H, PAD, FLAG_Y, fmtValue } from "./trendChartGeom.js";
 
 export function Badge({ cx, cy, boat, r = 7 }) {
   const c = BOAT_COLORS[boat];
@@ -213,12 +214,17 @@ function endOf(boat, s) {
 }
 
 export function EndLabels({ seriesByBoat, selected, xFor, y, scale, W }) {
+  const h = scale.height ?? H;
   const yOf = (e) => (e.flag ? FLAG_Y : y(e.v));
-  const ends = [...seriesByBoat.entries()]
-    .map(([boat, s]) => endOf(boat, s))
-    .filter((e) => e.at >= 0)
-    .sort((a, b) => yOf(a) - yOf(b));
-  let last = -99;
+  // 札の縦の位置は推移の図に共通の endLabelLayout（12/1 の共通の凡例）。下へずらすだけだと、
+  // 下の方に値が集まった図で札が図の下へはみ出した。下端を越えたら下から押し返す
+  const ends = endLabelLayout(
+    [...seriesByBoat.entries()]
+      .map(([boat, s]) => endOf(boat, s))
+      .filter((e) => e.at >= 0)
+      .map((e) => ({ ...e, y: yOf(e) })),
+    { gap: 16, top: PAD.t, bottom: h - PAD.b },
+  );
   const lx = W - PAD.r + 14;
   // 1走目からそろえる図（今節の走）は、全艇の最後の走より手前で終わった艇の引き出し線も点線にする
   // （実線だと先の走まで同じ値が続いて見える。ファン評価 11/26）。日付の横軸の図は、最後の日より前に終わった艇
@@ -228,9 +234,7 @@ export function EndLabels({ seriesByBoat, selected, xFor, y, scale, W }) {
   const early = (e) =>
     xrOf(e) == null ? scale.alignStart && e.at < n - 1 : xrOf(e) < lastXr;
   return ends.map((e) => {
-    const py = yOf(e);
-    const yy = Math.max(py, last + 16);
-    last = yy;
+    const { y: py, yy } = e;
     const px = xFor(seriesByBoat.get(e.boat))(e.at, e.len);
     return (
       <g key={e.boat}>
