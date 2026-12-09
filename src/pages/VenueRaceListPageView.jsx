@@ -168,9 +168,7 @@ export default function VenueRaceListView({
     />
   );
 
-  // 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687）
-  // 読み込みの後に出す。先に出すと、読み込みの後に見出しへ「節・日目・1R〜12R」の段（375px で約180px）が足され、
-  // 要約が押し下げられた（GSC のモバイルの CLS 不良、2026-12-09 に本番で 0.09）
+  // 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687）。読み込みの後に出す（先に出すと見出しへ足される「節・1R〜12R」の段 約180px に押し下げられた。CLS、2026-12-09）
   const summary = isToday && !loading ? <VenueSummaryWithLink venueCode={venueCode} /> : null;
   const listAndAfter = (
     <>
