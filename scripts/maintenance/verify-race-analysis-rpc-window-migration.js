@@ -40,6 +40,21 @@ const check = (label, pass, detail = "") => {
   }
 };
 
+// (e) マイグレーションの置き場（docs/db-migration）の並び。229 は1本だけ、拡張子は小文字だけ
+// （`.SQL`・`.MD` のような大文字の拡張子は、拡張子で .sql を拾う道具に拾われず黙って落ちる取り違えの元）
+const listing = fs.readdirSync(dir);
+check(
+  "(e) 229_*.sql がちょうど1本ある",
+  listing.filter((f) => /^229_.+\.sql$/.test(f)).length === 1,
+  JSON.stringify(listing.filter((f) => f.startsWith("229"))),
+);
+const oddExt = listing.filter((f) => /\.[^.]*[A-Z][^.]*$/.test(f));
+check(
+  "(e) docs/db-migration に大文字の拡張子のファイルが無い",
+  oddExt.length === 0,
+  JSON.stringify(oddExt),
+);
+
 const day = (base, n) => {
   const d = new Date(`${base}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
