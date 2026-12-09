@@ -111,6 +111,20 @@ function computeStatColumns(breakdown, t) {
   return { ...computeMotorStatColumns(breakdown), venueStatsFailedCell };
 }
 
+// 前検タイムは、今節タブ（RaceMeetTabModel の bestPretest）と同じ決まりで、6艇で最も速い値に金の枠（同じ値は全部、表示の2桁で比べる）。
+// 金の効き目を確かめた指標（M 規則2、オーナー 2026-12-09）。金の読み方（「?」と単独のページの注記）は、金の付いたセルがあるときだけ出す
+function pretestGold(breakdown, ranks) {
+  const bestPretest = bestOf(
+    breakdown.map((r) => ({
+      boat: r.boat_number,
+      value: r.pretest_time === null || r.pretest_time === undefined ? null : Number(r.pretest_time),
+    })),
+    "min",
+    { digits: 2 },
+  );
+  return { bestPretest, hasHighlightedCell: ranks.hasHighlightedCell || bestPretest.size > 0 };
+}
+
 // 画面に出す値を state から導く
 export function useMotorView(m) {
   const {
@@ -135,16 +149,6 @@ export function useMotorView(m) {
           ?.boat_number ?? null)
       : null;
   const cols = computeStatColumns(breakdown, t);
-  // 前検タイムは、今節タブ（RaceMeetTabModel の bestPretest）と同じ決まりで、6艇で最も速い値に金の枠（同じ値は全部、表示の2桁で比べる）。
-  // 金の効き目を確かめた指標（M 規則2、オーナー 2026-12-09）
-  const bestPretest = bestOf(
-    breakdown.map((r) => ({
-      boat: r.boat_number,
-      value: r.pretest_time === null || r.pretest_time === undefined ? null : Number(r.pretest_time),
-    })),
-    "min",
-    { digits: 2 },
-  );
   const ranks = computeRankClasses(rankBreakdown(breakdown, generationStart, selectedRace?.slice(0, 10) ?? null), RATE_DEPS);
   const drillPowerIndexTone = powerIndexTone(
     powerIndex?.power_index,
@@ -155,9 +159,7 @@ export function useMotorView(m) {
     currentParts, expandedParts, ...trend, ...rate, showVenueRank, venueRankCell,
     todayHighlightCourse, ...cols,
     ...ranks,
-    bestPretest,
-    // 金の読み方（「?」と単独のページの注記）は、金の付いたセルがあるときだけ出す
-    hasHighlightedCell: ranks.hasHighlightedCell || bestPretest.size > 0,
+    ...pretestGold(breakdown, ranks),
     drillPowerIndexTone, venueColsLabel: makeVenueColsLabel(t, cols),
     ...computePeriodView(m, PERIOD_DEPS),
     // ディープリンク先の会場が「本日開催中」の一覧に無い（過去レースへ飛んだとき）。

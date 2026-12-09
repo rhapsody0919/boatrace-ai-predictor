@@ -59,3 +59,46 @@ test("前検タイムが6艇とも同じなら、どのセルにも金の枠を�
   await page.locator(".motor-condition-container .trc-head .term-hint__button").click();
   await expect(page.locator(".term-hint__popover")).not.toContainText("前検タイム");
 });
+
+// 金が無いときは読み方（凡例）を出さない。以前は既存の4本が「ベージュの地は」の字で見ていたが、凡例の文を前検の金の読み方に
+// 替えたので、その守りをここで新しい文と金の class で引き継ぐ（取りまとめ 12/10）
+const NOTE = "前検タイムの6艇の中で最も速い値";
+const KOJIMA_7R = "/winning-technique?tab=motor&venue_code=16&race_id=2026-09-30-16-07";
+
+test("前検の行が無い節では、レース詳細のタブの「?」にも金の枠にも前検の読み方を出さない", async ({ page }) => {
+  await page.route("**/rest/v1/motor_pretest_stats*", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "[]" }),
+  );
+  await page.goto(RACE);
+  await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
+  await expect(page.locator(".motor-ranking-table").first()).toBeVisible({ timeout: 30000 });
+  await expect(page.locator(".motor-ranking-table .ind-best")).toHaveCount(0);
+  const button = page.locator(".motor-condition-container .trc-head .term-hint__button");
+  if ((await button.count()) > 0) {
+    await button.click();
+    await expect(page.locator(".term-hint__popover")).not.toContainText(NOTE);
+  }
+  await expect(page.locator(".table-note", { hasText: NOTE })).toHaveCount(0);
+});
+
+const LABEL = { none: "無い", same: "6艇とも同じ", diff: "6艇で違う" };
+for (const pretest of ["none", "same", "diff"]) {
+  test(`単独のモーター調子のページで、前検が${LABEL[pretest]}ときの金の枠と注記`, async ({ page }) => {
+    await page.route("**/rest/v1/motor_pretest_stats*", async (route) => {
+      if (pretest === "none") {
+        await route.fulfill({ status: 200, contentType: "application/json", body: "[]" });
+        return;
+      }
+      const rows = await (await fetchRecorded(route)).json().catch(() => []);
+      const stub = (Array.isArray(rows) ? rows : []).map((r, i) => ({ ...r, pretest_time: pretest === "same" ? 6.75 : 6.9 - i * 0.01, pretest_rank: i + 1 }));
+      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(stub) });
+    });
+    await page.goto(KOJIMA_7R);
+    await expect(page.locator(".motor-venue-rank").first()).toBeVisible({ timeout: 30000 });
+    if (pretest !== "none") await expect(page.locator("td.motor-pretest-cell").first()).toBeVisible();
+    // 金が付くとき（diff）だけ注記を出す。付かないとき（none・same）は金も注記も無い
+    const shown = pretest === "diff" ? 1 : 0;
+    await expect(page.locator(".table-note", { hasText: NOTE })).toHaveCount(shown);
+    expect(await page.locator(".motor-ranking-table td.motor-pretest-cell.ind-best").count() > 0).toBe(shown === 1);
+  });
+}
