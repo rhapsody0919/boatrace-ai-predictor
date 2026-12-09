@@ -26,7 +26,8 @@ const slash = (date) => (date ? date.replaceAll("-", "/") : date);
 // 走数は % の左。隣のカードの dd small（% の右に付く）の余白を左右で入れ替える
 const RUNS_STYLE = { marginLeft: 0, marginRight: "var(--spacing-1, 0.25rem)" };
 // 名前の段の下に数字の段（右寄せ）。隣のカードの行（横並び）の余白はそのまま
-const ROW_STYLE = { flexWrap: "wrap", rowGap: "var(--spacing-1, 0.25rem)" };
+// 名前と数字を1つの塊に寄せ、塊どうしは細線と上下の余白で分ける（visual-designer 12/9 P3）
+const ROW_STYLE = { flexWrap: "wrap", rowGap: 0 };
 const NAME_STYLE = { flexBasis: "100%" };
 const VALUE_STYLE = { marginLeft: "auto" };
 
