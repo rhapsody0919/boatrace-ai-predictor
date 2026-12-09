@@ -2441,8 +2441,8 @@
       "breakdownItem": "{{key}} {{count}}次",
       "breakdownBoat": "{{boat}}號艇 {{count}}次",
       "listSep": "、",
-      "note": "比較對象：{{layer}}（全國，{{period}}）",
-      "noteTruncated": "比較對象：{{layer}}中最新的{{n}}場（全國，{{period}}）",
+      "note": "收集的比賽：{{layer}}（全國，{{period}}）",
+      "noteTruncated": "收集的比賽：{{layer}}中最新的{{n}}場（全國，{{period}}）",
       "lines": {
         "both": "常見為{{standard}}%以上，罕見為未滿{{rare}}%",
         "standard": "常見為{{standard}}%以上",
