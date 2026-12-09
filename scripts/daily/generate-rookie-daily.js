@@ -1,0 +1,156 @@
+/**
+ * 5号艇・6号艇アラートの前日の要約を outer_alert_daily に書く（docs/design/outer-boats-alert/plan.md §1 の手順5・§4・§5、db-draft）。
+ * 画面（anon）は race_facts を RLS で読めないので、昨日の結果の全件（alerts）・直近30日と普段の率の元（boats）・
+ * /holmes の較正（calib）・新人の月の平均（rookie_day・rookie_monthly_avg）を朝のジョブが service_role で作る。
+ *
+ * - 除くレース（boats・alerts・calib）: 結果の無いレース・返還の艇のあるレース・1〜3着がそろわないレース（研究の alert.py の prep と同じ）。
+ *   alerts には excluded=true で残し、n に数えない
+ * - 新人: 登番 > 5069 で、その日に最初の走（RPC の first、無ければその日が初出）から730日以内。rookie_day は has_result のレースの走を
+ *   全部数え（着なしを含む）、top3 は finish_order の頭3つ
+ * - 冪等: race_date の1行を upsert（07:40 と 08:10 の2回とも書き、後の回が前日の結果の訂正を拾う）
+ * - 新人ごとの要約（rookie_daily）と節目（rookie_milestones）は FR-2 の PR で足す
+ *   node scripts/daily/generate-rookie-daily.js [--date=YYYY-MM-DD]（--date は今日。要約するのはその前日）
+ */
+import { fileURLToPath } from "node:url";
+import { supabase, fetchAll } from "../lib/supabaseClient.js";
+import { getTodayDateJST, parseDateArg, addDaysToDateString } from "../lib/dateUtils.js";
+
+export const ALERT_BOATS = Object.freeze([5, 6]);
+export const ROOKIE_MIN = 5069;
+const ROOKIE_DAYS = 730;
+const MONTHS = 24;
+
+/** そのレースを数えないか（純関数） */
+export function isExcluded(f) {
+  if (!f.has_result || !Array.isArray(f.finish_order)) return true;
+  if (Array.isArray(f.refund_boats) && f.refund_boats.length > 0) return true;
+  return f.finish_order.slice(0, 3).some((b) => b == null);
+}
+
+/** 艇の着（finish_order の中の位置）。無ければ null */
+const posOf = (f, boat) => {
+  const i = Array.isArray(f?.finish_order) ? f.finish_order.indexOf(boat) : -1;
+  return i >= 0 ? i + 1 : null;
+};
+const within = (pos, k) => pos != null && pos <= k;
+
+/** 0.1 刻みの10の帯に、見込みと当たりを数える（lo ≤ p < hi、最後の帯だけ hi を含む。純関数） */
+export function calibBins(pairs) {
+  const bins = Array.from({ length: 10 }, (_, i) => ({ lo: i / 10, hi: (i + 1) / 10, n: 0, hit: 0 }));
+  for (const [p, hit] of pairs) {
+    if (typeof p !== "number" || !Number.isFinite(p)) continue;
+    const b = bins[Math.min(9, Math.max(0, Math.floor(p * 10)))];
+    b.n += 1;
+    b.hit += hit ? 1 : 0;
+  }
+  return bins;
+}
+
+/** 較正（純関数）。top3 は画面に出す値（新人の艇は p_top3_rookie）、top2・win は新人の艇を除く */
+export function calibOf(counted, predictionOf) {
+  const pairs = { top3: [], top2: [], win: [] };
+  for (const f of counted) {
+    const p = predictionOf.get(f.race_id);
+    if (!p) continue;
+    for (let i = 0; i < 6; i += 1) {
+      const pos = posOf(f, i + 1);
+      const rookie = p.p_top3_rookie?.[i] != null;
+      pairs.top3.push([rookie ? p.p_top3_rookie[i] : p.p_top3?.[i], within(pos, 3)]);
+      if (rookie) continue;
+      pairs.top2.push([p.p_top2?.[i], within(pos, 2)]);
+      pairs.win.push([p.p_win?.[i], pos === 1]);
+    }
+  }
+  return { top3: calibBins(pairs.top3), top2: calibBins(pairs.top2), win: calibBins(pairs.win) };
+}
+
+/**
+ * 前日の要約（純関数）
+ * @param {{ facts: object[], predictions: object[] }} input facts は race_facts（race_id・has_result・finish_order・refund_boats）、
+ *   predictions は outer_alert_predictions（帯と p_*）
+ */
+export function summarizeDay({ facts, predictions }) {
+  const factOf = new Map(facts.map((f) => [f.race_id, f]));
+  const counted = facts.filter((f) => !isExcluded(f));
+  const alerts = predictions
+    .flatMap((p) => ALERT_BOATS.filter((b) => p[`alert${b}_band`] != null).map((boat) => {
+      const f = factOf.get(p.race_id);
+      return { race_id: p.race_id, boat, band: p[`alert${boat}_band`], pos: posOf(f, boat), excluded: !f || isExcluded(f) };
+    }))
+    .sort((a, b) => (a.race_id === b.race_id ? a.boat - b.boat : a.race_id < b.race_id ? -1 : 1));
+  const boats = Object.fromEntries(ALERT_BOATS.map((boat) => {
+    const mine = alerts.filter((a) => a.boat === boat && !a.excluded);
+    return [String(boat), {
+      all_n: counted.length,
+      all_top3: counted.filter((f) => within(posOf(f, boat), 3)).length,
+      alert_n: mine.length,
+      alert_top3: mine.filter((a) => within(a.pos, 3)).length,
+    }];
+  }));
+  return { boats, alerts, calib: calibOf(counted, new Map(predictions.map((p) => [p.race_id, p]))) };
+}
+
+/** その日の新人の走（純関数）。firstRun は登番 → 最初の走の日（無ければその日が初出） */
+export function rookieDayOf(facts, firstRun, day) {
+  const from = addDaysToDateString(day, -ROOKIE_DAYS);
+  const out = { n: 0, top3: 0 };
+  for (const f of facts.filter((x) => x.has_result)) {
+    (f.racer_ids ?? []).forEach((rid, i) => {
+      if (!(rid > ROOKIE_MIN) || (firstRun.get(rid) ?? day) < from) return;
+      out.n += 1;
+      out.top3 += within(posOf(f, i + 1), 3) ? 1 : 0;
+    });
+  }
+  return out;
+}
+
+/** 直近の日ごとの rookie_day を月で足し上げる（純関数。古い月から） */
+export function monthlyAvgOf(rows) {
+  const byMonth = new Map();
+  for (const { race_date: d, rookie_day: r } of rows) {
+    const m = d.slice(0, 7);
+    const acc = byMonth.get(m) ?? { m, n: 0, top3: 0 };
+    byMonth.set(m, { m, n: acc.n + (r?.n ?? 0), top3: acc.top3 + (r?.top3 ?? 0) });
+  }
+  return [...byMonth.values()].sort((a, b) => (a.m < b.m ? -1 : 1));
+}
+
+async function firstRuns(rids, day) {
+  const out = new Map();
+  for (let i = 0; i < rids.length; i += 100) {
+    const { data, error } = await supabase.rpc("outer_alert_racer_history", { p_racer_ids: rids.slice(i, i + 100), p_before: day, p_rookie_min: ROOKIE_MIN });
+    if (error) throw new Error(`outer_alert_racer_history: ${error.message}`);
+    for (const [rid, v] of Object.entries(data.first)) if (v.run) out.set(Number(rid), v.run);
+  }
+  return out;
+}
+
+async function main() {
+  if (!supabase) throw new Error("Supabase の環境変数が無い");
+  const today = parseDateArg() || getTodayDateJST();
+  const day = addDaysToDateString(today, -1);
+  const byDay = (q) => q.gte("race_id", day).lt("race_id", today).order("race_id");
+  const [facts, predictions, history] = await Promise.all([
+    fetchAll("race_facts", "race_id,has_result,finish_order,refund_boats,racer_ids", byDay),
+    fetchAll("outer_alert_predictions", "race_id,alert5_band,alert6_band,p_win,p_top2,p_top3,p_top3_rookie", byDay),
+    fetchAll("outer_alert_daily", "race_date,rookie_day", (q) => q.gte("race_date", `${addDaysToDateString(day, -MONTHS * 31).slice(0, 7)}-01`).lt("race_date", day).order("race_date")),
+  ]);
+  if (facts.length === 0) throw new Error(`${day} の race_facts が0件（facts の組み立てが止まっている）`);
+  const rookies = [...new Set(facts.flatMap((f) => f.racer_ids ?? []).filter((r) => r > ROOKIE_MIN))].sort((a, b) => a - b);
+  const rookieDay = rookieDayOf(facts, await firstRuns(rookies, day), day);
+  const { boats, alerts, calib } = summarizeDay({ facts, predictions });
+  const row = {
+    race_date: day, boats, alerts, calib, rookie_day: rookieDay,
+    rookie_monthly_avg: monthlyAvgOf([...history, { race_date: day, rookie_day: rookieDay }]).slice(-MONTHS), generated_at: new Date().toISOString(),
+  };
+  const { error } = await supabase.from("outer_alert_daily").upsert(row, { onConflict: "race_date" });
+  if (error) throw new Error(`outer_alert_daily の書き込み: ${error.message}`);
+  console.log(`${day}: レース ${facts.length}（数える ${boats["5"].all_n}）・アラート ${alerts.length} 件・新人の走 ${rookieDay.n} → outer_alert_daily`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(`❌ ${e.message}`);
+    process.exit(1);
+  });
+}
