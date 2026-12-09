@@ -6,7 +6,6 @@ import { Link } from "react-router-dom";
 
 import Header from "../components/Header";
 import AssistViewSwitch from "../components/race/assist/AssistViewSwitch";
-import TermHintButton from "../components/race/TermHintButton.jsx";
 
 import Breadcrumb from "../components/Breadcrumb";
 import LoadingScreen from "../components/LoadingScreen";
@@ -27,6 +26,7 @@ import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
 import RacePcNow from "../components/race/RacePcNow";
 import { useEntrantBadges } from "../hooks/useEntrantBadges";
+import RaceKicker from "./RaceDetailKicker";
 import AdSlot from "../components/AdSlot";
 
 // ヘッダーの左右を本文の列にそろえる（Header.css の body.race-wide-header）
@@ -50,36 +50,6 @@ export function InvalidUrlView({ t, localize }) {
       </div>
     </>
   );
-}
-
-function RaceKicker({ gradeConfig, seriesTitle }) {
-  return gradeConfig || seriesTitle ? (
-    <p className="race-detail-kicker">
-      {gradeConfig && (
-        // 札と「グレードとは」の「?」を1つの塊にし、「?」が節タイトルの説明に見えないようにする
-        // （「?」の無かった7語、オーナー 2026-12-03。ファン評価 P2）
-        <span className="race-detail-grade-group">
-          <span
-            className="race-detail-grade"
-            style={{ backgroundColor: gradeConfig.color }}
-            translate="no"
-          >
-            {gradeConfig.label}
-          </span>
-          <TermHintButton termKey="raceGrade" />
-        </span>
-      )}
-      {seriesTitle && (
-        <span
-          className="race-detail-kicker__title"
-          title={seriesTitle}
-          translate="no"
-        >
-          {seriesTitle}
-        </span>
-      )}
-    </p>
-  ) : null;
 }
 
 function StageChipView({ stageChip }) {
@@ -159,7 +129,19 @@ function EmptyNotice({ message, raceListLink, t }) {
   );
 }
 
-function RaceDetailLoaded({
+// 出走6艇の札が届くまで読み込みの画面を保つ（先に描くと札で欄が伸び、下のタブと中身がずれる＝CLS。useEntrantBadges）
+function RaceDetailLoaded(props) {
+  const { prediction, raceId, t } = props;
+  const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
+  const badges = useEntrantBadges(showEntrants ? prediction?.allPlayers : null, raceId);
+  if (showEntrants && !badges.settled) {
+    return <LoadingScreen title={t("home.loadingTitle")} description={t("home.loadingDesc")} />;
+  }
+  return <RaceDetailLoadedView {...props} badges={badges} />;
+}
+
+function RaceDetailLoadedView({
+  badges,
   t,
   raceId,
   parsed,
@@ -181,11 +163,6 @@ function RaceDetailLoaded({
   const hasSide = useMinWidth(1800);
   useRootClass("body", "race-pc-header", isPc);
   const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
-  const badges = useEntrantBadges(showEntrants ? prediction?.allPlayers : null, raceId);
-  // 出走6艇の札が届くまで読み込みの画面を保つ（先に描くと札で欄が伸び、下のタブと中身がずれる＝CLS）
-  if (showEntrants && !badges.settled) {
-    return <LoadingScreen title={t("home.loadingTitle")} description={t("home.loadingDesc")} />;
-  }
   const main = (
     <RaceDetailMain
       {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
