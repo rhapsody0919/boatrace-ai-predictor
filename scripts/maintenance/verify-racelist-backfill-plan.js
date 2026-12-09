@@ -1,0 +1,118 @@
+// 出走表の取り直し（段4）の純関数（scripts/lib/racelistBackfill/plan.js）が、設計 weather-racelist-backfill.md §3〜§6 どおりに判断し行を作ることを守る
+// - 窓は JST 01:00〜03:00 だけ（日をまたがない。23:00・00:59・03:00 は外）、1夜は 1,000 → 3,000 で据え置き
+// - 403（素の 403・パスのブレーカー）は off、429・503・ホストのブレーカーは今夜を止める、5xx・時間切れは error、6艇を読めないページは retry
+// - 書く行は欠けのある艇だけ、全行が同じ列（race_id・boat_number・体重・支部・F数・L数）、既存の値はページと違っても持ち回る、V0 で落ちた列は書かない
+// - 欠けがあるのにページから1つも埋まらない・艇が合わないは retry（黙って done にしない）。台帳は source=racelist、3回で failed
+// - V0: 2026-10〜11 を1日5レース、書く4列だけが合否、F数がページで増えた艇は fUp に分ける
+// 外部接続なし
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { parseRaceListPage } from "../lib/raceListParser.js";
+import { nextRamp, nightlyCapOf, nightStartOf } from "../lib/boatcast/oritenBackfillPlan.js";
+import * as plan from "../lib/racelistBackfill/plan.js";
+
+const entriesOf = (name) => parseRaceListPage(fs.readFileSync(new URL(`../lib/__fixtures__/raceInfo/racelist-${name}.html`, import.meta.url), "utf8")).entries;
+const L1 = entriesOf("2026-06-19-02-04-l1");
+const ABSENT = entriesOf("2026-09-16-23-12-absent");
+const at = (jst) => new Date(`${jst}+09:00`);
+const P = plan.RACELIST_BACKFILL_POLICY;
+
+test("窓は JST 01:00〜03:00 だけ、夜の始まりは段1の nightStartOf と同じ", () => {
+  for (const t of ["2026-12-10T23:00:00", "2026-12-10T00:59:00", "2026-12-10T03:00:00", "2026-12-10T12:00:00"]) {
+    assert.equal(plan.sameDayWindow(at(t)).inWindow, false, t);
+  }
+  const w = plan.sameDayWindow(at("2026-12-10T01:00:00"));
+  assert.deepEqual(w, { inWindow: true, nightId: "2026-12-10", nightStart: "2026-12-09T16:00:00.000Z" });
+  assert.equal(plan.sameDayWindow(at("2026-12-10T02:59:00")).nightId, "2026-12-10");
+  assert.equal(nightStartOf("2026-12-10", P), w.nightStart);
+  assert.throws(() => plan.sameDayWindow(at("2026-12-10T01:00:00"), { ...P, windowStartMin: 22 * 60 }), /日をまたがない/);
+});
+
+test("1夜は 1,000 → 3,000 で据え置き、間隔は2秒", () => {
+  let r = null;
+  const caps = [];
+  for (let d = 1; d <= 8; d++) {
+    r = nextRamp(r, { nightId: `2026-12-0${d}`, prevTried: r ? nightlyCapOf(r, P) : null, troubled: false }, P);
+    caps.push(nightlyCapOf(r, P));
+  }
+  assert.deepEqual(caps, [1000, 1000, 3000, 3000, 3000, 3000, 3000, 3000]);
+  assert.deepEqual([plan.intervalOf(null), plan.intervalOf({ stage: 1 })], [2000, 2000]);
+  const steps = { ...P, intervalsMs: [5000, 3000] };
+  assert.deepEqual([plan.intervalOf(null, steps), plan.intervalOf({ stage: 1 }, steps), plan.intervalOf({ stage: 7 }, steps)], [5000, 3000, 5000]);
+});
+
+test("応答の扱いと URL", () => {
+  const key = "host:boatrace.jp/owpc/pc/race/racelist";
+  assert.equal(plan.classifyResponse({ breakerKey: key }), "off");
+  assert.equal(plan.classifyResponse({ breakerKey: "host:boatrace.jp" }), "stop_night");
+  assert.equal(plan.classifyResponse({ status: 403 }), "off");
+  assert.equal(plan.classifyResponse({ status: 429 }), "stop_night");
+  assert.equal(plan.classifyResponse({ status: 503 }), "stop_night");
+  assert.equal(plan.classifyResponse({ status: 500 }), "error");
+  assert.equal(plan.classifyResponse({ status: null, timedOut: true }), "error");
+  assert.equal(plan.classifyResponse({ status: 200, entries: 6 }), "parsed");
+  assert.equal(plan.classifyResponse({ status: 200, entries: 0 }), "retry");
+  assert.equal(plan.classifyResponse({ status: 200, entries: 5 }), "retry");
+  assert.equal(plan.racelistUrl("2026-06-19-02-04"), "https://www.boatrace.jp/owpc/pc/race/racelist?rno=4&jcd=02&hd=20260619");
+});
+
+const RID = "2026-06-19-02-04";
+const existing = (over = {}) => L1.map((e) => ({ race_id: RID, boat_number: e.boat_number, weight_kg: null, branch: null, f_count: null, l_count: null, ...(over[e.boat_number] ?? {}) }));
+
+test("書く行は欠けのある艇だけ・列は固定・既存の値は持ち回る", () => {
+  const ex = existing({ 1: { weight_kg: 49.0, branch: "三重", f_count: 1, l_count: 0 }, 2: { branch: "愛知" } });
+  const out = plan.buildFixedFillRows(ex, L1);
+  assert.equal(out.needed, 5);
+  assert.equal(out.rows.length, 5);
+  assert.ok(out.rows.every((r) => Object.keys(r).sort().join(",") === "boat_number,branch,f_count,l_count,race_id,weight_kg"));
+  const b2 = out.rows.find((r) => r.boat_number === 2);
+  assert.deepEqual(b2, { race_id: RID, boat_number: 2, weight_kg: 49.8, branch: "愛知", f_count: 0, l_count: 0 }, "既存の支部はページ（静岡）と違っても持ち回る");
+  assert.deepEqual(out.rows.find((r) => r.boat_number === 5), { race_id: RID, boat_number: 5, weight_kg: 47.1, branch: "埼玉", f_count: 0, l_count: 1 });
+  assert.equal(out.filledCells, 19);
+  assert.equal(plan.fillDecision(out), "done");
+});
+
+test("V0 で落ちた列は書かず、列の集合からも外す", () => {
+  const out = plan.buildFixedFillRows(existing(), L1, { ...P, nullColumns: ["weight_kg"] });
+  assert.ok(out.rows.every((r) => !("weight_kg" in r) && Object.keys(r).length === 5));
+  assert.equal(out.filledCells, 18);
+});
+
+test("欠けが無ければ書かずに done、埋まらない・艇が合わないは retry", () => {
+  const full = L1.map((e) => ({ race_id: RID, boat_number: e.boat_number, weight_kg: 50, branch: "x", f_count: 0, l_count: 0 }));
+  const none = plan.buildFixedFillRows(full, L1);
+  assert.deepEqual([none.rows.length, none.needed, plan.fillDecision(none)], [0, 0, "done"]);
+  const blank = L1.map((e) => ({ boat_number: e.boat_number, weight_kg: null, branch: null, f_count: null, l_count: null }));
+  const empty = plan.buildFixedFillRows(existing(), blank);
+  assert.deepEqual([empty.filledCells, plan.fillDecision(empty)], [0, "retry"]);
+  const five = plan.buildFixedFillRows(existing(), L1.slice(0, 5));
+  assert.deepEqual([five.unmatched, plan.fillDecision(five)], [[6], "retry"]);
+});
+
+test("台帳は source=racelist、3回目の retry で failed", () => {
+  const nowIso = "2026-12-10T16:30:00.000Z";
+  const done = plan.nextProgressRow(null, { raceId: RID, decision: "done", httpStatus: 200, nowIso });
+  assert.deepEqual([done.source, done.unit_id, done.target_date, done.status, done.attempts, done.last_error], ["racelist", RID, "2026-06-19", "done", 1, null]);
+  const r2 = plan.nextProgressRow({ attempts: 1 }, { raceId: RID, decision: "retry", httpStatus: 200, error: "埋まらない", nowIso });
+  const r3 = plan.nextProgressRow({ attempts: 2 }, { raceId: RID, decision: "retry", httpStatus: 200, nowIso });
+  assert.deepEqual([r2.status, r2.last_error, r3.status, r3.last_error], ["retry", "埋まらない", "failed", "HTTP 200"]);
+  assert.throws(() => plan.nextProgressRow(null, { raceId: RID, decision: "error", httpStatus: 500, nowIso }), /台帳に書かない/);
+});
+
+test("V0: 抜き取りの日、書く4列だけが合否、F数の増えは fUp", () => {
+  const days = plan.v0Days();
+  assert.deepEqual([days.length, days[0], days.at(-1)], [61, { date: "2026-10-01", k: 5 }, { date: "2026-11-30", k: 5 }]);
+  const stored = ABSENT.map((e) => ({ boat_number: e.boat_number, weight_kg: e.weight_kg, branch: e.branch, f_count: e.f_count, l_count: e.l_count, win_rate: e.win_rate, motor_number: e.motor_number }));
+  stored[1] = { ...stored[1], f_count: 0, win_rate: 7.0 };
+  let acc = {};
+  for (let i = 0; i < 50; i++) acc = plan.tallyV0(acc, `2026-09-16-23-${i}`, stored, ABSENT);
+  assert.equal(acc.fUp, 50);
+  assert.deepEqual(acc.cols.f_count, { match: 250, mismatch: 50, filled: 0, lost: 0, bothNull: 0, skip: 0 });
+  assert.equal(acc.mismatches.length, 20);
+  const v = plan.v0FillVerdicts(acc.cols);
+  assert.deepEqual(Object.keys(v).sort(), ["branch", "f_count", "l_count", "weight_kg"]);
+  assert.deepEqual([v.weight_kg.pass, v.f_count.pass, v.f_count.n], [true, false, 300]);
+  assert.equal(plan.v0FillVerdicts(plan.tallyV0({}, "r", stored, ABSENT).cols).weight_kg.pass, null, "300艇に届くまで合否を出さない");
+  assert.equal(acc.cols.win_rate.mismatch, 50);
+});
