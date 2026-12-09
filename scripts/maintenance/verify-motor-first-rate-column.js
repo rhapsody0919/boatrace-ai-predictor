@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * モータ情報の一覧の1着率の列: 最大に金枠（motor-stat-rank1）を付けず、見出しの下に値の出どころ「会場公式の集計」を書き（「入れ替え後」と日付は書かない。値は会場公式サイトの集計で、期間が使用開始日と一致すると確かめられない）、優出数・優勝数の金枠は残す（束18）。
+ * モータ情報の一覧の1着率の列: 最大に金枠（motor-stat-rank1）を付けず、見出しの下に値の出どころ「会場公式の集計」を書き（「入れ替え後」と日付は書かない。値は会場公式サイトの集計で、期間が使用開始日と一致すると確かめられない）、優出数・優勝数の最大にも金枠を付けない（M 規則2、オーナー 2026-12-09。前は束18で残していた）。
  * 純関数 computeRankClasses と、描いた見出し（MotorListHead）で見る（DB・ネット不要）。オーナーのまとめC の承認（2026-12-02）。
  * 値の下の「N走中」は行のセル（MotorVenueStatCells）を描いて見る。
  */
@@ -29,7 +29,7 @@ const check = (name, ok, detail = "") => {
     { final_count: 2, championship_count: 0 },
   ];
   const c = computeRankClasses(breakdown, { bestOf });
-  check("優出数・優勝数の最大には金枠が付く（残す）", c.finalCountRankClass(1) === "motor-stat-rank1" && c.championshipCountRankClass(1) === "motor-stat-rank1" && c.finalCountRankClass(0) === "");
+  check("優出数・優勝数の最大にも金枠を付けない（M 規則2、H5 オーナー承認 12/9）", [0, 1, 2].every((i) => c.finalCountRankClass(i) === "" && c.championshipCountRankClass(i) === "") && c.hasHighlightedCell === false);
   check("1着率の金枠の関数は返さない（外した）", c.firstPlaceRateRankClass === undefined);
 }
 

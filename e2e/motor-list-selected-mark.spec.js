@@ -42,9 +42,10 @@ test("金（優出数・優勝数の1位）のセルがある行を選んでも�
   await page.goto("/race/2026-09-29-16-12?tab=motor&boat=1");
   const selected = page.locator(".mcc-list-table .motor-ranking-row.ind-selected-row");
   await expect(selected).toHaveCount(1, { timeout: 90000 });
-  const gold = selected.locator("td.motor-stat-rank1");
-  await expect(gold.first()).toBeVisible();
-  const shadow = await gold.first().evaluate((td) => getComputedStyle(td).boxShadow);
-  expect(shadow).toMatch(/0px 0px 0px 1px inset/);
+  // 優出数・優勝数の最大にも金を付けない（M 規則2、H5 オーナー承認 12/9）。1号艇（優出数6・優勝数1の最大）を選んでも金の枠は無く、
+  // 行の上下の線だけが付く。試験の名前は前のまま（guard-weakening が名前の消えた試験を弱めたと数えるため）
+  await expect(selected.locator("td.motor-stat-rank1")).toHaveCount(0);
+  await expect(page.locator(".mcc-list-table td.motor-stat-rank1")).toHaveCount(0);
+  const shadow = await selected.locator("td").first().evaluate((td) => getComputedStyle(td).boxShadow);
   expect(shadow).toMatch(/0px 2px 0px 0px inset/);
 });

@@ -162,39 +162,13 @@ export function computeStatColumns(breakdown) {
   };
 }
 
-// 1位だけを金で示す（同値は全部、全艇同値なら無し）。優出数・優勝数の事実の最大に使う（1着率には付けない。
-// 母数（走数）が艇ごとに違う率の最大は事実の最大でない。オーナーのまとめC の承認 2026-12-02）。以前は2位も薄い金で示していたが、
-// レース詳細の色分けのルール（最良だけ金。docs/design/race-detail-ui-unify R1）にそろえた。
-// 引数は breakdown の行番号
-function rankClassFor(bestOf, highlightBestSets, values, digits) {
-  const best = bestOf(
-    values.map((value, i) => ({ boat: i, value })),
-    "max",
-    { digits },
-  );
-  highlightBestSets.push(best);
-  return (i) => (best.has(i) ? "motor-stat-rank1" : "");
-}
-
-export function computeRankClasses(breakdown, { bestOf }) {
-  const highlightBestSets = [];
-  const finalCountRankClass = rankClassFor(
-    bestOf,
-    highlightBestSets,
-    breakdown.map((r) => r.final_count),
-    0,
-  );
-  const championshipCountRankClass = rankClassFor(
-    bestOf,
-    highlightBestSets,
-    breakdown.map((r) => r.championship_count),
-    0,
-  );
-  const hasHighlightedCell = highlightBestSets.some((best) => best.size > 0);
-  return {
-    finalCountRankClass, championshipCountRankClass,
-    hasHighlightedCell,
-  };
+// 優出数・優勝数の最大にも金を付けない。以前はオーナーのまとめC（2026-12-02）で「事実の最大」として付けていたが、
+// 金の効き目の検証（M 規則2、docs/design/gold-best-of-six/in-db-result.md）で、金の艇の1着が艇番からの期待を上回る差の
+// 95% 区間の下端が、前半・後半とも 2pt に届かなかった（優出数 0.9／1.3pt、優勝数 0.3／0.4pt）。偶然の幅を超えた所だけに色を付ける
+// 決まり（plan.md §14）に合わせて外した（オーナー 2026-12-09「1と3は推奨通りで良い」）。呼ぶ側（行の部品・注記）の形は残し、どの艇にも印を付けない
+export function computeRankClasses() {
+  const none = () => "";
+  return { finalCountRankClass: none, championshipCountRankClass: none, hasHighlightedCell: false };
 }
 
 // 期間を選んで中身が変わるか・期間を切り詰めたか（期間トグルを出すかは画面の側）
