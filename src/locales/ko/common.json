@@ -2676,6 +2676,7 @@
     "compareSubSeriesExcluded": "같은 우승전을 목표로 하는 선수는 {{all}}명(순위 대상 {{total}}명. 아래에 이름을 적은 {{excluded}}명 제외).",
     "compareSubSeries": "같은 우승전을 목표로 하는 선수는 {{total}}명.",
     "borderLine": "준결승전 기준은 {{slots}}위({{rate}}).",
+    "borderLineDotted": "{{goal}} 기준은 {{slots}}위({{rate}})＝파란 점선.",
     "rankTiedTitle": "동률 {{tied}}명",
     "pretestCell": "{{time}}（{{rank}}위）",
     "rowHint": "행을 누르면 아래 상세가 그 선수로 바뀝니다.",

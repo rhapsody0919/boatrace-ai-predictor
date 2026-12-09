@@ -2676,6 +2676,7 @@
     "compareSubSeriesExcluded": "以同一優勝戰為目標的共{{all}}人（列入名次{{total}}人，不含下方列出的{{excluded}}人）。",
     "compareSubSeries": "以同一優勝戰為目標的共{{total}}人。",
     "borderLine": "準優門檻為第{{slots}}名（{{rate}}）。",
+    "borderLineDotted": "{{goal}}門檻為第{{slots}}名（{{rate}}）＝藍色虛線。",
     "rankTiedTitle": "同分{{tied}}人",
     "pretestCell": "{{time}}（第{{rank}}）",
     "rowHint": "點選該列，下方詳情會切換為該選手。",

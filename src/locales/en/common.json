@@ -2682,6 +2682,7 @@
     "compareSubSeriesExcluded": "{{all}} racers heading for the same final ({{total}} ranked; {{excluded}} listed below are not ranked).",
     "compareSubSeries": "{{total}} racers heading for the same final.",
     "borderLine": "The semi-final line is {{slots}}th ({{rate}}).",
+    "borderLineDotted": "The {{goal}} line is {{slots}}th ({{rate}}) = the blue dotted line.",
     "rankTiedTitle": "{{tied}} racers tied",
     "pretestCell": "{{time}} (#{{rank}})",
     "rowHint": "Tap a row to switch the details below to that racer.",

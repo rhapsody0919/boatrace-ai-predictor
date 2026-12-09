@@ -11,6 +11,17 @@ import { test, expect } from "./fixtures.js";
  * - 凡例（⚠ は3走未満 等）は、表の6艇に該当者がいるときだけ出す
  */
 
+// 目安の読み方・順位の出どころは列「節内順位」（3列目）の「?」へ、表の下の段落から移した（H5 オーナー承認 12/9、plan.md §14）。開いて文を読む
+async function hintText(page, scope) {
+  await scope.locator(".term-hint__button").click();
+  const pop = page.locator(".term-hint__popover");
+  await expect(pop).toBeVisible();
+  const text = await pop.innerText();
+  await page.keyboard.press("Escape");
+  return text;
+}
+const rankHint = (page) => hintText(page, page.locator(".rmt-compare thead th").nth(2));
+
 async function openMeetTab(page, raceId) {
   await page.goto(`/race/${raceId}`);
   await page.locator(".race-tabs-btn", { hasText: "今節" }).click();
@@ -150,7 +161,7 @@ test("全員が走った後は目安を出し、何走時点の目安かを断�
   await openMeetTab(page, "2026-09-23-09-12");
   const sub = page.locator(".rmt-border-note");
   await expect(sub).toContainText("準優の目安は18位");
-  await expect(sub).toContainText(
+  expect(await rankHint(page)).toContain(
     "走した時点の目安で、予選が終わるまでは動きます。",
   );
 });
@@ -185,9 +196,8 @@ test("予選の最終日から、予選中に帰った選手を順位の対象�
     "同じ優勝戦をめざすのは24人（順位の対象は21人。下に名前を出した3人を除く）",
   );
   // 予選の後の扱いの説明は、予選が終わるまで出さない
-  await expect(page.locator(".rmt-rank-note")).not.toContainText(
-    "予選の後に帰った",
-  );
+  await expect(page.locator(".rmt-compare tbody tr").first()).toBeVisible();
+  expect(await rankHint(page)).not.toContain("予選の後に帰った");
 });
 
 test("予選中のレースでは、後で付いた公式の備考（途中帰郷）で外さない", async ({
@@ -284,14 +294,14 @@ test("和文の注記で句点の後に半角スペースを入れない（英�
 }) => {
   // 「準優の目安は12位（5.40）。 点線より上が…」と空白が入っていた（BOA-738）
   await openMeetTab(page, "2026-09-23-09-12");
-  const ja = await page.locator(".rmt-border-note").innerText();
-  expect(ja).toContain("。青い点線より上が");
+  // 文をつなぐ所は目安の段の2文目以降が移った「?」の中（H5 12/9）
+  const ja = await rankHint(page);
+  expect(ja).toContain("ありません）。出場選手の多くが");
   expect(ja).not.toMatch(/。 /);
   await page.goto("/en/race/2026-09-23-09-12");
   await page.locator('.race-tabs-btn[data-tab-id="meet"]').click();
-  const en = await page
-    .locator(".rmt-border-note")
-    .innerText({ timeout: 30000 });
+  await expect(page.locator(".rmt-compare tbody tr").first()).toBeVisible({ timeout: 30000 });
+  const en = await rankHint(page);
   expect(en).toMatch(/\)\. \S/);
 });
 
@@ -334,13 +344,16 @@ test("表の6艇に準優の目安内がいないときは、点線の説明で�
   // 点線が無い。それでも「点線より上が準優の目安内」と書き、無い線を探させた（BOA-756）
   await openMeetTab(page, "2026-09-26-13-09");
   await expect(page.locator(".rmt-compare .is-border-edge")).toHaveCount(0);
-  const note = page.locator(".rmt-border-note");
-  await expect(note).toContainText("この6艇に準優の目安内の選手はいません");
-  await expect(note).not.toContainText("点線");
+  // 画面の目安の1文は線の名前を付けず、「いません」は「?」の中（H5 12/9）
+  await expect(page.locator(".rmt-border-note")).not.toContainText("点線");
+  const note = await rankHint(page);
+  expect(note).toContain("この6艇に準優の目安内の選手はいません");
+  expect(note).not.toContain("点線");
   // 目安内の艇がいるレースでは点線の説明を出す（津 9/23 12R）
   await openMeetTab(page, "2026-09-23-09-12");
   await expect(page.locator(".rmt-compare .is-border-edge")).toHaveCount(1);
-  await expect(page.locator(".rmt-border-note")).toContainText("点線より上が");
+  await expect(page.locator(".rmt-border-note")).toContainText("＝青い点線。");
+  expect(await rankHint(page)).toContain("点線より上が");
 });
 
 test("得点率早見の得点率にも、走数が少ないときは⚠を付ける", async ({
