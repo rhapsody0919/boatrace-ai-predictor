@@ -119,6 +119,13 @@ def scope_cells(mask: np.ndarray, d: dict) -> dict:
     return {"n": int(m.sum()), "cells": cells}
 
 
+def b1_f_cell(mask: np.ndarray, f_ok: np.ndarray, b1_win: np.ndarray) -> dict:
+    """範囲の1号艇の1着を母集団 F（v16_pool.b1_f_flags）で数える。画面の1着のバー・会場の型はこの数を使う（E-13）。
+    mask は tab3_ok で絞る前の範囲（出走表の行）。F は返還・進入の分からないレースも含むので S の cells とは別に持つ"""
+    m = np.asarray(mask, dtype=bool) & np.asarray(f_ok, dtype=bool)
+    return {"n": int(m.sum()), "b1_win": int((m & np.asarray(b1_win, dtype=bool)).sum())}
+
+
 def scope_races(mask: np.ndarray, d: dict) -> dict:
     """範囲の元のレースの一覧（BOA-823、承認モック mock-scenario-race-links-v2）。日付の新しい順に RACE_LIST_MAX 件まで。
     1行: [race_id, 進入の型のビット（entry_bits の順）, スリットの形のビット（form_bits の順）, 1〜3着（"123"）, 決まり手, 3連単の払戻]。
