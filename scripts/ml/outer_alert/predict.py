@@ -2,8 +2,9 @@
 
   python scripts/ml/outer_alert/predict.py --dir <dir> [--models scripts/ml/models/outer_alert/v1]
 入出力の形は共有メモ outer-alert-io-contract（DB・朝のジョブのセッションと合わせた物）。日の関門で落ちたら races を空にして終了コード 1。
-流れ: 関門 → 汎用モデル（M2）の1着 → Henery–Stern（λ manifest）→ 艇ごとの3着内 → 線・帯 → 新人は成長モデル → 6艇の3着内は艇ごとの isotonic。
-線・帯・成長モデルの入力は補正の前の3着内。isotonic は順序を変えないので札は変わらない。値は manifest.json に固定（plan §3）。
+流れ: 関門 → 汎用モデル（M2）の1着 → 2着・3着を直に学んだ C1（1着を条件に2着、1・2着を条件に3着）→ 3連単120組・木・6艇の2着内・3着内。
+アラートの線・帯と成長モデルの入力は、別に Henery–Stern（λ manifest）で作る3着内。表の p_top3（C1）とアラートの札の元の3着内は別の値（オーナーの決定 2026-12-09）。
+値は manifest.json に固定（plan §3）。C1 の作りは研究の cond_model.py（stage_feats・stage_probs）と同じ。
 """
 import argparse
 import hashlib
@@ -20,6 +21,8 @@ from features import GBM_COLS, M2_COLS, ROOKIE_DAYS, build, history  # noqa: E40
 
 MANIFEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "manifest.json")
 PERMS = np.array(list(itertools.permutations(range(6), 3)))  # 3連単 120 通り（艇の添字 0..5）
+PI, PJ, PK = PERMS[:, 0], PERMS[:, 1], PERMS[:, 2]
+REL = ["nwr", "lwr", "m2", "st6", "c_top3", "cls"]  # C1 の条件の艇との差の列
 GATE_COLS = ("cls", "nwr", "m2", "age")  # 研究で欠けなかった列（stage は st の文字で見る）
 
 
@@ -84,9 +87,64 @@ def is_rookie(rid: int, days, rid_over: int) -> bool:
     return rid > rid_over and days is not None and not np.isnan(days) and days <= ROOKIE_DAYS
 
 
-def isotonic(x: np.ndarray, xs, ys, eps: float) -> np.ndarray:
-    """sklearn の IsotonicRegression(out_of_bounds="clip").predict と同じ線形の補間"""
-    return np.clip(np.interp(x, xs, ys), eps, 1 - eps)
+def stage_feats(X: np.ndarray, P: np.ndarray, cond: list) -> tuple:
+    """C1 の列（研究の cond_model.stage_feats の use_pm=True と同じ）。X (R,6,M2_COLS)・P (R,6) の1着・cond は条件の艇の添字 (R,) の list（2着は [w]、3着は [w, j]）。
+    返り値 (R,候補,列)・候補の添字 (R,候補)・列名"""
+    R, n = len(X), np.arange(len(X))
+    excl = np.zeros((R, 6), bool)
+    for c in cond:
+        excl[n, c] = True
+    if not (excl.sum(1) == len(cond)).all():
+        raise ValueError("条件の艇が重なっている")
+    cand = np.argsort(excl, axis=1, kind="stable")[:, :6 - len(cond)]
+    nc = cand.shape[1]
+    Xc = np.take_along_axis(X, cand[:, :, None], 1)
+    parts, names, ri = [Xc], list(M2_COLS), [M2_COLS.index(c) for c in REL]
+    pc = np.take_along_axis(P, cand, 1)
+    rank6 = (-P).argsort(1).argsort(1) + 1
+    pm = [pc, pc / np.maximum(1 - sum(P[n, c] for c in cond), 1e-9)[:, None], (-pc).argsort(1).argsort(1) + 1]
+    pm_names = ["pm", "pm_rest", "pm_rank_rest"]
+    for tag, c in zip("wj", cond):
+        parts += [np.broadcast_to((c + 1)[:, None, None], (R, nc, 1)).astype(float), ((cand + 1) - (c + 1)[:, None])[:, :, None].astype(float),
+                  Xc[:, :, ri] - X[n, c][:, None, ri]]
+        names += [f"boat_{tag}", f"dboat_{tag}"] + [f"rel_{x}_{tag}" for x in REL]
+        pm += [np.broadcast_to(P[n, c][:, None], (R, nc)), np.broadcast_to(rank6[n, c][:, None], (R, nc))]
+        pm_names += [f"pm_{tag}", f"pm_rank6_{tag}"]
+    return np.concatenate(parts + [np.stack(pm, 2).astype(float)], 2), cand, names + pm_names
+
+
+def stage_probs(bsts: list, X: np.ndarray, P: np.ndarray, cond: list) -> np.ndarray:
+    """条件の下の候補の確率 (R,6)。seed ごとに割り直してから平均。条件の艇は0、和は1"""
+    F, cand, names = stage_feats(X, P, cond)
+    df = pd.DataFrame(F.reshape(-1, F.shape[2]), columns=names)
+    p = np.mean([(q := b.predict(df).reshape(cand.shape)) / q.sum(1, keepdims=True) for b in bsts], 0)
+    out = np.zeros((len(X), 6))
+    np.put_along_axis(out, cand, p, 1)
+    return out
+
+
+def cond_probs(b2: list, b3: list, X: np.ndarray, P: np.ndarray) -> tuple:
+    """条件つき2着 Q2[r,w,j] = P(j|w) と3着 Q3[r,w,j,k] = P(k|w,j)、120組 P(w)·Q2·Q3（研究の Cond.full と同じ）"""
+    R = len(P)
+    Q2, Q3 = np.zeros((R, 6, 6)), np.zeros((R, 6, 6, 6))
+    for w in range(6):
+        Q2[:, w] = stage_probs(b2, X, P, [np.full(R, w)])
+        for j in (j for j in range(6) if j != w):
+            Q3[:, w, j] = stage_probs(b3, X, P, [np.full(R, w), np.full(R, j)])
+    return P[:, PI] * Q2[:, PI, PJ] * Q3[:, PI, PJ, PK], Q2, Q3
+
+
+def cond_top(pw: np.ndarray, q2: np.ndarray, q3: np.ndarray, rookie: np.ndarray, n_first: int = 3, n_next: int = 2) -> list | None:
+    """1レースの木（オーナーの決定 2026-12-09）。1着の見込み pw の上位 n_first 艇（新人は除く）ごとに、条件つき2着の上位 n_next 艇と、その各々に条件つき3着の上位 n_next 艇。
+    p は条件つきの確率（2着 P(j|w)・3着 P(k|w,j)）。同点は艇番の小さい方。候補が無ければ None"""
+    out = []
+    for w in [int(b) for b in np.argsort(-pw, kind="stable") if not rookie[b]][:n_first]:
+        nxt = []
+        for j in [int(b) for b in np.argsort(-q2[w], kind="stable") if b != w][:n_next]:
+            th = [int(b) for b in np.argsort(-q3[w, j], kind="stable") if b not in (w, j)][:n_next]
+            nxt.append(dict(second=j + 1, p=float(q2[w, j]), third=[dict(boat=b + 1, p=float(q3[w, j, b])) for b in th]))
+        out.append(dict(first=w + 1, next=nxt))
+    return out or None
 
 
 def lp3(p3: np.ndarray) -> np.ndarray:
@@ -102,19 +160,20 @@ def load_booster(path: str, sha256: str):
     return lgb.Booster(model_file=path)
 
 
-def predict(inp: dict, man: dict, model, growth) -> tuple[list, list, dict]:
-    """(書く行, 関門で外したレース, 抑えた艇の数)。model・growth は predict(DataFrame) を持つ物"""
+def predict(inp: dict, man: dict, model, growth, b2: list, b3: list) -> tuple[list, list]:
+    """(書く行, 関門で外したレース)。model・growth と b2・b3（C1 の2着・3着、seed ごと）の要素は predict(DataFrame) を持つ物"""
     skipped = [dict(race_id=r["race_id"], reason=why) for r in inp["races"] if (why := gate(r))]
     races = [r for r in inp["races"] if not gate(r)]
     if not races:
-        return [], skipped, {}
+        return [], skipped
     df = build({**inp, "races": races}).sort_values(["race_id", "boat"]).reset_index(drop=True)
     df["p"] = model.predict(df[M2_COLS])
     pw = df["p"].to_numpy().reshape(-1, 6)
     pw = pw / pw.sum(1, keepdims=True)
-    tri = trifecta_probs(pw, *man["lambda"])
-    p3, p2 = top3_prob(tri), top3_prob(tri, 2)
+    p3 = top3_prob(trifecta_probs(pw, *man["lambda"]))  # アラートの線・帯と成長モデルの入力（HS）
     df["p3"] = p3.reshape(-1)
+    p_tri, q2, q3 = cond_probs(b2, b3, df[M2_COLS].to_numpy(float).reshape(-1, 6, len(M2_COLS)), pw)
+    p2c, p3c = top3_prob(p_tri, 2), top3_prob(p_tri)  # 6艇の表の2着内・3着内（C1 の周辺。1着 ≤ 2着内 ≤ 3着内 は自然に成り立つ）
     rookie = np.array([is_rookie(r, d, man["rookie_rid_over"]) for r, d in zip(df["rid"], df["days_since_debut"])])
     df["p3_rookie"] = np.nan
     if rookie.any():
@@ -125,22 +184,16 @@ def predict(inp: dict, man: dict, model, growth) -> tuple[list, list, dict]:
         for c in ("nwr", "lwr", "cls", "m2"):
             x[c] = df.loc[rookie, c].to_numpy()
         df.loc[rookie, "p3_rookie"] = growth.predict(x[GBM_COLS])
-    iso = man["isotonic"]  # 艇ごと。2着内も 3着内と同じ作り（画面の表の列、2026-12-09）
-    p3c, p2c = (np.stack([isotonic(p[:, b], iso[k][str(b + 1)]["x"], iso[k][str(b + 1)]["y"], iso["eps"]) for b in range(6)], 1)
-                for p, k in ((p3, "top3"), (p2, "top2")))
-    # 別々に補正するので順が逆になりうる。艇ごとに 1着 ≤ 2着内 ≤ 3着内 に抑えて書く（画面と較正の集計が同じ値を見る、画面のセッション 2026-12-09）
-    p2o, pwo = np.minimum(p2c, p3c), np.minimum(pw, np.minimum(p2c, p3c))
-    adult = ~rookie.reshape(-1, 6)
-    clamps = dict(top2=int(((p2o < p2c) & adult).sum()), win=int(((pwo < pw) & adult).sum()))
     rows = []
     for k, (race_id, g) in enumerate(df.groupby("race_id", sort=True)):
         rk = rookie[g.index]
         bands = {b: None if rk[b - 1] else band(p3[k, b - 1], man["line"][str(b)], man["band_edges"][str(b)]) for b in (5, 6)}
         rows.append(dict(race_id=race_id, racer_ids=[int(x) for x in g["rid"]],
-                         p_win=[float(x) for x in pwo[k]], p_top2=[float(x) for x in p2o[k]], p_top3=[float(x) for x in p3c[k]],
+                         p_win=[float(x) for x in pw[k]], p_top2=[float(x) for x in p2c[k]], p_top3=[float(x) for x in p3c[k]],
                          p_top3_rookie=[float(x) if r else None for x, r in zip(g["p3_rookie"], rk)],
-                         is_female_race=bool(g["fg"].iloc[0] == "female"), alert5_band=bands[5], alert6_band=bands[6]))
-    return rows, skipped, clamps
+                         is_female_race=bool(g["fg"].iloc[0] == "female"), alert5_band=bands[5], alert6_band=bands[6],
+                         p_trifecta=[float(x) for x in p_tri[k]], cond_top=cond_top(pw[k], q2[k], q3[k], rk)))
+    return rows, skipped
 
 
 def main():
@@ -155,9 +208,10 @@ def main():
     if gate_day["day_ok"]:
         model = load_booster(os.path.join(a.models, man["win_model"]), man["models"][man["win_model"]]["sha256"])
         growth = load_booster(os.path.join(a.models, man["growth_model"]), man["models"][man["growth_model"]]["sha256"])
-        if model.feature_name() != M2_COLS or growth.feature_name() != GBM_COLS:
+        b2, b3 = ([load_booster(os.path.join(a.models, f), man["models"][f]["sha256"]) for f in man["cond_models"][s]] for s in ("s2", "s3"))
+        if model.feature_name() != M2_COLS or growth.feature_name() != GBM_COLS or any(b.feature_name()[:len(M2_COLS)] != M2_COLS for b in b2 + b3):
             raise RuntimeError("モデルの列が features.py の M2_COLS・GBM_COLS と違う")
-        rows, skipped, gate_day["clamped"] = predict(from_export(x), man, model, growth)
+        rows, skipped = predict(from_export(x), man, model, growth, b2, b3)
     out = dict(race_date=x["race_date"], model_version=man["model_version"], races=rows, skipped=skipped, gate=gate_day)
     json.dump(out, open(os.path.join(a.dir, "predictions.json"), "w"), ensure_ascii=False)
     print(f"関門 {gate_day}｜書く {len(rows)}R・外す {len(skipped)}R" + "".join(f"\n  {s['race_id']}: {s['reason']}" for s in skipped))

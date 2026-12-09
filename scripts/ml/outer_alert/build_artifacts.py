@@ -1,8 +1,8 @@
-"""成長モデル（rookie_growth_v1.txt）を学び直して保存し、manifest の isotonic と合わせて研究の値と照らす（plan §3・§8 の PR 4）。
+"""成長モデル（rookie_growth_v1.txt）を学び直して保存し、研究の値と照らす（plan §3・§8 の PR 4）。
 
 研究の remeasure_m.py の rookie() と同じ作り: 入力は M2 の期の外の予測（m-preds-explore.pkl。2020〜2023 を伸ばす窓で予測）と本体の期の予測（more-preds-main.pkl）、
 学習は 2020〜2022 の新人の艇、回数は研究の早止めで決まった manifest の rounds に固定。照合は remeasure-m.json の rookie と小数第4位。
-isotonic は研究の verify_m_calib.py の候補 b と同じく、2020〜2023 の6艇の3着内（と同じ作りの2着内）に当て直し、manifest の区切りと照らす。
+2着・3着の C1 の6本は研究の cond_model.py の fix が作った物をそのまま使う（manifest の cond_models・sha256）。
 材料は非公開の置き場にあり repo に入れない（手元で回す。CI では回さない）。
   STAGE1=~/.config/ryujin/private/ai-prediction/stage1 python scripts/ml/outer_alert/build_artifacts.py <書き出す置き場>
 """
@@ -14,13 +14,11 @@ import sys
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
-from sklearn.isotonic import IsotonicRegression
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from features import GBM_COLS, ROOKIE_DAYS, history  # noqa: E402
 from predict import MANIFEST, lp3, top3_prob, trifecta_probs  # noqa: E402
 
-EPS_ISO = 1e-6  # 研究の verify_m_calib.py の EPS
 GBM_PARAMS = dict(objective="binary", learning_rate=0.03, num_leaves=15, min_data_in_leaf=200, feature_fraction=0.8, bagging_fraction=0.8,
                   bagging_freq=1, lambda_l2=1.0, verbose=-1, seed=0, deterministic=True, num_threads=1)  # 研究の rookie_growth.py の GBM_PARAMS＋決定的
 
@@ -75,17 +73,7 @@ def main(out_dir: str):
         exp = dict(boats=want[name]["boats"], ll_growth=want[name]["ll_growth"], auc_growth=want[name]["auc_growth"], pred_1y=want[name]["one_year"]["pred_growth"])
         same = all(round(got[k], 4) == round(exp[k], 4) for k in got)
         print(f"{name}: " + "・".join(f"{k} {got[k]:.6f}/{exp[k]:.6f}" for k in got) + f" → {'一致' if same else '不一致'}")
-    yrs = [ex[(ex["d"] >= f"{y}-01-01") & (ex["d"] < f"{y + 1}-01-01")] for y in (2020, 2021, 2022, 2023)]
-    yrs = [t[t["race_id"].isin(valid_races(t))] for t in yrs]
-    for key, places in (("top3", 3), ("top2", 2)):
-        p = np.concatenate([p3_matrix(t, man["lambda"], places).to_numpy() for t in yrs])
-        y = np.concatenate([t.pivot(index="race_id", columns="boat", values="pos").reindex(columns=range(1, 7)).to_numpy() <= places for t in yrs])
-        for b in range(6):
-            iso = IsotonicRegression(out_of_bounds="clip", y_min=EPS_ISO, y_max=1 - EPS_ISO).fit(p[:, b], y[:, b])
-            m = man["isotonic"][key][str(b + 1)]
-            same = len(m["x"]) == len(iso.X_thresholds_)
-            gap = max(np.abs(iso.X_thresholds_ - m["x"]).max(), np.abs(iso.y_thresholds_ - m["y"]).max()) if same else np.inf
-            print(f"isotonic {key} {b + 1}号艇: 区切り {len(iso.X_thresholds_)}・manifest との差の最大 {gap:.1e}")
+
 
 if __name__ == "__main__":
     main(sys.argv[1])
