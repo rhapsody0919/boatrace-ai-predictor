@@ -302,11 +302,9 @@ export async function getMeetPages(latest) {
           : m.end_date
         : null;
     const basePath = `/venue/${m.venue_code}/meet/${m.start_date}`;
-    // 検索に出さない言語版（言語版の /venue/ 配下、ADR-0107）は載せない
-    const indexedLanguages = SUPPORTED_LANGUAGES.filter(({ code }) =>
-      isSearchIndexed(basePath, code),
-    );
-    for (const { code } of indexedLanguages) {
+    for (const { code } of SUPPORTED_LANGUAGES) {
+      // 検索に出さない言語版（言語版の /venue/ 配下、ADR-0107）は載せない
+      if (!isSearchIndexed(basePath, code)) continue;
       pages.push({
         loc: localizePath(basePath, code),
         lastmod,

@@ -138,7 +138,6 @@ async function verifyRaceDetails(gen) {
 // 本物の getMeetPages を固定データ（偽の DB）で実行する。
 async function verifyMeetPages(gen) {
   const model = await import("../../src/utils/meetPageModel.js");
-  const languages = await import("../../src/config/languages.js");
   const series = meetSeries;
   const run = makeMeetRun(gen);
   for (const [meet, dates, included] of [
