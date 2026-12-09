@@ -39,9 +39,12 @@ const { container } = await renderJsx(
 );
 
 // 札の文字は y = 札の中心 + 4
-const ys = [...container.querySelectorAll("text.trc-end")]
+const labels = [...container.querySelectorAll("text.trc-end")];
+const ys = labels
   .map((el) => Number(el.getAttribute("y")) - 4)
   .sort((a, b) => a - b);
+// 札の値の字（trendChartGeom.js の fmtValue）: 平均ST は小数2桁で、頭の 0 を残す（ST の .12 の書き方は走ごとの図だけ）
+const texts = labels.map((el) => el.textContent);
 const failures = [];
 const check = (name, ok, detail = "") => {
   if (!ok) failures.push(`${name} ${detail}`);
@@ -51,6 +54,11 @@ check(
   "札は図の中（上の余白から下の余白まで）",
   ys.every((v) => v >= PAD.t && v <= H - PAD.b),
   JSON.stringify(ys),
+);
+check(
+  "札の値は平均ST の書き方（0.xx）",
+  texts.length === 6 && texts.every((t) => /^0\.\d\d$/.test(t)),
+  JSON.stringify(texts),
 );
 check(
   "札は 16px 以上離れる",
