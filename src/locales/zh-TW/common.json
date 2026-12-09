@@ -4956,7 +4956,7 @@
       "venueNational": "全國",
       "allBase": "全部比賽",
       "barsTitleVenue": "依注意度　1號艇的結果（{{venue}}）",
-      "venueBaseNote": "「全部比賽」這一列是{{venue}}的全部比賽。注意度不使用賽場，而是以全國的過去比賽計算。",
+      "venueBaseNote": "「全部比賽」是{{venue}}的全部比賽。注意度不使用賽場，而是以全國的過去比賽計算。",
       "venueTableTitle": "各賽場　1號艇的{{metric}}（{{tab}}）",
       "venueTableFew": "各賽場的比例，要等容易爆冷、穩健都達到30場的賽場才會顯示。",
       "venueTableToPre": "以上線前驗證查看",

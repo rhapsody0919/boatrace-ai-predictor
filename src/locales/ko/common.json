@@ -4956,7 +4956,7 @@
       "venueNational": "전국",
       "allBase": "전체 레이스",
       "barsTitleVenue": "주의도별 1번 보트의 결과({{venue}})",
-      "venueBaseNote": "'전체 레이스' 행은 {{venue}}의 전체 레이스입니다. 주의도는 경기장을 쓰지 않고 전국의 과거 레이스로 냅니다.",
+      "venueBaseNote": "'전체 레이스'는 {{venue}}의 전체 레이스입니다. 주의도는 경기장을 쓰지 않고 전국의 과거 레이스로 냅니다.",
       "venueTableTitle": "경기장별 1번 보트의 {{metric}}({{tab}})",
       "venueTableFew": "경기장별 비율은 이변 주의, 안정이 모두 30레이스에 이른 경기장부터 나옵니다.",
       "venueTableToPre": "공개 전 검증으로 보기",

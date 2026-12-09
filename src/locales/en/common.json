@@ -4966,7 +4966,7 @@
       "venueNational": "Nationwide",
       "allBase": "All races",
       "barsTitleVenue": "Boat 1 results by caution tier ({{venue}})",
-      "venueBaseNote": "The \"All races\" row shows all races at {{venue}}. The caution level does not use the venue; it is based on past races nationwide.",
+      "venueBaseNote": "\"All races\" means all races at {{venue}}. The caution level does not use the venue; it is based on past races nationwide.",
       "venueTableTitle": "By venue: Boat 1 {{metric}} ({{tab}})",
       "venueTableFew": "Venue shares appear once a venue reaches 30 races in both Upset-prone and Stable.",
       "venueTableToPre": "View the pre-launch check",

@@ -4956,7 +4956,7 @@
       "venueNational": "全国",
       "allBase": "全レース",
       "barsTitleVenue": "注意度別　1号艇の結果（{{venue}}）",
-      "venueBaseNote": "「全レース」の行は{{venue}}の全レースです。注意度は会場を使わず、全国の過去レースで出しています。",
+      "venueBaseNote": "「全レース」は{{venue}}の全レースです。注意度は会場を使わず、全国の過去レースで出しています。",
       "venueTableTitle": "会場ごと　1号艇の{{metric}}（{{tab}}）",
       "venueTableFew": "会場ごとの割合は、崩れやすい・堅めが30レースに届いた会場から出ます。",
       "venueTableToPre": "公開前の検証で見る",
