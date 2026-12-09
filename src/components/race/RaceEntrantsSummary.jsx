@@ -10,6 +10,8 @@ import {
 } from "../../utils/frontTaking.js";
 import { entrantRowsOf } from "../../utils/raceEntrants";
 import { getRaceFrontTakingByRacer } from "../../services/racerQueries6.js";
+import { getRaceRookieStarts } from "../../services/racerQueries9.js";
+import { raceDateOf, rookieBadgeOf, rookieCandidateIds } from "../../pure/raceRookie.js";
 import { useRootClass } from "../../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../siteFeedback/openEvent";
 import "./RaceEntrantsSummary.css";
@@ -49,6 +51,36 @@ function useInyaRacerIds(rows, raceId) {
   return found;
 }
 
+// 新人の札（docs/design/race-rookie-badge/spec.md、オーナー承認 2026-12-08）の対象の選手と、レースの日の前日までの出走の数。
+// 登録番号 5070 以上の選手だけを読む（新人のいないレースは要求0回）。結果は「raceId:racerId」→ 札の中身で持ち、
+// 別のレースの値を混ぜない。取得に失敗したら札なし（欄そのものは崩さない。イン屋の札と同じ）
+function useRookieBadges(rows, raceId) {
+  const [found, setFound] = useState(() => new Map());
+  const racerKey = rows.map((r) => r.racerId ?? "").join(",");
+  useEffect(() => {
+    const raceDate = raceDateOf(raceId);
+    const ids = rookieCandidateIds(racerKey.split(","), raceDate);
+    if (!raceDate || ids.length === 0) return undefined;
+    let cancelled = false;
+    getRaceRookieStarts(ids, raceDate)
+      .then((byRacer) => {
+        if (cancelled) return;
+        const badges = ids
+          .map((id) => [id, byRacer[id] && rookieBadgeOf({ raceDate, ...byRacer[id] })])
+          .filter(([, badge]) => badge);
+        if (badges.length === 0) return;
+        setFound((prev) => new Map([...prev, ...badges.map(([id, badge]) => [`${raceId}:${id}`, badge])]));
+      })
+      .catch((err) => {
+        console.error("新人の札の走数の取得エラー:", err?.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [racerKey, raceId]);
+  return found;
+}
+
 /**
  * レース詳細のタブの上に置く出走6艇の1〜2行（BOA-1189 GS01-c）。艇番・選手名（/racer/N へのリンク）・級別だけ。
  *
@@ -76,6 +108,35 @@ function PcNums({ player, t }) {
   );
 }
 
+// 見出しの「新人の札 ?」（新人が1人以上いるときだけ）
+function RookieHelp({ t }) {
+  return (
+    <>
+      <span className="race-entrants__help-label" data-testid="race-entrants-rookie-help-label">
+        {t("raceSummary.rookieHelpLabel")}
+      </span>
+      <TermHintButton termKey="rookie" />
+    </>
+  );
+}
+
+// 札「新人」と事実「デビューから87走」（前日まで0走は「初出走」）。札と事実は一組で折る
+// （事実だけが次の行へ落ちないように。visual-designer の審査）
+function RookieTag({ number, badge, rail, t }) {
+  return (
+    <span
+      className={`race-entrants__rookie-tag${rail ? " race-entrants__rookie-tag--rail" : ""}`}
+      data-testid={`race-entrants-rookie-${number}`}>
+      <span className="race-entrants__rookie" aria-label={t("rookieBadge.badgeAria")}>
+        {t("rookieBadge.badge")}
+      </span>
+      <span className="race-entrants__rookie-facts">
+        {badge.starts === 0 ? t("rookieBadge.firstRun") : t("rookieBadge.facts", { starts: badge.starts })}
+      </span>
+    </span>
+  );
+}
+
 /**
  * variant（PC の配置、pc-zero 2026-12-05 オーナー承認の骨組みと見本）:
  * - "rail": 1440px 以上の左の面。各艇の2行目に全国勝率・モーター2連率。画面に留まるご意見のボタンが本文の右端の
@@ -88,8 +149,10 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
   const rows = entrantRowsOf(players);
   const byNumber = new Map((players ?? []).map((p) => [p?.number, p]));
   const inyaIds = useInyaRacerIds(rows, raceId);
+  const rookies = useRookieBadges(rows, raceId);
   // 「?」は欄の見出しに1つだけ（札の基準の説明。札が付く選手がいなければ説明する物も無い）
   const hasInya = rows.some((p) => inyaIds.has(`${raceId}:${p.racerId}`));
+  const rookieOf = (p) => (p.racerId ? rookies.get(`${raceId}:${p.racerId}`) : undefined);
   if (rows.length === 0) return null;
   const list = (
     <>
@@ -114,6 +177,7 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
             />
           </>
         )}
+        {rows.some(rookieOf) && <RookieHelp t={t} />}
       </div>
     <ul
       className="race-entrants"
@@ -151,6 +215,7 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
               </span>
             </>
           )}
+          {rookieOf(p) && <RookieTag number={p.number} badge={rookieOf(p)} rail={variant === "rail"} t={t} />}
         </li>
       ))}
     </ul>
