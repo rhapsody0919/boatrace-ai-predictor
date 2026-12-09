@@ -88,6 +88,20 @@ test("30走以上は値の行を薄くしない", async ({ page }) => {
   );
   expect(boxes.map((b) => b.below)).toEqual([true, true]);
   expect(boxes[0].right).toBe(boxes[1].right);
+  // 目立つ順は % ＞ 名前（オーナー 12/9）。% の字は名前の字より大きく太い
+  const [nameSize, pctSize, pctWeight] = await card
+    .getByTestId("nigashi-value")
+    .evaluate((dd) => {
+      const dt = dd.parentElement.querySelector("dt");
+      const pct = dd.querySelector("span");
+      return [
+        parseFloat(getComputedStyle(dt).fontSize),
+        parseFloat(getComputedStyle(pct).fontSize),
+        Number(getComputedStyle(pct).fontWeight),
+      ];
+    });
+  expect(pctSize).toBeGreaterThan(nameSize);
+  expect(pctWeight).toBeGreaterThanOrEqual(600);
 });
 
 test("基準の期間の終わりがレースの日と同じでも、同じ日の後のレースが入るので断る", async ({

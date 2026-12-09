@@ -28,7 +28,17 @@ const RUNS_STYLE = { marginLeft: 0, marginRight: "var(--spacing-1, 0.25rem)" };
 // 名前の段の下に数字の段（右寄せ）。隣のカードの行（横並び）の余白はそのまま
 // 名前と数字を1つの塊に寄せ、塊どうしは細線と上下の余白で分ける（visual-designer 12/9 P3）
 const ROW_STYLE = { flexWrap: "wrap", rowGap: 0 };
-const NAME_STYLE = { flexBasis: "100%" };
+// 目立つ順は % ＞ 走数・名前（オーナー 12/9「名前の段の字のほうが、主役の数字より目立って見える」）。
+// 名前は注の段の字（sm）と副の色、% は本文より1段上（xl）の太字（design-system.md のタイポグラフィ）
+const NAME_STYLE = {
+  flexBasis: "100%",
+  fontSize: "var(--font-size-sm)",
+  color: "var(--text-secondary)",
+};
+const PCT_STYLE = {
+  fontSize: "var(--font-size-xl)",
+  fontWeight: "var(--font-weight-semibold)",
+};
 const VALUE_STYLE = { marginLeft: "auto" };
 
 // 基準の表は毎朝、今日から見た期間で作り直す。レースの日が期間の終わり以前なら、そのレースより後の走（同じ日の後のレースを含む）が入っている
@@ -68,7 +78,7 @@ function NationalRow({ text, baseline }) {
               runs: baseline.runs.toLocaleString("ja-JP"),
             })}
           </small>
-          {text("rate", { pct: baseline.pct })}
+          <span style={PCT_STYLE}>{text("rate", { pct: baseline.pct })}</span>
         </dd>
       )}
     </div>
@@ -115,7 +125,7 @@ export default function NigashiCard({ player, records, now, raceDate }) {
             <small style={RUNS_STYLE}>
               {text("runs", { n: b.n, count: b.count })}
             </small>
-            {text("rate", { pct: b.pct })}
+            <span style={PCT_STYLE}>{text("rate", { pct: b.pct })}</span>
           </dd>
         </div>
         <NationalRow text={text} baseline={baseline} />
