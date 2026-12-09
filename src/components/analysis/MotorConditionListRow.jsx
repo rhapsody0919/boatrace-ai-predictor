@@ -5,9 +5,10 @@ import { formatPowerIndex, powerIndexTone } from "../../utils/smallSampleRate";
 import { motorRate3View } from "../../utils/motorFreshRate";
 import RateBar from "../common/RateBar";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
-import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
+import { BOAT_LINE_COLORS } from "../../utils/colors";
 import { POWER_INDEX_TONE_CLASS, isPreReplacement } from "./motorConditionView";
 import TermHintButton from "../race/TermHintButton";
+import BoatBadge from "../race/BoatBadge";
 import { formatGenerationDate } from "../../utils/motorGeneration";
 
 // 差の字（小数1桁、負はマイナス記号）。丸めて 0 は ±0.0
@@ -355,17 +356,9 @@ export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onF
         onFocusBoat?.(row.boat_number);
       }}
     >
-      {/* 枠は艇色のチップ（承認済みのモック。結果タブの .rr-boat-chip と同じ） */}
+      {/* 枠は表・一覧の正の丸（M 規則4、design-system.md 決まり7。結果タブと同じ）。rr-boat-chip は e2e のセレクタ */}
       <td className="rank">
-        <span
-          className="rr-boat-chip"
-          style={{
-            background: BOAT_COLORS[row.boat_number]?.bg,
-            color: BOAT_COLORS[row.boat_number]?.text,
-          }}
-        >
-          {row.boat_number}
-        </span>
+        <BoatBadge n={row.boat_number} className="rr-boat-chip" />
       </td>
       {/* 選手名の下の行に、出走表の級（A1〜B2）の共通の札。名前の横に置くと列が広がり、横に送る表の
           「‹」1回で左端に戻れなくなる（BOA-742）。名前は span に入れ、名前の照合（e2e）はそこだけを読む */}
