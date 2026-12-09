@@ -36,16 +36,11 @@ function EntryCourseDistributionBar({ loading, dist }) {
           if (count === 0) return null;
           const course = i + 1;
           const rate = (count / dist.n) * 100;
-          const segColor = BOAT_COLORS[course] || {};
           return (
             <span
               key={course}
-              className="ecd-seg"
-              style={{
-                width: `${rate}%`,
-                background: segColor.bg,
-                color: segColor.text,
-              }}
+              className={`ecd-seg ecd-c${course}`}
+              style={{ width: `${rate}%` }}
             >
               {rate >= SEGMENT_LABEL_MIN_RATE ? course : ""}
             </span>
@@ -78,9 +73,7 @@ function EntryCourseDistributionSummary({ dist, number, smallSample }) {
         })}
       </span>
       {dist.inwardRate > 0 && (
-        <span
-          className={movedInEmphasis ? "ecd-moved-in" : "ecd-moved-in-low"}
-        >
+        <span className={movedInEmphasis ? "ecd-moved-in" : "ecd-moved-in-low"}>
           {t("beforeInfo.entryDistMovedIn", {
             rate: dist.inwardRate.toFixed(0),
           })}

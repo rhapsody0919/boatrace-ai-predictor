@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { BOAT_COLORS } from "../../utils/colors";
+import { BOAT_COLORS, getBoatChipBackground } from "../../utils/colors";
 import { formationStText } from "./startFormation";
 
 const W = 351;
@@ -18,7 +18,10 @@ const LABEL_W = 44;
 
 const K = "result.startFormation";
 
-/** 艇番の札（欠場は薄く） */
+/**
+ * 艇番の札（欠場は薄く）。表・一覧の正の BoatBadge と同じ丸と地の色（M 規則4、design-system.md 決まり7）。
+ * SVG の中なので BoatBadge の span は置けず、角の丸みを半分にした四角で丸を描く（rect は e2e の左端の測りが読む）
+ */
 function FormationBadge({ r, y }) {
   const color = BOAT_COLORS[r.boat] || BOAT_COLORS[1];
   return (
@@ -28,8 +31,9 @@ function FormationBadge({ r, y }) {
         y={y - 9}
         width="18"
         height="18"
-        rx="3"
-        fill={color.bg}
+        rx="9"
+        // 3・4・6号艇の濃い地は CSS の変数なので、属性でなく style で塗る
+        style={{ fill: getBoatChipBackground(r.boat) }}
         fillOpacity={r.absent ? 0.45 : 1}
         stroke="#ffffff"
         strokeOpacity=".5"

@@ -10,7 +10,6 @@
  * 集計し直すだけで、追加のクエリは無い（BOA-357）。
  */
 import { useTranslation } from "react-i18next";
-import { BOAT_COLORS } from "../../utils/colors";
 import InlineFetchError from "../InlineFetchError";
 import EntryCourseDistributionRow from "./EntryCourseDistributionRow";
 import TermHintButton from "./TermHintButton";
@@ -46,10 +45,7 @@ function EntryCourseDistributionCard({
       <div className="ecd-legend" aria-hidden="true">
         {[1, 2, 3, 4, 5, 6].map((course) => (
           <span key={course} className="ecd-legend-item">
-            <span
-              className="ecd-legend-swatch"
-              style={{ background: BOAT_COLORS[course]?.bg }}
-            />
+            <span className={`ecd-legend-swatch ecd-c${course}`} />
             {t("dataTable.prevResultCourse", { course })}
           </span>
         ))}

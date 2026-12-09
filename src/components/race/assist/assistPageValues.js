@@ -16,6 +16,7 @@ import {
   roughWithInCaution,
   similarSummary,
 } from "../../../utils/assistModel";
+import { b1Cell } from "../../../pure/predictionAssistScope.js";
 import {
   b1Usual,
   factsScopeLabel,
@@ -158,6 +159,9 @@ export function assistRoughOf(c) {
   const { placeAuto, placeAxis } = placeAxisOf(state, data.absentBoats);
   const placeF = winFollowers(vaScenario, placeAxis);
   const venueAll = anyCell(data.scenario.va.data);
+  // 会場の型と会場の参考線の1号艇の1着は母集団 F で数える（E-13、オーナー 12/9）。範囲の件数の札・万舟は S のまま
+  const venueB1 = b1Cell(data.scenario.va.data);
+  const nationalB1 = b1Cell(data.scenario.na.data);
   // BOA-822: 1着のバーはイン崩れ注意度の裏返し。案内（guideSteps）・カード・シートで同じ値を使う。
   const inCaution = race?.inCaution ?? null;
   const rough = roughWithInCaution(roughCard(scope, national), inCaution);
@@ -171,6 +175,8 @@ export function assistRoughOf(c) {
     placeAxis,
     placeF,
     venueAll,
+    venueB1,
+    nationalB1,
     inCaution,
     rough,
     lineup,

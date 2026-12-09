@@ -42,6 +42,16 @@ function rankHintText(m) {
   return [...border, ...rank].join(sp);
 }
 
+// 見出し「6艇の今節」の「?」に足す金枠の凡例（前は表の下の rmt-table-notes。PR #1187 ファン評価1周目: 説明がどこにも無かった）。
+// ⚠の艇に金枠を付けない断りは、表に⚠があるときだけ（BOA-746）。金枠が無ければ足さない
+function bestLegendText(m) {
+  const { t, sp, showBestLegend, showSmallSampleLegend } = m;
+  if (!showBestLegend) return undefined;
+  return showSmallSampleLegend
+    ? [t("meetTab.bestLegend"), t("meetTab.bestLegendWarn")].join(sp)
+    : t("meetTab.bestLegend");
+}
+
 // 得点率は平均なので「1着→6着」と「3着→3着」が同じ5.00になる。
 // 次をどう見るかは並びで変わる
 function Finishes({ m, finishes }) {
@@ -348,7 +358,8 @@ export default function RaceMeetTabCompare({ m }) {
     <div className="rmt-card">
       <h3 className="rmt-card-title">
         {t("meetTab.compareTitle")}
-        <TermHintButton termKey="meetRounds" />
+        {/* 金枠の凡例は表の下の段落からこの「?」へ移した（plan.md §14、オーナー承認 12/9） */}
+        <TermHintButton termKey="meetRounds" explanation={bestLegendText(m)} />
       </h3>
       {/* PC（1200px 以上）は表を左、注記を右の2段（BOA-881） */}
       <div className="race-split">

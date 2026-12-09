@@ -28,3 +28,14 @@
 - JS で入る `<meta name="robots" content="noindex">`: 描画しないと読まれず、言語の判定を誤ると ja の /race に掛かる
 - robots.txt の Disallow: 取得は止まるが、登録済みの URL を中身の取り直しで外せない（上の 3）
 - canonical を ja へ向ける: canonical は JS で入るので読まれないことが在り、取得も止まらない
+
+## 追記（2026-12-09、オーナー決定「外して良い」）
+
+- 範囲を広げる。他言語の会場（`/venue/` の配下。節 `/venue/N/meet/*` を含む）・来場者のガイド（`/venues` とその配下）・ガイド（`/guide`）・ブログ（`/blog` とその配下）も検索に出さない。言語版のトップ（`/en` 等）と `/winning-technique` は出したまま
+- 理由: GSC の「重複・Google が別の正規を選択」の残りが、言語版どうし（en↔ko 等）で束ねられた会場・ブログ・ガイドだった。訳は画面の文字だけで本文が ja と同じ。言語版の検索の流入は ja に比べて無視できる大きさ（実数は非公開の canonical-audit-2026-12）
+- `/venues` は ja 版が無い言語版だけのページで、重複は理由にならない。外す理由は需要の小ささだけで、外すとこの中身を検索に出す URL は無くなる（決定のときに確かめ済みの前提）
+- 表の照らし方: `NOINDEX_LOCALIZED_PREFIXES` の「/」で終わる物は前方一致、終わらない物はそのパスかその配下（`/guide` は `/guidelines` に当てない）
+- 応答のヘッダ: `vercel.json` の X-Robots-Tag の1規則の source を `/((?:en|zh-TW|ko)/(?:race/.*|venue/.*|(?:venues|guide|blog)(?:/.*)?))` にする。has・missing を付けないのは同じ
+- sitemap: 言語版の表（`scripts/lib/sitemapLanguagePages.js`）と節（`getMeetPages`）は `isSearchIndexed` で絞る。表を変えれば sitemap も従う
+- 出し方: `public/sitemap.xml` は build では作られず、update-sitemap（JST 23:30）がコミットして次の定時で出る。ヘッダと sitemap を同じ定時に出すため、マージは JST 17:45〜23:30 の間にするか、マージの後に update-sitemap を回す
+- 戻し方: `NOINDEX_LOCALIZED_PREFIXES` から語を外し、`vercel.json` の source から同じ語を消す。sitemap は表に従うので別に戻さない。verify の期待の表も同じ PR で直す

@@ -1,5 +1,4 @@
 import TermHintButton from "./TermHintButton.jsx";
-import { BOAT_COLORS } from "../../utils/colors";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import { useTranslation } from "react-i18next";
@@ -14,7 +13,7 @@ import {
 const METRICS = ["winRate", "top2Rate", "top3Rate"];
 
 function GridCourseTh({ course, selectedNumber, t }) {
-  const color = BOAT_COLORS[course] || {};
+  // 進入コースは艇の色で塗らず、色の無い枠の数字にする（1コース＝1号艇とは限らない。決まり7）
   // 今日その選手が入る枠（枠なり進入の想定）を列ヘッダで明示する。
   // セルの金の縁だけでは「これが今日のコース」と伝わらなかった
   // （2026-09-24ユーザー指摘）
@@ -23,10 +22,6 @@ function GridCourseTh({ course, selectedNumber, t }) {
     <th
       className={`rwit-grid-course-th${isToday ? " is-today" : ""}`}
       scope="col"
-      style={{
-        background: color.bg,
-        color: color.text,
-      }}
     >
       {course}
       {isToday && (

@@ -1081,9 +1081,17 @@
       "valuePct": " ({{pct}}%)",
       "baseline": "Nationwide, the course 1 boat won by nige in {{pct}}% of runs from course 2 ({{from}} to {{to}}).",
       "baselineError": "Could not load the nationwide figure.",
+      "baselineLatest": "The nationwide figure is the latest tally and includes runs after this race.",
       "note1": "*The denominator is every run from starting course 2. Today's Boat 2 is assumed to start from course 2; this may differ from the actual entry when a boat moves in.",
       "note2": "*With this many runs, most of the difference between racers is chance. This rate does not describe a racer's trait.",
-      "fetchError": "Could not load the runs lost to a nige from course 2."
+      "fetchError": "Could not load the runs lost to a nige from course 2.",
+      "rowNational": "Nationwide Course 2 rate",
+      "rate": "{{pct}}%",
+      "runs": "{{count}} of {{n}} runs",
+      "hintPeriod": "Racer: our data {{from}}–{{to}} / Nationwide: {{bfrom}}–{{bto}}",
+      "hintPeriodLater": " (the nationwide figure is the latest tally and includes runs after this race)",
+      "rowSelf": "'s Course 2 rate",
+      "runsNational": "{{runs}} runs"
     },
     "sixBoat": {
       "title": "Course records of the 6 racers themselves",
@@ -2485,8 +2493,8 @@
     "exhibitionChartEmpty": "Exhibition times aren't available yet",
     "secondsUnit": "s",
     "detailTableTitle": "Exhibition details",
-    "bestLegend": "A gold frame marks the best value among the six boats (all ties are marked; the series rows compare the latest race). ⚠ means few samples (under 6); if the best value has ⚠, no boat is marked. The exhibition ST and straight rows are never marked.",
-    "bestLegendNoMeet": "A gold frame marks the best value among the six boats (all ties are marked). ⚠ means few samples (under 6); if the best value has ⚠, no boat is marked. The exhibition ST and straight rows are never marked.",
+    "bestLegend": "A gold frame marks the best value among the six boats (all ties are marked; the series rows compare the latest race). ⚠ means few samples (under 6); if the best value has ⚠, no boat is marked. The exhibition ST and straight rows are never marked. The half-lap row and the series turn, straight and half-lap rows are not marked either.",
+    "bestLegendNoMeet": "A gold frame marks the best value among the six boats (all ties are marked). ⚠ means few samples (under 6); if the best value has ⚠, no boat is marked. The exhibition ST and straight rows are never marked. The half-lap row is not marked either.",
     "turnTimeVenueNote": "At this venue, turn speed is the venue's own measurement and runs at a different level from other venues (around 11–12 s). Compare it only within the same race.",
     "positionTitle": "Where the six boats sit (faster to the left)",
     "detailTableNote": "Exhibition-fastest win rate and entry course from this lane cover races since Dec 2025 (both up to 2 years); this-meet exhibition trend covers races since this motor was assigned",
@@ -4480,7 +4488,7 @@
     "exSt": "Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
     "exhibition": "Smaller suggests a stronger engine. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriLap": "Smaller suggests better all-round speed. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
-    "oriHalfLap": "Smaller is better. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
+    "oriHalfLap": "Smaller is better. Few venues measure it, so there is not yet enough data to check how the fastest of the six relates to 1st place, and no gold frame is shown",
     "oriTurn": "Smaller means a sharper turn, making it easier to get ahead with Sashi (Inside pass) or Makuri-zashi (Sweep & pass). The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriStraight": "Smaller means better straight-line speed, helping Makuri (Outside sweep) and late charges. Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
     "courseRate": "1st-place rate (wins/starts) over the last year of races from this boat number (lane)",
@@ -4523,7 +4531,7 @@
     "stStable": "Shows whether the racer keeps pace at the start. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
     "stBreakout": "Shows whether they can attack the inside from an outer course. This happens less often the further out the course (0.2–0.4 times per 30 races from courses 5 and 6), and as a percentage it would mostly read 0.0%, so we show a count. \"Average\" is the break rate of racers on the same course and class multiplied by this racer's number of races (how many times an average racer would do it in as many races). Not shown for course 1, which has no boat inside it. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
     "stLate": "This share tends to rise on outer courses, so the gap from the average for the same course and class is shown too. Flying starts are excluded. This is our own aggregation and will not match similarly named stats on other sites",
-    "stConsideration": "The gold frame goes only to the gap value of the boat whose \"Consistent\" gap from the same-course, same-class average is the best of the six (only when the gap is over 1.0 and it is beyond what chance alone would explain given the number of runs; not given when that best boat is a ⚠ boat with few runs). This differs from \"A gold frame marks the best value among the six boats\" in other tables: here it is the best gap from the average, not the raw value. We checked its link to the win rate with our own aggregation (it remains after matching course, win rate and motor; weak). It is weaker than the exhibition lap and turn times. \"Slow\" carries the same information as \"Consistent\", and \"Break\" shows no difference in win rate, so they get no frame. Courses assume boats enter in boat-number order (may differ from the actual entry when a boat moves in). The ± under each value is the gap from the average of racers on the same course and class (no good/bad colors)",
+    "stConsideration": "No gold frame is shown. We checked, with our own aggregation, how the boat with the best \"Consistent\" gap from the same-course, same-class average relates to 1st place, but the gain over what the boat number alone suggests stayed within chance. \"Slow\" carries the same information as \"Consistent\", and \"Break\" shows no difference in win rate, so neither gets a frame. Courses assume boats enter in boat-number order (may differ from the actual entry when a boat moves in). The ± under each value is the gap from the average of racers on the same course and class (no good/bad colors)",
     "flyingCount": "Class is the value on this race's program. F is the number of flying starts this term (gold = 1, red = 2) and resets to 0 on May 1 and November 1. A \"this meet\" tag means the racer had a flying start between the first day of this meet and yesterday: they still run the rest of the meet but cannot enter this meet's semifinal or final (excluded from prizes; today's F is not counted). L is the number of late starts, which is different from \"Slow\" below. Consistent and Slow exclude races with a flying start",
     "nigeSimulation": "Using only races where the course 1 boat won by Nige (Escape), the share of each course that finished 2nd. This is aggregated from this venue's actual results, not a prediction",
     "basicInfoOfficial": "Covers four values: win rate, top-2 rate, top-3 rate and Avg ST. Avg ST is the official term record, all venues from {{from}} to {{to}}. The national win rate is the race card value and uses a different calculation period. It cannot be filtered by grade, so choosing a grade switches to \"Current term\"",
@@ -4552,7 +4560,11 @@
     "venueWind": "Tailwind = blowing from Mark 2 toward Mark 1; headwind is the opposite (Mark 1 is on the right as seen from the stand). The directions above are pre-race wind directions, both 2 m+; other directions are crosswinds. The vertical line is the {{venue}} average and bars show the difference from that average; left means lower. Groups under 1,000 races have a dotted outline (reference only); under 300 races show the race count only. Bars are colored only when the difference exceeds chance variation. Wind is the official value at race time, converted to the water's orientation and split into five groups. Course 1 is the boat that actually started innermost, not necessarily boat 1. Same figures as the Wind & Course-1 Wins analysis tool.",
     "venueWave": "Look at the row that matches the pre-race wave height (cm). Races with high waves often have strong wind too; across all venues combined, over 80% of 6–9 cm races had wind of 4 m+. The vertical line is the {{venue}} average and bars show the difference from that average; left means lower. Under 1,000 races: dotted outline (reference only); under 300: race count only; color only when the difference exceeds chance variation. The period and the {{venue}} average are the same as the wind table above. Wave height is the official value at race time, and all races are split regardless of wind direction or strength. 10 cm+ is not shown: only Edogawa has 300+ such races, and the all-venue difference did not reach the 3 pt threshold. More than half of the difference overlaps with wind (across all venues, comparing within the same venue and wind group shrinks the 6–9 cm difference from −5.9 pt to −2.5 pt). Even limited to races with wind of ≤1 m or crosswind, 6–9 cm is 6.1 pt below the venue average across all venues combined (not enough races per venue). Wave records use different steps by venue (some record in 5 cm steps), so do not compare the same group across venues.",
     "venueDayWater": "How to read: \"Now\" is today's latest observed (on past days or after the last race it says \"R{N} pre-race info\") wind speed (m) and waves (cm). Tailwind blows from Mark 2 toward Mark 1; headwind is the opposite; crosswind blows from the stand side or the far side. Diagonal winds go to the nearer group. The link below names the wind table group that wind falls into. Source: each race's pre-race information (observed at the exhibition). 1st places, 10,000 yen+ trifectas and payouts count settled races only; the base for 10,000 yen+ and the average payout is races with a trifecta payout. Tap the numbers for the breakdown by winning technique and entry course. \"Boat 1 won\" counts by boat number and can differ from the entry-course breakdown when boats move in. Note: this lists that day's observations and does not guarantee the next race's wind or result.",
-    "pcRailNumbers": "Both are the official race card values. The national win rate covers the six months up to the race card month; the motor top-2 rate covers races since the motor was put into use. Other periods are in each tab"
+    "pcRailNumbers": "Both are the official race card values. The national win rate covers the six months up to the race card month; the motor top-2 rate covers races since the motor was put into use. Other periods are in each tab",
+    "nigashi": {
+      "reading": "Figures for under 30 runs are shown in a lighter color. Today's Boat 2 is assumed to start from course 2; this may differ from the actual entry when a boat moves in.",
+      "verified": "With this many runs, most of the difference between racers is chance. This rate does not describe a racer's trait."
+    }
   },
   "termMeanings": {
     "waku": {
@@ -4726,6 +4738,10 @@
     "kiryoku": {
       "title": "What is Machine power?",
       "text": "How well the motor, propeller and boat drive the boat (acceleration, turning and top speed). Tuning and maintenance also change it"
+    },
+    "nigashi": {
+      "title": "What is this rate?",
+      "text": "Of the runs from starting course 2, the share where the Course 1 boat won by Nige (Escape). The higher it is, the more often the Course 1 boat escaped in this racer's past Course 2 runs (not an indication of today's result)."
     }
   },
   "weatherInEscape": {
