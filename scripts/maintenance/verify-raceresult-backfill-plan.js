@@ -1,5 +1,6 @@
 // 結果のページの気象の取り直し（段2a）の純関数（scripts/lib/raceresultBackfill/plan.js）が、設計 weather-racelist-backfill.md §1〜§6 どおりに判断し行を作ることを守る
 // - 窓は JST 03:00〜04:50 だけ、racer_profiles の朝（毎月2日ほか）は取らない。1夜は 1,000 → 窓で取れるだけ
+// - 5分おきに丸2日呼んでも 03:00〜04:50 の外では取らない（段3 の 22:00〜00:55・段4 の 01:00〜03:00・本番の結果の 07:00〜00:59 と重ならない。ADR-0101 の追記 2026-12-09）
 // - 403（素の 403・パスのブレーカー）は off、429・503・ホストのブレーカーは今夜を止める、5xx・時間切れは error、気象の読めないページは retry
 // - 欠けの判定（行が無い・風向が無く風速が0でない・気温が無い）。風速0の無風は欠けにしない
 // - 書く行は全部同じ列、風向は矢印の番号の名（17=無風は NULL）、範囲（2025-12-03〜2026-09-18）の外は throw。data-gaps M4 の SQL を流した PGlite に入り、気象の無い行は CHECK で落ちる
@@ -50,6 +51,21 @@ test("窓は JST 03:00〜04:50、racer_profiles の朝は取らない、1夜は 
   }
   assert.deepEqual(caps, [1000, 1000, null, null]);
   assert.deepEqual([plan.intervalOf(null), plan.intervalOf({ stage: 1 }), plan.intervalOf({ stage: 1 }, { ...P, intervalsMs: [5000, 3000] })], [2000, 2000, 3000]);
+});
+
+test("5分おきに2日呼んでも 03:00〜04:50 の外では取らない", () => {
+  for (const day of ["2026-12-09", "2026-11-12"]) {
+    let inside = 0;
+    for (let i = 0; i < 576; i++) {
+      const now = new Date(Date.parse(`${day}T00:00:00+09:00`) + i * 300000);
+      const j = new Date(now.getTime() + 9 * 3600000);
+      const m = j.getUTCHours() * 60 + j.getUTCMinutes();
+      const on = plan.windowOf(now).inWindow;
+      assert.equal(on, m >= 180 && m < 290, now.toISOString());
+      inside += on ? 1 : 0;
+    }
+    assert.equal(inside, 44, `${day} は 03:00〜04:45 の22本×2日`);
+  }
 });
 
 test("応答の扱いと URL", () => {
