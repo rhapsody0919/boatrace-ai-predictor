@@ -13,6 +13,7 @@ import json
 import subprocess
 import sys
 from collections import defaultdict
+from datetime import datetime, timezone
 from math import erfc, sqrt
 
 import numpy as np
@@ -24,6 +25,7 @@ N_BOOT = 2000
 N_PERM = 2000
 RNG = np.random.default_rng(20261210)
 GRADES = ["A1", "A2", "B1"]
+DROPPED = {}
 GAMAGORI_SIGN = {"R1": 1, "R2": 1}  # 蒲郡の H1・H3 の向き（gamagori-effect.json）
 
 
@@ -32,7 +34,9 @@ def num(v):
 
 
 def load(path):
-    rows = [r for r in csv.DictReader(open(path, encoding="utf-8")) if r["finish"]]
+    allrows = list(csv.DictReader(open(path, encoding="utf-8")))
+    rows = [r for r in allrows if r["finish"]]
+    DROPPED["finish_empty"] = len(allrows) - len(rows)
     races = defaultdict(list)
     for r in rows:
         races[(r["venue"], r["race_date"], r["race_number"])].append(r)
@@ -163,6 +167,7 @@ def evaluate(rows, indicator, with_ex):
     return {
         "starts": len(sub),
         "races": len(race_idx),
+        "series_clusters": len(series_idx),
         "treated_share": round(float(X[:, j].mean()), 3),
         "ame_pt": round(ame(X, beta, j) * 100, 2),
         "ame_ci95_pt": [round(float(lo) * 100, 2), round(float(hi) * 100, 2)],
@@ -199,6 +204,19 @@ def meta(parts):
     return {"ame_pt": round(pooled, 2), "ci95_pt": [round(pooled - 1.96 * se, 2), round(pooled + 1.96 * se, 2)], "p": erfc(abs(pooled / se) / sqrt(2)), "Q": round(q, 3), "I2": round(i2, 3)}
 
 
+def meta_random(parts):
+    """結果を見た後に足した感度（DerSimonian–Laird の変量効果）。判定に使わない"""
+    e = np.array([p["ame_pt"] for p in parts])
+    v = np.array([((p["ame_ci95_pt"][1] - p["ame_ci95_pt"][0]) / (2 * 1.96)) ** 2 for p in parts])
+    w = 1 / v
+    fe = (w * e).sum() / w.sum()
+    q = (w * (e - fe) ** 2).sum()
+    tau2 = max(0.0, (q - (len(e) - 1)) / (w.sum() - (w**2).sum() / w.sum()))
+    wr = 1 / (v + tau2)
+    m, se = float((wr * e).sum() / wr.sum()), float(sqrt(1 / wr.sum()))
+    return {"ame_pt": round(m, 2), "ci95_pt": [round(m - 1.96 * se, 2), round(m + 1.96 * se, 2)], "p": erfc(abs(m / se) / sqrt(2)), "tau2": round(float(tau2), 3)}
+
+
 def main(features, prejoin_path, out):
     rows = load(features)
     prejoin = json.load(open(prejoin_path, encoding="utf-8"))
@@ -225,7 +243,18 @@ def main(features, prejoin_path, out):
             target = {"R1": res["R1_tokuyama_mark_sum_ge4"], "R2": {"ame_pt": res["R2_pooled"]["ame_pt"], "ame_ci95_pt": res["R2_pooled"]["ci95_pt"]}, "R3": res["R3_mikuni_evaluation_top2"]}[k]
             verdicts[k] = {"p_holm": pa, "verdict": verdict(target, pa, GAMAGORI_SIGN.get(k))}
         res["family"] = verdicts
+        # 報告だけ（Holm に入れない）: 場ごとの R2 の言葉、結果を見た後に足した変量効果の合わせ
+        res["R2_by_venue_unadjusted"] = {k: verdict(res[k], res[k]["p_wald_cluster_series"], 1) for k in ("R2_tokuyama_comment_good", "R2_mikuni_comment_good")}
+        res["posthoc_R2_random_effects"] = meta_random([res["R2_tokuyama_comment_good"], res["R2_mikuni_comment_good"]])
         doc[base] = res
+    period = lambda rs: [min(r["race_date"] for r in rs), max(r["race_date"] for r in rs)]
+    doc["run"] = {
+        "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "period": {"18": period(tok), "10": period(mik)},
+        "dropped": DROPPED,
+        "R3_status": "暫定（前日夜の版と当夜の版の一致を確かめる前）" if "未確認" in str(prejoin.get("forward_check", {}).get("10", "")) else "前向きの確かめ済み",
+        "parser": "scripts/lib/venueYosouPageParser.js（master b7bf9f1a8、#4628）",
+    }
     doc["code_commit"] = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     json.dump(doc, open(out, "w", encoding="utf-8"), ensure_ascii=False)
     print(json.dumps(doc, ensure_ascii=False, indent=1))
