@@ -46,7 +46,7 @@ test("前検タイムの列は、6艇で最も速い秒数のセルにだけ金�
   expect(cells.some((c) => c.best)).toBe(true);
 
   await page.locator(".motor-condition-container .trc-head .term-hint__button").click();
-  await expect(page.locator(".term-hint__popover")).toContainText("前検タイムの6艇の中で最も速い値");
+  await expect(page.locator(".term-hint__popover")).toContainText("6艇の前検タイムで最も速い値");
 });
 
 test("前検タイムが6艇とも同じなら、どのセルにも金の枠を付けず、「?」にも書かない", async ({ page }) => {
@@ -62,7 +62,7 @@ test("前検タイムが6艇とも同じなら、どのセルにも金の枠を�
 
 // 金が無いときは読み方（凡例）を出さない。以前は既存の4本が「ベージュの地は」の字で見ていたが、凡例の文を前検の金の読み方に
 // 替えたので、その守りをここで新しい文と金の class で引き継ぐ（取りまとめ 12/10）
-const NOTE = "前検タイムの6艇の中で最も速い値";
+const NOTE = "6艇の前検タイムで最も速い値";
 const KOJIMA_7R = "/winning-technique?tab=motor&venue_code=16&race_id=2026-09-30-16-07";
 
 test("前検の行が無い節では、レース詳細のタブの「?」にも金の枠にも前検の読み方を出さない", async ({ page }) => {
