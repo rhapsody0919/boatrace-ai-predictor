@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import {
@@ -235,7 +235,9 @@ function useReadProgress(id, setReadProgress, setShowBackToTop) {
 function useTocHeadings(articleRef, content, setHeadings) {
   // 目次のid/テキストは、実際にDOMへレンダーされたh2/h3から収集する（見出しテキストの
   // 一致判定に頼らないため、同名見出しの重複やMarkdownリンクを含む見出しでもズレない）
-  useEffect(() => {
+  // 描画の前（useLayoutEffect）に集める。useEffect だと本文を描いた後に目次が本文の上へ足され、本文が約90px
+  // 下がった（GSC のモバイルの CLS 不良、2026-12-09 に本番の 375px で 0.05）
+  useLayoutEffect(() => {
     if (!articleRef.current) {
       setHeadings([]);
       return;
