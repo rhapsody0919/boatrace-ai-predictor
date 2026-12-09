@@ -67,6 +67,8 @@ assert.deepEqual(Object.keys(row).sort(), ["alert5_band", "alert6_band", "inputs
 assert.equal(row.top_trifecta, null, "出やすい並びは作り方が決まるまで null");
 assert.deepEqual(toRow(race("2026-12-10-01-01", { top_trifecta: [{ c: [1, 5, 3], p: 0.079 }] }), ctx).top_trifecta, [{ c: [1, 5, 3], p: 0.079 }]);
 assert.throws(() => toRow(race("2026-12-10-01-01", { top_trifecta: [] }), ctx), /top_trifecta/);
+assert.deepEqual(toRow(race("2026-12-10-01-01", { top_trifecta: [{ c: [1, 5, 3] }] }), ctx).top_trifecta, [{ c: [1, 5, 3] }], "p の無い要素も通す");
+assert.throws(() => toRow(race("2026-12-10-01-01", { trifecta_top: [{ c: [1, 5, 3] }] }), ctx), /書き違い/);
 assert.throws(() => toRow(race("2026-12-11-01-01"), ctx), /日付/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { p_top3: [1, 2, 3, 4, 5] }), ctx), /p_top3 が6要素/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { p_top2: undefined }), ctx), /p_top2 が6要素/, "p_top2 は必須");
