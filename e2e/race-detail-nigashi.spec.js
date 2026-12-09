@@ -44,7 +44,10 @@ test("2号艇の進入2コースの走のうち、逃げで1着を取られた�
   await expect(card).toContainText("1コースの艇に逃げで1着を取られた走の割合");
   await expect(card.getByTestId("nigashi-value")).toHaveText("17走中9走（53%）");
   await expect(card).toContainText("全国では、2025/12/02〜2026/09/26の2コースの走の52%で1コースの艇が逃げています。");
-  await expect(card).toContainText("選手の特徴を表す値ではありません");
+  // 注（分母・偶然のぶれ）は画面に出さず見出しの「?」に畳む（§14、オーナー 2026-12-09「hover先に移す方が良い」）
+  await expect(card).not.toContainText("選手の特徴を表す値ではありません");
+  await card.getByRole("button", { name: "用語の説明" }).click();
+  await expect(page.getByRole("note")).toContainText("選手の特徴を表す値ではありません");
   // 事実の記録なので「結果を保証しない」の断りは付けない（オーナー 2026-11-25）
   await expect(card).not.toContainText("保証");
   // 右の列（決まり手のカードと同じ列）の上に置く。PC の下の段は3列のまま、スマホでは逃げのカードの直後に来る

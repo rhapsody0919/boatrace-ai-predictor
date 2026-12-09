@@ -53,6 +53,8 @@ export const TERM_MEANING_OF = Object.freeze({
   exhibitionCourse: "exhibitionCourse",
   expectedCourseWinRate: "expectedCourseWinRate",
   returnRate: "returnRate",
+  // 枠別情報の逃がし率（2号艇の選手）。カードの注（分母・偶然のぶれ）を「?」へ畳んだ（オーナー 2026-12-09「hover先に移す」）
+  nigashi: "nigashi",
   // 思考アシストの切り替えの注記（意味の段だけの「?」。思考アシストは当サイトの画面の名前で、文はよくある質問の a2 と同じ問いの並び）
   thinkingAssist: "thinkingAssist",
   prevResult: "prevResult",

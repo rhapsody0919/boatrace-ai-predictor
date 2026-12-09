@@ -1,11 +1,18 @@
-// 逃がし率の全国の基準が、そのレースより後の走を含むとき（過去のレースを開いたとき）だけ「最新の集計で後の走も入る」と注記することを守る
+// 逃がし率の全国の基準が、そのレースより後の走を含むとき（過去のレースを開いたとき）だけ、「?」の集計期間の段に「最新の集計で後の走も入る」と出すことを守る
 // 基準の表（venue_course_technique_baseline）は毎朝、今日から見た期間で作り直すので、過去のレースでは後の走が混ざる。
-// 表は替えず注記だけにする（E-23、db-draft §2 の推す案、オーナー 2026-12-09）
+// 表は替えず注記だけにする（E-23、db-draft §2 の推す案、オーナー 2026-12-09）。注は画面に出さず「?」へ（オーナー 12/9「hover先に移す」）
 import { test, expect } from "./fixtures.js";
 import { stubRacerScopedRuns, runDates } from "./racer-scoped-stub.js";
 
 const RACE = "/race/2026-09-27-02-11";
 const NOTE = "全国の値は最新の集計で、このレースより後の走も入っています。";
+
+async function openHint(page, card) {
+  await card.getByRole("button", { name: "用語の説明" }).click();
+  const note = page.getByRole("note");
+  await expect(note).toContainText("逃がし率とは");
+  return note;
+}
 
 function runs() {
   const kinds = [
@@ -45,25 +52,40 @@ async function open(page, windowEnd) {
   return card;
 }
 
-test("基準の期間の終わりがレースの日より後なら、基準の行の下に最新の集計だと注記する", async ({
+test("基準の期間の終わりがレースの日より後なら、「?」の集計期間の段に最新の集計だと出し、画面には出さない", async ({
   page,
 }) => {
   const card = await open(page, "2026-12-08");
   await expect(card).toContainText(
     "全国では、2025/12/02〜2026/12/08の2コースの走の52%",
   );
-  await expect(card.getByTestId("nigashi-baseline-latest")).toHaveText(NOTE);
+  await expect(card).not.toContainText(NOTE);
+  const note = await openHint(page, card);
+  await expect(note.locator(".term-hint__period")).toHaveText(
+    `集計期間: ${NOTE}`,
+  );
+  // 「?」は §14 の段の順（意味 → 集計期間 → 読み方 → 確かめた事）
+  await expect(note).toContainText(
+    "読み方分母は、進入2コースで走った全ての走です。",
+  );
+  await expect(note).toContainText(
+    "確かめた事この走数では、選手どうしの値の差の大半は偶然のぶれです。",
+  );
 });
 
-test("基準の期間の終わりがレースの日と同じでも、同じ日の後のレースが入るので注記する", async ({
+test("基準の期間の終わりがレースの日と同じでも、同じ日の後のレースが入るので出す", async ({
   page,
 }) => {
   const card = await open(page, "2026-09-27");
-  await expect(card.getByTestId("nigashi-baseline-latest")).toHaveText(NOTE);
+  const note = await openHint(page, card);
+  await expect(note.locator(".term-hint__period")).toHaveText(
+    `集計期間: ${NOTE}`,
+  );
 });
 
-test("基準の期間がレースの前日までなら注記しない", async ({ page }) => {
+test("基準の期間がレースの前日までなら出さない", async ({ page }) => {
   const card = await open(page, "2026-09-26");
-  await expect(card.getByTestId("nigashi-baseline-latest")).toHaveCount(0);
-  await expect(card).not.toContainText("このレースより後の走");
+  const note = await openHint(page, card);
+  await expect(note.locator(".term-hint__period")).toHaveCount(0);
+  await expect(note).not.toContainText("このレースより後の走");
 });
