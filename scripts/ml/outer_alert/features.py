@@ -4,10 +4,11 @@
 入力（export.js が作る JSON の1日分。日付は "YYYY-MM-DD"）:
   races:          [{race_id, d, v, rn, g, sd, st, fg, bn[6], rid[6], cls[6], nwr[6], lwr[6], m2[6], age[6], br[6]}]（研究の races.json と同じ形＋支部 br）
   monthly:        [{r, m:"YYYY-MM", out_n, out_in, fin_n, pts}]（月ごとの集計。今日の月の行は窓の外で使わない）
-  course_monthly: [{r, m, c, n, w1, t3, fl, st_n, st_sum}]（月×コースの集計。2019-04 から。st_sum の窓の和を研究と同じ丸めの順で取るため）
+  course_monthly: [{r, m, c, n, w1, t3, fl}]（月×コースの集計。直近12か月）
+  st_all:         [{r, m, c, st_n, st_sum}]（月×コースの ST の集計。2019-04 から、st_n=0 の行も含む。窓の和を研究と同じ丸めの順で取るため）
   first_run:      {rid: 最初の走の日}（has_result の走、今日より前）
   first_female:   {rid: 最初の女子戦の日}（今日より前）
-  recent:         [{rid, v, d, pos}]（今日の前の6日の走。着の無い走は pos=7）
+  recent:         [{rid, v, d, pos}]（今日の前の6日の走。着の無い走は pos=null か 7 で、0点で数える）
 窓に走が無いときは c_n・f6・sr_n を 0、c_win・c_top3・st6・sr_pts を NaN にする。研究で c_n・f6 が NaN だった行（その選手の集計が全期間に無い）は 0 になる（既知の差、plan §2）。
 """
 import numpy as np
@@ -138,7 +139,7 @@ def build(inp: dict) -> pd.DataFrame:
 
     df["home"] = (df["br"].fillna("").str[:2] == df["v"].map(VENUE_PREF).fillna("--")).astype(int)
     df.loc[df["br"].isna(), "home"] = np.nan
-    cm = _monthly_frame(inp["course_monthly"], ["c", "n", "w1", "t3", "fl", "st_n", "st_sum"])
+    cm = _monthly_frame(inp["course_monthly"], ["c", "n", "w1", "t3", "fl"])
     df["c_n"], df["c_win"], df["c_top3"] = 0.0, np.nan, np.nan
     for c in range(1, 7):
         sel = (df["boat"] == c).to_numpy()
@@ -149,10 +150,10 @@ def build(inp: dict) -> pd.DataFrame:
         df.loc[sel, "c_n"] = n[sel]
         df.loc[sel, "c_win"] = np.where(n >= 5, w["w1"].to_numpy() / np.maximum(n, 1), np.nan)[sel]
         df.loc[sel, "c_top3"] = np.where(n >= 5, w["t3"].to_numpy() / np.maximum(n, 1), np.nan)[sel]
-    w6c = window_sums(cm, ["fl", "st_n", "st_sum"], 6, 1, mi)
-    st_n = get(w6c, "st_n")
-    df["f6"] = get(w6c, "fl")
-    df["st6"] = np.where(st_n >= 10, get(w6c, "st_sum") / np.maximum(st_n, 1), np.nan)
+    w6s = window_sums(_monthly_frame(inp["st_all"], ["c", "st_n", "st_sum"]), ["st_n", "st_sum"], 6, 1, mi)
+    st_n = get(w6s, "st_n")
+    df["f6"] = get(window_sums(cm, ["fl"], 6, 1, mi), "fl")
+    df["st6"] = np.where(st_n >= 10, get(w6s, "st_sum") / np.maximum(st_n, 1), np.nan)
     df = df.merge(sr_window(df, inp["recent"]), on=["rid", "v", "d"], how="left")
     return df
 

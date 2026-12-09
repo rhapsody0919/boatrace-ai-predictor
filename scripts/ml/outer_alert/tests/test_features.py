@@ -19,7 +19,7 @@ def race(race_id="R1", d="2026-11-10", rids=(4000, 4001, 4002, 4003, 4004, 5100)
 
 
 def inp(races, **kw):
-    base = dict(races=races, monthly=[], course_monthly=[], first_run={}, first_female={}, recent=[], rookie_runs=[])
+    base = dict(races=races, monthly=[], course_monthly=[], st_all=[], first_run={}, first_female={}, recent=[], rookie_runs=[])
     base.update(kw)
     return base
 
@@ -34,7 +34,7 @@ def test_window_rules():
     cm = [dict(r=4004, m="2026-10", c=5, n=6, w1=1, t3=4, fl=1, st_n=12, st_sum=1.8), dict(r=4004, m="2026-11", c=5, n=50, w1=50, t3=50, fl=9, st_n=1, st_sum=1)]
     rc = [dict(rid=4004, v=1, d="2026-11-04", pos=1), dict(rid=4004, v=1, d="2026-11-09", pos=7), dict(rid=4004, v=1, d="2026-11-03", pos=1),
           dict(rid=4004, v=2, d="2026-11-09", pos=1), dict(rid=4004, v=1, d="2026-11-10", pos=1)]
-    df = build(inp([r], course_monthly=cm, recent=rc)).set_index("boat")
+    df = build(inp([r], course_monthly=cm, st_all=cm, recent=rc)).set_index("boat")
     assert (df.loc[5, "c_n"], df.loc[5, "c_win"], df.loc[5, "c_top3"]) == (6, pytest.approx(1 / 6), pytest.approx(4 / 6))
     assert (df.loc[5, "f6"], df.loc[5, "st6"]) == (1, pytest.approx(0.15))
     assert (df.loc[5, "sr_n"], df.loc[5, "sr_pts"]) == (2, 5)
