@@ -137,8 +137,11 @@ test("窓・段の間隔・V0 で落ちた列は明示の NULL", () => {
   assert.equal(plan.isProfileMorning(new Date("2026-12-01T19:00:00Z")), true, "JST 12/2 04:00");
   assert.equal(plan.isProfileMorning(new Date("2026-11-08T19:00:00Z")), true, "JST 11/9");
   assert.equal(plan.isProfileMorning(new Date("2026-12-08T19:00:00Z")), false);
-  assert.equal(plan.windowPolicyFor(new Date("2026-12-01T19:00:00Z")).windowEndMin, 180);
-  assert.equal(plan.windowPolicyFor(new Date("2026-12-08T19:00:00Z")).windowEndMin, 4 * 60 + 50);
+  assert.equal(plan.windowPolicyFor(new Date("2026-12-01T19:00:00Z")).windowEndMin, 55, "racer_profiles の朝でも 00:55 より延ばさない");
+  assert.equal(plan.windowPolicyFor(new Date("2026-12-08T19:00:00Z")).windowEndMin, 55);
+  const wide = { ...plan.BEFOREINFO_BACKFILL_POLICY, windowEndMin: 4 * 60 + 50 };
+  assert.equal(plan.windowPolicyFor(new Date("2026-12-01T19:00:00Z"), wide).windowEndMin, 180, "窓が 03:00 を越えるなら racer_profiles の朝は 03:00 で切る");
+  assert.equal(plan.windowPolicyFor(new Date("2026-12-08T19:00:00Z"), wide).windowEndMin, 4 * 60 + 50);
   assert.deepEqual([plan.intervalOf(null), plan.intervalOf({ stage: 1 }), plan.intervalOf({ stage: 2 }), plan.intervalOf({ stage: 4 })], [2000, 2000, 2000, 2000]);
   const steps = { ...plan.BEFOREINFO_BACKFILL_POLICY, intervalsMs: [6000, 4000, 3000] };
   assert.deepEqual([plan.intervalOf(null, steps), plan.intervalOf({ stage: 1 }, steps), plan.intervalOf({ stage: 2 }, steps), plan.intervalOf({ stage: 9 }, steps)], [6000, 4000, 3000, 6000], "段で間隔を引き、表の外は段0");

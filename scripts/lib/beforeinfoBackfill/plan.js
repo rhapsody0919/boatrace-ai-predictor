@@ -11,11 +11,12 @@ export const BEFOREINFO_BLOCK_PATH = "/owpc/pc/race/beforeinfo";
 
 /** 値は全て目安（根拠なし）。段1（ORITEN_BACKFILL_POLICY）と同じ名で持ち、段1の関数がそのまま読める */
 export const BEFOREINFO_BACKFILL_POLICY = Object.freeze({
-  // JST 22:00〜04:50（案B、オーナー 2026-12-08「案Bでよい」）。05:00 の races_init・05:30 の motor_pretest の前に終える。22:00 の point_rank・
+  // JST 22:00〜00:55（2026-12-09 オーナー「推奨通りでよい」: 01:00〜04:50 は段4・段2a に渡す。ADR-0101 の追記 2026-12-09。段4・段2a が済んだら
+  // 04:50 に戻す PR を出す）。元は 22:00〜04:50（案B、オーナー 2026-12-08）で、05:00 の races_init・05:30 の motor_pretest の前に終える。22:00 の point_rank・
   // 22:30 の race_notices は重なるが、本番の1分の最大（22時台22・23時台25、2026-12 の fetch_counts_minute）と過去分の30を足して目安60の内。
   // racer_profiles の朝（毎月2日、5・11月は9日・16日も、03:00〜05:50）は 03:00 で切る（profileMorningEndMin）
   windowStartMin: 22 * 60,
-  windowEndMin: 4 * 60 + 50,
+  windowEndMin: 55,
   profileMorningEndMin: 3 * 60,
   // 1夜の上限の段。null は窓で取れるだけ（120件×82起動≒9,800）。最初の 1,000 は 2026-10-26 の 403（1日1,874回の後）より下
   nightlyCaps: [1000, 3000, 6000, null],
@@ -44,7 +45,8 @@ export function isProfileMorning(now) {
 
 /** その起動の窓の policy（racer_profiles の朝は 03:00 で切る）。段1の nightWindow に渡す */
 export function windowPolicyFor(now, policy = BEFOREINFO_BACKFILL_POLICY) {
-  return isProfileMorning(now) ? { ...policy, windowEndMin: policy.profileMorningEndMin } : policy;
+  // 窓の終わりが 03:00 より前なら延ばさない（どちらも日をまたいだ朝の分なので小さい方）
+  return isProfileMorning(now) ? { ...policy, windowEndMin: Math.min(policy.windowEndMin, policy.profileMorningEndMin) } : policy;
 }
 
 /** 今の段のリクエストの間隔 */
