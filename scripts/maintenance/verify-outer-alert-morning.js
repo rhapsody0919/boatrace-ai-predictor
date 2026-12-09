@@ -41,6 +41,7 @@ const part = (r) => ({
   course: [{ r, m: "2026-11", c: null, n: 2, w1: 0, t3: 1, fl: 1, st_n: 1, st_sum: "0.13" }],
   recent: [{ r, d: "2026-12-08", v: 1, pos: null }],
   rookie_runs: [],
+  st_all: [{ r, m: "2019-04", c: 1, st_n: "0", st_sum: null }],
 });
 const h = mergeHistory([part(4001), part(4002)]);
 assert.deepEqual(Object.keys(h.first), ["4001", "4002"]);
@@ -48,8 +49,10 @@ assert.equal(h.monthly[1].pts, 120);
 assert.equal(h.course[0].st_sum, 0.13);
 assert.equal(h.course[0].c, null, "コースの NULL は残す（F・ST の和に要る）");
 assert.equal(h.recent[0].pos, null, "着なしは null のまま（0点で数えるのは predict.py）");
+assert.deepEqual(h.st_all[0], { r: 4001, m: "2019-04", c: 1, st_n: 0, st_sum: null }, "st_all は st_n = 0 の行も残し、st_sum の null は null のまま");
 assert.throws(() => mergeHistory([null]), /形が違う/);
 assert.throws(() => mergeHistory([{ first: {}, monthly: [] }]), /course の配列が無い/);
+assert.throws(() => mergeHistory([{ ...part(1), st_all: undefined }]), /st_all の配列が無い/, "st_all の無い古い RPC は落とす");
 
 // generate: 行の形
 const race = (id, extra = {}) => ({

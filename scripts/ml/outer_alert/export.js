@@ -51,11 +51,13 @@ export function buildRaceInputs({ raceRows, entries, deadlines, seriesDayByVenue
     .sort((a, b) => (a.race_id < b.race_id ? -1 : 1));
 }
 
-const NUMERIC = { monthly: ["out_n", "out_in", "fin_n", "pts"], course: ["n", "w1", "t3", "fl", "st_n", "st_sum"], recent: ["pos"], rookie_runs: ["pos"] };
+const NUMERIC = {
+  monthly: ["out_n", "out_in", "fin_n", "pts"], course: ["n", "w1", "t3", "fl", "st_n", "st_sum"], recent: ["pos"], rookie_runs: ["pos"], st_all: ["st_n", "st_sum"],
+};
 
 /** RPC の返り（100人ずつ）を1つにし、集計の値を数にそろえる（純関数。bigint・numeric は文字で来うる） */
 export function mergeHistory(parts) {
-  const out = { first: {}, monthly: [], course: [], recent: [], rookie_runs: [] };
+  const out = { first: {}, monthly: [], course: [], recent: [], rookie_runs: [], st_all: [] };
   for (const p of parts) {
     if (!p || typeof p !== "object" || !p.first) throw new Error(`RPC の返りの形が違う: ${String(JSON.stringify(p)).slice(0, 200)}`);
     Object.assign(out.first, p.first);
