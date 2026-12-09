@@ -1,14 +1,6 @@
 // 更新のお知らせの 2026-12 の分の続き（2026-12-06 から。date の新しい順）。形と決まりは src/data/siteUpdates.js の頭の注釈。
 export default [
   {
-    id: "2026-12-09-race-rookie",
-    date: "2026-12-09",
-    kind: "feature",
-    title: "出走6艇の新人に札と「デビューから○走」",
-    body: "レース詳細の出走6艇の欄で、最初の出走から2年以内の新人に「新人」の札と、それまでの出走数（初めての日は「初出走」）を出します。",
-    prs: [4547],
-  },
-  {
     id: "2026-12-09-assist-chip-rank",
     date: "2026-12-09",
     kind: "improvement",

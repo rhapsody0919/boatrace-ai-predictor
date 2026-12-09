@@ -859,7 +859,6 @@
   "raceSummary": {
     "title": "Six entrants",
     "helpLabel": "Front-taker tag",
-    "rookieHelpLabel": "Rookie tag",
     "pcLegend": "Win = national win rate, Motor = motor top-2 rate",
     "pcWinRate": "Win",
     "pcMotor": "Motor",
@@ -890,12 +889,6 @@
     "badge": "Front-taker",
     "badgeAria": "Front-taker (racer who often takes an inner course than their lane)",
     "facts": "Front-taking: {{taken}} of {{runs}} races"
-  },
-  "rookieBadge": {
-    "badge": "Rookie",
-    "badgeAria": "Rookie (racer within two years of their first race)",
-    "facts": "Career: {{starts}} races",
-    "firstRun": "First race"
   },
   "racerFrontTaking": {
     "title": "Front-taking tendency",
@@ -4517,7 +4510,6 @@
     "venueTendencyLosing": "When this boat number lost, which of the opponent's winning techniques it most often lost to",
     "venueTendencyExhibitionTop": "When this boat number had the fastest exhibition time, how often it went on to finish 1st (races with a tie for fastest are excluded)",
     "frontTaking": "\"Front-taking\" means entering a course inside the boat's own lane number. Only races before this one, within the past two years, run from lanes 2 to 6 are included; lane 1 races are not. The \"Front-taker\" tag goes to racers with at least {{minRuns}} such races and a front-taking share of {{minRate}}% or more. It summarizes past races and does not show how the next race will be entered",
-    "rookie": "The \"Rookie\" tag goes to racers with registration number 5070 or higher who are within two years (730 days) of their first race. This is a different line from the official Rookie Series (under six years since registration). \"Career\" is the number of races up to the day before this race. False starts, late starts and disqualifications are included; absences are not. Across 158 rookies nationwide (terms 134-139), the top-3 rate was 2.3% in races 1-50 (6,958 races), 5.6% in races 51-100 (6,289), 10.9% in races 101-200 (9,421) and 23.5% in races 201-400 (9,350). These are overall figures not adjusted for course or class, not an outlook for this racer. The number of races is a guide to experience and does not show the result of this race",
     "motorCondition": "Chart of each motor's recent condition at this venue (win rate trend)",
     "racerForm": "Chart of each racer's recent results trend (win rate going up or down)",
     "racerFrontTaking": "Front-taking means entering a course inside the boat number. It counts races within the last 2 years as boats 2 to 6; races as boat 1 are excluded. The \"In-taker\" tag is given to racers with at least {{minRuns}} such races and a front-taking rate of {{minRate}}% or more. It is a tally of past races and does not indicate the entry in the next race",
