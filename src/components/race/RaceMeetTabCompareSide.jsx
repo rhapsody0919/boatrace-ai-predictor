@@ -119,6 +119,25 @@ function ExcludedList({ m }) {
   );
 }
 
+// 金枠の凡例は対象外の一覧の後ろに置く。人数の行に付けると、人数が金枠の説明の
+// 後ろに来て探しにくかった（BOA-722）
+function BestLegend({ m }) {
+  const { t, sp, showBestLegend, showSmallSampleLegend } = m;
+  if (!showBestLegend) return null;
+  return (
+    <p className="rmt-table-notes">
+      {/* 金枠の意味（PR #1187 ファン評価1周目: 説明がどこにも無かった） */}
+      {/* ⚠の艇に金枠を付けない断りは、表に⚠があるときだけ。⚠の説明を表に⚠が
+          あるときだけ出すようにしたので、⚠が無いと何の記号か書いた文が無いまま
+          凡例だけが⚠に触れた（BOA-746） */}
+      {showBestLegend &&
+        (showSmallSampleLegend
+          ? [t("meetTab.bestLegend"), t("meetTab.bestLegendWarn")].join(sp)
+          : t("meetTab.bestLegend"))}
+    </p>
+  );
+}
+
 export default function RaceMeetTabCompareSide({ m }) {
   const { t, showSmallSampleLegend, hasMarkNotes, markNotes, sp } = m;
   return (
@@ -140,6 +159,7 @@ export default function RaceMeetTabCompareSide({ m }) {
         {countLineText(m)}
       </p>
       <ExcludedList m={m} />
+      <BestLegend m={m} />
       {/* 表の印（予選後F・欠場・今節初戦・欠）の説明は金枠の凡例と段落を分ける。
           1段落に混ざると「予選後F」を探す人が金枠の文から読むことになった（BOA-738） */}
       {hasMarkNotes && <p className="rmt-mark-notes">{markNotes.join(sp)}</p>}
