@@ -93,7 +93,7 @@ function featuresOf(reader, venue, date, racerId, race) {
   const same = reader.day("10", date)?.get(racerId) ?? null;
   const inRace = reader.day("10", date)?.get(`${racerId}/${Number(race)}`) ?? null;
   const text = mikuniPriorComment(same, date);
-  return { markPrev: null, markSame: null, evaluation: inRace ? (inRace.evaluation ?? "") : null, pol: text === null ? null : sign(textScore(text)) };
+  return { markPrev: null, markSame: null, evaluation: inRace ? (inRace.evaluation ?? "-") : null, pol: text === null ? null : sign(textScore(text)) };
 }
 
 /** 三国: D の版の履歴の D−1 の文と、D−1 の版の表の文の一致 */
