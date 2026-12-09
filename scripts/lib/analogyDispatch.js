@@ -17,10 +17,33 @@
  */
 export const GITHUB_REPO = "rhapsody0919/boatrace-ai-predictor";
 
+/** JST の分（0〜1439） */
+const jstMinutes = (d) => {
+  const j = new Date(d.getTime() + 9 * 3600 * 1000);
+  return j.getUTCHours() * 60 + j.getUTCMinutes();
+};
+
+/**
+ * 朝のバッチの inputs（純粋関数）。07:00〜07:30 JST の起動（07:10 の枠）だけ quiet_on_failure="true" を渡し、
+ * 失敗を Slack に出さない（07:40 の拾い直しがある。結果の欠けは data_health の確かめが拾う）。
+ * ほかの枠・手動の回は何も渡さない（既定＝鳴らす）。
+ * 注意: analogy-v16-morning.yml に quiet_on_failure の入力が無い間に渡すと GitHub が HTTP 422 で拒み朝のバッチが
+ * 起動しない。workflow を先にマージしてから、これを出す
+ */
+export function morningInputs(now) {
+  const m = jstMinutes(now);
+  return m >= 7 * 60 && m < 7 * 60 + 30 ? { quiet_on_failure: "true" } : {};
+}
+
 export const DISPATCH_WORKFLOWS = Object.freeze({
   // inputs は workflow の on.workflow_dispatch.inputs に無いキーを入れると 422 になる
   train: { workflow: "train-analogy.yml", inputs: {} },
-  v16_morning: { workflow: "analogy-v16-morning.yml", inputs: {} },
+  // inputs は枠で変わる（inputsFor が優先。inputs は宣言の確かめ用の既定）
+  v16_morning: {
+    workflow: "analogy-v16-morning.yml",
+    inputs: {},
+    inputsFor: morningInputs,
+  },
   // 毎晩は直近14日だけ（full・force は手動の workflow_dispatch で付ける）
   in_caution_nightly: { workflow: "in-caution-nightly.yml", inputs: {} },
   // ADR-0097 db-apply の定期の突き合わせ（scripts/lib/dbApplyDispatch.js が見張りを足して使う）
@@ -34,12 +57,6 @@ export const DISPATCH_WORKFLOWS = Object.freeze({
 });
 
 const MIN_MINUTES_BEFORE_DEADLINE = 10; // v16_morning.py の select_targets と同じ
-
-/** JST の分（0〜1439） */
-const jstMinutes = (d) => {
-  const j = new Date(d.getTime() + 9 * 3600 * 1000);
-  return j.getUTCHours() * 60 + j.getUTCMinutes();
-};
 
 /**
  * 朝のバッチの拾い直しが要るか（純粋関数）: 締切まで10分以上ある中止でない今日のレースのうち、racecard の snapshot が
@@ -161,7 +178,7 @@ export function createAnalogyDispatchRun(
         fetchImpl,
         token,
         workflow: def.workflow,
-        inputs: def.inputs,
+        inputs: def.inputsFor ? def.inputsFor(ctx.now()) : def.inputs,
       });
     } catch (error) {
       return { outcome: "error", error: error.message };
