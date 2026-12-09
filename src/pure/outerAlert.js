@@ -2,7 +2,7 @@
  * 5号艇・6号艇アラート（外枠が絡みやすいレース）の画面の組み立て。spec FR-1、plan §5。
  * 材料は朝の生成が書いた outer_alert_predictions の行（締切の後は書き換えない）と、レースの情報・着・前日の要約（outer_alert_daily）。
  *
- * - アラートは alert5_band・alert6_band が値を持つ艇。帯の実績は src/constants/outerAlertBands.js で引く
+ * - アラートは alert5_band・alert6_band が値を持つ艇。帯の実績は outerAlertBands.js（manifest の写し）で引く
  * - 中止のレースと、欠場の艇がいるレースは一覧と結果から外す（plan §5「返還・欠場のレースは数えない」）
  * - 今日の確定分: 着が無いレース（未確定）は分母に入れない。完走しなかった艇（rank が null）は3着内でない側に入れる
  * - 昨日の結果: 朝のジョブが outer_alert_daily.alerts に書いた着と除外の印をそのまま使う（anon は race_facts を読めない）
@@ -12,7 +12,7 @@ import { parseRaceId } from "./raceId.js";
 import {
   OUTER_ALERT_BAND_PAST,
   OUTER_ALERT_RATE_MIN_DAYS,
-} from "../constants/outerAlertBands.js";
+} from "./outerAlertBands.js";
 
 const OUTER_BOATS = [5, 6];
 

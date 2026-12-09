@@ -4,7 +4,7 @@
  * DB・ネットワークは使わない（純粋関数を直に呼ぶ）。行の形は docs/design/outer-boats-alert/db-draft.md の outer_alert_predictions・outer_alert_daily。
  *
  * 確かめること:
- *   - アラートは帯のある艇だけ。帯の実績は manifest の写し（constants）を引き、範囲の外の帯は RangeError（「0件」にしない）
+ *   - アラートは帯のある艇だけ。帯の実績は manifest の写し（src/pure/outerAlertBands.js）を引き、範囲の外の帯は RangeError（「0件」にしない）
  *   - 中止のレース・欠場の艇がいるレースは一覧から外す。並びは締切の早い順、同じ時刻は race_id・艇番の順
  *   - 締切の前と後の分け方（今日でなければ全部が締切の後）と、締切の前の艇ごとの件数
  *   - 結果: 着の無いレースは pending で分母に入れない。完走しなかった艇は3着内でない側。1〜3着が hit
@@ -13,7 +13,7 @@
  */
 import assert from "node:assert/strict";
 import { judgeAlerts, listAlerts, resultsFromDaily, splitByDeadline, summarizeRecent } from "../../src/pure/outerAlert.js";
-import { OUTER_ALERT_BAND_PAST } from "../../src/constants/outerAlertBands.js";
+import { OUTER_ALERT_BAND_PAST } from "../../src/pure/outerAlertBands.js";
 
 const pred = (race_id, a5, a6) => ({ race_id, racer_ids: [1, 2, 3, 4, 5005, 5006], alert5_band: a5, alert6_band: a6 });
 const race = (venue_code, race_number, start_time, cancelled = false) => ({ venue_code, race_number, start_time, cancelled });
