@@ -207,7 +207,7 @@ function RateBarCell({ row, i, view, explainBoat, setExplainBoat }) {
 
 function MotorPeriodRateCells({ row, view }) {
   const { t } = useTranslation();
-  const { officialMode, hasPretest } = view;
+  const { officialMode, hasPretest, bestPretest } = view;
   return (
     <>
       {!officialMode && (
@@ -238,7 +238,7 @@ function MotorPeriodRateCells({ row, view }) {
           : row.motor_3rate?.toFixed(1)}
       </td>
       {hasPretest && (
-        <td className="rate motor-pretest-cell">
+        <td className={`rate motor-pretest-cell${bestPretest?.has(row.boat_number) ? " ind-best" : ""}`}>
           {row.pretest_time !== null &&
           row.pretest_time !== undefined ? (
             <>
