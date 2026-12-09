@@ -57,3 +57,22 @@ test("375px: 上に入らない見出しの「?」は、入る下の側へ開く
   expect(m.top).toBeGreaterThan(box.y + box.height);
   expect(m.scroll).toBeLessThanOrEqual(m.client + 1);
 });
+
+// 片側に十分な余白（320px 以上）があれば、入りきらなくても「?」を覆わずその側に開き、下端をぼかして続きを示す
+// （ST考察の説明 約450px を 375×812 の中ほどで開くと、画面の中へずらす形では「?」と見出しを 40px 覆った。ファン評価 2026-12-09）
+test("375×812: 入りきらない説明でも、片側に余白があれば「?」を覆わず下端をぼかす", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await stubRacerScopedRuns(page, runs());
+  await page.goto(RACE);
+  await page.locator(".race-tabs-btn", { hasText: /^枠別情報$/ }).click();
+  const button = page.locator(".rsc-title .term-hint__button");
+  await button.evaluate((n) => n.scrollIntoView({ block: "center" }));
+  const box = await button.boundingBox();
+  await button.click();
+  const note = page.getByRole("note");
+  await expect(note).toBeVisible();
+  const r = await note.evaluate((n) => n.getBoundingClientRect().toJSON());
+  const covers = r.top < box.y + box.height && r.bottom > box.y;
+  expect(covers).toBe(false);
+  await expect(note).toHaveClass(/term-hint__popover--scrolls/);
+});

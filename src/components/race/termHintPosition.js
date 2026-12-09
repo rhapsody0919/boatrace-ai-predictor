@@ -41,10 +41,14 @@ export function computePopoverPosition(rect, { preferUp = false, contentHeight }
   const [first, second] = openUp ? [[up, spaceAbove], [down, spaceBelow]] : [[down, spaceBelow], [up, spaceAbove]];
   if (contentHeight <= first[1]) return first[0];
   if (contentHeight <= second[1]) return second[0];
+  // どちらにも入らない: 片側に説明の大半が入る余白（MIN_COMFORTABLE_HEIGHT）があれば、その側に開いて下端をぼかす。
+  // 「?」と見出しを覆うと、どこから開いたか見えず、もう一度押して閉じられない（ファン評価 2026-12-09）
+  const roomy = [first, second].find(([, space]) => space >= MIN_COMFORTABLE_HEIGHT);
+  if (roomy) return { ...roomy[0], scrolls: true };
   return insideViewport(rect, { left, bottomNav, contentHeight, openUp });
 }
 
-// どちらの側にも入らない中身: 画面の高さ（下のナビを除く）いっぱいまで使い、開くはずだった側に寄せて
+// 上下どちらも狭い（数行しか入らない）中身: 画面の高さ（下のナビを除く）いっぱいまで使い、開くはずだった側に寄せて
 // 足りない分だけ「?」に重ねる。中心に置くと押した「?」と見出しを丸ごと覆い、どこから開いたか見えず、
 // もう一度押して閉じられなかった（visual-designer 2026-12-09 の2周目）
 function insideViewport(rect, { left, bottomNav, contentHeight, openUp }) {
