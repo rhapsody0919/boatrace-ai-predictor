@@ -78,7 +78,7 @@ def test_predict_clamps_order():
 EXPORT = dict(race_date="2026-11-10", races=[dict(race_id="R1", v=1, rn=1, grade="ippan", sd=1, stage_raw="予選", field_gender=None, boats=[
     dict(boat=b, rid=4000 + b, cls="B1", nwr=5.0, lwr=0, m2=30.0, age=30, branch=None if b == 6 else "群馬") for b in range(1, 7)])],
     history=dict(first={"4001": {"run": "2025-01-01", "female": "2026-11-01"}, "4002": {"run": None, "female": None}},
-                 monthly=[], course=[dict(r=4001, m="2026-10", c=1, n=1, w1=1, t3=1, fl=0, st_n=1, st_sum=0.1)],
+                 monthly=[], course=[dict(r=4001, m="2026-10", c=1, n=1, w1=1, t3=1, fl=0)], st_all=[dict(r=4001, m="2019-04", c=1, st_n=1, st_sum=0.1)],
                  recent=[dict(r=4001, d="2026-11-09", v=1, pos=None)], rookie_runs=[dict(r=4001, d="2026-11-09", rn=2, pos=7)]),
     prev_day=dict(date="2026-11-09", races=100, has_result=95), params=dict(rookie_min=5069))
 
@@ -89,7 +89,7 @@ def test_from_export_and_day_gate():
     r = x["races"][0]
     assert (r["bn"], r["st"], r["g"], r["br"][5]) == ([1, 2, 3, 4, 5, 6], "予選", "ippan", None)
     assert x["first_run"] == {4001: "2025-01-01"} and x["first_female"] == {4001: "2026-11-01"}
-    assert x["recent"][0]["rid"] == 4001 and x["rookie_runs"][0]["pos"] == 7
+    assert x["recent"][0]["rid"] == 4001 and x["rookie_runs"][0]["pos"] == 7 and x["st_all"][0]["m"] == "2019-04"
     g = day_gate(EXPORT, EXPORT["races"], MAN)
     assert g["prev_has_result_ratio"] == 0.95 and g["course_coverage"] == pytest.approx(1 / 6) and not g["day_ok"]
     assert g["branch_non_nan"] == pytest.approx(5 / 6)

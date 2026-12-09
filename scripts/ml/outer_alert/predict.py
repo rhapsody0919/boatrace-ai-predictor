@@ -40,7 +40,7 @@ def from_export(x: dict) -> dict:
                                                                 ("m2", "m2"), ("age", "age"), ("br", "branch"))}) for r in x["races"]]
     h = x["history"]
     first = {int(k): v for k, v in h["first"].items()}
-    return dict(races=races, monthly=h["monthly"], course_monthly=h["course"],
+    return dict(races=races, monthly=h["monthly"], course_monthly=h["course"], st_all=h["st_all"],
                 first_run={k: v["run"] for k, v in first.items() if v.get("run")}, first_female={k: v["female"] for k, v in first.items() if v.get("female")},
                 recent=[dict(rid=r["r"], v=r["v"], d=r["d"], pos=r["pos"]) for r in h["recent"]],
                 rookie_runs=[dict(rid=r["r"], d=r["d"], rn=r["rn"], race_id=f"h-{r['r']}-{r['d']}-{r['rn']}", boat=0, pos=r["pos"]) for r in h["rookie_runs"]])
