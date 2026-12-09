@@ -1,6 +1,6 @@
 {
- "version": "v1",
- "model_version": "outer_alert_v1",
+ "version": "v2",
+ "model_version": "outer_alert_v2",
  "note": "値は研究（stage1-condition-search の M2）で固定した物。変えるときは研究で登録し直し、帯の実績を測り直す（plan §3）",
  "models": {
   "outer_alert_v1.txt": {

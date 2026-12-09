@@ -87,7 +87,7 @@ def test_cond_probs_and_tree():
 
 
 FIX = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "c1_fixture.json")))
-MODELS = os.environ.get("OUTER_ALERT_MODELS", os.path.join(os.path.dirname(MANIFEST), "..", "models", "outer_alert", "v1"))
+MODELS = os.environ.get("OUTER_ALERT_MODELS", os.path.join(os.path.dirname(MANIFEST), "..", "models", "outer_alert", json.load(open(MANIFEST))["version"]))
 
 
 def all_feats(X, P):

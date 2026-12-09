@@ -199,9 +199,10 @@ def predict(inp: dict, man: dict, model, growth, b2: list, b3: list) -> tuple[li
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", required=True)
-    ap.add_argument("--models", default=os.path.join(os.path.dirname(MANIFEST), "..", "models", "outer_alert", "v1"))
+    ap.add_argument("--models", help="既定は download.js の置き場 scripts/ml/models/outer_alert/<manifest の version>")
     a = ap.parse_args()
     man = json.load(open(MANIFEST))
+    a.models = a.models or os.path.join(os.path.dirname(MANIFEST), "..", "models", "outer_alert", man["version"])
     x = json.load(open(os.path.join(a.dir, "input.json")))
     gate_day = day_gate(x, x["races"], man)
     rows, skipped = [], []
