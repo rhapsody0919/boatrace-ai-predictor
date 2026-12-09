@@ -105,6 +105,7 @@ erDiagram
     date race_date
     int_array racer_ids
     real_array p_win
+    real_array p_top2
     real_array p_top3
     real_array p_top3_rookie
     boolean is_female_race
@@ -117,6 +118,8 @@ erDiagram
     date race_date PK
     jsonb boats
     jsonb alerts
+    jsonb calib
+    jsonb rookie_day
     jsonb rookie_monthly_avg
   }
   rookie_daily {

@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.outer_alert_predictions (
   race_date      date        NOT NULL,
   racer_ids      integer[]   NOT NULL,
   p_win          real[]      NOT NULL,
+  p_top2         real[]      NOT NULL,  -- 6艇の2着内（AI予想タブの表の「2着内」、画面のセッションの依頼 2026-12-09）。p_win ≤ p_top2 ≤ p_top3 に抑えた値
   p_top3         real[]      NOT NULL,
   p_top3_rookie  real[]      NOT NULL,  -- 新人でない艇は NULL の要素
   is_female_race boolean     NOT NULL,
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS public.outer_alert_predictions (
   -- 配列は1次元・添字1から・6要素（[5] が5号艇を指す。213 の finish_order と同じ型）
   CHECK (array_ndims(racer_ids) = 1 AND array_lower(racer_ids, 1) = 1 AND cardinality(racer_ids) = 6),
   CHECK (array_ndims(p_win) = 1 AND array_lower(p_win, 1) = 1 AND cardinality(p_win) = 6),
+  CHECK (array_ndims(p_top2) = 1 AND array_lower(p_top2, 1) = 1 AND cardinality(p_top2) = 6),
   CHECK (array_ndims(p_top3) = 1 AND array_lower(p_top3, 1) = 1 AND cardinality(p_top3) = 6),
   CHECK (array_ndims(p_top3_rookie) = 1 AND array_lower(p_top3_rookie, 1) = 1 AND cardinality(p_top3_rookie) = 6),
   -- 新人の艇はアラートを出さない（plan §3）
@@ -37,11 +39,15 @@ CREATE TABLE IF NOT EXISTS public.outer_alert_daily (
   race_date           date        PRIMARY KEY,
   boats               jsonb       NOT NULL,  -- {"5":{"all_n":…,"all_top3":…,"alert_n":…,"alert_top3":…},"6":{…}}
   alerts              jsonb       NOT NULL,  -- その日の帯のある行の結果 [{"race_id":…,"boat":5,"band":2,"pos":3,"excluded":false}, …]（昨日の結果の全件。画面は race_facts を読めない）
-  rookie_monthly_avg  jsonb       NOT NULL,  -- [{"m":"2026-11","n":…,"top3":…}, …] 新人全体
+  calib               jsonb       NOT NULL,  -- その日の見込みの較正（/holmes）。{"top3":[{"lo":0,"hi":0.1,"n":…,"hit":…}, …10],"top2":[…],"win":[…]}
+  rookie_day          jsonb       NOT NULL,  -- その日の新人の走 {"n":…,"top3":…}（月の平均の元。過去分は CLI で埋める）
+  rookie_monthly_avg  jsonb       NOT NULL,  -- [{"m":"2026-11","n":…,"top3":…}, …] 新人全体。直近24か月の rookie_day を月で足し上げる
   generated_at        timestamptz NOT NULL DEFAULT now()
 );
 COMMENT ON COLUMN public.outer_alert_daily.boats IS
   '返還・欠場の艇を含むレースと、1〜3着がそろわないレースを除く（研究の alert.py の prep と同じ）。all は全レース、alert はその艇に帯のある行。excluded=true の行は alerts に残し、n に数えない';
+COMMENT ON COLUMN public.outer_alert_daily.calib IS
+  '帯は 0.1 刻みの10個（lo ≤ p < hi、最後の帯だけ hi を含む）。母数は boats と同じ規則で除いたレースの艇。top3 は画面に出す値（新人の艇は p_top3_rookie）、win・top2 は新人の艇を除く。hit はその着の内に入った艇の数';
 COMMENT ON COLUMN public.outer_alert_daily.rookie_monthly_avg IS
   '新人（登番 > 5069 で最初の走から730日以内）の、月ごとの has_result のレースの走。n は着の無い走（失格・欠場、pos=7）を含み、top3 は着が1〜3。rookie_daily.monthly_top3 と同じ関数で作る';
 
@@ -227,32 +233,32 @@ DECLARE n int; v jsonb; t0 timestamptz; ms_old numeric; ms_new numeric; ids int[
 BEGIN
   -- T1. 6要素でない配列・1次元でない配列・race_date と合わない race_id は CHECK で落ちる
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
-    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
     RAISE EXCEPTION 'T1a: 5要素が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
-    VALUES ('2026-12-10-01-01', '2026-12-10', '{{1,2,3},{4,5,6}}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{{1,2,3},{4,5,6}}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
     RAISE EXCEPTION 'T1b: 2次元の配列が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
-    VALUES ('2026-12-11-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
+    VALUES ('2026-12-11-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
     RAISE EXCEPTION 'T1c: 日付の違う race_id が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   -- T2. 5号艇が新人（p_top3_rookie[5] が値を持つ）の行に alert5_band は入らない
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, alert5_band, inputs, model_version)
-    VALUES ('2026-12-10-01-02', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,.3,null}', false, 1, '{}', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert5_band, inputs, model_version)
+    VALUES ('2026-12-10-01-02', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,.3,null}', false, 1, '{}', 't');
     RAISE EXCEPTION 'T2: 新人の艇のアラートが通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   -- T3. 同じ race_id を ON CONFLICT DO NOTHING で2回入れても1行のまま、中身は最初の値
-  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, alert6_band, inputs, model_version)
-  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, 2, '{}', 'first')
+  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert6_band, inputs, model_version)
+  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, 2, '{}', 'first')
   ON CONFLICT (race_id) DO NOTHING;
-  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, alert6_band, inputs, model_version)
-  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.2,.2,.2,.2,.2,.2}', '{.6,.6,.6,.6,.6,.6}', '{null,null,null,null,null,null}', true, 0, '{}', 'second')
+  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert6_band, inputs, model_version)
+  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.2,.2,.2,.2,.2,.2}', '{.3,.3,.3,.3,.3,.3}', '{.6,.6,.6,.6,.6,.6}', '{null,null,null,null,null,null}', true, 0, '{}', 'second')
   ON CONFLICT (race_id) DO NOTHING;
   SELECT count(*) INTO n FROM public.outer_alert_predictions WHERE race_id = '2026-12-10-01-03' AND model_version = 'first' AND alert6_band = 2;
   IF n <> 1 THEN RAISE EXCEPTION 'T3: 2回目で書き換わった'; END IF;
@@ -345,3 +351,5 @@ FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace
 | P2 見込みの元の値が後で上書きされうる | outer_alert_predictions.inputs |
 | P2 新人の月の集計の母数 | COMMENT に定義、同じ関数で作る |
 | P3 配列の次元・GRANT を1表ずつ・jsonb_agg の順・途中の月・generated_at・今日デビュー・キーの明示 | 反映 |
+
+追記 2026-12-09（画面のセッションの依頼）: outer_alert_predictions.p_top2（6艇の2着内）、outer_alert_daily.calib（/holmes の較正の集計。画面は race_facts を読めないので朝のジョブが作る）。新人の月の平均は毎朝 rookie_day を書き、直近24か月を足し上げる（朝の読みが1日分で済み、RPC を足さない）
