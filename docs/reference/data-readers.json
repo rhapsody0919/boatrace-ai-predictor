@@ -10,14 +10,14 @@
     "tableReaders": 1046,
     "tableWriters": 210,
     "rpcCallers": 63,
-    "nameMentions": 319,
+    "nameMentions": 331,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 28,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 75
+    "uncoveredFiles": 77
   },
   "tables": {
     "accuracy_cache": {
@@ -3905,6 +3905,9 @@
         "scripts/ml/analogy/tests/test_perrace.py:76",
         "scripts/ml/analogy/tests/test_perrace.py:77",
         "scripts/ml/analogy/tests/test_perrace.py:85",
+        "scripts/ml/outer_alert/predict.py:149",
+        "scripts/ml/outer_alert/predict.py:156",
+        "scripts/ml/outer_alert/predict.py:157",
         "scripts/ml/predict.py:26",
         "scripts/ml/predict_mycroft.py:30",
         "scripts/ml/predict_watson.py:26",
@@ -18651,7 +18654,16 @@
         "scripts/ml/analogy/v16_morning.py:402",
         "scripts/ml/analogy/v16_pool.py:74",
         "scripts/ml/analogy/v16_scenario.py:69",
-        "scripts/ml/outer_alert/features.py:109"
+        "scripts/ml/outer_alert/features.py:109",
+        "scripts/ml/outer_alert/predict.py:40",
+        "scripts/ml/outer_alert/predict.py:55",
+        "scripts/ml/outer_alert/predict.py:55",
+        "scripts/ml/outer_alert/predict.py:107",
+        "scripts/ml/outer_alert/predict.py:108",
+        "scripts/ml/outer_alert/predict.py:111",
+        "scripts/ml/outer_alert/predict.py:153",
+        "scripts/ml/outer_alert/tests/test_predict.py:89",
+        "scripts/ml/outer_alert/tests/test_predict.py:93"
       ],
       "external": [],
       "scrapeJobs": [
@@ -31597,6 +31609,8 @@
     "scripts/ml/features.py",
     "scripts/ml/mycroft_sequences.py",
     "scripts/ml/outer_alert/features.py",
+    "scripts/ml/outer_alert/predict.py",
+    "scripts/ml/outer_alert/tests/test_predict.py",
     "scripts/ml/predict.py",
     "scripts/ml/predict_mycroft.py",
     "scripts/ml/predict_watson.py",
