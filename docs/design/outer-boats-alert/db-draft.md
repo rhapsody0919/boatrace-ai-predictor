@@ -20,12 +20,11 @@ CREATE TABLE IF NOT EXISTS public.outer_alert_predictions (
   alert5_band    smallint    CHECK (alert5_band BETWEEN 0 AND 2),
   alert6_band    smallint    CHECK (alert6_band BETWEEN 0 AND 2),
   inputs         jsonb       NOT NULL,  -- 朝に使った見込みの元の値（FR-4）。{"1":{"cls":"A1","nwr":6.5,"m2":38.2},"5":{…},"6":{…}}。race_entries は後で上書きされうる
-  top_trifecta   jsonb,                 -- 出やすい並び（3連単の組の見込みの上位3〜5件、高い順）。[{"c":[1,5,3],"p":0.079}, …]。作り方の検証が済むまで NULL（画面は NULL なら出さない）
-  cond_top       jsonb,                 -- 1着の見込みの上位3艇と、その艇が1着のとき2着か3着に来る見込みの順の3艇。[{"first":1,"next":[5,3,2]}, …]。新人の艇は first にしない（next には入りうる）。% は組の較正の後に足しうる。無ければ NULL
+  p_trifecta   real[]      NOT NULL,  -- 3連単120組の見込み。[w,j,k] の辞書順（1-2-3, 1-2-4, …, 6-5-4、w≠j≠k）。和は1（新人が1着の組もモデルの値）。画面の並びの折りたたみの元
+  cond_top       jsonb,                 -- 1着の見込みの上位3艇（新人を除く）と、その艇が1着のときの2着・3着の上位2艇ずつ。[{"first":1,"next":[{"second":5,"p":0.31,"third":[{"boat":3,"p":0.28},{"boat":2,"p":0.25}]}, …2件]}, …]。p は 0〜1 の条件つきの見込み。second・third は新人も可。新人でない1着の候補が3艇に満たなければ件数を減らし、0艇なら NULL
   model_version  text        NOT NULL,
   generated_at   timestamptz NOT NULL DEFAULT now(),
   CHECK (left(race_id, 10) = to_char(race_date, 'YYYY-MM-DD')),
-  CHECK (top_trifecta IS NULL OR (jsonb_typeof(top_trifecta) = 'array' AND jsonb_array_length(top_trifecta) BETWEEN 1 AND 5)),
   CHECK (cond_top IS NULL OR (jsonb_typeof(cond_top) = 'array' AND jsonb_array_length(cond_top) BETWEEN 1 AND 3)),  -- 要素の形は広がりうるので縛らない
   -- 配列は1次元・添字1から・6要素（[5] が5号艇を指す。213 の finish_order と同じ型）
   CHECK (array_ndims(racer_ids) = 1 AND array_lower(racer_ids, 1) = 1 AND cardinality(racer_ids) = 6),
@@ -33,6 +32,12 @@ CREATE TABLE IF NOT EXISTS public.outer_alert_predictions (
   CHECK (array_ndims(p_top2) = 1 AND array_lower(p_top2, 1) = 1 AND cardinality(p_top2) = 6),
   CHECK (array_ndims(p_top3) = 1 AND array_lower(p_top3, 1) = 1 AND cardinality(p_top3) = 6),
   CHECK (array_ndims(p_top3_rookie) = 1 AND array_lower(p_top3_rookie, 1) = 1 AND cardinality(p_top3_rookie) = 6),
+  CHECK (array_ndims(p_trifecta) = 1 AND array_lower(p_trifecta, 1) = 1 AND cardinality(p_trifecta) = 120),
+  -- 見込みの配列は中に NULL・範囲の外・NaN を持たない（列の NOT NULL は配列そのものにしか効かない。0 <= ALL は NULL の要素で NULL になり CHECK を通すので array_position も見る）
+  CHECK (array_position(p_win, NULL) IS NULL AND 0 <= ALL(p_win) AND 1 >= ALL(p_win)),
+  CHECK (array_position(p_top2, NULL) IS NULL AND 0 <= ALL(p_top2) AND 1 >= ALL(p_top2)),
+  CHECK (array_position(p_top3, NULL) IS NULL AND 0 <= ALL(p_top3) AND 1 >= ALL(p_top3)),
+  CHECK (array_position(p_trifecta, NULL) IS NULL AND 0 <= ALL(p_trifecta) AND 1 >= ALL(p_trifecta)),
   -- 新人の艇はアラートを出さない（plan §3）
   CHECK (alert5_band IS NULL OR p_top3_rookie[5] IS NULL),
   CHECK (alert6_band IS NULL OR p_top3_rookie[6] IS NULL)
@@ -243,48 +248,79 @@ BEGIN;
 -- ここに上の「SQL の案」の塊（SET LOCAL lock_timeout から GRANT EXECUTE まで）を貼る
 SET LOCAL statement_timeout = '8s';
 DO $t$
-DECLARE n int; v jsonb; t0 timestamptz; ms_old numeric; ms_new numeric; ids int[]; one int; priv text;
+DECLARE n int; v jsonb; tri real[] := array_fill((1.0 / 120)::real, ARRAY[120]); t0 timestamptz; ms_old numeric; ms_new numeric; ids int[]; one int; priv text;
 BEGIN
   -- T1. 6要素でない配列・1次元でない配列・race_date と合わない race_id は CHECK で落ちる
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
-    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', tri, 't');
     RAISE EXCEPTION 'T1a: 5要素が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
-    VALUES ('2026-12-10-01-01', '2026-12-10', '{{1,2,3},{4,5,6}}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{{1,2,3},{4,5,6}}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', tri, 't');
     RAISE EXCEPTION 'T1b: 2次元の配列が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
-    VALUES ('2026-12-11-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-11-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', tri, 't');
     RAISE EXCEPTION 'T1c: 日付の違う race_id が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
-  -- T1d. top_trifecta は NULL か 1〜5件の配列
+  -- T1d. p_trifecta は120要素
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, top_trifecta, model_version)
-    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', '{"c":[1,2,3]}', 't');
-    RAISE EXCEPTION 'T1d: 配列でない top_trifecta が通った';
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', tri[1:119], 't');
+    RAISE EXCEPTION 'T1d: 119要素の p_trifecta が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  -- T1f. p_trifecta の形と中身（無い・2次元・添字0から・NULL の要素・1を超える要素は落ちる）
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', 't');
+    RAISE EXCEPTION 'T1f1: p_trifecta の無い行が通った';
+  EXCEPTION WHEN not_null_violation THEN NULL; END;
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', array_fill((1.0 / 120)::real, ARRAY[2, 60]), 't');
+    RAISE EXCEPTION 'T1f2: 2次元の p_trifecta が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', array_fill((1.0 / 120)::real, ARRAY[120], ARRAY[0]), 't');
+    RAISE EXCEPTION 'T1f3: 添字0からの p_trifecta が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', tri[1:119] || NULL::real, 't');
+    RAISE EXCEPTION 'T1f4: NULL の要素が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', tri[1:119] || 1.5::real, 't');
+    RAISE EXCEPTION 'T1f5: 1を超える要素が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,null,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', tri, 't');
+    RAISE EXCEPTION 'T1f6: p_win の NULL の要素が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   -- T1e. cond_top は NULL か 1〜3件の配列
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, cond_top, model_version)
-    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', '[{},{},{},{}]', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, inputs, p_trifecta, cond_top, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, '{}', tri, '[{},{},{},{}]', 't');
     RAISE EXCEPTION 'T1e: 4件の cond_top が通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   -- T2. 5号艇が新人（p_top3_rookie[5] が値を持つ）の行に alert5_band は入らない
   BEGIN
-    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert5_band, inputs, model_version)
-    VALUES ('2026-12-10-01-02', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,.3,null}', false, 1, '{}', 't');
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert5_band, inputs, p_trifecta, model_version)
+    VALUES ('2026-12-10-01-02', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,.3,null}', false, 1, '{}', tri, 't');
     RAISE EXCEPTION 'T2: 新人の艇のアラートが通った';
   EXCEPTION WHEN check_violation THEN NULL; END;
   -- T3. 同じ race_id を ON CONFLICT DO NOTHING で2回入れても1行のまま、中身は最初の値
-  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert6_band, inputs, model_version)
-  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, 2, '{}', 'first')
+  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert6_band, inputs, p_trifecta, model_version)
+  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.3,.3,.3,.3,.3,.3}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, 2, '{}', tri, 'first')
   ON CONFLICT (race_id) DO NOTHING;
-  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert6_band, inputs, model_version)
-  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.2,.2,.2,.2,.2,.2}', '{.3,.3,.3,.3,.3,.3}', '{.6,.6,.6,.6,.6,.6}', '{null,null,null,null,null,null}', true, 0, '{}', 'second')
+  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, is_female_race, alert6_band, inputs, p_trifecta, model_version)
+  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.2,.2,.2,.2,.2,.2}', '{.3,.3,.3,.3,.3,.3}', '{.6,.6,.6,.6,.6,.6}', '{null,null,null,null,null,null}', true, 0, '{}', tri, 'second')
   ON CONFLICT (race_id) DO NOTHING;
   SELECT count(*) INTO n FROM public.outer_alert_predictions WHERE race_id = '2026-12-10-01-03' AND model_version = 'first' AND alert6_band = 2;
   IF n <> 1 THEN RAISE EXCEPTION 'T3: 2回目で書き換わった'; END IF;
@@ -389,3 +425,5 @@ FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace
 追記 2026-12-09（alert-model の照合）: RPC に st_all（平均 ST の材料を 2019-04 から）。
 
 追記 2026-12-09（画面のセッションの依頼）: outer_alert_predictions.p_top2（6艇の2着内）、outer_alert_daily.calib（/holmes の較正の集計。画面は race_facts を読めないので朝のジョブが作る）。新人の月の平均は毎朝 rookie_day を書き、直近24か月を足し上げる（朝の読みが1日分で済み、RPC を足さない）
+
+追記 2026-12-09（推論のセッションと合意、オーナーの cond_top の直し）: top_trifecta をやめ、outer_alert_predictions.p_trifecta（3連単120組の見込み、real[] の120要素、NOT NULL）を足した（列名は既存の race_odds.trifecta_all＝3連単のオッズの辞書と読み違えないよう p_trifecta、審査の指摘）。上位の並びは画面がここから作る。p_win・p_top2・p_top3・p_trifecta の中の NULL・範囲の外を CHECK で止める。cond_top は2着・3着の条件つきの見込みを持つ形へ（列の決まりは同じ1〜3件）。書き込みは長さ120・各要素0〜1・和の差1e-3以内を確かめ、外れたら止める。取り下げた名のキー（top_trifecta 等）が来たら止める
