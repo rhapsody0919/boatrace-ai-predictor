@@ -16,6 +16,12 @@ on:
         description: "対象の日付（YYYY-MM-DD、省略時は JST の今日）"
         required: false
         default: ""
+      # 取り直しの回が後に控える起動（dispatcher の 07:10 の枠）だけ "true" を渡し、失敗しても Slack に送らない。
+      # 既定は鳴らす（手動の回・新しい枠は必ず鳴る）。オーナーの決定 2026-12-08（治る失敗では知らせない）
+      quiet_on_failure:
+        description: "失敗しても Slack に送らない（取り直しの回が後にあるときだけ true）"
+        required: false
+        default: "false"
 
 concurrency:
   group: analogy-v16-morning
@@ -68,7 +74,7 @@ jobs:
 
       # 対象のレースに today・similar がそろわなかった・途中で落ちた（plan「失敗の扱い」）
       - name: Notify Slack (失敗)
-        if: failure()
+        if: failure() && inputs.quiet_on_failure != 'true'
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

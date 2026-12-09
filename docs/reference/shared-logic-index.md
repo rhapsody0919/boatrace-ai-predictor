@@ -82,6 +82,8 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/nigashiStats.js` | 逃し率（オーナー 2026-11-25）: 2〜6コースに入った走のうち、1コースの艇に逃げで1着を取られた走の割合。 | buildNigashiBreakdown, nationalNigashiBaseline, nigashiByCourse |
 | `src/pure/oddsMath.js` | オッズの計算（BOA-430 で RaceOddsListTab.jsx から移した。計算は変えていない）。 | formatOdds, compositeOdds, latestSnapshotWith, popularityRanks, expandTickets ほか2件 |
 | `src/pure/outcomePreview.js` | AI予想タブの出目分布の参考表（「{n}号艇が1着の場合の出現パターン」）の分母。 | boatWinsOf, patternRate |
+| `src/pure/outerAlert.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の画面の組み立て。spec FR-1、plan §5。 | listAlerts, splitByDeadline, judgeAlerts, resultsFromDaily, summarizeRecent |
+| `src/pure/outerAlertBands.js` | 5号艇・6号艇アラートの帯の実績（研究の確認の期 2024-01-01〜2025-12-02 に、その帯で実際に3着内に入った件数）。 | OUTER_ALERT_MODEL_VERSION, OUTER_ALERT_BAND_PAST, OUTER_ALERT_PAST_PERIOD, OUTER_ALERT_WINDOW_DAYS |
 | `src/pure/pageHead.js` | 生の HTML の head（JS の前の HTML にページごとの title・description・canonical・JSON-LD を全ての UA に… | pageHeadRoute, pageHeadApiRoute, getPastVenuePageMeta, getPastVenueBreadcrumbItems, breadcrumbListLd ほか4件 |
 | `src/pure/periodLinesLayout.js` | ミニ出走表の6艇の期ごとの線（V-29・V-34、オーナー 2026-12-01 案B）の並べ方と座標の計算。描くのは | periodLinesOf, periodLineScale, periodLineSegments, periodLineEnds, gradeChangedAt ほか2件 |
 | `src/pure/predictionAssistBets.js` | 思考アシスト（BOA-430）の艇の行・賭式・オッズ・更新の間隔の計算。純粋関数だけ。 | courseFilled, buildRacers, oddsByBetType, boxBets, roughState ほか12件 |
@@ -405,6 +407,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/raceStageParser.js` | racelist ページの `.title16_titleDetail__add2020` から開催ステージ名 | scrapeRaceStage |
 | `scripts/lib/raceStatusJob.js` | 中止・順延の早期確定（race_status、共通ラッパ cronWrapper.js の continuous ジョブ）。 | runRaceStatusJob, RACE_STATUS_CONCURRENCY, CONFIRM_REASON |
 | `scripts/lib/raceStatusParsers.js` | 開催場一覧（race/index）と結果ページ（raceresult）から、中止・順延の告知を読み取る純粋関数。 | raceIndexUrl, raceResultUrl, classifyStatusText, parseVenueStatuses, isRaceCancelledPage |
+| `scripts/lib/racelistBackfill/plan.js` | 出走表（racelist）の取り直し（段4）の判断を決める純関数（DB・取得先に接続しない）。 | sameDayWindow, classifyResponse, buildFixedFillRows, fillDecision, nextProgressRow ほか11件 |
 | `scripts/lib/racelistBackfillRows.js` | 出走表（racelist）過去分バックフィルの、行の組み立て・URL・アーカイブパス（純関数。DB・取得先に接続しない） | parseRaceId, buildRacelistUrl, racelistArchiveRelPath, buildFillRow, buildFillRowsForRace ほか2件 |
 | `scripts/lib/racerBoatReturnBaselineJob.js` | 選手ページの回収率の全国の基準（racer_boat_return_baseline）を毎晩数え直す（api/cron/racer-boat-return-ba… | sumByBoat, buildBaselineRows, runRacerBoatReturnBaselineJob, BASELINE_TABLE, BASELINE_RPC ほか2件 |
 | `scripts/lib/racerCareerCore.js` | — | mergeCareerResult, staleRowsOf, chunk, writeCareerRows, runKbEra ほか4件 |
@@ -530,6 +533,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/snsDailyRunnerGa4.js` | SNS の暦日の取り込みの GA4 側。snsDailyRunner.js から、collectGa4（割った）・collectSetsuShort・setsu… | collectGa4, setsuShortLink, collectSetsuShort |
 | `scripts/lib/snsDailyRunnerParts.js` | SNS の暦日の取り込みの共通の部品。snsDailyRunner.js から、定数・指標の定義の文（def）・日付の関数を移した（振る舞いは同じ）。 | ptMidnightUtc, SNS_DAILY_LOOKBACK_DAYS, UTM_CAMPAIGNS, SETSU_SHORT_FORMAT, CHANNEL_METRICS ほか16件 |
 | `scripts/lib/snsDailyRunnerStore.js` | SNS の暦日の取り込みの DB 操作（PostgREST）。snsDailyRunner.js の createSnsDailyStore を移した（振る舞い… | createSnsDailyStore |
+| `scripts/lib/snsDailyRunnerVideos.js` | SNS の暦日の取り込みの「チャンネルの全動画の公開から48時間・7日の値」（手で予約したショートを含む。sns_x_send_jobs に依らない）。 | listRecentUploads, dueVideoWindows, collectVideoWindows, VIDEO_WINDOWS, VIDEO_WINDOW_METRICS ほか2件 |
 | `scripts/lib/snsDailyRunnerYoutube.js` | SNS の暦日の取り込みの YouTube 側。snsDailyRunner.js から、collectYoutube・collectEngaged・ytRow… | collectYoutube, collectEngaged, createYoutubeAnalyticsClient |
 | `scripts/lib/snsGa4.js` | SNS の流入の GA4 の共通部分（sns-pdca-loop plan §5）。分析スクリプト（scripts/analysis/sns-pdca-base… | getServiceAccountToken, createGa4Client, X_SOURCES, YOUTUBE_SOURCES, SITE_HOST ほか6件 |
 | `scripts/lib/snsMetricsRunner.js` | SNS の 48h・7d の取り込み（sns-pdca-loop tasks 21、cron `sns_metrics`、plan §5）。 | runSnsMetrics, createXMetricsReader, SNS_METRICS_MAX_JOBS, SNS_METRICS_ALERT_ATTEMPTS, SNS_METRICS_MONITOR_DAYS ほか2件 |
@@ -760,6 +764,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/predictionQueries2.js` | — | getPredictions |
 | `src/services/predictionQueries3.js` | — | getAccuracy, getUnifiedModelAccuracy |
 | `src/services/predictionQueries4.js` | — | getUnifiedVolatilityAccuracy, getInCautionAccuracy, getUnifiedTrifectaReference |
+| `src/services/predictionQueries5.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。 | getOuterAlertDay, getOuterAlertEntries, getOuterAlertRecentDaily |
 | `src/services/raceQueries.js` | — | raceOddsCacheTtl, getRaceWinnerCourses, getRaceEntryOfficialRatesBreakdown, getRaceRacerFormBreakdown, getRaceStPredictabilityBreakdown ほか1件 |
 | `src/services/raceQueries2.js` | — | getRaceExhibitionTimeBreakdown, getRaceEntryWeights, getRaceExhibitionBasics, getRaceRacerStats, getRaceOfficialAvgSt ほか1件 |
 | `src/services/raceQueries3.js` | — | getRaceFinalOdds, getRaceEntriesDetail, getRaceResultSummary, getRaceRacerBoatReturnRate, getRaceTechniqueProfileBreakdown |
@@ -788,4 +793,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 746 ファイル / export 3995 件。
+対象 751 ファイル / export 4030 件。

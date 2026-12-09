@@ -5,6 +5,20 @@ import { test, expect } from "./fixtures.js";
 // 戸田5R（一般、確定済み。race-entrants-inya.spec.js と同じレース）
 const RACE = "/race/2026-09-22-02-05";
 const COUNTS = "**/rest/v1/rpc/get_racer_front_taking_counts*";
+// 新人の札（race-rookie-badge）の「?」も見出しに出るので、run_facts を差し替えて新人のいないレースにする
+const noRookies = (page) =>
+  page.route("**/rest/v1/run_facts*", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: {
+        "content-range": "0-0/2000",
+        "access-control-allow-origin": "*",
+        "access-control-expose-headers": "Content-Range",
+      },
+      body: JSON.stringify([{ race_date: "2010-01-01" }]),
+    }),
+  );
 
 const stubCounts = (page, rows) =>
   page.route(COUNTS, (route) => {
@@ -20,6 +34,7 @@ test("札の付く選手の横に「前付け N走中n走」が出て、見出�
     { racer_id: ids[5], runs: 157, taken: 120 },
     { racer_id: ids[1], runs: 19, taken: 19 }, // 走数が下限に足りない（札なし・事実も出さない）
   ]);
+  await noRookies(page);
   await page.goto(RACE);
   const entrants = page.getByTestId("race-entrants");
   await expect(entrants.locator(".race-entrants__item")).toHaveCount(6, {
@@ -56,6 +71,7 @@ test("札の付く選手の横に「前付け N走中n走」が出て、見出�
 
 test("札の付く選手がいなければ事実も「?」も出さない", async ({ page }) => {
   await stubCounts(page, (ids) => [{ racer_id: ids[1], runs: 19, taken: 19 }]);
+  await noRookies(page);
   await page.goto(RACE);
   const entrants = page.getByTestId("race-entrants");
   await expect(entrants.locator(".race-entrants__item")).toHaveCount(6, {
@@ -77,6 +93,7 @@ for (const width of [375, 320]) {
   ]);
   {
     await page.setViewportSize({ width, height: 900 });
+    await noRookies(page);
     await page.goto(RACE);
     const entrants = page.getByTestId("race-entrants");
     await expect(entrants.locator(".race-entrants__inya-facts")).toHaveCount(

@@ -160,6 +160,15 @@ def build_races(boats: pd.DataFrame, races: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index().rename(columns={"index": "race_id"})
 
 
+def b1_f_flags(races: pd.DataFrame) -> pd.DataFrame:
+    """1号艇の1着率の母集団 F（E-13、オーナー 2026-12-09）: 6艇・欠場なし・上位3着に返還なし・1着が1艇。
+    tab3_ok（S）から「2着3着あり・返還艇なし・進入が分かる」を外した集合で、イン崩れ注意度・軸の箱と同じ数え方。
+    差の測定は b1_win_s_vs_f.py（docs/knowledge/stat-findings.md 2026-12-09）"""
+    f = (races["n_boats"] == 6) & ~races["has_absent"] & ~races["returned_top3"] & (races["n_win"] == 1)
+    return pd.DataFrame({"race_id": races["race_id"], "f_ok": f.astype(bool),
+                         "b1_win": (f & races["rank1"].eq(1).fillna(False)).astype(bool)})
+
+
 def load_races(src: Path = D) -> pd.DataFrame:
     parts = [build_races(*load_kb_boats(src)), build_races(*load_main_boats(src))]
     return pd.concat(parts, ignore_index=True).sort_values("race_id").reset_index(drop=True)

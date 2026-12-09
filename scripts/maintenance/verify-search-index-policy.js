@@ -38,13 +38,22 @@ const RACE_ID = "2026-10-31-01-01";
 
 // 期待の表: 言語の接頭を外したパス → 検索に出す言語。表と isSearchIndexed が食い違えば落ちる
 const ALL = ["ja", "en", "zh-TW", "ko"];
+// 言語版の会場・ガイド・ブログも外す（オーナー 2026-12-09）。言語版のトップ・勝ち方は出す
 const EXPECTED = {
   "/": ALL,
-  "/venue/1": ALL,
-  "/guide": ALL,
+  "/winning-technique": ALL,
+  "/venue/1": ["ja"],
+  "/venue/1/meet/2026-10-31": ["ja"],
+  "/guide": ["ja"],
   [`/race/${RACE_ID}`]: ["ja"],
   [`/race/${RACE_ID}/assist`]: ["ja"],
-  "/blog": ALL,
+  "/blog": ["ja"],
+  "/blog/some-post": ["ja"],
+  "/venues": ["ja"],
+  "/venues/region/kanto": ["ja"],
+  // 区切りの無い似た名は巻き込まない（/guide は /guidelines に当てない）
+  "/guidelines": ALL,
+  "/blogger": ALL,
 };
 
 // vercel.json の規則が当たってはいけない「検索に出す」見本（ja の /race を巻き込まない）
@@ -53,9 +62,11 @@ const INDEXED_SAMPLES = [
   `/race/${RACE_ID}/assist`,
   "/",
   "/venue/1",
+  "/venues",
+  "/guide",
+  "/blog/some-post",
   "/en",
-  "/en/venue/1",
-  "/en/blog/some-post",
+  "/en/winning-technique",
   "/en/race",
   "/en/races/2026-10-31",
   "/racer/1234",
@@ -134,7 +145,12 @@ function verifyHreflang() {
     }
   }
   assert.deepEqual(getHreflangAlternates(`/race/${RACE_ID}`, SITE), [], "(c) /race/<id> の hreflang が空でない");
-  assert.ok(getHreflangAlternates("/guide", SITE).length > 0, "(c) /guide の hreflang が空（巻き込み）");
+  for (const basePath of ["/venue/1", "/guide", "/blog"]) {
+    assert.deepEqual(getHreflangAlternates(basePath, SITE), [], `(c) ${basePath} の hreflang が空でない`);
+  }
+  for (const basePath of ["/", "/winning-technique"]) {
+    assert.ok(getHreflangAlternates(basePath, SITE).length > 0, `(c) ${basePath} の hreflang が空（巻き込み）`);
+  }
   console.log(`✅ (c) hreflang の href ${n} 件が全部検索に出す URL`);
 }
 

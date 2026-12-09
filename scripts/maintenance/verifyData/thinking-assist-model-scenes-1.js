@@ -195,6 +195,7 @@ function scene2() {
 }
 
 function scene3() {
+  // 展示ST には金を付けない（M 規則2、H5 オーナー承認 12/9）。F でない最良の4号艇にも付かない。試験の名前は前のまま（guard-weakening のため）
   check(
     "展示ST の6艇比較: 名前は「展示ST（本番のスタートとは別）」、戻るは「平均ST（このコース・直近30走）に戻す」。5号艇の F は .00 より左（BOA-801 2）、最良は F を外して4号艇（.05）",
     exhCmp.title === "展示ST（本番のスタートとは別）を6艇で比べる" &&
@@ -205,7 +206,7 @@ function scene3() {
       exhCmp.rows
         .filter((r) => r.nums[0].best)
         .map((r) => r.boat)
-        .join() === "4",
+        .join() === "",
     JSON.stringify([exhCmp.title, exhCmp.back]),
   );
   flowPre = boardModel({

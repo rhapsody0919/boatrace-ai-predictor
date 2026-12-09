@@ -142,9 +142,9 @@ async function scene1() {
     const b = await f(
       "https://race.boatcast.jp/txt/04/bc_oriten_20261026_04_01.txt",
     );
-    const c = await f("https://www.boatrace.jp/owpc/pc/race/racelist?rno=1");
+    const c = await f("https://www.boatrace.jp/owpc/pc/race/odds3t?rno=1");
     check(
-      "登録していないパスの 403（BOATCAST・racelist）は、ブレーカーを開かず 403 をそのまま返す（従来どおり）",
+      "登録していないパスの 403（BOATCAST・odds3t）は、ブレーカーを開かず 403 をそのまま返す（従来どおり。racelist は 2026-12-09 に登録）",
       a.status === 403 &&
         b.status === 403 &&
         c.status === 403 &&

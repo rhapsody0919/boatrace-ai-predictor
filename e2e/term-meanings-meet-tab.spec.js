@@ -27,7 +27,8 @@ for (const width of [375, 1440]) {
     await expectMeaningOnly(page, page.locator(".rmt-note .term-hint__button"), "勝負駆けとは", "ファンの呼び方");
     await expectMeaningOnly(
       page,
-      page.locator(".rmt-card-title", { hasText: "6艇の今節" }).locator(".term-hint__button"),
+      // 見出し「6艇の今節の推移」にも「?」があるので、比較表のカードの見出しに絞る（H5 オーナー承認 12/9）
+      page.locator(".rmt-card").filter({ has: page.locator(".rmt-compare") }).locator(".rmt-card-title .term-hint__button"),
       "節と勝ち上がりとは",
       "各準優勝戦の上位が優勝戦へ進む",
     );

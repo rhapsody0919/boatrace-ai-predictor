@@ -2555,3 +2555,62 @@
     padding-bottom: 15px;
   }
 }
+
+/* 思考アシストの PC 案A（オーナー 2026-12-09、骨組みは共有ノート pc-zero/assist）: 1200px 以上は上の段を詰め、6艇の図を最初の画面に上げる。
+   - 堅い？荒れる？: 2本の棒を横に並べ、棒ごとの範囲と件数は名前の下に残す。級の並びの絵は「材料を見る」の先（シート）に任せ、
+     注（今日の値の例）は残す（呼び名の近くに出す、オーナー 2026-10-08）
+   - レンズの下: 問いとヒントを1行に */
+@media (min-width: 1200px) {
+  .ta-rough-btn.ta-rough-btn--scoped {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    column-gap: var(--spacing-6);
+  }
+
+  .ta-rough-btn--scoped > .baseline-bar {
+    grid-column: auto;
+    grid-row: 1;
+    /* 棒の行は 458px より伸ばさない（差が読みにくくなる。BOA-880 の layout の試験の ROUGH_BAR_ROW_MAX） */
+    max-width: 458px;
+    grid-template-columns: max-content minmax(120px, 1fr) auto;
+  }
+
+  .ta-rough-btn .ta-rough-scope {
+    white-space: nowrap;
+  }
+
+  .ta-rough-btn > .ta-rough-foot {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .ta-rough-btn .ta-rough-lineup {
+    display: none;
+  }
+
+  .ta-lens {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tabs tabs guide"
+      "q hint hint";
+    align-items: center;
+  }
+
+  .ta-lens .ta-hint {
+    padding-top: var(--spacing-1-5);
+    padding-left: var(--spacing-4);
+  }
+}
+
+/* 見出し（会場・R・番組・締切｜風・波・気温）を1行に（本文 1152〜1200px に入る） */
+@media (min-width: 1200px) {
+  .ta-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--spacing-5);
+  }
+
+  .ta-header > :not(.ta-header-row, .ta-header-sub) {
+    grid-column: 1 / -1;
+  }
+}

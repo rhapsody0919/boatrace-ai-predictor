@@ -1,18 +1,22 @@
 // 出走表の取り直し（段4）の純関数（scripts/lib/racelistBackfill/plan.js）が、設計 weather-racelist-backfill.md §3〜§6 どおりに判断し行を作ることを守る
 // - 窓は JST 01:00〜03:00 だけ（日をまたがない。23:00・00:59・03:00 は外）、1夜は 1,000 → 3,000 で据え置き
+// - 段3（beforeinfo、22:00〜00:55。racer_profiles の朝を含む）と同じ時刻に窓の中にならない（ADR-0101 の追記 2026-12-09、決定4の1分の目安60）
 // - 403（素の 403・パスのブレーカー）は off、429・503・ホストのブレーカーは今夜を止める、5xx・時間切れは error、6艇を読めないページは retry
 // - 書く行は欠けのある艇だけ、全行が同じ列（race_id・boat_number・体重・支部・F数・L数）、既存の値はページと違っても持ち回る、V0 で落ちた列は書かない
 // - 欠けがあるのにページから1つも埋まらない・艇が合わないは retry（黙って done にしない）。台帳は source=racelist、3回で failed
 // - V0: 2026-10〜11 を1日5レース、書く4列だけが合否、F数がページで増えた艇は fUp に分ける
+// - 取り直しが読む出走表の解析（raceListParser.js）の形: fixture の全項目（節の情報・締切12・艇の値・欠場）
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { parseRaceListPage } from "../lib/raceListParser.js";
-import { nextRamp, nightlyCapOf, nightStartOf } from "../lib/boatcast/oritenBackfillPlan.js";
+import { nextRamp, nightlyCapOf, nightStartOf, nightWindow } from "../lib/boatcast/oritenBackfillPlan.js";
+import { windowPolicyFor } from "../lib/beforeinfoBackfill/plan.js";
 import * as plan from "../lib/racelistBackfill/plan.js";
 
-const entriesOf = (name) => parseRaceListPage(fs.readFileSync(new URL(`../lib/__fixtures__/raceInfo/racelist-${name}.html`, import.meta.url), "utf8")).entries;
+const pageOf = (name) => parseRaceListPage(fs.readFileSync(new URL(`../lib/__fixtures__/raceInfo/racelist-${name}.html`, import.meta.url), "utf8"));
+const entriesOf = (name) => pageOf(name).entries;
 const L1 = entriesOf("2026-06-19-02-04-l1");
 const ABSENT = entriesOf("2026-09-16-23-12-absent");
 const at = (jst) => new Date(`${jst}+09:00`);
@@ -27,6 +31,18 @@ test("窓は JST 01:00〜03:00 だけ、夜の始まりは段1の nightStartOf �
   assert.equal(plan.sameDayWindow(at("2026-12-10T02:59:00")).nightId, "2026-12-10");
   assert.equal(nightStartOf("2026-12-10", P), w.nightStart);
   assert.throws(() => plan.sameDayWindow(at("2026-12-10T01:00:00"), { ...P, windowStartMin: 22 * 60 }), /日をまたがない/);
+});
+
+test("段3（beforeinfo）と同じ時刻に窓の中にならない（5分おきに2日、racer_profiles の朝を含む）", () => {
+  for (const day of ["2026-12-09", "2026-12-01", "2026-11-08"]) {
+    for (let i = 0; i < 576; i++) {
+      const now = new Date(Date.parse(`${day}T00:00:00+09:00`) + i * 300000);
+      const both = nightWindow(now, windowPolicyFor(now)).inWindow && plan.sameDayWindow(now).inWindow;
+      assert.equal(both, false, now.toISOString());
+    }
+  }
+  assert.equal(nightWindow(at("2026-12-10T00:50:00"), windowPolicyFor(at("2026-12-10T00:50:00"))).inWindow, true, "段3 は 00:50 に取る");
+  assert.equal(nightWindow(at("2026-12-10T00:55:00"), windowPolicyFor(at("2026-12-10T00:55:00"))).inWindow, false, "段3 は 00:55 から取らない");
 });
 
 test("1夜は 1,000 → 3,000 で据え置き、間隔は2秒", () => {
@@ -115,4 +131,18 @@ test("V0: 抜き取りの日、書く4列だけが合否、F数の増えは fUp"
   assert.deepEqual([v.weight_kg.pass, v.f_count.pass, v.f_count.n], [true, false, 300]);
   assert.equal(plan.v0FillVerdicts(plan.tallyV0({}, "r", stored, ABSENT).cols).weight_kg.pass, null, "300艇に届くまで合否を出さない");
   assert.equal(acc.cols.win_rate.mismatch, 50);
+});
+
+test("取り直しが読む出走表の解析の形（fixture の全項目）", () => {
+  const p = pageOf("2026-06-19-02-04-l1");
+  assert.equal(p.parser_version, "racelist/v1");
+  assert.deepEqual(p.meta, { gradeClass: "is-ippan", raceGrade: "ippan", raceTitle: "ヴィーナスシリーズ第６戦戸田中央メディックス埼玉杯", raceStage: "予選", seriesDay: 2, isFinalDay: false, totalDays: 6, seriesDayTabsFound: true, distanceM: 1800, labels: [] });
+  assert.deepEqual([p.deadlines.length, p.anomalies], [12, []]);
+  assert.deepEqual(p.entries[0], {
+    boat_number: 1, is_absent: false, racer_id: 4548, player_name: "篠木　亜衣花", grade: "B2", branch: "三重", hometown: "三重", age: 38, weight_kg: 50.1,
+    f_count: 1, l_count: 0, avg_st: 0.24, win_rate: 2.96, global_2rate: 6.25, global_3rate: 14.58, local_win_rate: 0, local_2rate: 0, local_3rate: 0,
+    motor_number: 7, motor_2rate: 30.69, motor_3rate: 46.03, boat_number_id: 36, boat_2rate: 37.78, boat_3rate: 61.11,
+  });
+  assert.deepEqual(L1.map((e) => [e.weight_kg, e.branch, e.f_count, e.l_count]), [[50.1, "三重", 1, 0], [49.8, "静岡", 0, 0], [47.6, "岡山", 0, 0], [47, "山口", 0, 0], [47.1, "埼玉", 0, 1], [44, "三重", 1, 0]]);
+  assert.deepEqual(ABSENT.map((e) => e.is_absent), [true, false, false, false, false, false]);
 });

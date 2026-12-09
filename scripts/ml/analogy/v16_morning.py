@@ -425,6 +425,11 @@ def main():
     pr = all_races[(all_races["race_date"] >= POOL_FROM) & (all_races["race_date"] <= str(cutoff.date()))
                    & all_races["tab3_ok"]]
     pr = pr.assign(_rid=F.rid_to_int(pr["race_id"])).set_index("_rid")
+    # 1号艇の1着の母集団 F（E-13）。出走表の行（races）に並べる。結果の行が無いレースは F に入れない
+    ff = P.b1_f_flags(all_races[(all_races["race_date"] >= POOL_FROM) & (all_races["race_date"] <= str(cutoff.date()))])
+    ff = ff.assign(_rid=F.rid_to_int(ff["race_id"])).set_index("_rid")
+    f_ok = ff["f_ok"].reindex(races["race_id"].to_numpy(), fill_value=False).to_numpy(dtype=bool)
+    f_b1 = ff["b1_win"].reindex(races["race_id"].to_numpy(), fill_value=False).to_numpy(dtype=bool)
     t3 = races.loc[pool & races["race_id"].isin(pr.index).to_numpy()]
     t3i = t3.index.to_numpy()
     d = SC.prepare(pr.loc[t3["race_id"].to_numpy()].reset_index(drop=True))
@@ -456,7 +461,9 @@ def main():
         s["attack"] = attack(m)
         # 脚注「返還（F・L・欠場）があったレースなど{n}件を除く」（spec C-5）: タブ1・2の母集団との差（返還のほか、
         # 3着が無い・実進入が分からないレースも除く。どちらの件数とも合うように差で持つ）
-        s["n_refund_excluded"] = int((scope_masks(key, races, arrays["cls_name"], combos) & pool).sum()) - s["n"]
+        m_all = scope_masks(key, races, arrays["cls_name"], combos) & pool
+        s["n_refund_excluded"] = int(m_all.sum()) - s["n"]
+        s["b1_f"] = SC.b1_f_cell(m_all, f_ok, f_b1)
         s["key"], s["period"] = key, [POOL_FROM, str(cutoff.date())]
         write_local(out, f"scenario/{key.replace(':', '_')}.json", s)
         # STEP4 の件数を押したときの元のレースの一覧（BOA-823）。押したときだけ読む別のファイル

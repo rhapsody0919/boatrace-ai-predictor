@@ -70,7 +70,7 @@ outer_alert_predictions・outer_alert_daily・rookie_daily・rookie_milestones �
 
 集計の経路（RPC）:
 - 朝のジョブの鍵は service_role の PostgREST だけで、GROUP BY を流せない
-- そこで `outer_alert_racer_history(p_racer_ids int[], p_month_from date, p_before date)` を作る（db-draft）。返すのは選手ごとの「最初の走の日」「最初の女子戦の日」、月ごとの集計、新人の走の行
+- そこで `outer_alert_racer_history(p_racer_ids int[], p_before date, p_rookie_min int)` を作る（db-draft。export.js が100人ずつ呼ぶ）。返すのは選手ごとの「最初の走の日」「最初の女子戦の日」、月ごとの集計、新人の走の行
 - 対象は今日の出走の約800人で、全期間を読まずに済む
 - 実行できるのは service_role だけ
 
@@ -105,16 +105,21 @@ erDiagram
     date race_date
     int_array racer_ids
     real_array p_win
+    real_array p_top2
     real_array p_top3
     real_array p_top3_rookie
     boolean is_female_race
     smallint alert5_band
     smallint alert6_band
+    jsonb inputs
     text model_version
   }
   outer_alert_daily {
     date race_date PK
     jsonb boats
+    jsonb alerts
+    jsonb calib
+    jsonb rookie_day
     jsonb rookie_monthly_avg
   }
   rookie_daily {
@@ -149,11 +154,11 @@ erDiagram
 | 画面 | 読む物 |
 |---|---|
 | 今日のアラート（FR-1） | outer_alert_predictions の今日で、帯のある行。欠場・中止は race_start_timings・races.cancellation_status で外す |
-| 昨日の結果 | 昨日の帯のある行と race_facts の finish_order。返還・欠場のレースは数えない（研究の prep と同じ） |
+| 昨日の結果 | outer_alert_daily.alerts（昨日の帯のある行の着と除外の印。朝のジョブが service_role で race_facts から作る。anon は race_facts を RLS で読めず0行になる、212） |
 | 直近30日・普段の率 | outer_alert_daily の31行 |
 | 新人と節目（FR-2） | rookie_daily（今日）・rookie_milestones（直近7日）・outer_alert_daily.rookie_monthly_avg |
 | 今日の女子戦（FR-3） | outer_alert_predictions.is_female_race（朝の出走表と racer_sex で決める。race_facts の今日の行は欠けうるため）。0件の日の「次の開催」は §11 |
-| レース詳細（FR-4） | その race_id の1行、帯の実績（manifest の写しを `src/constants` に）、展示の進入（既存の取得）、確定後の着（race_facts） |
+| レース詳細（FR-4） | その race_id の1行（見込みの元の値は inputs。race_entries は後で上書きされうる）、帯の実績（manifest の写しを `src/constants` に）、展示の進入（既存の取得）、確定後の着（race_results。`src/services/raceQueries3.js` の型） |
 
 - 女子戦の1号艇の1着率の表は、研究の固定の値を文に置く（29,531R 対 337,914R、2019-04〜2025-12）
 - 失敗は throw し、InlineFetchError を出す。「0件」と取り違えない
@@ -171,7 +176,7 @@ erDiagram
 |---|---|---|
 | 関門・締切・帯・新人の定義・配列の組み立て | `scripts/ml/outer_alert/tests/`（pytest。モデルの要らない純粋関数） | CI の ml-tests に載せる（人の PR H1） |
 | Python の一致 | 手元（モデルは Storage にあり CI には鍵が無い） | 本体の期の1か月の全レースで、export→features→predict の値が研究の more_model.load() の出力（M_DROP=w,b2,b2_rank、FULL の26列＋M2 の8列）と stage1/m2/more-preds-main.pkl の p_M と 1e-6 以内 |
-| 朝の値の一致 | 6a の PR と本番の初日 | 例のレースで、本番の朝の特徴量と研究の台本の値を1行ずつ照らす（spec FR-5 の受入）。朝に作った特徴量は Storage に JSON で残し、初日の翌日に組み直した値と比べる |
+| 朝の値の一致 | 6a の PR と本番の初日 | 例のレースで、本番の朝の特徴量と研究の台本の値を1行ずつ照らす（spec FR-5 の受入）。朝に作った特徴量は Actions の artifact（30日、ops-draft §1）に JSON で残し、初日の翌日に組み直した値と比べる |
 | 取得と画面 | `e2e/outer-alert.spec.js`（表に行ができてから録る）・layout | アラート・昨日の結果・新人・カード・0件の日 |
 
 ## 8. PR の順（1本は300行・5ファイル以内。H は人の PR）
@@ -190,7 +195,7 @@ H2 outer-alert-morning.yml・job-watch.yml・job-watch.json → master で手動
 H3 vercel.json の cron（UTC 22:40・23:10）→ オーナーが scrape_job_state を off → live（影の運転はしない、オーナー 2026-12-09）
 7  画面: FR-1 → FR-4 → FR-2 → FR-3（1画面1PR、ファン評価と mock-diff-checker）
 8  見張り（§6）
-ADR 締切の前の値を固定する・モデルを sha256 で固定し自動で学び直さない・外部キーを付けない（ワトソンの上書きと逆の方針なので記録する）
+ADR 締切の前の値を固定する・モデルを sha256 で固定し自動で学び直さない・外部キーを付けない（ワトソンの上書きと逆の方針なので記録する）・facts から作った新人の節目と月の集計を匿名に出す（ADR-0113 決定4 の追記、226 と同じ）
 ```
 
 ## 9. 公開の日取り
