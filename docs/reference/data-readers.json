@@ -5,10 +5,10 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3479,
-    "filesWithAccess": 353,
-    "tableReaders": 1046,
-    "tableWriters": 210,
+    "sourceFiles": 3486,
+    "filesWithAccess": 354,
+    "tableReaders": 1053,
+    "tableWriters": 211,
     "rpcCallers": 63,
     "nameMentions": 331,
     "tablesWithoutReaders": 21,
@@ -701,7 +701,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/analogyDispatch.js:80",
+          "ref": "scripts/lib/analogyDispatch.js:97",
           "op": "select",
           "via": "client",
           "columns": [
@@ -781,7 +781,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:200",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:253",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:71",
-            "scripts/lib/analogyDispatch.js:80",
+            "scripts/lib/analogyDispatch.js:97",
             "scripts/lib/analogyV16Exhibition.js:251",
             "scripts/lib/analogyV16Exhibition.js:307",
             "scripts/maintenance/verify-analogy-v16.js:311",
@@ -801,7 +801,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:200",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:253",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:71",
-            "scripts/lib/analogyDispatch.js:80",
+            "scripts/lib/analogyDispatch.js:97",
             "scripts/lib/analogyV16Exhibition.js:251",
             "scripts/lib/analogyV16Exhibition.js:307",
             "scripts/maintenance/verify-analogy-v16.js:301",
@@ -7464,6 +7464,43 @@
           "columns": []
         },
         {
+          "ref": "scripts/lib/racelistBackfill/io.js:37",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:56",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "boat_number",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:70",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:77",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "race_id"
+          ]
+        },
+        {
           "ref": "scripts/lib/racelistBackfillRows.js:127",
           "op": "select",
           "via": "client",
@@ -8526,6 +8563,14 @@
           ]
         },
         {
+          "ref": "scripts/lib/racelistBackfill/io.js:62",
+          "op": "upsert",
+          "via": "client",
+          "columns": [
+            "?"
+          ]
+        },
+        {
           "ref": "scripts/maintenance/backfill-race-data.js:182",
           "op": "upsert",
           "via": "client",
@@ -8707,6 +8752,11 @@
             "scripts/lib/pitReportWrite.js:75",
             "scripts/lib/raceIndicatorData.js:72",
             "scripts/lib/raceIndicatorData.js:87",
+            "scripts/lib/racelistBackfill/io.js:37",
+            "scripts/lib/racelistBackfill/io.js:56",
+            "scripts/lib/racelistBackfill/io.js:62",
+            "scripts/lib/racelistBackfill/io.js:70",
+            "scripts/lib/racelistBackfill/io.js:77",
             "scripts/lib/racelistBackfillRows.js:127",
             "scripts/lib/racerProfileSync.js:343",
             "scripts/lib/sns/todayDigestStatus.js:37",
@@ -8835,6 +8885,10 @@
             "scripts/lib/morningDigestFetch.js:79",
             "scripts/lib/pitReportWrite.js:75",
             "scripts/lib/raceIndicatorData.js:72",
+            "scripts/lib/racelistBackfill/io.js:37",
+            "scripts/lib/racelistBackfill/io.js:56",
+            "scripts/lib/racelistBackfill/io.js:62",
+            "scripts/lib/racelistBackfill/io.js:70",
             "scripts/lib/racerProfileSync.js:343",
             "scripts/lib/sns/todayDigestStatus.js:37",
             "scripts/lib/snsTodayDigestV3.js:89",
@@ -9402,6 +9456,7 @@
       "scrapeJobs": [
         "exhibition",
         "race_info",
+        "racelist_backfill",
         "races_init"
       ]
     },
@@ -16690,7 +16745,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/analogyDispatch.js:75",
+          "ref": "scripts/lib/analogyDispatch.js:92",
           "op": "select",
           "via": "client",
           "columns": [
@@ -17987,7 +18042,7 @@
             "scripts/daily/todays-volatility-digest.js:148",
             "scripts/daily/update-moriarty-outcomes.js:59",
             "scripts/daily/update-outcome-frequencies.js:43",
-            "scripts/lib/analogyDispatch.js:75",
+            "scripts/lib/analogyDispatch.js:92",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -18116,7 +18171,7 @@
             "scripts/daily/todays-volatility-digest.js:148",
             "scripts/generate-sitemap.js:334",
             "scripts/generate-sitemap.js:69",
-            "scripts/lib/analogyDispatch.js:75",
+            "scripts/lib/analogyDispatch.js:92",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -18310,7 +18365,7 @@
             "api/odds/live.js:72",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:126",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:62",
-            "scripts/lib/analogyDispatch.js:75",
+            "scripts/lib/analogyDispatch.js:92",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -18492,7 +18547,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:62",
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:69",
             "scripts/daily/todays-volatility-digest.js:148",
-            "scripts/lib/analogyDispatch.js:75",
+            "scripts/lib/analogyDispatch.js:92",
             "scripts/lib/inCautionHealth.js:137",
             "scripts/lib/motorPretestRows.js:112",
             "scripts/lib/pointRankRun.js:142",
@@ -19388,6 +19443,7 @@
         "race_notices",
         "race_series",
         "race_status",
+        "racelist_backfill",
         "racer_boat_return_baseline",
         "racer_career_main",
         "racer_course_technique_stats",
@@ -19960,6 +20016,7 @@
         "race_notices",
         "race_series",
         "race_status",
+        "racelist_backfill",
         "racer_boat_return_baseline",
         "racer_career_main",
         "racer_course_technique_stats",
@@ -30553,6 +30610,38 @@
       }
     },
     {
+      "job": "racelist_backfill",
+      "entry": "api/cron/racelist-backfill.js",
+      "reachableFiles": 37,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        ],
+        "kb_archive_extra": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
+        ],
+        "race_entries": [
+          "scripts/lib/racelistBackfill/io.js:62"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "racer_boat_return_baseline",
       "entry": "api/cron/racer-boat-return-baseline.js",
       "reachableFiles": 26,
@@ -31193,6 +31282,9 @@
         "scripts/lib/boatcast/oritenBackfillIo.js:27",
         "scripts/lib/boatcast/oritenBackfillIo.js:46",
         "scripts/lib/boatcast/oritenBackfillIo.js:84",
+        "scripts/lib/racelistBackfill/io.js:18",
+        "scripts/lib/racelistBackfill/io.js:27",
+        "scripts/lib/racelistBackfill/io.js:48",
         "scripts/lib/tideTableJob.js:125",
         "scripts/lib/tideTableJob.js:131"
       ]
