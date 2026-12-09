@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3488,
-    "filesWithAccess": 354,
-    "tableReaders": 1053,
-    "tableWriters": 211,
-    "rpcCallers": 63,
+    "sourceFiles": 3492,
+    "filesWithAccess": 356,
+    "tableReaders": 1055,
+    "tableWriters": 212,
+    "rpcCallers": 64,
     "nameMentions": 331,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 28,
+    "notInSnapshot": 29,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 77
@@ -7880,6 +7880,12 @@
         },
         {
           "ref": "scripts/ml/export-training-data.js:191",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
+          "ref": "scripts/ml/outer_alert/export.js:101",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -16644,6 +16650,12 @@
             "race_id",
             "venue_code"
           ]
+        },
+        {
+          "ref": "scripts/daily/generate-outer-alert.js:111",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
         },
         {
           "ref": "scripts/daily/morning-init.js:86",
@@ -31263,6 +31275,13 @@
       ]
     },
     {
+      "kind": "rpc",
+      "name": "outer_alert_racer_history",
+      "refs": [
+        "scripts/ml/outer_alert/export.js:77"
+      ]
+    },
+    {
       "kind": "table",
       "name": "a",
       "refs": [
@@ -31354,6 +31373,7 @@
       "kind": "table",
       "name": "outer_alert_predictions",
       "refs": [
+        "scripts/daily/generate-outer-alert.js:117",
         "src/services/predictionQueries5.js:24"
       ]
     },
