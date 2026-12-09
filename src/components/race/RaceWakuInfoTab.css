@@ -340,6 +340,9 @@
   font-size: var(--font-size-xs);
   border-radius: var(--radius-sm);
   min-width: 42px;
+  /* 進入コースは艇の色でなく色の無い数字（決まり7）。値のセルの箱と見分けるよう、見出しは地の上の数字にする */
+  background: transparent;
+  color: var(--text-primary);
 }
 
 .rwit-grid-cell {
@@ -428,7 +431,7 @@
 /* 今日その選手が入る枠の列を明示する。艇番の下に小さく印を出す */
 .rwit-grid-course-th.is-today {
   /* 見出しも列のセルと同じく点線にする。金の枠は「6艇で最良」の印と同じに見えた
-     （#1218 ファン評価3周目）。見出しは艇色の地なので本文色の点線 */
+     （#1218 ファン評価3周目）。見出しは色の無い地なので本文色の点線 */
   outline: 2px dashed var(--text-primary);
   outline-offset: -3px;
 }
