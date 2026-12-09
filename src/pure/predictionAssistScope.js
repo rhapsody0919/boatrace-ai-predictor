@@ -24,6 +24,18 @@ export const FEW_ROUND = 30;
 export const anyCell = (scenarioBody) =>
   scenarioBody?.scenario?.cells?.all?.forms?.any ?? null;
 
+/**
+ * 1号艇の1着を母集団 F（6艇・欠場なし・上位3着に返還なし・1着1艇。イン崩れ注意度・軸の箱と同じ）で数えた {n, b1_win}。
+ * 朝のバッチが scenario に足した b1_f を使い、無い snapshot（足す前の日）は S（展開シナリオの母集団）の全体のセルに戻す
+ * （E-13、オーナー 2026-12-09。差は会場で 0.25〜0.71pt、docs/knowledge/stat-findings.md 2026-12-09）
+ */
+export function b1Cell(scenarioBody) {
+  const f = scenarioBody?.scenario?.b1_f;
+  if (f?.n > 0) return { n: f.n, b1_win: f.b1_win };
+  const c = anyCell(scenarioBody);
+  return c?.n > 0 ? { n: c.n, b1_win: c.b1_win } : null;
+}
+
 /** 範囲の呼び名（D-13・D-37）。「全国・級の並びが同じ準優勝戦」等 */
 export function sameClassLabel(scope) {
   if (!scope) return null;
