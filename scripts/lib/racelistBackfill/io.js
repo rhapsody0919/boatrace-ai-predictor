@@ -13,21 +13,26 @@ const must = (label, { data, error, count }) => {
 const PAGE = 1000;
 const NULL_FILTER = FILL_COLUMNS.map((c) => `${c}.is.null`).join(",");
 
-/** 今夜（nightStart 以降、until より前）に試した台帳の行の数 */
-export async function countTriedSince(client, nightStart, until = null) {
-  let q = client.from("backfill_progress").select("unit_id", { count: "exact", head: true })
-    .eq("source", SOURCE).gte("last_attempt_at", nightStart);
-  if (until) q = q.lt("last_attempt_at", until);
-  return must("backfill_progress の夜の数の読み取りに失敗しました", await q);
+/** 台帳（backfill_progress）の夜の読み取り。source ごとに作る（段2a の raceresultBackfill/io.js も使う） */
+export function progressReads(source) {
+  return {
+    /** 今夜（nightStart 以降、until より前）に試した台帳の行の数 */
+    async countTriedSince(client, nightStart, until = null) {
+      let q = client.from("backfill_progress").select("unit_id", { count: "exact", head: true })
+        .eq("source", source).gte("last_attempt_at", nightStart);
+      if (until) q = q.lt("last_attempt_at", until);
+      return must("backfill_progress の夜の数の読み取りに失敗しました", await q);
+    },
+    /** 前の夜までに retry になった物（新しい日から） */
+    async listRetries(client, nightStart, limit) {
+      const rows = must("backfill_progress の取り直しの読み取りに失敗しました",
+        await client.from("backfill_progress").select("unit_id, attempts").eq("source", source).eq("status", "retry")
+          .lt("last_attempt_at", nightStart).order("target_date", { ascending: false }).order("unit_id").limit(Math.min(limit, PAGE)));
+      return rows.map((r) => ({ raceId: r.unit_id, prev: r }));
+    },
+  };
 }
-
-/** 前の夜までに retry になった物（新しい日から） */
-export async function listRetries(client, nightStart, limit) {
-  const rows = must("backfill_progress の取り直しの読み取りに失敗しました",
-    await client.from("backfill_progress").select("unit_id, attempts").eq("source", SOURCE).eq("status", "retry")
-      .lt("last_attempt_at", nightStart).order("target_date", { ascending: false }).order("unit_id").limit(Math.min(limit, PAGE)));
-  return rows.map((r) => ({ raceId: r.unit_id, prev: r }));
-}
+export const { countTriedSince, listRetries } = progressReads(SOURCE);
 
 /** その日の欠けのある艇を持つレース（1日の欠けの行は 1000 を越える日があるので range の輪で読む） */
 export async function listGapRaceIds(client, date) {

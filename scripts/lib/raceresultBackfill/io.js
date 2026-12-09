@@ -3,6 +3,7 @@
  * 読み取りの失敗は throw（「対象なし」「0件」にしない。ADR-0069）。
  */
 import { RACERESULT_BACKFILL_SOURCE as SOURCE, needsWeather } from "./plan.js";
+import { progressReads } from "../racelistBackfill/io.js";
 
 export { setModeOff, upsertProgress } from "../boatcast/oritenBackfillIo.js";
 
@@ -10,25 +11,11 @@ const must = (label, { data, error, count }) => {
   if (error) throw new Error(`${label}: ${error.message}`);
   return count ?? data ?? [];
 };
-const PAGE = 1000;
 const MAX_RACES_PER_DAY = 240; // 1日 24会場×12R=288 未満の実数の上限の目安。.in() も 1000 行の内
 const WEATHER_COLUMNS = "race_id, wind_direction, wind_speed, temperature";
 const STORED_COLUMNS = "weather, wind_direction, wind_speed, wave_height, temperature, water_temperature";
 
-/** 今夜（nightStart 以降、until より前）に試した台帳の行の数 */
-export async function countTriedSince(client, nightStart, until = null) {
-  let q = client.from("backfill_progress").select("unit_id", { count: "exact", head: true }).eq("source", SOURCE).gte("last_attempt_at", nightStart);
-  if (until) q = q.lt("last_attempt_at", until);
-  return must("backfill_progress の夜の数の読み取りに失敗しました", await q);
-}
-
-/** 前の夜までに retry になった物（新しい日から） */
-export async function listRetries(client, nightStart, limit) {
-  const rows = must("backfill_progress の取り直しの読み取りに失敗しました",
-    await client.from("backfill_progress").select("unit_id, attempts").eq("source", SOURCE).eq("status", "retry")
-      .lt("last_attempt_at", nightStart).order("target_date", { ascending: false }).order("unit_id").limit(Math.min(limit, PAGE)));
-  return rows.map((r) => ({ raceId: r.unit_id, prev: r }));
-}
+export const { countTriedSince, listRetries } = progressReads(SOURCE);
 
 /** 1日の対象（気象が欠けていて台帳に行の無い物）と、その日の（中止でない）レースの数 */
 export async function listTargets(client, date) {

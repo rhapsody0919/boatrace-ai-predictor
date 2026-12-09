@@ -90,20 +90,25 @@ test("気象が読めないページは retry で書かず、続けて24件で o
 });
 
 test("403 は off（台帳は変えない）、ホストのブレーカー・429 は今夜を止める、5xx は3回目に off", async () => {
-  const off = harness({ targets: ONE, page: () => ({ throw: new BreakerOpenError(PATH_KEY, Date.now() + 60000) }) });
-  const r1 = await off.run();
-  assert.match(off.calls.off[0], /raceresult が拒否されました/);
-  assert.deepEqual([off.calls.progress.length, r1.cursor.ramp.stopped], [0, true]);
-  for (const page of [() => ({ throw: new BreakerOpenError("host:boatrace.jp", Date.now() + 60000) }), () => ({ status: 429 })]) {
-    const h = harness({ targets: ONE, page });
-    const res = await h.run();
-    assert.deepEqual([h.calls.off.length, h.calls.progress.length, res.cursor.stoppedNight], [0, 0, "2026-12-10"]);
+  const breaker = (key) => () => ({ throw: new BreakerOpenError(key, Date.now() + 60000) });
+  const cases = [
+    { page: breaker(PATH_KEY), off: /raceresult が拒否されました/, stopped: true, night: undefined },
+    { page: breaker("host:boatrace.jp"), off: null, stopped: undefined, night: "2026-12-10" },
+    { page: () => ({ status: 429 }), off: null, stopped: undefined, night: "2026-12-10" },
+  ];
+  for (const c of cases) {
+    const h = harness({ targets: ONE, page: c.page });
+    const { cursor } = await h.run();
+    assert.equal(h.calls.progress.length, 0, "台帳は変えない");
+    if (c.off) assert.match(h.calls.off[0], c.off);
+    else assert.equal(h.calls.off.length, 0);
+    assert.equal(c.off ? cursor.ramp.stopped : cursor.stoppedNight, c.off ? c.stopped : c.night);
   }
-  const e1 = await harness({ targets: ONE, page: () => ({ status: 500 }) }).run();
-  assert.equal(e1.outcome, "error");
-  const e3 = harness({ targets: ONE, page: () => ({ status: 500 }), failures: 2 });
-  await e3.run();
-  assert.match(e3.calls.off[0], /3回続きました/);
+  const server = (failures) => harness({ targets: ONE, page: () => ({ status: 500 }), failures });
+  assert.equal((await server(0).run()).outcome, "error");
+  const third = server(2);
+  await third.run();
+  assert.match(third.calls.off[0], /3回続きました/);
 });
 
 test("shadow は V0 を数え、どの表にも書かない", async () => {
