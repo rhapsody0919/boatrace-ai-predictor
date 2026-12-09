@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3497,
-    "filesWithAccess": 358,
-    "tableReaders": 1055,
-    "tableWriters": 214,
+    "sourceFiles": 3501,
+    "filesWithAccess": 359,
+    "tableReaders": 1061,
+    "tableWriters": 215,
     "rpcCallers": 65,
     "nameMentions": 334,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 30,
+    "notInSnapshot": 31,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 77
@@ -6437,6 +6437,24 @@
           "columns": []
         },
         {
+          "ref": "scripts/lib/raceresultBackfill/io.js:27",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/raceresultBackfill/io.js:61",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "race_id"
+          ]
+        },
+        {
           "ref": "scripts/lib/snsAutoPlanRunnerStore.js:58",
           "op": "rest",
           "via": "rest",
@@ -6769,6 +6787,8 @@
             "scripts/analysis/verify-volatility-predictive-power.js:72",
             "scripts/lib/analogyV16Exhibition.js:191",
             "scripts/lib/pointRankRun.js:161",
+            "scripts/lib/raceresultBackfill/io.js:27",
+            "scripts/lib/raceresultBackfill/io.js:61",
             "scripts/lib/snsAutoPlanRunnerStore.js:58",
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/maintenance/backfill-race-conditions.js:161",
@@ -7467,7 +7487,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:37",
+          "ref": "scripts/lib/racelistBackfill/io.js:42",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7476,7 +7496,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:56",
+          "ref": "scripts/lib/racelistBackfill/io.js:61",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7486,7 +7506,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:70",
+          "ref": "scripts/lib/racelistBackfill/io.js:75",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7495,7 +7515,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:77",
+          "ref": "scripts/lib/racelistBackfill/io.js:82",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8572,7 +8592,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racelistBackfill/io.js:62",
+          "ref": "scripts/lib/racelistBackfill/io.js:67",
           "op": "upsert",
           "via": "client",
           "columns": [
@@ -8761,11 +8781,11 @@
             "scripts/lib/pitReportWrite.js:75",
             "scripts/lib/raceIndicatorData.js:72",
             "scripts/lib/raceIndicatorData.js:87",
-            "scripts/lib/racelistBackfill/io.js:37",
-            "scripts/lib/racelistBackfill/io.js:56",
-            "scripts/lib/racelistBackfill/io.js:62",
-            "scripts/lib/racelistBackfill/io.js:70",
-            "scripts/lib/racelistBackfill/io.js:77",
+            "scripts/lib/racelistBackfill/io.js:42",
+            "scripts/lib/racelistBackfill/io.js:61",
+            "scripts/lib/racelistBackfill/io.js:67",
+            "scripts/lib/racelistBackfill/io.js:75",
+            "scripts/lib/racelistBackfill/io.js:82",
             "scripts/lib/racelistBackfillRows.js:127",
             "scripts/lib/racerProfileSync.js:343",
             "scripts/lib/sns/todayDigestStatus.js:37",
@@ -8894,10 +8914,10 @@
             "scripts/lib/morningDigestFetch.js:79",
             "scripts/lib/pitReportWrite.js:75",
             "scripts/lib/raceIndicatorData.js:72",
-            "scripts/lib/racelistBackfill/io.js:37",
-            "scripts/lib/racelistBackfill/io.js:56",
-            "scripts/lib/racelistBackfill/io.js:62",
-            "scripts/lib/racelistBackfill/io.js:70",
+            "scripts/lib/racelistBackfill/io.js:42",
+            "scripts/lib/racelistBackfill/io.js:61",
+            "scripts/lib/racelistBackfill/io.js:67",
+            "scripts/lib/racelistBackfill/io.js:75",
             "scripts/lib/racerProfileSync.js:343",
             "scripts/lib/sns/todayDigestStatus.js:37",
             "scripts/lib/snsTodayDigestV3.js:89",
@@ -9466,6 +9486,7 @@
         "exhibition",
         "race_info",
         "racelist_backfill",
+        "raceresult_backfill",
         "races_init"
       ]
     },
@@ -16987,6 +17008,16 @@
           ]
         },
         {
+          "ref": "scripts/lib/raceresultBackfill/io.js:23",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "cancellation_status",
+            "race_date",
+            "race_id"
+          ]
+        },
+        {
           "ref": "scripts/lib/racesInit/job.js:106",
           "op": "select",
           "via": "helper:fetchAll",
@@ -18079,6 +18110,7 @@
             "scripts/lib/raceResultRun.js:278",
             "scripts/lib/raceSchedule.js:44",
             "scripts/lib/raceStatusJob.js:91",
+            "scripts/lib/raceresultBackfill/io.js:23",
             "scripts/lib/scrapeJobs/monitorInput.js:68",
             "scripts/lib/scrapeJobs/pcexpectHandlers.js:33",
             "scripts/lib/scrapeJobs/resultHandlerParts.js:71",
@@ -18198,6 +18230,7 @@
             "scripts/lib/raceCancellation.js:149",
             "scripts/lib/raceSeriesLookup.js:174",
             "scripts/lib/raceStatusJob.js:91",
+            "scripts/lib/raceresultBackfill/io.js:23",
             "scripts/lib/scrapeJobs/monitorInput.js:68",
             "scripts/lib/scrapeJobs/resultHandlerParts.js:71",
             "scripts/lib/scrapeJobs/resultHandlers.js:166",
@@ -18573,6 +18606,7 @@
             "scripts/lib/raceInfoRunForRaces.js:34",
             "scripts/lib/raceSeriesLookup.js:174",
             "scripts/lib/raceStatusJob.js:91",
+            "scripts/lib/raceresultBackfill/io.js:23",
             "scripts/lib/scrapeJobs/resultHandlerParts.js:61",
             "scripts/lib/sns/todayDigestStatus.js:35",
             "scripts/lib/snsAutoPlanRunnerStore.js:55",
@@ -19464,6 +19498,7 @@
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "raceresult_backfill",
         "races_init",
         "release_dispatch",
         "result",
@@ -20037,6 +20072,7 @@
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "raceresult_backfill",
         "races_init",
         "release_dispatch",
         "result",
@@ -30636,7 +30672,7 @@
           "scripts/lib/boatcast/oritenBackfillIo.js:93"
         ],
         "race_entries": [
-          "scripts/lib/racelistBackfill/io.js:62"
+          "scripts/lib/racelistBackfill/io.js:67"
         ],
         "scrape_job_state": [
           "scripts/lib/boatcast/oritenBackfillIo.js:101",
@@ -30770,6 +30806,41 @@
           "scripts/lib/racerProfileSync.js:291"
         ],
         "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "raceresult_backfill",
+      "entry": "api/cron/raceresult-backfill.js",
+      "reachableFiles": 37,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        ],
+        "kb_archive_extra": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
+        ],
+        "race_entries": [
+          "scripts/lib/racelistBackfill/io.js:67"
+        ],
+        "race_result_weather": [
+          "scripts/lib/raceresultBackfill/io.js:47"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
           "scripts/lib/scrapeJobs/storeBreaker.js:166",
           "scripts/lib/scrapeJobs/storeBreaker.js:78",
@@ -31305,9 +31376,10 @@
         "scripts/lib/boatcast/oritenBackfillIo.js:27",
         "scripts/lib/boatcast/oritenBackfillIo.js:46",
         "scripts/lib/boatcast/oritenBackfillIo.js:84",
-        "scripts/lib/racelistBackfill/io.js:18",
-        "scripts/lib/racelistBackfill/io.js:27",
-        "scripts/lib/racelistBackfill/io.js:48",
+        "scripts/lib/racelistBackfill/io.js:21",
+        "scripts/lib/racelistBackfill/io.js:29",
+        "scripts/lib/racelistBackfill/io.js:53",
+        "scripts/lib/raceresultBackfill/io.js:28",
         "scripts/lib/tideTableJob.js:125",
         "scripts/lib/tideTableJob.js:131"
       ]
@@ -31389,7 +31461,16 @@
         "scripts/lib/beforeinfoBackfill/io.js:33",
         "scripts/lib/boatcast/oritenBackfillIo.js:42",
         "scripts/lib/raceFactsWrite.js:33",
+        "scripts/lib/raceresultBackfill/io.js:55",
         "scripts/maintenance/update-venue-stats.js:39"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "race_result_weather",
+      "refs": [
+        "scripts/lib/raceresultBackfill/io.js:38",
+        "scripts/lib/raceresultBackfill/io.js:47"
       ]
     },
     {
