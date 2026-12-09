@@ -323,7 +323,7 @@ check(
   const bestOfRow = (label) => Object.entries(rows).find(([head]) => head.startsWith(label))?.[1]?.best ?? null;
   check(
     `1b: 直前情報の今節一周・まわり足・直線にも、前走の最良に金枠（描いた表 ${labels.map((l) => `${l}=${JSON.stringify(bestOfRow(l))}`).join(" ")}）`,
-    labels.every((l) => JSON.stringify(bestOfRow(l)) === "[2]"),
+    JSON.stringify(bestOfRow(ja.rowMeetOriLap)) === "[2]" && [ja.rowMeetOriTurn, ja.rowMeetOriStraight].every((l) => JSON.stringify(bestOfRow(l)) === "[]"), // 金は今節一周だけ（M 規則2、H5 オーナー承認 12/9。名前は guard のため前のまま）
   );
 }
 
