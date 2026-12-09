@@ -219,8 +219,9 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   overflow-wrap: anywhere;
 }
 
+/* 走数の少ない値（6艇の表・まくられのカードと同じ --text-muted。オーナー 2026-12-09） */
 .drt-value--muted {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .drt-cell {

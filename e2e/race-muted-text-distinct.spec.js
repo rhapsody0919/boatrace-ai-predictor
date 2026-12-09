@@ -48,3 +48,19 @@ for (const theme of ["light", "dark"]) {
     expect(colors.note).toBe(colors.muted);
   });
 }
+
+// 基本情報タブの出走表（想定1着など）の薄い値も同じ色。ここだけ補助の色のまま残り、タブで薄さが違った（ファン評価 2026-12-09）
+for (const theme of ["light", "dark"]) {
+  test(`${theme}: 出走表の薄い値も枠別情報と同じ薄い字`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("ryujin-radar-theme", t), theme);
+    await page.goto(RACE);
+    await page.locator(".race-tabs-btn", { hasText: /^基本情報$/ }).click();
+    const muted = page.locator(".drt-value--muted >> visible=true").first();
+    await expect(muted).toBeVisible();
+    const colors = await muted.evaluate((n) => ({
+      muted: getComputedStyle(n).color,
+      body: getComputedStyle(n.closest("td, th") ?? n.parentElement).color,
+    }));
+    expect(contrast(colors.muted, colors.body)).toBeGreaterThanOrEqual(2.4);
+  });
+}
