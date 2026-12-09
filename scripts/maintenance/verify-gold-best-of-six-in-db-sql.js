@@ -1,11 +1,8 @@
 #!/usr/bin/env node
 // 金の枠の効き目を本番の DB の中で集計する SQL（scripts/analysis/gold-best-of-six/in-db-summary.sql）が、金の艇の k/n・展示ST の F の除外・前の走の窓を数えることを、PGlite の小さな表で確かめる
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { readInDbSummarySql } from "../analysis/gold-best-of-six/inDbSummarySql.js";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const SQL = fs.readFileSync(path.join(ROOT, "scripts/analysis/gold-best-of-six/in-db-summary.sql"), "utf8");
+const SQL = readInDbSummarySql();
 let PGlite;
 try {
   ({ PGlite } = await import("@electric-sql/pglite"));
