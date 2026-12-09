@@ -26,7 +26,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
-import { judgeRateVsBaseline } from "../../pure/compareBaseline.js";
 import { computeStConsideration } from "../../utils/stConsideration";
 import {
   METRIC_DIRECTION,
@@ -56,9 +55,9 @@ function diffView(t, diff, kind) {
 }
 
 /** 差の段の1つ。読み上げは「平均より18.6低い」のように全部書く（見た目の「18.6低」だけだと何と比べた量か分からない） */
-function DiffSpan({ view, isBest }) {
+function DiffSpan({ view }) {
   return (
-    <span className={`rsc-diff${isBest ? " ind-best" : ""}`} style={isBest ? BEST_BADGE_STYLE : undefined}
+    <span className="rsc-diff"
       role={view.label ? "img" : undefined} aria-label={view.label}>
       {view.text}
     </span>
@@ -66,22 +65,9 @@ function DiffSpan({ view, isBest }) {
 }
 
 /** 表示と同じ1桁に丸める。差は丸めた値どうしで出す（BOA-711: 「32.1 −0.7 平均32.9」と
- * 画面の数字の引き算と食い違った）。金の札の判定も同じ差で行う */
+ * 画面の数字の引き算と食い違った） */
 const round1 = (v) =>
   v === null || v === undefined ? null : Number(Number(v).toFixed(1));
-
-/** 金の札の形。.ind-best の枠・塗り・太字に、セル全体を囲まないための inline-block と左右の余白を足す
- * （CSS の規則にしないのは1 PR 5ファイルの線のため。トークンだけを使う。CSS へ移すのは別の PR） */
-const BEST_BADGE_STYLE = {
-  display: "inline-block",
-  whiteSpace: "nowrap",
-  padding: "0 2px",
-  borderRadius: "var(--radius-sm)",
-  color: "var(--text-primary)",
-};
-
-/** 金の札を付ける安定率の差の下限。平均との差が ±1.0 以内は「平均並み」で、最良でも付けない（BOA-711） */
-const BEST_DIFF_MIN = 1;
 
 const isSmallSample = (stats) =>
   (stats?.n ?? 0) > 0 && (stats?.n ?? 0) < SMALL_SAMPLE_THRESHOLD;
@@ -116,39 +102,6 @@ function stableDiffOf({ stats, cell }) {
     METRIC_DIRECTION.stableRate,
   );
   return diff === null ? null : round1(diff);
-}
-
-/**
- * 金の札を付ける艇の番号。安定率の差が6艇で一番良い値（同値は全部）。
- * 生の値ではなく派生の差の最良で、bestLegend（6艇の生の最良）とは意味が違う。
- * 一番良い差が BEST_DIFF_MIN 以下なら付けない。一番良いのが走数の少ない⚠の艇なら
- * その艇には付けない（bestLegend と同じ。2番手には繰り上げない）。
- * さらに、その艇の安定率が平均より、走数から見て偶然のぶれを超えて高くないなら付けない（judgeRateVsBaseline）（色は偶然の幅を超えた所だけ。
- * 7〜10走の艇はぶれで大きな差が出る）。幅は艇ごとの走数で見る。超えない日は金なし
- */
-function bestStableBoats(columns) {
-  const entries = columns
-    .map((c) => ({
-      number: c.player.number,
-      diff: stableDiffOf(c),
-      small: isSmallSample(c.stats),
-      // 平均より偶然のぶれを超えて高いか（期待の件数が10未満なら正確な二項。既存の判定 judgeRateVsBaseline）
-      beyondChance:
-        judgeRateVsBaseline({
-          rate: round1(c.stats?.stableRate ?? null),
-          baseline: round1(c.cell?.stable_rate),
-          n: c.stats?.n ?? 0,
-        })?.dir === "high",
-    }))
-    .filter((e) => e.diff !== null);
-  if (entries.length === 0) return new Set();
-  const top = Math.max(...entries.map((e) => e.diff));
-  if (top <= BEST_DIFF_MIN) return new Set();
-  return new Set(
-    entries
-      .filter((e) => e.diff === top && !e.small && e.beyondChance)
-      .map((e) => e.number),
-  );
 }
 
 function GridHead({ columns }) {
@@ -233,7 +186,7 @@ function RunsRow({ columns }) {
   );
 }
 
-function StableCell({ stats, cell, isBest }) {
+function StableCell({ stats, cell }) {
   const { t } = useTranslation();
   const value = stats?.stableRate ?? null;
   const view = diffView(t, stableDiffOf({ stats, cell }), "stable");
@@ -243,7 +196,7 @@ function StableCell({ stats, cell, isBest }) {
       <span className={`rsc-value${small ? " is-small-sample" : ""}`}>
         {value === null ? "—" : value.toFixed(1)}
       </span>
-      {view !== null && <DiffSpan view={view} isBest={isBest} />}
+      {view !== null && <DiffSpan view={view} />}
       {/* 選手側の値が「—」のとき（その条件での走が無い）は平均も
           出さない。「— 平均5.2」だけが並ぶと比較対象の無い数字が
           独り歩きする（レビュー指摘、2026-09-24） */}
@@ -261,7 +214,7 @@ function StableCell({ stats, cell, isBest }) {
 }
 
 /** 安定率（高いほど良い） */
-function StableRow({ columns, bestBoats }) {
+function StableRow({ columns }) {
   const { t } = useTranslation();
   return (
     <tr>
@@ -275,7 +228,6 @@ function StableRow({ columns, bestBoats }) {
           key={player.number}
           stats={stats}
           cell={cell}
-          isBest={bestBoats.has(player.number)}
         />
       ))}
     </tr>
@@ -439,11 +391,9 @@ function RaceStConsiderationCard({
   );
   const loading = columns.every((c) => c.stats === null);
 
-  // 金の札は安定率の「平均との差」の最良の1艇だけ（束12、オーナー承認 2026-12-02）。
-  // 6艇の生の値の最良は付けない: 安定率・出遅率・抜出はコースで水準が大きく違い（内ほど安定率が
-  // 高く出遅率が低い）、生の値の最良はほぼ毎回内側の艇に付く（PR #1187 ファン評価1周目 P1）。
-  // 出遅率は安定率と同じ情報、抜出は1着の率に差が出ないので付けない。差の緑・赤は付けない
-  const bestBoats = bestStableBoats(columns);
+  // 金の札は付けない。前は安定率の「平均との差」の最良の1艇に付けていた（束12、オーナー承認 2026-12-02）が、金の艇の1着が
+  // 艇番からの期待を上回る差の 95% 区間が前半・後半とも 0 を含むか負だった（M 規則2、オーナー 2026-12-09、
+  // docs/design/gold-best-of-six/in-db-result.md）。生の値の最良も付けない（内側の艇にほぼ毎回付く、PR #1187）。差の緑・赤も付けない
 
   return (
     <div className="rsc-card">
@@ -466,7 +416,7 @@ function RaceStConsiderationCard({
                 currentMeetFlyingBoats={currentMeetFlyingBoats}
               />
               <RunsRow columns={columns} />
-              <StableRow columns={columns} bestBoats={bestBoats} />
+              <StableRow columns={columns} />
               <BreakoutRow columns={columns} />
               <LateRow columns={columns} />
             </tbody>
