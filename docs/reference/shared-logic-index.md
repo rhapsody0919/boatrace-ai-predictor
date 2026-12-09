@@ -407,6 +407,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/raceStageParser.js` | racelist ページの `.title16_titleDetail__add2020` から開催ステージ名 | scrapeRaceStage |
 | `scripts/lib/raceStatusJob.js` | 中止・順延の早期確定（race_status、共通ラッパ cronWrapper.js の continuous ジョブ）。 | runRaceStatusJob, RACE_STATUS_CONCURRENCY, CONFIRM_REASON |
 | `scripts/lib/raceStatusParsers.js` | 開催場一覧（race/index）と結果ページ（raceresult）から、中止・順延の告知を読み取る純粋関数。 | raceIndexUrl, raceResultUrl, classifyStatusText, parseVenueStatuses, isRaceCancelledPage |
+| `scripts/lib/racelistBackfill/plan.js` | 出走表（racelist）の取り直し（段4）の判断を決める純関数（DB・取得先に接続しない）。 | sameDayWindow, classifyResponse, buildFixedFillRows, fillDecision, nextProgressRow ほか11件 |
 | `scripts/lib/racelistBackfillRows.js` | 出走表（racelist）過去分バックフィルの、行の組み立て・URL・アーカイブパス（純関数。DB・取得先に接続しない） | parseRaceId, buildRacelistUrl, racelistArchiveRelPath, buildFillRow, buildFillRowsForRace ほか2件 |
 | `scripts/lib/racerBoatReturnBaselineJob.js` | 選手ページの回収率の全国の基準（racer_boat_return_baseline）を毎晩数え直す（api/cron/racer-boat-return-ba… | sumByBoat, buildBaselineRows, runRacerBoatReturnBaselineJob, BASELINE_TABLE, BASELINE_RPC ほか2件 |
 | `scripts/lib/racerCareerCore.js` | — | mergeCareerResult, staleRowsOf, chunk, writeCareerRows, runKbEra ほか4件 |
@@ -792,4 +793,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 750 ファイル / export 4014 件。
+対象 751 ファイル / export 4030 件。
