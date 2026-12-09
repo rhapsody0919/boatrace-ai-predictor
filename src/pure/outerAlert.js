@@ -94,12 +94,10 @@ export function judgeAlerts(items, finishByRace) {
   return { rows, n: rows.length, hit: rows.filter((r) => r.top3).length, pending };
 }
 
-/** 着がこの値より大きい（失格・欠場等で着の無い走、pos=7）なら rank を null にする */
-const LAST_POS = 6;
-
 /**
  * 前日の要約の alerts（[{race_id, boat, band, pos, excluded}]）から、昨日の結果と「n件中m件」。
- * excluded の行（返還・欠場・1〜3着がそろわないレース）は一覧にも分母にも入れない。並びは race_id・艇番の順
+ * excluded の行（返還・欠場・中止・1〜3着がそろわないレース）は一覧にも分母にも入れない。pos は 1〜6 か null（着の無い艇）で、
+ * null は3着内でない側に入れる。ほかの値は RangeError。並びは race_id・艇番の順
  * @param {{alerts: Array<{race_id:string, boat:number, band:number, pos:number|null, excluded:boolean}>}|null} dailyRow
  */
 export function resultsFromDaily(dailyRow) {
@@ -109,8 +107,9 @@ export function resultsFromDaily(dailyRow) {
     .filter((a) => !a.excluded)
     .map((a) => {
       const race = parseRaceId(a.race_id);
-      if (!race || !OUTER_ALERT_BAND_PAST[a.boat]?.[a.band]) throw new RangeError(`outer alert daily: 不正な行 ${JSON.stringify(a)}`);
-      const rank = a.pos !== null && a.pos <= LAST_POS ? a.pos : null;
+      const posOk = a.pos === null || (Number.isInteger(a.pos) && a.pos >= 1 && a.pos <= 6);
+      if (!race || !posOk || !OUTER_ALERT_BAND_PAST[a.boat]?.[a.band]) throw new RangeError(`outer alert daily: 不正な行 ${JSON.stringify(a)}`);
+      const rank = a.pos;
       return { race_id: a.race_id, boat: a.boat, band: a.band, venue_code: race.venueCode, race_number: race.raceNo, rank, top3: rank !== null && rank <= 3 };
     })
     .sort((x, y) => x.race_id.localeCompare(y.race_id) || x.boat - y.boat);
