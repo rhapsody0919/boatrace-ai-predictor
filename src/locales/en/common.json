@@ -2693,6 +2693,8 @@
     "finishDq": "DQ",
     "finishAbsent": "Abs",
     "smallSampleLegend": "⚠ = fewer than three runs (the score rate still swings).",
+    "smallSampleLegendShort": "⚠ = fewer than three runs.",
+    "countLineOwnCalc": "The rank is our own calculation.",
     "finishLabel": "Finishes",
     "finishLabelPrelim": "Qualifying finishes",
     "borderNote": "Rows above the blue dashed line are within the semi-final line (the card is not set yet, so this is not final).",

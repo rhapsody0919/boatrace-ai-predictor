@@ -270,20 +270,18 @@ test("375pxで、対象外の一覧の選手名が途中で改行されない", 
   expect(multiLine).toEqual([]);
 });
 
-test("⚠の説明は表のすぐ下に出し、金枠の凡例と印の説明は段落を分ける", async ({
+test("⚠の説明は母数の行の頭に短く出し、金枠の凡例と印の説明は段落を分ける", async ({
   page,
 }) => {
   // 津 9/23 12R（予選中）。6艇すべてに⚠が付くのに、説明は表の下4段落目にあった。
-  // 金枠の凡例と印の説明も1段落に混ざっていた（BOA-738、ファン評価2周続けて）
+  // 金枠の凡例と印の説明も1段落に混ざっていた（BOA-738、ファン評価2周続けて）。
+  // ⚠の行は母数の行の頭へ寄せ、表の下の段落を1つ減らした（H5 オーナー承認 12/9、plan.md §14）
   await openMeetTab(page, "2026-09-23-09-12");
-  const hints = page.locator(".rmt-hint");
-  await expect(hints.nth(1)).toHaveText("⚠ は3走未満（得点率がまだ荒い）。");
-  const [hintTop, borderTop] = await page.evaluate(() =>
-    [".rmt-hint + .rmt-hint", ".rmt-border-note"].map(
-      (sel) => document.querySelector(sel).getBoundingClientRect().top,
-    ),
+  // 6艇の今節のカードの「?」の外の案内は「行をタップ」の1行だけ（推移のカードの行をタップは別のカード）
+  await expect(page.locator(".rmt-card").first().locator(".rmt-hint")).toHaveCount(1);
+  await expect(page.locator(".rmt-sub").first()).toContainText(
+    /^⚠＝3走未満。節の出場は/,
   );
-  expect(hintTop).toBeLessThan(borderTop);
   await expect(page.locator(".rmt-table-notes")).not.toContainText(
     "⚠ は3走未満",
   );
@@ -309,13 +307,11 @@ test("韓国語の⚠の説明は走数と分かる書き方にする", async ({
   // 「3주 미만」が「3週間未満」と読めた。表のすぐ下に出すようにしたので目立つ（BOA-738 ファン評価1周目）
   await page.goto("/ko/race/2026-09-23-09-12");
   await page.locator('.race-tabs-btn[data-tab-id="meet"]').click();
-  const hint = page.locator(".rmt-hint").nth(1);
-  await expect(hint).toHaveText(
-    "⚠는 출주 3회 미만입니다(득점률이 아직 불안정).",
-    {
-      timeout: 30000,
-    },
-  );
+  // ⚠の説明は母数の行の頭へ寄せた（H5 オーナー承認 12/9）。走数と分かる「출주」は変えない
+  const hint = page.locator(".rmt-sub").first();
+  await expect(hint).toContainText(/^⚠＝출주 3회 미만\./, {
+    timeout: 30000,
+  });
 });
 
 test("表に⚠が無いときは、金枠の凡例で⚠に触れない", async ({ page }) => {
