@@ -2588,15 +2588,6 @@
     display: none;
   }
 
-  /* 棒の下の「全国」は値の「（全国55%）」と重なるので、点線の印だけにする */
-  .ta-rough-btn .baseline-bar-base-label {
-    display: none;
-  }
-
-  .ta-rough-btn .baseline-bar--labeled {
-    padding-bottom: 0;
-  }
-
   .ta-lens {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
