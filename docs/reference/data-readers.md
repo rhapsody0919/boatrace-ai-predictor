@@ -1563,7 +1563,7 @@
   - `scripts/daily/update-outcome-frequencies.js:43` select [race_id, venue_code]
   - `scripts/daily/update-race-history-cache.js:112` select(helper:fetchAll)
   - `scripts/generate-sitemap.js:69` select [race_date, venue_code]
-  - `scripts/generate-sitemap.js:332` select [race_date, venue_code]
+  - `scripts/generate-sitemap.js:334` select [race_date, venue_code]
   - `scripts/lib/analogyDispatch.js:75` select [cancellation_status, race_date, race_id, start_time]
   - `scripts/lib/analogyV16Exhibition.js:253` rest(rest) [race_date, race_id, start_time]
   - `scripts/lib/boatcast/oritenJob.js:280` select [race_date, race_id, start_time]
