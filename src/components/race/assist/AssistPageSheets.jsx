@@ -52,6 +52,7 @@ function AssistRoughSheet({
   similar,
   similarFailed,
   venueAll,
+  venueB1,
   race,
   data,
   lineup,
@@ -66,6 +67,7 @@ function AssistRoughSheet({
       similar={similar}
       similarFailed={similarFailed}
       venueAll={venueAll}
+      venueB1={venueB1}
       venueName={race?.venue ?? null}
       racecardStage={data.similar.racecardStage}
       similarConditions={data.similar.data?.similar?.conditions ?? null}
@@ -81,8 +83,8 @@ function AssistVenueSheet({
   venueName,
   data,
   theoryCtx,
-  venueAll,
-  national,
+  venueB1,
+  nationalB1,
   closeSheet,
 }) {
   return (
@@ -93,11 +95,11 @@ function AssistVenueSheet({
       tech={data.venueTech}
       vaB1={theoryCtx.vaFacts ? b1Usual({ facts: theoryCtx.vaFacts }) : null}
       typeVerdict={
-        venueAll?.n && national?.n
+        venueB1 && nationalB1
           ? baseVerdict(
-              venueAll.b1_win,
-              venueAll.n,
-              national.b1_win / national.n,
+              venueB1.b1_win,
+              venueB1.n,
+              nationalB1.b1_win / nationalB1.n,
             )
           : null
       }
