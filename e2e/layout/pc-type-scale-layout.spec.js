@@ -40,7 +40,7 @@ test.describe("レイアウト: PC の字の段（2026-12-09）", () => {
     test(`${p.name}: 1200px 以上は 13px 未満の字が1割以下、札の箱からはみ出さない`, async ({ page }) => {
       test.skip(page.viewportSize().width < 1200, "PC の幅だけ");
       if (p.url.includes("/assist")) await routeThinkingAssistV16(page);
-      await page.goto(p.url);
+      await page.goto(p.url, { waitUntil: "domcontentloaded" });
       await expect(page.locator(p.ready).first()).toBeVisible({ timeout: 30000 });
       // 選手のページは見出しが先に出て、表は後から描かれる。字が出そろうまで待つ
       await expect
@@ -55,7 +55,7 @@ test.describe("レイアウト: PC の字の段（2026-12-09）", () => {
 
   test("共通の値は 1200px で PC の段、1199px は今の値", async ({ page }) => {
     test.skip(page.viewportSize().width < 1200, "PC の組で幅を変えて見る");
-    await page.goto("/race/2026-09-23-09-12");
+    await page.goto("/race/2026-09-23-09-12", { waitUntil: "domcontentloaded" });
     const tokens = () =>
       page.evaluate(() => {
         const cs = getComputedStyle(document.documentElement);
