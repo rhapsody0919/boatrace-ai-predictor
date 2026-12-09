@@ -102,12 +102,12 @@ def load_booster(path: str, sha256: str):
     return lgb.Booster(model_file=path)
 
 
-def predict(inp: dict, man: dict, model, growth) -> tuple[list, list]:
-    """(書く行, 関門で外したレース)。model・growth は predict(DataFrame) を持つ物"""
+def predict(inp: dict, man: dict, model, growth) -> tuple[list, list, dict]:
+    """(書く行, 関門で外したレース, 抑えた艇の数)。model・growth は predict(DataFrame) を持つ物"""
     skipped = [dict(race_id=r["race_id"], reason=why) for r in inp["races"] if (why := gate(r))]
     races = [r for r in inp["races"] if not gate(r)]
     if not races:
-        return [], skipped
+        return [], skipped, {}
     df = build({**inp, "races": races}).sort_values(["race_id", "boat"]).reset_index(drop=True)
     df["p"] = model.predict(df[M2_COLS])
     pw = df["p"].to_numpy().reshape(-1, 6)
@@ -128,15 +128,19 @@ def predict(inp: dict, man: dict, model, growth) -> tuple[list, list]:
     iso = man["isotonic"]  # 艇ごと。2着内も 3着内と同じ作り（画面の表の列、2026-12-09）
     p3c, p2c = (np.stack([isotonic(p[:, b], iso[k][str(b + 1)]["x"], iso[k][str(b + 1)]["y"], iso["eps"]) for b in range(6)], 1)
                 for p, k in ((p3, "top3"), (p2, "top2")))
+    # 別々に補正するので順が逆になりうる。艇ごとに 1着 ≤ 2着内 ≤ 3着内 に抑えて書く（画面と較正の集計が同じ値を見る、画面のセッション 2026-12-09）
+    p2o, pwo = np.minimum(p2c, p3c), np.minimum(pw, np.minimum(p2c, p3c))
+    adult = ~rookie.reshape(-1, 6)
+    clamps = dict(top2=int(((p2o < p2c) & adult).sum()), win=int(((pwo < pw) & adult).sum()))
     rows = []
     for k, (race_id, g) in enumerate(df.groupby("race_id", sort=True)):
         rk = rookie[g.index]
         bands = {b: None if rk[b - 1] else band(p3[k, b - 1], man["line"][str(b)], man["band_edges"][str(b)]) for b in (5, 6)}
         rows.append(dict(race_id=race_id, racer_ids=[int(x) for x in g["rid"]],
-                         p_win=[float(x) for x in pw[k]], p_top2=[float(x) for x in p2c[k]], p_top3=[float(x) for x in p3c[k]],
+                         p_win=[float(x) for x in pwo[k]], p_top2=[float(x) for x in p2o[k]], p_top3=[float(x) for x in p3c[k]],
                          p_top3_rookie=[float(x) if r else None for x, r in zip(g["p3_rookie"], rk)],
                          is_female_race=bool(g["fg"].iloc[0] == "female"), alert5_band=bands[5], alert6_band=bands[6]))
-    return rows, skipped
+    return rows, skipped, clamps
 
 
 def main():
@@ -153,7 +157,7 @@ def main():
         growth = load_booster(os.path.join(a.models, man["growth_model"]), man["models"][man["growth_model"]]["sha256"])
         if model.feature_name() != M2_COLS or growth.feature_name() != GBM_COLS:
             raise RuntimeError("モデルの列が features.py の M2_COLS・GBM_COLS と違う")
-        rows, skipped = predict(from_export(x), man, model, growth)
+        rows, skipped, gate_day["clamped"] = predict(from_export(x), man, model, growth)
     out = dict(race_date=x["race_date"], model_version=man["model_version"], races=rows, skipped=skipped, gate=gate_day)
     json.dump(out, open(os.path.join(a.dir, "predictions.json"), "w"), ensure_ascii=False)
     print(f"関門 {gate_day}｜書く {len(rows)}R・外す {len(skipped)}R" + "".join(f"\n  {s['race_id']}: {s['reason']}" for s in skipped))

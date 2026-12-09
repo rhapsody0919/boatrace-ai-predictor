@@ -56,13 +56,23 @@ class Const:
 def test_predict_rows():
     """1レース1行、配列は6つ、新人の艇は p_top3_rookie を持ちアラートを出さない、関門で外したレースは書かない"""
     rs = [race("R1"), race("R2", bn=[1, 2, 3, 4, 5])]
-    out, skipped = predict(inp(rs, first_run={5100: "2026-10-01"}), MAN, Const(np.array([0.05, 0.05, 0.05, 0.05, 0.4, 0.4])), Const(0.2))
+    out, skipped, clamps = predict(inp(rs, first_run={5100: "2026-10-01"}), MAN, Const(np.array([0.05, 0.05, 0.05, 0.05, 0.4, 0.4])), Const(0.2))
     assert [s["race_id"] for s in skipped] == ["R2"] and len(out) == 1
     row = out[0]
     assert all(len(row[k]) == 6 for k in ("racer_ids", "p_win", "p_top2", "p_top3", "p_top3_rookie"))
     assert all(a < b for a, b in zip(row["p_top2"], row["p_top3"])) and sum(row["p_top2"]) == pytest.approx(2.0)
+    assert clamps == {"top2": 0, "win": 0}
     assert row["p_top3_rookie"] == [None] * 5 + [0.2] and row["alert6_band"] is None and row["alert5_band"] is not None
     assert sum(row["p_win"]) == pytest.approx(1.0)
+
+
+def test_predict_clamps_order():
+    """補正で 2着内が 3着内を越えた艇は 3着内に、1着が 2着内を越えた艇は 2着内に抑え、新人でない艇の数を数える"""
+    man = {**MAN, "isotonic": {**MAN["isotonic"], "top3": {str(b): {"x": [0.0, 1.0], "y": [0.0, 0.01]} for b in range(1, 7)}}}
+    out, _, clamps = predict(inp([race()], first_run={5100: "2026-10-01"}), man, Const(np.array([0.5, 0.1, 0.1, 0.1, 0.1, 0.1])), Const(0.2))
+    row = out[0]
+    assert all(w <= t2 <= t3 for w, t2, t3 in zip(row["p_win"], row["p_top2"], row["p_top3"]))
+    assert clamps == {"top2": 5, "win": 5}
 
 
 EXPORT = dict(race_date="2026-11-10", races=[dict(race_id="R1", v=1, rn=1, grade="ippan", sd=1, stage_raw="予選", field_gender=None, boats=[
