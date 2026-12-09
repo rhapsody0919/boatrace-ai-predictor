@@ -3471,7 +3471,7 @@
       "note": "💡 Click a table row to see that motor's trend across meets. The gold-framed value is the motor with the highest official top-2 rate in this race.",
       "highlightNote": "💡 The gold-framed value is the motor with the highest official top-2 rate in this race.",
       "rowClickNote": "💡 Click a table row to see that motor's trend across meets.",
-      "bestCellNote": "A beige fill marks the best value in that column.",
+      "bestCellNote": "A gold frame marks the fastest pre-race trial time among the six boats (all tied values).",
       "focusedRowNote": "The outlined row is the boat you selected on another tab.",
       "venueRankLabel": "Rank in venue (venue's official top-2 rate)",
       "venueRankBadge": "#{{rank}} of {{total}} motors ({{value}}%)",
@@ -3517,7 +3517,7 @@
         "nowHint": {
           "clipped": "Races before the motor swap used a different motor, so only races since the swap are used.",
           "rowClick": "Tap a table row to see that motor's trend by meet.",
-          "best": "A beige background marks the best value in its column."
+          "best": "A gold frame marks the fastest pre-race trial time among the six boats (all tied values)."
         },
         "titleShort": {
           "top1Rate": "1st-place rate trend",
