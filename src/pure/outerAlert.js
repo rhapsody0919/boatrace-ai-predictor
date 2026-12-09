@@ -4,9 +4,11 @@
  *
  * - アラートは alert5_band・alert6_band が値を持つ艇。帯の実績は src/constants/outerAlertBands.js で引く
  * - 中止のレースと、欠場の艇がいるレースは一覧と結果から外す（plan §5「返還・欠場のレースは数えない」）
- * - 着が無いレース（未確定）は結果の分母に入れない。完走しなかった艇（rank が null）は3着内でない側に入れる
+ * - 今日の確定分: 着が無いレース（未確定）は分母に入れない。完走しなかった艇（rank が null）は3着内でない側に入れる
+ * - 昨日の結果: 朝のジョブが outer_alert_daily.alerts に書いた着と除外の印をそのまま使う（anon は race_facts を読めない）
  * - 直近の集計は OUTER_ALERT_RATE_MIN_DAYS 日そろうまで rate を null にする（1日分の率を見出しにしない）
  */
+import { parseRaceId } from "./raceId.js";
 import {
   OUTER_ALERT_BAND_PAST,
   OUTER_ALERT_RATE_MIN_DAYS,
@@ -90,6 +92,29 @@ export function judgeAlerts(items, finishByRace) {
     rows.push({ ...it, rank, top3: rank !== null && rank <= 3 });
   }
   return { rows, n: rows.length, hit: rows.filter((r) => r.top3).length, pending };
+}
+
+/** 着がこの値より大きい（失格・欠場等で着の無い走、pos=7）なら rank を null にする */
+const LAST_POS = 6;
+
+/**
+ * 前日の要約の alerts（[{race_id, boat, band, pos, excluded}]）から、昨日の結果と「n件中m件」。
+ * excluded の行（返還・欠場・1〜3着がそろわないレース）は一覧にも分母にも入れない。並びは race_id・艇番の順
+ * @param {{alerts: Array<{race_id:string, boat:number, band:number, pos:number|null, excluded:boolean}>}|null} dailyRow
+ */
+export function resultsFromDaily(dailyRow) {
+  if (!dailyRow) return null;
+  if (!Array.isArray(dailyRow.alerts)) throw new RangeError(`outer alert daily: ${dailyRow.race_date} の alerts が配列でない`);
+  const rows = dailyRow.alerts
+    .filter((a) => !a.excluded)
+    .map((a) => {
+      const race = parseRaceId(a.race_id);
+      if (!race || !OUTER_ALERT_BAND_PAST[a.boat]?.[a.band]) throw new RangeError(`outer alert daily: 不正な行 ${JSON.stringify(a)}`);
+      const rank = a.pos !== null && a.pos <= LAST_POS ? a.pos : null;
+      return { race_id: a.race_id, boat: a.boat, band: a.band, venue_code: race.venueCode, race_number: race.raceNo, rank, top3: rank !== null && rank <= 3 };
+    })
+    .sort((x, y) => x.race_id.localeCompare(y.race_id) || x.boat - y.boat);
+  return { date: dailyRow.race_date, rows, n: rows.length, hit: rows.filter((r) => r.top3).length };
 }
 
 /**

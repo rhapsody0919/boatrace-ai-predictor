@@ -1,6 +1,6 @@
 /**
  * 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。
- * 表 outer_alert_predictions・outer_alert_daily は朝の生成が書き、締切の後は書き換えない。組み立ては src/pure/outerAlert.js。
+ * 表 outer_alert_predictions・outer_alert_daily は朝の生成が書き（形は #4579 の db-draft）、締切の後は書き換えない。組み立ては src/pure/outerAlert.js。
  * 読み取りの失敗は投げる（「0件」と取り違えない）。新しい表は ADR-0116 の中継に無いので Supabase を直に読む。
  */
 import { supabase } from "./supabaseClient";
@@ -76,22 +76,33 @@ export async function getOuterAlertDay(date) {
     ]),
   );
   const absentRaceIds = new Set(timingRows.filter((t) => t.finish_mark === ABSENT_MARK).map((t) => t.race_id));
+  return { predictions, races, absentRaceIds, entries: entryMapOf(entryRows), finishByRace };
+}
+
+/** race_id→艇番→{name, grade} */
+function entryMapOf(entryRows) {
   const entries = new Map();
   for (const e of entryRows) {
     if (!entries.has(e.race_id)) entries.set(e.race_id, new Map());
     entries.get(e.race_id).set(e.boat_number, { name: e.player_name, grade: e.grade });
   }
-  return { predictions, races, absentRaceIds, entries, finishByRace };
+  return entries;
 }
 
-/** 直近の前日の要約（新しい順に31行。summarizeRecent が30日分を使う） */
+/** 昨日の結果の行の選手名・級（outer_alert_daily.alerts は選手を持たない） */
+export async function getOuterAlertEntries(raceIds) {
+  if (raceIds.length === 0) return new Map();
+  return entryMapOf(await fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", raceIds));
+}
+
+/** 直近の前日の要約（新しい順に31行。summarizeRecent が30日分を使い、昨日の行の alerts が昨日の結果） */
 export function getOuterAlertRecentDaily() {
   return withCache(
     "outer-alert-recent-daily",
     async () => {
       const { data } = await supabase
         .from("outer_alert_daily")
-        .select("race_date, boats")
+        .select("race_date, boats, alerts")
         .order("race_date", { ascending: false })
         .limit(31);
       return data ?? [];

@@ -8,10 +8,11 @@
  *   - 中止のレース・欠場の艇がいるレースは一覧から外す。並びは締切の早い順、同じ時刻は race_id・艇番の順
  *   - 締切の前と後の分け方（今日でなければ全部が締切の後）と、締切の前の艇ごとの件数
  *   - 結果: 着の無いレースは pending で分母に入れない。完走しなかった艇は3着内でない側。1〜3着が hit
+ *   - 昨日の結果: alerts の excluded の行は外す。pos 7（着なし）は rank null で3着内でない側。race_id から場・R。不正な行は RangeError
  *   - 直近の集計: 30日そろうまで率を伏せ、n件中m件と日数だけ。そろえば率と全レースの率。窓より古い日は入れない。欠けた艇は RangeError
  */
 import assert from "node:assert/strict";
-import { judgeAlerts, listAlerts, splitByDeadline, summarizeRecent } from "../../src/pure/outerAlert.js";
+import { judgeAlerts, listAlerts, resultsFromDaily, splitByDeadline, summarizeRecent } from "../../src/pure/outerAlert.js";
 import { OUTER_ALERT_BAND_PAST } from "../../src/constants/outerAlertBands.js";
 
 const pred = (race_id, a5, a6) => ({ race_id, racer_ids: [1, 2, 3, 4, 5005, 5006], alert5_band: a5, alert6_band: a6 });
@@ -82,5 +83,20 @@ assert.deepEqual([full.boats[5].n, full.boats[5].hit, full.boats[5].rate], [300,
 assert.equal(full.boats[6].baseRate, 0.26);
 assert.throws(() => summarizeRecent([{ race_date: "2026-12-09", boats: { 5: day("x", [1, 1], [1, 1]).boats[5] } }]), RangeError);
 assert.deepEqual(summarizeRecent([]).boats[5], { n: 0, hit: 0, rate: null, baseRate: null });
+
+const yres = resultsFromDaily({
+  race_date: "2026-12-09",
+  alerts: [
+    { race_id: "2026-12-09-04-03", boat: 5, band: 2, pos: 2, excluded: false },
+    { race_id: "2026-12-09-02-08", boat: 6, band: 0, pos: 7, excluded: false },
+    { race_id: "2026-12-09-02-08", boat: 5, band: 1, pos: 3, excluded: false },
+    { race_id: "2026-12-09-12-01", boat: 5, band: 0, pos: 1, excluded: true },
+  ],
+});
+assert.deepEqual([yres.n, yres.hit], [3, 2]);
+assert.deepEqual(yres.rows.map((r) => [r.venue_code, r.race_number, r.boat, r.rank, r.top3]), [[2, 8, 5, 3, true], [2, 8, 6, null, false], [4, 3, 5, 2, true]]);
+assert.equal(resultsFromDaily(null), null);
+assert.throws(() => resultsFromDaily({ race_date: "d", alerts: [{ race_id: "x", boat: 5, band: 0, pos: 1, excluded: false }] }), RangeError);
+assert.throws(() => resultsFromDaily({ race_date: "d", alerts: null }), RangeError);
 
 console.log("verify-outer-alert-view: OK");
