@@ -1,5 +1,6 @@
 // 出走表の取り直し（段4）の純関数（scripts/lib/racelistBackfill/plan.js）が、設計 weather-racelist-backfill.md §3〜§6 どおりに判断し行を作ることを守る
 // - 窓は JST 01:00〜03:00 だけ（日をまたがない。23:00・00:59・03:00 は外）、1夜は 1,000 → 3,000 で据え置き
+// - 段3（beforeinfo、22:00〜00:55。racer_profiles の朝を含む）と同じ時刻に窓の中にならない（ADR-0101 の追記 2026-12-09、決定4の1分の目安60）
 // - 403（素の 403・パスのブレーカー）は off、429・503・ホストのブレーカーは今夜を止める、5xx・時間切れは error、6艇を読めないページは retry
 // - 書く行は欠けのある艇だけ、全行が同じ列（race_id・boat_number・体重・支部・F数・L数）、既存の値はページと違っても持ち回る、V0 で落ちた列は書かない
 // - 欠けがあるのにページから1つも埋まらない・艇が合わないは retry（黙って done にしない）。台帳は source=racelist、3回で failed
@@ -9,7 +10,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { parseRaceListPage } from "../lib/raceListParser.js";
-import { nextRamp, nightlyCapOf, nightStartOf } from "../lib/boatcast/oritenBackfillPlan.js";
+import { nextRamp, nightlyCapOf, nightStartOf, nightWindow } from "../lib/boatcast/oritenBackfillPlan.js";
+import { windowPolicyFor } from "../lib/beforeinfoBackfill/plan.js";
 import * as plan from "../lib/racelistBackfill/plan.js";
 
 const entriesOf = (name) => parseRaceListPage(fs.readFileSync(new URL(`../lib/__fixtures__/raceInfo/racelist-${name}.html`, import.meta.url), "utf8")).entries;
@@ -27,6 +29,18 @@ test("窓は JST 01:00〜03:00 だけ、夜の始まりは段1の nightStartOf �
   assert.equal(plan.sameDayWindow(at("2026-12-10T02:59:00")).nightId, "2026-12-10");
   assert.equal(nightStartOf("2026-12-10", P), w.nightStart);
   assert.throws(() => plan.sameDayWindow(at("2026-12-10T01:00:00"), { ...P, windowStartMin: 22 * 60 }), /日をまたがない/);
+});
+
+test("段3（beforeinfo）と同じ時刻に窓の中にならない（5分おきに2日、racer_profiles の朝を含む）", () => {
+  for (const day of ["2026-12-09", "2026-12-01", "2026-11-08"]) {
+    for (let i = 0; i < 576; i++) {
+      const now = new Date(Date.parse(`${day}T00:00:00+09:00`) + i * 300000);
+      const both = nightWindow(now, windowPolicyFor(now)).inWindow && plan.sameDayWindow(now).inWindow;
+      assert.equal(both, false, now.toISOString());
+    }
+  }
+  assert.equal(nightWindow(at("2026-12-10T00:50:00"), windowPolicyFor(at("2026-12-10T00:50:00"))).inWindow, true, "段3 は 00:50 に取る");
+  assert.equal(nightWindow(at("2026-12-10T00:55:00"), windowPolicyFor(at("2026-12-10T00:55:00"))).inWindow, false, "段3 は 00:55 から取らない");
 });
 
 test("1夜は 1,000 → 3,000 で据え置き、間隔は2秒", () => {

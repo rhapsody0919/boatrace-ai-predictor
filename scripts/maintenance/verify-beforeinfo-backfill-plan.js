@@ -139,6 +139,7 @@ test("窓・段の間隔・V0 で落ちた列は明示の NULL", () => {
   assert.equal(plan.isProfileMorning(new Date("2026-12-08T19:00:00Z")), false);
   assert.equal(plan.windowPolicyFor(new Date("2026-12-01T19:00:00Z")).windowEndMin, 55, "racer_profiles の朝でも 00:55 より延ばさない");
   assert.equal(plan.windowPolicyFor(new Date("2026-12-08T19:00:00Z")).windowEndMin, 55);
+  assert.deepEqual([plan.V0_POLICY.perRunLimit, plan.V0_POLICY.nightlyCap], [60, 1000], "V0 は1起動60件・1夜1000件");
   const wide = { ...plan.BEFOREINFO_BACKFILL_POLICY, windowEndMin: 4 * 60 + 50 };
   assert.equal(plan.windowPolicyFor(new Date("2026-12-01T19:00:00Z"), wide).windowEndMin, 180, "窓が 03:00 を越えるなら racer_profiles の朝は 03:00 で切る");
   assert.equal(plan.windowPolicyFor(new Date("2026-12-08T19:00:00Z"), wide).windowEndMin, 4 * 60 + 50);
