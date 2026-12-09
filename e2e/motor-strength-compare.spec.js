@@ -31,13 +31,16 @@ const readTable = (page) =>
 
 test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
   test("ベージュの地が列で一番の値を示すことを注記に書く", async ({ page }) => {
+    // 優出数・優勝数の最大にも金を付けない（M 規則2、H5 オーナー承認 12/9）。金が無いので「ベージュの地は」の注記も出さない。
+    // 試験の名前は前のまま（guard-weakening が名前の消えた試験を弱めたと数えるため）
     await page.goto(KOJIMA_7R);
-    await expect(page.locator(".motor-stat-rank1").first()).toBeVisible({
+    await expect(page.locator(".motor-venue-rank").first()).toBeVisible({
       timeout: 30000,
     });
+    await expect(page.locator(".motor-stat-rank1")).toHaveCount(0);
     await expect(
       page.locator(".table-note", { hasText: "ベージュの地は" }),
-    ).toHaveText("ベージュの地は、その列で一番の値です。");
+    ).toHaveCount(0);
     await expect(
       page.locator(".table-note", { hasText: "金枠の値は" }),
     ).toHaveCount(0); // 金枠は外した（plan.md §14、オーナー 2026-11-28）
