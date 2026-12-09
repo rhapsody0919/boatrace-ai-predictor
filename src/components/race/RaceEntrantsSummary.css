@@ -80,32 +80,3 @@
   font-size: var(--font-size-xs);
   white-space: nowrap;
 }
-
-/* 「新人」の札と事実「デビューから87走」（docs/design/race-rookie-badge、オーナー承認 2026-12-08）。
-   一組で折る。札は色を持たない丸い札（艇の色・級の金と灰・良し悪しの色と重ねない。visual-designer の審査） */
-.race-entrants__rookie-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-1);
-  white-space: nowrap;
-}
-
-.race-entrants__rookie {
-  padding: 0 var(--spacing-2);
-  border: 1px solid var(--text-primary);
-  border-radius: var(--radius-full);
-  color: var(--text-primary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-}
-
-.race-entrants__rookie-facts {
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-}
-
-/* PC の左の面（rail）は数字の行の下の3行目。数字の行と同じ字下げ（面のクラスはページの CSS が持つので、札に印を付ける） */
-.race-entrants__rookie-tag--rail {
-  flex-basis: 100%;
-  padding-left: 30px;
-}
