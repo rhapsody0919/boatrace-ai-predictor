@@ -173,7 +173,7 @@ jobs:
 
 ## 5. 本番での確かめ（読み取りは窓口か Claude の claude_ro、書き込みはオーナー）
 
-- H2 の手の起動の前: 表4つと RPC があり権限が正しい（db-draft の事後の確認の1文）。Storage の `poirot/models/outer_alert/v1/` に2本ある
+- H2 の手の起動の前: 表4つと RPC があり権限が正しい（db-draft の事後の確認の1文）。Storage の `poirot/models/outer_alert/v1/` に manifest の全部（C1 で8本、#4618）がある
 - H2 の手の起動: master で 08:25 より前に。このとき書いた行も締切の前の固定の値になる（公開の前なら表を消してよい、plan §10）
 - H2 の後: 今日の outer_alert_predictions の count(*) が、races の今日の「起動の時刻＋10分より後の締切」の件数から関門で外した数を引いた物と同じ。新人の艇に帯が無い
 - H3 の後: オーナーが scrape_job_state の `job='outer_alert_dispatch'` を SELECT で読んでから live にする（行が無ければ INSERT）。翌朝 07:40・08:10 の後に `last_report.dispatched=true`・Actions の run が2本・行の数を読む
