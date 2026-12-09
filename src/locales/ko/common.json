@@ -2441,8 +2441,8 @@
       "breakdownItem": "{{key}} {{count}}회",
       "breakdownBoat": "{{boat}}번 보트 {{count}}회",
       "listSep": ", ",
-      "note": "비교 대상: {{layer}}(전국, {{period}})",
-      "noteTruncated": "비교 대상: {{layer}} 중 최근 {{n}}건(전국, {{period}})",
+      "note": "모은 레이스: {{layer}}(전국, {{period}})",
+      "noteTruncated": "모은 레이스: {{layer}} 중 최근 {{n}}건(전국, {{period}})",
       "lines": {
         "both": "흔함은 {{standard}}% 이상, 드묾은 {{rare}}% 미만",
         "standard": "흔함은 {{standard}}% 이상",

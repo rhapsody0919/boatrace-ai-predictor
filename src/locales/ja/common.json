@@ -1839,8 +1839,8 @@
       "breakdownItem": "{{key}} {{count}}回",
       "breakdownBoat": "{{boat}}号艇 {{count}}回",
       "listSep": "、",
-      "note": "比べた相手: {{layer}}（全国、{{period}}）",
-      "noteTruncated": "比べた相手: {{layer}}のうち、新しい{{n}}件（全国、{{period}}）",
+      "note": "集めたレース: {{layer}}（全国、{{period}}）",
+      "noteTruncated": "集めたレース: {{layer}}のうち、新しい{{n}}件（全国、{{period}}）",
       "lines": {
         "both": "定番は{{standard}}%以上、レアは{{rare}}%未満",
         "standard": "定番は{{standard}}%以上",
