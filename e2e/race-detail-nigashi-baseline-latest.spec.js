@@ -1,30 +1,24 @@
-// 逃がし率の全国の基準が、そのレースより後の走を含むとき（過去のレースを開いたとき）だけ、「?」の集計期間の段に「最新の集計で後の走も入る」と出すことを守る
-// 基準の表（venue_course_technique_baseline）は毎朝、今日から見た期間で作り直すので、過去のレースでは後の走が混ざる。
-// 表は替えず注記だけにする（E-23、db-draft §2 の推す案、オーナー 2026-12-09）。注は画面に出さず「?」へ（オーナー 12/9「hover先に移す」）
+// 逃がし率のカードが、本文に値・母数と全国の数字だけを出し、30走未満を薄い色にし、期間と注を見出しの「?」に入れることを守る。
+// 全国の基準（venue_course_technique_baseline）は毎朝、今日から見た期間で作り直すので、過去のレースでは後の走が混ざる。
+// そのときだけ「?」の集計期間の段に断りを足す（E-23、db-draft §2、オーナー 2026-12-09「3件とも推奨どおり」「作り直す」）
 import { test, expect } from "./fixtures.js";
 import { stubRacerScopedRuns, runDates } from "./racer-scoped-stub.js";
 
 const RACE = "/race/2026-09-27-02-11";
-const NOTE = "全国の値は最新の集計で、このレースより後の走も入っています。";
+const LATER = "（全国は最新の集計で、このレースより後の走も入っています）";
 
-async function openHint(page, card) {
-  await card.getByRole("button", { name: "用語の説明" }).click();
-  const note = page.getByRole("note");
-  await expect(note).toContainText("逃がし率とは");
-  return note;
-}
-
-function runs() {
-  const kinds = [
-    ...Array(4).fill({ course: 2, rank1: 2, technique: "逃げ" }),
-    ...Array(4).fill({ course: 2, rank1: 1, technique: "差し" }),
-  ];
+function runs(n) {
+  const kinds = Array.from({ length: n }, (_, i) =>
+    i % 2 === 0
+      ? { course: 2, rank1: 2, technique: "逃げ" }
+      : { course: 2, rank1: 1, technique: "差し" },
+  );
   const dates = runDates(kinds.length);
   return kinds.map((k, i) => ({ ...k, date: dates[i], venue: 5 }));
 }
 
-async function open(page, windowEnd) {
-  await stubRacerScopedRuns(page, runs());
+async function open(page, windowEnd, n = 8) {
+  await stubRacerScopedRuns(page, runs(n));
   await page.route("**/rest/v1/venue_course_technique_baseline?*", (route) =>
     route.fulfill({
       json: [
@@ -48,44 +42,59 @@ async function open(page, windowEnd) {
   await page.goto(RACE);
   await page.locator(".race-tabs-btn", { hasText: /^枠別情報$/ }).click();
   const card = page.getByTestId("nigashi-card");
-  await expect(card).toContainText("全国では、");
+  await expect(card.getByTestId("nigashi-national")).toHaveText("52%");
   return card;
 }
 
-test("基準の期間の終わりがレースの日より後なら、「?」の集計期間の段に最新の集計だと出し、画面には出さない", async ({
+async function openHint(page, card) {
+  await card.getByRole("button", { name: "用語の説明" }).click();
+  const note = page.getByRole("note");
+  await expect(note).toContainText("逃がし率とは");
+  return note;
+}
+
+test("30走未満は値の行を薄い色にし、過去のレースでは「?」の集計期間に2つの期間と後の走の断りを出す", async ({
   page,
 }) => {
   const card = await open(page, "2026-12-08");
-  await expect(card).toContainText(
-    "全国では、2025/12/02〜2026/12/08の2コースの走の52%",
-  );
-  await expect(card).not.toContainText(NOTE);
+  const row = card.getByTestId("nigashi-value").locator("xpath=..");
+  await expect(row).toHaveClass(/is-muted/);
+  await expect(card).not.toContainText(LATER);
   const note = await openHint(page, card);
-  await expect(note.locator(".term-hint__period")).toHaveText(
-    `集計期間: ${NOTE}`,
-  );
+  const period = note.locator(".term-hint__period");
+  await expect(period).toContainText("選手 当社データ ");
+  await expect(period).toContainText(`全国 2025/12/02〜2026/12/08${LATER}`);
   // 「?」は §14 の段の順（意味 → 集計期間 → 読み方 → 確かめた事）
   await expect(note).toContainText(
-    "読み方割合の分母は、進入2コースで走った全ての走です。",
+    "読み方30走未満は数字を薄い色にしています。割合の分母は、進入2コースで走った全ての走です。",
   );
   await expect(note).toContainText(
     "確かめた事この走数では、選手どうしの値の差の大半は偶然のぶれです。",
   );
 });
 
-test("基準の期間の終わりがレースの日と同じでも、同じ日の後のレースが入るので出す", async ({
+test("30走以上は値の行を薄くしない", async ({ page }) => {
+  const card = await open(page, "2026-09-26", 34);
+  await expect(card.getByTestId("nigashi-value")).toHaveText("50%34走中17走");
+  const row = card.getByTestId("nigashi-value").locator("xpath=..");
+  await expect(row).not.toHaveClass(/is-muted/);
+});
+
+test("基準の期間の終わりがレースの日と同じでも、同じ日の後のレースが入るので断る", async ({
   page,
 }) => {
   const card = await open(page, "2026-09-27");
   const note = await openHint(page, card);
-  await expect(note.locator(".term-hint__period")).toHaveText(
-    `集計期間: ${NOTE}`,
-  );
+  await expect(note.locator(".term-hint__period")).toContainText(LATER);
 });
 
-test("基準の期間がレースの前日までなら出さない", async ({ page }) => {
+test("基準の期間がレースの前日まで（今日のレースと同じ）なら断らない", async ({
+  page,
+}) => {
   const card = await open(page, "2026-09-26");
   const note = await openHint(page, card);
-  await expect(note.locator(".term-hint__period")).toHaveCount(0);
+  await expect(note.locator(".term-hint__period")).toContainText(
+    "全国 2025/12/02〜2026/09/26",
+  );
   await expect(note).not.toContainText("このレースより後の走");
 });
