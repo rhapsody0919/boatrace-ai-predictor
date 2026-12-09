@@ -70,7 +70,7 @@ outer_alert_predictions・outer_alert_daily・rookie_daily・rookie_milestones �
 
 集計の経路（RPC）:
 - 朝のジョブの鍵は service_role の PostgREST だけで、GROUP BY を流せない
-- そこで `outer_alert_racer_history(p_racer_ids int[], p_month_from date, p_before date)` を作る（db-draft）。返すのは選手ごとの「最初の走の日」「最初の女子戦の日」、月ごとの集計、新人の走の行
+- そこで `outer_alert_racer_history(p_racer_ids int[], p_before date, p_rookie_min int)` を作る（db-draft。export.js が100人ずつ呼ぶ）。返すのは選手ごとの「最初の走の日」「最初の女子戦の日」、月ごとの集計、新人の走の行
 - 対象は今日の出走の約800人で、全期間を読まずに済む
 - 実行できるのは service_role だけ
 

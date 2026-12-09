@@ -72,62 +72,155 @@ REVOKE ALL ON public.outer_alert_predictions, public.outer_alert_daily, public.r
 GRANT SELECT ON public.outer_alert_predictions, public.outer_alert_daily, public.rookie_daily, public.rookie_milestones TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.outer_alert_predictions, public.outer_alert_daily, public.rookie_daily, public.rookie_milestones TO service_role;
 
--- 朝のジョブの集計（PostgREST では GROUP BY を流せない）。has_result のレースだけ（研究の fetch.js と同じ母集団）
-CREATE OR REPLACE FUNCTION public.outer_alert_racer_history(p_racer_ids integer[], p_month_from date, p_before date)
+
+-- 朝のジョブの集計（PostgREST では GROUP BY を流せない）。has_result のレースの走だけ（研究の features-all・fetch_more.js と同じ母集団）。
+-- 呼び出しは export.js が選手100人ずつに分ける（service_role も PostgREST 経由は 8秒で切られる。docs/knowledge/db-operations.md）。
+-- 日付の絞りは race_id の文字で行う（run_facts の索引は (racer_id, race_id) だけ。race_id は日付で始まるので、race_id の範囲が日付の範囲になる）
+CREATE OR REPLACE FUNCTION public.outer_alert_racer_history(p_racer_ids integer[], p_before date, p_rookie_min integer)
 RETURNS jsonb
 LANGUAGE sql STABLE SECURITY INVOKER
 SET search_path = public
 AS $$
-  WITH runs AS (
-    SELECT r.racer_id, r.race_date, r.race_id, r.boat_number, r.course, r.finish_rank, f.field_gender, f.race_number,
-      r.is_flying, r.is_late_start, r.start_timing, f.venue_code
-    FROM run_facts r JOIN race_facts f USING (race_id)
-    WHERE r.racer_id = ANY (p_racer_ids) AND r.race_date < p_before AND f.has_result
+  WITH bounds AS (
+    SELECT to_char(p_before, 'YYYY-MM-DD') AS hi,
+      to_char(date_trunc('month', p_before) - interval '12 months', 'YYYY-MM-DD') AS lo  -- 月の窓は最長 12 か月（コース別）
+  ),
+  ids AS (SELECT DISTINCT unnest(p_racer_ids) AS racer_id),
+  -- 最初の走・最初の女子戦: 選手ごとに索引を race_id の順に読み、最初の1行で止める（全期間の集計をしない）
+  firsts AS (
+    SELECT i.racer_id, fr.d AS d0, ff.d AS df
+    FROM ids i CROSS JOIN bounds b
+    LEFT JOIN LATERAL (
+      SELECT r.race_date AS d FROM run_facts r JOIN race_facts f USING (race_id)
+      WHERE r.racer_id = i.racer_id AND r.race_id < b.hi AND f.has_result ORDER BY r.race_id LIMIT 1) fr ON true
+    LEFT JOIN LATERAL (
+      SELECT r.race_date AS d FROM run_facts r JOIN race_facts f USING (race_id)
+      WHERE r.racer_id = i.racer_id AND r.race_id < b.hi AND f.has_result AND f.field_gender = 'female' ORDER BY r.race_id LIMIT 1) ff ON true
+  ),
+  runs AS (
+    SELECT r.racer_id, r.race_date, r.boat_number, r.course, r.finish_rank, r.is_flying, r.is_late_start, r.start_timing, f.venue_code
+    FROM run_facts r JOIN race_facts f USING (race_id) CROSS JOIN bounds b
+    WHERE r.racer_id = ANY (p_racer_ids) AND r.race_id >= b.lo AND r.race_id < b.hi AND f.has_result
+  ),
+  -- 新人（登番 > p_rookie_min で、最初の走が730日以内）の全部の走。成長モデルの履歴（研究の rookie_growth.py の history()）
+  rook AS (
+    SELECT r.racer_id, r.race_date, f.race_number, coalesce(r.finish_rank, 7) AS pos
+    FROM firsts x JOIN run_facts r ON r.racer_id = x.racer_id JOIN race_facts f USING (race_id) CROSS JOIN bounds b
+    WHERE x.racer_id > p_rookie_min AND x.d0 >= p_before - 730 AND r.race_id < b.hi AND f.has_result
   )
   SELECT jsonb_build_object(
-    'first', (SELECT jsonb_object_agg(racer_id, jsonb_build_object('run', d0, 'female', df)) FROM (
-      SELECT racer_id, min(race_date) d0, min(race_date) FILTER (WHERE field_gender = 'female') df FROM runs GROUP BY 1) a),
-    'monthly', (SELECT coalesce(jsonb_agg(m), '[]') FROM (
+    'first', (SELECT coalesce(jsonb_object_agg(racer_id, jsonb_build_object('run', d0, 'female', df)), '{}') FROM firsts),
+    -- 研究の fetch.js の monthlySql と同じ集計（研究は has_result で絞らない。下の注）
+    'monthly', (SELECT coalesce(jsonb_agg(mo), '[]') FROM (
       SELECT racer_id AS r, to_char(race_date, 'YYYY-MM') AS m,
         count(*) FILTER (WHERE boat_number >= 4 AND course IS NOT NULL) AS out_n,
         count(*) FILTER (WHERE boat_number >= 4 AND course BETWEEN 1 AND 3) AS out_in,
         count(finish_rank) AS fin_n,
         sum(CASE finish_rank WHEN 1 THEN 10 WHEN 2 THEN 8 WHEN 3 THEN 6 WHEN 4 THEN 4 WHEN 5 THEN 2 WHEN 6 THEN 1 END) AS pts
-      FROM runs WHERE race_date >= p_month_from GROUP BY 1, 2) m),
-    -- M の足した列（plan §2）: 月×コースの走数・1着・3着内、月の F の数と ST（F・L を除く）
-    'course', (SELECT coalesce(jsonb_agg(c), '[]') FROM (
+      FROM runs GROUP BY 1, 2) mo),
+    -- 研究の fetch_more.js の courseSql と同じ集計（月×コース。c が NULL の行も F・ST の和に要る）
+    'course', (SELECT coalesce(jsonb_agg(co), '[]') FROM (
       SELECT racer_id AS r, to_char(race_date, 'YYYY-MM') AS m, course AS c, count(finish_rank) AS n,
         count(*) FILTER (WHERE finish_rank = 1) AS w1, count(*) FILTER (WHERE finish_rank <= 3) AS t3,
         count(*) FILTER (WHERE is_flying) AS fl,
         count(start_timing) FILTER (WHERE NOT coalesce(is_flying, false) AND NOT coalesce(is_late_start, false)) AS st_n,
         sum(start_timing) FILTER (WHERE NOT coalesce(is_flying, false) AND NOT coalesce(is_late_start, false)) AS st_sum
-      FROM runs WHERE race_date >= p_before - 400 GROUP BY 1, 2, 3) c),
-    -- 今節の前日までの着（同じ会場・前6日）。会場は race_id の場の番号
-    'recent', (SELECT coalesce(jsonb_agg(x), '[]') FROM (
+      FROM runs GROUP BY 1, 2, 3) co),
+    -- 今節の前日までの着（研究の rolling('6D', closed='left') と同じく、前6日〜前日）。着なしは pos が NULL（0点で数える）
+    'recent', (SELECT coalesce(jsonb_agg(re), '[]') FROM (
       SELECT racer_id AS r, race_date AS d, venue_code AS v, finish_rank AS pos
-      FROM runs WHERE race_date >= p_before - 6) x)
+      FROM runs WHERE race_date >= p_before - 6) re),
+    'rookie_runs', (SELECT coalesce(jsonb_agg(k ORDER BY k.r, k.d, k.rn), '[]') FROM (
+      SELECT racer_id AS r, race_date AS d, race_number AS rn, pos FROM rook) k)
   );
 $$;
-REVOKE ALL ON FUNCTION public.outer_alert_racer_history(integer[], date, date) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.outer_alert_racer_history(integer[], date, date) TO service_role;
+REVOKE ALL ON FUNCTION public.outer_alert_racer_history(integer[], date, integer) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.outer_alert_racer_history(integer[], date, integer) TO service_role;
 ```
 
-- 新人の走の行（成長モデルの履歴）は、`get_racer_runs` の型で別の RPC にするか、上の RPC に `rookie_runs` を足すかを実装の PR で決める。返すのは登録番号 >5069 の選手だけ
-- monthly は研究の `fetch.js` の monthlySql と同じ集計だが、研究は has_result で絞らず、RPC は絞る（着の無い中止のレースで course の入った走があるときだけ out_n・out_in がずれる。件数は未検証。照合で差が出たらどちらかに揃える）。course は `fetch_more.js` の courseSql と同じ。違えば一致の照合（plan §7）で落ちる
+### RPC の返す物と研究との対応
+
+| キー | 中身 | 研究の出所 | 差 |
+|---|---|---|---|
+| first | 選手 → {run: has_result の走の最初の日, female: 最初の女子戦の日}（p_before より前。無ければ null） | features.py の `first`・`fem_first`（features-all の全期間の min） | 差なし。今日が初出の選手は run が null → predict.py が今日にする |
+| monthly | 選手×月の out_n・out_in・fin_n・pts（今日の月の12か月前の1日から前日まで） | fetch.js の monthlySql | 研究は has_result で絞らない。着の無い中止のレースで course の入った走があるときだけ out_n・out_in がずれる（件数は未検証。§7 の一致の照合で見る） |
+| course | 選手×月×コースの n・w1・t3・fl・st_n・st_sum | fetch_more.js の courseSql | 差なし |
+| recent | 前6日〜前日の走（選手・日・会場・着） | more_model.py の sr_pts・sr_n | 差なし |
+| rookie_runs | 新人の全部の走（日・R・着。着なしは7） | rookie_growth.py の history() の入力 | 差なし。730日を超えた選手は返さない（成長モデルを当てない） |
+
+- 月の窓を12か月に絞る: 使う窓は前付け6か月・調子9か月・コース別12か月・F と ST 6か月（plan §2）で、12か月より前は使わない
+- 数の型: count は bigint、st_sum は numeric で、jsonb の中では数になる。export.js が Number にそろえる
+- 8秒への備え（目安、根拠なし）: 呼び出しは100人ずつ（1日約800人で8回）。重いのは男子選手の female の LATERAL（女子戦が無いので全部の走を読む。1人あたり最大約2,000走）。下の試験5で、選手100人の最悪の組が3秒を超えたら、female の LATERAL を `EXISTS (SELECT 1 FROM racer_sex s WHERE s.racer_id = i.racer_id AND s.sex = 2)` で女子選手だけに絞る（field_gender は racer_sex から決めた列なので、男子選手に女子戦は無い。214・215）。それでも超えるなら人数を50に下げる
+- 時間切れは throw し、朝のジョブを赤にして 08:10 の回で再挑戦する（plan §1）
 - 外部キーは付けない（plan §4）
 - 行の数: outer_alert_predictions は1日約130行（年に約5万行）、outer_alert_daily は1日1行、rookie_daily は1日約30行
 
-## 試験（適用の前、手元の PGlite か SQL Editor の BEGIN … ROLLBACK）
+## 試験（適用の前。SQL Editor で `BEGIN; … ROLLBACK;`。表と関数を作る上の SQL を同じ取引の頭に入れて流す）
 
-1. 6要素でない配列・race_date と合わない race_id は CHECK で落ちる
-2. p_top3_rookie[5] が値を持つ行に alert5_band を入れると落ちる
-3. 同じ race_id を ON CONFLICT DO NOTHING で2回入れても、1行のまま中身が変わらない
-4. anon で4表の SELECT が通り、INSERT は拒否。anon は RPC を EXECUTE できない
-5. 走の多い選手を含む約800人で、RPC の EXPLAIN (ANALYZE, BUFFERS) が PostgREST の8秒の十分下（最悪の組で、目安 3秒以内、根拠なし）。超えるなら呼び出しを選手100人ずつに分けるか、first を別の RPC にし、monthly・course は `p_before - 400` で絞った CTE から読む。朝のジョブは時間切れで throw し、08:10 の回で再挑戦する
+```sql
+-- 上の CREATE の塊のあとに続けて流し、最後に ROLLBACK する
+DO $t$
+DECLARE n int; v jsonb;
+BEGIN
+  -- 1. 6要素でない配列・race_date と合わない race_id は CHECK で落ちる
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, model_version)
+    VALUES ('2026-12-10-01-01', '2026-12-10', '{1,2,3,4,5}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, 't');
+    RAISE EXCEPTION 'T1a: 5要素が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, model_version)
+    VALUES ('2026-12-11-01-01', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, 't');
+    RAISE EXCEPTION 'T1b: 日付の違う race_id が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  -- 2. 5号艇が新人（p_top3_rookie[5] が値を持つ）の行に alert5_band は入らない
+  BEGIN
+    INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, alert5_band, model_version)
+    VALUES ('2026-12-10-01-02', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,.3,null}', false, 1, 't');
+    RAISE EXCEPTION 'T2: 新人の艇のアラートが通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  -- 3. 同じ race_id を ON CONFLICT DO NOTHING で2回入れても1行のまま、中身は最初の値
+  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, alert6_band, model_version)
+  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.1,.1,.1,.1,.1,.1}', '{.5,.5,.5,.5,.5,.5}', '{null,null,null,null,null,null}', false, 2, 'first')
+  ON CONFLICT (race_id) DO NOTHING;
+  INSERT INTO public.outer_alert_predictions (race_id, race_date, racer_ids, p_win, p_top3, p_top3_rookie, is_female_race, alert6_band, model_version)
+  VALUES ('2026-12-10-01-03', '2026-12-10', '{1,2,3,4,5,6}', '{.2,.2,.2,.2,.2,.2}', '{.6,.6,.6,.6,.6,.6}', '{null,null,null,null,null,null}', true, 0, 'second')
+  ON CONFLICT (race_id) DO NOTHING;
+  SELECT count(*) INTO n FROM public.outer_alert_predictions WHERE race_id = '2026-12-10-01-03' AND model_version = 'first' AND alert6_band = 2;
+  IF n <> 1 THEN RAISE EXCEPTION 'T3: 2回目で書き換わった'; END IF;
+  -- 4. rookie_milestones の kind は3つだけ
+  BEGIN
+    INSERT INTO public.rookie_milestones (racer_id, kind, achieved_on, race_id, days_since_debut, run_no)
+    VALUES (5100, 'first_2nd', '2026-12-10', '2026-12-10-01-01', 10, 3);
+    RAISE EXCEPTION 'T4: 知らない kind が通った';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  -- 5. RPC の形: 実在の選手で4つのキーと rookie_runs が配列で返る（中身の正しさは plan §7 の一致の照合で見る）
+  v := public.outer_alert_racer_history(ARRAY(SELECT DISTINCT racer_id FROM public.run_facts WHERE race_id >= '2026-12-01' AND racer_id IS NOT NULL ORDER BY 1 LIMIT 5), DATE '2026-12-09', 5069);
+  IF NOT (v ? 'first' AND jsonb_typeof(v->'monthly') = 'array' AND jsonb_typeof(v->'course') = 'array'
+          AND jsonb_typeof(v->'recent') = 'array' AND jsonb_typeof(v->'rookie_runs') = 'array') THEN
+    RAISE EXCEPTION 'T5: RPC の形が違う %', left(v::text, 200);
+  END IF;
+  RAISE NOTICE '試験 1〜5 通過';
+END $t$;
+```
+
+6. 速さ（同じ取引の中で。最悪の組＝登番の小さい順＝走の多い古い選手100人。`SET LOCAL statement_timeout = '8s'` で PostgREST と同じ上限にする）:
+
+```sql
+SET LOCAL statement_timeout = '8s';
+EXPLAIN (ANALYZE, BUFFERS) SELECT public.outer_alert_racer_history(
+  ARRAY(SELECT DISTINCT racer_id FROM public.race_entries WHERE race_id LIKE '2026-12-08%' AND racer_id IS NOT NULL ORDER BY 1 LIMIT 100),
+  DATE '2026-12-09', 5069);
+```
+
+Execution Time が 3000 ms 以下（目安、根拠なし）なら通す。超えたら上の「8秒への備え」の順に直して流し直す。新人の多い組（`ORDER BY 1 DESC LIMIT 100`）も同じく流す。
+
+7. 権限（ROLLBACK の前に）: 下の「事後の確認」の1文が true・true・false・false・false・false
 
 ## 適用と戻し
 
-- 適用: マイグレーションの PR（人）→ オーナーの db-apply → 事後の確認を1文で（SQL Editor は最後の文しか出さない）:
-  `SELECT bool_and(c.relrowsecurity), bool_and(has_table_privilege('anon', c.oid, 'select')), bool_or(has_table_privilege('anon', c.oid, 'insert')), bool_or(has_table_privilege('anon', c.oid, 'truncate')), has_function_privilege('anon', 'public.outer_alert_racer_history(integer[], date, date)', 'execute'), has_function_privilege('authenticated', 'public.outer_alert_racer_history(integer[], date, date)', 'execute') FROM pg_class c WHERE c.relname IN ('outer_alert_predictions','outer_alert_daily','rookie_daily','rookie_milestones');` → true・true・false・false・false・false
-- 戻し（公開の前）: ジョブを止めてから `BEGIN; SET LOCAL lock_timeout = '10s'; DROP FUNCTION IF EXISTS public.outer_alert_racer_history(integer[], date, date); DROP TABLE IF EXISTS public.rookie_milestones, public.rookie_daily, public.outer_alert_daily, public.outer_alert_predictions; COMMIT;`
+- 適用: マイグレーションの PR（人。番号は PR を作るときに origin/master の最大＋1。上の試験の結果を PR 本文に）→ オーナーの db-apply → 事後の確認を1文で（SQL Editor は最後の文しか出さない）:
+  `SELECT bool_and(c.relrowsecurity), bool_and(has_table_privilege('anon', c.oid, 'select')), bool_or(has_table_privilege('anon', c.oid, 'insert')), bool_or(has_table_privilege('anon', c.oid, 'truncate')), has_function_privilege('anon', 'public.outer_alert_racer_history(integer[], date, integer)', 'execute'), has_function_privilege('authenticated', 'public.outer_alert_racer_history(integer[], date, integer)', 'execute') FROM pg_class c WHERE c.relname IN ('outer_alert_predictions','outer_alert_daily','rookie_daily','rookie_milestones');` → true・true・false・false・false・false
+- 適用の後、朝のジョブ（H2）を動かす前に service_role の PostgREST で RPC を1回（export.js の `--dry-run`）呼び、8秒の中で返ることを確かめる
+- 戻し（公開の前）: ジョブを止めてから `BEGIN; SET LOCAL lock_timeout = '10s'; DROP FUNCTION IF EXISTS public.outer_alert_racer_history(integer[], date, integer); DROP TABLE IF EXISTS public.rookie_milestones, public.rookie_daily, public.outer_alert_daily, public.outer_alert_predictions; COMMIT;`
 - 戻し（公開の後）: 画面を外し、ジョブを止めるだけにする。締切の前に固定した値は作り直せないので、表は消さない。どうしても消すなら、先に CSV に書き出す
