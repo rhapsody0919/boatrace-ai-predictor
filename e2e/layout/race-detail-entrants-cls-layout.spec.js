@@ -22,7 +22,7 @@ test("出走6艇の札が遅れて届いても、ページの layout-shift の�
       json: ids.slice(0, 4).map((racer_id) => ({ racer_id, runs: 200, taken: 150 })),
     });
   });
-  await page.goto(RACE);
+  await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("race-entrants-inya-facts-4")).toBeVisible({ timeout: 25000 });
   // 札が付いた後に描く物（タブの中身の続き）が落ち着くのを待つ
   await page.waitForTimeout(1500);
