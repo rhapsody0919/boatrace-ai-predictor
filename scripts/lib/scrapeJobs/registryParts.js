@@ -113,4 +113,9 @@ export const BACKFILL_JOB_DEFS = Object.freeze({
   // breakerUrls: 起動の最初に beforeinfo のパスのブレーカーも見る（本番が拒否された日の夜は取りに行かない）。403 は共通の politeFetch がパスを開き、
   // ジョブ自身が off にする。死活は日をまたげないので 23:00〜23:59 だけを見る。実装: scripts/lib/beforeinfoBackfill/job.js
   beforeinfo_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/beforeinfo"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/beforeinfo"], activeHoursJst: { start: "23:00", end: "23:59" } },
+  // 段2a 結果のページ（raceresult）の気象の取り直し（2025-12-03〜2026-09-18。docs/design/past-data-backfill/weather-racelist-backfill.md、ADR-0101 の追記 2026-12-09）。
+  // cron（vercel.json に人が足す）は5分ごとの JST 03:00〜04:55、ジョブの中で 03:00〜04:50 だけ動く。racer_profiles の朝は外す。
+  // breakerUrls に raceresult を載せる（ADR-0101 の 12-09 の追記の (i)）: パスのブレーカーの対象はプロセス全体に効くので、本番の結果の取得も 403 で止まる側になる。
+  // 死活は 03:00〜04:45 を見る。実装: scripts/lib/raceresultBackfill/job.js
+  raceresult_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/raceresult"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/raceresult"], activeHoursJst: { start: "03:00", end: "04:45" } },
 });
