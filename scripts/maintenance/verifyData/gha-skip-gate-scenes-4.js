@@ -264,10 +264,10 @@ async function gsg4Scene5({ V, NOW, result, catchup }) {
     logger: null,
   });
   record(
-    "結果取得: 読む行は、対象ジョブ（result・result_catchup）と取得先ホスト（host:boatrace.jp）だけ（1回の読み取り）",
+    "結果取得: 読む行は、対象ジョブ（result・result_catchup）と取得先ホスト（host:boatrace.jp）・結果のパスのブレーカー（ADR-0101 の追記 2026-12-09）だけ（1回の読み取り）",
     client.calls.length === 1 &&
       show(client.calls[0].slice().sort()) ===
-        show(["host:boatrace.jp", "result", "result_catchup"]),
+        show(["host:boatrace.jp", "host:boatrace.jp/owpc/pc/race/raceresult", "result", "result_catchup"]),
     show(client.calls),
   );
   const N23 = jst("2026-09-24 23:55");

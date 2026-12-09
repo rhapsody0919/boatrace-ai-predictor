@@ -49,7 +49,7 @@ export const SCRAPE_JOBS = Object.freeze({
     concurrency: 4,
     slotSecEstimate: 12,
     maxDurationSec: 180,
-    hosts: ["boatrace.jp"],
+    hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/racelist"], // 403 のパスのブレーカー（ADR-0101 の追記 2026-12-09 の (i)）
   },
   // A2 展示。現行の3窓（30/15/10分前）を1本（-33〜-7分）に畳む案（要判断eで承認済み。悪化したらoffsetsを戻す）。
   // 公開時刻の実測（2026-09-20・21の202レース、WS2の created_at と発走時刻の差）: 最初に取得できた時点は、発走の
@@ -184,7 +184,7 @@ export const SCRAPE_JOBS = Object.freeze({
     concurrency: 4,
     slotSecEstimate: 12,
     maxDurationSec: 300,
-    hosts: ["boatrace.jp"],
+    hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/raceresult"], // 403 のパスのブレーカー（ADR-0101 の追記 2026-12-09 の (i)）
   },
   // B1 公式コンピュータ予想。朝（-720分）から発走30分前まで。1レース約10.6秒（GitHub Actionsの実測）のため、
   // 6件×3並列で約22秒。窓の始まりの取得の山をならす。公式予想は静的（2026-09-21の実測: 8.5時間後の再取得が朝の値と一致）で、朝1回の取得で足りる。
@@ -241,7 +241,7 @@ export const SCRAPE_JOBS = Object.freeze({
     targetTimeJst: "05:00",
     leaseSec: 800,
     maxDurationSec: 800,
-    hosts: ["boatrace.jp"],
+    hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/racelist"], // 403 のパスのブレーカー（ADR-0101 の追記 2026-12-09 の (i)）
   },
 
   // 日次ジョブ。targetTimeJst は「その日の対象日を決める指定時刻」（JST、HH:MM）。実行が遅れても、
@@ -397,7 +397,7 @@ export const SCRAPE_JOBS = Object.freeze({
     targetTimeJst: "23:50",
     leaseSec: 600,
     maxDurationSec: 300,
-    hosts: ["boatrace.jp"],
+    hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/raceresult"], // 403 のパスのブレーカー（ADR-0101 の追記 2026-12-09 の (i)）
   },
 
   // N25 BOATCASTのオリジナル展示（一周/半周ラップ・まわり足・直線。docs/design/boatcast-original-exhibition/）。
