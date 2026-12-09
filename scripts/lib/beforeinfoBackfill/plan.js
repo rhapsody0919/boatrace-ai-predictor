@@ -11,23 +11,24 @@ export const BEFOREINFO_BLOCK_PATH = "/owpc/pc/race/beforeinfo";
 
 /** 値は全て目安（根拠なし）。段1（ORITEN_BACKFILL_POLICY）と同じ名で持ち、段1の関数がそのまま読める */
 export const BEFOREINFO_BACKFILL_POLICY = Object.freeze({
-  // JST 23:00〜04:45（審査 system-architect 2026-12-08: 22:00 の point_rank・22:30 の race_notices と、05:00 の races_init・05:20 の
-  // motor_pretest を避ける。間隔の制御はプロセスごとなので時間で分ける）。racer_profiles の朝（毎月2日、5・11月は9日・16日も、
-  // 03:00〜05:50）は 03:00 で切る（profileMorningEndMin）
-  windowStartMin: 23 * 60,
-  windowEndMin: 4 * 60 + 45,
+  // JST 22:00〜04:50（案B、オーナー 2026-12-08「案Bでよい」）。05:00 の races_init・05:30 の motor_pretest の前に終える。22:00 の point_rank・
+  // 22:30 の race_notices は重なるが、本番の1分の最大（22時台22・23時台25、2026-12 の fetch_counts_minute）と過去分の30を足して目安60の内。
+  // racer_profiles の朝（毎月2日、5・11月は9日・16日も、03:00〜05:50）は 03:00 で切る（profileMorningEndMin）
+  windowStartMin: 22 * 60,
+  windowEndMin: 4 * 60 + 50,
   profileMorningEndMin: 3 * 60,
-  // 最初は 500（2026-10-26 の 403 は 1日1,874回の後）。null は窓で取れるだけ（60件×69起動≒4,100、応答1秒の前提）
-  nightlyCaps: [500, 1000, 2000, 3000, null],
-  // 段ごとのリクエストの間隔（ms）。段0・1は6秒（約10件/分）、段2から3秒（約20件/分）。速さも段で上げる（審査の P2-1）
-  intervalsMs: [6000, 6000, 3000, 3000, 3000],
+  // 1夜の上限の段。null は窓で取れるだけ（120件×82起動≒9,800）。最初の 1,000 は 2026-10-26 の 403（1日1,874回の後）より下
+  nightlyCaps: [1000, 3000, 6000, null],
+  // 段ごとのリクエストの間隔（ms）。案B は全段2秒（約30件/分）
+  intervalsMs: [2000, 2000, 2000, 2000],
   cleanNightsToStepUp: 2,
-  perRunLimit: 60,
+  perRunLimit: 120,
   runDeadlineSec: 240,
   maxAttempts: 3,
   emptyDayMinTargets: 24,
   emptyDaysToStop: 2,
   errorStreakToStop: 3,
+  // 取る順は新しい日から（lastDate → firstDate）。研究の評価の 2024〜2025 と学びの 2022〜2023 が先にそろう（案B）
   firstDate: KB_FIRST_DATE,
   lastDate: KB_LAST_DATE,
   // V0 で落ちた列（本体の列名でなく kb_archive_extra の列名）。書かずに明示の NULL で書く（行ごとにキーの集合を変えない）
