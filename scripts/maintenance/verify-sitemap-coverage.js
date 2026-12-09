@@ -138,7 +138,6 @@ async function verifyRaceDetails(gen) {
 // 本物の getMeetPages を固定データ（偽の DB）で実行する。
 async function verifyMeetPages(gen) {
   const model = await import("../../src/utils/meetPageModel.js");
-  const languages = await import("../../src/config/languages.js");
   const series = meetSeries;
   const run = makeMeetRun(gen);
   for (const [meet, dates, included] of [
@@ -155,13 +154,10 @@ async function verifyMeetPages(gen) {
   ]) {
     const pages = await run(meet, dates);
     const base = `/venue/${meet.venue_code}/meet/${meet.start_date}`;
+    // 言語版の節は検索に出さないので ja だけ（オーナー 2026-12-09・ADR 0107）
     assert.deepEqual(
       Array.from(pages, (p) => p.loc),
-      included
-        ? languages.SUPPORTED_LANGUAGES.map(({ code }) =>
-            languages.localizePath(base, code),
-          )
-        : [],
+      included ? [base] : [],
       `節 ${meet.start_date} / 出走日 ${dates} の掲載条件`,
     );
     if (included) assert.equal(pages[0].lastmod, "2026-10-31");
@@ -189,7 +185,7 @@ async function verifyMeetPages(gen) {
   const finishedPages = await run(finishedMeet, ["2026-10-25", "2026-10-26"], {
     conditions: [final],
   });
-  assert.equal(finishedPages.length, languages.SUPPORTED_LANGUAGES.length);
+  assert.equal(finishedPages.length, 1);
   assert.equal(finishedPages[0].lastmod, "2026-10-26");
   // 初日不一致（種別が2日目）もページ同様に notFound。
   assert.equal(
