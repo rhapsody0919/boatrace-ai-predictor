@@ -178,7 +178,16 @@ BEGIN
         SELECT racer_id AS r, race_date AS d, venue_code AS v, order_pos AS pos
         FROM runs WHERE has_result AND race_date >= p_before - 6) re),
       'rookie_runs', (SELECT coalesce(jsonb_agg(k ORDER BY k.r, k.d, k.rn), '[]') FROM (
-        SELECT racer_id AS r, race_date AS d, race_number AS rn, pos FROM rook) k)
+        SELECT racer_id AS r, race_date AS d, race_number AS rn, pos FROM rook) k),
+      -- 平均 ST の材料だけ 2019-04 から（研究は窓の和を 2019-04 からの累積和の差で取り、浮動小数の最後の桁まで合わせるには全部の月が要る。
+      -- alert-model の照合 2026-12-09）。行は courseSql と同じ (r, m, c) の全部で、st_n = 0 の行も落とさない（pandas の和の Kahan の補正で値が変わる）
+      'st_all', (SELECT coalesce(jsonb_agg(sa ORDER BY sa.r, sa.m, sa.c), '[]') FROM (
+        SELECT r.racer_id AS r, to_char(r.race_date, 'YYYY-MM') AS m, r.course AS c,
+          count(r.start_timing) FILTER (WHERE NOT coalesce(r.is_flying, false) AND NOT coalesce(r.is_late_start, false)) AS st_n,
+          sum(r.start_timing) FILTER (WHERE NOT coalesce(r.is_flying, false) AND NOT coalesce(r.is_late_start, false)) AS st_sum
+        FROM public.run_facts r JOIN public.race_facts f ON f.race_id = r.race_id
+        WHERE r.racer_id = ANY (p_racer_ids) AND r.race_id < v_hi AND f.has_result
+        GROUP BY 1, 2, 3) sa)
     )
   );
 END
@@ -196,11 +205,12 @@ GRANT EXECUTE ON FUNCTION public.outer_alert_racer_history(integer[], date, inte
 | course | 選手×月×コースの n・w1・t3・fl・st_n・st_sum（has_result だけ） | fetch_more.js の courseSql | 差なし |
 | recent | 前6日〜前日の走（選手・日・会場・finish_order の中の位置） | more_model.py の sr_pts・sr_n（features の pos） | 差なし |
 | rookie_runs | 新人の全部の走（日・R・finish_order の中の位置、無ければ7） | rookie_growth.py の history() の入力 | 差なし。730日を超えた選手は返さない（成長モデルを当てない） |
+| st_all | 選手×月×コースの st_n・st_sum（2019-04 から前日まで、has_result だけ、st_n = 0 の行も返す） | fetch_more.js の courseSql の st_n・st_sum（more_model.py の st6 の累積和） | 差なし。浮動小数の最後の桁まで合わせるため全部の月を返す |
 
 - 着の出どころ: 研究の pos は finish_order の中の位置（features.py の `fo.index(b)+1`）。kb の期の同着は艇番の順に詰めてある（raceFactsKb.js）ので、run_facts.finish_rank（同着は同じ着）とは違う。研究と同じ値にするため recent・rookie_runs は finish_order から作る。course は研究の courseSql どおり finish_rank
 - 月の窓を12か月に絞る: 使う窓は前付け6か月・調子9か月・コース別12か月・F と ST 6か月（plan §2）で、12か月より前は使わない
 - 数の型: count は bigint、st_sum は numeric で、jsonb の中では数になる。export.js が Number にそろえる
-- 8秒への備え（目安、根拠なし）: 100人ずつ（1日約800人で8回）。重いのは最初の走の LATERAL（has_result の走で1〜2行で止まる）と女子戦の semi-join。下の試験で男子の多い組が 3000 ms を超えたら、部分索引 `CREATE INDEX IF NOT EXISTS race_facts_female_idx ON public.race_facts (race_id) WHERE field_gender = 'female' AND has_result;`（約3.5万行の推定）を足す。既存の表への DDL なので、facts の書き手（30分ごと）の合間に当てる。それでも超えるなら呼び出しを50人に下げる
+- 8秒への備え（目安、根拠なし）: 100人ずつ（1日約800人で8回）。重いのは st_all（選手の全部の走を読む。100人で最大約6万行の返り、推定）・最初の走の LATERAL（has_result の走で1〜2行で止まる）・女子戦の semi-join。下の試験で男子の多い組が 3000 ms を超えたら、部分索引 `CREATE INDEX IF NOT EXISTS race_facts_female_idx ON public.race_facts (race_id) WHERE field_gender = 'female' AND has_result;`（約3.5万行の推定）を足す。既存の表への DDL なので、facts の書き手（30分ごと）の合間に当てる。それでも超えるなら呼び出しを50人に下げる
 - racer_sex で女子選手に絞る形は使わない（field_gender は欠場の艇を除いて決まり、研究の fem_first とずれる）
 - 時間切れは throw し、朝のジョブを赤にして 08:10 の回で再挑戦する（plan §1）
 - 外部キーは付けない（plan §4）
@@ -282,7 +292,7 @@ BEGIN
   ms_new := round(extract(epoch FROM clock_timestamp() - t0) * 1000);
   -- T7. 形と、走の多い選手1人の直の数との一致（race_id の範囲の誤りを捕まえる）
   IF NOT (v ? 'first' AND jsonb_typeof(v->'monthly') = 'array' AND jsonb_typeof(v->'course') = 'array'
-          AND jsonb_typeof(v->'recent') = 'array' AND jsonb_typeof(v->'rookie_runs') = 'array') THEN
+          AND jsonb_typeof(v->'recent') = 'array' AND jsonb_typeof(v->'rookie_runs') = 'array' AND jsonb_typeof(v->'st_all') = 'array') THEN
     RAISE EXCEPTION 'T7a: RPC の形が違う %', left(v::text, 200);
   END IF;
   one := (SELECT min(racer_id) FROM public.race_entries WHERE race_id LIKE '2026-12-08%');
@@ -291,6 +301,12 @@ BEGIN
       SELECT count(r.finish_rank) FROM public.run_facts r JOIN public.race_facts f ON f.race_id = r.race_id
       WHERE r.racer_id = one AND f.has_result AND r.race_date >= (date_trunc('month', DATE '2026-12-09') - interval '12 months')::date AND r.race_date < DATE '2026-12-09') THEN
     RAISE EXCEPTION 'T7b: course の n の和が直の数と違う（選手 %）', one;
+  END IF;
+  IF (SELECT coalesce(sum((x->>'st_n')::int), 0) FROM jsonb_array_elements(v->'st_all') x) <> (
+      SELECT count(r.start_timing) FILTER (WHERE NOT coalesce(r.is_flying, false) AND NOT coalesce(r.is_late_start, false))
+      FROM public.run_facts r JOIN public.race_facts f ON f.race_id = r.race_id
+      WHERE r.racer_id = one AND f.has_result AND r.race_date < DATE '2026-12-09') THEN
+    RAISE EXCEPTION 'T7d: st_all の st_n の和が全期間の直の数と違う（選手 %）', one;
   END IF;
   IF (v->'first'->one::text->>'run')::date IS DISTINCT FROM (
       SELECT min(r.race_date) FROM public.run_facts r JOIN public.race_facts f ON f.race_id = r.race_id
@@ -351,5 +367,7 @@ FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace
 | P2 見込みの元の値が後で上書きされうる | outer_alert_predictions.inputs |
 | P2 新人の月の集計の母数 | COMMENT に定義、同じ関数で作る |
 | P3 配列の次元・GRANT を1表ずつ・jsonb_agg の順・途中の月・generated_at・今日デビュー・キーの明示 | 反映 |
+
+追記 2026-12-09（alert-model の照合）: RPC に st_all（平均 ST の材料を 2019-04 から）。
 
 追記 2026-12-09（画面のセッションの依頼）: outer_alert_predictions.p_top2（6艇の2着内）、outer_alert_daily.calib（/holmes の較正の集計。画面は race_facts を読めないので朝のジョブが作る）。新人の月の平均は毎朝 rookie_day を書き、直近24か月を足し上げる（朝の読みが1日分で済み、RPC を足さない）
