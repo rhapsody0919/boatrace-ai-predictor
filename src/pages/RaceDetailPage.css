@@ -6,7 +6,8 @@
 .race-detail-page-v2 {
   max-width: calc(1200px + 3rem);
   margin: 0 auto;
-  padding: 1rem 1.5rem 5rem;
+  /* 下のアンカー広告が出ている間は、帯が持ち上がる分だけ下の余白を足す（一番下の中身を隠さない） */
+  padding: 1rem 1.5rem calc(5rem + var(--ad-anchor-bottom, 0px));
 }
 
 /* PC・タブレット幅では、データ出走表・直前情報の表の高さの上限（画面の70%）を外す。
