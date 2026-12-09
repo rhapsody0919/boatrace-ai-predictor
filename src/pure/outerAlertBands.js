@@ -1,21 +1,22 @@
 /**
- * 5号艇・6号艇アラートの帯の実績（研究の確認の期 2024-01-01〜2025-12-02 に、その帯で実際に3着内に入った件数）。
+ * 5号艇・6号艇アラートの帯の実績（研究の確認の期 2024-01-01〜2025-12-02 に、その帯で実際に3着内に入った件数。新人の艇を除く）。
+ * v2 は線と帯を C1 の3着内で引いた物（#4618、設計 #4622）。v1（HS の3着内、新人を含めて数えた）とは数え方も違う。
  * 正本は scripts/ml/outer_alert/manifest.json（docs/design/outer-boats-alert/plan.md §3）。朝の生成が書く alert5_band・alert6_band
  * （0〜2、見込みの低い帯から順）をこの表で引く。モデルの版を替えたら manifest と一緒に測り直す。
  */
-export const OUTER_ALERT_MODEL_VERSION = "v1";
+export const OUTER_ALERT_MODEL_VERSION = "v2";
 
 /** 帯ごとの {n: アラートの件数, hit: そのうち3着内} */
 export const OUTER_ALERT_BAND_PAST = Object.freeze({
   5: Object.freeze([
-    Object.freeze({ n: 1982, hit: 1336 }),
-    Object.freeze({ n: 1825, hit: 1314 }),
-    Object.freeze({ n: 1786, hit: 1378 }),
+    Object.freeze({ n: 1842, hit: 1266 }),
+    Object.freeze({ n: 1844, hit: 1317 }),
+    Object.freeze({ n: 1801, hit: 1402 }),
   ]),
   6: Object.freeze([
-    Object.freeze({ n: 1966, hit: 1189 }),
-    Object.freeze({ n: 1870, hit: 1266 }),
-    Object.freeze({ n: 1906, hit: 1415 }),
+    Object.freeze({ n: 1755, hit: 1066 }),
+    Object.freeze({ n: 1961, hit: 1339 }),
+    Object.freeze({ n: 1883, hit: 1414 }),
   ]),
 });
 
