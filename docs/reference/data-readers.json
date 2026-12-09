@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3463,
+    "sourceFiles": 3466,
     "filesWithAccess": 352,
-    "tableReaders": 1038,
+    "tableReaders": 1039,
     "tableWriters": 210,
     "rpcCallers": 63,
     "nameMentions": 318,
@@ -6671,7 +6671,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries9.js:29",
+          "ref": "src/services/racerQueries9.js:30",
           "op": "select",
           "via": "client",
           "columns": [
@@ -6784,7 +6784,7 @@
             "src/services/meetQueries3.js:43",
             "src/services/motorQueries.js:205",
             "src/services/motorQueries3.js:282",
-            "src/services/racerQueries9.js:29"
+            "src/services/racerQueries9.js:30"
           ],
           "writers": [],
           "sql": [
@@ -6872,7 +6872,7 @@
             "scripts/lib/snsTodayDigestV3.js:85",
             "src/services/meetQueries2.js:106",
             "src/services/meetQueries3.js:43",
-            "src/services/racerQueries9.js:29"
+            "src/services/racerQueries9.js:30"
           ],
           "writers": [],
           "sql": [
@@ -6943,7 +6943,7 @@
             "src/services/meetQueries2.js:106",
             "src/services/meetQueries3.js:43",
             "src/services/motorQueries3.js:282",
-            "src/services/racerQueries9.js:29"
+            "src/services/racerQueries9.js:30"
           ],
           "writers": [],
           "sql": [
@@ -8458,7 +8458,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries9.js:22",
+          "ref": "src/services/racerQueries9.js:23",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8766,7 +8766,7 @@
             "src/services/racerQueries7.js:41",
             "src/services/racerQueries8.js:17",
             "src/services/racerQueries8.js:51",
-            "src/services/racerQueries9.js:22",
+            "src/services/racerQueries9.js:23",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -8869,7 +8869,7 @@
             "src/services/racerQueries7.js:41",
             "src/services/racerQueries8.js:17",
             "src/services/racerQueries8.js:51",
-            "src/services/racerQueries9.js:22",
+            "src/services/racerQueries9.js:23",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -9270,7 +9270,7 @@
             "src/services/racerQueries7.js:22",
             "src/services/racerQueries8.js:17",
             "src/services/racerQueries8.js:51",
-            "src/services/racerQueries9.js:22"
+            "src/services/racerQueries9.js:23"
           ],
           "writers": [
             "scripts/maintenance/backfill-race-entries-racer-id-remaining.js:127",
@@ -11930,7 +11930,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries9.js:44",
+          "ref": "src/services/racerQueries9.js:45",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13097,7 +13097,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries9.js:36",
+          "ref": "src/services/racerQueries9.js:37",
           "op": "select",
           "via": "client",
           "columns": [
@@ -13158,7 +13158,7 @@
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
             "src/services/raceQueries2.js:259",
-            "src/services/racerQueries9.js:36",
+            "src/services/racerQueries9.js:37",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13180,7 +13180,7 @@
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
             "src/services/raceQueries2.js:259",
-            "src/services/racerQueries9.js:36",
+            "src/services/racerQueries9.js:37",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13201,7 +13201,7 @@
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
             "src/services/raceQueries2.js:259",
-            "src/services/racerQueries9.js:36",
+            "src/services/racerQueries9.js:37",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13229,7 +13229,7 @@
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries8.js:69",
-            "src/services/racerQueries9.js:36",
+            "src/services/racerQueries9.js:37",
             "src/services/scheduleQueries.js:99"
           ],
           "writers": [],
@@ -13253,7 +13253,7 @@
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries8.js:69",
-            "src/services/racerQueries9.js:36",
+            "src/services/racerQueries9.js:37",
             "src/services/scheduleQueries.js:99"
           ],
           "writers": [],
@@ -17652,7 +17652,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries9.js:45",
+          "ref": "src/services/racerQueries9.js:46",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -31246,7 +31246,8 @@
       "kind": "table",
       "name": "run_facts",
       "refs": [
-        "scripts/lib/raceFactsWrite.js:29"
+        "scripts/lib/raceFactsWrite.js:29",
+        "src/services/racerQueries9.js:74"
       ]
     },
     {
