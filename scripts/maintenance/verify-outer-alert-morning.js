@@ -53,16 +53,17 @@ assert.throws(() => mergeHistory([{ first: {}, monthly: [] }]), /course の配�
 
 // generate: 行の形
 const race = (id, extra = {}) => ({
-  race_id: id, racer_ids: [1, 2, 3, 4, 5, 6], p_win: [0.5, 0.2, 0.1, 0.1, 0.05, 0.05], p_top3: [0.8, 0.6, 0.5, 0.4, 0.4, 0.3],
+  race_id: id, racer_ids: [1, 2, 3, 4, 5, 6], p_win: [0.5, 0.2, 0.1, 0.1, 0.05, 0.05], p_top2: [0.7, 0.4, 0.3, 0.3, 0.2, 0.1], p_top3: [0.8, 0.6, 0.5, 0.4, 0.4, 0.3],
   p_top3_rookie: [null, null, null, null, null, null], is_female_race: false, alert5_band: 1, alert6_band: null, ...extra,
 });
 const ctx = { raceDate: "2026-12-10", modelVersion: "outer_alert_v1", inputs: {} };
 const row = toRow(race("2026-12-10-01-01", { alert5_band: undefined }), ctx);
 assert.equal(row.model_version, "outer_alert_v1");
 assert.equal(row.alert5_band, null, "帯の無い艇も null のキーを書く");
-assert.deepEqual(Object.keys(row).sort(), ["alert5_band", "alert6_band", "inputs", "is_female_race", "model_version", "p_top3", "p_top3_rookie", "p_win", "race_date", "race_id", "racer_ids"]);
+assert.deepEqual(Object.keys(row).sort(), ["alert5_band", "alert6_band", "inputs", "is_female_race", "model_version", "p_top2", "p_top3", "p_top3_rookie", "p_win", "race_date", "race_id", "racer_ids"]);
 assert.throws(() => toRow(race("2026-12-11-01-01"), ctx), /日付/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { p_top3: [1, 2, 3, 4, 5] }), ctx), /p_top3 が6要素/);
+assert.throws(() => toRow(race("2026-12-10-01-01", { p_top2: undefined }), ctx), /p_top2 が6要素/, "p_top2 は必須");
 assert.throws(() => toRow(race("2026-12-10-01-01", { alert6_band: 3 }), ctx), /帯/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { p_top3_rookie: [null, null, null, null, 0.3, null] }), ctx), /新人の5号艇/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { alert5_band: null, alert6_band: 0, p_top3_rookie: [null, null, null, null, null, 0.2] }), ctx), /新人の6号艇/);

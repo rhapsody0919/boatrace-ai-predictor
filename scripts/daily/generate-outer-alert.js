@@ -35,7 +35,7 @@ export function inputsOf(raceInput, raceId) {
 /** 行の形の誤り（DB の CHECK と同じ条件）。無ければ null（純関数） */
 function shapeError(r, raceDate) {
   if (!r.race_id?.startsWith(`${raceDate}-`)) return `日付が ${raceDate} でない`;
-  const notSix = ["racer_ids", "p_win", "p_top3", "p_top3_rookie"].find((k) => !six(r[k]));
+  const notSix = ["racer_ids", "p_win", "p_top2", "p_top3", "p_top3_rookie"].find((k) => !six(r[k]));
   if (notSix) return `${notSix} が6要素でない`;
   if (!BAND(r.alert5_band ?? null) || !BAND(r.alert6_band ?? null)) return "帯が 0〜2 か null でない";
   const rookieBand = [5, 6].find((b) => r[`alert${b}_band`] != null && r.p_top3_rookie[b - 1] != null);
@@ -48,7 +48,7 @@ export function toRow(r, { raceDate, modelVersion, inputs }) {
   const error = shapeError(r, raceDate);
   if (error) throw new Error(`${r.race_id}: ${error}`);
   return {
-    race_id: r.race_id, race_date: raceDate, racer_ids: r.racer_ids, p_win: r.p_win, p_top3: r.p_top3, p_top3_rookie: r.p_top3_rookie,
+    race_id: r.race_id, race_date: raceDate, racer_ids: r.racer_ids, p_win: r.p_win, p_top2: r.p_top2, p_top3: r.p_top3, p_top3_rookie: r.p_top3_rookie,
     // キーは全部明示する（バルク insert でキーの集合がずれると NULL で埋まる）
     is_female_race: r.is_female_race, alert5_band: r.alert5_band ?? null, alert6_band: r.alert6_band ?? null, inputs, model_version: modelVersion,
   };
