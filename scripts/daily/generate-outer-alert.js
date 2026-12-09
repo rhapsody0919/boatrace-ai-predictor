@@ -40,6 +40,8 @@ function shapeError(r, raceDate) {
   if (!BAND(r.alert5_band ?? null) || !BAND(r.alert6_band ?? null)) return "帯が 0〜2 か null でない";
   const rookieBand = [5, 6].find((b) => r[`alert${b}_band`] != null && r.p_top3_rookie[b - 1] != null);
   if (rookieBand) return `新人の${rookieBand}号艇に帯がある`;
+  const tt = r.top_trifecta ?? null;
+  if (tt !== null && !(Array.isArray(tt) && tt.length >= 1 && tt.length <= 5)) return "top_trifecta が null か1〜5件の配列でない";
   return typeof r.is_female_race === "boolean" ? null : "is_female_race が真偽でない";
 }
 
@@ -50,7 +52,8 @@ export function toRow(r, { raceDate, modelVersion, inputs }) {
   return {
     race_id: r.race_id, race_date: raceDate, racer_ids: r.racer_ids, p_win: r.p_win, p_top2: r.p_top2, p_top3: r.p_top3, p_top3_rookie: r.p_top3_rookie,
     // キーは全部明示する（バルク insert でキーの集合がずれると NULL で埋まる）
-    is_female_race: r.is_female_race, alert5_band: r.alert5_band ?? null, alert6_band: r.alert6_band ?? null, inputs, model_version: modelVersion,
+    is_female_race: r.is_female_race, alert5_band: r.alert5_band ?? null, alert6_band: r.alert6_band ?? null, inputs,
+    top_trifecta: r.top_trifecta ?? null, model_version: modelVersion,
   };
 }
 

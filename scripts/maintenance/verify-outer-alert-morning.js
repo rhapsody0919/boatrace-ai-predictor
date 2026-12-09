@@ -63,7 +63,10 @@ const ctx = { raceDate: "2026-12-10", modelVersion: "outer_alert_v1", inputs: {}
 const row = toRow(race("2026-12-10-01-01", { alert5_band: undefined }), ctx);
 assert.equal(row.model_version, "outer_alert_v1");
 assert.equal(row.alert5_band, null, "帯の無い艇も null のキーを書く");
-assert.deepEqual(Object.keys(row).sort(), ["alert5_band", "alert6_band", "inputs", "is_female_race", "model_version", "p_top2", "p_top3", "p_top3_rookie", "p_win", "race_date", "race_id", "racer_ids"]);
+assert.deepEqual(Object.keys(row).sort(), ["alert5_band", "alert6_band", "inputs", "is_female_race", "model_version", "p_top2", "p_top3", "p_top3_rookie", "p_win", "race_date", "race_id", "racer_ids", "top_trifecta"]);
+assert.equal(row.top_trifecta, null, "出やすい並びは作り方が決まるまで null");
+assert.deepEqual(toRow(race("2026-12-10-01-01", { top_trifecta: [{ c: [1, 5, 3], p: 0.079 }] }), ctx).top_trifecta, [{ c: [1, 5, 3], p: 0.079 }]);
+assert.throws(() => toRow(race("2026-12-10-01-01", { top_trifecta: [] }), ctx), /top_trifecta/);
 assert.throws(() => toRow(race("2026-12-11-01-01"), ctx), /日付/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { p_top3: [1, 2, 3, 4, 5] }), ctx), /p_top3 が6要素/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { p_top2: undefined }), ctx), /p_top2 が6要素/, "p_top2 は必須");
