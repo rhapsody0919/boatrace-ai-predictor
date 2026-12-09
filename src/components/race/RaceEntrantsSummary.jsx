@@ -74,7 +74,10 @@ function RookieTag({ number, badge, rail, t }) {
  *   数字を隠すので、body の印（pc-rail-page）で消し、面の一番下に入口を置く（見本の審査 P1）
  * 省くと今のまま（スマホ・タブレット）
  */
-export default function RaceEntrantsSummary({ players, raceId = null, variant = null, badges }) {
+// 札を渡されないとき（札の取得をしない呼び手）は札なし
+const NO_BADGES = { inyaIds: new Map(), rookies: new Map() };
+
+export default function RaceEntrantsSummary({ players, raceId = null, variant = null, badges = NO_BADGES }) {
   const { t } = useTranslation();
   useRootClass("body", "pc-rail-page", variant === "rail");
   const rows = entrantRowsOf(players);
