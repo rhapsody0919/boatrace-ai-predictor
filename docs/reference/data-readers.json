@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3494,
-    "filesWithAccess": 357,
+    "sourceFiles": 3497,
+    "filesWithAccess": 358,
     "tableReaders": 1055,
-    "tableWriters": 213,
+    "tableWriters": 214,
     "rpcCallers": 65,
     "nameMentions": 331,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 29,
+    "notInSnapshot": 30,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 77
@@ -31411,6 +31411,13 @@
       "name": "racer_term_stats",
       "refs": [
         "src/services/racerQueries7.js:86"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "rookie_milestones",
+      "refs": [
+        "scripts/maintenance/backfill-rookie-milestones.js:31"
       ]
     },
     {
