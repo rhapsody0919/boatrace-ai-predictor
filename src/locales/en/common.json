@@ -1089,7 +1089,10 @@
       "rate": "{{pct}}%",
       "runs": "{{count}} of {{n}} runs",
       "hintPeriod": "Racer: our data {{from}}–{{to}} / Nationwide: {{bfrom}}–{{bto}}",
-      "hintPeriodLater": " (the nationwide figure is the latest tally and includes runs after this race)"
+      "hintPeriodLater": " (the nationwide figure is the latest tally and includes runs after this race)",
+      "heading": "Races lost to a Course 1 Nige (Escape) (Boat 2 racer, Course 2)",
+      "rowSelf": "This racer",
+      "runsNational": "{{runs}} runs"
     },
     "sixBoat": {
       "title": "Course records of the 6 racers themselves",
@@ -4732,7 +4735,7 @@
     },
     "nigashi": {
       "title": "What is this rate?",
-      "text": "Of the runs from starting course 2, the share where the Course 1 boat won by Nige (Escape)"
+      "text": "Of the runs from starting course 2, the share where the Course 1 boat won by Nige (Escape). The higher it is, the more often the Course 1 boat escaped in this racer's past Course 2 runs (not an indication of today's result)."
     }
   },
   "weatherInEscape": {

@@ -42,7 +42,7 @@ async function open(page, windowEnd, n = 8) {
   await page.goto(RACE);
   await page.locator(".race-tabs-btn", { hasText: /^枠別情報$/ }).click();
   const card = page.getByTestId("nigashi-card");
-  await expect(card.getByTestId("nigashi-national")).toHaveText("52%");
+  await expect(card.getByTestId("nigashi-national")).toHaveText("2,000走52%");
   return card;
 }
 
@@ -75,7 +75,7 @@ test("30走未満は値の行を薄い色にし、過去のレースでは「?�
 
 test("30走以上は値の行を薄くしない", async ({ page }) => {
   const card = await open(page, "2026-09-26", 34);
-  await expect(card.getByTestId("nigashi-value")).toHaveText("50%34走中17走");
+  await expect(card.getByTestId("nigashi-value")).toHaveText("34走中17走50%");
   const row = card.getByTestId("nigashi-value").locator("xpath=..");
   await expect(row).not.toHaveClass(/is-muted/);
 });

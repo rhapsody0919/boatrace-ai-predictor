@@ -5,7 +5,8 @@
  * 全国の基準は venue_course_technique_baseline から1行で添える。選手の特徴としては読ませない（注記）。
  * 画面は値・母数と比べる相手（全国）の数字の2行だけ。定義・2つの期間・全国の集計の時点・読み方・偶然のぶれは見出しの「?」へ
  * （indicator-parts/plan.md §14、オーナー 2026-12-09「作り直す」）。30走未満の薄い色と期間の置き場は隣の
- * まくられ・差されのカード（Course1LossCard の is-muted・TermHintButton の period）にそろえる。
+ * まくられ・差されのカード（Course1LossCard の is-muted・TermHintButton の period）にそろえる。行の名前は範囲の軸（本人／全国）で対にし、
+ * 2コースは見出しへ。走数は % の左に置き、本人と全国の % の右端をそろえる（visual-designer 12/9、取りまとめの判断）。
  * 事実の記録なので「結果を保証しない」の断りは付けない（オーナー 2026-11-25）。
  */
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,8 @@ import "./Course1LossCard.css";
 
 const COURSE = 2;
 const slash = (date) => (date ? date.replaceAll("-", "/") : date);
+// 走数は % の左。隣のカードの dd small（% の右に付く）の余白を左右で入れ替える
+const RUNS_STYLE = { marginLeft: 0, marginRight: "var(--spacing-1, 0.25rem)" };
 
 // 基準の表は毎朝、今日から見た期間で作り直す。レースの日が期間の終わり以前なら、そのレースより後の走（同じ日の後のレースを含む）が入っている
 // （E-23、オーナー 12/9: 表は替えず注記だけ）。時計でなく期間の終わりと比べるので、本当に後の走が入るときだけ「?」の集計期間の段に足す
@@ -53,6 +56,11 @@ function NationalRow({ text, baseline }) {
         <dd role="alert">{text("baselineError")}</dd>
       ) : (
         <dd data-testid="nigashi-national">
+          <small style={RUNS_STYLE}>
+            {text("runsNational", {
+              runs: baseline.runs.toLocaleString("ja-JP"),
+            })}
+          </small>
           {text("rate", { pct: baseline.pct })}
         </dd>
       )}
@@ -88,10 +96,12 @@ export default function NigashiCard({ player, records, now, raceDate }) {
       <dl className="course1-loss-rows">
         {/* 30走未満は隣のカード・6艇の表の走数の少ない艇と同じ薄い色で（割合は出す） */}
         <div className={`course1-loss-row${b.n >= 30 ? "" : " is-muted"}`}>
-          <dt>{text("row")}</dt>
+          <dt>{text("rowSelf")}</dt>
           <dd data-testid="nigashi-value">
+            <small style={RUNS_STYLE}>
+              {text("runs", { n: b.n, count: b.count })}
+            </small>
             {text("rate", { pct: b.pct })}
-            <small>{text("runs", { n: b.n, count: b.count })}</small>
           </dd>
         </div>
         <NationalRow text={text} baseline={baseline} />
@@ -107,7 +117,7 @@ export default function NigashiCard({ player, records, now, raceDate }) {
       style={{ marginBottom: "var(--spacing-3)" }}
     >
       <h3 className="rwit-card-title">
-        {text("title")}
+        {text("heading")}
         {b?.n > 0 && (
           <TermHintButton
             termKey="nigashi"
