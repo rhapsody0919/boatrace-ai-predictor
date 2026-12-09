@@ -2784,6 +2784,7 @@
     "postPrelimFlyingNote": "\"F after qual.\" under a rank marks a racer who had a flying start after qualifying ended. The official ranking also keeps the qualifying rank as it is, so they are counted among the ranked racers above.",
     "trendStAvg": "Avg. {{avg}}, rank {{rank}} ({{n}} starts)",
     "trendStAvgTooFew": "Hidden: {{n}} starts",
+    "trendStAvgTooFewSubject": "Avg. ST hidden: {{n}} starts",
     "trendStAvgNote": "Avg. ST this meet (excluding false starts) and ranking from fastest among the 6 boats. Hidden for fewer than 3 starts. The effect of this meet's Avg. ST is unverified; for reference only."
   },
   "basicInfo": {

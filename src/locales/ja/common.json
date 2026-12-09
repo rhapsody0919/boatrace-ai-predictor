@@ -2184,6 +2184,7 @@
     "postPrelimFlyingNote": "順位の下の「予選後F」は、予選が終わった後のレースでフライングを切った選手です。公式も予選の順位はそのまま残すので、上の「順位の対象」に含めています。",
     "trendStAvg": "平均{{avg}}・{{rank}}位（{{n}}走）",
     "trendStAvgTooFew": "{{n}}走のため出さない",
+    "trendStAvgTooFewSubject": "平均STは{{n}}走のため出さない",
     "trendStAvgNote": "今節平均ST（フライングの走は除く）と6艇の中の速い順。3走未満は出しません。今節の平均STの効き目は未検証の参考の値です。"
   },
   "basicInfo": {

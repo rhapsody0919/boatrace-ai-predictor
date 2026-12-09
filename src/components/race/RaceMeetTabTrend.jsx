@@ -78,7 +78,8 @@ function TrendStAvg({ m, p }) {
   return (
     <span className="rmt-trend-st-avg">
       {stAvg.avg === null
-        ? t("meetTab.trendStAvgTooFew", { n: stAvg.n })
+        ? // 何を出さないかを頭に書く（「2走のため出さない」だけでは主語が無かった。審査の6点目、オーナー承認 12/9）
+          t("meetTab.trendStAvgTooFewSubject", { n: stAvg.n })
         : t("meetTab.trendStAvg", {
             avg: stAvg.avg.toFixed(2),
             rank: stAvg.rank,
@@ -142,10 +143,12 @@ function TrendRange({ m }) {
   return (
     <p className="rmt-trend-range">
       {t("meetTab.trendAxisLabel")}
-      {/* 期間は「?」の頭へ、読み方は「?」の中へ（plan.md §14、オーナー 2026-12-03）。
+      {/* 期間は「?」の頭へ（plan.md §14、オーナー 2026-12-03）。読み方は見出しの「?」へ移し、
+          ここは日付の意味（集計期間）だけ（審査の5点目、オーナー承認 12/9）。
           1日だけの節で「9/20〜9/20」と書かない（BOA-538 ファン評価） */}
       <TermHintButton
         termKey="meetTrendAxis"
+        explanation=""
         period={
           trendRange.from === trendRange.to
             ? t("meetTab.trendPeriodOneDay", { day: trendRange.from })
@@ -169,6 +172,19 @@ function TrendRange({ m }) {
   );
 }
 
+// 見出し「6艇の今節の推移」の「?」の読み方。前は図の下の3段落（平均ST の注・行をタップ・重ね方）と横軸の「?」の中にあった。
+// 行をタップは6艇の今節の表の下に1行あるので、ここには入れない（審査の7点目）。文はそのまま移した（plan.md §14、オーナー承認 12/9）
+function trendHint(m) {
+  const { t, sp, trendKey } = m;
+  return {
+    reading: [
+      t("meetTab.trendChartNote"),
+      t("termHints.meetTrendAxis"),
+      ...(trendKey === "st" ? [t("meetTab.trendStAvgNote")] : []),
+    ].join(sp),
+  };
+}
+
 export default function RaceMeetTabTrend({ m }) {
   const { t, trendDomain, trendKey, trendRows } = m;
   if (!trendDomain) return null;
@@ -177,7 +193,10 @@ export default function RaceMeetTabTrend({ m }) {
       className={`rmt-card${trendKey === "st" ? " rmt-trend-with-avg" : ""}`}
     >
       <div className="rmt-card-head">
-        <h3 className="rmt-card-title">{t("meetTab.compareTrendTitle")}</h3>
+        <h3 className="rmt-card-title">
+          {t("meetTab.compareTrendTitle")}
+          <TermHintButton termKey="meetTrend" explanation={trendHint(m)} />
+        </h3>
         <TrendMetricChips m={m} />
       </div>
       {/* 1200px 以上は左に図と吹き出し・右に6艇の行と注記（.race-split、基本情報の推移と同じ案 A）。
@@ -193,13 +212,6 @@ export default function RaceMeetTabTrend({ m }) {
             ))}
           </ul>
           <TrendRange m={m} />
-          {trendKey === "st" && (
-            <p className="rmt-trend-st-avg-note">
-              {t("meetTab.trendStAvgNote")}
-            </p>
-          )}
-          <p className="rmt-hint">{t("meetTab.compareTrendHint")}</p>
-          <p className="rmt-spark-note">{t("meetTab.trendChartNote")}</p>
         </div>
       </div>
     </div>
