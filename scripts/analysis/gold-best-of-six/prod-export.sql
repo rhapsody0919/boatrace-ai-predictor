@@ -1,6 +1,6 @@
 -- 金の枠（6艇の最良）の効き目の検証: K・B ファイルに無い値を本番から書き出す（読み取りだけ。scripts/analysis/gold-best-of-six/prod-export.sql）
--- 作り手は本番に繋がない（AGENTS.md 安全の2）。窓口かオーナーが読み取りの接続で回し、CSV を
---   data/analysis/gold-best-of-six/work/prod-boats-<月>.csv に置く（work/ は .gitignore。repo に入れない）
+-- 作り手は本番に繋がない（AGENTS.md 安全の2）。窓口かオーナーが読み取りの接続で回す
+--   （行の CSV の書き出しはやめた。集計は in-db-summary.sql。下の「何が分かるか」は列の意味として残す）
 -- 何が分かるか:
 --   ex_st                 → 展示ST（このレース）の金。過去の |st − ex_st| の平均で ST安定度の金
 --   global_3rate          → 全国3連率の金（基本情報の棒の切り替え）
@@ -22,46 +22,5 @@ UNION ALL SELECT 'racer_period_stats', min(calc_from), max(calc_to), count(*) FR
 -- 0b. 展示ST の F の符号（負の値で入るか NULL か）。負があれば下の ex_st は min の最良を取り違えるので、外す扱いを決める
 SELECT count(*) FILTER (WHERE start_timing < 0) AS negative, count(*) FILTER (WHERE start_timing IS NULL) AS nulls, count(*) AS all_rows FROM exhibition_data;
 
--- 1. 本体。重いので月ごとに回す。このファイルの 1. の SELECT を別のファイル（例 body.sql）に写し、末尾の「;」を
---    「\g (format=csv) prod-boats-2026-09.csv」に替えて（psql 15 以上）、psql -v from=2026-09-01 -v to=2026-09-30 -f body.sql で流す
---    -c の \copy の中では :'from' が展開されないことがあるので使わない（未確認）。最初に小さな月で1回試す
-WITH r AS (
-  SELECT race_id, race_date, venue_code, race_number FROM races WHERE race_date BETWEEN :'from' AND :'to'
-),
-ox AS (  -- オリジナル展示は (race_id, boat_number) で先に横に並べる。kind は空白を除いた項目名（docs/db-migration/091 の注釈）
-  SELECT v.race_id, v.boat_number,
-    max(v.value) FILTER (WHERE v.kind = '一周') AS ox_lap,
-    max(v.value) FILTER (WHERE v.kind = '半周ラップ') AS ox_half_lap,
-    max(v.value) FILTER (WHERE v.kind = 'まわり足') AS ox_turn,
-    max(v.value) FILTER (WHERE v.kind = '直線') AS ox_straight
-  FROM race_original_exhibition_values v JOIN r USING (race_id)
-  GROUP BY v.race_id, v.boat_number
-)
-SELECT
-  r.race_id, r.race_date, r.venue_code, r.race_number,
-  e.boat_number, e.racer_id, e.motor_number, e.global_3rate,
-  x.start_timing AS ex_st,
-  (SELECT p.avg_st FROM racer_period_stats p
-    WHERE p.racer_id = e.racer_id AND p.calc_to < r.race_date
-    ORDER BY p.calc_to DESC LIMIT 1) AS period_avg_st,  -- 注: 画面が使う期と同じかは getRaceOfficialAvgSt で確かめる（未確認）
-  (SELECT t.pretest_time FROM motor_pretest_stats t
-    WHERE t.race_date BETWEEN r.race_date - 7 AND r.race_date AND t.venue_code = r.venue_code AND t.racer_id = e.racer_id
-    ORDER BY t.race_date DESC LIMIT 1) AS pretest_time,
-  vm.final_count AS motor_final, vm.championship_count AS motor_champ,
-  ox.ox_lap, ox.ox_half_lap, ox.ox_turn, ox.ox_straight,
-  CASE WHEN rr.rank1 = e.boat_number THEN 1 WHEN rr.rank2 = e.boat_number THEN 2 WHEN rr.rank3 = e.boat_number THEN 3 END AS rank_top3,
-  s.start_timing AS st, s.is_flying
-FROM r
-JOIN race_entries e ON e.race_id = r.race_id
-JOIN race_results rr ON rr.race_id = r.race_id AND NOT COALESCE(rr.is_cancelled, false) AND NOT COALESCE(rr.is_no_race, false)
-LEFT JOIN exhibition_data x ON x.race_id = r.race_id AND x.boat_number = e.boat_number
-LEFT JOIN race_start_timings s ON s.race_id = r.race_id AND s.boat_number = e.boat_number
-LEFT JOIN ox ON ox.race_id = r.race_id AND ox.boat_number = e.boat_number
-LEFT JOIN LATERAL (
-  SELECT m.final_count, m.championship_count FROM venue_motor_stats m
-  WHERE m.venue_code = r.venue_code AND m.motor_number = e.motor_number AND m.scraped_date < r.race_date  -- 当日の取得は当日の結果を含みうるので外す
-  ORDER BY m.scraped_date DESC LIMIT 1
-) vm ON true
-ORDER BY r.race_id, e.boat_number;
--- ST安定度は過去90日の展示ST が要るので、測る期間より90日前から書き出す
--- 前検タイムの金は6艇の中の比べ（src/components/race/RaceMeetTabModel.jsx の bestPretest、2026-12-07 に確認）
+-- 1. 行の CSV の書き出しはやめた（オーナー 12/9「2件とも推奨どおり」）。0・0b は回し済み（窓口 12/9）。
+--    集計は本番の DB の中で行う: scripts/analysis/gold-best-of-six/in-db-summary.sql
