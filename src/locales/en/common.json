@@ -2447,8 +2447,8 @@
       "breakdownItem": "{{key}} ×{{count}}",
       "breakdownBoat": "Boat {{boat}} ×{{count}}",
       "listSep": ", ",
-      "note": "Compared with: {{layer}} (nationwide, {{period}})",
-      "noteTruncated": "Compared with: the latest {{n}} of {{layer}} (nationwide, {{period}})",
+      "note": "Races gathered: {{layer}} (nationwide, {{period}})",
+      "noteTruncated": "Races gathered: the latest {{n}} of {{layer}} (nationwide, {{period}})",
       "lines": {
         "both": "Common: {{standard}}% or more; Rare: under {{rare}}%",
         "standard": "Common: {{standard}}% or more",
@@ -4287,7 +4287,7 @@
   "stConsideration": {
     "title": "Start timing",
     "subtitleDiff": "The ± under each value is the gap from the average for the same course and class",
-    "periodLine": "Average compared against: {{start}} to {{end}}. The racer's figures use only races before this one",
+    "periodLine": "Average for the same course and class: races from {{start}} to {{end}}. The racer's figures use only races before this one",
     "gradeRow": "Class",
     "runsRow": "Starts",
     "stable": "Consistent",
@@ -4966,7 +4966,7 @@
       "venueNational": "Nationwide",
       "allBase": "All races",
       "barsTitleVenue": "Boat 1 results by caution tier ({{venue}})",
-      "venueBaseNote": "\"All races\" here means all races at {{venue}}. The caution level does not use the venue; it is based on past races nationwide.",
+      "venueBaseNote": "The \"All races\" row shows all races at {{venue}}. The caution level does not use the venue; it is based on past races nationwide.",
       "venueTableTitle": "By venue: Boat 1 {{metric}} ({{tab}})",
       "venueTableFew": "Venue shares appear once a venue reaches 30 races in both Upset-prone and Stable.",
       "venueTableToPre": "View the pre-launch check",

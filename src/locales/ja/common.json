@@ -1839,8 +1839,8 @@
       "breakdownItem": "{{key}} {{count}}回",
       "breakdownBoat": "{{boat}}号艇 {{count}}回",
       "listSep": "、",
-      "note": "比べた相手: {{layer}}（全国、{{period}}）",
-      "noteTruncated": "比べた相手: {{layer}}のうち、新しい{{n}}件（全国、{{period}}）",
+      "note": "集めたレース: {{layer}}（全国、{{period}}）",
+      "noteTruncated": "集めたレース: {{layer}}のうち、新しい{{n}}件（全国、{{period}}）",
       "lines": {
         "both": "定番は{{standard}}%以上、レアは{{rare}}%未満",
         "standard": "定番は{{standard}}%以上",
@@ -4278,7 +4278,7 @@
   "stConsideration": {
     "title": "ST考察",
     "subtitleDiff": "値の下は平均より高い（多い）・低い（少ない）量、その下が平均",
-    "periodLine": "比べる平均は {{start}}〜{{end}}。選手の値は、このレースより前の走",
+    "periodLine": "同じコース・同じ級別の平均は {{start}}〜{{end}} の走。選手の値は、このレースより前の走",
     "gradeRow": "級別",
     "runsRow": "走数",
     "stable": "安定率",
@@ -4956,7 +4956,7 @@
       "venueNational": "全国",
       "allBase": "全レース",
       "barsTitleVenue": "注意度別　1号艇の結果（{{venue}}）",
-      "venueBaseNote": "比べる「全レース」は{{venue}}の全レースです。注意度は会場を使わず、全国の過去レースで出しています。",
+      "venueBaseNote": "「全レース」の行は{{venue}}の全レースです。注意度は会場を使わず、全国の過去レースで出しています。",
       "venueTableTitle": "会場ごと　1号艇の{{metric}}（{{tab}}）",
       "venueTableFew": "会場ごとの割合は、崩れやすい・堅めが30レースに届いた会場から出ます。",
       "venueTableToPre": "公開前の検証で見る",

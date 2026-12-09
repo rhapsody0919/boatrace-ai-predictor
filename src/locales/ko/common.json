@@ -2441,8 +2441,8 @@
       "breakdownItem": "{{key}} {{count}}회",
       "breakdownBoat": "{{boat}}번 보트 {{count}}회",
       "listSep": ", ",
-      "note": "비교 대상: {{layer}}(전국, {{period}})",
-      "noteTruncated": "비교 대상: {{layer}} 중 최근 {{n}}건(전국, {{period}})",
+      "note": "모은 레이스: {{layer}}(전국, {{period}})",
+      "noteTruncated": "모은 레이스: {{layer}} 중 최근 {{n}}건(전국, {{period}})",
       "lines": {
         "both": "흔함은 {{standard}}% 이상, 드묾은 {{rare}}% 미만",
         "standard": "흔함은 {{standard}}% 이상",
@@ -4278,7 +4278,7 @@
   "stConsideration": {
     "title": "ST 고찰",
     "subtitleDiff": "값 아래의 ±는 같은 코스·같은 급별 평균과의 차이",
-    "periodLine": "비교 평균 {{start}}〜{{end}}. 선수의 값은 이 경주 이전 경주 기준",
+    "periodLine": "같은 코스·같은 등급의 평균: {{start}}〜{{end}}의 경주. 선수의 값은 이 경주 이전 경주 기준",
     "gradeRow": "급별",
     "runsRow": "출주수",
     "stable": "안정률",
@@ -4956,7 +4956,7 @@
       "venueNational": "전국",
       "allBase": "전체 레이스",
       "barsTitleVenue": "주의도별 1번 보트의 결과({{venue}})",
-      "venueBaseNote": "여기서 비교하는 '전체 레이스'는 {{venue}}의 전체 레이스입니다. 주의도는 경기장을 쓰지 않고 전국의 과거 레이스로 냅니다.",
+      "venueBaseNote": "'전체 레이스' 행은 {{venue}}의 전체 레이스입니다. 주의도는 경기장을 쓰지 않고 전국의 과거 레이스로 냅니다.",
       "venueTableTitle": "경기장별 1번 보트의 {{metric}}({{tab}})",
       "venueTableFew": "경기장별 비율은 이변 주의, 안정이 모두 30레이스에 이른 경기장부터 나옵니다.",
       "venueTableToPre": "공개 전 검증으로 보기",

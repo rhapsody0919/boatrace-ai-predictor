@@ -2441,8 +2441,8 @@
       "breakdownItem": "{{key}} {{count}}次",
       "breakdownBoat": "{{boat}}號艇 {{count}}次",
       "listSep": "、",
-      "note": "比較對象：{{layer}}（全國，{{period}}）",
-      "noteTruncated": "比較對象：{{layer}}中最新的{{n}}場（全國，{{period}}）",
+      "note": "收集的比賽：{{layer}}（全國，{{period}}）",
+      "noteTruncated": "收集的比賽：{{layer}}中最新的{{n}}場（全國，{{period}}）",
       "lines": {
         "both": "常見為{{standard}}%以上，罕見為未滿{{rare}}%",
         "standard": "常見為{{standard}}%以上",
@@ -4278,7 +4278,7 @@
   "stConsideration": {
     "title": "起跑分析",
     "subtitleDiff": "數值下方的±是與相同航道、相同級別平均值的差距",
-    "periodLine": "比較平均的期間 {{start}}〜{{end}}。選手的數值只用本場比賽之前的場次",
+    "periodLine": "相同航道、相同級別的平均：{{start}}〜{{end}}的比賽。選手的數值只用本場比賽之前的場次",
     "gradeRow": "級別",
     "runsRow": "出賽數",
     "stable": "穩定率",
@@ -4956,7 +4956,7 @@
       "venueNational": "全國",
       "allBase": "全部比賽",
       "barsTitleVenue": "依注意度　1號艇的結果（{{venue}}）",
-      "venueBaseNote": "這裡比較的「全部比賽」是{{venue}}的全部比賽。注意度不使用賽場，而是以全國的過去比賽計算。",
+      "venueBaseNote": "「全部比賽」這一列是{{venue}}的全部比賽。注意度不使用賽場，而是以全國的過去比賽計算。",
       "venueTableTitle": "各賽場　1號艇的{{metric}}（{{tab}}）",
       "venueTableFew": "各賽場的比例，要等容易爆冷、穩健都達到30場的賽場才會顯示。",
       "venueTableToPre": "以上線前驗證查看",
