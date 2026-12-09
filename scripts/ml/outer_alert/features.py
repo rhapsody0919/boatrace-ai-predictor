@@ -3,8 +3,8 @@
 正本は docs/design/outer-boats-alert/plan.md §2。研究の値と 1e-6 以内で一致することを手元で確かめた（PR 本文）。
 入力（export.js が作る JSON の1日分。日付は "YYYY-MM-DD"）:
   races:          [{race_id, d, v, rn, g, sd, st, fg, bn[6], rid[6], cls[6], nwr[6], lwr[6], m2[6], age[6], br[6]}]（研究の races.json と同じ形＋支部 br）
-  monthly:        [{r, m:"YYYY-MM", out_n, out_in, fin_n, pts}]（前月末までの月ごとの集計）
-  course_monthly: [{r, m, c, n, w1, t3, fl, st_n, st_sum}]（月×コースの集計）
+  monthly:        [{r, m:"YYYY-MM", out_n, out_in, fin_n, pts}]（月ごとの集計。今日の月の行は窓の外で使わない）
+  course_monthly: [{r, m, c, n, w1, t3, fl, st_n, st_sum}]（月×コースの集計。2019-04 から。st_sum の窓の和を研究と同じ丸めの順で取るため）
   first_run:      {rid: 最初の走の日}（has_result の走、今日より前）
   first_female:   {rid: 最初の女子戦の日}（今日より前）
   recent:         [{rid, v, d, pos}]（今日の前の6日の走。着の無い走は pos=7）
@@ -42,18 +42,32 @@ def stage_kind(st) -> int:
     return 1 if any(k in st for k in ("特選", "特賞", "選抜", "ドリーム")) else 0
 
 
-def window_sum(rows: pd.DataFrame, cols, mi: int, lo: int, hi: int) -> pd.DataFrame:
-    """選手ごとに、月 [mi-lo, mi-hi] の各値の和（行の無い選手は表に出ない。呼び手が 0 で埋める）"""
-    w = rows[(rows["mi"] >= mi - lo) & (rows["mi"] <= mi - hi)]
-    return w.groupby("r")[list(cols)].sum()
+def window_sums(rows: pd.DataFrame, cols, lo: int, hi: int, upto: int) -> pd.DataFrame:
+    """選手×月の各値を、月 m に対して [m-lo, m-hi] の月の和にした表（index: rid, mi）。研究の features.py の window_sums と同じ。
+    和は月 0（2019-04）からの累積和の差で取る。浮動小数の丸めの順まで研究にそろえるため（st_sum の最後の桁が木の分かれ目に当たる艇がある）"""
+    if rows.empty:
+        return pd.DataFrame(columns=list(cols), index=pd.MultiIndex.from_arrays([[], []], names=["rid", "mi"]), dtype=float)
+    n_month = max(int(rows["mi"].max()), upto) + 2
+    out = {}
+    for c in cols:
+        p = rows.pivot_table(index="r", columns="mi", values=c, aggfunc="sum").reindex(columns=range(n_month), fill_value=0).fillna(0)
+        cum = np.concatenate([np.zeros((len(p), 1)), p.to_numpy().cumsum(axis=1)], axis=1)
+        m = np.arange(n_month)
+        a, b = np.clip(m - lo, 0, n_month), np.clip(m - hi + 1, 0, n_month)
+        out[c] = pd.DataFrame(cum[:, b] - cum[:, a], index=p.index, columns=m).stack()
+    df = pd.DataFrame(out)
+    df.index.names = ["rid", "mi"]
+    return df
 
 
 def _monthly_frame(rows, cols) -> pd.DataFrame:
+    """月の集計の表。研究の取得と同じ並び（月 → コース 1〜6・null）にそろえる（月の中の和の順を研究と同じにする）"""
     df = pd.DataFrame(rows, columns=["r", "m", *cols])
     for c in cols:
-        df[c] = pd.to_numeric(df[c]).fillna(0)
+        df[c] = pd.to_numeric(df[c]) if c == "c" else pd.to_numeric(df[c]).fillna(0)
     df["mi"] = df["m"].map(month_index)
-    return df
+    order = df["c"].fillna(99) if "c" in df else 0
+    return df.assign(_o=order).sort_values(["mi", "_o"], kind="stable").drop(columns="_o").reset_index(drop=True)
 
 
 def entries(races) -> pd.DataFrame:
@@ -101,9 +115,10 @@ def build(inp: dict) -> pd.DataFrame:
     df["days_since_debut"] = debut_days(df["d"], df["rid"].map(inp["first_run"] if inp["first_run"] else {}))
     df["rookie"] = (df["days_since_debut"] <= ROOKIE_DAYS).astype(int)
 
+    key = pd.MultiIndex.from_arrays([df["rid"], np.full(len(df), mi)])
     mo = _monthly_frame(inp["monthly"], ["out_n", "out_in", "fin_n", "pts"])
-    w6, w3, w9 = window_sum(mo, ["out_n", "out_in"], mi, 6, 1), window_sum(mo, ["fin_n", "pts"], mi, 3, 1), window_sum(mo, ["fin_n", "pts"], mi, 9, 4)
-    get = lambda w, c: df["rid"].map(w[c]).fillna(0).to_numpy()  # noqa: E731
+    w6, w3, w9 = window_sums(mo, ["out_n", "out_in"], 6, 1, mi), window_sums(mo, ["fin_n", "pts"], 3, 1, mi), window_sums(mo, ["fin_n", "pts"], 9, 4, mi)
+    get = lambda w, c: w[c].reindex(key).fillna(0).to_numpy()  # noqa: E731
     out_n, f3, p3, f9, p9 = get(w6, "out_n"), get(w3, "fin_n"), get(w3, "pts"), get(w9, "fin_n"), get(w9, "pts")
     df["maezuke"] = np.where(out_n >= 10, get(w6, "out_in") / np.maximum(out_n, 1), np.nan)
     df["form"] = np.where((f3 >= 10) & (f9 >= 20), p3 / np.maximum(f3, 1) - p9 / np.maximum(f9, 1), np.nan)
@@ -126,13 +141,15 @@ def build(inp: dict) -> pd.DataFrame:
     cm = _monthly_frame(inp["course_monthly"], ["c", "n", "w1", "t3", "fl", "st_n", "st_sum"])
     df["c_n"], df["c_win"], df["c_top3"] = 0.0, np.nan, np.nan
     for c in range(1, 7):
-        w = window_sum(cm[cm["c"] == c], ["n", "w1", "t3"], mi, 12, 1)
-        sel = df["boat"] == c
-        n = df.loc[sel, "rid"].map(w["n"]).fillna(0)
-        df.loc[sel, "c_n"] = n
-        df.loc[sel, "c_win"] = (df.loc[sel, "rid"].map(w["w1"]) / n).where(n >= 5)
-        df.loc[sel, "c_top3"] = (df.loc[sel, "rid"].map(w["t3"]) / n).where(n >= 5)
-    w6c = window_sum(cm, ["fl", "st_n", "st_sum"], mi, 6, 1)
+        sel = (df["boat"] == c).to_numpy()
+        if not (cm["c"] == c).any():
+            continue
+        w = window_sums(cm[cm["c"] == c], ["n", "w1", "t3"], 12, 1, mi).reindex(key)
+        n = w["n"].fillna(0).to_numpy()
+        df.loc[sel, "c_n"] = n[sel]
+        df.loc[sel, "c_win"] = np.where(n >= 5, w["w1"].to_numpy() / np.maximum(n, 1), np.nan)[sel]
+        df.loc[sel, "c_top3"] = np.where(n >= 5, w["t3"].to_numpy() / np.maximum(n, 1), np.nan)[sel]
+    w6c = window_sums(cm, ["fl", "st_n", "st_sum"], 6, 1, mi)
     st_n = get(w6c, "st_n")
     df["f6"] = get(w6c, "fl")
     df["st6"] = np.where(st_n >= 10, get(w6c, "st_sum") / np.maximum(st_n, 1), np.nan)
