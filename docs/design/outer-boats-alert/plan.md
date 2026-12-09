@@ -110,11 +110,13 @@ erDiagram
     boolean is_female_race
     smallint alert5_band
     smallint alert6_band
+    jsonb inputs
     text model_version
   }
   outer_alert_daily {
     date race_date PK
     jsonb boats
+    jsonb alerts
     jsonb rookie_monthly_avg
   }
   rookie_daily {
@@ -149,11 +151,11 @@ erDiagram
 | 画面 | 読む物 |
 |---|---|
 | 今日のアラート（FR-1） | outer_alert_predictions の今日で、帯のある行。欠場・中止は race_start_timings・races.cancellation_status で外す |
-| 昨日の結果 | 昨日の帯のある行と race_facts の finish_order。返還・欠場のレースは数えない（研究の prep と同じ） |
+| 昨日の結果 | outer_alert_daily.alerts（昨日の帯のある行の着と除外の印。朝のジョブが service_role で race_facts から作る。anon は race_facts を RLS で読めず0行になる、212） |
 | 直近30日・普段の率 | outer_alert_daily の31行 |
 | 新人と節目（FR-2） | rookie_daily（今日）・rookie_milestones（直近7日）・outer_alert_daily.rookie_monthly_avg |
 | 今日の女子戦（FR-3） | outer_alert_predictions.is_female_race（朝の出走表と racer_sex で決める。race_facts の今日の行は欠けうるため）。0件の日の「次の開催」は §11 |
-| レース詳細（FR-4） | その race_id の1行、帯の実績（manifest の写しを `src/constants` に）、展示の進入（既存の取得）、確定後の着（race_facts） |
+| レース詳細（FR-4） | その race_id の1行（見込みの元の値は inputs。race_entries は後で上書きされうる）、帯の実績（manifest の写しを `src/constants` に）、展示の進入（既存の取得）、確定後の着（race_results。`src/services/raceQueries3.js` の型） |
 
 - 女子戦の1号艇の1着率の表は、研究の固定の値を文に置く（29,531R 対 337,914R、2019-04〜2025-12）
 - 失敗は throw し、InlineFetchError を出す。「0件」と取り違えない
@@ -190,7 +192,7 @@ H2 outer-alert-morning.yml・job-watch.yml・job-watch.json → master で手動
 H3 vercel.json の cron（UTC 22:40・23:10）→ オーナーが scrape_job_state を off → live（影の運転はしない、オーナー 2026-12-09）
 7  画面: FR-1 → FR-4 → FR-2 → FR-3（1画面1PR、ファン評価と mock-diff-checker）
 8  見張り（§6）
-ADR 締切の前の値を固定する・モデルを sha256 で固定し自動で学び直さない・外部キーを付けない（ワトソンの上書きと逆の方針なので記録する）
+ADR 締切の前の値を固定する・モデルを sha256 で固定し自動で学び直さない・外部キーを付けない（ワトソンの上書きと逆の方針なので記録する）・facts から作った新人の節目と月の集計を匿名に出す（ADR-0113 決定4 の追記、226 と同じ）
 ```
 
 ## 9. 公開の日取り
