@@ -11,11 +11,11 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 | 区分 | 件数 |
 |---|---|
-| テーブル・ビューの定義 | 132 |
-| 読んでいる（テーブルを直接） | 53 |
+| テーブル・ビューの定義 | 136 |
+| 読んでいる（テーブルを直接） | 55 |
 | 読んでいる（RPC経由のみ） | 4 |
 | 画面から読んでいない（例外登録あり） | 28 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **47** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **49** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
@@ -24,7 +24,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（47件）
+## 要判断: 画面から読んでいない（例外登録なし）（49件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -56,6 +56,8 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `racer_sex` | 表 | 214_racer_sex.sql | なし | 記述なし |  |
 | `racer_venue_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `raw_snapshots` | 表 | 125_raw_snapshots.sql | なし | 記述なし |  |
+| `rookie_daily` | 表 | 230_outer_alert_tables_and_rpc.sql | なし | GRANT（230_outer_alert_tables_and_rpc.sql） |  |
+| `rookie_milestones` | 表 | 230_outer_alert_tables_and_rpc.sql | なし | GRANT（230_outer_alert_tables_and_rpc.sql） |  |
 | `rule_applications` | 表 | 008_venue_rules.sql | なし | 記述なし |  |
 | `site_feedback_hourly` | 表 | 209_site_feedback_hourly.sql | なし | 記述なし |  |
 | `sns_auto_send_control` | 表 | 153_sns_auto_send.sql | なし | 記述なし |  |
@@ -109,7 +111,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
 | `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | 記述なし | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
-## 画面から読んでいる（57件）
+## 画面から読んでいる（59件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -130,6 +132,8 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `nige_outcome_distribution` | 表 | 027_nige_outcome_distribution.sql | 画面が直接 | GRANT（027_nige_outcome_distribution.sql） |  |
 | `nige_second_by_course` | 表 | 094_course_baselines.sql | 画面が直接 | GRANT（094_course_baselines.sql） |  |
 | `outcome_distribution` | 表 | 020_outcome_distribution.sql | API・画面が直接 | GRANT（020_outcome_distribution.sql） |  |
+| `outer_alert_daily` | 表 | 230_outer_alert_tables_and_rpc.sql | 画面が直接 | GRANT（230_outer_alert_tables_and_rpc.sql） |  |
+| `outer_alert_predictions` | 表 | 230_outer_alert_tables_and_rpc.sql | 画面が直接 | GRANT（230_outer_alert_tables_and_rpc.sql） |  |
 | `poirot_predictions` | 表 | 021_poirot_predictions.sql | 画面が直接 | ポリシー（021_poirot_predictions.sql） |  |
 | `predictions` | 表 | 001_schema.sql | 画面が直接 / RPC経由: get_admin_rule_performance(API), get_today_races(API・画面) | ポリシー（001_schema.sql） |  |
 | `race_conditions` | 表 | 001_schema.sql | 画面が直接 / RPC経由: get_racer_accident_records(画面), get_racer_scoped_race_rows(画面), get_today_races(API・画面) | ポリシー（076_enable_rls_on_public_tables.sql） |  |
