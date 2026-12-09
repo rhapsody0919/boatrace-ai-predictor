@@ -33,11 +33,14 @@ export function inputsOf(raceInput, raceId) {
 }
 
 /** 並びの列（null か、上限までの件数の配列。要素の形は縛らない）。DB の CHECK と同じ */
-const LIST_LIMITS = Object.freeze({ top_trifecta: 5, top_winners: 3 });
+const LIST_LIMITS = Object.freeze({ top_trifecta: 5, cond_top: 3 });
+/** 取り下げた・書き違えた名（2026-12-09 に推論・画面のセッションと名をそろえた） */
+const MISNAMED = Object.freeze({ trifecta_top: "top_trifecta", top_winners: "cond_top" });
 
 /** 並びの列の誤り。キーの書き違いは黙って null にしない */
 function trifectaError(r) {
-  if ("trifecta_top" in r) return "trifecta_top は top_trifecta の書き違い（黙って null にしない）";
+  const misnamed = Object.entries(MISNAMED).find(([k]) => k in r);
+  if (misnamed) return `${misnamed[0]} は ${misnamed[1]} の書き違い（黙って null にしない）`;
   const bad = Object.entries(LIST_LIMITS).find(([k, max]) => {
     const v = r[k] ?? null;
     return v !== null && !(Array.isArray(v) && v.length >= 1 && v.length <= max);
@@ -64,7 +67,7 @@ export function toRow(r, { raceDate, modelVersion, inputs }) {
     race_id: r.race_id, race_date: raceDate, racer_ids: r.racer_ids, p_win: r.p_win, p_top2: r.p_top2, p_top3: r.p_top3, p_top3_rookie: r.p_top3_rookie,
     // キーは全部明示する（バルク insert でキーの集合がずれると NULL で埋まる）
     is_female_race: r.is_female_race, alert5_band: r.alert5_band ?? null, alert6_band: r.alert6_band ?? null, inputs,
-    top_trifecta: r.top_trifecta ?? null, top_winners: r.top_winners ?? null, model_version: modelVersion,
+    top_trifecta: r.top_trifecta ?? null, cond_top: r.cond_top ?? null, model_version: modelVersion,
   };
 }
 
