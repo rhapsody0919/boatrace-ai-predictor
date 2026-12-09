@@ -15,7 +15,7 @@
 ```
 Vercel Cron JST 07:40 と 08:10（両方とも毎回起動。冪等）
   → api/cron/outer-alert-dispatch.js → outer-alert-morning.yml（prod-jobs、concurrency group で直列）
-     1. node scripts/ml/outer_alert/download.js        … models/outer_alert/v1/ の2本。無い・sha256 が manifest と違えば失敗
+     1. node scripts/ml/outer_alert/download.js        … models/outer_alert/v1/ の manifest の全部（C1 で8本、#4618）。無い・sha256 が manifest と違えば失敗
      2. node scripts/ml/outer_alert/export.js          … 今日の出走表＋選手の履歴の集計（RPC）を JSON に
      3. python scripts/ml/outer_alert/predict.py       … 関門 → 汎用モデル → 3連単 → 艇ごとの3着内 → 新人は成長モデル
      4. node scripts/daily/generate-outer-alert.js     … 締切の10分前より先のレースだけ、ON CONFLICT DO NOTHING

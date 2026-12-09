@@ -1,5 +1,5 @@
 /**
- * 5号艇・6号艇アラートのモデル2本を Supabase Storage（poirot バケットの models/outer_alert/<版>/）から落とし、
+ * 5号艇・6号艇アラートのモデル（manifest の models の全部。C1 で8本）を Supabase Storage（poirot バケットの models/outer_alert/<版>/）から落とし、
  * manifest.json の sha256 と照らす（docs/design/outer-boats-alert/plan.md §1 の手順1・§3）。
  * 無い・sha256 が違えば throw（違うモデルで値を固定しない）。storage-models.js（欠けても続く・sha256 を見ない）は使わない。
  *   node scripts/ml/outer_alert/download.js

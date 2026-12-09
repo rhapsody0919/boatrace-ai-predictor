@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.outer_alert_predictions (
   race_date      date        NOT NULL,
   racer_ids      integer[]   NOT NULL,
   p_win          real[]      NOT NULL,
-  p_top2         real[]      NOT NULL,  -- 6艇の2着内（AI予想タブの表の「2着内」、画面のセッションの依頼 2026-12-09）。p_win ≤ p_top2 ≤ p_top3 に抑えた値
+  p_top2         real[]      NOT NULL,  -- 6艇の2着内（AI予想タブの表の「2着内」、画面のセッションの依頼 2026-12-09）。C1 の3連単の分布の周辺（p_win ≤ p_top2 ≤ p_top3 は分布から成り立つ。#4618）
   p_top3         real[]      NOT NULL,
   p_top3_rookie  real[]      NOT NULL,  -- 新人でない艇は NULL の要素
   is_female_race boolean     NOT NULL,
