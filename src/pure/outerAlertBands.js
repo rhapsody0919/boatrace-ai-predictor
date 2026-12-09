@@ -3,7 +3,7 @@
  * 正本は scripts/ml/outer_alert/manifest.json（docs/design/outer-boats-alert/plan.md §3）。朝の生成が書く alert5_band・alert6_band
  * （0〜2、見込みの低い帯から順）をこの表で引く。モデルの版を替えたら manifest と一緒に測り直す。
  */
-export const OUTER_ALERT_MODEL_VERSION = "v1";
+export const OUTER_ALERT_MODEL_VERSION = "v2";
 
 /** 帯ごとの {n: アラートの件数, hit: そのうち3着内} */
 export const OUTER_ALERT_BAND_PAST = Object.freeze({
