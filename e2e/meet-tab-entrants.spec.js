@@ -11,7 +11,8 @@ import { test, expect } from "./fixtures.js";
  * - 凡例（⚠ は3走未満 等）は、表の6艇に該当者がいるときだけ出す
  */
 
-// 目安の読み方・順位の出どころは列「節内順位」（3列目）の「?」へ、表の下の段落から移した（H5 オーナー承認 12/9、plan.md §14）。開いて文を読む
+// 目安の読み方・順位の出どころは列「節内順位」（3列目）の「?」、金枠の凡例は見出し「6艇の今節」の「?」へ、
+// 表の下の段落から移した（H5 オーナー承認 12/9、plan.md §14）。開いて文を読む
 async function hintText(page, scope) {
   await scope.locator(".term-hint__button").click();
   const pop = page.locator(".term-hint__popover");
@@ -21,6 +22,7 @@ async function hintText(page, scope) {
   return text;
 }
 const rankHint = (page) => hintText(page, page.locator(".rmt-compare thead th").nth(2));
+const titleHint = (page) => hintText(page, page.locator(".rmt-card-title").first());
 
 async function openMeetTab(page, raceId) {
   await page.goto(`/race/${raceId}`);
@@ -233,14 +235,13 @@ test("対象外の一覧は理由を先に表のセルと同じ書き方で出�
       ".rmt-border-note",
       ".rmt-sub",
       ".rmt-excluded-list",
-      ".rmt-table-notes",
     ].map((sel) => document.querySelector(sel).getBoundingClientRect().top),
   );
   expect(order).toEqual([...order].sort((a, b) => a - b));
   await expect(page.locator(".rmt-border-note")).toContainText("準優の目安は");
   // 人数の行は凡例の後ろに付けず、段落の頭から始まる（BOA-722）
   await expect(page.locator(".rmt-sub").first()).not.toContainText("金の枠");
-  await expect(page.locator(".rmt-table-notes")).toContainText("金の枠");
+  expect(await titleHint(page)).toContain("金の枠");
 });
 
 test("英語の対象外の一覧で、見出しと理由のコロンが二重にならない", async ({
@@ -282,9 +283,8 @@ test("⚠の説明は母数の行の頭に短く出し、金枠の凡例と印�
   await expect(page.locator(".rmt-sub").first()).toContainText(
     /^⚠＝3走未満。節の出場は/,
   );
-  await expect(page.locator(".rmt-table-notes")).not.toContainText(
-    "⚠ は3走未満",
-  );
+  await expect(page.locator(".rmt-table-notes")).toHaveCount(0);
+  expect(await titleHint(page)).not.toContain("⚠ は3走未満");
 });
 
 test("和文の注記で句点の後に半角スペースを入れない（英語は入れる）", async ({
@@ -318,12 +318,12 @@ test("表に⚠が無いときは、金枠の凡例で⚠に触れない", async
   // 桐生 9/25 7R（予選後、6艇とも3走以上）。⚠の説明は出ないのに、凡例だけが
   // 「走数の少ない⚠の艇のときは…」と⚠に触れていた（BOA-746）
   await openMeetTab(page, "2026-09-25-01-07");
-  const legend = page.locator(".rmt-table-notes");
-  await expect(legend).toContainText("金の枠は6艇の中で最も良い値");
-  await expect(legend).not.toContainText("⚠");
+  const legend = await titleHint(page);
+  expect(legend).toContain("金の枠は6艇の中で最も良い値");
+  expect(legend).not.toContain("⚠");
   // ⚠があるレースでは断りを出す（津 9/23 12R、6艇すべて⚠）
   await openMeetTab(page, "2026-09-23-09-12");
-  await expect(page.locator(".rmt-table-notes")).toContainText(
+  expect(await titleHint(page)).toContain(
     "（同じ値は全部）。得点率・節内順位で最も良い値が走数の少ない⚠の艇のときは、その列は",
   );
   // ⚠の艇でも前検には金枠が付く。凡例が列を書かないと「⚠の艇には付かない」と読め、

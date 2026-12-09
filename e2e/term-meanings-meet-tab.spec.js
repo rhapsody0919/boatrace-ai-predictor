@@ -25,13 +25,19 @@ for (const width of [375, 1440]) {
     await expect(page.locator(".rmt-compare tbody tr").first()).toBeVisible({ timeout: 30000 });
 
     await expectMeaningOnly(page, page.locator(".rmt-note .term-hint__button"), "勝負駆けとは", "ファンの呼び方");
-    await expectMeaningOnly(
-      page,
-      // 見出し「6艇の今節の推移」にも「?」があるので、比較表のカードの見出しに絞る（H5 オーナー承認 12/9）
-      page.locator(".rmt-card").filter({ has: page.locator(".rmt-compare") }).locator(".rmt-card-title .term-hint__button"),
-      "節と勝ち上がりとは",
-      "各準優勝戦の上位が優勝戦へ進む",
-    );
+    // 見出し「6艇の今節」の「?」は、意味の段の後に金枠の凡例（読み方の段）を持つ。表の下の段落から移した
+    // （H5 オーナー承認 12/9、plan.md §14）。推移の見出しにも「?」があるので、比較表のカードの見出しに絞る
+    const title = page
+      .locator(".rmt-card")
+      .filter({ has: page.locator(".rmt-compare") })
+      .locator(".rmt-card-title .term-hint__button");
+    await title.click();
+    const titleStages = page.locator(".term-hint__popover > .term-hint__stage");
+    await expect(titleStages.first().locator(".term-hint__heading")).toHaveText("節と勝ち上がりとは");
+    await expect(titleStages.first()).toContainText("各準優勝戦の上位が優勝戦へ進む");
+    await expect(page.locator(".term-hint__popover")).toContainText("金の枠は6艇の中で最も良い値");
+    await title.click();
+    await expect(page.locator(".term-hint__popover")).toHaveCount(0);
     await expectMeaningOnly(
       page,
       page.locator(".rmt-compare thead th", { hasText: "得点率" }).locator(".term-hint__button"),
