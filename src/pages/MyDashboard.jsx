@@ -5,6 +5,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import MyAddSheet from "../components/my/MyAddSheet.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
+import MyRaceBoard, { MyBoardTabs } from "../components/my/MyRaceBoard.jsx";
+import { useMyTabs } from "../hooks/useMyTabs.js";
 import {
   MyFavoriteRunsPart, MyFormRankingPart, MyGradeRacesTodayPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
   MyFavoriteVenuesTodayPart, MyRacePinsPart, MyRacerCourseStatsPart, MyVenueCourseFirstRatePart, MyVenuesTodayPart,
@@ -74,12 +76,13 @@ const previewOrder = (keys, from, over) => {
 };
 
 /** 1表示に1回（spec §6）。入口は前のページが state で渡し、送ったら消す（再読みで2回数えない。?race= は落とさない） */
-function useMyOpen(status, count) {
+// my_open は今日のタブを初めて出した時に1回（spec §6。レースのタブは MyRaceBoard の my_race_open）
+function useMyOpen(status, count, active) {
   const location = useLocation();
   const navigate = useNavigate();
   const opened = useRef(false);
   useEffect(() => {
-    if (opened.current || status === "unread") return;
+    if (opened.current || status === "unread" || !active) return;
     opened.current = true;
     const entry = location.state?.myEntry ?? "direct";
     trackEvent("my_open", { my_parts_count: myPartsCount(status, count), my_entry: entry });
@@ -304,7 +307,10 @@ export default function MyDashboard() {
   const editable = EDITABLE.has(status);
   const keys = items.map((it) => itemKey(it, MY_CATALOG));
   useRobotsMeta(true);
-  useMyOpen(status, items.length);
+  // 今日／レースのタブ（race-board.md §2、R1a）
+  const { tab, pick, raceId, entry } = useMyTabs(() => showToast(t("myBoard.race.invalid"), "error", { duration: TOAST_MS }));
+  const today = tab === "today";
+  useMyOpen(status, items.length, today);
   const { moveTo, removePart, resetDefaults, addPart } = useLayoutActions(layout, keys, toastApi, t);
   // 足す板。subject があれば、その部品の☆の選びの段から開く（帯の見本の主語の要る部品）
   const [sheet, setSheet] = useState(null); // null | { subject }
@@ -329,7 +335,7 @@ export default function MyDashboard() {
           <h1 className="my-dashboard__title">{t("myBoard.title")}</h1>
           {/* 上の入口（screens §3 のタブの行の右端の代わり。タブの行はレースボードと一緒に出す）。スマホでは
               ページの末の入口が約3画面下になった（ファン評価 P2） */}
-          {status !== "empty" && editable && (
+          {today && status !== "empty" && editable && (
             // 12個でも押せる。板の頭に「12個まで。1つ外すと足せる」を出す（薄いだけでは理由が分からない。ファン評価 P2）
             <button type="button" className="my-dashboard__add-top" onClick={() => setSheet({ subject: null })}>
               {t("myBoard.add.openShort")}
@@ -337,9 +343,11 @@ export default function MyDashboard() {
           )}
         </div>
         <p className="my-dashboard__subtitle">{t("myBoard.subtitle")}</p>
-        <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})}
-          onPickSubject={(card) => setSheet({ subject: card })} />
-        {status === "empty" ? (
+        <MyBoardTabs tab={tab} onPick={pick} />
+        {!today && <MyRaceBoard raceId={raceId} entry={entry} />}
+        {today && <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})}
+          onPickSubject={(card) => setSheet({ subject: card })} />}
+        {!today ? null : status === "empty" ? (
           <div className="my-dashboard__empty">
             <p>{t("myBoard.empty")}</p>
             {addButton("my-dashboard__add")}
@@ -366,8 +374,8 @@ export default function MyDashboard() {
             {items.length % 2 === 1 && addButton("my-dashboard__addcard")}
           </div>
         )}
-        {status !== "empty" && addButton("my-dashboard__add")}
-        {sheet && (
+        {today && status !== "empty" && addButton("my-dashboard__add")}
+        {today && sheet && (
           <MyAddSheet items={items} initialSubject={sheet.subject} onClose={() => setSheet(null)}
             onAdd={(item) => addPart(item, () => setSheet(null))} />
         )}

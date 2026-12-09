@@ -52,6 +52,51 @@
   color: var(--text-secondary);
 }
 
+/* 今日／レースのタブ（race-board.md §2、承認の試作 12/01 の下線のタブ）。押す所は 44px */
+.my-dashboard__tabs {
+  display: flex;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.my-dashboard__tab {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-dashboard__tab--on {
+  border-bottom-color: var(--brand-accent-primary);
+  color: var(--text-primary);
+}
+
+/* レースを選ぶ前の案内 */
+.my-race-board__guide {
+  padding: 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+}
+
+.my-race-board__guide-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.my-race-board__guide-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 .my-dashboard__banner {
   margin-bottom: 10px;
   padding: 8px 10px;

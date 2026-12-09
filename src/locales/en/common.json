@@ -5098,6 +5098,33 @@
     "close": "Close this notice"
   },
   "myBoard": {
+    "tabs": {
+      "label": "My board tabs",
+      "today": "Today",
+      "race": "Race"
+    },
+    "race": {
+      "guideTitle": "Pick a race",
+      "guideHint": "Tap a row in Next deadlines, Favorite racers' runs or Watched races on the Today board",
+      "invalid": "The race could not be read, so we went back to the Today board"
+    },
+    "raceParts": {
+      "myRace_before": "Pre-race info (exhibition time, exhibition ST, part changes)",
+      "myRace_recent10": "Last 10 finishes",
+      "myRace_period_winRate": "Win rate by term (official)",
+      "myRace_period_top2Rate": "Top-2 rate by term (official)",
+      "myRace_period_top3Rate": "Top-3 rate by term (official)",
+      "myRace_period_avgSt": "Average ST by term (official)",
+      "myRace_meet_st": "ST trend this meet",
+      "myRace_meet_score": "Points rate this meet and semifinal line",
+      "myRace_meet_rank": "Rank trend this meet (our calculation)",
+      "myRace_motor_top2Rate": "Motor top-2 rate trend (official cumulative)",
+      "myRace_motor_top3Rate": "Motor top-3 rate trend (official cumulative)",
+      "myRace_course_firstRate": "Win rate trend at expected course",
+      "myRace_course_top2Rate": "Top-2 rate trend at expected course",
+      "myRace_course_top3Rate": "Top-3 rate trend at expected course",
+      "myRace_course_avgSt": "Average ST trend at expected course"
+    },
     "pageTitle": "My Board | Ryujin Radar",
     "title": "Your own dashboard",
     "subtitle": "Deadlines, your favorites' races and more — what you check daily, in one place",
