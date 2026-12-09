@@ -60,6 +60,7 @@ import RaceBeforeInfoTabCards from "./RaceBeforeInfoTabCards";
  * 「展示情報」表の行（`raceIndicators.jsx` の `ORIGINAL_EXHIBITION_ROW_META`）と
  * 同じ4種で、ラベルだけ「今節◯◯」に変える
  */
+const MEET_ORIGINAL_GOLD_KEYS = new Set(["meetOriLap"]);
 const MEET_ORIGINAL_KINDS = Object.freeze([
   { kind: "一周", key: "meetOriLap", labelKey: "beforeInfo.rowMeetOriLap" },
   {
@@ -127,8 +128,8 @@ function buildMeetOriginalRow({ kind, t, sortedPlayers, ...ctx }) {
   const anyValue = sortedPlayers.some((p) => valueFor(p) !== null);
   if (!anyValue) return null;
   // 前走の最良（どれもタイムで低いほど良い、2桁）に金枠。「今節展示」と同じ規則で、
-  // 比べた前走の値だけを囲む（2026-10-03 ユーザー判断、BOA-711）
-  const bestPrev = bestOf(
+  // 比べた前走の値だけを囲む（2026-10-03 ユーザー判断、BOA-711）。金は今節一周だけ（M 規則2、12/9、gold-best-of-six/in-db-result.md）
+  const bestPrev = !MEET_ORIGINAL_GOLD_KEYS.has(kind.key) ? new Set() : bestOf(
     sortedPlayers.map((p) => ({
       boat: p.number,
       value: p.racerId && p.motorNumber ? (valueFor(p)?.prev ?? null) : null,
