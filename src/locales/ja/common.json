@@ -5084,6 +5084,33 @@
     "close": "この案内を閉じる"
   },
   "myBoard": {
+    "tabs": {
+      "label": "マイボードのタブ",
+      "today": "今日",
+      "race": "レース"
+    },
+    "race": {
+      "guideTitle": "見るレースを選ぶ",
+      "guideHint": "今日のボードの「締切が近いレース」「お気に入り選手の出走」「気になるレース」の行を押すと開く",
+      "invalid": "レースが読めないので、今日のボードに戻した"
+    },
+    "raceParts": {
+      "myRace_before": "直前情報（展示タイム・展示 ST・部品交換）",
+      "myRace_recent10": "直近10走の着順",
+      "myRace_period_winRate": "期別の勝率（公式・算出期間）",
+      "myRace_period_top2Rate": "期別の2連率（公式・算出期間）",
+      "myRace_period_top3Rate": "期別の3連率（公式・算出期間）",
+      "myRace_period_avgSt": "期別の平均 ST（公式・算出期間）",
+      "myRace_meet_st": "今節の ST の推移",
+      "myRace_meet_score": "今節の得点率と準優の目安",
+      "myRace_meet_rank": "今節の順位の推移（当サイトの計算）",
+      "myRace_motor_top2Rate": "モーター2連率の推移（公式の累積）",
+      "myRace_motor_top3Rate": "モーター3連率の推移（公式の累積）",
+      "myRace_course_firstRate": "想定コース（枠なり）の1着率の推移",
+      "myRace_course_top2Rate": "想定コース（枠なり）の2連率の推移",
+      "myRace_course_top3Rate": "想定コース（枠なり）の3連率の推移",
+      "myRace_course_avgSt": "想定コース（枠なり）の平均 ST の推移"
+    },
     "pageTitle": "マイボード | 龍神レーダー",
     "title": "自分だけのダッシュボード",
     "subtitle": "締切もお気に入りの出走も、毎日見る情報を1か所に。開いてすぐ確かめられる",

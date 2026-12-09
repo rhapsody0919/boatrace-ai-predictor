@@ -5084,6 +5084,33 @@
     "close": "關閉此提示"
   },
   "myBoard": {
+    "tabs": {
+      "label": "我的看板分頁",
+      "today": "今日",
+      "race": "比賽"
+    },
+    "race": {
+      "guideTitle": "選擇要看的比賽",
+      "guideHint": "點今日看板的「即將截止的比賽」「收藏選手出賽」「關注的比賽」的列即可開啟",
+      "invalid": "無法讀取比賽，已回到今日看板"
+    },
+    "raceParts": {
+      "myRace_before": "賽前資訊（展示時間、展示ST、零件更換）",
+      "myRace_recent10": "近10場名次",
+      "myRace_period_winRate": "各期勝率（官方）",
+      "myRace_period_top2Rate": "各期前二率（官方）",
+      "myRace_period_top3Rate": "各期前三率（官方）",
+      "myRace_period_avgSt": "各期平均ST（官方）",
+      "myRace_meet_st": "本節ST走勢",
+      "myRace_meet_score": "本節得點率與準優基準",
+      "myRace_meet_rank": "本節排名走勢（本站計算）",
+      "myRace_motor_top2Rate": "馬達前二率走勢（官方累計）",
+      "myRace_motor_top3Rate": "馬達前三率走勢（官方累計）",
+      "myRace_course_firstRate": "預想水道第一率走勢",
+      "myRace_course_top2Rate": "預想水道前二率走勢",
+      "myRace_course_top3Rate": "預想水道前三率走勢",
+      "myRace_course_avgSt": "預想水道平均ST走勢"
+    },
     "pageTitle": "我的看板 | 龍神雷達",
     "title": "專屬於你的儀表板",
     "subtitle": "截止時間、喜愛選手的出賽等，每天要看的資訊集中在一處",

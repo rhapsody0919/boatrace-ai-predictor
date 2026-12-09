@@ -5084,6 +5084,33 @@
     "close": "이 안내 닫기"
   },
   "myBoard": {
+    "tabs": {
+      "label": "마이보드 탭",
+      "today": "오늘",
+      "race": "레이스"
+    },
+    "race": {
+      "guideTitle": "볼 레이스를 고르기",
+      "guideHint": "오늘 보드의 「마감이 가까운 레이스」「즐겨찾기 선수 출주」「관심 레이스」 행을 누르면 열린다",
+      "invalid": "레이스를 읽을 수 없어 오늘 보드로 돌아왔다"
+    },
+    "raceParts": {
+      "myRace_before": "직전 정보(전시 타임·전시 ST·부품 교환)",
+      "myRace_recent10": "최근 10주 착순",
+      "myRace_period_winRate": "기별 승률(공식)",
+      "myRace_period_top2Rate": "기별 2연대율(공식)",
+      "myRace_period_top3Rate": "기별 3연대율(공식)",
+      "myRace_period_avgSt": "기별 평균 ST(공식)",
+      "myRace_meet_st": "이번 시리즈 ST 추이",
+      "myRace_meet_score": "이번 시리즈 득점률과 준결승전 기준",
+      "myRace_meet_rank": "이번 시리즈 순위 추이(본 사이트 계산)",
+      "myRace_motor_top2Rate": "모터 2연대율 추이(공식 누적)",
+      "myRace_motor_top3Rate": "모터 3연대율 추이(공식 누적)",
+      "myRace_course_firstRate": "예상 코스 1착률 추이",
+      "myRace_course_top2Rate": "예상 코스 2연대율 추이",
+      "myRace_course_top3Rate": "예상 코스 3연대율 추이",
+      "myRace_course_avgSt": "예상 코스 평균 ST 추이"
+    },
     "pageTitle": "마이 보드 | 용신 레이더",
     "title": "나만의 대시보드",
     "subtitle": "마감, 즐겨찾기 선수의 출주 등 매일 보는 정보를 한곳에",
