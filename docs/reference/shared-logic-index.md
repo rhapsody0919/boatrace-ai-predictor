@@ -532,6 +532,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/snsDailyRunnerGa4.js` | SNS の暦日の取り込みの GA4 側。snsDailyRunner.js から、collectGa4（割った）・collectSetsuShort・setsu… | collectGa4, setsuShortLink, collectSetsuShort |
 | `scripts/lib/snsDailyRunnerParts.js` | SNS の暦日の取り込みの共通の部品。snsDailyRunner.js から、定数・指標の定義の文（def）・日付の関数を移した（振る舞いは同じ）。 | ptMidnightUtc, SNS_DAILY_LOOKBACK_DAYS, UTM_CAMPAIGNS, SETSU_SHORT_FORMAT, CHANNEL_METRICS ほか16件 |
 | `scripts/lib/snsDailyRunnerStore.js` | SNS の暦日の取り込みの DB 操作（PostgREST）。snsDailyRunner.js の createSnsDailyStore を移した（振る舞い… | createSnsDailyStore |
+| `scripts/lib/snsDailyRunnerVideos.js` | SNS の暦日の取り込みの「チャンネルの全動画の公開から48時間・7日の値」（手で予約したショートを含む。sns_x_send_jobs に依らない）。 | listRecentUploads, dueVideoWindows, collectVideoWindows, VIDEO_WINDOWS, VIDEO_WINDOW_METRICS ほか2件 |
 | `scripts/lib/snsDailyRunnerYoutube.js` | SNS の暦日の取り込みの YouTube 側。snsDailyRunner.js から、collectYoutube・collectEngaged・ytRow… | collectYoutube, collectEngaged, createYoutubeAnalyticsClient |
 | `scripts/lib/snsGa4.js` | SNS の流入の GA4 の共通部分（sns-pdca-loop plan §5）。分析スクリプト（scripts/analysis/sns-pdca-base… | getServiceAccountToken, createGa4Client, X_SOURCES, YOUTUBE_SOURCES, SITE_HOST ほか6件 |
 | `scripts/lib/snsMetricsRunner.js` | SNS の 48h・7d の取り込み（sns-pdca-loop tasks 21、cron `sns_metrics`、plan §5）。 | runSnsMetrics, createXMetricsReader, SNS_METRICS_MAX_JOBS, SNS_METRICS_ALERT_ATTEMPTS, SNS_METRICS_MONITOR_DAYS ほか2件 |
@@ -791,4 +792,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 749 ファイル / export 4007 件。
+対象 750 ファイル / export 4014 件。

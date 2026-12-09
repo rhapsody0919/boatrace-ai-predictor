@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3473,
+    "sourceFiles": 3475,
     "filesWithAccess": 353,
     "tableReaders": 1046,
     "tableWriters": 210,
@@ -30951,7 +30951,7 @@
     {
       "job": "sns_daily",
       "entry": "api/cron/sns-daily.js",
-      "reachableFiles": 31,
+      "reachableFiles": 32,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
