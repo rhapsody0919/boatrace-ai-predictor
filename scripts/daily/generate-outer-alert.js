@@ -34,18 +34,18 @@ export function inputsOf(raceInput, raceId) {
 
 /** 並びの列（null か、上限までの件数の配列。要素の形は縛らない）。DB の CHECK と同じ */
 const LIST_LIMITS = Object.freeze({ cond_top: 3 });
-/** 取り下げた・書き違えた名（2026-12-09 に推論・画面のセッションと名をそろえた。top_trifecta は trifecta_all に替えた） */
-const MISNAMED = Object.freeze({ trifecta_top: "trifecta_all", top_trifecta: "trifecta_all", top_winners: "cond_top" });
+/** 取り下げた・書き違えた名（2026-12-09 に推論・画面のセッションと名をそろえた。top_trifecta・trifecta_all は p_trifecta に替えた。trifecta_all は race_odds のオッズの列名とぶつかる） */
+const MISNAMED = Object.freeze({ trifecta_top: "p_trifecta", top_trifecta: "p_trifecta", trifecta_all: "p_trifecta", top_winners: "cond_top" });
 /** 3連単の組の数と、見込みの和の許す差（推論と合意 2026-12-09） */
 const TRIFECTA_N = 120;
 const SUM_TOLERANCE = 1e-3;
 
 /** 3連単120組の見込み（[w,j,k] の辞書順）の誤り。長さ・各要素 0〜1・和が1 */
 function trifectaAllError(v) {
-  if (!Array.isArray(v) || v.length !== TRIFECTA_N) return `trifecta_all が${TRIFECTA_N}要素の配列でない`;
-  if (!v.every((p) => Number.isFinite(p) && p >= 0 && p <= 1)) return "trifecta_all に 0〜1 でない要素がある";
+  if (!Array.isArray(v) || v.length !== TRIFECTA_N) return `p_trifecta が${TRIFECTA_N}要素の配列でない`;
+  if (!v.every((p) => Number.isFinite(p) && p >= 0 && p <= 1)) return "p_trifecta に 0〜1 でない要素がある";
   const sum = v.reduce((a, p) => a + p, 0);
-  return Math.abs(sum - 1) <= SUM_TOLERANCE ? null : `trifecta_all の和が ${sum} で1でない`;
+  return Math.abs(sum - 1) <= SUM_TOLERANCE ? null : `p_trifecta の和が ${sum} で1でない`;
 }
 
 /** 並びの列の誤り。キーの書き違いは黙って null にしない */
@@ -67,7 +67,7 @@ function shapeError(r, raceDate) {
   if (!BAND(r.alert5_band ?? null) || !BAND(r.alert6_band ?? null)) return "帯が 0〜2 か null でない";
   const rookieBand = [5, 6].find((b) => r[`alert${b}_band`] != null && r.p_top3_rookie[b - 1] != null);
   if (rookieBand) return `新人の${rookieBand}号艇に帯がある`;
-  return trifectaError(r) ?? trifectaAllError(r.trifecta_all) ?? (typeof r.is_female_race === "boolean" ? null : "is_female_race が真偽でない");
+  return trifectaError(r) ?? trifectaAllError(r.p_trifecta) ?? (typeof r.is_female_race === "boolean" ? null : "is_female_race が真偽でない");
 }
 
 /** predict.py の1レースを表の行にする。形が違えば throw（純関数） */
@@ -78,7 +78,7 @@ export function toRow(r, { raceDate, modelVersion, inputs }) {
     race_id: r.race_id, race_date: raceDate, racer_ids: r.racer_ids, p_win: r.p_win, p_top2: r.p_top2, p_top3: r.p_top3, p_top3_rookie: r.p_top3_rookie,
     // キーは全部明示する（バルク insert でキーの集合がずれると NULL で埋まる）
     is_female_race: r.is_female_race, alert5_band: r.alert5_band ?? null, alert6_band: r.alert6_band ?? null, inputs,
-    trifecta_all: r.trifecta_all, cond_top: r.cond_top ?? null, model_version: modelVersion,
+    p_trifecta: r.p_trifecta, cond_top: r.cond_top ?? null, model_version: modelVersion,
   };
 }
 
