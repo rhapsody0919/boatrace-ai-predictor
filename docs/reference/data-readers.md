@@ -10,11 +10,11 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3492 |
-| 読み書きのあるファイル | 356 |
+| 読んだファイル | 3494 |
+| 読み書きのあるファイル | 357 |
 | 表の読み手（箇所） | 1055 |
-| 表の書き手（箇所） | 212 |
-| RPC の呼び手（箇所） | 64 |
+| 表の書き手（箇所） | 213 |
+| RPC の呼び手（箇所） | 65 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 331 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
@@ -2406,7 +2406,7 @@
 - rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:202`
 - rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:173`
 - rpc `get_slit_course_board`: `src/services/venueQueries3.js:304`
-- rpc `outer_alert_racer_history`: `scripts/ml/outer_alert/export.js:77`
+- rpc `outer_alert_racer_history`: `scripts/daily/generate-rookie-daily.js:121`, `scripts/ml/outer_alert/export.js:77`
 - table `a`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:186`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:187`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:188`
 - table `backfill_progress`: `scripts/lib/beforeinfoBackfill/io.js:16`, `scripts/lib/beforeinfoBackfill/io.js:25`, `scripts/lib/beforeinfoBackfill/io.js:41`, `scripts/lib/boatcast/oritenBackfillIo.js:17`, `scripts/lib/boatcast/oritenBackfillIo.js:27` ほか7
 - table `eve_race_deadlines`: `scripts/lib/eveDeadlinesJob.js:80`, `scripts/lib/eveDeadlinesJob.js:274`, `scripts/lib/eveDeadlinesJob.js:399`
@@ -2415,7 +2415,7 @@
 - table `growth_gsc_page_daily`: `scripts/lib/growth/gscPageDaily.js:73`, `scripts/lib/growth/gscPageDaily.js:85`, `scripts/lib/growth/gscPageDaily.js:92`
 - table `growth_url_inspection`: `scripts/lib/growth/urlInspection.js:98`, `scripts/lib/growth/urlInspection.js:109`, `scripts/lib/growth/urlInspection.js:119`
 - table `kb_archive_extra`: `scripts/lib/beforeinfoBackfill/io.js:48`, `scripts/lib/boatcast/oritenBackfillIo.js:76`, `scripts/lib/boatcast/oritenBackfillIo.js:93`
-- table `outer_alert_daily`: `src/services/predictionQueries5.js:104`
+- table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:146`, `src/services/predictionQueries5.js:104`
 - table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:117`, `src/services/predictionQueries5.js:24`
 - table `race_facts`: `scripts/lib/beforeinfoBackfill/io.js:33`, `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/maintenance/update-venue-stats.js:39`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`

@@ -5,11 +5,11 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3492,
-    "filesWithAccess": 356,
+    "sourceFiles": 3494,
+    "filesWithAccess": 357,
     "tableReaders": 1055,
-    "tableWriters": 212,
-    "rpcCallers": 64,
+    "tableWriters": 213,
+    "rpcCallers": 65,
     "nameMentions": 331,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
@@ -31278,6 +31278,7 @@
       "kind": "rpc",
       "name": "outer_alert_racer_history",
       "refs": [
+        "scripts/daily/generate-rookie-daily.js:121",
         "scripts/ml/outer_alert/export.js:77"
       ]
     },
@@ -31366,6 +31367,7 @@
       "kind": "table",
       "name": "outer_alert_daily",
       "refs": [
+        "scripts/daily/generate-rookie-daily.js:146",
         "src/services/predictionQueries5.js:104"
       ]
     },
