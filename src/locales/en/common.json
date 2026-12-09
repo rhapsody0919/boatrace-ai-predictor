@@ -1081,6 +1081,7 @@
       "valuePct": " ({{pct}}%)",
       "baseline": "Nationwide, the course 1 boat won by nige in {{pct}}% of runs from course 2 ({{from}} to {{to}}).",
       "baselineError": "Could not load the nationwide figure.",
+      "baselineLatest": "The nationwide figure is the latest tally and includes runs after this race.",
       "note1": "*The denominator is every run from starting course 2. Today's Boat 2 is assumed to start from course 2; this may differ from the actual entry when a boat moves in.",
       "note2": "*With this many runs, most of the difference between racers is chance. This rate does not describe a racer's trait.",
       "fetchError": "Could not load the runs lost to a nige from course 2."

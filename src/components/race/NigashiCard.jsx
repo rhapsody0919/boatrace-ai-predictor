@@ -17,7 +17,7 @@ import "./Course1LossCard.css";
 const COURSE = 2;
 const slash = (date) => (date ? date.replaceAll("-", "/") : date);
 
-function BaselineLine({ text, baseline }) {
+function BaselineLine({ text, baseline, raceDate }) {
   if (baseline === undefined || baseline?.empty) return null;
   if (baseline === null)
     return (
@@ -25,18 +25,28 @@ function BaselineLine({ text, baseline }) {
         {text("baselineError")}
       </p>
     );
+  // 基準の表は毎朝、今日から見た期間で作り直す。レースの日が期間の終わりより前なら、そのレースより後の走が入っている
+  // （E-23、オーナー 12/9: 表は替えず注記だけ）。時計でなく期間の終わりと比べるので、本当に後の走が入るときだけ出る
+  const later = typeof raceDate === "string" && raceDate < baseline.to;
   return (
-    <p className="course1-loss-sub">
-      {text("baseline", {
-        from: slash(baseline.from),
-        to: slash(baseline.to),
-        pct: baseline.pct,
-      })}
-    </p>
+    <>
+      <p className="course1-loss-sub">
+        {text("baseline", {
+          from: slash(baseline.from),
+          to: slash(baseline.to),
+          pct: baseline.pct,
+        })}
+      </p>
+      {later && (
+        <p className="rwit-as-of" data-testid="nigashi-baseline-latest">
+          {text("baselineLatest")}
+        </p>
+      )}
+    </>
   );
 }
 
-export default function NigashiCard({ player, records, now }) {
+export default function NigashiCard({ player, records, now, raceDate }) {
   const { t } = useTranslation();
   const baseline = useNigashiBaseline();
   if (!player) return null;
@@ -70,7 +80,7 @@ export default function NigashiCard({ player, records, now }) {
             </dd>
           </div>
         </dl>
-        <BaselineLine text={text} baseline={baseline} />
+        <BaselineLine text={text} baseline={baseline} raceDate={raceDate} />
         <div className="course1-loss-notes">
           <p>{text("note1")}</p>
           <p>{text("note2")}</p>

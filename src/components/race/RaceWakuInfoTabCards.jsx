@@ -162,6 +162,7 @@ export function LowerCards({
           player={course2Player}
           records={course2Player ? scopedBefore[course2Player.racerId] : null}
           now={periodAnchor}
+          raceDate={raceId?.slice(0, 10)}
         />
         <TechniqueCard
           t={t}
