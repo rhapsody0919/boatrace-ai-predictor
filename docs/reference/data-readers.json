@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3469,
-    "filesWithAccess": 352,
-    "tableReaders": 1039,
+    "sourceFiles": 3473,
+    "filesWithAccess": 353,
+    "tableReaders": 1046,
     "tableWriters": 210,
     "rpcCallers": 63,
     "nameMentions": 319,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 26,
+    "notInSnapshot": 28,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 75
@@ -8137,6 +8137,18 @@
           ]
         },
         {
+          "ref": "src/services/predictionQueries5.js:60",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:95",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/raceQueries.js:145",
           "op": "select",
           "via": "client",
@@ -11831,6 +11843,12 @@
           "columns": []
         },
         {
+          "ref": "src/services/predictionQueries5.js:61",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/raceQueries.js:85",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -13600,6 +13618,12 @@
         },
         {
           "ref": "src/services/motorQueries8.js:106",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:59",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -17615,6 +17639,12 @@
             "start_time",
             "venue_code"
           ]
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:58",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         },
         {
           "ref": "src/services/racerQueries2.js:53",
@@ -31207,6 +31237,20 @@
         "scripts/lib/beforeinfoBackfill/io.js:48",
         "scripts/lib/boatcast/oritenBackfillIo.js:76",
         "scripts/lib/boatcast/oritenBackfillIo.js:93"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "outer_alert_daily",
+      "refs": [
+        "src/services/predictionQueries5.js:104"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "outer_alert_predictions",
+      "refs": [
+        "src/services/predictionQueries5.js:24"
       ]
     },
     {
