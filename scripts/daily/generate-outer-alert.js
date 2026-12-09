@@ -32,15 +32,21 @@ export function inputsOf(raceInput, raceId) {
   return { 1: pick(1), 5: pick(5), 6: pick(6) };
 }
 
+/** 行の形の誤り（DB の CHECK と同じ条件）。無ければ null（純関数） */
+function shapeError(r, raceDate) {
+  if (!r.race_id?.startsWith(`${raceDate}-`)) return `日付が ${raceDate} でない`;
+  const notSix = ["racer_ids", "p_win", "p_top3", "p_top3_rookie"].find((k) => !six(r[k]));
+  if (notSix) return `${notSix} が6要素でない`;
+  if (!BAND(r.alert5_band ?? null) || !BAND(r.alert6_band ?? null)) return "帯が 0〜2 か null でない";
+  const rookieBand = [5, 6].find((b) => r[`alert${b}_band`] != null && r.p_top3_rookie[b - 1] != null);
+  if (rookieBand) return `新人の${rookieBand}号艇に帯がある`;
+  return typeof r.is_female_race === "boolean" ? null : "is_female_race が真偽でない";
+}
+
 /** predict.py の1レースを表の行にする。形が違えば throw（純関数） */
 export function toRow(r, { raceDate, modelVersion, inputs }) {
-  const where = `${r.race_id}:`;
-  if (!r.race_id?.startsWith(`${raceDate}-`)) throw new Error(`${where} 日付が ${raceDate} でない`);
-  for (const k of ["racer_ids", "p_win", "p_top3", "p_top3_rookie"]) if (!six(r[k])) throw new Error(`${where} ${k} が6要素でない`);
-  if (!BAND(r.alert5_band ?? null) || !BAND(r.alert6_band ?? null)) throw new Error(`${where} 帯が 0〜2 か null でない`);
-  if (r.alert5_band != null && r.p_top3_rookie[4] != null) throw new Error(`${where} 新人の5号艇に帯がある`);
-  if (r.alert6_band != null && r.p_top3_rookie[5] != null) throw new Error(`${where} 新人の6号艇に帯がある`);
-  if (typeof r.is_female_race !== "boolean") throw new Error(`${where} is_female_race が真偽でない`);
+  const error = shapeError(r, raceDate);
+  if (error) throw new Error(`${r.race_id}: ${error}`);
   return {
     race_id: r.race_id, race_date: raceDate, racer_ids: r.racer_ids, p_win: r.p_win, p_top3: r.p_top3, p_top3_rookie: r.p_top3_rookie,
     // キーは全部明示する（バルク insert でキーの集合がずれると NULL で埋まる）
