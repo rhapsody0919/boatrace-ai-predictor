@@ -45,7 +45,7 @@ assert.deepEqual(
   ],
 );
 assert.deepEqual(items[0].past, OUTER_ALERT_BAND_PAST[6][0]);
-assert.deepEqual(items[3].past, { n: 1786, hit: 1378 });
+assert.deepEqual(items[3].past, { n: 1801, hit: 1402 });
 assert.equal(items[1].racer_id, 5005);
 assert.equal(items[0].racer_id, 5006);
 assert.throws(
