@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3463 |
+| 読んだファイル | 3466 |
 | 読み書きのあるファイル | 352 |
-| 表の読み手（箇所） | 1038 |
+| 表の読み手（箇所） | 1039 |
 | 表の書き手（箇所） | 210 |
 | RPC の呼び手（箇所） | 63 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 318 |
@@ -815,7 +815,7 @@
   - `src/services/racerQueries2.js:116` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:337` select(helper:fetchAllByIn)
   - `src/services/racerQueries6.js:36` select(helper:selectByRaceIds)
-  - `src/services/racerQueries9.js:29` select [race_id, race_stage, race_title]
+  - `src/services/racerQueries9.js:30` select [race_id, race_stage, race_title]
   - `src/services/venueQueries3.js:332` select(helper:fetchAllByIn)
 - 書き手（6）: 
   - `scripts/lib/raceConditionsWriter.js:44` upsert(helper:upsertChangedRows) [?]
@@ -991,7 +991,7 @@
   - `src/services/racerQueries7.js:41` select [boat_number, motor_2rate, race_id]
   - `src/services/racerQueries8.js:17` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries8.js:51` select [boat_number, race_id, racer_id]
-  - `src/services/racerQueries9.js:22` select [boat_number, race_id, racer_id]
+  - `src/services/racerQueries9.js:23` select [boat_number, race_id, racer_id]
   - `src/services/sherlockService.js:70` select [boat_2rate, boat_number, grade, local_win_rate, motor_2rate, player_name, race_id, win_rate]
   - `src/services/watsonService.js:76` select [boat_number, player_name, race_id]
 - 書き手（17）: 
@@ -1279,7 +1279,7 @@
   - `src/services/racerQueries6.js:35` select(helper:selectByRaceIds)
   - `src/services/racerQueries8.js:26` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:60` select(helper:fetchAllByIn)
-  - `src/services/racerQueries9.js:44` select(helper:fetchAllByIn)
+  - `src/services/racerQueries9.js:45` select(helper:fetchAllByIn)
   - `src/services/ruleMatchService.js:146` select [payout_place_1, payout_place_2, payout_trifecta, payout_trio, payout_win, race_id, rank1, rank2, rank3]
   - `src/services/venueQueries2.js:50` select(helper:fetchAllByIn)
   - `src/services/venueQueries2.js:147` select(helper:fetchAllByIn)
@@ -1323,7 +1323,7 @@
   - `src/services/motorQueries7.js:21` select [end_date, start_date, venue_code]
   - `src/services/motorQueries8.js:69` select [end_date, grade, start_date, title, total_days, venue_code]
   - `src/services/raceQueries2.js:259` select [end_date, start_date, venue_code]
-  - `src/services/racerQueries9.js:36` select [end_date, grade, start_date, title, venue_code]
+  - `src/services/racerQueries9.js:37` select [end_date, grade, start_date, title, venue_code]
   - `src/services/scheduleQueries.js:71` select [class_code, end_date, kind, start_date, total_days, venue_code]
   - `src/services/scheduleQueries.js:99` select [class_code, end_date, grade, kind, start_date, title, total_days, venue_code]
 - 書き手（0）: なし
@@ -1674,7 +1674,7 @@
   - `src/services/racerQueries2.js:318` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:252` select [race_date, race_id, race_number, venue_code]
   - `src/services/racerQueries6.js:34` select(helper:selectByRaceIds)
-  - `src/services/racerQueries9.js:45` select(helper:fetchAllByIn)
+  - `src/services/racerQueries9.js:46` select(helper:fetchAllByIn)
   - `src/services/ruleMatchService.js:158` select [race_id, start_time]
   - `src/services/scheduleQueries.js:134` select [race_date]
   - `src/services/scheduleQueries.js:214` select [race_date, venue_code]
@@ -2405,7 +2405,7 @@
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_term_stats`: `src/services/racerQueries7.js:86`
-- table `run_facts`: `scripts/lib/raceFactsWrite.js:29`
+- table `run_facts`: `scripts/lib/raceFactsWrite.js:29`, `src/services/racerQueries9.js:74`
 - table `site_feedback`: `src/services/analogyFeedback.js:35`
 - table `site_feedback_hourly`: `scripts/maintenance/content-ops-checks/check-site-feedback-received.js:56`
 - table `sns_send_events`: `scripts/lib/snsSendRunner.js:172`, `scripts/maintenance/verifyData/sns-send-runner-scenes-4.js:174`
