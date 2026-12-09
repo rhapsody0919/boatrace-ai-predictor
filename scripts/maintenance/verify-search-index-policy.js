@@ -51,6 +51,9 @@ const EXPECTED = {
   "/blog/some-post": ["ja"],
   "/venues": ["ja"],
   "/venues/region/kanto": ["ja"],
+  // 区切りの無い似た名は巻き込まない（/guide は /guidelines に当てない）
+  "/guidelines": ALL,
+  "/blogger": ALL,
 };
 
 // vercel.json の規則が当たってはいけない「検索に出す」見本（ja の /race を巻き込まない）
