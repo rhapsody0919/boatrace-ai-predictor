@@ -32,7 +32,8 @@ for (const width of [375, 1440]) {
     for (const c of cells) {
       const win = Number(c.win.match(/(\d+\.\d{2})/)?.[1]);
       const loc = Number(c.local.match(/^(\d+\.\d{2})/)?.[1]);
-      const diff = c.local.match(/^\d+\.\d{2}([+±-]\d+\.\d{2})$/)?.[1]?.replace("±", "");
+      // 符号は + / −（U+2212）/ ±（#4552、M 規則1）
+      const diff = c.local.match(/^\d+\.\d{2}([+±−]\d+\.\d{2})$/)?.[1]?.replace("±", "").replace("−", "-");
       if (!(loc > 0)) {
         expect(diff, "当地 0.00 は差を出さない").toBeUndefined();
         continue;

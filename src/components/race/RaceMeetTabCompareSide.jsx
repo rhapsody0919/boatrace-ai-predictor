@@ -2,7 +2,6 @@
  * RaceMeetTab 比較表の右（PC）／下の注記の段落。人数・準優の目安・対象外の内訳・凡例・出典。
  * 値は RaceMeetTabModel の `buildMeetModel` の結果（m）で受け取る。
  */
-import { mdOf } from "./RaceMeetTabTrendModel";
 import { countLineText } from "../../pure/meetCompareSideRows.js";
 
 // 順位の対象外の内訳で名前を出す上限（超えた分は「ほか◯人」、BOA-697）
@@ -42,32 +41,23 @@ function SeriesNote({ m }) {
   );
 }
 
-// 準優の目安（表の点線の意味）は表のすぐ下に置く。対象外の一覧の後ろに
-// あると、点線を見てから意味が読めるまで4段落離れた（BOA-722）。Ｗ優勝戦の節
-// では、母数を断る注記の次に置く
+// 準優の目安は表のすぐ下に1文だけ置く（点線の名前つき）。点線の意味・確定でない断り・何走時点か・
+// G2 の推定の断りは、列「節内順位」の「?」へ移す（plan.md §14、ファン役・visual-designer の審査の4点目、オーナー承認 12/9）。
+// 点線は目安内の最後の艇の行の下に引くので、表の6艇に目安内が1艇もいないと線が無い。そのときは線の名前を付けない（BOA-756）
 function BorderNote({ m }) {
-  const { t, sp, slots, border, medianRuns, seriesSplit } = m;
+  const { t, slots, border, seriesSplit } = m;
   const { showBorderBadge, borderPendingShown, tableHasInBorder } = m;
   if (!(showBorderBadge || borderPendingShown)) return null;
   return (
     <p className="rmt-border-note">
-      {/* 何走時点の目安かを断る。2日目の朝の目安は、予選終了時の目安と
-          平均0.46点ずれる（BOA-690 の実測。数値は画面に出さない） */}
       {showBorderBadge &&
-        [
-          t(`meetTab.borderLine${goalSuffix(m)}`, { slots, rate: border.toFixed(2) }),
-          // 点線は目安内の最後の艇の行の下に引くので、表の6艇に目安内が
-          // 1艇もいないと点線が無い。そのときに「点線より上が…」と書くと、
-          // 無い線を探させた（BOA-756、PR #1234 ファン評価3周目）
-          t(
-            tableHasInBorder
-              ? `meetTab.borderNote${goalSuffix(m)}`
-              : `meetTab.borderNoneInTable${goalSuffix(m)}`,
-          ),
-          t("meetTab.borderAsOfRuns", { runs: medianRuns }),
-          // G2 の優勝戦の目安は公式の決まりでなく当社の推定（節のページと同じ断り）
-          ...(m.jointGoal === "final" ? [t("meetPage.jointFinalNote")] : []),
-        ].join(sp)}
+        (tableHasInBorder
+          ? t("meetTab.borderLineDotted", {
+              goal: t(`meetTab.forecastGoal${goalSuffix(m)}`),
+              slots,
+              rate: border.toFixed(2),
+            })
+          : t(`meetTab.borderLine${goalSuffix(m)}`, { slots, rate: border.toFixed(2) }))}
       {/* まだ全員が走っていない間は目安を出さない理由を書く（BOA-690）。
           Ｗ優勝戦では「出場選手」が24人か48人か読めないので書き分ける */}
       {borderPendingShown &&
@@ -148,53 +138,11 @@ function BestLegend({ m }) {
   );
 }
 
-// 公式の順位表は52名中3名（賞典除外1・途中帰郷2）を順位から外す。
-// 当社は全員で順位を振るため下位ほどズレる（2026-09-27に若松G1で
-// 実測: 得点率は6/6一致、順位は最大4つ差）。除外の判定材料が
-// 自社データに無いので、合わせにいかずに違いを書く
-function RankSourceNote({ m }) {
-  const { t, sp, board, usesOfficialScore, prelimOver } = m;
-  return (
-    <p className="rmt-rank-note">
-      {/* 公式の備考で外すのは予選の後だけで、そのときは得点率も公式の値になる
-          （rankSourceNoteOfficial）。それ以外は当社の推定（PR #1149 ファン評価2周目） */}
-      {t(
-        usesOfficialScore
-          ? "meetTab.rankSourceNoteOfficial"
-          : "meetTab.rankSourceNote",
-      )}
-      {/* 予選中は公式の前夜の減点・途中帰郷を足している（BOA-782）。得点率が
-          自社の着順点の合計と合わない理由と、その値の時点を書く */}
-      {!usesOfficialScore && board?.officialPrelimAsOf && (
-        <>
-          {sp}
-          {t("meetTab.rankSourceNotePrelimOfficial", {
-            date: mdOf(board.officialPrelimAsOf),
-          })}
-        </>
-      )}
-      {/* 予選の後の扱い（Fは外さない・帰郷は外す）は、予選が終わってから
-          関係する話なので、予選中は出さない（注記が長くなるだけだった） */}
-      {!usesOfficialScore && prelimOver && (
-        <>
-          {sp}
-          {t("meetTab.rankSourceNoteAfterPrelim")}
-        </>
-      )}
-    </p>
-  );
-}
-
 export default function RaceMeetTabCompareSide({ m }) {
   const { t, showSmallSampleLegend, hasMarkNotes, markNotes, sp } = m;
   return (
     <div className="race-split__side">
       <p className="rmt-hint">{t("meetTab.rowHint")}</p>
-      {/* ⚠の意味は表のすぐ下に出す。予選序盤は6艇すべてに⚠が付き、説明が表の下
-          4段落目では「この記号は何か」を探すことになった（BOA-738、ファン評価2周続けて） */}
-      {showSmallSampleLegend && (
-        <p className="rmt-hint">{t("meetTab.smallSampleLegend")}</p>
-      )}
       <SeriesNote m={m} />
       <BorderNote m={m} />
       <p className="rmt-sub">
@@ -203,14 +151,20 @@ export default function RaceMeetTabCompareSide({ m }) {
             前検51位の選手がいた） */}
         {/* Ｗ優勝戦で分けたときは「節の出場」と書かない。下の注記の
             「節全体は◯人」と食い違って読める（BOA-660） */}
-        {countLineText(m)}
+        {/* ⚠の意味は母数の行の頭に短く置く（行を増やさない）。前は表のすぐ下に1段落あった
+            （BOA-738）。順位の出どころは当社計算のときだけ末に断る（公式の値の日は下の注記が言う）。
+            plan.md §14、ファン役・visual-designer の審査の1・2点目、オーナー承認 12/9 */}
+        {[
+          ...(showSmallSampleLegend ? [t("meetTab.smallSampleLegendShort")] : []),
+          countLineText(m),
+          ...(m.usesOfficialScore ? [] : [t("meetTab.countLineOwnCalc")]),
+        ].join(sp)}
       </p>
       <ExcludedList m={m} />
       <BestLegend m={m} />
       {/* 表の印（予選後F・欠場・今節初戦・欠）の説明は金枠の凡例と段落を分ける。
           1段落に混ざると「予選後F」を探す人が金枠の文から読むことになった（BOA-738） */}
       {hasMarkNotes && <p className="rmt-mark-notes">{markNotes.join(sp)}</p>}
-      <RankSourceNote m={m} />
       <p className="rmt-source">{t("basicInfo.meetPretestSource")}</p>
     </div>
   );

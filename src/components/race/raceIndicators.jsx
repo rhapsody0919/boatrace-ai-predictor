@@ -63,6 +63,7 @@ export {
 // 6艇の上位2・下位2の印を付ける種別（意味づけ 2026-11-26）。上位・下位で1着に差が出ると検証した物だけ
 // （周回＝一周・半周ラップとまわり足。docs/knowledge/stat-findings.md 22行）。直線は効き目が確かめられず付けない（同 27行）
 const TIER_KINDS = ["一周", "半周ラップ", "まわり足"];
+const GOLD_KINDS = ["一周", "まわり足"];
 
 export function buildOriginalExhibitionRows(t, originalExhibition) {
   const byBoat = originalExhibition?.byBoat ?? {};
@@ -73,8 +74,9 @@ export function buildOriginalExhibitionRows(t, originalExhibition) {
       shortLabel,
       // 発走の直前に出る値なので直前情報タブへ（展示タイムと同じ扱い）
       category: "beforeInfo",
-      // 金枠も効き目を確かめた種別だけ（直線は値だけ。plan.md §14 の色の決まり、意味づけ 2026-11-30）
-      best: TIER_KINDS.includes(kind)
+      // 金枠も効き目を確かめた種別だけ（直線は値だけ。plan.md §14 の色の決まり、意味づけ 2026-11-30）。
+      // 半周ラップは測る会場が少なく、金の効き目を確かめるだけの数が無い（約460R、M 規則2、オーナー 2026-12-09）ので値だけ
+      best: GOLD_KINDS.includes(kind)
         ? bestOf(candidates, "min", { digits: 2 })
         : null,
       tiers: TIER_KINDS.includes(kind)

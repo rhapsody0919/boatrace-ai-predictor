@@ -5,19 +5,19 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3466,
-    "filesWithAccess": 352,
-    "tableReaders": 1039,
+    "sourceFiles": 3479,
+    "filesWithAccess": 353,
+    "tableReaders": 1046,
     "tableWriters": 210,
     "rpcCallers": 63,
-    "nameMentions": 318,
+    "nameMentions": 331,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 26,
+    "notInSnapshot": 28,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 74
+    "uncoveredFiles": 77
   },
   "tables": {
     "accuracy_cache": {
@@ -3905,6 +3905,9 @@
         "scripts/ml/analogy/tests/test_perrace.py:76",
         "scripts/ml/analogy/tests/test_perrace.py:77",
         "scripts/ml/analogy/tests/test_perrace.py:85",
+        "scripts/ml/outer_alert/predict.py:149",
+        "scripts/ml/outer_alert/predict.py:156",
+        "scripts/ml/outer_alert/predict.py:157",
         "scripts/ml/predict.py:26",
         "scripts/ml/predict_mycroft.py:30",
         "scripts/ml/predict_watson.py:26",
@@ -8137,6 +8140,18 @@
           ]
         },
         {
+          "ref": "src/services/predictionQueries5.js:60",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:95",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/raceQueries.js:145",
           "op": "select",
           "via": "client",
@@ -11831,6 +11846,12 @@
           "columns": []
         },
         {
+          "ref": "src/services/predictionQueries5.js:61",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/raceQueries.js:85",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -13600,6 +13621,12 @@
         },
         {
           "ref": "src/services/motorQueries8.js:106",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:59",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -16654,7 +16681,7 @@
           ]
         },
         {
-          "ref": "scripts/generate-sitemap.js:332",
+          "ref": "scripts/generate-sitemap.js:334",
           "op": "select",
           "via": "client",
           "columns": [
@@ -17617,6 +17644,12 @@
           ]
         },
         {
+          "ref": "src/services/predictionQueries5.js:58",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/racerQueries2.js:53",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -18081,7 +18114,7 @@
             "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/scrape-results.js:293",
             "scripts/daily/todays-volatility-digest.js:148",
-            "scripts/generate-sitemap.js:332",
+            "scripts/generate-sitemap.js:334",
             "scripts/generate-sitemap.js:69",
             "scripts/lib/analogyDispatch.js:75",
             "scripts/lib/analogyV16Exhibition.js:253",
@@ -18181,7 +18214,7 @@
             "scripts/daily/scrape-results.js:293",
             "scripts/daily/update-moriarty-outcomes.js:59",
             "scripts/daily/update-outcome-frequencies.js:43",
-            "scripts/generate-sitemap.js:332",
+            "scripts/generate-sitemap.js:334",
             "scripts/generate-sitemap.js:69",
             "scripts/lib/morningDigestFetch.js:57",
             "scripts/lib/motorPretestRows.js:112",
@@ -18620,7 +18653,17 @@
         "scripts/ml/analogy/v16_morning.py:318",
         "scripts/ml/analogy/v16_morning.py:402",
         "scripts/ml/analogy/v16_pool.py:74",
-        "scripts/ml/analogy/v16_scenario.py:69"
+        "scripts/ml/analogy/v16_scenario.py:69",
+        "scripts/ml/outer_alert/features.py:109",
+        "scripts/ml/outer_alert/predict.py:40",
+        "scripts/ml/outer_alert/predict.py:55",
+        "scripts/ml/outer_alert/predict.py:55",
+        "scripts/ml/outer_alert/predict.py:107",
+        "scripts/ml/outer_alert/predict.py:108",
+        "scripts/ml/outer_alert/predict.py:111",
+        "scripts/ml/outer_alert/predict.py:153",
+        "scripts/ml/outer_alert/tests/test_predict.py:89",
+        "scripts/ml/outer_alert/tests/test_predict.py:93"
       ],
       "external": [],
       "scrapeJobs": [
@@ -30908,7 +30951,7 @@
     {
       "job": "sns_daily",
       "entry": "api/cron/sns-daily.js",
-      "reachableFiles": 31,
+      "reachableFiles": 32,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31206,6 +31249,20 @@
         "scripts/lib/beforeinfoBackfill/io.js:48",
         "scripts/lib/boatcast/oritenBackfillIo.js:76",
         "scripts/lib/boatcast/oritenBackfillIo.js:93"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "outer_alert_daily",
+      "refs": [
+        "src/services/predictionQueries5.js:104"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "outer_alert_predictions",
+      "refs": [
+        "src/services/predictionQueries5.js:24"
       ]
     },
     {
@@ -31551,6 +31608,9 @@
     "scripts/ml/backfill.py",
     "scripts/ml/features.py",
     "scripts/ml/mycroft_sequences.py",
+    "scripts/ml/outer_alert/features.py",
+    "scripts/ml/outer_alert/predict.py",
+    "scripts/ml/outer_alert/tests/test_predict.py",
     "scripts/ml/predict.py",
     "scripts/ml/predict_mycroft.py",
     "scripts/ml/predict_watson.py",

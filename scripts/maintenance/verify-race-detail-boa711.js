@@ -100,7 +100,7 @@ check(
 {
   const st = json("src/locales/ja/common.json");
   const hint = st.termHints.stConsideration;
-  const words = ["枠なり進入の想定", "出遅率は安定率と同じ情報", "抜出は1着の率に差が出ない", "意味が違い", "平均との差の最良", "良し悪しの色は付けません"];
+  const words = ["枠なり進入の想定", "出遅率は安定率と同じ情報", "抜出は1着の率に差が出ない", "金の枠は付けていません", "偶然の幅に収まりました", "良し悪しの色は付けません"]; // 金は外した（M 規則2、H5 オーナー承認 12/9）
   check("ST考察の「?」の文: 枠なり進入の想定・出遅率は安定率と同じ情報・抜出は1着の率に差が出ない・他の表の金の枠とは意味が違う・平均との差の最良", words.every((w) => hint.includes(w)));
   const c = st.stConsideration;
   check("ST考察の上の行は「値の下は平均より高い（多い）・低い（少ない）量、その下が平均」の1行で、期間の行は「選手の値は、このレースより前の走」と日付を含む（オーナー決定 12/2 案A）",
@@ -123,8 +123,7 @@ check(
   const ja = json("src/locales/ja/common.json");
   check(
     "ST考察の「?」・直前情報・モーターの注記に条件を書く（金は差が1.0を超えるとき・⚠が最良なら付けない、⚠の6件、上ほど速い）",
-    ja.termHints.stConsideration.includes("差が1.0を超えるときだけ") &&
-      ja.termHints.stConsideration.includes("⚠の艇が一番良いときは付けません") &&
+    ja.termHints.stConsideration.includes("金の枠は付けていません") && // ST考察の金は外した（M 規則2、H5 オーナー承認 12/9）
       ja.beforeInfo.bestLegend.includes("6件未満") &&
       ja.analysis.motor.exhibitionTrendHeader.includes("上ほど速い"),
   );
@@ -323,7 +322,7 @@ check(
   const bestOfRow = (label) => Object.entries(rows).find(([head]) => head.startsWith(label))?.[1]?.best ?? null;
   check(
     `1b: 直前情報の今節一周・まわり足・直線にも、前走の最良に金枠（描いた表 ${labels.map((l) => `${l}=${JSON.stringify(bestOfRow(l))}`).join(" ")}）`,
-    labels.every((l) => JSON.stringify(bestOfRow(l)) === "[2]"),
+    JSON.stringify(bestOfRow(ja.rowMeetOriLap)) === "[2]" && [ja.rowMeetOriTurn, ja.rowMeetOriStraight].every((l) => JSON.stringify(bestOfRow(l)) === "[]"), // 金は今節一周だけ（M 規則2、H5 オーナー承認 12/9。名前は guard のため前のまま）
   );
 }
 

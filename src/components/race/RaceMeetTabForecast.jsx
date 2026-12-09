@@ -233,23 +233,27 @@ function ForecastSide({ m }) {
   const fin = m.jointGoal === "final" ? "Final" : "";
   return (
     <div className="race-split__side">
+      {/* 表のすぐ下は色の凡例の1行だけ。色の決まり（翌日も予選がある日・2走残り）と必要得点の意味は
+          下の「目安と必要得点の出し方」へ畳む（plan.md §14、ファン役・visual-designer の審査、オーナー承認 12/9） */}
       <p className="rmt-sub">
         {hasBorder
-          ? t(`meetTab.forecastNote${fin}`, {
-              slots,
+          ? t("meetTab.forecastLegend", {
+              goal: t(`meetTab.forecastGoal${fin}`),
               rate: border.toFixed(2),
             })
           : t("meetTab.forecastNoteNoBorder")}
       </p>
-      {/* 得点率の列の青い文字の意味（BOA-711 U2 のファン評価: どこにも書かれていなかった）。
-          文をつなぐ空白の扱い（和文で「。 」にしない）が要らないよう、段落を分ける */}
-      {hasBorder && <p className="rmt-sub">{t(`meetTab.forecastRateBlueNote${fin}`)}</p>}
       {/* 目安の出し方と誤差、必要得点の式は長いので折りたたむ。
           実測の差（若松G1 0.07 / 桐生一般 0.83）まで書くのは、
           「数位ずれる」を具体で示さないと目安の精度を過信されるため */}
       {hasBorder && (
         <details className="rmt-how">
           <summary>{t("meetTab.forecastDetailSummary")}</summary>
+          <p className="rmt-caveat">
+            {t(`meetTab.forecastNote${fin}`, { slots, rate: border.toFixed(2) })}
+          </p>
+          {/* 得点率の列の青い文字の意味（BOA-711 U2 のファン評価: どこにも書かれていなかった） */}
+          <p className="rmt-caveat">{t(`meetTab.forecastRateBlueNote${fin}`)}</p>
           <p className="rmt-caveat">{t("meetTab.forecastDetail", { slots })}</p>
         </details>
       )}
