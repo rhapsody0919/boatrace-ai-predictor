@@ -12,7 +12,10 @@ const MIN_COMFORTABLE_HEIGHT = 320;
 const MIN_UP_HEIGHT = 160;
 
 // preferUp: 表の見出し等の「?」。上にこの高さがあれば上に開き、下の表や図を覆わない
-export function computePopoverPosition(rect, { preferUp = false } = {}) {
+// contentHeight: 開いた後に測った中身の高さ（枠線を含む）。渡せば、決めた側に入らないとき反対の側へ、
+// どちらにも入らなければ「?」から離して画面の中へずらす（375px で見出しの「?」が上に開き、
+// 最後の段が切れて続きの印も無かった。visual-designer 2026-12-09 の案 D）
+export function computePopoverPosition(rect, { preferUp = false, contentHeight } = {}) {
   const left = Math.min(
     Math.max(rect.left, VIEWPORT_MARGIN),
     window.innerWidth - popoverWidth() - VIEWPORT_MARGIN,
@@ -31,6 +34,32 @@ export function computePopoverPosition(rect, { preferUp = false } = {}) {
   const openUp = preferUp
     ? spaceAbove >= MIN_UP_HEIGHT
     : spaceBelow < MIN_COMFORTABLE_HEIGHT && spaceAbove > spaceBelow;
+  const up = () => ({
+    bottom: window.innerHeight - rect.top + 6,
+    left,
+    width: popoverWidth(),
+    maxHeight: spaceAbove,
+  });
+  const down = () => ({
+    top: rect.bottom + 6,
+    left,
+    width: popoverWidth(),
+    maxHeight: Math.max(spaceBelow, 120),
+  });
+  if (contentHeight !== undefined) {
+    const [first, second] = openUp ? [spaceAbove, spaceBelow] : [spaceBelow, spaceAbove];
+    if (contentHeight <= first) return openUp ? up() : down();
+    if (contentHeight <= second) return openUp ? down() : up();
+    // どちらにも入らない: 画面の高さ（下のナビを除く）いっぱいまで使い、「?」の高さを中心に画面の中へ収める
+    const room = window.innerHeight - bottomNav - VIEWPORT_MARGIN * 2;
+    const height = Math.min(contentHeight, room);
+    const centered = rect.top + rect.height / 2 - height / 2;
+    const top = Math.min(
+      Math.max(centered, VIEWPORT_MARGIN),
+      window.innerHeight - bottomNav - VIEWPORT_MARGIN - height,
+    );
+    return { top, left, width: popoverWidth(), maxHeight: room };
+  }
   return openUp
     ? {
         bottom: window.innerHeight - rect.top + 6,
