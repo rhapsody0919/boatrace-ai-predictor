@@ -57,20 +57,27 @@ assert.throws(() => mergeHistory([{ ...part(1), st_all: undefined }]), /st_all �
 // generate: 行の形
 const race = (id, extra = {}) => ({
   race_id: id, racer_ids: [1, 2, 3, 4, 5, 6], p_win: [0.5, 0.2, 0.1, 0.1, 0.05, 0.05], p_top2: [0.7, 0.4, 0.3, 0.3, 0.2, 0.1], p_top3: [0.8, 0.6, 0.5, 0.4, 0.4, 0.3],
-  p_top3_rookie: [null, null, null, null, null, null], is_female_race: false, alert5_band: 1, alert6_band: null, ...extra,
+  p_top3_rookie: [null, null, null, null, null, null], is_female_race: false, alert5_band: 1, alert6_band: null, trifecta_all: Array(120).fill(1 / 120), ...extra,
 });
 const ctx = { raceDate: "2026-12-10", modelVersion: "outer_alert_v1", inputs: {} };
 const row = toRow(race("2026-12-10-01-01", { alert5_band: undefined }), ctx);
 assert.equal(row.model_version, "outer_alert_v1");
 assert.equal(row.alert5_band, null, "帯の無い艇も null のキーを書く");
-assert.deepEqual(Object.keys(row).sort(), ["alert5_band", "alert6_band", "cond_top", "inputs", "is_female_race", "model_version", "p_top2", "p_top3", "p_top3_rookie", "p_win", "race_date", "race_id", "racer_ids", "top_trifecta"]);
-assert.equal(row.top_trifecta, null, "出やすい並びは作り方が決まるまで null");
-assert.deepEqual(toRow(race("2026-12-10-01-01", { top_trifecta: [{ c: [1, 5, 3], p: 0.079 }] }), ctx).top_trifecta, [{ c: [1, 5, 3], p: 0.079 }]);
-assert.throws(() => toRow(race("2026-12-10-01-01", { top_trifecta: [] }), ctx), /top_trifecta/);
-assert.deepEqual(toRow(race("2026-12-10-01-01", { top_trifecta: [{ c: [1, 5, 3] }] }), ctx).top_trifecta, [{ c: [1, 5, 3] }], "p の無い要素も通す");
+assert.deepEqual(Object.keys(row).sort(), ["alert5_band", "alert6_band", "cond_top", "inputs", "is_female_race", "model_version", "p_top2", "p_top3", "p_top3_rookie", "p_win", "race_date", "race_id", "racer_ids", "trifecta_all"]);
+assert.equal(row.trifecta_all.length, 120);
+const tri = (patch) => Object.assign(Array(120).fill(1 / 120), patch);
+assert.throws(() => toRow(race("2026-12-10-01-01", { trifecta_all: undefined }), ctx), /trifecta_all が120要素/, "無ければ止める（NOT NULL）");
+assert.throws(() => toRow(race("2026-12-10-01-01", { trifecta_all: Array(119).fill(1 / 119) }), ctx), /120要素/);
+assert.throws(() => toRow(race("2026-12-10-01-01", { trifecta_all: tri({ 0: -0.001, 1: 1 / 120 + 0.001 }) }), ctx), /0〜1 でない/);
+assert.throws(() => toRow(race("2026-12-10-01-01", { trifecta_all: tri({ 0: null }) }), ctx), /0〜1 でない/);
+assert.throws(() => toRow(race("2026-12-10-01-01", { trifecta_all: tri({ 0: 1 / 120 + 0.0011 }) }), ctx), /和が/);
+assert.equal(toRow(race("2026-12-10-01-01", { trifecta_all: tri({ 0: 1 / 120 + 0.0009 }) }), ctx).trifecta_all.length, 120, "和の差 1e-3 以内は通す");
+assert.throws(() => toRow(race("2026-12-10-01-01", { top_trifecta: [{ c: [1, 5, 3] }] }), ctx), /top_trifecta は trifecta_all の書き違い/, "取り下げた列の名は止める");
 assert.throws(() => toRow(race("2026-12-10-01-01", { trifecta_top: [{ c: [1, 5, 3] }] }), ctx), /書き違い/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { top_winners: [{ w: 1, next: [5, 3] }] }), ctx), /top_winners は cond_top の書き違い/);
-assert.deepEqual(toRow(race("2026-12-10-01-01", { cond_top: [{ first: 1, next: [5, 3, 2] }] }), ctx).cond_top, [{ first: 1, next: [5, 3, 2] }]);
+const cond = [{ first: 1, next: [{ second: 5, p: 0.31, third: [{ boat: 3, p: 0.28 }, { boat: 2, p: 0.25 }] }] }];
+assert.deepEqual(toRow(race("2026-12-10-01-01", { cond_top: cond }), ctx).cond_top, cond);
+assert.equal(row.cond_top, null, "新人でない1着の候補が0艇なら null");
 assert.throws(() => toRow(race("2026-12-10-01-01", { cond_top: [{}, {}, {}, {}] }), ctx), /cond_top が null か1〜3件/);
 assert.throws(() => toRow(race("2026-12-11-01-01"), ctx), /日付/);
 assert.throws(() => toRow(race("2026-12-10-01-01", { p_top3: [1, 2, 3, 4, 5] }), ctx), /p_top3 が6要素/);
