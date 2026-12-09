@@ -23,7 +23,8 @@ function visibleBottomAnchorHeight() {
 
 export function useAdAnchorOffset(enabled) {
   useEffect(() => {
-    if (!enabled) return undefined;
+    // 観測の API が無い所（ボット向け HTML を Node で描く verify-bot-race-function 等）では何もしない
+    if (!enabled || typeof ResizeObserver === "undefined" || typeof MutationObserver === "undefined") return undefined;
     const root = document.documentElement;
     const update = () => root.style.setProperty(VAR, `${visibleBottomAnchorHeight()}px`);
     const resize = new ResizeObserver(update);
