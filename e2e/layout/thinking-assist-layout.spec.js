@@ -26,6 +26,16 @@ test.describe("レイアウト: 思考アシストの PC 表示（BOA-880）", (
         fig: box(".ta-split-fig"),
         side: box(".ta-split-side"),
         foot: box(".ta-foot"),
+        // 枠の中身の右端（枠の右端 − 右の枠線と余白）
+        roughInnerRight: (() => {
+          const e = document.querySelector(".ta-rough-btn");
+          const st = getComputedStyle(e);
+          return (
+            e.getBoundingClientRect().right -
+            parseFloat(st.borderRightWidth) -
+            parseFloat(st.paddingRight)
+          );
+        })(),
       };
     });
 
@@ -59,8 +69,11 @@ test.describe("レイアウト: 思考アシストの PC 表示（BOA-880）", (
     near(m.fig.width, m.side.width, "図と右の列の幅");
     near(m.fig.left, m.page.left, "図の左端");
     near(m.side.right, m.page.right, "右の列の右端");
-    // 枠の右の段（級の並び・件数）は右の列と同じ位置から始まる
-    near(m.roughFoot.left, m.side.left, "枠の右の段の左端");
+    // 枠の右の段（級の並び・件数）は右の列と同じ位置から始まる。
+    // 1200px 以上は2本の棒を横に並べ、右の段（材料を見る）は枠の中身の右端にそろう（思考アシストの PC 案A、オーナー 2026-12-09）
+    if (page.viewportSize().width >= 1200)
+      near(m.roughFoot.right, m.roughInnerRight, "枠の右の段の右端");
+    else near(m.roughFoot.left, m.side.left, "枠の右の段の左端");
   });
 });
 
