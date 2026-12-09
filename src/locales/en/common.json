@@ -2447,8 +2447,8 @@
       "breakdownItem": "{{key}} ×{{count}}",
       "breakdownBoat": "Boat {{boat}} ×{{count}}",
       "listSep": ", ",
-      "note": "Races gathered: {{layer}} (nationwide, {{period}})",
-      "noteTruncated": "Races gathered: the latest {{n}} of {{layer}} (nationwide, {{period}})",
+      "note": "Compared with: {{layer}} (nationwide, {{period}})",
+      "noteTruncated": "Compared with: the latest {{n}} of {{layer}} (nationwide, {{period}})",
       "lines": {
         "both": "Common: {{standard}}% or more; Rare: under {{rare}}%",
         "standard": "Common: {{standard}}% or more",
