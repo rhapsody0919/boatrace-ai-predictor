@@ -33,7 +33,8 @@ test("375px の低い画面: 見出しの「?」の説明を切らずに画面�
     const nav = document.querySelector(".race-bottom-nav")?.getBoundingClientRect().top ?? window.innerHeight;
     return { scroll: n.scrollHeight, client: n.clientHeight, top: r.top, bottom: r.bottom, nav };
   });
-  // 中身は画面より短いので、スクロールせずに全部見える
+  // 中身は画面より短いので、スクロールせずに全部見え、続きの印（下端のぼかし）も出さない
+  await expect(note).not.toHaveClass(/term-hint__popover--scrolls/);
   expect(m.scroll).toBeLessThanOrEqual(m.client + 1);
   expect(m.top).toBeGreaterThanOrEqual(0);
   expect(m.bottom).toBeLessThanOrEqual(m.nav + 1);

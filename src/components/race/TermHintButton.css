@@ -71,14 +71,21 @@
   line-height: 1.6;
   white-space: normal;
   text-align: left;
-  /* 画面いっぱいでも入らない長い中身だけ、下端（と上端）に影を出し続きがあると示す。
-     地の色の覆いは中身と一緒に動き（local）、影は枠に留まる（scroll）ので、端まで来ると影が消える（visual-designer 2026-12-09 案 B） */
-  background:
-    linear-gradient(var(--surface-card) 30%, transparent) center top / 100% 32px no-repeat local,
-    linear-gradient(transparent, var(--surface-card) 70%) center bottom / 100% 32px no-repeat local,
-    radial-gradient(farthest-side at 50% 0, color-mix(in srgb, var(--text-primary) 22%, transparent), transparent) center top / 100% 12px no-repeat scroll,
-    radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--text-primary) 22%, transparent), transparent) center bottom / 100% 12px no-repeat scroll,
-    var(--surface-card);
+  background: var(--surface-card);
+}
+
+/* 画面いっぱいでも入らない長い中身だけ、下端を地の色へぼかして続きがあると示す（visual-designer 2026-12-09 案 B）。
+   背景の影は字の後ろに描かれて見えなかったので、字の上に重なる帯にする。帯は吹き出しの下端に留まり（sticky）、
+   最後まで送ると末尾の空き（下の余白）の上に来て字を隠さない */
+.term-hint__popover--scrolls::after {
+  content: "";
+  position: sticky;
+  bottom: -0.6rem;
+  display: block;
+  height: 2rem;
+  margin: 0 -0.7rem -0.6rem;
+  background: linear-gradient(transparent, var(--surface-card) 85%);
+  pointer-events: none;
 }
 
 /* 集計期間の1行（period）。説明との間に区切り線（案B、オーナー 2026-11-30） */

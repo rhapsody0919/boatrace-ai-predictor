@@ -54,5 +54,6 @@ function insideViewport(rect, { left, bottomNav, contentHeight, openUp }) {
   const top = openUp
     ? Math.max(VIEWPORT_MARGIN, rect.top - 6 - height)
     : Math.min(rect.bottom + 6, lowest);
-  return { top: Math.min(Math.max(top, VIEWPORT_MARGIN), lowest), left, width: popoverWidth(), maxHeight: room };
+  // scrolls: 画面いっぱいでも入らない（吹き出しの下端に続きの印を出す）
+  return { top: Math.min(Math.max(top, VIEWPORT_MARGIN), lowest), left, width: popoverWidth(), maxHeight: room, scrolls: contentHeight > room };
 }

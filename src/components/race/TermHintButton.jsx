@@ -177,7 +177,7 @@ export default function TermHintButton({
             role="note"
             // 長い説明をキーボードでスクロールできるように（Tab の順には入れない）
             tabIndex={-1}
-            className="term-hint__popover"
+            className={`term-hint__popover${position.scrolls ? " term-hint__popover--scrolls" : ""}`}
             // 吹き出しの上にいる間は閉じない（長い説明をスクロールできるように）
             onPointerEnter={handleHoverEnter}
             onPointerLeave={handleHoverLeave}
