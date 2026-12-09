@@ -175,6 +175,13 @@ function PendingHead() {
   );
 }
 
+// 一覧の上（全てのレースが終わった本日・過去の日）に開いて置くときの、取得中の形。何も出さないと、着いた後に
+// 375px で約490px のカードが現れて、先に出ていた出走表の一覧を押し下げた（GSC のモバイルの CLS 不良、2026-12-09 に本番で 0.14）。
+// 高さは CSS（.vdw-card.is-pending-full）で 767px 以下だけ先に取る
+function PendingFull() {
+  return <section className="vds-card vdw-card is-pending-full" aria-hidden="true" data-testid="venue-day-water-card-pending-full" />;
+}
+
 export default function VenueDayWaterCard({ venueCode, date, collapsible = false }) {
   const { t } = useTranslation();
   const { data, failed, retry } = useDay(venueCode, date);
@@ -186,7 +193,7 @@ export default function VenueDayWaterCard({ venueCode, date, collapsible = false
       </section>
     );
   }
-  if (!data) return collapsible ? <PendingHead /> : null;
+  if (!data) return collapsible ? <PendingHead /> : <PendingFull />;
   const { summary } = data;
   const conditionsFailed = data.conditions === null;
   const conditions = data.conditions ?? [];
