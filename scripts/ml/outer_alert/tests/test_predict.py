@@ -7,11 +7,12 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from predict import band, day_gate, from_export, gate, is_rookie, isotonic, predict, top3_prob, trifecta_probs  # noqa: E402
+from predict import band, cond_top, day_gate, from_export, gate, is_rookie, isotonic, predict, top3_prob, trifecta_cond, trifecta_probs  # noqa: E402
 from test_features import inp, race  # noqa: E402
 
 MAN = {"lambda": [0.6, 0.5], "line": {"5": 0.6061, "6": 0.5095}, "band_edges": {"5": [0.6426, 0.6897], "6": [0.5530, 0.6165]},
-       "rookie_rid_over": 5069, "day_gate": {"prev_has_result_ratio": 0.9, "course_coverage": 0.8},
+       "rookie_rid_over": 5069, "trifecta": {"ratio2": [[1.0] * 6] * 6, **{k: {"x": [0.0, 1.0], "y": [0.0, 1.0]} for k in ("cond2", "cond3")}},
+       "day_gate": {"prev_has_result_ratio": 0.9, "course_coverage": 0.8},
        "isotonic": {"eps": 1e-6, **{k: {str(b): {"x": [0.0, 1.0], "y": [0.0, 1.0]} for b in range(1, 7)} for k in ("top3", "top2")}}}
 
 
@@ -64,6 +65,8 @@ def test_predict_rows():
     assert clamps == {"top2": 0, "win": 0}
     assert row["p_top3_rookie"] == [None] * 5 + [0.2] and row["alert6_band"] is None and row["alert5_band"] is not None
     assert sum(row["p_win"]) == pytest.approx(1.0)
+    assert len(row["p_trifecta"]) == 120 and sum(row["p_trifecta"]) == pytest.approx(1.0)
+    assert [x["first"] for x in row["cond_top"]] == [5, 1, 2] and all(len(x["next"]) == 2 for x in row["cond_top"])
 
 
 def test_predict_clamps_order():
@@ -93,3 +96,40 @@ def test_from_export_and_day_gate():
     g = day_gate(EXPORT, EXPORT["races"], MAN)
     assert g["prev_has_result_ratio"] == 0.95 and g["course_coverage"] == pytest.approx(1 / 6) and not g["day_ok"]
     assert g["branch_non_nan"] == pytest.approx(5 / 6)
+
+
+TC = MAN["trifecta"]
+
+
+def test_trifecta_cond_identity_is_henery_stern():
+    """比が全部1・isotonic が恒等なら Henery–Stern と同じ。比と補正を掛けても120組の和は1"""
+    p = np.array([[0.4, 0.2, 0.15, 0.1, 0.1, 0.05]])
+    t, _, _ = trifecta_cond(p, 0.6, 0.5, TC["ratio2"], TC["cond2"], TC["cond3"], 1e-6)
+    assert np.abs(t - trifecta_probs(p, 0.6, 0.5)).max() < 1e-12
+    r = np.ones((6, 6)); r[0, 4] = 2.0
+    t, q2, q3 = trifecta_cond(p, 0.6, 0.5, r, {"x": [0.0, 1.0], "y": [0.0, 0.5]}, {"x": [0.0, 0.5, 1.0], "y": [0.1, 0.2, 0.9]}, 1e-6)
+    assert t.sum() == pytest.approx(1.0) and np.allclose(q2.sum(2), 1) and np.allclose(q3[0, 0, 1].sum(), 1)
+
+
+def test_trifecta_cond_tree_matches_table():
+    """木の P(j|w)・P(k|w,j) は120組から出した値と一致し、1着の和は p（画面のセッションと合意、2026-12-09）"""
+    p = np.array([[0.4, 0.2, 0.15, 0.1, 0.1, 0.05]])
+    t, q2, q3 = trifecta_cond(p, 0.6, 0.5, np.ones((6, 6)), {"x": [0.0, 1.0], "y": [0.0, 0.5]}, {"x": [0.0, 0.5, 1.0], "y": [0.1, 0.2, 0.9]}, 1e-6)
+    tri = np.zeros((6, 6, 6))
+    from predict import PERMS
+    tri[PERMS[:, 0], PERMS[:, 1], PERMS[:, 2]] = t[0]
+    assert np.allclose(tri.sum((1, 2)), p[0])
+    assert np.allclose(tri.sum(2) / tri.sum((1, 2))[:, None], q2[0])
+    assert np.allclose(tri[2, 0] / tri[2, 0].sum(), q3[0, 2, 0])
+
+
+def test_cond_top_shape():
+    """1着は新人を除く上位3艇、2着・3着は新人も可で2艇ずつ、1着・2着と重ならない。候補が無ければ None"""
+    pw = np.array([0.1, 0.1, 0.1, 0.15, 0.2, 0.35])
+    _, q2, q3 = trifecta_cond(pw[None], 0.6, 0.5, TC["ratio2"], TC["cond2"], TC["cond3"], 1e-6)
+    out = cond_top(pw, q2[0], q3[0], np.array([False] * 5 + [True]))
+    assert [x["first"] for x in out] == [5, 4, 1]
+    assert [n["second"] for n in out[0]["next"]] == [6, 4]
+    assert all(t["boat"] not in (x["first"], n["second"]) for x in out for n in x["next"] for t in n["third"])
+    assert out[0]["next"][0]["p"] == pytest.approx(q2[0, 4, 5])
+    assert cond_top(pw, q2[0], q3[0], np.ones(6, bool)) is None

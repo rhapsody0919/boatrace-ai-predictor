@@ -89,6 +89,42 @@ def isotonic(x: np.ndarray, xs, ys, eps: float) -> np.ndarray:
     return np.clip(np.interp(x, xs, ys), eps, 1 - eps)
 
 
+def trifecta_cond(p: np.ndarray, l2: float, l3: float, ratio, c2: dict, c3: dict, eps: float) -> tuple:
+    """(R,6) → 3連単 (R,120)・条件つき2着 Q2[r,w,j]・条件つき3着 Q3[r,w,j,k]（研究の marks_cond_calib.py の (b)、依頼元 2026-12-09）。
+    1着は p のまま。2着は p^λ2 に1着の艇ごとの経験の比 ratio[w,j] を掛けて w ごとに割り、3着は Henery–Stern（1着・2着を除いて割る）。
+    2着・3着それぞれに全組まとめて当てた isotonic（manifest の trifecta.cond2・cond3）を要素ごとに掛け、残りの艇で和が1になるよう割り直す。
+    6艇の表の p_top2・p_top3（艇ごとの isotonic）とは作りが違うので、畳んでも一致しない。畳んだ値はどこにも出さない"""
+    eye = np.eye(6, dtype=bool)
+    num = (p ** l2)[:, None, :] * np.asarray(ratio)[None, :, :]
+    num[:, eye] = 0
+    q2 = num / num.sum(2, keepdims=True)
+    q2 = np.where(~eye, isotonic(q2, c2["x"], c2["y"], eps), 0.0)
+    q2 = q2 / q2.sum(2, keepdims=True)
+    q3 = np.zeros((len(p), 6, 6, 6))
+    for w, j in itertools.permutations(range(6), 2):
+        x = p ** l3
+        x[:, [w, j]] = 0
+        q3[:, w, j] = x / x.sum(1, keepdims=True)
+    m3 = q3 > 0
+    q3 = np.where(m3, isotonic(q3, c3["x"], c3["y"], eps), 0.0)
+    q3 = q3 / np.where(m3.any(3, keepdims=True), q3.sum(3, keepdims=True), 1.0)
+    i, j, k = PERMS[:, 0], PERMS[:, 1], PERMS[:, 2]
+    return p[:, i] * q2[:, i, j] * q3[:, i, j, k], q2, q3
+
+
+def cond_top(pw: np.ndarray, q2: np.ndarray, q3: np.ndarray, rookie: np.ndarray, n_first: int = 3, n_next: int = 2) -> list | None:
+    """1レースの木（オーナーの決定 2026-12-09）。1着の見込み pw の上位 n_first 艇（新人は除く）ごとに、条件つき2着の上位 n_next 艇と、その各々に条件つき3着の上位 n_next 艇。
+    p は条件つきの確率（2着 P(j|w)・3着 P(k|w,j)）。3着の % を出すかは画面が決める（較正が届かない、依頼元 2026-12-09）。候補が無ければ None"""
+    out = []
+    for w in [int(b) for b in np.argsort(-pw, kind="stable") if not rookie[b]][:n_first]:
+        nxt = []
+        for j in [int(b) for b in np.argsort(-q2[w], kind="stable") if b != w][:n_next]:
+            th = [int(b) for b in np.argsort(-q3[w, j], kind="stable") if b not in (w, j)][:n_next]
+            nxt.append(dict(second=j + 1, p=float(q2[w, j]), third=[dict(boat=b + 1, p=float(q3[w, j, b])) for b in th]))
+        out.append(dict(first=w + 1, next=nxt))
+    return out or None
+
+
 def lp3(p3: np.ndarray) -> np.ndarray:
     p = np.clip(p3, 1e-4, 1 - 1e-4)
     return np.log(p / (1 - p))
@@ -130,6 +166,8 @@ def predict(inp: dict, man: dict, model, growth) -> tuple[list, list, dict]:
                 for p, k in ((p3, "top3"), (p2, "top2")))
     # 別々に補正するので順が逆になりうる。艇ごとに 1着 ≤ 2着内 ≤ 3着内 に抑えて書く（画面と較正の集計が同じ値を見る、画面のセッション 2026-12-09）
     p2o, pwo = np.minimum(p2c, p3c), np.minimum(pw, np.minimum(p2c, p3c))
+    tc = man["trifecta"]  # 木と120組（6艇の表とは作りが違う、上の trifecta_cond）
+    p_tri, q2, q3 = trifecta_cond(pw, *man["lambda"], tc["ratio2"], tc["cond2"], tc["cond3"], iso["eps"])
     adult = ~rookie.reshape(-1, 6)
     clamps = dict(top2=int(((p2o < p2c) & adult).sum()), win=int(((pwo < pw) & adult).sum()))
     rows = []
@@ -139,7 +177,8 @@ def predict(inp: dict, man: dict, model, growth) -> tuple[list, list, dict]:
         rows.append(dict(race_id=race_id, racer_ids=[int(x) for x in g["rid"]],
                          p_win=[float(x) for x in pwo[k]], p_top2=[float(x) for x in p2o[k]], p_top3=[float(x) for x in p3c[k]],
                          p_top3_rookie=[float(x) if r else None for x, r in zip(g["p3_rookie"], rk)],
-                         is_female_race=bool(g["fg"].iloc[0] == "female"), alert5_band=bands[5], alert6_band=bands[6]))
+                         is_female_race=bool(g["fg"].iloc[0] == "female"), alert5_band=bands[5], alert6_band=bands[6],
+                         p_trifecta=[float(x) for x in p_tri[k]], cond_top=cond_top(pw[k], q2[k], q3[k], rk)))
     return rows, skipped, clamps
 
 
