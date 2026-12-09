@@ -38,3 +38,21 @@ test("375px の低い画面: 見出しの「?」の説明を切らずに画面�
   expect(m.top).toBeGreaterThanOrEqual(0);
   expect(m.bottom).toBeLessThanOrEqual(m.nav + 1);
 });
+
+// 見出しの「?」は上へ開くのが決まりだが、上の余白（160px 以上）に中身（約215px）が入らず下に入るときは、下へ開いて全部出す
+test("375px: 上に入らない見出しの「?」は、入る下の側へ開く", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await stubRacerScopedRuns(page, runs());
+  await page.goto(RACE);
+  await page.locator(".race-tabs-btn", { hasText: /^枠別情報$/ }).click();
+  const button = page.locator(".six-boat-course .term-hint__button").first();
+  await button.evaluate((n) => n.scrollIntoView({ block: "start" }));
+  await button.evaluate((n) => window.scrollBy(0, n.getBoundingClientRect().top - 190));
+  const box = await button.boundingBox();
+  await button.click();
+  const note = page.getByRole("note");
+  await expect(note).toBeVisible();
+  const m = await note.evaluate((n) => ({ scroll: n.scrollHeight, client: n.clientHeight, top: n.getBoundingClientRect().top }));
+  expect(m.top).toBeGreaterThan(box.y + box.height);
+  expect(m.scroll).toBeLessThanOrEqual(m.client + 1);
+});
