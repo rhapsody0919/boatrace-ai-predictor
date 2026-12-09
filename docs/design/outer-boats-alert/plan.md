@@ -171,7 +171,7 @@ erDiagram
 |---|---|---|
 | 関門・締切・帯・新人の定義・配列の組み立て | `scripts/ml/outer_alert/tests/`（pytest。モデルの要らない純粋関数） | CI の ml-tests に載せる（人の PR H1） |
 | Python の一致 | 手元（モデルは Storage にあり CI には鍵が無い） | 本体の期の1か月の全レースで、export→features→predict の値が研究の more_model.load() の出力（M_DROP=w,b2,b2_rank、FULL の26列＋M2 の8列）と stage1/m2/more-preds-main.pkl の p_M と 1e-6 以内 |
-| 朝の値の一致 | 6a の PR と本番の初日 | 例のレースで、本番の朝の特徴量と研究の台本の値を1行ずつ照らす（spec FR-5 の受入）。朝に作った特徴量は Storage に JSON で残し、初日の翌日に組み直した値と比べる |
+| 朝の値の一致 | 6a の PR と本番の初日 | 例のレースで、本番の朝の特徴量と研究の台本の値を1行ずつ照らす（spec FR-5 の受入）。朝に作った特徴量は Actions の artifact（30日、ops-draft §1）に JSON で残し、初日の翌日に組み直した値と比べる |
 | 取得と画面 | `e2e/outer-alert.spec.js`（表に行ができてから録る）・layout | アラート・昨日の結果・新人・カード・0件の日 |
 
 ## 8. PR の順（1本は300行・5ファイル以内。H は人の PR）
