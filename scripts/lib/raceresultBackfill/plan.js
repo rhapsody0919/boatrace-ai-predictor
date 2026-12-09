@@ -107,6 +107,11 @@ export const V0_COLUMNS = Object.freeze(
   ["weather", "wind_direction", "wind_speed", "wave_height", "temperature", "water_temperature"].map((col) => ({ col, now: (r) => r[col] })),
 );
 
+const tally = (c, kind) => {
+  const t = { match: 0, mismatch: 0, filled: 0, lost: 0, bothNull: 0, skip: 0, ...(c ?? {}) };
+  return { ...t, [kind]: t[kind] + 1 };
+};
+
 const addDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
 
 export function v0Days(p = V0_POLICY) {
@@ -117,17 +122,19 @@ export function v0Days(p = V0_POLICY) {
 
 export { pickSpread };
 
+/** 取り直したページの気象を本体の列の名と形にする（風向は名。読めていなければ null） */
+const weatherNow = (c) => (hasAnyWeather(c)
+  ? { weather: c.weather, wind_direction: convertWindDirection(c.windDirection), wind_speed: c.windVelocity, wave_height: c.waveHeight, temperature: c.airTemp, water_temperature: c.waterTemp }
+  : null);
+
 /** 1レースを数えに足す（本体の race_conditions の行と、取り直したページの値。風向は名で比べる） */
 export function tallyV0(acc, raceId, stored, conditions, p = V0_POLICY) {
-  const now = hasAnyWeather(conditions)
-    ? { weather: conditions.weather, wind_direction: convertWindDirection(conditions.windDirection), wind_speed: conditions.windVelocity, wave_height: conditions.waveHeight, temperature: conditions.airTemp, water_temperature: conditions.waterTemp }
-    : null;
+  const now = weatherNow(conditions);
   const cols = { ...(acc.cols ?? {}) };
   const mismatches = [...(acc.mismatches ?? [])];
   for (const spec of V0_COLUMNS) {
     const kind = compareCell(spec, stored ?? {}, now);
-    const c = { match: 0, mismatch: 0, filled: 0, lost: 0, bothNull: 0, skip: 0, ...(cols[spec.col] ?? {}) };
-    cols[spec.col] = { ...c, [kind]: c[kind] + 1 };
+    cols[spec.col] = tally(cols[spec.col], kind);
     if ((kind === "mismatch" || kind === "lost") && mismatches.length < p.maxMismatches) {
       mismatches.push({ col: spec.col, raceId, stored: stored?.[spec.col] ?? null, now: now?.[spec.col] ?? null });
     }
