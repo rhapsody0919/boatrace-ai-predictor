@@ -55,6 +55,13 @@ test("基準の期間の終わりがレースの日より後なら、基準の�
   await expect(card.getByTestId("nigashi-baseline-latest")).toHaveText(NOTE);
 });
 
+test("基準の期間の終わりがレースの日と同じでも、同じ日の後のレースが入るので注記する", async ({
+  page,
+}) => {
+  const card = await open(page, "2026-09-27");
+  await expect(card.getByTestId("nigashi-baseline-latest")).toHaveText(NOTE);
+});
+
 test("基準の期間がレースの前日までなら注記しない", async ({ page }) => {
   const card = await open(page, "2026-09-26");
   await expect(card.getByTestId("nigashi-baseline-latest")).toHaveCount(0);
