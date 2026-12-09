@@ -9,7 +9,7 @@
  *   - 締切の前と後の分け方（今日でなければ全部が締切の後）と、締切の前の艇ごとの件数
  *   - 結果: 着の無いレースは pending で分母に入れない。完走しなかった艇は3着内でない側。1〜3着が hit
  *   - 昨日の結果: alerts の excluded の行は外す。pos null（着なし）は3着内でない側、1〜6・null 以外の pos は RangeError。race_id から場・R。不正な行は RangeError
- *   - 直近の集計: 30日そろうまで率を伏せ、n件中m件と日数だけ。そろえば率と全レースの率。窓より古い日は入れない。欠けた艇は RangeError
+ *   - 直近の集計: 件数と率（全レースの率も）を出し、30日そろうまでは full=false。窓より古い日は入れない。欠けた艇は RangeError
  */
 import assert from "node:assert/strict";
 import { judgeAlerts, listAlerts, resultsFromDaily, splitByDeadline, summarizeRecent } from "../../src/pure/outerAlert.js";
@@ -71,14 +71,14 @@ const day = (race_date, a5, a6) => ({
   boats: { 5: { all_n: 150, all_top3: 54, alert_n: a5[0], alert_top3: a5[1] }, 6: { all_n: 150, all_top3: 39, alert_n: a6[0], alert_top3: a6[1] } },
 });
 const short = summarizeRecent([day("2026-12-09", [8, 6], [9, 5]), day("2026-12-08", [10, 7], [7, 5])]);
-assert.deepEqual([short.days, short.from, short.to, short.showRate], [2, "2026-12-08", "2026-12-09", false]);
-assert.deepEqual(short.boats[5], { n: 18, hit: 13, rate: null, baseRate: null });
+assert.deepEqual([short.days, short.from, short.to, short.full], [2, "2026-12-08", "2026-12-09", false]);
+assert.deepEqual(short.boats[5], { n: 18, hit: 13, rate: 13 / 18, baseRate: 108 / 300 });
 const month = Array.from({ length: 31 }, (_, k) => {
   const d = new Date(Date.UTC(2026, 11, 9 - k)).toISOString().slice(0, 10);
   return k === 30 ? day(d, [100, 0], [100, 0]) : day(d, [10, 7], [10, 6]); // 31日目は窓の外
 });
 const full = summarizeRecent(month);
-assert.deepEqual([full.days, full.showRate, full.from], [30, true, "2026-11-10"]);
+assert.deepEqual([full.days, full.full, full.from], [30, true, "2026-11-10"]);
 assert.deepEqual([full.boats[5].n, full.boats[5].hit, full.boats[5].rate], [300, 210, 0.7]);
 assert.equal(full.boats[6].baseRate, 0.26);
 assert.throws(() => summarizeRecent([{ race_date: "2026-12-09", boats: { 5: day("x", [1, 1], [1, 1]).boats[5] } }]), RangeError);

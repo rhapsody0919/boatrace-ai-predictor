@@ -25,5 +25,5 @@ export const OUTER_ALERT_PAST_PERIOD = Object.freeze({
   to: "2025-12-02",
 });
 
-/** 直近の集計で割合を出すのに要る日数（spec FR-1: それまでは「n件中m件（○日分）」で率を伏せる） */
-export const OUTER_ALERT_RATE_MIN_DAYS = 30;
+/** 直近の集計の窓の日数。30日たつまでは「n件中m件（X%、○日分）」と日数を添える（spec FR-1 を 2026-12-09 に替えた、オーナーの「割合も載せる」） */
+export const OUTER_ALERT_WINDOW_DAYS = 30;

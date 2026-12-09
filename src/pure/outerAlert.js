@@ -6,12 +6,12 @@
  * - 中止のレースと、欠場の艇がいるレースは一覧と結果から外す（plan §5「返還・欠場のレースは数えない」）
  * - 今日の確定分: 着が無いレース（未確定）は分母に入れない。完走しなかった艇（rank が null）は3着内でない側に入れる
  * - 昨日の結果: 朝のジョブが outer_alert_daily.alerts に書いた着と除外の印をそのまま使う（anon は race_facts を読めない）
- * - 直近の集計は OUTER_ALERT_RATE_MIN_DAYS 日そろうまで rate を null にする（1日分の率を見出しにしない）
+ * - 直近の集計は件数と割合を並べ、窓（30日）がそろうまでは full を false にして画面が日数を添える。1日分（昨日の結果）は率を出さない
  */
 import { parseRaceId } from "./raceId.js";
 import {
   OUTER_ALERT_BAND_PAST,
-  OUTER_ALERT_RATE_MIN_DAYS,
+  OUTER_ALERT_WINDOW_DAYS,
 } from "./outerAlertBands.js";
 
 const OUTER_BOATS = [5, 6];
@@ -118,14 +118,14 @@ export function resultsFromDaily(dailyRow) {
 
 /**
  * 直近の前日の要約（outer_alert_daily の行、新しい順でも古い順でもよい）から艇ごとの合計。
- * days が OUTER_ALERT_RATE_MIN_DAYS に届くまで rate・baseRate は null。
+ * rate・baseRate は件数が0なら null。full は窓の日数がそろったか（そろうまで画面は「○日分」を添える）。
  * @param {Array<{race_date:string, boats: Record<string, {all_n:number, all_top3:number, alert_n:number, alert_top3:number}>}>} dailyRows
  * @param {number} [windowDays=30]
  */
-export function summarizeRecent(dailyRows, windowDays = OUTER_ALERT_RATE_MIN_DAYS) {
+export function summarizeRecent(dailyRows, windowDays = OUTER_ALERT_WINDOW_DAYS) {
   const sorted = [...dailyRows].sort((a, b) => b.race_date.localeCompare(a.race_date)).slice(0, windowDays);
   const days = sorted.length;
-  const showRate = days >= OUTER_ALERT_RATE_MIN_DAYS;
+  const full = days >= windowDays;
   const boats = {};
   for (const boat of OUTER_BOATS) {
     const sum = { all_n: 0, all_top3: 0, alert_n: 0, alert_top3: 0 };
@@ -137,15 +137,15 @@ export function summarizeRecent(dailyRows, windowDays = OUTER_ALERT_RATE_MIN_DAY
     boats[boat] = {
       n: sum.alert_n,
       hit: sum.alert_top3,
-      rate: showRate && sum.alert_n > 0 ? sum.alert_top3 / sum.alert_n : null,
-      baseRate: showRate && sum.all_n > 0 ? sum.all_top3 / sum.all_n : null,
+      rate: sum.alert_n > 0 ? sum.alert_top3 / sum.alert_n : null,
+      baseRate: sum.all_n > 0 ? sum.all_top3 / sum.all_n : null,
     };
   }
   return {
     days,
     from: days ? sorted[days - 1].race_date : null,
     to: days ? sorted[0].race_date : null,
-    showRate,
+    full,
     boats,
   };
 }
