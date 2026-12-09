@@ -10,14 +10,14 @@
     "tableReaders": 1039,
     "tableWriters": 210,
     "rpcCallers": 63,
-    "nameMentions": 318,
+    "nameMentions": 319,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 26,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 74
+    "uncoveredFiles": 75
   },
   "tables": {
     "accuracy_cache": {
@@ -18620,7 +18620,8 @@
         "scripts/ml/analogy/v16_morning.py:318",
         "scripts/ml/analogy/v16_morning.py:402",
         "scripts/ml/analogy/v16_pool.py:74",
-        "scripts/ml/analogy/v16_scenario.py:69"
+        "scripts/ml/analogy/v16_scenario.py:69",
+        "scripts/ml/outer_alert/features.py:109"
       ],
       "external": [],
       "scrapeJobs": [
@@ -31551,6 +31552,7 @@
     "scripts/ml/backfill.py",
     "scripts/ml/features.py",
     "scripts/ml/mycroft_sequences.py",
+    "scripts/ml/outer_alert/features.py",
     "scripts/ml/predict.py",
     "scripts/ml/predict_mycroft.py",
     "scripts/ml/predict_watson.py",
