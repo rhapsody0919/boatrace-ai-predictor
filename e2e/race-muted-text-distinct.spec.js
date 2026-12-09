@@ -38,10 +38,13 @@ for (const theme of ["light", "dark"]) {
     await expect(muted).toBeVisible();
     const colors = await card.evaluate((c) => ({
       muted: getComputedStyle(c.querySelector(".course1-loss-row.is-muted dd")).color,
+      note: getComputedStyle(c.querySelector(".course1-loss-row.is-muted dd small")).color,
       body: getComputedStyle(c.querySelector(".course1-loss-who")).color,
       bg: getComputedStyle(c).backgroundColor,
     }));
     expect(contrast(colors.muted, colors.body)).toBeGreaterThanOrEqual(2.4);
     expect(contrast(colors.muted, colors.bg)).toBeGreaterThanOrEqual(4.5);
+    // 横の（11%）も同じ薄さ。注だけ補助の色のままだと、薄くした値より濃く見えた（visual-designer 2026-12-09）
+    expect(colors.note).toBe(colors.muted);
   });
 }
