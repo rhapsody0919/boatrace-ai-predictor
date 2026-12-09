@@ -2,8 +2,8 @@
 
   python scripts/ml/outer_alert/predict.py --dir <dir> [--models scripts/ml/models/outer_alert/v1]
 入出力の形は共有メモ outer-alert-io-contract（DB・朝のジョブのセッションと合わせた物）。日の関門で落ちたら races を空にして終了コード 1。
-流れ: 関門 → 汎用モデル（M2）の1着 → 2着・3着を直に学んだ C1（1着を条件に2着、1・2着を条件に3着）→ 3連単120組・木・6艇の2着内・3着内。
-アラートの線・帯と成長モデルの入力は、別に Henery–Stern（λ manifest）で作る3着内。表の p_top3（C1）とアラートの札の元の3着内は別の値（オーナーの決定 2026-12-09）。
+流れ: 関門 → 汎用モデル（M2）の1着 → 2着・3着を直に学んだ C1（1着を条件に2着、1・2着を条件に3着）→ 3連単120組・木・6艇の2着内・3着内 → 5・6号艇の線・帯（C1 の3着内）。
+新人の成長モデルの入力だけは、Henery–Stern（λ manifest）の3着内（成長モデルがその値で学んだため。依頼元 2026-12-09）。
 値は manifest.json に固定（plan §3）。C1 の作りは研究の cond_model.py（stage_feats・stage_probs）と同じ。
 """
 import argparse
@@ -170,7 +170,7 @@ def predict(inp: dict, man: dict, model, growth, b2: list, b3: list) -> tuple[li
     df["p"] = model.predict(df[M2_COLS])
     pw = df["p"].to_numpy().reshape(-1, 6)
     pw = pw / pw.sum(1, keepdims=True)
-    p3 = top3_prob(trifecta_probs(pw, *man["lambda"]))  # アラートの線・帯と成長モデルの入力（HS）
+    p3 = top3_prob(trifecta_probs(pw, *man["lambda"]))  # 新人の成長モデルの入力（HS）
     df["p3"] = p3.reshape(-1)
     p_tri, q2, q3 = cond_probs(b2, b3, df[M2_COLS].to_numpy(float).reshape(-1, 6, len(M2_COLS)), pw)
     p2c, p3c = top3_prob(p_tri, 2), top3_prob(p_tri)  # 6艇の表の2着内・3着内（C1 の周辺。1着 ≤ 2着内 ≤ 3着内 は自然に成り立つ）
@@ -187,7 +187,7 @@ def predict(inp: dict, man: dict, model, growth, b2: list, b3: list) -> tuple[li
     rows = []
     for k, (race_id, g) in enumerate(df.groupby("race_id", sort=True)):
         rk = rookie[g.index]
-        bands = {b: None if rk[b - 1] else band(p3[k, b - 1], man["line"][str(b)], man["band_edges"][str(b)]) for b in (5, 6)}
+        bands = {b: None if rk[b - 1] else band(p3c[k, b - 1], man["line"][str(b)], man["band_edges"][str(b)]) for b in (5, 6)}
         rows.append(dict(race_id=race_id, racer_ids=[int(x) for x in g["rid"]],
                          p_win=[float(x) for x in pw[k]], p_top2=[float(x) for x in p2c[k]], p_top3=[float(x) for x in p3c[k]],
                          p_top3_rookie=[float(x) if r else None for x, r in zip(g["p3_rookie"], rk)],

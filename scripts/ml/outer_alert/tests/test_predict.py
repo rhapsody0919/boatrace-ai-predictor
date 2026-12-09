@@ -56,6 +56,7 @@ def test_predict_rows():
     assert len(row["p_trifecta"]) == 120 and sum(row["p_trifecta"]) == pytest.approx(1.0)
     assert [x["first"] for x in row["cond_top"]] == [5, 1, 2] and all(len(x["next"]) == 2 for x in row["cond_top"])
     assert row["p_top3_rookie"] == [None] * 5 + [0.2] and row["alert6_band"] is None and row["alert5_band"] is not None
+    assert row["alert5_band"] == band(row["p_top3"][4], MAN["line"]["5"], MAN["band_edges"]["5"])  # 札は表と同じ C1 の3着内で引く
     assert sum(row["p_win"]) == pytest.approx(1.0)
 
 
