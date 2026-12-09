@@ -108,9 +108,15 @@ function RaceRow({ row, hidden }) {
   );
 }
 
+// この時刻より後は締切前のレースが残らない（ミッドナイトの最終の締切は 22:45、録画 2026-12-05 等で確かめた）。
+// 読み込み中に高さを取っても、着いた後に節ごと消えて下のカードが約300px 上へ詰まった（GSC のモバイルの CLS 不良、
+// 2026-12-09 の 23時台に本番の 375px で 0.15）ので、この後は取らない。ミッドナイトの無い日の 20:45〜22:50 は残る
+const NO_UPCOMING_AFTER = "22:50";
+
 export default function UpcomingDeadlineRaces({ venuesData, nowHHMM, loading }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  if (loading && nowHHMM >= NO_UPCOMING_AFTER) return null;
   if (loading) {
     return (
       <div
