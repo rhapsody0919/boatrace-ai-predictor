@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3465,
+    "sourceFiles": 3467,
     "filesWithAccess": 352,
     "tableReaders": 1039,
     "tableWriters": 210,

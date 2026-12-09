@@ -51,7 +51,7 @@ test("最初の出走から730日以内の選手だけに札が付き、登録�
   expect(ids).toEqual(["eq.5150", "eq.5461"]);
   for (const u of calls) {
     expect(u.searchParams.get("race_id")).toBe("lt.2026-09-22");
-    expect(u.searchParams.get("finish_code")).toBe('in.("01","02","03","04","05","06","F","L1","K1","S1","S2")');
+    expect(u.searchParams.get("finish_code")).toBe("in.(01,02,03,04,05,06,F,L1,K1,S1,S2)");
   }
 });
 
