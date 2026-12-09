@@ -78,7 +78,7 @@ test("/accuracy: 会場を選ぶと区分の行がその会場になり、一覧
   await table.getByRole("button", { name: "大村" }).click();
   const bars = chart.locator(".ica-bars");
   await expect(bars.locator(".ica-card-title")).toHaveText("注意度別　1号艇の結果（大村）");
-  await expect(bars).toContainText("比べる「全レース」は大村の全レースです");
+  await expect(bars).toContainText("「全レース」は大村の全レースです");
   await expect(bars.locator(".ica-row").first()).toContainText(/1着率\s*37\.9%/);
   await expect(bars.locator(".ica-row").first()).toContainText("全レース 1着率 55.8%");
   await expect(chart.locator(".ica-venue-select")).toHaveValue("24");
