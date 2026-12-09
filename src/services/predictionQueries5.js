@@ -1,0 +1,101 @@
+/**
+ * 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。
+ * 表 outer_alert_predictions・outer_alert_daily は朝の生成が書き、締切の後は書き換えない。組み立ては src/pure/outerAlert.js。
+ * 読み取りの失敗は投げる（「0件」と取り違えない）。新しい表は ADR-0116 の中継に無いので Supabase を直に読む。
+ */
+import { supabase } from "./supabaseClient";
+import { fetchAllByIn, withCache } from "./core.js";
+import { isRaceCancelled } from "../utils/raceCancellation.js";
+
+// 1日のレースは全国で多くて約200R。1000行で黙って切れたら投げる
+const DAY_ROW_CAP = 1000;
+const ABSENT_MARK = "欠";
+
+function assertNotCut(rows, what) {
+  if (rows.length >= DAY_ROW_CAP) {
+    throw new Error(`${what} が ${DAY_ROW_CAP} 行に届いた（切れている恐れ）`);
+  }
+  return rows;
+}
+
+/** その日の帯のある予測の行（アラートの無いレースは読まない） */
+async function fetchAlertRows(date) {
+  const { data } = await supabase
+    .from("outer_alert_predictions")
+    .select("race_id, racer_ids, alert5_band, alert6_band")
+    .eq("race_date", date)
+    .or("alert5_band.not.is.null,alert6_band.not.is.null")
+    .order("race_id");
+  return assertNotCut(data ?? [], `outer_alert_predictions(${date})`);
+}
+
+/** 着順の Map（艇番→着。完走しなかった艇は Map に無い）。結果の行が無いレースは入れない */
+function finishMapOf(resultRows) {
+  const byRace = new Map();
+  for (const r of resultRows) {
+    if (r.rank1 == null) continue;
+    const m = new Map();
+    for (let k = 1; k <= 6; k += 1) {
+      const boat = r[`rank${k}`];
+      if (boat != null) m.set(Number(boat), k);
+    }
+    byRace.set(r.race_id, m);
+  }
+  return byRace;
+}
+
+/**
+ * その日のアラートの材料。races は race_id→レースの情報、entries は race_id→艇番→選手名・級。
+ * @param {string} date JST の YYYY-MM-DD
+ */
+export async function getOuterAlertDay(date) {
+  const predictions = await fetchAlertRows(date);
+  const raceIds = predictions.map((p) => p.race_id);
+  if (raceIds.length === 0) {
+    return { predictions, races: new Map(), absentRaceIds: new Set(), entries: new Map(), finishByRace: new Map() };
+  }
+  const [raceRows, timingRows, entryRows, resultRows] = await Promise.all([
+    fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
+    fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", raceIds),
+    fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", raceIds),
+    fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6", "race_id", raceIds),
+  ]);
+  const finishByRace = finishMapOf(resultRows);
+  const races = new Map(
+    raceRows.map((r) => [
+      r.race_id,
+      {
+        venue_code: r.venue_code,
+        race_number: r.race_number,
+        start_time: r.start_time,
+        cancelled: isRaceCancelled({
+          cancellationStatus: r.cancellation_status,
+          result: finishByRace.has(r.race_id) ? { rank1: 1 } : null,
+        }),
+      },
+    ]),
+  );
+  const absentRaceIds = new Set(timingRows.filter((t) => t.finish_mark === ABSENT_MARK).map((t) => t.race_id));
+  const entries = new Map();
+  for (const e of entryRows) {
+    if (!entries.has(e.race_id)) entries.set(e.race_id, new Map());
+    entries.get(e.race_id).set(e.boat_number, { name: e.player_name, grade: e.grade });
+  }
+  return { predictions, races, absentRaceIds, entries, finishByRace };
+}
+
+/** 直近の前日の要約（新しい順に31行。summarizeRecent が30日分を使う） */
+export function getOuterAlertRecentDaily() {
+  return withCache(
+    "outer-alert-recent-daily",
+    async () => {
+      const { data } = await supabase
+        .from("outer_alert_daily")
+        .select("race_date, boats")
+        .order("race_date", { ascending: false })
+        .limit(31);
+      return data ?? [];
+    },
+    30 * 60 * 1000,
+  );
+}

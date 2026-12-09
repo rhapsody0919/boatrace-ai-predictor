@@ -29,6 +29,11 @@ export const IN_CAUTION_PREVIEW_KEY = "boatai-user:in-caution-preview";
 export const MY_DASHBOARD_PUBLIC = false;
 export const MY_ARM_UNTIL = null;
 
+// 5号艇・6号艇アラートと AI予想（docs/design/outer-boats-alert/plan.md §9）。本番の朝の行が1夜分できて e2e を録れた後に
+// true にする PR で公開する。それまでは ?outer=1 で内部確認だけ（表が無い間は節を描かないので読み取りもしない）
+export const OUTER_ALERT_PUBLIC = false;
+export const OUTER_ALERT_PREVIEW_KEY = "boatai-user:outer-alert-preview";
+
 /** URL のクエリ queryName（"1" で覚える・"0" で忘れる）と localStorage の storageKey で、内部確認の印を読む */
 function readPreviewFlag(queryName, storageKey) {
   try {
@@ -63,4 +68,8 @@ export function isInCautionEnabled() {
   return (
     IN_CAUTION_PUBLIC || readPreviewFlag("caution", IN_CAUTION_PREVIEW_KEY)
   );
+}
+
+export function isOuterAlertEnabled() {
+  return OUTER_ALERT_PUBLIC || readPreviewFlag("outer", OUTER_ALERT_PREVIEW_KEY);
 }
