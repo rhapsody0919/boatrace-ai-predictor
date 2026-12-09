@@ -601,6 +601,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/venueSummaryFacts.js` | 会場の常設の要約（V-22・V-46・V-47、src/data/venueSummaryStats.js）を作る分析の元の読み。race_facts・run_… | venueSummaryRacesFromFacts, fetchVenueSummaryRacesFromFacts |
 | `scripts/lib/venueTechniquePeriod.js` | 会場の決まり手を期間（直近90日・直近365日）ごとに数える（BOA-430 思考アシスト、ADR 0088、マイグレーション 134）。 | addDays, periodRange, sourceRanges, fromLiveRow, fromArchiveRow ほか6件 |
 | `scripts/lib/venueTechniquePeriodFacts.js` | 会場の決まり手の期間（venue_technique_period_stats、R-209）の元の読み。race_facts（ADR-0113）から、古い読み（… | liveRowsFromFacts, fetchVenueTechniquePeriodRowsFromFacts |
+| `scripts/lib/venueYosouPageParser.js` | 徳山・三国の公式サイトの出走表のページ（/modules/yosou/）の選手コメントと印のパーサー（純関数。取得・DB に触れない） | parseTokuyamaSyussou, parseMikuniGroupSyussou, VENUE_YOSOU_PARSER_VERSION, VENUE_YOSOU_STATUSES |
 | `scripts/lib/vercelIgnoreBuild.js` | Vercel の Ignored Build Step（vercel.json の ignoreCommand）の判定（BOA-908）。 | isSiteIrrelevant, shouldSkipBuild, IGNORED_DIRS, ALWAYS_BUILD |
 | `scripts/lib/verifyRegistryDefaults.js` | verify-registry.json に行の無い verify-*（scripts/maintenance/ 直下）を、既定で tier=ci の項目として… | headGuards, withDefaultEntries |
 | `scripts/lib/verifyRegistryOrder.js` | verify-registry.json の entries を script の名前の順に保つ（BOA-938）。 | registryOrderProblems, sortRegistryText |
@@ -799,4 +800,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 757 ファイル / export 4071 件。
+対象 758 ファイル / export 4075 件。
