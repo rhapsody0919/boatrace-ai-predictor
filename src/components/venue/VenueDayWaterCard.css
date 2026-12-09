@@ -116,3 +116,16 @@
 
 /* PC で数字どうしが離れすぎないよう、数字・内訳・リンクは 720px まで（風の表とそろえる） */
 .vdw-tiles, .vdw-detail, .vdw-go { max-width: 720px; }
+
+/* 一覧の上に開いて置くカードの取得中の形（VenueDayWaterCard の PendingFull）。375px で着いたカードは 491〜494px
+   （本番の 2026-12-09・11-20 の会場で測った）。少し低めに取り、着いた後に下がるのを数 px に抑える。広い幅は高さが違うので取らない */
+.vdw-card.is-pending-full {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .vdw-card.is-pending-full {
+    display: block;
+    min-height: 488px;
+  }
+}

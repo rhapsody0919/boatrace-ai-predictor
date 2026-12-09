@@ -168,13 +168,13 @@ export default function VenueRaceListView({
     />
   );
 
-  // 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687）
-  const summary = isToday ? <VenueSummaryWithLink venueCode={venueCode} /> : null;
+  // 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687）。読み込みの後に出す（先に出すと見出しへ足される「節・1R〜12R」の段 約180px に押し下げられた。CLS、2026-12-09）
+  const summary = isToday && !loading ? <VenueSummaryWithLink venueCode={venueCode} /> : null;
   const listAndAfter = (
     <>
-      {/* 本日ビューでは、レースの並びが決まるまで会場カードを出さない（最上部に出してから次の発走レースの
-          直前へ移すと、カードが飛んで見える＝レイアウトシフト） */}
-      {!(isToday && loading) && !showCardsInGrid && venueCards}
+      {/* レースの並びが決まるまで会場カードを出さない（最上部に出してから次の発走レースの直前へ移すと、カードが飛んで
+          見える＝レイアウトシフト。過去の日も、読み込みの後に見出しの段が足されてカードが押し下げられた、2026-12-09） */}
+      {!loading && !showCardsInGrid && venueCards}
 
       <RaceListBody
         loading={loading}
