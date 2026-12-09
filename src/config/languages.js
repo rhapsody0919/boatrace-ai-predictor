@@ -153,9 +153,16 @@ export function getLanguage(code) {
 /**
  * ページは出すが検索に出さない言語版（BOA-1701、docs/adr/0107-noindex-localized-race-pages.md）。
  * 言語の接頭を外したパスの前方一致。ja（既定の言語）には当てない。
+ * /race/ に加え、会場（/venue/・/venues）・ガイド・ブログも外す（オーナー 2026-12-09。言語版どうしが Google に束ねられ、需要もほぼ無い）
  * 応答のヘッダ（vercel.json の X-Robots-Tag）・sitemap・hreflang はこの表に従う（verify-search-index-policy.js が照合）
  */
-export const NOINDEX_LOCALIZED_PREFIXES = ["/race/"];
+export const NOINDEX_LOCALIZED_PREFIXES = [
+  "/race/",
+  "/venue/",
+  "/venues",
+  "/guide",
+  "/blog",
+];
 
 /**
  * その言語版を検索に出すか（純粋）。ja は常に出す。他言語は NOINDEX_LOCALIZED_PREFIXES の配下なら出さない

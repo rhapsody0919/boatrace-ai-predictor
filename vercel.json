@@ -506,7 +506,7 @@
       ]
     },
     {
-      "source": "/((?:en|zh-TW|ko)/race/.*)",
+      "source": "/((?:en|zh-TW|ko)/(?:race/|venue/|venues|guide|blog).*)",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]

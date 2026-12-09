@@ -128,7 +128,8 @@ async function scene1() {
     false,
   );
   const venue = (await call("venue", "/api/bot-page/venue/1")).res.body;
-  check("hreflang: 会場", alternatesOf(venue), expectedAlternates("/venue/1"));
+  // 言語版の会場は検索に出さないので alternate は0（オーナー 2026-12-09・ADR 0107）
+  check("hreflang: 会場（alternate が0）", alternatesOf(venue), []);
   const venueLd = parseJsonLdScripts(venue);
   check(
     "JSON-LD: 会場の型（共通の3つ＋パンくず）",
