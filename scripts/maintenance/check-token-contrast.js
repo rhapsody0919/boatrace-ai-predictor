@@ -25,6 +25,9 @@ const PAIRS = [
     fg: "--text-secondary",
     label: "カード背景 × 補助テキスト",
   },
+  // 少ない走数で薄くする字（オーナー 2026-12-09）。薄くしても地に読める
+  { bg: "--surface-page", fg: "--text-muted", label: "ページ背景 × 薄い字" },
+  { bg: "--surface-card", fg: "--text-muted", label: "カード背景 × 薄い字" },
   {
     bg: "--surface-page",
     fg: "--brand-accent-primary",

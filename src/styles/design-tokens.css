@@ -123,6 +123,10 @@
   --border-hairline: var(--ryujin-ivory-300);
   --text-primary: var(--color-gray-900);
   --text-secondary: var(--color-gray-600);
+  /* 少ない走数（30走未満等）で値を薄くする字（.is-muted・小標本）。--text-secondary は本文とライトで 2.4:1・ダークで 1.4:1 しか
+     差が無く、薄くしたと分からなかった（オーナー 2026-12-09）。背景に 4.5:1 以上を保ち、本文との差を広げる
+     （ライト: 灰500 と 600 を 8:2 で混ぜた色、地に 4.7:1・本文と 3.4:1。ダーク: 灰400、地に 5.8:1・本文と 2.5:1） */
+  --text-muted: #5e6e84;
   --brand-accent-primary: var(--ryujin-gold-800);
   --brand-accent-secondary: var(--ryujin-silver-700);
   /* 6艇の中の最良値の強調（金の薄い塗りと枠。docs/design/race-detail-ui-unify R1）。
@@ -377,6 +381,7 @@
   --border-hairline: var(--ryujin-navy-300);
   --text-primary: var(--color-gray-50);
   --text-secondary: var(--color-gray-300);
+  --text-muted: var(--color-gray-400);
   --brand-accent-primary: var(--ryujin-gold-500);
   --brand-accent-secondary: var(--ryujin-silver-500);
   --podium-bronze-text: var(--color-bronze);
@@ -399,6 +404,7 @@
   --border-hairline: var(--ryujin-ivory-300);
   --text-primary: var(--color-gray-900);
   --text-secondary: var(--color-gray-600);
+  --text-muted: #5e6e84;
   --brand-accent-primary: var(--ryujin-gold-800);
   --brand-accent-secondary: var(--ryujin-silver-700);
   --podium-bronze-text: #8f5419;
@@ -411,6 +417,7 @@
     --border-hairline: var(--ryujin-navy-300);
     --text-primary: var(--color-gray-50);
     --text-secondary: var(--color-gray-300);
+    --text-muted: var(--color-gray-400);
     --brand-accent-primary: var(--ryujin-gold-500);
     --brand-accent-secondary: var(--ryujin-silver-500);
     --podium-bronze-text: var(--color-bronze);
