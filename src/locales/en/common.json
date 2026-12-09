@@ -1085,13 +1085,12 @@
       "note1": "*The denominator is every run from starting course 2. Today's Boat 2 is assumed to start from course 2; this may differ from the actual entry when a boat moves in.",
       "note2": "*With this many runs, most of the difference between racers is chance. This rate does not describe a racer's trait.",
       "fetchError": "Could not load the runs lost to a nige from course 2.",
-      "rowNational": "Nationwide",
+      "rowNational": "Nationwide Course 2 rate",
       "rate": "{{pct}}%",
       "runs": "{{count}} of {{n}} runs",
       "hintPeriod": "Racer: our data {{from}}–{{to}} / Nationwide: {{bfrom}}–{{bto}}",
       "hintPeriodLater": " (the nationwide figure is the latest tally and includes runs after this race)",
-      "heading": "Races lost to a Course 1 Nige (Escape) (Boat 2 racer, Course 2)",
-      "rowSelf": "This racer",
+      "rowSelf": "'s Course 2 rate",
       "runsNational": "{{runs}} runs"
     },
     "sixBoat": {

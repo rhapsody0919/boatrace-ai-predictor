@@ -78,6 +78,16 @@ test("30走以上は値の行を薄くしない", async ({ page }) => {
   await expect(card.getByTestId("nigashi-value")).toHaveText("34走中17走50%");
   const row = card.getByTestId("nigashi-value").locator("xpath=..");
   await expect(row).not.toHaveClass(/is-muted/);
+  // 名前の段の下に数字の段（2行とも）。% の右端は本人と全国でそろう（取りまとめ 12/9）
+  const boxes = await card.locator(".course1-loss-row").evaluateAll((rows) =>
+    rows.map((r) => {
+      const dt = r.querySelector("dt").getBoundingClientRect();
+      const dd = r.querySelector("dd").getBoundingClientRect();
+      return { below: dd.top >= dt.bottom - 1, right: Math.round(dd.right) };
+    }),
+  );
+  expect(boxes.map((b) => b.below)).toEqual([true, true]);
+  expect(boxes[0].right).toBe(boxes[1].right);
 });
 
 test("基準の期間の終わりがレースの日と同じでも、同じ日の後のレースが入るので断る", async ({
