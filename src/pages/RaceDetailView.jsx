@@ -26,6 +26,7 @@ import { formatDateLocalized } from "../utils/formatters";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
 import RacePcNow from "../components/race/RacePcNow";
+import { useEntrantBadges } from "../hooks/useEntrantBadges";
 import AdSlot from "../components/AdSlot";
 
 // ヘッダーの左右を本文の列にそろえる（Header.css の body.race-wide-header）
@@ -180,6 +181,11 @@ function RaceDetailLoaded({
   const hasSide = useMinWidth(1800);
   useRootClass("body", "race-pc-header", isPc);
   const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
+  const badges = useEntrantBadges(showEntrants ? prediction?.allPlayers : null, raceId);
+  // 出走6艇の札が届くまで読み込みの画面を保つ（先に描くと札で欄が伸び、下のタブと中身がずれる＝CLS）
+  if (showEntrants && !badges.settled) {
+    return <LoadingScreen title={t("home.loadingTitle")} description={t("home.loadingDesc")} />;
+  }
   const main = (
     <RaceDetailMain
       {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
@@ -208,6 +214,7 @@ function RaceDetailLoaded({
                 players={prediction?.allPlayers}
                 raceId={raceId}
                 variant="rail"
+                badges={badges}
               />
             </aside>
           )}
@@ -224,7 +231,7 @@ function RaceDetailLoaded({
         <>
           {/* 中止のレースは出走6艇を出さない。中止の知らせを最初の画面に残す（ファン評価1周目 指摘1） */}
           {showEntrants && (
-            <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
+            <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} badges={badges} />
           )}
           {main}
         </>

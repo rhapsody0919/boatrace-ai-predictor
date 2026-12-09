@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import RacerLink from "./assist/RacerLink";
 import BoatBadge from "./BoatBadge";
@@ -9,77 +8,9 @@ import {
   FRONT_TAKING_MIN_RUNS,
 } from "../../utils/frontTaking.js";
 import { entrantRowsOf } from "../../utils/raceEntrants";
-import { getRaceFrontTakingByRacer } from "../../services/racerQueries6.js";
-import { getRaceRookieStarts } from "../../services/racerQueries9.js";
-import { raceDateOf, rookieBadgeOf, rookieCandidateIds } from "../../pure/raceRookie.js";
 import { useRootClass } from "../../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../siteFeedback/openEvent";
 import "./RaceEntrantsSummary.css";
-
-// 札の対象の選手と、その前付けの件数（母数の走・前付けの走）。DB 側で数えた前付けの件数（getRaceFrontTakingByRacer、6選手で1回）を使い、このレースより前の走で判定する。
-// 結果は「raceId:racerId」→ 件数の表で持ち、別のレースの値を混ぜない。取得に失敗したら札なし（欄そのものは崩さない）
-function useInyaRacerIds(rows, raceId) {
-  const [found, setFound] = useState(() => new Map());
-  const racerKey = rows.map((r) => r.racerId ?? "").join(",");
-  useEffect(() => {
-    const racerIds = racerKey.split(",").filter(Boolean);
-    if (!raceId || racerIds.length === 0) return undefined;
-    let cancelled = false;
-    getRaceFrontTakingByRacer(racerIds, raceId)
-      .then((byRacer) => {
-        if (cancelled) return;
-        const inya = racerIds.filter((racerId) => byRacer[racerId]?.isInya);
-        if (inya.length === 0) return;
-        setFound(
-          (prev) =>
-            new Map([
-              ...prev,
-              ...inya.map((racerId) => [
-                `${raceId}:${racerId}`,
-                { runs: byRacer[racerId].runs, taken: byRacer[racerId].taken },
-              ]),
-            ]),
-        );
-      })
-      .catch((err) => {
-        console.error("前付けの傾向の取得エラー:", err?.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [racerKey, raceId]);
-  return found;
-}
-
-// 新人の札（docs/design/race-rookie-badge/spec.md、オーナー承認 2026-12-08）の対象の選手と、レースの日の前日までの出走の数。
-// 登録番号 5070 以上の選手だけを読む（新人のいないレースは要求0回）。結果は「raceId:racerId」→ 札の中身で持ち、
-// 別のレースの値を混ぜない。取得に失敗したら札なし（欄そのものは崩さない。イン屋の札と同じ）
-function useRookieBadges(rows, raceId) {
-  const [found, setFound] = useState(() => new Map());
-  const racerKey = rows.map((r) => r.racerId ?? "").join(",");
-  useEffect(() => {
-    const raceDate = raceDateOf(raceId);
-    const ids = rookieCandidateIds(racerKey.split(","), raceDate);
-    if (!raceDate || ids.length === 0) return undefined;
-    let cancelled = false;
-    getRaceRookieStarts(ids, raceDate)
-      .then((byRacer) => {
-        if (cancelled) return;
-        const badges = ids
-          .map((id) => [id, byRacer[id] && rookieBadgeOf({ raceDate, ...byRacer[id] })])
-          .filter(([, badge]) => badge);
-        if (badges.length === 0) return;
-        setFound((prev) => new Map([...prev, ...badges.map(([id, badge]) => [`${raceId}:${id}`, badge])]));
-      })
-      .catch((err) => {
-        console.error("新人の札の走数の取得エラー:", err?.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [racerKey, raceId]);
-  return found;
-}
 
 /**
  * レース詳細のタブの上に置く出走6艇の1〜2行（BOA-1189 GS01-c）。艇番・選手名（/racer/N へのリンク）・級別だけ。
@@ -143,13 +74,12 @@ function RookieTag({ number, badge, rail, t }) {
  *   数字を隠すので、body の印（pc-rail-page）で消し、面の一番下に入口を置く（見本の審査 P1）
  * 省くと今のまま（スマホ・タブレット）
  */
-export default function RaceEntrantsSummary({ players, raceId = null, variant = null }) {
+export default function RaceEntrantsSummary({ players, raceId = null, variant = null, badges }) {
   const { t } = useTranslation();
   useRootClass("body", "pc-rail-page", variant === "rail");
   const rows = entrantRowsOf(players);
   const byNumber = new Map((players ?? []).map((p) => [p?.number, p]));
-  const inyaIds = useInyaRacerIds(rows, raceId);
-  const rookies = useRookieBadges(rows, raceId);
+  const { inyaIds, rookies } = badges;
   // 「?」は欄の見出しに1つだけ（札の基準の説明。札が付く選手がいなければ説明する物も無い）
   const hasInya = rows.some((p) => inyaIds.has(`${raceId}:${p.racerId}`));
   const rookieOf = (p) => (p.racerId ? rookies.get(`${raceId}:${p.racerId}`) : undefined);
