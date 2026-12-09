@@ -39,8 +39,8 @@ test.describe("レース詳細の広い画面（BOA-612）", () => {
     // 1行に1艇のバーは 1200px で止める（名前と数値が離れすぎない。ファン評価1周目）
     expect(await width(".rbit-bars")).toBeLessThanOrEqual(1200);
     // 行見出し・補足行も数値に合わせて大きくする（ファン評価1周目）
-    // 数字の欄は PC の表の数字 17px（--font-size-pc-num、H5 オーナー承認 2026-12-07。旧は 15）
-    expect(await fontSize(".drt-table td.drt-value, .drt-table .drt-cell")).toBe(17);
+    // 数字の欄は PC の表の数字 18px（--font-size-pc-num、H5 オーナー承認 2026-12-07 に 17、12/9 に 18。旧は 15）
+    expect(await fontSize(".drt-table td.drt-value, .drt-table .drt-cell")).toBe(18);
     expect(await fontSize(".drt-label-cell")).toBeGreaterThanOrEqual(14);
     expect(await fontSize(".drt-grade")).toBeGreaterThanOrEqual(13);
 

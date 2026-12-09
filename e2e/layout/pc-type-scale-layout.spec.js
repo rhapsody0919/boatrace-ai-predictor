@@ -9,7 +9,7 @@ import {
 const PAGES = [
   { name: "レース詳細", url: "/race/2026-09-23-09-12", ready: ".race-tabs-panel" },
   { name: "思考アシスト", url: `/race/${THINKING_ASSIST_RACE}/assist`, ready: ".ta-lane" },
-  { name: "選手", url: "/racer/4320", ready: "h1" },
+  { name: "選手", url: "/racer/4320", ready: "h1", minChars: 2000 },
 ];
 
 /** 見えている字の数を、計算した字の大きさ（px）ごとに数える。13px 未満の割合と、中身が箱からはみ出す要素の数を返す */
@@ -42,8 +42,11 @@ test.describe("レイアウト: PC の字の段（2026-12-09）", () => {
       if (p.url.includes("/assist")) await routeThinkingAssistV16(page);
       await page.goto(p.url);
       await expect(page.locator(p.ready).first()).toBeVisible({ timeout: 30000 });
+      // 選手のページは見出しが先に出て、表は後から描かれる。字が出そろうまで待つ
+      await expect
+        .poll(async () => (await measure(page)).all, { timeout: 30000 })
+        .toBeGreaterThan(p.minChars ?? 200);
       const m = await measure(page);
-      expect(m.all, "字が描かれている").toBeGreaterThan(200);
       expect(m.share, "13px 未満の字の割合").toBeLessThanOrEqual(0.1);
       expect(m.boxes, "字がはみ出す札の箱").toBe(0);
       expect(m.over, "ページの横のはみ出し").toBeLessThanOrEqual(1);
