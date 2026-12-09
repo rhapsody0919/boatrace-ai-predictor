@@ -10,6 +10,7 @@
  *   下書きに結びつけ、投稿日と翌日だけを残す（collectSetsuShort）。X の節の機力（setsu_kiryoku）は本文にリンクが無いので GA4 の行は無い
  * - 48h・7d（sns_metric_jobs）はこの cron ではなく、posted のトリガー（169 の enqueue_sns_metric_jobs）が作る。全貌以外の型は
  *   format によらず 48h・7d なので、setsu_kiryoku_short・setsu_kiryoku も変えずに予約される
+ * - チャンネルの全動画（手で予約したショートを含む）の公開から48時間・7日の値（scripts/lib/snsDailyRunnerVideos.js）
  * - 値が変わった行だけ書く（読み直して比べる。取得のたびに全行を UPDATE しない）
  * - チャネル全体の日次は行が無い日も埋める（YouTube は D−3 の件数だけ0確定、直近日と平均は欠測。GA4 は0）。UTM ごとの日次は行がある分だけ
  * - 片方の取得に失敗しても、もう片方は書いてから失敗として返す（補足の起動がやり直す）
@@ -28,6 +29,7 @@ import {
   collectEngaged,
   collectYoutube,
 } from "./snsDailyRunnerYoutube.js";
+import { collectVideoWindows } from "./snsDailyRunnerVideos.js";
 
 export {
   SNS_DAILY_LOOKBACK_DAYS,
@@ -65,6 +67,7 @@ async function collectYoutubeSide({
   push,
   youtubeZeroFinalizations,
   errors,
+  alerts,
   acc,
 }) {
   try {
@@ -94,6 +97,7 @@ async function collectYoutubeSide({
     } catch (error) {
       errors.push(`engagedViews の観測の準備: ${error.message}`);
     }
+    await collectVideoWindows({ yt, ptDays, push, errors, alerts, startedMs });
   } catch (error) {
     errors.push(`YouTube Analytics: ${error.message}`);
   }
@@ -195,6 +199,7 @@ export async function runSnsDaily(ctx, { store, youtube, ga4 }) {
     push,
     youtubeZeroFinalizations,
     errors,
+    alerts,
     acc,
   });
   await collectGa4Side({ ga4, store, jstDays, push, errors, alerts, acc });
@@ -205,8 +210,10 @@ export async function runSnsDaily(ctx, { store, youtube, ga4 }) {
   const merged = mergeSameKey(rows);
   rows.length = 0;
   rows.push(...merged);
-  const from = [...jstDays, ...ptDays].sort()[0];
-  const to = [...jstDays, ...ptDays].sort().at(-1);
+  // 動画の窓の行は day が PT の公開日（D−3 より前）なので、既存を読む範囲を行の day まで広げる
+  const days = [...jstDays, ...ptDays, ...rows.map((r) => r.day)].sort();
+  const from = days[0];
+  const to = days.at(-1);
   const existing = new Map(
     (await store.existing(from, to)).map((r) => [rowKey(r), r]),
   );
