@@ -83,13 +83,13 @@ test("着順の流れ・よく出た3連単の見出しの「?」に、意味・
   const flow = await popoverOf(page, panel, "着順の流れ");
   await expect(flow).toContainText("着順の流れとは");
   await expect(flow).toContainText("集計期間: 2019/4/1〜2026/9/26");
-  await expect(flow).toContainText("少ない流れも薄く全部描いている");
+  await expect(flow).toContainText("薄く全部描いている");
   await heading(panel, "着順の流れ").locator(".term-hint__button").click();
 
   const tri = await popoverOf(page, panel, "よく出た3連単");
   await expect(tri).toContainText("よく出た3連単とは");
   await expect(tri).toContainText("集計期間: 2019/4/1〜2026/9/26");
-  await expect(tri).toContainText("回数の多い順に並べている");
+  await expect(tri).toContainText("件数の多い順。%は、いま図に出しているレース");
 });
 
 test("応答に期間が無いときは、「?」に集計期間の行を出さない", async ({ page }) => {
