@@ -6,6 +6,7 @@ import {
   glossaryForTerm,
 } from "../../../data/thinkingAssistCopy";
 import { GLOSSARY_WIN_RATE_GAP } from "../../../data/glossaryWinRateGap";
+import { glossaryPeriod } from "../../../data/glossaryPeriods";
 
 /** 今節の平均着順点の配点の表（着 → 点）。F・L・失格は0点 */
 function PointsTable() {
@@ -67,13 +68,17 @@ export default function GlossarySheet({
   onClose,
 }) {
   // 勝率差は文言のファイルの大きさの上限のため別のファイル（glossaryWinRateGap.js）
-  const g = glossaryForTerm(term) ?? GLOSSARY_WIN_RATE_GAP[term] ?? null;
+  const found = glossaryForTerm(term) ?? GLOSSARY_WIN_RATE_GAP[term] ?? null;
+  // 期間の1行は glossaryPeriods.js から（項に period があればそちらを使う）
+  const g = found && { period: glossaryPeriod(term), ...found };
   return (
     <BottomSheet title={term} onClose={onClose}>
       {g ? (
         <div className="ta-gl">
           {/* 定義 → 絵 → 注記の順（デザイナーのレビュー P2-7） */}
           <p className="ta-gl-lead">{g.lead}</p>
+          {/* 期間は意味の次の1行（plan.md §14 の「?」の中の分け方）。値の行には札を出さない（R-206） */}
+          {g.period && <p className="ta-note">{g.period}</p>}
           {g.classes && lineup && <ClassLineup lineup={lineup} />}
           {g.classes && classNote && <p className="ta-note">{classNote}</p>}
           {g.stScale && <StScale />}
