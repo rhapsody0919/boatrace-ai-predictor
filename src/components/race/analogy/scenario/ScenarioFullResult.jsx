@@ -93,6 +93,7 @@ export default function ScenarioFullResult({
         {/* PC では着順の流れを左、よく出た3連単を右に（BOA-813） */}
         <ScenarioFlowSplit
           c={c}
+          period={data.scenario?.period}
           racePick={racePick}
           racePanel={racePanel}
           togglePick={togglePick}
