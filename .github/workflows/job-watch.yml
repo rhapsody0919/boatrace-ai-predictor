@@ -44,6 +44,7 @@ on:
       - Key Canary
       - Linear Close Merged
       - Nightly DB Verify
+      - Outer Alert Morning
       - Post-merge Checks
       - Quality Gates
       - Race Notices Drift Monitor
