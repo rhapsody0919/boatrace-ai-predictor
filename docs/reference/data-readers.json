@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3508,
+    "sourceFiles": 3509,
     "filesWithAccess": 359,
     "tableReaders": 1060,
     "tableWriters": 215,
@@ -7908,7 +7908,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/ml/outer_alert/export.js:101",
+          "ref": "scripts/ml/outer_alert/export.js:102",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -31355,7 +31355,7 @@
       "name": "outer_alert_racer_history",
       "refs": [
         "scripts/daily/generate-rookie-daily.js:121",
-        "scripts/ml/outer_alert/export.js:77"
+        "scripts/ml/outer_alert/export.js:78"
       ]
     },
     {
