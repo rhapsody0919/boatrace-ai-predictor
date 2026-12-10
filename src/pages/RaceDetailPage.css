@@ -867,6 +867,21 @@
   color: var(--text-secondary);
 }
 
+/* 768px 以下: h2「データ分析結果 - 会場 NR」はページの頭の見出しと同じ中身なので、見た目だけ消す（締切はページの頭に出る）。
+   公式サイトのリンクと AI用にコピーは PredictionPanelBody がタブの下へ回す
+   （11/24 の点検 P2「出走表までの約1000px にデータが無い」、オーナー承認 2026-12-10） */
+@media (max-width: 768px) {
+  .race-detail-page-v2 .prediction-section > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 /* pc-zero: 1200〜1439px は左の面が無い幅なので、タブの上の頭を詰めて、最初の画面（720px）にタブの中身が出るようにする
    （オーナー承認 2026-12-07、見本 zz-pczero-race-1280）。値・言葉・色は変えず、並べ方と詰め方だけ。
    h2「データ分析結果」は見出しの重複なので、見た目だけ消す。公式サイトのリンク・AI 用にコピー・思考アシストは、
