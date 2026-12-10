@@ -121,10 +121,11 @@ function RaceDetailHeader({
             <span className="race-detail-series-day">{seriesDayLabel}</span>
           </>
         )}
-        {/* 本日の締切前は締切時刻を見出しにも出す。タブの上に帯と要約を置いたので、下の
-            「データ分析結果（締切 …）」が375pxの最初の画面から外れた（BOA-1189 ファン評価2周目 指摘2） */}
-        {isToday &&
-          status === RACE_STATUS.UPCOMING &&
+        {!isToday && ` (${formatDateLocalized(date, i18n.resolvedLanguage)})`}
+        {/* 締切前は締切時刻を見出しにも出す。タブの上に帯と要約を置いたので、下の
+            「データ分析結果（締切 …）」が375pxの最初の画面から外れた（BOA-1189 ファン評価2周目 指摘2）。
+            本日でないレースも出す: 768px 以下は下の見出しを隠したので、ここが唯一の締切の表示（#4654 の後） */}
+        {status === RACE_STATUS.UPCOMING &&
           racePrediction?.startTime && (
             <>
               {" "}
@@ -138,7 +139,6 @@ function RaceDetailHeader({
               </span>
             </>
           )}
-        {!isToday && ` (${formatDateLocalized(date, i18n.resolvedLanguage)})`}
       </h1>
       <Link to={raceListLink} className="back-link">
         {t("raceDetailPage.backToList")}
