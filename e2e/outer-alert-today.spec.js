@@ -99,14 +99,15 @@ test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・
   await expect(card).toContainText("舟券の買い目ではありません");
 });
 
-test("アラートが0件の日は1文、取得の失敗は失敗を出す", async ({ page }) => {
+test("アラートが0件の日は1文", async ({ page }) => {
   await serve(page, { predictions: [] });
   await page.goto("/today?outer=1");
   const card = page.getByTestId("outer-alert-today");
   await expect(card).toContainText("今日はアラートのレースがありません", { timeout: 30000 });
   await expect(card.locator(".outer-alert__list")).toHaveCount(0);
+});
 
-  await page.unrouteAll({ behavior: "ignoreErrors" });
+test("取得の失敗は「データなし」にせず失敗を出す", async ({ page }) => {
   await serve(page, { failPredictions: true });
   await page.goto("/today?outer=1");
   await expect(page.getByText("外枠が絡みやすいレースを読み込めませんでした")).toBeVisible({ timeout: 30000 });
