@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3517 |
+| 読んだファイル | 3519 |
 | 読み書きのあるファイル | 359 |
-| 表の読み手（箇所） | 1061 |
+| 表の読み手（箇所） | 1062 |
 | 表の書き手（箇所） | 219 |
 | RPC の呼び手（箇所） | 65 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 336 |
@@ -2422,7 +2422,7 @@
 - table `growth_url_inspection`: `scripts/lib/growth/urlInspection.js:98`, `scripts/lib/growth/urlInspection.js:109`, `scripts/lib/growth/urlInspection.js:119`
 - table `kb_archive_extra`: `scripts/lib/beforeinfoBackfill/io.js:48`, `scripts/lib/boatcast/oritenBackfillIo.js:76`, `scripts/lib/boatcast/oritenBackfillIo.js:93`
 - table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:194`, `src/services/predictionQueries5.js:104`
-- table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:117`, `src/services/predictionQueries5.js:24`
+- table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:117`, `src/services/predictionQueries5.js:24`, `src/services/predictionQueries5.js:123`
 - table `race_facts`: `scripts/lib/beforeinfoBackfill/io.js:33`, `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/lib/raceresultBackfill/io.js:55`, `scripts/maintenance/update-venue-stats.js:39`
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`

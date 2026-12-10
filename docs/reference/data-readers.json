@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3517,
+    "sourceFiles": 3519,
     "filesWithAccess": 359,
-    "tableReaders": 1061,
+    "tableReaders": 1062,
     "tableWriters": 219,
     "rpcCallers": 65,
     "nameMentions": 336,
@@ -31483,7 +31483,8 @@
       "name": "outer_alert_predictions",
       "refs": [
         "scripts/daily/generate-outer-alert.js:117",
-        "src/services/predictionQueries5.js:24"
+        "src/services/predictionQueries5.js:24",
+        "src/services/predictionQueries5.js:123"
       ]
     },
     {
