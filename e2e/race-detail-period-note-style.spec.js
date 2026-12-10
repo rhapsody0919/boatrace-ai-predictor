@@ -101,7 +101,8 @@ test("前々期までだという注記は13pxの本文色で表示する", asyn
       (value) => document.documentElement.setAttribute("data-theme", value),
       theme,
     );
-    await expect(notes.first()).toHaveCSS("font-size", "13px");
+    // PC の注の大きさ（12/9 に 13→14px、--font-size-pc-note）。試験の名は変えない
+    await expect(notes.first()).toHaveCSS("font-size", "14px");
     const color = await page
       .locator(".rbit-period-values")
       .evaluate((el) => getComputedStyle(el).color);

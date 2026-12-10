@@ -224,11 +224,11 @@
   --font-size-7xl: 2.5rem; /* 40px - ヒーロー: 13回使用 */
   --font-size-8xl: 3rem; /* 48px - 超大見出し: 8回使用 */
 
-  /* PC（1200px 以上）の字の段（pc-zero、オーナー承認 2026-12-05）: 注 13・本文 15・表の数字 17px。
-     PC では 13px 未満を使わない。当てる所はページの CSS（例 RaceDetailPage.css）で上の値を差し替える */
-  --font-size-pc-note: 0.8125rem; /* 13px - 注・凡例・補足 */
-  --font-size-pc-body: 0.9375rem; /* 15px - 本文 */
-  --font-size-pc-num: 1.0625rem; /* 17px - 表の数字 */
+  /* PC（1200px 以上）の字の段（オーナー承認 2026-12-09「PC の全ての画面で文字が小さい」。旧 2026-12-05 は注13・本文15・数字17）:
+     注 14・本文 16・表の数字 18px。PC では 13px 未満を使わない。小さい側の値は下の @media で全ページ一斉に差し替える */
+  --font-size-pc-note: 0.875rem; /* 14px - 注・凡例・補足 */
+  --font-size-pc-body: 1rem; /* 16px - 本文 */
+  --font-size-pc-num: 1.125rem; /* 18px - 表の数字 */
 
   /* フォントウェイト */
   --font-weight-normal: 400;
@@ -362,6 +362,22 @@
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1536px;
+}
+
+/* PC（1200px 以上）の字の段を全ページの共通の値に当てる（オーナー承認 2026-12-09）。
+   ページごとの差し替えはやめ、ここ1か所にする（ページを足しても漏れない）。
+   2xs は xs より1段小さい 13px に残す（タブの補足・表の見出し・札が本体と同じ大きさになるのを避ける、visual-designer 12/9）。
+   見出し（2xl 以上）は変えない */
+@media (min-width: 1200px) {
+  :root {
+    --font-size-2xs: 0.8125rem; /* 13px */
+    --font-size-xs: var(--font-size-pc-note); /* 14px */
+    --font-size-sm: 0.9375rem; /* 15px */
+    --font-size-base: var(--font-size-pc-body); /* 16px */
+    --font-size-md: var(--font-size-pc-body); /* 16px */
+    --font-size-lg: 1.0625rem; /* 17px */
+    --font-size-xl: var(--font-size-pc-num); /* 18px */
+  }
 }
 
 /**

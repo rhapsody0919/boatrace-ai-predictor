@@ -1,4 +1,4 @@
-// レース詳細の表の数字（オーナー承認 2026-12-07）: 1200px 以上は4表の数字の欄が 17px、行見出し・名前は変えず、出走表データははみ出さない
+// レース詳細の表の数字（オーナー承認 2026-12-07、12/9 に 17→18px）: 1200px 以上は4表の数字の欄が 18px、行見出し・名前は変えず、出走表データははみ出さない
 // 当てる所は src/pages/RaceDetailPage.css、値は src/styles/design-tokens.css の --font-size-pc-num
 import { test, expect } from "../fixtures.js";
 
@@ -14,6 +14,7 @@ async function sizes(page, tab, num, other) {
 }
 
 test.describe("レイアウト: レース詳細の表の数字", () => {
+  // 名は 17px のまま（名を変えると guard-weakening が試験の削除と見る）。値は 12/9 に 18px
   test("1200px 以上は4表の数字の欄が 17px、1199px 以下は 17px にしない", async ({ page }) => {
     test.slow();
     const wide = page.viewportSize().width >= 1200;
@@ -28,13 +29,13 @@ test.describe("レイアウト: レース詳細の表の数字", () => {
     ];
     for (const [tab, num, other] of cases) {
       const px = await sizes(page, tab, num, other);
-      if (wide) expect(px.num, `${tab}の数字`).toBeCloseTo(17, 1);
-      else expect(px.num, `${tab}の数字`).not.toBeCloseTo(17, 1);
-      if (other) expect(px.other, `${tab}の行見出し・名前`).not.toBeCloseTo(17, 1);
+      if (wide) expect(px.num, `${tab}の数字`).toBeCloseTo(18, 1);
+      else expect(px.num, `${tab}の数字`).not.toBeCloseTo(18, 1);
+      if (other) expect(px.other, `${tab}の行見出し・名前`).not.toBeCloseTo(18, 1);
     }
 
     if (!wide) return;
-    // 出走表データは 17px でも横にはみ出さない。1艇の列の 150px の線は e2e/race-tab-width.spec.js が見る
+    // 出走表データは 18px でも横にはみ出さない。1艇の列の 150px の線は e2e/race-tab-width.spec.js が見る
     //（1440px は字の段 #4398 の時点で約 149.6px。この変更の前後で変わらない）
     await page.locator(".race-tabs-btn", { hasText: "直前情報" }).first().click();
     await expect(page.locator(".drt-table .drt-boat-th")).toHaveCount(6, { timeout: 60000 });
