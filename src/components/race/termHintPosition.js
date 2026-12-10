@@ -12,7 +12,10 @@ const MIN_COMFORTABLE_HEIGHT = 320;
 const MIN_UP_HEIGHT = 160;
 
 // preferUp: 表の見出し等の「?」。上にこの高さがあれば上に開き、下の表や図を覆わない
-export function computePopoverPosition(rect, { preferUp = false } = {}) {
+// contentHeight: 開いた後に測った中身の高さ（枠線を含む）。渡せば、決めた側に入らないとき反対の側へ、
+// どちらにも入らなければ「?」から離して画面の中へずらす（375px で見出しの「?」が上に開き、
+// 最後の段が切れて続きの印も無かった。visual-designer 2026-12-09 の案 D）
+export function computePopoverPosition(rect, { preferUp = false, contentHeight } = {}) {
   const left = Math.min(
     Math.max(rect.left, VIEWPORT_MARGIN),
     window.innerWidth - popoverWidth() - VIEWPORT_MARGIN,
@@ -31,17 +34,30 @@ export function computePopoverPosition(rect, { preferUp = false } = {}) {
   const openUp = preferUp
     ? spaceAbove >= MIN_UP_HEIGHT
     : spaceBelow < MIN_COMFORTABLE_HEIGHT && spaceAbove > spaceBelow;
-  return openUp
-    ? {
-        bottom: window.innerHeight - rect.top + 6,
-        left,
-        width: popoverWidth(),
-        maxHeight: spaceAbove,
-      }
-    : {
-        top: rect.bottom + 6,
-        left,
-        width: popoverWidth(),
-        maxHeight: Math.max(spaceBelow, 120),
-      };
+  const up = { bottom: window.innerHeight - rect.top + 6, left, width: popoverWidth(), maxHeight: spaceAbove };
+  const down = { top: rect.bottom + 6, left, width: popoverWidth(), maxHeight: Math.max(spaceBelow, 120) };
+  if (contentHeight === undefined) return openUp ? up : down;
+  // 入るかは素の余白で比べる（下の 120px の下限は返す高さにだけ使う。下限で比べるとナビの裏へはみ出す）
+  const [first, second] = openUp ? [[up, spaceAbove], [down, spaceBelow]] : [[down, spaceBelow], [up, spaceAbove]];
+  if (contentHeight <= first[1]) return first[0];
+  if (contentHeight <= second[1]) return second[0];
+  // どちらにも入らない: 片側に説明の大半が入る余白（MIN_COMFORTABLE_HEIGHT）があれば、その側に開いて下端をぼかす。
+  // 「?」と見出しを覆うと、どこから開いたか見えず、もう一度押して閉じられない（ファン評価 2026-12-09）
+  const roomy = [first, second].find(([, space]) => space >= MIN_COMFORTABLE_HEIGHT);
+  if (roomy) return { ...roomy[0], scrolls: true };
+  return insideViewport(rect, { left, bottomNav, contentHeight, openUp });
+}
+
+// 上下どちらも狭い（数行しか入らない）中身: 画面の高さ（下のナビを除く）いっぱいまで使い、開くはずだった側に寄せて
+// 足りない分だけ「?」に重ねる。中心に置くと押した「?」と見出しを丸ごと覆い、どこから開いたか見えず、
+// もう一度押して閉じられなかった（visual-designer 2026-12-09 の2周目）
+function insideViewport(rect, { left, bottomNav, contentHeight, openUp }) {
+  const room = window.innerHeight - bottomNav - VIEWPORT_MARGIN * 2;
+  const height = Math.min(contentHeight, room);
+  const lowest = window.innerHeight - bottomNav - VIEWPORT_MARGIN - height;
+  const top = openUp
+    ? Math.max(VIEWPORT_MARGIN, rect.top - 6 - height)
+    : Math.min(rect.bottom + 6, lowest);
+  // scrolls: 画面いっぱいでも入らない（吹き出しの下端に続きの印を出す）
+  return { top: Math.min(Math.max(top, VIEWPORT_MARGIN), lowest), left, width: popoverWidth(), maxHeight: room, scrolls: contentHeight > room };
 }

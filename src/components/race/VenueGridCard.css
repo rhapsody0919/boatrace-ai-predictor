@@ -169,3 +169,49 @@
     font-size: 0.72rem;
   }
 }
+
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14・本文16、13px 未満を使わない）。
+   カードはスマホの4列に合わせて 9.6〜12.8px に詰めていた。PC はカードが広いので段へ上げる。
+   値は --font-size-pc-*（#4636 の前は注13・本文15、後は14・16） */
+@media (min-width: 1200px) {
+  /* 字を上げると開催のあるカードは 110〜126px になる。読み込み中のカード（同じ部品）と
+     開催なしの行もそろえ、読み込み後に一覧が下へ伸びるずれを小さくする */
+  .venue-grid-card {
+    min-height: 110px;
+  }
+
+  .venue-grid-card__name {
+    font-size: var(--font-size-pc-body);
+  }
+
+  /* 節の題は PC だけ2行まで（字を上げると1行では大会名が切れる） */
+  .venue-grid-card__title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .venue-grid-card__title,
+  .venue-grid-card__next-race,
+  .venue-grid-card__finished,
+  .venue-grid-card__closed-label {
+    font-size: var(--font-size-pc-note);
+  }
+
+  /* 締切の時刻は名前より一段大きく（表の数字の段） */
+  .venue-grid-card__next-time {
+    font-size: var(--font-size-pc-num);
+  }
+
+  /* 札（何日目・グレード・準優等）は同じ行に並ぶので、そろえて字の下限の 13px */
+  .venue-grid-card__series-day,
+  .venue-grid-card__grade,
+  .venue-grid-card__stage {
+    font-size: 0.8125rem;
+  }
+
+  .venue-grid-card__badges {
+    min-height: 1.25rem;
+  }
+}

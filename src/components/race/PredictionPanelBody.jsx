@@ -15,6 +15,7 @@ import RaceTabs from "./RaceTabs";
 import { OfficialLinkBanner, StatusBanner } from "./PredictionPanelBanners";
 import { ShareSection, VenueGuideLink } from "./PredictionPanelShare";
 import PredictionPanelAnalysisTools from "./PredictionPanelAnalysisTools";
+import { useMinWidth } from "../../hooks/useMinWidth";
 
 // ページ末尾のボタン（結果の前だけ）と、コピーの結果のトースト（結果つきでコピーも使う）
 function AiCopyFooter({ c }) {
@@ -46,19 +47,12 @@ function AiCopyFooter({ c }) {
   );
 }
 
-export default function PredictionPanelBody({ c }) {
-  const { analysisRaceId, venueCode, searchParams } = c;
-  const showAiCopyResult = c.isFinished && !c.isCancelled;
+// 公式サイトのリンクと AI用にコピー（結果の前は帯、結果の後は「結果つきでコピー」）
+function PanelLinks({ c, showAiCopyResult }) {
+  const { analysisRaceId, venueCode } = c;
   return (
     <>
-      {/* 公式サイトリンク */}
       <OfficialLinkBanner officialUrl={c.officialUrl} t={c.t} />
-
-      <StatusBanner
-        isCancelled={c.isCancelled}
-        isAwaitingResult={c.isAwaitingResult}
-        t={c.t}
-      />
 
       {/* AI用にコピー（BOA-194）: 結果未確定・中止でないレースのみ、外部AIツールで独自分析したいユーザー向け */}
       {c.showAiCopy && (
@@ -83,6 +77,26 @@ export default function PredictionPanelBody({ c }) {
           onCopy={c.handleAiCopy}
         />
       )}
+    </>
+  );
+}
+
+export default function PredictionPanelBody({ c }) {
+  const { analysisRaceId, venueCode, searchParams } = c;
+  const showAiCopyResult = c.isFinished && !c.isCancelled;
+  // 768px 以下は公式サイトのリンクと AI用にコピーをタブの下へ回し、最初の画面にタブを入れる
+  // （11/24 の点検 P2「出走表までの約1000px にデータが無い」、オーナー承認 2026-12-10）
+  const linksBelowTabs = !useMinWidth(769);
+  const links = <PanelLinks c={c} showAiCopyResult={showAiCopyResult} />;
+  return (
+    <>
+      {!linksBelowTabs && links}
+
+      <StatusBanner
+        isCancelled={c.isCancelled}
+        isAwaitingResult={c.isAwaitingResult}
+        t={c.t}
+      />
 
       {/* レース詳細ページのタブ構成。並び順の根拠は PredictionPanelTabs.jsx 冒頭のコメント参照 */}
       {/* タブ列のすぐ上の思考アシストの入口（BOA-832） */}
@@ -110,6 +124,8 @@ export default function PredictionPanelBody({ c }) {
           tabs={c.tabs}
         />
       )}
+
+      {linksBelowTabs && links}
 
       {c.showPreRaceAnalysisTools && (
         <PredictionPanelAnalysisTools

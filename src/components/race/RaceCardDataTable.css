@@ -164,6 +164,20 @@
   }
 }
 
+/* PC（1200px 以上）は共通の xs が 14px に上がる（2026-12-09）。カードに7列を詰めるこの表は 14px だと
+   1920px で枠より 5px 広がるので、PC の下限の 13px（2xs）に留め、左右の余白を 1px 詰める */
+@media (min-width: 1200px) {
+  .rcdt-table {
+    --font-size-xs: var(--font-size-2xs);
+  }
+
+  .rcdt-table th,
+  .rcdt-table td {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+}
+
 /* 多列グリッドのカード（768〜1440pxで約250〜310px）では、表の最小幅（約330px）が収まらず6号艇の列が
    切れていた（ページ全体は横スクロールしないので気づきにくい。BOA-559）。カードが狭いときは最小幅を外し、
    文字と余白を詰めて7列を収める */

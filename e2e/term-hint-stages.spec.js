@@ -28,9 +28,9 @@ for (const width of [375, 1440]) {
       els.map((el) => getComputedStyle(el).borderBottomStyle),
     );
     expect(borders).toEqual(["solid", "none"]);
-    // 小見出しは 12px（xs）で、本文より小さい
+    // 小見出しは xs（スマホ 12px、PC は 12/9 から 14px）で、本文より小さい
     const size = await stages.first().locator(".term-hint__heading").evaluate((el) => getComputedStyle(el).fontSize);
-    expect(size).toBe("12px");
+    expect(size).toBe(width >= 1200 ? "14px" : "12px");
   });
 }
 

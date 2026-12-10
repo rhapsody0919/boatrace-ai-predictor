@@ -32,9 +32,10 @@ test.describe("レイアウト: レース詳細のタブの中の字の段", () 
     const wide = page.viewportSize().width >= 1200;
     const px = await tokenPx(page);
     if (wide) {
+      // 12/9 に PC の段を注14・本文16 に上げ、2xs は xs より1段小さい 13 に残した（試験の名は変えない）
       expect(px["2xs"], "注（2xs）").toBeCloseTo(13, 1);
-      expect(px.xs, "注（xs）").toBeCloseTo(13, 1);
-      expect(px.base, "本文（base）").toBeCloseTo(15, 1);
+      expect(px.xs, "注（xs）").toBeCloseTo(14, 1);
+      expect(px.base, "本文（base）").toBeCloseTo(16, 1);
     } else {
       expect(px["2xs"], "注（2xs）").toBeCloseTo(10.4, 1);
       expect(px.xs, "注（xs）").toBeCloseTo(12, 1);

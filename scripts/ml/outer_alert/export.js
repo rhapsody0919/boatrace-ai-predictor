@@ -6,7 +6,8 @@
  *   race_facts の今日の行は朝に欠けうるため、表を読まずに同じ関数を通す（plan §2）
  * - 日目が無いレースは deriveSeriesDay（loadSeriesDayByVenue）で補う。それでも無ければ null（predict.py が NaN）
  * - 艇の値は変換しない（級の数・0 の扱いは predict.py が研究の features.py と同じ関数で行う）
- * - RPC は選手100人ずつ（service_role も PostgREST では8秒で切られる。db-draft の RPC の注）。回ごとの ms をログに出す。失敗は throw し、08:10 の回で取り直す
+ * - RPC は選手25人ずつ（service_role も PostgREST では8秒で切られる。db-draft の RPC の注）。100人ずつでは本番の 2026-12-10 の初回で
+ *   8,201 ms かかり statement timeout で落ちたので減らした。回ごとの ms をログに出す。失敗は throw し、08:10 の回で取り直す
  * - RPC の monthly には今日の月（途中の月）も入る。窓は前月末までなので predict.py が使わない
  *   node scripts/ml/outer_alert/export.js [--date=YYYY-MM-DD] [--dir=<出力の置き場>]
  */
@@ -21,7 +22,7 @@ import { loadSeriesDayByVenue } from "../../lib/raceSeriesLookup.js";
 
 /** 新人の登録番号の線（plan §2。成長モデルの定義、manifest と同じ値） */
 export const ROOKIE_MIN = 5069;
-export const RPC_CHUNK = 100;
+export const RPC_CHUNK = 25;
 const ENTRY_COLUMNS = "race_id,boat_number,racer_id,grade,win_rate,local_win_rate,motor_2rate,age,branch";
 
 const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -55,7 +56,7 @@ const NUMERIC = {
   monthly: ["out_n", "out_in", "fin_n", "pts"], course: ["n", "w1", "t3", "fl", "st_n", "st_sum"], recent: ["pos"], rookie_runs: ["pos"], st_all: ["st_n", "st_sum"],
 };
 
-/** RPC の返り（100人ずつ）を1つにし、集計の値を数にそろえる（純関数。bigint・numeric は文字で来うる） */
+/** RPC の返り（RPC_CHUNK 人ずつ）を1つにし、集計の値を数にそろえる（純関数。bigint・numeric は文字で来うる） */
 export function mergeHistory(parts) {
   const out = { first: {}, monthly: [], course: [], recent: [], rookie_runs: [], st_all: [] };
   for (const p of parts) {

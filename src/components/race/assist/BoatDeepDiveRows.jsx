@@ -87,8 +87,7 @@ export function TechniqueRow({ technique }) {
             technique.techniques
               .map((t) => C.techItem(t.technique, t.count))
               .join("・")
-          : C.techNone}{" "}
-        <span className="ta-scopechip">{C.techPeriod}</span>
+          : C.techNone}
       </dd>
     </>
   );
