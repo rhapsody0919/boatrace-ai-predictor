@@ -541,3 +541,10 @@
     stroke-width: 6;
   }
 }
+
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14・本文16、13px 未満を使わない）: 図の下の「点を押すと…」のヒント（11px）を注の大きさへ。丸の中の艇番（.trc-tipboat）は 16px の丸の部品なので変えない */
+@media (min-width: 1200px) {
+  .trc-tiphint {
+    font-size: var(--font-size-pc-note);
+  }
+}
