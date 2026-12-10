@@ -22,11 +22,12 @@ function contrastInTodayBand() {
   let bg = [255, 255, 255];
   for (const [r, g, b, a] of layers.reverse()) bg = [r * a + bg[0] * (1 - a), g * a + bg[1] * (1 - a), b * a + bg[2] * (1 - a)];
   const fg = parse(getComputedStyle(few).color);
+  const body = parse(getComputedStyle(row).color);
   few.remove();
   const lum = ([r, g, b]) => [r, g, b].map((v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; })
     .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
-  const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+  const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+  return { onBg: ratio(fg, bg), vsBody: ratio(fg, body) };
 }
 
 for (const theme of ["light", "dark"]) {
@@ -37,8 +38,10 @@ for (const theme of ["light", "dark"]) {
     await page.goto(`/race/${THINKING_ASSIST_RACE}/assist`);
     await page.getByRole("tablist", { name: "見方" }).getByRole("tab", { name: "展開", exact: true }).click();
     await expect(page.locator(".ta-band-today").first()).toBeVisible();
-    const ratio = await page.evaluate(contrastInTodayBand);
-    console.log(`RATIO ${theme} ${ratio.toFixed(2)}`);
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
+    const { onBg, vsBody } = await page.evaluate(contrastInTodayBand);
+    console.log(`RATIO ${theme} onBg=${onBg.toFixed(2)} vsBody=${vsBody.toFixed(2)}`);
+    expect(onBg).toBeGreaterThanOrEqual(4.5);
+    // 本文（--text-secondary の 1.4:1）より本文から離れていること。目安（根拠: オーナー 2026-12-09 が 1.4:1 を退けた）
+    expect(vsBody).toBeGreaterThan(1.8);
   });
 }
