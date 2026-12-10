@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { getCookieConsent } from "../utils/analytics";
 import { useMinWidth } from "../hooks/useMinWidth";
 import "./AdSlot.css";
@@ -27,12 +28,18 @@ const AD_SLOTS = {
   // 番号はオーナーが 12/8 に作った「トップ 途中」「レース詳細 途中」（レスポンシブの広告ユニット。大きさは CSS で決める）
   // トップ: 会場の一覧・本日のデータ一覧の後、サイトの説明の前
   homeMid: "5356317079",
-  // レース詳細: タブの中身の後、前後のレース・会場の移動の節の前
+  // レース詳細: タブの中身の後、前後のレース・会場の移動の節の前（結果の出たレースだけ。出走前は raceMidRect）
   raceMid: "4454298940",
+  // レース詳細の出走前: データ出走表と会場の枠番別傾向の間の 300×250（オーナー 2026-12-09「途中を 300×250 に」）。
+  // 同じ広告ユニット（「レース詳細 途中」、レスポンシブ）を使う。1ページに raceMid と同時には出ない
+  raceMidRect: "4454298940",
 };
 
 // 細いバナーの置き場（スマホ 320×50、1024px 以上 728×90。間は CSS の .ad-slot--banner）
 const BANNER_PLACEMENTS = new Set(["homeMid", "raceMid"]);
+// 本文の途中の 300×250。中身のカードと取り違えないよう「広告」の札を付け、上下の押せる物から広く離す
+// （オーナー 2026-12-09、visual-designer の審査 P2・P3）
+const MID_PLACEMENTS = new Set(["raceMidRect"]);
 
 // 枠の大きさ。728px は 768px の幅のレース詳細（中身の幅 720px）に入らないので、1024px から
 function adSize(isBanner, wide) {
@@ -46,7 +53,9 @@ export default function AdSlot({ placement }) {
   const slot = AD_SLOTS[placement];
   const ref = useRef(null);
   const enabled = Boolean(slot) && getCookieConsent() === "accepted";
+  const { t } = useTranslation();
   const isBanner = BANNER_PLACEMENTS.has(placement);
+  const isMid = MID_PLACEMENTS.has(placement);
   const { width, height } = adSize(isBanner, useMinWidth(1024));
 
   useEffect(() => {
@@ -61,7 +70,8 @@ export default function AdSlot({ placement }) {
 
   if (!enabled) return null;
   return (
-    <div className={isBanner ? "ad-slot ad-slot--banner" : "ad-slot"}>
+    <div className={isBanner ? "ad-slot ad-slot--banner" : isMid ? "ad-slot ad-slot--mid" : "ad-slot"}>
+      {isMid && <span className="ad-slot__label">{t("adSlot.label")}</span>}
       {/* 幅が 1024px をまたいで大きさが変わったら、枠を作り直して広告を取り直す */}
       <ins
         key={`${slot}-${width}x${height}`}

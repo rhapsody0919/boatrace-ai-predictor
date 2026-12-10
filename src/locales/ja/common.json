@@ -2683,6 +2683,9 @@
     "accept": "同意する",
     "reject": "拒否する"
   },
+  "adSlot": {
+    "label": "広告"
+  },
   "contactPage": {
     "formTitle": "お問い合わせフォーム"
   },

@@ -670,6 +670,9 @@
     "accept": "Accept",
     "reject": "Reject"
   },
+  "adSlot": {
+    "label": "Ad"
+  },
   "contactPage": {
     "formTitle": "Contact form"
   },

@@ -665,6 +665,9 @@
     "accept": "同意",
     "reject": "拒絕"
   },
+  "adSlot": {
+    "label": "廣告"
+  },
   "contactPage": {
     "formTitle": "聯絡表單"
   },
