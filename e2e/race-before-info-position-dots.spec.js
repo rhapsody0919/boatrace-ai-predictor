@@ -24,8 +24,8 @@ for (const width of [375, 1440]) {
     for (const label of ["展示進入", "当日体重", "チルト", "調整重量", "部品交換", "展示ST", "直線", "展示タイム", "一周", "まわり足"]) {
       await expect(labelCell(table, label).locator(".drt-row-note"), label).toHaveCount(0);
     }
-    // 金枠の効き目: 展示ST・直線は上位・下位の差を確かめていない、展示T・一周・まわり足は確かめた、と「?」が言う
-    for (const [label, text] of [["展示ST", "まだ確かめられていません"], ["直線", "まだ確かめられていません"]]) {
+    // 金枠の効き目: 展示ST・直線は確かめたが金の基準に届かなかった（12/9 の検証）、展示T・一周・まわり足は確かめた、と「?」が言う
+    for (const [label, text] of [["展示ST", "金の枠を付ける基準には届きませんでした"], ["直線", "金の枠を付ける基準には届きませんでした"]]) {
       await labelCell(table, label).locator(".term-hint__button").click();
       await expect(page.locator(".term-hint__popover"), label).toContainText(text);
       await labelCell(table, label).locator(".term-hint__button").click();
