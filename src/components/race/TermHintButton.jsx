@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { computePopoverPosition } from "./termHintPosition.js";
@@ -38,6 +38,17 @@ function useCloseOnOutside(position, setPosition, buttonRef, popoverRef) {
   }, [position, setPosition, buttonRef, popoverRef]);
 }
 
+// 開いた直後に中身の高さを測り、開く向きを選び直す（1回だけ。anchor を消して2回目を止める）
+function useFitToContent(position, setPosition, popoverRef) {
+  useLayoutEffect(() => {
+    const node = popoverRef.current;
+    if (!position?.anchor || !node) return;
+    const { rect, preferUp } = position.anchor;
+    const contentHeight = node.scrollHeight + node.offsetHeight - node.clientHeight;
+    setPosition(computePopoverPosition(rect, { preferUp, contentHeight }));
+  }, [position, setPosition, popoverRef]);
+}
+
 // マウスを離してから閉じるまでの猶予。「?」から吹き出しへ動く間に閉じない
 const HOVER_CLOSE_DELAY_MS = 150;
 // 重ねてから開くまでの待ち。表をなぞって読むときに、通りすがりの「?」が開いてちらつかない（目安、根拠なし。ファン評価 P2）
@@ -58,7 +69,8 @@ function useHintOpening(position, setPosition, buttonRef) {
     // 表の列見出し・見出しの「?」は、説明している表や図が下にあるので、上に余裕があれば上へ開く
     // （下へ開くと、読みたい1行目を覆った。visual-designer 11/30）
     const preferUp = Boolean(button.closest("thead, h2, h3, h4"));
-    setPosition(computePopoverPosition(button.getBoundingClientRect(), { preferUp }));
+    const rect = button.getBoundingClientRect();
+    setPosition({ ...computePopoverPosition(rect, { preferUp }), anchor: { rect, preferUp } });
   };
 
   const handleToggle = (event) => {
@@ -120,6 +132,7 @@ export default function TermHintButton({
   const popoverId = useId();
 
   useCloseOnOutside(position, setPosition, buttonRef, popoverRef);
+  useFitToContent(position, setPosition, popoverRef);
   const { handleToggle, handleHoverEnter, handleHoverLeave } = useHintOpening(position, setPosition, buttonRef);
 
   // 説明文は locales の termHints.* に4言語で置く（BOA-592）。説明も意味も無い用語は ? を出さない
@@ -164,7 +177,7 @@ export default function TermHintButton({
             role="note"
             // 長い説明をキーボードでスクロールできるように（Tab の順には入れない）
             tabIndex={-1}
-            className="term-hint__popover"
+            className={`term-hint__popover${position.scrolls ? " term-hint__popover--scrolls" : ""}`}
             // 吹き出しの上にいる間は閉じない（長い説明をスクロールできるように）
             onPointerEnter={handleHoverEnter}
             onPointerLeave={handleHoverLeave}
