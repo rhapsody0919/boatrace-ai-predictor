@@ -527,13 +527,7 @@ export const SCRAPE_JOBS = Object.freeze({
   // 5号艇・6号艇アラートの朝のジョブの起動（outer-alert-morning.yml。scripts/lib/analogyDispatch.js）。JST 07:40・08:10 の2回。
   // monitor でモードのゲートを api/cron 側で掛ける。dispatch の失敗は1回目から通知する（2回目の 08:10 の前に気づく）。
   // ジョブの中の失敗は workflow の Slack と job-watch が出す（ops-draft §1・§2）
-  outer_alert_dispatch: {
-    kind: "monitor",
-    leaseSec: 60,
-    maxDurationSec: 60,
-    hosts: [],
-    failureAlertAfter: 1,
-  },
+  outer_alert_dispatch: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1 },
   // ADR-0097 db-apply の定期の突き合わせの起動（db-apply.yml の mode=reconcile。scripts/lib/dbApplyDispatch.js）。毎時17分。
   // 学習の起動と同じく monitor でモードのゲートを api/cron 側で掛ける。dispatch の失敗と、見張り（直近3時間に
   // reconcile の job が success で終わっていない）は1回目から通知する
