@@ -98,6 +98,19 @@ function fakeFetch() {
     exported: true,
   };
   check(same(got, want), "(d) api/cron/outer-alert-dispatch.js: maxDuration・job・モードのゲート・起動の対象", JSON.stringify(got));
+  // 認証の無い・違う呼び出しは 401 で返し、DB に繋がない（共通ラッパの CRON_SECRET の確かめ）
+  const saved = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = "verify-secret";
+  const statusOf = async (authorization) => {
+    let code = 0;
+    const res = { status: (c) => ((code = c), { json: () => code }) };
+    await api.handler({ headers: authorization === undefined ? {} : { authorization } }, res);
+    return code;
+  };
+  const codes = [await statusOf(undefined), await statusOf("Bearer wrong-secret"), await statusOf("verify-secret")];
+  if (saved === undefined) delete process.env.CRON_SECRET;
+  else process.env.CRON_SECRET = saved;
+  check(same(codes, [401, 401, 401]), "(d) 認証が無い・違う呼び出しは 401（DB に繋がない）", JSON.stringify(codes));
 }
 
 // (e) vercel.json
