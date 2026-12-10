@@ -8,3 +8,15 @@
 .course1-loss-row dd small { margin-left: 2px; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
 .course1-loss-period { margin: 0 0 var(--spacing-2, 0.5rem); font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); overflow-wrap: anywhere; }
 .course1-loss-row.is-muted dd, .course1-loss-row.is-muted dd small { color: var(--text-muted); }
+.course1-loss-pair { padding: var(--spacing-2, 0.5rem) 0; border-bottom: 1px solid var(--border-hairline); }
+.course1-loss-pair:last-child { border-bottom: 0; }
+.course1-loss-pair .course1-loss-row { padding: 0; border-bottom: 0; }
+.course1-loss-pair .course1-loss-national { flex-wrap: wrap; row-gap: 0; margin-top: var(--spacing-1, 0.25rem); }
+.course1-loss-national dt { flex-basis: 100%; font-size: var(--font-size-sm, 0.875rem); color: var(--text-secondary); }
+.course1-loss-national dd { margin-left: auto; }
+/* % を主役に（xl の太字）、走数・レース数は % の左に小さく。本人と全国の % の右端がそろう（逃がし率のカードと同じ形、visual-designer 12/10） */
+.course1-loss-pair dd .course1-loss-runs { margin: 0 var(--spacing-1, 0.25rem) 0 0; }
+.course1-loss-pct { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); }
+/* 比べる相手は主役より1段下（lg・副の色）。本人が30走未満で灰になっても全国の方が目立たない（visual-designer 12/10 2周目） */
+.course1-loss-national .course1-loss-pct { font-size: var(--font-size-lg); color: var(--text-secondary); }
+.course1-loss-rows + .course1-loss-period { margin: var(--spacing-2, 0.5rem) 0 0; }
