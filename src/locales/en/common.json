@@ -5098,7 +5098,7 @@
     "race": {
       "guideTitle": "Pick a race",
       "guideHint": "Tap a row in Next deadlines, Favorite racers' runs or Watched races on the Today board",
-      "invalid": "This race could not be opened. Check the date, venue and race number in the URL. Back to today's board.",
+      "invalid": "The race could not be read, so we went back to the Today board",
       "prev": "Previous race (R{{race}})",
       "next": "Next race (R{{race}})",
       "date": "{{m}}/{{d}}",
