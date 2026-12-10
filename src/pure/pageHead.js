@@ -118,7 +118,7 @@ export function getFutureDateListMeta(date) {
   const day = formatDate(date);
   return {
     title: `${day}のボートレース出走表｜全場のレース一覧・AIデータ分析 - 龍神レーダー`,
-    description: `${day}のボートレース全場の出走表一覧。各レース場の1R〜12Rの出走表と、AI予想データを確認できます。`,
+    description: `${day}のボートレース全場の出走表一覧。各レース場の1R〜12Rの出走表と、AIデータ分析を確認できます。`,
   };
 }
 

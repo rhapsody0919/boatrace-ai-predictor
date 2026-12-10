@@ -231,7 +231,8 @@ function PastVenueGridPage({ date }) {
   const description = `${formatDate(date)}の競艇（ボートレース）全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`;
   const canonical = `https://www.boat-ai.jp/races/${date}`;
   // 先の日はまだ結果が無いので出走表と言う（本日・過去日は上の文のまま）
-  const meta = isFutureRaceDate(date) ? getFutureDateListMeta(date) : { title, description };
+  const isFuture = isFutureRaceDate(date);
+  const meta = isFuture ? getFutureDateListMeta(date) : { title, description };
   useSocialMeta({ title: meta.title, description: meta.description, url: canonical });
 
   const breadcrumbItems = getDateListBreadcrumbItems("ホーム", date);
@@ -248,9 +249,16 @@ function PastVenueGridPage({ date }) {
         <div className="race-detail-container">
           <header className="page-header">
             <h1>📅 {formatDate(date)}</h1>
-            <Link to="/races" className="back-link">
-              ← 日付一覧に戻る
-            </Link>
+            {/* 先の日は過去のレース結果（/races）の下ではないので、パンくずと同じくホームへ戻す */}
+            {isFuture ? (
+              <Link to="/" className="back-link">
+                ← ホームに戻る
+              </Link>
+            ) : (
+              <Link to="/races" className="back-link">
+                ← 日付一覧に戻る
+              </Link>
+            )}
           </header>
 
           {loading ? (
