@@ -389,7 +389,7 @@
 .rwit-grid-n.is-small-sample {
   /* 走数の少ない値は灰（ST考察と同じ。注意の黄は金に見え、最良と読まれた。
      2026-10-03 ユーザー判断 BOA-711 U5） */
-  color: var(--text-secondary);
+  color: var(--text-muted);
   /* ダークでは灰と白の差が小さいので、太さも落として区別する（#1218 ファン評価2周目） */
   font-weight: var(--font-weight-normal);
 }
@@ -630,7 +630,7 @@ thead .rwit-today-label-th {
 .rwit-today-n-td.is-small-sample {
   /* 走数の少ない値は灰（ST考察と同じ。注意の黄は金に見え、最良と読まれた。
      2026-10-03 ユーザー判断 BOA-711 U5） */
-  color: var(--text-secondary);
+  color: var(--text-muted);
   /* ダークでは灰と白の差が小さいので、太さも落として区別する（#1218 ファン評価2周目） */
   font-weight: var(--font-weight-normal);
 }
