@@ -102,7 +102,7 @@ function MyRaceHeader({ raceId }) {
           {date === today && <RacePinButton raceId={raceId} />}
           <Link className="my-race-head__btn" to={`/race/${raceId}`}>{t("myBoard.race.detail")}</Link>
         </span>
-        {level && <p className="my-race-head__disc">{t("inCaution.disclaimer")}</p>}
+        {level && <p className="my-race-head__disc">{t("myBoard.race.cautionNote")}</p>}
       </div>
       <RaceArrow race={next} dir="next" />
     </div>

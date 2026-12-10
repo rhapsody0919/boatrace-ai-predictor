@@ -5103,7 +5103,8 @@
       "next": "Next race (R{{race}})",
       "date": "{{m}}/{{d}}",
       "detail": "Race details",
-      "none": "No data for this race. Check the date, venue and race number."
+      "none": "No data was found for this race. Please check the date, venue and race number.",
+      "cautionNote": "The Lane-1 upset caution level is a share of past results and does not guarantee any outcome."
     },
     "raceParts": {
       "myRace_before": "Pre-race info (exhibition time, exhibition ST, part changes)",

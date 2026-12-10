@@ -16,7 +16,7 @@ test("終わった 1R は 1着と注意度・断りを出し、前の R は押�
   await expect(head(page)).toContainText("締切 15:27");
   await expect(head(page).locator(".my-race-head__tag")).toHaveText("1着 1号艇");
   await expect(head(page).locator(".in-caution-badge")).toContainText("崩れやすい");
-  await expect(head(page).locator(".my-race-head__disc")).toHaveText("過去の実績の割合で、今日の結果を保証するものではありません。");
+  await expect(head(page).locator(".my-race-head__disc")).toHaveText("イン崩れ注意度は過去の実績の割合で、結果を保証するものではありません。");
   await expect(head(page).getByRole("link", { name: /前のレース/ })).toHaveCount(0);
   await expect(head(page).getByRole("button", { name: "＋気になる" })).toBeVisible();
   await expect(head(page).getByRole("link", { name: "レース詳細へ" })).toHaveAttribute("href", "/race/2026-12-05-12-01");
@@ -38,6 +38,6 @@ test("締切前の最終 R は展示前。注意度が無ければ札も断り�
 
 test("その日に開催の無い場のレースは、札の代わりに確かめる文を出す", async ({ page }) => {
   await open(page, "2026-12-05-01-01");
-  await expect(page.getByTestId("my-race-none")).toHaveText("このレースの情報が無い。日付・会場・R を確かめる", { timeout: 20000 });
+  await expect(page.getByTestId("my-race-none")).toHaveText("このレースの情報が見つかりません。日付・会場・R を確かめてください。", { timeout: 20000 });
   await expect(head(page)).toHaveCount(0);
 });
