@@ -38,3 +38,4 @@
 .outer-alert__notbuy { margin: 0.5rem 0 0; font-size: var(--font-size-xs); font-weight: 700; }
 /* 375px で右下の「ご意見」ボタンに重ならないよう、末尾に余白 */
 .outer-alert__disc { margin: 0.75rem 0 3rem; padding-top: 0.5rem; border-top: 1px solid var(--border-hairline); }
+.outer-alert__more { display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 720px; font-weight: 700; font-size: var(--font-size-sm); color: var(--text-primary); }

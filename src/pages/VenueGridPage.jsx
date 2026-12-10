@@ -185,7 +185,7 @@ function TodayVenueGridPage() {
           {/* 更新のお知らせの帯（ja の今日のトップだけ。言語は部品の中で URL から決める） */}
           <SiteUpdatesBanner />
           {/* 外枠が絡みやすいレース（outer-boats-alert FR-1。新しい節は ja だけ） */}
-          {isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" && <OuterAlertSection />}
+          {isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" && <OuterAlertSection compact />}
           <TodayVenuesSection
             t={t}
             i18n={i18n}

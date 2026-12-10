@@ -118,3 +118,19 @@ test("取得の失敗は「データなし」にせず失敗を出す", async ({
   await expect(page.getByText("外枠が絡みやすいレースを読み込めませんでした")).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId("outer-alert-today")).toHaveCount(0);
 });
+
+test("トップは締切の近い3件と「今日のデータ」への入口だけ（オーナー 12/10「質問3は b」）", async ({ page }) => {
+  await serve(page);
+  await page.goto("/?outer=1");
+  const card = page.getByTestId("outer-alert-today");
+  await expect(card).toBeVisible({ timeout: 30000 });
+  await expect(card.locator(".outer-alert__count")).toContainText("アラート 8件");
+  await expect(card.locator(".outer-alert__list li")).toHaveCount(3);
+  await expect(card.locator(".outer-alert__list li").nth(0)).toContainText("12:14");
+  await expect(card.getByRole("link", { name: /今日のデータ/ })).toHaveAttribute("href", "/today#outer-alert");
+  // 畳み・今日の確定分・割合の注は /today だけ。断りはトップにも出す
+  await expect(card.locator("details")).toHaveCount(0);
+  await expect(card).not.toContainText("3着内の割合は");
+  await expect(card).toContainText("今日の結果を保証するものではありません");
+  await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
+});

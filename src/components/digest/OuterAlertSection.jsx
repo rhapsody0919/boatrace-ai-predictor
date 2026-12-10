@@ -21,6 +21,7 @@ import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
 import "./OuterAlertSection.css";
 
 const FIRST_OPEN = 6; // 同じ /today のイン崩れの一覧と同じ件数
+const TOP_OPEN = 3; // トップは締切の近い3件と /today への入口（オーナー 2026-12-10「質問3は b」）
 // 全国の全レースの3着内の割合（研究の確認の期 2024-01-01〜2025-12-02、新人の艇を除く。帯の実績と同じ期間）
 const BASE_TOP3 = { 5: "38.2%", 6: "30.4%" };
 
@@ -123,7 +124,7 @@ function AlertList({ items, entries, finish = null }) {
   );
 }
 
-function TodayCard({ items, entries, finish }) {
+function TodayCard({ items, entries, finish, compact }) {
   const { open, closed, openByBoat } = splitByDeadline(items, getNowHHMMJST());
   const done = judgeAlerts(closed, finish);
   return (
@@ -147,14 +148,15 @@ function TodayCard({ items, entries, finish }) {
                 : "今日の分はすべて締切を過ぎました"}
             </span>
           </p>
-          <AlertList items={open.slice(0, FIRST_OPEN)} entries={entries} />
-          {open.length > FIRST_OPEN && (
+          <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />
+          {compact && <TodayLink />}
+          {!compact && open.length > FIRST_OPEN && (
             <details className="outer-alert__fold">
               <summary>締切前の残り {open.length - FIRST_OPEN}件</summary>
               <AlertList items={open.slice(FIRST_OPEN)} entries={entries} />
             </details>
           )}
-          {closed.length > 0 && (
+          {!compact && closed.length > 0 && (
             <details
               className="outer-alert__fold outer-alert__fold--done"
               open={open.length === 0}
@@ -171,7 +173,7 @@ function TodayCard({ items, entries, finish }) {
           )}
         </>
       )}
-      {items.length > 0 && (
+      {!compact && items.length > 0 && (
         <p className="outer-alert__note">
           3着内の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着内に入った割合（2024年1月〜2025年12月2日、新人の艇を除く）。同じ期間の全国の全レースでは
           5号艇 {BASE_TOP3[5]}・6号艇 {BASE_TOP3[6]}
@@ -188,7 +190,17 @@ function TodayCard({ items, entries, finish }) {
   );
 }
 
-export default function OuterAlertSection() {
+function TodayLink() {
+  const localize = useLocalizedPath();
+  return (
+    <Link to={localize("/today#outer-alert")} className="outer-alert__more">
+      全件と今日の確定分は「今日のデータ」へ ›
+    </Link>
+  );
+}
+
+/** compact: トップ用（締切の近い3件と /today への入口）。/today は全件 */
+export default function OuterAlertSection({ compact = false }) {
   const data = useTodayAlerts();
   if (data.status === "loading") return null;
   if (data.status === "error")
@@ -201,6 +213,7 @@ export default function OuterAlertSection() {
         items={data.items}
         entries={data.entries}
         finish={data.finish}
+        compact={compact}
       />
     </div>
   );
