@@ -463,7 +463,7 @@
 }
 
 .af-card-few {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .af-pair {
@@ -2243,7 +2243,7 @@ button.af-bar {
 
 .af-atk-few {
   font-size: var(--font-size-xs);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   border: var(--border-width-1) dotted var(--text-secondary);
   border-radius: 4px;
   padding: 0 3px;
