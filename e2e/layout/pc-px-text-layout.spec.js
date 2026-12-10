@@ -26,6 +26,9 @@ test.describe("レイアウト: PC の px の直書きの字（2026-12-09 の字
       expect(px.length, `${sel} が見える`).toBeGreaterThan(0);
       expect(Math.min(...px), `${sel} の字`).toBeGreaterThanOrEqual(12.95);
     }
+    // 締切の時刻は名前より大きい（一番見たい値の優位を保つ）
+    const time = await sizes(page, ".venue-grid-card__next-time");
+    if (time.length) expect(Math.min(...time)).toBeGreaterThan(Math.max(...(await sizes(page, ".venue-grid-card__name"))));
     expect(await overflow(page), "ページの横のはみ出し").toBeLessThanOrEqual(1);
     await page.setViewportSize({ width: 1199, height: 800 });
     // 1199px は元の値（節の題 0.6rem＝9.6px・ロゴの一言 0.68rem＝10.88px）
