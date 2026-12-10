@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3508,
+    "sourceFiles": 3515,
     "filesWithAccess": 359,
-    "tableReaders": 1060,
-    "tableWriters": 215,
+    "tableReaders": 1061,
+    "tableWriters": 219,
     "rpcCallers": 65,
     "nameMentions": 336,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 31,
+    "notInSnapshot": 32,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 79
@@ -701,7 +701,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/analogyDispatch.js:97",
+          "ref": "scripts/lib/analogyDispatch.js:99",
           "op": "select",
           "via": "client",
           "columns": [
@@ -781,7 +781,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:200",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:253",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:71",
-            "scripts/lib/analogyDispatch.js:97",
+            "scripts/lib/analogyDispatch.js:99",
             "scripts/lib/analogyV16Exhibition.js:251",
             "scripts/lib/analogyV16Exhibition.js:307",
             "scripts/maintenance/verify-analogy-v16.js:311",
@@ -801,7 +801,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:200",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:253",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:71",
-            "scripts/lib/analogyDispatch.js:97",
+            "scripts/lib/analogyDispatch.js:99",
             "scripts/lib/analogyV16Exhibition.js:251",
             "scripts/lib/analogyV16Exhibition.js:307",
             "scripts/maintenance/verify-analogy-v16.js:301",
@@ -7379,6 +7379,12 @@
           ]
         },
         {
+          "ref": "scripts/daily/generate-rookie-daily.js:161",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
           "ref": "scripts/daily/generate-unified-trifecta-reference.js:71",
           "op": "select",
           "via": "client",
@@ -7908,7 +7914,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/ml/outer_alert/export.js:101",
+          "ref": "scripts/ml/outer_alert/export.js:125",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -16781,7 +16787,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/analogyDispatch.js:92",
+          "ref": "scripts/lib/analogyDispatch.js:94",
           "op": "select",
           "via": "client",
           "columns": [
@@ -18088,7 +18094,7 @@
             "scripts/daily/todays-volatility-digest.js:148",
             "scripts/daily/update-moriarty-outcomes.js:59",
             "scripts/daily/update-outcome-frequencies.js:43",
-            "scripts/lib/analogyDispatch.js:92",
+            "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -18218,7 +18224,7 @@
             "scripts/daily/todays-volatility-digest.js:148",
             "scripts/generate-sitemap.js:334",
             "scripts/generate-sitemap.js:69",
-            "scripts/lib/analogyDispatch.js:92",
+            "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -18413,7 +18419,7 @@
             "api/odds/live.js:72",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:126",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:62",
-            "scripts/lib/analogyDispatch.js:92",
+            "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -18595,7 +18601,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:62",
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:69",
             "scripts/daily/todays-volatility-digest.js:148",
-            "scripts/lib/analogyDispatch.js:92",
+            "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/inCautionHealth.js:137",
             "scripts/lib/motorPretestRows.js:112",
             "scripts/lib/pointRankRun.js:142",
@@ -19484,6 +19490,7 @@
         "odds",
         "odds_final",
         "outcome_distribution_update",
+        "outer_alert_dispatch",
         "pcexpect",
         "pit_reports",
         "point_rank",
@@ -20058,6 +20065,7 @@
         "odds",
         "odds_final",
         "outcome_distribution_update",
+        "outer_alert_dispatch",
         "pcexpect",
         "pit_reports",
         "point_rank",
@@ -30391,6 +30399,28 @@
       }
     },
     {
+      "job": "outer_alert_dispatch",
+      "entry": "api/cron/outer-alert-dispatch.js",
+      "reachableFiles": 23,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "pcexpect",
       "entry": "api/cron/pcexpect.js",
       "reachableFiles": 25,
@@ -31354,8 +31384,8 @@
       "kind": "rpc",
       "name": "outer_alert_racer_history",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:121",
-        "scripts/ml/outer_alert/export.js:77"
+        "scripts/daily/generate-rookie-daily.js:129",
+        "scripts/ml/outer_alert/export.js:104"
       ]
     },
     {
@@ -31444,7 +31474,7 @@
       "kind": "table",
       "name": "outer_alert_daily",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:146",
+        "scripts/daily/generate-rookie-daily.js:194",
         "src/services/predictionQueries5.js:104"
       ]
     },
@@ -31501,8 +31531,18 @@
     },
     {
       "kind": "table",
+      "name": "rookie_daily",
+      "refs": [
+        "scripts/daily/generate-rookie-daily.js:165",
+        "scripts/daily/generate-rookie-daily.js:169"
+      ]
+    },
+    {
+      "kind": "table",
       "name": "rookie_milestones",
       "refs": [
+        "scripts/daily/generate-rookie-daily.js:149",
+        "scripts/daily/generate-rookie-daily.js:153",
         "scripts/maintenance/backfill-rookie-milestones.js:31"
       ]
     },

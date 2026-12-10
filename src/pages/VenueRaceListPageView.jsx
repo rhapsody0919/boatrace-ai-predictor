@@ -81,6 +81,8 @@ function SectionsAfterList({ isToday, loading, error, venueCode, date, venueRace
           startTimes={new Map(venueRaces.map((r) => [r.raceNumber, r.startTime]))}
         />
       )}
+      {/* 途中の広告は出走表の一覧を読み終えた後の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
+      <AdSlot placement="venueMid" />
       {/* 直近1年のコース別成績と特徴。一覧の後に開いて出す（BOA-1687）。本日は「潮と成績」の今日の潮も */}
       <VenueCourseSection venueCode={venueCode} today={tideToday(isToday, error, date, venueRaces)} />
       {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
