@@ -19,7 +19,7 @@ const now = new Date("2026-11-26T12:00:00Z");
 const ago = (h) => new Date(now.getTime() - h * 3600 * 1000).toISOString();
 const keys = (a) => a.map((x) => x.key).join(",");
 
-// 並びは LINES: DB dispatch 3h・DB any 8h・Job Watch success 3h・Job Watch schedule 12h
+// 並びは LINES: DB dispatch 3h・DB any 8h・Job Watch success 3h・Job Watch schedule 48h
 check(
   staleAlerts(LINES, [ago(1), ago(1), ago(1), ago(1)], now).length === 0,
   "全部線の内側なら出さない",
@@ -30,9 +30,18 @@ check(
   "線より古い線だけ出す（event ごとに別の鍵）",
 );
 check(
-  keys(staleAlerts(LINES, [ago(1), ago(1), ago(1), ago(13)], now)) ===
+  keys(staleAlerts(LINES, [ago(1), ago(1), ago(1), ago(49)], now)) ===
     "actions_stale:JobWatch:schedule",
-  "Job Watch の schedule は12時間が線",
+  "Job Watch の schedule は48時間が線（無効化・cron の消えを拾う）",
+);
+check(
+  staleAlerts(LINES, [ago(1), ago(1), ago(1), ago(13)], now).length === 0,
+  "schedule の間引き（約12時間おき）では鳴らさない",
+);
+check(
+  keys(staleAlerts(LINES, [ago(1), ago(1), ago(4), ago(13)], now)) ===
+    "actions_stale:JobWatch:success",
+  "見張り自身が止まれば schedule と別に success の3時間で鳴る",
 );
 const none = staleAlerts(LINES, [ago(1), ago(1), null, ago(1)], now);
 check(
