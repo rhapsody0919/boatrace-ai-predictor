@@ -169,3 +169,34 @@
     font-size: 0.72rem;
   }
 }
+
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14・本文16、13px 未満を使わない）。
+   カードはスマホの4列に合わせて 9.6〜12.8px に詰めていた。PC はカードが広いので段へ上げる。
+   値は --font-size-pc-*（#4636 の前は注13・本文15、後は14・16） */
+@media (min-width: 1200px) {
+  .venue-grid-card__name {
+    font-size: var(--font-size-pc-body);
+  }
+
+  .venue-grid-card__title,
+  .venue-grid-card__series-day,
+  .venue-grid-card__next-race,
+  .venue-grid-card__finished,
+  .venue-grid-card__closed-label {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .venue-grid-card__next-time {
+    font-size: var(--font-size-pc-body);
+  }
+
+  /* 札（グレード・準優等）は字の下限の 13px */
+  .venue-grid-card__grade,
+  .venue-grid-card__stage {
+    font-size: 0.8125rem;
+  }
+
+  .venue-grid-card__badges {
+    min-height: 1.25rem;
+  }
+}
