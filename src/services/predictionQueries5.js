@@ -110,3 +110,22 @@ export function getOuterAlertRecentDaily() {
     30 * 60 * 1000,
   );
 }
+
+/**
+ * AI予想タブの1レース分（spec FR-4、モック版15）。行が無いレース（朝の関門で止めた日・表がまだ空）は null。
+ * 締切の後は書き換えない表なのでキャッシュしてよい（plan §5）。p_trifecta の扱いは src/pure/outerAlertTrifecta.js
+ */
+export function getOuterAlertRace(raceId) {
+  return withCache(
+    `outer-alert-race-${raceId}`,
+    async () => {
+      const { data } = await supabase
+        .from("outer_alert_predictions")
+        .select("race_id, racer_ids, p_win, p_top2, p_top3, p_top3_rookie, p_trifecta, alert5_band, alert6_band, model_version")
+        .eq("race_id", raceId)
+        .maybeSingle();
+      return data ?? null;
+    },
+    30 * 60 * 1000,
+  );
+}
