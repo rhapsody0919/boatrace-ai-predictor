@@ -236,16 +236,16 @@ check(
     ),
 );
 check(
-  "U5: ST考察の走数の少ない値は灰（補足の色）",
-  /\.rsc-value\.is-small-sample \{[^}]*color: var\(--text-secondary\)/.test(
+  "U5: ST考察の走数の少ない値は薄い字（--text-muted、オーナー 2026-12-10）",
+  /\.rsc-value\.is-small-sample \{[^}]*color: var\(--text-muted\)/.test(
     stCss,
   ),
 );
 check(
   "U5: 枠別情報のコース別成績の走数の少ない値も灰（ST考察とそろえる）",
   [
-    /\.rwit-grid-value\.is-small-sample,\s*\.rwit-grid-n\.is-small-sample \{[^}]*color: var\(--text-secondary\)/,
-    /\.rwit-today-value\.is-small-sample,\s*\.rwit-today-n-td\.is-small-sample \{[^}]*color: var\(--text-secondary\)/,
+    /\.rwit-grid-value\.is-small-sample,\s*\.rwit-grid-n\.is-small-sample \{[^}]*color: var\(--text-muted\)/,
+    /\.rwit-today-value\.is-small-sample,\s*\.rwit-today-n-td\.is-small-sample \{[^}]*color: var\(--text-muted\)/,
   ].every((re) => re.test(read("src/components/race/RaceWakuInfoTab.css"))),
 );
 check(
