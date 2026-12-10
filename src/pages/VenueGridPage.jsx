@@ -274,8 +274,9 @@ function PastVenueGridPage({ date }) {
               <p>
                 {error === NO_DATA_ERROR ? "データが見つかりません" : error}
               </p>
-              <Link to="/races" className="btn-primary">
-                日付一覧に戻る
+              {/* 先の日は過去のレース結果（/races）へ結ばない（上の戻るリンク・パンくずとそろえる） */}
+              <Link to={isFuture ? "/" : "/races"} className="btn-primary">
+                {isFuture ? "ホームに戻る" : "日付一覧に戻る"}
               </Link>
             </div>
           ) : (

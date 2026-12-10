@@ -20,3 +20,14 @@ test("過去日の日付の一覧は今までどおり（戻るリンクは日�
   await expect(page).toHaveTitle(/競艇結果・配当/);
   await expect(page.locator(".page-header .back-link")).toHaveAttribute("href", "/races");
 });
+
+test("先の日でデータが無いときも、ボタンは過去のレース結果でなくホームへ", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-09-17T21:00:00+09:00"));
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 200, json: [] }));
+  await page.route("**/api/**", (route) => route.fulfill({ status: 200, json: { races: [] } }));
+  await page.goto("/races/2026-09-25", { waitUntil: "domcontentloaded" });
+  await expect(page.getByText("データが見つかりません")).toBeVisible({ timeout: 30000 });
+  const btn = page.locator(".error-container .btn-primary");
+  await expect(btn).toHaveText("ホームに戻る");
+  await expect(btn).toHaveAttribute("href", "/");
+});
