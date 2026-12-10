@@ -38,7 +38,8 @@
    10px になり、PC の字の段（13px 未満を使わない、2026-12-09）を守れない。2列でカード約540〜590px、表は 14px */
 @media (min-width: 1200px) {
   .venue-race-list-container .race-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* 本文は 1088〜1200px なので 480px の下限で2列になる（3列には 1472px 要る）。件数で変わるので固定の列の数でなく auto-fit */
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
   }
 
   /* 表の部品（RaceCardDataTable.css）は PC で 13px に留める（他の画面の狭いカード向け）。このページはカードが広いので
