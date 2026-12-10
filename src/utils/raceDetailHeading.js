@@ -13,6 +13,7 @@ import {
 } from "../constants/raceStageConfig.js";
 import { isRaceCancelled } from "./raceCancellation.js";
 import { formatDateLocalized } from "./formatters.js";
+import { getJSTNow } from "../pure/jstDate.js";
 import { getSeriesDayLabel } from "./seriesDayLabel.js";
 
 const SITE_ORIGIN = "https://www.boat-ai.jp";
@@ -146,23 +147,25 @@ export function getRaceListLink({ venueCode, date }, isToday, lang) {
 }
 
 /**
- * パンくず。本日: ホーム › 会場 › NR。過去日: ホーム › 過去のレース結果 › 日付 › 会場 › NR
+ * パンくず。本日: ホーム › 会場 › NR。過去日: ホーム › 過去のレース結果 › 日付 › 会場 › NR。
+ * 先の日（明日の出走表を前の晩に見る等）: ホーム › 日付 › 会場 › NR（まだ走っていないので「過去のレース結果」の下に置かない）
  *
  * @param {(key: string, params?: object) => string} t
  * @param {{raceId: string, venueCode: number, raceNo: number, date: string}} race
  * @param {boolean} isToday
  * @param {string} lang
+ * @param {Date} [now] - 先の日かの判定の基準時刻（既定は現在時刻。試験で固定する）
  */
-export function getRaceDetailBreadcrumbItems(t, race, isToday, lang) {
+export function getRaceDetailBreadcrumbItems(t, race, isToday, lang, now = new Date()) {
+  const isFuture = !isToday && race.date > getJSTNow(now).toISOString().slice(0, 10);
   return [
     { name: t("analysisPage.breadcrumbHome"), url: localizePath("/", lang) },
     ...(isToday
       ? []
       : [
-          {
-            name: t("raceDetailPage.pastPredictionsBreadcrumb"),
-            url: "/races",
-          },
+          ...(isFuture
+            ? []
+            : [{ name: t("raceDetailPage.pastPredictionsBreadcrumb"), url: "/races" }]),
           {
             name: formatDateLocalized(race.date, lang),
             url: `/races/${race.date}`,
