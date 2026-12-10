@@ -65,7 +65,10 @@ function FinishRows({ row, players }) {
               <i className="t2" style={{ width: `${pct(t2)}%` }} />
               <i className="w" style={{ width: `${pct(w)}%` }} />
             </span>
-            <b className="oapc-win">{`${pct(w)}%`}</b>
+            <b className="oapc-win">
+              {pct(w)}
+              <small>%</small>
+            </b>
             <small className="oapc-sub">{`2着以内 ${pct(t2)}%・3着以内 ${pct(t3)}%`}</small>
           </div>
         );
@@ -83,7 +86,7 @@ function FirstSecond({ p }) {
   return (
     <section className="oapc-card" data-testid="oapc-first-second">
       <h3>1着・2着の見込み</h3>
-      <p className="oapc-lead">縦が1着、横が2着（2連単の表と同じ並び）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。</p>
+      <p className="oapc-lead">縦が1着、横が2着。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。</p>
       <div className="oapc-grid">
         <span className="oapc-corner">1着＼<br />2着</span>
         {BOATS.map((j) => <span key={`h${j}`} className="oapc-h"><BoatBadge n={j} size="sm" /></span>)}
@@ -102,7 +105,7 @@ function FirstSecond({ p }) {
                 aria-label={`1着${i}号艇・2着${j}号艇 ${pct1(m[i - 1][j - 1])}`}
                 onClick={() => setSel([i, j])}
               >
-                {(m[i - 1][j - 1] * 100).toFixed(1)}
+                {m[i - 1][j - 1] < 0.0005 ? "<0.1" : (m[i - 1][j - 1] * 100).toFixed(1)}
               </button>
             ),
           ),
