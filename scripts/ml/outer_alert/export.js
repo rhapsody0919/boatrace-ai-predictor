@@ -6,8 +6,8 @@
  *   race_facts の今日の行は朝に欠けうるため、表を読まずに同じ関数を通す（plan §2）
  * - 日目が無いレースは deriveSeriesDay（loadSeriesDayByVenue）で補う。それでも無ければ null（predict.py が NaN）
  * - 艇の値は変換しない（級の数・0 の扱いは predict.py が研究の features.py と同じ関数で行う）
- * - RPC は選手25人ずつ（service_role も PostgREST では8秒で切られる。db-draft の RPC の注）。100人ずつでは本番の 2026-12-10 の初回で
- *   8,201 ms かかり statement timeout で落ちたので減らした。回ごとの ms をログに出す。時間切れは同じ組で1回呼び直し、なお切れたら割る（callInChunks）。ほかの失敗は throw し、08:10 の回で取り直す
+ * - RPC は選手10人ずつ（service_role も PostgREST では8秒で切られる。db-draft の RPC の注）。2026-12-10 の手の起動で 100人・25人とも
+ *   statement timeout で落ちた（25人は 8,276 ms、本体の EXPLAIN で 5,546 ms・read 約5.5万ページ）。回ごとの ms をログに出す。時間切れは半分に割って呼ぶ（callInChunks）。ほかの失敗は throw し、08:10 の回で取り直す
  * - RPC の monthly には今日の月（途中の月）も入る。窓は前月末までなので predict.py が使わない
  *   node scripts/ml/outer_alert/export.js [--date=YYYY-MM-DD] [--dir=<出力の置き場>]
  */
@@ -22,7 +22,7 @@ import { loadSeriesDayByVenue } from "../../lib/raceSeriesLookup.js";
 
 /** 新人の登録番号の線（plan §2。成長モデルの定義、manifest と同じ値） */
 export const ROOKIE_MIN = 5069;
-export const RPC_CHUNK = 25;
+export const RPC_CHUNK = 10;
 const ENTRY_COLUMNS = "race_id,boat_number,racer_id,grade,win_rate,local_win_rate,motor_2rate,age,branch";
 
 const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -73,28 +73,23 @@ export function mergeHistory(parts) {
 const isTimeout = (error) => /statement timeout|canceling statement/i.test(error?.message ?? "");
 
 /**
- * 組（ids）ごとに call を呼ぶ。時間切れ（statement_timeout）なら同じ組で1回呼び直し（冷えたページは打ち切られても共有の buffer に
- * 残るので、2回目は速い。claude_ro の実行計画で st_all が冷え 5,369 ms・温まり 237 ms、2026-12-10）、それでも切れたら半分に割って
- * 呼ぶ。1人で2回切れたら throw（朝のジョブを赤にして 08:10 の回で取り直す、plan §1）。時間切れ以外の失敗はそのまま throw
+ * 組（ids）ごとに call を呼ぶ。時間切れ（statement_timeout）なら半分に割って呼ぶ（同じ組の呼び直しはしない。25人の本体は温めた直後も
+ * read が約5万ページで共有の buffer に収まらず、2回目も速くならない。claude_ro の EXPLAIN、2026-12-10）。1人で切れたら throw
+ * （朝のジョブを赤にして 08:10 の回で取り直す、plan §1）。時間切れ以外の失敗はそのまま throw
  */
 export async function callInChunks(groups, call) {
   const parts = [];
   const log = [];
-  const queue = groups.map((ids) => ({ ids, retried: false }));
+  const queue = [...groups];
   while (queue.length > 0) {
-    const { ids, retried } = queue.shift();
+    const ids = queue.shift();
     const t0 = Date.now();
     const { data, error } = await call(ids);
     const took = Date.now() - t0;
-    if (error && isTimeout(error) && !retried) {
-      queue.unshift({ ids, retried: true });
-      log.push(`${ids.length}人 ${took}（時間切れ、呼び直す）`);
-      continue;
-    }
     if (error && isTimeout(error) && ids.length > 1) {
       const half = Math.ceil(ids.length / 2);
-      queue.unshift({ ids: ids.slice(0, half), retried: false }, { ids: ids.slice(half), retried: false });
-      log.push(`${ids.length}人 ${took}（2回目も時間切れ、割る）`);
+      queue.unshift(ids.slice(0, half), ids.slice(half));
+      log.push(`${ids.length}人 ${took}（時間切れ、割る）`);
       continue;
     }
     if (error) throw new Error(`outer_alert_racer_history（${ids.length}人、${took} ms）: ${error.message}`);

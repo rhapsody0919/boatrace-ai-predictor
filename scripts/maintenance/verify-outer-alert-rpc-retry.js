@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 5号艇・6号艇アラートの朝の入力（export.js の callInChunks）が、RPC の時間切れを同じ組で1回呼び直し、なお切れたら割り、1人で2回切れたら throw することを守る。
- * 2026-12-10 の手の起動で 100人の1回目が statement timeout で落ちた。冷えたページは2回目で温まる（claude_ro の実行計画で 5,369 ms → 237 ms）。
+ * 5号艇・6号艇アラートの朝の入力（export.js の callInChunks）が、RPC の時間切れを半分に割って呼び直し、1人で切れたら throw することを守る。
+ * 2026-12-10 の手の起動で 100人・25人の1回目が statement timeout で落ちた。同じ組の呼び直しでは温まらない（claude_ro の EXPLAIN）ので割る。
  * 偽の call で順と結果を見る。DB・ネットワークは使わない。
  */
 import assert from "node:assert/strict";
@@ -30,28 +30,20 @@ const fakeCall = (script) => {
   assert.deepEqual(r.parts, [[1, 2], [3]]);
 }
 
-// 1回目だけ時間切れ → 同じ組で呼び直して通る（割らない）
+// 時間切れ → 同じ組は呼び直さず半分に割る。割った組がまた切れればさらに割る。返りは人の順を保ち、後の組へ進む
 {
-  const f = fakeCall({ "1,2,3,4": [TIMEOUT] });
-  const r = await callInChunks([[1, 2, 3, 4], [5]], f.call);
-  assert.deepEqual(f.calls, ["1,2,3,4", "1,2,3,4", "5"]);
-  assert.deepEqual(r.parts, [[1, 2, 3, 4], [5]]);
-  assert.match(r.log[0], /呼び直す/);
+  const f = fakeCall({ "1,2,3,4,5": [TIMEOUT], "1,2,3": [TIMEOUT] });
+  const r = await callInChunks([[1, 2, 3, 4, 5], [6]], f.call);
+  assert.deepEqual(f.calls, ["1,2,3,4,5", "1,2,3", "1,2", "3", "4,5", "6"]);
+  assert.deepEqual(r.parts, [[1, 2], [3], [4, 5], [6]]);
+  assert.match(r.log[0], /割る/);
 }
 
-// 2回とも時間切れ → 半分に割り、割った組はまた1回呼び直せる。返りは人の順を保つ
+// 1人で切れたら throw（呼び直さない）
 {
-  const f = fakeCall({ "1,2,3": [TIMEOUT, TIMEOUT], "1,2": [TIMEOUT] });
-  const r = await callInChunks([[1, 2, 3]], f.call);
-  assert.deepEqual(f.calls, ["1,2,3", "1,2,3", "1,2", "1,2", "3"]);
-  assert.deepEqual(r.parts, [[1, 2], [3]]);
-}
-
-// 1人で2回切れたら throw
-{
-  const f = fakeCall({ 7: [TIMEOUT, TIMEOUT] });
+  const f = fakeCall({ 7: [TIMEOUT] });
   await assert.rejects(callInChunks([[7]], f.call), /1人.*statement timeout/);
-  assert.deepEqual(f.calls, ["7", "7"]);
+  assert.deepEqual(f.calls, ["7"]);
 }
 
 // 時間切れ以外の失敗は呼び直さず throw
