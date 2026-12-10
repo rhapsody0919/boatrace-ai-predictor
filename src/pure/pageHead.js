@@ -3,7 +3,7 @@
  * 設計は docs/adr の「生の HTML にページごとの head」の ADR）。ページのパスから head の種類を読み、外枠（その配備の index.html）へ差し込む。
  * 人の画面・middleware が同じ関数を使う。副作用なし（src/pure なので src/pure の外と ES の組み込みの外を使わない）。
  */
-import { formatDate } from "./jstDate.js";
+import { formatDate, getJSTNow } from "./jstDate.js";
 
 const SITE_ORIGIN = "https://www.boat-ai.jp";
 
@@ -89,13 +89,29 @@ export function getPastVenuePageMeta(venueName, date, venueCode) {
 }
 
 /**
- * 会場ページ（過去日付）のパンくず（ホーム › 過去のレース結果 › 日付 › 会場名）。画面の Breadcrumb と生の head の JSON-LD が同じ値を使う
+ * 日付の一覧（/races/:date）までのパンくず（ホーム › 過去のレース結果 › 日付）。本日・先の日（明日の出走表を前の晩に見る等）は
+ * まだ終わっていないので「過去のレース結果」を挟まない（ホーム › 日付）。日付の一覧・会場の一覧・生の head の JSON-LD が同じ値を使う
+ *
+ * @param {string} homeName
+ * @param {string} date - YYYY-MM-DD
+ * @param {Date} [now] - 本日の判定の基準時刻（既定は現在時刻。試験で固定する）
  */
-export function getPastVenueBreadcrumbItems(homeName, date, venueCode, venueName) {
+export function getDateListBreadcrumbItems(homeName, date, now = new Date()) {
+  const today = getJSTNow(now).toISOString().slice(0, 10);
   return [
     { name: homeName, url: "/" },
-    { name: "過去のレース結果", url: "/races" },
+    ...(date < today ? [{ name: "過去のレース結果", url: "/races" }] : []),
     { name: formatDate(date), url: `/races/${date}` },
+  ];
+}
+
+/**
+ * 会場ページ（日付つき）のパンくず（ホーム › 過去のレース結果 › 日付 › 会場名。本日・先の日は「過去のレース結果」を挟まない）。
+ * 画面の Breadcrumb と生の head の JSON-LD が同じ値を使う
+ */
+export function getPastVenueBreadcrumbItems(homeName, date, venueCode, venueName, now = new Date()) {
+  return [
+    ...getDateListBreadcrumbItems(homeName, date, now),
     { name: venueName, url: `/races/${date}/${venueCode}` },
   ];
 }
