@@ -4587,10 +4587,10 @@
       "reading": "Items fixed by the conditions match in every race, so they are not shown. Weighted most for closeness: national record, recent record, avg. ST, local record, venue."
     },
     "sonarFlow": {
-      "reading": "Rare flows are drawn faintly too. 2nd → 3rd bands are drawn regardless of the winner. Select a 1st-place box to redraw using only races that boat won."
+      "reading": "Bands with few races are drawn faintly too. 2nd → 3rd bands are drawn regardless of the winner. Select a 1st-place box to redraw using only races that boat won."
     },
     "sonarTrifecta": {
-      "reading": "Sorted by frequency. Select a combination to list the past races that ended that way. Differences between rarely seen combinations can arise by chance."
+      "reading": "Sorted by count. The % is out of the races currently shown in the chart (within the filter, if one is applied). Differences between combinations with few races can arise by chance."
     },
     "sonarEntry": {
       "reading": "Maezuke = a boat entering a course inside its boat number. Slow vs dash is not recorded, so it is not split. Patterns with few races do not show Boat 1's win rate (\"—\")."
@@ -4804,7 +4804,7 @@
     },
     "sonarTrifecta": {
       "title": "What are the common trifectas?",
-      "text": "The trifecta combinations that came in across the collected past races, with how often"
+      "text": "The trifecta combinations that came in across the collected past races, with how many races each"
     },
     "sonarEntry": {
       "title": "What are entry patterns?",
