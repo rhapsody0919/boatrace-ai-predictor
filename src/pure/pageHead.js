@@ -88,6 +88,40 @@ export function getPastVenuePageMeta(venueName, date, venueCode) {
   };
 }
 
+/** 先の日（JST の本日より後）か。本日は一部のレースに結果があるので先の日に含めない */
+export function isFutureRaceDate(date, now = new Date()) {
+  return date > getJSTNow(now).toISOString().slice(0, 10);
+}
+
+/**
+ * 会場ページ（先の日、/races/:date/:code）。まだ結果が無いので「結果・配当」と言わず「出走表」と言う。
+ * title・meta の暫定の例外の語は、許可の行を増やさないため使わず「ボートレース」と書く（取りまとめ 12/10）
+ */
+export function getFutureVenuePageMeta(venueName, date, venueCode) {
+  const day = formatDate(date);
+  return {
+    title: `ボートレース${venueName}の出走表 ${day}のレース一覧・AIデータ分析 - 龍神レーダー`,
+    description: `ボートレース${venueName}の${day}の全レースの出走表と、各レースのAIデータ分析を無料で確認できます。`,
+    canonical: `${SITE_ORIGIN}/races/${date}/${venueCode}`,
+  };
+}
+
+/** 会場ページ（日付つき）の meta。先の日は出走表、本日・過去日は結果・配当。画面と生の head が同じ判定を使う */
+export function getDatedVenuePageMeta(venueName, date, venueCode, now = new Date()) {
+  return isFutureRaceDate(date, now)
+    ? getFutureVenuePageMeta(venueName, date, venueCode)
+    : getPastVenuePageMeta(venueName, date, venueCode);
+}
+
+/** 日付の一覧（先の日、/races/:date）の title・description。生の head は無く、JS の実行の後にだけ効く */
+export function getFutureDateListMeta(date) {
+  const day = formatDate(date);
+  return {
+    title: `${day}のボートレース出走表｜全場のレース一覧・AIデータ分析 - 龍神レーダー`,
+    description: `${day}のボートレース全場の出走表一覧。各レース場の1R〜12Rの出走表と、AI予想データを確認できます。`,
+  };
+}
+
 /**
  * 日付の一覧（/races/:date）までのパンくず（ホーム › 過去のレース結果 › 日付）。本日・先の日（明日の出走表を前の晩に見る等）は
  * まだ終わっていないので「過去のレース結果」を挟まない（ホーム › 日付）。日付の一覧・会場の一覧・生の head の JSON-LD が同じ値を使う
@@ -144,10 +178,10 @@ export function breadcrumbListLd(items) {
  * 過去日付の会場ページの head 一式。JSON-LD は画面の Breadcrumb が出す BreadcrumbList と同じ
  * @param {{date: string, venueCode: number, venueName: string, homeName: string}} input
  */
-export function pastVenuePageHead({ date, venueCode, venueName, homeName }) {
-  const ld = breadcrumbListLd(getPastVenueBreadcrumbItems(homeName, date, venueCode, venueName));
+export function pastVenuePageHead({ date, venueCode, venueName, homeName, now = new Date() }) {
+  const ld = breadcrumbListLd(getPastVenueBreadcrumbItems(homeName, date, venueCode, venueName, now));
   return {
-    ...getPastVenuePageMeta(venueName, date, venueCode),
+    ...getDatedVenuePageMeta(venueName, date, venueCode, now),
     jsonLd: ld ? [ld] : [],
   };
 }
