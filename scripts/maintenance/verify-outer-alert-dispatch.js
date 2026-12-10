@@ -10,14 +10,12 @@
  *
  * 使い方: node scripts/maintenance/verify-outer-alert-dispatch.js
  */
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { DISPATCH_WORKFLOWS, createAnalogyDispatchRun } from "../lib/analogyDispatch.js";
 import { SCRAPE_JOBS, validateRegistry } from "../lib/scrapeJobs/registry.js";
 import { cronWiring } from "./verifyData/cronWiring.js";
+import { readWorkflow } from "./verifyData/outer-alert-dispatch-workflow.js";
+import vercel from "../../vercel.json" with { type: "json" };
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SCHEDULES = ["10 23 * * *", "40 22 * * *"];
 let failures = 0;
 const check = (ok, label, detail = "") => {
@@ -57,8 +55,7 @@ function fakeFetch() {
 // (b) workflow（.github/workflows の yml の本文。コードではない）
 {
   const def = DISPATCH_WORKFLOWS.outer_alert_morning;
-  const file = path.join(ROOT, ".github/workflows", def?.workflow ?? "");
-  const wf = def && fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  const wf = readWorkflow(def?.workflow ?? "");
   check(wf !== "", "(b) outer-alert-morning.yml がある（H2）", def?.workflow);
   check(
     /^ {2}workflow_dispatch:\s*$/m.test(wf) && !/^\s*schedule:/m.test(wf) && !/^ {6}date:/m.test(wf),
@@ -105,7 +102,6 @@ function fakeFetch() {
 
 // (e) vercel.json
 {
-  const vercel = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
   const crons = vercel.crons.filter((c) => c.path === "/api/cron/outer-alert-dispatch").map((c) => c.schedule).sort();
   check(
     crons.length === 0 || same(crons, SCHEDULES),
