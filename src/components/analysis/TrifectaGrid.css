@@ -68,7 +68,7 @@
 
 .tfg-cell--few .tfg-pct {
   font-weight: var(--font-weight-normal);
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .tfg-bar {

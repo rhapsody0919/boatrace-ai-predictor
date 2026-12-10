@@ -33,7 +33,7 @@ test("展示ST・直線は金枠なし、展示タイム・一周・まわり足
     await expect(row.locator("td.drt-best"), label).toHaveCount(0);
     await row.locator(".term-hint__button").click();
     await expect(page.locator(".term-hint__popover"), label).toContainText(
-      "金の枠は付けていません",
+      "金の枠を付ける基準には届きませんでした",
     );
     await row.locator(".term-hint__button").click();
   }

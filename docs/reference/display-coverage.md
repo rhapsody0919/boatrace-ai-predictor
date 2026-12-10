@@ -11,11 +11,11 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 | 区分 | 件数 |
 |---|---|
-| テーブル・ビューの定義 | 136 |
+| テーブル・ビューの定義 | 137 |
 | 読んでいる（テーブルを直接） | 54 |
 | 読んでいる（RPC経由のみ） | 4 |
 | 画面から読んでいない（例外登録あり） | 28 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **50** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **51** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
@@ -24,7 +24,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（50件）
+## 要判断: 画面から読んでいない（例外登録なし）（51件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -46,6 +46,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `prediction_odds` | 表 | 011_prediction_odds.sql | なし | ポリシー（011_prediction_odds.sql） |  |
 | `race_facts` | 表 | 212_race_facts.sql | なし | GRANT（212_race_facts.sql） |  |
 | `race_payouts` | 表 | 079_race_payouts.sql | なし | GRANT（109_predictions_rpc_race_status_payouts.sql） |  |
+| `race_result_weather` | 表 | 231_race_result_weather.sql | なし | 記述なし |  |
 | `race_special_notes` | 表 | 060_race_special_notes.sql | なし | 記述なし |  |
 | `racer_boat_return_baseline` | 表 | 210_racer_boat_return_baseline.sql | なし | GRANT（210_racer_boat_return_baseline.sql） |  |
 | `racer_career_meta` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |

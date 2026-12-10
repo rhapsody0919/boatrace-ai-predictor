@@ -103,6 +103,8 @@ assert.deepEqual(
     finishMark: "2",
     entryCourse: 3,
     stRank: 2,
+    // スタートの速さの札の規則の位置（F の3号艇は数えない。相手は1号艇の .10 だけ、2026-12-10）
+    stStanding: { rank: 2, isTop: false, relSt: 0.1 - 0.15 },
     unranked: false,
   },
   "本番STの進入が無ければ Kファイルの実進入、ST順位は F を除いた順",

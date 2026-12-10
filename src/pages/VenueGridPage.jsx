@@ -27,6 +27,7 @@ import { getLanguage } from "../config/languages";
 import { getTopPageMeta } from "../utils/pageMeta";
 import { formatDate } from "../utils/formatters";
 import { getTodayJST } from "../utils/dateUtils";
+import { getDateListBreadcrumbItems } from "../pure/pageHead.js";
 import { computeNextOpenDates } from "../utils/nextOpenDate";
 import SiteUpdatesBanner from "../components/siteUpdates/SiteUpdatesBanner";
 import "./VenueGridPage.css";
@@ -227,11 +228,7 @@ function PastVenueGridPage({ date }) {
   const canonical = `https://www.boat-ai.jp/races/${date}`;
   useSocialMeta({ title, description, url: canonical });
 
-  const breadcrumbItems = [
-    { name: "ホーム", url: "/" },
-    { name: "過去のレース結果", url: "/races" },
-    { name: formatDate(date), url: `/races/${date}` },
-  ];
+  const breadcrumbItems = getDateListBreadcrumbItems("ホーム", date);
 
   return (
     <>

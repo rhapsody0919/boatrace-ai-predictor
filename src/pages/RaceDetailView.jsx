@@ -22,6 +22,7 @@ import { FETCH_FAILED_ERROR, NO_DATA_ERROR } from "../hooks/useDatePredictions";
 
 import { RACE_STATUS } from "../utils/raceStatus";
 import { isRaceCancelled } from "../utils/raceCancellation";
+import { getTodayJST } from "../utils/dateUtils";
 import { formatDateLocalized } from "../utils/formatters";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
@@ -121,10 +122,14 @@ function RaceDetailHeader({
             <span className="race-detail-series-day">{seriesDayLabel}</span>
           </>
         )}
-        {/* 本日の締切前は締切時刻を見出しにも出す。タブの上に帯と要約を置いたので、下の
-            「データ分析結果（締切 …）」が375pxの最初の画面から外れた（BOA-1189 ファン評価2周目 指摘2） */}
-        {isToday &&
-          status === RACE_STATUS.UPCOMING &&
+        {!isToday && ` (${formatDateLocalized(date, i18n.resolvedLanguage)})`}
+        {/* 締切前は締切時刻を見出しにも出す。タブの上に帯と要約を置いたので、下の
+            「データ分析結果（締切 …）」が375pxの最初の画面から外れた（BOA-1189 ファン評価2周目 指摘2）。
+            本日でないレースも出す: 768px 以下は下の見出しを隠したので、ここが唯一の締切の表示（#4654 の後） */}
+        {status === RACE_STATUS.UPCOMING &&
+          // 本日でない日は status が時刻で決まらず、結果の無い過去のレースも UPCOMING になる。本日か先の日だけに出す
+          (isToday || date > getTodayJST()) &&
+          !isRaceCancelled(racePrediction) &&
           racePrediction?.startTime && (
             <>
               {" "}
@@ -138,7 +143,6 @@ function RaceDetailHeader({
               </span>
             </>
           )}
-        {!isToday && ` (${formatDateLocalized(date, i18n.resolvedLanguage)})`}
       </h1>
       <Link to={raceListLink} className="back-link">
         {t("raceDetailPage.backToList")}
@@ -378,8 +382,10 @@ export function RaceDetailView({
         <Breadcrumb items={breadcrumbItems} />
 
         <div className="race-detail-page-v2__container">
-          <RaceKicker gradeConfig={gradeConfig} seriesTitle={seriesTitle} />
-          <RaceDetailHeader
+          {/* 節の名の行と見出しは、読み込みの後に中身と一緒に出す。先に出すと、着いた後に節の名の行（約22px）が見出しの上に入り、
+              見出しと下がずれた（GSC のモバイルの CLS 不良、手元の試験で 0.042）。LCP の要素は中身の h2 なので遅れない */}
+          {!loading && <RaceKicker gradeConfig={gradeConfig} seriesTitle={seriesTitle} />}
+          {!loading && <RaceDetailHeader
             t={t}
             i18n={i18n}
             venueName={venueName}
@@ -391,7 +397,7 @@ export function RaceDetailView({
             racePrediction={racePrediction}
             date={date}
             raceListLink={raceListLink}
-          />
+          />}
 
           <RaceDetailBody
             loading={loading}

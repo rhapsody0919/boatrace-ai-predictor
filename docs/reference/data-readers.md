@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3515 |
+| 読んだファイル | 3523 |
 | 読み書きのあるファイル | 359 |
-| 表の読み手（箇所） | 1061 |
+| 表の読み手（箇所） | 1062 |
 | 表の書き手（箇所） | 219 |
 | RPC の呼び手（箇所） | 65 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 336 |
@@ -438,7 +438,7 @@
   - `src/services/raceQueries2.js:193` select [boat_number, exhibition_time, is_absent, race_id, start_flag, start_timing, tilt]
   - `src/services/raceQueries3.js:91` select [boat_number, exhibition_time, race_id, start_flag, start_timing]
   - `src/services/racerQueries2.js:202` select(helper:fetchAllByIn)
-  - `src/services/racerQueries2.js:331` select(helper:fetchAllByIn)
+  - `src/services/racerQueries2.js:332` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:119` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:194` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:25` select(helper:fetchAllByIn)
@@ -818,7 +818,7 @@
   - `src/services/motorQueries3.js:282` select [race_id, race_stage]
   - `src/services/motorQueries8.js:108` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:116` select(helper:fetchAllByIn)
-  - `src/services/racerQueries2.js:337` select(helper:fetchAllByIn)
+  - `src/services/racerQueries2.js:338` select(helper:fetchAllByIn)
   - `src/services/racerQueries6.js:36` select(helper:selectByRaceIds)
   - `src/services/racerQueries9.js:29` select [race_id, race_stage, race_title]
   - `src/services/venueQueries3.js:332` select(helper:fetchAllByIn)
@@ -1288,7 +1288,7 @@
   - `src/services/racerQueries.js:150` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:54` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:188` select(helper:fetchAllByIn)
-  - `src/services/racerQueries2.js:324` select(helper:fetchAllByIn)
+  - `src/services/racerQueries2.js:325` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:37` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:371` select(helper:fetchAllByIn)
   - `src/services/racerQueries6.js:35` select(helper:selectByRaceIds)
@@ -1389,7 +1389,7 @@
   - `src/services/raceQueries.js:231` select(helper:fetchAllByIn)
   - `src/services/raceQueries4.js:22` select [boat_number, entry_course, finish_mark, finish_rank, is_flying, is_late_start, race_id, start_timing]
   - `src/services/racerQueries2.js:194` select(helper:fetchAllByIn)
-  - `src/services/racerQueries2.js:345` select(helper:fetchAllByIn)
+  - `src/services/racerQueries2.js:346` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:113` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:27` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:61` select(helper:fetchAllByIn)
@@ -1690,7 +1690,7 @@
   - `src/services/predictionQueries5.js:58` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:53` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:182` select(helper:fetchAllByIn)
-  - `src/services/racerQueries2.js:318` select(helper:fetchAllByIn)
+  - `src/services/racerQueries2.js:319` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:252` select [race_date, race_id, race_number, venue_code]
   - `src/services/racerQueries6.js:34` select(helper:selectByRaceIds)
   - `src/services/racerQueries9.js:45` select(helper:fetchAllByIn)
@@ -2422,7 +2422,7 @@
 - table `growth_url_inspection`: `scripts/lib/growth/urlInspection.js:98`, `scripts/lib/growth/urlInspection.js:109`, `scripts/lib/growth/urlInspection.js:119`
 - table `kb_archive_extra`: `scripts/lib/beforeinfoBackfill/io.js:48`, `scripts/lib/boatcast/oritenBackfillIo.js:76`, `scripts/lib/boatcast/oritenBackfillIo.js:93`
 - table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:194`, `src/services/predictionQueries5.js:104`
-- table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:117`, `src/services/predictionQueries5.js:24`
+- table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:117`, `src/services/predictionQueries5.js:24`, `src/services/predictionQueries5.js:123`
 - table `race_facts`: `scripts/lib/beforeinfoBackfill/io.js:33`, `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/lib/raceresultBackfill/io.js:55`, `scripts/maintenance/update-venue-stats.js:39`
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
