@@ -1,6 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import InlineFetchError from "../InlineFetchError";
+import InCautionBadge from "../race/InCautionBadge";
 import MyPartFrame from "./MyPartFrame.jsx";
+import RacePinButton from "./RacePinButton.jsx";
+import { neighborRaces, raceStateLabel } from "./myRaceState.js";
+import { useNowHHMM } from "../../hooks/useNowHHMM";
+import { parseRaceId } from "../../pure/raceId.js";
+import { getPredictions } from "../../services/predictionQueries2.js";
+import { getTodayJST } from "../../utils/dateUtils";
 import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
@@ -24,10 +33,86 @@ export function MyBoardTabs({ tab, onPick }) {
   );
 }
 
+/** その日の予測（light、30分のキャッシュ。今日のボードの「気になるレース」と同じ鍵）を取る */
+function useRaceDay(date) {
+  const [state, setState] = useState({ status: "loading", races: null, date });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    getPredictions(date, { light: true }).then(
+      (data) => {
+        // 失敗を「このレースは無い」にしない（useDatePredictions と同じ fetchFailed の印）
+        if (!alive) return;
+        setState(data?.fetchFailed ? { status: "failed", races: null, date } : { status: "ready", races: data?.races ?? [], date });
+      },
+      (error) => {
+        console.error("レースボードの札の取得に失敗:", error);
+        if (alive) setState({ status: "failed", races: null, date });
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [date, attempt]);
+  const retry = () => setAttempt((n) => n + 1);
+  return state.date === date ? { ...state, retry } : { status: "loading", races: null, retry };
+}
+
+/** 前・次の R の矢印（同じ場。無い側は押せない札） */
+function RaceArrow({ race, dir }) {
+  const { t } = useTranslation();
+  const mark = dir === "prev" ? "‹" : "›";
+  if (!race) return <span className="my-race-head__arrow my-race-head__arrow--off" aria-hidden="true">{mark}</span>;
+  return (
+    <Link className="my-race-head__arrow" to={`/my?race=${race.raceId}`} aria-label={t(`myBoard.race.${dir}`, { race: race.raceNumber })}>
+      {mark}<br />{race.raceNumber}R
+    </Link>
+  );
+}
+
+/**
+ * レースボードの上の札（race-board.md §2、R1b）: 場・R・締切・状態・イン崩れ注意度と断り・「＋気になる」（今日のレースだけ）・
+ * 「レース詳細へ」・前後の R。材料はその日の予測（light）だけ。前の日のレースは日付も出し、締切は過ぎた扱い
+ */
+function MyRaceHeader({ raceId }) {
+  const { t } = useTranslation();
+  const { date } = parseRaceId(raceId);
+  const today = getTodayJST();
+  const nowHHMM = useNowHHMM(date === today);
+  const { status, races, retry } = useRaceDay(date);
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-race-head my-part-loading" aria-hidden="true" />;
+  const race = races.find((r) => r.raceId === raceId);
+  if (!race) return <p className="my-race-head__none" data-testid="my-race-none">{t("myBoard.race.none")}</p>;
+  const { prev, next } = neighborRaces(races, race);
+  const [, m, d] = date.split("-").map(Number);
+  // 前の日のレースは "24:00"（どの締切より後）で締切済にする。先の日は時刻で比べない
+  const now = date < today ? "24:00" : date === today ? nowHHMM : null;
+  const level = race.inCaution?.level;
+  return (
+    <div className="my-race-head" data-testid="my-race-head">
+      <RaceArrow race={prev} dir="prev" />
+      <div className="my-race-head__mid">
+        <b className="my-race-head__name" translate="no">{t(`venues.${race.venueCode}`)} {race.raceNumber}R</b>
+        {date !== today && <span>{t("myBoard.race.date", { m, d })}</span>}
+        <span>{t("myBoard.pins.deadline", { time: String(race.startTime).slice(0, 5) })}</span>
+        <span className="my-race-head__tag">{raceStateLabel(race, now, t)}</span>
+        {level && <InCautionBadge level={level} />}
+        <span className="my-race-head__acts">
+          {date === today && <RacePinButton raceId={raceId} />}
+          <Link className="my-race-head__btn" to={`/race/${raceId}`}>{t("myBoard.race.detail")}</Link>
+        </span>
+        {level && <p className="my-race-head__disc">{t("inCaution.disclaimer")}</p>}
+      </div>
+      <RaceArrow race={next} dir="next" />
+    </div>
+  );
+}
+
 /**
  * /my の「レース」のタブ（docs/design/my-dashboard/race-board.md §2〜§5、R1a）。
  * レースを選ぶまでは「見るレースを選ぶ」の案内。選んだら並び（scene myRace）の部品の枠を描く。
- * 部品の中身（R1c〜R5）・上の札（R1b）・並べ替え（今日のボードと同じ操作）は後の PR。今は枠と仮の1行だけ
+ * 部品の中身（R1c〜R5）・並べ替え（今日のボードと同じ操作）は後の PR。今は上の札と、部品の枠と仮の1行
  */
 export default function MyRaceBoard({ raceId, entry }) {
   const { t } = useTranslation();
@@ -40,7 +125,7 @@ export default function MyRaceBoard({ raceId, entry }) {
   }, [raceId, status, items.length, entry]);
 
   if (!raceId) {
-    // 承認の試作（12/01）の「見るレースを選ぶ」。会場と R の選び（試作の2つの選び）は R1b で上の札と一緒に足す
+    // 承認の試作（12/01）の「見るレースを選ぶ」。会場と R の選び（試作の2つの選び）は R1b の2本目で足す
     return (
       <div className="my-race-board__guide" data-testid="my-race-guide">
         <p className="my-race-board__guide-title">{t("myBoard.race.guideTitle")}</p>
@@ -49,15 +134,18 @@ export default function MyRaceBoard({ raceId, entry }) {
     );
   }
   return (
-    <div className="my-dashboard__parts" data-testid="my-race-board" data-race-id={raceId}>
-      {items.map((item) => {
-        const key = itemKey(item, MY_RACE_CATALOG);
-        return (
-          <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} editable={false}>
-            <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>
-          </MyPartFrame>
-        );
-      })}
-    </div>
+    <>
+      <MyRaceHeader raceId={raceId} />
+      <div className="my-dashboard__parts" data-testid="my-race-board" data-race-id={raceId}>
+        {items.map((item) => {
+          const key = itemKey(item, MY_RACE_CATALOG);
+          return (
+            <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} editable={false}>
+              <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>
+            </MyPartFrame>
+          );
+        })}
+      </div>
+    </>
   );
 }

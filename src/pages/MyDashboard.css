@@ -97,6 +97,95 @@
   color: var(--text-secondary);
 }
 
+/* レースボードの上の札（承認の試作: 左右に前・次の R、真ん中に場・R・締切・状態・注意度・ボタン・断り） */
+.my-race-head {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 72px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.my-race-head__arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  color: var(--brand-accent-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.my-race-head__arrow--off {
+  opacity: 0.35;
+}
+
+.my-race-head__mid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+
+.my-race-head__name {
+  font-size: 17px;
+}
+
+.my-race-head__tag {
+  padding: 0 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-race-head__acts {
+  display: flex;
+  flex-basis: 100%;
+  gap: 6px;
+}
+
+.my-race-head__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.my-race-head__disc {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.my-race-head__none {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .my-race-head__acts {
+    flex-basis: auto;
+    margin-left: auto;
+  }
+}
+
 .my-dashboard__banner {
   margin-bottom: 10px;
   padding: 8px 10px;
