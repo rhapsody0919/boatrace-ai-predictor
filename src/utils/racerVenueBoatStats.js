@@ -161,6 +161,8 @@ function seriesPoint(row, hasEx, hasSt) {
       isFlying: row.isFlying === true,
       // 同じレースの6艇の中の ST の順位（F を除く。吹き出しの「6艇中◯番目」）
       stRank: row.stRank ?? null,
+      // トップST（6艇で一番速い ST。F・L・欠を除き 0.00 も数える、src/pure/racerStartMetrics.js）。STの推移の金の印
+      isTopSt: row.stStanding?.isTop === true,
     },
   };
 }
