@@ -9,14 +9,15 @@
  *   全部数え（着なしを含む）、top3 は finish_order の頭3つ
  * - 冪等: race_date の1行を upsert（07:40 と 08:10 の2回とも書き、後の回が前日の結果の訂正を拾う）
  * - 新人ごとの要約（rookie_daily）: 今日の出走表の新人ごとに1行（最初の走の日・前日までの走の数・月ごとの3着内・今日のレース）を upsert
- * - 節目（rookie_milestones）: 前日の分を数え直し、新しい節目を ON CONFLICT DO NOTHING で足し、前日に記録したのに数え直すと無い節目
- *   （結果の訂正で消えた・替わった）を消す。組み立ては scripts/lib/rookieDaily.js（純関数）、数え方は過去分の CLI と同じ rookieMilestones.js
+ * - 節目（rookie_milestones）: 直近7日（前日まで）を毎回数え直し、窓の中の節目を上書きで書いてから、結果がそろったまま節目でなくなった行を消す
+ *   （取り逃した日・後からの訂正を次の朝に取り直す。書くのが先なので、途中で落ちても行は欠けない）。組み立ては scripts/lib/rookieDaily.js
+ *   （純関数）、数え方は過去分の CLI と同じ rookieMilestones.js。過去の日の回し直し（窓より後の節目がある）は止める
  *   node scripts/daily/generate-rookie-daily.js [--date=YYYY-MM-DD]（--date は今日。要約するのはその前日）
  */
 import { fileURLToPath } from "node:url";
 import { supabase, fetchAll } from "../lib/supabaseClient.js";
 import { getTodayDateJST, parseDateArg, addDaysToDateString } from "../lib/dateUtils.js";
-import { planMilestones, rookieDailyRows, runsByRacer } from "../lib/rookieDaily.js";
+import { MILESTONE_WINDOW_DAYS, planMilestones, rookieDailyRows, runsByRacer } from "../lib/rookieDaily.js";
 
 export const ALERT_BOATS = Object.freeze([5, 6]);
 export const ROOKIE_MIN = 5069;
@@ -133,30 +134,40 @@ async function historyOf(rids, before) {
 
 const rookieIds = (rows) => [...new Set(rows.flatMap((r) => r.racer_ids ?? [r.racer_id]).filter((r) => r > ROOKIE_MIN))].sort((a, b) => a - b);
 
-/** 前日の節目を足し、結果の訂正で消えた節目を消す */
-async function writeMilestones(facts, day, hist) {
+/** 窓（from〜前日）の節目を数え直して上書きし、結果がそろったまま節目でなくなった行を消す */
+async function writeMilestones(today) {
+  const from = addDaysToDateString(today, -MILESTONE_WINDOW_DAYS);
+  const facts = await fetchAll("race_facts", "race_id,race_date,has_result,is_final,racer_ids,finish_order", (q) => q.gte("race_id", from).lt("race_id", today).order("race_id"));
   const ids = rookieIds(facts);
   const existing = ids.length ? await fetchAll("rookie_milestones", "racer_id,kind,achieved_on,race_id", (q) => q.in("racer_id", ids).order("racer_id").order("kind")) : [];
-  const { insert, remove } = planMilestones({ facts, day, ...hist, existing });
+  const later = existing.find((m) => m.achieved_on >= today);
+  if (later) throw new Error(`${later.achieved_on} の節目がある。過去の日の回し直しは過去分の CLI で（窓より後の行を上書きしない）`);
+  const { upsert, remove } = planMilestones({ facts, from, ...(await historyOf(ids, from)), existing });
+  if (upsert.length) {
+    const { error } = await supabase.from("rookie_milestones").upsert(upsert, { onConflict: "racer_id,kind" });
+    if (error) throw new Error(`rookie_milestones の書き込み: ${error.message}`);
+  }
   for (const m of remove) {
     const { error } = await supabase.from("rookie_milestones").delete().eq("racer_id", m.racer_id).eq("kind", m.kind).eq("race_id", m.race_id);
     if (error) throw new Error(`rookie_milestones の消し: ${error.message}`);
   }
-  if (insert.length) {
-    const { error } = await supabase.from("rookie_milestones").upsert(insert, { onConflict: "racer_id,kind", ignoreDuplicates: true });
-    if (error) throw new Error(`rookie_milestones の書き込み: ${error.message}`);
-  }
-  return { inserted: insert.length, removed: remove.length };
+  return { from, written: upsert.length, removed: remove.length };
 }
 
 /** 今日の新人ごとの要約 */
 async function writeRookieDaily(today) {
   const entries = await fetchAll("race_entries", "race_id,racer_id", (q) => q.gte("race_id", today).lt("race_id", addDaysToDateString(today, 1)).order("race_id").order("boat_number"));
+  if (entries.length === 0) throw new Error(`${today} の race_entries が0件（出走表の取り込みが止まっている）`);
   const rows = rookieDailyRows({ entries, today, ...(await historyOf(rookieIds(entries), today)), generatedAt: new Date().toISOString() });
   if (rows.length) {
     const { error } = await supabase.from("rookie_daily").upsert(rows, { onConflict: "race_date,racer_id" });
     if (error) throw new Error(`rookie_daily の書き込み: ${error.message}`);
   }
+  // 07:40 と 08:10 の間に出走表から外れた選手の行を消す
+  let stale = supabase.from("rookie_daily").delete().eq("race_date", today);
+  if (rows.length) stale = stale.not("racer_id", "in", `(${rows.map((r) => r.racer_id).join(",")})`);
+  const { error } = await stale;
+  if (error) throw new Error(`rookie_daily の古い行の消し: ${error.message}`);
   return rows.length;
 }
 
@@ -166,13 +177,13 @@ async function main() {
   const day = addDaysToDateString(today, -1);
   const byDay = (q) => q.gte("race_id", day).lt("race_id", today).order("race_id");
   const [facts, predictions, history] = await Promise.all([
-    fetchAll("race_facts", "race_id,race_date,has_result,is_final,finish_order,refund_boats,racer_ids", byDay),
+    fetchAll("race_facts", "race_id,has_result,finish_order,refund_boats,racer_ids", byDay),
     fetchAll("outer_alert_predictions", "race_id,alert5_band,alert6_band,p_win,p_top2,p_top3,p_top3_rookie", byDay),
     fetchAll("outer_alert_daily", "race_date,rookie_day", (q) => q.gte("race_date", `${addDaysToDateString(day, -MONTHS * 31).slice(0, 7)}-01`).lt("race_date", day).order("race_date")),
   ]);
   if (facts.length === 0) throw new Error(`${day} の race_facts が0件（facts の組み立てが止まっている）`);
-  const hist = await historyOf(rookieIds(facts), day);
-  const rookieDay = rookieDayOf(facts, hist.first, day);
+  const { first } = await historyOf(rookieIds(facts), day);
+  const rookieDay = rookieDayOf(facts, first, day);
   const { boats, alerts, calib } = summarizeDay({ facts, predictions });
   const row = {
     race_date: day, boats, alerts, calib, rookie_day: rookieDay,
@@ -181,8 +192,8 @@ async function main() {
   const { error } = await supabase.from("outer_alert_daily").upsert(row, { onConflict: "race_date" });
   if (error) throw new Error(`outer_alert_daily の書き込み: ${error.message}`);
   console.log(`${day}: レース ${facts.length}（数える ${boats["5"].all_n}）・アラート ${alerts.length} 件・新人の走 ${rookieDay.n} → outer_alert_daily`);
-  const ms = await writeMilestones(facts, day, hist);
-  console.log(`${day}: 節目 ${ms.inserted} 件（既にある行は変えない）・訂正で消した ${ms.removed} 件 → rookie_milestones`);
+  const ms = await writeMilestones(today);
+  console.log(`${ms.from}〜${day}: 節目 ${ms.written} 件を数え直して書いた・訂正で消した ${ms.removed} 件 → rookie_milestones`);
   console.log(`${today}: 新人 ${await writeRookieDaily(today)} 人 → rookie_daily`);
 }
 
