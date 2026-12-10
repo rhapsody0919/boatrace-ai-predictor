@@ -839,12 +839,19 @@ test.describe("思考アシスト: PR4 のファン評価 1周目", () => {
     await expect(region.getByText("枠なりの想定")).toHaveCount(0);
   });
 
-  test("指摘2: 勝ち決まり手に期間（直近90日）を書く", async ({ page }) => {
+  test("指摘2: 勝ち決まり手の期間（直近90日）は「?」の中の期間の1行に書く（R-206、オーナー 12/10）", async ({
+    page,
+  }) => {
     await open(page);
     const region = await openDeep(page, 1);
-    await expect(region.getByText("直近90日", { exact: true })).toBeVisible({
-      timeout: 30000,
-    });
+    const tq = region.getByRole("button", { name: "勝ち決まり手とは" });
+    await expect(tq).toBeVisible({ timeout: 30000 });
+    // 値の行には期間の札を出さない（plan.md §14: 期間は「?」の中の1行だけ）
+    await expect(region.getByText("直近90日", { exact: true })).toHaveCount(0);
+    await tq.click();
+    await expect(
+      page.getByRole("dialog", { name: "勝ち決まり手" }).getByText("期間: 直近90日", { exact: true }),
+    ).toBeVisible();
   });
 
   test("指摘3: 会場に絞った艇（2号艇）の説明文は「徳山・級の並びが同じ」", async ({

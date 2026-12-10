@@ -74,6 +74,8 @@ export default function GlossarySheet({
         <div className="ta-gl">
           {/* 定義 → 絵 → 注記の順（デザイナーのレビュー P2-7） */}
           <p className="ta-gl-lead">{g.lead}</p>
+          {/* 期間は意味の次の1行（plan.md §14 の「?」の中の分け方）。値の行には札を出さない（R-206） */}
+          {g.period && <p className="ta-note">{g.period}</p>}
           {g.classes && lineup && <ClassLineup lineup={lineup} />}
           {g.classes && classNote && <p className="ta-note">{classNote}</p>}
           {g.stScale && <StScale />}
