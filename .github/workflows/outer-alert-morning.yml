@@ -1,0 +1,93 @@
+name: Outer Alert Morning
+
+# 5号艇・6号艇アラートの朝の値（outer_alert_predictions ほか。docs/design/outer-boats-alert/plan.md §1）。
+# schedule は使わない（GitHub Actions の定時実行は遅れ・欠落が常態）。起動は Vercel Cron からの workflow_dispatch
+# （JST 07:40・08:10、api/cron/outer-alert-dispatch.js → scripts/lib/analogyDispatch.js の outer_alert_morning）。
+# 2回とも全部を回す。書くのは締切の10分前より先のレースだけで ON CONFLICT DO NOTHING（1回目に書いた行は2回目で変わらない）。
+
+# 日付の入力は持たない（今日に固定）。未来の日付で起動すると、前日の結果が入る前の履歴で作った値が ON CONFLICT DO NOTHING で直らなくなる
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: outer-alert-morning
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  morning:
+    environment: prod-jobs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: "npm"
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - run: pip install -r scripts/ml/outer_alert/requirements.txt
+
+      - name: Date
+        id: d
+        run: echo "date=$(TZ=Asia/Tokyo date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Download models (sha256 を manifest と照らす)
+        run: node scripts/ml/outer_alert/download.js
+
+      - name: Export
+        env:
+          DATE: ${{ steps.d.outputs.date }}
+        run: node scripts/ml/outer_alert/export.js --date="$DATE" --dir=data/ml/outer_alert/run
+
+      - name: Predict (関門 → 汎用モデル → 3連単 → 3着内 → 新人)
+        run: python scripts/ml/outer_alert/predict.py --dir data/ml/outer_alert/run
+
+      - name: Write predictions
+        env:
+          DATE: ${{ steps.d.outputs.date }}
+        run: node scripts/daily/generate-outer-alert.js --date="$DATE" --dir=data/ml/outer_alert/run
+
+      - name: Yesterday's summary
+        env:
+          DATE: ${{ steps.d.outputs.date }}
+        run: node scripts/daily/generate-rookie-daily.js --date="$DATE"
+
+      # 08:10 の回（JST 08:00 以降）だけ、関門で外したレースが残っていれば赤にして Slack・job-watch に出す（07:40 の回は 08:10 で取り直すので鳴らさない）
+      - name: Gate check (08:10 の回だけ)
+        run: |
+          skipped=$(jq '.skipped | length' data/ml/outer_alert/run/predictions.json)
+          hour=$(TZ=Asia/Tokyo date +%H)
+          echo "関門で外したレース: ${skipped}（JST ${hour}時）"
+          if [ "$hour" -ge 8 ] && [ "$skipped" -gt 0 ]; then
+            jq -c '.skipped' data/ml/outer_alert/run/predictions.json
+            exit 1
+          fi
+
+      # 朝の特徴量・入力・予測を残し、初日の翌日に組み直した値と照らす（plan §7・§9 の公開の条件）
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: outer-alert-${{ steps.d.outputs.date }}-${{ github.run_attempt }}-${{ github.run_id }}
+          path: data/ml/outer_alert/run/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Notify Slack (失敗)
+        if: failure()
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          payload=$(jq -n --arg url "$RUN_URL" \
+            '{text: (":x: *5号艇・6号艇アラートの朝の生成が失敗しました*（07:40 の回なら 08:10 で取り直す。08:10 の回は関門で外したレースが残ったときもここに出る）\n" + $url)}')
+          curl -s -X POST "$SLACK_WEBHOOK_URL" -H "Content-Type: application/json" -d "$payload"

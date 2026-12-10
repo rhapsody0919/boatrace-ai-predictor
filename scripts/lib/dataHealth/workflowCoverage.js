@@ -80,6 +80,11 @@ export const WORKFLOW_EXCLUSIONS = Object.freeze({
     reason:
       "本番 DB の読み取りの検証。表を書かない（verify-analogy-v16 の Storage の掃除だけ）",
   },
+  "outer-alert-morning.yml": {
+    kind: "watched_elsewhere",
+    reason:
+      "job-watch の失敗と Slack。data_health の締切の後の行の割合（plan §6）は PR 8 で checks.js に載せ、そのときこの除外を外す",
+  },
   "post-merge-checks.yml": {
     kind: "no_table",
     reason: "マージ後の master の検査。表を書かない",
