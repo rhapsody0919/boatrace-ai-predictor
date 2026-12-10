@@ -47,8 +47,7 @@
 
 @media (min-width: 1200px) {
   /* 今日の出走｜要約は 2:3。今日の出走の行は短く、要約は字の段（#4636、本文16px）で折り返しが増えて伸びる。
-     半々だと 1280×800 で組の下端が最初の画面の外へ出た（racer-today-runs.spec.js:42、12/10）。高さはそろえる。
-     今日の出走が無い日は要約だけで全幅 */
+     半々だと 1280×800 で組の下端が最初の画面の外へ出た（racer-today-runs.spec.js:42、12/10）。高さはそろえる */
   .racer-profile-top {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -65,7 +64,8 @@
     margin-bottom: 0;
   }
 
-  .racer-profile-top > .racer-summary:only-child {
+  /* 片方だけの日（今日の出走が無い・要約の取得に失敗した）は残った1つが全幅 */
+  .racer-profile-top > :only-child {
     grid-column: 1 / -1;
   }
 

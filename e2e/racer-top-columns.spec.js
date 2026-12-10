@@ -51,6 +51,19 @@ test("今日の出走あり: 今日の出走が狭く要約が広い（2:3）、
   expect(today.bottom).toBeLessThanOrEqual(800);
 });
 
+test("要約の取得に失敗（期別成績 racer_period_stats が 500）: 今日の出走が2列の包みの全幅で、右が空かない", async ({ page }) => {
+  await stubToday(page, [{ race_id: "12-03", boat_number: 2 }, { race_id: "12-09", boat_number: 4 }]);
+  await page.route("**/rest/v1/racer_period_stats?*", (route) => route.fulfill({ status: 500, json: { message: "stub" } }));
+  await page.goto("/racer/3941");
+  await expect(page.getByTestId("racer-today-runs").locator('a[href^="/race/"]')).toHaveCount(2);
+  await expect(page.locator(".racer-profile-page .inline-fetch-error").first()).toBeVisible();
+  await expect(page.getByTestId("racer-summary")).toHaveCount(0);
+
+  const wrap = await boxOf(page, ".racer-profile-top");
+  const today = await boxOf(page, '[data-testid="racer-today-runs"]');
+  expect(Math.abs(today.width - wrap.width)).toBeLessThan(2);
+});
+
 test("今日の出走なし: 要約が2列の包みの全幅", async ({ page }) => {
   const answered = page.waitForResponse(TODAY_QUERY);
   await stubToday(page, []);
