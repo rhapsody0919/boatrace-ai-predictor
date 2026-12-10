@@ -39,6 +39,7 @@
   color: var(--text-secondary);
 }
 .outer-alert__list {
+  max-width: 720px; /* PC で文字と割合が離れすぎない（ui-layout.md、BOA-881） */
   list-style: none;
   margin: 0;
   padding: 0;
@@ -136,6 +137,7 @@
   font-weight: 700;
 }
 .outer-alert__disc {
+  margin-bottom: 3rem; /* 375px で右下の「ご意見」ボタンに重ならない */
   border-top: 1px solid var(--border-hairline);
   padding-top: 0.5rem;
   margin-top: 0.75rem;

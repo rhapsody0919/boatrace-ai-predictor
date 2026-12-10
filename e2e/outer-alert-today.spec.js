@@ -72,25 +72,27 @@ test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・
   const card = page.getByTestId("outer-alert-today");
   await expect(card).toBeVisible({ timeout: 30000 });
   // 中止（9場）と欠場（10場）を外して8件。締切前は 12:14 以降の6件（5号艇3・6号艇3）
-  await expect(card.locator(".outer-alert__count")).toContainText("8件");
+  await expect(card.locator(".outer-alert__count")).toContainText("アラート 8件");
   await expect(card.locator(".outer-alert__count")).toContainText("うち締切前 6件（5号艇 3・6号艇 3）");
   const first = card.locator(".outer-alert__list").first().locator("li");
-  await expect(first).toHaveCount(5);
+  await expect(first).toHaveCount(6); // 同じ /today のイン崩れの一覧と同じ先頭6件
   await expect(first.nth(0)).toContainText("12:14");
   await expect(first.nth(0)).toContainText("5号艇");
   // 5号艇の帯1の実績 1,844件中1,317件 → 1317/1844=71%
   await expect(first.nth(0)).toContainText("71%");
-  await expect(first.nth(0)).toContainText("同じ見込みの5号艇 1,844件中1,317件が3着内");
+  await expect(first.nth(0)).toContainText("同じくらいの見込みだった5号艇 1,844件中1,317件が3着内");
   await expect(first.nth(0)).toContainText("選手3-5 A1");
   await expect(first.nth(1)).toContainText("6号艇");
   await expect(first.nth(4)).toContainText("13:30");
-  await expect(card.getByText("締切前の残り 1件")).toBeVisible();
+  await expect(card.getByText(/締切前の残り/)).toHaveCount(0);
   // 締切の後: 2件のうち確定は1件（5号艇 2着）
   const done = card.locator(".outer-alert__fold--done");
   await expect(done).toContainText("締切を過ぎた2件のうち、確定 1件中1件が3着内");
   await done.locator("summary").click();
   await expect(done.locator("li").nth(0)).toContainText("2着");
   await expect(done.locator("li").nth(1)).toContainText("未確定");
+  // 締切の後の行は結果のタブへ（確定前は AI予想タブ）
+  await expect(done.locator("li").nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(2, 1)}?tab=result`);
   await expect(card).not.toContainText("15:00");
   await expect(card).not.toContainText("14:30");
   await expect(first.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(3, 5)}?tab=aiPrediction`);
@@ -105,6 +107,9 @@ test("アラートが0件の日は1文", async ({ page }) => {
   const card = page.getByTestId("outer-alert-today");
   await expect(card).toContainText("今日はアラートのレースがありません", { timeout: 30000 });
   await expect(card.locator(".outer-alert__list")).toHaveCount(0);
+  // 割合の無い日は「右の割合は」の注を出さない。断りは残す
+  await expect(card).not.toContainText("3着内の割合は");
+  await expect(card).toContainText("今日の結果を保証するものではありません");
 });
 
 test("取得の失敗は「データなし」にせず失敗を出す", async ({ page }) => {

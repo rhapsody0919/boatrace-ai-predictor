@@ -12,11 +12,15 @@ import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
 import InlineFetchError from "../InlineFetchError";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
-import { judgeAlerts, listAlerts, splitByDeadline } from "../../pure/outerAlert.js";
+import {
+  judgeAlerts,
+  listAlerts,
+  splitByDeadline,
+} from "../../pure/outerAlert.js";
 import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
 import "./OuterAlertSection.css";
 
-const FIRST_OPEN = 5;
+const FIRST_OPEN = 6; // 同じ /today のイン崩れの一覧と同じ件数
 // 全国の全レースの3着内の割合（研究の確認の期 2024-01-01〜2025-12-02、新人の艇を除く。帯の実績と同じ期間）
 const BASE_TOP3 = { 5: "38.2%", 6: "30.4%" };
 
@@ -28,7 +32,16 @@ function useTodayAlerts() {
   useEffect(() => {
     let alive = true;
     getOuterAlertDay(getTodayJST())
-      .then((day) => alive && setState({ status: "ok", items: listAlerts(day), entries: day.entries, finish: day.finishByRace }))
+      .then(
+        (day) =>
+          alive &&
+          setState({
+            status: "ok",
+            items: listAlerts(day),
+            entries: day.entries,
+            finish: day.finishByRace,
+          }),
+      )
       .catch((error) => {
         console.error("外枠が絡みやすいレースを読み込めませんでした:", error);
         if (alive) setState({ status: "error" });
@@ -60,19 +73,35 @@ function resultLabel(it, finish) {
 function AlertRow({ it, entries, result = null }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
+  const tab = result ? "result" : "aiPrediction";
   return (
     <li>
-      <Link to={localize(`/race/${it.race_id}?tab=aiPrediction`)} className="outer-alert__row">
-        <span className="outer-alert__time"><small>締切</small> {it.start_time ?? "—"}</span>
-        <span className="outer-alert__race" translate="no">{t(`venues.${it.venue_code}`)} {it.race_number}R</span>
-        <span className="outer-alert__boat"><BoatBadge n={it.boat} size="sm" />{it.boat}号艇</span>
+      <Link
+        to={localize(`/race/${it.race_id}?tab=${tab}`)}
+        className="outer-alert__row"
+      >
+        <span className="outer-alert__time">
+          <small>締切</small> {it.start_time ?? "—"}
+        </span>
+        <span className="outer-alert__race" translate="no">
+          {t(`venues.${it.venue_code}`)} {it.race_number}R
+        </span>
+        <span className="outer-alert__boat">
+          <BoatBadge n={it.boat} size="sm" />
+          {it.boat}号艇
+        </span>
         {result ? (
           <b className="outer-alert__pct">{result}</b>
         ) : (
-          <b className="outer-alert__pct"><small>3着内</small> {pct(it.past.hit, it.past.n)}</b>
+          <b className="outer-alert__pct">
+            <small>3着内</small> {pct(it.past.hit, it.past.n)}
+          </b>
         )}
         <span className="outer-alert__sub">
-          今日は <Racer entries={entries} it={it} />{"　"}同じ見込みの{it.boat}号艇 {fmt(it.past.n)}件中{fmt(it.past.hit)}件が3着内
+          今日は <Racer entries={entries} it={it} />
+          {"　"}同じくらいの見込みだった{it.boat}号艇 {fmt(it.past.n)}件中
+          {fmt(it.past.hit)}
+          件が3着内
         </span>
       </Link>
     </li>
@@ -83,7 +112,12 @@ function AlertList({ items, entries, finish = null }) {
   return (
     <ol className="outer-alert__list">
       {items.map((it) => (
-        <AlertRow key={`${it.race_id}-${it.boat}`} it={it} entries={entries} result={finish && resultLabel(it, finish)} />
+        <AlertRow
+          key={`${it.race_id}-${it.boat}`}
+          it={it}
+          entries={entries}
+          result={finish && resultLabel(it, finish)}
+        />
       ))}
     </ol>
   );
@@ -96,15 +130,22 @@ function TodayCard({ items, entries, finish }) {
     <section className="outer-alert__card" data-testid="outer-alert-today">
       <h2>外枠が絡みやすいレース</h2>
       <p className="outer-alert__lead">
-        外枠（5号艇・6号艇）が絡む（3着以内に入る）見込みが高いレースに「5号艇アラート」「6号艇アラート」を付けます。全国の今日のレースから、締切の近い順。
+        AI
+        の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに「5号艇アラート」「6号艇アラート」を付けます。全国の今日のレースが対象で、締切の近い順に並べています。
       </p>
       {items.length === 0 ? (
-        <p className="outer-alert__empty">今日はアラートのレースがありません（全国の全レースを見て、線を超えた艇がいませんでした）。</p>
+        <p className="outer-alert__empty">
+          今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。
+        </p>
       ) : (
         <>
           <p className="outer-alert__count">
-            <b>{items.length}件</b>
-            <span>うち締切前 {open.length}件（5号艇 {openByBoat[5]}・6号艇 {openByBoat[6]}）</span>
+            <b>アラート {items.length}件</b>
+            <span>
+              {open.length > 0
+                ? `うち締切前 ${open.length}件（5号艇 ${openByBoat[5]}・6号艇 ${openByBoat[6]}）`
+                : "今日の分はすべて締切を過ぎました"}
+            </span>
           </p>
           <AlertList items={open.slice(0, FIRST_OPEN)} entries={entries} />
           {open.length > FIRST_OPEN && (
@@ -114,11 +155,15 @@ function TodayCard({ items, entries, finish }) {
             </details>
           )}
           {closed.length > 0 && (
-            <details className="outer-alert__fold outer-alert__fold--done" open={open.length === 0}>
+            <details
+              className="outer-alert__fold outer-alert__fold--done"
+              open={open.length === 0}
+            >
               <summary>
                 <span className="outer-alert__sec">今日の確定分</span>
                 <span className="outer-alert__done">
-                  締切を過ぎた{closed.length}件のうち、確定 {done.n}件中{done.hit}件が3着内（全件を開く）
+                  締切を過ぎた{closed.length}件のうち、確定 {done.n}件中
+                  {done.hit}件が3着内（全件を開く）
                 </span>
               </summary>
               <AlertList items={closed} entries={entries} finish={finish} />
@@ -126,11 +171,19 @@ function TodayCard({ items, entries, finish }) {
           )}
         </>
       )}
-      <p className="outer-alert__note">
-        右の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着内に入った割合（2024年1月〜2025年12月2日、新人の艇を除く）。普段は 5号艇 {BASE_TOP3[5]}・6号艇 {BASE_TOP3[6]}（同じ期間の全国の全レース）。欠場・中止になったレースは一覧と結果から外します。アラートの線は、その艇の見込みが高い約6〜7%のレースに付く値です。
+      {items.length > 0 && (
+        <p className="outer-alert__note">
+          3着内の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着内に入った割合（2024年1月〜2025年12月2日、新人の艇を除く）。同じ期間の全国の全レースでは
+          5号艇 {BASE_TOP3[5]}・6号艇 {BASE_TOP3[6]}
+          。欠場・中止になったレースは一覧と結果から外します。アラートは、5号艇・6号艇それぞれで、その艇の見込みが高い順に全国の全レースの上位約6〜7%に付きます。
+        </p>
+      )}
+      <p className="outer-alert__notbuy">
+        3着内に入りやすいかの目安で、舟券の買い目ではありません。
       </p>
-      <p className="outer-alert__notbuy">3着内に入りやすいかの目安で、舟券の買い目ではありません。</p>
-      <p className="outer-alert__disc">過去の実績の割合で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。</p>
+      <p className="outer-alert__disc">
+        過去の実績の割合で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
+      </p>
     </section>
   );
 }
@@ -138,10 +191,17 @@ function TodayCard({ items, entries, finish }) {
 export default function OuterAlertSection() {
   const data = useTodayAlerts();
   if (data.status === "loading") return null;
-  if (data.status === "error") return <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />;
+  if (data.status === "error")
+    return (
+      <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
+    );
   return (
     <div className="outer-alert" id="outer-alert">
-      <TodayCard items={data.items} entries={data.entries} finish={data.finish} />
+      <TodayCard
+        items={data.items}
+        entries={data.entries}
+        finish={data.finish}
+      />
     </div>
   );
 }
