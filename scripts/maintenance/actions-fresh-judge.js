@@ -22,13 +22,15 @@ export const LINES = [
     event: "any",
     hours: 8,
   },
-  // Job Watch は skip の run の結論が skipped なので success で見る。予備の schedule は実測（11/16〜18）で5.5〜10時間おき
+  // Job Watch は skip の run の結論が skipped なので success で見る（見張り自身の生死はこの3時間の線）。
+  // 予備の schedule は GitHub が間引く（実測 11/16〜18 は5.5〜10時間おき、12/7〜9 は約12時間おき）ので、
+  // 間引きでは鳴らさず、ワークフローの無効化・cron の行の消えだけを拾う48時間にする（目安・根拠なし、オーナー 12/10）
   { workflow: "Job Watch", file: "job-watch.yml", event: "success", hours: 3 },
   {
     workflow: "Job Watch",
     file: "job-watch.yml",
     event: "schedule",
-    hours: 12,
+    hours: 48,
   },
 ];
 
