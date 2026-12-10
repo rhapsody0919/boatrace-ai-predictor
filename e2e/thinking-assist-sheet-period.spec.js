@@ -45,3 +45,25 @@ test("差がつく材料のシートは意味の次に期間の1行", async ({ p
 test("会場に絞った級の並びのシートも意味の次に期間の1行", async ({ page }) => {
   expect(await sheetPeriod(page, "徳山・級の並びが同じ")).toBe(POOL);
 });
+
+test("どの用語のシートも期間の行は1回まで（勝ち決まり手は項の「期間: 直近90日」だけ、R-206 と重ならない）", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: /^1号艇の(差がつく材料 \d+項目|全部の材料)/ }).click();
+  const region = page.getByRole("region", { name: "1号艇の詳しい情報" });
+  await expect(region.getByRole("button", { name: "勝ち決まり手とは" })).toBeVisible({ timeout: 30000 });
+  const buttons = page.getByRole("button", { name: /とは$/ });
+  const names = [...new Set(await buttons.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? e.textContent)))];
+  expect(names).toContain("勝ち決まり手とは");
+  for (const name of names) {
+    const term = name.replace(/とは$/, "");
+    await page.getByRole("button", { name }).first().click();
+    const sheet = page.getByRole("dialog", { name: term });
+    await expect(sheet).toBeVisible();
+    const periods = sheet.locator("p", { hasText: /^期間: / });
+    expect(await periods.count(), term).toBeLessThanOrEqual(1);
+    if (term === "勝ち決まり手") await expect(periods).toHaveText(["期間: 直近90日"]);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+  }
+});
