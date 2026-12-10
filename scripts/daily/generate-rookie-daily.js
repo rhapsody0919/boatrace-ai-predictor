@@ -23,6 +23,8 @@ export const ALERT_BOATS = Object.freeze([5, 6]);
 export const ROOKIE_MIN = 5069;
 const ROOKIE_DAYS = 730;
 const MONTHS = 24;
+/** RPC の1回の人数（export.js と同じ。100人では冷えた朝に 8 秒の上限に掛かった、2026-12-10） */
+const RPC_CHUNK = 25;
 
 /** そのレースを数えないか（純関数） */
 export function isExcluded(f) {
@@ -123,8 +125,8 @@ export function monthlyAvgOf(rows) {
 async function historyOf(rids, before) {
   const first = new Map();
   const rookieRuns = [];
-  for (let i = 0; i < rids.length; i += 100) {
-    const { data, error } = await supabase.rpc("outer_alert_racer_history", { p_racer_ids: rids.slice(i, i + 100), p_before: before, p_rookie_min: ROOKIE_MIN });
+  for (let i = 0; i < rids.length; i += RPC_CHUNK) {
+    const { data, error } = await supabase.rpc("outer_alert_racer_history", { p_racer_ids: rids.slice(i, i + RPC_CHUNK), p_before: before, p_rookie_min: ROOKIE_MIN });
     if (error) throw new Error(`outer_alert_racer_history: ${error.message}`);
     for (const [rid, v] of Object.entries(data.first)) if (v.run) first.set(Number(rid), v.run);
     rookieRuns.push(...data.rookie_runs);
