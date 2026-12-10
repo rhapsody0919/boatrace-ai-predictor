@@ -21,7 +21,12 @@ import {
   visibleItems,
 } from "../../../utils/analogyAggregate";
 import { layerKind } from "../../../utils/analogyLayer";
-import { fmtCount, fmtPct, venueLabel } from "../../../utils/analogyFormat";
+import {
+  fmtCount,
+  fmtDate,
+  fmtPct,
+  venueLabel,
+} from "../../../utils/analogyFormat";
 import { todayDisplay } from "../../../utils/analogySimilarDisplay";
 
 const k = "aiPredictionTab.analogy.similar";
@@ -61,7 +66,7 @@ export function SimilarWinBars({ sim, ag, target, boat = null, onSelect }) {
           : t(`${k}.hitHeading`, {
               finish: t(`aiPredictionTab.analogy.targets.${target}`),
             })}{" "}
-        <TermHintButton termKey="sonarRateBar" />
+        <TermHintButton termKey="sonarRateBar" period={sim.poolPeriodText} />
       </h4>
       <div className="af-key">
         <span>
@@ -200,7 +205,8 @@ function SimilarResults({ sim, nb, ag, target, ctl, N, allShown }) {
       </p>
       <FewNote N={N} allShown={allShown} />
       <h4 className="af-h4">
-        {t(`${k}.techHeading`)} <TermHintButton termKey="sonarRateBar" />
+        {t(`${k}.techHeading`)}{" "}
+        <TermHintButton termKey="sonarRateBar" period={sim.poolPeriodText} />
       </h4>
       <TechniqueBars
         counts={ag.tech}
@@ -275,6 +281,7 @@ export default function SimilarRacesTab({
   stage,
   target,
   exhibition,
+  poolPeriod = null,
   feedback,
 }) {
   const { t } = useTranslation();
@@ -283,7 +290,17 @@ export default function SimilarRacesTab({
 
   if (data.status === "empty_layer")
     return <p className="af-v16-line">{t(`${k}.emptyLayer`)}</p>;
-  const sim = data.similar;
+  // 類似レースの母集団の期間は facts と同じ（2019-04-01〜レースの前日、v16_morning.py の pool）。
+  // similar の応答は期間を持たないので facts の period を「?」の「集計期間」の行に使う（M2、取りまとめ 12/10）
+  const sim = data.similar && {
+    ...data.similar,
+    poolPeriodText: poolPeriod
+      ? t("aiPredictionTab.analogy.period", {
+          from: fmtDate(poolPeriod[0]),
+          to: fmtDate(poolPeriod[1]),
+        })
+      : undefined,
+  };
   if (!sim?.neighbors?.length)
     return (
       <p className="af-v16-line">

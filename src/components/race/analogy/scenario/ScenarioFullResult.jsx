@@ -2,10 +2,22 @@
 import { useTranslation } from "react-i18next";
 import { MIN_SCENARIO } from "../../../../utils/analogyScenario";
 import { k } from "./consts";
+import { fmtDate } from "../../../../utils/analogyFormat";
 import TermHintButton from "../../TermHintButton";
 import ScenarioBoatPair from "./ScenarioBoatPair";
 import ScenarioTechPair from "./ScenarioTechPair";
 import ScenarioFlowSplit from "./ScenarioFlowSplit";
+
+// 「?」の「集計期間」の行（シナリオの範囲のファイルの period。2019-04-01〜レースの前日）
+function poolPeriodText(t, data) {
+  const p = data?.scenario?.period;
+  return p
+    ? t("aiPredictionTab.analogy.period", {
+        from: fmtDate(p[0]),
+        to: fmtDate(p[1]),
+      })
+    : undefined;
+}
 
 export default function ScenarioFullResult({
   c,
@@ -51,7 +63,10 @@ export default function ScenarioFullResult({
             {baseName}
           </span>
           <span>{t(`${k}.keyThin`, { n: MIN_SCENARIO })}</span>
-          <TermHintButton termKey="sonarRateBar" />
+          <TermHintButton
+            termKey="sonarRateBar"
+            period={poolPeriodText(t, data)}
+          />
         </div>
         {/* PC では1着｜3着以内、決まり手｜万舟を左右に（BOA-813） */}
         <ScenarioBoatPair
