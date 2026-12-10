@@ -427,3 +427,86 @@ FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace
 追記 2026-12-09（画面のセッションの依頼）: outer_alert_predictions.p_top2（6艇の2着内）、outer_alert_daily.calib（/holmes の較正の集計。画面は race_facts を読めないので朝のジョブが作る）。新人の月の平均は毎朝 rookie_day を書き、直近24か月を足し上げる（朝の読みが1日分で済み、RPC を足さない）
 
 追記 2026-12-09（推論のセッションと合意、オーナーの cond_top の直し）: top_trifecta をやめ、outer_alert_predictions.p_trifecta（3連単120組の見込み、real[] の120要素、NOT NULL）を足した（列名は既存の race_odds.trifecta_all＝3連単のオッズの辞書と読み違えないよう p_trifecta、審査の指摘）。上位の並びは画面がここから作る。p_win・p_top2・p_top3・p_trifecta の中の NULL・範囲の外を CHECK で止める。cond_top は2着・3着の条件つきの見込みを持つ形へ（列の決まりは同じ1〜3件）。書き込みは長さ120・各要素0〜1・和の差1e-3以内を確かめ、外れたら止める。取り下げた名のキー（top_trifecta 等）が来たら止める
+
+## 追補: RPC の索引（2026-12-10、未審査の案。適用の根拠にしない）
+
+### 何が起きたか
+
+- 230 の適用の後、朝のジョブの手の起動が2回とも Export の RPC で statement timeout（PostgREST の 8 秒）に掛かった。100人（8,201 ms で打ち切り、run 48475841418）、25人（8,276 ms で打ち切り、run 48490484852）。どちらも最初の組（今日の出走の登番の小さい25人 2538〜3460）
+- 窓口が claude_ro で RPC の本体を同じ25人・p_before 2026-12-10 で `EXPLAIN (ANALYZE, BUFFERS)`: 5,546 ms、Buffers hit 204k・read 54.7k。温めた直後も read が約5万ページ残り、共有の buffer に収まらない
+  - st_all（InitPlan 8）: hit 157k・read 31.7k。run_facts の Bitmap Heap Scan 20,870行（heap を行ごとに読む）と、race_facts_pkey の Index Scan 41,739回（has_result を見るため heap を読む）
+  - 女子戦の semi-join（InitPlan 3）: hit 25k・read 20k。race_facts の Parallel Seq Scan（表の全部）
+  - runs: hit 21.6k・read 3k。d0 は軽い
+- 当座の手はコード（#4681: 1回10人、時間切れは半分に割る）。この追補は、1回の重さそのものを下げる索引の案
+
+### 案（どれも既存の表への索引だけで、RPC・表の形は変えない）
+
+| 印 | 索引 | 効く所 | 見込み（未検証） |
+|---|---|---|---|
+| I3 | `race_facts (race_id) WHERE field_gender = 'female' AND has_result` | 女子戦の semi-join（InitPlan 3）を表の全部の走査から小さい索引の index-only scan に | InitPlan 3 の read 約20k がほぼ消える |
+| I2 | `race_facts (race_id) WHERE has_result` | st_all・d0 の「結果のある走か」を index-only に（race_facts の heap を読まない）。rook・runs は race_facts の他の列を読むので効かない | st_all の read の大半の可能性（race_facts は1行が太く、41,739回の読みが散る） |
+| I1 | `run_facts (racer_id, race_id) INCLUDE (race_date, course, start_timing, is_flying, is_late_start)` | st_all の run_facts を index-only に。I3・I2 の後も run_facts の Bitmap Heap Scan の read が残るときだけ当てる（作るのが一番重く、大きい） | st_all の残り |
+
+- index-only scan が heap を飛ばすのは、visibility map（VM）が all-visible のページだけ。race_facts（rule 5）と run_facts（RUN_FACTS_RULE_VERSION）は全行を書き直したことがあり、その後に VACUUM が回っていなければ Heap Fetches が残り、planner も index-only scan を選ばない（下の事前の確認で見る）。今後 rule_version を上げて全行を書き直したときも同じで、全行を書き直す CLI の手順に VACUUM を足すのは別の票
+- 書きの重さ: 索引の列と部分索引の述語の列（has_result・field_gender）が変わる更新は HOT でなくなる。結果の確定で has_result が変わる race_facts の行は1日に数百行（目安、根拠なし）。値の変わらない upsert（upsertChangedRows）は書かない。重くなるのは kb の取り込みと全行の書き直し
+- ロック: CONCURRENTLY は SHARE UPDATE EXCLUSIVE で、INSERT・UPDATE・SELECT を止めない。止めるのは同じ表の VACUUM・ANALYZE・DDL ともう1本の CONCURRENTLY（だから1文ずつ）
+- I1 を当てた後の既存の `run_facts_racer_race_idx (racer_id, race_id)` は、キーが同じで不要になりうる。数週後に pg_stat_user_indexes の idx_scan を見て DROP INDEX CONCURRENTLY するかを決める
+- 次の手（索引の後も10人で3秒（目安、根拠なし）を超えるとき）: st_all を (選手, 月, コース) の st_n・st_sum の月の集計の表にする。書き手と、過去分の取り込み・rule_version ごとの作り直しが要るので、ADR-0113 への追記と別の設計で。CLUSTER は ACCESS EXCLUSIVE で推さない
+
+### 置き方
+
+作り手はマイグレーションを作らない（AGENTS.md の安全の3）。人がマイグレーションの PR にする（番号は PR を作るときに origin/master の最大＋1）。050・055 と同じく、CONCURRENTLY の文はファイルにして SQL Editor で手で当て（トランザクションの中で動かないので db-apply では流さない、db-apply.md）、APPLIED.md に indisvalid の行を残す。
+
+### 適用の前の確かめ（Claude、claude_ro）
+
+1. VM と dead の行: `SELECT c.relname, c.relpages, c.relallvisible, s.n_dead_tup, s.last_autovacuum, s.last_vacuum FROM pg_class c JOIN pg_stat_user_tables s ON s.relid = c.oid WHERE c.relname IN ('run_facts', 'race_facts');`。relallvisible / relpages が低い（目安 0.9 未満、根拠なし）なら、索引の前にオーナーが VACUUM を流す（下の 0）
+2. 大きさ: `SELECT relname, pg_size_pretty(pg_relation_size(oid)) FROM pg_class WHERE relname IN ('run_facts', 'race_facts', 'run_facts_racer_race_idx', 'race_facts_pkey');`（I1 の大きさは run_facts_racer_race_idx の2〜3倍の見込み、未検証。空きの容量と照らす）
+3. 当てる直前: 長いトランザクションが無い（`SELECT pid, xact_start, state, left(query, 80) FROM pg_stat_activity WHERE xact_start < now() - interval '5 minutes';` が0行。CONCURRENTLY は古い snapshot の終わりを待つ）。kb の CLI と過去分の取り込み（BOA-1719）が動いていない
+
+### 適用（オーナー、SQL Editor。1ブロックを1回の実行で、ブロックの間に下の確かめ）
+
+0. （事前の確かめ 1 で低かったときだけ。1文ずつ）
+
+```sql
+VACUUM (ANALYZE) public.race_facts;
+```
+
+```sql
+VACUUM (ANALYZE) public.run_facts;
+```
+
+1. I3
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS race_facts_female_idx ON public.race_facts (race_id) WHERE field_gender = 'female' AND has_result;
+```
+
+2. I2
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS race_facts_has_result_idx ON public.race_facts (race_id) WHERE has_result;
+```
+
+3. I1（I3・I2 の後の EXPLAIN で run_facts の Bitmap Heap Scan の read が残るときだけ）
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS run_facts_racer_race_cover_idx ON public.run_facts (racer_id, race_id) INCLUDE (race_date, course, start_timing, is_flying, is_late_start);
+```
+
+- 作成中は Claude が claude_ro で `SELECT * FROM pg_stat_progress_create_index;` を見る。SQL Editor の statement_timeout は未検証で、途中で切れると INVALID の索引が残る
+- ブロックごとの確かめ（それまでに作った数だけ行があり、全部 t・t）: `SELECT indexrelid::regclass, indisvalid, indisready FROM pg_index WHERE indexrelid::regclass::text IN ('public.race_facts_female_idx', 'public.race_facts_has_result_idx', 'public.run_facts_racer_race_cover_idx', 'race_facts_female_idx', 'race_facts_has_result_idx', 'run_facts_racer_race_cover_idx');`
+- `CREATE INDEX CONCURRENTLY IF NOT EXISTS` は INVALID の索引が残っていても NOTICE だけで飛ばす。f が出たら `DROP INDEX CONCURRENTLY IF EXISTS public.<名>;` を流してから同じブロックを流し直す（INVALID の索引も書き込みのたびに更新されるので放置しない）
+
+### 適用の後の確かめ
+
+1. Claude が claude_ro で同じ25人の本体を `EXPLAIN (ANALYZE, BUFFERS)` し直す。合格は、InitPlan 3 と st_all が Index Only Scan で、Heap Fetches がほぼ0。節点ごとの read を記録する（I1 を当てるかはここで決める）。claude_ro の EXPLAIN はリテラルに置き換えた本体で、plpgsql の generic plan とは計画が違いうる（RPC の EXECUTE は service_role だけ）
+2. 速さの合否は、次の定時の朝のジョブ（冷えたキャッシュ）が出す RPC の組ごとの ms で決める。手で起動した直後の数字では決めない。10人の1回が 3 秒（目安、根拠なし）を切れば、export.js の RPC_CHUNK を上げるかを別に決める
+3. 数週後: I1 を当てていれば、旧の run_facts_racer_race_idx の idx_scan を見る
+
+### 戻し
+
+1文ずつ: `DROP INDEX CONCURRENTLY IF EXISTS public.run_facts_racer_race_cover_idx;`・`DROP INDEX CONCURRENTLY IF EXISTS public.race_facts_has_result_idx;`・`DROP INDEX CONCURRENTLY IF EXISTS public.race_facts_female_idx;`（RPC は索引が無くても同じ結果を返す）
+
+### 審査（system-architect 2026-12-10）
+
+P1 1件（VM と Heap Fetches の確認）・P2 4件（ファイルにする・1ブロック1文・事前の確かめ・冷えたキャッシュで判定）・P3 3件（確かめの行数・旧の索引の扱い・HOT の述語の列）を上に反映した。表の「rook」は誤りで外した。I1 は I3・I2 を当てて測った後に決める
