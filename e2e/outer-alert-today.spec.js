@@ -1,0 +1,114 @@
+import { test, expect } from "./fixtures.js";
+
+/**
+ * /today の「外枠が絡みやすいレース」の今日のカード（outer-boats-alert spec FR-1、承認モック4版）。
+ *   - 機能フラグが無ければ節を出さない。?outer=1 で出す（公開は OUTER_ALERT_PUBLIC）
+ *   - 件数と締切前の艇ごとの件数、締切の近い順の5件、残りは畳む。締切を過ぎた分は「今日の確定分」に着と「n件中m件」
+ *   - 中止・欠場のレースは外す。右の割合は帯の実績（src/pure/outerAlertBands.js、C1 の v2）
+ *   - アラートが0件の日は1文、取得の失敗は「データなし」にせず失敗を出す
+ *   - 断りの2つ（結果を保証しない・投票は日本国内に住む20歳以上）
+ * 表はまだ空なので、DB に依存しないよう outer_alert_predictions と races 等を差し替える。録画の試験は表に行ができてから（plan §7）。
+ * 時計は JST 12:00 に固定する（締切の前と後を分けるため）。
+ */
+
+test.describe.configure({ timeout: 120_000 });
+
+const DATE = "2026-12-10";
+const NOW = new Date(`${DATE}T03:00:00Z`); // JST 12:00
+const rid = (venue, no) => `${DATE}-${String(venue).padStart(2, "0")}-${String(no).padStart(2, "0")}`;
+// [場, R, 締切, 5号艇の帯, 6号艇の帯, 中止]
+const RACES = [
+  [2, 1, "10:40", 2, null, false], // 締切の後・確定（5号艇 2着）
+  [4, 1, "11:30", null, 0, false], // 締切の後・未確定
+  [3, 5, "12:14", 1, 2, false], // 同じレースで両方
+  [5, 4, "12:41", 0, null, false],
+  [6, 7, "13:08", null, 1, false],
+  [7, 2, "13:30", 2, null, false],
+  [8, 9, "14:02", null, 0, false],
+  [9, 3, "14:30", 1, null, true], // 中止
+  [10, 6, "15:00", 0, null, false], // 欠場の艇がいる
+];
+const PRED = RACES.map(([v, n, , a5, a6]) => ({
+  race_id: rid(v, n),
+  racer_ids: [1, 2, 3, 4, 5005, 5006],
+  alert5_band: a5,
+  alert6_band: a6,
+}));
+const RACE_ROWS = RACES.map(([v, n, t, , , cancelled]) => ({
+  race_id: rid(v, n),
+  venue_code: v,
+  race_number: n,
+  start_time: `${t}:00`,
+  cancellation_status: cancelled ? "confirmed" : null,
+}));
+const RESULTS = [{ race_id: rid(2, 1), rank1: 1, rank2: 5, rank3: 3, rank4: 2, rank5: 4, rank6: 6 }];
+const TIMINGS = [{ race_id: rid(10, 6), boat_number: 3, finish_mark: "欠" }];
+const ENTRIES = RACES.flatMap(([v, n]) =>
+  [5, 6].map((b) => ({ race_id: rid(v, n), boat_number: b, player_name: `選手${v}-${b}`, grade: "A1" })),
+);
+
+async function serve(page, { predictions = PRED, failPredictions = false } = {}) {
+  await page.clock.setFixedTime(NOW);
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/outer_alert_predictions*", (route) =>
+    failPredictions ? route.fulfill({ status: 500, json: { message: "boom" } }) : route.fulfill({ json: predictions }),
+  );
+  await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: RACE_ROWS }));
+  await page.route("**/rest/v1/race_results?*", (route) => route.fulfill({ json: RESULTS }));
+  await page.route("**/rest/v1/race_start_timings?*", (route) => route.fulfill({ json: TIMINGS }));
+  await page.route("**/rest/v1/race_entries?*", (route) => route.fulfill({ json: ENTRIES }));
+}
+
+test("機能フラグが無ければ節を出さない", async ({ page }) => {
+  await serve(page);
+  await page.goto("/today");
+  await expect(page.locator(".morning-digest, main").first()).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-today")).toHaveCount(0);
+});
+
+test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・確定分・断り", async ({ page }) => {
+  await serve(page);
+  await page.goto("/today?outer=1");
+  const card = page.getByTestId("outer-alert-today");
+  await expect(card).toBeVisible({ timeout: 30000 });
+  // 中止（9場）と欠場（10場）を外して8件。締切前は 12:14 以降の6件（5号艇3・6号艇3）
+  await expect(card.locator(".outer-alert__count")).toContainText("8件");
+  await expect(card.locator(".outer-alert__count")).toContainText("うち締切前 6件（5号艇 3・6号艇 3）");
+  const first = card.locator(".outer-alert__list").first().locator("li");
+  await expect(first).toHaveCount(5);
+  await expect(first.nth(0)).toContainText("12:14");
+  await expect(first.nth(0)).toContainText("5号艇");
+  // 5号艇の帯1の実績 1,844件中1,317件 → 1317/1844=71%
+  await expect(first.nth(0)).toContainText("71%");
+  await expect(first.nth(0)).toContainText("同じ見込みの5号艇 1,844件中1,317件が3着内");
+  await expect(first.nth(0)).toContainText("選手3-5 A1");
+  await expect(first.nth(1)).toContainText("6号艇");
+  await expect(first.nth(4)).toContainText("13:30");
+  await expect(card.getByText("締切前の残り 1件")).toBeVisible();
+  // 締切の後: 2件のうち確定は1件（5号艇 2着）
+  const done = card.locator(".outer-alert__fold--done");
+  await expect(done).toContainText("締切を過ぎた2件のうち、確定 1件中1件が3着内");
+  await done.locator("summary").click();
+  await expect(done.locator("li").nth(0)).toContainText("2着");
+  await expect(done.locator("li").nth(1)).toContainText("未確定");
+  await expect(card).not.toContainText("15:00");
+  await expect(card).not.toContainText("14:30");
+  await expect(first.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(3, 5)}?tab=aiPrediction`);
+  await expect(card).toContainText("今日の結果を保証するものではありません");
+  await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
+  await expect(card).toContainText("舟券の買い目ではありません");
+});
+
+test("アラートが0件の日は1文、取得の失敗は失敗を出す", async ({ page }) => {
+  await serve(page, { predictions: [] });
+  await page.goto("/today?outer=1");
+  const card = page.getByTestId("outer-alert-today");
+  await expect(card).toContainText("今日はアラートのレースがありません", { timeout: 30000 });
+  await expect(card.locator(".outer-alert__list")).toHaveCount(0);
+
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await serve(page, { failPredictions: true });
+  await page.goto("/today?outer=1");
+  await expect(page.getByText("外枠が絡みやすいレースを読み込めませんでした")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-today")).toHaveCount(0);
+});
