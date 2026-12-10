@@ -134,6 +134,7 @@ export function LowerCards({
           records={course1Player ? scopedBefore[course1Player.racerId] : null}
           now={periodAnchor}
           sixBoatPeriod={sixBoatPeriod}
+          raceDate={raceId?.slice(0, 10)}
         />
         {/* 逃げシミュレーション（FR-6）。会場のコース単位の指標で、選手の選択とは独立 */}
         <NigeSimulationCard rows={nigeRows} asOfToday={raceIsPast} />
