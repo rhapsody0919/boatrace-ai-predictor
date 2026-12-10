@@ -16,15 +16,15 @@ test.describe("同意した端末", () => {
     test(`${path}: 中身の後に 300×250 の枠を1つだけ置く`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator(content).first()).toBeAttached();
-      // トップは途中に細いバナー（.ad-slot--banner）もあるので、300×250 の枠だけを数える（バナーは ad-mid-banner-layout.spec.js）
-      const slot = page.locator(".ad-slot:not(.ad-slot--banner) ins.adsbygoogle");
+      // 3ページとも途中に 300×250（.ad-slot--mid）もあるので、一番下の枠だけを数える（途中は ad-mid-rect-pages-layout.spec.js）
+      const slot = page.locator(".ad-slot:not(.ad-slot--banner):not(.ad-slot--mid) ins.adsbygoogle");
       await expect(slot).toHaveCount(1);
       await expect(slot).toHaveAttribute("data-ad-slot", slotId);
       // 中身が後から読み込まれて伸びるので、枠と中身を同じ時点で測り、そろうまで待つ
       await expect
         .poll(() =>
           page.evaluate((sel) => {
-            const s = document.querySelector(".ad-slot:not(.ad-slot--banner) ins.adsbygoogle").getBoundingClientRect();
+            const s = document.querySelector(".ad-slot:not(.ad-slot--banner):not(.ad-slot--mid) ins.adsbygoogle").getBoundingClientRect();
             const bottoms = [...document.querySelectorAll(sel)].map((el) => el.getBoundingClientRect().bottom);
             return { w: s.width, h: s.height, afterContent: s.top >= Math.max(...bottoms) };
           }, content),
@@ -35,8 +35,8 @@ test.describe("同意した端末", () => {
 
   test("/: 300×250 の枠はトップの本文の最後の要素（途中に入らない）", async ({ page }) => {
     await page.goto("/");
-    // 途中の細いバナーはオーナー 2026-12-07 の決定で別に置く（位置は ad-mid-banner-layout.spec.js が見る）
-    await expect(page.locator(".main-content > .ad-slot:not(.ad-slot--banner)")).toHaveCount(1);
+    // 途中の 300×250 はオーナー 2026-12-09 の決定で別に置く（位置は ad-mid-rect-pages-layout.spec.js が見る）
+    await expect(page.locator(".main-content > .ad-slot:not(.ad-slot--banner):not(.ad-slot--mid)")).toHaveCount(1);
     expect(
       await page.evaluate(() => document.querySelector(".main-content").lastElementChild.className),
     ).toBe("ad-slot");
