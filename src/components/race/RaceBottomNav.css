@@ -1,6 +1,7 @@
 .race-bottom-nav {
   position: fixed;
-  bottom: 0;
+  /* AdSense の下のアンカー広告が出ている間は、その上へ持ち上げて覆わせない（useAdAnchorOffset。オーナー 2026-12-09） */
+  bottom: var(--ad-anchor-bottom, 0px);
   left: 0;
   right: 0;
   z-index: 1500;

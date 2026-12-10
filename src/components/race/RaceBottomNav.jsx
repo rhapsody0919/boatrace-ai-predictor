@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useRootClass } from "../../hooks/useRootClass";
+import { useAdAnchorOffset } from "../../hooks/useAdAnchorOffset";
 import "./RaceBottomNav.css";
 
 function RaceBottomNav({
@@ -18,6 +19,8 @@ function RaceBottomNav({
 
   // 出ている間は、意見の箱の入口をその上に置く（SiteFeedback.css の body.race-bottom-nav-shown）
   useRootClass("body", "race-bottom-nav-shown", !!selectedRace);
+  // 下のアンカー広告が出ている間は、その高さの分だけ帯を上へずらす（帯を覆わせない）
+  useAdAnchorOffset(!!selectedRace);
 
   if (!selectedRace) return null;
 

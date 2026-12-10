@@ -85,7 +85,7 @@ function motorIndex(parsed) {
 }
 
 /** 節（開催日の連なり）ごとに、その走より前の2連対の数と走数 */
-function seriesForm(rows) {
+export function seriesForm(rows) {
   const days = [...new Set(rows.map((r) => r.race_date))].sort();
   const seriesOf = new Map();
   let s = 0;

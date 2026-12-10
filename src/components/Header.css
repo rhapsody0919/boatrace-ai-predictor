@@ -417,3 +417,10 @@
   /* spec R6・承認モックの「赤い点」。ライト・ダークで値が変わる既存のトークン */
   background: var(--color-error-text);
 }
+
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14・本文16、13px 未満を使わない）: ロゴの下の一言（0.68rem＝10.9px）を注の大きさへ */
+@media (min-width: 1200px) {
+  .logo-tagline {
+    font-size: var(--font-size-pc-note);
+  }
+}

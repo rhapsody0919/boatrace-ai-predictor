@@ -271,8 +271,9 @@ function RaceDetailMain({
         </div>
       )}
 
-      {/* 細いバナーはタブの中身を読み終えた後、移動の節の前（タブの上には置かない。オーナー 2026-12-07） */}
-      <AdSlot placement="raceMid" />
+      {/* 細いバナーはタブの中身を読み終えた後、移動の節の前（タブの上には置かない。オーナー 2026-12-07）。
+          出走前は出走表の後の 300×250（PredictionPanelAnalysisTools の raceMidRect）に代え、結果の出たレースだけに出す（オーナー 2026-12-09） */}
+      {prediction?.result?.finished && <AdSlot placement="raceMid" />}
 
       <RaceNavCard
         races={venueRaces}

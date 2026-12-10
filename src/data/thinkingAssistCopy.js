@@ -660,7 +660,6 @@ export const ASSIST_COPY = Object.freeze({
   techItem: (t, k) => `${t}${k}回`,
   techNone: "直近90日の1着なし",
   // 期間を書く（コースの1着「直近2年」と並ぶので、何の期間か分からないと矛盾して見える。同 指摘2）
-  techPeriod: "直近90日",
   exhStChip: (v) => `展示ST ${v}`,
   tiltChip: (v) => `チルト ${v}`,
   captionMeet: (venue) => `今節の各走（${venue}）`,
@@ -878,6 +877,7 @@ export const GLOSSARY = Object.freeze({
   },
   勝ち決まり手: {
     lead: "この選手が直近90日に1着になったときの決まり手の内訳。どんな勝ち方が多い選手か",
+    period: "期間: 直近90日",
   },
   成績から付けた札: {
     lead: "成績の値から機械的に付けた札（評判ではない）",

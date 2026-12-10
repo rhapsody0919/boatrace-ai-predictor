@@ -1,0 +1,110 @@
+{
+ "10": {
+  "days": 198,
+  "starts": 14256,
+  "mark_sum_prev": {
+   "null": 14256
+  },
+  "evaluation": {
+   "◎": 2364,
+   "△": 2364,
+   "-": 4800,
+   "〇": 2364,
+   "×": 2364
+  },
+  "comment_pol": {
+   "0": 4862,
+   "1": 4900,
+   "null": 2664,
+   "-1": 1830
+  },
+  "history_vs_prev_page": {
+   "checked": 7012,
+   "matched": 7012
+  }
+ },
+ "18": {
+  "days": 216,
+  "starts": 15552,
+  "mark_sum_prev": {
+   "0": 85,
+   "1": 692,
+   "2": 2543,
+   "3": 5585,
+   "4": 2866,
+   "5": 852,
+   "6": 70,
+   "null": 2859
+  },
+  "evaluation": {
+   "null": 15552
+  },
+  "comment_pol": {
+   "0": 5131,
+   "1": 5663,
+   "null": 2859,
+   "-1": 1899
+  }
+ },
+ "reader": {
+  "pages": 4971,
+  "unrecognized": 0,
+  "empty": 3,
+  "conflicts": 0
+ },
+ "power": {
+  "method": "蒲郡の区間から縮尺（計画の式）、α=0.05/3 両側",
+  "R1": {
+   "n": 12693,
+   "s": 0.298,
+   "delta_pt": 3,
+   "power": 0.83
+  },
+  "R2": {
+   "n_tokuyama": 12693,
+   "s_tokuyama": 0.446,
+   "n_mikuni": 11592,
+   "s_mikuni": 0.423,
+   "delta_pt": 1,
+   "power": 0.55
+  },
+  "R3": {
+   "n": 14256,
+   "s": 0.332,
+   "delta_pt": 3,
+   "power": 0.9
+  }
+ },
+ "r1_downgraded": false,
+ "family": [
+  "R1",
+  "R2",
+  "R3"
+ ],
+ "dictionary": {
+  "version": "v2",
+  "judge": "作り手（Claude）が辞書の判定を隠して3区分",
+  "18": {
+   "n": 100,
+   "agreement": 0.68,
+   "good_precision": 0.816,
+   "good_recall": 0.851
+  },
+  "10": {
+   "n": 100,
+   "agreement": 0.64,
+   "good_precision": 0.8,
+   "good_recall": 0.818
+  },
+  "r2_venues_excluded": []
+ },
+ "forward_check": {
+  "10": "2026-12-10 の前夜の版（JST 04:42）を取得済み、当夜の版との一致は未確認。99% に届かなければ R3 は判定を保留",
+  "18": "2026-12-10 は空のページで取れず。徳山は D−1 の版だけを使う"
+ },
+ "notes": [
+  "三国の評価は1レースに ◎〇△× が1つずつ（2,364R）、残りは空欄",
+  "三国の履歴の D−1 の文と D−1 の版の文は 7,012/7,012 一致",
+  "徳山の mark_sum_prev の null は節の初日など D−1 の版が無い走"
+ ]
+}

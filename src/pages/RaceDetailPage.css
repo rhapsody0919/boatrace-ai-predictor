@@ -6,7 +6,8 @@
 .race-detail-page-v2 {
   max-width: calc(1200px + 3rem);
   margin: 0 auto;
-  padding: 1rem 1.5rem 5rem;
+  /* 下のアンカー広告が出ている間は、帯が持ち上がる分だけ下の余白を足す（一番下の中身を隠さない） */
+  padding: 1rem 1.5rem calc(5rem + var(--ad-anchor-bottom, 0px));
 }
 
 /* PC・タブレット幅では、データ出走表・直前情報の表の高さの上限（画面の70%）を外す。
@@ -30,20 +31,12 @@
   }
 }
 
-/* PC（1200px 以上）のタブの中の字の段（pc-zero、design-tokens.css の --font-size-pc-*）。
-   10.4px（--font-size-2xs）・12px（--font-size-xs）は注の 13px へ、14.4px（--font-size-base）は本文の 15px へ。
-   タブの部品は 384 か所でこの2つの値を使うので、部品を1つずつ直さず、タブの中だけ値を差し替える */
+/* PC（1200px 以上）のタブの中の字の段は design-tokens.css の共通の値で当たる（2026-12-09 にここの差し替えをやめた） */
 @media (min-width: 1200px) {
-  .race-detail-page-v2 .race-tabs-panel {
-    --font-size-2xs: var(--font-size-pc-note);
-    --font-size-xs: var(--font-size-pc-note);
-    --font-size-base: var(--font-size-pc-body);
-  }
-
-  /* ST考察の行見出しの列（72px）は、13px の「高いほど良い」（約 80px）が「良／い」で折れるので広げる */
+  /* ST考察の行見出しの列（72px）は、PC の字の「高いほど良い」が「良／い」で折れるので広げる（14px で約 86px） */
   .race-detail-page-v2 .race-tabs-panel .rsc-grid .rsc-label-th:first-child,
   .race-detail-page-v2 .race-tabs-panel .rsc-grid thead th:first-child {
-    width: 88px;
+    width: 96px;
   }
 }
 
@@ -58,11 +51,6 @@
   .race-detail-page-v2 .race-detail-stage,
   .race-detail-page-v2 .race-detail-series-day {
     font-size: max(0.6em, var(--font-size-pc-note));
-  }
-
-  .race-detail-page-v2 .race-entrants {
-    --font-size-2xs: var(--font-size-pc-note);
-    --font-size-xs: var(--font-size-pc-note);
   }
 
   /* 札の主は本文の 15px、副（「類似レース」）は注の 13px。主と副の差を 2px 残す */
@@ -116,13 +104,7 @@
 }
 
 @media (min-width: 1280px) {
-  /* 今節タブ・オッズ一覧は 10〜10.4px の文字（--font-size-2xs）が多く、広げても読みにくい
-     ままだった（BOA-612 ファン評価2周目）。広い画面では、このタブの中だけ文字サイズの値を一段上げる */
-  .race-detail-page-v2 .race-meet-tab,
-  .race-detail-page-v2 .race-odds-list-tab {
-    --font-size-2xs: var(--font-size-pc-note);
-    --font-size-xs: 0.85rem;
-  }
+  /* 今節タブ・オッズ一覧の小さい字（BOA-612 ファン評価2周目）は、1200px 以上の共通の値（design-tokens.css）で上がる */
 
   /* 凡例・拡連複の案内の「?」の字（部品の既定 0.65rem＝10.4px）も、このタブの中だけ上の文字にそろえる。
      丸の大きさ（16px）は変えない */
@@ -136,7 +118,7 @@
   }
 }
 
-/* PC（1200px 以上）の表の数字は 17px（--font-size-pc-num、オーナー承認 2026-12-07）。
+/* PC（1200px 以上）の表の数字は --font-size-pc-num（2026-12-07 に 17px で承認、2026-12-09 に 18px）。
    当てるのは4表の数字の欄だけ: 出走表データ・今節の成績表・モーターの一覧・結果の払戻の額。
    行見出しの列（1列目）・選手名・節の名前には当てない。出走表データの行見出しまで 17px にすると、
    1440px で1艇の列が 150px を割る（e2e/race-tab-width.spec.js の線）。
@@ -883,6 +865,21 @@
   margin: 0;
   font-size: 13px;
   color: var(--text-secondary);
+}
+
+/* 768px 以下: h2「データ分析結果 - 会場 NR」はページの頭の見出しと同じ中身なので、見た目だけ消す（締切はページの頭に出る）。
+   公式サイトのリンクと AI用にコピーは PredictionPanelBody がタブの下へ回す
+   （11/24 の点検 P2「出走表までの約1000px にデータが無い」、オーナー承認 2026-12-10） */
+@media (max-width: 768px) {
+  .race-detail-page-v2 .prediction-section > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* pc-zero: 1200〜1439px は左の面が無い幅なので、タブの上の頭を詰めて、最初の画面（720px）にタブの中身が出るようにする

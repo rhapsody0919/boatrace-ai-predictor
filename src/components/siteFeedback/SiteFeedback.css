@@ -85,7 +85,8 @@ body.back-to-top-shown .site-fb-btn {
 @media (max-width: 768px) {
   /* 下部ナビは height: 100px で、safe-area の分は伸びない（RaceBottomNav.css） */
   body.race-bottom-nav-shown .site-fb-btn {
-    bottom: calc(100px + var(--spacing-3));
+    /* 帯は下のアンカー広告の上へ持ち上がる（RaceBottomNav.css）ので、その分も足す */
+    bottom: calc(100px + var(--ad-anchor-bottom, 0px) + var(--spacing-3));
     padding: 0;
   }
 
