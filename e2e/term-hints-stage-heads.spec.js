@@ -43,5 +43,5 @@ test("部品交換は「読み方」、展示ST は「確かめた事」の段�
   expect(parts[1][1]).toContain("交換自体の良し悪しを示すものではありません");
   const exSt = await headings(page, table, "展示ST");
   expect(exSt.map(([h]) => h)).toEqual(["展示STとは", "確かめた事"]);
-  expect(exSt[1][1]).toContain("まだ確かめられていません");
+  expect(exSt[1][1]).toContain("金の枠を付ける基準には届きませんでした");
 });
