@@ -54,6 +54,8 @@ export const DISPATCH_WORKFLOWS = Object.freeze({
   // gate は boolean の入力。dispatch の API には文字列で渡す（workflow 側は github.event.inputs.gate == 'true' で見る）
   e2e_rerecord: { workflow: "e2e-rerecord.yml", inputs: { gate: "true" } },
   key_canary: { workflow: "key-canary.yml", inputs: {} },
+  // 5号艇・6号艇アラートの朝のジョブ（JST 07:40・08:10。起動の日付は workflow が今日に固定する、ops-draft §1）
+  outer_alert_morning: { workflow: "outer-alert-morning.yml", inputs: {} },
 });
 
 const MIN_MINUTES_BEFORE_DEADLINE = 10; // v16_morning.py の select_targets と同じ
