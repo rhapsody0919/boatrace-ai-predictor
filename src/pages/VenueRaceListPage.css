@@ -34,6 +34,25 @@
   }
 }
 
+/* PC（1200px 以上）は2列（オーナー承認 2026-12-10）。3列（カード約350px）だと出走表が @container の詰めに入り
+   10px になり、PC の字の段（13px 未満を使わない、2026-12-09）を守れない。2列でカード約540〜590px、表は 14px */
+@media (min-width: 1200px) {
+  .venue-race-list-container .race-grid {
+    /* 本文は 1088〜1200px なので 480px の下限で2列になる（3列には 1472px 要る）。件数で変わるので固定の列の数でなく auto-fit */
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  }
+
+  /* 表の部品（RaceCardDataTable.css）は PC で 13px に留める（他の画面の狭いカード向け）。このページはカードが広いので
+     PC の注（14px）に戻し、名前の行の直書き（10.5px）も同じ大きさへ */
+  .venue-race-list-container .rcdt-table {
+    --font-size-xs: var(--font-size-pc-note);
+  }
+
+  .venue-race-list-container .rcdt-table .rcdt-name-th {
+    font-size: var(--font-size-pc-note);
+  }
+}
+
 @media (max-width: 480px) {
   .venue-race-list-container .race-grid {
     grid-template-columns: 1fr;
