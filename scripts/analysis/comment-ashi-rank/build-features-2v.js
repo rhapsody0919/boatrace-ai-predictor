@@ -82,19 +82,26 @@ function mikuniPriorComment(b, date) {
   return prior[0]?.text ?? null;
 }
 
-/** 1走の事前の特徴 */
-function featuresOf(reader, venue, date, racerId, race) {
-  if (venue === "18") {
-    const prev = reader.day("18", prevDate(date))?.get(racerId) ?? null;
-    const same = reader.day("18", date)?.get(racerId) ?? null;
-    const text = prev?.comment || null;
-    return { markPrev: markSum(prev), markSame: markSum(same), evaluation: null, pol: text === null ? null : sign(textScore(text)) };
-  }
-  const same = reader.day("10", date)?.get(racerId) ?? null;
-  const inRace = reader.day("10", date)?.get(`${racerId}/${Number(race)}`) ?? null;
-  const text = mikuniPriorComment(same, date);
-  return { markPrev: null, markSame: null, evaluation: inRace ? (inRace.evaluation ?? "-") : null, pol: text === null ? null : sign(textScore(text)) };
+const polOf = (text) => (text === null ? null : sign(textScore(text)));
+
+/** 徳山: D−1 の版の印とコメント（D の版の印は報告だけ） */
+function tokuyamaFeatures(reader, date, racerId) {
+  const prev = reader.day("18", prevDate(date))?.get(racerId) ?? null;
+  const same = reader.day("18", date)?.get(racerId) ?? null;
+  return { markPrev: markSum(prev), markSame: markSum(same), evaluation: null, pol: polOf(prev?.comment || null) };
 }
+
+/** 三国: D−1 以前の履歴の文と、D の版のそのレースの評価（空欄は "-"） */
+function mikuniFeatures(reader, date, racerId, race) {
+  const day = reader.day("10", date);
+  const inRace = day?.get(`${racerId}/${Number(race)}`) ?? null;
+  const evaluation = inRace ? (inRace.evaluation ?? "-") : null;
+  return { markPrev: null, markSame: null, evaluation, pol: polOf(mikuniPriorComment(day?.get(racerId) ?? null, date)) };
+}
+
+/** 1走の事前の特徴 */
+const featuresOf = (reader, venue, date, racerId, race) =>
+  venue === "18" ? tokuyamaFeatures(reader, date, racerId) : mikuniFeatures(reader, date, racerId, race);
 
 /** 三国: D の版の履歴の D−1 の文と、D−1 の版の表の文の一致 */
 function mikuniConsistency(reader, dates) {
