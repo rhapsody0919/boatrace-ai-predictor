@@ -2741,6 +2741,8 @@
     "sparkStMeta": "Avg {{avg}} ({{n}} runs) / usual {{base}}",
     "sparkStDiff": "diff {{diff}}",
     "sparkExMetaRank": "Pre-test {{value}} (#{{rank}})",
+    "sparkExMetaRankOf": "Pre-test {{value}} (#{{rank}} of {{total}})",
+    "sparkPretestOfNote": " The \"of N\" in the pre-test rank is the number of racers in this series on the entry lists up to the shown day (the same as \"Trial (of N)\" in the comparison table heading of a split series). When the rank is larger than that number (e.g. the morning of the first day), only the rank is shown.",
     "compareTrendTitle": "How the six have moved this series",
     "trendChartRange": "The horizontal axis is the date ({{from}}–{{to}}). Two races on the same day are shifted left and right, and the line breaks on days the racer did not race. The numbers at the right edge are each boat's value in its previous race.",
     "trendChartRangeOneDay": "The horizontal axis is the date ({{day}}). Racers with two races that day are shifted left and right. The numbers at the right edge are each boat's value in its previous race.",

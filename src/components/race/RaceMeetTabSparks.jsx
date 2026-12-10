@@ -7,6 +7,7 @@
  */
 import { trendScaleOf } from "../../pure/trendMetricScale.js";
 import { formatSigned } from "../../pure/dataFormat.js";
+import { pretestTotalOf } from "../../pure/pretestRankOf.js";
 import { dayTicksOf, pointOf } from "./meetTrendPoints";
 import TrendChart from "./basic-info/TrendChart";
 import TermHintButton from "./TermHintButton";
@@ -151,25 +152,32 @@ function StSpark({ m }) {
   );
 }
 
+// 前検の順位の札。「何人中か」を比べる表の見出しと同じ母数（meetTotal）で添える。順位が母数を越えるときは順位だけ
+function pretestMeta({ t, pre, meetTotal }) {
+  const value = Number(pre.pretest_time).toFixed(2);
+  if (!pre.pretest_rank) return t("meetTab.sparkBaselinePretest", { value });
+  const total = pretestTotalOf(pre.pretest_rank, meetTotal);
+  return total === null
+    ? t("meetTab.sparkExMetaRank", { value, rank: pre.pretest_rank })
+    : t("meetTab.sparkExMetaRankOf", { value, rank: pre.pretest_rank, total });
+}
+
 function ExHead({ m }) {
   const { t, pre } = m;
   return (
     <div className="rmt-spark-head">
       <span className="rmt-spark-title">
         {t("meetTab.sparkExTitle")}
-        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く */}
-        <TermHintButton termKey="meetSparks" />
+        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く。
+            展示の側だけ、前検の「N人中」の母数の1文を足す */}
+        <TermHintButton
+          termKey="meetSparks"
+          explanation={`${t("termHints.meetSparks")}${t("meetTab.sparkPretestOfNote")}`}
+        />
       </span>
       {pre?.pretest_time !== null && pre?.pretest_time !== undefined && (
         <span className="rmt-spark-base">
-          {pre.pretest_rank
-            ? t("meetTab.sparkExMetaRank", {
-                value: Number(pre.pretest_time).toFixed(2),
-                rank: pre.pretest_rank,
-              })
-            : t("meetTab.sparkBaselinePretest", {
-                value: Number(pre.pretest_time).toFixed(2),
-              })}
+          {pretestMeta(m)}
         </span>
       )}
     </div>
