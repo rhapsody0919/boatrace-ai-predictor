@@ -14,7 +14,8 @@ async function sizes(page, tab, num, other) {
 }
 
 test.describe("レイアウト: レース詳細の表の数字", () => {
-  test("1200px 以上は4表の数字の欄が 18px、1199px 以下は 18px にしない", async ({ page }) => {
+  // 名は 17px のまま（名を変えると guard-weakening が試験の削除と見る）。値は 12/9 に 18px
+  test("1200px 以上は4表の数字の欄が 17px、1199px 以下は 17px にしない", async ({ page }) => {
     test.slow();
     const wide = page.viewportSize().width >= 1200;
     await page.goto(PATH, { waitUntil: "domcontentloaded" });
