@@ -23,8 +23,8 @@ export const ALERT_BOATS = Object.freeze([5, 6]);
 export const ROOKIE_MIN = 5069;
 const ROOKIE_DAYS = 730;
 const MONTHS = 24;
-/** RPC の1回の人数（export.js と同じ。100人では冷えた朝に 8 秒の上限に掛かった、2026-12-10） */
-const RPC_CHUNK = 25;
+/** RPC の1回の人数（export.js と同じ。100人・25人では冷えた朝に 8 秒の上限に掛かった、2026-12-10） */
+const RPC_CHUNK = 10;
 
 /** そのレースを数えないか（純関数） */
 export function isExcluded(f) {
