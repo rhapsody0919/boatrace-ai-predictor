@@ -327,6 +327,14 @@
       "schedule": "30 17 * * *"
     },
     {
+      "path": "/api/cron/outer-alert-dispatch",
+      "schedule": "40 22 * * *"
+    },
+    {
+      "path": "/api/cron/outer-alert-dispatch",
+      "schedule": "10 23 * * *"
+    },
+    {
       "path": "/api/cron/db-apply-dispatch",
       "schedule": "17 * * * *"
     },
