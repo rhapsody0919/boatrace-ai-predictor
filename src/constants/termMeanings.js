@@ -76,4 +76,15 @@ export const TERM_MEANING_OF = Object.freeze({
   meetScoreRate: "scoreRate",
   meetOnTheBubble: "onTheBubble",
   meetRounds: "meetRounds",
+  // 龍神ソナーの部品の見出しの語（オーナー承認 12/10 の型: 意味 → 集計期間 → 読み方。見本 pc-tabs/sonar-hint-type）
+  sonarWindWave: "sonarWindWave",
+  sonarSimilar: "sonarSimilar",
+  sonarOtherBoats: "sonarOtherBoats",
+  sonarLikeItems: "sonarLikeItems",
+  sonarFlow: "sonarFlow",
+  sonarTrifecta: "sonarTrifecta",
+  sonarEntry: "sonarEntry",
+  sonarSlitShape: "sonarSlitShape",
+  sonarSlitHint: "sonarSlitHint",
+  sonarAgree: "sonarAgree",
 });
