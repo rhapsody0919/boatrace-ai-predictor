@@ -12,6 +12,7 @@
 
 import { deriveRaceStContext } from "../utils/stConsideration.js";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
+import { raceStStanding } from "../pure/racerStartMetrics.js";
 
 // 公式の着欄の記号が数字でない（着順が付かない走）か。記号が無い（未取得）ときは着順に従う
 export function isUnrankedFinishMark(mark) {
@@ -114,6 +115,12 @@ export function buildRacerRaceHistoryRows({
           result[`actual_course_${entry.boat_number}`] ??
           null,
         stRank: stRankOf(entry.race_id, entry.boat_number),
+        // 「スタートの速さ」の札とSTの推移のトップSTの印の規則（F・L・欠を除き、0.00 も数える。src/pure/racerStartMetrics.js）。
+        // 上の stRank（F だけ除く、レース一覧の「(2)」）とは規則が違う
+        stStanding: raceStStanding(
+          stRowsByRace.get(entry.race_id) ?? [],
+          entry.boat_number,
+        ),
         // 公式の着欄が数字でない（F・L・欠・落・転・妨・エ・不・失・沈・＿ など）走は着順が付かない。
         // race_results の rank1〜6 には、完走が3艇未満のレースで返還艇（F等）が入っていることがある
         // （43件、BOA-576 のデータ精度検証）。着欄の記号を優先し、着順・勝率には数えない
