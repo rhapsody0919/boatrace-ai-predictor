@@ -346,6 +346,9 @@ function GeneratedDigest({ view, t }) {
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
       {isInCautionEnabled() && day && <TodayInCaution day={day} />}
 
+      {/* 途中の広告は注意度の一覧を読み終えた後、選手の節の前の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
+      <AdSlot placement="todayMid" />
+
       <NigeSection sections={sections} day={day} t={t} />
 
       <MakuriSection sections={sections} t={t} />

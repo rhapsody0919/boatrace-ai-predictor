@@ -1,15 +1,13 @@
-// 細いバナーはトップの説明の前とレース詳細の移動の節の前にだけ、幅ごとの大きさ（320×50・728×90）を先に取り、上下の押せる物から 40px 以上離して横にはみ出さない
-// （オーナー 2026-12-07「T2 と R2」。src/components/AdSlot.jsx の homeMid・raceMid）
+// 細いバナーはレース詳細（結果の出たレース）の移動の節の前にだけ、幅ごとの大きさ（320×50・728×90）を先に取り、上下の押せる物から 40px 以上離して横にはみ出さない
+// （オーナー 2026-12-07「T2 と R2」。src/components/AdSlot.jsx の raceMid。トップの homeMid は 2026-12-09 に 300×250 へ替えた＝ad-mid-rect-pages-layout.spec.js）
 import { test, expect } from "../fixtures.js";
 
 // AdSlot.jsx の番号と同じ値（オーナーが 12/8 に作成）
-const HOME_MID = "5356317079";
 const RACE_MID = "4454298940";
 const RACE = "/race/2026-09-29-16-12";
 
 // [ページ, 番号, 枠の上にあるべき物, 枠の下にあるべき物]
 const PLACES = [
-  ["/", HOME_MID, "#today-venues", ".home-ai-intro"],
   [RACE, RACE_MID, ".prediction-section", ".race-nav-card"],
 ];
 
