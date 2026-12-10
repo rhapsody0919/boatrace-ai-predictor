@@ -1190,6 +1190,12 @@
   font-weight: normal;
 }
 
+/* 今日の帯は金を混ぜた地で、--text-muted はライトで地に 4.2:1 しかない。この行だけ1段濃くし 4.5:1 を保つ
+   （少ないことは太字を外した字と「N件だけ」の文で伝わる。窓口 2026-12-10） */
+.ta-band-today .ta-band-few {
+  color: var(--text-secondary);
+}
+
 .ta-band-nat {
   padding-top: var(--spacing-1);
   border-top: 1px dashed var(--border-hairline);
