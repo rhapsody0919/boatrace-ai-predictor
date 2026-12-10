@@ -377,8 +377,10 @@ export function RaceDetailView({
         <Breadcrumb items={breadcrumbItems} />
 
         <div className="race-detail-page-v2__container">
-          <RaceKicker gradeConfig={gradeConfig} seriesTitle={seriesTitle} />
-          <RaceDetailHeader
+          {/* 節の名の行と見出しは、読み込みの後に中身と一緒に出す。先に出すと、着いた後に節の名の行（約22px）が見出しの上に入り、
+              見出しと下がずれた（GSC のモバイルの CLS 不良、手元の試験で 0.042）。LCP の要素は中身の h2 なので遅れない */}
+          {!loading && <RaceKicker gradeConfig={gradeConfig} seriesTitle={seriesTitle} />}
+          {!loading && <RaceDetailHeader
             t={t}
             i18n={i18n}
             venueName={venueName}
@@ -390,7 +392,7 @@ export function RaceDetailView({
             racePrediction={racePrediction}
             date={date}
             raceListLink={raceListLink}
-          />
+          />}
 
           <RaceDetailBody
             loading={loading}

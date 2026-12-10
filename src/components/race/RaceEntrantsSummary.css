@@ -1,4 +1,4 @@
-/* レース詳細のタブの上の出走6艇（BOA-1189 GS01-c、2026-11-01 A案）。375px で2行（3艇ずつ）、広い幅で1行。
+/* レース詳細のタブの上の出走6艇（BOA-1189 GS01-c、2026-11-01 A案）。375px は1艇1行（下の media）、広い幅で1行。
    件数がデータで変わるので固定列数にせず、折り返しの flex にする（component-reuse.md） */
 .race-entrants {
   display: flex;
@@ -79,4 +79,31 @@
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
   white-space: nowrap;
+}
+
+/* スマホ（767px 以下）は、札の有無にかかわらず常に1艇1行（44px×6＝264px）で高さを固定する（案(c)、オーナー 2026-12-10）。
+   札（イン屋）は別の取得で後から届く。3艇ずつの2行（88px）で先に描くと、札が付いて最大 264px に伸び、下のタブと中身が
+   押し下げられた（GSC のモバイルの CLS 不良、本番 375px で 0.06〜0.16）。札が届いても行は増えず、事実が長ければ末尾を省く */
+@media (max-width: 767px) {
+  .race-entrants {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .race-entrants__item {
+    flex-wrap: nowrap;
+    height: 44px;
+    overflow: hidden;
+  }
+
+  .race-entrants__inya-facts {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 見出しの右の「?」（16px）は札が付いたときだけ出るので、見出しの高さを先に取る */
+  .race-entrants__head {
+    min-height: 20px;
+  }
 }
