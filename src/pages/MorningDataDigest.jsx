@@ -51,7 +51,8 @@ import {
 } from "../data/morningDigestCopy";
 import TodayInCaution from "../components/digest/InCautionDigestSections";
 import DailyShortcuts from "../components/digest/DailyShortcuts";
-import { isInCautionEnabled } from "../config/featureFlags";
+import { isInCautionEnabled, isOuterAlertEnabled } from "../config/featureFlags";
+import OuterAlertSection from "../components/digest/OuterAlertSection";
 import "./MorningDataDigest.css";
 import AdSlot from "../components/AdSlot";
 
@@ -369,7 +370,7 @@ function GeneratedDigest({ view, t }) {
 }
 
 function MorningDataDigest() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const dateParam = searchParams.get("date");
   const date = isValidDate(dateParam) ? dateParam : getTodayJST();
@@ -434,6 +435,8 @@ function MorningDataDigest() {
         <DigestHeader date={date} day={day} isToday={isToday} />
         {/* 近道は今日の物（今日の結果・本日の分析）なので、過去日には出さない（ファン評価2周目） */}
         {isToday && <DailyShortcuts />}
+        {/* 外枠が絡みやすいレース（outer-boats-alert FR-1）。今日だけ、新しい節は ja だけ */}
+        {isToday && isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" && <OuterAlertSection />}
 
         <DigestStateNotice
           loading={loading}
