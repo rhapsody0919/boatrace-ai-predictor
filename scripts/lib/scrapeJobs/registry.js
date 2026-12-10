@@ -517,13 +517,7 @@ export const SCRAPE_JOBS = Object.freeze({
   // BOA-822 イン崩れ注意度の夜の表の起動（in-caution-nightly.yml。scripts/lib/analogyDispatch.js）。1日1回（JST 2:30）なので
   // 学習の起動と同じく monitor でモードのゲートを api/cron 側で掛ける。dispatch の失敗は1回目から通知する。
   // Actions が動かなかった日は、表の鮮度の監視（api/cron/in-caution-health.js、tasks 12）が Slack に出す
-  in_caution_dispatch: {
-    kind: "monitor",
-    leaseSec: 60,
-    maxDurationSec: 60,
-    hosts: [],
-    failureAlertAfter: 1,
-  },
+  in_caution_dispatch: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1 },
   // 5号艇・6号艇アラートの朝のジョブの起動（outer-alert-morning.yml。scripts/lib/analogyDispatch.js）。JST 07:40・08:10 の2回。
   // monitor でモードのゲートを api/cron 側で掛ける。dispatch の失敗は1回目から通知する（2回目の 08:10 の前に気づく）。
   // ジョブの中の失敗は workflow の Slack と job-watch が出す（ops-draft §1・§2）
