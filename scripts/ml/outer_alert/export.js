@@ -7,7 +7,7 @@
  * - 日目が無いレースは deriveSeriesDay（loadSeriesDayByVenue）で補う。それでも無ければ null（predict.py が NaN）
  * - 艇の値は変換しない（級の数・0 の扱いは predict.py が研究の features.py と同じ関数で行う）
  * - RPC は選手25人ずつ（service_role も PostgREST では8秒で切られる。db-draft の RPC の注）。100人ずつでは本番の 2026-12-10 の初回で
- *   8,201 ms かかり statement timeout で落ちたので減らした。回ごとの ms をログに出す。失敗は throw し、08:10 の回で取り直す
+ *   8,201 ms かかり statement timeout で落ちたので減らした。回ごとの ms をログに出す。時間切れは同じ組で1回呼び直し、なお切れたら割る（callInChunks）。ほかの失敗は throw し、08:10 の回で取り直す
  * - RPC の monthly には今日の月（途中の月）も入る。窓は前月末までなので predict.py が使わない
  *   node scripts/ml/outer_alert/export.js [--date=YYYY-MM-DD] [--dir=<出力の置き場>]
  */
@@ -70,17 +70,45 @@ export function mergeHistory(parts) {
   return out;
 }
 
-async function rpcHistory(client, racerIds, date) {
+const isTimeout = (error) => /statement timeout|canceling statement/i.test(error?.message ?? "");
+
+/**
+ * 組（ids）ごとに call を呼ぶ。時間切れ（statement_timeout）なら同じ組で1回呼び直し（冷えたページは打ち切られても共有の buffer に
+ * 残るので、2回目は速い。claude_ro の実行計画で st_all が冷え 5,369 ms・温まり 237 ms、2026-12-10）、それでも切れたら半分に割って
+ * 呼ぶ。1人で2回切れたら throw（朝のジョブを赤にして 08:10 の回で取り直す、plan §1）。時間切れ以外の失敗はそのまま throw
+ */
+export async function callInChunks(groups, call) {
   const parts = [];
-  const ms = [];
-  for (const ids of chunksOf(racerIds, RPC_CHUNK)) {
+  const log = [];
+  const queue = groups.map((ids) => ({ ids, retried: false }));
+  while (queue.length > 0) {
+    const { ids, retried } = queue.shift();
     const t0 = Date.now();
-    const { data, error } = await client.rpc("outer_alert_racer_history", { p_racer_ids: ids, p_before: date, p_rookie_min: ROOKIE_MIN });
-    if (error) throw new Error(`outer_alert_racer_history（${ids.length}人、${Date.now() - t0} ms）: ${error.message}`);
-    ms.push(Date.now() - t0);
+    const { data, error } = await call(ids);
+    const took = Date.now() - t0;
+    if (error && isTimeout(error) && !retried) {
+      queue.unshift({ ids, retried: true });
+      log.push(`${ids.length}人 ${took}（時間切れ、呼び直す）`);
+      continue;
+    }
+    if (error && isTimeout(error) && ids.length > 1) {
+      const half = Math.ceil(ids.length / 2);
+      queue.unshift({ ids: ids.slice(0, half), retried: false }, { ids: ids.slice(half), retried: false });
+      log.push(`${ids.length}人 ${took}（2回目も時間切れ、割る）`);
+      continue;
+    }
+    if (error) throw new Error(`outer_alert_racer_history（${ids.length}人、${took} ms）: ${error.message}`);
+    log.push(`${ids.length}人 ${took}`);
     parts.push(data);
   }
-  console.log(`RPC ${ms.length}回の ms: ${ms.join("・")}（8秒の上限の見張り、db-draft）`);
+  return { parts, log };
+}
+
+async function rpcHistory(client, racerIds, date) {
+  const { parts, log } = await callInChunks(chunksOf(racerIds, RPC_CHUNK), (ids) =>
+    client.rpc("outer_alert_racer_history", { p_racer_ids: ids, p_before: date, p_rookie_min: ROOKIE_MIN }),
+  );
+  console.log(`RPC ${log.length}回の ms: ${log.join("・")}（8秒の上限の見張り、db-draft）`);
   return mergeHistory(parts);
 }
 
