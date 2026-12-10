@@ -255,13 +255,13 @@ check(
   ),
 );
 check(
-  "走数の少ない値は灰＋太字にしない（ダークで灰と白の差が小さい）",
+  "走数の少ない値は薄い字（--text-muted）＋太字にしない（ダークで本文との差が小さい）",
   /\.rsc-value\.is-small-sample \{[^}]*font-weight: var\(--font-weight-normal\)/.test(
     stCss,
   ) &&
     (
       read("src/components/race/RaceWakuInfoTab.css").match(
-        /is-small-sample \{[^}]*--text-secondary\);[^}]*font-weight: var\(--font-weight-normal\)/g,
+        /is-small-sample \{[^}]*--text-muted\);[^}]*font-weight: var\(--font-weight-normal\)/g,
       ) ?? []
     ).length === 2,
 );
