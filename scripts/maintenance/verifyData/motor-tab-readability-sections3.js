@@ -86,7 +86,10 @@ async function section4_3(ctx) {
       formatPowerIndex(-4.1) === "-4.1" &&
       formatPowerIndex(0) === "0.0" &&
       // 画面（一覧・ドリルダウン・選手ページ）の -0.04 も 0.0（"-0.0"・"+0.0" にしない）
-      list.power[2].text === "0.0" &&
+      // 値の span は "0.0"、その下の走数の span は「13走中」（M2、オーナー承認 2026-12-11。旧はセル全体が "0.0"）
+      list.power[2].value === "0.0" &&
+      list.power[2].n === "13走中" &&
+      list.power[2].text === "0.013走中" &&
       drill.summary.includes(
         tJa("analysis.motor.powerIndexSummary", {
           index: "0.0",

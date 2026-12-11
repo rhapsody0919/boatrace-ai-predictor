@@ -348,6 +348,21 @@ function VenueCountCell({ row, value, dashed, rankClass, view }) {
   return <td className={`rate ${dashed ? "" : rankClass}`}>{text}</td>;
 }
 
+// 機力指数の値と、その下の走数（母数、M2）。値と走数は別の span（読み上げ・写しにも乗る文字）。
+// 走数は1着率と同じ「N走中」（number-wording.md、オーナー承認 2026-12-11）
+function PowerIndexValue({ power }) {
+  const { t } = useTranslation();
+  if (power.value === null) return <span className="motor-power-value">-</span>;
+  return (
+    <>
+      <span className="motor-power-value">{formatPowerIndex(power.value)}</span>
+      {power.n > 0 && (
+        <span className="motor-waku-n motor-power-n">{t("analysis.motor.firstPlaceRunsOf", { n: power.n })}</span>
+      )}
+    </>
+  );
+}
+
 export function MotorVenueStatCells({ row, i, view, generationStart = null, raceDate = null }) {
   const dashed = isPreReplacement(row, generationStart, raceDate);
   const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex } = view;
@@ -372,9 +387,7 @@ export function MotorVenueStatCells({ row, i, view, generationStart = null, race
           ] ?? ""
         }`}
       >
-        {listPowerIndex(row).value !== null
-          ? formatPowerIndex(listPowerIndex(row).value)
-          : "-"}
+        <PowerIndexValue power={listPowerIndex(row)} />
       </td>
       {showFinalCount && (
         <VenueCountCell row={row} value={row.final_count} dashed={dashed} rankClass={finalCountRankClass(i)} view={view} />
