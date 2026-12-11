@@ -5,7 +5,7 @@ import { test, expect } from "../fixtures.js";
 
 const PATH = "/races/2026-09-24"; // 一覧の右端の字が画面の右 16px まで届く全幅のページ
 
-// 見えているボタンと重なる本文の字の要素（ボタンの中・ヘッダー・広告は除く）
+// 見えているボタンと重なる本文の字の要素（ボタンの中・ヘッダー・広告・フッターは除く）
 function overlappedText(page) {
   return page.evaluate(() => {
     const b = document.querySelector(".site-fb-btn");
@@ -13,8 +13,9 @@ function overlappedText(page) {
     if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return [];
     const r = b.getBoundingClientRect();
     const hits = [];
-    for (const e of document.querySelectorAll("main p, main td, main th, main li, main span, main a, main h2, main h3")) {
-      if (e.closest(".site-fb, header, ins") || !e.textContent.trim()) continue;
+    // 過去の日の一覧（PastVenueGridPage）には <main> が無いので、ページ全体から探す
+    for (const e of document.querySelectorAll("p, td, th, li, span, a, h2, h3")) {
+      if (e.closest(".site-fb, header, ins, footer") || !e.textContent.trim()) continue;
       const x = e.getBoundingClientRect();
       if (x.width === 0 || x.height === 0) continue;
       if (x.left < r.right && r.left < x.right && x.top < r.bottom && r.top < x.bottom) {
