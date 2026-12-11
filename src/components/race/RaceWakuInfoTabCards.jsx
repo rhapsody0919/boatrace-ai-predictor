@@ -1,4 +1,8 @@
+import { useEffect, useState } from "react";
 import TermHintButton from "./TermHintButton.jsx";
+import InlineFetchError from "../InlineFetchError";
+import { getAllVenuesTechniqueBoard } from "../../services/venueQueries3.js";
+import { OFFICIAL_TECHNIQUE_ORDER } from "../../utils/techniqueColors";
 import BoatBadge from "./BoatBadge";
 import { isRaceBeforeTodayJST } from "../../utils/dateUtils";
 import { translateTechnique } from "./raceIndicators";
@@ -48,33 +52,103 @@ export function BoatChipRow({ t, players, selectedNumber, onFocusBoat }) {
   );
 }
 
-function TechniqueBars({ t, distribution }) {
+// 比べる相手: 全国24会場の同じ直近90日の1着の決まり手の割合（venue_technique_period_stats の90日、母数は1着の数で会場の棒と同じ単位。
+// verify-waku-technique-national.js）。undefined＝取得中、null＝取得の失敗、値＝全国の表（M2、オーナー承認 2026-12-11）
+function useNationalTechnique90() {
+  const [board, setBoard] = useState(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    getAllVenuesTechniqueBoard(OFFICIAL_TECHNIQUE_ORDER, 90)
+      .then((data) => {
+        if (!cancelled) setBoard(data);
+      })
+      .catch((err) => {
+        console.error("決まり手傾向の全国の取得に失敗:", err?.message ?? String(err));
+        if (!cancelled) setBoard(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return board;
+}
+
+// 全国の集計の期間（最後の日から遡って90日、両端を含む）。会場の行の最後の日のうち最も新しい日を使う
+function nationalPeriod(board) {
+  const to = board?.venues
+    .map((v) => v.periodTo)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  if (!to) return null;
+  const from = new Date(`${to}T00:00:00Z`);
+  from.setUTCDate(from.getUTCDate() - 89);
+  const slash = (d) => d.replaceAll("-", "/");
+  return {
+    start: slash(from.toISOString().slice(0, 10)),
+    end: slash(to),
+    n: board.national.n.toLocaleString("ja-JP"),
+  };
+}
+
+function TechniqueBars({ t, distribution, nationalRates }) {
   return (
     <div className="rwit-bars">
-      {distribution.map(({ technique, percentage }) => (
-        <div key={technique} className="rwit-tech-row">
-          <span className="rwit-tech-label">
-            {translateTechnique(t, technique)}
-          </span>
-          <span className="rwit-bar-track">
-            <span
-              className="rwit-bar-fill rwit-bar-fill-neutral"
-              style={{
-                width: `${Math.max(2, Math.min(100, percentage))}%`,
-              }}
-            />
-          </span>
-          <span className="rwit-value">{percentage.toFixed(1)}%</span>
-        </div>
-      ))}
+      {distribution.map(({ technique, percentage }) => {
+        const national = nationalRates?.[technique];
+        return (
+          <div key={technique} className="rwit-tech-row">
+            <span className="rwit-tech-label">
+              {translateTechnique(t, technique)}
+            </span>
+            <span className="rwit-bar-track rwit-bar-track--marked">
+              {/* 最小の幅は px（%で下限を付けると、小さい値で全国の線を覆い上下が逆に見える） */}
+              <span
+                className="rwit-bar-fill rwit-bar-fill-neutral rwit-bar-fill--min-px"
+                style={{ width: `${Math.min(100, percentage)}%` }}
+              />
+              {/* 全国の割合の目印（行は増やさない）。位置にも塗りと同じ px の下限 */}
+              {national != null && (
+                <span
+                  className="rwit-bar-national"
+                  data-testid="kimarite-national-line"
+                  style={{ left: `max(3px, ${Math.min(100, national)}%)` }}
+                />
+              )}
+            </span>
+            <span className="rwit-value">
+              {percentage.toFixed(1)}%
+              {national != null && (
+                <small className="rwit-national-value">
+                  {t("wakuInfo.kimariteNational", { pct: national.toFixed(1) })}
+                </small>
+              )}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 export function TechniqueCard({ t, techniqueStats, distribution, asOf }) {
+  const national = useNationalTechnique90();
+  const period = nationalPeriod(national);
   return (
     <div className="rwit-card">
-      <h3 className="rwit-card-title">{t("wakuInfo.kimariteTitle")}</h3>
+      <h3 className="rwit-card-title">
+        {t("wakuInfo.kimariteTitle")}
+        {period && (
+          <TermHintButton
+            termKey="kimariteNational"
+            period={t("wakuInfo.kimariteNationalPeriod", period)}
+          />
+        )}
+      </h3>
+      {/* 全国の線が取れないときは、線だけ黙って消さずに失敗を出す */}
+      {national === null && (
+        <InlineFetchError message={t("wakuInfo.kimariteNationalError")} />
+      )}
       {asOf && (
         <p className="rwit-as-of">
           {t("wakuInfo.venueStatsLatestNote")}
@@ -92,6 +166,12 @@ export function TechniqueCard({ t, techniqueStats, distribution, asOf }) {
               .reduce((sum, d) => sum + d.count, 0)
               .toLocaleString("ja-JP"),
           })}
+          {national?.national && (
+            <span className="rwit-national-legend">
+              <span className="rwit-national-legend-mark" aria-hidden="true" />
+              {t("wakuInfo.kimariteNationalLegend")}
+            </span>
+          )}
         </p>
       )}
       {distribution.length === 0 ? (
@@ -101,7 +181,11 @@ export function TechniqueCard({ t, techniqueStats, distribution, asOf }) {
             : t("wakuInfo.noData")}
         </p>
       ) : (
-        <TechniqueBars t={t} distribution={distribution} />
+        <TechniqueBars
+          t={t}
+          distribution={distribution}
+          nationalRates={national?.national.rates}
+        />
       )}
       <p className="rwit-caveat">{t("wakuInfo.kimariteCaveat")}</p>
     </div>
