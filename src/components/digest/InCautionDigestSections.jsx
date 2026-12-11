@@ -200,7 +200,7 @@ export default function TodayInCaution({ day }) {
       <div className="today-caution-split__venues">
         <VenueCounts venues={venues} ic={ic} hint={hint} />
       </div>
-      {/* 1280px 以上の3列では、両方の一覧に掛かる断りを3列の下に全幅で出す（一覧の中の物は CSS で隠す） */}
+      {/* 1280px 以上の3列では、両方の一覧に掛かる断りを左の2列の下に1つ出す（一覧の中の物は CSS で隠す） */}
       <p className="today-caution-races__disclaimer today-caution-split__disclaimer-wide">{DISCLAIMER}</p>
     </div>
   );
