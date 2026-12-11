@@ -107,27 +107,29 @@ function FirstSecond({ p }) {
     <section className="oapc-card" data-testid="oapc-first-second">
       <h3>1着・2着の見込み</h3>
       <p className="oapc-lead">
-        縦が1着、横が2着。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
+        横が1着、縦が2着（2連単の表と同じ向き）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
       </p>
       <div className="oapc-grid">
+        {/* 軸の名前は艇番の丸の上の1行に分ける（隅の札は丸と同じ行だと「2着 ①②…」と横に読める、ファン評価 12/11。矢印は順序の記号なので付けない、wording-editor） */}
+        <div className="oapc-r oapc-axes">
+          <span>2着</span>
+          <span>1着</span>
+        </div>
         <div className="oapc-r">
-          <span className="oapc-h oapc-corner">
-            1着＼
-            <br />
-            2着
-          </span>
-          {BOATS.map((j) => (
-            <span key={`h${j}`} className="oapc-h">
-              <BoatBadge n={j} size="sm" />
+          <span className="oapc-h" />
+          {BOATS.map((i) => (
+            <span key={`h${i}`} className="oapc-h">
+              <BoatBadge n={i} size="sm" />
             </span>
           ))}
         </div>
-        {BOATS.map((i) => (
-          <div key={`r${i}`} className="oapc-r">
+        {/* 公式の2連単のオッズの表と同じく、列（横）が1着・行（縦）が2着（オーナー 2026-12-11「公式に合わせた方が良い」） */}
+        {BOATS.map((j) => (
+          <div key={`r${j}`} className="oapc-r">
             <span className="oapc-h">
-              <BoatBadge n={i} size="sm" />
+              <BoatBadge n={j} size="sm" />
             </span>
-            {BOATS.map((j) =>
+            {BOATS.map((i) =>
               i === j ? (
                 <span key={`${i}-${j}`} className="oapc-x" />
               ) : (
