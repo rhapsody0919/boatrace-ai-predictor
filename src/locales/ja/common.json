@@ -2132,6 +2132,8 @@
     "sparkStMeta": "平均 {{avg}}（{{n}}走）／通常 {{base}}",
     "sparkStDiff": "差 {{diff}}",
     "sparkExMetaRank": "前検 {{value}}（{{rank}}位）",
+    "sparkExMetaRankOf": "前検 {{value}}（{{total}}人中{{rank}}位）",
+    "sparkPretestOfNote": "。前検の「N人中」は、その日の公式の前検の表で、タイムがある選手の数です（欠場などでタイムが無い人は入りません）。SGとG2を同時に開く節は、公式の表が2つに分かれて順位が付くため、順位だけを出します",
     "compareTrendTitle": "6艇の今節の推移",
     "trendChartRange": "横軸は日付（{{from}}〜{{to}}）。1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。右端の札の数字は各艇の前走の値です。",
     "trendChartRangeOneDay": "横軸は日付（{{day}}）。1日に2走した選手は左右にずらしています。右端の札の数字は各艇の前走の値です。",

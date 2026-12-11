@@ -1,9 +1,15 @@
 import { useTranslation } from "react-i18next";
 import NoteList from "./NoteList";
+import TermHintButton from "../TermHintButton";
 import BoatBadge from "../BoatBadge";
 import RateBar from "./RateBar";
 import { SCOPE_LINE } from "./analogyColors";
-import { fmtCount, fmtPct, venueLabel } from "../../../utils/analogyFormat";
+import {
+  fmtCount,
+  fmtDate,
+  fmtPct,
+  venueLabel,
+} from "../../../utils/analogyFormat";
 import { TARGET_KEY, rateOf, windWaveView } from "../../../utils/analogyFacts";
 
 const k = "aiPredictionTab.analogy.facts.wind";
@@ -29,6 +35,15 @@ export default function WindWaveFacts({
   const wind = exhibition.wind_speed ?? "—";
   const wave = exhibition.wave_height ?? "—";
   const isWave = view.mode === "wave";
+  // 「?」の集計期間は会場の全レース（VA）の facts の期間。無ければ行を出さない
+  const p = vaFacts?.period;
+  const period =
+    p?.[0] && p?.[1]
+      ? t("aiPredictionTab.analogy.period", {
+          from: fmtDate(p[0]),
+          to: fmtDate(p[1]),
+        })
+      : undefined;
   const band = isWave
     ? t(`${k}.bandsWave`, {
         wind: t(`${k}.bands.${view.wind}`),
@@ -40,7 +55,8 @@ export default function WindWaveFacts({
       <h3 className="af-h3">
         {isWave
           ? t(`${k}.heading`, { wind, wave })
-          : t(`${k}.headingWind`, { wind, wave })}
+          : t(`${k}.headingWind`, { wind, wave })}{" "}
+        <TermHintButton termKey="sonarWindWave" period={period} />
       </h3>
       <p className="af-sub">{t(`${k}.sub`, { venue: venueName })}</p>
       {view.sameAsWind && <p className="af-sub">{t(`${k}.windOnly`)}</p>}

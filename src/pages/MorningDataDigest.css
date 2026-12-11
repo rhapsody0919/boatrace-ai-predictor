@@ -123,3 +123,9 @@
     margin: 0.5rem 0 0.75rem;
   }
 }
+/* 1280px 以上はイン崩れ注意度を3列にするため、ほかの PC の本文と同じ 1200px まで広げる */
+@media (min-width: 1280px) {
+  .morning-digest {
+    max-width: 1200px;
+  }
+}
