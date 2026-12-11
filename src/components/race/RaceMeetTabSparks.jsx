@@ -152,7 +152,7 @@ function StSpark({ m }) {
   );
 }
 
-// 前検の順位の札。「何人中か」を比べる表の見出しと同じ母数（meetTotal）で添える。順位が母数を越えるときは順位だけ
+// 前検の順位の札。「何人中か」を比べる表の見出しと同じ母数（meetTotal）で添える。順位が母数を超えるときは順位だけ
 function pretestMeta({ t, pre, meetTotal }) {
   const value = Number(pre.pretest_time).toFixed(2);
   if (!pre.pretest_rank) return t("meetTab.sparkBaselinePretest", { value });

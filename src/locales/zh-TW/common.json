@@ -2736,7 +2736,7 @@
     "sparkStDiff": "差 {{diff}}",
     "sparkExMetaRank": "前檢 {{value}}（第{{rank}}名）",
     "sparkExMetaRankOf": "前檢 {{value}}（共{{total}}人中第{{rank}}名）",
-    "sparkPretestOfNote": "前檢的「共N人」是到顯示日為止列入出走表的本節選手人數（與W優勝戰節次比較表標題中的「前檢（共N人）」相同）。前檢名次超過該人數時（如節首日早上），只顯示名次。",
+    "sparkPretestOfNote": "前檢的「共N人」是出賽表上已列名的本梯次選手人數。名次超過該人數時（首日早上等），只顯示名次。",
     "compareTrendTitle": "6艇的本梯次走勢",
     "trendChartRange": "橫軸為日期（{{from}}〜{{to}}）。同一天出賽2場時左右錯開，該選手未出賽的日子線會中斷。圖右端的數字為各艇上一場的數值。",
     "trendChartRangeOneDay": "橫軸為日期（{{day}}）。當天出賽2場的選手左右錯開。圖右端的數字為各艇上一場的數值。",
