@@ -130,7 +130,10 @@ expectEq("ST のズレは走数0の艇を比べない", sorted(bestOfIndicator(g
 
 const exSt = getIndicator("boat.exhibitionSt.today");
 const exStRows = [[1, 0.01, true], [2, 0.08, false], [3, 0.12, false]].map(([b, st, f]) => ({ boat_number: b, exhibition_st: st, exhibition_start_flag: f }));
-expectEq("展示ST のフライングの艇は外し、次に早い艇が最良", sorted(bestOfIndicator(exSt, exSt.select({ analysis: { stPredictability: exStRows } }))), [2]);
+// 展示ST は金を外した（gold: rejected、in-db-result.md）ので最良は空。F の艇を外す select の守り（BOA-759）は、金を付ける定義に置き換えて見る
+const exStValues = exSt.select({ analysis: { stPredictability: exStRows } });
+expectEq("展示ST は金を付けない（測って外した）", sorted(bestOfIndicator(exSt, exStValues)), []);
+expectEq("展示ST のフライングの艇は外し、次に早い艇が最良", sorted(bestOfIndicator({ ...exSt, compare: { ...exSt.compare, gold: "verified" } }, exStValues)), [2]);
 const exTime = getIndicator("boat.exhibitionTime.today");
 const exRows = [[1, 6.71], [2, 6.69], [3, null]].map(([b, v]) => ({ boat_number: b, exhibition_time: v }));
 expectEq("展示タイムは小さいほど良い（値の無い艇は比べない）", sorted(bestOfIndicator(exTime, exTime.select({ analysis: { exhibitionTime: exRows } }))), [2]);

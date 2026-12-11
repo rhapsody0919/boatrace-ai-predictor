@@ -2,7 +2,7 @@
 /**
  * 金の枠（6艇の最良）は、効き目を確かめた指標と、まだ測れていない指標にだけ付け、確かめて退けた指標には付けない（M 規則2、オーナー 2026-12-07）。
  * 比べる指標の定義の compare.gold（verified・rejected・unmeasured）を、bestOfIndicator が見て rejected の指標に最良を返さない。
- * 根拠は docs/design/gold-best-of-six/result.md（K・B ファイルの19指標の検証）。DB・ネット不要
+ * 根拠は docs/design/gold-best-of-six/result.md（K・B ファイルの19指標の検証）と in-db-result.md（本番で測った16指標）。DB・ネット不要
  */
 import { INDICATORS, bestOfIndicator, getIndicator } from "../../src/pure/indicatorRegistry.js";
 
@@ -17,7 +17,7 @@ for (const def of INDICATORS) {
   }
 }
 
-// 2. 検証で付ける・測っていないと決めた指標（result.md）
+// 2. 検証で付ける・外すと決めた指標（result.md・in-db-result.md）
 const EXPECTED = {
   "racer.winRate.official": "verified",
   "racer.localWinRate.official": "verified",
@@ -25,9 +25,9 @@ const EXPECTED = {
   "motor.twoRate.last90d": "verified",
   "racer.avgSt.last30": "verified",
   "boat.exhibitionTime.today": "verified",
-  "racer.avgSt.official": "unmeasured",
-  "racer.exStGap.past": "unmeasured",
-  "boat.exhibitionSt.today": "unmeasured",
+  "racer.avgSt.official": "verified",
+  "racer.exStGap.past": "verified",
+  "boat.exhibitionSt.today": "rejected",
 };
 for (const [id, status] of Object.entries(EXPECTED)) {
   const def = getIndicator(id);

@@ -49,7 +49,8 @@ export const BEFORE_RACE_INDICATORS = [
     sources: ["race.stPredictability"],
     window: "このレースの展示",
     format: "fixed",
-    compare: { direction: "min", digits: 2, minN: null, gold: "unmeasured" },
+    // 金: 本番で測って「外す」（下端 2pt 未満。in-db-result.md、2026-12-09）。データ出走表の行は元から金なし
+    compare: { direction: "min", digits: 2, minN: null, gold: "rejected" },
     // 展示でフライング・出遅れした艇（F.01 等）は値を持たせない。印を外した正の数のままだと、
     // F の艇が一番早く見えて金枠が付いた（BOA-759）。次に早い艇が最良になる（今までどおり）
     select: ({ analysis }) =>
