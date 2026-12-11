@@ -1186,7 +1186,7 @@
 
 .ta-band-few {
   grid-column: 3 / 5;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: normal;
 }
 
@@ -2103,7 +2103,7 @@
 /* 1着以外を選んだときの「人気（1着）」。着順の違う数字を取り違えないよう主従を分ける（デザイナー役 P2-5） */
 .ta-num-muted,
 .ta-num-muted b {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: var(--font-weight-normal);
 }
 
