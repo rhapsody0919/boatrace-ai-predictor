@@ -54,7 +54,7 @@ const check = async (page) => {
 };
 
 test.describe("レイアウト: 思考アシストの PC の上の段の詰め（案A）", () => {
-  test("1200px 以上は棒が横に並び、見出し・レンズの問いが1行。1199px 以下は今のまま", async ({ page }) => {
+  test("1200px 以上は棒が横に並び、見出し（右の面がある 1440〜1599px を除く）・レンズの問いが1行。1199px 以下は今のまま", async ({ page }) => {
     await check(page);
   });
 

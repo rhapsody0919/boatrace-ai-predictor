@@ -78,8 +78,9 @@ test.describe("レイアウト: 思考アシストの PC 表示（BOA-880）", (
     const headerPad = m.rough.left - m.header.left;
     near(m.rough.right, m.header.right - headerPad, "堅い？荒れる？の枠の右端");
     // 図と右の列は 1:1、2つで列の幅を埋める（1440〜1599px は本文 1016px なので図は 528px を下回らない）
-    if (m.fig.width > 529) near(m.fig.width, m.side.width, "図と右の列の幅");
-    else expect(m.fig.width).toBeGreaterThanOrEqual(527);
+    const w = page.viewportSize().width;
+    if (w >= 1440 && w < 1600) expect(m.fig.width).toBeGreaterThanOrEqual(527);
+    else near(m.fig.width, m.side.width, "図と右の列の幅");
     near(m.fig.left, col.left, "図の左端");
     near(m.side.right, col.right, "右の列の右端");
     // 枠の右の段（級の並び・件数）は右の列と同じ位置から始まる。
