@@ -4606,7 +4606,7 @@
       "reading": "Shares are within the selected entry. One race can match two or more shapes, or none, so the 7 shares do not add up to 100%."
     },
     "sonarSlitHint": {
-      "reading": "The share is how often the slit took that shape in past races entered in lane order. Even when it matches, it can miss (a clue, not a decider)."
+      "reading": "The share and the period are for past lane-order races in which the slit took that shape (the average ST in the chart is each racer's last 30 races). Even when it matches, it can miss (a clue, not a decider)."
     },
     "sonarAgree": {
       "reading": "A share across national past races, not a value for this venue alone. Today's race may not match its exhibition."
@@ -4823,7 +4823,7 @@
     },
     "sonarSlitHint": {
       "title": "What are clues to today's start?",
-      "text": "Slit shapes seen in past lane-order races under conditions matching today's average-ST line-up"
+      "text": "In past lane-order races with the same conditions as today's average-ST line-up, which slit shape came out"
     },
     "sonarAgree": {
       "title": "What is exhibition-to-race agreement?",
