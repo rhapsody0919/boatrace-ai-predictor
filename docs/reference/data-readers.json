@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3526,
+    "sourceFiles": 3527,
     "filesWithAccess": 359,
     "tableReaders": 1062,
     "tableWriters": 219,
@@ -6705,7 +6705,7 @@
           ]
         },
         {
-          "ref": "src/services/venueQueries3.js:332",
+          "ref": "src/services/venueQueries3.js:334",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -17868,7 +17868,7 @@
           ]
         },
         {
-          "ref": "src/services/venueQueries3.js:327",
+          "ref": "src/services/venueQueries3.js:329",
           "op": "select",
           "via": "client",
           "columns": [
@@ -18172,7 +18172,7 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
-            "src/services/venueQueries3.js:327",
+            "src/services/venueQueries3.js:329",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18273,7 +18273,7 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
-            "src/services/venueQueries3.js:327",
+            "src/services/venueQueries3.js:329",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18354,7 +18354,7 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
-            "src/services/venueQueries3.js:327",
+            "src/services/venueQueries3.js:329",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -27107,7 +27107,7 @@
           ]
         },
         {
-          "ref": "src/services/venueQueries3.js:263",
+          "ref": "src/services/venueQueries3.js:265",
           "op": "select",
           "via": "client",
           "columns": [
@@ -27146,7 +27146,7 @@
           "readers": [
             "scripts/daily/update-winning-technique-stats.js:183",
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:263"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -27154,7 +27154,7 @@
         "period_days": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:263"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -27162,7 +27162,7 @@
         "winning_technique": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:263"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -27170,7 +27170,7 @@
         "race_count": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:263"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -27178,7 +27178,7 @@
         "total_races": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:263"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -27193,7 +27193,7 @@
         "period_to": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:263"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -31377,7 +31377,7 @@
       "kind": "rpc",
       "name": "get_slit_course_board",
       "refs": [
-        "src/services/venueQueries3.js:304"
+        "src/services/venueQueries3.js:306"
       ]
     },
     {
@@ -31580,7 +31580,7 @@
       "kind": "table",
       "name": "tide_station_daily",
       "refs": [
-        "src/services/venueQueries3.js:285"
+        "src/services/venueQueries3.js:287"
       ]
     }
   ],
