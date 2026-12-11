@@ -296,7 +296,8 @@ export function getRacerRaceHistory(racerId) {
     // v5: 天候・風速・波高を足した（レース条件別の成績、BOA-336）
     // v6: race_entries を1000行で切らずに取り切るようにした（BOA-1051）
     // v7: 同じレースの他の5艇の展示タイムの平均（othersExhibitionAvg）を足した（選手ページの展示の推移の破線）
-    return withCache(`racer-race-history-v7-${racerId}`, async () => {
+    // v8: 6艇の中の ST の位置（stStanding。スタートの速さの札・トップSTの印）を足した
+    return withCache(`racer-race-history-v8-${racerId}`, async () => {
       if (!supabase) {
         console.error("Supabase client not initialized");
         return [];

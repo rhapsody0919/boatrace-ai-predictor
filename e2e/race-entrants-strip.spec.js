@@ -41,12 +41,14 @@ test.describe("レース詳細: 出走6艇と 1R〜12R の帯", () => {
     );
     await expect(entrants).not.toContainText("着");
     await expect(entrants).not.toContainText("展示");
-    // 375px で2行まで
+    // 375px は常に1艇1行（44px×6）で高さを固定する（案(c)、オーナー 2026-12-10。札が後から届いても下がずれない＝CLS）
     const box = await entrants.boundingBox();
-    const itemHeight = (
-      await entrants.locator(".race-entrants__item").first().boundingBox()
-    ).height;
-    expect(box.height).toBeLessThanOrEqual(itemHeight * 2 + 8);
+    const items = entrants.locator(".race-entrants__item");
+    await expect(items).toHaveCount(6);
+    for (const item of await items.all()) {
+      expect((await item.boundingBox()).height).toBe(44);
+    }
+    expect(box.height).toBeLessThanOrEqual(44 * 6);
 
     // 帯: a 要素で /race/ へのリンクが2件以上、今のレースを強調
     const strip = page.getByTestId("race-number-strip");

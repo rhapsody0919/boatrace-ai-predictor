@@ -34,6 +34,8 @@ import {
 } from "../pure/pageHead.js";
 import { computeNextOpenDates } from "../utils/nextOpenDate";
 import SiteUpdatesBanner from "../components/siteUpdates/SiteUpdatesBanner";
+import OuterAlertSection from "../components/digest/OuterAlertSection";
+import { isOuterAlertEnabled } from "../config/featureFlags";
 import "./VenueGridPage.css";
 // 過去日付ビューのレイアウト（.race-detail-page/.page-header/.back-link等）は
 // 旧RaceDetail.jsxのスタイルを流用する
@@ -187,6 +189,8 @@ function TodayVenueGridPage() {
         <main className="main-content">
           {/* 更新のお知らせの帯（ja の今日のトップだけ。言語は部品の中で URL から決める） */}
           <SiteUpdatesBanner />
+          {/* 外枠が絡みやすいレース（outer-boats-alert FR-1。新しい節は ja だけ） */}
+          {isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" && <OuterAlertSection compact />}
           <TodayVenuesSection
             t={t}
             i18n={i18n}
