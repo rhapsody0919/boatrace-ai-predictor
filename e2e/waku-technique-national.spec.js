@@ -49,7 +49,7 @@ test("全部の決まり手の行に全国の縦の線と「全国 ◯%」を出
   // 「?」に全国の意味と期間（会場と同じ直近90日）
   await card.locator(".rwit-card-title .term-hint__button").click();
   const popover = page.locator(".term-hint__popover");
-  await expect(popover).toContainText("直近90日（会場・全国とも。全国は 2026/09/05〜2026/12/03）");
+  await expect(popover).toContainText("直近90日（会場・全国とも。全国は 2026/09/05〜2026/12/03・1着 14,400レース）");
   await expect(popover).toContainText("全国24会場の同じ直近90日で、1着になったレースのうち、その決まり手だった割合");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

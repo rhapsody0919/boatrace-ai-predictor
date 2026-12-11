@@ -1008,7 +1008,7 @@
     "kimariteTotal": "本場館{{n}}場比賽第1名的獲勝方式",
     "kimariteNational": "全國 {{pct}}%",
     "kimariteNationalLegend": "縱線＝全國",
-    "kimariteNationalPeriod": "賽場與全國皆為最近90天（全國 {{start}}〜{{end}}）",
+    "kimariteNationalPeriod": "賽場與全國皆為最近90天（全國 {{start}}〜{{end}}，第1名 {{n}}場）",
     "kimariteNationalError": "無法載入決勝方式的全國比例。",
     "venueStatsAsOfToday": "※此為最新的統計（期間 {{start}}〜{{end}}），並非本場比賽當日的數值",
     "kimariteCaveat": "※本場館所有比賽、所有艇合計的獲勝方式比例（非選手個人實績）",

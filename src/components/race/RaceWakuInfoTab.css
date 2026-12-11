@@ -315,7 +315,7 @@
 }
 
 .rwit-national-value {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-normal);
   color: var(--text-secondary);
 }

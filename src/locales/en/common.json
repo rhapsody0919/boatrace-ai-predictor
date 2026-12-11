@@ -1014,7 +1014,7 @@
     "kimariteTotal": "Winning techniques in {{n}} races at this venue",
     "kimariteNational": "Nationwide {{pct}}%",
     "kimariteNationalLegend": "Line = nationwide",
-    "kimariteNationalPeriod": "Venue and nationwide: last 90 days (nationwide {{start}} – {{end}})",
+    "kimariteNationalPeriod": "Venue and nationwide: last 90 days (nationwide {{start}} – {{end}}, {{n}} races with a winner)",
     "kimariteNationalError": "Could not load the nationwide winning-technique rates.",
     "venueStatsAsOfToday": "* Latest figures ({{start}} to {{end}}), not as of this race's date",
     "kimariteCaveat": "* Share of each winning technique across all races and boats at this venue (not an individual racer's record)",
