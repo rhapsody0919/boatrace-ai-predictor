@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3534,
-    "filesWithAccess": 359,
-    "tableReaders": 1062,
+    "sourceFiles": 3537,
+    "filesWithAccess": 360,
+    "tableReaders": 1064,
     "tableWriters": 219,
-    "rpcCallers": 65,
+    "rpcCallers": 66,
     "nameMentions": 336,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 32,
+    "notInSnapshot": 33,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 79
@@ -11591,6 +11591,12 @@
           ]
         },
         {
+          "ref": "scripts/lib/racerStRankingJob.js:63",
+          "op": "select",
+          "via": "helper:countOf",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/slitCourseDailyJob.js:38",
           "op": "select",
           "via": "client",
@@ -19507,6 +19513,7 @@
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "racer_st_ranking",
         "raceresult_backfill",
         "races_init",
         "release_dispatch",
@@ -20082,6 +20089,7 @@
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "racer_st_ranking",
         "raceresult_backfill",
         "races_init",
         "release_dispatch",
@@ -30855,6 +30863,28 @@
       }
     },
     {
+      "job": "racer_st_ranking",
+      "entry": "api/cron/racer-st-ranking.js",
+      "reachableFiles": 29,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "raceresult_backfill",
       "entry": "api/cron/raceresult-backfill.js",
       "reachableFiles": 37,
@@ -31340,6 +31370,13 @@
     },
     {
       "kind": "rpc",
+      "name": "compute_racer_st_ranking",
+      "refs": [
+        "scripts/lib/racerStRankingJob.js:107"
+      ]
+    },
+    {
+      "kind": "rpc",
       "name": "fail",
       "refs": [
         "scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:301"
@@ -31551,7 +31588,8 @@
       "kind": "table",
       "name": "run_facts",
       "refs": [
-        "scripts/lib/raceFactsWrite.js:29"
+        "scripts/lib/raceFactsWrite.js:29",
+        "scripts/lib/racerStRankingJob.js:76"
       ]
     },
     {
