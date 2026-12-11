@@ -1,6 +1,7 @@
 // 浮いた「ご意見」のボタン（.site-fb-btn）が、1439px 以下の PC で下へ読み進めている間に本文の右端の字を隠さないこと
 // （1200〜1366px で全幅のページの右端に重なっていた。オーナー 2026-12-11 の承認で、768px 以下の「下へ読み進める間は隠す」を 1439px 以下へ広げた）。
-// 1440px 以上は今のまま、下へ読み進めるとアイコンだけになって見えている
+// 1440px 以上は今のまま、下へ読み進めるとアイコンだけになって見えている。
+// 最下部の近くでは文字つきで出す（フッターに入口の無いページで、読み終えた所に入口が無くならないように、2026-12-11）
 import { test, expect } from "../fixtures.js";
 
 const PATH = "/races/2026-09-24"; // 一覧の右端の字が画面の右 16px まで届く全幅のページ
@@ -53,6 +54,21 @@ test.describe("ご意見のボタンと本文の右端（PC）", () => {
       await expect(btn).toBeHidden();
       await page.mouse.wheel(0, -300);
       await expect(btn).toBeVisible();
+      await expect(btn.locator(".site-fb-btn-label")).toBeVisible();
+    });
+  }
+
+  for (const [width, height] of [[1280, 800], [375, 812]]) {
+    test(`${width}px: 下へ読んで隠れた後、End キーで最下部へ行くと文字つきで出る`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(PATH, { waitUntil: "domcontentloaded" });
+      const btn = await scrollDown(page);
+      await expect(btn).toBeHidden();
+      // 後から読み込まれる中身でページが伸びるので、最下部に着くまで End を押し直す
+      await expect(async () => {
+        await page.keyboard.press("End");
+        await expect(btn).toBeVisible({ timeout: 2000 });
+      }).toPass({ timeout: 30000 });
       await expect(btn.locator(".site-fb-btn-label")).toBeVisible();
     });
   }
