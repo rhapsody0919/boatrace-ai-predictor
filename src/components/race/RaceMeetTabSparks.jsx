@@ -152,11 +152,16 @@ function StSpark({ m }) {
   );
 }
 
-// 前検の順位の札。「何人中か」を比べる表の見出しと同じ母数（meetTotal）で添える。順位が母数を超えるときは順位だけ
-function pretestMeta({ t, pre, meetTotal }) {
+// 前検の順位の札。「何人中か」は同じ日の前検の表の人数（併催・順位が人数を超えるときは順位だけ）
+function pretestMeta({ t, pre, board }) {
   const value = Number(pre.pretest_time).toFixed(2);
   if (!pre.pretest_rank) return t("meetTab.sparkBaselinePretest", { value });
-  const total = pretestTotalOf(pre.pretest_rank, meetTotal);
+  const total = pretestTotalOf({
+    rank: pre.pretest_rank,
+    date: pre.race_date,
+    countByDate: board?.pretestRankedCountByDate,
+    joint: (board?.seriesBoards?.length ?? 0) > 0,
+  });
   return total === null
     ? t("meetTab.sparkExMetaRank", { value, rank: pre.pretest_rank })
     : t("meetTab.sparkExMetaRankOf", { value, rank: pre.pretest_rank, total });
@@ -168,12 +173,8 @@ function ExHead({ m }) {
     <div className="rmt-spark-head">
       <span className="rmt-spark-title">
         {t("meetTab.sparkExTitle")}
-        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く。
-            展示の側だけ、前検の「N人中」の母数の1文を足す */}
-        <TermHintButton
-          termKey="meetSparks"
-          explanation={`${t("termHints.meetSparks")}${t("meetTab.sparkPretestOfNote")}`}
-        />
+        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く */}
+        <TermHintButton termKey="meetSparks" />
       </span>
       {pre?.pretest_time !== null && pre?.pretest_time !== undefined && (
         <span className="rmt-spark-base">

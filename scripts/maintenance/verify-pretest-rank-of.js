@@ -1,18 +1,27 @@
-// 今節の前検の「N人中n位」は、順位が N（今節の選手の数）を超えるとき N を出さず順位だけにすること（「50人中52位」を出さない）
+// 今節の前検の「N人中n位」の N は、その選手の行と同じ日の前検の表で順位のある行の数で、次の節の行が混ざらず、併催の節と順位が N を超えるときは N を出さないこと
 import assert from "node:assert/strict";
-import { pretestTotalOf } from "../../src/pure/pretestRankOf.js";
+import { pretestTotalOf, rankedCountByDate } from "../../src/pure/pretestRankOf.js";
+
+const row = (race_date, racer_id, pretest_rank) => ({ race_date, racer_id, pretest_rank });
+// 今節の初日の写し（47人、うち1人は前検タイム無し）＋2日目の写し＋過去のレースで引いた次の節の写し（40人）
+const rows = [
+  ...Array.from({ length: 46 }, (_, i) => row("2026-09-21", 1000 + i, i + 1)),
+  row("2026-09-21", 1999, null),
+  ...Array.from({ length: 46 }, (_, i) => row("2026-09-23", 1000 + i, i + 1)),
+  ...Array.from({ length: 40 }, (_, i) => row("2026-09-29", 3000 + i, i + 1)),
+];
+const counts = rankedCountByDate(rows);
+assert.deepEqual(counts, { "2026-09-21": 46, "2026-09-23": 46, "2026-09-29": 40 }, "日付ごとに、順位のある行だけを数える");
 
 const cases = [
-  [[5, 48], 48, "順位が母数以内なら母数を添える"],
-  [[48, 48], 48, "最下位（順位＝母数）も添える"],
-  [[52, 50], null, "初日の朝など、順位が母数を超えるときは添えない"],
-  [[5, null], null, "母数が無ければ添えない"],
-  [[5, 0], null, "母数0は添えない"],
-  [[null, 48], null, "順位が無ければ添えない"],
-  [[0, 48], null, "順位0は添えない"],
-  [["5", 48], 48, "DB から文字で来た順位も数として読む"],
+  [{ rank: 39, date: "2026-09-21", countByDate: counts, joint: false }, 46, "同じ日の写しの人数を添える（次の節の 40 は混ざらない）"],
+  [{ rank: 46, date: "2026-09-21", countByDate: counts, joint: false }, 46, "最下位（順位＝人数）も添える"],
+  [{ rank: 39, date: "2026-09-21", countByDate: counts, joint: true }, null, "併催の節は表の区別が行に無いので添えない"],
+  [{ rank: 47, date: "2026-09-21", countByDate: counts, joint: false }, null, "順位が人数を超えるときは添えない"],
+  [{ rank: 5, date: "2026-09-22", countByDate: counts, joint: false }, null, "その日の写しが無ければ添えない"],
+  [{ rank: null, date: "2026-09-21", countByDate: counts, joint: false }, null, "順位が無ければ添えない"],
+  [{ rank: "5", date: "2026-09-21", countByDate: counts, joint: false }, 46, "DB から文字で来た順位も数として読む"],
+  [{ rank: 5, date: "2026-09-21", countByDate: null, joint: false }, null, "数が無ければ添えない（古いキャッシュ）"],
 ];
-for (const [[rank, total], want, label] of cases) {
-  assert.equal(pretestTotalOf(rank, total), want, label);
-}
-console.log(`OK: verify-pretest-rank-of（${cases.length}件）`);
+for (const [arg, want, label] of cases) assert.equal(pretestTotalOf(arg), want, label);
+console.log(`OK: verify-pretest-rank-of（${cases.length + 1}件）`);

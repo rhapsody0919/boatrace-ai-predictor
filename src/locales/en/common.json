@@ -2742,7 +2742,6 @@
     "sparkStDiff": "diff {{diff}}",
     "sparkExMetaRank": "Pre-test {{value}} (#{{rank}})",
     "sparkExMetaRankOf": "Pre-test {{value}} (#{{rank}} of {{total}})",
-    "sparkPretestOfNote": " The \"of N\" for the trial is the number of racers from this series already listed on the race card. When the rank exceeds that number (e.g. the first morning), only the rank is shown.",
     "compareTrendTitle": "How the six have moved this series",
     "trendChartRange": "The horizontal axis is the date ({{from}}–{{to}}). Two races on the same day are shifted left and right, and the line breaks on days the racer did not race. The numbers at the right edge are each boat's value in its previous race.",
     "trendChartRangeOneDay": "The horizontal axis is the date ({{day}}). Racers with two races that day are shifted left and right. The numbers at the right edge are each boat's value in its previous race.",
