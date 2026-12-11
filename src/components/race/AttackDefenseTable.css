@@ -292,7 +292,7 @@
   opacity: 0.5;
 }
 .adb-row.is-dim .adb-sum {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 .adb-detail {
   display: flex;
