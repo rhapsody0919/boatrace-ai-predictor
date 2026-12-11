@@ -312,7 +312,7 @@ function NotYetRunRows({ m }) {
 }
 
 function CompareTable({ m }) {
-  const { t, seriesSplit, meetTotal } = m;
+  const { t, seriesSplit, pretestTotal } = m;
   return (
     <table className="rmt-compare">
       <thead>
@@ -331,9 +331,10 @@ function CompareTable({ m }) {
           </th>
           <th scope="col">
             {/* Ｗ優勝戦の節では、節内順位は片側（24人前後）の中の順位なのに、
-                前検の順位は節全体の中の順位（公式の値）。分母を見出しに出す（BOA-690） */}
-            {seriesSplit
-              ? t("meetTab.colPretestOf", { total: meetTotal })
+                前検の順位は節全体の中の順位（公式の値）。分母を見出しに出す（BOA-690）。
+                分母は前検の表の人数で、展示の線の「N人中」とそろえる（M2）。分からなければ出さない */}
+            {seriesSplit && pretestTotal !== null
+              ? t("meetTab.colPretestOf", { total: pretestTotal })
               : t("meetTab.colPretest")}
           </th>
           {/* 「›」の列の見出しは空（読み上げない）。th にしないのは、見出しの数・最後の見出しを見る既存の試験を変えないため */}
