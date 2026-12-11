@@ -85,6 +85,52 @@ async function racerIdRange(client, since) {
   return [await edge(true), await edge(false)];
 }
 
+/** 数える前の歯止めと、帯を出すための登録番号の最小・最大。失敗は error の文で返す */
+async function prepareWindow(client, { since, until, guards }) {
+  try {
+    await (guards.runFacts ?? checkRunFactsCoverWindow)(client, since, until);
+    await (guards.yesterday ?? checkYesterdayResults)(client, until);
+    const [min, max] = await racerIdRange(client, since);
+    if (min === null || max === null) return { error: `窓 ${since}〜${until} の run_facts に選手が無い` };
+    return { bands: racerBands(min, max) };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+
+/** 帯ごとに直列で RPC を呼んで行を集める。失敗・1000行に届く・時間切れなら、集めかけの行を返さない */
+async function collectBands(client, bands, { since, until, shouldStop }) {
+  const parts = [];
+  for (const [from, to] of bands) {
+    // 途中で時間切れなら書かない（半分だけ新しい表にしない。取り直しの起動が全部を数え直す）
+    if (shouldStop()) return { stoppedAt: from };
+    const { data, error } = await client.rpc(RANKING_RPC, {
+      p_racer_from: from,
+      p_racer_to: to,
+      p_since: since,
+      p_until: until,
+      p_window: RANKING_WINDOW,
+    });
+    if (error) return { error: `${RANKING_RPC}(${from}〜${to}) が失敗: ${error.message ?? error}` };
+    const rows = data ?? [];
+    if (rows.length >= ROW_CAP) return { error: `${RANKING_RPC}(${from}〜${to}) の返りが ${ROW_CAP} 行に届いた（切れている恐れ）` };
+    parts.push(...rows);
+  }
+  return { parts };
+}
+
+const UPSERT_OPTIONS = Object.freeze({
+  onConflict: "racer_id",
+  keyColumns: ["racer_id"],
+  // 既定の race_id ではこの表の既存行が読めず、全行の書き込みに倒れる（system-architect 2026-12-10）
+  chunkColumn: "racer_id",
+  chunkSize: 100,
+  fullPageRows: 1000,
+  failOnFetchError: true,
+  ignoreColumns: ["last_updated"],
+  label: RANKING_TABLE,
+});
+
 /**
  * @param {{client: object, today: string, dryRun: boolean, shouldStop?: () => boolean,
  *   upsert?: typeof upsertChangedRows, log?: (s: string) => void,
@@ -101,51 +147,20 @@ export async function runRacerStRankingJob({
 }) {
   const until = addDaysIso(today, -1);
   const since = addDaysIso(today, -RANKING_MAX_DAYS);
-  let min;
-  let max;
-  try {
-    await (guards.runFacts ?? checkRunFactsCoverWindow)(client, since, until);
-    await (guards.yesterday ?? checkYesterdayResults)(client, until);
-    [min, max] = await racerIdRange(client, since);
-  } catch (e) {
-    return { outcome: "error", error: e.message };
-  }
-  if (min === null || max === null) return { outcome: "error", error: `窓 ${since}〜${until} の run_facts に選手が無い` };
-  const bands = racerBands(min, max);
-  const parts = [];
-  for (const [from, to] of bands) {
-    // 途中で時間切れなら書かない（半分だけ新しい表にしない。取り直しの起動が全部を数え直す）
-    if (shouldStop()) return { outcome: "ok", incomplete: true, rowsWritten: 0, report: { stoppedAt: from } };
-    const { data, error } = await client.rpc(RANKING_RPC, {
-      p_racer_from: from,
-      p_racer_to: to,
-      p_since: since,
-      p_until: until,
-      p_window: RANKING_WINDOW,
-    });
-    if (error) return { outcome: "error", error: `${RANKING_RPC}(${from}〜${to}) が失敗: ${error.message ?? error}` };
-    if ((data ?? []).length >= ROW_CAP) return { outcome: "error", error: `${RANKING_RPC}(${from}〜${to}) の返りが ${ROW_CAP} 行に届いた（切れている恐れ）` };
-    parts.push(...(data ?? []));
-  }
-  const ranked = parts.reduce((a, r) => a + Number(r.ranked_runs ?? 0), 0);
+  const prep = await prepareWindow(client, { since, until, guards });
+  if (prep.error) return { outcome: "error", error: prep.error };
+  const got = await collectBands(client, prep.bands, { since, until, shouldStop });
+  if (got.error) return { outcome: "error", error: got.error };
+  if (got.stoppedAt !== undefined) return { outcome: "ok", incomplete: true, rowsWritten: 0, report: { stoppedAt: got.stoppedAt } };
+  const ranked = got.parts.reduce((a, r) => a + Number(r.ranked_runs ?? 0), 0);
   // 期待は0でない（窓に順位の付いた走が無いのは取り込みか RPC の誤り）
-  if (parts.length === 0 || ranked === 0) {
-    return { outcome: "error", error: `窓 ${since}〜${until} で数えた選手 ${parts.length}・順位の付いた走 ${ranked}` };
+  if (got.parts.length === 0 || ranked === 0) {
+    return { outcome: "error", error: `窓 ${since}〜${until} で数えた選手 ${got.parts.length}・順位の付いた走 ${ranked}` };
   }
-  const rows = buildRankingRows(parts, { today });
-  const res = await upsert(client, RANKING_TABLE, rows, {
-    onConflict: "racer_id",
-    keyColumns: ["racer_id"],
-    chunkColumn: "racer_id",
-    chunkSize: 100,
-    fullPageRows: 1000,
-    failOnFetchError: true,
-    ignoreColumns: ["last_updated"],
-    label: RANKING_TABLE,
-    dryRun,
-  });
+  const rows = buildRankingRows(got.parts, { today });
+  const res = await upsert(client, RANKING_TABLE, rows, { ...UPSERT_OPTIONS, dryRun });
   if (res.error) return { outcome: "error", error: `${RANKING_TABLE} の書き込みが失敗: ${res.error.message ?? res.error}` };
-  const report = { since, until, bands: bands.length, racers: rows.length, ranked, written: res.written, total: rows.length };
+  const report = { since, until, bands: prep.bands.length, racers: rows.length, ranked, written: res.written, total: rows.length };
   log(`${RANKING_TABLE}: ${JSON.stringify(report)}`);
   // 値の変わらない選手は書かない。2回目の書き込みは前日に走った選手の数ほどが正常
   return { outcome: "ok", rowsWritten: res.written, rowsParsed: rows.length, rowsExpected: 1, report };

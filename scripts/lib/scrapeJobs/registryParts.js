@@ -123,3 +123,15 @@ export const BACKFILL_JOB_DEFS = Object.freeze({
   // 死活は 03:00〜04:45 を見る。実装: scripts/lib/raceresultBackfill/job.js
   raceresult_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/raceresult"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/raceresult"], activeHoursJst: { start: "03:00", end: "04:45" } },
 });
+
+// DB の中の集計で外部サイトへの通信の無い daily の job（registry.js の SCRAPE_JOBS に展開する。大きさの上限のため移した）
+export const DB_AGG_JOB_DEFS = Object.freeze({
+  // 選手ページの回収率の全国の基準（racer_boat_return_baseline、docs/design/racer-return-baseline/db-draft.md）。
+  // 外部サイトへの通信は無く、数えるのは SQL 側（RPC compute_racer_boat_return_baseline）。730日の窓を月ごとに約25回呼ぶ。
+  // 1回の所要時間は未検証（適用前に1か月分を EXPLAIN ANALYZE で測る）。実装: scripts/lib/racerBoatReturnBaselineJob.js
+  racer_boat_return_baseline: { kind: "daily", targetTimeJst: "01:20", leaseSec: 300, maxDurationSec: 300 },
+
+  // スタートの速さランキングの元の表（racer_st_ranking、docs/design/racer-st-ranking/db-draft.md）。外部サイトへの通信は無い。
+  // 選手の登録番号の帯100ずつ RPC compute_racer_st_ranking を約30回呼ぶ（一番人の多い帯で 394ms）。実装: scripts/lib/racerStRankingJob.js
+  racer_st_ranking: { kind: "daily", targetTimeJst: "06:10", leaseSec: 300, maxDurationSec: 300 },
+});

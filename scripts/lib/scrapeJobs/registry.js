@@ -18,7 +18,7 @@
  * （二重取得）。validateRegistry がこの関係を検査する。
  */
 
-import { BACKFILL_JOB_DEFS, graceMinFor } from "./registryParts.js";
+import { BACKFILL_JOB_DEFS, DB_AGG_JOB_DEFS, graceMinFor } from "./registryParts.js";
 import { validateJobDef } from "./registryValidate.js";
 
 export {
@@ -627,14 +627,8 @@ export const SCRAPE_JOBS = Object.freeze({
   // 1回の RPC は実測で約3秒（100人、2026-10-31 の本番の読み取り）。実装: scripts/lib/racerCareerJob.js
   racer_career_main: { kind: "daily", targetTimeJst: "23:30", leaseSec: 300, maxDurationSec: 300 },
 
-  // 選手ページの回収率の全国の基準（racer_boat_return_baseline、docs/design/racer-return-baseline/db-draft.md）。
-  // 外部サイトへの通信は無く、数えるのは SQL 側（RPC compute_racer_boat_return_baseline）。730日の窓を月ごとに約25回呼ぶ。
-  // 1回の所要時間は未検証（適用前に1か月分を EXPLAIN ANALYZE で測る）。実装: scripts/lib/racerBoatReturnBaselineJob.js
-  racer_boat_return_baseline: { kind: "daily", targetTimeJst: "01:20", leaseSec: 300, maxDurationSec: 300 },
-
-  // スタートの速さランキングの元の表（racer_st_ranking、docs/design/racer-st-ranking/db-draft.md）。外部サイトへの通信は無い。
-  // 選手の登録番号の帯100ずつ RPC compute_racer_st_ranking を約30回呼ぶ（一番人の多い帯で 394ms）。実装: scripts/lib/racerStRankingJob.js
-  racer_st_ranking: { kind: "daily", targetTimeJst: "06:10", leaseSec: 300, maxDurationSec: 300 },
+  // DB の中の集計（選手ページの回収率の基準・スタートの速さランキング）。定義と注釈は registryParts.js の DB_AGG_JOB_DEFS（registry.js の大きさの上限のため移した）
+  ...DB_AGG_JOB_DEFS,
 
   // 全国の人気×枠番ごとの着順の数（popularity_finish_distribution、BOA-1745、ADR-0115）。外部サイトへの通信は無い。
   // 365日の窓を月ごとに約13回 RPC で数える（所要は手元で未測。shadow の report の ms で確かめる）。実装: scripts/lib/popularityFinishDistributionJob.js
