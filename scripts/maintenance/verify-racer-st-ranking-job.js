@@ -9,7 +9,7 @@ import {
   runRacerStRankingJob,
 } from "../lib/racerStRankingJob.js";
 import { RANKING_RULE_VERSION, RANKING_WINDOW } from "../../src/pure/racerStRanking.js";
-import { NUMERIC_SCALES } from "../lib/unchangedRows.js";
+import { NUMERIC_SCALES, diffRows } from "../lib/unchangedRows.js";
 
 const TODAY = "2026-12-11";
 const okGuards = { runFacts: async () => {}, yesterday: async () => {} };
@@ -84,8 +84,12 @@ test("帯ごとに直列で RPC を呼び、窓は昨日まで・365日・90走�
   assert.deepEqual(options.ignoreColumns, ["last_updated"]);
 });
 
-test("表の numeric の列は桁を登録してある（文字と数の比べで毎日全行が変わったにならない）", () => {
-  assert.deepEqual(NUMERIC_SCALES[RANKING_TABLE], { st_sum: 2, st_sumsq: 4, rel_sum: 4, rel_sumsq: 6 });
+test("DB の numeric の文字と、数え直した数が同じなら書かない（桁の登録が無いと毎日全行を書く）", () => {
+  const [fresh] = buildRankingRows([rpcRow(4420, { st_sumsq: 2.10004, rel_sumsq: 0.2500004 })], { today: TODAY });
+  const stored = { ...fresh, st_sum: "13.20", st_sumsq: "2.1000", rel_sum: "0.8800", rel_sumsq: "0.250000", last_updated: "2026-12-10" };
+  const opts = { keyColumns: ["racer_id"], ignoreColumns: ["last_updated"], scales: NUMERIC_SCALES[RANKING_TABLE] };
+  assert.equal(diffRows([stored], [fresh], opts).stats.unchanged, 1);
+  assert.equal(diffRows([{ ...stored, st_sum: "13.21" }], [fresh], opts).stats.changed, 1);
 });
 
 test("帯の1つが失敗・1000行に届く・0件・歯止め・時間切れでは書かない", async () => {
