@@ -77,7 +77,7 @@ test("類似レースのタブの5つの見出しの「?」に、意味・集計
   const section = await openSimilar(page);
   const hintOf = (scope) => scope.locator(".term-hint__button").first();
 
-  await expectHint(page, hintOf(section.locator("h3.af-h3", { hasText: "類似レース" })), "類似レースとは", "原因とは限らず");
+  await expectHint(page, hintOf(section.locator("h3.af-h3", { hasText: "類似レース" }).filter({ hasNotText: "決まり方" })), "類似レースとは", "原因とは限らず");
 
   await section.getByTestId("analogy-sonar-boat-1").click();
   await expectHint(page, hintOf(section.locator("h4.af-h4", { hasText: "ほかの艇は？" })), "ほかの艇は？とは", "選んだ艇が勝ったレースだけの割合");
