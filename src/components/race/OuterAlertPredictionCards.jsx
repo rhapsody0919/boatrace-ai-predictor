@@ -13,7 +13,11 @@ import BoatBadge from "./BoatBadge";
 import { BOAT_COLORS } from "../../utils/colors";
 import InlineFetchError from "../InlineFetchError";
 import { getOuterAlertRace } from "../../services/predictionQueries5.js";
-import { firstSecondMatrix, rankedTrifecta, thirdGiven } from "../../pure/outerAlertTrifecta.js";
+import {
+  firstSecondMatrix,
+  rankedTrifecta,
+  thirdGiven,
+} from "../../pure/outerAlertTrifecta.js";
 import "./OuterAlertPredictionCards.css";
 
 const BOATS = [1, 2, 3, 4, 5, 6];
@@ -40,24 +44,38 @@ function useRaceRow(raceId) {
 function FinishRows({ row, players }) {
   // 新人の艇も C1 の値（オーナー 12/10「C1 にそろえる」、研究が確認の期で新人の較正を測り事前の線の内）。新人の印だけ添える
   const rookie = (b) => row.p_top3_rookie?.[b - 1] != null;
-  const best = BOATS.reduce((a, b) => (row.p_win[b - 1] > row.p_win[a - 1] ? b : a), 1);
+  const best = BOATS.reduce(
+    (a, b) => (row.p_win[b - 1] > row.p_win[a - 1] ? b : a),
+    1,
+  );
   return (
     <section className="oapc-card" data-testid="oapc-finish">
       <h3>着順の見込み</h3>
       <p className="oapc-lg">
-        <i className="w" />1着<i className="t2" />2着以内<i className="t3" />3着以内{"　"}右の数は1着
+        <i className="w" />
+        1着
+        <i className="t2" />
+        2着以内
+        <i className="t3" />
+        3着以内{"　"}右の数は1着
       </p>
       {BOATS.map((b) => {
         const p = players.find((x) => x.number === b);
         const r = rookie(b);
-        const [w, t2, t3] = [row.p_win[b - 1], row.p_top2[b - 1], row.p_top3[b - 1]];
+        const [w, t2, t3] = [
+          row.p_win[b - 1],
+          row.p_top2[b - 1],
+          row.p_top3[b - 1],
+        ];
         return (
           <div key={b} className={`oapc-row${b === best ? " top" : ""}`}>
             <span className="oapc-nm">
               <BoatBadge n={b} size="sm" />
               <span>
                 <span translate="no">{p?.name ?? `${b}号艇`}</span>
-                <small>{[p?.grade, r && "新人"].filter(Boolean).join("・")}</small>
+                <small>
+                  {[p?.grade, r && "新人"].filter(Boolean).join("・")}
+                </small>
               </span>
             </span>
             <span className="oapc-bar">
@@ -80,43 +98,77 @@ function FinishRows({ row, players }) {
 function FirstSecond({ p }) {
   const m = firstSecondMatrix(p);
   const max = Math.max(...m.flat().filter((x) => x !== null));
-  const top = BOATS.flatMap((i) => BOATS.filter((j) => j !== i).map((j) => [i, j])).reduce((a, c) => (m[c[0] - 1][c[1] - 1] > m[a[0] - 1][a[1] - 1] ? c : a));
+  const top = BOATS.flatMap((i) =>
+    BOATS.filter((j) => j !== i).map((j) => [i, j]),
+  ).reduce((a, c) => (m[c[0] - 1][c[1] - 1] > m[a[0] - 1][a[1] - 1] ? c : a));
   const [sel, setSel] = useState(top);
   const [si, sj] = sel;
   return (
     <section className="oapc-card" data-testid="oapc-first-second">
       <h3>1着・2着の見込み</h3>
-      <p className="oapc-lead">縦が1着、横が2着。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。</p>
+      <p className="oapc-lead">
+        縦が1着、横が2着。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
+      </p>
       <div className="oapc-grid">
-        <span className="oapc-corner">1着＼<br />2着</span>
-        {BOATS.map((j) => <span key={`h${j}`} className="oapc-h"><BoatBadge n={j} size="sm" /></span>)}
-        {BOATS.map((i) => [
-          <span key={`r${i}`} className="oapc-h"><BoatBadge n={i} size="sm" /></span>,
-          ...BOATS.map((j) =>
-            i === j ? (
-              <span key={`${i}-${j}`} className="oapc-x" />
-            ) : (
-              <button
-                key={`${i}-${j}`}
-                type="button"
-                className={`oapc-c${si === i && sj === j ? " on" : ""}`}
-                style={{ "--a": `${Math.round(8 + (72 * m[i - 1][j - 1]) / max)}%` }}
-                aria-pressed={si === i && sj === j}
-                aria-label={`1着${i}号艇・2着${j}号艇 ${pct1(m[i - 1][j - 1])}`}
-                onClick={() => setSel([i, j])}
-              >
-                {m[i - 1][j - 1] < 0.0005 ? "<0.1" : (m[i - 1][j - 1] * 100).toFixed(1)}
-              </button>
-            ),
-          ),
-        ])}
+        <div className="oapc-r">
+          <span className="oapc-h oapc-corner">
+            1着＼
+            <br />
+            2着
+          </span>
+          {BOATS.map((j) => (
+            <span key={`h${j}`} className="oapc-h">
+              <BoatBadge n={j} size="sm" />
+            </span>
+          ))}
+        </div>
+        {BOATS.map((i) => (
+          <div key={`r${i}`} className="oapc-r">
+            <span className="oapc-h">
+              <BoatBadge n={i} size="sm" />
+            </span>
+            {BOATS.map((j) =>
+              i === j ? (
+                <span key={`${i}-${j}`} className="oapc-x" />
+              ) : (
+                <button
+                  key={`${i}-${j}`}
+                  type="button"
+                  className={`oapc-c${si === i && sj === j ? " on" : ""}`}
+                  style={{
+                    "--a": `${Math.round(8 + (72 * m[i - 1][j - 1]) / max)}%`,
+                  }}
+                  aria-pressed={si === i && sj === j}
+                  aria-label={`1着${i}号艇・2着${j}号艇 ${pct1(m[i - 1][j - 1])}`}
+                  onClick={() => setSel([i, j])}
+                >
+                  {m[i - 1][j - 1] < 0.0005
+                    ? "<0.1"
+                    : (m[i - 1][j - 1] * 100).toFixed(1)}
+                </button>
+              ),
+            )}
+          </div>
+        ))}
       </div>
       <div className="oapc-third" data-testid="oapc-third">
-        <p><b>{si}-{sj}</b> のとき3着（{pct1(m[si - 1][sj - 1])}）</p>
+        <p>
+          <b>
+            {si}-{sj}
+          </b>{" "}
+          のとき3着（{pct1(m[si - 1][sj - 1])}）
+        </p>
         {thirdGiven(p, si, sj).map(({ boat, p: q }) => (
           <div key={boat} className="oapc-t">
             <BoatBadge n={boat} size="sm" />
-            <span className="oapc-tb"><i style={{ width: `${q === null ? 0 : pct(q)}%`, background: BOAT_COLORS[boat].bg }} /></span>
+            <span className="oapc-tb">
+              <i
+                style={{
+                  width: `${q === null ? 0 : pct(q)}%`,
+                  background: BOAT_COLORS[boat].bg,
+                }}
+              />
+            </span>
             <b>{q === null ? "—" : `${pct(q)}%`}</b>
           </div>
         ))}
@@ -146,7 +198,8 @@ function AllTrifecta({ p }) {
 export default function OuterAlertPredictionCards({ raceId, players = [] }) {
   const state = useRaceRow(raceId);
   if (state.status === "loading") return null;
-  if (state.status === "error") return <InlineFetchError message="AI予想の見込みを読み込めませんでした" />;
+  if (state.status === "error")
+    return <InlineFetchError message="AI予想の見込みを読み込めませんでした" />;
   // 行が無いレース（朝の関門で止めた日・表がまだ空）は何も出さない
   if (!state.row) return null;
   return (
@@ -156,7 +209,8 @@ export default function OuterAlertPredictionCards({ raceId, players = [] }) {
       <section className="oapc-card">
         <AllTrifecta p={state.row.p_trifecta} />
         <p className="oapc-disc">
-          AI の見込みで、舟券の買い目ではありません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
+          AI
+          の見込みで、舟券の買い目ではありません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
         </p>
       </section>
     </div>
