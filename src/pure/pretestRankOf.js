@@ -3,21 +3,33 @@
  * N は、その順位が付いた公式の前検の表（race/rankingmotor）の人数。表は節の中で毎日写し直されるので
  * （src/utils/pretestRows.js）、その選手の採った行と同じ日の写しの、順位のある行を数える。次の節の行は日付が違うので混ざらない。
  * SG と G2 の併催の節は、公式が開催ごとに2つの表に分けて順位を振る（scripts/lib/motorPretestParser.js）。
- * 行には表の区別が残らないので、併催では N を出さない。順位が N を超えるときも出さない（食い違って見えるため）。
+ * 行には表の区別が残らないので、順位が1つの表として通らない日（併催）と併催と分かっている節では N を出さない。順位が N を超えるときも出さない（食い違って見えるため）。
  */
 
 /**
- * 日付ごとの、前検の順位のある行の数（主キーが日付・会場・選手なので、1日の行は選手ごとに1つ）
- * @param {Array<{race_date: string, pretest_rank?: number|null}>|null|undefined} rows 今節の前検の行（会場・節の初日以降）
- * @returns {Record<string, number>}
+ * 1日の写しが1つの表か（順位が「自分より速いタイムの人数＋1」に全員一致するか）。併催の節は表ごとに1から振るので
+ * 一致しない。開催の判定（seriesBoards）は表示日までのレースで選手をつなぐので初日に外れうるため、行そのもので見る
+ * @param {Array<{pretest_time: unknown, pretest_rank: unknown}>} day
+ */
+function isSingleTable(day) {
+  const times = day.map((r) => Number(r.pretest_time));
+  if (times.some((t) => !Number.isFinite(t))) return false;
+  return day.every((r, i) => Number(r.pretest_rank) === 1 + times.filter((t) => t < times[i]).length);
+}
+
+/**
+ * 日付ごとの、前検の順位のある行の数（主キーが日付・会場・選手なので、1日の行は選手ごとに1つ）。
+ * 1つの表として順位が通らない日（併催の2つの表など）は null
+ * @param {Array<{race_date: string, pretest_time?: unknown, pretest_rank?: unknown}>|null|undefined} rows 今節の前検の行
+ * @returns {Record<string, number|null>}
  */
 export function rankedCountByDate(rows) {
-  const out = {};
+  const byDate = new Map();
   for (const r of rows ?? []) {
     if (r?.pretest_rank === null || r?.pretest_rank === undefined) continue;
-    out[r.race_date] = (out[r.race_date] ?? 0) + 1;
+    byDate.set(r.race_date, [...(byDate.get(r.race_date) ?? []), r]);
   }
-  return out;
+  return Object.fromEntries([...byDate].map(([d, day]) => [d, isSingleTable(day) ? day.length : null]));
 }
 
 /**

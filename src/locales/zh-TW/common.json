@@ -2735,7 +2735,7 @@
     "sparkStMeta": "平均 {{avg}}（{{n}}場）／平常 {{base}}",
     "sparkStDiff": "差 {{diff}}",
     "sparkExMetaRank": "前檢 {{value}}（第{{rank}}名）",
-    "sparkExMetaRankOf": "前檢 {{value}}（共{{total}}人中第{{rank}}名）",
+    "sparkExMetaRankOf": "前檢 {{value}}（{{total}}人中第{{rank}}名）",
     "compareTrendTitle": "6艇的本梯次走勢",
     "trendChartRange": "橫軸為日期（{{from}}〜{{to}}）。同一天出賽2場時左右錯開，該選手未出賽的日子線會中斷。圖右端的數字為各艇上一場的數值。",
     "trendChartRangeOneDay": "橫軸為日期（{{day}}）。當天出賽2場的選手左右錯開。圖右端的數字為各艇上一場的數值。",
