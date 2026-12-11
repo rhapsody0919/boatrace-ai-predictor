@@ -15,7 +15,7 @@ for (const width of [375, 1440]) {
     await expect(nige).toBeVisible({ timeout: 30_000 });
     await nige.click();
     await expect(popover.locator(".term-hint__period")).toHaveText(
-      /^集計期間: \d{4}-\d{2}-\d{2}〜\d{4}-\d{2}-\d{2}$/,
+      /^集計期間: \d{4}\/\d{2}\/\d{2}〜\d{4}\/\d{2}\/\d{2}$/,
     );
     await nige.click();
     await expect(popover).toHaveCount(0);
