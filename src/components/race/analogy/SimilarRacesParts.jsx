@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import NoteList from "./NoteList";
+import TermHintButton from "../TermHintButton";
 import BoatBadge from "../BoatBadge";
 import FinishSankey from "./FinishSankey";
 import AnalogySplit from "./AnalogySplit";
@@ -80,7 +81,7 @@ function SonarLegend() {
 }
 
 /** その艇が勝ったとき、ほかの艇は？（承認版モックの renderOther） */
-function OtherBoats({ neighbors, boat }) {
+function OtherBoats({ neighbors, boat, period }) {
   const { t } = useTranslation();
   if (!boat) return <p className="af-card-note">{t(`${k}.otherHint`)}</p>;
   const ok = neighbors.filter((x) => x.finish?.length >= 3 && x.finish[0] >= 1);
@@ -138,7 +139,8 @@ function OtherBoats({ neighbors, boat }) {
     <div className="af-other">
       <h4 className="af-h4">
         <BoatBadge n={boat} size="sm" />{" "}
-        {t(`${k}.otherTitle`, { b: boat, n: hit.length })}
+        {t(`${k}.otherTitle`, { b: boat, n: hit.length })}{" "}
+        <TermHintButton termKey="sonarOtherBoats" period={period} />
       </h4>
       <div className="af-key">
         <span>
@@ -250,14 +252,17 @@ function SimilarSlider({ N, steps, idx, farC, onStep }) {
   );
 }
 
-/** 着順の流れ（左）とよく出た3連単（右）。PC では横並び（BOA-813） */
-function SimilarFlow({ ag, ctl }) {
+/** 着順の流れ（左）とよく出た3連単（右）。PC では横並び（BOA-813）。period は「?」の集計期間の行 */
+function SimilarFlow({ ag, ctl, period }) {
   const { t } = useTranslation();
   return (
     <AnalogySplit
       fig={
         <>
-          <h4 className="af-h4">{t("aiPredictionTab.analogy.flow.heading")}</h4>
+          <h4 className="af-h4">
+            {t("aiPredictionTab.analogy.flow.heading")}{" "}
+            <TermHintButton termKey="sonarFlow" period={period} />
+          </h4>
           <FinishSankey
             tri={ag.tri}
             first={ctl.boat}
@@ -270,7 +275,10 @@ function SimilarFlow({ ag, ctl }) {
         </>
       }
     >
-      <h4 className="af-h4">{t(`${k}.triHeading`)}</h4>
+      <h4 className="af-h4">
+        {t(`${k}.triHeading`)}{" "}
+        <TermHintButton termKey="sonarTrifecta" period={period} />
+      </h4>
       <TrifectaList
         tri={ag.tri}
         first={ctl.boat}

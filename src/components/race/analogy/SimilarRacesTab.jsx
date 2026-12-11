@@ -213,7 +213,7 @@ function SimilarResults({ sim, nb, ag, target, ctl, N, allShown }) {
         n={ag.n}
         reference={techReference(sim.compare)}
       />
-      <OtherBoats neighbors={nb} boat={boat} />
+      <OtherBoats neighbors={nb} boat={boat} period={sim.poolPeriodText} />
     </>
   );
 }
@@ -231,6 +231,7 @@ function SimilarBody({ sim, view, ctl, target, exhibitionStage }) {
         poolRate={sim.pool_rate}
         poolRateExhibition={sim.pool_rate_exhibition === true}
         today={today}
+        period={sim.poolPeriodText}
       />
       <SimilarCompareList
         neighbors={nb}
@@ -314,7 +315,10 @@ export default function SimilarRacesTab({
 
   return (
     <div className="af-tab-similar">
-      <h3 className="af-h3">{t(`${k}.heading`)}</h3>
+      <h3 className="af-h3">
+        {t(`${k}.heading`)}{" "}
+        <TermHintButton termKey="sonarSimilar" period={sim.poolPeriodText} />
+      </h3>
       <SimilarLede sim={sim} count={sim.n_layer ?? all.length} />
       {/* 件数のスライダーは見出し・並べ方の説明の後（UI/UX レビュー: 操作がどのまとまりのものか分かるように） */}
       <SimilarSonar
@@ -349,7 +353,7 @@ export default function SimilarRacesTab({
           exhibitionStage={exhibitionStage}
         />
       </SimilarSonar>
-      <SimilarFlow ag={view.ag} ctl={ctl} />
+      <SimilarFlow ag={view.ag} ctl={ctl} period={sim.poolPeriodText} />
       {feedback}
       <NotesFold title={t("aiPredictionTab.analogy.notes.methodCaution")}>
         <NoteList
