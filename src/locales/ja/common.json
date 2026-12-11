@@ -471,7 +471,7 @@
     "payoutNoAmountNote": "「—」は、公式の払戻に金額の記載がない組番です",
     "payoutSpecial": "特払",
     "volatilityOutcomeNotJudgeable": "判定対象外（不成立）",
-    "stLegend": "右の数字はスタートタイミング（ST）。スタートの並びは上の絵で見る。F はフライング",
+    "stLegend": "右の数字はスタートタイミング（ST）。スタートの並びは「スタート隊形」の絵で見る。F はフライング",
     "startFormation": {
       "title": "スタート隊形（コース順）",
       "caption": "スリット（スタートライン）を通ったときの並び。上が1コース、線に近いほど早いスタート",
