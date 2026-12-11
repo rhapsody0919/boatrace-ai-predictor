@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 
 import Header from "../components/Header";
 import AssistViewSwitch from "../components/race/assist/AssistViewSwitch";
-import TermHintButton from "../components/race/TermHintButton.jsx";
+import { RaceKicker, RaceDetailHeader } from "../components/race/RaceDetailHeading.jsx";
 
 import Breadcrumb from "../components/Breadcrumb";
 import LoadingScreen from "../components/LoadingScreen";
@@ -20,10 +20,7 @@ import {
 import DataFetchError from "../components/DataFetchError";
 import { FETCH_FAILED_ERROR, NO_DATA_ERROR } from "../hooks/useDatePredictions";
 
-import { RACE_STATUS } from "../utils/raceStatus";
 import { isRaceCancelled } from "../utils/raceCancellation";
-import { getTodayJST } from "../utils/dateUtils";
-import { formatDateLocalized } from "../utils/formatters";
 import { useRootClass } from "../hooks/useRootClass";
 import { useMinWidth } from "../hooks/useMinWidth";
 import RacePcNow from "../components/race/RacePcNow";
@@ -49,105 +46,6 @@ export function InvalidUrlView({ t, localize }) {
         </div>
       </div>
     </>
-  );
-}
-
-function RaceKicker({ gradeConfig, seriesTitle }) {
-  return gradeConfig || seriesTitle ? (
-    <p className="race-detail-kicker">
-      {gradeConfig && (
-        // 札と「グレードとは」の「?」を1つの塊にし、「?」が節タイトルの説明に見えないようにする
-        // （「?」の無かった7語、オーナー 2026-12-03。ファン評価 P2）
-        <span className="race-detail-grade-group">
-          <span
-            className="race-detail-grade"
-            style={{ backgroundColor: gradeConfig.color }}
-            translate="no"
-          >
-            {gradeConfig.label}
-          </span>
-          <TermHintButton termKey="raceGrade" />
-        </span>
-      )}
-      {seriesTitle && (
-        <span
-          className="race-detail-kicker__title"
-          title={seriesTitle}
-          translate="no"
-        >
-          {seriesTitle}
-        </span>
-      )}
-    </p>
-  ) : null;
-}
-
-function StageChipView({ stageChip }) {
-  return stageChip ? (
-    <>
-      {" "}
-      <span
-        className={`race-detail-stage race-detail-stage--${stageChip.variant}`}
-        title={stageChip.title}
-        translate={stageChip.isOfficial ? "no" : undefined}
-      >
-        {stageChip.emoji && <span aria-hidden="true">{stageChip.emoji} </span>}
-        {stageChip.label}
-      </span>
-    </>
-  ) : null;
-}
-
-function RaceDetailHeader({
-  t,
-  i18n,
-  venueName,
-  parsed,
-  stageChip,
-  seriesDayLabel,
-  isToday,
-  status,
-  racePrediction,
-  date,
-  raceListLink,
-}) {
-  return (
-    <header className="page-header">
-      <h1>
-        🚤 {venueName} {parsed.raceNo}R
-        <StageChipView stageChip={stageChip} />
-        {seriesDayLabel && (
-          <>
-            {" "}
-            <span className="race-detail-series-day">{seriesDayLabel}</span>
-          </>
-        )}
-        {!isToday && ` (${formatDateLocalized(date, i18n.resolvedLanguage)})`}
-        {/* 締切前は締切時刻を見出しにも出す。タブの上に帯と要約を置いたので、下の
-            「データ分析結果（締切 …）」が375pxの最初の画面から外れた（BOA-1189 ファン評価2周目 指摘2）。
-            本日でないレースも出す: 768px 以下は下の見出しを隠したので、ここが唯一の締切の表示（#4654 の後） */}
-        {status === RACE_STATUS.UPCOMING &&
-          // 本日でない日は status が時刻で決まらず、結果の無い過去のレースも UPCOMING になる。本日か先の日だけに出す
-          (isToday || date > getTodayJST()) &&
-          !isRaceCancelled(racePrediction) &&
-          racePrediction?.startTime && (
-            <>
-              {" "}
-              <span
-                className="race-detail-deadline"
-                data-testid="race-detail-deadline"
-              >
-                {t("section.resultTitleDeadline", {
-                  time: racePrediction.startTime,
-                })}
-              </span>
-            </>
-          )}
-      </h1>
-      <Link to={raceListLink} className="back-link">
-        {t("raceDetailPage.backToList")}
-      </Link>
-    </header>
   );
 }
 
