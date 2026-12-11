@@ -173,8 +173,12 @@ function ExHead({ m }) {
     <div className="rmt-spark-head">
       <span className="rmt-spark-title">
         {t("meetTab.sparkExTitle")}
-        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く */}
-        <TermHintButton termKey="meetSparks" />
+        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く。
+            展示の側だけ、前検の「N人中」の母数と、順位だけになる場合の1文を足す */}
+        <TermHintButton
+          termKey="meetSparks"
+          explanation={`${t("termHints.meetSparks")}${t("meetTab.sparkPretestOfNote")}`}
+        />
       </span>
       {pre?.pretest_time !== null && pre?.pretest_time !== undefined && (
         <span className="rmt-spark-base">

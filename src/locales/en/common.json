@@ -2742,6 +2742,7 @@
     "sparkStDiff": "diff {{diff}}",
     "sparkExMetaRank": "Pre-test {{value}} (#{{rank}})",
     "sparkExMetaRankOf": "Pre-test {{value}} (#{{rank}} of {{total}})",
+    "sparkPretestOfNote": " The \"of N\" in the pre-test rank is the number of racers with a time in that day's official pre-test table (those without a time, such as withdrawn racers, are not counted). When an SG and a G2 are held together, the official table is split in two and ranked separately, so only the rank is shown.",
     "compareTrendTitle": "How the six have moved this series",
     "trendChartRange": "The horizontal axis is the date ({{from}}–{{to}}). Two races on the same day are shifted left and right, and the line breaks on days the racer did not race. The numbers at the right edge are each boat's value in its previous race.",
     "trendChartRangeOneDay": "The horizontal axis is the date ({{day}}). Racers with two races that day are shifted left and right. The numbers at the right edge are each boat's value in its previous race.",
