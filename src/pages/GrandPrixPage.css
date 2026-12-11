@@ -182,7 +182,8 @@
   .gp-page {
     max-width: 1200px;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* 本文は約1168px なので 480px の下限で2列（3列には 1504px 要る）。固定の列の数でなく auto-fit（verify-code-pitfalls） */
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
     column-gap: var(--spacing-8);
     row-gap: var(--spacing-8);
     align-items: start;
@@ -204,7 +205,8 @@
   }
   .gp-pair {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* 本文は約1168px なので 480px の下限で2列（3列には 1504px 要る）。固定の列の数でなく auto-fit（verify-code-pitfalls） */
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
     column-gap: var(--spacing-8);
     align-items: start;
   }
