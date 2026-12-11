@@ -149,7 +149,8 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(note).toHaveCount(2);
     await page.locator(".rwit-as-of .term-hint__button").first().click();
     await expect(page.locator(".term-hint__popover")).toContainText(
-      /集計期間: \d{4}-\d{2}-\d{2}〜\d{4}-\d{2}-\d{2}/,
+      // 日付は枠別情報のほかの「?」と同じ斜線の形（H5、オーナー承認 2026-12-11）
+      /集計期間: \d{4}\/\d{2}\/\d{2}〜\d{4}\/\d{2}\/\d{2}/,
     );
 
     // 注記を足しても、逃げシミュレーションの横棒と「くわしく見る」の見た目が
