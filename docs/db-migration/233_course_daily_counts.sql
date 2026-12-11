@@ -1,13 +1,8 @@
--- 233: 枠別のコース別成績の全国の行（1着・2連・3連）と枠なり進入率の比べる相手のための、日ごとの数の表2つと書き手・読み手の関数3つ
---   （設計: docs/design/waku-national-window/db-draft.md、PR #4729。system-architect の審査 2回済み。ADR-0068 の追記）。
--- 経緯: AGENTS.md の安全の3「作り手はマイグレーションを作らない」の例外。オーナーが 2026-12-12 に窓口の会話で直接
---   「枠別の DB を変えるマイグレーションの PR を、窓口で作ってよい」と承認した。適用はオーナーの db-apply。
+-- 233: 枠別のコース別成績の全国の行（1着・2連・3連）と枠なり進入率の比べる相手のための、日ごとの数の表2つと書き手・読み手の関数3つ （設計: docs/design/waku-national-window/db-draft.md、PR #4729。system-architect の審査 2回済み。ADR-0068 の追記）。
+-- 経緯: AGENTS.md の安全の3「作り手はマイグレーションを作らない」の例外。オーナーが 2026-12-12 に窓口の会話で直接 「枠別の DB を変えるマイグレーションの PR を、窓口で作ってよい」と承認した。適用はオーナーの db-apply。
 -- 変更: 表2つ（course_daily_counts・waku_nari_daily_counts）と関数3つを足すだけ。既存の表・関数（199 の get_course_win_rate_baseline を含む）は変えない。
 --   冪等（IF NOT EXISTS・CREATE OR REPLACE。ポリシーは DROP POLICY IF EXISTS の後に作る）。書き手の cron と埋める CLI は別の PR。
 -- 権限: 表は anon・authenticated が SELECT だけ。読み手2つは anon・authenticated・service_role が EXECUTE。書き手は service_role だけ。
--- 適用前（読み取り）: SELECT count(*) FROM pg_proc WHERE proname IN ('compute_course_daily_counts','get_course_rate_baseline','get_waku_nari_baseline'); 期待 0
---   SELECT to_regclass('public.course_daily_counts'), to_regclass('public.waku_nari_daily_counts'); 期待 null・null
--- 適用後・埋めた後の確認は PR 本文と db-draft.md §10。
 -- 戻し: DROP FUNCTION IF EXISTS public.get_course_rate_baseline(DATE); DROP FUNCTION IF EXISTS public.get_waku_nari_baseline(DATE, SMALLINT);
 --   DROP FUNCTION IF EXISTS public.compute_course_daily_counts(DATE, DATE); DROP TABLE IF EXISTS public.course_daily_counts; DROP TABLE IF EXISTS public.waku_nari_daily_counts;
 
