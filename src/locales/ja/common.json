@@ -3397,7 +3397,7 @@
       "listPeriodVenueSince": "{{items}}は会場公式サイトの集計（{{date}}〜）。",
       "listPeriodVenue": "{{items}}は会場公式サイトの集計。",
       "listPeriodItemSep": "・",
-      "listPeriodSentenceSep": "",
+      "listPeriodJoin": "{{rate2}}{{power}}{{venue}}",
       "championshipHistoryHeading": "優勝した日・選手",
       "championshipHistoryEmpty": "現行モーターの使用開始以降、優勝戦での1着記録はまだありません",
       "championshipHistoryUnknownGeneration": "現行モーターの使用開始日が取得できていないため、表示していません（入れ替え前の別モーターの記録が混ざるのを避けるため）",

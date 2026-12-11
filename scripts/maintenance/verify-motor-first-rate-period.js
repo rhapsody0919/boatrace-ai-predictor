@@ -40,7 +40,7 @@ const PERIOD_JA = "集計期間: 2連率は入れ替えから節の初日まで�
 const PERIOD = {
   en: "Period: The top-2 rate runs from the motor replacement to the first day of the series (BOAT RACE official cumulative). The power index covers runs from the replacement on 2026/04/16 up to just before this race. 1st-place rate, Finals, Championships: the venue's official totals.",
   ko: "집계 기간: 2연대율은 모터 교체부터 시리즈 첫날까지(BOAT RACE 공식 누계). 기력 지수는 2026/04/16 교체 이후 이 레이스 직전까지. 1착률, 우승전 진출, 우승: 경기장 공식 사이트 집계.",
-  "zh-TW": "統計期間: 2連率為更換馬達起至節次首日（BOAT RACE官方累計）。機力指數為2026/04/16更換以後，至本場比賽之前。第1名率・優出數・優勝數為賽場官方網站統計。",
+  "zh-TW": "統計期間: 2連率為更換馬達起至節次首日（BOAT RACE官方累計）。機力指數為2026/04/16更換以後，至本場比賽之前。第1名率、優出數、優勝數為賽場官方網站統計。",
 };
 
 await i18next.use(initReactI18next).init({

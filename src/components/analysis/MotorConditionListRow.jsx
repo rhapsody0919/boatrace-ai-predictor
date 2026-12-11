@@ -34,13 +34,13 @@ function listPeriod(t, { firstMeet, generationStart, firstPlaceStatsStart, showF
     : firstPlaceStatsStart && showFirstPlaceRate
       ? t("analysis.motor.listPeriodVenueSince", { items: items.join(itemSep), date: slashDate(firstPlaceStatsStart) })
       : t("analysis.motor.listPeriodVenue", { items: items.join(itemSep) });
-  return [
-    t(firstMeet ? "analysis.motor.listPeriodRate2Fresh" : "analysis.motor.listPeriodRate2Official"),
-    generationStart
+  return t("analysis.motor.listPeriodJoin", {
+    rate2: t(firstMeet ? "analysis.motor.listPeriodRate2Fresh" : "analysis.motor.listPeriodRate2Official"),
+    power: generationStart
       ? t("analysis.motor.listPeriodPowerIndexSince", { date: slashDate(generationStart) })
       : t("analysis.motor.listPeriodPowerIndex"),
-    venue,
-  ].filter(Boolean).join(t("analysis.motor.listPeriodSentenceSep"));
+    venue: venue ?? "",
+  }).trim();
 }
 
 // 2連率の見出しの「?」（表に1つ）。1着率の列があるときは期間の断りの文つきのキー
