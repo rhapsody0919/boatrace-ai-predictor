@@ -22,8 +22,8 @@ const slashDate = (date) => date.replaceAll("-", "/");
 
 // 表の見出しの「?」の頭の「集計期間: …」（plan.md §14）。列ごとに期間と出どころが違うので、列の順に1文ずつ
 // （最初の節の2連率は自前の値なので、公式の累計とは別の文。wording-editor 2026-12-11）
-function listPeriod(t, language, { firstMeet, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
-  const cjk = /^(ja|zh)/.test(language ?? "ja");
+function listPeriod(t, i18n, { firstMeet, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
+  const cjk = /^(ja|zh)/.test(i18n?.language ?? "ja");
   const items = [
     showFirstPlaceRate && t("analysis.motor.firstPlaceRateHeader"),
     showFinalCount && t("analysis.motor.finalCountHeader"),
@@ -43,8 +43,19 @@ function listPeriod(t, language, { firstMeet, generationStart, firstPlaceStatsSt
   ].filter(Boolean).join(cjk ? "" : " ");
 }
 
-export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null }) {
+// 2連率の見出しの「?」（表に1つ）。1着率の列があるときは期間の断りの文つきのキー
+function Rate2HeadHint(cols) {
   const { t, i18n } = useTranslation();
+  return (
+    <TermHintButton
+      termKey={cols.showFirstPlaceRate ? "motorOfficialRate2GapFirstRate" : "motorOfficialRate2Gap"}
+      period={listPeriod(t, i18n, cols)}
+    />
+  );
+}
+
+export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null }) {
+  const { t } = useTranslation();
   // 入れ替え後で期間を切り詰めた（使用開始日から数えた）ときは「過去90日」と書かず、始まりの日を書く
   // （ドリルダウンの要約と同じ。windows-inventory.md §9 Q1、オーナー 2026-11-29）
   const period =
@@ -74,10 +85,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               : "analysis.motor.officialRate2Header",
           )}
           {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
-          <TermHintButton
-            termKey={showFirstPlaceRate ? "motorOfficialRate2GapFirstRate" : "motorOfficialRate2Gap"}
-            period={listPeriod(t, i18n?.language, { firstMeet, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount })}
-          />
+          <Rate2HeadHint {...{ firstMeet, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }} />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
