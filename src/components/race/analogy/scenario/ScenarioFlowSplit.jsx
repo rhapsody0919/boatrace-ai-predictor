@@ -3,9 +3,13 @@ import { useTranslation } from "react-i18next";
 import FinishSankey from "../FinishSankey";
 import AnalogySplit from "../AnalogySplit";
 import TrifectaList from "../TrifectaList";
+import TermHintButton from "../../TermHintButton";
+import { fmtDate } from "../../../../utils/analogyFormat";
 
+// period: シナリオの元の過去レースの期間 [from, to]（data.scenario.period）。無ければ「?」に期間の行を出さない
 export default function ScenarioFlowSplit({
   c,
+  period,
   racePick,
   racePanel,
   togglePick,
@@ -17,12 +21,16 @@ export default function ScenarioFlowSplit({
   setBand,
 }) {
   const { t } = useTranslation();
+  const periodText = period
+    ? t("aiPredictionTab.analogy.period", { from: fmtDate(period[0]), to: fmtDate(period[1]) })
+    : undefined;
   return (
         <AnalogySplit
           fig={
             <div className="af-scn-blk">
               <h4 className="af-h4">
                 {t("aiPredictionTab.analogy.flow.heading")}
+                <TermHintButton termKey="sonarFlow" period={periodText} />
               </h4>
               <FinishSankey
                 tri={c.tri}
@@ -40,6 +48,7 @@ export default function ScenarioFlowSplit({
           <div className="af-scn-blk">
             <h4 className="af-h4">
               {t("aiPredictionTab.analogy.similar.triHeading")}
+              <TermHintButton termKey="sonarTrifecta" period={periodText} />
             </h4>
             <TrifectaList
               tri={c.tri}
