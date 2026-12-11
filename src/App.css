@@ -902,6 +902,11 @@ input:focus-visible,
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  /* スリットの点線が数字を横切って読みにくいので、絵の地の色の縁取りで線を数字の下に隠す */
+  paint-order: stroke;
+  stroke: #174566;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .rr-formation-svg .rr-fm-flying {
