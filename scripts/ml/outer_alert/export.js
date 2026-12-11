@@ -32,15 +32,18 @@ export const chunksOf = (xs, size) => Array.from({ length: Math.ceil(xs.length /
 
 /**
  * 今日のレースの入力（純関数）。raceRows は buildMainWindowRows の race_facts の形の行、entries は race_entries の行
- * @param {{ raceRows: object[], entries: object[], deadlines: Map<string, string|null>, seriesDayByVenue: Map<number, number> }} input
+ * 支部は race_entries.branch（出走表の取得 race_info が発走60分前に書く）を優先し、無ければ branchById（racer_profiles.branch、
+ * 期の成績の取り込みが書く最新の支部）で埋める。朝 07:40・08:10 はほとんどのレースが取得の前で、race_entries.branch がほぼ空（12/11 の
+ * 07:40 の回で埋まり 0.6%）。翌日に組み直す値は race_entries.branch が入った後なので、埋めないと home が朝と翌日で食い違う（plan §9 の公開の条件）
+ * @param {{ raceRows: object[], entries: object[], deadlines: Map<string, string|null>, seriesDayByVenue: Map<number, number>, branchById?: Map<number, string> }} input
  */
-export function buildRaceInputs({ raceRows, entries, deadlines, seriesDayByVenue }) {
+export function buildRaceInputs({ raceRows, entries, deadlines, seriesDayByVenue, branchById = new Map() }) {
   const boatsOf = new Map();
   for (const e of entries) {
     if (e.racer_id == null) continue; // 選手の無い枠は艇に数えない（6艇そろうかは predict.py の関門）
     boatsOf.set(e.race_id, [...(boatsOf.get(e.race_id) ?? []), {
       boat: e.boat_number, rid: e.racer_id, cls: e.grade ?? null, nwr: num(e.win_rate), lwr: num(e.local_win_rate),
-      m2: num(e.motor_2rate), age: num(e.age), branch: e.branch ?? null,
+      m2: num(e.motor_2rate), age: num(e.age), branch: e.branch || branchById.get(e.racer_id) || null,
     }]);
   }
   return raceRows
@@ -107,6 +110,16 @@ async function rpcHistory(client, racerIds, date) {
   return mergeHistory(parts);
 }
 
+/** racer_profiles の支部（選手ごと）。.in() は1000行の上限と URL の長さを避けて200人ずつ */
+async function profileBranches(client, racerIds) {
+  const out = new Map();
+  for (const ids of chunksOf([...new Set(racerIds)], 200)) {
+    const rows = await fetchAll("racer_profiles", "racer_id,branch", (q) => q.in("racer_id", ids).order("racer_id"), { client });
+    for (const r of rows) if (r.branch) out.set(r.racer_id, r.branch);
+  }
+  return out;
+}
+
 /** 前日の race_facts の行数と has_result の数（日の関門。前日の結果が入っていない朝を値の固定から外す、plan §9） */
 async function prevDay(client, date) {
   const prev = addDaysToDateString(date, -1);
@@ -127,7 +140,11 @@ export async function exportInputs({ client, date }) {
   const { grades, kinds, official } = overrideMapsOf(overrides);
   const { raceRows } = buildMainWindowRows(window, grades, kinds, sexById, official);
   const deadlines = new Map(window.races.map((r) => [r.race_id, r.start_time ?? null]));
-  const races = buildRaceInputs({ raceRows, entries, deadlines, seriesDayByVenue });
+  const branchById = await profileBranches(client, entries.filter((e) => e.racer_id != null && !e.branch).map((e) => e.racer_id));
+  const races = buildRaceInputs({ raceRows, entries, deadlines, seriesDayByVenue, branchById });
+  const seated = entries.filter((e) => e.racer_id != null);
+  const filled = seated.filter((e) => !e.branch && branchById.has(e.racer_id)).length;
+  console.log(`支部: 出走表 ${seated.filter((e) => e.branch).length}艇・選手の表で埋めた ${filled}艇・無し ${seated.length - seated.filter((e) => e.branch).length - filled}艇`);
   const racerIds = [...new Set(races.flatMap((r) => r.boats.map((b) => b.rid)))].sort((a, b) => a - b);
   return {
     race_date: date, exported_at: new Date().toISOString(), races,
