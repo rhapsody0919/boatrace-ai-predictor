@@ -1,6 +1,4 @@
 import { useTranslation } from "react-i18next";
-import ScenarioFold from "./ScenarioFold";
-import NoteList from "./NoteList";
 import { BOAT_COLORS } from "../../../utils/colors";
 import { SCOPE_FLOW, SCOPE_SUBTEXT, SCOPE_TEXT } from "./analogyColors";
 import { fmtCount } from "../../../utils/analogyFormat";
@@ -15,8 +13,8 @@ import { SANKEY_W as W, SANKEY_X as X, sankeyLayout } from "./sankeyLayout";
  *   onNot1: (v: boolean) => void}} props
  * 帯の選択（band・onBand）も親が持つ。帯を押すと、よく出た3連単がその帯の内訳に絞られる（BOA-816、ユーザー
  * 決定の案1。帯は押したときの first・not1 を持ち、それらが変わったら外れる）
- * scenario が true のとき（展開シナリオ、承認モック mock-scenario-v1）は、押すと件数の案内を上の1回だけにし、
- * 見方は44pxの折りたたみにする
+ * scenario が true のとき（展開シナリオ、承認モック mock-scenario-v1）は、押すと件数の案内を上の1回だけにする。
+ * 見方（薄い帯・2着→3着の帯・1着で絞る）は見出しの「?」（termHints.sonarFlow）に移した（オーナー承認 12/10）
  */
 export default function FinishSankey({
   tri,
@@ -52,7 +50,7 @@ export default function FinishSankey({
     t(`${k}.link`, { from: p + 1, a, to: p + 2, b, n: fmtCount(c) });
   return (
     <div className="af-flow">
-      {/* 見方は1行だけ上に、残りは下の折りたたみ（承認モック sonar-tab v3） */}
+      {/* 見方は1行だけ上に、残りは見出しの「?」（オーナー承認 12/10。以前は下の折りたたみ） */}
       <p className="af-sub">{t(`${k}.ledeShort`)}</p>
       <div className="af-seg" role="group" aria-label={t(`${k}.filter`)}>
         {[
@@ -97,16 +95,6 @@ export default function FinishSankey({
               ? t(`${k}.firstNote`, { b: first, n: fmtCount(col[0][first]) })
               : t(`${k}.hint`)}
         </p>
-      )}
-      {scenario ? (
-        <ScenarioFold title={t(`${k}.howTo`)} preview={t(`${k}.howToPreview`)}>
-          <NoteList texts={[t(`${k}.drawAll`), t(`${k}.note`)]} />
-        </ScenarioFold>
-      ) : (
-        <details className="af-details">
-          <summary>{t(`${k}.howTo`)}</summary>
-          <NoteList texts={[t(`${k}.drawAll`), t(`${k}.note`)]} />
-        </details>
       )}
     </div>
   );

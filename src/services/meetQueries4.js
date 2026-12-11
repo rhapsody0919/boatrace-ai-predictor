@@ -9,6 +9,7 @@ import {
   runFinishLabel,
 } from "../pure/seriesPoints.js";
 import { pickMeetPretestByRacer } from "../utils/pretestRows";
+import { rankedCountByDate } from "../pure/pretestRankOf.js";
 import { JOINT_FINAL_SLOTS } from "../pure/jointMeetSeries.js";
 
 // **残りの予選走数**（表示中のレースを含む）。公式の「必要得点」は
@@ -375,6 +376,8 @@ function runFieldsOf(ctx, { pretest, meetExhibition, meetStarts }) {
         ),
       ),
     ),
+    // 前検の「N人中」の N（日付ごとの、順位のある行の数）。選手の採った行と同じ日の写しを数える
+    pretestRankedCountByDate: rankedCountByDate(pretest),
     entries: entriesOf({
       meetRows,
       raceId,

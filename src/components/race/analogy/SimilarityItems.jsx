@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import TermHintButton from "../TermHintButton";
 import { fmtCount, fmtPct } from "../../../utils/analogyFormat";
 import {
   inDistance,
@@ -157,6 +158,7 @@ function SimilarityTable({
  * @param {{neighbors: object[], items: object[], exhibitionStage: boolean, conditions: object,
  *   poolRate: Record<string, number>, poolRateExhibition: boolean, today: object|null}} props
  *   poolRateExhibition は、展示後の段が展示で決まる項目の pool_rate を今日の展示の値で数え直したか（#1296）
+ *   period は「?」の集計期間の行。「?」は <summary> の中に置くと開閉と重なるので、開いた中の頭の1行の末に置く
  */
 export default function SimilarityItems({
   neighbors,
@@ -166,6 +168,7 @@ export default function SimilarityItems({
   poolRate,
   poolRateExhibition,
   today,
+  period,
 }) {
   const { t } = useTranslation();
   const n = neighbors.length;
@@ -175,7 +178,10 @@ export default function SimilarityItems({
   return (
     <details className="af-details">
       <summary>{t(`${k}.likeSummary`)}</summary>
-      <p className="af-sub">{t(`${k}.likeLede`, { n: fmtCount(n) })}</p>
+      <p className="af-sub">
+        {t(`${k}.likeLede`, { n: fmtCount(n) })}{" "}
+        <TermHintButton termKey="sonarLikeItems" period={period} />
+      </p>
       {fixed.length > 0 && <p className="af-foot">{t(`${k}.likeFixed`)}</p>}
       {strong.length ? (
         <SimilarityRows list={strong} rates={rates} today={today} />

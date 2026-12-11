@@ -6,7 +6,7 @@
  *   (b) workflow: workflow_dispatch だけで起動し（schedule を使わない・日付の入力を持たない）、concurrency の group と失敗の Slack がある
  *   (c) レジストリ: outer_alert_dispatch は monitor・failureAlertAfter 1、validateRegistry が通る
  *   (d) api/cron: maxDuration がレジストリと一致し、モードのゲートを掛け、outer_alert_morning を起動する
- *   (e) vercel.json: cron は H3 で足す。あるなら UTC 22:40・23:10（JST 07:40・08:10）の2本だけ
+ *   (e) vercel.json: cron は UTC 22:40・23:10（JST 07:40・08:10）の2本だけ（H3 で足した）
  *
  * 使い方: node scripts/maintenance/verify-outer-alert-dispatch.js
  */
@@ -117,8 +117,8 @@ function fakeFetch() {
 {
   const crons = vercel.crons.filter((c) => c.path === "/api/cron/outer-alert-dispatch").map((c) => c.schedule).sort();
   check(
-    crons.length === 0 || same(crons, SCHEDULES),
-    "(e) vercel.json: 無い（H3 の前）か、UTC 22:40・23:10（JST 07:40・08:10）の2本だけ",
+    same(crons, SCHEDULES),
+    "(e) vercel.json: UTC 22:40・23:10（JST 07:40・08:10）の2本だけ",
     JSON.stringify(crons),
   );
 }

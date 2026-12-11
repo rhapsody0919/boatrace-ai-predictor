@@ -2735,6 +2735,8 @@
     "sparkStMeta": "平均 {{avg}}（{{n}}場）／平常 {{base}}",
     "sparkStDiff": "差 {{diff}}",
     "sparkExMetaRank": "前檢 {{value}}（第{{rank}}名）",
+    "sparkExMetaRankOf": "前檢 {{value}}（{{total}}人中第{{rank}}名）",
+    "sparkPretestOfNote": "前檢的「N人中」是當日官方前檢表中有成績的選手人數（缺賽等沒有成績的選手不計入）。SG與G2同時舉辦的梯次，官方表會分成兩份各自排名，因此只顯示名次。",
     "compareTrendTitle": "6艇的本梯次走勢",
     "trendChartRange": "橫軸為日期（{{from}}〜{{to}}）。同一天出賽2場時左右錯開，該選手未出賽的日子線會中斷。圖右端的數字為各艇上一場的數值。",
     "trendChartRangeOneDay": "橫軸為日期（{{day}}）。當天出賽2場的選手左右錯開。圖右端的數字為各艇上一場的數值。",

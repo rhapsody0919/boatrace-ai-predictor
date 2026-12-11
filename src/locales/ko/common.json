@@ -2735,6 +2735,8 @@
     "sparkStMeta": "평균 {{avg}}（{{n}}주）／평소 {{base}}",
     "sparkStDiff": "차이 {{diff}}",
     "sparkExMetaRank": "전검 {{value}}（{{rank}}위）",
+    "sparkExMetaRankOf": "전검 {{value}}（{{total}}명 중 {{rank}}위）",
+    "sparkPretestOfNote": " 전검의 \"N명 중\"은 그날 공식 전검 표에서 타임이 있는 선수의 수입니다(결장 등으로 타임이 없는 선수는 포함하지 않습니다). SG와 G2를 함께 여는 시리즈는 공식 표가 둘로 나뉘어 순위가 매겨지므로, 순위만 표시합니다.",
     "compareTrendTitle": "6정의 이번 시리즈 추이",
     "trendChartRange": "가로축은 날짜({{from}}~{{to}})입니다. 하루에 2번 달린 날은 좌우로 나누고, 그 선수가 달리지 않은 날은 선을 끊었습니다. 그래프 오른쪽 끝의 숫자는 각 보트의 직전 경주 값입니다.",
     "trendChartRangeOneDay": "가로축은 날짜({{day}})입니다. 하루에 2번 달린 선수는 좌우로 나눴습니다. 그래프 오른쪽 끝의 숫자는 각 보트의 직전 경주 값입니다.",
