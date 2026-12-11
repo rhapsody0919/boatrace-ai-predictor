@@ -112,3 +112,35 @@
   font-size: var(--font-size-2xs);
   font-weight: 600;
 }
+/* 全幅の断りは 1280px 以上の3列のときだけ出す */
+.today-caution-split__disclaimer-wide {
+  display: none;
+}
+/* 1280px 以上は「崩れやすい｜堅め｜会場の表」の3列（オーナー承認 2026-12-11）。1200〜1279px は1列が約330px で窮屈なので上の2段のまま */
+@media (min-width: 1280px) {
+  .today-caution-split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 360px;
+  }
+  .today-caution-split__list {
+    display: contents;
+  }
+  .today-caution-split__venues {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .today-caution-split .today-caution-races {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .today-caution-split__list .today-caution-races__disclaimer {
+    display: none;
+  }
+  .today-caution-split__disclaimer-wide {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  /* 見出しの「?」だけが次の行に落ちないよう、最後の語と一緒に折る */
+  .today-caution-split__tail {
+    white-space: nowrap;
+  }
+}

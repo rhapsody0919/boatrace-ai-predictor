@@ -69,6 +69,8 @@ function RaceFold({ label, races, closed }) {
   );
 }
 
+const DISCLAIMER = "過去の実績の割合で、今日の結果を保証するものではありません。";
+
 /** 一覧。締切前の先頭6件を出し、締切前の残りと締切済みは畳む */
 function RaceList({ races, nowHHMM, title, emptyMessage, after = null }) {
   const { t } = useTranslation();
@@ -182,24 +184,24 @@ export default function TodayInCaution({ day }) {
         <RaceList
           races={high}
           nowHHMM={nowHHMM}
-          title={<>イン崩れ注意度が「崩れやすい」のレース{hint}</>}
+          title={<>イン崩れ注意度が「崩れやすい」の<span className="today-caution-split__tail">レース{hint}</span></>}
           emptyMessage="イン崩れ注意度が「崩れやすい」のレースはありません"
         />
         <RaceList
           races={low}
           nowHHMM={nowHHMM}
-          title={<>イン崩れ注意度が「堅め」のレース{hint}</>}
+          title={<>イン崩れ注意度が「堅め」の<span className="today-caution-split__tail">レース{hint}</span></>}
           emptyMessage="イン崩れ注意度が「堅め」のレースはありません"
           after={
-            <p className="today-caution-races__disclaimer">
-              過去の実績の割合で、今日の結果を保証するものではありません。
-            </p>
+            <p className="today-caution-races__disclaimer">{DISCLAIMER}</p>
           }
         />
       </div>
       <div className="today-caution-split__venues">
         <VenueCounts venues={venues} ic={ic} hint={hint} />
       </div>
+      {/* 1280px 以上の3列では、両方の一覧に掛かる断りを3列の下に全幅で出す（一覧の中の物は CSS で隠す） */}
+      <p className="today-caution-races__disclaimer today-caution-split__disclaimer-wide">{DISCLAIMER}</p>
     </div>
   );
 }
