@@ -95,7 +95,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/predictionAssistScope.js` | 思考アシスト（BOA-430）の画面のモデルのうち、範囲・荒れ・類似レース・級の並び・最良値・決まり手の計算。純粋関数だけ。 | b1Cell, sameClassLabel, baseVerdict, roughCard, roughWithInCaution ほか12件 |
 | `src/pure/predictionAssistState.js` | 思考アシストのページの状態（useReducer の初期値と操作）と、画面の部品に依らない取り出し。 | createAssistReducer, deepRunsOf, placeAxisOf, courseByBoatOf, buildBetSummary ほか3件 |
 | `src/pure/predictionModel.js` | — | makePrediction |
-| `src/pure/pretestRankOf.js` | 前検の順位に「N人中」を添えるときの N を決める（M2 比べる相手と母数、取りまとめ 2026-12-10・12-11）。 | rankedCountByDate, pretestTotalOf |
+| `src/pure/pretestRankOf.js` | 前検の順位に「N人中」を添えるときの N を決める（M2 比べる相手と母数、取りまとめ 2026-12-10・12-11）。 | rankedCountByDate, pretestTotalOf, pretestTableTotalOf |
 | `src/pure/raceId.js` | selectedRace からDBの race_id（YYYY-MM-DD-VV-RR）を導出する | getRaceId, parseRaceId, raceWindowStart |
 | `src/pure/raceIndicatorText.js` | レース分析指標の字の小さな部品（決まり手・部品名の訳、数値化、オリジナル展示の行の素、展示進入・想定コース1着率の字）。画面の部品 | originalExhibitionKindLabels, buildOriginalExhibitionRowBases, isExhibitionCourseOutOfRange, expectedCourseWinRateText, TECHNIQUE_KEY_BY_NAME ほか7件 |
 | `src/pure/raceModel.js` | — | makeRaceEntry, makeRace |
@@ -119,6 +119,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerRunsTables.js` | RPC get_racer_runs（マイグレーション 212・213、ADR-0113）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerRuns |
 | `src/pure/racerScopedRunTables.js` | RPC get_racer_scoped_race_rows（マイグレーション 203）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerScopedRuns |
 | `src/pure/racerStBaseline.js` | 選手ページの ST の推移に引く「今の級×同じ進入コースの全国平均」（オーナー 2026-11-27、ファン4人の議論の推奨）。 | stCourseGradeAvg |
+| `src/pure/racerStRanking.js` | 選手どうしの ST の順位表「スタートの速さランキング」の計算（純関数。オーナー承認 2026-12-11 のモック v2）。 | isListedRow, rankingMetricsOf, buildStRanking, RANKING_WINDOW, RANKING_MAX_DAYS ほか2件 |
 | `src/pure/racerStartMetrics.js` | 選手ページ「スタートの速さ」の札と、STの推移のトップSTの印の計算（純関数。オーナー承認 2026-12-10 のモック v5）。 | raceStStanding, summarizeStartMetrics, COURSE_BASELINE, COURSE_BASELINE_PERIOD, START_METRICS_WINDOW |
 | `src/pure/racerStructuredData.js` | 選手ページ（/racer/:id）の構造化データ（ProfilePage＋Person・BreadcrumbList の JSON-LD）。人の画面（Racer… | racerStructuredData |
 | `src/pure/racerTermProgress.js` | — | termStartOf, termProgress, termChartValues |
@@ -803,4 +804,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 761 ファイル / export 4090 件。
+対象 762 ファイル / export 4098 件。

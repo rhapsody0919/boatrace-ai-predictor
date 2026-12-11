@@ -32,7 +32,8 @@ function BubbleIcon() {
 }
 
 /**
- * 下へ読み進めている間は小さく（アイコンだけに）し、上へ戻すか先頭の近くで元に戻す。
+ * 下へ読み進めている間は小さく（アイコンだけに）し、上へ戻すか先頭の近く・最下部の近くで元に戻す
+ * （最下部: 1439px 以下は下へ読む間は隠すので、フッターに入口の無いページで読み終えた所に入口が無くなる、2026-12-11）。
  * 向きが変わった位置（turn）からの移動量で決める: 読み込みで本文の高さが変わると
  * スクロール位置が数px 上下するので、1回のイベントの差では決めない（小さく→元に→小さく、とちらつく）。
  * 移動量は scrollY の差でなく、画面の中ほどの要素が画面の上で動いた量で測る: 読み進めた後に上の中身が
@@ -43,6 +44,7 @@ const SHRINK_AFTER_DOWN = 8;
 const RESTORE_AFTER_UP = 40;
 const NEAR_TOP = 40;
 const SHRINK_BELOW = 80;
+const NEAR_BOTTOM = 40;
 
 /** 画面の中ほどにある、ページと一緒に動く要素（固定表示の中の物・html・body は除く） */
 function pickAnchor() {
@@ -94,7 +96,9 @@ function useShrinkOnScroll() {
       )
         pos += y - lastY;
       repick();
-      if (y < NEAR_TOP) setMini(false);
+      const atEnd =
+        y + window.innerHeight >= document.documentElement.scrollHeight - NEAR_BOTTOM;
+      if (y < NEAR_TOP || atEnd) setMini(false);
       if (pos === lastPos) return;
       const nowDown = pos > lastPos;
       if (nowDown !== down) {
@@ -102,7 +106,7 @@ function useShrinkOnScroll() {
         turn = lastPos;
       }
       lastPos = pos;
-      if (y < NEAR_TOP || turn - pos >= RESTORE_AFTER_UP) setMini(false);
+      if (y < NEAR_TOP || atEnd || turn - pos >= RESTORE_AFTER_UP) setMini(false);
       else if (y > SHRINK_BELOW && pos - turn >= SHRINK_AFTER_DOWN)
         setMini(true);
     };
