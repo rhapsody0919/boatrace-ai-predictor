@@ -22,8 +22,8 @@ const slashDate = (date) => date.replaceAll("-", "/");
 
 // 表の見出しの「?」の頭の「集計期間: …」（plan.md §14）。列ごとに期間と出どころが違うので、列の順に1文ずつ
 // （最初の節の2連率は自前の値なので、公式の累計とは別の文。wording-editor 2026-12-11）
-function listPeriod(t, i18n, { firstMeet, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
-  const cjk = /^(ja|zh)/.test(i18n?.language ?? "ja");
+function listPeriod(t, { firstMeet, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
+  const itemSep = t("analysis.motor.listPeriodItemSep");
   const items = [
     showFirstPlaceRate && t("analysis.motor.firstPlaceRateHeader"),
     showFinalCount && t("analysis.motor.finalCountHeader"),
@@ -32,24 +32,24 @@ function listPeriod(t, i18n, { firstMeet, generationStart, firstPlaceStatsStart,
   const venue = items.length === 0
     ? null
     : firstPlaceStatsStart && showFirstPlaceRate
-      ? t("analysis.motor.listPeriodVenueSince", { items: items.join(cjk ? "・" : ", "), date: slashDate(firstPlaceStatsStart) })
-      : t("analysis.motor.listPeriodVenue", { items: items.join(cjk ? "・" : ", ") });
+      ? t("analysis.motor.listPeriodVenueSince", { items: items.join(itemSep), date: slashDate(firstPlaceStatsStart) })
+      : t("analysis.motor.listPeriodVenue", { items: items.join(itemSep) });
   return [
     t(firstMeet ? "analysis.motor.listPeriodRate2Fresh" : "analysis.motor.listPeriodRate2Official"),
     generationStart
       ? t("analysis.motor.listPeriodPowerIndexSince", { date: slashDate(generationStart) })
       : t("analysis.motor.listPeriodPowerIndex"),
     venue,
-  ].filter(Boolean).join(cjk ? "" : " ");
+  ].filter(Boolean).join(t("analysis.motor.listPeriodSentenceSep"));
 }
 
 // 2連率の見出しの「?」（表に1つ）。1着率の列があるときは期間の断りの文つきのキー
 function Rate2HeadHint(cols) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   return (
     <TermHintButton
       termKey={cols.showFirstPlaceRate ? "motorOfficialRate2GapFirstRate" : "motorOfficialRate2Gap"}
-      period={listPeriod(t, i18n, cols)}
+      period={listPeriod(t, cols)}
     />
   );
 }

@@ -3396,6 +3396,8 @@
       "listPeriodPowerIndex": "機力指數為更換以後，至本場比賽之前。",
       "listPeriodVenueSince": "{{items}}為賽場官方網站統計（{{date}}起）。",
       "listPeriodVenue": "{{items}}為賽場官方網站統計。",
+      "listPeriodItemSep": "・",
+      "listPeriodSentenceSep": "",
       "championshipHistoryHeading": "優勝紀錄",
       "championshipHistoryEmpty": "目前馬達啟用後，尚無優勝戰奪冠紀錄",
       "championshipHistoryUnknownGeneration": "由於無法取得目前馬達的啟用日期，因此不予顯示（以免混入更換前同號碼的其他馬達紀錄）",
