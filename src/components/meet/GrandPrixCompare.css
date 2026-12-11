@@ -1,0 +1,140 @@
+/* グランプリの特集の「出場18人の比べ」。カードの枠は GrandPrixCharts.css の .gp-card、タブは期ごとの成績の段と同じ見た目 */
+.gpc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.gpc .gp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.gpc-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.gpc-tab {
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.gpc-tab[aria-selected="true"] {
+  background: var(--gp-sg);
+  color: var(--color-white);
+  font-weight: 700;
+}
+
+.gpc .gpc-sub {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.gpc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gpc-row {
+  display: grid;
+  grid-template-columns: 4.2em 5.4em minmax(0, 1fr) 6.8em;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: 30px;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.gpc-ends {
+  min-height: 20px;
+  font-size: var(--font-size-xs);
+  cursor: default;
+}
+
+.gpc-ends .gpc-track {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gpc-rank {
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gpc-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gpc-track {
+  position: relative;
+  align-self: stretch;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.gpc-avg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dotted var(--text-secondary);
+}
+
+.gpc-dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+}
+
+.gpc-val {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gpc-val b {
+  color: var(--text-primary);
+}
+
+.gpc-n {
+  font-size: var(--font-size-xs);
+}
+
+.gpc-row--weak .gpc-val b,
+.gpc-row--weak .gpc-name {
+  color: var(--text-secondary);
+}
+
+/* 選んだ1人（行を押すか ?racer=<登番>） */
+.gpc-row--on {
+  background: var(--gp-sg-soft);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.gpc-row--on .gpc-dot {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--gp-sg);
+}

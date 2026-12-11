@@ -141,6 +141,9 @@ export function buildCourseRows(rows, periods = COURSE_SUM_PERIODS) {
       top2Rate: show ? ratio(p1 + p2, entries) * 100 : null,
       top3Rate: show ? ratio(p1 + p2 + p3, entries) * 100 : null,
       avgSt: show && stN > 0 ? stWeighted / stN : null,
+      // 全コースの平均ST を同じ重みで合算するための素の和（進入の数の線に依らない。グランプリの特集の18人の比べ）
+      stSum: stWeighted,
+      stRuns: stN,
     };
   });
 
