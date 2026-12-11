@@ -1880,7 +1880,7 @@
         "pickCompare": "在列表中比較",
         "legendCenter": "越靠中心相似度越高",
         "legendSector": "扇形＝第1名的艇",
-        "legendTap": "點選：在下方列出附近5場",
+        "legendTap": "點選：列出附近5場",
         "legendHold": "長按：在原處顯示該場的資訊（電腦請將滑鼠移到上方）",
         "keyErr": "場數少時的波動範圍（點選長條）",
         "keyErrShort": "場數少時的波動範圍",
