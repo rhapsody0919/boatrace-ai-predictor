@@ -85,6 +85,17 @@ function WinsSection() {
   );
 }
 
+/** PC（1200px 以上）は賞金と優勝を横に並べ、長い優勝の一覧の横で賞金を貼り付ける（オーナー承認 2026-12-11）。それ未満は賞金だけ（優勝は推移の図の後） */
+function PrizeAndWins({ wide }) {
+  if (!wide) return <PrizeSection />;
+  return (
+    <div className="gp-pair">
+      <PrizeSection />
+      <WinsSection />
+    </div>
+  );
+}
+
 function PrizeSection() {
   return (
     <Section
@@ -184,15 +195,7 @@ export default function GrandPrixPage() {
           failed={gpToday.failed}
           onRetry={gpToday.retry}
         />
-        {/* PC（1200px 以上）は賞金と優勝を横に並べ、長い優勝の一覧の横で賞金を貼り付ける（オーナー承認 2026-12-11）。それ未満は今の順 */}
-        {wide ? (
-          <div className="gp-pair">
-            <PrizeSection />
-            <WinsSection />
-          </div>
-        ) : (
-          <PrizeSection />
-        )}
+        <PrizeAndWins wide={wide} />
         <Section id="gp-trend-h" title="出場18人の期ごとの成績">
           <GrandPrixPeriodTrend racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />
         </Section>

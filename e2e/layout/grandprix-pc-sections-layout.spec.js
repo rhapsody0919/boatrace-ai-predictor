@@ -71,6 +71,14 @@ test.describe("レイアウト: /grandprix の PC の節の並び", () => {
     }
     expect(pc.pageOverflow).toBeLessThanOrEqual(0);
 
+    // 縦の低い画面（1366×768 の機種など）は貼り付けない。貼り付けると下位と出典が画面の下に隠れる
+    await page.setViewportSize({ width: page.viewportSize().width, height: 760 });
+    await page.waitForTimeout(300);
+    const pos = await page.evaluate(
+      () => getComputedStyle(document.querySelector('main.gp-page section[aria-labelledby="gp-prize-h"]')).position,
+    );
+    expect(pos, "縦 760px では賞金を貼り付けない").not.toBe("sticky");
+
     for (const w of [1199, 375]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.waitForTimeout(300);

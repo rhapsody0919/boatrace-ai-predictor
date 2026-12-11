@@ -211,7 +211,10 @@
   .gp-pair > * {
     min-width: 0;
   }
-  /* 優勝の一覧は18人ぶんで賞金の約3倍の高さになる。賞金の順位を箱の中で貼り付け、同じ18人の順を見比べながら読めるようにする */
+}
+/* 優勝の一覧は18人ぶんで賞金の約3倍の高さになる。賞金の順位を箱の中で貼り付け、同じ18人の順を見比べながら読めるようにする。
+   賞金の節は約790px あるので、縦が 880px 未満の画面では下位と出典が隠れる。そこでは貼り付けない（ファン評価 P2） */
+@media (min-width: 1200px) and (min-height: 880px) {
   .gp-pair > section[aria-labelledby="gp-prize-h"] {
     position: sticky;
     top: calc(64px + var(--spacing-4));
