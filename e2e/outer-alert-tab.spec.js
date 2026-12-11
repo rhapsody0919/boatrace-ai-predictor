@@ -51,10 +51,19 @@ const edgeData = {
 // 1着の見込み w。2着・3着は残りの艇で等しく分ける（和は1）。4号艇は新人
 const W = [0.4, 0.2, 0.15, 0.12, 0.08, 0.05];
 const ORDER = [1, 2, 3, 4, 5, 6].flatMap((i) =>
-  [1, 2, 3, 4, 5, 6].flatMap((j) => (j === i ? [] : [1, 2, 3, 4, 5, 6].filter((k) => k !== i && k !== j).map((k) => [i, j, k]))),
+  [1, 2, 3, 4, 5, 6].flatMap((j) =>
+    j === i
+      ? []
+      : [1, 2, 3, 4, 5, 6]
+          .filter((k) => k !== i && k !== j)
+          .map((k) => [i, j, k]),
+  ),
 );
 const TRI = ORDER.map(([i]) => W[i - 1] / 20);
-const sumBy = (pred) => [1, 2, 3, 4, 5, 6].map((b) => ORDER.reduce((s, c, n) => s + (pred(c, b) ? TRI[n] : 0), 0));
+const sumBy = (pred) =>
+  [1, 2, 3, 4, 5, 6].map((b) =>
+    ORDER.reduce((s, c, n) => s + (pred(c, b) ? TRI[n] : 0), 0),
+  );
 const ROW = {
   race_id: RACE_ID,
   racer_ids: [4001, 4002, 4003, 5101, 4005, 4006],
@@ -73,26 +82,40 @@ async function serve(page, { row = ROW, fail = false } = {}) {
     localStorage.setItem("boatai-language", "ja");
     localStorage.setItem("boatai:cookie-consent", "rejected");
   });
-  await page.route("**/api/predictions/**", (route) => route.fulfill({ json: edgeData }));
-  await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 200, json: [] }));
+  await page.route("**/api/predictions/**", (route) =>
+    route.fulfill({ json: edgeData }),
+  );
+  await page.route("**/rest/v1/**", (route) =>
+    route.fulfill({ status: 200, json: [] }),
+  );
   await page.route("**/rest/v1/outer_alert_predictions*", (route) => {
     if (fail) return route.fulfill({ status: 500, json: { message: "boom" } });
-    const single = (route.request().headers()["accept"] ?? "").includes("vnd.pgrst.object");
-    if (single) return row ? route.fulfill({ json: row }) : route.fulfill({ status: 406, json: { code: "PGRST116" } });
+    const single = (route.request().headers()["accept"] ?? "").includes(
+      "vnd.pgrst.object",
+    );
+    if (single)
+      return row
+        ? route.fulfill({ json: row })
+        : route.fulfill({ status: 406, json: { code: "PGRST116" } });
     return route.fulfill({ json: row ? [row] : [] });
   });
 }
 
-const open = (page, q = "&outer=1") => page.goto(`/race/${RACE_ID}?tab=aiPrediction${q}`);
+const open = (page, q = "&outer=1") =>
+  page.goto(`/race/${RACE_ID}?tab=aiPrediction${q}`);
 
 test("機能フラグが無ければ出さない", async ({ page }) => {
   await serve(page);
   await open(page, "");
-  await expect(page.getByText("テスト選手1").first()).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText("テスト選手1").first()).toBeVisible({
+    timeout: 30000,
+  });
   await expect(page.getByTestId("oapc-finish")).toHaveCount(0);
 });
 
-test("?outer=1 で着順の見込み・6×6・3着・120通り・断り1回", async ({ page }) => {
+test("?outer=1 で着順の見込み・6×6・3着・120通り・断り1回", async ({
+  page,
+}) => {
   await serve(page);
   await open(page);
   const finish = page.getByTestId("oapc-finish");
@@ -103,11 +126,15 @@ test("?outer=1 で着順の見込み・6×6・3着・120通り・断り1回", as
   await expect(rows.nth(0).locator(".oapc-win")).toHaveText("40%");
   await expect(rows.nth(0)).toHaveClass(/top/);
   // 1号艇: 2着以内 = 0.4 + (2着が1号艇の組) = 0.4 + 0.6×(1/5) = 52%、3着以内 = 0.4 + 0.6×(2/5) = 64%
-  await expect(rows.nth(0).locator(".oapc-sub")).toHaveText("2着以内 52%・3着以内 64%");
+  await expect(rows.nth(0).locator(".oapc-sub")).toHaveText(
+    "2着以内 52%・3着以内 64%",
+  );
   // 新人の4号艇も C1 の値（オーナー 12/10「C1 にそろえる」）。新人の印だけ添える
   // 2着以内 = 0.12 + 0.88×(1/5) = 29.6% → 30%、3着以内 = 0.12 + 0.88×(2/5) = 47.2% → 47%
   await expect(rows.nth(3).locator(".oapc-win")).toHaveText("12%");
-  await expect(rows.nth(3).locator(".oapc-sub")).toHaveText("2着以内 30%・3着以内 47%");
+  await expect(rows.nth(3).locator(".oapc-sub")).toHaveText(
+    "2着以内 30%・3着以内 47%",
+  );
   await expect(rows.nth(3)).toContainText("B1・新人");
 
   const fs = page.getByTestId("oapc-first-second");
@@ -117,10 +144,17 @@ test("?outer=1 で着順の見込み・6×6・3着・120通り・断り1回", as
   await expect(c12).toHaveAttribute("aria-pressed", "true");
   // 向きは公式の2連単の表と同じ: 列（横）が1着・行（縦）が2着（オーナー 12/11）。
   // 最初のマスの行は2着1号艇で、その行の先頭のマスは1着2号艇（1着1号艇は対角で空き）
-  await expect(fs.getByText("横が1着、縦が2着（2連単の表と同じ並び）")).toBeVisible();
-  const firstRow = fs.locator(".oapc-r").nth(1);
-  await expect(firstRow.locator("button").first()).toHaveAttribute("aria-label", /^1着2号艇・2着1号艇/);
-  await expect(fs.locator(".oapc-r").nth(2).locator("button").first()).toHaveAttribute("aria-label", /^1着1号艇・2着2号艇/);
+  await expect(
+    fs.getByText("横が1着、縦が2着（2連単の表と同じ向き）"),
+  ).toBeVisible();
+  const firstRow = fs.locator(".oapc-r").nth(2); // 0 は軸の名前、1 は艇番の丸
+  await expect(firstRow.locator("button").first()).toHaveAttribute(
+    "aria-label",
+    /^1着2号艇・2着1号艇/,
+  );
+  await expect(
+    fs.locator(".oapc-r").nth(3).locator("button").first(),
+  ).toHaveAttribute("aria-label", /^1着1号艇・2着2号艇/);
   const third = page.getByTestId("oapc-third");
   await expect(third).toContainText("1-2 のとき3着（8.0%）");
   await expect(third.locator(".oapc-t")).toHaveCount(4);
@@ -128,21 +162,33 @@ test("?outer=1 で着順の見込み・6×6・3着・120通り・断り1回", as
   await fs.getByRole("button", { name: /^1着2号艇・2着1号艇/ }).click();
   await expect(third).toContainText("2-1 のとき3着（4.0%）");
 
-  await expect(page.getByText("3連単の全120通りの見込み（高い順）")).toBeVisible();
+  await expect(
+    page.getByText("3連単の全120通りの見込み（高い順）"),
+  ).toBeVisible();
   await expect(page.locator(".oapc-all li")).toHaveCount(120);
-  await expect(page.getByText("舟券の買い目ではありません。結果を保証するものではありません")).toHaveCount(1);
+  await expect(
+    page.getByText(
+      "舟券の買い目ではありません。結果を保証するものではありません",
+    ),
+  ).toHaveCount(1);
 });
 
 test("行の無いレースは何も出さない", async ({ page }) => {
   await serve(page, { row: null });
   await open(page);
-  await expect(page.getByText("テスト選手1").first()).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText("テスト選手1").first()).toBeVisible({
+    timeout: 30000,
+  });
   await expect(page.getByTestId("oapc-finish")).toHaveCount(0);
-  await expect(page.getByText("AI予想の見込みを読み込めませんでした")).toHaveCount(0);
+  await expect(
+    page.getByText("AI予想の見込みを読み込めませんでした"),
+  ).toHaveCount(0);
 });
 
 test("取得の失敗は「データなし」にせず失敗を出す", async ({ page }) => {
   await serve(page, { fail: true });
   await open(page);
-  await expect(page.getByText("AI予想の見込みを読み込めませんでした")).toBeVisible({ timeout: 30000 });
+  await expect(
+    page.getByText("AI予想の見込みを読み込めませんでした"),
+  ).toBeVisible({ timeout: 30000 });
 });

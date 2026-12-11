@@ -107,13 +107,16 @@ function FirstSecond({ p }) {
     <section className="oapc-card" data-testid="oapc-first-second">
       <h3>1着・2着の見込み</h3>
       <p className="oapc-lead">
-        横が1着、縦が2着（2連単の表と同じ並び）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
+        横が1着、縦が2着（2連単の表と同じ向き）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
       </p>
       <div className="oapc-grid">
-        {/* 列と行に直に札を付ける（斜線の「1着＼2着」はどちらの向きか読めない、依頼元 12/11。矢印は画面内で順序の記号なので付けない、wording-editor） */}
-        <span className="oapc-axis">1着</span>
+        {/* 軸の名前は艇番の丸の上の1行に分ける（隅の札は丸と同じ行だと「2着 ①②…」と横に読める、ファン評価 12/11。矢印は順序の記号なので付けない、wording-editor） */}
+        <div className="oapc-r oapc-axes">
+          <span>2着</span>
+          <span>1着</span>
+        </div>
         <div className="oapc-r">
-          <span className="oapc-h oapc-corner">2着</span>
+          <span className="oapc-h" />
           {BOATS.map((i) => (
             <span key={`h${i}`} className="oapc-h">
               <BoatBadge n={i} size="sm" />
