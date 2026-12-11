@@ -1419,6 +1419,9 @@
           "sub": "僅此欄因對齊範圍後場數不足，改用{{venue}}的全部比賽。不論風況的比例（虛線）也是{{venue}}的全部比賽",
           "row": "{{rate}}（不論風況{{all}}）",
           "foot": "{{venue}}風速{{band}}的比賽中，各艇號{{finish}}的比例（{{n}}場）。虛線為{{venue}}的全部比賽。風僅依風速區分（不區分順風、逆風）。過去比賽的風、浪為發賽時的紀錄，今天的數值為展示時點",
+          "footShort": "{{venue}}風速{{band}}的比賽中，各艇號{{finish}}的比例（{{n}}場）。虛線為{{venue}}的全部比賽。",
+          "footWaveShort": "在{{venue}}{{band}}的比賽中，各艇號{{finish}}的比例（{{n}}場）。虛線為{{venue}}的全部比賽。",
+          "hintSameAsWind": "{{reading}}{{windOnly}}。",
           "pre": "今天的風、浪於展示後公布",
           "bands": {
             "0-1": "0〜1m",

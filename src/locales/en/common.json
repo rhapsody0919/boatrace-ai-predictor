@@ -1425,6 +1425,9 @@
           "sub": "Matching the scope leaves too few races here, so this section alone uses all races at {{venue}}. The share regardless of wind (dotted line) is also from all races at {{venue}}",
           "row": "{{rate}} (any wind: {{all}})",
           "foot": "Share of races at {{venue}} with wind {{band}} in which each boat number {{finish}} ({{n}} races). Dotted line: all races at {{venue}}. Wind is split by speed only (tailwind and headwind are not distinguished). Past wind and waves are as recorded at the start; today's are as of the exhibition",
+          "footShort": "Share of races at {{venue}} with wind {{band}} in which each boat number {{finish}} ({{n}} races). Dotted line: all races at {{venue}}.",
+          "footWaveShort": "Share of races at {{venue}} with {{band}} in which each boat {{finish}} ({{n}} races). The dotted line is all races at {{venue}}.",
+          "hintSameAsWind": "{{reading}} {{windOnly}}.",
           "pre": "Today's wind and waves are available after the exhibition",
           "bands": {
             "0-1": "0–1m",
