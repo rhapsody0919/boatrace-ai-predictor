@@ -100,6 +100,12 @@ function MotorWakuRow({ row, onSelectCourse, isHighlighted }) {
         {row.avgExhibitionTime !== null ? (
           <>
             <span>{row.avgExhibitionTime.toFixed(2)}</span>
+            {/* 展示平均の母数（展示のあった走だけ）。1着率の走数と違うときだけ出す（M2、同じなら繰り返さない） */}
+            {(row.exhibitionTrend?.length ?? 0) !== row.raceCount && (
+              <span className="motor-waku-n motor-waku-exhibition-n">
+                {t("analysis.motor.sampleCount", { n: row.exhibitionTrend?.length ?? 0 })}
+              </span>
+            )}
             <ExhibitionSparkline trend={row.exhibitionTrend} />
           </>
         ) : (

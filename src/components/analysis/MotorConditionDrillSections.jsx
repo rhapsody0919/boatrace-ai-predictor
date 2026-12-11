@@ -53,6 +53,18 @@ const RATE_SERIES = [
 ];
 
 // 先頭の 0 を落としたとき展示タイムの図と始まりがずれる理由は、展示タイムの「?」に書く（R-141・T-13、オーナー 12/7）
+// 率の推移の「?」の頭の集計期間（plan.md §14）: 図の点の始まりと終わりの日（2025/12/17〜2026/09/28）。
+// 図の点（chartData、MM-DD）は推移（trendData.trend、年つき）の末尾の行と同じ並びなので、末尾から数えて年つきの日を引く
+function rateTrendPeriod(t, chartData, trendData) {
+  const trend = trendData?.trend ?? [];
+  if (chartData.length === 0 || trend.length < chartData.length) return undefined;
+  const slash = (date) => date.replaceAll("-", "/");
+  return t("analysis.motor.rateTrendPeriodRange", {
+    start: slash(trend[trend.length - chartData.length].date),
+    end: slash(trend[trend.length - 1].date),
+  });
+}
+
 export function RateTrendSection({ chartData, trendData, drillTallyState, emptyKey }) {
   const { t } = useTranslation();
   const has1 = chartData.some((row) => row.motor_1rate != null);
@@ -63,7 +75,7 @@ export function RateTrendSection({ chartData, trendData, drillTallyState, emptyK
       {has1 ? (
         <div className="usage-history-head">
           <h3 className="selected-motor-heading">{heading}</h3>
-          <TermHintButton termKey="motorRate1Source" />
+          <TermHintButton termKey="motorRate1Source" period={rateTrendPeriod(t, chartData, trendData)} />
         </div>
       ) : (
         <h3 className="selected-motor-heading">{heading}</h3>
