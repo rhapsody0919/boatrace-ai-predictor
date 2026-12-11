@@ -2410,7 +2410,7 @@
     "kimariteTotal": "この会場の1着 {{n}}レースの決まり手",
     "kimariteNational": "全国 {{pct}}%",
     "kimariteNationalLegend": "縦線＝全国",
-    "kimariteNationalPeriod": "直近90日（会場・全国とも。全国は {{start}}〜{{end}}）",
+    "kimariteNationalPeriod": "直近90日（会場・全国とも。全国は {{start}}〜{{end}}・1着 {{n}}レース）",
     "kimariteNationalError": "全国の決まり手の割合を読み込めませんでした。",
     "venueStatsAsOfToday": "※最新の集計です（期間 {{start}}〜{{end}}）。このレースの日の時点の値ではありません",
     "kimariteCaveat": "※この会場での全レース・全艇を合算した決まり手の発生割合です（選手個人の実績ではありません）",
