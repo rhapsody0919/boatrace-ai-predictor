@@ -32,6 +32,10 @@ test("展開の「本番のスタートの形」と「もし{形}になったら
   const shape = page.getByRole("heading", { name: /^本番のスタートの形/ });
   await expect(shape).toBeVisible({ timeout: 30000 });
   await expect(shape).not.toContainText("期間");
+  // 形はスリットの並びの型で、決まり手（まくり 等）ではない（ファン評価 1周目 P1）
+  await page.getByRole("button", { name: "スタートの形とは" }).click();
+  await expect(page.getByRole("dialog", { name: "スタートの形" }).locator(".ta-gl-lead")).toContainText("スリット");
+  await page.keyboard.press("Escape");
   await expectSheet(page, "スタートの形");
   await expect(page.getByRole("heading", { name: /^もし.+になったら/ }).first()).toBeVisible();
   await expectSheet(page, "その形になったときの出方");

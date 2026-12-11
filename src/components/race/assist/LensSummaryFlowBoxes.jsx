@@ -108,7 +108,7 @@ export function FlowIfBox({ view, onBet }) {
         <section className="ta-box">
           <h3 className="ta-h3-row">
             {C.flowIfHeading(formName)}
-            {/* 「?」は語の直後、「傾向 ›」の前（44px の当たりが重ならない。M2） */}
+            {/* 「?」は語の直後、「傾向 ›」の前（末に置くと「傾向 ›」の当たりに埋もれる。M2） */}
             <TermButton term="その形になったときの出方" />
             <TheoryButton id={`TC-S:${form.form}`} name={formName} />
           </h3>
