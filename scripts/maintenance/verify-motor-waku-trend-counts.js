@@ -35,10 +35,12 @@ const waku = await drawPart(
   (c) =>
     [...c.querySelectorAll(".motor-waku-table tbody tr")].map((tr) => ({
       exhibitionN: tr.querySelector(".motor-waku-exhibition-n")?.textContent ?? null,
+      exhibitionSmall: tr.querySelector(".motor-waku-exhibition-n")?.classList.contains("is-small-sample") ?? null,
       cell: tr.querySelector(".motor-waku-exhibition-cell")?.textContent ?? null,
     })),
 );
 check("展示の走数が1着率の走数と違えば、展示平均の下に展示の走数を出す（40走中、展示3走）", waku[0]?.exhibitionN === tJa("analysis.motor.sampleCount", { n: 3 }), JSON.stringify(waku[0]));
+check("展示の走数が6走未満なら、ほかの少ない走数と同じ橙（is-small-sample）にする", waku[0]?.exhibitionSmall === true, JSON.stringify(waku[0]));
 check("展示の走数が1着率の走数と同じなら繰り返さない", waku[1]?.exhibitionN === null, JSON.stringify(waku[1]));
 check("展示が無いコースには母数を出さない", waku[2]?.exhibitionN === null, JSON.stringify(waku[2]));
 
