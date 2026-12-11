@@ -6,6 +6,7 @@ import {
   glossaryForTerm,
 } from "../../../data/thinkingAssistCopy";
 import { GLOSSARY_WIN_RATE_GAP } from "../../../data/glossaryWinRateGap";
+import { GLOSSARY_ASSIST_PARTS } from "../../../data/glossaryAssistParts";
 import { glossaryPeriod } from "../../../data/glossaryPeriods";
 
 /** 今節の平均着順点の配点の表（着 → 点）。F・L・失格は0点 */
@@ -68,7 +69,11 @@ export default function GlossarySheet({
   onClose,
 }) {
   // 勝率差は文言のファイルの大きさの上限のため別のファイル（glossaryWinRateGap.js）
-  const found = glossaryForTerm(term) ?? GLOSSARY_WIN_RATE_GAP[term] ?? null;
+  const found =
+    glossaryForTerm(term) ??
+    GLOSSARY_WIN_RATE_GAP[term] ??
+    GLOSSARY_ASSIST_PARTS[term] ??
+    null;
   // 期間の1行は glossaryPeriods.js から（項に period があればそちらを使う）
   const g = found && { period: glossaryPeriod(term), ...found };
   return (
