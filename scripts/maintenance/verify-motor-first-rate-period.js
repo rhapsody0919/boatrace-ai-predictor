@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * モータ情報の一覧の1着率の見出しの期間: 行の stats_period_start（会場公式の集計の始まりの日）が全艇で同じなら見出しの下に「会場公式の集計（M/D〜）」と日付を書き、無い・ずれているなら日付を書かない。期間の断り「1着率は会場公式の集計です。期間は会場の集計によります。入れ替え前のモーターの成績を含むことがあります」は、1着率の見出しに新しい「?」を置かず、表の既存の1つの「?」（2連率の見出し）の文に足す（表の見出しの「?」は1つ。e2e/motor-rate-tiers.spec.js が決めている）（#4066 のファン評価 P2、オーナー決定 2026-12-02）。
+ * 表の見出しの「?」の頭には、列の順に期間と出どころを1文ずつ書いた「集計期間: …」の1行を置く（M2、plan.md §14、オーナー承認 2026-12-11）。
  * 会場公式の成績の形（statsPeriodStart）を pastMotorRows・recalcMotorRows に通し、commonStatsPeriodStart を経て描いた見出し（MotorListHead）の字と、「?」の中の文を完全一致で見る（DB・ネット不要）。
  */
 import i18next from "i18next";
@@ -32,6 +33,14 @@ const NOTE = {
   en: "The 1st-place rate is the venue's official total. Its period depends on the venue's totals. Right after a motor replacement, while the venue has not yet updated its totals, the rate shows \"—\".",
   ko: "1착률은 경기장 공식 집계입니다. 기간은 경기장의 집계에 따릅니다. 모터 교체 직후 경기장의 집계가 바뀌지 않은 동안은 「—」로 표시합니다.",
   "zh-TW": "第1名率為賽場官方統計。期間依賽場的統計而定。剛更換馬達、賽場統計尚未更新的艇，第1名率、優出數、優勝數以「—」表示。",
+};
+
+// 「?」の頭の集計期間の1行（M2、plan.md §14、オーナー承認 2026-12-11）。base の入れ替えの日 2026-04-16 で、列の順に1文ずつ
+const PERIOD_JA = "集計期間: 2連率は入れ替えから節の初日まで（BOAT RACE公式の累計）。機力指数は2026/04/16の入れ替え以降、このレースの直前まで。";
+const PERIOD = {
+  en: "Period: The top-2 rate runs from the motor replacement to the first day of the series (BOAT RACE official cumulative). The power index covers runs from the replacement on 2026/04/16 up to just before this race. 1st-place rate, Finals, Championships: the venue's official totals.",
+  ko: "집계 기간: 2연대율은 모터 교체부터 시리즈 첫날까지(BOAT RACE 공식 누계). 기력 지수는 2026/04/16 교체 이후 이 레이스 직전까지. 1착률, 우승전 진출, 우승: 경기장 공식 사이트 집계.",
+  "zh-TW": "統計期間: 2連率為更換馬達起至節次首日（BOAT RACE官方累計）。機力指數為2026/04/16更換以後，至本場比賽之前。第1名率・優出數・優勝數為賽場官方網站統計。",
 };
 
 await i18next.use(initReactI18next).init({
@@ -99,13 +108,18 @@ check("表の見出しの「?」は日付の有無によらず1つで、1着率�
 
 // 「?」の中: 1着率の列があるときだけ、既存の2連率の読み方の文に期間の断りが続く
 const gapJa = ja.termHints.motorOfficialRate2Gap;
-check("ja: 「?」の文は、2連率の読み方に続けて期間の断りと「入れ替えの直後は「—」」の1文（完全一致）", dated.popover === gapJa + NOTE_JA && undated.popover === gapJa + NOTE_JA, String(dated.popover));
+check("ja: 「?」の文は、頭に集計期間の1行、続けて2連率の読み方と期間の断りと「入れ替えの直後は「—」」の1文（完全一致）", dated.popover === PERIOD_JA + "1着率・優出数・優勝数は会場公式サイトの集計（2026/10/01〜）。" + gapJa + NOTE_JA && undated.popover === PERIOD_JA + "1着率・優出数・優勝数は会場公式サイトの集計。" + gapJa + NOTE_JA, String(dated.popover));
 const noRate = await head({ showFirstPlaceRate: false });
-check("1着率の列が無いときは、「?」の文は2連率の読み方だけ（期間の断りを出さない）", noRate.theadHints === 1 && noRate.popover === gapJa, String(noRate.popover));
+check("1着率の列が無いときは、集計期間の1行は1着率に触れず、続きは2連率の読み方だけ（期間の断りを出さない）", noRate.theadHints === 1 && noRate.popover === PERIOD_JA + "優出数・優勝数は会場公式サイトの集計。" + gapJa, String(noRate.popover));
+{
+  // 最初の節の2連率は自前の値（※）なので、公式の累計とは別の文。入れ替えの日が分からないときは日付を書かない
+  const fresh = await head({ firstMeet: true, generationStart: null, showFirstPlaceRate: false, showFinalCount: false, showChampionshipCount: false });
+  check("最初の節の集計期間は、2連率（※）を当サイト集計と書き、日付の無い機力指数の文だけを続ける", fresh.popover?.startsWith("集計期間: 2連率（※）は入れ替え後の、このレースより前の走り（当サイト集計）。機力指数は入れ替え以降、このレースの直前まで。棒の下"), String(fresh.popover));
+}
 for (const [lang, res] of Object.entries({ en, ko, "zh-TW": zhTW })) {
   const h = await head({ firstPlaceStatsStart: null }, lang);
   const gap = res.termHints.motorOfficialRate2Gap;
-  check(`${lang}: 「?」の文は、2連率の読み方に続けて期間の断りと「入れ替えの直後は「—」」の1文（完全一致）`, h.popover === gap + (lang === "zh-TW" ? "" : " ") + NOTE[lang], String(h.popover));
+  check(`${lang}: 「?」の文は、頭に集計期間の1行、続けて2連率の読み方と期間の断りと「入れ替えの直後は「—」」の1文（完全一致）`, h.popover === PERIOD[lang] + gap + (lang === "zh-TW" ? "" : " ") + NOTE[lang], String(h.popover));
 }
 for (const [lang, res] of Object.entries({ ja, en, ko, "zh-TW": zhTW })) {
   check(`${lang}: 日付つきの見出しの訳は日付を {{date}} で差し込む`, res.analysis.motor.firstPlaceRateSourceSince?.includes("{{date}}"));
