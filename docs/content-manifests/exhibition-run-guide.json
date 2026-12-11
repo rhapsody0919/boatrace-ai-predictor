@@ -2,65 +2,63 @@
  "schema": "content-pr-manifest/v1",
  "id": "exhibition-run-guide",
  "kind": "revision",
- "ticket": "OC-20261101T100219-seo-human-1",
+ "ticket": "BOA-1715",
  "paths": [
   "public/blog/exhibition-run-guide.md",
   "src/data/blog-posts/exhibition-run-guide.json"
  ],
  "files": {
-  "public/blog/exhibition-run-guide.md": "aefd4191af8d808b7028547f7b88d16a4d759f3f7c6dce0cd27718cf9aad8201",
-  "src/data/blog-posts/exhibition-run-guide.json": "0a13495cbb96c8c2410b6d523cf2a4f02ab3f98e62c86f32b29dde1c876ccd58"
+  "public/blog/exhibition-run-guide.md": "f2b90cb5a09d08b2354ddf74bf4ba8c0c49e6d9c381cc0fe7df5d5e38b3b557e",
+  "src/data/blog-posts/exhibition-run-guide.json": "6f5bb598d4159968a9dcf25d7855a5389d2903e17a31f2f5af849696245cc206"
  },
- "content_sha256": "139c092c42d99aba6e65de44d9aa57f9bdf469416ed8c011616cc9d4770e1926",
+ "content_sha256": "c586831c8f02f6911425a349d98c42ef9afc69ad85c10f0aa1e6e81d477b12ed",
+ "content_at": "2026-12-11T06:07:31+09:00",
  "judgement_words": [],
  "reviews": [
   {
    "role": "content-qa",
    "agent": "content-qa",
+   "result": "pass",
    "p0": 0,
    "p1": 0,
-   "result": "pass",
-   "reviewed_sha256": "139c092c42d99aba6e65de44d9aa57f9bdf469416ed8c011616cc9d4770e1926",
-   "model": "opus-5.5",
-   "at": "2026-11-02T22:32:10Z"
+   "reviewed_sha256": "c586831c8f02f6911425a349d98c42ef9afc69ad85c10f0aa1e6e81d477b12ed",
+   "model": "sonnet",
+   "at": "2026-12-11T06:09:38+09:00"
   },
   {
    "role": "wording-editor",
    "agent": "wording-editor",
+   "result": "pass",
    "p0": 0,
    "p1": 0,
-   "result": "pass",
-   "reviewed_sha256": "139c092c42d99aba6e65de44d9aa57f9bdf469416ed8c011616cc9d4770e1926",
-   "model": "opus-5.5",
-   "at": "2026-11-02T22:32:10Z"
+   "reviewed_sha256": "c586831c8f02f6911425a349d98c42ef9afc69ad85c10f0aa1e6e81d477b12ed",
+   "model": "sonnet",
+   "at": "2026-12-11T06:08:43+09:00"
   },
   {
    "role": "fan",
    "agent": "boatrace-fan-reviewer",
+   "result": "pass",
    "p0": 0,
    "p1": 0,
-   "result": "pass",
-   "reviewed_sha256": "139c092c42d99aba6e65de44d9aa57f9bdf469416ed8c011616cc9d4770e1926",
-   "model": "opus-5.5",
-   "at": "2026-11-02T22:32:10Z"
+   "reviewed_sha256": "c586831c8f02f6911425a349d98c42ef9afc69ad85c10f0aa1e6e81d477b12ed",
+   "model": "opus",
+   "at": "2026-12-11T06:09:19+09:00"
   },
   {
    "role": "seo-marketer",
    "agent": "seo-marketer",
+   "result": "pass",
    "p0": 0,
    "p1": 0,
-   "result": "pass",
-   "reviewed_sha256": "139c092c42d99aba6e65de44d9aa57f9bdf469416ed8c011616cc9d4770e1926",
-   "model": "opus-5.5",
-   "at": "2026-11-02T22:32:10Z"
+   "reviewed_sha256": "c586831c8f02f6911425a349d98c42ef9afc69ad85c10f0aa1e6e81d477b12ed",
+   "model": "sonnet",
+   "at": "2026-12-11T06:08:38+09:00"
   }
  ],
  "author": {
-  "model": "claude",
-  "lane": "hq-employee:seo-human"
+  "model": "claude-opus-5-5",
+  "lane": "routine:seo-article"
  },
- "created_at": "2026-11-02T22:32:40Z",
- "run": "20261101T100219-seo-human",
- "engine": "claude",
- "content_at": "2026-11-02T22:32:02Z"
+ "created_at": "2026-12-11T06:09:46+09:00"
 }
