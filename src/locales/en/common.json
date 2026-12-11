@@ -1012,6 +1012,10 @@
     "recentFinishesNote": "Last 10 starts from course {{course}} (the course actually taken)",
     "kimariteTitle": "Winning techniques (all boats, last 90 days)",
     "kimariteTotal": "Winning techniques in {{n}} races at this venue",
+    "kimariteNational": "Nationwide {{pct}}%",
+    "kimariteNationalLegend": "Line = nationwide",
+    "kimariteNationalPeriod": "Venue and nationwide: last 90 days (nationwide {{start}} – {{end}}, {{n}} races with a winner)",
+    "kimariteNationalError": "Could not load the nationwide winning-technique rates.",
     "venueStatsAsOfToday": "* Latest figures ({{start}} to {{end}}), not as of this race's date",
     "kimariteCaveat": "* Share of each winning technique across all races and boats at this venue (not an individual racer's record)",
     "gridTitle": "Record by course",
@@ -4463,6 +4467,7 @@
     "racerBoatReturnTable": "The return rate is the total win and place payouts (per 100 yen) divided by races run × 100 yen. With few races it swings widely: even boat 1 moves about ±40 points over 30 races for win bets. Outer boats swing more. One large payout can push the value up; \"Largest single\" is the share of the largest single win payout. It does not show a difference in ability or the next result",
     "racerBoatReturnTrend": "Cumulative return rate up to each race. Most of the ups and downs are due to chance and do not show form or the next result. With few races, one payout moves it a lot. The largest race is labeled with its date",
     "wakuVenueStats": "Counted over the most recent window as of today; the value as of a past race's date is not kept.",
+    "kimariteNational": "The vertical line and the \"Nationwide\" value show, among races won at all 24 venues over the same last 90 days, the share won with that technique. The denominator is the number of nationwide races with a winner.",
     "motor": "A higher figure suggests a motor in good condition. This is our own figure over the last 90 days (since the motor swap only), so it differs from the motor top-2 rate on the official race card. A boat with no runs in the past 90 days shows the official value with \"Official\" under it, and is left out of the best (gold frame) comparison because the definition differs",
     "motorOfficial": "The motor top-2 rate on the official race card (cumulative from the motor swap to the first day of this meet). For finished races we show the official figure as of that race instead of our own recalculation",
     "basicAccident": "Accident points ÷ starts (estimate). Poor navigation and standby-rule violations (2 points) are not included.",
@@ -4590,10 +4595,10 @@
       "reading": "These are past shares, not necessarily causes, and today may not end the same way. Races are chosen using the items the AI weighs most, so they tend to point the same way as the AI view (not separate support)."
     },
     "sonarOtherBoats": {
-      "reading": "Shares cover only races the chosen boat won, so the count is smaller than the total. The fewer the races, the more a share can swing by chance."
+      "reading": "The blue bar is races the selected boat won; the gray bar is the comparison races (label above). Items where blue is higher than gray stood out in that boat's wins, but are not necessarily the cause. The thin band on the bar is the range that can move by chance; it is wider with fewer races."
     },
     "sonarLikeItems": {
-      "reading": "Items fixed by the conditions match in every race, so they are not shown. Weighted most for closeness: national record, recent record, avg. ST, local record, venue."
+      "reading": "The dark bar is the share of races that matched today; adding the light bar gives the share including races counted as \"close\" (what counts as the same or close is in the full item table below). Items with a low share include races that differ from today."
     },
     "sonarFlow": {
       "reading": "Bands with few races are drawn faintly too. 2nd → 3rd bands are drawn regardless of the winner. Select a 1st-place box to redraw using only races that boat won."
@@ -4608,7 +4613,7 @@
       "reading": "Shares are within the selected entry. One race can match two or more shapes, or none, so the 7 shares do not add up to 100%."
     },
     "sonarSlitHint": {
-      "reading": "The share is how often the slit took that shape in past races entered in lane order. Even when it matches, it can miss (a clue, not a decider)."
+      "reading": "The share and the period are for past lane-order races in which the slit took that shape (the average ST in the chart is each racer's last 30 races). Even when it matches, it can miss (a clue, not a decider)."
     },
     "sonarAgree": {
       "reading": "A share across national past races, not a value for this venue alone. Today's race may not match its exhibition."
@@ -4801,7 +4806,7 @@
     },
     "sonarOtherBoats": {
       "title": "What is \"How did the others do?\"",
-      "text": "In similar races where the chosen boat won, how the other boats finished"
+      "text": "Compares races the selected boat won with the comparison races: the share where that boat had the fastest ST, and so on (for boats 2–6, also boat 1 faltering and Maezuke)"
     },
     "sonarLikeItems": {
       "title": "What are the items that matched today?",
@@ -4825,7 +4830,7 @@
     },
     "sonarSlitHint": {
       "title": "What are clues to today's start?",
-      "text": "Slit shapes seen in past lane-order races under conditions matching today's average-ST line-up"
+      "text": "In past lane-order races with the same conditions as today's average-ST line-up, which slit shape came out"
     },
     "sonarAgree": {
       "title": "What is exhibition-to-race agreement?",

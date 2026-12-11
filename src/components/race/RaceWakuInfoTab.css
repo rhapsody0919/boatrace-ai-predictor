@@ -276,6 +276,50 @@
   padding: var(--spacing-1) 0;
 }
 
+/* 決まり手傾向の全国の割合の目印（M2、オーナー承認 2026-12-11）。地と棒のどちらの上でも見える本文の色の細い縦の線 */
+/* 線を棒の上下へはみ出させるので、この箱だけ切り取りを外す（塗りは自前で角を丸める） */
+.rwit-bar-track--marked {
+  overflow: visible;
+}
+
+.rwit-bar-fill--min-px {
+  min-width: 3px;
+}
+
+.rwit-bar-national {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-primary);
+  /* 地の色の縁で、金・茶の塗りの上でも浮かせる */
+  box-shadow: 0 0 0 1px var(--surface-card);
+}
+
+.rwit-national-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-left: var(--spacing-2);
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.rwit-national-legend-mark {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  background: var(--text-primary);
+}
+
+.rwit-national-value {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
+
 .rwit-tech-label {
   font-size: var(--font-size-sm);
   overflow: hidden;
