@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * モーターのコース別の展示平均の母数と、率の推移の「?」の集計期間: 展示平均の下の「(n=…)」は展示のあった走の数で、1着率の走数と違うときだけ出す。率の推移の「?」は1着率の線の有無によらず図の点があれば出し、頭は図の点の始まりと終わりの日（2025/12/17〜2026/09/28 の形）（M2、plan.md §14、オーナー承認 2026-12-11）。
+ * モーターのコース別の展示平均の母数と、率の推移の「?」の集計期間: 展示平均の下の「N走中」は展示のあった走の数で、1着率の走数と違うときだけ出す。率の推移の「?」は1着率の線の有無によらず図の点があれば出し、頭は図の点の始まりと終わりの日（2025/12/17〜2026/09/28 の形）（M2、plan.md §14、オーナー承認 2026-12-11）。
  * 製品の部品（MotorWakuStatsGrid・RateTrendSection）を ja の訳で描き、展示の母数の字と、「?」を押した吹き出しの頭を見る（DB・ネット不要）。
  */
 import { drawPart, tJa } from "./verifyData/motor-tab-readability-render.js";
@@ -39,7 +39,7 @@ const waku = await drawPart(
       cell: tr.querySelector(".motor-waku-exhibition-cell")?.textContent ?? null,
     })),
 );
-check("展示の走数が1着率の走数と違えば、展示平均の下に展示の走数を出す（40走中、展示3走）", waku[0]?.exhibitionN === tJa("analysis.motor.sampleCount", { n: 3 }), JSON.stringify(waku[0]));
+check("展示の走数が1着率の走数と違えば、展示平均の下に展示の走数を出す（40走中、展示3走）", waku[0]?.exhibitionN === "3走中", JSON.stringify(waku[0]));
 check("展示の走数が6走未満なら、ほかの少ない走数と同じ橙（is-small-sample）にする", waku[0]?.exhibitionSmall === true, JSON.stringify(waku[0]));
 check("展示の走数が1着率の走数と同じなら繰り返さない", waku[1]?.exhibitionN === null, JSON.stringify(waku[1]));
 check("展示が無いコースには母数を出さない", waku[2]?.exhibitionN === null, JSON.stringify(waku[2]));
