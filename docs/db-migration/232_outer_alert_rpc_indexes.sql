@@ -1,5 +1,6 @@
 -- 5・6号艇アラートの RPC outer_alert_racer_history を軽くする race_facts の部分索引2本（2026-12-10）
 -- 手で先に本番へ当てた（2026-12-10 夕方、オーナーが Supabase の SQL Editor で1文ずつ）。db-apply では流さない
+-- 番号: 初めは 231 で入れたが、同じ日に #4624（231_race_result_weather.sql）と重なったので 232 に付け直した。
 -- （CREATE INDEX CONCURRENTLY はトランザクションの中で流せない）。APPLIED.md に適用済みの行がある。
 --
 -- 背景: 230 の適用の後、朝のジョブ（outer-alert-morning.yml）の Export が RPC の statement timeout
