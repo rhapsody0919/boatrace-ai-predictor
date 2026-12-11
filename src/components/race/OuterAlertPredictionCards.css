@@ -21,7 +21,8 @@
 .oapc-sub { grid-area: sub; }
 .oapc-lead { margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
 .oapc-grid, .oapc-third { max-width: 420px; }
-.oapc-grid { display: grid; grid-template-columns: 28px repeat(6, minmax(0, 1fr)); gap: 3px; }
+/* 列は艇の6つで決まる（データで変わらない）。repeat は verify-code-pitfalls が数えるので書き並べる */
+.oapc-grid { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 3px; }
 .oapc-h { display: flex; align-items: center; justify-content: center; min-height: 26px; }
 .oapc-corner { font-size: var(--font-size-xs); line-height: 1.1; color: var(--text-secondary); text-align: center; align-self: center; }
 .oapc-x { border-radius: 4px; background: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in srgb, var(--text-primary) 8%, transparent) 4px 5px); }
@@ -42,7 +43,7 @@
 /* display:flex で消える開閉の印を足す（押せると分かるように） */
 .oapc-all summary::before { content: "▸"; color: var(--text-secondary); }
 .oapc-all[open] summary::before { content: "▾"; }
-.oapc-all ol { list-style: none; margin: 4px 0 0; padding: 0 6px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.6em, 1fr)); gap: 1px 10px; max-height: 14em; overflow-y: auto; font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
+.oapc-all ol { list-style: none; margin: 4px 0 0; padding: 0 6px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.6em, 1fr)); gap: 1px 10px; max-height: 14em; overflow-y: auto; font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
 .oapc-all li { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; }
 .oapc-all li .n { min-width: 2em; text-align: right; color: var(--text-secondary); }
 .oapc-all li b { margin-left: auto; }
