@@ -174,3 +174,51 @@
   flex-direction: column;
   gap: var(--spacing-2);
 }
+
+/* PC（1200px 以上）は本文を 1200px に広げ、高さの近い節どうしだけ2列にする（オーナー承認 2026-12-11）。
+   賞金｜この1年の優勝は .gp-pair（PC のときだけ JSX が包む）、水面｜過去の優勝戦はページの格子で並べる。
+   図・勝ち上がり・日程は全幅、よくある質問・あわせて読む・ご注意は読み物の幅 800px。スマホ・1199px 以下は上の1列 */
+@media (min-width: 1200px) {
+  .gp-page {
+    max-width: 1200px;
+    display: grid;
+    /* 本文は約1168px なので 480px の下限で2列（3列には 1504px 要る）。固定の列の数でなく auto-fit（verify-code-pitfalls） */
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+    column-gap: var(--spacing-8);
+    row-gap: var(--spacing-8);
+    align-items: start;
+  }
+  .gp-page > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .gp-page > section[aria-labelledby="gp-water-h"] {
+    grid-column: 1;
+  }
+  .gp-page > section[aria-labelledby="gp-past-h"] {
+    grid-column: 2;
+  }
+  .gp-page > section[aria-labelledby="gp-faq-h"],
+  .gp-page > section[aria-labelledby="gp-links-h"],
+  .gp-page > section[aria-labelledby="gp-caution-h"] {
+    max-width: 800px;
+  }
+  .gp-pair {
+    display: grid;
+    /* 本文は約1168px なので 480px の下限で2列（3列には 1504px 要る）。固定の列の数でなく auto-fit（verify-code-pitfalls） */
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+    column-gap: var(--spacing-8);
+    align-items: start;
+  }
+  .gp-pair > * {
+    min-width: 0;
+  }
+}
+/* 優勝の一覧は18人ぶんで賞金の約3倍の高さになる。賞金の順位を箱の中で貼り付け、同じ18人の順を見比べながら読めるようにする。
+   賞金の節は約790px あるので、縦が 880px 未満の画面では下位と出典が隠れる。そこでは貼り付けない（ファン評価 P2） */
+@media (min-width: 1200px) and (min-height: 880px) {
+  .gp-pair > section[aria-labelledby="gp-prize-h"] {
+    position: sticky;
+    top: calc(64px + var(--spacing-4));
+  }
+}

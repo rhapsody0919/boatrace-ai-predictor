@@ -18,6 +18,7 @@ import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { DAYS, EDITION, FAQ, FLOW, PAST_FINALS, PRIZE_RANKING } from "../data/grandPrixFeature.js";
 import { grandPrixPhase } from "../pure/grandPrixPhase.js";
 import { getTodayJST } from "../utils/dateUtils";
+import { useMinWidth } from "../hooks/useMinWidth";
 import { getGrandPrixPageTitle } from "../utils/pageMeta.js";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats.js";
 import "./GrandPrixPage.css";
@@ -73,6 +74,28 @@ function Section({ id, title, answer, children }) {
 }
 
 /** 出場18人と獲得賞金。確定（11/29 の後）の値が入るまで棒を出さない */
+function WinsSection() {
+  return (
+    <Section id="gp-wins-h" title="出場18人のこの1年の優勝">
+      <GrandPrixWins racers={PRIZE_RANKING.racers} today={getTodayJST()} />
+      <p className="gp-note">
+        優勝は、節の優勝戦の1着です。龍神レーダーが取り込んだ公式のレース結果から出しています。Ｗ優勝戦の節は、2つの優勝戦のどちらの1着も優勝に入ります。プレミアムG1は G1 の札で出します。選手の名前から選手のページへ移れます。
+      </p>
+    </Section>
+  );
+}
+
+/** PC（1200px 以上）は賞金と優勝を横に並べ、長い優勝の一覧の横で賞金を貼り付ける（オーナー承認 2026-12-11）。それ未満は賞金だけ（優勝は推移の図の後） */
+function PrizeAndWins({ wide }) {
+  if (!wide) return <PrizeSection />;
+  return (
+    <div className="gp-pair">
+      <PrizeSection />
+      <WinsSection />
+    </div>
+  );
+}
+
 function PrizeSection() {
   return (
     <Section
@@ -148,6 +171,7 @@ function useGrandPrixToday(during) {
 export default function GrandPrixPage() {
   const phase = grandPrixPhase(getTodayJST(), EDITION);
   const gpToday = useGrandPrixToday(phase.phase === "during");
+  const wide = useMinWidth(1200);
   return (
     <>
       {/* 開催中は日ごとの題名（今日の番組の日目から）。それ以外は特集の題名 */}
@@ -171,16 +195,11 @@ export default function GrandPrixPage() {
           failed={gpToday.failed}
           onRetry={gpToday.retry}
         />
-        <PrizeSection />
+        <PrizeAndWins wide={wide} />
         <Section id="gp-trend-h" title="出場18人の期ごとの成績">
           <GrandPrixPeriodTrend racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />
         </Section>
-        <Section id="gp-wins-h" title="出場18人のこの1年の優勝">
-          <GrandPrixWins racers={PRIZE_RANKING.racers} today={getTodayJST()} />
-          <p className="gp-note">
-            優勝は、節の優勝戦の1着です。龍神レーダーが取り込んだ公式のレース結果から出しています。Ｗ優勝戦の節は、2つの優勝戦のどちらの1着も優勝に入ります。プレミアムG1は G1 の札で出します。選手の名前から選手のページへ移れます。
-          </p>
-        </Section>
+        {!wide && <WinsSection />}
         <Section id="gp-flow-h" title="勝ち上がり" answer="18人から、6日間で優勝戦の6人にしぼられる">
           <AdvanceFlow stages={FLOW} />
           <p className="gp-note">
