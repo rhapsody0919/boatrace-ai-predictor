@@ -103,11 +103,64 @@ function CompareLines({ sel, x, y, W, pad, lines }) {
   );
 }
 
+// トップST の印（オーナー承認 2026-12-10 のモック v5）。金は「6艇の中の最良」の色で、トップST はその意味に合う。
+// 点の上に金の丸、図の下の帯に金の縦線（全期間でも多い時期・少ない時期が一目で分かる）
+const TOP_BAND = 18;
+function TopStMarks({ sel, x, y, h, W, pad }) {
+  const tops = sel
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => p.run?.isTopSt && p.value != null);
+  const bandY = h + 4;
+  return (
+    <g className="racer-run-top">
+      {tops.map(({ p, i }) => (
+        <g key={p.raceId}>
+          <circle
+            className="racer-run-top-glow"
+            cx={x(i, sel.length)}
+            cy={y(p.value)}
+            r={7}
+          />
+          <circle
+            className="racer-run-top-dot"
+            cx={x(i, sel.length)}
+            cy={y(p.value)}
+            r={4}
+          />
+        </g>
+      ))}
+      <rect
+        className="racer-run-top-band"
+        x={pad.l}
+        y={bandY}
+        width={Math.max(0, W - pad.l - pad.r)}
+        height={TOP_BAND - 6}
+      />
+      {tops.map(({ p, i }) => (
+        <line
+          key={p.raceId}
+          className="racer-run-top-tick"
+          x1={x(i, sel.length)}
+          x2={x(i, sel.length)}
+          y1={bandY + 1}
+          y2={bandY + TOP_BAND - 7}
+        />
+      ))}
+    </g>
+  );
+}
+
 /**
- * @param {{ rows: Array<object>, metric: "exhibition"|"st", label: string,
+ * @param {{ rows: Array<object>, metric: "exhibition"|"st", label: string, topMarks?: boolean,
  *   lines?: Array<{value: number, text: string, sub: string, cls: "avg"|"base"}> }} props
  */
-export default function RacerRunTrend({ rows, metric, label, lines = [] }) {
+export default function RacerRunTrend({
+  rows,
+  metric,
+  label,
+  lines = [],
+  topMarks = false,
+}) {
   const points = runPointsOf(rows, metric);
   if (points.length === 0) return null;
   const shown = lines.filter((l) => l?.value != null);
@@ -122,17 +175,23 @@ export default function RacerRunTrend({ rows, metric, label, lines = [] }) {
         lineClass="racer-run-series"
         xTicks={xTicksOf(points)}
         extraValues={shown.map((l) => l.value)}
+        extraHeight={topMarks ? TOP_BAND : 0}
         renderOver={
-          shown.length > 0
-            ? ({ x, y, W, pad, sel }) => (
-                <CompareLines
-                  sel={sel}
-                  x={x}
-                  y={y}
-                  W={W}
-                  pad={pad}
-                  lines={shown}
-                />
+          shown.length > 0 || topMarks
+            ? ({ x, y, W, h, pad, sel }) => (
+                <>
+                  {topMarks && <TopStMarks {...{ sel, x, y, h, W, pad }} />}
+                  {shown.length > 0 && (
+                    <CompareLines
+                      sel={sel}
+                      x={x}
+                      y={y}
+                      W={W}
+                      pad={pad}
+                      lines={shown}
+                    />
+                  )}
+                </>
               )
             : undefined
         }
