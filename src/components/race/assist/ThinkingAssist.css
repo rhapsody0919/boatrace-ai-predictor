@@ -2613,3 +2613,175 @@
     grid-column: 1 / -1;
   }
 }
+
+/* 思考アシストの PC 案A（オーナー 2026-12-09、骨組みは共有ノート pc-zero/assist）。1440px 以上は本文（上限 1200）＋右に買い目の面
+   （minmax(320px, 1fr)）、中身の幅はレース詳細と同じ min(画面−80px, 1472px)（1800px 以上は 1816px）。下の帯は出さない。
+   包み（.ta-pc）は幅で変えず、1439px 以下は無いのと同じ（display: contents） */
+.ta-pc,
+.ta-pc__main {
+  display: contents;
+}
+
+@media (min-width: 1440px) {
+  .ta-page {
+    max-width: min(calc(100vw - 80px), 1472px);
+    margin: 0 auto;
+  }
+
+  .ta-pc {
+    display: grid;
+    grid-template-columns: minmax(0, 1200px) minmax(320px, 1fr);
+    column-gap: var(--spacing-6);
+    align-items: start;
+  }
+
+  .ta-pc--no-rail {
+    grid-template-columns: minmax(0, 1200px);
+  }
+
+  .ta-pc__main {
+    display: block;
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  /* 面は aside ごと貼り付ける。溢れたら面の中で縦にスクロール */
+  .ta-pc__rail {
+    grid-column: 2;
+    min-width: 0;
+    position: sticky;
+    top: calc(var(--ta-sticky-top, 0px) + 12px);
+    max-height: calc(100vh - var(--ta-sticky-top, 0px) - 24px);
+    overflow-y: auto;
+    margin-top: var(--spacing-3);
+  }
+
+  /* 6艇の図は 528px を下回らない（1440px で 528｜464。1600px 以上は 1:1 に戻る） */
+  .ta-split {
+    grid-template-columns: minmax(528px, 1fr) minmax(0, 1fr);
+  }
+}
+
+.ta-rail-bet {
+  display: grid;
+  gap: var(--spacing-3);
+  align-items: start;
+  padding: var(--spacing-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.ta-rail-bet__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+/* 1800px 以上は面が広がる（1920px で 592px）ので、マス｜組・オッズ・配分 の2列 */
+@media (min-width: 1800px) {
+  .ta-page {
+    max-width: min(calc(100vw - 80px), 1816px);
+  }
+
+  .ta-rail-bet {
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: var(--spacing-4);
+    row-gap: 0;
+  }
+
+  .ta-rail-bet > * {
+    grid-column: 1;
+    margin-bottom: var(--spacing-3);
+  }
+
+  /* 配分は右の列で上から（左の子の数が条件で変わっても崩れないよう、行を多めに跨ぐ） */
+  .ta-rail-bet > .ta-bar {
+    grid-column: 2;
+    grid-row: 1 / span 16;
+  }
+
+  .ta-rail-bet .ta-table th,
+  .ta-rail-bet .ta-table td {
+    white-space: nowrap;
+  }
+}
+
+/* 右の面があるときの 1440〜1599px は本文が 1016px なので、見出しは2行に戻す（1200px 以上の1行は #4590。面が無い 1200〜1439px は1行のまま） */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .ta-pc:not(.ta-pc--no-rail) .ta-header {
+    grid-template-columns: none;
+  }
+}
+/* 右の面の配分: 面の幅（320px〜）で字が途中で折れないようにする */
+.ta-rail-bet .ta-calc {
+  flex-wrap: wrap;
+}
+
+.ta-rail-bet > * {
+  min-width: 0;
+}
+
+.ta-rail-bet .ta-radio {
+  flex-wrap: wrap;
+}
+
+.ta-rail-bet .ta-radio label,
+.ta-rail-bet .ta-table td:first-child {
+  white-space: nowrap;
+}
+
+.ta-rail-bet .ta-table th,
+.ta-rail-bet .ta-table td {
+  padding-inline: 2px;
+}
+
+/* 面の中の配分: 既存の .ta-calc input（8em）が radio にも掛かり2択が縦に積まれるので、面の中だけ外す。
+   ボックスの長い注は面では出さない（ボタンの名前で足りる。375px のシートは今のまま） */
+.ta-rail-bet .ta-calc input[type="radio"] {
+  width: auto;
+  padding: 0;
+  border: 0;
+}
+
+.ta-rail-bet .ta-box-short + .ta-note {
+  display: none;
+}
+
+/* 右の面があるとき（1440px 以上）は、オッズの1行を面に任せ、龍神ソナーへの入口を「堅い？荒れる？」の見出しの行の右端へ上げる */
+@media (min-width: 1440px) {
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-rough,
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-header-foot {
+    grid-row: 3;
+    /* 同じ行に2つ置くと列が暗に2本でき、枠が縮む。両方を全幅に重ね、入口は右上に寄せる */
+    grid-column: 1 / -1;
+  }
+
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-header-foot {
+    justify-self: end;
+    align-self: start;
+  }
+
+  .ta-pc:not(.ta-pc--no-rail) .ta-header-foot > .ta-num {
+    display: none;
+  }
+}
+
+@media (min-width: 1600px) {
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-rough,
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-header-foot {
+    grid-row: 2;
+  }
+}
+
+/* 面が無いとき（中止）は本文 1200px を中央に置く。買い目のレンズの券種のタブと配分は、面があるときは面に任せる（同じ操作を2か所に置かない） */
+@media (min-width: 1440px) {
+  .ta-pc--no-rail {
+    justify-content: center;
+  }
+
+  .ta-pc:not(.ta-pc--no-rail) .ta-split-side .ta-box:has(> .ta-bettype-side) {
+    display: none;
+  }
+}
