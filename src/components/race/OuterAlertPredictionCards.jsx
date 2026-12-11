@@ -110,12 +110,10 @@ function FirstSecond({ p }) {
         横が1着、縦が2着（2連単の表と同じ並び）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
       </p>
       <div className="oapc-grid">
+        {/* 列と行に直に札を付ける（斜線の「1着＼2着」はどちらの向きか読めない、依頼元 12/11。矢印は画面内で順序の記号なので付けない、wording-editor） */}
+        <span className="oapc-axis">1着</span>
         <div className="oapc-r">
-          <span className="oapc-h oapc-corner">
-            1着＼
-            <br />
-            2着
-          </span>
+          <span className="oapc-h oapc-corner">2着</span>
           {BOATS.map((i) => (
             <span key={`h${i}`} className="oapc-h">
               <BoatBadge n={i} size="sm" />
