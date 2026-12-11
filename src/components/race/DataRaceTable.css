@@ -329,7 +329,7 @@ thead tr:last-child:not(:first-child) .drt-label-th {
 
 /* 小標本（n<6）は灰。RaceWakuInfoTab.css の is-small-sample と同じ規約（BOA-711 U5） */
 .drt-n-small-sample {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: var(--font-weight-normal);
 }
 
