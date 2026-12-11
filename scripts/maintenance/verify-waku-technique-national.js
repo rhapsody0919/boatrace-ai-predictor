@@ -8,6 +8,7 @@
  *   - 同じレースから、会場の棒の計算（RaceWakuInfoTabData.jsx の aggregateTechniqueDistribution、枠番ごとの1着の数を足す）で出した割合と、
  *     全国の表の会場の割合が一致する（＝母数の単位が同じ）
  *   - 90日の窓の外（91日前）のレースは、全国にも会場にも入らない
+ *   - 全国は件数の和が合う会場（ok）だけを足し、合わない会場（mismatch）・行の無い会場（missing）を外す。会場の数・割合・印もこの表の作りのまま
  */
 import { buildPeriodRecords, periodRange } from "../lib/venueTechniquePeriod.js";
 import { buildTechniqueBoard } from "../../src/pure/allVenuesBoard.js";
@@ -54,6 +55,35 @@ for (const technique of OFFICIAL_TECHNIQUE_ORDER) {
   const expected = (inWindow.filter((r) => r.technique === technique).length / inWindow.length) * 100;
   const got = board.national.rates[technique];
   check(`全国の ${technique} の割合は 1着の数で割った値`, Math.abs(got - expected) < 1e-9, `${got} ≠ ${expected}`);
+}
+
+// 全国から外す会場: 件数の和が total_races と合わない会場（書き直しの途中）は全国の母数・件数に入れない
+{
+  const row = (venue_code, winning_technique, race_count, total_races) =>
+    ({ venue_code, winning_technique, race_count, total_races, period_to: "2026-12-10" });
+  const mixed = [
+    row(1, "逃げ", 60, 100), row(1, "まくり", 40, 100),
+    row(2, "逃げ", 10, 100), row(2, "差し", 20, 100), // 和 30 ≠ 100
+    row(3, "逃げ", 95, 100), row(3, "抜き", 5, 100),
+  ];
+  const b = buildTechniqueBoard(mixed, OFFICIAL_TECHNIQUE_ORDER);
+  const st = (v) => b.venues.find((x) => x.venueCode === v);
+  check("合計が合う会場は ok、合わない会場は mismatch、行の無い会場は missing", st(1).status === "ok" && st(2).status === "mismatch" && st(4).status === "missing");
+  check("全国は ok の会場だけ（会場1・3の200走、会場の数2）", b.national.n === 200 && b.national.venueCount === 2, JSON.stringify(b.national));
+  check("全国の逃げは (60+95)/200", Math.abs(b.national.rates["逃げ"] - 77.5) < 1e-9, String(b.national.rates["逃げ"]));
+  check("全国の行の無い決まり手は 0%（件数0）", b.national.counts["恵まれ"] === 0 && b.national.rates["恵まれ"] === 0);
+  check("会場の期間の終わりの日を持つ", st(1).periodTo === "2026-12-10");
+  const c1 = st(1).cells;
+  check("会場の行は決まり手の順に6つで、件数と割合を持つ", c1.length === OFFICIAL_TECHNIQUE_ORDER.length && c1[0].technique === OFFICIAL_TECHNIQUE_ORDER[0] && c1.find((c) => c.technique === "まくり").count === 40 && c1.find((c) => c.technique === "まくり").rate === 40);
+  // 印: 会場と「その会場を除く全国」の差が偶然の幅を超えた逃げにだけ付く。差し・抜きには付けない
+  const big = [
+    row(1, "逃げ", 900, 1000), row(1, "差し", 100, 1000),
+    row(3, "逃げ", 500, 1000), row(3, "差し", 500, 1000),
+  ];
+  const m = buildTechniqueBoard(big, OFFICIAL_TECHNIQUE_ORDER).venues.find((x) => x.venueCode === 1).cells;
+  check("逃げの多い会場の逃げに high の印", m.find((c) => c.technique === "逃げ").mark?.dir === "high");
+  check("差しには印を付けない", m.find((c) => c.technique === "差し").mark === null);
+  check("全国の行が全部外れると、全国の割合は出さない（null）", buildTechniqueBoard([row(2, "逃げ", 1, 9)], OFFICIAL_TECHNIQUE_ORDER).national.rates["逃げ"] === null);
 }
 
 // 会場の棒の計算に、同じ窓のレースを winning_technique_stats の形（枠番ごと）で渡す
