@@ -2247,7 +2247,7 @@
       "winRateNote": "💡 出走表の全国勝率（今の値の全国・全レース）は直近の成績から算出した値で、右端の期とは一致しません。",
       "winRateNotYet": "右端の次の期（{{from}}〜{{to}}）はまだ取り込んでいません。",
       "officialStLine": "公式の平均ST {{value}}（{{from}}〜{{to}}）",
-      "tipStRank": "（6艇中{{rank}}番目）",
+      "tipStRank": "（6艇中{{rank}}番目に早い）",
       "tipValueRun": "{{metric}} {{value}}"
     },
     "title": "選手の成績比較",

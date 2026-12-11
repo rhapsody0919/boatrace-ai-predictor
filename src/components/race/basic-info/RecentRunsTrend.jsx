@@ -17,7 +17,15 @@ function markOf(t, r) {
 
 // 今節の6艇の推移（meetDaySt）と同じ縦・帯。開いた1艇だけなので艇番の札は出さない（右端の札の値と点の中の着順で足りる）。
 // 5ファイルの線に収めるため尺度の表（src/pure/trendMetricScale.js）に行を足さず、ここで上書きする
-const SCALE = Object.freeze({ ...trendScaleOf("meetDaySt"), noBadge: true });
+// 吹き出しはその走の ST に6艇の中の順位を添える（比べる相手、plan.md §14）。選手ページの ST の推移（racerRunSt）と同じ
+// 「◯着 ST .07（6艇中2番目）」の1行にし、値の行は出さない（順位が着順の後ろに付くと着順の順位に読める）
+const SCALE = Object.freeze({
+  ...trendScaleOf("meetDaySt"),
+  noBadge: true,
+  tipValue: false,
+  tipSt: true,
+  tipStRank: true,
+});
 // 左端の点が縦の目盛りの字にかからないよう、横の位置を少し右から始める
 const LEFT_INSET = 0.06;
 
@@ -35,7 +43,11 @@ function pointsOf(t, rows) {
       flag: st == null ? (r.isFlying ? "F" : mark) : null,
       xr: n > 1 ? LEFT_INSET + ((1 - LEFT_INSET) * i) / (n - 1) : 1,
       gapDays: null,
-      run: { ...r, finishMark: r.finishMark ?? null },
+      run: {
+        ...r,
+        finishMark: r.finishMark ?? null,
+        stRank: r.startTimingRank ?? null,
+      },
     };
   });
 }
