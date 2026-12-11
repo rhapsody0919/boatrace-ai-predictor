@@ -108,7 +108,7 @@ check("表の見出しの「?」は日付の有無によらず1つで、1着率�
 
 // 「?」の中: 1着率の列があるときだけ、既存の2連率の読み方の文に期間の断りが続く
 const gapJa = ja.termHints.motorOfficialRate2Gap;
-check("ja: 「?」の文は、頭に集計期間の1行、続けて2連率の読み方と期間の断りと「入れ替えの直後は「—」」の1文（完全一致）", dated.popover === PERIOD_JA + "1着率・優出数・優勝数は会場公式サイトの集計（2026/10/01〜）。" + gapJa + NOTE_JA && undated.popover === PERIOD_JA + "1着率・優出数・優勝数は会場公式サイトの集計。" + gapJa + NOTE_JA, String(dated.popover));
+check("ja: 「?」の文は、2連率の読み方に続けて期間の断りと「入れ替えの直後は「—」」の1文（完全一致）", dated.popover === PERIOD_JA + "1着率・優出数・優勝数は会場公式サイトの集計（2026/10/01〜）。" + gapJa + NOTE_JA && undated.popover === PERIOD_JA + "1着率・優出数・優勝数は会場公式サイトの集計。" + gapJa + NOTE_JA, String(dated.popover));
 const noRate = await head({ showFirstPlaceRate: false });
 check("1着率の列が無いときは、集計期間の1行は1着率に触れず、続きは2連率の読み方だけ（期間の断りを出さない）", noRate.theadHints === 1 && noRate.popover === PERIOD_JA + "優出数・優勝数は会場公式サイトの集計。" + gapJa, String(noRate.popover));
 {
@@ -130,7 +130,7 @@ check("1着率の列が無いときは、集計期間の1行は1着率に触れ�
 for (const [lang, res] of Object.entries({ en, ko, "zh-TW": zhTW })) {
   const h = await head({ firstPlaceStatsStart: null }, lang);
   const gap = res.termHints.motorOfficialRate2Gap;
-  check(`${lang}: 「?」の文は、頭に集計期間の1行、続けて2連率の読み方と期間の断りと「入れ替えの直後は「—」」の1文（完全一致）`, h.popover === PERIOD[lang] + gap + (lang === "zh-TW" ? "" : " ") + NOTE[lang], String(h.popover));
+  check(`${lang}: 「?」の文は、2連率の読み方に続けて期間の断りと「入れ替えの直後は「—」」の1文（完全一致）`, h.popover === PERIOD[lang] + gap + (lang === "zh-TW" ? "" : " ") + NOTE[lang], String(h.popover));
 }
 for (const [lang, res] of Object.entries({ ja, en, ko, "zh-TW": zhTW })) {
   check(`${lang}: 日付つきの見出しの訳は日付を {{date}} で差し込む`, res.analysis.motor.firstPlaceRateSourceSince?.includes("{{date}}"));
