@@ -18,6 +18,15 @@ const periodRange = (isLocal, baseline) => {
     : null;
 };
 
+// 棒の読み方の「?」。頭に集計期間（切り替えの横の範囲と同じ、M2・12/3 の決定）。当地は色を付けないので出さない
+const diffHintOf = (isLocal, range, text) =>
+  !isLocal && (
+    <TermHintButton
+      termKey="sixBoatCourseDiffBar"
+      period={range ? text("periodRange", range) : undefined}
+    />
+  );
+
 function PeriodSwitch({ period, onPeriodChange, range, text }) {
   return (
     <div
@@ -114,7 +123,7 @@ export default function SixBoatCourseTable({
                         <small className="six-boat-course-diff-head">
                           {diffTitle}
                           {/* 棒の読み方は「?」の中（plan.md §14、オーナー 2026-11-28）。当地は色を付けないので noteLocal のまま */}
-                          {!isLocal && <TermHintButton termKey="sixBoatCourseDiffBar" />}
+                          {diffHintOf(isLocal, range, text)}
                         </small>
                       )}
                     </th>
