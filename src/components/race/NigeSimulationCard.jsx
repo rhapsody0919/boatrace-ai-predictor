@@ -60,8 +60,8 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
           <TermHintButton
             termKey="wakuVenueStats"
             period={t("wakuInfo.venueStatsPeriod", {
-              start: first.window_start,
-              end: first.window_end,
+              start: slash(first.window_start),
+              end: slash(first.window_end),
             })}
           />
         </p>
