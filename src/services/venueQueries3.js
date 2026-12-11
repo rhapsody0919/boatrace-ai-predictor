@@ -249,20 +249,22 @@ export function getAllVenuesOutcomeBoard() {
 }
 
 /**
- * 全会場の決まり手（venue_technique_period_stats の period_days=365、約150行）を、全国・全場の表の形にする。
- * 直近1年（definition-unify Q2、E-25）。90日では差し・抜き等の会場の順位を言えない（stat-findings 87・89）。
- * 思考アシストの会場の特徴シート（VenueSheet の rate365）と同じ窓
+ * 全会場の決まり手（venue_technique_period_stats の period_days の行）を、全国・全場の表の形にする。
+ * 既定は直近1年（definition-unify Q2、E-25）。90日では差し・抜き等の会場の順位を言えない（stat-findings 87・89）。
+ * 思考アシストの会場の特徴シート（VenueSheet の rate365）と同じ窓。
+ * periodDays=90 は枠別情報の決まり手傾向（直近90日）の全国の線に使う（M2、オーナー承認 2026-12-11）。
+ * 1期間は 24会場×決まり手で約150行なので、1000行の切り捨てにかからない。
  * order は決まり手の列の順（src/utils/techniqueColors.js の OFFICIAL_TECHNIQUE_ORDER）
  */
-export function getAllVenuesTechniqueBoard(order) {
+export function getAllVenuesTechniqueBoard(order, periodDays = 365) {
   return withCache(
-    "all-venues-technique-board-v2-365",
+    `all-venues-technique-board-v2-${periodDays}`,
     async () => {
       if (!supabase) throw new Error("Supabase client not initialized");
       const { data } = await supabase
         .from("venue_technique_period_stats")
         .select("venue_code, winning_technique, race_count, total_races, period_to")
-        .eq("period_days", 365)
+        .eq("period_days", periodDays)
         .order("venue_code")
         .order("winning_technique");
       return buildTechniqueBoard(data ?? [], order);
