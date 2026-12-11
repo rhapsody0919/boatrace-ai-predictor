@@ -40,7 +40,9 @@ const check = async (page) => {
     expect(sameLine(first, second), "2本の棒が横に並ぶ").toBe(true);
     expect(second.left).toBeGreaterThan(first.right);
     expect(sameLine(m.foot, first), "材料を見るが棒と同じ行").toBe(true);
-    expect(sameLine(m.row, m.sub), "見出しの会場の行と天気の行が1行").toBe(true);
+    // 右の買い目の面がある 1440〜1599px は本文 1016px なので見出しは2行（思考アシストの PC 案A 2/2、オーナー 2026-12-09）
+    const w = page.viewportSize().width;
+    expect(sameLine(m.row, m.sub), "見出しの会場の行と天気の行").toBe(w < 1440 || w >= 1600);
     if (m.hint) expect(sameLine(m.lensQ, m.hint), "レンズの問いとヒントが1行").toBe(true);
   } else {
     expect(second.top, "1199px 以下は棒を縦に積む").toBeGreaterThanOrEqual(first.bottom - 1);

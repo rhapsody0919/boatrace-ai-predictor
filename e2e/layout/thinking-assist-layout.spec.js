@@ -19,6 +19,9 @@ test.describe("レイアウト: 思考アシストの PC 表示（BOA-880）", (
       };
       return {
         page: box(".ta-page"),
+        // 1440px 以上の本文の列（右の買い目の面を除く）。1439px 以下は display: contents で幅 0
+        main: box(".ta-pc__main"),
+        rail: box(".ta-pc__rail"),
         header: box(".ta-header"),
         rough: box(".ta-rough-btn"),
         roughBar: box(".ta-rough-btn > .baseline-bar"),
@@ -52,9 +55,18 @@ test.describe("レイアウト: 思考アシストの PC 表示（BOA-880）", (
     const near = (a, b, label) =>
       expect(Math.abs(a - b), `${label}: ${a} と ${b}`).toBeLessThanOrEqual(1);
 
-    // どの幅でも、固定フッターは本文の列と同じ左右の端
-    near(m.foot.left, m.page.left, "固定フッターの左端");
-    near(m.foot.right, m.page.right, "固定フッターの右端");
+    // 1439px 以下は、固定フッターは本文の列と同じ左右の端。1440px 以上は帯の代わりに右の買い目の面が本文の右に並び、
+    // 右端はページの列の右端（思考アシストの PC 案A 2/2、オーナー 2026-12-09）
+    const rail = page.viewportSize().width >= 1440;
+    const col = rail ? m.main : m.page;
+    if (rail) {
+      expect(m.foot, "1440px 以上は下の帯が無い").toBeNull();
+      expect(m.rail.left).toBeGreaterThanOrEqual(m.main.right + 23);
+      near(m.rail.right, m.page.right, "右の面の右端");
+    } else {
+      near(m.foot.left, m.page.left, "固定フッターの左端");
+      near(m.foot.right, m.page.right, "固定フッターの右端");
+    }
     expect(m.roughBar.width).toBeLessThanOrEqual(ROUGH_BAR_ROW_MAX + 1);
 
     if (page.viewportSize().width < 1024) {
@@ -65,10 +77,11 @@ test.describe("レイアウト: 思考アシストの PC 表示（BOA-880）", (
     // 枠はヘッダーの中で列の幅いっぱい（480px で止まらない）
     const headerPad = m.rough.left - m.header.left;
     near(m.rough.right, m.header.right - headerPad, "堅い？荒れる？の枠の右端");
-    // 図と右の列は 1:1、2つで列の幅を埋める
-    near(m.fig.width, m.side.width, "図と右の列の幅");
-    near(m.fig.left, m.page.left, "図の左端");
-    near(m.side.right, m.page.right, "右の列の右端");
+    // 図と右の列は 1:1、2つで列の幅を埋める（1440〜1599px は本文 1016px なので図は 528px を下回らない）
+    if (m.fig.width > 529) near(m.fig.width, m.side.width, "図と右の列の幅");
+    else expect(m.fig.width).toBeGreaterThanOrEqual(527);
+    near(m.fig.left, col.left, "図の左端");
+    near(m.side.right, col.right, "右の列の右端");
     // 枠の右の段（級の並び・件数）は右の列と同じ位置から始まる。
     // 1200px 以上は2本の棒を横に並べ、右の段（材料を見る）は枠の中身の右端にそろう（思考アシストの PC 案A、オーナー 2026-12-09）
     if (page.viewportSize().width >= 1200)
@@ -88,8 +101,10 @@ test.describe("レイアウト: 思考アシストの買い目の券種（BOA-99
     const lens = page.getByRole("tablist", { name: "見方" });
     await expect(lens).toBeVisible({ timeout: 30000 });
     await lens.getByRole("tab", { name: "買い目", exact: true }).click();
+    // 1440px 以上は右の買い目の面にも同じマスがあるので、図の艇の行の候補に絞る（思考アシストの PC 案A 2/2）
+    const rail = page.viewportSize().width >= 1440;
     const cand = (b, p) =>
-      page.getByRole("button", { name: `${b}号艇を${p}着の候補に` });
+      page.locator(".ta-split").getByRole("button", { name: `${b}号艇を${p}着の候補に` });
     await cand(1, 1).click();
     for (const b of [2, 3, 4]) await cand(b, 2).click();
     for (const b of [2, 3, 4, 5]) await cand(b, 3).click();
@@ -110,10 +125,10 @@ test.describe("レイアウト: 思考アシストの買い目の券種（BOA-99
         .locator(".ta-board-title.is-bet")
         .evaluate((e) => parseFloat(getComputedStyle(e).fontSize)),
     ).toBeGreaterThanOrEqual(12);
-    // 固定フッターの「（9点）」は数字と単位を別の行に分けない（ファン評価1周目 指摘3）
+    // 固定フッター（1440px 以上は右の面の要約）の「（9点）」は数字と単位を別の行に分けない（ファン評価1周目 指摘3）
     expect(
       await page
-        .locator(".ta-foot .ta-nowrap")
+        .locator(rail ? ".ta-rail-bet .ta-sheet-sub b" : ".ta-foot .ta-nowrap")
         .evaluate((e) => e.getClientRects().length),
     ).toBe(1);
     const overflow = (sel) =>
@@ -145,16 +160,21 @@ test.describe("レイアウト: 思考アシストの買い目の券種（BOA-99
       ),
     ).toBeLessThanOrEqual(2);
 
-    await page
-      .getByRole("button", { name: "マークシートを開く", exact: true })
-      .click();
-    const sheet = page.getByRole("dialog", { name: "マークシート" });
+    // 1440px 以上はマークシートを右の面に開いたまま置く（シートを開かない）
+    if (!rail)
+      await page
+        .getByRole("button", { name: "マークシートを開く", exact: true })
+        .click();
+    const sheet = rail
+      ? page.getByTestId("assist-rail-bet")
+      : page.getByRole("dialog", { name: "マークシート" });
+    const sheetSel = rail ? ".ta-rail-bet" : ".ta-sheet";
     await sheet
       .getByRole("group", { name: "券種" })
       .getByRole("button", { name: "2連単" })
       .click();
     await expect(sheet.locator(".ta-ms-row.is-unused").first()).toBeAttached();
-    expect(await overflow(".ta-sheet")).toBeLessThanOrEqual(1);
+    expect(await overflow(sheetSel)).toBeLessThanOrEqual(1);
     for (const b of await sheet
       .locator(".ta-bettype button, .ta-box-short button")
       .all())
@@ -168,7 +188,7 @@ test.describe("レイアウト: 思考アシストの買い目の券種（BOA-99
         .getByRole("button", { name, exact: true })
         .click();
       await expect(sheet.locator(".ta-ms.is-unordered")).toBeVisible();
-      expect(await overflow(".ta-sheet")).toBeLessThanOrEqual(1);
+      expect(await overflow(sheetSel)).toBeLessThanOrEqual(1);
       // 見出しは「1艇目」「順不同」の2行まで（折り返して3行以上にならない。セルフレビュー #5）
       const heads = await sheet.locator(".ta-ms-h").evaluateAll((els) =>
         els
@@ -201,10 +221,10 @@ test.describe("レイアウト: 思考アシストの買い目の券種（BOA-99
     const tBox = await wideTable.boundingBox();
     const sBox = await sheet.boundingBox();
     expect(tBox.x + tBox.width).toBeLessThanOrEqual(sBox.x + sBox.width + 1);
-    await sheet.getByRole("button", { name: "閉じる" }).first().click();
+    if (!rail) await sheet.getByRole("button", { name: "閉じる" }).first().click();
     // 図の艇の行の候補のボタン「1艇目」も横にはみ出さない（最後に選んだ2連複のまま）
     await expect(
-      page.getByRole("button", { name: "1号艇を1艇目の候補に" }),
+      page.locator(".ta-split").getByRole("button", { name: "1号艇を1艇目の候補に" }),
     ).toBeVisible();
     const pos = await page
       .locator(".ta-pos3 button")
