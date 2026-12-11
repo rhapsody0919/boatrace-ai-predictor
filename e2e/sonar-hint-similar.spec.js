@@ -99,8 +99,8 @@ test("類似レースのタブの5つの見出しの「?」に、意味・集計
   await expect(section.getByText("着順の流れの見方")).toHaveCount(0);
 });
 
-test("ソナーの凡例は、押すと近い5件が出る所を上下で言わない（PC では一覧が左の列に出る）", async ({ page }) => {
+test("ソナーの凡例は、押すと近い5件が出る所を上下で言わない（幅で図の下・右・左に変わる）", async ({ page }) => {
   const section = await openSimilar(page);
-  await expect(section).toContainText("押す: 近い5件を一覧に出す");
+  await expect(section).toContainText("押す: 近い5件を出す");
   await expect(section).not.toContainText("近い5件を下に並べる");
 });
