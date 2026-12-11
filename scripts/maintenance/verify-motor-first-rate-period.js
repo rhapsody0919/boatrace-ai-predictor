@@ -35,12 +35,12 @@ const NOTE = {
   "zh-TW": "第1名率為賽場官方統計。期間依賽場的統計而定。剛更換馬達、賽場統計尚未更新的艇，第1名率、優出數、優勝數以「—」表示。",
 };
 
-// 「?」の頭の集計期間の1行（M2、plan.md §14、オーナー承認 2026-12-11）。base の入れ替えの日 2026-04-16 で、列の順に1文ずつ
-const PERIOD_JA = "集計期間: 2連率は入れ替えから節の初日まで（BOAT RACE公式の累計）。機力指数は2026/04/16の入れ替え以降、このレースの直前まで。";
+// 「?」の頭の集計期間の1行（M2、plan.md §14、オーナー承認 2026-12-11）。base（当日のレース・過去90日・切り詰めなし）で、列の順に1文ずつ
+const PERIOD_JA = "集計期間: 2連率は入れ替えから節の初日まで（BOAT RACE公式の累計）。機力指数は過去90日のうち、このレースの直前まで。";
 const PERIOD = {
-  en: "Period: The top-2 rate runs from the motor replacement to the first day of the series (BOAT RACE official cumulative). The power index covers runs from the replacement on 2026/04/16 up to just before this race. 1st-place rate, Finals, Championships: the venue's official totals.",
-  ko: "집계 기간: 2연대율은 모터 교체부터 시리즈 첫날까지(BOAT RACE 공식 누계). 기력 지수는 2026/04/16 교체 이후 이 레이스 직전까지. 1착률, 우승전 진출, 우승: 경기장 공식 사이트 집계.",
-  "zh-TW": "統計期間: 2連率為更換馬達起至節次首日（BOAT RACE官方累計）。機力指數為2026/04/16更換以後，至本場比賽之前。第1名率、優出數、優勝數為賽場官方網站統計。",
+  en: "Period: The top-2 rate runs from the motor replacement to the first day of the series (BOAT RACE official cumulative). The power index covers the last 90 days up to just before this race. 1st-place rate, Finals, Championships: the venue's official totals.",
+  ko: "집계 기간: 2연대율은 모터 교체부터 시리즈 첫날까지(BOAT RACE 공식 누계). 기력 지수는 최근 90일 중 이 레이스 직전까지. 1착률, 우승전 진출, 우승: 경기장 공식 사이트 집계.",
+  "zh-TW": "統計期間: 2連率為更換馬達起至節次首日（BOAT RACE官方累計）。機力指數為近90天內，至本場比賽之前。第1名率、優出數、優勝數為賽場官方網站統計。",
 };
 
 await i18next.use(initReactI18next).init({
@@ -114,7 +114,18 @@ check("1着率の列が無いときは、集計期間の1行は1着率に触れ�
 {
   // 最初の節の2連率は自前の値（※）なので、公式の累計とは別の文。入れ替えの日が分からないときは日付を書かない
   const fresh = await head({ firstMeet: true, generationStart: null, showFirstPlaceRate: false, showFinalCount: false, showChampionshipCount: false });
-  check("最初の節の集計期間は、2連率（※）を当サイト集計と書き、日付の無い機力指数の文だけを続ける", fresh.popover?.startsWith("集計期間: 2連率（※）は入れ替え後の、このレースより前の走り（当サイト集計）。機力指数は入れ替え以降、このレースの直前まで。棒の下"), String(fresh.popover));
+  check("最初の節の集計期間は、2連率（※）を節時点でない当サイト集計と書き、機力指数の文だけを続ける", fresh.popover?.startsWith("集計期間: 2連率（※）は節時点でなく、入れ替え後からこのレースの直前まで（当サイト集計）。機力指数は過去90日のうち、このレースの直前まで。棒の下"), String(fresh.popover));
+}
+{
+  // 機力指数の期間: 過去レース（公式の行）は入れ替え後の通算、当日のレースで入れ替えで切り詰めたときは入れ替えの日から、30日なら直近1ヶ月
+  const cols = { showFirstPlaceRate: false, showFinalCount: false, showChampionshipCount: false };
+  const past = await head({ ...cols, officialMode: true });
+  const clipped = await head({ ...cols, clippedByGeneration: true });
+  const month = await head({ ...cols, periodDays: 30 });
+  const SINCE = "機力指数は2026/04/16の入れ替え以降、このレースの直前まで。棒の下";
+  check("過去レースの機力指数は、入れ替えの日からの通算と書く", past.popover?.includes(SINCE), String(past.popover));
+  check("当日のレースで期間を入れ替えで切り詰めたときも、入れ替えの日からと書く", clipped.popover?.includes(SINCE), String(clipped.popover));
+  check("当日のレースの直近1ヶ月は「直近1ヶ月のうち」", month.popover?.includes("機力指数は直近1ヶ月のうち、このレースの直前まで。棒の下"), String(month.popover));
 }
 for (const [lang, res] of Object.entries({ en, ko, "zh-TW": zhTW })) {
   const h = await head({ firstPlaceStatsStart: null }, lang);

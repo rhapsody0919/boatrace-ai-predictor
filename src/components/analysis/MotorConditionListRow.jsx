@@ -22,7 +22,21 @@ const slashDate = (date) => date.replaceAll("-", "/");
 
 // 表の見出しの「?」の頭の「集計期間: …」（plan.md §14）。列ごとに期間と出どころが違うので、列の順に1文ずつ
 // （最初の節の2連率は自前の値なので、公式の累計とは別の文。wording-editor 2026-12-11）
-function listPeriod(t, { firstMeet, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }) {
+// 機力指数の期間: 過去レースは入れ替え後の通算（generation_power_index）、当日のレースは選んだ期間の再計算
+// （power_index）で、入れ替えで切り詰めたときだけ入れ替えの日から（listPowerIndexOf・recalcMotorRows）
+function listPeriodPower(t, { officialMode, clippedByGeneration, periodDays, generationStart }) {
+  if (officialMode || clippedByGeneration) {
+    return generationStart
+      ? t("analysis.motor.listPeriodPowerIndexSince", { date: slashDate(generationStart) })
+      : t("analysis.motor.listPeriodPowerIndex");
+  }
+  return t("analysis.motor.listPeriodPowerIndexWindow", {
+    period: t(periodDays === 30 ? "analysis.motor.period30" : "analysis.motor.period90"),
+  });
+}
+
+function listPeriod(t, cols) {
+  const { firstMeet, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount } = cols;
   const itemSep = t("analysis.motor.listPeriodItemSep");
   const items = [
     showFirstPlaceRate && t("analysis.motor.firstPlaceRateHeader"),
@@ -36,9 +50,7 @@ function listPeriod(t, { firstMeet, generationStart, firstPlaceStatsStart, showF
       : t("analysis.motor.listPeriodVenue", { items: items.join(itemSep) });
   return t("analysis.motor.listPeriodJoin", {
     rate2: t(firstMeet ? "analysis.motor.listPeriodRate2Fresh" : "analysis.motor.listPeriodRate2Official"),
-    power: generationStart
-      ? t("analysis.motor.listPeriodPowerIndexSince", { date: slashDate(generationStart) })
-      : t("analysis.motor.listPeriodPowerIndex"),
+    power: listPeriodPower(t, cols),
     venue: venue ?? "",
   }).trim();
 }
@@ -85,7 +97,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               : "analysis.motor.officialRate2Header",
           )}
           {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
-          <Rate2HeadHint {...{ firstMeet, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }} />
+          <Rate2HeadHint {...{ firstMeet, officialMode, clippedByGeneration, periodDays, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }} />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
