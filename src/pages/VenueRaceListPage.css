@@ -225,9 +225,12 @@
     max-height: calc(100vh - 76px);
     overflow-y: auto;
   }
+}
 
-  /* 今節のモーター: 表は中身の幅、推移の図は残りに横に並べる */
-  .venue-pc .vmm-card > .vmm-pair {
+/* 今節のモーター: 1200px 以上は表を中身の幅、推移の図を残りに横に並べる。
+   前は左の面（.venue-pc）の下だけに効き、開催の無い日と 1200〜1439px は表と図が縦に積まれて右半分が空いていた（オーナー承認 2026-12-11） */
+@media (min-width: 1200px) {
+  .venue-race-list-container .vmm-card > .vmm-pair {
     display: grid;
     grid-template-columns: fit-content(760px) minmax(320px, 1fr);
     gap: 24px;
@@ -235,7 +238,7 @@
     max-width: none;
   }
 
-  .venue-pc .vmm-pair > * {
+  .venue-race-list-container .vmm-pair > * {
     max-width: 100%;
     min-width: 0;
   }
