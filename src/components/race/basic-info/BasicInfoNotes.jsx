@@ -1,8 +1,21 @@
 import { useTranslation } from "react-i18next";
 import TermHintButton from "../TermHintButton";
+import { ACCIDENT_BADGE_MIN_STARTS } from "../../../utils/accidentRate";
+
+// 事故率の今期の日付（AccidentSummary と同じ書き方）。日付が無ければ出さない
+const accidentPeriodText = (t, range) => {
+  if (!range?.from) return undefined;
+  return range.to
+    ? t("basicInfo.accidentPeriod", range)
+    : t("basicInfo.accidentPeriodOpen", { from: range.from });
+};
 
 // Fバッジ・Lバッジ・事故率の目印の凡例
-export default function BasicInfoLegends({ officialRates, accidentByRacer }) {
+export default function BasicInfoLegends({
+  officialRates,
+  accidentByRacer,
+  accidentRangeLabel,
+}) {
   const { t } = useTranslation();
   return (
     <>
@@ -26,7 +39,12 @@ export default function BasicInfoLegends({ officialRates, accidentByRacer }) {
       {[...accidentByRacer.values()].some((a) => a.showBadge) && (
         <p className="rbit-note" data-testid="rbit-accident-legend">
           {t("basicInfo.accidentLegendLabel")}
-          <TermHintButton termKey="accidentBadgeLegend" />
+          {/* 母数（出走N走以上だけに付ける）と今期の日付は「?」の中（plan.md §14 案B）。開いた欄の事故率の「?」と同じ期間 */}
+          <TermHintButton
+            termKey="accidentBadgeLegend"
+            values={{ min: ACCIDENT_BADGE_MIN_STARTS }}
+            period={accidentPeriodText(t, accidentRangeLabel)}
+          />
         </p>
       )}
     </>
