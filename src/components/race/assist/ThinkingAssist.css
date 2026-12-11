@@ -2798,3 +2798,15 @@
   grid-column: 1 / -1;
   text-align: left;
 }
+
+/* 右の面がある 1440〜1599px は本文 1016px で、2本の棒の段が収まらず「（全国55%）万舟」とくっついた（ファン評価 P2）。
+   範囲の名前（級の並びが同じ…件）を折り返してよくし、棒の段を列の幅に収める */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .ta-pc:not(.ta-pc--no-rail) .ta-rough-btn--scoped > .baseline-bar {
+    grid-template-columns: minmax(0, max-content) minmax(96px, 1fr) auto;
+  }
+
+  .ta-pc:not(.ta-pc--no-rail) .ta-rough-btn .ta-rough-scope {
+    white-space: normal;
+  }
+}
