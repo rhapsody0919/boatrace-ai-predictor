@@ -3394,6 +3394,8 @@
       "firstPlaceRunsOf": "{{n}}場中",
       "firstPlaceRateSource": "賽場官方統計",
       "firstPlaceRateSourceSince": "賽場官方統計（{{date}}起）",
+      "officialSitePeriodRange": "{{start}}〜{{end}}（賽場官方網站的數值，{{date}} 取得）",
+      "officialSitePeriodSinceSwap": "更換起至 {{date}} 取得為止（賽場官方網站的數值）",
       "championshipHistoryHeading": "優勝紀錄",
       "championshipHistoryEmpty": "目前馬達啟用後，尚無優勝戰奪冠紀錄",
       "championshipHistoryUnknownGeneration": "由於無法取得目前馬達的啟用日期，因此不予顯示（以免混入更換前同號碼的其他馬達紀錄）",
@@ -4410,6 +4412,7 @@
   "termHintReadingLabel": "讀法",
   "termHintVerifiedLabel": "已確認的事",
   "termHints": {
+    "motorFreshness": "只在節次結束時才會變動。",
     "racerCourseWinVsAll": "與全體選手相同道次的第1名率（最近3期）比較。長條的綠色代表高於全體選手、紅色代表低於全體選手，兩者都僅在依進場次數判斷、差距難以用偶然波動解釋時才標示。",
     "racerCourseSection": "依實際進場道次分類的官方成績。進場未滿10次的道次不顯示比例，10〜29次為「參考」。比例為{{n}}期名次次數的合計，因此可能與官方網站的道次別成績不一致。平均ST為以排除F、L、缺賽後的出賽次數加權的近似值。",
     "racerCourseFilter": "進場水道是實際進入的水道（僅限已知進場的場次）。有搶前進場時會與艇號不同",
@@ -4611,6 +4614,14 @@
     }
   },
   "termMeanings": {
+    "motorFreshness": {
+      "title": "什麼是馬達新鮮度",
+      "text": "更換後至今，此馬達出賽的次數與參加的節數"
+    },
+    "motorVenueRank": {
+      "title": "什麼是場內排名",
+      "text": "依賽場官方網站的2連率，排列賽場所有馬達的名次"
+    },
     "waku": {
       "title": "什麼是艇號",
       "text": "賽前決定的艇的號碼（1〜6號艇）。可能與實際進入的航道不同"

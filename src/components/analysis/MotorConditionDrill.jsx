@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import MotorStatBadgeRow from "../MotorStatBadgeRow";
+import TermHintButton from "../race/TermHintButton.jsx";
 import MotorRecordStatCards from "../MotorRecordStatCards";
 import DrillDownHeader from "./DrillDownHeader";
 import MotorWakuStatsGrid from "./MotorWakuStatsGrid";
@@ -54,12 +55,25 @@ function PowerIndexSummary({ powerIndex, tone, generationStart, periodDays }) {
   );
 }
 
-function FreshnessBadgeRow({ venueMotorStats }) {
+// 日付は枠別情報と同じ「2025/12/17」（ゼロ埋めの斜線、年つき）
+const slashDate = (date) => String(date).slice(0, 10).replaceAll("-", "/");
+
+// 会場公式サイトの値の集計期間（「?」の頭の1行、plan.md §14）。締め日が分かれば範囲、無ければ取得の日まで
+function officialSitePeriod(t, { statsPeriodStart = null, statsPeriodEnd = null, scrapedDate = null } = {}) {
+  if (!scrapedDate) return undefined;
+  if (statsPeriodStart && statsPeriodEnd) {
+    return t("analysis.motor.officialSitePeriodRange", { start: slashDate(statsPeriodStart), end: slashDate(statsPeriodEnd), date: slashDate(scrapedDate) });
+  }
+  return t("analysis.motor.officialSitePeriodSinceSwap", { date: slashDate(scrapedDate) });
+}
+
+export function FreshnessBadgeRow({ venueMotorStats }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
       icon="🔧"
       label={t("analysis.motor.freshnessLabel")}
+      hint={<TermHintButton termKey="motorFreshness" period={officialSitePeriod(t, venueMotorStats ?? {})} />}
       badges={[
         venueMotorStats?.raceCount !== null &&
           venueMotorStats?.raceCount !== undefined && {
@@ -82,12 +96,13 @@ function FreshnessBadgeRow({ venueMotorStats }) {
 
 // BOA-301 FR-1: 会場内ランキング（venue_motor_stats最新スナップショット、
 // 自社race_resultsからの再計算はしない）
-function VenueRankBadgeRow({ venueMotorRanking }) {
+export function VenueRankBadgeRow({ venueMotorRanking }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
       icon="🏆"
       label={t("analysis.motor.venueRankLabel")}
+      hint={<TermHintButton termKey="motorDrillVenueRank" period={officialSitePeriod(t, { scrapedDate: venueMotorRanking?.scrapedDate ?? null })} />}
       badges={[
         venueMotorRanking && {
           key: "venueRank",

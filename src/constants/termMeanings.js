@@ -25,6 +25,9 @@ export const TERM_MEANING_OF = Object.freeze({
   // 選手ページ（期別成績・機力指数・この選手がこのモーターで出走してからの展示タイム。期は boatrace.jp 用語辞典 07/y_048、機力は辞典に無く「足」01/y_003 に寄せた）
   racerPeriodSection: "periodRecord",
   motorPowerIndex: "kiryoku",
+  // モーターのドリルダウンの鮮度と会場内順位（会場公式サイトの値。期間は「?」の頭、M2 2026-12-11）。順位の「?」は意味と期間だけ
+  motorFreshness: "motorFreshness",
+  motorDrillVenueRank: "motorVenueRank",
   racerMotorMeetChart: "exhibition",
   avgSt: "avgSt",
   avgStOfficialPeriod: "avgSt",

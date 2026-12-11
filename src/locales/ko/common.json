@@ -3394,6 +3394,8 @@
       "firstPlaceRunsOf": "{{n}}경주 중",
       "firstPlaceRateSource": "경기장 공식 집계",
       "firstPlaceRateSourceSince": "경기장 공식 집계 ({{date}}~)",
+      "officialSitePeriodRange": "{{start}}~{{end}}(경기장 공식 사이트 값, {{date}} 취득)",
+      "officialSitePeriodSinceSwap": "교체부터 {{date}} 취득까지(경기장 공식 사이트 값)",
       "championshipHistoryHeading": "우승 기록",
       "championshipHistoryEmpty": "현재 모터 사용 시작 이후 아직 우승전 1착 기록이 없습니다",
       "championshipHistoryUnknownGeneration": "현재 모터의 사용 시작일을 가져올 수 없어 표시하지 않습니다（교체 전 같은 번호의 다른 모터 기록이 섞이지 않도록 하기 위함）",
@@ -4410,6 +4412,7 @@
   "termHintReadingLabel": "읽는 법",
   "termHintVerifiedLabel": "확인한 것",
   "termHints": {
+    "motorFreshness": "시리즈가 끝날 때만 바뀝니다.",
     "racerCourseWinVsAll": "전체 선수의 같은 코스 1착률(최근 3기)과 비교합니다. 막대의 녹색은 전체 선수보다 높고 빨간색은 낮은 차이이며, 둘 다 진입 수로 볼 때 우연한 흔들림으로는 설명하기 어려울 때만 표시합니다.",
     "racerCourseSection": "실제로 진입한 코스로 나눈 공식 성적입니다. 진입 10주 미만 코스는 비율을 표시하지 않고, 10~29주는 「참고」입니다. 비율은 {{n}}기의 착순 횟수를 합산하므로 공식 사이트의 코스별 성적과 다를 수 있습니다. 평균 ST는 F·L·결장을 제외한 출주 수로 가중한 근사치입니다.",
     "racerCourseFilter": "진입 코스는 실제로 들어간 코스입니다(진입을 알 수 있는 경주만). 앞자리 잡기가 있으면 정번과 다릅니다",
@@ -4611,6 +4614,14 @@
     }
   },
   "termMeanings": {
+    "motorFreshness": {
+      "title": "모터 신선도란",
+      "text": "교체 후 지금까지 이 모터가 달린 횟수와 나간 시리즈 수"
+    },
+    "motorVenueRank": {
+      "title": "장내 순위란",
+      "text": "경기장의 모든 모터를 경기장 공식 사이트의 2연대율로 줄 세운 순위"
+    },
     "waku": {
       "title": "보트 번호란",
       "text": "레이스 전에 정해지는 보트 번호(1~6번). 실제로 들어가는 코스와 다를 수 있음"

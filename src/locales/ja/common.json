@@ -3394,6 +3394,8 @@
       "firstPlaceRunsOf": "{{n}}走中",
       "firstPlaceRateSource": "会場公式​の集計",
       "firstPlaceRateSourceSince": "会場公式​の集計（{{date}}〜）",
+      "officialSitePeriodRange": "{{start}}〜{{end}}（会場公式サイトの値。{{date}} 取得）",
+      "officialSitePeriodSinceSwap": "入れ替えから {{date}} 取得まで（会場公式サイトの値）",
       "championshipHistoryHeading": "優勝した日・選手",
       "championshipHistoryEmpty": "現行モーターの使用開始以降、優勝戦での1着記録はまだありません",
       "championshipHistoryUnknownGeneration": "現行モーターの使用開始日が取得できていないため、表示していません（入れ替え前の別モーターの記録が混ざるのを避けるため）",
@@ -4410,6 +4412,7 @@
   "termHintReadingLabel": "読み方",
   "termHintVerifiedLabel": "確かめた事",
   "termHints": {
+    "motorFreshness": "節の終わりにしか変わりません。",
     "racerCourseWinVsAll": "全選手の同じコースの1着率（直近3期）と比べています。棒の緑は全選手より高く、赤は低い差で、どちらも走数から見て偶然のぶれでは説明しにくいときだけ付けます。",
     "racerCourseSection": "実際に入った進入コースで分けた公式の成績です。進入が10走未満のコースは率を出さず、10〜29走は「参考」です。率は{{n}}期の着の回数を足すので、公式サイトのコース別成績とは合わないことがあります。平均STは、F・L・欠場を除いた走の数で重み付けした近似です。",
     "racerCourseFilter": "進入コースは実際に入ったコースです（進入が分かった走だけ）。前付けがあると枠番と違います",
@@ -4611,6 +4614,14 @@
     }
   },
   "termMeanings": {
+    "motorFreshness": {
+      "title": "モーターの鮮度とは",
+      "text": "入れ替えから今までに、このモーターが走った回数と出た節の数"
+    },
+    "motorVenueRank": {
+      "title": "会場内順位とは",
+      "text": "会場の全モーターを、会場公式サイトの2連率で並べた順位"
+    },
     "waku": {
       "title": "枠番とは",
       "text": "レースの前に決まる艇の番号（1〜6号艇）。実際に入るコースとは違うことがある"

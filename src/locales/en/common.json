@@ -3403,6 +3403,8 @@
       "firstPlaceRunsOf": "of {{n}} races",
       "firstPlaceRateSource": "Venue's official totals",
       "firstPlaceRateSourceSince": "Venue's official totals (from {{date}})",
+      "officialSitePeriodRange": "{{start}}–{{end}} (venue site's values, fetched {{date}})",
+      "officialSitePeriodSinceSwap": "From the replacement to {{date}}, when fetched (venue site's values)",
       "championshipHistoryHeading": "Championship wins",
       "championshipHistoryEmpty": "No championship-race wins yet since the current motor set went into service",
       "championshipHistoryUnknownGeneration": "Not shown because the start date of the current motor set is unavailable (to avoid mixing in wins by a previous motor with the same number)",
@@ -4419,6 +4421,7 @@
   "termHintReadingLabel": "How to read",
   "termHintVerifiedLabel": "What we checked",
   "termHints": {
+    "motorFreshness": "It changes only at the end of a series.",
     "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "racerCourseSection": "Official results split by the course each racer actually started from. Rates are not shown for courses with fewer than 10 starts, and 10–29 starts are “reference”. Rates add up the finishes of {{n}} terms, so they may differ from the official site’s course results. Average ST is an approximation weighted by starts excluding F, L and absences.",
     "racerCourseFilter": "The entry course is the course actually taken (only races where the entry is known). With front-taking it differs from the boat number",
@@ -4620,6 +4623,14 @@
     }
   },
   "termMeanings": {
+    "motorFreshness": {
+      "title": "What is Motor freshness?",
+      "text": "How many races and series this motor has run since its replacement"
+    },
+    "motorVenueRank": {
+      "title": "What is Rank in venue?",
+      "text": "The rank among all motors at the venue by the venue site's top-2 rate"
+    },
     "waku": {
       "title": "What is Lane (boat number)?",
       "text": "The boat's number (1–6) set before the race. The course it actually takes can differ"
