@@ -53,7 +53,9 @@ export async function renderMotorList({ breakdown, freshness, selectedVenue = 17
         priorRuns: tr.querySelector(".motor-fresh-prior-runs")?.textContent ?? null,
         ownMark: tr.querySelector(".motor-fresh-own-mark") !== null,
         rate3: cells[col("analysis.motor.rate3Header")],
-        powerIndex: cells[col("analysis.motor.powerIndexHeader")],
+        // 機力指数は値の span だけ（下の走数の span は powerIndexN。M2、オーナー承認 2026-12-11。旧はセル全体の字）
+        powerIndex: tr.children[col("analysis.motor.powerIndexHeader")]?.querySelector(".motor-power-value")?.textContent ?? null,
+        powerIndexN: tr.children[col("analysis.motor.powerIndexHeader")]?.querySelector(".motor-power-n")?.textContent ?? null,
         finalCount: cells[col("analysis.motor.finalCountHeader")],
         championshipCount: cells[col("analysis.motor.championshipCountHeader")],
       };
@@ -129,6 +131,7 @@ export async function motorListScenes({ check }) {
   );
   check(
     "過去レースの機力指数は、自前の値があれば出す（generation_power_index）",
-    first.rows[2].powerIndex === "+4.2" && first.rows[0].powerIndex === "-",
+    first.rows[2].powerIndex === "+4.2" && first.rows[0].powerIndex === "-" &&
+      first.rows[2].powerIndexN === "analysis.motor.sampleCount" && first.rows[0].powerIndexN === null,
   );
 }
