@@ -20,6 +20,7 @@ import {
   meetRateBestCandidates,
 } from "../../pure/seriesPoints.js";
 import { jointViewForRace } from "../../pure/jointMeetSeries.js";
+import { pretestTableTotalOf } from "../../pure/pretestRankOf.js";
 
 // 順位の対象外の理由 → 画面の文言キー（meetTab.<key> と meetTab.<key>Title）。BOA-587
 export const EXCLUDED_LABEL_KEY = {
@@ -98,7 +99,9 @@ function buildEntrantModel(board, ranking, seriesSplit, seriesIdSet) {
     : seriesSplit
       ? buildMeetRanking({ ...board, seriesRacerIds: null }).length
       : ranking.length;
-  return { entrantCount, meetTotal };
+  // 前検の列の見出しの N は、展示の線と同じく前検の表の人数（出走表の累計ではない。M2）
+  const pretestTotal = pretestTableTotalOf(board?.pretestRankedCountByDate);
+  return { entrantCount, meetTotal, pretestTotal };
 }
 
 function buildSeriesModel(board, ranking, rankedOnly, slots) {

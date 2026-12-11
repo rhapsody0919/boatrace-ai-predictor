@@ -1,0 +1,53 @@
+/* AI予想タブの着順の見込み・1着×2着の6×6・3連単120通り（OuterAlertPredictionCards.jsx、モック版15）。系列は茶の濃淡と灰（AttackDefenseTable の --adb-c と同じ作り） */
+.oapc { display: grid; gap: 1rem; margin-bottom: 1rem; --oapc-w: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary)); --oapc-t2: color-mix(in srgb, var(--ryujin-gold-500) 45%, var(--surface-card)); --oapc-t3: color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); }
+.oapc-card { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 1rem; color: var(--text-primary); min-width: 0; }
+.oapc-card h3 { margin: 0 0 0.35rem; font-size: var(--font-size-lg); }
+.oapc-lg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.oapc-lg i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; }
+.oapc-lg i.w, .oapc-bar i.w { background: var(--oapc-w); }
+.oapc-lg i.t2, .oapc-bar i.t2 { background: var(--oapc-t2); }
+.oapc-lg i.t3, .oapc-bar i.t3 { background: var(--oapc-t3); }
+.oapc-row { display: grid; grid-template-columns: minmax(6.4em, 9.5em) minmax(0, 1fr) 3.4em; grid-template-areas: "nm bar win" "nm sub sub"; align-items: center; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--border-hairline); }
+.oapc-nm { grid-area: nm; display: flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); min-width: 0; }
+.oapc-nm > span:last-child { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+/* 名前は割らずに1行で（ファン評価 P2: 「長谷川 雄一｜郎」）。入らない分は … */
+.oapc-nm [translate="no"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oapc-nm small, .oapc-sub { font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.oapc-bar { grid-area: bar; position: relative; height: 12px; border: 1px solid var(--border-hairline); border-radius: 3px; box-sizing: border-box; }
+.oapc-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.oapc-win { grid-area: win; text-align: right; font-size: 1.15rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.oapc-win small { font-size: var(--font-size-xs); }
+.oapc-row.top .oapc-win { font-weight: 800; }
+.oapc-sub { grid-area: sub; }
+.oapc-lead { margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.oapc-grid, .oapc-third { max-width: 420px; }
+/* 6×6 は1行ずつの flex（行の頭 28px＋6マスを flex: 1）。固定列のグリッドにしない（verify-code-pitfalls、依頼元 12/11） */
+.oapc-grid { display: flex; flex-direction: column; gap: 3px; }
+.oapc-r { display: flex; gap: 3px; }
+.oapc-r > * { flex: 1 1 0; min-width: 0; }
+.oapc-r > :first-child { flex: 0 0 28px; }
+.oapc-h { display: flex; align-items: center; justify-content: center; min-height: 26px; }
+.oapc-corner { font-size: var(--font-size-xs); line-height: 1.1; color: var(--text-secondary); text-align: center; align-self: center; }
+.oapc-x { border-radius: 4px; background: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in srgb, var(--text-primary) 8%, transparent) 4px 5px); }
+.oapc-c { min-height: 44px; padding: 0; border: 0; border-radius: 4px; font: inherit; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); cursor: pointer;
+  background: color-mix(in srgb, var(--text-primary) calc(var(--a) * 0.5), transparent); }
+/* ダークは濃いマスの字が 4.5:1 を下回らないよう上限を下げる（visual-designer 12/10） */
+[data-theme="dark"] .oapc-c { background: color-mix(in srgb, var(--text-primary) calc(var(--a) * 0.37), transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oapc-c { background: color-mix(in srgb, var(--text-primary) calc(var(--a) * 0.37), transparent); } }
+.oapc-c.on { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+.oapc-third { display: grid; gap: 4px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); }
+.oapc-third p { margin: 0 0 2px; font-size: var(--font-size-sm); }
+.oapc-t { display: grid; grid-template-columns: 20px minmax(0, 1fr) 3em; align-items: center; gap: 8px; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.oapc-t b { text-align: right; }
+.oapc-tb { height: 8px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+/* 2号艇の黒がダークの溝に沈まないよう、縁は文字色の灰（ファン評価 P2） */
+.oapc-tb i { display: block; height: 100%; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--text-secondary); }
+.oapc-all summary { min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); cursor: pointer; }
+/* display:flex で消える開閉の印を足す（押せると分かるように） */
+.oapc-all summary::before { content: "▸"; color: var(--text-secondary); }
+.oapc-all[open] summary::before { content: "▾"; }
+.oapc-all ol { list-style: none; margin: 4px 0 0; padding: 0 6px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.6em, 1fr)); gap: 1px 10px; max-height: 14em; overflow-y: auto; font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
+.oapc-all li { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; }
+.oapc-all li .n { min-width: 2em; text-align: right; color: var(--text-secondary); }
+.oapc-all li b { margin-left: auto; }
+.oapc-sum, .oapc-disc { margin: 0.5rem 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); }

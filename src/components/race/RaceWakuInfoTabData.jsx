@@ -314,9 +314,10 @@ export function computeTechniqueAsOf(raceIsPast, techniqueStats) {
   // その日から90日前以降の確定した結果（＝前日まで）を数える
   // （scripts/daily/update-winning-technique-stats.js）
   const ranOn = new Date(`${techniqueStats.last_updated}T12:00:00+09:00`);
+  // 日付は枠別情報のほかの「?」と同じ 2025/12/03 の形（オーナー承認 2026-12-11）
   return {
-    start: getDaysAgoJST(90, ranOn),
-    end: getDaysAgoJST(1, ranOn),
+    start: getDaysAgoJST(90, ranOn).replaceAll("-", "/"),
+    end: getDaysAgoJST(1, ranOn).replaceAll("-", "/"),
   };
 }
 
