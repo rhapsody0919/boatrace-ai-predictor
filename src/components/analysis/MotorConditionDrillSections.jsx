@@ -71,11 +71,12 @@ export function RateTrendSection({ chartData, trendData, drillTallyState, emptyK
   const heading = t(has1 ? "analysis.motor.rateTrendHeadingWith1" : "analysis.motor.rateTrendHeading");
   return (
     <>
-      {/* 1着率の出どころの「?」は見出しの横（使用履歴と同じ並び）。1着率が無いときは見出しだけ */}
-      {has1 ? (
+      {/* 「?」は見出しの横（使用履歴と同じ並び）。頭に図の点の集計期間。1着率が無い図は1着率に触れない説明（M2、オーナー承認 2026-12-11）。
+          図が無いときは見出しだけ */}
+      {chartData.length > 0 ? (
         <div className="usage-history-head">
           <h3 className="selected-motor-heading">{heading}</h3>
-          <TermHintButton termKey="motorRate1Source" period={rateTrendPeriod(t, chartData, trendData)} />
+          <TermHintButton termKey={has1 ? "motorRate1Source" : "motorRateTrend"} period={rateTrendPeriod(t, chartData, trendData)} />
         </div>
       ) : (
         <h3 className="selected-motor-heading">{heading}</h3>

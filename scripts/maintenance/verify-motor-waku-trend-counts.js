@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * モーターのコース別の展示平均の母数と、率の推移の「?」の集計期間: 展示平均の下の「(n=…)」は展示のあった走の数で、1着率の走数と違うときだけ出す。率の推移の「?」の頭は図の点の始まりと終わりの日（2025/12/17〜2026/09/28 の形）（M2、plan.md §14、オーナー承認 2026-12-11）。
+ * モーターのコース別の展示平均の母数と、率の推移の「?」の集計期間: 展示平均の下の「(n=…)」は展示のあった走の数で、1着率の走数と違うときだけ出す。率の推移の「?」は1着率の線の有無によらず図の点があれば出し、頭は図の点の始まりと終わりの日（2025/12/17〜2026/09/28 の形）（M2、plan.md §14、オーナー承認 2026-12-11）。
  * 製品の部品（MotorWakuStatsGrid・RateTrendSection）を ja の訳で描き、展示の母数の字と、「?」を押した吹き出しの頭を見る（DB・ネット不要）。
  */
 import { drawPart, tJa } from "./verifyData/motor-tab-readability-render.js";
@@ -67,6 +67,13 @@ check("先頭の点を落とした図では、集計期間も図の始まり（�
 // 年つきの推移が無いときは集計期間の行を出さない（説明は出す）
 const noTrend = await drawPart(SECTIONS, { ...base, trendData: { trend: [] }, chartData: [chartRow("12-28", 30)] }, openHint, "RateTrendSection");
 check("年つきの推移が無いときは集計期間の行を出さず、説明だけ", !noTrend.includes(label) && noTrend.includes(tJa("termHints.motorRate1Source")), noTrend.slice(0, 80));
+// 1着率の線が無い図でも「?」を出し、頭に集計期間、説明は1着率に触れない文（オーナー承認 2026-12-11）
+const no1Row = (date, r2) => ({ date, motor_2rate: r2, motor_3rate: r2 + 10 });
+const no1 = await drawPart(SECTIONS, { ...base, trendData: { trend }, chartData: [no1Row("12-28", 30), no1Row("09-28", 40)] }, openHint, "RateTrendSection");
+check("1着率の無い図でも「?」を出し、集計期間の後に1着率に触れない説明（完全一致）",
+  no1 === `${label}2025/12/28〜2026/09/28${tJa("termHints.motorRateTrend")}` && !/1着率/.test(no1), no1.slice(0, 120));
+const empty = await drawPart(SECTIONS, { ...base, trendData: { trend }, chartData: [] }, (c) => c.querySelectorAll(".term-hint__button").length, "RateTrendSection");
+check("図の点が無いときは「?」を出さない（見出しだけ）", empty === 0, String(empty));
 check("「?」の説明は短く（分母と使用履歴の走数の断りを外す）、各点の値と始まりが遅い理由は残す",
   !/分母|使用履歴/.test(tJa("termHints.motorRate1Source")) && /節の初日/.test(tJa("termHints.motorRate1Source")) && /始まりが遅い/.test(tJa("termHints.motorRate1Source")));
 
