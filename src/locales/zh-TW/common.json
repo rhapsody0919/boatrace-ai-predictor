@@ -471,7 +471,7 @@
     "payoutNoAmountNote": "「—」表示官方派彩資料中沒有記載金額的組合",
     "payoutSpecial": "特別派彩",
     "volatilityOutcomeNotJudgeable": "不列入判定（比賽不成立）",
-    "stLegend": "右側數字為起跑時機（ST）。起跑隊形請看「起跑隊形」的圖。F 為起步犯規",
+    "stLegend": "右側數字為起跑時機（ST）。起跑排列請看「起跑隊形」的圖。F 為起步犯規",
     "startFormation": {
       "title": "起跑隊形（依航道）",
       "caption": "通過起跑線時的排列。最上方為1道，越接近線起跑越早",
