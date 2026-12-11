@@ -132,6 +132,6 @@ export async function motorListScenes({ check }) {
   check(
     "過去レースの機力指数は、自前の値があれば出す（generation_power_index）",
     first.rows[2].powerIndex === "+4.2" && first.rows[0].powerIndex === "-" &&
-      first.rows[2].powerIndexN === "analysis.motor.sampleCount" && first.rows[0].powerIndexN === null,
+      first.rows[2].powerIndexN === "analysis.motor.firstPlaceRunsOf" && first.rows[0].powerIndexN === null,
   );
 }
