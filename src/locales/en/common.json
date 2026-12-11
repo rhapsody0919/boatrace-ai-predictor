@@ -1065,7 +1065,12 @@
       "rowSashi": "Sashi (taken)",
       "value": "{{count}} of {{n}} races",
       "valuePct": "({{pct}}%)",
-      "fetchError": "Could not load Makuri (taken) / Sashi (taken) in starting course 1."
+      "fetchError": "Could not load Makuri (taken) / Sashi (taken) in starting course 1.",
+      "rowMakurareNational": "All racers in course 1: Makuri (taken) (nationwide)",
+      "rowSashiNational": "All racers in course 1: Sashi (taken) (nationwide)",
+      "nationalRaces": "All classes, {{races}} races",
+      "periodWithNational": "Racer: our data {{start}} – {{end}} / Nationwide: {{nfrom}} – {{nto}}{{later}}",
+      "hintPeriodLater": " (nationwide is the latest tally and includes races after this one)"
     },
     "venueStatsPeriod": "{{start}} to {{end}}",
     "nigashi": {
@@ -4490,13 +4495,13 @@
       "reading": "A smaller value means the racer starts the race at about the same timing as in the exhibition"
     },
     "exSt": {
-      "verified": "Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown"
+      "verified": "Among the six boats, the one with the best value had a higher 1st-place rate than its Boat # alone would suggest in our past data, but did not reach our bar for a gold frame"
     },
     "exhibition": "Smaller suggests a stronger engine. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriLap": "Smaller suggests better all-round speed. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriHalfLap": "Smaller is better. Few venues measure it, so there is not yet enough data to check how the fastest of the six relates to 1st place, and no gold frame is shown",
     "oriTurn": "Smaller means a sharper turn, making it easier to get ahead with Sashi (Inside pass) or Makuri-zashi (Sweep & pass). The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
-    "oriStraight": "Smaller means better straight-line speed, helping Makuri (Outside sweep) and late charges. Whether the top and bottom of the six differ in 1st-place rate on this value has not yet been confirmed, so no gold frame is shown",
+    "oriStraight": "Smaller means better straight-line speed, helping Makuri (Outside sweep) and late charges. Among the six boats, the one with the best value had a higher 1st-place rate than its Boat # alone would suggest in our past data, but did not reach our bar for a gold frame",
     "courseRate": "1st-place rate (wins/starts) over the last year of races from this boat number (lane)",
     "tilt": "A smaller angle is said to favor acceleration out of the turn, a larger one top speed. We have not yet checked how this value relates to finishing positions",
     "adjustmentWeight": "Racers lighter than the minimum carry this weight, so body weight plus this equals the minimum",
@@ -4546,6 +4551,7 @@
     "basicInfoOfficial": "Covers four values: win rate, top-2 rate, top-3 rate and Avg ST. Avg ST is the official term record, all venues from {{from}} to {{to}}. The national win rate is the race card value and uses a different calculation period. It cannot be filtered by grade, so choosing a grade switches to \"Current term\"",
     "basicInfoConditionsNote": "This table is our own tally over all available periods and grades. The bars above show the official records, which are calculated differently, so the numbers will not match.",
     "course1Loss": "Figures for under 30 races are shown in gray. The fewer the races, the more the rates move by chance (at this number of races, rates cannot be compared between racers of the same class). The denominator is all races run in course 1, not just races lost. Races where 1st place was taken with Makuri-zashi, Nuki or Megumare are not counted as Makuri (taken) or Sashi (taken).",
+    "course1LossNational": "Figures for under 30 races are shown in gray. The fewer the races, the more the rates move by chance, and a gap of a few points from nationwide can arise by chance. The denominator is all races run in course 1, not just races lost. Races where 1st place was taken with Makuri-zashi, Nuki or Megumare are not counted as Makuri (taken) or Sashi (taken) (they stay in the denominator). Nationwide is the share of all races nationwide, across all classes, decided by Makuri or Sashi.",
     "basicInfoConditionsNoteFiltered": "The bars above use your filter, while this table always covers all periods and grades, so the numbers may differ.",
     "basicInfoConditionsCourse": "This table combines starts from every lane, so its population differs from today's lane. For lane- and course-specific records, see the \"Lane Stats\" tab.",
     "basicInfoConditionsFSt": "A racer with an F changes how hard they push the start, so for the F rows ST reads better than win rate. Win rate alone can make it look as if carrying an F makes a racer faster.",
@@ -4556,6 +4562,7 @@
     "racerExhibitionTrend": "Exhibition time for each race. Higher is faster. Times differ by venue, so ups and downs across venues are not necessarily a change in form. Tap a point to see that race's value and a link to the race details",
     "racerStTrend": "Actual start timing for each race (0 is the start line). Higher is faster. Flying starts are left out of the line and shown as F in the band above the chart. Tap a point to see that race's value and a link to the race details",
     "racerAvgStCard": "Average ST from the official term results (all venues), shown to two decimal places like the official figure. Its period differs from \"Form (national win rate)\" above. The last 30 races are tallied by this site (three decimal places) and exclude F and L (the same approach as Ryujin Sonar and the thinking assistant)",
+    "racerStartSpeed": "Based on the ST order of the six boats in the same race, over the last 30 races (excluding scratches). Races with F or L have no ST order and are left out; an ST of 0.00 is counted. Tied STs share the same place. Top start rate is the share of races with the fastest ST of the six boats, and the ST gap is the difference from the average ST of the other five boats. The comparison is the average of all boats in the same courses this racer entered (July to December 2026). Course 1 is 32% and course 6 is 15%, so courses are matched. Over 30 races the rate can move by about 14 points either way",
     "racerFlyingRate": "The share of flying starts among the races tallied by this site. It is a separate tally from the number of F in the official term results",
     "meetTrendAxis": "Two races on the same day are shifted left and right, and the line is broken on days the racer did not race. The number on each right-end tag is that boat's previous run value.",
     "racerExhibitionDaily": "Daily average of the exhibition time. Lower is faster",

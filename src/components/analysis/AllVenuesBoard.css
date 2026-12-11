@@ -118,7 +118,7 @@
 }
 /* 30件未満は灰の字（偶然でぶれやすい。number-wording.md） */
 .avb-few td {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 /* 選んだ会場（?venue_code=）は線と薄い地。金は使わない（design-system.md） */
 .avb-selected {
