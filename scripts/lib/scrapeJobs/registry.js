@@ -632,6 +632,10 @@ export const SCRAPE_JOBS = Object.freeze({
   // 1回の所要時間は未検証（適用前に1か月分を EXPLAIN ANALYZE で測る）。実装: scripts/lib/racerBoatReturnBaselineJob.js
   racer_boat_return_baseline: { kind: "daily", targetTimeJst: "01:20", leaseSec: 300, maxDurationSec: 300 },
 
+  // スタートの速さランキングの元の表（racer_st_ranking、docs/design/racer-st-ranking/db-draft.md）。外部サイトへの通信は無い。
+  // 選手の登録番号の帯100ずつ RPC compute_racer_st_ranking を約30回呼ぶ（一番人の多い帯で 394ms）。実装: scripts/lib/racerStRankingJob.js
+  racer_st_ranking: { kind: "daily", targetTimeJst: "06:10", leaseSec: 300, maxDurationSec: 300 },
+
   // 全国の人気×枠番ごとの着順の数（popularity_finish_distribution、BOA-1745、ADR-0115）。外部サイトへの通信は無い。
   // 365日の窓を月ごとに約13回 RPC で数える（所要は手元で未測。shadow の report の ms で確かめる）。実装: scripts/lib/popularityFinishDistributionJob.js
   popularity_finish_distribution: { kind: "daily", targetTimeJst: "07:30", leaseSec: 300, maxDurationSec: 300 },
