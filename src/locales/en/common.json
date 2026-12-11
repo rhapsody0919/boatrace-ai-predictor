@@ -4588,10 +4588,10 @@
       "reading": "These are past shares, not necessarily causes, and today may not end the same way. Races are chosen using the items the AI weighs most, so they tend to point the same way as the AI view (not separate support)."
     },
     "sonarOtherBoats": {
-      "reading": "Shares cover only races the chosen boat won, so the count is smaller than the total. The fewer the races, the more a share can swing by chance."
+      "reading": "The blue bar is races the selected boat won; the gray bar is the comparison races (label above). Items where blue is higher than gray stood out in that boat's wins, but are not necessarily the cause. The thin band on the bar is the range that can move by chance; it is wider with fewer races."
     },
     "sonarLikeItems": {
-      "reading": "Items fixed by the conditions match in every race, so they are not shown. Weighted most for closeness: national record, recent record, avg. ST, local record, venue."
+      "reading": "The dark bar is the share of races that matched today; adding the light bar gives the share including races counted as \"close\" (what counts as the same or close is in the full item table below). Items with a low share include races that differ from today."
     },
     "sonarFlow": {
       "reading": "Bands with few races are drawn faintly too. 2nd → 3rd bands are drawn regardless of the winner. Select a 1st-place box to redraw using only races that boat won."
@@ -4799,7 +4799,7 @@
     },
     "sonarOtherBoats": {
       "title": "What is \"How did the others do?\"",
-      "text": "In similar races where the chosen boat won, how the other boats finished"
+      "text": "Compares races the selected boat won with the comparison races: the share where that boat had the fastest ST, and so on (for boats 2–6, also boat 1 faltering and Maezuke)"
     },
     "sonarLikeItems": {
       "title": "What are the items that matched today?",
