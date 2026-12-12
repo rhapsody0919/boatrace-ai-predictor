@@ -329,6 +329,7 @@ function NowBars({ values, shared, scale, src }) {
           <BasicInfoLegends
             officialRates={src.officialRates}
             accidentByRacer={src.accidentByRacer}
+            accidentRangeLabel={src.accidentRangeLabel}
           />
         </div>
       </div>
