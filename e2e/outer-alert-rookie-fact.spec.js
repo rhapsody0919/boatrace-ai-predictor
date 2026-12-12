@@ -3,8 +3,8 @@ import { test, expect } from "./fixtures.js";
 /**
  * AI予想タブの新人の事実の1行と注（outer-boats-alert spec FR-4、オーナー決定 2026-12-10「事実の1行＋注」、
  * docs/design/outer-boats-alert/mock/approved.md の wording-editor を通した文）。
- *   - 新人の艇（p_top3_rookie がある艇）の行の下に「記録上n走・3着以内 当月途中m/n・前月m'/n'」（rookie_daily）
- *   - 新人がいるレースだけ、欄の末尾に注1行。新人がいなければ rookie_daily を読まず、注も出さない
+ *   - 新人の艇（p_top3_rookie がある艇）の行の下に「記録上n走・3着以内 当月途中 N走中n回・前月 N'走中n'回」（rookie_daily。「n/N」は日付に読めるので使わない）
+ *   - 新人の1行を出したときだけ、欄の末尾に注1行。新人がいなければ rookie_daily を読まない。行がまだ無ければ注も出さない
  *   - rookie_daily の失敗は「データなし」にせず失敗を出す（見込みはそのまま出す）
  * 表はまだ空なので、DB に依存しないよう outer_alert_predictions・rookie_daily と予想の API を差し替える。
  */
@@ -73,9 +73,9 @@ const ROOKIE = {
     { m: "2026-09", n: 21, top3: 4 },
   ],
 };
-const NOTE = "新人の行の走数と3着以内は、記録にある走だけで出しています。";
+const NOTE = "新人の行の走数と3着以内は、前日までの記録にある走だけで出しています。";
 
-async function serve(page, { row = ROW, rookieFail = false } = {}) {
+async function serve(page, { row = ROW, rookieFail = false, rookieRows = [ROOKIE] } = {}) {
   const seen = { rookie: 0 };
   await page.addInitScript(() => {
     localStorage.setItem("boatai-language", "ja");
@@ -93,7 +93,7 @@ async function serve(page, { row = ROW, rookieFail = false } = {}) {
     expect(u.searchParams.get("race_date")).toBe(`eq.${DATE}`);
     expect(u.searchParams.get("racer_id")).toBe("in.(5101)");
     if (rookieFail) return route.fulfill({ status: 500, json: { message: "boom" } });
-    return route.fulfill({ json: [ROOKIE] });
+    return route.fulfill({ json: rookieRows });
   });
   return seen;
 }
@@ -107,7 +107,7 @@ test("新人の艇の行の下に事実の1行、欄の末尾に注", async ({ p
   await expect(finish).toBeVisible({ timeout: 30000 });
   const rows = finish.locator(".oapc-row");
   // レースの日は 2026-09-22。当月は途中、前の月まで。それより古い月は出さない
-  await expect(rows.nth(3).locator(".oapc-rk")).toHaveText("記録上84走・3着以内 9月途中4/21・8月5/30");
+  await expect(rows.nth(3).locator(".oapc-rk")).toHaveText("記録上84走・3着以内 9月途中 21走中4回・8月 30走中5回");
   await expect(finish.locator(".oapc-rk")).toHaveCount(1);
   await expect(finish.getByText(NOTE)).toBeVisible();
 });
@@ -120,6 +120,16 @@ test("新人がいなければ rookie_daily を読まず、注も出さない", 
   await expect(finish.locator(".oapc-rk")).toHaveCount(0);
   await expect(finish.getByText(NOTE)).toHaveCount(0);
   expect(seen.rookie).toBe(0);
+});
+
+test("rookie_daily に行がまだ無ければ（朝の生成の前）、1行も注も出さない", async ({ page }) => {
+  const seen = await serve(page, { rookieRows: [] });
+  await open(page);
+  const finish = page.getByTestId("oapc-finish");
+  await expect(finish).toBeVisible({ timeout: 30000 });
+  await expect.poll(() => seen.rookie).toBeGreaterThan(0);
+  await expect(finish.locator(".oapc-rk")).toHaveCount(0);
+  await expect(finish.getByText(NOTE)).toHaveCount(0);
 });
 
 test("rookie_daily の失敗は失敗を出し、見込みは出したまま", async ({ page }) => {

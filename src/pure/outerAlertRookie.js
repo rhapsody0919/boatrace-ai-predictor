@@ -1,6 +1,7 @@
 /**
  * AI予想タブの新人の行の下に出す事実の1行（spec FR-4、オーナー決定 2026-12-10「事実の1行＋注」、
- * docs/design/outer-boats-alert/mock/approved.md の wording-editor を通した文）。
+ * docs/design/outer-boats-alert/mock/approved.md の wording-editor を通した文）。月ごとは「N走中n回」（「n/N」は日付に読める、
+ * docs/knowledge/number-wording.md 9行目・ファン評価 2026-12-12 の P1。依頼元の決定で 12/10 の「4/9」の形を改めた）。
  * 材料は rookie_daily の1行（runs_before＝前日までの記録上の走の数、monthly_top3＝[{ m: "YYYY-MM", n, top3 }]）。
  * 出すのはレースの日の月（前日までなので「途中」）と前の月だけ。走の無い月は出さない。
  */
@@ -28,7 +29,7 @@ function assertCount(x, what) {
 /**
  * @param {{ runs_before: number, monthly_top3: Array<{ m: string, n: number, top3: number }> }} rec
  * @param {string} raceDate JST の YYYY-MM-DD
- * @returns {string} 例「記録上84走・3着以内 12月途中4/9・11月7/31」
+ * @returns {string} 例「記録上84走・3着以内 12月途中 9走中4回・11月 31走中7回」
  */
 export function rookieFactLine(rec, raceDate) {
   assertCount(rec.runs_before, "runs_before");
@@ -46,7 +47,7 @@ export function rookieFactLine(rec, raceDate) {
   }
   const part = (m, suffix) => {
     const x = byMonth.get(m);
-    return x && x.n > 0 ? `${Number(m.slice(5))}月${suffix}${x.top3}/${x.n}` : null;
+    return x && x.n > 0 ? `${Number(m.slice(5))}月${suffix} ${x.n}走中${x.top3}回` : null;
   };
   const months = [part(cur, "途中"), part(prev, "")].filter(Boolean);
   const head = `記録上${rec.runs_before}走`;

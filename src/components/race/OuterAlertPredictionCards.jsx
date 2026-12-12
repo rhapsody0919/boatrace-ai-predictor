@@ -70,7 +70,7 @@ function useRookieFacts(raceId, row) {
       alive = false;
     };
   }, [raceId, key, row]);
-  return { ...state, hasRookie: Boolean(key) };
+  return state;
 }
 
 function FinishRows({ raceId, row, players }) {
@@ -126,10 +126,11 @@ function FinishRows({ raceId, row, players }) {
         );
       })}
       {facts.status === "error" && <InlineFetchError message="新人の記録を読み込めませんでした" />}
-      {/* 注は新人の艇がいるレースだけ（文は wording-editor を通した承認の記録の文、12/10） */}
-      {facts.hasRookie && (
+      {/* 注は新人の1行を出したときだけ（文は wording-editor を通した文。12/10 の承認の文を 12/12 に「前日まで」と「N走中n回」へ改めた、ファン評価の P1・P3）。
+          rookie_daily がまだ無い（朝の生成の前）ときに、指す行の無い注を出さない（ファン評価 12/12 の P2） */}
+      {facts.lines.size > 0 && (
         <p className="oapc-sum">
-          新人の行の走数と3着以内は、記録にある走だけで出しています。月ごとは「3着以内の回数/走数」で、失格・欠場の走も走数に含みます。見込みには直近の走の結果も入っています。
+          新人の行の走数と3着以内は、前日までの記録にある走だけで出しています。月ごとの走数には、失格・欠場の走も含みます。見込みには直近の走の結果も入っています。
         </p>
       )}
     </section>
