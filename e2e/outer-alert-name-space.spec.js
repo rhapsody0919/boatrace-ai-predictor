@@ -26,6 +26,8 @@ test("選手名の空白を1つの全角にそろえる", async ({ page }) => {
   );
   await page.goto("/today?outer=1");
   const row = page.getByTestId("outer-alert-today").locator(".outer-alert__list li").first();
-  await expect(row).toContainText(`宮本${SP}琉正 B2`, { timeout: 30000 });
-  await expect(row).not.toContainText(`宮本${SP}${SP}琉正`);
+  await expect(row).toBeVisible({ timeout: 30000 });
+  // toContainText は空白をまとめて比べるので、空白の数は textContent で見る
+  const name = await row.locator('[translate="no"]').last().textContent();
+  expect(name).toBe(`宮本${SP}琉正`);
 });
