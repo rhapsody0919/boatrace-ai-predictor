@@ -41,6 +41,34 @@ test.describe("レイアウト: PC の分析のページの小さい字（2026-1
         expect(cut, "切れる帯の %").toBe(0);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+      // PC で帯が一番狭い 1200px でも、帯の中の字は区切りの幅に収まる（visual-designer 12/13）
+      await page.setViewportSize({ width: 1200, height: 800 });
+      if (url === "/accuracy") {
+        await expect
+          .poll(() =>
+            page.evaluate(() =>
+              [...document.querySelectorAll(".icl-seg")].filter((el) => el.textContent.trim() && el.scrollWidth > el.clientWidth + 0.5).length,
+            ),
+          )
+          .toBe(0);
+      }
+      if (url === "/winning-technique") {
+        // 字の中心を含む区切りの幅より字が広いものを数える（recharts は幅を変えると描き直すので待つ）
+        await expect
+          .poll(() =>
+            page.evaluate(() => {
+              const segs = [...document.querySelectorAll(".wt-share-bars .recharts-bar-rectangle")].map((el) => el.getBoundingClientRect());
+              return [...document.querySelectorAll(".wt-share-bars .recharts-label-list text")].filter((el) => {
+                const r = el.getBoundingClientRect();
+                const cx = r.x + r.width / 2;
+                const cy = r.y + r.height / 2;
+                const seg = segs.find((s) => s.left <= cx && cx <= s.right && s.top <= cy && cy <= s.bottom);
+                return !seg || r.width > seg.width + 0.5;
+              }).length;
+            }),
+          )
+          .toBe(0);
+      }
       await page.setViewportSize({ width: 1199, height: 800 });
       for (const [sel, px] of parts) {
         if (px === null) continue;
