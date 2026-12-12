@@ -38,7 +38,8 @@ test("想定コースの表と全コース表に、全選手（全期間）の1�
   // 本人の「全期間」の行の直下（同じ窓の行どうしを並べる）
   const above = await today.evaluate((tr) => tr.previousElementSibling?.querySelector("th")?.innerText.trim());
   expect(above).toBe("全期間");
-  await expect(today.locator(".rwit-today-national-label")).toHaveText("全選手の1コース（全期間）");
+  // 札の中の文のすぐ後ろに「?」（札が3行に折れないように。visual-designer 12/12）
+  await expect(today.locator(".rwit-today-national-label")).toHaveText(/^全選手の1コース（全期間）\?$/);
   await expect(today.locator("td")).toHaveText(["51.0", "61.0", "71.0", "12万"]);
 
   // 「?」の頭に数えた日の最初と最後
