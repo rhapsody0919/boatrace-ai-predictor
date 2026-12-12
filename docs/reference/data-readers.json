@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3563,
+    "sourceFiles": 3566,
     "filesWithAccess": 361,
-    "tableReaders": 1066,
+    "tableReaders": 1070,
     "tableWriters": 219,
     "rpcCallers": 68,
     "nameMentions": 337,
@@ -8213,13 +8213,19 @@
           ]
         },
         {
-          "ref": "src/services/predictionQueries5.js:60",
+          "ref": "src/services/predictionQueries5.js:61",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/predictionQueries5.js:95",
+          "ref": "src/services/predictionQueries5.js:96",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:182",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -11944,7 +11950,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/predictionQueries5.js:61",
+          "ref": "src/services/predictionQueries5.js:62",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13724,7 +13730,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/predictionQueries5.js:59",
+          "ref": "src/services/predictionQueries5.js:60",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -17764,7 +17770,13 @@
           ]
         },
         {
-          "ref": "src/services/predictionQueries5.js:58",
+          "ref": "src/services/predictionQueries5.js:59",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:181",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -31533,7 +31545,8 @@
       "name": "outer_alert_daily",
       "refs": [
         "scripts/daily/generate-rookie-daily.js:194",
-        "src/services/predictionQueries5.js:104"
+        "src/services/predictionQueries5.js:105",
+        "src/services/predictionQueries5.js:170"
       ]
     },
     {
@@ -31541,8 +31554,8 @@
       "name": "outer_alert_predictions",
       "refs": [
         "scripts/daily/generate-outer-alert.js:137",
-        "src/services/predictionQueries5.js:24",
-        "src/services/predictionQueries5.js:123"
+        "src/services/predictionQueries5.js:25",
+        "src/services/predictionQueries5.js:124"
       ]
     },
     {
@@ -31594,7 +31607,8 @@
       "refs": [
         "scripts/daily/generate-rookie-daily.js:165",
         "scripts/daily/generate-rookie-daily.js:169",
-        "src/services/predictionQueries5.js:145"
+        "src/services/predictionQueries5.js:146",
+        "src/services/predictionQueries5.js:165"
       ]
     },
     {
