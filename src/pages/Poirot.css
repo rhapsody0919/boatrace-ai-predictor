@@ -292,3 +292,24 @@
     padding: 1.5rem 0.75rem;
   }
 }
+
+/* PC（1200px 以上）は札と艇番を字の下限の 13px（オーナー承認 2026-12-09 の字の段）。スマホの 12px はそのまま */
+@media (min-width: 1200px) {
+  .poirot-alpha-badge,
+  .poirot-conf-badge {
+    font-size: var(--font-size-2xs);
+  }
+
+  /* 確率は艇番（13px・箱つき）より一段大きく、読みたい中身を主にする */
+  .poirot-prob-chip {
+    font-size: var(--font-size-xs);
+  }
+
+  /* 艇番の箱は字に合わせて広げる（17.6px の箱に 13px の字は窮屈） */
+  .poirot-prob-chip .boat-i {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--font-size-2xs);
+    line-height: 1;
+  }
+}
