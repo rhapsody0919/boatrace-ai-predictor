@@ -239,16 +239,20 @@
   background: var(--tl-core);
 }
 
-/* PC（1200px 以上）は押した時点の値の枠と案内を 13px 以上に（pc-zero の決まり「13px 未満を作らない」、オーナー 12/9）。
-   図の中の字は viewBox の拡大で PC では 13px を越えるが、箱の幅いっぱいに描く図（.mrt--fit）は拡大しないので直に上げる */
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14、13px 未満を使わない）。押した時点の値の枠と案内は注の段、
+   札・目盛り・丸の中の字は小さな札の段（--font-size-2xs は PC で 13px）。図の中の字は viewBox の拡大で PC では 13px を
+   越えるが、箱の幅いっぱいに描く図（.mrt--fit）は拡大しないので直に上げる（visual-designer 12/12） */
 @media (min-width: 1200px) {
   .tl-pick,
   .tl-pick-hint,
-  .tl-pick-label,
+  .tl-pick-label {
+    font-size: var(--font-size-pc-note);
+  }
+
   .tl-pick-badge,
   .tl-pick-mark,
   .tl-swatches {
-    font-size: 13px;
+    font-size: var(--font-size-2xs);
   }
 
   .tl-pick-badge {
@@ -259,6 +263,6 @@
   .mrt--fit .tl-tick,
   .mrt--fit .tl-end-value,
   .mrt--fit .mrt-end-name {
-    font-size: 13px;
+    font-size: var(--font-size-2xs);
   }
 }
