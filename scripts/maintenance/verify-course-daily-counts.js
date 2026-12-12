@@ -6,7 +6,6 @@ import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
-import { computeWakuNariRate } from "../../src/pure/courseGridStats.js";
 
 const db = new PGlite();
 const migration = await readFile(
@@ -215,22 +214,16 @@ test("233: get_waku_nari_baseline は枠番ごと・全体・会場の絞り、�
   await assert.rejects(nari("2026-11-03", 25), /1〜24/);
 });
 
-test("233: 画面の選手の値の数え方（computeWakuNariRate）と同じ除外・同じ率になる", async () => {
+test("233: 枠なり率は画面の選手の値と同じ除外・同じ式（同じ走の期待値は verify-course-daily-counts-parity.js が computeWakuNariRate で固定）", async () => {
   await db.query("TRUNCATE course_daily_counts, waku_nari_daily_counts");
   await race("2026-10-01", 3, [2, 1, 3, 4, 5, 6], [2, 1, 3]);
   await race("2026-10-01", 3, NARI, [1, 3, 2]);
   await race("2026-10-01", 3, NARI, [null, null, null], { status: "no_race" });
   await compute("2026-10-01", "2026-10-02");
-  const records = [];
-  for (const courses of [[2, 1, 3, 4, 5, 6], NARI]) {
-    courses.forEach((actualCourse, i) =>
-      records.push({ boatNumber: i + 1, actualCourse }),
-    );
-  }
-  const expected = computeWakuNariRate(records);
   const sql = await nari("2026-11-01", null);
-  assert.equal(sql.all.entries, expected.n);
-  assert.ok(Math.abs(sql.all.rate - expected.rate) < 1e-3);
+  assert.equal(sql.all.entries, 12);
+  assert.equal(sql.all.same, 10);
+  assert.ok(Math.abs(sql.all.rate - (10 / 12) * 100) < 1e-3);
 });
 
 test("233: STABLE（読み手）・VOLATILE（書き手）・SECURITY INVOKER・search_path 固定、anon の EXECUTE は読み手だけ", async () => {
