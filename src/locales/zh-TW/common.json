@@ -2530,6 +2530,7 @@
     "rowMeetOriTurn": "本節迴旋腳",
     "rowMeetOriStraight": "本節直線",
     "sampleCount": "(n={{n}})",
+    "avgRuns": "（{{n}}場）",
     "noFastestExhibition": "無展示第1紀錄",
     "winRateAbbrev": "第1名",
     "top2RateAbbrev": "2連對",

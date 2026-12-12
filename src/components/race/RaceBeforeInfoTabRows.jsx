@@ -101,10 +101,10 @@ function renderMeetExhibitionCell({
         {t("beforeInfo.prevAbbrev")} {prev.toFixed(2)}
       </span>
       <span className="drt-sub">
-        {t("beforeInfo.avgAbbrev")} {avg.toFixed(2)}{" "}
-        {/* 平均の母数（今節の展示の走の数、plan.md §14） */}
+        {t("beforeInfo.avgAbbrev")} {avg.toFixed(2)}
+        {/* 平均の母数（今節の展示の走の数、plan.md §14。書き方は number-wording.md:9 の「N走」） */}
         <span className="drt-nowrap">
-          {t("beforeInfo.sampleCount", { n: trend.length })}
+          {t("beforeInfo.avgRuns", { n: trend.length })}
         </span>
       </span>
     </span>

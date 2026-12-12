@@ -118,9 +118,9 @@ function renderMeetOriginalCell({
         {t("beforeInfo.prevAbbrev")} {v.prev.toFixed(2)}
       </span>
       <span className="drt-sub">
-        {t("beforeInfo.avgAbbrev")} {v.avg.toFixed(2)}{" "}
+        {t("beforeInfo.avgAbbrev")} {v.avg.toFixed(2)}
         <span className="drt-nowrap">
-          {t("beforeInfo.sampleCount", { n: v.n })}
+          {t("beforeInfo.avgRuns", { n: v.n })}
         </span>
       </span>
     </span>
