@@ -308,6 +308,13 @@
   position: relative;
 }
 
+/* 推移の読み込み中の場所取り（TrendLoading）。空の図の箱の上端に「読み込み中」を重ねる */
+.trc-loading-note {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+}
+
 .trc-hit {
   cursor: crosshair;
   touch-action: pan-y;

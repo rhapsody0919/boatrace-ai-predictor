@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import InlineFetchError from "../../InlineFetchError";
 import TermHintButton from "../TermHintButton.jsx";
 import WinRateStepChart from "./WinRateStepChart";
+import TrendLoading from "./TrendLoading";
 import { winRateSteps } from "../../../pure/racerWinRateSteps.js";
 
 const slash = (d) => `${d.slice(2, 4)}/${d.slice(5, 7)}`;
@@ -31,8 +32,17 @@ export default function WinRateTrend({
     );
   if (periodStats === undefined)
     return (
-      <div className="trc-wrap">
-        <p className="trc-note">{t("basicInfo.loading")}</p>
+      <div className="trc-wrap trc-wrap--wide">
+        <TrendLoading
+          height={chartHeight}
+          pickRow
+          picker={renderPicker(
+            () => false,
+            null,
+            () => null,
+          )}
+          note={t("basicInfo.trend.winRateNote")}
+        />
       </div>
     );
   const steps = winRateSteps(

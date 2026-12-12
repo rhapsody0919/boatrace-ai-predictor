@@ -15,6 +15,7 @@ import { filterRecords, getRecentRaces } from "../../../pure/basicInfoStats.js";
 import { TREND_METRICS, trendSeries } from "../../../pure/racerTrendSeries.js";
 import { trendScaleOf } from "../../../pure/trendMetricScale.js";
 import { useMinWidth } from "../../../hooks/useMinWidth";
+import TrendLoading from "./TrendLoading";
 import "./TrendChart.css";
 
 // 今の値の題の指標名（定義の統一 §4.3 の1、E-5・E-5b）。期が公式以外（当サイトの集計）なら、4つの指標とも名前に期を出し、
@@ -292,7 +293,17 @@ export default function BasicInfoTrend({
   return (
     <div className="trc-wrap trc-wrap--wide">
       {supported && loading && (
-        <p className="trc-note">{t("basicInfo.loading")}</p>
+        <TrendLoading
+          height={lineHeight}
+          picker={
+            <BoatPicker
+              sortedPlayers={sortedPlayers}
+              has={() => false}
+              onSelectBoat={() => {}}
+            />
+          }
+          note={t("basicInfo.trend.note", { metric: metricName })}
+        />
       )}
       {supported && failed && <InlineFetchError />}
       {supported && !loading && !failed && series.size === 0 && (
