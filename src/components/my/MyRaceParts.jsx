@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import MyRaceBefore from "./MyRaceBefore.jsx";
 
 /**
  * /my のレースボードの部品の中身（docs/design/my-dashboard/race-board.md §3〜§5）。
@@ -9,9 +10,8 @@ import { useTranslation } from "react-i18next";
  */
 
 /** R1c: 直前情報（展示タイム・展示 ST・部品交換） */
-export function MyRaceBeforePart() {
-  const { t } = useTranslation();
-  return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.before.placeholder")}</p>;
+export function MyRaceBeforePart({ raceId }) {
+  return <MyRaceBefore raceId={raceId} />;
 }
 
 /** R1c: 直近10走の着順 */

@@ -5327,7 +5327,12 @@
     "placeholder": "Contents come in the next version",
     "raceBody": {
       "before": {
-        "placeholder": "Contents come in the next version"
+        "placeholder": "Contents come in the next version",
+        "boat": "Boat",
+        "time": "Exh. time",
+        "st": "Exh. ST",
+        "parts": "Parts changed",
+        "notYet": "Before exhibition (shown after it ends)"
       },
       "recent10": {
         "placeholder": "Contents come in the next version"

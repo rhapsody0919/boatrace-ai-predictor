@@ -1,0 +1,10 @@
+.my-before { font-size: 13px; }
+.my-before--loading { min-height: 240px; }
+.my-before__note { margin: 0 0 8px; color: var(--text-secondary); }
+.my-before__table { width: 100%; border-collapse: collapse; }
+.my-before__table th, .my-before__table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--border-subtle, var(--border-primary)); }
+.my-before__table thead th { font-weight: 600; color: var(--text-secondary); }
+.my-before__boat { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-weight: 700; border: 1px solid var(--border-primary); }
+.my-before__best { background: var(--ind-best-bg); font-weight: 700; }
+.my-before__mark { margin-left: 4px; font-size: 11px; color: var(--brand-accent-primary); }
+.my-before__parts { color: var(--text-secondary); }
