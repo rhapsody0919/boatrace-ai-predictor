@@ -13,7 +13,7 @@ export const COURSE_DAILY_MAX_SPAN_DAYS = 62;
 /**
  * 毎晩の窓の日数。当社の値が後から変わるのは、Kファイルの同期が進入を後から埋める範囲と、誤った中止を外す範囲だけ
  * （db-draft.md §4、official-data-spec 2026-12-12）。値は kfileSync.js の KFILE_SYNC_LOOKBACK_DAYS と resultHandlers.js の
- * CANCELLATION_CLEAR_LOOKBACK_DAYS の大きい方で、verify-course-daily-counts-job.js が一致を照らす（import すると
+ * CANCELLATION_CLEAR_LOOKBACK_DAYS の大きい方（verify-course-daily-counts-job.js は前者を下回らないことを照らす。import すると
  * supabaseClient.js の .env.local の読み込みと結果の取得の依存一式が cron と CLI に付いてくるので直書き。system-architect 2026-12-12）
  */
 export const COURSE_DAILY_WINDOW_DAYS = 14;
