@@ -6,8 +6,6 @@
 
 const MONTHS_SHOWN = 6;
 
-const ym = (y, m) => `${y}-${String(m).padStart(2, "0")}`;
-
 /** "YYYY-MM" から n か月前までの6つの月（古い順） */
 export function lastMonths(raceDate, count = MONTHS_SHOWN) {
   let y = Number(raceDate.slice(0, 4));
@@ -17,7 +15,7 @@ export function lastMonths(raceDate, count = MONTHS_SHOWN) {
   }
   const out = [];
   for (let i = 0; i < count; i += 1) {
-    out.unshift(ym(y, m));
+    out.unshift(`${y}-${String(m).padStart(2, "0")}`);
     [y, m] = m === 1 ? [y - 1, 12] : [y, m - 1];
   }
   return out;

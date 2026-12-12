@@ -26,9 +26,8 @@ function useRookies() {
     const today = getTodayJST();
     getRookiesToday(today)
       .then(({ rows, races, entriesByRacer, monthlyAvg }) => {
-        if (!alive) return;
         const items = listRookiesToday(rows, races, entriesByRacer, getNowHHMMJST(), monthlyAvg, today);
-        setState({ status: "ok", total: rows.length, items });
+        if (alive) setState({ status: "ok", total: rows.length, items });
       })
       .catch((error) => {
         console.error("今日走る新人を読み込めませんでした:", error);
@@ -55,8 +54,7 @@ function pathOf(points) {
       if (!has(i - 1) && !has(i + 1)) return `M${(x - 5).toFixed(1)} ${y} L${(x + 5).toFixed(1)} ${y}`;
       return `${has(i - 1) ? "L" : "M"}${x.toFixed(1)} ${y}`;
     })
-    .join(" ")
-    .trim();
+    .join(" ");
 }
 
 function Spark({ series }) {
