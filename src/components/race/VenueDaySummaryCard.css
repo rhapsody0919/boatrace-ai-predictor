@@ -65,7 +65,9 @@
   color: var(--text-primary);
 }
 
-.vds-stat-label {
+.vds-stat-label,
+/* この会場のふだんの値の1行（M2 結果の比べる相手）。見出しと同じ小さい字 */
+.vds-stat-usual {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
