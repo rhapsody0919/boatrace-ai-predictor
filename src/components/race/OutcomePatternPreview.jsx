@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useFirstBoat, useOutcomeData } from "./OutcomePatternPreviewHooks.jsx";
 import OutcomePatternPreviewTable from "./OutcomePatternPreviewTable.jsx";
 import { boatWinsOf } from "../../pure/outcomePreview.js";
-import { useBoat1Absent } from "./InCautionCard";
+import { useBoat1Absent } from "../../hooks/useBoat1Absent.js";
 import "./OutcomePatternPreview.css";
 
 function OutcomePatternPreview({
