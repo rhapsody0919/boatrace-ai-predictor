@@ -11,11 +11,11 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 | 区分 | 件数 |
 |---|---|
-| テーブル・ビューの定義 | 137 |
+| テーブル・ビューの定義 | 139 |
 | 読んでいる（テーブルを直接） | 54 |
 | 読んでいる（RPC経由のみ） | 4 |
 | 画面から読んでいない（例外登録あり） | 28 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **51** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **53** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
@@ -24,12 +24,13 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（51件）
+## 要判断: 画面から読んでいない（例外登録なし）（53件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
 | `analogy_v16_snapshots` | 表 | 133_analogy_v16_snapshots.sql | なし | GRANT（133_analogy_v16_snapshots.sql） |  |
 | `backfill_progress` | 表 | 212_race_facts.sql | なし | 記述なし |  |
+| `course_daily_counts` | 表 | 233_course_daily_counts.sql | なし | GRANT（233_course_daily_counts.sql） |  |
 | `eve_race_deadlines` | 表 | 202_eve_race_deadlines.sql | なし | 記述なし |  |
 | `external_predictions` | 表 | 021_external_predictions.sql | なし | GRANT（021_external_predictions.sql） |  |
 | `facts_coverage` | 表 | 212_race_facts.sql | なし | GRANT（212_race_facts.sql） |  |
@@ -79,6 +80,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `sns_youtube_quota_control` | 表 | 146_sns_shorts_send.sql | なし | 記述なし |  |
 | `sns_youtube_quota_reads` | 表 | 146_sns_shorts_send.sql | なし | 記述なし |  |
 | `venue_rules` | 表 | 008_venue_rules.sql | なし | 記述なし |  |
+| `waku_nari_daily_counts` | 表 | 233_course_daily_counts.sql | なし | GRANT（233_course_daily_counts.sql） |  |
 
 ## 画面から読んでいない（例外登録あり）（28件）
 
