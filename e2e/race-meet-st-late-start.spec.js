@@ -1,7 +1,6 @@
 // 今節タブの「6艇の今節の推移」の ST で、出遅れ（L）の走の ST（1.99 等）を値として描かない。
 // 値として残すと縦軸が 0〜約2.0 に伸び、残りの 0.1〜0.2 の点が図の端に潰れる（範囲外の P1 候補、取りまとめ 12/12）。
-// 録画には L の走が無いので、今節の本番 ST の応答の1行を L（is_late_start・着欄 L、ST 1.99）に差し替える。
-// 取得の列に is_late_start を足すと URL が録画と変わるので、録画は列を足す前の URL で引く
+// 録画には L の走が無いので、今節の本番 ST の応答の1行を L（着欄 L、ST 1.99）に差し替える
 import { test, expect, fetchRecorded } from "./fixtures.js";
 
 const trendCard = (page) =>
@@ -15,15 +14,11 @@ test("今節の6艇の推移の ST: 出遅れ（L）の走があっても縦軸�
     const url = route.request().url();
     // 今節の全レースの ST（gte の範囲で引く1本）だけを差し替える
     if (!url.includes("race_id=gte.")) return route.fallback();
-    const recordedUrl = url
-      .replace("%2Cis_late_start", "")
-      .replace(",is_late_start", "");
-    const response = await fetchRecorded(route, { url: recordedUrl });
+    const response = await fetchRecorded(route);
     const rows = await response.json();
     const target = rows.find((r) => r.start_timing != null && !r.is_flying);
     if (target) {
       target.start_timing = 1.99;
-      target.is_late_start = true;
       target.finish_mark = "L";
       patched.push(target);
     }

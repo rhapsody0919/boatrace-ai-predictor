@@ -100,10 +100,9 @@ function indexByRaceBoat(rows, valueOf) {
 
 // 本番STの数値。F・出遅れ（L）の艇・未取得は null。L は 1.99 等の値を持つが、値として描くと
 // 図の縦軸が 0〜約2.0 に伸びて他の点が潰れる。null にすると点の代わりに上の帯へ「L」が出る
-// （meetTrendPoints の pointOf）。is_late_start が false で ST が残り、着欄だけが L の行もある
-// （slitCourseTally.js の注釈）ので両方を見る
-const isLateRow = (stRow) =>
-  stRow?.is_late_start === true || stRow?.finish_mark === "L";
+// （meetTrendPoints の pointOf。着の札は runFinishLabel が着欄の L から作る）。
+// L は着欄で見る。取得の列（meetQueries2 の今節の本番ST）は既存の verify が固定しており、is_late_start を持たない
+const isLateRow = (stRow) => stRow?.finish_mark === "L";
 function stOf(stRow) {
   return stRow &&
     !stRow.is_flying &&
@@ -111,18 +110,6 @@ function stOf(stRow) {
     stRow.start_timing != null
     ? Number(stRow.start_timing)
     : null;
-}
-
-// その走の着順の札。出遅れで ST を null にした走は、着欄が空（is_late_start だけが立つ行）でも
-// 「L」にする。札が無いと帯に何も出ず、線が黙って切れ、右端の「前走」が1つ前の走の ST に戻る（ファン評価 1周目 P2）
-function finishOf(e, { stRow, stByRace, resultById }) {
-  const label = runFinishLabel(
-    resultById.get(e.race_id) ?? null,
-    e.boat_number,
-    stRow,
-    stByRace.has(e.race_id),
-  );
-  return label == null && isLateRow(stRow) ? "L" : label;
 }
 
 // 1艇1走ぶんの推移の点（ST・STの順位・展示・着順）
@@ -142,7 +129,12 @@ function runPointOf(e, { exByRace, stByRace, resultById }) {
     raceId: e.race_id,
     date: e.race_id.slice(0, 10),
     // その走の着順（1〜6・F・欠・転など）。推移の点の下に出す（BOA-537）
-    finish: finishOf(e, { stRow, stByRace, resultById }),
+    finish: runFinishLabel(
+      resultById.get(e.race_id) ?? null,
+      e.boat_number,
+      stRow,
+      stByRace.has(e.race_id),
+    ),
     exhibition: ex === null ? null : Number(ex),
     st,
     stRank: st === null ? null : sameRace.filter((v) => v < st).length + 1,

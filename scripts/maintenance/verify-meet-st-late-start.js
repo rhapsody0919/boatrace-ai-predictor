@@ -4,8 +4,8 @@
  * 対象は `src/services/meetQueries4.js` の `runFieldsOf`（中で runPointOf・stOf を通る）。
  * 出遅れの行は start_timing に 1.99 等の値を持つ（BOA-1052、number-wording.md:108）。値として残すと
  * 図の縦軸が 0〜約2.0 に伸びて他の点が潰れ、同じレースの ST の順位も「L の艇より速い」と数える。
- * L は is_late_start に加え、着欄 finish_mark の L でも判定する（is_late_start が false で ST が残る行がある。
- * slitCourseTally.js の注釈）。
+ * L は着欄 finish_mark の L で判定する（is_late_start が false で ST が残る行もある。slitCourseTally.js の注釈）。
+ * 今節の本番 ST の取得の列は is_late_start を持たない（verify-series-points-stage-rules.js が列を固定）。
  *
  * 実 Supabase へは接続しない（tier=ci）。
  */
@@ -26,15 +26,13 @@ const st = (boat, start_timing, extra = {}) => ({
   boat_number: boat,
   start_timing,
   is_flying: false,
-  is_late_start: false,
   finish_mark: null,
   ...extra,
 });
 const meetStarts = [
   st(1, 0.12),
   st(2, 0.15),
-  // 着欄が空で is_late_start だけが立つ行（マイグレーション 077 より前の行の形）
-  st(3, 1.99, { is_late_start: true }),
+  st(3, 1.99, { finish_mark: "L" }),
   // is_late_start が false でも着欄が L の行（ST が残る）
   st(4, 0.88, { finish_mark: "L" }),
   st(5, 0.1),
@@ -49,7 +47,21 @@ const fields = runFieldsOf(
   {
     meetRows,
     raceId: VIEW,
-    resultById: new Map(),
+    // L の2艇（3・4号艇）は着順が付かない（公式の着順表では着欄の L）
+    resultById: new Map([
+      [
+        RACE,
+        {
+          race_id: RACE,
+          rank1: 5,
+          rank2: 1,
+          rank3: 2,
+          rank4: 6,
+          rank5: null,
+          rank6: null,
+        },
+      ],
+    ]),
     stageById: new Map(),
     startMaps: {
       startedKeys: new Set(),
@@ -62,12 +74,12 @@ const fields = runFieldsOf(
 );
 const pointOf = (boat) => fields.meetRunsByRacer[`r${boat}`][0];
 
-check("is_late_start の走の ST は null（線に値として描かない）", () => {
+check("着欄が L の走の ST は null（線に値として描かない）", () => {
   assert.equal(pointOf(3).st, null);
   assert.equal(pointOf(3).stRank, null);
 });
 
-check("着欄だけが L の走の ST も null", () => {
+check("ST が 1 秒未満でも着欄が L なら null", () => {
   assert.equal(pointOf(4).st, null);
   assert.equal(pointOf(4).stRank, null);
 });
@@ -79,10 +91,10 @@ check("ST の順位は L の艇を数えない（6艇中4艇で 1〜4）", () =>
   );
 });
 
-check("着欄が空で is_late_start だけが立つ走も、着の札は L（帯に L を出す）", () => {
+check("L の走の着の札は L（帯に L を出す）", () => {
   assert.equal(pointOf(3).finish, "L");
   assert.equal(pointOf(4).finish, "L");
-  assert.equal(pointOf(1).finish, null);
+  assert.equal(pointOf(1).finish, 2);
 });
 
 check("L でない艇の ST はそのまま", () => {
