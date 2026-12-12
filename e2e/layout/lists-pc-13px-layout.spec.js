@@ -32,7 +32,7 @@ async function scrollUntil(page, sel) {
 const ratio = (page, sel) =>
   page.locator(sel).locator("visible=true").first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize) / parseFloat(getComputedStyle(el.parentElement).fontSize));
 
-test.describe("レイアウト: PC の一覧・選手の小さい字（2026-12-12）", () => {
+test.describe("レイアウト: PC の一覧・選手の小さい字（2026-12-12） @blog", () => {
   for (const [url, sel, old, fold] of CASES) {
     test(`${url}: ${sel} は 1200px 以上で 13px 以上、1199px は今のまま`, async ({ page }) => {
       test.skip(page.viewportSize().width < 1200, "PC の組で幅を変えて見る");
