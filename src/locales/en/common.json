@@ -3439,6 +3439,8 @@
       "periodClippedNote": "💡 Motors before the {{date}} changeover were different motors, so the period is limited to {{date}} onward.",
       "powerIndexNote": "💡 The power index averages, across every past race this motor has run, the gap between \"did the boat actually finish top-2 (0/1)\" and \"that rider's own national top-2 rate at the time.\" A larger positive value means the motor is outperforming whichever rider is on it.",
       "freshnessLabel": "Motor freshness",
+      "officialSitePeriodRange": "{{start}}–{{end}} (venue site's values, fetched {{date}})",
+      "officialSitePeriodSinceSwap": "From the replacement to {{date}}, when fetched (venue site's values)",
       "freshnessRaceBadge": "Race {{raceCount}}",
       "freshnessMeetBadge": "Meet {{meetCount}}",
       "officialSnapshotNote": "💡 \"Freshness\", \"venue rank\", \"1st-place rate\", \"Finals\" and \"Championships\" are values from each venue's official website and are updated only at the end of a meet, so the number of starts may not match the power index and usage history below (our own tally, up to just before this race).",
@@ -4441,6 +4443,7 @@
   "termHintVerifiedLabel": "What we checked",
   "termHints": {
     "venueDayUsual": "Values over races with a known grade (regular to SG), worked out the same way as this day's values (10,000+ yen rate and average payout over races with a trifecta payout; boat 1 wire-to-wire = share of races boat 1 won by escaping)",
+    "motorFreshness": "It changes only at the end of a series.",
     "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "racerCourseSection": "Official results split by the course each racer actually started from. Rates are not shown for courses with fewer than 10 starts, and 10–29 starts are “reference”. Rates add up the finishes of {{n}} terms, so they may differ from the official site’s course results. Average ST is an approximation weighted by starts excluding F, L and absences.",
     "racerCourseFilter": "The entry course is the course actually taken (only races where the entry is known). With front-taking it differs from the boat number",
@@ -4651,6 +4654,14 @@
     "accidentRate": {
       "title": "What is the accident rate?",
       "text": "Accident points this term ÷ starts (estimate)"
+    },
+    "motorFreshness": {
+      "title": "What is Motor freshness?",
+      "text": "How many races and series this motor has run since its replacement"
+    },
+    "motorVenueRank": {
+      "title": "What is Rank in venue?",
+      "text": "The rank among all motors at the venue by the venue site's top-2 rate"
     },
     "waku": {
       "title": "What is Lane (boat number)?",
