@@ -5,6 +5,10 @@
  */
 import { drawPart, tJa } from "./verifyData/motor-tab-readability-render.js";
 
+// 見る部品（製品のファイル）。drawPart は src/ からの相対か URL を受ける
+const WAKU = new URL("../../src/components/analysis/MotorWakuStatsGrid.jsx", import.meta.url).href;
+const SECTIONS = new URL("../../src/components/analysis/MotorConditionDrillSections.jsx", import.meta.url).href;
+
 const failures = [];
 const check = (label, ok, detail = "") => {
   console.log(`${ok ? "OK  " : "FAIL"} ${label}${ok ? "" : ` ${detail}`}`);
@@ -22,7 +26,7 @@ const row = (course, raceCount, times) => ({
   exhibitionTrend: times.map((time, i) => ({ date: `2026-10-0${i + 1}`, time })),
 });
 const waku = await drawPart(
-  "components/analysis/MotorWakuStatsGrid.jsx",
+  WAKU,
   {
     // 1コース: 40走のうち展示は3走（母数が違う）。2コース: 2走で展示も2走（同じ）。3コース: 展示なし
     rows: [row(1, 40, [6.7, 6.9, 6.8]), row(2, 2, [6.8, 6.9]), row(3, 5, [])],
@@ -51,7 +55,6 @@ async function openHint(c, view) {
   await view.act(async () => button.click());
   return c.ownerDocument.querySelector(".term-hint__popover")?.textContent ?? "";
 }
-const SECTIONS = "components/analysis/MotorConditionDrillSections.jsx";
 const trend = [
   { date: "2025-12-17", motor_2rate: 0, motor_3rate: 0 },
   { date: "2025-12-28", motor_2rate: 30, motor_3rate: 50 },
