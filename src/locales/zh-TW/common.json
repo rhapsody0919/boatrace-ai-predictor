@@ -5316,7 +5316,8 @@
         "placeholder": "內容將在下一版提供"
       },
       "recent10": {
-        "placeholder": "內容將在下一版提供"
+        "placeholder": "內容將在下一版提供",
+        "empty": "找不到此場比賽的選手"
       },
       "period": {
         "placeholder": "內容將在下一版提供"

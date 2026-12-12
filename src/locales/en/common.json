@@ -5330,7 +5330,8 @@
         "placeholder": "Contents come in the next version"
       },
       "recent10": {
-        "placeholder": "Contents come in the next version"
+        "placeholder": "Contents come in the next version",
+        "empty": "No racers found for this race"
       },
       "period": {
         "placeholder": "Contents come in the next version"

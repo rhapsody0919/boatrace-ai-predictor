@@ -5316,7 +5316,8 @@
         "placeholder": "내용은 다음 버전에서 제공합니다"
       },
       "recent10": {
-        "placeholder": "내용은 다음 버전에서 제공합니다"
+        "placeholder": "내용은 다음 버전에서 제공합니다",
+        "empty": "이 레이스의 선수를 찾을 수 없습니다"
       },
       "period": {
         "placeholder": "내용은 다음 버전에서 제공합니다"
