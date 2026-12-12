@@ -8,7 +8,7 @@
  *   - 取得中（undefined）は「読み込み中」。取得の失敗（null）は role="alert" で出し、「記録が足りない」にしない
  *   - 記録が窓（30走）に満たなければ「記録が足りない」
  *   - 足りれば線を描き、線の無い艇のボタンは押せない。選んだ艇のボタンだけ押された状態
- *   - 題は今の値／推移（勝率だけ「公式の期ごと」）、切り替えは押した側だけ押された状態
+ *   - 題は今の値／推移（勝率だけ「公式の期ごと」）。今の値と推移は縦に両方出すので、題に切り替えの札は無い（オーナー 2026-12-12）
  */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -200,12 +200,15 @@ const pressed = (html) =>
   [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*>([^<]*)</g)].map(
     (m) => m[1],
   );
-check(
-  "切り替えは押した側だけ",
-  JSON.stringify(pressed(head("trend", "top2Rate"))) ===
-    JSON.stringify(["basicInfo.trend.view.trend"]),
-  JSON.stringify(pressed(head("trend", "top2Rate"))),
-);
+// 今の値と推移は縦に両方出す（オーナー 2026-12-12）。どちらの題にも「今の値｜推移」の札を出さない
+for (const v of ["now", "trend"]) {
+  check(
+    `${v} の題に切り替えの札が無い`,
+    !head(v, "top2Rate").includes("<button") &&
+      pressed(head(v, "top2Rate")).length === 0,
+    head(v, "top2Rate"),
+  );
+}
 // 選んだ艇
 const pick = [...drawn.matchAll(/<button[^>]*class="trc-boat"[^>]*>/g)].map(
   (m) => m[0],
