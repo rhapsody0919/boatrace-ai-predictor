@@ -7,7 +7,7 @@
  *   alerts には excluded=true で残し、n に数えない
  * - 新人: 登番 > 5069 で、その日に最初の走（RPC の first、無ければその日が初出）から730日以内。rookie_day は has_result のレースの走を
  *   全部数え（着なしを含む）、top3 は finish_order の頭3つ
- * - 冪等: race_date の1行を upsert（07:40 と 08:10 の2回とも書き、後の回が前日の結果の訂正を拾う）
+ * - 冪等: race_date の1行を upsert（07:40 と 08:10 の2回とも書き、後の回が前日の結果の訂正を拾う）。月の平均は前日より前の直近の行から引き継ぐ
  * - 新人ごとの要約（rookie_daily）: 今日の出走表の新人ごとに1行（最初の走の日・前日までの走の数・月ごとの3着内・今日のレース）を upsert
  * - 節目（rookie_milestones）: 直近7日（前日まで）を毎回数え直し、窓の中の節目を上書きで書いてから、結果がそろったまま節目でなくなった行を消す
  *   （取り逃した日・後からの訂正を次の朝に取り直す。書くのが先なので、途中で落ちても行は欠けない）。組み立ては scripts/lib/rookieDaily.js
@@ -121,8 +121,23 @@ export function monthlyAvgOf(rows) {
   return [...byMonth.values()].sort((a, b) => (a.m < b.m ? -1 : 1));
 }
 
+/** その日までの直近 MONTHS か月の月の平均（純関数。rows は日ごとの rookie_day の行。day より後の行は使わない） */
+export function windowAvgOf(rows, day) {
+  const from = `${addDaysToDateString(day, -MONTHS * 31).slice(0, 7)}-01`;
+  return monthlyAvgOf(rows.filter((r) => r.race_date >= from && r.race_date <= day)).slice(-MONTHS);
+}
+
+/**
+ * 前の行の月の平均を引き継ぎ、その日の走を足す（純関数）。prevAvg は day より前の直近の行の rookie_monthly_avg。
+ * 行の rookie_day だけから積み直すと、過去分の CLI（backfill-outer-alert-rookie-avg.js）で埋めた月が次の朝に消えるので引き継ぐ
+ */
+export function carryMonthlyAvg(prevAvg, day, rookieDay) {
+  const prev = (prevAvg ?? []).map((x) => ({ race_date: `${x.m}-01`, rookie_day: x }));
+  return windowAvgOf([...prev, { race_date: day, rookie_day: rookieDay }], day);
+}
+
 /** RPC から選手ごとの最初の走の日と、新人の走（p_before の前日まで） */
-async function historyOf(rids, before) {
+export async function historyOf(rids, before) {
   const first = new Map();
   const rookieRuns = [];
   for (let i = 0; i < rids.length; i += RPC_CHUNK) {
@@ -134,7 +149,7 @@ async function historyOf(rids, before) {
   return { first, runs: runsByRacer(rookieRuns) };
 }
 
-const rookieIds = (rows) => [...new Set(rows.flatMap((r) => r.racer_ids ?? [r.racer_id]).filter((r) => r > ROOKIE_MIN))].sort((a, b) => a - b);
+export const rookieIds = (rows) => [...new Set(rows.flatMap((r) => r.racer_ids ?? [r.racer_id]).filter((r) => r > ROOKIE_MIN))].sort((a, b) => a - b);
 
 /** 窓（from〜前日）の節目を数え直して上書きし、結果がそろったまま節目でなくなった行を消す */
 async function writeMilestones(today) {
@@ -181,15 +196,16 @@ async function main() {
   const [facts, predictions, history] = await Promise.all([
     fetchAll("race_facts", "race_id,has_result,finish_order,refund_boats,racer_ids", byDay),
     fetchAll("outer_alert_predictions", "race_id,alert5_band,alert6_band,p_win,p_top2,p_top3,p_top3_rookie", byDay),
-    fetchAll("outer_alert_daily", "race_date,rookie_day", (q) => q.gte("race_date", `${addDaysToDateString(day, -MONTHS * 31).slice(0, 7)}-01`).lt("race_date", day).order("race_date")),
+    supabase.from("outer_alert_daily").select("race_date,rookie_monthly_avg").lt("race_date", day).order("race_date", { ascending: false }).limit(1),
   ]);
+  if (history.error) throw new Error(`outer_alert_daily の前の行: ${history.error.message}`);
   if (facts.length === 0) throw new Error(`${day} の race_facts が0件（facts の組み立てが止まっている）`);
   const { first } = await historyOf(rookieIds(facts), day);
   const rookieDay = rookieDayOf(facts, first, day);
   const { boats, alerts, calib } = summarizeDay({ facts, predictions });
   const row = {
     race_date: day, boats, alerts, calib, rookie_day: rookieDay,
-    rookie_monthly_avg: monthlyAvgOf([...history, { race_date: day, rookie_day: rookieDay }]).slice(-MONTHS), generated_at: new Date().toISOString(),
+    rookie_monthly_avg: carryMonthlyAvg(history.data[0]?.rookie_monthly_avg, day, rookieDay), generated_at: new Date().toISOString(),
   };
   const { error } = await supabase.from("outer_alert_daily").upsert(row, { onConflict: "race_date" });
   if (error) throw new Error(`outer_alert_daily の書き込み: ${error.message}`);
