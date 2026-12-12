@@ -5286,6 +5286,9 @@
     "race": {
       "guideTitle": "Pick a race",
       "guideHint": "Tap a row in Next deadlines, Favorite racers' runs or Watched races on the Today board",
+      "pickVenue": "Choose a venue",
+      "pickRace": "Choose a race",
+      "pickNone": "No races today",
       "invalid": "The race could not be read, so we went back to the Today board",
       "prev": "Previous race (R{{race}})",
       "next": "Next race (R{{race}})",

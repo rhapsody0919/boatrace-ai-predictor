@@ -97,6 +97,29 @@
   color: var(--text-secondary);
 }
 
+/* 見るレースを選ぶ所（会場と R の2つの選び、試作 12/01） */
+.my-race-pick {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.my-race-pick__select {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.my-race-pick__select:disabled {
+  color: var(--text-secondary);
+}
+
 /* レースボードの上の札（承認の試作: 左右に前・次の R、真ん中に場・R・締切・状態・注意度・ボタン・断り） */
 .my-race-head {
   display: grid;
