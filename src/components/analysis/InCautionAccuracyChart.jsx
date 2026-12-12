@@ -266,7 +266,13 @@ function InCautionAccuracyChart() {
   const view = inCautionAccuracyView(own);
 
   return (
-    <section className="ica" aria-labelledby="ica-title" ref={visibleRef}>
+    // 読み込み中は1行しか無く、読み終わると下のリンクとフッターを画面の外へ押し出していた（PC の CLS 0.18〜0.27）。読み込み中は画面の高さぶん場所を取る
+    <section
+      className={status === "loading" ? "ica ica--loading" : "ica"}
+      aria-labelledby="ica-title"
+      aria-busy={status === "loading"}
+      ref={visibleRef}
+    >
       <div className="ica-title-row">
         <h2 id="ica-title" className="ica-title">
           {t("accuracy.inCaution.title")}
