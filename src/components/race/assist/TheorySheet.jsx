@@ -3,6 +3,7 @@ import BottomSheet from "./BottomSheet";
 import Fold from "./Fold";
 import BoatBadge from "../BoatBadge";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
+import { POOL } from "../../../data/glossaryPeriods";
 
 const f1 = (v) => (v == null ? "—" : v.toFixed(1));
 /** 差（ポイント）。丸めて0になるときは「±0.0」（「-0.0」を出さない。ファン評価 PR5 1周目 指摘14） */
@@ -52,6 +53,12 @@ function Measured({ card }) {
           {m.scope && <span className="ta-scopechip ta-num">{m.scope}</span>}
           {m.tag && <span className="ta-tag">{m.tag}</span>}
         </div>
+      )}
+      {/* 件数の札の下に期間の1行（M2）。実測はどのカードも scenario・facts（2019/4/1〜前日）から出す。文だけのカード（meas の scope が無い）には出さない */}
+      {m.scope && (
+        <p className="ta-note" data-testid="theory-period">
+          {POOL}
+        </p>
       )}
       {m.bars.length > 0 && <p className="ta-note">{C.theoryBarLegend}</p>}
       {m.bars.map((b) => (
