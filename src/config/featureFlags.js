@@ -73,3 +73,10 @@ export function isInCautionEnabled() {
 export function isOuterAlertEnabled() {
   return OUTER_ALERT_PUBLIC || readPreviewFlag("outer", OUTER_ALERT_PREVIEW_KEY);
 }
+
+// レース詳細のタブ名を「イン崩れ」から「AI予想」に替えるか（モック版15）。中身の公開（OUTER_ALERT_PUBLIC）と分ける:
+// タブを「イン崩れ」の名で押す既存の e2e（約19本）を名に依らない形へ移してから true にする。?outer=1 では今も「AI予想」
+export const OUTER_ALERT_TAB_LABEL_PUBLIC = false;
+export function isOuterAlertTabLabelEnabled() {
+  return OUTER_ALERT_TAB_LABEL_PUBLIC || readPreviewFlag("outer", OUTER_ALERT_PREVIEW_KEY);
+}
