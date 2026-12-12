@@ -34,6 +34,12 @@ test.describe("レイアウト: 会場のページの今節のモーターの PC
 
       for (const w of [page.viewportSize().width, 1280, 1200]) {
         await page.setViewportSize({ width: w, height: 900 });
+        // 図の列は表を追う間だけ貼り付く（sticky）ので、並びの上端は貼り付く前（並びの上端が画面の上から 100px）で測る（H5、オーナー承認 2026-12-13）
+        // スクロール0 では開催の日（住之江）で並びの子が取れなかった（2026-12-13 の手元の再生）
+        await page.evaluate((sel) => {
+          const top = document.querySelector(sel).getBoundingClientRect().top + window.scrollY;
+          window.scrollTo(0, Math.max(0, top - 100));
+        }, ".venue-race-list-container .vmm-card > .vmm-pair");
         await page.waitForTimeout(300);
         const m = await pairOf(page);
         if (rail === false) expect(m.hasRail, "開催の無い日は左の面が無い").toBe(false);
