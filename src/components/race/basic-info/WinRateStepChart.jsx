@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../../utils/colors";
 import { stepLabelParts } from "../../../pure/racerWinRateSteps.js";
 import { Badge, GridLines } from "./TrendChart";
+import { haloWidth } from "./TrendChartLines.jsx";
 import { TrendPickFrame } from "../../common/TrendLegend.jsx";
 import { useChartWidth } from "./useChartWidth.js";
 
@@ -50,7 +51,11 @@ function Steps({ steps, boat, selected, x0, cw, y }) {
   return (
     <g className={`trc-line trc-line-${boat}`}>
       {(boat === 1 || boat === 2) && (
-        <path className="trc-halo" d={flat} fill="none" strokeWidth={w + 1.4} />
+        <path className="trc-halo" d={flat} fill="none" strokeWidth={haloWidth(boat, selected, w)} />
+      )}
+      {/* 選んだ1号艇の白い縦は縁が無いとライトの地に消えるので、縦にも縁を付ける（12/12） */}
+      {boat === 1 && selected && (
+        <path className="trc-halo" d={rise} fill="none" strokeWidth={haloWidth(boat, selected, w)} />
       )}
       <path
         className="trc-stroke trc-rise"

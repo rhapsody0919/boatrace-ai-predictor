@@ -154,8 +154,11 @@ function lineAttrs(boat, selected, scale, lineClass) {
   };
 }
 
-// 1号艇の白・2号艇の黒は地に溶けるので縁を付ける。薄くした艇は dimHalo の尺度だけ
-function Halo({ segs, boat, dim, scale, w }) {
+// 1号艇の白・2号艇の黒は地に溶けるので縁を付ける。薄くした艇は dimHalo の尺度だけ。
+// 選んだ1号艇の白い太線は縁を太くし、ライトの地でも太線と読めるようにする（縁の色は TrendChart.css、12/12）
+export const haloWidth = (boat, selected, w) => w + (boat === 1 && selected ? 2.4 : 1.4);
+
+function Halo({ segs, boat, dim, scale, w, selected }) {
   if ((boat !== 1 && boat !== 2) || (dim && !scale.dimHalo)) return null;
   return segs.map((d) => (
     <polyline
@@ -163,7 +166,7 @@ function Halo({ segs, boat, dim, scale, w }) {
       className="trc-halo"
       points={d}
       fill="none"
-      strokeWidth={w + 1.4}
+      strokeWidth={haloWidth(boat, selected, w)}
     />
   ));
 }
@@ -174,7 +177,7 @@ export function Line({ points, boat, selected, x, y, scale, lineClass }) {
   const { dim, attrs } = lineAttrs(boat, selected, scale, lineClass);
   return (
     <g {...attrs}>
-      <Halo segs={segs} boat={boat} dim={dim} scale={scale} w={w} />
+      <Halo segs={segs} boat={boat} dim={dim} scale={scale} w={w} selected={selected} />
       {segs.map((d) => (
         <polyline
           key={d}
