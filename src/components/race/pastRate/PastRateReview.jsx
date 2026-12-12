@@ -24,6 +24,21 @@ import {
 import "./PastRate.css";
 
 const K = "result.pastRate";
+// format.js の periodText の形（「2019-04〜2025-11」、同じ月なら「2025-11」）
+const PERIOD = /(\d{4}-\d{2}(?:〜\d{4}-\d{2})?)/;
+
+/** 注の文の期間（「2024-03〜2026-10」）だけを折り返さない塊にする */
+function withNowrapPeriod(text) {
+  return text.split(PERIOD).map((part, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="prc-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
 
 /**
  * @param {{layer: object, raceId: string, deadline: Date|null, decision: number[]|null}} props
@@ -42,6 +57,10 @@ export default function PastRateReview({ layer, raceId, deadline, decision }) {
   const decisionCounted = decision ? decisionCount(layer.rows, decision) : null;
 
   if (entries.length === 0 && !decisionCounted) return null;
+  // 比べた相手（条件）と期間を、予想の結果の注と同じ文で添える（M2 結果: 比べる相手・期間、12/12）。
+  // 今の層で数えた決着の行の直下に置き、入力したときの層で数えた予想の行と切り離す（層が変わると数え方が違う。
+  // ファン評価・visual-designer の P2）。期間は年月の途中で折り返さない
+  const note = <p className="prc-note">{withNowrapPeriod(noteText(layer, isTruncated(layer), null, t))}</p>;
   return (
     <section
       className="prc-review"
@@ -71,14 +90,12 @@ export default function PastRateReview({ layer, raceId, deadline, decision }) {
               }),
               main: mainText(decisionCounted, isTruncated(layer), t),
             })}
+            {note}
           </li>
         )}
       </ul>
-      {/* 比べた相手（条件）と期間を、予想の結果の注と同じ文で添える（M2 結果: 比べる相手・期間、12/12）。
-          決着の行と、入力したときの層が今と同じ予想の行は、この層で数えている */}
-      <p className="prc-note">
-        {noteText(layer, isTruncated(layer), null, t)}
-      </p>
+      {/* 層が今と同じなら、予想の行もこの層で数えているので全体の下に置く */}
+      {!decisionCounted && !changed && note}
       {changed && <p className="prc-note">{t(`${K}.changed`)}</p>}
     </section>
   );

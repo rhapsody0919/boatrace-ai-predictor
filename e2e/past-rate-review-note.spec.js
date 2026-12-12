@@ -41,5 +41,8 @@ test("振り返りの下に、集めたレースの条件と期間（全国、�
   await page.getByRole("tab", { name: "結果" }).click();
   const review = page.getByTestId("past-rate-review");
   await expect(review).toBeVisible({ timeout: 30000 });
-  await expect(review.locator(".prc-note").first()).toContainText(/^集めたレース: .+（全国、.+）$/);
+  const note = review.locator("li .prc-note");
+  await expect(note).toContainText(/^集めたレース: .+（全国、.+）$/);
+  // 期間は年月の途中で折り返さない（1440px の右の列で「2026-」と「10」に割れていた、visual-designer P2）
+  await expect(note.locator(".prc-nowrap")).toHaveCSS("white-space", "nowrap");
 });
