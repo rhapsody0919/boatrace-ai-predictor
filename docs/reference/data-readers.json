@@ -5,19 +5,19 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3549,
+    "sourceFiles": 3550,
     "filesWithAccess": 360,
     "tableReaders": 1065,
     "tableWriters": 219,
     "rpcCallers": 66,
-    "nameMentions": 336,
+    "nameMentions": 337,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 33,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 79
+    "uncoveredFiles": 80
   },
   "tables": {
     "accuracy_cache": {
@@ -3905,10 +3905,11 @@
         "scripts/ml/analogy/tests/test_perrace.py:76",
         "scripts/ml/analogy/tests/test_perrace.py:77",
         "scripts/ml/analogy/tests/test_perrace.py:85",
-        "scripts/ml/outer_alert/predict.py:205",
-        "scripts/ml/outer_alert/predict.py:210",
+        "scripts/ml/outer_alert/dump_live_models.py:50",
         "scripts/ml/outer_alert/predict.py:211",
-        "scripts/ml/outer_alert/predict.py:212",
+        "scripts/ml/outer_alert/predict.py:216",
+        "scripts/ml/outer_alert/predict.py:217",
+        "scripts/ml/outer_alert/predict.py:218",
         "scripts/ml/outer_alert/tests/test_predict.py:90",
         "scripts/ml/outer_alert/tests/test_predict.py:108",
         "scripts/ml/predict.py:26",
@@ -16694,7 +16695,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/generate-outer-alert.js:111",
+          "ref": "scripts/daily/generate-outer-alert.js:156",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -18782,10 +18783,10 @@
         "scripts/ml/outer_alert/predict.py:43",
         "scripts/ml/outer_alert/predict.py:58",
         "scripts/ml/outer_alert/predict.py:58",
-        "scripts/ml/outer_alert/predict.py:165",
-        "scripts/ml/outer_alert/predict.py:166",
-        "scripts/ml/outer_alert/predict.py:169",
-        "scripts/ml/outer_alert/predict.py:207",
+        "scripts/ml/outer_alert/predict.py:170",
+        "scripts/ml/outer_alert/predict.py:171",
+        "scripts/ml/outer_alert/predict.py:174",
+        "scripts/ml/outer_alert/predict.py:213",
         "scripts/ml/outer_alert/tests/test_predict.py:124",
         "scripts/ml/outer_alert/tests/test_predict.py:128"
       ],
@@ -31525,7 +31526,7 @@
       "kind": "table",
       "name": "outer_alert_predictions",
       "refs": [
-        "scripts/daily/generate-outer-alert.js:117",
+        "scripts/daily/generate-outer-alert.js:137",
         "src/services/predictionQueries5.js:24",
         "src/services/predictionQueries5.js:123"
       ]
@@ -31901,6 +31902,7 @@
     "scripts/ml/backfill.py",
     "scripts/ml/features.py",
     "scripts/ml/mycroft_sequences.py",
+    "scripts/ml/outer_alert/dump_live_models.py",
     "scripts/ml/outer_alert/features.py",
     "scripts/ml/outer_alert/predict.py",
     "scripts/ml/outer_alert/tests/test_predict.py",
