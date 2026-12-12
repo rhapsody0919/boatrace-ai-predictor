@@ -14,11 +14,23 @@ import "./VenueDaySummaryCard.css";
 
 const COURSES = [1, 2, 3, 4, 5, 6];
 
-function StatItem({ value, label, usual = null }) {
+// 母数が30レース未満のこの日の値は灰の字にする（偶然でぶれやすい。number-wording.md 8行目）
+const DAY_SMALL_N = 30;
+
+function StatItem({ value, label, n, usual = null }) {
+  const { t } = useTranslation();
+  const small = n > 0 && n < DAY_SMALL_N;
   return (
     <div className="vds-stat-item">
-      <span className="vds-stat-value">{value}</span>
+      {/* 見出し → 値 → 母数 →（間）→ ふだん → 母数。2つの組を同じ形に並べる（visual-designer P2） */}
       <span className="vds-stat-label">{label}</span>
+      <span className={`vds-stat-value${small ? " vds-stat-value--small-n" : ""}`}>{value}</span>
+      {/* この日の値の母数。狭い箱なので値の下の行に「Nレース中」（number-wording.md 9行目） */}
+      {n > 0 && (
+        <span className="vds-stat-day-n" data-testid="vds-day-n">
+          {t("venueDaySummary.usualCount", { n: n.toLocaleString() })}
+        </span>
+      )}
       {/* 比べる相手（この会場のふだん）と母数。差は書かず値を並べる（plan.md §14、M2 結果） */}
       {usual && (
         <span className="vds-stat-usual" data-testid="vds-usual">
@@ -57,11 +69,13 @@ function StatGrid({ summary, usual }) {
             : "—"
         }
         label={t("venueDaySummary.avgPayoutLabel")}
+        n={summary.payoutCount}
         usual={usualText(t, usual, usual?.avgPayout ?? null, usual?.payoutCount ?? 0, yen)}
       />
       <StatItem
         value={formatRate(summary.manshuRate)}
         label={t("venueDaySummary.manshuRateLabel")}
+        n={summary.payoutCount}
         usual={usualText(t, usual, usual?.manshuRate ?? null, usual?.payoutCount ?? 0, pct)}
       />
       {/* 実装は艇番基準（rank1===1かつ逃げ）なので「イン逃げ率」ではなく
@@ -69,6 +83,7 @@ function StatGrid({ summary, usual }) {
       <StatItem
         value={formatRate(summary.nigeRate)}
         label={t("venueDaySummary.nigeRateLabel")}
+        n={summary.raceCount}
         usual={usualText(t, usual, usual?.nigeRate ?? null, usual?.raceCount ?? 0, pct)}
       />
     </div>
@@ -279,6 +294,10 @@ export function VenueDaySummaryContent({
               })}
             />
           </p>
+        )}
+        {/* 灰の字の意味。ふだんが取れない日も出す（灰の値はこの日の母数で決まる） */}
+        {[summary.payoutCount, summary.raceCount].some((n) => n > 0 && n < DAY_SMALL_N) && (
+          <p className="vds-usual-legend">{t("venueDaySummary.smallNLegend")}</p>
         )}
         {usual.failed && (
           <InlineFetchError

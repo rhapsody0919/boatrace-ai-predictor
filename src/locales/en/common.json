@@ -4375,6 +4375,7 @@
     "usualValue": "Usual {{value}}",
     "usualCount": "of {{n}} races",
     "usualLegend": "Usual = races at this venue (regular to SG)",
+    "smallNLegend": "Gray = based on fewer than 30 races (can swing by chance)",
     "usualPeriod": "{{since}} to the previous day (updated daily at 11 p.m.). When you look at a past day, races after that day are included",
     "usualFailed": "Could not load this venue's usual values",
     "collapsedTeaser": "{{n}} races settled / Boat 1 nige rate {{rate}}%",

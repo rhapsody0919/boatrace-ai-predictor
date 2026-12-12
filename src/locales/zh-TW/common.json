@@ -4366,6 +4366,7 @@
     "usualValue": "平常 {{value}}",
     "usualCount": "{{n}}場中",
     "usualLegend": "平常＝本場地的比賽（一般賽〜SG）",
+    "smallNLegend": "灰字＝未滿30場的數值（容易因偶然而波動）",
     "usualPeriod": "{{since}}〜前一天為止（每天23時更新）。查看過去日期時，也包含該日之後的比賽",
     "usualFailed": "無法取得本場地的平常數值",
     "collapsedTeaser": "已確定{{n}}R，1號艇逃脫率{{rate}}%",
