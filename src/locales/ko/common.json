@@ -4359,6 +4359,11 @@
     "stageOnly": " ({{stage}})"
   },
   "venueDaySummary": {
+    "usualValue": "평소 {{value}}",
+    "usualCount": "{{n}}레이스 중",
+    "usualLegend": "평소＝이 경기장의 레이스(일반전~SG)",
+    "usualPeriod": "{{since}}~전날까지(매일 23시에 갱신). 지난 날을 보면 그날 이후의 레이스도 포함됩니다",
+    "usualFailed": "이 경기장의 평소 값을 불러오지 못했습니다",
     "collapsedTeaser": "확정 {{n}}R · 1번 보트 도망 비율 {{rate}}%",
     "collapsedTeaserNoNige": "확정 {{n}}R",
     "title": "이날의 수면 경향",
@@ -4425,6 +4430,7 @@
   "termHintReadingLabel": "읽는 법",
   "termHintVerifiedLabel": "확인한 것",
   "termHints": {
+    "venueDayUsual": "등급을 알 수 있는 레이스(일반전~SG)의 값으로, 구하는 방법은 이날의 값과 같습니다(만슈율·평균 배당은 3연단 환급이 있는 레이스가 분모, 1번 보트의 도주율은 1번 보트가 도주로 1착한 레이스의 비율)",
     "racerCourseWinVsAll": "전체 선수의 같은 코스 1착률(최근 3기)과 비교합니다. 막대의 녹색은 전체 선수보다 높고 빨간색은 낮은 차이이며, 둘 다 진입 수로 볼 때 우연한 흔들림으로는 설명하기 어려울 때만 표시합니다.",
     "racerCourseSection": "실제로 진입한 코스로 나눈 공식 성적입니다. 진입 10주 미만 코스는 비율을 표시하지 않고, 10~29주는 「참고」입니다. 비율은 {{n}}기의 착순 횟수를 합산하므로 공식 사이트의 코스별 성적과 다를 수 있습니다. 평균 ST는 F·L·결장을 제외한 출주 수로 가중한 근사치입니다.",
     "racerCourseFilter": "진입 코스는 실제로 들어간 코스입니다(진입을 알 수 있는 경주만). 앞자리 잡기가 있으면 정번과 다릅니다",

@@ -4359,6 +4359,11 @@
     "stageOnly": "（{{stage}}）"
   },
   "venueDaySummary": {
+    "usualValue": "平常 {{value}}",
+    "usualCount": "{{n}}場中",
+    "usualLegend": "平常＝本場地的比賽（一般賽〜SG）",
+    "usualPeriod": "{{since}}〜前一天為止（每天23時更新）。查看過去日期時，也包含該日之後的比賽",
+    "usualFailed": "無法取得本場地的平常數值",
     "collapsedTeaser": "已確定{{n}}R，1號艇逃脫率{{rate}}%",
     "collapsedTeaserNoNige": "已確定{{n}}R",
     "title": "這一天的水面傾向",
@@ -4425,6 +4430,7 @@
   "termHintReadingLabel": "讀法",
   "termHintVerifiedLabel": "已確認的事",
   "termHints": {
+    "venueDayUsual": "為可判別等級的比賽（一般賽〜SG）的數值，求法與當天的數值相同（萬舟率與平均配當以有三連單退款的比賽為分母，1號艇的逃走率為1號艇以逃走拿下第1名的比賽比例）",
     "racerCourseWinVsAll": "與全體選手相同道次的第1名率（最近3期）比較。長條的綠色代表高於全體選手、紅色代表低於全體選手，兩者都僅在依進場次數判斷、差距難以用偶然波動解釋時才標示。",
     "racerCourseSection": "依實際進場道次分類的官方成績。進場未滿10次的道次不顯示比例，10〜29次為「參考」。比例為{{n}}期名次次數的合計，因此可能與官方網站的道次別成績不一致。平均ST為以排除F、L、缺賽後的出賽次數加權的近似值。",
     "racerCourseFilter": "進場水道是實際進入的水道（僅限已知進場的場次）。有搶前進場時會與艇號不同",

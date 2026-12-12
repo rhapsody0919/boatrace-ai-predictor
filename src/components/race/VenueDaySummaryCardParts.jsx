@@ -1,27 +1,53 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { getVenueGradeBoatStats } from "../../services/venueQueries3.js";
+import { venueUsualRates } from "../../pure/venueUsualRates.js";
 import { translateTechnique } from "./raceIndicators";
 import { formatDateLocalized } from "../../utils/formatters";
 import CollapsibleSection from "../venue/CollapsibleSection";
+import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "./TermHintButton";
+import { slashDate } from "../../utils/formatters";
+import { VENUE_GRADE_STATS_SINCE } from "../../constants/venueGradeStats.js";
 import { buildDayTrend, sortTechniqueCounts } from "./venueDayTrend";
 import "./VenueDaySummaryCard.css";
 
 const COURSES = [1, 2, 3, 4, 5, 6];
 
-function StatItem({ value, label }) {
+function StatItem({ value, label, usual = null }) {
   return (
     <div className="vds-stat-item">
       <span className="vds-stat-value">{value}</span>
       <span className="vds-stat-label">{label}</span>
+      {/* 比べる相手（この会場のふだん）と母数。差は書かず値を並べる（plan.md §14、M2 結果） */}
+      {usual && (
+        <span className="vds-stat-usual" data-testid="vds-usual">
+          <span className="vds-stat-usual-part">{usual.value}</span>{" "}
+          <span className="vds-stat-usual-part vds-stat-usual-n">{usual.count}</span>
+        </span>
+      )}
     </div>
   );
+}
+
+const yen = (v) => `¥${Math.round(v).toLocaleString()}`;
+
+// この会場のふだんの値の1行（取れていない・0レースなら出さない）
+function usualText(t, usual, value, n, format) {
+  if (!usual || value === null) return null;
+  return {
+    value: t("venueDaySummary.usualValue", { value: format(value) }),
+    count: t("venueDaySummary.usualCount", { n: n.toLocaleString() }),
+  };
 }
 
 function formatRate(rate) {
   return rate !== null ? `${rate.toFixed(0)}%` : "—";
 }
 
-function StatGrid({ summary }) {
+function StatGrid({ summary, usual }) {
   const { t } = useTranslation();
+  const pct = (v) => `${v.toFixed(0)}%`;
   return (
     <div className="vds-stat-grid">
       <StatItem
@@ -31,16 +57,19 @@ function StatGrid({ summary }) {
             : "—"
         }
         label={t("venueDaySummary.avgPayoutLabel")}
+        usual={usualText(t, usual, usual?.avgPayout ?? null, usual?.payoutCount ?? 0, yen)}
       />
       <StatItem
         value={formatRate(summary.manshuRate)}
         label={t("venueDaySummary.manshuRateLabel")}
+        usual={usualText(t, usual, usual?.manshuRate ?? null, usual?.payoutCount ?? 0, pct)}
       />
       {/* 実装は艇番基準（rank1===1かつ逃げ）なので「イン逃げ率」ではなく
         「1号艇の逃げ率」と書く。FR-6の「1コース逃げ率」とは定義が違う */}
       <StatItem
         value={formatRate(summary.nigeRate)}
         label={t("venueDaySummary.nigeRateLabel")}
+        usual={usualText(t, usual, usual?.nigeRate ?? null, usual?.raceCount ?? 0, pct)}
       />
     </div>
   );
@@ -165,6 +194,29 @@ function Lede({ summary, trend }) {
   );
 }
 
+// ふだんの値（会場の全グレードの集計、M2 結果の比べる相手）。取れなければ失敗を出し、この日の値は出したままにする
+function useVenueUsual(venueCode) {
+  const [state, setState] = useState({ code: null, usual: null, failed: false });
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    if (!venueCode) return undefined;
+    let cancelled = false;
+    getVenueGradeBoatStats(venueCode)
+      .then((rows) => {
+        if (!cancelled) setState({ code: venueCode, usual: venueUsualRates(rows), failed: false });
+      })
+      .catch((err) => {
+        console.error("この会場のふだんの値の取得エラー:", err?.message ?? String(err));
+        if (!cancelled) setState({ code: venueCode, usual: null, failed: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [venueCode, reload]);
+  const mine = state.code === venueCode ? state : { usual: null, failed: false };
+  return { ...mine, retry: () => setReload((k) => k + 1) };
+}
+
 export function VenueDaySummaryContent({
   summary,
   venueCode,
@@ -175,6 +227,7 @@ export function VenueDaySummaryContent({
   onToggleExpanded,
 }) {
   const { t, i18n } = useTranslation();
+  const usual = useVenueUsual(venueCode);
   const trend = buildDayTrend(summary, raceId);
   const venueName = t(`venues.${venueCode}`);
   const dateLabel = formatDateLocalized(date, i18n.resolvedLanguage);
@@ -214,7 +267,25 @@ export function VenueDaySummaryContent({
 
         <Lede summary={summary} trend={trend} />
 
-        <StatGrid summary={summary} />
+        <StatGrid summary={summary} usual={usual.usual} />
+        {/* 「ふだん」の説明と「?」は、その語のすぐ下に置く（期間は「?」の集計期間の段、plan.md §14） */}
+        {usual.usual && usual.usual.raceCount > 0 && (
+          <p className="vds-usual-legend">
+            {t("venueDaySummary.usualLegend")}
+            <TermHintButton
+              termKey="venueDayUsual"
+              period={t("venueDaySummary.usualPeriod", {
+                since: slashDate(VENUE_GRADE_STATS_SINCE),
+              })}
+            />
+          </p>
+        )}
+        {usual.failed && (
+          <InlineFetchError
+            message={t("venueDaySummary.usualFailed")}
+            onRetry={usual.retry}
+          />
+        )}
 
         <BreakdownSection
           summary={summary}
