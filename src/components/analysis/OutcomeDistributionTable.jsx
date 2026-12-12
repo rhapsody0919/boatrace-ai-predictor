@@ -80,13 +80,18 @@ function OutcomeDistributionTable({ initialVenueCode = null }) {
         </div>
         <TopPatternsSection
           data={{}}
+          loading
           topPatternsExpanded={false}
           setTopPatternsExpanded={setTopPatternsExpanded}
           topPatternLimit={topPatternLimit}
           setTopPatternLimit={setTopPatternLimit}
           t={t}
         />
-        <TrifectaGroupsSkeleton />
+        <TrifectaGroupsSkeleton
+          heading={(firstBoat) => t("analysis.outcome.firstHeading", { n: firstBoat })}
+          cornerLabel={t("analysis.gridCorner")}
+          thirdLabel={t("analysis.gridThird")}
+        />
         <p className="table-note" aria-hidden="true">
           &nbsp;
         </p>
@@ -198,12 +203,15 @@ function TopPatternsSection({
   topPatternLimit,
   setTopPatternLimit,
   t,
+  loading = false,
 }) {
+  // loading: 読み込み中の場所取り。押しても見た目が変わらず、読み終わりに開いて伸びるので押せなくする（visual-designer 2026-12-12）
   return (
     <div className="top-patterns-section">
       <div className="top-patterns-header">
         <button
           className="expand-button"
+          disabled={loading}
           onClick={() => setTopPatternsExpanded(!topPatternsExpanded)}
         >
           <span className="chevron">{topPatternsExpanded ? "▼" : "▶"}</span>
@@ -215,6 +223,7 @@ function TopPatternsSection({
             <button
               key={limit}
               className={`limit-button ${topPatternLimit === limit ? "active" : ""}`}
+              disabled={loading}
               onClick={() => setTopPatternLimit(limit)}
             >
               Top {limit}
