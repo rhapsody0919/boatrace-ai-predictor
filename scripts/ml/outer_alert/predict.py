@@ -147,6 +147,11 @@ def cond_top(pw: np.ndarray, q2: np.ndarray, q3: np.ndarray, rookie: np.ndarray,
     return out or None
 
 
+def x_rows(X: np.ndarray) -> list:
+    """(6,列) の特徴量 → 6行の list。NaN は None（JSON の null）。締切前の出し直し（Vercel cron の JS）が木を評価する入力"""
+    return [[None if np.isnan(v) else float(v) for v in row] for row in X]
+
+
 def lp3(p3: np.ndarray) -> np.ndarray:
     p = np.clip(p3, 1e-4, 1 - 1e-4)
     return np.log(p / (1 - p))
@@ -172,7 +177,8 @@ def predict(inp: dict, man: dict, model, growth, b2: list, b3: list) -> tuple[li
     pw = pw / pw.sum(1, keepdims=True)
     p3 = top3_prob(trifecta_probs(pw, *man["lambda"]))  # 新人の成長モデルの入力（HS）
     df["p3"] = p3.reshape(-1)
-    p_tri, q2, q3 = cond_probs(b2, b3, df[M2_COLS].to_numpy(float).reshape(-1, 6, len(M2_COLS)), pw)
+    X = df[M2_COLS].to_numpy(float).reshape(-1, 6, len(M2_COLS))
+    p_tri, q2, q3 = cond_probs(b2, b3, X, pw)
     p2c, p3c = top3_prob(p_tri, 2), top3_prob(p_tri)  # 6艇の表の2着内・3着内（C1 の周辺。1着 ≤ 2着内 ≤ 3着内 は自然に成り立つ）
     rookie = np.array([is_rookie(r, d, man["rookie_rid_over"]) for r, d in zip(df["rid"], df["days_since_debut"])])
     df["p3_rookie"] = np.nan
@@ -192,7 +198,7 @@ def predict(inp: dict, man: dict, model, growth, b2: list, b3: list) -> tuple[li
                          p_win=[float(x) for x in pw[k]], p_top2=[float(x) for x in p2c[k]], p_top3=[float(x) for x in p3c[k]],
                          p_top3_rookie=[float(x) if r else None for x, r in zip(g["p3_rookie"], rk)],
                          is_female_race=bool(g["fg"].iloc[0] == "female"), alert5_band=bands[5], alert6_band=bands[6],
-                         p_trifecta=[float(x) for x in p_tri[k]], cond_top=cond_top(pw[k], q2[k], q3[k], rk)))
+                         p_trifecta=[float(x) for x in p_tri[k]], cond_top=cond_top(pw[k], q2[k], q3[k], rk), x=x_rows(X[k])))
     return rows, skipped
 
 
@@ -213,8 +219,8 @@ def main():
         if model.feature_name() != M2_COLS or growth.feature_name() != GBM_COLS or any(b.feature_name()[:len(M2_COLS)] != M2_COLS for b in b2 + b3):
             raise RuntimeError("モデルの列が features.py の M2_COLS・GBM_COLS と違う")
         rows, skipped = predict(from_export(x), man, model, growth, b2, b3)
-    out = dict(race_date=x["race_date"], model_version=man["model_version"], races=rows, skipped=skipped, gate=gate_day)
-    json.dump(out, open(os.path.join(a.dir, "predictions.json"), "w"), ensure_ascii=False)
+    out = dict(race_date=x["race_date"], model_version=man["model_version"], m2_cols=M2_COLS, races=rows, skipped=skipped, gate=gate_day)
+    json.dump(out, open(os.path.join(a.dir, "predictions.json"), "w"), ensure_ascii=False, allow_nan=False)  # NaN は JSON.parse も jsonb も通らない（x は x_rows で null にする）
     print(f"関門 {gate_day}｜書く {len(rows)}R・外す {len(skipped)}R" + "".join(f"\n  {s['race_id']}: {s['reason']}" for s in skipped))
     if not gate_day["day_ok"]:
         sys.exit("日の関門で止めた（前日の結果か、コース別の集計が足りない）。08:10 の回へ回す")
