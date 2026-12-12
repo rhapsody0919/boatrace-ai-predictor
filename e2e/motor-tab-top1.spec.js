@@ -7,8 +7,7 @@ test("推移で1着率を選ぶと、見出し「1着率の推移」と札「当
   await mockGeneration(page);
   await page.goto(`/race/${raceId}?tab=motor`);
   const head = page.locator(".motor-condition-container .trc-head");
-  await expect(head.locator(".trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
+  await expect(page.locator(".motor-condition-container .mtc-now-head .trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
   // 開いた最初は今までどおり2連率
   await expect(page.locator(".mtc-chip[aria-pressed='true']")).toHaveText("2連率");
   await expect(page.locator(".mtc-chip")).toHaveText(["1着率", "2連率", "3連率", "展示タイム"]);

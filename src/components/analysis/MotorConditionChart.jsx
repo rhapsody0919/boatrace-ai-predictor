@@ -8,7 +8,6 @@
 // 区画のファイルへ移す前と CSS の重なりの順を同じにする（元はこの2つの部品を先に import していた）
 import "../common/HorizontalScrollHint.css";
 import "../racer/RacerGradeBadge.css";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { STADIUM_NAMES as VENUE_NAMES } from "../../constants";
 import { useVenueRaceSelector } from "../../hooks/useVenueRaceSelector";
@@ -127,15 +126,15 @@ function MotorConditionChart({
   const { t } = useTranslation();
   const selector = useVenueRaceSelector({ initialVenueCode, initialRaceId, embedded, t });
   const states = useMotorStates(initialMotorNumber);
-  // 「今の値｜推移」（レース詳細のタブだけ）。推移の取得はここで行い、推移を開いたときだけ問い合わせる（plan.md §13）
-  const [genView, setGenView] = useState("now");
+  // 推移（レース詳細のタブだけ）は一覧の下に既定で出す（オーナー 2026-12-12「時系列のグラフはデフォルトで表示」）。
+  // 取得はここで行い、レース詳細では開いたときに問い合わせる（plan.md §13）
   const gen = useMotorGenerationRuns(
     selector.selectedVenue,
     generationMotorsOf(states.breakdown),
     selector.selectedRace,
-    embedded && genView === "trend",
+    embedded,
   );
-  const m = { ...selector, ...states, t, embedded, focusedBoat, onFocusBoat, genView, setGenView, gen };
+  const m = { ...selector, ...states, t, embedded, focusedBoat, onFocusBoat, gen };
   useBreakdownLoad(m);
   useDrillLoad(m);
   usePeriodAndWakuReset(m);

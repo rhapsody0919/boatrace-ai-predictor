@@ -88,9 +88,19 @@
   white-space: pre-line;
 }
 
-/* 題が長い指標（展示タイム）でも「今の値｜推移」を折り返さない */
-.mtc-tab {
-  white-space: nowrap;
+/* 今の値の題（推移と縦に両方出すので2択の札は無い。見た目は推移の題 .trc-head と同じ） */
+.mtc-now-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--spacing-2);
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: var(--spacing-1);
+}
+
+/* 一覧の下の推移。今の値の塊との区切りをはっきり広く（基本情報と同じ） */
+.mtc-trend-section {
+  margin-top: var(--spacing-8);
 }
 
 .mtc-empty p {

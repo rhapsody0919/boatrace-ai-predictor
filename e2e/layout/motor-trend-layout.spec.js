@@ -7,9 +7,7 @@ import { mockGeneration, raceId } from "../motorGenerationMock.js";
 test("モータ情報の推移は 1200px 以上で左に図・右に号機の一覧、それ未満は図の下に号機つきの札", async ({ page }) => {
   await mockGeneration(page);
   await page.goto(`/race/${raceId}?tab=motor`);
-  const head = page.locator(".motor-condition-container .trc-head");
-  await expect(head.locator(".trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
+  await expect(page.locator(".motor-condition-container .mtc-now-head .trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
   const svg = page.locator(".mtc-chart");
   await expect(svg).toBeVisible({ timeout: 30000 });
   const m = await page.evaluate(() => {

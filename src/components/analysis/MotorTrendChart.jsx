@@ -12,7 +12,8 @@ import { Badge, GridLines, TipSlot } from "../race/basic-info/TrendChart.jsx";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 import { useChartPick } from "../race/basic-info/useChartPick.js";
 
-const H = 250;
+// 一覧の下に既定で並べるので低くする（前 250。visual-designer 12/12 の推移の図の高さの目安）
+const H = 200;
 const PAD = { l: 34, r: 76, t: 24, b: 36 };
 const dayOf = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
 const slash = (date) => `${Number(date.slice(5, 7))}/${date.slice(8, 10)}`;

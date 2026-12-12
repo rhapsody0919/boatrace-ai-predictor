@@ -45,7 +45,7 @@ test("前検タイムの列は、6艇で最も速い秒数のセルにだけ金�
   );
   expect(cells.some((c) => c.best)).toBe(true);
 
-  await page.locator(".motor-condition-container .trc-head .term-hint__button").click();
+  await page.locator(".motor-condition-container .mtc-now-head .term-hint__button").click();
   await expect(page.locator(".term-hint__popover")).toContainText("6艇の前検タイムで最も速い値");
 });
 
@@ -56,7 +56,7 @@ test("前検タイムが6艇とも同じなら、どのセルにも金の枠を�
   expect(cells.length).toBeGreaterThan(1);
   expect(cells.some((c) => c.best)).toBe(false);
 
-  await page.locator(".motor-condition-container .trc-head .term-hint__button").click();
+  await page.locator(".motor-condition-container .mtc-now-head .term-hint__button").click();
   await expect(page.locator(".term-hint__popover")).not.toContainText("前検タイム");
 });
 
@@ -73,7 +73,7 @@ test("前検の行が無い節では、レース詳細のタブの「?」にも�
   await page.locator('.race-tabs-btn[data-tab-id="motor"]').click();
   await expect(page.locator(".motor-ranking-table").first()).toBeVisible({ timeout: 30000 });
   await expect(page.locator(".motor-ranking-table .ind-best")).toHaveCount(0);
-  const button = page.locator(".motor-condition-container .trc-head .term-hint__button");
+  const button = page.locator(".motor-condition-container .mtc-now-head .term-hint__button");
   if ((await button.count()) > 0) {
     await button.click();
     await expect(page.locator(".term-hint__popover")).not.toContainText(NOTE);
