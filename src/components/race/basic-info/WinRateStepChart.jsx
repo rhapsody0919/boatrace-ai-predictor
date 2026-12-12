@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../../utils/colors";
 import { stepLabelParts } from "../../../pure/racerWinRateSteps.js";
 import { Badge, GridLines } from "./TrendChart";
-import { haloWidth } from "./TrendChartLines.jsx";
+import { haloWidth } from "./trendChartGeom.js";
 import { TrendPickFrame } from "../../common/TrendLegend.jsx";
 import { useChartWidth } from "./useChartWidth.js";
 

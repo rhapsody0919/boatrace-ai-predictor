@@ -5,7 +5,7 @@
  */
 import { BOAT_COLORS } from "../../../utils/colors";
 import { endLabelLayout } from "../../../pure/endLabelLayout.js";
-import { H, PAD, FLAG_Y, fmtValue } from "./trendChartGeom.js";
+import { H, PAD, FLAG_Y, fmtValue, haloWidth } from "./trendChartGeom.js";
 
 export function Badge({ cx, cy, boat, r = 7 }) {
   const c = BOAT_COLORS[boat];
@@ -155,8 +155,6 @@ function lineAttrs(boat, selected, scale, lineClass) {
 }
 
 // 1号艇の白・2号艇の黒は地に溶けるので縁を付ける。薄くした艇は dimHalo の尺度だけ。
-// 選んだ1号艇の白い太線は縁を太くし、ライトの地でも太線と読めるようにする（縁の色は TrendChart.css、12/12）
-export const haloWidth = (boat, selected, w) => w + (boat === 1 && selected ? 2.4 : 1.4);
 
 function Halo({ segs, boat, dim, scale, w, selected }) {
   if ((boat !== 1 && boat !== 2) || (dim && !scale.dimHalo)) return null;
