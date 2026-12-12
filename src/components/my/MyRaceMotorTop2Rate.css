@@ -1,0 +1,4 @@
+/* /my レースボードのモーター2連率: 空の状態の「今の値へ」は、この板に今の値の一覧が無いので出さない */
+.my-race-motor-top2 .mtc-to-now {
+  display: none;
+}

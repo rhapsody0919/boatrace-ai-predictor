@@ -5325,7 +5325,7 @@
         "placeholder": "內容將在下一版提供"
       },
       "motor": {
-        "placeholder": "內容將在下一版提供"
+        "noMotor": "無法取得號機，因此不顯示馬達走勢"
       }
     },
     "add": {
