@@ -14,6 +14,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import BandWrapAxisTick from "../BandWrapAxisTick";
+import { useMinWidth } from "../../hooks/useMinWidth";
 import { BOAT_COLORS } from "../../utils/colors";
 import { toNumber } from "./raceIndicators";
 import { bestOf } from "../../utils/bestOf";
@@ -62,9 +63,10 @@ function buildExhibitionLeadData(exhibitionChartData) {
 }
 
 // 棒の上の値ラベル。最速の艇だけ金の薄い塗り＋枠（.ind-best と同じトークン）と太字、
-// その上に「最速」の文字を重ねる。SVG なので CSS のクラスでなく属性で描く
+// その上に「最速」の文字を重ねる。SVG なので CSS のクラスでなく属性で描く。
+// 小さい字（「最速」・軸の艇名）は PC（1200px 以上）で 13px（オーナー承認 2026-12-09 の字の段）、スマホは 11px のまま
 const makeExhibitionLabelRenderer =
-  (exhibitionLeadData, fastestBoats, t) =>
+  (exhibitionLeadData, fastestBoats, t, smallFontSize) =>
   ({ x, y, width, index }) => {
     const d = exhibitionLeadData[index];
     if (!d || !d.timeLabel) return null;
@@ -100,7 +102,7 @@ const makeExhibitionLabelRenderer =
             x={cx}
             y={y - 26}
             textAnchor="middle"
-            fontSize={11}
+            fontSize={smallFontSize}
             fontWeight={700}
             fill="var(--brand-accent-primary)"
           >
@@ -111,7 +113,12 @@ const makeExhibitionLabelRenderer =
     );
   };
 
-function ExhibitionBarChart({ t, exhibitionLeadData, renderExhibitionLabel }) {
+function ExhibitionBarChart({
+  t,
+  exhibitionLeadData,
+  renderExhibitionLabel,
+  smallFontSize,
+}) {
   return (
     <ResponsiveContainer width="100%" height={220}>
       <BarChart
@@ -124,7 +131,9 @@ function ExhibitionBarChart({ t, exhibitionLeadData, renderExhibitionLabel }) {
         <XAxis
           dataKey="name"
           interval={0}
-          tick={(props) => <BandWrapAxisTick {...props} fontSize={11} />}
+          tick={(props) => (
+            <BandWrapAxisTick {...props} fontSize={smallFontSize} />
+          )}
         />
         {/* 縦軸は「最も遅い艇との差」で、目盛りの数字そのものに
             意味が無いので出さない。実タイムは棒の上に出す */}
@@ -162,6 +171,7 @@ function ExhibitionBarChart({ t, exhibitionLeadData, renderExhibitionLabel }) {
 
 export default function RaceBeforeInfoTabChart({ sortedPlayers, analysis }) {
   const { t } = useTranslation();
+  const smallFontSize = useMinWidth(1200) ? 13 : 11;
   const exhibitionChartData = buildExhibitionChartData(
     sortedPlayers,
     analysis.exhibitionTime,
@@ -176,6 +186,7 @@ export default function RaceBeforeInfoTabChart({ sortedPlayers, analysis }) {
     exhibitionLeadData,
     fastestBoats,
     t,
+    smallFontSize,
   );
   return (
     <section className="rbi-card rbi-chart-card">
@@ -191,6 +202,7 @@ export default function RaceBeforeInfoTabChart({ sortedPlayers, analysis }) {
             t={t}
             exhibitionLeadData={exhibitionLeadData}
             renderExhibitionLabel={renderExhibitionLabel}
+            smallFontSize={smallFontSize}
           />
           <p className="rbi-chart-note">
             {t("beforeInfo.exhibitionChartNote")}

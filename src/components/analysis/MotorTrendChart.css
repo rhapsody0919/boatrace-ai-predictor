@@ -108,13 +108,6 @@
   scroll-margin-top: 80px;
 }
 
-/* PC は字を 13px 未満にしない（オーナー 2026-12-09）。推移の見出しの出どころの札 */
-@media (min-width: 1200px) {
-  .mtc-tag {
-    font-size: var(--font-size-pc-note);
-  }
-}
-
 .mtc-empty p {
   margin: 0;
 }
@@ -181,6 +174,14 @@ p.mtc-tip-wrap {
   font-size: 11px;
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+/* PC は字を 13px 未満にしない（オーナー 2026-12-09）。推移の見出しの出どころの札。
+   上の基本の規則（11px）より後に置く（前に置くと同じ強さの基本の規則に負けて 11px のままになっていた） */
+@media (min-width: 1200px) {
+  .mtc-tag {
+    font-size: var(--font-size-pc-note);
+  }
 }
 .mtc-head > .mtc-tag + .term-hint {
   margin-right: auto;
