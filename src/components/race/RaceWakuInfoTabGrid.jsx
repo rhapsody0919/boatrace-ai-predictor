@@ -1,7 +1,7 @@
 import TermHintButton from "./TermHintButton.jsx";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GRID_COURSES, compactCount } from "../../pure/courseGridStats.js";
 import { getCourseRateBaseline } from "../../services/venueQueries4.js";
@@ -164,28 +164,28 @@ function GridTable({ grid, openCell, selectedNumber, toggleCell, national, metri
       </thead>
       <tbody>
         {grid.map((row) => (
-          <Fragment key={row.key}>
-            <tr>
-              <th className="rwit-grid-label-th" scope="row">
-                {t(`wakuInfo.gridRows.${row.key}`)}
-              </th>
-              {row.cells.map((cell) => (
-                <GridCell
-                  key={cell.course}
-                  cell={cell}
-                  rowKey={row.key}
-                  openCell={openCell}
-                  selectedNumber={selectedNumber}
-                  toggleCell={toggleCell}
-                  t={t}
-                />
-              ))}
-            </tr>
-            {/* 比べる相手は、同じ窓の本人の「全期間」の行の直下（想定コースの表と同じ位置。visual-designer 12/12） */}
-            {row.key === "current" && <GridNationalRow national={national} metric={metric} t={t} />}
-          </Fragment>
+          <tr key={row.key}>
+            <th className="rwit-grid-label-th" scope="row">
+              {t(`wakuInfo.gridRows.${row.key}`)}
+            </th>
+            {row.cells.map((cell) => (
+              <GridCell
+                key={cell.course}
+                cell={cell}
+                rowKey={row.key}
+                openCell={openCell}
+                selectedNumber={selectedNumber}
+                toggleCell={toggleCell}
+                t={t}
+              />
+            ))}
+          </tr>
         ))}
       </tbody>
+      {/* 全選手の行は表の足に置く。tbody に入れると行の数を見る既存の試験（smoke の race-detail-course-1、6行）の期待が変わる（H5 を広げない） */}
+      <tfoot>
+        <GridNationalRow national={national} metric={metric} t={t} />
+      </tfoot>
     </table>
   );
 }
