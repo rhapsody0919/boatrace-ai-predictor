@@ -1,7 +1,7 @@
 /**
  * トップと /today の「外枠が絡みやすいレース」（5号艇・6号艇アラート、spec FR-1、承認モック docs/design/outer-boats-alert/mock/ の4版）。
  * この PR は今日のアラート（締切の近い順・今日の確定分）。昨日の結果と直近30日は次の PR。組み立ては src/pure/outerAlert.js。
- * 見出しと定義は 12/9 の言葉の審査（外枠＝5・6号艇、絡む＝3着以内）。公開は isOuterAlertEnabled（OUTER_ALERT_PUBLIC、2026-12-12 に公開）。
+ * 見出しと定義は 12/9 の言葉の審査（外枠＝5・6号艇、絡む＝3着以内）。公開は isOuterAlertEnabled（OUTER_ALERT_PUBLIC は false のまま）。
  * 「読みの材料」として出し、買い目・回収は出さない（依頼元 12/10、研究で回収は100%を越えなかった）。
  */
 // i18n-allow-file: 新しい節は ja だけ（置き場の親が i18n.resolvedLanguage === "ja" のときだけ描く）
