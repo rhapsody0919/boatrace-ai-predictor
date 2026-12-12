@@ -461,14 +461,9 @@ function RaceBasicInfoTab({
  * 今の値の下の推移。図で選ぶ艇は棒の行を開く艇（?boat）と分ける: 同じ値にすると、図の艇の札を押すたびに
  * 上の棒の行が開き、見ていた図が画面の外へ飛ぶ（ファン評価 12/12 P1）。最初は開いている艇を太線にする
  */
-function TrendSection({
-  filters,
-  venueCode,
-  sortedPlayers,
-  expandedBoat,
-  src,
-}) {
+function TrendSection({ filters, venueCode, sortedPlayers, ...rest }) {
   const { metric, scope, grade } = filters;
+  const { expandedBoat, src } = rest;
   const [trendBoat, setTrendBoat] = useState(null);
   return (
     <section className="rbit-trend">
