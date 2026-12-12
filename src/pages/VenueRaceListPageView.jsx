@@ -156,8 +156,11 @@ export default function VenueRaceListView({
   gridRef,
   markerRef,
 }) {
-  const hasRail = useMinWidth(1440) && !loading && !error && venueRaces.length > 0;
-  useRootClass("body", "venue-pc-header", hasRail);
+  const atLeast1440 = useMinWidth(1440);
+  const hasRail = atLeast1440 && !loading && !error && venueRaces.length > 0;
+  // 1440px 以上は、読み込み中から左の面のある幅（ヘッダーも本文も）にしておく。読み終わってから広げると、
+  // 中身が横へ動く（CLS、2026-12-12）。読み終わって面が無い（失敗・開催なし）ときだけ狭く戻る
+  useRootClass("body", "venue-pc-header", hasRail || (atLeast1440 && loading));
   const noRacesMessage = isToday
     ? t("home.noRacesToday")
     : "このレース場のデータはありません";
@@ -209,7 +212,7 @@ export default function VenueRaceListView({
       <link rel="canonical" href={pageMeta.canonical} />
       <Header />
 
-      <div className="venue-race-list-page">
+      <div className={`venue-race-list-page${loading ? " is-loading" : ""}`}>
         <Breadcrumb items={breadcrumbItems} />
 
         <div className="venue-race-list-container">
