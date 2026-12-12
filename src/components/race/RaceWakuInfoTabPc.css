@@ -47,8 +47,17 @@
     padding: var(--spacing-3) var(--spacing-4);
   }
 
-  .rwit-top > .six-boat-course table,
-  .rwit-top .six-boat-course-notes {
+  .rwit-top > .six-boat-course table {
+    max-width: none;
+  }
+
+  /* 6艇表の注は貼り付く箱の外に置く（箱の中だけ動く量を減らす）。2列の下に、左の列の幅で */
+  .rwit-six-notes {
+    max-width: calc(50% - var(--spacing-2));
+    margin-bottom: var(--spacing-3);
+  }
+
+  .rwit-six-notes .six-boat-course-notes {
     max-width: none;
   }
 

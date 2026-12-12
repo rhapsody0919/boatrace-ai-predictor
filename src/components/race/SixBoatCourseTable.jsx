@@ -69,6 +69,7 @@ export default function SixBoatCourseTable({
   onPeriodChange,
   focusedBoat,
   onFocusBoat,
+  notesOutside = false,
 }) {
   const { t } = useTranslation();
   const { status: recentStatus, rows: recentRows, baseline } = stats;
@@ -88,9 +89,6 @@ export default function SixBoatCourseTable({
     : recentRows;
   const range = periodRange(isLocal, baseline);
   const diffTitle = text(isLocal ? "colDiffLocal" : "colDiff");
-  const notes = isLocal
-    ? ["noteLocal", "noteSample"]
-    : ["noteSample", "notePeriod"];
   return (
     <section className="six-boat-course">
       <h3>{text("title")}</h3>
@@ -146,13 +144,26 @@ export default function SixBoatCourseTable({
               ))}
             </tbody>
           </table>
-          <div className="six-boat-course-notes">
-            {notes.map((key) => (
-              <p key={key}>{text(key)}</p>
-            ))}
-          </div>
+          {!notesOutside && <SixBoatCourseNotes period={period} />}
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * 6艇表の下の注。PC（1200px 以上）は表が画面に貼り付く箱の中で、注まで入れると箱の中だけ動く量が増えるので、
+ * 親が箱の外（2列の下）に置く（notesOutside）。中身は1199px 以下と同じ
+ */
+export function SixBoatCourseNotes({ period = "recent3" }) {
+  const { t } = useTranslation();
+  const keys =
+    period === "local" ? ["noteLocal", "noteSample"] : ["noteSample", "notePeriod"];
+  return (
+    <div className="six-boat-course-notes">
+      {keys.map((key) => (
+        <p key={key}>{t(`wakuInfo.sixBoat.${key}`)}</p>
+      ))}
+    </div>
   );
 }

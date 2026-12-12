@@ -1,6 +1,7 @@
 import { recordsBeforeRace } from "../../pure/basicInfoStats.js";
 import BoatBadge from "./BoatBadge";
-import SixBoatCourseTable from "./SixBoatCourseTable";
+import SixBoatCourseTable, { SixBoatCourseNotes } from "./SixBoatCourseTable";
+import { useMinWidth } from "../../hooks/useMinWidth";
 import RaceStConsiderationCard from "./RaceStConsiderationCard";
 import WakuRecentRunsSixBoats from "./WakuRecentRunsSixBoats";
 import { deriveCellView, periodAnchorOf } from "./RaceWakuInfoTabData";
@@ -96,6 +97,8 @@ export default function RaceWakuInfoTabBody({
   venueData,
 }) {
   const { techniqueStats, baseline, nigeRows } = venueData;
+  // PC（1200px 以上）は6艇表の注を貼り付く箱の外（2列の下）へ出す。RaceWakuInfoTabPc.css の切り替えと同じ幅
+  const isPc = useMinWidth(1200);
   const scopedBefore = recordsBeforeEachRace(scopedByRacer, raceId);
   const scopedRecords = selectedPlayer?.racerId
     ? scopedBefore[selectedPlayer.racerId]
@@ -127,6 +130,7 @@ export default function RaceWakuInfoTabBody({
           onPeriodChange={onSixBoatPeriodChange}
           focusedBoat={selectedBoat}
           onFocusBoat={onFocusBoat}
+          notesOutside={isPc}
         />
         <DetailCard
           t={t}
@@ -147,6 +151,11 @@ export default function RaceWakuInfoTabBody({
           />
         </DetailCard>
       </div>
+      {isPc && (
+        <div className="rwit-six-notes">
+          <SixBoatCourseNotes period={sixBoatPeriod} />
+        </div>
+      )}
 
       <MiddleCards
         players={sortedPlayers}
