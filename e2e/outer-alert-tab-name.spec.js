@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 /**
  * レース詳細の AI予想タブの名前と見出しの札（outer-boats-alert spec FR-4、モック版15、オーナー承認 2026-12-10）。
- *   - 機能フラグが無ければタブ名は「イン崩れ」のまま（2026-11-24 の決定）。?outer=1 で着順の見込みの節が出るときは「AI予想」
+ *   - 公開した（OUTER_ALERT_PUBLIC）ので、印が無くても着順の見込みの節が出るときは「AI予想」
  *   - 「着順の見込み」の見出しに「新しい」の札と「?」、「1着・2着の見込み」の見出しに「?」
  * 表はまだ空なので、DB に依存しないよう outer_alert_predictions と予想の API を差し替える（e2e/outer-alert-tab.spec.js と同じ形）。
  */
@@ -74,11 +74,11 @@ async function serve(page) {
 const tab = (page, name) => page.getByRole("tab", { name, exact: true });
 const open = (page, q) => page.goto(`/race/${RACE_ID}?tab=aiPrediction${q}`);
 
-test("機能フラグが無ければタブ名は「イン崩れ」のまま", async ({ page }) => {
+test("公開後は印が無くてもタブ名は「AI予想」", async ({ page }) => {
   await serve(page);
   await open(page, "");
-  await expect(tab(page, "イン崩れ")).toBeVisible({ timeout: 30000 });
-  await expect(tab(page, "AI予想")).toHaveCount(0);
+  await expect(tab(page, "AI予想")).toBeVisible({ timeout: 30000 });
+  await expect(tab(page, "イン崩れ")).toHaveCount(0);
 });
 
 test("?outer=1 でタブ名は「AI予想」、見出しに「新しい」と「?」", async ({ page }) => {

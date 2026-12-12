@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.js";
 /**
  * レース詳細の AI予想タブの「着順の見込み」「1着・2着の見込み（6×6）」「3連単の全120通り」（outer-boats-alert spec FR-4、モック版15、
  * オーナー承認 2026-12-10）。
- *   - 機能フラグが無ければ出さない。?outer=1 で出す
+ *   - 公開した（OUTER_ALERT_PUBLIC）ので、印が無くても出す
  *   - 着順の見込みは艇番の順の6行、右に1着%（一番高い艇は太字）、棒の下に2着以内・3着以内。新人の艇も C1 の値で、新人の印を添える
  *   - 6×6 は3着を足した値。押した組の3着の見込みが下に出る
  *   - 120通りは畳み。断りはタブの中で1回
@@ -85,11 +85,10 @@ async function serve(page, { row = ROW, fail = false } = {}) {
 
 const open = (page, q = "&outer=1") => page.goto(`/race/${RACE_ID}?tab=aiPrediction${q}`);
 
-test("機能フラグが無ければ出さない", async ({ page }) => {
+test("公開後は印が無くても着順の見込みを出す", async ({ page }) => {
   await serve(page);
   await open(page, "");
-  await expect(page.getByText("テスト選手1").first()).toBeVisible({ timeout: 30000 });
-  await expect(page.getByTestId("oapc-finish")).toHaveCount(0);
+  await expect(page.getByTestId("oapc-finish")).toBeVisible({ timeout: 30000 });
 });
 
 test("?outer=1 で着順の見込み・6×6・3着・120通り・断り1回", async ({ page }) => {
