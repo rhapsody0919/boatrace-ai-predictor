@@ -10,7 +10,7 @@ import { getTodayJST } from "../../utils/dateUtils";
  * 「級と、それを決めた成績」: 枠1は今の級とそれを決めた期の成績（勝率・2連対率・平均ST・F）、
  * 枠2は公式が発表済みの次の期の級と成績（行があるときだけ）。値は公式の期別成績（buildRacerSummary・nextPeriodSummary）から。
  * 出走表の勝率は大きく出さず、注の中で期間が違うことを断る（6か月の窓で、公式の期とは別物）。
- * summary が undefined の間は取得中（高さを確保し、届いた後に下の要素をずらさない）
+ * summary が undefined の間は取得中（読み終わりと同じ題・今の級の枠を置き、届いた後に下の要素をずらさない）
  */
 
 const dash = "—";
@@ -80,6 +80,33 @@ function CurrentBox({ summary, grade, periodName }) {
           {periodName?.rangeJa}（公式の呼び名「{periodName?.label}」）は出走なし
         </p>
       )}
+    </div>
+  );
+}
+
+function SummaryTitle({ name }) {
+  return (
+    <h2 className="racer-summary__title">
+      {name}の級と、それを決めた成績<span>公式</span>
+    </h2>
+  );
+}
+
+// 読み込み中の枠（今の級だけ。次の級の枠は次の期の行がある時期にしか出ないので、置かない＝届いて伸びる向きだけにする）。
+// ラベルは本物と同じで、値は薄い帯（届くまで「—」の値に見せない）
+const LOADING_LABELS = ["勝率", "2連対率", "平均ST", "F"];
+function LoadingBox({ grade }) {
+  return (
+    <div className="racer-summary__box racer-summary__box--current" aria-hidden="true">
+      <p className="racer-summary__box-head">
+        <b>今の級{grade && <> {grade}</>}</b>
+      </p>
+      <dl className="racer-summary__stats">
+        {LOADING_LABELS.map((l) => (
+          <Stat key={l} label={l} value={<span className="racer-summary__loading-bar" />} />
+        ))}
+      </dl>
+      <p className="racer-summary__basis">{"\u00a0"}</p>
     </div>
   );
 }
@@ -155,15 +182,21 @@ function ScopeNote({ line }) {
 export default function RacerSummaryBlock({ racerId, name, grade, summary, periodRows, front }) {
   const latest = useLatestEntry(racerId);
   if (summary === undefined) {
-    return <div className="racer-summary racer-summary--loading" aria-hidden="true" />;
+    // 読み込み中も、読み終わりと同じ題・同じ枠（今の級・級の決まり方・注）を値だけ空で置く。高さは中身で決まる
+    return (
+      <section className="racer-summary racer-summary--loading" aria-busy="true" aria-label="成績の要約">
+        <SummaryTitle name={name} />
+        <LoadingBox grade={grade} />
+        <HowGradeIsDecided />
+        <ScopeNote line={latest} />
+      </section>
+    );
   }
   const today = getTodayJST();
   const next = nextPeriodSummary(periodRows, today);
   return (
     <section className="racer-summary" data-testid="racer-summary" aria-label="成績の要約">
-      <h2 className="racer-summary__title">
-        {name}の級と、それを決めた成績<span>公式</span>
-      </h2>
+      <SummaryTitle name={name} />
       <CurrentBox summary={summary} grade={grade} periodName={periodNameOf(today)} />
       {next && <NextBox next={next} />}
       <HowGradeIsDecided />
