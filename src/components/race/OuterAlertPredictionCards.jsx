@@ -121,7 +121,17 @@ function FinishRows({ raceId, row, players }) {
               <small>%</small>
             </b>
             <small className="oapc-sub">{`2着以内 ${pct(t2)}%・3着以内 ${pct(t3)}%`}</small>
-            {facts.lines.has(b) && <small className="oapc-rk">{facts.lines.get(b)}</small>}
+            {facts.lines.has(b) && (
+              <small className="oapc-rk">
+                {/* 「・」の区切りの1組ずつは折り返さない（「31走中」と「17回」の間で切れない、ファン評価 12/12 の P3） */}
+                {facts.lines.get(b).split("・").map((part, i) => (
+                  <span key={part}>
+                    {i > 0 && "・"}
+                    <span className="oapc-nw">{part}</span>
+                  </span>
+                ))}
+              </small>
+            )}
           </div>
         );
       })}
@@ -130,7 +140,7 @@ function FinishRows({ raceId, row, players }) {
           rookie_daily がまだ無い（朝の生成の前）ときに、指す行の無い注を出さない（ファン評価 12/12 の P2） */}
       {facts.lines.size > 0 && (
         <p className="oapc-sum">
-          新人の行の走数と3着以内は、前日までの記録にある走だけで出しています。月ごとの走数には、失格・欠場の走も含みます。見込みには直近の走の結果も入っています。
+          新人の行の走数と3着以内は、前日までの記録にある走だけで出しています。走数には、失格・欠場の走も含みます。見込みには直近の走の結果も入っています。
         </p>
       )}
     </section>

@@ -19,6 +19,7 @@
 .oapc-win small { font-size: var(--font-size-xs); }
 .oapc-row.top .oapc-win { font-weight: 800; }
 .oapc-sub { grid-area: sub; }
+.oapc-nw { white-space: nowrap; }
 .oapc-rk { grid-column: 1 / -1; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .oapc-lead { margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
 .oapc-grid, .oapc-third { max-width: 420px; }
