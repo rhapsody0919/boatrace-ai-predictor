@@ -15,7 +15,13 @@ export default function MotorRecordStatCards({ cards }) {
       {cards.map((card) => (
         <div className="motor-record-stat-card" key={card.key}>
           <div className="motor-record-stat-value">{card.value}</div>
-          <div className="motor-record-stat-label">{card.label}</div>
+          {/* 母数（「215走中」）。率の値と別の字で、値の字は変えない（M2 2026-12-11） */}
+          {card.sub && <div className="motor-record-stat-sub">{card.sub}</div>}
+          {/* 「?」は名前の外（名前の字を変えない） */}
+          <div className="motor-record-stat-label">
+            {card.label}
+            {card.hint}
+          </div>
         </div>
       ))}
     </div>
