@@ -182,8 +182,10 @@ function HistoryRow({ r }) {
   );
 }
 
-// ST履歴を既定で開くので、表は新しい順の5行だけ出し、残りは押して出す（visual-designer 12/12。
-// 55走の表をそのまま開くと、下の札が 375 で 700px 以上押し下がる）
+// ST履歴を既定で開くので、表は新しい順の5行だけ出し、残りは押して出す（visual-designer 12/12）。
+// 当日の判断に使うのは直近の走で、55走の傾向は上の図が受け持つ。押した後は箱の高さの制限を外し、
+// ページのスクロールだけで読む（箱の中のスクロールとの取り合いを避ける。ファン評価 12/12）。
+// 艇を替えたら5行に戻す（6艇を同じ物差しで見比べる。呼ぶ側で艇ごとに key を替える）
 const HISTORY_ROWS_FIRST = 5;
 
 function HistoryView({ detail }) {
@@ -202,7 +204,7 @@ function HistoryView({ detail }) {
           n: history.length,
         })}
       </p>
-      <div className="rsc-history-wrapper">
+      <div className={`rsc-history-wrapper${showAll ? " is-all" : ""}`}>
         <table className="rsc-history">
           <thead>
             <tr>
@@ -226,7 +228,10 @@ function HistoryView({ detail }) {
           className="rsc-history-more"
           onClick={() => setShowAll(true)}
         >
-          {t("stConsideration.historyShowAll", { n: history.length })}
+          {t("stConsideration.historyShowAll", {
+            rest: history.length - rows.length,
+            n: history.length,
+          })}
         </button>
       )}
     </>
@@ -274,7 +279,10 @@ function RaceStConsiderationCardFolds({
                 scopedByRacer={scopedByRacer}
                 selected={detail.detailColumn.player.number}
               />
-              <HistoryView detail={detail} />
+              <HistoryView
+                key={detail.detailColumn.player.number}
+                detail={detail}
+              />
             </>
           )}
         </div>
