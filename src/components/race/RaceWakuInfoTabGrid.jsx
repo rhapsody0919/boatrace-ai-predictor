@@ -4,7 +4,7 @@ import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GRID_COURSES, compactCount } from "../../pure/courseGridStats.js";
-import { getCourseRateBaseline } from "../../services/venueQueries.js";
+import { getCourseRateBaseline } from "../../services/venueQueries4.js";
 import {
   ExpandedRuns,
   TodayEmptyMessage,
