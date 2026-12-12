@@ -5339,7 +5339,8 @@
         "placeholder": "Contents come in the next version"
       },
       "motor": {
-        "placeholder": "Contents come in the next version"
+        "noMotor": "Motor numbers are not available, so the motor trend cannot be shown",
+        "missing": "Boat(s) {{boats}} have no motor number and are not in the chart"
       }
     },
     "add": {

@@ -1,0 +1,44 @@
+/* /my レースボードのモーター2連率: 空の状態の「今の値へ」は、この板に今の値の一覧が無いので出さない */
+.my-race-motor-top2 .mtc-to-now {
+  display: none;
+}
+
+/* /my の板は幅が狭い（PC でも約580px）ので、1200px 以上でモーター情報タブが出す「右の列の6行の一覧」にせず、
+   スマホと同じ横並びの艇の札（艇番の下に号機）にする。値は図の右端の札にあるので一覧の値・見出しは出さない
+   （ファン評価 12/13: 1440px で部品が縦に長くなり、値が2か所に出る） */
+@media (min-width: 1200px) {
+  .my-race-motor-top2 .trc-split .trc-boats {
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    margin: var(--spacing-2) 0 0;
+  }
+
+  .my-race-motor-top2 .trc-split .mtc-boat {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 48px;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    text-align: center;
+  }
+
+  .my-race-motor-top2 .trc-split .mtc-boat[aria-pressed="true"] {
+    background: none;
+  }
+
+  .my-race-motor-top2 .trc-split .mtc-boat .trc-boat-name {
+    flex: none;
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  .my-race-motor-top2 .trc-split .trc-boat-value,
+  .my-race-motor-top2 .trc-split .trc-boats-head {
+    display: none;
+  }
+}
