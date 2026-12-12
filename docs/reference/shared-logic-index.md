@@ -85,6 +85,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/outcomePreview.js` | AI予想タブの出目分布の参考表（「{n}号艇が1着の場合の出現パターン」）の分母。 | boatWinsOf, patternRate |
 | `src/pure/outerAlert.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の画面の組み立て。spec FR-1、plan §5。 | listAlerts, splitByDeadline, judgeAlerts, resultsFromDaily, summarizeRecent |
 | `src/pure/outerAlertBands.js` | 5号艇・6号艇アラートの帯の実績（研究の確認の期 2024-01-01〜2025-12-02 に、その帯で実際に3着内に入った件数。新人の艇を除く）。 | OUTER_ALERT_MODEL_VERSION, OUTER_ALERT_BAND_PAST, OUTER_ALERT_PAST_PERIOD, OUTER_ALERT_WINDOW_DAYS |
+| `src/pure/outerAlertRookie.js` | AI予想タブの新人の行の下に出す事実の1行（spec FR-4、オーナー決定 2026-12-10「事実の1行＋注」、 | rookieFactLine |
 | `src/pure/outerAlertTrifecta.js` | AI予想タブの 3連単120通りの見込み（outer_alert_predictions.p_trifecta、C1 の v2）を画面の形にする純粋関数。 | trifectaIndex, firstSecondMatrix, thirdGiven, rankedTrifecta, TRIFECTA_ORDER |
 | `src/pure/pageHead.js` | 生の HTML の head（JS の前の HTML にページごとの title・description・canonical・JSON-LD を全ての UA に… | pageHeadRoute, pageHeadApiRoute, getPastVenuePageMeta, isFutureRaceDate, getFutureVenuePageMeta ほか9件 |
 | `src/pure/periodLinesLayout.js` | ミニ出走表の6艇の期ごとの線（V-29・V-34、オーナー 2026-12-01 案B）の並べ方と座標の計算。描くのは | periodLinesOf, periodLineScale, periodLineSegments, periodLineEnds, gradeChangedAt ほか2件 |
@@ -779,7 +780,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/predictionQueries2.js` | — | getPredictions |
 | `src/services/predictionQueries3.js` | — | getAccuracy, getUnifiedModelAccuracy |
 | `src/services/predictionQueries4.js` | — | getUnifiedVolatilityAccuracy, getInCautionAccuracy, getUnifiedTrifectaReference |
-| `src/services/predictionQueries5.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。 | getOuterAlertDay, getOuterAlertEntries, getOuterAlertRecentDaily, getOuterAlertRace |
+| `src/services/predictionQueries5.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の取得。docs/design/outer-boats-alert/plan.md §5。 | getOuterAlertDay, getOuterAlertEntries, getOuterAlertRecentDaily, getOuterAlertRace, getRookieDaily |
 | `src/services/raceQueries.js` | — | raceOddsCacheTtl, getRaceWinnerCourses, getRaceEntryOfficialRatesBreakdown, getRaceRacerFormBreakdown, getRaceStPredictabilityBreakdown ほか1件 |
 | `src/services/raceQueries2.js` | — | getRaceExhibitionTimeBreakdown, getRaceEntryWeights, getRaceExhibitionBasics, getRaceRacerStats, getRaceOfficialAvgSt ほか1件 |
 | `src/services/raceQueries3.js` | — | getRaceFinalOdds, getRaceEntriesDetail, getRaceResultSummary, getRaceRacerBoatReturnRate, getRaceTechniqueProfileBreakdown |
@@ -809,4 +810,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 767 ファイル / export 4112 件。
+対象 768 ファイル / export 4114 件。

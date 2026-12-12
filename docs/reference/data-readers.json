@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3554,
+    "sourceFiles": 3556,
     "filesWithAccess": 361,
-    "tableReaders": 1065,
+    "tableReaders": 1066,
     "tableWriters": 219,
     "rpcCallers": 67,
     "nameMentions": 337,
@@ -31586,7 +31586,8 @@
       "name": "rookie_daily",
       "refs": [
         "scripts/daily/generate-rookie-daily.js:165",
-        "scripts/daily/generate-rookie-daily.js:169"
+        "scripts/daily/generate-rookie-daily.js:169",
+        "src/services/predictionQueries5.js:145"
       ]
     },
     {

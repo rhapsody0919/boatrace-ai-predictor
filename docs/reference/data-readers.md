@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3554 |
+| 読んだファイル | 3556 |
 | 読み書きのあるファイル | 361 |
-| 表の読み手（箇所） | 1065 |
+| 表の読み手（箇所） | 1066 |
 | 表の書き手（箇所） | 219 |
 | RPC の呼び手（箇所） | 67 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 337 |
@@ -2433,7 +2433,7 @@
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_term_stats`: `src/services/racerQueries7.js:86`
-- table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:165`, `scripts/daily/generate-rookie-daily.js:169`
+- table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:165`, `scripts/daily/generate-rookie-daily.js:169`, `src/services/predictionQueries5.js:145`
 - table `rookie_milestones`: `scripts/daily/generate-rookie-daily.js:149`, `scripts/daily/generate-rookie-daily.js:153`, `scripts/maintenance/backfill-rookie-milestones.js:31`
 - table `run_facts`: `scripts/lib/raceFactsWrite.js:29`, `scripts/lib/racerStRankingJob.js:76`
 - table `site_feedback`: `src/services/analogyFeedback.js:35`
