@@ -13,6 +13,8 @@ import RacerMotorBand from "./RacerMotorBand";
 import { ownMetricLabel } from "./format";
 import { filterRecords, getRecentRaces } from "../../../pure/basicInfoStats.js";
 import { TREND_METRICS, trendSeries } from "../../../pure/racerTrendSeries.js";
+import { trendScaleOf } from "../../../pure/trendMetricScale.js";
+import { useMinWidth } from "../../../hooks/useMinWidth";
 import "./TrendChart.css";
 
 // 今の値の題の指標名（定義の統一 §4.3 の1、E-5・E-5b）。期が公式以外（当サイトの集計）なら、4つの指標とも名前に期を出し、
@@ -21,17 +23,26 @@ import "./TrendChart.css";
 function nowMetricName(t, view, metric, period) {
   if (view !== "now" || !period) return t(`basicInfo.metrics.${metric}`);
   const periodName = t(`basicInfo.periods.${period}`);
-  if (metric === "avgSt") return t("basicInfo.trend.avgStNamed", { period: periodName });
+  if (metric === "avgSt")
+    return t("basicInfo.trend.avgStNamed", { period: periodName });
   if (period === "official") return t(`basicInfo.metrics.${metric}`);
-  return t("basicInfo.trend.metricNamed", { metric: ownMetricLabel(t, metric), period: periodName });
+  return t("basicInfo.trend.metricNamed", {
+    metric: ownMetricLabel(t, metric),
+    period: periodName,
+  });
 }
 
-/** 題（今の値／推移）と「今の値｜推移」の切り替えの行。指標の札のすぐ下に置く */
-export function ViewHead({ view, setView, metric, period = null }) {
+/**
+ * 題の行（今の値／推移）。今の値と推移は縦に両方出す（オーナー 2026-12-12「時系列のグラフはデフォルトで表示」、
+ * 2択の札はやめた）。今の値の題は .trc-head のまま（試験と見た目を保つ）、推移の題は同じ見た目の rbit-trend-head
+ */
+export function ViewHead({ view, metric, period = null }) {
   const { t } = useTranslation();
   const metricName = nowMetricName(t, view, metric, period);
   return (
-    <div className="trc-head">
+    <div
+      className={view === "now" ? "trc-head" : "rbit-trend-head"}
+    >
       <p className="trc-title">
         {t(
           view === "now"
@@ -44,23 +55,6 @@ export function ViewHead({ view, setView, metric, period = null }) {
           },
         )}
       </p>
-      <span
-        className="trc-tabs"
-        role="group"
-        aria-label={t("basicInfo.trend.viewLabel")}
-      >
-        {["now", "trend"].map((v) => (
-          <button
-            key={v}
-            type="button"
-            className="trc-tab"
-            aria-pressed={view === v}
-            onClick={() => setView(v)}
-          >
-            {t(`basicInfo.trend.view.${v}`)}
-          </button>
-        ))}
-      </span>
     </div>
   );
 }
@@ -229,10 +223,14 @@ export default function BasicInfoTrend({
   officialAvgSt,
 }) {
   const { t } = useTranslation();
+  // 今の値の下に並べるので、図は低くする（visual-designer 12/12: 線 375 で 180・1440 で 200、勝率の段は下の2行の分を足す）
+  const pc = useMinWidth(1200);
+  const lineHeight = pc ? 200 : 180;
   if (metric === "winRate")
     return (
       <WinRateTrend
         {...winRate}
+        chartHeight={pc ? 212 : 192}
         sortedPlayers={sortedPlayers}
         selectedBoat={selectedBoat}
         renderPicker={(has, selected, valueOf) => (
@@ -280,6 +278,7 @@ export default function BasicInfoTrend({
             <TrendChart
               seriesByBoat={series}
               metric={metric}
+              scale={{ ...trendScaleOf(metric), height: lineHeight }}
               selected={selected}
               renderBelow={bandBelow(motorBand, series.get(selected))}
               {...officialChartProps(official)}

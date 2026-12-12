@@ -703,3 +703,14 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+
+/* 推移の題（今の値と縦に両方出すので2択の札は無い。見た目は今の値の題 .trc-head と同じ） */
+.rbit-trend-head {
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: var(--spacing-1);
+}
+
+/* 今の値の下の推移 */
+.rbit-trend {
+  margin-top: var(--spacing-6);
+}
