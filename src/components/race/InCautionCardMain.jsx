@@ -68,7 +68,7 @@ export default function InCautionCardMain({
       <InCautionBar ic={ic} />
 
       <p className="in-caution-card-range">
-        {t("inCaution.range", {
+        {t("inCaution.rangeCard", {
           band: bandText,
           n: ic.n.toLocaleString("ja-JP"),
         })}
