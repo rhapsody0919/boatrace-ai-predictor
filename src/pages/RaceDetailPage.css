@@ -558,16 +558,11 @@
     font-size: 11px;
   }
 
-  /* 出走表の見出しの列は狭いので丸は 18px に留め、字はほかの「?」（PC は 13px）と揃える。
-     押せる範囲は 24px（内側 16px＋4px×2） */
+  /* 「?」の字はほかの「?」（部品の既定 0.65rem＝10.4px）と揃える。丸は 14px のまま（実測 2026-12-08） */
   .race-detail-page-v2 .drt-label-cell .term-hint__button {
-    width: 18px;
-    height: 18px;
-    font-size: 13px;
-  }
-
-  .race-detail-page-v2 .drt-label-cell .term-hint__button::before {
-    inset: -4px;
+    width: 14px;
+    height: 14px;
+    font-size: 0.65rem;
   }
 }
 

@@ -38,4 +38,16 @@ test.describe("レイアウト: PC のレース詳細の小さい字", () => {
     expect(sparks.length, "小さい図の字がある").toBeGreaterThan(0);
     expect(Math.min(...sparks), "小さい図の字").toBeGreaterThanOrEqual(13);
   });
+
+  test("1199px 以下の「?」は今までの大きさのまま（出走表の見出しの列は 14px）", async ({ page }) => {
+    test.skip(
+      page.viewportSize().width > 480,
+      viewportSkipReason("480px 以下だけの出走表の見出しの列の値"),
+    );
+    await page.goto("/race/2026-10-09-20-09?tab=basic", { waitUntil: "domcontentloaded" });
+    const hint = page.locator(".drt-label-cell .term-hint__button").first();
+    await expect(hint).toBeVisible({ timeout: 30000 });
+    const box = await hint.boundingBox();
+    expect(Math.round(box.width), "出走表の見出しの列の「?」の丸").toBe(14);
+  });
 });
