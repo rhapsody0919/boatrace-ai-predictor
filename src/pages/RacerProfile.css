@@ -31,6 +31,14 @@
   text-align: center;
 }
 
+/* PC（1200px 以上）は読み込み中も画面の高さまで場所を取る。読み終わりの本体は画面より長く、1行だけだと
+   ページ全体が約670px 伸びて CLS 0.08〜0.12 になった（RacerProfileLoading.jsx） */
+@media (min-width: 1200px) {
+  .racer-profile-loading-box {
+    min-height: 100vh;
+  }
+}
+
 @media (max-width: 480px) {
   .racer-profile-page {
     padding: var(--spacing-3);
