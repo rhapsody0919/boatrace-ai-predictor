@@ -99,10 +99,12 @@ function GuideLinks({ deepLink }) {
 // 回収率は過去180日（docs/db-migration/029_race_analysis_rpc.sql）。既に札（row.note）を持つ行は替えない。
 // モーターは広い画面の名に「（過去90日）」があるので、短い名に切り替わる幅だけ出す
 const PERIOD_NOTES = {
-  winRate: { key: "dataTable.periodOfficial" },
+  // 公式の3行の窓（全国は直近6か月、当地は前々年の1月から）と「走数は載らない」は札でなく「?」へ（plan.md §14、
+  // 出典 docs/knowledge/data-definitions.md の official-data-spec 12/12。M2 タブの外）
+  winRate: { key: "dataTable.periodOfficial", hintKey: "winRateOfficial" },
   // 当地の下の差の読み方は、この表だけの当地の「?」へ（一覧カードの出走表は差を出さない）
-  localWinRate: { key: "dataTable.periodOfficial", hintKey: "localWinRateDiff" },
-  twoRate: { key: "dataTable.periodOfficial" },
+  localWinRate: { key: "dataTable.periodOfficial", hintKey: "localWinRateOfficial" },
+  twoRate: { key: "dataTable.periodOfficial", hintKey: "twoRateOfficial" },
   motor: { key: "dataTable.periodPast90", narrowOnly: true },
   form: { key: "dataTable.periodWinRateDiff" },
   st: { key: "dataTable.periodPast90" },

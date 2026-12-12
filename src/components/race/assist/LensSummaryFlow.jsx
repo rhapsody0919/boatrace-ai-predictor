@@ -9,7 +9,7 @@ import {
 } from "../../../utils/assistSummary";
 import { entryType } from "../../../utils/analogyScenario";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
-import { TheoryButton } from "./SheetButtons";
+import { TermButton, TheoryButton } from "./SheetButtons";
 import { p0, comma } from "./lensSummaryFormat";
 import {
   FlowIfBox,
@@ -49,6 +49,8 @@ export function FlowConclusion({ m }) {
     <section className="ta-box ta-flow-concl">
       <h3 className="ta-h3-row">
         {C.flowShapeHeading}
+        {/* 意味・期間・読み方は「?」のシートへ（M2、plan.md §14） */}
+        <TermButton term="スタートの形" />
         {top && (
           <TheoryButton
             id={`TC-H:${top.id}`}

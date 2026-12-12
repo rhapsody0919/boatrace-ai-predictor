@@ -14,7 +14,6 @@ async function openTrend(page) {
   const head = page.locator(".race-basic-info-tab .trc-head");
   await expect(head.locator(".trc-title")).toHaveText("勝率の今の値", { timeout: 30000 });
   await page.locator(".rbit-chip", { hasText: "3連対率" }).first().click();
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
   return page.locator(".race-basic-info-tab .trc-wrap");
 }
 

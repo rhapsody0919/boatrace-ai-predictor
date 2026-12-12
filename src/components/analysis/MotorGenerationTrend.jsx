@@ -42,10 +42,12 @@ function nowHintValues(t, nowHint) {
   return keys.length ? Object.fromEntries(["clipped", "rowClick", "best"].map((k) => [k, nowHint?.[k] ? t(`analysis.motor.genTrend.nowHint.${k}`) : ""])) : null;
 }
 
-export function MotorViewHead({ view, setView, metric, nowHint = null }) {
+// 題の行。今の値（一覧）と推移は縦に両方出すので、2択の札は無い（オーナー 2026-12-12）。推移の題は .trc-head（推移の図の共通の見出し）、
+// 今の値の題は同じ見た目の mtc-now-head
+export function MotorViewHead({ view, metric, nowHint = null }) {
   const { t } = useTranslation();
   return (
-    <div className="trc-head mtc-head">
+    <div className={`${view === "now" ? "mtc-now-head" : "trc-head"} mtc-head`}>
       {/* 見出しは短くし、出どころ・数え方は横の札（6字以内）。375px で2行に折れない（取りまとめ 12/01、オーナー「この形で入れる」）。
           長い名（genTrend.title）は図の読み上げの名に残す */}
       <p className="trc-title">{t(view === "now" ? "analysis.motor.genTrend.nowTitle" : `analysis.motor.genTrend.titleShort.${metric}`)}</p>
@@ -63,13 +65,6 @@ export function MotorViewHead({ view, setView, metric, nowHint = null }) {
           })}
         />
       )}
-      <span className="trc-tabs" role="group" aria-label={t("analysis.motor.genTrend.viewLabel")}>
-        {["now", "trend"].map((v) => (
-          <button key={v} type="button" className="trc-tab mtc-tab" aria-pressed={view === v} onClick={() => setView(v)}>
-            {t(`analysis.motor.genTrend.view.${v}`)}
-          </button>
-        ))}
-      </span>
     </div>
   );
 }

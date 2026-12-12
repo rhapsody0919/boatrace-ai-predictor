@@ -5,19 +5,19 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3539,
-    "filesWithAccess": 360,
+    "sourceFiles": 3554,
+    "filesWithAccess": 361,
     "tableReaders": 1065,
     "tableWriters": 219,
-    "rpcCallers": 66,
-    "nameMentions": 336,
+    "rpcCallers": 67,
+    "nameMentions": 337,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 33,
+    "notInSnapshot": 34,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 79
+    "uncoveredFiles": 80
   },
   "tables": {
     "accuracy_cache": {
@@ -3905,10 +3905,11 @@
         "scripts/ml/analogy/tests/test_perrace.py:76",
         "scripts/ml/analogy/tests/test_perrace.py:77",
         "scripts/ml/analogy/tests/test_perrace.py:85",
-        "scripts/ml/outer_alert/predict.py:205",
-        "scripts/ml/outer_alert/predict.py:210",
+        "scripts/ml/outer_alert/dump_live_models.py:50",
         "scripts/ml/outer_alert/predict.py:211",
-        "scripts/ml/outer_alert/predict.py:212",
+        "scripts/ml/outer_alert/predict.py:216",
+        "scripts/ml/outer_alert/predict.py:217",
+        "scripts/ml/outer_alert/predict.py:218",
         "scripts/ml/outer_alert/tests/test_predict.py:90",
         "scripts/ml/outer_alert/tests/test_predict.py:108",
         "scripts/ml/predict.py:26",
@@ -8316,7 +8317,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries2.js:269",
+          "ref": "src/services/raceQueries2.js:271",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8844,7 +8845,7 @@
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:163",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -8959,7 +8960,7 @@
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:163",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -9354,7 +9355,7 @@
             "src/services/raceQueries.js:276",
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -9804,7 +9805,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:325",
+          "ref": "src/services/raceQueries2.js:328",
           "op": "select",
           "via": "client",
           "columns": [
@@ -9872,7 +9873,7 @@
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
             "scripts/maintenance/check-odds-shadow.js:201",
-            "src/services/raceQueries2.js:325",
+            "src/services/raceQueries2.js:328",
             "src/services/sherlockService.js:80"
           ],
           "writers": [],
@@ -9888,7 +9889,7 @@
             "scripts/daily/scrape-odds.js:294",
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
-            "src/services/raceQueries2.js:325",
+            "src/services/raceQueries2.js:328",
             "src/services/sherlockService.js:80"
           ],
           "writers": [],
@@ -14991,7 +14992,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:275",
+          "ref": "src/services/raceQueries2.js:277",
           "op": "select",
           "via": "client",
           "columns": [
@@ -15056,7 +15057,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:72",
@@ -15071,7 +15072,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:72",
@@ -15084,7 +15085,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:79"
@@ -15186,7 +15187,7 @@
         },
         "avg_st": {
           "readers": [
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227"
           ],
           "writers": [],
@@ -16694,7 +16695,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/generate-outer-alert.js:111",
+          "ref": "scripts/daily/generate-outer-alert.js:156",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -18782,10 +18783,10 @@
         "scripts/ml/outer_alert/predict.py:43",
         "scripts/ml/outer_alert/predict.py:58",
         "scripts/ml/outer_alert/predict.py:58",
-        "scripts/ml/outer_alert/predict.py:165",
-        "scripts/ml/outer_alert/predict.py:166",
-        "scripts/ml/outer_alert/predict.py:169",
-        "scripts/ml/outer_alert/predict.py:207",
+        "scripts/ml/outer_alert/predict.py:170",
+        "scripts/ml/outer_alert/predict.py:171",
+        "scripts/ml/outer_alert/predict.py:174",
+        "scripts/ml/outer_alert/predict.py:213",
         "scripts/ml/outer_alert/tests/test_predict.py:124",
         "scripts/ml/outer_alert/tests/test_predict.py:128"
       ],
@@ -28693,7 +28694,7 @@
       ],
       "mentions": [
         "api/predictions/[date].js:57",
-        "scripts/maintenance/check-anon-access.js:103"
+        "scripts/maintenance/check-anon-access.js:105"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28735,8 +28736,8 @@
       ],
       "mentions": [
         "api/predictions/[date].js:57",
-        "scripts/maintenance/check-anon-access.js:104",
-        "scripts/maintenance/check-anon-access.js:182"
+        "scripts/maintenance/check-anon-access.js:106",
+        "scripts/maintenance/check-anon-access.js:187"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28774,7 +28775,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:333",
-        "scripts/maintenance/check-anon-access.js:105"
+        "scripts/maintenance/check-anon-access.js:107"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28826,7 +28827,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:358",
-        "scripts/maintenance/check-anon-access.js:106"
+        "scripts/maintenance/check-anon-access.js:108"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28858,7 +28859,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:324",
-        "scripts/maintenance/check-anon-access.js:107"
+        "scripts/maintenance/check-anon-access.js:109"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28891,7 +28892,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:342",
-        "scripts/maintenance/check-anon-access.js:108"
+        "scripts/maintenance/check-anon-access.js:110"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28918,7 +28919,7 @@
         }
       ],
       "mentions": [
-        "scripts/maintenance/check-anon-access.js:112",
+        "scripts/maintenance/check-anon-access.js:114",
         "scripts/maintenance/verifyData/full-picture-scene2-b-3.js:129",
         "sns-video-studio/remotion/scripts/full-picture/fetch-materials.mjs:683"
       ],
@@ -28976,8 +28977,8 @@
         }
       ],
       "mentions": [
-        "scripts/maintenance/check-anon-access.js:116",
-        "scripts/maintenance/check-anon-access.js:181"
+        "scripts/maintenance/check-anon-access.js:118",
+        "scripts/maintenance/check-anon-access.js:186"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -31390,6 +31391,13 @@
     },
     {
       "kind": "rpc",
+      "name": "get_course_rate_baseline",
+      "refs": [
+        "src/services/venueQueries4.js:25"
+      ]
+    },
+    {
+      "kind": "rpc",
       "name": "get_course_win_rate_baseline",
       "refs": [
         "src/services/venueQueries.js:355"
@@ -31525,7 +31533,7 @@
       "kind": "table",
       "name": "outer_alert_predictions",
       "refs": [
-        "scripts/daily/generate-outer-alert.js:117",
+        "scripts/daily/generate-outer-alert.js:137",
         "src/services/predictionQueries5.js:24",
         "src/services/predictionQueries5.js:123"
       ]
@@ -31901,6 +31909,7 @@
     "scripts/ml/backfill.py",
     "scripts/ml/features.py",
     "scripts/ml/mycroft_sequences.py",
+    "scripts/ml/outer_alert/dump_live_models.py",
     "scripts/ml/outer_alert/features.py",
     "scripts/ml/outer_alert/predict.py",
     "scripts/ml/outer_alert/tests/test_predict.py",

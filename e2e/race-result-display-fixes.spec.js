@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.js";
 /**
  * 結果タブ・一覧カードの既存の表示崩れ（BOA-559）。
  * 1. フライング艇のスタート矢印が、ラインの手前（遅いスタート）に描かれていた
- * 2. 375px で、全角スペースで詰めた選手名（「丹下　　　将」）が姓だけに切れ、級別も見えない
+ * 2. 375px で、全角スペースで詰めた選手名（「丹下＋全角スペース3つ＋将」）が姓だけに切れ、級別も見えない
  * 3. 一覧カードの出走表で、768px 以上だと6号艇の列が切れる（表の最小幅がカードより広い）
  */
 
@@ -261,8 +261,8 @@ test("正常なST0.01の艇の舳先はスリット線を越えず、フライ�
     if (f[b].text.startsWith("F")) expect(f[b].tip, b).toBeGreaterThan(f.slit);
     else expect(f[b].tip, b).toBeLessThanOrEqual(f.slit);
   }
-  // 表の下の読み方（矢印は外し、並びは上の絵で見る）
-  await expect(page.locator(".rr-st-legend")).toContainText("上の絵");
+  // 表の下の読み方（矢印は外し、並びは「スタート隊形」の絵で見る。PC では絵が表の下なので上下で言わない）
+  await expect(page.locator(".rr-st-legend")).toContainText("「スタート隊形」の絵");
 });
 
 // 姓と名は常に別の行にする。inline-block だと、日本語は1文字ごとに折り返せるため名の塊が前の行の余りに

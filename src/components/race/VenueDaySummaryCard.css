@@ -65,7 +65,9 @@
   color: var(--text-primary);
 }
 
-.vds-stat-label {
+.vds-stat-label,
+/* この会場のふだんの値の1行（M2 結果の比べる相手）。見出しと同じ小さい字 */
+.vds-stat-usual {
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
@@ -128,4 +130,40 @@
   .vds-stat-grid {
     grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   }
+}
+
+/* ふだんの値と母数は、それぞれ語の途中で折り返さない（375px で「990レー／ス」に割れた） */
+.vds-stat-usual-part {
+  white-space: nowrap;
+}
+
+/* 見出しとふだんの行の間を空け、母数は1段下げる（値＞比べる相手＞母数、visual-designer P2） */
+.vds-stat-usual {
+  margin-top: var(--spacing-1);
+}
+
+.vds-stat-usual-n {
+  color: var(--text-muted);
+}
+
+.vds-usual-legend {
+  margin: var(--spacing-1) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+/* この日の値の母数（値の下）。30レース未満の値は灰にする（number-wording.md 8行目） */
+.vds-stat-day-n {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.vds-stat-value--small-n {
+  color: var(--text-muted);
+}
+
+/* 2つ目の説明の行（灰の字の意味）は上の行に詰める */
+.vds-usual-legend + .vds-usual-legend {
+  margin-top: 0;
 }

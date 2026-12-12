@@ -8,7 +8,7 @@ import {
   postPrelimFlyingRacerIds,
   runFinishLabel,
 } from "../pure/seriesPoints.js";
-import { pickMeetPretestByRacer } from "../utils/pretestRows";
+import { pickMeetPretestByRacer } from "../utils/pretestRows.js";
 import { rankedCountByDate } from "../pure/pretestRankOf.js";
 import { JOINT_FINAL_SLOTS } from "../pure/jointMeetSeries.js";
 
@@ -30,7 +30,14 @@ import { JOINT_FINAL_SLOTS } from "../pure/jointMeetSeries.js";
 // 残っている選手を「届かず」と誤って出す（BOA-457）
 // 併催では予選の終わりが開催ごとに違うので、選手の組の予選の終わりで数える（G3 の点検 V-61。
 // 節全体の終わりだと、G2 の予選が続く5日目の SG の一般戦を予選に数えた）
-function remainingByRacer({ meetRows, raceId, stageById, prelimEnd, jointSeries, add }) {
+function remainingByRacer({
+  meetRows,
+  raceId,
+  stageById,
+  prelimEnd,
+  jointSeries,
+  add,
+}) {
   const byRacer = {};
   for (const e of meetRows) {
     if (e.race_id < raceId) continue;
@@ -91,9 +98,16 @@ function indexByRaceBoat(rows, valueOf) {
   return byRace;
 }
 
-// 本番STの数値。Fの艇・未取得は null
+// 本番STの数値。F・出遅れ（L）の艇・未取得は null。L は 1.99 等の値を持つが、値として描くと
+// 図の縦軸が 0〜約2.0 に伸びて他の点が潰れる。null にすると点の代わりに上の帯へ「L」が出る
+// （meetTrendPoints の pointOf。着の札は runFinishLabel が着欄の L から作る）。
+// L は着欄で見る。取得の列（meetQueries2 の今節の本番ST）は既存の verify が固定しており、is_late_start を持たない
+const isLateRow = (stRow) => stRow?.finish_mark === "L";
 function stOf(stRow) {
-  return stRow && !stRow.is_flying && stRow.start_timing != null
+  return stRow &&
+    !stRow.is_flying &&
+    !isLateRow(stRow) &&
+    stRow.start_timing != null
     ? Number(stRow.start_timing)
     : null;
 }
@@ -107,10 +121,10 @@ function runPointOf(e, { exByRace, stByRace, resultById }) {
   // 「毎回ちゃんと届いているか」は平均STより順位の方が直接的で、
   // 日和の「安定率」（当社定義は最速STとの差0.05以内の割合）が
   // 答えようとしている問いに、%より読みやすい形で答えられる。
-  // Fの艇は順位から外す（異常値のため）
+  // F・L の艇は順位から外す（異常値のため。stOf と同じ判定）
   const sameRace = [...(stByRace.get(e.race_id)?.values() ?? [])]
-    .filter((r) => !r.is_flying && r.start_timing != null)
-    .map((r) => Number(r.start_timing));
+    .map(stOf)
+    .filter((v) => v !== null);
   return {
     raceId: e.race_id,
     date: e.race_id.slice(0, 10),

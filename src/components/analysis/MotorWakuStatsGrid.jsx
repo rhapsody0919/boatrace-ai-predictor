@@ -57,6 +57,17 @@ function ExhibitionSparkline({ trend }) {
   );
 }
 
+// 展示平均の母数（展示のあった走だけ）。1着率の走数と違うときだけ出す（M2、同じなら繰り返さない）。「N走中」（オーナー承認 2026-12-11）
+function ExhibitionRunsN({ n, raceCount }) {
+  const { t } = useTranslation();
+  if (n === raceCount) return null;
+  return (
+    <span className={`motor-waku-n motor-waku-exhibition-n${n < SMALL_SAMPLE_THRESHOLD ? " is-small-sample" : ""}`}>
+      {t("analysis.motor.firstPlaceRunsOf", { n })}
+    </span>
+  );
+}
+
 function MotorWakuRow({ row, onSelectCourse, isHighlighted }) {
   const { t } = useTranslation();
   const isSmallSample =
@@ -100,6 +111,7 @@ function MotorWakuRow({ row, onSelectCourse, isHighlighted }) {
         {row.avgExhibitionTime !== null ? (
           <>
             <span>{row.avgExhibitionTime.toFixed(2)}</span>
+            <ExhibitionRunsN n={row.exhibitionTrend?.length ?? 0} raceCount={row.raceCount} />
             <ExhibitionSparkline trend={row.exhibitionTrend} />
           </>
         ) : (

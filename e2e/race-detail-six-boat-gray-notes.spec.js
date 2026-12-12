@@ -39,7 +39,9 @@ test("灰色の棒・点線の枠・灰色の行の数字を、注記が実際�
 
   // 注記: 3つの見た目の意味を、取り違えない言い方で書く
   // 棒の2つの見た目（灰色・点線）の読み方は見出しの「?」の中（2026-11-30 に注記から移した）。行の数字の灰色は注記に残る
-  const notes = table.locator(".six-boat-course-notes");
+  // 注は PC（1200px 以上）では2列の下の箱、1199px 以下では表の中（オーナー承認 2026-12-12、#4760）
+  const notesBox = page.viewportSize().width >= 1200 ? page.locator(".rwit-six-notes") : table;
+  const notes = notesBox.locator(".six-boat-course-notes");
   await table.locator(".six-boat-course-diff-head .term-hint__button").click();
   const hint = page.locator(".term-hint__popover");
   await expect(hint).toContainText("灰色の棒は、偶然のぶれと区別できない差");

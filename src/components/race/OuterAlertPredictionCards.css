@@ -2,6 +2,8 @@
 .oapc { display: grid; gap: 1rem; margin-bottom: 1rem; --oapc-w: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary)); --oapc-t2: color-mix(in srgb, var(--ryujin-gold-500) 45%, var(--surface-card)); --oapc-t3: color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); }
 .oapc-card { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 1rem; color: var(--text-primary); min-width: 0; }
 .oapc-card h3 { margin: 0 0 0.35rem; font-size: var(--font-size-lg); }
+.oapc-card h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+.oapc-new { font-size: var(--font-size-xs); font-weight: 600; line-height: 1.4; padding: 0 0.5em; border: 1px dashed var(--text-secondary); border-radius: 999px; color: var(--text-secondary); }
 .oapc-lg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
 .oapc-lg i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; }
 .oapc-lg i.w, .oapc-bar i.w { background: var(--oapc-w); }

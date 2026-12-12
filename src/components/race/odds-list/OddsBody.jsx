@@ -18,6 +18,8 @@ function OddsNotices({ useFinal, betType, refreshing, finalOdds, allNoVotes }) {
         )}
         {/* 拡連複だけ、券種の意味の「?」を案内の末尾に（「?」の無かった7語、オーナー 2026-12-03） */}
         {betType.id === "wide" && <TermHintButton termKey="oddsWide" />}
+        {/* 3連単は列の下の「合成」の「?」を案内の末に（M2 オッズ: 比べる相手・求め方、オーナー 2026-12-12） */}
+        {betType.id === "trifecta" && <TermHintButton termKey="oddsComposite" />}
       </p>
       {/* 取得中の薄い表示の意味は、表の上（状態の1行の近く）で示す（ファン評価1周目） */}
       {refreshing && (

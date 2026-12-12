@@ -27,6 +27,11 @@ export const TERM_MEANING_OF = Object.freeze({
   // 選手ページ（期別成績・機力指数・この選手がこのモーターで出走してからの展示タイム。期は boatrace.jp 用語辞典 07/y_048、機力は辞典に無く「足」01/y_003 に寄せた）
   racerPeriodSection: "periodRecord",
   motorPowerIndex: "kiryoku",
+  // モーターのドリルダウンの鮮度と会場内順位（会場公式サイトの値。期間は「?」の頭、M2 2026-12-11）。順位の「?」は意味と期間だけ
+  motorFreshness: "motorFreshness",
+  motorDrillVenueRank: "motorVenueRank",
+  motorDrillFirstPlaceRate: "motorVenueFirstPlaceRate",
+  motorDrillFirstPlaceRateNoTrend: "motorVenueFirstPlaceRate",
   racerMotorMeetChart: "exhibition",
   avgSt: "avgSt",
   avgStOfficialPeriod: "avgSt",
@@ -41,6 +46,10 @@ export const TERM_MEANING_OF = Object.freeze({
   localWinRate: "localWinRate",
   localWinRateDiff: "localWinRate",
   twoRate: "twoRate",
+  // データ出走表の公式の3行（窓と「走数は載らない」を読み方に足した版。M2 タブの外、取りまとめ 12/12）
+  winRateOfficial: "winRate",
+  twoRateOfficial: "twoRate",
+  localWinRateOfficial: "localWinRate",
   form: "form",
   st: "st",
   exhibition: "exhibition",
@@ -68,6 +77,8 @@ export const TERM_MEANING_OF = Object.freeze({
   // オッズ一覧タブの凡例と拡連複の案内（意味の段だけの「?」。拡連複は boatrace.jp の舟券の種類の説明どおり）
   oddsPopularity: "oddsPopularity",
   oddsWide: "wide",
+  // 3連単の列の下の「合成」（列の3着の組を全部買ったときのオッズ。比べる相手は同じ列の2単、M2 オッズ 12/12）
+  oddsComposite: "compositeOdds",
   // ST タブ（ST考察の見出し・級別の行・安定率・抜出・出遅率。F・L は boatrace.jp 用語辞典 28/y_238・19/y_175）
   stConsideration: "stTiming",
   flyingCount: "gradeFl",

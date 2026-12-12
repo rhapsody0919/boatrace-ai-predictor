@@ -6,6 +6,7 @@
  * - 締切の後は書き換えない: 先に読んで有無を確かめず（1000行で切れて上書きしうる）、ignoreDuplicates で既にある行を残す。07:40 と 08:10 の
  *   2回とも起動し、2回目は1回目に無かったレースだけが入る
  * - 締切は書く直前に races.start_time を読み直す（朝の export の後に時刻が変わりうる）。時刻の無いレースは書かない
+ * - 朝の特徴量 x_morning（締切前の出し直しが木を評価する入力。6艇×M2_COLS）は、列がある DB にだけ書く。列が無い（PGRST204・42703）なら、その列だけ除いて書き直す（マイグレーション前の本番でも落ちない）
  * - 行の形（6艇の配列・帯・新人の艇に帯を出さない・3連単120組の和が1）は DB の CHECK と同じ条件をここでも確かめ、合わなければ throw（1行でも混ぜない）
  *   node scripts/daily/generate-outer-alert.js [--date=YYYY-MM-DD] [--dir=<predictions.json の置き場>]
  */
@@ -13,6 +14,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { supabase, fetchAll } from "../lib/supabaseClient.js";
+import { isColumnMissingError, stripColumns } from "../lib/optionalColumns.js";
 import { getTodayDateJST, parseDateArg, addDaysToDateString } from "../lib/dateUtils.js";
 
 export const LEAD_MINUTES = 10;
@@ -70,8 +72,28 @@ function shapeError(r, raceDate) {
   return trifectaError(r) ?? trifectaAllError(r.p_trifecta) ?? (typeof r.is_female_race === "boolean" ? null : "is_female_race が真偽でない");
 }
 
+export const X_COLUMN = "x_morning";
+
+/** 朝の特徴量 {cols, rows} の誤り（理由の文字）。6行×cols の幅で、要素は有限の数か null（NaN は JSON も jsonb も通らない） */
+export function xError(x, cols) {
+  if (!Array.isArray(cols) || cols.length === 0) return "m2_cols が無い";
+  if (!Array.isArray(x) || x.length !== 6) return "x が6行でない";
+  if (!x.every((row) => Array.isArray(row) && row.length === cols.length)) return "x の幅が m2_cols と違う";
+  return x.every((row) => row.every((v) => v === null || Number.isFinite(v))) ? null : "x に有限の数でも null でもない要素（NaN・文字等）がある";
+}
+
+/**
+ * 行に付ける x_morning と、使えなかった理由。x だけが不正でも朝の行（アラート本体）は書く: x_morning は null にして理由を返す。
+ * ここだけは「形の違いは throw」の例外（エラーの種類で分ける）。x は締切前の出し直しの補助の入力で、不正でも朝の値は正しく、
+ * 1行の x のために朝の全行を落とすと、出し直しより大きな失敗になる。出し直し側は x_morning が null のレースを計算しない
+ */
+export function xMorningOf(x, cols) {
+  const reason = xError(x, cols);
+  return reason ? { value: null, reason } : { value: { cols, rows: x }, reason: null };
+}
+
 /** predict.py の1レースを表の行にする。形が違えば throw（純関数） */
-export function toRow(r, { raceDate, modelVersion, inputs }) {
+export function toRow(r, { raceDate, modelVersion, inputs, cols }) {
   const error = shapeError(r, raceDate);
   if (error) throw new Error(`${r.race_id}: ${error}`);
   return {
@@ -79,6 +101,8 @@ export function toRow(r, { raceDate, modelVersion, inputs }) {
     // キーは全部明示する（バルク insert でキーの集合がずれると NULL で埋まる）
     is_female_race: r.is_female_race, alert5_band: r.alert5_band ?? null, alert6_band: r.alert6_band ?? null, inputs,
     p_trifecta: r.p_trifecta, cond_top: r.cond_top ?? null, model_version: modelVersion,
+    // predict.py が m2_cols を出す版からは、全行にこのキーを明示する（不正な行は null。バルク insert でキーの集合がずれると NULL で埋まる）。出さない古い版では付けない（列の無い DB を叩かない）
+    ...(cols ? { [X_COLUMN]: xMorningOf(r.x, cols).value } : {}),
   };
 }
 
@@ -87,17 +111,38 @@ export function toRow(r, { raceDate, modelVersion, inputs }) {
  * @param {{ predictions: object, raceInputs: Map<string, object>, startTimes: Map<string, string|null>, nowMs: number }} input raceInputs は input.json の races
  */
 export function planWrites({ predictions, raceInputs, startTimes, nowMs }) {
-  const { race_date: raceDate, model_version: modelVersion, races } = predictions;
+  const { race_date: raceDate, model_version: modelVersion, races, m2_cols: cols } = predictions;
   if (!raceDate || !modelVersion || !Array.isArray(races)) throw new Error("predictions.json に race_date・model_version・races が無い");
   const rows = [];
   const late = [];
+  const xInvalid = {};
   for (const r of races) {
-    const row = toRow(r, { raceDate, modelVersion, inputs: inputsOf(raceInputs.get(r.race_id), r.race_id) });
+    const why = xMorningOf(r.x, cols).reason;
+    if (why) xInvalid[why] = (xInvalid[why] ?? 0) + 1;
+    const row = toRow(r, { raceDate, modelVersion, inputs: inputsOf(raceInputs.get(r.race_id), r.race_id), cols });
     const ms = deadlineMs(raceDate, startTimes.get(r.race_id) ?? null);
     if (Number.isFinite(ms) && ms - nowMs >= LEAD_MINUTES * 60e3) rows.push(row);
     else late.push(r.race_id);
   }
-  return { rows, late };
+  return { rows, late, xInvalid };
+}
+
+/** 200行ずつ ignoreDuplicates で書き、新しく入った行数を返す。x_morning の列が無い DB では、その列を除いて書き直し以降も除く */
+export async function writeRows(client, rows) {
+  let inserted = 0;
+  let skipX = false;
+  for (let i = 0; i < rows.length; i += 200) {
+    for (;;) {
+      const batch = rows.slice(i, i + 200);
+      const { data, error } = await client.from("outer_alert_predictions")
+        .upsert(skipX ? stripColumns(batch, [X_COLUMN]) : batch, { onConflict: "race_id", ignoreDuplicates: true }).select("race_id");
+      if (!error) { inserted += data.length; break; }
+      if (skipX || !isColumnMissingError(error, [X_COLUMN])) throw new Error(`outer_alert_predictions の書き込み: ${error.message}`);
+      skipX = true;
+      console.warn(`⚠️ outer_alert_predictions に ${X_COLUMN} の列が無い（マイグレーション前）。その列を除いて書き直す: ${error.message}`);
+    }
+  }
+  return inserted;
 }
 
 async function main() {
@@ -109,16 +154,11 @@ async function main() {
   const input = JSON.parse(readFileSync(path.join(dir, "input.json"), "utf8"));
   if (predictions.race_date !== date) throw new Error(`predictions.json の日付 ${predictions.race_date} が ${date} でない`);
   const races = await fetchAll("races", "race_id,start_time", (q) => q.gte("race_id", date).lt("race_id", addDaysToDateString(date, 1)).order("race_id"));
-  const { rows, late } = planWrites({
+  const { rows, late, xInvalid } = planWrites({
     predictions, raceInputs: new Map(input.races.map((r) => [r.race_id, r])), startTimes: new Map(races.map((r) => [r.race_id, r.start_time])), nowMs: Date.now(),
   });
-  let inserted = 0;
-  for (let i = 0; i < rows.length; i += 200) {
-    const { data, error } = await supabase.from("outer_alert_predictions")
-      .upsert(rows.slice(i, i + 200), { onConflict: "race_id", ignoreDuplicates: true }).select("race_id");
-    if (error) throw new Error(`outer_alert_predictions の書き込み: ${error.message}`);
-    inserted += data.length;
-  }
+  const inserted = await writeRows(supabase, rows);
+  for (const [why, n] of Object.entries(xInvalid)) console.warn(`⚠️ x_morning を null にした（朝の行は書く）: ${why} ${n}R`);
   console.log(`${date}: 予測 ${predictions.races.length}R・締切まで${LEAD_MINUTES}分未満で外した ${late.length}R・書く候補 ${rows.length}R・新しく入った ${inserted}R（残りは既にある行）`);
 }
 

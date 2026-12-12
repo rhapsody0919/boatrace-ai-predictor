@@ -3,13 +3,14 @@
  * docs/design/outer-boats-alert/mock/approved.md）。値は outer_alert_predictions の1行（C1 の v2）で、新しく推定しない。
  * - 着順の見込み: 艇番の順の6行。1本の棒に1着・2着以内・3着以内を重ね、右に1着%（オーナー決定「質問2は1着%」）。
  *   新人の艇も C1 の値で、名前の下に新人の印（オーナー 2026-12-10「C1 にそろえる」。spec FR-4 の「成長モデルの3着以内だけ」を改めた）
- * - 1着・2着の見込み: 2連単の表と同じ縦＝1着・横＝2着の6×6（p_trifecta の3着の和）。押すと i-j のときの3着
+ * - 1着・2着の見込み: 公式の2連単の表と同じ横＝1着・縦＝2着の6×6（p_trifecta の3着の和、オーナー 2026-12-11）。押すと i-j のときの3着
  * - 新人の艇の組も C1 の値をそのまま出す（研究が確認の期で新人の較正を測り事前の線の内、依頼元 12/10）
  * 読みの材料として出し、買い目・回収率は出さない。公開は isOuterAlertEnabled（呼び出し側）。
  */
 // i18n-allow-file: 新しい節は ja だけ（呼び出し側が i18n.resolvedLanguage === "ja" のときだけ描く）
 import { useEffect, useState } from "react";
 import BoatBadge from "./BoatBadge";
+import TermHintButton from "./TermHintButton";
 import { BOAT_COLORS } from "../../utils/colors";
 import InlineFetchError from "../InlineFetchError";
 import { getOuterAlertRace } from "../../services/predictionQueries5.js";
@@ -50,7 +51,12 @@ function FinishRows({ row, players }) {
   );
   return (
     <section className="oapc-card" data-testid="oapc-finish">
-      <h3>着順の見込み</h3>
+      {/* 「新しい」の札と読み方の「?」（モック版15）。札はタブの最初の見出しに1つだけ。外す時期は公開（機能フラグを有効にする）のときに決める */}
+      <h3>
+        着順の見込み
+        <span className="oapc-new">新しい</span>
+        <TermHintButton termKey="outerAlertFinish" />
+      </h3>
       <p className="oapc-lg">
         <i className="w" />
         1着
@@ -105,7 +111,10 @@ function FirstSecond({ p }) {
   const [si, sj] = sel;
   return (
     <section className="oapc-card" data-testid="oapc-first-second">
-      <h3>1着・2着の見込み</h3>
+      <h3>
+        1着・2着の見込み
+        <TermHintButton termKey="outerAlertFirstSecond" />
+      </h3>
       <p className="oapc-lead">
         横が1着、縦が2着（2連単の表と同じ向き）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
       </p>

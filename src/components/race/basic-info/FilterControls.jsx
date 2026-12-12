@@ -4,6 +4,7 @@ import { slashDate } from "../../../utils/formatters";
 import TermHintButton from "../TermHintButton";
 import InlineFetchError from "../../InlineFetchError";
 import { ownMetricLabel } from "./format";
+import { racecardRateWindowOf } from "../../../pure/racecardRateWindow.js";
 
 const METRICS = ["winRate", "top2Rate", "top3Rate", "avgSt"];
 const SCOPES = ["national", "local"];
@@ -77,6 +78,19 @@ function PresetRow({ scope, grade, setScope, setGrade }) {
   );
 }
 
+// 「公式」の4つの値の集計期間。勝率・2連率・3連率は出走表の窓（全国・当地）、平均ST は公式の期。
+// 期間の段に4つ全部を書く（一部を本文に残すと読み落とす。visual-designer 2026-12-12）。節の初日が分からなければ出さない
+function racecardPeriodText(t, meetStart, avgPeriod) {
+  const w = racecardRateWindowOf(meetStart);
+  if (!w) return undefined;
+  return t("basicInfo.racecardRatePeriod", {
+    national: slashDate(w.nationalFrom),
+    local: slashDate(w.localFrom),
+    avgFrom: slashDate(avgPeriod.calcFrom),
+    avgTo: slashDate(avgPeriod.calcTo),
+  });
+}
+
 function PeriodChips({ period, setPeriod, officialAvgSt }) {
   const { t } = useTranslation();
   return (
@@ -91,7 +105,8 @@ function PeriodChips({ period, setPeriod, officialAvgSt }) {
           {t(`basicInfo.periods.${p}`)}
         </button>
       ))}
-      {/* 「公式」の期間は「?」に出す（公式の出走表と同じ期。BOA-775） */}
+      {/* 「公式」の期間は「?」に出す（公式の出走表と同じ期。BOA-775）。勝率・2連率・3連率は出走表の値で、窓は
+          公式の期でなく節の初日で決まるので、「?」の頭の集計期間の1行に出す（plan.md §14 案B、racecardRateWindow.js） */}
       {officialAvgSt?.period && (
         <TermHintButton
           termKey="basicInfoOfficial"
@@ -99,6 +114,11 @@ function PeriodChips({ period, setPeriod, officialAvgSt }) {
             from: slashDate(officialAvgSt.period.calcFrom),
             to: slashDate(officialAvgSt.period.calcTo),
           }}
+          period={racecardPeriodText(
+            t,
+            officialAvgSt.meetStart,
+            officialAvgSt.period,
+          )}
         />
       )}
     </div>
@@ -179,9 +199,7 @@ export default function FilterControls({
         current={metric}
         onSelect={setMetric}
         renderLabel={(m) =>
-          ownLabels
-            ? ownMetricLabel(t, m)
-            : t(`basicInfo.metrics.${m}`)
+          ownLabels ? ownMetricLabel(t, m) : t(`basicInfo.metrics.${m}`)
         }
       />
 

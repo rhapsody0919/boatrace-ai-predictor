@@ -308,3 +308,12 @@
   --prc-mine: var(--color-success-text);
   --prc-rare: var(--color-warning-text);
 }
+
+/* 振り返りの注（M2 結果、12/12）: 期間を年月の途中で折り返さず、決着の行との間を少し空ける */
+.prc-nowrap {
+  white-space: nowrap;
+}
+
+.prc-review .prc-note {
+  margin-top: 4px;
+}

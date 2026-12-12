@@ -1,7 +1,8 @@
 /** MotorConditionChart のドリルダウンの画面と下の注記（MotorConditionChart.jsx から本文を字のまま移した） */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import MotorStatBadgeRow from "../MotorStatBadgeRow";
+import TermHintButton from "../race/TermHintButton.jsx";
 import MotorRecordStatCards from "../MotorRecordStatCards";
 import DrillDownHeader from "./DrillDownHeader";
 import MotorWakuStatsGrid from "./MotorWakuStatsGrid";
@@ -54,12 +55,25 @@ function PowerIndexSummary({ powerIndex, tone, generationStart, periodDays }) {
   );
 }
 
-function FreshnessBadgeRow({ venueMotorStats }) {
+// 日付は枠別情報と同じ「2025/12/17」（ゼロ埋めの斜線、年つき）
+const slashDate = (date) => String(date).slice(0, 10).replaceAll("-", "/");
+
+// 会場公式サイトの値の集計期間（「?」の頭の1行、plan.md §14）。締め日が分かれば範囲、無ければ取得の日まで
+function officialSitePeriod(t, { statsPeriodStart = null, statsPeriodEnd = null, scrapedDate = null } = {}) {
+  if (!scrapedDate) return undefined;
+  if (statsPeriodStart && statsPeriodEnd) {
+    return t("analysis.motor.officialSitePeriodRange", { start: slashDate(statsPeriodStart), end: slashDate(statsPeriodEnd), date: slashDate(scrapedDate) });
+  }
+  return t("analysis.motor.officialSitePeriodSinceSwap", { date: slashDate(scrapedDate) });
+}
+
+export function FreshnessBadgeRow({ venueMotorStats }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
       icon="🔧"
       label={t("analysis.motor.freshnessLabel")}
+      hint={<TermHintButton termKey="motorFreshness" period={officialSitePeriod(t, venueMotorStats ?? {})} />}
       badges={[
         venueMotorStats?.raceCount !== null &&
           venueMotorStats?.raceCount !== undefined && {
@@ -82,12 +96,13 @@ function FreshnessBadgeRow({ venueMotorStats }) {
 
 // BOA-301 FR-1: 会場内ランキング（venue_motor_stats最新スナップショット、
 // 自社race_resultsからの再計算はしない）
-function VenueRankBadgeRow({ venueMotorRanking }) {
+export function VenueRankBadgeRow({ venueMotorRanking }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
       icon="🏆"
       label={t("analysis.motor.venueRankLabel")}
+      hint={<TermHintButton termKey="motorDrillVenueRank" period={officialSitePeriod(t, { scrapedDate: venueMotorRanking?.scrapedDate ?? null })} />}
       badges={[
         venueMotorRanking && {
           key: "venueRank",
@@ -113,7 +128,7 @@ function VenueRankBadgeRow({ venueMotorRanking }) {
 
 const isPresent = (value) => value !== null && value !== undefined;
 
-function venueRecordCards(t, venueMotorStats) {
+function venueRecordCards(t, venueMotorStats, trendHas1) {
   return [
     isPresent(venueMotorStats?.finalCount) && {
       key: "finalCount",
@@ -134,11 +149,15 @@ function venueRecordCards(t, venueMotorStats) {
           100
         ).toFixed(1)}%`,
         label: t("analysis.motor.firstPlaceRateHeader"),
+        // 母数と「?」（意味・集計期間・読み方。下の推移の1着率は当サイトの値で別物と断る。M2、オーナー承認 2026-12-11）。
+        // 推移の図に1着率の線が無いときは、読み方の段（図の1着率を指す）を出さない（ファン評価 P2）
+        sub: t("analysis.motor.firstPlaceRunsOf", { n: venueMotorStats.raceCount }),
+        hint: <TermHintButton termKey={trendHas1 ? "motorDrillFirstPlaceRate" : "motorDrillFirstPlaceRateNoTrend"} period={officialSitePeriod(t, venueMotorStats)} />,
       },
   ].filter(Boolean);
 }
 
-function DrillRecordCards({ venueMotorStats }) {
+export function DrillRecordCards({ venueMotorStats, trendHas1 = false }) {
   const { t } = useTranslation();
   return (
     <>
@@ -147,15 +166,16 @@ function DrillRecordCards({ venueMotorStats }) {
           {t("analysis.motor.venueStatsFailedNote")}
         </p>
       )}
-      <MotorRecordStatCards cards={venueRecordCards(t, venueMotorStats)} />
+      <MotorRecordStatCards cards={venueRecordCards(t, venueMotorStats, trendHas1)} />
     </>
   );
 }
 
 // 鮮度・会場内順位・1着率・優出・優勝は会場公式サイトのスナップショットで、
 // 節の終わりにしか更新されない。下の機力指数・使用履歴（当サイトの集計）と
-// 走数が合わないことを先に断る（BOA-513、2026-09-28 ファン評価）
-function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking }) {
+// 走数が合わないことを先に断る（BOA-513、2026-09-28 ファン評価）。
+// 注は1文に短くし、比べる相手の位置（上の機力指数・下の使用履歴）を正しく書く（M2 2026-12-11、ファン評価 P2）
+export function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking }) {
   const { t } = useTranslation();
   if (!((venueMotorStats && !venueMotorStats.fetchFailed) || venueMotorRanking)) {
     return null;
@@ -225,7 +245,7 @@ function DrillView({ m, v }) {
 
       <VenueRankBadgeRow venueMotorRanking={venueMotorRanking} />
 
-      <DrillRecordCards venueMotorStats={venueMotorStats} />
+      <DrillRecordCards venueMotorStats={venueMotorStats} trendHas1={Boolean(v.chartData?.some((row) => row.motor_1rate != null))} />
       <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />
 
       <WakuSection m={m} v={v} />
@@ -243,25 +263,28 @@ function DrillView({ m, v }) {
   );
 }
 
-// 一覧と「今の値｜推移」。切り替えはレース詳細のタブだけ（オーナー 2026-11-25 承認のモック改訂2）。開いた最初は今の値
-// 「今の値｜推移」の状態と推移の取得は入口（MotorConditionChart）が持つ（plan.md §13）
+// 一覧（今の値）の下に推移を縦に両方出す（レース詳細のタブだけ。オーナー 2026-12-12「時系列のグラフはデフォルトで表示」。
+// 2026-11-25 の「今の値｜推移」の2択の札はやめた）。推移の取得は入口（MotorConditionChart）が持つ（plan.md §13）
 function MotorListArea({ m, v, scroll, scrollRef }) {
-  const { genView: view, setGenView: setView } = m;
   const [metric, setMetric] = useState("top2Rate");
+  const nowRef = useRef(null);
   const list = <MotorListView m={m} v={v} scroll={scroll} scrollRef={scrollRef} />;
   if (!m.embedded) return list;
-  const trend = view === "trend";
   return (
     <>
-      {trend && <MotorMetricChips metric={metric} setMetric={setMetric} />}
-      <MotorViewHead view={view} setView={setView} metric={metric}
-        nowHint={{ clipped: v.showPeriodToggle && v.clippedByGeneration, rowClick: m.drillDownMotor === null && !m.racePreGeneration, best: v.hasHighlightedCell }} />
-      {trend ? (
+      <div ref={nowRef} className="mtc-now-anchor">
+        <MotorViewHead view="now" metric={metric}
+          nowHint={{ clipped: v.showPeriodToggle && v.clippedByGeneration, rowClick: m.drillDownMotor === null && !m.racePreGeneration, best: v.hasHighlightedCell }} />
+      </div>
+      {list}
+      <section className="mtc-trend-section">
+        {/* 題を先に置き、札は推移の側だと分かるようにする（札が上の一覧を切り替えるように見えた。ファン評価 12/12 P2） */}
+        <MotorViewHead view="trend" metric={metric} />
+        <MotorMetricChips metric={metric} setMetric={setMetric} />
+        {/* 空の状態の「今の値へ」は、上の一覧へ戻す */}
         <MotorGenerationTrend gen={m.gen} venueCode={m.selectedVenue} raceId={m.selectedRace} rows={m.breakdown} metric={metric}
-          onShowNow={() => setView("now")} focusedBoat={m.focusedBoat} onFocusBoat={m.onFocusBoat} />
-      ) : (
-        list
-      )}
+          onShowNow={() => nowRef.current?.scrollIntoView({ block: "start" })} focusedBoat={m.focusedBoat} onFocusBoat={m.onFocusBoat} />
+      </section>
     </>
   );
 }

@@ -337,25 +337,12 @@ function NowBars({ values, shared, scale, src }) {
   );
 }
 
-function BasicInfoFilterBar({
-  filters,
-  needsOwnAggregation,
-  src,
-  view,
-  setView,
-}) {
+function BasicInfoFilterBar({ filters, needsOwnAggregation, src }) {
   return (
     <FilterControls
       viewSlot={
-        <ViewHead
-          view={view}
-          setView={setView}
-          metric={filters.metric}
-          period={filters.period}
-        />
+        <ViewHead view="now" metric={filters.metric} period={filters.period} />
       }
-      hidePeriod={view === "trend"}
-      hideScope={view === "trend" && filters.metric === "winRate"}
       metric={filters.metric}
       setMetric={filters.setMetric}
       scope={filters.scope}
@@ -389,8 +376,9 @@ function RaceBasicInfoTab({
 }) {
   const filters = useBasicInfoFilters();
   const { metric, scope, grade, period } = filters;
-  // 「今の値｜推移」（オーナー 2026-11-24）。開いた最初は今の値
-  const [view, setView] = useState("now");
+  // 今の値の下に推移を縦に両方出す（オーナー 2026-12-12）。推移の取得（6人ぶんの走）も開いたときに始める。
+  // 推移の上端は開いた時点で画面の下から1画面ぶん以内（1280x720 で 728px・375x812 で 486px、12/12 に実測）にあり、
+  // 画面に近づいてから取る形にしても開いた直後に始まるので、分けない
   // 展開中の艇はタブをまたいで共有する（BOA-492）。null は「誰も展開していない」で、
   // 従来のタブ内stateと同じ初期値。枠別・今節タブで艇を選んでからこのタブへ来ると、
   // その艇が展開済みで開く
@@ -410,8 +398,8 @@ function RaceBasicInfoTab({
     sortedPlayers,
     expandedBoat,
     // 推移は6選手の走の記録を使うので、推移を開いたら6人ぶん取る
-    needsOwnAggregation: needsOwnAggregation || view === "trend",
-    trend: view === "trend" && { metric, scope, grade, venueCode },
+    needsOwnAggregation: true,
+    trend: { metric, scope, grade, venueCode },
   });
 
   if (sortedPlayers.length === 0) return null;
@@ -455,29 +443,45 @@ function RaceBasicInfoTab({
         filters={filters}
         needsOwnAggregation={needsOwnAggregation}
         src={src}
-        view={view}
-        setView={setView}
       />
+      <NowBars values={values} shared={shared} scale={scale} src={src} />
 
-      {view === "trend" && (
-        <BasicInfoTrend
-          metric={metric}
-          scope={scope}
-          grade={grade}
-          venueCode={venueCode}
-          sortedPlayers={sortedPlayers}
-          recordsOf={src.trendRecordsOf}
-          selectedBoat={expandedBoat}
-          onSelectBoat={onFocusBoat}
-          winRate={winRateOf(src)}
-          motorBand={src.motorBand}
-          officialAvgSt={src.officialAvgSt}
-        />
-      )}
-      {view === "now" && (
-        <NowBars values={values} shared={shared} scale={scale} src={src} />
-      )}
+      <TrendSection
+        filters={filters}
+        venueCode={venueCode}
+        sortedPlayers={sortedPlayers}
+        expandedBoat={expandedBoat}
+        src={src}
+      />
     </div>
+  );
+}
+
+/**
+ * 今の値の下の推移。図で選ぶ艇は棒の行を開く艇（?boat）と分ける: 同じ値にすると、図の艇の札を押すたびに
+ * 上の棒の行が開き、見ていた図が画面の外へ飛ぶ（ファン評価 12/12 P1）。最初は開いている艇を太線にする
+ */
+function TrendSection({ filters, venueCode, sortedPlayers, ...rest }) {
+  const { metric, scope, grade } = filters;
+  const { expandedBoat, src } = rest;
+  const [trendBoat, setTrendBoat] = useState(null);
+  return (
+    <section className="rbit-trend">
+      <ViewHead view="trend" metric={metric} scope={scope} grade={grade} />
+      <BasicInfoTrend
+        metric={metric}
+        scope={scope}
+        grade={grade}
+        venueCode={venueCode}
+        sortedPlayers={sortedPlayers}
+        recordsOf={src.trendRecordsOf}
+        selectedBoat={trendBoat ?? expandedBoat}
+        onSelectBoat={setTrendBoat}
+        winRate={winRateOf(src)}
+        motorBand={src.motorBand}
+        officialAvgSt={src.officialAvgSt}
+      />
+    </section>
   );
 }
 

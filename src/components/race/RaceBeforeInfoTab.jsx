@@ -48,7 +48,7 @@ import { formatCapturedAtJst } from "../../utils/formatters";
 import { hasDistinctTurnTime } from "../../utils/turnTimeVenues";
 import { parseRaceId } from "../../utils/raceId";
 import { useBeforeInfoFetches } from "./RaceBeforeInfoTabFetch";
-import { buildExtraRows, hasNoMeetComparison } from "./RaceBeforeInfoTabRows";
+import { avgWithRuns, buildExtraRows, hasNoMeetComparison } from "./RaceBeforeInfoTabRows";
 import RaceBeforeInfoTabChart from "./RaceBeforeInfoTabChart";
 import RaceBeforeInfoTabWeather from "./RaceBeforeInfoTabWeather";
 import RaceBeforeInfoTabTable from "./RaceBeforeInfoTabTable";
@@ -91,7 +91,7 @@ const meetOriginalValueFor = (p, kind, meetOriginal, meetTrendByRacer) => {
   if (series.length === 0) return null;
   return {
     prev: series[series.length - 1],
-    avg: series.reduce((sum, v) => sum + v, 0) / series.length,
+    avg: series.reduce((sum, v) => sum + v, 0) / series.length, n: series.length,
   };
 };
 
@@ -116,7 +116,7 @@ function renderMeetOriginalCell({
         {t("beforeInfo.prevAbbrev")} {v.prev.toFixed(2)}
       </span>
       <span className="drt-sub">
-        {t("beforeInfo.avgAbbrev")} {v.avg.toFixed(2)}
+        {avgWithRuns(t, v.avg, v.n)}
       </span>
     </span>
   );

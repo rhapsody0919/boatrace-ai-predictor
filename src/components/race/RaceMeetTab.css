@@ -645,6 +645,19 @@
   min-width: 0;
 }
 
+/* PC（1200px 以上）は字を 13px 未満にしない（オーナー 2026-12-09）。今節タブの図（6艇の推移・1艇ずつの小さい図）は
+   縮めて描くので、右端の艇番の札の字（既定 9）は画面で 12.6px になっていた。札の丸（r=7）の中に収まる 10.5 にする */
+@media (min-width: 1200px) {
+  .race-meet-tab .trc-badge-num {
+    font-size: 10.5px;
+  }
+
+  /* 丸が 18px になった「?」と、続く「…はレースが無い」の文の間を空ける（ファン評価 12/12） */
+  .rmt-trend-range .rmt-trend-noday {
+    margin-left: var(--spacing-1);
+  }
+}
+
 /* 1艇だけの線なので艇の色の縁は付けず、文字の色の1本にする（1号艇の白に灰の縁がライトで二重線に見えた。
    visual-designer 11/27）。点は艇の色のまま */
 /* ダークの2号艇の色の規則（[data-theme] .trc-line-2 .trc-stroke）より強く当てる */
@@ -680,6 +693,10 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
+}
+
+.rmt-runs-title {
+  margin: var(--spacing-3) 0 var(--spacing-1);
 }
 
 .rmt-spark-base {
