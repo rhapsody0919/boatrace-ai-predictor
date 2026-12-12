@@ -710,7 +710,14 @@
   margin-bottom: var(--spacing-1);
 }
 
-/* 今の値の下の推移 */
+/* 今の値の下の推移。今の値の中の札の行の間（8〜12px）より、塊の区切りをはっきり広く（visual-designer 12/12 P3） */
 .rbit-trend {
-  margin-top: var(--spacing-6);
+  margin-top: var(--spacing-8);
+}
+
+/* 勝率の推移の範囲（公式の期別成績・全レース）。上の会場・グレードの札が効かないことを題の下で示す */
+.rbit-trend-scope {
+  margin: 0 0 var(--spacing-1);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
 }

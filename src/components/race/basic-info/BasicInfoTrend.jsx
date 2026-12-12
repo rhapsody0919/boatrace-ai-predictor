@@ -36,27 +36,46 @@ function nowMetricName(t, view, metric, period) {
  * 題の行（今の値／推移）。今の値と推移は縦に両方出す（オーナー 2026-12-12「時系列のグラフはデフォルトで表示」、
  * 2択の札はやめた）。今の値の題は .trc-head のまま（試験と見た目を保つ）、推移の題は同じ見た目の rbit-trend-head
  */
-export function ViewHead({ view, metric, period = null }) {
+export function ViewHead({ view, metric, period = null, scope, grade }) {
   const { t } = useTranslation();
-  const metricName = nowMetricName(t, view, metric, period);
+  if (view === "now")
+    return (
+      <div className="trc-head">
+        <p className="trc-title">
+          {t("basicInfo.trend.nowTitle", {
+            metric: nowMetricName(t, view, metric, period),
+          })}
+        </p>
+      </div>
+    );
   return (
-    <div
-      className={view === "now" ? "trc-head" : "rbit-trend-head"}
-    >
-      <p className="trc-title">
-        {t(
-          view === "now"
-            ? "basicInfo.trend.nowTitle"
-            : metric === "winRate"
-              ? "basicInfo.trend.winRateTitle"
-              : "basicInfo.trend.title",
-          {
-            metric: metricName,
-          },
-        )}
-      </p>
+    <div className="rbit-trend-head">
+      <p className="trc-title">{trendTitle(t, metric, scope, grade)}</p>
+      {/* 勝率の推移は公式の期別成績で、上の会場・グレードの札が効かない。範囲を題の下に出す（ファン評価 12/12 P1） */}
+      {metric === "winRate" && (
+        <p className="rbit-trend-scope">{t("basicInfo.trend.winRatePeriod")}</p>
+      )}
     </div>
   );
+}
+
+// 推移の題。勝率以外は会場・グレードの札が推移にも効くので、全国・全レース以外のときは範囲を題に入れる
+// （棒だけでなく図も絞られていると分かるように。ファン評価 12/12 P1）。期間の札は推移に効かない
+function trendTitle(t, metric, scope, grade) {
+  if (metric === "winRate") return t("basicInfo.trend.winRateTitle");
+  const name = t(`basicInfo.metrics.${metric}`);
+  const filtered = scope && (scope !== "national" || grade !== "all");
+  return t("basicInfo.trend.title", {
+    metric: filtered
+      ? t("basicInfo.trend.metricNamed", {
+          metric: name,
+          period: t("basicInfo.presetLabel", {
+            scope: t(`basicInfo.scopes.${scope}`),
+            grade: t(`basicInfo.grades.${grade}`),
+          }),
+        })
+      : name,
+  });
 }
 
 // 右端（最新）の値の字（図の右の札と同じ桁）
@@ -212,9 +231,10 @@ export function BoatPicker({
 // 今の値の下に並べるので、図は低くする（visual-designer 12/12: 線 375 で 180・1440 で 200、勝率の段は下の2行の分を足す）
 function useTrendHeights() {
   const pc = useMinWidth(1200);
+  // 375 の勝率の段は元の高さのまま（192 では 4.5〜5.5 の帯に段が重なり追えない。ファン評価 12/12 P2）
   return pc
     ? { lineHeight: 200, stepHeight: 212 }
-    : { lineHeight: 180, stepHeight: 192 };
+    : { lineHeight: 180, stepHeight: 252 };
 }
 
 export default function BasicInfoTrend({

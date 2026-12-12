@@ -33,3 +33,36 @@ for (const [width, height, chartH] of [
     expect(Number(vb.split(" ")[3]), "線の図の高さ").toBe(chartH);
   });
 }
+
+test("推移の艇の札を押すと太線が替わり、上の棒の行は開かず、推移は画面の同じ所に残る", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(RACE);
+  await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
+  const tab = page.locator(".race-basic-info-tab");
+  await expect(tab.locator(".rbit-bar-row").first()).toBeVisible({ timeout: 30000 });
+  const trend = tab.locator(".rbit-trend");
+  await expect(trend.locator(".trc-svg")).toBeVisible({ timeout: 30000 });
+  const boat4 = trend.locator(".trc-boat", { hasText: "4" }).first();
+  await boat4.scrollIntoViewIfNeeded();
+  const before = await trend.evaluate((el) => el.getBoundingClientRect().top);
+  await boat4.click();
+  await expect(boat4).toHaveAttribute("aria-pressed", "true");
+  await expect(tab.locator('.rbit-bar-row[aria-expanded="true"]')).toHaveCount(0);
+  const after = await trend.evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(after - before), "推移の位置が動かない").toBeLessThan(4);
+});
+
+test("推移の題に、推移にも効く絞り込みの範囲を出す（勝率は公式の期別成績の範囲）", async ({ page }) => {
+  await page.goto(RACE);
+  await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
+  const tab = page.locator(".race-basic-info-tab");
+  const head = tab.locator(".rbit-trend-head");
+  await expect(head.locator(".trc-title")).toHaveText("勝率の推移（公式の期ごと）", { timeout: 30000 });
+  await expect(head.locator(".rbit-trend-scope")).toHaveText("半年ごとの期別成績（公式・全レース）");
+
+  await tab.locator(".rbit-chip", { hasText: "3連対率" }).first().click();
+  await expect(head.locator(".trc-title")).toHaveText("3連対率の推移（直近30走ごと）");
+  await expect(head.locator(".rbit-trend-scope")).toHaveCount(0);
+  await tab.locator(".rbit-chip", { hasText: "当地" }).first().click();
+  await expect(head.locator(".trc-title")).toHaveText("3連対率（当地全レース）の推移（直近30走ごと）");
+});

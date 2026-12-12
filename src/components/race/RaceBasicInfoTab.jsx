@@ -446,23 +446,47 @@ function RaceBasicInfoTab({
       />
       <NowBars values={values} shared={shared} scale={scale} src={src} />
 
-      <section className="rbit-trend">
-        <ViewHead view="trend" metric={metric} />
-        <BasicInfoTrend
-          metric={metric}
-          scope={scope}
-          grade={grade}
-          venueCode={venueCode}
-          sortedPlayers={sortedPlayers}
-          recordsOf={src.trendRecordsOf}
-          selectedBoat={expandedBoat}
-          onSelectBoat={onFocusBoat}
-          winRate={winRateOf(src)}
-          motorBand={src.motorBand}
-          officialAvgSt={src.officialAvgSt}
-        />
-      </section>
+      <TrendSection
+        filters={filters}
+        venueCode={venueCode}
+        sortedPlayers={sortedPlayers}
+        expandedBoat={expandedBoat}
+        src={src}
+      />
     </div>
+  );
+}
+
+/**
+ * 今の値の下の推移。図で選ぶ艇は棒の行を開く艇（?boat）と分ける: 同じ値にすると、図の艇の札を押すたびに
+ * 上の棒の行が開き、見ていた図が画面の外へ飛ぶ（ファン評価 12/12 P1）。最初は開いている艇を太線にする
+ */
+function TrendSection({
+  filters,
+  venueCode,
+  sortedPlayers,
+  expandedBoat,
+  src,
+}) {
+  const { metric, scope, grade } = filters;
+  const [trendBoat, setTrendBoat] = useState(null);
+  return (
+    <section className="rbit-trend">
+      <ViewHead view="trend" metric={metric} scope={scope} grade={grade} />
+      <BasicInfoTrend
+        metric={metric}
+        scope={scope}
+        grade={grade}
+        venueCode={venueCode}
+        sortedPlayers={sortedPlayers}
+        recordsOf={src.trendRecordsOf}
+        selectedBoat={trendBoat ?? expandedBoat}
+        onSelectBoat={setTrendBoat}
+        winRate={winRateOf(src)}
+        motorBand={src.motorBand}
+        officialAvgSt={src.officialAvgSt}
+      />
+    </section>
   );
 }
 
