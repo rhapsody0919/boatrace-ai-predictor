@@ -91,7 +91,9 @@ function RookieRow({ it }) {
             <b translate="no">{it.name}</b> {it.grade}
           </span>
           <small>
-            記録上のデビューから{it.span}・{it.runs}走
+            {/* 「・」の前では改行できないので前の塊に付ける */}
+            <span className="outer-rookie__nw">記録上のデビューから{it.span}・</span>
+            <span className="outer-rookie__nw">{it.runs}走</span>
           </small>
         </span>
         <span className="outer-rookie__fig">
@@ -101,7 +103,16 @@ function RookieRow({ it }) {
             <span>今月途中</span>
           </span>
           <small>
-            {cur.n > 0 ? `今月途中 ${cur.n}走中${cur.top3}回（${Math.round(cur.rate * 100)}%）` : "今月はまだ走っていません"}
+            {cur.n > 0 ? (
+              <>
+                <span className="outer-rookie__nw">3着以内 今月途中</span>{" "}
+                <span className="outer-rookie__nw">
+                  {cur.n}走中{cur.top3}回（{Math.round(cur.rate * 100)}%）
+                </span>
+              </>
+            ) : (
+              "今月はまだ走っていません"
+            )}
           </small>
         </span>
       </Link>
@@ -113,7 +124,7 @@ function TodayLink() {
   const localize = useLocalizedPath();
   return (
     <Link to={localize("/today#outer-rookie")} className="outer-alert__more">
-      今日走る新人の全員は「今日のデータ」へ ›
+      今日走る新人の残りは「今日のデータ」へ ›
     </Link>
   );
 }
@@ -128,7 +139,7 @@ export default function OuterRookieCard({ compact = false }) {
     <section className="outer-alert__card" id="outer-rookie" data-testid="outer-rookie-today">
       <h2>今日走る新人</h2>
       <p className="outer-alert__lead">
-        記録上デビューから2年以内の選手（今日 {total}人、うち締切前 {items.length}人）。締切の近い順。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。
+        記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {items.length}人）。締切の近い順。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。
       </p>
       {items.length === 0 ? (
         <p className="outer-alert__empty">
@@ -153,7 +164,7 @@ export default function OuterRookieCard({ compact = false }) {
             </details>
           )}
           <p className="outer-alert__note">
-            図の縦は0〜60%で固定（小さな上下を大きく見せない。60%を超える月は上の端）。点線は記録上デビューから2年以内の新人全体の、月ごとの平均。デビューは記録にある最初の走の日で、公式のデビュー日とは違うことがあります。走数と割合は前日までの記録で、走数には失格・欠場の走も含みます。
+            図の縦は0〜60%で固定（小さな上下を大きく見せない。60%を超える月は上の端）。点線は、記録上のデビューから2年以内の新人全体の、月ごとの3着以内の割合。デビューは記録にある最初の走の日で、公式のデビュー日とは違うことがあります。走数と割合は前日までの記録で、走数には失格・欠場の走も含みます。
           </p>
         </>
       )}

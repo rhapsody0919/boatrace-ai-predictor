@@ -73,7 +73,7 @@ test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", a
   await expect(rows.nth(0)).toContainText("締切 12:14");
   await expect(rows.nth(0)).toContainText("新人5101 B2");
   await expect(rows.nth(0)).toContainText("記録上のデビューから1年2か月・188走");
-  await expect(rows.nth(0)).toContainText("今月途中 12走中3回（25%）");
+  await expect(rows.nth(0)).toContainText("3着以内 今月途中 12走中3回（25%）");
   await expect(rows.nth(0).locator("svg path")).toHaveCount(2); // 本人の線と新人全体の点線
   await expect(rows.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(3, 4)}?tab=aiPrediction`);
   await expect(rows.nth(2)).toContainText("13:58");
