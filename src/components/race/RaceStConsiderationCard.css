@@ -341,6 +341,31 @@
   overflow-y: auto;
 }
 
+/* 「残りを見る」を押した後は、箱の中でスクロールさせずページで読む */
+.rsc-history-wrapper.is-all {
+  max-height: none;
+}
+
+/* PC は表が横いっぱいに広がり、日付と着順が離れて1行を追いにくい（visual-designer 12/12。幅は目安、根拠なし） */
+@media (min-width: 1200px) {
+  .rsc-history {
+    max-width: 560px;
+  }
+}
+
+/* ST履歴の表の残りを出す（既定は新しい順の5行）。押せる高さは 44px */
+.rsc-history-more {
+  min-height: 44px;
+  margin-top: var(--spacing-1);
+  padding: 0 var(--spacing-2);
+  border: 0;
+  background: none;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .rsc-history {
   width: 100%;
   border-collapse: collapse;

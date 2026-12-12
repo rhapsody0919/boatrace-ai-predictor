@@ -8,7 +8,6 @@ async function boat2Line(page, theme) {
   await page.goto(`/race/${RACE}?tab=waku`);
   const toggle = page.locator(".rsc-fold-toggle").nth(1);
   await expect(toggle).toBeVisible({ timeout: 30000 });
-  await toggle.click();
   const trend = page.locator(".rsc-st-trend");
   await expect(trend.locator(".trc-svg")).toBeVisible({ timeout: 30000 });
   await page.evaluate(
