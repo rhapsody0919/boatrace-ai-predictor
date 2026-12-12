@@ -106,11 +106,7 @@
 @media (min-width: 1280px) {
   /* 今節タブ・オッズ一覧の小さい字（BOA-612 ファン評価2周目）は、1200px 以上の共通の値（design-tokens.css）で上がる */
 
-  /* 凡例・拡連複の案内の「?」の字（部品の既定 0.65rem＝10.4px）も、このタブの中だけ上の文字にそろえる。
-     丸の大きさ（16px）は変えない */
-  .race-detail-page-v2 .race-odds-list-tab .term-hint__button {
-    font-size: 0.8rem;
-  }
+  /* 凡例・拡連複の案内の「?」は、部品の PC の値（丸 20px・字 13px、TermHintButton.css）のまま */
 
   /* 予選中にいちばん使う得点率早見は、10.4px のままだと広い画面でも読みにくい */
   .race-detail-page-v2 .rmt-forecast-table {
@@ -562,11 +558,16 @@
     font-size: 11px;
   }
 
-  /* 「?」の字はほかの「?」（部品の既定 0.65rem＝10.4px）と揃える。丸は 14px のまま（実測 2026-12-08） */
+  /* 出走表の見出しの列は狭いので丸は 18px に留め、字はほかの「?」（PC は 13px）と揃える。
+     押せる範囲は 24px（内側 16px＋4px×2） */
   .race-detail-page-v2 .drt-label-cell .term-hint__button {
-    width: 14px;
-    height: 14px;
-    font-size: 0.65rem;
+    width: 18px;
+    height: 18px;
+    font-size: 13px;
+  }
+
+  .race-detail-page-v2 .drt-label-cell .term-hint__button::before {
+    inset: -4px;
   }
 }
 

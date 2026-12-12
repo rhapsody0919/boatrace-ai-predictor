@@ -32,6 +32,20 @@
   inset: -5px;
 }
 
+/* PC（1200px 以上）は字を 13px 未満にしない（オーナー 2026-12-09「PC の全ての画面で文字が小さい」→ 注14・2xs 13）。
+   「?」の字を 13px にすると 16px の丸では窮屈なので、丸を 20px にする。押せる範囲は 24px のまま（内側 18px＋3px×2） */
+@media (min-width: 1200px) {
+  .term-hint__button {
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+
+  .term-hint__button::before {
+    inset: -3px;
+  }
+}
+
 .term-hint__button:focus-visible {
   outline: 2px solid var(--brand-accent-primary);
   outline-offset: 2px;
