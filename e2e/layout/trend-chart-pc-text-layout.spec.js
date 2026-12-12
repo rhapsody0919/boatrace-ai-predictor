@@ -37,6 +37,8 @@ test.describe("レイアウト: PC の推移の図の周りの字（2026-12-12�
     await page.goto(`${RACE}?tab=basic`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(".race-basic-info-tab .tl-pick-hint").first()).toBeVisible({ timeout: 30000 });
     expect(await minOf(page, ".race-basic-info-tab .tl-pick-hint"), "押す案内").toBeGreaterThanOrEqual(12.95);
+    // 押す案内は読み込み中の段から出るので、図の札が描かれるのを待ってから数える（待たないと 0 個で落ちる、#4802）
+    await expect(page.locator(".race-basic-info-tab .trc-badge-num").first()).toBeVisible({ timeout: 60000 });
     expect(await minOf(page, ".race-basic-info-tab .trc-badge-num"), "艇番の札").toBeGreaterThanOrEqual(12.95);
     await page.setViewportSize({ width: 1199, height: 900 });
     expect(Math.max(...(await shown(page, ".race-basic-info-tab .tl-pick-hint")))).toBeCloseTo(11, 1);
