@@ -476,7 +476,7 @@
     "payoutNoAmountNote": "\"—\" marks a combination with no amount listed in the official payouts",
     "payoutSpecial": "Special payout",
     "volatilityOutcomeNotJudgeable": "Not judged (void race)",
-    "stLegend": "The numbers on the right are start timings (ST). See the picture above for how the boats lined up at the start. F means a false start",
+    "stLegend": "The numbers on the right are start timings (ST). See the Start formation picture for how the boats lined up at the start. F means a false start",
     "startFormation": {
       "title": "Start formation (by course)",
       "caption": "How the boats crossed the slit (start line). Course 1 is at the top; the closer to the line, the faster the start",

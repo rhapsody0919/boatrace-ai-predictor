@@ -261,8 +261,8 @@ test("正常なST0.01の艇の舳先はスリット線を越えず、フライ�
     if (f[b].text.startsWith("F")) expect(f[b].tip, b).toBeGreaterThan(f.slit);
     else expect(f[b].tip, b).toBeLessThanOrEqual(f.slit);
   }
-  // 表の下の読み方（矢印は外し、並びは上の絵で見る）
-  await expect(page.locator(".rr-st-legend")).toContainText("上の絵");
+  // 表の下の読み方（矢印は外し、並びは「スタート隊形」の絵で見る。PC では絵が表の下なので上下で言わない）
+  await expect(page.locator(".rr-st-legend")).toContainText("「スタート隊形」の絵");
 });
 
 // 姓と名は常に別の行にする。inline-block だと、日本語は1文字ごとに折り返せるため名の塊が前の行の余りに
