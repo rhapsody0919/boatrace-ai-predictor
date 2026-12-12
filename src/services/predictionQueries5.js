@@ -129,3 +129,25 @@ export function getOuterAlertRace(raceId) {
     30 * 60 * 1000,
   );
 }
+
+/**
+ * AI予想タブの新人の事実の1行の材料（rookie_daily、spec FR-4・オーナー決定 2026-12-10）。そのレースの日の新人の行だけ（多くて6行）。
+ * 朝の生成が書く日ごとの表なので、行が無い新人は1行を出さない。組み立ては src/pure/outerAlertRookie.js
+ * @param {string} raceDate JST の YYYY-MM-DD
+ * @param {number[]} racerIds 新人の選手の登録番号
+ */
+export function getRookieDaily(raceDate, racerIds) {
+  const ids = [...new Set(racerIds)].sort((a, b) => a - b);
+  return withCache(
+    `rookie-daily-${raceDate}-${ids.join(",")}`,
+    async () => {
+      const { data } = await supabase
+        .from("rookie_daily")
+        .select("racer_id, runs_before, monthly_top3")
+        .eq("race_date", raceDate)
+        .in("racer_id", ids);
+      return data ?? [];
+    },
+    30 * 60 * 1000,
+  );
+}
