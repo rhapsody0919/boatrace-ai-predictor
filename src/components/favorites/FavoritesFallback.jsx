@@ -150,14 +150,17 @@ function VenueCountLink({ openVenueCount, favState }) {
           event.preventDefault();
           // 固定のヘッダーの下に隠れないよう、その高さだけ上に余白を取る
           const header = document.querySelector(".app-header");
-          window.scrollTo({
-            top:
-              grid.getBoundingClientRect().top +
-              window.scrollY -
-              (header?.offsetHeight ?? 0) -
-              8,
-            behavior: "smooth",
-          });
+          const gap = () => grid.getBoundingClientRect().top - (header?.offsetHeight ?? 0) - 8;
+          window.scrollTo({ top: gap() + window.scrollY, behavior: "smooth" });
+          // 上の節（外枠が絡みやすいレース等）が読み込みの後に差し込まれると、なめらかな送りの途中で行き先がずれる。
+          // 送り終えた所でまだずれていれば、そのまま合わせ直す（送りの後の差し込みはブラウザのスクロールの固定が保つ）
+          window.addEventListener(
+            "scrollend",
+            () => {
+              if (Math.abs(gap()) > 2) window.scrollTo({ top: gap() + window.scrollY });
+            },
+            { once: true },
+          );
         }
       }}
     >

@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 /**
  * /today の「外枠が絡みやすいレース」の今日のカード（outer-boats-alert spec FR-1、承認モック4版）。
- *   - 機能フラグが無ければ節を出さない。?outer=1 で出す（公開は OUTER_ALERT_PUBLIC）
+ *   - 公開した（OUTER_ALERT_PUBLIC）ので、印（?outer=1）が無くても節を出す
  *   - 件数と締切前の艇ごとの件数、締切の近い順の5件、残りは畳む。締切を過ぎた分は「今日の確定分」に着と「n件中m件」
  *   - 中止・欠場のレースは外す。右の割合は帯の実績（src/pure/outerAlertBands.js、C1 の v2）
  *   - アラートが0件の日は1文、取得の失敗は「データなし」にせず失敗を出す
@@ -59,11 +59,11 @@ async function serve(page, { predictions = PRED, failPredictions = false } = {})
   await page.route("**/rest/v1/race_entries?*", (route) => route.fulfill({ json: ENTRIES }));
 }
 
-test("機能フラグが無ければ節を出さない", async ({ page }) => {
+test("公開後は印が無くても節を出す", async ({ page }) => {
   await serve(page);
   await page.goto("/today");
-  await expect(page.locator(".morning-digest, main").first()).toBeVisible({ timeout: 30000 });
-  await expect(page.getByTestId("outer-alert-today")).toHaveCount(0);
+  await expect(page.getByTestId("outer-alert-today")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-today")).toContainText("日本国内に住む20歳以上の方だけができます");
 });
 
 test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・確定分・断り", async ({ page }) => {

@@ -30,7 +30,7 @@
 import { RACE_SONAR_PARAM, SONAR_RACE_TAB } from "../../utils/raceUrlState";
 import {
   isAnalogyFinderEnabled,
-  isOuterAlertEnabled,
+  isOuterAlertTabLabelEnabled,
 } from "../../config/featureFlags";
 import AnalogyFinderSection from "./analogy/AnalogyFinderSection";
 import MotorConditionChart from "../analysis/MotorConditionChart";
@@ -97,10 +97,11 @@ function aiPredictionTab(c) {
   return {
     id: "aiPrediction",
     // 公開の後はイン崩れ注意度の場所なので「イン崩れ」（2026-11-24 オーナー決定）。id と ?tab=aiPrediction は変えない。
-    // 着順の見込みの節（outer-boats-alert FR-4、ja だけ）を出す機能フラグが有効なら「AI予想」に戻す（モック版15、オーナー承認 2026-12-10）。
+    // 着順の見込みの節（outer-boats-alert FR-4、ja だけ）のタブ名のフラグが有効なら「AI予想」に戻す（モック版15、オーナー承認 2026-12-10）。
+    // 中身の公開（isOuterAlertEnabled）とは分けた（featureFlags.js の OUTER_ALERT_TAB_LABEL_PUBLIC）
     // そのレースに見込みの行があるかは見ない（行の取得は節の中。行の無い日の名前は公開の前に決める、ファン評価 12/12 の P2）
     label: c.t(
-      isOuterAlertEnabled() && c.lang === "ja"
+      isOuterAlertTabLabelEnabled() && c.lang === "ja"
         ? "raceTabs.aiPrediction"
         : "raceTabs.inCaution",
     ),
