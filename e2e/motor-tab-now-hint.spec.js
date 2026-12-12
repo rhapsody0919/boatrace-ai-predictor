@@ -6,7 +6,7 @@ import { mockGeneration, raceId } from "./motorGenerationMock.js";
 test("レース詳細のモータ情報タブの今の値は、注記を画面に出さず見出しの「?」に書く", async ({ page }) => {
   await mockGeneration(page);
   await page.goto(`/race/${raceId}?tab=motor`);
-  const head = page.locator(".motor-condition-container .trc-head");
+  const head = page.locator(".motor-condition-container .mtc-now-head");
   await expect(head.locator(".trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
   await expect(page.locator(".motor-ranking-table")).toBeVisible();
 

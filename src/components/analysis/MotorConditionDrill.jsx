@@ -1,5 +1,5 @@
 /** MotorConditionChart のドリルダウンの画面と下の注記（MotorConditionChart.jsx から本文を字のまま移した） */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import MotorStatBadgeRow from "../MotorStatBadgeRow";
 import TermHintButton from "../race/TermHintButton.jsx";
@@ -263,25 +263,28 @@ function DrillView({ m, v }) {
   );
 }
 
-// 一覧と「今の値｜推移」。切り替えはレース詳細のタブだけ（オーナー 2026-11-25 承認のモック改訂2）。開いた最初は今の値
-// 「今の値｜推移」の状態と推移の取得は入口（MotorConditionChart）が持つ（plan.md §13）
+// 一覧（今の値）の下に推移を縦に両方出す（レース詳細のタブだけ。オーナー 2026-12-12「時系列のグラフはデフォルトで表示」。
+// 2026-11-25 の「今の値｜推移」の2択の札はやめた）。推移の取得は入口（MotorConditionChart）が持つ（plan.md §13）
 function MotorListArea({ m, v, scroll, scrollRef }) {
-  const { genView: view, setGenView: setView } = m;
   const [metric, setMetric] = useState("top2Rate");
+  const nowRef = useRef(null);
   const list = <MotorListView m={m} v={v} scroll={scroll} scrollRef={scrollRef} />;
   if (!m.embedded) return list;
-  const trend = view === "trend";
   return (
     <>
-      {trend && <MotorMetricChips metric={metric} setMetric={setMetric} />}
-      <MotorViewHead view={view} setView={setView} metric={metric}
-        nowHint={{ clipped: v.showPeriodToggle && v.clippedByGeneration, rowClick: m.drillDownMotor === null && !m.racePreGeneration, best: v.hasHighlightedCell }} />
-      {trend ? (
+      <div ref={nowRef} className="mtc-now-anchor">
+        <MotorViewHead view="now" metric={metric}
+          nowHint={{ clipped: v.showPeriodToggle && v.clippedByGeneration, rowClick: m.drillDownMotor === null && !m.racePreGeneration, best: v.hasHighlightedCell }} />
+      </div>
+      {list}
+      <section className="mtc-trend-section">
+        {/* 題を先に置き、札は推移の側だと分かるようにする（札が上の一覧を切り替えるように見えた。ファン評価 12/12 P2） */}
+        <MotorViewHead view="trend" metric={metric} />
+        <MotorMetricChips metric={metric} setMetric={setMetric} />
+        {/* 空の状態の「今の値へ」は、上の一覧へ戻す */}
         <MotorGenerationTrend gen={m.gen} venueCode={m.selectedVenue} raceId={m.selectedRace} rows={m.breakdown} metric={metric}
-          onShowNow={() => setView("now")} focusedBoat={m.focusedBoat} onFocusBoat={m.onFocusBoat} />
-      ) : (
-        list
-      )}
+          onShowNow={() => nowRef.current?.scrollIntoView({ block: "start" })} focusedBoat={m.focusedBoat} onFocusBoat={m.onFocusBoat} />
+      </section>
     </>
   );
 }
