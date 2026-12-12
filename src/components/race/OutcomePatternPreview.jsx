@@ -12,20 +12,31 @@ import { boatWinsOf } from "../../pure/outcomePreview.js";
 import { useBoat1Absent } from "../../hooks/useBoat1Absent.js";
 import "./OutcomePatternPreview.css";
 
+// 表の基準の艇。fixedBoat があればそれ、無ければ AI の本命。
+// 1号艇に固定したとき、直前情報で1号艇が欠場ならカードと同じく出さない（走らない艇の1着の出目を並べない）
+function usePreviewBoat({ prediction, selectedModel, fixedBoat, raceId }) {
+  const pickedBoat = useFirstBoat(prediction, selectedModel);
+  const boat1Absent = useBoat1Absent(fixedBoat === 1 ? raceId : null);
+  if (fixedBoat === 1 && boat1Absent) return null;
+  return fixedBoat ?? pickedBoat;
+}
+
 function OutcomePatternPreview({
   venueCode,
   venueName,
   prediction,
   selectedModel,
-  fixedBoat = null,
-  raceId = null,
+  fixedBoat,
+  raceId,
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
-  const pickedBoat = useFirstBoat(prediction, selectedModel);
-  // 1号艇に固定したとき、直前情報で1号艇が欠場ならカードと同じく出さない（走らない艇の1着の出目を並べない）
-  const boat1Absent = useBoat1Absent(fixedBoat === 1 ? raceId : null);
-  const firstBoat = fixedBoat === 1 && boat1Absent ? null : (fixedBoat ?? pickedBoat);
+  const firstBoat = usePreviewBoat({
+    prediction,
+    selectedModel,
+    fixedBoat,
+    raceId,
+  });
   const { outcomeData, loading, error } = useOutcomeData(
     expanded,
     venueCode,
