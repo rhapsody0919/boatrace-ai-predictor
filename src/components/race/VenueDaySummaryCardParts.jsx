@@ -22,6 +22,8 @@ function StatItem({ value, label, n, usual = null }) {
   const small = n > 0 && n < DAY_SMALL_N;
   return (
     <div className="vds-stat-item">
+      {/* 見出し → 値 → 母数 →（間）→ ふだん → 母数。2つの組を同じ形に並べる（visual-designer P2） */}
+      <span className="vds-stat-label">{label}</span>
       <span className={`vds-stat-value${small ? " vds-stat-value--small-n" : ""}`}>{value}</span>
       {/* この日の値の母数。狭い箱なので値の下の行に「Nレース中」（number-wording.md 9行目） */}
       {n > 0 && (
@@ -29,7 +31,6 @@ function StatItem({ value, label, n, usual = null }) {
           {t("venueDaySummary.usualCount", { n: n.toLocaleString() })}
         </span>
       )}
-      <span className="vds-stat-label">{label}</span>
       {/* 比べる相手（この会場のふだん）と母数。差は書かず値を並べる（plan.md §14、M2 結果） */}
       {usual && (
         <span className="vds-stat-usual" data-testid="vds-usual">
@@ -292,6 +293,7 @@ export function VenueDaySummaryContent({
                 since: slashDate(VENUE_GRADE_STATS_SINCE),
               })}
             />
+            <span className="vds-small-n-legend">{t("venueDaySummary.smallNLegend")}</span>
           </p>
         )}
         {usual.failed && (

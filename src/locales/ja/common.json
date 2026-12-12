@@ -4363,6 +4363,7 @@
     "usualValue": "ふだん {{value}}",
     "usualCount": "{{n}}レース中",
     "usualLegend": "ふだん＝この会場のレース（一般戦〜SG）",
+    "smallNLegend": "灰の字＝30レース未満の値（偶然でぶれやすい）",
     "usualPeriod": "{{since}}〜前日まで（毎日23時に更新）。過去の日を見ると、その日より後の日のレースも含みます",
     "usualFailed": "この会場のふだんの値を取得できませんでした",
     "collapsedTeaser": "確定{{n}}R・1号艇の逃げ率{{rate}}%",

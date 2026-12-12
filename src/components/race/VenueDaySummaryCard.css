@@ -162,3 +162,14 @@
 .vds-stat-value--small-n {
   color: var(--text-muted);
 }
+
+/* この日の値はいつも30レース未満で灰になる。ふだんの値がそれより濃く見えないよう、ふだんも灰にそろえる
+   （格は字の大きさと太さで付ける。ファン評価・visual-designer P2） */
+.vds-stat-usual {
+  color: var(--text-muted);
+}
+
+/* 灰の字の説明は1行に分ける（375px で「30レ／ース」と語の途中で割れた） */
+.vds-small-n-legend {
+  display: block;
+}
