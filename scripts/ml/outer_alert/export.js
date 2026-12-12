@@ -32,8 +32,8 @@ export const chunksOf = (xs, size) => Array.from({ length: Math.ceil(xs.length /
 
 /**
  * 今日のレースの入力（純関数）。raceRows は buildMainWindowRows の race_facts の形の行、entries は race_entries の行
- * 支部は race_entries.branch（出走表の取得 race_info が発走60分前に書く）を優先し、無ければ branchById（racer_profiles.branch、
- * 期の成績の取り込みが書く最新の支部）で埋める。朝 07:40・08:10 はほとんどのレースが取得の前で、race_entries.branch がほぼ空（12/11 の
+ * 支部は race_entries.branch（出走表の取得 race_info が発走60分前に書く）を優先し、無ければ branchById（racer_profiles.branch。新しい選手の
+ * 行を作るときと fan の手の流し込みでだけ書かれ、毎日の cron では直らない。移籍は年に0〜2人で、12/11 の出走表と 936/936 一致）で埋める。朝 07:40・08:10 はほとんどのレースが取得の前で、race_entries.branch がほぼ空（12/11 の
  * 07:40 の回で埋まり 0.6%）。翌日に組み直す値は race_entries.branch が入った後なので、埋めないと home が朝と翌日で食い違う（plan §9 の公開の条件）
  * @param {{ raceRows: object[], entries: object[], deadlines: Map<string, string|null>, seriesDayByVenue: Map<number, number>, branchById?: Map<number, string> }} input
  */
