@@ -4293,6 +4293,7 @@
       "jumpLabel": "Jump to table",
       "jumpOutcome": "To outcomes ↓",
       "jumpTechnique": "To techniques ↓",
+      "jumpSlit": "To the slit table ↓",
       "technique": {
         "title": "Winning techniques by venue",
         "cond": "Past year · {{n}} venues",
@@ -4300,6 +4301,43 @@
         "times": "{{n}}",
         "note": "Excludes cancelled and void races and races without a recorded technique. Nige largely overlaps with a 1st-place finish from course 1. Grey text means fewer than 30 races",
         "diff": "{{d}}pt"
+      },
+      "slit": {
+        "title": "Slit formation × course",
+        "caption": "Large figures are the selected rate (%). Green/red cells are higher/lower than races without that formation beyond chance; the small figure is the gap from \"any formation\" (pt). Grey figures: under 30 races. The picture shows the boats crossing the slit (orange line); further right is faster",
+        "cond": "All venues · {{period}} · Boat 1 class {{cls}}",
+        "periodLabel": "Period",
+        "clsLabel": "Boat 1 class",
+        "metricLabel": "Rate",
+        "period": {
+          "90": "Last 90 days",
+          "365": "Last 365 days",
+          "all": "All time"
+        },
+        "cls": {
+          "all": "All",
+          "A1": "A1",
+          "A2": "A2",
+          "B": "B class"
+        },
+        "metric": {
+          "first": "Win rate",
+          "top2": "Top 2",
+          "top3": "Top 3"
+        },
+        "anyForm": "Any formation",
+        "races": "of {{n}} races",
+        "formHead": "Formation",
+        "course": "Course",
+        "headline": "With {{form}}, the course {{course}} {{metric}} is {{rate}}% ({{diff}} vs {{base}}% for any formation)",
+        "window": "Races {{from}}–{{to}}",
+        "updating": "Days still being counted are left out. ",
+        "stale": "Stopped at {{date}}. ",
+        "missing": "{{n}} days not counted yet. ",
+        "empty": "Not counted yet (being prepared)",
+        "note": "Only races where all six boats have a race ST (races with a flying start, late start or scratch are excluded). A formation is the order at the moment the boats cross the slit, not the finishing order (same lines as Ryujin Sonar). One race can match two or more formations, and races matching none are counted only in the \"any formation\" row. Dead heats go by boat number. The period ends at the latest counted day",
+        "none": "None (0 races)",
+        "pt": "{{d}}pt"
       }
     }
   },
