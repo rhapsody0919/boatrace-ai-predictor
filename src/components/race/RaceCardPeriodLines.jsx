@@ -269,9 +269,15 @@ function usePeriodStats(players, raceDate) {
   return { ...current, retry: () => setAttempt((a) => a + 1) };
 }
 
-export default function RaceCardPeriodLines({ players, raceDate }) {
+// only を渡すと指標を1つに固定し、切り替えのボタンを出さない（/my のレースボードの期別の部品。指標1つが1部品）
+export default function RaceCardPeriodLines({
+  players,
+  raceDate,
+  only = null,
+}) {
   const { t } = useTranslation();
-  const [metric, setMetric] = useState("winRate");
+  const [picked, setMetric] = useState("winRate");
+  const metric = only ?? picked;
   const { result, failed, retry } = usePeriodStats(players, raceDate);
   // 枠の中に出し、表（useRaceAnalysisData）の取得の失敗と分ける
   if (failed)
@@ -287,10 +293,7 @@ export default function RaceCardPeriodLines({ players, raceDate }) {
     : { lines: [], missing: [] };
 
   return (
-    <section
-      className="rcpl"
-      aria-label={t(TITLE_OF[metric])}
-    >
+    <section className="rcpl" aria-label={t(TITLE_OF[metric])}>
       <div className="rcpl-head">
         {/* 読み方（左が古い・横の札・記録なし・級の○）は見出しの「?」へ（オーナー 2026-12-01「注釈は「?」へ」） */}
         <h4 className="rcpl-title">
@@ -303,19 +306,21 @@ export default function RaceCardPeriodLines({ players, raceDate }) {
             }
           />
         </h4>
-        <div className="rcpl-switch">
-          {Object.keys(PERIOD_LINE_METRICS).map((k) => (
-            <button
-              key={k}
-              type="button"
-              className="rcpl-chip"
-              aria-pressed={metric === k}
-              onClick={() => setMetric(k)}
-            >
-              {t(`raceCard.periodLines.${k}`)}
-            </button>
-          ))}
-        </div>
+        {!only && (
+          <div className="rcpl-switch">
+            {Object.keys(PERIOD_LINE_METRICS).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className="rcpl-chip"
+                aria-pressed={metric === k}
+                onClick={() => setMetric(k)}
+              >
+                {t(`raceCard.periodLines.${k}`)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       {!result ? (
         <p className="rcpl-note">{t("basicInfo.loading")}</p>

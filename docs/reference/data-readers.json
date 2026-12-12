@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3575,
+    "sourceFiles": 3576,
     "filesWithAccess": 364,
-    "tableReaders": 1074,
+    "tableReaders": 1075,
     "tableWriters": 220,
     "rpcCallers": 69,
     "nameMentions": 337,
@@ -8381,6 +8381,16 @@
           ]
         },
         {
+          "ref": "src/services/raceQueries4.js:211",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
           "ref": "src/services/racerQueries.js:19",
           "op": "select",
           "via": "client",
@@ -8857,6 +8867,7 @@
             "src/services/raceQueries3.js:165",
             "src/services/raceQueries3.js:327",
             "src/services/raceQueries3.js:84",
+            "src/services/raceQueries4.js:211",
             "src/services/racerQueries.js:103",
             "src/services/racerQueries.js:140",
             "src/services/racerQueries.js:19",
@@ -8972,6 +8983,7 @@
             "src/services/raceQueries3.js:165",
             "src/services/raceQueries3.js:327",
             "src/services/raceQueries3.js:84",
+            "src/services/raceQueries4.js:211",
             "src/services/racerQueries.js:140",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
@@ -9366,6 +9378,7 @@
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
             "src/services/raceQueries3.js:327",
+            "src/services/raceQueries4.js:211",
             "src/services/racerQueries.js:103",
             "src/services/racerQueries.js:140",
             "src/services/racerQueries.js:19",
