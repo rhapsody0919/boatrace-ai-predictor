@@ -1,0 +1,39 @@
+// /my の今日のボードの行から、同じ /my のレースボードを開く（R1b の2、docs/design/my-dashboard/race-board.md §2 の入口）。
+// 締切が近いレース・気になるレースの行は /my?race= を指し、押すとレースのタブに替わる（先に「今日」のタブを押していても）。
+// トップの締切が近いレースは今までどおりレース詳細を指す
+import { test, expect } from "./fixtures.js";
+
+const KEY = "boatai-user:layout:my";
+const partOf = (page, title) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: title }) });
+
+test("締切が近いレースの行は /my?race= を指し、押すとレースのタブで開く", async ({ page }) => {
+  await page.addInitScript((KEY) => {
+    localStorage.setItem("boatai:cookie-consent", "rejected");
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "my.upcomingDeadline" }] }));
+  }, KEY);
+  await page.goto("/my", { waitUntil: "domcontentloaded" });
+  await page.getByRole("tab", { name: "今日" }).click();
+  const link = partOf(page, "次に締切のレースと注意度").locator(".upcoming-deadline__link").first();
+  await expect(link).toHaveAttribute("href", /^\/my\?race=2026-12-05-\d{2}-\d{2}$/, { timeout: 20000 });
+  const href = await link.getAttribute("href");
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`${href.replace("?", "\\?")}$`));
+  await expect(page.getByRole("tab", { name: "レース" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("my-race-board")).toHaveAttribute("data-race-id", href.split("=")[1]);
+});
+
+test("気になるレースの行は /my?race= を指す", async ({ page }) => {
+  await page.addInitScript((KEY) => {
+    localStorage.setItem("boatai:cookie-consent", "rejected");
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "race.pins", params: { raceIds: ["2026-12-05-12-12"] } }] }));
+  }, KEY);
+  await page.goto("/my", { waitUntil: "domcontentloaded" });
+  await expect(partOf(page, "気になるレース").locator(".my-pins__row")).toHaveAttribute("href", "/my?race=2026-12-05-12-12", { timeout: 20000 });
+});
+
+test("トップの締切が近いレースは今までどおりレース詳細を指す", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const link = page.locator("section.upcoming-deadline .upcoming-deadline__link").first();
+  await expect(link).toHaveAttribute("href", /^\/race\/2026-12-05-\d{2}-\d{2}$/, { timeout: 20000 });
+});
