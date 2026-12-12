@@ -2860,7 +2860,7 @@
       "winRateNote": "💡 The national win rate on the race card (current value for national, all races) is calculated from recent results and does not match the rightmost term.",
       "winRateNotYet": "The next term ({{from}}–{{to}}) has not been imported yet.",
       "officialStLine": "Official avg ST {{value}} ({{from}}–{{to}})",
-      "tipStRank": "(#{{rank}} of 6)",
+      "tipStRank": "(#{{rank}} fastest of 6)",
       "tipValueRun": "{{metric}} {{value}}"
     },
     "title": "Racer record comparison",
