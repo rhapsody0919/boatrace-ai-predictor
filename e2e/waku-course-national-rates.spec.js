@@ -60,7 +60,10 @@ test("想定コースの表と全コース表に、全選手（全期間）の1�
   await expect(grid.locator("td .rwit-grid-value")).toHaveText(["61.0", "62.0", "63.0", "64.0", "65.0", "66.0"]);
   await page.locator(".rwit-chip", { hasText: "3連対率" }).click();
   await expect(grid.locator("td .rwit-grid-value").first()).toHaveText("71.0");
-  // 375px で全コース表の6列が横にあふれない（母数つきの全選手の行で広げない）
+  // 375px で全コース表の6列が横にあふれない（母数つきの全選手の行で広げない）。旧の spec と同じく1着率のタブで測る
+  // （2連対率・3連対率のタブは本人の行の「⚠100.0」で、全選手の行が無くても横スクロールになる）
+  await page.locator(".rwit-chip", { hasText: "1着率" }).click();
+  await expect(grid.locator("td .rwit-grid-value").first()).toHaveText("51.0");
   const fits = await page.locator(".rwit-grid-wrapper").evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
   expect(fits).toBe(true);
 });
