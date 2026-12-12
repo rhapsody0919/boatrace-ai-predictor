@@ -13,6 +13,18 @@ const smallSampleClass = (n) =>
   n !== null && n > 0 && n < SMALL_SAMPLE_THRESHOLD ? "drt-n-small-sample" : "";
 
 // 取得中は従来の凡例を保ち、全艇の今節に比較値が無いときだけ説明を省く。
+/** 今節の平均と母数（今節で値のある走の数。plan.md §14「母数は畳まない」、書き方は number-wording.md:9 の「N走」） */
+export function avgWithRuns(t, avg, n) {
+  return (
+    <>
+      {t("beforeInfo.avgAbbrev")} {avg.toFixed(2)}
+      {/* 値と母数の間で折れてよい（768px の英語で「6.82 (2 races)」が1塊になり表がはみ出した） */}
+      <wbr />
+      <span className="rbi-avg-runs">{t("beforeInfo.avgRuns", { n })}</span>
+    </>
+  );
+}
+
 export function hasNoMeetComparison(
   sortedPlayers,
   meetTrendByRacer,
@@ -101,7 +113,7 @@ function renderMeetExhibitionCell({
         {t("beforeInfo.prevAbbrev")} {prev.toFixed(2)}
       </span>
       <span className="drt-sub">
-        {t("beforeInfo.avgAbbrev")} {avg.toFixed(2)}
+        {avgWithRuns(t, avg, trend.length)}
       </span>
     </span>
   );

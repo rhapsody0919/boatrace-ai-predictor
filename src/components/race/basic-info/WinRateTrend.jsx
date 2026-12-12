@@ -20,6 +20,7 @@ export default function WinRateTrend({
   sortedPlayers,
   selectedBoat,
   renderPicker,
+  chartHeight,
 }) {
   const { t } = useTranslation();
   if (periodFailed)
@@ -62,6 +63,7 @@ export default function WinRateTrend({
             stepsByBoat={stepsByBoat}
             periods={steps.periods}
             selected={selected}
+            height={chartHeight}
           />
         </div>
         <div className="race-split__side">

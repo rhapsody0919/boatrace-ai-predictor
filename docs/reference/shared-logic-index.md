@@ -65,7 +65,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/meetModel.js` | — | makeMeet |
 | `src/pure/meetPageScope.js` | 節ページ（/venue/:venueCode/meet/:startDate、BOA-682）が対象にする節か。画面（src/utils/meetPageMod… | isOutOfScopeMeetTitle, MEET_PAGE_GRADES |
 | `src/pure/meetRows.js` | 今節タブ（RaceMeetTab）の表の行の組み立て（純関数、副作用なし）。 | buildRankingModel, buildForecastRows, buildForecastModel |
-| `src/pure/meetTrendRows.js` | RaceMeetTab の推移（6艇）の行と、選んだ1艇の走りの値を作る純関数（副作用なし）。 | buildTrendRowsRaw, buildTrendStats, buildSelectedModel, mdOf |
+| `src/pure/meetTrendRows.js` | RaceMeetTab の推移（6艇）の行と、選んだ1艇の走りの値を作る純関数（副作用なし）。 | rowsDateRange, buildTrendRowsRaw, buildTrendStats, buildSelectedModel, mdOf |
 | `src/pure/meetWinner.js` | 節の見出しの優勝者（決勝の1着）を選ぶ（G3 の点検の残4）。 | pickMeetWinner |
 | `src/pure/modelAssert.js` | — | assertObject, assertInt, assertIntOrNull, assertText, parseIsoDate ほか1件 |
 | `src/pure/motorChartView.js` | モーター調子（MotorConditionChart）の系列・列の整形（RA21、画面の部品から移した。振る舞いは変えない）。 | firstRateByDate, officialRateGapsOf, exhibitionChartDataOf, computeRateView, computeStatColumns ほか6件 |
@@ -102,6 +102,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/raceMotorBreakdown.js` | モータ情報タブの一覧表（getRaceMotorBreakdown の返り値）の行の組み立て。 | pastMotorRows, recalcMotorRows, commonStatsPeriodStart, settleMotorBreakdown |
 | `src/pure/raceStageConfig.js` | レースステージ（予選/準優勝戦/優勝戦等）のバッジ表示設定 | getRaceStageKey, isFinalStage, getRaceStageBadge, getRaceStageCategory, raceStageLabel |
 | `src/pure/raceTabHref.js` | レース詳細へのリンク先のタブ。人のカード（RaceCard・VenueRaceBlock は RaceCardState から）とボット向け HTML のモデル… | aiTabHref, raceDetailHref |
+| `src/pure/racecardRateWindow.js` | 公式の出走表の勝率・2連率・3連率の集計の窓（公式「本サイトについて」の「出走表 勝率 2連率 3連率 算出期間」）。 | racecardRateWindowOf |
 | `src/pure/racerAge.js` | 選手の満年齢（選手ページの PC の見出し、pc-zero 4/5）。生年月日と今日（どちらも "YYYY-MM-DD"、今日は JST）から数える。 | racerAgeOn |
 | `src/pure/racerBoatReturns.js` | 選手ページの枠番別回収率（表と、枠番ごとの通算の推移）を、絞り込みが効く走ごとの履歴から数える | matchesFilter, boatReturnRows, boatReturnSeries, boatTopWinShares, BIG_WIN_PAYOUT |
 | `src/pure/racerCareerStats.js` | — | isCareerFinalStage, isCareerStart, careerFinishPoints, careerWinRate, isCareerFinalAppearance ほか2件 |
@@ -160,6 +161,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/venueLead.js` | — | venueLeadOf |
 | `src/pure/venueMeetMotors.js` | 会場ページの「今節のモーター」の計算（BOA-1744。設計は docs/design/venue-meet-motors/plan.md、 | motorRates, monthsBetween, monthlyCumulative, pickHighLow, tableRows ほか5件 |
 | `src/pure/venueModel.js` | — | makeVenue |
+| `src/pure/venueUsualRates.js` | — | venueUsualRates |
 | `src/pure/venueWindRows.js` | 会場ページの特徴の節「風の向きと強さで、1コースの1着率は変わる？」の行を組む（会場の特徴のレーン、オーナー承認 2026-12-05）。 | venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID, VENUE_WIND_BIN_KEYS ほか4件 |
 | `src/pure/venueWindToday.js` | 会場ページの風の表（#wind）に、今日の風を上乗せする値を組む（会場の特徴のレーン。形は見本 v3、オーナー 2026-12-06「方位つきで作って」→「1行… | compassKeyOf, venueWindToday |
 | `src/pure/visitDays.js` | — | VISIT_DAYS_KEY, VISIT_WINDOW_DAYS, nextVisitDays, favHolder |
@@ -431,6 +433,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/racerSeasonStats.js` | — | getSeasonStatsUrl, isRacerPageNotFound, derivePeriodLabel, parseSeasonStatsHtml, scrapeSeasonStats ほか2件 |
 | `scripts/lib/racerSexRows.js` | 選手の性別の表 racer_sex（214）の書き手。fan（期別成績、1=男・2=女）から、選手1人に1行を書く。 | buildRacerSexRows, planRacerSexWrites, syncRacerSex, RACER_SEX_TABLE |
 | `scripts/lib/racerSnapshotPlan.js` | 選手ページのスナップショット（BOA-848）を、このビルドで作るか・どの選手を作るかを決める。 | planRacerSnapshots, canSaveRacerSnapshot, decideRacerSnapshotSource, sourceChangedDuringCopy, olderIso ほか4件 |
+| `scripts/lib/racerStRankingJob.js` | スタートの速さランキングの元の表（racer_st_ranking）を毎朝数え直す（api/cron/racer-st-ranking.js）。 | racerBands, buildRankingRows, checkYesterdayResults, runRacerStRankingJob, RANKING_TABLE ほか2件 |
 | `scripts/lib/racerStStats.js` | 選手のST統計（racer_aggregated_stats の avg_st / avg_st_last_30 / st_stddev / | countsAsStart, computeRacerStStats, fetchRacerEntries, fetchStartTimingsForEntries, RECENT_ST_WINDOW ほか1件 |
 | `scripts/lib/raceresultBackfill/io.js` | 結果のページの気象の取り直し（段2a）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/wea… | listTargets, hasWeatherTable, writeWeather, listStoredRaceIds, listStoredRow |
 | `scripts/lib/raceresultBackfill/job.js` | 結果のページ（raceresult）の気象の取り直し（段2a）のジョブ。api/cron/raceresult-backfill.js が共通ラッパの run … | runRaceresultBackfill, RACERESULT_BACKFILL_JOB, initialCursor |
@@ -489,7 +492,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/scrapeJobs/preRaceHandlers.js` | レース情報（A1）・展示（A2）の Vercel Cron ハンドラー（共通ラッパ cronWrapper.js に渡す関数の組み立て）。 | parsePreRaceId, createScheduleLoader, createSeriesDayLoader, createRaceInfoSlotHandler, createExhibitionSlotHandler ほか5件 |
 | `scripts/lib/scrapeJobs/predictionOddsHandlers.js` | 買い目オッズ（A4、prediction_odds）を、A3（オッズ取得、race_odds）の成功フックから導出する（BOA-404、 | fetchPredictionsByModel, fetchLatestRaceOdds, deriveRowsForRaces, buildShadowDigest, deriveAndUpsertPredictionOdds ほか3件 |
 | `scripts/lib/scrapeJobs/registry.js` | ジョブレジストリ: 窓・許容幅・再試行・リース・並列度・実行時間の定義（plan.md §3.6・§4.3・§4.4）。 | nextPollTime, graceOverridesOf, windowJobNames, slotDefsFor, validateRegistry ほか3件 |
-| `scripts/lib/scrapeJobs/registryParts.js` | registry.js から移した、レジストリの定義を読む小さな純関数（registryValidate.js と registry.js が共有する。循環を避… | isCatchupOffset, isWeightOnlyOffset, mainWindowOffsetsOf, graceMinFor, activeMinutesOf ほか4件 |
+| `scripts/lib/scrapeJobs/registryParts.js` | registry.js から移した、レジストリの定義を読む小さな純関数（registryValidate.js と registry.js が共有する。循環を避… | isCatchupOffset, isWeightOnlyOffset, mainWindowOffsetsOf, graceMinFor, activeMinutesOf ほか5件 |
 | `scripts/lib/scrapeJobs/registryValidate.js` | registry.js の validateRegistry から移した、ジョブ定義ごとの検査（problems へ追記する。順・文は元のまま）。 | validateJobDef |
 | `scripts/lib/scrapeJobs/resultDigest.js` | 結果取得（A6）の shadow で記録する result_digest（scrape_slots.result_digest）の計算。 | pickResultColumns, pickStartTimingColumns, computeResultDigest, RESULT_DIGEST_COLUMNS, START_TIMING_DIGEST_COLUMNS |
 | `scripts/lib/scrapeJobs/resultHandlerParts.js` | resultHandlers.js の catch-up（createResultCatchupRun）と Kファイル同期（createKFileSyncRun… | catchupCandidates, summarizeCatchupResults, expiredResultSlots, racesWithoutConfirmedCancellation, openResultSlots ほか9件 |
@@ -804,4 +807,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 762 ファイル / export 4098 件。
+対象 765 ファイル / export 4109 件。

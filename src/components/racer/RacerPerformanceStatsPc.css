@@ -38,14 +38,16 @@
     grid-row: 4;
   }
 
-  #racer-stats > .racer-stat-cards-grid + .racer-stat-chart {
+  /* 平均ST の札と勝率の推移の間に「スタートの速さ」の札（左の列の5段目、RacerStartSpeedCard.css）が入っても同じ置き場 */
+  #racer-stats > .racer-stat-cards-grid + .racer-stat-chart,
+  #racer-stats > .racer-start-speed + .racer-stat-chart {
     grid-column: 1;
     grid-row: 3;
   }
 
   #racer-stats > .racer-stat-chart + .racer-cond-stats {
     grid-column: 2;
-    grid-row: 2 / span 3;
+    grid-row: 2 / span 4;
   }
 
   /* 右の列は1つの入れ物にまとめ、会場別が長くても枠番別と決まり手の間を空けない（ファン評価 P2） */

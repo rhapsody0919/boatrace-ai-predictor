@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3533,
-    "filesWithAccess": 359,
-    "tableReaders": 1062,
+    "sourceFiles": 3544,
+    "filesWithAccess": 360,
+    "tableReaders": 1065,
     "tableWriters": 219,
-    "rpcCallers": 65,
+    "rpcCallers": 66,
     "nameMentions": 336,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 32,
+    "notInSnapshot": 33,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 79
@@ -7914,7 +7914,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/ml/outer_alert/export.js:125",
+          "ref": "scripts/ml/outer_alert/export.js:138",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -8316,7 +8316,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries2.js:269",
+          "ref": "src/services/raceQueries2.js:271",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8844,7 +8844,7 @@
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:163",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -8959,7 +8959,7 @@
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:163",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -9354,7 +9354,7 @@
             "src/services/raceQueries.js:276",
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -9804,7 +9804,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:325",
+          "ref": "src/services/raceQueries2.js:328",
           "op": "select",
           "via": "client",
           "columns": [
@@ -9872,7 +9872,7 @@
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
             "scripts/maintenance/check-odds-shadow.js:201",
-            "src/services/raceQueries2.js:325",
+            "src/services/raceQueries2.js:328",
             "src/services/sherlockService.js:80"
           ],
           "writers": [],
@@ -9888,7 +9888,7 @@
             "scripts/daily/scrape-odds.js:294",
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
-            "src/services/raceQueries2.js:325",
+            "src/services/raceQueries2.js:328",
             "src/services/sherlockService.js:80"
           ],
           "writers": [],
@@ -11589,6 +11589,12 @@
           "columns": [
             "race_id"
           ]
+        },
+        {
+          "ref": "scripts/lib/racerStRankingJob.js:63",
+          "op": "select",
+          "via": "helper:countOf",
+          "columns": []
         },
         {
           "ref": "scripts/lib/slitCourseDailyJob.js:38",
@@ -14985,7 +14991,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:275",
+          "ref": "src/services/raceQueries2.js:277",
           "op": "select",
           "via": "client",
           "columns": [
@@ -15050,7 +15056,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:72",
@@ -15065,7 +15071,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:72",
@@ -15078,7 +15084,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:79"
@@ -15180,7 +15186,7 @@
         },
         "avg_st": {
           "readers": [
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227"
           ],
           "writers": [],
@@ -15887,6 +15893,12 @@
           "ref": "scripts/maintenance/verifyData/sns-x-delete-scenes-1.js:70",
           "op": "rest",
           "via": "rest",
+          "columns": []
+        },
+        {
+          "ref": "scripts/ml/outer_alert/export.js:117",
+          "op": "select",
+          "via": "helper:fetchAll",
           "columns": []
         },
         {
@@ -19507,6 +19519,7 @@
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "racer_st_ranking",
         "raceresult_backfill",
         "races_init",
         "release_dispatch",
@@ -20082,6 +20095,7 @@
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "racer_st_ranking",
         "raceresult_backfill",
         "races_init",
         "release_dispatch",
@@ -30855,6 +30869,28 @@
       }
     },
     {
+      "job": "racer_st_ranking",
+      "entry": "api/cron/racer-st-ranking.js",
+      "reachableFiles": 29,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "raceresult_backfill",
       "entry": "api/cron/raceresult-backfill.js",
       "reachableFiles": 37,
@@ -31340,6 +31376,13 @@
     },
     {
       "kind": "rpc",
+      "name": "compute_racer_st_ranking",
+      "refs": [
+        "scripts/lib/racerStRankingJob.js:107"
+      ]
+    },
+    {
+      "kind": "rpc",
       "name": "fail",
       "refs": [
         "scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:301"
@@ -31385,7 +31428,7 @@
       "name": "outer_alert_racer_history",
       "refs": [
         "scripts/daily/generate-rookie-daily.js:129",
-        "scripts/ml/outer_alert/export.js:104"
+        "scripts/ml/outer_alert/export.js:107"
       ]
     },
     {
@@ -31551,7 +31594,8 @@
       "kind": "table",
       "name": "run_facts",
       "refs": [
-        "scripts/lib/raceFactsWrite.js:29"
+        "scripts/lib/raceFactsWrite.js:29",
+        "scripts/lib/racerStRankingJob.js:76"
       ]
     },
     {

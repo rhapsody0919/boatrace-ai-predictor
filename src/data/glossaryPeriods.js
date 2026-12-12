@@ -5,7 +5,8 @@
  * 「2019/4/1〜レースの前日」は龍神ソナーの過去レース（scripts/ml/analogy/v16_morning.py の POOL_FROM と cutoff）と、
  * イン崩れ注意度の帯（scripts/lib/inCaution.js）の期間
  */
-const POOL = "期間: 2019/4/1〜レースの前日";
+// 堅い？荒れる？のシート・セオリーカードの件数の札の下の1行も同じ（M2、取りまとめ 12/12）
+export const POOL = "期間: 2019/4/1〜レースの前日";
 
 const PERIODS = Object.freeze({
   勝率差: POOL,

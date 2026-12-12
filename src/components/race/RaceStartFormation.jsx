@@ -13,8 +13,11 @@ const LINE_X = W - 56;
 // 遅い艇でも左の札（コース・艇番・「前付け」の札の右端 110）に重ならない位置で止める。艇の長さは40なので
 // 舳先は 154 以上（ST 約0.32秒より遅い艇はここで止まる。桐生 2026-09-25 1R の 0.33 が前付けの札に重なった）
 const MIN_X = 154;
-// 艇の右に置く数字（「F.04」「0.15 最速」）の幅の目安
+// 艇の右に置く数字（「F.04」「0.15」）の幅の目安と、「最速」（空白＋2字、13px）を足す分。
+// 右に置くとスリットの線をまたぐ艇（線に近い速い艇・F）は艇の左に置く。線に近い艇の数字が左に縦にそろい、
+// 線が字を横切らない（最速の艇の「最速」が絵の右端で切れ、線が数字を横切っていた。visual-designer 2026-12-12）
 const LABEL_W = 44;
+const FASTEST_W = 30;
 
 const K = "result.startFormation";
 
@@ -102,6 +105,7 @@ function StHull({ r, y, color, t }) {
     W - 4,
     Math.max(MIN_X, LINE_X - ((r.flying ? -r.st : r.st) / SPB) * L),
   );
+  const left = x + LABEL_W + (r.fastest ? FASTEST_W : 0) > LINE_X;
   return (
     <>
       <path
@@ -112,11 +116,11 @@ function StHull({ r, y, color, t }) {
         strokeWidth={r.flying ? 2.5 : 1}
         strokeOpacity={r.flying ? 1 : 0.6}
       />
-      {/* 数字は艇の右。右に収まらない大きな F だけ艇の左に置く */}
+      {/* 数字は艇の右。右に置くとスリットの線をまたぐときは艇の左（艇の長さ40＋間4） */}
       <text
-        x={x + LABEL_W > W ? x - 47 : x + 4}
+        x={left ? x - 44 : x + 4}
         y={y + 4}
-        textAnchor={x + LABEL_W > W ? "end" : undefined}
+        textAnchor={left ? "end" : undefined}
         className={`rr-fm-st${r.flying ? " rr-fm-flying" : ""}`}
       >
         {formationStText(r.st, r.flying)}

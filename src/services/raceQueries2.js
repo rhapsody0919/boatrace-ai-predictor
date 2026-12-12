@@ -247,10 +247,10 @@ export function getRaceRacerStats(raceId) {
  * 埋めずに「—」にする
  * @param {string} raceId
  * @returns {Promise<{period: {periodYear: number, periodNo: number, calcFrom: string, calcTo: string}|null,
- *   rows: Array<{boatNumber: number, avgSt: number}>}>}
+ *   meetStart: string|null, rows: Array<{boatNumber: number, avgSt: number}>}>}
  */
 export function getRaceOfficialAvgSt(raceId) {
-    return withCache(`race-official-avg-st-v2-${raceId}`, async () => {
+    return withCache(`race-official-avg-st-v3-${raceId}`, async () => {
       if (!supabase) throw new Error("Supabase client not initialized");
       const raceDate = raceId?.slice(0, 10);
       const venueCode = Number(raceId?.slice(11, 13));
@@ -263,14 +263,16 @@ export function getRaceOfficialAvgSt(raceId) {
         .gte("end_date", raceDate)
         .order("start_date", { ascending: false })
         .limit(1);
-      const period = officialPeriodOf(series?.[0]?.start_date ?? raceDate);
-      if (!period) return { period: null, rows: [] };
+      // 節の初日（出走表の勝率・2連率・3連率の窓は節の初日で決まる。src/pure/racecardRateWindow.js）。節が無ければ null
+      const meetStart = series?.[0]?.start_date ?? null;
+      const period = officialPeriodOf(meetStart ?? raceDate);
+      if (!period) return { period: null, meetStart, rows: [] };
       const { data: entries } = await supabase
         .from("race_entries")
         .select("boat_number, racer_id")
         .eq("race_id", raceId);
       const ids = (entries ?? []).map((e) => e.racer_id).filter(Boolean);
-      if (ids.length === 0) return { period, rows: [] };
+      if (ids.length === 0) return { period, meetStart, rows: [] };
       const { data } = await supabase
         .from("racer_period_stats")
         .select("racer_id, avg_st")
@@ -284,6 +286,7 @@ export function getRaceOfficialAvgSt(raceId) {
       );
       return {
         period,
+        meetStart,
         rows: (entries ?? [])
           .filter((e) => byRacer.has(e.racer_id))
           .map((e) => ({

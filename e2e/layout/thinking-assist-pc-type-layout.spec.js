@@ -27,7 +27,10 @@ test.describe("レイアウト: 思考アシストの PC の字の段", () => {
     await routeThinkingAssistV16(page);
     await page.goto(`/race/${THINKING_ASSIST_RACE}/assist`);
     await expect(page.locator(".ta-lane").first()).toBeVisible({ timeout: 30000 });
-    await expect(page.locator(".ta-foot")).toBeVisible();
+    // 1440px 以上は下の帯の代わりに右の買い目の面（思考アシストの PC 案A 2/2、オーナー 2026-12-09）
+    await expect(
+      page.locator(page.viewportSize().width >= 1440 ? ".ta-rail-bet" : ".ta-foot"),
+    ).toBeVisible();
     const wide = page.viewportSize().width >= 1200;
     const small = await smallTexts(page, 13);
     if (wide) expect(small, "13px 未満の字").toEqual([]);

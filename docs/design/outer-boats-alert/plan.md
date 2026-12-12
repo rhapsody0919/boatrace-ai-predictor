@@ -43,7 +43,7 @@ outer_alert_predictions・outer_alert_daily・rookie_daily・rookie_milestones �
 | maezuke・form・race_maezuke_max_outer | run_facts の月ごとの集計、前月末まで | RPC で直近9か月の月ごとの集計（研究の monthlySql と同じ式） | 差なし |
 | nwr_rank・nwr_minus_b1・n_a1・b1_cls・gap_band・venue_boat | レースの中の相対 | 同じ計算 | 差なし |
 | （使わない）b2・b2_rank・w | ボート2連率・その順位・体重 | 読まない | 12/9 の検証で外した（§3）。体重は学習（B の登録体重）と本番（出走表の当日の体重）で意味が違い、抜いても 2023 で悪くならない。ボート2連率は抜いた方が良い |
-| home（M） | 支部の都道府県が会場の都道府県と同じか（研究の more_model.py の VENUE_PREF。支部が無ければ NaN） | race_entries.branch と同じ表 | 本体の期の 2026-02〜09 は branch が大半欠けで、評価の多くは NaN の枝 |
+| home（M） | 支部の都道府県が会場の都道府県と同じか（研究の more_model.py の VENUE_PREF。支部が無ければ NaN） | race_entries.branch と同じ表 | 本体の期の 2026-02〜09 は branch が大半欠け。モデルは home の欠けを学んでおらず（分岐91個が全部欠けの扱い None）、NaN は 0（地元でない）と読まれる。朝は出走表の取得の前で branch がほぼ空なので、racer_profiles.branch で埋める（export.js、data-scientist 2026-12-12） |
 | c_n・c_win・c_top3（M） | run_facts のその艇番のコースに入った走の数・1着率・3着内率。直近12か月・前月末まで、5走未満は NaN | RPC の月×コースの集計（db-draft の course） | 研究の fetch_more.js の courseSql と同じ式にする |
 
 窓に走が無いときの規則（研究の window_sums に合わせる）: c_n・f6・sr_n は 0、c_win・c_top3・st6・sr_pts は NaN。研究で c_n が NaN になる行（そのコースに全期間で一度も入っていない選手。全期間には後の月も含まれる、2024 年以降で 554 行）は本番では 0 になる。既知の差として記録し、pytest の純粋関数で守る
