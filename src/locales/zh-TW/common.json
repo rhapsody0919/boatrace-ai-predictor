@@ -5272,6 +5272,11 @@
     "race": {
       "guideTitle": "選擇要看的比賽",
       "guideHint": "點今日看板的「即將截止的比賽」「收藏選手出賽」「關注的比賽」的列即可開啟",
+      "pickVenue": "選擇賽場",
+      "pickRace": "選擇場次",
+      "pickNone": "今天沒有比賽",
+      "pickClosed": "（已截止）",
+      "pickCancelled": "（停賽）",
       "invalid": "無法讀取比賽，已回到今日看板",
       "prev": "上一場（{{race}}R）",
       "next": "下一場（{{race}}R）",

@@ -5272,6 +5272,11 @@
     "race": {
       "guideTitle": "見るレースを選ぶ",
       "guideHint": "今日のボードの「締切が近いレース」「お気に入り選手の出走」「気になるレース」の行を押すと開く",
+      "pickVenue": "会場を選ぶ",
+      "pickRace": "R を選ぶ",
+      "pickNone": "今日の開催は無い",
+      "pickClosed": "（締切済）",
+      "pickCancelled": "（中止）",
       "invalid": "レースが読めないので、今日のボードに戻した",
       "prev": "前のレース（{{race}}R）",
       "next": "次のレース（{{race}}R）",
