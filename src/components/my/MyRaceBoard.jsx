@@ -80,13 +80,14 @@ function MyRacePicker({ raceId }) {
   const today = getTodayJST();
   const { status, races, retry } = useRaceDay(today);
   const open = raceId ? parseRaceId(raceId) : null;
-  const openVenue = open?.date === today ? open.venueCode : "";
+  const openVenue = open?.date === today ? String(open.venueCode) : "";
   // 選んだ場は開いているレースごとに持つ（前後の R で別のレースへ移ったら、その場に戻す）
   const [chosen, setChosen] = useState({ forVenue: openVenue, venue: openVenue });
   const venue = chosen.forVenue === openVenue ? chosen.venue : openVenue;
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
-  const venues = [...new Set((races ?? []).map((r) => r.venueCode))].sort();
-  const venueRaces = (races ?? []).filter((r) => r.venueCode === venue).sort((a, b) => a.raceNumber - b.raceNumber);
+  // venueCode は数（parseRaceId）のことも文字のこともある。select の値と比べるので "12" の形にそろえる
+  const venues = [...new Set((races ?? []).map((r) => String(Number(r.venueCode))))].sort();
+  const venueRaces = (races ?? []).filter((r) => String(Number(r.venueCode)) === venue).sort((a, b) => a.raceNumber - b.raceNumber);
   const pickRace = (e) => {
     if (e.target.value) navigate(`/my?race=${e.target.value}`, { state: { myEntry: "my_page" } });
   };
