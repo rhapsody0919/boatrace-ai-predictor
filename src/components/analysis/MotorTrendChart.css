@@ -176,11 +176,11 @@ p.mtc-tip-wrap {
   white-space: nowrap;
 }
 
-/* PC は字を 13px 未満にしない（オーナー 2026-12-09）。推移の見出しの出どころの札。
+/* PC は字を 13px 未満にしない（オーナー 2026-12-09）。推移の見出しの出どころの札は 13px（見出しの 15px の太字より一段下。14px では張り合う、visual-designer 12/13）。
    上の基本の規則（11px）より後に置く（前に置くと同じ強さの基本の規則に負けて 11px のままになっていた） */
 @media (min-width: 1200px) {
   .mtc-tag {
-    font-size: var(--font-size-pc-note);
+    font-size: var(--font-size-2xs);
   }
 }
 .mtc-head > .mtc-tag + .term-hint {

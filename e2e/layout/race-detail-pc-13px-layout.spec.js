@@ -36,14 +36,20 @@ test.describe("レイアウト: PC のレース詳細の小さい字（2026-12-1
         await expect.poll(async () => Math.min(...(await sizes(page, sel))), { message: `${sel} の字` }).toBeGreaterThanOrEqual(12.95);
       }
       if (tab === "beforeInfo") {
-        // 「最速」の字は、下の値の枠（rect）に重ならない
+        // 「最速」の字は、下の値の枠（rect）と 2px 以上空ける
         const gap = await page.evaluate(() => {
           const g = document.querySelector(".rbi-exhibition-fastest");
           const mark = g.querySelector("text:not(.recharts-label)").getBoundingClientRect();
           const box = g.querySelector("rect").getBoundingClientRect();
           return box.top - mark.bottom;
         });
-        expect(gap, "「最速」と値の枠の間").toBeGreaterThanOrEqual(0);
+        expect(gap, "「最速」と値の枠の間").toBeGreaterThanOrEqual(2);
+        // 最速の艇の棒はいつも一番高いので、「最速」は図の上端で切れやすい
+        const top = await page.evaluate(() => {
+          const mark = document.querySelector(".rbi-exhibition-fastest text:not(.recharts-label)");
+          return mark.getBoundingClientRect().top - mark.closest("svg").getBoundingClientRect().top;
+        });
+        expect(top, "「最速」の上端と図の上端の間").toBeGreaterThanOrEqual(0);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
       await page.setViewportSize({ width: 1199, height: 800 });
