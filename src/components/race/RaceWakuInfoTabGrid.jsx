@@ -73,7 +73,7 @@ function GridCell({ cell, rowKey, openCell, selectedNumber, toggleCell, t }) {
         <span
           className={`rwit-grid-n${isSmallSample ? " is-small-sample" : ""}`}
         >
-          {t("wakuInfo.sampleCount", { n: cell.n })}
+          {t("wakuInfo.cellRunsOf", { n: cell.n })}
         </span>
       </button>
     </td>
