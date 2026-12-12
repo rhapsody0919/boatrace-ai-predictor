@@ -5,6 +5,7 @@ import { parseRaceId } from "../../utils/raceId";
 import InlineFetchError from "../InlineFetchError";
 import SeriesTrendChart from "../race/assist/SeriesTrendChart";
 import "./MyRaceMeetScore.css";
+import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
 
 /**
  * /my のレースボードの部品の中身（docs/design/my-dashboard/race-board.md §3〜§5）。
@@ -27,9 +28,8 @@ export function MyRaceRecent10Part() {
 }
 
 /** R2: 期別の勝率（線は src/components/common/TrendLegend.jsx） */
-export function MyRacePeriodWinRatePart() {
-  const { t } = useTranslation();
-  return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.period.placeholder")}</p>;
+export function MyRacePeriodWinRatePart({ raceId }) {
+  return <MyRacePeriodWinRate raceId={raceId} />;
 }
 
 /**
