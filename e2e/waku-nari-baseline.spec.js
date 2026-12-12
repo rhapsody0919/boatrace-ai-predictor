@@ -38,9 +38,9 @@ async function openWakuTab(page, { failed }) {
 test("枠なり進入率の後ろに、全選手が同じ枠から出たときの率と、偶然の幅を超えた向きが出る", async ({ page }) => {
   await openWakuTab(page, { failed: false });
   const line = page.locator(".rwit-waku-nari");
-  await expect(line).toContainText(/この選手の枠なり進入率は\d+％（直近\d+走）。全選手が同じ枠から出たときは50％/);
-  // 選手の枠なり率は 50% を大きく超える（全選手の実測は約91%）ので「多い」
-  await expect(line.locator("strong")).toHaveText("（全選手より多い）");
+  await expect(line).toContainText(/この選手の枠なり進入率は\d+％（直近\d+走）。全選手で枠の出方をそろえると50％/);
+  // 選手の枠なり率は 50% を大きく超える（全選手の実測は約91%）ので「この選手のほうが多い」
+  await expect(line.locator("strong")).toHaveText("（この選手のほうが多い）");
   await line.locator(".term-hint__button").click();
   const popover = page.locator(".term-hint__popover");
   await expect(popover.locator(".term-hint__period")).toContainText("2025/12/2〜2026/8/10");
