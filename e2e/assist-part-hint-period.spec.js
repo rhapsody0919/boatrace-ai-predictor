@@ -1,12 +1,12 @@
 // 思考アシストの部品の見出し（本番のスタートの形・もし{形}になったら・{X}号艇を軸にしたときの2着）の「?」が用語のシートを開き、
-// 意味の次に「期間: 2019/04/01〜レースの前日」の1行を出すこと（M2、plan.md §14、取りまとめ 12/12）。ページ上の見出しには期間を書かない
+// 意味の次に「期間: 2019/4/1〜レースの前日」の1行を出すこと（M2、plan.md §14、取りまとめ 12/12）。ページ上の見出しには期間を書かない
 import { test, expect } from "./fixtures.js";
 import {
   THINKING_ASSIST_RACE,
   routeThinkingAssistV16,
 } from "./thinking-assist-fixture.js";
 
-const POOL = "期間: 2019/04/01〜レースの前日";
+const POOL = "期間: 2019/4/1〜レースの前日";
 
 test.beforeEach(async ({ page }) => {
   await routeThinkingAssistV16(page);

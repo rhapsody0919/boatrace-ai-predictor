@@ -3,7 +3,7 @@
  * 中は 意味（lead）→ 期間（period）→ 読み方（items）。thinkingAssistCopy.js が大きさの上限にあるので分けた。
  * 期間は龍神ソナーの過去レース（scripts/ml/analogy/v16_morning.py の POOL_FROM と cutoff）と同じ。scenario.period で確かめた
  */
-const POOL = "期間: 2019/04/01〜レースの前日";
+const POOL = "期間: 2019/4/1〜レースの前日";
 
 export const GLOSSARY_ASSIST_PARTS = Object.freeze({
   スタートの形: {
