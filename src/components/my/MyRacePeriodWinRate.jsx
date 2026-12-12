@@ -45,7 +45,7 @@ export default function MyRacePeriodWinRate({ raceId }) {
   if (!players) return <p className="rcpl-note">{t("basicInfo.loading")}</p>;
   if (players.length === 0)
     return (
-      <p className="rcpl-note">{t("myBoard.raceBody.period.noEntries")}</p>
+      <p className="rcpl-note">{t("myBoard.race.none")}</p>
     );
   return (
     <RaceCardPeriodLines
