@@ -89,3 +89,10 @@
     max-width: 480px;
   }
 }
+
+/* PC（1200px 以上）は説明と断りの行を注の段（14px、オーナー承認 2026-12-09）。スマホの 12px はそのまま */
+@media (min-width: 1200px) {
+  .home-caution-entry__desc {
+    font-size: var(--font-size-pc-note);
+  }
+}
