@@ -7,6 +7,7 @@ import {
   RacerOfficialStats,
 } from "../components/racer";
 import { RacerPageToc } from "../components/racer/RacerPageToc";
+import RacerOfficialStatsLoading from "../components/racer/RacerOfficialStatsLoading";
 import RacerFrontTaking from "../components/racer/RacerFrontTaking";
 import RacerSummaryBlock from "../components/racer/RacerSummaryBlock";
 import RacerTodayRuns from "../components/racer/RacerTodayRuns";
@@ -21,11 +22,9 @@ import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
 
 function PeriodSection({ periodFailed, periodRows, onRetry, racerName, courseBaseline }) {
   if (periodFailed) return <InlineFetchError onRetry={onRetry} />;
-  return (
-    periodRows && (
-      <RacerOfficialStats rows={periodRows} racerName={racerName} courseBaseline={courseBaseline} />
-    )
-  );
+  // 期別の行が届く前は、読み終わりと同じ見出しと表の頭の枠で場所を取る（届いた時に下の節が跳ねない）
+  if (!periodRows) return <RacerOfficialStatsLoading racerName={racerName} />;
+  return <RacerOfficialStats rows={periodRows} racerName={racerName} courseBaseline={courseBaseline} />;
 }
 
 // プロフィールからニュースまでの節（PC とスマホで同じ並び）
