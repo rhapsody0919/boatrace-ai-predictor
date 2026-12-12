@@ -2854,7 +2854,7 @@
       "winRateNote": "💡 출주표의 전국 승률(현재 값의 전국·전체 레이스)은 최근 성적으로 산출한 값이라 오른쪽 끝 기와 일치하지 않습니다.",
       "winRateNotYet": "오른쪽 끝 다음 기({{from}}~{{to}})는 아직 반영되지 않았습니다.",
       "officialStLine": "공식 평균 ST {{value}}({{from}}~{{to}})",
-      "tipStRank": "(6척 중 {{rank}}번째)",
+      "tipStRank": "(6척 중 {{rank}}번째로 빠름)",
       "tipValueRun": "{{metric}} {{value}}"
     },
     "title": "선수 성적 비교",
