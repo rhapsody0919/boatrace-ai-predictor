@@ -25,9 +25,10 @@ export default function MyRaceBefore({ raceId }) {
     exhibitionTime: analysis.exhibitionTime, stRows: analysis.stPredictability, maintenance: analysis.motorMaintenance,
   });
   const dash = "—";
+  // 展示の前は空の表を出さず、一言だけ（既定の先頭の部品が空の6行で場所を取らないように。ファン評価 P2）
+  if (!exhibited) return <p className="my-before__note" data-testid="my-race-before">{t("myBoard.raceBody.before.notYet")}</p>;
   return (
     <div className="my-before" data-testid="my-race-before">
-      {!exhibited && <p className="my-before__note">{t("myBoard.raceBody.before.notYet")}</p>}
       <table className="my-before__table">
         <thead>
           <tr>
