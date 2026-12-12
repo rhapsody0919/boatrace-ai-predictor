@@ -31,3 +31,32 @@ export function getCourseRateBaseline(raceDate) {
     return data;
   });
 }
+
+/**
+ * 全選手の枠番ごとの枠なり進入率（当社データ、[raceDate − 730日, raceDate)、会場は絞らない）
+ * （マイグレーション 233 の RPC get_waku_nari_baseline、PR #4741）。枠別情報タブの「この選手の枠なり進入率」の比べる相手。
+ * 重みは画面の側で付ける（src/pure/wakuNariBaseline.js、db-draft.md §8-3）。率は百分率で、entries が0の枠は null。
+ * 取得の失敗（未適用の PGRST202 を含む）は例外で返す。
+ *
+ * @param {string} raceDate YYYY-MM-DD（レースの日。この日のレースは入らない）
+ * @returns {Promise<{from: string|null, to: string|null,
+ *   byBoat: Record<string, {entries: number, same: number, rate: number|null}>}>}
+ */
+export function getWakuNariBaseline(raceDate) {
+  if (typeof raceDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(raceDate)) {
+    return Promise.reject(
+      new Error(`getWakuNariBaseline: raceDate が YYYY-MM-DD ではない: ${raceDate}`),
+    );
+  }
+  return withCache(`waku-nari-baseline-v1-${raceDate}`, async () => {
+    if (!supabase) throw new Error("Supabase client not initialized");
+    const { data } = await supabase.rpc("get_waku_nari_baseline", {
+      p_race_date: raceDate,
+      p_venue_code: null,
+    });
+    if (data === null || typeof data !== "object" || data.byBoat === null || typeof data.byBoat !== "object") {
+      throw new Error("get_waku_nari_baseline の返り値の形が違う（byBoat が無い）");
+    }
+    return data;
+  });
+}
