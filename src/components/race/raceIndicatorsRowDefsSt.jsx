@@ -104,6 +104,15 @@ export function buildExhibitionRow(c) {
           return (
             <span className="drt-value drt-sub">
               ({row.avg_exhibition_time.toFixed(2)})
+              {/* 展示の前の代わりの過去の平均の母数（その選手の過去90日の走。raceQueries2.js の sample_count） */}
+              {row.sample_count > 0 && (
+                <>
+                  {" "}
+                  <span className="drt-nowrap">
+                    {t("beforeInfo.sampleCount", { n: row.sample_count })}
+                  </span>
+                </>
+              )}
             </span>
           );
         }

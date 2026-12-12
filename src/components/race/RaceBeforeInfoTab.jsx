@@ -92,6 +92,8 @@ const meetOriginalValueFor = (p, kind, meetOriginal, meetTrendByRacer) => {
   return {
     prev: series[series.length - 1],
     avg: series.reduce((sum, v) => sum + v, 0) / series.length,
+    // 平均の母数（今節で値のある走の数）。値の横に出す（plan.md §14「母数は畳まない」）
+    n: series.length,
   };
 };
 
@@ -116,7 +118,10 @@ function renderMeetOriginalCell({
         {t("beforeInfo.prevAbbrev")} {v.prev.toFixed(2)}
       </span>
       <span className="drt-sub">
-        {t("beforeInfo.avgAbbrev")} {v.avg.toFixed(2)}
+        {t("beforeInfo.avgAbbrev")} {v.avg.toFixed(2)}{" "}
+        <span className="drt-nowrap">
+          {t("beforeInfo.sampleCount", { n: v.n })}
+        </span>
       </span>
     </span>
   );
