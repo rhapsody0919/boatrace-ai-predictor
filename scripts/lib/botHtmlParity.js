@@ -134,6 +134,39 @@ function stampMatches(botText, humanTextNormalized, toleranceMin) {
   return false;
 }
 
+// 「2026年12月8日 22:42 データ更新」「Data updated 2026-12-8 22:42 JST」のような、年つきの日付と時刻を中に含む文字列
+// （トップの説明の②データの行、home.aiIntro.updated）。時は2桁（formatUpdatedAtJstParts）
+const YMD_STAMP = /(\d{4})(\D+)(\d{1,2})(\D+)(\d{1,2})(\D*?)(\d{2}):(\d{2})/;
+const ymdMinutes = (y, mo, d, h, mi) =>
+  Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi)) /
+  60_000;
+
+/**
+ * 年つきの更新の行も、stampMatches と同じ決まりで見る: 時刻の前後と数字の間の文言がすべて同じで、時刻の差が
+ * toleranceMin 分以内なら同じとみなす。この行の時刻も /api/races/today の scrapedAt（RPC の NOW()）で、
+ * ボットとブラウザが CDN の別の時点の材料を読むと分がずれる（12/3〜12/8 の日中の照合が毎日これで落ちた）
+ */
+function ymdStampMatches(botText, humanTextNormalized, toleranceMin) {
+  const m = YMD_STAMP.exec(botText);
+  if (!m) return false;
+  const lit = (s) => escapeRegExp(normalizeText(s));
+  const before = lit(botText.slice(0, m.index));
+  const after = lit(botText.slice(m.index + m[0].length));
+  const re = new RegExp(
+    `${before}(\\d{4})${lit(m[2])}(\\d{1,2})${lit(m[4])}(\\d{1,2})${lit(m[6])}(\\d{2}):(\\d{2})${after}`,
+    "g",
+  );
+  const target = ymdMinutes(m[1], m[3], m[5], m[7], m[8]);
+  for (const h of humanTextNormalized.matchAll(re)) {
+    if (
+      Math.abs(ymdMinutes(h[1], h[2], h[3], h[4], h[5]) - target) <=
+      toleranceMin
+    )
+      return true;
+  }
+  return false;
+}
+
 /**
  * ボット側の文字列のうち、人の画面に無いものを返す（空配列なら合格）
  *
@@ -168,7 +201,8 @@ function missingTexts(bot, human, stampToleranceMin) {
   for (const t of bot.texts) {
     if (
       !humanText.includes(normalizeText(t)) &&
-      !stampMatches(t, humanText, stampToleranceMin)
+      !stampMatches(t, humanText, stampToleranceMin) &&
+      !ymdStampMatches(t, humanText, stampToleranceMin)
     ) {
       missing.push({ kind: "text", value: t });
     }
