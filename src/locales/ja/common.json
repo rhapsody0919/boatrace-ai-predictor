@@ -1923,6 +1923,7 @@
     "rowMeetOriTurn": "今節まわり足",
     "rowMeetOriStraight": "今節直線",
     "sampleCount": "(n={{n}})",
+    "avgRuns": "（{{n}}走）",
     "noFastestExhibition": "展示1位の実績なし",
     "winRateAbbrev": "1着",
     "top2RateAbbrev": "2連対",

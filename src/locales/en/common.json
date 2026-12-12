@@ -2536,6 +2536,7 @@
     "rowMeetOriTurn": "Turn speed (series)",
     "rowMeetOriStraight": "Straight (series)",
     "sampleCount": "(n={{n}})",
+    "avgRuns": " ({{n}} races)",
     "noFastestExhibition": "Never exhibition-fastest",
     "winRateAbbrev": "1st",
     "top2RateAbbrev": "Top-2",

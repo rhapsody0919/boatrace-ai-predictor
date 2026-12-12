@@ -2530,6 +2530,7 @@
     "rowMeetOriTurn": "이번 시리즈 선회 발",
     "rowMeetOriStraight": "이번 시리즈 직선",
     "sampleCount": "(n={{n}})",
+    "avgRuns": "({{n}}경주)",
     "noFastestExhibition": "전시 1위 기록 없음",
     "winRateAbbrev": "1착",
     "top2RateAbbrev": "2연대",
