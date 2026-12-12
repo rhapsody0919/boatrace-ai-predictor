@@ -35,8 +35,10 @@ DROP POLICY IF EXISTS course_daily_counts_read ON public.course_daily_counts;
 CREATE POLICY course_daily_counts_read ON public.course_daily_counts FOR SELECT TO anon, authenticated USING (true);
 DROP POLICY IF EXISTS waku_nari_daily_counts_read ON public.waku_nari_daily_counts;
 CREATE POLICY waku_nari_daily_counts_read ON public.waku_nari_daily_counts FOR SELECT TO anon, authenticated USING (true);
-GRANT SELECT ON public.course_daily_counts, public.waku_nari_daily_counts TO anon, authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.course_daily_counts, public.waku_nari_daily_counts TO service_role;
+GRANT SELECT ON public.course_daily_counts TO anon, authenticated;
+GRANT SELECT ON public.waku_nari_daily_counts TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.course_daily_counts TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.waku_nari_daily_counts TO service_role;
 COMMENT ON TABLE public.course_daily_counts IS '日×会場×実進入コースの走数・1着・2連・3連（当社データ、中止・不成立・着順なしを除く）。読み手は窓を日で切って足す。毎晩の cron が数え直す';
 COMMENT ON TABLE public.waku_nari_daily_counts IS '日×会場×枠番の走数と、枠番どおりに入った走数（当社データ、除外は course_daily_counts と同じ）。毎晩の cron が数え直す';
 
@@ -58,20 +60,7 @@ BEGIN
     RAISE EXCEPTION 'compute_course_daily_counts: 期間が違う（from=%, to=%、1〜62日）', p_from, p_to;
   END IF;
 
-  -- 走の並べ方は下の2つの CTE と同じ。画面の isUsableRaceResult（src/utils/raceResultUsable.js:8）と同じ除外:
-  -- 不成立・rank1 なし。加えて中止・実進入コースなし（199 と同じ）
-  SELECT count(*) INTO v_runs
-  FROM public.races r
-  JOIN public.race_results rr ON rr.race_id = r.race_id
-  CROSS JOIN LATERAL (VALUES
-    (1, rr.actual_course_1), (2, rr.actual_course_2), (3, rr.actual_course_3),
-    (4, rr.actual_course_4), (5, rr.actual_course_5), (6, rr.actual_course_6)
-  ) AS ac(boat, course)
-  WHERE r.race_date >= p_from AND r.race_date < p_to
-    AND r.cancellation_status IS DISTINCT FROM 'confirmed'
-    AND rr.race_status IS DISTINCT FROM 'no_race'
-    AND rr.rank1 IS NOT NULL
-    AND ac.course BETWEEN 1 AND 6;
+  -- 除外は画面の isUsableRaceResult（src/utils/raceResultUsable.js:8）と同じ不成立・rank1 なし、加えて中止・実進入コースなし（199 と同じ）
 
   WITH runs AS (
     SELECT r.race_date, r.venue_code, ac.boat, ac.course,
@@ -113,7 +102,8 @@ BEGIN
             IS DISTINCT FROM (EXCLUDED.entries, EXCLUDED.wins, EXCLUDED.top2, EXCLUDED.top3)
     RETURNING 1
   )
-  SELECT (SELECT count(*) FROM up), (SELECT count(*) FROM gone) INTO v_course_written, v_course_deleted;
+  SELECT (SELECT count(*) FROM up), (SELECT count(*) FROM gone), (SELECT COALESCE(SUM(entries), 0) FROM fresh)
+  INTO v_course_written, v_course_deleted, v_runs;
 
   WITH runs AS (
     SELECT r.race_date, r.venue_code, ac.boat, ac.course

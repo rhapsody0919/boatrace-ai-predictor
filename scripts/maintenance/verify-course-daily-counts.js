@@ -75,7 +75,7 @@ before(async () => {
     ALTER TABLE race_results ENABLE ROW LEVEL SECURITY;
     CREATE POLICY races_read ON races FOR SELECT TO anon, authenticated USING (true);
     CREATE POLICY race_results_read ON race_results FOR SELECT TO anon, authenticated USING (true);
-    GRANT SELECT ON races, race_results TO anon, authenticated;
+    GRANT SELECT ON races, race_results TO anon, authenticated, service_role;
   `);
   await db.exec(migration);
   await db.exec(migration); // 2回当てても失敗しない
@@ -130,7 +130,7 @@ test("233: 再実行で書く行は 0。窓の中で消えたキーは消え、�
   await db.query(
     "UPDATE races SET cancellation_status='confirmed' WHERE race_date='2026-11-02'",
   );
-  const gone = await compute("2026-11-02", "2026-11-03"); // 窓は2日目だけ
+  const gone = await compute("2026-11-02", "2026-11-03", "service_role"); // 窓は2日目だけ
   assert.equal(gone.course.deleted, 6);
   assert.equal(gone.waku.deleted, 6);
   assert.equal(
