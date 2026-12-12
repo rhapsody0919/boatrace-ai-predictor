@@ -42,7 +42,7 @@ test.describe("レイアウト: PC の会場ページ・ガイドの小さい字
         expect(over, "札が取ってある高さを越えたカード").toBe(0);
       }
       if (url === "/venue/2") {
-        // 番号の列を詰めても「12R」ははみ出さない
+        // 決まり手を 13px にしても、番号の列（2.4em、#4819）から「12R」ははみ出さない
         const cut = await page.evaluate(() =>
           [...document.querySelectorAll(".vpc-rail__no")].filter((el) => el.scrollWidth > el.clientWidth + 0.5).length,
         );

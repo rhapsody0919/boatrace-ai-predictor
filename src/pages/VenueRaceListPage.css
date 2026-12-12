@@ -404,10 +404,4 @@
   .vpc-rail__state small {
     font-size: var(--font-size-2xs);
   }
-
-  /* 決まり手が大きくなった分、番号の列の余り（3em＝45px に「12R」は約 28px）を詰めて節の名前へ返す（visual-designer 12/13） */
-  .vpc-rail__row {
-    grid-template-columns: 2.2em 1fr auto;
-    gap: 4px;
-  }
 }
