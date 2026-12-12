@@ -5306,6 +5306,23 @@
     "empty": "마이 보드가 비어 있습니다. 처음 배열로 되돌릴 수 있습니다.",
     "more": "자세히 →",
     "placeholder": "내용은 다음 버전에서 제공합니다",
+    "raceBody": {
+      "before": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "recent10": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "period": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "meet": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "motor": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      }
+    },
     "add": {
       "open": "＋ 패널 추가（{{count}} / {{max}}）",
       "openShort": "＋ 패널",
