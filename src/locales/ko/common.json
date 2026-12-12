@@ -2750,6 +2750,7 @@
     "trendAxisLabel": "가로축: 날짜",
     "trendPeriod": "이번 시리즈 {{from}}~{{to}}(이 경주 직전까지)",
     "trendPeriodOneDay": "이번 시리즈 {{day}}(이 경주 직전까지)",
+    "runsTitle": "이번 시리즈 경주별 기록",
     "trendChartNote": "6척을 같은 눈금으로 겹치고, 선택한 보트를 굵게 그립니다. 점 안의 숫자는 그 경주의 착순입니다(금색은 1착). 값이 없는 경주(F=플라잉, 결장, 전복, 엔스트 등)는 점이 아니라 그래프 위쪽 띠에 기호로 표시됩니다. 점을 누르면 그 경주의 값과 레이스 상세로 가는 안내가 나옵니다.",
     "compareTrendSt": "ST",
     "compareTrendEx": "전시",
