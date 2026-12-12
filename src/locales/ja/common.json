@@ -2438,6 +2438,10 @@
     "smallSampleTitle": "サンプルが少ないため参考値です",
     "nationalRow": "全選手の{{course}}コース（直近3期）",
     "nationalRowGrid": "全選手（直近3期）",
+    "nationalRowAll": "全選手の{{course}}コース（全期間）",
+    "nationalRowGridAll": "全選手（全期間）",
+    "nationalRowError": "全選手の値を取得できませんでした",
+    "nationalRowPeriod": "{{from}}〜{{to}}（当社データ、このレースの日を含まない）",
     "gridTitleWithMetric": "コース別成績：{{metric}}",
     "todayMark": "想定",
     "todayCourseHeading": "このレースの想定進入：{{course}}コース",
@@ -4531,6 +4535,7 @@
     "tilt": "小さいほど出足寄り、大きいほど伸び寄りとされます。この値の高低と着順の関係は、当社ではまだ確かめられていません",
     "adjustmentWeight": "最低体重より軽い選手もこの重さを積むので、体重との合計は最低体重にそろいます",
     "wakuAllPeriod": "公式サイトの勝率とは母集団が異なります。公式の期は、5月1日・11月1日で区切る今期です。",
+    "wakuNationalRow": "全選手がこのコースから出た走の成績です。上の「全期間」の行と同じ当社データの期間で、会場・級では絞りません",
     "todayWeight": "軽いほど有利とされます。当社の過去データでは、ほかの値に加えても着順の見通しは良くなりませんでした",
     "partsChanged": {
       "reading": "整備が仕上がらないときに替えることが多いとされます。交換自体の良し悪しを示すものではありません"

@@ -1,8 +1,10 @@
 import TermHintButton from "./TermHintButton.jsx";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { GRID_COURSES, nationalWinRateByCourse, compactCount } from "../../pure/courseGridStats.js";
+import { GRID_COURSES, compactCount } from "../../pure/courseGridStats.js";
+import { getCourseRateBaseline } from "../../services/venueQueries.js";
 import {
   ExpandedRuns,
   TodayEmptyMessage,
@@ -80,28 +82,66 @@ function GridCell({ cell, rowKey, openCell, selectedNumber, toggleCell, t }) {
   );
 }
 
-// 比べる相手の行: 全選手の各コースの1着率と母数（直近3期）。全選手の値は1着率だけなので、1着率のタブでだけ出す
-// （2連対・3連対で「—」を並べると取得の失敗に読まれる。ファン評価 12/07 G1-2・G1-4）
+// 全選手のコース別の1着率・2連対率・3連対率（get_course_rate_baseline、本人の「全期間」と同じ窓）。
+// undefined＝取得中、null＝取得の失敗、値＝RPC の返り値。想定コースの表と全コース表の両方が使う
+function useCourseRateBaseline(raceDate) {
+  const [state, setState] = useState({ raceDate: null, data: undefined });
+  useEffect(() => {
+    if (!raceDate) return undefined;
+    let cancelled = false;
+    getCourseRateBaseline(raceDate)
+      .then((data) => {
+        if (!cancelled) setState({ raceDate, data });
+      })
+      .catch((err) => {
+        console.error("全選手のコース別成績の取得に失敗:", err?.message ?? String(err));
+        if (!cancelled) setState({ raceDate, data: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [raceDate]);
+  // レースを替えた直後は前のレースの値を出さない（取得中に戻す）
+  return state.raceDate === raceDate ? state.data : undefined;
+}
+
+// 比べる相手の行: 全選手の各コースの値と母数（本人の「全期間」の行と同じ窓）。選んだ指標の値を出す
 function GridNationalRow({ national, metric, t }) {
   const { i18n } = useTranslation();
-  if (metric !== "winRate" || !national || Object.keys(national).length === 0) return null;
+  if (national === undefined) return null;
+  const label = (
+    <th className="rwit-grid-label-th" scope="row">
+      {t("wakuInfo.nationalRowGridAll")}
+    </th>
+  );
+  if (national === null) {
+    return (
+      <tr className="rwit-grid-national-row">
+        {label}
+        <td colSpan={GRID_COURSES.length} className="rwit-grid-national-cell">
+          — {t("wakuInfo.nationalRowError")}
+        </td>
+      </tr>
+    );
+  }
   return (
     <tr className="rwit-grid-national-row">
-      <th className="rwit-grid-label-th" scope="row">
-        {t("wakuInfo.nationalRowGrid")}
-      </th>
-      {GRID_COURSES.map((course) => (
-        <td key={course} className="rwit-grid-national-cell">
-          {national[course] ? (
-            <>
-              <span className="rwit-grid-value">{national[course].rate.toFixed(1)}</span>
-              <span className="rwit-grid-n">{compactCount(national[course].entries, i18n.language)}</span>
-            </>
-          ) : (
-            "—"
-          )}
-        </td>
-      ))}
+      {label}
+      {GRID_COURSES.map((course) => {
+        const row = national.national?.[String(course)];
+        return (
+          <td key={course} className="rwit-grid-national-cell">
+            {typeof row?.[metric] === "number" ? (
+              <>
+                <span className="rwit-grid-value">{row[metric].toFixed(1)}</span>
+                <span className="rwit-grid-n">{compactCount(row.entries, i18n.language)}</span>
+              </>
+            ) : (
+              "—"
+            )}
+          </td>
+        );
+      })}
     </tr>
   );
 }
@@ -185,7 +225,7 @@ function AllCoursesFold({
   openCell,
   toggleCell,
   selectedNumber,
-  sixBoatStats,
+  national,
 }) {
   const { grid, recentHeading, recentRuns } = view;
   const {
@@ -235,7 +275,7 @@ function AllCoursesFold({
               openCell={openCell}
               selectedNumber={selectedNumber}
               toggleCell={toggleCell}
-              national={nationalWinRateByCourse(sixBoatStats)}
+              national={national}
               metric={metric}
               t={t}
             />
@@ -270,6 +310,7 @@ function GridFilled(props) {
         shownCell={shownCell}
         toggleCell={toggleCell}
         todayCourse={props.todayCourse}
+        national={props.national}
       />
       {shownCell?.from === "today" && (
         <ExpandedRuns
@@ -285,7 +326,9 @@ function GridFilled(props) {
 }
 
 // 「コース別成績」カード。PC（1200px 以上）は表を左、注意書きを右の2段（BOA-881）
-export function CourseGridCard(props) {
+export function CourseGridCard(cardProps) {
+  const national = useCourseRateBaseline(cardProps.raceDate);
+  const props = { ...cardProps, national };
   const { t, scopedRecords, sixBoatStats, selectedNumber, view } = props;
   const empty = !Array.isArray(scopedRecords) || scopedRecords.length === 0;
   return (
@@ -309,6 +352,7 @@ export function CourseGridCard(props) {
                 shownCell={view.shownCell}
                 toggleCell={props.toggleCell}
                 todayCourse={props.todayCourse}
+                national={national}
               />
               <TodayEmptyMessage t={t} scopedRecords={scopedRecords} />
             </>

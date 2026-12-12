@@ -136,6 +136,7 @@ export default function RaceWakuInfoTabBody({
         >
           <CourseGridCard
             t={t}
+            raceDate={raceId?.slice(0, 10)}
             scopedRecords={scopedRecords}
             sixBoatStats={sixBoatStats}
             selectedNumber={selectedPlayer.number}

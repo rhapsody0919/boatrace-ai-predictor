@@ -1028,6 +1028,10 @@
     "smallSampleTitle": "樣本數少，僅供參考",
     "nationalRow": "全體選手{{course}}航道（最近3期）",
     "nationalRowGrid": "全體選手（最近3期）",
+    "nationalRowAll": "全體選手{{course}}航道（全部期間）",
+    "nationalRowGridAll": "全體選手（全部期間）",
+    "nationalRowError": "無法取得全體選手的數值",
+    "nationalRowPeriod": "{{from}}～{{to}}（本站資料，不含本場比賽當天）",
     "gridTitleWithMetric": "各航道成績：{{metric}}",
     "todayMark": "預想",
     "todayCourseHeading": "本場比賽預想進入：{{course}}航道",
@@ -4531,6 +4535,7 @@
     "tilt": "角度越小越偏向起步加速，越大越偏向直線伸展。此數值高低與名次的關係，本公司尚未確認",
     "adjustmentWeight": "比最低體重輕的選手也會加裝此重量，因此與體重合計後會等於最低體重",
     "wakuAllPeriod": "與官方網站的勝率母體不同。官方的期別以5月1日、11月1日劃分。",
+    "wakuNationalRow": "全體選手從此航道出賽的成績。與上方「全部期間」列為相同的本站資料期間，不依賽場或級別篩選。",
     "todayWeight": "一般認為越輕越有利。本公司過去資料中，加入其他數值後，對名次的預估並沒有變好",
     "partsChanged": {
       "reading": "一般認為多在整備不順時更換。更換本身並不代表好壞"
