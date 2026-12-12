@@ -5,7 +5,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getOutcomeDistribution } from "../../services/venueQueries.js";
-import TrifectaGroups from "./TrifectaGrid";
+import TrifectaGroups, { TrifectaGroupsSkeleton } from "./TrifectaGrid";
 import "./OutcomeDistributionTable.css";
 
 const VENUES = [
@@ -67,8 +67,29 @@ function OutcomeDistributionTable({ initialVenueCode = null }) {
 
   if (loading) {
     return (
-      <div className="outcome-distribution-container">
-        <div className="loading-state">{t("analysis.loading")}</div>
+      <div className="outcome-distribution-container tfg-plain" aria-busy="true">
+        <h2>{t("analysis.outcome.title")}</h2>
+        <p className="section-description">{t("analysis.outcome.description")}</p>
+        <VenueSelectControls
+          selectedVenue={selectedVenue}
+          setSelectedVenue={setSelectedVenue}
+          t={t}
+        />
+        <div className="summary-info">
+          <p>{t("analysis.loading")}</p>
+        </div>
+        <TopPatternsSection
+          data={{}}
+          topPatternsExpanded={false}
+          setTopPatternsExpanded={setTopPatternsExpanded}
+          topPatternLimit={topPatternLimit}
+          setTopPatternLimit={setTopPatternLimit}
+          t={t}
+        />
+        <TrifectaGroupsSkeleton />
+        <p className="table-note" aria-hidden="true">
+          &nbsp;
+        </p>
       </div>
     );
   }

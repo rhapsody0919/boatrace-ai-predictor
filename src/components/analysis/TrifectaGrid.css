@@ -117,3 +117,8 @@
 .tfg-plain .top-patterns-table td {
   color: var(--text-primary);
 }
+
+/* 読み込み中のマス（TrifectaGroupsSkeleton）。字は高さを取るだけで見せない */
+.tfg-cell--skeleton > span {
+  visibility: hidden;
+}
