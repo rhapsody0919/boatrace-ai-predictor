@@ -14,6 +14,14 @@ test("会場ページの左の面: 節の名前は切れず全文が見える（
       els.filter((e) => e.scrollWidth > e.clientWidth).map((e) => `${e.textContent}: ${e.scrollWidth}>${e.clientWidth}`),
     );
   expect(await clipped()).toEqual([]);
+  // 7字の名前（録画の「ウインウイン５」）は2行に割れない（最初の列を 2.4em に詰めた）
+  const sevenCharLines = await stages.evaluateAll((els) =>
+    els
+      .filter((e) => [...e.textContent.trim()].length === 7)
+      .map((e) => `${e.textContent}: ${Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))}`),
+  );
+  expect(sevenCharLines.length).toBeGreaterThan(0);
+  expect(sevenCharLines.filter((s) => !s.endsWith(": 1"))).toEqual([]);
   // 長い名前でも切れない（折り返す）
   await stages.first().evaluate((e, text) => {
     e.textContent = text;
