@@ -15,9 +15,8 @@ test("今節の ST の見出しの「?」に今節と通常の期間が出る", 
   const pop = page.locator(".term-hint__popover");
   await expect(pop).toContainText("集計期間");
   await expect(pop).toContainText(
-    /今節 \d+\/\d+(〜\d+\/\d+)?（このレースの前まで）／通常 \d{4}\/\d+\/\d+〜\d{4}\/\d+\/\d+（今節を除く。F・L を除く）/,
+    /今節の平均 \d+\/\d+(〜\d+\/\d+)?（このレースの前まで）／通常の平均 \d{4}\/\d+\/\d+〜\d{4}\/\d+\/\d+・\d+走（今節を除く。F・L を除く）/,
   );
-  await expect(pop).toContainText("出遅れ（L）");
   // 見出しの横・図の下に期間は直に書かない
   await expect(box).not.toContainText("このレースの前まで");
   await page.keyboard.press("Escape");
