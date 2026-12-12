@@ -1,8 +1,9 @@
-import { useRef } from "react";
+import { useContext, useRef } from "react";
 import { Link } from "react-router-dom";
 import BoatBadge from "../BoatBadge";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 import { TermButton } from "./SheetButtons";
+import { AssistSheetContext } from "./assistSheetContext";
 
 const pct = (k, n) => Math.round((k / n) * 100);
 
@@ -68,7 +69,9 @@ function AxisPicker({ axis, onAxis }) {
  * 軸のボタンの帯・見出し・結論の1行（「相手」の上の段）。WinFollowers と撮影用の頁（src/snsCapture、完全版 f01 の撮影）が同じ部品を描く
  * @param {{f: object|null, axis: number, onAxis: (boat: number) => void, auto: boolean}} props
  */
-export function FollowTop({ f, axis, onAxis, auto, hint = false }) {
+export function FollowTop({ f, axis, onAxis, auto }) {
+  // SNS の撮影の頁はシートの仕組み（AssistSheetContext）が無いので「?」を出さない（撮影の props の契約は変えない）
+  const hint = useContext(AssistSheetContext) !== null;
   const others = [1, 2, 3, 4, 5, 6].filter((b) => b !== axis);
   const topBoat =
     f && !f.few
@@ -84,7 +87,7 @@ export function FollowTop({ f, axis, onAxis, auto, hint = false }) {
       <h3 className="ta-follow-h" aria-label={C.followHeading(axis)}>
         <BoatBadge n={axis} size="sm" />
         {C.followHeading(axis).replace(/^\d+/, "")}
-        {/* 意味・期間・読み方は「?」のシートへ（M2）。SNS の撮影の頁はシートの仕組みが無いので出さない */}
+        {/* 意味・期間・読み方は「?」のシートへ（M2） */}
         {hint && <TermButton term="軸にしたときの2着" />}
       </h3>
       {auto && <p className="ta-note">{C.followAuto(axis)}</p>}
@@ -169,7 +172,7 @@ export default function WinFollowers({
 }) {
   return (
     <section className="ta-box">
-      <FollowTop f={f} axis={axis} onAxis={onAxis} auto={auto} hint />
+      <FollowTop f={f} axis={axis} onAxis={onAxis} auto={auto} />
       <p className="ta-note">{C.followNoThird}</p>
       {f ? (
         <>
