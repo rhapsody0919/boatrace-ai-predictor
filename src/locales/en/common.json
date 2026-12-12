@@ -1035,6 +1035,10 @@
     "smallSampleTitle": "Small sample; treat as a rough guide",
     "nationalRow": "All racers, course {{course}} (last 3 terms)",
     "nationalRowGrid": "All racers (last 3 terms)",
+    "nationalRowAll": "All racers, course {{course}} (all time)",
+    "nationalRowGridAll": "All racers (all time)",
+    "nationalRowError": "Couldn't load the all-racer figures",
+    "nationalRowPeriod": "{{from}} to {{to}} (our data, excluding this race day)",
     "gridTitleWithMetric": "Record by course: {{metric}}",
     "todayMark": "est.",
     "todayCourseHeading": "Expected start in this race: course {{course}}",
@@ -4554,6 +4558,7 @@
     "tilt": "A smaller angle is said to favor acceleration out of the turn, a larger one top speed. We have not yet checked how this value relates to finishing positions",
     "adjustmentWeight": "Racers lighter than the minimum carry this weight, so body weight plus this equals the minimum",
     "wakuAllPeriod": "The population differs from the win rate on the official site. The official term resets on May 1 and Nov 1.",
+    "wakuNationalRow": "Results of all racers who started from this course. About the same period of our data as the \"All time\" row above (all racers exclude this race day), not narrowed by venue or class.",
     "todayWeight": "Lighter is said to be an advantage. In our past data, adding it to the other values did not improve how well finishes could be foreseen",
     "partsChanged": {
       "reading": "Parts are often replaced when tuning is not coming together. A replacement is not by itself good or bad"
