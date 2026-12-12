@@ -14,7 +14,7 @@
 
 ## 決定
 
-1. **展示の後、専用の Vercel Cron の JS が (c)′ の木（1着の木と、条件つきの2着・3着の木。2着・3着は seed ごとに割り直して平均）を評価し直し、`outer_alert_live` に書く**。木は LightGBM の `dump_model()` の JSON を Storage に置き、manifest の sha256 と照らして読む（違えば throw。`scripts/ml/outer_alert/download.js` と同じ）。評価器は ADR-0083 の `compileModel`・`predictRaw` を、`scripts/lib` から読めるよう先に `src/pure` へ移す（依存の向きの関門に落ちないため）
+1. **展示の後、専用の Vercel Cron の JS が (c)′ の木（1着の木と、条件つきの2着・3着の木。2着・3着は seed ごとに割り直して平均）を評価し直し、`outer_alert_live` に書く**。木は LightGBM の `dump_model()` の JSON を Storage に置き、manifest の sha256 と照らして読む（違えば throw。`scripts/ml/outer_alert/download.js` と同じ）。評価器は ADR-0083 の `compileModel` と、生スコアを返す評価の関数を、`scripts/lib` から読めるよう先に `src/pure` へ移す（依存の向きの関門に落ちないため）
 2. **起動は ADR-0085 決定4と同じ形**: 2分ごと、ADR-0066 の共通ラッパ（`createScrapeCronHandler`）、リースで重ねない、mode は `scrape_job_state`（job=outer_alert_live。live で書き始める）
 3. **朝の特徴量の行列を朝の行と同時に残す**: 朝の `predict.py` が出す6艇×列の X を `outer_alert_predictions` の NULL 可の jsonb 列に書く。07:40 と 08:10 の2回の実行のうち ON CONFLICT DO NOTHING で先に書いた回が勝つので、朝の値と特徴量が必ずそろう
 4. **JS で作る物**: 展示の列（ex・ex_rank・ex_minus_min・ex_minus_mean・ex_minus_b1。6.0〜8.0秒の外は欠け）、気象の列（R−1 の ws・wh・wsec）、`stage_feats` の移植、120組の組み立て、cond_top。Python の固定データと照らす verify（特徴量は完全一致、生スコアの差は ADR-0083 の 1e-9）を版ごとの関門にする。**ADR-0083 決定5（float32 の約束）に従う**: `x_morning`・展示タイム・気象を読んだら `Math.fround` する。固定データの meta に `dtype: "float32"` を入れ、照合の verify で、dtype が違うか fround が抜けた実装を落とす
