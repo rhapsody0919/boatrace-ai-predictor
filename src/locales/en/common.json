@@ -1004,6 +1004,7 @@
     },
     "loading": "Loading...",
     "sampleCount": "(n={{n}})",
+    "cellRunsOf": "of {{n}} races",
     "outOfPlace": "DNF",
     "todayBadge": "This race's lane",
     "noData": "No data available",

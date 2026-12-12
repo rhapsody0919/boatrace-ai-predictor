@@ -998,6 +998,7 @@
     },
     "loading": "載入中...",
     "sampleCount": "(n={{n}})",
+    "cellRunsOf": "{{n}}場中",
     "outOfPlace": "外",
     "todayBadge": "本場艇號",
     "noData": "沒有資料",

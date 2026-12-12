@@ -998,6 +998,7 @@
     },
     "loading": "불러오는 중...",
     "sampleCount": "(n={{n}})",
+    "cellRunsOf": "{{n}}경주 중",
     "outOfPlace": "착외",
     "todayBadge": "이번 경주 번호",
     "noData": "데이터가 없습니다",
