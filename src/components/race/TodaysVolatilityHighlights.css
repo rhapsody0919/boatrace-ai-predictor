@@ -174,3 +174,10 @@
   color: var(--text-secondary);
   white-space: nowrap;
 }
+
+/* PC（1200px 以上）は時刻を注の段（14px、オーナー承認 2026-12-09）。スマホの 12.8px はそのまま */
+@media (min-width: 1200px) {
+  .volatility-highlights__time {
+    font-size: var(--font-size-pc-note);
+  }
+}
