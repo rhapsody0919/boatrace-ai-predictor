@@ -4634,7 +4634,7 @@
     "sonarAgree": {
       "reading": "A share across national past races, not a value for this venue alone. Today's race may not match its exhibition."
     },
-    "inCautionPct": "Among past races nationwide whose gap between Boat 1 and the highest national win rate among the other boats was about the same as today, the share in which Boat 1 failed to win. Semi-finals and finals use only past semi-finals or finals, respectively. The dotted line is the rate across all races nationwide; the higher today's rate is above it, the more likely the inside (Boat 1) is to falter. These are past rates and do not promise this race's result."
+    "inCautionPct": "Among past races nationwide whose gap between Boat 1 and the highest national win rate among the other boats was about the same as today, the share in which Boat 1 failed to win. Semi-finals and finals use only past semi-finals or finals, respectively. The dotted line is the rate across all races nationwide; above it, Boat 1 fails to win more often than in races overall. The label (Stable / Medium / Upset-prone) is set separately at the 35% and 55% boundaries. These are past rates and do not promise this race's result."
   },
   "termMeanings": {
     "accidentRate": {

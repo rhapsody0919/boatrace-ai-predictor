@@ -53,15 +53,16 @@ export default function InCautionCardMain({
         <span className="in-caution-card-lead">{t("inCaution.lead")}</span>
         <span className="in-caution-card-pct">
           <span>{ic.pct}</span>%
+          {/* 意味・期間・読み方は「?」へ。期間は下の範囲の文から移した（M2、plan.md §14）。
+              1200px 未満は figure が1列の grid なので、数字と同じ箱に入れて横に並べる（ファン評価 1周目 P2） */}
+          <TermHintButton
+            termKey="inCautionPct"
+            period={t("inCaution.pctPeriod", {
+              from: slashDate(IN_CAUTION_CONFIG.from),
+              through: slashDate(ic.through),
+            })}
+          />
         </span>
-        {/* 意味・期間・読み方は「?」へ。期間は下の範囲の文から移した（M2、plan.md §14） */}
-        <TermHintButton
-          termKey="inCautionPct"
-          period={t("inCaution.pctPeriod", {
-            from: slashDate(IN_CAUTION_CONFIG.from),
-            through: slashDate(ic.through),
-          })}
-        />
       </p>
 
       <InCautionBar ic={ic} />
