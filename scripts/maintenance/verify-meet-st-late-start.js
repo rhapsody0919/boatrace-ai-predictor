@@ -33,7 +33,8 @@ const st = (boat, start_timing, extra = {}) => ({
 const meetStarts = [
   st(1, 0.12),
   st(2, 0.15),
-  st(3, 1.99, { is_late_start: true, finish_mark: "L" }),
+  // 着欄が空で is_late_start だけが立つ行（マイグレーション 077 より前の行の形）
+  st(3, 1.99, { is_late_start: true }),
   // is_late_start が false でも着欄が L の行（ST が残る）
   st(4, 0.88, { finish_mark: "L" }),
   st(5, 0.1),
@@ -76,6 +77,12 @@ check("ST の順位は L の艇を数えない（6艇中4艇で 1〜4）", () =>
     [5, 1, 2, 6].map((b) => pointOf(b).stRank),
     [1, 2, 3, 4],
   );
+});
+
+check("着欄が空で is_late_start だけが立つ走も、着の札は L（帯に L を出す）", () => {
+  assert.equal(pointOf(3).finish, "L");
+  assert.equal(pointOf(4).finish, "L");
+  assert.equal(pointOf(1).finish, null);
 });
 
 check("L でない艇の ST はそのまま", () => {

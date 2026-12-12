@@ -30,7 +30,14 @@ import { JOINT_FINAL_SLOTS } from "../pure/jointMeetSeries.js";
 // 残っている選手を「届かず」と誤って出す（BOA-457）
 // 併催では予選の終わりが開催ごとに違うので、選手の組の予選の終わりで数える（G3 の点検 V-61。
 // 節全体の終わりだと、G2 の予選が続く5日目の SG の一般戦を予選に数えた）
-function remainingByRacer({ meetRows, raceId, stageById, prelimEnd, jointSeries, add }) {
+function remainingByRacer({
+  meetRows,
+  raceId,
+  stageById,
+  prelimEnd,
+  jointSeries,
+  add,
+}) {
   const byRacer = {};
   for (const e of meetRows) {
     if (e.race_id < raceId) continue;
@@ -95,11 +102,27 @@ function indexByRaceBoat(rows, valueOf) {
 // 図の縦軸が 0〜約2.0 に伸びて他の点が潰れる。null にすると点の代わりに上の帯へ「L」が出る
 // （meetTrendPoints の pointOf）。is_late_start が false で ST が残り、着欄だけが L の行もある
 // （slitCourseTally.js の注釈）ので両方を見る
+const isLateRow = (stRow) =>
+  stRow?.is_late_start === true || stRow?.finish_mark === "L";
 function stOf(stRow) {
-  const late = stRow?.is_late_start === true || stRow?.finish_mark === "L";
-  return stRow && !stRow.is_flying && !late && stRow.start_timing != null
+  return stRow &&
+    !stRow.is_flying &&
+    !isLateRow(stRow) &&
+    stRow.start_timing != null
     ? Number(stRow.start_timing)
     : null;
+}
+
+// その走の着順の札。出遅れで ST を null にした走は、着欄が空（is_late_start だけが立つ行）でも
+// 「L」にする。札が無いと帯に何も出ず、線が黙って切れ、右端の「前走」が1つ前の走の ST に戻る（ファン評価 1周目 P2）
+function finishOf(e, { stRow, stByRace, resultById }) {
+  const label = runFinishLabel(
+    resultById.get(e.race_id) ?? null,
+    e.boat_number,
+    stRow,
+    stByRace.has(e.race_id),
+  );
+  return label == null && isLateRow(stRow) ? "L" : label;
 }
 
 // 1艇1走ぶんの推移の点（ST・STの順位・展示・着順）
@@ -119,12 +142,7 @@ function runPointOf(e, { exByRace, stByRace, resultById }) {
     raceId: e.race_id,
     date: e.race_id.slice(0, 10),
     // その走の着順（1〜6・F・欠・転など）。推移の点の下に出す（BOA-537）
-    finish: runFinishLabel(
-      resultById.get(e.race_id) ?? null,
-      e.boat_number,
-      stRow,
-      stByRace.has(e.race_id),
-    ),
+    finish: finishOf(e, { stRow, stByRace, resultById }),
     exhibition: ex === null ? null : Number(ex),
     st,
     stRank: st === null ? null : sameRace.filter((v) => v < st).length + 1,
