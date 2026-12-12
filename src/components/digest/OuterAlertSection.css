@@ -39,3 +39,23 @@
 /* 375px で右下の「ご意見」ボタンに重ならないよう、末尾に余白 */
 .outer-alert__disc { margin: 0.75rem 0 3rem; padding-top: 0.5rem; border-top: 1px solid var(--border-hairline); }
 .outer-alert__more { display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 720px; font-weight: 700; font-size: var(--font-size-sm); color: var(--text-primary); }
+/* 今日走る新人（OuterRookieCard.jsx、spec FR-2）。図の線は意味トークン */
+.outer-rookie__list { max-width: 720px; list-style: none; margin: 0; padding: 0; }
+.outer-rookie__row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; align-items: start;
+  min-height: 44px; padding: 0.6rem 0.15rem; border-bottom: 1px solid var(--border-hairline);
+  color: var(--text-primary); text-decoration: none; font-size: var(--font-size-sm);
+}
+.outer-rookie__who,
+.outer-rookie__fig { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.outer-rookie__race { font-variant-numeric: tabular-nums; }
+.outer-rookie__race span { color: var(--text-secondary); }
+.outer-rookie__name { display: flex; align-items: center; gap: 0.35rem; }
+.outer-rookie__who small,
+.outer-rookie__fig small { font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.outer-rookie__fig { align-items: flex-end; text-align: right; width: 120px; }
+.outer-rookie__axis { display: flex; justify-content: space-between; width: 100%; font-size: 0.625rem; color: var(--text-secondary); }
+.outer-rookie__spark { display: block; overflow: visible; }
+.outer-rookie__own { fill: none; stroke: var(--text-primary); stroke-width: 1.6; }
+.outer-rookie__avg { fill: none; stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; }
+.outer-rookie__dot { fill: var(--text-primary); }

@@ -151,3 +151,52 @@ export function getRookieDaily(raceDate, racerIds) {
     30 * 60 * 1000,
   );
 }
+
+/**
+ * トップと /today の「今日走る新人」の材料（spec FR-2、plan §5）。rookie_daily の今日の行、そのレース、
+ * 新人の艇（racer_id→race_id→艇番・名前・級）、新人全体の月ごとの3着内（直近の outer_alert_daily の1行）。
+ * 組み立ては src/pure/outerAlertRookieToday.js。
+ * @param {string} date JST の YYYY-MM-DD
+ */
+export async function getRookiesToday(date) {
+  const [{ data: rookieRows }, { data: dailyRows }] = await Promise.all([
+    supabase
+      .from("rookie_daily")
+      .select("racer_id, first_run_date, runs_before, monthly_top3, race_ids")
+      .eq("race_date", date)
+      .order("racer_id"),
+    supabase
+      .from("outer_alert_daily")
+      .select("race_date, rookie_monthly_avg")
+      .lt("race_date", date)
+      .order("race_date", { ascending: false })
+      .limit(1),
+  ]);
+  const rows = assertNotCut(rookieRows ?? [], `rookie_daily(${date})`);
+  const monthlyAvg = dailyRows?.[0]?.rookie_monthly_avg ?? [];
+  const raceIds = [...new Set(rows.flatMap((r) => r.race_ids))];
+  if (raceIds.length === 0) return { rows, races: new Map(), entriesByRacer: new Map(), monthlyAvg };
+  const [raceRows, entryRows] = await Promise.all([
+    fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
+    fetchAllByIn("race_entries", "race_id, boat_number, racer_id, player_name, grade", "race_id", raceIds),
+  ]);
+  const races = new Map(
+    raceRows.map((r) => [
+      r.race_id,
+      {
+        venue_code: r.venue_code,
+        race_number: r.race_number,
+        start_time: r.start_time,
+        cancelled: isRaceCancelled({ cancellationStatus: r.cancellation_status, result: null }),
+      },
+    ]),
+  );
+  const rookieIds = new Set(rows.map((r) => r.racer_id));
+  const entriesByRacer = new Map();
+  for (const e of entryRows) {
+    if (!rookieIds.has(e.racer_id)) continue;
+    if (!entriesByRacer.has(e.racer_id)) entriesByRacer.set(e.racer_id, new Map());
+    entriesByRacer.get(e.racer_id).set(e.race_id, { boat: e.boat_number, name: e.player_name, grade: e.grade });
+  }
+  return { rows, races, entriesByRacer, monthlyAvg };
+}
