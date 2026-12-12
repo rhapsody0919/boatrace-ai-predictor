@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { LabelTag } from "./PastRateResult";
 import {
   mainText,
+  noteText,
   orderComboText,
   savedMainText,
   summaryOf,
@@ -73,6 +74,11 @@ export default function PastRateReview({ layer, raceId, deadline, decision }) {
           </li>
         )}
       </ul>
+      {/* 比べた相手（条件）と期間を、予想の結果の注と同じ文で添える（M2 結果: 比べる相手・期間、12/12）。
+          決着の行と、入力したときの層が今と同じ予想の行は、この層で数えている */}
+      <p className="prc-note">
+        {noteText(layer, isTruncated(layer), null, t)}
+      </p>
       {changed && <p className="prc-note">{t(`${K}.changed`)}</p>}
     </section>
   );
