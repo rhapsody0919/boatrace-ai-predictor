@@ -137,5 +137,5 @@ export const DB_AGG_JOB_DEFS = Object.freeze({
 
   // 枠別の全国の行・枠なり進入率の比べる相手の日ごとの数（course_daily_counts・waku_nari_daily_counts、マイグレーション 233）。
   // 外部サイトへの通信は無い。直近14日を RPC compute_course_daily_counts で1回数え直す（所要は未測）。実装: scripts/lib/courseDailyCountsJob.js
-  course_daily_counts: { kind: "daily", targetTimeJst: "08:00", leaseSec: 300, maxDurationSec: 300 },
+  course_daily_counts: { kind: "daily", targetTimeJst: "22:00", leaseSec: 300, maxDurationSec: 300 },
 });

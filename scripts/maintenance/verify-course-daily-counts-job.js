@@ -10,6 +10,8 @@ import {
   runCourseDailyCountsJob,
 } from "../lib/courseDailyCountsJob.js";
 import { parseArgs } from "./backfill-course-daily-counts.js";
+import { KFILE_SYNC_LOOKBACK_DAYS } from "../lib/kfileSync.js";
+import { CANCELLATION_CLEAR_LOOKBACK_DAYS } from "../lib/scrapeJobs/resultHandlers.js";
 
 const TODAY = "2026-12-13";
 const ok = (runs = 1200) => ({ runs, course: { written: 3, deleted: 1 }, waku: { written: 2, deleted: 0 } });
@@ -22,6 +24,8 @@ function fakeClient(reply) {
 const days = (a, b) => (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000;
 
 test("窓は Kファイルの同期と中止の解除の大きい方の14日、今日を含まない", () => {
+  // 直書きの 14 が、後から変わる2つの範囲の大きい方とずれたら落とす（db-draft.md §4）
+  assert.equal(COURSE_DAILY_WINDOW_DAYS, Math.max(KFILE_SYNC_LOOKBACK_DAYS, CANCELLATION_CLEAR_LOOKBACK_DAYS));
   assert.equal(COURSE_DAILY_WINDOW_DAYS, 14);
   assert.deepEqual(nightlyWindow(TODAY), { from: "2026-11-29", to: TODAY });
 });
@@ -51,12 +55,11 @@ test("shadow は RPC を呼ばない（呼ぶと書く）", async () => {
   assert.equal(res.rowsWritten, 0);
 });
 
-test("RPC の失敗・想定外の返り・0走は error", async () => {
+test("RPC の失敗・想定外の返りは throw、0走は error", async () => {
   const run = (reply) => runCourseDailyCountsJob({ client: fakeClient(reply), today: TODAY, dryRun: false, log: () => {} });
-  const failed = await run({ data: null, error: { message: "timeout" } });
-  assert.equal(failed.outcome, "error");
-  assert.match(failed.error, /timeout/);
-  assert.equal((await run({ data: null, error: null })).outcome, "error");
+  await assert.rejects(run({ data: null, error: { message: "timeout" } }), /timeout/);
+  await assert.rejects(run({ data: null, error: null }), /想定と違う/);
+  await assert.rejects(run({ data: { runs: 5 }, error: null }), /想定と違う/);
   const zero = await run({ data: ok(0), error: null });
   assert.equal(zero.outcome, "error");
   assert.match(zero.error, /0/);
