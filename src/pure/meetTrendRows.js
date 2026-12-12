@@ -25,6 +25,31 @@ export function rowsDateRange(rows) {
     : { from: mdOf(dates[0]), to: mdOf(dates[dates.length - 1]) };
 }
 
+// 今節の ST の線の見出し「平均（N走）／通常」の集計期間（M2、plan.md §14 の型 A・B）。
+// どちらも見出しの値と同じ行だけ数える（buildMeetTrend と同じ。ST の無い走＝F・L・欠場は入らない）。
+// 今節は M/D、通常は年をまたぐので ISO（呼び出し側で Y/M/D にする）。通常は今節を除き、このレースより前だけ
+export function stPeriodOf({ meet, records, raceId }) {
+  const hasSt = (r) => typeof r.startTiming === "number" && r.date;
+  const span = (rows) => {
+    const dates = rows.filter(hasSt).map((r) => r.date).sort();
+    return dates.length === 0
+      ? null
+      : { from: dates[0], to: dates[dates.length - 1] };
+  };
+  const meetRows = meet ?? [];
+  const meetIds = new Set(meetRows.map((r) => r.raceId));
+  const base = span(
+    recordsBeforeRace(records ?? [], raceId).filter(
+      (r) => !meetIds.has(r.raceId),
+    ),
+  );
+  const own = span(meetRows);
+  return {
+    meet: own && { from: mdOf(own.from), to: mdOf(own.to) },
+    base,
+  };
+}
+
 // 6艇の今節の推移（追加クエリ0本。節の全レースぶんをサービス層で2本
 // 引いて畳んである）。**同じ節・同じ水面を走った6艇**なので、
 // 縦の物差しを共通にして初めて比較になる
