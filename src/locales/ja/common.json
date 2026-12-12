@@ -1276,7 +1276,7 @@
         "pickCompare": "一覧で見比べる",
         "legendCenter": "中心ほど類似度が高い",
         "legendSector": "扇＝1着の艇",
-        "legendTap": "押す: 近い5件を下に並べる",
+        "legendTap": "押す: 近い5件を出す",
         "legendHold": "長押し: その1件の情報をその場で（パソコンはマウスを重ねる）",
         "keyErr": "件数が少ないときのぶれ幅（棒を押す）",
         "keyErrShort": "件数が少ないときのぶれ幅",

@@ -1883,7 +1883,7 @@
         "pickCompare": "목록에서 비교",
         "legendCenter": "중심에 가까울수록 유사도가 높다",
         "legendSector": "부채꼴 = 1착 보트",
-        "legendTap": "누르기: 가까운 5건을 아래에",
+        "legendTap": "누르기: 가까운 5건을 표시",
         "legendHold": "길게 누르기: 그 1건의 정보를 그 자리에서(PC는 마우스를 올리기)",
         "keyErr": "건수가 적을 때의 변동 폭(막대를 누르기)",
         "keyErrShort": "건수가 적을 때의 변동 폭",
