@@ -62,8 +62,9 @@ export function ViewHead({ view, metric, period = null, scope, grade }) {
 // 推移の題。勝率以外は会場・グレードの札が推移にも効くので、全国・全レース以外のときは範囲を題に入れる
 // （棒だけでなく図も絞られていると分かるように。ファン評価 12/12 P1）。期間の札は推移に効かない
 function trendTitle(t, metric, scope, grade) {
-  if (metric === "winRate") return t("basicInfo.trend.winRateTitle");
   const name = t(`basicInfo.metrics.${metric}`);
+  if (metric === "winRate")
+    return t("basicInfo.trend.winRateTitle", { metric: name });
   const filtered = scope && (scope !== "national" || grade !== "all");
   return t("basicInfo.trend.title", {
     metric: filtered
