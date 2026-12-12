@@ -10,6 +10,7 @@
 // i18n-allow-file: 新しい節は ja だけ（呼び出し側が i18n.resolvedLanguage === "ja" のときだけ描く）
 import { useEffect, useState } from "react";
 import BoatBadge from "./BoatBadge";
+import TermHintButton from "./TermHintButton";
 import { BOAT_COLORS } from "../../utils/colors";
 import InlineFetchError from "../InlineFetchError";
 import { getOuterAlertRace } from "../../services/predictionQueries5.js";
@@ -50,7 +51,12 @@ function FinishRows({ row, players }) {
   );
   return (
     <section className="oapc-card" data-testid="oapc-finish">
-      <h3>着順の見込み</h3>
+      {/* 「新しい」の札と読み方の「?」（モック版15）。札はタブの最初の見出しに1つだけ */}
+      <h3>
+        着順の見込み
+        <span className="oapc-new">新しい</span>
+        <TermHintButton termKey="outerAlertFinish" />
+      </h3>
       <p className="oapc-lg">
         <i className="w" />
         1着
@@ -105,7 +111,10 @@ function FirstSecond({ p }) {
   const [si, sj] = sel;
   return (
     <section className="oapc-card" data-testid="oapc-first-second">
-      <h3>1着・2着の見込み</h3>
+      <h3>
+        1着・2着の見込み
+        <TermHintButton termKey="outerAlertFirstSecond" />
+      </h3>
       <p className="oapc-lead">
         横が1着、縦が2着（2連単の表と同じ向き）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
       </p>

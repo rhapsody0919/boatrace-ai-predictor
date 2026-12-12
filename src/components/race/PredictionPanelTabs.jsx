@@ -28,7 +28,10 @@
  * 長くなる（タブを跨ぐのは1タップだが、縦スクロールは何回もスワイプする）。
  */
 import { RACE_SONAR_PARAM, SONAR_RACE_TAB } from "../../utils/raceUrlState";
-import { isAnalogyFinderEnabled } from "../../config/featureFlags";
+import {
+  isAnalogyFinderEnabled,
+  isOuterAlertEnabled,
+} from "../../config/featureFlags";
 import AnalogyFinderSection from "./analogy/AnalogyFinderSection";
 import MotorConditionChart from "../analysis/MotorConditionChart";
 import RaceBasicInfoTab from "./RaceBasicInfoTab";
@@ -93,8 +96,13 @@ function aiPredictionTab(c) {
     }));
   return {
     id: "aiPrediction",
-    // 公開の後はイン崩れ注意度の場所なので「イン崩れ」（2026-11-24 オーナー決定）。id と ?tab=aiPrediction は変えない
-    label: c.t("raceTabs.inCaution"),
+    // 公開の後はイン崩れ注意度の場所なので「イン崩れ」（2026-11-24 オーナー決定）。id と ?tab=aiPrediction は変えない。
+    // 着順の見込みの節（outer-boats-alert FR-4、ja だけ）が出るときは「AI予想」に戻す（モック版15、オーナー承認 2026-12-10）
+    label: c.t(
+      isOuterAlertEnabled() && c.lang === "ja"
+        ? "raceTabs.aiPrediction"
+        : "raceTabs.inCaution",
+    ),
     content: (
       <RaceAiPredictionTab
         prediction={prediction}

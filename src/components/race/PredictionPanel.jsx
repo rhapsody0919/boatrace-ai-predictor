@@ -121,6 +121,7 @@ function PredictionPanel({
     ...aiCopy,
     ...flags,
     t,
+    lang: i18n.resolvedLanguage,
     prediction,
     selectedRace,
     venueCode,
