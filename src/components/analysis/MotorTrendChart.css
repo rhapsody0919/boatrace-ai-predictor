@@ -103,6 +103,18 @@
   margin-top: var(--spacing-8);
 }
 
+/* 推移の空の状態の「今の値を見る」で戻る先。上に留まる見出しの下に題が隠れない（visual-designer 12/12） */
+.mtc-now-anchor {
+  scroll-margin-top: 80px;
+}
+
+/* PC は字を 13px 未満にしない（オーナー 2026-12-09）。推移の見出しの出どころの札 */
+@media (min-width: 1200px) {
+  .mtc-tag {
+    font-size: var(--font-size-pc-note);
+  }
+}
+
 .mtc-empty p {
   margin: 0;
 }

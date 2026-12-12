@@ -252,14 +252,15 @@ function MotorListArea({ m, v, scroll, scrollRef }) {
   if (!m.embedded) return list;
   return (
     <>
-      <div ref={nowRef}>
+      <div ref={nowRef} className="mtc-now-anchor">
         <MotorViewHead view="now" metric={metric}
           nowHint={{ clipped: v.showPeriodToggle && v.clippedByGeneration, rowClick: m.drillDownMotor === null && !m.racePreGeneration, best: v.hasHighlightedCell }} />
       </div>
       {list}
       <section className="mtc-trend-section">
-        <MotorMetricChips metric={metric} setMetric={setMetric} />
+        {/* 題を先に置き、札は推移の側だと分かるようにする（札が上の一覧を切り替えるように見えた。ファン評価 12/12 P2） */}
         <MotorViewHead view="trend" metric={metric} />
+        <MotorMetricChips metric={metric} setMetric={setMetric} />
         {/* 空の状態の「今の値へ」は、上の一覧へ戻す */}
         <MotorGenerationTrend gen={m.gen} venueCode={m.selectedVenue} raceId={m.selectedRace} rows={m.breakdown} metric={metric}
           onShowNow={() => nowRef.current?.scrollIntoView({ block: "start" })} focusedBoat={m.focusedBoat} onFocusBoat={m.onFocusBoat} />

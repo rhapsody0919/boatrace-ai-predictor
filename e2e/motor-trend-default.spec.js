@@ -19,6 +19,10 @@ for (const width of [375, 1440]) {
     const t = await table.boundingBox();
     const c = await chart.boundingBox();
     expect(c.y, "推移は一覧の下").toBeGreaterThan(t.y + t.height);
+    // 指標の札は推移の題の下（上の一覧を切り替える札に見せない。ファン評価 12/12）
+    const head = await box.locator(".trc-head").boundingBox();
+    const chips = await box.locator(".mtc-chips").boundingBox();
+    expect(chips.y, "札は推移の題の下").toBeGreaterThan(head.y);
     expect(Number((await chart.getAttribute("viewBox")).split(" ")[3]), "図の高さ").toBe(200);
   });
 }
