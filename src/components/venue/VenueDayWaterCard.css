@@ -119,16 +119,16 @@
 
 /* 一覧の上に開いて置くカードの取得中の形（VenueDayWaterCard の PendingFull）。375px で着いたカードは 491〜494px
    （本番の 2026-12-09・11-20 の会場で測った）。少し低めに取り、着いた後に下がるのを数 px に抑える。
-   768px 以上も同じ型で先に取る（着いた後に一覧が約280px 押し下げられ、PC の CLS が 0.1 超だった、2026-12-12）。
-   手元の録画で着いたカードは 768〜1199px で 270px・1200px 以上で 283px（会場 2・11 で同じ） */
+   768px 以上も同じ型で先に取る（着いた後に一覧が約500px 押し下げられ、PC の CLS が 0.1 超だった、2026-12-12）。
+   水面が取れて今の段・帯・数字・リンクが出る普通のカードを手元で測ると、768〜1199px で 462px・1200px 以上で 513px */
 .vdw-card.is-pending-full {
   display: block;
-  min-height: 268px;
+  min-height: 459px;
 }
 
 @media (min-width: 1200px) {
   .vdw-card.is-pending-full {
-    min-height: 281px;
+    min-height: 510px;
   }
 }
 
