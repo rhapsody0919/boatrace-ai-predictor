@@ -703,7 +703,8 @@ export const ASSIST_COPY = Object.freeze({
   theoryTodayPending: (t) => `今日: ${t}`,
   theoryAlso: "同じ条件に関係するセオリー（向きが逆のものも並べる）",
   theoryFoot: "「〜が起きやすい傾向」で、当てはまってもそうならないことがある",
-  theorySince: "全国の過去レース（2019/4/1〜）",
+  // 期間はシートの「期間: …」の1行に任せる。中の棒は会場の全レースと全国・級の並びが同じなので「全国」と書かない（M2 ファン評価 1周目 P2）
+  theorySince: "過去レース",
   theoryNotHappened: (p) => `攻める艇が1着にならなかった ${p}%`,
   theoryAttackWin: (boat) => `攻める艇（${boat}号艇）の1着`,
   theoryB1Win: "1号艇の1着",
