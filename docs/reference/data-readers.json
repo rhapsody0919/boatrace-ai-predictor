@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3569,
-    "filesWithAccess": 362,
-    "tableReaders": 1073,
+    "sourceFiles": 3573,
+    "filesWithAccess": 364,
+    "tableReaders": 1074,
     "tableWriters": 220,
-    "rpcCallers": 68,
+    "rpcCallers": 69,
     "nameMentions": 337,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 35,
+    "notInSnapshot": 36,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 80
@@ -17155,6 +17155,14 @@
           "columns": []
         },
         {
+          "ref": "scripts/maintenance/backfill-course-daily-counts.js:41",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_date"
+          ]
+        },
+        {
           "ref": "scripts/maintenance/backfill-exhibition-by-race-id.js:35",
           "op": "select",
           "via": "client",
@@ -18269,6 +18277,7 @@
             "scripts/lib/snsAutoPlanRunnerStore.js:55",
             "scripts/lib/snsTodayDigestV3.js:126",
             "scripts/lib/snsTodayDigestV3.js:81",
+            "scripts/maintenance/backfill-course-daily-counts.js:41",
             "scripts/maintenance/backfill-missing-venue-day.js:111",
             "scripts/maintenance/backfill-missing-venue-day.js:68",
             "scripts/maintenance/backfill-race-data.js:275",
@@ -19495,6 +19504,7 @@
         "boatcast_motor_start",
         "boatcast_oriten",
         "boatcast_oriten_backfill",
+        "course_daily_counts",
         "daily_reconcile",
         "data_health",
         "data_health_morning",
@@ -20071,6 +20081,7 @@
         "boatcast_motor_start",
         "boatcast_oriten",
         "boatcast_oriten_backfill",
+        "course_daily_counts",
         "daily_reconcile",
         "data_health",
         "data_health_morning",
@@ -29902,6 +29913,28 @@
       }
     },
     {
+      "job": "course_daily_counts",
+      "entry": "api/cron/course-daily-counts.js",
+      "reachableFiles": 24,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "daily_reconcile",
       "entry": "api/cron/daily-reconcile.js",
       "reachableFiles": 31,
@@ -31371,6 +31404,13 @@
       "refs": [
         "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:189",
         "scripts/maintenance/verifyData/e2e-har-merge-scenes.js:208"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "compute_course_daily_counts",
+      "refs": [
+        "scripts/lib/courseDailyCountsJob.js:46"
       ]
     },
     {
