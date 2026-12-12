@@ -23,8 +23,8 @@ test("この日の値の下に母数が出て、30レース未満の値は灰の
   expect(muted).toBe(true);
 });
 
-test("ふだんが取れたとき、説明の行に灰の字の意味が出る", async ({ page }) => {
-  // 説明の行は「ふだん」が取れたときに出る（ファン評価 P2: 灰の理由がどこにも無い）
+test("説明の行に灰の字の意味が出る", async ({ page }) => {
+  // 灰の理由を書く（ファン評価 P2）。ふだんが取れない日も出す
   await page.route("**/rest/v1/venue_grade_boat_stats*", (route) =>
     route.fulfill({
       status: 200,
@@ -38,5 +38,5 @@ test("ふだんが取れたとき、説明の行に灰の字の意味が出る",
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(RACE);
   await page.getByRole("tab", { name: "結果" }).click();
-  await expect(page.locator(".vds-usual-legend")).toContainText("灰の字＝30レース未満の値", { timeout: 30000 });
+  await expect(page.locator(".vds-usual-legend").last()).toContainText("灰の字＝30レース未満の値", { timeout: 30000 });
 });

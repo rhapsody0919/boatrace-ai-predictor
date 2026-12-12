@@ -293,8 +293,11 @@ export function VenueDaySummaryContent({
                 since: slashDate(VENUE_GRADE_STATS_SINCE),
               })}
             />
-            <span className="vds-small-n-legend">{t("venueDaySummary.smallNLegend")}</span>
           </p>
+        )}
+        {/* 灰の字の意味。ふだんが取れない日も出す（灰の値はこの日の母数で決まる） */}
+        {[summary.payoutCount, summary.raceCount].some((n) => n > 0 && n < DAY_SMALL_N) && (
+          <p className="vds-usual-legend">{t("venueDaySummary.smallNLegend")}</p>
         )}
         {usual.failed && (
           <InlineFetchError
