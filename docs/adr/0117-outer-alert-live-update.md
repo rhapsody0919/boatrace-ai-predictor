@@ -2,7 +2,7 @@
 
 ## ステータス
 
-採用（2026-12-12。オーナーが窓口で「気象も入れて作ってほしい」と決定）。設計の審査は system-architect（2026-12-12）。DB の案は [live-db-draft.md](../design/outer-boats-alert/live-db-draft.md)（未審査の案）。
+提案（2026-12-12）。オーナーの依頼は 2026-12-12「気象も入れて作ってほしい」（窓口経由）。設計の審査は system-architect（2026-12-12）。オーナーの承認の後に「採用」へ書き換える。DB の案は [live-db-draft.md](../design/outer-boats-alert/live-db-draft.md)（未審査の案）。
 
 関係する ADR: [ADR-0083](./0083-per-race-contribution-treeshap-in-js.md)（LightGBM の dump を JS で評価し Python と一致を検査する前例。決定3・5・6・7）、[ADR-0085](./0085-analogy-v16-daily-batch-to-storage.md)（決定4: 展示後の段は専用の2分ごとの Cron）、[ADR-0066](./0066-scraping-execution-consolidation-to-vercel.md)（Vercel Cron の共通ラッパ・リース・catch-up）、[ADR-0116](./0116-screen-reads-via-cdn-relay.md)（画面の読みの CDN。将来の載せ先）。
 
@@ -15,9 +15,9 @@
 ## 決定
 
 1. **展示の後、専用の Vercel Cron の JS が (c)′ の木（1着の木と、条件つきの2着・3着の木。2着・3着は seed ごとに割り直して平均）を評価し直し、`outer_alert_live` に書く**。木は LightGBM の `dump_model()` の JSON を Storage に置き、manifest の sha256 と照らして読む（違えば throw。`scripts/ml/outer_alert/download.js` と同じ）。評価器は ADR-0083 の `compileModel`・`predictRaw` を、`scripts/lib` から読めるよう先に `src/pure` へ移す（依存の向きの関門に落ちないため）
-2. **起動は ADR-0085 決定4と同じ形**: 2分ごと、ADR-0066 の共通ラッパ（`createScrapeCronHandler`）、リースで重ねない、mode は `scrape_job_state`（job=outer_alert_live、shadow から live へ）
+2. **起動は ADR-0085 決定4と同じ形**: 2分ごと、ADR-0066 の共通ラッパ（`createScrapeCronHandler`）、リースで重ねない、mode は `scrape_job_state`（job=outer_alert_live。live で書き始める）
 3. **朝の特徴量の行列を朝の行と同時に残す**: 朝の `predict.py` が出す6艇×列の X を `outer_alert_predictions` の NULL 可の jsonb 列に書く。07:40 と 08:10 の2回の実行のうち ON CONFLICT DO NOTHING で先に書いた回が勝つので、朝の値と特徴量が必ずそろう
-4. **JS で作る物**: 展示の列（ex・ex_rank・ex_minus_min・ex_minus_mean・ex_minus_b1。6.0〜8.0秒の外は欠け）、気象の列（R−1 の ws・wh・wsec）、`stage_feats` の移植、120組の組み立て、cond_top。Python の固定データと照らす verify（特徴量は完全一致、生スコアの差は ADR-0083 の 1e-9）を版ごとの関門にする
+4. **JS で作る物**: 展示の列（ex・ex_rank・ex_minus_min・ex_minus_mean・ex_minus_b1。6.0〜8.0秒の外は欠け）、気象の列（R−1 の ws・wh・wsec）、`stage_feats` の移植、120組の組み立て、cond_top。Python の固定データと照らす verify（特徴量は完全一致、生スコアの差は ADR-0083 の 1e-9）を版ごとの関門にする。**ADR-0083 決定5（float32 の約束）に従う**: `x_morning`・展示タイム・気象を読んだら `Math.fround` する。固定データの meta に `dtype: "float32"` を入れ、照合の verify で、dtype が違うか fround が抜けた実装を落とす
 
 ## 気象の取り方
 
@@ -25,6 +25,8 @@
 
 1. 第1の出所（`wx_src=prev_result`）: R−1 の `race_conditions` で `weather_observed_at >= R−1 の発走予定` の行（結果ページの値。`conditionSourceOf` が race_result とする行）
 2. 第2の出所（`wx_src=beforeinfo_prev`）: R の行の `weather_observed_at` が R−1 の発走予定と一致するとき（題が「(R−1)R時点」で、結果ページと同じ値）
+R−1 は「同じ日・同じ場で race_number−1 の行」（研究は同じ日・場で1つ前の行）。その行が無ければ missing。
+
 3. どちらも無ければ、締切の4分前まで待つ（`analogyV16Exhibition.js` の `WEATHER_WAIT_MINUTES` の前例）。その後は気象を欠け（NaN）にして出す（`wx_src=missing`）。**1Rは常に欠け**
 4. 風の区分 wsec は、`race_conditions` の風向・風速から学びと同じ `windSectorOf` で作る（race_facts は夜まで無い）
 
@@ -35,7 +37,7 @@
 ## 書かない条件
 
 - 6艇の展示がそろっていない、欠場・返還がある（学びは `sets_of` の6艇そろいだけ。ADR-0083 決定7と同じ）
-- 締切の2分前以降（余裕の幅は目安、根拠なし）。書く直前に `now < 締切` を確かめ、書いた後は書き換えない
+- 締切の2分前以降、または待ちの期限を過ぎても条件が整わなかった（理由は `window_missed` として数える。余裕の幅は目安、根拠なし）。書く直前に `now < 締切` を確かめ、書いた後は書き換えない
 - 朝の行か特徴量の列が無い、今の出走表の選手が朝の `racer_ids` と違う（差し替え）
 - 「気象あり」でも「待ちの期限を過ぎた」でもない（気象が無いまま早く書くと後で直せない）
 - Storage の木の sha256 が manifest と合わない
@@ -52,19 +54,23 @@
 
 ## 画面
 
-前向きの判定（確定した結果で、live と朝の3連単 log loss を比べる。目安 2027-02、何日分かは data-scientist が決める）の後に切り替える。**それまでは書くだけで、画面は朝の値のまま**。評価していない物を出さないため。判定の後は、live があれば「展示後」の札で live の値、無ければ朝の値に「展示前」の札。帯は朝のまま。live の3着内の% と朝の帯が食い違って見えうるので、見せ方は visual-designer かオーナーが決める。live の取得は `getOuterAlertRace` の30分のキャッシュと分け、行が無いことを長く覚えない。ADR-0116 の中継に載せるなら tier は live（30秒）。
+前向きの判定（確定した結果で、live と朝の3連単 log loss を比べる。目安 2027-02、何日分かは data-scientist が決める）の後に切り替える。**それまでは書くだけで、画面は朝の値のまま**。評価していない物を出さないため。判定の後は、live があれば「展示後」の札で live の値、無ければ朝の値に「展示前」の札。帯は朝のまま。live の3着内の% と朝の帯が食い違って見えうる。新人の3着内は朝の値のままで、朝と live が混ざる。見せ方は visual-designer へ（オーナーが決める）。live の取得は `getOuterAlertRace` の30分のキャッシュと分け、行が無いことを長く覚えない。ADR-0116 の中継に載せるなら tier は live（30秒）。
 
 ## 稼働後の測り方
 
-毎日、live の ws・wh・wsec と翌日の race_facts の R−1 が一致する割合、`wx_src` の内訳、展示と気象の欠けの割合（研究の本体の期と比べる）、朝の行があるのに live が無いレースの数を理由ごとに。
+稼働前に、claude_ro（読み取り）で `scrape_slots`（job=result、R−1）の `done_at` と R の締切から、R−1 の気象が締切の何分前に DB にあったかの分布を出す（P2。上の注意の「間に合う割合」の実測）。
+
+稼働後は毎日、live の ws・wh・wsec と翌日の race_facts の R−1 が一致する割合、`wx_src` の内訳、展示と気象の欠けの割合（研究の本体の期と比べる）、朝の行があるのに live が無いレースの数を理由ごとに。
 
 ## 人の手
 
 - `vercel.json` に cron を1行（作り手は変えられない）。今は94件で、Vercel の上限は公式で確かめる（未検証）
 - マイグレーション（オーナーの db-apply）: `outer_alert_live` と `outer_alert_predictions` の列
-- `scrape_job_state` の行（job=outer_alert_live）と、shadow から live への切り替え
+- `scrape_job_state` の行（job=outer_alert_live）
 - (c) のモデル（private の `late_c_*`）を Storage に上げ、sha256 を manifest と照らす
-- 画面を切り替える判断（上の判定の後）
+- - ADR の承認（オーナー。承認の後にステータスを「採用」へ）
+- 書き始め: Cron の mode=live にする（画面はまだ読まない。shadow はデータの表に書かないので、shadow を経ない）
+- 画面の切り替え（上の判定の後。書き始めとは別の操作。anon の GRANT・ポリシーはこのときのマイグレーションで足す）
 
 ## 作り手の PR の順（どれも300行・5ファイル以内、src と docs を混ぜない）
 
