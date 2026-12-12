@@ -6,6 +6,7 @@
 import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
+import { normalizeRacerName } from "../utils/digestMetrics.js";
 
 // 1日のレースは全国で多くて約200R。1000行で黙って切れたら投げる
 const DAY_ROW_CAP = 1000;
@@ -196,7 +197,7 @@ export async function getRookiesToday(date) {
   for (const e of entryRows) {
     if (!rookieIds.has(e.racer_id)) continue;
     if (!entriesByRacer.has(e.racer_id)) entriesByRacer.set(e.racer_id, new Map());
-    entriesByRacer.get(e.racer_id).set(e.race_id, { boat: e.boat_number, name: e.player_name, grade: e.grade });
+    entriesByRacer.get(e.racer_id).set(e.race_id, { boat: e.boat_number, name: normalizeRacerName(e.player_name), grade: e.grade });
   }
   return { rows, races, entriesByRacer, monthlyAvg };
 }

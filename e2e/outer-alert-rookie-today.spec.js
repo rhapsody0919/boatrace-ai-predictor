@@ -27,7 +27,7 @@ const RUNS = [
 const ROOKIES = [5101, 5102, 5103, 5104, 5105, 5106].map((id) => ({
   racer_id: id,
   first_run_date: "2025-10-03",
-  runs_before: 188,
+  runs_before: id === 5103 ? 0 : 188,
   monthly_top3: [
     { m: "2026-11", n: 30, top3: 6 },
     { m: "2026-12", n: 12, top3: 3 },
@@ -77,6 +77,7 @@ test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", a
   await expect(rows.nth(0).locator("svg path")).toHaveCount(2); // 本人の線と新人全体の点線
   await expect(rows.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(3, 4)}?tab=aiPrediction`);
   await expect(rows.nth(2)).toContainText("13:58");
+  await expect(rows.nth(2)).toContainText("今日が記録上の初めての走"); // 前日までの走が0
   await expect(card).not.toContainText("新人5105");
   const fold = card.locator("details");
   await expect(fold.locator("summary")).toHaveText("残り 2人");

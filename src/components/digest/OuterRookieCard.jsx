@@ -44,19 +44,19 @@ function useRookies() {
 const xOf = (i, len) => 4 + (i * (W - 8)) / Math.max(len - 1, 1);
 const yOf = (rate) => 2 + (H - 4) * (1 - Math.min(rate, Y_MAX) / Y_MAX);
 
-/** 走の無い月で線を切る */
+/** 走の無い月で線を切る。前後に値の無い月は短い横線で出す（1か月だけでも見えるように） */
 function pathOf(points) {
-  let d = "";
-  let pen = false;
-  points.forEach((p, i) => {
-    if (p == null) {
-      pen = false;
-      return;
-    }
-    d += `${pen ? "L" : "M"}${xOf(i, points.length).toFixed(1)} ${yOf(p).toFixed(1)} `;
-    pen = true;
-  });
-  return d.trim();
+  const has = (i) => points[i] != null;
+  return points
+    .map((p, i) => {
+      if (p == null) return "";
+      const x = xOf(i, points.length);
+      const y = yOf(p).toFixed(1);
+      if (!has(i - 1) && !has(i + 1)) return `M${(x - 5).toFixed(1)} ${y} L${(x + 5).toFixed(1)} ${y}`;
+      return `${has(i - 1) ? "L" : "M"}${x.toFixed(1)} ${y}`;
+    })
+    .join(" ")
+    .trim();
 }
 
 function Spark({ series }) {
@@ -66,7 +66,15 @@ function Spark({ series }) {
     <svg className="outer-rookie__spark" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
       <path d={pathOf(series.map((s) => s.avg))} className="outer-rookie__avg" />
       <path d={pathOf(own)} className="outer-rookie__own" />
-      {own[last] != null && <circle cx={xOf(last, series.length)} cy={yOf(own[last])} r="2.6" className="outer-rookie__dot" />}
+      {own[last] != null && (
+        // 60%を超えた月は上の端に白抜きで（頭打ちと分かるように）
+        <circle
+          cx={xOf(last, series.length)}
+          cy={yOf(own[last])}
+          r="2.6"
+          className={own[last] > Y_MAX ? "outer-rookie__dot outer-rookie__dot--over" : "outer-rookie__dot"}
+        />
+      )}
     </svg>
   );
 }
@@ -90,11 +98,15 @@ function RookieRow({ it }) {
             <BoatBadge n={it.boat} size="sm" />
             <b translate="no">{it.name}</b> {it.grade}
           </span>
-          <small>
-            {/* 「・」の前では改行できないので前の塊に付ける */}
-            <span className="outer-rookie__nw">記録上のデビューから{it.span}・</span>
-            <span className="outer-rookie__nw">{it.runs}走</span>
-          </small>
+          {it.runs === 0 ? (
+            <small>今日が記録上の初めての走</small>
+          ) : (
+            <small>
+              {/* 「・」の前では改行できないので前の塊に付ける */}
+              <span className="outer-rookie__nw">記録上のデビューから{it.span}・</span>
+              <span className="outer-rookie__nw">{it.runs}走</span>
+            </small>
+          )}
         </span>
         <span className="outer-rookie__fig">
           <Spark series={it.series} />
@@ -111,7 +123,9 @@ function RookieRow({ it }) {
                 </span>
               </>
             ) : (
-              "今月はまだ走っていません"
+              <>
+                今月は<span className="outer-rookie__nw">まだ走っていません</span>
+              </>
             )}
           </small>
         </span>

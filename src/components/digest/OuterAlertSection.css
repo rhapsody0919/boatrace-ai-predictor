@@ -60,3 +60,4 @@
 .outer-rookie__avg { fill: none; stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; }
 .outer-rookie__dot { fill: var(--text-primary); }
 .outer-rookie__nw { white-space: nowrap; }
+.outer-rookie__dot--over { fill: var(--surface-card); stroke: var(--text-primary); stroke-width: 1.4; }
