@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3537,
+    "sourceFiles": 3538,
     "filesWithAccess": 360,
-    "tableReaders": 1064,
+    "tableReaders": 1065,
     "tableWriters": 219,
     "rpcCallers": 66,
     "nameMentions": 336,
@@ -7914,7 +7914,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/ml/outer_alert/export.js:125",
+          "ref": "scripts/ml/outer_alert/export.js:138",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -15893,6 +15893,12 @@
           "ref": "scripts/maintenance/verifyData/sns-x-delete-scenes-1.js:70",
           "op": "rest",
           "via": "rest",
+          "columns": []
+        },
+        {
+          "ref": "scripts/ml/outer_alert/export.js:117",
+          "op": "select",
+          "via": "helper:fetchAll",
           "columns": []
         },
         {
@@ -31422,7 +31428,7 @@
       "name": "outer_alert_racer_history",
       "refs": [
         "scripts/daily/generate-rookie-daily.js:129",
-        "scripts/ml/outer_alert/export.js:104"
+        "scripts/ml/outer_alert/export.js:107"
       ]
     },
     {
