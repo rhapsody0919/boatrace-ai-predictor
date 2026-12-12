@@ -12,7 +12,7 @@ import { TrendSeries, EndLegend, TrendPickFrame } from "../common/TrendLegend.js
 const PAD = { l: 30, t: 10, b: 22 };
 // タブの並びはモック第2版どおり、既定の2連率を左端に
 const TABS = ["rate2", "rate1", "rate3"];
-const H = 280;
+const H_DEFAULT = 280;
 
 function useFrameWidth() {
   const ref = useRef(null);
@@ -41,7 +41,7 @@ function tonesOf(motors, key) {
   return { tone, high, low, group: (m) => (high.includes(m) ? "high" : "low") };
 }
 
-function scaleOf(motors, key, months, width) {
+function scaleOf(motors, key, months, width, H) {
   const vals = motors.flatMap((m) => m.monthly[key]).filter((v) => v != null);
   const lo = Math.floor(Math.min(...vals) / 10) * 10;
   const hi = Math.max(lo + 10, Math.ceil(Math.max(...vals) / 10) * 10);
@@ -58,13 +58,15 @@ const segmentsOf = (vals, x, y) =>
     return segs;
   }, [[]]).filter((s) => s.length > 0);
 
-export default function VenueMeetMotorsTrend({ data }) {
+// height: 横に並ぶ表の高さに近づけるための図の縦（省略は 280）
+export default function VenueMeetMotorsTrend({ data, height = H_DEFAULT }) {
+  const H = height;
   const { t } = useTranslation();
   const [key, setKey] = useState("rate2");
   const [ref, width] = useFrameWidth();
   const { months, motors } = data;
   const { tone, high, low, group } = tonesOf(motors, key);
-  const { lo, hi, x, y, right } = scaleOf(motors, key, months, width);
+  const { lo, hi, x, y, right } = scaleOf(motors, key, months, width, H);
   const byMotor = new Map(motors.map((m) => [m.motor, m]));
   const colored = [...high, ...low].map((n) => byMotor.get(n));
   const lastOf = (m) => m.monthly[key].findLastIndex((v) => v != null);
