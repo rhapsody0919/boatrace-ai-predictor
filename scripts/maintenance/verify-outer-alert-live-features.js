@@ -1,12 +1,11 @@
 // 締切前の再予想（5・6号艇アラート）の特徴量（展示5列・前のレースの気象3列・1着42列・2着56列・3着67列）が研究の Python と完全に同じ値（NaN の位置を含む）になり、欠けの規則（展示6.0〜8.0秒の外・1号艇の欠け・気象なし）を守ること
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import {
   FIRST_STAGE_COLS, MORNING_COLS, WSEC_CODES, exhibitionColumns, firstStageMatrix, lateColumns, previousRaceWeatherColumns,
 } from "../../src/pure/outerAlertLiveFeatures.js";
 import { stageColumnNames, stageRows } from "../../src/pure/outerAlertLiveStages.js";
+import fx from "../lib/__fixtures__/outerAlertLive/late-cp-features.json" with { type: "json" };
 
-const fx = JSON.parse(readFileSync(new URL("../lib/__fixtures__/outerAlertLive/late-cp-features.json", import.meta.url), "utf8"));
 const nan = (v) => (v === null ? NaN : v); // 固定データの null は NaN
 const same = (a, b, what) => assert.ok(Object.is(a, b), `${what}: 期待 ${b}・実際 ${a}`);
 const sameRow = (a, b, what) => {
