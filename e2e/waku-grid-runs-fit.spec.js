@@ -1,5 +1,5 @@
 // 枠別情報の全コース表のセルの走数を「N走中」で出し（docs/knowledge/number-wording.md「狭い表では率の下の行に『N走中』」）、
-// 375px の2連対率・3連対率のタブでも横にあふれないことを見る（前は「⚠100.0 (n=1)」で 398px／345px あふれた）。
+// 375px の2連対率・3連対率のタブでも横にあふれず、走数を語の途中で折らないことを見る（前は「⚠100.0 (n=1)」で 398px／345px あふれた）。
 // 30走未満の灰は race-waku-small-sample-muted.spec.js が見る
 import { test, expect } from "./fixtures.js";
 
@@ -21,6 +21,11 @@ test("375px の全コース表は、3つの指標のタブとも横にあふれ�
     await expect(page.locator(".rwit-card-sub", { hasText: metric })).toBeVisible();
     const [scroll, client] = await wrapper.evaluate((el) => [el.scrollWidth, el.clientWidth]);
     expect(scroll, `${metric} のタブで横にあふれない`).toBeLessThanOrEqual(client + 1);
+    // 「24走中」を「24走／中」と語の途中で折らない（あふれを折れで隠さない）
+    const wrapped = await page.locator(".rwit-grid tbody .rwit-grid-n").evaluateAll((els) =>
+      els.filter((e) => e.offsetHeight > parseFloat(getComputedStyle(e).fontSize) * 1.6).map((e) => e.textContent),
+    );
+    expect(wrapped, `${metric} のタブで走数が1行に収まる`).toEqual([]);
   }
   // 「(n=」の形は残らない
   await expect(page.locator(".rwit-grid", { hasText: "(n=" })).toHaveCount(0);

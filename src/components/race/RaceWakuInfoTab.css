@@ -447,6 +447,8 @@
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
   line-height: 1.1;
+  /* 「24走中」を「24走／中」と語の途中で折らない（狭い列で起きた。2026-12-12） */
+  white-space: nowrap;
 }
 
 .rwit-grid-empty {
@@ -459,6 +461,17 @@
 @media (max-width: 480px) {
   .rwit-grid-course-th {
     min-width: 38px;
+  }
+
+  /* 走数を折らない分の幅を、セルの左右の隙間と行の札の右の余白で空ける。375px で3つの指標のタブとも横にあふれない
+     （空けないと「⚠100.0」の並ぶ2連対率・3連対率のタブで 398px／345px。札を折る案は「全期／間」と語の途中で折れた。
+     e2e/waku-grid-runs-fit.spec.js、2026-12-12） */
+  .rwit-grid-cell {
+    padding: 1px 0;
+  }
+
+  .rwit-grid-label-th {
+    padding-right: 2px;
   }
 
   .rwit-grid-cell-button {
