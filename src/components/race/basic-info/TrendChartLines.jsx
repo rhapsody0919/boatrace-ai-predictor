@@ -13,6 +13,7 @@ export function Badge({ cx, cy, boat, r = 7 }) {
     <g>
       <circle cx={cx} cy={cy} r={r} fill={c.bg} stroke="#9ca3af" />
       <text
+        className="trc-badge-num"
         x={cx}
         y={cy + r / 2}
         fontSize={r + 2}
