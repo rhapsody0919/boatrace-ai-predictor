@@ -196,3 +196,27 @@ export function getRaceOriginalExhibition(raceId) {
     (data) => data?.state === "published" && !data.fetchFailed,
   );
   }
+
+/**
+ * 指定レースの艇番と選手の登録番号（race_entries）。/my のレースボードの期別の部品が6艇の期別成績を引くのに使う。
+ * 出走表が出ていないレースは空の配列。取得の失敗は throw（クライアントの throwOnError 既定。呼び手が InlineFetchError にする）
+ * @param {string} raceId
+ * @returns {Promise<Array<{number: number, racerId: number|null}>>} 艇番の順
+ */
+export function getRaceEntryRacers(raceId) {
+  return withCache(
+    `race-entry-racers-${raceId}`,
+    async () => {
+      const { data } = await supabase
+        .from("race_entries")
+        .select("boat_number, racer_id")
+        .eq("race_id", raceId)
+        .order("boat_number");
+      // 登録番号が無い艇も残す（図の注記「図に出していない艇」に出すため）
+      return (data ?? []).map((r) => ({ number: r.boat_number, racerId: r.racer_id }));
+    },
+    undefined,
+    // 出走表が出る前の0行は保存しない（出た後も30分残る）
+    (players) => players.length > 0,
+  );
+}

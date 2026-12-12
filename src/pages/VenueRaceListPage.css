@@ -244,6 +244,12 @@
     max-width: 100%;
     min-width: 0;
   }
+
+  /* 表は19〜44機で縦に長く、図は縦が固定。図の列を貼り付け、表を下へ追う間ずっと隣に見せる（上端は .venue-pc__rail と同じ 64px） */
+  .venue-race-list-container .vmm-pair > :last-child {
+    position: sticky;
+    top: 64px;
+  }
 }
 
 .vpc-rail {
