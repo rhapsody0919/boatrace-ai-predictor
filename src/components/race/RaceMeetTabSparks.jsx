@@ -11,6 +11,8 @@ import { pretestTotalOf } from "../../pure/pretestRankOf.js";
 import { dayTicksOf, pointOf } from "./meetTrendPoints";
 import TrendChart from "./basic-info/TrendChart";
 import TermHintButton from "./TermHintButton";
+import { stPeriodOf } from "../../pure/meetTrendRows.js";
+import { slashDate } from "../../utils/formatters";
 import "./basic-info/TrendChart.css";
 
 // 差の数字は + / −（U+2212）/ ±0.00（formatSigned、M 規則1）。緑・赤は付けない（0.02 の線は偶然の幅でない。
@@ -26,6 +28,30 @@ function StVerdict({ m }) {
   );
 }
 
+// 見出しの「平均（N走）／通常」の集計期間。値が出ている物だけ書く。期間が違うので一致しないこと・
+// 線は出遅れ（L）の ST も点にするが平均には入れないことも、同じ「?」の中に1行で（plan.md §14 の型 A・B）
+const rangeText = (t, from, to) =>
+  from === to ? from : t("meetTab.sparkPeriodRange", { from, to });
+function stPeriodText(m) {
+  const { t, meet, records, raceId, st } = m;
+  const p = stPeriodOf({ meet, records, raceId });
+  const parts = [
+    st.meetAvg !== null &&
+      p.meet &&
+      t("meetTab.sparkPeriodMeet", {
+        range: rangeText(t, p.meet.from, p.meet.to),
+      }),
+    st.baseAvg !== null &&
+      p.base &&
+      t("meetTab.sparkPeriodBase", {
+        range: rangeText(t, slashDate(p.base.from), slashDate(p.base.to)),
+      }),
+  ].filter(Boolean);
+  return parts.length === 0
+    ? undefined
+    : parts.join(t("meetTab.sparkPeriodJoin"));
+}
+
 function StHead({ m }) {
   const { t, st } = m;
   return (
@@ -33,7 +59,11 @@ function StHead({ m }) {
       <span className="rmt-spark-title">
         {t("meetTab.sparkStTitle")}
         {/* 読み方（破線・横軸・色の条件・点を押すと）は「?」の中（plan.md §14） */}
-        <TermHintButton termKey="meetSparks" />
+        <TermHintButton
+          termKey="meetSparks"
+          period={stPeriodText(m)}
+          explanation={`${t("termHints.meetSparks")}${t("meetTab.sparkStLNote")}`}
+        />
       </span>
       {st.diff !== null && (
         <span className="rmt-spark-base">
