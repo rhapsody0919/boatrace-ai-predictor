@@ -5306,6 +5306,23 @@
     "empty": "マイボードが空。最初の並びに戻せる。",
     "more": "詳しく →",
     "placeholder": "中身は次の版で出す",
+    "raceBody": {
+      "before": {
+        "placeholder": "中身は次の版で出す"
+      },
+      "recent10": {
+        "placeholder": "中身は次の版で出す"
+      },
+      "period": {
+        "placeholder": "中身は次の版で出す"
+      },
+      "meet": {
+        "placeholder": "中身は次の版で出す"
+      },
+      "motor": {
+        "placeholder": "中身は次の版で出す"
+      }
+    },
     "add": {
       "open": "＋ パネルを足す（{{count}} / {{max}}）",
       "openShort": "＋ パネル",

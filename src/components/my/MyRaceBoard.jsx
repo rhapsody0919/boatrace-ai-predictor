@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import InCautionBadge from "../race/InCautionBadge";
 import MyPartFrame from "./MyPartFrame.jsx";
+import {
+  MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRacePeriodWinRatePart, MyRaceRecent10Part,
+} from "./MyRaceParts.jsx";
 import RacePinButton from "./RacePinButton.jsx";
 import { neighborRaces, raceStateLabel } from "./myRaceState.js";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
@@ -17,6 +20,15 @@ import { trackEvent } from "../../utils/analytics.js";
 
 // card の id の「.」は i18next の区切りなので、訳のキーでは「_」にする
 const raceNameKey = (card) => `myBoard.raceParts.${card.replaceAll(".", "_")}`;
+
+// card の id → 中身（MyRaceParts.jsx）。どの中身も props は { raceId }。ここに無い部品は仮の1行
+const RACE_PART_BODIES = Object.freeze({
+  "myRace.before": MyRaceBeforePart,
+  "myRace.recent10": MyRaceRecent10Part,
+  "myRace.period.winRate": MyRacePeriodWinRatePart,
+  "myRace.meet.score": MyRaceMeetScorePart,
+  "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
+});
 
 /** タブの行（今日／レース） */
 export function MyBoardTabs({ tab, onPick }) {
@@ -112,7 +124,7 @@ function MyRaceHeader({ raceId }) {
 /**
  * /my の「レース」のタブ（docs/design/my-dashboard/race-board.md §2〜§5、R1a）。
  * レースを選ぶまでは「見るレースを選ぶ」の案内。選んだら並び（scene myRace）の部品の枠を描く。
- * 部品の中身（R1c〜R5）・並べ替え（今日のボードと同じ操作）は後の PR。今は上の札と、部品の枠と仮の1行
+ * 部品の中身（R1c〜R5）は MyRaceParts.jsx の部品ごとの関数、並べ替え（今日のボードと同じ操作）は後の PR
  */
 export default function MyRaceBoard({ raceId, entry }) {
   const { t } = useTranslation();
@@ -139,9 +151,10 @@ export default function MyRaceBoard({ raceId, entry }) {
       <div className="my-dashboard__parts" data-testid="my-race-board" data-race-id={raceId}>
         {items.map((item) => {
           const key = itemKey(item, MY_RACE_CATALOG);
+          const Body = RACE_PART_BODIES[item.card];
           return (
             <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} editable={false}>
-              <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>
+              {Body ? <Body raceId={raceId} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
             </MyPartFrame>
           );
         })}
