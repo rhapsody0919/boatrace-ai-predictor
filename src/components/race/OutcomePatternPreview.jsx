@@ -1,6 +1,8 @@
 /**
  * OutcomePatternPreview - レース詳細ページ内の出現パターンプレビュー
- * AIデータ予想の下に、モデルが予測した1着コースの出現パターンを表示
+ * AIデータ予想の下に、モデルが予測した1着コースの出現パターンを表示。
+ * fixedBoat を渡すとその艇で固定する（イン崩れのタブは1号艇。タブの問い「1号艇が1着を逃すか」に合わせ、
+ * AI の本命に依らない。AI 予想とイン崩れ注意度は別の部品、オーナー 12/12）
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,10 +16,12 @@ function OutcomePatternPreview({
   venueName,
   prediction,
   selectedModel,
+  fixedBoat = null,
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
-  const firstBoat = useFirstBoat(prediction, selectedModel);
+  const pickedBoat = useFirstBoat(prediction, selectedModel);
+  const firstBoat = fixedBoat ?? pickedBoat;
   const { outcomeData, loading, error } = useOutcomeData(
     expanded,
     venueCode,
