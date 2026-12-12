@@ -8,7 +8,7 @@ import {
   postPrelimFlyingRacerIds,
   runFinishLabel,
 } from "../pure/seriesPoints.js";
-import { pickMeetPretestByRacer } from "../utils/pretestRows";
+import { pickMeetPretestByRacer } from "../utils/pretestRows.js";
 import { rankedCountByDate } from "../pure/pretestRankOf.js";
 import { JOINT_FINAL_SLOTS } from "../pure/jointMeetSeries.js";
 
@@ -91,9 +91,13 @@ function indexByRaceBoat(rows, valueOf) {
   return byRace;
 }
 
-// 本番STの数値。Fの艇・未取得は null
+// 本番STの数値。F・出遅れ（L）の艇・未取得は null。L は 1.99 等の値を持つが、値として描くと
+// 図の縦軸が 0〜約2.0 に伸びて他の点が潰れる。null にすると点の代わりに上の帯へ「L」が出る
+// （meetTrendPoints の pointOf）。is_late_start が false で ST が残り、着欄だけが L の行もある
+// （slitCourseTally.js の注釈）ので両方を見る
 function stOf(stRow) {
-  return stRow && !stRow.is_flying && stRow.start_timing != null
+  const late = stRow?.is_late_start === true || stRow?.finish_mark === "L";
+  return stRow && !stRow.is_flying && !late && stRow.start_timing != null
     ? Number(stRow.start_timing)
     : null;
 }
@@ -107,10 +111,10 @@ function runPointOf(e, { exByRace, stByRace, resultById }) {
   // 「毎回ちゃんと届いているか」は平均STより順位の方が直接的で、
   // 日和の「安定率」（当社定義は最速STとの差0.05以内の割合）が
   // 答えようとしている問いに、%より読みやすい形で答えられる。
-  // Fの艇は順位から外す（異常値のため）
+  // F・L の艇は順位から外す（異常値のため。stOf と同じ判定）
   const sameRace = [...(stByRace.get(e.race_id)?.values() ?? [])]
-    .filter((r) => !r.is_flying && r.start_timing != null)
-    .map((r) => Number(r.start_timing));
+    .map(stOf)
+    .filter((v) => v !== null);
   return {
     raceId: e.race_id,
     date: e.race_id.slice(0, 10),

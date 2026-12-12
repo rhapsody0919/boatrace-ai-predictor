@@ -162,11 +162,11 @@ function fetchMeetBundle({ raceId, venueCode, date, vv, meetStart, raceIds }) {
       .like("race_id", `__________-${vv}-__`)
       .then(({ data }) => data ?? []),
     // 同じく節の全レース・全艇の本番ST（+1本）。6艇のST推移に使う。
-    // フライングは異常値なので呼び出し側で落とす
+    // フライング・出遅れ（is_late_start）は異常値なので呼び出し側で落とす
     // finish_mark: 欠場の行（「欠」）を出走から外すため（BOA-504）
     supabase
       .from("race_start_timings")
-      .select("race_id, boat_number, start_timing, is_flying, finish_mark")
+      .select("race_id, boat_number, start_timing, is_flying, is_late_start, finish_mark")
       .gte("race_id", meetStart)
       .lt("race_id", raceId)
       .like("race_id", `__________-${vv}-__`)
