@@ -22,7 +22,8 @@ function StatItem({ value, label, usual = null }) {
       {/* 比べる相手（この会場のふだん）と母数。差は書かず値を並べる（plan.md §14、M2 結果） */}
       {usual && (
         <span className="vds-stat-usual" data-testid="vds-usual">
-          {usual}
+          <span className="vds-stat-usual-part">{usual.value}</span>{" "}
+          <span className="vds-stat-usual-part">{usual.count}</span>
         </span>
       )}
     </div>
@@ -34,7 +35,10 @@ const yen = (v) => `¥${Math.round(v).toLocaleString()}`;
 // この会場のふだんの値の1行（取れていない・0レースなら出さない）
 function usualText(t, usual, value, n, format) {
   if (!usual || value === null) return null;
-  return t("venueDaySummary.usualValue", { value: format(value), n: n.toLocaleString() });
+  return {
+    value: t("venueDaySummary.usualValue", { value: format(value) }),
+    count: t("venueDaySummary.usualCount", { n: n.toLocaleString() }),
+  };
 }
 
 function formatRate(rate) {

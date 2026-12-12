@@ -4365,7 +4365,8 @@
     "stageOnly": " ({{stage}})"
   },
   "venueDaySummary": {
-    "usualValue": "Usual {{value}} ({{n}} races)",
+    "usualValue": "Usual {{value}}",
+    "usualCount": "{{n}} races",
     "usualFailed": "Could not load this venue's usual values",
     "collapsedTeaser": "{{n}} races settled / Boat 1 nige rate {{rate}}%",
     "collapsedTeaserNoNige": "{{n}} races settled",

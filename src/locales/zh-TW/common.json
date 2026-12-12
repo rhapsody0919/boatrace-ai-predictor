@@ -4356,7 +4356,8 @@
     "stageOnly": "（{{stage}}）"
   },
   "venueDaySummary": {
-    "usualValue": "平常 {{value}}（{{n}}場）",
+    "usualValue": "平常 {{value}}",
+    "usualCount": "{{n}}場",
     "usualFailed": "無法取得本場地的平常數值",
     "collapsedTeaser": "已確定{{n}}R，1號艇逃脫率{{rate}}%",
     "collapsedTeaserNoNige": "已確定{{n}}R",

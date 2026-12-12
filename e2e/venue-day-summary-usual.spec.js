@@ -25,9 +25,9 @@ test("3つの数字の下に、ふだんの値と母数が出て、「?」に期
   await openResult(page);
   // 平均配当（3連単の払戻があるレースが母数）・万舟率（同）・1号艇の逃げ率（使えるレースが母数）
   await expect(page.getByTestId("vds-usual")).toHaveText([
-    "ふだん ¥5,000（990レース）",
-    "ふだん 10%（990レース）",
-    "ふだん 50%（1,000レース）",
+    "ふだん ¥5,000 990レース",
+    "ふだん 10% 990レース",
+    "ふだん 50% 1,000レース",
   ]);
   // 既存の見出し3つは数が変わらない
   await expect(page.locator(".vds-card .vds-stat-label")).toHaveCount(3);

@@ -131,3 +131,8 @@
     grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   }
 }
+
+/* ふだんの値と母数は、それぞれ語の途中で折り返さない（375px で「990レー／ス」に割れた） */
+.vds-stat-usual-part {
+  white-space: nowrap;
+}

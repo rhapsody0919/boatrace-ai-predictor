@@ -4356,7 +4356,8 @@
     "stageOnly": "（{{stage}}）"
   },
   "venueDaySummary": {
-    "usualValue": "ふだん {{value}}（{{n}}レース）",
+    "usualValue": "ふだん {{value}}",
+    "usualCount": "{{n}}レース",
     "usualFailed": "この会場のふだんの値を取得できませんでした",
     "collapsedTeaser": "確定{{n}}R・1号艇の逃げ率{{rate}}%",
     "collapsedTeaserNoNige": "確定{{n}}R",
