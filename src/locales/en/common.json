@@ -4441,6 +4441,13 @@
   "termHintVerifiedLabel": "What we checked",
   "termHints": {
     "venueDayUsual": "Values over races with a known grade (regular to SG), worked out the same way as this day's values (10,000+ yen rate and average payout over races with a trifecta payout; boat 1 wire-to-wire = share of races boat 1 won by escaping)",
+    "winRateOfficial": "In regular races, finish points are 10 for 1st, 8 for 2nd, 6 for 3rd, 4 for 4th, 2 for 5th and 1 for 6th. A higher value means a stronger racer. These are official race card values covering the six months that include the month of the series' first day (from the 1st of five months before, up to before this series). The official race card does not list the number of races, so no count is shown here",
+    "twoRateOfficial": {
+      "reading": "A higher value means the racer finishes in 1st or 2nd more often. These are official race card values covering the six months that include the month of the series' first day (from the 1st of five months before, up to before this series). The official race card does not list the number of races, so no count is shown here"
+    },
+    "localWinRateOfficial": {
+      "reading": "The small figure below is the gap from their own national win rate (+ means higher here). Not shown for racers with no starts here. This is the official race card value covering from January 1 of the year before last up to the day before the pre-race inspection (for a December 2026 series, from January 2024). The official race card does not list the number of races, so no count is shown here"
+    },
     "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "racerCourseSection": "Official results split by the course each racer actually started from. Rates are not shown for courses with fewer than 10 starts, and 10–29 starts are “reference”. Rates add up the finishes of {{n}} terms, so they may differ from the official site’s course results. Average ST is an approximation weighted by starts excluding F, L and absences.",
     "racerCourseFilter": "The entry course is the course actually taken (only races where the entry is known). With front-taking it differs from the boat number",
