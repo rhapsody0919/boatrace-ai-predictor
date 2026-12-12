@@ -2177,10 +2177,16 @@
   font-weight: var(--font-weight-bold);
 }
 
-.ta-axis-pick {
-  display: grid;
+/* 6艇の6列（艇の数で決まり、データで変わらない）。右の面のマスも同じ6列（固定列のグリッドを増やさない） */
+.ta-axis-pick,
+.ta-rail-bet .ta-ms,
+.ta-rail-bet .ta-ms.is-unordered {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--spacing-1);
+}
+
+.ta-axis-pick {
+  display: grid;
   padding: var(--spacing-1);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
@@ -2787,13 +2793,7 @@
 }
 
 /* 面の中のマス: 面は 300px 前後なので、段の見出し（1着・「1艇目／順不同」）を上の行に置き、6マスに幅を全部渡す
-   （見出しを左に置くと 1マス 33〜36px になり、押せる大きさ 44px を割った。BOA-990 ②の決まり） */
-.ta-rail-bet .ta-ms,
-.ta-rail-bet .ta-ms.is-unordered {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--spacing-1);
-}
-
+   （見出しを左に置くと 1マス 33〜36px になり、押せる大きさ 44px を割った。BOA-990 ②の決まり）。6列は .ta-axis-pick と同じ規則 */
 .ta-rail-bet .ta-ms-row > .ta-ms-h:first-child {
   grid-column: 1 / -1;
   text-align: left;
