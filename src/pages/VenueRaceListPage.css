@@ -188,11 +188,13 @@
    中身の幅は min(画面−80px, 1472px)（レース詳細と同じ）。本文の上限 1200px は保つ。1439px 以下は今の1本の列のまま */
 @media (min-width: 1440px) {
   .venue-race-list-page:has(.venue-pc),
+  .venue-race-list-page.is-loading,
   html body.venue-pc-header .header-content {
     max-width: min(calc(100vw - 80px), 1472px);
   }
 
-  .venue-race-list-page:has(.venue-pc) {
+  .venue-race-list-page:has(.venue-pc),
+  .venue-race-list-page.is-loading {
     padding-left: 0;
     padding-right: 0;
   }
