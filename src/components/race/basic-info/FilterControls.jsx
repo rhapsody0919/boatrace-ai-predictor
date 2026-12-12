@@ -78,13 +78,16 @@ function PresetRow({ scope, grade, setScope, setGrade }) {
   );
 }
 
-// 出走表の勝率・2連率・3連率の集計期間（全国・当地。節の初日が分からなければ出さない）
-function racecardPeriodText(t, meetStart) {
+// 「公式」の4つの値の集計期間。勝率・2連率・3連率は出走表の窓（全国・当地）、平均ST は公式の期。
+// 期間の段に4つ全部を書く（一部を本文に残すと読み落とす。visual-designer 2026-12-12）。節の初日が分からなければ出さない
+function racecardPeriodText(t, meetStart, avgPeriod) {
   const w = racecardRateWindowOf(meetStart);
   if (!w) return undefined;
   return t("basicInfo.racecardRatePeriod", {
     national: slashDate(w.nationalFrom),
     local: slashDate(w.localFrom),
+    avgFrom: slashDate(avgPeriod.calcFrom),
+    avgTo: slashDate(avgPeriod.calcTo),
   });
 }
 
@@ -111,7 +114,11 @@ function PeriodChips({ period, setPeriod, officialAvgSt }) {
             from: slashDate(officialAvgSt.period.calcFrom),
             to: slashDate(officialAvgSt.period.calcTo),
           }}
-          period={racecardPeriodText(t, officialAvgSt.meetStart)}
+          period={racecardPeriodText(
+            t,
+            officialAvgSt.meetStart,
+            officialAvgSt.period,
+          )}
         />
       )}
     </div>
@@ -192,9 +199,7 @@ export default function FilterControls({
         current={metric}
         onSelect={setMetric}
         renderLabel={(m) =>
-          ownLabels
-            ? ownMetricLabel(t, m)
-            : t(`basicInfo.metrics.${m}`)
+          ownLabels ? ownMetricLabel(t, m) : t(`basicInfo.metrics.${m}`)
         }
       />
 

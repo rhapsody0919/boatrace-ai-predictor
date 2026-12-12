@@ -5,7 +5,9 @@ import { test, expect } from "./fixtures.js";
 // 公式「本サイトについて」、src/pure/racecardRateWindow.js）。若松9R 2026-10-09 は10月に始まった節
 const RACE = "/race/2026-10-09-20-09";
 
-test("「公式」の「?」に、出走表の率の集計期間（全国は5月1日から、当地は2年前の1月1日から）が出る", async ({ page }) => {
+test("「公式」の「?」に、出走表の率の集計期間（全国は5月1日から、当地は2年前の1月1日から）が出る", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 375, height: 900 });
   await page.goto(RACE);
   await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
@@ -14,8 +16,8 @@ test("「公式」の「?」に、出走表の率の集計期間（全国は5月
   await page.locator(".rbit-period-details .term-hint__button").first().click();
   const popover = page.locator(".term-hint__popover");
   await expect(popover.locator(".term-hint__period")).toContainText(
-    "勝率・2連率・3連率は 全国 2026/5/1〜節の前日、当地 2024/1/1〜前検日の前日",
+    "勝率・2連率・3連率 全国 2026/5/1〜節の前日、当地 2024/1/1〜前検日の前日（今節を含まない）／平均ST 2025/11/1〜2026/4/30",
   );
-  // 平均ST の公式の期の文はそのまま残る（basic-info-official-period.spec.js と同じ）
+  // 平均ST の公式の期の文は本文にもそのまま残る（basic-info-official-period.spec.js と同じ）
   await expect(popover).toContainText("2025/11/1〜2026/4/30 の成績");
 });

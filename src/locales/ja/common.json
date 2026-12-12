@@ -2323,7 +2323,7 @@
     "conditionsNote": "条件ごとの{{metric}}（当社集計・取得できる全期間）。上のバー（公式）とは一致しません",
     "conditionsNoteFiltered": "条件ごとの{{metric}}（当社集計・絞り込みにかかわらず全期間）。上のバーとは一致しないことがあります",
     "accidentPeriodOpen": "{{from}}〜",
-    "racecardRatePeriod": "勝率・2連率・3連率は 全国 {{national}}〜節の前日、当地 {{local}}〜前検日の前日（今節を含まない）",
+    "racecardRatePeriod": "勝率・2連率・3連率 全国 {{national}}〜節の前日、当地 {{local}}〜前検日の前日（今節を含まない）／平均ST {{avgFrom}}〜{{avgTo}}",
     "conditions": {
       "national": "全国",
       "local": "当地",
