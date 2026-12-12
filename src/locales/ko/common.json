@@ -5275,6 +5275,8 @@
       "pickVenue": "경기장 선택",
       "pickRace": "레이스 선택",
       "pickNone": "오늘 개최 없음",
+      "pickClosed": " (마감)",
+      "pickCancelled": " (중지)",
       "invalid": "레이스를 읽을 수 없어 오늘 보드로 돌아왔다",
       "prev": "이전 레이스 ({{race}}R)",
       "next": "다음 레이스 ({{race}}R)",

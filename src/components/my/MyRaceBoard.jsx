@@ -7,6 +7,7 @@ import MyPartFrame from "./MyPartFrame.jsx";
 import RacePinButton from "./RacePinButton.jsx";
 import { neighborRaces, raceStateLabel } from "./myRaceState.js";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
+import { isRaceCancelled } from "../../utils/raceCancellation.js";
 import { parseRaceId } from "../../pure/raceId.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
 import { getTodayJST } from "../../utils/dateUtils";
@@ -79,6 +80,7 @@ function MyRacePicker({ raceId }) {
   const navigate = useNavigate();
   const today = getTodayJST();
   const { status, races, retry } = useRaceDay(today);
+  const nowHHMM = useNowHHMM(true);
   const open = raceId ? parseRaceId(raceId) : null;
   const openVenue = open?.date === today ? String(open.venueCode) : "";
   // 選んだ場は開いているレースごとに持つ（前後の R で別のレースへ移ったら、その場に戻す）
@@ -101,7 +103,12 @@ function MyRacePicker({ raceId }) {
       <select className="my-race-pick__select" aria-label={t("myBoard.race.pickRace")}
         value={venueRaces.some((r) => r.raceId === raceId) ? raceId : ""} disabled={!venue} onChange={pickRace}>
         <option value="">{t("myBoard.race.pickRace")}</option>
-        {venueRaces.map((r) => <option key={r.raceId} value={r.raceId}>{r.raceNumber}R</option>)}
+        {venueRaces.map((r) => {
+          // 締切の時刻を付け、中止と締切の過ぎた R に印（どれが今売っているかを選びの中で分かるように。ファン評価 P2）
+          const time = String(r.startTime ?? "").slice(0, 5);
+          const mark = isRaceCancelled(r) ? t("myBoard.race.pickCancelled") : time && time <= nowHHMM ? t("myBoard.race.pickClosed") : "";
+          return <option key={r.raceId} value={r.raceId}>{`${r.raceNumber}R ${time}${mark}`.trim()}</option>;
+        })}
       </select>
     </div>
   );

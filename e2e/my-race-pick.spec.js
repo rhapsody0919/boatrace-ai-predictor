@@ -15,7 +15,10 @@ test("案内の選びで住之江の 12R を選ぶとレースボードが開き
   await expect(venue.locator("option", { hasText: "住之江" })).toHaveCount(1);
   await venue.selectOption({ label: "住之江" });
   await expect(race.locator("option")).toHaveCount(13);
-  await race.selectOption({ label: "12R" });
+  // 18:15 の時点で 1R（締切 15:27）は締切済、12R（締切 20:36）は印なし
+  await expect(race.locator("option").nth(1)).toHaveText("1R 15:27（締切済）");
+  await expect(race.locator("option").nth(12)).toHaveText("12R 20:36");
+  await race.selectOption("2026-12-05-12-12");
   await expect(page).toHaveURL(/\/my\?race=2026-12-05-12-12$/);
   await expect(page.getByTestId("my-race-head")).toContainText("住之江 12R", { timeout: 20000 });
   await expect(venue).toHaveValue("12");

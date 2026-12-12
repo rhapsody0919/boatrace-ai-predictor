@@ -101,6 +101,7 @@
 .my-race-pick {
   display: flex;
   gap: 6px;
+  max-width: 400px;
   margin: 8px 0;
 }
 
