@@ -56,10 +56,23 @@ export default function WindWaveFacts({
         {isWave
           ? t(`${k}.heading`, { wind, wave })
           : t(`${k}.headingWind`, { wind, wave })}{" "}
-        <TermHintButton termKey="sonarWindWave" period={period} />
+        <TermHintButton
+          termKey="sonarWindWave"
+          period={period}
+          // 波高が風速とほぼ同じ会場は、風で分けた理由を読み方の末に足す（画面の注から移した、オーナー 12/11）
+          explanation={
+            view.sameAsWind
+              ? {
+                  reading: t(`${k}.hintSameAsWind`, {
+                    reading: t("termHints.sonarWindWave.reading"),
+                    windOnly: t(`${k}.windOnly`),
+                  }),
+                }
+              : undefined
+          }
+        />
       </h3>
       <p className="af-sub">{t(`${k}.sub`, { venue: venueName })}</p>
-      {view.sameAsWind && <p className="af-sub">{t(`${k}.windOnly`)}</p>}
       {view.mode === "waveFew" && (
         <p className="af-sub">
           {t(`${k}.waveFew`, { n: fmtCount(view.waveN) })}
@@ -93,7 +106,7 @@ export default function WindWaveFacts({
       <NoteList
         title={t(`aiPredictionTab.analogy.notes.counting`)}
         texts={[
-          t(isWave ? `${k}.footWave` : `${k}.foot`, {
+          t(isWave ? `${k}.footWaveShort` : `${k}.footShort`, {
             venue: venueName,
             band,
             finish: t(`aiPredictionTab.analogy.finishWord.${target}`),

@@ -17,6 +17,55 @@ const signedGap = (d) => {
   return v === "0.0" ? "±0.0" : `${d < 0 ? "−" : "+"}${v}`;
 };
 
+// 日付は枠別情報と同じ「2025/12/17」（ゼロ埋めの斜線、年つき）
+const slashDate = (date) => date.replaceAll("-", "/");
+
+// 表の見出しの「?」の頭の「集計期間: …」（plan.md §14）。列ごとに期間と出どころが違うので、列の順に1文ずつ
+// （最初の節の2連率は自前の値なので、公式の累計とは別の文。wording-editor 2026-12-11）
+// 機力指数の期間: 過去レースは入れ替え後の通算（generation_power_index）、当日のレースは選んだ期間の再計算
+// （power_index）で、入れ替えで切り詰めたときだけ入れ替えの日から（listPowerIndexOf・recalcMotorRows）
+function listPeriodPower(t, { officialMode, clippedByGeneration, periodDays, generationStart }) {
+  if (officialMode || clippedByGeneration) {
+    return generationStart
+      ? t("analysis.motor.listPeriodPowerIndexSince", { date: slashDate(generationStart) })
+      : t("analysis.motor.listPeriodPowerIndex");
+  }
+  return t("analysis.motor.listPeriodPowerIndexWindow", {
+    period: t(periodDays === 30 ? "analysis.motor.period30" : "analysis.motor.period90"),
+  });
+}
+
+function listPeriod(t, cols) {
+  const { firstMeet, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount } = cols;
+  const itemSep = t("analysis.motor.listPeriodItemSep");
+  const items = [
+    showFirstPlaceRate && t("analysis.motor.firstPlaceRateHeader"),
+    showFinalCount && t("analysis.motor.finalCountHeader"),
+    showChampionshipCount && t("analysis.motor.championshipCountHeader"),
+  ].filter(Boolean);
+  const venue = items.length === 0
+    ? null
+    : firstPlaceStatsStart && showFirstPlaceRate
+      ? t("analysis.motor.listPeriodVenueSince", { items: items.join(itemSep), date: slashDate(firstPlaceStatsStart) })
+      : t("analysis.motor.listPeriodVenue", { items: items.join(itemSep) });
+  return t("analysis.motor.listPeriodJoin", {
+    rate2: t(firstMeet ? "analysis.motor.listPeriodRate2Fresh" : "analysis.motor.listPeriodRate2Official"),
+    power: listPeriodPower(t, cols),
+    venue: venue ?? "",
+  }).trim();
+}
+
+// 2連率の見出しの「?」（表に1つ）。1着率の列があるときは期間の断りの文つきのキー
+function Rate2HeadHint(cols) {
+  const { t } = useTranslation();
+  return (
+    <TermHintButton
+      termKey={cols.showFirstPlaceRate ? "motorOfficialRate2GapFirstRate" : "motorOfficialRate2Gap"}
+      period={listPeriod(t, cols)}
+    />
+  );
+}
+
 export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null }) {
   const { t } = useTranslation();
   // 入れ替え後で期間を切り詰めた（使用開始日から数えた）ときは「過去90日」と書かず、始まりの日を書く
@@ -48,7 +97,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               : "analysis.motor.officialRate2Header",
           )}
           {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
-          <TermHintButton termKey={showFirstPlaceRate ? "motorOfficialRate2GapFirstRate" : "motorOfficialRate2Gap"} />
+          <Rate2HeadHint {...{ firstMeet, officialMode, clippedByGeneration, periodDays, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }} />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
@@ -299,6 +348,21 @@ function VenueCountCell({ row, value, dashed, rankClass, view }) {
   return <td className={`rate ${dashed ? "" : rankClass}`}>{text}</td>;
 }
 
+// 機力指数の値と、その下の走数（母数、M2）。値と走数は別の span（読み上げ・写しにも乗る文字）。
+// 走数は1着率と同じ「N走中」（number-wording.md、オーナー承認 2026-12-11）
+function PowerIndexValue({ power }) {
+  const { t } = useTranslation();
+  if (power.value === null) return <span className="motor-power-value">-</span>;
+  return (
+    <>
+      <span className="motor-power-value">{formatPowerIndex(power.value)}</span>
+      {power.n > 0 && (
+        <span className="motor-waku-n motor-power-n">{t("analysis.motor.firstPlaceRunsOf", { n: power.n })}</span>
+      )}
+    </>
+  );
+}
+
 export function MotorVenueStatCells({ row, i, view, generationStart = null, raceDate = null }) {
   const dashed = isPreReplacement(row, generationStart, raceDate);
   const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex } = view;
@@ -323,9 +387,7 @@ export function MotorVenueStatCells({ row, i, view, generationStart = null, race
           ] ?? ""
         }`}
       >
-        {listPowerIndex(row).value !== null
-          ? formatPowerIndex(listPowerIndex(row).value)
-          : "-"}
+        <PowerIndexValue power={listPowerIndex(row)} />
       </td>
       {showFinalCount && (
         <VenueCountCell row={row} value={row.final_count} dashed={dashed} rankClass={finalCountRankClass(i)} view={view} />

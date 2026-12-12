@@ -38,7 +38,7 @@ export const RACER_POWER_INDICATORS = [
       hint: "winRate",
     },
     sources: ["players"],
-    window: "公式の出走表（最新の期）",
+    window: "公式の出走表（節の初日の月を含む6か月、今節を含まない。公式の期ではない）",
     format: "formatWinRate",
     compare: { direction: "max", digits: 2, minN: null, gold: "verified" },
     select: ({ players }) =>
@@ -82,7 +82,7 @@ export const RACER_POWER_INDICATORS = [
       hint: "twoRate",
     },
     sources: ["players"],
-    window: "公式の出走表（最新の期）",
+    window: "公式の出走表（節の初日の月を含む6か月、今節を含まない。公式の期ではない）",
     format: "rateParts",
     compare: { direction: "max", digits: 1, minN: null, gold: "verified" },
     select: ({ players }) => perBoatFromPlayers(players, (p) => p.global2Rate),

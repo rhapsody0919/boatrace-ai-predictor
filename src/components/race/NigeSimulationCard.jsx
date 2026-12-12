@@ -19,6 +19,8 @@ import { useTranslation } from "react-i18next";
 import TermHintButton from "./TermHintButton";
 import "./NigeSimulationCard.css";
 
+const slash = (date) => (date ? String(date).replaceAll("-", "/") : date);
+
 function NigeSimulationCard({ rows, asOfToday = false }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -34,7 +36,15 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
     <div className="nsc-card">
       <h3 className="nsc-title">
         {t("nigeSimulation.title")}
-        <TermHintButton termKey="nigeSimulation" />
+        {/* 集計期間は今日のレースでも「?」の頭に出す（M2、12/3 の決定。過去のレースは下の注の「?」にも同じ期間）。
+            日付は枠別情報のほかの「?」と同じ 2025/12/03 の形 */}
+        <TermHintButton
+          termKey="nigeSimulation"
+          period={t("wakuInfo.venueStatsPeriod", {
+            start: slash(first.window_start),
+            end: slash(first.window_end),
+          })}
+        />
       </h3>
       <p className="nsc-sub">
         {t("nigeSimulation.sample", {
@@ -50,8 +60,8 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
           <TermHintButton
             termKey="wakuVenueStats"
             period={t("wakuInfo.venueStatsPeriod", {
-              start: first.window_start,
-              end: first.window_end,
+              start: slash(first.window_start),
+              end: slash(first.window_end),
             })}
           />
         </p>

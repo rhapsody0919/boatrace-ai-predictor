@@ -44,3 +44,14 @@ export function pretestTotalOf({ rank, date, countByDate, joint }) {
   if (!Number.isInteger(r) || r < 1 || !Number.isInteger(n) || n < 1) return null;
   return r <= n ? n : null;
 }
+
+/**
+ * 比べる表の見出し「前検（N人中）」の N。見出しは1つの数しか出せないので、節の最初の写し（初日の前検の表）の人数。
+ * 最初の写しが1つの表として通らない（null）か、写しが無ければ null（見出しに人数を出さない）
+ * @param {Record<string, number|null>|null|undefined} countByDate rankedCountByDate の結果
+ * @returns {number|null}
+ */
+export function pretestTableTotalOf(countByDate) {
+  const first = Object.keys(countByDate ?? {}).sort()[0];
+  return first === undefined ? null : (countByDate[first] ?? null);
+}

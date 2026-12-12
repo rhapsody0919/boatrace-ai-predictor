@@ -27,7 +27,9 @@
 | top_count | smallint | トップST（rank()=1）の走 |
 | rank_sum | integer | ST 順位の合計 |
 | st_sum | numeric(9,2) | ST の合計 |
+| st_sumsq | numeric(10,4) | ST の二乗の合計（平均ST のぶれ幅（95%）を出す。モック v2 の承認で、平均ST・相手との ST の差にも帯を出すため） |
 | rel_sum | numeric(10,4) | 相手との差（相手の平均 − 自分）の合計 |
+| rel_sumsq | numeric(11,6) | 相手との差の二乗の合計（同上） |
 | rel_runs | smallint | 相手が1艇以上いた走 |
 | course1_runs | smallint | 順位の付いた走のうち1コースの走（「1コースの割合」の列） |
 | window_start・window_end | date | 窓の最古・最新の走の日（実測。CHECK window_end >= window_start） |
@@ -49,7 +51,7 @@
 - 窓の母数は選手ページ（`src/services/racerRaceHistoryRows.js:84` の `isUsableRaceResult`）とそろえる: race_facts を JOIN し、`has_result`（rank1 がある）かつ `race_status <> 'no_race'` のレースで、欠場を除いた新しい順の p_window 走。**row_number の前に絞る**（run_facts は `[昨日, 明日)` を組み立てるので、朝には今日のまだ走っていない出走の行がある。raceFactsMainJob.js:35）
 - 日付は `race_date` でなく `race_id` の文字で絞る。索引 `run_facts_racer_race_idx (racer_id, race_id)` の2列目が効き、2019年からの全走を表から読まずに済む
 - 範囲 [p_racer_from, p_racer_to] の選手の窓の走を先に決め、そのレースの艇だけで順位を付ける。全レースを並べない
-- st_sum は小数2桁・rel_sum は4桁に丸めて返す（表の numeric の桁とそろえ、値の変わらない行を書かないため）
+- st_sum は小数2桁・st_sumsq は4桁・rel_sum は4桁・rel_sumsq は6桁に丸めて返す（表の numeric の桁とそろえ、値の変わらない行を書かないため）
 - STABLE・SECURITY INVOKER、service_role だけに EXECUTE。REVOKE と GRANT は1関数1文（verify-migration-rls）。service_role は `rolbypassrls = true`（claude_ro で pg_roles を読んで確かめた、2026-12-10）なので run_facts の RLS を通る
 - 8秒の打ち切り（authenticator、docs/knowledge/db-operations.md 54行目）を避けるため、Node 側が登録番号の帯 100 ずつ呼ぶ
 - 所要（claude_ro、本文に値を入れた EXPLAIN ANALYZE、2026-12-10 23時）: 一番人の多い帯 4400〜4499（90人・窓 8,030走）で Execution Time 394ms。race_date で絞っていた最初の案は帯 4000〜4099 で 1.39秒
@@ -65,7 +67,7 @@
 - 帯の上下は毎回データから出す（racer_profiles か窓の run_facts の racer_id の最小・最大）。2538〜5497 を直書きしない。帯は直列に呼ぶ（Promise.all で並べない）
 - 1つの帯の返りが1000行に届いたら throw（RETURNS TABLE も1000行で黙って切れる、db-operations.md）。帯の1つが失敗したら書かずに throw
 - 返る行が0、または ranked_runs の合計が0ならエラー（期待は0でない）
-- 書き込みは `upsertChangedRows` に `{ onConflict: "racer_id", keyColumns: ["racer_id"], chunkColumn: "racer_id", chunkSize: 100, fullPageRows: 1000, failOnFetchError: true, ignoreColumns: ["last_updated"] }` を渡す（chunkColumn の既定は race_id で、この表では読みが失敗して全行の書き込みに倒れる。unchangedRowsUpsert.js:102）。`NUMERIC_SCALES.racer_st_ranking = { st_sum: 2, rel_sum: 4 }` を足す（unchangedRows.js:35）。computed_at は payload に入れない。全行が同じキーを持つ（racer_class は undefined でなく null）
+- 書き込みは `upsertChangedRows` に `{ onConflict: "racer_id", keyColumns: ["racer_id"], chunkColumn: "racer_id", chunkSize: 100, fullPageRows: 1000, failOnFetchError: true, ignoreColumns: ["last_updated"] }` を渡す（chunkColumn の既定は race_id で、この表では読みが失敗して全行の書き込みに倒れる。unchangedRowsUpsert.js:102）。`NUMERIC_SCALES.racer_st_ranking = { st_sum: 2, st_sumsq: 4, rel_sum: 4, rel_sumsq: 6 }` を足す（unchangedRows.js:35）。computed_at は payload に入れない。全行が同じキーを持つ（racer_class は undefined でなく null）
 - 書き込みは1000行ずつに分かれ、2つ目の塊の失敗で一部だけ新しくなりうる。行は選手ごとに閉じているので害は小さい。report に written と total を出す
 - 共通ラッパは最初の起動で scrape_job_state に mode='off' の行を作る。live にするのはオーナー
 - レジストリ `racer_st_ranking: { kind: "daily", targetTimeJst: "06:10", leaseSec: 300, maxDurationSec: 300 }`
@@ -115,7 +117,9 @@ CREATE TABLE IF NOT EXISTS public.racer_st_ranking (
   top_count     smallint     NOT NULL,
   rank_sum      integer      NOT NULL,
   st_sum        numeric(9,2) NOT NULL,
+  st_sumsq      numeric(10,4) NOT NULL,
   rel_sum       numeric(10,4) NOT NULL,
+  rel_sumsq     numeric(11,6) NOT NULL,
   rel_runs      smallint     NOT NULL,
   course1_runs  smallint     NOT NULL,
   window_start  date         NOT NULL,
@@ -147,7 +151,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON public.racer_st_ranking TO service_role;
 CREATE OR REPLACE FUNCTION public.compute_racer_st_ranking(p_racer_from integer, p_racer_to integer, p_since date, p_until date, p_window integer)
 RETURNS TABLE (
   racer_id integer, racer_class text, window_runs bigint, ranked_runs bigint, top_count bigint, rank_sum bigint,
-  st_sum numeric, rel_sum numeric, rel_runs bigint, course1_runs bigint, window_start date, window_end date
+  st_sum numeric, st_sumsq numeric, rel_sum numeric, rel_sumsq numeric, rel_runs bigint, course1_runs bigint, window_start date, window_end date
 )
 LANGUAGE sql
 STABLE
@@ -185,7 +189,9 @@ AS $$
          count(*) FILTER (WHERE fl.r = 1) AS top_count,
          coalesce(sum(fl.r), 0) AS rank_sum,
          round(coalesce(sum(fl.st), 0), 2) AS st_sum,
+         round(coalesce(sum(fl.st * fl.st), 0), 4) AS st_sumsq,
          round(coalesce(sum((fl.s - fl.st) / (fl.n - 1) - fl.st) FILTER (WHERE fl.n >= 2), 0), 4) AS rel_sum,
+         round(coalesce(sum(((fl.s - fl.st) / (fl.n - 1) - fl.st) ^ 2) FILTER (WHERE fl.n >= 2), 0), 6) AS rel_sumsq,
          count(*) FILTER (WHERE fl.n >= 2) AS rel_runs,
          count(*) FILTER (WHERE fl.st IS NOT NULL AND w.course = 1) AS course1_runs,
          min(w.race_date) AS window_start, max(w.race_date) AS window_end

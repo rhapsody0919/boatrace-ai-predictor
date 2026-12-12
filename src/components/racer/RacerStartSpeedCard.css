@@ -1,0 +1,100 @@
+/* 選手ページ「スタートの速さ」の札（RacerStartSpeedCard.jsx）。札の見た目は .racer-stat-card にそろえる */
+.racer-start-speed {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+}
+
+.racer-start-speed h3 {
+  margin: 0;
+}
+
+.racer-start-speed-scope,
+.racer-start-speed-foot {
+  margin: var(--spacing-1) 0 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.racer-start-speed-metric {
+  border-top: 1px solid var(--border-hairline);
+  margin-top: var(--spacing-3);
+  padding-top: var(--spacing-3);
+}
+
+.racer-start-speed-name,
+.racer-start-speed-sub,
+.racer-start-speed-cmp {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.racer-start-speed-value-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-2);
+}
+
+/* 主の値は平均ST の札（.racer-stat-value）と同じ色。1枚に3つ並ぶので一段小さく */
+.racer-start-speed-value {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--brand-accent-primary);
+}
+
+.racer-start-speed-bar {
+  position: relative;
+  height: 4px;
+  margin: var(--spacing-3) 6px var(--spacing-1);
+  background: var(--border-hairline);
+  border-radius: 2px;
+}
+
+/* 比べる相手（同じコースの全艇の平均）の縦線 */
+.racer-start-speed-base {
+  position: absolute;
+  top: -5px;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  background: var(--text-secondary);
+}
+
+/* 本人の丸。金はトップST の印だけに使うので、ここは文字の色 */
+.racer-start-speed-me {
+  position: absolute;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--text-primary);
+}
+
+.racer-start-speed-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.racer-start-speed-cmp::before {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 0.8em;
+  margin-right: var(--spacing-2);
+  background: var(--text-secondary);
+  vertical-align: -1px;
+}
+
+/* PC（1200px 以上）の2列の並びでは、左の列の平均ST の札（4段目）の下に置く（RacerPerformanceStatsPc.css） */
+@media (min-width: 1200px) {
+  #racer-stats > .racer-start-speed {
+    grid-column: 1;
+    grid-row: 5;
+  }
+}
