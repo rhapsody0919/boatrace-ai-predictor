@@ -4637,7 +4637,8 @@
     },
     "sonarAgree": {
       "reading": "A share across national past races, not a value for this venue alone. Today's race may not match its exhibition."
-    }
+    },
+    "inCautionGap": "Boat 1's national win rate minus the highest national win rate among the other five boats. The larger the plus, the more Boat 1 leads on win rate; a minus means another boat is higher. The caution percentage comes from past races whose gap fell in the same 0.5-wide band as today (+3.0 and above, and below −3.5, are each grouped into one band). Semi-finals and finals use only past semi-finals or finals, respectively."
   },
   "termMeanings": {
     "accidentRate": {
@@ -5057,7 +5058,8 @@
       "accuracyLink": "See results by tier →"
     },
     "listNote": "The share (%) is how often Boat 1 failed to win in past races nationwide (April 2019 to the previous day) where the gap between Boat 1's national win rate and the highest among the other boats (the win-rate gap) was about the same. Semifinals and finals use past semifinals only and past finals only.",
-    "listNoteShort": "The share (%) is how often Boat 1 failed to win in past races nationwide where the gap between Boat 1's national win rate and the highest among the other boats was about the same."
+    "listNoteShort": "The share (%) is how often Boat 1 failed to win in past races nationwide where the gap between Boat 1's national win rate and the highest among the other boats was about the same.",
+    "gapPeriod": "National win rate on the race card (the six months up to and including the month of the meet's first day; excludes this meet and does not change during it)"
   },
   "accuracy": {
     "inCaution": {
