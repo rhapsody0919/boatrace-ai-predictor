@@ -13,6 +13,18 @@ import {
 // 表の日付（9/22）と同じ形。`slice` だけだと「09/22」でゼロ埋めが残る
 export const mdOf = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 
+// 表の行（getRecentRaces の正規化後）の日付の範囲。「?」の集計期間に使う（M2、plan.md §14）。
+// 日付の無い行は数えない。1行も無ければ null
+export function rowsDateRange(rows) {
+  const dates = (rows ?? [])
+    .map((r) => r.date)
+    .filter((d) => typeof d === "string" && d.length === 10)
+    .sort();
+  return dates.length === 0
+    ? null
+    : { from: mdOf(dates[0]), to: mdOf(dates[dates.length - 1]) };
+}
+
 // 6艇の今節の推移（追加クエリ0本。節の全レースぶんをサービス層で2本
 // 引いて畳んである）。**同じ節・同じ水面を走った6艇**なので、
 // 縦の物差しを共通にして初めて比較になる

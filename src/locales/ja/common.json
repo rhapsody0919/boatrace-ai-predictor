@@ -2144,6 +2144,7 @@
     "trendAxisLabel": "横軸は日付",
     "trendPeriod": "今節の{{from}}〜{{to}}（このレースの前まで）",
     "trendPeriodOneDay": "今節の{{day}}（このレースの前まで）",
+    "runsTitle": "今節の走",
     "trendChartNote": "6艇を同じ物差しで重ね、選んだ艇を太く描きます。点の中の数字はその走の着順です（金は1着）。値の無い走（F＝フライング、欠＝欠場、転・落・妨などは公式の表記）は点でなく図の上の帯に記号で出ます。点を押すと、その走の値とレース詳細への案内が出ます。",
     "compareTrendSt": "ST",
     "compareTrendEx": "展示",

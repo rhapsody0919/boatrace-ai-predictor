@@ -682,6 +682,10 @@
   color: var(--text-primary);
 }
 
+.rmt-runs-title {
+  margin: var(--spacing-3) 0 var(--spacing-1);
+}
+
 .rmt-spark-base {
   font-size: var(--font-size-2xs);
   color: var(--text-secondary);
