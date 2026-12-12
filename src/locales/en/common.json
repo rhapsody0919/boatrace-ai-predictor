@@ -4645,7 +4645,8 @@
     "sonarAgree": {
       "reading": "A share across national past races, not a value for this venue alone. Today's race may not match its exhibition."
     },
-    "inCautionGap": "Boat 1's national win rate minus the highest national win rate among the other five boats. The larger the plus, the more Boat 1 leads on win rate; a minus means another boat is higher. The caution percentage comes from past races whose gap fell in the same 0.5-wide band as today (+3.0 and above, and below −3.5, are each grouped into one band). Semi-finals and finals use only past semi-finals or finals, respectively."
+    "inCautionGap": "Boat 1's national win rate minus the highest national win rate among the other five boats. The larger the plus, the more Boat 1 leads on win rate; a minus means another boat is higher. The caution percentage comes from past races whose gap fell in the same 0.5-wide band as today (+3.0 and above, and below −3.5, are each grouped into one band). Semi-finals and finals use only past semi-finals or finals, respectively.",
+    "inCautionPct": "Among past races nationwide whose gap between Boat 1 and the highest national win rate among the other boats was about the same as today, the share in which Boat 1 failed to win. Semi-finals and finals use only past semi-finals or finals, respectively. The dotted line is the rate across all races nationwide; above it, Boat 1 fails to win more often than in races overall. The label (Stable / Medium / Upset-prone) is set separately at the 35% and 55% boundaries. These are past rates and do not promise this race's result."
   },
   "termMeanings": {
     "accidentRate": {
@@ -5032,6 +5033,7 @@
     "bandBelow": "under {{v}}",
     "bandAbove": "{{v}} or more",
     "range": "Races where the gap between Boat 1 and the highest win rate among the other boats was about the same as today ({{band}}). {{n}} races nationwide ({{from}}–{{through}})",
+    "rangeCard": "Races where the gap between Boat 1 and the highest win rate among the other boats was about the same as today ({{band}}). {{n}} races nationwide",
     "reasonHeading": "Today's win-rate gap (national win rate)",
     "reasonBoat1": "Boat 1",
     "reasonTop": "Highest among the others: Boat {{boat}}",
@@ -5066,7 +5068,8 @@
     },
     "listNote": "The share (%) is how often Boat 1 failed to win in past races nationwide (April 2019 to the previous day) where the gap between Boat 1's national win rate and the highest among the other boats (the win-rate gap) was about the same. Semifinals and finals use past semifinals only and past finals only.",
     "listNoteShort": "The share (%) is how often Boat 1 failed to win in past races nationwide where the gap between Boat 1's national win rate and the highest among the other boats was about the same.",
-    "gapPeriod": "National win rate on the race card (the six months up to and including the month of the meet's first day; excludes this meet and does not change during it)"
+    "gapPeriod": "National win rate on the race card (the six months up to and including the month of the meet's first day; excludes this meet and does not change during it)",
+    "pctPeriod": "{{from}}–{{through}}"
   },
   "accuracy": {
     "inCaution": {
