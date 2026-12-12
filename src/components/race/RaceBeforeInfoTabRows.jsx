@@ -18,7 +18,9 @@ export function avgWithRuns(t, avg, n) {
   return (
     <>
       {t("beforeInfo.avgAbbrev")} {avg.toFixed(2)}
-      <span className="drt-nowrap">{t("beforeInfo.avgRuns", { n })}</span>
+      {/* 値と母数の間で折れてよい（768px の英語で「6.82 (2 races)」が1塊になり表がはみ出した） */}
+      <wbr />
+      <span className="rbi-avg-runs">{t("beforeInfo.avgRuns", { n })}</span>
     </>
   );
 }
