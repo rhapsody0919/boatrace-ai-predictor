@@ -5331,7 +5331,8 @@
       },
       "recent10": {
         "placeholder": "Contents come in the next version",
-        "empty": "No racers found for this race"
+        "empty": "No racers found for this race",
+        "scope": "Runs before this race, all courses (since December 2025)"
       },
       "period": {
         "placeholder": "Contents come in the next version"

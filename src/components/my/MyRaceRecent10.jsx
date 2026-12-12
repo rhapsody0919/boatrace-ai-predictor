@@ -82,6 +82,7 @@ export default function MyRaceRecent10({ raceId }) {
   const selectedRun = selected ? rows.find((r) => r.player.number === selected.boat)?.runs?.find((r) => r.raceId === selected.raceId) : null;
   return (
     <div className="my-recent10 wrrs" data-testid="my-race-recent10">
+      <p className="my-recent10__note">{t("myBoard.raceBody.recent10.scope")}</p>
       <div className="wrrs-axis" aria-hidden="true">
         <span />
         <span className="wrrs-axis-line">
