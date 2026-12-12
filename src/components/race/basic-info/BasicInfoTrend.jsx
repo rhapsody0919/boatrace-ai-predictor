@@ -15,6 +15,7 @@ import { filterRecords, getRecentRaces } from "../../../pure/basicInfoStats.js";
 import { TREND_METRICS, trendSeries } from "../../../pure/racerTrendSeries.js";
 import { trendScaleOf } from "../../../pure/trendMetricScale.js";
 import { useMinWidth } from "../../../hooks/useMinWidth";
+import TrendLoading from "./TrendLoading";
 import "./TrendChart.css";
 
 // 今の値の題の指標名（定義の統一 §4.3 の1、E-5・E-5b）。期が公式以外（当サイトの集計）なら、4つの指標とも名前に期を出し、
@@ -229,6 +230,17 @@ export function BoatPicker({
   );
 }
 
+// 読み込み中の6艇の札（押せない・値は「—」）。valueOf は必ず渡す: 渡さないと分割代入が
+// Object.prototype.valueOf を拾い、this の無い呼び出しで落ちる
+const loadingPicker = (sortedPlayers) => (
+  <BoatPicker
+    sortedPlayers={sortedPlayers}
+    has={() => false}
+    onSelectBoat={() => {}}
+    valueOf={() => null}
+  />
+);
+
 // 今の値の下に並べるので、図は低くする（visual-designer 12/12: 線 375 で 180・1440 で 200、勝率の段は下の2行の分を足す）
 function useTrendHeights() {
   const pc = useMinWidth(1200);
@@ -292,7 +304,11 @@ export default function BasicInfoTrend({
   return (
     <div className="trc-wrap trc-wrap--wide">
       {supported && loading && (
-        <p className="trc-note">{t("basicInfo.loading")}</p>
+        <TrendLoading
+          height={lineHeight}
+          picker={loadingPicker(sortedPlayers)}
+          note={t("basicInfo.trend.note", { metric: metricName })}
+        />
       )}
       {supported && failed && <InlineFetchError />}
       {supported && !loading && !failed && series.size === 0 && (
