@@ -4440,7 +4440,7 @@
   "termHintReadingLabel": "How to read",
   "termHintVerifiedLabel": "What we checked",
   "termHints": {
-    "meetRuns": "The number in parentheses after the exhibition time and ST is where it ranked among the boats in that race (equal times share a rank; ST leaves out boats with a false start or late start). Finish colours: 1st is gold; 5th, 6th and marks such as F, L and capsized are red",
+    "meetRuns": "The number in parentheses after the Trial (exhibition) time and ST is where it ranked among the boats in that race (equal times share a rank; ST leaves out boats with a false start or late start). Finish colors: 1st is gold; 5th, 6th and marks such as F, L and capsized are red (scratched runs have no color)",
     "venueDayUsual": "Values over races with a known grade (regular to SG), worked out the same way as this day's values (10,000+ yen rate and average payout over races with a trifecta payout; boat 1 wire-to-wire = share of races boat 1 won by escaping)",
     "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "racerCourseSection": "Official results split by the course each racer actually started from. Rates are not shown for courses with fewer than 10 starts, and 10–29 starts are “reference”. Rates add up the finishes of {{n}} terms, so they may differ from the official site’s course results. Average ST is an approximation weighted by starts excluding F, L and absences.",
