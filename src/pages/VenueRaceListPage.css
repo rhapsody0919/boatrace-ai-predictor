@@ -393,3 +393,12 @@
     cursor: pointer;
   }
 }
+
+/* PC（1200px 以上）の左の面の補足の字（「右は締切の時刻…」・決まり手）を、字の下限の 13px にする
+   （--font-size-2xs は PC で 13px。オーナー承認 2026-12-09 の字の段、12/12 の PC の測り直し） */
+@media (min-width: 1200px) {
+  .vpc-rail__title small,
+  .vpc-rail__state small {
+    font-size: var(--font-size-2xs);
+  }
+}

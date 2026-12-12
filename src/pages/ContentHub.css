@@ -403,3 +403,10 @@
     font-size: 0.75rem;
   }
 }
+
+/* PC（1200px 以上）は会場番号を字の下限の 13px にする（--font-size-2xs は PC で 13px。オーナー承認 2026-12-09 の字の段）。スマホはそのまま */
+@media (min-width: 1200px) {
+  .guide-venue-code {
+    font-size: var(--font-size-2xs);
+  }
+}

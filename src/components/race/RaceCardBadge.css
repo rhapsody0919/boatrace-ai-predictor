@@ -1,0 +1,11 @@
+/* レースカードの見出しの札（RaceCardBadge.jsx）。スマホは 0.7rem（11.2px）のまま */
+.race-card-badge {
+  font-size: 0.7rem;
+}
+
+/* PC（1200px 以上）は札の字の下限の 13px（--font-size-2xs は PC で 13px。オーナー承認 2026-12-09 の字の段） */
+@media (min-width: 1200px) {
+  .race-card-badge {
+    font-size: var(--font-size-2xs);
+  }
+}
