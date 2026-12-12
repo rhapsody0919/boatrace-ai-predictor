@@ -151,3 +151,14 @@
   font-size: var(--font-size-xs);
   color: var(--text-muted);
 }
+
+/* この日の値の母数（値の下）。30レース未満の値は灰にする（number-wording.md 8行目） */
+.vds-stat-day-n {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.vds-stat-value--small-n {
+  color: var(--text-muted);
+}
