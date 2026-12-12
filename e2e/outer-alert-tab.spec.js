@@ -89,6 +89,7 @@ test("公開後は印が無くても着順の見込みを出す", async ({ page 
   await serve(page);
   await open(page, "");
   await expect(page.getByTestId("oapc-finish")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText("舟券の買い目ではありません。結果を保証するものではありません")).toHaveCount(1);
 });
 
 test("?outer=1 で着順の見込み・6×6・3着・120通り・断り1回", async ({ page }) => {

@@ -63,6 +63,7 @@ test("公開後は印が無くても節を出す", async ({ page }) => {
   await serve(page);
   await page.goto("/today");
   await expect(page.getByTestId("outer-alert-today")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-today")).toContainText("日本国内に住む20歳以上の方だけができます");
 });
 
 test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・確定分・断り", async ({ page }) => {
