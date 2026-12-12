@@ -5319,7 +5319,7 @@
         "placeholder": "中身は次の版で出す"
       },
       "period": {
-        "placeholder": "中身は次の版で出す"
+        "noEntries": "出走表がまだ出ていない"
       },
       "meet": {
         "placeholder": "中身は次の版で出す"

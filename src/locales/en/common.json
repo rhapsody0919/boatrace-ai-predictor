@@ -5333,7 +5333,7 @@
         "placeholder": "Contents come in the next version"
       },
       "period": {
-        "placeholder": "Contents come in the next version"
+        "noEntries": "The entry list is not out yet"
       },
       "meet": {
         "placeholder": "Contents come in the next version"
