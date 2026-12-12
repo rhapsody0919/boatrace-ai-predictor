@@ -216,7 +216,7 @@ test.describe("S-1 レース詳細 AI予想タブのイン崩れ注意度カー�
     await expect(page.getByText(/イン崩れ指数/)).toHaveCount(0);
   });
 
-  test("[screens S-1] 範囲の文「1号艇と、他の艇で一番高い勝率の差が今日と同じくらい（帯）のレース。全国◯件（期間）」が出る", async ({
+  test("[screens S-1] 範囲の文「1号艇と、他の艇で一番高い勝率の差が今日と同じくらい（帯）のレース。全国◯件」が出る", async ({
     page,
   }) => {
     await openAnyRaceCautionCard(page);
