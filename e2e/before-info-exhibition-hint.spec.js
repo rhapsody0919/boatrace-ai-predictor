@@ -16,5 +16,5 @@ test("展示タイムの「?」に括弧の値の期間と走数、注に今節�
   await row.locator(".term-hint__button").first().click();
   const pop = page.locator(".term-hint__popover");
   await expect(pop).toContainText("過去90日からこのレースの前の走まで（同じ日の前の走も含む）の展示タイムの平均");
-  await expect(page.getByText("「今節〜」の行と展示タイムの括弧の (n=) は平均に使った走の数で、⚠は付けません")).toBeVisible();
+  await expect(page.getByText("「今節〜」の行と展示タイムの括弧の横の（N走）は平均に使った走の数で、⚠は付けません")).toBeVisible();
 });
