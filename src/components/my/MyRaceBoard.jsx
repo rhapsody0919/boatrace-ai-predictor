@@ -86,7 +86,7 @@ function MyRacePicker({ raceId }) {
   const venue = chosen.forVenue === openVenue ? chosen.venue : openVenue;
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   // venueCode は数（parseRaceId）のことも文字のこともある。select の値と比べるので "12" の形にそろえる
-  const venues = [...new Set((races ?? []).map((r) => String(Number(r.venueCode))))].sort();
+  const venues = [...new Set((races ?? []).map((r) => String(Number(r.venueCode))))].sort((a, b) => a - b);
   const venueRaces = (races ?? []).filter((r) => String(Number(r.venueCode)) === venue).sort((a, b) => a.raceNumber - b.raceNumber);
   const pickRace = (e) => {
     if (e.target.value) navigate(`/my?race=${e.target.value}`, { state: { myEntry: "my_page" } });
