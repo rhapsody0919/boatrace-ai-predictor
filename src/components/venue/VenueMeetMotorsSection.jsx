@@ -5,7 +5,7 @@
  * - 取得は節が画面に近づいてから（世代の全走を読むので重い）。失敗は InlineFetchError（「データなし」にしない）
  * - 節の外・世代が分からない・走が少ない節は、全機の2連率の順位へのリンクの1行だけ
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getSeriesOfDate } from "../../services/scheduleQueries.js";
@@ -185,40 +185,6 @@ export function VenueMeetMotorsLink({ venueCode, today }) {
   );
 }
 
-// 表と図を横に並べる（1200px 以上、VenueRaceListPage.css の .vmm-pair）。図は縦が固定で 19機の表より約380px 短く、下が空いたので、
-// 並ぶときだけ表の高さに近づける。上限を超えて伸ばすと線が間延びするので、差は少し残す。図の縦以外（見出し・タブ・凡例・点を押した行）は約211px（目安）
-const TREND_CHROME = 211;
-const TREND_MAX = 560;
-function MotorPair({ data, meet, venueCode, today, startTimes }) {
-  const tableRef = useRef(null);
-  const [tableH, setTableH] = useState(null);
-  useLayoutEffect(() => {
-    const el = tableRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return undefined;
-    const mq = window.matchMedia("(min-width: 1200px)");
-    const sync = () => setTableH(mq.matches ? Math.round(el.getBoundingClientRect().height) : null);
-    sync();
-    const ro = new ResizeObserver(sync);
-    ro.observe(el);
-    mq.addEventListener("change", sync);
-    return () => {
-      ro.disconnect();
-      mq.removeEventListener("change", sync);
-    };
-  }, []);
-  const height = tableH == null ? undefined : Math.min(TREND_MAX, Math.max(280, tableH - TREND_CHROME));
-  return (
-    <div className="vmm-pair">
-      <div ref={tableRef}>
-        <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} />
-      </div>
-      <div>
-        <VenueMeetMotorsTrend data={data} height={height} />
-      </div>
-    </div>
-  );
-}
-
 export default function VenueMeetMotorsSection({ venueCode, today, startTimes }) {
   const { t } = useTranslation();
   const [ref, near] = useNear();
@@ -233,7 +199,15 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
   } else if (data) {
     body = (
       <>
-        <MotorPair data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} />
+        {/* PC の会場ページ（1440px 以上、pc-zero 3/5）では表と推移の図を横に並べる（VenueRaceListPage.css の .venue-pc） */}
+        <div className="vmm-pair">
+          <div>
+            <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} />
+          </div>
+          <div>
+            <VenueMeetMotorsTrend data={data} />
+          </div>
+        </div>
         <RankingLine venueCode={venueCode} />
       </>
     );
