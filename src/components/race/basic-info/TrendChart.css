@@ -366,6 +366,20 @@
   font-weight: 700;
 }
 
+/* PC（1200px 以上）は図の周りの字を 13px 以上に（pc-zero の決まり「13px 未満を作らない」、オーナー 12/9）。
+   図の中の字は viewBox の拡大（PC では 480/343 倍）が掛かるので、艇番の札の数字は座標の 9.5 ＝画面の約 13.3px */
+@media (min-width: 1200px) {
+  .trc-tipboat {
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+
+  .trc-svg .trc-badge-num {
+    font-size: 9.5px;
+  }
+}
+
 .trc-tipslot .trc-tip,
 .trc-tipslot .trc-tip.is-flip,
 .trc-tip-latest {

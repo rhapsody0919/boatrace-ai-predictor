@@ -158,7 +158,7 @@ function EndLabels({ o, pts, xs, y, W, picked }) {
   return ends.map((e) => (
     <g key={e.s.key} className="tl-end" opacity={picked ? 0.35 : 1}>
       <line x1={e.px + 4} y1={e.y} x2={W - R + 8} y2={e.yy} className="tl-leader" />
-      <text x={W - R + 11} y={e.yy + 4} style={{ fontSize: 11, fontWeight: 700, fill: e.s.color }}>
+      <text x={W - R + 11} y={e.yy + 4} className="mrt-end-name" style={{ fontWeight: 700, fill: e.s.color }}>
         {e.s.name}
       </text>
       <text x={W - R + 45} y={e.yy + 4} className="tl-end-value mrt-end-value" style={{ fontWeight: 700 }}>
@@ -220,7 +220,7 @@ export default function MotorRateTrendChart(props) {
     setPick(k === pick ? null : k);
   };
   return (
-    <div className="mrt" ref={boxRef} style={o.fitWidth ? undefined : { maxWidth: 480 }}>
+    <div className={o.fitWidth ? "mrt mrt--fit" : "mrt"} ref={boxRef} style={o.fitWidth ? undefined : { maxWidth: 480 }}>
       <div className="tl-frame" tabIndex={0} role="group" aria-label={o.ariaLabel} onClick={onClick} onKeyDown={onKeyDown}>
         <svg className="mrt-svg" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }}>
           <Axis axis={axis} y={y} xs={xs} top={o.reversed ? axis.lo : axis.hi} tickUnit={o.tickUnit} tickDigits={o.tickDigits} everyRow={o.everyRow} g={{ W, L: o.left, R: o.right }} />
