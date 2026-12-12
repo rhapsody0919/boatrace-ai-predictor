@@ -106,7 +106,7 @@
 @media (min-width: 1280px) {
   /* 今節タブ・オッズ一覧の小さい字（BOA-612 ファン評価2周目）は、1200px 以上の共通の値（design-tokens.css）で上がる */
 
-  /* 凡例・拡連複の案内の「?」は、部品の PC の値（丸 20px・字 13px、TermHintButton.css）のまま */
+  /* 凡例・拡連複の案内の「?」は、部品の PC の値（丸 18px・字 13px、TermHintButton.css）のまま */
 
   /* 予選中にいちばん使う得点率早見は、10.4px のままだと広い画面でも読みにくい */
   .race-detail-page-v2 .rmt-forecast-table {
