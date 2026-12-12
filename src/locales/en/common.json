@@ -1045,6 +1045,10 @@
     "wakuNariAssumption": "assuming a straight start from the assigned lane",
     "periodAll": "every race in our data (since Dec 2025, up to the past two years)",
     "wakuNariRate": "This racer starts from the assigned lane {{rate}}% of the time (last {{n}} races)",
+    "wakuNariBase": ". All racers with the same boat numbers: {{base}}%",
+    "wakuNariBaseHigh": " (higher than all racers)",
+    "wakuNariBaseLow": " (lower than all racers)",
+    "wakuNariBaseError": "Couldn't load the all-racer rate",
     "periodHeader": "Period / condition",
     "nHeader": "Races",
     "allCoursesFold": "Show the record for all six courses",
@@ -4566,6 +4570,7 @@
     "adjustmentWeight": "Racers lighter than the minimum carry this weight, so body weight plus this equals the minimum",
     "wakuAllPeriod": "The population differs from the win rate on the official site. The official term resets on May 1 and Nov 1.",
     "wakuNationalRow": "Results of all racers who started from this course. About the same period of our data as the \"All time\" row above (all racers exclude this race day), not narrowed by venue or class.",
+    "wakuNariBaseline": "All racers' rate of entering the assigned course for each boat number, weighted by how many races this racer started with each boat number. Outer boat numbers enter as assigned less often, so the boat numbers are matched before comparing. Same period of our data as this racer, not narrowed by venue. \"Higher\" or \"lower\" is shown only when the gap is beyond chance.",
     "todayWeight": "Lighter is said to be an advantage. In our past data, adding it to the other values did not improve how well finishes could be foreseen",
     "partsChanged": {
       "reading": "Parts are often replaced when tuning is not coming together. A replacement is not by itself good or bad"
