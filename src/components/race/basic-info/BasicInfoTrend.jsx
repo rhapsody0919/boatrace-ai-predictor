@@ -209,6 +209,14 @@ export function BoatPicker({
   );
 }
 
+// 今の値の下に並べるので、図は低くする（visual-designer 12/12: 線 375 で 180・1440 で 200、勝率の段は下の2行の分を足す）
+function useTrendHeights() {
+  const pc = useMinWidth(1200);
+  return pc
+    ? { lineHeight: 200, stepHeight: 212 }
+    : { lineHeight: 180, stepHeight: 192 };
+}
+
 export default function BasicInfoTrend({
   metric,
   scope,
@@ -223,14 +231,12 @@ export default function BasicInfoTrend({
   officialAvgSt,
 }) {
   const { t } = useTranslation();
-  // 今の値の下に並べるので、図は低くする（visual-designer 12/12: 線 375 で 180・1440 で 200、勝率の段は下の2行の分を足す）
-  const pc = useMinWidth(1200);
-  const lineHeight = pc ? 200 : 180;
+  const { lineHeight, stepHeight } = useTrendHeights();
   if (metric === "winRate")
     return (
       <WinRateTrend
         {...winRate}
-        chartHeight={pc ? 212 : 192}
+        chartHeight={stepHeight}
         sortedPlayers={sortedPlayers}
         selectedBoat={selectedBoat}
         renderPicker={(has, selected, valueOf) => (
