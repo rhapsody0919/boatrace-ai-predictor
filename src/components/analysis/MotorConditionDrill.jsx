@@ -128,7 +128,7 @@ export function VenueRankBadgeRow({ venueMotorRanking }) {
 
 const isPresent = (value) => value !== null && value !== undefined;
 
-function venueRecordCards(t, venueMotorStats) {
+function venueRecordCards(t, venueMotorStats, trendHas1) {
   return [
     isPresent(venueMotorStats?.finalCount) && {
       key: "finalCount",
@@ -149,11 +149,15 @@ function venueRecordCards(t, venueMotorStats) {
           100
         ).toFixed(1)}%`,
         label: t("analysis.motor.firstPlaceRateHeader"),
+        // 母数と「?」（意味・集計期間・読み方。下の推移の1着率は当サイトの値で別物と断る。M2、オーナー承認 2026-12-11）。
+        // 推移の図に1着率の線が無いときは、読み方の段（図の1着率を指す）を出さない（ファン評価 P2）
+        sub: t("analysis.motor.firstPlaceRunsOf", { n: venueMotorStats.raceCount }),
+        hint: <TermHintButton termKey={trendHas1 ? "motorDrillFirstPlaceRate" : "motorDrillFirstPlaceRateNoTrend"} period={officialSitePeriod(t, venueMotorStats)} />,
       },
   ].filter(Boolean);
 }
 
-function DrillRecordCards({ venueMotorStats }) {
+export function DrillRecordCards({ venueMotorStats, trendHas1 = false }) {
   const { t } = useTranslation();
   return (
     <>
@@ -162,15 +166,16 @@ function DrillRecordCards({ venueMotorStats }) {
           {t("analysis.motor.venueStatsFailedNote")}
         </p>
       )}
-      <MotorRecordStatCards cards={venueRecordCards(t, venueMotorStats)} />
+      <MotorRecordStatCards cards={venueRecordCards(t, venueMotorStats, trendHas1)} />
     </>
   );
 }
 
 // 鮮度・会場内順位・1着率・優出・優勝は会場公式サイトのスナップショットで、
 // 節の終わりにしか更新されない。下の機力指数・使用履歴（当サイトの集計）と
-// 走数が合わないことを先に断る（BOA-513、2026-09-28 ファン評価）
-function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking }) {
+// 走数が合わないことを先に断る（BOA-513、2026-09-28 ファン評価）。
+// 注は1文に短くし、比べる相手の位置（上の機力指数・下の使用履歴）を正しく書く（M2 2026-12-11、ファン評価 P2）
+export function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking }) {
   const { t } = useTranslation();
   if (!((venueMotorStats && !venueMotorStats.fetchFailed) || venueMotorRanking)) {
     return null;
@@ -240,7 +245,7 @@ function DrillView({ m, v }) {
 
       <VenueRankBadgeRow venueMotorRanking={venueMotorRanking} />
 
-      <DrillRecordCards venueMotorStats={venueMotorStats} />
+      <DrillRecordCards venueMotorStats={venueMotorStats} trendHas1={Boolean(v.chartData?.some((row) => row.motor_1rate != null))} />
       <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />
 
       <WakuSection m={m} v={v} />

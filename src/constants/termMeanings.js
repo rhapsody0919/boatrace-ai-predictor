@@ -30,6 +30,8 @@ export const TERM_MEANING_OF = Object.freeze({
   // モーターのドリルダウンの鮮度と会場内順位（会場公式サイトの値。期間は「?」の頭、M2 2026-12-11）。順位の「?」は意味と期間だけ
   motorFreshness: "motorFreshness",
   motorDrillVenueRank: "motorVenueRank",
+  motorDrillFirstPlaceRate: "motorVenueFirstPlaceRate",
+  motorDrillFirstPlaceRateNoTrend: "motorVenueFirstPlaceRate",
   racerMotorMeetChart: "exhibition",
   avgSt: "avgSt",
   avgStOfficialPeriod: "avgSt",
