@@ -426,6 +426,8 @@ FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace
 
 追記 2026-12-09（画面のセッションの依頼）: outer_alert_predictions.p_top2（6艇の2着内）、outer_alert_daily.calib（/holmes の較正の集計。画面は race_facts を読めないので朝のジョブが作る）。新人の月の平均は毎朝 rookie_day を書き、直近24か月を足し上げる（朝の読みが1日分で済み、RPC を足さない）
 
+追記 2026-12-12（新人の月の平均の過去分、system-architect の審査）: rookie_monthly_avg は毎朝、前日より前の直近の行から引き継いでその日の rookie_day を足す（上の「直近24か月を足し上げる」を改める。行の rookie_day だけから積み直すと過去分が次の朝に消える）。過去分と、行の抜け・過去の日の回し直しで切れた鎖の直しは `scripts/maintenance/backfill-outer-alert-rookie-avg.js`（既にある行の rookie_day・rookie_monthly_avg だけを update。予測の無い日の行は作らない: boats が NOT NULL で、画面の直近30日の母数と期間がずれる）。朝のジョブ（07:40・08:10 JST）と重ねない。230 の列の COMMENT（過去分は CLI で埋める）は古いまま（マイグレーションが要る）
+
 追記 2026-12-09（推論のセッションと合意、オーナーの cond_top の直し）: top_trifecta をやめ、outer_alert_predictions.p_trifecta（3連単120組の見込み、real[] の120要素、NOT NULL）を足した（列名は既存の race_odds.trifecta_all＝3連単のオッズの辞書と読み違えないよう p_trifecta、審査の指摘）。上位の並びは画面がここから作る。p_win・p_top2・p_top3・p_trifecta の中の NULL・範囲の外を CHECK で止める。cond_top は2着・3着の条件つきの見込みを持つ形へ（列の決まりは同じ1〜3件）。書き込みは長さ120・各要素0〜1・和の差1e-3以内を確かめ、外れたら止める。取り下げた名のキー（top_trifecta 等）が来たら止める
 
 ## 追補: RPC の索引（2026-12-10、未審査の案。適用の根拠にしない）
