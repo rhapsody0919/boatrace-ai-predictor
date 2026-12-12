@@ -21,7 +21,7 @@ const PARTS = [
   [".sg-now-banner__grade", 12.8],
 ];
 
-test.describe("レイアウト: PC のトップの札・説明の字（2026-12-12）", () => {
+test.describe("レイアウト: PC のトップの札・説明の字（2026-12-12） @blog", () => {
   test("トップ: ブログの札・読む時間・案内の説明・SG の札は 1200px 以上で 13px 以上、1199px は今のまま", async ({ page }) => {
     test.skip(page.viewportSize().width < 1200, "PC の組で幅を変えて見る");
     await page.goto("/", { waitUntil: "domcontentloaded" });
