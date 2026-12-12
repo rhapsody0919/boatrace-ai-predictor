@@ -6,6 +6,7 @@
 import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
+import { normalizeRacerName } from "../utils/digestMetrics.js";
 
 // 1日のレースは全国で多くて約200R。1000行で黙って切れたら投げる
 const DAY_ROW_CAP = 1000;
@@ -79,12 +80,12 @@ export async function getOuterAlertDay(date) {
   return { predictions, races, absentRaceIds, entries: entryMapOf(entryRows), finishByRace };
 }
 
-/** race_id→艇番→{name, grade} */
+/** race_id→艇番→{name, grade}。名前の姓と名の間の空白（全角2つ等）は1つの全角にそろえる */
 function entryMapOf(entryRows) {
   const entries = new Map();
   for (const e of entryRows) {
     if (!entries.has(e.race_id)) entries.set(e.race_id, new Map());
-    entries.get(e.race_id).set(e.boat_number, { name: e.player_name, grade: e.grade });
+    entries.get(e.race_id).set(e.boat_number, { name: normalizeRacerName(e.player_name), grade: e.grade });
   }
   return entries;
 }
