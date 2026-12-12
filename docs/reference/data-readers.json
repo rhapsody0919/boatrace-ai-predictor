@@ -5,10 +5,10 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3566,
-    "filesWithAccess": 361,
-    "tableReaders": 1070,
-    "tableWriters": 219,
+    "sourceFiles": 3568,
+    "filesWithAccess": 362,
+    "tableReaders": 1073,
+    "tableWriters": 220,
     "rpcCallers": 68,
     "nameMentions": 337,
     "tablesWithoutReaders": 21,
@@ -7380,7 +7380,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/generate-rookie-daily.js:161",
+          "ref": "scripts/daily/generate-rookie-daily.js:187",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -31454,7 +31454,7 @@
       "kind": "rpc",
       "name": "outer_alert_racer_history",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:129",
+        "scripts/daily/generate-rookie-daily.js:155",
         "scripts/ml/outer_alert/export.js:107"
       ]
     },
@@ -31544,7 +31544,11 @@
       "kind": "table",
       "name": "outer_alert_daily",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:194",
+        "scripts/daily/generate-rookie-daily.js:210",
+        "scripts/daily/generate-rookie-daily.js:211",
+        "scripts/daily/generate-rookie-daily.js:224",
+        "scripts/maintenance/backfill-outer-alert-rookie-avg.js:53",
+        "scripts/maintenance/backfill-outer-alert-rookie-avg.js:66",
         "src/services/predictionQueries5.js:105",
         "src/services/predictionQueries5.js:170"
       ]
@@ -31605,8 +31609,8 @@
       "kind": "table",
       "name": "rookie_daily",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:165",
-        "scripts/daily/generate-rookie-daily.js:169",
+        "scripts/daily/generate-rookie-daily.js:191",
+        "scripts/daily/generate-rookie-daily.js:195",
         "src/services/predictionQueries5.js:146",
         "src/services/predictionQueries5.js:165"
       ]
@@ -31615,8 +31619,8 @@
       "kind": "table",
       "name": "rookie_milestones",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:149",
-        "scripts/daily/generate-rookie-daily.js:153",
+        "scripts/daily/generate-rookie-daily.js:175",
+        "scripts/daily/generate-rookie-daily.js:179",
         "scripts/maintenance/backfill-rookie-milestones.js:31"
       ]
     },
