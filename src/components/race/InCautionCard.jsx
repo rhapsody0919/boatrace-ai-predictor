@@ -14,9 +14,10 @@ import "./InCautionCard.css";
 
 /**
  * 直前情報で1号艇が欠場になったか（朝の生成の後の欠場。一覧・ホームは朝の値のまま、詳細だけカードを隠す。plan §1）。
- * 取得に失敗したときは分からないので隠さない（カードの値自体は朝の時点で正しい）
+ * 取得に失敗したときは分からないので隠さない（カードの値自体は朝の時点で正しい）。
+ * 同じタブの出現パターン（1号艇に固定）も同じ判定で隠す
  */
-function useBoat1Absent(raceId) {
+export function useBoat1Absent(raceId) {
   const [state, setState] = useState({ raceId: null, absent: false });
   useEffect(() => {
     if (!raceId) return undefined;

@@ -84,6 +84,7 @@ function renderInCautionTab({
           venueName={venueName}
           prediction={prediction}
           fixedBoat={1}
+          raceId={raceId}
         />
       )}
       {pastRate}

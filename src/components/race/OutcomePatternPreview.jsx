@@ -2,13 +2,14 @@
  * OutcomePatternPreview - レース詳細ページ内の出現パターンプレビュー
  * AIデータ予想の下に、モデルが予測した1着コースの出現パターンを表示。
  * fixedBoat を渡すとその艇で固定する（イン崩れのタブは1号艇。タブの問い「1号艇が1着を逃すか」に合わせ、
- * AI の本命に依らない。AI 予想とイン崩れ注意度は別の部品、オーナー 12/12）
+ * AI の本命に依らない。AI 予想とイン崩れ注意度は別の部品、オーナー 12/12）。1号艇が欠場なら出さない
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFirstBoat, useOutcomeData } from "./OutcomePatternPreviewHooks.jsx";
 import OutcomePatternPreviewTable from "./OutcomePatternPreviewTable.jsx";
 import { boatWinsOf } from "../../pure/outcomePreview.js";
+import { useBoat1Absent } from "./InCautionCard";
 import "./OutcomePatternPreview.css";
 
 function OutcomePatternPreview({
@@ -17,11 +18,14 @@ function OutcomePatternPreview({
   prediction,
   selectedModel,
   fixedBoat = null,
+  raceId = null,
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const pickedBoat = useFirstBoat(prediction, selectedModel);
-  const firstBoat = fixedBoat ?? pickedBoat;
+  // 1号艇に固定したとき、直前情報で1号艇が欠場ならカードと同じく出さない（走らない艇の1着の出目を並べない）
+  const boat1Absent = useBoat1Absent(fixedBoat === 1 ? raceId : null);
+  const firstBoat = fixedBoat === 1 && boat1Absent ? null : (fixedBoat ?? pickedBoat);
   const { outcomeData, loading, error } = useOutcomeData(
     expanded,
     venueCode,
