@@ -122,3 +122,10 @@
 .tfg-cell--skeleton > span {
   visibility: hidden;
 }
+
+/* PC（1200px 以上）は率の % を字の下限の 13px（数字 15px より小さいまま。オーナー承認 2026-12-09 の字の段）。スマホはそのまま */
+@media (min-width: 1200px) {
+  .tfg-pct small {
+    font-size: var(--font-size-2xs);
+  }
+}
