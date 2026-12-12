@@ -4358,8 +4358,8 @@
   "venueDaySummary": {
     "usualValue": "ふだん {{value}}",
     "usualCount": "{{n}}レース中",
-    "usualLegend": "ふだん＝この会場の過去のレース（一般戦〜SG）",
-    "usualPeriod": "{{since}}〜毎日23時の集計まで。過去の日を見ると、その日より後の日のレースも含みます",
+    "usualLegend": "ふだん＝この会場のレース（一般戦〜SG）",
+    "usualPeriod": "{{since}}〜前日まで（毎日23時に更新）。過去の日を見ると、その日より後の日のレースも含みます",
     "usualFailed": "この会場のふだんの値を取得できませんでした",
     "collapsedTeaser": "確定{{n}}R・1号艇の逃げ率{{rate}}%",
     "collapsedTeaserNoNige": "確定{{n}}R",

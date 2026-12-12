@@ -4367,8 +4367,8 @@
   "venueDaySummary": {
     "usualValue": "Usual {{value}}",
     "usualCount": "of {{n}} races",
-    "usualLegend": "Usual = past races at this venue (regular to SG)",
-    "usualPeriod": "{{since}} to the daily 11 p.m. update. When you look at a past day, races after that day are included",
+    "usualLegend": "Usual = races at this venue (regular to SG)",
+    "usualPeriod": "{{since}} to the previous day (updated daily at 11 p.m.). When you look at a past day, races after that day are included",
     "usualFailed": "Could not load this venue's usual values",
     "collapsedTeaser": "{{n}} races settled / Boat 1 nige rate {{rate}}%",
     "collapsedTeaserNoNige": "{{n}} races settled",

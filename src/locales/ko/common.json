@@ -4358,8 +4358,8 @@
   "venueDaySummary": {
     "usualValue": "평소 {{value}}",
     "usualCount": "{{n}}레이스 중",
-    "usualLegend": "평소＝이 경기장의 지난 레이스(일반전~SG)",
-    "usualPeriod": "{{since}}~매일 23시 집계까지. 지난 날을 보면 그날 이후의 레이스도 포함됩니다",
+    "usualLegend": "평소＝이 경기장의 레이스(일반전~SG)",
+    "usualPeriod": "{{since}}~전날까지(매일 23시에 갱신). 지난 날을 보면 그날 이후의 레이스도 포함됩니다",
     "usualFailed": "이 경기장의 평소 값을 불러오지 못했습니다",
     "collapsedTeaser": "확정 {{n}}R · 1번 보트 도망 비율 {{rate}}%",
     "collapsedTeaserNoNige": "확정 {{n}}R",

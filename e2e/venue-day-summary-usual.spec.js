@@ -33,7 +33,7 @@ test("3つの数字の下に、ふだんの値と母数が出て、「?」に期
   await expect(page.locator(".vds-card .vds-stat-label")).toHaveCount(3);
   await page.locator(".vds-usual-legend .term-hint__button").click();
   const pop = page.locator(".term-hint__popover");
-  await expect(pop).toContainText("2026/2/4〜毎日23時の集計まで");
+  await expect(pop).toContainText("2026/2/4〜前日まで（毎日23時に更新）");
   // 「数える」系は全画面で使わない（glossary.md、ファン評価 P1）
   await expect(pop).not.toContainText("数え");
   await expect(pop).toContainText("その日より後の日のレースも含みます");
