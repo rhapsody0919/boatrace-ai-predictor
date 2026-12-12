@@ -175,9 +175,16 @@
   white-space: nowrap;
 }
 
-/* PC（1200px 以上）は時刻を注の段（14px、オーナー承認 2026-12-09）。スマホの 12.8px はそのまま */
+/* PC（1200px 以上）は時刻・締切済みの札・結果を字の下限の 13px（オーナー承認 2026-12-09 の字の段）。
+   時刻は名前（14.4px）より一段下に残すため 14px でなく 13px。「該当なし」は注の段（14px）。スマホの値はそのまま */
 @media (min-width: 1200px) {
-  .volatility-highlights__time {
+  .volatility-highlights__time,
+  .volatility-highlights__closed,
+  .volatility-highlights__result {
+    font-size: var(--font-size-2xs);
+  }
+
+  .volatility-highlights__empty {
     font-size: var(--font-size-pc-note);
   }
 }
