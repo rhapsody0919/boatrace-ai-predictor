@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3539,
+    "sourceFiles": 3541,
     "filesWithAccess": 360,
     "tableReaders": 1065,
     "tableWriters": 219,
@@ -8316,7 +8316,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries2.js:269",
+          "ref": "src/services/raceQueries2.js:271",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8844,7 +8844,7 @@
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:163",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -8959,7 +8959,7 @@
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:163",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -9354,7 +9354,7 @@
             "src/services/raceQueries.js:276",
             "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:269",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:165",
@@ -9804,7 +9804,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:325",
+          "ref": "src/services/raceQueries2.js:328",
           "op": "select",
           "via": "client",
           "columns": [
@@ -9872,7 +9872,7 @@
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
             "scripts/maintenance/check-odds-shadow.js:201",
-            "src/services/raceQueries2.js:325",
+            "src/services/raceQueries2.js:328",
             "src/services/sherlockService.js:80"
           ],
           "writers": [],
@@ -9888,7 +9888,7 @@
             "scripts/daily/scrape-odds.js:294",
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
-            "src/services/raceQueries2.js:325",
+            "src/services/raceQueries2.js:328",
             "src/services/sherlockService.js:80"
           ],
           "writers": [],
@@ -14991,7 +14991,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:275",
+          "ref": "src/services/raceQueries2.js:277",
           "op": "select",
           "via": "client",
           "columns": [
@@ -15056,7 +15056,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:72",
@@ -15071,7 +15071,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:72",
@@ -15084,7 +15084,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
             "src/services/racerQueries4.js:79"
@@ -15186,7 +15186,7 @@
         },
         "avg_st": {
           "readers": [
-            "src/services/raceQueries2.js:275",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227"
           ],
           "writers": [],

@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3539 |
+| 読んだファイル | 3541 |
 | 読み書きのあるファイル | 360 |
 | 表の読み手（箇所） | 1065 |
 | 表の書き手（箇所） | 219 |
@@ -983,7 +983,7 @@
   - `src/services/raceQueries2.js:25` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries2.js:56` select [boat_number, player_name, race_id, racer_id]
   - `src/services/raceQueries2.js:163` select [boat_number, race_id, weight_kg]
-  - `src/services/raceQueries2.js:269` select [boat_number, race_id, racer_id]
+  - `src/services/raceQueries2.js:271` select [boat_number, race_id, racer_id]
   - `src/services/raceQueries3.js:84` select [age, boat_number, global_2rate, grade, local_win_rate, motor_2rate, motor_number, player_name, race_id, win_rate]
   - `src/services/raceQueries3.js:138` select [boat_number, player_name, race_id, racer_id]
   - `src/services/raceQueries3.js:165` select [boat_number, race_id, racer_id]
@@ -1072,7 +1072,7 @@
   - `scripts/lib/scrapeJobs/predictionOddsHandlers.js:81` select [captured_at, race_id, trifecta_all, trio_all]
   - `scripts/maintenance/check-odds-shadow.js:201` select [?, race_id, source]
   - `scripts/ml/export-training-data.js:285` select(helper:fetchAll)
-  - `src/services/raceQueries2.js:325` select [?, captured_at, race_id]
+  - `src/services/raceQueries2.js:328` select [?, captured_at, race_id]
   - `src/services/sherlockService.js:80` select [captured_at, odds_win_1, odds_win_2, odds_win_3, odds_win_4, odds_win_5, odds_win_6, race_id]
 - 書き手（3）: 
   - `scripts/daily/scrape-odds.js:279` upsert [?]
@@ -1482,7 +1482,7 @@
   - `scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9` select [*, period_no, period_year, racer_id]
   - `scripts/maintenance/verifyData/full-picture-scene2-b-10.js:128` rest(rest)
   - `scripts/maintenance/verifyData/full-picture-scene2-b-5.js:178` rest(rest)
-  - `src/services/raceQueries2.js:275` select [avg_st, period_no, period_year, racer_id]
+  - `src/services/raceQueries2.js:277` select [avg_st, period_no, period_year, racer_id]
   - `src/services/racerQueries.js:227` select [avg_st, period_no, period_year, racer_id]
   - `src/services/racerQueries.js:266` select [?, period_no, period_year, racer_id]
   - `src/services/racerQueries4.js:72` select [?, period_year, racer_id]
