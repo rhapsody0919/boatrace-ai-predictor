@@ -46,6 +46,10 @@ export const TERM_MEANING_OF = Object.freeze({
   localWinRate: "localWinRate",
   localWinRateDiff: "localWinRate",
   twoRate: "twoRate",
+  // データ出走表の公式の3行（窓と「走数は載らない」を読み方に足した版。M2 タブの外、取りまとめ 12/12）
+  winRateOfficial: "winRate",
+  twoRateOfficial: "twoRate",
+  localWinRateOfficial: "localWinRate",
   form: "form",
   st: "st",
   exhibition: "exhibition",
