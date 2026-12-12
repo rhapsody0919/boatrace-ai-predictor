@@ -63,6 +63,12 @@
     max-width: none;
   }
 
+  /* 箱の中にあったときの .six-boat-course p（SixBoatCourseTable.css）と同じ字と段落の間。外すと本文の字になる（ファン評価 12/12） */
+  .rwit-six-notes p {
+    margin: 0.5rem 0;
+    font-size: var(--font-size-sm);
+  }
+
   .rwit-top > .six-boat-course tbody tr {
     height: 56px;
   }

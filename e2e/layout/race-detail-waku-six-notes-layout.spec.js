@@ -67,6 +67,12 @@ test.describe("レイアウト: 枠別情報の6艇表の注", () => {
     });
     expect(pos.notesTop, "注は2列の下").toBeGreaterThanOrEqual(pos.topBottom - 1);
     expect(pos.notesRight, "注は左の列の幅").toBeLessThanOrEqual(pos.boxRight + 1);
+    // 箱の外へ出しても、表の説明の文と同じ注の字のまま（本文の字にしない）
+    const sizes = await page.evaluate(() => ({
+      note: getComputedStyle(document.querySelector(".rwit-six-notes p")).fontSize,
+      sub: getComputedStyle(document.querySelector(".rwit-top > .six-boat-course > p")).fontSize,
+    }));
+    expect(sizes.note, "注の字").toBe(sizes.sub);
   });
 
   test("1199px 以下は今のまま表の下に注を置く", async ({ page }) => {
