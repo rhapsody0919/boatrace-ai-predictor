@@ -35,6 +35,48 @@ const VENUES = [
   { code: "24", name: "大村" },
 ];
 
+// 読み込み中の場所取り。読み終わりと同じ形で場所を取り、下の説明の節を押し下げない（PC 幅の CLS、#4798 と同じ型）
+function OutcomeDistributionLoading({
+  selectedVenue,
+  setSelectedVenue,
+  topPatternLimit,
+  setTopPatternsExpanded,
+  setTopPatternLimit,
+  t,
+}) {
+  return (
+    <div className="outcome-distribution-container tfg-plain" aria-busy="true">
+      <h2>{t("analysis.outcome.title")}</h2>
+      <p className="section-description">{t("analysis.outcome.description")}</p>
+      <VenueSelectControls
+        selectedVenue={selectedVenue}
+        setSelectedVenue={setSelectedVenue}
+        t={t}
+      />
+      <div className="summary-info">
+        <p>{t("analysis.loading")}</p>
+      </div>
+      <TopPatternsSection
+        data={{}}
+        loading
+        topPatternsExpanded={false}
+        setTopPatternsExpanded={setTopPatternsExpanded}
+        topPatternLimit={topPatternLimit}
+        setTopPatternLimit={setTopPatternLimit}
+        t={t}
+      />
+      <TrifectaGroupsSkeleton
+        heading={(firstBoat) => t("analysis.outcome.firstHeading", { n: firstBoat })}
+        cornerLabel={t("analysis.gridCorner")}
+        thirdLabel={t("analysis.gridThird")}
+      />
+      <p className="table-note" aria-hidden="true">
+        &nbsp;
+      </p>
+    </div>
+  );
+}
+
 function OutcomeDistributionTable({ initialVenueCode = null }) {
   const { t } = useTranslation();
   const [selectedVenue, setSelectedVenue] = useState(initialVenueCode || "03");
@@ -66,37 +108,8 @@ function OutcomeDistributionTable({ initialVenueCode = null }) {
   }, [selectedVenue]);
 
   if (loading) {
-    return (
-      <div className="outcome-distribution-container tfg-plain" aria-busy="true">
-        <h2>{t("analysis.outcome.title")}</h2>
-        <p className="section-description">{t("analysis.outcome.description")}</p>
-        <VenueSelectControls
-          selectedVenue={selectedVenue}
-          setSelectedVenue={setSelectedVenue}
-          t={t}
-        />
-        <div className="summary-info">
-          <p>{t("analysis.loading")}</p>
-        </div>
-        <TopPatternsSection
-          data={{}}
-          loading
-          topPatternsExpanded={false}
-          setTopPatternsExpanded={setTopPatternsExpanded}
-          topPatternLimit={topPatternLimit}
-          setTopPatternLimit={setTopPatternLimit}
-          t={t}
-        />
-        <TrifectaGroupsSkeleton
-          heading={(firstBoat) => t("analysis.outcome.firstHeading", { n: firstBoat })}
-          cornerLabel={t("analysis.gridCorner")}
-          thirdLabel={t("analysis.gridThird")}
-        />
-        <p className="table-note" aria-hidden="true">
-          &nbsp;
-        </p>
-      </div>
-    );
+    const loadingProps = { selectedVenue, setSelectedVenue, topPatternLimit, setTopPatternsExpanded, setTopPatternLimit, t };
+    return <OutcomeDistributionLoading {...loadingProps} />;
   }
 
   if (error) {
