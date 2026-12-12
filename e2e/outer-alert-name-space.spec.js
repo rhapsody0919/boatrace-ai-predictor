@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 /**
  * /today の「外枠が絡みやすいレース」の行の選手名で、race_entries.player_name の姓と名の間の全角空白2つ等を1つの全角空白にそろえる
- * （本番の値は「宮本　　琉正」の形。normalizeRacerName、src/utils/digestMetrics.js）。
+ * （本番の値は姓と名の間に全角空白が2つ入る形。normalizeRacerName、src/utils/digestMetrics.js）。
  * 表の行は日で変わるので REST を差し替える。時計は JST 12:00 に固定。
  */
 
