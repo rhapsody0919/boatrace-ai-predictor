@@ -2930,6 +2930,7 @@
     "conditionsNote": "各條件下的{{metric}}（本站統計、可取得的全部期間）。與上方長條圖（官方）不一致",
     "conditionsNoteFiltered": "各條件下的{{metric}}（本站統計、不受篩選影響的全部期間）。可能與上方長條圖不一致",
     "accidentPeriodOpen": "{{from}}〜",
+    "racecardRatePeriod": "勝率、2連率、3連率 全國 {{national}}〜本節前一天、當地 {{local}}〜前檢日前一天（不含本節）／平均ST {{avgFrom}}〜{{avgTo}}",
     "conditions": {
       "national": "全國",
       "local": "當地",

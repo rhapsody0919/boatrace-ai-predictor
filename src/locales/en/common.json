@@ -2936,6 +2936,7 @@
     "conditionsNote": "{{metric}} by condition (our own tally, all available data). Does not match the bars above (official)",
     "conditionsNoteFiltered": "{{metric}} by condition (our own tally, all periods regardless of filter). May not match the bars above",
     "accidentPeriodOpen": "from {{from}}",
+    "racecardRatePeriod": "Win / top-2 / top-3 rates: national {{national}} to the day before the meet, local {{local}} to the day before the pre-inspection (this meet not included) / Avg ST {{avgFrom}} to {{avgTo}}",
     "conditions": {
       "national": "All venues",
       "local": "This venue",
