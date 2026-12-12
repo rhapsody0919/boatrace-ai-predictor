@@ -4,15 +4,15 @@
 //   - get_course_rate_baseline・get_waku_nari_baseline: 窓は [レースの日−730日, レースの日)。anon が呼べる。compute は anon が呼べない
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
+import { inspectMigration } from "../lib/dbApplySql.js";
 
 const db = new PGlite();
-const migration = await readFile(
-  new URL(
-    "../../docs/db-migration/233_course_daily_counts.sql",
-    import.meta.url,
-  ),
+const DIR = new URL("../../docs/db-migration/", import.meta.url);
+const FILE = readdirSync(DIR).filter((f) => /^233_.+\.sql$/.test(f));
+const migration = readFileSync(
+  new URL(FILE[0] ?? "233_missing.sql", DIR),
   "utf8",
 );
 
@@ -86,6 +86,12 @@ before(async () => {
   await race("2026-11-01", 1, NARI, [null, null, null]);
   await race("2026-11-01", 1, [1, 2, 3, 4, 5, null], [4, 5, null]);
   await race("2026-11-02", 2, NARI, [3, 1, 2]);
+});
+
+test("233: db-apply の検査で拒否が無く、ファイル自身の BEGIN〜COMMIT で当たる", () => {
+  const r = inspectMigration(migration);
+  assert.deepEqual(r.rejections, []);
+  assert.equal(r.mode, "file-transaction");
 });
 
 test("233: compute が日×会場×コース／枠番の数を数え、除外を除く", async () => {
