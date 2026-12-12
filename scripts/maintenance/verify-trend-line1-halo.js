@@ -54,6 +54,10 @@ assert.ok(
   [...group(1).querySelectorAll(".trc-halo")].some((e) => e.getAttribute("d") === rise),
   "縦の縁は縦の線と同じ道",
 );
+assert.ok(
+  [...group(1).querySelectorAll("path")].every((e) => e.getAttribute("stroke-linecap") === "square"),
+  "選んだ1号艇の縁と線は端が四角（外側の角で欠けない）",
+);
 assert.deepEqual(halos(group(2)), [2.8], "選んでいない2号艇は横だけに細い縁");
 assert.deepEqual(halos(group(3)), [], "3号艇に縁は無い");
 await steps.unmount();
