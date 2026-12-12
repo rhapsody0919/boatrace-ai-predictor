@@ -1,4 +1,4 @@
-// PC（1200px 以上）で会場ページの左の面の補足（「右は締切の時刻…」・決まり手）・レースカードの札（「返還艇あり」ほか）・/guide の会場番号が 13px 以上で、札は1段に収まる。1199px は今のまま（オーナー承認 2026-12-09 の PC の字の段、2026-12-12 の PC の測り直しで 13px 未満と出た字）
+// PC（1200px 以上）で会場ページの左の面の補足（「右は締切の時刻…」・決まり手）・レースカードの札（「返還艇あり」・締切の状態ほか）・/guide の会場番号が 13px 以上で、札は1段に収まる。1199px は今のまま（オーナー承認 2026-12-09 の PC の字の段、2026-12-12 の PC の測り直しで 13px 未満と出た字）
 // 当てる所は VenueRaceListPage.css・RaceCardBadge.css・ContentHub.css の @media (min-width: 1200px)
 import { test, expect } from "../fixtures.js";
 
@@ -29,16 +29,24 @@ test.describe("レイアウト: PC の会場ページ・ガイドの小さい字
         expect(Math.min(...(await sizes(page, sel))), `${sel} の字`).toBeGreaterThanOrEqual(12.95);
       }
       if (parts.some(([sel]) => sel === ".race-card-badge")) {
-        // 札の字を上げても、カードの札の並びは1段のまま（2段に折れるとカードの高さがそろわない）
-        const wrapped = await page.evaluate(() =>
+        // 札の字を上げても、札の並びは取ってある高さに収まる（狭いカードは2段ぶんの min-height、ほかは1段）
+        const over = await page.evaluate(() =>
           [...document.querySelectorAll(".race-card-badges")]
             .filter((box) => box.getBoundingClientRect().width > 0 && box.children.length > 0)
             .filter((box) => {
-              const tops = [...box.children].map((c) => Math.round(c.getBoundingClientRect().top));
-              return new Set(tops).size > 1;
+              const rows = new Set([...box.children].map((c) => Math.round(c.getBoundingClientRect().top))).size;
+              const min = parseFloat(getComputedStyle(box).minHeight) || 0;
+              return min > 0 ? box.getBoundingClientRect().height > min + 0.5 : rows > 1;
             }).length,
         );
-        expect(wrapped, "札が2段に折れたカード").toBe(0);
+        expect(over, "札が取ってある高さを越えたカード").toBe(0);
+      }
+      if (url === "/venue/2") {
+        // 番号の列を詰めても「12R」ははみ出さない
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll(".vpc-rail__no")].filter((el) => el.scrollWidth > el.clientWidth + 0.5).length,
+        );
+        expect(cut, "はみ出す番号").toBe(0);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
       await page.setViewportSize({ width: 1199, height: 800 });
