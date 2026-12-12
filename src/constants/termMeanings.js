@@ -73,6 +73,8 @@ export const TERM_MEANING_OF = Object.freeze({
   // オッズ一覧タブの凡例と拡連複の案内（意味の段だけの「?」。拡連複は boatrace.jp の舟券の種類の説明どおり）
   oddsPopularity: "oddsPopularity",
   oddsWide: "wide",
+  // 3連単の列の下の「合成」（列の3着の組を全部買ったときのオッズ。比べる相手は同じ列の2単、M2 オッズ 12/12）
+  oddsComposite: "compositeOdds",
   // ST タブ（ST考察の見出し・級別の行・安定率・抜出・出遅率。F・L は boatrace.jp 用語辞典 28/y_238・19/y_175）
   stConsideration: "stTiming",
   flyingCount: "gradeFl",

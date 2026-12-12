@@ -23,8 +23,15 @@ for (const width of [375, 1440]) {
     await page.locator('.race-tabs-btn[data-tab-id="oddsList"]').click({ timeout: 20000 });
     await expect(page.locator(".rol-block")).toHaveCount(6, { timeout: 20000 });
 
-    // 3連単の案内には「?」を出さない（拡連複だけ）
-    await expect(page.locator(".rol-guide .term-hint__button")).toHaveCount(0);
+    // 3連単の案内の末には「合成オッズとは」の「?」が1つ出る（オーナー 2026-12-12）
+    const composite = page.locator(".rol-guide .term-hint__button");
+    await expect(composite).toHaveCount(1);
+    await composite.click();
+    const compositeStages = page.locator(".term-hint__popover > .term-hint__stage");
+    await expect(compositeStages.first().locator(".term-hint__heading")).toHaveText("合成オッズとは");
+    await expect(page.locator(".term-hint__popover")).toContainText("下の2単（同じ1着-2着の2連単）と比べる");
+    await composite.click();
+    await expect(page.locator(".term-hint__popover")).toHaveCount(0);
     await expectMeaningOnly(page, page.locator(".rol-legend .term-hint__button"), "オッズと人気とは", "締切まで動く");
 
     await page.locator(".rol-chip", { hasText: "拡連複" }).click();
