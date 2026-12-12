@@ -13,24 +13,23 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 |---|---|
 | テーブル・ビューの定義 | 139 |
 | 読んでいる（テーブルを直接） | 54 |
-| 読んでいる（RPC経由のみ） | 4 |
+| 読んでいる（RPC経由のみ） | 5 |
 | 画面から読んでいない（例外登録あり） | 28 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **53** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **52** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
 
 「匿名SELECT権限の記述が無い」は、**画面（`src/`）が匿名キーで直接読んでいるのに** `GRANT SELECT … TO anon` もSELECTポリシーもマイグレーションに無いもの。076（BOA-370）が新規テーブルの既定権限を剥奪したため、**076以降に定義されたテーブル**に限って見る。`api/` のEdge Functions経由の読み取りと、RPC経由（`SECURITY DEFINER` がありうる）は対象外。
 
-画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `import_sns_preview_bundle`
+画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_rate_baseline` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（53件）
+## 要判断: 画面から読んでいない（例外登録なし）（52件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
 | `analogy_v16_snapshots` | 表 | 133_analogy_v16_snapshots.sql | なし | GRANT（133_analogy_v16_snapshots.sql） |  |
 | `backfill_progress` | 表 | 212_race_facts.sql | なし | 記述なし |  |
-| `course_daily_counts` | 表 | 233_course_daily_counts.sql | なし | GRANT（233_course_daily_counts.sql） |  |
 | `eve_race_deadlines` | 表 | 202_eve_race_deadlines.sql | なし | 記述なし |  |
 | `external_predictions` | 表 | 021_external_predictions.sql | なし | GRANT（021_external_predictions.sql） |  |
 | `facts_coverage` | 表 | 212_race_facts.sql | なし | GRANT（212_race_facts.sql） |  |
@@ -115,7 +114,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
 | `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | 記述なし | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
-## 画面から読んでいる（58件）
+## 画面から読んでいる（59件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -124,6 +123,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `analogy_feedback` | 表 | 143_analogy_feedback.sql | 画面が直接 | 記述なし | 画面が匿名キーで直接読むが GRANT SELECT … TO anon もSELECTポリシーも無い（076以降は明示が必要） |
 | `analogy_models` | 表 | 118_analogy_contribution_tables.sql | 画面が直接 | GRANT（118_analogy_contribution_tables.sql） |  |
 | `bet_recommendations` | 表 | 001_schema.sql | 画面が直接 | ポリシー（001_schema.sql） |  |
+| `course_daily_counts` | 表 | 233_course_daily_counts.sql | RPC経由: get_course_rate_baseline(画面) | GRANT（233_course_daily_counts.sql） |  |
 | `exhibition_data` | 表 | 001_schema.sql | 画面が直接 / RPC経由: get_race_exhibition_trend(画面), get_race_st_predictability(画面), get_racer_scoped_race_rows(画面) | ポリシー（076_enable_rls_on_public_tables.sql） |  |
 | `exhibition_time_top_stats` | 表 | 028_exhibition_time_top_stats.sql | 画面が直接 | GRANT（028_exhibition_time_top_stats.sql） |  |
 | `losing_technique_stats` | 表 | 026_losing_technique_stats.sql | 画面が直接 | GRANT（026_losing_technique_stats.sql） |  |

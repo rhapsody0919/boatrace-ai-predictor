@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3552,
-    "filesWithAccess": 360,
+    "sourceFiles": 3553,
+    "filesWithAccess": 361,
     "tableReaders": 1065,
     "tableWriters": 219,
-    "rpcCallers": 66,
+    "rpcCallers": 67,
     "nameMentions": 337,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 33,
+    "notInSnapshot": 34,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 80
@@ -31387,6 +31387,13 @@
       "name": "fail",
       "refs": [
         "scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:301"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "get_course_rate_baseline",
+      "refs": [
+        "src/services/venueQueries4.js:25"
       ]
     },
     {

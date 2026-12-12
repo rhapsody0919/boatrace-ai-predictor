@@ -10,16 +10,16 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3552 |
-| 読み書きのあるファイル | 360 |
+| 読んだファイル | 3553 |
+| 読み書きのあるファイル | 361 |
 | 表の読み手（箇所） | 1065 |
 | 表の書き手（箇所） | 219 |
-| RPC の呼び手（箇所） | 66 |
+| RPC の呼び手（箇所） | 67 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 337 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 33 |
+| コードが使うのに写しに無い名前 | 34 |
 | 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 80 |
@@ -2411,6 +2411,7 @@
 - rpc `compute_racer_boat_return_baseline`: `scripts/lib/racerBoatReturnBaselineJob.js:73`
 - rpc `compute_racer_st_ranking`: `scripts/lib/racerStRankingJob.js:107`
 - rpc `fail`: `scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:301`
+- rpc `get_course_rate_baseline`: `src/services/venueQueries4.js:25`
 - rpc `get_course_win_rate_baseline`: `src/services/venueQueries.js:355`
 - rpc `get_motor_power_sums`: `src/services/motorQueries2.js:175`
 - rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:202`
