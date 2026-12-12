@@ -29,7 +29,7 @@ for (const width of [375, 1440]) {
     await composite.click();
     const compositeStages = page.locator(".term-hint__popover > .term-hint__stage");
     await expect(compositeStages.first().locator(".term-hint__heading")).toHaveText("合成オッズとは");
-    await expect(page.locator(".term-hint__popover")).toContainText("比べる相手は下の2単");
+    await expect(page.locator(".term-hint__popover")).toContainText("下の2単（同じ1着-2着の2連単）と比べる");
     await composite.click();
     await expect(page.locator(".term-hint__popover")).toHaveCount(0);
     await expectMeaningOnly(page, page.locator(".rol-legend .term-hint__button"), "オッズと人気とは", "締切まで動く");

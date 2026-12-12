@@ -4442,7 +4442,7 @@
   "termHints": {
     "venueDayUsual": "Values over races with a known grade (regular to SG), worked out the same way as this day's values (10,000+ yen rate and average payout over races with a trifecta payout; boat 1 wire-to-wire = share of races boat 1 won by escaping)",
     "oddsComposite": {
-      "reading": "Compare it with the Ex. below (the exacta with the same 1st and 2nd). Combined odds = 1 ÷ (sum of 1/odds), leaving out picks with no votes. Both are the odds at the time shown and change until the close"
+      "reading": "Compare with the Ex. below (the exacta with the same 1st and 2nd). If that 1st and 2nd come in, both win, and the higher one pays more. Picks with no votes are left out"
     },
     "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "racerCourseSection": "Official results split by the course each racer actually started from. Rates are not shown for courses with fewer than 10 starts, and 10–29 starts are “reference”. Rates add up the finishes of {{n}} terms, so they may differ from the official site’s course results. Average ST is an approximation weighted by starts excluding F, L and absences.",
@@ -4788,8 +4788,8 @@
       "text": "You win if both boats you picked finish in the top 3 (any order)"
     },
     "compositeOdds": {
-      "title": "What is the combined odds?",
-      "text": "The odds if you bought every 3rd-place pick in the column, split so any hit pays the same"
+      "title": "What are combined odds?",
+      "text": "The theoretical odds if you bought every 3rd-place pick in the column, split so any hit pays the same"
     },
     "stTiming": {
       "title": "What is ST?",
