@@ -75,18 +75,19 @@ export function Recent3Row({ stats, boat, t }) {
 // national: undefined＝取得中（出さない）、null＝取得の失敗、値＝RPC の返り値
 function NationalRow({ national, course, t }) {
   const { i18n } = useTranslation();
-  if (national === undefined) return null;
+  // 取得中（undefined）も行を出して高さを取る（値は「—」）。終わってから差し込むと下の押せる札がずれる（visual-designer 12/12）。
+  // 「?」は札の span の中に置く（外だと札が3行に折れ、この行だけ高くなる）
   const label = (
     <th className="rwit-today-label-th" scope="row">
       <span className="rwit-today-national-label">
         {t("wakuInfo.nationalRowAll", { course })}
+        {national?.from && (
+          <TermHintButton
+            termKey="wakuNationalRow"
+            period={t("wakuInfo.nationalRowPeriod", { from: slashDate(national.from), to: slashDate(national.to) })}
+          />
+        )}
       </span>
-      {national?.from && (
-        <TermHintButton
-          termKey="wakuNationalRow"
-          period={t("wakuInfo.nationalRowPeriod", { from: slashDate(national.from), to: slashDate(national.to) })}
-        />
-      )}
     </th>
   );
   if (national === null) {
@@ -99,7 +100,7 @@ function NationalRow({ national, course, t }) {
       </tr>
     );
   }
-  const row = national.national?.[String(course)];
+  const row = national?.national?.[String(course)];
   return (
     <tr className="rwit-today-national">
       {label}
