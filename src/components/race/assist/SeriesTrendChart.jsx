@@ -27,6 +27,10 @@ const BORDER_COLOR = "#8e24aa";
 const TITLE = "6艇の今節の得点率（各日の終わりの時点、前日まで）";
 const FAILED = "6艇の今節の点を読み込めなかった";
 const NOTE_BASE = "ドリーム戦・特選は高い配点、予選の後の走は入れない（上の平均着順点は全ての走が予選の配点）";
+// /my のレースボードには「上の平均着順点」が無いので、括弧書きを外した文を使う
+const NOTE_MARKS_STANDALONE = "＊は事故などの減点がある選手で、線には減点を入れない。灰色の破線は賞典除外・途中帰郷で順位の外の選手";
+const NOTE_BORDER_STANDALONE = "点線は準優の目安（今日の済んだレースまで）";
+const NOTE_BASE_STANDALONE = "ドリーム戦・特選は高い配点、予選の後の走は入れない";
 const NOTE_MARKS = "＊は事故などの減点がある選手で、線には減点を入れない。灰色の破線は賞典除外・途中帰郷で今節タブの順位の外の選手";
 const NOTE_BORDER = "点線は今節タブの準優の目安（今日の済んだレースまで）";
 const borderLabel = (b) => `準優の目安 ${b.slots}位 ${b.rate.toFixed(2)}`;
@@ -144,7 +148,7 @@ function linesOf(board, players, raceId) {
   return { days, lines };
 }
 
-export default function SeriesTrendChart({ raceId, boat }) {
+export default function SeriesTrendChart({ raceId, boat, standalone = false }) {
   const { board, players } = useAssistMeetBoard(raceId, true);
   if (board.status === "error")
     return (
@@ -162,9 +166,9 @@ export default function SeriesTrendChart({ raceId, boat }) {
     <dd className="ta-series-trend" style={{ gridColumn: "1 / -1" }}>
       <p className="ta-note">{TITLE}</p>
       <Chart days={days} lines={lines} border={border} boat={boat} />
-      <p className="ta-note">{NOTE_BASE}</p>
-      {marked && <p className="ta-note">{NOTE_MARKS}</p>}
-      {border !== null && <p className="ta-note">{NOTE_BORDER}</p>}
+      <p className="ta-note">{standalone ? NOTE_BASE_STANDALONE : NOTE_BASE}</p>
+      {marked && <p className="ta-note">{standalone ? NOTE_MARKS_STANDALONE : NOTE_MARKS}</p>}
+      {border !== null && <p className="ta-note">{standalone ? NOTE_BORDER_STANDALONE : NOTE_BORDER}</p>}
     </dd>
   );
 }

@@ -1,0 +1,20 @@
+/* /my のレースボードの「今節の得点率と準優の目安」（R3b）。SeriesTrendChart の注記（.ta-note）は思考アシストの CSS に居るので、ここで同じ見た目を持つ */
+.my-meet-score {
+  margin: 0;
+}
+
+.my-meet-score .ta-series-trend {
+  margin: 0;
+}
+
+.my-meet-score .ta-note {
+  margin: 0 0 var(--spacing-1);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.my-meet-score__empty {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
