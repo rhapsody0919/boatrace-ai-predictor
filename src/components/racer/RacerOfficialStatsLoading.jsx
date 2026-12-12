@@ -32,7 +32,8 @@ export default function RacerOfficialStatsLoading({ racerName }) {
                 <tr key={r}>
                   <th scope="row">
                     {NBSP}
-                    <span className="racer-official-sub">{NBSP}</span>
+                    {/* 本物の行の印 .racer-official-sub は付けない（試験・読み手が待ちの空の行を最新の期と取り違えた、#4826 の e2e） */}
+                    <span className="racer-official-sub-loading">{NBSP}</span>
                   </th>
                   <td colSpan={9}>{NBSP}</td>
                 </tr>
