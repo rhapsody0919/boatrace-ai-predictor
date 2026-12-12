@@ -1,5 +1,10 @@
 /* トップと /today の「外枠が絡みやすいレース」（OuterAlertSection.jsx、承認モック outer-boats-alert 4版）。色は意味トークンだけ。昨日の結果・直近30日と2枚並べは次の PR */
 .outer-alert { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+/* トップの2枚（アラート・新人）は読み込みの後に入り、高さは中身で約 700〜1,500px（375px）と大きく変わる。
+   決まった高さの場所取りではずれが残るので、枠に「画面の高さ − ヘッダー」を最小として取り、下の会場の一覧を読み込みの前から
+   画面の外に置く。画面の外の動きは layout-shift に入らない（e2e/layout/home-deadline-night-cls-layout.spec.js）。
+   中身が短い日（夜・0件）は枠の下が空く。72px はヘッダーの高さ（375px の実測で 71px）。枠はヘッダーより下から始まるので、これで一覧は画面の外になる */
+.outer-alert--top { min-height: calc(100svh - 72px); align-content: start; }
 .outer-alert__card {
   background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md);
   padding: 1rem; color: var(--text-primary); min-width: 0;
