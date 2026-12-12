@@ -27,6 +27,7 @@ assert.equal(factsFromOf("2026-12-10"), "2024-11-01", "朝のジョブの24か�
 // 引き継ぎ: 12/10 の行（埋めた11月を持つ）から 12/11 を作っても11月が残る
 assert.deepEqual(carryMonthlyAvg(avg1210, "2026-12-11", { n: 1, top3: 1 }), existing[1].rookie_monthly_avg);
 assert.deepEqual(carryMonthlyAvg(undefined, "2026-12-11", { n: 1, top3: 0 }), [{ m: "2026-12", n: 1, top3: 0 }], "前の行が無ければその日だけ");
+assert.deepEqual(carryMonthlyAvg([{ m: "2024-06", n: 5, top3: 1 }], "2026-12-11", { n: 1, top3: 0 }), [{ m: "2026-12", n: 1, top3: 0 }], "前の行が古く間が空いても、窓の外の月は持ち越さない");
 
 // 毎日引き継いだ結果 = 全部の日から数え直した結果（25か月を超える列で、古い月が落ちることも見る）
 const days = Array.from({ length: 800 }, (_, i) => {
