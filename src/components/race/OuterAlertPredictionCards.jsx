@@ -12,7 +12,8 @@ import { useEffect, useState } from "react";
 import BoatBadge from "./BoatBadge";
 import { BOAT_COLORS } from "../../utils/colors";
 import InlineFetchError from "../InlineFetchError";
-import { getOuterAlertRace } from "../../services/predictionQueries5.js";
+import { getOuterAlertRace, getRookieDaily } from "../../services/predictionQueries5.js";
+import { rookieFactLine } from "../../pure/outerAlertRookie.js";
 import {
   firstSecondMatrix,
   rankedTrifecta,
@@ -41,7 +42,39 @@ function useRaceRow(raceId) {
   return state;
 }
 
-function FinishRows({ row, players }) {
+// 新人の艇の事実の1行（rookie_daily）。艇番→文。新人がいないレースは読まない
+function useRookieFacts(raceId, row) {
+  const boats = BOATS.filter((b) => row.p_top3_rookie?.[b - 1] != null);
+  const key = boats.map((b) => row.racer_ids[b - 1]).join(",");
+  const [state, setState] = useState({ status: "ok", lines: new Map() });
+  useEffect(() => {
+    if (!key) return undefined;
+    let alive = true;
+    const raceDate = raceId.slice(0, 10);
+    getRookieDaily(raceDate, key.split(",").map(Number))
+      .then((recs) => {
+        if (!alive) return;
+        const byId = new Map(recs.map((r) => [r.racer_id, r]));
+        const lines = new Map();
+        for (const b of BOATS) {
+          const rec = byId.get(row.racer_ids[b - 1]);
+          if (row.p_top3_rookie?.[b - 1] != null && rec) lines.set(b, rookieFactLine(rec, raceDate));
+        }
+        setState({ status: "ok", lines });
+      })
+      .catch((error) => {
+        console.error("新人の記録を読み込めませんでした:", error);
+        if (alive) setState({ status: "error", lines: new Map() });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [raceId, key, row]);
+  return { ...state, hasRookie: Boolean(key) };
+}
+
+function FinishRows({ raceId, row, players }) {
+  const facts = useRookieFacts(raceId, row);
   // 新人の艇も C1 の値（オーナー 12/10「C1 にそろえる」、研究が確認の期で新人の較正を測り事前の線の内）。新人の印だけ添える
   const rookie = (b) => row.p_top3_rookie?.[b - 1] != null;
   const best = BOATS.reduce(
@@ -88,9 +121,17 @@ function FinishRows({ row, players }) {
               <small>%</small>
             </b>
             <small className="oapc-sub">{`2着以内 ${pct(t2)}%・3着以内 ${pct(t3)}%`}</small>
+            {facts.lines.has(b) && <small className="oapc-rk">{facts.lines.get(b)}</small>}
           </div>
         );
       })}
+      {facts.status === "error" && <InlineFetchError message="新人の記録を読み込めませんでした" />}
+      {/* 注は新人の艇がいるレースだけ（文は wording-editor を通した承認の記録の文、12/10） */}
+      {facts.hasRookie && (
+        <p className="oapc-sum">
+          新人の行の走数と3着以内は、記録にある走だけで出しています。月ごとは「3着以内の回数/走数」で、失格・欠場の走も走数に含みます。見込みには直近の走の結果も入っています。
+        </p>
+      )}
     </section>
   );
 }
@@ -206,7 +247,7 @@ export default function OuterAlertPredictionCards({ raceId, players = [] }) {
   if (!state.row) return null;
   return (
     <div className="oapc" id="ai-prediction-finish">
-      <FinishRows row={state.row} players={players} />
+      <FinishRows raceId={raceId} row={state.row} players={players} />
       <FirstSecond p={state.row.p_trifecta} />
       <section className="oapc-card">
         <AllTrifecta p={state.row.p_trifecta} />

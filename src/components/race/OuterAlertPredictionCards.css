@@ -19,6 +19,7 @@
 .oapc-win small { font-size: var(--font-size-xs); }
 .oapc-row.top .oapc-win { font-weight: 800; }
 .oapc-sub { grid-area: sub; }
+.oapc-rk { grid-column: 1 / -1; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .oapc-lead { margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
 .oapc-grid, .oapc-third { max-width: 420px; }
 /* 6×6 は1行ずつの flex（行の頭 28px＋6マスを flex: 1）。固定列のグリッドにしない（verify-code-pitfalls、依頼元 12/11） */
