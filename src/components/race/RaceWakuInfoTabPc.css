@@ -52,9 +52,11 @@
   }
 
   /* 6艇表の注は貼り付く箱の外に置く（箱の中だけ動く量を減らす）。2列の下に、左の列の幅で */
+  /* 文字は6艇表のカードの内の余白（spacing-4）にそろえ、下を空けて上の表の注だと近さで分かるようにする（visual-designer 12/12） */
   .rwit-six-notes {
     max-width: calc(50% - var(--spacing-2));
-    margin-bottom: var(--spacing-3);
+    padding-inline: var(--spacing-4);
+    margin-bottom: var(--spacing-6);
   }
 
   .rwit-six-notes .six-boat-course-notes {
