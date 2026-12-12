@@ -136,6 +136,17 @@ export function carryMonthlyAvg(prevAvg, day, rookieDay) {
   return windowAvgOf([...prev, { race_date: day, rookie_day: rookieDay }], day);
 }
 
+/**
+ * 引き継ぎの鎖の切れ（純関数）。前の行が day の前日でない（行の抜けた日の新人の走が月の値から抜ける）か、
+ * day より後の行がある（過去の日の回し直しで後の行が古いまま）なら、直し方の文を返す。アラートの行は止めないので throw しない
+ */
+export function chainWarning(day, prevDate, laterDate) {
+  const fix = (from) => `node scripts/maintenance/backfill-outer-alert-rookie-avg.js --from=${from} --apply`;
+  if (laterDate) return `${day} より後の行（${laterDate}〜）の rookie_monthly_avg は古いまま。直すには ${fix(day)}`;
+  if (prevDate && prevDate !== addDaysToDateString(day, -1)) return `前の行が ${prevDate}（${day} の前日でない）。間の日の新人の走が月の値から抜ける。直すには ${fix(addDaysToDateString(prevDate, 1))}`;
+  return null;
+}
+
 /** RPC から選手ごとの最初の走の日と、新人の走（p_before の前日まで） */
 export async function historyOf(rids, before) {
   const first = new Map();
@@ -193,12 +204,15 @@ async function main() {
   const today = parseDateArg() || getTodayDateJST();
   const day = addDaysToDateString(today, -1);
   const byDay = (q) => q.gte("race_id", day).lt("race_id", today).order("race_id");
-  const [facts, predictions, history] = await Promise.all([
+  const [facts, predictions, history, later] = await Promise.all([
     fetchAll("race_facts", "race_id,has_result,finish_order,refund_boats,racer_ids", byDay),
     fetchAll("outer_alert_predictions", "race_id,alert5_band,alert6_band,p_win,p_top2,p_top3,p_top3_rookie", byDay),
     supabase.from("outer_alert_daily").select("race_date,rookie_monthly_avg").lt("race_date", day).order("race_date", { ascending: false }).limit(1),
+    supabase.from("outer_alert_daily").select("race_date").gt("race_date", day).order("race_date").limit(1),
   ]);
-  if (history.error) throw new Error(`outer_alert_daily の前の行: ${history.error.message}`);
+  for (const r of [history, later]) if (r.error) throw new Error(`outer_alert_daily の前後の行: ${r.error.message}`);
+  const warning = chainWarning(day, history.data[0]?.race_date, later.data[0]?.race_date);
+  if (warning) console.warn(`⚠️ 新人の月の平均: ${warning}`);
   if (facts.length === 0) throw new Error(`${day} の race_facts が0件（facts の組み立てが止まっている）`);
   const { first } = await historyOf(rookieIds(facts), day);
   const rookieDay = rookieDayOf(facts, first, day);
