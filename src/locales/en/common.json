@@ -4638,6 +4638,9 @@
     "sonarTrifecta": {
       "reading": "Sorted by count. The % is out of the races currently shown in the chart (within the filter, if one is applied). Differences between combinations with few races can arise by chance."
     },
+    "oddsComposite": {
+      "reading": "Compare with the Ex. below (the exacta with the same 1st and 2nd). If that 1st and 2nd come in, both win, and the higher one pays more. Picks with no votes are left out"
+    },
     "sonarEntry": {
       "reading": "Maezuke = a boat entering a course inside its boat number. Slow vs dash is not recorded, so it is not split. Patterns with few races do not show Boat 1's win rate (\"—\")."
     },
@@ -4796,6 +4799,10 @@
     "wide": {
       "title": "What is Wide?",
       "text": "You win if both boats you picked finish in the top 3 (any order)"
+    },
+    "compositeOdds": {
+      "title": "What are combined odds?",
+      "text": "The theoretical odds if you bought every 3rd-place pick in the column, split so any hit pays the same"
     },
     "stTiming": {
       "title": "What is ST?",
