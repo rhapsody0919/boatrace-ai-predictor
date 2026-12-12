@@ -17,7 +17,7 @@ const signedGap = (d) => {
   return v === "0.0" ? "±0.0" : `${d < 0 ? "−" : "+"}${v}`;
 };
 
-export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null }) {
+export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null, hasPriorRuns = false }) {
   const { t } = useTranslation();
   // 入れ替え後で期間を切り詰めた（使用開始日から数えた）ときは「過去90日」と書かず、始まりの日を書く
   // （ドリルダウンの要約と同じ。windows-inventory.md §9 Q1、オーナー 2026-11-29）
@@ -48,7 +48,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               : "analysis.motor.officialRate2Header",
           )}
           {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
-          <Rate2HeadHint {...{ firstMeet, officialMode, clippedByGeneration, periodDays, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount }} />
+          <Rate2HeadHint {...{ firstMeet, officialMode, clippedByGeneration, periodDays, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount, hasPriorRuns }} />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
@@ -191,7 +191,7 @@ function RateBarCell({ row, i, view, explainBoat, setExplainBoat }) {
             {t("analysis.motor.rateGap", { diff: signedGap(gap.diff), rank: gap.rank })}
           </span>
         )}
-        {/* 入れ替えから90日以内の公式の値は、何走で出た数字かを添える（BOA-830） */}
+        {/* 入れ替えから90日以内の公式の値は、何走で出た数字かを「N走中」で添える（BOA-830。読み方は見出しの「?」、オーナー 2026-12-12） */}
         {rateViews[i].kind === "official" &&
           rateViews[i].priorRuns !== null && (
             <span className="motor-waku-n motor-fresh-prior-runs">

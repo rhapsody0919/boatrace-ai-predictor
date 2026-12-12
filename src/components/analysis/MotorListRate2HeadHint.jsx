@@ -34,7 +34,10 @@ function listPeriod(t, cols) {
       ? t("analysis.motor.listPeriodVenueSince", { items: items.join(itemSep), date: slashDate(firstPlaceStatsStart) })
       : t("analysis.motor.listPeriodVenue", { items: items.join(itemSep) });
   return t("analysis.motor.listPeriodJoin", {
-    rate2: t(firstMeet ? "analysis.motor.listPeriodRate2Fresh" : "analysis.motor.listPeriodRate2Official"),
+    rate2:
+      t(firstMeet ? "analysis.motor.listPeriodRate2Fresh" : "analysis.motor.listPeriodRate2Official") +
+      // 一覧のマスに「N走中」が出ているときだけ、その読み方を続ける（マスの長い文を「?」へ移した。オーナー 2026-12-12）
+      (cols.hasPriorRuns ? t("analysis.motor.freshPriorRunsHint") : ""),
     power: listPeriodPower(t, cols),
     venue: venue ?? "",
   }).trim();

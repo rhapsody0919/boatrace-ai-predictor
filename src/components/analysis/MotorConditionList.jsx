@@ -175,7 +175,7 @@ function MotorListTable({ m, v, scroll, scrollRef }) {
         onScroll={scroll.update}
       >
         <table className="motor-ranking-table mcc-list-table">
-          <MotorListHead firstMeet={v.firstMeet} showVenueRank={v.showVenueRank} officialMode={v.officialMode} periodDays={periodDays} clippedByGeneration={v.clippedByGeneration} generationStart={generationStart} hasPretest={v.hasPretest} showFirstPlaceRate={v.showFirstPlaceRate} showFinalCount={v.showFinalCount} showChampionshipCount={v.showChampionshipCount} firstPlaceStatsStart={commonStatsPeriodStart(breakdown)} />
+          <MotorListHead firstMeet={v.firstMeet} showVenueRank={v.showVenueRank} officialMode={v.officialMode} periodDays={periodDays} clippedByGeneration={v.clippedByGeneration} generationStart={generationStart} hasPretest={v.hasPretest} showFirstPlaceRate={v.showFirstPlaceRate} showFinalCount={v.showFinalCount} showChampionshipCount={v.showChampionshipCount} firstPlaceStatsStart={commonStatsPeriodStart(breakdown)} hasPriorRuns={v.rateViews.some((r) => r.kind === "official" && r.priorRuns !== null)} />
           <tbody>
             {breakdown.map((row, i) => (
               <MotorListRow key={row.boat_number} row={row} i={i} view={v} focusedBoat={focusedBoat} setDrillDownMotor={setDrillDownMotor} onFocusBoat={onFocusBoat} currentParts={v.currentParts} partsBoat={partsBoat} setPartsBoat={setPartsBoat} explainBoat={explainBoat} setExplainBoat={setExplainBoat} generationStart={generationStart} raceDate={selectedRace?.slice(0, 10) ?? null} />
