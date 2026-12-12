@@ -7,6 +7,7 @@ import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
 import { FavoriteVenueChips } from "../favorites/FavoritesFallback";
 import { RowClickContext } from "../../hooks/useRowClickTracker";
+import { RaceLinkContext } from "../../hooks/useRaceLink";
 import { useFavorites } from "../../hooks/useFavorites";
 import VenueGrid from "../race/VenueGrid";
 import VenueCourseTable from "../venue/VenueCourseTable";
@@ -82,7 +83,12 @@ export function MyUpcomingDeadlinePart() {
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "ready" && pickUpcomingDeadlineRaces(data, nowHHMM).length === 0)
     return <Zero text={t("myBoard.zero.upcomingDeadline")} />;
-  return <UpcomingDeadlineRaces venuesData={data ?? []} nowHHMM={nowHHMM} loading={status === "loading"} />;
+  // 行を押すと同じ /my のレースボードを開く（race-board.md §2 の入口）
+  return (
+    <RaceLinkContext.Provider value={true}>
+      <UpcomingDeadlineRaces venuesData={data ?? []} nowHHMM={nowHHMM} loading={status === "loading"} />
+    </RaceLinkContext.Provider>
+  );
 }
 
 /** 注意度のメモ（形の不正は失敗として出す。/today の TodayInCaution と同じ読み方） */
@@ -106,7 +112,7 @@ function CautionBand({ level, races, nowHHMM }) {
     <div className={`my-caution__band my-caution__band--${level}`}>
       <span className="my-caution__label">{t(`myBoard.caution.${level}`, { count: races.length })}</span>
       {open.slice(0, CAUTION_CHIPS).map((r) => (
-        <Link key={r.race_id} className="my-caution__chip" to={`/race/${r.race_id}?tab=aiPrediction`} translate="no">
+        <Link key={r.race_id} className="my-caution__chip" to={`/my?race=${r.race_id}`} state={{ myEntry: "today_board" }} translate="no">
           {String(r.start_time ?? "").slice(0, 5)} {t(`venues.${r.venue_code}`)} {r.race_number}R
         </Link>
       ))}
@@ -275,7 +281,7 @@ export function MyRacePinsPart({ params }) {
       <ul className="my-pins__list">
         {races.map((r) => (
           <li key={r.raceId}>
-            <Link className="my-pins__row" to={`/race/${r.raceId}`}
+            <Link className="my-pins__row" to={`/my?race=${r.raceId}`} state={{ myEntry: "today_board" }}
               onClick={() => trackEvent("my_part_click", { part_type: "race.pins" })}>
               <b translate="no">{t(`venues.${r.venueCode}`)} {r.raceNumber}R</b>
               <span>{t("myBoard.pins.deadline", { time: String(r.startTime).slice(0, 5) })}</span>
