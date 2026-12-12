@@ -2744,7 +2744,7 @@
     "sparkStDiff": "差 {{diff}}",
     "sparkPeriodRange": "{{from}}〜{{to}}",
     "sparkPeriodMeet": "本梯次的平均 {{range}}（至本場前）",
-    "sparkPeriodBase": "平常的平均 {{range}}・{{n}}場（不含本梯次。不含 F・L）",
+    "sparkPeriodBase": "平常的平均 {{range}}，{{n}}場（不含本梯次。不含 F、L）",
     "sparkPeriodJoin": "／",
     "sparkExMetaRank": "前檢 {{value}}（第{{rank}}名）",
     "sparkExMetaRankOf": "前檢 {{value}}（{{total}}人中第{{rank}}名）",
