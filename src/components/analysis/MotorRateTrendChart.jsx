@@ -15,6 +15,7 @@ import {
   monthTickIndexes,
   rateAxis,
 } from "../../pure/motorRateTrendView.js";
+import { useMinWidth } from "../../hooks/useMinWidth.js";
 import "../common/TrendLegend.css";
 
 const NARROW = 340;
@@ -56,7 +57,7 @@ function useBoxWidth() {
   return [ref, width];
 }
 
-function Axis({ axis, y, xs, top, tickUnit, tickDigits, everyRow, g: { W, L, R } }) {
+function Axis({ axis, y, xs, top, tickUnit, tickDigits, everyRow, g: { W, L, R, xLabelY } }) {
   // 節ごとの点（率）は先頭・真ん中・最新。日ごとの点（展示タイム）は月の変わり目（点が多く、真ん中1つでは時期が読めない）
   const labels = everyRow
     ? monthTickIndexes(xs.map((e) => e.date), xs.map((e) => e.x), 40)
@@ -73,7 +74,7 @@ function Axis({ axis, y, xs, top, tickUnit, tickDigits, everyRow, g: { W, L, R }
         </g>
       ))}
       {labels.map((k) => (
-        <text key={k} x={xs[k].x} y={H - 6} textAnchor="middle" className="tl-tick mrt-x">
+        <text key={k} x={xs[k].x} y={xLabelY} textAnchor="middle" className="tl-tick mrt-x">
           {md(xs[k].date)}
         </text>
       ))}
@@ -207,7 +208,10 @@ function PickFrame({ o, p }) {
  * @param {boolean} [props.fitWidth] 箱の幅いっぱいに描く（既定は幅 340 を最大 480px に伸ばす）
  */
 export default function MotorRateTrendChart(props) {
-  const o = { ...DEFAULTS, ...props };
+  // PC の全幅の図は字を 13px に上げる（TrendLegend.css の .mrt--fit）ので、右端の値の幅と、左下の目盛りと日付の間をあける
+  const pcFit = useMinWidth(1200) && Boolean(props.fitWidth);
+  const base = { ...DEFAULTS, ...props };
+  const o = pcFit ? { ...base, right: base.right + 8 } : base;
   const [boxRef, boxWidth] = useBoxWidth();
   const W = o.fitWidth && boxWidth ? Math.max(NARROW, Math.round(boxWidth)) : NARROW;
   const { pts, xs, axis, y, dots } = layoutOf(o, W);
@@ -223,7 +227,7 @@ export default function MotorRateTrendChart(props) {
     <div className={o.fitWidth ? "mrt mrt--fit" : "mrt"} ref={boxRef} style={o.fitWidth ? undefined : { maxWidth: 480 }}>
       <div className="tl-frame" tabIndex={0} role="group" aria-label={o.ariaLabel} onClick={onClick} onKeyDown={onKeyDown}>
         <svg className="mrt-svg" viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }}>
-          <Axis axis={axis} y={y} xs={xs} top={o.reversed ? axis.lo : axis.hi} tickUnit={o.tickUnit} tickDigits={o.tickDigits} everyRow={o.everyRow} g={{ W, L: o.left, R: o.right }} />
+          <Axis axis={axis} y={y} xs={xs} top={o.reversed ? axis.lo : axis.hi} tickUnit={o.tickUnit} tickDigits={o.tickDigits} everyRow={o.everyRow} g={{ W, L: o.left, R: o.right, xLabelY: pcFit ? H - 2 : H - 6 }} />
           {pts.map((p, k) => (
             <g key={p.date} className="mrt-pt" data-date={p.date} data-x={xs[k].x} />
           ))}
