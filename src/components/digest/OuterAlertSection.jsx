@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
 import InlineFetchError from "../InlineFetchError";
+import OuterRookieCard from "./OuterRookieCard";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
   judgeAlerts,
@@ -202,19 +203,21 @@ function TodayLink() {
 /** compact: トップ用（締切の近い3件と /today への入口）。/today は全件 */
 export default function OuterAlertSection({ compact = false }) {
   const data = useTodayAlerts();
-  if (data.status === "loading") return null;
-  if (data.status === "error")
-    return (
-      <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
-    );
+  // 新人の節（FR-2）はアラートの取得の成否と別に出す
   return (
     <div className="outer-alert" id="outer-alert">
-      <TodayCard
-        items={data.items}
-        entries={data.entries}
-        finish={data.finish}
-        compact={compact}
-      />
+      {data.status === "error" && (
+        <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
+      )}
+      {data.status === "ok" && (
+        <TodayCard
+          items={data.items}
+          entries={data.entries}
+          finish={data.finish}
+          compact={compact}
+        />
+      )}
+      <OuterRookieCard compact={compact} />
     </div>
   );
 }

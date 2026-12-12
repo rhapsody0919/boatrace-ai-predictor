@@ -5272,6 +5272,11 @@
     "race": {
       "guideTitle": "볼 레이스를 고르기",
       "guideHint": "오늘 보드의 「마감이 가까운 레이스」「즐겨찾기 선수 출주」「관심 레이스」 행을 누르면 열린다",
+      "pickVenue": "경기장 선택",
+      "pickRace": "레이스 선택",
+      "pickNone": "오늘 개최 없음",
+      "pickClosed": " (마감)",
+      "pickCancelled": " (중지)",
       "invalid": "레이스를 읽을 수 없어 오늘 보드로 돌아왔다",
       "prev": "이전 레이스 ({{race}}R)",
       "next": "다음 레이스 ({{race}}R)",
@@ -5306,6 +5311,23 @@
     "empty": "마이 보드가 비어 있습니다. 처음 배열로 되돌릴 수 있습니다.",
     "more": "자세히 →",
     "placeholder": "내용은 다음 버전에서 제공합니다",
+    "raceBody": {
+      "before": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "recent10": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "period": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "meet": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "motor": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      }
+    },
     "add": {
       "open": "＋ 패널 추가（{{count}} / {{max}}）",
       "openShort": "＋ 패널",
