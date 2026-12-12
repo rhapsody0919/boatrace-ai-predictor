@@ -12,8 +12,8 @@ import RaceMeetTabSparks from "./RaceMeetTabSparks";
 import TermHintButton from "./TermHintButton";
 import { rowsDateRange } from "../../pure/meetTrendRows.js";
 
-// 日別の表の見出しと、集計期間だけの「?」。期間は表の行の本当の範囲（選んだ選手の今節の最初の走〜最後の走）で、
-// 6艇の推移の横軸の「?」と同じ書式（plan.md §14、期間は見出し・表の下には書かない）
+// 日別の表の見出しと「?」。読み方（展示・ST の括弧の順位、着順の色）は termHints.meetRuns、期間は表の行の本当の範囲
+// （選んだ選手の今節の最初の走〜最後の走）で、6艇の推移の横軸の「?」と同じ書式（plan.md §14、期間は見出し・表の下には書かない）
 function MeetRunsHead({ m }) {
   const { t, meetRows } = m;
   const range = rowsDateRange(meetRows);
@@ -23,7 +23,6 @@ function MeetRunsHead({ m }) {
       {range && (
         <TermHintButton
           termKey="meetRuns"
-          explanation=""
           period={
             range.from === range.to
               ? t("meetTab.trendPeriodOneDay", { day: range.from })
