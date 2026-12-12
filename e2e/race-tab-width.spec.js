@@ -232,7 +232,8 @@ for (const width of [1440, 1920]) {
     await expect(page.locator(".ta-page").first()).toBeVisible({
       timeout: 30000,
     });
-    const col = column(width);
+    // 1440px 以上はレース詳細のページの列（pc-zero）にそろえる（思考アシストの PC 案A 2/2、オーナー 2026-12-09）
+    const col = racePage(width);
     const ta = await rectOf(page, ".ta-page");
     near(ta.left, col.left, "思考アシストの左端");
     near(ta.right, col.right, "思考アシストの右端");

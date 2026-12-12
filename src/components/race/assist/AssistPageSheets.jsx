@@ -12,7 +12,8 @@ import { ASSIST_COPY } from "../../../data/thinkingAssistCopy";
 import { baseVerdict } from "../../../utils/assistModel";
 import { b1Usual } from "../../../utils/assistSummary";
 
-function AssistMarkSheet({
+export function AssistMarkSheet({
+  inline = false,
   betSummary,
   bets,
   removedNote,
@@ -25,6 +26,7 @@ function AssistMarkSheet({
   dispatch,
   state,
   similar,
+  composite,
 }) {
   return (
     <MarkSheet
@@ -42,6 +44,8 @@ function AssistMarkSheet({
       canUndoBox={state.boxUndo != null}
       similarTri={similar?.tri ?? null}
       similarN={similar?.n ?? null}
+      inline={inline}
+      composite={composite}
     />
   );
 }

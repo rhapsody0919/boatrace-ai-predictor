@@ -1612,22 +1612,26 @@ test.describe("思考アシスト: PC 表示（BOA-801 5・BOA-880）", () => {
 
   // 2026-10-15 オーナー決定（BOA-880）: 堅い？荒れる？の枠は列いっぱい、図と右の列は 1:1。以前は枠・図とも 480px
   // BOA-881: 列はレース詳細と同じく画面の中央（1440px で左端 120）。以前は左端 24px
-  test("1440px: 最大 1200px・画面の中央（左端 120px）、図は左・深掘りは右に 1:1 で並ぶ。堅い？荒れる？は列いっぱい", async ({
+  // 思考アシストの PC 案A 2/2（オーナー 2026-12-09）: 1440px は中身の幅がレース詳細と同じ 1360px（左端 40px）、本文 1016px＋右の買い目の面。
+  // 図は 528px を下回らず、深掘りはその右
+  test("1440px: 中身はレース詳細と同じ幅（左端 40px・1360px）、図は左 528px・深掘りは右に並ぶ。堅い？荒れる？は本文の列いっぱい", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page);
     const box = (sel) => page.locator(sel).first().boundingBox();
     const main = await box(".ta-page");
-    expect(Math.round(main.x)).toBe(120);
-    expect(Math.round(main.width)).toBe(1200);
+    expect(Math.round(main.x)).toBe(40);
+    expect(Math.round(main.width)).toBe(1360);
+    const body = await box(".ta-pc__main");
+    expect(Math.round(body.width)).toBe(1016);
     const rough = await box(".ta-rough");
-    expect(rough.width).toBeGreaterThan(1100);
+    expect(rough.width).toBeGreaterThan(body.width - 40);
     await page.getByRole("button", { name: /^1号艇\s/ }).click();
     await expect(page.locator(".ta-deep")).toBeVisible();
     const fig = await box(".ta-split-fig");
     const side = await box(".ta-split-side");
-    expect(Math.abs(fig.width - side.width)).toBeLessThanOrEqual(1);
+    expect(Math.round(fig.width)).toBe(528);
     // 横に並ぶ（右の列は図の右）
     expect(side.x).toBeGreaterThan(fig.x + fig.width);
     const over = await page.evaluate(
