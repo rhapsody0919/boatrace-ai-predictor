@@ -1,4 +1,4 @@
-// PC（1200px 以上）で /blog の分類の件数・/racers の並べ替えの ▼・選手ページの枠番別回収率の % の単位が 13px 以上。単位は数字より小さいまま、1199px は今のまま（元の em の比のまま。オーナー承認 2026-12-09 の PC の字の段、12/12 の測り直しの B11・B12）
+// PC（1200px 以上）で /blog の分類の件数・/racers の並べ替えの ▼・選手ページの枠番別回収率の % の単位が 13px 以上。単位は数字より小さいまま、1199px は今のまま（元の em の比のまま。オーナー承認 2026-12-09 の PC の字の段、2026-12-12 の PC の測り直しで 13px 未満と出た字）
 // 当てる所は Blog.css・RacerTable.css・RacerBoatReturns.css の @media (min-width: 1200px)
 import { test, expect } from "../fixtures.js";
 
