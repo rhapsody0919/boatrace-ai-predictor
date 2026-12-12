@@ -209,8 +209,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) expect(id < raceId).toBe(true);
 
-    // ST考察のST履歴（1号艇）にも、このレース以降の日付が出ない
-    await page.locator(".rsc-fold-toggle").nth(1).click();
+    // ST考察のST履歴（1号艇）にも、このレース以降の日付が出ない（ST履歴は既定で開いている。オーナー 2026-12-12）
     const dates = await page
       .locator(".rsc-fold-body table tbody tr td:first-child")
       .allInnerTexts();
@@ -231,9 +230,10 @@ test.describe("レースページ再設計（BOA-168）", () => {
       .locator(".rsc-card")
       .waitFor({ state: "visible", timeout: 25000 });
 
-    // 折りたたみは2つ。初期は閉じている
+    // 折りたたみは2つ。初期は ST履歴（6艇の ST の推移と表）が開き、ST分布は閉じている（オーナー 2026-12-12「時系列のグラフはデフォルトで表示」）
     await expect(page.locator(".rsc-fold-toggle")).toHaveCount(2);
-    await expect(page.locator(".rsc-fold-body")).toHaveCount(0);
+    await expect(page.locator(".rsc-history")).toBeVisible();
+    await expect(page.locator(".rsc-histogram")).toHaveCount(0);
 
     // ST分布: ベースラインと同じ7ビン、選手の棒と平均の棒が各7本
     await page.locator(".rsc-fold-toggle").first().click();

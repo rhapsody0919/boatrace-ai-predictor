@@ -13,18 +13,18 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 |---|---|
 | テーブル・ビューの定義 | 139 |
 | 読んでいる（テーブルを直接） | 55 |
-| 読んでいる（RPC経由のみ） | 5 |
+| 読んでいる（RPC経由のみ） | 6 |
 | 画面から読んでいない（例外登録あり） | 28 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **51** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **50** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
 
 「匿名SELECT権限の記述が無い」は、**画面（`src/`）が匿名キーで直接読んでいるのに** `GRANT SELECT … TO anon` もSELECTポリシーもマイグレーションに無いもの。076（BOA-370）が新規テーブルの既定権限を剥奪したため、**076以降に定義されたテーブル**に限って見る。`api/` のEdge Functions経由の読み取りと、RPC経由（`SECURITY DEFINER` がありうる）は対象外。
 
-画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_rate_baseline` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `import_sns_preview_bundle`
+画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_rate_baseline` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `get_waku_nari_baseline` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（51件）
+## 要判断: 画面から読んでいない（例外登録なし）（50件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -78,7 +78,6 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `sns_youtube_quota_control` | 表 | 146_sns_shorts_send.sql | なし | 記述なし |  |
 | `sns_youtube_quota_reads` | 表 | 146_sns_shorts_send.sql | なし | 記述なし |  |
 | `venue_rules` | 表 | 008_venue_rules.sql | なし | 記述なし |  |
-| `waku_nari_daily_counts` | 表 | 233_course_daily_counts.sql | なし | GRANT（233_course_daily_counts.sql） |  |
 
 ## 画面から読んでいない（例外登録あり）（28件）
 
@@ -113,7 +112,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
 | `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | 記述なし | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
-## 画面から読んでいる（60件）
+## 画面から読んでいる（61件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -175,6 +174,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `venue_motor_stats` | 表 | 057_venue_motor_stats.sql | 画面が直接 | ポリシー（076_enable_rls_on_public_tables.sql） |  |
 | `venue_technique_period_stats` | 表 | 134_venue_technique_period_stats.sql | 画面が直接 | GRANT（134_venue_technique_period_stats.sql） |  |
 | `venues` | 表 | 001_schema.sql | 画面が直接 | ポリシー（001_schema.sql） |  |
+| `waku_nari_daily_counts` | 表 | 233_course_daily_counts.sql | RPC経由: get_waku_nari_baseline(画面) | GRANT（233_course_daily_counts.sql） |  |
 | `watson_predictions` | 表 | 029_watson_predictions.sql | 画面が直接 | ポリシー（029_watson_predictions.sql） |  |
 | `winning_technique_stats` | 表 | 023_winning_technique_stats.sql | 画面が直接 | GRANT（023_winning_technique_stats.sql） |  |
 

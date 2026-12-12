@@ -169,6 +169,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/venueWindRows.js` | 会場ページの特徴の節「風の向きと強さで、1コースの1着率は変わる？」の行を組む（会場の特徴のレーン、オーナー承認 2026-12-05）。 | venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID, VENUE_WIND_BIN_KEYS ほか4件 |
 | `src/pure/venueWindToday.js` | 会場ページの風の表（#wind）に、今日の風を上乗せする値を組む（会場の特徴のレーン。形は見本 v3、オーナー 2026-12-06「方位つきで作って」→「1行… | compassKeyOf, venueWindToday |
 | `src/pure/visitDays.js` | — | VISIT_DAYS_KEY, VISIT_WINDOW_DAYS, nextVisitDays, favHolder |
+| `src/pure/wakuNariBaseline.js` | 選手の枠なり進入率を、全選手の枠ごとの枠なり率と比べる（純関数）。 | compareWakuNari, WAKU_NARI_MIN_RUNS |
 | `src/pure/wilson.js` | wilson - 二項比率のWilson信頼区間（純関数） | wilsonLowerBound, wilsonInterval, wilsonLowerBoundFromRate, isSmallSample |
 | `src/pure/windSector.js` | 風の扇形×風速の5区分（weather-in-escape の事前登録 3.1、docs/design/data-gaps/plan.md §3.1）。 | windSectorOf, WIND_SECTORS, VENUE_ARROW_OFFSET |
 | `src/pure/winningTechniqueSummary.js` | 決まり手タブの結論の一言と枠ごとの1着率（#3258 の #5）。 | winningTechniqueSummary, SMALL_WIN_COUNT |
@@ -807,9 +808,9 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/venueQueries.js` | — | getVenueTechniquePeriodStats, getVenueCharacteristics, getNationalAverageOutcomeDistribution, getOutcomeDistribution, getWinningTechniqueStats ほか1件 |
 | `src/services/venueQueries2.js` | — | getTodaysVenueRanking, getTodaysVenueRates, getVenueDaySummary, getVenueFirstWinRateRanking, getTopStartStats ほか2件 |
 | `src/services/venueQueries3.js` | — | getNigeSimulation, getNigeOutcomeDistribution, getExhibitionTimeTopStats, getVenueGradeBoatStats, getVenuesWithGradeStats ほか6件 |
-| `src/services/venueQueries4.js` | — | getCourseRateBaseline |
+| `src/services/venueQueries4.js` | — | getCourseRateBaseline, getWakuNariBaseline |
 | `src/services/watsonService.js` | ワトソン予想 データ取得サービス | getWatsonModelInfo, getWatsonPredictions |
 
 ---
 
-対象 770 ファイル / export 4126 件。
+対象 771 ファイル / export 4129 件。

@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { TODAY_METRICS, compactCount } from "../../pure/courseGridStats.js";
 import { slashDate } from "../../utils/formatters.js";
 import TermHintButton from "./TermHintButton.jsx";
+import { compareWakuNari } from "../../pure/wakuNariBaseline.js";
 import RecentRunsBar from "./RecentRunsBar";
 
 // 1艇ずつの表の先頭の「直近3期」の行（BOA-1295）。値は6艇の表の同じ艇の行（公式の期別成績）。
@@ -262,7 +263,32 @@ export function TodayEmptyMessage({ t, scopedRecords }) {
 // 6コース×1指標の表はモバイル390pxで横スクロールが要るうえ、読み手が
 // 本当に見たいのは今日のコースだった。列を1本にすると横幅が余るので
 // 1着率・2連対率・3連対率を同時に出せる＝最も見られる部分の情報は増える
-export function TodayLines({ t, todayCourse, wakuNari }) {
+// 枠なり進入率の比べる相手（全選手の枠ごとの率を、この選手の枠の出方で重みを付けた値。db-draft.md §8-3）。
+// 色は付けず、偶然の幅を超えたときだけ「多い・少ない」を文で足す。30走未満は判定しない（値だけ出す）
+function WakuNariBase({ t, scopedRecords, wakuNariAll }) {
+  if (wakuNariAll === undefined) return null;
+  if (wakuNariAll === null) {
+    return <span className="rwit-waku-nari-base"> — {t("wakuInfo.wakuNariBaseError")}</span>;
+  }
+  const cmp = compareWakuNari(scopedRecords, wakuNariAll.byBoat);
+  if (!cmp) return null;
+  return (
+    <span className="rwit-waku-nari-base">
+      {t("wakuInfo.wakuNariBase", { base: cmp.baseline.toFixed(0) })}
+      {(cmp.dir === "high" || cmp.dir === "low") && (
+        <strong>{t(cmp.dir === "high" ? "wakuInfo.wakuNariBaseHigh" : "wakuInfo.wakuNariBaseLow")}</strong>
+      )}
+      {wakuNariAll.from && (
+        <TermHintButton
+          termKey="wakuNariBaseline"
+          period={t("wakuInfo.nationalRowPeriod", { from: slashDate(wakuNariAll.from), to: slashDate(wakuNariAll.to) })}
+        />
+      )}
+    </span>
+  );
+}
+
+export function TodayLines({ t, todayCourse, wakuNari, scopedRecords, wakuNariAll }) {
   return (
     <>
       <p className="rwit-today-line">
@@ -279,6 +305,7 @@ export function TodayLines({ t, todayCourse, wakuNari }) {
             rate: wakuNari.rate.toFixed(0),
             n: wakuNari.n,
           })}
+          <WakuNariBase t={t} scopedRecords={scopedRecords} wakuNariAll={wakuNariAll} />
         </p>
       )}
     </>

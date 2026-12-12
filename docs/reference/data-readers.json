@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3559,
+    "sourceFiles": 3562,
     "filesWithAccess": 361,
     "tableReaders": 1066,
     "tableWriters": 219,
-    "rpcCallers": 67,
+    "rpcCallers": 68,
     "nameMentions": 337,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 34,
+    "notInSnapshot": 35,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 80
@@ -31429,6 +31429,13 @@
       "name": "get_slit_course_board",
       "refs": [
         "src/services/venueQueries3.js:306"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "get_waku_nari_baseline",
+      "refs": [
+        "src/services/venueQueries4.js:53"
       ]
     },
     {

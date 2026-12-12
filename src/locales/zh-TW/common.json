@@ -1039,6 +1039,10 @@
     "wakuNariAssumption": "※以依艇號進入為前提",
     "periodAll": "本站資料中可確認的全部比賽（2025年12月以後，最多過去2年）",
     "wakuNariRate": "此選手依艇號進入的比率為{{rate}}％（最近{{n}}次出賽）",
+    "wakuNariBase": "。全體選手對齊此選手的艇號分布時為{{base}}％",
+    "wakuNariBaseHigh": "（此選手較多）",
+    "wakuNariBaseLow": "（此選手較少）",
+    "wakuNariBaseError": "無法取得全體選手的依艇號進入比率",
     "periodHeader": "期間/條件",
     "nHeader": "出賽數",
     "allCoursesFold": "查看全部6條航道的成績",
@@ -4332,6 +4336,7 @@
     "histogramOwnTitle": "本選手 {{pct}}%（{{n}}場）",
     "histogramBaseTitle": "相同航道、相同級別的平均 {{pct}}%",
     "historyNote": "從第{{course}}航道出賽的全部{{n}}場（由新至舊）",
+    "historyShowAll": "查看其餘{{rest}}場（全部{{n}}場） ▾",
     "trendNote": "以預想道次出賽的最近60場以內 ST（越上越快、最右為最新）。F＝偷跑、L＝起跑延遲",
     "histDate": "日期",
     "histVenue": "場地",
@@ -4557,6 +4562,7 @@
     "adjustmentWeight": "比最低體重輕的選手也會加裝此重量，因此與體重合計後會等於最低體重",
     "wakuAllPeriod": "與官方網站的勝率母體不同。官方的期別以5月1日、11月1日劃分。",
     "wakuNationalRow": "全體選手從此航道出賽的成績。與上方「全部期間」列大致相同的本站資料期間（全體選手不含本場比賽當天），不依賽場或級別篩選。",
+    "wakuNariBaseline": "將全體選手各艇號的依艇號進入比率，以此選手從各艇號出賽的次數加權後的數值。外側艇號依艇號進入的比率較低，因此先對齊艇號分布再比較。期間與此選手相同，為本站資料的全部期間，不依賽場篩選。差距超過偶然波動時才標示「較多」「較少」。向內搶進與被擠到外側的比賽，都算作未依艇號進入。",
     "todayWeight": "一般認為越輕越有利。本公司過去資料中，加入其他數值後，對名次的預估並沒有變好",
     "partsChanged": {
       "reading": "一般認為多在整備不順時更換。更換本身並不代表好壞"

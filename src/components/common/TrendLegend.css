@@ -18,6 +18,11 @@
   fill: var(--text-primary);
 }
 
+/* 率・展示の推移の図（MotorRateTrendChart）の右端の系列の名。色は系列ごとに JSX で付ける */
+.mrt-end-name {
+  font-size: 11px;
+}
+
 /* 線の色は公式の艇の色（src/utils/colors.js の BOAT_COLORS と同じ値）。芯と縁を変数で持つ。
    1号艇（白）と2号艇（黒）は、テーマごとに片方を縁つきの中抜けにして見分ける（ライトは1号艇、ダークは2号艇）。
    BOAT_LINE_COLORS の 1＝text-secondary・2＝text-primary はダークでどちらも白に近く、5号艇の #c9a227 はブランドの金と
@@ -232,4 +237,32 @@
   margin-right: 4px;
   vertical-align: middle;
   background: var(--tl-core);
+}
+
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14、13px 未満を使わない）。押した時点の値の枠と案内は注の段、
+   札・目盛り・丸の中の字は小さな札の段（--font-size-2xs は PC で 13px）。図の中の字は viewBox の拡大で PC では 13px を
+   越えるが、箱の幅いっぱいに描く図（.mrt--fit）は拡大しないので直に上げる（visual-designer 12/12） */
+@media (min-width: 1200px) {
+  .tl-pick,
+  .tl-pick-hint,
+  .tl-pick-label {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .tl-pick-badge,
+  .tl-pick-mark,
+  .tl-swatches {
+    font-size: var(--font-size-2xs);
+  }
+
+  .tl-pick-badge {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mrt--fit .tl-tick,
+  .mrt--fit .tl-end-value,
+  .mrt--fit .mrt-end-name {
+    font-size: var(--font-size-2xs);
+  }
 }

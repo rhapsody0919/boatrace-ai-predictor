@@ -42,7 +42,8 @@
   margin-bottom: -1px;
 }
 
-.trc-svg {
+.trc-svg,
+.trc-loading-svg {
   display: block;
   width: 100%;
   height: auto;
@@ -80,6 +81,20 @@
 
 .trc-halo {
   stroke: var(--color-gray-500);
+}
+
+/* 1号艇（白）の縁はライトでは濃い灰にし、白い太線が地の上で太線と読めるようにする（visual-designer 12/12 の P2 の直し）。
+   ダークは白が地から浮くので今までの灰のまま */
+.trc-line-1 .trc-halo {
+  stroke: var(--text-secondary);
+}
+[data-theme="dark"] .trc-line-1 .trc-halo {
+  stroke: var(--color-gray-500);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .trc-line-1 .trc-halo {
+    stroke: var(--color-gray-500);
+  }
 }
 
 /* 艇の線の色は公式の艇色（src/utils/colors.js の BOAT_COLORS と同じ値） */
@@ -549,9 +564,25 @@
   }
 }
 
-/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14・本文16、13px 未満を使わない）: 図の下の「点を押すと…」のヒント（11px）を注の大きさへ。丸の中の艇番（.trc-tipboat）は 16px の丸の部品なので変えない */
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14・本文16、13px 未満を使わない）: 図の下の「点を押すと…」のヒント（11px）を注の大きさへ。
+   丸の中の艇番（.trc-tipboat）は丸を 20px にして小さな札の段（PC で 13px）へ。図の中の艇番の札の数字は viewBox の拡大（PC では 480/343 倍）
+   が掛かるので座標の 9.5 ＝画面の約 13.3px。小さい丸（r=6）は数字が縁に付くので r=7 にそろえる（visual-designer 12/12） */
 @media (min-width: 1200px) {
   .trc-tiphint {
     font-size: var(--font-size-pc-note);
+  }
+
+  .trc-tipboat {
+    width: 20px;
+    height: 20px;
+    font-size: var(--font-size-2xs);
+  }
+
+  .trc-svg .trc-badge-num {
+    font-size: 9.5px;
+  }
+
+  .trc-svg circle[r="6"]:has(+ .trc-badge-num) {
+    r: 7px;
   }
 }

@@ -4,7 +4,7 @@ import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GRID_COURSES, compactCount } from "../../pure/courseGridStats.js";
-import { getCourseRateBaseline } from "../../services/venueQueries4.js";
+import { getCourseRateBaseline, getWakuNariBaseline } from "../../services/venueQueries4.js";
 import {
   ExpandedRuns,
   TodayEmptyMessage,
@@ -82,25 +82,26 @@ function GridCell({ cell, rowKey, openCell, selectedNumber, toggleCell, t }) {
   );
 }
 
-// 全選手のコース別の1着率・2連対率・3連対率（get_course_rate_baseline、本人の「全期間」と同じ窓）。
-// undefined＝取得中、null＝取得の失敗、値＝RPC の返り値。想定コースの表と全コース表の両方が使う
-function useCourseRateBaseline(raceDate) {
+// 全選手の比べる相手（本人の「全期間」と同じ窓の RPC）をレースの日で取る。
+// fetcher は getCourseRateBaseline（コース別の1着率・2連対率・3連対率）か getWakuNariBaseline（枠ごとの枠なり率）。
+// undefined＝取得中、null＝取得の失敗、値＝RPC の返り値
+function useAllRacersBaseline(fetcher, raceDate) {
   const [state, setState] = useState({ raceDate: null, data: undefined });
   useEffect(() => {
     if (!raceDate) return undefined;
     let cancelled = false;
-    getCourseRateBaseline(raceDate)
+    fetcher(raceDate)
       .then((data) => {
         if (!cancelled) setState({ raceDate, data });
       })
       .catch((err) => {
-        console.error("全選手のコース別成績の取得に失敗:", err?.message ?? String(err));
+        console.error(`全選手の比べる相手の取得に失敗（${fetcher.name}）:`, err?.message ?? String(err));
         if (!cancelled) setState({ raceDate, data: null });
       });
     return () => {
       cancelled = true;
     };
-  }, [raceDate]);
+  }, [fetcher, raceDate]);
   // レースを替えた直後は前のレースの値を出さない（取得中に戻す）
   return state.raceDate === raceDate ? state.data : undefined;
 }
@@ -328,7 +329,8 @@ function GridFilled(props) {
 
 // 「コース別成績」カード。PC（1200px 以上）は表を左、注意書きを右の2段（BOA-881）
 export function CourseGridCard(cardProps) {
-  const national = useCourseRateBaseline(cardProps.raceDate);
+  const national = useAllRacersBaseline(getCourseRateBaseline, cardProps.raceDate);
+  const wakuNariAll = useAllRacersBaseline(getWakuNariBaseline, cardProps.raceDate);
   const props = { ...cardProps, national };
   const { t, scopedRecords, sixBoatStats, selectedNumber, view } = props;
   const empty = !Array.isArray(scopedRecords) || scopedRecords.length === 0;
@@ -341,6 +343,8 @@ export function CourseGridCard(cardProps) {
             t={t}
             todayCourse={props.todayCourse}
             wakuNari={view.wakuNari}
+            scopedRecords={scopedRecords}
+            wakuNariAll={wakuNariAll}
           />
           {empty ? (
             <>

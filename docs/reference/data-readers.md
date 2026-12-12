@@ -10,16 +10,16 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3559 |
+| 読んだファイル | 3562 |
 | 読み書きのあるファイル | 361 |
 | 表の読み手（箇所） | 1066 |
 | 表の書き手（箇所） | 219 |
-| RPC の呼び手（箇所） | 67 |
+| RPC の呼び手（箇所） | 68 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 337 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 34 |
+| コードが使うのに写しに無い名前 | 35 |
 | 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 80 |
@@ -2417,6 +2417,7 @@
 - rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:202`
 - rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:173`
 - rpc `get_slit_course_board`: `src/services/venueQueries3.js:306`
+- rpc `get_waku_nari_baseline`: `src/services/venueQueries4.js:53`
 - rpc `outer_alert_racer_history`: `scripts/daily/generate-rookie-daily.js:129`, `scripts/ml/outer_alert/export.js:107`
 - table `a`: `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:186`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:187`, `scripts/maintenance/verifyData/e2e-har-merge-scenes.js:188`
 - table `backfill_progress`: `scripts/lib/beforeinfoBackfill/io.js:16`, `scripts/lib/beforeinfoBackfill/io.js:25`, `scripts/lib/beforeinfoBackfill/io.js:41`, `scripts/lib/boatcast/oritenBackfillIo.js:17`, `scripts/lib/boatcast/oritenBackfillIo.js:27` ほか8
