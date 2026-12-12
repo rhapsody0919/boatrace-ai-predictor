@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 /**
  * イン崩れ注意度のカードの「今日の勝率差（全国勝率）」の見出しに「?」を置き、吹き出しに意味・期間・読み方を出す
- * （M2、plan.md §14、取りまとめ 12/12）。期間は公式の今期の全国勝率で、上の割合の期間（2019/4/1〜）とは別。
+ * （M2、plan.md §14、取りまとめ 12/12）。期間は出走表の全国勝率の窓（節の初日の月を含む6か月）で、上の割合の期間（2019/4/1〜）とは別。
  * 組み立ては in-caution-card.spec.js と同じ（Edge API と Supabase REST を差し替える）
  */
 
@@ -85,7 +85,7 @@ const edgeData = {
 const open = (page, n, query = "tab=aiPrediction&caution=1") =>
   page.goto(`/race/${DATE}-02-${String(n).padStart(2, "0")}?${query}`);
 
-test("今日の勝率差の見出しの「?」は、意味と期間（公式の今期の全国勝率）を出す", async ({ page }) => {
+test("今日の勝率差の見出しの「?」は、意味と期間（出走表の全国勝率の窓）を出す", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("boatai-language", "ja"));
   await page.route("**/api/predictions/**", (route) => route.fulfill({ json: edgeData }));
   await page.route("**/api/analogy/**", (route) => route.fulfill({ status: 200, json: {} }));
@@ -99,7 +99,9 @@ test("今日の勝率差の見出しの「?」は、意味と期間（公式の�
   const note = page.getByRole("note");
   await expect(note).toBeVisible();
   await expect(note).toContainText("集計期間");
-  await expect(note).toContainText("公式の今期の全国勝率（朝の出走表の時点）");
+  await expect(note).toContainText("出走表の全国勝率（節の初日の月を含む直近6か月。今節を含まず、節の途中は変わらない）");
+  // 公式の期（今期）と取り違えない（docs/knowledge/data-definitions.md の出走表の勝率の窓、ファン評価 1周目 P1）
+  await expect(note).not.toContainText("今期");
   await expect(note).toContainText("他の5艇で一番高い全国勝率を引いた差");
   // 上の割合の期間（2019/4/1〜）を勝率差の期間として出さない
   await expect(note).not.toContainText("2019");

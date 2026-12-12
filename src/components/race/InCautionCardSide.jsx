@@ -23,7 +23,7 @@ export default function InCautionCardSide({
       <div className="in-caution-card-reason">
         <h4>
           {t("inCaution.reasonHeading")}
-          {/* 意味・期間（公式の今期の全国勝率）・読み方は「?」へ（M2、plan.md §14） */}
+          {/* 意味・期間（出走表の全国勝率の窓）・読み方は「?」へ（M2、plan.md §14） */}
           <TermHintButton
             termKey="inCautionGap"
             period={t("inCaution.gapPeriod")}
