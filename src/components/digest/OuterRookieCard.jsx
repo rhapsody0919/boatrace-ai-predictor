@@ -66,15 +66,8 @@ function Spark({ series }) {
     <svg className="outer-rookie__spark" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
       <path d={pathOf(series.map((s) => s.avg))} className="outer-rookie__avg" />
       <path d={pathOf(own)} className="outer-rookie__own" />
-      {own[last] != null && (
-        // 60%を超えた月は上の端に白抜きで（頭打ちと分かるように）
-        <circle
-          cx={xOf(last, series.length)}
-          cy={yOf(own[last])}
-          r="2.6"
-          className={own[last] > Y_MAX ? "outer-rookie__dot outer-rookie__dot--over" : "outer-rookie__dot"}
-        />
-      )}
+      {/* 60%を超えた月は上の端に白抜きで（頭打ちと分かるように） */}
+      {own[last] != null && <circle cx={xOf(last, series.length)} cy={yOf(own[last])} r="2.6" className={`outer-rookie__dot${own[last] > Y_MAX ? " outer-rookie__dot--over" : ""}`} />}
     </svg>
   );
 }
@@ -134,18 +127,18 @@ function RookieRow({ it }) {
   );
 }
 
-function TodayLink() {
-  const localize = useLocalizedPath();
-  return (
-    <Link to={localize("/today#outer-rookie")} className="outer-alert__more">
-      今日走る新人の残りは「今日のデータ」へ ›
-    </Link>
-  );
-}
+const RookieList = ({ items }) => (
+  <ol className="outer-rookie__list">
+    {items.map((it) => (
+      <RookieRow key={it.racer_id} it={it} />
+    ))}
+  </ol>
+);
 
 /** compact: トップ用（3人と /today への入口）。/today は3人と残りを畳む */
 export default function OuterRookieCard({ compact = false }) {
   const data = useRookies();
+  const localize = useLocalizedPath();
   if (data.status === "loading") return null;
   if (data.status === "error") return <InlineFetchError message="今日走る新人を読み込めませんでした" />;
   const { items, total } = data;
@@ -161,20 +154,16 @@ export default function OuterRookieCard({ compact = false }) {
         </p>
       ) : (
         <>
-          <ol className="outer-rookie__list">
-            {items.slice(0, FIRST_SHOWN).map((it) => (
-              <RookieRow key={it.racer_id} it={it} />
-            ))}
-          </ol>
-          {compact && <TodayLink />}
+          <RookieList items={items.slice(0, FIRST_SHOWN)} />
+          {compact && (
+            <Link to={localize("/today#outer-rookie")} className="outer-alert__more">
+              今日走る新人の残りは「今日のデータ」へ ›
+            </Link>
+          )}
           {!compact && items.length > FIRST_SHOWN && (
             <details className="outer-alert__fold">
               <summary>残り {items.length - FIRST_SHOWN}人</summary>
-              <ol className="outer-rookie__list">
-                {items.slice(FIRST_SHOWN).map((it) => (
-                  <RookieRow key={it.racer_id} it={it} />
-                ))}
-              </ol>
+              <RookieList items={items.slice(FIRST_SHOWN)} />
             </details>
           )}
           <p className="outer-alert__note">
