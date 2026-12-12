@@ -13,7 +13,7 @@ test("締切が近いレースの行は /my?race= を指し、押すとレース
   }, KEY);
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   await page.getByRole("tab", { name: "今日" }).click();
-  const link = partOf(page, "次に締切のレースと注意度").locator(".upcoming-deadline__link").first();
+  const link = partOf(page, "締切が近いレース").locator(".upcoming-deadline__link").first();
   await expect(link).toHaveAttribute("href", /^\/my\?race=2026-12-05-\d{2}-\d{2}$/, { timeout: 20000 });
   const href = await link.getAttribute("href");
   await link.click();
