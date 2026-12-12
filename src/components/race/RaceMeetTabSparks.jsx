@@ -28,8 +28,8 @@ function StVerdict({ m }) {
   );
 }
 
-// 見出しの「平均（N走）／通常」の集計期間。値が出ている物だけ書く。期間が違うので一致しないこと・
-// 線は出遅れ（L）の ST も点にするが平均には入れないことも、同じ「?」の中に1行で（plan.md §14 の型 A・B）
+// 見出しの「平均（N走）／通常」の集計期間。値が出ている物だけ書く（plan.md §14 の型 A・B）。
+// 何の値の期間かを名指しする（F・L・欠場の走を除くので、図の横軸の日とずれることがある）
 const rangeText = (t, from, to) =>
   from === to ? from : t("meetTab.sparkPeriodRange", { from, to });
 function stPeriodText(m) {
@@ -45,6 +45,7 @@ function stPeriodText(m) {
       p.base &&
       t("meetTab.sparkPeriodBase", {
         range: rangeText(t, slashDate(p.base.from), slashDate(p.base.to)),
+        n: st.baseN,
       }),
   ].filter(Boolean);
   return parts.length === 0
@@ -62,7 +63,6 @@ function StHead({ m }) {
         <TermHintButton
           termKey="meetSparks"
           period={stPeriodText(m)}
-          explanation={`${t("termHints.meetSparks")}${t("meetTab.sparkStLNote")}`}
         />
       </span>
       {st.diff !== null && (
