@@ -230,6 +230,17 @@ export function BoatPicker({
   );
 }
 
+// 読み込み中の6艇の札（押せない・値は「—」）。valueOf は必ず渡す: 渡さないと分割代入が
+// Object.prototype.valueOf を拾い、this の無い呼び出しで落ちる
+const loadingPicker = (sortedPlayers) => (
+  <BoatPicker
+    sortedPlayers={sortedPlayers}
+    has={() => false}
+    onSelectBoat={() => {}}
+    valueOf={() => null}
+  />
+);
+
 // 今の値の下に並べるので、図は低くする（visual-designer 12/12: 線 375 で 180・1440 で 200、勝率の段は下の2行の分を足す）
 function useTrendHeights() {
   const pc = useMinWidth(1200);
@@ -295,13 +306,7 @@ export default function BasicInfoTrend({
       {supported && loading && (
         <TrendLoading
           height={lineHeight}
-          picker={
-            <BoatPicker
-              sortedPlayers={sortedPlayers}
-              has={() => false}
-              onSelectBoat={() => {}}
-            />
-          }
+          picker={loadingPicker(sortedPlayers)}
           note={t("basicInfo.trend.note", { metric: metricName })}
         />
       )}
