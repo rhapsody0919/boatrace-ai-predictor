@@ -2930,6 +2930,7 @@
     "conditionsNote": "조건별 {{metric}}(당사 집계·확보 가능한 전체 기간). 위 막대(공식)와 일치하지 않습니다",
     "conditionsNoteFiltered": "조건별 {{metric}}(당사 집계·필터와 관계없이 전체 기간). 위 막대와 일치하지 않을 수 있습니다",
     "accidentPeriodOpen": "{{from}}〜",
+    "racecardRatePeriod": "승률·2연대율·3연대율은 전국 {{national}}〜절 전날, 당지 {{local}}〜전검일 전날(이번 절 제외)",
     "conditions": {
       "national": "전국",
       "local": "당지",
