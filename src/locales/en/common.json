@@ -4366,7 +4366,9 @@
   },
   "venueDaySummary": {
     "usualValue": "Usual {{value}}",
-    "usualCount": "{{n}} races",
+    "usualCount": "of {{n}} races",
+    "usualLegend": "Usual = past races at this venue (regular to SG)",
+    "usualPeriod": "{{since}} to the daily 11 p.m. update. When you look at a past day, races after that day are included",
     "usualFailed": "Could not load this venue's usual values",
     "collapsedTeaser": "{{n}} races settled / Boat 1 nige rate {{rate}}%",
     "collapsedTeaserNoNige": "{{n}} races settled",
@@ -4434,7 +4436,7 @@
   "termHintReadingLabel": "How to read",
   "termHintVerifiedLabel": "What we checked",
   "termHints": {
-    "venueDayUsual": "\"Usual\" covers all races at this venue (regular to SG) from {{since}} up to the daily 11 p.m. update, counted the same way as this day's values (10,000+ yen rate and average payout over races with a trifecta payout; boat 1 wire-to-wire = share of races boat 1 won by escaping). When you look at a past day, races after that day are included",
+    "venueDayUsual": "Values over races with a known grade (regular to SG), worked out the same way as this day's values (10,000+ yen rate and average payout over races with a trifecta payout; boat 1 wire-to-wire = share of races boat 1 won by escaping)",
     "racerCourseWinVsAll": "Compared with the 1st-place rate of all racers for the same course (last 3 terms). A green bar means higher and a red bar means lower than all racers; both appear only when, given the number of entries, the gap is hard to explain by chance.",
     "racerCourseSection": "Official results split by the course each racer actually started from. Rates are not shown for courses with fewer than 10 starts, and 10–29 starts are “reference”. Rates add up the finishes of {{n}} terms, so they may differ from the official site’s course results. Average ST is an approximation weighted by starts excluding F, L and absences.",
     "racerCourseFilter": "The entry course is the course actually taken (only races where the entry is known). With front-taking it differs from the boat number",

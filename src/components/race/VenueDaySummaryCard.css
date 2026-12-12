@@ -136,3 +136,18 @@
 .vds-stat-usual-part {
   white-space: nowrap;
 }
+
+/* 見出しとふだんの行の間を空け、母数は1段下げる（値＞比べる相手＞母数、visual-designer P2） */
+.vds-stat-usual {
+  margin-top: var(--spacing-1);
+}
+
+.vds-stat-usual-n {
+  color: var(--text-muted);
+}
+
+.vds-usual-legend {
+  margin: var(--spacing-1) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}

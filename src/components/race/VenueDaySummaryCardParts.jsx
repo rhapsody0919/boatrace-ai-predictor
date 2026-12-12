@@ -23,7 +23,7 @@ function StatItem({ value, label, usual = null }) {
       {usual && (
         <span className="vds-stat-usual" data-testid="vds-usual">
           <span className="vds-stat-usual-part">{usual.value}</span>{" "}
-          <span className="vds-stat-usual-part">{usual.count}</span>
+          <span className="vds-stat-usual-part vds-stat-usual-n">{usual.count}</span>
         </span>
       )}
     </div>
@@ -263,17 +263,23 @@ export function VenueDaySummaryContent({
             venue: venueName,
             n: summary.raceCount,
           })}
-          {usual.usual && usual.usual.raceCount > 0 && (
-            <TermHintButton
-              termKey="venueDayUsual"
-              values={{ since: slashDate(VENUE_GRADE_STATS_SINCE) }}
-            />
-          )}
         </p>
 
         <Lede summary={summary} trend={trend} />
 
         <StatGrid summary={summary} usual={usual.usual} />
+        {/* 「ふだん」の説明と「?」は、その語のすぐ下に置く（期間は「?」の集計期間の段、plan.md §14） */}
+        {usual.usual && usual.usual.raceCount > 0 && (
+          <p className="vds-usual-legend">
+            {t("venueDaySummary.usualLegend")}
+            <TermHintButton
+              termKey="venueDayUsual"
+              period={t("venueDaySummary.usualPeriod", {
+                since: slashDate(VENUE_GRADE_STATS_SINCE),
+              })}
+            />
+          </p>
+        )}
         {usual.failed && (
           <InlineFetchError
             message={t("venueDaySummary.usualFailed")}

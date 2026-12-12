@@ -25,15 +25,17 @@ test("3つの数字の下に、ふだんの値と母数が出て、「?」に期
   await openResult(page);
   // 平均配当（3連単の払戻があるレースが母数）・万舟率（同）・1号艇の逃げ率（使えるレースが母数）
   await expect(page.getByTestId("vds-usual")).toHaveText([
-    "ふだん ¥5,000 990レース",
-    "ふだん 10% 990レース",
-    "ふだん 50% 1,000レース",
+    "ふだん ¥5,000 990レース中",
+    "ふだん 10% 990レース中",
+    "ふだん 50% 1,000レース中",
   ]);
   // 既存の見出し3つは数が変わらない
   await expect(page.locator(".vds-card .vds-stat-label")).toHaveCount(3);
-  await page.locator(".vds-note .term-hint__button").click();
+  await page.locator(".vds-usual-legend .term-hint__button").click();
   const pop = page.locator(".term-hint__popover");
-  await expect(pop).toContainText("2026/2/4から毎日23時の集計までの全レース");
+  await expect(pop).toContainText("2026/2/4〜毎日23時の集計まで");
+  // 「数える」系は全画面で使わない（glossary.md、ファン評価 P1）
+  await expect(pop).not.toContainText("数え");
   await expect(pop).toContainText("その日より後の日のレースも含みます");
 });
 
