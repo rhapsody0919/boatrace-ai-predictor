@@ -2501,7 +2501,7 @@
     "exhibitionChartEmpty": "Exhibition times aren't available yet",
     "secondsUnit": "s",
     "detailTableTitle": "Exhibition details",
-    "bestLegend": "A gold frame marks the best value among the six boats (all ties are marked; the series rows compare the latest race). ⚠ means few samples (under 6); if the best value has ⚠, no boat is marked. The exhibition ST and straight rows are never marked. The half-lap row and the series turn, straight and half-lap rows are not marked either.",
+    "bestLegend": "A gold frame marks the best value among the six boats (all ties are marked; the series rows compare the latest race). ⚠ means few samples (under 6); if the best value has ⚠, no boat is marked. The exhibition ST and straight rows are never marked. The half-lap row and the series turn, straight and half-lap rows are not marked either. In the series rows, (n=) is the number of races in this series and ⚠ is not shown (every boat has few races mid-series).",
     "bestLegendNoMeet": "A gold frame marks the best value among the six boats (all ties are marked). ⚠ means few samples (under 6); if the best value has ⚠, no boat is marked. The exhibition ST and straight rows are never marked. The half-lap row is not marked either.",
     "turnTimeVenueNote": "At this venue, turn speed is the venue's own measurement and runs at a different level from other venues (around 11–12 s). Compare it only within the same race.",
     "positionTitle": "Where the six boats sit (faster to the left)",
@@ -4516,7 +4516,7 @@
     "exSt": {
       "verified": "Among the six boats, the one with the best value had a higher 1st-place rate than its Boat # alone would suggest in our past data, but did not reach our bar for a gold frame"
     },
-    "exhibition": "Smaller suggests a stronger engine. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
+    "exhibition": "Smaller suggests a stronger engine. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate. Until the exhibition times are in, the value in parentheses is the racer's average exhibition time over the past 90 days (up to the day before the race), and the (n=) beside it is the number of races used in that average",
     "oriLap": "Smaller suggests better all-round speed. The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
     "oriHalfLap": "Smaller is better. Few venues measure it, so there is not yet enough data to check how the fastest of the six relates to 1st place, and no gold frame is shown",
     "oriTurn": "Smaller means a sharper turn, making it easier to get ahead with Sashi (Inside pass) or Makuri-zashi (Sweep & pass). The gold frame marks the fastest of the six boats. Our past data confirms that the two fastest and the two slowest of the six differ in 1st-place rate",
