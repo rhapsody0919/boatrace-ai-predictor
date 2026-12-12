@@ -52,7 +52,9 @@ for (const width of [375, 1440]) {
     await table.locator(".six-boat-course-diff-head .term-hint__button").click();
     await expect(page.locator(".term-hint__popover")).toContainText("偶然のぶれだけでは説明しにくい");
     await table.locator(".six-boat-course-diff-head .term-hint__button").click();
-    await expect(table.locator(".six-boat-course-notes")).not.toContainText("色は付けません");
+    // 注は PC（1200px 以上）では2列の下の箱、1199px 以下では表の中（オーナー承認 2026-12-12、#4760）
+    const notesBox = width >= 1200 ? page.locator(".rwit-six-notes") : table;
+    await expect(notesBox.locator(".six-boat-course-notes")).not.toContainText("色は付けません");
     // 棒は1着率の列の中に収まる（横にはみ出さない）
     const cell = await table.locator("tbody tr").nth(0).locator("td").nth(0).boundingBox();
     const bar = await first.locator(".compare-bar__track").boundingBox();

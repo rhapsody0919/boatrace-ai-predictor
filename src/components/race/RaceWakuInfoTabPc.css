@@ -47,9 +47,26 @@
     padding: var(--spacing-3) var(--spacing-4);
   }
 
-  .rwit-top > .six-boat-course table,
-  .rwit-top .six-boat-course-notes {
+  .rwit-top > .six-boat-course table {
     max-width: none;
+  }
+
+  /* 6艇表の注は貼り付く箱の外に置く（箱の中だけ動く量を減らす）。2列の下に、左の列の幅で */
+  /* 文字は6艇表のカードの内の余白（spacing-4）にそろえ、下を空けて上の表の注だと近さで分かるようにする（visual-designer 12/12） */
+  .rwit-six-notes {
+    max-width: calc(50% - var(--spacing-2));
+    padding-inline: var(--spacing-4);
+    margin-bottom: var(--spacing-6);
+  }
+
+  .rwit-six-notes .six-boat-course-notes {
+    max-width: none;
+  }
+
+  /* 箱の中にあったときの .six-boat-course p（SixBoatCourseTable.css）と同じ字と段落の間。外すと本文の字になる（ファン評価 12/12） */
+  .rwit-six-notes p {
+    margin: 0.5rem 0;
+    font-size: var(--font-size-sm);
   }
 
   .rwit-top > .six-boat-course tbody tr {

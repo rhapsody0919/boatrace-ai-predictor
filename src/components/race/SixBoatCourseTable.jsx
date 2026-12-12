@@ -2,7 +2,11 @@ import { useTranslation } from "react-i18next";
 import SixBoatCourseTableRow from "./SixBoatCourseTableRow";
 import TermHintButton from "./TermHintButton";
 import { buildSixBoatLocalRows } from "../../pure/sixBoatCourseStats.js";
+import { useMinWidth } from "../../hooks/useMinWidth";
 import "./SixBoatCourseTable.css";
+
+// 注を箱の外へ出す幅。RaceWakuInfoTabPc.css の2列の切り替えと同じ
+const PC_MIN = 1200;
 
 const slash = (date) => date.replaceAll("-", "/");
 const SIX_BOAT_PERIODS = ["recent3", "local"];
@@ -71,6 +75,8 @@ export default function SixBoatCourseTable({
   onFocusBoat,
 }) {
   const { t } = useTranslation();
+  // PC（1200px 以上）は注を貼り付く箱の外へ出す（SixBoatCourseNotesPc が2列の下に置く）
+  const notesOutside = useMinWidth(PC_MIN);
   const { status: recentStatus, rows: recentRows, baseline } = stats;
   const isLocal = period === "local";
   const text = (key, options) => t(`wakuInfo.sixBoat.${key}`, options);
@@ -88,9 +94,6 @@ export default function SixBoatCourseTable({
     : recentRows;
   const range = periodRange(isLocal, baseline);
   const diffTitle = text(isLocal ? "colDiffLocal" : "colDiff");
-  const notes = isLocal
-    ? ["noteLocal", "noteSample"]
-    : ["noteSample", "notePeriod"];
   return (
     <section className="six-boat-course">
       <h3>{text("title")}</h3>
@@ -146,13 +149,37 @@ export default function SixBoatCourseTable({
               ))}
             </tbody>
           </table>
-          <div className="six-boat-course-notes">
-            {notes.map((key) => (
-              <p key={key}>{text(key)}</p>
-            ))}
-          </div>
+          {!notesOutside && <SixBoatCourseNotes period={period} />}
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * 6艇表の下の注。PC（1200px 以上）は表が画面に貼り付く箱の中で、注まで入れると箱の中だけ動く量が増えるので、
+ * 箱の外（2列の下）に置く。中身は1199px 以下と同じ
+ */
+export function SixBoatCourseNotes({ period = "recent3" }) {
+  const { t } = useTranslation();
+  const keys =
+    period === "local" ? ["noteLocal", "noteSample"] : ["noteSample", "notePeriod"];
+  return (
+    <div className="six-boat-course-notes">
+      {keys.map((key) => (
+        <p key={key}>{t(`wakuInfo.sixBoat.${key}`)}</p>
+      ))}
+    </div>
+  );
+}
+
+/** PC（1200px 以上）だけ、枠別タブの2列の下に置く注（RaceWakuInfoTabPc.css の .rwit-six-notes）。1199px 以下は表の中に出す */
+export function SixBoatCourseNotesPc({ period }) {
+  const isPc = useMinWidth(PC_MIN);
+  if (!isPc) return null;
+  return (
+    <div className="rwit-six-notes">
+      <SixBoatCourseNotes period={period} />
+    </div>
   );
 }
