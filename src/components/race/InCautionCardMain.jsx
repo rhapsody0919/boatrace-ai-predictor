@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import InCautionBadge from "./InCautionBadge";
 import InCautionBar from "./InCautionCardBar";
 import { IN_CAUTION_CONFIG } from "../../constants/inCautionConfig";
+import TermHintButton from "./TermHintButton";
 import {
   bandRange,
   signedText as signed,
@@ -53,6 +54,14 @@ export default function InCautionCardMain({
         <span className="in-caution-card-pct">
           <span>{ic.pct}</span>%
         </span>
+        {/* 意味・期間・読み方は「?」へ。期間は下の範囲の文から移した（M2、plan.md §14） */}
+        <TermHintButton
+          termKey="inCautionPct"
+          period={t("inCaution.pctPeriod", {
+            from: slashDate(IN_CAUTION_CONFIG.from),
+            through: slashDate(ic.through),
+          })}
+        />
       </p>
 
       <InCautionBar ic={ic} />
@@ -61,8 +70,6 @@ export default function InCautionCardMain({
         {t("inCaution.range", {
           band: bandText,
           n: ic.n.toLocaleString("ja-JP"),
-          from: slashDate(IN_CAUTION_CONFIG.from),
-          through: slashDate(ic.through),
         })}
       </p>
 

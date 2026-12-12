@@ -4633,7 +4633,8 @@
     },
     "sonarAgree": {
       "reading": "A share across national past races, not a value for this venue alone. Today's race may not match its exhibition."
-    }
+    },
+    "inCautionPct": "Among past races nationwide whose gap between Boat 1 and the highest national win rate among the other boats was about the same as today, the share in which Boat 1 failed to win. Semi-finals and finals use only past semi-finals or finals, respectively. The dotted line is the rate across all races nationwide; the higher today's rate is above it, the more likely the inside (Boat 1) is to falter. These are past rates and do not promise this race's result."
   },
   "termMeanings": {
     "accidentRate": {
@@ -5019,7 +5020,7 @@
     "bandRange": "{{from}} to {{to}}",
     "bandBelow": "under {{v}}",
     "bandAbove": "{{v}} or more",
-    "range": "Races where the gap between Boat 1 and the highest win rate among the other boats was about the same as today ({{band}}). {{n}} races nationwide ({{from}}–{{through}})",
+    "range": "Races where the gap between Boat 1 and the highest win rate among the other boats was about the same as today ({{band}}). {{n}} races nationwide",
     "reasonHeading": "Today's win-rate gap (national win rate)",
     "reasonBoat1": "Boat 1",
     "reasonTop": "Highest among the others: Boat {{boat}}",
@@ -5053,7 +5054,8 @@
       "accuracyLink": "See results by tier →"
     },
     "listNote": "The share (%) is how often Boat 1 failed to win in past races nationwide (April 2019 to the previous day) where the gap between Boat 1's national win rate and the highest among the other boats (the win-rate gap) was about the same. Semifinals and finals use past semifinals only and past finals only.",
-    "listNoteShort": "The share (%) is how often Boat 1 failed to win in past races nationwide where the gap between Boat 1's national win rate and the highest among the other boats was about the same."
+    "listNoteShort": "The share (%) is how often Boat 1 failed to win in past races nationwide where the gap between Boat 1's national win rate and the highest among the other boats was about the same.",
+    "pctPeriod": "{{from}}–{{through}}"
   },
   "accuracy": {
     "inCaution": {
