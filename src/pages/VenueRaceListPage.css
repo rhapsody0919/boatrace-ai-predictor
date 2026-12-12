@@ -299,12 +299,12 @@
   white-space: nowrap;
 }
 
+/* 節の名前は「…」で省かず、幅に収まらなければ折り返して全文を見せる（1440px 以上で「ウインウイン５」が 3px 切れていた） */
 .vpc-rail__stage {
-  overflow: hidden;
+  min-width: 0;
   font-size: 13px;
   color: var(--text-secondary);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .vpc-rail__state small {
