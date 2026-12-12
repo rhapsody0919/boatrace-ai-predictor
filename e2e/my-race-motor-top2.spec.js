@@ -4,12 +4,12 @@
 import { test, expect } from "./fixtures.js";
 import { mockGeneration, raceId } from "./motorGenerationMock.js";
 
-async function open(page, options) {
+async function open(page, options, motorOf = (b) => 10 + b) {
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
   await mockGeneration(page, options);
   // 6艇の号機（出走表）。号機は艇番 +10
   await page.route((url) => url.pathname.endsWith("/race_entries") && url.search.includes("race_id=eq."), (route) =>
-    route.fulfill({ json: [1, 2, 3, 4, 5, 6].map((b) => ({ boat_number: b, player_name: `選手 ${b}`, motor_number: 10 + b })) }));
+    route.fulfill({ json: [1, 2, 3, 4, 5, 6].map((b) => ({ boat_number: b, player_name: `選手 ${b}`, motor_number: motorOf(b) })) }));
   await page.route((url) => url.pathname.endsWith("/exhibition_data") && url.search.includes("race_id=eq."), (route) => route.fulfill({ json: [] }));
   await page.goto(`/my?race=${raceId}`, { waitUntil: "domcontentloaded" });
   return page.getByTestId("my-race-motor-top2");
@@ -34,4 +34,11 @@ test("世代の初めから日が浅く20走に届かない時は、空の文を
 test("走の取得に失敗したら、データ取得エラーを出す", async ({ page }) => {
   const part = await open(page, { fail: true });
   await expect(part.locator(".inline-fetch-error")).toBeVisible({ timeout: 30000 });
+});
+
+test("号機のそろわない艇は、図に入れず、欠けた艇番を書く", async ({ page }) => {
+  const part = await open(page, undefined, (b) => (b === 3 ? null : 10 + b));
+  await expect(part.locator(".mtc-chart")).toBeVisible({ timeout: 30000 });
+  await expect(part.getByTestId("my-race-motor-missing")).toHaveText("3号艇は号機が分からないので、図に入っていない");
+  await expect(part.locator(".mtc-boat")).toHaveCount(5);
 });

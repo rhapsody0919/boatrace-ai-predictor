@@ -41,10 +41,15 @@ export default function MyRaceMotorTop2Rate({ raceId }) {
   const { t } = useTranslation();
   const parsed = parseRaceId(raceId);
   const entries = useRaceMotors(raceId);
-  const gen = useMotorGenerationRuns(parsed?.venueCode ?? null, generationMotorsOf(entries.rows), raceId, entries.status === "ok");
+  const motors = generationMotorsOf(entries.rows);
+  // 号機が0基の間は取らない（鍵が「号機0番」の取得になる）
+  const gen = useMotorGenerationRuns(parsed?.venueCode ?? null, motors, raceId, entries.status === "ok" && motors.length > 0);
+  // 号機のそろわない艇番（race-board.md §3「欠けた艇番を札に書く」）
+  const have = new Set(entries.rows.filter((r) => Number.isInteger(r.motor_number)).map((r) => r.boat_number));
+  const missing = [1, 2, 3, 4, 5, 6].filter((b) => !have.has(b));
   if (!parsed) return null;
   if (entries.status === "error") return <InlineFetchError onRetry={entries.retry} />;
-  if (entries.status === "ok" && generationMotorsOf(entries.rows).length === 0) {
+  if (entries.status === "ok" && motors.length === 0) {
     return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.motor.noMotor")}</p>;
   }
   const loading = entries.status === "loading" ? { status: "loading", data: null } : gen;
@@ -58,6 +63,9 @@ export default function MyRaceMotorTop2Rate({ raceId }) {
           period={t("analysis.motor.genTrend.periodRate", { metric: t(`analysis.motor.genTrend.metric.${METRIC}`) })}
         />
       </div>
+      {entries.status === "ok" && missing.length > 0 && (
+        <p className="trc-note" data-testid="my-race-motor-missing">{t("myBoard.raceBody.motor.missing", { boats: missing.join("・") })}</p>
+      )}
       <MotorGenerationTrend gen={loading} venueCode={parsed.venueCode} raceId={raceId} rows={entries.rows} metric={METRIC} onShowNow={null} />
     </div>
   );
