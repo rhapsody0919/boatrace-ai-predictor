@@ -82,6 +82,20 @@
   stroke: var(--color-gray-500);
 }
 
+/* 1号艇（白）の縁はライトでは濃い灰にし、白い太線が地の上で太線と読めるようにする（visual-designer 12/12 の P2 の直し）。
+   ダークは白が地から浮くので今までの灰のまま */
+.trc-line-1 .trc-halo {
+  stroke: var(--text-secondary);
+}
+[data-theme="dark"] .trc-line-1 .trc-halo {
+  stroke: var(--color-gray-500);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .trc-line-1 .trc-halo {
+    stroke: var(--color-gray-500);
+  }
+}
+
 /* 艇の線の色は公式の艇色（src/utils/colors.js の BOAT_COLORS と同じ値） */
 .trc-line-1 .trc-stroke {
   stroke: #ffffff;
