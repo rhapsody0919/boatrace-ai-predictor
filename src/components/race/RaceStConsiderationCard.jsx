@@ -367,8 +367,9 @@ function RaceStConsiderationCard({
 }) {
   const { t } = useTranslation();
   // 折りたたみ（ST分布・ST履歴）。どちらも1艇ずつしか描けないため、
-  // カード上部のグリッド（6艇横並び）とは別に「どの艇を見るか」を持つ
-  const [openSection, setOpenSection] = useState(null);
+  // カード上部のグリッド（6艇横並び）とは別に「どの艇を見るか」を持つ。
+  // 開いた最初は ST履歴（6艇の ST の推移の図）を開く（オーナー 2026-12-12「時系列のグラフはデフォルトで表示」）
+  const [openSection, setOpenSection] = useState("history");
   const [detailBoat, setDetailBoat] = useState(null);
 
   const sorted = [...(players ?? [])].sort((a, b) => a.number - b.number);

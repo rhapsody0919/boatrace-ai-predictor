@@ -3,6 +3,7 @@
  * どちらも1艇ずつしか描けないため、上のグリッド（6艇横並び）とは別に
  * 「どの艇を見るか」のチップを持つ（detailBoat は親が持つ）。
  */
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import { finishPositionOf } from "../../pure/basicInfoStats.js";
@@ -181,9 +182,15 @@ function HistoryRow({ r }) {
   );
 }
 
+// ST履歴を既定で開くので、表は新しい順の5行だけ出し、残りは押して出す（visual-designer 12/12。
+// 55走の表をそのまま開くと、下の札が 375 で 700px 以上押し下がる）
+const HISTORY_ROWS_FIRST = 5;
+
 function HistoryView({ detail }) {
   const { t } = useTranslation();
   const { detailColumn, history } = detail;
+  const [showAll, setShowAll] = useState(false);
+  const rows = showAll ? history : history.slice(0, HISTORY_ROWS_FIRST);
   if (history.length === 0) {
     return <p className="rsc-fold-empty">{t("wakuInfo.noData")}</p>;
   }
@@ -207,12 +214,21 @@ function HistoryView({ detail }) {
             </tr>
           </thead>
           <tbody>
-            {history.map((r) => (
+            {rows.map((r) => (
               <HistoryRow key={r.raceId} r={r} />
             ))}
           </tbody>
         </table>
       </div>
+      {rows.length < history.length && (
+        <button
+          type="button"
+          className="rsc-history-more"
+          onClick={() => setShowAll(true)}
+        >
+          {t("stConsideration.historyShowAll", { n: history.length })}
+        </button>
+      )}
     </>
   );
 }
