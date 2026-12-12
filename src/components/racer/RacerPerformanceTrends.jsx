@@ -159,9 +159,16 @@ export function StTrendChart({ view, vcActive, vcLabel, base }) {
           破線は{grade}の同コースの全国平均
         </p>
       )}
+      {/* トップST の金の印の凡例（オーナー承認 2026-12-10 のモック v5）。回数は図に描いた走の中で数える */}
+      <p className="racer-st-top-legend">
+        <span className="racer-st-top-legend-dot" aria-hidden="true" />
+        トップST {chartRuns(runs).filter((d) => d.run?.isTopSt).length}回
+        <span className="racer-st-top-legend-note">（6艇で一番速い ST）</span>
+      </p>
       <RacerRunTrend
         rows={chartRuns(runs)}
         metric="st"
+        topMarks
         label="STの推移"
         lines={[
           avgOf(vcData.avgSt, 3, vcData.stN, vcActive, vcLabel),

@@ -996,12 +996,13 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
           "今日の風（1m）に近いレースでは（今日の波1cm。風・波は展示の時点）",
         ),
       ).toBeVisible();
-      await expect(
-        w.getByText(
-          "この会場の波高は風速とほぼ同じ値で記録されるので、風で分けている",
-        ),
-      ).toBeVisible();
+      // 風で分けた理由は画面の注から見出しの「?」へ移した（オーナー承認 12/11）
+      await w.locator("h3 .term-hint__button").click();
+      await expect(page.locator(".term-hint__popover")).toContainText(
+        "この会場の波高は風速とほぼ同じ値で記録されるので、風で分けている",
+      );
       await expect(w).toContainText("若松で風0〜1mだったレースで");
+      await expect(w).not.toContainText("風は速さだけで分けている");
     });
 
     test("波高が別の情報を持つ会場で今日の区分が300件以上なら風×波で数える", async ({

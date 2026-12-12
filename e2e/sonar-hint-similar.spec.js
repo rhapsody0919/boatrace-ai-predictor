@@ -81,7 +81,7 @@ test("類似レースのタブの5つの見出しの「?」に、意味・集計
   await expectHint(page, hintOf(section.locator("h3.af-h3", { hasText: "類似レース" }).filter({ hasNotText: "決まり方" })), "類似レースとは", "原因とは限らず");
 
   await section.getByTestId("analogy-sonar-boat-1").click();
-  await expectHint(page, hintOf(section.locator("h4.af-h4", { hasText: "ほかの艇は？" })), "ほかの艇は？とは");
+  await expectHint(page, hintOf(section.locator("h4.af-h4", { hasText: "ほかの艇は？" })), "ほかの艇は？とは", "青が灰より高い項目");
   await section.getByTestId("analogy-sonar-boat-1").click();
 
   await section.locator("summary", { hasText: "今日と同じだった項目" }).click();
@@ -89,6 +89,7 @@ test("類似レースのタブの5つの見出しの「?」に、意味・集計
     page,
     hintOf(section.locator("p.af-sub", { hasText: "今日と同じだったレースの割合" })),
     "今日と同じだった項目とは",
+    "薄い棒まで足すと",
   );
 
   await expectHint(page, hintOf(section.locator("h4.af-h4", { hasText: "着順の流れ" })), "着順の流れとは", "薄く全部描いている");
@@ -96,4 +97,10 @@ test("類似レースのタブの5つの見出しの「?」に、意味・集計
 
   // 見方の折りたたみは「?」へ移した
   await expect(section.getByText("着順の流れの見方")).toHaveCount(0);
+});
+
+test("ソナーの凡例は、押すと近い5件が出る所を上下で言わない（幅で図の下・右・左に変わる）", async ({ page }) => {
+  const section = await openSimilar(page);
+  await expect(section).toContainText("押す: 近い5件を出す");
+  await expect(section).not.toContainText("近い5件を下に並べる");
 });

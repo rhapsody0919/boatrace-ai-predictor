@@ -109,7 +109,13 @@ export async function motorListScene(extra = {}) {
   ];
   return drawMotor({ breakdown, selectedRace: "2026-11-20-15-03" }, (c) => ({
     heads: texts(c, ".motor-ranking-table thead th"),
-    power: [...c.querySelectorAll("td.power-index")].map((td) => ({ text: td.textContent, cls: td.getAttribute("class") })),
+    // 値（.motor-power-value）と走数（.motor-power-n、M2）を分けて取る。text はセル全体の字
+    power: [...c.querySelectorAll("td.power-index")].map((td) => ({
+      text: td.textContent,
+      value: td.querySelector(".motor-power-value")?.textContent ?? null,
+      n: td.querySelector(".motor-power-n")?.textContent ?? null,
+      cls: td.getAttribute("class"),
+    })),
     rate2: [...c.querySelectorAll("tbody tr")].map((tr) => tr.querySelector("td.rate")?.textContent ?? null),
     notes: texts(c, ".table-note"),
     text: c.textContent,

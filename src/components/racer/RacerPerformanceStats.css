@@ -202,6 +202,41 @@ tr.racer-vc-row-highlight td:first-child {
   stroke-width: 1.5;
   stroke-dasharray: 8 4;
 }
+/* トップST の金の印（STの推移、オーナー承認 2026-12-10 のモック v5）。金は6艇の中の最良の色 */
+.racer-run-top-dot {
+  fill: var(--brand-accent-primary);
+}
+.racer-run-top-glow {
+  fill: var(--brand-accent-primary);
+  opacity: 0.25;
+}
+.racer-run-top-band {
+  fill: none;
+  stroke: var(--border-hairline);
+}
+.racer-run-top-tick {
+  stroke: var(--brand-accent-primary);
+  stroke-width: 2;
+}
+.racer-st-top-legend {
+  margin: var(--spacing-1) 0 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--brand-accent-primary);
+}
+.racer-st-top-legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--spacing-1);
+  border-radius: 50%;
+  background: var(--brand-accent-primary);
+  vertical-align: -1px;
+}
+.racer-st-top-legend-note {
+  font-weight: normal;
+  color: var(--text-secondary);
+}
 .racer-run-label {
   font-size: var(--font-size-2xs);
   fill: var(--text-secondary);

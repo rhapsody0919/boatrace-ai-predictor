@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import RacerConditionStats from "./RacerConditionStats";
+import RacerStartSpeedCard from "./RacerStartSpeedCard";
 import TermHintButton from "../race/TermHintButton";
 import { aggregateRacerVenueBoatStats } from "../../utils/racerVenueBoatStats.js";
 import "./RacerPerformanceStats.css";
@@ -401,6 +402,8 @@ export default function RacerPerformanceStats({
         officialAvgSt={stats?.officialAvgSt}
         aggregatedStats={aggregatedStats}
       />
+      {/* スタートの速さ（直近30走、オーナー承認 2026-12-10）。絞り込みに連動しない */}
+      <RacerStartSpeedCard history={vc.vcHistoryAll} />
       <WinRateChart steps={winSteps} racerId={racerId} />
       {/* レース条件別の成績（BOA-336）。フィルタには連動しない（全会場・全条件の履歴から集計） */}
       <RacerConditionStats history={vc.vcHistoryAll} />
