@@ -5384,7 +5384,7 @@
         "manshuDisclaimer": "These are past rates and do not guarantee today's result.",
         "shared": "Kept until you close this browser tab. The Thinking Assist shows the same tickets.",
         "ticketDisclaimer": "These are official odds and do not guarantee the result.",
-        "disclaimer": "This shows past-race tendencies and official data. It does not guarantee results."
+          "disclaimer": "This shows past-race tendencies and official data. It does not guarantee results."
       }
     },
     "add": {
