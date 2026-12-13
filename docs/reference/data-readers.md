@@ -2376,7 +2376,7 @@
   - `scripts/maintenance/verify-sb-relay-fetch.js:131` select [code] （検査）
   - `scripts/maintenance/verify-sb-relay-fetch.js:132` select [code] （検査）
   - `scripts/maintenance/verify-sb-relay.js:86` rest(rest) [code, name] （検査）
-  - `src/services/core.js:324` select [avg_first_win_rate, code]
+  - `src/services/core.js:327` select [avg_first_win_rate, code]
   - `src/services/venueQueries.js:57` select [cluster, code, name]
   - `src/services/venueQueries2.js:244` select [avg_first_win_rate, avg_first_win_rate_race_count, code, name]
 - 書き手（3）: 
