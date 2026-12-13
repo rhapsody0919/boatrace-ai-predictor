@@ -20,7 +20,7 @@ import { seriesForm, textScore } from "./build-features.js";
 const PARSE = { 18: parseTokuyamaSyussou, 10: parseMikuniGroupSyussou };
 const POINT = { "◎": 2, "○": 1, "△": 0 };
 const ymd = (d) => d.replaceAll("-", "");
-const prevDate = (d) => {
+export const prevDate = (d) => {
   const t = new Date(`${d}T00:00:00Z`);
   t.setUTCDate(t.getUTCDate() - 1);
   return t.toISOString().slice(0, 10);
@@ -35,7 +35,7 @@ function readCsv(file) {
 }
 
 /** その場・その日の12R のページを読み、登番 → その日の値（どのレースのページでも同じはずなので最初の物） */
-function makeDayReader(rawDir) {
+export function makeDayReader(rawDir) {
   const cache = new Map();
   const stats = { pages: 0, unrecognized: 0, empty: 0, conflicts: 0 };
   return {
@@ -77,7 +77,7 @@ const markSum = (b) => {
 };
 
 /** 三国: D の版の履歴のうち日付が D−1 以前の最も新しい文 */
-function mikuniPriorComment(b, date) {
+export function mikuniPriorComment(b, date) {
   const prior = (b?.history ?? []).filter((h) => h.date < date).sort((x, y) => y.date.localeCompare(x.date));
   return prior[0]?.text ?? null;
 }
