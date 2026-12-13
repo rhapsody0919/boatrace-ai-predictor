@@ -1,6 +1,6 @@
 # ADR-0067 追記の案: 場の公式サイトの選手コメントを AI で読み、順位と原文（畳み）で出す
 
-> **未審査の案。ADR の本体への追記の根拠にしない。** オーナーの承認の後に、ADR-0067 の末尾へ「追記（日付）」として写す（本体の「決定」は書き換えない。9/21〜10/26 の7件と同じ追記の形）。法的見解ではない。
+> **2026-12-13 にオーナーが承認し、[ADR-0067](../../adr/0067-official-site-content-redisplay-policy.md) の末尾の「追記（2026-12-13）」へ写した。正は ADR の本体で、この文書は経緯の記録。** 法的見解ではない。
 > 審査: system-architect（2026-12-08）の P1 3件・P2 7件を直した版。
 
 関係: [ADR-0067](../../adr/0067-official-site-content-redisplay-policy.md)（再表示の方針。2026-09-21 のピットレポートの追記）、[ADR-0066](../../adr/0066-scraping-execution-consolidation-to-vercel.md)（取得は共通ラッパ）、[ADR-0101](../../adr/0101-official-site-fetch-budget-and-stop-policy.md)（取得の予算と止め方。2026-11-27 の過去分の追記）、[scraping-load-budget の spec](../scraping-load-budget/spec.md) §4.5（会場公式サイトの1日の予算）、[pit-comments の spec](../pit-comments/spec.md) FR-3（AI による評価はしない）。パーサーは PR #4533（`scripts/lib/gamagoriCommentParser.js`、未マージ）。
