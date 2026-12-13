@@ -14,7 +14,7 @@ export const MY_RACE_CARDS = Object.freeze([
   "myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt",
   "myRace.meet.st", "myRace.meet.score", "myRace.meet.rank",
   "myRace.motor.top2Rate", "myRace.motor.top3Rate",
-  "myRace.bet.similarTop",
+  "myRace.bet.similarTop", "myRace.bet.manshu",
   "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt",
 ]);
 
