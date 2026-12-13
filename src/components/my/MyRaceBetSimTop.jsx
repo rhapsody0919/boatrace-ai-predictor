@@ -7,7 +7,8 @@ import { similarSummary } from "../../pure/predictionAssistScope.js";
 import { popularityRanks } from "../../utils/oddsMath";
 import { formatObservedTime } from "../../utils/weatherInfo";
 import { ASSIST_COPY as C } from "../../data/thinkingAssistCopy";
-import "./MyRaceBetSimTop.css";
+// 中身（BetSimTopBody）の ta- のクラスは思考アシストの CSS が持つ。部品の CSS を足さず同じ見た目にする
+import "../race/assist/ThinkingAssist.css";
 
 /**
  * /my のレースボード「類似レースで多かった3連単」（race-board.md §3 `myRace.bet.similarTop`）。
@@ -43,15 +44,15 @@ export default function MyRaceBetSimTop({ raceId }) {
   if (data.racecard.status === "error") return <InlineFetchError onRetry={() => window.location.reload()} />;
   if (data.similar.status === "error") return <InlineFetchError onRetry={data.similar.retry} />;
   if (data.racecard.status === "loading" || busy(data.facts) || busy(data.similar)) {
-    return <div className="my-bet-sim my-bet-sim--loading my-part-loading" aria-hidden="true" />;
+    return <div className="my-part-loading" aria-hidden="true" />;
   }
   const { v16Off, absentKnown, m } = simTopOf(data);
   const empty = v16Off ? (absentKnown ? C.stateAbsent : C.stateNotSaved) : !m.similar || m.similar.topTrifecta.length === 0 ? t("myBoard.raceBody.bet.noSimilar") : null;
   return (
-    <div className="my-bet-sim" data-testid="my-race-bet-similar">
-      {empty ? <p className="my-bet-sim__empty">{empty}</p> : <BetSimTopBody m={m} />}
+    <div className="my-bet-sim" style={{ display: "grid", gap: "var(--spacing-2)" }} data-testid="my-race-bet-similar">
+      {empty ? <p className="ta-note my-bet-sim__empty">{empty}</p> : <BetSimTopBody m={m} />}
       {data.odds.status === "error" && !empty && <p className="ta-note">{C.partFailed(C.partOdds)}</p>}
-      <p className="my-bet-sim__disc">{t("myBoard.raceBody.bet.disclaimer")}</p>
+      <p className="ta-note my-bet-sim__disc">{t("myBoard.raceBody.bet.disclaimer")}</p>
     </div>
   );
 }
