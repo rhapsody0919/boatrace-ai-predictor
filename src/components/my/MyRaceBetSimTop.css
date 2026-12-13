@@ -1,0 +1,11 @@
+/* /my のレースボード「類似レースで多かった3連単」。中身（BetSimTopBody）の ta- のクラスは思考アシストの CSS に居るので、ここで同じ見た目を持つ */
+.my-bet-sim { font-size: var(--font-size-sm); }
+.my-bet-sim--loading { min-height: 160px; }
+.my-bet-sim .ta-note { margin: 0 0 var(--spacing-1); font-size: var(--font-size-xs); color: var(--text-secondary); }
+.my-bet-sim .ta-num { font-variant-numeric: tabular-nums; }
+.my-bet-sim .ta-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-xs); }
+.my-bet-sim .ta-table th, .my-bet-sim .ta-table td { padding: var(--spacing-1); border-bottom: 1px solid var(--border-hairline); text-align: right; }
+.my-bet-sim .ta-table th:first-child, .my-bet-sim .ta-table td:first-child { text-align: left; }
+.my-bet-sim .ta-table th { color: var(--text-secondary); font-weight: var(--font-weight-normal); }
+.my-bet-sim__empty { margin: 0; color: var(--text-secondary); }
+.my-bet-sim__disc { margin: var(--spacing-2) 0 0; font-size: var(--font-size-xs); color: var(--text-secondary); }

@@ -5,6 +5,7 @@ import InlineFetchError from "../InlineFetchError";
 import InCautionBadge from "../race/InCautionBadge";
 import MyPartFrame from "./MyPartFrame.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
+import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import {
   MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
@@ -35,6 +36,12 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.meet.score": MyRaceMeetScorePart,
   "myRace.meet.st": MyRaceMeetSt,
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
+  "myRace.bet.similarTop": MyRaceBetSimTop,
+});
+
+// card の id → 「詳しく →」の行き先（元の画面がある部品だけ。類似レースの中身は思考アシストで見る。ファン評価 P2）
+const RACE_PART_DETAIL = Object.freeze({
+  "myRace.bet.similarTop": (raceId) => `/race/${raceId}/assist`,
 });
 
 /** タブの行（今日／レース）。children は行の右端（screens §3 の「＋部品」。今日のタブだけ） */
@@ -219,7 +226,7 @@ export default function MyRaceBoard({ raceId, entry }) {
           const key = itemKey(item, MY_RACE_CATALOG);
           const Body = RACE_PART_BODIES[item.card];
           return (
-            <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} editable={false}>
+            <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)} editable={false}>
               {Body ? <Body raceId={raceId} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
             </MyPartFrame>
           );
