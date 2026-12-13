@@ -5320,6 +5320,7 @@
       "myRace_motor_top2Rate": "馬達前二率走勢（官方累計）",
       "myRace_bet_similarTop": "類似比賽中常出現的三連單",
       "myRace_bet_manshu": "萬舟比例（3連單1萬日圓以上）",
+      "myRace_bet_ticket": "投注組合（劃記單、比較票種）",
       "myRace_motor_top3Rate": "馬達前三率走勢（官方累計）",
       "myRace_course_firstRate": "預想水道第一率走勢",
       "myRace_course_top2Rate": "預想水道前二率走勢",
@@ -5367,6 +5368,8 @@
         "noSimilar": "此比賽找不到類似比賽",
         "noManshu": "此比賽找不到同級別排列的過去比賽",
         "manshuDisclaimer": "這是過去實績的比例，不保證今天的結果。",
+        "shared": "關閉瀏覽器分頁前會保留。思考輔助也會顯示相同的組合",
+        "ticketDisclaimer": "這是官方賠率，不保證結果。",
           "disclaimer": "此處列出過去比賽的傾向與官方資料，不保證結果。"
       }
     },

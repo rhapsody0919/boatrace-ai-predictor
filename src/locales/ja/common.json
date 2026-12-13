@@ -5320,6 +5320,7 @@
       "myRace_motor_top2Rate": "モーター2連率の推移（公式の累積）",
       "myRace_bet_similarTop": "類似レースでよく出た3連単",
       "myRace_bet_manshu": "万舟の割合（3連単1万円以上）",
+      "myRace_bet_ticket": "買い目（マークシート・券種で比べる）",
       "myRace_motor_top3Rate": "モーター3連率の推移（公式の累積）",
       "myRace_course_firstRate": "想定コース（枠なり）の1着率の推移",
       "myRace_course_top2Rate": "想定コース（枠なり）の2連率の推移",
@@ -5367,6 +5368,8 @@
         "noSimilar": "このレースは類似レースが見つからない",
         "noManshu": "このレースは、同じ級の並びの過去レースが見つからない",
         "manshuDisclaimer": "過去の実績の割合で、今日の結果を保証するものではありません。",
+        "shared": "ブラウザのタブを閉じるまで残る。思考アシストでも同じ組が出る",
+        "ticketDisclaimer": "公式のオッズを並べています。結果を保証するものではありません。",
           "disclaimer": "過去レースの傾向と公式のデータを並べています。結果を保証するものではありません。"
       }
     },

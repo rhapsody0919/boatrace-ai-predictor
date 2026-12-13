@@ -7,6 +7,7 @@ import MyPartFrame from "./MyPartFrame.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
+import MyRaceBetTicket from "./MyRaceBetTicket.jsx";
 import {
   MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
@@ -39,12 +40,14 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
   "myRace.bet.similarTop": MyRaceBetSimTop,
   "myRace.bet.manshu": MyRaceBetManshu,
+  "myRace.bet.ticket": MyRaceBetTicket,
 });
 
 // card の id → 「詳しく →」の行き先（元の画面がある部品だけ。類似レースの中身は思考アシストで見る。ファン評価 P2）
 const RACE_PART_DETAIL = Object.freeze({
   "myRace.bet.similarTop": (raceId) => `/race/${raceId}/assist`,
   "myRace.bet.manshu": (raceId) => `/race/${raceId}/assist`,
+  "myRace.bet.ticket": (raceId) => `/race/${raceId}/assist`,
 });
 
 /** タブの行（今日／レース）。children は行の右端（screens §3 の「＋部品」。今日のタブだけ） */
