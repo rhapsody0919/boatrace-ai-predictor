@@ -221,6 +221,27 @@ function Disclosure({ open, controls, onClick, children, className }) {
   );
 }
 
+// 龍神の集計を入れるかの切替（前の「渡す範囲」の2択）。値は覚える
+function ScopeSwitch() {
+  const { t } = useTranslation();
+  const [scope, setScope] = useAiCopyScope();
+  const ryujin = scope === AI_COPY_SCOPE.RYUJIN;
+  return (
+    <label className="ai-copy-banner__switch">
+      <input
+        type="checkbox"
+        role="switch"
+        checked={ryujin}
+        onChange={() => setScope(ryujin ? AI_COPY_SCOPE.TABLE : AI_COPY_SCOPE.RYUJIN)}
+      />
+      <span>
+        {t("aiCopy.scopeSwitch")}
+        <span className="ai-copy-banner__switch-note">{t("aiCopy.scopeSwitchNote")}</span>
+      </span>
+    </label>
+  );
+}
+
 // 押したときにだけ文を組む（カードごとに useAiCopyText を mount すると、展示の取得が押すたびに走る）。
 // 取る間に await が挟まるので、Safari のために ClipboardItem に Promise のまま渡す（AiCopyButton と同じ）
 async function writeClipboard(text) {
@@ -238,7 +259,6 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
   const [busy, setBusy] = useState(null);
   const [done, setDone] = useState(null);
   const doneTimer = useRef(null);
-  const [scope, setScope] = useAiCopyScope();
   const [bets] = useAiCopyBets();
   const settingsId = useId();
   const betsId = useId();
@@ -254,7 +274,9 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
 
   if (!isReady) return null;
 
+  // カード・この条件でコピーは、選んだ型として覚える（質問の例は今の型のまま）
   const copyWith = async (type, question = null) => {
+    if (!question) onPromptTypeChange?.(type);
     setBusy(type);
     try {
       await writeClipboard(buildTextWithResearch(type, { question }));
@@ -271,11 +293,6 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
       setBusy(null);
     }
   };
-  const copyCard = (type) => {
-    onPromptTypeChange?.(type);
-    return copyWith(type);
-  };
-  const ryujin = scope === AI_COPY_SCOPE.RYUJIN;
   const betsSummary = betsSummaryOf(t, bets);
   return (
     <section className="ai-copy-banner" aria-labelledby={titleId}>
@@ -288,19 +305,8 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
         )}
       </div>
       <p className="ai-copy-banner__usage">{t("aiCopy.cardsUsage")}</p>
-      <AiCopyCards promptType={promptType} betsSummary={betsSummary} busy={busy} done={done} onCard={copyCard} />
-      <label className="ai-copy-banner__switch">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={ryujin}
-          onChange={() => setScope(ryujin ? AI_COPY_SCOPE.TABLE : AI_COPY_SCOPE.RYUJIN)}
-        />
-        <span>
-          {t("aiCopy.scopeSwitch")}
-          <span className="ai-copy-banner__switch-note">{t("aiCopy.scopeSwitchNote")}</span>
-        </span>
-      </label>
+      <AiCopyCards promptType={promptType} betsSummary={betsSummary} busy={busy} done={done} onCard={copyWith} />
+      <ScopeSwitch />
       <div className="ai-copy-banner__summary">
         <Disclosure className="ai-copy-banner__link" open={betsOpen} controls={betsId} onClick={() => setBetsOpen(!betsOpen)}>
           {t("aiCopy.betsChange")}
@@ -316,7 +322,7 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
             type="button"
             className="ai-copy-banner__bets-copy"
             disabled={busy !== null}
-            onClick={() => copyCard(AI_COPY_PROMPT_TYPES.BETS)}
+            onClick={() => copyWith(AI_COPY_PROMPT_TYPES.BETS)}
           >
             {t("aiCopy.betsCopy")}
             <small>{betsSummary}</small>
