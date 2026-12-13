@@ -1,4 +1,4 @@
-/* 「AI用にコピー」の帯（G1 作り直し 3/5）。閉じた形が標準で高さは約175px（タブを押し下げない）。
+/* 「AI用にコピー」の帯。目的のカード4つを押すとすぐコピーする（オーナー承認 2026-12-13「目的のカードで1タップ」）。
    押せる物は高さ44px。青い文字は、ライトは primary-700、ダークは地に合わせて primary-400（700 はダークで AA に届かない）。
    帯の文字は半透明の青の地に乗るので、意味トークン（--text-*）を使い、生の灰色は使わない */
 .ai-copy-banner,
@@ -29,18 +29,125 @@
 .ai-copy-banner__head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
 }
 
-.ai-copy-banner__head .ai-copy-btn-banner {
-  flex: 1;
-  min-height: 44px;
+.ai-copy-banner__title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
-.ai-copy-banner__badge {
-  padding: 2px 8px;
+/* 2×2（広い所は4列）。押すとすぐその相談をコピーする */
+.ai-copy-banner__cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* 広い所は1行に並べる（カードは相談の型の数で、データで増減しない） */
+@media (min-width: 900px) {
+  .ai-copy-banner__cards {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+.ai-copy-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 68px;
+  padding: 10px 12px;
   border: 1px solid var(--color-primary-alpha-30);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.ai-copy-card__title {
+  font-weight: 700;
+  color: var(--aicb-link);
+}
+
+.ai-copy-card__desc {
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* 「コピー」の札は右下（右上に置くと 375px で見出しが2行に折れる） */
+.ai-copy-card__pill {
+  margin: auto 0 0 auto;
+  white-space: nowrap;
+  padding: 0 8px;
+  border: 1px solid var(--color-primary-alpha-30);
+  border-radius: 999px;
+  font-size: var(--font-size-xs);
+  color: var(--aicb-link);
+}
+
+/* コピーした直後。緑の地に白い字。success-dark のままだと白と 3.8:1 で小さい字が AA に届かないので、黒を混ぜて約6:1 に
+   （自前の地なのでライト・ダークで同じ色） */
+.ai-copy-card[data-done="true"] {
+  --aicb-done: color-mix(in srgb, var(--color-success-dark) 72%, #000000);
+  border-color: var(--aicb-done);
+  background: var(--aicb-done);
+}
+
+.ai-copy-card[data-done="true"] :is(.ai-copy-card__title, .ai-copy-card__desc, .ai-copy-card__pill) {
+  color: #ffffff;
+}
+
+/* 龍神の集計を入れるかの切替（前の「渡す範囲」の2択）。印はブラウザの物に色だけ付ける */
+.ai-copy-banner__switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.ai-copy-banner__switch input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--brand-accent-primary);
+}
+
+/* 条件のすぐ下のコピー（選んだ後に上へ戻らない） */
+.ai-copy-banner__bets-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--gradient-primary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ai-copy-banner__bets-copy small {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+}
+
+/* 押せる札と見分けるため、枠の無い文字にする（ファン評価 P3） */
+.ai-copy-banner__badge {
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--text-primary);
@@ -62,6 +169,7 @@
 
 .ai-copy-banner__summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid var(--color-primary-alpha-30);
@@ -70,7 +178,8 @@
   color: var(--text-primary);
 }
 
-.ai-copy-banner__toggle {
+.ai-copy-banner__toggle,
+.ai-copy-banner__link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -103,36 +212,29 @@
   color: var(--text-secondary);
 }
 
+/* 選びは丸い札。選んだ札を塗る（前は選んだ札が白地で、選ばない札の方が目立った。デザイナーの点検 P1） */
 .ai-copy-banner__choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 3px;
-  background: var(--color-primary-alpha-10);
-  border-radius: var(--radius-md);
-}
-
-.ai-copy-banner__choices--short {
-  /* 短い札（券種・点数・狙い）は幅に応じて並べる（375px で3列） */
-  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .ai-copy-banner__choice {
   min-height: 44px;
-  padding: 4px 8px;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
+  padding: 0 14px;
+  border: 1px solid var(--color-primary-alpha-30);
+  border-radius: 999px;
+  background: var(--surface-card);
   cursor: pointer;
-  color: var(--aicb-link);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 .ai-copy-banner__choice[aria-checked="true"] {
-  background: var(--surface-card);
-  border-color: var(--aicb-link);
-  color: var(--text-primary);
+  border-color: var(--brand-accent-primary);
+  background: var(--brand-accent-primary);
+  font-weight: 700;
+  color: var(--surface-card);
 }
 
 .ai-copy-banner__chips {
@@ -141,12 +243,13 @@
   gap: 8px;
 }
 
+/* 質問の例は押すとすぐコピーする。選ぶ札（丸い札）と分けて、四角い箱にする */
 .ai-copy-btn-chip {
   min-height: 44px;
   padding: 4px 14px;
   border: 1px solid var(--color-primary-alpha-30);
-  border-radius: 22px;
-  background: transparent;
+  border-radius: var(--radius-sm);
+  background: var(--surface-card);
   cursor: pointer;
   color: var(--aicb-link);
   font-size: var(--font-size-sm);
@@ -172,7 +275,9 @@
   font-weight: 700;
 }
 
-.ai-copy-banner__batch-btn:disabled {
+.ai-copy-banner__batch-btn:disabled,
+.ai-copy-banner__bets-copy:disabled,
+.ai-copy-card[aria-busy="true"] {
   cursor: progress;
   opacity: 0.7;
 }
@@ -186,4 +291,9 @@
   width: 100%;
   justify-content: space-between;
   font-size: var(--font-size-base);
+}
+
+/* 短い断りは 1200〜1439px の詰めた帯だけで出す（ほかの幅は下の断りの全文が出る。RaceDetailPage.css） */
+.ai-copy-banner__band-note {
+  display: none;
 }
