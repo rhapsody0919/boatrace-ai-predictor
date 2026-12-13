@@ -21,10 +21,11 @@ export function MyRaceBeforePart() {
   return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.before.placeholder")}</p>;
 }
 
+import MyRaceRecent10 from "./MyRaceRecent10.jsx";
+
 /** R1c: 直近10走の着順 */
-export function MyRaceRecent10Part() {
-  const { t } = useTranslation();
-  return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.recent10.placeholder")}</p>;
+export function MyRaceRecent10Part({ raceId }) {
+  return <MyRaceRecent10 raceId={raceId} />;
 }
 
 /** R2: 期別の勝率（線は src/components/common/TrendLegend.jsx） */

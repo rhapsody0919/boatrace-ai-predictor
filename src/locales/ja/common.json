@@ -5316,7 +5316,9 @@
         "placeholder": "中身は次の版で出す"
       },
       "recent10": {
-        "placeholder": "中身は次の版で出す"
+        "placeholder": "中身は次の版で出す",
+        "empty": "このレースの選手が見つからない",
+        "scope": "このレースより前の走、全コース（2025年12月以降）"
       },
       "period": {
         "placeholder": "中身は次の版で出す"
