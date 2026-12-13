@@ -3,6 +3,7 @@ import { pickPeriodStats } from "../../../pure/basicInfoStats.js";
 import { slashDatePadded } from "./format";
 import { periodColumns } from "../../../pure/racerWinRateSteps.js";
 import PeriodColumnsTable from "./PeriodColumnsTable";
+import TermHintButton from "../TermHintButton";
 
 // 出走表の値（全国）。上のバーの既定（全国・今期）と同じ公式値（race_entries、追加クエリ無し）。
 // 出走表の勝率は期が替わっても数え直されないので「今期」と呼ばず、バーを当地に切り替えても
@@ -14,7 +15,14 @@ function NowValues({ nowRow }) {
   if (win == null && top2 == null) return null;
   return (
     <>
-      <div className="rbit-period-heading">{t("basicInfo.periodNowTitle")}</div>
+      <div className="rbit-period-head">
+        <div className="rbit-period-heading">{t("basicInfo.periodNowTitle")}</div>
+        {/* 窓と「出走数は載らない」は「?」へ（M2、plan.md §14） */}
+        <TermHintButton
+          termKey="basicInfoNowValues"
+          period={t("basicInfo.periodNowWindow")}
+        />
+      </div>
       <div className="rbit-period-values">
         {/* 単位は値側に付ける（NULL のとき「—%」にしない） */}
         <span>
