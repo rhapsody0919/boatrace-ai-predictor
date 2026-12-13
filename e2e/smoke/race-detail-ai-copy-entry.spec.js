@@ -1,9 +1,10 @@
-// スマホのレース詳細の1画面目に「AI に相談 ↓」を置き、押すとタブの中身の下にある AI用にコピーの帯へ動く。PC は帯がタブの上にあるので出さない（オーナー 2026-12-13）
+// スマホのレース詳細の1画面目に「AI用にコピー ↓」を置き、押すとタブの中身の下にある AI用にコピーの帯へ動く。PC は帯がタブの上にあるので出さない（オーナー 2026-12-13）
 import { test, expect } from "../fixtures.js";
 import { openFixedRaceBeforeStart } from "./helpers.js";
 import { routeAnalogyV16 } from "../analogy-v16-fixture.js";
 
-const jump = (page) => page.getByRole("button", { name: "AI に相談" });
+// 帯のボタンも同じ名前なので、入口は置き場のクラスで引く（PC では display:none で役割の木から消える）
+const jump = (page) => page.locator(".race-detail-back-row .race-detail-ai-jump");
 
 async function open(page, viewport) {
   await page.setViewportSize(viewport);
@@ -17,6 +18,7 @@ test.describe("AI用にコピー: スマホの1画面目の入口", () => {
     test.setTimeout(120000);
     await open(page, { width: 375, height: 812 });
     await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(jump(page)).toHaveText("AI用にコピー ↓");
     const box = await jump(page).boundingBox();
     expect(box.y + box.height).toBeLessThanOrEqual(812);
     expect(box.height).toBeGreaterThanOrEqual(44);
@@ -33,6 +35,8 @@ test.describe("AI用にコピー: スマホの1画面目の入口", () => {
       { x: btn.x + btn.width / 2, y: btn.y + btn.height / 2 },
     );
     expect(covered).toBe(false);
+    // 読み上げのために、着いた置き場へフォーカスが移る
+    await expect(page.locator("#race-ai-copy")).toBeFocused();
   });
 
   test("1440px: 入口は出さない（帯がタブの上にある）", async ({ page }) => {

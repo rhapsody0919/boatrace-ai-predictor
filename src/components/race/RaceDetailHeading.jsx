@@ -57,10 +57,23 @@ function StageChipView({ stageChip }) {
   ) : null;
 }
 
-// 帯の置き場（PredictionPanelBody の AI用にコピーの包み）へ動かす。読み込み中で帯がまだ無くても、置き場の位置へ動く
+// 帯の置き場（PredictionPanelBody の AI用にコピーの包み）へ動かす。読み込み中で帯がまだ無くても、置き場の位置へ動く。
+// 上のタブの中身が後から描かれて置き場が下へずれたら、もう一度合わせる（2回まで。ファン評価 P2）。
+// 動きを減らす設定の人には滑らかに動かさない。読み上げのために、着いた置き場へフォーカスを移す
 export const AI_COPY_ANCHOR_ID = "race-ai-copy";
 function jumpToAiCopy() {
-  document.getElementById(AI_COPY_ANCHOR_ID)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const el = document.getElementById(AI_COPY_ANCHOR_ID);
+  if (!el) return;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const go = () => el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  go();
+  el.focus({ preventScroll: true });
+  for (const ms of [900, 2000]) {
+    setTimeout(() => {
+      const top = el.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight / 2) go();
+    }, ms);
+  }
 }
 
 export function RaceDetailHeader({

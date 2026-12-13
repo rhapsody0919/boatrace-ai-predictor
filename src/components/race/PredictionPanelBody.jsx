@@ -55,8 +55,8 @@ function PanelLinks({ c, showAiCopyResult }) {
     <>
       <OfficialLinkBanner officialUrl={c.officialUrl} t={c.t} />
 
-      {/* 見出しの「AI に相談 ↓」が動かす先（スマホ） */}
-      <div id={AI_COPY_ANCHOR_ID} className="race-ai-copy-anchor">
+      {/* 見出しの「AI用にコピー ↓」が動かす先（スマホ）。着いたらフォーカスを受ける */}
+      <div id={AI_COPY_ANCHOR_ID} className="race-ai-copy-anchor" tabIndex={-1}>
 
         {/* AI用にコピー（BOA-194）: 結果未確定・中止でないレースのみ、外部AIツールで独自分析したいユーザー向け */}
         {c.showAiCopy && (
