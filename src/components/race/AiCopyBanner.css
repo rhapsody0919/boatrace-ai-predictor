@@ -69,11 +69,8 @@
   color: var(--text-primary);
 }
 
-.ai-copy-card:disabled {
-  cursor: progress;
-}
-
 .ai-copy-card[aria-busy="true"] {
+  cursor: progress;
   opacity: 0.7;
 }
 
@@ -155,11 +152,6 @@
 .ai-copy-banner__bets-copy small {
   font-size: var(--font-size-xs);
   font-weight: 400;
-}
-
-.ai-copy-banner__bets-copy:disabled {
-  cursor: progress;
-  opacity: 0.7;
 }
 
 .ai-copy-banner__badge {
@@ -293,7 +285,8 @@
   font-weight: 700;
 }
 
-.ai-copy-banner__batch-btn:disabled {
+.ai-copy-banner__batch-btn:disabled,
+.ai-copy-banner__bets-copy:disabled {
   cursor: progress;
   opacity: 0.7;
 }
