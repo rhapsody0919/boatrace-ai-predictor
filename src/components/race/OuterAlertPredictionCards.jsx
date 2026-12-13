@@ -254,7 +254,7 @@ function FirstSecond({ p, res }) {
           {onRes && <span className="oapc-tag">結果</span>}
         </p>
         {thirdGiven(p, si, sj).map(({ boat, p: q }) => (
-          <div key={boat} className={`oapc-t${onRes ? " oapc-t--res" : ""}`}>
+          <div key={boat} className={`oapc-t${res ? " oapc-t--res" : ""}`}>
             <BoatBadge n={boat} size="sm" />
             <span className="oapc-tb">
               <i
@@ -284,7 +284,7 @@ function AllTrifecta({ ranked, res, resRank }) {
   };
   return (
     <details className="oapc-all" onToggle={onToggle}>
-      <summary>3連単の全120通りの見込み（高い順）{res && `・結果は${resRank}位`}</summary>
+      <summary>3連単の全120通りの見込み（高い順）{res && `・結果の組は${resRank}位`}</summary>
       <ol ref={list}>
         {ranked.map(({ combo, p: q }, n) => {
           const isRes = n + 1 === resRank;
@@ -320,7 +320,10 @@ export default function OuterAlertPredictionCards({ raceId, players = [], result
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
       {res && resAt >= 0 && (
         <p className="oapc-res" data-testid="oapc-result">
-          結果 <b>{res.join("-")}</b>・AIの見込み {pct1(ranked[resAt].p)}（120通りの{resRank}位）
+          <span>
+            結果 <b>{res.join("-")}</b>
+          </span>
+          ・この組の見込み <span className="oapc-nw">{pct1(ranked[resAt].p)}（120通りの{resRank}位）</span>
         </p>
       )}
       <div className="oapc" id="ai-prediction-finish">

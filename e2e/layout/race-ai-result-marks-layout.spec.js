@@ -54,6 +54,8 @@ test("確定後: 1-4-3 に表の三角・3着の札・120通りの枠と順位",
   await expect(res).toHaveCount(1);
   await expect(res).toHaveAttribute("aria-label", /1着1号艇・2着4号艇 .*（結果の組）/);
   await expect(res).toHaveAttribute("aria-pressed", "true");
+  // 選んだ枠は三角と重ならないよう外へ出す（枠の角の欠けに見えない、visual-designer 12/14）
+  expect(await res.evaluate((e) => getComputedStyle(e).outlineOffset)).toBe("1px");
   const third = page.getByTestId("oapc-third");
   await expect(third.locator("p .oapc-tag")).toHaveText("結果");
   const tag3 = third.locator(".oapc-tag", { hasText: "3着" });
@@ -73,7 +75,7 @@ test("確定後: 1-4-3 に表の三角・3着の札・120通りの枠と順位",
 
   // 120通り: 畳んだままでも順位が分かる。開くと結果の行に枠と札、行が見える位置にある
   const all = page.locator(".oapc-all");
-  await expect(all.locator("summary")).toContainText(`結果は${RANK}位`);
+  await expect(all.locator("summary")).toContainText(`結果の組は${RANK}位`);
   await all.locator("summary").click();
   const li = all.locator("li.res");
   await expect(li).toHaveCount(1);
