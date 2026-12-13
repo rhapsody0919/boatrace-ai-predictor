@@ -63,10 +63,14 @@ function BetsChoices() {
         group("Shape", "shape", AI_COPY_BETS.shapes, (v) => t(`aiCopy.betsShape${capKey(v)}`), false)}
       {group("Points", "points", points, (n) => t("aiCopy.betsPoints", { n }))}
       {group("Aim", "aim", AI_COPY_BETS.aims, (v) => t(`aiCopy.betsAim${capKey(v)}`))}
-      {group("Budget", "budget", AI_COPY_BETS.budgets, (n) => t("aiCopy.betsBudget", { amount: n.toLocaleString("ja-JP") }))}
+      {group("Budget", "budget", AI_COPY_BETS.budgets, (n) => t("aiCopy.betsBudget", { amount: n.toLocaleString("ja-JP") }), false)}
       <BudgetInput value={bets.budget} onCommit={(budget) => setBets({ budget })} />
       {group("Alloc", "alloc", AI_COPY_BETS.allocs, (v) => t(`aiCopy.betsAlloc${capKey(v)}`), false)}
-      {bets.alloc === "payout" && <p className="ai-copy-banner__note">{t("aiCopy.betsAllocPayoutNote")}</p>}
+      {bets.alloc !== "none" && (
+        <p className="ai-copy-banner__note">
+          {t(bets.alloc === "payout" ? "aiCopy.betsAllocPayoutNote" : "aiCopy.betsAllocEvenNote")}
+        </p>
+      )}
     </>
   );
 }
@@ -92,6 +96,7 @@ function BudgetInput({ value, onCommit }) {
   const commit = (e) => onCommit(e.target.value);
   return (
     <label style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--text-primary)" }}>
+      {t("aiCopy.betsBudgetOther")}
       <input
         key={value}
         type="number"

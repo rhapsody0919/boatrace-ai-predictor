@@ -271,7 +271,17 @@ function resultAndQuestion(t, { resultParts, research, promptType, question, bet
   ];
 }
 
-const capFirst = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// 買い目の相談のライブのオッズ。取れなくてもコピーは止めず null を返し、節に「取れなかった」と書く（AI が人気を推測で作らないように）
+async function loadAiCopyOdds(raceId, ticket) {
+  const src = AI_COPY_ODDS_SOURCE[ticket];
+  try {
+    const r = await fetchLiveOdds(raceId, src.page);
+    return { data: r.data?.[src.key] ?? null, fetchedAt: r.fetchedAt, final: r.final === true };
+  } catch (error) {
+    console.warn("[aiCopy] オッズを取れず、取れなかったと書いて組む:", error);
+    return null;
+  }
+}
 
 export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   const { t, i18n } = useTranslation();
@@ -308,11 +318,8 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
       scope === AI_COPY_SCOPE.RYUJIN && research
         ? buildResearch({ t, raceId, players, prediction, analysis, research })
         : null;
-    // odds: 買い目の相談でコピーするときだけ取って渡す（undefined なら節を置かない。null 等は「取れなかった」の節）
-    const oddsSection =
-      odds !== undefined
-        ? buildAiCopyOddsSection({ t, ticketLabel: t(`aiCopy.betsTicket${capFirst(betsPref.ticket)}`), odds })
-        : null;
+    // odds: 買い目の相談でコピーするときだけ渡す（undefined なら節を置かない。null は「取れなかった」の節）
+    const oddsSection = odds === undefined ? null : buildAiCopyOddsSection({ t, ticket: betsPref.ticket, odds });
     return buildAiCopyText({
       t,
       heading: t("aiCopy.markdownHeading", {
@@ -355,21 +362,10 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // 龍神の集計を取る（押したとき・全文を開いたときだけ。同じ条件の取得は services のキャッシュを共有する）
   const loadResearch = () => fetchResearch({ raceId, venueCode, players });
   // コピー用: 集計を取ってから全文を組む（集計は取れなくても節で断って組む）
-  // 買い目の相談（質問の例でないとき）は、選んだ券種のライブのオッズも同時に取る（予算の配分に要る、オーナー 2026-12-13）。
-  // 取れなくてもコピーは止めず、「取れなかった」の節で組む（AI が人気を推測で作らないように）
-  const loadOdds = async () => {
-    const src = AI_COPY_ODDS_SOURCE[betsPref.ticket];
-    try {
-      const r = await fetchLiveOdds(raceId, src.page);
-      return { data: r.data?.[src.key] ?? null, fetchedAt: r.fetchedAt };
-    } catch (error) {
-      console.warn("[aiCopy] オッズを取れず、取れなかったと書いて組む:", error);
-      return null;
-    }
-  };
+  // 買い目の相談（質問の例でないとき）は、選んだ券種のライブのオッズも同時に取る（予算の配分に要る、オーナー 2026-12-13）
   const buildTextWithResearch = async (promptType, opts = {}) => {
     const wantsOdds = promptType === AI_COPY_PROMPT_TYPES.BETS && !opts.question && !opts.resultParts;
-    const [research, odds] = await Promise.all([loadResearch(), wantsOdds ? loadOdds() : undefined]);
+    const [research, odds] = await Promise.all([loadResearch(), wantsOdds ? loadAiCopyOdds(raceId, betsPref.ticket) : undefined]);
     return buildText(promptType, { ...opts, research, odds });
   };
 

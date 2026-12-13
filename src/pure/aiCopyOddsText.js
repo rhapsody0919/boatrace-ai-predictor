@@ -23,16 +23,31 @@ const timeOf = (iso) => {
   }).format(d);
 };
 
+// 公式の書き方に合わせる: 単勝は「1号艇」、順番の無い券種（3連複・2連複）は「1=2=3」。順番のある券種は「1-2-3」のまま
+const UNORDERED = new Set(["trio", "quinella"]);
+const comboLabel = (t, ticket, combo) =>
+  ticket === "win"
+    ? t("aiCopy.oddsBoat", { boat: combo })
+    : UNORDERED.has(ticket)
+      ? combo.replaceAll("-", "=")
+      : combo;
+const PER_LINE = 10; // 全文を開いて人が読むときに塊にならないよう、10組ごとに改行（AI の読みには関わらない）
+
 /**
- * @param {{t: Function, ticketLabel: string, odds: {data: Record<string, unknown>|null, fetchedAt?: string}|null}} args
+ * @param {{t: Function, ticket: string, odds: {data: Record<string, unknown>|null, fetchedAt?: string, final?: boolean}|null}} args
  * @returns {string} オッズの節（取れなかったときは、取れなかったと書いた節。AI が推測で人気を作らないように）
  */
-export function buildAiCopyOddsSection({ t, ticketLabel, odds }) {
+export function buildAiCopyOddsSection({ t, ticket, odds }) {
+  const ticketLabel = t(`aiCopy.betsTicket${ticket.charAt(0).toUpperCase()}${ticket.slice(1)}`);
   const pairs = Object.entries(odds?.data ?? {})
     .filter(([, v]) => typeof v === "number" && v > 0)
     .sort((a, b) => a[1] - b[1]);
   const time = odds?.fetchedAt ? timeOf(odds.fetchedAt) : null;
   if (pairs.length === 0 || !time) return t("aiCopy.oddsUnavailable", { ticket: ticketLabel });
-  const list = pairs.map(([combo, v]) => `${combo} ${v.toFixed(1)}`).join(" / ");
-  return `${t("aiCopy.oddsHeading", { ticket: ticketLabel, time })}\n${list}`;
+  const items = pairs.map(([combo, v]) => `${comboLabel(t, ticket, combo)} ${v.toFixed(1)}`);
+  const lines = [];
+  for (let i = 0; i < items.length; i += PER_LINE) lines.push(items.slice(i, i + PER_LINE).join(" / "));
+  // 締切の後は公式の締切時のオッズ（final）で、もう変わらない
+  const heading = t(odds.final ? "aiCopy.oddsHeadingFinal" : "aiCopy.oddsHeading", { ticket: ticketLabel, time });
+  return `${heading}\n${lines.join("\n")}`;
 }

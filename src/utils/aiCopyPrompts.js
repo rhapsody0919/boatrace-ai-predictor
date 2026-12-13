@@ -70,11 +70,12 @@ export function normalizeAiCopyBets(bets) {
   };
 }
 
-/** 予算は100円単位に切り下げ、幅の外・数でない値は既定に倒す */
+/** 予算は100円単位に切り下げ、幅の外は端に寄せる（50円→100円）。数でない値・空は既定に倒す */
 function normalizeBudget(value, fallback) {
+  if (value === "" || value == null) return fallback;
   const n = Math.floor(Number(value) / 100) * 100;
   const { min, max } = AI_COPY_BUDGET_RANGE;
-  return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

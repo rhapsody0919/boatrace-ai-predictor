@@ -49,6 +49,8 @@ test.describe("AI用にコピー: 買い目の相談の予算と配分", () => {
     expect(text).not.toContain("6-5-4");
     expect(text).toContain("予算は2,000円です。");
     expect(text).toContain("（均等払戻）");
+    expect(text).toContain("使ったオッズと、その組で決まったときの払戻の目安も並べてください");
+    expect(text).toContain("予算と各点100円以上を優先し");
     expect(text).not.toContain("払い戻しをそろえるための金額の計算はしないでください");
     expect(text.indexOf("## オッズ")).toBeLessThan(text.indexOf("予算は2,000円"));
     expect(text).toContain("結果を保証するものではありません");
@@ -57,10 +59,11 @@ test.describe("AI用にコピー: 買い目の相談の予算と配分", () => {
   test("予算は札と自由入力（100円単位に切り下げ）で変えられ、均等・金額は出さないも選べ、開き直しても覚えている", async ({ page }) => {
     await openBets(page);
     await group(page, "予算").getByRole("radio", { name: "5,000円" }).click();
-    await group(page, "配分").getByRole("radio", { name: "均等", exact: true }).click();
+    await group(page, "配分").getByRole("radio", { name: "均等買い" }).click();
+    await expect(page.locator(".ai-copy-banner")).toContainText("均等買いは、各点に同じ金額を割り振ります。");
     let text = await copied(page);
     expect(text).toContain("予算は5,000円です。");
-    expect(text).toContain("（均等）");
+    expect(text).toContain("（均等買い）");
 
     const input = page.getByRole("spinbutton", { name: "予算（円、100円単位）" });
     await input.fill("1234");
@@ -69,6 +72,12 @@ test.describe("AI用にコピー: 買い目の相談の予算と配分", () => {
     await expect(group(page, "予算").getByRole("radio", { checked: true })).toHaveCount(0);
     text = await copied(page);
     expect(text).toContain("予算は1,200円です。");
+    // 幅の外は端に寄せる（50円 → 100円）
+    await input.fill("50");
+    await input.press("Enter");
+    await expect(input).toHaveValue("100");
+    await input.fill("1200");
+    await input.press("Enter");
 
     await group(page, "配分").getByRole("radio", { name: "金額は出さない" }).click();
     text = await copied(page);
@@ -94,5 +103,14 @@ test.describe("AI用にコピー: 買い目の相談の予算と配分", () => {
     const axis = await copied(page);
     expect(axis).not.toContain("## オッズ");
     expect(pages.length).toBe(before);
+  });
+
+  test("3連複は公式どおり「=」でつなぎ、締切時のオッズ（final）は「締切時の公式のオッズ」と書く", async ({ page }) => {
+    await openBets(page, {
+      live: { ok: true, page: "3f", fetchedAt: "2026-09-18T05:20:00.000Z", final: true, data: { trioAll: { "1-2-5": 4.1 } } },
+    });
+    await group(page, "券種").getByRole("radio", { name: "3連複" }).click();
+    const text = await copied(page);
+    expect(text).toContain("## オッズ（3連複、締切時の公式のオッズ。14:20に取得。低い順）\n1=2=5 4.1");
   });
 });
