@@ -308,6 +308,7 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
       <AiCopyCards promptType={promptType} betsSummary={betsSummary} busy={busy} done={done} onCard={copyWith} />
       <ScopeSwitch />
       <div className="ai-copy-banner__summary">
+        <small className="ai-copy-banner__band-note" aria-hidden="true">{t("aiCopy.bandDisclaimer")}</small>
         <Disclosure className="ai-copy-banner__link" open={betsOpen} controls={betsId} onClick={() => setBetsOpen(!betsOpen)}>
           {t("aiCopy.betsChange")}
         </Disclosure>

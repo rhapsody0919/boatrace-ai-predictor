@@ -292,3 +292,8 @@
   justify-content: space-between;
   font-size: var(--font-size-base);
 }
+
+/* 短い断りは 1200〜1439px の詰めた帯だけで出す（ほかの幅は下の断りの全文が出る。RaceDetailPage.css） */
+.ai-copy-banner__band-note {
+  display: none;
+}

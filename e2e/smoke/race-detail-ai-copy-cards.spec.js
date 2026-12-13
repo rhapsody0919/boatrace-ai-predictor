@@ -43,6 +43,8 @@ test.describe("AI用にコピー: 目的のカード", () => {
     await expect(scopeSwitch(page)).toBeChecked();
     await expect(banner).toContainText("結果を保証するものではありません");
     await expect(banner).toContainText("日本国内に住む20歳以上");
+    // 短い断りは 1200〜1439px の詰めた帯だけ（ここは全文が出る）
+    await expect(page.locator(".ai-copy-banner__band-note")).toBeHidden();
     await expect(page.getByRole("radiogroup")).toHaveCount(0);
     await expect(toggle(page)).toHaveAttribute("aria-expanded", "false");
     const box = await banner.boundingBox();
@@ -194,6 +196,23 @@ test.describe("AI用にコピー: 目的のカード", () => {
     await expect.poll(color).toBe("rgb(56, 189, 248)");
     await page.emulateMedia({ colorScheme: "light" });
     await expect.poll(color).toBe("rgb(3, 105, 161)");
+  });
+
+  for (const width of [1200, 1280]) test(`${width}px: 短い断りを出したまま、タブを押し下げない（最初の画面 720px に入る）`, async ({ page }) => {
+    await openRace(page, { viewport: { width, height: 720 } });
+    await page.evaluate(() => scrollTo(0, 0));
+    // 断りの全文は見た目だけ消すので、短い断りが見えていること（予測を出す UI の断りの欠けは P0）
+    await expect(page.locator(".ai-copy-banner__band-note")).toBeVisible();
+    await expect(page.locator(".ai-copy-banner__band-note")).toContainText("保証しません");
+    // 短い断りは開閉と同じ行（行を増やさない）
+    const note = await page.locator(".ai-copy-banner__band-note").boundingBox();
+    const link = await page.locator(".ai-copy-banner__link").boundingBox();
+    expect(Math.abs(note.y + note.height / 2 - (link.y + link.height / 2))).toBeLessThanOrEqual(4);
+    const tabsTop = await page.locator("[role='tablist']").first().evaluate((el) => el.getBoundingClientRect().top);
+    expect(tabsTop).toBeLessThan(620); // race-detail-pc-band-1280 と同じ線（高さ 720 − 100）
+    // カードの名前と「コピー」の札がカードからはみ出さない
+    const over = await page.locator(".ai-copy-card").evaluateAll((els) => els.map((el) => el.scrollWidth - el.clientWidth));
+    expect(over).toEqual([0, 0, 0, 0]);
   });
 
   test("1200〜1439px はカード4つを1行に並べ、展示の札・集計の切替・開閉と詰める（タブを押し下げない）", async ({ page }) => {

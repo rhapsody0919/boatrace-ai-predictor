@@ -910,7 +910,7 @@
   /* 帯に並べる3つ。余りの幅は AI 用にコピーが取る */
   .race-detail-page-v2 .prediction-section > .official-link-banner {
     /* 「（新しいタブで開きます）」は2行目に回し、幅を AI 用にコピーへ回す */
-    flex: 0 0 300px;
+    flex: 0 0 290px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -982,21 +982,35 @@
     justify-content: space-between;
     min-height: 44px;
     padding: 4px 6px;
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     white-space: nowrap;
   }
 
   .race-detail-page-v2 .ai-copy-card__pill {
     margin: 0;
-    padding: 0 6px;
+    padding: 0 4px;
   }
 
   .race-detail-page-v2 .ai-copy-banner__summary {
     flex: 1 1 auto;
     justify-content: flex-end;
-    gap: 12px;
+    gap: 6px;
     border-top: 0;
     padding-top: 0;
+  }
+
+  /* 断りの全文は見た目だけ消すので、行を増やさず短い断りを行の左に小さく2行で出す（1200px でも1行に収まり、タブを押し下げない） */
+  .race-detail-page-v2 .ai-copy-banner__band-note {
+    display: block;
+    margin-right: auto;
+    color: var(--text-secondary);
+    font-size: var(--font-size-2xs);
+    line-height: 1.25;
+    white-space: pre-line;
+  }
+
+  .race-detail-page-v2 .ai-copy-banner :is(.ai-copy-banner__badge, .ai-copy-banner__switch, .ai-copy-banner__link, .ai-copy-banner__toggle) {
+    font-size: var(--font-size-xs);
   }
 
   .race-detail-page-v2 .ai-copy-banner__settings {
