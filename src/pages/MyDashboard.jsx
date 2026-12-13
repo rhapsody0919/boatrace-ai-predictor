@@ -333,17 +333,18 @@ export default function MyDashboard() {
       <div className={`my-dashboard${drag ? " my-dashboard--dragging" : ""}`}>
         <div className="my-dashboard__head">
           <h1 className="my-dashboard__title">{t("myBoard.title")}</h1>
-          {/* 上の入口（screens §3 のタブの行の右端の代わり。タブの行はレースボードと一緒に出す）。スマホでは
-              ページの末の入口が約3画面下になった（ファン評価 P2） */}
+        </div>
+        <p className="my-dashboard__subtitle">{t("myBoard.subtitle")}</p>
+        <MyBoardTabs tab={tab} onPick={pick}>
+          {/* 上の入口（screens §3 のタブの行の右端）。スマホではページの末の入口が約3画面下になった（ファン評価 P2）。
+              見出しの横に置くと 375px で折り返し、レースのタブでタブの行が 48px 跳ねた */}
           {today && status !== "empty" && editable && (
             // 12個でも押せる。板の頭に「12個まで。1つ外すと足せる」を出す（薄いだけでは理由が分からない。ファン評価 P2）
             <button type="button" className="my-dashboard__add-top" onClick={() => setSheet({ subject: null })}>
               {t("myBoard.add.openShort")}
             </button>
           )}
-        </div>
-        <p className="my-dashboard__subtitle">{t("myBoard.subtitle")}</p>
-        <MyBoardTabs tab={tab} onPick={pick} />
+        </MyBoardTabs>
         {!today && <MyRaceBoard raceId={raceId} entry={entry} />}
         {today && <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})}
           onPickSubject={(card) => setSheet({ subject: card })} />}

@@ -55,6 +55,7 @@
 /* 今日／レースのタブ（race-board.md §2、承認の試作 12/01 の下線のタブ）。押す所は 44px */
 .my-dashboard__tabs {
   display: flex;
+  align-items: center;
   margin: 0 0 12px;
   border-bottom: 1px solid var(--border-hairline);
 }
@@ -149,6 +150,10 @@
 
 .my-race-head__arrow--off {
   opacity: 0.35;
+}
+
+.my-race-head__at {
+  margin: 0;
 }
 
 .my-race-head__mid {
