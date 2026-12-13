@@ -17,7 +17,9 @@ async function open(page, overrides, extraRoutes = async () => {}) {
 
 test("同じ級の並びと類似レースの棒を（全国 n%）つきで出し、中に見出しを重ねない", async ({ page }) => {
   const part = await open(page);
-  await expect(part.locator("h2")).toHaveText("万舟の割合（同じ級の並び・類似レース）");
+  await expect(part.locator("h2")).toHaveText("万舟の割合（3連単1万円以上）");
+  await expect(part.locator(".my-part__more")).toHaveAttribute("href", "/race/2026-10-06-18-10/assist");
+  await expect(part.locator(".my-bet-manshu__disc")).toHaveText("過去の実績の割合で、今日の結果を保証するものではありません。");
   const labels = part.locator(".ta-bar-label");
   await expect(labels.first()).toBeVisible({ timeout: 30000 });
   await expect(labels).toHaveCount(2);

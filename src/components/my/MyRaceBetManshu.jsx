@@ -69,6 +69,8 @@ export default function MyRaceBetManshu({ raceId }) {
   return (
     <div className="my-bet-manshu" style={{ display: "grid", gap: "var(--spacing-2)" }} data-testid="my-race-bet-manshu">
       <BetManshuBody m={st.m} />
+      {/* 万舟の割合は「荒れるか」と読まれるので、ほかの買い目の部品と同じく断りを付ける（ファン評価 P1） */}
+      <p className="ta-note my-bet-manshu__disc">{t("myBoard.raceBody.bet.manshuDisclaimer")}</p>
     </div>
   );
 }
