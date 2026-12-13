@@ -34,7 +34,7 @@ async function race(id, boats, { hasResult = true, status = "normal" } = {}) {
     await db.query(
       `INSERT INTO run_facts(race_id, boat_number, race_date, racer_id, racer_class, course, start_timing, is_flying, finish_mark)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [id, boat, date, racer, o.cls ?? "B1", o.course ?? boat, st, o.flying ?? false, o.mark ?? null],
+      [id, boat, date, racer, "cls" in o ? o.cls : "B1", o.course ?? boat, st, o.flying ?? false, o.mark ?? null],
     );
   }
 }
@@ -106,6 +106,17 @@ before(async () => {
   ]);
   // 順位の付く艇が自分だけ（相手との差に入れない）
   await race("2026-11-08-02-01", [[H, 0.18], [4095, 0.05, { flying: true, mark: "F" }]]);
+  // race_status が NULL でも窓に入る。ST 1 以上・着欄 F（is_flying は false）は順位に入れない。
+  // 順位の付く走が0の選手（4004 は級も NULL）と、残った1艇だけがトップ（4006）
+  await race(
+    "2026-11-09-03-01",
+    [
+      [4004, 1.2, { cls: null }],
+      [4005, 0.1, { mark: "F" }],
+      [4006, 0.14],
+    ],
+    { status: null },
+  );
   // p_until より後
   await race("2026-11-11-01-01", [[A, 0.3], [B, 0.01]]);
 });
@@ -147,6 +158,17 @@ test("234: 窓・順位・相手との差・1コースの走を選手ページ�
   assert.equal(Number(h.top_count), 1);
   assert.equal(Number(h.rel_runs), 0);
   close(h.rel_sum, 0, "H rel_sum");
+
+  const z = rows.get(4004);
+  assert.ok(z, "順位の付く走が0でも行がある");
+  assert.equal(z.racer_class, null);
+  assert.equal(Number(z.window_runs), 1);
+  assert.equal(Number(z.ranked_runs), 0);
+  assert.equal(Number(z.top_count), 0);
+  close(z.st_sum, 0, "4004 st_sum");
+  assert.equal(Number(rows.get(4005).ranked_runs), 0);
+  assert.equal(Number(rows.get(4006).top_count), 1);
+  assert.equal(Number(rows.get(4006).rel_runs), 0);
 
   // 帯の外の選手は返らない
   assert.equal((await compute("service_role", 4001, 4001)).size, 1);

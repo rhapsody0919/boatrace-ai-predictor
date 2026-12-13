@@ -3,8 +3,10 @@
 -- 変更: 表1つと関数1つを足すだけ。既存の表・関数は変えない。冪等（IF NOT EXISTS・CREATE OR REPLACE。ポリシーは DROP POLICY IF EXISTS の後に作る）。
 --   書き手の job と cron の入口は #4734 でマージ済み（scripts/lib/racerStRankingJob.js・api/cron/racer-st-ranking.js）。vercel.json の crons の行は別の PR。
 -- 権限: 表は anon・authenticated が SELECT だけ、書くのは service_role だけ。関数は service_role だけが EXECUTE（run_facts の RLS は service_role の BYPASSRLS で通る）。
--- 適用の前に: 関数として呼んだときの所要（一般の計画）を、SQL エディタで一番人の多い帯 4400〜4499 について測る（db-draft.md「集計の RPC」の最後の項）。4秒を超えたら書き方を替える。
--- 戻し: BEGIN; DROP FUNCTION IF EXISTS public.compute_racer_st_ranking(integer, integer, date, date, integer); DROP TABLE IF EXISTS public.racer_st_ranking; COMMIT;
+-- 所要の測り: 関数として呼んだときの所要（一般の計画）を、一番人の多い帯 4400〜4499 で測る。適用の後、crons の行を足す前に SQL エディタで
+--   SELECT count(*) FROM public.compute_racer_st_ranking(4400, 4499, current_date - 365, current_date - 1, 90); が実物の経路（cron の行が無く mode が off の間は誰も呼ばない）。
+--   4秒（8秒の打ち切りの半分、目安・根拠なし）を超えたら plpgsql の RETURN QUERY EXECUTE … USING に替える。
+-- 戻し: live の後は先に vercel.json の crons の行を外す（外さないと job が毎朝 42P01 で落ちる）。そのうえで BEGIN; DROP FUNCTION IF EXISTS public.compute_racer_st_ranking(integer, integer, date, date, integer); DROP TABLE IF EXISTS public.racer_st_ranking; COMMIT;
 
 BEGIN;
 SET LOCAL lock_timeout = '10s';
