@@ -173,25 +173,4 @@ test.describe("AI用にコピー機能（BOA-194: race-ai-copy）", () => {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(375);
   });
-
-  test("プレビューでコピーされる全文（表と出典を含む）が見られる", async ({
-    page,
-  }) => {
-    await openFixedRaceBeforeStart(page);
-    await expect(page.locator(".ai-copy-btn-banner")).toBeVisible({
-      timeout: 15000,
-    });
-    await openSettings(page);
-    await page.getByRole("button", { name: "コピーされる全文を見る" }).click();
-    const preview = page.getByTestId("ai-copy-preview");
-    await expect(preview).toContainText("| 項目 |");
-    await expect(preview).toContainText("出典: 龍神レーダー");
-    // 「データだけ」に切り替えると質問文が差し替わる
-    await page.getByRole("radio", { name: "データだけ", exact: true }).click();
-    await expect(preview).toContainText("このあと質問します。");
-    // ページ末尾のボタンに、上で選んだ質問が添えられる（BOA-770 ファン評価）
-    await expect(page.locator(".ai-copy-inline")).toContainText(
-      "質問「データだけ」付きでコピーします",
-    );
-  });
 });

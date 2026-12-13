@@ -1,12 +1,11 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import AiCopyButton from "./AiCopyButton";
 import AiCopyBatchButton from "./AiCopyBatchButton";
 import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
 import { useAiCopyBets, useAiCopyScope } from "../../hooks/useAiCopyPrefs";
 import { AI_COPY_SCOPE } from "../../hooks/useAiCopyResearchRows";
-import { AI_COPY_BETS, AI_COPY_BUDGET_RANGE, AI_COPY_PROMPT_TYPES, getAiCopyPromptLabel, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
+import { AI_COPY_BETS, AI_COPY_BUDGET_RANGE, AI_COPY_PROMPT_TYPES, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
 import { trackEvent } from "../../utils/analytics";
 import { aiCopyEventOf } from "../../utils/shareEvents";
 import "./AiCopyBanner.css";
@@ -115,47 +114,19 @@ function BudgetInput({ value, onCommit }) {
   );
 }
 
-// 「変える」を開いた中。渡す範囲・質問の型・質問の例（押すとその質問付きでコピー）・展示前の注意・全文・断り
-function AiCopyBannerSettings({
-  id,
-  raceId,
-  race,
-  venueCode,
-  onCopy,
-  promptType,
-  onPromptTypeChange,
-  exhibitionPublished,
-  buildText,
-  loadResearch,
-  copyExample,
-}) {
+// 「ほかのコピー」を開いた中。質問の例（押すとその質問付きでコピー）・展示前の注意・まとめてコピー・全文
+function AiCopyBannerSettings({ id, raceId, race, venueCode, onCopy, promptType, exhibitionPublished, buildText, loadResearch, copyWith }) {
   const { t } = useTranslation();
-  const [scope, setScope] = useAiCopyScope();
   const [previewOpen, setPreviewOpen] = useState(false);
-  const scopes = [
-    { value: AI_COPY_SCOPE.TABLE, label: t("aiCopy.scopeTable") },
-    { value: AI_COPY_SCOPE.RYUJIN, label: t("aiCopy.scopeRyujin") },
-  ];
   // 承認の画像の並び（1号艇 → 1マーク → 一番気になる）。キーの番号の順とは違う
   const exampleKeys = ["aiCopy.followUp1Material", "aiCopy.followUp3", "aiCopy.followUp2"];
-  const questions = getAiCopyPromptOptions(t).map((o) => ({ value: o.type, label: o.label }));
 
   return (
     <div id={id} className="ai-copy-banner__settings">
-      <p className="ai-copy-banner__label">{t("aiCopy.scopeHeading")}</p>
-      <Choices label={t("aiCopy.scopeHeading")} options={scopes} value={scope} onChange={setScope} />
-      <p className="ai-copy-banner__label">{t("aiCopy.questionHeading")}</p>
-      <Choices
-        label={t("aiCopy.questionHeading")}
-        options={questions}
-        value={promptType}
-        onChange={onPromptTypeChange}
-      />
-      {promptType === AI_COPY_PROMPT_TYPES.BETS && <BetsChoices />}
-      <p className="ai-copy-banner__label ai-copy-banner__label--divided">{t("aiCopy.chipHeading")}</p>
+      <p className="ai-copy-banner__label">{t("aiCopy.chipHeading")}</p>
       <div className="ai-copy-banner__chips">
         {exampleKeys.map((key) => (
-          <button key={key} type="button" className="ai-copy-btn-chip" onClick={() => copyExample(t(key))}>
+          <button key={key} type="button" className="ai-copy-btn-chip" onClick={() => copyWith(promptType, t(key))}>
             {t(key)}
           </button>
         ))}
@@ -176,30 +147,108 @@ function AiCopyBannerSettings({
       {previewOpen && (
         <AiCopyBannerPreviewBody buildText={buildText} loadResearch={loadResearch} promptType={promptType} />
       )}
-      <p className="ai-copy-banner__note">{t("aiCopy.promptDisclaimer")}</p>
-      <p className="ai-copy-banner__note">{t("home.aiIntro.ageNotice")}</p>
     </div>
   );
 }
 
-// 閉じた形が標準（主ボタン・展示の札・使い方の1行・今の設定の1行）。範囲・質問・質問の例・全文は「変える」を開いた中
-export default function AiCopyBanner({
-  raceId,
-  prediction,
-  race,
-  venueCode,
-  promptType,
-  onPromptTypeChange,
-  onCopy,
-}) {
+// カードの2行目。買い目の相談は今の条件（券種・形・点数・予算と配分）を出す
+const CARD_DESC = {
+  [AI_COPY_PROMPT_TYPES.AXIS]: "aiCopy.cardDescAxis",
+  [AI_COPY_PROMPT_TYPES.TURN]: "aiCopy.cardDescTurn",
+  [AI_COPY_PROMPT_TYPES.DATA_ONLY]: "aiCopy.cardDescData",
+};
+
+function betsSummaryOf(t, b) {
+  const parts = [t(`aiCopy.betsTicket${capKey(b.ticket)}`)];
+  if (b.ticket !== "win") parts.push(t(`aiCopy.betsShape${capKey(b.shape)}`));
+  parts.push(t("aiCopy.cardBetsPoints", { n: b.points }));
+  if (b.alloc !== "none") {
+    const amount = t("aiCopy.betsBudget", { amount: b.budget.toLocaleString("ja-JP") });
+    parts.push(`${amount} ${t(`aiCopy.betsAlloc${capKey(b.alloc)}`)}`);
+  }
+  return parts.join(t("listSeparator"));
+}
+
+// 押した後の「コピー済み」は少しの間だけ出す（目安、根拠なし）
+const DONE_MS = 4000;
+
+// 目的のカード（オーナー承認 2026-12-13「目的のカードで1タップ」）。押すとすぐその相談の文をコピーし、選んだ型として覚える。
+// 今の型のカードが帯の主のボタン（.ai-copy-btn-banner。ページ末尾のボタンも同じ型でコピーする）
+function AiCopyCards({ promptType, betsSummary, busy, done, onCard }) {
+  const { t } = useTranslation();
+  return (
+    <div className="ai-copy-banner__cards">
+      {getAiCopyPromptOptions(t).map(({ type, label }) => {
+        const isDone = done === type;
+        return (
+          <button
+            key={type}
+            type="button"
+            className={`ai-copy-card${type === promptType ? " ai-copy-btn-banner" : ""}`}
+            data-done={isDone}
+            aria-busy={busy === type}
+            disabled={busy !== null}
+            onClick={() => onCard(type)}
+          >
+            <span className="ai-copy-card__title">{isDone ? t("aiCopy.cardDone") : label}</span>
+            <span className="ai-copy-card__desc">
+              {type === AI_COPY_PROMPT_TYPES.BETS ? betsSummary : t(CARD_DESC[type])}
+            </span>
+            {!isDone && (
+              <span className="ai-copy-card__pill" aria-hidden="true">
+                {t("aiCopy.cardCopy")}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// 開閉の1行（買い目の条件・ほかのコピー）。開いた中と aria-controls で結ぶ。
+// ほかのコピーは前の「変える」と同じ .ai-copy-banner__toggle（全文・まとめてコピーの試験が辿る）、買い目の条件は __link
+function Disclosure({ open, controls, onClick, children, className }) {
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-expanded={open}
+      aria-controls={controls}
+      onClick={onClick}
+    >
+      {children}
+      <span aria-hidden="true" className="ai-copy-banner__caret" data-open={open}>
+        ▾
+      </span>
+    </button>
+  );
+}
+
+// 押したときにだけ文を組む（カードごとに useAiCopyText を mount すると、展示の取得が押すたびに走る）。
+// 取る間に await が挟まるので、Safari のために ClipboardItem に Promise のまま渡す（AiCopyButton と同じ）
+async function writeClipboard(text) {
+  await (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write
+    ? navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then((x) => new Blob([x], { type: "text/plain" })) })])
+    : text.then((x) => navigator.clipboard.writeText(x)));
+}
+
+// 帯: 見出し・展示の札・使い方・目的のカード4つ・龍神の集計の切替・買い目の条件とほかのコピーの開閉・断り
+export default function AiCopyBanner({ raceId, prediction, race, venueCode, promptType, onPromptTypeChange, onCopy }) {
   const { t } = useTranslation();
   // 開閉は覚えず、毎回閉じた形から（オーナー 2026-12-06「長くてうざい」）
   const [open, setOpen] = useState(false);
-  const [scope] = useAiCopyScope();
+  const [betsOpen, setBetsOpen] = useState(false);
+  const [busy, setBusy] = useState(null);
+  const [done, setDone] = useState(null);
+  const doneTimer = useRef(null);
+  const [scope, setScope] = useAiCopyScope();
+  const [bets] = useAiCopyBets();
   const settingsId = useId();
-  // AiCopyButton自体もisReadyで自身を隠すが、帯の他の要素だけが先に出て肝心のボタンが無い
-  // 壊れて見える状態を避けるため、帯全体をisReadyでゲートする（同じキャッシュ済みフックの再呼び出しのため
-  // 追加のデータ取得コストは発生しない）
+  const betsId = useId();
+  const titleId = useId();
+  useEffect(() => () => clearTimeout(doneTimer.current), []);
+  // 帯の中の要素だけが先に出て、押す物が無い壊れた形を避けるため、帯全体を isReady でゲートする
   const { isReady, exhibitionPublished, buildText, loadResearch, buildTextWithResearch } = useAiCopyText({
     raceId,
     prediction,
@@ -209,58 +258,78 @@ export default function AiCopyBanner({
 
   if (!isReady) return null;
 
-  // 質問の例は、押したときにだけ文を組む（例ごとに useAiCopyText を mount すると、展示の取得が開くたびに走る）。
-  // 取る間に await が挟まるので、Safari のために ClipboardItem に Promise のまま渡す（AiCopyButton と同じ）
-  const copyExample = async (question) => {
-    const text = buildTextWithResearch(promptType, { question });
+  const copyWith = async (type, question = null) => {
+    setBusy(type);
     try {
-      await (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write
-        ? navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then((x) => new Blob([x], { type: "text/plain" })) })])
-        : text.then((x) => navigator.clipboard.writeText(x)));
-      const ev = aiCopyEventOf({ raceId, promptType, place: "banner" });
+      await writeClipboard(buildTextWithResearch(type, { question }));
+      const ev = aiCopyEventOf({ raceId, promptType: type, place: "banner" });
       if (ev) trackEvent(ev.name, ev.params);
       onCopy?.(t("aiCopy.toastSuccess"), "success");
+      if (question) return;
+      setDone(type);
+      clearTimeout(doneTimer.current);
+      doneTimer.current = setTimeout(() => setDone(null), DONE_MS);
     } catch {
       onCopy?.(t("aiCopy.toastError"), "error");
+    } finally {
+      setBusy(null);
     }
   };
-  const scopeLabel = t(scope === AI_COPY_SCOPE.TABLE ? "aiCopy.scopeTable" : "aiCopy.scopeRyujin");
+  const copyCard = (type) => {
+    onPromptTypeChange?.(type);
+    return copyWith(type);
+  };
+  const ryujin = scope === AI_COPY_SCOPE.RYUJIN;
+  const betsSummary = betsSummaryOf(t, bets);
   return (
-    <div className="ai-copy-banner">
+    <section className="ai-copy-banner" aria-labelledby={titleId}>
       <div className="ai-copy-banner__head">
-        <AiCopyButton
-          variant="banner"
-          raceId={raceId}
-          prediction={prediction}
-          race={race}
-          venueCode={venueCode}
-          promptType={promptType}
-          onCopy={onCopy}
-        />
+        <h3 id={titleId} className="ai-copy-banner__title">
+          {t("aiCopy.cardsTitle")}
+        </h3>
         {exhibitionPublished !== null && (
           <span className="ai-copy-banner__badge">
             {t(exhibitionPublished ? "aiCopy.badgeAfter" : "aiCopy.badgeBefore")}
           </span>
         )}
       </div>
-      <p className="ai-copy-banner__usage">{t("aiCopy.bannerUsage")}</p>
-      <div className="ai-copy-banner__summary">
+      <p className="ai-copy-banner__usage">{t("aiCopy.cardsUsage")}</p>
+      <AiCopyCards promptType={promptType} betsSummary={betsSummary} busy={busy} done={done} onCard={copyCard} />
+      <button
+        type="button"
+        role="switch"
+        aria-checked={ryujin}
+        className="ai-copy-banner__switch"
+        onClick={() => setScope(ryujin ? AI_COPY_SCOPE.TABLE : AI_COPY_SCOPE.RYUJIN)}
+      >
+        <span className="ai-copy-banner__switch-track" aria-hidden="true" />
         <span>
-          {t("aiCopy.bannerSummary", { scope: scopeLabel, question: getAiCopyPromptLabel(t, promptType) })}
+          {t("aiCopy.scopeSwitch")}
+          <span className="ai-copy-banner__switch-note">{t("aiCopy.scopeSwitchNote")}</span>
         </span>
-        <button
-          type="button"
-          className="ai-copy-banner__toggle"
-          aria-expanded={open}
-          aria-controls={settingsId}
-          onClick={() => setOpen(!open)}
-        >
-          {t("aiCopy.bannerChange")}
-          <span aria-hidden="true" className="ai-copy-banner__caret" data-open={open}>
-            ▾
-          </span>
-        </button>
+      </button>
+      <div className="ai-copy-banner__summary">
+        <Disclosure className="ai-copy-banner__link" open={betsOpen} controls={betsId} onClick={() => setBetsOpen(!betsOpen)}>
+          {t("aiCopy.betsChange")}
+        </Disclosure>
+        <Disclosure className="ai-copy-banner__toggle" open={open} controls={settingsId} onClick={() => setOpen(!open)}>
+          {t("aiCopy.otherCopies")}
+        </Disclosure>
       </div>
+      {betsOpen && (
+        <div id={betsId} className="ai-copy-banner__settings">
+          <BetsChoices />
+          <button
+            type="button"
+            className="ai-copy-banner__bets-copy"
+            disabled={busy !== null}
+            onClick={() => copyCard(AI_COPY_PROMPT_TYPES.BETS)}
+          >
+            {t("aiCopy.betsCopy")}
+            <small>{betsSummary}</small>
+          </button>
+        </div>
+      )}
       {open && (
         <AiCopyBannerSettings
           id={settingsId}
@@ -269,13 +338,14 @@ export default function AiCopyBanner({
           venueCode={venueCode}
           onCopy={onCopy}
           promptType={promptType}
-          onPromptTypeChange={onPromptTypeChange}
           exhibitionPublished={exhibitionPublished}
           buildText={buildText}
           loadResearch={loadResearch}
-          copyExample={copyExample}
+          copyWith={copyWith}
         />
       )}
-    </div>
+      <p className="ai-copy-banner__note">{t("aiCopy.promptDisclaimer")}</p>
+      <p className="ai-copy-banner__note">{t("home.aiIntro.ageNotice")}</p>
+    </section>
   );
 }

@@ -66,7 +66,7 @@ test.describe("AI用にコピー: 同じ会場の締切前のレースをまと�
 
   test("締切前のレースが1つだけのときはボタンを出さない", async ({ page }) => {
     await openBand(page, { upcoming: false });
-    await expect(page.getByRole("radiogroup").first()).toBeVisible();
+    await expect(page.locator(".ai-copy-btn-chip").first()).toBeVisible();
     await expect(page.locator(".ai-copy-banner__batch-btn")).toHaveCount(0);
   });
 
