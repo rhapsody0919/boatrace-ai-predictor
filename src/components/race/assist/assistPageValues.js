@@ -38,8 +38,8 @@ import {
   placeAxisOf,
 } from "../../../pure/predictionAssistState";
 
-/** 券種で比べる（同じ候補）の行（承認モック 画面1） */
-function buildCompareRows(state, data, bets) {
+/** 券種で比べる（同じ候補）の行（承認モック 画面1）。/my のレースボードの買い目の部品でも使う */
+export function buildCompareRows(state, data, bets) {
   return ASSIST_BET_TYPES.map((t) => {
     const tk = expandTickets(state.bets, data.absentBoats, t.legs, t.ordered);
     const o = data.odds.data?.byType?.[t.id]?.odds ?? null;
@@ -102,8 +102,8 @@ function buildTheoryCtx(c) {
   };
 }
 
-// 欠場で外した組の知らせ・オッズが無いときの文・取得に失敗した部分の知らせ
-function betNotes(state, data, betType, tickets) {
+// 欠場で外した組の知らせ・オッズが無いときの文・取得に失敗した部分の知らせ（/my のレースボードの買い目の部品でも使う）
+export function betNotes(state, data, betType, tickets) {
   // 欠場の艇は候補から外して数える（D-38）。欠場が分かる前に組んだ組は外したことを1行で知らせる
   const removedBoats = data.absentBoats.filter((b) =>
     [1, 2, 3].slice(0, betType.legs).some((k) => state.bets[k].has(b)),
