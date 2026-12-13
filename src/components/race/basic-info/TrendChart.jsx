@@ -227,7 +227,7 @@ function SelectedAxis({ sel, selected, x, W, runAxisKey, n, h, hasUnitLabel }) {
             <line
               x1={gx}
               x2={gx}
-              y1={PAD.t}
+              y1={PAD.t + dy}
               y2={h - PAD.b}
               className="trc-gap"
             />
