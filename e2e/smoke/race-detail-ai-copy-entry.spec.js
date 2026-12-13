@@ -35,8 +35,8 @@ test.describe("AI用にコピー: スマホの1画面目の入口", () => {
       { x: btn.x + btn.width / 2, y: btn.y + btn.height / 2 },
     );
     expect(covered).toBe(false);
-    // 読み上げのために、着いた置き場へフォーカスが移る
-    await expect(page.locator("#race-ai-copy")).toBeFocused();
+    // 読み上げのために、着いた帯へフォーカスが移る
+    await expect(page.locator(".ai-copy-banner")).toBeFocused();
   });
 
   test("1440px: 入口は出さない（帯がタブの上にある）", async ({ page }) => {

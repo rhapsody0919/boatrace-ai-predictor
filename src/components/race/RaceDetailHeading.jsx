@@ -57,21 +57,25 @@ function StageChipView({ stageChip }) {
   ) : null;
 }
 
-// 帯の置き場（PredictionPanelBody の AI用にコピーの包み）へ動かす。読み込み中で帯がまだ無くても、置き場の位置へ動く。
-// 上のタブの中身が後から描かれて置き場が下へずれたら、もう一度合わせる（2回まで。ファン評価 P2）。
-// 動きを減らす設定の人には滑らかに動かさない。読み上げのために、着いた置き場へフォーカスを移す
-export const AI_COPY_ANCHOR_ID = "race-ai-copy";
+// AI用にコピーの帯（結果の後は「結果つきでコピー」）へ動かす。包みの要素を足すと PC の帯の横並び（直の子の指定）が崩れるので、
+// 帯そのものを探す。上のタブの中身が後から描かれて帯が下へずれたら、もう一度合わせる（2回まで。ファン評価 P2）。
+// 動きを減らす設定の人には滑らかに動かさない。読み上げのために、着いた帯へフォーカスを移す
+const findAiCopy = () => document.querySelector(".prediction-section :is(.ai-copy-banner, .ai-copy-result)");
 function jumpToAiCopy() {
-  const el = document.getElementById(AI_COPY_ANCHOR_ID);
-  if (!el) return;
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const go = () => el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-  go();
+  const go = () => {
+    const el = findAiCopy();
+    el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    return el;
+  };
+  const el = go();
+  if (!el) return;
+  el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });
   for (const ms of [900, 2000]) {
     setTimeout(() => {
-      const top = el.getBoundingClientRect().top;
-      if (top < 0 || top > window.innerHeight / 2) go();
+      const top = findAiCopy()?.getBoundingClientRect().top;
+      if (top !== undefined && (top < 0 || top > window.innerHeight / 2)) go();
     }, ms);
   }
 }
