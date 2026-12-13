@@ -5320,7 +5320,7 @@
       "myRace_motor_top2Rate": "모터 2연대율 추이(공식 누적)",
       "myRace_bet_similarTop": "유사 레이스에서 자주 나온 3연단",
       "myRace_bet_manshu": "만주 비율(3연단 1만 엔 이상)",
-      "myRace_bet_ticket": "매표(마크시트・권종으로 비교)",
+      "myRace_bet_ticket": "매표(마크시트, 권종으로 비교)",
       "myRace_motor_top3Rate": "모터 3연대율 추이(공식 누적)",
       "myRace_course_firstRate": "예상 코스 1착률 추이",
       "myRace_course_top2Rate": "예상 코스 2연대율 추이",
