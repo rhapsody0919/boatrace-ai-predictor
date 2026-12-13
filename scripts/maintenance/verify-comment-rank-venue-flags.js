@@ -72,6 +72,12 @@ test("234: 止めるのは UPDATE の1行で、匿名の読みにすぐ効く。
     "SELECT venue_code FROM public.comment_rank_venue_flags WHERE show_rank ORDER BY venue_code",
   );
   assert.deepEqual(rows, [{ venue_code: 10 }]);
+  await db.exec(migration); // 止めた後にもう一度当てても true に戻らない
+  const again = await as(
+    "anon",
+    "SELECT show_rank FROM public.comment_rank_venue_flags WHERE venue_code = 18",
+  );
+  assert.deepEqual(again, [{ show_rank: false }]);
   await assert.rejects(
     as("service_role", "INSERT INTO public.comment_rank_venue_flags (venue_code) VALUES (25)"),
     /check constraint/,

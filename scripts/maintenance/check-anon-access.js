@@ -98,9 +98,9 @@ const MUST_READ = [
   "venue_motor_stats",
   "model_performance_daily",
   "course_daily_counts",
+  "waku_nari_daily_counts",
   // 234: コメント順位（AI）の場の可否（原文・順位の匿名の読みのポリシーが見る）
   "comment_rank_venue_flags",
-  "waku_nari_daily_counts",
 ];
 // 画面・api/ が匿名キーで呼ぶRPC（マイグレーション113の監査結果。これ以外は anon から EXECUTE できない設計）
 const ANON_RPCS = [

@@ -5,6 +5,7 @@
 -- 用途: 原文・順位の表の匿名の読みのポリシーがこの表を EXISTS で見る。止めるのは UPDATE の1行（デプロイを待たない）:
 --   UPDATE public.comment_rank_venue_flags SET show_rank = false, updated_at = now() WHERE venue_code = 18;
 -- 権限: anon・authenticated は SELECT だけ。service_role は SELECT・INSERT・UPDATE・DELETE。関数は作らない。
+-- 止めるのは UPDATE。DELETE は使わない（行を消すと、再適用の ON CONFLICT DO NOTHING が true で入れ直す）。
 -- 戻し: DROP TABLE IF EXISTS public.comment_rank_venue_flags;（原文・順位の表のポリシーがこの表を見るようになった後は、それらを先に落とす）
 
 BEGIN;
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS public.comment_rank_venue_flags (
   show_rank   BOOLEAN     NOT NULL DEFAULT false,
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+COMMENT ON TABLE public.comment_rank_venue_flags IS 'コメント順位（AI）の場ごとの公開の可否。原文・順位の表の匿名の読みのポリシーが EXISTS で見る（234）';
 ALTER TABLE public.comment_rank_venue_flags ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS comment_rank_venue_flags_read ON public.comment_rank_venue_flags;
 CREATE POLICY comment_rank_venue_flags_read ON public.comment_rank_venue_flags FOR SELECT TO anon, authenticated USING (true);
