@@ -33,13 +33,16 @@ function schemaOf(labels) {
   });
 }
 
+// アプリの中の会話から受け継いだ CLAUDE_CODE_* 等があると CLI が別の認証を探して失敗する（2026-12-13）。最小の環境で動かす
+const CLEAN_ENV = { HOME: process.env.HOME, PATH: process.env.PATH, USER: process.env.USER };
+
 function callClaude(race, model, cwd) {
   const labels = race.items.map((x) => x.label);
   const user = race.items.map((x) => `${x.label}: ${x.text}`).join("\n");
   const args = ["-p", user, "--model", model, "--system-prompt-file", PROMPT, "--tools", "", "--setting-sources", "", "--strict-mcp-config",
     "--disable-slash-commands", "--no-session-persistence", "--output-format", "json", "--json-schema", schemaOf(labels)];
   return new Promise((resolve) => {
-    execFile("claude", args, { cwd, timeout: 120000, maxBuffer: 4 << 20 }, (err, stdout, stderr) => {
+    execFile("claude", args, { cwd, env: CLEAN_ENV, timeout: 120000, maxBuffer: 4 << 20 }, (err, stdout, stderr) => {
       // 失敗の理由は stdout の JSON の result か stderr にある（コマンドの文はコメントを含むので残さない）
       const tail = (t) => String(t ?? "").slice(-300);
       try {
@@ -66,7 +69,7 @@ async function main() {
   const done = new Set(fs.existsSync(outFile) ? fs.readFileSync(outFile, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((x) => x.order).map((x) => x.key) : []);
   const todo = fs.readFileSync(inFile, "utf8").trim().split("\n").map((l) => JSON.parse(l))
     .filter((r) => !done.has(r.key) && (!want || want.has(r.key))).slice(0, limit);
-  const cli = execFileSync("claude", ["--version"], { encoding: "utf8" }).trim();
+  const cli = execFileSync("claude", ["--version"], { encoding: "utf8", env: CLEAN_ENV }).trim();
   const tries = new Map();
   for (const l of fs.existsSync(outFile) ? fs.readFileSync(outFile, "utf8").trim().split("\n").filter(Boolean) : []) tries.set(JSON.parse(l).key, JSON.parse(l).attempt ?? 1);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "llm-rank-"));
