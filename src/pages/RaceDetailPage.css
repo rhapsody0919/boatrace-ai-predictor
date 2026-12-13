@@ -952,7 +952,7 @@
 
   /* 帯の中は、目的のカード4つ（見出しだけ）と、展示の札・集計の切替・開閉の1行に詰める。見出し・使い方・断りは見た目だけ消す
      （読み上げには残す。断りは開いた中とコピーの文の末尾にもある） */
-  .race-detail-page-v2 .ai-copy-banner :is(.ai-copy-banner__title, .ai-copy-banner__usage, .ai-copy-card__desc, .ai-copy-card__pill, .ai-copy-banner__switch-note),
+  .race-detail-page-v2 .ai-copy-banner :is(.ai-copy-banner__title, .ai-copy-banner__usage, .ai-copy-card__desc, .ai-copy-banner__switch-note),
   .race-detail-page-v2 .ai-copy-banner > .ai-copy-banner__note {
     position: absolute;
     width: 1px;
@@ -966,18 +966,27 @@
   .race-detail-page-v2 .ai-copy-banner__cards {
     order: -1;
     flex: 1 1 100%;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
   }
 
   .race-detail-page-v2 .ai-copy-banner__head {
     flex: 0 0 auto;
   }
 
+  /* 1行の札: 相談の名と「コピー」の札を横に並べる（押すとコピーすると分かる。ファン評価 P1） */
   .race-detail-page-v2 .ai-copy-card {
-    justify-content: center;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
     min-height: 44px;
     padding: 4px 8px;
-    text-align: center;
+  }
+
+  .race-detail-page-v2 .ai-copy-card__pill {
+    align-self: center;
+    margin-top: 0;
   }
 
   .race-detail-page-v2 .ai-copy-banner__summary {

@@ -123,7 +123,7 @@ function AiCopyBannerSettings({ id, raceId, race, venueCode, onCopy, promptType,
 
   return (
     <div id={id} className="ai-copy-banner__settings">
-      <p className="ai-copy-banner__label">{t("aiCopy.chipHeading")}</p>
+      <p className="ai-copy-banner__label">{t("aiCopy.chipHeadingCards")}</p>
       <div className="ai-copy-banner__chips">
         {exampleKeys.map((key) => (
           <button key={key} type="button" className="ai-copy-btn-chip" onClick={() => copyWith(promptType, t(key))}>
@@ -190,11 +190,11 @@ function AiCopyCards({ promptType, betsSummary, busy, done, onCard }) {
             disabled={busy !== null}
             onClick={() => onCard(type)}
           >
-            <span className="ai-copy-card__title">{isDone ? t("aiCopy.cardDone") : label}</span>
+            <span className="ai-copy-card__title">{isDone ? `✓ ${label}` : label}</span>
             <span className="ai-copy-card__desc">
               {type === AI_COPY_PROMPT_TYPES.BETS ? betsSummary : t(CARD_DESC[type])}
             </span>
-            {!isDone && <span className="ai-copy-card__pill" aria-hidden="true">{t("aiCopy.cardCopy")}</span>}
+            <span className="ai-copy-card__pill">{t(isDone ? "aiCopy.cardDone" : "aiCopy.cardCopy")}</span>
           </button>
         );
       })}

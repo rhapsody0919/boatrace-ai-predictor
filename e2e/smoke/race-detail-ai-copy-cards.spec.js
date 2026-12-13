@@ -84,7 +84,10 @@ test.describe("AI用にコピー: 目的のカード", () => {
     expect(text).not.toContain("軸を自分で決めるための材料");
     expect(text).toContain("結果を保証するものではありません");
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
-    await expect(page.locator(".ai-copy-card[data-done='true']")).toHaveText(/コピー済み/);
+    // 名前は残し（どれを押したか分かる）、「コピー」の札が「コピー済み」に変わる
+    const done = page.locator(".ai-copy-card[data-done='true']");
+    await expect(done.locator(".ai-copy-card__title")).toHaveText("✓ 展開の相談");
+    await expect(done.locator(".ai-copy-card__pill")).toHaveText("コピー済み");
     await expect(page.locator(".ai-copy-btn-banner")).toContainText("1マークの展開と注目艇");
     await expect(page.locator(".ai-copy-inline")).toContainText("質問「展開の相談」付きでコピーします");
     // 「コピー済み」は少しの間だけで、元の名前に戻る
@@ -200,6 +203,8 @@ test.describe("AI用にコピー: 目的のカード", () => {
     // 説明の2行目は見た目だけ消す（読み上げには残る）
     await expect(card(page, "軸の相談")).toContainText("1着候補の材料と、逃す材料を並べる");
     expect((await page.locator(".ai-copy-card__desc").first().boundingBox()).height).toBeLessThanOrEqual(2);
+    // 押すとコピーすると分かるよう、「コピー」の札は残す
+    await expect(card(page, "軸の相談").locator(".ai-copy-card__pill")).toBeVisible();
     const box = await page.locator(".ai-copy-banner").boundingBox();
     expect(box.height).toBeLessThanOrEqual(180); // 目安（根拠なし。実測は約165px）
   });
