@@ -90,3 +90,18 @@
     font-size: var(--font-size-2xs);
   }
 }
+
+/* 推移の線の右端の札（単勝は太い文字とブランド色、複勝は細い文字と灰。TrendLegend の .tl-end と同じ形） */
+.rbr-chart circle.rbr-end-win {
+  fill: var(--brand-accent-primary);
+}
+.rbr-chart circle.rbr-end-place {
+  fill: var(--text-secondary);
+}
+.rbr-chart text.rbr-end-win {
+  fill: var(--brand-accent-primary);
+  font-weight: 700;
+}
+.rbr-chart text.rbr-end-place {
+  fill: var(--text-secondary);
+}

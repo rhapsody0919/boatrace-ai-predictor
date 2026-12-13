@@ -7,7 +7,7 @@
 
 ```sql
 create table if not exists public.comment_rank_venue_flags (
-  venue_code text primary key,             -- 型は races.venue_code に合わせる（事前に確かめる）
+  venue_code smallint primary key check (venue_code between 1 and 24), -- races.venue_code と同じ SMALLINT（001）
   show_raw boolean not null default false, -- 原文を出す
   show_rank boolean not null default false,-- 上位3 の印を出す（徳山 18・三国 10 だけ true）
   updated_at timestamptz not null default now()
@@ -19,14 +19,16 @@ revoke all on public.comment_rank_venue_flags from anon, authenticated;
 grant select on public.comment_rank_venue_flags to anon, authenticated;
 
 insert into public.comment_rank_venue_flags (venue_code, show_raw, show_rank)
-values ('18', true, true), ('10', true, true)
+values (18, true, true), (10, true, true)
 on conflict (venue_code) do nothing;
 do $$ begin
-  if (select count(*) from public.comment_rank_venue_flags where venue_code in ('18','10')) <> 2 then
+  if (select count(*) from public.comment_rank_venue_flags where venue_code in (18, 10)) <> 2 then
     raise exception 'comment_rank_venue_flags: 徳山・三国の2行がそろわない';
   end if;
 end $$;
 ```
+
+場の可否の表はマイグレーション 234 で徳山・三国を true で入れる。そのため**公開の関門は、この表を EXISTS で見る原文の表のマイグレーションが当たった時点へ移る**（234 の審査 P2-2、2026-12-13）。原文の表のマイグレーションは公開として審査し、PGlite の試験に (a) `show_raw=false` の場は匿名で0行 (b) 三国の記者の印（◎〇△×）が匿名から読めない、を入れる。止めるのは UPDATE で、DELETE は使わない（再適用で true に戻る）
 
 原文の表（段1の db-draft で決める）の条件: 版を積む（締切の後の取得で前の版を上書きしない）。キーに文の sha256、初めて見た時刻と最後に見た時刻を持つ（A→B→A と戻ったときに締切の前の最新を誤らない）。匿名の SELECT のポリシーは `exists (select 1 from comment_rank_venue_flags f where f.venue_code = … and f.show_raw)`。受け口の読みは走ごとに最新の1件を返す（DISTINCT ON の RPC か `.range()` の輪。1000行で黙って切らない）。
 
@@ -48,7 +50,7 @@ create table if not exists public.comment_llm_rank_runs (
 -- 実行の終わりに1回だけ書く。見張りはこの表に書かない（失敗は cron の実行の失敗として scrape-monitor へ）
 
 create table if not exists public.comment_llm_ranks (
-  venue_code text not null,
+  venue_code smallint not null,
   race_date date not null,
   race_number smallint not null check (race_number between 1 and 12),
   boat_number smallint not null check (boat_number between 1 and 6),
@@ -96,7 +98,7 @@ grant select, insert, update, delete on public.comment_llm_ranks, public.comment
 
 ## 事後の確かめ（claude_ro）
 
-`pg_class.relrowsecurity`（3表）、`pg_policies`、`has_column_privilege('anon','public.comment_llm_ranks','rank','SELECT')` が false・`is_top3` が true、advisor の security に新しい警告が無いこと。事前に同じ名前の表が無いこと（`to_regclass`）と `races.venue_code` の型。
+`pg_class.relrowsecurity`（3表）、`pg_policies`、`has_column_privilege('anon','public.comment_llm_ranks','rank','SELECT')` が false・`is_top3` が true、advisor の security に新しい警告が無いこと。事前に同じ名前の表が無いこと（`to_regclass`）。
 
 ## 戻し
 
@@ -106,4 +108,4 @@ drop table if exists public.comment_llm_rank_runs;
 drop table if exists public.comment_rank_venue_flags;  -- 段1の原文の表より後に
 ```
 
-止めるだけなら `update public.comment_rank_venue_flags set show_rank = false where venue_code = '<場>';`（デプロイを待たない）。
+止めるだけなら `update public.comment_rank_venue_flags set show_rank = false where venue_code = <場の番号>;`（デプロイを待たない）。

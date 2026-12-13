@@ -23,6 +23,8 @@ const ALIGN_START_INSET = 18;
 
 const slash = (date) => `${Number(date.slice(5, 7))}/${date.slice(8, 10)}`;
 
+const UNIT_LABEL_END = 120;
+
 function scaleOf(seriesByBoat, scale, W, extraValues = []) {
   // 値の無い点（フライング・出遅れ等。印だけ描く）は尺度に入れない。extraValues は重ね書きの値（会場平均など）
   const all = [
@@ -151,7 +153,7 @@ function drawOrder(seriesByBoat, selected) {
 }
 
 // 選んだ艇の日付の目盛り・「最新」・休みの印
-function SelectedAxis({ sel, selected, x, W, runAxisKey, n, h }) {
+function SelectedAxis({ sel, selected, x, W, runAxisKey, n, h, hasUnitLabel }) {
   const { t } = useTranslation();
   if (sel.length === 0) return null;
   // 今節の走の図は日付でなく「N走」（艇ごとに走ったレースは違う。日は図の下の行）
@@ -216,13 +218,16 @@ function SelectedAxis({ sel, selected, x, W, runAxisKey, n, h }) {
         const gxPrev = prev
           ? (x(prev - 1, sel.length) + x(prev, sel.length)) / 2
           : -Infinity;
-        const dy = gx - gxPrev < 70 && k % 2 === 1 ? 12 : 0;
+        // 縦軸の頭の字（「秒（上ほど速い）」）は左端から約 100 まで（英語は約 120）伸びる。札（gx-40 から）が左寄りだと
+        // その字に重なる（375px の ST の履歴、34日あき）ので、そのときも1段下げる
+        const nearUnit = hasUnitLabel && gx - 40 < UNIT_LABEL_END;
+        const dy = (gx - gxPrev < 70 && k % 2 === 1) || nearUnit ? 12 : 0;
         return (
           <g key={i}>
             <line
               x1={gx}
               x2={gx}
-              y1={PAD.t}
+              y1={PAD.t + dy}
               y2={h - PAD.b}
               className="trc-gap"
             />
@@ -404,6 +409,7 @@ export default function TrendChart({
           <XAxis
             {...{ xTicks, at, sel, selected, x, W, n, h }}
             runAxisKey={scale.runAxisKey}
+            hasUnitLabel={Boolean(scale.unitKey)}
           />
           {/* 使う側が線の下に重ねる物（会場平均の線など）。座標は図と同じ */}
           {renderOver?.({ x: xSel, y, W, h, pad: PAD, sel })}

@@ -6,6 +6,8 @@
  * 全部の点に走数を出す（オーナー 2026-11-26）: 横軸は「N走目」と日付の2段、図を押すとその点の走数・日付・値を上に出す
  */
 import { useState } from "react";
+import { endLabelLayout } from "../../pure/endLabelLayout.js";
+import "../common/TrendLegend.css";
 
 const W = 340;
 const H = 224;
@@ -47,24 +49,27 @@ function TopMark({ points, x, y }) {
   );
 }
 
+const pct = (v) => `${Math.round(v).toLocaleString("ja-JP")}%`;
+
 function EndLabels({ last, x, y, index }) {
-  const yw = y(last.win);
-  const yp = y(last.place);
-  // 2つの札が近いときは上下に離す
-  const sep = Math.abs(yw - yp) < 14 ? (yw < yp ? -7 : 7) : 0;
   const lx = x(index) + 6;
-  return (
-    <g>
-      <circle cx={x(index)} cy={yw} r={3.5} fill="var(--brand-accent-primary)" />
-      <text x={lx} y={yw + 4 + sep} fontSize={11} fontWeight={700} fill="var(--brand-accent-primary)">
-        単勝 {Math.round(last.win).toLocaleString("ja-JP")}%
-      </text>
-      <circle cx={x(index)} cy={yp} r={3} fill="var(--text-secondary)" />
-      <text x={lx} y={yp + 4 - sep} fontSize={11} fill="var(--text-secondary)">
-        複勝 {Math.round(last.place).toLocaleString("ja-JP")}%
+  // 2つの札が近いときは、推移の図に共通の endLabelLayout で上下に離す（札の間 14px、図の外へ出さない）
+  const ends = endLabelLayout(
+    [
+      { key: "win", y: y(last.win), text: `単勝 ${pct(last.win)}`, className: "rbr-end-win", r: 3.5 },
+      { key: "place", y: y(last.place), text: `複勝 ${pct(last.place)}`, className: "rbr-end-place", r: 3 },
+    ],
+    { gap: 14, top: PAD.t, bottom: H - PAD.b },
+  );
+  return ends.map((e) => (
+    <g key={e.key} className="tl-end">
+      {e.yy !== e.y && <line x1={x(index) + 3} y1={e.y} x2={lx - 2} y2={e.yy} className="tl-leader" />}
+      <circle cx={x(index)} cy={e.y} r={e.r} className={e.className} />
+      <text x={lx} y={e.yy + 4} className={`tl-end-value ${e.className}`}>
+        {e.text}
       </text>
     </g>
-  );
+  ));
 }
 
 /** 押した位置にいちばん近い点の添字（viewBox の座標に直して比べる） */
@@ -73,8 +78,6 @@ function nearestIndex(event, points, x) {
   const vx = ((event.clientX - box.left) / box.width) * W;
   return points.reduce((best, _, i) => (Math.abs(x(i) - vx) < Math.abs(x(best) - vx) ? i : best), 0);
 }
-
-const pct = (v) => `${Math.round(v).toLocaleString("ja-JP")}%`;
 
 export default function RacerBoatReturnChart({ points }) {
   const { x, y, ticks } = scaleOf(points);
