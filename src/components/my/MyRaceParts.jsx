@@ -5,6 +5,7 @@ import { parseRaceId } from "../../utils/raceId";
 import InlineFetchError from "../InlineFetchError";
 import SeriesTrendChart from "../race/assist/SeriesTrendChart";
 import "./MyRaceMeetScore.css";
+import MyRaceBefore from "./MyRaceBefore.jsx";
 import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
 
 /**
@@ -16,9 +17,8 @@ import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
  */
 
 /** R1c: 直前情報（展示タイム・展示 ST・部品交換） */
-export function MyRaceBeforePart() {
-  const { t } = useTranslation();
-  return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.before.placeholder")}</p>;
+export function MyRaceBeforePart({ raceId }) {
+  return <MyRaceBefore raceId={raceId} />;
 }
 
 import MyRaceRecent10 from "./MyRaceRecent10.jsx";
