@@ -14,6 +14,7 @@ import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { isRaceCancelled } from "../../utils/raceCancellation.js";
 import { parseRaceId } from "../../pure/raceId.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
+import { clearCache } from "../../services/core.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
@@ -33,8 +34,8 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
 });
 
-/** タブの行（今日／レース） */
-export function MyBoardTabs({ tab, onPick }) {
+/** タブの行（今日／レース）。children は行の右端（screens §3 の「＋部品」。今日のタブだけ） */
+export function MyBoardTabs({ tab, onPick, children }) {
   const { t } = useTranslation();
   return (
     <div className="my-dashboard__tabs" role="tablist" aria-label={t("myBoard.tabs.label")}>
@@ -44,11 +45,12 @@ export function MyBoardTabs({ tab, onPick }) {
           {t(`myBoard.tabs.${key}`)}
         </button>
       ))}
+      {children}
     </div>
   );
 }
 
-/** その日の予測（light、30分のキャッシュ。今日のボードの「気になるレース」と同じ鍵）を取る */
+/** その日の予測（light、30分のキャッシュ。今日のボードの「気になるレース」と同じ鍵）を取る。at は取れた時刻、refresh は鍵を消して取り直す */
 function useRaceDay(date) {
   const [state, setState] = useState({ status: "loading", races: null, date });
   const [attempt, setAttempt] = useState(0);
@@ -58,7 +60,7 @@ function useRaceDay(date) {
       (data) => {
         // 失敗を「このレースは無い」にしない（useDatePredictions と同じ fetchFailed の印）
         if (!alive) return;
-        setState(data?.fetchFailed ? { status: "failed", races: null, date } : { status: "ready", races: data?.races ?? [], date });
+        setState(data?.fetchFailed ? { status: "failed", races: null, date } : { status: "ready", races: data?.races ?? [], date, at: new Date() });
       },
       (error) => {
         console.error("レースボードの札の取得に失敗:", error);
@@ -70,7 +72,11 @@ function useRaceDay(date) {
     };
   }, [date, attempt]);
   const retry = () => setAttempt((n) => n + 1);
-  return state.date === date ? { ...state, retry } : { status: "loading", races: null, retry };
+  const refresh = () => {
+    clearCache(`predictions-light-${date}`);
+    retry();
+  };
+  return state.date === date ? { ...state, retry, refresh } : { status: "loading", races: null, retry, refresh };
 }
 
 /** 前・次の R の矢印（同じ場。無い側は押せない札） */
@@ -137,7 +143,7 @@ function MyRaceHeader({ raceId }) {
   const { date } = parseRaceId(raceId);
   const today = getTodayJST();
   const nowHHMM = useNowHHMM(date === today);
-  const { status, races, retry } = useRaceDay(date);
+  const { status, races, retry, refresh, at } = useRaceDay(date);
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "loading") return <div className="my-race-head my-part-loading" aria-hidden="true" />;
   const race = races.find((r) => r.raceId === raceId);
@@ -161,6 +167,13 @@ function MyRaceHeader({ raceId }) {
           <Link className="my-race-head__btn" to={`/race/${raceId}`}>{t("myBoard.race.detail")}</Link>
         </span>
         {level && <p className="my-race-head__disc">{t("myBoard.race.cautionNote")}</p>}
+        {/* 今日の札は30分のキャッシュなので、展示・中止の古さが分かるよう時点と更新を出す（plan §3 の気になるレースと同じ） */}
+        {date === today && at && (
+          <p className="my-pins__at my-race-head__at">
+            {t("myBoard.pins.at", { time: `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}` })}
+            <button type="button" className="my-pins__refresh" onClick={refresh}>{t("myBoard.pins.refresh")}</button>
+          </p>
+        )}
       </div>
       <RaceArrow race={next} dir="next" />
     </div>
