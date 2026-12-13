@@ -30,7 +30,80 @@ end $$;
 
 場の可否の表はマイグレーション 234 で徳山・三国を true で入れる。そのため**公開の関門は、この表を EXISTS で見る原文の表のマイグレーションが当たった時点へ移る**（234 の審査 P2-2、2026-12-13）。原文の表のマイグレーションは公開として審査し、PGlite の試験に (a) `show_raw=false` の場は匿名で0行 (b) 三国の記者の印（◎〇△×）が匿名から読めない、を入れる。止めるのは UPDATE で、DELETE は使わない（再適用で true に戻る）
 
-原文の表（段1の db-draft で決める）の条件: 版を積む（締切の後の取得で前の版を上書きしない）。キーに文の sha256、初めて見た時刻と最後に見た時刻を持つ（A→B→A と戻ったときに締切の前の最新を誤らない）。匿名の SELECT のポリシーは `exists (select 1 from comment_rank_venue_flags f where f.venue_code = … and f.show_raw)`。受け口の読みは走ごとに最新の1件を返す（DISTINCT ON の RPC か `.range()` の輪。1000行で黙って切らない）。
+## 段1: 原文の表（2026-12-14 の案。system-architect の審査の P1 1・P2 5 を直した版）
+
+234 は適用済み（2026-12-14、claude_ro で表・列・2行・権限を確かめた）。この表のマイグレーションが公開の関門になる（上の段落）。マイグレーションの PR にするにはオーナーの例外の承認が別に要る（AGENTS 安全の3）。
+
+徳山・三国の出走表のページ（`scripts/lib/venueYosouPageParser.js`）から、選手ごとの**コメントの文だけ**を版で積む。
+
+- **入れない物**: 徳山のモーター評価の印と三国の記者の評価（◎〇△×）。ADR-0067 の追記（12-13）の「出すもの」に無く、三国の記者の印は権利を書面で確かめるまで出さない。列を持たなければ匿名から読めない（P2-2 の (b)）。パーサーの印は本文の col10 と別の td にある
+- **1行の単位**: 場・選手・文の日付・文の sha256。徳山は、そのページの日を文の日付にする（1日の全レースのページで同じ文のはず。違うときは評価の `makeDayReader` と同じく若い R のページを採る）。三国は、日付つきの履歴の1件ずつを1行にする
+- **sha256**: パーサーの decode の後の文（空白を1つにまとめた形）の UTF-8 の sha256。DB の check で本文との一致を保証する
+- **版の積み方**: 書き手の専用の純関数が、既存の版と取ってきた文から {挿入, 戻り} を作る（`unchangedRows.js` は行ごとの差分しか見ず、戻り（A→B→A）を検知できないので使わない）。新しい sha256 は挿入（`first_seen_at`・`became_latest_at` を入れず既定の now()、全行の鍵の集合をそろえて ignore-duplicates）。前に見た sha256 が最新でなくなった後に戻ってきたときだけ、主キーで絞った UPDATE で `became_latest_at` を書き換える。最新のまま変わらない行は書かない。既存の版の読みに失敗したら throw（全行を書かない）
+- **今の最新**: 鍵（場・選手・文の日付）ごとに `became_latest_at` が最大の行。1要求の中の now() は同じ値なので、書き手が鍵ごとに1件へまとめ、DB は `unique (venue_code, racer_id, comment_date, became_latest_at)` で同時刻を弾く（この索引は最新を引く索引も兼ねる）
+- **三国の範囲**: 表はどのページで見た履歴かを持たない。受け口は三国について、原文の取得のジョブがその D を済ませた後だけ答え、候補を今節（文の日付 ≥ 節の初日の前日、節の初日は races から引く）に絞る。過去分 198日・8,714人で、D の版の履歴が前の節にまたがる選手は0（2026-12-14）
+- **締切の検め**（段3 の受け口）: 受け取りの時刻 < そのレースの締切、かつ受け取りの時点で、その sha256 が鍵の今の最新であること（`first_seen_at < 締切` は受け取りが締切の前なら自動で成り立つので条件にしない）
+- **取得**（段1 のコード）: 日次のジョブ `comment_rank_raw`（`runVenueDailyJob` の型）。指定時刻 JST 05:40、補足 06:10・06:40。対象日 D の races がある場だけ取る（徳山は D−1 のページを、D−1 の races の R だけ。三国は D のページ）。races_init が live でまだ D を済ませていなければ待ち（incomplete、`motorPretestJob.js` と同じ）、最後の起動でも待ちなら error で Slack へ。D の races が全場で0件は error
+- **消さない**: ADR-0067 の追記「保存した行は消さない」に合わせ、service_role に DELETE を渡さない
+
+```sql
+create table if not exists public.comment_rank_raw_comments (
+  venue_code smallint not null check (venue_code in (10, 18)),          -- 場を足すのは ADR-0067 の見直しの契機。そのとき check を直す
+  racer_id integer not null check (racer_id between 1000 and 9999),     -- race_entries.racer_id と同じ INTEGER（001）
+  comment_date date not null,                                           -- 徳山はページの日、三国は履歴の日付
+  text_sha256 text not null,
+  comment_text text not null check (char_length(comment_text) between 1 and 1000), -- 書き手が同じ上限を前もって検め、外れは anomalies へ
+  source_url text not null,
+  first_seen_at timestamptz not null default now(),                     -- 書き換えない（列の権限で守る）
+  became_latest_at timestamptz not null default now(),                  -- 戻り（A→B→A）のときだけ書き換える
+  primary key (venue_code, racer_id, comment_date, text_sha256),
+  unique (venue_code, racer_id, comment_date, became_latest_at),
+  check (text_sha256 = encode(sha256(convert_to(comment_text, 'UTF8')), 'hex')),
+  check ((venue_code = 18 and source_url like 'https://www.boatrace-tokuyama.jp/modules/yosou/%')
+      or (venue_code = 10 and source_url like 'https://www.boatrace-mikuni.jp/modules/yosou/%'))
+);
+comment on table public.comment_rank_raw_comments is 'コメント順位（AI）の原文。場の公式サイトの選手コメントを版で積む。匿名は場の可否の show_raw の場だけ読める（ADR-0067 の追記 2026-12-13）';
+
+alter table public.comment_rank_raw_comments enable row level security;
+drop policy if exists comment_rank_raw_comments_read on public.comment_rank_raw_comments;
+create policy comment_rank_raw_comments_read on public.comment_rank_raw_comments
+  for select to anon, authenticated
+  using (exists (select 1 from public.comment_rank_venue_flags f
+                 where f.venue_code = comment_rank_raw_comments.venue_code and f.show_raw));
+revoke all on public.comment_rank_raw_comments from anon, authenticated, service_role;
+grant select on public.comment_rank_raw_comments to anon, authenticated;
+grant select, insert on public.comment_rank_raw_comments to service_role;
+grant update (became_latest_at) on public.comment_rank_raw_comments to service_role;
+```
+
+- ホスト（`source_url` の check）は過去分の取得（ADR-0101 の追記（2）、2026-12-09〜10）で 200 を返した2つ。既存の `venueEntryCourseStats/venueConfig.js` は徳山を http で持つ（取得の PR で照らす）
+- 匿名は過去の全文と、使われなかった版まで読める。ADR-0067 は再表示を決めただけで、保存した全文の公開の範囲は決めていない。絞るなら `comment_date >= current_date - N` をポリシーに足す（N は目安（根拠なし））。オーナーの判断
+- `became_latest_at` を上書きすると「時刻 T に最新だった版」は後から復元できない。監査は順位の表の `input_sha` で足りる（YAGNI）
+- 全場を止める手: 匿名から場の可否の表の SELECT を REVOKE すると、原文の読みは権限エラーになる（止まる側に倒れる）
+
+### 試験（PGlite、原文の表のマイグレーションに付ける）
+
+1. `show_raw=false` に UPDATE した場は匿名で0行、もう一方の場は読める（P2-2 の (a)）
+2. 表の列が上の8列だけ（印・評価の列が無い。P2-2 の (b)）
+3. 匿名・ログインは INSERT・UPDATE・DELETE が権限エラー
+4. 同じ鍵・同じ sha256 の2回目の挿入は PK で弾かれる
+5. マイグレーションを2回当てても通り、UPDATE で止めた場が戻らない
+6. `inspectMigration` の拒否が0、SECURITY DEFINER の関数を足していない
+7. sha256 と本文が合わない行を弾く
+8. 同じ鍵の同時刻（1要求で2版）を弾く
+9. service_role の `first_seen_at`・本文の UPDATE と DELETE が権限エラー、`became_latest_at` の UPDATE は通る
+10. 234 の表は、このポリシーがあるうちは DROP できない（戻しの順）
+
+書き手の純関数（A→B→A・同じ日のページで文が違う・節の初日・上限を超える文・出力に evaluation・marks の鍵が無い）は、取得の PR の別の verify で試す。
+
+### 適用の前と後（claude_ro）
+
+- 前: `to_regclass('public.comment_rank_raw_comments')` が NULL。234 の2行が `show_raw=t`
+- 後: `relrowsecurity=t`、`pg_policies` が SELECT の1本で `{anon,authenticated}`、`has_column_privilege('service_role','public.comment_rank_raw_comments','first_seen_at','UPDATE')` = f、`has_table_privilege('anon','public.comment_rank_raw_comments','INSERT')` = f、advisor の security に新しい警告が無い
+
+### 戻し
+
+`drop table if exists public.comment_rank_raw_comments;`（234 の表より先に。依存は RLS の式だけで外部キーは無い）
 
 ## 段3: 実行の記録と順位
 
@@ -105,6 +178,7 @@ grant select, insert, update, delete on public.comment_llm_ranks, public.comment
 ```sql
 drop table if exists public.comment_llm_ranks;
 drop table if exists public.comment_llm_rank_runs;
+drop table if exists public.comment_rank_raw_comments;
 drop table if exists public.comment_rank_venue_flags;  -- 段1の原文の表より後に
 ```
 
