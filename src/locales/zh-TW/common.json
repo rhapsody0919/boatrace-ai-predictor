@@ -5313,7 +5313,12 @@
     "placeholder": "內容將在下一版提供",
     "raceBody": {
       "before": {
-        "placeholder": "內容將在下一版提供"
+        "placeholder": "內容將在下一版提供",
+        "boat": "艇",
+        "time": "展示時間",
+        "st": "展示ST",
+        "parts": "零件更換",
+        "notYet": "展示前（展示結束後顯示）"
       },
       "recent10": {
         "placeholder": "內容將在下一版提供",

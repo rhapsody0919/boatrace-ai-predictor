@@ -5313,7 +5313,12 @@
     "placeholder": "中身は次の版で出す",
     "raceBody": {
       "before": {
-        "placeholder": "中身は次の版で出す"
+        "placeholder": "中身は次の版で出す",
+        "boat": "艇",
+        "time": "展示タイム",
+        "st": "展示 ST",
+        "parts": "部品交換",
+        "notYet": "展示前（展示が終わると出る）"
       },
       "recent10": {
         "placeholder": "中身は次の版で出す",

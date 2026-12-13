@@ -5313,7 +5313,12 @@
     "placeholder": "내용은 다음 버전에서 제공합니다",
     "raceBody": {
       "before": {
-        "placeholder": "내용은 다음 버전에서 제공합니다"
+        "placeholder": "내용은 다음 버전에서 제공합니다",
+        "boat": "정",
+        "time": "전시 타임",
+        "st": "전시 ST",
+        "parts": "부품 교환",
+        "notYet": "전시 전 (전시가 끝나면 표시)"
       },
       "recent10": {
         "placeholder": "내용은 다음 버전에서 제공합니다",
