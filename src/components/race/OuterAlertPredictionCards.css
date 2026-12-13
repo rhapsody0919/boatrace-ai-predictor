@@ -50,8 +50,37 @@
 /* display:flex で消える開閉の印を足す（押せると分かるように） */
 .oapc-all summary::before { content: "▸"; color: var(--text-secondary); }
 .oapc-all[open] summary::before { content: "▾"; }
-.oapc-all ol { list-style: none; margin: 4px 0 0; padding: 0 6px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(7.6em, 1fr)); gap: 1px 10px; max-height: 14em; overflow-y: auto; font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
+.oapc-all ol { list-style: none; margin: 4px 0 0; padding: 0 6px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); /* 7.6em では「60 6-3-1 0.1%未満」が枠からはみ出た（2026-12-14） */ gap: 1px 10px; max-height: 14em; overflow-y: auto; font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
 .oapc-all li { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; }
 .oapc-all li .n { min-width: 2em; text-align: right; color: var(--text-secondary); }
 .oapc-all li b { margin-left: auto; }
 .oapc-sum, .oapc-disc { margin: 0.5rem 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); }
+
+/* PC の並び（オーナー 2026-12-13「PC表示は美しい最適なUIUXに」、visual-designer とファン評価の点検）。375px は変えない */
+@media (min-width: 1024px) {
+  /* 1行1艇の棒は親の幅いっぱいに伸ばさない（1440px で棒が約830px、名前と%が約1,000px 離れた） */
+  .oapc-row { max-width: 680px; }
+  /* 断りが文節の途中（「住｜む」）で折れないように。対応しないブラウザは今のまま */
+  .oapc-disc { word-break: auto-phrase; }
+  /* 120通り: 上から下へ順位が進む列にし、中の縦スクロールをやめる（91位以下が隠れた） */
+  .oapc-all ol { --oapc-rows: 20; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--oapc-rows), auto); max-height: none; overflow: visible; gap: 1px 16px; }
+  .oapc-all li { gap: 6px; }
+  .oapc-all li .n { min-width: 2.6em; }
+}
+/* 1024〜1199px は1列のまま。1着・2着のカードの中だけ「表｜押した組の3着」を横に並べる */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .oapc-card--fs { display: grid; grid-template-columns: 420px minmax(260px, 1fr); grid-template-areas: "h h" "lead lead" "grid third"; column-gap: 24px; align-items: start; }
+  .oapc-card--fs > h3 { grid-area: h; }
+  .oapc-card--fs > .oapc-lead { grid-area: lead; }
+  .oapc-card--fs > .oapc-grid { grid-area: grid; }
+  .oapc-card--fs > .oapc-third { grid-area: third; margin-top: 0; }
+}
+/* 1200px 以上は「着順の見込み｜1着・2着の見込み」の2列（.race-split と同じ 1:1、2枚の高さをそろえる）。120通りと断りは下に全幅（開いたとき6列で入る） */
+@media (min-width: 1200px) {
+  .oapc { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "finish fs" "all all"; }
+  .oapc-card--finish { grid-area: finish; }
+  .oapc-card--fs { grid-area: fs; }
+  .oapc-card--all { grid-area: all; }
+  .oapc-grid, .oapc-third { max-width: 480px; }
+  .oapc-c { font-size: var(--font-size-xs); }
+}

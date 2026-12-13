@@ -83,7 +83,7 @@ function FinishRows({ raceId, row, players }) {
     1,
   );
   return (
-    <section className="oapc-card" data-testid="oapc-finish">
+    <section className="oapc-card oapc-card--finish" data-testid="oapc-finish">
       {/* 「新しい」の札と読み方の「?」（モック版15）。札はタブの最初の見出しに1つだけ。外す時期は公開（機能フラグを有効にする）のときに決める */}
       <h3>
         着順の見込み
@@ -162,7 +162,7 @@ function FirstSecond({ p }) {
   const [sel, setSel] = useState(top);
   const [si, sj] = sel;
   return (
-    <section className="oapc-card" data-testid="oapc-first-second">
+    <section className="oapc-card oapc-card--fs" data-testid="oapc-first-second">
       <h3>
         1着・2着の見込み
         <TermHintButton termKey="outerAlertFirstSecond" />
@@ -269,7 +269,7 @@ export default function OuterAlertPredictionCards({ raceId, players = [] }) {
     <div className="oapc" id="ai-prediction-finish">
       <FinishRows raceId={raceId} row={state.row} players={players} />
       <FirstSecond p={state.row.p_trifecta} />
-      <section className="oapc-card">
+      <section className="oapc-card oapc-card--all">
         <AllTrifecta p={state.row.p_trifecta} />
         <p className="oapc-disc">
           AI
