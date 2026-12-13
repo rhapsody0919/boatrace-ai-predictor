@@ -191,9 +191,7 @@ function AiCopyCards({ promptType, betsSummary, busy, done, onCard }) {
             onClick={() => onCard(type)}
           >
             <span className="ai-copy-card__title">{isDone ? `✓ ${label}` : label}</span>
-            <span className="ai-copy-card__desc">
-              {type === AI_COPY_PROMPT_TYPES.BETS ? betsSummary : t(CARD_DESC[type])}
-            </span>
+            <span className="ai-copy-card__desc">{type === AI_COPY_PROMPT_TYPES.BETS ? betsSummary : t(CARD_DESC[type])}</span>
             <span className="ai-copy-card__pill">{t(isDone ? "aiCopy.cardDone" : "aiCopy.cardCopy")}</span>
           </button>
         );
@@ -206,17 +204,9 @@ function AiCopyCards({ promptType, betsSummary, busy, done, onCard }) {
 // ほかのコピーは前の「変える」と同じ .ai-copy-banner__toggle（全文・まとめてコピーの試験が辿る）、買い目の条件は __link
 function Disclosure({ open, controls, onClick, children, className }) {
   return (
-    <button
-      type="button"
-      className={className}
-      aria-expanded={open}
-      aria-controls={controls}
-      onClick={onClick}
-    >
+    <button type="button" className={className} aria-expanded={open} aria-controls={controls} onClick={onClick}>
       {children}
-      <span aria-hidden="true" className="ai-copy-banner__caret" data-open={open}>
-        ▾
-      </span>
+      <span aria-hidden="true" className="ai-copy-banner__caret" data-open={open}>▾</span>
     </button>
   );
 }
@@ -228,12 +218,7 @@ function ScopeSwitch() {
   const ryujin = scope === AI_COPY_SCOPE.RYUJIN;
   return (
     <label className="ai-copy-banner__switch">
-      <input
-        type="checkbox"
-        role="switch"
-        checked={ryujin}
-        onChange={() => setScope(ryujin ? AI_COPY_SCOPE.TABLE : AI_COPY_SCOPE.RYUJIN)}
-      />
+      <input type="checkbox" role="switch" checked={ryujin} onChange={() => setScope(ryujin ? AI_COPY_SCOPE.TABLE : AI_COPY_SCOPE.RYUJIN)} />
       <span>
         {t("aiCopy.scopeSwitch")}
         <span className="ai-copy-banner__switch-note">{t("aiCopy.scopeSwitchNote")}</span>
@@ -319,12 +304,7 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
       {betsOpen && (
         <div id={betsId} className="ai-copy-banner__settings">
           <BetsChoices />
-          <button
-            type="button"
-            className="ai-copy-banner__bets-copy"
-            disabled={busy !== null}
-            onClick={() => copyWith(AI_COPY_PROMPT_TYPES.BETS)}
-          >
+          <button type="button" className="ai-copy-banner__bets-copy" disabled={busy !== null} onClick={() => copyWith(AI_COPY_PROMPT_TYPES.BETS)}>
             {t("aiCopy.betsCopy")}
             <small>{betsSummary}</small>
           </button>
