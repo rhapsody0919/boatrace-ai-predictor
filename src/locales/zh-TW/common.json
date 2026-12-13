@@ -287,6 +287,7 @@
     "metaTitleCancelled": "{{venue}} 第{{race}}場 中止（{{date}}）- 龍神雷達",
     "metaDescriptionCancelled": "{{date}}{{venue}}第{{race}}場比賽已中止。可在龍神雷達查看同一天其他比賽的出賽表與AI預測。",
     "backToList": "← 返回比賽一覽",
+    "aiCopyJump": "問 AI",
     "notFound": "找不到比賽",
     "pastPredictionsBreadcrumb": "過往比賽結果",
     "noDataForDate": "此日期尚無預測資料",

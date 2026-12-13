@@ -964,3 +964,53 @@
     flex: 1 1 100%;
   }
 }
+
+/* 見出しの「← レース一覧に戻る」の行。スマホは同じ行に AI用にコピーへの入口（オーナー承認 2026-12-13） */
+.race-detail-back-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.race-detail-back-row .back-link {
+  margin-bottom: 0;
+}
+
+/* 地は半透明の青、字は AI用にコピーの帯の文字と同じ（ライト primary-700・ダーク primary-400。700 はダークで AA に届かない） */
+.race-detail-ai-jump {
+  --race-ai-jump-fg: var(--color-primary-700);
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-primary-alpha-30);
+  border-radius: 999px;
+  background: var(--color-primary-alpha-10);
+  color: var(--race-ai-jump-fg);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-theme="dark"] .race-detail-ai-jump {
+  --race-ai-jump-fg: var(--color-primary-400);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .race-detail-ai-jump {
+    --race-ai-jump-fg: var(--color-primary-400);
+  }
+}
+
+/* PC は帯がタブの上（1画面目）にあるので入口は要らない */
+@media (min-width: 769px) {
+  .race-detail-ai-jump {
+    display: none;
+  }
+}
+
+/* 動いた先が上に固定の見出しの下に隠れないように */
+.race-ai-copy-anchor {
+  scroll-margin-top: 88px;
+}

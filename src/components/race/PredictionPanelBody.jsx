@@ -10,6 +10,7 @@ import { isAnalogyFinderEnabled } from "../../config/featureFlags";
 import AssistEntryRow from "./assist/AssistEntryRow";
 import AiCopyBanner from "./AiCopyBanner";
 import AiCopyButton, { AiCopyResultButton } from "./AiCopyButton";
+import { AI_COPY_ANCHOR_ID } from "./RaceDetailHeading.jsx";
 import Toast from "../Toast";
 import RaceTabs from "./RaceTabs";
 import { OfficialLinkBanner, StatusBanner } from "./PredictionPanelBanners";
@@ -54,29 +55,33 @@ function PanelLinks({ c, showAiCopyResult }) {
     <>
       <OfficialLinkBanner officialUrl={c.officialUrl} t={c.t} />
 
-      {/* AI用にコピー（BOA-194）: 結果未確定・中止でないレースのみ、外部AIツールで独自分析したいユーザー向け */}
-      {c.showAiCopy && (
-        <AiCopyBanner
-          raceId={analysisRaceId}
-          prediction={c.prediction}
-          race={c.selectedRace}
-          venueCode={venueCode}
-          promptType={c.aiCopyPromptType}
-          onPromptTypeChange={c.setAiCopyPromptType}
-          onCopy={c.handleAiCopy}
-        />
-      )}
+      {/* 見出しの「AI に相談 ↓」が動かす先（スマホ） */}
+      <div id={AI_COPY_ANCHOR_ID} className="race-ai-copy-anchor">
 
-      {/* 結果が確定した（中止でない）レースでは、帯の代わりに「結果つきでコピー」（G1 作り直し 5/5） */}
-      {showAiCopyResult && (
-        <AiCopyResultButton
-          raceId={analysisRaceId}
-          prediction={c.prediction}
-          race={c.selectedRace}
-          venueCode={venueCode}
-          onCopy={c.handleAiCopy}
-        />
-      )}
+        {/* AI用にコピー（BOA-194）: 結果未確定・中止でないレースのみ、外部AIツールで独自分析したいユーザー向け */}
+        {c.showAiCopy && (
+          <AiCopyBanner
+            raceId={analysisRaceId}
+            prediction={c.prediction}
+            race={c.selectedRace}
+            venueCode={venueCode}
+            promptType={c.aiCopyPromptType}
+            onPromptTypeChange={c.setAiCopyPromptType}
+            onCopy={c.handleAiCopy}
+          />
+        )}
+
+        {/* 結果が確定した（中止でない）レースでは、帯の代わりに「結果つきでコピー」（G1 作り直し 5/5） */}
+        {showAiCopyResult && (
+          <AiCopyResultButton
+            raceId={analysisRaceId}
+            prediction={c.prediction}
+            race={c.selectedRace}
+            venueCode={venueCode}
+            onCopy={c.handleAiCopy}
+          />
+        )}
+      </div>
     </>
   );
 }

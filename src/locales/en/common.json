@@ -289,6 +289,7 @@
     "metaTitleCancelled": "{{venue}} Race {{race}} Cancelled ({{date}}) - Ryujin Radar",
     "metaDescriptionCancelled": "{{venue}} Race {{race}} on {{date}} has been cancelled. Check race cards and AI predictions for other races on the same day on Ryujin Radar.",
     "backToList": "← Back to race list",
+    "aiCopyJump": "Ask AI",
     "notFound": "Race not found",
     "pastPredictionsBreadcrumb": "Past Race Results",
     "noDataForDate": "No prediction data is available for this date yet.",

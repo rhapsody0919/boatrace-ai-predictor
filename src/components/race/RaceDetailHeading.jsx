@@ -57,6 +57,12 @@ function StageChipView({ stageChip }) {
   ) : null;
 }
 
+// 帯の置き場（PredictionPanelBody の AI用にコピーの包み）へ動かす。読み込み中で帯がまだ無くても、置き場の位置へ動く
+export const AI_COPY_ANCHOR_ID = "race-ai-copy";
+function jumpToAiCopy() {
+  document.getElementById(AI_COPY_ANCHOR_ID)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 export function RaceDetailHeader({
   t,
   i18n,
@@ -103,9 +109,19 @@ export function RaceDetailHeader({
             </>
           )}
       </h1>
-      <Link to={raceListLink} className="back-link">
-        {t("raceDetailPage.backToList")}
-      </Link>
+      <div className="race-detail-back-row">
+        <Link to={raceListLink} className="back-link">
+          {t("raceDetailPage.backToList")}
+        </Link>
+        {/* スマホは AI用にコピーの帯がタブの中身の下（約2,300px 先）にあるので、1画面目から飛べる入口を置く
+            （オーナー承認 2026-12-13。768px 以下だけ、PC は帯がタブの上にあるので CSS で隠す）。中止のレースは帯が無い */}
+        {racePrediction && !isRaceCancelled(racePrediction) && (
+          <button type="button" className="race-detail-ai-jump" onClick={jumpToAiCopy}>
+            {t("raceDetailPage.aiCopyJump")}
+            <span aria-hidden="true"> ↓</span>
+          </button>
+        )}
+      </div>
     </header>
   );
 }
