@@ -15,6 +15,20 @@ test("今日のレースの札に時点と更新が出て、更新を押して�
   await expect(page.getByTestId("my-race-head").getByRole("button", { name: "更新" })).toBeVisible();
 });
 
+test("時点はキャッシュに入った時刻で、タブを替えて描き直しても描いた時刻にならない", async ({ page }) => {
+  await page.goto("/my?race=2026-12-05-12-11", { waitUntil: "domcontentloaded" });
+  const head = page.getByTestId("my-race-head");
+  await expect(head.getByText("18:15 時点")).toBeVisible({ timeout: 20000 });
+  // 10分後に今日のタブへ替えてレースのタブへ戻る（札は描き直すが、予測はメモリのキャッシュから出る。light は 500KB を超え
+  // localStorage に入らないので、開き直しではキャッシュが消える）。札の時点は取った 18:15 のまま
+  await page.clock.setFixedTime(new Date("2026-12-05T18:25:00+09:00"));
+  await page.getByRole("tab", { name: "今日" }).click();
+  await expect(page.getByTestId("my-race-head")).toHaveCount(0);
+  await page.getByRole("tab", { name: "レース" }).click();
+  await expect(page.getByTestId("my-race-head").getByText("住之江 11R")).toBeVisible({ timeout: 20000 });
+  await expect(page.getByTestId("my-race-head").getByText("18:15 時点")).toBeVisible();
+});
+
 test("375px で今日とレースのタブを切り替えてもタブの行の位置が変わらない", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 700 });
   await page.goto("/my", { waitUntil: "domcontentloaded" });

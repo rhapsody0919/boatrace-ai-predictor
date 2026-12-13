@@ -14,12 +14,15 @@ import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { isRaceCancelled } from "../../utils/raceCancellation.js";
 import { parseRaceId } from "../../pure/raceId.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
-import { clearCache } from "../../services/core.js";
+import { cachedAt, clearCache } from "../../services/core.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
 import { trackEvent } from "../../utils/analytics.js";
+
+// 「HH:MM 時点」は締切と同じ日本時間で書く（端末の時計の地域に依らない）
+const HHMM_JST = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 // card の id の「.」は i18next の区切りなので、訳のキーでは「_」にする
 const raceNameKey = (card) => `myBoard.raceParts.${card.replaceAll(".", "_")}`;
@@ -50,17 +53,18 @@ export function MyBoardTabs({ tab, onPick, children }) {
   );
 }
 
-/** その日の予測（light、30分のキャッシュ。今日のボードの「気になるレース」と同じ鍵）を取る。at は取れた時刻、refresh は鍵を消して取り直す */
+/** その日の予測（light、30分のキャッシュ。今日のボードの「気になるレース」と同じ鍵）を取る。at はキャッシュに入った（取った）時刻、refresh は鍵を消して取り直す */
 function useRaceDay(date) {
   const [state, setState] = useState({ status: "loading", races: null, date });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
+    const key = `predictions-light-${date}`;
     getPredictions(date, { light: true }).then(
       (data) => {
         // 失敗を「このレースは無い」にしない（useDatePredictions と同じ fetchFailed の印）
         if (!alive) return;
-        setState(data?.fetchFailed ? { status: "failed", races: null, date } : { status: "ready", races: data?.races ?? [], date, at: new Date() });
+        setState(data?.fetchFailed ? { status: "failed", races: null, date } : { status: "ready", races: data?.races ?? [], date, at: new Date(cachedAt(key) ?? Date.now()) });
       },
       (error) => {
         console.error("レースボードの札の取得に失敗:", error);
@@ -161,19 +165,20 @@ function MyRaceHeader({ raceId }) {
         {date !== today && <span>{t("myBoard.race.date", { m, d })}</span>}
         <span>{t("myBoard.pins.deadline", { time: String(race.startTime).slice(0, 5) })}</span>
         <span className="my-race-head__tag">{raceStateLabel(race, now, t)}</span>
+        {/* 札の状態（展示・中止・注意度）は30分のキャッシュなので、取った時刻と更新を状態の札の横に置く（plan §3 の気になるレースと同じ）。
+            下の部品（直前情報等）は別の取得で、この更新では変わらない */}
+        {date === today && at && (
+          <span className="my-pins__at my-race-head__at">
+            {t("myBoard.pins.at", { time: HHMM_JST.format(at) })}
+            <button type="button" className="my-pins__refresh" onClick={refresh}>{t("myBoard.pins.refresh")}</button>
+          </span>
+        )}
         {level && <InCautionBadge level={level} />}
         <span className="my-race-head__acts">
           {date === today && <RacePinButton raceId={raceId} />}
           <Link className="my-race-head__btn" to={`/race/${raceId}`}>{t("myBoard.race.detail")}</Link>
         </span>
         {level && <p className="my-race-head__disc">{t("myBoard.race.cautionNote")}</p>}
-        {/* 今日の札は30分のキャッシュなので、展示・中止の古さが分かるよう時点と更新を出す（plan §3 の気になるレースと同じ） */}
-        {date === today && at && (
-          <p className="my-pins__at my-race-head__at">
-            {t("myBoard.pins.at", { time: `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}` })}
-            <button type="button" className="my-pins__refresh" onClick={refresh}>{t("myBoard.pins.refresh")}</button>
-          </p>
-        )}
       </div>
       <RaceArrow race={next} dir="next" />
     </div>

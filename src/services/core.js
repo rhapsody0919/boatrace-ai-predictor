@@ -244,6 +244,11 @@ export function withCache(
   return promise;
 }
 
+// キャッシュに入れた時刻（ミリ秒）。無ければ null。画面の「HH:MM 時点」を、出した時刻でなくデータを取った時刻にする
+export function cachedAt(key) {
+  return cache.memory.get(key)?.timestamp ?? readCacheEntry(CACHE_PREFIX + key)?.timestamp ?? null;
+}
+
 // キャッシュクリア（手動更新時に使用）
 export function clearCache(key = null) {
   cache.clear(key);
