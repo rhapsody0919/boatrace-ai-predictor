@@ -177,3 +177,29 @@
     display: none;
   }
 }
+
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14、札・数字は 13px を下限）。
+   スマホの 11.2〜12.8px はそのまま */
+@media (min-width: 1200px) {
+  .upcoming-deadline__time {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .upcoming-deadline__badge,
+  .upcoming-deadline__racer-rank {
+    font-size: var(--font-size-2xs);
+  }
+
+  /* カードは高さ 64px 固定で溢れを隠すので、札の行の高さを詰めて下の行に収める（字 13px で約 18.5px） */
+  .upcoming-deadline__badge {
+    line-height: 1.3;
+  }
+
+  /* 艇番の箱は字に合わせて広げる（17.6px の箱に 13px の字は窮屈） */
+  .upcoming-deadline__boat {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--font-size-2xs);
+    line-height: 1;
+  }
+}

@@ -13,7 +13,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useLocalizedPath } from "../hooks/useLocalizedPath";
 import { getRaceStageBadge } from "../constants/raceStageConfig";
 import {
   raceNumberLabel,
@@ -25,6 +24,7 @@ import {
   UPCOMING_MOBILE_VISIBLE,
 } from "../pure/upcomingDeadlineRaces";
 import InCautionBadge from "./race/InCautionBadge";
+import { useRaceLink } from "../hooks/useRaceLink";
 import "./UpcomingDeadlineRaces.css";
 
 const FINAL_BADGE = getRaceStageBadge("優勝戦");
@@ -47,13 +47,15 @@ function moreLabel(t, rows) {
 
 function RaceRow({ row, hidden }) {
   const { t } = useTranslation();
-  const localize = useLocalizedPath();
+  // 行き先はレース詳細（/my の中ではマイボードのレースボード。useRaceLink）
+  const link = useRaceLink()(row.raceId);
   return (
     <li
       className={`upcoming-deadline__item${hidden ? " upcoming-deadline__item--more" : ""}`}
     >
       <Link
-        to={localize(`/race/${row.raceId}`)}
+        to={link.to}
+        state={link.state}
         className="upcoming-deadline__link"
       >
         <span className="upcoming-deadline__top">

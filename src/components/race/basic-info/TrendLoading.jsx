@@ -19,9 +19,11 @@ export default function TrendLoading({
     <div className="race-split trc-split" aria-busy="true">
       <div className="race-split__main">
         <div className="trc-chartbox trc-loading-box">
+          {/* 本物の図の .trc-svg と別の名前にする。同じ名前だと、図が出たのを待つ試験が読み込み中の空の図を拾い、
+              測る間に本物と入れ替わって箱が取れず落ちた（#4798 の後の basic-info-trend-default） */}
           <svg
             ref={ref}
-            className="trc-svg"
+            className="trc-loading-svg"
             viewBox={`0 0 ${W} ${height}`}
             aria-hidden="true"
           />

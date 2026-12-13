@@ -1,0 +1,82 @@
+/**
+ * トップと /today の「今日走る新人」の組み立て（spec FR-2、承認モック4版の2）。材料は rookie_daily の今日の行（前日までの記録）、
+ * そのレースの races・race_entries、outer_alert_daily.rookie_monthly_avg（新人全体の月ごとの3着内）。
+ * 並びは次の締切の近い順で、%の大きい順にはしない（spec）。今日の分を走り終えた新人は一覧に出さない。
+ */
+
+const MONTHS_SHOWN = 6;
+
+/** "YYYY-MM" から n か月前までの6つの月（古い順） */
+export function lastMonths(raceDate, count = MONTHS_SHOWN) {
+  let y = Number(raceDate.slice(0, 4));
+  let m = Number(raceDate.slice(5, 7));
+  if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) {
+    throw new RangeError(`日が YYYY-MM-DD でない: ${raceDate}`);
+  }
+  const out = [];
+  for (let i = 0; i < count; i += 1) {
+    out.unshift(`${y}-${String(m).padStart(2, "0")}`);
+    [y, m] = m === 1 ? [y - 1, 12] : [y, m - 1];
+  }
+  return out;
+}
+
+/** 記録上の最初の走の日から今日までを「1年2か月」「7か月」「12日」で（暦の月で数え、日が足りなければ1か月引く） */
+export function debutSpan(firstRunDate, today) {
+  const [fy, fm, fd] = firstRunDate.split("-").map(Number);
+  const [ty, tm, td] = today.split("-").map(Number);
+  let months = (ty - fy) * 12 + (tm - fm) - (td < fd ? 1 : 0);
+  if (months < 0) throw new RangeError(`最初の走の日 ${firstRunDate} が今日 ${today} より後`);
+  if (months === 0) {
+    const days = Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
+    return `${days}日`;
+  }
+  const y = Math.floor(months / 12);
+  months %= 12;
+  if (y === 0) return `${months}か月`;
+  return months === 0 ? `${y}年` : `${y}年${months}か月`;
+}
+
+/** 月ごとの3着内の割合（走の無い月は null）。avg は新人全体の同じ月 */
+export function monthlySeries(monthlyTop3, monthlyAvg, raceDate) {
+  const own = new Map(monthlyTop3.map((x) => [x.m, x]));
+  const avg = new Map((monthlyAvg ?? []).map((x) => [x.m, x]));
+  const rate = (x) => (x && x.n > 0 ? x.top3 / x.n : null);
+  return lastMonths(raceDate).map((m) => ({
+    m,
+    n: own.get(m)?.n ?? 0,
+    top3: own.get(m)?.top3 ?? 0,
+    rate: rate(own.get(m)),
+    avg: rate(avg.get(m)),
+  }));
+}
+
+/**
+ * @param {object[]} rows rookie_daily の今日の行
+ * @param {Map<string, {venue_code:number, race_number:number, start_time:string|null, cancelled:boolean}>} races
+ * @param {Map<string, Map<number, {boat:number, name:string, grade:string}>>} entriesByRacer racer_id→race_id→艇
+ * @param {string|null} nowHHMM JST の "HH:MM"
+ */
+export function listRookiesToday(rows, races, entriesByRacer, nowHHMM, monthlyAvg, today) {
+  const items = [];
+  for (const r of rows) {
+    const next = r.race_ids
+      .map((id) => ({ id, race: races.get(id), entry: entriesByRacer.get(r.racer_id)?.get(id) }))
+      .filter(({ race, entry }) => race && entry && !race.cancelled && race.start_time)
+      .filter(({ race }) => nowHHMM === null || race.start_time.slice(0, 5) > nowHHMM)
+      .sort((a, b) => a.race.start_time.localeCompare(b.race.start_time))[0];
+    if (!next) continue;
+    items.push({
+      racer_id: r.racer_id,
+      race_id: next.id,
+      start_time: next.race.start_time.slice(0, 5),
+      venue_code: next.race.venue_code,
+      race_number: next.race.race_number,
+      ...next.entry,
+      span: debutSpan(r.first_run_date, today),
+      runs: r.runs_before,
+      series: monthlySeries(r.monthly_top3, monthlyAvg, today),
+    });
+  }
+  return items.sort((a, b) => a.start_time.localeCompare(b.start_time) || a.race_id.localeCompare(b.race_id));
+}

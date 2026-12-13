@@ -214,4 +214,9 @@
   .venue-grid-card__badges {
     min-height: 1.25rem;
   }
+
+  /* 夜の開催の印（🌙）も札と同じ字の下限 */
+  .venue-grid-card__time-icon {
+    font-size: var(--font-size-2xs);
+  }
 }

@@ -15,7 +15,8 @@ export function useMyTabs(onInvalid) {
   const navigate = useNavigate();
   const raceParam = new URLSearchParams(location.search).get("race");
   const raceId = readRaceParam(raceParam);
-  const [picked, setPicked] = useState(null);
+  // 押したタブは、押した時に開いていたレースの間だけ効かせる（今日のボードの行で別のレースを開いたらレースのタブへ）
+  const [picked, setPicked] = useState({ tab: null, raceId: null });
   const invalid = raceParam !== null && !raceId;
   useEffect(() => {
     if (!invalid) return;
@@ -24,5 +25,7 @@ export function useMyTabs(onInvalid) {
     navigate({ pathname: location.pathname, search: search.toString() }, { replace: true, state: location.state });
     onInvalid();
   }, [invalid]); // eslint-disable-line react-hooks/exhaustive-deps -- 読めない id を見た時に1回だけ戻して知らせる
-  return { tab: picked ?? (raceId ? "race" : "today"), pick: setPicked, raceId, entry: location.state?.myEntry ?? "direct" };
+  const tab = picked.tab && picked.raceId === raceId ? picked.tab : raceId ? "race" : "today";
+  const pick = (next) => setPicked({ tab: next, raceId });
+  return { tab, pick, raceId, entry: location.state?.myEntry ?? "direct" };
 }

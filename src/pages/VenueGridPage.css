@@ -167,3 +167,12 @@
     );
   }
 }
+
+/* PC（1200px 以上）は案内の説明を注の段（14px、オーナー承認 2026-12-09）。スマホの 12px はそのまま */
+@media (min-width: 1200px) {
+  /* 狭い列（約360px）で句の途中（「昨日の／フライング」）で折れないよう、行の長さをそろえる */
+  .home-digest-link__desc {
+    font-size: var(--font-size-pc-note);
+    text-wrap: pretty;
+  }
+}

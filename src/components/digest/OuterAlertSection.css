@@ -1,5 +1,10 @@
 /* トップと /today の「外枠が絡みやすいレース」（OuterAlertSection.jsx、承認モック outer-boats-alert 4版）。色は意味トークンだけ。昨日の結果・直近30日と2枚並べは次の PR */
 .outer-alert { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
+/* トップの2枚（アラート・新人）は読み込みの後に入り、高さは中身で約 700〜1,500px（375px）と大きく変わる。
+   決まった高さの場所取りではずれが残るので、枠に「画面の高さ − ヘッダー」を最小として取り、下の会場の一覧を読み込みの前から
+   画面の外に置く。画面の外の動きは layout-shift に入らない（e2e/layout/home-deadline-night-cls-layout.spec.js）。
+   中身が短い日（夜・0件）は枠の下が空く。72px はヘッダーの高さ（375px の実測で 71px）。枠はヘッダーより下から始まるので、これで一覧は画面の外になる */
+.outer-alert--top { min-height: calc(100svh - 72px); align-content: start; }
 .outer-alert__card {
   background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md);
   padding: 1rem; color: var(--text-primary); min-width: 0;
@@ -39,3 +44,25 @@
 /* 375px で右下の「ご意見」ボタンに重ならないよう、末尾に余白 */
 .outer-alert__disc { margin: 0.75rem 0 3rem; padding-top: 0.5rem; border-top: 1px solid var(--border-hairline); }
 .outer-alert__more { display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 720px; font-weight: 700; font-size: var(--font-size-sm); color: var(--text-primary); }
+/* 今日走る新人（OuterRookieCard.jsx、spec FR-2）。図の線は意味トークン */
+.outer-rookie__list { max-width: 720px; list-style: none; margin: 0; padding: 0; }
+.outer-rookie__row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; align-items: start;
+  min-height: 44px; padding: 0.6rem 0.15rem; border-bottom: 1px solid var(--border-hairline);
+  color: var(--text-primary); text-decoration: none; font-size: var(--font-size-sm);
+}
+.outer-rookie__who,
+.outer-rookie__fig { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.outer-rookie__race { font-variant-numeric: tabular-nums; }
+.outer-rookie__race span { color: var(--text-secondary); }
+.outer-rookie__name { display: flex; align-items: center; gap: 0.35rem; }
+.outer-rookie__who small,
+.outer-rookie__fig small { font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.outer-rookie__fig { align-items: flex-end; text-align: right; width: 120px; }
+.outer-rookie__axis { display: flex; justify-content: space-between; width: 100%; font-size: 0.625rem; color: var(--text-secondary); }
+.outer-rookie__spark { display: block; overflow: visible; }
+.outer-rookie__own { fill: none; stroke: var(--text-primary); stroke-width: 1.6; }
+.outer-rookie__avg { fill: none; stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; }
+.outer-rookie__dot { fill: var(--text-primary); }
+.outer-rookie__nw { white-space: nowrap; }
+.outer-rookie__dot--over { fill: var(--surface-card); stroke: var(--text-primary); stroke-width: 1.4; }

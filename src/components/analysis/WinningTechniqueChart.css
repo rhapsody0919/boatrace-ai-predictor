@@ -270,3 +270,18 @@
     flex: 1 1 0;
   }
 }
+
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14、札・数字は 13px を下限）。スマホの 12〜12.8px はそのまま。
+   帯の中の % は recharts の fontSize 属性（12）で描くので、CSS で上書きする（26px 未満の帯には出さない作りのまま） */
+@media (min-width: 1200px) {
+  .wt-base,
+  .wt-rate-note {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .wt-boat-rate-label,
+  .wt-boat-rate-count,
+  .wt-share-bars .recharts-label-list text {
+    font-size: var(--font-size-2xs);
+  }
+}

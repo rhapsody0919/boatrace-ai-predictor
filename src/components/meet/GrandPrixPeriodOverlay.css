@@ -78,3 +78,12 @@
   stroke: var(--surface-card);
   stroke-width: 3px;
 }
+
+/* PC（1200px 以上）は目盛りと選んだ1人の値を字の下限の 13px（オーナー承認 2026-12-09 の字の段）。スマホはそのまま。
+   右端の名前（10.5px）は 18人を 12.5px の間隔で積むので、上げると重なる（図の高さから作り直す要があり、この段では触らない） */
+@media (min-width: 1200px) {
+  .gpo-tick,
+  .gpo-val {
+    font-size: var(--font-size-2xs);
+  }
+}

@@ -1813,3 +1813,11 @@ input:focus-visible,
   color: var(--text-primary);
   text-decoration: underline;
 }
+
+/* PC（1200px 以上）のトップのブログの札・読む時間（オーナー承認 2026-12-09 の字の段: 札は 13px を下限）。スマホの 12〜12.8px はそのまま */
+@media (min-width: 1200px) {
+  .blog-preview-category,
+  .blog-preview-meta {
+    font-size: var(--font-size-2xs);
+  }
+}

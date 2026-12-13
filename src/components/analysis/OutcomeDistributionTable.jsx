@@ -5,7 +5,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getOutcomeDistribution } from "../../services/venueQueries.js";
-import TrifectaGroups from "./TrifectaGrid";
+import TrifectaGroups, { TrifectaGroupsSkeleton } from "./TrifectaGrid";
 import "./OutcomeDistributionTable.css";
 
 const VENUES = [
@@ -34,6 +34,48 @@ const VENUES = [
   { code: "23", name: "唐津" },
   { code: "24", name: "大村" },
 ];
+
+// 読み込み中の場所取り。読み終わりと同じ形で場所を取り、下の説明の節を押し下げない（PC 幅の CLS、#4798 と同じ型）
+function OutcomeDistributionLoading({
+  selectedVenue,
+  setSelectedVenue,
+  topPatternLimit,
+  setTopPatternsExpanded,
+  setTopPatternLimit,
+  t,
+}) {
+  return (
+    <div className="outcome-distribution-container tfg-plain" aria-busy="true">
+      <h2>{t("analysis.outcome.title")}</h2>
+      <p className="section-description">{t("analysis.outcome.description")}</p>
+      <VenueSelectControls
+        selectedVenue={selectedVenue}
+        setSelectedVenue={setSelectedVenue}
+        t={t}
+      />
+      <div className="summary-info">
+        <p>{t("analysis.loading")}</p>
+      </div>
+      <TopPatternsSection
+        data={{}}
+        loading
+        topPatternsExpanded={false}
+        setTopPatternsExpanded={setTopPatternsExpanded}
+        topPatternLimit={topPatternLimit}
+        setTopPatternLimit={setTopPatternLimit}
+        t={t}
+      />
+      <TrifectaGroupsSkeleton
+        heading={(firstBoat) => t("analysis.outcome.firstHeading", { n: firstBoat })}
+        cornerLabel={t("analysis.gridCorner")}
+        thirdLabel={t("analysis.gridThird")}
+      />
+      <p className="table-note" aria-hidden="true">
+        &nbsp;
+      </p>
+    </div>
+  );
+}
 
 function OutcomeDistributionTable({ initialVenueCode = null }) {
   const { t } = useTranslation();
@@ -66,11 +108,8 @@ function OutcomeDistributionTable({ initialVenueCode = null }) {
   }, [selectedVenue]);
 
   if (loading) {
-    return (
-      <div className="outcome-distribution-container">
-        <div className="loading-state">{t("analysis.loading")}</div>
-      </div>
-    );
+    const loadingProps = { selectedVenue, setSelectedVenue, topPatternLimit, setTopPatternsExpanded, setTopPatternLimit, t };
+    return <OutcomeDistributionLoading {...loadingProps} />;
   }
 
   if (error) {
@@ -177,12 +216,15 @@ function TopPatternsSection({
   topPatternLimit,
   setTopPatternLimit,
   t,
+  loading = false,
 }) {
+  // loading: 読み込み中の場所取り。押しても見た目が変わらず、読み終わりに開いて伸びるので押せなくする（visual-designer 2026-12-12）
   return (
     <div className="top-patterns-section">
       <div className="top-patterns-header">
         <button
           className="expand-button"
+          disabled={loading}
           onClick={() => setTopPatternsExpanded(!topPatternsExpanded)}
         >
           <span className="chevron">{topPatternsExpanded ? "▼" : "▶"}</span>
@@ -194,6 +236,7 @@ function TopPatternsSection({
             <button
               key={limit}
               className={`limit-button ${topPatternLimit === limit ? "active" : ""}`}
+              disabled={loading}
               onClick={() => setTopPatternLimit(limit)}
             >
               Top {limit}

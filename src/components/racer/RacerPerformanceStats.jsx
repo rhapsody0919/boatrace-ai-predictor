@@ -376,7 +376,7 @@ export default function RacerPerformanceStats({
   if (loading) {
     return (
       <div
-        className="racer-performance-stats"
+        className="racer-performance-stats racer-performance-stats--loading"
         data-snapshot-history={snapshotHistoryState}
       >
         <h2>{heading}</h2>

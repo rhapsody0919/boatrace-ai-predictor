@@ -1,0 +1,177 @@
+/**
+ * トップと /today の「今日走る新人」（spec FR-2、承認モック docs/design/outer-boats-alert/mock/ の4版の2）。
+ * 次の締切の近い順に、記録上のデビューからの期間・走数・月ごとの3着内の割合の小さな図（縦0〜60%で固定、新人全体の平均の点線）。
+ * 組み立ては src/pure/outerAlertRookieToday.js。公開は isOuterAlertEnabled（置き場の OuterAlertSection の親が見る）。
+ */
+// i18n-allow-file: 新しい節は ja だけ（置き場の親が i18n.resolvedLanguage === "ja" のときだけ描く）
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useLocalizedPath } from "../../hooks/useLocalizedPath";
+import BoatBadge from "../race/BoatBadge";
+import InlineFetchError from "../InlineFetchError";
+import { getRookiesToday } from "../../services/predictionQueries5.js";
+import { listRookiesToday } from "../../pure/outerAlertRookieToday.js";
+import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
+
+const FIRST_SHOWN = 3; // 承認モックの「3人＋残り n人」
+const Y_MAX = 0.6; // 縦は0〜60%で固定（小さな上下を大きく見せない）
+const W = 120;
+const H = 34;
+
+function useRookies() {
+  const [state, setState] = useState({ status: "loading" });
+  useEffect(() => {
+    let alive = true;
+    const today = getTodayJST();
+    getRookiesToday(today)
+      .then(({ rows, races, entriesByRacer, monthlyAvg }) => {
+        const items = listRookiesToday(rows, races, entriesByRacer, getNowHHMMJST(), monthlyAvg, today);
+        if (alive) setState({ status: "ok", total: rows.length, items });
+      })
+      .catch((error) => {
+        console.error("今日走る新人を読み込めませんでした:", error);
+        if (alive) setState({ status: "error" });
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return state;
+}
+
+const xOf = (i, len) => 4 + (i * (W - 8)) / Math.max(len - 1, 1);
+const yOf = (rate) => 2 + (H - 4) * (1 - Math.min(rate, Y_MAX) / Y_MAX);
+
+/** 走の無い月で線を切る。前後に値の無い月は短い横線で出す（1か月だけでも見えるように） */
+function pathOf(points) {
+  const has = (i) => points[i] != null;
+  return points
+    .map((p, i) => {
+      if (p == null) return "";
+      const x = xOf(i, points.length);
+      const y = yOf(p).toFixed(1);
+      if (!has(i - 1) && !has(i + 1)) return `M${(x - 5).toFixed(1)} ${y} L${(x + 5).toFixed(1)} ${y}`;
+      return `${has(i - 1) ? "L" : "M"}${x.toFixed(1)} ${y}`;
+    })
+    .join(" ");
+}
+
+function Spark({ series }) {
+  const last = series.length - 1;
+  const own = series.map((s) => s.rate);
+  return (
+    <svg className="outer-rookie__spark" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
+      <path d={pathOf(series.map((s) => s.avg))} className="outer-rookie__avg" />
+      <path d={pathOf(own)} className="outer-rookie__own" />
+      {/* 60%を超えた月は上の端に白抜きで（頭打ちと分かるように） */}
+      {own[last] != null && <circle cx={xOf(last, series.length)} cy={yOf(own[last])} r="2.6" className={`outer-rookie__dot${own[last] > Y_MAX ? " outer-rookie__dot--over" : ""}`} />}
+    </svg>
+  );
+}
+
+function RookieRow({ it }) {
+  const { t } = useTranslation();
+  const localize = useLocalizedPath();
+  const first = it.series[0];
+  const cur = it.series[it.series.length - 1];
+  return (
+    <li>
+      <Link to={localize(`/race/${it.race_id}?tab=aiPrediction`)} className="outer-rookie__row">
+        <span className="outer-rookie__who">
+          <span className="outer-rookie__race">
+            <b>締切 {it.start_time}</b>{" "}
+            <span translate="no">
+              {t(`venues.${it.venue_code}`)} {it.race_number}R
+            </span>
+          </span>
+          <span className="outer-rookie__name">
+            <BoatBadge n={it.boat} size="sm" />
+            <b translate="no">{it.name}</b> {it.grade}
+          </span>
+          {it.runs === 0 ? (
+            <small>今日が記録上の初めての走</small>
+          ) : (
+            <small>
+              {/* 「・」の前では改行できないので前の塊に付ける */}
+              <span className="outer-rookie__nw">記録上のデビューから{it.span}・</span>
+              <span className="outer-rookie__nw">{it.runs}走</span>
+            </small>
+          )}
+        </span>
+        <span className="outer-rookie__fig">
+          <Spark series={it.series} />
+          <span className="outer-rookie__axis">
+            <span>{Number(first.m.slice(5))}月</span>
+            <span>今月途中</span>
+          </span>
+          <small>
+            {cur.n > 0 ? (
+              <>
+                <span className="outer-rookie__nw">3着以内 今月途中</span>{" "}
+                <span className="outer-rookie__nw">
+                  {cur.n}走中{cur.top3}回（{Math.round(cur.rate * 100)}%）
+                </span>
+              </>
+            ) : (
+              <>
+                今月は<span className="outer-rookie__nw">まだ走っていません</span>
+              </>
+            )}
+          </small>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+const RookieList = ({ items }) => (
+  <ol className="outer-rookie__list">
+    {items.map((it) => (
+      <RookieRow key={it.racer_id} it={it} />
+    ))}
+  </ol>
+);
+
+/** compact: トップ用（3人と /today への入口）。/today は3人と残りを畳む */
+export default function OuterRookieCard({ compact = false }) {
+  const data = useRookies();
+  const localize = useLocalizedPath();
+  if (data.status === "loading") return null;
+  if (data.status === "error") return <InlineFetchError message="今日走る新人を読み込めませんでした" />;
+  const { items, total } = data;
+  return (
+    <section className="outer-alert__card" id="outer-rookie" data-testid="outer-rookie-today">
+      <h2>今日走る新人</h2>
+      <p className="outer-alert__lead">
+        記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {items.length}人）。締切の近い順。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。
+      </p>
+      {items.length === 0 ? (
+        <p className="outer-alert__empty">
+          {total === 0 ? "今日走る新人はいません。" : "今日の新人のレースはすべて締切を過ぎました。"}
+        </p>
+      ) : (
+        <>
+          <RookieList items={items.slice(0, FIRST_SHOWN)} />
+          {compact && (
+            <Link to={localize("/today#outer-rookie")} className="outer-alert__more">
+              今日走る新人の残りは「今日のデータ」へ ›
+            </Link>
+          )}
+          {!compact && items.length > FIRST_SHOWN && (
+            <details className="outer-alert__fold">
+              <summary>残り {items.length - FIRST_SHOWN}人</summary>
+              <RookieList items={items.slice(FIRST_SHOWN)} />
+            </details>
+          )}
+          <p className="outer-alert__note">
+            図の縦は0〜60%で固定（小さな上下を大きく見せない。60%を超える月は上の端）。点線は、記録上のデビューから2年以内の新人全体の、月ごとの3着以内の割合。デビューは記録にある最初の走の日で、公式のデビュー日とは違うことがあります。走数と割合は前日までの記録で、走数には失格・欠場の走も含みます。
+          </p>
+        </>
+      )}
+      <p className="outer-alert__disc">
+        過去の成績の記録で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
+      </p>
+    </section>
+  );
+}

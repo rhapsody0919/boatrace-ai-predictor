@@ -267,6 +267,22 @@ export function CourseSection({ summary, courseBaseline, anchorId, action = null
   );
 }
 
+// 節の題。読み込み中の枠（RacerOfficialStatsLoading）も同じ題を出す
+export function OfficialHeading({ id, racerName }) {
+  return (
+    <h2 id={id}>
+      {racerName ? (
+        <>
+          <span translate="no">{racerName}</span>
+          の公式成績（期別・進入コース別）
+        </>
+      ) : (
+        "公式成績（期別・進入コース別）"
+      )}
+    </h2>
+  );
+}
+
 export default function RacerOfficialStats({ rows, racerName, courseBaseline }) {
   // 選手ページ（/racer/:racerId）の「＋マイボードに足す」（/my の spec §4、T5b）。公開までと ja 以外は描かない
   const racerId = Number(useParams().racerId);
@@ -278,7 +294,18 @@ export default function RacerOfficialStats({ rows, racerName, courseBaseline }) 
     () => buildCourseRows(rows, COURSE_SUM_PERIODS),
     [rows],
   );
-  if (periodRows.length === 0) return null;
+  // 0行（新人・出走なし）も節の題と1行を残す。待ちの枠（RacerOfficialStatsLoading）が消えて下の節が跳ねるのを小さくする
+  if (periodRows.length === 0) {
+    return (
+      <section className="racer-official-stats" aria-labelledby="racer-official-h2">
+        <OfficialHeading id="racer-official-h2" racerName={racerName} />
+        <div className="racer-official-block">
+          <h3>期別成績（公式）</h3>
+          <p className="racer-official-note">公式の期別成績はまだありません</p>
+        </div>
+      </section>
+    );
+  }
 
   const latest = periodRows[0];
   const oldest = periodRows.at(-1);
@@ -292,16 +319,7 @@ export default function RacerOfficialStats({ rows, racerName, courseBaseline }) 
       className="racer-official-stats"
       aria-labelledby="racer-official-h2"
     >
-      <h2 id="racer-official-h2">
-        {racerName ? (
-          <>
-            <span translate="no">{racerName}</span>
-            の公式成績（期別・進入コース別）
-          </>
-        ) : (
-          "公式成績（期別・進入コース別）"
-        )}
-      </h2>
+      <OfficialHeading id="racer-official-h2" racerName={racerName} />
 
       <div className="racer-official-block">
         {/* 集計期間の案B（plan.md §14、オーナー 2026-11-30）: 見出しには期の数だけ。日付の範囲（最も古い期の始まり〜最新の期の終わり）と、

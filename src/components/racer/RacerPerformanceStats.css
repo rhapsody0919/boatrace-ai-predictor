@@ -14,6 +14,14 @@
   font-size: var(--font-size-sm);
 }
 
+/* PC（1200px 以上）の読み込み中の枠。読み終わりは数千px あり、60px のままだと届いた時に下の節（ニュース等）が画面の外へ
+   押し出されて跳ねる（期別成績が0行の選手で CLS 0.15）。下の節を先に画面の外へ置く目安（根拠なし）の高さ */
+@media (min-width: 1200px) {
+  .racer-performance-stats--loading {
+    min-height: 24rem;
+  }
+}
+
 .racer-performance-stats h3 {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);

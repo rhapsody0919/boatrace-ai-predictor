@@ -5286,6 +5286,11 @@
     "race": {
       "guideTitle": "Pick a race",
       "guideHint": "Tap a row in Next deadlines, Favorite racers' runs or Watched races on the Today board",
+      "pickVenue": "Choose a venue",
+      "pickRace": "Choose a race",
+      "pickNone": "No races today",
+      "pickClosed": " (closed)",
+      "pickCancelled": " (cancelled)",
       "invalid": "The race could not be read, so we went back to the Today board",
       "prev": "Previous race (R{{race}})",
       "next": "Next race (R{{race}})",
@@ -5320,6 +5325,28 @@
     "empty": "My Board is empty. You can restore the starting layout.",
     "more": "More →",
     "placeholder": "Contents come in the next version",
+    "raceBody": {
+      "before": {
+        "placeholder": "Contents come in the next version"
+      },
+      "recent10": {
+        "placeholder": "Contents come in the next version",
+        "empty": "No racers found for this race",
+        "scope": "Runs before this race, all courses (since December 2025)"
+      },
+      "period": {
+        "placeholder": "Contents come in the next version"
+      },
+      "meet": {
+        "loading": "Loading",
+        "empty": "No runs yet this meet",
+        "oneDay": "Only one day of runs so far. The line starts once two days are in",
+        "prelimEnd": "After the qualifying round the rate stops at its end. The semifinal line is drawn only during qualifying"
+      },
+      "motor": {
+        "placeholder": "Contents come in the next version"
+      }
+    },
     "add": {
       "open": "+ Add a panel ({{count}} / {{max}})",
       "openShort": "+ Panel",

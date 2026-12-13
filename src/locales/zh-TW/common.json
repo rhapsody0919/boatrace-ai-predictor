@@ -5272,6 +5272,11 @@
     "race": {
       "guideTitle": "選擇要看的比賽",
       "guideHint": "點今日看板的「即將截止的比賽」「收藏選手出賽」「關注的比賽」的列即可開啟",
+      "pickVenue": "選擇賽場",
+      "pickRace": "選擇場次",
+      "pickNone": "今天沒有比賽",
+      "pickClosed": "（已截止）",
+      "pickCancelled": "（停賽）",
       "invalid": "無法讀取比賽，已回到今日看板",
       "prev": "上一場（{{race}}R）",
       "next": "下一場（{{race}}R）",
@@ -5306,6 +5311,28 @@
     "empty": "我的看板是空的。可以恢復初始排列。",
     "more": "詳細 →",
     "placeholder": "內容將在下一版提供",
+    "raceBody": {
+      "before": {
+        "placeholder": "內容將在下一版提供"
+      },
+      "recent10": {
+        "placeholder": "內容將在下一版提供",
+        "empty": "找不到此場比賽的選手",
+        "scope": "此場比賽之前的出賽、全部進入道（2025年12月起）"
+      },
+      "period": {
+        "placeholder": "內容將在下一版提供"
+      },
+      "meet": {
+        "loading": "載入中",
+        "empty": "本節尚無出賽",
+        "oneDay": "目前只有一天的出賽，第二天結束後才會畫出線",
+        "prelimEnd": "預賽之後，得點率停在預賽結束時。準優基準線只在預賽期間顯示"
+      },
+      "motor": {
+        "placeholder": "內容將在下一版提供"
+      }
+    },
     "add": {
       "open": "＋ 新增面板（{{count}} / {{max}}）",
       "openShort": "＋ 面板",

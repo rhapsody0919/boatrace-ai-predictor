@@ -1,6 +1,8 @@
 /**
  * RaceCardBadge - RaceCardヘッダーのバッジ共通スタイル
+ * 字の大きさは RaceCardBadge.css（PC の字の段で 1200px 以上を 13px にするため、style でなく class で持つ）
  */
+import "./RaceCardBadge.css";
 
 function RaceCardBadge({
   color,
@@ -14,10 +16,10 @@ function RaceCardBadge({
   const isOutline = variant === "outline";
   return (
     <span
+      className="race-card-badge"
       style={{
         padding,
         borderRadius,
-        fontSize: "0.7rem",
         fontWeight: "700",
         background: isOutline ? "transparent" : color,
         color: isOutline ? color : "#fff",

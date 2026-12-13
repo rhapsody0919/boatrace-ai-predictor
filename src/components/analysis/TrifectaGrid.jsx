@@ -118,3 +118,59 @@ export default function TrifectaGroups({ data, heading, emptyText, cornerLabel, 
     </div>
   );
 }
+
+/**
+ * 読み込み中の場所取り。読み終わりと同じ形（1着の6艇ぶんの見出しと5×5のマスの枠）を、中身を空にして並べる。
+ * 「読み込み中」の1行だけだと、読み終わった時にマスが入って伸び、下の節を押し下げて跳ねさせる（出目分布、PC 幅の CLS 0.09〜0.18）。
+ * 読む前から決まる字（見出しの艇番・軸の字・艇番の札）は本物と同じ値で出し、空けるのはデータの入るマスだけ（visual-designer 2026-12-12）
+ */
+export function TrifectaGroupsSkeleton({ heading, cornerLabel, thirdLabel }) {
+  return (
+    <div className="tfg-groups" aria-hidden="true">
+      {BOATS.map((firstBoat) => {
+        const others = BOATS.filter((b) => b !== firstBoat);
+        return (
+        <section key={firstBoat} className="tfg-group">
+          <h3 className="tfg-group-title">{heading(firstBoat)}</h3>
+          <table className="tfg">
+            <thead>
+              <tr>
+                <th />
+                <th className="tfg-axis" colSpan={others.length}>
+                  {thirdLabel}
+                </th>
+              </tr>
+              <tr>
+                <th className="tfg-corner">{cornerLabel}</th>
+                {others.map((b) => (
+                  <th key={b}>
+                    <BoatBadge n={b} size="sm" />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {others.map((second) => (
+                <tr key={second}>
+                  <th>
+                    <BoatBadge n={second} size="sm" />
+                  </th>
+                  {others.map((third) => (
+                    <td key={third} className={`tfg-cell tfg-cell--skeleton${third === second ? " tfg-cell--none" : ""}`}>
+                      {/* 本物のマスと同じ2行（出現率・平均配当）の高さを、見えない字で取る */}
+                      <span className="tfg-pct">
+                        0.0<small>%</small>
+                      </span>
+                      <span className="tfg-payout">¥0</span>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+        );
+      })}
+    </div>
+  );
+}

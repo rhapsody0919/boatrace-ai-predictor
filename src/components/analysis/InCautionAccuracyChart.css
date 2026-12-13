@@ -6,6 +6,12 @@
   margin: var(--spacing-4) 0;
 }
 
+/* 読み込み中も、読み終わり（どの幅でも画面の高さより長い）に近い場所を取り、下のリンクとフッターを画面の外に置いておく */
+.ica--loading {
+  min-height: 100vh;
+  align-content: start;
+}
+
 /* /accuracy の .accuracy-dashboard h2（2rem・銀・青い影）と分析ツールの .motor-condition-container h2 は
    要素名つきで .ica-title より強く、/accuracy で見出しがにじんでいた。.ica を前に足して勝たせ、
    大きさは分析ツールの見出し（1.5rem、768px 以下 1.25rem）にそろえる（G4 T-31、2026-11-28 オーナー承認） */

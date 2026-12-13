@@ -42,7 +42,8 @@
   margin-bottom: -1px;
 }
 
-.trc-svg {
+.trc-svg,
+.trc-loading-svg {
   display: block;
   width: 100%;
   height: auto;
