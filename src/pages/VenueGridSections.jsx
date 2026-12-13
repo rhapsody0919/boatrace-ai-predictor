@@ -19,6 +19,8 @@ import { getHomeBlogPosts, getLatestPosts } from "../data/blogPosts";
 import { getTodayJST } from "../utils/dateUtils";
 import DailyShortcuts from "../components/digest/DailyShortcuts";
 import HomeCautionEntry from "../components/digest/HomeCautionEntry";
+import OuterAlertSection from "../components/digest/OuterAlertSection";
+import { isOuterAlertEnabled } from "../config/featureFlags";
 import {
   formatDateShortLocalized,
   formatDateLongLocalized,
@@ -166,6 +168,9 @@ function TodayVenuesSection({
             {i18n.language === "ja" && <HomeCautionEntry />}
             {/* 毎日の近道（導線の点検 2026-12-01）。置き場は締切が近いレースの直下（オーナー 12/1） */}
             {i18n.language === "ja" && <DailyShortcuts />}
+            {/* AI予想（外枠が絡みやすいレース・今日走る新人、outer-boats-alert FR-1・FR-2。ja だけ）。締切の節と注意度の入口を
+                最初の画面に残すため、その後・会場の一覧の前に置く（オーナー 2026-12-13「下げてよい」。承認の b は一覧の上だった） */}
+            {isOuterAlertEnabled() && i18n.language === "ja" && <OuterAlertSection compact />}
             <HomeTodayBoard
               {...{ t, i18n, localize, nowHHMM, isFirstVisit, venuesData, loading, error, nextOpenDates }}
             />
