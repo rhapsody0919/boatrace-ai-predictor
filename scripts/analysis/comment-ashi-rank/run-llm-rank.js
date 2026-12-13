@@ -3,11 +3,11 @@
  * build-llm-input.js の入力をレースごとに `claude -p` へ渡し、コメント順位（AI）を書き出す（再開できる）
  *
  * 使い方: node scripts/analysis/comment-ashi-rank/run-llm-rank.js <input.jsonl> <out.jsonl> [--model claude-haiku-5-5] [--limit N] [--keys keys.txt] [--parallel 4]
- * 出力は1行1レース { key, order: ["C","A",…] | null, error, model, prompt_sha, sec }。既に out で順位の付いた key は飛ばす（失敗の行は次の実行で回し直し、読む側は key ごとに最後の行を使う）。
- * 道具・設定・MCP を切り、空のディレクトリで動かす（CLAUDE.md を読ませない）。着順は入力に無い。
+ * 出力は1行1レース { key, order: ["C","A",…] | null, error, attempt, input_tokens, model, prompt_sha, cli, sec }。既に out で順位の付いた key は飛ばす（失敗の行は次の実行で回し直し、読む側は key ごとに最後の行を使う）。
+ * 道具・設定・MCP・スラッシュコマンドを切り、空のディレクトリで動かす。CLAUDE.md が混ざらないかは input_tokens で確かめる。着順は入力に無い。
  * 計画: docs/design/comment-ashi-rank/analysis/llm-rank-effect.md
  */
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
@@ -37,16 +37,19 @@ function callClaude(race, model, cwd) {
   const labels = race.items.map((x) => x.label);
   const user = race.items.map((x) => `${x.label}: ${x.text}`).join("\n");
   const args = ["-p", user, "--model", model, "--system-prompt-file", PROMPT, "--tools", "", "--setting-sources", "", "--strict-mcp-config",
-    "--no-session-persistence", "--output-format", "json", "--json-schema", schemaOf(labels)];
+    "--disable-slash-commands", "--no-session-persistence", "--output-format", "json", "--json-schema", schemaOf(labels)];
   return new Promise((resolve) => {
-    execFile("claude", args, { cwd, timeout: 120000, maxBuffer: 4 << 20 }, (err, stdout) => {
-      if (err) return resolve({ order: null, error: String(err.message).slice(0, 200) });
+    execFile("claude", args, { cwd, timeout: 120000, maxBuffer: 4 << 20 }, (err, stdout, stderr) => {
+      // 失敗の理由は stdout の JSON の result か stderr にある（コマンドの文はコメントを含むので残さない）
+      const tail = (t) => String(t ?? "").slice(-300);
       try {
         const j = JSON.parse(stdout);
+        if (j.is_error) return resolve({ order: null, error: `cli: ${tail(j.result)}` });
         const order = j.structured_output?.order ?? JSON.parse(j.result).order;
-        return resolve(validOrder(order, labels) ? { order, error: null } : { order: null, error: "invalid order" });
+        const inputTokens = (j.usage?.input_tokens ?? 0) + (j.usage?.cache_read_input_tokens ?? 0) + (j.usage?.cache_creation_input_tokens ?? 0);
+        return resolve(validOrder(order, labels) ? { order, error: null, input_tokens: inputTokens } : { order: null, error: "invalid order" });
       } catch (e) {
-        return resolve({ order: null, error: `parse: ${String(e.message).slice(0, 100)}` });
+        return resolve({ order: null, error: err ? `exec: ${err.code ?? ""} ${tail(stderr)}` : `parse: ${tail(e.message)}` });
       }
     });
   });
@@ -63,15 +66,18 @@ async function main() {
   const done = new Set(fs.existsSync(outFile) ? fs.readFileSync(outFile, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((x) => x.order).map((x) => x.key) : []);
   const todo = fs.readFileSync(inFile, "utf8").trim().split("\n").map((l) => JSON.parse(l))
     .filter((r) => !done.has(r.key) && (!want || want.has(r.key))).slice(0, limit);
+  const cli = execFileSync("claude", ["--version"], { encoding: "utf8" }).trim();
+  const tries = new Map();
+  for (const l of fs.existsSync(outFile) ? fs.readFileSync(outFile, "utf8").trim().split("\n").filter(Boolean) : []) tries.set(JSON.parse(l).key, JSON.parse(l).attempt ?? 1);
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "llm-rank-"));
   let next = 0;
   const worker = async () => {
     while (next < todo.length) {
       const race = todo[next++];
       const t0 = Date.now();
-      let res = await callClaude(race, model, cwd);
-      if (res.error) res = await callClaude(race, model, cwd); // 形式の誤り・失敗は1回だけ再試行
-      fs.appendFileSync(outFile, `${JSON.stringify({ key: race.key, ...res, model, prompt_sha: promptSha, sec: (Date.now() - t0) / 1000 })}\n`);
+      const res = await callClaude(race, model, cwd); // 失敗は次の実行で回し直す。試した回数を attempt に残す
+      const attempt = (tries.get(race.key) ?? 0) + 1;
+      fs.appendFileSync(outFile, `${JSON.stringify({ key: race.key, ...res, attempt, model, prompt_sha: promptSha, cli, sec: (Date.now() - t0) / 1000 })}\n`);
     }
   };
   await Promise.all(Array.from({ length: parallel }, worker));

@@ -8,6 +8,7 @@
  * 文の時点は段4と同じ（徳山は D−1 の版、三国は D の版の履歴の D−1 以前の最も新しい文）。
  * 計画: docs/design/comment-ashi-rank/analysis/llm-rank-effect.md。他者の文は out_dir（非公開の置き場）だけに書き、repo に入れない。
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { isCancellationConfirmed } from "../../lib/cancellationStatus.js";
@@ -21,16 +22,21 @@ function readCsv(file) {
   return lines.map((l) => Object.fromEntries(l.split(",").map((v, i) => [cols[i], v])));
 }
 
-/** レースの鍵から決まる乱数（記号の振り方と並びを毎回同じにする。salt を変えると別の振り方） */
-function shuffled(key, salt, xs) {
-  let seed = [...`${key}/${salt}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 2147483647, 7) || 1;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+/** レースの鍵から決まる並べ替え（毎回同じ。salt を変えると独立の振り方。種は sha256、31倍の和は salt の1字違いで相関した） */
+export function shuffled(key, salt, xs) {
+  const h = crypto.createHash("sha256").update(`${key}/${salt}`).digest();
   const a = [...xs];
   for (let i = a.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rnd() * (i + 1));
+    const j = h.readUInt32BE((i % 8) * 4) % (i + 1);
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+/** 再現性の関門のレース: 場ごとに6艇そろいのうち sha256(key) の小さい順に n 件（着順を見ない無作為） */
+export function gateKeys(labels, n) {
+  const hash = (k) => crypto.createHash("sha256").update(`gate/${k}`).digest("hex");
+  return ["18", "10"].flatMap((v) => labels.filter((x) => x.venue === v && x.n === 6).map((x) => x.key).sort((a, b) => hash(a).localeCompare(hash(b))).slice(0, n));
 }
 
 function commentOf(reader, venue, date, racerId) {
@@ -67,6 +73,7 @@ function main(rawDir, resultsCsv, outDir, salt = "run1") {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, `input-${salt}.jsonl`), races.map((x) => JSON.stringify(x.input)).join("\n") + "\n");
   fs.writeFileSync(path.join(outDir, `labels-${salt}.jsonl`), races.map((x) => JSON.stringify(x.label)).join("\n") + "\n");
+  fs.writeFileSync(path.join(outDir, "gate-keys.txt"), gateKeys(races.map((x) => x.label), 200).join("\n") + "\n");
   const count = (v, full) => races.filter((x) => x.label.venue === v && (full ? x.label.n === 6 : true)).length;
   console.log(JSON.stringify({ races: races.length, tokuyama: count("18"), tokuyama6: count("18", true), mikuni: count("10"), mikuni6: count("10", true) }));
 }

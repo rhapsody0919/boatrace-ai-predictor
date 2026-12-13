@@ -4,7 +4,7 @@
 
 ## 計画（着順を結合する前に固定、2026-12-13）
 
-審査: data-scientist（2026-12-13、計画）。オーナーの指示（2026-12-13、窓口経由）: 実装の前に評価し直す。外部の API の費用と学習に使わせない設定は、この結果の後に聞く。選手コメントの統計の検証のやり直しの2回目に数える（上限3回。1回目は段4）。
+審査: data-scientist（2026-12-13、計画の案と、文と台本の審査。P1 4・P2 3 を反映）。オーナーの指示（2026-12-13、窓口経由）: 実装の前に評価し直す。外部の API の費用と学習に使わせない設定は、この結果の後に聞く。選手コメントの統計の検証のやり直しの2回目に数える（上限3回。1回目は段4）。
 
 ### 推定量と材料
 
@@ -12,18 +12,22 @@
 - 文の時点は段4と同じ（徳山は D−1 の版、三国は D の版の履歴の D−1 以前の最も新しい文）。画面も同じ時点の文で順位を付ける（違えば評価し直す）
 - 母集団: 徳山 2,106R・三国 1,888R（コメントが2艇以上）。主はコメントが6艇そろうレース（徳山 2,050・三国 1,880）。n<6 は報告だけ
 - 抽出しない。半分では三国の δ=3pt の検出力が 0.51、±2pt の等価が言えない（data-scientist の見積もり。段4 の R2 の SE から縮尺、未検証）
-- LLM: `claude-haiku-5-5`。画面で使うモデルが違えば評価し直す。プロンプトは `scripts/analysis/comment-ashi-rank/llm-rank-prompt.md`（ハッシュを結果に書く）
+- LLM: `claude-haiku-5-5`。プロンプトは `scripts/analysis/comment-ashi-rank/llm-rank-prompt.md`（ハッシュを結果に書く）。関門の後はプロンプトを直さない
+- 推定量はモデル・プロンプト・入力の形（記号の無作為な振り方と並び、文の時点）の全部。画面はこの3つを同じにして実装する（違えば評価し直す）
+- 段4 と同じ着順データで、辞書の結果（徳山 +3.2pt、三国は示せない）を知った後の計画。独立の再現とは呼ばない
 
 ### 漏れの防止
 
 - LLM に渡すのはコメントの文と、レースごとに無作為に振った記号（A〜F）だけ。艇番・選手名・級・勝率・印・評価・日付・場・R番号・結果は渡さない（艇番は B1 の固定効果と二重になる、日付と場は結果の記憶を呼ぶ）
 - 入力は `build-llm-input.js` が着順を書かずに作る。結合に使う記号と艇番の対応は別のファイル
 - 道具・設定・MCP を切り、空のディレクトリで動かす。プロンプトの開発は文と出力の形式だけで行い、着順を見ない
-- 出力は JSON（同順位なしの並べ替え）。形式の誤り・失敗は1回だけ再試行し、残りは欠けとして数を出す
+- 出力は JSON（同順位なしの並べ替え）。失敗は次の実行で回し直し、key ごとに最後の行を使い、試した回数（attempt）を出す。回し直しても順位の無いレースは外し、欠けの数を出す（欠けが場ごとに2% を超えたら、結合の前に原因を調べる。目安（根拠なし））
+- CLAUDE.md・自動メモリの混入は、1回ごとの入力トークン数（input_tokens）がプロンプトとコメントの長さに見合うかで確かめ、中央値を結果に書く
 
 ### 再現性の関門（本番の前）
 
-- 各場 200R を、記号の振り方と並びを変えて（`salt` run1・run2）2回回す
+- 各場 200R（6艇そろいのうち sha256 の小さい順、`gate-keys.txt`）を、記号の振り方と並びを変えて（`salt` run1・run2、種は sha256）2回回す
+- 本番の評価は run1 の全件（関門の 200R を含む）。run2 は関門だけに使う
 - 指標: 艇ごとの上位3の一致率、1位の一致、レースごとの Kendall τ の平均、示した並び順と順位の相関（位置の偏り）
 - 線: 上位3の一致 ≥0.85 かつ τ ≥0.7（目安（根拠なし））。落ちたら本番を回さず、順位を出さない案にする
 
@@ -32,7 +36,10 @@
 | ID | 場 | 変数 | 模型 | 問い |
 |---|---|---|---|---|
 | L1 | 徳山・三国の別々 | LLM 上位3（1〜3位）対 それ以外 | B1（主）。B2 は副で別の行 | コメント順位は2連対と関係するか |
-| L2 | 同上 | L1 と同じ | B1＋辞書 v2 の「良い」 | 辞書の向きに足すものがあるか |
+| L2 | 同上 | L1 と同じ | B1＋辞書 v2 の「良い」＋LLM 上位3。見るのは LLM 上位3の係数（AME） | 辞書の向きに足すものがあるか |
+
+- 族は L1・L2 × 2場の4本で1つ（Holm）。判定は場ごとに出し、2場を合わせない
+- 主はコメントが6艇そろうレース。n<6 は外す（上位3の意味が変わる）。着順が空の走は結合のときに外す（順位は全艇で付けたまま）
 
 - 効き目は調整後の2連対の差（AME、pt）。区間と Wald は節の塊、ブートストラップと置換は 2,000 回。模型 B1・B2 は段4 と同じ（`fit-multivenue.py`）
 - 判定の言葉は段4 と同じ: 関係が見えた（Holm の後 p<0.05 かつ節の塊の95%区間が0を含まない）／差は小さい（95%区間が ±2pt の内、目安（根拠なし））／まだ分からない。後から緩めない。「示せない」を「無い」と書かない
@@ -53,7 +60,11 @@
 
 ```
 node scripts/analysis/comment-ashi-rank/build-llm-input.js <raw2v> <results-3venues.csv> <llm-rank の置き場> run1   # run2 も
-node scripts/analysis/comment-ashi-rank/run-llm-rank.js <置き場>/input-run1.jsonl <置き場>/rank-run1.jsonl --parallel 4
+node scripts/analysis/comment-ashi-rank/run-llm-rank.js <置き場>/input-run1.jsonl <置き場>/rank-run1.jsonl --keys <置き場>/gate-keys.txt   # 関門。run2 も
+python scripts/analysis/comment-ashi-rank/fit-llm-rank.py gate <置き場> <out>      # 着順を読まない
+node scripts/analysis/comment-ashi-rank/run-llm-rank.js <置き場>/input-run1.jsonl <置き場>/rank-run1.jsonl   # 本番（関門が通ったら）
+python scripts/analysis/comment-ashi-rank/fit-llm-rank.py prejoin <置き場> <features-2v.csv> data/analysis/comment-ashi-rank/llm-rank-prejoin.json
+python scripts/analysis/comment-ashi-rank/fit-llm-rank.py fit <置き場> <features-2v.csv> data/analysis/comment-ashi-rank/llm-rank-effect.json
 ```
 
 ## 結果
