@@ -175,8 +175,8 @@
   gap: var(--spacing-2);
 }
 
-/* PC（1200px 以上）は本文を 1200px に広げ、高さの近い節どうしだけ2列にする（オーナー承認 2026-12-11）。
-   賞金｜この1年の優勝は .gp-pair（PC のときだけ JSX が包む）、水面｜過去の優勝戦はページの格子で並べる。
+/* PC（1200px 以上）は本文を 1200px に広げる（オーナー承認 2026-12-11）。水面｜過去の優勝戦だけ2列でページの格子に並べる。
+   賞金と優勝は .gp-pair（PC のときだけ JSX が包む）で、賞金を全幅で上、優勝の一覧を全幅の2段にする（案b、オーナー承認 2026-12-13）。
    図・勝ち上がり・日程は全幅、よくある質問・あわせて読む・ご注意は読み物の幅 800px。スマホ・1199px 以下は上の1列 */
 @media (min-width: 1200px) {
   .gp-page {
@@ -203,22 +203,27 @@
   .gp-page > section[aria-labelledby="gp-caution-h"] {
     max-width: 800px;
   }
+  /* 横に並べると優勝の一覧が賞金の約3倍の高さで、賞金の下が大きく空いた（縦の低い画面では貼り付けもできない）。
+     上下に置き、18人の一覧は段組みで2段にして高さを縮める（分かれ目は高さの釣り合いで決まり、優勝の件数で動く） */
   .gp-pair {
     display: grid;
-    /* 本文は約1168px なので 480px の下限で2列（3列には 1504px 要る）。固定の列の数でなく auto-fit（verify-code-pitfalls） */
-    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
-    column-gap: var(--spacing-8);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--spacing-8);
   }
   .gp-pair > * {
     min-width: 0;
   }
-}
-/* 優勝の一覧は18人ぶんで賞金の約3倍の高さになる。賞金の順位を箱の中で貼り付け、同じ18人の順を見比べながら読めるようにする。
-   賞金の節は約790px あるので、縦が 880px 未満の画面では下位と出典が隠れる。そこでは貼り付けない（ファン評価 P2） */
-@media (min-width: 1200px) and (min-height: 880px) {
-  .gp-pair > section[aria-labelledby="gp-prize-h"] {
-    position: sticky;
-    top: calc(64px + var(--spacing-4));
+  /* 1行1人の棒は全幅だと名前から金額まで約1000px 離れ、金額の位置が行ごとに大きくぶれる。棒のカードだけレース詳細の表・棒と同じ 720px に絞る */
+  .gp-pair .gp-prize {
+    max-width: 720px;
+  }
+  .gp-pair .gpw-list {
+    column-count: 2;
+    column-gap: var(--spacing-8);
+    /* 2段目の頭の行には :first-child が当たらず上の区切り線が残る。どちらの段も頭は箱の上端なので上の 1px を切って隠す */
+    clip-path: inset(1px 0 0 0);
+  }
+  .gp-pair .gpw-racer {
+    break-inside: avoid;
   }
 }
