@@ -295,19 +295,18 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
       </div>
       <p className="ai-copy-banner__usage">{t("aiCopy.cardsUsage")}</p>
       <AiCopyCards promptType={promptType} betsSummary={betsSummary} busy={busy} done={done} onCard={copyCard} />
-      <button
-        type="button"
-        role="switch"
-        aria-checked={ryujin}
-        className="ai-copy-banner__switch"
-        onClick={() => setScope(ryujin ? AI_COPY_SCOPE.TABLE : AI_COPY_SCOPE.RYUJIN)}
-      >
-        <span className="ai-copy-banner__switch-track" aria-hidden="true" />
+      <label className="ai-copy-banner__switch">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={ryujin}
+          onChange={() => setScope(ryujin ? AI_COPY_SCOPE.TABLE : AI_COPY_SCOPE.RYUJIN)}
+        />
         <span>
           {t("aiCopy.scopeSwitch")}
           <span className="ai-copy-banner__switch-note">{t("aiCopy.scopeSwitchNote")}</span>
         </span>
-      </button>
+      </label>
       <div className="ai-copy-banner__summary">
         <Disclosure className="ai-copy-banner__link" open={betsOpen} controls={betsId} onClick={() => setBetsOpen(!betsOpen)}>
           {t("aiCopy.betsChange")}
