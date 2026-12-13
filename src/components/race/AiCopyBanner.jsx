@@ -194,11 +194,7 @@ function AiCopyCards({ promptType, betsSummary, busy, done, onCard }) {
             <span className="ai-copy-card__desc">
               {type === AI_COPY_PROMPT_TYPES.BETS ? betsSummary : t(CARD_DESC[type])}
             </span>
-            {!isDone && (
-              <span className="ai-copy-card__pill" aria-hidden="true">
-                {t("aiCopy.cardCopy")}
-              </span>
-            )}
+            {!isDone && <span className="ai-copy-card__pill" aria-hidden="true">{t("aiCopy.cardCopy")}</span>}
           </button>
         );
       })}
@@ -284,9 +280,7 @@ export default function AiCopyBanner({ raceId, prediction, race, venueCode, prom
   return (
     <section className="ai-copy-banner" aria-labelledby={titleId}>
       <div className="ai-copy-banner__head">
-        <h3 id={titleId} className="ai-copy-banner__title">
-          {t("aiCopy.cardsTitle")}
-        </h3>
+        <h3 id={titleId} className="ai-copy-banner__title">{t("aiCopy.cardsTitle")}</h3>
         {exhibitionPublished !== null && (
           <span className="ai-copy-banner__badge">
             {t(exhibitionPublished ? "aiCopy.badgeAfter" : "aiCopy.badgeBefore")}
