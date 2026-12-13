@@ -6,7 +6,7 @@ import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
 import { useAiCopyBets, useAiCopyScope } from "../../hooks/useAiCopyPrefs";
 import { AI_COPY_SCOPE } from "../../hooks/useAiCopyResearchRows";
-import { AI_COPY_BETS, AI_COPY_PROMPT_TYPES, getAiCopyPromptLabel, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
+import { AI_COPY_BETS, AI_COPY_BUDGET_RANGE, AI_COPY_PROMPT_TYPES, getAiCopyPromptLabel, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
 import { trackEvent } from "../../utils/analytics";
 import { aiCopyEventOf } from "../../utils/shareEvents";
 import "./AiCopyBanner.css";
@@ -63,7 +63,50 @@ function BetsChoices() {
         group("Shape", "shape", AI_COPY_BETS.shapes, (v) => t(`aiCopy.betsShape${capKey(v)}`), false)}
       {group("Points", "points", points, (n) => t("aiCopy.betsPoints", { n }))}
       {group("Aim", "aim", AI_COPY_BETS.aims, (v) => t(`aiCopy.betsAim${capKey(v)}`))}
+      {group("Budget", "budget", AI_COPY_BETS.budgets, (n) => t("aiCopy.betsBudget", { amount: n.toLocaleString("ja-JP") }))}
+      <BudgetInput value={bets.budget} onCommit={(budget) => setBets({ budget })} />
+      {group("Alloc", "alloc", AI_COPY_BETS.allocs, (v) => t(`aiCopy.betsAlloc${capKey(v)}`), false)}
+      {bets.alloc === "payout" && <p className="ai-copy-banner__note">{t("aiCopy.betsAllocPayoutNote")}</p>}
     </>
+  );
+}
+
+// 置き場の CSS は帯の見た目の作り直し（目的のカード）で移す。今は5ファイルの線のために置き場の style
+const BUDGET_INPUT_STYLE = {
+  width: 110,
+  minHeight: 44,
+  padding: "0 8px",
+  border: "1px solid var(--color-primary-alpha-30)",
+  borderRadius: "var(--radius-sm)",
+  background: "var(--surface-card)",
+  color: "var(--text-primary)",
+  font: "inherit",
+  fontWeight: 700,
+  textAlign: "right",
+};
+
+// 予算の自由入力（既定の札の他の額）。打っている途中の値で既定へ倒さないよう、確定（外す・Enter）で渡す。
+// 100円単位への切り下げと幅の外の扱いは normalizeAiCopyBets
+function BudgetInput({ value, onCommit }) {
+  const { t } = useTranslation();
+  const commit = (e) => onCommit(e.target.value);
+  return (
+    <label style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "var(--text-primary)" }}>
+      <input
+        key={value}
+        type="number"
+        inputMode="numeric"
+        min={AI_COPY_BUDGET_RANGE.min}
+        max={AI_COPY_BUDGET_RANGE.max}
+        step={100}
+        defaultValue={value}
+        aria-label={t("aiCopy.betsBudgetInput")}
+        onBlur={commit}
+        onKeyDown={(e) => e.key === "Enter" && commit(e)}
+        style={BUDGET_INPUT_STYLE}
+      />
+      {t("aiCopy.betsYen")}
+    </label>
   );
 }
 

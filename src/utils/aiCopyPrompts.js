@@ -2,7 +2,8 @@
  * race-ai-copy機能の質問の型（G1 の AI用にコピー 2/5）。
  * 軸・展開は材料を並べさせる相談の型。買い目の相談は、券種・形・点数・狙いを指定して買い目の一覧まで出させる
  * （11/27 の「予想を出さない」は 12/6 にオーナーが取り消し。12/8 にファン役4人の結論をオーナーが承認）。
- * 予算と配分は選ばせず、使う人が文の末尾の「予算」の行に書き足す。払い戻しをそろえる金額は AI に計算させない。
+ * 予算（既定2,000円）と配分（均等払戻・均等・金額を出さない）も選ぶ（オーナー 2026-12-13。12/2 の「予算の欄なし」と
+ * 「払い戻しをそろえる計算はさせない」を上書き）。均等払戻はオッズが文に無いと計算できないので、無いときは配分を出させない
  */
 
 export const AI_COPY_PROMPT_TYPES = {
@@ -46,8 +47,12 @@ export const AI_COPY_BETS = {
   shapes: ["auto", "box", "nagashi", "formation"],
   points: [5, 8, 12],
   aims: ["any", "safe", "longshot"],
+  budgets: [1000, 2000, 3000, 5000],
+  allocs: ["payout", "even", "none"],
 };
-export const AI_COPY_BETS_DEFAULT = { ticket: "trifecta", shape: "auto", points: 8, aim: "any" };
+export const AI_COPY_BETS_DEFAULT = { ticket: "trifecta", shape: "auto", points: 8, aim: "any", budget: 2000, alloc: "payout" };
+// 自由に打てる予算の幅（100円単位。上は打ち間違いの歯止めで、根拠なしの目安）
+export const AI_COPY_BUDGET_RANGE = { min: 100, max: 1000000 };
 
 const pick = (list, value, fallback) => (list.includes(value) ? value : fallback);
 
@@ -60,7 +65,16 @@ export function normalizeAiCopyBets(bets) {
     shape: pick(AI_COPY_BETS.shapes, b.shape, d.shape),
     points: pick(AI_COPY_BETS.points, Number(b.points), d.points),
     aim: pick(AI_COPY_BETS.aims, b.aim, d.aim),
+    budget: normalizeBudget(b.budget, d.budget),
+    alloc: pick(AI_COPY_BETS.allocs, b.alloc, d.alloc),
   };
+}
+
+/** 予算は100円単位に切り下げ、幅の外・数でない値は既定に倒す */
+function normalizeBudget(value, fallback) {
+  const n = Math.floor(Number(value) / 100) * 100;
+  const { min, max } = AI_COPY_BUDGET_RANGE;
+  return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -68,13 +82,14 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** 買い目の相談の依頼の文（書き出しの lead を含む。断りは含まない） */
 function betsBody(t, lead, bets) {
   const b = normalizeAiCopyBets(bets);
-  return t("aiCopy.promptBetsPicks", {
+  const body = t("aiCopy.promptBetsPlan", {
     lead,
     ticket: t(`aiCopy.betsTicket${cap(b.ticket)}`),
     shape: b.ticket === "win" ? "" : t(`aiCopy.betsShapeText${cap(b.shape)}`),
     points: b.points,
     aim: b.aim === "any" ? "" : t(`aiCopy.betsAimText${cap(b.aim)}`),
   });
+  return `${body}${t(`aiCopy.betsMoney${cap(b.alloc)}`, { budget: b.budget.toLocaleString("ja-JP") })}`;
 }
 
 /** 質問の型の選択肢（表示の順）。どのレースでも同じ4つ */
