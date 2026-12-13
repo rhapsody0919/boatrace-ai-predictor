@@ -74,22 +74,25 @@ function DotMarks({ points, boat, x, y }) {
 }
 
 // 帯の印。選んだ艇は艇の色の枠の札、ほかの艇は小さな点（線の切れ目の理由を見せる）
-function Flags({ points, boat, selected, x }) {
+function Flags({ points, boat, selected, x, scale }) {
+  // 艇を選んでいない図（dimOthers が false）は、F・L の札を全部の艇に艇の色の枠で出す（薄い点だと見落とす）
+  const tagged = selected || scale.dimOthers === false;
   return points.map((p, i) =>
     p.flag ? (
-      selected ? (
+      tagged ? (
         <g key={p.raceId} className={`trc-flag trc-flag-${p.flag}`}>
+          {/* 艇を選んでいない図は札に艇番も入れる（1号艇の白・2号艇の黒の枠は地に溶け、誰の F か枠の色だけでは読めない） */}
           <rect
-            x={x(i, points.length) - 6}
+            x={x(i, points.length) - (selected ? 6 : 11)}
             y={FLAG_Y - 7}
-            width={12}
+            width={selected ? 12 : 22}
             height={14}
             rx={3}
             className="trc-flag-tag"
             stroke={BOAT_COLORS[boat].bg}
           />
           <text x={x(i, points.length)} y={FLAG_Y + 4} textAnchor="middle">
-            {p.flag}
+            {selected ? p.flag : `${boat}${p.flag}`}
           </text>
         </g>
       ) : (
@@ -193,7 +196,7 @@ export function Line({ points, boat, selected, x, y, scale, lineClass }) {
         <Dots points={points} boat={boat} x={x} y={y} scale={scale} />
       )}
       {scale.flags && (
-        <Flags points={points} boat={boat} selected={selected} x={x} />
+        <Flags points={points} boat={boat} selected={selected} x={x} scale={scale} />
       )}
     </g>
   );

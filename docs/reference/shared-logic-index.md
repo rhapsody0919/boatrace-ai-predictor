@@ -78,7 +78,9 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/motorRateTrendView.js` | モーター調子の1基の率の推移の図（MotorRateTrendChart）の点と縦軸（オーナー 2026-12-01「案A で作り直す」、BOA-1743）。 | meetPoints, rateAxis, dotIndexes, monthTickIndexes |
 | `src/pure/myArm.js` | ヘッダの「マイボード」の出し分け my_arm（docs/design/my-dashboard/spec.md §6 の (c)）の純関数。 | parseMyArm, assignMyArm, showMyHeader, myBoardLinkVisible, MY_ARM_KEY ほか1件 |
 | `src/pure/myEffect.js` | /my の効きの記録（docs/design/my-dashboard/spec.md §6 の my_effect_start・my_effect）の純関数。 | parseMyEffect, openMyEffect, addMyEffect, visitMyEffect, myUserOf ほか3件 |
+| `src/pure/myMeetScoreState.js` | /my のレースボードの「今節の得点率と準優の目安」が、どの状態を出すかを決める（純関数、R3b の直し）。 | meetScoreState |
 | `src/pure/myParts.js` | /my 今日のボード（scene `my`）の部品の表（docs/design/my-dashboard/spec.md §2・§3）。 | togglePinItems, toggleSubjectItems, MY_SCENE, PIN_LIMIT, MY_PARTS ほか6件 |
+| `src/pure/myRaceBeforeRows.js` | /my のレースボード「直前情報」部品の行を作る純関数（docs/design/my-dashboard/race-board.md §3 `myRace.be… | buildBeforeRows |
 | `src/pure/myRaceParts.js` | /my のレースボード（scene `myRace`）の部品の表（docs/design/my-dashboard/race-board.md §3・§5）。 | readRaceParam, myPartsCount, MY_RACE_SCENE, MY_RACE_CARDS, MY_RACE_DEFAULT_ITEMS ほか1件 |
 | `src/pure/myRaceRecent10.js` | /my のレースボード「直近10走」部品（docs/design/my-dashboard/race-board.md §3 `myRace.recent10`… | recentRunsBefore |
 | `src/pure/nigashiStats.js` | 逃し率（オーナー 2026-11-25）: 2〜6コースに入った走のうち、1コースの艇に逃げで1着を取られた走の割合。 | buildNigashiBreakdown, nationalNigashiBaseline, nigashiByCourse |
@@ -816,4 +818,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 774 ファイル / export 4143 件。
+対象 776 ファイル / export 4145 件。

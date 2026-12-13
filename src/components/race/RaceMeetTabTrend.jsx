@@ -13,7 +13,7 @@ import TrendChart from "./basic-info/TrendChart";
 import TermHintButton from "./TermHintButton";
 import "./basic-info/TrendChart.css";
 
-function TrendDayChart({ m }) {
+export function TrendDayChart({ m }) {
   const { t, trendKey, trendRows, trendDates, selectedBoat, meetRows } = m;
   const labelOf = m.finishLabelOf;
   const selRows = new Map((meetRows ?? []).map((r) => [r.raceId, r]));
@@ -35,13 +35,15 @@ function TrendDayChart({ m }) {
   );
   if (seriesByBoat.size === 0) return null;
   const xTicks = dayTicksOf(trendDates);
+  const baseScale = trendScaleOf(trendKey === "st" ? "meetDaySt" : "meetDayExhibition");
+  // 艇を選んでいない図（/my のレースボード）は、6本を薄くせず同じ太さで描き、吹き出しの枠を取らない（今節タブは必ず1艇を選ぶので変わらない）
+  const noSelection = selectedBoat == null;
   return (
     <TrendChart
       seriesByBoat={seriesByBoat}
       metric={trendKey}
-      scale={trendScaleOf(
-        trendKey === "st" ? "meetDaySt" : "meetDayExhibition",
-      )}
+      scale={noSelection ? { ...baseScale, dimOthers: false } : baseScale}
+      compactTip={noSelection}
       selected={selectedBoat}
       label={t("meetTab.compareTrendTitle")}
       lineClass="rmt-trend-series"

@@ -1,10 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { useAssistMeetBoard } from "../../hooks/useAssistMeetBoard";
+import { FETCH_FAILED_ERROR } from "../../hooks/useDatePredictions";
+import { meetScoreState } from "../../pure/myMeetScoreState.js";
 import { seriesDailyRates } from "../../pure/seriesDailyRates.js";
 import { parseRaceId } from "../../utils/raceId";
 import InlineFetchError from "../InlineFetchError";
 import SeriesTrendChart from "../race/assist/SeriesTrendChart";
 import "./MyRaceMeetScore.css";
+import MyRaceBefore from "./MyRaceBefore.jsx";
+import MyRaceMotorTop2Rate from "./MyRaceMotorTop2Rate.jsx";
 import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
 
 /**
@@ -16,9 +20,8 @@ import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
  */
 
 /** R1c: 直前情報（展示タイム・展示 ST・部品交換） */
-export function MyRaceBeforePart() {
-  const { t } = useTranslation();
-  return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.before.placeholder")}</p>;
+export function MyRaceBeforePart({ raceId }) {
+  return <MyRaceBefore raceId={raceId} />;
 }
 
 import MyRaceRecent10 from "./MyRaceRecent10.jsx";
@@ -37,16 +40,30 @@ export function MyRacePeriodWinRatePart({ raceId }) {
  * R3b: 今節の得点率と準優の目安。描くのは思考アシストの SeriesTrendChart（R-205 承認済み。取得は今節タブ・深掘りと同じ鍵で共有）。
  * 1日分だけ・節の外は「今節の走はまだ無い」、予選の後のレースは「予選の終わりまで」と添える（race-board.md §3 部品の状態）
  */
-export function MyRaceMeetScorePart({ raceId }) {
+// 状態の決め方に要る値（線の本数・日数）を、節の取得と出走表から出す
+function meetScoreStateOf({ board, players, raceDate, playersLoading, playersError }) {
+  const { days, byRacer } = board.status === "ready"
+    ? seriesDailyRates(board.data, players.map((p) => p.racerId), raceDate)
+    : { days: [], byRacer: new Map() };
+  return meetScoreState({
+    boardStatus: board.status,
+    playersError,
+    playersLoading,
+    playersFetchFailedError: FETCH_FAILED_ERROR,
+    days: days.length,
+    hasLine: days.length >= 2 && [...byRacer.values()].some((rates) => rates.some((v) => v !== null)),
+  });
+}
+
+// 図でない状態の一文（読み込み中は枠、ほかは一文）
+const MEET_SCORE_NOTES = Object.freeze({
+  loading: "myBoard.raceBody.meet.loading",
+  "one-day": "myBoard.raceBody.meet.oneDay",
+  empty: "myBoard.raceBody.meet.empty",
+});
+
+function MeetScoreChart({ raceId, board, raceDate }) {
   const { t } = useTranslation();
-  const { board, players } = useAssistMeetBoard(raceId, true);
-  if (board.status === "error") return <InlineFetchError onRetry={board.retry} />;
-  if (board.status !== "ready" || players.length === 0) return <p className="my-part-loading" aria-busy="true">{t("myBoard.raceBody.meet.loading")}</p>;
-  const raceDate = parseRaceId(raceId)?.date ?? "";
-  const { days, byRacer } = seriesDailyRates(board.data, players.map((p) => p.racerId), raceDate);
-  const hasLine = days.length >= 2 && [...byRacer.values()].some((rates) => rates.some((v) => v !== null));
-  if (days.length === 1) return <p className="my-meet-score__empty">{t("myBoard.raceBody.meet.oneDay")}</p>;
-  if (!hasLine) return <p className="my-meet-score__empty">{t("myBoard.raceBody.meet.empty")}</p>;
   const prelimEndDay = board.data?.prelimEndRaceId?.slice(0, 10) ?? null;
   return (
     <div className="my-meet-score">
@@ -58,8 +75,24 @@ export function MyRaceMeetScorePart({ raceId }) {
   );
 }
 
-/** R4: モーター2連率の推移（公式の累積） */
-export function MyRaceMotorTop2RatePart() {
+export function MyRaceMeetScorePart({ raceId }) {
   const { t } = useTranslation();
-  return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.motor.placeholder")}</p>;
+  const { board, players, playersLoading, playersError } = useAssistMeetBoard(raceId, true);
+  const raceDate = parseRaceId(raceId)?.date ?? "";
+  const state = meetScoreStateOf({ board, players, raceDate, playersLoading, playersError });
+  if (state === "board-error") return <InlineFetchError onRetry={board.retry} />;
+  // 出走表（6人の選手）の取得失敗。取り直しはページごと（useDatePredictions に取り直しは無い）
+  if (state === "players-error") return <InlineFetchError onRetry={() => window.location.reload()} />;
+  if (state === "chart") return <MeetScoreChart raceId={raceId} board={board} raceDate={raceDate} />;
+  const loading = state === "loading";
+  return (
+    <p className={loading ? "my-part-loading" : "my-meet-score__empty"} aria-busy={loading || undefined}>
+      {t(MEET_SCORE_NOTES[state])}
+    </p>
+  );
+}
+
+/** R4: モーター2連率の推移（公式の累積） */
+export function MyRaceMotorTop2RatePart({ raceId }) {
+  return <MyRaceMotorTop2Rate raceId={raceId} />;
 }

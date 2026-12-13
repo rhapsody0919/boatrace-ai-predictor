@@ -5327,7 +5327,12 @@
     "placeholder": "Contents come in the next version",
     "raceBody": {
       "before": {
-        "placeholder": "Contents come in the next version"
+        "placeholder": "Contents come in the next version",
+        "boat": "Boat",
+        "time": "Exh. time",
+        "st": "Exh. ST",
+        "parts": "Parts changed",
+        "notYet": "Before exhibition (shown after it ends)"
       },
       "recent10": {
         "placeholder": "Contents come in the next version",
@@ -5341,10 +5346,12 @@
         "loading": "Loading",
         "empty": "No runs yet this meet",
         "oneDay": "Only one day of runs so far. The line starts once two days are in",
-        "prelimEnd": "After the qualifying round the rate stops at its end. The semifinal line is drawn only during qualifying"
+        "prelimEnd": "After the qualifying round the rate stops at its end. The semifinal line is drawn only during qualifying",
+        "stSubtitle": "Each boat's ST per run this meet (right end = latest run)"
       },
       "motor": {
-        "placeholder": "Contents come in the next version"
+        "noMotor": "Motor numbers are not available, so the motor trend cannot be shown",
+        "missing": "Boat(s) {{boats}} have no motor number and are not in the chart"
       }
     },
     "add": {

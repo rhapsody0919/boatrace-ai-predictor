@@ -5313,7 +5313,12 @@
     "placeholder": "內容將在下一版提供",
     "raceBody": {
       "before": {
-        "placeholder": "內容將在下一版提供"
+        "placeholder": "內容將在下一版提供",
+        "boat": "艇",
+        "time": "展示時間",
+        "st": "展示ST",
+        "parts": "零件更換",
+        "notYet": "展示前（展示結束後顯示）"
       },
       "recent10": {
         "placeholder": "內容將在下一版提供",
@@ -5327,10 +5332,12 @@
         "loading": "載入中",
         "empty": "本節尚無出賽",
         "oneDay": "目前只有一天的出賽，第二天結束後才會畫出線",
-        "prelimEnd": "預賽之後，得點率停在預賽結束時。準優基準線只在預賽期間顯示"
+        "prelimEnd": "預賽之後，得點率停在預賽結束時。準優基準線只在預賽期間顯示",
+        "stSubtitle": "6艇本節每場的 ST（右端為前一場）"
       },
       "motor": {
-        "placeholder": "內容將在下一版提供"
+        "noMotor": "無法取得號機，因此不顯示馬達走勢",
+        "missing": "{{boats}}號艇無號機資料，未列入圖中"
       }
     },
     "add": {
