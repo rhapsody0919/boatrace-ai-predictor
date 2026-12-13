@@ -51,7 +51,9 @@ import {
 } from "./useAiCopyTextRows";
 import { AI_COPY_SCOPE, buildResearchSection, entryLines, factsLines, inCautionLines, meetLines } from "./useAiCopyResearchRows";
 import { useAiCopyBets, useAiCopyScope } from "./useAiCopyPrefs";
-import { getAiCopyPromptText } from "../utils/aiCopyPrompts";
+import { AI_COPY_PROMPT_TYPES, getAiCopyPromptText } from "../utils/aiCopyPrompts";
+import { fetchLiveOdds } from "../services/liveOddsService.js";
+import { AI_COPY_ODDS_SOURCE, buildAiCopyOddsSection } from "../pure/aiCopyOddsText.js";
 import { aiCopyPageUrl, buildAiCopyText } from "../utils/aiCopyText";
 import { isRaceCancelled } from "../utils/raceCancellation";
 import { splitRacerName } from "../utils/racerName";
@@ -269,6 +271,23 @@ function resultAndQuestion(t, { resultParts, research, promptType, question, bet
   ];
 }
 
+// 買い目の相談のライブのオッズ。取れなくてもコピーは止めず null を返し、節に「取れなかった」と書く（AI が人気を推測で作らないように）
+async function loadAiCopyOdds(raceId, ticket) {
+  const src = AI_COPY_ODDS_SOURCE[ticket];
+  try {
+    const r = await fetchLiveOdds(raceId, src.page);
+    return { data: r.data?.[src.key] ?? null, fetchedAt: r.fetchedAt, final: r.final === true };
+  } catch (error) {
+    console.warn("[aiCopy] オッズを取れず、取れなかったと書いて組む:", error);
+    return null;
+  }
+}
+
+// 買い目の相談（質問の例・結果つきでないとき）は、選んだ券種のライブのオッズも同時に取る（予算の配分に要る、オーナー 2026-12-13）。
+// odds が undefined なら文にオッズの節を置かない。null は「取れなかった」の節
+const oddsFor = (promptType, opts, raceId, ticket) =>
+  promptType === AI_COPY_PROMPT_TYPES.BETS && !opts.question && !opts.resultParts ? loadAiCopyOdds(raceId, ticket) : undefined;
+
 export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   const { t, i18n } = useTranslation();
   // venueCodeを渡さないとDataRaceTable側のuseRaceAnalysisData呼び出しと
@@ -296,7 +315,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // resultParts: 結果つきでコピーの { section, buildPrompt }（components の buildResultParts が組む）。結果と払戻金の節を足し、質問を「材料と結果を見比べる」に替える
   const buildText = (
     promptType,
-    { scope = scopePref, research = null, question = null, resultParts } = {},
+    { scope = scopePref, research = null, question = null, resultParts, odds } = {},
   ) => {
     if (players.length === 0) return "";
     const lang = i18n.resolvedLanguage;
@@ -326,6 +345,7 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
       // 書き出しは、集計の値を本当に入れたときだけ「龍神レーダーの集計」と言う
       prompt: [
         researchSection?.text,
+        odds === undefined ? null : buildAiCopyOddsSection({ t, ticket: betsPref.ticket, odds }),
         ...resultAndQuestion(t, {
           resultParts,
           research: Boolean(researchSection?.hasValues),
@@ -345,8 +365,10 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // 龍神の集計を取る（押したとき・全文を開いたときだけ。同じ条件の取得は services のキャッシュを共有する）
   const loadResearch = () => fetchResearch({ raceId, venueCode, players });
   // コピー用: 集計を取ってから全文を組む（集計は取れなくても節で断って組む）
-  const buildTextWithResearch = async (promptType, opts = {}) =>
-    buildText(promptType, { ...opts, research: await loadResearch() });
+  const buildTextWithResearch = async (promptType, opts = {}) => {
+    const [research, odds] = await Promise.all([loadResearch(), oddsFor(promptType, opts, raceId, betsPref.ticket)]);
+    return buildText(promptType, { ...opts, research, odds });
+  };
 
   // analysisは複数クエリの並列取得（30分TTLキャッシュ）で、DataRaceTableと
   // 同じソースを共有する。読み込み未完了のままコピーすると本来値が有る行まで
