@@ -205,8 +205,12 @@ export default function OuterAlertSection({ compact = false }) {
   const data = useTodayAlerts();
   // 新人の節（FR-2）はアラートの取得の成否と別に出す
   return (
-    // トップ（compact）は2枚とも読み込みの後に入るので、枠に画面の高さを先に取り、下の会場の一覧を初めから画面の外に置く（CLS）
-    <div className={compact ? "outer-alert outer-alert--top" : "outer-alert"} id="outer-alert">
+    // トップ（compact）は2枚とも読み込みの後に入るので、枠に画面の高さを先に取り、下の会場の一覧を初めから画面の外に置く（CLS）。
+    // PC（1200px 以上）は2枚を横に並べて低くなるので、場所取りは読み込みの間だけにする（--loading。OuterAlertSection.css）
+    <div
+      className={["outer-alert", compact && "outer-alert--top", data.status === "loading" && "outer-alert--loading"].filter(Boolean).join(" ")}
+      id="outer-alert"
+    >
       {data.status === "error" && (
         <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
       )}

@@ -1,4 +1,4 @@
-/* トップと /today の「外枠が絡みやすいレース」（OuterAlertSection.jsx、承認モック outer-boats-alert 4版）。色は意味トークンだけ。昨日の結果・直近30日と2枚並べは次の PR */
+/* トップと /today の「外枠が絡みやすいレース」（OuterAlertSection.jsx、承認モック outer-boats-alert 4版）。色は意味トークンだけ。昨日の結果・直近30日は次の PR */
 .outer-alert { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
 /* トップの2枚（アラート・新人）は読み込みの後に入り、高さは中身で約 700〜1,500px（375px）と大きく変わる。
    決まった高さの場所取りではずれが残るので、枠に「画面の高さ − ヘッダー」を最小として取り、下の会場の一覧を読み込みの前から
@@ -66,3 +66,12 @@
 .outer-rookie__dot { fill: var(--text-primary); }
 .outer-rookie__nw { white-space: nowrap; }
 .outer-rookie__dot--over { fill: var(--surface-card); stroke: var(--text-primary); stroke-width: 1.4; }
+/* PC（1200px 以上）: 2枚（外枠のアラート・今日走る新人）を横に並べる。縦に積むと、一覧が 720px で止まって右が空き、
+   トップでは場所取りの「画面の高さ」がカードの下に空きとして残った（2026-12-13）。場所取りは読み込みの間だけにする。
+   読み込みの後の会場の一覧は、2枚の低い方（0件の日で約 320px）の下でも 1280×800・1440×900 の画面の外にあり、ずれは layout-shift に入らない。
+   取得の失敗の札は2列をまたぐ。「昨日の結果」「新人の節目」のカードができたら、承認モック（mock/approved-1440.jpg）の組に並べ直す */
+@media (min-width: 1200px) {
+  .outer-alert { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .outer-alert > :not(.outer-alert__card) { grid-column: 1 / -1; }
+  .outer-alert--top:not(.outer-alert--loading) { min-height: 0; }
+}
