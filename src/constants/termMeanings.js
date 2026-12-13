@@ -60,6 +60,8 @@ export const TERM_MEANING_OF = Object.freeze({
   motorGenTrendRate3: "motor3",
   // 出走表の残りの行と「公式」の札（inventory/hints-2.md・hints-3.md。枠番勝率の中身は1着率）
   basicInfoOfficial: "basicInfoOfficial",
+  // 期別の箱の「出走表の値（全国）」の見出し（窓と「出走数は載らない」。M2、取りまとめ 12/13）
+  basicInfoNowValues: "winRate",
   courseRate: "courseRate",
   exhibitionCourse: "exhibitionCourse",
   expectedCourseWinRate: "expectedCourseWinRate",
