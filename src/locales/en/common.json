@@ -5332,6 +5332,7 @@
       "myRace_meet_score": "Points rate this meet and semifinal line",
       "myRace_meet_rank": "Rank trend this meet (our calculation)",
       "myRace_motor_top2Rate": "Motor top-2 rate trend (official cumulative)",
+      "myRace_bet_similarTop": "Trifectas that came in often in similar races",
       "myRace_motor_top3Rate": "Motor top-3 rate trend (official cumulative)",
       "myRace_course_firstRate": "Win rate trend at expected course",
       "myRace_course_top2Rate": "Top-2 rate trend at expected course",
@@ -5374,6 +5375,10 @@
       "motor": {
         "noMotor": "Motor numbers are not available, so the motor trend cannot be shown",
         "missing": "Boat(s) {{boats}} have no motor number and are not in the chart"
+      },
+      "bet": {
+        "noSimilar": "No similar races were found for this race",
+          "disclaimer": "This shows past-race tendencies and official data. It does not guarantee results."
       }
     },
     "add": {

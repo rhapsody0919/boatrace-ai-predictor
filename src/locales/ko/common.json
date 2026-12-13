@@ -5318,6 +5318,7 @@
       "myRace_meet_score": "이번 시리즈 득점률과 준결승전 기준",
       "myRace_meet_rank": "이번 시리즈 순위 추이(본 사이트 계산)",
       "myRace_motor_top2Rate": "모터 2연대율 추이(공식 누적)",
+      "myRace_bet_similarTop": "유사 레이스에서 자주 나온 3연단",
       "myRace_motor_top3Rate": "모터 3연대율 추이(공식 누적)",
       "myRace_course_firstRate": "예상 코스 1착률 추이",
       "myRace_course_top2Rate": "예상 코스 2연대율 추이",
@@ -5360,6 +5361,10 @@
       "motor": {
         "noMotor": "모터 번호를 알 수 없어 모터 추이를 표시할 수 없습니다",
         "missing": "{{boats}}번 보트는 모터 번호를 알 수 없어 그래프에 없습니다"
+      },
+      "bet": {
+        "noSimilar": "이 레이스는 유사 레이스를 찾지 못했다",
+          "disclaimer": "과거 레이스의 경향과 공식 데이터를 나열한 것으로, 결과를 보장하지 않습니다."
       }
     },
     "add": {

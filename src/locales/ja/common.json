@@ -5318,6 +5318,7 @@
       "myRace_meet_score": "今節の得点率と準優の目安",
       "myRace_meet_rank": "今節の順位の推移（当サイトの計算）",
       "myRace_motor_top2Rate": "モーター2連率の推移（公式の累積）",
+      "myRace_bet_similarTop": "類似レースでよく出た3連単",
       "myRace_motor_top3Rate": "モーター3連率の推移（公式の累積）",
       "myRace_course_firstRate": "想定コース（枠なり）の1着率の推移",
       "myRace_course_top2Rate": "想定コース（枠なり）の2連率の推移",
@@ -5360,6 +5361,10 @@
       "motor": {
         "noMotor": "号機が分からないので、モーターの推移は出せない",
         "missing": "{{boats}}号艇は号機が分からないので、図に入っていない"
+      },
+      "bet": {
+        "noSimilar": "このレースは類似レースが見つからない",
+          "disclaimer": "過去レースの傾向と公式のデータを並べています。結果を保証するものではありません。"
       }
     },
     "add": {

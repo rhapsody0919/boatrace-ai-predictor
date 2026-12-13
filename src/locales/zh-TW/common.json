@@ -5318,6 +5318,7 @@
       "myRace_meet_score": "本節得點率與準優基準",
       "myRace_meet_rank": "本節排名走勢（本站計算）",
       "myRace_motor_top2Rate": "馬達前二率走勢（官方累計）",
+      "myRace_bet_similarTop": "類似比賽中常出現的三連單",
       "myRace_motor_top3Rate": "馬達前三率走勢（官方累計）",
       "myRace_course_firstRate": "預想水道第一率走勢",
       "myRace_course_top2Rate": "預想水道前二率走勢",
@@ -5360,6 +5361,10 @@
       "motor": {
         "noMotor": "無法取得號機，因此不顯示馬達走勢",
         "missing": "{{boats}}號艇無號機資料，未列入圖中"
+      },
+      "bet": {
+        "noSimilar": "此比賽找不到類似比賽",
+          "disclaimer": "此處列出過去比賽的傾向與官方資料，不保證結果。"
       }
     },
     "add": {
