@@ -218,7 +218,8 @@ export default function OuterAlertSection({ compact = false }) {
           compact={compact}
         />
       )}
-      <OuterRookieCard compact={compact} />
+      {/* 新人の節はアラートの取得が済んでから出す。先に出すと、後から上に入るアラートの節に押し下げられる（夜のトップの CLS 0.10、2026-12-13） */}
+      {data.status !== "loading" && <OuterRookieCard compact={compact} />}
     </div>
   );
 }
