@@ -29,9 +29,9 @@ export const IN_CAUTION_PREVIEW_KEY = "boatai-user:in-caution-preview";
 export const MY_DASHBOARD_PUBLIC = false;
 export const MY_ARM_UNTIL = null;
 
-// 5号艇・6号艇アラートと AI予想（docs/design/outer-boats-alert/plan.md §9）。本番の朝の行が1夜分できて e2e を録れた後に
-// true にする PR で公開する。それまでは ?outer=1 で内部確認だけ（表が無い間は節を描かないので読み取りもしない）
-export const OUTER_ALERT_PUBLIC = false;
+// 5号艇・6号艇アラートと AI予想（docs/design/outer-boats-alert/plan.md §9）。2026-12-12 の初日の朝の値を照らした後に公開した
+// （オーナー 2026-12-12「先に公開して良い」）。戻すときは false にするだけ（?outer=1 の内部確認は残る）
+export const OUTER_ALERT_PUBLIC = true;
 export const OUTER_ALERT_PREVIEW_KEY = "boatai-user:outer-alert-preview";
 
 /** URL のクエリ queryName（"1" で覚える・"0" で忘れる）と localStorage の storageKey で、内部確認の印を読む */
@@ -72,4 +72,11 @@ export function isInCautionEnabled() {
 
 export function isOuterAlertEnabled() {
   return OUTER_ALERT_PUBLIC || readPreviewFlag("outer", OUTER_ALERT_PREVIEW_KEY);
+}
+
+// レース詳細のタブ名を「イン崩れ」から「AI予想」に替えるか（モック版15）。中身の公開（OUTER_ALERT_PUBLIC）と分ける:
+// タブを「イン崩れ」の名で押す既存の e2e（約19本）を名に依らない形へ移してから true にする。?outer=1 では今も「AI予想」
+export const OUTER_ALERT_TAB_LABEL_PUBLIC = false;
+export function isOuterAlertTabLabelEnabled() {
+  return OUTER_ALERT_TAB_LABEL_PUBLIC || readPreviewFlag("outer", OUTER_ALERT_PREVIEW_KEY);
 }

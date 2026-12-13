@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 /**
  * /today とトップの「今日走る新人」（outer-boats-alert spec FR-2、承認モック4版の2）。
- *   - 機能フラグが無ければ出さない。?outer=1 で出す
+ *   - 公開（OUTER_ALERT_PUBLIC、オーナー 2026-12-12）の後は印が無くても出す
  *   - 次の締切の近い順（締切を過ぎた・中止のレースは次に数えない、走り終えた新人は出さない）。3人と「残り n人」の畳み
  *   - 行は締切・場 R・艇・名前・級、記録上のデビューからの期間と走数、月ごとの図と今月途中の「N走中n回（%）」
  *   - 取得の失敗は失敗を出し、アラートの節は残す。断りの2つ
@@ -55,11 +55,12 @@ async function serve(page, { failRookies = false } = {}) {
   await page.route("**/rest/v1/race_entries?*", (route) => route.fulfill({ json: ENTRIES }));
 }
 
-test("機能フラグが無ければ出さない", async ({ page }) => {
+test("公開後は印が無くても出す", async ({ page }) => {
   await serve(page);
   await page.goto("/today");
-  await expect(page.locator(".morning-digest, main").first()).toBeVisible({ timeout: 30000 });
-  await expect(page.getByTestId("outer-rookie-today")).toHaveCount(0);
+  const card = page.getByTestId("outer-rookie-today");
+  await expect(card).toBeVisible({ timeout: 30000 });
+  await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
 });
 
 test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", async ({ page }) => {
