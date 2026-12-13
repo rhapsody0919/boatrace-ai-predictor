@@ -5,8 +5,9 @@ import { test, expect } from "../fixtures.js";
 test.describe.configure({ timeout: 120_000 });
 
 const RACE_ID = "2026-09-22-09-01";
+// 2号艇は長い名前（375px で「…」に切れないことを見る、ファン評価 12/14）
 const entries = [1, 2, 3, 4, 5, 6].map((i) => ({
-  number: i, name: `テスト選手${i}`, grade: "B1", age: 30, winRate: 5.0, localWinRate: 5.0,
+  number: i, name: i === 2 ? "長谷川 雄一郎" : `テスト選手${i}`, grade: "B1", age: 30, winRate: 5.0, localWinRate: 5.0,
   motorNumber: i, motor2Rate: 35, boatNumber: i, boat2Rate: 35,
 }));
 const edgeData = {
@@ -61,9 +62,11 @@ test("着順の見込み: 3つの数字の列・見出しと右端がそろう�
     });
     const cols = [...el.querySelectorAll(".oapc-row")].map((row) => [...row.querySelectorAll(".oapc-v > b")].map(right));
     const over = [...el.querySelectorAll(".oapc-v > b")].filter((b) => b.scrollWidth > b.clientWidth + 1).length;
-    return { heads, cols, over };
+    const cut = [...el.querySelectorAll('.oapc-nm [translate="no"]')].filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.textContent);
+    return { heads, cols, over, cut };
   });
   expect(geo.over).toBe(0);
+  expect(geo.cut).toEqual([]);
   for (const row of geo.cols) {
     row.forEach((r, k) => expect(Math.abs(r - geo.heads[k])).toBeLessThanOrEqual(2));
   }
