@@ -246,7 +246,7 @@ function AllTrifecta({ p }) {
       <summary>3連単の全120通りの見込み（高い順）</summary>
       <ol>
         {rankedTrifecta(p).map(({ combo, p: q }, n) => (
-          <li key={combo.join("-")}>
+          <li key={combo.join("-")} className={q < 0.0005 ? "lo" : undefined}>
             <span className="n">{n + 1}</span>
             {combo.join("-")}
             <b>{pct1(q)}</b>

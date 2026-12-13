@@ -54,6 +54,8 @@
 .oapc-all li { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; }
 .oapc-all li .n { min-width: 2em; text-align: right; color: var(--text-secondary); }
 .oapc-all li b { margin-left: auto; }
+/* 「0.1%未満」は太字にしない（PC の6列で64件の太字がいちばん重い塊になった、visual-designer 12/14） */
+.oapc-all li.lo b { font-weight: 400; color: var(--text-secondary); }
 .oapc-sum, .oapc-disc { margin: 0.5rem 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); }
 
 /* PC の並び（オーナー 2026-12-13「PC表示は美しい最適なUIUXに」、visual-designer とファン評価の点検）。375px は変えない */
@@ -61,8 +63,9 @@
   /* 1行1艇の棒は親の幅いっぱいに伸ばさない（1440px で棒が約830px、名前と%が約1,000px 離れた） */
   .oapc-row { max-width: 680px; }
   /* 断りが文節の途中（「住｜む」）で折れないように。対応しないブラウザは今のまま */
-  .oapc-disc { word-break: auto-phrase; }
-  /* 120通り: 上から下へ順位が進む列にし、中の縦スクロールをやめる（91位以下が隠れた） */
+  .oapc-disc, .oapc-lead { word-break: auto-phrase; }
+  /* 120通り: 上から下へ順位が進む列にし、中の縦スクロールをやめる（91位以下が隠れた）。スマホは横に読む2列のまま
+     （14em の箱の中で縦に流すと61位以降が先に見える。順位の数字が全行に付くので、幅で読む向きが違う例外にする） */
   .oapc-all ol { --oapc-rows: 20; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--oapc-rows), auto); max-height: none; overflow: visible; gap: 1px 16px; }
   .oapc-all li { gap: 6px; }
   .oapc-all li .n { min-width: 2.6em; }
