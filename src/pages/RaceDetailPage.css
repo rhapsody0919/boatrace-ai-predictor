@@ -981,11 +981,14 @@
     align-items: center;
     justify-content: space-between;
     min-height: 44px;
-    padding: 4px 8px;
+    padding: 4px 6px;
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
   }
 
   .race-detail-page-v2 .ai-copy-card__pill {
     margin: 0;
+    padding: 0 6px;
   }
 
   .race-detail-page-v2 .ai-copy-banner__summary {
