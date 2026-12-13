@@ -24,18 +24,17 @@ import "./OuterAlertPredictionCards.css";
 
 const BOATS = [1, 2, 3, 4, 5, 6];
 const pct = (x) => `${Math.round(x * 100)}`;
-// 着順の見込みの%。四捨五入で0になる値（0.5%未満）は「0%」でなく「1%未満」（「0%」は「ありえない」と読まれる、ファン評価 12/13）
+// 着順の見込みの%。四捨五入で0・100になる値は「0%」「100%」でなく「1%未満」「99%超」（「0%」は「ありえない」、「100%」は「必ず」と読まれる、ファン評価 12/13・12/14）
 const LT1 = 0.005;
-const pctText = (x) => (x < LT1 ? "1%未満" : `${pct(x)}%`);
+const GT99 = 0.995;
+const edge = (x) => (x < LT1 ? ["1", "%未満"] : x >= GT99 ? ["99", "%超"] : [pct(x), "%"]);
+const pctText = (x) => edge(x).join("");
 function Pct({ x }) {
-  return x < LT1 ? (
+  const [n, unit] = edge(x);
+  return (
     <>
-      1<small>%未満</small>
-    </>
-  ) : (
-    <>
-      {pct(x)}
-      <small>%</small>
+      {n}
+      <small>{unit}</small>
     </>
   );
 }
