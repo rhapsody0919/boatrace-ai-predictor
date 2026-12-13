@@ -5,14 +5,16 @@
  *   新人の艇も C1 の値で、名前の下に新人の印（オーナー 2026-12-10「C1 にそろえる」。spec FR-4 の「成長モデルの3着以内だけ」を改めた）
  * - 1着・2着の見込み: 公式の2連単の表と同じ横＝1着・縦＝2着の6×6（p_trifecta の3着の和、オーナー 2026-12-11）。押すと i-j のときの3着
  * - 新人の艇の組も C1 の値をそのまま出す（研究が確認の期で新人の較正を測り事前の線の内、依頼元 12/10）
+ * - 確定後は実際の着順（a-b-c）に形と文字の印（表の角の三角・3着の札・120通りの枠と順位）。中止・返還・失格で欠けたら出さない（visual-designer 12/14）
  * 読みの材料として出し、買い目・回収率は出さない。公開は isOuterAlertEnabled（呼び出し側）。
  */
 // i18n-allow-file: 新しい節は ja だけ（呼び出し側が i18n.resolvedLanguage === "ja" のときだけ描く）
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
 import { BOAT_COLORS } from "../../utils/colors";
 import InlineFetchError from "../InlineFetchError";
+import { isBetJudgeable } from "../../utils/raceOutcome";
 import { getOuterAlertRace, getRookieDaily } from "../../services/predictionQueries5.js";
 import { rookieFactLine } from "../../pure/outerAlertRookie.js";
 import {
@@ -40,6 +42,13 @@ function Pct({ x }) {
 }
 const COLS = ["1着", "2着以内", "3着以内"];
 const pct1 = (x) => (x < 0.0005 ? "0.1%未満" : `${(x * 100).toFixed(1)}%`);
+
+// 確定した3連単の組 [a, b, c]。結果が無い・中止・返還・失格で欠けた艇があるときは null（印を出さない）
+function resultCombo(result) {
+  const c = [result?.rank1, result?.rank2, result?.rank3].map(Number);
+  if (!c.every((b) => BOATS.includes(b)) || new Set(c).size !== 3) return null;
+  return isBetJudgeable(result, c) ? c : null;
+}
 
 function useRaceRow(raceId) {
   const [state, setState] = useState({ status: "loading" });
@@ -171,14 +180,16 @@ function FinishRows({ raceId, row, players }) {
   );
 }
 
-function FirstSecond({ p }) {
+function FirstSecond({ p, res }) {
   const m = firstSecondMatrix(p);
   const max = Math.max(...m.flat().filter((x) => x !== null));
   const top = BOATS.flatMap((i) =>
     BOATS.filter((j) => j !== i).map((j) => [i, j]),
   ).reduce((a, c) => (m[c[0] - 1][c[1] - 1] > m[a[0] - 1][a[1] - 1] ? c : a));
-  const [sel, setSel] = useState(top);
+  // 確定後は結果の組を選んだ状態で開く（結果から来た人は「AI はどう見ていたか」を見に来る）
+  const [sel, setSel] = useState(res ? [res[0], res[1]] : top);
   const [si, sj] = sel;
+  const onRes = Boolean(res) && si === res[0] && sj === res[1];
   return (
     <section className="oapc-card oapc-card--fs" data-testid="oapc-first-second">
       <h3>
@@ -187,6 +198,7 @@ function FirstSecond({ p }) {
       </h3>
       <p className="oapc-lead">
         横が1着、縦が2着（2連単の表と同じ向き）。数字は%で、濃いほど見込みが高い。マスを押すと3着の見込み。
+        {res && "右上の三角は結果の1着・2着。"}
       </p>
       <div className="oapc-grid">
         {/* 軸の名前は艇番の丸の上の1行に分ける（隅の札は丸と同じ行だと「2着 ①②…」と横に読める、ファン評価 12/11。矢印は順序の記号なので付けない、wording-editor） */}
@@ -215,12 +227,12 @@ function FirstSecond({ p }) {
                 <button
                   key={`${i}-${j}`}
                   type="button"
-                  className={`oapc-c${si === i && sj === j ? " on" : ""}`}
+                  className={`oapc-c${si === i && sj === j ? " on" : ""}${res?.[0] === i && res?.[1] === j ? " res" : ""}`}
                   style={{
                     "--a": `${Math.round(8 + (72 * m[i - 1][j - 1]) / max)}%`,
                   }}
                   aria-pressed={si === i && sj === j}
-                  aria-label={`1着${i}号艇・2着${j}号艇 ${pct1(m[i - 1][j - 1])}`}
+                  aria-label={`1着${i}号艇・2着${j}号艇 ${pct1(m[i - 1][j - 1])}${res?.[0] === i && res?.[1] === j ? "（結果の組）" : ""}`}
                   onClick={() => setSel([i, j])}
                 >
                   {m[i - 1][j - 1] < 0.0005
@@ -238,9 +250,11 @@ function FirstSecond({ p }) {
             {si}-{sj}
           </b>{" "}
           のとき3着（{pct1(m[si - 1][sj - 1])}）
+          {/* 印は結果の組を選んだときだけ（条件の違う組の中の印は誤読を招く） */}
+          {onRes && <span className="oapc-tag">結果</span>}
         </p>
         {thirdGiven(p, si, sj).map(({ boat, p: q }) => (
-          <div key={boat} className="oapc-t">
+          <div key={boat} className={`oapc-t${res ? " oapc-t--res" : ""}`}>
             <BoatBadge n={boat} size="sm" />
             <span className="oapc-tb">
               <i
@@ -251,6 +265,7 @@ function FirstSecond({ p }) {
               />
             </span>
             <b>{q === null ? "—" : `${pct(q)}%`}</b>
+            {onRes && boat === res[2] && <span className="oapc-tag">3着</span>}
           </div>
         ))}
       </div>
@@ -258,42 +273,73 @@ function FirstSecond({ p }) {
   );
 }
 
-function AllTrifecta({ p }) {
+function AllTrifecta({ ranked, res, resRank, rankText }) {
+  const list = useRef(null);
+  // スマホの箱（中のスクロール）では、開いたときに結果の行を箱の中だけ送って見せる（ページは動かさない）
+  const onToggle = (e) => {
+    const ol = list.current;
+    const li = ol?.querySelector("li.res");
+    if (!e.currentTarget.open || !li || ol.scrollHeight <= ol.clientHeight) return;
+    ol.scrollTop = li.offsetTop - ol.offsetTop - ol.clientHeight / 2;
+  };
   return (
-    <details className="oapc-all">
-      <summary>3連単の全120通りの見込み（高い順）</summary>
-      <ol>
-        {rankedTrifecta(p).map(({ combo, p: q }, n) => (
-          <li key={combo.join("-")} className={q < 0.0005 ? "lo" : undefined}>
-            <span className="n">{n + 1}</span>
-            {combo.join("-")}
-            <b>{pct1(q)}</b>
-          </li>
-        ))}
+    <details className="oapc-all" onToggle={onToggle}>
+      <summary>3連単の全120通りの見込み（高い順）{res && <span className="oapc-nw">・結果の組は{rankText}</span>}</summary>
+      <ol ref={list}>
+        {ranked.map(({ combo, p: q }, n) => {
+          const isRes = n + 1 === resRank;
+          return (
+            <li key={combo.join("-")} className={[q < 0.0005 && "lo", isRes && "res"].filter(Boolean).join(" ") || undefined}>
+              <span className="n">{n + 1}</span>
+              {combo.join("-")}
+              <b>{pct1(q)}</b>
+              {/* 120通りの1行は狭く札が入らない（768px 以上ではみ出た）。見た目は枠と太字の順位、札の語は読み上げだけ。順位は summary と結論の行にも出す */}
+              {isRes && <span className="oapc-sr">（結果）</span>}
+            </li>
+          );
+        })}
       </ol>
       <p className="oapc-sum">120通りを足すと100%</p>
     </details>
   );
 }
 
-export default function OuterAlertPredictionCards({ raceId, players = [] }) {
+export default function OuterAlertPredictionCards({ raceId, players = [], result = null }) {
   const state = useRaceRow(raceId);
   if (state.status === "loading") return null;
   if (state.status === "error")
     return <InlineFetchError message="AI予想の見込みを読み込めませんでした" />;
   // 行が無いレース（朝の関門で止めた日・表がまだ空）は何も出さない
   if (!state.row) return null;
+  const res = resultCombo(result);
+  const ranked = rankedTrifecta(state.row.p_trifecta);
+  const resAt = res ? ranked.findIndex(({ combo }) => combo.join("-") === res.join("-")) : -1;
+  const resRank = resAt + 1;
+  // 「0.1%未満」の組は画面で区別できないので、その中の順位は言い切らず「N位以下」（ファン評価 12/14 の P2、札と実際の範囲を合わせる）
+  const lowFrom = ranked.findIndex(({ p: q }) => q < 0.0005) + 1;
+  const rankText = lowFrom > 0 && resRank >= lowFrom ? `${lowFrom}位以下` : `${resRank}位`;
   return (
-    <div className="oapc" id="ai-prediction-finish">
+    <>
+      {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
+      {res && resAt >= 0 && (
+        <p className="oapc-res" data-testid="oapc-result">
+          <span>
+            結果 <b>{res.join("-")}</b>
+          </span>
+          ・この組の見込み <span className="oapc-nw">{pct1(ranked[resAt].p)}（120通りの{rankText}）</span>
+        </p>
+      )}
+      <div className="oapc" id="ai-prediction-finish">
       <FinishRows raceId={raceId} row={state.row} players={players} />
-      <FirstSecond p={state.row.p_trifecta} />
+      <FirstSecond p={state.row.p_trifecta} res={resAt >= 0 ? res : null} />
       <section className="oapc-card oapc-card--all">
-        <AllTrifecta p={state.row.p_trifecta} />
+        <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} rankText={rankText} />
         <p className="oapc-disc">
           AI
           の見込みで、舟券の買い目ではありません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
         </p>
       </section>
-    </div>
+      </div>
+    </>
   );
 }
