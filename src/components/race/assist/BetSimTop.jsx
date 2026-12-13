@@ -32,9 +32,7 @@ export function BetSimTopBody({ m }) {
             return (
               <tr key={key}>
                 <td className="ta-num">{key}</td>
-                <td className="ta-num">
-                  {k}/{similar.n}
-                </td>
+                <td className="ta-num">{C.simTopCount(k, similar.n)}</td>
                 <td className="ta-num">
                   {odds == null ? "—" : C.oddsTimes(odds)}
                 </td>

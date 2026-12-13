@@ -601,6 +601,8 @@ export const ASSIST_COPY = Object.freeze({
   betBoxHeading: (points) => `組んだ買い目（${points}点）`,
   manshuHeading: "万舟の割合（3連単1万円以上）",
   simTopHeading: (label) => `${label}でよく出た3連単`,
+  // 回数と母数は「N件中n件」（「n/N」は日付に読める。docs/knowledge/number-wording.md、2026-12-02）
+  simTopCount: (k, n) => `${n.toLocaleString("ja-JP")}件中${k}件`,
   colCount: "件数",
   colSimilar: "類似",
   similarColNote: (n) =>

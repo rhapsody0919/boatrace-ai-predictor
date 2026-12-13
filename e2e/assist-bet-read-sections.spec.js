@@ -1,9 +1,9 @@
 // 思考アシストの買い目レンズの「万舟の割合」と「類似レースでよく出た3連単」を別のファイル（BetManshu.jsx・BetSimTop.jsx）へ分けても、
-// 見出し・順・中身が変わらないこと（/my のレースボードの部品に使う前の分け。例のレースは thinking-assist-fixture.js の 2026-10-06 徳山10R、類似レース63件）
+// 見出し・順・中身が変わらないこと。件数は「63件中7件」の形（n/N は日付に読める、number-wording.md）（/my のレースボードの部品に使う前の分け。例のレースは thinking-assist-fixture.js の 2026-10-06 徳山10R、類似レース63件）
 import { test, expect } from "./fixtures.js";
 import { THINKING_ASSIST_RACE, routeThinkingAssistV16 } from "./thinking-assist-fixture.js";
 
-test("買い目レンズに万舟の割合 → よく出た3連単の順で箱が並び、3連単の表は件数/63・オッズ・人気の4列", async ({ page }) => {
+test("買い目レンズに万舟の割合 → よく出た3連単の順で箱が並び、3連単の表は件数（63件中n件）・オッズ・人気の4列", async ({ page }) => {
   await routeThinkingAssistV16(page);
   await page.goto(`/race/${THINKING_ASSIST_RACE}/assist`);
   await page.getByRole("tablist", { name: "見方" }).getByRole("tab", { name: "買い目", exact: true }).click({ timeout: 20000 });
@@ -24,5 +24,5 @@ test("買い目レンズに万舟の割合 → よく出た3連単の順で箱�
   const rows = simBox.locator("tbody tr");
   expect(await rows.count()).toBeGreaterThan(0);
   await expect(rows.first().locator("td")).toHaveCount(4);
-  await expect(rows.first().locator("td").nth(1)).toHaveText(/^\d+\/63$/);
+  await expect(rows.first().locator("td").nth(1)).toHaveText(/^63件中\d+件$/);
 });
