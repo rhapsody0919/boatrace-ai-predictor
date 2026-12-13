@@ -1,5 +1,5 @@
 // PC（1200px 以上）のトップと /today で、「外枠が絡みやすいレース」と「今日走る新人」を横に2枚並べ、トップのカードの下に
-// 場所取りの空きを残さず、読み込みの後に下の会場の一覧をずらさない（2026-12-13 の公開の後、1440px で一覧の右に約 450px、
+// 画面1枚ぶんの場所取りの空きを残さず、読み込みの後に下の会場の一覧をずらさない（2026-12-13 の公開の後、1440px で一覧の右に約 450px、
 // トップの夜にカードの下へ画面1枚ぶんの空きが出た）。表の行は日で変わるので REST を差し替える
 import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
@@ -59,7 +59,10 @@ async function serve(page, { empty = false, delayMs = 0 } = {}) {
 
 const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
 
-async function expectTwoColumns(page) {
+// トップの場所取り（OuterAlertSection.css の .outer-alert--top、PC）。読み込みの後も外さない（外すと上の節が縮み、下の一覧がずれる）
+const TOP_RESERVE = 360;
+
+async function expectTwoColumns(page, url) {
   const section = page.locator("#outer-alert");
   await expect(page.getByTestId("outer-rookie-today")).toBeVisible({ timeout: 30000 });
   const s = await box(section);
@@ -69,8 +72,8 @@ async function expectTwoColumns(page) {
   expect(r.x, "新人は外枠の右").toBeGreaterThan(a.x + a.w);
   expect(a.w, "1枚は節の幅の半分ほど").toBeLessThan(s.w * 0.55);
   expect(r.x + r.w, "右の端は節の中").toBeLessThanOrEqual(s.x + s.w + 1);
-  // 場所取りの空きを残さない: 節の高さは高い方のカードと同じ
-  expect(s.h, "カードの下に空きを残さない").toBeLessThan(Math.max(a.h, r.h) + 2);
+  // 場所取りの空きを残さない: 節の高さは高い方のカードと同じ（トップは 360px の場所取りまで）
+  expect(s.h, "カードの下に空きを残さない").toBeLessThan(Math.max(a.h, r.h, url === "/" ? TOP_RESERVE : 0) + 2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横にはみ出さない").toBe(true);
 }
 
@@ -80,7 +83,7 @@ for (const url of ["/", "/today"]) {
       test.skip((page.viewportSize()?.width ?? 0) < 1200, viewportSkipReason("PC（1200px 以上）の並びを見る"));
       await serve(page, { empty });
       await page.goto(url);
-      await expectTwoColumns(page);
+      await expectTwoColumns(page, url);
     });
   }
 }

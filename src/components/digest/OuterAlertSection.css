@@ -67,8 +67,10 @@
 .outer-rookie__nw { white-space: nowrap; }
 .outer-rookie__dot--over { fill: var(--surface-card); stroke: var(--text-primary); stroke-width: 1.4; }
 /* PC（1200px 以上）: 2枚（外枠のアラート・今日走る新人）を横に並べる。縦に積むと、一覧が 720px で止まって右が空き、
-   トップでは場所取りの「画面の高さ」がカードの下に空きとして残った（2026-12-13）。場所取りは読み込みの間だけにする。
-   読み込みの後の会場の一覧は、2枚の低い方（0件の日で約 320px）の下でも 1280×800・1440×900 の画面の外にあり、ずれは layout-shift に入らない。
+   トップでは場所取りの「画面の高さ」がカードの下に空きとして残った（2026-12-13）。
+   トップの場所取りは 360px に縮めて残す（2枚の低い日の高さに近い）。読み込みの後に外すと、上の節が縮んで下の会場の一覧が
+   上へずれ、「会場の一覧へ」で送った先が外れる（e2e/home-favorite-fallback.spec.js、ブラウザのスクロールの補いは効かなかった）。
+   360px でも、会場の一覧は読み込みの前から 1280×800・1440×900・1920×1080 の画面の外にある（下の節の上端が約 800px）。
    取得の失敗の札はそのカードのマスに置く（またぐと残りの1枚が片方の列だけに入り、右が空く）。列の間はモックの目測の約 2rem。
    断りの下の 3rem（375px のご意見のボタン向け）は PC ではカードの下の空きになるので外す。
    「昨日の結果」「新人の節目」のカードができたら、承認モック（mock/approved-1440.jpg）の組に並べ直す */
@@ -76,6 +78,6 @@
   /* 列は2つで固定（中身は常にこの2枚で、件数で変わらない）。auto-fit にすると、新人の読み込みの間はアラートが全幅になり、
      新人が着いた時に半分へ縮んでずれる */
   .outer-alert { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
-  .outer-alert--top:not(.outer-alert--loading) { min-height: 0; }
+  .outer-alert--top { min-height: 360px; }
   .outer-alert__disc { margin-bottom: 0; }
 }
