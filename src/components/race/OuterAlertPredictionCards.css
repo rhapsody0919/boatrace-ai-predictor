@@ -4,23 +4,28 @@
 .oapc-card h3 { margin: 0 0 0.35rem; font-size: var(--font-size-lg); }
 .oapc-card h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
 .oapc-new { font-size: var(--font-size-xs); font-weight: 600; line-height: 1.4; padding: 0 0.5em; border: 1px dashed var(--text-secondary); border-radius: 999px; color: var(--text-secondary); }
-.oapc-lg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
-.oapc-lg i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; }
-.oapc-lg i.w, .oapc-bar i.w { background: var(--oapc-w); }
-.oapc-lg i.t2, .oapc-bar i.t2 { background: var(--oapc-t2); }
-.oapc-lg i.t3, .oapc-bar i.t3 { background: var(--oapc-t3); }
-.oapc-row { display: grid; grid-template-columns: minmax(6.4em, 9.5em) minmax(0, 1fr) 3.4em; grid-template-areas: "nm bar win" "nm sub sub"; align-items: center; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--border-hairline); }
-.oapc-nm { grid-area: nm; display: flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); min-width: 0; }
+/* 着順の見込みは「名前｜1着｜2着以内｜3着以内」の列。どの幅でも同じ並び（ui-layout「同じ部品は幅で並びを変えない」、visual-designer 12/14） */
+.oapc-row, .oapc-head { display: grid; grid-template-columns: minmax(6.4em, 8.5em) minmax(4.2em, 1fr) minmax(4.2em, 1fr) minmax(4.2em, 1fr); align-items: center; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--border-hairline); }
+.oapc-head { padding: 0 0 2px; border-bottom: 0; color: var(--text-secondary); }
+/* 字の大きさは中の文字だけに（行と同じ em で列の幅を決めるので、行の字の大きさは変えない） */
+.oapc-head > span { font-size: var(--font-size-xs); }
+.oapc-head > span:not(:first-child) { text-align: right; }
+.oapc-v { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
+.oapc-v > b { text-align: right; font-size: 1.15rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oapc-v > b small { font-size: var(--font-size-xs); }
+.oapc-v.best > b { font-weight: 800; }
+/* 値の長さの細い棒（0〜100%）。0 の棒と「値が無い」を分けるため 2px の芯を残す */
+.oapc-vb { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+.oapc-vb i { display: block; height: 100%; min-width: 2px; border-radius: 2px; background: var(--oapc-w); }
+.oapc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (min-width: 1024px) { .oapc-row, .oapc-head { grid-template-columns: minmax(6.4em, 8.5em) minmax(4.2em, 7.5em) minmax(4.2em, 7.5em) minmax(4.2em, 7.5em); } }
+/* 1200px 以上は行の高さを右の 6×6 の1段（44px＋間 3px）にそろえる */
+@media (min-width: 1200px) { .oapc-row { min-height: 47px; } }
+.oapc-nm { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); min-width: 0; }
 .oapc-nm > span:last-child { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 /* 名前は割らずに1行で（ファン評価 P2: 「長谷川 雄一｜郎」）。入らない分は … */
 .oapc-nm [translate="no"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.oapc-nm small, .oapc-sub { font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.oapc-bar { grid-area: bar; position: relative; height: 12px; border: 1px solid var(--border-hairline); border-radius: 3px; box-sizing: border-box; }
-.oapc-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
-.oapc-win { grid-area: win; text-align: right; font-size: 1.15rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.oapc-win small { font-size: var(--font-size-xs); }
-.oapc-row.top .oapc-win { font-weight: 800; }
-.oapc-sub { grid-area: sub; }
+.oapc-nm small { font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .oapc-nw { white-space: nowrap; }
 .oapc-rk { grid-column: 1 / -1; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .oapc-lead { margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
