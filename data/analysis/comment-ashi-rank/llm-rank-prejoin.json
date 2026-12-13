@@ -1,0 +1,32 @@
+{
+ "18": {
+  "races": 2106,
+  "races6": 2050,
+  "ranked": 2106,
+  "missing": 0,
+  "attempts_max": 1,
+  "top3_x_dictionary": {
+   "top3=1/pol=1": 4382,
+   "top3=0/pol=1": 1219,
+   "top3=1/pol=0": 1787,
+   "top3=0/pol=-1": 1736,
+   "top3=0/pol=0": 3303,
+   "top3=1/pol=-1": 149
+  }
+ },
+ "10": {
+  "races": 1888,
+  "races6": 1880,
+  "ranked": 1888,
+  "missing": 0,
+  "attempts_max": 1,
+  "top3_x_dictionary": {
+   "top3=0/pol=0": 2941,
+   "top3=1/pol=0": 1797,
+   "top3=0/pol=-1": 1621,
+   "top3=1/pol=1": 3701,
+   "top3=0/pol=1": 1093,
+   "top3=1/pol=-1": 166
+  }
+ }
+}

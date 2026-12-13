@@ -1,0 +1,32 @@
+{
+ "18": {
+  "races": 200,
+  "both_ranked": 200,
+  "top3_agree": 0.953,
+  "first_agree": 0.83,
+  "tau_mean": 0.881,
+  "position_rank_corr_mean": 0.017,
+  "pass": true
+ },
+ "10": {
+  "races": 200,
+  "both_ranked": 200,
+  "top3_agree": 0.937,
+  "first_agree": 0.82,
+  "tau_mean": 0.872,
+  "position_rank_corr_mean": 0.002,
+  "pass": true
+ },
+ "runs": {
+  "model": [
+   "claude-haiku-5-5"
+  ],
+  "prompt_sha": [
+   "1e199682ff94"
+  ],
+  "cli": [
+   "2.1.328 (Claude Code)"
+  ],
+  "input_tokens_median": 1574.0
+ }
+}
