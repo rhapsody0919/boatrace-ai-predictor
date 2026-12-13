@@ -1,0 +1,330 @@
+{
+ "plan": "docs/design/comment-ashi-rank/analysis/llm-rank-effect.md",
+ "equivalence_pt": 2.0,
+ "dropped": {
+  "finish_empty": 340
+ },
+ "B1": {
+  "L1_tokuyama_top3": {
+   "starts": 12173,
+   "races": 2050,
+   "series_clusters": 39,
+   "treated_share": 0.5,
+   "ame_pt": 4.35,
+   "ame_ci95_pt": [
+    2.71,
+    5.91
+   ],
+   "p_wald_cluster_series": 5.3461207483385247e-08,
+   "p_permutation": 0.0004997501249375312,
+   "ame_pt_by_half": {
+    "first": 4.26,
+    "second": 4.35
+   },
+   "rolling_logloss": {
+    "mean": -0.001193,
+    "ci95": [
+     -0.002574,
+     0.00017
+    ],
+    "starts": 10344
+   }
+  },
+  "L2_tokuyama_top3_over_dictionary": {
+   "starts": 12173,
+   "races": 2050,
+   "series_clusters": 39,
+   "treated_share": 0.5,
+   "ame_pt": 3.64,
+   "ame_ci95_pt": [
+    1.9,
+    5.26
+   ],
+   "p_wald_cluster_series": 2.2851123914004656e-05,
+   "p_permutation": 0.0004997501249375312,
+   "ame_pt_by_half": {
+    "first": 3.24,
+    "second": 3.97
+   },
+   "rolling_logloss": {
+    "mean": -0.000525,
+    "ci95": [
+     -0.001436,
+     0.00039
+    ],
+    "starts": 10344
+   }
+  },
+  "explore_tokuyama_first": {
+   "starts": 12173,
+   "races": 2050,
+   "series_clusters": 39,
+   "treated_share": 0.166,
+   "ame_pt": 4.09,
+   "ame_ci95_pt": [
+    2.31,
+    5.74
+   ],
+   "p_wald_cluster_series": 3.1568660127756367e-06,
+   "p_permutation": 0.0004997501249375312,
+   "ame_pt_by_half": {
+    "first": 4.55,
+    "second": 3.49
+   },
+   "rolling_logloss": {
+    "mean": -0.000648,
+    "ci95": [
+     -0.001519,
+     0.000183
+    ],
+    "starts": 10344
+   }
+  },
+  "L1_mikuni_top3": {
+   "starts": 11139,
+   "races": 1880,
+   "series_clusters": 38,
+   "treated_share": 0.5,
+   "ame_pt": 2.99,
+   "ame_ci95_pt": [
+    1.13,
+    4.78
+   ],
+   "p_wald_cluster_series": 0.0011567968022421268,
+   "p_permutation": 0.0004997501249375312,
+   "ame_pt_by_half": {
+    "first": 4.05,
+    "second": 2.01
+   },
+   "rolling_logloss": {
+    "mean": 7.3e-05,
+    "ci95": [
+     -0.001255,
+     0.001418
+    ],
+    "starts": 9447
+   }
+  },
+  "L2_mikuni_top3_over_dictionary": {
+   "starts": 11139,
+   "races": 1880,
+   "series_clusters": 38,
+   "treated_share": 0.5,
+   "ame_pt": 3.45,
+   "ame_ci95_pt": [
+    1.66,
+    5.18
+   ],
+   "p_wald_cluster_series": 0.00018928336148770077,
+   "p_permutation": 0.0004997501249375312,
+   "ame_pt_by_half": {
+    "first": 4.74,
+    "second": 2.23
+   },
+   "rolling_logloss": {
+    "mean": -7.6e-05,
+    "ci95": [
+     -0.001387,
+     0.001157
+    ],
+    "starts": 9447
+   }
+  },
+  "explore_mikuni_first": {
+   "starts": 11139,
+   "races": 1880,
+   "series_clusters": 38,
+   "treated_share": 0.167,
+   "ame_pt": 3.33,
+   "ame_ci95_pt": [
+    0.8,
+    5.87
+   ],
+   "p_wald_cluster_series": 0.010385700001259213,
+   "p_permutation": 0.005497251374312844,
+   "ame_pt_by_half": {
+    "first": 1.75,
+    "second": 4.74
+   },
+   "rolling_logloss": {
+    "mean": -0.000323,
+    "ci95": [
+     -0.001009,
+     0.00033
+    ],
+    "starts": 9447
+   }
+  },
+  "family": {
+   "L1_tokuyama_top3": {
+    "p_holm": 2.1384482993354099e-07,
+    "verdict": "関係が見えた"
+   },
+   "L2_tokuyama_top3_over_dictionary": {
+    "p_holm": 6.855337174201397e-05,
+    "verdict": "関係が見えた"
+   },
+   "L1_mikuni_top3": {
+    "p_holm": 0.0011567968022421268,
+    "verdict": "関係が見えた"
+   },
+   "L2_mikuni_top3_over_dictionary": {
+    "p_holm": 0.00037856672297540154,
+    "verdict": "関係が見えた"
+   }
+  }
+ },
+ "B2_with_exhibition": {
+  "L1_tokuyama_top3": {
+   "starts": 12173,
+   "races": 2050,
+   "series_clusters": 39,
+   "treated_share": 0.5,
+   "ame_pt": 2.84,
+   "ame_ci95_pt": [
+    1.3,
+    4.4
+   ],
+   "p_wald_cluster_series": 0.00029008514071438344,
+   "p_permutation": 0.0009995002498750624,
+   "ame_pt_by_half": {
+    "first": 2.94,
+    "second": 2.61
+   },
+   "rolling_logloss": {
+    "mean": -0.000482,
+    "ci95": [
+     -0.00136,
+     0.000438
+    ],
+    "starts": 10344
+   }
+  },
+  "L2_tokuyama_top3_over_dictionary": {
+   "starts": 12173,
+   "races": 2050,
+   "series_clusters": 39,
+   "treated_share": 0.5,
+   "ame_pt": 2.44,
+   "ame_ci95_pt": [
+    0.82,
+    3.95
+   ],
+   "p_wald_cluster_series": 0.0025407713693567364,
+   "p_permutation": 0.004497751124437781,
+   "ame_pt_by_half": {
+    "first": 2.22,
+    "second": 2.59
+   },
+   "rolling_logloss": {
+    "mean": -0.000218,
+    "ci95": [
+     -0.000815,
+     0.000386
+    ],
+    "starts": 10344
+   }
+  },
+  "explore_tokuyama_first": {
+   "starts": 12173,
+   "races": 2050,
+   "series_clusters": 39,
+   "treated_share": 0.166,
+   "ame_pt": 2.24,
+   "ame_ci95_pt": [
+    0.43,
+    3.91
+   ],
+   "p_wald_cluster_series": 0.011067949607322668,
+   "p_permutation": 0.038980509745127435,
+   "ame_pt_by_half": {
+    "first": 2.96,
+    "second": 1.37
+   },
+   "rolling_logloss": {
+    "mean": -0.000145,
+    "ci95": [
+     -0.000644,
+     0.000353
+    ],
+    "starts": 10344
+   }
+  },
+  "L1_mikuni_top3": {
+   "starts": 11139,
+   "races": 1880,
+   "series_clusters": 38,
+   "treated_share": 0.5,
+   "ame_pt": 2.4,
+   "ame_ci95_pt": [
+    0.59,
+    4.11
+   ],
+   "p_wald_cluster_series": 0.007852166166800616,
+   "p_permutation": 0.004997501249375313,
+   "ame_pt_by_half": {
+    "first": 3.38,
+    "second": 1.51
+   },
+   "rolling_logloss": {
+    "mean": 0.000192,
+    "ci95": [
+     -0.000921,
+     0.00136
+    ],
+    "starts": 9447
+   }
+  },
+  "L2_mikuni_top3_over_dictionary": {
+   "starts": 11139,
+   "races": 1880,
+   "series_clusters": 38,
+   "treated_share": 0.5,
+   "ame_pt": 2.99,
+   "ame_ci95_pt": [
+    1.28,
+    4.75
+   ],
+   "p_wald_cluster_series": 0.0009337777878697904,
+   "p_permutation": 0.0004997501249375312,
+   "ame_pt_by_half": {
+    "first": 4.21,
+    "second": 1.86
+   },
+   "rolling_logloss": {
+    "mean": 1e-06,
+    "ci95": [
+     -0.001178,
+     0.001161
+    ],
+    "starts": 9447
+   }
+  },
+  "explore_mikuni_first": {
+   "starts": 11139,
+   "races": 1880,
+   "series_clusters": 38,
+   "treated_share": 0.167,
+   "ame_pt": 2.55,
+   "ame_ci95_pt": [
+    -0.05,
+    4.98
+   ],
+   "p_wald_cluster_series": 0.04390655476521333,
+   "p_permutation": 0.02498750624687656,
+   "ame_pt_by_half": {
+    "first": 1.05,
+    "second": 3.9
+   },
+   "rolling_logloss": {
+    "mean": -0.00013,
+    "ci95": [
+     -0.000629,
+     0.000373
+    ],
+    "starts": 9447
+   }
+  }
+ },
+ "code_commit": "941904831"
+}
