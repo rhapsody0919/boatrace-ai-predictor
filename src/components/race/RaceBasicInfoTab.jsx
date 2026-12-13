@@ -417,7 +417,7 @@ function RaceBasicInfoTab({
     periodAnchor: src.periodAnchor,
   });
   const scale = withDayScale(
-    buildBarScale(values, metric, needsOwnAggregation),
+    buildBarScale(values, metric, needsOwnAggregation, grade),
     src.dayWinRate,
     { metric, scope, needsOwnAggregation },
   );
