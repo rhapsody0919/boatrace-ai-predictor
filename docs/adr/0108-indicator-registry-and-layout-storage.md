@@ -40,13 +40,15 @@
 
 ## 追記 2026-12-13: 種類（kind）に thirdParty（人が付けた評価・予想の印）を足す
 
-オーナーの承認（2026-12-13、窓口の会話「よい、2つとも進めて」）。審査 system-architect 2026-12-12（推奨どおり）。上の決定は書き換えず、種類を1つ足す。きっかけは選手コメントの区画（会場の公式サイトの選手コメント・場のモーター評価・三国の記者の印）。
+オーナーの承認（2026-12-13、窓口の会話「よい、2つとも進めて」。2つは選手コメントの区画の見せ方とこの追記）。審査 system-architect 2026-12-12（推奨）・2026-12-13（文の審査、直してから入れる → 反映済み）。上の決定は書き換えず、種類を1つ足す。きっかけは選手コメントの区画（会場の公式サイトの選手コメント・場のモーター評価・三国の記者の印）。
 
-- **thirdParty**: 会場の公式サイト等に載るが、公式の計測・集計の値ではなく、人（会場の担当・記者）が付けた評価・予想の印。例: 三国の記者の印（`racer.reporterMark.venueSite`）、徳山のモーター評価の出足・伸び・回り足（`motor.startMark.venueSite` 等）
+- **thirdParty**: 会場の公式サイト等に載るが、公式の計測・集計の値ではなく、人（会場の担当・記者）が付けた評価・予想の印。例: 三国の記者の印（`racer.reporterMark.venueSite`）、徳山のモーター評価の出足・伸び・回り足（`motor.deashiMark.venueSite`・`motor.nobiMark.venueSite`・`motor.mawariMark.venueSite`）
   - official と分ける理由: 予想の性質があり断りが要る。記号・付け方が場ごとに違い、場をまたいで比べられない。場の都合で公開が止まることがある
-- **断り**: judgement か thirdParty を1つでも含むカードは「結果を保証しない」（ja common.json の `disclaimer`）を自動で出す。登録簿の verify で見る（検査は登録簿に thirdParty の定義を足す PR で足す）
-- **比べない**: thirdParty は `compare.direction: null`（最良の判定をしない）。値は場の記号のまま出し、龍神が段に読み替えない
-- **出典を定義に持つ**: thirdParty の定義は出典（場・ページの種類）を持ち、カードは出典と取得時刻を出す。公式で空欄の印と、取れていない（未取得・失敗）を分ける（ADR-0069）
-- **その時点の版だけ**: 版の変わる印は、そのレースの締切の前に取れた版を選ぶ（結果の後に変わった印を事前の値として出さない）
-- 公開を止めた場の定義は、止めている間その行を出さない（「—」で並べない）
+- **断り**: judgement か thirdParty を1つでも含むカードは「結果を保証しない」（ja common.json の `disclaimer`）を自動で出す
+- **比べない**: thirdParty は `compare.direction: null`（最良の判定をしない）。画面の値は場の記号のまま出し、段に読み替えない（judgement の `materials` に入れて見立ての材料に使うのは可）。記号をそのまま出す書き方は、使う PR より前に `dataFormat` に足す
+- **出典を定義に持つ**: thirdParty の定義は `origin`（場のコード・ページの種類。例 `{ venue: "10", page: "syussou" }`）を必ず持つ（ほかの kind は持たない）。カードは出典と取得時刻を出す。場のページで空欄の印と、取れていない（未取得・失敗）を分ける（ADR-0069）
+- **出す場**: thirdParty の行は `origin.venue` の場のレースにだけ出す（ほかの場では行を出さない）。場が公開を止めたかは定義の欄（例 `suspended: true`）を PR で切り替えて決め、値が空かどうかから推し量らない
+- **締切の前の版**: `select` は、そのレースの締切の時刻より前に取った版のうち最も新しい版を選ぶ（取得時刻は保存に持つ）。保存が締切の後の取得で前の版を上書きしないか、版を取得時刻つきで積むかは、取得の PR の db-draft で決める。場と項目ごとにどの版を使うか（徳山は D−1 など）は comment-ashi-rank の検証の規則（`docs/design/comment-ashi-rank/analysis/tokuyama-mikuni-effect.md`）に従う
+- **verify**（thirdParty の定義を足す PR で足す）: KINDS に thirdParty、thirdParty は `compare.direction === null`・`origin` が必須・`materials` を持たない。`select` に締切の前と後の2つの版を与えると前の版を返す。断りは、カードの指標の kind から断りが要るかを返す純関数を `src/pure` に置いて試験する（judgement の分も同じ PR で埋める。2026-12-13 時点で `verify-indicator-registry.js` は断りを見ていない）
 - judgement の `materials` に thirdParty の id を入れてよい（例: 龍神のコメント順位の材料に原文の id）
+- **この追記が決めない物**: 登録簿の種類と見せ方の決まりだけを決める。両場のページを毎日取ること（ADR-0066・ADR-0067・ADR-0101。0101 の 2026-12-09 の追記（2）は検証の一回きり）と、記者の印を載せてよいか（権利）は別に決める

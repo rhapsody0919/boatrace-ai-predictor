@@ -66,6 +66,7 @@ flowchart LR
   detailTab: null,                  // 詳しいタブ（racecard | motor | racer …）。?tab= の id を変えない（ADR 0084）
   adornment: "gradeBadge",          // 値の横の札・リンク。列挙した名前だけ（gradeBadge | motorPowerLink | trendArrow）
   materials: undefined,             // judgement のときだけ: 材料の指標の id の並び（輪にしない）
+  origin: undefined,                // thirdParty のときだけ必須: 出典 { venue: 場のコード, page: ページの種類 }（ADR-0108 の 2026-12-13 の追記）
 }
 ```
 
