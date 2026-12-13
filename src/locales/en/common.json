@@ -5333,6 +5333,7 @@
       "myRace_meet_rank": "Rank trend this meet (our calculation)",
       "myRace_motor_top2Rate": "Motor top-2 rate trend (official cumulative)",
       "myRace_bet_similarTop": "Trifectas that came in often in similar races",
+      "myRace_bet_manshu": "Upset (10,000+ yen trifecta) rate",
       "myRace_motor_top3Rate": "Motor top-3 rate trend (official cumulative)",
       "myRace_course_firstRate": "Win rate trend at expected course",
       "myRace_course_top2Rate": "Top-2 rate trend at expected course",
@@ -5378,6 +5379,8 @@
       },
       "bet": {
         "noSimilar": "No similar races were found for this race",
+        "noManshu": "No past races with the same class lineup were found for this race",
+        "manshuDisclaimer": "These are past rates and do not guarantee today's result.",
           "disclaimer": "This shows past-race tendencies and official data. It does not guarantee results."
       }
     },
