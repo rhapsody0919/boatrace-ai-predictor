@@ -57,6 +57,29 @@ function StageChipView({ stageChip }) {
   ) : null;
 }
 
+// AI用にコピーの帯（結果の後は「結果つきでコピー」）へ動かす。包みの要素を足すと PC の帯の横並び（直の子の指定）が崩れるので、
+// 帯そのものを探す。上のタブの中身が後から描かれて帯が下へずれたら、もう一度合わせる（2回まで。ファン評価 P2）。
+// 動きを減らす設定の人には滑らかに動かさない。読み上げのために、着いた帯へフォーカスを移す
+const findAiCopy = () => document.querySelector(".prediction-section :is(.ai-copy-banner, .ai-copy-result)");
+function jumpToAiCopy() {
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const go = () => {
+    const el = findAiCopy();
+    el?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    return el;
+  };
+  const el = go();
+  if (!el) return;
+  el.setAttribute("tabindex", "-1");
+  el.focus({ preventScroll: true });
+  for (const ms of [900, 2000]) {
+    setTimeout(() => {
+      const top = findAiCopy()?.getBoundingClientRect().top;
+      if (top !== undefined && (top < 0 || top > window.innerHeight / 2)) go();
+    }, ms);
+  }
+}
+
 export function RaceDetailHeader({
   t,
   i18n,
@@ -103,9 +126,19 @@ export function RaceDetailHeader({
             </>
           )}
       </h1>
-      <Link to={raceListLink} className="back-link">
-        {t("raceDetailPage.backToList")}
-      </Link>
+      <div className="race-detail-back-row">
+        <Link to={raceListLink} className="back-link">
+          {t("raceDetailPage.backToList")}
+        </Link>
+        {/* スマホは AI用にコピーの帯がタブの中身の下（約2,300px 先）にあるので、1画面目から飛べる入口を置く
+            （オーナー承認 2026-12-13。768px 以下だけ、PC は帯がタブの上にあるので CSS で隠す）。中止のレースは帯が無い */}
+        {racePrediction && !isRaceCancelled(racePrediction) && (
+          <button type="button" className="race-detail-ai-jump" onClick={jumpToAiCopy}>
+            {t("raceDetailPage.aiCopyJump")}
+            <span aria-hidden="true"> ↓</span>
+          </button>
+        )}
+      </div>
     </header>
   );
 }

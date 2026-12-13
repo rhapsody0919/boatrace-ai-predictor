@@ -287,6 +287,7 @@
     "metaTitleCancelled": "{{venue}}競艇 {{race}}R 中止（{{date}}）- 龍神レーダー",
     "metaDescriptionCancelled": "{{date}}の{{venue}}競艇（ボートレース{{venue}}）{{race}}Rは中止になりました。同じ日のほかのレースの出走表・AI予想は龍神レーダーで確認できます。",
     "backToList": "← レース一覧に戻る",
+    "aiCopyJump": "AI用にコピー",
     "notFound": "レースが見つかりませんでした",
     "pastPredictionsBreadcrumb": "過去のレース結果",
     "noDataForDate": "この日付の予測データはまだありません",
