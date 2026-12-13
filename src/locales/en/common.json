@@ -5336,7 +5336,10 @@
         "placeholder": "Contents come in the next version"
       },
       "meet": {
-        "placeholder": "Contents come in the next version"
+        "loading": "Loading",
+        "empty": "No runs yet this meet",
+        "oneDay": "Only one day of runs so far. The line starts once two days are in",
+        "prelimEnd": "After the qualifying round the rate stops at its end. The semifinal line is drawn only during qualifying"
       },
       "motor": {
         "placeholder": "Contents come in the next version"
