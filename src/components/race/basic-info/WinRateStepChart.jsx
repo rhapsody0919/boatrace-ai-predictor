@@ -12,7 +12,7 @@ import { BOAT_COLORS } from "../../../utils/colors";
 import { stepLabelParts } from "../../../pure/racerWinRateSteps.js";
 import { Badge, GridLines } from "./TrendChart";
 import { haloWidth } from "./trendChartGeom.js";
-import { TrendPickFrame } from "../../common/TrendLegend.jsx";
+import { TrendBadge, TrendPickFrame } from "../../common/TrendLegend.jsx";
 import { useChartWidth } from "./useChartWidth.js";
 
 const H = 252;
@@ -89,7 +89,7 @@ function EndLabels({ stepsByBoat, selected, xEndOf, y, W }) {
     const yy = Math.max(py, prev + 16);
     prev = yy;
     return (
-      <g key={boat}>
+      <g key={boat} className="tl-end">
         <circle
           cx={xEnd}
           cy={py}
@@ -102,13 +102,13 @@ function EndLabels({ stepsByBoat, selected, xEndOf, y, W }) {
           y1={py}
           x2={lx - 8}
           y2={yy}
-          className="trc-leader"
+          className="tl-leader"
         />
-        <Badge cx={lx} cy={yy} boat={boat} />
+        <TrendBadge x={lx} y={yy} boat={boat} />
         <text
           x={lx + 10}
           y={yy + 4}
-          className="trc-end"
+          className="tl-end-value"
           fontWeight={boat === selected ? 700 : 400}
         >
           {last.winRate.toFixed(2)}
