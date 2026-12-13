@@ -24,6 +24,21 @@ import "./OuterAlertPredictionCards.css";
 
 const BOATS = [1, 2, 3, 4, 5, 6];
 const pct = (x) => `${Math.round(x * 100)}`;
+// 着順の見込みの%。四捨五入で0・100になる値は「0%」「100%」でなく「1%未満」「99%超」（「0%」は「ありえない」、「100%」は「必ず」と読まれる、ファン評価 12/13・12/14）
+const LT1 = 0.005;
+const GT99 = 0.995;
+const edge = (x) => (x < LT1 ? ["1", "%未満"] : x >= GT99 ? ["99", "%超"] : [pct(x), "%"]);
+const pctText = (x) => edge(x).join("");
+function Pct({ x }) {
+  const [n, unit] = edge(x);
+  return (
+    <>
+      {n}
+      <small>{unit}</small>
+    </>
+  );
+}
+const COLS = ["1着", "2着以内", "3着以内"];
 const pct1 = (x) => (x < 0.0005 ? "0.1%未満" : `${(x * 100).toFixed(1)}%`);
 
 function useRaceRow(raceId) {
@@ -78,10 +93,12 @@ function FinishRows({ raceId, row, players }) {
   const facts = useRookieFacts(raceId, row);
   // 新人の艇も C1 の値（オーナー 12/10「C1 にそろえる」、研究が確認の期で新人の較正を測り事前の線の内）。新人の印だけ添える
   const rookie = (b) => row.p_top3_rookie?.[b - 1] != null;
-  const best = BOATS.reduce(
-    (a, b) => (row.p_win[b - 1] > row.p_win[a - 1] ? b : a),
-    1,
+  const vals = (b) => [row.p_win[b - 1], row.p_top2[b - 1], row.p_top3[b - 1]];
+  // 列ごとにいちばん大きい艇（太字）。同じ値は先の艇
+  const bestOf = [0, 1, 2].map((k) =>
+    BOATS.reduce((a, b) => (vals(b)[k] > vals(a)[k] ? b : a), 1),
   );
+  const best = bestOf[0];
   return (
     <section className="oapc-card oapc-card--finish" data-testid="oapc-finish">
       {/* 「新しい」の札と読み方の「?」（モック版15）。札はタブの最初の見出しに1つだけ。外す時期は公開（機能フラグを有効にする）のときに決める */}
@@ -90,22 +107,18 @@ function FinishRows({ raceId, row, players }) {
         <span className="oapc-new">新しい</span>
         <TermHintButton termKey="outerAlertFinish" />
       </h3>
-      <p className="oapc-lg">
-        <i className="w" />
-        1着
-        <i className="t2" />
-        2着以内
-        <i className="t3" />
-        3着以内{"　"}右の数は1着
-      </p>
+      {/* 2着以内・3着以内も1着と同じ大きさの数字の列（流しの相手を6艇の並びで見比べる、ファン評価 12/13・visual-designer 12/14）。
+          重ねた棒をやめ、列ごとに値の長さの細い棒（1色）。何の値かは列の見出しで分かるので色の凡例は置かない */}
+      <div className="oapc-head" aria-hidden="true">
+        <span />
+        {COLS.map((c) => (
+          <span key={c}>{c}</span>
+        ))}
+      </div>
       {BOATS.map((b) => {
         const p = players.find((x) => x.number === b);
         const r = rookie(b);
-        const [w, t2, t3] = [
-          row.p_win[b - 1],
-          row.p_top2[b - 1],
-          row.p_top3[b - 1],
-        ];
+        const [w, t2, t3] = vals(b);
         return (
           <div key={b} className={`oapc-row${b === best ? " top" : ""}`}>
             <span className="oapc-nm">
@@ -117,16 +130,21 @@ function FinishRows({ raceId, row, players }) {
                 </small>
               </span>
             </span>
-            <span className="oapc-bar">
-              <i className="t3" style={{ width: `${pct(t3)}%` }} />
-              <i className="t2" style={{ width: `${pct(t2)}%` }} />
-              <i className="w" style={{ width: `${pct(w)}%` }} />
-            </span>
-            <b className="oapc-win">
-              {pct(w)}
-              <small>%</small>
-            </b>
-            <small className="oapc-sub">{`2着以内 ${pct(t2)}%・3着以内 ${pct(t3)}%`}</small>
+            {[w, t2, t3].map((v, k) => (
+              <span
+                key={COLS[k]}
+                className={`oapc-v${bestOf[k] === b ? " best" : ""}`}
+              >
+                <b className={k === 0 ? "oapc-win" : undefined}>
+                  <Pct x={v} />
+                </b>
+                <span className="oapc-vb">
+                  <i style={{ width: `${pct(v)}%` }} />
+                </span>
+              </span>
+            ))}
+            {/* 読み上げ用に2着以内・3着以内を1文でも持つ（見た目は列の見出しと数字） */}
+            <small className="oapc-sub oapc-sr">{`2着以内 ${pctText(t2)}・3着以内 ${pctText(t3)}`}</small>
             {facts.lines.has(b) && (
               <small className="oapc-rk">
                 {/* 「・」の区切りの1組ずつは折り返さない（「31走中」と「17回」の間で切れない、ファン評価 12/12 の P3） */}
