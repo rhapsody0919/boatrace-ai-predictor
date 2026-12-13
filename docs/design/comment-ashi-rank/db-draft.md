@@ -7,7 +7,7 @@
 
 ```sql
 create table if not exists public.comment_rank_venue_flags (
-  venue_code text primary key,             -- 型は races.venue_code に合わせる（事前に確かめる）
+  venue_code smallint primary key check (venue_code between 1 and 24), -- races.venue_code と同じ SMALLINT（001）
   show_raw boolean not null default false, -- 原文を出す
   show_rank boolean not null default false,-- 上位3 の印を出す（徳山 18・三国 10 だけ true）
   updated_at timestamptz not null default now()
@@ -19,10 +19,10 @@ revoke all on public.comment_rank_venue_flags from anon, authenticated;
 grant select on public.comment_rank_venue_flags to anon, authenticated;
 
 insert into public.comment_rank_venue_flags (venue_code, show_raw, show_rank)
-values ('18', true, true), ('10', true, true)
+values (18, true, true), (10, true, true)
 on conflict (venue_code) do nothing;
 do $$ begin
-  if (select count(*) from public.comment_rank_venue_flags where venue_code in ('18','10')) <> 2 then
+  if (select count(*) from public.comment_rank_venue_flags where venue_code in (18, 10)) <> 2 then
     raise exception 'comment_rank_venue_flags: 徳山・三国の2行がそろわない';
   end if;
 end $$;
@@ -48,7 +48,7 @@ create table if not exists public.comment_llm_rank_runs (
 -- 実行の終わりに1回だけ書く。見張りはこの表に書かない（失敗は cron の実行の失敗として scrape-monitor へ）
 
 create table if not exists public.comment_llm_ranks (
-  venue_code text not null,
+  venue_code smallint not null,
   race_date date not null,
   race_number smallint not null check (race_number between 1 and 12),
   boat_number smallint not null check (boat_number between 1 and 6),
@@ -96,7 +96,7 @@ grant select, insert, update, delete on public.comment_llm_ranks, public.comment
 
 ## 事後の確かめ（claude_ro）
 
-`pg_class.relrowsecurity`（3表）、`pg_policies`、`has_column_privilege('anon','public.comment_llm_ranks','rank','SELECT')` が false・`is_top3` が true、advisor の security に新しい警告が無いこと。事前に同じ名前の表が無いこと（`to_regclass`）と `races.venue_code` の型。
+`pg_class.relrowsecurity`（3表）、`pg_policies`、`has_column_privilege('anon','public.comment_llm_ranks','rank','SELECT')` が false・`is_top3` が true、advisor の security に新しい警告が無いこと。事前に同じ名前の表が無いこと（`to_regclass`）。
 
 ## 戻し
 
@@ -106,4 +106,4 @@ drop table if exists public.comment_llm_rank_runs;
 drop table if exists public.comment_rank_venue_flags;  -- 段1の原文の表より後に
 ```
 
-止めるだけなら `update public.comment_rank_venue_flags set show_rank = false where venue_code = '<場>';`（デプロイを待たない）。
+止めるだけなら `update public.comment_rank_venue_flags set show_rank = false where venue_code = <場の番号>;`（デプロイを待たない）。
