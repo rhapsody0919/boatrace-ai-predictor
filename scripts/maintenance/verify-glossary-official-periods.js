@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { glossaryPeriod, POOL } from "../../src/data/glossaryPeriods.js";
 
 assert.match(glossaryPeriod("全国勝率"), /^期間: 節の初日の月を含む6か月/);
-assert.match(glossaryPeriod("当地勝率"), /^期間: 前々年の1月1日から今節の前まで$/);
+assert.match(glossaryPeriod("当地勝率"), /^期間: 節の初日の年の前々年の1月1日から今節の前まで$/);
 assert.match(glossaryPeriod("モーター2連率"), /^期間: そのモーターを使い始めて/);
 assert.equal(glossaryPeriod("万舟"), POOL);
 for (const today of ["展示", "展示ST", "前検タイム", "合成オッズ", "級"]) {
