@@ -980,10 +980,6 @@
     text-align: center;
   }
 
-  .race-detail-page-v2 .ai-copy-card__title {
-    padding-right: 0;
-  }
-
   .race-detail-page-v2 .ai-copy-banner__summary {
     flex: 1 1 auto;
     justify-content: flex-end;

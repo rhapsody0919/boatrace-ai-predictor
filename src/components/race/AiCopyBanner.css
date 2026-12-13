@@ -54,7 +54,6 @@
 }
 
 .ai-copy-card {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -75,13 +74,8 @@
 }
 
 .ai-copy-card__title {
-  padding-right: 60px;
   font-weight: 700;
   color: var(--aicb-link);
-}
-
-.ai-copy-card[data-done="true"] .ai-copy-card__title {
-  padding-right: 0;
 }
 
 .ai-copy-card__desc {
@@ -90,10 +84,10 @@
   color: var(--text-secondary);
 }
 
+/* 「コピー」の札は右下（右上に置くと 375px で見出しが2行に折れる） */
 .ai-copy-card__pill {
-  position: absolute;
-  top: 10px;
-  right: 10px;
+  align-self: flex-end;
+  margin-top: auto;
   padding: 0 8px;
   border: 1px solid var(--color-primary-alpha-30);
   border-radius: 999px;
