@@ -56,7 +56,15 @@ test("確定後: 1-4-3 に表の三角・3着の札・120通りの枠と順位",
   await expect(res).toHaveAttribute("aria-pressed", "true");
   const third = page.getByTestId("oapc-third");
   await expect(third.locator("p .oapc-tag")).toHaveText("結果");
-  await expect(third.locator(".oapc-tag", { hasText: "3着" })).toHaveCount(1);
+  const tag3 = third.locator(".oapc-tag", { hasText: "3着" });
+  await expect(tag3).toHaveCount(1);
+  // 「3着」の札は 3号艇の行の中（数字と同じ高さ）に置く。別の行に落ちない
+  const sameRow = await tag3.evaluate((t) => {
+    const row = t.closest(".oapc-t").getBoundingClientRect();
+    const r = t.getBoundingClientRect();
+    return r.top >= row.top - 1 && r.bottom <= row.bottom + 1 && row.height < 40;
+  });
+  expect(sameRow).toBe(true);
 
   // 別の組を押すと3着のカードの印は消える（条件の違う組の中に印を出さない）。三角は残る
   await fs.getByRole("button", { name: /^1着1号艇・2着3号艇/ }).click();
