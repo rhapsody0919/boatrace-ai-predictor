@@ -99,6 +99,8 @@ const MUST_READ = [
   "model_performance_daily",
   "course_daily_counts",
   "waku_nari_daily_counts",
+  // 234: スタートの速さランキングの元の表（1選手1行の件数と合計）。書き手の compute_racer_st_ranking は service_role だけ
+  "racer_st_ranking",
 ];
 // 画面・api/ が匿名キーで呼ぶRPC（マイグレーション113の監査結果。これ以外は anon から EXECUTE できない設計）
 const ANON_RPCS = [
