@@ -6,6 +6,7 @@ import InlineFetchError from "../InlineFetchError";
 import SeriesTrendChart from "../race/assist/SeriesTrendChart";
 import "./MyRaceMeetScore.css";
 import MyRaceBefore from "./MyRaceBefore.jsx";
+import MyRaceMotorTop2Rate from "./MyRaceMotorTop2Rate.jsx";
 import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
 
 /**
@@ -59,7 +60,6 @@ export function MyRaceMeetScorePart({ raceId }) {
 }
 
 /** R4: モーター2連率の推移（公式の累積） */
-export function MyRaceMotorTop2RatePart() {
-  const { t } = useTranslation();
-  return <p className="my-dashboard__placeholder">{t("myBoard.raceBody.motor.placeholder")}</p>;
+export function MyRaceMotorTop2RatePart({ raceId }) {
+  return <MyRaceMotorTop2Rate raceId={raceId} />;
 }
