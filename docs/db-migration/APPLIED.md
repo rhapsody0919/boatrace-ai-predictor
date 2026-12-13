@@ -272,4 +272,5 @@
 | 232 | 232_outer_alert_rpc_indexes.sql | 適用済み（2026-12-10、オーナーが SQL Editor で1文ずつ。CONCURRENTLY のため db-apply では流さない） | 索引 race_facts_female_idx（1.4MB）・race_facts_has_result_idx（16MB）が存在し有効（indisvalid・indisready が t、claude_ro で 2026-12-10 に確認） |
 | 231 | 231_race_result_weather.sql | 適用済み（2026-12-10、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/48554154214、sha256: `0b028af69b558f1b…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 233 | 233_course_daily_counts.sql | 適用済み（2026-12-12、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/48949147894、sha256: `e7327ec6cceab5ef…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
+| 234 | 234_comment_rank_venue_flags.sql | 適用済み（2026-12-14、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/49180239459、sha256: `8c5b31bbebf2aee1…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | （番号なし） | add-defense-distribution.sql | 適用済み | 列 racer_aggregated_stats.defense_distribution・course_race_counts が存在 |
