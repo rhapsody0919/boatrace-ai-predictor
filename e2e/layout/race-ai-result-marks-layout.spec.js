@@ -95,6 +95,17 @@ test("確定後: 1-4-3 に表の三角・3着の札・120通りの枠と順位",
   expect(geo.doc).toBe(0);
 });
 
+test("見込みが0.1%未満の組が結果なら、区別できない順位を言い切らず「N位以下」", async ({ page }) => {
+  // 6-5-2 は 0.1%未満（同じ表示の組が並ぶ）
+  const sorted = [...TRI].sort((a, b) => b - a);
+  const lowFrom = sorted.findIndex((q) => q < 0.0005) + 1;
+  expect(lowFrom).toBeGreaterThan(1);
+  await open(page, { finished: true, rank1: 6, rank2: 5, rank3: 2, raceStatus: "normal", refundBoats: [] });
+  await expect(page.getByTestId("oapc-result")).toContainText(`0.1%未満（120通りの${lowFrom}位以下）`);
+  await expect(page.locator(".oapc-all summary")).toContainText(`結果の組は${lowFrom}位以下`);
+  await expect(page.getByTestId("oapc-result")).not.toContainText("120位）");
+});
+
 test("返還で欠けた艇があるレースは印も結論の行も出さない", async ({ page }) => {
   await open(page, { finished: true, rank1: 1, rank2: 4, rank3: 3, raceStatus: "partial_refund", refundBoats: [3] });
   await expect(page.getByTestId("oapc-first-second")).toBeVisible();

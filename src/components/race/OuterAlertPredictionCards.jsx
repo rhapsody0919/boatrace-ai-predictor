@@ -273,7 +273,7 @@ function FirstSecond({ p, res }) {
   );
 }
 
-function AllTrifecta({ ranked, res, resRank }) {
+function AllTrifecta({ ranked, res, resRank, rankText }) {
   const list = useRef(null);
   // スマホの箱（中のスクロール）では、開いたときに結果の行を箱の中だけ送って見せる（ページは動かさない）
   const onToggle = (e) => {
@@ -284,7 +284,7 @@ function AllTrifecta({ ranked, res, resRank }) {
   };
   return (
     <details className="oapc-all" onToggle={onToggle}>
-      <summary>3連単の全120通りの見込み（高い順）{res && `・結果の組は${resRank}位`}</summary>
+      <summary>3連単の全120通りの見込み（高い順）{res && <span className="oapc-nw">・結果の組は{rankText}</span>}</summary>
       <ol ref={list}>
         {ranked.map(({ combo, p: q }, n) => {
           const isRes = n + 1 === resRank;
@@ -315,6 +315,9 @@ export default function OuterAlertPredictionCards({ raceId, players = [], result
   const ranked = rankedTrifecta(state.row.p_trifecta);
   const resAt = res ? ranked.findIndex(({ combo }) => combo.join("-") === res.join("-")) : -1;
   const resRank = resAt + 1;
+  // 「0.1%未満」の組は画面で区別できないので、その中の順位は言い切らず「N位以下」（ファン評価 12/14 の P2、札と実際の範囲を合わせる）
+  const lowFrom = ranked.findIndex(({ p: q }) => q < 0.0005) + 1;
+  const rankText = lowFrom > 0 && resRank >= lowFrom ? `${lowFrom}位以下` : `${resRank}位`;
   return (
     <>
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
@@ -323,14 +326,14 @@ export default function OuterAlertPredictionCards({ raceId, players = [], result
           <span>
             結果 <b>{res.join("-")}</b>
           </span>
-          ・この組の見込み <span className="oapc-nw">{pct1(ranked[resAt].p)}（120通りの{resRank}位）</span>
+          ・この組の見込み <span className="oapc-nw">{pct1(ranked[resAt].p)}（120通りの{rankText}）</span>
         </p>
       )}
       <div className="oapc" id="ai-prediction-finish">
       <FinishRows raceId={raceId} row={state.row} players={players} />
       <FirstSecond p={state.row.p_trifecta} res={resAt >= 0 ? res : null} />
       <section className="oapc-card oapc-card--all">
-        <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} />
+        <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} rankText={rankText} />
         <p className="oapc-disc">
           AI
           の見込みで、舟券の買い目ではありません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
