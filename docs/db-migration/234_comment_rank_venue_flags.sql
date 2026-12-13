@@ -8,6 +8,15 @@
 -- 止めるのは UPDATE。DELETE は使わない（行を消すと、再適用の ON CONFLICT DO NOTHING が true で入れ直す）。
 -- 戻し: DROP TABLE IF EXISTS public.comment_rank_venue_flags;（原文・順位の表のポリシーがこの表を見るようになった後は、それらを先に落とす）
 
+-- 適用の順: ADR-0067 の追記（#4864）と ADR-0066 の追記（#4865）がマージされた後に当てる。
+-- 適用前の確認（読み取りだけ）:
+--   SELECT to_regclass('public.comment_rank_venue_flags');  -- NULL
+--   SELECT format_type(atttypid, atttypmod) FROM pg_attribute WHERE attrelid = 'public.races'::regclass AND attname = 'venue_code';  -- smallint
+-- 適用後の確認:
+--   SELECT relrowsecurity FROM pg_class WHERE oid = 'public.comment_rank_venue_flags'::regclass;  -- t
+--   SELECT policyname, cmd, roles FROM pg_policies WHERE tablename = 'comment_rank_venue_flags';  -- SELECT の1本、{anon,authenticated}
+--   SELECT has_table_privilege('anon', 'public.comment_rank_venue_flags', 'INSERT'), has_table_privilege('anon', 'public.comment_rank_venue_flags', 'SELECT');  -- f, t
+--   SELECT * FROM public.comment_rank_venue_flags ORDER BY 1;  -- 10 と 18 の2行、show_raw・show_rank とも t
 BEGIN;
 SET LOCAL lock_timeout = '10s';
 
