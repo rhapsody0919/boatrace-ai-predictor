@@ -985,8 +985,7 @@
   }
 
   .race-detail-page-v2 .ai-copy-card__pill {
-    align-self: center;
-    margin-top: 0;
+    margin: 0;
   }
 
   .race-detail-page-v2 .ai-copy-banner__summary {
