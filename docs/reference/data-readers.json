@@ -10,14 +10,14 @@
     "tableReaders": 1075,
     "tableWriters": 220,
     "rpcCallers": 69,
-    "nameMentions": 337,
+    "nameMentions": 339,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 36,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 80
+    "uncoveredFiles": 81
   },
   "tables": {
     "accuracy_cache": {
@@ -18751,6 +18751,8 @@
         "scripts/analysis/boa845-axis-place/mark_rule.py:82",
         "scripts/analysis/boa845-axis-place/today_counts.py:42",
         "scripts/analysis/comment-ashi-rank/fit-gamagori.py:164",
+        "scripts/analysis/comment-ashi-rank/fit-llm-rank.py:65",
+        "scripts/analysis/comment-ashi-rank/fit-llm-rank.py:96",
         "scripts/analysis/comment-ashi-rank/fit-multivenue.py:169",
         "scripts/analysis/gold-best-of-six/load_kb.py:19",
         "scripts/analysis/gold-best-of-six/load_kb.py:23",
@@ -31940,6 +31942,7 @@
     "scripts/analysis/boa845-axis-place/mark_rule.py",
     "scripts/analysis/boa845-axis-place/today_counts.py",
     "scripts/analysis/comment-ashi-rank/fit-gamagori.py",
+    "scripts/analysis/comment-ashi-rank/fit-llm-rank.py",
     "scripts/analysis/comment-ashi-rank/fit-multivenue.py",
     "scripts/analysis/gold-best-of-six/load_kb.py",
     "scripts/analysis/gold-best-of-six/prep.py",
