@@ -43,6 +43,15 @@
 [data-theme="dark"] .oapc-c { background: color-mix(in srgb, var(--text-primary) calc(var(--a) * 0.37), transparent); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oapc-c { background: color-mix(in srgb, var(--text-primary) calc(var(--a) * 0.37), transparent); } }
 .oapc-c.on { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+/* 確定後の印は色に頼らず形と文字で（艇の色・赤緑を使わない、visual-designer 12/14）。表は結果の組のマスの右上に三角（選んだ枠と重ねて使える） */
+.oapc-c.res { position: relative; }
+.oapc-c.res::after { content: ""; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 10px 10px 0; border-color: transparent var(--text-primary) transparent transparent; border-top-right-radius: 4px; }
+.oapc-tag { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--text-primary); border-radius: 3px; font-size: var(--font-size-xs); font-weight: 600; line-height: 1.5; color: var(--text-primary); white-space: nowrap; }
+.oapc-res { margin: 0 0 0.75rem; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.oapc-res b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.oapc-t--res { grid-template-columns: 20px minmax(0, 1fr) 3em 2.6em; }
+.oapc-all li.res { outline: 1px solid var(--text-primary); outline-offset: 1px; border-radius: 2px; }
+.oapc-all li.res .n { font-weight: 700; color: var(--text-primary); }
 .oapc-third { display: grid; gap: 4px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); }
 .oapc-third p { margin: 0 0 2px; font-size: var(--font-size-sm); }
 .oapc-t { display: grid; grid-template-columns: 20px minmax(0, 1fr) 3em; align-items: center; gap: 8px; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
