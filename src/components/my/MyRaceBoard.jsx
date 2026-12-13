@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import InCautionBadge from "../race/InCautionBadge";
 import MyPartFrame from "./MyPartFrame.jsx";
+import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import {
   MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
@@ -28,6 +29,7 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.recent10": MyRaceRecent10Part,
   "myRace.period.winRate": MyRacePeriodWinRatePart,
   "myRace.meet.score": MyRaceMeetScorePart,
+  "myRace.meet.st": MyRaceMeetSt,
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
 });
 
