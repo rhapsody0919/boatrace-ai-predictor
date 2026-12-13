@@ -1,6 +1,10 @@
 import { TermButton } from "./SheetButtons";
 import { ASSIST_COPY as C } from "../../../data/thinkingAssistCopy";
 
+// 回数と母数は「N件中n件」（「n/N」は日付に読める。docs/knowledge/number-wording.md、2026-12-02）。
+// thinkingAssistCopy.js は大きさの上限にあるのでここに置く
+const simTopCount = (k, n) => `${n.toLocaleString("ja-JP")}件中${k}件`;
+
 /**
  * 買い目レンズの「類似レースでよく出た3連単」（件数は過去、オッズ・人気は今日の値）。
  * 中身（BetSimTopBody）は /my のレースボードの部品でも使うので、見出しの箱（BetSimTopSection）と分ける。
@@ -32,7 +36,7 @@ export function BetSimTopBody({ m }) {
             return (
               <tr key={key}>
                 <td className="ta-num">{key}</td>
-                <td className="ta-num">{C.simTopCount(k, similar.n)}</td>
+                <td className="ta-num">{simTopCount(k, similar.n)}</td>
                 <td className="ta-num">
                   {odds == null ? "—" : C.oddsTimes(odds)}
                 </td>
