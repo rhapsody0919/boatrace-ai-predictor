@@ -88,53 +88,70 @@ async function scrapeSite(site, { fetchHtml, sleep, shouldStop }) {
   return { rows, reason: null, conflicts };
 }
 
-/**
- * @param {Object} ctx 共通ラッパの文脈
- * @param {Object} [deps] 試験用の差し替え
- */
-export async function runCommentRankRawJob(
-  ctx,
-  {
-    getSchedule = getRaceSchedule,
-    fetchHtml = createHtmlFetcher(ctx.politeFetch),
-    write = writeRawRows,
-    stop = setModeOff,
-    sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
-    finalRunAfterJst = SCRAPE_JOBS[JOB].finalRunAfterJst,
-  } = {},
-) {
-  const date = ctx.targetDate;
-  if (!date) throw new Error("対象日を解決できません（ctx.targetDate がありません）");
-  const final = isFinalRound(ctx.now(), date, finalRunAfterJst);
-  const prev = ctx.state?.last_report ?? null;
-  // 早く返すときは、日付を照らした settledVenues と health だけを引き継ぐ（前日の済み・知らせを持ち越さない。motorPretestJob の carry）
-  const carry = (extra) => ({
-    date, mode: ctx.mode, health: structuredClone(prev?.health ?? {}),
-    settledVenues: [...previouslySettledVenues(prev, date, ctx.mode)], alerts: [], ...extra,
-  });
-  const fail = (error, extra) => ({ outcome: "error", error, report: carry(extra) });
+const DEFAULT_DEPS = Object.freeze({
+  getSchedule: getRaceSchedule,
+  write: writeRawRows,
+  stop: setModeOff,
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  finalRunAfterJst: SCRAPE_JOBS[JOB].finalRunAfterJst,
+});
 
+/** 早く返すときの report: 日付を照らした settledVenues と health だけを引き継ぐ（前日の済み・知らせを持ち越さない。motorPretestJob の carry） */
+function carrier(ctx) {
+  const prev = ctx.state?.last_report ?? null;
+  return (extra) => ({
+    date: ctx.targetDate, mode: ctx.mode, health: structuredClone(prev?.health ?? {}),
+    settledVenues: [...previouslySettledVenues(prev, ctx.targetDate, ctx.mode)], alerts: [], ...extra,
+  });
+}
+
+/** 取る前の判定: races_init の待ち・races が0件なら早く返す物、そうでなければ取る場 */
+async function resolveSites(ctx, { getSchedule, final, carry }) {
+  const date = ctx.targetDate;
+  const fail = (error, extra) => ({ early: { outcome: "error", error, report: carry(extra) } });
   if (await waitingForRacesInit(ctx.client, date)) {
     if (final) return fail(`races_init が ${date} を最後の起動までに済ませていない`, { waiting: "races_init" });
-    return { rowsWritten: 0, incomplete: true, report: carry({ waiting: "races_init" }), body: { waiting: "races_init" } };
+    return { early: { rowsWritten: 0, incomplete: true, report: carry({ waiting: "races_init" }), body: { waiting: "races_init" } } };
   }
   const scheduleD = await getSchedule(date, { throwOnError: true, client: ctx.client });
   if (scheduleD.length === 0) return fail(`対象日${date}の races が0件（朝の初期化の失敗の疑い）`, { skipped: "no_schedule" });
   const schedulePrev = await getSchedule(addDaysToDateString(date, -1), { throwOnError: true, client: ctx.client });
-  const sites = planSites(date, scheduleD, schedulePrev);
-  const conflicts = {};
+  return { sites: planSites(date, scheduleD, schedulePrev) };
+}
 
+/** ページの 403 でジョブ自身を off にする。失敗の形で返すと共通ラッパは report を残さないので、成功の形で selfStopped と知らせを残す（監視は off でも selfStopped を読む。oritenBackfillJob と同じ） */
+async function selfStop(ctx, stop, carry, why) {
+  await stop(ctx.client, JOB, why);
+  const until = new Date(ctx.now().getTime() + 3 * 24 * 3600000).toISOString();
+  const alerts = [{ key: "self_stopped", text: `コメント順位の原文の取得が自分を off にしました（両場、再開はオーナー）: ${why}`, until }];
+  return { rowsWritten: 0, report: carry({ selfStopped: why, alerts }), body: { selfStopped: why } };
+}
+
+/**
+ * @param {Object} ctx 共通ラッパの文脈
+ * @param {Object} [overrides] 試験用の差し替え（getSchedule・fetchHtml・write・stop・sleep・finalRunAfterJst）
+ */
+export async function runCommentRankRawJob(ctx, overrides = {}) {
+  const deps = { ...DEFAULT_DEPS, fetchHtml: createHtmlFetcher(ctx.politeFetch), ...overrides };
+  const date = ctx.targetDate;
+  if (!date) throw new Error("対象日を解決できません（ctx.targetDate がありません）");
+  const final = isFinalRound(ctx.now(), date, deps.finalRunAfterJst);
+  const carry = carrier(ctx);
+  const { early, sites } = await resolveSites(ctx, { getSchedule: deps.getSchedule, final, carry });
+  if (early) return early;
+
+  const conflicts = {};
   let result;
   try {
     result = await runVenueDailyJob(ctx, {
       venues: sites,
       scrapeVenue: async (site) => {
-        const r = await scrapeSite(site, { fetchHtml, sleep, shouldStop: ctx.shouldStop });
+        const r = await scrapeSite(site, { fetchHtml: deps.fetchHtml, sleep: deps.sleep, shouldStop: ctx.shouldStop });
         conflicts[site.venueCode] = r.conflicts ?? 0;
         return r;
       },
       writeRows: async (rows) => {
-        const { inserted, returned } = await write(ctx.client, rows);
+        const { inserted, returned } = await deps.write(ctx.client, rows);
         return inserted + returned;
       },
       findDriftAlerts: findCommentRankDriftAlerts,
@@ -143,12 +160,8 @@ export async function runCommentRankRawJob(
       reportExtra: { sites: sites.map((s) => ({ venueCode: s.venueCode, pageDate: s.pageDate, races: s.races.length })), conflicts },
     });
   } catch (error) {
-    if (!(error instanceof SiteBlockedError)) throw error;
-    await stop(ctx.client, JOB, error.message);
-    // 失敗の形で返すと共通ラッパは report を残さない。成功の形で selfStopped と知らせを残す（監視は off でも selfStopped を読む。oritenBackfillJob と同じ）
-    const until = new Date(ctx.now().getTime() + 3 * 24 * 3600000).toISOString();
-    const alerts = [{ key: "self_stopped", text: `コメント順位の原文の取得が自分を off にしました（両場、再開はオーナー）: ${error.message}`, until }];
-    return { rowsWritten: 0, report: carry({ selfStopped: error.message, alerts }), body: { selfStopped: error.message } };
+    if (error instanceof SiteBlockedError) return selfStop(ctx, deps.stop, carry, error.message);
+    throw error;
   }
   if (final && result.incomplete) {
     return { ...result, outcome: "error", error: `最後の起動でも取り残しがある（${date}）: ${JSON.stringify(result.body)}` };
