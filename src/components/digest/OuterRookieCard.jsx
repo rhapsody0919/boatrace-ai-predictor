@@ -163,7 +163,7 @@ export default function OuterRookieCard({ compact = false }) {
       )}
       {phase === "notReady" ? null : items.length === 0 ? (
         <p className="outer-alert__empty">
-          {total === 0 ? "今日走る新人はいません。" : `今日の新人 ${total}人は全員走り終えました。`}
+          {total === 0 ? "今日走る新人はいません。" : `今日の新人 ${total}人のレースはすべて締切を過ぎました。`}
         </p>
       ) : (
         <>

@@ -143,7 +143,9 @@ function YesterdayRecap() {
     };
   }, []);
   if (state.status === "error") return <InlineFetchError message="昨日のアラートの結果を読み込めませんでした" />;
-  if (state.status !== "ok" || state.items.length === 0) return null;
+  // 読み込みの間も高さを取る。返さないと後から入って下の断りと新人の節を押し下げる（ファン評価、CLS 0.10）
+  if (state.status === "loading") return <div className="outer-alert__recap-wait" aria-busy="true" style={{ minHeight: "12rem" }} />;
+  if (state.items.length === 0) return null;
   const done = judgeAlerts(state.items, state.finish);
   const [, m, d] = getYesterdayJST().split("-");
   const md = `${Number(m)}月${Number(d)}日`;
@@ -151,7 +153,7 @@ function YesterdayRecap() {
     <div data-testid="outer-alert-yesterday">
       <p className="outer-alert__count">
         <b>昨日（{md}）のアラート {state.items.length}件</b>
-        <span>確定 {done.n}件中{done.hit}件が3着内</span>
+        <span>確定 {done.n}件中{done.hit}件が3着内（締切の遅い3件を下に）</span>
       </p>
       <AlertList items={state.items.slice(-3)} entries={state.entries} finish={state.finish} day="昨日" />
     </div>
@@ -163,7 +165,7 @@ function ClosedRecap({ closed, done, entries, finish }) {
     <>
       <p className="outer-alert__count">
         <span>
-          確定 {done.n}件中{done.hit}件が3着内
+          確定 {done.n}件中{done.hit}件が3着内（締切の遅い{TOP_OPEN}件を下に）
         </span>
       </p>
       <AlertList items={closed.slice(-TOP_OPEN)} entries={entries} finish={finish} />
