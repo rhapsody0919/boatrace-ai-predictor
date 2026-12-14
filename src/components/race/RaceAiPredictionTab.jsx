@@ -57,6 +57,13 @@ function renderPastRate(raceId, raceStartTime, prediction) {
   ) : null;
 }
 
+// AI予想の節（OuterAlertPredictionCards）に渡す値。B1 で注意度を足した（本体の関数の複雑さを増やさないよう外に置く）
+const outerProps = (prediction) => ({
+  players: prediction?.allPlayers ?? [],
+  result: prediction?.result ?? null,
+  inCaution: prediction?.inCaution ?? null,
+});
+
 // 既存の .race-ai-prediction-tab の2段（BOA-881）に入れない。カードは列いっぱいで中を左右に分け、
 // 出現パターンはその下（承認モック 1-ai-tab-1440.png）
 function renderInCautionTab({
@@ -153,7 +160,7 @@ function RaceAiPredictionTab({
       // 着順の見込み・1着×2着の6×6・3連単120通り（outer-boats-alert FR-4、モック版15）。新しい節は ja だけ
       outer:
         raceId && isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" ? (
-          <OuterAlertPredictionCards raceId={raceId} players={prediction?.allPlayers ?? []} result={prediction?.result ?? null} inCaution={prediction?.inCaution ?? null} />
+          <OuterAlertPredictionCards raceId={raceId} {...outerProps(prediction)} />
         ) : null,
     });
   }
