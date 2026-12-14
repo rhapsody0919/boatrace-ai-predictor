@@ -273,7 +273,7 @@ function FirstSecond({ p, res }) {
   );
 }
 
-function AllTrifecta({ ranked, res, resRank, rankText }) {
+function AllTrifecta({ ranked, res, resRank, rankText, lowFrom }) {
   const list = useRef(null);
   // スマホの箱（中のスクロール）では、開いたときに結果の行を箱の中だけ送って見せる（ページは動かさない）
   const onToggle = (e) => {
@@ -290,13 +290,13 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
   return (
     <details className="oapc-all" onToggle={onToggle}>
       <summary>
-        3連単の全120通りの見込み（高い順）<span className="oapc-by1-note">・列は1着の艇ごと（左の数字は全体の順位）</span>
+        3連単の全120通りの見込み（高い順）<span className="oapc-by1-note">・列は1着の艇ごと、列の中は高い順（左の数字は120通りの順位）</span>
         {res && <span className="oapc-nw">・結果の組は{rankText}</span>}</summary>
       <div className="oapc-by1" aria-hidden="true">
         {BOATS.map((b, i) => (
           <span key={b}>
             <BoatBadge n={b} size="sm" />
-            が1着 <b>{firstSum[i] >= GT99 ? "99%超" : pct1(firstSum[i])}</b>
+            が1着 <b>{pctText(firstSum[i])}</b>
           </span>
         ))}
       </div>
@@ -305,7 +305,8 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
           const isRes = n + 1 === resRank;
           return (
             <li key={combo.join("-")} style={{ "--oapc-o": order[n] }} className={[q < 0.0005 && "lo", isRes && "res"].filter(Boolean).join(" ") || undefined}>
-              <span className="n">{n + 1}</span>
+              {/* 結果の組が「0.1%未満」なら順位を言い切らず見出しと同じ「N〜」（ファン評価 12/14、6列で最下段の太字が目立った） */}
+              <span className="n">{isRes && lowFrom > 0 && n + 1 >= lowFrom ? `${lowFrom}〜` : n + 1}</span>
               {combo.join("-")}
               <b>{pct1(q)}</b>
               {/* 120通りの1行は狭く札が入らない（768px 以上ではみ出た）。見た目は枠と太字の順位、札の語は読み上げだけ。順位は summary と結論の行にも出す */}
@@ -350,7 +351,7 @@ export default function OuterAlertPredictionCards({ raceId, players = [], result
       <FinishRows raceId={raceId} row={state.row} players={players} />
       <FirstSecond p={state.row.p_trifecta} res={resAt >= 0 ? res : null} />
       <section className="oapc-card oapc-card--all">
-        <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} rankText={rankText} />
+        <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} rankText={rankText} lowFrom={lowFrom} />
         <p className="oapc-disc">
           AI
           の見込みで、舟券の買い目ではありません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。

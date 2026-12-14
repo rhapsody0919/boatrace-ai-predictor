@@ -20,7 +20,7 @@ const ROW = {
   p_top3_rookie: [null, null, null, null, null, null], p_trifecta: TRI,
   alert5_band: null, alert6_band: null, model_version: "outer_alert_v2",
 };
-const open = async (page) => {
+const open = async (page, result = null) => {
   await page.addInitScript(() => {
     localStorage.setItem("boatai-language", "ja");
     localStorage.setItem("boatai:cookie-consent", "rejected");
@@ -28,7 +28,7 @@ const open = async (page) => {
   const edgeData = {
     generatedAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
     races: [{ raceId: RACE_ID, venueCode: 9, venue: "津", raceNumber: 1, startTime: "10:50", raceGrade: "一般",
-      raceStage: "予選", cancellationStatus: null, entries, predictions: null, exhibitionData: [], result: null }],
+      raceStage: "予選", cancellationStatus: null, entries, predictions: null, exhibitionData: [], result }],
   };
   await page.route("**/api/predictions/**", (route) => route.fulfill({ json: edgeData }));
   await page.route("**/rest/v1/**", (route) => route.fulfill({ status: 200, json: [] }));
@@ -72,8 +72,8 @@ test("1200px 以上は1着の艇ごとの6列、列の頭に和、列の中は�
     expect(Math.abs(heads[b - 1].x - col[0].x)).toBeLessThanOrEqual(2);
     if (b > 1) expect(col[0].x).toBeGreaterThan(list.find((r) => r.combo.startsWith(`${b - 1}-`)).x);
     const sum = TRI.reduce((s, q, n) => s + (ORDER[n][0] === b ? q : 0), 0);
-    // 和が 99.5% 以上なら「100%」と読ませず「99%超」（着順の見込みと同じ決まり、wording-editor 12/14）
-    expect(heads[b - 1].t).toContain(sum >= 0.995 ? "99%超" : sum < 0.0005 ? "0.1%未満" : `${(sum * 100).toFixed(1)}%`);
+    // 着順の見込みの1着%と同じ書き方（整数、0.5%未満は「1%未満」・99.5%以上は「99%超」。wording-editor・ファン評価 12/14）
+    expect(heads[b - 1].t).toContain(sum >= 0.995 ? "99%超" : sum < 0.005 ? "1%未満" : `${Math.round(sum * 100)}%`);
   }
   // 並びの説明は先に見える見出しに（下の注記だけだと番号が飛んで見える、visual-designer 12/14）
   await expect(page.locator(".oapc-all summary")).toContainText("列は1着の艇ごと");
@@ -94,4 +94,12 @@ test("1200px（一番狭い PC）でも6列の行が隣の列に重ならない"
     const nextLeft = list.find((r) => r.combo.startsWith(`${b + 1}-`)).x;
     expect(colRight).toBeLessThanOrEqual(nextLeft);
   }
+});
+
+test("結果の組が「0.1%未満」なら、その行の順位も見出しと同じ「N〜」で言い切らない", async ({ page }) => {
+  const lowFrom = [...TRI].sort((a, b) => b - a).findIndex((q) => q < 0.0005) + 1;
+  await open(page, { finished: true, rank1: 6, rank2: 5, rank3: 2, raceStatus: "normal", refundBoats: [] });
+  await expect(page.locator(".oapc-all summary")).toContainText(`結果の組は${lowFrom}位以下`);
+  await expect(page.locator(".oapc-all li.res .n")).toHaveText(`${lowFrom}〜`);
+  expect(await page.locator(".oapc-all li.res").evaluate((li) => li.scrollWidth <= li.clientWidth + 1)).toBe(true);
 });
