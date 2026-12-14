@@ -289,12 +289,14 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
   const firstSum = BOATS.map((b) => ranked.reduce((s, { combo, p: q }) => s + (combo[0] === b ? q : 0), 0));
   return (
     <details className="oapc-all" onToggle={onToggle}>
-      <summary>3連単の全120通りの見込み（高い順）{res && <span className="oapc-nw">・結果の組は{rankText}</span>}</summary>
+      <summary>
+        3連単の全120通りの見込み（高い順）<span className="oapc-by1-note">・列は1着の艇ごと（左の数字は全体の順位）</span>
+        {res && <span className="oapc-nw">・結果の組は{rankText}</span>}</summary>
       <div className="oapc-by1" aria-hidden="true">
         {BOATS.map((b, i) => (
           <span key={b}>
             <BoatBadge n={b} size="sm" />
-            が1着 <b>{pct1(firstSum[i])}</b>
+            が1着 <b>{firstSum[i] >= GT99 ? "99%超" : pct1(firstSum[i])}</b>
           </span>
         ))}
       </div>
@@ -313,7 +315,7 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
         })}
       </ol>
       <p className="oapc-sum">
-        120通りを足すと100%<span className="oapc-by1-note">。列は1着の艇ごと、左の数字は120通りの中の順位</span>
+        120通りを足すと100%<span className="oapc-by1-note">。列の頭は、その艇が1着になる20通りの見込みの和</span>
       </p>
     </details>
   );

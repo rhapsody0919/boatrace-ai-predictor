@@ -72,8 +72,26 @@ test("1200px 以上は1着の艇ごとの6列、列の頭に和、列の中は�
     expect(Math.abs(heads[b - 1].x - col[0].x)).toBeLessThanOrEqual(2);
     if (b > 1) expect(col[0].x).toBeGreaterThan(list.find((r) => r.combo.startsWith(`${b - 1}-`)).x);
     const sum = TRI.reduce((s, q, n) => s + (ORDER[n][0] === b ? q : 0), 0);
-    expect(heads[b - 1].t).toContain(sum < 0.0005 ? "0.1%未満" : `${(sum * 100).toFixed(1)}%`);
+    // 和が 99.5% 以上なら「100%」と読ませず「99%超」（着順の見込みと同じ決まり、wording-editor 12/14）
+    expect(heads[b - 1].t).toContain(sum >= 0.995 ? "99%超" : sum < 0.0005 ? "0.1%未満" : `${(sum * 100).toFixed(1)}%`);
   }
-  await expect(page.locator(".oapc-all .oapc-sum")).toContainText("列は1着の艇ごと");
+  // 並びの説明は先に見える見出しに（下の注記だけだと番号が飛んで見える、visual-designer 12/14）
+  await expect(page.locator(".oapc-all summary")).toContainText("列は1着の艇ごと");
+  await expect(page.locator(".oapc-all .oapc-sum")).toContainText("20通りの見込みの和");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("1200px（一番狭い PC）でも6列の行が隣の列に重ならない", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await open(page);
+  const list = await rows(page);
+  const over = await page.locator(".oapc-all li").evaluateAll((lis) => lis.filter((li) => li.scrollWidth > li.clientWidth + 1).length);
+  expect(over).toBe(0);
+  // 各列の右端は次の列の左端より左
+  const right = await page.locator(".oapc-all li").evaluateAll((lis) => lis.map((li) => li.getBoundingClientRect().right));
+  for (const b of [1, 2, 3, 4, 5]) {
+    const colRight = Math.max(...list.map((r, i) => (r.combo.startsWith(`${b}-`) ? right[i] : 0)));
+    const nextLeft = list.find((r) => r.combo.startsWith(`${b + 1}-`)).x;
+    expect(colRight).toBeLessThanOrEqual(nextLeft);
+  }
 });
