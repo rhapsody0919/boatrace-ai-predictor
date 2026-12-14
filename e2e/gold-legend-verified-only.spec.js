@@ -18,7 +18,7 @@ test("直前情報の金の凡例は、確かめた行だけに付けること�
     .filter({ hasText: "金の枠は6艇の中で最も良い値" });
   await expect(legend).toHaveCount(1, { timeout: 60000 });
   await expect(legend).toContainText(`${VERIFIED}確かめた行にだけ付けます`);
-  await expect(legend).toContainText("確かめましたが金の基準に届かないので付けません");
+  await expect(legend).toContainText("今節のまわり足・直線の行にも付けません。どちらも確かめましたが金の基準に届かないためです");
   await expect(legend).toContainText("測る会場が少なく確かめられていないので付けません");
 });
 
