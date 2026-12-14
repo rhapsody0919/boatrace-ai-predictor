@@ -53,7 +53,10 @@ export function calibBins(pairs) {
   return bins;
 }
 
-/** 較正（純関数）。top3 は画面に出す値（新人の艇は p_top3_rookie）、top2・win は新人の艇を除く */
+/**
+ * 較正（純関数）。top3 は6艇すべて C1 の p_top3（画面の表と同じ値。新人の艇も、オーナー 12/10「C1 にそろえる」・12/14 の承認）。
+ * p_top3_rookie（新人の成長モデル）は新人の印にだけ使う。top2・win は新人の艇を除く
+ */
 export function calibOf(counted, predictionOf) {
   const pairs = { top3: [], top2: [], win: [] };
   for (const f of counted) {
@@ -62,7 +65,7 @@ export function calibOf(counted, predictionOf) {
     for (let i = 0; i < 6; i += 1) {
       const pos = posOf(f, i + 1);
       const rookie = p.p_top3_rookie?.[i] != null;
-      pairs.top3.push([rookie ? p.p_top3_rookie[i] : p.p_top3?.[i], within(pos, 3)]);
+      pairs.top3.push([p.p_top3?.[i], within(pos, 3)]);
       if (rookie) continue;
       pairs.top2.push([p.p_top2?.[i], within(pos, 2)]);
       pairs.win.push([p.p_win?.[i], pos === 1]);
