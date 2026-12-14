@@ -36,7 +36,7 @@ const modelOf = async (lang) =>
 
 await check("1. ja のモデルだけに入口がある", async () => {
   const ja = await modelOf("ja");
-  assert.deepEqual(ja.aiIntro.facts.aiPrediction, {
+  assert.deepEqual(ja.aiIntro.aiPrediction, {
     href: "/ai-prediction",
     text: "AI予想の仕組みと成績",
     note: "（外れも含む全件を載せています）",
@@ -51,7 +51,7 @@ await check("1. ja のモデルだけに入口がある", async () => {
     note: "home.aiIntro.hitRacesNote",
   });
   for (const lang of ["en", "zh-TW", "ko"]) {
-    assert.equal((await modelOf(lang)).aiIntro.facts.aiPrediction, null, lang);
+    assert.equal((await modelOf(lang)).aiIntro.aiPrediction, null, lang);
   }
 });
 

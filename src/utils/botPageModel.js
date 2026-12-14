@@ -129,7 +129,7 @@ function updatedText(t, scrapedAt) {
 // 説明文の直後の運営・データ・成績の3行（PV09 T2）。人の HomeAiIntro と同じキー・同じ並び・同じ年つき JST の時刻。
 // /profile・/accuracy は ja だけのページなので（/hit-races は BOA-822 で /accuracy へ転送）、人の画面と同じく言語の接頭辞を付けない。
 // 運営者の名は OPERATOR_NAME（/profile と同じ字、全言語で訳さない）。時刻が読めなければ updated は null（行は残す）
-function buildAiIntroFacts(t, scrapedAt, lang) {
+function buildAiIntroFacts(t, scrapedAt) {
   const updated = formatUpdatedAtJstParts(scrapedAt);
   return {
     operator: {
@@ -152,8 +152,6 @@ function buildAiIntroFacts(t, scrapedAt, lang) {
       ],
       note: t("home.aiIntro.hitRacesNote"),
     },
-    // /ai-prediction は ja だけのページ（人の HomeAiIntro と同じ条件・同じ文）
-    aiPrediction: lang === "ja" ? { ...AI_PREDICTION_ENTRY } : null,
   };
 }
 
@@ -164,7 +162,9 @@ function buildAiIntro(t, lang, scrapedAt) {
   return {
     title: t("home.aiIntro.title"),
     lead: t("home.aiIntro.lead"),
-    facts: buildAiIntroFacts(t, scrapedAt, lang),
+    facts: buildAiIntroFacts(t, scrapedAt),
+    // /ai-prediction は ja だけのページ（人の HomeAiIntro と同じ条件・同じ文・段落の後ろ）
+    aiPrediction: lang === "ja" ? { ...AI_PREDICTION_ENTRY } : null,
     paragraphs: [
       t("home.aiIntro.method"),
       showAssist

@@ -71,8 +71,6 @@ function HomeAiIntro({ lastUpdated = null }) {
           <Link to="/accuracy">{t("home.aiIntro.accuracyLink")}</Link>{" "}
           <span>{t("home.aiIntro.hitRacesNote")}</span>
         </li>
-        {/* ja だけ。ボット向け（botPageModel の aiPrediction）と同じ文・同じ並び */}
-        {i18n.resolvedLanguage === "ja" && <li><AiPredictionEntryLink linkSource="top" withNote /></li>}
       </ul>
       <p>{t("home.aiIntro.method")}</p>
       <p className="home-ai-intro__tools-intro">
@@ -80,6 +78,11 @@ function HomeAiIntro({ lastUpdated = null }) {
           ? t("home.aiIntro.toolsIntro")
           : t("home.aiIntro.toolsIntroSonarOnly")}
       </p>
+
+      {/* ja だけ。ボット向け（botPageModel の aiPrediction）と同じ文・同じ並び */}
+      {i18n.resolvedLanguage === "ja" && (
+        <p><AiPredictionEntryLink linkSource="top" withNote /></p>
+      )}
 
       <div className="home-ai-intro__check">
         <h3>{t("home.aiIntro.checkTitle")}</h3>
