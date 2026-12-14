@@ -153,8 +153,8 @@ const restSvg = renderToStaticMarkup(
 check("直前の期に記録の無い艇も札と値", restSvg.includes(">4.32<"));
 check(
   "札は6艇",
-  (restSvg.match(/class="trc-leader"/g) ?? []).length === 6,
-  String((restSvg.match(/class="trc-leader"/g) ?? []).length),
+  (restSvg.match(/class="tl-leader"/g) ?? []).length === 6,
+  String((restSvg.match(/class="tl-leader"/g) ?? []).length),
 );
 
 if (failures.length > 0) {
