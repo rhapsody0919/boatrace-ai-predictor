@@ -127,3 +127,40 @@ export function classify(pr) {
     return { verdict: "nofan" };
   return { verdict: "ok" };
 }
+
+const MIGRATION_FILE = /^docs\/db-migration\/(\d{3}[a-z]?)_.+\.sql$/;
+
+/**
+ * マイグレーションの番号の衝突。master に無いファイル（＝その PR が足した物）の番号が、
+ * master の番号か、ほかの開いた PR が足した番号と同じなら衝突（2026-12-14 に 235 が2回ぶつかった）。
+ * @param {{number: number, files: string[]}[]} prs 開いた PR とその変更ファイル
+ * @param {string[]} masterFiles origin/master の docs/db-migration/ のパス
+ * @returns {Map<number, string[]>} PR の番号 -> 衝突の説明（衝突の無い PR は入れない）
+ */
+export function migrationClashes(prs, masterFiles) {
+  const idOf = (f) => MIGRATION_FILE.exec(f)?.[1] ?? null;
+  const onMaster = new Set(masterFiles);
+  const masterIds = new Set(masterFiles.map(idOf).filter(Boolean));
+  const added = prs.map((p) => ({
+    number: p.number,
+    ids: [
+      ...new Set(
+        p.files.filter((f) => !onMaster.has(f)).map(idOf).filter(Boolean),
+      ),
+    ],
+  }));
+  const out = new Map();
+  for (const p of added) {
+    const notes = [];
+    for (const id of p.ids) {
+      if (masterIds.has(id)) notes.push(`${id} は master に既にある`);
+      const others = added.filter(
+        (q) => q.number !== p.number && q.ids.includes(id),
+      );
+      if (others.length > 0)
+        notes.push(`${id} は ${others.map((q) => `#${q.number}`).join("・")} と同じ`);
+    }
+    if (notes.length > 0) out.set(p.number, notes);
+  }
+  return out;
+}
