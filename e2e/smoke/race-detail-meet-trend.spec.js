@@ -102,7 +102,7 @@ test("今節のSTだけに平均・順位を控えめに表示し375pxで折り�
   }
   // 右端の6艇の札は縦にそろう
   const ends = await card
-    .locator(".trc-end")
+    .locator(".tl-end-value")
     .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left));
   expect(ends).toHaveLength(6);
   expect(Math.max(...ends) - Math.min(...ends)).toBeLessThan(1);
@@ -264,7 +264,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
       );
     expect(strokes.some((n) => n === 1)).toBe(true);
     expect(boxes.every((b) => b.hasLast)).toBe(true);
-    await expect(card.locator(".trc-end")).toHaveCount(6);
+    await expect(card.locator(".tl-end-value")).toHaveCount(6);
     expect(new Set(boxes.map((b) => b.lastRight)).size).toBe(1);
     expect(new Set(boxes.map((b) => b.height)).size).toBe(1);
 
