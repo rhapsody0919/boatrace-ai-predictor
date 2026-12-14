@@ -5,11 +5,7 @@
  * 条件なしと壊れた行を黙って通さないことを確かめる。
  */
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { filterRows, mentionsPr, parseApprovalRows } from "../lib/ownerApprovalFind.js";
-import { main } from "./owner-approval.js";
+import { filterRows, mentionsPr, parseApprovalRows, renderFound, scanTexts } from "../lib/ownerApprovalFind.js";
 
 const row = (o) =>
   JSON.stringify({
@@ -64,17 +60,15 @@ assert.deepEqual(filterRows(rows, { session: "s1", since: "2026-12-14" }).map((r
 assert.throws(() => filterRows(rows, {}), /どれかが要る/, "条件なしは全件を出さない");
 assert.throws(() => filterRows(rows, { since: "きのう" }), /日付/);
 
-const dir = mkdtempSync(path.join(tmpdir(), "owner-approval-"));
-try {
-  mkdirSync(path.join(dir, "proj"));
-  writeFileSync(path.join(dir, "proj", "s.jsonl"), jsonl);
-  const out = main(["find", "--pr", "4883", "--dir", dir]);
-  assert.match(out, /uuid=u1/);
-  assert.match(out, /サブエージェント内の答え/);
-  assert.match(out, /読めない行が 1 行/);
-  assert.match(main(["find", "--pr", "1", "--dir", dir]), /見つからない/);
-  assert.throws(() => main(["find", "--dir", dir]), /どれかが要る/);
-} finally {
-  rmSync(dir, { recursive: true, force: true });
-}
+const out = renderFound(scanTexts([jsonl], { pr: 4883 }));
+assert.match(out, /uuid=u1/);
+assert.match(out, /サブエージェント内の答え/);
+assert.match(out, /読めない行が 1 行/);
+assert.match(renderFound(scanTexts([jsonl], { pr: 1 })), /見つからない/);
+assert.throws(() => scanTexts([jsonl], {}), /どれかが要る/);
+
+// 長い文・複数行の文も切らずに全文を出す（窓口が承認の範囲を末尾まで読める）
+const longText = `#4898 をマージし、${"あ".repeat(400)}\n2行目: 235 と 236 をこの順に本番に適用してよい。以上`;
+const longOut = renderFound(scanTexts([user({ uuid: "h9", content: longText, extra: { origin: { kind: "human" } } })], { pr: 4898 }));
+assert.ok(longOut.includes(longText), "全文を切らずに出す");
 console.log("ok verify-owner-approval");

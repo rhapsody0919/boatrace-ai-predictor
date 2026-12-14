@@ -9,7 +9,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { filterRows, formatRow, parseApprovalRows } from "../lib/ownerApprovalFind.js";
+import { filterRows, renderFound, scanTexts } from "../lib/ownerApprovalFind.js";
 
 function parseArgs(argv) {
   const out = {};
@@ -43,20 +43,11 @@ export function main(argv) {
   if (cmd !== "find") throw new Error("使い方: owner-approval.js find [--pr N] [--session ID] [--since YYYY-MM-DD] [--dir 根]");
   const a = parseArgs(rest);
   const cond = { pr: a.pr, session: a.session, since: a.since };
-  filterRows([], cond); // 条件の検査だけ先に行う
+  filterRows([], cond); // 条件の検査を、会話記録を読む前に行う
   const sinceMs = a.since ? Date.parse(a.since) : null;
   const root = a.dir ?? path.join(homedir(), ".claude", "projects");
-  const found = [];
-  let malformed = 0;
-  for (const p of listJsonl(root, sinceMs)) {
-    const parsed = parseApprovalRows(readFileSync(p, "utf8"));
-    malformed += parsed.malformed;
-    found.push(...filterRows(parsed.rows, cond));
-  }
-  found.sort((x, y) => String(x.timestamp).localeCompare(String(y.timestamp)));
-  const lines = found.length ? found.map(formatRow) : ["見つからない（カードの答えは無い。口頭の承認は会話の text 行を別に探す）"];
-  if (malformed) lines.push(`注意: 読めない行が ${malformed} 行あった`);
-  return lines.join("\n\n");
+  const texts = listJsonl(root, sinceMs).map((p) => readFileSync(p, "utf8"));
+  return renderFound(scanTexts(texts, cond));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {

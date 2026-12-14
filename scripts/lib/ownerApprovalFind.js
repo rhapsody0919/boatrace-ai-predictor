@@ -93,3 +93,24 @@ export function formatRow(r) {
   }`;
   return [head, ...r.qa.map((x) => (r.kind === "typed" ? `  文: ${x.answer}` : `  問: ${x.question}\n  答: ${x.answer}`))].join("\n");
 }
+
+/** 会話記録の本文（複数）から条件に合う行を集める。読み込みは呼び出し側（ファイルを読まないので、試験は文字列を渡せる）。 */
+export function scanTexts(texts, cond) {
+  filterRows([], cond); // 条件の検査だけ先に行う
+  const found = [];
+  let malformed = 0;
+  for (const text of texts) {
+    const parsed = parseApprovalRows(text);
+    malformed += parsed.malformed;
+    found.push(...filterRows(parsed.rows, cond));
+  }
+  found.sort((x, y) => String(x.timestamp).localeCompare(String(y.timestamp)));
+  return { found, malformed };
+}
+
+/** 窓口に見せる全文（切らない）。 */
+export function renderFound({ found, malformed }) {
+  const lines = found.length ? found.map(formatRow) : ["見つからない（オーナーの言葉の行は無い）"];
+  if (malformed) lines.push(`注意: 読めない行が ${malformed} 行あった`);
+  return lines.join("\n\n");
+}
