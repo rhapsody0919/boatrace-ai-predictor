@@ -77,7 +77,7 @@ check(
 );
 check(
   "日付の横軸: 最後の日より前に終わった艇だけ引き出し線が点線",
-  (dateChart.match(/class="trc-leader" stroke-dasharray="2 2"/g) ?? [])
+  (dateChart.match(/class="(?:trc-leader tl-leader|tl-leader|trc-leader)" stroke-dasharray="2 2"/g) ?? [])
     .length === 1,
 );
 

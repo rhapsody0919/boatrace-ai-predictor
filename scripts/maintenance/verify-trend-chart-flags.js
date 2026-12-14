@@ -112,9 +112,9 @@ check("薄くした艇に縁を付けない", !group(2).includes("trc-halo"));
 check("選んだ1号艇の縁はある", group(1).includes("trc-halo"));
 check(
   "最新が F なら右端の札も F",
-  /class="trc-end trc-end-flag trc-flag-F"[^>]*>F</.test(svg),
+  /class="(?:trc-end )?(?:tl-end-value )?trc-end-flag trc-flag-F"[^>]*>F</.test(svg),
 );
-check("値は .12 の書き方", /class="trc-end"[^>]*>\.1\d</.test(svg));
+check("値は .12 の書き方", /class="(?:trc-end tl-end-value|tl-end-value|trc-end)"[^>]*>\.1\d</.test(svg));
 const ticks = [...svg.matchAll(/class="trc-tick"[^>]*>([^<]*)</g)].map(
   (m) => m[1],
 );
