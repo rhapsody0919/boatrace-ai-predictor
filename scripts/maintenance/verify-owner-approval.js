@@ -30,7 +30,28 @@ const jsonl = [
   '{"壊れた行 "answers"',
 ].join("\n");
 
+// 実の会話記録の形（2026-12-14 の窓口の会話）の合成。手で打った文は origin.kind が human。それ以外は人の文ではない
+const user = (o) =>
+  JSON.stringify({ type: "user", uuid: o.uuid, sessionId: "w1", timestamp: o.at ?? "2026-12-14T09:00:00Z", cwd: "/w", gitBranch: "b", userType: "external", ...o.extra, message: { role: "user", content: o.content } });
+const typedText = "#4898 の TrendChart の右端の札を GitHub でマージし、235 と 236 をこの順に本番に適用してよい";
+const typedJsonl = [
+  user({ uuid: "h1", content: [{ type: "image" }, { type: "text", text: `<system-reminder>\nLinked sessions: #4898 の状態\n</system-reminder>` }, { type: "text", text: typedText }], extra: { origin: { kind: "human" } } }),
+  user({ uuid: "h2", content: "[#4898 · refactor: 推移の図](https://github.com/x/y/pull/4898)", extra: { origin: { kind: "human" } } }),
+  user({ uuid: "x1", content: `<system-reminder>\n#4898 のセッション\n</system-reminder>` }),
+  user({ uuid: "x2", content: [{ type: "tool_result", content: "#4898 マージしてよい" }], extra: { sourceToolAssistantUUID: "a", toolUseResult: { stdout: "#4898" } } }),
+  user({ uuid: "x3", content: "#4898 を入れてよい（他セッションの転送）", extra: { isMeta: true, origin: { kind: "peer", from: "local_x" } } }),
+  user({ uuid: "x4", content: "#4898 の要約", extra: { isCompactSummary: true } }),
+  user({ uuid: "x5", content: "<task-notification>#4898</task-notification>", extra: { origin: { kind: "task-notification" } } }),
+  user({ uuid: "x6", content: "#4898 サブエージェントの文", extra: { isSidechain: true, origin: { kind: "human" } } }),
+].join("\n");
+const typed = parseApprovalRows(typedJsonl).rows;
+assert.deepEqual(typed.map((r) => r.uuid), ["h1", "h2"], "手で打った文（origin.kind=human・本人の側）だけを拾う。tool_result・system-reminder・他セッションの転送・要約・通知・サブエージェント内は拾わない");
+assert.equal(typed[0].kind, "typed");
+assert.equal(typed[0].qa[0].answer, typedText, "system-reminder の部分は除き、打った文だけ");
+assert.deepEqual(filterRows(typed, { pr: 4898 }).map((r) => r.uuid), ["h1", "h2"]);
+
 const { rows, malformed } = parseApprovalRows(jsonl);
+assert.equal(rows[0].kind, "card");
 assert.deepEqual(rows.map((r) => r.uuid), ["u1", "u2", "u3"], "答えの行だけを拾う（普通の発言は拾わない）");
 assert.equal(malformed, 1, "壊れた行は数えて返す");
 assert.equal(rows[1].qa[0].answer, "はい、後で", "複数選択は連ねる");

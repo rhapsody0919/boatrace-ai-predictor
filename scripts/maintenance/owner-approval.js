@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 質問カード（AskUserQuestion）へのオーナーの答えを、会話記録（~/.claude/projects/*\/*.jsonl）から探して原文を出す（読むだけ）。
+ * オーナーの言葉（質問カードの答えと手で打った文）を、会話記録（~/.claude/projects/*\/*.jsonl）から探して原文を出す（読むだけ）。
  * 窓口が「オーナーは本当にそう答えたか」を一次情報で確かめるための道具。承認かどうかの判定はしない（人が原文を読む）。
  * OWNER_APPROVED・SKILL.md の承認の定義は変えない（オーナー 2026-12-14「両方進めて」、窓口の会話）。
  * 使い方: node scripts/maintenance/owner-approval.js find [--pr N] [--session ID] [--since YYYY-MM-DD] [--dir 会話記録の根]

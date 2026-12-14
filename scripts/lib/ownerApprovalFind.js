@@ -1,15 +1,33 @@
 /**
- * 質問カード（AskUserQuestion）へのオーナーの答えを、会話記録（jsonl）から読み出す純関数。
- * 答えはユーザーの文（text）ではなく、`type:"user"` の行の `toolUseResult.answers` に残る（uuid つき）。
+ * オーナーの言葉（質問カードの答えと、手で打った文）を、会話記録（jsonl）から読み出す純関数。
+ * カードの答えはユーザーの文（text）ではなく、`type:"user"` の行の `toolUseResult.answers` に残る（uuid つき）。
  * 読むだけ。承認かどうか（その答えが PR の差分を承認しているか）は判定しない。人が原文を読んで決める。
  */
 
-/** jsonl の本文から、カードの答えの行を取り出す。壊れた行は数えて返す（握りつぶさない）。 */
+const REMINDER = /<system-reminder>[\s\S]*?<\/system-reminder>/g;
+
+/** 人が手で打った文か。origin.kind=human の user 行だけ（tool_result・他セッションの転送・要約・通知・サブエージェント内は除く）。 */
+function typedText(d) {
+  if (d.type !== "user" || d.origin?.kind !== "human") return null;
+  if (d.isMeta === true || d.isSidechain === true || d.isCompactSummary === true) return null;
+  if (d.toolUseResult !== undefined || d.sourceToolAssistantUUID !== undefined) return null;
+  const c = d.message?.content;
+  const blocks = typeof c === "string" ? [c] : Array.isArray(c) ? c.filter((b) => b?.type === "text").map((b) => b.text) : [];
+  const text = blocks.map((t) => String(t).replace(REMINDER, "").trim()).filter(Boolean).join("\n");
+  return text || null;
+}
+
+/**
+ * jsonl の本文から、オーナーの言葉の行を取り出す。2種類:
+ *   card  = 質問カードの答え（toolUseResult.answers）
+ *   typed = 手で打った文（origin.kind=human）
+ * 壊れた行は数えて返す（握りつぶさない）。
+ */
 export function parseApprovalRows(jsonlText) {
   const rows = [];
   let malformed = 0;
   for (const line of String(jsonlText).split("\n")) {
-    if (!line.includes('"answers"')) continue;
+    if (!line.includes('"answers"') && !line.includes('"human"')) continue;
     let d;
     try {
       d = JSON.parse(line);
@@ -17,20 +35,28 @@ export function parseApprovalRows(jsonlText) {
       malformed += 1;
       continue;
     }
+    const base = {
+      uuid: d?.uuid ?? null,
+      sessionId: d?.sessionId ?? null,
+      timestamp: d?.timestamp ?? null,
+      cwd: d?.cwd ?? null,
+      gitBranch: d?.gitBranch ?? null,
+      sidechain: d?.isSidechain === true,
+    };
     const answers = d?.toolUseResult?.answers;
-    if (d?.type !== "user" || answers === null || typeof answers !== "object" || Array.isArray(answers)) continue;
-    rows.push({
-      uuid: d.uuid ?? null,
-      sessionId: d.sessionId ?? null,
-      timestamp: d.timestamp ?? null,
-      cwd: d.cwd ?? null,
-      gitBranch: d.gitBranch ?? null,
-      sidechain: d.isSidechain === true,
-      qa: Object.entries(answers).map(([question, answer]) => ({
-        question,
-        answer: Array.isArray(answer) ? answer.join("、") : String(answer),
-      })),
-    });
+    if (d?.type === "user" && answers !== null && typeof answers === "object" && !Array.isArray(answers)) {
+      rows.push({
+        ...base,
+        kind: "card",
+        qa: Object.entries(answers).map(([question, answer]) => ({
+          question,
+          answer: Array.isArray(answer) ? answer.join("、") : String(answer),
+        })),
+      });
+      continue;
+    }
+    const text = typedText(d ?? {});
+    if (text) rows.push({ ...base, kind: "typed", qa: [{ question: "", answer: text }] });
   }
   return { rows, malformed };
 }
@@ -59,8 +85,8 @@ export function filterRows(rows, { pr, session, since } = {}) {
 
 /** 窓口が原文を読むための表示。uuid と session で会話記録の行に戻れる。 */
 export function formatRow(r) {
-  const head = `${r.timestamp} session=${r.sessionId} uuid=${r.uuid} branch=${r.gitBranch ?? "-"}${
+  const head = `${r.timestamp} [${r.kind === "typed" ? "手で打った文" : "カードの答え"}] session=${r.sessionId} uuid=${r.uuid} branch=${r.gitBranch ?? "-"}${
     r.sidechain ? " [サブエージェント内の答え。オーナーの答えではない]" : ""
   }`;
-  return [head, ...r.qa.map((x) => `  問: ${x.question}\n  答: ${x.answer}`)].join("\n");
+  return [head, ...r.qa.map((x) => (r.kind === "typed" ? `  文: ${x.answer}` : `  問: ${x.question}\n  答: ${x.answer}`))].join("\n");
 }
