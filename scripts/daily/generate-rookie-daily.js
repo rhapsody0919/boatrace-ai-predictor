@@ -5,6 +5,7 @@
  *
  * - 除くレース（boats・alerts・calib）: 結果の無いレース・返還の艇のあるレース・1〜3着がそろわないレース（研究の alert.py の prep と同じ）。
  *   alerts には excluded=true で残し、n に数えない
+ * - boats の all_nonrookie_n・all_nonrookie_top3: 新人（下の線）の艇を除いた普段の率の母数（/ai-prediction の「普段の率」）
  * - 新人: 登番 > 5069 で、その日に最初の走（RPC の first、無ければその日が初出）から730日以内。rookie_day は has_result のレースの走を
  *   全部数え（着なしを含む）、top3 は finish_order の頭3つ
  * - 冪等: race_date の1行を upsert（07:40 と 08:10 の2回とも書き、後の回が前日の結果の訂正を拾う）。月の平均は前日より前の直近の行から引き継ぐ
@@ -96,13 +97,32 @@ export function summarizeDay({ facts, predictions }) {
   return { boats, alerts, calib: calibOf(counted, new Map(predictions.map((p) => [p.race_id, p]))) };
 }
 
+/**
+ * その日に新人か（純関数）。登番 > ROOKIE_MIN で、最初の走（firstRun、無ければその日が初出）から730日以内。
+ * アラートの推論の is_rookie（scripts/ml/outer_alert/predict.py。初出が 2019-07-01 より前は新人でない）と同じ線
+ */
+export function isRookieOn(rid, firstRun, day) {
+  return rid > ROOKIE_MIN && (firstRun.get(rid) ?? day) >= addDaysToDateString(day, -ROOKIE_DAYS);
+}
+
+/**
+ * 新人を除いた普段の率の母数（純関数）。除くレースは boats と同じ isExcluded、艇の選手がその日に新人なら数えない
+ * （選手の分からない艇は新人でないとして数える。rookieDayOf と同じ）。boats の艇ごとに all_nonrookie_n・all_nonrookie_top3 を足して返す
+ */
+export function withNonrookieBase(boats, facts, firstRun, day) {
+  const counted = facts.filter((f) => !isExcluded(f));
+  return Object.fromEntries(ALERT_BOATS.map((boat) => {
+    const mine = counted.filter((f) => !isRookieOn(f.racer_ids?.[boat - 1], firstRun, day));
+    return [String(boat), { ...boats[String(boat)], all_nonrookie_n: mine.length, all_nonrookie_top3: mine.filter((f) => within(posOf(f, boat), 3)).length }];
+  }));
+}
+
 /** その日の新人の走（純関数）。firstRun は登番 → 最初の走の日（無ければその日が初出） */
 export function rookieDayOf(facts, firstRun, day) {
-  const from = addDaysToDateString(day, -ROOKIE_DAYS);
   const out = { n: 0, top3: 0 };
   for (const f of facts.filter((x) => x.has_result)) {
     (f.racer_ids ?? []).forEach((rid, i) => {
-      if (!(rid > ROOKIE_MIN) || (firstRun.get(rid) ?? day) < from) return;
+      if (!isRookieOn(rid, firstRun, day)) return;
       out.n += 1;
       out.top3 += within(posOf(f, i + 1), 3) ? 1 : 0;
     });
@@ -216,7 +236,9 @@ async function main() {
   if (facts.length === 0) throw new Error(`${day} の race_facts が0件（facts の組み立てが止まっている）`);
   const { first } = await historyOf(rookieIds(facts), day);
   const rookieDay = rookieDayOf(facts, first, day);
-  const { boats, alerts, calib } = summarizeDay({ facts, predictions });
+  const summary = summarizeDay({ facts, predictions });
+  const { alerts, calib } = summary;
+  const boats = withNonrookieBase(summary.boats, facts, first, day);
   const row = {
     race_date: day, boats, alerts, calib, rookie_day: rookieDay,
     rookie_monthly_avg: carryMonthlyAvg(history.data[0]?.rookie_monthly_avg, day, rookieDay), generated_at: new Date().toISOString(),
