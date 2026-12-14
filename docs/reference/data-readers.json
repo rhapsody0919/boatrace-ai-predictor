@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3611,
+    "sourceFiles": 3613,
     "filesWithAccess": 364,
     "tableReaders": 1075,
     "tableWriters": 220,
@@ -28732,7 +28732,7 @@
       ],
       "mentions": [
         "api/predictions/[date].js:57",
-        "scripts/maintenance/check-anon-access.js:107"
+        "scripts/maintenance/check-anon-access.js:109"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28774,8 +28774,8 @@
       ],
       "mentions": [
         "api/predictions/[date].js:57",
-        "scripts/maintenance/check-anon-access.js:108",
-        "scripts/maintenance/check-anon-access.js:189"
+        "scripts/maintenance/check-anon-access.js:110",
+        "scripts/maintenance/check-anon-access.js:191"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28813,7 +28813,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:333",
-        "scripts/maintenance/check-anon-access.js:109"
+        "scripts/maintenance/check-anon-access.js:111"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28865,7 +28865,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:358",
-        "scripts/maintenance/check-anon-access.js:110"
+        "scripts/maintenance/check-anon-access.js:112"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28897,7 +28897,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:324",
-        "scripts/maintenance/check-anon-access.js:111"
+        "scripts/maintenance/check-anon-access.js:113"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28930,7 +28930,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:342",
-        "scripts/maintenance/check-anon-access.js:112"
+        "scripts/maintenance/check-anon-access.js:114"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28957,7 +28957,7 @@
         }
       ],
       "mentions": [
-        "scripts/maintenance/check-anon-access.js:116",
+        "scripts/maintenance/check-anon-access.js:118",
         "scripts/maintenance/verifyData/full-picture-scene2-b-3.js:129",
         "sns-video-studio/remotion/scripts/full-picture/fetch-materials.mjs:683"
       ],
@@ -29015,8 +29015,8 @@
         }
       ],
       "mentions": [
-        "scripts/maintenance/check-anon-access.js:120",
-        "scripts/maintenance/check-anon-access.js:188"
+        "scripts/maintenance/check-anon-access.js:122",
+        "scripts/maintenance/check-anon-access.js:190"
       ],
       "triggerOn": [],
       "calledByRpc": [],

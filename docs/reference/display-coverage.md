@@ -11,11 +11,11 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 | 区分 | 件数 |
 |---|---|
-| テーブル・ビューの定義 | 140 |
+| テーブル・ビューの定義 | 141 |
 | 読んでいる（テーブルを直接） | 55 |
 | 読んでいる（RPC経由のみ） | 6 |
 | 画面から読んでいない（例外登録あり） | 28 |
-| **画面から読んでいない（例外登録なし＝要判断）** | **51** |
+| **画面から読んでいない（例外登録なし＝要判断）** | **52** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
 「例外登録なし」は、取得したのに表示に繋がっていない候補。表示するか、`scripts/maintenance/display-coverage-exceptions.json` に理由を書いて例外にするかのどちらかを選ぶ。
@@ -24,7 +24,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 画面が呼んでいるRPC: `append_sns_metric_observation` / `get_admin_rule_performance` / `get_course_rate_baseline` / `get_course_win_rate_baseline` / `get_motor_power_sums` / `get_race_exhibition_trend` / `get_race_return_rate` / `get_race_st_predictability` / `get_race_technique_profile` / `get_racer_accident_records` / `get_racer_front_taking_counts` / `get_racer_scoped_race_rows` / `get_slit_course_board` / `get_today_races` / `get_waku_nari_baseline` / `import_sns_preview_bundle`
 
-## 要判断: 画面から読んでいない（例外登録なし）（51件）
+## 要判断: 画面から読んでいない（例外登録なし）（52件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -56,6 +56,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `racer_series_points_by_table` | 表 | 225_racer_series_points_by_table.sql | なし | GRANT（225_racer_series_points_by_table.sql） |  |
 | `racer_series_points_daily` | 表 | 192_racer_series_points_daily.sql | なし | GRANT（192_racer_series_points_daily.sql） |  |
 | `racer_sex` | 表 | 214_racer_sex.sql | なし | 記述なし |  |
+| `racer_st_ranking` | 表 | 235_racer_st_ranking.sql | なし | GRANT（235_racer_st_ranking.sql） |  |
 | `racer_venue_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `raw_snapshots` | 表 | 125_raw_snapshots.sql | なし | 記述なし |  |
 | `rookie_milestones` | 表 | 230_outer_alert_tables_and_rpc.sql | なし | GRANT（230_outer_alert_tables_and_rpc.sql） |  |
