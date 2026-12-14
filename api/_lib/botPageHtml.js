@@ -26,6 +26,9 @@ function aiIntroFactsHtml(f) {
     `<li><span>${escapeHtml(f.operator.text)}</span> ${link(f.operator.link.href, f.operator.link.text)}</li>`,
     `<li><span>${escapeHtml(f.data.text)}</span>${updated}</li>`,
     `<li><span>${escapeHtml(f.results.text)}</span> ${f.results.links.map((l) => link(l.href, l.text)).join(" ")} <span>${escapeHtml(f.results.note)}</span></li>`,
+    ...(f.aiPrediction
+      ? [`<li>${link(f.aiPrediction.href, f.aiPrediction.text)} <span>${escapeHtml(f.aiPrediction.note)}</span></li>`]
+      : []),
     "</ul>",
   ].join("\n");
 }
