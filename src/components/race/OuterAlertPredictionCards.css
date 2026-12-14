@@ -123,3 +123,18 @@
   .oapc-one-n { color: var(--text-primary); }
   .oapc-one-disc { max-width: 720px; margin: 0.75rem 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); word-break: auto-phrase; }
 }
+/* B2: 6列の出る 1024px 以上の120通りは1着の艇ごとの6列（20行×6、オーナー承認 2026-12-14）。1024〜1199px も同じ6列の形なので同じ意味にする
+   （順位の列のままだと「列＝1着」と読み違える、ファン評価 12/14・取りまとめの判断）。並べ替えは li の order だけで、スマホは高い順のまま */
+.oapc-by1, .oapc-by1-note { display: none; }
+@media (min-width: 1024px) {
+  /* 列の間は 24px（16px では「0.1%未満」の後に次の列の灰の順位が続いて読めた、visual-designer 12/14）。列の頭も同じ間 */
+  .oapc-all ol { column-gap: 24px; }
+  .oapc-all li { order: var(--oapc-o); }
+  /* 結果の行の左右の余白で順位の縦の並びがずれないよう、余白の分だけ外へ出す */
+  .oapc-all li.res { margin: 0 -2px; }
+  /* 列の頭は ol と同じ間（24px）と右の余白（6px）の flex で、列の幅にそろえる（固定列のグリッドにしない、verify-code-pitfalls） */
+  .oapc-by1 { display: flex; gap: 24px; margin-top: 4px; padding: 0 6px 4px 0; border-bottom: 1px solid var(--border-hairline); font-size: var(--font-size-xs); color: var(--text-secondary); }
+  .oapc-by1 > span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .oapc-by1 b { margin-left: auto; font-size: var(--font-size-sm); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .oapc-by1-note { display: inline; }
+}
