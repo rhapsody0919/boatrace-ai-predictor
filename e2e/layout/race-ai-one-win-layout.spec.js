@@ -1,4 +1,4 @@
-// AI予想タブの一番上（PC の 1200px 以上だけ）に、1号艇の1着の「AI の見込み」と「過去の類似レース」の割合を、母数と期間と断りを付けて並べる（B1、オーナー承認 12/14）。
+// AI予想タブの一番上（PC の 1200px 以上だけ）に、1号艇の1着の「AI の見込み」と「過去の実績」の割合を、母数と期間と断りを付けて並べる（B1、オーナー承認 12/14）。
 // 過去の割合は注意度（1着を逃した割合）の 100 − pct で、同じ艇・同じ着にそろえる。スマホ（375px）は出さない。注意度が無いレースは片方だけを出さない
 import { test, expect } from "../fixtures.js";
 
@@ -47,7 +47,7 @@ const open = async (page, inCaution, width = 1440) => {
   await expect(page.getByTestId("oapc-finish")).toBeVisible({ timeout: 60000 });
 };
 
-test("1440px: 一番上に AI の見込みと過去の類似レースを、母数・期間・断りと並べる", async ({ page }) => {
+test("1440px: 一番上に AI の見込みと過去の実績を、母数・期間・断りと並べる", async ({ page }) => {
   await open(page, IC);
   const one = page.getByTestId("oapc-one");
   await expect(one).toBeVisible();
@@ -55,10 +55,14 @@ test("1440px: 一番上に AI の見込みと過去の類似レースを、母�
   await expect(v.nth(0)).toContainText("AI の見込み");
   await expect(v.nth(0).locator("b")).toHaveText("71%");
   // 注意度の 43%（1着を逃した）→ 1号艇の1着は 57%
-  await expect(v.nth(1)).toContainText("過去の類似レース");
+  await expect(v.nth(1)).toContainText("過去の実績");
   await expect(v.nth(1).locator("b")).toHaveText("57%");
   await expect(v.nth(1)).toContainText("34,842件中");
   await expect(v.nth(1)).toContainText("2019/4/1〜2026/9/21");
+  // 下の注意度（43%）と同じ母集団の裏だとつなぎ、全レース（100 − basePct 45）を添える。AI の値は朝の出走表（展示の前）と書く
+  await expect(v.nth(1)).toContainText("1着を逃した 43%」の裏。全レースでは 55%");
+  await expect(v.nth(0)).toContainText("展示の前");
+  await expect(v.nth(0)).not.toContainText("直前");
   await expect(one).toContainText("条件が違うため一致しません");
   await expect(one).toContainText("結果を保証するものではありません");
   // 2行に積み、棒の左端と数字の右端がそろう（棒の長さで比べる）。着順の見込みのカードより上で、間は 16px。横にあふれない
@@ -77,7 +81,7 @@ test("1440px: 一番上に AI の見込みと過去の類似レースを、母�
 test("準優勝戦・件数少なめは母数の文に出す", async ({ page }) => {
   await open(page, { ...IC, round: "junyu", n: 250, lowSample: true });
   const past = page.getByTestId("oapc-one").locator(".oapc-one-v").nth(1);
-  await expect(past).toContainText("準優勝戦だけの全国の過去レース");
+  await expect(past).toContainText("準優勝戦だけで、1号艇と、他の艇で一番高い勝率の差が今日と同じくらいの全国の過去レース");
   await expect(past).toContainText("250件中（件数少なめ）");
   // 件数少なめは数字を灰の字に
   await expect(past).toHaveClass(/low/);
