@@ -1,6 +1,6 @@
 # 金の枠の効き目: 35指標の外の測り直し（2026-12-13〜14）
 
-読み物は `docs/knowledge/gold-best-of-six-extra.md`。元の検証は `../gold-best-of-six/`（K・B の19指標、本番 SQL の16指標）。
+読み物は `docs/design/gold-best-of-six/extra-result.md`。元の検証は `../gold-best-of-six/`（K・B の19指標、本番 SQL の16指標）。
 
 - `common.py`・`analyze.py`・`summarize.py`・`analyze_valued.py`: 別の PR で入る。前の3つは `../gold-best-of-six/` の同名と同じ中身の写し
 - `indicators.py`: 27指標を足す。項目の形は元の `../gold-best-of-six/indicators.py` を読んで合わせる
