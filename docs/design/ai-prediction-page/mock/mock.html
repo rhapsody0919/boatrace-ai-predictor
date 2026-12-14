@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>モック: AI予想の仕組みと成績（値は例）</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d2330;--sub:#5b6577;--line:#d9d5ca;--accent:#1f5fbf;--warn-bg:#fff6e0;--warn:#7a5200;--bar:#1f5fbf;--bar2:#b9c7e6;--miss:#e8e4da;--note-bg:#eef2fa}
+[data-theme=dark]{--bg:#12161d;--card:#1b212b;--text:#e8ecf3;--sub:#a3adbd;--line:#333c4b;--accent:#7fb0ff;--warn-bg:#33290f;--warn:#f0cf86;--bar:#7fb0ff;--bar2:#3a4a6a;--miss:#2a3140;--note-bg:#1f2736}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.75 -apple-system,"Hiragino Sans",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 48px}
+h1{font-size:22px;line-height:1.4;margin:14px 0 6px}
+h2{font-size:18px;margin:0 0 8px;line-height:1.4}
+.lead{color:var(--sub);margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin:10px 0}
+.note{background:var(--note-bg);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--sub);margin:10px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--sub);margin-left:6px;vertical-align:middle}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px}
+.box b{display:block;margin-bottom:2px}
+.big{font-size:30px;font-weight:700;line-height:1.2}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14px;border-bottom:1px solid var(--line);padding:6px 0}
+.row:last-child{border:0}
+.bar{height:10px;background:var(--miss);border-radius:5px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;background:var(--bar)}
+.bar.base i{background:var(--bar2)}
+.boat{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;color:#fff;margin-right:4px}
+.b5{background:#d9a400;color:#222}.b6{background:#1f9e53}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+.hit{font-weight:700}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:3px;border:2px solid var(--text)}
+.dot.y{background:var(--text)}
+.dot.n{background:transparent}
+.grid{display:grid;grid-template-columns:repeat(25,1fr);gap:2px;margin:8px 0}
+.grid i{aspect-ratio:1;border-radius:3px;display:block}
+.g1{background:var(--text)}.g0{background:transparent;border:2px solid var(--text)}
+.links a{display:block;padding:10px 0;color:var(--accent);border-bottom:1px solid var(--line);text-decoration:none}
+.links a:last-child{border:0}
+.mark{font-size:12px;color:var(--sub)}
+.cal{position:relative;width:100%;max-width:320px;aspect-ratio:1;border-left:2px solid var(--line);border-bottom:2px solid var(--line);margin:10px 0 18px}
+.cal::before{content:"";position:absolute;left:0;bottom:0;width:100%;height:100%;background:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--line) 50%,transparent calc(50% + 1px))}
+.cal b{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);transform:translate(-50%,50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="mark">モック（値は例。公開後の値は実装時に本番から読む）</div>
+<h1>AI予想の仕組みと成績</h1>
+<p class="lead">龍神レーダーの AI予想が何を出していて、どう作り、これまでどうだったかを、外れも含めて全件で示します。</p>
+<div class="notice">AI予想は結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。</div>
+
+<section id="what">
+<h2>出している AI予想は2つ</h2>
+<div class="two">
+<div class="box"><b>外枠が絡みやすいレース</b>5号艇・6号艇が3着以内に入る見込みが高いレースに、艇ごとにアラートを付けます。<br><a href="#" style="color:var(--accent)">今日のアラートの一覧を見る</a></div>
+<div class="box"><b>レースの AI予想タブ</b>6艇それぞれの1着・2着以内・3着以内の見込みと、3連単120通りの見込み。<br><a href="#" style="color:var(--accent)">今日の AI予想を見る</a></div>
+</div>
+</section>
+
+<section id="how">
+<h2>仕組み</h2>
+<p>1. 出走表の値（級・勝率・モーター2連率など）と、前日までの過去の走の記録を材料にします。<br>
+2. 艇ごとの「1着」「2着以内」「3着以内」の見込みを計算します。<br>
+3. 5号艇・6号艇の3着以内の見込みが上位5%の線を超えたとき、その艇にアラートを付けます。1日に約17件です。<br>
+4. 毎朝1回作り、締切の後は書き換えません。結果を見てから直すことはしません。</p>
+<div class="note">アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。</div>
+</section>
+
+<section id="yesterday">
+<h2>昨日の AI予想（レースの AI予想タブ） <span class="tag">例</span></h2>
+<p class="lead">2026/12/14（月）全国 149レース。1着の見込みが一番高い艇の結果と、同じ日の1号艇の結果。</p>
+<div class="two">
+<div class="box"><b>1着だった</b><span class="big">86</span> レース（58%）</div>
+<div class="box"><b>1着でなかった</b><span class="big">63</span> レース（42%）</div>
+</div>
+<div class="note">比べる相手: 同じ日に1号艇が1着だったのは149レース中80レース（54%）。</div>
+<div class="grid" id="g" aria-label="149レース、1レース1マス"></div>
+<script>var g=document.getElementById("g"),h="";for(var k=0;k<149;k++){h+="<i class=g"+((k*7)%12<7?1:0)+"></i>"}g.innerHTML=h</script>
+<div class="mark"><span class="dot y"></span>一番高い艇が1着　<span class="dot n"></span>1着でなかった（全149レース。会場・R の順）</div>
+<div class="notice">結果を保証するものではありません。</div>
+</section>
+
+<section id="live">
+<h2>公開後の実績（5号艇・6号艇アラート、外れも含む全件） <span class="tag">例</span></h2>
+<p class="lead">2026/12/13〜12/14（確定した2日分、昨日まで）。30日たつまでは日数を添え、件数が少ないうちは率を小さく出します。</p>
+<div class="two">
+<div class="box"><span class="boat b5">5</span><b style="display:inline">5号艇アラート</b>
+<div class="big" style="color:var(--sub)">17件中12件</div>3着以内（71%・2日分・件数が少ない）
+<div class="bar"><i style="width:71%"></i></div>
+全レースの5号艇は約35%（2024/01〜2025/12、約10万レース）
+<div class="bar base"><i style="width:35%"></i></div></div>
+<div class="box"><span class="boat b6">6</span><b style="display:inline">6号艇アラート</b>
+<div class="big" style="color:var(--sub)">17件中11件</div>3着以内（65%・2日分・件数が少ない）
+<div class="bar"><i style="width:65%"></i></div>
+全レースの6号艇は約26%（同じ期間）
+<div class="bar base"><i style="width:26%"></i></div></div>
+</div>
+<table>
+<tr><th>日</th><th>全レース</th><th>5号艇</th><th>6号艇</th></tr>
+<tr><td>12/14（月）</td><td>149</td><td>8件中6件</td><td>8件中5件</td></tr>
+<tr><td>12/13（日）</td><td>149</td><td>9件中6件</td><td>9件中6件</td></tr>
+</table>
+<div class="note">アラートの件数と、そのうち3着以内に入った件数。外れた日も同じ表に出します。日ごとの率は件数が少なく大きくぶれるので、見出しにしません。</div>
+<div class="notice">結果を保証するものではありません。</div>
+</section>
+
+<section id="backtest">
+<h2>公開前の検証（過去のデータ）</h2>
+<p class="lead">2024/01/01〜2025/12/02 の過去のレースで、同じ見込みの帯に入った艇が実際に3着以内に入った件数（アラートが付いた艇の中を、見込みの低い・中・高い3つの帯に分けたもの。帯の境目は実装で明記）。公開後の実績とは別の表です。</p>
+<table>
+<tr><th>艇・帯</th><th>件数</th><th>3着以内</th><th>割合</th></tr>
+<tr><td>5号艇 低い帯</td><td>1,842</td><td>1,266</td><td>69%</td></tr>
+<tr><td>5号艇 中の帯</td><td>1,844</td><td>1,317</td><td>71%</td></tr>
+<tr><td>5号艇 高い帯</td><td>1,801</td><td>1,402</td><td>78%</td></tr>
+<tr><td><b>5号艇 合計</b></td><td>5,487</td><td>3,985</td><td><b>73%</b></td></tr>
+<tr><td>6号艇 低い帯</td><td>1,755</td><td>1,066</td><td>61%</td></tr>
+<tr><td>6号艇 中の帯</td><td>1,961</td><td>1,339</td><td>68%</td></tr>
+<tr><td>6号艇 高い帯</td><td>1,883</td><td>1,414</td><td>75%</td></tr>
+<tr><td><b>6号艇 合計</b></td><td>5,599</td><td>3,819</td><td><b>68%</b></td></tr>
+</table>
+<div class="note">全レースでの割合は5号艇が約35%、6号艇が約26%。アラートを付ける線・帯・モデルを選ぶ途中で、この期のデータも使っています。そのため、公開後の実績と同じ重さの証拠ではありません。</div>
+<div class="notice">結果を保証するものではありません。</div>
+</section>
+
+<section id="calib">
+<h2>見込みと実際 <span class="tag">例</span></h2>
+<p class="lead">3着以内の見込みを10%ごとの帯に分け、その帯の艇が実際に3着以内に入った割合。斜めの線に近いほど見込みと実際が合っています。</p>
+<div class="cal"><b style="left:10%;bottom:8%"></b><b style="left:25%;bottom:23%"></b><b style="left:40%;bottom:42%"></b><b style="left:55%;bottom:57%"></b><b style="left:70%;bottom:72%"></b><b style="left:85%;bottom:86%"></b></div>
+<div class="mark">横: 見込み（0・50・100%）　縦: 実際の割合（0・50・100%）。左下から右上の斜め線が「見込み＝実際」</div>
+<div class="notice">結果を保証するものではありません。</div>
+</section>
+
+<section id="roi">
+<h2>回収率について</h2>
+<div class="notice">この AI予想に従った場合の回収率は、測っていません。</div>
+<p>測ったのは、同じ買い方を全レースに機械的に続けた場合の回収です（2020〜2023年、261,342レース）。AI予想の使い方ではありません。</p>
+<table>
+<tr><th>買い方</th><th>回収</th></tr>
+<tr><td>単勝 1号艇</td><td>90.3%</td></tr>
+<tr><td>単勝 2号艇</td><td>76.0%</td></tr>
+<tr><td>単勝 3号艇</td><td>74.4%</td></tr>
+<tr><td>単勝 4号艇</td><td>71.1%</td></tr>
+<tr><td>単勝 5号艇</td><td>60.4%</td></tr>
+<tr><td>単勝 6号艇</td><td>38.2%</td></tr>
+<tr><td>3連単 5・6号艇を含む組</td><td>58.9%</td></tr>
+<tr><td>3連単 含まない組</td><td>68.0%</td></tr>
+</table>
+<div class="note">どれも100%に届きません。5号艇・6号艇が3着以内に入りやすいことと、舟券で得をすることは別です。</div>
+</section>
+
+<section id="limits">
+<h2>できないこと</h2>
+<p>・外れます。アラートのレースでも、3着以内に入らない艇が3割前後あります。<br>
+・1着になる艇の見込みは、1号艇を選び続けた場合と比べて、少し上回る程度です。<br>
+・結果を保証するものではありません。</p>
+<div class="notice">舟券の投票は、日本国内に住む20歳以上の方だけができます。</div>
+</section>
+
+<section class="links">
+<h2>あわせて見る</h2>
+<a href="#">イン崩れ注意度の実績</a>
+<a href="#">今日の AI予想</a>
+<a href="#">トップ</a>
+<a href="#">使い方</a>
+</section>
+</div>
+</body>
+</html>

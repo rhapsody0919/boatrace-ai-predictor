@@ -1,0 +1,12 @@
+{
+  "feature": "AI予想の仕組みと成績のページ /ai-prediction（ja 専用）",
+  "released": "未公開（spec・モックの段階。公開日は実装の PR で入れる）",
+  "content": {
+    "static_pages": ["/ai-prediction"],
+    "note_articles": [],
+    "blog_posts": [],
+    "youtube_videos": [],
+    "x_posts": []
+  },
+  "not_applicable": false
+}
