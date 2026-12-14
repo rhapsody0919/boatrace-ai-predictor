@@ -105,7 +105,7 @@ check(
 // 前の走から46日（45日の空き＋1日おき）
 check("選んだ艇の空きに印", svg.includes("46日あき"));
 check("帯（多角形）を描かない", !svg.includes("<polygon"));
-check("率の右端は小数1桁", /class="trc-end"[^>]*>\d+\.\d</.test(svg));
+check("率の右端は小数1桁", /class="(?:trc-end tl-end-value|tl-end-value|trc-end)"[^>]*>\d+\.\d</.test(svg));
 
 check(
   "ほかの艇の空きには印を付けない",
@@ -113,7 +113,7 @@ check(
 );
 
 const st = svgOf("avgSt", 1, -1);
-check("平均ST の右端は小数2桁", /class="trc-end"[^>]*>0\.\d\d</.test(st));
+check("平均ST の右端は小数2桁", /class="(?:trc-end tl-end-value|tl-end-value|trc-end)"[^>]*>0\.\d\d</.test(st));
 // 右端の点（r=3 か 4.5 の円）の y を艇の順に取る。ST は艇番が小さいほど速い（小さい）ので上（y が小さい）
 const ends = [
   ...st.matchAll(/<circle cx="[\d.]+" cy="([\d.]+)" r="(?:3|4\.5)"/g),

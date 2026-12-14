@@ -39,7 +39,7 @@ const { container } = await renderJsx(
 );
 
 // 札の文字は y = 札の中心 + 4
-const labels = [...container.querySelectorAll("text.trc-end")];
+const labels = [...container.querySelectorAll("text.trc-end, text.tl-end-value")];
 const ys = labels
   .map((el) => Number(el.getAttribute("y")) - 4)
   .sort((a, b) => a - b);
