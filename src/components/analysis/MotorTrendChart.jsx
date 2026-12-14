@@ -8,7 +8,8 @@
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
-import { Badge, GridLines, TipSlot } from "../race/basic-info/TrendChart.jsx";
+import { TrendBadge } from "../common/TrendLegend.jsx";
+import { GridLines, TipSlot } from "../race/basic-info/TrendChart.jsx";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 import { useChartPick } from "../race/basic-info/useChartPick.js";
 
@@ -92,10 +93,10 @@ function EndLabels({ seriesByBoat, selected, y, metric, W }) {
   }
   const lx = W - PAD.r + 24;
   return items.map((e) => (
-    <g key={e.boat}>
-      <polyline points={`${W - PAD.r + 4},${e.py} ${W - PAD.r + 12},${e.py} ${lx - 8},${e.yy}`} fill="none" className="mtc-leader" />
-      <Badge cx={lx} cy={e.yy} boat={e.boat} />
-      <text x={lx + 10} y={e.yy + 4} className="trc-end" fontWeight={e.boat === selected ? 700 : 400}>
+    <g key={e.boat} className="tl-end">
+      <polyline points={`${W - PAD.r + 4},${e.py} ${W - PAD.r + 12},${e.py} ${lx - 8},${e.yy}`} fill="none" className="tl-leader" />
+      <TrendBadge x={lx} y={e.yy} boat={e.boat} />
+      <text x={lx + 10} y={e.yy + 4} className="tl-end-value" fontWeight={e.boat === selected ? 700 : 400}>
         {fmt(metric, e.v)}
       </text>
     </g>
