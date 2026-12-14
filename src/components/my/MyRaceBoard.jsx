@@ -176,15 +176,17 @@ function MyRaceHeader({ raceId }) {
         <b className="my-race-head__name" translate="no">{t(`venues.${race.venueCode}`)} {race.raceNumber}R</b>
         {date !== today && <span>{t("myBoard.race.date", { m, d })}</span>}
         <span>{t("myBoard.pins.deadline", { time: String(race.startTime).slice(0, 5) })}</span>
-        {/* 札の状態（展示・中止・注意度）は30分のキャッシュなので、取った時刻を状態の札の中に入れ、更新は「状態を更新」と書く。
+        {/* 札の状態（展示・中止・注意度）は30分のキャッシュなので、取った時刻と更新を状態の札のすぐ横に1つのまとまりで置き、更新は「状態を更新」と書く。
             下の部品（直前情報等）は別の取得で、この更新では変わらない。時点が見出しの行全体に付いて読めないように（ファン評価 P2） */}
-        <span className="my-race-head__tag">
-          {raceStateLabel(race, now, t)}
-          {date === today && at && <span className="my-race-head__tag-at">{t("myBoard.pins.at", { time: HHMM_JST.format(at) })}</span>}
+        <span className="my-race-head__state">
+          <span className="my-race-head__tag">{raceStateLabel(race, now, t)}</span>
+          {date === today && at && (
+            <>
+              <span className="my-race-head__tag-at">{t("myBoard.pins.at", { time: HHMM_JST.format(at) })}</span>
+              <button type="button" className="my-pins__refresh" onClick={refresh}>{t("myBoard.race.refreshState")}</button>
+            </>
+          )}
         </span>
-        {date === today && at && (
-          <button type="button" className="my-pins__refresh" onClick={refresh}>{t("myBoard.race.refreshState")}</button>
-        )}
         {level && <InCautionBadge level={level} />}
         <span className="my-race-head__acts">
           {date === today && <RacePinButton raceId={raceId} />}
