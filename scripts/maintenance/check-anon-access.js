@@ -101,6 +101,8 @@ const MUST_READ = [
   "waku_nari_daily_counts",
   // 234: コメント順位（AI）の場の可否（原文・順位の匿名の読みのポリシーが見る）
   "comment_rank_venue_flags",
+  // 235: スタートの速さランキングの元の表（1選手1行の件数と合計）。書き手の compute_racer_st_ranking は service_role だけ
+  "racer_st_ranking",
 ];
 // 画面・api/ が匿名キーで呼ぶRPC（マイグレーション113の監査結果。これ以外は anon から EXECUTE できない設計）
 const ANON_RPCS = [
