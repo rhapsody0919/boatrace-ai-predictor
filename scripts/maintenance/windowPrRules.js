@@ -74,9 +74,32 @@ export function hasFanEval(texts) {
   return texts.some((t) => FAN_OK.test(t ?? ""));
 }
 
-/** 本文から持ち主のセッション（local_<uuid>）を拾う。無ければ null */
+const SESSION_ID =
+  "local_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+// 欄: 「持ち主: local_…」「持ち主のセッション: local_…」（全角コロン・太字・括弧書き可）
+const OWNER_FIELD = new RegExp(
+  `持ち主(?:のセッション)?[*\\s]*[:：][*\\s]*(${SESSION_ID})`,
+  "i",
+);
+
+/** 本文から持ち主のセッション（local_<uuid>）を拾う。欄があれば欄の ID を優先し、無ければ本文の最初の ID。無ければ null */
 export function ownerSession(body) {
-  return (body ?? "").match(/local_[0-9a-f-]{36}/)?.[0] ?? null;
+  const text = body ?? "";
+  const id =
+    text.match(OWNER_FIELD)?.[1] ??
+    text.match(new RegExp(SESSION_ID, "i"))?.[0] ??
+    null;
+  return id?.toLowerCase() ?? null;
+}
+
+/** 赤・衝突の行に添える持ち主の表示。欄があれば ID、欄外の ID なら注記つき、無ければ「持ち主の欄なし」 */
+export function ownerNote(body) {
+  const text = body ?? "";
+  const id = ownerSession(text);
+  if (!id) return "持ち主の欄なし";
+  return OWNER_FIELD.test(text)
+    ? `持ち主: ${id}`
+    : `持ち主: ${id}（欄外の ID）`;
 }
 
 /**

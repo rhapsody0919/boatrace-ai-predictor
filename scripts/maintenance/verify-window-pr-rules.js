@@ -13,6 +13,7 @@ import {
   isScreenFile,
   matchesPattern,
   ownerFiles,
+  ownerNote,
   ownerSession,
 } from "./windowPrRules.js";
 
@@ -108,6 +109,18 @@ assert.equal(
   ),
   "local_0123abcd-0000-4000-8000-0123456789ab",
 );
+const A = "local_0123abcd-0000-4000-8000-0123456789ab";
+const B = "local_ffffffff-1111-4111-8111-ffffffffffff";
+// 欄があれば、本文の先に別のセッションの ID があっても欄を取る（全角コロン・太字・大文字も）
+assert.equal(ownerSession(`関連: ${B}\n持ち主: ${A}`), A);
+assert.equal(
+  ownerSession(`**持ち主：** ${A.toUpperCase().replace("LOCAL_", "local_")}`),
+  A,
+);
+assert.equal(ownerNote(`持ち主: ${A}`), `持ち主: ${A}`);
+assert.equal(ownerNote(`見本 ${A}`), `持ち主: ${A}（欄外の ID）`);
+assert.equal(ownerNote("本文"), "持ち主の欄なし");
+assert.equal(ownerNote(null), "持ち主の欄なし");
 assert.equal(ownerSession("無し"), null);
 assert.equal(ownerSession(null), null);
 

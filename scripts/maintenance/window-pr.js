@@ -17,7 +17,7 @@ import {
   classify,
   codeownerPatterns,
   inFreeze,
-  ownerSession,
+  ownerNote,
 } from "./windowPrRules.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -98,13 +98,12 @@ function inspect(n, { patterns, holdMap, ownerApproved = false }) {
 }
 
 function line(n, { pr, result }) {
-  const extra =
-    result.verdict === "red"
-      ? `（${result.detail}）持ち主: ${ownerSession(pr.body) ?? "本文に無し"}`
-      : result.detail
-        ? `（${result.detail}）`
-        : "";
-  return `${n} ${LABEL[result.verdict]}${extra} ${pr.title.slice(0, 40)}`;
+  const detail = result.detail ? `（${result.detail}）` : "";
+  // 赤・衝突は持ち主のセッションへ返すので、返す先（または欄が無いこと）を出す
+  const owner = ["red", "conflict"].includes(result.verdict)
+    ? ` ${ownerNote(pr.body)}`
+    : "";
+  return `${n} ${LABEL[result.verdict]}${detail}${owner} ${pr.title.slice(0, 40)}`;
 }
 
 /**
