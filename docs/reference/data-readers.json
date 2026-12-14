@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3615,
-    "filesWithAccess": 364,
-    "tableReaders": 1075,
-    "tableWriters": 220,
+    "sourceFiles": 3620,
+    "filesWithAccess": 366,
+    "tableReaders": 1076,
+    "tableWriters": 222,
     "rpcCallers": 69,
     "nameMentions": 339,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 36,
+    "notInSnapshot": 37,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 81
@@ -19047,6 +19047,16 @@
       },
       "readers": [
         {
+          "ref": "scripts/lib/commentRankRawJob.js:61",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "job",
+            "last_target_date",
+            "mode"
+          ]
+        },
+        {
           "ref": "scripts/lib/dataHealth/job.js:98",
           "op": "select",
           "via": "client",
@@ -19318,6 +19328,7 @@
           "readers": [
             "scripts/lib/boatcast/oritenBackfillIo.js:101",
             "scripts/lib/boatcast/oritenJobParts.js:203",
+            "scripts/lib/commentRankRawJob.js:61",
             "scripts/lib/dataHealth/job.js:98",
             "scripts/lib/eveDeadlinesJob.js:362",
             "scripts/lib/motorPretestJob.js:176",
@@ -19352,6 +19363,7 @@
         },
         "mode": {
           "readers": [
+            "scripts/lib/commentRankRawJob.js:61",
             "scripts/lib/motorPretestJob.js:176",
             "scripts/lib/racesInit/job.js:132",
             "scripts/maintenance/check-morning-init-shadow.js:197",
@@ -19422,6 +19434,7 @@
         },
         "last_target_date": {
           "readers": [
+            "scripts/lib/commentRankRawJob.js:61",
             "scripts/lib/eveDeadlinesJob.js:362",
             "scripts/lib/motorPretestJob.js:176",
             "scripts/maintenance/check-scrape-monitor-liveness.js:139"
@@ -19519,6 +19532,7 @@
         "boatcast_motor_start",
         "boatcast_oriten",
         "boatcast_oriten_backfill",
+        "comment_rank_raw",
         "course_daily_counts",
         "daily_reconcile",
         "data_health",
@@ -20096,6 +20110,7 @@
         "boatcast_motor_start",
         "boatcast_oriten",
         "boatcast_oriten_backfill",
+        "comment_rank_raw",
         "course_daily_counts",
         "daily_reconcile",
         "data_health",
@@ -26566,6 +26581,7 @@
       "mentions": [],
       "external": [],
       "scrapeJobs": [
+        "comment_rank_raw",
         "entry_course_stats"
       ]
     },
@@ -29928,6 +29944,46 @@
       }
     },
     {
+      "job": "comment_rank_raw",
+      "entry": "api/cron/comment-rank-raw.js",
+      "reachableFiles": 46,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        ],
+        "comment_rank_raw_comments": [
+          "scripts/lib/commentRankRawWriter.js:51",
+          "scripts/lib/commentRankRawWriter.js:57"
+        ],
+        "eve_race_deadlines": [
+          "scripts/lib/eveDeadlinesJob.js:274",
+          "scripts/lib/eveDeadlinesJob.js:399"
+        ],
+        "kb_archive_extra": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ],
+        "venue_entry_course_stats": [
+          "scripts/lib/venueEntryCourseStats/scrape.js:209"
+        ]
+      }
+    },
+    {
       "job": "course_daily_counts",
       "entry": "api/cron/course-daily-counts.js",
       "reachableFiles": 24,
@@ -31539,6 +31595,14 @@
         "scripts/lib/raceresultBackfill/io.js:28",
         "scripts/lib/tideTableJob.js:125",
         "scripts/lib/tideTableJob.js:131"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "comment_rank_raw_comments",
+      "refs": [
+        "scripts/lib/commentRankRawWriter.js:51",
+        "scripts/lib/commentRankRawWriter.js:57"
       ]
     },
     {
