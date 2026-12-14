@@ -147,6 +147,10 @@ function MyBanner({ status, items, onAdd, onPickSubject }) {
   );
 }
 
+/** タブの行の「＋ パネル」を出すか。今日は空の状態でなく編集できる時、レースはレースを選び編集できる時 */
+const showTopAdd = ({ today, status, editable, raceId, raceEditable }) =>
+  today ? status !== "empty" && editable : Boolean(raceId) && raceEditable;
+
 export default function MyDashboard() {
   const { t } = useTranslation();
   const layout = useIndicatorLayout(MY_SCENE, MY_CATALOG);
@@ -191,7 +195,7 @@ export default function MyDashboard() {
         <MyBoardTabs tab={tab} onPick={pick}>
           {/* 上の入口（screens §3 のタブの行の右端）。スマホではページの末の入口が約3画面下になった（ファン評価 P2）。
               見出しの横に置くと 375px で折り返し、レースのタブでタブの行が 48px 跳ねた */}
-          {((today && status !== "empty" && editable) || (!today && raceId && raceEditable)) && (
+          {showTopAdd({ today, status, editable, raceId, raceEditable }) && (
             // 12個でも押せる。板の頭に「12個まで。1つ外すと足せる」を出す（薄いだけでは理由が分からない。ファン評価 P2）
             <button type="button" className="my-dashboard__add-top" onClick={() => setSheet({ subject: null })}>
               {t("myBoard.add.openShort")}
