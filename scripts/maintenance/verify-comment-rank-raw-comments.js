@@ -32,6 +32,8 @@ async function as(role, sql) {
 
 before(async () => {
   await db.exec("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;");
+  // 本番の Supabase の既定の権限（postgres が作る表に3ロールの ALL）を再現する。無いと REVOKE ALL … service_role を消す変異が通る（審査 P2-1）
+  await db.exec("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated, service_role;");
   await db.exec(flags.sql);
   await db.exec(raw.sql);
   await db.exec(raw.sql); // 2回当てても失敗しない
@@ -71,7 +73,7 @@ test("235: 匿名・ログインは書けない（INSERT・UPDATE・DELETE は�
 
 test("235: service_role は became_latest_at だけ書き換えられ、本文・初めて見た時刻の UPDATE と DELETE は権限エラー", async () => {
   await as("service_role", "UPDATE public.comment_rank_raw_comments SET became_latest_at = now() + interval '1 minute' WHERE racer_id = 4001");
-  for (const sql of ["UPDATE public.comment_rank_raw_comments SET first_seen_at = now()", "UPDATE public.comment_rank_raw_comments SET comment_text = 'y'", "DELETE FROM public.comment_rank_raw_comments"]) {
+  for (const sql of ["UPDATE public.comment_rank_raw_comments SET first_seen_at = now()", "UPDATE public.comment_rank_raw_comments SET comment_text = 'y'", "DELETE FROM public.comment_rank_raw_comments", "TRUNCATE public.comment_rank_raw_comments"]) {
     await assert.rejects(as("service_role", sql), /permission denied/, sql);
   }
 });
@@ -91,4 +93,14 @@ test("235: sha256 と本文が合わない行・場とホストが合わない�
 
 test("235: 234 の表は、このポリシーがあるうちは DROP できない（戻しは原文の表が先）", async () => {
   await assert.rejects(db.exec("DROP TABLE public.comment_rank_venue_flags"), /depend/);
+});
+
+test("235: 書き手の挿入（ON CONFLICT DO NOTHING＝ignore-duplicates）は UPDATE の権限なしで通り、既にある版は黙って飛ばす", async () => {
+  const doNothing = `${ins(18, 4001, "2026-12-13", "架空の徳山の文", TOKU)}, (18, 4006, '2026-12-13', '${sha("新しい版")}', '新しい版', '${TOKU}') ON CONFLICT (venue_code, racer_id, comment_date, text_sha256) DO NOTHING`;
+  await as("service_role", doNothing);
+  const n = await as("service_role", "SELECT count(*)::int AS n FROM public.comment_rank_raw_comments WHERE venue_code = 18");
+  assert.equal(n[0].n, 2);
+  // 同じ鍵の2版を1要求で送ると、PK の指定に関わらず UNIQUE（同じ時刻）で要求ごと失敗する（書き手は鍵ごとに1件へまとめる契約）
+  const two = `${ins(10, 3010, "2026-12-13", "版C", MIKU)}, (10, 3010, '2026-12-13', '${sha("版D")}', '版D', '${MIKU}') ON CONFLICT (venue_code, racer_id, comment_date, text_sha256) DO NOTHING`;
+  await assert.rejects(as("service_role", two), /duplicate key/);
 });

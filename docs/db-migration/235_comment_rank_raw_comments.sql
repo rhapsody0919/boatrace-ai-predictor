@@ -9,7 +9,9 @@
 -- 権限: anon・authenticated は SELECT だけ（場の可否の表の show_raw の場だけ）。service_role は SELECT・INSERT と、became_latest_at の UPDATE だけ
 --   （first_seen_at・本文・URL は書き換えられない。DELETE は渡さない＝ADR-0067 の追記「保存した行は消さない」）。関数は作らない。
 -- 止め方: 場ごとは UPDATE public.comment_rank_venue_flags SET show_raw = false, updated_at = now() WHERE venue_code = <場>;（デプロイを待たない）
+--   全場は REVOKE SELECT ON public.comment_rank_venue_flags FROM anon, authenticated;（原文の読みが権限エラーになり、止まる側に倒れる）。取得はジョブの mode を off
 -- 戻し: DROP TABLE IF EXISTS public.comment_rank_raw_comments;（234 の表より先に。依存は RLS の式だけで外部キーは無い）
+--   DROP は live の前（0行）だけ。live の後は上の止め方で止め、DROP しない（ADR-0067 の追記「保存した行は消さない」）
 
 -- 適用の順: 234 の後（適用済み、2026-12-14）。取得のジョブの live は、この表の適用の後にオーナーが mode を切り替える。
 -- 適用前の確認（読み取りだけ）:
@@ -20,6 +22,8 @@
 --   SELECT policyname, cmd, roles FROM pg_policies WHERE tablename = 'comment_rank_raw_comments';  -- SELECT の1本、{anon,authenticated}
 --   SELECT has_table_privilege('anon', 'public.comment_rank_raw_comments', 'INSERT'), has_table_privilege('anon', 'public.comment_rank_raw_comments', 'SELECT');  -- f, t
 --   SELECT has_column_privilege('service_role', 'public.comment_rank_raw_comments', 'first_seen_at', 'UPDATE'), has_column_privilege('service_role', 'public.comment_rank_raw_comments', 'became_latest_at', 'UPDATE'), has_table_privilege('service_role', 'public.comment_rank_raw_comments', 'DELETE');  -- f, t, f
+--   SELECT has_table_privilege('service_role', 'public.comment_rank_raw_comments', 'TRUNCATE'), has_table_privilege('service_role', 'public.comment_rank_raw_comments', 'UPDATE'), has_column_privilege('service_role', 'public.comment_rank_raw_comments', 'comment_text', 'UPDATE'), has_table_privilege('service_role', 'public.comment_rank_raw_comments', 'INSERT');  -- f, f, f, t（既定の権限の ALL が剥がれた）
+--   anon で /rest/v1/comment_rank_raw_comments?select=*&limit=1 が 200 と []（live の前）
 --   advisor の security に新しい警告が無いこと
 BEGIN;
 SET LOCAL lock_timeout = '10s';
