@@ -17,6 +17,7 @@ import {
   classify,
   codeownerPatterns,
   inFreeze,
+  migrationClashes,
   ownerNote,
 } from "./windowPrRules.js";
 
@@ -152,8 +153,32 @@ function sweep() {
       "number,headRefName,isDraft",
     ),
   ).filter((p) => !p.isDraft && /^(claude|codex)\//.test(p.headRefName));
-  for (const { number } of open)
-    console.log(line(number, inspect(number, ctx)));
+  const seen = open.map(({ number }) => [number, inspect(number, ctx)]);
+  const masterFiles = run("git", [
+    "ls-tree",
+    "-r",
+    "--name-only",
+    "origin/master",
+    "--",
+    "docs/db-migration/",
+  ])
+    .split("\n")
+    .filter(Boolean);
+  const clashes = migrationClashes(
+    seen.map(([number, s]) => ({
+      number,
+      files: s.pr.files.map((f) => f.path),
+    })),
+    masterFiles,
+  );
+  for (const [number, s] of seen) {
+    const c = clashes.get(number);
+    console.log(
+      c
+        ? `${number} 番号の衝突（${c.join("、")}。-v2 で番号を振り直す）持ち主: ${ownerSession(s.pr.body) ?? "本文に無し"} ${s.pr.title.slice(0, 40)}`
+        : line(number, s),
+    );
+  }
 }
 
 /** CI を最大60分待つ。mergeStateStatus が UNKNOWN（計算中）の間も待つ */
