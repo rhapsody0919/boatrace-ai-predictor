@@ -8,6 +8,8 @@
  */
 import { localizePath } from "../pure/localizePath.js";
 import { getVenueSeriesTitle } from "../shared/venueSeriesTitle.js";
+import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats.js";
+import { formatCount, formatRate } from "./venueSummary.js";
 
 const SITE_ORIGIN = "https://www.boat-ai.jp";
 
@@ -38,19 +40,48 @@ export function getTopPageMeta(t, lang) {
 export function getTodayVenuePageMeta(t, venueCode, races, lang = "ja") {
   const series = getVenueSeriesTitle(races);
   const params = { venue: t(`venues.${venueCode}`), series };
+  const body = t(
+    series
+      ? "venueRaceList.metaDescriptionSeries"
+      : "venueRaceList.metaDescription",
+    params,
+  );
+  // 要約は ja だけ（新しい文は訳さない、オーナー 2026-11-06）。節の開催中も同じ1文を頭に置く
+  const summary = lang === "ja" ? venueMetaSummary(t, venueCode) : null;
   return {
     title: t(
       series ? "venueRaceList.metaTitleSeries" : "venueRaceList.metaTitle",
       params,
     ),
-    description: t(
-      series
-        ? "venueRaceList.metaDescriptionSeries"
-        : "venueRaceList.metaDescription",
-      params,
-    ),
+    description: summary ? `${summary}${body}` : body,
     canonical: `${SITE_ORIGIN}${localizePath(`/venue/${venueCode}`, lang)}`,
   };
+}
+
+/**
+ * 会場ページの description の頭に置く要約1文（会場×特徴、オーナー 2026-12-04「今の文には触れず頭に1文だけ足す」）。
+ * 会場×特徴の検索の抜粋に、1コースの1着率を母数と窓の終わりの日つきで出す。高い・低いは画面の1文（#4474）と同じく
+ * 全国との差が偶然の幅を超えた会場だけ（vsNational.course1）。値が無い会場は null
+ *
+ * @param {(key: string, params?: object) => string} t
+ * @param {number} venueCode - 1〜24
+ * @param {typeof VENUE_SUMMARY_STATS} [stats]
+ * @returns {string|null}
+ */
+export function venueMetaSummary(t, venueCode, stats = VENUE_SUMMARY_STATS) {
+  const venue = stats.venues[venueCode];
+  const course1 = venue?.courses.find((c) => c.course === 1);
+  const national1 = stats.national.courses.find((c) => c.course === 1);
+  if (!course1 || !national1) return null;
+  const [y, m, d] = stats.to.split("-").map(Number);
+  const key = { higher: "metaSummaryHigher", lower: "metaSummaryLower" }[venue.vsNational?.course1] ?? "metaSummaryPlain";
+  return t(`venueRaceList.${key}`, {
+    venue: t(`venues.${venueCode}`),
+    to: `${y}年${m}月${d}日`,
+    races: formatCount(venue.races),
+    rate: formatRate(course1.rate),
+    national: formatRate(national1.rate),
+  });
 }
 
 // 会場ページ（過去日付）の title・description・canonical は middleware も使うので src/pure/pageHead.js に置く
