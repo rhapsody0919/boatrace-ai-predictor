@@ -10,6 +10,9 @@
     }
   },
   "crons": [
+    { "path": "/api/cron/comment-rank-raw", "schedule": "40 20 * * *" },
+    { "path": "/api/cron/comment-rank-raw", "schedule": "10 21 * * *" },
+    { "path": "/api/cron/comment-rank-raw", "schedule": "40 21 * * *" },
     {
       "path": "/api/cron/eve-deadlines",
       "schedule": "40 11 * * *"
