@@ -139,3 +139,16 @@ export const DB_AGG_JOB_DEFS = Object.freeze({
   // 外部サイトへの通信は無い。直近14日を RPC compute_course_daily_counts で1回数え直す（所要は未測）。実装: scripts/lib/courseDailyCountsJob.js
   course_daily_counts: { kind: "daily", targetTimeJst: "22:00", leaseSec: 300, maxDurationSec: 300 },
 });
+
+// 場の公式サイトから取る daily の job（registry.js の SCRAPE_JOBS に展開する。registry.js の大きさの上限のため置いた）
+export const VENUE_SITE_JOB_DEFS = Object.freeze({
+  // コメント順位（AI）の原文（comment_rank_raw_comments。docs/design/comment-ashi-rank/daily-llm-rank.md §3 段1）。05:30 指定・最後は 06:35（cron: 05:40・06:10・06:40 JST。起動が早まっても対象日・最後を取り違えない）。
+  // 徳山の D−1・三国の D の出走表のページを、開催の R だけ（1日最大24件、2場を並べず、同じ場の間は1秒）。races_init が D を済ませるまで待ち、
+  // finalRunAfterJst 以後も待ち・取り残しなら error。hosts・breakerUrls は ADR-0067 の追記（2026-12-13）。ページの 403 でジョブ自身を off（両場、再開はオーナー）。
+  // 実装: scripts/lib/commentRankRawJob.js
+  comment_rank_raw: {
+    kind: "daily", targetTimeJst: "05:30", finalRunAfterJst: "06:35", leaseSec: 300, maxDurationSec: 300,
+    hosts: ["www.boatrace-tokuyama.jp", "www.boatrace-mikuni.jp"],
+    breakerUrls: ["https://www.boatrace-tokuyama.jp/modules/yosou/syussou.php", "https://www.boatrace-mikuni.jp/modules/yosou/group-syussou.php"],
+  },
+});

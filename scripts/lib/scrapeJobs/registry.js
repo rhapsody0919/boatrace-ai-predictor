@@ -18,7 +18,7 @@
  * （二重取得）。validateRegistry がこの関係を検査する。
  */
 
-import { BACKFILL_JOB_DEFS, DB_AGG_JOB_DEFS, graceMinFor } from "./registryParts.js";
+import { BACKFILL_JOB_DEFS, DB_AGG_JOB_DEFS, VENUE_SITE_JOB_DEFS, graceMinFor } from "./registryParts.js";
 import { validateJobDef } from "./registryValidate.js";
 
 export {
@@ -628,7 +628,7 @@ export const SCRAPE_JOBS = Object.freeze({
   racer_career_main: { kind: "daily", targetTimeJst: "23:30", leaseSec: 300, maxDurationSec: 300 },
 
   // DB の中の集計（選手ページの回収率の基準・スタートの速さランキング）。定義と注釈は registryParts.js の DB_AGG_JOB_DEFS（registry.js の大きさの上限のため移した）
-  ...DB_AGG_JOB_DEFS,
+  ...DB_AGG_JOB_DEFS, ...VENUE_SITE_JOB_DEFS,
 
   // 全国の人気×枠番ごとの着順の数（popularity_finish_distribution、BOA-1745、ADR-0115）。外部サイトへの通信は無い。
   // 365日の窓を月ごとに約13回 RPC で数える（所要は手元で未測。shadow の report の ms で確かめる）。実装: scripts/lib/popularityFinishDistributionJob.js
