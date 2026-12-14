@@ -17,8 +17,8 @@ const DISCLAIMER = "結果を保証するものではありません。";
 const AGE_NOTICE = "舟券の投票は、日本国内に住む20歳以上の方だけができます。";
 const p1 = (x) => `${(x * 100).toFixed(1)}%`;
 const lineText = (b) => {
-  const l = AI_PREDICTION_LINES[b];
-  return `${p1(l.line)}・${p1(l.edges[0])}・${p1(l.edges[1])}`;
+  const { line, edges } = AI_PREDICTION_LINES[b];
+  return `線 ${p1(line)}、低い帯 〜${p1(edges[0])}、中の帯 〜${p1(edges[1])}、高い帯 ${p1(edges[1])}〜`;
 };
 
 function Notice({ children }) {
@@ -38,7 +38,7 @@ function WhatSection() {
         <div className="ai-pred__box">
           <h3>レースの AI予想タブ</h3>
           <p>6艇それぞれの1着・2着以内・3着以内の見込みと、3連単120通りの見込み。</p>
-          <Link to="/">今日の AI予想を見る</Link>
+          <Link to="/">トップで今日の AI予想を見る</Link>
         </div>
       </div>
     </section>
@@ -85,7 +85,7 @@ function BacktestSection() {
       </table>
       <p className="ai-pred__note">
         比べる相手（同じ期間、新人の艇を除く全レース）: 5号艇 {p1(AI_PREDICTION_BASE_TOP3[5])}、6号艇 {p1(AI_PREDICTION_BASE_TOP3[6])}。
-        帯の境目は3着以内の見込みで、5号艇は {lineText(5)}、6号艇は {lineText(6)}。
+        3着以内の見込みの範囲は、5号艇が {lineText(5)}、6号艇が {lineText(6)}。
         アラートを付ける線と帯の境目は2023年までのデータで決めました。どの作りのモデルを使うかは、この期の成績も比べて決めました。そのため、公開後の実績と同じ重さの証拠ではありません。
       </p>
       <Notice>{DISCLAIMER}</Notice>
@@ -103,7 +103,7 @@ function RoiSection() {
         測ったのは、同じ買い方を全レースに機械的に続けた場合の回収です（{r.period}、{r.races.toLocaleString("ja-JP")}レース）。AI予想の使い方ではありません。
       </p>
       <table className="ai-pred__table">
-        <thead><tr><th>買い方</th><th>回収</th></tr></thead>
+        <thead><tr><th>全レースを全部買った場合</th><th>回収</th></tr></thead>
         <tbody>
           {r.win.map((v, i) => (
             <tr key={i}><td>単勝 {i + 1}号艇</td><td>{v.toFixed(1)}%</td></tr>
@@ -158,7 +158,7 @@ export default function AiPrediction() {
         <section className="ai-pred__card ai-pred__links">
           <h2>あわせて見る</h2>
           <Link to="/accuracy">イン崩れ注意度の実績</Link>
-          <Link to="/today">今日の AI予想</Link>
+          <Link to="/today">本日のデータ一覧</Link>
           <Link to="/">トップ</Link>
           <Link to="/how-to-use">使い方</Link>
         </section>

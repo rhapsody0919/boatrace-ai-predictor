@@ -101,3 +101,12 @@
   min-height: 44px;
   box-sizing: border-box;
 }
+
+.ai-pred__table {
+  max-width: 560px;
+}
+
+.ai-pred a {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
