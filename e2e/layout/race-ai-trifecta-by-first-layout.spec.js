@@ -1,5 +1,5 @@
-// AI予想タブの3連単の120通りを、PC（1200px 以上）だけ1着の艇ごとの6列に並べる（B2、オーナー承認 12/14）。列の頭はその艇が1着の20通りの和、
-// 列の中は高い順、左の数字は120通りの中の順位のまま。1199px 以下と読み上げの順（DOM）は高い順のまま
+// AI予想タブの3連単の120通りを、PC（6列の出る 1024px 以上）は1着の艇ごとの6列に並べる（B2、オーナー承認 12/14）。列の頭はその艇が1着の20通りの和、
+// 列の中は高い順、左の数字は120通りの中の順位のまま。1023px 以下と読み上げの順（DOM）は高い順のまま
 import { test, expect } from "../fixtures.js";
 
 test.describe.configure({ timeout: 120_000 });
@@ -48,14 +48,14 @@ const rows = (page) => page.locator(".oapc-all li").evaluateAll((lis) => lis.map
   return { combo: li.textContent.match(/\d-\d-\d/)[0], rank: Number(li.querySelector(".n").textContent), x: r.x, y: r.y };
 }));
 
-test("1200px 以上は1着の艇ごとの6列、列の頭に和、列の中は高い順", async ({ page }) => {
+test("1024px 以上は1着の艇ごとの6列、列の頭に和、列の中は高い順", async ({ page }) => {
   await open(page);
   const width = page.viewportSize()?.width ?? 0;
   const list = await rows(page);
   // 読み上げの順（DOM）は高い順のまま
   expect(list.map((r) => r.rank)).toEqual([...Array(120)].map((_, i) => i + 1));
   const head = page.locator(".oapc-by1");
-  if (width < 1200) {
+  if (width < 1024) {
     await expect(head).toBeHidden();
     return;
   }
@@ -81,8 +81,8 @@ test("1200px 以上は1着の艇ごとの6列、列の頭に和、列の中は�
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("1200px（一番狭い PC）でも6列の行が隣の列に重ならない", async ({ page }) => {
-  await page.setViewportSize({ width: 1200, height: 900 });
+test("1024px（6列の出る一番狭い幅）でも6列の行が隣の列に重ならない", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
   await open(page);
   const list = await rows(page);
   const over = await page.locator(".oapc-all li").evaluateAll((lis) => lis.filter((li) => li.scrollWidth > li.clientWidth + 1).length);

@@ -105,9 +105,10 @@
   .oapc-grid, .oapc-third { max-width: 480px; }
   .oapc-c { font-size: var(--font-size-xs); }
 }
-/* B2: PC（1200px 以上）の120通りは1着の艇ごとの6列（20行×6、オーナー承認 2026-12-14）。並べ替えは li の order だけで、1199px 以下は高い順のまま */
+/* B2: 6列の出る 1024px 以上の120通りは1着の艇ごとの6列（20行×6、オーナー承認 2026-12-14）。1024〜1199px も同じ6列の形なので同じ意味にする
+   （順位の列のままだと「列＝1着」と読み違える、ファン評価 12/14・取りまとめの判断）。並べ替えは li の order だけで、スマホは高い順のまま */
 .oapc-by1, .oapc-by1-note { display: none; }
-@media (min-width: 1200px) {
+@media (min-width: 1024px) {
   /* 列の間は 24px（16px では「0.1%未満」の後に次の列の灰の順位が続いて読めた、visual-designer 12/14）。列の頭も同じ間 */
   .oapc-all ol { column-gap: 24px; }
   .oapc-all li { order: var(--oapc-o); }

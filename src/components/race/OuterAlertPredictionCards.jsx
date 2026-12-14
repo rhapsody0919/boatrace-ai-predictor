@@ -282,7 +282,7 @@ function AllTrifecta({ ranked, res, resRank, rankText, lowFrom }) {
     if (!e.currentTarget.open || !li || ol.scrollHeight <= ol.clientHeight) return;
     ol.scrollTop = li.offsetTop - ol.offsetTop - ol.clientHeight / 2;
   };
-  // PC（1200px 以上）は1着の艇ごとの6列（B2、オーナー承認 2026-12-14）。DOM は高い順のまま（スマホ・読み上げの順）で、
+  // PC（1024px 以上、6列の出る幅）は1着の艇ごとの6列（B2、オーナー承認 2026-12-14）。DOM は高い順のまま（スマホ・読み上げの順）で、
   // CSS の order で「1着の艇 × 艇の中の高い順」に並べ替える。列の頭はその艇が1着の20通りの和
   const seen = BOATS.map(() => 0);
   const order = ranked.map(({ combo }) => (combo[0] - 1) * 20 + seen[combo[0] - 1]++);
