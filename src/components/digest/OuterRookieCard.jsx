@@ -12,6 +12,7 @@ import BoatBadge from "../race/BoatBadge";
 import InlineFetchError from "../InlineFetchError";
 import { getRookiesToday } from "../../services/predictionQueries5.js";
 import { listRookiesToday } from "../../pure/outerAlertRookieToday.js";
+import { rookiePhase } from "../../pure/outerAlertPhase.js";
 import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
 
 const FIRST_SHOWN = 3; // 承認モックの「3人＋残り n人」
@@ -147,15 +148,22 @@ export default function OuterRookieCard({ compact = false }) {
   }
   if (data.status === "error") return <InlineFetchError message="今日走る新人を読み込めませんでした" />;
   const { items, total } = data;
+  const phase = rookiePhase({ total, openCount: items.length, nowHHMM: getNowHHMMJST() });
   return (
     <section className="outer-alert__card" id="outer-rookie" data-testid="outer-rookie-today">
       <h2>今日走る新人</h2>
-      <p className="outer-alert__lead">
-        記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {items.length}人）。締切の近い順。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。
-      </p>
-      {items.length === 0 ? (
+      {phase === "notReady" ? (
+        <p className="outer-alert__empty" data-testid="outer-rookie-not-ready">
+          今日の新人は、朝（8時ごろ）の出走表の取り込みの後に出ます。
+        </p>
+      ) : (
+        <p className="outer-alert__lead">
+          記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {items.length}人）。締切の近い順。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。
+        </p>
+      )}
+      {phase === "notReady" ? null : items.length === 0 ? (
         <p className="outer-alert__empty">
-          {total === 0 ? "今日走る新人はいません。" : "今日の新人のレースはすべて締切を過ぎました。"}
+          {total === 0 ? "今日走る新人はいません。" : `今日の新人 ${total}人のレースはすべて締切を過ぎました。`}
         </p>
       ) : (
         <>
