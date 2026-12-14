@@ -507,7 +507,7 @@
 }
 
 .my-pins__refresh {
-  min-height: 32px;
+  min-height: 44px; /* 押せる大きさ（44px）。レースボードの上の札の「更新」も同じ物 */
   margin-left: 8px;
   padding: 0 8px;
   border: 1px solid var(--border-hairline);

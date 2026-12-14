@@ -4,6 +4,9 @@
  */
 import { hasRaceResult, isRaceCancelled } from "../../utils/raceCancellation.js";
 
+/** 「HH:MM 時点」は締切と同じ日本時間で書く（端末の時計の地域に依らない）。気になるレースとレースボードの上の札が使う */
+export const HHMM_JST = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
 /**
  * 展示の値が1艇でもあるか。当日体重だけの行（展示の前でも書かれる、BOA-500）は数えない。
  * 105_data_health_coverage_exhibition_row.sql と同じ基準（展示タイムか ST のどちらかが値）

@@ -29,11 +29,11 @@ import { getMorningDigest, getRaces, getUpcomingSeries } from "../../services/sc
 import { computeNextOpenDates } from "../../utils/nextOpenDate";
 import { getTodaysRacerFormRanking } from "../../services/racerQueries3.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
-import { clearCache } from "../../services/core.js";
+import { cachedAt, clearCache } from "../../services/core.js";
 import { pickUpcomingDeadlineRaces } from "../../utils/raceListDisplay";
 import { getTodayJST } from "../../utils/dateUtils";
 import { isRaceCancelled } from "../../utils/raceCancellation";
-import { raceStateLabel } from "./myRaceState.js";
+import { HHMM_JST, raceStateLabel } from "./myRaceState.js";
 
 /**
  * /my の今日のボードの部品の中身（入口。card id との対応は MyDashboard の PART_COMPONENTS。docs/design/my-dashboard/ plan §3・spec §2）。
@@ -249,33 +249,37 @@ export function MyVenuesTodayPart() {
   return <VenueGrid venuesData={data} getVenueLink={(code) => `/venue/${code}`} nowHHMM={nowHHMM} />;
 }
 
-const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-
 /**
  * 気になるレース（race.pins）。今日の予測（light）から締切・展示・1着・中止を出す。予測のキャッシュは30分なので
- * 「HH:MM 時点」と「更新」（その鍵だけ取り直す）を置く（plan §3）。今日より前の raceId は保存の読みで落ちている
+ * 「HH:MM 時点」と「更新」（その鍵だけ取り直す）を置く（plan §3）。時点はキャッシュに入った（取った）時刻で、
+ * 部品を開いた時刻ではない（レースボードの上の札と同じ）。今日より前の raceId は保存の読みで落ちている
  */
 export function MyRacePinsPart({ params }) {
   const { t } = useTranslation();
   const today = getTodayJST();
-  const [at, setAt] = useState(() => new Date());
-  const { status, data, retry } = useFetchOnce(() => getPredictions(today, { light: true }));
+  const key = `predictions-light-${today}`;
+  const { status, data, retry } = useFetchOnce(() =>
+    getPredictions(today, { light: true }).then((day) => {
+      // 失敗の印（fetchFailed）を「気になるレースは無い」にしない（レースボードの useRaceDay と同じ）
+      if (day?.fetchFailed) throw new Error("今日の予測（気になるレース）の取得に失敗");
+      return { day, at: new Date(cachedAt(key) ?? Date.now()) };
+    }),
+  );
   const nowHHMM = useNowHHMM(true);
   const refresh = () => {
-    clearCache(`predictions-light-${today}`);
-    setAt(new Date());
+    clearCache(key);
     retry();
   };
   if (status === "failed") return <InlineFetchError onRetry={refresh} />;
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
-  const byId = new Map((data?.races ?? []).map((r) => [r.raceId, r]));
+  const byId = new Map((data?.day?.races ?? []).map((r) => [r.raceId, r]));
   const races = (params?.raceIds ?? []).map((id) => byId.get(id)).filter(Boolean)
     .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
   if (races.length === 0) return <Zero text={t("myBoard.zero.racePins")} />;
   return (
     <div className="my-pins">
       <p className="my-pins__at">
-        {t("myBoard.pins.at", { time: hhmm(at) })}
+        {t("myBoard.pins.at", { time: HHMM_JST.format(data.at) })}
         <button type="button" className="my-pins__refresh" onClick={refresh}>{t("myBoard.pins.refresh")}</button>
       </p>
       <ul className="my-pins__list">
