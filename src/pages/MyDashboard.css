@@ -152,10 +152,6 @@
   opacity: 0.35;
 }
 
-.my-race-head__at {
-  margin: 0;
-}
-
 .my-race-head__mid {
   display: flex;
   flex-wrap: wrap;
@@ -175,6 +171,12 @@
   border-radius: 999px;
   font-size: 12px;
   color: var(--text-secondary);
+}
+
+/* 状態の札の中の「HH:MM 時点」（何の時点かを札に結ぶ） */
+.my-race-head__tag-at {
+  margin-left: 6px;
+  font-size: 11px;
 }
 
 .my-race-head__acts {
