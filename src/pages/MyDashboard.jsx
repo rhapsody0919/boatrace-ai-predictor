@@ -17,7 +17,7 @@ import { TOAST_MS, useDragOrder, useLayoutActions } from "../hooks/useMyBoardEdi
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey, LAYOUT_LIMIT } from "../pure/indicatorLayout.js";
 import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE } from "../pure/myParts.js";
-import { myPartsCount } from "../pure/myRaceParts.js";
+import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../pure/myRaceParts.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
 import "./MyDashboard.css";
 
@@ -153,6 +153,7 @@ export default function MyDashboard() {
   const toastApi = useToast();
   const { toast, showToast, hide, hold, release } = toastApi;
   const { status, items } = layout;
+  const raceEditable = EDITABLE.has(useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG).status);
   const editable = EDITABLE.has(status);
   const keys = items.map((it) => itemKey(it, MY_CATALOG));
   useRobotsMeta(true);
@@ -190,14 +191,15 @@ export default function MyDashboard() {
         <MyBoardTabs tab={tab} onPick={pick}>
           {/* 上の入口（screens §3 のタブの行の右端）。スマホではページの末の入口が約3画面下になった（ファン評価 P2）。
               見出しの横に置くと 375px で折り返し、レースのタブでタブの行が 48px 跳ねた */}
-          {today && status !== "empty" && editable && (
+          {((today && status !== "empty" && editable) || (!today && raceId && raceEditable)) && (
             // 12個でも押せる。板の頭に「12個まで。1つ外すと足せる」を出す（薄いだけでは理由が分からない。ファン評価 P2）
             <button type="button" className="my-dashboard__add-top" onClick={() => setSheet({ subject: null })}>
               {t("myBoard.add.openShort")}
             </button>
           )}
         </MyBoardTabs>
-        {!today && <MyRaceBoard raceId={raceId} entry={entry} />}
+        {!today && <MyRaceBoard raceId={raceId} entry={entry} toastApi={toastApi}
+          sheetOpen={Boolean(sheet)} onSheet={(open) => setSheet(open ? { subject: null } : null)} />}
         {today && <MyBanner status={status} items={items} onAdd={(item) => addPart(item, () => {})}
           onPickSubject={(card) => setSheet({ subject: card })} />}
         {!today ? null : status === "empty" ? (

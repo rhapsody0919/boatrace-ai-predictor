@@ -24,6 +24,12 @@ const SUBJECT = { "racer.courseStats": "racer", "venue.courseFirstRate": "venue"
 
 const keyOf = (card) => card.replace(".", "_");
 
+// 板の種類（訳のキー・形の見本・上の1行・分母）。レースボードの物は MyRaceBoard が渡す
+const TODAY_KIND = {
+  title: "myBoard.add.title", name: (c) => `myBoard.parts.${keyOf(c)}`, desc: (c) => `myBoard.add.desc.${keyOf(c)}`,
+  group: "myBoard.add.group", pics: PICS, note: null, max: LAYOUT_LIMIT,
+};
+
 const ALL_VENUES = Array.from({ length: 24 }, (_, i) => i + 1);
 
 /**
@@ -84,16 +90,16 @@ function SubjectList({ card, items, onAdd, onBack }) {
   );
 }
 
-function Option({ card, has, onPick }) {
+function Option({ card, has, onPick, kind }) {
   const { t } = useTranslation();
   return (
     <button type="button" className="my-add-sheet__opt" data-card={card} disabled={has} onClick={() => onPick(card)}>
       <span className="my-add-sheet__pic" aria-hidden="true">
-        {PICS[card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
+        {kind.pics[card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
       </span>
       <span>
-        {t(`myBoard.parts.${keyOf(card)}`)}
-        <small>{t(`myBoard.add.desc.${keyOf(card)}`)}</small>
+        {t(kind.name(card))}
+        {kind.desc && <small>{t(kind.desc(card))}</small>}
       </span>
       <span className="my-add-sheet__state">
         {t(card === "race.pins" ? "myBoard.add.fromRace"
@@ -155,7 +161,8 @@ function useSubjectFocus(sheetRef, subject) {
   }, [subject, sheetRef]);
 }
 
-export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null }) {
+/** groups・kind を渡すとレースボードの板（race-board.md §5。主語・気になるレースの段は無い） */
+export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
   const { t } = useTranslation();
   const [pinsHint, setPinsHint] = useState(false);
   const [limit, setLimit] = useState(items.length >= LAYOUT_LIMIT);
@@ -182,16 +189,17 @@ export default function MyAddSheet({ items, onAdd, onClose, initialSubject = nul
       <div className="my-add-sheet__dim" onClick={onClose} aria-hidden="true" />
       <div ref={sheetRef} className="my-add-sheet" role="dialog" aria-modal="true" aria-labelledby="my-add-sheet-title">
         <div className="my-add-sheet__head">
-          <h3 id="my-add-sheet-title">{t("myBoard.add.title", { count: items.length, max: LAYOUT_LIMIT })}</h3>
+          <h3 id="my-add-sheet-title">{t(kind.title, { count: items.length, max: kind.max })}</h3>
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={onClose}>✕</button>
         </div>
+        {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
         {limit && <p className="my-add-sheet__hint" role="status">{t("myBoard.add.limit")}</p>}
         {subject && <SubjectList card={subject} items={items} onAdd={add} onBack={() => setSubject(null)} />}
-        {!subject && GROUPS.map((g) => (
+        {!subject && groups.map((g) => (
           <section key={g.key}>
-            <h4 className="my-add-sheet__group">{t(`myBoard.add.group.${g.key}`)}</h4>
+            <h4 className="my-add-sheet__group">{t(`${kind.group}.${g.key}`)}</h4>
             {g.cards.map((card) => [
-              <Option key={card} card={card} has={!SUBJECT[card] && cards.has(card)} onPick={pick} />,
+              <Option key={card} card={card} kind={kind} has={!SUBJECT[card] && cards.has(card)} onPick={pick} />,
               // 気になるレースの案内は、押した行のすぐ下に出す（板の頭だと気づかない。ファン評価 P2）
               card === "race.pins" && pinsHint && (
                 <p key="pins-hint" className="my-add-sheet__hint" role="status">
