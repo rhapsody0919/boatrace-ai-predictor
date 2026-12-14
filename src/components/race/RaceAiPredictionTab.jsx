@@ -153,7 +153,7 @@ function RaceAiPredictionTab({
       // 着順の見込み・1着×2着の6×6・3連単120通り（outer-boats-alert FR-4、モック版15）。新しい節は ja だけ
       outer:
         raceId && isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" ? (
-          <OuterAlertPredictionCards raceId={raceId} players={prediction?.allPlayers ?? []} result={prediction?.result ?? null} />
+          <OuterAlertPredictionCards raceId={raceId} players={prediction?.allPlayers ?? []} result={prediction?.result ?? null} inCaution={prediction?.inCaution ?? null} />
         ) : null,
     });
   }

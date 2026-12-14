@@ -105,3 +105,17 @@
   .oapc-grid, .oapc-third { max-width: 480px; }
   .oapc-c { font-size: var(--font-size-xs); }
 }
+/* B1: 1号艇の1着の AI の見込みと過去の類似レース（OuterAlertOneWin.jsx）。PC の 1200px 以上だけ、スマホは今のまま */
+.oapc-one { display: none; }
+@media (min-width: 1200px) {
+  .oapc-one { --oapc-w: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary)); display: block; margin-bottom: 1rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); color: var(--text-primary); }
+  .oapc-one h3 { margin: 0 0 0.5rem; font-size: var(--font-size-lg); }
+  .oapc-one-pair { display: flex; gap: 2rem; }
+  .oapc-one-v { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .oapc-one-k { font-size: var(--font-size-sm); font-weight: 600; color: var(--text-secondary); }
+  .oapc-one-v > b { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .oapc-one-v > b small { font-size: var(--font-size-sm); }
+  .oapc-one-v .oapc-vb { height: 6px; border-radius: 3px; }
+  .oapc-one-s { display: flex; flex-direction: column; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .oapc-one-disc { margin: 0.75rem 0 0; font-size: var(--font-size-xs); color: var(--text-secondary); }
+}

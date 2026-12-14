@@ -12,6 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
+import OuterAlertOneWin from "./OuterAlertOneWin";
 import { BOAT_COLORS } from "../../utils/colors";
 import InlineFetchError from "../InlineFetchError";
 import { isBetJudgeable } from "../../utils/raceOutcome";
@@ -304,7 +305,7 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
   );
 }
 
-export default function OuterAlertPredictionCards({ raceId, players = [], result = null }) {
+export default function OuterAlertPredictionCards({ raceId, players = [], result = null, inCaution = null }) {
   const state = useRaceRow(raceId);
   if (state.status === "loading") return null;
   if (state.status === "error")
@@ -318,8 +319,11 @@ export default function OuterAlertPredictionCards({ raceId, players = [], result
   // 「0.1%未満」の組は画面で区別できないので、その中の順位は言い切らず「N位以下」（ファン評価 12/14 の P2、札と実際の範囲を合わせる）
   const lowFrom = ranked.findIndex(({ p: q }) => q < 0.0005) + 1;
   const rankText = lowFrom > 0 && resRank >= lowFrom ? `${lowFrom}位以下` : `${resRank}位`;
+  const w1 = state.row.p_win[0];
   return (
     <>
+      {/* PC の一番上: 1号艇の1着の AI の見込みと過去の類似レースの割合（B1、1200px 未満は出さない） */}
+      <OuterAlertOneWin raceId={raceId} ai={edge(w1)} aiWidth={Math.round(w1 * 100)} inCaution={inCaution} />
       {/* 結論の1行はカードの並び（PC の2列のグリッド）の外に置く */}
       {res && resAt >= 0 && (
         <p className="oapc-res" data-testid="oapc-result">
