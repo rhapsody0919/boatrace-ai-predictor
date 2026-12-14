@@ -48,7 +48,7 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               : "analysis.motor.officialRate2Header",
           )}
           {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
-          <Rate2HeadHint {...{ firstMeet, officialMode, clippedByGeneration, periodDays, generationStart, firstPlaceStatsStart, showFirstPlaceRate, showFinalCount, showChampionshipCount, hasPriorRuns }} />
+          <Rate2HeadHint {...{ firstMeet, officialMode, clippedByGeneration, periodDays, generationStart, firstPlaceStatsStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, hasPriorRuns }} />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
