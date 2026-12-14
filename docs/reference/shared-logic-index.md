@@ -218,6 +218,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/botHtmlParity.js` | ボット向け HTML（ADR 0089）と人の画面の照合に使う純粋な関数。 | extractBotItems, canonicalJson, normalizeHref, findMissing, classifyHtml ほか5件 |
 | `scripts/lib/cancellationStatus.js` | レース中止・順延検出の状態遷移ロジック（BOA-254） | isCancellationConfirmed, computeCancellationTransition, CONFIRM_STREAK_THRESHOLD, CANCELLATION_CONFIRMED, CANCELLATION_TENTATIVE |
 | `scripts/lib/commentRankInput.js` | コメント順位（AI）の入力の組み立て・記号の振り方・出力の検め（評価の台本と毎日の実行で同じ推定量にするための共通） | shuffled, buildRaceInput, orderSchemaOf, validOrder, boatRanksOf ほか2件 |
+| `scripts/lib/commentRankRaw.js` | コメント順位（AI）の原文の表（comment_rank_raw_comments）へ書く行を、場の出走表のページの解析結果から作る純関数と、 | buildRawRows, planRawWrites, COMMENT_RANK_VENUES, MAX_COMMENT_CHARS, sha256Hex |
 | `scripts/lib/compareWithAllowlist.js` | 違反（{ file, code, ... }）と許可リスト（{ file, code, reason }）を突き合わせる（純関数）。 | compareWithAllowlist |
 | `scripts/lib/contentAutoMerge.js` | 記事の PR を人の手なしでマージしてよいかの判定（純関数。オーナー 2026-11-23「記事の PR を、審査が通り CI が緑なら | judge, REQUIRED_CHECKS |
 | `scripts/lib/contentChannels/captureScreenshot.js` | ブログ/note/YouTubeサムネイル用のスクリーンショット取得。 | captureScreenshot |
@@ -820,4 +821,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 778 ファイル / export 4156 件。
+対象 779 ファイル / export 4161 件。
