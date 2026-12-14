@@ -15,8 +15,10 @@
  */
 import { geolocation, waitUntil } from "@vercel/functions";
 import { STADIUM_NAMES } from "../../src/constants/index.js";
+import { AI_PREDICTION_DESCRIPTION, AI_PREDICTION_TITLE } from "../../src/pure/aiPredictionPage.js";
 import {
   PAGE_HEAD_VERSION,
+  aiPredictionPageHead,
   injectPageHead,
   pageHeadApiRoute,
   pageHeadRoute,
@@ -104,6 +106,13 @@ function withTimeout(promise, ms) {
 
 // 種類ごとの head（材料の要らない物）
 function headOf(route) {
+  if (route.kind === "aiPrediction") {
+    return aiPredictionPageHead({
+      title: AI_PREDICTION_TITLE,
+      description: AI_PREDICTION_DESCRIPTION,
+      homeName: HOME_NAME,
+    });
+  }
   if (route.kind === "pastVenue") {
     const venueName = STADIUM_NAMES[route.venueCode];
     if (!venueName) return null;
