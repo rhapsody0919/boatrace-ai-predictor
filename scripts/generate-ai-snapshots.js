@@ -324,11 +324,17 @@ ${sections}
 
 /** /ai-prediction（保存先は ai-snapshots/ai-prediction.html）。画面の h1 が出てから描く */
 async function generateAiPredictionSnapshot(openPage, baseUrl) {
-  return generateRenderedPages(openPage, baseUrl, {
-    label: "AI予想の仕組みと成績",
-    items: [{ key: "ai-prediction", url: "/ai-prediction", file: "ai-prediction.html" }],
-    waitSelector: ".ai-pred h1",
-  });
+  // 失敗はブログ・選手ページの結果に影響させない。止まったら status に残し、ビルドは継続する
+  try {
+    return await generateRenderedPages(openPage, baseUrl, {
+      label: "AI予想の仕組みと成績",
+      items: [{ key: "ai-prediction", url: "/ai-prediction", file: "ai-prediction.html" }],
+      waitSelector: ".ai-pred h1",
+    });
+  } catch (err) {
+    console.error("⚠️ /ai-prediction のスナップショット生成が途中で止まりましたが、ビルドは継続します:", err.message);
+    return { total: null, failed: [], fatalError: err.message };
+  }
 }
 
 // ブログ記事（ja）・翻訳記事・ブログ一覧を描く関数（scripts/aiSnapshots/runSteps.js の generateBlogFamily が順に呼ぶ）
@@ -367,8 +373,9 @@ export async function main() {
           baseUrl,
           BLOG_STEPS,
         ));
+        // Preview では印のあるコミットだけで作る（ブログと同じ計画。費用のため）
+        aiPredictionResult = await generateAiPredictionSnapshot(openPage, baseUrl);
       }
-      aiPredictionResult = await generateAiPredictionSnapshot(openPage, baseUrl);
       chartPngResult = await exportChartPngsSafely(openPage, baseUrl, {
         root: ROOT,
         distDir: DIST_DIR,
