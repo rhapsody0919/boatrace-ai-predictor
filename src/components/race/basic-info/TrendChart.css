@@ -1,3 +1,4 @@
+@import "../../common/TrendLegend.css"; /* 右端の札（.tl-end・.tl-leader・.tl-end-value）は推移の図に共通 */
 /* 6艇の推移の線（TrendChart・BasicInfoTrend）。色は艇の色と意味トークンだけ */
 .trc-wrap {
   max-width: 480px;
@@ -62,16 +63,6 @@
 .trc-latest {
   fill: var(--text-primary);
   font-weight: 700;
-}
-
-.trc-end {
-  font-size: 11px;
-  fill: var(--text-primary);
-}
-
-.trc-leader {
-  stroke: var(--text-secondary);
-  stroke-width: 0.7;
 }
 
 .trc-gap {
@@ -501,7 +492,7 @@
 
 /* 走ごとの値の無い点の印（F＝フライング・L＝出遅れ）。値の線の上の帯に、選んだ艇は枠の札で出す（R-36、11/26） */
 .trc-flag text,
-.trc-end-flag {
+.tl-end-value.trc-end-flag {
   font-size: 10px;
   font-weight: 700;
   fill: var(--text-primary);
