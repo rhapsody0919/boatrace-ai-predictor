@@ -34,6 +34,7 @@ import RacerProfile from "./pages/RacerProfile";
 import RacersPage from "./pages/RacersPage";
 import Profile from "./pages/Profile";
 import AccuracyHistory from "./pages/AccuracyHistory";
+import AiPrediction from "./pages/AiPrediction";
 import WinningTechniqueAnalysis from "./pages/WinningTechniqueAnalysis";
 import MorningDataDigest from "./pages/MorningDataDigest";
 import TodaySheet from "./pages/TodaySheet";
@@ -217,6 +218,8 @@ function LocalizedRoutes({ lng = "ja" }) {
         element={<OutcomeDistributionRedirect />}
       />
       <Route path="winning-technique" element={<WinningTechniqueAnalysis />} />
+      {/* AI予想の仕組みと成績（docs/design/ai-prediction-page/）。ja 専用のため TRANSLATED_PATHS には登録しない */}
+      <Route path="ai-prediction" element={<AiPrediction />} />
       {/* 本日のデータ一覧（BOA-402）。ja専用のためTRANSLATED_PATHSには登録しない */}
       <Route path="today" element={<MorningDataDigest />} />
       {/* マイボード（ja 専用・noindex。入口は T5a まで出さない、docs/design/my-dashboard/） */}

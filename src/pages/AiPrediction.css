@@ -1,0 +1,103 @@
+/* /ai-prediction（AI予想の仕組みと成績）。色は意味トークンのみ（ダークで消えないように）。 */
+.ai-pred {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+.ai-pred h1 {
+  margin: 0.75rem 0 0.4rem;
+  font-size: var(--font-size-6xl);
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+
+.ai-pred__lead {
+  margin: 0 0 0.75rem;
+  color: var(--text-secondary);
+}
+
+.ai-pred__card {
+  margin: 0.9rem 0;
+  padding: 1rem;
+  border: 1px solid var(--text-muted);
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.ai-pred__card h2 {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-2xl);
+  line-height: 1.4;
+}
+
+.ai-pred__box {
+  padding: 0.75rem;
+  border: 1px solid var(--text-muted);
+  border-radius: 10px;
+}
+
+.ai-pred__box h3 {
+  margin: 0 0 0.25rem;
+  font-size: var(--font-size-lg);
+}
+
+.ai-pred__two {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.6rem;
+}
+
+@media (min-width: 700px) {
+  .ai-pred__two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ai-pred__steps,
+.ai-pred__list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.ai-pred__notice,
+.ai-pred__note {
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: var(--surface-page);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.ai-pred__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.ai-pred__table th,
+.ai-pred__table td {
+  padding: 0.4rem 0.25rem;
+  border-bottom: 1px solid var(--text-muted);
+  text-align: right;
+}
+
+.ai-pred__table th:first-child,
+.ai-pred__table td:first-child {
+  text-align: left;
+}
+
+.ai-pred__table .is-total {
+  font-weight: 700;
+}
+
+.ai-pred__links a {
+  display: block;
+  padding: 0.6rem 0;
+  min-height: 44px;
+  box-sizing: border-box;
+}
