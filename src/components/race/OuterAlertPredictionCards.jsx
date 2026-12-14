@@ -282,14 +282,27 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
     if (!e.currentTarget.open || !li || ol.scrollHeight <= ol.clientHeight) return;
     ol.scrollTop = li.offsetTop - ol.offsetTop - ol.clientHeight / 2;
   };
+  // PC（1200px 以上）は1着の艇ごとの6列（B2、オーナー承認 2026-12-14）。DOM は高い順のまま（スマホ・読み上げの順）で、
+  // CSS の order で「1着の艇 × 艇の中の高い順」に並べ替える。列の頭はその艇が1着の20通りの和
+  const seen = BOATS.map(() => 0);
+  const order = ranked.map(({ combo }) => (combo[0] - 1) * 20 + seen[combo[0] - 1]++);
+  const firstSum = BOATS.map((b) => ranked.reduce((s, { combo, p: q }) => s + (combo[0] === b ? q : 0), 0));
   return (
     <details className="oapc-all" onToggle={onToggle}>
       <summary>3連単の全120通りの見込み（高い順）{res && <span className="oapc-nw">・結果の組は{rankText}</span>}</summary>
+      <div className="oapc-by1" aria-hidden="true">
+        {BOATS.map((b, i) => (
+          <span key={b}>
+            <BoatBadge n={b} size="sm" />
+            が1着 <b>{pct1(firstSum[i])}</b>
+          </span>
+        ))}
+      </div>
       <ol ref={list}>
         {ranked.map(({ combo, p: q }, n) => {
           const isRes = n + 1 === resRank;
           return (
-            <li key={combo.join("-")} className={[q < 0.0005 && "lo", isRes && "res"].filter(Boolean).join(" ") || undefined}>
+            <li key={combo.join("-")} style={{ "--oapc-o": order[n] }} className={[q < 0.0005 && "lo", isRes && "res"].filter(Boolean).join(" ") || undefined}>
               <span className="n">{n + 1}</span>
               {combo.join("-")}
               <b>{pct1(q)}</b>
@@ -299,7 +312,9 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
           );
         })}
       </ol>
-      <p className="oapc-sum">120通りを足すと100%</p>
+      <p className="oapc-sum">
+        120通りを足すと100%<span className="oapc-by1-note">。列は1着の艇ごと、左の数字は120通りの中の順位</span>
+      </p>
     </details>
   );
 }

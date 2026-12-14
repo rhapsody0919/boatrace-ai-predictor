@@ -105,3 +105,13 @@
   .oapc-grid, .oapc-third { max-width: 480px; }
   .oapc-c { font-size: var(--font-size-xs); }
 }
+/* B2: PC（1200px 以上）の120通りは1着の艇ごとの6列（20行×6、オーナー承認 2026-12-14）。並べ替えは li の order だけで、1199px 以下は高い順のまま */
+.oapc-by1, .oapc-by1-note { display: none; }
+@media (min-width: 1200px) {
+  .oapc-all li { order: var(--oapc-o); }
+  /* 列の頭は ol と同じ間（16px）と右の余白（6px）の flex で、列の幅にそろえる（固定列のグリッドにしない、verify-code-pitfalls） */
+  .oapc-by1 { display: flex; gap: 16px; margin-top: 4px; padding: 0 6px 4px 0; border-bottom: 1px solid var(--border-hairline); font-size: var(--font-size-xs); color: var(--text-secondary); }
+  .oapc-by1 > span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .oapc-by1 b { margin-left: auto; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .oapc-by1-note { display: inline; }
+}
