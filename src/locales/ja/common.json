@@ -3459,6 +3459,7 @@
       "listPeriodItemSep": "・",
       "listPeriodRate3Official": "3連率は入れ替えから節の初日まで（BOAT RACE公式の累計）。",
       "listPeriodRate3Recalc": "3連率は機力指数と同じ期間。",
+      "listPeriodRate3Fresh": "3連率（※）は節時点でなく、入れ替え後からこのレースの直前まで（当サイト集計）。",
       "listPeriodPretest": "前検は今節の前検日のタイムと順位。",
       "listPeriodJoin": "{{rate2}}{{power}}{{rate3}}{{pretest}}{{venue}}",
       "championshipHistoryHeading": "優勝した日・選手",

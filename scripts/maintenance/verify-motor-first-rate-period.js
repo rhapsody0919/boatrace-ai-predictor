@@ -37,6 +37,7 @@ const NOTE = {
 
 // 「?」の頭の集計期間の1行（M2、plan.md §14、オーナー承認 2026-12-11）。base（当日のレース・過去90日・切り詰めなし）で、列の順に1文ずつ
 const R3_RECALC_JA = "3連率は機力指数と同じ期間。";
+const R3_FRESH_JA = "3連率（※）は節時点でなく、入れ替え後からこのレースの直前まで（当サイト集計）。";
 const PRETEST_JA = "前検は今節の前検日のタイムと順位。";
 const PERIOD_JA = "集計期間: 2連率は入れ替えから節の初日まで（BOAT RACE公式の累計）。機力指数は過去90日のうち、このレースの直前まで。" + R3_RECALC_JA + PRETEST_JA;
 const PERIOD = {
@@ -116,7 +117,7 @@ check("1着率の列が無いときは、集計期間の1行は1着率に触れ�
 {
   // 最初の節の2連率は自前の値（※）なので、公式の累計とは別の文。入れ替えの日が分からないときは日付を書かない
   const fresh = await head({ firstMeet: true, generationStart: null, showFirstPlaceRate: false, showFinalCount: false, showChampionshipCount: false });
-  check("最初の節の集計期間は、2連率（※）を節時点でない当サイト集計と書き、機力指数・3連率・前検の文を続ける", fresh.popover?.startsWith("集計期間: 2連率（※）は節時点でなく、入れ替え後からこのレースの直前まで（当サイト集計）。機力指数は過去90日のうち、このレースの直前まで。" + R3_RECALC_JA + PRETEST_JA + "棒の下"), String(fresh.popover));
+  check("最初の節の集計期間は、2連率（※）を節時点でない当サイト集計と書き、機力指数・3連率・前検の文を続ける", fresh.popover?.startsWith("集計期間: 2連率（※）は節時点でなく、入れ替え後からこのレースの直前まで（当サイト集計）。機力指数は過去90日のうち、このレースの直前まで。" + R3_FRESH_JA + PRETEST_JA + "棒の下"), String(fresh.popover));
 }
 {
   // 機力指数の期間: 過去レース（公式の行）は入れ替え後の通算、当日のレースで入れ替えで切り詰めたときは入れ替えの日から、30日なら直近1ヶ月
@@ -127,6 +128,9 @@ check("1着率の列が無いときは、集計期間の1行は1着率に触れ�
   const SINCE = "機力指数は2026/04/16の入れ替え以降、このレースの直前まで。";
   const R3_OFFICIAL_JA = "3連率は入れ替えから節の初日まで（BOAT RACE公式の累計）。";
   check("過去レースの3連率は、2連率と同じ公式の累計と書く（機力指数と同じ期間とは書かない）", past.popover?.includes(R3_OFFICIAL_JA) && !past.popover.includes("3連率は機力指数と同じ"), String(past.popover));
+  // 最初の節は過去レースでも3連率が自前の値（motorRate3View）なので、2連率と同じく当サイト集計と書き、公式の累計とは書かない
+  const freshPast = await head({ ...cols, officialMode: true, firstMeet: true, generationStart: null });
+  check("最初の節の過去レースの3連率は、当サイト集計と書き、公式の累計とは書かない", freshPast.popover?.includes("3連率（※）は節時点でなく、入れ替え後からこのレースの直前まで（当サイト集計）。") && !freshPast.popover.includes("3連率は入れ替えから節の初日まで"), String(freshPast.popover));
   check("前検の列が無いと、前検の文を書かない", !(await head({ ...cols, hasPretest: false })).popover?.includes("前検は"));
   check("過去レースの機力指数は、入れ替えの日からの通算と書く", past.popover?.includes(SINCE + R3_OFFICIAL_JA + PRETEST_JA + "棒の下"), String(past.popover));
   check("当日のレースで期間を入れ替えで切り詰めたときも、入れ替えの日からと書く", clipped.popover?.includes(SINCE + R3_RECALC_JA + PRETEST_JA + "棒の下"), String(clipped.popover));

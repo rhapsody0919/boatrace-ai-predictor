@@ -3468,6 +3468,7 @@
       "listPeriodItemSep": ", ",
       "listPeriodRate3Official": "The top-3 rate runs from the motor replacement to the first day of the series (BOAT RACE official cumulative).",
       "listPeriodRate3Recalc": "The top-3 rate covers the same period as the power index.",
+      "listPeriodRate3Fresh": "The top-3 rate (※) is not as of the series start: it covers runs from the replacement up to just before this race (this site's tally).",
       "listPeriodPretest": "The trial time and rank are from this series' trial day.",
       "listPeriodJoin": "{{rate2}} {{power}} {{rate3}} {{pretest}} {{venue}}",
       "championshipHistoryHeading": "Championship wins",

@@ -3459,6 +3459,7 @@
       "listPeriodItemSep": ", ",
       "listPeriodRate3Official": "3연대율은 모터 교체부터 시리즈 첫날까지(BOAT RACE 공식 누계).",
       "listPeriodRate3Recalc": "3연대율은 기력 지수와 같은 기간.",
+      "listPeriodRate3Fresh": "3연대율(※)은 시리즈 시작 시점이 아니라 교체 이후 이 레이스 직전까지(당 사이트 집계).",
       "listPeriodPretest": "전검은 이번 시리즈 전검일의 타임과 순위.",
       "listPeriodJoin": "{{rate2}} {{power}} {{rate3}} {{pretest}} {{venue}}",
       "championshipHistoryHeading": "우승 기록",
