@@ -18,7 +18,8 @@ import {
   listAlerts,
   splitByDeadline,
 } from "../../pure/outerAlert.js";
-import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
+import { alertPhase } from "../../pure/outerAlertPhase.js";
+import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import "./OuterAlertSection.css";
 
 const FIRST_OPEN = 6; // 同じ /today のイン崩れの一覧と同じ件数
@@ -72,7 +73,7 @@ function resultLabel(it, finish) {
   return f.has(it.boat) ? `${f.get(it.boat)}着` : "着なし";
 }
 
-function AlertRow({ it, entries, result = null }) {
+function AlertRow({ it, entries, result = null, day = "今日" }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const tab = result ? "result" : "aiPrediction";
@@ -100,7 +101,7 @@ function AlertRow({ it, entries, result = null }) {
           </b>
         )}
         <span className="outer-alert__sub">
-          今日は <Racer entries={entries} it={it} />
+          {day}は <Racer entries={entries} it={it} />
           {"　"}同じくらいの見込みだった{it.boat}号艇 {fmt(it.past.n)}件中
           {fmt(it.past.hit)}
           件が3着内
@@ -110,7 +111,7 @@ function AlertRow({ it, entries, result = null }) {
   );
 }
 
-function AlertList({ items, entries, finish = null }) {
+function AlertList({ items, entries, finish = null, day = "今日" }) {
   return (
     <ol className="outer-alert__list">
       {items.map((it) => (
@@ -118,6 +119,7 @@ function AlertList({ items, entries, finish = null }) {
           key={`${it.race_id}-${it.boat}`}
           it={it}
           entries={entries}
+          day={day}
           result={finish && resultLabel(it, finish)}
         />
       ))}
@@ -125,9 +127,55 @@ function AlertList({ items, entries, finish = null }) {
   );
 }
 
+/** 朝の予想の前（0:00〜）に、昨日の結果を添える。0件・取得の失敗では偽の「アラートなし」を出さない（失敗は失敗として出す） */
+function YesterdayRecap() {
+  const [state, setState] = useState({ status: "loading" });
+  useEffect(() => {
+    let alive = true;
+    getOuterAlertDay(getYesterdayJST())
+      .then((day) => alive && setState({ status: "ok", items: listAlerts(day), entries: day.entries, finish: day.finishByRace }))
+      .catch((error) => {
+        console.error("昨日のアラートの結果を読み込めませんでした:", error);
+        if (alive) setState({ status: "error" });
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (state.status === "error") return <InlineFetchError message="昨日のアラートの結果を読み込めませんでした" />;
+  if (state.status !== "ok" || state.items.length === 0) return null;
+  const done = judgeAlerts(state.items, state.finish);
+  const [, m, d] = getYesterdayJST().split("-");
+  const md = `${Number(m)}月${Number(d)}日`;
+  return (
+    <div data-testid="outer-alert-yesterday">
+      <p className="outer-alert__count">
+        <b>昨日（{md}）のアラート {state.items.length}件</b>
+        <span>確定 {done.n}件中{done.hit}件が3着内</span>
+      </p>
+      <AlertList items={state.items.slice(-3)} entries={state.entries} finish={state.finish} day="昨日" />
+    </div>
+  );
+}
+
+function ClosedRecap({ closed, done, entries, finish }) {
+  return (
+    <>
+      <p className="outer-alert__count">
+        <span>
+          確定 {done.n}件中{done.hit}件が3着内
+        </span>
+      </p>
+      <AlertList items={closed.slice(-TOP_OPEN)} entries={entries} finish={finish} />
+    </>
+  );
+}
+
 function TodayCard({ items, entries, finish, compact }) {
-  const { open, closed, openByBoat } = splitByDeadline(items, getNowHHMMJST());
+  const nowHHMM = getNowHHMMJST();
+  const { open, closed, openByBoat } = splitByDeadline(items, nowHHMM);
   const done = judgeAlerts(closed, finish);
+  const phase = alertPhase({ count: items.length, openCount: open.length, nowHHMM });
   return (
     <section className="outer-alert__card" data-testid="outer-alert-today">
       <h2>外枠が絡みやすいレース</h2>
@@ -135,11 +183,21 @@ function TodayCard({ items, entries, finish, compact }) {
         AI
         の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに「5号艇アラート」「6号艇アラート」を付けます。全国の今日のレースが対象で、締切の近い順に並べています。
       </p>
-      {items.length === 0 ? (
+      {phase === "notReady" && (
+        <>
+          <p className="outer-alert__empty" data-testid="outer-alert-not-ready">
+            今日の予想は朝（8時ごろ）に出ます。
+          </p>
+          <YesterdayRecap />
+          {compact && <TodayLink />}
+        </>
+      )}
+      {phase === "none" && (
         <p className="outer-alert__empty">
           今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。
         </p>
-      ) : (
+      )}
+      {(phase === "upcoming" || phase === "closed") && (
         <>
           <p className="outer-alert__count">
             <b>アラート {items.length}件</b>
@@ -149,7 +207,9 @@ function TodayCard({ items, entries, finish, compact }) {
                 : "今日の分はすべて締切を過ぎました"}
             </span>
           </p>
-          <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />
+          {phase === "upcoming" && <AlertList items={open.slice(0, compact ? TOP_OPEN : FIRST_OPEN)} entries={entries} />}
+          {/* 全部の締切の後は、トップにも今日の確定分（結果つき）を出す。/today は下の畳みに全件 */}
+          {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish }} />}
           {compact && <TodayLink />}
           {!compact && open.length > FIRST_OPEN && (
             <details className="outer-alert__fold">
