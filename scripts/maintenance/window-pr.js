@@ -175,7 +175,7 @@ function sweep() {
     const c = clashes.get(number);
     console.log(
       c
-        ? `${number} 番号の衝突（${c.join("、")}。-v2 で番号を振り直す）持ち主: ${ownerSession(s.pr.body) ?? "本文に無し"} ${s.pr.title.slice(0, 40)}`
+        ? `${number} 番号の衝突（${c.join("、")}。-v2 で番号を振り直す） ${ownerNote(s.pr.body)} ${s.pr.title.slice(0, 40)}`
         : line(number, s),
     );
   }
