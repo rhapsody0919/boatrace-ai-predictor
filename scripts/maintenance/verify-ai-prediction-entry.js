@@ -7,7 +7,6 @@
  * 3. 入口の文字は画面（HomeAiIntro）と同じ定数 AI_PREDICTION_ENTRY から出る（字は spec のとおりに固定）
  */
 import assert from "node:assert/strict";
-import { getLocaleT } from "../../api/_lib/botPage.js";
 import { aiIntroHtml } from "../../api/_lib/botPageHtml.js";
 import { buildTopModel } from "../../src/utils/botPageModel.js";
 import { AI_PREDICTION_ENTRY } from "../../src/pure/aiPredictionPage.js";
@@ -25,9 +24,11 @@ const check = async (name, fn) => {
   }
 };
 
+// 文言は見ない（キーをそのまま返す t）。並び・リンク・言語の条件だけを見る
+const keyT = (key) => key;
 const modelOf = async (lang) =>
   buildTopModel(structuredClone(fixture), {
-    t: await getLocaleT(lang),
+    t: keyT,
     today: "2026-10-11",
     nowHHMM: "12:00",
     lang,
@@ -39,6 +40,15 @@ await check("1. ja のモデルだけに入口がある", async () => {
     href: "/ai-prediction",
     text: "AI予想の仕組みと成績",
     note: "（外れも含む全件を載せています）",
+  });
+  // 既存の3行（運営・データ・成績）は変えない
+  const { facts } = ja.aiIntro;
+  assert.deepEqual(facts.operator, { text: "home.aiIntro.operator", link: { text: "home.aiIntro.profileLink", href: "/profile" } });
+  assert.equal(facts.data.text, "home.aiIntro.data");
+  assert.deepEqual(facts.results, {
+    text: "home.aiIntro.results",
+    links: [{ text: "home.aiIntro.accuracyLink", href: "/accuracy" }],
+    note: "home.aiIntro.hitRacesNote",
   });
   for (const lang of ["en", "zh-TW", "ko"]) {
     assert.equal((await modelOf(lang)).aiIntro.facts.aiPrediction, null, lang);
