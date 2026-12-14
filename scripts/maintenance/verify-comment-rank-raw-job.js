@@ -4,8 +4,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { findCommentRankDriftAlerts, planSites, runCommentRankRawJob } from "../lib/commentRankRawJob.js";
 import { BreakerOpenError } from "../lib/scrapeJobs/circuitBreaker.js";
-import { pathKeyOf } from "../lib/scrapeJobs/politeFetch.js";
-import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
 import cron, { config } from "../../api/cron/comment-rank-raw.js";
 
 const D = "2026-12-14";
@@ -26,10 +24,14 @@ const base = { sleep: async () => {}, stop: async () => { throw new Error("off �
 const bothDays = (n18, n10) => async (date) => (date === D ? [...sched(18, n18), ...sched(10, n10)] : sched(18, n18));
 const pages = (url) => (url.includes("tokuyama") ? tokuyamaHtml("架空") : mikuniHtml());
 
-test("登録簿と cron: 指定 05:30・最後 06:35（cron の時刻より前）、maxDuration はレジストリと同じ", () => {
-  const def = SCRAPE_JOBS.comment_rank_raw;
-  assert.deepEqual([def.targetTimeJst, def.finalRunAfterJst], ["05:30", "06:35"]);
-  assert.equal(config.maxDuration, def.maxDurationSec);
+test("最後の起動は 06:35 以後（cron 06:40 で error、06:10 はまだ待つ）、maxDuration は 300", async () => {
+  const waiting = { mode: "live", last_target_date: "2026-12-13" };
+  const deps = { ...base, getSchedule: async () => { throw new Error("呼ばない"); } };
+  const at = async (t) => runCommentRankRawJob(ctxOf({ at: `2026-12-14T${t}:00+09:00`, racesInit: waiting }), deps);
+  assert.equal((await at("06:10")).incomplete, true);
+  assert.equal((await at("06:34")).incomplete, true);
+  assert.equal((await at("06:36")).outcome, "error");
+  assert.equal(config.maxDuration, 300);
   assert.equal(typeof cron, "function");
 });
 
@@ -76,7 +78,7 @@ test("live: 書き手を呼び、両場を済みにする", async () => {
 
 test("ページの 403（パスのブレーカー）: ジョブ自身を off にし、selfStopped と知らせを残す", async () => {
   const offs = [];
-  const blockKey = pathKeyOf(SCRAPE_JOBS.comment_rank_raw.breakerUrls[0]);
+  const blockKey = "host:boatrace-tokuyama.jp/modules/yosou/syussou.php"; // 徳山のページのパスのキー（politeFetch の pathKeyOf の形）
   const got = await runCommentRankRawJob(ctxOf(), {
     ...base, getSchedule: bothDays(2, 2), stop: async (_c, job, why) => offs.push([job, why]),
     fetchHtml: async () => { throw new BreakerOpenError(blockKey, Date.now() + 60000); },
@@ -89,7 +91,7 @@ test("ページの 403（パスのブレーカー）: ジョブ自身を off に
 });
 
 test("ホストのブレーカー（429 等）は off にせず一時的な失敗。最後の起動で取り残しは error", async () => {
-  const hostBreaker = async () => { throw new BreakerOpenError("host:www.boatrace-tokuyama.jp", Date.now() + 60000); };
+  const hostBreaker = async () => { throw new BreakerOpenError("host:boatrace-tokuyama.jp", Date.now() + 60000); };
   const mid = await runCommentRankRawJob(ctxOf(), { ...base, getSchedule: bothDays(1, 0), fetchHtml: hostBreaker });
   assert.equal(mid.incomplete, true);
   const last = await runCommentRankRawJob(ctxOf({ at: "2026-12-14T06:40:00+09:00" }), { ...base, getSchedule: bothDays(1, 0), fetchHtml: hostBreaker });
