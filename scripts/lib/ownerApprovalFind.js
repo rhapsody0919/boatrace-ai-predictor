@@ -17,6 +17,32 @@ function typedText(d) {
   return text || null;
 }
 
+const baseOf = (d) => ({
+  uuid: d?.uuid ?? null,
+  sessionId: d?.sessionId ?? null,
+  timestamp: d?.timestamp ?? null,
+  cwd: d?.cwd ?? null,
+  gitBranch: d?.gitBranch ?? null,
+  sidechain: d?.isSidechain === true,
+});
+
+const joinAnswer = (a) => (Array.isArray(a) ? a.join("、") : String(a));
+
+/** カードの答えの行なら qa を、でなければ null */
+function cardQa(d) {
+  const answers = d?.toolUseResult?.answers;
+  if (d?.type !== "user" || answers === null || typeof answers !== "object" || Array.isArray(answers)) return null;
+  return Object.entries(answers).map(([question, answer]) => ({ question, answer: joinAnswer(answer) }));
+}
+
+/** 1行（パース済み）をオーナーの言葉の行に。該当しなければ null。 */
+function rowOf(d) {
+  const qa = cardQa(d);
+  if (qa) return { ...baseOf(d), kind: "card", qa };
+  const text = typedText(d ?? {});
+  return text ? { ...baseOf(d), kind: "typed", qa: [{ question: "", answer: text }] } : null;
+}
+
 /**
  * jsonl の本文から、オーナーの言葉の行を取り出す。2種類:
  *   card  = 質問カードの答え（toolUseResult.answers）
@@ -28,35 +54,12 @@ export function parseApprovalRows(jsonlText) {
   let malformed = 0;
   for (const line of String(jsonlText).split("\n")) {
     if (!line.includes('"answers"') && !line.includes('"human"')) continue;
-    let d;
     try {
-      d = JSON.parse(line);
+      const row = rowOf(JSON.parse(line));
+      if (row) rows.push(row);
     } catch {
       malformed += 1;
-      continue;
     }
-    const base = {
-      uuid: d?.uuid ?? null,
-      sessionId: d?.sessionId ?? null,
-      timestamp: d?.timestamp ?? null,
-      cwd: d?.cwd ?? null,
-      gitBranch: d?.gitBranch ?? null,
-      sidechain: d?.isSidechain === true,
-    };
-    const answers = d?.toolUseResult?.answers;
-    if (d?.type === "user" && answers !== null && typeof answers === "object" && !Array.isArray(answers)) {
-      rows.push({
-        ...base,
-        kind: "card",
-        qa: Object.entries(answers).map(([question, answer]) => ({
-          question,
-          answer: Array.isArray(answer) ? answer.join("、") : String(answer),
-        })),
-      });
-      continue;
-    }
-    const text = typedText(d ?? {});
-    if (text) rows.push({ ...base, kind: "typed", qa: [{ question: "", answer: text }] });
   }
   return { rows, malformed };
 }
