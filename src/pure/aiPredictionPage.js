@@ -8,6 +8,13 @@ import {
   OUTER_ALERT_PAST_PERIOD,
 } from "./outerAlertBands.js";
 
+/** 入口のリンク（トップ・/today・レースの AI予想タブ・/accuracy・ブログ。spec §7）。アンカーは全部この字 */
+export const AI_PREDICTION_ENTRY = Object.freeze({
+  href: "/ai-prediction",
+  text: "AI予想の仕組みと成績",
+  note: "（外れも含む全件を載せています）",
+});
+
 export const AI_PREDICTION_TITLE = "AI予想の仕組みと成績｜外れも含む全件の実績";
 export const AI_PREDICTION_DESCRIPTION =
   "龍神レーダーの AI予想の仕組みと、外れも含む全件の成績を公開。AI予想に従った場合の回収率は測っていません。";

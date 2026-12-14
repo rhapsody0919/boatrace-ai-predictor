@@ -7,6 +7,8 @@ import {
 } from "../utils/homeAiIntroFaq.js";
 import { formatUpdatedAtJstParts } from "../utils/formatters.js";
 import { OPERATOR_NAME } from "../constants/index.js";
+import { AI_PREDICTION_ENTRY } from "../pure/aiPredictionPage.js";
+import { trackEvent } from "../utils/analytics.js";
 import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
 import { HOME_STEPS_TITLE } from "../pure/homeStepsTitle.js";
 import { HOME_DATA_SOURCE } from "../pure/homeDataSource.js";
@@ -71,6 +73,18 @@ function HomeAiIntro({ lastUpdated = null }) {
           <Link to="/accuracy">{t("home.aiIntro.accuracyLink")}</Link>{" "}
           <span>{t("home.aiIntro.hitRacesNote")}</span>
         </li>
+        {/* /ai-prediction は ja だけのページ。ボット向け（botPageModel の aiPrediction）と同じ文・同じ並び */}
+        {i18n.resolvedLanguage === "ja" && (
+          <li>
+            <Link
+              to={AI_PREDICTION_ENTRY.href}
+              onClick={() => trackEvent("ai_page_entry_click", { link_source: "top" })}
+            >
+              {AI_PREDICTION_ENTRY.text}
+            </Link>{" "}
+            <span>{AI_PREDICTION_ENTRY.note}</span>
+          </li>
+        )}
       </ul>
       <p>{t("home.aiIntro.method")}</p>
       <p className="home-ai-intro__tools-intro">
