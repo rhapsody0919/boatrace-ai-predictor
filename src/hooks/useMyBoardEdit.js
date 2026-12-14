@@ -24,7 +24,7 @@ const previewOrder = (keys, from, over) => {
 };
 
 /** 書く操作と、その知らせ（書けなかった・外した後の「元に戻す」） */
-export function useLayoutActions(layout, keys, { showToast, hide }, t, { catalog, nameOf, removedNameOf = nameOf, onAdded }) {
+export function useLayoutActions(layout, keys, { showToast, hide }, t, { catalog, nameOf, removedNameOf = nameOf, onAdded, removedKey = "myBoard.toast.removed" }) {
   const report = (result) => {
     if (FAILED[result]) showToast(t(FAILED[result]), "error", { duration: TOAST_MS });
     return result;
@@ -42,7 +42,7 @@ export function useLayoutActions(layout, keys, { showToast, hide }, t, { catalog
       hide();
       if (report(layout.add(item)) === "added" && nextKey) report(layout.move(key, nextKey));
     };
-    showToast(t("myBoard.toast.removed", { name: removedNameOf(item) }), "success", {
+    showToast(t(removedKey, { name: removedNameOf(item) }), "success", {
       duration: TOAST_MS,
       action: { label: t("myBoard.toast.undo"), onClick: undo },
     });
