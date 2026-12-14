@@ -19,6 +19,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | ファイル | 役割 | 主なexport |
 | --- | --- | --- |
 | `src/pure/aiCopyOddsText.js` | AI用にコピーの買い目の相談に添えるオッズの節（オーナー 2026-12-13: 予算と均等払戻を AI に計算させるのに要る）。 | buildAiCopyOddsSection, AI_COPY_ODDS_SOURCE |
+| `src/pure/aiPredictionPage.js` | /ai-prediction（AI予想の仕組みと成績）の固定の節の材料。設計: docs/design/ai-prediction-page/spec.md | backtestRows, AI_PREDICTION_TITLE, AI_PREDICTION_DESCRIPTION, AI_PREDICTION_LINES, AI_PREDICTION_BASE_TOP3 ほか3件 |
 | `src/pure/allVenuesBoard.js` | 全国・全場の表（/winning-technique のタブ、候補④。docs/design/wt-all-venues-board/spec.md）の集計。 | buildOutcomeBoard, buildTechniqueBoard |
 | `src/pure/analogyAggregate.js` | アナロジー・ファインダー v16 の類似レース・展開シナリオの集計（BOA-271 spec FR-B・FR-C）。純粋関数。 | sliderSteps, defaultStepIndex, normalizeNeighbor, similarSlice, aggregateNeighbors ほか22件 |
 | `src/pure/basicInfoStats.js` | basicInfoStats - 「基本情報」タブ（BOA-306）のクライアント側集計ユーティリティ | currentTermStart, recordsBeforeRace, filterRecords, computeRates, getRecentRaces ほか13件 |
@@ -217,6 +218,8 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/boatcast/publicMap.js` | BOATCASTのオリジナル展示（bc_oriten）の「公開マップ」（会場 × 項目）。事前に凍結した静的な設定。 | venueEntry, publicVenueCodes, isPublicVenue, venueOfRaceId, expectedValueRows ほか4件 |
 | `scripts/lib/botHtmlParity.js` | ボット向け HTML（ADR 0089）と人の画面の照合に使う純粋な関数。 | extractBotItems, canonicalJson, normalizeHref, findMissing, classifyHtml ほか5件 |
 | `scripts/lib/cancellationStatus.js` | レース中止・順延検出の状態遷移ロジック（BOA-254） | isCancellationConfirmed, computeCancellationTransition, CONFIRM_STREAK_THRESHOLD, CANCELLATION_CONFIRMED, CANCELLATION_TENTATIVE |
+| `scripts/lib/commentRankInput.js` | コメント順位（AI）の入力の組み立て・記号の振り方・出力の検め（評価の台本と毎日の実行で同じ推定量にするための共通） | shuffled, buildRaceInput, orderSchemaOf, validOrder, boatRanksOf ほか2件 |
+| `scripts/lib/commentRankRaw.js` | コメント順位（AI）の原文の表（comment_rank_raw_comments）へ書く行を、場の出走表のページの解析結果から作る純関数と、 | buildRawRows, planRawWrites, COMMENT_RANK_VENUES, MAX_COMMENT_CHARS, sha256Hex |
 | `scripts/lib/compareWithAllowlist.js` | 違反（{ file, code, ... }）と許可リスト（{ file, code, reason }）を突き合わせる（純関数）。 | compareWithAllowlist |
 | `scripts/lib/contentAutoMerge.js` | 記事の PR を人の手なしでマージしてよいかの判定（純関数。オーナー 2026-11-23「記事の PR を、審査が通り CI が緑なら | judge, REQUIRED_CHECKS |
 | `scripts/lib/contentChannels/captureScreenshot.js` | ブログ/note/YouTubeサムネイル用のスクリーンショット取得。 | captureScreenshot |
@@ -819,4 +822,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 777 ファイル / export 4149 件。
+対象 780 ファイル / export 4169 件。

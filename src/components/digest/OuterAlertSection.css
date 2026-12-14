@@ -75,8 +75,8 @@
    断りの下の 3rem（375px のご意見のボタン向け）は PC ではカードの下の空きになるので外す。
    「昨日の結果」「新人の節目」のカードができたら、承認モック（mock/approved-1440.jpg）の組に並べ直す */
 @media (min-width: 1200px) {
-  /* 列は2つで固定（中身は常にこの2枚で、件数で変わらない）。auto-fit にすると、新人の読み込みの間はアラートが全幅になり、
-     新人が着いた時に半分へ縮んでずれる */
+  /* 列は2つで固定（中身は常にこの2枚で、件数で変わらない。新人は読み込みの間も見出しだけのカードで右を取る OuterRookieCard.jsx）。
+     auto-fit にすると、新人の読み込みの間はアラートが全幅になり、新人が着いた時に半分へ縮んでずれる */
   .outer-alert { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
   .outer-alert--top { min-height: 360px; }
   .outer-alert__disc { margin-bottom: 0; }

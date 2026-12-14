@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
  */
 export default function MyPartFrame({
   partKey, name, sub, detailTo, onDetail, editable, canUp, canDown, onUp, onDown, onRemove,
-  lifted, grabbed, gripProps, children,
+  lifted, grabbed, gripProps, removeLabel, children,
 }) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,7 +58,7 @@ export default function MyPartFrame({
                 <button type="button" role="menuitem" disabled={!canUp} onClick={pick(onUp)}>{t("myBoard.menuUp")}</button>
                 <button type="button" role="menuitem" disabled={!canDown} onClick={pick(onDown)}>{t("myBoard.menuDown")}</button>
                 <button type="button" role="menuitem" className="my-part__remove" onClick={pick(onRemove)}>
-                  {t("myBoard.menuRemove")}
+                  {removeLabel ?? t("myBoard.menuRemove")}
                 </button>
               </div>
             )}

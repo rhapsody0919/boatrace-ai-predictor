@@ -26,6 +26,12 @@ export const staticPages = [
     priority: "0.8",
   },
   {
+    // AI予想の仕組みと成績（docs/design/ai-prediction-page/）。ja 専用
+    loc: "/ai-prediction",
+    changefreq: "weekly",
+    priority: "0.8",
+  },
+  {
     loc: "/how-to-use",
     changefreq: "monthly",
     priority: "0.9",

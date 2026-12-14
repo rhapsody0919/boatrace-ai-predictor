@@ -137,7 +137,14 @@ const RookieList = ({ items }) => (
 export default function OuterRookieCard({ compact = false }) {
   const data = useRookies();
   const localize = useLocalizedPath();
-  if (data.status === "loading") return null;
+  // 読み込みの間も見出しだけのカードで右の列を取る。返さないと PC の2列の右が空き、着いた時に右へカードが入る（#4883 の CI、2026-12-14）
+  if (data.status === "loading") {
+    return (
+      <section className="outer-alert__card" aria-busy="true">
+        <h2>今日走る新人</h2>
+      </section>
+    );
+  }
   if (data.status === "error") return <InlineFetchError message="今日走る新人を読み込めませんでした" />;
   const { items, total } = data;
   return (

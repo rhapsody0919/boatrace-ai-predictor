@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import InCautionBadge from "../race/InCautionBadge";
+import MyAddSheet from "./MyAddSheet.jsx";
 import MyPartFrame from "./MyPartFrame.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
@@ -20,7 +21,8 @@ import { getPredictions } from "../../services/predictionQueries2.js";
 import { cachedAt, clearCache } from "../../services/core.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
-import { itemKey } from "../../pure/indicatorLayout.js";
+import { useDragOrder, useLayoutActions } from "../../hooks/useMyBoardEdit.js";
+import { itemKey, LAYOUT_LIMIT } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
 import { trackEvent } from "../../utils/analytics.js";
 
@@ -198,14 +200,51 @@ function MyRaceHeader({ raceId }) {
   );
 }
 
+// 足す板のまとまり（race-board.md §5）。中身のある部品だけを出す（中身の無い部品は「次の版で出す」の枠になる）。
+// 買い目は材料を見終えた後に見るので最後（ファン評価）。中身を RACE_PART_BODIES に入れると板にも出る
+const ADD_GROUPS = [
+  { key: "before", cards: ["myRace.before", "myRace.recent10"] },
+  { key: "period", cards: ["myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
+  { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
+  { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
+  { key: "course", cards: ["myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
+  { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
+].map((g) => ({ ...g, cards: g.cards.filter((card) => RACE_PART_BODIES[card]) })).filter((g) => g.cards.length > 0);
+const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
+// 板の行の形の見本（棒の高さ %、myParts.js の MY_PART_PICS と同じ形）。推移は右上がり、表・升は平ら
+const PICS = {
+  "myRace.before": [60, 60, 60, 60, 60, 60], "myRace.recent10": [50, 50, 50, 50, 50, 50],
+  "myRace.bet.similarTop": [90, 60, 45, 30], "myRace.bet.manshu": [30, 85], "myRace.bet.ticket": [50, 50, 50, 50, 50, 50],
+};
+const TREND_PIC = [40, 55, 50, 70, 65];
+// 足せるのは中身のある部品の数まで（同じ部品は1つ）。分母を保存の上限12にすると届かない数になる（ファン評価）
+const raceKind = (count) => ({
+  title: "myBoard.add.raceTitle", name: (c) => raceNameKey(c), desc: null, group: "myBoard.add.raceGroup",
+  pics: Object.fromEntries(ADD_GROUPS.flatMap((g) => g.cards).map((c) => [c, PICS[c] ?? TREND_PIC])), note: "myBoard.race.shared", max: Math.max(ADD_COUNT, count),
+});
+const EDITABLE = new Set(["default", "saved", "empty"]); // 新しい版・壊れた保存では編集させない（ADR-0108 決定2）
+
+/** 並びと編集（今日のボードと同じ操作、race-board.md §5）。知らせは呼び手のトースト */
+function useRaceLayoutEdit(toastApi, t) {
+  const layout = useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG);
+  const keys = layout.items.map((it) => itemKey(it, MY_RACE_CATALOG));
+  const actions = useLayoutActions(layout, keys, toastApi, t, {
+    catalog: MY_RACE_CATALOG, nameOf: (item) => t(raceNameKey(item.card)), removedKey: "myBoard.race.removed",
+  });
+  const dragState = useDragOrder(keys, actions.moveTo, () =>
+    toastApi.showToast(t("myBoard.toast.holdHint"), "success", { duration: 4000 }));
+  return { ...layout, keys, editable: EDITABLE.has(layout.status), ...actions, ...dragState };
+}
+
 /**
  * /my の「レース」のタブ（docs/design/my-dashboard/race-board.md §2〜§5、R1a）。
  * レースを選ぶまでは「見るレースを選ぶ」の案内。選んだら並び（scene myRace）の部品の枠を描く。
- * 部品の中身（R1c〜R5）は MyRaceParts.jsx の部品ごとの関数、並べ替え（今日のボードと同じ操作）は後の PR
+ * 部品の中身は MyRaceParts.jsx 等の部品ごとの関数。足す板は呼び手のタブの行の「＋ パネル」（sheetOpen）とページの末から開く
  */
-export default function MyRaceBoard({ raceId, entry }) {
+export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onSheet }) {
   const { t } = useTranslation();
-  const { status, items } = useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG);
+  const edit = useRaceLayoutEdit(toastApi, t);
+  const { status, items, keys, editable, drag, grabbed, order, gripProps } = edit;
   const opened = useRef(false);
   useEffect(() => {
     if (!raceId || opened.current || status === "unread") return;
@@ -223,21 +262,45 @@ export default function MyRaceBoard({ raceId, entry }) {
       </div>
     );
   }
+  const kind = raceKind(items.length);
+  // 足せる部品を全部入れたら押せない（分母と同じ数。保存の上限12より先に来る）
+  const full = items.length >= Math.min(kind.max, LAYOUT_LIMIT);
+  const byKey = new Map(items.map((it, i) => [keys[i], it]));
   return (
     <>
       <MyRacePicker raceId={raceId} />
       <MyRaceHeader raceId={raceId} />
-      <div className="my-dashboard__parts" data-testid="my-race-board" data-race-id={raceId}>
-        {items.map((item) => {
-          const key = itemKey(item, MY_RACE_CATALOG);
-          const Body = RACE_PART_BODIES[item.card];
-          return (
-            <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)} editable={false}>
-              {Body ? <Body raceId={raceId} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
-            </MyPartFrame>
-          );
-        })}
-      </div>
+      {status === "empty" ? (
+        <div className="my-dashboard__empty">
+          <p>{t("myBoard.race.empty")}</p>
+          <button type="button" className="my-dashboard__reset" onClick={edit.resetDefaults}>{t("myBoard.resetDefaults")}</button>
+        </div>
+      ) : (
+        <div className={`my-dashboard__parts${drag ? " my-dashboard--dragging" : ""}`} data-testid="my-race-board" data-race-id={raceId}>
+          {order.map((key) => {
+            const item = byKey.get(key);
+            const i = keys.indexOf(key);
+            const Body = RACE_PART_BODIES[item.card];
+            return (
+              <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)}
+                editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
+                onUp={() => edit.moveTo(key, keys[i - 1])} onDown={() => edit.moveTo(key, keys[i + 1])}
+                onRemove={() => edit.removePart(i)} removeLabel={t("myBoard.race.menuRemove")} lifted={drag?.key === key} grabbed={grabbed === key} gripProps={gripProps(key, i)}>
+                {Body ? <Body raceId={raceId} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
+              </MyPartFrame>
+            );
+          })}
+        </div>
+      )}
+      {editable && (
+        <button type="button" className="my-dashboard__add" disabled={full} onClick={() => onSheet(true)}>
+          {full ? t("myBoard.race.full") : t("myBoard.add.open", { count: items.length, max: kind.max })}
+        </button>
+      )}
+      {sheetOpen && (
+        <MyAddSheet kind={kind} groups={ADD_GROUPS} items={items} onClose={() => onSheet(false)}
+          onAdd={(item) => edit.addPart(item, () => onSheet(false))} />
+      )}
     </>
   );
 }
