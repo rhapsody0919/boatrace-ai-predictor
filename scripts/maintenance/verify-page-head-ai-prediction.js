@@ -27,6 +27,11 @@ const UAS = {
   googlebot: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
 };
 
+// 画面と同じ値を、定数を import せず字で固定する（定数を直すと、ここも意図して直すことになる）
+const EXPECTED_TITLE = "AI予想の仕組みと成績｜外れも含む全件の実績";
+const EXPECTED_DESCRIPTION =
+  "龍神レーダーの AI予想の仕組みと、外れも含む全件の成績を公開。AI予想に従った場合の回収率は測っていません。";
+
 let failures = 0;
 const check = async (name, fn) => {
   try {
@@ -77,8 +82,10 @@ await check("2. 入切: 無ければ差し込まず外枠も取らない。あ�
   }
   assert.equal(html[0], html[1]);
   const head = html[0].slice(0, html[0].indexOf("</head>"));
-  assert.ok(head.includes(`>${AI_PREDICTION_TITLE}</title>`));
-  assert.ok(head.includes(`content="${AI_PREDICTION_DESCRIPTION}"`));
+  assert.ok(head.includes(`>${EXPECTED_TITLE}</title>`));
+  assert.ok(head.includes(`content="${EXPECTED_DESCRIPTION}"`));
+  assert.equal(AI_PREDICTION_TITLE, EXPECTED_TITLE);
+  assert.equal(AI_PREDICTION_DESCRIPTION, EXPECTED_DESCRIPTION);
   assert.equal([...head.matchAll(/rel="canonical"/g)].length, 1);
   assert.ok(head.includes('href="https://www.boat-ai.jp/ai-prediction"'));
 });
