@@ -66,7 +66,7 @@ th:first-child,td:first-child{text-align:left}
 <h2>仕組み</h2>
 <p>1. 出走表の値（級・勝率・モーター2連率など）と、前日までの過去の走の記録を材料にします。<br>
 2. 艇ごとの「1着」「2着以内」「3着以内」の見込みを計算します。<br>
-3. 5号艇・6号艇の3着以内の見込みが上位5%の線を超えたとき、その艇にアラートを付けます。1日に約17件です。<br>
+3. 5号艇・6号艇の3着以内の見込みが上位5%の線を超えたとき、その艇にアラートを付けます。1日に約16件です。<br>
 4. 毎朝1回作り、締切の後は書き換えません。結果を見てから直すことはしません。</p>
 <div class="note">アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。</div>
 </section>
@@ -90,15 +90,15 @@ th:first-child,td:first-child{text-align:left}
 <p class="lead">2026/12/13〜12/14（確定した2日分、昨日まで）。30日たつまでは日数を添え、件数が少ないうちは率を小さく出します。</p>
 <div class="two">
 <div class="box"><span class="boat b5">5</span><b style="display:inline">5号艇アラート</b>
-<div class="big" style="color:var(--sub)">17件中12件</div>3着以内（71%・2日分・件数が少ない）
+<div class="big" style="color:var(--sub)">17件中12件</div>3着以内（71%・2日分・件数が少ない。95%の幅 47〜87%）
 <div class="bar"><i style="width:71%"></i></div>
-全レースの5号艇は約35%（2024/01〜2025/12、約10万レース）
-<div class="bar base"><i style="width:35%"></i></div></div>
+全レースの5号艇は38.2%（2024/01〜2025/12、新人の艇を除く）
+<div class="bar base"><i style="width:38%"></i></div></div>
 <div class="box"><span class="boat b6">6</span><b style="display:inline">6号艇アラート</b>
-<div class="big" style="color:var(--sub)">17件中11件</div>3着以内（65%・2日分・件数が少ない）
+<div class="big" style="color:var(--sub)">17件中11件</div>3着以内（65%・2日分・件数が少ない。95%の幅 41〜83%）
 <div class="bar"><i style="width:65%"></i></div>
-全レースの6号艇は約26%（同じ期間）
-<div class="bar base"><i style="width:26%"></i></div></div>
+全レースの6号艇は30.4%（同じ期間・条件）
+<div class="bar base"><i style="width:30%"></i></div></div>
 </div>
 <table>
 <tr><th>日</th><th>全レース</th><th>5号艇</th><th>6号艇</th></tr>
@@ -123,14 +123,15 @@ th:first-child,td:first-child{text-align:left}
 <tr><td>6号艇 高い帯</td><td>1,883</td><td>1,414</td><td>75%</td></tr>
 <tr><td><b>6号艇 合計</b></td><td>5,599</td><td>3,819</td><td><b>68%</b></td></tr>
 </table>
-<div class="note">全レースでの割合は5号艇が約35%、6号艇が約26%。アラートを付ける線・帯・モデルを選ぶ途中で、この期のデータも使っています。そのため、公開後の実績と同じ重さの証拠ではありません。</div>
+<div class="note">比べる相手（同じ期間、新人の艇を除く全レース）: 5号艇 38.2%、6号艇 30.4%。アラートを付ける線と帯の境目は2023年までのデータで決めました。どの作りのモデルを使うかは、この期の成績も比べて決めました。そのため、公開後の実績と同じ重さの証拠ではありません。</div>
 <div class="notice">結果を保証するものではありません。</div>
 </section>
 
 <section id="calib">
 <h2>見込みと実際 <span class="tag">例</span></h2>
-<p class="lead">3着以内の見込みを10%ごとの帯に分け、その帯の艇が実際に3着以内に入った割合。斜めの線に近いほど見込みと実際が合っています。</p>
+<p class="lead">直近14日分。6艇すべての3着以内の見込みを10%ごとの帯に分け、その帯の艇が実際に3着以内に入った割合。斜めの線に近いほど見込みと実際が合っています。</p>
 <div class="cal"><b style="left:10%;bottom:8%"></b><b style="left:25%;bottom:23%"></b><b style="left:40%;bottom:42%"></b><b style="left:55%;bottom:57%"></b><b style="left:70%;bottom:72%"></b><b style="left:85%;bottom:86%"></b></div>
+<div class="note">全艇を混ぜた図で、アラートの艇だけの当たり方ではありません。帯ごとの件数が少ないと点は大きくぶれます（件数は帯ごとの数の畳みに出します）。</div>
 <div class="mark">横: 見込み（0・50・100%）　縦: 実際の割合（0・50・100%）。左下から右上の斜め線が「見込み＝実際」</div>
 <div class="notice">結果を保証するものではありません。</div>
 </section>
@@ -138,7 +139,7 @@ th:first-child,td:first-child{text-align:left}
 <section id="roi">
 <h2>回収率について</h2>
 <div class="notice">この AI予想に従った場合の回収率は、測っていません。</div>
-<p>測ったのは、同じ買い方を全レースに機械的に続けた場合の回収です（2020〜2023年、261,342レース）。AI予想の使い方ではありません。</p>
+<p>測ったのは、同じ買い方を全レースに機械的に続けた場合の回収です（2019年4月〜2023年、261,342レース）。AI予想の使い方ではありません。</p>
 <table>
 <tr><th>買い方</th><th>回収</th></tr>
 <tr><td>単勝 1号艇</td><td>90.3%</td></tr>
