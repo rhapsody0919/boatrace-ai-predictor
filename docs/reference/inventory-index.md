@@ -4,7 +4,7 @@
 >
 > 載せ方: 文書の頭か節の頭に `<!-- inventory: what=何を数えたか; key=行のキー; as-of=YYYY-MM-DD -->` を1行置く。新しい棚卸しを始める前にここを引く。
 
-27件。
+28件。
 
 | ファイル | 節 | 何を数えたか | 行のキー | 時点 |
 |---|---|---|---|---|
@@ -35,3 +35,4 @@
 | [docs/design/supabase-data-split/inventory.md](../../docs/design/supabase-data-split/inventory.md) | （文書の全体） | supabaseDataService.js の参照と領域の分け方 | 参照元のファイル | 2026-11-10 |
 | [docs/design/x-post/material-catalog.md](../../docs/design/x-post/material-catalog.md) | （文書の全体） | X の機能紹介に使える龍神の強み・機能 | 行ID（indicator-parts の ID か「新」＋部品名） | 2026-12-03 |
 | [docs/proposal/competitor-kyoteibiyori/race-tab-item-inventory.md](../../docs/proposal/competitor-kyoteibiyori/race-tab-item-inventory.md) | （文書の全体） | 日和の出走表ページ全タブの項目（網羅の基準） | タブ×項目 | 2026-09-28 |
+| [docs/proposal/dev-hygiene-audit-2026-12-14.md](../../docs/proposal/dev-hygiene-audit-2026-12-14.md) | （文書の全体） | 開発の衛生の5観点（記憶の索引・worktree・綺麗さ・決まりの守り・効率）の測定 | 観点×指標 | 2026-12-14 |
