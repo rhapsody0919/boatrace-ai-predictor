@@ -57,14 +57,20 @@ test("1440px: 一番上に AI の見込みと過去の類似レースを、母�
   // 注意度の 43%（1着を逃した）→ 1号艇の1着は 57%
   await expect(v.nth(1)).toContainText("過去の類似レース");
   await expect(v.nth(1).locator("b")).toHaveText("57%");
-  await expect(v.nth(1)).toContainText("34,842件");
+  await expect(v.nth(1)).toContainText("34,842件中");
   await expect(v.nth(1)).toContainText("2019/4/1〜2026/9/21");
+  await expect(one).toContainText("条件が違うため一致しません");
   await expect(one).toContainText("結果を保証するものではありません");
-  // 2つの数字は横に並び、着順の見込みのカードより上。横にあふれない
-  const [a, b, fin] = await Promise.all([v.nth(0).boundingBox(), v.nth(1).boundingBox(), page.getByTestId("oapc-finish").boundingBox()]);
-  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
-  expect(b.x).toBeGreaterThan(a.x + a.width);
-  expect(a.y + a.height).toBeLessThan(fin.y);
+  // 2行に積み、棒の左端と数字の右端がそろう（棒の長さで比べる）。着順の見込みのカードより上で、間は 16px。横にあふれない
+  const bar = (i) => v.nth(i).locator(".oapc-vb").boundingBox();
+  const num = (i) => v.nth(i).locator("b").boundingBox();
+  const [a, b, ba, bb, na, nb, sec, fin] = await Promise.all([v.nth(0).boundingBox(), v.nth(1).boundingBox(), bar(0), bar(1), num(0), num(1),
+    one.boundingBox(), page.getByTestId("oapc-finish").boundingBox()]);
+  expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+  expect(Math.abs(ba.x - bb.x)).toBeLessThan(1);
+  expect(Math.abs(ba.width - bb.width)).toBeLessThan(1);
+  expect(Math.abs(na.x + na.width - (nb.x + nb.width))).toBeLessThan(1);
+  expect(Math.abs(fin.y - (sec.y + sec.height) - 16)).toBeLessThanOrEqual(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -72,7 +78,9 @@ test("準優勝戦・件数少なめは母数の文に出す", async ({ page }) 
   await open(page, { ...IC, round: "junyu", n: 250, lowSample: true });
   const past = page.getByTestId("oapc-one").locator(".oapc-one-v").nth(1);
   await expect(past).toContainText("準優勝戦だけの全国の過去レース");
-  await expect(past).toContainText("250件（件数少なめ）");
+  await expect(past).toContainText("250件中（件数少なめ）");
+  // 件数少なめは数字を灰の字に
+  await expect(past).toHaveClass(/low/);
 });
 
 test("注意度が無いレースは片方だけを出さない", async ({ page }) => {
@@ -83,4 +91,15 @@ test("注意度が無いレースは片方だけを出さない", async ({ page 
 test("スマホ（375px）は今のまま出さない", async ({ page }) => {
   await open(page, IC, 375);
   await expect(page.getByTestId("oapc-one")).toBeHidden();
+});
+
+test("1200px（出走表の列がある一番狭い PC）でも札と数字が折れず、横にあふれない", async ({ page }) => {
+  await open(page, IC, 1200);
+  const v = page.getByTestId("oapc-one").locator(".oapc-one-v");
+  await expect(v.nth(1).locator("b")).toHaveText("57%");
+  for (const sel of [".oapc-one-k", "b"]) {
+    const h = await v.nth(1).locator(sel).evaluate((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || "0") || 1);
+    expect(h).toBeLessThan(1.6);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

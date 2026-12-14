@@ -105,17 +105,21 @@
   .oapc-grid, .oapc-third { max-width: 480px; }
   .oapc-c { font-size: var(--font-size-xs); }
 }
-/* B1: 1号艇の1着の AI の見込みと過去の類似レース（OuterAlertOneWin.jsx）。PC の 1200px 以上だけ、スマホは今のまま */
+/* B1: 1号艇の1着の AI の見込みと過去の類似レース（OuterAlertOneWin.jsx）。PC の 1200px 以上だけ、スマホは今のまま。
+   カードの見た目は .oapc-card を重ねて使う。2行の「札｜棒｜数字」を同じ列でそろえ、棒の長さで比べる（最大 720px、visual-designer 12/14） */
 .oapc-one { display: none; }
 @media (min-width: 1200px) {
-  .oapc-one { --oapc-w: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary)); display: block; margin-bottom: 1rem; padding: 1rem; background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); color: var(--text-primary); }
-  .oapc-one h3 { margin: 0 0 0.5rem; font-size: var(--font-size-lg); }
-  .oapc-one-pair { display: flex; gap: 2rem; }
-  .oapc-one-v { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .oapc-one-k { font-size: var(--font-size-sm); font-weight: 600; color: var(--text-secondary); }
-  .oapc-one-v > b { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .oapc-one { display: block; margin-bottom: 0; --oapc-w: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary)); --oapc-t3: color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); }
+  .oapc-one-pair { display: flex; flex-direction: column; gap: 12px; max-width: 720px; }
+  .oapc-one-v { display: grid; grid-template-columns: 9em minmax(0, 1fr) 4.5em; column-gap: 12px; row-gap: 2px; align-items: center; }
+  .oapc-one-k { font-size: var(--font-size-sm); font-weight: 600; }
+  .oapc-one-v > b { text-align: right; font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .oapc-one-v > b small { font-size: var(--font-size-sm); }
-  .oapc-one-v .oapc-vb { height: 6px; border-radius: 3px; }
-  .oapc-one-s { display: flex; flex-direction: column; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .oapc-one-disc { margin: 0.75rem 0 0; font-size: var(--font-size-xs); color: var(--text-secondary); }
+  .oapc-one-v .oapc-vb { height: 8px; border-radius: 3px; }
+  /* 過去の実績の棒は灰（予測の金と分ける）。件数少なめは数字も灰の字 */
+  .oapc-one-v--past .oapc-vb i { background: var(--oapc-t3); box-shadow: inset 0 0 0 1px var(--text-secondary); }
+  .oapc-one-v.low > b { color: var(--text-secondary); }
+  .oapc-one-s { grid-column: 2 / -1; display: flex; flex-direction: column; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .oapc-one-n { color: var(--text-primary); }
+  .oapc-one-disc { max-width: 720px; margin: 0.75rem 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); word-break: auto-phrase; }
 }
