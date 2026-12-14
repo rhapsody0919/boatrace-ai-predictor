@@ -65,12 +65,15 @@ export default function OuterAlertOneWin({ raceId, ai, aiWidth, inCaution }) {
           {/* 下のイン崩れ注意度は同じ母集団の「1着を逃した割合」。向きが逆の同じ値だとつなぎ、比べる基準（全レース）も添える（ファン評価 12/14） */}
           <span>
             下のイン崩れ注意度の「1着を逃した {ic.pct}%」の裏
-            {Number.isFinite(ic.basePct) && `。全レースでは ${100 - ic.basePct}%`}
+            {/* 全レースの割合（basePct）は予選・一般戦も含む全体。準優勝戦・優勝戦の基準にはならないので、その2つは注意度のカードと同じ注記にする（ファン評価 2周目） */}
+            {POOL[ic.round]
+              ? "。準優勝戦・優勝戦は、勝率差が違っても割合があまり変わらない"
+              : Number.isFinite(ic.basePct) && `。全レースでは ${100 - ic.basePct}%`}
           </span>
         </Figure>
       </div>
       <p className="oapc-one-disc">
-        AI の見込みは朝の出走表の材料、過去の割合は勝率の差だけで見た値で、条件が違うため一致しません。AI
+        AI の見込みは朝の出走表の材料、過去の割合は勝率の差などで絞った過去の実績で、条件が違うため一致しません。AI
         の見込みも過去の実績の割合も、このレースの結果を保証するものではありません。
       </p>
     </section>

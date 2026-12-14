@@ -119,7 +119,7 @@
   /* 過去の実績の棒は灰（予測の金と分ける）。件数少なめは数字も灰の字 */
   .oapc-one-v--past .oapc-vb i { background: var(--oapc-t3); box-shadow: inset 0 0 0 1px var(--text-secondary); }
   .oapc-one-v.low > b { color: var(--text-secondary); }
-  .oapc-one-s { grid-column: 2 / -1; display: flex; flex-direction: column; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .oapc-one-s { grid-column: 2 / -1; display: flex; flex-direction: column; word-break: auto-phrase; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .oapc-one-n { color: var(--text-primary); }
   .oapc-one-disc { max-width: 720px; margin: 0.75rem 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); word-break: auto-phrase; }
 }

@@ -83,6 +83,9 @@ test("準優勝戦・件数少なめは母数の文に出す", async ({ page }) 
   const past = page.getByTestId("oapc-one").locator(".oapc-one-v").nth(1);
   await expect(past).toContainText("準優勝戦だけで、1号艇と、他の艇で一番高い勝率の差が今日と同じくらいの全国の過去レース");
   await expect(past).toContainText("250件中（件数少なめ）");
+  // 全レースの割合は準優勝戦の基準にならないので出さず、注意度のカードと同じ注記にする
+  await expect(past).not.toContainText("全レースでは");
+  await expect(past).toContainText("勝率差が違っても割合があまり変わらない");
   // 件数少なめは数字を灰の字に
   await expect(past).toHaveClass(/low/);
 });
