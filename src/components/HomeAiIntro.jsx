@@ -71,12 +71,8 @@ function HomeAiIntro({ lastUpdated = null }) {
           <Link to="/accuracy">{t("home.aiIntro.accuracyLink")}</Link>{" "}
           <span>{t("home.aiIntro.hitRacesNote")}</span>
         </li>
-        {/* /ai-prediction は ja だけのページ。ボット向け（botPageModel の aiPrediction）と同じ文・同じ並び */}
-        {i18n.resolvedLanguage === "ja" && (
-          <li>
-            <AiPredictionEntryLink linkSource="top" withNote />
-          </li>
-        )}
+        {/* ja だけ。ボット向け（botPageModel の aiPrediction）と同じ文・同じ並び */}
+        {i18n.resolvedLanguage === "ja" && <li><AiPredictionEntryLink linkSource="top" withNote /></li>}
       </ul>
       <p>{t("home.aiIntro.method")}</p>
       <p className="home-ai-intro__tools-intro">
