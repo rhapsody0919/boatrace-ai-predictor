@@ -47,7 +47,7 @@ flowchart LR
 | 段 | 中身 | 置き場 |
 |---|---|---|
 | 0 | この設計・db-draft・ADR-0067 の追記の案の 12-13 の更新・ADR-0066 の追記の案（§9） | `docs/design/comment-ashi-rank/` |
-| 1 | 徳山・三国のコメントの毎日の取得と原文の表・場の可否の表（DB は db-apply が先）。ADR-0067 の追記の案を本体へ写すのが前提（オーナーの承認）。ADR-0101 の義務: 予算の表（scraping-load-budget の spec §4.5）の更新、`breakerUrls`・`hosts`、403 でその場を off | `api/cron/`・`scripts/lib/`（パーサーは `venueYosouPageParser.js`） |
+| 1 | 徳山・三国のコメントの毎日の取得と原文の表・場の可否の表（DB は db-apply が先）。ADR-0067 の追記の案を本体へ写すのが前提（オーナーの承認）。ADR-0101 の義務: 予算の表（scraping-load-budget の spec §4.5）の更新、`breakerUrls`・`hosts`、どちらかのページで 403 なら両場のジョブを off（同じ CMS の恐れ。ADR-0067 の追記の改め 2026-12-14） | `api/cron/`・`scripts/lib/`（パーサーは `venueYosouPageParser.js`） |
 | 2 | 入力の組み立て・記号の振り方・出力の検めの純関数を評価の台本から共通へ移し、評価の台本はそれを import（同じ推定量を保つ） | `scripts/lib/pure/commentRank*.js`・`scripts/analysis/comment-ashi-rank/` |
 | 3 | 受け口 API と見張りの cron（DB の順位・実行の記録は db-apply が先）。cron の vercel.json の行は作り手が変えられないので、オーナーの直接の依頼で別の chore の PR | `api/comment-rank/`・`api/_lib/apiGate.js`（除外）・`api/cron/` |
 | 4 | Mac の実行の台本・launchd の雛形・入れ方の文書 | `scripts/local/`（`.plist` は置き場の表の拡張子の外なので `.sh` に埋めるか行を足す）・`docs/operation/` |
