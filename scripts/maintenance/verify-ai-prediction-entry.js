@@ -7,14 +7,12 @@
  * 3. 入口の文字は画面（HomeAiIntro）と同じ定数 AI_PREDICTION_ENTRY から出る（字は spec のとおりに固定）
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { getLocaleT } from "../../api/_lib/botPage.js";
 import { aiIntroHtml } from "../../api/_lib/botPageHtml.js";
 import { buildTopModel } from "../../src/utils/botPageModel.js";
 import { AI_PREDICTION_ENTRY } from "../../src/pure/aiPredictionPage.js";
 
-const FIXTURE = new URL("../lib/__fixtures__/races-today/races-today-2026-10-11.json", import.meta.url);
-const fixtureText = readFileSync(FIXTURE, "utf8");
+import fixture from "../lib/__fixtures__/races-today/races-today-2026-10-11.json" with { type: "json" };
 
 let failures = 0;
 const check = async (name, fn) => {
@@ -28,7 +26,7 @@ const check = async (name, fn) => {
 };
 
 const modelOf = async (lang) =>
-  buildTopModel(JSON.parse(fixtureText), {
+  buildTopModel(structuredClone(fixture), {
     t: await getLocaleT(lang),
     today: "2026-10-11",
     nowHHMM: "12:00",
