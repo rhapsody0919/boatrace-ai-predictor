@@ -178,3 +178,10 @@ middleware.js ──(AI の UA で ADR-0089・0032 の対象)──▶ 今どお
 - 節名は title に入れる。URL だけで「{M/D}開幕の節」を組むと描画の後の title と食い違うため、材料の関数 `/api/page-head/v1/meet/{会場}-{初日}` が `race_series` を1行読む
 - 入切は他の種類と同じく `PAGE_HEAD_KINDS`。2026-12-05 の時点で、本番の `PAGE_HEAD_KINDS` に meet はまだ足されておらず、節の差し込みは切れている（足すのはオーナーの操作。窓口からオーナーへ頼む段、龍神の窓口の連絡による）
 - グランプリの節は画面が対象外（noindex）にするので、差し込みも素通り
+
+## /ai-prediction を足した（2026-12-14 追記）
+
+- 材料の要らない種類 `aiPrediction` を決定1の表に足した（`/ai-prediction`、ja 専用。設計は `docs/design/ai-prediction-page/spec.md`）。パスが1つだけなので `pageHeadRoute` が見て、title・description は画面と同じ定数（`src/pure/aiPredictionPage.js`）、canonical は `https://www.boat-ai.jp/ai-prediction`、JSON-LD は画面の Breadcrumb と同じ BreadcrumbList（ホーム → AI予想の仕組みと成績）を返す。API の関数は作らない（pastVenue と同じ形）
+- middleware の matcher に `/ai-prediction` を足した。入切は他の種類と同じ `PAGE_HEAD_KINDS`。**本番に入れるのは PAGE_HEAD_KINDS に aiPrediction を足す操作（オーナー）で、足すまでは差し込みが切れている**
+- 全 UA に同じ HTML を返す決定2は変えない。AI クローラーの静的スナップショット（ADR-0032）は別の PR（PR4）で、そちらが先に勝つ
+- 守り: `scripts/maintenance/verify-page-head-ai-prediction.js`

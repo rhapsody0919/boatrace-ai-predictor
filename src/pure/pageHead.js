@@ -11,6 +11,7 @@ const SITE_ORIGIN = "https://www.boat-ai.jp";
 export const PAGE_HEAD_ATTR = "data-page-head";
 
 const VENUE_CODE = "(?:[1-9]|1\\d|2[0-4])";
+const AI_PREDICTION_PATH = "/ai-prediction";
 const PAST_VENUE_PATH = new RegExp(`^/races/(\\d{4}-\\d{2}-\\d{2})/(${VENUE_CODE})$`);
 
 const isText = (v) => typeof v === "string" && v.trim() !== "";
@@ -25,9 +26,10 @@ function isCalendarDate(iso) {
 /**
  * head を差し込むページか。対象の外（0埋めの会場・実在しない日・言語の接頭辞つき等）は null
  * @param {string} pathname - デコード前のパス（クエリは含めない）
- * @returns {{kind: "pastVenue", date: string, venueCode: number} | null}
+ * @returns {{kind: "pastVenue", date: string, venueCode: number} | {kind: "aiPrediction"} | null}
  */
 export function pageHeadRoute(pathname) {
+  if (pathname === AI_PREDICTION_PATH) return { kind: "aiPrediction" };
   const m = PAST_VENUE_PATH.exec(pathname);
   if (m && isCalendarDate(m[1])) {
     return { kind: "pastVenue", date: m[1], venueCode: Number(m[2]) };
@@ -182,6 +184,24 @@ export function pastVenuePageHead({ date, venueCode, venueName, homeName, now = 
   const ld = breadcrumbListLd(getPastVenueBreadcrumbItems(homeName, date, venueCode, venueName, now));
   return {
     ...getDatedVenuePageMeta(venueName, date, venueCode, now),
+    jsonLd: ld ? [ld] : [],
+  };
+}
+
+/**
+ * /ai-prediction（AI予想の仕組みと成績。ja 専用、材料の要らない種類）の head 一式。title・description は画面と同じ値
+ * （呼び手が src/pure/aiPredictionPage.js から渡す）。JSON-LD は画面の Breadcrumb と同じ BreadcrumbList
+ * @param {{title: string, description: string, homeName: string}} input
+ */
+export function aiPredictionPageHead({ title, description, homeName }) {
+  const ld = breadcrumbListLd([
+    { name: homeName, url: "/" },
+    { name: "AI予想の仕組みと成績", url: AI_PREDICTION_PATH },
+  ]);
+  return {
+    title,
+    description,
+    canonical: `${SITE_ORIGIN}${AI_PREDICTION_PATH}`,
     jsonLd: ld ? [ld] : [],
   };
 }
