@@ -12,6 +12,7 @@ import {
   inFreeze,
   isScreenFile,
   matchesPattern,
+  migrationClashes,
   ownerFiles,
   ownerSession,
 } from "./windowPrRules.js";
@@ -198,3 +199,24 @@ assert.deepEqual(v({ files: ["src/pages/Top.jsx"], ownerApproved: true }), {
 });
 
 console.log("verify-window-pr-rules: OK");
+
+// マイグレーションの番号の衝突（12/14 に 235 が #4871 と #4884、#4884 と #4888 でぶつかった）
+{
+  const dir = "docs/db-migration/";
+  const master = [`${dir}234_a.sql`, `${dir}233_b.sql`];
+  const clashes = migrationClashes(
+    [
+      { number: 4871, files: [`${dir}235_x.sql`, "src/a.js"] },
+      { number: 4884, files: [`${dir}235_y.sql`] },
+      { number: 4888, files: [`${dir}236_z.sql`] },
+      { number: 4890, files: [`${dir}234_a.sql`] }, // 既にある物の編集は衝突でない
+      { number: 4891, files: [`${dir}233_c.sql`] }, // master に同じ番号
+    ],
+    master,
+  );
+  assert.deepEqual([...clashes.keys()], [4871, 4884, 4891]);
+  assert.match(clashes.get(4871)[0], /235 は #4884 と同じ/);
+  assert.match(clashes.get(4891)[0], /233 は master に既にある/);
+  assert.equal(migrationClashes([{ number: 1, files: [`${dir}235_x.sql`] }], master).size, 0);
+}
+console.log("OK: migrationClashes");
