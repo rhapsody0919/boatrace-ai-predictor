@@ -12,25 +12,15 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { isCancellationConfirmed } from "../../lib/cancellationStatus.js";
+import { buildRaceInput } from "../../lib/commentRankInput.js";
+// verify-llm-rank-shuffle.js がここから読む（本体は共通へ移した）
+export { shuffled } from "../../lib/commentRankInput.js";
 import { makeDayReader, mikuniPriorComment, prevDate } from "./build-features-2v.js";
-
-const LABELS = ["A", "B", "C", "D", "E", "F"];
 
 function readCsv(file) {
   const [head, ...lines] = fs.readFileSync(file, "utf8").trim().split("\n");
   const cols = head.split(",");
   return lines.map((l) => Object.fromEntries(l.split(",").map((v, i) => [cols[i], v])));
-}
-
-/** レースの鍵から決まる並べ替え（毎回同じ。salt を変えると独立の振り方。種は sha256、31倍の和は salt の1字違いで相関した） */
-export function shuffled(key, salt, xs) {
-  const h = crypto.createHash("sha256").update(`${key}/${salt}`).digest();
-  const a = [...xs];
-  for (let i = a.length - 1; i > 0; i -= 1) {
-    const j = h.readUInt32BE((i % 8) * 4) % (i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
 }
 
 /** 再現性の関門のレース: 場ごとに6艇そろいのうち sha256(key) の小さい順に n 件（着順を見ない無作為） */
@@ -54,15 +44,12 @@ export function buildRaces(reader, rows, salt) {
     if (text) byRace.get(key).boats.push({ boat: Number(r.boat_number), text });
   }
   return [...byRace.values()]
-    .filter((x) => x.boats.length >= 2)
-    .map((x) => {
-      const order = shuffled(x.key, salt, x.boats);
-      const labels = shuffled(x.key, `${salt}/label`, LABELS).slice(0, order.length);
-      return {
-        input: { key: x.key, items: order.map((b, i) => ({ label: labels[i], text: b.text })) },
-        label: { key: x.key, venue: x.venue, date: x.date, race: x.race, n: order.length, map: Object.fromEntries(order.map((b, i) => [labels[i], b.boat])) },
-      };
-    });
+    .map((x) => ({ x, built: buildRaceInput(x.key, salt, x.boats) }))
+    .filter(({ built }) => built !== null)
+    .map(({ x, built }) => ({
+      input: built.input,
+      label: { key: x.key, venue: x.venue, date: x.date, race: x.race, n: x.boats.length, map: built.map },
+    }));
 }
 
 function main(rawDir, resultsCsv, outDir, salt = "run1") {

@@ -13,6 +13,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { orderSchemaOf, userTextOf, validOrder } from "../../lib/commentRankInput.js";
+// verify-llm-rank-shuffle.js がここから読む（本体は共通へ移した）
+export { validOrder };
 
 const PROMPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "llm-rank-prompt.md");
 const arg = (name, dflt) => {
@@ -20,27 +23,14 @@ const arg = (name, dflt) => {
   return i > 0 ? process.argv[i + 1] : dflt;
 };
 
-/** 出力の順位が入力の記号のちょうど並べ替えか */
-export function validOrder(order, labels) {
-  return Array.isArray(order) && order.length === labels.length && [...order].sort().join() === [...labels].sort().join();
-}
-
-function schemaOf(labels) {
-  return JSON.stringify({
-    type: "object",
-    properties: { order: { type: "array", items: { type: "string", enum: labels }, minItems: labels.length, maxItems: labels.length } },
-    required: ["order"],
-  });
-}
-
 // アプリの中の会話から受け継いだ CLAUDE_CODE_* 等があると CLI が別の認証を探して失敗する（2026-12-13）。最小の環境で動かす
 const CLEAN_ENV = { HOME: process.env.HOME, PATH: process.env.PATH, USER: process.env.USER };
 
 function callClaude(race, model, cwd) {
   const labels = race.items.map((x) => x.label);
-  const user = race.items.map((x) => `${x.label}: ${x.text}`).join("\n");
+  const user = userTextOf(race.items);
   const args = ["-p", user, "--model", model, "--system-prompt-file", PROMPT, "--tools", "", "--setting-sources", "", "--strict-mcp-config",
-    "--disable-slash-commands", "--no-session-persistence", "--output-format", "json", "--json-schema", schemaOf(labels)];
+    "--disable-slash-commands", "--no-session-persistence", "--output-format", "json", "--json-schema", orderSchemaOf(labels)];
   return new Promise((resolve) => {
     execFile("claude", args, { cwd, env: CLEAN_ENV, timeout: 120000, maxBuffer: 4 << 20 }, (err, stdout, stderr) => {
       // 失敗の理由は stdout の JSON の result か stderr にある（コマンドの文はコメントを含むので残さない）
