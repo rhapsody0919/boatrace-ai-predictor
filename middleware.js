@@ -13,7 +13,7 @@
  *
  * 2. AIクローラー・SNSシェアボット向け静的スナップショット配信（ADR 0032）
  *    対象ボットのリクエストのみ、ビルド時生成済みの静的HTML（dist/ai-snapshots/）へ
- *    rewriteする（ブログ・翻訳記事・ブログ一覧・/winning-technique・選手ページ）。通常ユーザー・Googlebotの挙動には影響しない。
+ *    rewriteする（ブログ・翻訳記事・ブログ一覧・/winning-technique・/ai-prediction・選手ページ）。通常ユーザー・Googlebotの挙動には影響しない。
  *    / と /venue/1〜24 とその言語版（/en/ 等）と /today（?date= なし）は、同じ UA のときだけ関数（/api/bot-page/*）へ rewrite する（ADR 0089、BOA-848）
  *
  * 3. /api の関門（BOA-1110 段階3、ADR-0103、docs/design/public-api-lockdown/plan.md §2.2）
@@ -56,6 +56,8 @@ export const config = {
     "/admin/rules/:path*",
     "/blog/:path*",
     "/winning-technique",
+    // /ai-prediction の AI クローラー向けスナップショット（resolveSnapshotPath と同じパス）
+    "/ai-prediction",
     // resolveSnapshotPath に対象を足すだけでは配信されない。Vercel は
     // matcher に一致したパスでしか middleware を起動しないため、必ず両方に足す
     "/today",

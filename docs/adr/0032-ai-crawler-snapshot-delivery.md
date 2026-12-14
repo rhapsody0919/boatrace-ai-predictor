@@ -94,3 +94,11 @@ Preview 1本の CPU の約4割がブログ（155件）・翻訳記事・ブロ�
 
 - `middleware.js` の `matcher` に `/api/:path*` を足し、`/api/*` の要求すべてで middleware が動く（関門の判定は `api/_lib/apiGate.js`、観測の1行ログ）。スナップショットの振り分けとは別の分岐で、`/api/cron`・`/api/admin`・`/api/bot-page` は関門の除外のまま既存の分岐へ進む
 - 実行の環境は**未確認**（runtime の指定は無い）。2026-11-04 の Preview のビルドの記録には「middleware.js uses the deprecated "edge" runtime」と出たが、同じデプロイの Runtime Logs の middleware の行は `runtime=nodejs24.x` だった。ADR-0089 の「既定は Node.js」もこの上の「Edge Runtime（デフォルト）」も、どちらとも決められない。Edge の束ねは JSON の import 属性（`with { type: "json" }`）を読めず、ビルドが落ちた（段階3の初回）。関門の範囲の表は JS のモジュール（`api/_lib/searchBotIpRanges.js`）にした
+
+## 追記: /ai-prediction を足した（2026-12-14）
+
+- 配る対象に `/ai-prediction`（AI予想の仕組みと成績、ja 専用）を足した。`resolveSnapshotPath` が AI クローラーの UA にだけ `/ai-snapshots/ai-prediction.html` を返し、`middleware.js` の matcher にも同じパスを足した。人・Googlebot・言語の接頭辞つきは対象の外（今まで通り）
+- 作り方はブログ一覧と同じ（`scripts/generate-ai-snapshots.js` が dist/ を描いて保存）。今は固定の節だけの画面でライブ API に依らない。文は画面から取るので片方だけ古くならない。動く数字（公開後の実績など）を足すときは、ビルドから日が経つと食い違うので、スナップショットに入れる範囲を別に決める（ADR-0089 の関数へ移す案を含む）
+- 失敗は `status.json` の `aiPrediction` に出て、毎日の照合（`failedSnapshotGroups`）が拾う
+- 生の HTML の head（ADR-0114、全 UA に同じ）とは別の道で、AI クローラーの UA ではこちらが先に勝つ（middleware の既存の順序）。人と Googlebot の head は ADR-0114 の `aiPrediction`
+- 守り: `scripts/maintenance/verify-ai-prediction-snapshot.js`

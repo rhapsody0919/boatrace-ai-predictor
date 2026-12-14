@@ -127,6 +127,11 @@ export function resolveSnapshotPath(
     return "/ai-snapshots/winning-technique.html";
   }
 
+  // /ai-prediction（AI予想の仕組みと成績、ja 専用）。ビルドの時に画面を描いた HTML（固定の節だけ。動く数字は後の PR で足すときに別に決める）
+  if (pathname === "/ai-prediction") {
+    return "/ai-snapshots/ai-prediction.html";
+  }
+
   // /today は上の resolveBotPagePath で関数へ振り分ける（BOA-848 第2段）。?date= 付きは振り分けない（SPA のまま）。
   // ビルド時の /ai-snapshots/today.html（定義だけ）は戻すときのために残している
   if (pathname === "/today") return null;
