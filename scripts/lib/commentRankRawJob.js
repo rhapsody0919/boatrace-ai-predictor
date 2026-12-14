@@ -1,34 +1,41 @@
 /**
  * コメント順位（AI）の原文の取得（comment_rank_raw）の共通ラッパ向けハンドラー。api/cron/comment-rank-raw.js が呼ぶ。
  *
- * 対象日 D（05:40 指定）の朝に、徳山・三国の出走表のページから選手コメントの文だけを取り、原文の表へ版で積む。
+ * 対象日 D（05:30 指定、cron は 05:40・06:10・06:40）に、徳山・三国の出走表のページから選手コメントの文だけを取り、原文の表へ版で積む。
  *   - 徳山: D−1 のページ（評価の時点の規則。D の races に徳山があり、D−1 の races にも徳山があるときだけ。D−1 の R を取る）
  *   - 三国: D のページ（日付つきの履歴。D の races の R を取る）
- *   - races_init が live でまだ D を済ませていなければ待ち（incomplete）。最後の起動（finalRunAfterJst 以後）でも待ちなら error
+ *   - races_init が live でまだ D を済ませていなければ待ち（incomplete）。最後の起動（06:35 以後）でも待ち・取り残しがあれば error
  *   - D の races が全場で0件は error（朝の初期化の失敗の疑い）
- * 書き込みは live だけ。既存の版を読み、{挿入, 戻り} を決めて書く（commentRankRaw.js）。shadow は取得・解析だけ。
- * 設計: docs/design/comment-ashi-rank/daily-llm-rank.md §3 段1、db-draft.md の段1。取得の規則: ADR-0101・ADR-0067 の追記（2026-12-13）
+ *   - 場のページのパスが 403（politeFetch がパスのブレーカーを開く）なら、ジョブ自身を off にする（再開はオーナー）。2場は同じ CMS の
+ *     恐れがあるので両場とも止める（ADR-0101 の追記 2026-12-09（2）、ADR-0067 の追記 2026-12-13）
+ *   - 2場は並べず1場ずつ、同じ場のページの間は1秒（目安（根拠なし））
+ * 書き込みは live だけ（commentRankRawWriter.js）。shadow は取得・解析だけ。
+ * 設計: docs/design/comment-ashi-rank/daily-llm-rank.md §3 段1、db-draft.md の段1
  */
-import { buildRawRows, planRawWrites } from "./commentRankRaw.js";
+import { buildRawRows } from "./commentRankRaw.js";
+import { writeRawRows } from "./commentRankRawWriter.js";
 import { addDaysToDateString } from "./dateUtils.js";
 import { isFinalRound } from "./eveDeadlinesJob.js";
 import { getRaceSchedule } from "./raceSchedule.js";
+import { setModeOff } from "./boatcast/oritenBackfillIo.js";
+import { BreakerOpenError } from "./scrapeJobs/circuitBreaker.js";
+import { pathKeyOf } from "./scrapeJobs/politeFetch.js";
 import { SCRAPE_JOBS } from "./scrapeJobs/registry.js";
 import { runVenueDailyJob } from "./scrapeJobs/venueDailyJob.js";
-import { reasonFromError } from "./scrapeJobs/venueJobSupport.js";
-import { findDriftAlerts } from "./venueMotorStats/driftHealth.js";
+import { previouslySettledVenues, reasonFromError } from "./scrapeJobs/venueJobSupport.js";
 import { createHtmlFetcher } from "./venueEntryCourseStats/scrape.js";
 import { parseMikuniGroupSyussou, parseTokuyamaSyussou } from "./venueYosouPageParser.js";
 
-export const COMMENT_RANK_RAW_TABLE = "comment_rank_raw_comments";
-const SAME_VENUE_DELAY_MS = 1000; // 同じ場のページの間（目安（根拠なし）。過去分の一回きりの取得は4秒、定時は1日最大24件）
-
+const JOB = "comment_rank_raw";
+const SAME_VENUE_DELAY_MS = 1000;
 const ymd = (d) => d.replaceAll("-", "");
+const [TOKUYAMA_PATH, MIKUNI_PATH] = SCRAPE_JOBS[JOB].breakerUrls;
+
 export const COMMENT_RANK_SITES = Object.freeze([
-  { venueCode: 18, name: "徳山", pageOffsetDays: -1, parse: parseTokuyamaSyussou,
-    url: (d, r) => `https://www.boatrace-tokuyama.jp/modules/yosou/syussou.php?day=${ymd(d)}&race=${r}&if=1` },
-  { venueCode: 10, name: "三国", pageOffsetDays: 0, parse: parseMikuniGroupSyussou,
-    url: (d, r) => `https://www.boatrace-mikuni.jp/modules/yosou/group-syussou.php?day=${ymd(d)}&race=${r}&if=1` },
+  { venueCode: 18, name: "徳山", pageOffsetDays: -1, parse: parseTokuyamaSyussou, blockKey: pathKeyOf(TOKUYAMA_PATH),
+    url: (d, r) => `${TOKUYAMA_PATH}?day=${ymd(d)}&race=${r}&if=1` },
+  { venueCode: 10, name: "三国", pageOffsetDays: 0, parse: parseMikuniGroupSyussou, blockKey: pathKeyOf(MIKUNI_PATH),
+    url: (d, r) => `${MIKUNI_PATH}?day=${ymd(d)}&race=${r}&if=1` },
 ]);
 
 /** D と D−1 の races から、取る場とページの日・R を決める（純関数） */
@@ -42,6 +49,13 @@ export function planSites(date, scheduleD, schedulePrev) {
   });
 }
 
+/** 構造の変化の疑いを知らせる（unrecognized は1日目、開催のある場の no_data_rows は2日続いたら。日数は目安（根拠なし）） */
+export function findCommentRankDriftAlerts(health) {
+  return Object.entries(health)
+    .filter(([, h]) => (h.lastReason === "unrecognized" && h.consecutiveFailDays >= 1) || (h.lastReason === "no_data_rows" && h.consecutiveFailDays >= 2))
+    .map(([venueCode, h]) => ({ venueCode, consecutiveFailDays: h.consecutiveFailDays, lastReason: h.lastReason }));
+}
+
 /** races_init が live で、まだ D を済ませていないか */
 async function waitingForRacesInit(client, date) {
   const { data, error } = await client.from("scrape_job_state").select("mode, last_target_date").eq("job", "races_init").maybeSingle();
@@ -49,35 +63,9 @@ async function waitingForRacesInit(client, date) {
   return data?.mode === "live" && data.last_target_date !== date;
 }
 
-/** 書き込み: 鍵の既存の版を読み、挿入と戻りを書く。書いた件数を返す */
-export async function writeRawRows(client, rows) {
-  const existing = [];
-  for (const v of [...new Set(rows.map((r) => r.venue_code))]) {
-    const mine = rows.filter((r) => r.venue_code === v);
-    const { data, error } = await client
-      .from(COMMENT_RANK_RAW_TABLE)
-      .select("venue_code, racer_id, comment_date, text_sha256, became_latest_at")
-      .eq("venue_code", v)
-      .in("comment_date", [...new Set(mine.map((r) => r.comment_date))])
-      .in("racer_id", [...new Set(mine.map((r) => r.racer_id))])
-      .order("racer_id").order("comment_date").order("text_sha256")
-      .range(0, 9999); // 1場1日の鍵は最大約300、版はその数倍（1000行の既定で黙って切らない）
-    if (error) throw new Error(`コメント順位の原文: 既存の版の読みに失敗（全行を書かない）: ${error.message}`);
-    existing.push(...data);
-  }
-  const { inserts, returns } = planRawWrites(existing, rows);
-  if (inserts.length) {
-    const { error } = await client.from(COMMENT_RANK_RAW_TABLE).upsert(inserts, { onConflict: "venue_code,racer_id,comment_date,text_sha256", ignoreDuplicates: true });
-    if (error) throw new Error(`コメント順位の原文: 挿入に失敗: ${error.message}`);
-  }
-  for (const k of returns) {
-    const { error } = await client.from(COMMENT_RANK_RAW_TABLE).update({ became_latest_at: new Date().toISOString() }).match(k);
-    if (error) throw new Error(`コメント順位の原文: 戻りの更新に失敗: ${error.message}`);
-  }
-  return inserts.length + returns.length;
-}
+class SiteBlockedError extends Error {}
 
-/** 1場のページを逐次に取り、行にする */
+/** 1場のページを逐次に取り、行にする。パスの 403 は SiteBlockedError、ほかの取得の失敗は reason */
 async function scrapeSite(site, { fetchHtml, sleep, shouldStop }) {
   const pages = [];
   for (const [i, race] of site.races.entries()) {
@@ -86,13 +74,18 @@ async function scrapeSite(site, { fetchHtml, sleep, shouldStop }) {
     try {
       pages.push({ race, url, parsed: site.parse(await fetchHtml(url)) });
     } catch (error) {
+      if (error instanceof BreakerOpenError && error.hostKey === site.blockKey) throw new SiteBlockedError(`${site.name}のページが拒否（403）: ${url}`);
       return { rows: [], reason: reasonFromError(error) };
     }
     if (i < site.races.length - 1) await sleep(SAME_VENUE_DELAY_MS);
   }
-  const { rows, anomalies } = buildRawRows({ venueCode: site.venueCode, pageDate: site.pageDate, pages });
-  if (anomalies.length) return { rows: [], reason: "unrecognized" }; // 構造の変化の疑い（health が日を数え、続けば知らせる）
-  return { rows, reason: rows.length ? null : "no_data_rows" };
+  const { rows, anomalies, conflicts } = buildRawRows({ venueCode: site.venueCode, pageDate: site.pageDate, pages });
+  if (anomalies.length) return { rows, reason: "unrecognized", conflicts };
+  if (rows.length === 0) return { rows, reason: "no_data_rows", conflicts };
+  // 開催の R のページの一部が空: 書けた分は書き、済みにせず補足の起動で取り直す
+  const okPages = pages.filter((p) => p.parsed.status === "ok").length;
+  if (okPages < site.races.length) return { rows, reason: null, stoppedEarly: true, conflicts };
+  return { rows, reason: null, conflicts };
 }
 
 /**
@@ -105,28 +98,60 @@ export async function runCommentRankRawJob(
     getSchedule = getRaceSchedule,
     fetchHtml = createHtmlFetcher(ctx.politeFetch),
     write = writeRawRows,
+    stop = setModeOff,
     sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
-    finalRunAfterJst = SCRAPE_JOBS.comment_rank_raw.finalRunAfterJst,
+    finalRunAfterJst = SCRAPE_JOBS[JOB].finalRunAfterJst,
   } = {},
 ) {
   const date = ctx.targetDate;
   if (!date) throw new Error("対象日を解決できません（ctx.targetDate がありません）");
   const final = isFinalRound(ctx.now(), date, finalRunAfterJst);
+  const prev = ctx.state?.last_report ?? null;
+  // 早く返すときは、日付を照らした settledVenues と health だけを引き継ぐ（前日の済み・知らせを持ち越さない。motorPretestJob の carry）
+  const carry = (extra) => ({
+    date, mode: ctx.mode, health: structuredClone(prev?.health ?? {}),
+    settledVenues: [...previouslySettledVenues(prev, date, ctx.mode)], alerts: [], ...extra,
+  });
+  const fail = (error, extra) => ({ outcome: "error", error, report: carry(extra) });
+
   if (await waitingForRacesInit(ctx.client, date)) {
-    if (final) return { outcome: "error", error: `races_init が ${date} を最後の起動までに済ませていない`, report: { date, mode: ctx.mode, waiting: "races_init" } };
-    return { rowsWritten: 0, incomplete: true, report: { ...(ctx.state?.last_report ?? {}), date, mode: ctx.mode, waiting: "races_init" }, body: { waiting: "races_init" } };
+    if (final) return fail(`races_init が ${date} を最後の起動までに済ませていない`, { waiting: "races_init" });
+    return { rowsWritten: 0, incomplete: true, report: carry({ waiting: "races_init" }), body: { waiting: "races_init" } };
   }
   const scheduleD = await getSchedule(date, { throwOnError: true, client: ctx.client });
-  if (scheduleD.length === 0) return { outcome: "error", error: `対象日${date}の races が0件（朝の初期化の失敗の疑い）`, report: { date, mode: ctx.mode, skipped: "no_schedule" } };
+  if (scheduleD.length === 0) return fail(`対象日${date}の races が0件（朝の初期化の失敗の疑い）`, { skipped: "no_schedule" });
   const schedulePrev = await getSchedule(addDaysToDateString(date, -1), { throwOnError: true, client: ctx.client });
   const sites = planSites(date, scheduleD, schedulePrev);
-  return runVenueDailyJob(ctx, {
-    venues: sites,
-    scrapeVenue: (site) => scrapeSite(site, { fetchHtml, sleep, shouldStop: ctx.shouldStop }),
-    writeRows: (rows) => write(ctx.client, rows),
-    findDriftAlerts,
-    nameByCode: Object.fromEntries(COMMENT_RANK_SITES.map((s) => [String(s.venueCode), s.name])),
-    concurrency: 2,
-    reportExtra: { sites: sites.map((s) => ({ venueCode: s.venueCode, pageDate: s.pageDate, races: s.races.length })) },
-  });
+  const conflicts = {};
+
+  let result;
+  try {
+    result = await runVenueDailyJob(ctx, {
+      venues: sites,
+      scrapeVenue: async (site) => {
+        const r = await scrapeSite(site, { fetchHtml, sleep, shouldStop: ctx.shouldStop });
+        conflicts[site.venueCode] = r.conflicts ?? 0;
+        return r;
+      },
+      writeRows: async (rows) => {
+        const { inserted, returned } = await write(ctx.client, rows);
+        return inserted + returned;
+      },
+      findDriftAlerts: findCommentRankDriftAlerts,
+      nameByCode: Object.fromEntries(COMMENT_RANK_SITES.map((s) => [String(s.venueCode), s.name])),
+      concurrency: 1,
+      reportExtra: { sites: sites.map((s) => ({ venueCode: s.venueCode, pageDate: s.pageDate, races: s.races.length })), conflicts },
+    });
+  } catch (error) {
+    if (!(error instanceof SiteBlockedError)) throw error;
+    await stop(ctx.client, JOB, error.message);
+    // 失敗の形で返すと共通ラッパは report を残さない。成功の形で selfStopped と知らせを残す（監視は off でも selfStopped を読む。oritenBackfillJob と同じ）
+    const until = new Date(ctx.now().getTime() + 3 * 24 * 3600000).toISOString();
+    const alerts = [{ key: "self_stopped", text: `コメント順位の原文の取得が自分を off にしました（両場、再開はオーナー）: ${error.message}`, until }];
+    return { rowsWritten: 0, report: carry({ selfStopped: error.message, alerts }), body: { selfStopped: error.message } };
+  }
+  if (final && result.incomplete) {
+    return { ...result, outcome: "error", error: `最後の起動でも取り残しがある（${date}）: ${JSON.stringify(result.body)}` };
+  }
+  return result;
 }

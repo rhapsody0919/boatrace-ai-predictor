@@ -11,9 +11,9 @@
  *   live                comment_rank_raw_comments へ書く（原文の表のマイグレーションの適用後）
  *
  * cron 式（vercel.json、オーナーの別の chore の PR で足す）は UTC。JST 換算:
- *   `40 20 * * *`  05:40 JST（races_init が D を済ませていなければ待ち）
+ *   `40 20 * * *`  05:40 JST（races_init が D を済ませていなければ待ち。指定は 05:30）
  *   `10 21 * * *`  06:10 JST（補足）
- *   `40 21 * * *`  06:40 JST（最後。まだ待ちなら error → scrape-monitor の Slack）
+ *   `40 21 * * *`  06:40 JST（最後＝06:35 以後。まだ待ち・取り残しなら error → scrape-monitor の Slack）
  *
  * maxDuration はレジストリ（comment_rank_raw.maxDurationSec）と同じ値をリテラルで書く。
  */
@@ -21,7 +21,7 @@ import { createScrapeCronHandler } from "../../scripts/lib/scrapeJobs/cronWrappe
 import { runCommentRankRawJob } from "../../scripts/lib/commentRankRawJob.js";
 
 export const config = {
-  maxDuration: 120,
+  maxDuration: 300,
 };
 
 export default createScrapeCronHandler({
