@@ -274,7 +274,7 @@ function FirstSecond({ p, res }) {
   );
 }
 
-function AllTrifecta({ ranked, res, resRank, rankText }) {
+function AllTrifecta({ ranked, res, resRank, rankText, lowFrom }) {
   const list = useRef(null);
   // スマホの箱（中のスクロール）では、開いたときに結果の行を箱の中だけ送って見せる（ページは動かさない）
   const onToggle = (e) => {
@@ -283,15 +283,31 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
     if (!e.currentTarget.open || !li || ol.scrollHeight <= ol.clientHeight) return;
     ol.scrollTop = li.offsetTop - ol.offsetTop - ol.clientHeight / 2;
   };
+  // PC（1024px 以上、6列の出る幅）は1着の艇ごとの6列（B2、オーナー承認 2026-12-14）。DOM は高い順のまま（スマホ・読み上げの順）で、
+  // CSS の order で「1着の艇 × 艇の中の高い順」に並べ替える。列の頭はその艇が1着の20通りの和
+  const seen = BOATS.map(() => 0);
+  const order = ranked.map(({ combo }) => (combo[0] - 1) * 20 + seen[combo[0] - 1]++);
+  const firstSum = BOATS.map((b) => ranked.reduce((s, { combo, p: q }) => s + (combo[0] === b ? q : 0), 0));
   return (
     <details className="oapc-all" onToggle={onToggle}>
-      <summary>3連単の全120通りの見込み（高い順）{res && <span className="oapc-nw">・結果の組は{rankText}</span>}</summary>
+      <summary>
+        3連単の全120通りの見込み（高い順）<span className="oapc-by1-note">・列は1着の艇ごと、列の中は高い順（左の数字は120通りの順位）</span>
+        {res && <span className="oapc-nw">・結果の組は{rankText}</span>}</summary>
+      <div className="oapc-by1" aria-hidden="true">
+        {BOATS.map((b, i) => (
+          <span key={b}>
+            <BoatBadge n={b} size="sm" />
+            が1着 <b>{pctText(firstSum[i])}</b>
+          </span>
+        ))}
+      </div>
       <ol ref={list}>
         {ranked.map(({ combo, p: q }, n) => {
           const isRes = n + 1 === resRank;
           return (
-            <li key={combo.join("-")} className={[q < 0.0005 && "lo", isRes && "res"].filter(Boolean).join(" ") || undefined}>
-              <span className="n">{n + 1}</span>
+            <li key={combo.join("-")} style={{ "--oapc-o": order[n] }} className={[q < 0.0005 && "lo", isRes && "res"].filter(Boolean).join(" ") || undefined}>
+              {/* 結果の組が「0.1%未満」なら順位を言い切らず見出しと同じ「N〜」（ファン評価 12/14、6列で最下段の太字が目立った） */}
+              <span className="n">{isRes && lowFrom > 0 && n + 1 >= lowFrom ? `${lowFrom}〜` : n + 1}</span>
               {combo.join("-")}
               <b>{pct1(q)}</b>
               {/* 120通りの1行は狭く札が入らない（768px 以上ではみ出た）。見た目は枠と太字の順位、札の語は読み上げだけ。順位は summary と結論の行にも出す */}
@@ -300,7 +316,9 @@ function AllTrifecta({ ranked, res, resRank, rankText }) {
           );
         })}
       </ol>
-      <p className="oapc-sum">120通りを足すと100%</p>
+      <p className="oapc-sum">
+        120通りを足すと100%<span className="oapc-by1-note">。列の頭は、その艇が1着になる20通りの見込みの和</span>
+      </p>
     </details>
   );
 }
@@ -337,7 +355,7 @@ export default function OuterAlertPredictionCards({ raceId, players = [], result
       <FinishRows raceId={raceId} row={state.row} players={players} />
       <FirstSecond p={state.row.p_trifecta} res={resAt >= 0 ? res : null} />
       <section className="oapc-card oapc-card--all">
-        <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} rankText={rankText} />
+        <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} rankText={rankText} lowFrom={lowFrom} />
         <p className="oapc-disc">
           AI
           の見込みで、舟券の買い目ではありません。結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
