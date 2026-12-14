@@ -13,7 +13,7 @@ import {
   MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
 import RacePinButton from "./RacePinButton.jsx";
-import { neighborRaces, raceStateLabel } from "./myRaceState.js";
+import { HHMM_JST, neighborRaces, raceStateLabel } from "./myRaceState.js";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { isRaceCancelled } from "../../utils/raceCancellation.js";
 import { parseRaceId } from "../../pure/raceId.js";
@@ -25,9 +25,6 @@ import { useDragOrder, useLayoutActions } from "../../hooks/useMyBoardEdit.js";
 import { itemKey, LAYOUT_LIMIT } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
 import { trackEvent } from "../../utils/analytics.js";
-
-// 「HH:MM 時点」は締切と同じ日本時間で書く（端末の時計の地域に依らない）
-const HHMM_JST = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 // card の id の「.」は i18next の区切りなので、訳のキーでは「_」にする
 const raceNameKey = (card) => `myBoard.raceParts.${card.replaceAll(".", "_")}`;
