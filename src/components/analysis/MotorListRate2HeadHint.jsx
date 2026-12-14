@@ -39,6 +39,16 @@ function listPeriod(t, cols) {
       // 一覧のマスに「N走中」が出ているときだけ、その読み方を続ける（マスの長い文を「?」へ移した。オーナー 2026-12-12）
       (cols.hasPriorRuns ? t("analysis.motor.freshPriorRunsHint") : ""),
     power: listPeriodPower(t, cols),
+    // 3連率: 最初の節は全艇が自前の値（motorRate3View。2連率の文と同じ書き方）、過去レースは2連率と同じ公式の累計、当日のレースは機力指数と同じ再計算（recalcMotorRows の actual_rate3）。
+    // 前検は節の前検日の値で節の中では変わらない（fetchPretestByRacer）。列があるときだけ書く
+    rate3: t(
+      cols.firstMeet
+        ? "analysis.motor.listPeriodRate3Fresh"
+        : cols.officialMode
+          ? "analysis.motor.listPeriodRate3Official"
+          : "analysis.motor.listPeriodRate3Recalc",
+    ),
+    pretest: cols.hasPretest ? t("analysis.motor.listPeriodPretest") : "",
     venue: venue ?? "",
   }).trim();
 }
