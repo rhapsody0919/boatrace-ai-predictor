@@ -137,3 +137,38 @@
     min-height: 488px;
   }
 }
+
+/* 広い幅の割り付け（オーナー 12/15「右にスペースがある」）。カードの幅で切り替える（会場ページと会場タブで親の幅が違うため）。
+   帯と数字3つを 720px で止めていたのを、広い幅では帯が残りを使い、数字3つは右の列（縦3行）へ。リンクも横いっぱい */
+.vdw-card { container-type: inline-size; }
+
+@container (min-width: 760px) {
+  .vdw-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    column-gap: var(--spacing-5);
+    align-items: start;
+  }
+
+  .vdw-strip { max-width: none; }
+
+  .vdw-tiles, .vdw-detail, .vdw-go { max-width: none; }
+
+  .vdw-body .vdw-tiles {
+    flex-direction: column;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-3);
+    padding: 0 0 0 var(--spacing-4);
+    border-top: 0;
+    border-bottom: 0;
+    border-left: var(--border-width-1) solid var(--border-hairline);
+  }
+
+  /* 数字の真下に札（左右の端に離すと、280px でも目が往復する。visual-designer 12/15） */
+  .vdw-body .vdw-tile {
+    flex: none;
+    align-items: flex-start;
+  }
+
+  .vdw-body .vdw-tiles__more { text-align: left; }
+}

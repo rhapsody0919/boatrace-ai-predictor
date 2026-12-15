@@ -154,7 +154,9 @@
       "compass": "（{{compass}}風）",
       "at": "，{{race}}R 賽前資訊"
     },
-    "footnote": "統計{{from}}〜{{to}}的{{count}}場比賽（不含停賽、不成立）。全國數值為同期間{{nationalCount}}場比賽。4〜6道第1名次數較少，賽場的排名可能逐年變動。僅為過去的統計，不代表未來結果。",
+    "footnote": "{{from}}〜{{to}}的{{count}}場比賽。全國數值為同期間{{nationalCount}}場比賽。",
+    "footnoteMore": "不含停賽、不成立。僅為過去的統計，不代表未來結果。",
+    "rankNote": "排名依1道第1名比例由高到低，前後數名可能在偶然範圍內互換。",
     "waterType": {
       "fresh": "淡水",
       "brackish": "汽水",

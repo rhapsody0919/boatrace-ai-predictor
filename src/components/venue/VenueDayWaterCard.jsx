@@ -85,7 +85,7 @@ function Tiles({ summary }) {
     [summary.avgPayout == null ? "—" : `¥${Math.round(summary.avgPayout).toLocaleString()}`, "avgPayout"],
   ];
   return (
-    <>
+    <div className="vdw-tiles-wrap">
       <button type="button" className="vdw-tiles" aria-expanded={open} onClick={() => setOpen((v) => !v)} data-testid="venue-day-water-tiles">
         {tiles.map(([value, key]) => (
           <span key={key} className="vdw-tile">
@@ -101,7 +101,7 @@ function Tiles({ summary }) {
           <CourseWinBreakdown summary={summary} />
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -115,8 +115,11 @@ function Weather({ latest, conditions, summary, venueCode, date }) {
   return (
     <>
       <Now latest={latest} venueCode={venueCode} date={date} />
-      <VenueDayStrip strip={strip} current={latest.raceNumber} />
-      {summary.raceCount > 0 && <Tiles summary={summary} />}
+      {/* 広い幅（カードが 760px 以上）では、帯を左いっぱいに伸ばし、数字3つを右の列へ置く（右が空いた、オーナー 12/15）。狭い幅は縦に積む */}
+      <div className="vdw-body">
+        <VenueDayStrip strip={strip} current={latest.raceNumber} />
+        {summary.raceCount > 0 && <Tiles summary={summary} />}
+      </div>
       {sector && (
         <a className="vdw-go" href={`#${VENUE_WIND_SECTION_ID}`} data-testid="venue-day-water-link">
           <span>{t("venueDayWater.link", { bin: t(`weatherInEscape.bins.${sector}`), sub: t(sector === "calm_cross" ? "venueDayWater.calmSub" : `weatherInEscape.binSubs.${sector}`) })}</span>
