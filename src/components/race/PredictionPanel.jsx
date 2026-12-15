@@ -50,6 +50,8 @@ const PRE_RACE_TOOLS_HIDDEN_TABS = [
   SONAR_RACE_TAB,
   "oddsList",
   "meet",
+  // 会場タブは枠番別傾向をタブの中に持つ（オーナー 2026-12-15）。下に出走表・枠番傾向を重ねない
+  "venue",
 ];
 
 function PredictionPanel({
