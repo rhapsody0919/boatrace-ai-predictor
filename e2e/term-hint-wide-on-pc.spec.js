@@ -23,6 +23,9 @@ async function openLongHint(page, width, height) {
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await page.locator(".race-tabs-btn", { hasText: /^枠別情報$/ }).click();
   const button = page.locator(".rsc-title .term-hint__button");
+  await expect(button).toBeVisible({ timeout: 60000 });
+  // 字の読み込みが終わってから開く（終わる前に開くと中身を短く測り、広げる判定が揺れる）
+  await page.evaluate(() => document.fonts.ready);
   await button.evaluate((n) => n.scrollIntoView({ block: "center" }));
   const box = await button.boundingBox();
   await button.click();
