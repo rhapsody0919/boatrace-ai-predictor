@@ -10,12 +10,14 @@ import { formatGenerationDate } from "../../utils/motorGeneration";
 import TermHintButton from "../race/TermHintButton";
 import { translatePartName } from "../race/raceIndicators";
 
-export function ChampionshipHistorySection({ championshipHistory }) {
+export function ChampionshipHistorySection({ championshipHistory, embedded = false }) {
   const { t } = useTranslation();
   return (
     <>
       <h3 className="selected-motor-heading">
         {t("analysis.motor.championshipHistoryHeading")}
+        {/* レース詳細のタブ（embedded）では、数え方の注記は見出しの「?」の中（オーナー 2026-12-15「ドリルダウンしたページも文字が多い」） */}
+        {embedded && <TermHintButton termKey="motorChampionshipHistory" explanation={t("analysis.motor.championshipHistoryNote").replace(/^💡\s*/u, "")} />}
       </h3>
       {championshipHistory.wins.length > 0 ? (
         <ul className="history-list">
@@ -37,9 +39,11 @@ export function ChampionshipHistorySection({ championshipHistory }) {
             : t("analysis.motor.championshipHistoryEmpty")}
         </div>
       )}
-      <p className="table-note">
-        {t("analysis.motor.championshipHistoryNote")}
-      </p>
+      {!embedded && (
+        <p className="table-note">
+          {t("analysis.motor.championshipHistoryNote")}
+        </p>
+      )}
     </>
   );
 }

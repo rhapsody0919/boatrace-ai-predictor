@@ -67,13 +67,36 @@ function officialSitePeriod(t, { statsPeriodStart = null, statsPeriodEnd = null,
   return t("analysis.motor.officialSitePeriodSinceSwap", { date: slashDate(scrapedDate) });
 }
 
-export function FreshnessBadgeRow({ venueMotorStats }) {
+// 注記の頭の絵文字（💡）は「?」の中の文の途中に残るので外す
+const withoutBulb = (text) => text.replace(/^💡\s*/u, "");
+
+// 鮮度の「?」。レース詳細のタブ（embedded）では、会場公式サイトの値の断り（節の終わりにしか更新されず、機力指数・使用履歴と走数が合わないことがある）と
+// 順位に添えた2連率の切り捨ての断りも、ここに書く（画面の段落をやめた。オーナー 2026-12-15「モーターを選択してドリルダウンしたページも文字が多い」）
+function freshnessExplanation(t, { venueMotorStats, venueMotorRanking }) {
+  const hasStats = venueMotorStats && !venueMotorStats.fetchFailed;
+  if (!hasStats && !venueMotorRanking) return undefined;
+  return [
+    t("termHints.motorFreshness"),
+    withoutBulb(t("analysis.motor.officialSnapshotNote")),
+    venueMotorRanking && t("analysis.motor.venueRankRoundingNote"),
+  ]
+    .filter(Boolean)
+    .join("");
+}
+
+export function FreshnessBadgeRow({ venueMotorStats, venueMotorRanking = null, embedded = false }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
       icon="🔧"
       label={t("analysis.motor.freshnessLabel")}
-      hint={<TermHintButton termKey="motorFreshness" period={officialSitePeriod(t, venueMotorStats ?? {})} />}
+      hint={
+        <TermHintButton
+          termKey="motorFreshness"
+          period={officialSitePeriod(t, venueMotorStats ?? {})}
+          explanation={embedded ? freshnessExplanation(t, { venueMotorStats, venueMotorRanking }) : undefined}
+        />
+      }
       badges={[
         venueMotorStats?.raceCount !== null &&
           venueMotorStats?.raceCount !== undefined && {
@@ -241,16 +264,17 @@ function DrillView({ m, v }) {
 
       <PowerIndexSummary powerIndex={powerIndex} tone={v.drillPowerIndexTone} generationStart={generationStart} periodDays={periodDays} />
 
-      <FreshnessBadgeRow venueMotorStats={venueMotorStats} />
+      <FreshnessBadgeRow venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} embedded={m.embedded} />
 
       <VenueRankBadgeRow venueMotorRanking={venueMotorRanking} />
 
       <DrillRecordCards venueMotorStats={venueMotorStats} trendHas1={Boolean(v.chartData?.some((row) => row.motor_1rate != null))} />
-      <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />
+      {/* レース詳細のタブ（embedded）では、この断りは鮮度の「?」の中 */}
+      {!m.embedded && <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />}
 
       <WakuSection m={m} v={v} />
 
-      <ChampionshipHistorySection championshipHistory={championshipHistory} />
+      <ChampionshipHistorySection championshipHistory={championshipHistory} embedded={m.embedded} />
 
       <RateTrendSection chartData={v.chartData} trendData={trendData} drillTallyState={v.drillTallyState} firstRatedIndex={v.firstRatedIndex} emptyKey={v.emptyKey} />
 
