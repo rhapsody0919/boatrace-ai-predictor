@@ -3,7 +3,7 @@
 import { test, expect } from "../fixtures.js";
 import { gotoAndSettle } from "./helpers.js";
 
-test("トップの AI 予想の節とブログ節が、PC で広い列に割り付けられ、1199px 以下では1列のまま", async ({
+test("トップの AI 予想の節とブログ節が、PC で広い列に割り付けられ、1199px 以下では1列のまま @blog", async ({
   page,
 }) => {
   await gotoAndSettle(page, "/");
