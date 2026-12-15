@@ -274,7 +274,7 @@ function MotorListArea({ m, v, scroll, scrollRef }) {
     <>
       <div ref={nowRef} className="mtc-now-anchor">
         <MotorViewHead view="now" metric={metric}
-          nowHint={{ clipped: v.showPeriodToggle && v.clippedByGeneration, rowClick: m.drillDownMotor === null && !m.racePreGeneration, best: v.hasHighlightedCell }} />
+          nowHint={{ clipped: v.showPeriodToggle && v.clippedByGeneration, rowClick: m.drillDownMotor === null && !m.racePreGeneration, best: v.hasHighlightedCell, parts: true, power: !m.drillPreGeneration }} />
       </div>
       {list}
       <section className="mtc-trend-section">
@@ -340,7 +340,8 @@ export function MotorFooterNotes({ m, v }) {
       {drillDownMotor === null && focusedBoat !== null && (
         <p className="table-note">{t("analysis.motor.focusedRowNote")}</p>
       )}
-      {!drillPreGeneration && (
+      {/* レース詳細のタブの一覧では、機力指数の意味は「今の値」の見出しの「?」の中（オーナー 2026-12-15） */}
+      {!drillPreGeneration && !(m.embedded && drillDownMotor === null) && (
         <p className="table-note">{t("analysis.motor.powerIndexNote")}</p>
       )}
     </>

@@ -3459,6 +3459,8 @@
       "venueRankSourceNote": "Different sources, so bar and rank can disagree",
       "motorRiderMixNote": "A motor's top-2 rate also reflects the skill of the racers who used it",
       "venueRankPeriodEnd": "through {{date}} (venue official site tally)",
+      "sourceShortNote": "Source: BOAT RACE official website (pre-test, official top-2 rate). Top-2/top-3 rates and power index are calculated by Ryujin Radar.",
+      "sourceShortNotePast": "Source: BOAT RACE official website (race-card values). Rates for boats with an official 0, and the power index, are calculated by Ryujin Radar.",
       "officialSourceNote": "Note: \"Trial\" and \"Official top-2 (series start)\" are shown exactly as published on the BOAT RACE Official Website (fixed when the series starts; they do not change mid-series). \"Top-2 rate\", \"Top-3 rate\" and the power index are our own recalculations counted from the motor changeover.",
       "officialModeSourceNote": "※ For past races, \"Top-2 rate\", \"Top-3 rate\" and \"Trial\" are the BOAT RACE official website values as of the race card. In the list, the \"Power index\" is shown only for today's races (tap a row to see the value up to just before this race).",
       "venueColsPastNote": " {{venueCols}} are the latest values from each venue's official website on or before the race date.",
@@ -4605,7 +4607,7 @@
     "motorGenTrendRate2": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
     "motorGenTrendRate3": "Not drawn before {{n}} runs because chance swings are large. The riders' skill is not adjusted for. The horizontal axis is days since the motor swap, the same for all six. Tap the chart to show the selected boat's racer, finishes and value for that meet below it (the latest meet before tapping). Tap a boat below to draw it in bold.",
     "motorGenTrendExhibitionDiff2": "Average of the exhibition time minus that race's 6-boat average. Higher is faster; −0.03 means 0.03 sec faster than the average. Changes that make everyone faster (season, water) cancel out. The riders' weight and skill are not adjusted for. Values before this meet come from other riders. The horizontal axis is days since the motor swap, the same for all six. Tap a boat below to draw it in bold.",
-    "motorGenNow": "{{clipped}} {{rowClick}} {{best}}",
+    "motorGenNow": "{{clipped}} {{rowClick}} {{best}} {{parts}} {{power}}",
     "form": {
       "reading": "+ means the national win rate has gone up; − means it has gone down"
     },
