@@ -85,6 +85,9 @@ test("確定後、結果の組が10通りの中なら、その行に枠と「結
   await expect(res).toHaveCount(1);
   await expect(res).toContainText("1-4-3");
   await expect(res.locator(".oapc-tag")).toHaveText("結果");
+  // 札のある行も棒の長さの基準（棒の欄の幅）は他の行と同じ。結果の行（1位）の棒が2位より短く見えない
+  const bw = await page.getByTestId("oapc-top").locator(".oapc-vb").evaluateAll((vs) => vs.map((v) => v.getBoundingClientRect().width));
+  expect(Math.max(...bw) - Math.min(...bw)).toBeLessThan(1);
 });
 
 test("結果の組が10通りの外なら、10通りに印は付けない", async ({ page }) => {

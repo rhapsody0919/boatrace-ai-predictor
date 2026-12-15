@@ -141,7 +141,8 @@
 /* 見出しの小さい字（何の見込みか）と、3連単の上位10通り（オーナー 2026-12-15） */
 .oapc-h3-sub { font-size: var(--font-size-xs); font-weight: 400; color: var(--text-secondary); }
 .oapc-top ol { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 4px; max-width: 520px; font-variant-numeric: tabular-nums; }
-.oapc-top li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 4.2em auto; align-items: center; gap: 8px; min-height: 28px; font-size: var(--font-size-sm); }
+/* 札の欄（3.2em）は全ての行で取る。結果の行だけ auto で札を足すと、その行の棒だけ短くなり、1位の棒が2位より短く見えた（2026-12-15） */
+.oapc-top li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 4.2em 3.2em; align-items: center; gap: 8px; min-height: 28px; font-size: var(--font-size-sm); }
 .oapc-top li b { text-align: right; font-weight: 600; }
 .oapc-top .oapc-vb { height: 8px; border-radius: 3px; }
 .oapc-top li.res { box-shadow: inset 0 0 0 1px var(--text-primary); border-radius: 3px; padding: 0 4px; }
