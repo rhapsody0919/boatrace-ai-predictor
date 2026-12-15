@@ -66,6 +66,15 @@ const ranking = { rank: 3, tied: 1, total: 60, scrapedDate: "2026-09-29" };
   const s = await popoverOf(SECTIONS, { championshipHistory: wins }, "ChampionshipHistorySection");
   check("単独のページは今のまま段落で出す（「?」は足さない）", s.hints === 0 && s.text.includes("優勝戦」と判定されたレース"), JSON.stringify(s));
 }
+{
+  // 鮮度の行が出ないとき（取得失敗・行なし）でも、順位があれば断りは段落で残る。切り捨ての断りは順位の「?」にあるので段落には入れない
+  const failed = { raceCount: null, meetCount: null, fetchFailed: true };
+  const e = await popoverOf(DRILL, { venueMotorStats: failed, venueMotorRanking: ranking, withRounding: false }, "OfficialSnapshotNote");
+  check("取得失敗でも順位があれば、節の終わりにしか更新されない断りが段落で出る（切り捨ての断りは段落に入れない）",
+    e.text.includes("走数が合わないことがあります") && !e.text.includes("小数2桁目を切り捨てる"), JSON.stringify(e));
+  const n = await popoverOf(DRILL, { venueMotorStats: null, venueMotorRanking: null, withRounding: false }, "OfficialSnapshotNote");
+  check("鮮度も順位も無ければ断りは出ない", n.text === "", JSON.stringify(n));
+}
 
 if (failures > 0) {
   console.error(`verify-motor-drill-embedded-notes: ${failures} 件失敗`);

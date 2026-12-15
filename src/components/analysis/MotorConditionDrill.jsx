@@ -203,7 +203,7 @@ export function DrillRecordCards({ venueMotorStats, trendHas1 = false }) {
 // 節の終わりにしか更新されない。下の機力指数・使用履歴（当サイトの集計）と
 // 走数が合わないことを先に断る（BOA-513、2026-09-28 ファン評価）。
 // 注は1文に短くし、比べる相手の位置（上の機力指数・下の使用履歴）を正しく書く（M2 2026-12-11、ファン評価 P2）
-export function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking }) {
+export function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking, withRounding = true }) {
   const { t } = useTranslation();
   if (!((venueMotorStats && !venueMotorStats.fetchFailed) || venueMotorRanking)) {
     return null;
@@ -214,7 +214,7 @@ export function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking }) {
       {/* 会場内順位に添えた値は会場公式サイトの2連率で、小数2桁目を切り捨てる。
           一覧（BOAT RACE公式、四捨五入）と0.1違うことがある（BOA-529 ファン評価3周目。
           大村32号機: 一覧26.1／会場公式26.0） */}
-      {venueMotorRanking &&
+      {withRounding && venueMotorRanking &&
         ` ${t("analysis.motor.venueRankRoundingNote")}`}
     </p>
   );
@@ -274,9 +274,9 @@ function DrillView({ m, v }) {
       <VenueRankBadgeRow venueMotorRanking={venueMotorRanking} embedded={m.embedded} />
 
       <DrillRecordCards venueMotorStats={venueMotorStats} trendHas1={Boolean(v.chartData?.some((row) => row.motor_1rate != null))} />
-      {/* レース詳細のタブ（embedded）では、この断りは鮮度の「?」の中（切り捨ての断りは順位の「?」の中）。鮮度の行が出ないときだけ段落で残す */}
+      {/* レース詳細のタブ（embedded）では、この断りは鮮度の「?」の中（切り捨ての断りは順位の「?」の中）。鮮度の行が出ないとき（走数・節数が無い、取得失敗、行なし）だけ段落で残す。順位があれば取得失敗・行なしでも断りは要る（切り捨ての断りは順位の「?」） */}
       {m.embedded ? (
-        !hasFreshnessBadges(venueMotorStats) && <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={null} />
+        !hasFreshnessBadges(venueMotorStats) && <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} withRounding={false} />
       ) : (
         <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />
       )}
