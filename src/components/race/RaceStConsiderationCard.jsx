@@ -54,7 +54,7 @@ function diffView(t, diff, kind) {
   return { text: t(`stConsideration.diff${word}`, { n }), label: t(`stConsideration.diffAria${word}`, { n }) };
 }
 
-/** 差の段の1つ。読み上げは「平均より18.6低い」のように全部書く（見た目の「18.6低」だけだと何と比べた量か分からない） */
+/** 差の段の1つ。読み上げは「平均より18.6pt低い」のように全部書く（見た目の「−18.6」だけだと何と比べた量か分からない） */
 function DiffSpan({ view }) {
   return (
     <span className="rsc-diff"
