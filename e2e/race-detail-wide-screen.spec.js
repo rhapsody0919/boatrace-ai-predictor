@@ -44,7 +44,10 @@ test.describe("レース詳細の広い画面（BOA-612）", () => {
     expect(await fontSize(".drt-label-cell")).toBeGreaterThanOrEqual(14);
     expect(await fontSize(".drt-grade")).toBeGreaterThanOrEqual(13);
 
-    // 枠番別傾向の数値もデータ出走表と同じく大きくする（3周目: span 側の指定で効いていなかった）
+    // 枠番別傾向の数値もデータ出走表と同じく大きくする（3周目: span 側の指定で効いていなかった）。
+    // 枠番別傾向は会場タブ（2026-12-15 に基本情報から移した）
+    await page.locator('.race-tabs-btn[data-tab-id="venue"]').click();
+    await expect(page.locator(".vtp-table .vtp-main").first()).toBeVisible({ timeout: 30000 });
     expect(await fontSize(".vtp-table .vtp-main")).toBeGreaterThanOrEqual(14);
 
     // 今節タブ: リストと推移グラフは 1200px で止める（点が横に潰れない）、得点率早見は 13px

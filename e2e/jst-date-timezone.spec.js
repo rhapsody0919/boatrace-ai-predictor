@@ -78,8 +78,9 @@ for (const timezoneId of ["UTC", "America/Los_Angeles"]) {
         localStorage.setItem("boatai-language", "ja"),
       );
       await page.goto("/race/2026-09-18-02-08");
+      // 枠番別傾向は会場タブ（2026-12-15 に基本情報から移した）
       await page
-        .locator(".race-tabs-btn", { hasText: "基本情報" })
+        .locator('.race-tabs-btn[data-tab-id="venue"]')
         .click({ timeout: 20000 });
       await expect(
         page.locator(".venue-tendency-panel .vtp-updated"),

@@ -1,4 +1,4 @@
-// 基本情報タブ「この会場の枠番別傾向」の「?」（見出し・決まり手・トップスタート率・負けた際の相手決まり手・展示最速→1着）は、頭に用語の意味の段を出す
+// 会場タブ「この会場の枠番別傾向」の「?」（2026-12-15 に基本情報から会場タブへ移した）（見出し・決まり手・トップスタート率・負けた際の相手決まり手・展示最速→1着）は、頭に用語の意味の段を出す
 // （indicator-parts/plan.md §14。決まり手は boatrace.jp 用語辞典 07/y_043）
 import { test, expect } from "./fixtures.js";
 
@@ -23,7 +23,7 @@ for (const width of [375, 1440]) {
   test(`会場の枠番別傾向の「?」は頭に用語の意味を出す ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
+    await page.locator('.race-tabs-btn[data-tab-id="venue"]').click();
     const panel = page.locator(".venue-tendency-panel");
     await expect(panel).toBeVisible({ timeout: 30000 });
     await expectMeaning(page, panel.locator(".vtp-header .term-hint__button"), "枠番とは", "実際に入るコースとは違うことがある");
