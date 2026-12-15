@@ -4,7 +4,6 @@
  * race-detail-page-tab-comparison-2026-09-15.md参照）に基づく実装。
  * 選手（艇番）を選び、その選手のコース別（1〜6）成績を棒グラフで見せ、
  * コースをタップするとそのコースで出走した直近10走の着順にドリルダウンできる。
- * 別カードで会場全体の決まり手傾向（全艇合算）を見せる。
  *
  * 役割分担（チケット項目1、同じ会場×枠番データの二重実装を避ける）:
  * - VenueTendencyPanel（会場×枠番の決まり手/トップスタート率/負け決まり手/
@@ -14,10 +13,8 @@
  *   このタブがアクティブな間はPredictionPanel側でVenueTendencyPanel・
  *   DataRaceTable・EmbeddedAnalysisSection群を非表示にし二重表示を避ける
  *   （showPreRaceAnalysisTools、他のタブと同じ扱い）
- * - AttackDefenseAnalysis（艇別の攻め手/守り手分布）とも別軸。決まり手傾向
- *   カードは「会場全体でどの決まり手がどのくらいの頻度で発生するか」という
- *   全艇合算の単純集計で、艇別の攻守分布を見せるAttackDefenseAnalysisとは
- *   異なる粒度・目的の情報
+ * - AttackDefenseAnalysis（艇別の攻め手/守り手分布）とも別軸。
+ *   会場全体の決まり手傾向（全艇合算）のカードは、枠に関係しないので外した（オーナー 2026-12-15）
  *
  * データソース（phase aのT3-1で差し替え済み。旧記述は下の「廃止した出所」参照）:
  * - コース別成績・直近10走: supabaseDataService.getRacerScopedRaceStats
@@ -25,10 +22,6 @@
  *   集計は courseGridStats.js の純関数に閉じ込め、追加クエリは発行しない
  * - ST考察のベースライン: getStCourseBaseline（st_course_baseline、コース×級別24行）
  * - 逃げシミュレーション: getNigeSimulation（nige_second_by_course、会場別）
- * - 決まり手傾向（全艇）: getWinningTechniqueStatsのデータ
- *   （winning_technique_stats、直近90日）を6艇合算して技法別シェアに変換する。
- *   VenueTendencyPanelは艇別の最頻値1件のみ表示するが、本カードは
- *   技法5種類の全体シェアを見せる別の切り口
  *
  * 廃止した出所: racerStats.courseRaceCounts（racer_aggregated_stats由来、
  * 艇番＝コース前提）と、race_entries.boat_number基準で直近走を引いていた
