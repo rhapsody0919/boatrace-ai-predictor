@@ -1,9 +1,9 @@
 // レース詳細のタブ（2026-12-01 オーナーの決め「タブを2段で全部見せる」、visual-designer の案）。
-// 767px 以下は2段（確定後の9つは 5＋4）、768px 以上は1段。どのタブも横に送らずに画面の中にあり、押せる高さ（44px 以上）で、
+// 767px 以下は2段（確定後の10は 5＋5。会場タブを足した 2026-12-15 から）、768px 以上は1段。どのタブも横に送らずに画面の中にあり、押せる高さ（44px 以上）で、
 // 名前が枠からはみ出さない。以前は横1列で、390px で見えるのは4つだけだった（モーター・オッズが画面の外）
 import { test, expect } from "../fixtures.js";
 
-const RACE = "/race/2026-10-09-20-09"; // 確定済み（結果タブまで9つ）
+const RACE = "/race/2026-10-09-20-09"; // 確定済み（結果タブまで10）
 
 test("レース詳細のタブが、767px 以下は2段・768px 以上は1段で、全部が画面の中にあり押せる高さ", async ({ page }) => {
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
@@ -18,7 +18,7 @@ test("レース詳細のタブが、767px 以下は2段・768px 以上は1段で
     });
     return { left: b.left, right: b.right, scroll: bar.scrollWidth - bar.clientWidth, items };
   });
-  expect(m.items.length).toBe(9);
+  expect(m.items.length).toBe(10);
   expect(m.scroll, "タブの並びが横に流れない").toBeLessThanOrEqual(1);
   for (const it of m.items) {
     expect(it.left).toBeGreaterThanOrEqual(m.left - 1);
@@ -61,10 +61,10 @@ test("320px でも、タブの名前が語の途中で割れず1行に収まる�
   }
 });
 
-// 確定の前（8つ）と後（9つ）で列の数を5にそろえ、同じタブが段をまたいで動かない（オーナー 12/1、案A）。
-// 2つのレースは e2e/race-detail-tabs.spec.js と同じ録画（片方は確定前の8つ、片方は確定後の9つ）
+// 確定の前（9つ）と後（10）で列の数を5にそろえ、同じタブが段をまたいで動かない（オーナー 12/1、案A）。
+// 2つのレースは e2e/race-detail-tabs.spec.js と同じ録画（片方は確定前の9つ、片方は確定後の10）
 for (const path of ["/race/2026-09-27-02-11", "/race/2026-09-21-02-05"]) {
-  test(`767px 以下は、タブが8つでも9つでも5列で、1段目は同じ5つ。768px 以上は1段（${path}）`, async ({ page }) => {
+  test(`767px 以下は、タブが9つでも10でも5列で、1段目は同じ5つ。768px 以上は1段（${path}）`, async ({ page }) => {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     const bar = page.locator(".race-tabs-bar");
     await expect(page.locator(".race-tabs-btn").first()).toBeVisible({ timeout: 30000 });

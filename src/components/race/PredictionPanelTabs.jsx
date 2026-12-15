@@ -23,6 +23,9 @@
  * 今節は初日・2日目の朝はまだ走数が無く空に近いので、展示の前の4つの最後に置く（ファン評価、オーナー 2026-12-03）。
  * 上の 390px の可視数の話は1段の横並びだった頃のもの。
  *
+ * 会場タブ（オーナー 2026-12-15「会場の特徴は会場タブにまとめる」、案は今節の後）は、展示の前から見られる物の組の末尾に置く。
+ * 会場の特徴はその日1回見れば足りる背景なので、毎レース見る枠別情報・モーター・今節を右へ押さない（visual-designer・ファン評価）。
+ *
  * タブの統合（枠別情報＋モータ情報など）はしない。8→6にしても334pxに
  * 入るのは4つのままで、可視数が1つも増えないのに、統合後のタブが縦に
  * 長くなる（タブを跨ぐのは1タップだが、縦スクロールは何回もスワイプする）。
@@ -41,6 +44,9 @@ import RaceBeforeInfoTab from "./RaceBeforeInfoTab";
 import RaceAiPredictionTab from "./RaceAiPredictionTab";
 import RaceOddsListTab from "./RaceOddsListTab";
 import RaceResult from "./RaceResult";
+import VenueTendencyPanel from "./VenueTendencyPanel";
+import VenueDayWaterCard from "../venue/VenueDayWaterCard";
+import VenueCharacteristicsCard from "../venue/VenueCharacteristicsCard";
 
 // 龍神ソナー（BOA-271）。AI予想タブの下から独立したタブにした（2026-10-08 ユーザー決定、
 // 承認モック docs/design/analogy-finder/mock/APPROVED.md）。位置は基本情報と AI予想の間。
@@ -150,6 +156,27 @@ function meetTab(c) {
         players={c.prediction.allPlayers}
         isCancelled={c.isCancelled}
       />
+    ),
+  };
+}
+
+// 会場の特徴（会場ページ /venue/:code の部品を、そのレースの会場・日で並べる）。レースの一覧・節の帯・今節のモーター・記事は入れない。
+// today にレースの日と締切を渡し、コース別の節の「今日の風」の行の印と締切の時刻の潮を出す（会場ページは本日だけ渡す）
+function venueTab(c) {
+  const date = c.analysisRaceId?.slice(0, 10) ?? null;
+  const startTime = c.selectedRace?.startTime;
+  return {
+    id: "venue",
+    label: c.t("raceTabs.venue"),
+    content: (
+      <div className="race-venue-tab" data-testid="race-venue-tab">
+        {date && <VenueDayWaterCard venueCode={c.venueCode} date={date} />}
+        <VenueTendencyPanel venueCode={c.venueCode} raceId={c.analysisRaceId} />
+        <VenueCharacteristicsCard
+          venueCode={c.venueCode}
+          today={date ? { date, startClocks: startTime ? [startTime] : [] } : null}
+        />
+      </div>
     ),
   };
 }
@@ -265,6 +292,7 @@ export function buildMainTabs(c) {
     waku,
     motor,
     meetTab(c),
+    venueTab(c),
     ...sonarTabs(c),
     aiPredictionTab(c),
     beforeInfoTab(c),
