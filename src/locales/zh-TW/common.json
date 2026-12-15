@@ -3088,7 +3088,7 @@
     "localVsNational": "{{diff}}"
   },
   "venueTendency": {
-    "movedToVenueTab": "本賽場的艇號別傾向與進場別成績已移至<btn>賽場</btn>分頁",
+    "movedToVenueTab": "本賽場的艇號別傾向與進場別成績可在賽場分頁查看。<btn>開啟賽場分頁 →</btn>",
     "title": "本場館各航道傾向",
     "note": "此為本場館、該航道的過去傾向，非選手個人實績",
     "lastUpdated": "統計基準 {{date}}（過去90天、前一晚更新，尚未反映今日結果）",

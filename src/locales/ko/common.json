@@ -3088,7 +3088,7 @@
     "localVsNational": "{{diff}}"
   },
   "venueTendency": {
-    "movedToVenueTab": "이 경기장의 번호별 경향·코스별 성적은 <btn>경기장</btn> 탭으로 옮겼습니다",
+    "movedToVenueTab": "이 경기장의 번호별 경향·코스별 성적은 경기장 탭에서 볼 수 있습니다. <btn>경기장 탭 열기 →</btn>",
     "title": "이 경기장의 코스별 경향",
     "note": "선수 개인의 실적이 아닌, 이 경기장, 이 코스의 과거 경향입니다",
     "lastUpdated": "집계 기준 {{date}}（최근 90일, 전날 밤 갱신, 오늘 결과는 미반영）",

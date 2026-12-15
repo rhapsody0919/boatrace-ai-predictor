@@ -1,5 +1,5 @@
 // 基本情報タブから枠番別傾向を外し（オーナー 2026-12-15、会場タブへ移した）、出走表の下に移った先の1行を置く。
-// 1行の「「会場」タブ」を押すと会場タブへ移り、そこに枠番別傾向がある
+// 1行の「会場タブを開く →」を押すと会場タブへ移り、そこに枠番別傾向がある
 import { test, expect } from "./fixtures.js";
 
 test("基本情報に枠番別傾向は無く、移った先の1行から会場タブへ移れる", async ({ page }) => {
@@ -9,7 +9,10 @@ test("基本情報に枠番別傾向は無く、移った先の1行から会場�
   await expect(page.locator(".venue-tendency-panel")).toHaveCount(0);
   const moved = page.getByTestId("race-venue-moved");
   await expect(moved).toContainText("会場");
-  await moved.locator("button").click();
+  const btn = moved.locator("button");
+  // 押せる範囲はスマホで高さ 44px 以上（ファン評価 P2）
+  expect((await btn.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await btn.click();
   await expect(page.locator('.race-tabs-btn[data-tab-id="venue"]')).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("race-venue-tab").locator(".venue-tendency-panel")).toBeVisible({ timeout: 30000 });
 });
