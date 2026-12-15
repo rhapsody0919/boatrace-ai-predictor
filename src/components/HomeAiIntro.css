@@ -112,6 +112,14 @@
   line-height: 1.9;
 }
 
+/* 手順の箱の見出し（ja）。箱の直前に置く */
+.home-ai-intro .home-ai-intro__steps-title {
+  margin: 0 0 -0.5rem;
+  max-width: none;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
 .home-ai-intro__venues-link {
   align-self: flex-start;
   display: inline-flex;
