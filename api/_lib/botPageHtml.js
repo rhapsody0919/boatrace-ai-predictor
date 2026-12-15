@@ -1,5 +1,6 @@
 // botPage.js から字のまま移した、bot 向けページの HTML の小さな部品（エスケープ・リンク・一覧・AI 紹介・ブログ欄）。副作用なし
 import { dataGuideHtml } from "./botDataGuideHtml.js";
+import { HOME_STEPS_TITLE } from "../../src/pure/homeStepsTitle.js";
 export function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -50,6 +51,8 @@ export function aiIntroHtml(a) {
     "<div>",
     `<h3>${escapeHtml(a.checkTitle)}</h3>`,
     ...tools,
+    // ja だけ（dataGuide が出るのも ja だけ）。人の画面の .home-ai-intro__steps-title と同じ文
+    ...(a.dataGuide ? [`<p>${escapeHtml(HOME_STEPS_TITLE)}</p>`] : []),
     listOf("ol", a.steps),
     `<p>${link(a.venuesLink.href, a.venuesLink.text)}</p>`,
     `<p>${escapeHtml(a.note)}</p>`,

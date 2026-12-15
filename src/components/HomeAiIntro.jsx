@@ -8,6 +8,7 @@ import {
 import { formatUpdatedAtJstParts } from "../utils/formatters.js";
 import { OPERATOR_NAME } from "../constants/index.js";
 import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
+import { HOME_STEPS_TITLE } from "../pure/homeStepsTitle.js";
 import { HOME_DATA_SOURCE } from "../pure/homeDataSource.js";
 import "./HomeAiIntro.css";
 
@@ -106,6 +107,9 @@ function HomeAiIntro({ lastUpdated = null }) {
             </div>
           )}
         </div>
+        {i18n.resolvedLanguage === "ja" && (
+          <p className="home-ai-intro__steps-title">{HOME_STEPS_TITLE}</p>
+        )}
         <ol className="home-ai-intro__steps">
           <li>{t("home.aiIntro.step1")}</li>
           <li>{t("home.aiIntro.step2", { button: t("raceCard.view") })}</li>
