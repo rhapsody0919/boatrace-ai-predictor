@@ -4,6 +4,7 @@
  */
 import { useTranslation } from "react-i18next";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "./TermHintButton.jsx";
 import { originalExhibitionKindLabels, toNumber } from "./raceIndicators";
 import { formatCapturedAtJst } from "../../utils/formatters";
 
@@ -91,6 +92,25 @@ function SourceBlock({
   );
 }
 
+/**
+ * 展示情報の表の見出し。集計期間（前の 💡 の注）と金の枠・⚠の凡例（PR #1193 ファン評価1周目: 件数が少なくて
+ * 金枠を外したことが読めなかった）は、表の下の段落からこの「?」へ移した（plan.md §14。オーナー 2026-12-15
+ * 「直前情報タブで、文字が多い」）。文は変えない
+ */
+export function DetailTableHeading({ noMeetComparison }) {
+  const { t } = useTranslation();
+  return (
+    <h3 className="rbi-heading">
+      {t("beforeInfo.detailTableTitle")}
+      <TermHintButton
+        termKey="beforeInfoDetailTable"
+        period={t("beforeInfo.detailTableNote")}
+        explanation={t(noMeetComparison ? "beforeInfo.bestLegendNoMeet" : "beforeInfo.bestLegend")}
+      />
+    </h3>
+  );
+}
+
 export default function RaceBeforeInfoTabNotes({
   entryWeights,
   sortedPlayers,
@@ -98,7 +118,6 @@ export default function RaceBeforeInfoTabNotes({
   onRetryEntryWeights,
   showPreExhibitionNote,
   showTurnTimeNote,
-  noMeetComparison,
   exhibitionCourseOutOfRange,
   hasOriginalExhibitionSource,
   hasExhibitionCourseSource,
@@ -125,15 +144,6 @@ export default function RaceBeforeInfoTabNotes({
           ※ {t("beforeInfo.turnTimeVenueNote")}
         </p>
       )}
-      <p className="rbi-note">💡 {t("beforeInfo.detailTableNote")}</p>
-      {/* 金枠と⚠の意味（PR #1193 ファン評価1周目: 件数が少なくて金枠を外したことが読めなかった） */}
-      <p className="rbi-note">
-        {t(
-          noMeetComparison
-            ? "beforeInfo.bestLegendNoMeet"
-            : "beforeInfo.bestLegend",
-        )}
-      </p>
       {exhibitionCourseOutOfRange && (
         <p className="rbi-note" data-testid="exhibition-course-out-of-range">
           {t("beforeInfo.exhibitionCourseOutOfRange")}
