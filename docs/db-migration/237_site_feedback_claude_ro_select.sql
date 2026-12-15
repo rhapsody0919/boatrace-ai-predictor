@@ -14,8 +14,9 @@
 --   EXECUTE は与えない。claude_ro は BYPASSRLS（166）なので、RLS のポリシーを足さずに全行を読める。
 --   claude_ro は default_transaction_read_only = on・接続2本まで（166）。anon・authenticated の権限は変えない。
 --
--- 当てる順番: プライバシーポリシー（src/components/privacy/PrivacySectionsA.jsx の「ご意見・ご要望は運営者だけが読みます」）を
---   「AI サービスにも読ませることがある」に改める PR が本番に出てから当てる。先に当てるとポリシーに無い使い方になる。
+-- プライバシーポリシーとの関係: src/components/privacy/PrivacySectionsA.jsx は「ご意見・ご要望は運営者だけが読みます」と書く。
+--   審査（system-architect）はポリシーの改定を先に出すよう求めたが、オーナーが 2026-12-15 に「直さなくて良い」と決めた。
+--   ポリシーは変えずに当てる（運営者の分析の道具として Claude が読む扱い）。
 --
 -- 読み方の決まり（ADR-0096 の 2026-12-15 の追記と同じ）:
 --   読むのはマーケの取りまとめの週1回の点検だけ。SNS の発信のセッションは読まない（権限の上では読めるので運用で守る）。
