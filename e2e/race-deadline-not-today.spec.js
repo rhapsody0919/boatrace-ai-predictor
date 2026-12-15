@@ -1,4 +1,4 @@
-// 本日でない締切前のレースも、見出しに締切時刻を出す（#4654 で 768px 以下は下の「データ分析結果（締切 …）」を隠したので、頭が唯一の締切の表示）
+// 本日でない日のレースも、見出しに締切時刻を出す（#4654 で 768px 以下は下の「データ分析結果（締切 …）」を隠したので、頭が唯一の締切の表示）
 import { test, expect, fetchRecorded } from "./fixtures.js";
 
 // race-entrants-strip.spec.js の「本日の締切前」と同じ録画（戸田8R、2026-09-18）。時計を前の日の夜に置き、結果を外して明日の締切前にする
@@ -35,9 +35,10 @@ for (const width of [375, 1024]) {
   });
 }
 
-test("過去の日付で結果の無いレースには締切時刻を出さない", async ({ page }) => {
+test("過去の日付で結果の無いレースも、見出しに日付と締切時刻を出す（締切時刻はいつも出す、オーナー 2026-12-15）", async ({ page }) => {
   // 時計を次の日の夜に置き、結果を外す（中止・結果の取り込み漏れと同じ状態）
   await openRace(page, 375, "2026-09-19T21:00:00+09:00");
-  await expect(page.locator(".page-header h1")).toContainText("2026年9月18日");
-  await expect(page.getByTestId("race-detail-deadline")).toHaveCount(0);
+  const h1 = page.locator(".page-header h1");
+  await expect(h1).toContainText("2026年9月18日");
+  await expect(h1.getByTestId("race-detail-deadline")).toHaveText(/^（締切 \d{2}:\d{2}）$/);
 });

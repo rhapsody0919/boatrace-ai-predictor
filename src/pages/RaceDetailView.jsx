@@ -291,7 +291,6 @@ export function RaceDetailView({
             stageChip={stageChip}
             seriesDayLabel={seriesDayLabel}
             isToday={isToday}
-            status={status}
             racePrediction={racePrediction}
             date={date}
             raceListLink={raceListLink}
