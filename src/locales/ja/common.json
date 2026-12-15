@@ -1963,7 +1963,9 @@
     "meetFormLegend": "点の数字＝着順",
     "meetFormLegendAvg": "破線＝その日の会場平均",
     "meetFormLegendCourse": "色の付いた進入＝枠と違う進入",
-    "meetFormFinishFailed": "着順を取得できませんでした"
+    "meetFormFinishFailed": "着順を取得できませんでした",
+    "startFormationTitle": "スタート展示の並び（コース順）",
+    "startFormationCaption": "スタート展示でスリット（スタートライン）を通ったときの並び。上が1コース、線に近いほど早いスタート。展示の F・出遅れは本番のフライング・出遅れとは別で、出走資格を失わない"
   },
   "pitReport": {
     "source": "出典: BOAT RACE オフィシャルウェブサイト ピットレポート",

@@ -54,6 +54,8 @@ import RaceBeforeInfoTabWeather from "./RaceBeforeInfoTabWeather";
 import RaceBeforeInfoTabTable from "./RaceBeforeInfoTabTable";
 import RaceBeforeInfoTabNotes from "./RaceBeforeInfoTabNotes";
 import RaceBeforeInfoTabCards from "./RaceBeforeInfoTabCards";
+import RaceStartFormation from "./RaceStartFormation";
+import { exhibitionStartTimings, startFormationRows } from "./startFormation";
 
 /**
  * 今節展示情報に出すオリジナル展示の種別（BOA-473）。
@@ -288,6 +290,32 @@ function shouldShowPreExhibitionNote(analysis, entryWeights, isFinished) {
   );
 }
 
+/**
+ * スタート展示の並び（オーナー 2026-12-15「公式と同じように」）。結果タブの RaceStartFormation を使い回す。
+ * 公式の直前情報は艇ごとの表の右にスタート展示を置くので、表の後に置く。進入と展示ST が全ての艇で揃ったときだけ出す
+ */
+function ExhibitionFormation({ raceId, analysis, sortedPlayers }) {
+  if (isExhibitionCourseOutOfRange(raceId, analysis.motorMaintenance)) return null;
+  // 展示ST は金を付けない行（bestLegend）なので「最速」の札も付けない（ファン評価 2026-12-15）
+  const rows = startFormationRows(
+    exhibitionStartTimings(
+      analysis.motorMaintenance,
+      analysis.stPredictability,
+      sortedPlayers.map((p) => p.number),
+    ),
+  );
+  if (!rows) return null;
+  return (
+    <section className="rbi-card rbi-start-formation">
+      <RaceStartFormation
+        rows={rows.map((r) => ({ ...r, fastest: false }))}
+        titleKey="beforeInfo.startFormationTitle"
+        captionKey="beforeInfo.startFormationCaption"
+      />
+    </section>
+  );
+}
+
 const makeDeepLink = (venueCode, raceId) => (tab) =>
   venueCode && raceId
     ? `/winning-technique?venue_code=${venueCode}&race_id=${raceId}&tab=${tab}`
@@ -381,6 +409,8 @@ function RaceBeforeInfoTab({
           originalExhibition={originalExhibition}
         />
       </section>
+
+      <ExhibitionFormation raceId={raceId} analysis={analysis} sortedPlayers={sortedPlayers} />
 
       <RaceBeforeInfoTabCards
         focusedBoat={focusedBoat}

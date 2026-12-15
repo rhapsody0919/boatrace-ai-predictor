@@ -2585,7 +2585,9 @@
     "meetFormLegend": "Number in a point = finish",
     "meetFormLegendAvg": "Dashed line = venue average that day",
     "meetFormLegendCourse": "Colored entry = differs from boat number",
-    "meetFormFinishFailed": "Could not load finishes"
+    "meetFormFinishFailed": "Could not load finishes",
+    "startFormationTitle": "Start exhibition line-up (by course)",
+    "startFormationCaption": "How boats crossed the slit (start line) in the start exhibition. Course 1 at top; closer to the line means a faster start. A false start or late start in the exhibition is separate from the race and does not cost the racer their place"
   },
   "pitReport": {
     "source": "Source: BOAT RACE Official Website, Pit Report",

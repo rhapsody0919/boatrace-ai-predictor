@@ -2579,7 +2579,9 @@
     "meetFormLegend": "點內數字＝名次",
     "meetFormLegendAvg": "虛線＝當日的場地平均",
     "meetFormLegendCourse": "有顏色的進入＝與枠不同的進入",
-    "meetFormFinishFailed": "無法取得名次"
+    "meetFormFinishFailed": "無法取得名次",
+    "startFormationTitle": "起跑展示隊形（依水道）",
+    "startFormationCaption": "起跑展示中通過起跑線（slit）時的隊形。上方為第1水道，越接近線代表起跑越快。展示中的偷跑、起跑延遲與正式比賽無關，不會失去出賽資格"
   },
   "pitReport": {
     "source": "出處: BOAT RACE 官方網站 維修區報告",
