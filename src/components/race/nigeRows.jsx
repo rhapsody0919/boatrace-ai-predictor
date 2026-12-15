@@ -3,7 +3,7 @@
  * 6艇それぞれの選手本人の、そのレースより前の走（当社データ全期間）から、枠別タブの逃がし率のカードと同じ式
  * （src/pure/nigashiStats.js の buildNigashiBreakdown）で数える。1コースの逃げ率は、1コースで走った走のうち決まり手が逃げの走の割合
  * （勝ったのは1コースの艇＝本人）、2コースの逃がし率は、2コースで走った走のうち1コースの艇に逃げで1着を取られた走の割合。
- * 値は「率＋走数（逃げ数/走数）」。30走未満は薄い色（割合は出す）。金枠は付けない（効き目を確かめていない）。
+ * 値は「率＋走数」（「n/N」は日付に読めるので使わない、number-wording.md）。30走未満は薄い色（割合は出す）。金枠は付けない（効き目を確かめていない）。
  * 期間と定義・全国の基準は行名の「?」へ（plan.md §14）
  */
 import { buildNigashiBreakdown } from "../../pure/nigashiStats.js";
@@ -64,9 +64,7 @@ export function buildNigeRows({ t, players, recordsByRacer, baseline, raceDate }
         return (
           <span className={`drt-value${b.n >= 30 ? "" : " drt-value--muted"}`}>
             {b.pct}%
-            <span className="drt-sub">
-              {b.count}/{b.n}
-            </span>
+            <span className="drt-sub">{t("dataTable.nigeRuns", { n: b.n })}</span>
           </span>
         );
       },

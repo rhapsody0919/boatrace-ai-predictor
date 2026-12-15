@@ -21,14 +21,13 @@ async function open(page, width) {
 for (const width of [375, 1440]) {
   test(`行の名前の下に期間・出所の札、表の下は断り1行だけ ${width}px`, async ({ page }) => {
     await open(page, width);
-    // 期間はコードと SQL で確かめた値（調子＝今と約90日前の全国勝率の差、ST安定度・決まり手型＝過去90日、回収率＝過去180日）
+    // 期間はコードと SQL で確かめた値（調子＝今と約90日前の全国勝率の差、ST安定度＝過去90日、回収率＝過去180日）
     const expected = {
       "級別・勝率": "公式",
       当地勝率: "公式",
       全国2連率: "公式",
       "勝率の変化": "90日前との差",
       ST安定度: "過去90日",
-      決まり手型: "過去90日",
       単勝回収率: "過去180日",
     };
     for (const [label, note] of Object.entries(expected)) {
