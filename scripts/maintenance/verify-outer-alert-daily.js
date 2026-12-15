@@ -1,7 +1,7 @@
 // 5・6号艇アラートの前日の要約（generate-rookie-daily.js）が、返還・結果なし・1〜3着のそろわないレースを母数から除き、アラートの全件を除外の印つきで残し、較正と新人の月の平均を db-draft の定義どおりに数える（plan §4・§5、研究の alert.py の prep）
 // - 全レースの n は数えるレースの数、3着内は finish_order の頭3つにその艇があるか
 // - アラートは帯のある艇ごとに1行。除くレースは excluded=true で残し n に数えない。facts に無いレースも excluded
-// - 較正: 0.1 刻みの10の帯（最後の帯だけ 1.0 を含む）。top3 は新人の艇は p_top3_rookie、top2・win は新人の艇を除く
+// - 較正: 0.1 刻みの10の帯（最後の帯だけ 1.0 を含む）。top3 は新人の艇も含めて6艇すべて p_top3（C1）、top2・win は新人の艇を除く
 // - 新人の走: 登番 > 5069 で最初の走から730日以内（初出の日は0日）。has_result のレースの走を全部数える。月の平均は日ごとの足し上げ
 // 外部接続なし
 import assert from "node:assert/strict";
@@ -57,7 +57,7 @@ const one = summarizeDay({
     { race_id: "2026-12-09-03-02", alert5_band: null, alert6_band: null, p_win: p6(0.15), p_top2: p6(0.35), p_top3: p6(0.55), p_top3_rookie: p6(null) },
   ],
 }).calib;
-assert.deepEqual(one.top3.map((b) => [b.n, b.hit]).filter(([n]) => n), [[1, 1], [5, 2]], "新人の艇は p_top3_rookie の帯、返還のレースは数えない");
+assert.deepEqual(one.top3.map((b) => [b.n, b.hit]).filter(([n]) => n), [[6, 3]], "新人の艇も p_top3 の帯（p_top3_rookie は使わない）、返還のレースは数えない");
 assert.deepEqual(one.top2.map((b) => [b.n, b.hit]).filter(([n]) => n), [[5, 1]], "top2 は新人の艇を除く（1号艇が2着）");
 assert.deepEqual(one.win.map((b) => [b.n, b.hit]).filter(([n]) => n), [[5, 0]], "win は新人の艇を除く（1着は新人の2号艇）");
 assert.equal(calib.top3.reduce((a, b) => a + b.n, 0), 0, "見込みの値が無い行は数えない");
