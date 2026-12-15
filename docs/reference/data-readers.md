@@ -10,10 +10,10 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3628 |
-| 読み書きのあるファイル | 366 |
-| 表の読み手（箇所） | 1076 |
-| 表の書き手（箇所） | 222 |
+| 読んだファイル | 3630 |
+| 読み書きのあるファイル | 367 |
+| 表の読み手（箇所） | 1077 |
+| 表の書き手（箇所） | 223 |
 | RPC の呼び手（箇所） | 69 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 339 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
@@ -2436,7 +2436,7 @@
 - table `growth_gsc_page_daily`: `scripts/lib/growth/gscPageDaily.js:73`, `scripts/lib/growth/gscPageDaily.js:85`, `scripts/lib/growth/gscPageDaily.js:92`
 - table `growth_url_inspection`: `scripts/lib/growth/urlInspection.js:98`, `scripts/lib/growth/urlInspection.js:109`, `scripts/lib/growth/urlInspection.js:119`
 - table `kb_archive_extra`: `scripts/lib/beforeinfoBackfill/io.js:48`, `scripts/lib/boatcast/oritenBackfillIo.js:76`, `scripts/lib/boatcast/oritenBackfillIo.js:93`
-- table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:233`, `scripts/daily/generate-rookie-daily.js:234`, `scripts/daily/generate-rookie-daily.js:249`, `scripts/maintenance/backfill-outer-alert-rookie-avg.js:53`, `scripts/maintenance/backfill-outer-alert-rookie-avg.js:66` ほか2
+- table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:233`, `scripts/daily/generate-rookie-daily.js:234`, `scripts/daily/generate-rookie-daily.js:249`, `scripts/maintenance/backfill-outer-alert-nonrookie-base.js:47`, `scripts/maintenance/backfill-outer-alert-nonrookie-base.js:58` ほか4
 - table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:137`, `src/services/predictionQueries5.js:25`, `src/services/predictionQueries5.js:124`
 - table `race_facts`: `scripts/lib/beforeinfoBackfill/io.js:33`, `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/lib/raceresultBackfill/io.js:55`, `scripts/maintenance/update-venue-stats.js:39`
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
