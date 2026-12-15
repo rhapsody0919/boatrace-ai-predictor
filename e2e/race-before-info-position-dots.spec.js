@@ -1,5 +1,6 @@
-// 直前情報の展示の表で、行の名の下の札は出さず（説明は「?」へ）、印の付く行の6艇の位置を数直線で出す（行はボタンで切り替え）
-// （見せ方の型3と札、意味づけ 2026-11-26 オーナー承認）。位置の札は艇の色のままで、左ほど速い。
+// 直前情報の展示の表で、行の名の下の札は出さず（説明は「?」へ）、印の付く行の各値の下に一番速い艇との差を出す
+// （前は表の下の6艇の位置の数直線。オーナー 2026-12-16「全部推奨どおり」の案A で差の数字に替えた）。
+// 試験の名前は前のまま（guard-weakening が名前の消えた試験を弱めたと数えるため）
 import { test, expect } from "./fixtures.js";
 
 // オリジナル展示（一周・まわり足・直線）がそろう録画のレース（race-before-info-tiers.spec.js と同じ）
@@ -36,41 +37,33 @@ for (const width of [375, 1440]) {
       await labelCell(table, label).locator(".term-hint__button").click();
     }
 
-    // 位置: 印の付く行（展示T・一周・まわり足）をボタンで切り替え、値の小さい（速い）艇ほど左。同じ値は同じ位置
-    const dots = page.getByTestId("rbi-position-dots");
-    await expect(dots).toBeVisible();
-    await expect(dots).toContainText("左ほど速い");
-    const buttons = dots.locator(".rbi-posdots-switch-btn");
-    await expect(buttons).toHaveText(["展示T", "一周", "まわり足"]);
-    await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+    // 差: 印の付く行（展示T・一周・まわり足）は各値の下に一番速い艇との差を出し、一番速い値（同タイムは全部）は「最速」。
+    // 表の下の6艇の位置の図は外した（オーナー 2026-12-16「全部推奨どおり」の案A。差は引き算せずに読む）
+    await expect(page.getByTestId("rbi-position-dots")).toHaveCount(0);
+    const rowOf = (label) =>
+      table.locator("tbody tr").filter({ has: page.locator(".drt-label-cell", { hasText: label }) }).first();
     for (const label of ["展示T", "一周", "まわり足"]) {
-      await buttons.filter({ hasText: new RegExp(`^${label}$`) }).click();
-      await expect(buttons.filter({ hasText: new RegExp(`^${label}$`) })).toHaveAttribute("aria-pressed", "true");
-      const chips = await dots.locator(".rbi-posdots-chip").evaluateAll((els) =>
+      const cells = await rowOf(label).locator("td.drt-cell").evaluateAll((els) =>
         els.map((el) => ({
-          value: Number(el.dataset.value),
-          center: el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2,
-          bg: getComputedStyle(el).backgroundColor,
+          value: Number.parseFloat((el.querySelector(".drt-value")?.textContent ?? "").replace(/[()]/g, "")),
+          gap: el.querySelector(".rbi-gap")?.textContent ?? null,
+          color: el.querySelector(".rbi-gap") ? getComputedStyle(el.querySelector(".rbi-gap")).color : null,
         })),
       );
-      expect(chips.length, label).toBeGreaterThanOrEqual(5);
-      for (const a of chips) {
-        for (const b of chips) {
-          if (a.value < b.value) expect(a.center).toBeLessThan(b.center);
-          if (a.value === b.value) expect(Math.abs(a.center - b.center)).toBeLessThan(1);
-        }
+      const shown = cells.filter((c) => Number.isFinite(c.value));
+      expect(shown.length, label).toBeGreaterThanOrEqual(5);
+      const min = Math.min(...shown.map((c) => c.value));
+      for (const c of shown) {
+        const gap = (Math.round(c.value * 100) - Math.round(min * 100)) / 100;
+        expect(c.gap, `${label} ${c.value}`).toBe(gap === 0 ? "最速" : `+${gap.toFixed(2)}`);
       }
-      // 札は艇の色（6艇で違う色）。良し悪しの色（緑・赤）に塗り替えない
-      expect(new Set(chips.map((c) => c.bg)).size).toBe(chips.length);
-      // 目盛りは値の範囲の中に昇順で2本以上（値を図から読めるように）
-      const values = chips.map((c) => c.value);
-      const ticks = (await dots.locator(".rbi-posdots-tick").allTextContents()).map(Number);
-      expect(ticks.length).toBeGreaterThanOrEqual(2);
-      expect(ticks).toEqual([...ticks].sort((a, b) => a - b));
-      ticks.forEach((v) => {
-        expect(v).toBeGreaterThanOrEqual(Math.min(...values) - 1e-9);
-        expect(v).toBeLessThanOrEqual(Math.max(...values) + 1e-9);
-      });
+      cells.filter((c) => !Number.isFinite(c.value)).forEach((c) => expect(c.gap, `${label} の値の無い艇`).toBeNull());
+      // 差の字は良し悪しの色（緑・赤）に塗り分けない
+      expect(new Set(shown.map((c) => c.color)).size, `${label} の差の色`).toBe(1);
+    }
+    // 印の無い行（展示ST・直線）には差を出さない
+    for (const label of ["展示ST", "直線"]) {
+      await expect(rowOf(label).locator(".rbi-gap"), label).toHaveCount(0);
     }
     // 上位2・下位2の印の凡例（「1位だけ」の行の説明を含む）は印とともに外した（plan.md §14、オーナー 2026-11-28 案A）。
     // 札の説明は札を「?」へ移す次の PR（#3590 の部品）で「?」の中に書く

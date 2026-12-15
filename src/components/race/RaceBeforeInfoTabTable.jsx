@@ -3,10 +3,11 @@
  * RaceBeforeInfoTab.jsx から移しただけ（出力は変えない）。
  */
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../utils/colors";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import TermHintButton from "./TermHintButton";
-import ExhibitionPositionDots from "./ExhibitionPositionDots";
+import { exhibitionGapToFastest, formatGapToFastest } from "../../pure/exhibitionGapToFastest.js";
 
 const cellClass = (boat, best) =>
   `drt-cell ${best?.has(boat) ? "drt-best" : ""}`;
@@ -81,8 +82,20 @@ function TableHead({ sortedPlayers }) {
 // 行の名の下の札（事実のみ・1位だけ）は外した（plan.md §14、オーナー 2026-11-28: 説明は「?」の中へ）。
 // 金枠の意味と、上位・下位で1着に差が出るかを確かめたかどうかは、各行の termHints（TermHintButton）に書く。
 // 6艇の上位2・下位2の印（緑▲速い・赤▼遅い）と凡例は外した（plan.md §14、オーナー 2026-11-28 案A: 値だけ。
-// 差の大きさは表の下の「6艇の位置」の図で見る。row.tiers はその図に出す行を選ぶのにだけ使う）
+// 差の大きさは値の下の「一番速い艇との差」で見る（表の下の「6艇の位置」の図は外した。オーナー 2026-12-16 案A）。
+// row.tiers は差を出す行を選ぶのにだけ使う）
+function GapToFastest({ entry }) {
+  const { t } = useTranslation();
+  if (!entry) return null;
+  return (
+    <span className="rbi-gap" data-testid="rbi-gap">
+      {formatGapToFastest(entry) ?? t("beforeInfo.exhibitionFastestMark")}
+    </span>
+  );
+}
+
 function TableRow({ row, sortedPlayers, deepLink, onLinkClick }) {
+  const gaps = row.tiers?.size > 0 ? exhibitionGapToFastest(row.values) : null;
   return (
     <tr>
       <td className="drt-label-cell">
@@ -98,6 +111,7 @@ function TableRow({ row, sortedPlayers, deepLink, onLinkClick }) {
           className={`${cellClass(p.number, row.best)} ${row.cellClass?.(p) ?? ""}`}
         >
           {row.render(p)}
+          {gaps && <GapToFastest entry={gaps.get(p.number)} />}
         </td>
       ))}
     </tr>
@@ -143,11 +157,6 @@ export default function RaceBeforeInfoTabTable({
           </tbody>
         </table>
       </div>
-      <ExhibitionPositionDots
-        rows={rows
-          .filter((row) => row.tiers?.size > 0)
-          .map((row) => ({ key: row.key, label: row.shortLabel ?? row.label, values: row.values }))}
-      />
     </div>
   );
 }
