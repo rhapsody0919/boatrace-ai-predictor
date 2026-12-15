@@ -137,6 +137,9 @@ export default function PredictionPanelBody({ c }) {
           onOpenMeetTab={() =>
             c.setTabRequest((r) => ({ id: "meet", seq: (r?.seq ?? 0) + 1 }))
           }
+          onOpenVenueTab={() =>
+            c.setTabRequest((r) => ({ id: "venue", seq: (r?.seq ?? 0) + 1 }))
+          }
         />
       )}
 

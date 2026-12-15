@@ -30,8 +30,9 @@ test.describe("レースページ再設計（BOA-168）", () => {
   test("この会場の枠番別傾向パネルがデフォルト展開で表示され、折りたたみ操作ができる（race-detail-analysis-integration）", async ({
     page,
   }) => {
-    // 結果確定済みのレースでも基本情報タブには同じパネルが出る（BOA-445）
+    // 結果確定済みのレースでも同じパネルが出る（BOA-445）。パネルは会場タブ（2026-12-15 に基本情報から移した）
     await openFixedRaceBasicTab(page);
+    await page.locator('.race-tabs-btn[data-tab-id="venue"]').click();
 
     const panel = page.locator(".venue-tendency-panel");
     await expect(panel).toBeVisible({ timeout: 15000 });
