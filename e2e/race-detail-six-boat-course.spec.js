@@ -104,8 +104,8 @@ test("当地に切り替えると当社データの当地の値と会場平均�
   }
   await expect(first.locator(".six-boat-course-diff")).toHaveAttribute("title", "会場平均との差");
   await expect(table.locator("thead")).toContainText("会場平均との差");
-  // 2号艇は当地の2コースの走が無い → 率を出さない
-  await expect(table.locator("tbody tr").nth(1).locator("td").first()).toContainText("—");
+  // 2号艇は当地の2コースの走が無い → 率を出さず、「—」でなく進入なしの文で出す（オーナー 2026-12-15）
+  await expect(table.locator("tbody tr").nth(1)).toContainText("当地で2コースへの進入は0走");
   // 4号艇は当地の4コース3走（1着3）。10走未満なので 100.0 を出さず「—」と3走
   const fourth = table.locator("tbody tr").nth(3);
   await expect(fourth.locator("td").nth(0)).toContainText("—");

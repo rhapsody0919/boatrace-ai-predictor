@@ -26,6 +26,42 @@ function PendingCell({ reliability, text }) {
   );
 }
 
+// 想定コースへの進入が0走の行。率の3列を1つにまとめて理由を文で書き、進入の列は「0」（期別成績・当地の走が無いときは「—」）。
+// 添える最多のコースは全コースの進入数から数え、30走未満は灰色（行の「進入数が少ない」の線とは別。注に書いた）
+const FEW_RUNS = 30;
+
+function NoEntryCells({ row, text, isLocal }) {
+  const { kind, course, often } = row.noEntry;
+  const lead =
+    kind === "noPeriods"
+      ? text("noPeriods")
+      : kind === "noLocalRuns"
+        ? text("noLocalRuns")
+        : text(isLocal ? "noEntryLocal" : "noEntryRecent", { course });
+  const tie = often && often.courses.length > 1;
+  const detail = often
+    ? text(tie ? "oftenTie" : "oftenOne", {
+        course: often.courses[0],
+        courses: often.courses.join(text("courseSeparator")),
+        n: often.n,
+        total: often.total,
+      })
+    : null;
+  return (
+    <>
+      <td colSpan={3} className="six-boat-course-noentry">
+        <span>{lead}</span>
+        {detail && (
+          <small className={often.total < FEW_RUNS ? "is-few" : undefined}>
+            {detail}
+          </small>
+        )}
+      </td>
+      <td>{kind === "noEntry" ? 0 : "—"}</td>
+    </>
+  );
+}
+
 function RateCells({ row, text, diffTitle, isLocal }) {
   const winRate = shown(row, "winRate");
   const barDiff = winRate == null || row.avg == null ? null : winRate - row.avg;
@@ -99,6 +135,8 @@ export default function SixBoatCourseTableRow({
       </th>
       {pending ? (
         <PendingCell reliability={row.reliability} text={text} />
+      ) : row.noEntry ? (
+        <NoEntryCells row={row} text={text} isLocal={isLocal} />
       ) : (
         <RateCells row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} />
       )}
