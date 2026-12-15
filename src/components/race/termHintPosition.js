@@ -19,8 +19,8 @@ const MIN_UP_HEIGHT = 160;
 // contentHeight: 開いた後に測った中身の高さ（枠線を含む）。渡せば、決めた側に入らないとき反対の側へ、
 // どちらにも入らなければ「?」から離して画面の中へずらす（375px で見出しの「?」が上に開き、
 // 最後の段が切れて続きの印も無かった。visual-designer 2026-12-09 の案 D）
-// maxWidth: 枠の幅の上限（既定 320px。広げて測り直すときに WIDE_POPOVER_WIDTH）
-export function computePopoverPosition(rect, { preferUp = false, contentHeight, maxWidth = 320 } = {}) {
+// maxWidth: 枠の幅の上限（省けば popoverWidth の既定 320px。広げて測り直すときに WIDE_POPOVER_WIDTH）
+export function computePopoverPosition(rect, { preferUp = false, contentHeight, maxWidth } = {}) {
   const width = popoverWidth(maxWidth);
   const left = Math.min(
     Math.max(rect.left, VIEWPORT_MARGIN),
