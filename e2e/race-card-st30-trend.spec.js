@@ -34,5 +34,5 @@ test("ミニ出走表を開いてから推移の畳みを押すと、6艇の平�
     timeout: 30_000,
   });
   // 6艇の線の右端の札
-  await expect(card.locator(".trc-svg .trc-end")).toHaveCount(6);
+  await expect(card.locator(".trc-svg .tl-end-value")).toHaveCount(6);
 });

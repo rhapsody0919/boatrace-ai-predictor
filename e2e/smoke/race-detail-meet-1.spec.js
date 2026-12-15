@@ -75,14 +75,14 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 1つ前の走の値（0.09）を前走として出さない（ファン評価1周目）
     const trend = page.locator(".rmt-trend-chart");
     await expect(trend.locator(".trc-end-flag")).toHaveText(["F"]);
-    await expect(trend.locator(".trc-end")).toHaveCount(6);
+    await expect(trend.locator(".tl-end-value")).toHaveCount(6);
     await row.click();
     // 今節の詳細の ST の小さな線（共通の図の1艇版、R-45）も、右端の札が値でなく F
     await expect(
       page.locator(".rmt-spark").first().locator(".trc-end-flag"),
     ).toContainText("F");
     await expect(
-      page.locator(".rmt-spark").first().locator(".trc-end:not(.trc-end-flag)"),
+      page.locator(".rmt-spark").first().locator(".tl-end-value:not(.trc-end-flag)"),
     ).toHaveCount(0);
   });
 
