@@ -30,7 +30,7 @@ for (const width of [375, 1440]) {
     const valued = rows.filter((r) => r.gap !== null);
     expect(valued.length).toBeGreaterThanOrEqual(2);
     for (const r of valued) {
-      expect(r.gap).toMatch(/^(?:[+−]\d+\.\d|±0\.0)・\d位$/);
+      expect(r.gap).toMatch(/^(?:[+−]\d+\.\d|±0\.0)・\u200b?6基中\d位$/);
       // 順位は自分より高い値の艇の数＋1
       expect(r.rank).toBe(1 + valued.filter((o) => o.value > r.value).length);
       // 差の符号は他の艇の平均との上下と合う
