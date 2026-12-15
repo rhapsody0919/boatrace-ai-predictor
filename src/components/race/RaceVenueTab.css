@@ -7,8 +7,8 @@
   margin: var(--spacing-3) 0 var(--spacing-4);
 }
 
-/* .prediction-section h2 の光る字（グラデーション）を外す。会場タブの見出しはふつうの字 */
-.prediction-section .race-venue-tab h2.race-venue-tab__title {
+/* 外の h2 の光る字（グラデーション）を外す。会場タブの見出しはふつうの字（詳細度 0,2,1 で外の 0,1,1 に勝つ） */
+.race-venue-tab h2.race-venue-tab__title {
   margin: 0;
   padding: 0;
   border: 0;
