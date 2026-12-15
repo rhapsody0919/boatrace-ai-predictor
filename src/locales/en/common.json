@@ -4516,6 +4516,7 @@
     "carrierBody": "Carrier body"
   },
   "listSeparator": ", ",
+  "raceMotorRankingLink": "Open this venue's motor ranking by 2-place rate",
   "termHintLabel": "Show what this term means",
   "termHintPeriodLabel": "Period",
   "termHintReadingLabel": "How to read",

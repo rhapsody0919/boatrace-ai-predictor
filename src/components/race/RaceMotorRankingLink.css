@@ -1,0 +1,20 @@
+/* モータータブの末尾の「この会場の全モーターのランキング」への1行。会場タブへの案内（.race-venue-moved）と同じ見た目 */
+.race-motor-ranking-link {
+  margin: var(--spacing-4) 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* 押せる範囲はスマホで高さ 44px */
+.race-motor-ranking-link__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--spacing-1);
+  color: var(--brand-accent-primary);
+  text-decoration: none;
+}
+
+.race-motor-ranking-link__btn:hover {
+  text-decoration: underline;
+}
