@@ -52,7 +52,7 @@ import { avgWithRuns, buildExtraRows, hasNoMeetComparison } from "./RaceBeforeIn
 import RaceBeforeInfoTabChart from "./RaceBeforeInfoTabChart";
 import RaceBeforeInfoTabWeather from "./RaceBeforeInfoTabWeather";
 import RaceBeforeInfoTabTable from "./RaceBeforeInfoTabTable";
-import RaceBeforeInfoTabNotes from "./RaceBeforeInfoTabNotes";
+import RaceBeforeInfoTabNotes, { DetailTableHeading } from "./RaceBeforeInfoTabNotes";
 import RaceBeforeInfoTabCards from "./RaceBeforeInfoTabCards";
 import RaceStartFormation from "./RaceStartFormation";
 import { exhibitionStartTimings, startFormationRows } from "./startFormation";
@@ -381,7 +381,7 @@ function RaceBeforeInfoTab({
       />
 
       <section className="rbi-card">
-        <h3 className="rbi-heading">{t("beforeInfo.detailTableTitle")}</h3>
+        <DetailTableHeading noMeetComparison={view.noMeetComparison} />
         <RaceBeforeInfoTabTable
           sortedPlayers={sortedPlayers}
           rows={view.rows}

@@ -4,6 +4,7 @@
  */
 import { useTranslation } from "react-i18next";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "./TermHintButton.jsx";
 import { originalExhibitionKindLabels, toNumber } from "./raceIndicators";
 import { formatCapturedAtJst } from "../../utils/formatters";
 
@@ -88,6 +89,25 @@ function SourceBlock({
           : t("beforeInfo.originalExhibitionNote")}
       </p>
     </div>
+  );
+}
+
+/**
+ * 展示情報の表の見出し。集計期間（表の下の 💡 の注）と金の枠・⚠の凡例を、見出しの「?」でも読めるようにする
+ * （plan.md §14。オーナー 2026-12-15「直前情報タブで、文字が多い」）。文は変えない。表の下の段落は、それを読む既存の
+ * 試験を「?」から読む形に直した後の PR で外す（1つの PR の5ファイルの線に収めるため3本に分けた）
+ */
+export function DetailTableHeading({ noMeetComparison }) {
+  const { t } = useTranslation();
+  return (
+    <h3 className="rbi-heading">
+      {t("beforeInfo.detailTableTitle")}
+      <TermHintButton
+        termKey="beforeInfoDetailTable"
+        period={t("beforeInfo.detailTableNote")}
+        explanation={t(noMeetComparison ? "beforeInfo.bestLegendNoMeet" : "beforeInfo.bestLegend")}
+      />
+    </h3>
   );
 }
 
