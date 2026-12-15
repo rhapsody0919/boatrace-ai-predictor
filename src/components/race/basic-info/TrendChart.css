@@ -492,7 +492,7 @@
 
 /* 走ごとの値の無い点の印（F＝フライング・L＝出遅れ）。値の線の上の帯に、選んだ艇は枠の札で出す（R-36、11/26） */
 .trc-flag text,
-.tl-end-value.trc-end-flag {
+.trc-svg .trc-end-flag {
   font-size: 10px;
   font-weight: 700;
   fill: var(--text-primary);
