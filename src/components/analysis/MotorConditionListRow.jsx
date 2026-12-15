@@ -190,7 +190,7 @@ function RateBarCell({ row, i, view, explainBoat, setExplainBoat }) {
         {/* 他の艇の平均との差と順位（plan.md §14、オーナー 2026-11-28。旧: ▲高い・▼低い）。色は付けない */}
         {gap && (
           <span className="motor-waku-n motor-rate-gap" data-rank={gap.rank}>
-            {t("analysis.motor.rateGap", { diff: signedGap(gap.diff), rank: gap.rank })}
+            {t("analysis.motor.rateGap", { diff: signedGap(gap.diff), rank: gap.rank, total: officialRateGaps.size })}
           </span>
         )}
         {/* 入れ替えから90日以内の公式の値は、何走で出た数字かを「N走中」で添える（BOA-830。読み方は見出しの「?」、オーナー 2026-12-12） */}

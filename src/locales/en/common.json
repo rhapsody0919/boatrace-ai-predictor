@@ -3679,7 +3679,7 @@
         "periodRate1": "1st-place rate from finishes before the first day of each meet (our count since the motor swap); the right end extends the last point to today and, like the top-2 rate, excludes the current meet's results",
         "periodExhibitionDiff": "the 30 runs before the meet's first day (drawn from 24 runs); the right end extends to today"
       },
-      "rateGap": "{{diff}}, #{{rank}} of 6"
+      "rateGap": "{{diff}}, #{{rank}} of {{total}}"
     },
     "motorRanking": {
       "title": "🏁 Motor Ranking",
