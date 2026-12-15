@@ -7380,7 +7380,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/generate-rookie-daily.js:207",
+          "ref": "scripts/daily/generate-rookie-daily.js:210",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -31565,7 +31565,7 @@
       "kind": "rpc",
       "name": "outer_alert_racer_history",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:175",
+        "scripts/daily/generate-rookie-daily.js:178",
         "scripts/ml/outer_alert/export.js:107"
       ]
     },
@@ -31663,9 +31663,9 @@
       "kind": "table",
       "name": "outer_alert_daily",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:230",
-        "scripts/daily/generate-rookie-daily.js:231",
-        "scripts/daily/generate-rookie-daily.js:246",
+        "scripts/daily/generate-rookie-daily.js:233",
+        "scripts/daily/generate-rookie-daily.js:234",
+        "scripts/daily/generate-rookie-daily.js:249",
         "scripts/maintenance/backfill-outer-alert-rookie-avg.js:53",
         "scripts/maintenance/backfill-outer-alert-rookie-avg.js:66",
         "src/services/predictionQueries5.js:105",
@@ -31728,8 +31728,8 @@
       "kind": "table",
       "name": "rookie_daily",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:211",
-        "scripts/daily/generate-rookie-daily.js:215",
+        "scripts/daily/generate-rookie-daily.js:214",
+        "scripts/daily/generate-rookie-daily.js:218",
         "src/services/predictionQueries5.js:146",
         "src/services/predictionQueries5.js:165"
       ]
@@ -31738,8 +31738,8 @@
       "kind": "table",
       "name": "rookie_milestones",
       "refs": [
-        "scripts/daily/generate-rookie-daily.js:195",
-        "scripts/daily/generate-rookie-daily.js:199",
+        "scripts/daily/generate-rookie-daily.js:198",
+        "scripts/daily/generate-rookie-daily.js:202",
         "scripts/maintenance/backfill-rookie-milestones.js:31"
       ]
     },
