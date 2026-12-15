@@ -21,6 +21,10 @@
 .six-boat-course-range { font-size: var(--font-size-sm, 0.875rem); color: var(--text-secondary); }
 .six-boat-course thead .six-boat-course-diff-head { color: var(--text-secondary); margin-top: 2px; }
 .six-boat-course td.six-boat-course-pending { text-align: left; color: var(--text-secondary); }
+/* 進入0走の行の文。1行目は説明の色、添える最多のコースは本文の色、30走未満は灰（.is-few。opacity では薄くしない＝ライトで AA を割る） */
+.six-boat-course td.six-boat-course-noentry { text-align: left; color: var(--text-secondary); }
+.six-boat-course .six-boat-course-noentry small { display: block; color: var(--text-primary); }
+.six-boat-course .six-boat-course-noentry small.is-few { color: var(--text-muted); }
 .six-boat-course tbody tr:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
 .six-boat-course-notes { max-width: 720px; color: var(--text-secondary); }
 @media (max-width: 480px) {
