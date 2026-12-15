@@ -67,13 +67,34 @@ function officialSitePeriod(t, { statsPeriodStart = null, statsPeriodEnd = null,
   return t("analysis.motor.officialSitePeriodSinceSwap", { date: slashDate(scrapedDate) });
 }
 
-export function FreshnessBadgeRow({ venueMotorStats }) {
+// 注記の頭の絵文字（💡）は「?」の中の文の途中に残るので外す
+const withoutBulb = (text) => text.replace(/^💡\s*/u, "");
+
+// 鮮度の行が出るか（走数も節数も無いと行ごと出ず、「?」も出ない。MotorStatBadgeRow）
+const hasFreshnessBadges = (stats) =>
+  (stats?.raceCount !== null && stats?.raceCount !== undefined) || (stats?.meetCount !== null && stats?.meetCount !== undefined);
+
+// 鮮度の「?」。レース詳細のタブ（embedded）では、会場公式サイトの値の断り（節の終わりにしか更新されず、機力指数・使用履歴と走数が合わないことがある）を
+// ここに書く（画面の段落をやめた。オーナー 2026-12-15「モーターを選択してドリルダウンしたページも文字が多い」）。
+// 鮮度の行が出ないときは「?」も出ないので、段落のまま残す（DrillView）
+function freshnessExplanation(t, venueMotorStats) {
+  if (!venueMotorStats || venueMotorStats.fetchFailed) return undefined;
+  return withoutBulb(t("analysis.motor.officialSnapshotNote"));
+}
+
+export function FreshnessBadgeRow({ venueMotorStats, embedded = false }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
       icon="🔧"
       label={t("analysis.motor.freshnessLabel")}
-      hint={<TermHintButton termKey="motorFreshness" period={officialSitePeriod(t, venueMotorStats ?? {})} />}
+      hint={
+        <TermHintButton
+          termKey="motorFreshness"
+          period={officialSitePeriod(t, venueMotorStats ?? {})}
+          explanation={embedded ? freshnessExplanation(t, venueMotorStats) : undefined}
+        />
+      }
       badges={[
         venueMotorStats?.raceCount !== null &&
           venueMotorStats?.raceCount !== undefined && {
@@ -96,13 +117,20 @@ export function FreshnessBadgeRow({ venueMotorStats }) {
 
 // BOA-301 FR-1: 会場内ランキング（venue_motor_stats最新スナップショット、
 // 自社race_resultsからの再計算はしない）
-export function VenueRankBadgeRow({ venueMotorRanking }) {
+export function VenueRankBadgeRow({ venueMotorRanking, embedded = false }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
       icon="🏆"
       label={t("analysis.motor.venueRankLabel")}
-      hint={<TermHintButton termKey="motorDrillVenueRank" period={officialSitePeriod(t, { scrapedDate: venueMotorRanking?.scrapedDate ?? null })} />}
+      hint={
+        <TermHintButton
+          termKey="motorDrillVenueRank"
+          period={officialSitePeriod(t, { scrapedDate: venueMotorRanking?.scrapedDate ?? null })}
+          // 順位に添えた2連率の切り捨ての断り。レース詳細のタブ（embedded）では順位の「?」の中（順位の行は順位があれば必ず出る）
+          explanation={embedded && venueMotorRanking ? t("analysis.motor.venueRankRoundingNote") : undefined}
+        />
+      }
       badges={[
         venueMotorRanking && {
           key: "venueRank",
@@ -175,7 +203,7 @@ export function DrillRecordCards({ venueMotorStats, trendHas1 = false }) {
 // 節の終わりにしか更新されない。下の機力指数・使用履歴（当サイトの集計）と
 // 走数が合わないことを先に断る（BOA-513、2026-09-28 ファン評価）。
 // 注は1文に短くし、比べる相手の位置（上の機力指数・下の使用履歴）を正しく書く（M2 2026-12-11、ファン評価 P2）
-export function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking }) {
+export function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking, withRounding = true }) {
   const { t } = useTranslation();
   if (!((venueMotorStats && !venueMotorStats.fetchFailed) || venueMotorRanking)) {
     return null;
@@ -186,7 +214,7 @@ export function OfficialSnapshotNote({ venueMotorStats, venueMotorRanking }) {
       {/* 会場内順位に添えた値は会場公式サイトの2連率で、小数2桁目を切り捨てる。
           一覧（BOAT RACE公式、四捨五入）と0.1違うことがある（BOA-529 ファン評価3周目。
           大村32号機: 一覧26.1／会場公式26.0） */}
-      {venueMotorRanking &&
+      {withRounding && venueMotorRanking &&
         ` ${t("analysis.motor.venueRankRoundingNote")}`}
     </p>
   );
@@ -241,16 +269,21 @@ function DrillView({ m, v }) {
 
       <PowerIndexSummary powerIndex={powerIndex} tone={v.drillPowerIndexTone} generationStart={generationStart} periodDays={periodDays} />
 
-      <FreshnessBadgeRow venueMotorStats={venueMotorStats} />
+      <FreshnessBadgeRow venueMotorStats={venueMotorStats} embedded={m.embedded} />
 
-      <VenueRankBadgeRow venueMotorRanking={venueMotorRanking} />
+      <VenueRankBadgeRow venueMotorRanking={venueMotorRanking} embedded={m.embedded} />
 
       <DrillRecordCards venueMotorStats={venueMotorStats} trendHas1={Boolean(v.chartData?.some((row) => row.motor_1rate != null))} />
-      <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />
+      {/* レース詳細のタブ（embedded）では、この断りは鮮度の「?」の中（切り捨ての断りは順位の「?」の中）。鮮度の行が出ないとき（走数・節数が無い、取得失敗、行なし）だけ段落で残す。順位があれば取得失敗・行なしでも断りは要る（切り捨ての断りは順位の「?」） */}
+      {m.embedded ? (
+        !hasFreshnessBadges(venueMotorStats) && <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} withRounding={false} />
+      ) : (
+        <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />
+      )}
 
       <WakuSection m={m} v={v} />
 
-      <ChampionshipHistorySection championshipHistory={championshipHistory} />
+      <ChampionshipHistorySection championshipHistory={championshipHistory} embedded={m.embedded} />
 
       <RateTrendSection chartData={v.chartData} trendData={trendData} drillTallyState={v.drillTallyState} firstRatedIndex={v.firstRatedIndex} emptyKey={v.emptyKey} />
 
