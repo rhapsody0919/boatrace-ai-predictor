@@ -1134,6 +1134,7 @@
       "noLocalRuns": "이 경정장 출주 없음(2025년 12월 이후)",
       "noEntryRecent": "{{course}}코스 진입은 0주",
       "noEntryLocal": "이 경정장 {{course}}코스 진입은 0주",
+      "courseSeparator": ", ",
       "oftenOne": "진입은 {{course}}코스가 최다({{total}}주 중 {{n}}주)",
       "oftenTie": "진입은 {{courses}}코스가 동수로 최다({{total}}주 중 각 {{n}}주)"
     }

@@ -42,7 +42,7 @@ function NoEntryCells({ row, text, isLocal }) {
   const detail = often
     ? text(tie ? "oftenTie" : "oftenOne", {
         course: often.courses[0],
-        courses: often.courses.join("・"),
+        courses: often.courses.join(text("courseSeparator")),
         n: often.n,
         total: often.total,
       })

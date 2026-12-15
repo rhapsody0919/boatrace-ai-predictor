@@ -22,15 +22,15 @@ const rows = buildSixBoatCourseRows({
   raceDate: "2026-12-15",
   baseline: null,
 });
-assert.equal(rows[0].noEntry, null, "進入がある行には付けない");
+assert.equal(rows[0].noEntry, undefined, "進入がある行には付けない");
 assert.deepEqual(rows[4].noEntry, { kind: "noEntry", course: 5, often: { courses: [2], n: 58, total: 100 } }, "5号艇の5コースは0走、最多は2コース");
 assert.equal(rows[5].noEntry.kind, "noPeriods", "期別成績の行が無い選手は進入なしと言わない");
 
 // 取得できていない（periodRowsByRacer に選手が無い）・選手が空席の行は説明を付けない
 const missing = buildSixBoatCourseRows({ players, periodRowsByRacer: {}, raceDate: "2026-12-15", baseline: null });
-assert.equal(missing[4].noEntry, null, "取得できていない選手の行は進入なしと言わない");
+assert.equal(missing[4].noEntry, undefined, "取得できていない選手の行は進入なしと言わない");
 const vacant = buildSixBoatCourseRows({ players: players.slice(0, 5), periodRowsByRacer: { 1005: [period] }, raceDate: "2026-12-15", baseline: null });
-assert.equal(vacant[5].noEntry, null, "選手のいない艇番は説明を付けない");
+assert.equal(vacant[5].noEntry, undefined, "選手のいない艇番は説明を付けない");
 
 // 当地: 走が1つも無ければ当地の出走なし、他のコースに走があれば進入なし＋最多
 const run = (course, o = {}) => ({
@@ -43,7 +43,7 @@ const local = buildSixBoatLocalRows({
   venueCode: 5, now, baseline: null,
 });
 assert.equal(local[0].noEntry.kind, "noLocalRuns", "当地の走が1つも無い");
-assert.equal(local[1].noEntry, null, "当地の2コースに走があれば説明は付けない");
+assert.equal(local[1].noEntry, undefined, "当地の2コースに走があれば説明は付けない");
 assert.deepEqual(local[2].noEntry, { kind: "noEntry", course: 3, often: { courses: [2], n: 2, total: 3 } }, "当地で3コースは0走、最多は2コース");
 assert.equal(local[3].reliability, "loading", "取得中");
 assert.equal(local[3].noEntry, undefined, "取得中の行は進入なしと言わない");
@@ -55,11 +55,11 @@ console.log("OK: 進入0走の行は、期別成績なし・当地の出走な�
 const unknownCourse = buildSixBoatLocalRows({
   players, scopedByRacer: { 1001: [run(1, { actualCourse: null })] }, venueCode: 5, now, baseline: null,
 });
-assert.equal(unknownCourse[0].noEntry, null, "進入コース不明の走だけなら説明を付けない");
+assert.equal(unknownCourse[0].noEntry, undefined, "進入コース不明の走だけなら説明を付けない");
 
 // 3艇以上が期別成績なしなら取り込みの欠けを疑い、新人の文にしない
 const allEmpty = buildSixBoatCourseRows({
   players, periodRowsByRacer: { 1001: [], 1002: [], 1003: [], 1004: [], 1005: [], 1006: [] }, raceDate: "2026-12-15", baseline: null,
 });
-assert.ok(allEmpty.every((r) => r.noEntry === null), "6艇とも期別成績なしは事実の文にしない");
+assert.ok(allEmpty.every((r) => r.noEntry === undefined), "6艇とも期別成績なしは事実の文にしない");
 console.log("OK: 進入コース不明・期別成績の全艇なしは断定しない");

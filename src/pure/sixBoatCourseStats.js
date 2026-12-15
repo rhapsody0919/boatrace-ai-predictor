@@ -101,12 +101,16 @@ export function buildSixBoatCourseRows({ players, periodRowsByRacer, raceDate, b
       reliability,
       periods: stats?.periods ?? [],
       contiguous: stats?.contiguous ?? true,
-      noEntry,
+      // 0走の説明は付くときだけ持つ（行の形を変えない。既存の検査が行を丸ごと比べる）
+      ...(noEntry ? { noEntry } : {}),
     };
   });
   // 3艇以上が「期別成績なし」なのは取り込みの欠けを疑う（A1 が並ぶ番組でも出る）。事実の文にせず今までの表示のままにする
   const noPeriodRows = rows.filter((r) => r.noEntry?.kind === "noPeriods");
-  return noPeriodRows.length >= 3 ? rows.map((r) => (r.noEntry?.kind === "noPeriods" ? { ...r, noEntry: null } : r)) : rows;
+  const dropNoPeriods = ({ noEntry: _dropped, ...rest }) => rest;
+  return noPeriodRows.length >= 3
+    ? rows.map((r) => (r.noEntry?.kind === "noPeriods" ? dropNoPeriods(r) : r))
+    : rows;
 }
 
 /**
@@ -147,7 +151,8 @@ export function buildSixBoatLocalRows({ players, scopedByRacer, venueCode, now, 
     return {
       ...row,
       wins: entries === 0 ? 0 : Math.round(winRate * entries / 100),
-      entries, winRate, top2Rate, top3Rate, avg, reliability, noEntry,
+      entries, winRate, top2Rate, top3Rate, avg, reliability,
+      ...(noEntry ? { noEntry } : {}),
       diff: reliability === "ok" && avg !== null ? winRate - avg : null,
     };
   });

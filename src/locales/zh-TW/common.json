@@ -1134,6 +1134,7 @@
       "noLocalRuns": "本場無出賽（2025年12月起）",
       "noEntryRecent": "{{course}}道進場為0場",
       "noEntryLocal": "本場{{course}}道進場為0場",
+      "courseSeparator": "、",
       "oftenOne": "進場以{{course}}道最多（{{total}}場中{{n}}場）",
       "oftenTie": "進場以{{courses}}道並列最多（{{total}}場中各{{n}}場）"
     }

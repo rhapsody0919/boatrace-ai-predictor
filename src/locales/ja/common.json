@@ -2551,6 +2551,7 @@
       "noLocalRuns": "当地の出走なし（2025年12月以降）",
       "noEntryRecent": "{{course}}コースへの進入は0走",
       "noEntryLocal": "当地で{{course}}コースへの進入は0走",
+      "courseSeparator": "・",
       "oftenOne": "進入は{{course}}コースが最多（{{total}}走中{{n}}走）",
       "oftenTie": "進入は{{courses}}コースが同数で最多（{{total}}走中各{{n}}走）"
     }
