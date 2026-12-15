@@ -70,21 +70,19 @@ function officialSitePeriod(t, { statsPeriodStart = null, statsPeriodEnd = null,
 // 注記の頭の絵文字（💡）は「?」の中の文の途中に残るので外す
 const withoutBulb = (text) => text.replace(/^💡\s*/u, "");
 
-// 鮮度の「?」。レース詳細のタブ（embedded）では、会場公式サイトの値の断り（節の終わりにしか更新されず、機力指数・使用履歴と走数が合わないことがある）と
-// 順位に添えた2連率の切り捨ての断りも、ここに書く（画面の段落をやめた。オーナー 2026-12-15「モーターを選択してドリルダウンしたページも文字が多い」）
-function freshnessExplanation(t, { venueMotorStats, venueMotorRanking }) {
-  const hasStats = venueMotorStats && !venueMotorStats.fetchFailed;
-  if (!hasStats && !venueMotorRanking) return undefined;
-  return [
-    t("termHints.motorFreshness"),
-    withoutBulb(t("analysis.motor.officialSnapshotNote")),
-    venueMotorRanking && t("analysis.motor.venueRankRoundingNote"),
-  ]
-    .filter(Boolean)
-    .join("");
+// 鮮度の行が出るか（走数も節数も無いと行ごと出ず、「?」も出ない。MotorStatBadgeRow）
+const hasFreshnessBadges = (stats) =>
+  (stats?.raceCount !== null && stats?.raceCount !== undefined) || (stats?.meetCount !== null && stats?.meetCount !== undefined);
+
+// 鮮度の「?」。レース詳細のタブ（embedded）では、会場公式サイトの値の断り（節の終わりにしか更新されず、機力指数・使用履歴と走数が合わないことがある）を
+// ここに書く（画面の段落をやめた。オーナー 2026-12-15「モーターを選択してドリルダウンしたページも文字が多い」）。
+// 鮮度の行が出ないときは「?」も出ないので、段落のまま残す（DrillView）
+function freshnessExplanation(t, venueMotorStats) {
+  if (!venueMotorStats || venueMotorStats.fetchFailed) return undefined;
+  return withoutBulb(t("analysis.motor.officialSnapshotNote"));
 }
 
-export function FreshnessBadgeRow({ venueMotorStats, venueMotorRanking = null, embedded = false }) {
+export function FreshnessBadgeRow({ venueMotorStats, embedded = false }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
@@ -94,7 +92,7 @@ export function FreshnessBadgeRow({ venueMotorStats, venueMotorRanking = null, e
         <TermHintButton
           termKey="motorFreshness"
           period={officialSitePeriod(t, venueMotorStats ?? {})}
-          explanation={embedded ? freshnessExplanation(t, { venueMotorStats, venueMotorRanking }) : undefined}
+          explanation={embedded ? freshnessExplanation(t, venueMotorStats) : undefined}
         />
       }
       badges={[
@@ -119,13 +117,20 @@ export function FreshnessBadgeRow({ venueMotorStats, venueMotorRanking = null, e
 
 // BOA-301 FR-1: 会場内ランキング（venue_motor_stats最新スナップショット、
 // 自社race_resultsからの再計算はしない）
-export function VenueRankBadgeRow({ venueMotorRanking }) {
+export function VenueRankBadgeRow({ venueMotorRanking, embedded = false }) {
   const { t } = useTranslation();
   return (
     <MotorStatBadgeRow
       icon="🏆"
       label={t("analysis.motor.venueRankLabel")}
-      hint={<TermHintButton termKey="motorDrillVenueRank" period={officialSitePeriod(t, { scrapedDate: venueMotorRanking?.scrapedDate ?? null })} />}
+      hint={
+        <TermHintButton
+          termKey="motorDrillVenueRank"
+          period={officialSitePeriod(t, { scrapedDate: venueMotorRanking?.scrapedDate ?? null })}
+          // 順位に添えた2連率の切り捨ての断り。レース詳細のタブ（embedded）では順位の「?」の中（順位の行は順位があれば必ず出る）
+          explanation={embedded && venueMotorRanking ? t("analysis.motor.venueRankRoundingNote") : undefined}
+        />
+      }
       badges={[
         venueMotorRanking && {
           key: "venueRank",
@@ -264,13 +269,17 @@ function DrillView({ m, v }) {
 
       <PowerIndexSummary powerIndex={powerIndex} tone={v.drillPowerIndexTone} generationStart={generationStart} periodDays={periodDays} />
 
-      <FreshnessBadgeRow venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} embedded={m.embedded} />
+      <FreshnessBadgeRow venueMotorStats={venueMotorStats} embedded={m.embedded} />
 
-      <VenueRankBadgeRow venueMotorRanking={venueMotorRanking} />
+      <VenueRankBadgeRow venueMotorRanking={venueMotorRanking} embedded={m.embedded} />
 
       <DrillRecordCards venueMotorStats={venueMotorStats} trendHas1={Boolean(v.chartData?.some((row) => row.motor_1rate != null))} />
-      {/* レース詳細のタブ（embedded）では、この断りは鮮度の「?」の中 */}
-      {!m.embedded && <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />}
+      {/* レース詳細のタブ（embedded）では、この断りは鮮度の「?」の中（切り捨ての断りは順位の「?」の中）。鮮度の行が出ないときだけ段落で残す */}
+      {m.embedded ? (
+        !hasFreshnessBadges(venueMotorStats) && <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={null} />
+      ) : (
+        <OfficialSnapshotNote venueMotorStats={venueMotorStats} venueMotorRanking={venueMotorRanking} />
+      )}
 
       <WakuSection m={m} v={v} />
 

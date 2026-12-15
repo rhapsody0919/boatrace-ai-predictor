@@ -38,19 +38,25 @@ const stats = { raceCount: 39, meetCount: 6, fetchFailed: false, scrapedDate: "2
 const ranking = { rank: 3, tied: 1, total: 60, scrapedDate: "2026-09-29" };
 
 {
-  const r = await popoverOf(DRILL, { venueMotorStats: stats, venueMotorRanking: ranking, embedded: true }, "FreshnessBadgeRow");
-  check("レース詳細のタブ: 鮮度の「?」に、節の終わりにしか変わらない・機力指数や使用履歴と走数が合わないことがある・2連率の切り捨ての断りが入る",
-    r.popover?.includes("節の終わりにしか変わりません") && r.popover.includes("走数が合わないことがあります") && r.popover.includes("小数2桁目を切り捨てる"), String(r.popover));
+  const r = await popoverOf(DRILL, { venueMotorStats: stats, embedded: true }, "FreshnessBadgeRow");
+  check("レース詳細のタブ: 鮮度の「?」に、会場公式の値は節の終わりにしか更新されず機力指数や使用履歴と走数が合わないことがある、の断りが入る",
+    r.popover?.includes("走数が合わないことがあります"), String(r.popover));
   check("断りの文の頭に絵文字（💡）が残らない", !r.popover?.includes("💡"), String(r.popover));
   check("「?」は1つのまま", r.hints === 1, String(r.hints));
 }
 {
-  const r = await popoverOf(DRILL, { venueMotorStats: stats, venueMotorRanking: null, embedded: true }, "FreshnessBadgeRow");
-  check("会場内順位が無ければ、切り捨ての断りは入れない", r.popover?.includes("走数が合わないことがあります") && !r.popover.includes("切り捨てる"), String(r.popover));
+  const r = await popoverOf(DRILL, { venueMotorStats: stats }, "FreshnessBadgeRow");
+  check("単独のページ（embedded でない）の鮮度の「?」は今のまま（断りは入れない）", r.popover?.includes("節の終わりにしか変わりません") && !r.popover.includes("走数が合わないことがあります"), String(r.popover));
 }
 {
-  const r = await popoverOf(DRILL, { venueMotorStats: stats, venueMotorRanking: ranking }, "FreshnessBadgeRow");
-  check("単独のページ（embedded でない）の鮮度の「?」は今のまま（断りは入れない）", r.popover?.includes("節の終わりにしか変わりません") && !r.popover.includes("走数が合わないことがあります"), String(r.popover));
+  const r = await popoverOf(DRILL, { venueMotorStats: { ...stats, raceCount: null, meetCount: null }, embedded: true }, "FreshnessBadgeRow");
+  check("走数も節数も無ければ鮮度の行ごと出ない（そのとき断りは段落で残す。DrillView が分ける）", r.hints === 0 && r.popover === null, JSON.stringify(r));
+}
+{
+  const r = await popoverOf(DRILL, { venueMotorRanking: ranking, embedded: true }, "VenueRankBadgeRow");
+  check("レース詳細のタブ: 順位に添えた2連率の切り捨ての断りは、会場内順位の行の「?」の中", r.hints === 1 && r.popover?.includes("小数2桁目を切り捨てる"), JSON.stringify(r));
+  const o = await popoverOf(DRILL, { venueMotorRanking: ranking }, "VenueRankBadgeRow");
+  check("単独のページの順位の「?」は今のまま（切り捨ての断りは入れない）", o.hints === 1 && !o.popover?.includes("切り捨てる"), JSON.stringify(o));
 }
 {
   const wins = { wins: [{ raceId: "2026-09-01-16-12", date: "9/1", playerName: "選手 1" }], fetchFailed: false, generationStart: "2025-12-17" };
