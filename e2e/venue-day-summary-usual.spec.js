@@ -1,4 +1,4 @@
-// この日の水面傾向の3つの数字の下に、この会場のふだん（会場×グレードの集計の全グレード合計）と母数を並べる。
+// この日の水面傾向の3つの数字の下に、この会場の通算（会場×グレードの集計の全グレード合計）と母数を並べる。
 // 期間と「過去の日はその日より後も含む」は「?」へ（plan.md §14、M2 結果、取りまとめ 12/12 の案A'）
 import { test, expect } from "./fixtures.js";
 
@@ -18,16 +18,16 @@ async function openResult(page) {
   await expect(page.locator(".vds-card")).toBeVisible({ timeout: 30000 });
 }
 
-test("3つの数字の下に、ふだんの値と母数が出て、「?」に期間と後の日を含む旨が出る", async ({ page }) => {
+test("3つの数字の下に、通算の値と母数が出て、「?」に期間と後の日を含む旨が出る", async ({ page }) => {
   await page.route("**/rest/v1/venue_grade_boat_stats*", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(ROWS) }),
   );
   await openResult(page);
   // 平均配当（3連単の払戻があるレースが母数）・万舟率（同）・1号艇の逃げ率（使えるレースが母数）
   await expect(page.getByTestId("vds-usual")).toHaveText([
-    "ふだん ¥5,000 990レース中",
-    "ふだん 10% 990レース中",
-    "ふだん 50% 1,000レース中",
+    "通算 ¥5,000 990レース中",
+    "通算 10% 990レース中",
+    "通算 50% 1,000レース中",
   ]);
   // 既存の見出し3つは数が変わらない
   await expect(page.locator(".vds-card .vds-stat-label")).toHaveCount(3);
@@ -39,12 +39,12 @@ test("3つの数字の下に、ふだんの値と母数が出て、「?」に期
   await expect(pop).toContainText("その日より後の日のレースも含みます");
 });
 
-test("ふだんの値が取れないときは失敗を出し、この日の値は出したままにする", async ({ page }) => {
+test("通算の値が取れないときは失敗を出し、この日の値は出したままにする", async ({ page }) => {
   await page.route("**/rest/v1/venue_grade_boat_stats*", (route) =>
     route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ message: "boom" }) }),
   );
   await openResult(page);
-  await expect(page.locator(".vds-card")).toContainText("この会場のふだんの値を取得できませんでした");
+  await expect(page.locator(".vds-card")).toContainText("この会場の通算の値を取得できませんでした");
   await expect(page.locator(".vds-card .vds-stat-label")).toHaveCount(3);
   await expect(page.getByTestId("vds-usual")).toHaveCount(0);
 });

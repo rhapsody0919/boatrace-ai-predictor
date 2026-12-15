@@ -4443,12 +4443,12 @@
     "stageOnly": " ({{stage}})"
   },
   "venueDaySummary": {
-    "usualValue": "Usual {{value}}",
+    "usualValue": "Overall {{value}}",
     "usualCount": "of {{n}} races",
-    "usualLegend": "Usual = races at this venue (regular to SG)",
+    "usualLegend": "Overall = all races at this venue (regular to SG)",
     "smallNLegend": "Gray = based on fewer than 30 races (can swing by chance)",
     "usualPeriod": "{{since}} to the previous day (updated daily at 11 p.m.). When you look at a past day, races after that day are included",
-    "usualFailed": "Could not load this venue's usual values",
+    "usualFailed": "Could not load this venue's overall values",
     "collapsedTeaser": "{{n}} races settled / Boat 1 nige rate {{rate}}%",
     "collapsedTeaserNoNige": "{{n}} races settled",
     "title": "Water tendencies on this day",
