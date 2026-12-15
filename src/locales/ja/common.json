@@ -4501,6 +4501,7 @@
     "carrierBody": "キャリボ"
   },
   "listSeparator": "・",
+  "raceMotorRankingLink": "この会場の全モーターの2連率の順位を開く",
   "termHintLabel": "用語の説明を見る",
   "termHintPeriodLabel": "集計期間",
   "termHintReadingLabel": "読み方",

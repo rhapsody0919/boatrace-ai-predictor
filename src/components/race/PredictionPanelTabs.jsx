@@ -38,6 +38,7 @@ import {
 } from "../../config/featureFlags";
 import AnalogyFinderSection from "./analogy/AnalogyFinderSection";
 import MotorConditionChart from "../analysis/MotorConditionChart";
+import RaceMotorRankingLink from "./RaceMotorRankingLink";
 import RaceBasicInfoTab from "./RaceBasicInfoTab";
 import RaceWakuInfoTab from "./RaceWakuInfoTab";
 import RaceMeetTab from "./RaceMeetTab";
@@ -255,13 +256,17 @@ function deepDiveTabs(c) {
       id: "motor",
       label: c.t("raceTabs.motor"),
       content: (
-        <MotorConditionChart
-          embedded
-          initialVenueCode={c.venueCode}
-          initialRaceId={c.analysisRaceId}
-          focusedBoat={c.focusedBoat}
-          onFocusBoat={c.handleFocusBoat}
-        />
+        <>
+          <MotorConditionChart
+            embedded
+            initialVenueCode={c.venueCode}
+            initialRaceId={c.analysisRaceId}
+            focusedBoat={c.focusedBoat}
+            onFocusBoat={c.handleFocusBoat}
+          />
+          {/* この会場の全モーターのランキングへの案内の1行（モーターの話はこのタブにまとめる。取りまとめ 2026-12-15） */}
+          <RaceMotorRankingLink venueCode={c.venueCode} />
+        </>
       ),
     },
     {

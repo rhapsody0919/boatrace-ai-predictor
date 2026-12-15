@@ -4501,6 +4501,7 @@
     "carrierBody": "캐리어 바디"
   },
   "listSeparator": ", ",
+  "raceMotorRankingLink": "이 경기장 전체 모터의 2연대율 순위 열기",
   "termHintLabel": "용어 설명 보기",
   "termHintPeriodLabel": "집계 기간",
   "termHintReadingLabel": "읽는 법",

@@ -4501,6 +4501,7 @@
     "carrierBody": "傳動箱體"
   },
   "listSeparator": "、",
+  "raceMotorRankingLink": "開啟本賽場全部馬達的2連率排行榜",
   "termHintLabel": "查看用語說明",
   "termHintPeriodLabel": "統計期間",
   "termHintReadingLabel": "讀法",
