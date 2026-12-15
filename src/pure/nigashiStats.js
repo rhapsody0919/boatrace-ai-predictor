@@ -8,6 +8,7 @@
  */
 import { filterRecords } from "./basicInfoStats.js";
 import { GRID_ROWS } from "./courseGridStats.js";
+import { finishPositionOf } from "./finishPosition.js";
 
 /**
  * 選手本人のレースより前の走（records、getRacerScopedRaceStats の行）から、進入 course で走った走と
@@ -38,6 +39,24 @@ export function buildNigashiBreakdown(records, course, { now } = {}) {
     from,
     to,
   };
+}
+
+/**
+ * 逃げ率の下に添える1着率。buildNigashiBreakdown と同じ走（同じ絞り込み・同じコース）の1着の割合。
+ * 逃げで1着の走は1着の走に含まれるので、逃げ率を下回らない（公式の想定コース1着率は期間が違うので並べて矛盾して見えないように、オーナー 2026-12-15）
+ */
+export function buildCourseWinRate(records, course, { now } = {}) {
+  const row = GRID_ROWS.find((r) => r.key === "current");
+  const inCourse = filterRecords(Array.isArray(records) ? records : [], {
+    venueCode: null,
+    scope: row.scope,
+    grade: row.grade,
+    period: row.period,
+    now,
+  }).filter((r) => r.actualCourse === course);
+  const n = inCourse.length;
+  const wins = inCourse.filter((r) => finishPositionOf(r) === 1).length;
+  return { n, wins, pct: n > 0 ? Math.round((wins / n) * 100) : null };
 }
 
 /**

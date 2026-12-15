@@ -22,6 +22,14 @@ for (const width of [375, 1440]) {
     await expect(nigeCells.nth(1)).toContainText("55%", { timeout: 30000 });
     await expect(nigeCells.nth(1)).toContainText("65走");
     await expect(nigeCells.nth(1).locator(".drt-value--muted")).toHaveCount(0);
+    // 逃げ率の下に、同じ走の1着率を添える。逃げで勝った走は1着の走に含まれるので、どの艇でも逃げ率は1着率以下
+    for (let i = 1; i <= 6; i += 1) {
+      const text = await nigeCells.nth(i).innerText();
+      const m = text.match(/(\d+)%[\s\S]*1着\s*(\d+)%/);
+      if (m) expect(Number(m[1])).toBeLessThanOrEqual(Number(m[2]));
+    }
+    await expect(nigeCells.nth(1)).toContainText(/1着\s*\d+%/);
+    await expect(nigashi.locator("td").nth(1)).not.toContainText("1着");
     await expect(nigeCells.nth(2)).toContainText("36%");
     await expect(nigeCells.nth(2)).toContainText("22走");
     await expect(nigeCells.nth(2).locator(".drt-value--muted")).toHaveCount(1);
@@ -51,6 +59,7 @@ test("逃げ率・逃がし率の「?」に、集計期間・定義・全国の�
     await expect(popover.locator(".term-hint__period")).toContainText("全国");
     await expect(popover).toContainText(text);
     await expect(popover).toContainText("全国では");
+    if (label.startsWith("逃げ率")) await expect(popover).toContainText("逃げ率は1着率を超えません");
     await button.click();
     await expect(popover).toHaveCount(0);
   }
