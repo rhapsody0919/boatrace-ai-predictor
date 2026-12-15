@@ -138,3 +138,11 @@
   .oapc-by1 b { margin-left: auto; font-size: var(--font-size-sm); color: var(--text-primary); font-variant-numeric: tabular-nums; }
   .oapc-by1-note { display: inline; }
 }
+/* 見出しの小さい字（何の見込みか）と、3連単の上位10通り（オーナー 2026-12-15） */
+.oapc-h3-sub { font-size: var(--font-size-xs); font-weight: 400; color: var(--text-secondary); }
+.oapc-top ol { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 4px; max-width: 520px; font-variant-numeric: tabular-nums; }
+.oapc-top li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 4.2em auto; align-items: center; gap: 8px; min-height: 28px; font-size: var(--font-size-sm); }
+.oapc-top li b { text-align: right; font-weight: 600; }
+.oapc-top .oapc-vb { height: 8px; border-radius: 3px; }
+.oapc-top li.res { box-shadow: inset 0 0 0 1px var(--text-primary); border-radius: 3px; padding: 0 4px; }
+.oapc-top .oapc-tag { margin-left: 0; }
