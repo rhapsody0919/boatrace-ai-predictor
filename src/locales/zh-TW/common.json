@@ -3443,6 +3443,7 @@
       "pretestRank": "第{{rank}}名",
       "officialRate2Header": "官方2連率（節次開始時）",
       "venueRankHeader": "場內排名",
+      "venueRankHeaderSub": "依賽場官方2連率",
       "venueRankCell": "第{{rank}}名",
       "venueRankCellTied": "第{{rank}}名並列",
       "venueRankTotal": "/{{total}}",

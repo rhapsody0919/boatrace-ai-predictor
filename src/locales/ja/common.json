@@ -3443,6 +3443,7 @@
       "pretestRank": "{{rank}}位",
       "officialRate2Header": "公式2連率（節時点）",
       "venueRankHeader": "会場内順位",
+      "venueRankHeaderSub": "会場公式の2連率順",
       "venueRankCell": "{{rank}}位",
       "venueRankCellTied": "{{rank}}位タイ",
       "venueRankTotal": "/{{total}}",

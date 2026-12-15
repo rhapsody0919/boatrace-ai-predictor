@@ -3443,6 +3443,7 @@
       "pretestRank": "{{rank}}위",
       "officialRate2Header": "공식 2연대율(시리즈 시작 시점)",
       "venueRankHeader": "장내 순위",
+      "venueRankHeaderSub": "경기장 공식 2연대율순",
       "venueRankCell": "{{rank}}위",
       "venueRankCellTied": "{{rank}}위 타이",
       "venueRankTotal": "/{{total}}",

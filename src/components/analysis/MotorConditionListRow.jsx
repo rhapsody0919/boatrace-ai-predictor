@@ -53,6 +53,8 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
             {t("analysis.motor.venueRankHeader")}
+            {/* 何で並べた順位かを見出しの2行目に（オーナー 2026-12-15「会場内順位って何ってなった」）。棒の下の「4位」は6基の中、ここは会場の全機 */}
+            <span className="motor-head-period">{t("analysis.motor.venueRankHeaderSub")}</span>
           </th>
         )}
         {/* 期間で集計した2連率。公式2連率と並ぶので、見出しに期間を書く（ファン評価） */}

@@ -3452,6 +3452,7 @@
       "pretestRank": "#{{rank}}",
       "officialRate2Header": "Official top-2 (series start)",
       "venueRankHeader": "Venue rank",
+      "venueRankHeaderSub": "By venue's official top-2 rate",
       "venueRankCell": "#{{rank}}",
       "venueRankCellTied": "#{{rank}} (tied)",
       "venueRankTotal": "/{{total}}",
