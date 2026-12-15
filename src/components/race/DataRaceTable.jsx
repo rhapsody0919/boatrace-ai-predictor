@@ -16,6 +16,9 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRaceAnalysisData } from "../../hooks/useRaceAnalysisData";
 import { useSixBoatCourseStats } from "../../hooks/useSixBoatCourseStats";
+import { useRacerRunRecords } from "../../hooks/useRacerRunRecords";
+import { useNigashiBaseline } from "../../hooks/useNigashiBaseline";
+import { buildNigeRows } from "./nigeRows.jsx";
 import { buildBasicIndicatorRows } from "./raceIndicators";
 import { trackEvent } from "../../utils/analytics";
 import TermHintButton from "./TermHintButton";
@@ -143,7 +146,11 @@ function LabelNote({ row }) {
 function RowLabel({ row, deepLink }) {
   const hintInNote = Boolean(row.note) && !row.noteNarrowOnly && !row.wrapNote;
   const hint = (
-    <TermHintButton termKey={row.hintKey ?? row.key} values={row.hintValues} />
+    <TermHintButton
+      termKey={row.hintKey ?? row.key}
+      values={row.hintValues}
+      period={row.hintPeriod}
+    />
   );
   return (
     <>
@@ -205,6 +212,11 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
     venueCode,
     players,
   });
+  const recordsByRacer = useRacerRunRecords(
+    players.map((p) => p.racerId),
+    raceId,
+  );
+  const nigashiBaseline = useNigashiBaseline();
   if (players.length === 0) return null;
 
   const deepLink = (tab) =>
@@ -225,7 +237,20 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
         currentMeet={currentMeetFlyingBoats.has(p.number)}
       />
     ),
-  }).map((row) => withPeriodNote(t, row));
+  })
+    // 決まり手型の行は、1コースの逃げ率と2コースの逃がし率の2行に替える（オーナー 2026-12-15）
+    .flatMap((row) =>
+      row.key === "technique"
+        ? buildNigeRows({
+            t,
+            players,
+            recordsByRacer,
+            baseline: nigashiBaseline,
+            raceDate: raceId?.slice(0, 10),
+          })
+        : [row],
+    )
+    .map((row) => withPeriodNote(t, row));
 
   return (
     <div className="data-race-table" id="data-race-table">
