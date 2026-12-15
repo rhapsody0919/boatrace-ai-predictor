@@ -24,7 +24,7 @@ export default function FirstVisitGuideCard() {
       </button>
       <p className="first-visit-guide-card__title">👋 初めての方へ</p>
       <p className="first-visit-guide-card__body">
-        龍神レーダーの使い方を30秒の動画でご紹介します。会場選びから分析の見方まで、これだけ見れば迷いません。
+        出走表の数字のどこを見ればいいかを、40秒の動画でご紹介します。AI予想の根拠や選手の流れも見られます。
       </p>
       <GuideVideoPlayer
         videoSrc="/videos/onboarding-flow.mp4"
