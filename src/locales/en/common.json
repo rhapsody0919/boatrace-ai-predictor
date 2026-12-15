@@ -5332,6 +5332,7 @@
       "shared": "The layout is shared by every race.",
       "full": "All panels are on the race board",
       "menuRemove": "Remove from the race board",
+      "refreshState": "Refresh status",
       "removed": "Removed {{name}} from the race board",
       "guideTitle": "Pick a race",
       "guideHint": "Tap a row in Next deadlines, Favorite racers' runs or Watched races on the Today board",

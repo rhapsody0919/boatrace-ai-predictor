@@ -152,10 +152,6 @@
   opacity: 0.35;
 }
 
-.my-race-head__at {
-  margin: 0;
-}
-
 .my-race-head__mid {
   display: flex;
   flex-wrap: wrap;
@@ -174,6 +170,18 @@
   border: 1px solid var(--border-hairline);
   border-radius: 999px;
   font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* 状態の札・「HH:MM 時点」・「状態を更新」を1つのまとまりにする（時点が何の時点かを札に結ぶ） */
+.my-race-head__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.my-race-head__tag-at {
+  font-size: 11px;
   color: var(--text-secondary);
 }
 
