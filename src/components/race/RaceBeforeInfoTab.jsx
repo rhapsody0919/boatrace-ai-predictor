@@ -290,6 +290,31 @@ function shouldShowPreExhibitionNote(analysis, entryWeights, isFinished) {
   );
 }
 
+/**
+ * スタート展示の並び（オーナー 2026-12-15「公式と同じように」）。結果タブの RaceStartFormation を使い回す。
+ * 公式の直前情報は艇ごとの表の右にスタート展示を置くので、表の後に置く。進入と展示ST が全ての艇で揃ったときだけ出す
+ */
+function ExhibitionFormation({ raceId, analysis, sortedPlayers }) {
+  if (isExhibitionCourseOutOfRange(raceId, analysis.motorMaintenance)) return null;
+  const rows = startFormationRows(
+    exhibitionStartTimings(
+      analysis.motorMaintenance,
+      analysis.stPredictability,
+      sortedPlayers.map((p) => p.number),
+    ),
+  );
+  if (!rows) return null;
+  return (
+    <section className="rbi-card rbi-start-formation">
+      <RaceStartFormation
+        rows={rows}
+        titleKey="beforeInfo.startFormationTitle"
+        captionKey="beforeInfo.startFormationCaption"
+      />
+    </section>
+  );
+}
+
 const makeDeepLink = (venueCode, raceId) => (tab) =>
   venueCode && raceId
     ? `/winning-technique?venue_code=${venueCode}&race_id=${raceId}&tab=${tab}`
@@ -339,15 +364,6 @@ function RaceBeforeInfoTab({
     meetOriginal: fetched.meetOriginal,
   });
   const deepLink = makeDeepLink(venueCode, raceId);
-  const formationRows = view.exhibitionCourseOutOfRange
-    ? null
-    : startFormationRows(
-        exhibitionStartTimings(
-          analysis.motorMaintenance,
-          analysis.stPredictability,
-          sortedPlayers.map((p) => p.number),
-        ),
-      );
 
   return (
     <div className="race-before-info-tab" id="race-before-info-tab">
@@ -393,17 +409,7 @@ function RaceBeforeInfoTab({
         />
       </section>
 
-      {/* スタート展示の並び（オーナー 2026-12-15「公式と同じように」）。公式の直前情報は艇ごとの表の右に
-          スタート展示を置くので、表の後に置く。進入と展示ST が全ての艇で揃ったときだけ出す */}
-      {formationRows && (
-        <section className="rbi-card rbi-start-formation">
-          <RaceStartFormation
-            rows={formationRows}
-            titleKey="beforeInfo.startFormationTitle"
-            captionKey="beforeInfo.startFormationCaption"
-          />
-        </section>
-      )}
+      <ExhibitionFormation raceId={raceId} analysis={analysis} sortedPlayers={sortedPlayers} />
 
       <RaceBeforeInfoTabCards
         focusedBoat={focusedBoat}
