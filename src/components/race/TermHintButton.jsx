@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { computePopoverPosition } from "./termHintPosition.js";
+import { computePopoverPosition, WIDE_POPOVER_WIDTH, WIDE_POPOVER_MIN_VIEWPORT } from "./termHintPosition.js";
 import TermHintPopoverBody from "./TermHintPopoverBody.jsx";
 import { TERM_MEANING_OF } from "../../constants/termMeanings.js";
 import "./TermHintButton.css";
@@ -44,8 +44,18 @@ function useFitToContent(position, setPosition, popoverRef) {
     const node = popoverRef.current;
     if (!position?.anchor || !node) return;
     const { rect, preferUp } = position.anchor;
-    const contentHeight = node.scrollHeight + node.offsetHeight - node.clientHeight;
-    setPosition(computePopoverPosition(rect, { preferUp, contentHeight }));
+    const measure = () => node.scrollHeight + node.offsetHeight - node.clientHeight;
+    const fitted = computePopoverPosition(rect, { preferUp, contentHeight: measure() });
+    if (!fitted.scrolls || window.innerWidth < WIDE_POPOVER_MIN_VIEWPORT) {
+      setPosition(fitted);
+      return;
+    }
+    // 入らない長い説明は、PC で幅を広げて測り直す（描く前に幅だけ当てて測り、元に戻す）
+    const { width, maxHeight } = node.style;
+    Object.assign(node.style, { width: `${WIDE_POPOVER_WIDTH}px`, maxHeight: "none" });
+    const wideHeight = measure();
+    Object.assign(node.style, { width, maxHeight });
+    setPosition(computePopoverPosition(rect, { preferUp, contentHeight: wideHeight, maxWidth: WIDE_POPOVER_WIDTH }));
   }, [position, setPosition, popoverRef]);
 }
 
