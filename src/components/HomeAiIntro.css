@@ -331,3 +331,94 @@
 .home-ai-intro__operator a {
   color: var(--brand-accent-primary);
 }
+
+/* PC（1200px 以上）: 文と札を細い1列（720〜880px）に積むと左右が大きく空くので、1200px の幅で割り付ける
+   （オーナー 2026-12-15）。文・リンク・断りは減らさず並びも変えない。スマホ・タブレット（1199px 以下）は上の1列のまま。
+   上の節は上から: 説明（左）と出どころ・成績（右）→ 確かめ方（札2枚と手順を横に）→ 見られること（2列）→ よくある質問（2列）→ 出どころ表 */
+@media (min-width: 1200px) {
+  /* 外枠は上の会場一覧と同じ列（右端・左端をそろえる）。中身は 1240px に収める。
+     左右の余白は padding でなく両端の列にする（padding があるとグリッドの箱の幅が中身より広く、
+     e2e/layout/all-pages-layout.spec.js の「使われていない幅」に当たる） */
+  .home-ai-intro {
+    display: grid;
+    grid-template-columns:
+      minmax(2.5rem, 1fr) minmax(0, 744px) minmax(0, 496px)
+      minmax(2.5rem, 1fr);
+    column-gap: 0;
+    align-content: start;
+    padding-inline: 0;
+  }
+
+  .home-ai-intro > h2 {
+    grid-column: 2 / 4;
+  }
+
+  .home-ai-intro > p,
+  .home-ai-intro > .home-ai-intro__facts {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .home-ai-intro > p:not(.home-ai-intro__operator) {
+    grid-column: 2;
+    padding-right: 3rem;
+  }
+
+  .home-ai-intro > .home-ai-intro__facts {
+    grid-column: 3;
+    grid-row: 2 / span 3;
+    align-self: start;
+  }
+
+  .home-ai-intro > :is(.home-ai-intro__check, .home-ai-intro__data, .home-ai-intro__faq, .home-ai-intro__source, .home-ai-intro__operator) {
+    grid-column: 2 / 4;
+    max-width: none;
+    width: 100%;
+  }
+
+  /* 札2枚は全幅で2列、手順は札の下に横の3段（段組み。グリッドにすると padding の分が「使われていない幅」になる） */
+  .home-ai-intro__steps {
+    column-count: 3;
+    column-gap: 2rem;
+    padding: 1rem 1.5rem 1rem 2.2em;
+    list-style-position: inside;
+  }
+
+  .home-ai-intro__steps li {
+    break-inside: avoid;
+  }
+
+  .home-ai-intro > .home-ai-intro__facts a {
+    white-space: nowrap;
+  }
+
+  .home-ai-intro__data ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  /* よくある質問は段組み: 右の質問を開いても左の列に空きができず、縦に読んで順が飛ばない */
+  .home-ai-intro__faq {
+    column-count: 2;
+    column-gap: 3rem;
+  }
+
+  .home-ai-intro__faq > h3 {
+    column-span: all;
+  }
+
+  .home-ai-intro__faq-item {
+    break-inside: avoid;
+  }
+
+  .home-ai-intro__source-row {
+    grid-template-columns: 9em 1fr;
+  }
+
+  .home-ai-intro__source dd {
+    max-width: 46em;
+  }
+}
