@@ -3097,6 +3097,10 @@
     "rowNige": "인빠지기율 (1코스)",
     "rowNigeShort": "인빠지기율 (1코스)"
   },
+  "raceVenueTab": {
+    "title": "{{venue}}의 특징",
+    "pageLink": "경기장 페이지 ›"
+  },
   "venueTendency": {
     "movedToVenueTab": "이 경기장의 번호별 경향·코스별 성적은 경기장 탭에서 볼 수 있습니다. <btn>경기장 탭 열기 →</btn>",
     "title": "이 경기장의 코스별 경향",

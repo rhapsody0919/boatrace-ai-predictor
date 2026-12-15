@@ -175,7 +175,8 @@ function YearFootnote({ t, venue, national, period }) {
   );
 }
 
-export default function VenueCharacteristicsCard({ venueCode, today = null }) {
+// showDetails: 下の「艇番で見ると（過去90日）」を出すか。レース詳細の会場タブは枠番別傾向と重なるので出さない
+export default function VenueCharacteristicsCard({ venueCode, today = null, showDetails = true }) {
   const inRouter = useInRouterContext();
   const { t, i18n } = useTranslation();
   const venue = VENUE_SUMMARY_STATS.venues[venueCode];
@@ -265,7 +266,7 @@ export default function VenueCharacteristicsCard({ venueCode, today = null }) {
         </>
       )}
 
-      <VenueCharacteristicsDetails venueCode={venueCode} />
+      {showDetails && <VenueCharacteristicsDetails venueCode={venueCode} />}
     </section>
   );
 }

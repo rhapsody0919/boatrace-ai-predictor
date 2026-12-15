@@ -3097,6 +3097,10 @@
     "rowNige": "逃走率（1道）",
     "rowNigeShort": "逃走率（1道）"
   },
+  "raceVenueTab": {
+    "title": "{{venue}}的特色",
+    "pageLink": "賽場頁面 ›"
+  },
   "venueTendency": {
     "movedToVenueTab": "本賽場的艇號別傾向與進場別成績可在賽場分頁查看。<btn>開啟賽場分頁 →</btn>",
     "title": "本場館各航道傾向",

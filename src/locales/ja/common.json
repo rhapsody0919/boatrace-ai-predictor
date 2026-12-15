@@ -3097,6 +3097,10 @@
     "rowNige": "逃げ率（1コース）",
     "rowNigeShort": "逃げ率（1コース）"
   },
+  "raceVenueTab": {
+    "title": "{{venue}}の特徴",
+    "pageLink": "会場ページ ›"
+  },
   "venueTendency": {
     "movedToVenueTab": "この会場の枠番別傾向・コース別成績は「会場」タブで見られます。<btn>会場タブを開く →</btn>",
     "title": "この会場の枠番別傾向",
