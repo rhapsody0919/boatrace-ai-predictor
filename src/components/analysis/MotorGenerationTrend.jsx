@@ -38,8 +38,13 @@ const dayDiff = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(
 // nowHint: 今の値の「?」に出す文（元の注記と同じ条件。clipped＝入れ替えで期間を限った、rowClick＝行を押すと推移が出る、
 // best＝ベージュの地がある）。どれも無ければ「?」を出さない（ファン評価 12/01: 過去・入れ替え前のレースで画面と食い違った）
 function nowHintValues(t, nowHint) {
-  const keys = ["clipped", "rowClick", "best"].filter((k) => nowHint?.[k]);
-  return keys.length ? Object.fromEntries(["clipped", "rowClick", "best"].map((k) => [k, nowHint?.[k] ? t(`analysis.motor.genTrend.nowHint.${k}`) : ""])) : null;
+  // clipped・rowClick・best は専用の文、parts（交換Nの数え方）・power（機力指数の意味）は一覧の下の注記と同じ文を引く
+  // （オーナー 2026-12-15「モータータブは文字が多い」で画面の段落から「?」へ移した）。「?」の中の順もこの並び
+  const lookup = { clipped: "genTrend.nowHint.clipped", rowClick: "genTrend.nowHint.rowClick", best: "genTrend.nowHint.best", parts: "partsCountNote", power: "powerIndexNote" };
+  const keys = Object.keys(lookup);
+  // 注記の頭の絵文字（💡）は「?」の中の文の途中に残るので外す
+  const text = (k) => t(`analysis.motor.${lookup[k]}`).replace(/^💡\s*/u, "");
+  return keys.some((k) => nowHint?.[k]) ? Object.fromEntries(keys.map((k) => [k, nowHint?.[k] ? text(k) : ""])) : null;
 }
 
 // 題の行。今の値（一覧）と推移は縦に両方出すので、2択の札は無い（オーナー 2026-12-12）。推移の題は .trc-head（推移の図の共通の見出し）、

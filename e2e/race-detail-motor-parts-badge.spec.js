@@ -59,7 +59,10 @@ test("今節の交換札・展開・375px（プロペラ除外、当該展示を
   await table.locator(".mcc-parts-badge").first().click();
   await expect(page.locator(".mcc-parts-names")).toHaveText("リング、ピストン");
   await expect(table).toBeVisible(); // 行のドリルダウンは開かない
-  await expect(page.locator(".mcc-parts-note")).toContainText("効き目は未検証");
+  // 交換Nの数え方は画面の段落でなく「今の値」の見出しの「?」の中（オーナー 2026-12-15「モータータブは文字が多い」）
+  await expect(page.locator(".mcc-parts-note")).toHaveCount(0);
+  await page.locator(".mtc-now-head .term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText("効き目は未検証");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   const fits = await table.evaluate((el) => {
     const right = el.parentElement.getBoundingClientRect().right;
