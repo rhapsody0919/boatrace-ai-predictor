@@ -19,7 +19,7 @@ import { DAYS, EDITION, FAQ, FLOW, PAST_FINALS, PRIZE_RANKING } from "../data/gr
 import { grandPrixPhase } from "../pure/grandPrixPhase.js";
 import { getTodayJST } from "../utils/dateUtils";
 import { useMinWidth } from "../hooks/useMinWidth";
-import { getGrandPrixPageTitle } from "../utils/pageMeta.js";
+import { getGrandPrixPageDescription, getGrandPrixPageTitle } from "../utils/pageMeta.js";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats.js";
 import "./GrandPrixPage.css";
 
@@ -28,7 +28,7 @@ import "./GrandPrixPage.css";
 // 節のページはグランプリを対象外にしている（utils/meetPageModel.js の OUT_OF_SCOPE_TITLE）ので、つなぐ先は会場ページ。
 // 展開予測（AI タブ）は廃止の方針なので、つながない
 const { year, venueName, venueCode } = EDITION;
-const DESCRIPTION = `競艇（ボートレース）のグランプリ（SG）${year}の出場18人の獲得賞金、トライアル1st・2ndから優勝戦までの勝ち上がり、${venueName}のコース別の1着率、過去の優勝戦、6日間の日程をまとめた特集です。`;
+const DESCRIPTION = getGrandPrixPageDescription(EDITION);
 const SUMMARY_PERIOD = `${VENUE_SUMMARY_STATS.from.replaceAll("-", "/")}〜${VENUE_SUMMARY_STATS.to.replaceAll("-", "/")}`;
 const VENUE_STATS = VENUE_SUMMARY_STATS.venues[String(venueCode)];
 // 答えの1行は会場の要約の向き（月1回の更新で変わりうる）から組む。差がはっきりしない項目は言わない
@@ -120,13 +120,13 @@ function PrizeSection() {
   );
 }
 
-/** 題・日数の帯・会場ページへの導線 */
+/** 題・日数の帯・会場ページへの導線。h1 に「結果」を入れない（全期間で固定で、開催前・開催後は今年の結果を出さないため。審査 2026-12-15） */
 function PageHead({ phase, hasProgramDay }) {
   return (
     <header className="gp-head">
       <span className="gp-badge">SG</span>
       <h1>
-        ボートレース グランプリ{year} 特集（{venueName} {EDITION.longDates}）
+        ボートレース グランプリ{year} 日程・番組・過去の優勝戦（{venueName} {EDITION.longDates}）
       </h1>
       {/* 番組の日目（GrandPrixToday）が出る日は、暦で数える日数の箱を重ねて出さない（順延で数が食い違うため） */}
       {!hasProgramDay && (

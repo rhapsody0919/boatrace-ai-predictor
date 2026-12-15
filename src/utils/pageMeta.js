@@ -107,7 +107,9 @@ export function getTodayVenueBreadcrumbItems(t, venueCode, lang = "ja") {
 
 /**
  * グランプリの特集（/grandprix、ja 専用）の title（オーナー承認のモック 2026-12-04「日ごとの題名」）。開催中で今日の番組の日目が
- * 取れた日は「（検索語）グランプリ2026 3日目｜トライアル2nd｜大村｜龍神レーダー」の形、それ以外は特集の題名。日目は番組から（#4271 の grandPrixTodayOf）。
+ * 取れた日は「1着の結果と番組｜（検索語）グランプリ2026 3日目｜トライアル2nd｜大村｜龍神レーダー」の形、それ以外は特集の題名。日目は番組から（#4271 の grandPrixTodayOf）。
+ * 頭の「1着の結果と番組」は検索の語「グランプリ 結果」に合わせ、画面が出す範囲（その日の番組と、終わったレースの1着だけ）に絞った言い方
+ * （seo-marketer・wording-editor 審査 2026-12-15）。特集の題名に「結果」を入れない（開催前・開催後は今年の結果を出さないため）。
  * 題名の検索語は画面に出ないメタだけの暫定の例外（verify-kyotei-wording.js の例外1）。行は kyotei-wording-allowlist.json に載せる
  *
  * @param {{year: number, venueName: string, shortDates: string}} edition
@@ -124,6 +126,18 @@ export function getGrandPrixPageTitle({ year, venueName, shortDates }, programDa
   const dayLabel = day === 1 ? "初日" : day === 6 ? "最終日" : `${day}日目`;
   const stage = day <= 2 ? "トライアル1st" : day <= 5 ? "トライアル2nd" : "優勝戦";
   return {
-    title: `競艇グランプリ${year} ${dayLabel}｜${stage}｜${venueName}｜龍神レーダー`,
+    title: `1着の結果と番組｜競艇グランプリ${year} ${dayLabel}｜${stage}｜${venueName}｜龍神レーダー`,
   };
+}
+
+/**
+ * グランプリの特集（/grandprix、ja 専用）の meta description（全期間で固定）。「結果」は過去の優勝戦と、開催期間中の終わったレースの1着に限って言う
+ * （今年の優勝戦の結果は開催後に手で足すまで出ないため。seo-marketer・wording-editor 審査 2026-12-15）。予想は出さないので「予想」と書かない。
+ * 頭の検索語は画面に出ないメタだけの暫定の例外（verify-kyotei-wording.js の例外1）
+ *
+ * @param {{year: number, venueName: string, shortDates: string}} edition
+ * @returns {string}
+ */
+export function getGrandPrixPageDescription({ year, venueName, shortDates }) {
+  return `競艇（ボートレース）のグランプリ（SG）${year}の日程と番組の特集。${venueName}で${shortDates}の6日間、開催期間中はその日のグランプリのレースの番組と、終わったレースの1着（号艇・選手名）を載せます。出場18人の獲得賞金、勝ち上がりの仕組み、${venueName}のコース別の1着率、過去の優勝戦の結果も。`;
 }

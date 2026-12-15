@@ -171,11 +171,11 @@
     },
     {
       "file": "src/utils/pageMeta.js",
-      "line": "title: `競艇グランプリ${year} ${dayLabel}｜${stage}｜${venueName}｜龍神レーダー`,"
+      "line": "title: `1着の結果と番組｜競艇グランプリ${year} ${dayLabel}｜${stage}｜${venueName}｜龍神レーダー`,"
     },
     {
-      "file": "src/pages/GrandPrixPage.jsx",
-      "line": "const DESCRIPTION = `競艇（ボートレース）のグランプリ（SG）${year}の出場18人の獲得賞金、トライアル1st・2ndから優勝戦までの勝ち上がり、${venueName}のコース別の1着率、過去の優勝戦、6日間の日程をまとめた特集です。`;"
+      "file": "src/utils/pageMeta.js",
+      "line": "return `競艇（ボートレース）のグランプリ（SG）${year}の日程と番組の特集。${venueName}で${shortDates}の6日間、開催期間中はその日のグランプリのレースの番組と、終わったレースの1着（号艇・選手名）を載せます。出場18人の獲得賞金、勝ち上がりの仕組み、${venueName}のコース別の1着率、過去の優勝戦の結果も。`;"
     },
     {
       "file": "src/pages/VenueGridPage.jsx",
