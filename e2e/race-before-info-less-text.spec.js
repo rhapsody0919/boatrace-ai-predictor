@@ -1,4 +1,4 @@
-// 直前情報タブの展示情報の表の下に、集計期間の注（💡）と金の枠・⚠の凡例の段落を置かず、表の見出しの「?」の中へ移す
+// 直前情報タブの展示情報の表の下に、集計期間の注（💡）と金の枠・⚠の凡例の段落を置かず、表の見出しの「?」の中へ移す。金の意味の1行だけ残す
 // （plan.md §14、オーナー 2026-12-15「直前情報タブで、文字が多い」）。情報は消さず、出典の箱は残す
 import { test, expect } from "./fixtures.js";
 
@@ -15,6 +15,9 @@ for (const width of [375, 1440]) {
     const notes = tab.locator(".rbi-note");
     await expect(notes.filter({ hasText: "金の枠は6艇の中で最も良い値" })).toHaveCount(0);
     await expect(notes.filter({ hasText: "モーター使用開始後（今節）の推移" })).toHaveCount(0);
+
+    // 金の枠の意味は1行だけ残す（ファン評価 2026-12-15）
+    await expect(tab.getByTestId("rbi-best-legend-line")).toHaveText("金の枠＝効き目を確かめた行で6艇の最も良い値（付かない行の理由は「展示情報」の「?」）");
 
     await tab.locator(".rbi-heading", { hasText: "展示情報" }).locator(".term-hint__button").click();
     const pop = page.locator(".term-hint__popover");

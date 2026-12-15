@@ -2585,7 +2585,8 @@
     "meetFormLegend": "Number in a point = finish",
     "meetFormLegendAvg": "Dashed line = venue average that day",
     "meetFormLegendCourse": "Colored entry = differs from boat number",
-    "meetFormFinishFailed": "Could not load finishes"
+    "meetFormFinishFailed": "Could not load finishes",
+    "bestLegendLine": "Gold frame = the best of the six boats, only on rows we verified (why other rows have none: the \"?\" next to \"Exhibition info\")"
   },
   "pitReport": {
     "source": "Source: BOAT RACE Official Website, Pit Report",
