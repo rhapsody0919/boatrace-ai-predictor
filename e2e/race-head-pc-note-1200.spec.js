@@ -34,7 +34,6 @@ test("1200px: 頭まわり・タブの札・表の注は 13px 以上、6艇の1�
           tabSub: px(".race-tabs-btn-sub"),
           drtLabelNote: px(".drt-label-note"),
           drtSub: px(".drt-sub"),
-          vtpNote: px(".vtp-note"),
         },
         tabMain: px(".race-tabs-btn"),
         drtLabel: px(".drt-label-cell"),
@@ -52,4 +51,12 @@ test("1200px: 頭まわり・タブの札・表の注は 13px 以上、6艇の1�
 
   for (const w of m.widths) expect(w, "1艇の列").toBeGreaterThanOrEqual(MIN_BOAT_COL);
   expect(m.overflow, "表の横のはみ出し").toBeLessThanOrEqual(1);
+
+  // 枠番別傾向の表の注は会場タブ（2026-12-15 に基本情報から移した）。13px 以上は同じ
+  await page.locator('.race-tabs-btn[data-tab-id="venue"]').click();
+  const vtpNote = page.locator(".vtp-note");
+  await expect(vtpNote.first()).toBeVisible({ timeout: 30000 });
+  const vtpSizes = await vtpNote.evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+  expect(vtpSizes.length, "vtpNote がある").toBeGreaterThan(0);
+  for (const s of vtpSizes) expect(s, "vtpNote の字").toBeGreaterThanOrEqual(13);
 });
