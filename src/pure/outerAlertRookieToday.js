@@ -1,7 +1,7 @@
 /**
  * トップと /today の「今日走る新人」の組み立て（spec FR-2、承認モック4版の2）。材料は rookie_daily の今日の行（前日までの記録）、
  * そのレースの races・race_entries、outer_alert_daily.rookie_monthly_avg（新人全体の月ごとの3着内）。
- * 並びは次の締切の近い順で、%の大きい順にはしない（spec）。今日の分を走り終えた新人は一覧に出さない。
+ * 並びは次の締切の近い順で、%の大きい順にはしない（spec）。今日の分を走り終えた新人は、締切を過ぎたレースとして listRookiesClosed が着つきで返す（締切前の行の下に出す）。
  */
 
 const MONTHS_SHOWN = 6;
@@ -60,23 +60,55 @@ export function monthlySeries(monthlyTop3, monthlyAvg, raceDate) {
 export function listRookiesToday(rows, races, entriesByRacer, nowHHMM, monthlyAvg, today) {
   const items = [];
   for (const r of rows) {
-    const next = r.race_ids
-      .map((id) => ({ id, race: races.get(id), entry: entriesByRacer.get(r.racer_id)?.get(id) }))
-      .filter(({ race, entry }) => race && entry && !race.cancelled && race.start_time)
+    const next = racesOf(r, races, entriesByRacer)
       .filter(({ race }) => nowHHMM === null || race.start_time.slice(0, 5) > nowHHMM)
       .sort((a, b) => a.race.start_time.localeCompare(b.race.start_time))[0];
-    if (!next) continue;
-    items.push({
-      racer_id: r.racer_id,
-      race_id: next.id,
-      start_time: next.race.start_time.slice(0, 5),
-      venue_code: next.race.venue_code,
-      race_number: next.race.race_number,
-      ...next.entry,
-      span: debutSpan(r.first_run_date, today),
-      runs: r.runs_before,
-      series: monthlySeries(r.monthly_top3, monthlyAvg, today),
-    });
+    if (next) items.push(itemOf(r, next, monthlyAvg, today));
   }
   return items.sort((a, b) => a.start_time.localeCompare(b.start_time) || a.race_id.localeCompare(b.race_id));
+}
+
+/** 新人の今日のレースのうち、中止でなく締切・艇のあるもの */
+function racesOf(r, races, entriesByRacer) {
+  return r.race_ids
+    .map((id) => ({ id, race: races.get(id), entry: entriesByRacer.get(r.racer_id)?.get(id) }))
+    .filter(({ race, entry }) => race && entry && !race.cancelled && race.start_time);
+}
+
+function itemOf(r, { id, race, entry }, monthlyAvg, today) {
+  return {
+    racer_id: r.racer_id,
+    race_id: id,
+    start_time: race.start_time.slice(0, 5),
+    venue_code: race.venue_code,
+    race_number: race.race_number,
+    ...entry,
+    span: debutSpan(r.first_run_date, today),
+    runs: r.runs_before,
+    series: monthlySeries(r.monthly_top3, monthlyAvg, today),
+  };
+}
+
+/** 着の札。結果の行が無いレースは「未確定」、結果はあるがその艇の着が無い（失格・欠場等）は「着なし」 */
+export function rookieResultLabel(raceId, boat, finishByRace) {
+  const f = finishByRace.get(raceId);
+  if (!f) return "未確定";
+  return f.has(boat) ? `${f.get(boat)}着` : "着なし";
+}
+
+/**
+ * 締切を過ぎた新人のレース（走り終えた分も含め、1走1行）。新しい締切を上に、着の札つき。
+ * 今日でない（nowHHMM が null）ときは締切の後が無いので空。
+ * @param {Map<string, Map<number, number>>} finishByRace race_id→艇番→着
+ */
+export function listRookiesClosed(rows, races, entriesByRacer, nowHHMM, monthlyAvg, today, finishByRace) {
+  if (nowHHMM === null) return [];
+  const items = [];
+  for (const r of rows) {
+    for (const x of racesOf(r, races, entriesByRacer)) {
+      if (x.race.start_time.slice(0, 5) > nowHHMM) continue;
+      items.push({ ...itemOf(r, x, monthlyAvg, today), result: rookieResultLabel(x.id, x.entry.boat, finishByRace) });
+    }
+  }
+  return items.sort((a, b) => b.start_time.localeCompare(a.start_time) || a.race_id.localeCompare(b.race_id));
 }

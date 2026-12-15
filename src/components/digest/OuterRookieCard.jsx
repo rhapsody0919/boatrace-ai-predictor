@@ -11,7 +11,7 @@ import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
 import InlineFetchError from "../InlineFetchError";
 import { getRookiesToday } from "../../services/predictionQueries5.js";
-import { listRookiesToday } from "../../pure/outerAlertRookieToday.js";
+import { listRookiesClosed, listRookiesToday } from "../../pure/outerAlertRookieToday.js";
 import { rookiePhase } from "../../pure/outerAlertPhase.js";
 import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
 
@@ -26,9 +26,11 @@ function useRookies() {
     let alive = true;
     const today = getTodayJST();
     getRookiesToday(today)
-      .then(({ rows, races, entriesByRacer, monthlyAvg }) => {
-        const items = listRookiesToday(rows, races, entriesByRacer, getNowHHMMJST(), monthlyAvg, today);
-        if (alive) setState({ status: "ok", total: rows.length, items });
+      .then(({ rows, races, entriesByRacer, monthlyAvg, finishByRace }) => {
+        const now = getNowHHMMJST();
+        const items = listRookiesToday(rows, races, entriesByRacer, now, monthlyAvg, today);
+        const closed = listRookiesClosed(rows, races, entriesByRacer, now, monthlyAvg, today, finishByRace);
+        if (alive) setState({ status: "ok", total: rows.length, items, closed });
       })
       .catch((error) => {
         console.error("今日走る新人を読み込めませんでした:", error);
@@ -85,6 +87,14 @@ function RookieRow({ it }) {
             <span translate="no">
               {t(`venues.${it.venue_code}`)} {it.race_number}R
             </span>
+            {it.result && (
+              <>
+                {"　"}
+                <b className="outer-alert__pct" data-testid="outer-rookie-result">
+                  {it.result}
+                </b>
+              </>
+            )}
           </span>
           <span className="outer-rookie__name">
             <BoatBadge n={it.boat} size="sm" />
@@ -129,7 +139,7 @@ function RookieRow({ it }) {
 const RookieList = ({ items }) => (
   <ol className="outer-rookie__list">
     {items.map((it) => (
-      <RookieRow key={it.racer_id} it={it} />
+      <RookieRow key={`${it.racer_id}-${it.race_id}`} it={it} />
     ))}
   </ol>
 );
@@ -147,8 +157,10 @@ export default function OuterRookieCard({ compact = false }) {
     );
   }
   if (data.status === "error") return <InlineFetchError message="今日走る新人を読み込めませんでした" />;
-  const { items, total } = data;
-  const phase = rookiePhase({ total, openCount: items.length, nowHHMM: getNowHHMMJST() });
+  const { items: open, closed, total } = data;
+  // 締切前の行を上、締切を過ぎた走を下（着つき）。オーナー 2026-12-15「締め切りすぎた後も結果を表示」
+  const items = [...open, ...closed];
+  const phase = rookiePhase({ total, openCount: open.length, nowHHMM: getNowHHMMJST() });
   return (
     <section className="outer-alert__card" id="outer-rookie" data-testid="outer-rookie-today">
       <h2>今日走る新人</h2>
@@ -158,12 +170,12 @@ export default function OuterRookieCard({ compact = false }) {
         </p>
       ) : (
         <p className="outer-alert__lead">
-          記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {items.length}人）。締切の近い順。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。
+          記録上のデビューから2年以内の選手（今日 {total}人、うち締切前 {open.length}人）。締切前を近い順に、その下に締切を過ぎた走を新しい順に出し、着順は確定すると入ります。右は月ごとの3着以内の割合（直近6か月）で、走数が少ない月は大きくぶれます。
         </p>
       )}
       {phase === "notReady" ? null : items.length === 0 ? (
         <p className="outer-alert__empty">
-          {total === 0 ? "今日走る新人はいません。" : `今日の新人 ${total}人のレースはすべて締切を過ぎました。`}
+          {total === 0 ? "今日走る新人はいません。" : "今日の新人のレースは、中止などで出せるものがありません。"}
         </p>
       ) : (
         <>
@@ -175,7 +187,7 @@ export default function OuterRookieCard({ compact = false }) {
           )}
           {!compact && items.length > FIRST_SHOWN && (
             <details className="outer-alert__fold">
-              <summary>残り {items.length - FIRST_SHOWN}人</summary>
+              <summary>残り {items.length - FIRST_SHOWN}件</summary>
               <RookieList items={items.slice(FIRST_SHOWN)} />
             </details>
           )}

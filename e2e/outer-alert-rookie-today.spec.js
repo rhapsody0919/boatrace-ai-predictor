@@ -44,7 +44,7 @@ const RACE_ROWS = RUNS.map(([, v, n, t, , cancelled]) => ({
 const ENTRIES = RUNS.map(([id, v, n, , boat]) => ({ race_id: rid(v, n), boat_number: boat, racer_id: id, player_name: `新人${id}`, grade: "B2" }));
 const DAILY = [{ race_date: "2026-12-09", rookie_monthly_avg: [{ m: "2026-12", n: 500, top3: 70 }] }];
 
-async function serve(page, { failRookies = false } = {}) {
+async function serve(page, { failRookies = false, results = [] } = {}) {
   await page.clock.setFixedTime(NOW);
   await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
   await page.route("**/rest/v1/rookie_daily?*", (route) =>
@@ -53,6 +53,7 @@ async function serve(page, { failRookies = false } = {}) {
   await page.route("**/rest/v1/outer_alert_daily?*", (route) => route.fulfill({ json: DAILY }));
   await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: RACE_ROWS }));
   await page.route("**/rest/v1/race_entries?*", (route) => route.fulfill({ json: ENTRIES }));
+  await page.route("**/rest/v1/race_results?*", (route) => route.fulfill({ json: results }));
 }
 
 test("公開後は印が無くても出す", async ({ page }) => {
@@ -79,14 +80,27 @@ test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", a
   await expect(rows.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(3, 4)}?tab=aiPrediction`);
   await expect(rows.nth(2)).toContainText("13:58");
   await expect(rows.nth(2)).toContainText("今日が記録上の初めての走"); // 前日までの走が0
-  await expect(card).not.toContainText("新人5105");
   const fold = card.locator("details");
-  await expect(fold.locator("summary")).toHaveText("残り 2人");
+  await expect(fold.locator("summary")).toHaveText("残り 3件");
   await fold.locator("summary").click();
   await expect(fold.locator("li").nth(1)).toContainText("締切 15:10");
+  // 締切を過ぎた新人は消さず、締切前の行の下に着つきで残す（オーナー 2026-12-15）。着の行が無い走は「未確定」
+  const last = fold.locator("li").nth(2);
+  await expect(last).toContainText("新人5105");
+  await expect(last).toContainText("締切 11:30");
+  await expect(last.getByTestId("outer-rookie-result")).toHaveText("未確定");
   await expect(card).toContainText("図の縦は0〜60%で固定");
   await expect(card).toContainText("今日の結果を保証するものではありません");
   await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
+});
+
+test("確定した走は着順を出す（締切前の下に、新しい締切から）", async ({ page }) => {
+  await serve(page, { results: [{ race_id: rid(7, 1), rank1: 2, rank2: 5, rank3: 1, rank4: 3, rank5: 4, rank6: 6 }] });
+  await page.goto("/today");
+  const card = page.getByTestId("outer-rookie-today");
+  await expect(card).toBeVisible({ timeout: 30000 });
+  await card.locator("details summary").click();
+  await expect(card.getByTestId("outer-rookie-result")).toHaveText("2着"); // 5105 は5号艇で2着
 });
 
 test("トップは3人と「今日のデータ」への入口", async ({ page }) => {
