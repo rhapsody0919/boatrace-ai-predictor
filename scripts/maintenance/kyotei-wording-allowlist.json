@@ -187,7 +187,7 @@
     },
     {
       "file": "src/pure/pageHead.js",
-      "line": "description: `昨日（${formatDate(yesterday)}）の競艇（ボートレース）全場の結果と払戻金の一覧。各レースの着順・3連単・決まり手と、過去90日の日付ごとの結果も確認できます。`,"
+      "line": "description: `昨日（${formatDate(yesterday)}）の競艇（ボートレース）全場の結果と払戻金の一覧。各レースの着順・3連単・決まり手と、過去90日の開催日ごとの結果も確認できます。`,"
     }
   ]
 }

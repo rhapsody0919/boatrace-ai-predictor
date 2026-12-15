@@ -170,7 +170,7 @@ export function getRacesIndexMeta(now = new Date()) {
   const yesterday = getDaysAgoJST(1, now);
   return {
     title: "ボートレース結果 昨日の全場一覧・過去90日の日付別 - 龍神レーダー",
-    description: `昨日（${formatDate(yesterday)}）の競艇（ボートレース）全場の結果と払戻金の一覧。各レースの着順・3連単・決まり手と、過去90日の日付ごとの結果も確認できます。`,
+    description: `昨日（${formatDate(yesterday)}）の競艇（ボートレース）全場の結果と払戻金の一覧。各レースの着順・3連単・決まり手と、過去90日の開催日ごとの結果も確認できます。`,
     canonical: `${SITE_ORIGIN}${RACES_INDEX_PATH}`,
   };
 }
