@@ -5,7 +5,8 @@
  *       spec.md FR-6 / ADR-0068
  *
  * この会場で1コースが逃げて1着になったレースだけを集め、2着に来た実進入コースの
- * 割合（逃し時2着率）と、実際にその2連単が出る確率（2連単確率）を出す。
+ * 割合（逃し時2着率）を出す（全レース中の2連単の割合は、逃げた割合×この率で新しい情報が無く
+ * 艇番の券と取り違えられるので外した。オーナー 12/16「全部推奨どおり」）。
  * **予想ではなく事実の集計**なので、その旨を画面に明記する。
  *
  * 選手単位ではなく会場のコース単位の指標なので、選手チップの選択とは独立。
@@ -85,11 +86,6 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
                 />
               </span>
               <span className="nsc-rate">{rate.toFixed(1)}%</span>
-              <span className="nsc-exacta">
-                {t("nigeSimulation.exacta", {
-                  value: Number(row.exacta_rate).toFixed(1),
-                })}
-              </span>
             </div>
           );
         })}

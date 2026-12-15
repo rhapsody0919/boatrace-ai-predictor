@@ -4439,7 +4439,6 @@
     "title": "When course 1 leads from the start",
     "sample": "{{nige}} wire-to-wire wins out of {{total}} finished races at this venue",
     "secondCourse": "Course that finished 2nd",
-    "exacta": "Exacta {{value}}%",
     "showDetail": "See how this is calculated",
     "hideDetail": "Close",
     "detailMethod": "A wire-to-wire win means the winning technique was nige and the winner actually started from course 1. The 2nd-place course is also the course actually taken.",
