@@ -95,7 +95,7 @@ export default function RaceWakuInfoTabBody({
   currentMeetFlyingBoats,
   venueData,
 }) {
-  const { techniqueStats, baseline, nigeRows } = venueData;
+  const { baseline, nigeRows } = venueData;
   const scopedBefore = recordsBeforeEachRace(scopedByRacer, raceId);
   const scopedRecords = selectedPlayer?.racerId
     ? scopedBefore[selectedPlayer.racerId]
@@ -162,14 +162,12 @@ export default function RaceWakuInfoTabBody({
 
       <div className="rwit-lower">
         <LowerCards
-          t={t}
           raceId={raceId}
           players={sortedPlayers}
           scopedBefore={scopedBefore}
           periodAnchor={periodAnchor}
           sixBoatPeriod={sixBoatPeriod}
           nigeRows={nigeRows}
-          techniqueStats={techniqueStats}
         />
       </div>
     </div>
