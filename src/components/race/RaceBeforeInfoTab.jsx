@@ -373,6 +373,7 @@ function RaceBeforeInfoTab({
             isFinished,
           )}
           showTurnTimeNote={view.showTurnTimeNote}
+          noMeetComparison={view.noMeetComparison}
           exhibitionCourseOutOfRange={view.exhibitionCourseOutOfRange}
           hasOriginalExhibitionSource={view.hasOriginalExhibitionSource}
           hasExhibitionCourseSource={view.hasExhibitionCourseSource}
