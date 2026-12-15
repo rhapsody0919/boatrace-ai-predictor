@@ -30,6 +30,7 @@
  * 入るのは4つのままで、可視数が1つも増えないのに、統合後のタブが縦に
  * 長くなる（タブを跨ぐのは1タップだが、縦スクロールは何回もスワイプする）。
  */
+import { lazy, Suspense } from "react";
 import { RACE_SONAR_PARAM, SONAR_RACE_TAB } from "../../utils/raceUrlState";
 import {
   isAnalogyFinderEnabled,
@@ -45,8 +46,10 @@ import RaceAiPredictionTab from "./RaceAiPredictionTab";
 import RaceOddsListTab from "./RaceOddsListTab";
 import RaceResult from "./RaceResult";
 import VenueTendencyPanel from "./VenueTendencyPanel";
-import VenueDayWaterCard from "../venue/VenueDayWaterCard";
-import VenueCharacteristicsCard from "../venue/VenueCharacteristicsCard";
+
+// 会場ページの部品は会場タブを開いたときだけ読む（レース詳細の最初の読み込みに会場の表・潮・風のデータを載せない）
+const VenueDayWaterCard = lazy(() => import("../venue/VenueDayWaterCard"));
+const VenueCharacteristicsCard = lazy(() => import("../venue/VenueCharacteristicsCard"));
 
 // 龍神ソナー（BOA-271）。AI予想タブの下から独立したタブにした（2026-10-08 ユーザー決定、
 // 承認モック docs/design/analogy-finder/mock/APPROVED.md）。位置は基本情報と AI予想の間。
@@ -170,12 +173,14 @@ function venueTab(c) {
     label: c.t("raceTabs.venue"),
     content: (
       <div className="race-venue-tab" data-testid="race-venue-tab">
-        {date && <VenueDayWaterCard venueCode={c.venueCode} date={date} />}
-        <VenueTendencyPanel venueCode={c.venueCode} raceId={c.analysisRaceId} />
-        <VenueCharacteristicsCard
-          venueCode={c.venueCode}
-          today={date ? { date, startClocks: startTime ? [startTime] : [] } : null}
-        />
+        <Suspense fallback={null}>
+          {date && <VenueDayWaterCard venueCode={c.venueCode} date={date} />}
+          <VenueTendencyPanel venueCode={c.venueCode} raceId={c.analysisRaceId} />
+          <VenueCharacteristicsCard
+            venueCode={c.venueCode}
+            today={date ? { date, startClocks: startTime ? [startTime] : [] } : null}
+          />
+        </Suspense>
       </div>
     ),
   };

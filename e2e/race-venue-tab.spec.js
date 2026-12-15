@@ -6,6 +6,8 @@ import { test, expect } from "./fixtures.js";
 const RACE = "/race/2026-09-29-16-12";
 
 test.use({ viewport: { width: 375, height: 812 } });
+// 録画の再生で最初の描画に時間がかかる（手元の重い機械で 60 秒を超えた）
+test.describe.configure({ timeout: 120000 });
 
 test("会場タブは今節の後に並び、押すと会場の特徴を出して出走表を重ねない", async ({ page }) => {
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
