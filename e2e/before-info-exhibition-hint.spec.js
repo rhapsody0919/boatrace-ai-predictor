@@ -16,5 +16,8 @@ test("展示タイムの「?」に括弧の値の期間と走数、注に今節�
   await row.locator(".term-hint__button").first().click();
   const pop = page.locator(".term-hint__popover");
   await expect(pop).toContainText("過去90日からこのレースの前の走まで（同じ日の前の走も含む）の展示タイムの平均");
-  await expect(page.getByText("「今節〜」の行と展示タイムの括弧の横の（N走）は平均に使った走の数で、⚠は付けません")).toBeVisible();
+  // 表の下の凡例は、展示情報の表の見出しの「?」へ移した（オーナー 2026-12-15「文字が多い」）。文は同じ。展示タイムの「?」を閉じてから開く
+  await row.locator(".term-hint__button").first().click();
+  await page.locator(".race-before-info-tab .rbi-heading .term-hint__button").first().click();
+  await expect(page.locator(".term-hint__popover")).toContainText("「今節〜」の行と展示タイムの括弧の横の（N走）は平均に使った走の数で、⚠は付けません");
 });
