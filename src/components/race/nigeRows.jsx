@@ -17,7 +17,7 @@ const DEFS = [
   { key: "nigashiRate", course: 2, label: "dataTable.rowNigashi", short: "dataTable.rowNigashiShort" },
 ];
 
-function cellOf(records, course, ph) {
+function cellOf(records, course) {
   if (records === undefined) return { pending: true };
   if (records === null) return { failed: true };
   return { b: buildNigashiBreakdown(records, course) };
