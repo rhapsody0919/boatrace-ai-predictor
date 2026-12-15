@@ -62,9 +62,9 @@ test("320px でも、タブの名前が語の途中で割れず1行に収まる�
 });
 
 // 確定の前（9つ）と後（10）で列の数を5にそろえ、同じタブが段をまたいで動かない（オーナー 12/1、案A）。
-// 2つのレースは e2e/race-detail-tabs.spec.js と同じ録画（片方は確定前の9つ、片方は確定後の10）
+// 2つのレースは e2e/race-detail-tabs.spec.js と同じ録画（片方は確定前の9つ、片方は確定後の10。題の「8つでも9つでも」は会場タブを足す前の数のまま。題を変えると guard-weakening が試験の消失とみなす）
 for (const path of ["/race/2026-09-27-02-11", "/race/2026-09-21-02-05"]) {
-  test(`767px 以下は、タブが9つでも10でも5列で、1段目は同じ5つ。768px 以上は1段（${path}）`, async ({ page }) => {
+  test(`767px 以下は、タブが8つでも9つでも5列で、1段目は同じ5つ。768px 以上は1段（${path}）`, async ({ page }) => {
     await page.goto(path, { waitUntil: "domcontentloaded" });
     const bar = page.locator(".race-tabs-bar");
     await expect(page.locator(".race-tabs-btn").first()).toBeVisible({ timeout: 30000 });
