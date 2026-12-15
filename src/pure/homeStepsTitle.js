@@ -5,4 +5,4 @@
  * 見出しは h タグにせず段落に置く（トップの見出しの並びは verify-bot-page-function が固定している）。
  * 人の画面（HomeAiIntro）とボット向け HTML（botPageHtml.js）が同じ定数を使う。
  */
-export const HOME_STEPS_TITLE = "開き方の手順";
+export const HOME_STEPS_TITLE = "この2つの開き方";
