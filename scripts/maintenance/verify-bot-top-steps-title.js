@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * トップの「レースを開いたら、この2つで確かめる」の手順の見出し（開き方の手順）が、ボット向け HTML で ja のときだけ手順の一覧の直前に出て、
+ * トップの「レースを開いたら、この2つで確かめる」の手順の見出し（この2つの開き方）が、ボット向け HTML で ja のときだけ手順の一覧の直前に出て、
  * 人の画面と同じ文であることを見る（2026-12-16）。崩れると、日中の照合（verify-bot-html-parity）が赤になる（文が人の画面に無い）か、
  * 言語版に ja の文が混ざる。aiIntroHtml を呼ぶだけで、ネットワーク・DB に依らない。
  */
@@ -30,8 +30,8 @@ const model = (dataGuide) => ({
 const failures = [];
 const ja = aiIntroHtml(model({ title: "g", lead: "g", items: [] }));
 const other = aiIntroHtml(model(null));
-const title = "<p>開き方の手順</p>";
-if (HOME_STEPS_TITLE !== "開き方の手順") {
+const title = "<p>この2つの開き方</p>";
+if (HOME_STEPS_TITLE !== "この2つの開き方") {
   failures.push(`手順の見出しの定数が変わっている: ${HOME_STEPS_TITLE}`);
 }
 
@@ -39,7 +39,7 @@ if (!ja.includes(title)) failures.push("ja のボット向けに手順の見出�
 if (ja.indexOf(title) > ja.indexOf("<ol>") || ja.indexOf(title) < 0) {
   failures.push("手順の見出しが手順の一覧（ol）の直前に無い");
 }
-if (other.includes("開き方の手順")) {
+if (other.includes("この2つの開き方")) {
   failures.push("ja 以外のボット向けに ja の手順の見出しが混ざっている");
 }
 
