@@ -12,6 +12,8 @@ test("会場タブの頭に見出しと会場ページへの入口があり、�
   const tab = page.getByTestId("race-venue-tab");
   await expect(tab.locator(".race-venue-tab__title")).toHaveText("児島の特徴", { timeout: 60000 });
   await expect(tab.locator(".race-venue-tab__page")).toHaveAttribute("href", "/venue/16");
+  // スマホで押せる高さ 44px 以上（ファン評価 2026-12-15 の P2）
+  expect((await tab.locator(".race-venue-tab__page").boundingBox()).height).toBeGreaterThanOrEqual(44);
   await expect(tab.getByTestId("venue-course-section")).toBeVisible({ timeout: 30000 });
   await expect(tab.getByTestId("venue-details")).toHaveCount(0);
 });

@@ -24,6 +24,11 @@
   color: var(--brand-accent-secondary);
   font-size: var(--font-size-sm);
   white-space: nowrap;
+  /* 押せる範囲を高さ 44px に（ファン評価 2026-12-15 の P2。文字1行分だと指で外した） */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--spacing-2);
 }
 
 .race-venue-tab > section,
