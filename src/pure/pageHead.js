@@ -3,7 +3,7 @@
  * 設計は docs/adr の「生の HTML にページごとの head」の ADR）。ページのパスから head の種類を読み、外枠（その配備の index.html）へ差し込む。
  * 人の画面・middleware が同じ関数を使う。副作用なし（src/pure なので src/pure の外と ES の組み込みの外を使わない）。
  */
-import { formatDate, getJSTNow } from "./jstDate.js";
+import { formatDate, getDaysAgoJST, getJSTNow } from "./jstDate.js";
 
 const SITE_ORIGIN = "https://www.boat-ai.jp";
 
@@ -34,6 +34,22 @@ export function pageHeadRoute(pathname) {
   if (m && isCalendarDate(m[1])) {
     return { kind: "pastVenue", date: m[1], venueCode: Number(m[2]) };
   }
+  return null;
+}
+
+const RACES_INDEX_PATH = "/races";
+const DATE_LIST_PATH = /^\/races\/(\d{4}-\d{2}-\d{2})$/;
+
+/**
+ * 日付なしの結果の入口 /races と、日付の一覧 /races/:date（ja 専用。材料の要らない種類）。
+ * pageHeadRoute（会場ページ・/ai-prediction）とは別の関数にして、既存の判定の期待（/races/:date は対象の外）を変えない
+ * @param {string} pathname - デコード前のパス（クエリは含めない）
+ * @returns {{kind: "racesIndex"} | {kind: "dateList", date: string} | null}
+ */
+export function pageHeadListRoute(pathname) {
+  if (pathname === RACES_INDEX_PATH) return { kind: "racesIndex" };
+  const m = DATE_LIST_PATH.exec(pathname);
+  if (m && isCalendarDate(m[1])) return { kind: "dateList", date: m[1] };
   return null;
 }
 
@@ -125,6 +141,41 @@ export function getFutureDateListMeta(date) {
 }
 
 /**
+ * 日付の一覧（本日・過去日、/races/:date）の title・description。画面と生の head が同じ関数を使う（BOA-1723）。
+ * 「結果 昨日」等の検索の語を受ける。中身はページ下の全場の結果・配当の一覧
+ */
+export function getPastDateListMeta(date) {
+  const day = formatDate(date);
+  return {
+    title: `${day}の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー`,
+    description: `${day}の競艇（ボートレース）全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`,
+  };
+}
+
+/** 日付の一覧の meta。先の日は出走表、本日・過去日は結果・配当 */
+export function getDateListMeta(date, now = new Date()) {
+  return isFutureRaceDate(date, now) ? getFutureDateListMeta(date) : getPastDateListMeta(date);
+}
+
+/** 結果の入口の名前（パンくず・画面の h1 と同じ。オーナー決め 2026-12-01、e2e/races-past-results-name.spec.js が固定） */
+export const RACES_INDEX_NAME = "過去のレース結果";
+
+/**
+ * 結果の入口（/races）の title・description。「昨日」の語を受ける（画面は昨日の全場の結果を最初に出す）。
+ * title は相対語の「昨日」のまま日付を入れない（日替わりで書き換わると評価が積み上がらない）。
+ * description は昨日の日付を入れる。範囲は画面と同じ直近90日
+ * @param {Date} [now]
+ */
+export function getRacesIndexMeta(now = new Date()) {
+  const yesterday = getDaysAgoJST(1, now);
+  return {
+    title: "ボートレース結果 昨日の全場一覧・過去90日の日付別 - 龍神レーダー",
+    description: `昨日（${formatDate(yesterday)}）の競艇（ボートレース）全場の結果と払戻金の一覧。各レースの着順・3連単・決まり手と、過去90日の開催日ごとの結果も確認できます。`,
+    canonical: `${SITE_ORIGIN}${RACES_INDEX_PATH}`,
+  };
+}
+
+/**
  * 日付の一覧（/races/:date）までのパンくず（ホーム › 過去のレース結果 › 日付）。本日・先の日（明日の出走表を前の晩に見る等）は
  * まだ終わっていないので「過去のレース結果」を挟まない（ホーム › 日付）。日付の一覧・会場の一覧・生の head の JSON-LD が同じ値を使う
  *
@@ -136,7 +187,7 @@ export function getDateListBreadcrumbItems(homeName, date, now = new Date()) {
   const today = getJSTNow(now).toISOString().slice(0, 10);
   return [
     { name: homeName, url: "/" },
-    ...(date < today ? [{ name: "過去のレース結果", url: "/races" }] : []),
+    ...(date < today ? [{ name: RACES_INDEX_NAME, url: RACES_INDEX_PATH }] : []),
     { name: formatDate(date), url: `/races/${date}` },
   ];
 }
@@ -184,6 +235,25 @@ export function pastVenuePageHead({ date, venueCode, venueName, homeName, now = 
   const ld = breadcrumbListLd(getPastVenueBreadcrumbItems(homeName, date, venueCode, venueName, now));
   return {
     ...getDatedVenuePageMeta(venueName, date, venueCode, now),
+    jsonLd: ld ? [ld] : [],
+  };
+}
+
+/** 結果の入口 /races の head 一式。JSON-LD は画面の Breadcrumb と同じ（ホーム › 過去のレース結果） */
+export function racesIndexPageHead({ homeName, now = new Date() }) {
+  const ld = breadcrumbListLd([
+    { name: homeName, url: "/" },
+    { name: RACES_INDEX_NAME, url: RACES_INDEX_PATH },
+  ]);
+  return { ...getRacesIndexMeta(now), jsonLd: ld ? [ld] : [] };
+}
+
+/** 日付の一覧 /races/:date の head 一式。JSON-LD は画面の Breadcrumb と同じ */
+export function dateListPageHead({ date, homeName, now = new Date() }) {
+  const ld = breadcrumbListLd(getDateListBreadcrumbItems(homeName, date, now));
+  return {
+    ...getDateListMeta(date, now),
+    canonical: `${SITE_ORIGIN}/races/${date}`,
     jsonLd: ld ? [ld] : [],
   };
 }
