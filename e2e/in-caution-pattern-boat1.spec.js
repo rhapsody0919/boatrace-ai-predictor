@@ -31,7 +31,7 @@ test("イン崩れのタブの出現パターンは、AI の本命（3号艇）�
   await openFixedRaceBeforeStart(page);
   await routeTopPickThree(page);
   await page.reload();
-  await page.locator(".race-tabs-btn", { hasText: "イン崩れ" }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
   await expect(page.locator(".in-caution-tab")).toBeVisible({ timeout: 15000 });
 
   const button = page.locator(".in-caution-tab .outcome-pattern-preview .expand-button");
@@ -53,7 +53,7 @@ test("1号艇が直前情報で欠場のレースでは、イン崩れのタブ�
     await route.fulfill({ status: response.status(), headers: response.headers(), json: marked });
   });
   await openFixedRaceBeforeStart(page);
-  await page.locator(".race-tabs-btn", { hasText: "イン崩れ" }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
   await expect(page.locator(".in-caution-tab")).toBeVisible({ timeout: 15000 });
   // カードが欠場で値を隠したのを待ってから、出現パターンが無いことを見る
   await expect(page.locator(".in-caution-tab .in-caution-empty")).toBeVisible({ timeout: 15000 });

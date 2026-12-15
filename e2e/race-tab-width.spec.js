@@ -322,7 +322,7 @@ for (const width of [1440, 1920]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: "イン崩れ" }).first().click();
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
     const tab = page
       .locator(".in-caution-tab")
       .first();
