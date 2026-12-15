@@ -123,6 +123,7 @@
 - モーター2連率の金は、公式（入れ替えからの累計）が +2.4pt（再現の下端 +1.8 で 2pt の線の境目）、直近90日の再計算が +3.4pt。単勝回収率（同じ艇番・180日）の金は +1.4pt で 2pt に届かない（2026-12-07、同上）
 - オリジナル展示の「6艇で一番」（original-exhibition-effect.md）は2〜6コース・実際の進入の層・F/L を除いた20日の生の比較で、画面の金（艇番、6艇）の判定には流用できない。展示ST・ST安定度・前検・モーターの優出数などとともに本番の読み取り（scripts/analysis/gold-best-of-six/prod-export.sql）で測り直す（2026-12-07、同上）
 - K・B に無かった16指標を本番の DB の中で同じ副の線で測った（2025-12-02〜2026-12-08、期間の前半と後半）。金を付けるのは全国3連率・平均ST（公式の期別）・前検タイム・ST安定度・オリジナル展示の一周とまわり足・今節の前走の一周の7つ。外すのは展示ST・モーターの優出数と優勝数・オリジナル展示の直線・今節の前走のまわり足と直線・ST安定率と平均の差の7つ。半周ラップの2つは金の日が30日未満で母数不足。全艇の期待と値のある艇の期待で、差は0.2pt 以内でそろった（検証済み、2026-12-09、docs/design/gold-best-of-six/in-db-result.md、scripts/analysis/gold-best-of-six/in-db-summary.sql、data-scientist の審査）
+- 35指標の外にあった画面の金を測り直した。K・B の写しの27指標（当地2連率・自社集計24・過去の平均展示・直近30走の1着率）は全て金を付ける（1着の差の下端が最小 +2.2〜、1号艇は最大28%）。本番 DB の17指標は、当地3連率と自社集計の一般が9指標とも付ける・SG/G1 に絞った自社集計の8指標は外す（値のある艇の期待に対する差が 0 前後）。全国勝率をそろえると差は +0.2〜+3.3pt に縮む（検証済み、2026-12-14、docs/design/gold-best-of-six/extra-result.md、data/analysis/gold-best-of-six-extra/result.json、scripts/analysis/gold-best-of-six-extra/）
 
 ## スタート（トップST・ST順位）
 - ST の順位を rank() で付けると、同じタイムの艇が全員1位になる。1レースのトップは平均 1.19艇で、全艇のトップスタート率は 19.9%、ST順位の平均は 3.32位。「6艇が同じなら 16.7%・3.5位」とは比べられない（検証済み、2026-12-10、run_facts の直近150日、scripts/analysis/racer-st-metrics/course-baseline.sql、docs/design/racer-start-metrics/APPROVED.md）
