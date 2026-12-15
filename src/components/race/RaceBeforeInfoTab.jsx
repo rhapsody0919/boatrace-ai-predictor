@@ -54,6 +54,8 @@ import RaceBeforeInfoTabWeather from "./RaceBeforeInfoTabWeather";
 import RaceBeforeInfoTabTable from "./RaceBeforeInfoTabTable";
 import RaceBeforeInfoTabNotes from "./RaceBeforeInfoTabNotes";
 import RaceBeforeInfoTabCards from "./RaceBeforeInfoTabCards";
+import RaceStartFormation from "./RaceStartFormation";
+import { exhibitionStartTimings, startFormationRows } from "./startFormation";
 
 /**
  * 今節展示情報に出すオリジナル展示の種別（BOA-473）。
@@ -337,6 +339,15 @@ function RaceBeforeInfoTab({
     meetOriginal: fetched.meetOriginal,
   });
   const deepLink = makeDeepLink(venueCode, raceId);
+  const formationRows = view.exhibitionCourseOutOfRange
+    ? null
+    : startFormationRows(
+        exhibitionStartTimings(
+          analysis.motorMaintenance,
+          analysis.stPredictability,
+          sortedPlayers.map((p) => p.number),
+        ),
+      );
 
   return (
     <div className="race-before-info-tab" id="race-before-info-tab">
@@ -381,6 +392,18 @@ function RaceBeforeInfoTab({
           originalExhibition={originalExhibition}
         />
       </section>
+
+      {/* スタート展示の並び（オーナー 2026-12-15「公式と同じように」）。公式の直前情報は艇ごとの表の右に
+          スタート展示を置くので、表の後に置く。進入と展示ST が全ての艇で揃ったときだけ出す */}
+      {formationRows && (
+        <section className="rbi-card rbi-start-formation">
+          <RaceStartFormation
+            rows={formationRows}
+            titleKey="beforeInfo.startFormationTitle"
+            captionKey="beforeInfo.startFormationCaption"
+          />
+        </section>
+      )}
 
       <RaceBeforeInfoTabCards
         focusedBoat={focusedBoat}

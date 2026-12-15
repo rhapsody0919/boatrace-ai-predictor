@@ -209,18 +209,23 @@ function LaneLines({ rows, lane }) {
  * レース結果のスタート隊形（BOA-811、承認モック docs/design/race-result-start-formation/mock）。
  * 横から見たスリット通過の並び。上が1コース、右のスリット線に近いほど早い。F は線の先に赤、出遅れは点線の艇、
  * 欠場は一番下の行に薄く。水面の色は SlitShapeIcon と同じ固定の色（ダークモードでも変えない）
- * @param {{rows: ReturnType<import("./startFormation").startFormationRows>}} props
+ * 直前情報タブのスタート展示の並びにも使う（題と説明の文だけ変える。オーナー 2026-12-15）
+ * @param {{rows: ReturnType<import("./startFormation").startFormationRows>, titleKey?: string, captionKey?: string}} props
  */
-export default function RaceStartFormation({ rows }) {
+export default function RaceStartFormation({
+  rows,
+  titleKey = `${K}.title`,
+  captionKey = `${K}.caption`,
+}) {
   const { t } = useTranslation();
   const gid = useId().replace(/:/g, "");
   const lane = (H - TOP - 26) / Math.max(rows.length, 6);
   return (
     <section className="rr-formation" aria-labelledby={`${gid}-h`}>
       <h5 className="rr-formation-title" id={`${gid}-h`}>
-        {t(`${K}.title`)}
+        {t(titleKey)}
       </h5>
-      <p className="rr-note rr-formation-caption">{t(`${K}.caption`)}</p>
+      <p className="rr-note rr-formation-caption">{t(captionKey)}</p>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="rr-formation-svg"

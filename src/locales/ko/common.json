@@ -2579,7 +2579,9 @@
     "meetFormLegend": "점의 숫자＝착순",
     "meetFormLegendAvg": "파선＝그날의 경기장 평균",
     "meetFormLegendCourse": "색이 있는 진입＝틀과 다른 진입",
-    "meetFormFinishFailed": "착순을 불러오지 못했습니다"
+    "meetFormFinishFailed": "착순을 불러오지 못했습니다",
+    "startFormationTitle": "스타트 전시 대형 (코스 순)",
+    "startFormationCaption": "스타트 전시에서 슬릿(스타트 라인)을 통과할 때의 대형. 위가 1코스, 선에 가까울수록 빠른 스타트"
   },
   "pitReport": {
     "source": "출처: BOAT RACE 공식 웹사이트 피트 리포트",
