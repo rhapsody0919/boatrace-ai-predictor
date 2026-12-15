@@ -31,7 +31,9 @@
  * 長くなる（タブを跨ぐのは1タップだが、縦スクロールは何回もスワイプする）。
  */
 import { lazy, Suspense } from "react";
+import { Link } from "react-router-dom";
 import { RACE_SONAR_PARAM, SONAR_RACE_TAB } from "../../utils/raceUrlState";
+import { localizePath } from "../../config/languages";
 import {
   isAnalogyFinderEnabled,
   isOuterAlertTabLabelEnabled,
@@ -46,6 +48,7 @@ import RaceAiPredictionTab from "./RaceAiPredictionTab";
 import RaceOddsListTab from "./RaceOddsListTab";
 import RaceResult from "./RaceResult";
 import VenueTendencyPanel from "./VenueTendencyPanel";
+import "./RaceVenueTab.css";
 
 // 会場ページの部品は会場タブを開いたときだけ読む（レース詳細の最初の読み込みに会場の表・潮・風のデータを載せない）
 const VenueDayWaterCard = lazy(() => import("../venue/VenueDayWaterCard"));
@@ -173,12 +176,23 @@ function venueTab(c) {
     label: c.t("raceTabs.venue"),
     content: (
       <div className="race-venue-tab" data-testid="race-venue-tab">
+        {/* 頭の見出しと会場ページへの入口を1つ（下の文字のリンクは置かない。ページ共通の攻略ガイドのカードと重なる、visual-designer） */}
+        <div className="race-venue-tab__head">
+          <h2 className="race-venue-tab__title">
+            {c.t("raceVenueTab.title", { venue: c.t(`venues.${c.venueCode}`) })}
+          </h2>
+          <Link className="race-venue-tab__page" to={localizePath(`/venue/${c.venueCode}`, c.lang)}>
+            {c.t("raceVenueTab.pageLink")}
+          </Link>
+        </div>
         <Suspense fallback={null}>
           {date && <VenueDayWaterCard venueCode={c.venueCode} date={date} />}
           <VenueTendencyPanel venueCode={c.venueCode} raceId={c.analysisRaceId} />
+          {/* 「艇番で見ると（過去90日）」は出さない（上の枠番別傾向と同じ90日・枠番×決まり手が2回出る。ファン評価・visual-designer） */}
           <VenueCharacteristicsCard
             venueCode={c.venueCode}
             today={date ? { date, startClocks: startTime ? [startTime] : [] } : null}
+            showDetails={false}
           />
         </Suspense>
       </div>

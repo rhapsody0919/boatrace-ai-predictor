@@ -3105,6 +3105,10 @@
     "rowNige": "Nige rate (Course 1)",
     "rowNigeShort": "Nige rate (Course 1)"
   },
+  "raceVenueTab": {
+    "title": "{{venue}} at a glance",
+    "pageLink": "Venue page ›"
+  },
   "venueTendency": {
     "movedToVenueTab": "Lane trends and course stats for this venue are in the Venue tab. <btn>Open the Venue tab →</btn>",
     "title": "Venue tendency by lane",
