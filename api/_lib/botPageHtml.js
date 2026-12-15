@@ -1,6 +1,6 @@
 // botPage.js から字のまま移した、bot 向けページの HTML の小さな部品（エスケープ・リンク・一覧・AI 紹介・ブログ欄）。副作用なし
 import { dataGuideHtml } from "./botDataGuideHtml.js";
-import { HOME_STEPS_TITLE } from "../../src/pure/homeDataGuide.js";
+import { HOME_STEPS_TITLE } from "../../src/pure/homeStepsTitle.js";
 export function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")

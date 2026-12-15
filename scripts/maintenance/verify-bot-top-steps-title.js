@@ -5,7 +5,7 @@
  * 言語版に ja の文が混ざる。aiIntroHtml を呼ぶだけで、ネットワーク・DB に依らない。
  */
 import { aiIntroHtml } from "../../api/_lib/botPageHtml.js";
-import { HOME_STEPS_TITLE } from "../../src/pure/homeDataGuide.js";
+import { HOME_STEPS_TITLE } from "../../src/pure/homeStepsTitle.js";
 
 const model = (dataGuide) => ({
   title: "t",
@@ -30,16 +30,18 @@ const model = (dataGuide) => ({
 const failures = [];
 const ja = aiIntroHtml(model({ title: "g", lead: "g", items: [] }));
 const other = aiIntroHtml(model(null));
-const title = `<p>${HOME_STEPS_TITLE}</p>`;
+const title = "<p>開き方の手順</p>";
+if (HOME_STEPS_TITLE !== "開き方の手順") {
+  failures.push(`手順の見出しの定数が変わっている: ${HOME_STEPS_TITLE}`);
+}
 
 if (!ja.includes(title)) failures.push("ja のボット向けに手順の見出しが無い");
 if (ja.indexOf(title) > ja.indexOf("<ol>") || ja.indexOf(title) < 0) {
   failures.push("手順の見出しが手順の一覧（ol）の直前に無い");
 }
-if (other.includes(HOME_STEPS_TITLE)) {
+if (other.includes("開き方の手順")) {
   failures.push("ja 以外のボット向けに ja の手順の見出しが混ざっている");
 }
-if (HOME_STEPS_TITLE.length === 0) failures.push("見出しの文が空");
 
 if (failures.length > 0) {
   console.error(failures.map((f) => `NG: ${f}`).join("\n"));

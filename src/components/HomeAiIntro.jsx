@@ -7,7 +7,8 @@ import {
 } from "../utils/homeAiIntroFaq.js";
 import { formatUpdatedAtJstParts } from "../utils/formatters.js";
 import { OPERATOR_NAME } from "../constants/index.js";
-import { HOME_DATA_GUIDE, HOME_STEPS_TITLE } from "../pure/homeDataGuide.js";
+import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
+import { HOME_STEPS_TITLE } from "../pure/homeStepsTitle.js";
 import { HOME_DATA_SOURCE } from "../pure/homeDataSource.js";
 import "./HomeAiIntro.css";
 
