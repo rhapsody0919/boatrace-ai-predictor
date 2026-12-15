@@ -20,7 +20,7 @@ for (const width of [375, 1440]) {
     // 1号艇は 55%・65走（65走で30走以上なので濃い色）、2号艇は 36%・22走（22走で薄い色）
     const nigeCells = nige.locator("td");
     await expect(nigeCells.nth(1)).toContainText("55%", { timeout: 30000 });
-    await expect(nigeCells.nth(1)).toContainText("65走");
+    await expect(nigeCells.nth(1)).toContainText("65走中");
     await expect(nigeCells.nth(1).locator(".drt-value--muted")).toHaveCount(0);
     // 逃げ率の下に、同じ走の1着率を添える。逃げで勝った走は1着の走に含まれるので、どの艇でも逃げ率は1着率以下
     for (let i = 1; i <= 6; i += 1) {
@@ -31,11 +31,11 @@ for (const width of [375, 1440]) {
     await expect(nigeCells.nth(1)).toContainText(/1着\s*\d+%/);
     await expect(nigashi.locator("td").nth(1)).not.toContainText("1着");
     await expect(nigeCells.nth(2)).toContainText("36%");
-    await expect(nigeCells.nth(2)).toContainText("22走");
+    await expect(nigeCells.nth(2)).toContainText("22走中");
     await expect(nigeCells.nth(2).locator(".drt-value--muted")).toHaveCount(1);
     const nigashiCells = nigashi.locator("td");
     await expect(nigashiCells.nth(1)).toContainText("60%");
-    await expect(nigashiCells.nth(1)).toContainText("45走");
+    await expect(nigashiCells.nth(1)).toContainText("45走中");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
