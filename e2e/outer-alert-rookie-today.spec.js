@@ -89,6 +89,8 @@ test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", a
   await expect(last).toContainText("新人5105");
   await expect(last).toContainText("締切 11:30");
   await expect(last.getByTestId("outer-rookie-result")).toHaveText("未確定");
+  await expect(last.getByTestId("outer-rookie-closed-head")).toBeVisible(); // 締切後の頭に区切り
+  await expect(last.locator("a")).toHaveAttribute("href", `/race/${rid(7, 1)}?tab=result`); // 終わった走は結果のタブへ
   await expect(card).toContainText("図の縦は0〜60%で固定");
   await expect(card).toContainText("今日の結果を保証するものではありません");
   await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");

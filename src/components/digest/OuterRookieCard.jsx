@@ -80,7 +80,9 @@ function RookieRow({ it }) {
   const cur = it.series[it.series.length - 1];
   return (
     <li>
-      <Link to={localize(`/race/${it.race_id}?tab=aiPrediction`)} className="outer-rookie__row">
+      {/* 締切の後の行の頭に1回だけ。並びが近い順から新しい順に変わる所（ファン評価 P2、2026-12-16） */}
+      {it.firstClosed && <p className="outer-alert__sec" data-testid="outer-rookie-closed-head">締切を過ぎたレース（新しい順）</p>}
+      <Link to={localize(`/race/${it.race_id}?tab=${it.result ? "result" : "aiPrediction"}`)} className="outer-rookie__row">
         <span className="outer-rookie__who">
           <span className="outer-rookie__race">
             <b>締切 {it.start_time}</b>{" "}
@@ -159,7 +161,7 @@ export default function OuterRookieCard({ compact = false }) {
   if (data.status === "error") return <InlineFetchError message="今日走る新人を読み込めませんでした" />;
   const { items: open, closed, total } = data;
   // 締切前の行を上、締切を過ぎた走を下（着つき）。オーナー 2026-12-15「締め切りすぎた後も結果を表示」
-  const items = [...open, ...closed];
+  const items = [...open, ...closed.map((it, i) => ({ ...it, firstClosed: i === 0 }))];
   const phase = rookiePhase({ total, openCount: open.length, nowHHMM: getNowHHMMJST() });
   return (
     <section className="outer-alert__card" id="outer-rookie" data-testid="outer-rookie-today">
