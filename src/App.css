@@ -1538,6 +1538,19 @@ input:focus-visible,
 }
 
 /* レスポンシブ対応（ブログプレビュー） */
+/* PC: 3枚の行が中央の約1130px で、広い画面の左右が空く。幅を 1240px にして、小見出しとカードの左端は同じ変数で揃えたまま広げる（オーナー 2026-12-15） */
+@media (min-width: 1200px) {
+  .blog-preview-section {
+    --blog-preview-row-width: 1240px;
+    /* 外枠は上の会場一覧と同じ列。カードの行（1240px）は中に収める */
+    padding-inline: max(2.5rem, calc((100% - 1240px) / 2));
+  }
+
+  .blog-preview-lead {
+    max-width: 760px;
+  }
+}
+
 @media (max-width: 768px) {
   .blog-preview-section {
     margin-top: 2rem;
