@@ -43,6 +43,8 @@ test("レイアウト: 枠番別傾向の「N件中」と同数の1位は 320・
     route.fulfill({ json: WINNING.map((r) => ({ ...r, losing_technique: r.winning_technique })) }),
   );
   await openFixedRaceBasicTab(page);
+  // 枠番別傾向は会場タブ（2026-12-15 に基本情報から移した）
+  await page.locator('.race-tabs-btn[data-tab-id="venue"]').click();
   const panel = page.locator(".venue-tendency-panel");
   await expect(panel.locator(".vtp-n").first()).toBeVisible({ timeout: 30000 });
   // 同数の1位の行が描かれている（差し替えた値が届いた）
