@@ -3456,6 +3456,7 @@
       "pretestRank": "{{rank}}位",
       "officialRate2Header": "公式2連率（節時点）",
       "venueRankHeader": "会場内順位",
+      "venueRankHeaderSub": "会場公式の​2連率順",
       "venueRankCell": "{{rank}}位",
       "venueRankCellTied": "{{rank}}位タイ",
       "venueRankTotal": "/{{total}}",
@@ -3684,7 +3685,7 @@
         "periodRate1": "入れ替えからの通算（各点はその節の初日より前の着順から当サイトが出した1着率。右の端は最後の点の値を今日まで延ばしたもので、2連率と同じく今の節の成績は入らない）",
         "periodExhibitionDiff": "その節の初日より前の直近30走（24走たまってから描く。右の端は今日の値）"
       },
-      "rateGap": "{{diff}}・{{rank}}位"
+      "rateGap": "{{diff}}・​{{total}}基中{{rank}}位"
     },
     "motorRanking": {
       "title": "🏁 モーターランキング",

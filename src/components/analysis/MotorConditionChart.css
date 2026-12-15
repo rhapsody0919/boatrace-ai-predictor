@@ -624,6 +624,14 @@
   white-space: nowrap;
 }
 
+/* 差と順位（「+8.9・6基中1位」）も列の幅に数えない。長くなった字で表が広がり、375px で右の3連率が切れた。足りなければ「・」の後ろで折る */
+.motor-waku-n.motor-rate-gap {
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+}
+
 .motor-waku-n {
   display: block;
   font-size: var(--font-size-2xs);

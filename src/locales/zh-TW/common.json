@@ -3456,6 +3456,7 @@
       "pretestRank": "第{{rank}}名",
       "officialRate2Header": "官方2連率（節次開始時）",
       "venueRankHeader": "場內排名",
+      "venueRankHeaderSub": "依賽場官方2連率",
       "venueRankCell": "第{{rank}}名",
       "venueRankCellTied": "第{{rank}}名並列",
       "venueRankTotal": "/{{total}}",
@@ -3684,7 +3685,7 @@
         "periodRate1": "更換後累計（各點為該節首日前的名次由本站計算的第1名率）。右端為將最後一點的數值延伸至今天，與2連對率相同，不含本節成績",
         "periodExhibitionDiff": "該節首日之前的近30場（累積24場後開始繪製）。右端延伸至今天"
       },
-      "rateGap": "{{diff}}、第{{rank}}名"
+      "rateGap": "{{diff}}、​{{total}}艇中第{{rank}}名"
     },
     "motorRanking": {
       "title": "🏁 馬達排行榜",
