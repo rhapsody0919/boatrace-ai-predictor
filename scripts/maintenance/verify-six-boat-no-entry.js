@@ -50,3 +50,16 @@ assert.equal(local[3].noEntry, undefined, "取得中の行は進入なしと言�
 assert.equal(local[4].reliability, "error", "取得失敗");
 assert.equal(local[4].noEntry, undefined, "取得失敗の行は進入なしと言わない");
 console.log("OK: 進入0走の行は、期別成績なし・当地の出走なし・進入なしを取得中・失敗と混ぜずに説明する");
+
+// 進入コースが取れていない走だけが当地にあるときは「当地の出走なし」と言わない
+const unknownCourse = buildSixBoatLocalRows({
+  players, scopedByRacer: { 1001: [run(1, { actualCourse: null })] }, venueCode: 5, now, baseline: null,
+});
+assert.equal(unknownCourse[0].noEntry, null, "進入コース不明の走だけなら説明を付けない");
+
+// 3艇以上が期別成績なしなら取り込みの欠けを疑い、新人の文にしない
+const allEmpty = buildSixBoatCourseRows({
+  players, periodRowsByRacer: { 1001: [], 1002: [], 1003: [], 1004: [], 1005: [], 1006: [] }, raceDate: "2026-12-15", baseline: null,
+});
+assert.ok(allEmpty.every((r) => r.noEntry === null), "6艇とも期別成績なしは事実の文にしない");
+console.log("OK: 進入コース不明・期別成績の全艇なしは断定しない");

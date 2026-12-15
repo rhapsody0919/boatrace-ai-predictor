@@ -31,7 +31,7 @@ for (const width of [375, 1440]) {
     await expect(rows).toHaveCount(6);
     // 4〜6号艇の想定コース（4〜6コース）は0走。全コース 120走のうち1コースが102走
     const row = rows.nth(3);
-    await expect(row).toContainText("4コースで走った記録なし（直近3期）");
+    await expect(row).toContainText("4コースへの進入は0走");
     await expect(row).toContainText("進入は1コースが最多（120走中102走）");
     await expect(row).not.toContainText("⚠");
     await expect(row.locator("td").last()).toHaveText("0");
@@ -42,11 +42,10 @@ for (const width of [375, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
-test("期別成績の行が無い選手は「進入なし」と出さない", async ({ page }) => {
+test("6艇とも期別成績の行が無いときは、新人の文にも進入なしにもしない（取り込みの欠けを疑う）", async ({ page }) => {
   await open(page, { noPeriods: true });
   const rows = page.locator(".six-boat-course tbody tr");
   await expect(rows).toHaveCount(6);
-  await expect(rows.nth(4)).toContainText("公式の期別成績がまだ無い（新人など）");
-  await expect(rows.nth(4)).not.toContainText("走った記録なし");
-  await expect(rows.nth(4).locator("td").last()).toHaveText("—");
+  await expect(rows.nth(4)).not.toContainText("新人など");
+  await expect(rows.nth(4)).not.toContainText("進入は0走");
 });

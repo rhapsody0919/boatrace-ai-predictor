@@ -1129,7 +1129,7 @@
       "avg": "Avg. {{value}}",
       "smallSampleTitle": "Few entries mean rates are more prone to random variation",
       "noteDiff": "Difference = gap from the all-racer 1st-place rate for the same course (no colors). The ST analysis in this tab compares against the average for the same class.",
-      "noteSample": "Boats with few entries (under 10 for course 1, 30 for courses 2–4, 42 for course 5, or 67 for course 6) are shown in gray with no difference, as rates are more prone to random variation. Rates are also hidden for fewer than 10 entries. For a row with zero entries, the most frequent course shown is counted across all courses and grayed under 30 runs.",
+      "noteSample": "Boats with few entries (under 10 for course 1, 30 for courses 2–4, 42 for course 5, or 67 for course 6) are shown in gray with no difference, as rates are more prone to random variation. Rates are also hidden for fewer than 10 entries. For a 0-run row, \"most often\" is counted over courses 1–6 in the same period and grayed when the total is under 30 runs.",
       "notePeriod": "Last 3 terms = the 3 latest published official term records (aggregated for May–October and November–April). These are the same values as the last 3 terms on the racer page. Select a row to show that racer's record by course. The ST analysis in this tab compares against the average for the same class.",
       "fetchError": "Could not load course records for the last 3 terms.",
       "skippedPeriod": "Terms with no starts excluded",
@@ -1138,8 +1138,8 @@
       "localFetchError": "Could not load this venue's results",
       "noPeriods": "No official period record yet (e.g. a rookie)",
       "noLocalRuns": "No runs at this venue (since Dec 2025)",
-      "noEntryRecent": "No runs from course {{course}} (last 3 periods)",
-      "noEntryLocal": "No runs from course {{course}} at this venue (since Dec 2025)",
+      "noEntryRecent": "0 runs from course {{course}}",
+      "noEntryLocal": "0 runs from course {{course}} at this venue",
       "oftenOne": "Most often from course {{course}} ({{n}} of {{total}} runs)",
       "oftenTie": "Most often from courses {{courses}} (tied, {{n}} each of {{total}} runs)"
     }

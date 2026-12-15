@@ -69,7 +69,7 @@ export function periodsBefore(rows, raceDate) {
  */
 export function buildSixBoatCourseRows({ players, periodRowsByRacer, raceDate, baseline }) {
   assertDate(raceDate);
-  return [1, 2, 3, 4, 5, 6].map((course) => {
+  const rows = [1, 2, 3, 4, 5, 6].map((course) => {
     const player = (players ?? []).find((p) => Number(p.number) === course);
     const racerId = player?.racerId ?? null;
     const rows = racerId == null ? [] : periodRowsByRacer?.[racerId];
@@ -104,6 +104,9 @@ export function buildSixBoatCourseRows({ players, periodRowsByRacer, raceDate, b
       noEntry,
     };
   });
+  // 3艇以上が「期別成績なし」なのは取り込みの欠けを疑う（A1 が並ぶ番組でも出る）。事実の文にせず今までの表示のままにする
+  const noPeriodRows = rows.filter((r) => r.noEntry?.kind === "noPeriods");
+  return noPeriodRows.length >= 3 ? rows.map((r) => (r.noEntry?.kind === "noPeriods" ? { ...r, noEntry: null } : r)) : rows;
 }
 
 /**
@@ -128,14 +131,14 @@ export function buildSixBoatLocalRows({ players, scopedByRacer, venueCode, now, 
       .find((r) => r.key === "local");
     const entries = local.n;
     const entriesByCourse = [1, 2, 3, 4, 5, 6].map(localN);
+    // 進入コースが取れていない走（actualCourse が null）は1〜6コースのどれにも入らない。
+    // その走だけが当地にあるときは「当地の出走なし」と断定せず、説明を付けない（今までの表示のまま）
+    const anyLocalRun = records.some((r) => r.venueCode === venueCode);
+    const known = entriesByCourse.some((e) => e > 0);
     const noEntry =
-      entries > 0
+      entries > 0 || (!known && anyLocalRun)
         ? null
-        : noEntryOf({
-            kind: entriesByCourse.some((e) => e > 0) ? "noEntry" : "noLocalRuns",
-            course,
-            entriesByCourse,
-          });
+        : noEntryOf({ kind: known ? "noEntry" : "noLocalRuns", course, entriesByCourse });
     const { winRate, top2Rate, top3Rate } = local.metrics;
     const reliability = entries < COURSE_RATE_MIN_ENTRIES
       ? "none"
