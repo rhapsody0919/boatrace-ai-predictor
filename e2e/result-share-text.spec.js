@@ -15,9 +15,9 @@ test("確定後のレースに共有ボタンを出さない（展開予測の�
   await page.goto("/race/2026-09-27-02-11", {
     waitUntil: "domcontentloaded",
   });
-  // タブの名前は「イン崩れ」（BOA-822 task 45）
+  // タブは名でなく id で押す（タブ名は機能フラグで「イン崩れ」と「AI予想」が替わる）
   await page
-    .locator(".race-tabs-btn", { hasText: /^イン崩れ$/ })
+    .locator('.race-tabs-btn[data-tab-id="aiPrediction"]')
     .click({ timeout: 60000 });
   await expect(page.locator(".in-caution-tab")).toBeVisible({
     timeout: 60000,
