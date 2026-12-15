@@ -1563,12 +1563,8 @@ async function openSection(page) {
     );
   }
   await page.goto(`/race/${RACE_ID}`);
-  await page
-    .getByRole("tab", { name: /^イン崩れ$/ })
-    .or(page.getByRole("button", { name: /^イン崩れ$/ }))
-    .or(page.getByRole("link", { name: /^イン崩れ$/ }))
-    .first()
-    .click();
+  // タブは名でなく id で押す（タブ名は機能フラグで「イン崩れ」と「AI予想」が替わる）
+  await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
   const section = page.getByRole("region", {
     name: /龍神ソナー/,
   });

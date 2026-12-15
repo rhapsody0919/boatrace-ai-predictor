@@ -186,7 +186,7 @@ const nagashiNonMatchRow = (i) =>
 
 async function openAiPredictionTab(page, raceId) {
   await page.goto(`/race/${raceId}`);
-  await page.getByRole("tab", { name: /^イン崩れ$/ }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
 }
 
 async function openResultTab(page, raceId) {

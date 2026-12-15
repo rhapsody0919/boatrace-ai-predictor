@@ -22,7 +22,7 @@ for (const raceId of ["2026-09-30-24-10", "2026-09-27-02-11"]) {
   }) => {
     test.slow();
     await page.goto(`/race/${raceId}`, { waitUntil: "domcontentloaded" });
-    await page.locator(".race-tabs-btn", { hasText: /^イン崩れ$/ }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
     await expect(page.locator(".in-caution-tab")).toBeVisible({
       timeout: 60000,
     });
