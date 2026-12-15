@@ -1,0 +1,16 @@
+/* 基本情報の出走表の下の「枠番別傾向は会場タブへ移りました」の1行（2026-12-15） */
+.race-venue-moved {
+  margin: var(--spacing-4) 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.race-venue-moved__btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-accent-secondary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

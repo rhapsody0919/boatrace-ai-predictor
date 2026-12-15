@@ -3094,6 +3094,7 @@
     "localVsNational": "{{diff}}"
   },
   "venueTendency": {
+    "movedToVenueTab": "Lane trends and course stats for this venue have moved to the <btn>Venue</btn> tab",
     "title": "Venue tendency by lane",
     "note": "This is the venue's historical tendency by lane, not the racer's own record",
     "lastUpdated": "As of {{date}} (last 90 days, updated overnight — today's results not yet included)",

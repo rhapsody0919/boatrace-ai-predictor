@@ -3088,6 +3088,7 @@
     "localVsNational": "{{diff}}"
   },
   "venueTendency": {
+    "movedToVenueTab": "この会場の枠番別傾向・コース別成績は<btn>「会場」タブ</btn>へ移りました",
     "title": "この会場の枠番別傾向",
     "note": "選手個人の実績ではなく、この会場・この枠番の過去傾向です",
     "lastUpdated": "集計基準 {{date}}時点（過去90日・前夜更新、当日結果は未反映）",
