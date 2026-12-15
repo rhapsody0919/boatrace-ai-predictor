@@ -135,6 +135,10 @@ const RACE_TABS = [
     desc: "Each racer's points in this series, standing, and points needed to reach the semifinal",
   },
   {
+    key: "venue",
+    desc: "This venue's traits: today's water, lane-by-lane trends over the past 90 days, and course results, wind and tide over the past year",
+  },
+  {
     key: "sonar",
     desc: "Past races with conditions close to today's (similar races): which boats finished where",
   },
@@ -151,7 +155,7 @@ const RACE_TABS = [
 ];
 
 const RACE_TABS_INTRO =
-  "The race page is split into tabs, arranged in the order of a race day: the first four can be read before the exhibition, then similar races and the caution level, then the post-exhibition info, the odds before the cutoff, and the result after the race is confirmed.";
+  "The race page is split into tabs, arranged in the order of a race day: the first five can be read before the exhibition, then similar races and the caution level, then the post-exhibition info, the odds before the cutoff, and the result after the race is confirmed.";
 
 function QuickFactsSection() {
   return (
