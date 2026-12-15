@@ -1,20 +1,4 @@
-import { readFileSync } from "node:fs";
 import { test, expect } from "./fixtures.js";
-
-// 短い訳語の辞書（表に出た語がどれも辞書にあるかを見るのに使う）
-const SHORT_DICT = Object.fromEntries(
-  ["en", "zh-TW", "ko"].map((l) => [
-    `/${l}`,
-    Object.values(
-      JSON.parse(
-        readFileSync(
-          new URL(`../src/locales/${l}/common.json`, import.meta.url),
-          "utf8",
-        ),
-      ).techniquesShort,
-    ),
-  ]),
-);
 
 // BOA-680: 375px の展示情報を英語・日本語で固定する。320px の英語の
 // 部品名による溢れは見せ方の判断待ちなので、このテストには含めない。
@@ -104,20 +88,21 @@ async function openTable(page, lang, width) {
   await page.locator(".race-tabs-btn").first().click();
   const table = page.locator(".drt-table").first();
   await expect(table).toBeVisible({ timeout: 30000 });
-  // 決まり手のマスが出そろってから測る（幅を取る行が後から入るため）
-  await expect(table.locator(".drt-technique").first()).toBeVisible({
+  // 逃げ率・逃がし率のマス（選手の走の取得後に出る、幅を取る行）が出そろってから測る。
+  // 決まり手型の行は12/15に2行へ替えた（オーナー 2026-12-15）
+  await expect(table.locator(".drt-value--muted, .drt-value").last()).toBeVisible({
     timeout: 30000,
   });
   await page.waitForTimeout(1000);
   return table;
 }
 
-// 1号艇（逃げ）の短い訳語。BOA-821 で決めた語を字句で固定する（辞書から引くと辞書の戻りに気づけない）
-const SHORT = { "/en": "Escape", "/zh-TW": "逃走", "/ko": "인빠지기 (Nige)" };
+// 逃げ率（1コース）の行の名前（言語ごと）。表の幅の検査と合わせて、行が出ていることを見る
+const NIGE_LABEL = { "/en": "Nige rate (Course 1)", "/zh-TW": "逃走率（1道）", "/ko": "인빠지기율 (1코스)" };
 
 for (const lang of ["/en", "/zh-TW", "/ko"]) {
   for (const width of [320, 375]) {
-    test(`${lang} ${width}px: データ出走表は枠に収まり、決まり手は短い訳語`, async ({
+    test(`${lang} ${width}px: データ出走表は枠に収まり、逃げ率の行が出る`, async ({
       page,
     }) => {
       const table = await openTable(page, lang, width);
@@ -133,30 +118,7 @@ for (const lang of ["/en", "/zh-TW", "/ko"]) {
       });
       expect(m.sw).toBeLessThanOrEqual(m.cw);
       expect(m.pageOverflow).toBe(0);
-      // 1号艇の決まり手は逃げ。ほかの艇も、出ている語はすべて短い訳語の辞書にある
-      await expect(
-        table.locator(".drt-technique").first().locator(".drt-tech-short"),
-      ).toHaveText(SHORT[lang]);
-      const shown = await table
-        .locator(".drt-technique .drt-tech-short")
-        .allTextContents();
-      expect(shown.length).toBeGreaterThan(0);
-      for (const text of shown) expect(SHORT_DICT[lang]).toContain(text);
-      await expect(
-        table.locator(".drt-technique").first().locator(".drt-tech-full"),
-      ).toBeHidden();
+      await expect(table.locator(".drt-label-full", { hasText: NIGE_LABEL[lang] })).toHaveCount(1);
     });
   }
 }
-
-test("/en 1440px: PC 幅の決まり手は今の訳語（括弧の補足つき）のまま", async ({
-  page,
-}) => {
-  const table = await openTable(page, "/en", 1440);
-  await expect(
-    table.locator(".drt-technique").first().locator(".drt-tech-full"),
-  ).toHaveText("Nige (Escape)");
-  await expect(
-    table.locator(".drt-technique").first().locator(".drt-tech-short"),
-  ).toBeHidden();
-});
