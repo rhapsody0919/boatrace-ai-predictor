@@ -81,7 +81,7 @@ test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・
   // 5号艇の帯1の実績 1,844件中1,317件 → 1317/1844=71%
   await expect(first.nth(0)).toContainText("71%");
   // 1レース1行（オーナー 12/16 案C）。「同じくらいの見込み」の説明は見出しの「?」へ移し、行には件数だけ残す
-  await expect(first.nth(0)).toContainText("3着内 1,844件中1,317件");
+  await expect(first.nth(0)).toContainText("過去の5号艇が3着内 1,844件中1,317件");
   await expect(first.nth(0)).toContainText("選手3-5 A1");
   await expect(first.nth(1).getByRole("img", { name: "6号艇" })).toBeVisible();
   await expect(first.nth(4)).toContainText("13:30");

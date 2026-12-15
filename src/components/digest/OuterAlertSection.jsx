@@ -105,13 +105,14 @@ function AlertRow({ it, entries, result = null }) {
               {result.hit ? "✓ " : ""}
               {result.text}
             </span>
-            <small>見込み {pct(it.past.hit, it.past.n)}</small>
+            <small>過去 {pct(it.past.hit, it.past.n)}</small>
           </span>
         ) : (
           <span className="outer-alert__fig">
             <b className="outer-alert__pct">{pct(it.past.hit, it.past.n)}</b>
+            <small className="outer-alert__nw">過去の{it.boat}号艇が3着内</small>{" "}
             <small className="outer-alert__nw">
-              3着内 {fmt(it.past.n)}件中{fmt(it.past.hit)}件
+              {fmt(it.past.n)}件中{fmt(it.past.hit)}件
             </small>
           </span>
         )}
