@@ -138,12 +138,17 @@
   .oapc-by1 b { margin-left: auto; font-size: var(--font-size-sm); color: var(--text-primary); font-variant-numeric: tabular-nums; }
   .oapc-by1-note { display: inline; }
 }
-/* 見出しの小さい字（何の見込みか）と、3連単の上位10通り（オーナー 2026-12-15） */
-.oapc-h3-sub { font-size: var(--font-size-xs); font-weight: 400; color: var(--text-secondary); }
-.oapc-top ol { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 4px; max-width: 520px; font-variant-numeric: tabular-nums; }
-/* 札の欄（3.2em）は全ての行で取る。結果の行だけ auto で札を足すと、その行の棒だけ短くなり、1位の棒が2位より短く見えた（2026-12-15） */
-.oapc-top li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 4.2em 3.2em; align-items: center; gap: 8px; min-height: 28px; font-size: var(--font-size-sm); }
+/* 見出しの小さい字（何の見込みか）は h3 の最後の行に固定（行の中に流すと 375px で「新しい」「?」だけが2行目に落ち、節ごとに折れ方がばらついた、visual-designer 12/15） */
+.oapc-card h3 { row-gap: 0.1rem; }
+.oapc-h3-sub { flex-basis: 100%; order: 99; font-size: var(--font-size-xs); font-weight: 400; color: var(--text-secondary); }
+/* 3連単の上位10通り（オーナー 2026-12-15）。列は「順位｜組｜棒｜%｜札」。札の欄と左右の余白は全ての行で同じにする
+   （結果の行だけ札や余白を足すと、その行の棒が短くなり1位が2位より短く見えた） */
+.oapc-top ol { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 4px; max-width: 540px; font-variant-numeric: tabular-nums; }
+.oapc-top li { display: grid; grid-template-columns: 1.6em 4.2em minmax(0, 1fr) 4.2em 3.2em; align-items: center; gap: 8px; min-height: 28px; padding: 0 4px; border-radius: 3px; font-size: var(--font-size-sm); }
+.oapc-top li .n { text-align: right; font-size: var(--font-size-xs); color: var(--text-secondary); }
 .oapc-top li b { text-align: right; font-weight: 600; }
-.oapc-top .oapc-vb { height: 8px; border-radius: 3px; }
-.oapc-top li.res { box-shadow: inset 0 0 0 1px var(--text-primary); border-radius: 3px; padding: 0 4px; }
+/* 一番高い組を端までとした相対の棒なので、0〜100% の溝は敷かない（溝があると端が100%に読め、15% の組がほぼ確実に見えた、visual-designer 12/15） */
+.oapc-top .oapc-vb { height: 8px; border-radius: 3px; background: none; }
+.oapc-top li.res { box-shadow: inset 0 0 0 1px var(--text-primary); }
+.oapc-top li.res .n { font-weight: 700; color: var(--text-primary); }
 .oapc-top .oapc-tag { margin-left: 0; }

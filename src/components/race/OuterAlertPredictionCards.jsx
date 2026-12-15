@@ -112,9 +112,9 @@ function FinishRows({ raceId, row, players }) {
   return (
     <section className="oapc-card oapc-card--finish" data-testid="oapc-finish">
       {/* 「新しい」の札と読み方の「?」（モック版15）。札はタブの最初の見出しに1つだけ。外す時期は公開（機能フラグを有効にする）のときに決める */}
-      {/* 見出しは（「組み合わせ」は順番を問わない2連複・3連複に読まれるので「並び」、wording-editor 12/15）「何が分かるか」の問いの形と、細かくなる順の番号（艇ごと → 2艇の並び → 3艇の並び）。小さい字で何の見込みかを添える（オーナー 2026-12-15「違いが分かりづらい」） */}
+      {/* 見出しは「何が分かるか」の問いの形で、上から細かくなる（艇ごと → 2艇の並び → 3艇の並び）。番号の①②③は艇の札と同じ形で「② 1着と2着の並び」が2号艇の話に読めるので付けない（visual-designer 12/15）。「組み合わせ」は順番を問わない2連複・3連複に読まれるので「並び」（wording-editor 12/15）。小さい字で何の見込みかを添える（オーナー 2026-12-15「違いが分かりづらい」） */}
       <h3>
-        ① 各艇は何着に入りそう？
+        各艇は何着に入りそう？
         <small className="oapc-h3-sub">艇ごとの着順の見込み</small>
         <span className="oapc-new">新しい</span>
         <TermHintButton termKey="outerAlertFinish" />
@@ -196,7 +196,7 @@ function FirstSecond({ p, res }) {
   return (
     <section className="oapc-card oapc-card--fs" data-testid="oapc-first-second">
       <h3>
-        ② 1着と2着の並び
+        1着と2着の並び
         <small className="oapc-h3-sub">2連単の30通り。1着・2着の見込み</small>
         <TermHintButton termKey="outerAlertFirstSecond" />
       </h3>
@@ -279,7 +279,7 @@ function FirstSecond({ p, res }) {
 
 // 3連単は見込みの高い10通りを先に出し、全120通りは畳んだ中に置く（120通りの半分以上が「0.1%未満」で上位が埋もれた、オーナー 2026-12-15）
 const TOP = 10;
-function TopTrifecta({ ranked, res }) {
+function TopTrifecta({ ranked, res, rankText }) {
   const top = ranked.slice(0, TOP);
   const sum = top.reduce((s, { p: q }) => s + q, 0);
   const max = top[0].p;
@@ -287,13 +287,15 @@ function TopTrifecta({ ranked, res }) {
   return (
     <div className="oapc-top" data-testid="oapc-top">
       <p className="oapc-lead">
-        見込みの高い{TOP}通り。120通り全体のうち、この{TOP}通りで {pctText(sum)}。棒は一番高い組を端までとした長さ
+        見込みの高い{TOP}通り。この{TOP}通りのどれかになる見込みは合わせて {pctText(sum)}（120通り全部で100%）
       </p>
       <ol>
-        {top.map(({ combo, p: q }) => {
+        {top.map(({ combo, p: q }, n) => {
           const isRes = combo.join("-") === resKey;
           return (
             <li key={combo.join("-")} className={isRes ? "res" : undefined}>
+              {/* 順位は畳んだ120通りの左の数字と同じ（目で照らせる） */}
+              <span className="n">{n + 1}</span>
               <span className="c">{combo.join("-")}</span>
               <span className="oapc-vb">
                 <i style={{ width: `${Math.round((q / max) * 100)}%` }} />
@@ -304,6 +306,12 @@ function TopTrifecta({ ranked, res }) {
           );
         })}
       </ol>
+      {/* 結果の組が10通りの外なら、印が無い理由を1行（結論の1行はページの上で、スマホでは遠い。ファン評価 12/15） */}
+      {res && !top.some(({ combo }) => combo.join("-") === resKey) && (
+        <p className="oapc-lead">
+          結果 {resKey} はこの{TOP}通りの外（120通りの{rankText}）
+        </p>
+      )}
     </div>
   );
 }
@@ -390,10 +398,10 @@ export default function OuterAlertPredictionCards({ raceId, players = [], result
       <FirstSecond p={state.row.p_trifecta} res={resAt >= 0 ? res : null} />
       <section className="oapc-card oapc-card--all">
         <h3>
-          ③ 1着・2着・3着の並び
+          1着・2着・3着の並び
           <small className="oapc-h3-sub">3連単の120通り</small>
         </h3>
-        <TopTrifecta ranked={ranked} res={resAt >= 0 ? res : null} />
+        <TopTrifecta ranked={ranked} res={resAt >= 0 ? res : null} rankText={rankText} />
         <AllTrifecta ranked={ranked} res={resAt >= 0 ? res : null} resRank={resRank} rankText={rankText} lowFrom={lowFrom} />
         <p className="oapc-disc">
           AI

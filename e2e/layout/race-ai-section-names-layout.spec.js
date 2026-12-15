@@ -44,16 +44,22 @@ const RANKED = ORDER.map((c, n) => ({ k: c.join("-"), p: TRI[n] })).sort((a, b) 
 const TOP = RANKED.slice(0, 10);
 const pct1 = (x) => (x < 0.0005 ? "0.1%未満" : `${(x * 100).toFixed(1)}%`);
 
-test("見出しは問いの形と番号①②③（②③は「並び」）、何の見込みかを小さい字で添える", async ({ page }) => {
+test("見出しは問いの形（②③は「並び」）、何の見込みかを小さい字で見出しの最後の行に添える。艇の札と紛れる①②③は付けない", async ({ page }) => {
   await open(page);
   const h = (id) => page.getByTestId(id).locator("h3").first();
-  await expect(h("oapc-finish")).toContainText("① 各艇は何着に入りそう？");
+  await expect(h("oapc-finish")).toContainText("各艇は何着に入りそう？");
   await expect(h("oapc-finish").locator(".oapc-h3-sub")).toHaveText("艇ごとの着順の見込み");
-  await expect(h("oapc-first-second")).toContainText("② 1着と2着の並び");
+  await expect(h("oapc-first-second")).toContainText("1着と2着の並び");
   await expect(h("oapc-first-second").locator(".oapc-h3-sub")).toHaveText("2連単の30通り。1着・2着の見込み");
   const all = page.locator(".oapc-card--all > h3");
-  await expect(all).toContainText("③ 1着・2着・3着の並び");
+  await expect(all).toContainText("1着・2着・3着の並び");
   await expect(all.locator(".oapc-h3-sub")).toHaveText("3連単の120通り");
+  await expect(page.locator(".oapc-card h3")).not.toContainText(["①", "②", "③"]);
+  // 補足は見出しの最後の行（問いの行より下）
+  for (const id of ["oapc-finish", "oapc-first-second"]) {
+    const [q, sub] = await Promise.all([h(id).evaluate((x) => x.firstChild.parentElement.getBoundingClientRect().top), h(id).locator(".oapc-h3-sub").boundingBox()]);
+    expect(sub.y).toBeGreaterThan(q + 4);
+  }
   // 見出しの字が横にあふれない
   const over = await page.locator(".oapc-card h3").evaluateAll((hs) => hs.filter((x) => x.scrollWidth > x.clientWidth + 1).length);
   expect(over).toBe(0);
@@ -63,10 +69,10 @@ test("3連単は見込みの高い10通りを畳まずに出し、10通りの和
   await open(page);
   const top = page.getByTestId("oapc-top");
   await expect(top.locator("li")).toHaveCount(10);
-  const got = await top.locator("li").evaluateAll((lis) => lis.map((li) => [li.querySelector(".c").textContent, li.querySelector("b").textContent]));
-  expect(got).toEqual(TOP.map(({ k, p }) => [k, pct1(p)]));
+  const got = await top.locator("li").evaluateAll((lis) => lis.map((li) => [li.querySelector(".n").textContent, li.querySelector(".c").textContent, li.querySelector("b").textContent]));
+  expect(got).toEqual(TOP.map(({ k, p }, n) => [String(n + 1), k, pct1(p)]));
   const sum = TOP.reduce((s, { p }) => s + p, 0);
-  await expect(top.locator(".oapc-lead")).toContainText(`120通り全体のうち、この10通りで ${Math.round(sum * 100)}%`);
+  await expect(top.locator(".oapc-lead")).toContainText(`この10通りのどれかになる見込みは合わせて ${Math.round(sum * 100)}%`);
   // 一番上の棒は端まで、下は値に比例して短い
   const w = await top.locator(".oapc-vb i").evaluateAll((is) => is.map((i) => i.getBoundingClientRect().width / i.parentElement.getBoundingClientRect().width));
   expect(w[0]).toBeGreaterThan(0.99);
@@ -93,4 +99,6 @@ test("確定後、結果の組が10通りの中なら、その行に枠と「結
 test("結果の組が10通りの外なら、10通りに印は付けない", async ({ page }) => {
   await open(page, { finished: true, rank1: 6, rank2: 5, rank3: 2, raceStatus: "normal", refundBoats: [] });
   await expect(page.getByTestId("oapc-top").locator("li.res, .oapc-tag")).toHaveCount(0);
+  const lowFrom = [...TRI].sort((a, b) => b - a).findIndex((q) => q < 0.0005) + 1;
+  await expect(page.getByTestId("oapc-top")).toContainText(`結果 6-5-2 はこの10通りの外（120通りの${lowFrom}位以下）`);
 });
