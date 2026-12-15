@@ -39,11 +39,11 @@ import FlyingBadge from "./FlyingBadge";
 import RaceStConsiderationCardFolds from "./RaceStConsiderationCardFolds";
 import "./RaceStConsiderationCard.css";
 
-/** 差の段の語の鍵（行見出しの「高いほど良い・多いほど良い・低いほど良い」と同じ字）。[平均より上, 平均より下] */
+/** 差の段の語の鍵（読み上げの訳が安定率・出遅率は pt、抜出は回の単位を持つ）。[平均より上, 平均より下] */
 const DIFF_WORDS = { stable: ["High", "Low"], late: ["High", "Low"], breakout: ["More", "Less"] };
 
 /**
- * 差の段の文と読み上げ。ja は「32.9高」「1.6低」「0.6多」「0.2少」（数字＋行見出しと同じ字）、ほかの言語は +/− の符号。
+ * 差の段の文と読み上げ。ja も符号つきの数字だけ（+32.9・−0.6）。単位（pt・回）は説明の行に1回だけ書き、読み上げには付ける（オーナー決定 12/15 案B。320px でセルに単位を入れると1行に収まらず案D）。
  * 表示の桁（1桁）で 0 になる差には字・符号を付けない（読み上げも付けない）。差が無いときは null
  */
 function diffView(t, diff, kind) {
