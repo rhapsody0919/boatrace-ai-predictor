@@ -153,7 +153,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/seriesPointsParts.js` | — | prelimEndDayOf, noRaceDaysOf, semifinalRaceIdsOf, semifinalSlotsOf, isAbsentStartRow ほか10件 |
 | `src/pure/siteFeedback.js` | サイト全体のご意見ボックス（site_feedback）の決まり。画面（src/components/siteFeedback/）と | feedbackPageType, isFeedbackHiddenPath, canSendFeedback, buildSiteFeedbackRow, FEEDBACK_KINDS ほか4件 |
 | `src/pure/siteUpdates.js` | — | BANNER_DAYS, NEW_DAYS, MAKING_MAX, isWithinJstDays, visibleUpdates ほか3件 |
-| `src/pure/sixBoatCourseStats.js` | 6艇の想定コース別成績（公式の直近3期、BOA-1291）。取得・表示は呼び出し側で行う。 | courseRowDir, periodsBefore, buildSixBoatCourseRows, buildSixBoatLocalRows, SIX_BOAT_WARN_ENTRIES |
+| `src/pure/sixBoatCourseStats.js` | 6艇の想定コース別成績（公式の直近3期、BOA-1291）。取得・表示は呼び出し側で行う。 | courseRowDir, oftenCourses, periodsBefore, buildSixBoatCourseRows, buildSixBoatLocalRows ほか1件 |
 | `src/pure/slitCourseBoard.js` | 全国・全場の表の「スリット隊形×コース」（候補④ 段3）の表の形。RPC get_slit_course_board（マイグレーション 226）の jsonb … | buildSlitCourseBoard, SLIT_BOARD_CLASSES, SLIT_BOARD_DAYS, SLIT_BOARD_METRICS, SLIT_BOARD_ROWS ほか3件 |
 | `src/pure/slitCourseTally.js` | スリット隊形×コースの1着・2着以内・3着以内を1日分数える（純粋関数）。書き手は slit_course_daily・slit_course_days | boat1ClassOf, judgeRace, tallySlitCourseDay, SLIT_COURSE_RULE_VERSION, SLIT_COURSE_CLASSES ほか2件 |
 | `src/pure/slitForms.js` | スリットの形の判定（純粋関数）。src/utils/analogyScenario.js（凍結）から移した。動きは変えない。 | slitForms, SLIT_FORMS, roundHalfUp, stCent, SLIT_LEVELS |
@@ -828,4 +828,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 786 ファイル / export 4205 件。
+対象 786 ファイル / export 4206 件。
