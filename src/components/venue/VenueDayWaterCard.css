@@ -139,18 +139,16 @@
 }
 
 /* 広い幅の割り付け（オーナー 12/15「右にスペースがある」）。カードの幅で切り替える（会場ページと会場タブで親の幅が違うため）。
-   帯と数字3つを 720px で止めていたのを、広い幅では帯が残りを使い、数字3つは右の列（縦3行）へ。リンクも横いっぱい */
+   帯は今までの 720px 上限（venue-day-water-strip.spec.js の期待、ファン評価 12/6）を守り、数字3つを帯の右の列（縦3行）へ。リンクは横いっぱい */
 .vdw-card { container-type: inline-size; }
 
 @container (min-width: 760px) {
   .vdw-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 720px) 280px;
     column-gap: var(--spacing-5);
     align-items: start;
   }
-
-  .vdw-strip { max-width: none; }
 
   .vdw-tiles, .vdw-detail, .vdw-go { max-width: none; }
 

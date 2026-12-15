@@ -4,7 +4,7 @@ import { test, expect } from "./fixtures.js";
  * 会場の「この日の水面傾向」の広い幅の割り付けと、「コース別成績と特徴」の脚注の「?」への移動
  * （会場タブの最終確認、オーナー 12/15「水面傾向が右にスペースがある」「コース別成績と特徴で文字が多い」）。
  *
- * - 水面傾向: 1440px では帯が 720px を超えて広がり、数字3つは帯の右の列。375px は今までどおり縦に積む
+ * - 水面傾向: 1440px では帯は 720px 以内のまま（venue-day-water-strip.spec.js の期待）、数字3つは帯の右の列。375px は今までどおり縦に積む
  * - 特徴: 脚注は母数と期間の1行だけ。順位の断りは「1着率?」、集計の除外と過去の集計の断りは見出しの「?」の中
  * Supabase の REST と Edge API は page.route で差し替える（venue-day-water-card.spec.js と同じ。本番へ繋がない）。
  */
@@ -46,11 +46,11 @@ const boxes = (page) =>
     return { stripLeft: strip.left, stripRight: strip.right, stripWidth: strip.width, tilesLeft: tiles.left, tilesTop: tiles.top, stripBottom: strip.bottom };
   });
 
-test("1440px: 帯は720pxを超えて広がり、数字3つは帯の右の列", async ({ page }) => {
+test("1440px: 帯は720px以内のまま、数字3つは帯の右の列", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page);
   const b = await boxes(page);
-  expect(b.stripWidth).toBeGreaterThan(720);
+  expect(b.stripWidth).toBeLessThanOrEqual(720);
   expect(b.tilesLeft).toBeGreaterThanOrEqual(b.stripRight);
 });
 
