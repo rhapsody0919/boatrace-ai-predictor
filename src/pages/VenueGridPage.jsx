@@ -29,7 +29,7 @@ import { formatDate } from "../utils/formatters";
 import { getTodayJST } from "../utils/dateUtils";
 import {
   getDateListBreadcrumbItems,
-  getFutureDateListMeta,
+  getDateListMeta,
   isFutureRaceDate,
 } from "../pure/pageHead.js";
 import { computeNextOpenDates } from "../utils/nextOpenDate";
@@ -225,14 +225,10 @@ function PastVenueGridPage({ date }) {
   // 時刻比較を有効にする（無効のままだと本日の未終了レースが「全レース終了」と
   // 誤表示される）。真に過去の日付ではnullのまま（時刻比較不要）
   const nowHHMM = useNowHHMM(date === getTodayJST());
-  // 「結果 昨日」「配当」等の検索の語を受ける（BOA-1723）。中身はページ下の全場の結果・配当の一覧。
-  // title・description は画面に出ないメタなので、会場ページと同じく例外1で検索の語を入れる
-  const title = `${formatDate(date)}の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー`;
-  const description = `${formatDate(date)}の競艇（ボートレース）全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`;
+  // title・description は生の head と同じ関数で組む（BOA-1723。本日・過去日は結果・配当、先の日は出走表）
   const canonical = `https://www.boat-ai.jp/races/${date}`;
-  // 先の日はまだ結果が無いので出走表と言う（本日・過去日は上の文のまま）
   const isFuture = isFutureRaceDate(date);
-  const meta = isFuture ? getFutureDateListMeta(date) : { title, description };
+  const meta = getDateListMeta(date);
   useSocialMeta({ title: meta.title, description: meta.description, url: canonical });
 
   const breadcrumbItems = getDateListBreadcrumbItems("ホーム", date);
