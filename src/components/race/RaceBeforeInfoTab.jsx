@@ -296,6 +296,7 @@ function shouldShowPreExhibitionNote(analysis, entryWeights, isFinished) {
  */
 function ExhibitionFormation({ raceId, analysis, sortedPlayers }) {
   if (isExhibitionCourseOutOfRange(raceId, analysis.motorMaintenance)) return null;
+  // 展示ST は金を付けない行（bestLegend）なので「最速」の札も付けない（ファン評価 2026-12-15）
   const rows = startFormationRows(
     exhibitionStartTimings(
       analysis.motorMaintenance,
@@ -307,7 +308,7 @@ function ExhibitionFormation({ raceId, analysis, sortedPlayers }) {
   return (
     <section className="rbi-card rbi-start-formation">
       <RaceStartFormation
-        rows={rows}
+        rows={rows.map((r) => ({ ...r, fastest: false }))}
         titleKey="beforeInfo.startFormationTitle"
         captionKey="beforeInfo.startFormationCaption"
       />

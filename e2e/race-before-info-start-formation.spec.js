@@ -4,7 +4,7 @@ import { test, expect } from "./fixtures.js";
 
 test.describe.configure({ timeout: 120000 });
 
-// 録画のレース（児島 2026-09-21 12R）: 1・5号艇が展示で F、6号艇が遅い 0.33
+// 録画のレース（児島 2026-09-21 12R）: 1・5号艇が展示で F、4号艇が F を除いて一番早い 0.03、6号艇が遅い 0.33
 const RACE = "/race/2026-09-21-05-12?tab=beforeInfo";
 
 for (const width of [375, 1440]) {
@@ -18,7 +18,9 @@ for (const width of [375, 1440]) {
     await expect(boats).toHaveCount(6);
     expect(await boats.evaluateAll((es) => es.map((e) => e.dataset.course))).toEqual(["1", "2", "3", "4", "5", "6"]);
     await expect(fig.locator('g[data-boat="1"]')).toContainText("F.06");
-    await expect(fig.locator('g[data-boat="4"]')).toContainText("最速");
+    // 展示ST は金を付けない行なので「最速」の札も付けない。展示の F は本番の F とは別と書く
+    await expect(fig).not.toContainText("最速");
+    await expect(fig.locator(".rr-formation-caption")).toContainText("出走資格を失わない");
     await expect(fig.locator('g[data-boat="6"]')).toContainText("0.33");
 
     // 表の後ろに置く（公式の直前情報は艇ごとの表の右にスタート展示を置く）
