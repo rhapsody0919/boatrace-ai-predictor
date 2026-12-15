@@ -67,7 +67,8 @@ export default function VenueCourseTable({ t, rows, course1Rank = null }) {
             <th scope="col">{t("venueCharacteristics.courseColumn")}</th>
             <th scope="col">
               {t("venueCharacteristics.winRateColumn")}
-              <TermHintButton termKey="venueCourseBar" />
+              {/* 順位の断りは、順位（24場中同率3位）を出す表の「?」の中（visual-designer 12/15: 順位から遠い見出しの「?」に置かない） */}
+              <TermHintButton termKey="venueCourseBar" explanation={`${t("termHints.venueCourseBar")} ${t("venueCharacteristics.rankNote")}`} />
             </th>
             <th scope="col">{t("venueCharacteristics.techniqueNational")}</th>
             <th scope="col">{t("venueCharacteristics.winsColumn")}</th>

@@ -12,6 +12,16 @@ export default function VenueTechniqueTable({ t, venue, national }) {
     <>
       <h3 className="venue-characteristics-subtitle">
         {t("venueCharacteristics.techniqueTitle")}
+        {/* 恵まれの回数の注記は画面に置かず「?」の中（オーナー 12/15、plan.md §14）。全国の列の「?」とは別（表の外） */}
+        <TermHintButton
+          termKey="venueTechniqueMegumare"
+          explanation={t("venueCharacteristics.megumareNote", {
+            races: formatCount(venue.races),
+            count: venue.techniques.megumare.count,
+            nationalRaces: formatCount(national.races),
+            nationalCount: formatCount(national.techniques.megumare.count),
+          })}
+        />
       </h3>
       <table
         className="venue-technique-table"
@@ -38,14 +48,6 @@ export default function VenueTechniqueTable({ t, venue, national }) {
           ))}
         </tbody>
       </table>
-      <p className="venue-characteristics-note">
-        {t("venueCharacteristics.megumareNote", {
-          races: formatCount(venue.races),
-          count: venue.techniques.megumare.count,
-          nationalRaces: formatCount(national.races),
-          nationalCount: formatCount(national.techniques.megumare.count),
-        })}
-      </p>
     </>
   );
 }

@@ -210,6 +210,8 @@ export default function VenueCharacteristicsCard({ venueCode, today = null, show
             from: period.from,
             to: period.to,
           })}
+          // 脚注の読み方（順位の偶然の幅・2〜6コース・過去の集計の断り）は画面に1行ずつ並べず「?」の中（オーナー 12/15、plan.md §14）
+          explanation={`${t("termHints.venueCourseSection")} ${t("venueCharacteristics.footnoteMore")}`}
         />
       </h2>
       {/* 「＋マイボードに足す」（/my の spec §4、T5b）。公開（MY_DASHBOARD_PUBLIC）までと ja 以外は何も描かない。
