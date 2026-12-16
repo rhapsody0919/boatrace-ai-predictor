@@ -86,5 +86,8 @@ test("推移の図: 2連率が既定で、上位は茶・下位は灰の線と�
   const endValues = await trend.locator(".tl-end-value").allTextContents();
   expect(endValues.length).toBeGreaterThan(0);
   for (const v of endValues) expect(v).toMatch(/^\d+\.\d%/);
+  // 上位と下位は行を分け、下位の並びは右端と同じ（高い順）
+  await expect(trend.locator(".tl-pick-values li.tl-pick-break")).toHaveCount(1);
+  await expect(trend.locator(".tl-pick-values li.tl-pick-break")).toHaveCSS("grid-column-start", "1");
   for (const li of await trend.locator(".tl-pick-values li").allTextContents()) expect(li).toMatch(/^\d+号機(\d+\.\d%|—)$/);
 });

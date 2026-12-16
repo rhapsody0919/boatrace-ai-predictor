@@ -182,6 +182,10 @@
   align-items: center;
   gap: 4px;
 }
+.tl-pick-values li.tl-pick-break {
+  /* 上位と下位は行を分ける（下位の先頭は新しい行の左端から） */
+  grid-column-start: 1;
+}
 .tl-pick-badge {
   display: inline-flex;
   align-items: center;
@@ -269,6 +273,6 @@
 
 /* 右端の札の列の頭の「号機」（会場のモーターの図。率の値には % が付く） */
 .tl-end-cap {
-  font-size: 9px;
+  font-size: var(--font-size-2xs);
   fill: var(--text-secondary);
 }

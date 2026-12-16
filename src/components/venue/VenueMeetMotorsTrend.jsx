@@ -80,7 +80,7 @@ export default function VenueMeetMotorsTrend({ data }) {
     // 最後の月は前節の最終日までの通算（その月末はまだ来ていないことがある）
     label: t(i === months.length - 1 ? "venueMeetMotors.pickLabelLast" : "venueMeetMotors.pickLabel", { month: Number(months[i].slice(5)), rest }),
     // 機番は「39号機」、率は「36.5%」と単位を付け、番号と率を取り違えない（オーナー 2026-12-16「単位をつけていないのはなぜ？」）
-    items: colored.map((m) => ({ label: t("analysis.motor.genTrend.motorNo", { n: m.motor }), tone: tone.get(m.motor), value: m.monthly[key][i] == null ? "—" : `${m.monthly[key][i].toFixed(1)}%` })),
+    items: [...high, ...[...low].reverse()].map((n) => byMotor.get(n)).map((m) => ({ groupStart: m.motor === low.at(-1), label: t("analysis.motor.genTrend.motorNo", { n: m.motor }), tone: tone.get(m.motor), value: m.monthly[key][i] == null ? "—" : `${m.monthly[key][i].toFixed(1)}%` })),
   });
   return (
     <div className="vmm-trend" data-testid="venue-meet-motors-trend">
@@ -104,7 +104,7 @@ export default function VenueMeetMotorsTrend({ data }) {
               {ticks.map((v) => (
                 <g key={v}>
                   <line x1={PAD.l} x2={width - right + 4} y1={y(v)} y2={y(v)} className="tl-grid" />
-                  <text x={PAD.l - 5} y={y(v) + 4} textAnchor="end" className="tl-tick">{v}</text>
+                  <text x={PAD.l - 5} y={y(v) + 4} textAnchor="end" className="tl-tick">{v === hi ? `${v}%` : v}</text>
                 </g>
               ))}
               {months.map((mo, i) => (width < 600 && i % 2 ? null : (
