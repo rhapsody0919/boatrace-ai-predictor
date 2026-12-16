@@ -1136,6 +1136,12 @@
       "guards": "配当・回収率の6関数、trifecta=3連複・trio=3連単のキーと集計、回収率の単位・賭け金・ゼロ分母・空入力の13項目（BOA-1033）"
     },
     {
+      "script": "verify-pc-approval-images.js",
+      "tier": "ci",
+      "args": ["--base=origin/master"],
+      "guards": "承認の記録（docs/design/**/approved.md）に画像を足す差分が PC（1440 等）の画像か「PC: 対象外（理由）」の印を持つかを見る。375 だけの f91c88395 は止め、PC つきの b767d1c16・b05163307 は通す（ハーネス 層3a、オーナー 2026-12-16）"
+    },
+    {
       "script": "verify-pit-report-backfill.js",
       "tier": "ci",
       "guards": "ピットレポートの取り直し（backfill-pit-reports.js）が、行の無いレースと、コメントが出走表の艇数に満たないレースだけを選び、not_target・全艇そろったレース・対象外のグレードを取り直さないこと。前後のコメント数の集計（BOA-611。取得ジョブが公開直後の1回しか取らず、9/21〜10/1 の57レースでコメントが欠けていた）"
