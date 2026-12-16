@@ -80,3 +80,14 @@ export function stGapOf(runs) {
     meanAbs: mean(pairs.map((r) => stDeviation(r.startTiming, r.exhibitionSt))),
   };
 }
+
+/**
+ * 表示中のレースより前の走だけで、上位・下位の3着以内率と ST のズレを数える（そのレース自身と後日の走は入れない。BOA-605 と同じ線）。
+ * race_id は日付で始まる文字列なので、大小の比べで前後が分かる。
+ * @param {Array<{raceId: string}>} runs
+ * @param {string|null|undefined} beforeRaceId
+ */
+export function reliabilityViewOf(runs, beforeRaceId) {
+  const past = beforeRaceId ? runs.filter((r) => r.raceId < beforeRaceId) : runs;
+  return { tiers: tierRatesOf(past), st: stGapOf(past) };
+}

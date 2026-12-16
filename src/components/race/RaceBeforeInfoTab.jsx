@@ -49,6 +49,7 @@ import { hasDistinctTurnTime } from "../../utils/turnTimeVenues";
 import { parseRaceId } from "../../utils/raceId";
 import { useBeforeInfoFetches } from "./RaceBeforeInfoTabFetch";
 import { avgWithRuns, buildExtraRows, hasNoMeetComparison } from "./RaceBeforeInfoTabRows";
+import { buildReliabilityRows } from "./exhibitionReliabilityRows";
 import RaceBeforeInfoTabChart from "./RaceBeforeInfoTabChart";
 import RaceBeforeInfoTabWeather from "./RaceBeforeInfoTabWeather";
 import RaceBeforeInfoTabTable from "./RaceBeforeInfoTabTable";
@@ -202,6 +203,7 @@ function buildTableView(ctx) {
     scopedStatsByRacer,
     meetTrendByRacer,
     meetOriginal,
+    exhibitionReliability,
   } = ctx;
   const meetOriginalRows = buildMeetOriginalRows({
     t,
@@ -241,6 +243,7 @@ function buildTableView(ctx) {
       originalExhibition,
       entryWeights,
     }),
+    ...buildReliabilityRows({ t, raceId, sortedPlayers, runsByRacer: exhibitionReliability }),
     ...extraRows,
   ].map(markTurnRow(turnTimeDiffers));
   return {
@@ -363,6 +366,7 @@ function RaceBeforeInfoTab({
     scopedStatsByRacer: fetched.scopedStatsByRacer,
     meetTrendByRacer: fetched.meetTrendByRacer,
     meetOriginal: fetched.meetOriginal,
+    exhibitionReliability: fetched.exhibitionReliability,
   });
   const deepLink = makeDeepLink(venueCode, raceId);
 
