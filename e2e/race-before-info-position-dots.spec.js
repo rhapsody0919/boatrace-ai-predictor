@@ -37,7 +37,7 @@ for (const width of [375, 1440]) {
       await labelCell(table, label).locator(".term-hint__button").click();
     }
 
-    // 差: 印の付く行（展示T・一周・まわり足）は各値の下に一番速い艇との差を出し、一番速い値（同タイムは全部）は「最速」。
+    // 差: 印の付く行（展示T・一周・まわり足）は各値の下に一番速い艇との差を出し、一番速い値（同タイムは全部）は「最速」（金の枠のセルは枠が印なので字なし）。
     // 表の下の6艇の位置の図は外した（オーナー 2026-12-16「全部推奨どおり」の案A。差は引き算せずに読む）
     await expect(page.getByTestId("rbi-position-dots")).toHaveCount(0);
     const rowOf = (label) =>
@@ -47,19 +47,31 @@ for (const width of [375, 1440]) {
         els.map((el) => ({
           value: Number.parseFloat((el.querySelector(".drt-value")?.textContent ?? "").replace(/[()]/g, "")),
           gap: el.querySelector(".rbi-gap")?.textContent ?? null,
+          gold: el.classList.contains("drt-best"),
           color: el.querySelector(".rbi-gap") ? getComputedStyle(el.querySelector(".rbi-gap")).color : null,
         })),
       );
       const shown = cells.filter((c) => Number.isFinite(c.value));
+      const colored = shown.filter((c) => c.color !== null);
       expect(shown.length, label).toBeGreaterThanOrEqual(5);
       const min = Math.min(...shown.map((c) => c.value));
       for (const c of shown) {
         const gap = (Math.round(c.value * 100) - Math.round(min * 100)) / 100;
-        expect(c.gap, `${label} ${c.value}`).toBe(gap === 0 ? "最速" : `+${gap.toFixed(2)}`);
+        // 金の枠のセルは枠が最速の印なので差の字を出さない。金の無い最速は「最速」
+        const want = gap === 0 ? (c.gold ? null : "最速") : `+${gap.toFixed(2)}`;
+        expect(c.gap, `${label} ${c.value}`).toBe(want);
       }
       cells.filter((c) => !Number.isFinite(c.value)).forEach((c) => expect(c.gap, `${label} の値の無い艇`).toBeNull());
+      // 金の無い艇（最速でない艇）には全部差が出る
+      expect(colored.length, `${label} の差の数`).toBeGreaterThanOrEqual(shown.filter((c) => !c.gold).length);
+      // 差は値より大きい字にしない（強弱が逆にならない）。スマホは値も 12px なので同じ大きさで、灰の色と細い字で分ける
+      const sizes = await rowOf(label).locator("td.drt-cell").first().evaluate((el) => ({
+        value: parseFloat(getComputedStyle(el.querySelector(".drt-value")).fontSize),
+        gap: el.querySelector(".rbi-gap") ? parseFloat(getComputedStyle(el.querySelector(".rbi-gap")).fontSize) : 0,
+      }));
+      expect(sizes.gap, `${label} の差の字の大きさ`).toBeLessThanOrEqual(sizes.value);
       // 差の字は良し悪しの色（緑・赤）に塗り分けない
-      expect(new Set(shown.map((c) => c.color)).size, `${label} の差の色`).toBe(1);
+      expect(new Set(colored.map((c) => c.color)).size, `${label} の差の色`).toBe(1);
     }
     // 印の無い行（展示ST・直線）には差を出さない
     for (const label of ["展示ST", "直線"]) {

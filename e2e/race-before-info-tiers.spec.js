@@ -64,7 +64,7 @@ for (const width of [375, 1440]) {
     await expect(table).not.toContainText("遅い");
     await expect(page.getByTestId("rbi-tier-legend")).toHaveCount(0);
     // 差の大きさは値の下の「一番速い艇との差」で見る（6艇の位置の図は外した。オーナー 2026-12-16 案A）
-    await expect(exRow.locator(".rbi-gap").filter({ hasText: "最速" }).first()).toBeVisible();
+    await expect(exRow.locator("td.drt-best .rbi-gap")).toHaveCount(0);
     await expect(exRow.locator(".rbi-gap").filter({ hasText: /^\+\d\.\d{2}$/ }).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });

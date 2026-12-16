@@ -112,7 +112,10 @@ function TableRow({ row, sortedPlayers, deepLink, onLinkClick }) {
           className={`${cellClass(p.number, row.best)} ${row.cellClass?.(p) ?? ""}`}
         >
           {row.render(p)}
-          {gaps && <GapToFastest entry={gaps.get(p.number)} />}
+          {/* 金の枠のセルは枠がそのまま一番速い印なので「最速」の字を重ねない（金が「最速の印」に見えないように。ファン評価 2026-12-16 の P2） */}
+          {gaps && !(row.best?.has(p.number) && gaps.get(p.number)?.fastest) && (
+            <GapToFastest entry={gaps.get(p.number)} />
+          )}
         </td>
       ))}
     </tr>

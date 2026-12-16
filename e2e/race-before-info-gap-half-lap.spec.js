@@ -38,6 +38,13 @@ for (const width of [375, 1440]) {
       .first();
     await expect(halfRow.locator(".rbi-gap")).toHaveText(["+0.30", "最速", "+0.50", "+0.40", "最速", "+0.60"], { timeout: 30000 });
     await expect(halfRow.locator("td.drt-best")).toHaveCount(0);
+    await expect(halfRow.locator("td.drt-cell .drt-value").nth(4)).toHaveText("10.90");
+    // 金の付く一周・まわり足は金のまま、金の枠のセルには「最速」の字を重ねない（枠が最速の印）
+    for (const label of ["一周", "まわり足"]) {
+      const row = table.locator("tbody tr").filter({ has: page.locator(".drt-label-cell", { hasText: new RegExp(`^${label}`) }) }).first();
+      await expect(row.locator("td.drt-best"), label).toHaveCount(1);
+      await expect(row.locator("td.drt-best .rbi-gap"), label).toHaveCount(0);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
