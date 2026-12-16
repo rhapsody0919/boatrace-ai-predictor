@@ -18,6 +18,8 @@ import { NARROW_CHART_RUNS } from "../racer/racerPerformanceView.js";
 import { bestOf } from "../../utils/bestOf";
 import { formatExhibitionSt } from "../../utils/formatters";
 import DrillDownHeader from "./DrillDownHeader";
+import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
+import { useHorizontalScrollHint } from "../../hooks/useHorizontalScrollHint";
 import "./MotorConditionChart.css";
 
 function StPredVenueRaceControls({
@@ -108,30 +110,42 @@ function StPredBreakdownTable({
   setDrillDownRacer,
   t,
 }) {
+  // 375px では右の「サンプル数」の列が黙って切れていた。枠番の列を固定し、続きの手がかりを出す
+  const scroll = useHorizontalScrollHint([breakdown.length]);
   return (
-    <div className="table-wrapper">
-      <table className="motor-ranking-table">
-        <thead>
-          <tr>
-            <th>{t("analysis.laneHeader")}</th>
-            <th>{t("table.playerName")}</th>
-            <th>{t("analysis.st.todayStHeader")}</th>
-            <th>{t("analysis.st.avgDevHeader")}</th>
-            <th>{t("analysis.sampleCountHeader")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {breakdown.map((row) => (
-            <StPredBreakdownRow
-              key={row.boat_number}
-              row={row}
-              bestDeviationBoats={bestDeviationBoats}
-              setDrillDownRacer={setDrillDownRacer}
-              t={t}
-            />
-          ))}
-        </tbody>
-      </table>
+    <div
+      className={`table-wrapper hscroll-hint st-pred-hint${scroll.hasMore ? " has-more" : ""}`}
+    >
+      <HorizontalScrollButtons
+        hasMore={scroll.hasMore}
+        hasLess={scroll.hasLess}
+        onMore={scroll.scrollRight}
+        onLess={scroll.scrollLeft}
+      />
+      <div className="table-scroll" ref={scroll.ref} onScroll={scroll.update}>
+        <table className="motor-ranking-table st-pred-table">
+          <thead>
+            <tr>
+              <th>{t("analysis.laneHeader")}</th>
+              <th>{t("table.playerName")}</th>
+              <th>{t("analysis.st.todayStHeader")}</th>
+              <th>{t("analysis.st.avgDevHeader")}</th>
+              <th>{t("analysis.sampleCountHeader")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {breakdown.map((row) => (
+              <StPredBreakdownRow
+                key={row.boat_number}
+                row={row}
+                bestDeviationBoats={bestDeviationBoats}
+                setDrillDownRacer={setDrillDownRacer}
+                t={t}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
