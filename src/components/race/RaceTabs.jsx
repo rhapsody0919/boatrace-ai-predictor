@@ -70,6 +70,11 @@ function TabName({ tab }) {
         {tab.lead && <span className="race-tabs-sr-only">{tab.lead}</span>}
         {tab.label}
       </span>
+      {tab.badge && (
+        <span className="race-tabs-badge" data-testid={`race-tab-badge-${tab.id}`}>
+          {tab.badge}
+        </span>
+      )}
       {tab.sub && (
         <span className="race-tabs-btn-sub">
           <span className="race-tabs-sr-only">{tab.sub.open}</span>

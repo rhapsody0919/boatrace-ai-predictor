@@ -28,6 +28,17 @@ export function useExhibitionCourseRows(raceId) {
   return result.raceId === raceId ? result.rows : null;
 }
 
+/**
+ * 展示（スタート展示）が済んでいるか。展示進入が入った艇が1艇でもあれば済み。取得中・失敗・展示の前は false。
+ * 直前情報タブの「展示済」の印用（ご意見 12/15: ST・展示タイムの場所が見つけにくい）
+ */
+export function useIsExhibited(raceId) {
+  const rows = useExhibitionCourseRows(raceId);
+  return (rows ?? []).some(
+    (r) => r.is_absent !== true && !todayCourseOf([r], Number(r.boat_number)).assumed,
+  );
+}
+
 /** 展示進入の行と、選んだ選手の今日のコース（展示の前・取得失敗・選手なしは艇番／null） */
 export function useTodayCourse(raceId, selectedPlayer) {
   const maintenanceRows = useExhibitionCourseRows(raceId);
