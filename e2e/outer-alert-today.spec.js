@@ -77,12 +77,13 @@ test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・
   const first = card.locator(".outer-alert__list").first().locator("li");
   await expect(first).toHaveCount(6); // 同じ /today のイン崩れの一覧と同じ先頭6件
   await expect(first.nth(0)).toContainText("12:14");
-  await expect(first.nth(0)).toContainText("5号艇");
+  await expect(first.nth(0).getByRole("img", { name: "5号艇" })).toBeVisible();
   // 5号艇の帯1の実績 1,844件中1,317件 → 1317/1844=71%
   await expect(first.nth(0)).toContainText("71%");
-  await expect(first.nth(0)).toContainText("同じくらいの見込みだった5号艇 1,844件中1,317件が3着内");
+  // 1レース1行（オーナー 12/16 案C）。「同じくらいの見込み」の説明は見出しの「?」へ移し、行には件数だけ残す
+  await expect(first.nth(0)).toContainText("過去の5号艇が3着内 1,844件中1,317件");
   await expect(first.nth(0)).toContainText("選手3-5 A1");
-  await expect(first.nth(1)).toContainText("6号艇");
+  await expect(first.nth(1).getByRole("img", { name: "6号艇" })).toBeVisible();
   await expect(first.nth(4)).toContainText("13:30");
   await expect(card.getByText(/締切前の残り/)).toHaveCount(0);
   // 締切の後: 2件のうち確定は1件（5号艇 2着）
@@ -99,6 +100,17 @@ test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・
   await expect(card).toContainText("今日の結果を保証するものではありません");
   await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
   await expect(card).toContainText("舟券の買い目ではありません");
+});
+
+test("見出しの「?」に仕組みの説明があり、行には出さない（オーナー 12/16 案C）", async ({ page }) => {
+  await serve(page);
+  await page.goto("/today?outer=1");
+  const card = page.getByTestId("outer-alert-today");
+  await expect(card.locator(".outer-alert__list").first()).toBeVisible({ timeout: 30000 });
+  await expect(card.locator(".outer-alert__lead")).toHaveCount(0);
+  await card.getByRole("button", { name: /説明/ }).first().click();
+  await expect(page.getByRole("note")).toContainText("「5号艇アラート」「6号艇アラート」を付けます");
+  await expect(page.getByRole("note")).toContainText("実際に3着内に入った割合");
 });
 
 test("アラートが0件の日は1文", async ({ page }) => {
