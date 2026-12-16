@@ -96,7 +96,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/outerAlertLiveStages.js` | 2着の段（条件: 1着の艇）・3着の段（条件: 1着と2着の艇）の木の行を作る。研究 cond_model.py の stage_feats（use_pm=Tr… | stageColumnNames, stageRows, REL_COLS |
 | `src/pure/outerAlertPhase.js` | トップと /today の「外枠が絡みやすいレース」「今日走る新人」が、いまの時刻と件数でどの面を出すか。 | alertPhase, rookiePhase, PREDICTION_READY_HHMM, isBeforeReady |
 | `src/pure/outerAlertRookie.js` | AI予想タブの新人の行の下に出す事実の1行（spec FR-4、オーナー決定 2026-12-10「事実の1行＋注」、 | rookieFactLine |
-| `src/pure/outerAlertRookieToday.js` | トップと /today の「今日走る新人」の組み立て（spec FR-2、承認モック4版の2）。材料は rookie_daily の今日の行（前日までの記録）、 | lastMonths, debutSpan, monthlySeries, listRookiesToday |
+| `src/pure/outerAlertRookieToday.js` | トップと /today の「今日走る新人」の組み立て（spec FR-2、承認モック4版の2）。材料は rookie_daily の今日の行（前日までの記録）、 | lastMonths, debutSpan, monthlySeries, listRookiesToday, rookieResultLabel ほか1件 |
 | `src/pure/outerAlertTrifecta.js` | AI予想タブの 3連単120通りの見込み（outer_alert_predictions.p_trifecta、C1 の v2）を画面の形にする純粋関数。 | trifectaIndex, firstSecondMatrix, thirdGiven, rankedTrifecta, TRIFECTA_ORDER |
 | `src/pure/pageHead.js` | 生の HTML の head（JS の前の HTML にページごとの title・description・canonical・JSON-LD を全ての UA に… | pageHeadRoute, pageHeadListRoute, pageHeadApiRoute, getPastVenuePageMeta, isFutureRaceDate ほか17件 |
 | `src/pure/periodLinesLayout.js` | ミニ出走表の6艇の期ごとの線（V-29・V-34、オーナー 2026-12-01 案B）の並べ方と座標の計算。描くのは | periodLinesOf, periodLineScale, periodLineSegments, periodLineEnds, gradeChangedAt ほか2件 |
@@ -828,4 +828,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 786 ファイル / export 4206 件。
+対象 786 ファイル / export 4208 件。
