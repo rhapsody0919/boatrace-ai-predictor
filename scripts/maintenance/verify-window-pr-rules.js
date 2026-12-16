@@ -1,7 +1,7 @@
 /**
  * 窓口が PR を入れてよいかの判定（windowPrRules.js の classify・凍結の窓・CODEOWNERS の型）を固定する。外部接続なし。
  * - check が1つでも fail・cancel なら赤、pending があれば待ち、全部 pass・skipping でだけ先へ進む（guard-weakening も同じ扱い）
- * - CODEOWNERS の場所・.claude/・AGENTS.md を触る PR はオーナー。画面の PR は通ったファン評価の行が要る
+ * - CODEOWNERS の場所は GitHub の Approve 待ち（BLOCKED）の間オーナー、CLEAN なら入れる。.claude/・AGENTS.md は会話の承認が要る。画面の PR は通ったファン評価の行が要る
  * - 定時の配備の前後（05:30〜06:10・11:30〜12:10・17:30〜18:10）は凍結
  */
 import assert from "node:assert/strict";
@@ -190,14 +190,26 @@ assert.deepEqual(v({ mergeState: "UNKNOWN" }), {
   verdict: "notclean",
   detail: "UNKNOWN",
 });
+// CODEOWNERS の場所: Approve の無い間は GitHub が BLOCKED にする → オーナー
+assert.deepEqual(
+  v({ files: ["src/pure/a.js", "owned-root.txt"], mergeState: "BLOCKED" }),
+  { verdict: "owner", detail: "GitHub の Approve 待ち: owned-root.txt" },
+);
+// Approve が付けば CLEAN になるので入れる（2026-12-16 オーナー決定）
 assert.deepEqual(v({ files: ["src/pure/a.js", "owned-root.txt"] }), {
-  verdict: "owner",
-  detail: "owned-root.txt",
+  verdict: "ok",
 });
-// 守る場所はオーナーの会話の承認でも飛ばさない
-assert.deepEqual(v({ files: [".claude/skills/x.md"], ownerApproved: true }), {
+// .claude/・AGENTS.md は GitHub が止めないので、会話の承認が無ければオーナー
+assert.deepEqual(v({ files: [".claude/skills/x.md"] }), {
   verdict: "owner",
   detail: ".claude/skills/x.md",
+});
+assert.deepEqual(v({ files: ["AGENTS.md", "owned-root.txt"] }), {
+  verdict: "owner",
+  detail: "AGENTS.md",
+});
+assert.deepEqual(v({ files: [".claude/skills/x.md"], ownerApproved: true }), {
+  verdict: "ok",
 });
 assert.deepEqual(v({ files: ["src/pages/Top.jsx"] }), { verdict: "nofan" });
 assert.deepEqual(
