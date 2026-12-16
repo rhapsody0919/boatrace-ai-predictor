@@ -73,7 +73,10 @@ async function expectTwoColumns(page, url) {
   expect(a.w, "1枚は節の幅の半分ほど").toBeLessThan(s.w * 0.55);
   expect(r.x + r.w, "右の端は節の中").toBeLessThanOrEqual(s.x + s.w + 1);
   // 場所取りの空きを残さない: 節の高さは高い方のカードと同じ（トップは 360px の場所取りまで）
-  expect(s.h, "カードの下に空きを残さない").toBeLessThan(Math.max(a.h, r.h, url === "/" ? TOP_RESERVE : 0) + 2);
+  // 2枚の下の断り書き（2列をまたぐ1つ）までが中身。その下に空きを残さない
+  const disc = page.getByTestId("outer-alert-disc");
+  const bottom = Math.max(a.y + a.h, r.y + r.h, (await disc.count()) ? await box(disc).then((d) => d.y + d.h) : 0);
+  expect(s.h, "カードと断り書きの下に空きを残さない").toBeLessThan(Math.max(bottom - s.y, url === "/" ? TOP_RESERVE : 0) + 2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横にはみ出さない").toBe(true);
 }
 
