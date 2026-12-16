@@ -1007,6 +1007,14 @@ input:focus-visible,
   }
 }
 
+/* PC（1200px 以上）の人気は注の段（14px）。字が広がるので、欄の幅も「1〜3人気」が入る分に広げて払戻金の右端をそろえる */
+@media (min-width: 1200px) {
+  .rr-pop {
+    font-size: var(--font-size-pc-note);
+    min-width: 4.5rem;
+  }
+}
+
 /* 狭い画面では、人気を払戻金額の下に右寄せで置く。1行に並べると、組番（折り返さない）と5〜6桁の払戻に
    押されて「82／人／気」と縦に割れる（BOA-534 ファン評価2周目） */
 @media (max-width: 480px) {
