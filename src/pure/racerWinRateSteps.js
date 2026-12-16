@@ -30,6 +30,15 @@ export const PERIOD_STATS_COLUMNS = Object.freeze([
   "finals",
   "wins",
   "grade",
+  // 3連対率は列が無いので、1・2着の回数とコース別の3着の回数から出す（racerOfficialPeriodStats と同じ式）
+  "first_count",
+  "second_count",
+  "c1_p3",
+  "c2_p3",
+  "c3_p3",
+  "c4_p3",
+  "c5_p3",
+  "c6_p3",
 ]);
 
 /**
@@ -104,6 +113,17 @@ const numOrNull = (v) =>
  *   記録の無い期は calcFrom・calcTo だけ持ち、値は null。取得前・取得できないときは null。
  *   grade はその期の成績で決まった級（適用は算出期間の終わりの2か月後から半年。docs/knowledge/data-definitions.md）
  */
+/** 3連対率（%、小数1桁）。コース別の3着の列が全部 NULL の期は3着の回数が分からないので null */
+function top3RateOf(row, starts) {
+  const thirds = [1, 2, 3, 4, 5, 6].map((c) => numOrNull(row[`c${c}_p3`]));
+  const first = numOrNull(row.first_count);
+  const second = numOrNull(row.second_count);
+  if (thirds.every((v) => v === null) || first === null || second === null)
+    return null;
+  const sum = first + second + thirds.reduce((a, v) => a + (v ?? 0), 0);
+  return Math.round((sum / starts) * 1000) / 10;
+}
+
 export function periodColumns(result, racerId, raceDate) {
   if (!Array.isArray(result?.rows) || !racerId) return null;
   const all = periodsEndedBefore(raceDate, RECENT_PERIOD_COUNT + 1);
@@ -128,6 +148,7 @@ export function periodColumns(result, racerId, raceDate) {
       winRate: ran ? numOrNull(row.win_rate) : null,
       top2Rate: ran ? numOrNull(row.top2_rate) : null,
       avgSt: ran ? numOrNull(row.avg_st) : null,
+      top3Rate: ran ? top3RateOf(row, starts) : null,
       finals: row ? numOrNull(row.finals) : null,
       wins: row ? numOrNull(row.wins) : null,
       grade: row?.grade ?? null,

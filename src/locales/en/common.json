@@ -946,6 +946,8 @@
       "titleSt": "Official avg ST by period for all 6 boats (last 5 periods)",
       "titleTop2": "Official national top-2 rate by period for all 6 boats (last 5 periods)",
       "top2Rate": "National top-2 rate",
+      "titleTop3": "Official national top-3 rate by period for all 6 boats (last 5 periods)",
+      "top3Rate": "National top-3 rate",
       "avgSt": "Avg ST",
       "faster": "↑faster",
       "gradeRow": "Class (earned by that period; bold = changed)",

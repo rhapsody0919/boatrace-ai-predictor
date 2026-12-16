@@ -34,6 +34,7 @@ const ROW_H = 15;
 const TITLE_OF = {
   winRate: "raceCard.periodLines.title",
   top2Rate: "raceCard.periodLines.titleTop2",
+  top3Rate: "raceCard.periodLines.titleTop3",
   avgSt: "raceCard.periodLines.titleSt",
 };
 
@@ -308,7 +309,9 @@ export default function RaceCardPeriodLines({
         </h4>
         {!only && (
           <div className="rcpl-switch">
-            {Object.keys(PERIOD_LINE_METRICS).map((k) => (
+            {Object.keys(PERIOD_LINE_METRICS)
+              .filter((k) => k !== "top3Rate")
+              .map((k) => (
               <button
                 key={k}
                 type="button"
