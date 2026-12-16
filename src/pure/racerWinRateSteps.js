@@ -113,7 +113,7 @@ const numOrNull = (v) =>
  *   記録の無い期は calcFrom・calcTo だけ持ち、値は null。取得前・取得できないときは null。
  *   grade はその期の成績で決まった級（適用は算出期間の終わりの2か月後から半年。docs/knowledge/data-definitions.md）
  */
-/** 3連対率（%、小数1桁）。コース別の3着の列が全部 NULL の期は3着の回数が分からないので null */
+/** 3連対率（%、小数1桁の切り捨て）。コース別の3着の列が全部 NULL の期は3着の回数が分からないので null */
 function top3RateOf(row, starts) {
   const thirds = [1, 2, 3, 4, 5, 6].map((c) => numOrNull(row[`c${c}_p3`]));
   const first = numOrNull(row.first_count);
@@ -121,7 +121,8 @@ function top3RateOf(row, starts) {
   if (thirds.every((v) => v === null) || first === null || second === null)
     return null;
   const sum = first + second + thirds.reduce((a, v) => a + (v ?? 0), 0);
-  return Math.round((sum / starts) * 1000) / 10;
+  // 公式の見せ方に合わせて小数1桁の切り捨て（2連率と同じ。浮動小数の誤差で 57.999… にならないよう小さな値を足す）
+  return Math.floor((sum * 1000) / starts + 1e-9) / 10;
 }
 
 export function periodColumns(result, racerId, raceDate) {

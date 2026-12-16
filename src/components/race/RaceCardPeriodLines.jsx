@@ -38,6 +38,14 @@ const TITLE_OF = {
   avgSt: "raceCard.periodLines.titleSt",
 };
 
+// 見出しの「?」の説明（指標ごと。3連率は列が無く算出した値なので出し方も書く）
+const HINT_OF = {
+  winRate: "periodLinesWinRateGrade",
+  top2Rate: "periodLinesWinRateGrade",
+  top3Rate: "periodLinesTop3",
+  avgSt: "periodLinesStGrade",
+};
+
 // 座標の幅を図の枠の実際の幅にする（カードは PC でも約300px。基本情報タブの useChartWidth は 343 より狭い枠で縮めるので、文字が9px を切った）
 function useFrameWidth() {
   const ref = useRef(null);
@@ -300,11 +308,7 @@ export default function RaceCardPeriodLines({
         <h4 className="rcpl-title">
           {t(TITLE_OF[metric])}
           <TermHintButton
-            termKey={
-              metric === "avgSt"
-                ? "periodLinesStGrade"
-                : "periodLinesWinRateGrade"
-            }
+            termKey={HINT_OF[metric]}
           />
         </h4>
         {!only && (
