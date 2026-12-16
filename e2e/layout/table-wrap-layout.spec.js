@@ -27,6 +27,12 @@ test.describe("レイアウト: 表の艇番・見出しは割れない（2026-1
       const cells = await linesOf(table.locator("tbody td:first-child, thead th:first-child"));
       expect(cells.length, "枠番の列のセル").toBeGreaterThan(1);
       expect(broken(cells), "2行以上に折れた枠番の列").toEqual([]);
+      // 割らない代わりに右が黙って切れてはいけない（手がかり無しの横スクロールにしない）
+      const clipped = await table.evaluate((el) => {
+        const box = el.closest(".table-wrapper");
+        return box.scrollWidth - box.clientWidth;
+      });
+      expect(clipped, "表が包みからはみ出さない").toBeLessThanOrEqual(1);
     });
   }
 
