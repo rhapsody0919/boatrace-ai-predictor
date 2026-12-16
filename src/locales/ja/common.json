@@ -4429,7 +4429,7 @@
     "hideDetail": "▾ 閉じる",
     "detailMethod": "「1コースが逃げた」= 決まり手が「逃げ」かつ1着艇の実際の進入コースが1、という条件で集計しています。2着のコースも実際に進入したコースです。",
     "detailWindow": "集計期間: {{start}}〜{{end}}（{{days}}日）",
-    "detailNotPrediction": "この会場の過去の実績を数えたものであり、今回のレースの予想ではありません。"
+    "detailNotPrediction": "この会場の過去の実績を集計したものであり、今回のレースの予想ではありません。"
   },
   "recentRuns": {
     "dateLabel": "{{month}}/{{day}} {{race}}R",
