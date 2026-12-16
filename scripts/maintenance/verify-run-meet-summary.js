@@ -58,4 +58,10 @@ assert.equal(sum.groups.length, 3, "A杯（29〜26日）・B杯（20日）・A�
 assert.deepEqual(sum.groups.map((g) => g.stats.n), [9, 1, 1]);
 assert.equal(sum.base.n, 11);
 assert.equal(sum.base.win, 2);
+// ページの境で節が割れる: 1ページ目に節の一部だけ出ているとき、meetTotal は節の全部の走の数
+const all = [...meet1, ...other, ...later];
+const page1 = summarizeMeets(meet1.slice(0, 4), all);
+assert.equal(page1.groups[0].stats.n, 4, "要約は表に出ている4走分");
+assert.equal(page1.groups[0].meetTotal, 9, "節は全9走");
+assert.equal(summarizeMeets(other, all).groups[0].meetTotal, 1);
 console.log("verify-run-meet-summary: ok");
