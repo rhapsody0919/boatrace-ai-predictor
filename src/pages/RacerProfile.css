@@ -145,17 +145,17 @@
     grid-column: 1;
   }
 
-  .racer-profile-page .racer-motor-status-card > .racer-motor-status-chart-caption {
+  .racer-profile-page .racer-motor-status-card > .racer-motor-status-chart-head {
     grid-column: 2;
     grid-row: 1;
   }
 
-  .racer-profile-page .racer-motor-status-card > .racer-motor-status-chart-caption + .racer-motor-status-note {
+  .racer-profile-page .racer-motor-status-card > .racer-motor-status-chart-head + .racer-motor-status-note {
     grid-column: 2;
     grid-row: 2;
   }
 
-  .racer-profile-page .racer-motor-status-card > .recharts-responsive-container {
+  .racer-profile-page .racer-motor-status-card > .trc-chartbox {
     grid-column: 2;
     grid-row: 3 / span 6;
   }
