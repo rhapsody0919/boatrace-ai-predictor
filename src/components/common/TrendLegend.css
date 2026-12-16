@@ -265,4 +265,18 @@
   .mrt--fit .mrt-end-name {
     font-size: var(--font-size-2xs);
   }
+
+  /* 右端の艇番の丸。レースページの PC（図の拡大で丸の直径が約20px・字が約13px）に合わせる（オーナー 12/16「文字が小さい」） */
+  .mrt--fit .tl-badge circle {
+    r: 10px;
+  }
+
+  .mrt--fit .tl-badge text {
+    font-size: var(--font-size-2xs);
+    transform: translateY(1px);
+  }
+
+  .mrt--fit .tl-end-value {
+    transform: translateX(4px);
+  }
 }

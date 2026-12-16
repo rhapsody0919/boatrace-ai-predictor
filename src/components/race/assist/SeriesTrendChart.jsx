@@ -138,7 +138,7 @@ function Chart({ days, lines, border, boat, fit }) {
       {pickI != null && <line x1={xs[pickI]} x2={xs[pickI]} y1={T} y2={H - B} className="tl-pick-line" />}
       {/* 右端は最後の日の値。押している間は薄くし、押した日の値は下の枠で読む */}
       <g opacity={pickI != null ? 0.35 : 1}>
-        <EndLegend items={ends} x0={W - R + 14} top={T} bottom={H - B - 4} />
+        <EndLegend items={ends} x0={W - R + 14} top={T} bottom={H - B - 4} gap={fit ? 20 : 14} />
       </g>
     </svg>
   );
