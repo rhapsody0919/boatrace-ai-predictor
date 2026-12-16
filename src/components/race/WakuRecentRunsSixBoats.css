@@ -1,5 +1,4 @@
 /* 6艇の想定コースでの直近10走（R-33）。升の色は帯（RecentRunsBar.css の rrb-rank-*）と同じ */
-.wrrs-axis,
 .wrrs-row {
   display: grid;
   grid-template-columns: 5.5rem 1fr 2.75rem;
@@ -7,7 +6,10 @@
   column-gap: var(--spacing-1);
 }
 
+/* 軸は行の升の列に合わせる（左は名前の列、右は「since」の列の幅と gap ぶん空ける）。グリッドにしない（空の列が空トラックになる） */
 .wrrs-axis {
+  --wrrs-who: 5.5rem;
+  --wrrs-n: 2.75rem;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
   margin-top: var(--spacing-2);
@@ -16,6 +18,8 @@
 .wrrs-axis-line {
   display: flex;
   justify-content: space-between;
+  padding-left: calc(var(--wrrs-who) + var(--spacing-1));
+  padding-right: calc(var(--wrrs-n) + var(--spacing-1));
 }
 
 .wrrs-grid {
@@ -122,9 +126,14 @@
     max-width: 44rem;
   }
 
-  .wrrs-axis,
+  /* 升の列は 1fr（27rem で止めると、カードの幅 44rem に対して右に使い残しができた） */
+  .wrrs-axis {
+    --wrrs-who: 8rem;
+    --wrrs-n: 3.5rem;
+  }
+
   .wrrs-row {
-    grid-template-columns: 8rem minmax(0, 27rem) 3.5rem;
+    grid-template-columns: 8rem minmax(0, 1fr) 3.5rem;
   }
 
   .wrrs-cell {

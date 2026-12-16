@@ -120,12 +120,10 @@ export default function WakuRecentRunsSixBoats({
       <h3 className="rwit-card-title">{t("wakuInfo.sixBoatRecent.title")}</h3>
       <p className="rwit-card-sub">{t("wakuInfo.sixBoatRecent.sub")}</p>
       <div className="wrrs-axis" aria-hidden="true">
-        <span />
         <span className="wrrs-axis-line">
           <span>{t("recentRuns.older")}</span>
           <span>{t("recentRuns.newer")}</span>
         </span>
-        <span />
       </div>
       <div className="wrrs-grid">
         {rows.map((row) => (
