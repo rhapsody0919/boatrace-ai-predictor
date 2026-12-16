@@ -61,7 +61,7 @@ test("公開後は印が無くても出す", async ({ page }) => {
   await page.goto("/today");
   const card = page.getByTestId("outer-rookie-today");
   await expect(card).toBeVisible({ timeout: 30000 });
-  await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます");
 });
 
 test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", async ({ page }) => {
@@ -92,8 +92,8 @@ test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", a
   await expect(last.getByTestId("outer-rookie-closed-head")).toBeVisible(); // 締切後の頭に区切り
   await expect(last.locator("a")).toHaveAttribute("href", `/race/${rid(7, 1)}?tab=result`); // 終わった走は結果のタブへ
   await expect(card).toContainText("図の縦は0〜60%で固定");
-  await expect(card).toContainText("今日の結果を保証するものではありません");
-  await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("今日の結果を保証するものではありません");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます");
 });
 
 test("確定した走は着順を出す（締切前の下に、新しい締切から）", async ({ page }) => {
@@ -113,7 +113,7 @@ test("トップは3人と「今日のデータ」への入口", async ({ page })
   await expect(card.locator("li")).toHaveCount(3);
   await expect(card.locator("details")).toHaveCount(0);
   await expect(card.getByRole("link", { name: /今日のデータ/ })).toHaveAttribute("href", "/today#outer-rookie");
-  await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます");
 });
 
 test("取得の失敗は失敗を出し、アラートの節は残す", async ({ page }) => {

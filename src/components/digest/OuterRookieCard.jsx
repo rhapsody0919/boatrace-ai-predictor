@@ -198,9 +198,6 @@ export default function OuterRookieCard({ compact = false }) {
           </p>
         </>
       )}
-      <p className="outer-alert__disc">
-        過去の成績の記録で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
-      </p>
     </section>
   );
 }
