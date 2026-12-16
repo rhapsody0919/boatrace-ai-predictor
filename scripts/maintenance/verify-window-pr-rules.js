@@ -211,6 +211,20 @@ assert.deepEqual(v({ files: ["AGENTS.md", "owned-root.txt"] }), {
 assert.deepEqual(v({ files: [".claude/skills/x.md"], ownerApproved: true }), {
   verdict: "ok",
 });
+// 複数のファイルは空白で区切って全部出す（変異で区切りが消えても気づく）
+assert.deepEqual(
+  v({ files: ["owned-root.txt", "zz-guarded/a.js"], mergeState: "BLOCKED" }),
+  { verdict: "owner", detail: "GitHub の Approve 待ち: owned-root.txt zz-guarded/a.js" },
+);
+assert.deepEqual(v({ files: ["AGENTS.md", ".claude/x.md", "src/pure/a.js"] }), {
+  verdict: "owner",
+  detail: "AGENTS.md .claude/x.md",
+});
+// .claude/ だけの PR は BLOCKED でも Approve 待ちにしない（GitHub はそれを止めない）
+assert.deepEqual(v({ files: [".claude/x.md"], mergeState: "BLOCKED" }), {
+  verdict: "notclean",
+  detail: "BLOCKED",
+});
 assert.deepEqual(v({ files: ["src/pages/Top.jsx"] }), { verdict: "nofan" });
 assert.deepEqual(
   v({
