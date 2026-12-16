@@ -9,15 +9,19 @@ const row = (id, cls, top, extra = {}) => ({
   st_sum: 10.8, st_sumsq: 1.4, rel_sum: 4.0, rel_sumsq: 0.4, rel_runs: 90, course1_runs: 18,
   window_start: dayShift(-150), window_end: dayShift(-1), window_size: 90, rule_version: 1, ...extra,
 });
-// 60人（50人ずつの2ページ目が出る）。トップスタート数は 40 から 1 ずつ下がり、先頭の2人だけ同じ
-const rows = Array.from({ length: 60 }, (_, i) => row(5000 + i, ["A1", "A2", "B1", "B2"][i % 4], i === 1 ? 40 : 40 - i));
+// 60人（50人ずつの2ページ目が出る）。トップスタート数は 80 から 1 ずつ下がり（走数90を超えない）、先頭の2人だけ同じ
+const rows = Array.from({ length: 60 }, (_, i) => row(5000 + i, ["A1", "A2", "B1", "B2"][i % 4], i === 1 ? 80 : 80 - i));
 // 載せない行: 走数が90に届かない・窓が1年より古い
 rows.push(row(6000, "B1", 10, { window_runs: 60 }), row(6001, "B1", 10, { window_start: dayShift(-400) }));
 const racers = rows.map((r) => ({ racer_id: r.racer_id, name: `試験 選手${r.racer_id}`, branch: "東京", birth_date: "1990-01-01", registration_period: "100期", hometown: "東京都", height_cm: 170, weight_kg: 52 }));
 
+// 表の返し方は mode で切り替える（page.unroute は verify-e2e-no-unroute が止める）
 async function mockTables(page, tableRows) {
-  await page.route("**/rest/v1/racer_st_ranking?*", (route) => route.fulfill({ json: tableRows }));
+  const mode = { fail: false };
+  await page.route("**/rest/v1/racer_st_ranking?*", (route) =>
+    mode.fail ? route.fulfill({ status: 500, json: { message: "test failure" } }) : route.fulfill({ json: tableRows }));
   await page.route("**/rest/v1/racer_profiles?*", (route) => route.fulfill({ json: racers }));
+  return mode;
 }
 
 test("順位は同じ値で同じ順位になり、載せない行は数えず、50人ずつ出る", async ({ page }) => {
@@ -49,12 +53,11 @@ test("指標・級・名前の絞り込みで順位表が替わる", async ({ pa
 });
 
 test("表が空のときは0人の順位表を出さず、取得失敗は失敗として出す", async ({ page }) => {
-  await mockTables(page, []);
+  const mode = await mockTables(page, []);
   await page.goto("/racers/st-ranking");
   await expect(page.getByText("まだ集計していません")).toBeVisible();
   await expect(page.locator(".st-rank__row")).toHaveCount(0);
-  await page.unroute("**/rest/v1/racer_st_ranking?*");
-  await page.route("**/rest/v1/racer_st_ranking?*", (route) => route.fulfill({ status: 500, json: { message: "test failure" } }));
+  mode.fail = true;
   await page.goto("/racers/st-ranking");
   await expect(page.locator(".inline-fetch-error")).toBeVisible();
   await expect(page.getByText("まだ集計していません")).toHaveCount(0);
