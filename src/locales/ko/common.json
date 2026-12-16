@@ -2582,6 +2582,7 @@
     "meetFormLegendAvg": "파선＝그날의 경기장 평균",
     "meetFormLegendCourse": "색이 있는 진입＝틀과 다른 진입",
     "meetFormFinishFailed": "착순을 불러오지 못했습니다",
+    "bestLegendLine": "금색 테두리 = 효과를 확인한 행에서 6정 중 가장 좋은 값 (붙지 않는 행의 이유는 「전시 정보」의 「?」)",
     "startFormationTitle": "스타트 전시 대형 (코스 순)",
     "startFormationCaption": "스타트 전시에서 슬릿(스타트 라인)을 통과할 때의 대형. 위가 1코스, 선에 가까울수록 빠른 스타트. 전시의 플라잉·출발 지연은 본 레이스와 별개이며 출주 자격을 잃지 않는다"
   },

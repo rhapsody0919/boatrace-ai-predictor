@@ -118,7 +118,6 @@ export default function RaceBeforeInfoTabNotes({
   onRetryEntryWeights,
   showPreExhibitionNote,
   showTurnTimeNote,
-  noMeetComparison,
   exhibitionCourseOutOfRange,
   hasOriginalExhibitionSource,
   hasExhibitionCourseSource,
@@ -145,15 +144,8 @@ export default function RaceBeforeInfoTabNotes({
           ※ {t("beforeInfo.turnTimeVenueNote")}
         </p>
       )}
-      <p className="rbi-note">💡 {t("beforeInfo.detailTableNote")}</p>
-      {/* 金枠と⚠の意味（PR #1193 ファン評価1周目: 件数が少なくて金枠を外したことが読めなかった） */}
-      <p className="rbi-note">
-        {t(
-          noMeetComparison
-            ? "beforeInfo.bestLegendNoMeet"
-            : "beforeInfo.bestLegend",
-        )}
-      </p>
+      {/* 金の枠の意味は1行だけ表の下に残す（入口が見出しの「?」だけだと、金の無い行を付け忘れと読む。ファン評価 2026-12-15） */}
+      <p className="rbi-note" data-testid="rbi-best-legend-line">{t("beforeInfo.bestLegendLine")}</p>
       {exhibitionCourseOutOfRange && (
         <p className="rbi-note" data-testid="exhibition-course-out-of-range">
           {t("beforeInfo.exhibitionCourseOutOfRange")}
