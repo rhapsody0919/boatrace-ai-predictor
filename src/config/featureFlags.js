@@ -74,9 +74,9 @@ export function isOuterAlertEnabled() {
   return OUTER_ALERT_PUBLIC || readPreviewFlag("outer", OUTER_ALERT_PREVIEW_KEY);
 }
 
-// レース詳細のタブ名を「イン崩れ」から「AI予想」に替えるか（モック版15）。中身の公開（OUTER_ALERT_PUBLIC）と分ける:
-// タブを「イン崩れ」の名で押す既存の e2e（約19本）を名に依らない形へ移してから true にする。?outer=1 では今も「AI予想」
-export const OUTER_ALERT_TAB_LABEL_PUBLIC = false;
+// レース詳細のタブ名を「イン崩れ」から「AI予想」に替えるか（モック版15）。中身の公開（OUTER_ALERT_PUBLIC）と分けた:
+// タブを名で押す既存の e2e を data-tab-id へ移した（#4939・#4940）後に true にした（2026-12-16）。ja だけ（PredictionPanelTabs.jsx）
+export const OUTER_ALERT_TAB_LABEL_PUBLIC = true;
 export function isOuterAlertTabLabelEnabled() {
   return OUTER_ALERT_TAB_LABEL_PUBLIC || readPreviewFlag("outer", OUTER_ALERT_PREVIEW_KEY);
 }
