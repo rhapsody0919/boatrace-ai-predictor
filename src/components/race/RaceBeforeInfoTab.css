@@ -92,6 +92,12 @@
   color: var(--text-secondary);
 }
 
+/* 注記の中のリンク（見方の記事）。ダークでも読めるよう、リンクの青でなく注記の字色に下線で示す */
+.rbi-note a {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
 .rbi-motor-link {
   display: inline-flex;
   align-items: center;

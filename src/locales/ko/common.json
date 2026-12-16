@@ -2535,6 +2535,8 @@
     "exhibitionCourseMovedIn": "안쪽으로",
     "exhibitionCourseMovedOut": "바깥쪽으로",
     "exhibitionAbsent": "결장",
+    "entryMovedNote": "전시 진입이 정해진 코스와 다른 보트가 있습니다(강조한 칸). 진입이 바뀌었을 때 보는 법: ",
+    "entryMovedLink": "「枠なり」 기사의 「오늘의 전시 진입을 코스별 데이터에 연결하기」 절(일본어)",
     "exhibitionCourseOutOfRange": "전시 진입(스타트 전시의 코스)은 2026년 9월 21일 이후 레이스부터 표시합니다",
     "exhibitionCourseSource": "전시 진입 출처: BOAT RACE 공식 웹사이트(직전 정보)",
     "rawValuesNote": "출처의 값을 그대로 표시하고 있습니다(요약, 수정, 재배포하지 않았습니다). 최신 내용은 각 출처에서 확인해 주세요.",

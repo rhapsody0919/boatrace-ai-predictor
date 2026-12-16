@@ -17,3 +17,15 @@ export function todayCourseOf(maintenanceRows, boat) {
   }
   return { course, assumed: false };
 }
+
+/**
+ * 展示進入が枠なりでない艇の艇番（欠場・値なしは数えない）。前付け・進入が変わった展示の補足を出すかの判定に使う
+ * @param {Array<{boat_number: number|string, exhibition_course?: number|string|null, is_absent?: boolean|null}>|null|undefined} maintenanceRows
+ * @returns {number[]}
+ */
+export function movedBoatsOf(maintenanceRows) {
+  return [1, 2, 3, 4, 5, 6].filter((boat) => {
+    const { course, assumed } = todayCourseOf(maintenanceRows, boat);
+    return !assumed && course !== boat;
+  });
+}

@@ -2535,6 +2535,8 @@
     "exhibitionCourseMovedIn": "往內",
     "exhibitionCourseMovedOut": "往外",
     "exhibitionAbsent": "缺賽",
+    "entryMovedNote": "有艇的展示進場與艇號不同（標示的儲存格）。進場改變時的看法：",
+    "entryMovedLink": "「枠なり」文章的「把今天的展示進場連到各水道資料」一節（日文）",
     "exhibitionCourseOutOfRange": "展示進場（起跑展示的水道）自2026年9月21日起的比賽開始顯示",
     "exhibitionCourseSource": "展示進場出處: BOAT RACE 官方網站（賽前資訊）",
     "rawValuesNote": "出處的數值原樣顯示（未經摘要、修改或再散布）。最新內容請至各出處確認。",
