@@ -431,7 +431,7 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
     // BOA-822 の公開（2026-11-27）: AI予想タブはイン崩れタブになり、一番下の「ソナーのタブへ移る」案内
     // （ai-tab-sonar-link）は描かない。案内の押下の確かめ（ソナーのタブへ移る・race_tab_select は1回）は、
     // 表示が無くなったので外した。ソナーのタブへ入る道は、タブそのものと ?sonar= のリンク（下の test）
-    test("タブは基本情報・龍神ソナー・イン崩れの順。イン崩れタブにはソナーを描かず、旧の案内も出さない", async ({
+    test("タブは基本情報・龍神ソナー・AI予想の順。AI予想タブにはソナーを描かず、旧の案内も出さない", async ({
       page,
     }) => {
       await page.addInitScript(() => {
@@ -444,18 +444,18 @@ test.describe("アナロジー・ファインダーの節（BOA-271 v16）", () 
       await expect(tabs.first()).toBeVisible({ timeout: 20000 });
       // 主の名前（1行目）で比べる。龍神ソナーは2行目に「類似レース」が付く（導線の直し 2026-12）。
       // 並べ替え（1日の流れの順、2026-12）で3つの間に今節・枠別情報・モーターが入ったので、3つの前後だけを見る
-      const order = ["基本情報", "龍神ソナー", "イン崩れ"];
+      const order = ["基本情報", "龍神ソナー", "AI予想"];
       const names = (await tabs.allInnerTexts()).map((text) => text.split("\n")[0].trim());
       expect(names.filter((name) => order.includes(name))).toEqual([
         "基本情報",
         "龍神ソナー",
-        "イン崩れ",
+        "AI予想",
       ]);
-      // 前の slice(0, 3) が見ていた「基本情報が先頭」「龍神ソナーのすぐ後がイン崩れ」は、今の並びでも保つ
+      // 前の slice(0, 3) が見ていた「基本情報が先頭」「龍神ソナーのすぐ後が AI予想」（2026-12-16 にタブ名を戻した）は、今の並びでも保つ
       expect(names[0]).toBe("基本情報");
-      expect(names.indexOf("イン崩れ")).toBe(names.indexOf("龍神ソナー") + 1);
+      expect(names.indexOf("AI予想")).toBe(names.indexOf("龍神ソナー") + 1);
       await expect(
-        page.locator(".race-tabs-btn", { hasText: /^イン崩れ$/ }),
+        page.locator(".race-tabs-btn", { hasText: /^AI予想$/ }),
       ).toHaveAttribute("aria-selected", "true");
       await expect(page.locator(".in-caution-tab")).toBeVisible();
       await expect(sectionOf(page)).toHaveCount(0);
