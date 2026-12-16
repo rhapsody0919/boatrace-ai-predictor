@@ -78,6 +78,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/meetWinner.js` | 節の見出しの優勝者（決勝の1着）を選ぶ（G3 の点検の残4）。 | pickMeetWinner |
 | `src/pure/modelAssert.js` | — | assertObject, assertInt, assertIntOrNull, assertText, parseIsoDate ほか1件 |
 | `src/pure/motorChartView.js` | モーター調子（MotorConditionChart）の系列・列の整形（RA21、画面の部品から移した。振る舞いは変えない）。 | firstRateByDate, officialRateGapsOf, exhibitionChartDataOf, computeRateView, computeStatColumns ほか6件 |
+| `src/pure/motorFinalMark.js` | モーター2連率の推移の図で、選んだ艇の節の点に付ける「優勝」「優出」の印の縦の位置（baseline の y）。 | finalMarkBaseline, valueOnLine, MARK_ABOVE, MARK_BELOW |
 | `src/pure/motorFinishRates.js` | モーターの1着率・2連率・3連率を、走ごとの着順から集計する（BOA-1744 会場ページの今節のモーター、 | finishRates |
 | `src/pure/motorGenerationTrend.js` | モーターの推移の線（今の世代＝会場の入れ替えの後だけ。オーナー 2026-11-25 承認のモック改訂2）。 | motorMeets, motorRateTrend, motorExhibitionTrend, motorExhibitionMeetTrend, motorMeetTip ほか4件 |
 | `src/pure/motorModel.js` | — | makeMotorStat, makeMotorPretest |
@@ -839,4 +840,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 797 ファイル / export 4262 件。
+対象 798 ファイル / export 4266 件。
