@@ -1,0 +1,12 @@
+{
+  "feature": "スタートの速さランキング（/racers/st-ranking）",
+  "released": "2026-12-16",
+  "content": {
+    "static_pages": ["/racers/st-ranking"],
+    "note_articles": [],
+    "blog_posts": [],
+    "youtube_videos": [],
+    "x_posts": []
+  },
+  "not_applicable": false
+}
