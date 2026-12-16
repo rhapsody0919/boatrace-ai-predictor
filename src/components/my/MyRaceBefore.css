@@ -13,6 +13,8 @@
 @media (min-width: 1200px) {
   .my-before { font-size: var(--font-size-base); }
   .my-before__table th, .my-before__table td { padding: 8px 6px; }
+  /* 部品を全幅まで広げても表の列が間延びしない（左に寄せ、列の間は 640px まで） */
+  .my-before__table { max-width: 640px; }
   .my-before__boat { width: 28px; height: 28px; font-size: var(--font-size-sm); }
   .my-before__mark { font-size: var(--font-size-2xs); }
 }
