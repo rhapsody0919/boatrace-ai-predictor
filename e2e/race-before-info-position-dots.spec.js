@@ -64,6 +64,17 @@ for (const width of [375, 1440]) {
       cells.filter((c) => !Number.isFinite(c.value)).forEach((c) => expect(c.gap, `${label} の値の無い艇`).toBeNull());
       // 金の無い艇（最速でない艇）には全部差が出る
       expect(colored.length, `${label} の差の数`).toBeGreaterThanOrEqual(shown.filter((c) => !c.gold).length);
+      // 金の枠は一番速い値の艇にだけ付く（「最速」の字を省いた艇は必ず最速）
+      expect(shown.filter((c) => c.gold).every((c) => c.value === min), `${label} の金の枠`).toBe(true);
+      // 差は値の下の段に置く（値の横に並べて値の字と混ぜない）
+      const place = await rowOf(label).locator("td.drt-cell").filter({ has: page.locator(".rbi-gap") }).first().evaluate((el) => ({
+        valueBottom: el.querySelector(".drt-value").getBoundingClientRect().bottom,
+        gapTop: el.querySelector(".rbi-gap").getBoundingClientRect().top,
+        nums: getComputedStyle(el.querySelector(".rbi-gap")).fontVariantNumeric,
+      }));
+      expect(place.gapTop, `${label} の差の段`).toBeGreaterThanOrEqual(place.valueBottom - 1);
+      // 差の桁をそろえる（+0.10 と +0.83 の小数点が縦にそろう）
+      expect(place.nums, `${label} の差の数字の幅`).toContain("tabular-nums");
       // 差は値より大きい字にしない（強弱が逆にならない）。スマホは値も 12px なので同じ大きさで、灰の色と細い字で分ける
       const sizes = await rowOf(label).locator("td.drt-cell").first().evaluate((el) => ({
         value: parseFloat(getComputedStyle(el.querySelector(".drt-value")).fontSize),
