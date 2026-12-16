@@ -1,14 +1,18 @@
 /**
- * 部品の大きさ（PC の格子で、幅 span 列 × 高さ rows 段。オーナー 2026-12-16 案1.5）。
+ * 部品の大きさ（PC の格子で、幅 span × 高さ rows 段。オーナー 2026-12-16 案1.5）。
  *
- * 保存は indicatorLayout.js と同じ版1のまま、item に任意の `span`（1〜3）・`rows`（1〜4）を足す。
+ * 保存は indicatorLayout.js と同じ版1のまま、item に任意の `span`（1〜4）・`rows`（1〜4）を足す。
+ * span は格子（内部6列）での幅の選び: 1=1/3・2=1/2・3=2/3・4=全幅（格子の列数は 2・3・4・6）。無い値の既定は 1/2（今の2列）。
  * 古い版は読まない欄なので消さずに残す（版を上げると古い版が保存を「新しい」と読んで編集を止める）。
  * 無い・範囲の外・整数でない値は「既定の大きさ」として読み、保存は書き換えない（ADR-0108 決定2: 読んで書き戻さない）。
  * 書くのは大きさを変える操作の時だけ。ほかの欄（card・params）はそのまま残す。
  */
 import { itemKey, pruneItems } from "./indicatorLayout.js";
 
-export const SPAN_MAX = 3;
+export const SPAN_MAX = 4;
+/** span の値 → 内部6列での列数（既定＝無い値は 1/2 の3列） */
+export const SPAN_TRACKS = Object.freeze({ 1: 2, 2: 3, 3: 4, 4: 6 });
+export const DEFAULT_TRACKS = 3;
 export const ROWS_MAX = 4;
 
 const inRange = (v, max) => Number.isInteger(v) && v >= 1 && v <= max;
