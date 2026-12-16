@@ -12,3 +12,18 @@ export function finalMarkBaseline(pointY, otherYs, bottom) {
   const below = pointY + MARK_BELOW;
   return hitsLine(otherYs, above) && !hitsLine(otherYs, below) && below <= bottom ? below : above;
 }
+
+const dayOf = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
+
+/** 系列（日付順の {date, value}）の、date の位置での線の値。その日の点があればそれ、点と点の間なら直線で補う。系列の外は null */
+export function valueOnLine(series, date) {
+  const exact = series.find((q) => q.date === date);
+  if (exact) return exact.value;
+  const d = dayOf(date);
+  const next = series.findIndex((q) => dayOf(q.date) > d);
+  if (next <= 0) return null;
+  const a = series[next - 1];
+  const b = series[next];
+  const r = (d - dayOf(a.date)) / (dayOf(b.date) - dayOf(a.date));
+  return a.value + (b.value - a.value) * r;
+}

@@ -12,7 +12,7 @@ import { TrendBadge } from "../common/TrendLegend.jsx";
 import { GridLines, TipSlot } from "../race/basic-info/TrendChart.jsx";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 import { useChartPick } from "../race/basic-info/useChartPick.js";
-import { finalMarkBaseline } from "../../pure/motorFinalMark.js";
+import { finalMarkBaseline, valueOnLine } from "../../pure/motorFinalMark.js";
 
 // 一覧の下に既定で並べるので低くする（前 250。visual-designer 12/12 の推移の図の高さの目安）
 const H = 200;
@@ -51,9 +51,9 @@ function scaleOf(seriesByBoat, metric, generationStart, today, W) {
 function markBaseline(p, selected, seriesByBoat, y, bottom) {
   const ys = [...seriesByBoat]
     .filter(([boat]) => boat !== selected)
-    .map(([, series]) => series.find((q) => q.date === p.date))
-    .filter(Boolean)
-    .map((q) => y(q.value));
+    .map(([, series]) => valueOnLine(series, p.date))
+    .filter((v) => v !== null)
+    .map((v) => y(v));
   return finalMarkBaseline(y(p.value), ys, bottom);
 }
 
