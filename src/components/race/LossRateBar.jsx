@@ -9,7 +9,7 @@ export default function LossRateBar({ pct, national = false }) {
     <span className="loss-bar" aria-hidden="true">
       <span
         className={`loss-bar-fill${national ? " is-national" : ""}`}
-        style={{ width: `${w}%` }}
+        style={{ width: `${w}%`, minWidth: w > 0 ? undefined : 0 }}
       />
     </span>
   );
