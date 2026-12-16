@@ -1,7 +1,7 @@
 /**
  * 窓口が PR を入れてよいかの判定（windowPrRules.js の classify・凍結の窓・CODEOWNERS の型）を固定する。外部接続なし。
  * - check が1つでも fail・cancel なら赤、pending があれば待ち、全部 pass・skipping でだけ先へ進む（guard-weakening も同じ扱い）
- * - CODEOWNERS の場所・.claude/・AGENTS.md を触る PR はオーナー。画面の PR は通ったファン評価の行が要る
+ * - CODEOWNERS の場所は GitHub の Approve 待ち（BLOCKED）の間オーナー、CLEAN なら入れる。.claude/・AGENTS.md は会話の承認が要る。画面の PR は通ったファン評価の行が要る
  * - 定時の配備の前後（05:30〜06:10・11:30〜12:10・17:30〜18:10）は凍結
  */
 import assert from "node:assert/strict";
@@ -42,6 +42,9 @@ assert.equal(matchesPattern(".github/workflows/ci.yml", ".github/"), true);
 assert.equal(matchesPattern("zz-guarded/217_x.sql", "zz-guarded/**"), true);
 assert.equal(matchesPattern("zz-guardedx.md", "zz-guarded/**"), false);
 assert.equal(matchesPattern("owned-root.txt", "owned-root.txt"), true);
+// 途中の ** は階層をまたいで当たる、* は1階層だけ
+assert.equal(matchesPattern("sns/a/b/package.json", "sns/**/package.json"), true);
+assert.equal(matchesPattern("sns/a/b/package.json", "sns/*/package.json"), false);
 assert.equal(matchesPattern("api/owned-root.txt", "owned-root.txt"), false);
 assert.equal(
   matchesPattern(
@@ -190,14 +193,40 @@ assert.deepEqual(v({ mergeState: "UNKNOWN" }), {
   verdict: "notclean",
   detail: "UNKNOWN",
 });
+// CODEOWNERS の場所: Approve の無い間は GitHub が BLOCKED にする → オーナー
+assert.deepEqual(
+  v({ files: ["src/pure/a.js", "owned-root.txt"], mergeState: "BLOCKED" }),
+  { verdict: "owner", detail: "GitHub の Approve 待ち: owned-root.txt" },
+);
+// Approve が付けば CLEAN になるので入れる（2026-12-16 オーナー決定）
 assert.deepEqual(v({ files: ["src/pure/a.js", "owned-root.txt"] }), {
-  verdict: "owner",
-  detail: "owned-root.txt",
+  verdict: "ok",
 });
-// 守る場所はオーナーの会話の承認でも飛ばさない
-assert.deepEqual(v({ files: [".claude/skills/x.md"], ownerApproved: true }), {
+// .claude/・AGENTS.md は GitHub が止めないので、会話の承認が無ければオーナー
+assert.deepEqual(v({ files: [".claude/skills/x.md"] }), {
   verdict: "owner",
   detail: ".claude/skills/x.md",
+});
+assert.deepEqual(v({ files: ["AGENTS.md", "owned-root.txt"] }), {
+  verdict: "owner",
+  detail: "AGENTS.md",
+});
+assert.deepEqual(v({ files: [".claude/skills/x.md"], ownerApproved: true }), {
+  verdict: "ok",
+});
+// 複数のファイルは空白で区切って全部出す（変異で区切りが消えても気づく）
+assert.deepEqual(
+  v({ files: ["owned-root.txt", "zz-guarded/a.js"], mergeState: "BLOCKED" }),
+  { verdict: "owner", detail: "GitHub の Approve 待ち: owned-root.txt zz-guarded/a.js" },
+);
+assert.deepEqual(v({ files: ["AGENTS.md", ".claude/x.md", "src/pure/a.js"] }), {
+  verdict: "owner",
+  detail: "AGENTS.md .claude/x.md",
+});
+// .claude/ だけの PR は BLOCKED でも Approve 待ちにしない（GitHub はそれを止めない）
+assert.deepEqual(v({ files: [".claude/x.md"], mergeState: "BLOCKED" }), {
+  verdict: "notclean",
+  detail: "BLOCKED",
 });
 assert.deepEqual(v({ files: ["src/pages/Top.jsx"] }), { verdict: "nofan" });
 assert.deepEqual(
