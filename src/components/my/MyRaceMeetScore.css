@@ -18,3 +18,10 @@
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
 }
+
+/* 準優の目安の文字は属性で 11px。PC（1200px 以上）は図の字の段（13px 未満を使わない、TrendLegend.css）に上げる */
+@media (min-width: 1200px) {
+  .my-meet-score .tl-border-label {
+    font-size: var(--font-size-2xs);
+  }
+}

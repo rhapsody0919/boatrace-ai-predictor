@@ -8,3 +8,11 @@
 .my-before__best { background: var(--ind-best-bg); font-weight: 700; }
 .my-before__mark { margin-left: 4px; font-size: 11px; color: var(--brand-accent-primary); }
 .my-before__parts { color: var(--text-secondary); }
+
+/* PC（1200px 以上）の字の段（表の字・札は小さな札の段 13px 以上、注は14px。オーナー 12/16「文字が小さい」） */
+@media (min-width: 1200px) {
+  .my-before { font-size: var(--font-size-base); }
+  .my-before__table th, .my-before__table td { padding: 8px 6px; }
+  .my-before__boat { width: 28px; height: 28px; font-size: var(--font-size-sm); }
+  .my-before__mark { font-size: var(--font-size-2xs); }
+}

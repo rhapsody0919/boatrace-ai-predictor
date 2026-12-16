@@ -297,7 +297,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--my-gap);
-  align-items: start;
+  /* 同じ行の部品は高さをそろえる（start だと低い部品の下が空いて穴に見えた、オーナー 12/16） */
+  align-items: stretch;
 }
 
 /* 2列は DigestCardGrid.css と同じ calc() 方式（部品が1つの時は潰れた列の分だけ広がる） */
@@ -699,4 +700,61 @@
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
+}
+
+/* PC（1200px 以上）: 本体を広い画面で使い切り、字は共通の段（--font-size-* が PC で 13〜16px になる）に乗せる。
+   ここまでの px 直書き（11〜15px）は PC で小さく読めなかった（オーナー 12/16「文字が小さい」）。〜1199px は変えない */
+@media (min-width: 1200px) {
+  .my-dashboard {
+    max-width: 1440px;
+  }
+
+  .my-dashboard__subtitle,
+  .my-part__sub,
+  .my-race-head__tag,
+  .my-race-head__tag-at,
+  .my-race-head__disc,
+  .my-pins__at,
+  .my-caution__more,
+  .my-caution__note,
+  .my-dashboard__age,
+  .my-dashboard__placeholder,
+  .my-dashboard__banner,
+  .my-dashboard__reset {
+    font-size: var(--font-size-xs);
+  }
+
+  .my-dashboard__tab,
+  .my-dashboard__add-top,
+  .my-part__more,
+  .my-race-head__mid,
+  .my-race-head__btn,
+  .my-pins__row,
+  .my-part-zero,
+  .my-caution__band,
+  .my-caution__chip,
+  .my-race-board__guide-hint {
+    font-size: var(--font-size-sm);
+  }
+
+  .my-part__title h2,
+  .my-race-board__guide-title {
+    font-size: var(--font-size-lg);
+  }
+
+  .my-race-head__name {
+    font-size: var(--font-size-xl);
+  }
+
+  .my-part__body {
+    padding: 0 16px;
+  }
+
+  .my-part__title {
+    padding-left: 16px;
+  }
+
+  .my-part__grip + .my-part__title {
+    padding-left: 0;
+  }
 }
