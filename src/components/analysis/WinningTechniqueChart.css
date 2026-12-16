@@ -96,7 +96,7 @@
   text-align: center;
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
 }
 
 .winning-technique-table tbody tr {
