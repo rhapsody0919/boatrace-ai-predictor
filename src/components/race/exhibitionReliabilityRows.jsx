@@ -12,7 +12,7 @@ const tierCell = (t, tier) => {
   return (
     <span className="drt-value">
       {tier.rate === null ? "—" : pct(tier.rate)}
-      <span className="drt-sub">
+      <span className="drt-sub drt-nowrap">
         {tier.rate === null
           ? t("beforeInfo.reliabilityRunsOnly", { n: tier.n })
           : t("beforeInfo.reliabilityRuns", { in3: tier.in3, n: tier.n })}
@@ -30,7 +30,7 @@ const stCell = (t, st) => {
   if (st.meanSigned === null)
     return (
       <span className="drt-value">
-        —<span className="drt-sub">{t("beforeInfo.reliabilityRunsOnly", { n: st.n })}</span>
+        —<span className="drt-sub drt-nowrap">{t("beforeInfo.reliabilityRunsOnly", { n: st.n })}</span>
       </span>
     );
   const note = hundredths(st.meanSigned) > 0 ? "stGapLater" : hundredths(st.meanSigned) < 0 ? "stGapEarlier" : "stGapSame";
@@ -38,7 +38,7 @@ const stCell = (t, st) => {
     <span className="drt-value">
       {signed(st.meanSigned)}
       <span className="drt-sub drt-nowrap">{t(`beforeInfo.${note}`)}</span>
-      <span className="drt-sub">{t("beforeInfo.reliabilityRunsOnly", { n: st.n })}</span>
+      <span className="drt-sub drt-nowrap">{t("beforeInfo.reliabilityRunsOnly", { n: st.n })}</span>
     </span>
   );
 };
