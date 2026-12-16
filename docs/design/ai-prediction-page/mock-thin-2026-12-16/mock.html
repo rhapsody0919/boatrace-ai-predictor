@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>モック: AI予想ページの改善案（値は例）</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d2330;--sub:#5b6577;--line:#d9d5ca;--accent:#1f5fbf;--warn-bg:#fff6e0;--warn:#7a5200;--bar:#1f5fbf;--bar2:#b9c7e6;--miss:#e8e4da;--note-bg:#eef2fa;--b14:#8a93a4}
+[data-theme=dark]{--bg:#12161d;--card:#1b212b;--text:#e8ecf3;--sub:#a3adbd;--line:#333c4b;--accent:#7fb0ff;--warn-bg:#33290f;--warn:#f0cf86;--bar:#7fb0ff;--bar2:#9aa8c4;--miss:#2a3140;--note-bg:#1f2736}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 -apple-system,"Hiragino Sans",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:21px;line-height:1.4;margin:12px 0 6px}h2{font-size:17px;margin:0 0 6px;line-height:1.4}
+.lead{color:var(--sub);margin:0 0 10px;font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:13px;margin:10px 0}
+.note{background:var(--note-bg);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--sub);margin:10px 0}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--sub);margin-left:6px;vertical-align:middle}
+.mark{font-size:12px;color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px}
+.big{font-size:24px;font-weight:700;line-height:1.3}
+.bar{height:9px;background:var(--miss);border-radius:5px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:var(--bar)}.bar.base i{background:var(--bar2)}
+.boat{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;color:#fff;margin-right:4px}.b5{background:#d9a400;color:#222}.b6{background:#1f9e53}.b0{background:var(--b14)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}th:first-child,td:first-child{text-align:left}
+.al{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.al small{display:block;color:var(--sub);font-size:12px}
+.res{font-weight:700;font-size:13px;white-space:nowrap}
+.res.y::before{content:"● "}.res.n::before{content:"○ "}.res.w{color:var(--sub);font-weight:400}
+.pick{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:12px;color:var(--sub);margin-left:4px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}
+.step b.n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--card);align-items:center;justify-content:center;font-size:13px}
+.p6{display:grid;grid-template-columns:28px 1fr 44px;gap:6px;align-items:center;font-size:13px}
+details{margin:8px 0}summary{cursor:pointer;color:var(--accent);font-size:14px}
+.links a{display:block;padding:9px 0;color:var(--accent);border-bottom:1px solid var(--line);text-decoration:none}.links a:last-child{border:0}
+.cal{position:relative;width:100%;max-width:260px;aspect-ratio:1;border-left:2px solid var(--line);border-bottom:2px solid var(--line);margin:8px 0 14px}
+.cal b{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--accent);transform:translate(-50%,50%)}
+.cal::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--line) 50%,transparent calc(50% + 1px))}
+.gray{color:var(--sub)}
+.vlabel{position:sticky;top:0;background:var(--accent);color:var(--card);font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;margin:0 0 6px;display:inline-block}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const q=new URLSearchParams(location.search);const V=q.get("v")||"b";document.documentElement.dataset.theme=q.get("t")||"light";
+const NAMES={a:"案A 実績を頭に（承認済み版14の通り）",b:"案B 今日→昨日→累計（推す）",c:"案C 1レースで読む例"};
+const NOTICE='<div class="notice">AI予想は結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。</div>';
+const DIS='<div class="notice">結果を保証するものではありません。</div>';
+const EX='<span class="tag">例</span>';
+const todayRows=[["09:12","桐生 3R",5,"山本 太郎","B1","中",1,"y"],["10:05","戸田 4R",6,"佐藤 花子","B1","低",1,"n"],["10:48","江戸川 5R",5,"鈴木 一郎","A2","高",1,"y"],["12:31","住之江 7R",6,"田中 健","B1","中",0],["13:20","唐津 8R",5,"高橋 誠","A2","低",0],["14:55","福岡 10R",5,"伊藤 翼","B1","高",0],["15:40","芦屋 11R",6,"渡辺 優","B2","中",0],["16:30","宮島 12R",6,"中村 剛","B1","低",0]];
+function alRow(r){const done=r[6];const res=done?(r[7]=="y"?'<span class="res y">3着以内</span>':'<span class="res n">入らず</span>'):'<span class="res w">締切 '+r[0]+' ＞</span>';
+ return '<div class="al"><div><span class="boat b'+r[2]+'">'+r[2]+'</span></div><div>'+r[1]+' '+r[3]+' <span class="gray">('+r[4]+')</span><span class="pick">見込み'+r[5]+'</span><small>'+(done?'締切 '+r[0]+'・結果が出ました':'まだ結果は出ていません')+'</small></div>'+res+'</div>'}
+const TODAY='<section id="today"><h2>今日のアラート（8件・5号艇と6号艇）'+EX+'</h2><p class="lead">12/16（水）朝に作った分です。締切の後は書き換えません。結果が出たものも、出ていないものも同じ大きさで並べます。</p>'+todayRows.map(alRow).join("")+'<div class="note">アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。<a style="color:var(--accent)" href="#">今日のデータ一覧で全レースを見る</a></div>'+DIS+'</section>';
+const yRows=[["09:05","蒲郡 2R",5,"森 大輔","B1","低",1,"y"],["09:40","桐生 4R",6,"青木 光","B1","中",1,"n"],["10:30","浜名湖 5R",5,"石井 学","A2","高",1,"y"],["11:15","徳山 6R",6,"松本 翔","B1","低",1,"y"],["12:40","尼崎 8R",5,"井上 学","B1","中",1,"n"],["13:50","丸亀 9R",6,"木村 純","B2","中",1,"n"],["15:10","大村 11R",5,"林 直樹","A2","高",1,"y"],["16:20","下関 12R",6,"清水 勇","B1","低",1,"y"]];
+const YEST='<section id="yest"><h2>昨日のアラートの結果（全件）'+EX+'</h2><p class="lead">12/15（火）8件。5号艇は4件中3件、6号艇は4件中2件が3着以内。入らなかった分も同じ高さで全部並べます。</p>'+yRows.map(alRow).join("")+'<div class="note">1日の件数は少なく、率は大きくぶれます。日ごとの率は見出しにしません。</div></section>';
+const LIVE='<section id="live"><h2>公開後の実績（外れも含む全件）'+EX+'</h2><p class="lead">12/13〜12/15の確定した3日分。件数が少ないうちは率を小さく出します。</p><div class="two"><div class="box"><span class="boat b5">5</span>5号艇<div class="big gray">25件中17件</div><span class="gray">3着以内（68%・3日分・95%の幅 48〜83%）</span><div class="bar"><i style="width:68%"></i></div><span class="gray" style="font-size:12px">同じ線の公開前（2024/01〜2025/12）は73%。全レースの5号艇の平均は38.2%</span><div class="bar base"><i style="width:73%"></i></div></div><div class="box"><span class="boat b6">6</span>6号艇<div class="big gray">25件中15件</div><span class="gray">3着以内（60%・3日分・95%の幅 41〜77%）</span><div class="bar"><i style="width:60%"></i></div><span class="gray" style="font-size:12px">同じ線の公開前は68%。全レースの6号艇の平均は30.4%</span><div class="bar base"><i style="width:68%"></i></div></div></div><div class="note" style="margin-top:8px">今の件数では、公開前と同じとも、下がったとも言えません。率を大きく出すのは30日たち、艇ごとに約250件を超えてからです。</div><table style="margin-top:10px"><tr><th>日</th><th>5号艇</th><th>6号艇</th></tr><tr><td>12/15（火）</td><td>4件中3件</td><td>4件中2件</td></tr><tr><td>12/14（月）</td><td>8件中6件</td><td>8件中5件</td></tr><tr><td>12/13（日）</td><td>13件中8件</td><td>13件中8件</td></tr></table><div class="note">全日を出します。良い日だけを抜き出すことはしません。30日たつまでは「○日分」を添え、30日を過ぎたら直近30日も並べます。</div>'+DIS+'</section>';
+const HOW='<section id="how"><h2>仕組み</h2><div class="step"><b class="n">1</b><span>出走表の値（級・勝率・モーター2連率など）と前日までの過去の走から、艇ごとの1着・2着以内・3着以内の見込みを計算します。</span></div><div class="step"><b class="n">2</b><span>5号艇・6号艇の3着以内の見込みが上位5%の線を超えた艇に、アラートを付けます。1日に約16件です。</span></div><div class="step"><b class="n">3</b><span>毎朝1回作り、締切の後は書き換えません。結果を見てから直すことはしません。</span></div></section>';
+const BT='<section id="backtest"><h2>公開前の検証（過去のデータ）</h2><p class="lead">公開後の実績とは別の表です。2024/01/01〜2025/12/02、アラートが付いた艇の3着以内の割合。</p><table><tr><th>艇</th><th>件数</th><th>3着以内</th><th>割合</th></tr><tr><td>5号艇 合計</td><td>5,487</td><td>3,985</td><td>73%</td></tr><tr><td>6号艇 合計</td><td>5,599</td><td>3,819</td><td>68%</td></tr></table><details><summary>低い・中・高い帯ごとの表を開く</summary><div class="note">帯の表（6行）はここに入る。</div></details><div class="note">比べる相手（新人の艇を除く全レース）: 5号艇 38.2%、6号艇 30.4%。線と帯の境目は2023年までのデータで決め、モデルの選定にはこの期の成績も使いました。公開後の実績と同じ重さの証拠ではありません。</div></section>';
+const LIM='<section id="roi"><h2>回収率とできないこと</h2><div class="notice">この AI予想に従った場合の回収率は、測っていません。</div><ul style="margin:0;padding-left:20px;font-size:14px"><li>外れます。アラートのレースでも、3着以内に入らない艇が3割前後あります。</li><li>全レースを機械的に買い続けた場合の回収は、どの買い方も100%に届きません（単勝1号艇 90.3%、単勝6号艇 38.2%。2019年4月〜2023年）。</li><li>3着以内に入りやすいことと、舟券で得をすることは別です。</li></ul></section>';
+const LINKS='<section class="links"><h2>あわせて見る</h2><a href="#">イン崩れ注意度の実績</a><a href="#">本日のデータ一覧</a><a href="#">使い方</a></section>';
+const HEAD=function(lead){return '<h1>AI予想の仕組みと成績</h1><p class="lead">'+lead+'</p>'+NOTICE};
+const SIX=[[1,.74],[2,.62],[3,.58],[4,.5],[5,.7],[6,.34]];
+const EXAMPLE='<section id="ex"><h2>1レースで読む例：昨日の最初のアラート'+EX+'</h2><p class="lead">12/15 桐生 2R。昨日いちばん早く締切になったアラートです。例は毎日「その日の最初のアラート」に固定し、当たりの良いレースを選びません。</p>'+
+'<div class="step"><b class="n">1</b><span><b>材料</b>　5号艇 鈴木 一郎（B1）勝率 4.8・モーター2連率 31%。1号艇は A2 で勝率 6.5。</span></div>'+
+'<div class="step"><b class="n">2</b><span><b>見込み</b>　3着以内の見込み（6艇）<div style="margin-top:4px">'+SIX.map(function(s){return '<div class="p6"><span class="boat b'+(s[0]>4?s[0]:0)+'">'+s[0]+'</span><div class="bar" style="margin:0"><i style="width:'+s[1]*100+'%"></i></div><span>'+Math.round(s[1]*100)+'%</span></div>'}).join("")+'</div></span></div>'+
+'<div class="step"><b class="n">3</b><span><b>アラート</b>　5号艇の3着以内の見込みがアラートの線（上位5%）を超えたので、5号艇のアラートが付きました。買い目ではありません。</span></div>'+
+'<div class="step"><b class="n">4</b><span><b>結果</b>　5号艇は2着で、3着以内に入りました（<span class="res y" style="display:inline">3着以内</span>）。</span></div>'+
+'<div class="note">毎日この形で1例を出します。入らなかった日の例も同じ大きさで出します。</div>'+DIS+'</section>';
+const SAMPLE_A='<section id="yesterday"><h2>昨日の AI予想（レースの AI予想タブ）'+EX+'</h2><p class="lead">12/15（火）全国 149レース。1着の見込みが一番高い艇の結果と、同じ日の1号艇の結果。</p><div class="two"><div class="box">1着だった<div class="big">86</div>レース（58%）</div><div class="box">1着でなかった<div class="big">63</div>レース（42%）</div></div><div class="note">比べる相手: 同じ日に1号艇が1着だったのは149レース中80レース（54%）。</div>'+DIS+'</section>';
+const CAL='<section id="calib"><h2>見込みと実際'+EX+'</h2><p class="lead">直近14日分、6艇すべての3着以内の見込みを10%ごとに分けた実際の割合。斜めの線に近いほど合っています。</p><div class="cal"><b style="left:10%;bottom:8%"></b><b style="left:30%;bottom:27%"></b><b style="left:50%;bottom:52%"></b><b style="left:70%;bottom:72%"></b><b style="left:90%;bottom:86%"></b></div>'+DIS+'</section>';
+var h="";
+if(V=="a"){h=HEAD("龍神レーダーの AI予想が何を出していて、どう作り、どうだったかを、外れも含めて全件で示します。")+SAMPLE_A+LIVE+BT+CAL+HOW+LIM+LINKS}
+if(V=="b"){h=HEAD("今日のアラート、昨日の結果、公開後の累計を、外れも含めて全件で出します。")+TODAY+YEST+LIVE+HOW+BT+LIM+LINKS}
+if(V=="c"){h=HEAD("アラートがどう作られ、どう外れたかを、昨日の1レースと全件の表で示します。")+EXAMPLE+LIVE+HOW+BT+LIM+LINKS}
+document.getElementById("app").innerHTML='<div class="vlabel">'+NAMES[V]+'</div><div class="mark">モック（値は例。実装時に本番から読む）</div>'+h;
+</script></body></html>
