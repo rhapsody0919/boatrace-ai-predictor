@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import DataFetchError from "../components/DataFetchError";
 import Header from "../components/Header";
@@ -308,6 +308,7 @@ export default function RacersPage() {
 
       <div className="racers-page">
         <h1 className="racers-page-title">選手一覧</h1>
+        <Link to="/racers/st-ranking" className="racers-page-st-link">スタートの速さランキングを見る ›</Link>
 
         <RacerFilterToolbar
           filters={filters}
