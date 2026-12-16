@@ -132,7 +132,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerMeetStanding.js` | — | racerMeetStandingOf, barIndexAt, baseRaceIdOf |
 | `src/pure/racerModel.js` | — | makeRacer, makeRacerSeriesPoint |
 | `src/pure/racerName.js` | 出走表の選手名（「丹下」「将」の間を全角スペース3つで詰めた表記）を姓と名に分ける。 | splitRacerName, formatRacerKana |
-| `src/pure/racerNewsDate.js` | 選手ニュースの記事の日付（出典の記事が出た日 published_at）の「YYYY-MM-DD」。読めなければ null。 | newsDateKey, formatNewsDate, newsAgeDays, filterFreshNews, todayJstKey ほか1件 |
+| `src/pure/racerNewsDate.js` | 選手ニュースの記事の日付（出典の記事が出た日 published_at）の「YYYY-MM-DD」。読めなければ null。 | newsDateKey, formatNewsDate, newsAgeDays, filterFreshNews, hasFreshNews ほか2件 |
 | `src/pure/racerOfficialPeriodStats.js` | — | periodLabel, periodAppliedLabel, periodRangeLabel, buildPeriodRows, buildCourseRows ほか8件 |
 | `src/pure/racerPageHead.js` | 選手ページ（/racer/:id）の head の値（title・description・canonical）。人の画面（src/pages/RacerProf… | periodSentence, racerPageMeta |
 | `src/pure/racerRank.js` | 選手ページの「全選手の中の順位」の計算（純関数。オーナー承認 2026-12-16、案A。docs/design/racer-rank-view/）。 | entryFromPeriodRow, listedEntries, rankOf, rankInterval, WIN_SD_PER_RUN ほか2件 |
@@ -542,7 +542,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/sitemapBlogPages.js` | — | getBlogPosts, BLOG_DIR |
 | `scripts/lib/sitemapLanguagePages.js` | — | LOCALIZED_PAGES, LANGUAGE_ONLY_PAGES, localizedPages |
 | `scripts/lib/sitemapLastmod.js` | sitemap.xml の lastmod を「実際に中身が変わった日」にするための部品（BOA-599）。 | gitLastCommitDate, laterDate, renderUrlEntry |
-| `scripts/lib/sitemapRacerPages.js` | — | racerSitemapEntry |
+| `scripts/lib/sitemapRacerPages.js` | — | freshNewsRacerIdsOf, racerSitemapEntry |
 | `scripts/lib/sitemapStaticPages.js` | — | staticPages |
 | `scripts/lib/slitCourseDailyJob.js` | スリット隊形×コースの1日ごとの件数（slit_course_daily・slit_course_days、マイグレーション 226）を数えて書く。 | countDayResults, processSlitCourseDay, runSlitCourseDailyJob, SC_DAILY_TABLE, SC_DAYS_TABLE ほか5件 |
 | `scripts/lib/snapshotStatus.js` | AI クローラー向けスナップショット生成（generate-ai-snapshots.js）の結果を、見える形にまとめる。 | summarizeSnapshotRun, addSnapshotGroup, failedSnapshotGroups, racerSnapshotProblems, RACER_SNAPSHOT_STALE_HOURS |
@@ -839,4 +839,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 797 ファイル / export 4259 件。
+対象 797 ファイル / export 4261 件。
