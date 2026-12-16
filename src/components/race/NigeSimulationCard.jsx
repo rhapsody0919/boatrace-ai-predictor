@@ -12,6 +12,8 @@
  * 選手単位ではなく会場のコース単位の指標なので、選手チップの選択とは独立。
  * 会場別のみで、全国へのフォールバックはしない（母数はカードに明記する）。
  *
+ * 棒の長さは 0〜100% の目盛りで、右の数字（%）と同じ長さにする（最大値を100%に伸ばすと、
+ * 1位の棒が全幅になり実際の割合より大きく見えるため。ファン評価 P2、オーナー 12/16 の取りまとめ指示）。
  * 横棒は個別の棒にする（積み上げ1本にしない）。2着率の合計は100%だが、
  * 積み上げると「どのコースがどれだけか」が読みにくくなるため。
  */
@@ -31,7 +33,6 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
   if (!Array.isArray(rows) || rows.length === 0) return null;
 
   const first = rows[0];
-  const maxRate = Math.max(...rows.map((r) => Number(r.second_rate)));
 
   return (
     <div className="nsc-card">
@@ -80,7 +81,7 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
                 <span
                   className="nsc-fill"
                   style={{
-                    width: `${Math.max(2, (rate / maxRate) * 100)}%`,
+                    width: `${Math.min(100, Math.max(2, rate))}%`,
                   }}
                 />
               </span>
