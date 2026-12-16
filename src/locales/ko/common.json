@@ -4428,7 +4428,7 @@
   },
   "nigeSimulation": {
     "title": "1코스가 도망쳤을 때",
-    "sample": "이 경기장의 1코스 도주 {{nige}}경주／결과 확정 {{total}}경주",
+    "sample": "이 경기장의 1코스 도주 {{nige}}경주 중의 비율",
     "secondCourse": "2착에 들어온 코스",
     "showDetail": "자세히 보기(산출 방법·모수)",
     "hideDetail": "닫기",

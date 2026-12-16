@@ -50,7 +50,6 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
       <p className="nsc-sub">
         {t("nigeSimulation.sample", {
           nige: Number(first.nige_races).toLocaleString(),
-          total: Number(first.total_races).toLocaleString(),
         })}
       </p>
       {/* 過去のレースでは「今日時点の集計」と明記する。この表は今日から見た直近の
