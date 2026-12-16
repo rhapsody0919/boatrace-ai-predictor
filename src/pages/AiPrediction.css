@@ -197,6 +197,12 @@
     box-shadow: inset 0 -1px 0 var(--text-muted); /* border-collapse の表では sticky の th の罫線が留まらない */
   }
 
+  /* 左（公開後の実績）が右（出している AI予想＋仕組み）より約470px 高いので、右を上に貼り、読み進めても左の隣に空きを残さない（固定のヘッダーの下） */
+  .ai-pred__pair > #live + .ai-pred__stack {
+    position: sticky;
+    top: 6rem;
+  }
+
   /* 半分の幅では 5号艇・6号艇の箱が約265pxに詰まるので、この欄だけ縦に並べる */
   .ai-pred__pair > #live .ai-pred__two {
     grid-template-columns: 1fr;

@@ -129,19 +129,26 @@ test("PC の /ai-prediction は本文を 1088px 以上で使い、カードの�
 });
 
 // 日別の表が30行に伸びても、対の短い側の下に 300px 以上の空きを作らない（審査 P2、2026-12-16）
-test("PC の /ai-prediction は日別の表が30行でも、対の短い側の下に 300px 以上の空きが出ない", async ({ page }) => {
+test("PC の /ai-prediction は日別の表が30行でも、対の下端まで読み進めると、短い側の下に 300px 以上の空きが出ない", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 1200, viewportSkipReason("PC（1200px 以上）の並びを見る"));
   await serve(page, DAILY30);
   await page.goto("/ai-prediction");
   await expect(page.getByTestId("ai-pred-live-days")).toBeVisible({ timeout: 30000 });
   await expect(page.locator("[data-testid=ai-pred-live-days] tbody tr")).toHaveCount(30);
-  const gaps = await page.locator(".ai-pred__pair").evaluateAll((pairs) =>
-    pairs.map((p) => {
-      const kids = [...p.children].map((c) => c.getBoundingClientRect());
-      const bottoms = kids.map((r) => r.bottom);
-      return { heights: kids.map((r) => Math.round(r.height)), gap: Math.round(Math.max(...bottoms) - Math.min(...bottoms)) };
-    }),
-  );
+  // 対の下端が画面の上から 600px の所に来るまで読み進めた状態で、左右の列の下端の差を測る（右の列は上に貼られて下端に降りる）
+  const n = await page.locator(".ai-pred__pair").count();
+  const gaps = [];
+  for (let i = 0; i < n; i++) {
+    const pair = page.locator(".ai-pred__pair").nth(i);
+    await pair.evaluate((p) => window.scrollTo(0, p.getBoundingClientRect().bottom + window.scrollY - 600));
+    gaps.push(
+      await pair.evaluate((p) => {
+        const kids = [...p.children].map((c) => c.getBoundingClientRect());
+        const bottoms = kids.map((r) => r.bottom);
+        return { heights: kids.map((r) => Math.round(r.height)), gap: Math.round(Math.max(...bottoms) - Math.min(...bottoms)) };
+      }),
+    );
+  }
   expect(gaps.length).toBe(3);
   for (const g of gaps) expect(g.gap, `左右の列の下端の差 ${JSON.stringify(g)}`).toBeLessThan(300);
 });
