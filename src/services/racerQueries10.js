@@ -57,8 +57,9 @@ function runsByRacer(ids, entries, { exhibitions, results, starts }) {
  */
 export function getExhibitionReliabilityRuns(racerIds) {
   const ids = [...new Set(racerIds)].sort((a, b) => a - b);
+  // キャッシュは localStorage に JSON で保存され Map は {} に化けるので、保存するのは選手 id → 走の素の object（戻りで Map に戻す）
   return withCache(`exhibition-reliability-${ids.join("-")}`, async () => {
-    if (ids.length === 0) return new Map();
+    if (ids.length === 0) return {};
     const since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
     // 6人×90日で約360行（1000行の上限に届かない）。失敗は client の throwOnError で例外になり、そのまま上へ（ADR-0069）
     const { data: entries } = await supabase
@@ -68,12 +69,12 @@ export function getExhibitionReliabilityRuns(racerIds) {
       .gte("race_id", since)
       .order("race_id");
     const raceIds = [...new Set((entries ?? []).map((e) => e.race_id))];
-    if (raceIds.length === 0) return new Map(ids.map((id) => [id, []]));
+    if (raceIds.length === 0) return Object.fromEntries(ids.map((id) => [id, []]));
     const [exhibitions, results, starts] = await Promise.all([
       fetchAllByIn("exhibition_data", "race_id, boat_number, exhibition_time, start_timing, start_flag", "race_id", raceIds),
       fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6", "race_id", raceIds),
       fetchAllByIn("race_start_timings", "race_id, boat_number, start_timing, entry_course, finish_mark, is_flying, is_late_start", "race_id", raceIds),
     ]);
-    return runsByRacer(ids, entries, { exhibitions, results, starts });
-  });
+    return Object.fromEntries(runsByRacer(ids, entries, { exhibitions, results, starts }));
+  }).then((byId) => new Map(Object.entries(byId).map(([id, runs]) => [Number(id), runs])));
 }

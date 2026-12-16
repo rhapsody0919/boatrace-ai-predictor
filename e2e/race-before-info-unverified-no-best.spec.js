@@ -22,7 +22,7 @@ test("展示ST・直線は金枠なし、展示タイム・一周・まわり足
   await page.goto(RACE);
   await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
   const table = page.locator(".drt-table").first();
-  await expect(table.locator("tbody tr")).toHaveCount(15, { timeout: 30000 });
+  await expect(table.locator("tbody tr")).toHaveCount(18, { timeout: 30000 });
 
   for (const label of ["展示ST", "直線"]) {
     const row = rowOf(table, label);

@@ -19,7 +19,7 @@ for (const width of [375, 1440]) {
     await page.goto(RACE);
     await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
     const table = page.locator(".drt-table").first();
-    await expect(table.locator("tbody tr")).toHaveCount(15, { timeout: 30000 });
+    await expect(table.locator("tbody tr")).toHaveCount(18, { timeout: 30000 });
 
     // 札（事実のみ・1位だけ）は外し、説明は各行の「?」の中へ（plan.md §14、オーナー 2026-11-30 承認）
     for (const label of ["展示進入", "当日体重", "チルト", "調整重量", "部品交換", "展示ST", "直線", "展示タイム", "一周", "まわり足"]) {

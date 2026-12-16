@@ -11,6 +11,7 @@ import { getMeetScoreboard } from "../../services/meetQueries2.js";
 import { getRaceEntryWeights } from "../../services/raceQueries2.js";
 import { getRaceOriginalExhibition } from "../../services/raceQueries4.js";
 import { getRacerScopedRaceStats } from "../../services/racerQueries2.js";
+import { getExhibitionReliabilityRuns } from "../../services/racerQueries10.js";
 
 /** レース遷移直後の「まだ何も取れていない」状態。毎回新しい {} を作ると
  *  useMemo の依存が毎レンダー変わってしまうため、定数を使い回す
@@ -286,6 +287,29 @@ export function useEntryWeights(raceId) {
   return { entryWeights, retryEntryWeights };
 }
 
+// 展示と本番の合い方（直近90日の走、オーナー 2026-12-16）。6艇ぶんを1組で取る（選手ごとに6回呼ばない）。
+// 戻り: undefined＝取得中、null＝取得失敗（「走なし」に化けさせない）、Map＝選手 → 走
+export function useExhibitionReliability(raceId, sortedPlayers) {
+  const [fetched, setFetched] = useState(null);
+  // 出走表（players）が遅れて届いても取り直せるよう、選手の組を依存に入れる
+  const idsKey = sortedPlayers.map((p) => p.racerId).filter(Boolean).join(",");
+  useEffect(() => {
+    const ids = idsKey === "" ? [] : idsKey.split(",").map(Number);
+    if (!raceId || ids.length === 0) return undefined;
+    let cancelled = false;
+    getExhibitionReliabilityRuns(ids)
+      .then((runs) => !cancelled && setFetched({ raceId, runs }))
+      .catch((err) => {
+        console.error("展示と本番の合い方の取得エラー:", err?.message ?? String(err));
+        if (!cancelled) setFetched({ raceId, runs: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [raceId, idsKey]);
+  return fetched?.raceId === raceId ? fetched.runs : undefined;
+}
+
 // 取得フックを元の順に呼ぶ（呼び出し順は RaceBeforeInfoTab.jsx にあった頃のまま）
 export function useBeforeInfoFetches(raceId, venueCode, sortedPlayers) {
   const scoped = useScopedStats(raceId, sortedPlayers);
@@ -294,7 +318,9 @@ export function useBeforeInfoFetches(raceId, venueCode, sortedPlayers) {
   const meetOriginal = useMeetOriginal(raceId, sortedPlayers, meetTrendByRacer);
   const board = useMeetBoard(raceId, venueCode);
   const weights = useEntryWeights(raceId);
+  const exhibitionReliability = useExhibitionReliability(raceId, sortedPlayers);
   return {
+    exhibitionReliability,
     ...scoped,
     meetTrendByRacer,
     originalExhibition,
