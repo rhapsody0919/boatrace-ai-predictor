@@ -3,9 +3,12 @@
  * 選手1人の直近90日の走を、展示のレース内順位で上位（1〜2位）と下位（5〜6位）に分け、それぞれの3着以内率を数える。
  * 「展示が当てになる」とは言わず事実だけを返す（1人90日の約50走では率の差の95%幅が約±34pt、data-scientist 2026-12-16。概算・未検証）。
  * 母数の線は全体30走以上・上位と下位は各10走以上（目安、根拠なし）。足りない側は率を null にして走数だけ返す。
- * 展示STは本番STとのズレの符号つき平均（本番−展示、正が「本番が遅め」）と絶対値の平均（既存の STのズレ stDeviation と同じ）。
+ * 展示STは本番STとのズレの符号つき平均（本番−展示、正が「本番が遅め」）と絶対値の平均（既存の STのズレ src/utils/stDeviation.js と同じ）。
  */
-import { stDeviation } from "../utils/stDeviation.js";
+
+// 片方が無い走は null（src/utils/stDeviation.js と同じ定義。pure は utils を読めないので同じ式を置く）
+const stDeviation = (actual, exhibition) =>
+  actual == null || exhibition == null ? null : Math.abs(Number(actual) - Number(exhibition));
 
 /** 母数の線（目安、根拠なし）。全体と、上位・下位それぞれ */
 export const MIN_RUNS_TOTAL = 30;
