@@ -14,3 +14,9 @@ export function trendChartHeight(width, base) {
   const kneeWidth = TREND_H_KNEE / SLOPE;
   return Math.min(TREND_H_MAX, TREND_H_KNEE + Math.round((width - kneeWidth) * SLOPE_WIDE));
 }
+
+/** 高さが固定の図（モーター2連率の推移など）を /my の広い部品で伸ばす。幅 650px までは base のまま、以降は幅1pxにつき0.15px、360 で止める */
+export function wideChartHeight(width, base) {
+  if (width <= TREND_H_KNEE / SLOPE) return base;
+  return Math.min(TREND_H_MAX, Math.max(base, base + Math.round((width - TREND_H_KNEE / SLOPE) * SLOPE_WIDE)));
+}

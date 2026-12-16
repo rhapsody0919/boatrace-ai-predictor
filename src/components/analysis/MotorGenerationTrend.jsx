@@ -156,7 +156,7 @@ function TrendEmpty({ rows, data, metric, today, onShowNow }) {
   );
 }
 
-function TrendBody({ rows, data, series, metric, today, selected, onSelect, venueCode }) {
+function TrendBody({ rows, data, series, metric, today, selected, onSelect, venueCode, fit }) {
   const { t } = useTranslation();
   const selRow = rows.find((r) => r.boat_number === selected);
   const selRuns = data.runsByMotor[selRow?.motor_number] ?? [];
@@ -174,7 +174,7 @@ function TrendBody({ rows, data, series, metric, today, selected, onSelect, venu
   return (
     <div className="race-split trc-split">
       <div className="race-split__main">
-        <MotorTrendChart seriesByBoat={series} metric={metric} selected={selected} generationStart={data.generationStart} today={today} renderTip={isExDiff(metric) ? null : renderTip} finalLabels={finalLabels} />
+        <MotorTrendChart seriesByBoat={series} metric={metric} selected={selected} generationStart={data.generationStart} today={today} renderTip={isExDiff(metric) ? null : renderTip} finalLabels={finalLabels} fit={fit} />
       </div>
       <div className="race-split__side">
         <BoatMotorPicker rows={rows} series={series} runsByMotor={data.runsByMotor} selected={selected} onSelect={onSelect} metric={metric} />
@@ -191,7 +191,7 @@ function TrendBody({ rows, data, series, metric, today, selected, onSelect, venu
 /**
  * @param {{gen: {status: "idle"|"loading"|"ok"|"error", data: object|null}}} props gen は入口の useMotorGenerationRuns の結果
  */
-export default function MotorGenerationTrend({ gen, venueCode, raceId, rows, metric, onShowNow, focusedBoat, onFocusBoat }) {
+export default function MotorGenerationTrend({ gen, venueCode, raceId, rows, metric, onShowNow, focusedBoat, onFocusBoat, fit = false }) {
   const { t } = useTranslation();
   const [localBoat, setLocalBoat] = useState(null);
   const sorted = [...rows].filter((r) => Number.isInteger(r.motor_number)).sort((a, b) => a.boat_number - b.boat_number);
@@ -206,7 +206,7 @@ export default function MotorGenerationTrend({ gen, venueCode, raceId, rows, met
       {(status === "loading" || status === "idle") && <p className="trc-note">{t("analysis.loading")}</p>}
       {status === "error" && <InlineFetchError />}
       {status === "ok" && series.size === 0 && <TrendEmpty rows={sorted} data={data} metric={metric} today={today} onShowNow={onShowNow} />}
-      {series.size > 0 && <TrendBody rows={sorted} data={data} series={series} metric={metric} today={today} selected={selected} onSelect={pick} venueCode={venueCode} />}
+      {series.size > 0 && <TrendBody rows={sorted} data={data} series={series} metric={metric} today={today} selected={selected} onSelect={pick} venueCode={venueCode} fit={fit} />}
     </div>
   );
 }
