@@ -11,6 +11,7 @@ import {
   backtestRows,
   backtestPeriod,
 } from "../pure/aiPredictionPage.js";
+import { TodayAlerts, YesterdayAlerts } from "../components/aiPrediction/AiPredictionAlertDays.jsx";
 import "./AiPrediction.css";
 
 const DISCLAIMER = "結果を保証するものではありません。";
@@ -18,7 +19,7 @@ const AGE_NOTICE = "舟券の投票は、日本国内に住む20歳以上の方�
 const p1 = (x) => `${(x * 100).toFixed(1)}%`;
 const lineText = (b) => {
   const { line, edges } = AI_PREDICTION_LINES[b];
-  return `線 ${p1(line)}、低い帯 〜${p1(edges[0])}、中の帯 〜${p1(edges[1])}、高い帯 ${p1(edges[1])}〜`;
+  return `線 ${p1(line)}、見込みの区分は、低 〜${p1(edges[0])}、中 〜${p1(edges[1])}、高 ${p1(edges[1])}〜`;
 };
 
 function Notice({ children }) {
@@ -32,7 +33,7 @@ function WhatSection() {
       <div className="ai-pred__two">
         <div className="ai-pred__box">
           <h3>外枠が絡みやすいレース</h3>
-          <p>5号艇・6号艇が3着以内に入る見込みが高いレースに、艇ごとにアラートを付けます。</p>
+          <p>5号艇・6号艇が3着以内に入る見込みが高いレースに、艇ごとに「5号艇アラート」「6号艇アラート」を付けます。</p>
           <Link to="/today">今日のアラートの一覧を見る</Link>
         </div>
         <div className="ai-pred__box">
@@ -66,11 +67,11 @@ function BacktestSection() {
     <section className="ai-pred__card" id="backtest">
       <h2>公開前の検証（過去のデータ）</h2>
       <p className="ai-pred__lead">
-        {from}〜{to} の過去のレースで、アラートが付いた艇が実際に3着以内に入った件数。アラートの中を見込みの低い・中・高い3つの帯に分けています。公開後の実績とは別の表です。
+        {from}〜{to} の過去のレースで、アラートが付いた艇が実際に3着以内に入った件数。アラートの中を、見込みの低・中・高の3つの区分に分けています。公開後の実績とは別の表です。
       </p>
       <table className="ai-pred__table">
         <thead>
-          <tr><th>艇・帯</th><th>件数</th><th>3着以内</th><th>割合</th></tr>
+          <tr><th>艇・見込みの区分</th><th>件数</th><th>3着以内</th><th>割合</th></tr>
         </thead>
         <tbody>
           {backtestRows().map((r) => (
@@ -86,7 +87,7 @@ function BacktestSection() {
       <p className="ai-pred__note">
         比べる相手（同じ期間、新人の艇を除く全レース）: 5号艇 {p1(AI_PREDICTION_BASE_TOP3[5])}、6号艇 {p1(AI_PREDICTION_BASE_TOP3[6])}。
         3着以内の見込みの範囲は、5号艇が {lineText(5)}、6号艇が {lineText(6)}。
-        アラートを付ける線と帯の境目は2023年までのデータで決めました。どの作りのモデルを使うかは、この期の成績も比べて決めました。そのため、公開後の実績と同じ重さの証拠ではありません。
+        アラートを付ける線と区分の境目は2023年までのデータで決めました。どの作りのモデルを使うかは、この期の成績も比べて決めました。そのため、公開後の実績と同じ重さの証拠ではありません。
       </p>
       <Notice>{DISCLAIMER}</Notice>
     </section>
@@ -150,6 +151,8 @@ export default function AiPrediction() {
           龍神レーダーの AI予想が何を出していて、どう作り、これまでどうだったかを、外れも含めて全件で示します。
         </p>
         <Notice>AI予想は{DISCLAIMER}{AGE_NOTICE}</Notice>
+        <TodayAlerts />
+        <YesterdayAlerts />
         <WhatSection />
         <HowSection />
         <BacktestSection />

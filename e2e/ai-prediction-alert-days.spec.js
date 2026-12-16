@@ -1,0 +1,109 @@
+import { test, expect } from "./fixtures.js";
+
+/**
+ * /ai-prediction の「今日のアラート」と「昨日のアラートの結果」（案B、オーナー 12/16）。
+ *   - 今日: 締切の近い順に全件。締切の後の行だけ着、前の行は事前の割合。欠場・中止のレースは外し、外した件数を書く
+ *   - 昨日: 全件を1件ずつ（入らなかった行も同じ高さ）。確定した件数のうち艇ごとの「n件中m件」
+ *   - 各行は /race/<id> の結果・AI予想タブへ。今日の一覧から /today へ辿れる。断りは今日の節に出る
+ * 表はまだ空なので、DB に依存しないよう outer_alert_predictions と races 等を差し替える。時計は JST 12:00 に固定する。
+ */
+
+test.describe.configure({ timeout: 120_000 });
+
+const TODAY = "2026-12-10";
+const YESTERDAY = "2026-12-09";
+const NOW = new Date(`${TODAY}T03:00:00Z`); // JST 12:00
+const rid = (date, venue, no) => `${date}-${String(venue).padStart(2, "0")}-${String(no).padStart(2, "0")}`;
+// [日, 場, R, 締切, 5号艇の区分, 6号艇の区分, 中止]
+const RACES = [
+  [TODAY, 2, 1, "10:40", 2, null, false], // 締切の後・確定（5号艇 2着）
+  [TODAY, 3, 5, "12:14", 1, 2, false], // 同じレースで両方
+  [TODAY, 5, 4, "12:41", 0, null, false],
+  [TODAY, 9, 3, "14:30", 1, null, true], // 中止
+  [YESTERDAY, 2, 1, "10:40", 2, null, false], // 5号艇 2着 → 3着以内
+  [YESTERDAY, 3, 2, "11:20", 1, 0, false], // 5号艇 5着・6号艇 1着
+  [YESTERDAY, 4, 3, "12:00", null, 1, false], // 6号艇 4着 → 3着以内でない
+];
+const predsOf = (date) =>
+  RACES.filter((r) => r[0] === date).map(([d, v, n, , a5, a6]) => ({
+    race_id: rid(d, v, n),
+    racer_ids: [1, 2, 3, 4, 5005, 5006],
+    alert5_band: a5,
+    alert6_band: a6,
+  }));
+const RACE_ROWS = RACES.map(([d, v, n, t, , , cancelled]) => ({
+  race_id: rid(d, v, n),
+  venue_code: v,
+  race_number: n,
+  start_time: `${t}:00`,
+  cancellation_status: cancelled ? "confirmed" : null,
+}));
+const result = (id, order) => ({ race_id: id, ...Object.fromEntries(order.map((b, i) => [`rank${i + 1}`, b])) });
+const RESULTS = [
+  result(rid(TODAY, 2, 1), [1, 5, 3, 2, 4, 6]),
+  result(rid(YESTERDAY, 2, 1), [1, 5, 3, 2, 4, 6]),
+  result(rid(YESTERDAY, 3, 2), [6, 1, 2, 3, 5, 4]),
+  result(rid(YESTERDAY, 4, 3), [1, 2, 3, 6, 4, 5]),
+];
+const ENTRIES = RACES.flatMap(([d, v, n]) =>
+  [5, 6].map((b) => ({ race_id: rid(d, v, n), boat_number: b, player_name: `選手${v}-${b}`, grade: "B1" })),
+);
+
+async function serve(page, { failToday = false } = {}) {
+  await page.clock.setFixedTime(NOW);
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/outer_alert_predictions*", (route) => {
+    const url = route.request().url();
+    if (failToday && url.includes(`eq.${TODAY}`)) return route.fulfill({ status: 500, json: { message: "boom" } });
+    return route.fulfill({ json: predsOf(url.includes(`eq.${YESTERDAY}`) ? YESTERDAY : TODAY) });
+  });
+  await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: RACE_ROWS }));
+  await page.route("**/rest/v1/race_results?*", (route) => route.fulfill({ json: RESULTS }));
+  await page.route("**/rest/v1/race_entries?*", (route) => route.fulfill({ json: ENTRIES }));
+}
+
+test("今日のアラート: 締切の近い順に全件、締切の後だけ着、欠場・中止の件数と断り", async ({ page }) => {
+  await serve(page);
+  await page.goto("/ai-prediction");
+  const today = page.getByTestId("ai-pred-today");
+  await expect(today.getByTestId("ai-pred-today-list")).toBeVisible({ timeout: 30000 });
+  const rows = today.locator("li");
+  // 中止（9場）を外して4件（10:40 5号艇、12:14 5号艇と6号艇、12:41 5号艇）。締切の近い順
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toContainText("10:40");
+  await expect(rows.nth(0)).toContainText("2着"); // 締切の後は着
+  await expect(rows.nth(0)).toContainText("✓"); // 3着以内は形（✓）でも分かる
+  await expect(rows.nth(1)).toContainText("12:14");
+  await expect(rows.nth(1)).toContainText("過去の5号艇が3着内"); // 締切の前は事前の割合、着は付けない
+  await expect(rows.nth(3)).toContainText("12:41");
+  await expect(rows.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(TODAY, 2, 1)}?tab=result`);
+  await expect(rows.nth(1).locator("a")).toHaveAttribute("href", `/race/${rid(TODAY, 3, 5)}?tab=aiPrediction`);
+  await expect(today).toContainText("欠場・中止になったレースのアラート 1件");
+  await expect(today).not.toContainText("確定"); // 今日の途中の合計率（確定n件中m件）は出さない
+  await expect(today).toContainText("舟券の買い目ではありません");
+  await expect(today).toContainText("結果を保証するものではありません");
+  await expect(today.getByRole("link", { name: /今日のデータで全レースを見る/ })).toHaveAttribute("href", "/today#outer-alert");
+});
+
+test("昨日のアラートの結果: 全件を1件ずつ、艇ごとの n件中m件、入らなかった行も同じ高さ", async ({ page }) => {
+  await serve(page);
+  await page.goto("/ai-prediction");
+  const yday = page.getByTestId("ai-pred-yesterday");
+  await expect(yday.getByTestId("ai-pred-yesterday-list")).toBeVisible({ timeout: 30000 });
+  const rows = yday.locator("li");
+  await expect(rows).toHaveCount(4); // 5号艇 2件・6号艇 2件
+  await expect(yday).toContainText("12月9日の4件");
+  await expect(yday).toContainText("5号艇は2件中1件、6号艇は2件中1件が3着以内");
+  const miss = rows.filter({ hasText: "5着" }).first();
+  const hit = rows.filter({ hasText: "2着" }).first();
+  expect((await miss.boundingBox()).height).toBeCloseTo((await hit.boundingBox()).height, 0);
+  await expect(rows.filter({ hasText: "5着" }).first()).not.toContainText("✓");
+});
+
+test("取得に失敗した今日の節は「アラートなし」にせず失敗を出し、昨日は出る", async ({ page }) => {
+  await serve(page, { failToday: true });
+  await page.goto("/ai-prediction");
+  await expect(page.getByTestId("ai-pred-today")).toContainText("今日のアラートを読み込めませんでした", { timeout: 30000 });
+  await expect(page.getByTestId("ai-pred-today")).not.toContainText("アラートのレースがありません");
+  await expect(page.getByTestId("ai-pred-yesterday").locator("li").first()).toBeVisible();
+});
