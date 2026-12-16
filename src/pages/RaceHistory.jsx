@@ -27,7 +27,7 @@ function ResultDateBadge({ date, isYesterday, races }) {
   const venues = venueChipsOf(races).length;
   return (
     <p className="race-history-sub">
-      {isYesterday ? "昨日" : "直近の開催日"} {dayLabel(date)}（{weekday}）
+      {isYesterday ? "昨日" : "結果のある直近の日"} {dayLabel(date)}（{weekday}）
       {venues > 0 && (
         <>
           ｜開催 {venues}場・<span className="race-history-nowrap">{races.length} レース</span>
@@ -39,19 +39,19 @@ function ResultDateBadge({ date, isYesterday, races }) {
 
 function RaceHistoryYesterday({ date, isYesterday }) {
   const { races, loading, error } = useDatePredictions(date);
-  const label = isYesterday ? "昨日" : "直近の開催日";
+  const label = isYesterday ? "昨日" : "結果のある直近の日";
   const chips = venueChipsOf(races);
   const hasResult = races.some((r) => r.result?.finished);
 
   let body;
   if (loading) {
-    body = <p className="race-history-status">昨日のレース結果を読み込み中...</p>;
+    body = <p className="race-history-status">レース結果を読み込み中...</p>;
   } else if (error === FETCH_FAILED_ERROR) {
     body = <DataFetchError />;
   } else if (error || races.length === 0) {
     body = (
       <p className="race-history-status">
-        {label}（{dayLabel(date)}）は開催がありませんでした。直近の開催日は、下の日付から選べます。
+        {label}（{dayLabel(date)}）は開催がありませんでした。結果のある日は、下の日付から選べます。
       </p>
     );
   } else {

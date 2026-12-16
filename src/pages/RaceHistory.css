@@ -374,6 +374,7 @@
   line-height: 1.6;
 }
 .race-history-page .dates-section {
+  scroll-margin-top: 72px;
   margin-top: 2rem;
   padding: 0;
   background: transparent;
