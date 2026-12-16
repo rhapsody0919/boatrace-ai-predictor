@@ -1,5 +1,7 @@
 // 図1の SVG の中身を段ごとに分けた部品（FlowDiagram から分離）
 
+import "./DiagramText.css";
+
 function FlowInputs() {
   return (
     <>
@@ -187,7 +189,7 @@ function FlowHeads() {
       >
         P(3着) を出すAI
       </text>
-      <text x="440" y="146" textAnchor="middle" fontSize="9" fill="#64748b">
+      <text x="440" y="146" textAnchor="middle" fontSize="9" className="poirot-dg-note">
         6艇それぞれに 3つの確率
       </text>
 
@@ -331,12 +333,12 @@ function FlowOutput() {
         y="290"
         textAnchor="middle"
         fontSize="10"
-        fill="#64748b"
+        className="poirot-dg-note"
       >
         この流れを V1・V2 の2つのAIが独立に実行 ——
         学習し直しは毎週、予想の更新は毎日3回
       </text>
-      <text x="350" y="308" textAnchor="middle" fontSize="9" fill="#94a3b8">
+      <text x="350" y="308" textAnchor="middle" fontSize="9" className="poirot-dg-note">
         （展示タイムはレース直前にしか出ないため、朝・昼・夕方に再計算して反映）
       </text>
     </>
