@@ -16,6 +16,7 @@ async function open(page, width) {
 }
 const choose = async (page, name, item) => {
   await part(page, name).getByRole("button", { name: `${name}のメニュー` }).click();
+  await page.getByRole("menuitem", { name: "大きさ" }).click(); // 大きさの選びは畳んである
   await page.getByRole("menuitemradio", { name: item, exact: true }).click();
 };
 const box = async (page, name) => part(page, name).boundingBox();
@@ -54,6 +55,7 @@ test("1/2 と「自動」に戻すと欄が消え、狭い幅（768px）では�
 test("自動の部品は中身の高さを段に切り上げて吸着し、段を決めた部品は隣の部品に引かれて伸びない", async ({ page }) => {
   await open(page, 1440);
   const names = await page.getByTestId("my-race-board").locator(".my-part__title h2").allTextContents();
+  await choose(page, names[3], "1/3"); // 大きさを選んだ板だけ格子（段の吸着）で並べる。選ばない板は今まで通り同じ行の高さがそろう
   await expect.poll(async () => {
     const hs = [];
     for (const n of names) hs.push((await box(page, n)).height);

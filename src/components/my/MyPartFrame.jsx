@@ -59,20 +59,30 @@ function sizeAttrs(size, autoRows) {
 
 /** ⋯ メニューの大きさの選び（PC の格子でだけ見せる。表示は CSS） */
 function SizeMenu({ size, onSize, pick, t }) {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="my-part__size" role="group" aria-label={t("myBoard.size.width")}>
-      <span className="my-part__size-label">{t("myBoard.size.width")}（{t("myBoard.size.note")}）</span>
-      {WIDTHS.map(([v, key]) => (
-        <button key={v} type="button" role="menuitemradio" aria-checked={(size.span ?? 2) === v}
-          onClick={pick(() => onSize({ span: v === 2 ? null : v }))}>{t(key)}</button>
-      ))}
-      <span className="my-part__size-label">{t("myBoard.size.height")}</span>
-      {ROWS.map((n) => (
-        <button key={n} type="button" role="menuitemradio" aria-checked={size.rows === n}
-          onClick={pick(() => onSize({ rows: n }))}>{t("myBoard.size.rows", { n })}</button>
-      ))}
-      <button type="button" role="menuitemradio" aria-checked={size.rows === null}
-        onClick={pick(() => onSize({ rows: null }))}>{t("myBoard.size.rowsAuto")}</button>
+    <div className="my-part__size" role="group" aria-label={t("myBoard.size.title")}>
+      {/* 畳んでおく（⋯ の下端の「外す」が画面の外へ出ないように） */}
+      <button type="button" role="menuitem" aria-expanded={open} className="my-part__size-toggle" onClick={() => setOpen(!open)}>
+        {t("myBoard.size.title")}<span aria-hidden="true">{open ? " ▴" : " ▾"}</span>
+      </button>
+      {open && (
+        <>
+          <span className="my-part__size-label">{t("myBoard.size.width")}（{t("myBoard.size.note")}）</span>
+          {WIDTHS.map(([v, key]) => (
+            <button key={v} type="button" role="menuitemradio" aria-checked={(size.span ?? 2) === v}
+              onClick={pick(() => onSize({ span: v === 2 ? null : v }))}>{t(key)}</button>
+          ))}
+          <span className="my-part__size-label">{t("myBoard.size.height")}</span>
+          {ROWS.map((n) => (
+            <button key={n} type="button" role="menuitemradio" aria-checked={size.rows === n}
+              onClick={pick(() => onSize({ rows: n }))}>{t("myBoard.size.rows", { n })}</button>
+          ))}
+          <button type="button" role="menuitemradio" aria-checked={size.rows === null}
+            onClick={pick(() => onSize({ rows: null }))}>{t("myBoard.size.rowsAuto")}</button>
+          <span className="my-part__size-note">{t("myBoard.size.orderNote")}</span>
+        </>
+      )}
     </div>
   );
 }
@@ -137,7 +147,6 @@ export default function MyPartFrame({
                 <button type="button" role="menuitem" disabled={!canUp} onClick={pick(onUp)}>{t("myBoard.menuUp")}</button>
                 <button type="button" role="menuitem" disabled={!canDown} onClick={pick(onDown)}>{t("myBoard.menuDown")}</button>
                 {onSize && <SizeMenu size={size} onSize={onSize} pick={pick} t={t} />}
-                {onSize && <span className="my-part__size-note">{t("myBoard.size.orderNote")}</span>}
                 <button type="button" role="menuitem" className="my-part__remove" onClick={pick(onRemove)}>
                   {removeLabel ?? t("myBoard.menuRemove")}
                 </button>

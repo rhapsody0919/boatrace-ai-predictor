@@ -1,3 +1,4 @@
+import { sizeOf } from "../../pure/layoutSize.js";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -269,6 +270,8 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
   // 足せる部品を全部入れたら押せない（分母と同じ数。保存の上限12より先に来る）
   const full = items.length >= Math.min(kind.max, LAYOUT_LIMIT);
   const byKey = new Map(items.map((it, i) => [keys[i], it]));
+  // 大きさを1つでも選んだ板だけ格子（段・幅）で並べる。選ばない板は今まで通り（同じ行の部品の高さがそろう、#4993）
+  const sized = items.some((it) => Object.values(sizeOf(it)).some((v) => v !== null));
   return (
     <>
       <MyRacePicker raceId={raceId} />
@@ -279,7 +282,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
           <button type="button" className="my-dashboard__reset" onClick={edit.resetDefaults}>{t("myBoard.resetDefaults")}</button>
         </div>
       ) : (
-        <div className={`my-dashboard__parts my-dashboard__parts--sized${drag ? " my-dashboard--dragging" : ""}`} data-testid="my-race-board" data-race-id={raceId}>
+        <div className={`my-dashboard__parts${sized ? " my-dashboard__parts--sized" : ""}${drag ? " my-dashboard--dragging" : ""}`} data-testid="my-race-board" data-race-id={raceId}>
           {order.map((key) => {
             const item = byKey.get(key);
             const i = keys.indexOf(key);

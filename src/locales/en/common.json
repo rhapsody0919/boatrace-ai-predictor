@@ -5552,6 +5552,7 @@
       "width": "Width",
       "height": "Height",
       "note": "Applies on wide PC screens only",
+      "title": "Size",
       "orderNote": "\"Move up/down\" follows the saved order (the screen packs gaps, so on-screen positions can shift).",
       "rows": "{{n}} rows",
       "rowsAuto": "Auto (content height, default)",
