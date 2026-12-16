@@ -39,7 +39,7 @@ async function open(page, courses) {
 test("5号艇が6コース・6号艇が5コースに入ると、補足と記事へのリンクが出る", async ({ page }) => {
   await open(page, [1, 2, 3, 4, 6, 5]);
   const note = page.locator('[data-testid="rbi-entry-moved-note"]');
-  await expect(note).toContainText("展示進入が枠なりではない艇があります");
+  await expect(note).toContainText("展示で進入が変わった艇があります");
   await expect(note.locator("a")).toHaveAttribute("href", "/blog/course-prediction-tips");
 });
 
