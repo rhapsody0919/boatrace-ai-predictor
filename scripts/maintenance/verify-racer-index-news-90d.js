@@ -28,6 +28,10 @@ for (const [age, expected] of [[0, true], [89, true], [90, true], [91, false]]) 
 // 古い記事と新しい記事が混ざるなら、新しい1件で載る。記事なし・日付不明は載せない
 assert.equal(freshNewsRacerIdsOf([news(200), news(10)], TODAY).has("1"), true, "新しい記事が1件あれば載る");
 assert.equal(freshNewsRacerIdsOf([{ racer_id: "1", published_at: null }], TODAY).has("1"), false, "日付不明は数えない");
+// published_at が空の記事は、created_at が今日でも画面（filterFreshNews）は出さない。ページ側もサイトマップ側も同じく数えない
+const undated = { racer_id: "1", published_at: null, created_at: `${TODAY}T00:00:00+00:00` };
+assert.equal(freshNewsRacerIdsOf([undated], TODAY).has("1"), false, "published_at が空なら created_at が新しくても、サイトマップ側は数えない");
+assert.equal(isRacerIndexable(buildIndexInput({ news: [undated], profile: {} }, SINCE, TODAY)), false, "published_at が空なら created_at が新しくても、ページ側は数えない");
 assert.equal(freshNewsRacerIdsOf([], TODAY).size, 0);
 assert.equal(isRacerIndexable(buildIndexInput({ news: [], profile: {} }, SINCE, TODAY)), false, "記事なし・A1 でない選手は載せない");
 
