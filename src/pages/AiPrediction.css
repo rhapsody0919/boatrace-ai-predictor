@@ -1,4 +1,6 @@
-/* /ai-prediction（AI予想の仕組みと成績）。色は意味トークンのみ（ダークで消えないように）。 */
+/* /ai-prediction（AI予想の仕組みと成績）。色は意味トークンのみ（ダークで消えないように）。
+   PC（1200px 以上）: 本文を骨組みの幅 1200px にし、カードを「対の2列」（.ai-pred__pair、上端をそろえる）で並べる。
+   読み物の文は 46em で止める。1199px 以下は縦に並べるだけ（.ai-pred__pair は箱にならない） */
 .ai-pred {
   max-width: 760px;
   margin: 0 auto;
@@ -141,4 +143,55 @@
 .ai-pred__note--lead {
   border-left: 4px solid var(--text-secondary);
   color: var(--text-primary);
+}
+
+@media (min-width: 1200px) {
+  .ai-pred {
+    max-width: 1200px;
+  }
+
+  .ai-pred > .ai-pred__lead,
+  .ai-pred > .ai-pred__notice {
+    max-width: 46em;
+  }
+
+  .ai-pred__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+    gap: 1rem;
+    align-items: start;
+    margin: 0.9rem 0;
+  }
+
+  .ai-pred__pair > .ai-pred__card,
+  .ai-pred__stack > .ai-pred__card {
+    margin: 0;
+  }
+
+  /* 高さの違うカードは、片方の列に縦に積んで高さを合わせる（空きを残さない） */
+  .ai-pred__stack {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* 半分の幅では 5号艇・6号艇の箱が約265pxに詰まるので、この欄だけ縦に並べる */
+  .ai-pred__pair > #live .ai-pred__two {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-pred__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 2rem;
+  }
+
+  .ai-pred__links h2 {
+    flex-basis: 100%;
+  }
+
+  /* 行の <small>（級・過去の率）は既定で親の約83%（12.5px）になるので、注の段（14px）にそろえる */
+  .ai-pred .outer-alert__nw {
+    font-size: var(--font-size-xs);
+  }
 }
