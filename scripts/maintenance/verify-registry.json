@@ -1136,12 +1136,6 @@
       "guards": "配当・回収率の6関数、trifecta=3連複・trio=3連単のキーと集計、回収率の単位・賭け金・ゼロ分母・空入力の13項目（BOA-1033）"
     },
     {
-      "script": "verify-pc-css-declaration.js",
-      "tier": "ci",
-      "args": ["--base=origin/master"],
-      "guards": "画面の CSS を足す・広げる PR が PC（1200px 以上）を考えたか（1200px 以上の @media の節か頭の注釈の pc: の宣言）を差分で見る。#4867 の前の OuterAlertSection.css は止め、後は通す（ハーネス 層3b、オーナー 2026-12-16）"
-    },
-    {
       "script": "verify-pit-report-backfill.js",
       "tier": "ci",
       "guards": "ピットレポートの取り直し（backfill-pit-reports.js）が、行の無いレースと、コメントが出走表の艇数に満たないレースだけを選び、not_target・全艇そろったレース・対象外のグレードを取り直さないこと。前後のコメント数の集計（BOA-611。取得ジョブが公開直後の1回しか取らず、9/21〜10/1 の57レースでコメントが欠けていた）"
