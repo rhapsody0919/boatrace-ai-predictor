@@ -26,6 +26,6 @@ test("/my の期別の勝率: PC で図が本体の幅いっぱいに描かれ�
   const frame = await part.locator(".rcpl").evaluate((el) => el.clientWidth - parseFloat(getComputedStyle(el).paddingLeft) - parseFloat(getComputedStyle(el).paddingRight));
   expect((await svg.boundingBox()).width, "図の幅 / 枠の幅").toBeGreaterThanOrEqual(frame * 0.98);
   const px = (sel) => svg.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-  for (const sel of [".tl-tick", ".rcpl-end-value", ".rcpl-grade", ".tl-end .tl-badge text"])
+  for (const sel of [".tl-tick", ".rcpl-end-value", ".rcpl-grade", ".tl-end .tl-badge text", "[data-grade-boat] .tl-badge text"])
     expect(await px(sel), `${sel} の字`).toBeGreaterThanOrEqual(13);
 });

@@ -371,11 +371,13 @@
     font-size: var(--font-size-2xs);
   }
 
-  .my-part .rcpl .tl-end .tl-badge circle {
+  .my-part .rcpl .tl-end .tl-badge circle,
+  .my-part .rcpl [data-grade-boat] .tl-badge circle {
     r: 10px;
   }
 
-  .my-part .rcpl .tl-end .tl-badge text {
+  .my-part .rcpl .tl-end .tl-badge text,
+  .my-part .rcpl [data-grade-boat] .tl-badge text {
     font-size: var(--font-size-2xs);
     transform: translateY(1px);
   }
