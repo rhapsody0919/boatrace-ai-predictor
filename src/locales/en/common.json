@@ -2622,7 +2622,10 @@
     "reliabilityFailed": "Unavailable",
     "stGapLater": "Race is later",
     "stGapEarlier": "Race is earlier",
-    "stGapSame": "No gap"
+    "stGapSame": "No gap",
+    "rowReliabilityUpperShort": "Ex. top → top 3",
+    "rowReliabilityLowerShort": "Ex. bottom → top 3",
+    "rowStGapShort": "ST gap"
   },
   "pitReport": {
     "source": "Source: BOAT RACE Official Website, Pit Report",

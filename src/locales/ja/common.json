@@ -1980,7 +1980,10 @@
     "reliabilityFailed": "取得できません",
     "stGapLater": "本番が遅め",
     "stGapEarlier": "本番が早め",
-    "stGapSame": "差なし"
+    "stGapSame": "差なし",
+    "rowReliabilityUpperShort": "展示上位→3着内",
+    "rowReliabilityLowerShort": "展示下位→3着内",
+    "rowStGapShort": "ST差"
   },
   "pitReport": {
     "source": "出典: BOAT RACE オフィシャルウェブサイト ピットレポート",

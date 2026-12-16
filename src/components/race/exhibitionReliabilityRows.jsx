@@ -58,7 +58,8 @@ export function buildReliabilityRows({ t, raceId, sortedPlayers, runsByRacer }) 
   const row = (key, labelKey, pick, tab = null) => ({
     key,
     label: t(labelKey),
-    shortLabel: t(labelKey),
+    // 狭い幅（375px）では短い形（幅で CSS が切り替える）。長いと3行に折れる
+    shortLabel: t(`${labelKey}Short`),
     // 入口は上位の行の見出し（推移の図 ?tab=extrend。選手ごとの「推移›」は図の側に選手の指定が要るので別の PR）
     tab,
     best: null,

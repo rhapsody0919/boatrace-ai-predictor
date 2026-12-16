@@ -2616,7 +2616,10 @@
     "reliabilityFailed": "無法取得",
     "stGapLater": "正式較慢",
     "stGapEarlier": "正式較快",
-    "stGapSame": "無差"
+    "stGapSame": "無差",
+    "rowReliabilityUpperShort": "展示前段→前3名",
+    "rowReliabilityLowerShort": "展示後段→前3名",
+    "rowStGapShort": "ST差"
   },
   "pitReport": {
     "source": "出處: BOAT RACE 官方網站 維修區報告",

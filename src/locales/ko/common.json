@@ -2616,7 +2616,10 @@
     "reliabilityFailed": "가져올 수 없음",
     "stGapLater": "본경주가 느림",
     "stGapEarlier": "본경주가 빠름",
-    "stGapSame": "차이 없음"
+    "stGapSame": "차이 없음",
+    "rowReliabilityUpperShort": "전시 상위→3착",
+    "rowReliabilityLowerShort": "전시 하위→3착",
+    "rowStGapShort": "ST 차"
   },
   "pitReport": {
     "source": "출처: BOAT RACE 공식 웹사이트 피트 리포트",
