@@ -6,7 +6,7 @@ import { test, expect } from "./fixtures.js";
 
 const pick = (page) => page.getByTestId("my-race-pick");
 
-test("案内の会場の一覧で住之江を押すと次の R が開き、R の札で選び直せて、前の R へ移ると札も追う", async ({ page }) => {
+test("案内の選びで住之江の 12R を選ぶとレースボードが開き、前の R へ移ると選びも追う", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   await page.getByRole("tab", { name: "レース" }).click();
@@ -24,8 +24,13 @@ test("案内の会場の一覧で住之江を押すと次の R が開き、R の
   await expect(races.nth(11)).toHaveText("12R20:36");
   await races.nth(11).click();
   await expect(page).toHaveURL(/\/my\?race=2026-12-05-12-12$/);
+  await expect(page.getByTestId("my-race-head")).toContainText("住之江 12R", { timeout: 20000 });
+  await expect(races.nth(10)).not.toHaveAttribute("aria-current", "page");
+  await expect(pick(page).locator("select")).toHaveCount(0);
   await expect(races.nth(11)).toHaveAttribute("aria-current", "page");
   await page.getByTestId("my-race-head").getByRole("link", { name: "前のレース（11R）" }).click();
   await expect(page).toHaveURL(/\/my\?race=2026-12-05-12-11$/);
   await expect(races.nth(10)).toHaveAttribute("aria-current", "page");
+  await expect(races.nth(11)).not.toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("my-race-head")).toContainText("住之江 11R", { timeout: 20000 });
 });
