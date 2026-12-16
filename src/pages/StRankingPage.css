@@ -21,6 +21,7 @@
 .st-rank__hint { display: contents; }
 .st-rank__hint p { flex-basis: 100%; }
 .st-rank__nb { white-space: nowrap; }
+.st-rank__nb > span { display: inline-block; vertical-align: middle; }
 .st-rank__hint p { margin: 0.4rem 0 0; order: 9; }
 .st-rank__avg-sample, .st-rank__avg { width: 0; height: 0.9rem; border-left: 1px solid var(--text-muted); }
 .st-rank__avg-sample { display: inline-block; vertical-align: middle; }
