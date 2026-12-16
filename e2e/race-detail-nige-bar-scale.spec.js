@@ -24,3 +24,12 @@ test("逃げシミュレーションの棒の長さが右の%と同じ目盛り�
   // 1位の棒でも全幅にならない（合計100%を6行に分けるので）
   expect(Math.max(...shares.map((s) => s.share))).toBeLessThan(100);
 });
+
+test("広い画面でも棒の枠が360pxで止まる（隣のカードの棒と同じ）", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto(RACE);
+  await page.locator(".race-tabs-btn", { hasText: /^枠別情報$/ }).click();
+  const track = page.locator(".nsc-track").first();
+  await expect(track).toBeVisible({ timeout: 30000 });
+  expect((await track.boundingBox()).width).toBeLessThanOrEqual(361);
+});
