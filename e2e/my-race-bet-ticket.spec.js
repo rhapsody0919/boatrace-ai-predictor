@@ -25,14 +25,14 @@ test("マスで 1-23-234 を組むと3連単4点の式・合成オッズ・組�
   await expect(part.locator(".my-bet-ticket__line")).toContainText("3連単 1-23-234（4点）");
   await expect(part.locator(".my-bet-ticket__line")).toContainText("合成");
   const rows = part.locator(".ta-bar tbody tr");
-  await expect(rows).toHaveCount(4);
+  await expect(rows, "4組＋合計の行").toHaveCount(5);
   await expect(rows.first().locator("td").nth(2)).toHaveText(/^\d+番$/);
   await expect(part.locator(".ta-bettype-cmp tbody tr")).toHaveCount(5);
   // 予算と配分（オーナー 2026-12-16「myの買い目でも均等買いや均等払い戻しが選べるように」。12/13 の「置かない」を改めた）
   await expect(part.getByRole("spinbutton")).toHaveCount(1);
   const radios = part.getByRole("radiogroup", { name: "配分" });
   await expect(radios.getByRole("radio", { name: "均等払戻" })).toBeChecked();
-  const stakes = async () => rows.evaluateAll((trs) => trs.map((tr) => tr.querySelectorAll("td")[3].textContent));
+  const stakes = async () => rows.evaluateAll((trs) => trs.slice(0, 4).map((tr) => tr.querySelectorAll("td")[3].textContent));
   const payout = await stakes();
   await radios.getByRole("radio", { name: "均等", exact: true }).check();
   expect(new Set(await stakes()).size, "均等は全ての組が同じ金額").toBe(1);
