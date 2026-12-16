@@ -125,7 +125,6 @@
 
 .ai-pred__big--small {
   font-size: var(--font-size-lg);
-  color: var(--text-secondary);
 }
 
 .ai-pred__big span,
@@ -137,4 +136,9 @@
 
 .ai-pred__fine {
   margin: 0.25rem 0 0;
+}
+
+.ai-pred__note--lead {
+  border-left: 4px solid var(--text-secondary);
+  color: var(--text-primary);
 }

@@ -25,10 +25,11 @@ test("公開後の実績: 3日分は n件中m件・95%の幅・まだ言えま�
   const live = page.getByTestId("ai-pred-live");
   await expect(live.getByTestId("ai-pred-live-5")).toBeVisible({ timeout: 30000 });
   await expect(live.getByTestId("ai-pred-live-5")).toContainText("25件中17件");
-  await expect(live.getByTestId("ai-pred-live-5")).toContainText("68%（3日分・95%の幅 48%〜83%）");
+  await expect(live.getByTestId("ai-pred-live-5")).toContainText("68%（3日分・ありえる範囲 48%〜83%（95%））");
   await expect(live.getByTestId("ai-pred-live-6")).toContainText("25件中15件");
-  await expect(live.getByTestId("ai-pred-live-5")).toContainText("同じ線の公開前（2024年1月〜2025年12月2日）は 73%");
-  await expect(live.getByTestId("ai-pred-live-6")).toContainText("同じ線の公開前（2024年1月〜2025年12月2日）は 68%");
+  await expect(live.getByTestId("ai-pred-live-5")).toContainText("公開前（同じ基準、2024年1月〜2025年12月2日）: 73%");
+  await expect(live.getByTestId("ai-pred-live-6")).toContainText("公開前（同じ基準、2024年1月〜2025年12月2日）: 68%");
+  await expect(live.getByTestId("ai-pred-live-5-incl")).toContainText("公開前の率を含みます"); // 48〜83% は 73% を含む
   await expect(live.getByTestId("ai-pred-live-unsure")).toContainText("まだ言えません");
   // 件数が少ないうちは率より「n件中m件」を主にする（大きい札の字を小さくする）
   await expect(live.getByTestId("ai-pred-live-5").locator(".ai-pred__big")).toHaveClass(/ai-pred__big--small/);
