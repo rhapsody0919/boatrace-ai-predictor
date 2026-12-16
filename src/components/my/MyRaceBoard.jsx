@@ -10,7 +10,8 @@ import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
 import MyRaceBetTicket from "./MyRaceBetTicket.jsx";
 import {
-  MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRacePeriodWinRatePart, MyRaceRecent10Part,
+  MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart,
+  MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
 import RacePinButton from "./RacePinButton.jsx";
 import { HHMM_JST, neighborRaces, raceStateLabel } from "./myRaceState.js";
@@ -34,9 +35,12 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.before": MyRaceBeforePart,
   "myRace.recent10": MyRaceRecent10Part,
   "myRace.period.winRate": MyRacePeriodWinRatePart,
+  "myRace.period.top2Rate": MyRacePeriodTop2RatePart,
+  "myRace.period.avgSt": MyRacePeriodAvgStPart,
   "myRace.meet.score": MyRaceMeetScorePart,
   "myRace.meet.st": MyRaceMeetSt,
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
+  "myRace.motor.top3Rate": MyRaceMotorTop3RatePart,
   "myRace.bet.similarTop": MyRaceBetSimTop,
   "myRace.bet.manshu": MyRaceBetManshu,
   "myRace.bet.ticket": MyRaceBetTicket,
