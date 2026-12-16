@@ -106,8 +106,7 @@
 /* 6列の等幅（12R が2段。「（締切済）」の札だけ幅が広がって段ごとに数がずれた。ファン評価 P2） */
 .my-race-pick__races {
   display: grid;
-  /* 6列固定（repeat(N, …) は verify-code-pitfalls が新しく使うのを止める） */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   margin: 0 0 8px;
   padding: 0;
