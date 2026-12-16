@@ -308,3 +308,79 @@
 .date-card-arrow {
   color: var(--text-secondary);
 }
+
+/* 昨日の全場の結果（最初の画面）。見出し・チップ・注記。ページ背景に直に乗る文字は意味トークン */
+.race-history-page .race-history-header {
+  text-align: left;
+  margin-bottom: 1rem;
+}
+.race-history-page .race-history-header h1 {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  margin-bottom: 0.5rem;
+}
+.race-history-page .race-history-header .page-description {
+  margin: 0;
+  max-width: none;
+  font-size: 0.95rem;
+}
+.race-history-sub {
+  margin: 0 0 1rem;
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+/* 「214 レース」を単語の途中（レ／ース）で折り返さない */
+.race-history-nowrap {
+  white-space: nowrap;
+}
+.race-history-page .race-history-h2 {
+  margin: 1.5rem 0 0.5rem;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+}
+.race-history-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.race-history-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.race-history-chip--alt {
+  border-style: dashed;
+}
+.race-history-status,
+.race-history-more {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.race-history-more a {
+  color: var(--text-primary);
+}
+.race-history-note {
+  margin-top: 2rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.race-history-page .dates-section {
+  scroll-margin-top: 72px;
+  margin-top: 2rem;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+/* チップで飛んだ先の場の見出しが、sticky のヘッダーに隠れない */
+.race-history-page .date-results__venue {
+  scroll-margin-top: 72px;
+}
