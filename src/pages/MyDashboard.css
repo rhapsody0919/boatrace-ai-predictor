@@ -757,8 +757,4 @@
   .my-part__grip + .my-part__title {
     padding-left: 0;
   }
-
-  .my-race-pick {
-    max-width: 480px;
-  }
 }
