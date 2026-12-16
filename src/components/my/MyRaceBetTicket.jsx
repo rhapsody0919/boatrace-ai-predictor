@@ -94,19 +94,30 @@ function TicketBody({ state, dispatch, data }) {
   const onBetType = (id) => dispatch({ type: "betType", betType: id });
   return (
     <div className="my-bet-ticket" data-testid="my-race-bet-ticket">
+      {/* 狭い部品は pick → summary → compare → notes の縦（order）。広い部品は左=組む所＋券種で比べる、右=式・オッズ＋注記（CSS） */}
       <div className="my-bet-ticket__cols">
-      <div className="my-bet-ticket__pick">
-        <TicketPick state={state} dispatch={dispatch} bets={bets} type={type} absentBoats={data.absentBoats} onBetType={onBetType} />
-      </div>
-      <div className="my-bet-ticket__side">
-      <TicketSummary bets={bets} type={type} tickets={tickets} typeOdds={typeOdds} composite={composite} notes={betNotes(state, data, type, tickets)} />
-      {/* 0点の時は比べる表を出さない（5行とも0点で、ボードを1画面分押し下げる。ファン評価 P2）。上の式の行が「候補を入れると出る」を言う */}
-      {tickets.length > 0 && <BetTypeCompare rows={buildCompareRows(state, data, bets)} betType={type.id} onBetType={onBetType} />}
-      <BetSummaryOddsNotes composite={composite} oddsFinalFailed={data.odds.data?.finalFailed === true}
-        finished={Boolean(data.racecard.data?.result?.finished)} oddsFinal={typeOdds?.final === true} oddsAt={formatObservedTime(typeOdds?.capturedAt)} />
-      <p className="ta-note">{t("myBoard.raceBody.bet.shared")}</p>
-      <p className="ta-note my-bet-ticket__disc">{t("myBoard.raceBody.bet.ticketDisclaimer")}</p>
-      </div>
+        <div className="my-bet-ticket__left">
+          <div className="my-bet-ticket__pick">
+            <TicketPick state={state} dispatch={dispatch} bets={bets} type={type} absentBoats={data.absentBoats} onBetType={onBetType} />
+          </div>
+          {/* 0点の時は比べる表を出さない（5行とも0点で、ボードを1画面分押し下げる。ファン評価 P2）。上の式の行が「候補を入れると出る」を言う */}
+          {tickets.length > 0 && (
+            <div className="my-bet-ticket__compare">
+              <BetTypeCompare rows={buildCompareRows(state, data, bets)} betType={type.id} onBetType={onBetType} />
+            </div>
+          )}
+        </div>
+        <div className="my-bet-ticket__right">
+          <div className="my-bet-ticket__summary">
+            <TicketSummary bets={bets} type={type} tickets={tickets} typeOdds={typeOdds} composite={composite} notes={betNotes(state, data, type, tickets)} />
+          </div>
+          <div className="my-bet-ticket__notes">
+            <BetSummaryOddsNotes composite={composite} oddsFinalFailed={data.odds.data?.finalFailed === true}
+              finished={Boolean(data.racecard.data?.result?.finished)} oddsFinal={typeOdds?.final === true} oddsAt={formatObservedTime(typeOdds?.capturedAt)} />
+            <p className="ta-note">{t("myBoard.raceBody.bet.shared")}</p>
+            <p className="ta-note my-bet-ticket__disc">{t("myBoard.raceBody.bet.ticketDisclaimer")}</p>
+          </div>
+        </div>
       </div>
     </div>
   );

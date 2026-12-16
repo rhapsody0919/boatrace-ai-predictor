@@ -1,22 +1,48 @@
-/* /my の買い目（マークシート）。狭い部品は今まで通り縦（組む所 → 式・オッズ → 比べる表）。
-   PC の広い部品（本体が 880px 以上＝全幅）は左に組む所、右に式・オッズ・比べる表の2ペイン（案1.5 の C、オーナー 2026-12-16）。
+/* /my の買い目（マークシート）。狭い部品は今まで通り縦（組む所 → 式・オッズ → 券種で比べる → 注記）。
+   PC の広い部品（本体が 880px 以上＝全幅）は左に「組む所＋券種で比べる」（操作）、右に「式・オッズ＋注記」（結果）の2ペイン
+   （案1.5 の C、オーナー 2026-12-16。ファン評価: 比べる表は行を押して券種を替える操作なので左）。
    部品の幅は container query（.my-bet-ticket 自身の幅）で見る。列は repeat でなく比の指定 */
 .my-bet-ticket {
   container-type: inline-size;
 }
 
-.my-bet-ticket__cols,
-.my-bet-ticket__pick,
-.my-bet-ticket__side {
+.my-bet-ticket__cols {
   display: grid;
   gap: var(--spacing-2);
-  align-content: start;
+}
+
+.my-bet-ticket__pick,
+.my-bet-ticket__summary,
+.my-bet-ticket__compare,
+.my-bet-ticket__notes {
+  display: grid;
+  gap: var(--spacing-2);
   min-width: 0;
 }
+
+/* 狭い: 左右の枠は無いことにして、4つを縦の順（order）に並べる */
+.my-bet-ticket__left,
+.my-bet-ticket__right {
+  display: contents;
+}
+
+.my-bet-ticket__pick { order: 1; }
+.my-bet-ticket__summary { order: 2; }
+.my-bet-ticket__compare { order: 3; }
+.my-bet-ticket__notes { order: 4; }
 
 @container (min-width: 880px) {
   .my-bet-ticket__cols {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--spacing-4);
+    align-items: start;
+  }
+
+  .my-bet-ticket__left,
+  .my-bet-ticket__right {
+    display: grid;
+    gap: var(--spacing-2);
+    align-content: start;
+    min-width: 0;
   }
 }
