@@ -69,14 +69,35 @@ function TicketBody({ state, dispatch, data }) {
     betOddsAt: formatObservedTime(typeOdds?.capturedAt), oddsNote: notes.oddsNote, race: data.racecard.data, dispatch,
   });
   return (
-    <div className="my-bet-ticket" style={{ display: "grid", gap: "var(--spacing-2)" }} data-testid="my-race-bet-ticket">
-      <TicketPick state={state} dispatch={dispatch} bets={bets} type={type} absentBoats={data.absentBoats} onBetType={onBetType} />
-      <TicketSummary bets={bets} type={type} tickets={tickets} composite={composite} notes={notes} />
-      {tickets.length > 0 && <BetSummary {...summary} />}
-      {/* 0点の時は比べる表を出さない（5行とも0点で、ボードを1画面分押し下げる。ファン評価 P2）。上の式の行が「候補を入れると出る」を言う */}
-      {tickets.length > 0 && <BetTypeCompare rows={buildCompareRows(state, data, bets)} betType={type.id} onBetType={onBetType} />}
-      <p className="ta-note">{t("myBoard.raceBody.bet.shared")}</p>
-      <p className="ta-note my-bet-ticket__disc">{t("myBoard.raceBody.bet.ticketDisclaimer")}</p>
+    <div className="my-bet-ticket" data-testid="my-race-bet-ticket">
+      {/* 狭い部品は pick → summary → budget → compare → notes の縦（order）。広い部品は左=組む所＋券種で比べる、右=式・オッズ・予算と配分・注記（CSS） */}
+      <div className="my-bet-ticket__cols">
+        <div className="my-bet-ticket__left">
+          <div className="my-bet-ticket__pick">
+            <TicketPick state={state} dispatch={dispatch} bets={bets} type={type} absentBoats={data.absentBoats} onBetType={onBetType} />
+          </div>
+          {/* 0点の時は比べる表を出さない（5行とも0点で、ボードを1画面分押し下げる。ファン評価 P2）。上の式の行が「候補を入れると出る」を言う */}
+          {tickets.length > 0 && (
+            <div className="my-bet-ticket__compare">
+              <BetTypeCompare rows={buildCompareRows(state, data, bets)} betType={type.id} onBetType={onBetType} />
+            </div>
+          )}
+        </div>
+        <div className="my-bet-ticket__right">
+          <div className="my-bet-ticket__summary">
+            <TicketSummary bets={bets} type={type} tickets={tickets} composite={composite} notes={notes} />
+          </div>
+          {tickets.length > 0 && (
+            <div className="my-bet-ticket__budget">
+              <BetSummary {...summary} />
+            </div>
+          )}
+          <div className="my-bet-ticket__notes">
+            <p className="ta-note">{t("myBoard.raceBody.bet.shared")}</p>
+            <p className="ta-note my-bet-ticket__disc">{t("myBoard.raceBody.bet.ticketDisclaimer")}</p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
