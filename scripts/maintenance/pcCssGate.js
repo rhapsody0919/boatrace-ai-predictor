@@ -34,12 +34,13 @@ export const isPcSensitiveLine = (line) => {
 
 /**
  * @param {{ path: string, added: boolean, content: string, addedLines: string[] }[]} files 差分の CSS
+ * @param {{ root?: string }} [opts] 対象の根（既定は src/。試験は実在しない根を渡す）
  * @returns {{ path: string, reason: string }[]} PC を考えた印が無い物
  */
-export function findPcGaps(files) {
+export function findPcGaps(files, { root = "src/" } = {}) {
   const gaps = [];
   for (const f of files) {
-    if (!f.path.startsWith("src/") || !f.path.endsWith(".css")) continue;
+    if (!f.path.startsWith(root) || !f.path.endsWith(".css")) continue;
     if (hasPcMedia(f.content) || hasPcDeclaration(f.content)) continue;
     if (f.added) gaps.push({ path: f.path, reason: "新しい CSS" });
     else {

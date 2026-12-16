@@ -7,8 +7,9 @@
 
 const IMAGE_LINK = /\]\(([^)\s]+\.(?:jpe?g|png|webp|gif))\)/gi;
 
-/** 承認の記録のパスか */
-export const isApprovalRecord = (path) => /^docs\/design\/.+\/approved\.md$/i.test(path);
+/** 承認の記録のパスか（root の下の <slug>/…/approved.md。既定は docs/design/。試験は実在しない根を渡す） */
+export const isApprovalRecord = (path, root = "docs/design/") =>
+  path.startsWith(root) && /^.+\/approved\.md$/i.test(path.slice(root.length));
 
 /** 行から画像のリンク先を取り出す */
 export const imageLinks = (line) => [...line.matchAll(IMAGE_LINK)].map((m) => m[1]);
@@ -21,12 +22,13 @@ export const hasPcExemption = (line) => /PC[:：]\s*対象外（[^）]+）/.test
 
 /**
  * @param {{ path: string, addedLines: string[] }[]} files 差分のファイル
+ * @param {{ root?: string }} [opts] 承認の記録の根（既定は docs/design/）
  * @returns {{ path: string, images: string[] }[]} 画像を足したのに PC の画像も対象外の印も無い記録
  */
-export function findMobileOnlyApprovals(files) {
+export function findMobileOnlyApprovals(files, { root = "docs/design/" } = {}) {
   const gaps = [];
   for (const f of files) {
-    if (!isApprovalRecord(f.path)) continue;
+    if (!isApprovalRecord(f.path, root)) continue;
     const images = f.addedLines.flatMap(imageLinks);
     if (images.length === 0) continue;
     if (images.some(isPcImage) || f.addedLines.some(hasPcExemption)) continue;
