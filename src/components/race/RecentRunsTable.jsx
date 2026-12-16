@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { groupRunsByMeet } from "../../pure/basicInfoStats.js";
+import { summarizeMeets } from "../../pure/runMeetSummary.js";
 import { RunGroupHeadRow, RunRow } from "./RecentRunsTableRows";
 import "./RecentRunsTable.css";
 
@@ -30,13 +31,18 @@ import "./RecentRunsTable.css";
  * @param {Array} rows getRecentRaces / aggregateRacerVenueBoatStats の matchedRaces の行。
  *   新しい順で渡す（いちばん上が前走）。直近10走と選手ページで向きをそろえる
  * @param {(raceId: string) => string} [buildRaceHref]
+ * @param {Array} [summaryBaseRows] 渡すと PC（1024px 以上）だけ、節の見出し行の右に節ごとの
+ *   要約を出す（選手ページのレース一覧。数え方は src/pure/runMeetSummary.js）。値は
+ *   「この節（表に出ている走）」と「全体（ここに渡した全部の行）」を並べる
  */
 function RecentRunsTable({
   rows,
   buildRaceHref = (raceId) => `/race/${raceId}`,
+  summaryBaseRows,
 }) {
   const { t } = useTranslation();
   const groups = groupRunsByMeet(rows);
+  const summary = summaryBaseRows ? summarizeMeets(rows, summaryBaseRows) : null;
 
   return (
     <div className="rrt-wrap">
@@ -50,11 +56,22 @@ function RecentRunsTable({
             <th>{t("raceHistoryTable.startTiming")}</th>
             <th>{t("raceHistoryTable.finish")}</th>
             <th className="rrt-pc">{t("raceHistoryTable.payout")}</th>
+            {summary && (
+              <th className="rrt-side">
+                節ごとの要約
+                <small>
+                  節は表に出ている走の分、全体はこの一覧と同じ条件の全{summary.base.n}走（平均は着順・STが付いた走）
+                </small>
+              </th>
+            )}
           </tr>
         </thead>
-        {groups.map((g) => (
+        {groups.map((g, i) => (
           <tbody key={`${g.firstDate}-${g.venueCode}-${g.raceTitle}`}>
-            <RunGroupHeadRow g={g} />
+            <RunGroupHeadRow
+              g={g}
+              summary={summary && { ...summary.groups[i], base: summary.base }}
+            />
             {g.rows.map((race) => (
               <RunRow
                 key={race.raceId}

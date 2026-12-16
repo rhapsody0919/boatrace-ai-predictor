@@ -180,3 +180,121 @@
     text-align: center;
   }
 }
+
+/* 節ごとの要約（選手ページのレース一覧、PC の 1024px 以上だけ）。見出し行から節の
+   走の行数ぶん縦に取る（rowSpan）ので、表と要約の行の高さ・節の並びがそろう */
+.rrt-table .rrt-side {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .rrt-table .rrt-side {
+    display: table-cell;
+    width: 340px;
+    padding-left: var(--spacing-4);
+    vertical-align: top;
+    white-space: normal;
+    text-align: left;
+    border-bottom: 0;
+  }
+
+  .rrt-table th.rrt-side {
+    text-align: left;
+  }
+
+  .rrt-sum {
+    width: 100%;
+    font-size: var(--font-size-sm);
+  }
+
+  .rrt-sum th,
+  .rrt-sum td {
+    padding: var(--spacing-1) var(--spacing-2);
+    border-bottom: 1px solid var(--border-hairline);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rrt-sum th[scope="row"] {
+    text-align: left;
+    font-weight: var(--font-weight-normal);
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum small {
+    margin-left: var(--spacing-1);
+    font-size: var(--font-size-2xs);
+    color: var(--text-secondary);
+  }
+
+  .rrt-table th.rrt-side small {
+    display: block;
+    font-weight: var(--font-weight-normal);
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum .rrt-sum-base {
+    white-space: nowrap;
+    color: var(--text-secondary);
+  }
+
+  /* 節の見出し行の背景（.rrt-group td）を、中の要約の表に及ぼさない */
+  .rrt-group .rrt-sum td,
+  .rrt-group .rrt-sum th {
+    background: transparent;
+    font-size: var(--font-size-sm);
+  }
+
+  .rrt-group td.rrt-side {
+    background: transparent;
+    padding: var(--spacing-1) var(--spacing-2) var(--spacing-1) var(--spacing-4);
+  }
+
+  .rrt-sum .is-thin {
+    color: var(--text-secondary);
+    opacity: 0.6;
+  }
+
+  .rrt-sum-partial {
+    margin: 0 0 var(--spacing-1);
+    font-size: var(--font-size-2xs);
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum-seqlabel {
+    margin: var(--spacing-2) 0 0;
+    font-size: var(--font-size-2xs);
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum-seq {
+    margin: 2px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
+  .rrt-sum-seq span {
+    min-width: 1.6em;
+    text-align: center;
+    font-size: var(--font-size-xs);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum-seq .is-top3 {
+    color: var(--text-primary);
+  }
+
+  .rrt-sum-seq .is-win {
+    color: var(--brand-accent-primary);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .rrt-sum-note {
+    margin: var(--spacing-1) 0 0;
+    font-size: var(--font-size-2xs);
+    color: var(--text-secondary);
+  }
+}
