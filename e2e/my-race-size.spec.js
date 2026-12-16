@@ -1,0 +1,52 @@
+// /my のレースボードの部品の大きさ（案1.5、オーナー 2026-12-16）。PC（1440px）の ⋯ から幅（1/3・1/2・2/3・全幅）と高さ（1〜4段）を選ぶと、
+// 部品の幅と高さが変わり、保存（item の span・rows、版1のまま）に残る。選ばない部品は今の2列（1/2・中身の高さ）のまま
+import { test, expect } from "./fixtures.js";
+
+const KEY = "boatai-user:layout:myRace";
+const RACE = "/my?race=2026-12-05-12-11";
+const FIRST = "直前情報（展示タイム・展示 ST・部品交換）";
+const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
+const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+
+async function open(page, width) {
+  await page.setViewportSize({ width, height: 1000 });
+  await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
+  await page.goto(RACE, { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("my-race-board")).toBeVisible({ timeout: 20000 });
+}
+const choose = async (page, name, item) => {
+  await part(page, name).getByRole("button", { name: `${name}のメニュー` }).click();
+  await page.getByRole("menuitemradio", { name: item, exact: true }).click();
+};
+const box = async (page, name) => part(page, name).boundingBox();
+
+test("PC: 幅を全幅・1/3 に、高さを2段にすると部品の大きさが変わり、保存に span・rows が残る", async ({ page }) => {
+  await open(page, 1440);
+  const board = await page.getByTestId("my-race-board").boundingBox();
+  const before = await box(page, FIRST);
+  expect(Math.abs(before.width - (board.width - 12) / 2)).toBeLessThan(2); // 既定は1/2
+  await choose(page, FIRST, "全幅");
+  expect(Math.abs((await box(page, FIRST)).width - board.width)).toBeLessThan(2);
+  await choose(page, FIRST, "1/3");
+  expect(Math.abs((await box(page, FIRST)).width - (board.width - 24) / 3)).toBeLessThan(2);
+  await choose(page, FIRST, "2段");
+  expect(Math.abs((await box(page, FIRST)).height - 332)).toBeLessThan(2); // 2段=160×2＋隙間12
+  expect((await stored(page)).version).toBe(1);
+  expect((await stored(page)).items.find((it) => it.card === "myRace.before")).toMatchObject({ span: 1, rows: 2 });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  expect(Math.abs((await box(page, FIRST)).height - 332)).toBeLessThan(2); // 再読みで残る
+});
+
+test("1/2 と「自動」に戻すと欄が消え、狭い幅（768px）では大きさの選びも効きもしない", async ({ page }) => {
+  await open(page, 1440);
+  await choose(page, FIRST, "2/3");
+  await choose(page, FIRST, "1/2（既定）");
+  await choose(page, FIRST, "3段");
+  await choose(page, FIRST, "自動（中身の高さ）");
+  expect((await stored(page)).items.find((it) => it.card === "myRace.before")).toEqual({ card: "myRace.before" });
+  await choose(page, FIRST, "4段");
+  await page.setViewportSize({ width: 768, height: 1000 });
+  await part(page, FIRST).getByRole("button", { name: `${FIRST}のメニュー` }).click();
+  await expect(page.getByRole("menuitemradio", { name: "全幅" })).toBeHidden();
+  expect((await box(page, FIRST)).height).toBeLessThan(600); // 4段（676px）の高さは当たらない
+});

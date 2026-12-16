@@ -758,3 +758,75 @@
     padding-left: 0;
   }
 }
+
+/*
+ * 部品の大きさ（案1.5、オーナー 2026-12-16）。PC（1200px 以上）のレースボードだけ、部品の幅を 1/3・1/2（既定）・2/3・全幅から、
+ * 高さを 1〜4段（1段=160px）か中身の高さから選べる。折り返す並びで、同じ行の部品は高さをそろえる。
+ * 格子（repeat）でなく flex にしたのは、列の数を固定する書き方を増やさないため（verify-code-pitfalls）。
+ * data-span は layoutSize.js の span（1=1/3・2=1/2・3=2/3・4=全幅）、data-rows は段（無い値は中身の高さ）
+ */
+.my-part__size {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .my-dashboard__parts--sized {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .my-dashboard__parts--sized > .my-part {
+    flex: 0 0 calc((100% - var(--my-gap)) / 2);
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-span="1"] {
+    flex-basis: calc((100% - 2 * var(--my-gap)) / 3);
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-span="3"] {
+    flex-basis: calc((100% - 2 * var(--my-gap)) * 2 / 3 + var(--my-gap));
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-span="4"] {
+    flex-basis: 100%;
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-rows] {
+    display: flex;
+    flex-direction: column;
+    height: calc(var(--my-rows) * 160px + (var(--my-rows) - 1) * var(--my-gap));
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-rows] .my-part__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .my-dashboard__parts--sized .my-part__menu {
+    min-width: 240px;
+  }
+
+  .my-part__size {
+    display: block;
+    padding: 4px 0;
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .my-part__size-label {
+    display: block;
+    padding: 6px 14px 0;
+    color: var(--text-secondary);
+    font-size: var(--font-size-2xs);
+  }
+
+  .my-part__size button {
+    min-height: 36px;
+  }
+
+  .my-part__size button[aria-checked="true"]::after {
+    content: " ✓";
+    color: var(--brand-accent-primary);
+  }
+}

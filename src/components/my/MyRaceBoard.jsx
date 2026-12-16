@@ -279,7 +279,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
           <button type="button" className="my-dashboard__reset" onClick={edit.resetDefaults}>{t("myBoard.resetDefaults")}</button>
         </div>
       ) : (
-        <div className={`my-dashboard__parts${drag ? " my-dashboard--dragging" : ""}`} data-testid="my-race-board" data-race-id={raceId}>
+        <div className={`my-dashboard__parts my-dashboard__parts--sized${drag ? " my-dashboard--dragging" : ""}`} data-testid="my-race-board" data-race-id={raceId}>
           {order.map((key) => {
             const item = byKey.get(key);
             const i = keys.indexOf(key);
@@ -288,7 +288,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
               <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)}
                 editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
                 onUp={() => edit.moveTo(key, keys[i - 1])} onDown={() => edit.moveTo(key, keys[i + 1])}
-                onRemove={() => edit.removePart(i)} removeLabel={t("myBoard.race.menuRemove")} lifted={drag?.key === key} grabbed={grabbed === key} gripProps={gripProps(key, i)}>
+                onRemove={() => edit.removePart(i)} removeLabel={t("myBoard.race.menuRemove")} item={item} onSize={(size) => edit.sizePart(key, size)} lifted={drag?.key === key} grabbed={grabbed === key} gripProps={gripProps(key, i)}>
                 {Body ? <Body raceId={raceId} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
               </MyPartFrame>
             );

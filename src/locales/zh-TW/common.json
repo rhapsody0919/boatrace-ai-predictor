@@ -5534,6 +5534,16 @@
     "resetConfirm": "恢復初始排列？目前的排列會被清除",
     "menu": "{{name}}的選單",
     "menuUp": "上移",
+    "size": {
+      "width": "寬度",
+      "height": "高度",
+      "rows": "{{n}}段",
+      "rowsAuto": "自動（依內容高度）",
+      "w1": "1/3",
+      "w2": "1/2（預設）",
+      "w3": "2/3",
+      "w4": "全寬"
+    },
     "menuDown": "下移",
     "menuRemove": "從我的看板移除",
     "toast": {
