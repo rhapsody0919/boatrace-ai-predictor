@@ -701,6 +701,12 @@ thead .rwit-today-label-th {
   color: var(--text-secondary);
 }
 
+/* 全選手の行の取得失敗の文（4列にまたがる1つのセル）は折ってよい。セルが nowrap のままだと
+   1行で約290px になり、320px で表が 329px まで広がって横スクロールが出た */
+.rwit-today-national .rwit-today-empty {
+  white-space: normal;
+}
+
 /* 全コース比較の折りたたみ。既定で開かないのは、今日のコースが埋もれるのを
    防ぐため（進入変化を気にする層は確実に自分で開く） */
 .rwit-fold {
