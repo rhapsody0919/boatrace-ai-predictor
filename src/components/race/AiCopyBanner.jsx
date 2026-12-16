@@ -5,7 +5,7 @@ import AiCopyBannerPreviewBody from "./AiCopyBannerPreviewBody";
 import { useAiCopyText } from "../../hooks/useAiCopyText";
 import { useAiCopyBets, useAiCopyScope } from "../../hooks/useAiCopyPrefs";
 import { AI_COPY_SCOPE } from "../../hooks/useAiCopyResearchRows";
-import { AI_COPY_BETS, AI_COPY_BUDGET_RANGE, AI_COPY_PROMPT_TYPES, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
+import { AI_COPY_BETS, AI_COPY_BETS_MAX_POINTS, AI_COPY_BUDGET_RANGE, AI_COPY_PROMPT_TYPES, getAiCopyPromptOptions } from "../../utils/aiCopyPrompts";
 import { trackEvent } from "../../utils/analytics";
 import { aiCopyEventOf } from "../../utils/shareEvents";
 import "./AiCopyBanner.css";
@@ -54,7 +54,7 @@ function BetsChoices() {
     </>
   );
   const boxFive = bets.ticket === "trifecta" && bets.shape === "box";
-  const points = AI_COPY_BETS.points.filter((n) => !(boxFive && n === 5));
+  const points = AI_COPY_BETS.points.filter((n) => !(boxFive && n === 5) && !(n === 16 && AI_COPY_BETS_MAX_POINTS[bets.ticket] < 16));
   return (
     <>
       {group("Ticket", "ticket", AI_COPY_BETS.tickets, (v) => t(`aiCopy.betsTicket${capKey(v)}`))}

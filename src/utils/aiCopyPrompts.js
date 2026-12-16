@@ -45,11 +45,13 @@ const FALLBACK_TYPE = AI_COPY_PROMPT_TYPES.AXIS;
 export const AI_COPY_BETS = {
   tickets: ["trifecta", "trio", "exacta", "quinella", "win"],
   shapes: ["auto", "box", "nagashi", "formation"],
-  points: [5, 8, 12],
+  points: [5, 8, 12, 16],
   aims: ["any", "safe", "longshot"],
   budgets: [1000, 2000, 3000, 5000],
   allocs: ["payout", "even", "none"],
 };
+// 16点は組の数がそれ以上ある券種だけで選べる（3連単120・3連複20・2連単30。2連複は15・単勝は6で届かない）
+export const AI_COPY_BETS_MAX_POINTS = { trifecta: 120, trio: 20, exacta: 30, quinella: 15, win: 6 };
 export const AI_COPY_BETS_DEFAULT = { ticket: "trifecta", shape: "auto", points: 8, aim: "any", budget: 2000, alloc: "payout" };
 // 自由に打てる予算の幅（100円単位。上は打ち間違いの歯止めで、根拠なしの目安）
 export const AI_COPY_BUDGET_RANGE = { min: 100, max: 1000000 };
@@ -60,10 +62,13 @@ const pick = (list, value, fallback) => (list.includes(value) ? value : fallback
 export function normalizeAiCopyBets(bets) {
   const b = bets && typeof bets === "object" ? bets : {};
   const d = AI_COPY_BETS_DEFAULT;
+  const ticket = pick(AI_COPY_BETS.tickets, b.ticket, d.ticket);
+  const points = pick(AI_COPY_BETS.points, Number(b.points), d.points);
   return {
-    ticket: pick(AI_COPY_BETS.tickets, b.ticket, d.ticket),
+    ticket,
     shape: pick(AI_COPY_BETS.shapes, b.shape, d.shape),
-    points: pick(AI_COPY_BETS.points, Number(b.points), d.points),
+    // 組の数が16に届かない券種へ替えたとき、帯に札が無い16点が残らないよう12点へ寄せる
+    points: points === 16 && AI_COPY_BETS_MAX_POINTS[ticket] < 16 ? 12 : points,
     aim: pick(AI_COPY_BETS.aims, b.aim, d.aim),
     budget: normalizeBudget(b.budget, d.budget),
     alloc: pick(AI_COPY_BETS.allocs, b.alloc, d.alloc),
