@@ -1,5 +1,5 @@
 // 直前情報の展示の表の展示タイム・一周・まわり足の行に、6艇の上位2・下位2の印（緑▲速い・赤▼遅い）と凡例を出さない
-// （plan.md §14、オーナー 2026-11-28 案A: 値だけ。差は表の下の「6艇の位置」の図で見る）。
+// （plan.md §14、オーナー 2026-11-28 案A: 値だけ。差は値の下の「一番速い艇との差」で見る、オーナー 2026-12-16）。
 // 試験の名前は前のまま（guard-weakening が名前の消えた試験を弱めたと数えるため）。中身は「印が無い」ことを見る。
 import { test, expect } from "./fixtures.js";
 
@@ -63,8 +63,12 @@ for (const width of [375, 1440]) {
     await expect(table).not.toContainText("速い");
     await expect(table).not.toContainText("遅い");
     await expect(page.getByTestId("rbi-tier-legend")).toHaveCount(0);
-    // 差の大きさを見る「6艇の位置」の図は残る
-    await expect(page.getByTestId("rbi-position-dots")).toBeVisible();
+    // 差の大きさは値の下の「一番速い艇との差」で見る（6艇の位置の図は外した。オーナー 2026-12-16 案A）
+    await expect(page.getByTestId("rbi-position-dots")).toHaveCount(0);
+    await expect(exRow.locator("td.drt-best .rbi-gap")).toHaveCount(0);
+    // 金の無い値のある艇には全部、差が出る
+    await expect(exRow.locator("td.drt-cell:not(.drt-best) .rbi-gap")).toHaveCount(ex.filter((c) => Number.isFinite(c.value) && !c.cls.includes("drt-best")).length);
+    await expect(exRow.locator(".rbi-gap").filter({ hasText: /^\+\d\.\d{2}$/ }).first()).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }

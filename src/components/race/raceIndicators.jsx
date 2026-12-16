@@ -82,7 +82,7 @@ export function buildOriginalExhibitionRows(t, originalExhibition) {
       tiers: TIER_KINDS.includes(kind)
         ? rankTiers(candidates, "min", { digits: 2 })
         : null,
-      // 6艇の位置の図（型3）に渡す値。展示タイムの行（rowFromIndicator）の values と同じ形: 艇番 → { value }
+      // 値の下の「一番速い艇との差」に使う値。展示タイムの行（rowFromIndicator）の values と同じ形: 艇番 → { value }
       values: new Map(candidates.map((c) => [c.boat, { value: c.value }])),
       formatValue,
       render: (p) => {
