@@ -380,6 +380,6 @@
   box-shadow: none;
 }
 /* チップで飛んだ先の場の見出しが、sticky のヘッダーに隠れない */
-.date-results__venue {
+.race-history-page .date-results__venue {
   scroll-margin-top: 72px;
 }
