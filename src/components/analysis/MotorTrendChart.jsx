@@ -12,9 +12,11 @@ import { TrendBadge } from "../common/TrendLegend.jsx";
 import { GridLines, TipSlot } from "../race/basic-info/TrendChart.jsx";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 import { useChartPick } from "../race/basic-info/useChartPick.js";
+import { wideChartHeight } from "../../pure/trendChartHeight.js";
+import { finalMarkBaseline, valueOnLine } from "../../pure/motorFinalMark.js";
 
 // 一覧の下に既定で並べるので低くする（前 250。visual-designer 12/12 の推移の図の高さの目安）
-const H = 200;
+const BASE_H = 200;
 const PAD = { l: 34, r: 76, t: 24, b: 36 };
 const dayOf = (date) => Date.parse(`${date}T00:00:00Z`) / 86400000;
 const slash = (date) => `${Number(date.slice(5, 7))}/${date.slice(8, 10)}`;
@@ -27,7 +29,7 @@ const signed = (v) => {
 };
 const fmt = (metric, v) => (metric === "exhibitionDiff" ? signed(v) : isEx(metric) ? v.toFixed(2) : v.toFixed(1));
 
-function scaleOf(seriesByBoat, metric, generationStart, today, W) {
+function scaleOf(seriesByBoat, metric, generationStart, today, W, H) {
   const all = [...seriesByBoat.values()].flat().map((p) => p.value);
   const step = isEx(metric) ? 0.02 : 5;
   const lo = Math.floor(Math.min(...all) / step) * step - step;
@@ -47,11 +49,20 @@ function scaleOf(seriesByBoat, metric, generationStart, today, W) {
 }
 
 // 選んだ艇の節の点の上に優出・優勝の印（F-044）。labelOf は節の初日 → 字（無ければ印なし）
-function FinalMarks({ points, labelOf, x, y }) {
+function markBaseline(p, selected, seriesByBoat, y, bottom) {
+  const ys = [...seriesByBoat]
+    .filter(([boat]) => boat !== selected)
+    .map(([, series]) => valueOnLine(series, p.date))
+    .filter((v) => v !== null)
+    .map((v) => y(v));
+  return finalMarkBaseline(y(p.value), ys, bottom);
+}
+
+function FinalMarks({ points, labelOf, x, y, selected, seriesByBoat, bottom }) {
   return points
     .filter((p) => !p.extended && labelOf.has(p.date))
     .map((p) => (
-      <text key={p.date} x={x(p.date)} y={y(p.value) - 9} textAnchor="middle" className="trc-axisnote mtc-final" fontWeight={700}>
+      <text key={p.date} x={x(p.date)} y={markBaseline(p, selected, seriesByBoat, y, bottom)} textAnchor="middle" className="trc-axisnote mtc-final" fontWeight={700}>
         {labelOf.get(p.date)}
       </text>
     ));
@@ -80,7 +91,7 @@ function Line({ points, boat, selected, showDots, x, y }) {
 }
 
 // 右端の値の札。上下へ逃がして図の中に収め、点から折れた引き出し線を付ける（visual-designer 11/24）
-function EndLabels({ seriesByBoat, selected, y, metric, W }) {
+function EndLabels({ seriesByBoat, selected, y, metric, W, H }) {
   const gap = 16;
   const items = [...seriesByBoat.entries()]
     .map(([boat, s]) => ({ boat, v: s[s.length - 1].value }))
@@ -103,7 +114,7 @@ function EndLabels({ seriesByBoat, selected, y, metric, W }) {
   ));
 }
 
-function Axis({ generationStart, today, firstDate, metric, x, W }) {
+function Axis({ generationStart, today, firstDate, metric, x, W, H }) {
   const { t } = useTranslation();
   const mid = new Date(((dayOf(generationStart) + dayOf(today)) / 2) * 86400000).toISOString().slice(0, 10);
   return (
@@ -144,7 +155,7 @@ function tipPropsOf(sel, pick, close, x, W) {
   return { point, leftPct: (x(point.date) / W) * 100, pinned: Boolean(pick?.pinned), onClose: close, latest: !pick };
 }
 
-function PickLayer({ px, py, selected, W, pointer }) {
+function PickLayer({ px, py, selected, W, H, pointer }) {
   return (
     <>
       {px !== null && (
@@ -159,13 +170,46 @@ function PickLayer({ px, py, selected, W, pointer }) {
   );
 }
 
-export default function MotorTrendChart({ seriesByBoat, metric, selected, generationStart, today, renderTip = null, finalLabels = null }) {
+// 縦軸の単位の字（率は %、展示タイムは秒、差は秒の差）
+function unitText(metric, t) {
+  if (metric === "exhibitionDiff") return t("analysis.motor.genTrend.unitSecDiff");
+  return isEx(metric) ? t("analysis.motor.genTrend.unitSec") : "%";
+}
+
+// 描く順: 選んだ艇を最後（いちばん上）にする
+function drawOrder(seriesByBoat, selected) {
+  const order = [...seriesByBoat.keys()].filter((b) => b !== selected);
+  return seriesByBoat.has(selected) ? [...order, selected] : order;
+}
+
+// 図の中身（格子・単位・軸・線・印・右端の札・押した点の面）。MotorTrendChart の枝を小さくするために分けた
+function ChartLayers({ seriesByBoat, metric, selected, generationStart, today, finalLabels, renderTip, x, y, ticks, W, H, order, tipProps, handlers }) {
+  const { t } = useTranslation();
+  const firstDate = [...seriesByBoat.values()].map((s) => s[0].date).sort()[0];
+  return (
+    <>
+      <GridLines ticks={ticks} y={y} x1={PAD.l} x2={W - PAD.r} label={(g) => (isEx(metric) ? fmt(metric, g) : Math.round(g))} />
+      <text x={PAD.l - 4} y={PAD.t - 8} className="trc-tick" textAnchor="end">
+        {unitText(metric, t)}
+      </text>
+      <Axis generationStart={generationStart} today={today} firstDate={firstDate} metric={metric} x={x} W={W} H={H} />
+      {order.map((boat) => (
+        <Line key={boat} points={seriesByBoat.get(boat)} boat={boat} selected={boat === selected} showDots={metric !== "exhibition" && boat === selected} x={x} y={y} />
+      ))}
+      {finalLabels && seriesByBoat.has(selected) && <FinalMarks points={seriesByBoat.get(selected)} labelOf={finalLabels} x={x} y={y} selected={selected} seriesByBoat={seriesByBoat} bottom={H - PAD.b} />}
+      <EndLabels seriesByBoat={seriesByBoat} selected={selected} y={y} metric={metric} W={W} H={H} />
+      {renderTip && <PickLayer px={tipProps && x(tipProps.point.date)} py={tipProps && y(tipProps.point.value)} selected={selected} W={W} H={H} pointer={handlers} />}
+    </>
+  );
+}
+
+export default function MotorTrendChart({ seriesByBoat, metric, selected, generationStart, today, renderTip = null, finalLabels = null, fit = false }) {
   const { t } = useTranslation();
   const [ref, W] = useChartWidth();
-  const { x, y, ticks } = scaleOf(seriesByBoat, metric, generationStart, today, W);
-  const firstDate = [...seriesByBoat.values()].map((s) => s[0].date).sort()[0];
-  const order = [...seriesByBoat.keys()].filter((b) => b !== selected);
-  if (seriesByBoat.has(selected)) order.push(selected);
+  // fit（/my の部品）: 広い部品では高さを伸ばす。ほかの画面は 200 のまま
+  const H = fit ? wideChartHeight(W, BASE_H) : BASE_H;
+  const { x, y, ticks } = scaleOf(seriesByBoat, metric, generationStart, today, W, H);
+  const order = drawOrder(seriesByBoat, selected);
   const boxRef = useRef(null);
   const sel = renderTip ? (seriesByBoat.get(selected) ?? []).filter((p) => !p.extended) : [];
   const { pick, close, handlers } = useChartPick({ xs: sel.map((p) => x(p.date)), key: `${selected}-${metric}`, W, boxRef });
@@ -175,17 +219,8 @@ export default function MotorTrendChart({ seriesByBoat, metric, selected, genera
     <div ref={boxRef}>
     <div className="trc-chartbox">
     <svg ref={ref} className="trc-svg mtc-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t(`analysis.motor.genTrend.title.${metric}`)}>
-      <GridLines ticks={ticks} y={y} x1={PAD.l} x2={W - PAD.r} label={(g) => (isEx(metric) ? fmt(metric, g) : Math.round(g))} />
-      <text x={PAD.l - 4} y={PAD.t - 8} className="trc-tick" textAnchor="end">
-        {metric === "exhibitionDiff" ? t("analysis.motor.genTrend.unitSecDiff") : isEx(metric) ? t("analysis.motor.genTrend.unitSec") : "%"}
-      </text>
-      <Axis generationStart={generationStart} today={today} firstDate={firstDate} metric={metric} x={x} W={W} />
-      {order.map((boat) => (
-        <Line key={boat} points={seriesByBoat.get(boat)} boat={boat} selected={boat === selected} showDots={metric !== "exhibition" && boat === selected} x={x} y={y} />
-      ))}
-      {finalLabels && seriesByBoat.has(selected) && <FinalMarks points={seriesByBoat.get(selected)} labelOf={finalLabels} x={x} y={y} />}
-      <EndLabels seriesByBoat={seriesByBoat} selected={selected} y={y} metric={metric} W={W} />
-      {renderTip && <PickLayer px={tipProps && x(tipProps.point.date)} py={tipProps && y(tipProps.point.value)} selected={selected} W={W} pointer={handlers} />}
+      <ChartLayers seriesByBoat={seriesByBoat} metric={metric} selected={selected} generationStart={generationStart} today={today} finalLabels={finalLabels}
+        renderTip={renderTip} x={x} y={y} ticks={ticks} W={W} H={H} order={order} tipProps={tipProps} handlers={handlers} />
     </svg>
     </div>
     {/* 押した節の値は図の下の決まった枠（TrendChart の TipSlot。推移の図の共通の形、オーナー 2026-12-01） */}

@@ -1,3 +1,5 @@
+import { useTodayCourse } from "../../hooks/useExhibitionCourseRows.js";
+import { todayCourseOf } from "../../pure/exhibitionCourse.js";
 import { recordsBeforeRace } from "../../pure/basicInfoStats.js";
 import BoatBadge from "./BoatBadge";
 import SixBoatCourseTable, { SixBoatCourseNotesPc } from "./SixBoatCourseTable";
@@ -50,6 +52,7 @@ function MiddleCards({
   baseline,
   flyingRowByBoat,
   currentMeetFlyingBoats,
+  maintenanceRows,
 }) {
   return (
     <>
@@ -60,14 +63,14 @@ function MiddleCards({
         periodAnchor={periodAnchor}
       />
       {/* ST考察（FR-1）。6艇分を並べるため選択中の選手に依存しない。
-          今日の進入コースはレース前には確定しないため、枠なり進入を想定して
-          艇番をそのままコースとして使う（日和のST考察も1号艇の抜出率が「-」で
-          あることからコース別＝枠なり進入想定の集計と判断した。spec.md FR-1） */}
+          展示進入が出ていればそのコース、出る前は枠なり進入を想定して艇番をコースとして使う
+          （日和のST考察も1号艇の抜出率が「-」であることからコース別＝枠なり進入想定の集計と
+          判断した。spec.md FR-1）。展示の後も艇番のままで、思考アシストと食い違っていた */}
       <RaceStConsiderationCard
         players={players}
         scopedByRacer={scopedBefore}
         baseline={baseline}
-        entryCourseOf={(p) => p.number}
+        entryCourseOf={(p) => todayCourseOf(maintenanceRows, p.number).course}
         flyingRowByBoat={flyingRowByBoat}
         currentMeetFlyingBoats={currentMeetFlyingBoats}
       />
@@ -95,19 +98,20 @@ export default function RaceWakuInfoTabBody({
   currentMeetFlyingBoats,
   venueData,
 }) {
-  const { techniqueStats, baseline, nigeRows } = venueData;
+  const { baseline, nigeRows } = venueData;
   const scopedBefore = recordsBeforeEachRace(scopedByRacer, raceId);
   const scopedRecords = selectedPlayer?.racerId
     ? scopedBefore[selectedPlayer.racerId]
     : null;
   const periodAnchor = periodAnchorOf(raceId);
-  const todayCourse = selectedPlayer?.number ?? null;
+  // 展示進入が出たら、ST考察・本日の想定コースは艇番でなくそのコースで見る
+  const { maintenanceRows, course } = useTodayCourse(raceId, selectedPlayer);
   const view = deriveCellView({
     scopedRecords,
     venueCode,
     metric: fold.metric,
     periodAnchor,
-    todayCourse,
+    todayCourse: course.todayCourse,
     openCell,
     t,
   });
@@ -140,7 +144,7 @@ export default function RaceWakuInfoTabBody({
             scopedRecords={scopedRecords}
             sixBoatStats={sixBoatStats}
             selectedNumber={selectedPlayer.number}
-            todayCourse={todayCourse}
+            {...course}
             view={view}
             openCell={openCell}
             toggleCell={toggleCell}
@@ -158,18 +162,17 @@ export default function RaceWakuInfoTabBody({
         baseline={baseline}
         flyingRowByBoat={flyingRowByBoat}
         currentMeetFlyingBoats={currentMeetFlyingBoats}
+        maintenanceRows={maintenanceRows}
       />
 
       <div className="rwit-lower">
         <LowerCards
-          t={t}
           raceId={raceId}
           players={sortedPlayers}
           scopedBefore={scopedBefore}
           periodAnchor={periodAnchor}
           sixBoatPeriod={sixBoatPeriod}
           nigeRows={nigeRows}
-          techniqueStats={techniqueStats}
         />
       </div>
     </div>

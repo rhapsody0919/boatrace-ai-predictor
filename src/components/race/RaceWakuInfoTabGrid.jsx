@@ -342,6 +342,7 @@ export function CourseGridCard(cardProps) {
           <TodayLines
             t={t}
             todayCourse={props.todayCourse}
+            courseFromExhibition={props.courseFromExhibition}
             wakuNari={view.wakuNari}
             scopedRecords={scopedRecords}
             wakuNariAll={wakuNariAll}

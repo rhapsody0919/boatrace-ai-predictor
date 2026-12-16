@@ -131,6 +131,14 @@
       "schedule": "10 16 * * *"
     },
     {
+      "path": "/api/cron/racer-st-ranking",
+      "schedule": "10 21 * * *"
+    },
+    {
+      "path": "/api/cron/racer-st-ranking",
+      "schedule": "40 21 * * *"
+    },
+    {
       "path": "/api/cron/racer-profiles",
       "schedule": "*/10 18-20 1 * *"
     },

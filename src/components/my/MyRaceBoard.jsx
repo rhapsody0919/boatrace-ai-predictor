@@ -1,21 +1,23 @@
+import { sizeOf } from "../../pure/layoutSize.js";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import InCautionBadge from "../race/InCautionBadge";
 import MyAddSheet from "./MyAddSheet.jsx";
 import MyPartFrame from "./MyPartFrame.jsx";
+import MyRacePicker from "./MyRacePicker.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
 import MyRaceBetTicket from "./MyRaceBetTicket.jsx";
 import {
-  MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRacePeriodWinRatePart, MyRaceRecent10Part,
+  MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
+  MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
 import RacePinButton from "./RacePinButton.jsx";
 import { HHMM_JST, neighborRaces, raceStateLabel } from "./myRaceState.js";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
-import { isRaceCancelled } from "../../utils/raceCancellation.js";
 import { parseRaceId } from "../../pure/raceId.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
 import { cachedAt, clearCache } from "../../services/core.js";
@@ -34,9 +36,13 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.before": MyRaceBeforePart,
   "myRace.recent10": MyRaceRecent10Part,
   "myRace.period.winRate": MyRacePeriodWinRatePart,
+  "myRace.period.top2Rate": MyRacePeriodTop2RatePart,
+  "myRace.period.top3Rate": MyRacePeriodTop3RatePart,
+  "myRace.period.avgSt": MyRacePeriodAvgStPart,
   "myRace.meet.score": MyRaceMeetScorePart,
   "myRace.meet.st": MyRaceMeetSt,
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
+  "myRace.motor.top3Rate": MyRaceMotorTop3RatePart,
   "myRace.bet.similarTop": MyRaceBetSimTop,
   "myRace.bet.manshu": MyRaceBetManshu,
   "myRace.bet.ticket": MyRaceBetTicket,
@@ -104,49 +110,6 @@ function RaceArrow({ race, dir }) {
     <Link className="my-race-head__arrow" to={`/my?race=${race.raceId}`} aria-label={t(`myBoard.race.${dir}`, { race: race.raceNumber })}>
       {mark}<br />{race.raceNumber}R
     </Link>
-  );
-}
-
-/**
- * 見るレースを選ぶ所（race-board.md §6「上にレースの会場と R を選ぶ所を置く」、承認の試作 12/01 の2つの選び）。
- * 選べるのは今日の開催の場と、その場の R だけ。R を選んだら /my?race= へ。開いているレースが今日のものならその場と R を選んだ状態
- */
-function MyRacePicker({ raceId }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const today = getTodayJST();
-  const { status, races, retry } = useRaceDay(today);
-  const nowHHMM = useNowHHMM(true);
-  const open = raceId ? parseRaceId(raceId) : null;
-  const openVenue = open?.date === today ? String(open.venueCode) : "";
-  // 選んだ場は開いているレースごとに持つ（前後の R で別のレースへ移ったら、その場に戻す）
-  const [chosen, setChosen] = useState({ forVenue: openVenue, venue: openVenue });
-  const venue = chosen.forVenue === openVenue ? chosen.venue : openVenue;
-  if (status === "failed") return <InlineFetchError onRetry={retry} />;
-  // venueCode は数（parseRaceId）のことも文字のこともある。select の値と比べるので "12" の形にそろえる
-  const venues = [...new Set((races ?? []).map((r) => String(Number(r.venueCode))))].sort((a, b) => a - b);
-  const venueRaces = (races ?? []).filter((r) => String(Number(r.venueCode)) === venue).sort((a, b) => a.raceNumber - b.raceNumber);
-  const pickRace = (e) => {
-    if (e.target.value) navigate(`/my?race=${e.target.value}`, { state: { myEntry: "my_page" } });
-  };
-  return (
-    <div className="my-race-pick" data-testid="my-race-pick">
-      <select className="my-race-pick__select" aria-label={t("myBoard.race.pickVenue")} value={venue}
-        disabled={status !== "ready" || venues.length === 0} onChange={(e) => setChosen({ forVenue: openVenue, venue: e.target.value })}>
-        <option value="">{venues.length === 0 && status === "ready" ? t("myBoard.race.pickNone") : t("myBoard.race.pickVenue")}</option>
-        {venues.map((code) => <option key={code} value={code}>{t(`venues.${code}`)}</option>)}
-      </select>
-      <select className="my-race-pick__select" aria-label={t("myBoard.race.pickRace")}
-        value={venueRaces.some((r) => r.raceId === raceId) ? raceId : ""} disabled={!venue} onChange={pickRace}>
-        <option value="">{t("myBoard.race.pickRace")}</option>
-        {venueRaces.map((r) => {
-          // 締切の時刻を付け、中止と締切の過ぎた R に印（どれが今売っているかを選びの中で分かるように。ファン評価 P2）
-          const time = String(r.startTime ?? "").slice(0, 5);
-          const mark = isRaceCancelled(r) ? t("myBoard.race.pickCancelled") : time && time <= nowHHMM ? t("myBoard.race.pickClosed") : "";
-          return <option key={r.raceId} value={r.raceId}>{`${r.raceNumber}R ${time}${mark}`.trim()}</option>;
-        })}
-      </select>
-    </div>
   );
 }
 
@@ -265,6 +228,8 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
   // 足せる部品を全部入れたら押せない（分母と同じ数。保存の上限12より先に来る）
   const full = items.length >= Math.min(kind.max, LAYOUT_LIMIT);
   const byKey = new Map(items.map((it, i) => [keys[i], it]));
+  // 大きさを1つでも選んだ板だけ格子（段・幅）で並べる。選ばない板は今まで通り（同じ行の部品の高さがそろう、#4993）
+  const sized = items.some((it) => Object.values(sizeOf(it)).some((v) => v !== null));
   return (
     <>
       <MyRacePicker raceId={raceId} />
@@ -275,7 +240,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
           <button type="button" className="my-dashboard__reset" onClick={edit.resetDefaults}>{t("myBoard.resetDefaults")}</button>
         </div>
       ) : (
-        <div className={`my-dashboard__parts${drag ? " my-dashboard--dragging" : ""}`} data-testid="my-race-board" data-race-id={raceId}>
+        <div className={`my-dashboard__parts${sized ? " my-dashboard__parts--sized" : ""}${drag ? " my-dashboard--dragging" : ""}`} data-testid="my-race-board" data-race-id={raceId}>
           {order.map((key) => {
             const item = byKey.get(key);
             const i = keys.indexOf(key);
@@ -284,7 +249,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
               <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)}
                 editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
                 onUp={() => edit.moveTo(key, keys[i - 1])} onDown={() => edit.moveTo(key, keys[i + 1])}
-                onRemove={() => edit.removePart(i)} removeLabel={t("myBoard.race.menuRemove")} lifted={drag?.key === key} grabbed={grabbed === key} gripProps={gripProps(key, i)}>
+                onRemove={() => edit.removePart(i)} removeLabel={t("myBoard.race.menuRemove")} item={item} onSize={(size) => edit.sizePart(key, size)} lifted={drag?.key === key} grabbed={grabbed === key} gripProps={gripProps(key, i)}>
                 {Body ? <Body raceId={raceId} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
               </MyPartFrame>
             );

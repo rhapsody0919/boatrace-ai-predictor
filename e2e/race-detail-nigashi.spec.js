@@ -62,9 +62,9 @@ test("2号艇の進入2コースの走のうち、逃げで1着を取られた�
   await expect(note).toContainText("選手の特徴を表す値ではありません");
   // 事実の記録なので「結果を保証しない」の断りは付けない（オーナー 2026-11-25）
   await expect(card).not.toContainText("保証");
-  // 右の列（決まり手のカードと同じ列）の上に置く。PC の下の段は3列のまま、スマホでは逃げのカードの直後に来る
+  // 右の列に置く。決まり手傾向の節は外した（オーナー 2026-12-15）ので、この列はこのカードだけ。スマホでは逃げのカードの直後に来る
   await expect(page.locator(".race-split__side > [data-testid=nigashi-card]")).toHaveCount(1);
-  await expect(card.locator("xpath=following-sibling::*[1]")).toHaveClass(/rwit-card/);
+  await expect(card.locator("xpath=following-sibling::*")).toHaveCount(0);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);

@@ -61,8 +61,8 @@ function EndMark({ e, x0 }) {
  * 艇でない系列は boat の代わりに { label, tone } と、群（group、例 上位・下位）と副の文字（sub）を持てる。
  * groupGap は群の間を余計にあける幅。valueClassName は図ごとの試験が値の文字を探すための名
  */
-export function EndLegend({ items, x0, top, bottom, groupGap = 0, valueClassName = "" }) {
-  return endLabelLayout(items, { gap: 14, top, bottom, groupGap }).map((e) => (
+export function EndLegend({ items, x0, top, bottom, groupGap = 0, gap = 14, valueClassName = "" }) {
+  return endLabelLayout(items, { gap, top, bottom, groupGap }).map((e) => (
     <g key={e.boat ?? e.label} className="tl-end">
       <line
         x1={e.px + 3}
@@ -96,7 +96,7 @@ function PickRow({ label, items }) {
           <p className="tl-pick-label">{label}</p>
           <ul className="tl-pick-values">
             {items.map((it) => (
-              <li key={it.boat ?? it.label}>
+              <li key={it.boat ?? it.label} className={it.groupStart ? "tl-pick-break" : undefined}>
                 {it.boat != null ? (
                   <span
                     className="tl-pick-badge"

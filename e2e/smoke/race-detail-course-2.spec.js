@@ -146,8 +146,9 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 日付は注でなく「?」の頭の「集計期間: …」に出す（案B、オーナー 2026-11-30）
     const note = page.getByText("最新の集計です（レース日の値ではありません）");
     await expect(note.first()).toBeVisible({ timeout: 30000 });
-    await expect(note).toHaveCount(2);
-    await page.locator(".rwit-as-of .term-hint__button").first().click();
+    // 決まり手傾向の節を外したので、注記は逃げシミュレーションの1枚だけ（オーナー 2026-12-15）
+    await expect(note).toHaveCount(1);
+    await page.locator(".nsc-as-of .term-hint__button").first().click();
     await expect(page.locator(".term-hint__popover")).toContainText(
       // 日付は枠別情報のほかの「?」と同じ斜線の形（H5、オーナー承認 2026-12-11）
       /集計期間: \d{4}\/\d{2}\/\d{2}〜\d{4}\/\d{2}\/\d{2}/,
@@ -166,12 +167,9 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 当日のレース（時計は上で 2026-09-29 に固定している）では出さない
     await page.goto("/race/2026-09-29-02-12");
     await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
-    // 注記の出る2枚（逃げシミュレーション・決まり手傾向）の中身が読み込まれてから
+    // 注記の出る逃げシミュレーションの中身が読み込まれてから
     // 数える。カードの枠だけ見て数えると、読み込み前の 0 件で素通りする
     await expect(page.locator(".nsc-fill").first()).toBeVisible({
-      timeout: 30000,
-    });
-    await expect(page.locator(".rwit-tech-row").first()).toBeVisible({
       timeout: 30000,
     });
     await expect(page.getByText(/最新の集計です（/)).toHaveCount(0);

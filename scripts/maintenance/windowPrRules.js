@@ -2,7 +2,11 @@
  * window-pr.js の部品: 窓口が PR を入れてよいかの判定（gh・git に触れない純粋な関数）。
  * 自動マージの条件（owner-session「自動マージ」、オーナー 2026-11-23 決定・11-30 に戻した）:
  *   1 check が全部 pass か skipping（guard-weakening も。赤は持ち主へ返す）
- *   2 CODEOWNERS の場所・.claude/・AGENTS.md を触る PR はオーナー
+ *   2 オーナーに回す物（2026-12-16 に絞った）:
+ *     - CODEOWNERS の場所（鍵・配備・依存・本番 DB・CODEOWNERS 自身）は、GitHub の ruleset が持ち主の
+ *       Approve を要らせる。Approve が無ければ mergeState が BLOCKED、あれば CLEAN になるので、CLEAN なら入れる
+ *     - .claude/・AGENTS.md は GitHub が止めないので、オーナーがこの窓口の会話で承認した物だけ入れる
+ *     - 関所の本体・lint は CODEOWNERS から外し、窓口が入れて後で一覧を報告する
  *   3 画面が変わる PR は、本文かコメントに「ファン評価: N周、P0 0・P1 0」か「ファン評価: 対象なし」
  *   4 定時の配備の前後（凍結）はマージしない
  * 止め置き（オーナーが止めた PR）は理由つきで外す。
@@ -118,10 +122,19 @@ export function classify(pr) {
   if (bad.length > 0)
     return { verdict: "red", detail: bad.map((c) => c.name).join(",") };
   if (pr.mergeState === "DIRTY") return { verdict: "conflict" };
+  const owned = ownerFiles(pr.files, pr.patterns);
+  const coded = owned.filter((f) =>
+    pr.patterns.some((p) => matchesPattern(f, p)),
+  );
+  // CODEOWNERS の場所は、持ち主の Approve が無い間 GitHub が BLOCKED にする
+  if (pr.mergeState === "BLOCKED" && coded.length > 0)
+    return { verdict: "owner", detail: `GitHub の Approve 待ち: ${coded.join(" ")}` };
   if (pr.mergeState !== "CLEAN")
     return { verdict: "notclean", detail: pr.mergeState };
-  const owned = ownerFiles(pr.files, pr.patterns);
-  if (owned.length > 0) return { verdict: "owner", detail: owned.join(" ") };
+  // CLEAN なら CODEOWNERS の場所は Approve 済み。残りの .claude/・AGENTS.md は会話の承認が要る
+  const charter = owned.filter((f) => !coded.includes(f));
+  if (charter.length > 0 && !pr.ownerApproved)
+    return { verdict: "owner", detail: charter.join(" ") };
   // ownerApproved: オーナーがこの窓口の会話でその PR のマージを直接承認した物（3 を飛ばす）
   if (!pr.ownerApproved && pr.files.some(isScreenFile) && !hasFanEval(pr.texts))
     return { verdict: "nofan" };

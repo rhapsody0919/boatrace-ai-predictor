@@ -624,6 +624,14 @@
   white-space: nowrap;
 }
 
+/* 差と順位（「+8.9・6基中1位」）も列の幅に数えない。長くなった字で表が広がり、375px で右の3連率が切れた。足りなければ「・」の後ろで折る */
+.motor-waku-n.motor-rate-gap {
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
+}
+
 .motor-waku-n {
   display: block;
   font-size: var(--font-size-2xs);
@@ -791,4 +799,32 @@ td.rate.is-small-sample {
   .motor-venue-rank-total {
     font-size: var(--font-size-2xs);
   }
+}
+
+/* 展示STの表（StPredictabilityChart）。375px で右の列が黙って切れていた。枠番の列を固定し、
+   右の「›」と影で続きを知らせる（モーターのコース別成績 MotorWakuStatsGrid と同じ型）。
+   .motor-ranking-table は他の表でも使うので、この表のクラス（st-pred-）で指す */
+.st-pred-hint {
+  --hscroll-fade-color: var(--surface-card);
+}
+
+.st-pred-table th:first-child,
+.st-pred-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-card);
+}
+
+.st-pred-table thead th:first-child {
+  background: var(--surface-page);
+}
+
+.st-pred-table .motor-ranking-row:hover td:first-child {
+  background: var(--surface-page);
+}
+
+/* 固定した列の右の線は、横に送ったとき（「‹」が出ているとき）だけ引く */
+.st-pred-hint:has(> .hscroll-less) .st-pred-table :is(th, td):first-child {
+  box-shadow: inset -1px 0 0 var(--hscroll-edge-line, var(--border-hairline));
 }

@@ -128,3 +128,16 @@
     top: 80px;
   }
 }
+
+/* PC（1200px 以上）は字の段（注14・本文16、オーナー承認 2026-12-09）。本文の枠は 1200px で中央、2列（2fr｜1fr）は 1024px 以上のまま */
+@media (min-width: 1200px) {
+  .meet-page__source,
+  .meet-page__note,
+  .meet-page__meta {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .meet-page__grade {
+    font-size: var(--font-size-pc-note);
+  }
+}

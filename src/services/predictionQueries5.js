@@ -176,10 +176,11 @@ export async function getRookiesToday(date) {
   const rows = assertNotCut(rookieRows ?? [], `rookie_daily(${date})`);
   const monthlyAvg = dailyRows?.[0]?.rookie_monthly_avg ?? [];
   const raceIds = [...new Set(rows.flatMap((r) => r.race_ids))];
-  if (raceIds.length === 0) return { rows, races: new Map(), entriesByRacer: new Map(), monthlyAvg };
-  const [raceRows, entryRows] = await Promise.all([
+  if (raceIds.length === 0) return { rows, races: new Map(), entriesByRacer: new Map(), monthlyAvg, finishByRace: new Map() };
+  const [raceRows, entryRows, resultRows] = await Promise.all([
     fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
     fetchAllByIn("race_entries", "race_id, boat_number, racer_id, player_name, grade", "race_id", raceIds),
+    fetchAllByIn("race_results", "race_id, rank1, rank2, rank3, rank4, rank5, rank6", "race_id", raceIds),
   ]);
   const races = new Map(
     raceRows.map((r) => [
@@ -199,5 +200,5 @@ export async function getRookiesToday(date) {
     if (!entriesByRacer.has(e.racer_id)) entriesByRacer.set(e.racer_id, new Map());
     entriesByRacer.get(e.racer_id).set(e.race_id, { boat: e.boat_number, name: normalizeRacerName(e.player_name), grade: e.grade });
   }
-  return { rows, races, entriesByRacer, monthlyAvg };
+  return { rows, races, entriesByRacer, monthlyAvg, finishByRace: finishMapOf(resultRows) };
 }

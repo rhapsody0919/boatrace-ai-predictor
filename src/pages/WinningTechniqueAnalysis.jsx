@@ -231,7 +231,7 @@ function TabInfo({ t, i18n, activeTab }) {
     returnObjects: true,
   });
   return (
-    <div>
+    <div className="wt-info-body">
       <h2>{info.title}</h2>
 
       <div className="info-card">
@@ -259,7 +259,7 @@ function TabInfo({ t, i18n, activeTab }) {
 
       {i18n.resolvedLanguage === "ja" &&
         BLOG_LINKS[activeTab] && (
-          <div className="info-card">
+          <div className="info-card wt-info-article">
             <h3>{t("analysisPage.articleHeading")}</h3>
             <p>
               <Link to={BLOG_LINKS[activeTab]}>
@@ -274,7 +274,7 @@ function TabInfo({ t, i18n, activeTab }) {
 
 function NoticeCard({ t }) {
   return (
-      <div className="info-card">
+      <div className="info-card wt-info-notice">
         <h3>{t("analysisPage.noticeHeading")}</h3>
         <ul>
           {t("analysisPage.notice.items", { returnObjects: true }).map(
@@ -356,7 +356,7 @@ function WinningTechniqueAnalysis() {
             initialRaceId={initialRaceId}
           />
 
-          <section className="info-section">
+          <section className="info-section wt-info-section">
             {/* BOA-822（機能フラグの側）: 旧指数の説明は出さない。注意度の中身は InCautionAccuracyChart の中に書く */}
             {TAB_KEYS.includes(activeTab) &&
               activeTab !== "volatility" && (

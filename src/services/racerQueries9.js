@@ -52,3 +52,22 @@ const shiftMonth = (date, months) => {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1 + months, d)).toISOString().slice(0, 10);
 };
+
+/**
+ * スタートの速さランキングの元の表 racer_st_ranking（1選手1行の件数と合計）を全部取る。載せる線・順位・帯は src/pure/racerStRanking.js。
+ * 行は約1,600で 1000 を超えるので .range() のページで読み切る。失敗は client の throwOnError で例外になり、そのまま上へ（ADR-0069）
+ */
+export function getRacerStRankingRows() {
+  return withCache("racer-st-ranking-v1", () =>
+    fetchAllPages((a, b) =>
+      supabase
+        .from("racer_st_ranking")
+        .select("racer_id, racer_class, window_runs, ranked_runs, top_count, rank_sum, st_sum, st_sumsq, rel_sum, rel_sumsq, rel_runs, course1_runs, window_start, window_end, window_size, rule_version")
+        .order("racer_id")
+        .range(a, b),
+    ),
+    undefined,
+    // 0行（まだ集計していない）は保存しない。集計が始まった後に古い「0行」を見せ続けない
+    (rows) => rows.length > 0,
+  );
+}

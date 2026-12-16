@@ -223,3 +223,33 @@ a.meet-ranking__name:hover {
 .meet-ranking__row.is-excluded .meet-ranking__c-rank {
   color: var(--text-secondary);
 }
+
+/* PC（1200px 以上）は字の段（注14・本文16・表の数字18、オーナー承認 2026-12-09）。13px 未満の直書きを段に寄せる。1199px 以下は今のまま */
+@media (min-width: 1200px) {
+  .meet-ranking__sub,
+  .meet-ranking__table th,
+  .meet-ranking__c-class,
+  .meet-ranking__line,
+  .meet-ranking__line span,
+  .meet-ranking__line2,
+  .meet-ranking__reason {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .meet-ranking__filter button {
+    font-size: var(--font-size-pc-body);
+  }
+
+  .meet-ranking__c-rate > span {
+    font-size: var(--font-size-pc-num);
+  }
+
+  .meet-ranking__c-rank,
+  .meet-ranking__table td.meet-ranking__c-racer {
+    font-size: var(--font-size-pc-body);
+  }
+
+  .meet-ranking__c-class {
+    width: 4.4em;
+  }
+}

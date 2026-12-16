@@ -1,6 +1,7 @@
 // 図2の SVG の中身を分けた部品（LearningDiagram から分離）
 
 import TreeGlyph from "./TreeGlyph";
+import "./DiagramText.css";
 
 function LearningDefs() {
   return (
@@ -53,12 +54,12 @@ function LearningV1Trees() {
         textAnchor="middle"
         fontSize="12"
         fontFamily="system-ui, sans-serif"
-        fill="#059669"
+        className="poirot-dg-green"
         fontWeight="700"
       >
         V1 ランダムフォレスト
       </text>
-      <text x="175" y="48" textAnchor="middle" fontSize="10" fill="#047857">
+      <text x="175" y="48" textAnchor="middle" fontSize="10" className="poirot-dg-green">
         「100本の木の多数決」
       </text>
 
@@ -66,16 +67,16 @@ function LearningV1Trees() {
       <TreeGlyph x={140} y={70} color="#059669" />
       <TreeGlyph x={215} y={70} color="#059669" />
       <TreeGlyph x={290} y={70} color="#10b981" />
-      <text x="65" y="122" textAnchor="middle" fontSize="8" fill="#047857">
+      <text x="65" y="122" textAnchor="middle" fontSize="8" className="poirot-dg-green">
         木1
       </text>
-      <text x="140" y="122" textAnchor="middle" fontSize="8" fill="#047857">
+      <text x="140" y="122" textAnchor="middle" fontSize="8" className="poirot-dg-green">
         木2
       </text>
-      <text x="215" y="122" textAnchor="middle" fontSize="8" fill="#047857">
+      <text x="215" y="122" textAnchor="middle" fontSize="8" className="poirot-dg-green">
         木3
       </text>
-      <text x="290" y="122" textAnchor="middle" fontSize="8" fill="#047857">
+      <text x="290" y="122" textAnchor="middle" fontSize="8" className="poirot-dg-green">
         …木100
       </text>
 
@@ -124,7 +125,7 @@ function LearningV1Trees() {
 function LearningV1V2Mid() {
   return (
     <>
-      <rect x="90" y="164" width="170" height="42" rx="6" fill="#059669" />
+      <rect x="90" y="164" width="170" height="42" rx="6" fill="#047857" />
       <text
         x="175"
         y="182"
@@ -140,13 +141,13 @@ function LearningV1V2Mid() {
         → 確率のできあがり
       </text>
 
-      <text x="175" y="228" textAnchor="middle" fontSize="9" fill="#475569">
+      <text x="175" y="228" textAnchor="middle" fontSize="9" className="poirot-dg-note">
         各木はデータも見る特徴量もランダムに変えて学習。
       </text>
-      <text x="175" y="243" textAnchor="middle" fontSize="9" fill="#475569">
+      <text x="175" y="243" textAnchor="middle" fontSize="9" className="poirot-dg-note">
         1本1本は粗くても、間違いが互いに打ち消し合い
       </text>
-      <text x="175" y="258" textAnchor="middle" fontSize="9" fill="#475569">
+      <text x="175" y="258" textAnchor="middle" fontSize="9" className="poirot-dg-note">
         平均すると安定した予測になる（バギング）
       </text>
 
@@ -157,12 +158,12 @@ function LearningV1V2Mid() {
         textAnchor="middle"
         fontSize="12"
         fontFamily="system-ui, sans-serif"
-        fill="#4f46e5"
+        className="poirot-dg-indigo"
         fontWeight="700"
       >
         V2 LightGBM
       </text>
-      <text x="525" y="48" textAnchor="middle" fontSize="10" fill="#4338ca">
+      <text x="525" y="48" textAnchor="middle" fontSize="10" className="poirot-dg-indigo">
         「間違いを直しながら積み上げ」
       </text>
 
@@ -192,19 +193,19 @@ function LearningV1V2Mid() {
         y="94"
         textAnchor="middle"
         fontSize="12"
-        fill="#4f46e5"
+        className="poirot-dg-indigo"
         fontWeight="700"
       >
         …
       </text>
 
-      <text x="425" y="122" textAnchor="middle" fontSize="8" fill="#4338ca">
+      <text x="425" y="122" textAnchor="middle" fontSize="8" className="poirot-dg-indigo">
         木1: 大まかに予測
       </text>
-      <text x="510" y="136" textAnchor="middle" fontSize="8" fill="#4338ca">
+      <text x="510" y="136" textAnchor="middle" fontSize="8" className="poirot-dg-indigo">
         木2: 木1の外した分を学習
       </text>
-      <text x="595" y="122" textAnchor="middle" fontSize="8" fill="#4338ca">
+      <text x="595" y="122" textAnchor="middle" fontSize="8" className="poirot-dg-indigo">
         木3: さらに補正
       </text>
 
@@ -260,13 +261,13 @@ function LearningV2Sum() {
         → 確率のできあがり
       </text>
 
-      <text x="525" y="228" textAnchor="middle" fontSize="9" fill="#475569">
+      <text x="525" y="228" textAnchor="middle" fontSize="9" className="poirot-dg-note">
         前の木が外した分「だけ」を次の木が学ぶ。
       </text>
-      <text x="525" y="243" textAnchor="middle" fontSize="9" fill="#475569">
+      <text x="525" y="243" textAnchor="middle" fontSize="9" className="poirot-dg-note">
         数百本重ねると細かいパターンまで拾える
       </text>
-      <text x="525" y="258" textAnchor="middle" fontSize="9" fill="#475569">
+      <text x="525" y="258" textAnchor="middle" fontSize="9" className="poirot-dg-note">
         （勾配ブースティング）
       </text>
     </>

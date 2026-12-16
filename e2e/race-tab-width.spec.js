@@ -12,7 +12,7 @@ const RACE = "/race/2026-10-09-20-09";
 const TABS = [
   "基本情報",
   "龍神ソナー",
-  "イン崩れ",
+  "AI予想", // 2026-12-16 にタブ名のフラグを true にし、ja は「イン崩れ」から「AI予想」へ
   "今節",
   "直前情報",
   "枠別情報",
@@ -322,7 +322,7 @@ for (const width of [1440, 1920]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: "イン崩れ" }).first().click();
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
     const tab = page
       .locator(".in-caution-tab")
       .first();

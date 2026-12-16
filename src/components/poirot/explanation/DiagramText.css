@@ -1,0 +1,12 @@
+/* /poirot の図の字のうち、ページの背景に直接乗る物の色（ダークで沈まないよう意味トークンで持つ）。図形の塗りの上の字は SVG の fill のまま */
+.poirot-dg-note {
+  fill: var(--text-secondary);
+}
+
+.poirot-dg-green {
+  fill: var(--color-success-dark-text);
+}
+
+.poirot-dg-indigo {
+  fill: var(--color-info-text);
+}

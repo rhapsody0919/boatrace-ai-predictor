@@ -18,17 +18,21 @@
 /* PC で文字と割合が離れすぎない（ui-layout.md、BOA-881） */
 .outer-alert__list { max-width: 720px; list-style: none; margin: 0; padding: 0; }
 .outer-alert__row {
-  display: grid; grid-template-columns: 5.4em 6em minmax(0, 1fr) auto; gap: 0.25rem 0.5rem; align-items: center;
+  display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 0.25rem 0.6rem; align-items: center;
   min-height: 44px; padding: 0.5rem 0.15rem; border-bottom: 1px solid var(--border-hairline);
   color: var(--text-primary); text-decoration: none; font-size: var(--font-size-sm);
 }
-.outer-alert__time { font-weight: 700; font-variant-numeric: tabular-nums; }
-.outer-alert__time small,
-.outer-alert__pct small { font-weight: 400; font-size: var(--font-size-xs); color: var(--text-secondary); }
-.outer-alert__race { font-size: var(--font-size-sm); color: var(--text-secondary); }
+.outer-alert__time { font-variant-numeric: tabular-nums; }
+.outer-alert__who { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.outer-alert__race { font-size: var(--font-size-xs); color: var(--text-secondary); white-space: nowrap; }
 .outer-alert__boat { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
-.outer-alert__pct { font-size: var(--font-size-md); font-variant-numeric: tabular-nums; text-align: right; }
-.outer-alert__sub { grid-column: 1 / -1; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.outer-alert__nw { white-space: nowrap; }
+.outer-alert__fig { display: flex; flex-direction: column; align-items: flex-end; min-width: 5.5em; text-align: right; }
+.outer-alert__fig small { font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.outer-alert__pct { font-size: var(--font-size-md); font-variant-numeric: tabular-nums; }
+/* 着。3着内は ✓ つきの緑（6号艇の艇色の緑とは背景のある札で区別）、圏外は枠なしの灰字（ダークで枠が溶ける） */
+.outer-alert__rank { font-weight: 700; font-size: var(--font-size-md); color: var(--text-secondary); padding: 0 0.5rem; }
+.outer-alert__rank--hit { background: var(--color-success-bg); color: var(--color-success-text); border-radius: 999px; }
 .outer-alert__fold { margin-top: 0.5rem; }
 .outer-alert__fold summary {
   display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none;
@@ -79,5 +83,5 @@
      auto-fit にすると、新人の読み込みの間はアラートが全幅になり、新人が着いた時に半分へ縮んでずれる */
   .outer-alert { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
   .outer-alert--top { min-height: 360px; }
-  .outer-alert__disc { margin-bottom: 0; }
+  .outer-alert__disc { margin-bottom: 0; grid-column: 1 / -1; }
 }

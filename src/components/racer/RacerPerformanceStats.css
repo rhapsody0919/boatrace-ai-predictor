@@ -289,9 +289,11 @@ tr.racer-vc-row-highlight td:first-child {
   white-space: nowrap;
 }
 
+/* 見出しも折らない。375px で「出走/数」「勝/数」と折れた（監査 2026-12-16）。見出しは最長でも5文字 */
 .racer-return-rate-table th {
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .racer-analysis-tools-link {

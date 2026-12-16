@@ -1,4 +1,5 @@
 import "./RacerNewsList.css";
+import { formatNewsDate } from "../../pure/racerNewsDate.js";
 
 /**
  * 選手個別ページのニュース一覧
@@ -20,6 +21,14 @@ export default function RacerNewsList({ news }) {
       {news.map((item) => (
         <article className="racer-news-item" key={item.id}>
           <h3>{item.title}</h3>
+          {formatNewsDate(item) && (
+            <p className="racer-news-date">
+              <time dateTime={item.published_at.slice(0, 10)}>
+                {formatNewsDate(item)}
+              </time>
+              の記事
+            </p>
+          )}
           <p>{item.summary}</p>
           <a
             href={item.source_url}

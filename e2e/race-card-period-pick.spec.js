@@ -69,7 +69,7 @@ test("図を押すと、その期に縦の点線を引き、図の下の枠に�
   await routePeriods(page);
   const box = await openBox(page);
   const pick = box.locator(".tl-pick");
-  await expect(pick).toHaveText("図を押すと、その時点の値");
+  await expect(pick).toHaveText("図を押すと、その時点の値が出る");
   const before = (await pick.boundingBox()).height;
 
   await clickPeriod(box, 3);
@@ -92,7 +92,7 @@ test("図を押すと、その期に縦の点線を引き、図の下の枠に�
   // 同じ期をもう一度押すと閉じる
   await clickPeriod(box, 3);
   await expect(box.locator(".tl-pick-line")).toHaveCount(0);
-  await expect(pick).toHaveText("図を押すと、その時点の値");
+  await expect(pick).toHaveText("図を押すと、その時点の値が出る");
 });
 
 test("キーボードの ← → Home End で期を選び、Esc で閉じる。指標を替えると選びを捨てる", async ({

@@ -10,10 +10,12 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
+import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
+  alertResultLabel as resultLabel,
   judgeAlerts,
   listAlerts,
   splitByDeadline,
@@ -26,6 +28,10 @@ const FIRST_OPEN = 6; // 同じ /today のイン崩れの一覧と同じ件数
 const TOP_OPEN = 3; // トップは締切の近い3件と /today への入口（オーナー 2026-12-10「質問3は b」）
 // 全国の全レースの3着内の割合（研究の確認の期 2024-01-01〜2025-12-02、新人の艇を除く。帯の実績と同じ期間）
 const BASE_TOP3 = { 5: "38.2%", 6: "30.4%" };
+
+// 見出しの「?」の中身。1行の短い見出しにするため、仕組みの説明はここへ移した（オーナー 12/16 案C）
+const LEAD_EXPLANATION =
+  "AI の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに「5号艇アラート」「6号艇アラート」を付けます。全国の今日のレースが対象で、締切の近い順に並べています。行の右の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着内に入った割合です。";
 
 const fmt = (n) => n.toLocaleString("ja-JP");
 const pct = (hit, n) => `${Math.round((hit / n) * 100)}%`;
@@ -56,62 +62,58 @@ function useTodayAlerts() {
   return state;
 }
 
-function Racer({ entries, it }) {
-  const e = entries.get(it.race_id)?.get(it.boat);
-  if (!e) return null;
-  return (
-    <>
-      <span translate="no">{e.name}</span> {e.grade}
-    </>
-  );
-}
-
-/** 締切の後の行の着（未確定・着の無い艇も出す） */
-function resultLabel(it, finish) {
-  const f = finish.get(it.race_id);
-  if (!f) return "未確定";
-  return f.has(it.boat) ? `${f.get(it.boat)}着` : "着なし";
-}
-
-function AlertRow({ it, entries, result = null, day = "今日" }) {
+/** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
+export function AlertRow({ it, entries, result = null }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const tab = result ? "result" : "aiPrediction";
+  const e = entries.get(it.race_id)?.get(it.boat);
   return (
     <li>
       <Link
         to={localize(`/race/${it.race_id}?tab=${tab}`)}
         className="outer-alert__row"
       >
-        <span className="outer-alert__time">
-          <small>締切</small> {it.start_time ?? "—"}
-        </span>
-        <span className="outer-alert__race" translate="no">
-          {t(`venues.${it.venue_code}`)} {it.race_number}R
-        </span>
-        <span className="outer-alert__boat">
-          <BoatBadge n={it.boat} size="sm" />
-          {it.boat}号艇
+        <b className="outer-alert__time">{it.start_time ?? "—"}</b>
+        <span className="outer-alert__who">
+          <span className="outer-alert__race" translate="no">
+            {t(`venues.${it.venue_code}`)} {it.race_number}R
+          </span>
+          <span className="outer-alert__boat">
+            <span role="img" aria-label={`${it.boat}号艇`} data-testid="outer-alert-boat">
+              <BoatBadge n={it.boat} size="sm" />
+            </span>
+            {e && (
+              <>
+                <b translate="no">{e.name}</b>{" "}
+                <small className="outer-alert__nw">{e.grade}</small>
+              </>
+            )}
+          </span>
         </span>
         {result ? (
-          <b className="outer-alert__pct">{result}</b>
+          <span className="outer-alert__fig">
+            <span className={`outer-alert__rank${result.hit ? " outer-alert__rank--hit" : ""}`} data-testid="outer-alert-result">
+              {result.hit ? "✓ " : ""}
+              {result.text}
+            </span>
+            <small>過去 {pct(it.past.hit, it.past.n)}</small>
+          </span>
         ) : (
-          <b className="outer-alert__pct">
-            <small>3着内</small> {pct(it.past.hit, it.past.n)}
-          </b>
+          <span className="outer-alert__fig">
+            <b className="outer-alert__pct">{pct(it.past.hit, it.past.n)}</b>
+            <small className="outer-alert__nw">過去の{it.boat}号艇が3着内</small>{" "}
+            <small className="outer-alert__nw">
+              {fmt(it.past.n)}件中{fmt(it.past.hit)}件
+            </small>
+          </span>
         )}
-        <span className="outer-alert__sub">
-          {day}は <Racer entries={entries} it={it} />
-          {"　"}同じくらいの見込みだった{it.boat}号艇 {fmt(it.past.n)}件中
-          {fmt(it.past.hit)}
-          件が3着内
-        </span>
       </Link>
     </li>
   );
 }
 
-function AlertList({ items, entries, finish = null, day = "今日" }) {
+function AlertList({ items, entries, finish = null }) {
   return (
     <ol className="outer-alert__list">
       {items.map((it) => (
@@ -119,7 +121,6 @@ function AlertList({ items, entries, finish = null, day = "今日" }) {
           key={`${it.race_id}-${it.boat}`}
           it={it}
           entries={entries}
-          day={day}
           result={finish && resultLabel(it, finish)}
         />
       ))}
@@ -155,7 +156,7 @@ function YesterdayRecap() {
         <b>昨日（{md}）のアラート {state.items.length}件</b>
         <span>確定 {done.n}件中{done.hit}件が3着内（締切の遅い3件を下に）</span>
       </p>
-      <AlertList items={state.items.slice(-3)} entries={state.entries} finish={state.finish} day="昨日" />
+      <AlertList items={state.items.slice(-3)} entries={state.entries} finish={state.finish} />
     </div>
   );
 }
@@ -230,11 +231,9 @@ function TodayCard({ items, entries, finish, compact }) {
   const phase = alertPhase({ count: items.length, openCount: split.open.length, nowHHMM });
   return (
     <section className="outer-alert__card" data-testid="outer-alert-today">
-      <h2>外枠が絡みやすいレース</h2>
-      <p className="outer-alert__lead">
-        AI
-        の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに「5号艇アラート」「6号艇アラート」を付けます。全国の今日のレースが対象で、締切の近い順に並べています。
-      </p>
+      <h2>
+        外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={LEAD_EXPLANATION} />
+      </h2>
       {phase === "notReady" && <NotReady compact={compact} />}
       {phase === "none" && (
         <p className="outer-alert__empty">
@@ -253,11 +252,18 @@ function TodayCard({ items, entries, finish, compact }) {
       )}
       <p className="outer-alert__notbuy">
         3着内に入りやすいかの目安で、舟券の買い目ではありません。
-      </p>
-      <p className="outer-alert__disc">
-        過去の実績の割合で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
+        {compact && ` 全国の全レースの3着内は5号艇 ${BASE_TOP3[5]}・6号艇 ${BASE_TOP3[6]}。`}
       </p>
     </section>
+  );
+}
+
+/** 外枠・新人の2枚で断りを1つにする（同じ文が2枚の下に並んでいた）。2枚の取得が失敗・読み込み中でも出す */
+function Disclaimer() {
+  return (
+    <p className="outer-alert__disc" data-testid="outer-alert-disc">
+      上の2つの節の数字は過去の記録で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
+    </p>
   );
 }
 
@@ -290,6 +296,8 @@ export default function OuterAlertSection({ compact = false }) {
       )}
       {/* 新人の節はアラートの取得が済んでから出す。先に出すと、後から上に入るアラートの節に押し下げられる（夜のトップの CLS 0.10、2026-12-13） */}
       {data.status !== "loading" && <OuterRookieCard compact={compact} />}
+      {/* 断りはアラートの取得が済んでから出す（先に出すと、後から上に入る2枚に押し下げられる） */}
+      {data.status !== "loading" && <Disclaimer />}
     </div>
   );
 }

@@ -26,9 +26,21 @@ async function openLongHint(page, width, height) {
   await expect(button).toBeVisible({ timeout: 60000 });
   // 字の読み込みが終わってから開く（終わる前に開くと中身を短く測り、広げる判定が揺れる）
   await page.evaluate(() => document.fonts.ready);
-  await button.evaluate((n) => n.scrollIntoView({ block: "center" }));
-  const box = await button.boundingBox();
+  // 「?」を画面の中ほどに置き、上の節の読み込みで動かなくなるまで待つ。動いている間に押すと、Playwright が
+  // 押す前に「?」を画面の端へ送り直し（CI で y=881/900）、上下の片方に入るので広げない（正しい動き）のに落ちた
+  let box = null;
+  await expect
+    .poll(async () => {
+      await button.evaluate((n) => n.scrollIntoView({ block: "center" }));
+      const a = await button.boundingBox();
+      await page.waitForTimeout(300);
+      box = await button.boundingBox();
+      return a.y === box.y && Math.abs(box.y + box.height / 2 - height / 2) < 60;
+    }, { timeout: 30000 })
+    .toBe(true);
   await button.click();
+  // 押す前に送り直されていない（中ほどのまま）
+  expect(await button.boundingBox()).toEqual(box);
   const note = page.getByRole("note");
   await expect(note).toBeVisible();
   return { note, box };

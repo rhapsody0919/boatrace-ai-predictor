@@ -9,7 +9,6 @@ import { MOTOR_RATE_MIN_RUNS } from "../../pure/motorGenerationTrend.js";
 import { parseRaceId } from "../../pure/raceId.js";
 import "./MyRaceMotorTop2Rate.css";
 
-const METRIC = "top2Rate";
 
 /** 6艇の号機（boat_number・motor_number）を取る。失敗は state に持ち、「号機なし」にしない */
 function useRaceMotors(raceId) {
@@ -37,7 +36,9 @@ function useRaceMotors(raceId) {
  * 取りと図はモーター情報タブの推移と同じ（useMotorGenerationRuns・MotorGenerationTrend＝MotorTrendChart）。
  * 今の世代（そのレースの日以前の最新の入れ替えの後）の中の、節ごとの公式の累積。20走（MOTOR_RATE_MIN_RUNS）から描く
  */
-export default function MyRaceMotorTop2Rate({ raceId }) {
+// metric: top2Rate（既定）・top3Rate。指標1つが1部品
+export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate" }) {
+  const METRIC = metric;
   const { t } = useTranslation();
   const parsed = parseRaceId(raceId);
   const entries = useRaceMotors(raceId);
@@ -54,11 +55,11 @@ export default function MyRaceMotorTop2Rate({ raceId }) {
   }
   const loading = entries.status === "loading" ? { status: "loading", data: null } : gen;
   return (
-    <div className="my-race-motor-top2" data-testid="my-race-motor-top2">
+    <div className="my-race-motor-top2" data-testid={METRIC === "top3Rate" ? "my-race-motor-top3" : "my-race-motor-top2"}>
       <div className="trc-head mtc-head">
         <span className="mtc-tag">{t(`analysis.motor.genTrend.tag.${METRIC}`)}</span>
         <TermHintButton
-          termKey="motorGenTrendRate2"
+          termKey={METRIC === "top3Rate" ? "motorGenTrendRate3" : "motorGenTrendRate2"}
           values={{ n: MOTOR_RATE_MIN_RUNS, metric: t(`analysis.motor.genTrend.metric.${METRIC}`) }}
           period={t("analysis.motor.genTrend.periodRate", { metric: t(`analysis.motor.genTrend.metric.${METRIC}`) })}
         />
@@ -66,7 +67,7 @@ export default function MyRaceMotorTop2Rate({ raceId }) {
       {entries.status === "ok" && missing.length > 0 && (
         <p className="trc-note" data-testid="my-race-motor-missing">{t("myBoard.raceBody.motor.missing", { boats: missing.join("・") })}</p>
       )}
-      <MotorGenerationTrend gen={loading} venueCode={parsed.venueCode} raceId={raceId} rows={entries.rows} metric={METRIC} onShowNow={null} />
+      <MotorGenerationTrend gen={loading} venueCode={parsed.venueCode} raceId={raceId} rows={entries.rows} metric={METRIC} onShowNow={null} fit />
     </div>
   );
 }

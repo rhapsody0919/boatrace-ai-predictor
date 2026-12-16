@@ -102,7 +102,8 @@ test.describe("モーター表の棒と会場内順位（BOA-428）", () => {
     expect(heads[2]).toBe("機番");
     // 見出しの横に差と順位の読み方の「?」（plan.md §14、オーナー 2026-11-28）
     expect(heads[3]).toBe("公式2連率（節時点）?");
-    expect(heads[4]).toBe("会場内順位");
+    // 見出しの2行目に何で並べた順位かを書く（オーナー 2026-12-15「会場内順位って何ってなった」）
+    expect(heads[4].replace(/\u200b/g, "")).toBe("会場内順位会場公式の2連率順"); // 折り返し点（ゼロ幅スペース）は字に数えない
     // 当日扱いなら、期間の再計算の2連率・3連率はどちらも見出しに期間を書く（公式の値と読み違えない）
     const periodHeads = heads.filter((h) => /連率（(過去|直近)/.test(h));
     expect([0, 2]).toContain(periodHeads.length);

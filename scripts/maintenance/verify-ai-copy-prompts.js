@@ -19,6 +19,7 @@ import {
   getAiCopyPromptLabel,
   getAiCopyPromptOptions,
   getAiCopyPromptText,
+  normalizeAiCopyBets,
 } from "../../src/utils/aiCopyPrompts.js";
 
 // 訳の JSON は require で読む（src の本文を fs で読まない。見るのは import した関数の振る舞いだけ）
@@ -121,6 +122,17 @@ for (const lang of LANGS) {
     betsText(null),
   );
   check(
+    `[${lang}] 16点を選ぶと文が「点数は16点以内です」になり、点数の選びに16がある`,
+    AI_COPY_BETS.points.includes(16) &&
+      (lang !== "ja" || betsText({ ticket: "trifecta", shape: "auto", points: 16, aim: "any" }).includes("点数は16点以内です")),
+    betsText({ ticket: "trifecta", shape: "auto", points: 16, aim: "any" }),
+  );
+  check(
+    `[${lang}] 16点のまま組の数が届かない券種（2連複・単勝）へ替えると12点に寄る。届く券種は16のまま`,
+    ["quinella", "win"].every((ticket) => normalizeAiCopyBets({ ticket, points: 16 }).points === 12) &&
+      ["trifecta", "trio", "exacta"].every((ticket) => normalizeAiCopyBets({ ticket, points: 16 }).points === 16),
+  );
+  check(
     `[${lang}] 知らない選びは既定に倒す`,
     betsText({ ticket: "wide", shape: "x", points: 99, aim: "y" }) === betsText(AI_COPY_BETS_DEFAULT),
   );
@@ -128,6 +140,7 @@ for (const lang of LANGS) {
     for (const shape of AI_COPY_BETS.shapes)
       for (const points of AI_COPY_BETS.points)
         for (const aim of AI_COPY_BETS.aims) {
+          if (normalizeAiCopyBets({ ticket, points }).points !== points) continue; // 券種に対して寄せられる点数は別の検査で見る
           const text = betsText({ ticket, shape, points, aim });
           const tag = `[${lang}/bets ${ticket}・${shape}・${points}・${aim}]`;
           check(`${tag} 券種と点数が入る`, text.includes(ticketLabel(ticket)) && text.includes(String(points)), text);

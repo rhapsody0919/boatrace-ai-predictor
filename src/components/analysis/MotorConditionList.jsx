@@ -20,7 +20,7 @@ function MotorPartsNotes({ expandedParts, currentParts }) {
           {expandedParts.parts.map((part) => translatePartName(t, part)).join("、")}
         </p>
       )}
-      <p className="table-note mcc-parts-note">{t("analysis.motor.partsCountNote")}</p>
+      {/* 交換Nの数え方は「今の値」の見出しの「?」の中（オーナー 2026-12-15「モータータブは文字が多い」） */}
       {currentParts.some((row) => row.failed) && (
         <div className="mcc-parts-error"><InlineFetchError /></div>
       )}
@@ -98,43 +98,29 @@ function VenueRankNote({ breakdown, venueRanks, selectedVenue }) {
   );
 }
 
-function OfficialSourceNote({ breakdown, officialMode, listPowerIndex, venueColsLabel }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      {officialMode
-        ? t(
-            // 自前の値（公式 0 の艇・機力指数）を出している過去レース（BOA-830）
-            breakdown.some((r) => r.generation_runs != null)
-              ? "analysis.motor.officialModeSourceNoteFresh"
-              : "analysis.motor.officialModeSourceNote",
-          )
-        : t("analysis.motor.officialSourceNote")}
-      {/* 会場公式サイト由来の列（1着率・優出数・優勝数）は、表に出ているものだけを
-          挙げる。1つも無い会場（戸田など）では文ごと出さない（BOA-513。列名が空の
-          まま「…の値、はそのレース日以前…」と文が崩れるのを防ぐ） */}
-      {/* 一覧のオレンジ色の機力指数の意味（6走未満の参考値）。該当する行が
-          あるときだけ書く（2026-09-29 ファン評価） */}
-      {breakdown.some(
-        (r) =>
-          powerIndexTone(
-            listPowerIndex(r).value,
-            listPowerIndex(r).n,
-            SMALL_SAMPLE_THRESHOLD,
-          ) === "small",
-      ) &&
-        t("analysis.motor.powerIndexSmallSampleNote", {
-          n: SMALL_SAMPLE_THRESHOLD,
-        })}
-      {venueColsLabel &&
-        `${t(
-          officialMode
-            ? "analysis.motor.venueColsPastNote"
-            : "analysis.motor.venueColsTodayNote",
-          { venueCols: venueColsLabel },
-        )}`}
-    </>
+// 出典・出どころの文（「?」の中、または単独ページの全文）。元の注記と同じ条件で組む
+function officialSourceText({ t, breakdown, officialMode, listPowerIndex, venueColsLabel }) {
+  const lowN = breakdown.some(
+    (r) =>
+      powerIndexTone(listPowerIndex(r).value, listPowerIndex(r).n, SMALL_SAMPLE_THRESHOLD) === "small",
   );
+  return [
+    t(
+      officialMode
+        ? // 自前の値（公式 0 の艇・機力指数）を出している過去レース（BOA-830）
+          breakdown.some((r) => r.generation_runs != null)
+          ? "analysis.motor.officialModeSourceNoteFresh"
+          : "analysis.motor.officialModeSourceNote"
+        : "analysis.motor.officialSourceNote",
+    ),
+    // 一覧のオレンジ色の機力指数の意味（6走未満の参考値）。該当する行があるときだけ書く（2026-09-29 ファン評価）
+    lowN && t("analysis.motor.powerIndexSmallSampleNote", { n: SMALL_SAMPLE_THRESHOLD }),
+    // 会場公式サイト由来の列（1着率・優出数・優勝数）は、表に出ているものだけを挙げる。1つも無い会場（戸田など）では文ごと出さない（BOA-513）
+    venueColsLabel &&
+      t(officialMode ? "analysis.motor.venueColsPastNote" : "analysis.motor.venueColsTodayNote", { venueCols: venueColsLabel }),
+  ]
+    .filter(Boolean)
+    .join("");
 }
 
 // 新しいモーターの最初の節（BOA-830、2026-10-11 ユーザー決定の文言）
@@ -206,9 +192,7 @@ export function MotorListView({ m, v, scroll, scrollRef }) {
           {t("analysis.motor.venueStatsFailedNote")}
         </p>
       )}
-      <p className="table-note motor-official-source-note">
-        <OfficialSourceNote breakdown={breakdown} officialMode={v.officialMode} listPowerIndex={v.listPowerIndex} venueColsLabel={v.venueColsLabel} />
-      </p>
+      <OfficialSourceLine embedded={embedded} breakdown={breakdown} v={v} />
     </>
   );
 }
@@ -226,5 +210,19 @@ export function DrillPreGenerationView({ drillDownMotor, setDrillDownMotor }) {
         {t("analysis.motor.drillPreGeneration", { n: drillDownMotor })}
       </div>
     </>
+  );
+}
+
+// 出典の1行。レース詳細のタブ（embedded）では出典だけ1行にし、列ごとの出どころ・参考値・会場サイトの値の断りは「?」の中（オーナー 2026-12-15「モータータブは文字が多い」）。
+// 「?」の文は元の注記と同じ部品で組む（条件も同じ）。単独のモーター調子のページは今のまま全文を出す
+function OfficialSourceLine({ embedded, breakdown, v }) {
+  const { t } = useTranslation();
+  const full = officialSourceText({ t, breakdown, officialMode: v.officialMode, listPowerIndex: v.listPowerIndex, venueColsLabel: v.venueColsLabel });
+  if (!embedded) return <p className="table-note motor-official-source-note">{full}</p>;
+  return (
+    <p className="table-note motor-official-source-note">
+      {t(v.officialMode ? "analysis.motor.sourceShortNotePast" : "analysis.motor.sourceShortNote")}
+      <TermHintButton termKey="motorSourceDetail" explanation={full} />
+    </p>
   );
 }

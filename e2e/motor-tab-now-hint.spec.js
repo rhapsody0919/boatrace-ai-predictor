@@ -20,4 +20,9 @@ test("レース詳細のモータ情報タブの今の値は、注記を画面�
   // 文は元の注記と同じ条件で組み立てる（当日のレースで行を押せるので「行を押すと推移」は必ずある。
   // 入れ替えで期間を限った・ベージュの地があるときだけの文は、このデータの有無に依らせず見ない）
   await expect(pop).toContainText("表の行を押すと");
+  // 交換Nの数え方・機力指数の意味・出典の断りも画面の段落でなく「?」の中（オーナー 2026-12-15「モータータブは文字が多い」）
+  await expect(pop).toContainText("交換N＝");
+  await expect(pop).toContainText("機力指数は");
+  await expect(notes.filter({ hasText: "交換N＝" })).toHaveCount(0);
+  await expect(notes.filter({ hasText: "機力指数は「このモーター" })).toHaveCount(0);
 });

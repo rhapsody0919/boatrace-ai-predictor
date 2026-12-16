@@ -30,6 +30,8 @@ export function useLayoutActions(layout, keys, { showToast, hide }, t, { catalog
     return result;
   };
   const moveTo = (fromKey, toKey) => report(layout.move(fromKey, toKey));
+  // 部品の大きさ（PC の格子。幅 span・高さ rows、null で既定に戻す）
+  const sizePart = (key, size) => report(layout.size(key, size));
 
   const removePart = (i) => {
     const item = layout.items[i];
@@ -67,7 +69,7 @@ export function useLayoutActions(layout, keys, { showToast, hide }, t, { catalog
       { duration: TOAST_MS, action: { label: t("myBoard.toast.show"), onClick: show } });
     return result;
   };
-  return { moveTo, removePart, resetDefaults, addPart };
+  return { moveTo, sizePart, removePart, resetDefaults, addPart };
 }
 
 /** ⠿ のドラッグとキー。動かしている間は見かけの並び（order）だけを替え、落とした時に moveTo を1回呼ぶ */

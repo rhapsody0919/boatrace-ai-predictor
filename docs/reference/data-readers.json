@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3643,
-    "filesWithAccess": 367,
-    "tableReaders": 1077,
+    "sourceFiles": 3677,
+    "filesWithAccess": 368,
+    "tableReaders": 1083,
     "tableWriters": 223,
     "rpcCallers": 69,
     "nameMentions": 339,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 37,
+    "notInSnapshot": 38,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 81
@@ -1781,6 +1781,12 @@
             "start_flag",
             "start_timing"
           ]
+        },
+        {
+          "ref": "src/services/racerQueries10.js:74",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         },
         {
           "ref": "src/services/racerQueries2.js:202",
@@ -8443,6 +8449,16 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries10.js:66",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
           "ref": "src/services/racerQueries3.js:27",
           "op": "select",
           "via": "client",
@@ -8873,6 +8889,7 @@
             "src/services/racerQueries.js:19",
             "src/services/racerQueries.js:47",
             "src/services/racerQueries.js:83",
+            "src/services/racerQueries10.js:66",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:309",
@@ -8985,6 +9002,7 @@
             "src/services/raceQueries3.js:84",
             "src/services/raceQueries4.js:211",
             "src/services/racerQueries.js:140",
+            "src/services/racerQueries10.js:66",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:99",
@@ -9384,6 +9402,7 @@
             "src/services/racerQueries.js:19",
             "src/services/racerQueries.js:47",
             "src/services/racerQueries.js:83",
+            "src/services/racerQueries10.js:66",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:309",
@@ -11969,6 +11988,12 @@
           "columns": []
         },
         {
+          "ref": "src/services/predictionQueries5.js:183",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/raceQueries.js:85",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -12015,6 +12040,12 @@
         },
         {
           "ref": "src/services/racerQueries.js:150",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries10.js:75",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13776,6 +13807,12 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries10.js:76",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/racerQueries2.js:194",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -14662,11 +14699,12 @@
       },
       "readers": [
         {
-          "ref": "scripts/generate-sitemap.js:155",
+          "ref": "scripts/generate-sitemap.js:156",
           "op": "select",
           "via": "client",
           "columns": [
             "created_at",
+            "published_at",
             "racer_id"
           ]
         },
@@ -14737,7 +14775,7 @@
         },
         "racer_id": {
           "readers": [
-            "scripts/generate-sitemap.js:155",
+            "scripts/generate-sitemap.js:156",
             "src/services/racerQueries5.js:60"
           ],
           "writers": [
@@ -14789,6 +14827,7 @@
         },
         "published_at": {
           "readers": [
+            "scripts/generate-sitemap.js:156",
             "src/services/racerQueries5.js:60"
           ],
           "writers": [
@@ -14799,7 +14838,7 @@
         },
         "created_at": {
           "readers": [
-            "scripts/generate-sitemap.js:155",
+            "scripts/generate-sitemap.js:156",
             "src/services/racerQueries5.js:60"
           ],
           "writers": [],
@@ -16801,7 +16840,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/generate-sitemap.js:69",
+          "ref": "scripts/generate-sitemap.js:70",
           "op": "select",
           "via": "client",
           "columns": [
@@ -16810,7 +16849,7 @@
           ]
         },
         {
-          "ref": "scripts/generate-sitemap.js:334",
+          "ref": "scripts/generate-sitemap.js:337",
           "op": "select",
           "via": "client",
           "columns": [
@@ -18268,8 +18307,8 @@
             "scripts/daily/calculate-venue-grade-stats.js:178",
             "scripts/daily/scrape-results.js:293",
             "scripts/daily/todays-volatility-digest.js:148",
-            "scripts/generate-sitemap.js:334",
-            "scripts/generate-sitemap.js:69",
+            "scripts/generate-sitemap.js:337",
+            "scripts/generate-sitemap.js:70",
             "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
@@ -18370,8 +18409,8 @@
             "scripts/daily/scrape-results.js:293",
             "scripts/daily/update-moriarty-outcomes.js:59",
             "scripts/daily/update-outcome-frequencies.js:43",
-            "scripts/generate-sitemap.js:334",
-            "scripts/generate-sitemap.js:69",
+            "scripts/generate-sitemap.js:337",
+            "scripts/generate-sitemap.js:70",
             "scripts/lib/morningDigestFetch.js:57",
             "scripts/lib/motorPretestRows.js:112",
             "scripts/lib/raceSeriesLookup.js:174",
@@ -31717,6 +31756,13 @@
       "refs": [
         "scripts/lib/racerSexRows.js:61",
         "scripts/lib/racerSexRows.js:97"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "racer_st_ranking",
+      "refs": [
+        "src/services/racerQueries9.js:64"
       ]
     },
     {

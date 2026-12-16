@@ -6,7 +6,7 @@ import { test, expect } from "./fixtures.js";
  *   - 件数と締切前の艇ごとの件数、締切の近い順の5件、残りは畳む。締切を過ぎた分は「今日の確定分」に着と「n件中m件」
  *   - 中止・欠場のレースは外す。右の割合は帯の実績（src/pure/outerAlertBands.js、C1 の v2）
  *   - アラートが0件の日は1文、取得の失敗は「データなし」にせず失敗を出す
- *   - 断りの2つ（結果を保証しない・投票は日本国内に住む20歳以上）
+ *   - 断りの2つ（結果を保証しない・投票は日本国内に住む20歳以上）。2枚で1つだけ出す（外枠・新人の下に同じ文を並べない）
  * 表はまだ空なので、DB に依存しないよう outer_alert_predictions と races 等を差し替える。録画の試験は表に行ができてから（plan §7）。
  * 時計は JST 12:00 に固定する（締切の前と後を分けるため）。
  */
@@ -63,7 +63,7 @@ test("公開後は印が無くても節を出す", async ({ page }) => {
   await serve(page);
   await page.goto("/today");
   await expect(page.getByTestId("outer-alert-today")).toBeVisible({ timeout: 30000 });
-  await expect(page.getByTestId("outer-alert-today")).toContainText("日本国内に住む20歳以上の方だけができます");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます");
 });
 
 test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・確定分・断り", async ({ page }) => {
@@ -77,12 +77,13 @@ test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・
   const first = card.locator(".outer-alert__list").first().locator("li");
   await expect(first).toHaveCount(6); // 同じ /today のイン崩れの一覧と同じ先頭6件
   await expect(first.nth(0)).toContainText("12:14");
-  await expect(first.nth(0)).toContainText("5号艇");
+  await expect(first.nth(0).getByRole("img", { name: "5号艇" })).toBeVisible();
   // 5号艇の帯1の実績 1,844件中1,317件 → 1317/1844=71%
   await expect(first.nth(0)).toContainText("71%");
-  await expect(first.nth(0)).toContainText("同じくらいの見込みだった5号艇 1,844件中1,317件が3着内");
+  // 1レース1行（オーナー 12/16 案C）。「同じくらいの見込み」の説明は見出しの「?」へ移し、行には件数だけ残す
+  await expect(first.nth(0)).toContainText("過去の5号艇が3着内 1,844件中1,317件");
   await expect(first.nth(0)).toContainText("選手3-5 A1");
-  await expect(first.nth(1)).toContainText("6号艇");
+  await expect(first.nth(1).getByRole("img", { name: "6号艇" })).toBeVisible();
   await expect(first.nth(4)).toContainText("13:30");
   await expect(card.getByText(/締切前の残り/)).toHaveCount(0);
   // 締切の後: 2件のうち確定は1件（5号艇 2着）
@@ -96,9 +97,20 @@ test("?outer=1 で今日のアラート: 件数・締切の近い順・畳み・
   await expect(card).not.toContainText("15:00");
   await expect(card).not.toContainText("14:30");
   await expect(first.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(3, 5)}?tab=aiPrediction`);
-  await expect(card).toContainText("今日の結果を保証するものではありません");
-  await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("今日の結果を保証するものではありません");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます");
   await expect(card).toContainText("舟券の買い目ではありません");
+});
+
+test("見出しの「?」に仕組みの説明があり、行には出さない（オーナー 12/16 案C）", async ({ page }) => {
+  await serve(page);
+  await page.goto("/today?outer=1");
+  const card = page.getByTestId("outer-alert-today");
+  await expect(card.locator(".outer-alert__list").first()).toBeVisible({ timeout: 30000 });
+  await expect(card.locator(".outer-alert__lead")).toHaveCount(0);
+  await card.getByRole("button", { name: /説明/ }).first().click();
+  await expect(page.getByRole("note")).toContainText("「5号艇アラート」「6号艇アラート」を付けます");
+  await expect(page.getByRole("note")).toContainText("実際に3着内に入った割合");
 });
 
 test("アラートが0件の日は1文", async ({ page }) => {
@@ -109,7 +121,7 @@ test("アラートが0件の日は1文", async ({ page }) => {
   await expect(card.locator(".outer-alert__list")).toHaveCount(0);
   // 割合の無い日は「右の割合は」の注を出さない。断りは残す
   await expect(card).not.toContainText("3着内の割合は");
-  await expect(card).toContainText("今日の結果を保証するものではありません");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("今日の結果を保証するものではありません");
 });
 
 test("取得の失敗は「データなし」にせず失敗を出す", async ({ page }) => {
@@ -131,6 +143,16 @@ test("トップは締切の近い3件と「今日のデータ」への入口だ�
   // 畳み・今日の確定分・割合の注は /today だけ。断りはトップにも出す
   await expect(card.locator("details")).toHaveCount(0);
   await expect(card).not.toContainText("3着内の割合は");
-  await expect(card).toContainText("今日の結果を保証するものではありません");
-  await expect(card).toContainText("日本国内に住む20歳以上の方だけができます");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("今日の結果を保証するものではありません");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます");
+});
+
+test("断りは外枠・新人の2枚で1つだけ出す", async ({ page }) => {
+  await serve(page);
+  await page.goto("/today");
+  await expect(page.getByTestId("outer-alert-today")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("outer-rookie-today")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-disc")).toHaveCount(1);
+  await expect(page.getByText("今日の結果を保証するものではありません")).toHaveCount(1);
+  await expect(page.getByText("日本国内に住む20歳以上の方だけができます")).toHaveCount(1);
 });

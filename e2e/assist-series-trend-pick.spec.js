@@ -17,7 +17,7 @@ test("得点率の線は日を選ぶと図の下の枠に6艇の値を出す", a
   const dd = page.locator(".ta-deep dd.ta-series-trend");
   const frame = dd.locator(".tl-frame");
   await expect(frame).toBeVisible({ timeout: 60000 });
-  await expect(dd.locator(".tl-pick-hint")).toHaveText("図を押すと、その時点の値");
+  await expect(dd.locator(".tl-pick-hint")).toHaveText("図を押すと、その時点の値が出る");
 
   await frame.focus();
   await page.keyboard.press("End");

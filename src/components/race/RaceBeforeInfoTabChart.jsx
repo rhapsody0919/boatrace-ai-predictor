@@ -148,7 +148,9 @@ function ExhibitionBarChart({
             t("beforeInfo.exhibitionChartTitle"),
           ]}
         />
-        <Bar dataKey="lead" radius={[4, 4, 0, 0]}>
+        {/* 棒の描画アニメーションは止める。親が再描画されるたび（選手ごとの取得が1本届くたび）に最初からやり直され、
+            その間「最速」の印と値のラベルが消える（遅れて届く取得の再描画で PC の字の試験が落ちた。2026-12-17） */}
+        <Bar dataKey="lead" radius={[4, 4, 0, 0]} isAnimationActive={false}>
           {/* 数値は 13px。広い画面で棒の幅が約200pxあるのに 11px で釣り合わなかった（BOA-613） */}
           <LabelList dataKey="timeLabel" content={renderExhibitionLabel} />
           {exhibitionLeadData.map((d) => (

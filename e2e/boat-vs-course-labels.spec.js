@@ -16,9 +16,6 @@ import {
  * 「出ない」ことの確かめに書き換えた。
  */
 
-const tab = (page, label) =>
-  page.locator(".race-tabs-btn", { hasText: new RegExp(`^${label}$`) });
-
 test.describe("艇番とコースの表記（BOA-708）", () => {
   // 関数の検査は src/ をテストの側（Node）で読む（e2e/src-modules.js。build した束の preview でも通るように）
   test.afterAll(closeSrcLoader);
@@ -31,7 +28,8 @@ test.describe("艇番とコースの表記（BOA-708）", () => {
     await page.goto("/race/2026-08-13-01-02", {
       waitUntil: "domcontentloaded",
     });
-    await tab(page, "イン崩れ").click();
+    // タブは名でなく id で押す（タブ名は機能フラグで「イン崩れ」と「AI予想」が替わる）
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
     await expect(page.locator(".in-caution-tab")).toBeVisible({
       timeout: 60000,
     });

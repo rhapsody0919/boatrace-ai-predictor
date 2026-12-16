@@ -17,6 +17,7 @@ import DataFetchError from "../components/DataFetchError";
 import InlineFetchError from "../components/InlineFetchError";
 import { useTranslation } from "react-i18next";
 import { useMinWidth } from "../hooks/useMinWidth";
+import { filterFreshNews, todayJstKey } from "../pure/racerNewsDate.js";
 import { useRootClass } from "../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
 
@@ -40,6 +41,8 @@ function RacerSections({
   todayVenueCode,
   onHistoryStateChange,
 }) {
+  // 掲載から90日を過ぎた記事は出さない（オーナー承認 2026-12-16）。残りが0件なら節ごと出さない
+  const freshNews = filterFreshNews(data.news, todayJstKey());
   return (
     <>
       <div id="racer-profile">
@@ -77,11 +80,11 @@ function RacerSections({
         periodRows={period.periodRows}
         grade={data.grade}
       />
-      {/* ニュースが0件の選手（プロフィールがある）には節ごと出さない。プロフィールが無い選手のページは
+      {/* ニュースが0件（90日を過ぎた記事を除いた残りも含む）の選手（プロフィールがある）には節ごと出さない。プロフィールが無い選手のページは
           全体が空の状態なので、空の案内を残す（e2e/smoke/racers.spec.js が固定） */}
-      {(!data.profile || data.news?.length > 0) && (
+      {(!data.profile || freshNews.length > 0) && (
         <div id="racer-news">
-          <RacerNewsList news={data.news} />
+          <RacerNewsList news={freshNews} />
         </div>
       )}
     </>

@@ -182,6 +182,10 @@
   align-items: center;
   gap: 4px;
 }
+.tl-pick-values li.tl-pick-break {
+  /* 上位と下位は行を分ける（下位の先頭は新しい行の左端から） */
+  grid-column-start: 1;
+}
 .tl-pick-badge {
   display: inline-flex;
   align-items: center;
@@ -265,4 +269,24 @@
   .mrt--fit .mrt-end-name {
     font-size: var(--font-size-2xs);
   }
+
+  /* 右端の艇番の丸。レースページの PC（図の拡大で丸の直径が約20px・字が約13px）に合わせる（オーナー 12/16「文字が小さい」） */
+  .mrt--fit .tl-badge circle {
+    r: 10px;
+  }
+
+  .mrt--fit .tl-badge text {
+    font-size: var(--font-size-2xs);
+    transform: translateY(1px);
+  }
+
+  .mrt--fit .tl-end-value {
+    transform: translateX(4px);
+  }
+}
+
+/* 右端の札の列の頭の「号機」（会場のモーターの図。率の値には % が付く） */
+.tl-end-cap {
+  font-size: var(--font-size-2xs);
+  fill: var(--text-secondary);
 }

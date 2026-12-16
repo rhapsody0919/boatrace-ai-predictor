@@ -33,7 +33,7 @@ export const AI_PREDICTION_ROI = Object.freeze({
   trifectaWithout56: 68.0,
 });
 
-const BAND_NAMES = ["低い帯", "中の帯", "高い帯"];
+const BAND_NAMES = ["見込み 低", "見込み 中", "見込み 高"];
 
 const pct = (hit, n) => Math.round((hit / n) * 100);
 

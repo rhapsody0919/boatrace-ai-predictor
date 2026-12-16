@@ -258,7 +258,7 @@ export function EndLabels({ seriesByBoat, selected, xFor, y, scale, W }) {
           y1={py}
           x2={lx - 8}
           y2={yy}
-          className="trc-leader tl-leader"
+          className="tl-leader"
           strokeDasharray={e.stale || early(e) ? "2 2" : undefined}
         />
         {/* noBadge の尺度（選手ページ）は艇番の札を描かず、値を札の位置から書く */}
@@ -266,7 +266,7 @@ export function EndLabels({ seriesByBoat, selected, xFor, y, scale, W }) {
         <text
           x={scale.noBadge ? lx - 6 : lx + 10}
           y={yy + 4}
-          className={`trc-end tl-end-value${e.flag ? ` trc-end-flag trc-flag-${e.flag}` : ""}`}
+          className={`tl-end-value${e.flag ? ` trc-end-flag trc-flag-${e.flag}` : ""}`}
           fontWeight={e.boat === selected ? 700 : 400}
         >
           {e.flag ?? fmtValue(e.v, scale.digits, scale)}
