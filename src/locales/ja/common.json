@@ -1919,6 +1919,8 @@
     "exhibitionCourseMovedIn": "内へ",
     "exhibitionCourseMovedOut": "外へ",
     "exhibitionAbsent": "欠場",
+    "entryMovedNote": "展示で進入が変わった艇があります。",
+    "entryMovedLink": "見方はこちら",
     "exhibitionCourseOutOfRange": "展示進入（スタート展示のコース）は2026年9月21日以降のレースから表示しています",
     "exhibitionCourseSource": "展示進入の出典: BOAT RACE オフィシャルウェブサイト（直前情報）",
     "rawValuesNote": "出典の値をそのまま表示しています（要約・改変・再配布はしていません）。最新の内容は各出典でご確認ください。",

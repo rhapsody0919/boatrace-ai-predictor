@@ -2,7 +2,9 @@
  * RaceBeforeInfoTab の「展示情報」表の下の注記・出典。
  * RaceBeforeInfoTab.jsx から移しただけ（出力は変えない）。
  */
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { movedBoatsOf } from "../../pure/exhibitionCourse.js";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "./TermHintButton.jsx";
 import { originalExhibitionKindLabels, toNumber } from "./raceIndicators";
@@ -146,6 +148,13 @@ export default function RaceBeforeInfoTabNotes({
       )}
       {/* 金の枠の意味は1行だけ表の下に残す（入口が見出しの「?」だけだと、金の無い行を付け忘れと読む。ファン評価 2026-12-15） */}
       <p className="rbi-note" data-testid="rbi-best-legend-line">{t("beforeInfo.bestLegendLine")}</p>
+      {/* 展示進入が枠なりでないとき（前付けなど）、見方の記事へつなぐ（ご意見 2026-12-15）。記事の節は見出しの名で案内する */}
+      {movedBoatsOf(analysis.motorMaintenance).length > 0 && (
+        <p className="rbi-note" data-testid="rbi-entry-moved-note">
+          {t("beforeInfo.entryMovedNote")}
+          <Link to="/blog/course-prediction-tips">{t("beforeInfo.entryMovedLink")}</Link>
+        </p>
+      )}
       {exhibitionCourseOutOfRange && (
         <p className="rbi-note" data-testid="exhibition-course-out-of-range">
           {t("beforeInfo.exhibitionCourseOutOfRange")}
