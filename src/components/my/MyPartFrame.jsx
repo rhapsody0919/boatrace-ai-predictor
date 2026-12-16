@@ -10,12 +10,29 @@ const ROWS = [1, 2, 3, 4];
 const ROW_PX = 160;
 const GAP_PX = 12;
 
+/** PC の幅（1200px 以上。格子が効く幅）か。広さが変わると追う */
+function useWideScreen() {
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(min-width: 1200px)").matches === true);
+  useEffect(() => {
+    const mq = window.matchMedia?.("(min-width: 1200px)");
+    if (!mq) return undefined;
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 /** 段を決めない部品（自動）の段の数: 中身の高さを測り、段に吸着する数（ceil）にする。段を決めた部品は測らない */
 function useAutoRows(ref, enabled) {
   const [rows, setRows] = useState(null);
+  const wide = useWideScreen();
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!enabled || !el || typeof ResizeObserver === "undefined") return undefined;
+    if (!wide || !enabled || !el || typeof ResizeObserver === "undefined") {
+      return undefined; // 狭い幅では測らない（段の数は下で null にして残さない）
+    }
     const measure = () => {
       // 枠の高さは格子が決めるので、中の子の高さの合計（題・本体）に下の余白を足して中身の高さとする
       const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
@@ -26,8 +43,8 @@ function useAutoRows(ref, enabled) {
     const ro = new ResizeObserver(measure);
     for (const c of el.children) ro.observe(c);
     return () => ro.disconnect();
-  }, [ref, enabled]);
-  return rows;
+  }, [ref, enabled, wide]);
+  return wide && enabled ? rows : null;
 }
 
 /** 枠に付ける大きさの属性（data-span・data-rows と段の数の変数。値が無ければ付けない） */

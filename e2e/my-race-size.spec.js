@@ -64,3 +64,13 @@ test("自動の部品は中身の高さを段に切り上げて吸着し、段�
   await choose(page, names[1], "3段");
   expect(Math.abs((await box(page, names[1])).height - 504)).toBeLessThan(2); // 3段=160×3＋隙間24。同じ行の部品が背が高くても変わらない
 });
+
+test("768px では段の数（--my-rows）を測らず、grid-row の span も付かない", async ({ page }) => {
+  await open(page, 768);
+  const first = page.locator(".my-part").first();
+  await expect(first).toBeVisible();
+  expect(await first.evaluate((el) => el.style.getPropertyValue("--my-rows"))).toBe("");
+  expect(await first.evaluate((el) => getComputedStyle(el).gridRowStart)).toBe("auto");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect.poll(() => first.evaluate((el) => el.style.getPropertyValue("--my-rows"))).not.toBe(""); // 広げると測る
+});
