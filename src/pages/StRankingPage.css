@@ -5,7 +5,7 @@
 .st-rank__status { padding: 2rem 0; text-align: center; }
 .st-rank__tabs { display: flex; gap: 0.25rem; padding: 0.25rem; border: 1px solid var(--border-hairline); border-radius: 0.75rem; background: var(--surface-card); }
 .st-rank__tab, .st-rank__chip, .st-rank__more, .st-rank__search { font: inherit; color: var(--text-primary); background: transparent; cursor: pointer; min-height: 2.75rem; }
-.st-rank__tab { flex: 1; padding: 0.25rem; border: 0; border-radius: 0.5rem; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--text-secondary); }
+.st-rank__tab { flex: 1 1 auto; white-space: nowrap; padding: 0.25rem 0.5rem; border: 0; border-radius: 0.5rem; font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--text-secondary); }
 .st-rank__tab[aria-pressed="true"] { background: var(--color-primary-700); color: #fff; }
 .st-rank__filters { display: flex; flex-direction: column; gap: 0.5rem; }
 .st-rank__chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
@@ -14,10 +14,14 @@
 .st-rank__search { padding: 0 0.75rem; border: 1px solid var(--border-hairline); border-radius: 0.5rem; background: var(--surface-card); cursor: text; }
 .st-rank__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; font-size: var(--font-size-sm); color: var(--text-secondary); }
 .st-rank__legend-dot, .st-rank__dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--text-primary); box-shadow: 0 0 0 2px var(--surface-card); }
-.st-rank__legend-band, .st-rank__range { height: 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--color-primary-500) 40%, transparent); }
+.st-rank__legend-band, .st-rank__range { height: 0.5rem; border-radius: 999px; background: color-mix(in srgb, var(--color-primary-500) 40%, transparent); box-shadow: inset 0 0 0 1px var(--color-primary-600); }
 .st-rank__legend-band { width: 1.6rem; }
-.st-rank__hint summary { width: 1.5rem; height: 1.5rem; border: 1px solid var(--text-muted); border-radius: 50%; text-align: center; line-height: 1.4rem; cursor: pointer; list-style: none; }
-.st-rank__hint p { margin: 0.4rem 0 0; }
+.st-rank__hint summary { position: relative; width: 1.5rem; height: 1.5rem; border: 1px solid var(--text-muted); border-radius: 50%; text-align: center; line-height: 1.4rem; cursor: pointer; list-style: none; }
+.st-rank__hint summary::after { content: ""; position: absolute; inset: -0.6rem; }
+.st-rank__hint { display: contents; }
+.st-rank__hint p { flex-basis: 100%; }
+.st-rank__nb { white-space: nowrap; }
+.st-rank__hint p { margin: 0.4rem 0 0; order: 9; }
 .st-rank__avg-sample, .st-rank__avg { width: 0; height: 0.9rem; border-left: 1px solid var(--text-muted); }
 .st-rank__avg-sample { display: inline-block; vertical-align: middle; }
 .st-rank__avgnote b { margin-left: 0.5rem; color: var(--text-primary); }
@@ -42,7 +46,7 @@
 .st-rank__dot { transform: translate(-50%, -50%); }
 .st-rank__more { border: 0; border-top: 1px solid var(--border-hairline); font-weight: var(--font-weight-bold); }
 .st-rank__notes { padding-left: 1.2rem; }
-@media (min-width: 768px) {
+@media (min-width: 1100px) {
   .st-rank { max-width: 1200px; padding: 1.5rem 1.5rem 3rem; }
   .st-rank__row, .st-rank__head { grid-template-columns: 2.5rem 8.5rem 2.5rem 7.5rem 6rem minmax(10rem, 1fr) 4.5rem 8.5rem 9rem 0.8rem; grid-auto-flow: row dense; }
   .st-rank__who { display: contents; }
