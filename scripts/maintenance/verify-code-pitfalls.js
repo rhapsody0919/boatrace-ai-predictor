@@ -19,7 +19,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 // origin/master 5559fbe8c で数えた出現の数（2026-11-12）。減らしたら下げる。増やさない
-const FROZEN = 53;
+// 2026-12-16 オーナー承認で 53→54: /my の会場マップ（#4995）の 1R〜12R の札は固定12個で、2段×6列の等幅が要る
+const FROZEN = 54;
 const PATTERN = /repeat\(\s*(?:auto-fill|\d+)\s*,/g;
 const HOW_TO_FIX =
   "件数がデータで変わるグリッドは auto-fit にし、列数の上限は DigestCardGrid.css の calc() 方式にする。件数を差し替える再現テストを e2e/layout/ の *-layout.spec.js に足す（AGENTS.md「PR の決まり」）";
