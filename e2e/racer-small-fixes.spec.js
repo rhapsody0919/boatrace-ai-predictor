@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures.js";
+import { routeFreshNews } from "./racer-fresh-news.js";
 
 /**
  * 選手ページの細部の直し（UI/UX 改善 #7・#9、承認 docs/design/racer-wt-uiux-2026-11/mock/approved.md）の固定。
@@ -37,9 +38,12 @@ test("全国勝率の推移の縦軸は0から始めず、値の幅に合わせ�
   expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(8);
 });
 
+// 元の試験（名前も中身も）はそのまま。4320 の録画の記事は 2026-08-25 で、録画の時計（12/5）では102日前になり、
+// 90日の絞り（オーナー承認 2026-12-16）で節ごと出ないので、「ある選手には出る」側だけ新しい記事を差し込む
 test("ニュースが0件の選手にはニュースの節が無く、ある選手には出る", async ({
   page,
 }) => {
+  await routeFreshNews(page);
   await page.goto("/racer/3941");
   await expect(page.locator(".racer-profile-header h1")).toHaveText("池田浩二");
   await expect(page.locator(".racer-performance-stats h2")).toBeVisible({
@@ -51,6 +55,18 @@ test("ニュースが0件の選手にはニュースの節が無く、ある選�
   await expect(page.locator(".racer-news-item").first()).toBeVisible({
     timeout: 30000,
   });
+});
+
+// 録画のまま（4320 の記事は掲載から102日）。90日を過ぎた記事は出さず、残りが無ければ節ごと出さない。
+// 出る側の境目は verify-racer-news-date.js が見る
+test("掲載から90日を過ぎた記事しか無い選手には、ニュースの節が無い", async ({
+  page,
+}) => {
+  await page.goto("/racer/4320");
+  await expect(page.locator(".racer-performance-stats h2")).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(page.locator(".racer-news-list")).toHaveCount(0);
 });
 
 // 名前は変異検査（試験名で旧と新を対応させる）のため旧のまま。中身は plan.md §14（オーナー 2026-11-28）で
