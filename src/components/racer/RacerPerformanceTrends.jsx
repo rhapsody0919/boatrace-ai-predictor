@@ -190,7 +190,10 @@ export function RaceList({ vc, view, vcLabel }) {
         レース一覧
         <VcScope vcActive={vc.vcActive} vcLabel={vcLabel} />
       </h3>
-      <RecentRunsTable rows={vcRacePageRows} />
+      <RecentRunsTable
+        rows={vcRacePageRows}
+        summaryBaseRows={vcData.matchedRaces}
+      />
       {vcRaceTotalPages > 1 && (
         <div className="racer-vc-pager">
           <button
