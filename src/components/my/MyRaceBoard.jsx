@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import InCautionBadge from "../race/InCautionBadge";
 import MyAddSheet from "./MyAddSheet.jsx";
 import MyPartFrame from "./MyPartFrame.jsx";
+import MyRacePicker from "./MyRacePicker.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
@@ -16,7 +17,6 @@ import {
 import RacePinButton from "./RacePinButton.jsx";
 import { HHMM_JST, neighborRaces, raceStateLabel } from "./myRaceState.js";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
-import { isRaceCancelled } from "../../utils/raceCancellation.js";
 import { parseRaceId } from "../../pure/raceId.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
 import { cachedAt, clearCache } from "../../services/core.js";
@@ -109,49 +109,6 @@ function RaceArrow({ race, dir }) {
     <Link className="my-race-head__arrow" to={`/my?race=${race.raceId}`} aria-label={t(`myBoard.race.${dir}`, { race: race.raceNumber })}>
       {mark}<br />{race.raceNumber}R
     </Link>
-  );
-}
-
-/**
- * 見るレースを選ぶ所（race-board.md §6「上にレースの会場と R を選ぶ所を置く」、承認の試作 12/01 の2つの選び）。
- * 選べるのは今日の開催の場と、その場の R だけ。R を選んだら /my?race= へ。開いているレースが今日のものならその場と R を選んだ状態
- */
-function MyRacePicker({ raceId }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const today = getTodayJST();
-  const { status, races, retry } = useRaceDay(today);
-  const nowHHMM = useNowHHMM(true);
-  const open = raceId ? parseRaceId(raceId) : null;
-  const openVenue = open?.date === today ? String(open.venueCode) : "";
-  // 選んだ場は開いているレースごとに持つ（前後の R で別のレースへ移ったら、その場に戻す）
-  const [chosen, setChosen] = useState({ forVenue: openVenue, venue: openVenue });
-  const venue = chosen.forVenue === openVenue ? chosen.venue : openVenue;
-  if (status === "failed") return <InlineFetchError onRetry={retry} />;
-  // venueCode は数（parseRaceId）のことも文字のこともある。select の値と比べるので "12" の形にそろえる
-  const venues = [...new Set((races ?? []).map((r) => String(Number(r.venueCode))))].sort((a, b) => a - b);
-  const venueRaces = (races ?? []).filter((r) => String(Number(r.venueCode)) === venue).sort((a, b) => a.raceNumber - b.raceNumber);
-  const pickRace = (e) => {
-    if (e.target.value) navigate(`/my?race=${e.target.value}`, { state: { myEntry: "my_page" } });
-  };
-  return (
-    <div className="my-race-pick" data-testid="my-race-pick">
-      <select className="my-race-pick__select" aria-label={t("myBoard.race.pickVenue")} value={venue}
-        disabled={status !== "ready" || venues.length === 0} onChange={(e) => setChosen({ forVenue: openVenue, venue: e.target.value })}>
-        <option value="">{venues.length === 0 && status === "ready" ? t("myBoard.race.pickNone") : t("myBoard.race.pickVenue")}</option>
-        {venues.map((code) => <option key={code} value={code}>{t(`venues.${code}`)}</option>)}
-      </select>
-      <select className="my-race-pick__select" aria-label={t("myBoard.race.pickRace")}
-        value={venueRaces.some((r) => r.raceId === raceId) ? raceId : ""} disabled={!venue} onChange={pickRace}>
-        <option value="">{t("myBoard.race.pickRace")}</option>
-        {venueRaces.map((r) => {
-          // 締切の時刻を付け、中止と締切の過ぎた R に印（どれが今売っているかを選びの中で分かるように。ファン評価 P2）
-          const time = String(r.startTime ?? "").slice(0, 5);
-          const mark = isRaceCancelled(r) ? t("myBoard.race.pickCancelled") : time && time <= nowHHMM ? t("myBoard.race.pickClosed") : "";
-          return <option key={r.raceId} value={r.raceId}>{`${r.raceNumber}R ${time}${mark}`.trim()}</option>;
-        })}
-      </select>
-    </div>
   );
 }
 
