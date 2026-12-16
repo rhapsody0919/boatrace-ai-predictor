@@ -37,6 +37,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/dayEntrantStats.js` | 今日出走する選手の勝率の分布（基本情報タブの勝率バーに「今日の真ん中」の線を引く、意味づけ 2026-11-28）。 | collectDayEntrantValues, dayDistribution, withDayScale, DAY_MIN_RACERS |
 | `src/pure/endLabelLayout.js` | 推移の図の右端の札（系列の名と最後の値）を縦に並べる。図の種類によらず共通（推移の図の共通の凡例、2026-12-01）。 | endLabelLayout |
 | `src/pure/exhibitionCourse.js` | 展示進入（スタート展示で入ったコース）から、艇ごとの「今日のコース」を決める。純関数。 | todayCourseOf |
+| `src/pure/exhibitionGapToFastest.js` | 展示の行（展示タイム・一周・半周ラップ・まわり足）の各艇の「一番速い艇との差」。 | exhibitionGapToFastest, formatGapToFastest |
 | `src/pure/exhibitionMeetPoints.js` | モーターの展示タイムの推移を節ごとの平均の点にまとめる（R-141・T-13、オーナー 2026-12-07「節の平均」）。 | exhibitionMeetPoints |
 | `src/pure/favoriteRuns.js` | お気に入り選手の出走と、出走が無いときの会場表示（GS04-5）。 | venuesFromPredictions, venuesFromTodayRaces, buildFavoriteRuns, statLineOf, buildFavoritesFallback ほか5件 |
 | `src/pure/favorites.js` | キャッシュの全削除で消さない端末内のユーザー保存。 | parseFavorites, serializeFavorites, toggleRacer, toggleVenue, FAVORITES_KEY ほか1件 |
@@ -829,4 +830,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 787 ファイル / export 4209 件。
+対象 788 ファイル / export 4211 件。
