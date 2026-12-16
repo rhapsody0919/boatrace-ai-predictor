@@ -25,7 +25,7 @@
 }
 
 .adler-stat-label {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
   margin-top: 0.25rem;
 }
@@ -126,7 +126,7 @@
 }
 
 .adler-note {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-warning-dark-text);
   margin: 0 0 0.5rem;
 }
@@ -221,5 +221,24 @@
 
   .adler-perm-columns {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ===== PC（1200px 以上）: 12.8px の字は注の段（14px）、11.2px の字は 2xs の段（13px）へ。
+   トークンにない大きさなので、1199px 以下は上の直書きのまま（PC は 13px 未満を使わない、オーナー承認 2026-12-09） ===== */
+@media (min-width: 1200px) {
+  .adler-honesty-note,
+  .adler-race-time,
+  .adler-race-pick,
+  .adler-perm-list h4,
+  .adler-perm-row {
+    font-size: var(--font-size-xs);
+  }
+
+  .adler-stat-sub,
+  .adler-prob-badge,
+  .adler-perm-rank,
+  .adler-combo-sep {
+    font-size: var(--font-size-2xs);
   }
 }
