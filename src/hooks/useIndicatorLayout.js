@@ -3,6 +3,7 @@ import {
   layoutKey, parseLayout, normalizeLayout, serializeLayout,
   addItem, removeItem, moveItem,
 } from "../pure/indicatorLayout.js";
+import { setItemSize } from "../pure/layoutSize.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
 
 /**
@@ -69,7 +70,7 @@ const isQuotaError = (error) =>
   error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
   error?.code === 22 || error?.code === 1014;
 
-const WRITTEN = new Set(["added", "removed", "moved"]);
+const WRITTEN = new Set(["added", "removed", "moved", "sized"]);
 
 /** 保存を読み直して op（生の items → { items, result }）を当て、変わった時だけ書く */
 export function writeLayout(scene, catalog, op) {
@@ -105,6 +106,7 @@ export function useIndicatorLayout(scene, catalog) {
     items,
     add: (item) => writeLayout(scene, catalog, (raw, today) => addItem(raw, item, catalog, today)),
     remove: (key) => writeLayout(scene, catalog, (raw, today) => removeItem(raw, key, catalog, today)),
+    size: (key, size) => writeLayout(scene, catalog, (raw, today) => setItemSize(raw, key, size, catalog, today)),
     move: (fromKey, toKey) =>
       writeLayout(scene, catalog, (raw, today) => moveItem(raw, fromKey, toKey, catalog, today)),
   };
