@@ -10,8 +10,8 @@ import { pickHighLow } from "../../pure/venueMeetMotors.js";
 import { TrendSeries, EndLegend, TrendPickFrame } from "../common/TrendLegend.jsx";
 
 const PAD = { l: 30, t: 10, b: 22 };
-// タブの並びはモック第2版どおり、既定の2連率を左端に
-const TABS = ["rate2", "rate1", "rate3"];
+// タブの並びは狭い順（1着率・2連率・3連率。オーナー 2026-12-16「2連率や3連率、1着率の順番が気になる」）。既定は今までどおり2連率
+const TABS = ["rate1", "rate2", "rate3"];
 const H = 280;
 
 function useFrameWidth() {

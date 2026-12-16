@@ -62,6 +62,8 @@ test("推移の図: 2連率が既定で、上位は茶・下位は灰の線と�
   await page.getByTestId("venue-meet-motors").scrollIntoViewIfNeeded();
   await expect(trend).toBeVisible({ timeout: 30000 });
 
+  // タブの並びは狭い順（1着率・2連率・3連率）。既定は2連率（オーナー 2026-12-16）
+  expect(await trend.getByRole("tab").allTextContents()).toEqual(["1着率", "2連率", "3連率"]);
   await expect(trend.getByRole("tab", { name: "2連率" })).toHaveAttribute("aria-selected", "true");
   await expect(trend.locator(".tl-s-hi1 .tl-core")).toHaveCount(1);
   await expect(trend.locator(".tl-s-lo1 .tl-core")).toHaveCount(1);
