@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { useHorizontalScrollHint } from "../../hooks/useHorizontalScrollHint";
-import { getDaysAgoJST } from "../../utils/dateUtils";
 import { getRacerScopedRaceStats } from "../../services/racerQueries2.js";
-import { getWinningTechniqueStats } from "../../services/venueQueries.js";
 import { getStCourseBaseline } from "../../services/venueQueries2.js";
 import { getNigeSimulation } from "../../services/venueQueries3.js";
 import {
@@ -12,34 +10,11 @@ import {
   getCourseRecentRuns,
 } from "../../pure/courseGridStats.js";
 
-// 会場全体の決まり手傾向（全艇合算）。venueTendency.technique.dataは
-// { [boatNumber]: { total_races, techniques: [{technique, count, percentage}] } }
-// という艇別データのため、技法名で集約して全体シェアに変換する
-export function aggregateTechniqueDistribution(techniqueByBoat) {
-  const totals = new Map();
-  let grandTotal = 0;
-  Object.values(techniqueByBoat ?? {}).forEach((entry) => {
-    (entry?.techniques ?? []).forEach(({ technique, count }) => {
-      if (!technique || !count) return;
-      totals.set(technique, (totals.get(technique) ?? 0) + count);
-      grandTotal += count;
-    });
-  });
-  return [...totals.entries()]
-    .map(([technique, count]) => ({
-      technique,
-      count,
-      percentage: grandTotal > 0 ? (count / grandTotal) * 100 : 0,
-    }))
-    .sort((a, b) => b.count - a.count);
-}
-
-// 会場単位の取得3種。このタブで使うのはracerStatsと決まり手統計の2種類だけのため、8+4クエリを
+// 会場単位の取得3種。このタブで使うのはracerStatsだけのため、8+4クエリを
 // まとめて発火するuseRaceAnalysisData/useVenueTendencyStatsは使わず個別に取得する
 // （withCacheで他タブ・他コンポーネントの取得と重複しない）。
 // undefined=取得中、null=取得失敗/データなし
 export function useWakuInfoVenueData(venueCode) {
-  const [techniqueStats, setTechniqueStats] = useState(undefined);
   // ST考察のベースライン（コース×級別の24行）と逃げシミュレーション（会場別5行）。
   // どちらも094の事前集計テーブルを単純SELECTで読む（画面では集計しない）
   const [baseline, setBaseline] = useState(undefined);
@@ -82,22 +57,7 @@ export function useWakuInfoVenueData(venueCode) {
     };
   }, [venueCode]);
 
-  useEffect(() => {
-    let cancelled = false;
-    getWinningTechniqueStats(venueCode)
-      .then((data) => {
-        if (!cancelled) setTechniqueStats(data ?? null);
-      })
-      .catch((err) => {
-        console.error("枠別情報（決まり手）取得エラー:", err?.message);
-        if (!cancelled) setTechniqueStats(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [venueCode]);
-
-  return { techniqueStats, baseline, nigeRows };
+  return { baseline, nigeRows };
 }
 
 // 選手を選ぶたびに、その選手の出走履歴を取得する（withCacheで基本情報タブ・
@@ -304,21 +264,6 @@ export function deriveCellView({
       })
     : null;
   return { todayRows, wakuNari, grid, recentRuns, shownCell, recentHeading };
-}
-
-// 逃げ・決まり手は会場単位の事前集計で、今日から見た直近の期間しか持たない。
-// 過去のレースでは「今日時点の集計」と期間を明記する（BOA-608）
-export function computeTechniqueAsOf(raceIsPast, techniqueStats) {
-  if (!raceIsPast || !techniqueStats?.last_updated) return null;
-  // last_updated は集計ジョブを動かした日（JST）。ジョブは深夜に動き、
-  // その日から90日前以降の確定した結果（＝前日まで）を数える
-  // （scripts/daily/update-winning-technique-stats.js）
-  const ranOn = new Date(`${techniqueStats.last_updated}T12:00:00+09:00`);
-  // 日付は枠別情報のほかの「?」と同じ 2025/12/03 の形（オーナー承認 2026-12-11）
-  return {
-    start: getDaysAgoJST(90, ranOn).replaceAll("-", "/"),
-    end: getDaysAgoJST(1, ranOn).replaceAll("-", "/"),
-  };
 }
 
 // 指標・全コース比較の折りたたみ・横スクロールの手がかりをまとめて持つ

@@ -117,10 +117,11 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await page.locator(".rwit-chip", { hasText: "3連対率" }).click();
     await expect(page.locator(".rwit-grid tbody tr")).toHaveCount(6);
 
-    // 決まり手傾向カード（会場全体の全艇合算）が表示される
-    await expect(page.locator(".rwit-tech-row").first()).toBeVisible({
+    // 決まり手傾向の節は外した（オーナー 2026-12-15）。逃げのカードは残る
+    await expect(page.locator(".nsc-fill").first()).toBeVisible({
       timeout: 20000,
     });
+    await expect(page.locator(".rwit-tech-row")).toHaveCount(0);
 
     // ページ全体は横スクロールしない（横スクロールはグリッド内だけに閉じる）
     const docOverflow = await page.evaluate(
