@@ -262,6 +262,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 1.5rem;
+    align-items: start;
   }
 
   .wt-info-body {
