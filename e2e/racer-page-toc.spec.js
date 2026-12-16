@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures.js";
+import { routeFreshNews } from "./racer-fresh-news.js";
 
 /**
  * 選手ページ内の目次（UI/UX 改善 #6、承認 docs/design/racer-wt-uiux-2026-11/mock/approved.md）の固定。
@@ -15,6 +16,10 @@ for (const viewport of [
 ]) {
   test.describe(`${viewport.width}px`, () => {
     test.use({ viewport });
+    // 4320 の録画の記事は90日より古く、節ごと出ない。目次に「ニュース」を出すため新しい記事を差し込む
+    test.beforeEach(async ({ page }) => {
+      await routeFreshNews(page);
+    });
 
     test("画面にある節だけをページの並びの順に出し、最初の描画から出る", async ({
       page,
