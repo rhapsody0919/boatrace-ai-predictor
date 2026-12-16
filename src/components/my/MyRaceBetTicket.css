@@ -1,0 +1,22 @@
+/* /my の買い目（マークシート）。狭い部品は今まで通り縦（組む所 → 式・オッズ → 比べる表）。
+   PC の広い部品（本体が 880px 以上＝全幅）は左に組む所、右に式・オッズ・比べる表の2ペイン（案1.5 の C、オーナー 2026-12-16）。
+   部品の幅は container query（.my-bet-ticket 自身の幅）で見る。列は repeat でなく比の指定 */
+.my-bet-ticket {
+  container-type: inline-size;
+}
+
+.my-bet-ticket__cols,
+.my-bet-ticket__pick,
+.my-bet-ticket__side {
+  display: grid;
+  gap: var(--spacing-2);
+  align-content: start;
+  min-width: 0;
+}
+
+@container (min-width: 880px) {
+  .my-bet-ticket__cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--spacing-4);
+  }
+}

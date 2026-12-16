@@ -16,6 +16,7 @@ import { createAssistReducer, initialState } from "../../pure/predictionAssistSt
 import { ASSIST_COPY as C } from "../../data/thinkingAssistCopy";
 // マス・券種のタブ・券種で比べるの表の見た目は思考アシストの CSS のまま使う（写すと規則が二重になる）
 import "../race/assist/ThinkingAssist.css";
+import "./MyRaceBetTicket.css";
 
 /**
  * /my のレースボード「買い目（マークシート・券種で比べる）」（race-board.md §3 `myRace.bet.ticket`）。
@@ -92,8 +93,12 @@ function TicketBody({ state, dispatch, data }) {
   const composite = type.range ? null : betTypeComposite(type, typeOdds?.odds ?? null, tickets);
   const onBetType = (id) => dispatch({ type: "betType", betType: id });
   return (
-    <div className="my-bet-ticket" style={{ display: "grid", gap: "var(--spacing-2)" }} data-testid="my-race-bet-ticket">
-      <TicketPick state={state} dispatch={dispatch} bets={bets} type={type} absentBoats={data.absentBoats} onBetType={onBetType} />
+    <div className="my-bet-ticket" data-testid="my-race-bet-ticket">
+      <div className="my-bet-ticket__cols">
+      <div className="my-bet-ticket__pick">
+        <TicketPick state={state} dispatch={dispatch} bets={bets} type={type} absentBoats={data.absentBoats} onBetType={onBetType} />
+      </div>
+      <div className="my-bet-ticket__side">
       <TicketSummary bets={bets} type={type} tickets={tickets} typeOdds={typeOdds} composite={composite} notes={betNotes(state, data, type, tickets)} />
       {/* 0点の時は比べる表を出さない（5行とも0点で、ボードを1画面分押し下げる。ファン評価 P2）。上の式の行が「候補を入れると出る」を言う */}
       {tickets.length > 0 && <BetTypeCompare rows={buildCompareRows(state, data, bets)} betType={type.id} onBetType={onBetType} />}
@@ -101,6 +106,8 @@ function TicketBody({ state, dispatch, data }) {
         finished={Boolean(data.racecard.data?.result?.finished)} oddsFinal={typeOdds?.final === true} oddsAt={formatObservedTime(typeOdds?.capturedAt)} />
       <p className="ta-note">{t("myBoard.raceBody.bet.shared")}</p>
       <p className="ta-note my-bet-ticket__disc">{t("myBoard.raceBody.bet.ticketDisclaimer")}</p>
+      </div>
+      </div>
     </div>
   );
 }
