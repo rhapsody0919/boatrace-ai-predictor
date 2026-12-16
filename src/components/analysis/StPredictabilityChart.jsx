@@ -111,18 +111,25 @@ function StPredBreakdownTable({
   t,
 }) {
   // 375px では右の「サンプル数」の列が黙って切れていた。枠番の列を固定し、続きの手がかりを出す
-  const scroll = useHorizontalScrollHint([breakdown.length]);
+  const {
+    ref: scrollRef,
+    hasMore,
+    hasLess,
+    update: updateScroll,
+    scrollRight,
+    scrollLeft,
+  } = useHorizontalScrollHint([breakdown.length]);
   return (
     <div
-      className={`table-wrapper hscroll-hint st-pred-hint${scroll.hasMore ? " has-more" : ""}`}
+      className={`table-wrapper hscroll-hint st-pred-hint${hasMore ? " has-more" : ""}`}
     >
       <HorizontalScrollButtons
-        hasMore={scroll.hasMore}
-        hasLess={scroll.hasLess}
-        onMore={scroll.scrollRight}
-        onLess={scroll.scrollLeft}
+        hasMore={hasMore}
+        hasLess={hasLess}
+        onMore={scrollRight}
+        onLess={scrollLeft}
       />
-      <div className="table-scroll" ref={scroll.ref} onScroll={scroll.update}>
+      <div className="table-scroll" ref={scrollRef} onScroll={updateScroll}>
         <table className="motor-ranking-table st-pred-table">
           <thead>
             <tr>

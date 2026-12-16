@@ -21,19 +21,26 @@ const NUMERIC_KEYS = new Set([
 function RacerTable({ racers, sortKey, sortDir, onSortChange }) {
   const navigate = useNavigate();
   // 768px では表が箱より広く、右が黙って切れていた。選手名の列を固定し、続きの手がかりを出す
-  const scroll = useHorizontalScrollHint([racers.length]);
+  const {
+    ref: scrollRef,
+    hasMore,
+    hasLess,
+    update: updateScroll,
+    scrollRight,
+    scrollLeft,
+  } = useHorizontalScrollHint([racers.length]);
 
   return (
     <div
-      className={`racer-table-wrap hscroll-hint${scroll.hasMore ? " has-more" : ""}`}
+      className={`racer-table-wrap hscroll-hint${hasMore ? " has-more" : ""}`}
     >
       <HorizontalScrollButtons
-        hasMore={scroll.hasMore}
-        hasLess={scroll.hasLess}
-        onMore={scroll.scrollRight}
-        onLess={scroll.scrollLeft}
+        hasMore={hasMore}
+        hasLess={hasLess}
+        onMore={scrollRight}
+        onLess={scrollLeft}
       />
-      <div className="racer-table-scroll" ref={scroll.ref} onScroll={scroll.update}>
+      <div className="racer-table-scroll" ref={scrollRef} onScroll={updateScroll}>
         <table className="racer-table">
           <thead>
             <tr>
