@@ -326,4 +326,11 @@
   .poirot-container svg text[font-size="8"] {
     font-size: 8.2px;
   }
+
+  /* 列を広げた分、本文の1行が約 75 字になる。文の要素だけ 46em（約 45 字）で止めて左にそろえる。図・カードは列いっぱい（visual-designer 12/16） */
+  .poirot-container .explanation-summary,
+  .poirot-container .explanation-key-points,
+  .poirot-container .explanation-detail-body p {
+    max-width: 46em;
+  }
 }
