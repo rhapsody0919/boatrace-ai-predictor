@@ -1,0 +1,15 @@
+/* /my の買い目の配分: 既存の .ta-calc input（8em）が radio にも掛かり、丸が広い箱の真ん中に置かれて
+   「均等払戻 ◉ 均等」のどちらの言葉の丸か読めない（ファン評価 P2）。思考アシストの右の面（.ta-rail-bet）と同じに、radio だけ外す */
+.my-bet-ticket .ta-calc {
+  flex-wrap: wrap;
+}
+
+.my-bet-ticket .ta-calc input[type="radio"] {
+  width: auto;
+  padding: 0;
+  border: 0;
+}
+
+.my-bet-ticket .ta-radio label {
+  white-space: nowrap;
+}
