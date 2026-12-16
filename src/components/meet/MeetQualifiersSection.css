@@ -99,3 +99,24 @@
   border: 1px dashed var(--border-hairline);
   border-radius: var(--radius-md);
 }
+
+/* PC（1200px 以上）は字の段（注14・本文16、オーナー承認 2026-12-09）。13px 未満の直書きを段に寄せる。1199px 以下は今のまま */
+@media (min-width: 1200px) {
+  .meet-qualifiers__to-race,
+  .meet-qualifiers__finish,
+  .meet-qualifiers__note,
+  .meet-qualifiers__pending {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .meet-qualifiers h3,
+  .meet-qualifiers__boat {
+    font-size: var(--font-size-pc-body);
+  }
+
+  .meet-qualifiers__boat-no {
+    width: 26px;
+    height: 26px;
+    font-size: var(--font-size-pc-note);
+  }
+}
