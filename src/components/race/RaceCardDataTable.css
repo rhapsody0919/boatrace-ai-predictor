@@ -360,3 +360,27 @@
   fill: var(--text-secondary);
   opacity: 0.16;
 }
+
+/* PC（1200px 以上）の /my の部品は字を小さな札の段（13px）にそろえる（オーナー 2026-12-16「文字が小さい」。
+   図は枠の幅を座標にするので拡大されず、10〜11px のままだった）。右端の艇番の丸は図の拡大なしの 20px にする（級の行の丸は行の高さ15pxのまま） */
+@media (min-width: 1200px) {
+  .my-part .rcpl .tl-tick,
+  .my-part .rcpl .rcpl-note,
+  .my-part .rcpl .rcpl-end-value,
+  .my-part .rcpl .rcpl-grade {
+    font-size: var(--font-size-2xs);
+  }
+
+  .my-part .rcpl .tl-end .tl-badge circle {
+    r: 10px;
+  }
+
+  .my-part .rcpl .tl-end .tl-badge text {
+    font-size: var(--font-size-2xs);
+    transform: translateY(1px);
+  }
+
+  .my-part .rcpl .rcpl-end-value {
+    transform: translateX(4px);
+  }
+}

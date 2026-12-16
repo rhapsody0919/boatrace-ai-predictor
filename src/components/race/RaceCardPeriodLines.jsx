@@ -30,6 +30,8 @@ const PAD = { l: 34, r: 62, t: 16 };
 const PLOT_H = 124;
 const AXIS_H = 30;
 const ROW_H = 15;
+// 図が広い（/my の部品など）ときは右端の札を PC で大きくする（RaceCardDataTable.css の ≥1200px）ので、札の間隔を広げる
+const WIDE_W = 380;
 // 指標ごとの見出し（全国2連率は V-32、オーナー 2026-12-03 案1「推移の部品を再利用」）
 const TITLE_OF = {
   winRate: "raceCard.periodLines.title",
@@ -228,6 +230,7 @@ function Chart({ lines, periods, metric }) {
         x0={W - PAD.r + 18}
         top={PAD.t}
         bottom={base}
+        gap={W >= WIDE_W ? 20 : 14}
         valueClassName="rcpl-end-value"
       />
       <GradeRows lines={lines} x={x} top={gradeTop} pickI={pickI} />
