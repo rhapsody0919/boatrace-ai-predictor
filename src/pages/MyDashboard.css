@@ -98,28 +98,53 @@
   color: var(--text-secondary);
 }
 
-/* 見るレースを選ぶ所（会場と R の2つの選び、試作 12/01） */
+/* 見るレースを選ぶ所（会場はトップの24会場の一覧 VenueGrid、R は札の行。オーナー 2026-12-16「マップで選べたほうが良い」） */
 .my-race-pick {
-  display: flex;
-  gap: 6px;
-  max-width: 400px;
   margin: 8px 0;
 }
 
-.my-race-pick__select {
-  flex: 1;
-  min-width: 0;
+.my-race-pick__races {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.my-race-pick__race {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
   min-height: 44px;
-  padding: 0 8px;
+  padding: 2px 8px;
   border: 1px solid var(--border-hairline);
   border-radius: 8px;
   background: var(--surface-card);
   color: var(--text-primary);
-  font: inherit;
+  font-size: 11px;
+  line-height: 1.25;
+  text-decoration: none;
 }
 
-.my-race-pick__select:disabled {
-  color: var(--text-secondary);
+.my-race-pick__race b {
+  font-size: 14px;
+}
+
+.my-race-pick__race[aria-current="page"] {
+  border-color: var(--brand-accent-primary);
+  outline: 1px solid var(--brand-accent-primary);
+}
+
+.my-race-pick__venues summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--brand-accent-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* レースボードの上の札（承認の試作: 左右に前・次の R、真ん中に場・R・締切・状態・注意度・ボタン・断り） */
