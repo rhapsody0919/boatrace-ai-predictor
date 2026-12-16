@@ -952,6 +952,17 @@
   gap: var(--spacing-2);
 }
 
+.ta-radio__item {
+  white-space: nowrap;
+}
+
+/* .ta-calc input の幅（8em）がラジオにも効き、丸と文字の間が空いて「?」が次の行へ落ちた（ファン評価 12/16） */
+.ta-radio input[type="radio"] {
+  width: auto;
+  padding: 0;
+  border: 0;
+}
+
 .ta-radio label {
   display: inline-flex;
   align-items: center;
