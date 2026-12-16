@@ -1,3 +1,5 @@
+import { hasFreshNews, todayJstKey } from "../pure/racerNewsDate.js";
+
 export const SITE_URL = "https://www.boat-ai.jp";
 
 // 登録番号は数字だけ。数字でない URL（/racer/abc）は DB に問い合わせず「該当する選手なし」にする
@@ -24,8 +26,9 @@ export function isSnapshotReady({ loading, error, data, statsLoading, stats, mot
 // isRacerIndexable への入力。
 // profile 未取得時は表示名が「選手」フォールバックになり title の一意性が保てないので、
 // ニュースが無い選手は profile があるときだけ index にする（プロフィール未取得選手ページのnoindexテストで担保）
-export function buildIndexInput(data, activeSince) {
-  const hasNews = (data?.news?.length ?? 0) > 0;
+// hasNews は画面に出る記事（掲載から90日以内）で数える。today は JST の「YYYY-MM-DD」
+export function buildIndexInput(data, activeSince, today = todayJstKey()) {
+  const hasNews = hasFreshNews(data?.news, today);
   return {
     hasNews,
     latestGrade: data?.profile ? (data?.grade ?? null) : null,
