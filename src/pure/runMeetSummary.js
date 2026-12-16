@@ -5,27 +5,38 @@
  * 表の行（getRecentRaces 系の行）から数えるので、表に出ている走と要約が食い違わない。
  *
  * 数え方（画面の注記と PR 本文にも書く）:
- * - 走数 n: 欠場（absent）を除いた行。欠場は absent に別に数える
+ * - 走数 n: 表の行の数。欠場も入れる（同じ画面の既存の札 vcData の n・1着率の分母・ページ送りの「全N走」と母数をそろえる。
+ *   AGENTS の「同じ画面の件数と割合の母数をそろえる」）。欠場の数は absent に別に出す
  * - 1着・3着内: finishRank が 1 / 1〜3 の走。F・転覆・失格・順位不明（rank が付かない走）は n に入れ、3着内には入れない
- * - 平均着順: finishRank が数の走だけ。外した走の数を rankedOut に出す（F・転覆・失格・4〜6着の順位不明）
- * - 平均ST: startTiming が数で、F でない走。出遅れは行から区別できないので入れている（stN に母数）
+ * - 平均着順: finishRank が数の走だけ。外した走の数を rankedOut に出す（欠場・F・転覆・失格・4〜6着の順位不明など）
+ * - 平均ST: startTiming が数で、F（isFlying か記号 F）・出遅れ（記号 L。ST に 1.99 等が残る）・欠場を外す。
+ *   既存の vcData の平均STと同じ（src/utils/racerVenueBoatStats.js）。stN に母数
  */
 import { groupRunsByMeet } from "./basicInfoStatsPeriodMeet.js";
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const rate = (k, n) => (n > 0 ? k / n : null);
 
+const isAbsent = (r) => r.absent === true || r.finishMark === "欠";
+const isFlying = (r) => r.isFlying === true || r.finishMark === "F";
+
 export function runStats(rows) {
-  const runs = (rows ?? []).filter((r) => r.absent !== true);
+  const runs = rows ?? [];
   const ranks = runs.map((r) => r.finishRank).filter((v) => typeof v === "number");
   const sts = runs
-    .filter((r) => r.isFlying !== true && typeof r.startTiming === "number")
+    .filter(
+      (r) =>
+        !isAbsent(r) &&
+        !isFlying(r) &&
+        r.finishMark !== "L" &&
+        typeof r.startTiming === "number",
+    )
     .map((r) => r.startTiming);
   const win = ranks.filter((v) => v === 1).length;
   const top3 = ranks.filter((v) => v <= 3).length;
   return {
     n: runs.length,
-    absent: (rows ?? []).length - runs.length,
+    absent: runs.filter(isAbsent).length,
     win,
     top3,
     winRate: rate(win, runs.length),
@@ -41,8 +52,9 @@ export function runStats(rows) {
 // 着順の並び（表と同じ順）。数は着順、欠場は "欠"、公式の記号（F・落・失 など）はそのまま、順位不明は "外"
 export function finishSequence(rows) {
   return (rows ?? []).map((r) => {
-    if (r.absent === true) return "欠";
+    if (isAbsent(r)) return "欠";
     if (typeof r.finishRank === "number") return r.finishRank;
+    if (isFlying(r)) return "F";
     return r.finishMark ?? "外";
   });
 }
