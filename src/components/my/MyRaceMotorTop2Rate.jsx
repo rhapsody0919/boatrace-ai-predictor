@@ -67,7 +67,7 @@ export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate" }) {
       {entries.status === "ok" && missing.length > 0 && (
         <p className="trc-note" data-testid="my-race-motor-missing">{t("myBoard.raceBody.motor.missing", { boats: missing.join("・") })}</p>
       )}
-      <MotorGenerationTrend gen={loading} venueCode={parsed.venueCode} raceId={raceId} rows={entries.rows} metric={METRIC} onShowNow={null} />
+      <MotorGenerationTrend gen={loading} venueCode={parsed.venueCode} raceId={raceId} rows={entries.rows} metric={METRIC} onShowNow={null} fit />
     </div>
   );
 }
