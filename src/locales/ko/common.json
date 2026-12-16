@@ -939,8 +939,8 @@
     "venueOriginal": "경주장 고유의 레이스명"
   },
   "trendLegend": {
-    "pickHint": "그래프를 누르면 그 시점의 값",
-    "runHint": "번 선수의 주행. 그래프를 누르면 그 시점의 값"
+    "pickHint": "그래프를 누르면 그 시점의 값이 나온다",
+    "runHint": "번 선수의 주행. 그래프를 누르면 그 시점의 값이 나온다"
   },
   "raceCard": {
     "awaitingResult": "결과 반영 대기중",
