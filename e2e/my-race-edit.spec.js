@@ -26,13 +26,14 @@ test("タブの行の＋ パネルで板を開き、中身のある部品だけ�
   expect(await names(page)).toEqual(DEFAULT);
   await page.getByRole("tablist").getByRole("button", { name: "＋ パネル" }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByRole("heading", { name: "レースボードにパネルを足す（4 / 9）" })).toBeVisible();
-  // 中身の無い部品（期別の2連率・想定コース等）は出さない。まとまりは中身のある物だけ
+  await expect(sheet.getByRole("heading", { name: "レースボードにパネルを足す（4 / 12）" })).toBeVisible();
+  // 中身の無い部品（想定コース等）は出さない。まとまりは中身のある物だけ（期別の2連率・平均ST・モーター3連率は 2026-12-16 に中身が入った）
   // 分母は足せる部品の数（同じ部品は1つ）。並びがどのレースにも共通なことを板の頭で言う。買い目は最後のまとまり
   await expect(sheet.getByText("並びはどのレースにも共通")).toBeVisible();
-  await expect(sheet.locator(".my-add-sheet__opt")).toHaveCount(9);
+  await expect(sheet.locator(".my-add-sheet__opt")).toHaveCount(12);
+  for (const name of ["期別の2連率", "期別の平均 ST", "モーター3連率"]) await expect(sheet.getByText(name, { exact: false })).toHaveCount(1);
   await expect(sheet.locator(".my-add-sheet__group").last()).toHaveText("買い目");
-  await expect(sheet.getByText("期別の2連率", { exact: false })).toHaveCount(0);
+  await expect(sheet.getByText("期別の2連率", { exact: false })).toHaveCount(1);
   await expect(sheet.getByRole("heading", { name: "想定コース（枠なり）" })).toHaveCount(0);
   await expect(sheet.locator('[data-card="myRace.before"]')).toBeDisabled();
   await sheet.locator('[data-card="myRace.recent10"]').click();
@@ -89,7 +90,7 @@ test("新しい版で保存した並びは編集させず、上の＋ パネル�
 test("足せる部品を全部入れると末のボタンは押せず「全部入っている」", async ({ page }) => {
   await open(page);
   const plus = page.getByRole("tablist").getByRole("button", { name: "＋ パネル" });
-  for (const card of ["myRace.recent10", "myRace.meet.st", "myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"]) {
+  for (const card of ["myRace.recent10", "myRace.period.top2Rate", "myRace.period.avgSt", "myRace.motor.top3Rate", "myRace.meet.st", "myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"]) {
     await plus.click();
     await page.getByRole("dialog").locator(`[data-card="${card}"]`).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

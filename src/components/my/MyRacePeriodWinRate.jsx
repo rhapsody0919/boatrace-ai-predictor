@@ -1,7 +1,7 @@
 /**
- * /my のレースボードの部品 myRace.period.winRate（期別の勝率、race-board.md §3 R2）。
+ * /my のレースボードの部品 myRace.period.winRate・top2Rate・avgSt（期別の勝率・2連率・平均ST、race-board.md §3 R2）。
  * 6艇の公式の期ごとの全国勝率の線は、ミニ出走表と同じ src/components/race/RaceCardPeriodLines.jsx（線・凡例・押した期の値は
- * src/components/common/TrendLegend.jsx）。指標は勝率に固定する（指標1つが1部品）。期はそのレースの日より前に終わった直近5期だけ
+ * src/components/common/TrendLegend.jsx）。指標は props の only で1つに固定する（既定は勝率）。期はそのレースの日より前に終わった直近5期だけ
  * （periodColumns が periodsEndedBefore で絞る。過去のレースに後の期を混ぜない）。
  */
 import { useEffect, useState } from "react";
@@ -36,7 +36,8 @@ function useEntryRacers(raceId) {
   };
 }
 
-export default function MyRacePeriodWinRate({ raceId }) {
+// only: 期別の指標（winRate・top2Rate・avgSt）。指標1つが1部品（race-board.md §3）
+export default function MyRacePeriodWinRate({ raceId, only = "winRate" }) {
   const { t } = useTranslation();
   const { players, failed, retry } = useEntryRacers(raceId);
   const parsed = parseRaceId(raceId);
@@ -51,7 +52,7 @@ export default function MyRacePeriodWinRate({ raceId }) {
     <RaceCardPeriodLines
       players={players}
       raceDate={parsed.date}
-      only="winRate"
+      only={only}
     />
   );
 }

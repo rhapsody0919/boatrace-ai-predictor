@@ -36,6 +36,14 @@ export function MyRacePeriodWinRatePart({ raceId }) {
   return <MyRacePeriodWinRate raceId={raceId} />;
 }
 
+/** 期別の2連率・平均ST（指標1つが1部品。線は期別の勝率と同じ） */
+export function MyRacePeriodTop2RatePart({ raceId }) {
+  return <MyRacePeriodWinRate raceId={raceId} only="top2Rate" />;
+}
+export function MyRacePeriodAvgStPart({ raceId }) {
+  return <MyRacePeriodWinRate raceId={raceId} only="avgSt" />;
+}
+
 /**
  * R3b: 今節の得点率と準優の目安。描くのは思考アシストの SeriesTrendChart（R-205 承認済み。取得は今節タブ・深掘りと同じ鍵で共有）。
  * 1日分だけ・節の外は「今節の走はまだ無い」、予選の後のレースは「予選の終わりまで」と添える（race-board.md §3 部品の状態）
@@ -95,4 +103,9 @@ export function MyRaceMeetScorePart({ raceId }) {
 /** R4: モーター2連率の推移（公式の累積） */
 export function MyRaceMotorTop2RatePart({ raceId }) {
   return <MyRaceMotorTop2Rate raceId={raceId} />;
+}
+
+/** モーター3連率の推移（公式の累積。2連率と同じ取りと図） */
+export function MyRaceMotorTop3RatePart({ raceId }) {
+  return <MyRaceMotorTop2Rate raceId={raceId} metric="top3Rate" />;
 }
