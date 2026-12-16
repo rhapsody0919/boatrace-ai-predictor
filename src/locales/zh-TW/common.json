@@ -4422,9 +4422,8 @@
   },
   "nigeSimulation": {
     "title": "第1航道逃脫時",
-    "sample": "本場地第1航道逃脫 {{nige}}場／已完賽 {{total}}場",
+    "sample": "本場地第1航道逃脫 {{nige}}場中的比例",
     "secondCourse": "第2名的航道",
-    "exacta": "二連單 {{value}}%",
     "showDetail": "查看詳細（計算方式、樣本數）",
     "hideDetail": "關閉",
     "detailMethod": "「第1航道逃脫」指決勝方式為逃且冠軍艇實際進入的航道為第1。第2名的航道同樣為實際進入的航道。",
