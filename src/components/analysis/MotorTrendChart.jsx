@@ -13,6 +13,7 @@ import { GridLines, TipSlot } from "../race/basic-info/TrendChart.jsx";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 import { useChartPick } from "../race/basic-info/useChartPick.js";
 import { wideChartHeight } from "../../pure/trendChartHeight.js";
+import { finalMarkBaseline, valueOnLine } from "../../pure/motorFinalMark.js";
 
 // 一覧の下に既定で並べるので低くする（前 250。visual-designer 12/12 の推移の図の高さの目安）
 const BASE_H = 200;
@@ -48,11 +49,20 @@ function scaleOf(seriesByBoat, metric, generationStart, today, W, H) {
 }
 
 // 選んだ艇の節の点の上に優出・優勝の印（F-044）。labelOf は節の初日 → 字（無ければ印なし）
-function FinalMarks({ points, labelOf, x, y }) {
+function markBaseline(p, selected, seriesByBoat, y, bottom) {
+  const ys = [...seriesByBoat]
+    .filter(([boat]) => boat !== selected)
+    .map(([, series]) => valueOnLine(series, p.date))
+    .filter((v) => v !== null)
+    .map((v) => y(v));
+  return finalMarkBaseline(y(p.value), ys, bottom);
+}
+
+function FinalMarks({ points, labelOf, x, y, selected, seriesByBoat, bottom }) {
   return points
     .filter((p) => !p.extended && labelOf.has(p.date))
     .map((p) => (
-      <text key={p.date} x={x(p.date)} y={y(p.value) - 9} textAnchor="middle" className="trc-axisnote mtc-final" fontWeight={700}>
+      <text key={p.date} x={x(p.date)} y={markBaseline(p, selected, seriesByBoat, y, bottom)} textAnchor="middle" className="trc-axisnote mtc-final" fontWeight={700}>
         {labelOf.get(p.date)}
       </text>
     ));
@@ -186,7 +196,7 @@ function ChartLayers({ seriesByBoat, metric, selected, generationStart, today, f
       {order.map((boat) => (
         <Line key={boat} points={seriesByBoat.get(boat)} boat={boat} selected={boat === selected} showDots={metric !== "exhibition" && boat === selected} x={x} y={y} />
       ))}
-      {finalLabels && seriesByBoat.has(selected) && <FinalMarks points={seriesByBoat.get(selected)} labelOf={finalLabels} x={x} y={y} />}
+      {finalLabels && seriesByBoat.has(selected) && <FinalMarks points={seriesByBoat.get(selected)} labelOf={finalLabels} x={x} y={y} selected={selected} seriesByBoat={seriesByBoat} bottom={H - PAD.b} />}
       <EndLabels seriesByBoat={seriesByBoat} selected={selected} y={y} metric={metric} W={W} H={H} />
       {renderTip && <PickLayer px={tipProps && x(tipProps.point.date)} py={tipProps && y(tipProps.point.value)} selected={selected} W={W} H={H} pointer={handlers} />}
     </>
