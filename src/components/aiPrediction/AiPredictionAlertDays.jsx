@@ -81,7 +81,7 @@ function TodayBody({ day }) {
   return (
     <>
       <p className="ai-pred__lead">
-        朝に作った予想です。締切の後は書き換えません。結果が出た行と、まだの行を同じ大きさで並べます（締切の近い順、全{day.items.length}件）。
+        朝に作った予想です。締切の後は書き換えません。結果が出た行と、これから走る行を同じ大きさで並べます（締切の近い順、全{day.items.length}件）。
       </p>
       <ol className="outer-alert__list" data-testid="ai-pred-today-list">
         {day.items.map((it) => (
@@ -95,7 +95,7 @@ function TodayBody({ day }) {
       </ol>
       <Dropped n={day.dropped} />
       <p className="ai-pred__note">
-        アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。行の割合は、同じ見込みの区分の過去のレースで、その艇が3着内に入った割合です。
+        アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。行の割合は、同じ見込みの区分の過去のレースで、その艇が3着以内に入った割合です。
         <Link to="/today#outer-alert"> 今日のデータで全レースを見る ›</Link>
       </p>
       <p className="ai-pred__notice">{DISCLAIMER}</p>
@@ -143,7 +143,7 @@ function YesterdayBody({ date, day }) {
         ))}
       </ol>
       <Dropped n={day.dropped} />
-      <p className="ai-pred__note">1日の件数は少なく、日ごとの割合は大きくぶれます。日ごとの割合は見出しにしません。</p>
+      <p className="ai-pred__note">1日の件数は少なく、割合は大きくぶれます。</p>
     </>
   );
 }
