@@ -38,6 +38,14 @@ export function filterFreshNews(news, today) {
   });
 }
 
+/**
+ * 検索に載せる判定（isRacerIndexable の hasNews）用。画面に出る記事（filterFreshNews）が1件でもあるか。
+ * 画面と同じ90日で数える（ページ側 buildIndexInput とサイトマップ側 racerSitemapEntry の両方がこれを使う）
+ */
+export function hasFreshNews(news, today) {
+  return filterFreshNews(news, today).length > 0;
+}
+
 /** 今日（JST）の「YYYY-MM-DD」。表示側が new Date() を渡す口 */
 export function todayJstKey(now = new Date()) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Tokyo" }).format(now);
