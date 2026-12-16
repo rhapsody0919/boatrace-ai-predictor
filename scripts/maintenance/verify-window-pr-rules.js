@@ -42,6 +42,9 @@ assert.equal(matchesPattern(".github/workflows/ci.yml", ".github/"), true);
 assert.equal(matchesPattern("zz-guarded/217_x.sql", "zz-guarded/**"), true);
 assert.equal(matchesPattern("zz-guardedx.md", "zz-guarded/**"), false);
 assert.equal(matchesPattern("owned-root.txt", "owned-root.txt"), true);
+// 途中の ** は階層をまたいで当たる、* は1階層だけ
+assert.equal(matchesPattern("sns/a/b/package.json", "sns/**/package.json"), true);
+assert.equal(matchesPattern("sns/a/b/package.json", "sns/*/package.json"), false);
 assert.equal(matchesPattern("api/owned-root.txt", "owned-root.txt"), false);
 assert.equal(
   matchesPattern(
