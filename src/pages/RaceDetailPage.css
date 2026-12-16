@@ -89,9 +89,18 @@
 
   /* 級別・分母・勝数などの補足行も、数値に合わせて一段上げる（12px のままだと、
      行見出しが数値より一回り小さく読みにくかった。BOA-612 ファン評価1周目） */
-  .race-detail-page-v2 .drt-grade,
-  .race-detail-page-v2 .drt-sub {
+  .race-detail-page-v2 .drt-grade {
     font-size: 13px;
+  }
+
+  /* 件数・平均の母数などの補足（68件・「（2走）」）は注の段。13px だと注の 14px に届かない */
+  .race-detail-page-v2 .drt-sub {
+    font-size: var(--font-size-pc-note);
+  }
+
+  /* 左の面の「勝率」「平均ST」などの見出しと値も注の段 */
+  .race-entrants-pc .race-entrants__nums {
+    font-size: var(--font-size-pc-note);
   }
 
   /* 同じ6艇の列を持つ「この会場の枠番別傾向」も同じ大きさにそろえる。
