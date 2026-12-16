@@ -66,7 +66,7 @@ export default function MyPartFrame({
                 <button type="button" role="menuitem" disabled={!canDown} onClick={pick(onDown)}>{t("myBoard.menuDown")}</button>
                 {onSize && (
                   <div className="my-part__size" role="group" aria-label={t("myBoard.size.width")}>
-                    <span className="my-part__size-label">{t("myBoard.size.width")}</span>
+                    <span className="my-part__size-label">{t("myBoard.size.width")}（{t("myBoard.size.note")}）</span>
                     {WIDTHS.map(([v, key]) => (
                       <button key={v} type="button" role="menuitemradio" aria-checked={(size.span ?? 2) === v}
                         onClick={pick(() => onSize({ span: v === 2 ? null : v }))}>{t(key)}</button>

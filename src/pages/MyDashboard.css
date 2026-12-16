@@ -803,6 +803,12 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    /* 続きがあるときだけ下端に影（スクロールの合図。local は中身が動くとき、scroll は枠に固定） */
+    background:
+      linear-gradient(var(--surface-card) 30%, transparent) center top / 100% 24px no-repeat local,
+      linear-gradient(transparent, var(--surface-card) 70%) center bottom / 100% 24px no-repeat local,
+      linear-gradient(rgba(0, 0, 0, 0.12), transparent) center top / 100% 8px no-repeat scroll,
+      linear-gradient(transparent, rgba(0, 0, 0, 0.12)) center bottom / 100% 8px no-repeat scroll;
   }
 
   .my-dashboard__parts--sized .my-part__menu {
@@ -825,6 +831,11 @@
 
   .my-part__size button {
     min-height: 36px;
+  }
+
+  .my-part__size button[aria-checked="true"] {
+    background: var(--surface-subtle, rgba(0, 0, 0, 0.05));
+    font-weight: 700;
   }
 
   .my-part__size button[aria-checked="true"]::after {

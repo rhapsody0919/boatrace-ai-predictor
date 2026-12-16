@@ -5551,8 +5551,9 @@
     "size": {
       "width": "Width",
       "height": "Height",
+      "note": "Applies on wide PC screens only",
       "rows": "{{n}} rows",
-      "rowsAuto": "Auto (content height)",
+      "rowsAuto": "Auto (content height, default)",
       "w1": "1/3",
       "w2": "1/2 (default)",
       "w3": "2/3",

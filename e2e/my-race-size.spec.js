@@ -42,7 +42,7 @@ test("1/2 と「自動」に戻すと欄が消え、狭い幅（768px）では�
   await choose(page, FIRST, "2/3");
   await choose(page, FIRST, "1/2（既定）");
   await choose(page, FIRST, "3段");
-  await choose(page, FIRST, "自動（中身の高さ）");
+  await choose(page, FIRST, "自動（中身の高さ・既定）");
   expect((await stored(page)).items.find((it) => it.card === "myRace.before")).toEqual({ card: "myRace.before" });
   await choose(page, FIRST, "4段");
   await page.setViewportSize({ width: 768, height: 1000 });
