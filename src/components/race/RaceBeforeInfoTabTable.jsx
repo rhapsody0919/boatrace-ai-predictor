@@ -83,7 +83,7 @@ function TableHead({ sortedPlayers }) {
 // 金枠の意味と、上位・下位で1着に差が出るかを確かめたかどうかは、各行の termHints（TermHintButton）に書く。
 // 6艇の上位2・下位2の印（緑▲速い・赤▼遅い）と凡例は外した（plan.md §14、オーナー 2026-11-28 案A: 値だけ。
 // 差の大きさは値の下の「一番速い艇との差」で見る（表の下の「6艇の位置」の図は外した。オーナー 2026-12-16 案A）。
-// row.tiers は差を出す行を選ぶのにだけ使う）
+// row.tiers の有無は差を出す行を選ぶのにだけ使う）
 function GapToFastest({ entry }) {
   const { t } = useTranslation();
   if (!entry) return null;
@@ -95,7 +95,8 @@ function GapToFastest({ entry }) {
 }
 
 function TableRow({ row, sortedPlayers, deepLink, onLinkClick }) {
-  const gaps = row.tiers?.size > 0 ? exhibitionGapToFastest(row.values) : null;
+  // 差を出すかは行の種類（tiers を持つ行）で決める。tiers の中身（上位・下位）は値が4艇以下だと空になるが、差は2艇から出せる（ファン評価 2026-12-16 の P3）
+  const gaps = row.tiers ? exhibitionGapToFastest(row.values) : null;
   return (
     <tr>
       <td className="drt-label-cell">
