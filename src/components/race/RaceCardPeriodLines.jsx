@@ -30,6 +30,8 @@ const PAD = { l: 34, r: 62, t: 16 };
 const PLOT_H = 124;
 const AXIS_H = 30;
 const ROW_H = 15;
+// 図が広い（/my の部品など）ときは右端の札を PC で大きくする（RaceCardDataTable.css の ≥1200px）ので、札の間隔を広げる
+const WIDE_W = 380;
 // 指標ごとの見出し（全国2連率は V-32、オーナー 2026-12-03 案1「推移の部品を再利用」）
 const TITLE_OF = {
   winRate: "raceCard.periodLines.title",
@@ -80,7 +82,7 @@ function Line({ l, metric, x, y }) {
 
 // 級の表。列は線の点と同じ横の位置。前の期から変わった級は○で囲み（太字は差が小さく見分けにくかった。オーナー 12/01）、
 // 押した期の列は地の色を付けて図とつなげる。読み方は見出しの「?」へ
-function GradeRows({ lines, x, top, pickI }) {
+function GradeRows({ lines, x, top, pickI, rowH = ROW_H }) {
   const { t } = useTranslation();
   return (
     <g>
@@ -92,13 +94,13 @@ function GradeRows({ lines, x, top, pickI }) {
           x={x(pickI) - 15}
           y={top}
           width="30"
-          height={ROW_H * lines.length}
+          height={rowH * lines.length}
           rx="4"
           className="rcpl-grade-col"
         />
       )}
       {lines.map((l, r) => {
-        const yy = top + ROW_H * r + 11;
+        const yy = top + rowH * r + 11 + (rowH - ROW_H) / 2;
         return (
           <g key={l.boat} data-grade-boat={l.boat}>
             <TrendBadge x={PAD.l - 14} y={yy - 3.5} boat={l.boat} />
@@ -166,6 +168,8 @@ function Chart({ lines, periods, metric }) {
   const x = (i) => PAD.l + ((W - PAD.l - PAD.r) * (i + 0.5)) / periods.length;
   const { y, ticks } = periodLineScale(lines, metric, PAD.t, PLOT_H);
   const base = PAD.t + PLOT_H;
+  const wide = W >= WIDE_W;
+  const rowH = wide ? 20 : ROW_H;
   const gradeTop = base + AXIS_H + 14;
   const xs = periods.map((_, i) => x(i));
   const digits = PERIOD_LINE_METRICS[metric].digits;
@@ -196,7 +200,7 @@ function Chart({ lines, periods, metric }) {
     <svg
       ref={ref}
       className="rcpl-svg"
-      viewBox={`0 0 ${W} ${gradeTop + ROW_H * lines.length + 4}`}
+      viewBox={`0 0 ${W} ${gradeTop + rowH * lines.length + 4}`}
       role="img"
       aria-label={t(`raceCard.periodLines.${metric}`)}
     >
@@ -237,9 +241,10 @@ function Chart({ lines, periods, metric }) {
         x0={W - PAD.r + 18}
         top={PAD.t}
         bottom={base}
+        gap={W >= WIDE_W ? 20 : 14}
         valueClassName="rcpl-end-value"
       />
-      <GradeRows lines={lines} x={x} top={gradeTop} pickI={pickI} />
+      <GradeRows lines={lines} x={x} top={gradeTop} pickI={pickI} rowH={rowH} />
     </svg>
   );
   return (
