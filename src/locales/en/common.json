@@ -694,7 +694,7 @@
     "title": "Tell us what you think",
     "lead": "Tell us about features you want or anything that is hard to use. No sign-up or login needed.",
     "commentLabel": "Your message",
-    "placeholder": "e.g. Show each motor's recent results on the race card",
+    "placeholder": "Your feedback about this site, not a question for AI. e.g. Show each motor's recent results on the race card",
     "empty": "Please write your message",
     "count": "{{n}} / {{max}}",
     "kindLabel": "What is it about?",
