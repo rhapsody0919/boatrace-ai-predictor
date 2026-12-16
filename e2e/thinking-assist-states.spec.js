@@ -2827,7 +2827,7 @@ test.describe("思考アシスト: 買い目の券種（BOA-990）", () => {
     const rows = compare(page).locator("tbody tr");
     await expect(rows.nth(4)).toContainText(/拡連複\s*1=234\s*3点\s*—/);
     await expect(compare(page)).toContainText(
-      "拡連複は複数の組が同時に当たることがあるので、合成オッズを出さない（下の表で組ごとに見る）",
+      "拡連複は複数の組が同時に当たることがあるので、合成オッズを出さない（組ごとのオッズの表で見る）",
     );
 
     await betTypes(page)
