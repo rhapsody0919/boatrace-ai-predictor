@@ -32,6 +32,19 @@ export const RANK_METRICS = Object.freeze({
 const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
 const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 
+const meanEntry = (racerId, value, n, sd) =>
+  Number.isFinite(value) && Number.isFinite(n) ? { racerId, value, n, sd } : null;
+const rateEntry = (racerId, k, n) =>
+  Number.isFinite(n) && Number.isFinite(k) && n > 0 ? { racerId, value: k / n, n, k } : null;
+
+// 指標ごとの取り出し（行 → 1人分）。値が無ければ null
+const EXTRACT = {
+  winRate: (id, r) => meanEntry(id, num(r.win_rate), num(r.starts), WIN_SD_PER_RUN),
+  top2Rate: (id, r) => rateEntry(id, num(r.first_count) + num(r.second_count), num(r.starts)),
+  avgSt: (id, r) => meanEntry(id, num(r.avg_st), num(r.starts), ST_SD_PER_RUN),
+  course1Win: (id, r) => rateEntry(id, num(r.c1_p1), num(r.c1_entries)),
+};
+
 /**
  * racer_period_stats の行から、指標の1人分（値・母数・振り直し用の値）を作る。値が無い行は null
  * @param {keyof typeof RANK_METRICS} key
@@ -39,29 +52,10 @@ const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
  * @returns {{racerId:number, value:number, n:number, k?:number, sd?:number}|null}
  */
 export function entryFromPeriodRow(key, row) {
+  const extract = EXTRACT[key];
+  if (!extract) throw new Error(`entryFromPeriodRow: 知らない指標 ${String(key)}`);
   const racerId = num(row?.racer_id);
-  if (!Number.isFinite(racerId)) return null;
-  if (key === "winRate") {
-    const value = num(row.win_rate);
-    const n = num(row.starts);
-    return Number.isFinite(value) && Number.isFinite(n) ? { racerId, value, n, sd: WIN_SD_PER_RUN } : null;
-  }
-  if (key === "top2Rate") {
-    const n = num(row.starts);
-    const k = num(row.first_count) + num(row.second_count);
-    return Number.isFinite(n) && Number.isFinite(k) && n > 0 ? { racerId, value: k / n, n, k } : null;
-  }
-  if (key === "avgSt") {
-    const value = num(row.avg_st);
-    const n = num(row.starts);
-    return Number.isFinite(value) && Number.isFinite(n) ? { racerId, value, n, sd: ST_SD_PER_RUN } : null;
-  }
-  if (key === "course1Win") {
-    const n = num(row.c1_entries);
-    const k = num(row.c1_p1);
-    return Number.isFinite(n) && Number.isFinite(k) && n > 0 ? { racerId, value: k / n, n, k } : null;
-  }
-  throw new Error(`entryFromPeriodRow: 知らない指標 ${String(key)}`);
+  return Number.isFinite(racerId) ? extract(racerId, row) : null;
 }
 
 /**
