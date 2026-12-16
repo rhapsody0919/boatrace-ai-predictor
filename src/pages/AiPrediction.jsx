@@ -152,14 +152,24 @@ export default function AiPrediction() {
           龍神レーダーの AI予想が何を出していて、どう作り、これまでどうだったかを、外れも含めて全件で示します。
         </p>
         <Notice>AI予想は{DISCLAIMER}{AGE_NOTICE}</Notice>
-        <TodayAlerts />
-        <YesterdayAlerts />
-        <AiPredictionLive />
-        <WhatSection />
-        <HowSection />
-        <BacktestSection />
-        <RoiSection />
-        <LimitsSection />
+        <div className="ai-pred__pair">
+          <TodayAlerts />
+          <YesterdayAlerts />
+        </div>
+        <div className="ai-pred__pair">
+          <AiPredictionLive />
+          <div className="ai-pred__stack">
+            <WhatSection />
+            <HowSection />
+          </div>
+        </div>
+        <div className="ai-pred__pair">
+          <BacktestSection />
+          <div className="ai-pred__stack">
+            <RoiSection />
+            <LimitsSection />
+          </div>
+        </div>
         <section className="ai-pred__card ai-pred__links">
           <h2>あわせて見る</h2>
           <Link to="/accuracy">イン崩れ注意度の実績</Link>
