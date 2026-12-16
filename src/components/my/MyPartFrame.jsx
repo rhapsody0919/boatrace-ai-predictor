@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { sizeOf } from "../../pure/layoutSize.js";
@@ -6,6 +6,59 @@ import { sizeOf } from "../../pure/layoutSize.js";
 // 幅の選び（span の値 → 札のキー）と高さの段。PC（1200px 以上）の格子でだけ効き、ほかの幅ではメニューにも出さない
 const WIDTHS = [[1, "myBoard.size.w1"], [2, "myBoard.size.w2"], [3, "myBoard.size.w3"], [4, "myBoard.size.w4"]];
 const ROWS = [1, 2, 3, 4];
+// 格子の1段の高さと隙間（MyDashboard.css の grid-auto-rows・--my-gap と同じ）
+const ROW_PX = 160;
+const GAP_PX = 12;
+
+/** 段を決めない部品（自動）の段の数: 中身の高さを測り、段に吸着する数（ceil）にする。段を決めた部品は測らない */
+function useAutoRows(ref, enabled) {
+  const [rows, setRows] = useState(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el || typeof ResizeObserver === "undefined") return undefined;
+    const measure = () => {
+      // 枠の高さは格子が決めるので、中の子の高さの合計（題・本体）に下の余白を足して中身の高さとする
+      const pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+      const h = [...el.children].reduce((sum, c) => sum + c.getBoundingClientRect().height, 0) + pad + 2;
+      setRows(Math.max(1, Math.ceil((h + GAP_PX) / (ROW_PX + GAP_PX))));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const c of el.children) ro.observe(c);
+    return () => ro.disconnect();
+  }, [ref, enabled]);
+  return rows;
+}
+
+/** 枠に付ける大きさの属性（data-span・data-rows と段の数の変数。値が無ければ付けない） */
+function sizeAttrs(size, autoRows) {
+  const rows = size.rows ?? autoRows;
+  return {
+    "data-span": size.span ?? undefined,
+    "data-rows": size.rows ?? undefined,
+    style: rows ? { "--my-rows": rows } : undefined,
+  };
+}
+
+/** ⋯ メニューの大きさの選び（PC の格子でだけ見せる。表示は CSS） */
+function SizeMenu({ size, onSize, pick, t }) {
+  return (
+    <div className="my-part__size" role="group" aria-label={t("myBoard.size.width")}>
+      <span className="my-part__size-label">{t("myBoard.size.width")}（{t("myBoard.size.note")}）</span>
+      {WIDTHS.map(([v, key]) => (
+        <button key={v} type="button" role="menuitemradio" aria-checked={(size.span ?? 2) === v}
+          onClick={pick(() => onSize({ span: v === 2 ? null : v }))}>{t(key)}</button>
+      ))}
+      <span className="my-part__size-label">{t("myBoard.size.height")}</span>
+      {ROWS.map((n) => (
+        <button key={n} type="button" role="menuitemradio" aria-checked={size.rows === n}
+          onClick={pick(() => onSize({ rows: n }))}>{t("myBoard.size.rows", { n })}</button>
+      ))}
+      <button type="button" role="menuitemradio" aria-checked={size.rows === null}
+        onClick={pick(() => onSize({ rows: null }))}>{t("myBoard.size.rowsAuto")}</button>
+    </div>
+  );
+}
 
 /**
  * /my の部品の枠（docs/design/my-dashboard/screens.md §2・§3）。題（副題は題の下の行）・「詳しく →」・「⋯」（上へ・下へ・外す）・本体。
@@ -19,6 +72,7 @@ export default function MyPartFrame({
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
+  const sectionRef = useRef(null);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -34,14 +88,15 @@ export default function MyPartFrame({
   }, [menuOpen]);
 
   const size = sizeOf(item);
+  const autoRows = useAutoRows(sectionRef, Boolean(onSize) && size.rows === null);
   const pick = (fn) => () => {
     setMenuOpen(false);
     fn();
   };
 
   return (
-    <section className={`my-part${lifted ? " my-part--lifted" : ""}`} data-part-key={partKey} aria-label={name}
-      data-span={size.span ?? undefined} data-rows={size.rows ?? undefined} style={size.rows ? { "--my-rows": size.rows } : undefined}>
+    <section ref={sectionRef} className={`my-part${lifted ? " my-part--lifted" : ""}`} data-part-key={partKey} aria-label={name}
+      {...sizeAttrs(size, autoRows)}>
       <div className="my-part__head">
         {editable && (
           <button type="button" className="my-part__grip" aria-label={t("myBoard.grip", { name })}
@@ -64,22 +119,8 @@ export default function MyPartFrame({
               <div className="my-part__menu" role="menu">
                 <button type="button" role="menuitem" disabled={!canUp} onClick={pick(onUp)}>{t("myBoard.menuUp")}</button>
                 <button type="button" role="menuitem" disabled={!canDown} onClick={pick(onDown)}>{t("myBoard.menuDown")}</button>
-                {onSize && (
-                  <div className="my-part__size" role="group" aria-label={t("myBoard.size.width")}>
-                    <span className="my-part__size-label">{t("myBoard.size.width")}（{t("myBoard.size.note")}）</span>
-                    {WIDTHS.map(([v, key]) => (
-                      <button key={v} type="button" role="menuitemradio" aria-checked={(size.span ?? 2) === v}
-                        onClick={pick(() => onSize({ span: v === 2 ? null : v }))}>{t(key)}</button>
-                    ))}
-                    <span className="my-part__size-label">{t("myBoard.size.height")}</span>
-                    {ROWS.map((n) => (
-                      <button key={n} type="button" role="menuitemradio" aria-checked={size.rows === n}
-                        onClick={pick(() => onSize({ rows: n }))}>{t("myBoard.size.rows", { n })}</button>
-                    ))}
-                    <button type="button" role="menuitemradio" aria-checked={size.rows === null}
-                      onClick={pick(() => onSize({ rows: null }))}>{t("myBoard.size.rowsAuto")}</button>
-                  </div>
-                )}
+                {onSize && <SizeMenu size={size} onSize={onSize} pick={pick} t={t} />}
+                {onSize && <span className="my-part__size-note">{t("myBoard.size.orderNote")}</span>}
                 <button type="button" role="menuitem" className="my-part__remove" onClick={pick(onRemove)}>
                   {removeLabel ?? t("myBoard.menuRemove")}
                 </button>

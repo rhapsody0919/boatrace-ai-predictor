@@ -760,24 +760,27 @@
 }
 
 /*
- * 部品の大きさ（案1.5、オーナー 2026-12-16）。PC（1200px 以上）のレースボードだけ、内部6列の格子に並べ、部品の幅を
+ * 部品の大きさ（案1.5、オーナー 2026-12-16）。PC（1200px 以上）のレースボードだけ、内部6列×160px の段の格子に並べ、部品の幅を
  * 1/3・1/2（既定）・2/3・全幅から、高さを 1〜4段（1段=160px）か中身の高さから選べる。grid-auto-flow: dense で空きを上へ詰める。
  * data-span は layoutSize.js の span（1=1/3・2=1/2・3=2/3・4=全幅、列数は 2・3・4・6）、data-rows は段（無い値は中身の高さ）。
  * 段を決めた部品は contain: size で中身の高さを行に足さない（決めた高さで止め、本体はスクロール）
  */
-.my-part__size {
+.my-part__size,
+.my-part__size-note {
   display: none;
 }
 
 @media (min-width: 1200px) {
   .my-dashboard__parts--sized {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: minmax(160px, auto);
+    grid-auto-rows: 160px;
     grid-auto-flow: dense;
   }
 
   .my-dashboard__parts--sized > .my-part {
     grid-column: span 3;
+    /* 段を決めない部品は、中身の高さを測った段の数（MyPartFrame の useAutoRows） */
+    grid-row: span var(--my-rows, 1);
   }
 
   .my-dashboard__parts--sized > .my-part[data-span="1"] {
@@ -795,7 +798,6 @@
   .my-dashboard__parts--sized > .my-part[data-rows] {
     display: flex;
     flex-direction: column;
-    grid-row: span var(--my-rows);
     contain: size;
   }
 
@@ -820,6 +822,13 @@
     padding: 4px 0;
     border-top: 1px solid var(--border-hairline);
     border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .my-part__size-note {
+    display: block;
+    padding: 4px 14px 6px;
+    color: var(--text-secondary);
+    font-size: var(--font-size-2xs);
   }
 
   .my-part__size-label {

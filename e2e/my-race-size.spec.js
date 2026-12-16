@@ -50,3 +50,17 @@ test("1/2 と「自動」に戻すと欄が消え、狭い幅（768px）では�
   await expect(page.getByRole("menuitemradio", { name: "全幅" })).toBeHidden();
   expect((await box(page, FIRST)).height).toBeLessThan(600); // 4段（676px）の高さは当たらない
 });
+
+test("自動の部品は中身の高さを段に切り上げて吸着し、段を決めた部品は隣の部品に引かれて伸びない", async ({ page }) => {
+  await open(page, 1440);
+  const names = await page.getByTestId("my-race-board").locator(".my-part__title h2").allTextContents();
+  await expect.poll(async () => {
+    const hs = [];
+    for (const n of names) hs.push((await box(page, n)).height);
+    return hs.every((h) => Math.abs(((h + 12) / 172) - Math.round((h + 12) / 172)) < 0.02); // 段（160px＋隙間12px）の整数倍
+  }).toBe(true);
+  await choose(page, names[1], "1段");
+  expect(Math.abs((await box(page, names[1])).height - 160)).toBeLessThan(2);
+  await choose(page, names[1], "3段");
+  expect(Math.abs((await box(page, names[1])).height - 504)).toBeLessThan(2); // 3段=160×3＋隙間24。同じ行の部品が背が高くても変わらない
+});
