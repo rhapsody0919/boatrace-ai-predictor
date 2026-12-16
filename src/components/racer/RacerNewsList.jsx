@@ -23,7 +23,7 @@ export default function RacerNewsList({ news }) {
           <h3>{item.title}</h3>
           {formatNewsDate(item) && (
             <p className="racer-news-date">
-              <time dateTime={(item.published_at ?? item.created_at).slice(0, 10)}>
+              <time dateTime={item.published_at.slice(0, 10)}>
                 {formatNewsDate(item)}
               </time>
               の記事

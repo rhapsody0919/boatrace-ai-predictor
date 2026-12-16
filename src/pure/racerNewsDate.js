@@ -1,6 +1,9 @@
-/** 選手ニュースの記事の日付（published_at、無ければ掲載日 created_at）の「YYYY-MM-DD」。読めなければ null */
+/**
+ * 選手ニュースの記事の日付（出典の記事が出た日 published_at）の「YYYY-MM-DD」。読めなければ null。
+ * created_at は boatAI の DB に入れた日で、記事の日付ではないので使わない（古い記事を後から登録すると新しく見えるため）
+ */
 export function newsDateKey(item) {
-  const m = /^(\d{4}-\d{2}-\d{2})/.exec(item.published_at ?? item.created_at ?? "");
+  const m = /^(\d{4}-\d{2}-\d{2})/.exec(item.published_at ?? "");
   return m ? m[1] : null;
 }
 

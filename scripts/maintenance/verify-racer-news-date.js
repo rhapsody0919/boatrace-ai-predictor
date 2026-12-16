@@ -8,7 +8,8 @@ import {
 } from "../../src/pure/racerNewsDate.js";
 
 assert.equal(formatNewsDate({ published_at: "2026-08-25", created_at: "2026-12-01T00:00:00+00:00" }), "2026年8月25日");
-assert.equal(formatNewsDate({ published_at: null, created_at: "2026-11-03T05:00:00+00:00" }), "2026年11月3日");
+assert.equal(formatNewsDate({ published_at: null, created_at: "2026-11-03T05:00:00+00:00" }), null, "登録日（created_at）は記事の日付ではないので出さない");
+assert.equal(filterFreshNews([{ published_at: null, created_at: "2026-12-15T00:00:00+00:00" }], "2026-12-16").length, 0, "published_at が無い記事は、登録が新しくても出さない");
 assert.equal(formatNewsDate({ published_at: null, created_at: null }), null);
 assert.equal(formatNewsDate({ published_at: "不明" }), null);
 
