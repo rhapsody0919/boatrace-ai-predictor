@@ -37,7 +37,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/dateResultsList.js` | 開催日の全場の結果・配当の一覧（/races/:date）の行を、その日の予想データ（getPredictions の races）から組む純関数。 | buildDateResultsList, hasAnyResult, RESULT_ROW |
 | `src/pure/dayEntrantStats.js` | 今日出走する選手の勝率の分布（基本情報タブの勝率バーに「今日の真ん中」の線を引く、意味づけ 2026-11-28）。 | collectDayEntrantValues, dayDistribution, withDayScale, DAY_MIN_RACERS |
 | `src/pure/endLabelLayout.js` | 推移の図の右端の札（系列の名と最後の値）を縦に並べる。図の種類によらず共通（推移の図の共通の凡例、2026-12-01）。 | endLabelLayout |
-| `src/pure/exhibitionCourse.js` | 展示進入（スタート展示で入ったコース）から、艇ごとの「今日のコース」を決める。純関数。 | todayCourseOf |
+| `src/pure/exhibitionCourse.js` | 展示進入（スタート展示で入ったコース）から、艇ごとの「今日のコース」を決める。純関数。 | todayCourseOf, movedBoatsOf |
 | `src/pure/exhibitionGapToFastest.js` | 展示の行（展示タイム・一周・半周ラップ・まわり足）の各艇の「一番速い艇との差」。 | exhibitionGapToFastest, formatGapToFastest |
 | `src/pure/exhibitionMeetPoints.js` | モーターの展示タイムの推移を節ごとの平均の点にまとめる（R-141・T-13、オーナー 2026-12-07「節の平均」）。 | exhibitionMeetPoints |
 | `src/pure/exhibitionReliability.js` | 「展示と本番の合い方」の集計（オーナー 2026-12-16、docs/design/racer-exhibition-reliability/）。 | exhibitionRanksOfRace, tierRatesOf, stGapOf, MIN_RUNS_TOTAL, MIN_RUNS_PER_TIER |
@@ -837,4 +837,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 795 ファイル / export 4249 件。
+対象 795 ファイル / export 4250 件。
