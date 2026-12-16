@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3659,
-    "filesWithAccess": 367,
-    "tableReaders": 1079,
+    "sourceFiles": 3661,
+    "filesWithAccess": 368,
+    "tableReaders": 1083,
     "tableWriters": 223,
     "rpcCallers": 69,
     "nameMentions": 339,
@@ -1781,6 +1781,12 @@
             "start_flag",
             "start_timing"
           ]
+        },
+        {
+          "ref": "src/services/racerQueries10.js:73",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         },
         {
           "ref": "src/services/racerQueries2.js:202",
@@ -8443,6 +8449,16 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries10.js:65",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
           "ref": "src/services/racerQueries3.js:27",
           "op": "select",
           "via": "client",
@@ -8873,6 +8889,7 @@
             "src/services/racerQueries.js:19",
             "src/services/racerQueries.js:47",
             "src/services/racerQueries.js:83",
+            "src/services/racerQueries10.js:65",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:309",
@@ -8985,6 +9002,7 @@
             "src/services/raceQueries3.js:84",
             "src/services/raceQueries4.js:211",
             "src/services/racerQueries.js:140",
+            "src/services/racerQueries10.js:65",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:99",
@@ -9384,6 +9402,7 @@
             "src/services/racerQueries.js:19",
             "src/services/racerQueries.js:47",
             "src/services/racerQueries.js:83",
+            "src/services/racerQueries10.js:65",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:309",
@@ -12026,6 +12045,12 @@
           "columns": []
         },
         {
+          "ref": "src/services/racerQueries10.js:74",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/racerQueries2.js:54",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -13780,6 +13805,12 @@
             "race_id",
             "start_timing"
           ]
+        },
+        {
+          "ref": "src/services/racerQueries10.js:75",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         },
         {
           "ref": "src/services/racerQueries2.js:194",
