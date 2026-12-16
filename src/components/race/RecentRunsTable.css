@@ -251,8 +251,7 @@
   }
 
   .rrt-sum .is-thin {
-    color: var(--text-secondary);
-    opacity: 0.6;
+    color: var(--text-muted);
   }
 
   .rrt-sum-partial {

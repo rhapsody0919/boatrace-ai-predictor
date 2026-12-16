@@ -58,10 +58,8 @@ function RecentRunsTable({
             <th className="rrt-pc">{t("raceHistoryTable.payout")}</th>
             {summary && (
               <th className="rrt-side">
-                節ごとの要約
-                <small>
-                  節は表に出ている走の分、全体はこの一覧と同じ条件の全{summary.base.n}走（平均は着順・STが付いた走）
-                </small>
+                {t("raceHistoryTable.sum.title")}
+                <small>{t("raceHistoryTable.sum.scope", { n: summary.base.n })}</small>
               </th>
             )}
           </tr>

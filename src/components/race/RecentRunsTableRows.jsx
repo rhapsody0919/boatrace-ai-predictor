@@ -66,50 +66,53 @@ const stFmt = (v) => (v == null ? "-" : v.toFixed(3).replace(/^0/, ""));
 const thin = (n) => (n < 6 ? " is-thin" : "");
 
 // 節の要約の1行（この節の値に母数を添え、右に全体の値。全体の母数は表の見出しに1回出す）
-function SumRow({ label, cur, curN, curUnit, all, allN }) {
+function SumRow({ label, cur, curN, detail, all, allN }) {
+  const { t } = useTranslation();
   return (
     <tr>
       <th scope="row">{label}</th>
       <td className={`rrt-sum-val${thin(curN)}`}>
         {cur}
-        <small>{curN}走{curUnit}</small>
+        <small>{detail}</small>
       </td>
-      <td className={`rrt-sum-base${thin(allN)}`}>全体 {all}</td>
+      <td className={`rrt-sum-base${thin(allN)}`}>{t("raceHistoryTable.sum.overall", { v: all })}</td>
     </tr>
   );
 }
 
 // 節ごとの要約のセル（PC だけ。見出し行から節の走の行数ぶん縦に取り、行の高さを表にそろえる）
 function MeetSummaryCell({ summary, rowSpan }) {
+  const { t } = useTranslation();
   const { stats: s, base: b, sequence, meetTotal } = summary;
+  const k = (key, o) => t(`raceHistoryTable.sum.${key}`, o);
   const partial = meetTotal != null && meetTotal > s.n;
   const anyThin = s.n < 6 || s.ranked < 6 || s.stN < 6;
   return (
     <td className="rrt-side" rowSpan={rowSpan}>
       {partial && (
         <p className="rrt-sum-partial">
-          この節は全{meetTotal}走のうち、このページの{s.n}走分（続きは前後のページ）
+          {k("partial", { total: meetTotal, n: s.n })}
         </p>
       )}
       <table className="rrt-sum">
         <tbody>
-          <SumRow label="1着率" cur={pct(s.winRate)} curN={s.n} curUnit={`中${s.win}走`} all={pct(b.winRate)} allN={b.n} />
-          <SumRow label="3連対率" cur={pct(s.top3Rate)} curN={s.n} curUnit={`中${s.top3}走`} all={pct(b.top3Rate)} allN={b.n} />
-          <SumRow label="平均着順" cur={fin(s.avgFinish)} curN={s.ranked} curUnit="" all={fin(b.avgFinish)} allN={b.ranked} />
-          <SumRow label="平均ST" cur={stFmt(s.avgSt)} curN={s.stN} curUnit="" all={stFmt(b.avgSt)} allN={b.stN} />
+          <SumRow label={k("winRate")} cur={pct(s.winRate)} curN={s.n} detail={k("runsOf", { n: s.n, k: s.win })} all={pct(b.winRate)} allN={b.n} />
+          <SumRow label={k("top3Rate")} cur={pct(s.top3Rate)} curN={s.n} detail={k("runsOf", { n: s.n, k: s.top3 })} all={pct(b.top3Rate)} allN={b.n} />
+          <SumRow label={k("avgFinish")} cur={fin(s.avgFinish)} curN={s.ranked} detail={k("runs", { n: s.ranked })} all={fin(b.avgFinish)} allN={b.ranked} />
+          <SumRow label={k("avgSt")} cur={stFmt(s.avgSt)} curN={s.stN} detail={k("runs", { n: s.stN })} all={stFmt(b.avgSt)} allN={b.stN} />
         </tbody>
       </table>
-      <p className="rrt-sum-seqlabel">着順（新しい順）</p>
-      <p className="rrt-sum-seq" aria-label="着順の並び（表と同じ新しい順）">
+      <p className="rrt-sum-seqlabel">{k("seqLabel")}</p>
+      <p className="rrt-sum-seq" aria-label={k("seqAria")}>
         {sequence.map((v, i) => (
           <span key={i} className={v === 1 ? "is-win" : typeof v === "number" && v <= 3 ? "is-top3" : ""}>{v}</span>
         ))}
       </p>
       {(s.absent > 0 || s.rankedOut > 0 || anyThin) && (
         <p className="rrt-sum-note">
-          {anyThin && "薄い字は6走未満（参考値）。"}
-          {s.absent > 0 && `欠場${s.absent}走を含む。`}
-          {s.rankedOut > 0 && `平均着順は着順が付かない走（F・失格・順位不明など）${s.rankedOut}走を除く。`}
+          {anyThin && k("thin")}
+          {s.absent > 0 && k("absent", { n: s.absent })}
+          {s.rankedOut > 0 && k("rankedOut", { n: s.rankedOut })}
         </p>
       )}
     </td>
