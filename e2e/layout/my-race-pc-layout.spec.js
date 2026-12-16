@@ -65,3 +65,17 @@ test("/my のレースボード: PC で図が幅を使い切り、同じ行の�
   const bodyBox = await page.locator(".my-dashboard").boundingBox();
   expect(bodyBox.width, "本体の幅").toBeGreaterThanOrEqual(Math.min(width - 32, 1440) - 2);
 });
+
+// 全幅（375〜1920px）で /my のレースタブが横にあふれない（図を幅いっぱいにしたので、狭い幅で箱をはみ出さないことを確かめる）
+test("/my のレースボード: どの幅でも横スクロールが出ない", async ({ page }) => {
+  await stubMeet(page);
+  await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
+  await page.goto(`/my?race=${FINAL_ID}`, { waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("ta-series-trend")).toBeVisible({ timeout: 20000 });
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  console.log(`scroll-check ${page.viewportSize().width}px: scrollWidth=${scrollWidth} clientWidth=${clientWidth}`);
+  expect(scrollWidth, "横にあふれた幅").toBeLessThanOrEqual(clientWidth);
+});
