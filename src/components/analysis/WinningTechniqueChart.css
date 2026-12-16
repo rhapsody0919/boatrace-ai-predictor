@@ -114,6 +114,17 @@
   color: var(--text-primary);
 }
 
+/* 枠番の列は割らない。375px で「1号艇」が「1号/艇」、見出し「枠番」が「枠/番」と折れた（監査 2026-12-16）。
+   ほかの見出しは、語の切れ目（「展示タイム／最速回数」）でだけ折る。auto-phrase が使えない版は今までどおり */
+.winning-technique-table th {
+  word-break: auto-phrase;
+}
+
+.winning-technique-table th:first-child,
+.winning-technique-table td.boat-num {
+  white-space: nowrap;
+}
+
 .winning-technique-table td.boat-num {
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
