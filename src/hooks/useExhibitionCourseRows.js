@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getRaceMotorMaintenanceBreakdown } from "../services/motorQueries6.js";
+import { todayCourseOf } from "../pure/exhibitionCourse.js";
 
 /**
  * 展示進入（exhibition_course）を含む整備の行。直前情報タブ・思考アシストと同じ取得（キャッシュ共有）。
@@ -25,4 +26,13 @@ export function useExhibitionCourseRows(raceId) {
   }, [raceId]);
 
   return result.raceId === raceId ? result.rows : null;
+}
+
+/** 展示進入の行と、選んだ選手の今日のコース（展示の前・取得失敗・選手なしは艇番／null） */
+export function useTodayCourse(raceId, selectedPlayer) {
+  const maintenanceRows = useExhibitionCourseRows(raceId);
+  const todayCourse = selectedPlayer
+    ? todayCourseOf(maintenanceRows, selectedPlayer.number).course
+    : null;
+  return { maintenanceRows, todayCourse };
 }

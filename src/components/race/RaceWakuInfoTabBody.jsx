@@ -1,4 +1,4 @@
-import { useExhibitionCourseRows } from "../../hooks/useExhibitionCourseRows.js";
+import { useTodayCourse } from "../../hooks/useExhibitionCourseRows.js";
 import { todayCourseOf } from "../../pure/exhibitionCourse.js";
 import { recordsBeforeRace } from "../../pure/basicInfoStats.js";
 import BoatBadge from "./BoatBadge";
@@ -98,17 +98,14 @@ export default function RaceWakuInfoTabBody({
   currentMeetFlyingBoats,
   venueData,
 }) {
-  // 展示進入。出たらST考察・本日の想定コースは艇番でなくこのコースで見る
-  const maintenanceRows = useExhibitionCourseRows(raceId);
   const { baseline, nigeRows } = venueData;
   const scopedBefore = recordsBeforeEachRace(scopedByRacer, raceId);
   const scopedRecords = selectedPlayer?.racerId
     ? scopedBefore[selectedPlayer.racerId]
     : null;
   const periodAnchor = periodAnchorOf(raceId);
-  const todayCourse = selectedPlayer
-    ? todayCourseOf(maintenanceRows, selectedPlayer.number).course
-    : null;
+  // 展示進入が出たら、ST考察・本日の想定コースは艇番でなくそのコースで見る
+  const { maintenanceRows, todayCourse } = useTodayCourse(raceId, selectedPlayer);
   const view = deriveCellView({
     scopedRecords,
     venueCode,
