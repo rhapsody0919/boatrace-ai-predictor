@@ -288,7 +288,7 @@ function WakuNariBase({ t, scopedRecords, wakuNariAll }) {
   );
 }
 
-export function TodayLines({ t, todayCourse, wakuNari, scopedRecords, wakuNariAll }) {
+export function TodayLines({ t, todayCourse, courseFromExhibition, wakuNari, scopedRecords, wakuNariAll }) {
   return (
     <>
       <p className="rwit-today-line">
@@ -296,7 +296,11 @@ export function TodayLines({ t, todayCourse, wakuNari, scopedRecords, wakuNariAl
           {t("wakuInfo.todayCourseHeading", { course: todayCourse })}
         </strong>
         <span className="rwit-today-assumption">
-          {t("wakuInfo.wakuNariAssumption")}
+          {t(
+            courseFromExhibition
+              ? "wakuInfo.todayCourseFromExhibition"
+              : "wakuInfo.wakuNariAssumption",
+          )}
         </span>
       </p>
       {wakuNari.rate !== null && (
