@@ -4438,7 +4438,7 @@
     "hideDetail": "Close",
     "detailMethod": "A wire-to-wire win means the winning technique was nige and the winner actually started from course 1. The 2nd-place course is also the course actually taken.",
     "detailWindow": "Period: {{start}}-{{end}} ({{days}} days)",
-    "detailNotPrediction": "This counts past results at this venue. It is not a prediction for this race."
+    "detailNotPrediction": "This is a tally of past results at this venue. It is not a prediction for this race."
   },
   "recentRuns": {
     "dateLabel": "{{month}}/{{day}} R{{race}}",
