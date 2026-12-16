@@ -22,7 +22,9 @@ const tierCell = (t, tier) => {
 };
 
 // 本番−展示。正は本番が遅め（符号つきで見せる。0 は符号なし）
-const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+// 向きは表示する桁（0.01 秒）に丸めた値で決める（+0.004 を「+0.00 本番が遅め」と言わない）
+const hundredths = (v) => Math.round(v * 100);
+const signed = (v) => (hundredths(v) > 0 ? "+" : hundredths(v) < 0 ? "−" : "") + Math.abs(v).toFixed(2);
 
 const stCell = (t, st) => {
   if (st.meanSigned === null)
@@ -31,11 +33,11 @@ const stCell = (t, st) => {
         —<span className="drt-sub">{t("beforeInfo.reliabilityRunsOnly", { n: st.n })}</span>
       </span>
     );
-  const note = st.meanSigned > 0 ? "stGapLater" : st.meanSigned < 0 ? "stGapEarlier" : "stGapSame";
+  const note = hundredths(st.meanSigned) > 0 ? "stGapLater" : hundredths(st.meanSigned) < 0 ? "stGapEarlier" : "stGapSame";
   return (
     <span className="drt-value">
       {signed(st.meanSigned)}
-      <span className="drt-sub">{t(`beforeInfo.${note}`)}</span>
+      <span className="drt-sub drt-nowrap">{t(`beforeInfo.${note}`)}</span>
       <span className="drt-sub">{t("beforeInfo.reliabilityRunsOnly", { n: st.n })}</span>
     </span>
   );
@@ -55,18 +57,19 @@ const cellOf = ({ t, raceId, runsByRacer, pick }) => (p) => {
 export function buildReliabilityRows({ t, raceId, sortedPlayers, runsByRacer }) {
   // 選手が1人も特定できない（取得対象が無い）ときは行を出さない
   if (!sortedPlayers.some((p) => p.racerId)) return [];
-  const row = (key, labelKey, pick, tab = null) => ({
+  const row = (key, labelKey, pick) => ({
     key,
     label: t(labelKey),
     // 狭い幅（375px）では短い形（幅で CSS が切り替える）。長いと3行に折れる
     shortLabel: t(`${labelKey}Short`),
-    // 入口は上位の行の見出し（推移の図 ?tab=extrend。選手ごとの「推移›」は図の側に選手の指定が要るので別の PR）
-    tab,
+    // 入口（行見出しの「›」）は置かない。推移の図（?tab=extrend）にはまだ着順の点が無く、押しても率の中身が見えない（ファン評価 12/16）。
+    // 選手ごとの「推移›」は着順の点と一緒に別の PR
+    tab: null,
     best: null,
     render: cellOf({ t, raceId, runsByRacer, pick }),
   });
   return [
-    row("exReliabilityUpper", "beforeInfo.rowReliabilityUpper", (v) => tierCell(t, v.tiers.upper), "extrend"),
+    row("exReliabilityUpper", "beforeInfo.rowReliabilityUpper", (v) => tierCell(t, v.tiers.upper)),
     row("exReliabilityLower", "beforeInfo.rowReliabilityLower", (v) => tierCell(t, v.tiers.lower)),
     row("exStGap", "beforeInfo.rowStGap", (v) => stCell(t, v.st)),
   ];

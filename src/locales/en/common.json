@@ -2614,17 +2614,17 @@
     "bestLegendLine": "Gold frame = the best of the six boats, only on rows we verified (why other rows have none: the \"?\" next to \"Exhibition info\")",
     "startFormationTitle": "Start exhibition line-up (by course)",
     "startFormationCaption": "How boats crossed the slit (start line) in the start exhibition. Course 1 at top; closer to the line means a faster start. A false start or late start in the exhibition is separate from the race and does not cost the racer their place",
-    "rowReliabilityUpper": "Exhibition 1st-2nd → top 3",
-    "rowReliabilityLower": "Exhibition 5th-6th → top 3",
+    "rowReliabilityUpper": "Exhibition time 1st-2nd → top 3",
+    "rowReliabilityLower": "Exhibition time 5th-6th → top 3",
     "rowStGap": "Race ST − exhibition ST",
-    "reliabilityRuns": "{{in3}}/{{n}} races",
+    "reliabilityRuns": "{{in3}} of {{n}} races",
     "reliabilityRunsOnly": "{{n}} races",
     "reliabilityFailed": "Unavailable",
     "stGapLater": "Race is later",
     "stGapEarlier": "Race is earlier",
     "stGapSame": "No gap",
-    "rowReliabilityUpperShort": "Ex. top → top 3",
-    "rowReliabilityLowerShort": "Ex. bottom → top 3",
+    "rowReliabilityUpperShort": "Ex. time top → top 3",
+    "rowReliabilityLowerShort": "Ex. time bottom → top 3",
     "rowStGapShort": "ST gap"
   },
   "pitReport": {
@@ -4791,9 +4791,9 @@
     },
     "inCautionGap": "Boat 1's national win rate minus the highest national win rate among the other five boats. The larger the plus, the more Boat 1 leads on win rate; a minus means another boat is higher. The caution percentage comes from past races whose gap fell in the same 0.5-wide band as today (+3.0 and above, and below −3.5, are each grouped into one band). Semi-finals and finals use only past semi-finals or finals, respectively.",
     "inCautionPct": "Among past races nationwide whose gap between Boat 1 and the highest national win rate among the other boats was about the same as today, the share in which Boat 1 failed to win. Semi-finals and finals use only past semi-finals or finals, respectively. The dotted line is the rate across all races nationwide; above it, Boat 1 fails to win more often than in races overall. The label (Stable / Medium / Upset-prone) is set separately at the 35% and 55% boundaries. These are past rates and do not promise this race's result.",
-    "exReliabilityUpper": "Share of this racer's last 90 days of races, where the exhibition time ranked 1st-2nd among the 6 boats, that finished in the top 3 (in3/n). Below 30 races overall, or 10 in this group, only the count is shown (rule of thumb, no basis). It does not say the exhibition is reliable, and it is not yet compared with the national rate at the same rank. Motor and course differences are not adjusted. No color or gold frame is applied",
+    "exReliabilityUpper": "Share of this racer's last 90 days of races, where the exhibition time ranked 1st-2nd among the 6 boats, that finished in the top 3 (\"14 of 20 races\" = 14 of the 20 races in this group finished in the top 3). Below 30 races overall, or 10 in this group, only the count is shown (rule of thumb). It does not say the exhibition is reliable, and it is not yet compared with the national rate at the same rank. Motor and course differences are not adjusted.",
     "exReliabilityLower": "Same as the row above, for races where the exhibition time ranked 5th-6th. Read the two rows together to see whether the top-3 share differs by exhibition rank",
-    "exStGap": "Average of race ST minus exhibition ST over the last 90 days. Positive means the race ST was later, negative earlier (flying, late starts and races missing either ST are excluded). Below 30 races only the count is shown. Exhibition ST has little effect on finishing order (our past data), so it is not tied to finish. No color is applied"
+    "exStGap": "Average of race ST minus exhibition ST over the last 90 days. Positive means the race ST was later, negative earlier (flying, late starts and races missing either ST are excluded). Below 30 races only the count is shown. Exhibition ST has little effect on finishing order (our past data), so it is not tied to finish."
   },
   "termMeanings": {
     "accidentRate": {

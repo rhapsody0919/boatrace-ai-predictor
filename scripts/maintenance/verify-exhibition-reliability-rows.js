@@ -58,7 +58,7 @@ const rowsOf = (runsByRacer) => buildReliabilityRows({ t, raceId: "20260301-x", 
 
 const rows = rowsOf(new Map([[10, past], [11, runs("20260101-", "upper", 5, 2)]]));
 check("3行", rows.map((r) => r.key), ["exReliabilityUpper", "exReliabilityLower", "exStGap"]);
-check("入口は上位の行だけ", rows.map((r) => r.tab), ["extrend", null, null]);
+check("入口（行見出しのリンク）は置かない（推移の図に着順の点が付くまで）", rows.map((r) => r.tab), [null, null, null]);
 check("金枠・順位の印を持たない", rows.map((r) => [r.best, r.tiers]), [[null, undefined], [null, undefined], [null, undefined]]);
 check("率と◯/◯走", html(rows[0].render(players[0])).includes("70%") && html(rows[0].render(players[0])).includes("14"), true);
 check("母数不足は—と走数", html(rows[0].render(players[1])).includes("—") && html(rows[0].render(players[1])).includes("reliabilityRunsOnly"), true);

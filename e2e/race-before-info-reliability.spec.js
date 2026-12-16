@@ -48,14 +48,14 @@ for (const width of [375, 1440]) {
     const rowOf = (label) => table.locator("tbody tr").filter({ has: page.locator(".drt-label-cell", { hasText: label }) }).first();
 
     // 上位の走は率と◯/◯走（母数が足りる）、見出しは1行、金枠は付かない
-    const upper = rowOf("展示1〜2位→3着内");
+    const upper = rowOf("展示タイム1〜2位→3着内");
     await expect(upper).toContainText("走");
     await expect(upper.locator(".drt-best")).toHaveCount(0);
-    await expect(rowOf("展示5〜6位→3着内")).toBeVisible();
+    await expect(rowOf("展示タイム5〜6位→3着内")).toBeVisible();
     // ST の行は符号つきの平均と向き（本番が遅め／早め）
     await expect(rowOf("本番ST−展示ST")).toContainText(/本番が(遅め|早め)|差なし/);
-    // 入口: 上位の行の見出しは推移の図へのリンク
-    await expect(upper.locator("a.drt-label-link")).toHaveAttribute("href", /tab=extrend/);
+    // 入口（行見出しのリンク）は置かない（推移の図に着順の点が付くまで）
+    await expect(upper.locator("a.drt-label-link")).toHaveCount(0);
   });
 }
 
