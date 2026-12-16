@@ -49,6 +49,21 @@ const ENTRIES = RACES.flatMap(([d, v, n]) =>
   [5, 6].map((b) => ({ race_id: rid(d, v, n), boat_number: b, player_name: `選手${v}-${b}`, grade: "B1" })),
 );
 
+// 朝のジョブが書く昨日の要約。着と除外の印はこれをそのまま使う（返還の艇がいる 5R は excluded で外す）
+const DAILY = [
+  {
+    race_date: YESTERDAY,
+    boats: {},
+    alerts: [
+      { race_id: rid(YESTERDAY, 2, 1), boat: 5, band: 2, pos: 2, excluded: false },
+      { race_id: rid(YESTERDAY, 3, 2), boat: 5, band: 1, pos: 5, excluded: false },
+      { race_id: rid(YESTERDAY, 3, 2), boat: 6, band: 0, pos: 1, excluded: false },
+      { race_id: rid(YESTERDAY, 4, 3), boat: 6, band: 1, pos: 4, excluded: false },
+      { race_id: rid(YESTERDAY, 8, 5), boat: 5, band: 0, pos: null, excluded: true },
+    ],
+  },
+];
+
 async function serve(page, { failToday = false } = {}) {
   await page.clock.setFixedTime(NOW);
   await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
@@ -57,6 +72,7 @@ async function serve(page, { failToday = false } = {}) {
     if (failToday && url.includes(`eq.${TODAY}`)) return route.fulfill({ status: 500, json: { message: "boom" } });
     return route.fulfill({ json: predsOf(url.includes(`eq.${YESTERDAY}`) ? YESTERDAY : TODAY) });
   });
+  await page.route("**/rest/v1/outer_alert_daily*", (route) => route.fulfill({ json: DAILY }));
   await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: RACE_ROWS }));
   await page.route("**/rest/v1/race_results?*", (route) => route.fulfill({ json: RESULTS }));
   await page.route("**/rest/v1/race_entries?*", (route) => route.fulfill({ json: ENTRIES }));
@@ -93,6 +109,7 @@ test("昨日のアラートの結果: 全件を1件ずつ、艇ごとの n件中
   const rows = yday.locator("li");
   await expect(rows).toHaveCount(4); // 5号艇 2件・6号艇 2件
   await expect(yday).toContainText("12月9日の4件");
+  await expect(yday).toContainText("結果を数えないレースのアラート 1件"); // 返還などで集計が外した行（excluded）は分母に入れず件数を書く
   await expect(yday).toContainText("5号艇は2件中1件、6号艇は2件中1件が3着以内");
   const miss = rows.filter({ hasText: "5着" }).first();
   const hit = rows.filter({ hasText: "2着" }).first();
