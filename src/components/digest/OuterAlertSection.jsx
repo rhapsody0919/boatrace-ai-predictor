@@ -15,6 +15,7 @@ import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
+  alertResultLabel as resultLabel,
   judgeAlerts,
   listAlerts,
   splitByDeadline,
@@ -61,17 +62,8 @@ function useTodayAlerts() {
   return state;
 }
 
-/** 締切の後の行の着（未確定・着の無い艇も出す）。3着内は ✓ つきの緑、圏外は枠なしの灰字 */
-function resultLabel(it, finish) {
-  const f = finish.get(it.race_id);
-  if (!f) return { text: "未確定", hit: false };
-  if (!f.has(it.boat)) return { text: "着なし", hit: false };
-  const rank = f.get(it.boat);
-  return { text: `${rank}着`, hit: rank <= 3 };
-}
-
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
-function AlertRow({ it, entries, result = null }) {
+export function AlertRow({ it, entries, result = null }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const tab = result ? "result" : "aiPrediction";

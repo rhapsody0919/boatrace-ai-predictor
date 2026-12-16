@@ -149,3 +149,12 @@ export function summarizeRecent(dailyRows, windowDays = OUTER_ALERT_WINDOW_DAYS)
     boats,
   };
 }
+
+/** 締切の後の行の着（未確定・着の無い艇も出す）。3着内は hit。finish は judgeAlerts と同じ レースごとの 艇番→着 */
+export function alertResultLabel(it, finish) {
+  const f = finish.get(it.race_id);
+  if (!f) return { text: "未確定", hit: false };
+  if (!f.has(it.boat)) return { text: "着なし", hit: false };
+  const rank = f.get(it.boat);
+  return { text: `${rank}着`, hit: rank <= 3 };
+}

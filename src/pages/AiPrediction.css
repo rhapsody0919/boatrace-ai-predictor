@@ -110,3 +110,8 @@
   color: var(--text-primary);
   text-decoration: underline;
 }
+
+.ai-pred .outer-alert__row,
+.ai-pred .outer-alert__more {
+  text-decoration: none;
+}
