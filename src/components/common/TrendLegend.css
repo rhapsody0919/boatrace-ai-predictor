@@ -266,3 +266,9 @@
     font-size: var(--font-size-2xs);
   }
 }
+
+/* 右端の札の列の頭の「号機」（会場のモーターの図。率の値には % が付く） */
+.tl-end-cap {
+  font-size: 9px;
+  fill: var(--text-secondary);
+}
