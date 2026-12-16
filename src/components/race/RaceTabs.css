@@ -294,7 +294,7 @@
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--spacing-4);
-    align-items: flex-start;
+    align-items: start;
   }
 
   .race-tabs-panel > .motor-condition-container > * {
