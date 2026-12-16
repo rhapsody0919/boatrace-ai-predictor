@@ -9,6 +9,7 @@
 import { useTranslation } from "react-i18next";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
+import LossRateBar from "./LossRateBar";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import { buildCourse1LossBreakdown } from "../../pure/courseGridStats.js";
 import { getDaysAgoJST } from "../../utils/dateUtils";
@@ -72,6 +73,7 @@ export default function Course1LossCard({ player, records, now, sixBoatPeriod, r
                   <small className="course1-loss-runs">{text("value", { n: b.n, count })}</small>
                   <span className="course1-loss-pct">{text("valuePct", { pct })}</span>
                 </dd>
+                <LossRateBar pct={pct} />
               </div>
               {/* 比べる相手は名前で言い切り、色でなく名前と段で本人の行と見分ける（visual-designer 12/10） */}
               <div className="course1-loss-row course1-loss-national" data-testid={`course1-loss-national-${key}`}>
@@ -82,6 +84,7 @@ export default function Course1LossCard({ player, records, now, sixBoatPeriod, r
                   </small>
                   <span className="course1-loss-pct">{text("valuePct", { pct: NATIONAL_PCT[key] })}</span>
                 </dd>
+                <LossRateBar pct={NATIONAL_PCT[key]} national />
               </div>
             </div>
           ))}

@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import BoatBadge from "./BoatBadge";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import TermHintButton from "./TermHintButton";
+import LossRateBar from "./LossRateBar";
 import { buildNigashiBreakdown } from "../../pure/nigashiStats.js";
 import { useNigashiBaseline } from "../../hooks/useNigashiBaseline";
 import { getDaysAgoJST } from "../../utils/dateUtils";
@@ -81,6 +82,7 @@ function NationalRow({ text, baseline }) {
           <span style={PCT_STYLE}>{text("rate", { pct: baseline.pct })}</span>
         </dd>
       )}
+      {baseline !== null && <LossRateBar pct={baseline.pct} national />}
     </div>
   );
 }
@@ -127,6 +129,7 @@ export default function NigashiCard({ player, records, now, raceDate }) {
             </small>
             <span style={PCT_STYLE}>{text("rate", { pct: b.pct })}</span>
           </dd>
+          <LossRateBar pct={b.pct} />
         </div>
         <NationalRow text={text} baseline={baseline} />
       </dl>
