@@ -105,13 +105,13 @@ export default function RaceWakuInfoTabBody({
     : null;
   const periodAnchor = periodAnchorOf(raceId);
   // 展示進入が出たら、ST考察・本日の想定コースは艇番でなくそのコースで見る
-  const { maintenanceRows, todayCourse } = useTodayCourse(raceId, selectedPlayer);
+  const { maintenanceRows, course } = useTodayCourse(raceId, selectedPlayer);
   const view = deriveCellView({
     scopedRecords,
     venueCode,
     metric: fold.metric,
     periodAnchor,
-    todayCourse,
+    todayCourse: course.todayCourse,
     openCell,
     t,
   });
@@ -144,7 +144,7 @@ export default function RaceWakuInfoTabBody({
             scopedRecords={scopedRecords}
             sixBoatStats={sixBoatStats}
             selectedNumber={selectedPlayer.number}
-            todayCourse={todayCourse}
+            {...course}
             view={view}
             openCell={openCell}
             toggleCell={toggleCell}

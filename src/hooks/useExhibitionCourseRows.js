@@ -31,8 +31,13 @@ export function useExhibitionCourseRows(raceId) {
 /** 展示進入の行と、選んだ選手の今日のコース（展示の前・取得失敗・選手なしは艇番／null） */
 export function useTodayCourse(raceId, selectedPlayer) {
   const maintenanceRows = useExhibitionCourseRows(raceId);
-  const todayCourse = selectedPlayer
-    ? todayCourseOf(maintenanceRows, selectedPlayer.number).course
+  const today = selectedPlayer
+    ? todayCourseOf(maintenanceRows, selectedPlayer.number)
     : null;
-  return { maintenanceRows, todayCourse };
+  // course は枠別情報タブの表へそのまま渡す props（todayCourse・courseFromExhibition）
+  const course = {
+    todayCourse: today?.course ?? null,
+    courseFromExhibition: today != null && !today.assumed,
+  };
+  return { maintenanceRows, course };
 }

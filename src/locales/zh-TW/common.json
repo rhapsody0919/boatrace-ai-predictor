@@ -1037,6 +1037,7 @@
     "todayMark": "預想",
     "todayCourseHeading": "本場比賽預想進入：{{course}}航道",
     "wakuNariAssumption": "※以依艇號進入為前提",
+    "todayCourseFromExhibition": "※依展示進入的航道",
     "periodAll": "本站資料中可確認的全部比賽（2025年12月以後，最多過去2年）",
     "wakuNariRate": "此選手依艇號進入的比率為{{rate}}％（最近{{n}}次出賽）",
     "wakuNariBase": "。全體選手對齊此選手的艇號分布時為{{base}}％",

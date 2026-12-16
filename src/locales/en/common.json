@@ -1043,6 +1043,7 @@
     "todayMark": "est.",
     "todayCourseHeading": "Expected start in this race: course {{course}}",
     "wakuNariAssumption": "assuming a straight start from the assigned lane",
+    "todayCourseFromExhibition": "from the exhibition lap",
     "periodAll": "every race in our data (since Dec 2025, up to the past two years)",
     "wakuNariRate": "This racer starts from the assigned lane {{rate}}% of the time (last {{n}} races)",
     "wakuNariBase": ". All racers, matched to this racer's boat numbers: {{base}}%",
