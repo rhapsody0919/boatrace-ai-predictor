@@ -313,3 +313,17 @@
     line-height: 1;
   }
 }
+
+/* PC（1200px 以上）は本文の骨組み（1088〜1200px）へ列を広げる（型「1本の列」、docs/reference/design-system.md の PC）。
+   880px 固定では 1440px の右に約 400px 空き、図（viewBox 700px 幅）が縮んで字が 8〜12px になっていた。
+   図の字は箱が広がった分で 13px 以上になる。1199px 以下は変えない */
+@media (min-width: 1200px) {
+  .poirot-container {
+    max-width: 1200px;
+  }
+
+  /* 1200px ちょうどでは図の倍率が 1.6 で、8 の字は 12.8px になる。0.2 だけ上げて 13px にする */
+  .poirot-container svg text[font-size="8"] {
+    font-size: 8.2px;
+  }
+}
