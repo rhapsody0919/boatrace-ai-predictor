@@ -31,7 +31,7 @@ const sizeOf = (page, sel) =>
     sel,
   );
 
-test.describe("レイアウト: PC の /races・/blog・分析の小さい字（2026-12-16）", () => {
+test.describe("レイアウト: PC の /races・/blog・分析の小さい字（2026-12-16） @blog", () => {
   for (const [url, ready, parts] of CASES) {
     test(`${url}: 1200px 以上で 13px 未満が無く注・札は 14px 以上、1199px は今のまま`, async ({ page }) => {
       test.skip(page.viewportSize().width < 1200, "PC の組で幅を変えて見る");
