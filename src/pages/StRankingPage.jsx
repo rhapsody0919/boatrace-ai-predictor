@@ -125,7 +125,7 @@ function Controls({ metric, racerClass, query, onMetric, onClass, onQuery }) {
           </button>
         ))}
       </div>
-      <p className="st-rank__define">{METRICS.find((m) => m.key === metric).define}</p>
+      <p className="st-rank__define">{METRICS.find((m) => m.key === metric).define}{racerClass && `（${racerClass}の中での順位）`}</p>
       <div className="st-rank__filters">
         <div className="st-rank__chips" role="group" aria-label="級">
           {chip(null, "全体")}
@@ -134,11 +134,11 @@ function Controls({ metric, racerClass, query, onMetric, onClass, onQuery }) {
         <input type="search" className="st-rank__search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="選手名・登録番号で探す" aria-label="選手名・登録番号で探す" />
       </div>
       <div className="st-rank__legend">
-        <span className="st-rank__legend-dot" /> この選手
-        <span className="st-rank__legend-band" /> ぶれ幅（95%）。重なれば差は言えない
+        <span className="st-rank__nb"><span className="st-rank__legend-dot" /> この選手</span>
+        <span className="st-rank__nb"><span className="st-rank__legend-band" /> ぶれ幅（95%）。重なれば差は言えない</span>
         <details className="st-rank__hint">
           <summary aria-label="ぶれ幅の読み方">?</summary>
-          <p>走る回数が少ないと、同じ実力でも割合は上下します。その上下の幅の目安が帯です。帯どうしが重なる2人は、順位に差があっても速さの差とは言えません。</p>
+          <p>走る回数が少ないと、同じ実力でも値は上下します。その上下の幅の目安が帯です。帯どうしが重なる2人は、順位に差があっても速さの差とは言えません。</p>
         </details>
       </div>
     </>
@@ -150,8 +150,8 @@ function Ranking({ items, names, metric, average, ticks }) {
   return (
     <div className="st-rank__table">
       <p className="st-rank__avgnote">
-        <span className="st-rank__avg-sample" /> 全艇の平均 {average === null ? "—" : formatMetric(metric, average)}
-        <b>{metric === "st" ? "← 右ほど速い" : "右ほど速い →"}</b>
+        <span className="st-rank__avg-sample" /> {metric === "rel" ? "基準 0（相手と同じ）" : `全艇の平均 ${average === null ? "—" : formatMetric(metric, average)}`}
+        <b>右ほど速い →</b>
       </p>
       <div className="st-rank__head" aria-hidden="true">
         {HEAD_LABELS.map(([label, col]) => (
@@ -224,7 +224,7 @@ export default function StRankingPage() {
         {!error && listed.length > 0 && (
           <>
             <p className="st-rank__sub-title">
-              直近{RANKING_WINDOW}走（欠場を除く）・{dateJa(latest)}のレースまで・{listed.length.toLocaleString("ja-JP")}人
+              <span className="st-rank__nb">直近{RANKING_WINDOW}走（欠場を除く）</span>・<span className="st-rank__nb">{dateJa(latest)}のレースまで</span>・<span className="st-rank__nb">{listed.length.toLocaleString("ja-JP")}人</span>
             </p>
             <Controls metric={metric} racerClass={racerClass} query={query} onMetric={(m) => setParam("m", m === "top" ? null : m)} onClass={(c) => setParam("c", c)} onQuery={setQuery} />
             <Ranking key={`${metric}|${racerClass}|${query}`} items={items} names={names} metric={metric} average={average} ticks={ticks} />
