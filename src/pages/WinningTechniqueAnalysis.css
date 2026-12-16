@@ -253,3 +253,31 @@
 }
 
 
+
+/* PC（1200px 以上）は、下の説明の箱を2列に並べる（オーナー 12/16「分析ツール全体が PC に最適化されていない」）。
+   スマホ・タブレット（1199px 以下）は今の1列のまま。1200px の本文の幅いっぱいに、短い文の箱が縦に5つ積まれて右半分が空いていた。
+   並び: 見出しは全幅、データの見方｜活用のポイント、（解説記事があれば）解説記事｜注意事項。解説記事が無いタブは注意事項が全幅 */
+@media (min-width: 1200px) {
+  .wt-info-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  .wt-info-body {
+    display: contents;
+  }
+
+  .wt-info-body > h2 {
+    grid-column: 1 / -1;
+  }
+
+  .wt-info-notice {
+    grid-column: 1 / -1;
+  }
+
+  .wt-info-section:has(.wt-info-article) .wt-info-notice {
+    grid-column: auto;
+  }
+}
