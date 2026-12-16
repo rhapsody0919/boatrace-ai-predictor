@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3674 |
+| 読んだファイル | 3677 |
 | 読み書きのあるファイル | 368 |
 | 表の読み手（箇所） | 1083 |
 | 表の書き手（箇所） | 223 |
@@ -440,7 +440,7 @@
   - `src/services/raceQueries2.js:90` select(helper:fetchAllByIn)
   - `src/services/raceQueries2.js:193` select [boat_number, exhibition_time, is_absent, race_id, start_flag, start_timing, tilt]
   - `src/services/raceQueries3.js:91` select [boat_number, exhibition_time, race_id, start_flag, start_timing]
-  - `src/services/racerQueries10.js:73` select(helper:fetchAllByIn)
+  - `src/services/racerQueries10.js:74` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:202` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:332` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:119` select(helper:fetchAllByIn)
@@ -998,7 +998,7 @@
   - `src/services/racerQueries.js:83` select [local_win_rate, race_id, racer_id, win_rate]
   - `src/services/racerQueries.js:103` select [race_id, racer_id, win_rate]
   - `src/services/racerQueries.js:140` select [boat_number, race_id, racer_id]
-  - `src/services/racerQueries10.js:65` select [boat_number, race_id, racer_id]
+  - `src/services/racerQueries10.js:66` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries3.js:27` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries3.js:99` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries3.js:182` select [boat_number, race_id, racer_id]
@@ -1295,7 +1295,7 @@
   - `src/services/raceQueries3.js:345` select(helper:fetchAllByIn)
   - `src/services/raceQueries4.js:29` select [actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6, race_id]
   - `src/services/racerQueries.js:150` select(helper:fetchAllByIn)
-  - `src/services/racerQueries10.js:74` select(helper:fetchAllByIn)
+  - `src/services/racerQueries10.js:75` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:54` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:188` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:325` select(helper:fetchAllByIn)
@@ -1398,7 +1398,7 @@
   - `src/services/raceQueries.js:98` select(helper:fetchAllByIn)
   - `src/services/raceQueries.js:231` select(helper:fetchAllByIn)
   - `src/services/raceQueries4.js:22` select [boat_number, entry_course, finish_mark, finish_rank, is_flying, is_late_start, race_id, start_timing]
-  - `src/services/racerQueries10.js:75` select(helper:fetchAllByIn)
+  - `src/services/racerQueries10.js:76` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:194` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:346` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:113` select(helper:fetchAllByIn)
