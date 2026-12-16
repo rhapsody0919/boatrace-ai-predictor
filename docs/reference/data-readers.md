@@ -10,16 +10,16 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3650 |
+| 読んだファイル | 3652 |
 | 読み書きのあるファイル | 367 |
-| 表の読み手（箇所） | 1078 |
+| 表の読み手（箇所） | 1079 |
 | 表の書き手（箇所） | 223 |
 | RPC の呼び手（箇所） | 69 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 339 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 37 |
+| コードが使うのに写しに無い名前 | 38 |
 | 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 81 |
@@ -2443,6 +2443,7 @@
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
+- table `racer_st_ranking`: `src/services/racerQueries9.js:64`
 - table `racer_term_stats`: `src/services/racerQueries7.js:86`
 - table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:214`, `scripts/daily/generate-rookie-daily.js:218`, `src/services/predictionQueries5.js:146`, `src/services/predictionQueries5.js:165`
 - table `rookie_milestones`: `scripts/daily/generate-rookie-daily.js:198`, `scripts/daily/generate-rookie-daily.js:202`, `scripts/maintenance/backfill-rookie-milestones.js:31`

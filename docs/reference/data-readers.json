@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3650,
+    "sourceFiles": 3652,
     "filesWithAccess": 367,
-    "tableReaders": 1078,
+    "tableReaders": 1079,
     "tableWriters": 223,
     "rpcCallers": 69,
     "nameMentions": 339,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 37,
+    "notInSnapshot": 38,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 81
@@ -31723,6 +31723,13 @@
       "refs": [
         "scripts/lib/racerSexRows.js:61",
         "scripts/lib/racerSexRows.js:97"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "racer_st_ranking",
+      "refs": [
+        "src/services/racerQueries9.js:64"
       ]
     },
     {
