@@ -37,7 +37,9 @@ test("全国勝率の推移の縦軸は0から始めず、値の幅に合わせ�
   expect(Math.max(...values) - Math.min(...values)).toBeLessThanOrEqual(8);
 });
 
-test("ニュースが0件の選手にはニュースの節が無く、ある選手には出る", async ({
+// 4320 の記事は 2026-08-25（録画の 12/5 には102日前）。掲載から90日を過ぎた記事は出さない（オーナー承認 2026-12-16）ので、
+// 記事があっても古ければ節ごと出さない。出る側の境目は verify-racer-news-date.js が見る
+test("ニュースが0件の選手と、記事が90日より古い選手にはニュースの節が無い", async ({
   page,
 }) => {
   await page.goto("/racer/3941");
@@ -48,9 +50,10 @@ test("ニュースが0件の選手にはニュースの節が無く、ある選�
   await expect(page.locator(".racer-news-list")).toHaveCount(0);
 
   await page.goto("/racer/4320");
-  await expect(page.locator(".racer-news-item").first()).toBeVisible({
+  await expect(page.locator(".racer-performance-stats h2")).toBeVisible({
     timeout: 30000,
   });
+  await expect(page.locator(".racer-news-list")).toHaveCount(0);
 });
 
 // 名前は変異検査（試験名で旧と新を対応させる）のため旧のまま。中身は plan.md §14（オーナー 2026-11-28）で
