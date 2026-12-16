@@ -76,7 +76,7 @@ export default function MyRacePicker({ raceId }) {
             const mark = isRaceCancelled(r) ? t("myBoard.race.pickCancelled") : time && time <= nowHHMM ? t("myBoard.race.pickClosed") : "";
             return (
               <li key={id}>
-                <Link className="my-race-pick__race" to={`/my?race=${id}`} state={{ myEntry: "my_page" }}
+                <Link className={`my-race-pick__race${mark ? " my-race-pick__race--past" : ""}`} to={`/my?race=${id}`} state={{ myEntry: "my_page" }}
                   aria-current={id === raceId ? "page" : undefined}>
                   <b>{r.raceNo}R</b>
                   <span>{`${time}${mark}`}</span>

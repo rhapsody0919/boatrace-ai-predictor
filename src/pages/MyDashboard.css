@@ -103,9 +103,10 @@
   margin: 8px 0;
 }
 
+/* 6列の等幅（12R が2段。「（締切済）」の札だけ幅が広がって段ごとに数がずれた。ファン評価 P2） */
 .my-race-pick__races {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
   margin: 0 0 8px;
   padding: 0;
@@ -117,9 +118,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 64px;
   min-height: 44px;
-  padding: 2px 8px;
+  padding: 2px 4px;
+  text-align: center;
   border: 1px solid var(--border-hairline);
   border-radius: 8px;
   background: var(--surface-card);
@@ -127,6 +128,11 @@
   font-size: 11px;
   line-height: 1.25;
   text-decoration: none;
+}
+
+/* 締切済・中止は薄くして、印の無い最初の札（次に締切る R）を探しやすくする */
+.my-race-pick__race--past {
+  opacity: 0.6;
 }
 
 .my-race-pick__race b {
