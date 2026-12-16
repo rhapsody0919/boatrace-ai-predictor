@@ -115,3 +115,30 @@
 .ai-pred .outer-alert__more {
   text-decoration: none;
 }
+
+.ai-pred__big {
+  margin: 0.25rem 0 0;
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ai-pred__big--small {
+  font-size: var(--font-size-lg);
+}
+
+.ai-pred__big span,
+.ai-pred__fine {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.ai-pred__fine {
+  margin: 0.25rem 0 0;
+}
+
+.ai-pred__note--lead {
+  border-left: 4px solid var(--text-secondary);
+  color: var(--text-primary);
+}

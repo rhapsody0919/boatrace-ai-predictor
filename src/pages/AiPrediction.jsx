@@ -12,6 +12,7 @@ import {
   backtestPeriod,
 } from "../pure/aiPredictionPage.js";
 import { TodayAlerts, YesterdayAlerts } from "../components/aiPrediction/AiPredictionAlertDays.jsx";
+import AiPredictionLive from "../components/aiPrediction/AiPredictionLive.jsx";
 import "./AiPrediction.css";
 
 const DISCLAIMER = "結果を保証するものではありません。";
@@ -153,6 +154,7 @@ export default function AiPrediction() {
         <Notice>AI予想は{DISCLAIMER}{AGE_NOTICE}</Notice>
         <TodayAlerts />
         <YesterdayAlerts />
+        <AiPredictionLive />
         <WhatSection />
         <HowSection />
         <BacktestSection />
