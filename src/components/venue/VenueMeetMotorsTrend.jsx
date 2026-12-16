@@ -70,7 +70,7 @@ export default function VenueMeetMotorsTrend({ data }) {
   const lastOf = (m) => m.monthly[key].findLastIndex((v) => v != null);
   const ends = colored.filter((m) => lastOf(m) >= 0).map((m) => ({
     label: String(m.motor), tone: tone.get(m.motor), group: group(m.motor), px: x(lastOf(m)), y: y(m.monthly[key][lastOf(m)]),
-    value: m[key].toFixed(1), sub: width < 600 ? null : `${m.racerName ?? ""} ${m.grade ?? ""}`,
+    value: `${m[key].toFixed(1)}%`, sub: width < 600 ? null : `${m.racerName ?? ""} ${m.grade ?? ""}`,
   }));
   // 目盛りは10刻み、幅が50を超えたら20刻み（375px で字が詰まった）
   const step = hi - lo > 50 ? 20 : 10;
@@ -79,7 +79,8 @@ export default function VenueMeetMotorsTrend({ data }) {
   const rowOf = (i) => ({
     // 最後の月は前節の最終日までの通算（その月末はまだ来ていないことがある）
     label: t(i === months.length - 1 ? "venueMeetMotors.pickLabelLast" : "venueMeetMotors.pickLabel", { month: Number(months[i].slice(5)), rest }),
-    items: colored.map((m) => ({ label: m.motor, tone: tone.get(m.motor), value: m.monthly[key][i]?.toFixed(1) ?? "—" })),
+    // 機番は「39号機」、率は「36.5%」と単位を付け、番号と率を取り違えない（オーナー 2026-12-16「単位をつけていないのはなぜ？」）
+    items: [...high, ...[...low].reverse()].map((n) => byMotor.get(n)).map((m) => ({ groupStart: m.motor === low.at(-1), label: t("analysis.motor.genTrend.motorNo", { n: m.motor }), tone: tone.get(m.motor), value: m.monthly[key][i] == null ? "—" : `${m.monthly[key][i].toFixed(1)}%` })),
   });
   return (
     <div className="vmm-trend" data-testid="venue-meet-motors-trend">
@@ -103,7 +104,7 @@ export default function VenueMeetMotorsTrend({ data }) {
               {ticks.map((v) => (
                 <g key={v}>
                   <line x1={PAD.l} x2={width - right + 4} y1={y(v)} y2={y(v)} className="tl-grid" />
-                  <text x={PAD.l - 5} y={y(v) + 4} textAnchor="end" className="tl-tick">{v}</text>
+                  <text x={PAD.l - 5} y={y(v) + 4} textAnchor="end" className="tl-tick">{v === hi ? `${v}%` : v}</text>
                 </g>
               ))}
               {months.map((mo, i) => (width < 600 && i % 2 ? null : (
@@ -116,6 +117,8 @@ export default function VenueMeetMotorsTrend({ data }) {
                 <TrendSeries key={m.motor} tone={tone.get(m.motor)} segments={segmentsOf(m.monthly[key], x, y)} />
               ))}
               {pickI != null && <line x1={x(pickI)} x2={x(pickI)} y1={PAD.t} y2={H - PAD.b} className="tl-pick-line" />}
+              {/* 右端の色つきの数字は号機（率には % が付く）。列の頭に「号機」と書く */}
+              <text x={width - right + 9} y={7} className="tl-end-cap">{t("venueMeetMotors.endCap")}</text>
               <EndLegend items={ends} x0={width - right + 16} top={PAD.t} bottom={H - PAD.b} groupGap={8} />
             </svg>
           )}

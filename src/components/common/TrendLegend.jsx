@@ -96,7 +96,7 @@ function PickRow({ label, items }) {
           <p className="tl-pick-label">{label}</p>
           <ul className="tl-pick-values">
             {items.map((it) => (
-              <li key={it.boat ?? it.label}>
+              <li key={it.boat ?? it.label} className={it.groupStart ? "tl-pick-break" : undefined}>
                 {it.boat != null ? (
                   <span
                     className="tl-pick-badge"

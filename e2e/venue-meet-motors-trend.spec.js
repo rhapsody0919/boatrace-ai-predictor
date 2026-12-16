@@ -81,4 +81,13 @@ test("推移の図: 2連率が既定で、上位は茶・下位は灰の線と�
   await expect(trend.locator(".tl-pick-label")).toContainText("9月・前節までの通算");
   // 値は色の付いた機の数だけ（境目と同じ値の機もまとめて入るので5＋5より多いことがある）
   await expect(trend.locator(".tl-pick-values li")).toHaveCount(await trend.locator(".tl-end-mark").count());
+  // 単位（オーナー 2026-12-16「単位をつけていないのはなぜ？」）: 右端の値は %、列の頭は「号機」、押した時点の一覧は「39号機 36.5%」
+  await expect(trend.locator(".tl-end-cap")).toHaveText("号機");
+  const endValues = await trend.locator(".tl-end-value").allTextContents();
+  expect(endValues.length).toBeGreaterThan(0);
+  for (const v of endValues) expect(v).toMatch(/^\d+\.\d%/);
+  // 上位と下位は行を分け、下位の並びは右端と同じ（高い順）
+  await expect(trend.locator(".tl-pick-values li.tl-pick-break")).toHaveCount(1);
+  await expect(trend.locator(".tl-pick-values li.tl-pick-break")).toHaveCSS("grid-column-start", "1");
+  for (const li of await trend.locator(".tl-pick-values li").allTextContents()) expect(li).toMatch(/^\d+号機(\d+\.\d%|—)$/);
 });
