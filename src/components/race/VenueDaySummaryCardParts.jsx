@@ -22,7 +22,7 @@ function StatItem({ value, label, n, usual = null }) {
   const small = n > 0 && n < DAY_SMALL_N;
   return (
     <div className="vds-stat-item">
-      {/* 見出し → 値 → 母数 →（間）→ ふだん → 母数。2つの組を同じ形に並べる（visual-designer P2） */}
+      {/* 見出し → 値 → 母数 →（間）→ 通算 → 母数。2つの組を同じ形に並べる（visual-designer P2） */}
       <span className="vds-stat-label">{label}</span>
       <span className={`vds-stat-value${small ? " vds-stat-value--small-n" : ""}`}>{value}</span>
       {/* この日の値の母数。狭い箱なので値の下の行に「Nレース中」（number-wording.md 9行目） */}
@@ -31,7 +31,7 @@ function StatItem({ value, label, n, usual = null }) {
           {t("venueDaySummary.usualCount", { n: n.toLocaleString() })}
         </span>
       )}
-      {/* 比べる相手（この会場のふだん）と母数。差は書かず値を並べる（plan.md §14、M2 結果） */}
+      {/* 比べる相手（この会場の通算）と母数。差は書かず値を並べる（plan.md §14、M2 結果） */}
       {usual && (
         <span className="vds-stat-usual" data-testid="vds-usual">
           <span className="vds-stat-usual-part">{usual.value}</span>{" "}
@@ -44,7 +44,7 @@ function StatItem({ value, label, n, usual = null }) {
 
 const yen = (v) => `¥${Math.round(v).toLocaleString()}`;
 
-// この会場のふだんの値の1行（取れていない・0レースなら出さない）
+// この会場の通算の値の1行（取れていない・0レースなら出さない）
 function usualText(t, usual, value, n, format) {
   if (!usual || value === null) return null;
   return {
@@ -209,7 +209,7 @@ function Lede({ summary, trend }) {
   );
 }
 
-// ふだんの値（会場の全グレードの集計、M2 結果の比べる相手）。取れなければ失敗を出し、この日の値は出したままにする
+// 通算の値（会場の全グレードの集計、M2 結果の比べる相手）。取れなければ失敗を出し、この日の値は出したままにする
 function useVenueUsual(venueCode) {
   const [state, setState] = useState({ code: null, usual: null, failed: false });
   const [reload, setReload] = useState(0);
@@ -221,7 +221,7 @@ function useVenueUsual(venueCode) {
         if (!cancelled) setState({ code: venueCode, usual: venueUsualRates(rows), failed: false });
       })
       .catch((err) => {
-        console.error("この会場のふだんの値の取得エラー:", err?.message ?? String(err));
+        console.error("この会場の通算の値の取得エラー:", err?.message ?? String(err));
         if (!cancelled) setState({ code: venueCode, usual: null, failed: true });
       });
     return () => {
@@ -283,7 +283,7 @@ export function VenueDaySummaryContent({
         <Lede summary={summary} trend={trend} />
 
         <StatGrid summary={summary} usual={usual.usual} />
-        {/* 「ふだん」の説明と「?」は、その語のすぐ下に置く（期間は「?」の集計期間の段、plan.md §14） */}
+        {/* 「通算」の説明と「?」は、その語のすぐ下に置く（期間は「?」の集計期間の段、plan.md §14） */}
         {usual.usual && usual.usual.raceCount > 0 && (
           <p className="vds-usual-legend">
             {t("venueDaySummary.usualLegend")}
@@ -295,7 +295,7 @@ export function VenueDaySummaryContent({
             />
           </p>
         )}
-        {/* 灰の字の意味。ふだんが取れない日も出す（灰の値はこの日の母数で決まる） */}
+        {/* 灰の字の意味。通算が取れない日も出す（灰の値はこの日の母数で決まる） */}
         {[summary.payoutCount, summary.raceCount].some((n) => n > 0 && n < DAY_SMALL_N) && (
           <p className="vds-usual-legend">{t("venueDaySummary.smallNLegend")}</p>
         )}
