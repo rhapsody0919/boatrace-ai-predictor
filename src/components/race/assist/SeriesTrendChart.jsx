@@ -8,6 +8,7 @@
  * 線の色・右端の札・押したときの出し方は推移の図の共通の形（src/components/common/TrendLegend.jsx、オーナー 12/01
  * 「凡例がわかりづらい…部品化で修正すべき」）。押す（←→ Home End Esc）とその日に縦の点線、図の下の枠に6艇の値
  */
+import { trendChartHeight } from "../../../pure/trendChartHeight.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useAssistMeetBoard } from "../../../hooks/useAssistMeetBoard";
 import { seriesDailyRates } from "../../../pure/seriesDailyRates.js";
@@ -78,7 +79,7 @@ function Lines({ lines, x, y, boat }) {
 }
 
 // fit（/my の部品）: 座標の幅を箱の実際の幅にして横いっぱいに描く（文字の大きさは変えない。24rem で止めると右が空く、オーナー 12/16）。
-// 高さは幅に応じて 170〜260 まで。測る前は既定の幅
+// 高さは幅に応じて 170〜260、全幅で 360 まで（trendChartHeight）。測る前は既定の幅
 function useBoxWidth(on) {
   const ref = useRef(null);
   const [w, setW] = useState(BASE_W);
@@ -98,7 +99,7 @@ function useBoxWidth(on) {
 function Chart({ days, lines, border, boat, fit }) {
   const [boxRef, boxW] = useBoxWidth(fit);
   const W = fit ? boxW : BASE_W;
-  const H = fit ? Math.min(260, Math.max(BASE_H, Math.round(W * 0.4))) : BASE_H;
+  const H = fit ? trendChartHeight(W, BASE_H) : BASE_H;
   const values = lines.flatMap((l) => l.rates.filter((v) => v !== null));
   const { lo, hi } = rangeOf(border === null ? values : [...values, border.rate]);
   const x = (i) => L + (i * (W - L - R)) / (days.length - 1);
