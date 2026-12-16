@@ -6,6 +6,8 @@
  */
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { localizePath } from "../../pure/localizePath.js";
 import { getRaceRacerFormBreakdown } from "../../services/raceQueries.js";
 import { getRacerFormTrend } from "../../services/racerQueries.js";
 import { STADIUM_NAMES as VENUE_NAMES } from "../../constants";
@@ -196,7 +198,7 @@ function RacerFormChart({
   initialRaceId = null,
   embedded = false,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { loading, setLoading, error, setError, ...selectors } =
     useVenueRaceSelector({ initialVenueCode, initialRaceId, embedded, t });
 
@@ -265,6 +267,11 @@ function RacerFormChart({
       />
 
       <p className="table-note">{t("analysis.racerForm.noteBars")}</p>
+      <p className="table-note">
+        <Link to={localizePath("/winning-technique?tab=formranking", i18n.resolvedLanguage)}>
+          {t("analysis.racerForm.formRankingLink")}
+        </Link>
+      </p>
     </div>
   );
 }
