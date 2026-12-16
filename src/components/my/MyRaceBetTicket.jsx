@@ -15,6 +15,7 @@ import { buildBetSummary, createAssistReducer, initialState } from "../../pure/p
 import { ASSIST_COPY as C } from "../../data/thinkingAssistCopy";
 // マス・券種のタブ・券種で比べるの表の見た目は思考アシストの CSS のまま使う（写すと規則が二重になる）
 import "../race/assist/ThinkingAssist.css";
+import "./MyRaceBetTicket.css";
 
 /**
  * /my のレースボード「買い目（マークシート・券種で比べる）」（race-board.md §3 `myRace.bet.ticket`）。
