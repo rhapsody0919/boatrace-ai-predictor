@@ -40,6 +40,9 @@ export function MyRacePeriodWinRatePart({ raceId }) {
 export function MyRacePeriodTop2RatePart({ raceId }) {
   return <MyRacePeriodWinRate raceId={raceId} only="top2Rate" />;
 }
+export function MyRacePeriodTop3RatePart({ raceId }) {
+  return <MyRacePeriodWinRate raceId={raceId} only="top3Rate" />;
+}
 export function MyRacePeriodAvgStPart({ raceId }) {
   return <MyRacePeriodWinRate raceId={raceId} only="avgSt" />;
 }

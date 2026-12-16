@@ -34,7 +34,16 @@ const ROW_H = 15;
 const TITLE_OF = {
   winRate: "raceCard.periodLines.title",
   top2Rate: "raceCard.periodLines.titleTop2",
+  top3Rate: "raceCard.periodLines.titleTop3",
   avgSt: "raceCard.periodLines.titleSt",
+};
+
+// 見出しの「?」の説明（指標ごと。3連率は列が無く算出した値なので出し方も書く）
+const HINT_OF = {
+  winRate: "periodLinesWinRateGrade",
+  top2Rate: "periodLinesWinRateGrade",
+  top3Rate: "periodLinesTop3",
+  avgSt: "periodLinesStGrade",
 };
 
 // 座標の幅を図の枠の実際の幅にする（カードは PC でも約300px。基本情報タブの useChartWidth は 343 より狭い枠で縮めるので、文字が9px を切った）
@@ -299,16 +308,14 @@ export default function RaceCardPeriodLines({
         <h4 className="rcpl-title">
           {t(TITLE_OF[metric])}
           <TermHintButton
-            termKey={
-              metric === "avgSt"
-                ? "periodLinesStGrade"
-                : "periodLinesWinRateGrade"
-            }
+            termKey={HINT_OF[metric]}
           />
         </h4>
         {!only && (
           <div className="rcpl-switch">
-            {Object.keys(PERIOD_LINE_METRICS).map((k) => (
+            {Object.keys(PERIOD_LINE_METRICS)
+              .filter((k) => k !== "top3Rate")
+              .map((k) => (
               <button
                 key={k}
                 type="button"
