@@ -83,5 +83,5 @@
      auto-fit にすると、新人の読み込みの間はアラートが全幅になり、新人が着いた時に半分へ縮んでずれる */
   .outer-alert { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2rem; align-items: start; }
   .outer-alert--top { min-height: 360px; }
-  .outer-alert__disc { margin-bottom: 0; }
+  .outer-alert__disc { margin-bottom: 0; grid-column: 1 / -1; }
 }

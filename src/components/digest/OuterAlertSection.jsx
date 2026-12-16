@@ -254,10 +254,16 @@ function TodayCard({ items, entries, finish, compact }) {
         3着内に入りやすいかの目安で、舟券の買い目ではありません。
         {compact && ` 全国の全レースの3着内は5号艇 ${BASE_TOP3[5]}・6号艇 ${BASE_TOP3[6]}。`}
       </p>
-      <p className="outer-alert__disc">
-        過去の実績の割合で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
-      </p>
     </section>
+  );
+}
+
+/** 外枠・新人の2枚で断りを1つにする（同じ文が2枚の下に並んでいた）。2枚の取得が失敗・読み込み中でも出す */
+function Disclaimer() {
+  return (
+    <p className="outer-alert__disc" data-testid="outer-alert-disc">
+      上の2つの節の数字は過去の記録で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
+    </p>
   );
 }
 
@@ -290,6 +296,8 @@ export default function OuterAlertSection({ compact = false }) {
       )}
       {/* 新人の節はアラートの取得が済んでから出す。先に出すと、後から上に入るアラートの節に押し下げられる（夜のトップの CLS 0.10、2026-12-13） */}
       {data.status !== "loading" && <OuterRookieCard compact={compact} />}
+      {/* 断りはアラートの取得が済んでから出す（先に出すと、後から上に入る2枚に押し下げられる） */}
+      {data.status !== "loading" && <Disclaimer />}
     </div>
   );
 }

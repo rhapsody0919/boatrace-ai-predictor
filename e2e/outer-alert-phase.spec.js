@@ -41,7 +41,7 @@ test("深夜: 今日の行が無いときは「朝に出ます」と昨日の結
   await expect(card).not.toContainText("基準を超えた艇がいませんでした");
   await expect(card.getByTestId("outer-alert-yesterday")).toContainText("昨日（12月9日）のアラート 2件");
   await expect(card.getByTestId("outer-alert-yesterday").locator("li")).toHaveCount(2);
-  await expect(card).toContainText("今日の結果を保証するものではありません");
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("今日の結果を保証するものではありません");
   await expect(page.getByTestId("outer-rookie-not-ready")).toContainText("朝（8時ごろ）の出走表の取り込みの後");
 });
 
