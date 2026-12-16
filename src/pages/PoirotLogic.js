@@ -3,7 +3,7 @@ export const MODEL_META = {
     label: "V1 ランダムフォレスト",
     short: "V1 RF",
     description:
-      "600本の決定木によるアンサンブル（ランダムフォレスト）。各艇の1着・2着・3着確率を別々のモデルで推定し、Plackett-Luce法で3連単の最有力買い目を導出します。",
+      "100本の決定木によるアンサンブル（ランダムフォレスト）。各艇の1着・2着・3着確率を別々のモデルで推定し、Plackett-Luce法で3連単の最有力買い目を導出します。",
   },
   "lgbm-v2": {
     label: "V2 LightGBM",
