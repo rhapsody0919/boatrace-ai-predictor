@@ -5,15 +5,11 @@
  * 意味の段は src/constants/termMeanings.js の TERM_MEANING_OF で引く termMeanings.*.text、本文は termHints.*。
  * 展示タイム（termHints.exhibition）は、括弧の平均の説明を縮めるかをオーナーに聞いている（2026-12-16）ので、ここではまだ見ない。
  */
-import fs from "node:fs";
 import { TERM_MEANING_OF } from "../../src/constants/termMeanings.js";
+import ja from "../../src/locales/ja/common.json" with { type: "json" };
 
 const LIMIT = 160;
 const KEYS = ["oriLap", "oriHalfLap", "oriTurn"];
-
-const ja = JSON.parse(
-  fs.readFileSync(new URL("../../src/locales/ja/common.json", import.meta.url), "utf8"),
-);
 
 const failures = KEYS.flatMap((key) => {
   const hint = ja.termHints?.[key];
