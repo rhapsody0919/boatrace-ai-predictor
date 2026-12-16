@@ -15,7 +15,7 @@ async function open(page) {
 
 const cell = (part, boat, pos) => part.getByRole("button", { name: `${boat}号艇を${pos}着の候補に` });
 
-test("マスで 1-23-234 を組むと3連単4点の式・合成オッズ・組ごとのオッズと人気が出て、予算の欄は無い", async ({ page }) => {
+test("マスで 1-23-234 を組むと3連単4点の式・合成オッズ・組ごとのオッズと人気・金額が出て、予算と配分（均等・均等払戻）を選べる", async ({ page }) => {
   const part = await open(page);
   await cell(part, 1, 1).click({ timeout: 30000 });
   // 0点の間は券種で比べるの表を出さない（ファン評価 P2）。1着だけでは3連単はまだ0点
@@ -24,11 +24,19 @@ test("マスで 1-23-234 を組むと3連単4点の式・合成オッズ・組�
   for (const b of [2, 3, 4]) await cell(part, b, 3).click();
   await expect(part.locator(".my-bet-ticket__line")).toContainText("3連単 1-23-234（4点）");
   await expect(part.locator(".my-bet-ticket__line")).toContainText("合成");
-  const rows = part.locator(".my-bet-ticket__odds tbody tr");
+  const rows = part.locator(".ta-bar tbody tr");
   await expect(rows).toHaveCount(4);
   await expect(rows.first().locator("td").nth(2)).toHaveText(/^\d+番$/);
   await expect(part.locator(".ta-bettype-cmp tbody tr")).toHaveCount(5);
-  await expect(part.getByRole("spinbutton")).toHaveCount(0);
+  // 予算と配分（オーナー 2026-12-16「myの買い目でも均等買いや均等払い戻しが選べるように」。12/13 の「置かない」を改めた）
+  await expect(part.getByRole("spinbutton")).toHaveCount(1);
+  const radios = part.getByRole("radiogroup", { name: "配分" });
+  await expect(radios.getByRole("radio", { name: "均等払戻" })).toBeChecked();
+  const stakes = async () => rows.evaluateAll((trs) => trs.map((tr) => tr.querySelectorAll("td")[3].textContent));
+  const payout = await stakes();
+  await radios.getByRole("radio", { name: "均等", exact: true }).check();
+  expect(new Set(await stakes()).size, "均等は全ての組が同じ金額").toBe(1);
+  expect(await stakes(), "均等払戻と均等で金額の並びが変わる").not.toEqual(payout);
   await expect(part.locator(".my-bet-ticket__disc")).toHaveText("公式のオッズを並べています。結果を保証するものではありません。");
   await expect(part).toContainText("ブラウザのタブを閉じるまで残る");
   await expect(page.locator("section.my-part").first().locator(".my-part__more")).toHaveAttribute("href", `/race/${THINKING_ASSIST_RACE}/assist`);
