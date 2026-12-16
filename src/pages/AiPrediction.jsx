@@ -161,14 +161,12 @@ export default function AiPrediction() {
           <div className="ai-pred__stack">
             <WhatSection />
             <HowSection />
+            <LimitsSection />
           </div>
         </div>
         <div className="ai-pred__pair">
           <BacktestSection />
-          <div className="ai-pred__stack">
-            <RoiSection />
-            <LimitsSection />
-          </div>
+          <RoiSection />
         </div>
         <section className="ai-pred__card ai-pred__links">
           <h2>あわせて見る</h2>

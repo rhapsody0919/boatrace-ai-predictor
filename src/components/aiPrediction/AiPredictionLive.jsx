@@ -95,6 +95,7 @@ function LiveBody({ live, past }) {
           <b>まだ言えません。</b>件数が少なく、公開前と同じとも下がったとも判断できません。割合を大きく出すのは、30日たち、艇ごとに約250件を超えてからです。
         </p>
       )}
+      <div className="ai-pred__scroll" tabIndex={0} role="region" aria-label="日ごとの実績の表">
       <table className="ai-pred__table" data-testid="ai-pred-live-days">
         <thead>
           <tr><th>日</th><th>5号艇</th><th>6号艇</th></tr>
@@ -109,6 +110,8 @@ function LiveBody({ live, past }) {
           ))}
         </tbody>
       </table>
+      </div>
+      <p className="ai-pred__fine ai-pred__scrollhint">{live.days.length}日分の全日です。表の中を縦にスクロールすると{mdOf(live.days[live.days.length - 1].date)}まで見られます。</p>
       <p className="ai-pred__note">
         全日を出します。良い日だけを抜き出すことはしません。欠場・中止などで結果が出なかったレースは件数に入れていません。公開前の検証（下の表）とは別の数字で、同じ重さの証拠ではありません。
       </p>

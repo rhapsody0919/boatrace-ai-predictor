@@ -64,13 +64,22 @@ const DAILY = [
   },
 ];
 
-async function serve(page) {
+// 本番の30日分: 日別の表が30行になり、左の列（公開後の実績）だけ高くなる
+const DAILY30 = [
+  ...Array.from({ length: 29 }, (_, i) => {
+    const d = new Date(Date.UTC(2026, 11, 8) - i * 86400000).toISOString().slice(0, 10);
+    return { race_date: d, boats: boats(8, 6, 8, 5), alerts: [] };
+  }).reverse(),
+  DAILY[1],
+];
+
+async function serve(page, daily = DAILY) {
   await page.clock.setFixedTime(NOW);
   await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
   await page.route("**/rest/v1/outer_alert_predictions*", (route) =>
     route.fulfill({ json: predsOf(route.request().url().includes(`eq.${YESTERDAY}`) ? YESTERDAY : TODAY) }),
   );
-  await page.route("**/rest/v1/outer_alert_daily*", (route) => route.fulfill({ json: DAILY }));
+  await page.route("**/rest/v1/outer_alert_daily*", (route) => route.fulfill({ json: daily }));
   await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: RACE_ROWS }));
   await page.route("**/rest/v1/race_results?*", (route) => route.fulfill({ json: RESULTS }));
   await page.route("**/rest/v1/race_entries?*", (route) => route.fulfill({ json: ENTRIES }));
@@ -117,4 +126,22 @@ test("PC の /ai-prediction は本文を 1088px 以上で使い、カードの�
   });
   expect(small, "13px 未満の字が無い").toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横にはみ出さない").toBe(true);
+});
+
+// 日別の表が30行に伸びても、対の短い側の下に 300px 以上の空きを作らない（審査 P2、2026-12-16）
+test("PC の /ai-prediction は日別の表が30行でも、対の短い側の下に 300px 以上の空きが出ない", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1200, viewportSkipReason("PC（1200px 以上）の並びを見る"));
+  await serve(page, DAILY30);
+  await page.goto("/ai-prediction");
+  await expect(page.getByTestId("ai-pred-live-days")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator("[data-testid=ai-pred-live-days] tbody tr")).toHaveCount(30);
+  const gaps = await page.locator(".ai-pred__pair").evaluateAll((pairs) =>
+    pairs.map((p) => {
+      const kids = [...p.children].map((c) => c.getBoundingClientRect());
+      const bottoms = kids.map((r) => r.bottom);
+      return { heights: kids.map((r) => Math.round(r.height)), gap: Math.round(Math.max(...bottoms) - Math.min(...bottoms)) };
+    }),
+  );
+  expect(gaps.length).toBe(3);
+  for (const g of gaps) expect(g.gap, `左右の列の下端の差 ${JSON.stringify(g)}`).toBeLessThan(300);
 });

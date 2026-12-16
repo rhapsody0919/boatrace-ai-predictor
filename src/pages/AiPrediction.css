@@ -145,6 +145,10 @@
   color: var(--text-primary);
 }
 
+.ai-pred__scrollhint {
+  display: none;
+}
+
 @media (min-width: 1200px) {
   .ai-pred {
     max-width: 1200px;
@@ -172,6 +176,25 @@
   .ai-pred__stack {
     display: grid;
     gap: 1rem;
+  }
+
+  /* 日別の表は30行になる（約1100px）。対の右の列（約800px）より左だけ長くならないよう、表の中だけ縦にスクロールする（行は消さない） */
+  .ai-pred__scroll {
+    max-height: 19rem; /* 見出し＋8行半: 最後の行を半分だけ見せ、続きがあると分かるようにする */
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+
+  .ai-pred__scrollhint {
+    display: block;
+  }
+
+  .ai-pred__scroll .ai-pred__table th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-card);
+    box-shadow: inset 0 -1px 0 var(--text-muted); /* border-collapse の表では sticky の th の罫線が留まらない */
   }
 
   /* 半分の幅では 5号艇・6号艇の箱が約265pxに詰まるので、この欄だけ縦に並べる */
