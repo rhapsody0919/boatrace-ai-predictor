@@ -29,6 +29,7 @@
 }
 
 .race-tabs-btn {
+  position: relative;
   flex: 0 0
     calc(
       (100% - (var(--race-tab-per-row) - 1) * var(--race-tab-gap)) /
@@ -80,6 +81,26 @@
   font-size: max(var(--font-size-2xs), 0.8em);
   font-weight: var(--font-weight-normal);
   white-space: nowrap;
+}
+
+/* タブの印（直前情報の「展示済」）。タブの右上に重ねる（タブの高さを変えない）。地と字の意味トークンを入れ替えた塗り（ライト・ダークとも読める） */
+.race-tabs-badge {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--text-primary);
+  color: var(--surface-page);
+  font-size: var(--font-size-2xs);
+  line-height: 1.1;
+  font-weight: var(--font-weight-normal);
+  white-space: nowrap;
+}
+
+/* 印のあるタブは上に印の分の余白を取る（印が主の名前に重ならない。48px の最小の高さに収まるので高さは変わらない） */
+.race-tabs-btn:has(.race-tabs-badge) {
+  padding-top: 13px;
 }
 
 /* 読み上げだけの字（2行目の括弧・en の Ryujin）。見た目からは消す。

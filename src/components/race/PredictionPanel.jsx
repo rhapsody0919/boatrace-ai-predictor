@@ -30,6 +30,7 @@ import {
   useTabRequests,
 } from "./PredictionPanelState";
 import { buildMainTabs } from "./PredictionPanelTabs";
+import { useIsExhibited } from "../../hooks/useExhibitionCourseRows.js";
 import PredictionPanelBody from "./PredictionPanelBody";
 
 // データ出走表・枠番傾向・分析ツール群（レース前の予想材料）を隠すタブ。
@@ -82,6 +83,7 @@ function PredictionPanel({
   const tabRequests = useTabRequests(navigate);
   const { sixBoatPeriod, setSixBoatPeriod } = useSixBoatPeriod(analysisRaceId);
   const aiCopy = useAiCopyToast({ analysisRaceId, t, i18n, navigate });
+  const exhibited = useIsExhibited(analysisRaceId);
 
   if (!prediction && !isAnalyzing) return null;
 
@@ -140,7 +142,13 @@ function PredictionPanel({
       !PRE_RACE_TOOLS_HIDDEN_TABS.includes(activeMainTab),
     shareTitle,
   };
-  return <PredictionPanelBody c={{ ...ctx, tabs: buildMainTabs(ctx) }} />;
+  // 展示が済んで結果が出るまで、直前情報タブに「展示済」の印を出す（ST・展示タイムの場所の目印。オーナー 12/16 案2）
+  const tabs = buildMainTabs(ctx).map((tab) =>
+    tab.id === "beforeInfo" && exhibited && !flags.isFinished
+      ? { ...tab, badge: t("raceTabs.exhibitedBadge") }
+      : tab,
+  );
+  return <PredictionPanelBody c={{ ...ctx, tabs }} />;
 }
 
 export default PredictionPanel;
