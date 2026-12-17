@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import AnalysisTabs from "../components/analysis/AnalysisTabs";
 import { TAB_GROUPS } from "../components/analysis/analysisTabGroups";
@@ -21,7 +22,6 @@ import {
   RacerFormRankingChart,
   RacerBoatReturnRateChart,
   AttackDefenseAnalysis,
-  RaceCardDataTable,
   VenueRankingChart,
   VenueGradeMatrix,
   InCautionAccuracyChart,
@@ -35,6 +35,9 @@ import "./WinningTechniqueAnalysis.css";
 
 // タブの一覧の正本は TAB_GROUPS（組の順）。組に入れ忘れたタブがボタンに出なくなるのを防ぐ
 const TAB_KEYS = TAB_GROUPS.flatMap((group) => group.tabs);
+// 外したタブの古い URL（ブログ・ブックマーク）は、同じ組（レース）の先頭へ移す
+// （出走表データのタブは不要、オーナー 2026-12-16）
+const RETIRED_TABS = { racecard: "attackdefense" };
 
 
 // 詳しい解説記事（ja専用ブログのため、非ja言語では該当info-cardごと非表示にする）
@@ -209,12 +212,6 @@ function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId }) {
           initialRaceId={initialRaceId}
         />
       )}
-      {activeTab === "racecard" && (
-        <RaceCardDataTable
-          initialVenueCode={initialVenueCode}
-          initialRaceId={initialRaceId}
-        />
-      )}
       {activeTab === "venueranking" && <VenueRankingChart />}
       {activeTab === "venuegrade" && <VenueGradeMatrix />}
       {/* BOA-822（機能フラグの側）: 旧イン崩れ指数の実績をイン崩れ注意度の段ごとの実績に。タブのキーは据え置き（?tab=volatility を壊さない） */}
@@ -303,7 +300,15 @@ function WinningTechniqueAnalysis() {
   // タブを押したときは tab だけを差し替える（ほかのパラメータ＝ディープリンク先の会場・
   // レースは、以前の state 管理のときと同じく、切り替えた先のタブにも引き継ぐ）
   const navigate = useNavigate();
-  const activeTab = TAB_KEYS.includes(initialTab) ? initialTab : "technique";
+  const retired = Object.hasOwn(RETIRED_TABS, initialTab ?? "");
+  const tabParam = retired ? RETIRED_TABS[initialTab] : initialTab;
+  const activeTab = TAB_KEYS.includes(tabParam) ? tabParam : "technique";
+  useEffect(() => {
+    if (!retired) return;
+    const next = new URLSearchParams(location.search);
+    next.set("tab", RETIRED_TABS[initialTab]);
+    navigate({ search: `?${next.toString()}` }, { replace: true });
+  }, [retired, initialTab, location.search, navigate]);
   const setActiveTab = (key) => {
     const next = new URLSearchParams(location.search);
     next.set("tab", key);
