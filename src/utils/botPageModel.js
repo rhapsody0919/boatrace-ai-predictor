@@ -48,6 +48,7 @@ import {
 } from "./formatters.js";
 import { localizePath } from "../pure/localizePath.js";
 import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
+import { HOME_AI_TAB_GUIDE } from "../pure/homeAiTabGuide.js";
 import { venueLeadOf } from "../pure/venueLead.js";
 import { raceDetailHref } from "../pure/raceTabHref.js";
 import { IN_CAUTION_PUBLIC } from "../config/inCautionPublic.js";
@@ -162,6 +163,7 @@ function buildAiIntro(t, lang, scrapedAt) {
   return {
     title: t("home.aiIntro.title"),
     lead: t("home.aiIntro.lead"),
+    aiTabGuide: lang === "ja" ? HOME_AI_TAB_GUIDE : null, // 人の HomeAiTabGuide と同じ定数（ja だけ）
     facts: buildAiIntroFacts(t, scrapedAt),
     // /ai-prediction は ja だけのページ（人の HomeAiIntro と同じ条件・同じ文・段落の後ろ）
     aiPrediction: lang === "ja" ? { ...AI_PREDICTION_ENTRY } : null,

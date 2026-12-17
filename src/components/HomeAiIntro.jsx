@@ -9,6 +9,7 @@ import { formatUpdatedAtJstParts } from "../utils/formatters.js";
 import { OPERATOR_NAME } from "../constants/index.js";
 import AiPredictionEntryLink from "./AiPredictionEntryLink.jsx";
 import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
+import { HOME_AI_TAB_GUIDE } from "../pure/homeAiTabGuide.js";
 import { HOME_STEPS_TITLE } from "../pure/homeStepsTitle.js";
 import { HOME_DATA_SOURCE } from "../pure/homeDataSource.js";
 import "./HomeAiIntro.css";
@@ -69,6 +70,7 @@ function HomeAiIntro({ lastUpdated = null }) {
         </li>
       </ul>
       <p>{t("home.aiIntro.method")}</p>
+      {i18n.resolvedLanguage === "ja" && <HomeAiTabGuide />}
       <p className="home-ai-intro__tools-intro">
         {showAssist
           ? t("home.aiIntro.toolsIntro")
@@ -154,6 +156,34 @@ function HomeAiIntroFaq({ title, faqItems }) {
       <script type="application/ld+json">
         {JSON.stringify(toFaqPageLd(faqItems))}
       </script>
+    </div>
+  );
+}
+
+/**
+ * 「レースの AI予想タブで見られること」（2026-12-17）。ja だけ。見出し「ボートレースAI予想」の説明文・データと成績の3行・データの紹介文の直後に置き、
+ * 検索から来た人と検索エンジンに、AI予想の中身（レース詳細のどのタブで何が分かるか）を先に読ませる。
+ * 龍神ソナー・思考アシストの説明は、その後の「この2つで確かめる」へ回した。文は src/pure/homeAiTabGuide.js（ボット向けと共有）
+ */
+function HomeAiTabGuide() {
+  const g = HOME_AI_TAB_GUIDE;
+  return (
+    <div className="home-ai-intro__aitab">
+      <h3>{g.title}</h3>
+      <p>{g.lead}</p>
+      <ul>
+        {g.items.map((item) => (
+          <li key={item.label}>
+            <strong>{item.label}</strong>
+            <span>{item.text}</span>
+          </li>
+        ))}
+      </ul>
+      <p>{g.note}</p>
+      <p>
+        {g.example.lead}
+        <Link to={g.example.href}>{g.example.text}</Link>
+      </p>
     </div>
   );
 }
