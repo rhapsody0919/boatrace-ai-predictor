@@ -53,6 +53,7 @@ import TodayInCaution from "../components/digest/InCautionDigestSections";
 import DailyShortcuts from "../components/digest/DailyShortcuts";
 import { isInCautionEnabled, isOuterAlertEnabled } from "../config/featureFlags";
 import OuterAlertSection from "../components/digest/OuterAlertSection";
+import { useDigestResultLines } from "../components/digest/useDigestResultLines";
 import "./MorningDataDigest.css";
 import AdSlot from "../components/AdSlot";
 
@@ -93,9 +94,9 @@ function formatJaDate(dateStr) {
   return `${m}月${d}日（${weekday}）`;
 }
 
-function renderRateCard(row, keyPrefix, label, t) {
+function renderRateCard(row, keyPrefix, label, t, resultLine) {
   return (
-    <DigestRaceCard key={`${keyPrefix}-${row.rank}`} row={row} collapsible>
+    <DigestRaceCard key={`${keyPrefix}-${row.rank}`} row={row} collapsible resultLine={resultLine(keyPrefix, row)}>
       {(expanded) => (
         <RateWithBaseline
           expanded={expanded}
@@ -179,7 +180,7 @@ function DigestStateNotice({ loading, hasFailed, digest, isToday, onRetry }) {
   );
 }
 
-function NigeSection({ sections, day, t }) {
+function NigeSection({ sections, day, t, resultLine }) {
   return (
     <DigestSection
       title={MORNING_DIGEST_SECTION_BY_KEY.nige.title}
@@ -189,14 +190,14 @@ function NigeSection({ sections, day, t }) {
     >
       <DigestCardGrid rows={sections.nige ?? []}>
         {(row) =>
-          renderRateCard(row, "nige", "1コースに入ったときに逃げ切った割合", t)
+          renderRateCard(row, "nige", "1コースに入ったときに逃げ切った割合", t, resultLine)
         }
       </DigestCardGrid>
     </DigestSection>
   );
 }
 
-function MakuriSection({ sections, t }) {
+function MakuriSection({ sections, t, resultLine }) {
   return (
     <DigestSection
       title={MORNING_DIGEST_SECTION_BY_KEY.makuri.title}
@@ -206,20 +207,21 @@ function MakuriSection({ sections, t }) {
     >
       <DigestCardGrid rows={sections.makuri ?? []}>
         {(row) =>
-          renderRateCard(row, "makuri", `${row.course}コースに入ったときにまくりで1着になった割合`, t)
+          renderRateCard(row, "makuri", `${row.course}コースに入ったときにまくりで1着になった割合`, t, resultLine)
         }
       </DigestCardGrid>
     </DigestSection>
   );
 }
 
-function NigashiSection({ nigashiList, nigashiCourse3, t }) {
+function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine }) {
   const renderNigashiCard = (row) =>
     renderRateCard(
       row,
       "nigashi",
       `${row.course}コースに入ったときに1号艇に逃げ切られた割合`,
       t,
+      resultLine,
     );
   return (
     <>
@@ -338,10 +340,13 @@ function NotesSection({ day }) {
   );
 }
 
-function GeneratedDigest({ view, t }) {
+function GeneratedDigest({ view, t, isToday }) {
   const { sections, day, featured, nigashiList, nigashiCourse3 } = view;
+  const { resultLine, error } = useDigestResultLines(view, isToday);
   return (
     <>
+      {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
+
       {featured && <FeaturedRaceCard row={featured} />}
 
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
@@ -350,14 +355,15 @@ function GeneratedDigest({ view, t }) {
       {/* 途中の広告は注意度の一覧を読み終えた後、選手の節の前の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
       <AdSlot placement="todayMid" />
 
-      <NigeSection sections={sections} day={day} t={t} />
+      <NigeSection sections={sections} day={day} t={t} resultLine={resultLine} />
 
-      <MakuriSection sections={sections} t={t} />
+      <MakuriSection sections={sections} t={t} resultLine={resultLine} />
 
       <NigashiSection
         nigashiList={nigashiList}
         nigashiCourse3={nigashiCourse3}
         t={t}
+        resultLine={resultLine}
       />
 
       <FlyingSection sections={sections} day={day} />
@@ -446,7 +452,7 @@ function MorningDataDigest() {
           onRetry={() => setReloadKey((k) => k + 1)}
         />
 
-        {digest?.state === "generated" && <GeneratedDigest view={view} t={t} />}
+        {digest?.state === "generated" && <GeneratedDigest view={view} t={t} isToday={isToday} />}
         {/* 広告は中身の後にだけ置く（オーナー 2026-12-06「日和の型」） */}
         {digest?.state === "generated" && <AdSlot placement="todayEnd" />}
       </div>
