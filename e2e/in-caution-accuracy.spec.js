@@ -104,13 +104,13 @@ test.describe("イン崩れ注意度の段ごとの実績（BOA-822、?caution=1
     await expect(
       page.getByText("旧モデルの月別成績アーカイブを見る"),
     ).toBeVisible();
-    // 注意度が出る場所（#1606 ファン評価1周目 P2）は見出しの「?」の中。タブの名前は「イン崩れ」（2026-11-24 オーナー決定）
+    // 注意度が出る場所（#1606 ファン評価1周目 P2）は見出しの「?」の中。タブの名前は「AI予想」（2026-12-16 に「イン崩れ」から戻した）
     await chart
       .locator(".ica-title-row")
       .getByRole("button", { name: "用語の説明を見る" })
       .click();
     await expect(page.locator(".term-hint__popover")).toContainText(
-      "レース詳細の「イン崩れ」タブ",
+      "レース詳細の「AI予想」タブ",
     );
   });
 
