@@ -90,7 +90,7 @@ test("新しい版で保存した並びは編集させず、上の＋ パネル�
 test("足せる部品を全部入れると末のボタンは押せず「全部入っている」", async ({ page }) => {
   await open(page);
   const plus = page.getByRole("tablist").getByRole("button", { name: "＋ パネル" });
-  for (const card of ["myRace.recent10", "myRace.period.top2Rate", "myRace.period.avgSt", "myRace.motor.top3Rate", "myRace.meet.st", "myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"]) {
+  for (const card of ["myRace.recent10", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt", "myRace.motor.top3Rate", "myRace.meet.st", "myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"]) {
     await plus.click();
     await page.getByRole("dialog").locator(`[data-card="${card}"]`).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

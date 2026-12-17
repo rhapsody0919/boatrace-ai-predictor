@@ -86,7 +86,7 @@ export const MY_CATALOG = Object.freeze({
 /**
  * 「＋気になる」（レース詳細のタブの上、spec §4・screens §4）の書く操作: 生の items → { items, result }。
  * result: "added"（加えた。部品が無ければ部品ごと）・"removed"（外した。最後の1つなら部品ごと）・
- * "limit"（10件まで、または部品が12個で足せない）・"invalid"（今日のレースでない）。
+ * "limit"（10件まで）・"invalid"（今日のレースでない）。
  * 書くのは呼び手（useIndicatorLayout の writeLayout）。過ぎたレースは pruneItems で落としてから数える
  */
 export function togglePinItems(items, raceId, today) {
@@ -115,7 +115,7 @@ export const isPinned = (items, raceId) =>
 
 /**
  * 選手・会場のページの「＋マイボードに足す」（spec §4、T5b）の書く操作: 生の items → { items, result }。
- * 無ければ足す（保存が無い人は既定の上に足す）、あれば外す。result: "added"・"removed"・"limit"（12個）・"invalid"
+ * 無ければ足す（保存が無い人は既定の上に足す）、あれば外す。result: "added"・"removed"・"invalid"
  */
 export function toggleSubjectItems(items, item, today) {
   const added = addItem(items, item, MY_CATALOG, today);
