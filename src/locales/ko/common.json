@@ -98,6 +98,9 @@
     }
   },
   "venueMeetMotors": {
+    "pickedLabel": "선택한 모터: {{motor}}",
+    "pickedClear": "선택 해제",
+    "pickRow": "{{motor}}을(를) 그래프에서 강조",
     "title": "이번 시리즈 모터",
     "thisMeet": "이번 시리즈",
     "desc": "{{meet}}에서 사용하는 모터 {{count}}대. 교체 후({{since}})부터 지난 시리즈까지의 통산",

@@ -58,12 +58,17 @@ function Slots({ m, raceIdOf, startTimes }) {
 }
 
 // 375px は走数と出番を名前の下へ、広い幅は列に（モック第2版。どちらを出すかは CSS の幅で切り替える）
-function MotorRow({ m, raceIdOf, startTimes }) {
+function MotorRow({ m, raceIdOf, startTimes, picked, onPick }) {
   const { t } = useTranslation();
   const slots = <Slots m={m} raceIdOf={raceIdOf} startTimes={startTimes} />;
   return (
-    <tr data-testid="venue-meet-motors-row">
-      <td className="vmm-motor">{m.motor}</td>
+    // 行を押すと図でその号機の線が太く濃くなる（出番のレースへのリンクは今までどおり開く）。キーボードは号機のボタン
+    <tr data-testid="venue-meet-motors-row" className={picked ? "vmm-row-picked" : undefined} onClick={(e) => !e.target.closest("a") && onPick(m.motor)}>
+      <td className="vmm-motor">
+        <button type="button" className="vmm-motor-btn" aria-pressed={picked} aria-label={t("venueMeetMotors.pickRow", { motor: t("analysis.motor.genTrend.motorNo", { n: m.motor }) })}>
+          {m.motor}
+        </button>
+      </td>
       <td className="vmm-name">
         <span translate="no">{m.racerName ?? "—"}</span> <small>{m.grade}</small>
         <div className="vmm-sub vmm-narrow">
@@ -84,7 +89,7 @@ function MotorRow({ m, raceIdOf, startTimes }) {
   );
 }
 
-function MotorTable({ data, meet, venueCode, today, startTimes }) {
+function MotorTable({ data, meet, venueCode, today, startTimes, picked, onPick }) {
   const { t } = useTranslation();
   const raceIdOf = (n) => `${today}-${String(venueCode).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
   // 既定は3つの率のどれかで上位・下位に入った機だけ、「全機を見る」で全機（モック第2版）。
@@ -121,7 +126,7 @@ function MotorTable({ data, meet, venueCode, today, startTimes }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((m) => <MotorRow key={m.motor} m={m} raceIdOf={raceIdOf} startTimes={startTimes} />)}
+          {rows.map((m) => <MotorRow key={m.motor} m={m} raceIdOf={raceIdOf} startTimes={startTimes} picked={picked === m.motor} onPick={onPick} />)}
         </tbody>
       </table>
       <button ref={moreRef} type="button" className="vmm-more" aria-expanded={all} onClick={toggle}>
@@ -189,6 +194,9 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
   const { t } = useTranslation();
   const [ref, near] = useNear();
   const { failed, meet, data, retry } = useMeetMotors(venueCode, today, near);
+  // 図で線を太く濃くする号機（表の行・右端の札で選び、もう一度押すと外す）
+  const [picked, setPicked] = useState(null);
+  const onPick = (motor) => setPicked((p) => (p === motor ? null : motor));
 
   if (meet === null) return <RankingLine venueCode={venueCode} />;
   let body = <p className="vmm-loading">{t("venueMeetMotors.loading")}</p>;
@@ -202,10 +210,10 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
         {/* PC の会場ページ（1440px 以上、pc-zero 3/5）では表と推移の図を横に並べる（VenueRaceListPage.css の .venue-pc） */}
         <div className="vmm-pair">
           <div>
-            <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} />
+            <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} picked={picked} onPick={onPick} />
           </div>
           <div>
-            <VenueMeetMotorsTrend data={data} />
+            <VenueMeetMotorsTrend data={data} picked={picked} onPick={onPick} />
           </div>
         </div>
         <RankingLine venueCode={venueCode} />

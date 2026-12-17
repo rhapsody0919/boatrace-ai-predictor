@@ -2,7 +2,8 @@
  * 会場ページの「今節のモーター」の推移の図（BOA-1744、オーナー承認のモック第2版）。
  * 率をタブで選び（既定は2連率）、入れ替え後の月末ごとの通算を線にする。上位5機は茶、下位5機は灰の濃淡、ほかは薄い灰。
  * 上位・下位は率ごとに選び直す（pickHighLow）。凡例（右端の号機・値・使用者と級）・押した時点の値・線の色は
- * 推移の図の共通の src/components/common/TrendLegend.jsx。縦軸は描く点の幅に合わせ、10刻みで外へ丸める（design-system 7番）
+ * 推移の図の共通の src/components/common/TrendLegend.jsx。縦軸は描く点の幅に合わせ、10刻みで外へ丸める（design-system 7番）。
+ * 号機を1機選ぶ（表の行・右端の札、オーナー 2026-12-18）と、その線を太く濃く・ほかを薄くし、上に「選んだ号機」の札を出す
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -58,7 +59,7 @@ const segmentsOf = (vals, x, y) =>
     return segs;
   }, [[]]).filter((s) => s.length > 0);
 
-export default function VenueMeetMotorsTrend({ data }) {
+export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () => {} }) {
   const { t } = useTranslation();
   const [key, setKey] = useState("rate2");
   const [ref, width] = useFrameWidth();
@@ -68,9 +69,13 @@ export default function VenueMeetMotorsTrend({ data }) {
   const byMotor = new Map(motors.map((m) => [m.motor, m]));
   const colored = [...high, ...low].map((n) => byMotor.get(n));
   const lastOf = (m) => m.monthly[key].findLastIndex((v) => v != null);
-  const ends = colored.filter((m) => lastOf(m) >= 0).map((m) => ({
-    label: String(m.motor), tone: tone.get(m.motor), group: group(m.motor), px: x(lastOf(m)), y: y(m.monthly[key][lastOf(m)]),
+  // 選んだ機が上位・下位でない（薄い灰の）ときも、右端に札を足して名前が分かるようにする
+  const pickedM = picked == null ? null : byMotor.get(picked);
+  const shown = pickedM && !colored.includes(pickedM) ? [...colored, pickedM] : colored;
+  const ends = shown.filter((m) => lastOf(m) >= 0).map((m) => ({
+    label: String(m.motor), tone: tone.get(m.motor) ?? "muted", group: tone.has(m.motor) ? group(m.motor) : "rest", px: x(lastOf(m)), y: y(m.monthly[key][lastOf(m)]),
     value: `${m[key].toFixed(1)}%`, sub: width < 600 ? null : `${m.racerName ?? ""} ${m.grade ?? ""}`,
+    picked: m.motor === picked, dim: picked != null && m.motor !== picked,
   }));
   // 目盛りは10刻み、幅が50を超えたら20刻み（375px で字が詰まった）
   const step = hi - lo > 50 ? 20 : 10;
@@ -92,6 +97,13 @@ export default function VenueMeetMotorsTrend({ data }) {
           </button>
         ))}
       </div>
+      {pickedM && (
+        <button type="button" className="vmm-picked-chip" data-testid="venue-meet-motors-picked" onClick={() => onPick(picked)}>
+          {t("venueMeetMotors.pickedLabel", { motor: t("analysis.motor.genTrend.motorNo", { n: picked }) })}
+          <span aria-hidden="true"> ✕</span>
+          <span className="vmm-sr">{t("venueMeetMotors.pickedClear")}</span>
+        </button>
+      )}
       <p className="tl-swatches">
         <span className="tl-s-hi3"><i className="tl-swatch" />{t("venueMeetMotors.keyHigh", { n: high.length })}</span>
         <span className="tl-s-lo3"><i className="tl-swatch" />{t("venueMeetMotors.keyLow", { n: low.length })}</span>
@@ -110,16 +122,14 @@ export default function VenueMeetMotorsTrend({ data }) {
               {months.map((mo, i) => (width < 600 && i % 2 ? null : (
                 <text key={mo} x={x(i)} y={H - 5} textAnchor="middle" className="tl-tick">{t("venueMeetMotors.month", { month: Number(mo.slice(5)) })}</text>
               )))}
-              {motors.filter((m) => !tone.has(m.motor)).map((m) => (
-                <TrendSeries key={m.motor} tone="muted" segments={segmentsOf(m.monthly[key], x, y)} />
-              ))}
-              {colored.map((m) => (
-                <TrendSeries key={m.motor} tone={tone.get(m.motor)} segments={segmentsOf(m.monthly[key], x, y)} />
+              {/* 描く順: 薄い灰 → 色つき → 選んだ1本（いちばん上） */}
+              {[...motors.filter((m) => !tone.has(m.motor)), ...colored].sort((a, b) => (a.motor === picked) - (b.motor === picked)).map((m) => (
+                <TrendSeries key={m.motor} tone={tone.get(m.motor) ?? "muted"} segments={segmentsOf(m.monthly[key], x, y)} picked={m.motor === picked} dim={picked != null && m.motor !== picked} />
               ))}
               {pickI != null && <line x1={x(pickI)} x2={x(pickI)} y1={PAD.t} y2={H - PAD.b} className="tl-pick-line" />}
               {/* 右端の色つきの数字は号機（率には % が付く）。列の頭に「号機」と書く */}
               <text x={width - right + 9} y={7} className="tl-end-cap">{t("venueMeetMotors.endCap")}</text>
-              <EndLegend items={ends} x0={width - right + 16} top={PAD.t} bottom={H - PAD.b} groupGap={8} />
+              <EndLegend items={ends} x0={width - right + 16} top={PAD.t} bottom={H - PAD.b} groupGap={8} onPick={(n) => onPick(Number(n))} />
             </svg>
           )}
         </TrendPickFrame>

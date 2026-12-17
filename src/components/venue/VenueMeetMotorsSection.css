@@ -130,3 +130,45 @@
     display: none;
   }
 }
+
+/* 号機を選ぶ（表の行を押すと図の線が太く濃くなる。オーナー 2026-12-18）。号機の数字がボタン、行は押せる */
+.vmm-table tbody tr {
+  cursor: pointer;
+}
+.vmm-motor-btn {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.vmm-motor-btn:focus-visible {
+  outline: 2px solid var(--brand-accent-primary);
+  outline-offset: 1px;
+}
+.vmm-row-picked {
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--text-primary);
+}
+.vmm-picked-chip {
+  margin: 6px 0;
+  padding: 4px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.vmm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

@@ -27,11 +27,12 @@ export function TrendBadge({ x, y, boat, r = 7 }) {
 
 /**
  * segments は "x,y" の並びの配列（記録の無い所で線を切る）、dots は点の [x, y]。
- * 艇でない系列（会場のモーター等、BOA-1744）は boat の代わりに tone（hi1〜hi5・lo1〜lo5・muted）で色を選ぶ
+ * 艇でない系列（会場のモーター等、BOA-1744）は boat の代わりに tone（hi1〜hi5・lo1〜lo5・muted）で色を選ぶ。
+ * picked は選んだ1本（太く濃く）、dim はほかの線（薄く。選びがあるときだけ）
  */
-export function TrendSeries({ boat, tone, segments, dots = [] }) {
+export function TrendSeries({ boat, tone, segments, dots = [], picked = false, dim = false }) {
   return (
-    <g className={`tl-s tl-s-${tone ?? boat}`} data-boat={boat}>
+    <g className={`tl-s tl-s-${tone ?? boat}${picked ? " is-picked" : ""}${dim ? " is-dim" : ""}`} data-boat={boat}>
       {segments.map((pts) => (
         <g key={pts[0]}>
           {/* 縁は path、芯は polyline（1号艇・2号艇・5号艇はテーマごとに縁で見分ける） */}
@@ -59,11 +60,17 @@ function EndMark({ e, x0 }) {
 /**
  * 線の右端の札。items は { boat, px, y, value }（px・y は線の最後の点）。x0 は札の丸の中心の横の位置
  * 艇でない系列は boat の代わりに { label, tone } と、群（group、例 上位・下位）と副の文字（sub）を持てる。
- * groupGap は群の間を余計にあける幅。valueClassName は図ごとの試験が値の文字を探すための名
+ * groupGap は群の間を余計にあける幅。valueClassName は図ごとの試験が値の文字を探すための名。
+ * items の picked・dim は選んだ系列とほかの系列の見え方、onPick は札を押したときに系列の label を受ける
  */
-export function EndLegend({ items, x0, top, bottom, groupGap = 0, gap = 14, valueClassName = "" }) {
+export function EndLegend({ items, x0, top, bottom, groupGap = 0, gap = 14, valueClassName = "", onPick }) {
   return endLabelLayout(items, { gap, top, bottom, groupGap }).map((e) => (
-    <g key={e.boat ?? e.label} className="tl-end">
+    // 札を押すとその系列を選ぶ（onPick）。図の枠の「押した時点」には伝えない
+    <g
+      key={e.boat ?? e.label}
+      className={`tl-end${e.picked ? " is-picked" : ""}${e.dim ? " is-dim" : ""}${onPick ? " is-pickable" : ""}`}
+      onClick={onPick ? (ev) => { ev.stopPropagation(); onPick(e.label); } : undefined}
+    >
       <line
         x1={e.px + 3}
         y1={e.y}

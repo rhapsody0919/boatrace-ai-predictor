@@ -98,6 +98,9 @@
     }
   },
   "venueMeetMotors": {
+    "pickedLabel": "已選馬達：{{motor}}",
+    "pickedClear": "取消選擇",
+    "pickRow": "在圖中強調{{motor}}",
     "title": "本節馬達",
     "thisMeet": "本節",
     "desc": "{{meet}}使用的{{count}}具馬達。自更換後（{{since}}）至上一節的累計",
