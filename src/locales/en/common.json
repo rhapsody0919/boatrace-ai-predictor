@@ -5502,6 +5502,8 @@
       "fromRace": "From race details ›",
       "full": "Up to 12. Remove one to add",
       "title": "Add a panel to today's board ({{count}} / {{max}})",
+      "titleToday": "Add a panel to today's board",
+      "openToday": "+ Add a panel",
       "close": "Close",
       "add": "Add",
       "has": "✓ Added",

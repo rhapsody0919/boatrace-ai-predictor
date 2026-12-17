@@ -15,7 +15,7 @@ import Toast, { useToast } from "../components/Toast.jsx";
 import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { TOAST_MS, useDragOrder, useLayoutActions } from "../hooks/useMyBoardEdit.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
-import { itemKey, LAYOUT_LIMIT } from "../pure/indicatorLayout.js";
+import { itemKey } from "../pure/indicatorLayout.js";
 import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE } from "../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../pure/myRaceParts.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
@@ -171,12 +171,11 @@ export default function MyDashboard() {
   });
   // 足す板。subject があれば、その部品の☆の選びの段から開く（帯の見本の主語の要る部品）
   const [sheet, setSheet] = useState(null); // null | { subject }
-  const full = items.length >= LAYOUT_LIMIT;
-  // 「＋部品を足す」（ページの末・空の状態・2列で奇数の時の空き）。12個では押せず「12個まで。1つ外すと足せる」
+  // 「＋部品を足す」（ページの末・空の状態・2列で奇数の時の空き）。今日のボードは数の上限を見せない（オーナー 2026-12-17「上限24というのは不要」）
   const addButton = (className) =>
     editable && (
-      <button type="button" className={className} disabled={full} onClick={() => setSheet({ subject: null })}>
-        {full ? t("myBoard.add.full") : t("myBoard.add.open", { count: items.length, max: LAYOUT_LIMIT })}
+      <button type="button" className={className} onClick={() => setSheet({ subject: null })}>
+        {t("myBoard.add.openToday")}
       </button>
     );
   const { drag, grabbed, order, gripProps } = useDragOrder(keys, moveTo, () =>
