@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3711,
+    "sourceFiles": 3715,
     "filesWithAccess": 371,
     "tableReaders": 1087,
     "tableWriters": 223,
@@ -8506,7 +8506,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries5.js:45",
+          "ref": "src/services/racerQueries5.js:47",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8895,7 +8895,7 @@
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:309",
             "src/services/racerQueries3.js:99",
-            "src/services/racerQueries5.js:45",
+            "src/services/racerQueries5.js:47",
             "src/services/racerQueries6.js:108",
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:22",
@@ -9094,7 +9094,7 @@
             "src/services/motorQueries8.js:34",
             "src/services/motorQueries9.js:18",
             "src/services/raceQueries3.js:84",
-            "src/services/racerQueries5.js:45",
+            "src/services/racerQueries5.js:47",
             "src/services/sherlockService.js:70"
           ],
           "writers": [],
@@ -9408,7 +9408,7 @@
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:309",
             "src/services/racerQueries3.js:99",
-            "src/services/racerQueries5.js:45",
+            "src/services/racerQueries5.js:47",
             "src/services/racerQueries6.js:108",
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:22",
@@ -14725,7 +14725,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries5.js:60",
+          "ref": "src/services/racerQueries5.js:62",
           "op": "select",
           "via": "client",
           "columns": [
@@ -14775,7 +14775,7 @@
         "id": {
           "readers": [
             "scripts/lib/racerNews/dedup.js:34",
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [],
           "sql": []
@@ -14783,7 +14783,7 @@
         "racer_id": {
           "readers": [
             "scripts/generate-sitemap.js:156",
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14793,7 +14793,7 @@
         },
         "title": {
           "readers": [
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14803,7 +14803,7 @@
         },
         "summary": {
           "readers": [
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14814,7 +14814,7 @@
         "source_url": {
           "readers": [
             "scripts/lib/racerNews/dedup.js:34",
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14824,7 +14824,7 @@
         },
         "source_name": {
           "readers": [
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14835,7 +14835,7 @@
         "published_at": {
           "readers": [
             "scripts/generate-sitemap.js:156",
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14846,7 +14846,7 @@
         "created_at": {
           "readers": [
             "scripts/generate-sitemap.js:156",
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [],
           "sql": []
@@ -16034,7 +16034,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries5.js:31",
+          "ref": "src/services/racerQueries5.js:33",
           "op": "select",
           "via": "client",
           "columns": [
@@ -16106,7 +16106,7 @@
             "src/services/motorQueries4.js:176",
             "src/services/motorQueries9.js:31",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16121,7 +16121,7 @@
             "scripts/sns/delete-x-post.js:129",
             "src/services/motorQueries4.js:176",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16132,7 +16132,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16143,7 +16143,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16154,7 +16154,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16165,7 +16165,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16175,7 +16175,7 @@
         "blood_type": {
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16187,7 +16187,7 @@
             "api/_lib/pageHeadRacer.js:67",
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16199,7 +16199,7 @@
             "api/_lib/pageHeadRacer.js:67",
             "scripts/maintenance/fix-opening-day-entries-from-b.js:312",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -16210,7 +16210,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"

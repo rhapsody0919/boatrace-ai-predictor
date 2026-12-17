@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3711 |
+| 読んだファイル | 3715 |
 | 読み書きのあるファイル | 371 |
 | 表の読み手（箇所） | 1087 |
 | 表の書き手（箇所） | 223 |
@@ -1004,7 +1004,7 @@
   - `src/services/racerQueries3.js:182` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries3.js:263` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:309` select [race_id, racer_id, win_rate]
-  - `src/services/racerQueries5.js:45` select [grade, race_id, racer_id]
+  - `src/services/racerQueries5.js:47` select [grade, race_id, racer_id]
   - `src/services/racerQueries6.js:29` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries6.js:108` select [f_count, global_2rate, race_id, racer_id, win_rate]
   - `src/services/racerQueries7.js:22` select [motor_2rate, motor_number, race_id, racer_id]
@@ -1466,7 +1466,7 @@
 - 読み手（3）: 
   - `scripts/generate-sitemap.js:156` select [created_at, published_at, racer_id]
   - `scripts/lib/racerNews/dedup.js:34` select [id, source_url]
-  - `src/services/racerQueries5.js:60` select [created_at, id, published_at, racer_id, source_name, source_url, summary, title]
+  - `src/services/racerQueries5.js:62` select [created_at, id, published_at, racer_id, source_name, source_url, summary, title]
 - 書き手（2）: 
   - `scripts/lib/racerNews/officialGradeAnnouncements.js:190` insert [published_at, racer_id, source_name, source_url, summary, title]
   - `scripts/maintenance/add-racer-news.js:49` insert [published_at, racer_id, source_name, source_url, summary, title]
@@ -1525,7 +1525,7 @@
   - `src/services/motorQueries4.js:176` select [name, racer_id]
   - `src/services/motorQueries9.js:31` select [grade_at_scrape, racer_id]
   - `src/services/racerQueries.js:311` select [birth_date, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
-  - `src/services/racerQueries5.js:31` select [birth_date, blood_type, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
+  - `src/services/racerQueries5.js:33` select [birth_date, blood_type, branch, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
 - 書き手（3）: 
   - `scripts/lib/racerProfileSync.js:273` update [?]
   - `scripts/lib/racerProfileSync.js:291` upsert [birth_date, blood_type, branch, grade_at_scrape, height_cm, hometown, name, name_kana, racer_id, registration_period, weight_kg]
