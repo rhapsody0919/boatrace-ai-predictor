@@ -35,6 +35,28 @@ test("レース一覧の節ごとの要約は1024px 以上だけ、節の見出�
     expect(s, `節${i + 1}の要約は節の見出し行の上端より下`).toBeGreaterThanOrEqual(g - 1);
     expect(s, `節${i + 1}の要約はその節の最初の走の行より上（別の節の行にずれない）`).toBeLessThan(run);
   });
+  // 要約の箱（「1着率」を含む .rrt-sum。今は右の列の中の表、案Aでは見出しの2段目）の左右が、一覧の枠の内にあり、
+  // 表の他の列のセル（見出しの日付〜配当・走の行のセル）と重ならない。表に食い込む・列に重なる崩れを拾う。
+  // 矩形は1回の evaluate（同じ時点）で測る
+  const box = await list.evaluate((root) => {
+    const r = (e) => e.getBoundingClientRect();
+    const frame = r(root);
+    const cells = [...root.querySelectorAll(".rrt-table thead th, .rrt-table .rrt-row td")].filter((e) => e.getClientRects().length).map(r);
+    const sums = [...root.querySelectorAll("tr.rrt-group")].flatMap((tr) => {
+      const label = [...tr.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim() === "1着率");
+      const sum = label?.closest(".rrt-sum");
+      return sum ? [r(sum)] : [];
+    });
+    const overlap = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    return {
+      n: sums.length,
+      outside: sums.filter((b) => b.left < frame.left - 1 || b.right > frame.right + 1).length,
+      overlapped: sums.filter((b) => cells.some((c) => overlap(b, c))).length,
+    };
+  });
+  expect(box.n, "「1着率」を含む要約の箱がある").toBeGreaterThan(0);
+  expect(box.outside, "要約の箱は一覧の枠の左右の内").toBe(0);
+  expect(box.overlapped, "要約の箱は表の他の列のセルと重ならない").toBe(0);
   const wrapOver = await list.locator(".rrt-wrap").evaluate((e) => e.scrollWidth - e.clientWidth);
   expect(wrapOver, "横にはみ出さない").toBeLessThanOrEqual(1);
 });
