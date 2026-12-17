@@ -8,7 +8,8 @@
  * 値の下に改行して全国の値を「(53%)」で出す（オーナー 2026-12-17）。全国は「1コースの艇が逃げで勝つレースの割合」で、
  * 1コースの逃げ率とも、2〜6コースのどの逃がし率とも同じ値になる（nationalNigashiBaseline の注釈）。
  * 値は「率＋走数」（「n/N」は日付に読めるので使わない、number-wording.md）。30走未満は薄い色（割合は出す）。金枠は付けない。
- * 期間と定義は行名の「?」へ（plan.md §14）
+ * 期間と定義、2〜6号艇の値の向き（1号艇に逃げられた率）と ( ) が全国であることは行名の「?」へ。行名の下に札を置かない
+ * （375px で行名の欄が縦に伸びる、オーナー 2026-12-17）（plan.md §14）
  */
 import { buildCourseWinRate, buildNigashiBreakdown } from "../../pure/nigashiStats.js";
 import { getDaysAgoJST } from "../../utils/dateUtils";
@@ -48,9 +49,6 @@ export function buildNigeRows({ t, players, recordsByRacer, baseline, raceDate }
       key: "nigeNigashi",
       label: t("dataTable.rowNigeNigashi"),
       shortLabel: t("dataTable.rowNigeNigashiShort"),
-      // どの艇がどちらの値かを行名の下の札で言う（艇ごとに値の意味が違うので「?」の中だけにしない）
-      note: t("dataTable.nigeNigashiNote"),
-      wrapNote: true,
       best: null,
       hintKey: "nigeNigashi",
       hintValues: { pct: hasNational ? baseline.pct : "—" },

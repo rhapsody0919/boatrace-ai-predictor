@@ -30,7 +30,8 @@ for (const width of [375, 1440]) {
     const { table, row } = await openRow(page, width);
     await expect(row).toHaveCount(1);
     await expect(table.locator(".drt-label-full", { hasText: /^逃げ率（1コース）$|^逃がし率（2コース）$/ })).toHaveCount(0);
-    await expect(row.locator(".drt-label-note")).toContainText("2〜6号艇は1号艇に逃げられた率、( )は全国");
+    // 行名の下に札を置かない（説明は「?」の中。375px で行名の欄が縦に伸びないように、オーナー 2026-12-17）
+    await expect(row.locator(".drt-label-note")).toHaveCount(0);
     const cells = row.locator("td");
     for (const [i, e] of EXPECTED.entries()) {
       const cell = cells.nth(i + 1);
@@ -62,6 +63,8 @@ test("逃げ率・逃がし率の「?」に、集計期間・両方の定義・�
   await expect(popover.locator(".term-hint__period")).toContainText("全国");
   await expect(popover).toContainText("決まり手が逃げで1着を取った走の割合");
   await expect(popover).toContainText("1コースの艇に逃げで1着を取られた走の割合");
+  await expect(popover).toContainText("2〜6号艇の値は「1号艇に逃げられた率」");
+  await expect(popover).toContainText("値のすぐ下の（）は全国の値");
   await expect(popover).toContainText("全国の値で53%");
   await expect(popover).toContainText("逃げ率は1着率を超えません");
   await button.click();
