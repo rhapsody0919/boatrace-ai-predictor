@@ -62,92 +62,88 @@ function FinishCell({ race }) {
 const pct = (v) => (v == null ? "-" : `${(v * 100).toFixed(1)}%`);
 const fin = (v) => (v == null ? "-" : v.toFixed(1));
 const stFmt = (v) => (v == null ? "-" : v.toFixed(3).replace(/^0/, ""));
-// 母数が6走未満の値は灰（design-system §14）
+// 母数が6走未満の値は薄くする（design-system §14。表の下の「?」に参考値と書く）
 const thin = (n) => (n < 6 ? " is-thin" : "");
 
-// 節の要約の1行（この節の値に母数を添え、右に全体の値。全体の母数は表の見出しに1回出す）
-function SumRow({ label, cur, curN, detail, all, allN }) {
-  const { t } = useTranslation();
+// 要約の1項目（ラベル・値・母数）。薄くするかは項目ごとの母数で決める
+function SumItem({ label, value, detail, n }) {
   return (
-    <tr>
-      <th scope="row">{label}</th>
-      <td className={`rrt-sum-val${thin(curN)}`}>
-        {cur}
-        <small>{detail}</small>
-      </td>
-      <td className={`rrt-sum-base${thin(allN)}`}>{t("raceHistoryTable.sum.overall", { v: all })}</td>
-    </tr>
+    <span className={`rrt-sum-item${thin(n)}`}>
+      <em>{label}</em>
+      <b>{value}</b>
+      <small>{detail}</small>
+    </span>
   );
 }
 
-// 節ごとの要約のセル（PC だけ。見出し行から節の走の行数ぶん縦に取り、行の高さを表にそろえる）
-function MeetSummaryCell({ summary, rowSpan }) {
+// 表の上の「全体」（選手ページのレース一覧、PC だけ。節の要約と同じ並びで、この一覧と同じ条件の全走）
+export function OverallBar({ base, hint }) {
   const { t } = useTranslation();
-  const { stats: s, base: b, sequence, meetTotal } = summary;
   const k = (key, o) => t(`raceHistoryTable.sum.${key}`, o);
-  const partial = meetTotal != null && meetTotal > s.n;
+  return (
+    <div className="rrt-all">
+      <b>{k("overallTitle")}</b>
+      <span><em>{k("winRate")}</em><b>{pct(base.winRate)}</b></span>
+      <span><em>{k("top3Rate")}</em><b>{pct(base.top3Rate)}</b></span>
+      <span><em>{k("avgFinish")}</em><b>{fin(base.avgFinish)}</b></span>
+      <span><em>{k("avgSt")}</em><b>{stFmt(base.avgSt)}</b></span>
+      {hint}
+    </div>
+  );
+}
+
+// 節の要約（節の見出しの2段目。PC だけ）。ページの境で切れた節は、表に出ている分だけの値が
+// 節の成績に読まれるので出さず、続きがあることだけを書く
+function MeetSummaryLine({ summary }) {
+  const { t } = useTranslation();
+  const { stats: s, meetTotal } = summary;
+  const k = (key, o) => t(`raceHistoryTable.sum.${key}`, o);
+  if (meetTotal != null && meetTotal > s.n) {
+    return <p className="rrt-sum rrt-sum-cont">{k("continued", { total: meetTotal })}</p>;
+  }
   const anyThin = s.n < 6 || s.ranked < 6 || s.stN < 6;
   return (
-    <td className="rrt-side" rowSpan={rowSpan}>
-      {partial && (
-        <p className="rrt-sum-partial">
-          {k("partial", { total: meetTotal, n: s.n })}
-        </p>
-      )}
-      <table className="rrt-sum">
-        <tbody>
-          <SumRow label={k("winRate")} cur={pct(s.winRate)} curN={s.n} detail={k("runsOf", { n: s.n, k: s.win })} all={pct(b.winRate)} allN={b.n} />
-          <SumRow label={k("top3Rate")} cur={pct(s.top3Rate)} curN={s.n} detail={k("runsOf", { n: s.n, k: s.top3 })} all={pct(b.top3Rate)} allN={b.n} />
-          <SumRow label={k("avgFinish")} cur={fin(s.avgFinish)} curN={s.ranked} detail={k("runs", { n: s.ranked })} all={fin(b.avgFinish)} allN={b.ranked} />
-          <SumRow label={k("avgSt")} cur={stFmt(s.avgSt)} curN={s.stN} detail={k("runs", { n: s.stN })} all={stFmt(b.avgSt)} allN={b.stN} />
-        </tbody>
-      </table>
-      <p className="rrt-sum-seqlabel">{k("seqLabel")}</p>
-      <p className="rrt-sum-seq" aria-label={k("seqAria")}>
-        {sequence.map((v, i) => (
-          <span key={i} className={v === 1 ? "is-win" : typeof v === "number" && v <= 3 ? "is-top3" : ""}>{v}</span>
-        ))}
-      </p>
-      {(s.absent > 0 || s.rankedOut > 0 || anyThin) && (
-        <p className="rrt-sum-note">
-          {anyThin && k("thin")}
-          {s.absent > 0 && k("absent", { n: s.absent })}
-          {s.rankedOut > 0 && k("rankedOut", { n: s.rankedOut })}
-        </p>
-      )}
-    </td>
+    <p className="rrt-sum">
+      <SumItem label={k("winRate")} value={pct(s.winRate)} detail={k("winOf", { n: s.n, k: s.win })} n={s.n} />
+      <SumItem label={k("top3Rate")} value={pct(s.top3Rate)} detail={k("top3Of", { n: s.n, k: s.top3 })} n={s.n} />
+      <SumItem label={k("avgFinish")} value={fin(s.avgFinish)} detail={k("runs", { n: s.ranked })} n={s.ranked} />
+      <SumItem label={k("avgSt")} value={stFmt(s.avgSt)} detail={k("runs", { n: s.stN })} n={s.stN} />
+      {anyThin && <span className="rrt-sum-ref">{k("refBadge")}</span>}
+    </p>
   );
 }
 
-// 節の見出し行（会場・グレード・レース名・期間）。summary があれば右に節の要約のセルを足す
+// 節の見出し行（1段目: 会場・グレード・レース名・期間、2段目: 節の要約）
 export function RunGroupHeadRow({ g, summary }) {
   const { t } = useTranslation();
   return (
     <tr className="rrt-group">
       <td colSpan={7}>
-        {g.raceGrade && (
-          <span
-            className={`rrt-grade${g.raceGrade === "ippan" ? " is-ippan" : ""}`}
-          >
-            {t(
-              `raceHistoryTable.grades.${g.raceGrade}`,
-              GRADE_LABELS[g.raceGrade] ?? g.raceGrade,
+        <div className="rrt-head">
+          <div className="rrt-name">
+            {g.raceGrade && (
+              <span
+                className={`rrt-grade${g.raceGrade === "ippan" ? " is-ippan" : ""}`}
+              >
+                {t(
+                  `raceHistoryTable.grades.${g.raceGrade}`,
+                  GRADE_LABELS[g.raceGrade] ?? g.raceGrade,
+                )}
+              </span>
             )}
-          </span>
-        )}
-        <b>{t(`venues.${g.venueCode}`, String(g.venueCode))}</b>
-        {g.raceTitle && (
-          <span className="rrt-title" translate="no">
-            {g.raceTitle}
-          </span>
-        )}
-        <span className="rrt-period">
-          {formatPeriod(g.firstDate, g.lastDate)}
-        </span>
+            <b>{t(`venues.${g.venueCode}`, String(g.venueCode))}</b>
+            {g.raceTitle && (
+              <span className="rrt-title" translate="no">
+                {g.raceTitle}
+              </span>
+            )}
+            <span className="rrt-period">
+              {formatPeriod(g.firstDate, g.lastDate)}
+            </span>
+          </div>
+          {summary && <MeetSummaryLine summary={summary} />}
+        </div>
       </td>
-      {summary && (
-        <MeetSummaryCell summary={summary} rowSpan={1 + g.rows.length} />
-      )}
     </tr>
   );
 }

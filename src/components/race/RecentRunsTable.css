@@ -181,120 +181,129 @@
   }
 }
 
-/* 節ごとの要約（選手ページのレース一覧、PC の 1024px 以上だけ）。見出し行から節の
-   走の行数ぶん縦に取る（rowSpan）ので、表と要約の行の高さ・節の並びがそろう */
-.rrt-table .rrt-side {
+/* 選手ページのレース一覧（要約つき）の PC（1024px 以上）。節の要約は節の見出しの2段目、
+   「全体」は表の上に1回。表は幅いっぱいの固定幅の列で、余りは R と着順に回す
+   （オーナー承認 2026-12-18 の案A）。1024px 未満は上の作りのまま（要約は出さない） */
+.rrt-all,
+.rrt-sum {
   display: none;
 }
 
+.rrt-table .rrt-name {
+  display: block;
+}
+
 @media (min-width: 1024px) {
-  .rrt-table .rrt-side {
-    display: table-cell;
-    width: 340px;
-    padding-left: var(--spacing-4);
-    vertical-align: top;
-    white-space: normal;
-    text-align: left;
-    border-bottom: 0;
+  .rrt-wrap:has(.has-sum) {
+    overflow: visible;
   }
 
-  .rrt-table th.rrt-side {
-    text-align: left;
-  }
-
-  .rrt-sum {
-    width: 100%;
+  .rrt-all {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-1) var(--spacing-5);
+    margin-bottom: var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-3);
+    border-radius: var(--radius-sm);
+    background: var(--surface-band);
     font-size: var(--font-size-sm);
+    color: var(--text-secondary);
   }
 
-  .rrt-sum th,
-  .rrt-sum td {
-    padding: var(--spacing-1) var(--spacing-2);
-    border-bottom: 1px solid var(--border-hairline);
-    text-align: right;
+  .rrt-all b,
+  .rrt-sum b {
+    color: var(--text-primary);
     font-variant-numeric: tabular-nums;
   }
 
-  .rrt-sum th[scope="row"] {
-    text-align: left;
-    font-weight: var(--font-weight-normal);
+  .rrt-all em,
+  .rrt-sum em {
+    margin-right: var(--spacing-1);
+    font-style: normal;
+  }
+
+  .rrt-table.has-sum {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    table-layout: fixed;
+  }
+
+  .rrt-table.has-sum th:nth-child(1) { width: 96px; }
+  .rrt-table.has-sum th:nth-child(3),
+  .rrt-table.has-sum th:nth-child(4) { width: 72px; }
+  .rrt-table.has-sum th:nth-child(5) { width: 120px; }
+  .rrt-table.has-sum th:nth-child(7) { width: 130px; }
+
+  /* 配当は桁をそろえて右揃え */
+  .rrt-table.has-sum th.rrt-pc,
+  .rrt-table.has-sum td.rrt-pc {
+    text-align: right;
+    padding-right: var(--spacing-6);
+  }
+
+  .rrt-table.has-sum .rrt-sub {
+    margin-inline: 0;
+  }
+
+  .rrt-table.has-sum .rrt-row:nth-child(even) td {
+    background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  }
+
+  .rrt-table.has-sum .rrt-row:hover td {
+    background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  }
+
+  .rrt-table.has-sum .rrt-group td {
+    padding: var(--spacing-2) var(--spacing-3);
+    border-top: 1px solid var(--border-hairline);
+    background: var(--surface-band);
+  }
+
+  .rrt-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-1);
+  }
+
+  .rrt-sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--spacing-5);
+    margin: 0;
+    min-height: 1.5em;
+    font-size: var(--font-size-sm);
     color: var(--text-secondary);
   }
 
   .rrt-sum small {
     margin-left: var(--spacing-1);
-    font-size: var(--font-size-table-min);
-    color: var(--text-secondary);
-  }
-
-  .rrt-table th.rrt-side small {
-    display: block;
-    font-size: var(--font-size-table-min);
-    font-weight: var(--font-weight-normal);
-    color: var(--text-secondary);
-  }
-
-  .rrt-sum .rrt-sum-base {
-    white-space: nowrap;
-    color: var(--text-secondary);
-  }
-
-  /* 節の見出し行の背景（.rrt-group td）を、中の要約の表に及ぼさない */
-  .rrt-group .rrt-sum td,
-  .rrt-group .rrt-sum th {
-    background: transparent;
-    font-size: var(--font-size-sm);
-  }
-
-  .rrt-group td.rrt-side {
-    background: transparent;
-    padding: var(--spacing-1) var(--spacing-2) var(--spacing-1) var(--spacing-4);
-  }
-
-  .rrt-sum .is-thin {
-    color: var(--text-muted);
-  }
-
-  .rrt-sum-partial {
-    margin: 0 0 var(--spacing-1);
-    font-size: var(--font-size-table-min);
-    color: var(--text-secondary);
-  }
-
-  .rrt-sum-seqlabel {
-    margin: var(--spacing-2) 0 0;
-    font-size: var(--font-size-table-min);
-    color: var(--text-secondary);
-  }
-
-  .rrt-sum-seq {
-    margin: 2px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-
-  .rrt-sum-seq span {
-    min-width: 1.6em;
-    text-align: center;
     font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  /* 6走未満の値は薄くする */
+  .rrt-sum .is-thin b {
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum-ref,
+  .rrt-sum-cont {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum-ref {
+    padding: 0 var(--spacing-1);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-sm);
-    color: var(--text-secondary);
   }
 
-  .rrt-sum-seq .is-top3 {
-    color: var(--text-primary);
-  }
-
-  .rrt-sum-seq .is-win {
-    color: var(--brand-accent-primary);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .rrt-sum-note {
-    margin: var(--spacing-1) 0 0;
-    font-size: var(--font-size-table-min);
-    color: var(--text-secondary);
+  /* 注記は「全体」の横の「?」へ畳んだので、表の下の凡例は出さない */
+  .rrt-legend.has-sum {
+    display: none;
   }
 }

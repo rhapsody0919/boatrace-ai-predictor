@@ -515,21 +515,18 @@
     "payout": "單勝派彩",
     "payoutCell": "¥{{amount}}",
     "sum": {
-      "title": "各節次摘要",
       "scope": "節次以表中顯示的出賽計算，整體為相同條件的全部 {{n}} 場（平均僅計有名次、ST 的出賽）",
       "winRate": "第1名率",
       "top3Rate": "前3名率",
       "avgFinish": "平均名次",
       "avgSt": "平均ST",
       "runs": "{{n}}場",
-      "runsOf": "{{n}}場中 {{k}} 場",
-      "overall": "整體 {{v}}",
-      "partial": "此節次共 {{total}} 場，本頁顯示其中 {{n}} 場（其餘在其他頁）",
-      "seqLabel": "名次（新到舊）",
-      "seqAria": "名次排列（與表相同，新到舊）",
-      "thin": "淡色數字為未滿6場（僅供參考）。",
-      "absent": "含缺賽 {{n}} 場。",
-      "rankedOut": "平均名次不含沒有名次的 {{n}} 場（F、失格、名次不明等）。"
+      "overallTitle": "整體",
+      "winOf": "{{n}}場中第1名 {{k}} 次",
+      "top3Of": "{{n}}場中前3名 {{k}} 次",
+      "continued": "接續於下一頁（共 {{total}} 場）",
+      "refBadge": "參考值",
+      "refNote": "參考值為未滿6場的數值。節次數值僅計表中顯示的出賽。"
     },
     "grades": {
       "ippan": "一般賽",

@@ -520,21 +520,18 @@
     "payout": "Win Payout",
     "payoutCell": "¥{{amount}}",
     "sum": {
-      "title": "Per-meet summary",
       "scope": "Meet figures use the runs shown in the table; overall uses all {{n}} runs under the same conditions (averages count runs with a finish / ST)",
       "winRate": "Win rate",
       "top3Rate": "Top-3 rate",
       "avgFinish": "Avg. finish",
       "avgSt": "Avg. ST",
       "runs": "{{n}} runs",
-      "runsOf": "{{k}} of {{n}} runs",
-      "overall": "Overall {{v}}",
-      "partial": "This meet has {{total}} runs; this page shows {{n}} of them (the rest are on other pages)",
-      "seqLabel": "Finishes (newest first)",
-      "seqAria": "Finish sequence (newest first, same as the table)",
-      "thin": "Faded values are from fewer than 6 runs (reference only).",
-      "absent": "Includes {{n}} absences.",
-      "rankedOut": "Avg. finish excludes {{n}} runs without a ranked finish (F, disqualified, unknown, etc.)."
+      "overallTitle": "Overall",
+      "winOf": "{{k}} wins in {{n}} runs",
+      "top3Of": "{{k}} top-3 in {{n}} runs",
+      "continued": "Continues on the next page ({{total}} runs in total)",
+      "refBadge": "Reference",
+      "refNote": "Reference values are from fewer than 6 runs. Meet figures use only the runs shown in the table."
     },
     "grades": {
       "ippan": "Regular",

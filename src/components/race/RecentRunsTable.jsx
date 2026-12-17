@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { groupRunsByMeet } from "../../pure/basicInfoStats.js";
 import { summarizeMeets } from "../../pure/runMeetSummary.js";
-import { RunGroupHeadRow, RunRow } from "./RecentRunsTableRows";
+import { OverallBar, RunGroupHeadRow, RunRow } from "./RecentRunsTableRows";
+import TermHintButton from "./TermHintButton.jsx";
 import "./RecentRunsTable.css";
 
 /**
@@ -31,9 +32,9 @@ import "./RecentRunsTable.css";
  * @param {Array} rows getRecentRaces / aggregateRacerVenueBoatStats の matchedRaces の行。
  *   新しい順で渡す（いちばん上が前走）。直近10走と選手ページで向きをそろえる
  * @param {(raceId: string) => string} [buildRaceHref]
- * @param {Array} [summaryBaseRows] 渡すと PC（1024px 以上）だけ、節の見出し行の右に節ごとの
- *   要約を出す（選手ページのレース一覧。数え方は src/pure/runMeetSummary.js）。値は
- *   「この節（表に出ている走）」と「全体（ここに渡した全部の行）」を並べる
+ * @param {Array} [summaryBaseRows] 渡すと PC（1024px 以上）だけ、節の見出し行の2段目に節ごとの
+ *   要約を、表の上に「全体」を出す（選手ページのレース一覧。数え方は src/pure/runMeetSummary.js）。
+ *   節の値は表に出ている走、全体はここに渡した全部の行
  */
 function RecentRunsTable({
   rows,
@@ -43,10 +44,24 @@ function RecentRunsTable({
   const { t } = useTranslation();
   const groups = groupRunsByMeet(rows);
   const summary = summaryBaseRows ? summarizeMeets(rows, summaryBaseRows) : null;
+  // PC の「全体」の横の「?」に畳む注記。1024px 未満は表の下の凡例を出し続ける
+  const hintText =
+    summary &&
+    [
+      t("raceHistoryTable.sum.scope", { n: summary.base.n }),
+      t("raceHistoryTable.stRankLegend"),
+      t("raceHistoryTable.sum.refNote"),
+    ].join(" ");
 
   return (
     <div className="rrt-wrap">
-      <table className="rrt-table">
+      {summary && (
+        <OverallBar
+          base={summary.base}
+          hint={<TermHintButton termKey="racerRaceListNote" explanation={hintText} />}
+        />
+      )}
+      <table className={`rrt-table${summary ? " has-sum" : ""}`}>
         <thead>
           <tr>
             <th className="rrt-left">{t("raceHistoryTable.date")}</th>
@@ -56,19 +71,13 @@ function RecentRunsTable({
             <th>{t("raceHistoryTable.startTiming")}</th>
             <th>{t("raceHistoryTable.finish")}</th>
             <th className="rrt-pc">{t("raceHistoryTable.payout")}</th>
-            {summary && (
-              <th className="rrt-side">
-                {t("raceHistoryTable.sum.title")}
-                <small>{t("raceHistoryTable.sum.scope", { n: summary.base.n })}</small>
-              </th>
-            )}
           </tr>
         </thead>
         {groups.map((g, i) => (
           <tbody key={`${g.firstDate}-${g.venueCode}-${g.raceTitle}`}>
             <RunGroupHeadRow
               g={g}
-              summary={summary && { ...summary.groups[i], base: summary.base }}
+              summary={summary && summary.groups[i]}
             />
             {g.rows.map((race) => (
               <RunRow
@@ -80,7 +89,7 @@ function RecentRunsTable({
           </tbody>
         ))}
       </table>
-      <p className="rrt-legend">{t("raceHistoryTable.stRankLegend")}</p>
+      <p className={`rrt-legend${summary ? " has-sum" : ""}`}>{t("raceHistoryTable.stRankLegend")}</p>
     </div>
   );
 }
