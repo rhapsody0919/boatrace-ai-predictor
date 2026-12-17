@@ -189,24 +189,24 @@
 }
 
 /* 選んだ系列の線と札（TrendSeries・EndLegend の picked・dim。今は会場ページの今節のモーターだけが使う。オーナー 2026-12-18）: 選んだ1本は太く濃く、ほかは薄く、札も同じ */
-.tl-s.is-dim {
+.vmm-trend .tl-s.is-dim {
   opacity: 0.28;
 }
 /* 札の字は線より濃く残す（比べる相手の率が読めるように。ファン評価 P2） */
-.tl-end.is-dim {
+.vmm-trend .tl-end.is-dim {
   opacity: 0.6;
 }
-.tl-s.is-picked .tl-core {
+.vmm-trend .tl-s.is-picked .tl-core {
   stroke: var(--text-primary);
   stroke-width: 3.6;
 }
-.tl-s.is-picked .tl-edge {
+.vmm-trend .tl-s.is-picked .tl-edge {
   stroke-width: 6;
 }
 /* 選んだ札は太字だけ（色は残し、上位か下位かを右端の札の色で見せる。取りまとめ 2026-12-18） */
-.tl-end.is-picked text {
+.vmm-trend .tl-end.is-picked text {
   font-weight: var(--font-weight-bold);
 }
-.tl-end.is-pickable {
+.vmm-trend .tl-end.is-pickable {
   cursor: pointer;
 }
