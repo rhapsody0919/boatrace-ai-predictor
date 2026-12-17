@@ -192,7 +192,7 @@ export function MotorListView({ m, v, scroll, scrollRef }) {
           {t("analysis.motor.venueStatsFailedNote")}
         </p>
       )}
-      <OfficialSourceLine embedded={embedded} breakdown={breakdown} v={v} />
+      <OfficialSourceLine breakdown={breakdown} v={v} />
     </>
   );
 }
@@ -213,12 +213,12 @@ export function DrillPreGenerationView({ drillDownMotor, setDrillDownMotor }) {
   );
 }
 
-// 出典の1行。レース詳細のタブ（embedded）では出典だけ1行にし、列ごとの出どころ・参考値・会場サイトの値の断りは「?」の中（オーナー 2026-12-15「モータータブは文字が多い」）。
+// 出典の1行。出典だけ1行にし、列ごとの出どころ・参考値・会場サイトの値の断りは「?」の中（オーナー 2026-12-15「モータータブは文字が多い」）。
 // 「?」の文は元の注記と同じ部品で組む（条件も同じ）。単独のモーター調子のページは今のまま全文を出す
-function OfficialSourceLine({ embedded, breakdown, v }) {
+function OfficialSourceLine({ breakdown, v }) {
   const { t } = useTranslation();
   const full = officialSourceText({ t, breakdown, officialMode: v.officialMode, listPowerIndex: v.listPowerIndex, venueColsLabel: v.venueColsLabel });
-  if (!embedded) return <p className="table-note motor-official-source-note">{full}</p>;
+  // 表の下の長い出典は、レース詳細でも単独のページでも「?」へ畳む（オーナー 2026-12-16）
   return (
     <p className="table-note motor-official-source-note">
       {t(v.officialMode ? "analysis.motor.sourceShortNotePast" : "analysis.motor.sourceShortNote")}
