@@ -169,6 +169,11 @@ function useGrandPrixToday(during) {
 }
 
 export default function GrandPrixPage() {
+  // 賞金の表の数字が右端まで届くので、右下のご意見ボタンは読み終えた所だけに出す（SiteFeedback.css の site-fb-quiet）
+  useEffect(() => {
+    document.body.classList.add("site-fb-quiet");
+    return () => document.body.classList.remove("site-fb-quiet");
+  }, []);
   const phase = grandPrixPhase(getTodayJST(), EDITION);
   const gpToday = useGrandPrixToday(phase.phase === "during");
   const wide = useMinWidth(1200);
