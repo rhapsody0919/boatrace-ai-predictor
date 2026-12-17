@@ -34,15 +34,22 @@ const round = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 
 const meanEntry = (racerId, value, n, sd) =>
   Number.isFinite(value) && Number.isFinite(n) ? { racerId, value, n, sd } : null;
-const rateEntry = (racerId, k, n) =>
-  Number.isFinite(n) && Number.isFinite(k) && n > 0 ? { racerId, value: k / n, n, k } : null;
+// shown: 画面に出す値（公式の2連対率の列、1コースの1着率を1桁に切り捨てた値）。順位はこの値で比べ、表示と順位を合わせる。
+// 無ければ k/n。幅の振り直しは k・n で行う（2026-12-17 の data-accuracy-verifier: 公式は2桁で四捨五入してから1桁で切り捨てる）
+const rateEntry = (racerId, k, n, shown) =>
+  Number.isFinite(n) && Number.isFinite(k) && n > 0
+    ? { racerId, value: Number.isFinite(shown) ? shown : k / n, n, k }
+    : null;
+const floorPct1 = (k, n) => Math.floor((k / n) * 1000 + 1e-9) / 1000;
 
 // 指標ごとの取り出し（行 → 1人分）。値が無ければ null
 const EXTRACT = {
   winRate: (id, r) => meanEntry(id, num(r.win_rate), num(r.starts), WIN_SD_PER_RUN),
-  top2Rate: (id, r) => rateEntry(id, num(r.first_count) + num(r.second_count), num(r.starts)),
+  top2Rate: (id, r) =>
+    rateEntry(id, num(r.first_count) + num(r.second_count), num(r.starts), num(r.top2_rate) / 100),
   avgSt: (id, r) => meanEntry(id, num(r.avg_st), num(r.starts), ST_SD_PER_RUN),
-  course1Win: (id, r) => rateEntry(id, num(r.c1_p1), num(r.c1_entries)),
+  course1Win: (id, r) =>
+    rateEntry(id, num(r.c1_p1), num(r.c1_entries), floorPct1(num(r.c1_p1), num(r.c1_entries))),
 };
 
 /**
