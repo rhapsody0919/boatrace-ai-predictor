@@ -50,3 +50,22 @@ export function rankedTrifecta(p) {
   assertTrifecta(p);
   return TRIFECTA_ORDER.map((combo, n) => ({ combo, p: p[n] })).sort((x, y) => y.p - x.p);
 }
+
+/**
+ * 6艇の値のうち最大の艇番（1〜6）。同じ値は艇番の小さい方（画面の太字と、日ごとの集計の「本命」が同じ選び方になるように、ここ1本にする）
+ * @param {number[]} values 6要素、添字0が1号艇
+ */
+export function argmaxBoat(values) {
+  if (!Array.isArray(values) || values.length !== 6 || values.some((x) => typeof x !== "number" || Number.isNaN(x)))
+    throw new RangeError("6艇の数の配列でない");
+  return values.reduce((best, v, n) => (v > values[best - 1] ? n + 1 : best), 1);
+}
+
+/** 1着・2着の見込みが最大の1組 [1着, 2着]。同じ値は辞書順で先の組（画面の初期選択と日ごとの集計で共通） */
+export function topExacta(p) {
+  const m = firstSecondMatrix(p);
+  return TRIFECTA_ORDER.reduce(
+    (best, [i, j]) => (m[i - 1][j - 1] > m[best[0] - 1][best[1] - 1] ? [i, j] : best),
+    [1, 2],
+  );
+}

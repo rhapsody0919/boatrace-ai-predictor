@@ -21,9 +21,11 @@ import { isBetJudgeable } from "../../utils/raceOutcome";
 import { getOuterAlertRace, getRookieDaily } from "../../services/predictionQueries5.js";
 import { rookieFactLine } from "../../pure/outerAlertRookie.js";
 import {
+  argmaxBoat,
   firstSecondMatrix,
   rankedTrifecta,
   thirdGiven,
+  topExacta,
 } from "../../pure/outerAlertTrifecta.js";
 import "./OuterAlertPredictionCards.css";
 
@@ -108,9 +110,7 @@ function FinishRows({ raceId, row, players }) {
   const rookie = (b) => row.p_top3_rookie?.[b - 1] != null;
   const vals = (b) => [row.p_win[b - 1], row.p_top2[b - 1], row.p_top3[b - 1]];
   // 列ごとにいちばん大きい艇（太字）。同じ値は先の艇
-  const bestOf = [0, 1, 2].map((k) =>
-    BOATS.reduce((a, b) => (vals(b)[k] > vals(a)[k] ? b : a), 1),
-  );
+  const bestOf = [row.p_win, row.p_top2, row.p_top3].map(argmaxBoat);
   const best = bestOf[0];
   return (
     <section className="oapc-card oapc-card--finish" data-testid="oapc-finish">
@@ -193,9 +193,7 @@ function FinishRows({ raceId, row, players }) {
 function FirstSecond({ p, res }) {
   const m = firstSecondMatrix(p);
   const max = Math.max(...m.flat().filter((x) => x !== null));
-  const top = BOATS.flatMap((i) =>
-    BOATS.filter((j) => j !== i).map((j) => [i, j]),
-  ).reduce((a, c) => (m[c[0] - 1][c[1] - 1] > m[a[0] - 1][a[1] - 1] ? c : a));
+  const top = topExacta(p);
   // 確定後は結果の組を選んだ状態で開く（結果から来た人は「AI はどう見ていたか」を見に来る）
   const [sel, setSel] = useState(res ? [res[0], res[1]] : top);
   const [si, sj] = sel;
