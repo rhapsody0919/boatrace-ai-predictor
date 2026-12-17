@@ -93,6 +93,14 @@
   margin: 0 0 0.5rem;
 }
 
+/* pc: 「このページの見方」の本文も 40em まで（外枠が 1680px になると 1行 100字を超える） */
+@media (min-width: 1200px) {
+  .morning-digest__notes-list dt,
+  .morning-digest__notes-list dd {
+    max-width: 40em;
+  }
+}
+
 .morning-digest__disclaimer,
 .morning-digest__back {
   margin: 0.75rem 0 0;
@@ -123,9 +131,11 @@
     margin: 0.5rem 0 0.75rem;
   }
 }
-/* 1280px 以上はイン崩れ注意度を3列にするため、ほかの PC の本文と同じ 1200px まで広げる */
-@media (min-width: 1280px) {
+/* pc: 1200px 以上は外枠を 画面−240px（下限 1200px・上限 1816px）に広げる。/my（MyDashboard.css）と同じ式で、下限だけ /today の今の幅。
+   左右に 120px 残すのは、右下に固定の「ご意見」ボタン（幅 約85px＋右16px）が本文の右端に重ならないため（取りまとめの判断 12/18）。
+   1440px の画面は 1440−240=1200 で今のまま、1920px は 1680px。1200px 未満は変えない。イン崩れの3列は 1280px 以上（InCautionDigestSections.css） */
+@media (min-width: 1200px) {
   .morning-digest {
-    max-width: 1200px;
+    max-width: min(max(1200px, calc(100vw - 240px)), 1816px);
   }
 }
