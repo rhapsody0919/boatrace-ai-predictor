@@ -17,6 +17,7 @@ import { refreshAdsOnRouteChange, trackPageView } from "./utils/analytics";
 import { pageViewPath } from "./utils/raceUrlState";
 import useSingleTitle from "./hooks/useSingleTitle";
 import usePageHeadHandoff from "./hooks/usePageHeadHandoff";
+import ScrollToTop from "./components/ScrollToTop";
 import App from "./App";
 import VenueGridPage from "./pages/VenueGridPage";
 import VenueRaceListPage from "./pages/VenueRaceListPage";
@@ -421,6 +422,7 @@ export default function AppRouter() {
     <>
       <HashRedirect />
       <AdRefresh />
+      <ScrollToTop />
       <PageViewTracker />
       <PageHeadHandoff />
       <CookieConsent />
