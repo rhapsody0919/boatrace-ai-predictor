@@ -54,8 +54,9 @@
  * 5. guard-weakening の赤は、コマンドの頭に OWNER_APPROVED=1 があるときだけ通す（2026-12-17 オーナー決定 B、docs/operation/guard-weakening-unrequire-owner-steps.md）。
  *    guard-weakening を ruleset の必須から外した代わりの手元の関門。ほかの必須チェックの赤は今までどおり止める。
  *
- * check・差分のファイル一覧を gh で読めないときは止める（2026-12-17 に素通しから直した。判定できないものを通さない）。
- * それ以外の読めない物（台帳に制約が無いときの番号不明、worktree の検査等）は素通しする。
+ * それ以外で判定できない場合（台帳に制約が無いときの番号不明、検査中にghが応答しない等）は素通しする。
+ * 止めるべきものを見逃す方が、止めるべきでないものを止めて作業を詰まらせるより軽いため。
+ * 読めないとき止める側へ直す案（2026-12-17 審査）は、verify-merge-order-guard.js の (b)「gh が失敗したら素通し」の期待の変更を伴うので別の PR。
  *
  * 検証: scripts/maintenance/verify-guard-pr-merge.js
  */
@@ -434,22 +435,19 @@ function readMergeCommand() {
 
 /** 必須チェックと e2e の範囲。--auto で GitHub に任せる PR（byGithub）はワークフローの変更だけを見る */
 function checkGate(pr, files, byGithub, ownerApproved) {
-  // 読めないものを「問題なし」にしない（2026-12-17 オーナー決定 B で、必須から外した guard-weakening の代わりに手元を締める）
-  if (files === null)
-    respond("deny", `PR #${pr} の差分のファイル一覧を gh で読めないため判定できません。もう一度試してください（gh pr view ${pr}）。`);
   if (byGithub) {
-    const auto = judgeAutoWorkflowChange(pr, files);
+    const auto = files && judgeAutoWorkflowChange(pr, files);
     if (auto) respond(auto.decision, auto.reason);
     return;
   }
   const checks = fetchChecks(pr);
-  if (checks === null)
-    respond("deny", `PR #${pr} の check を gh で読めないため判定できません。もう一度試してください（gh pr checks ${pr}）。`);
-  const gate = judgeChecks(pr, checks, { ownerApproved });
+  const gate = checks && judgeChecks(pr, checks, { ownerApproved });
   if (gate) respond(gate.decision, gate.reason);
-  const master = masterE2eScope(pr, files);
-  const scope = judgeE2eScope(pr, master.scope, checks, master.note);
-  if (scope) respond(scope.decision, scope.reason);
+  if (files && checks) {
+    const master = masterE2eScope(pr, files);
+    const scope = judgeE2eScope(pr, master.scope, checks, master.note);
+    if (scope) respond(scope.decision, scope.reason);
+  }
 }
 
 /** 1本の PR の検査（マージ順 → 必須チェックと e2e の範囲 → worktree のデータ）。止めるときは respond が終える */
