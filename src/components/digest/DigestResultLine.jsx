@@ -21,7 +21,7 @@ function DigestResultLine({ result, deadline, nowHHMM, isToday }) {
   }
   if (judged.state === "pending") {
     const before = isToday && deadline && nowHHMM < deadline;
-    const text = !isToday ? "結果の記録がありません（結果はレース詳細で）" : before ? `締切 ${deadline} の後に出ます` : "未確定";
+    const text = !isToday ? "結果の記録がありません" : before ? `レースの後に出ます` : "未確定";
     return (
       <p className="digest-result" data-testid="digest-result" data-state="pending">
         <span className="digest-result__label">結果</span>

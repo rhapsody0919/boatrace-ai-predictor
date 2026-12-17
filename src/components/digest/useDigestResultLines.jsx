@@ -14,7 +14,9 @@ export function useDigestResultLines(view, isToday) {
   const nowHHMM = getNowHHMMJST();
   const resultLine = (section, row) => {
     // 取得前と失敗は結果の行を空けたままにする（失敗は頭の札で伝え、「結果なし」「未確定」に化けさせない）
-    if (!loaded || error != null) return <DigestResultLine result={null} />;
+    // 一度取れた結果は、後の引き直しが失敗しても出したままにする（最初から失敗している間だけ空け）
+    const hadData = results.size > 0 || cancelledRaceIds.size > 0;
+    if (!loaded || (error != null && !hadData)) return <DigestResultLine result={null} />;
     const raw = results.get(row.race_id);
     const parsed = resultOf(raw);
     const judged = judgeDigestRow(section, row, parsed, cancelledRaceIds.has(row.race_id));
