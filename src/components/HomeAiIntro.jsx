@@ -7,6 +7,7 @@ import {
 } from "../utils/homeAiIntroFaq.js";
 import { formatUpdatedAtJstParts } from "../utils/formatters.js";
 import { OPERATOR_NAME } from "../constants/index.js";
+import AiPredictionEntryLink from "./AiPredictionEntryLink.jsx";
 import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
 import { HOME_STEPS_TITLE } from "../pure/homeStepsTitle.js";
 import { HOME_DATA_SOURCE } from "../pure/homeDataSource.js";
@@ -58,12 +59,7 @@ function HomeAiIntro({ lastUpdated = null }) {
         <li>
           <span>{t("home.aiIntro.data")}</span>
           {updated && (
-            <>
-              {" "}
-              <time dateTime={updated.datetime}>
-                {t("home.aiIntro.updated", updated)}
-              </time>
-            </>
+            <>{" "}<time dateTime={updated.datetime}>{t("home.aiIntro.updated", updated)}</time></>
           )}
         </li>
         <li>
@@ -79,6 +75,7 @@ function HomeAiIntro({ lastUpdated = null }) {
           : t("home.aiIntro.toolsIntroSonarOnly")}
       </p>
 
+      <AiPredictionEntryLink linkSource="top" withNote block />
       <div className="home-ai-intro__check">
         <h3>{t("home.aiIntro.checkTitle")}</h3>
         <div className="home-ai-intro__tools">
