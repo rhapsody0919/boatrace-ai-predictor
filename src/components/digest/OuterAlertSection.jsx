@@ -34,6 +34,9 @@ const BASE_TOP3 = { 5: "38.2%", 6: "30.4%" };
 const LEAD_EXPLANATION =
   "AI の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに「5号艇アラート」「6号艇アラート」を付けます。全国の今日のレースが対象で、締切の近い順に並べています。行の右の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着内に入った割合です。";
 
+// /today の下にあった長い注記を「?」へ畳んだ分（注釈は「?」へ、オーナー 2026-11-30）。「舟券の買い目ではありません」は断りなので畳まず画面に残す
+const DETAIL_EXPLANATION = `3着内の割合は、2024年1月〜2025年12月2日（新人の艇を除く）の記録で、同じ期間の全国の全レースでは5号艇 ${BASE_TOP3[5]}・6号艇 ${BASE_TOP3[6]}。欠場・中止になったレースは一覧と結果から外します。アラートは、5号艇・6号艇それぞれで、その艇の見込みが高い順に全国の全レースの上位約6〜7%に付きます。`;
+
 const fmt = (n) => n.toLocaleString("ja-JP");
 const pct = (hit, n) => `${Math.round((hit / n) * 100)}%`;
 
@@ -232,7 +235,7 @@ function TodayCard({ items, entries, finish, compact }) {
   return (
     <section className="outer-alert__card" data-testid="outer-alert-today">
       <h2>
-        外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={LEAD_EXPLANATION} />
+        外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={!compact && items.length > 0 ? `${LEAD_EXPLANATION}${DETAIL_EXPLANATION}` : LEAD_EXPLANATION} />
       </h2>
       {phase === "notReady" && <NotReady compact={compact} />}
       {phase === "none" && (
@@ -243,16 +246,9 @@ function TodayCard({ items, entries, finish, compact }) {
       {(phase === "upcoming" || phase === "closed") && (
         <AlertBody {...{ phase, items, ...split, done, entries, finish, compact }} />
       )}
-      {!compact && items.length > 0 && (
-        <p className="outer-alert__note">
-          3着内の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着内に入った割合（2024年1月〜2025年12月2日、新人の艇を除く）。同じ期間の全国の全レースでは
-          5号艇 {BASE_TOP3[5]}・6号艇 {BASE_TOP3[6]}
-          。欠場・中止になったレースは一覧と結果から外します。アラートは、5号艇・6号艇それぞれで、その艇の見込みが高い順に全国の全レースの上位約6〜7%に付きます。
-        </p>
-      )}
       <p className="outer-alert__notbuy">
         3着内に入りやすいかの目安で、舟券の買い目ではありません。
-        {compact && ` 全国の全レースの3着内は5号艇 ${BASE_TOP3[5]}・6号艇 ${BASE_TOP3[6]}。`}
+        {` 全国の全レースの3着内は5号艇 ${BASE_TOP3[5]}・6号艇 ${BASE_TOP3[6]}。`}
       </p>
     </section>
   );
