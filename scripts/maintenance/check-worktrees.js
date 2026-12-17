@@ -22,11 +22,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PRECIOUS_PATHS } from "../lib/preciousPaths.js";
 import { parseWorktrees, selectManagedWorktrees } from "./check-git-hygiene.js";
+import { findBorrowers, unexpectedIgnored } from "./worktree-leftovers.js";
 import {
-  findBorrowers,
   listIgnored,
-  unexpectedIgnored,
-} from "./worktree-leftovers.js";
+  readLinkTargets,
+  realPathOrNull,
+} from "./worktree-leftovers-io.js";
 
 const GIT_TIMEOUT_MS = 10000;
 const GH_TIMEOUT_MS = 30000;
@@ -219,7 +220,7 @@ function lastHeadActivityMs(worktreePath) {
 }
 
 // worktree 1本の状態を読んで分類する（git status より先に HEAD の時刻を読む）
-function inspectWorktree(e, { mergedPrs, cwds, now, allPaths }) {
+function inspectWorktree(e, { mergedPrs, cwds, now, linkTargets }) {
   // git status より先に読む
   const recent = isRecentlyActive(lastHeadActivityMs(e.path), now);
   const dirty = git(["status", "--short"], e.path);
@@ -234,7 +235,8 @@ function inspectWorktree(e, { mergedPrs, cwds, now, allPaths }) {
   // --force なしの `git worktree remove` も無視ファイルを消す。作り直せる物だけのときだけ片付けてよい
   const ignored = listIgnored(e.path);
   const ignoredOther = ignored === null ? null : unexpectedIgnored(ignored);
-  const borrowedBy = findBorrowers(e.path, allPaths);
+  const real = realPathOrNull(e.path);
+  const borrowedBy = real ? findBorrowers(real, linkTargets) : [];
   return {
     ...e,
     dirtyCount,
@@ -384,9 +386,11 @@ function main() {
   const cwds = listProcessCwds();
   const now = Date.now();
 
-  const allPaths = parseWorktrees(porcelain).map((e) => e.path);
+  const linkTargets = Object.fromEntries(
+    parseWorktrees(porcelain).map((e) => [e.path, readLinkTargets(e.path)]),
+  );
   const rows = entries.map((e) =>
-    inspectWorktree(e, { mergedPrs, cwds, now, allPaths }),
+    inspectWorktree(e, { mergedPrs, cwds, now, linkTargets }),
   );
 
   const groups = {
