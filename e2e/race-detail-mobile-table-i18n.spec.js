@@ -97,8 +97,8 @@ async function openTable(page, lang, width) {
   return table;
 }
 
-// 逃げ率（1コース）の行の名前（言語ごと）。表の幅の検査と合わせて、行が出ていることを見る
-const NIGE_LABEL = { "/en": "Nige rate (Course 1)", "/zh-TW": "逃走率（1道）", "/ko": "인빠지기율 (1코스)" };
+// 逃げ率・逃がし率の行の名前（言語ごと。12/17 に2行を1行へまとめた、オーナー 2026-12-17）。表の幅の検査と合わせて、行が出ていることを見る
+const NIGE_LABEL = { "/en": "Nige / escape-allowed rate", "/zh-TW": "逃走率／被逃走比例", "/ko": "인빠지기율 / 허용률" };
 
 for (const lang of ["/en", "/zh-TW", "/ko"]) {
   for (const width of [320, 375]) {
