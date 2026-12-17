@@ -98,7 +98,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/oddsMath.js` | オッズの計算（BOA-430 で RaceOddsListTab.jsx から移した。計算は変えていない）。 | formatOdds, compositeOdds, latestSnapshotWith, popularityRanks, expandTickets ほか2件 |
 | `src/pure/outcomePreview.js` | AI予想タブの出目分布の参考表（「{n}号艇が1着の場合の出現パターン」）の分母。 | boatWinsOf, patternRate |
 | `src/pure/outerAlert.js` | 5号艇・6号艇アラート（外枠が絡みやすいレース）の画面の組み立て。spec FR-1、plan §5。 | listAlerts, splitByDeadline, judgeAlerts, resultsFromDaily, summarizeRecent ほか1件 |
-| `src/pure/outerAlertBands.js` | 5号艇・6号艇アラートの帯の実績（研究の確認の期 2024-01-01〜2025-12-02 に、その帯で実際に3着内に入った件数。新人の艇を除く）。 | OUTER_ALERT_MODEL_VERSION, OUTER_ALERT_BAND_PAST, OUTER_ALERT_PAST_PERIOD, OUTER_ALERT_WINDOW_DAYS |
+| `src/pure/outerAlertBands.js` | 5号艇・6号艇アラートの帯の実績（研究の確認の期 2024-01-01〜2025-12-02 に、その帯で実際に3着内に入った件数。新人の艇を除く）。 | alertBoatsOf, OUTER_ALERT_MODEL_VERSION, OUTER_ALERT_BAND_PAST, OUTER_ALERT_PAST_PERIOD, OUTER_ALERT_WINDOW_DAYS ほか1件 |
 | `src/pure/outerAlertLiveFeatures.js` | 5・6号艇アラート（AI予想）を展示の後・締切前に出し直すときの、木に入れる特徴量の組み立て（研究の版 (c')）。 | exhibitionColumns, previousRaceWeatherColumns, lateColumns, firstStageMatrix, MORNING_COLS ほか4件 |
 | `src/pure/outerAlertLiveStages.js` | 2着の段（条件: 1着の艇）・3着の段（条件: 1着と2着の艇）の木の行を作る。研究 cond_model.py の stage_feats（use_pm=Tr… | stageColumnNames, stageRows, REL_COLS |
 | `src/pure/outerAlertPhase.js` | トップと /today の「外枠が絡みやすいレース」「今日走る新人」が、いまの時刻と件数でどの面を出すか。 | alertPhase, rookiePhase, PREDICTION_READY_HHMM, isBeforeReady |
@@ -846,4 +846,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 804 ファイル / export 4289 件。
+対象 804 ファイル / export 4291 件。
