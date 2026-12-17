@@ -15,8 +15,9 @@ const FRAME = [
 ];
 
 // 幅は spec の中で決めるので、5つの layout の組のうち1つだけで回す（組ごとの viewport は使わない）
-test.beforeEach((_fixtures, testInfo) => {
-  test.skip(testInfo.project.name !== "layout-desktop", "幅は spec の中で決める。layout-desktop の1組だけで見る");
+// 第1引数は fixtures の分割代入でないと Playwright が読み込みで落ちるので、引数なしで test.info() を使う
+test.beforeEach(() => {
+  test.skip(test.info().project.name !== "layout-desktop", "幅は spec の中で決める。layout-desktop の1組だけで見る");
 });
 
 async function openMy(page, width) {
