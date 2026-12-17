@@ -7,7 +7,7 @@
  *   (a) 実際にフックとして起動した guard-pr-merge.js が、台帳で先行とされたPRが未マージなら deny し、
  *       マージ済みなら素通しする（偽の gh を使い、台帳は MERGE_ORDER_LEDGER で差し替える）。
  *       マージ順の検査が無かった版では deny しない（= このテストが修正前に落ちる）
- *   (b) 素通しする場合: 台帳が無い・PRが台帳に無い・台帳が壊れている・gh が失敗する
+ *   (b) 素通しする場合: 台帳が無い・PRが台帳に無い・台帳が壊れている
  *   (c) 判定の純関数と台帳の形式検査
  *   (d) CLI: add（既存の after に足す）・list・remove と、不正な入力の拒否
  *   (e) 台帳に制約があるのに、PR番号がシェルの展開で決まる書き方（for ループの $n・"$PR"・$(...)・xargs 等）
@@ -65,7 +65,7 @@ const work = realpathSync(
 );
 process.on("exit", () => rmSync(work, { recursive: true, force: true }));
 
-// 偽の gh: pr checks は FAKE_GH_CHECKS（無ければ必須チェック3つとも緑）、api は FAKE_GH_RULES（無ければ失敗）、
+// 偽の gh: pr checks は FAKE_GH_CHECKS（無ければ必須チェック3つとも緑）、api は pulls/N/files が空で成功・それ以外は FAKE_GH_RULES（無ければ失敗）、
 // pr view --json state は FAKE_GH_STATES（"902=OPEN,903=MERGED"）から返す。
 // PATH に他のコマンドが無いので、bash は絶対パスで起動し、組み込みコマンドだけを使う
 const bin = path.join(work, "bin");
@@ -79,6 +79,8 @@ if [ "$1 $2" = "pr checks" ]; then
   exit 0
 fi
 if [ "$1" = "api" ]; then
+  # 差分のファイル一覧（空で成功）。FAKE_GH_FAIL のときは読めない（2026-12-17 から、読めないとき止める）
+  case "$*" in *pulls/*/files*) [ -n "$FAKE_GH_FAIL" ] && exit 1; exit 0;; esac
   [ -n "$FAKE_GH_RULES" ] && { echo "$FAKE_GH_RULES"; exit 0; }
   exit 1
 fi
@@ -318,11 +320,11 @@ expectGuard(
   isAllow,
 );
 expectGuard(
-  "(b) gh が失敗したら素通し",
+  "(b) gh が失敗したら止める（2026-12-17。旧は素通し）",
   [{ pr: 901, after: [902] }],
   "gh pr merge 901",
   { FAKE_GH_FAIL: "1" },
-  isAllow,
+  isDeny,
 );
 expectGuard(
   "(b) 台帳が壊れていたら素通し",
