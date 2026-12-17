@@ -10,19 +10,19 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3703 |
+| 読んだファイル | 3704 |
 | 読み書きのあるファイル | 371 |
 | 表の読み手（箇所） | 1087 |
 | 表の書き手（箇所） | 223 |
 | RPC の呼び手（箇所） | 69 |
-| 名前の文字列だけの箇所（呼ぶ経路は式） | 344 |
+| 名前の文字列だけの箇所（呼ぶ経路は式） | 345 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
 | コードが使うのに写しに無い名前 | 38 |
 | 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
-| 対象外の言語のファイル（Python 等） | 86 |
+| 対象外の言語のファイル（Python 等） | 87 |
 
 ## 表
 
@@ -576,7 +576,7 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 定義で読むビュー: v_production_models
 - 本体で読む RPC: get_accuracy_summary
-- 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/analogy-finder-perrace/finish_targets.py:335`, `scripts/analysis/analogy-finder-perrace/race_level.py:396`, `scripts/analysis/analogy-finder-perrace/race_level.py:397`, `scripts/analysis/analogy-finder-perrace/race_level.py:398`, `scripts/analysis/analogy-finder-perrace/venue_magnitude.py:26`, `scripts/analysis/boa845-axis-place/effect.py:98`, `scripts/ml/analogy/make_treeshap_testdata.py:209`, `scripts/ml/analogy/make_treeshap_testdata.py:214`, `scripts/ml/analogy/perrace.py:53`, `scripts/ml/analogy/tests/test_perrace.py:75`, `scripts/ml/analogy/tests/test_perrace.py:76`, `scripts/ml/analogy/tests/test_perrace.py:77`, `scripts/ml/analogy/tests/test_perrace.py:85`, `scripts/ml/outer_alert/dump_live_models.py:50`, `scripts/ml/outer_alert/predict.py:211`, `scripts/ml/outer_alert/predict.py:216`, `scripts/ml/outer_alert/predict.py:217`, `scripts/ml/outer_alert/predict.py:218`, `scripts/ml/outer_alert/tests/test_predict.py:90`, `scripts/ml/outer_alert/tests/test_predict.py:108`, `scripts/ml/predict.py:26`, `scripts/ml/predict_mycroft.py:30`, `scripts/ml/predict_watson.py:26`, `scripts/ml/train_mycroft.py:37`, `scripts/ml/train_rf.py:28`, `scripts/ml/train_v2.py:29`, `scripts/ml/train_watson.py:42`, `scripts/ml/watson_scores.py:23`
+- 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/analogy-finder-perrace/finish_targets.py:335`, `scripts/analysis/analogy-finder-perrace/race_level.py:396`, `scripts/analysis/analogy-finder-perrace/race_level.py:397`, `scripts/analysis/analogy-finder-perrace/race_level.py:398`, `scripts/analysis/analogy-finder-perrace/venue_magnitude.py:26`, `scripts/analysis/boa845-axis-place/effect.py:98`, `scripts/analysis/stage1-condition-search/marks_run.py:513`, `scripts/ml/analogy/make_treeshap_testdata.py:209`, `scripts/ml/analogy/make_treeshap_testdata.py:214`, `scripts/ml/analogy/perrace.py:53`, `scripts/ml/analogy/tests/test_perrace.py:75`, `scripts/ml/analogy/tests/test_perrace.py:76`, `scripts/ml/analogy/tests/test_perrace.py:77`, `scripts/ml/analogy/tests/test_perrace.py:85`, `scripts/ml/outer_alert/dump_live_models.py:50`, `scripts/ml/outer_alert/predict.py:211`, `scripts/ml/outer_alert/predict.py:216`, `scripts/ml/outer_alert/predict.py:217`, `scripts/ml/outer_alert/predict.py:218`, `scripts/ml/outer_alert/tests/test_predict.py:90`, `scripts/ml/outer_alert/tests/test_predict.py:108`, `scripts/ml/predict.py:26`, `scripts/ml/predict_mycroft.py:30`, `scripts/ml/predict_watson.py:26`, `scripts/ml/train_mycroft.py:37`, `scripts/ml/train_rf.py:28`, `scripts/ml/train_v2.py:29`, `scripts/ml/train_watson.py:42`, `scripts/ml/watson_scores.py:23`
 - 読み手（2）: 
   - `scripts/daily/calculate-accuracy.js:140` select [hit_rate_place, hit_rate_trifecta, hit_rate_trio, hit_rate_win, model_id, recovery_rate_place, recovery_rate_trifecta, recovery_rate_trio, recovery_rate_win, total_predictions]
   - `src/services/predictionQueries3.js:114` select [display_name, hit_rate_place, hit_rate_trifecta, hit_rate_trio, hit_rate_win, model_id, recovery_rate_place, recovery_rate_trifecta, recovery_rate_trio, recovery_rate_win, total_predictions]
@@ -2505,7 +2505,7 @@
   - `scripts/maintenance/verifyData/live-odds-wiring-supabase.js:13` RPC の名前が変数（.rpc(式)）
   - `scripts/sns/pushSetsuKiryokuShortStore.js:37` REST の表の名前が式（/rest/v1/${…}）
 - 構文木にできなかったファイル: 0
-- 対象外の言語で DB を読み書きしうるファイル（Python。拾っていない）: 86
+- 対象外の言語で DB を読み書きしうるファイル（Python。拾っていない）: 87
   - `scripts/analysis/analogy-finder-fr2-holdout.py`
   - `scripts/analysis/analogy-finder-fr2-strat/features_prod.py`
   - `scripts/analysis/analogy-finder-perrace/finish_targets.py`
@@ -2549,6 +2549,7 @@
   - `scripts/analysis/stage1-condition-search/exh_alert.py`
   - `scripts/analysis/stage1-condition-search/hitrate.py`
   - `scripts/analysis/stage1-condition-search/m2_roi.py`
+  - `scripts/analysis/stage1-condition-search/marks_run.py`
   - `scripts/analysis/stage1-condition-search/register.py`
   - `scripts/analysis/stage1-condition-search/remeasure_m.py`
   - `scripts/analysis/stage1-condition-search/rookie_growth.py`
