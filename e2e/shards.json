@@ -107,7 +107,7 @@
         "analysis-tab-emoji.spec.js", "analysis-venue-select.spec.js", "assist-mark-grid.spec.js", "assist-sheet-period-line.spec.js",
         "assist-today-band-few-contrast.spec.js", "basic-info-conditions-hints.spec.js", "basic-info-official-st-line.spec.js", "basic-info-trend-motor-band.spec.js",
         "basic-info-trend.spec.js", "boat-badge-part.spec.js", "boat-chip-contrast.spec.js", "chart-axis-labels.spec.js",
-        "cookie-consent-i18n.spec.js", "data-race-table-form-sign.spec.js", "data-race-table-nige-one-row.spec.js", "data-race-table-selected-boat.spec.js",
+        "cookie-consent-i18n.spec.js", "data-race-table-form-sign.spec.js", "data-race-table-selected-boat.spec.js",
         "digest-unused-motor-2rate.spec.js", "favorites-star.spec.js", "formranking-diffbars.spec.js", "grandprix-top-banner.spec.js",
         "home-age-notice.spec.js", "home-ai-intro.spec.js", "home-data-source.spec.js", "home-upcoming-deadline.spec.js",
         "home-venue-series-day.spec.js", "how-to-use-form-row-name.spec.js", "in-caution-assist.spec.js", "in-caution-card.spec.js",
