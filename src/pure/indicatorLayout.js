@@ -9,12 +9,11 @@
  * - 読む（parseLayout・normalizeLayout）は書き戻さない。書くのはユーザーの操作の時だけ
  * - 書く操作（addItem・removeItem・moveItem）は保存の「生の items」を受けて生の items を返す。
  *   知らない card は位置を保って残す（古い版で並べ替えても、新しい版で足した部品を消さない）
- * - 上限と重複は生の items で数える
+ * - 重複は生の items で数える。部品の数に上限は置かない（オーナー 2026-12-17「上限24というのは不要」。前は12）
  * - today は JST の YYYY-MM-DD（呼び手が渡す。ここでは時計を読まない）
  */
 
 export const LAYOUT_VERSION = 1;
-export const LAYOUT_LIMIT = 12;
 
 /** 保存のキー（`boatai:` はキャッシュの全削除で消えるので使わない） */
 export function layoutKey(scene) {
@@ -85,7 +84,6 @@ export function normalizeLayout(parsed, catalog, today) {
     if (seen.has(key)) continue;
     seen.add(key);
     items.push(drawn);
-    if (items.length === LAYOUT_LIMIT) break;
   }
   return { status: items.length === 0 ? "empty" : "saved", items };
 }
@@ -102,7 +100,7 @@ export function pruneItems(items, catalog, today) {
 }
 
 /**
- * 足す → { items, result }。result: "added"・"exists"（同じ部品と主語がある）・"limit"（12個）・"invalid"。
+ * 足す → { items, result }。result: "added"・"exists"（同じ部品と主語がある）・"invalid"。
  * items が null（保存が無い）なら既定の上に足す（最初の1回で既定が消えないように、spec §4）
  */
 export function addItem(items, item, catalog, today) {
@@ -110,7 +108,6 @@ export function addItem(items, item, catalog, today) {
   const base = pruneItems(items ?? catalog.defaults, catalog, today);
   const key = keyOf(item, catalog);
   if (base.some((it) => keyOf(it, catalog) === key)) return { items: base, result: "exists" };
-  if (base.length >= LAYOUT_LIMIT) return { items: base, result: "limit" };
   return { items: [...base, item], result: "added" };
 }
 

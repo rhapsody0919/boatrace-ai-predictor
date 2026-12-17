@@ -65,8 +65,6 @@ export default function MyAddPartButton({ card, params, entry }) {
     }
     if (starAdded) toggleStar();
     if (result === "locked") return showToast(t("myBoard.pin.locked"), "error", { duration: TOAST_MS, action: openMy });
-    // 12個は /my で外すので「マイボードを開く」を付ける（ファン評価 T5b P3）
-    if (result === "limit") return showToast(t("myBoard.add.limit"), "error", { duration: TOAST_MS, action: openMy });
     fail(result === "storage_full" ? "myBoard.pin.storageFull" : "myBoard.pin.saveFailed");
   };
 

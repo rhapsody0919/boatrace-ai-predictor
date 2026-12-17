@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useFavorites } from "../../hooks/useFavorites.js";
-import { LAYOUT_LIMIT } from "../../pure/indicatorLayout.js";
 import { MY_PART_PICS as PICS } from "../../pure/myParts.js";
 import { getAllRacersLite } from "../../services/racerQueries.js";
 import "./MyAddSheet.css";
@@ -27,7 +26,7 @@ const keyOf = (card) => card.replace(".", "_");
 // 板の種類（訳のキー・形の見本・上の1行・分母）。レースボードの物は MyRaceBoard が渡す
 const TODAY_KIND = {
   title: "myBoard.add.titleToday", name: (c) => `myBoard.parts.${keyOf(c)}`, desc: (c) => `myBoard.add.desc.${keyOf(c)}`,
-  group: "myBoard.add.group", pics: PICS, note: null, max: LAYOUT_LIMIT,
+  group: "myBoard.add.group", pics: PICS, note: null, max: null,
 };
 
 const ALL_VENUES = Array.from({ length: 24 }, (_, i) => i + 1);
@@ -165,8 +164,7 @@ function useSubjectFocus(sheetRef, subject) {
 export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
   const { t } = useTranslation();
   const [pinsHint, setPinsHint] = useState(false);
-  const [limit, setLimit] = useState(items.length >= LAYOUT_LIMIT);
-  const add = (item) => onAdd(item) === "limit" && setLimit(true);
+  const add = onAdd;
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
   const sheetRef = useRef(null);
@@ -193,7 +191,6 @@ export default function MyAddSheet({ items, onAdd, onClose, initialSubject = nul
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={onClose}>✕</button>
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
-        {limit && <p className="my-add-sheet__hint" role="status">{t("myBoard.add.limit")}</p>}
         {subject && <SubjectList card={subject} items={items} onAdd={add} onBack={() => setSubject(null)} />}
         {!subject && groups.map((g) => (
           <section key={g.key}>

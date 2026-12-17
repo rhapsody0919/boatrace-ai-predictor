@@ -4,7 +4,7 @@
  *
  * 1. 保存が無い人が加えると、既定の6つ＋気になるレースの部品（最初の1回で既定を消さない）
  * 2. 部品があれば raceIds に足すだけ（部品を2つ作らない）。もう一度押すと外す。最後の1つを外すと部品ごと外す
- * 3. 10件で足さない（limit）。部品が12個で気になるレースが無ければ足さない（limit）
+ * 3. 10件で足さない（limit）
  * 4. 今日でないレース・形の悪い raceId は invalid（書かない）。過ぎたレースは落としてから数える
  * 5. 知らない card は位置を保って残す。引数を変えない
  *
@@ -40,8 +40,6 @@ assert.ok(!r.items.some((it) => it.card === "race.pins"), "最後の1つを外�
 // 3
 const full = [{ card: "race.pins", params: { raceIds: Array.from({ length: PIN_LIMIT }, (_, i) => id(i + 1)) } }];
 assert.equal(togglePinItems(full, id(11), TODAY).result, "limit", "10件を超えて足している");
-const twelve = Array.from({ length: 12 }, (_, i) => ({ card: "racer.courseStats", params: { racerId: 4000 + i } }));
-assert.equal(togglePinItems(twelve, id(1), TODAY).result, "limit", "部品が12個なのに気になるレースを足している");
 
 // 4
 assert.equal(togglePinItems([], id(1, 12, "2026-12-02"), TODAY).result, "invalid", "昨日のレースを足している");

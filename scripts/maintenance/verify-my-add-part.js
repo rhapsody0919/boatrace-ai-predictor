@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 選手・会場のページの「＋マイボードに足す」（toggleSubjectItems・hasSubjectItem）が、無ければ足し・あれば外し、保存の無い人は既定の上に足し、12個では足さないことを照らす。
+ * 選手・会場のページの「＋マイボードに足す」（toggleSubjectItems・hasSubjectItem）が、無ければ足し・あれば外し、保存の無い人は既定の上に足すことを照らす。
  *
  * 保存の無い人が足して既定が消える・同じ選手を2つ足す・外すつもりで別の選手を消すと、/my の並びが壊れる
  * （docs/design/my-dashboard/spec.md §4、tasks.md T5b）。
@@ -34,14 +34,6 @@ assert.equal(hasSubjectItem(removed.items, racer(4444)), false);
 assert.equal(hasSubjectItem(removed.items, racer(4445)), true, "ほかの選手は消さない");
 assert.equal(hasSubjectItem(removed.items, venue(12)), true);
 assert.equal(removed.items.length, three.items.length - 1);
-
-// 12個では足さない（外すのはできる）
-let full = [...MY_DEFAULT_ITEMS];
-for (let id = 1; full.length < 12; id += 1) full = toggleSubjectItems(full, racer(id), today).items;
-const over = toggleSubjectItems(full, venue(3), today);
-assert.equal(over.result, "limit");
-assert.equal(over.items.length, 12);
-assert.equal(toggleSubjectItems(full, racer(1), today).result, "removed");
 
 // 主語が正しくない物は足さない
 assert.equal(toggleSubjectItems(null, venue(25), today).result, "invalid");

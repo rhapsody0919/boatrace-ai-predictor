@@ -24,7 +24,7 @@ import { cachedAt, clearCache } from "../../services/core.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
 import { useDragOrder, useLayoutActions } from "../../hooks/useMyBoardEdit.js";
-import { itemKey, LAYOUT_LIMIT } from "../../pure/indicatorLayout.js";
+import { itemKey } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
 import { trackEvent } from "../../utils/analytics.js";
 
@@ -225,8 +225,8 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
     );
   }
   const kind = raceKind(items.length);
-  // 足せる部品を全部入れたら押せない（分母と同じ数。保存の上限12より先に来る）
-  const full = items.length >= Math.min(kind.max, LAYOUT_LIMIT);
+  // 足せる部品を全部入れたら押せない（分母と同じ数。同じ部品は1つだけなので、これが置ける数の上限）
+  const full = items.length >= kind.max;
   const byKey = new Map(items.map((it, i) => [keys[i], it]));
   // 大きさを1つでも選んだ板だけ格子（段・幅）で並べる。選ばない板は今まで通り（同じ行の部品の高さがそろう、#4993）
   const sized = items.some((it) => Object.values(sizeOf(it)).some((v) => v !== null));
