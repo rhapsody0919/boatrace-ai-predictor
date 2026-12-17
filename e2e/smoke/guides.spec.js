@@ -74,7 +74,7 @@ test.describe("静的ガイドがレース詳細のタブ構成に追随して�
     "モーター",
     "今節",
     "龍神ソナー",
-    "イン崩れ",
+    "AI予想", // 2026-12-16 にタブ名を「イン崩れ」から「AI予想」へ（ja）
     "直前情報",
     "オッズ",
     "結果",
@@ -135,7 +135,7 @@ test.describe("静的ガイドがレース詳細のタブ構成に追随して�
     const text = await answer.innerText();
     expect(text).toContain("\n");
     expect(text).toContain("【基本情報】");
-    expect(text).toContain("【イン崩れ】");
+    expect(text).toContain("【AI予想】");
   });
 
   test("旧UIの文言が /faq に残っていない", async ({ page }) => {
