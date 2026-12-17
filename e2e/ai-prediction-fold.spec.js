@@ -22,6 +22,8 @@ for (const width of [375, 1440]) {
       await expect(fold.getByRole("heading", { level: 2, name: title })).toBeVisible();
       await expect(fold.getByText(text).first(), `${id} の中の文は DOM にある`).toBeAttached();
       await expect(fold.getByText(text).first(), `${id} の中の文は閉じていると見えない`).toBeHidden();
+      const box = await fold.locator("summary").boundingBox();
+      expect(box.height, `${id} の押せる高さは44px以上`).toBeGreaterThanOrEqual(44);
       await fold.locator("summary").click();
       await expect(fold).toHaveAttribute("open", "");
       await expect(fold.getByText(text).first()).toBeVisible();
