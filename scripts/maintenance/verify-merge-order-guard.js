@@ -65,7 +65,7 @@ const work = realpathSync(
 );
 process.on("exit", () => rmSync(work, { recursive: true, force: true }));
 
-// 偽の gh: pr checks は FAKE_GH_CHECKS（無ければ必須チェック3つとも緑）、api は pulls/N/files が空で成功・それ以外は FAKE_GH_RULES（無ければ失敗）、
+// 偽の gh: pr checks は FAKE_GH_CHECKS（無ければ必須チェック3つとも緑）、api は pulls/N/files が docs の1件で成功・それ以外は FAKE_GH_RULES（無ければ失敗）、
 // pr view --json state は FAKE_GH_STATES（"902=OPEN,903=MERGED"）から返す。
 // PATH に他のコマンドが無いので、bash は絶対パスで起動し、組み込みコマンドだけを使う
 const bin = path.join(work, "bin");
@@ -75,12 +75,12 @@ writeFileSync(
   `#!/bin/bash
 if [ "$1 $2" = "pr checks" ]; then
   [ -n "$FAKE_GH_CHECKS" ] && { echo "$FAKE_GH_CHECKS"; exit 0; }
-  echo '[{"name":"verify","state":"SUCCESS"},{"name":"ml-tests","state":"SUCCESS"},{"name":"e2e","state":"SUCCESS"},{"name":"guard-weakening","state":"SUCCESS"}]'
+  echo '[{"name":"verify","state":"SUCCESS"},{"name":"ml-tests","state":"SUCCESS"},{"name":"e2e","state":"SUCCESS"},{"name":"guard-weakening","state":"SUCCESS"},{"name":"e2e-shard (1/8)","state":"SUCCESS"}]'
   exit 0
 fi
 if [ "$1" = "api" ]; then
-  # 差分のファイル一覧（空で成功）。FAKE_GH_FAIL のときは読めない（2026-12-17 から、読めないとき止める）
-  case "$*" in *pulls/*/files*) [ -n "$FAKE_GH_FAIL" ] && exit 1; exit 0;; esac
+  # 差分のファイル一覧（docs の1件で成功。e2e を流さなくてよい差分）。FAKE_GH_FAIL のときは読めない（2026-12-17 から、読めないとき止める）
+  case "$*" in *pulls/*/files*) [ -n "$FAKE_GH_FAIL" ] && exit 1; echo docs/x.md; exit 0;; esac
   [ -n "$FAKE_GH_RULES" ] && { echo "$FAKE_GH_RULES"; exit 0; }
   exit 1
 fi
