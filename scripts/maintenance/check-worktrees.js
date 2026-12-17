@@ -22,6 +22,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PRECIOUS_PATHS } from "../lib/preciousPaths.js";
 import { parseWorktrees, selectManagedWorktrees } from "./check-git-hygiene.js";
+import {
+  findBorrowers,
+  listIgnored,
+  unexpectedIgnored,
+} from "./worktree-leftovers.js";
 
 const GIT_TIMEOUT_MS = 10000;
 const GH_TIMEOUT_MS = 30000;
@@ -39,18 +44,6 @@ const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
 );
-
-/**
- * gitが追跡しないが、残っていると `git worktree remove` が
- * "Directory not empty" で失敗するもの。消して困らない（作り直せる）。
- * 取り直しの効かないデータは preciousPaths.js 側で別に扱う。
- */
-const UNTRACKED_LEFTOVERS = [
-  "node_modules",
-  "dist",
-  ".vite",
-  "playwright-report",
-];
 
 function git(args, cwd = repoRoot) {
   try {
@@ -124,8 +117,8 @@ export function isRecentlyActive(lastActivityMs, nowMs) {
 
 /**
  * worktree 1本を分類する。
- * - locked   : 他のセッションが使っている（git のロック、または中にプロセスがいる）
- * - blocked  : 触ってはいけない（未コミット変更、または取り直しの効かないデータがある）
+ * - locked   : 他のセッションが使っている（git のロック、中にプロセスがいる、他の worktree が symlink で借りている）
+ * - blocked  : 触ってはいけない（未コミット変更、取り直しの効かないデータ、作り直せる物の一覧に無い無視ファイルがある）
  * - active   : マージを確認できない。作業中
  * - recent   : マージ済みだが直近に HEAD が動いた。セッションが続いている可能性がある
  * - removable: PR がマージ済みで中身も空。消してよい
@@ -137,14 +130,24 @@ export function classify({
   locked,
   inUse = false,
   recent = false,
+  ignoredOther = [],
+  borrowedBy = [],
 }) {
   // ロックは他のセッションが今そこで作業している印。マージ済みでも触らない。
   // 2026-09-25、この判定が無かったため「片付けてよい」に他セッションの
   // 作業ツリーが2本並び、git 側のロックだけが削除を止めた。
   // デスクトップアプリ（Codeタブ）のセッションはロックを掛けないため、
   // 中にプロセスがいること（inUse）も同じ扱いにする（2026-09-28）。
-  if (locked || inUse) return "locked";
-  if (precious.length > 0 || dirtyCount > 0) return "blocked";
+  // node_modules 等を symlink で貸していると、消せば借りている側の build・e2e が落ちる（ADR-0075 追記）
+  if (locked || inUse || borrowedBy.length > 0) return "locked";
+  // 無視ファイルの一覧を取れなかった（null）ときは中身が分からないので触らない
+  if (
+    precious.length > 0 ||
+    dirtyCount > 0 ||
+    ignoredOther === null ||
+    ignoredOther.length > 0
+  )
+    return "blocked";
   if (!merged) return "active";
   return recent ? "recent" : "removable";
 }
@@ -216,7 +219,7 @@ function lastHeadActivityMs(worktreePath) {
 }
 
 // worktree 1本の状態を読んで分類する（git status より先に HEAD の時刻を読む）
-function inspectWorktree(e, { mergedPrs, cwds, now }) {
+function inspectWorktree(e, { mergedPrs, cwds, now, allPaths }) {
   // git status より先に読む
   const recent = isRecentlyActive(lastHeadActivityMs(e.path), now);
   const dirty = git(["status", "--short"], e.path);
@@ -228,19 +231,18 @@ function inspectWorktree(e, { mergedPrs, cwds, now }) {
   const merged = isMergedByPr({ branch: e.branch, tip, mergedPrs, isAncestor });
   // cwd を取れなかったときは使用中の可能性を否定できないので使用中扱い
   const inUse = cwds === null || hasProcessInside(e.path, cwds);
-  // gitが追跡しないもの（node_modules 等）が残っていると
-  // `git worktree remove` は "Directory not empty" で失敗する。
-  // 消してよいものではあるので削除対象からは外さず、--force が要ると示す。
-  const needsForce = UNTRACKED_LEFTOVERS.some((d) =>
-    existsSync(path.join(e.path, d)),
-  );
+  // --force なしの `git worktree remove` も無視ファイルを消す。作り直せる物だけのときだけ片付けてよい
+  const ignored = listIgnored(e.path);
+  const ignoredOther = ignored === null ? null : unexpectedIgnored(ignored);
+  const borrowedBy = findBorrowers(e.path, allPaths);
   return {
     ...e,
     dirtyCount,
     precious,
     merged,
     inUse,
-    needsForce,
+    ignoredOther,
+    borrowedBy,
     kind: classify({
       merged,
       dirtyCount,
@@ -248,6 +250,8 @@ function inspectWorktree(e, { mergedPrs, cwds, now }) {
       locked: e.locked,
       inUse,
       recent,
+      ignoredOther,
+      borrowedBy,
     }),
   };
 }
@@ -282,9 +286,12 @@ function printLocked(locked) {
     console.log("## 使用中（他のセッションが使っている。触らない）");
     for (const r of locked) {
       console.log(`  ${path.basename(r.path)}  [${r.branch ?? "detached"}]`);
-      console.log(
-        `    ${r.locked ?? "中で動いているプロセスがある（デスクトップアプリのセッション等）"}`,
-      );
+      const reason =
+        r.borrowedBy.length > 0
+          ? `他の worktree が symlink で借りている: ${r.borrowedBy.map((p) => path.basename(p)).join(", ")}`
+          : (r.locked ??
+            "中で動いているプロセスがある（デスクトップアプリのセッション等）");
+      console.log(`    ${reason}`);
     }
     console.log("");
     console.log(
@@ -297,12 +304,18 @@ function printBlocked(blocked) {
   if (blocked.length > 0) {
     console.log("");
     console.log(
-      "## 触らない（未コミットの変更、または取り直しの効かないデータがある）",
+      "## 触らない（未コミットの変更、取り直しの効かないデータ、作り直せる物の一覧に無い無視ファイルのどれかがある）",
     );
     for (const r of blocked) {
       const why = [];
       if (r.precious.length > 0) why.push(`データ: ${r.precious.join(", ")}`);
       if (r.dirtyCount > 0) why.push(`未コミット${r.dirtyCount}件`);
+      if (r.ignoredOther === null)
+        why.push("git が無視するファイルを読めなかった");
+      else if (r.ignoredOther.length > 0)
+        why.push(
+          `作り直せる物の一覧に無い無視ファイル: ${r.ignoredOther.join(", ")}`,
+        );
       console.log(
         `  ${path.basename(r.path)}  [${r.branch ?? "detached"}]  ${why.join(" / ")}`,
       );
@@ -346,14 +359,11 @@ function printRemovable(removable) {
   if (removable.length > 0) {
     console.log("");
     console.log(
-      "## 片付けてよい（PRマージ済み・未コミットなし・データなし・使用中のプロセスなし）",
+      "## 片付けてよい（PRマージ済み・未コミットなし・データなし・使用中のプロセスなし・無視ファイルは作り直せる物だけ・借りている worktree なし）",
     );
     for (const r of removable) {
-      // node_modules 等が残っているものは --force が無いと
-      // "Directory not empty" で失敗する
-      console.log(
-        `  git worktree remove ${r.needsForce ? "--force " : ""}${r.path}`,
-      );
+      // --force は付けない。無視ファイルは作り直せる物だけなので、git が一緒に消す
+      console.log(`  git worktree remove ${r.path}`);
     }
     console.log("");
     console.log(
@@ -374,7 +384,10 @@ function main() {
   const cwds = listProcessCwds();
   const now = Date.now();
 
-  const rows = entries.map((e) => inspectWorktree(e, { mergedPrs, cwds, now }));
+  const allPaths = parseWorktrees(porcelain).map((e) => e.path);
+  const rows = entries.map((e) =>
+    inspectWorktree(e, { mergedPrs, cwds, now, allPaths }),
+  );
 
   const groups = {
     removable: rows.filter((r) => r.kind === "removable"),
