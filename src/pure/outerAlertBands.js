@@ -28,3 +28,15 @@ export const OUTER_ALERT_PAST_PERIOD = Object.freeze({
 
 /** 直近の集計の窓の日数。30日たつまでは「n件中m件（X%、○日分）」と日数を添える（spec FR-1 を 2026-12-09 に替えた、オーナーの「割合も載せる」） */
 export const OUTER_ALERT_WINDOW_DAYS = 30;
+
+/** 全国の全レースの3着内の割合（同じ確認の期、新人の艇を除く。帯の実績と同じ期間）。AI予想タブの札の比べる相手 */
+export const OUTER_ALERT_BASE_TOP3 = Object.freeze({ 5: 0.382, 6: 0.304 });
+
+/** 行から、アラートの艇 [{boat, past}]（無ければ空） */
+export function alertBoatsOf(row) {
+  return [5, 6].flatMap((boat) => {
+    const band = row?.[`alert${boat}_band`];
+    const past = band == null ? null : OUTER_ALERT_BAND_PAST[boat][band];
+    return past ? [{ boat, past }] : [];
+  });
+}

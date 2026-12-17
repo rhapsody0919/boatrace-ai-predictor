@@ -13,6 +13,8 @@ import { useEffect, useRef, useState } from "react";
 import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
 import OuterAlertOneWin from "./OuterAlertOneWin";
+import OuterAlertBadgeCard from "./OuterAlertBadgeCard";
+import { alertBoatsOf } from "../../pure/outerAlertBands.js";
 import { BOAT_COLORS } from "../../utils/colors";
 import InlineFetchError from "../InlineFetchError";
 import { isBetJudgeable } from "../../utils/raceOutcome";
@@ -101,6 +103,7 @@ function useRookieFacts(raceId, row) {
 
 function FinishRows({ raceId, row, players }) {
   const facts = useRookieFacts(raceId, row);
+  const alertBoats = new Set(alertBoatsOf(row).map((a) => a.boat));
   // 新人の艇も C1 の値（オーナー 12/10「C1 にそろえる」、研究が確認の期で新人の較正を測り事前の線の内）。新人の印だけ添える
   const rookie = (b) => row.p_top3_rookie?.[b - 1] != null;
   const vals = (b) => [row.p_win[b - 1], row.p_top2[b - 1], row.p_top3[b - 1]];
@@ -137,6 +140,7 @@ function FinishRows({ raceId, row, players }) {
               <BoatBadge n={b} size="sm" />
               <span>
                 <span translate="no">{p?.name ?? `${b}号艇`}</span>
+                {alertBoats.has(b) && <span className="oapc-alert-tag">アラート</span>}
                 <small>
                   {[p?.grade, r && "新人"].filter(Boolean).join("・")}
                 </small>
@@ -171,6 +175,9 @@ function FinishRows({ raceId, row, players }) {
           </div>
         );
       })}
+      {alertBoats.size > 0 && (
+        <p className="oapc-sum">アラートの割合は、同じくらいの見込みだった過去の実績です。この表の%は、今日の AI の見込みです。</p>
+      )}
       {facts.status === "error" && <InlineFetchError message="新人の記録を読み込めませんでした" />}
       {/* 注は新人の1行を出したときだけ（文は wording-editor を通した文。12/10 の承認の文を 12/12 に「前日まで」と「N走中n回」へ改めた、ファン評価の P1・P3）。
           rookie_daily がまだ無い（朝の生成の前）ときに、指す行の無い注を出さない（ファン評価 12/12 の P2） */}
@@ -393,6 +400,7 @@ export default function OuterAlertPredictionCards({ raceId, players = [], result
           ・この組の見込み <span className="oapc-nw">{pct1(ranked[resAt].p)}（120通りの{rankText}）</span>
         </p>
       )}
+      <OuterAlertBadgeCard row={state.row} players={players} />
       <div className="oapc" id="ai-prediction-finish">
       <FinishRows raceId={raceId} row={state.row} players={players} />
       <FirstSecond p={state.row.p_trifecta} res={resAt >= 0 ? res : null} />
