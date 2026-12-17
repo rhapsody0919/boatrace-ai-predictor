@@ -301,9 +301,14 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 2px;
+  gap: var(--spacing-1);
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
+}
+
+/* 級のセルは下寄せ: 札・F・L の印の段数が艇ごとに違っても、勝率の数字が6艇とも1本の横の線にそろう（375px の撮り、取りまとめ・visual-designer 2026-12-17） */
+.drt-table td:has(.drt-grade) {
+  vertical-align: bottom;
 }
 
 /* 札の字の大きさは入れ物に合わせる（1280px 以上は 13px、RaceDetailPage.css） */
