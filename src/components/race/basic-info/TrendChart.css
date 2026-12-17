@@ -583,15 +583,15 @@
   }
 
   /* 選手ページの2つの図は箱が 289〜317px（0.84〜0.92 倍）まで縮むので、座標の字をさらに上げる（ほかのファイルの規則に勝つよう svg を付けた） */
-  .racer-official-chart svg .trc-tick,
-  svg .rps-latest-value {
+  .trc-svg:has(.rps-latest-value) .trc-tick,
+  .trc-svg .rps-latest-value {
     font-size: 12.5px;
   }
 
-  svg .racer-run-label,
-  .racer-run-trend svg .trc-tick,
-  .racer-run-trend svg .trc-axisnote,
-  .racer-run-trend svg .tl-end-value {
+  .trc-svg:has(.racer-run-label) .trc-tick,
+  .trc-svg:has(.racer-run-label) .trc-axisnote,
+  .trc-svg:has(.racer-run-label) .tl-end-value,
+  .trc-svg .racer-run-label {
     font-size: 13.5px;
   }
 }
