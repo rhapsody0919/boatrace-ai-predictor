@@ -107,7 +107,7 @@ export async function motorListScene(extra = {}) {
     todayRow(2, { sample_count: 4, power_index: 9.5, ...extra[2] }),
     todayRow(3, { sample_count: 13, power_index: -0.04, ...extra[3] }),
   ];
-  return drawMotor({ breakdown, selectedRace: "2026-11-20-15-03" }, (c) => ({
+  return drawMotor({ breakdown, selectedRace: "2026-11-20-15-03" }, (c, v, view) => withOpenedSourceNote(c, view, {
     heads: texts(c, ".motor-ranking-table thead th"),
     // 値（.motor-power-value）と走数（.motor-power-n、M2）を分けて取る。text はセル全体の字
     power: [...c.querySelectorAll("td.power-index")].map((td) => ({
@@ -122,6 +122,18 @@ export async function motorListScene(extra = {}) {
   }));
 }
 
+/**
+ * 表の下の出典の注記は1行＋「?」に畳んである（オーナー 2026-12-17）。全文は「?」を押した吹き出しの中にあるので、
+ * 押して開き、吹き出しの字を text・notes に足す（全文が読める、を今までどおり見る。見る場所を移しただけで、期待は変えない）
+ */
+async function withOpenedSourceNote(c, view, base) {
+  const button = c.querySelector(".motor-official-source-note .term-hint__button");
+  if (!button) return base;
+  await view.act(() => button.dispatchEvent(new view.window.MouseEvent("click", { bubbles: true })));
+  const popovers = [...view.window.document.querySelectorAll(".term-hint__popover")].map((el) => el.textContent);
+  return { ...base, text: base.text + popovers.join(""), ...(base.notes ? { notes: [...base.notes, ...popovers] } : {}) };
+}
+
 /** 過去レース（公式の値）の一覧。2連率・3連率が公式 0 の艇を含む */
 export async function pastListScene() {
   const breakdown = [1, 2].map((boat) => todayRow(boat, {
@@ -132,7 +144,7 @@ export async function pastListScene() {
     race_count: boat === 1 ? 0 : 20,
     first_place_count: boat === 1 ? 0 : 4,
   }));
-  return drawMotor({ breakdown, selectedRace: "2026-10-06-15-07" }, (c) => ({ text: c.textContent }));
+  return drawMotor({ breakdown, selectedRace: "2026-10-06-15-07" }, (c, v, view) => withOpenedSourceNote(c, view, { text: c.textContent }));
 }
 
 // ---- モータ情報（ドリルダウン） ----
