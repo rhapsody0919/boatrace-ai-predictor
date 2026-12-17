@@ -66,6 +66,12 @@ const startTimingOf = (run, boat) => ({
 });
 
 /**
+ * 走のレースのグレード（tablesFromRacerRuns の gradeOf）。古い読みの races.race_grade と同じ値は race_facts.official_grade
+ * （本体は officialOverride ?? races.race_grade、kb はその日の格。マイグレーション 223）。race_facts.race_grade は勝率の点の格で使わない
+ */
+export const officialGradeOf = (run) => run.race?.official_grade ?? null;
+
+/**
  * @param {Array<object>} runs get_racer_runs の行（race_id の順）
  * @param {(run: object) => string|null} gradeOf 走のレースのグレード
  * @returns {{ entries: Array<object>, raceRows: Array<object>, resultRows: Array<object>,
