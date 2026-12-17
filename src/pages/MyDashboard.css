@@ -452,6 +452,11 @@
   cursor: pointer;
 }
 
+.my-part__menu-moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
 .my-part__menu button:disabled {
   opacity: 0.4;
   cursor: default;

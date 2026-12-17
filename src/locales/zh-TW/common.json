@@ -5604,6 +5604,8 @@
       "w4": "全寬"
     },
     "menuDown": "下移",
+    "menuTop": "移至最前",
+    "menuBottom": "移至最後",
     "menuRemove": "從我的看板移除",
     "toast": {
       "removed": "已將{{name}}從我的看板移除",

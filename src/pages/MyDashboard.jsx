@@ -223,6 +223,7 @@ export default function MyDashboard() {
                   onDetail={() => trackEvent("my_part_click", { part_type: item.card })}
                   editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
                   onUp={() => moveTo(key, keys[i - 1])} onDown={() => moveTo(key, keys[i + 1])}
+                  onTop={() => moveTo(key, keys[0])} onBottom={() => moveTo(key, keys[keys.length - 1])}
                   onRemove={() => removePart(i)} lifted={drag?.key === key} grabbed={grabbed === key}
                   gripProps={gripProps(key, i)}>
                   <PartBody card={item.card} params={item.params} />

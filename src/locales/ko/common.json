@@ -5604,6 +5604,8 @@
       "w4": "전체"
     },
     "menuDown": "아래로",
+    "menuTop": "맨 앞으로",
+    "menuBottom": "맨 끝으로",
     "menuRemove": "마이 보드에서 빼기",
     "toast": {
       "removed": "{{name}}을(를) 마이 보드에서 뺐습니다",
