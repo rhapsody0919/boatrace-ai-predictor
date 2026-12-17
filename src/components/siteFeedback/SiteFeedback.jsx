@@ -98,6 +98,8 @@ function useShrinkOnScroll() {
       repick();
       const atEnd =
         y + window.innerHeight >= document.documentElement.scrollHeight - NEAR_BOTTOM;
+      // 数字の表が右端まで届くページ（site-fb-quiet）は、読み終えた所だけで出す。印は CSS が読む
+      document.body.classList.toggle("site-fb-at-end", atEnd);
       if (y < NEAR_TOP || atEnd) setMini(false);
       if (pos === lastPos) return;
       const nowDown = pos > lastPos;
@@ -119,6 +121,7 @@ function useShrinkOnScroll() {
     return () => {
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
+      document.body.classList.remove("site-fb-at-end");
     };
   }, []);
   return mini;
