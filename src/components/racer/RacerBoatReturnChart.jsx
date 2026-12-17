@@ -7,14 +7,16 @@
  */
 import { useState } from "react";
 import { endLabelLayout } from "../../pure/endLabelLayout.js";
+import { useBoxWidth } from "../../hooks/useBoxWidth.js";
 import "../common/TrendLegend.css";
 
-const W = 340;
+// 座標の幅 W は枠の幅（useBoxWidth）。字は画面の上でスマホ 11px・PC 13px。枠が測れる前だけ W0
+const W0 = 340;
 const H = 224;
 const PAD = { l: 48, r: 82, t: 26, b: 42 };
 const STEPS = [50, 100, 250, 500, 1000, 2500, 5000];
 
-function scaleOf(points) {
+function scaleOf(points, W) {
   const max = Math.max(150, ...points.flatMap((p) => [p.win, p.place]));
   const step = STEPS.find((s) => (max * 1.08) / s <= 5) ?? 10000;
   const hi = Math.ceil((max * 1.08) / step) * step;
@@ -28,7 +30,7 @@ function scaleOf(points) {
 const linePoints = (points, key, x, y) => points.map((p, i) => `${x(i)},${y(p[key])}`).join(" ");
 
 /** いちばん大きい単勝の払戻の走に、空いている側へ引き出し線で日付を置く */
-function TopMark({ points, x, y }) {
+function TopMark({ points, x, y, W, fs }) {
   let top = -1;
   points.forEach((p, i) => {
     if (p.bigWin && (top < 0 || p.bigWin > points[top].bigWin)) top = i;
@@ -42,7 +44,7 @@ function TopMark({ points, x, y }) {
   return (
     <g>
       <line x1={px} y1={py + (below ? 4 : -4)} x2={lx} y2={ly + (below ? -11 : 3)} stroke="var(--text-secondary)" />
-      <text x={lx} y={ly} textAnchor="middle" fontSize={10.5} fill="var(--text-primary)">
+      <text x={lx} y={ly} textAnchor="middle" fontSize={fs} fill="var(--text-primary)">
         {points[top].date}
       </text>
     </g>
@@ -51,7 +53,7 @@ function TopMark({ points, x, y }) {
 
 const pct = (v) => `${Math.round(v).toLocaleString("ja-JP")}%`;
 
-function EndLabels({ last, x, y, index }) {
+function EndLabels({ last, x, y, index, fs }) {
   const lx = x(index) + 6;
   // 2つの札が近いときは、推移の図に共通の endLabelLayout で上下に離す（札の間 14px、図の外へ出さない）
   const ends = endLabelLayout(
@@ -65,7 +67,7 @@ function EndLabels({ last, x, y, index }) {
     <g key={e.key} className="tl-end">
       {e.yy !== e.y && <line x1={x(index) + 3} y1={e.y} x2={lx - 2} y2={e.yy} className="tl-leader" />}
       <circle cx={x(index)} cy={e.y} r={e.r} className={e.className} />
-      <text x={lx} y={e.yy + 4} className={`tl-end-value ${e.className}`}>
+      <text x={lx} y={e.yy + 4} className={`tl-end-value ${e.className}`} style={{ fontSize: fs }}>
         {e.text}
       </text>
     </g>
@@ -73,14 +75,15 @@ function EndLabels({ last, x, y, index }) {
 }
 
 /** 押した位置にいちばん近い点の添字（viewBox の座標に直して比べる） */
-function nearestIndex(event, points, x) {
+function nearestIndex(event, points, x, W) {
   const box = event.currentTarget.getBoundingClientRect();
   const vx = ((event.clientX - box.left) / box.width) * W;
   return points.reduce((best, _, i) => (Math.abs(x(i) - vx) < Math.abs(x(best) - vx) ? i : best), 0);
 }
 
 export default function RacerBoatReturnChart({ points }) {
-  const { x, y, ticks } = scaleOf(points);
+  const [ref, W, fs] = useBoxWidth(W0);
+  const { x, y, ticks } = scaleOf(points, W);
   const last = points.length - 1;
   const [pick, setPick] = useState(null);
   // 押した位置が点の数を超えたら最新の点にする（key で作り直すが、念のため範囲に収める）
@@ -91,16 +94,16 @@ export default function RacerBoatReturnChart({ points }) {
       <p className="rbr-readout" aria-live="polite">
         {points[at].n}走目（{points[at].date}）単勝 {pct(points[at].win)}・複勝 {pct(points[at].place)}
       </p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="rbr-chart" role="img" aria-label="単勝・複勝の回収率の通算の推移。押すとその走の値を上に出す" onClick={(e) => setPick(nearestIndex(e, points, x))}>
+      <svg ref={ref} viewBox={`0 0 ${W} ${H}`} className="rbr-chart" style={{ maxWidth: "none" }} role="img" aria-label="単勝・複勝の回収率の通算の推移。押すとその走の値を上に出す" onClick={(e) => setPick(nearestIndex(e, points, x, W))}>
       {ticks.map((v) => (
         <g key={v}>
           <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="var(--border-hairline)" />
-          <text x={PAD.l - 4} y={y(v) + 4} textAnchor="end" fontSize={11} fill="var(--text-secondary)">
+          <text x={PAD.l - 4} y={y(v) + 4} textAnchor="end" fontSize={fs} fill="var(--text-secondary)">
             {v.toLocaleString("ja-JP")}
           </text>
         </g>
       ))}
-      <text x={PAD.l - 4} y={PAD.t - 12} textAnchor="end" fontSize={11} fill="var(--text-secondary)">
+      <text x={PAD.l - 4} y={PAD.t - 12} textAnchor="end" fontSize={fs} fill="var(--text-secondary)">
         （%）
       </text>
       <line x1={PAD.l} x2={W - PAD.r} y1={y(100)} y2={y(100)} stroke="var(--text-secondary)" strokeDasharray="4 3" />
@@ -110,10 +113,10 @@ export default function RacerBoatReturnChart({ points }) {
         p.bigWin ? <circle key={p.raceId} cx={x(i)} cy={y(p.win)} r={3} fill="var(--surface-card)" stroke="var(--text-primary)" strokeWidth={1.2} /> : null,
       )}
       <line x1={x(at)} x2={x(at)} y1={PAD.t} y2={H - PAD.b} stroke="var(--text-secondary)" strokeWidth={0.8} />
-      <TopMark points={points} x={x} y={y} />
-      <EndLabels last={points[last]} x={x} y={y} index={last} />
+      <TopMark points={points} x={x} y={y} W={W} fs={fs} />
+      <EndLabels last={points[last]} x={x} y={y} index={last} fs={fs} />
       {dateTicks.map((i) => (
-        <text key={i} x={x(i)} y={H - 22} textAnchor="middle" fontSize={11} fill="var(--text-secondary)">
+        <text key={i} x={x(i)} y={H - 22} textAnchor="middle" fontSize={fs} fill="var(--text-secondary)">
           <tspan x={x(i)}>{points[i].n}走目</tspan>
           <tspan x={x(i)} dy={14}>{points[i].date}</tspan>
         </text>

@@ -51,7 +51,12 @@ function WindDiagram() {
   const { t } = useTranslation();
   return (
     <div className="wie-diagram">
-      <svg viewBox="0 0 160 64" width="160" height="64" aria-hidden="true">
+      {/* 箱の幅に追従する（幅 100%、最大 240px ＝ 1.5 倍で字は画面で 13.5px。160px 固定だと字が 9px 止まりだった） */}
+      <svg
+        viewBox="0 0 160 64"
+        style={{ width: "100%", maxWidth: 240, height: "auto" }}
+        aria-hidden="true"
+      >
         <rect
           x="1"
           y="1"
