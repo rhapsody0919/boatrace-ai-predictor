@@ -76,21 +76,26 @@ function useRankViews(racerId) {
   return [state, retry];
 }
 
+// 左が1位・右が下位（オーナー 2026-12-17「右が一位は感覚とズレる」）。組み立て（racerRankView.js）は右が上位なので、反転はここだけで行う
 function Strip({ view }) {
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
+  const flip = (x) => 1 - x;
   return (
     <div className="racer-rank-strip" aria-hidden="true">
       <div className="racer-rank-bars">
-        {view.bars.map((h, i) => (
+        {[...view.bars].reverse().map((h, i) => (
           <i key={i} style={{ height: `${Math.max(4, h * 100)}%` }} />
         ))}
       </div>
-      <span className="racer-rank-median" style={{ left: pct(view.median) }} />
+      <span className="racer-rank-median" style={{ left: pct(flip(view.median)) }} />
       {view.band && (
-        <span className="racer-rank-band" style={{ left: pct(view.band.left), width: pct(view.band.width) }} />
+        <span
+          className="racer-rank-band"
+          style={{ left: pct(flip(view.band.left + view.band.width)), width: pct(view.band.width) }}
+        />
       )}
-      <span className="racer-rank-pin" style={{ left: pct(view.dot) }} />
-      <span className="racer-rank-dot" style={{ left: pct(view.dot) }} />
+      <span className="racer-rank-pin" style={{ left: pct(flip(view.dot)) }} />
+      <span className="racer-rank-dot" style={{ left: pct(flip(view.dot)) }} />
     </div>
   );
 }
@@ -126,6 +131,10 @@ function MetricRow({ metric, view }) {
         </span>
       </div>
       <Strip view={view} />
+      <div className="racer-rank-ends" aria-hidden="true">
+        <span>1位</span>
+        <span>{view.of.toLocaleString()}位</span>
+      </div>
       <p className="racer-rank-line">
         <b>
           {view.tied > 1 ? "同率 " : ""}
@@ -181,7 +190,7 @@ export default function RacerRankSection({ racerId, racerName }) {
         <div className="racer-rank-groups">
           {groups.map((g) => (
             <div key={g} className="racer-rank-group">
-              <h3>{g}<span className="racer-rank-axis" aria-hidden="true">左が下位・右が上位</span></h3>
+              <h3>{g}</h3>
               <ul>
                 {METRICS.filter((m) => m.group === g).map((m) => (
                   <MetricRow key={m.key} metric={m} view={views[m.key]} />
