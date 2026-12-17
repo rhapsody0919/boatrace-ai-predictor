@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { RookieBadge } from "./RacerGradeBadge";
 import FavoriteStarButton from "../common/FavoriteStarButton.jsx";
 import "./RacerProfileHeader.css";
 import { formatRacerKana } from "../../utils/racerName";
@@ -105,6 +106,7 @@ export default function RacerProfileHeader({
           </span>
         )}
         {grade && <span className="racer-profile-header-grade">{grade}</span>}
+        <RookieBadge key={racerId} racerId={racerId} />
         <PcFacts wide={wide} profile={profile} racerId={racerId} />
         {isInya && <InyaBadge t={t} facts={inyaFacts} />}
       </div>

@@ -917,6 +917,11 @@
     "badgeAria": "Front-taker (racer who often takes an inner course than their lane)",
     "facts": "Front-taking: {{taken}} of {{runs}} races"
   },
+  "rookieBadge": {
+    "year": "Year {{year}}",
+    "aria": "Rookie (year {{year}})",
+    "more": "A guide to years since debut. Registration term {{period}} (the official registration term) is year 1 if it is the latest term in our data or the one before it, and year 2 if it is 2–3 terms back. This differs slightly from \"Rookie\" in the Boat 5 / Boat 6 alert (2 years from the first start). Until racers of a new term are added to our data, the badge can show for one term longer"
+  },
   "racerFrontTaking": {
     "title": "Front-taking tendency",
     "noRuns": "There are 0 runs from lanes 2–6 with a recorded entry course.",

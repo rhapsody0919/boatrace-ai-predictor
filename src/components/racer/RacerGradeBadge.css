@@ -40,3 +40,26 @@
   box-shadow: inset 0 0 0 var(--border-width-1)
     color-mix(in srgb, var(--text-secondary) 40%, transparent);
 }
+
+/* 新人の札（オーナー 2026-12-17「B2 実線の丸い枠」）。選手ページの見出しでは級（青の塗り）・支部（灰の細い枠）の丸い札と並ぶので、
+   高さは隣の札にそろえ（line-height は持たず本文から受け継ぎ、行の高さまで伸ばす。隣の札と同じ。visual-designer 2026-12-17）、見分けは「塗りなし・濃い実線・太字」で付ける。青は4号艇・イン屋・G2 と紛れるので使わない（visual-designer の審査）。
+   枠は --text-secondary、字は --text-primary。札と「?」は1つの箱に入れ、折り返す列で「?」だけが次の行へ落ちないようにする */
+.rookie-badge-wrap {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  white-space: nowrap;
+}
+
+.rookie-badge {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  flex-shrink: 0;
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 var(--border-width-1) var(--text-secondary);
+}
