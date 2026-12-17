@@ -19,7 +19,7 @@
 | B `run_facts`＋`race_facts.technique` から、racer_recent_form と同じ型の新しい表 | 代案 | kb の時代も含められ、帯で呼ぶので8秒の打ち切りに強い。表・RPC・Cron が増える。A の日次の計算が遅いと分かったときの退路 |
 
 ### A の限り（審査で見てほしい点）
-- この表の元は `races`・`race_results`・`race_entries`（本体）。run_facts の kb の時代（〜2025-12-02）は入らない。直近365日の窓は今日から数えて本体の範囲に収まる見込みだが、**`races` の最古の日は未確認**（本番で `min(race_date)`）。2025-12-03 より前が無いなら、365日の窓は 2026-12-03 までは満たされない（今日 2026-12-17 は満たす）。窓は実際には「今日−365日〜昨日」（進入の値は K の同期の後に入り、13:00 に回る）。母数は `winning_technique` と `actual_course_1` が入ったレースだけで、K の同期が欠けた日は分子と母数の両方から落ちる（率はずれず n が小さくなる。「?」に書く）
+- この表の元は `races`・`race_results`・`race_entries`（本体）。run_facts の kb の時代（〜2025-12-02）は入らない。直近365日の窓は今日から数えて本体の範囲に収まる見込みだが、**`races` の最古の日は 2025-12-02（59,184 レース。窓口の本番の読み取り、2026-12-17）**。直近365日の窓（2025-12-17〜）は本体の範囲に収まる。窓は実際には「今日−365日〜昨日」（進入の値は K の同期の後に入り、13:00 に回る）。母数は `winning_technique` と `actual_course_1` が入ったレースだけで、K の同期が欠けた日は分子と母数の両方から落ちる（率はずれず n が小さくなる。「?」に書く）
 - 計算は全表1回の関数（帯に分けない）。足す4列は既存の FILTER 式と同じ型で、行数も同じ。所要の増えは小さい見込みだが**未測定**
 - 行は「地力窓（全期間）に走のある選手×コース」。365日に走が無い行は runs_365 = 0 で、読み手が外す
 - 当てた直後から次の 13:00 の実行までは全行が runs_365 = 0。読み手は全行0を「まだ集計していません」にする
@@ -58,7 +58,7 @@ cutoff AS (SELECT ((now() AT TIME ZONE 'Asia/Tokyo')::date - 90) AS d90,
   COUNT(*) FILTER (WHERE w2.race_date >= c.d365 AND w2.winning_technique = '差し' AND w2.is_self_win)::INTEGER
 ```
 
-- `winning_technique` の文字列（'まくり差し'・'差し'）は `src/pure/techniqueNames.js` の表記と同じ。**本番の `race_results.winning_technique` の実際の値の一覧は未確認**（適用前に `SELECT winning_technique, count(*) … GROUP BY 1` を claude_ro で見る。'まくり差し' が別の綴りなら0件のまま黙って通る）
+- `winning_technique` の文字列（'まくり差し'・'差し'）は `src/pure/techniqueNames.js` の表記と同じ。**本番の値は確かめ済み**（窓口、claude_ro の読み取りだけ、2026-12-17 22時台）: 逃げ 31038・まくり 9201・差し 7147・まくり差し 6962・抜き 3646・恵まれ 482・NULL 8・逃げ抜き 1。'まくり'・'まくり差し'・'差し' の表記は案と一致。NULL 8 件と「逃げ抜き」1 件はどの分子にも入らず害は無い見込み。**全体の件数と分子の和を突き合わせる確かめは、この9件ぶんずれうる**ので、式は「全体 − NULL − 逃げ抜き（の走数ぶん）」で照らす
 - `REVOKE ALL … FROM PUBLIC, anon, authenticated`。`GRANT EXECUTE … TO service_role` は 098 に無いが、明示しても害は無いので足す
 
 ## 日次の書き手の変更（案）
@@ -75,7 +75,7 @@ cutoff AS (SELECT ((now() AT TIME ZONE 'Asia/Tokyo')::date - 90) AS d90,
 - 画面は ja のみ、「結果を保証しない」と「投票は日本国内に住む20歳以上」、名前に `translate="no"`、失敗は `InlineFetchError`、0行は「まだ集計していません」
 
 ## 適用と戻し
-1. 事前（claude_ro、読み取りだけ）: 上の `winning_technique` の値の一覧、`races` の最古の日、現在の `compute_racer_course_technique_stats` の所要
+1. 事前（claude_ro、読み取りだけ。**済み 2026-12-17**）: `winning_technique` の値の一覧（上の表記と一致）、`races` の最古の日（2025-12-02）、`md5(prosrc)` = `1326878b43067b711178bde03ed807e0`（187 の注釈と一致、DROP→CREATE の前提を満たす）。**所要は測れていない**（関数は表に書き込むので本番では回せない）。今の約27秒（cron の記録）のままにし、適用の後の最初の日次の記録で測る
 2. 書き込み: マイグレーション（人の PR）→ オーナーの db-apply → 次の日次の実行 → 値の確かめ（3つの決まり手の分子の和が、同じ窓の全体の件数と合うか）→ 画面の PR
 3. 事後: 新しい4列が NOT NULL で、CHECK が効く。anon の SELECT が true（既存のポリシーのまま）。関数の proconfig が `search_path=public, pg_temp`。
 4. 戻し（**順を守る**。逆にすると 13:00 の日次が落ちる。日次は /today の材料）: ①画面を外す → ②検査を外した書き手を出し、本番の SHA で入ったことを確かめる → ③1つのトランザクションで `DROP FUNCTION` → 098 の本文で `CREATE`（`SET search_path = public, pg_temp` つき）→ `REVOKE` → `COMMENT` → `ALTER TABLE … DROP COLUMN` ×4（CHECK は列と一緒に消える）→ ④13:00 の実行と `window_end` を確かめる。13:00 の前後には当てない。事後は proconfig が `search_path=public, pg_temp` か、本文の md5 が `1326878b…` か
@@ -87,5 +87,5 @@ cutoff AS (SELECT ((now() AT TIME ZONE 'Asia/Tokyo')::date - 90) AS d90,
 - 本体の表（2025-12〜）で、REPORT の写し（公式 K・B の 2024-10〜2026-09）と同じ値・同じ順位になるか
 - 物差し（全国平均の縦線の目盛り 0〜14%）が本物の分布に合うか
 - 載る人数（コース群で90走以上）
-- A の計算の所要時間（関数は全期間を読み、1000行のページごとに評価し直す。今の約27秒・300秒は `api/cron/racer-course-technique-stats.js` による）
+- A の計算の所要時間（本番では測れない。適用の後の最初の日次の記録で見る。関数は全期間を読み、1000行のページごとに評価し直す。今の約27秒・300秒は `api/cron/racer-course-technique-stats.js` による）
 - **B へ移る線**（目安、根拠なし）: RPC の1ページが4秒を超える、または日次全体が150秒を超える
