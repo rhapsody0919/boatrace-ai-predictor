@@ -29,6 +29,12 @@
   color: var(--text-primary);
 }
 
+/* 30走未満の行は率も出走数も薄い字（6艇の表・逃げ率の行と同じ --text-muted。全体の行も30走未満なら薄く） */
+.racer-cond-table .racer-cond-row--few td,
+.racer-cond-table .racer-cond-overall.racer-cond-row--few td {
+  color: var(--text-muted);
+}
+
 .racer-cond-table .racer-cond-group td {
   padding-top: var(--spacing-3);
   font-size: var(--font-size-xs);
