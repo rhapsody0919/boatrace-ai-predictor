@@ -1,6 +1,7 @@
 /**
  * 選手ページの「全選手の中の順位」の画面用の組み立て（純関数。承認 2026-12-16 の案A）。
- * 順位・幅の計算の本体は src/pure/racerRank.js。ここは「分布の棒・本人の位置・幅の帯」を 0〜1（右が上位）にそろえる。
+ * 順位・幅の計算の本体は src/pure/racerRank.js。ここは「分布の棒・本人の位置・幅の帯」を 0〜1（1 が最も良い側）にそろえる。
+ * 向き: ここでは良い側を 1（右）で返す。画面は左が1位なので、左右の反転は RacerRankSection.jsx の Strip の1か所だけで行う（ここでは反転しない。二重に反転しない）。
  * 軸は全員の値の 1〜99% 点の間（外れ値で棒がつぶれないため。目安・根拠なし）。
  */
 import {
@@ -22,7 +23,7 @@ const quantile = (sorted, q) =>
  * @returns {null | {rank:number, tied:number, of:number, topPercent:number,
  *   interval:{low:number, high:number}|null, value:number, n:number,
  *   bars:number[], dot:number, band:{left:number,width:number}|null, median:number}}
- *   本人が足切りの線に届かない・値が無いときは null。位置は 0〜1（1 が最も良い側）
+ *   本人が足切りの線に届かない・値が無いときは null。位置は 0〜1（1 が最も良い側。画面に出すときは Strip が反転して左を1位にする）
  */
 export function buildRankView(key, rows, racerId, { iterations } = {}) {
   const entries = listedEntries(key, rows);
