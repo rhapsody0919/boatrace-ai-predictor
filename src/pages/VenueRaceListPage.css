@@ -133,7 +133,9 @@
    は見出しの下の余白から取る（戻るリンクの下 1rem と見出しの下 1.5rem が重なって約2rem空いていた）。
    リンクは要約に付ける */
 .venue-race-list-container
-  .page-header:has(+ .venue-summary-lines + .venue-race-list__course-link) {
+  .page-header:has(+ .venue-summary-lines + .venue-race-list__course-link),
+.venue-race-list-container
+  .page-header:has(+ .venue-pc-flat > .venue-pc-flat__main > .venue-summary-lines:first-child + .venue-race-list__course-link) {
   margin-bottom: var(--spacing-2);
 }
 
@@ -156,7 +158,9 @@
 /* 狭い幅は戻るリンクが1行を占め、その下に 1rem あるので、見出しの下をさらに詰める */
 @media (max-width: 480px) {
   .venue-race-list-container
-    .page-header:has(+ .venue-summary-lines + .venue-race-list__course-link) {
+    .page-header:has(+ .venue-summary-lines + .venue-race-list__course-link),
+  .venue-race-list-container
+    .page-header:has(+ .venue-pc-flat > .venue-pc-flat__main > .venue-summary-lines:first-child + .venue-race-list__course-link) {
     margin-bottom: var(--spacing-1);
   }
 }
