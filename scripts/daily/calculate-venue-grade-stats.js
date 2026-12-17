@@ -10,12 +10,19 @@
  *
  * race_gradeは2025-12-03〜2026-02-03の約2ヶ月間NULLになっている欠損期間があるため
  * （2026-02-04以降はNULLゼロ、実データで確認済み）、その期間は集計対象から除外する。
+ *
+ * グレードは公式の大会の格（race_facts.official_grade、223）で分ける（オーナー決定 2026-12-03、
+ * docs/design/race-facts-refund-boats/db-draft.md）。races.race_grade は同じ日に2つの大会がある節（レディース CC・QC シリーズ）を
+ * 1つの格にまとめているので、レディース CC のレースは G2、QC シリーズのレースは G3 に分け直す。
+ * facts の行がまだ無いか、official_grade を書く前の版（rule_version < 5）のレースは races.race_grade で数える（今までと同じ値。
+ * facts が埋まった翌日の集計で直る）。その件数はログに出す
  */
 import { supabase } from "../lib/supabaseClient.js";
 import { toTechniqueKey } from "../lib/winningTechniques.js";
 import { isNoRaceResult, placedRanks } from "../lib/raceOutcomeFilters.js";
 import { upsertChangedRows } from "../lib/unchangedRows.js";
 import { isDirectRun } from "../lib/isDirectRun.js";
+import { venueGradeOf } from "../lib/venueGradeOf.js";
 import { VENUE_GRADE_STATS_SINCE } from "../../src/constants/venueGradeStats.js";
 
 // race_gradeが安定して記録されるようになった日付（それ以前はNULLの欠損期間）。画面の「集計の始まり」と同じ定数を読む
@@ -99,8 +106,7 @@ function tallyWide(stats, venueCode, grade, techKey, payout_trio) {
 }
 
 // 1レースをセルへ数える。対象外なら理由（"noGrade"・"unusable"）を返し、数えたら null
-function tallyRace(stats, r) {
-  const grade = r.race_grade;
+function tallyRace(stats, r, grade) {
   if (!grade || !GRADE_KEYS.includes(grade)) {
     return "noGrade";
   }
@@ -177,23 +183,41 @@ export async function calculateVenueGradeStats() {
     supabase
       .from("races")
       .select(
-        "venue_code, race_grade, race_results(rank1, rank2, rank3, winning_technique, payout_trio, is_cancelled, race_status, refund_boats)",
+        "race_id, venue_code, race_grade, race_results(rank1, rank2, rank3, winning_technique, payout_trio, is_cancelled, race_status, refund_boats)",
       )
       .gte("race_date", CLEAN_DATA_SINCE)
       .order("race_id")
       .range(from, to),
   );
 
+  // 公式の大会の格（race_facts は races と外部キーで結ばれていないので別に読み、race_id で引く）
+  const facts = await fetchAll((from, to) =>
+    supabase
+      .from("race_facts")
+      .select("race_id, official_grade, rule_version")
+      .eq("era", "main")
+      .gte("race_date", CLEAN_DATA_SINCE)
+      .order("race_id")
+      .range(from, to),
+  );
+  const factByRace = new Map(facts.map((f) => [f.race_id, f]));
+
   const stats = new Map();
   let skippedNoGrade = 0;
   let skippedUnusable = 0;
+  let gradeFromRaces = 0;
 
   races.forEach((r) => {
-    const skipped = tallyRace(stats, r);
+    const { grade, fromFacts } = venueGradeOf(r, factByRace.get(r.race_id));
+    if (!fromFacts) gradeFromRaces++;
+    const skipped = tallyRace(stats, r, grade);
     if (skipped === "noGrade") skippedNoGrade++;
     else if (skipped === "unusable") skippedUnusable++;
   });
 
+  console.log(
+    `  公式の大会の格が facts に無く races.race_grade で数えたレース: ${gradeFromRaces}件`,
+  );
   console.log(
     `  対象レース: ${races.length}件（race_grade欠損によるスキップ: ${skippedNoGrade}件、中止/不成立等によるスキップ: ${skippedUnusable}件）`,
   );
