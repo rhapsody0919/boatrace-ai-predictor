@@ -142,7 +142,7 @@
 
 .rsc-note-small {
   display: block;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
   /* 「内側な／し」と1文字だけ折れた（BOA-711）。折らないと 375px の列（約38px）から
      はみ出して隣に重なるので、行の長さをそろえて折る（「内側／なし」） */
@@ -401,7 +401,7 @@
    自力で確かめられるようにする（2026-09-24ユーザー指摘） */
 .rsc-baseline {
   display: block;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
   line-height: 1.1;
   /* 375px で「平均／42.4」と折れる列と折れない列が混ざり、行の高さがずれた（BOA-711） */
@@ -412,7 +412,7 @@
    色が見分けにくくても読めるよう文字で添える（BOA-711） */
 .rsc-dir {
   display: block;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-normal);
   color: var(--text-secondary);
   /* 375px の行見出しの列（60px）に1行で入らないので折り返す。行見出しは nowrap なので
