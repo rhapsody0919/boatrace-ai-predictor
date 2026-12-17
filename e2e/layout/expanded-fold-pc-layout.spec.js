@@ -103,7 +103,8 @@ const HIGH = Array.from({ length: 30 }, (_, i) => RACE(1 + (i % 12), 1 + Math.fl
 const LOW = Array.from({ length: 9 }, (_, i) => RACE(13 + (i % 9), 12, hhmm(900 + i * 10), 30, "low"));
 
 test("PC: イン崩れの「残り」を開いても、その節だけ大きく伸びず、一覧を送る箱にする", async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) < 1280, "[画面幅] 3列は 1280px 以上");
+  // 3列は 1280px 以上。組ごとの幅で skip を増やさず、幅をここで 1440 に決めてどの組でも見る
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.route("**/rest/v1/morning_digest_days*", (route) =>
     route.fulfill({
       json: {
