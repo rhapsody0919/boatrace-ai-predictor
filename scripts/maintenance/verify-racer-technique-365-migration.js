@@ -3,12 +3,18 @@
 // 手元の PGlite（外部接続なし）。表・旧関数の本文は 098 のファイルから切り出して使う
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
+import { inspectMigration } from "../lib/dbApplySql.js";
 
-const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
-const m098 = read("../../docs/db-migration/098_morning_data_digest.sql");
-const m238 = read("../../docs/db-migration/238_racer_technique_365.sql");
+const DIR = new URL("../../docs/db-migration/", import.meta.url);
+const read = (num) => {
+  const f = readdirSync(DIR).filter((n) => n.startsWith(`${num}_`) && n.endsWith(".sql"));
+  assert.equal(f.length, 1, `マイグレーション ${num} が1つ見つからない`);
+  return readFileSync(new URL(f[0], DIR), "utf8");
+};
+const m098 = read("098");
+const m238 = read("238");
 const pick = (re) => {
   const m = m098.match(re);
   assert.ok(m, `098 から切り出せない: ${re}`);
@@ -83,4 +89,10 @@ test("2回流しても落ちない・権限は service_role だけ・既定値�
   assert.equal(def.rows[0].c, 0);
   const cfg = await db.query("SELECT proconfig FROM pg_proc WHERE proname='compute_racer_course_technique_stats'");
   assert.deepEqual(cfg.rows[0].proconfig, ["search_path=public, pg_temp"]);
+});
+
+test("238: db-apply の検査で拒否が無く、ファイル自身の BEGIN〜COMMIT で当たる", () => {
+  const r = inspectMigration(m238);
+  assert.deepEqual(r.rejections, []);
+  assert.equal(r.mode, "file-transaction");
 });
