@@ -9,8 +9,8 @@
   color: var(--text-primary); cursor: pointer;
 }
 @supports selector(::details-content) {
-  .today-fold--scroll[open] { display: flex; flex-direction: column; flex: 1 1 0; min-height: 24rem; }
-  .today-fold--scroll[open]::details-content { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+  .today-fold--scroll[open] { display: flex; flex-direction: column; flex: 1 1 0; }
+  .today-fold--scroll[open]::details-content { display: flex; flex-direction: column; flex: 1 1 0; }
   /* 開いたら見出しの行は消し、「閉じる」を一覧の下に置く（一覧を送り切らなくても閉じられる） */
   .today-fold--scroll[open] > summary { display: none; }
   .today-fold__box {

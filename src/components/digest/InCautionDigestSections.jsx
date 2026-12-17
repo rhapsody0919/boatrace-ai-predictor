@@ -11,6 +11,7 @@ import InCautionBadge from "../race/InCautionBadge";
 import TermHintButton from "../race/TermHintButton";
 import InlineFetchError from "../InlineFetchError";
 import DigestSection from "./DigestSection";
+import TodayFold from "./TodayFold";
 import {
   readInCautionNotes,
   summarizeInCautionNotes,
@@ -56,16 +57,19 @@ function RaceFold({ label, races, closed }) {
   const localize = useLocalizedPath();
   if (races.length === 0) return null;
   return (
-    <details className="digest-fold today-caution-races__fold">
-      <summary className="digest-fold__summary">
-        {label} {races.length}件
-      </summary>
+    <TodayFold
+      minWidth={1280}
+      className="digest-fold today-caution-races__fold"
+      summaryClassName="digest-fold__summary"
+      label={`${label} ${races.length}件`}
+      ariaLabel={`${label}のレース`}
+    >
       <ol className="today-caution-races">
         {races.map((r) => (
           <RaceRow key={r.race_id} r={r} closed={closed} t={t} localize={localize} />
         ))}
       </ol>
-    </details>
+    </TodayFold>
   );
 }
 
