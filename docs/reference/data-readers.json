@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3693,
-    "filesWithAccess": 369,
-    "tableReaders": 1085,
+    "sourceFiles": 3695,
+    "filesWithAccess": 371,
+    "tableReaders": 1087,
     "tableWriters": 223,
     "rpcCallers": 69,
     "nameMentions": 339,
@@ -15044,6 +15044,15 @@
           ]
         },
         {
+          "ref": "scripts/maintenance/verify-racer-rank-fetch.js:51",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "*"
+          ],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verifyData/full-picture-scene2-b-10.js:128",
           "op": "rest",
           "via": "rest",
@@ -15089,6 +15098,17 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries11.js:27",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "period_no",
+            "period_year",
+            "racer_id"
+          ]
+        },
+        {
           "ref": "src/services/racerQueries4.js:72",
           "op": "select",
           "via": "client",
@@ -15124,6 +15144,7 @@
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
+            "src/services/racerQueries11.js:27",
             "src/services/racerQueries4.js:72",
             "src/services/racerQueries4.js:79"
           ],
@@ -15139,6 +15160,7 @@
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
+            "src/services/racerQueries11.js:27",
             "src/services/racerQueries4.js:72",
             "src/services/racerQueries4.js:79"
           ],
@@ -15152,6 +15174,7 @@
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
+            "src/services/racerQueries11.js:27",
             "src/services/racerQueries4.js:79"
           ],
           "writers": [],
