@@ -1,4 +1,4 @@
-// /today の PC の外枠。1200px 以上は max-width: min(max(1200px, 画面−240px), 1816px)（/my と同じ式、下限だけ /today の今の幅）。
+// /today の PC の外枠。1280px 以上は max-width: min(max(1200px, 画面−240px), 1816px)（1200〜1279px は今の 1100px のまま）（/my と同じ式、下限だけ /today の今の幅）。
 // 1440px は今のまま（1200）、1920px は 1680px。左右に 120px 残すのは、右下に固定の「ご意見」ボタンが本文の右端に重ならないため（取りまとめの判断 12/18）。
 // 部品ごとの上限: 注目レースの文は 40em（数字の面と2列）、イン崩れの一覧は 1列 480px（余りは会場の表へ）。1200px 未満は今のまま
 import { test, expect } from "../fixtures.js";
@@ -22,6 +22,9 @@ async function openToday(page, width) {
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const { width, frame } of [
+  { width: 1200, frame: 1100 }, // 1280px 未満は今のまま（画面いっぱいにして「ご意見」ボタンが重なるのを避ける）
+  { width: 1279, frame: 1100 },
+  { width: 1280, frame: 1200 },
   { width: 1440, frame: 1200 },
   { width: 1920, frame: 1680 },
 ]) {
