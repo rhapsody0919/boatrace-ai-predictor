@@ -233,6 +233,8 @@
   --font-size-pc-note: 0.875rem; /* 14px - 注・凡例・補足 */
   --font-size-pc-body: 1rem; /* 16px - 本文 */
   --font-size-pc-num: 1.125rem; /* 18px - 表の数字 */
+  /* 表の最小の字: スマホ・タブレット（1199px 以下）は 11px、PC は 2xs の 13px（オーナー 2026-12-16。表の字の段） */
+  --font-size-table-min: max(var(--font-size-2xs), 0.6875rem);
 
   /* フォントウェイト */
   --font-weight-normal: 400;
