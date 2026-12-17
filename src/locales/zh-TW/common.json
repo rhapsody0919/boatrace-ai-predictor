@@ -99,6 +99,7 @@
   },
   "venueMeetMotors": {
     "pickedLabel": "已選馬達：{{motor}}",
+    "pickGuide": "點選表格的列，或圖表最右邊的號機，該號機的線就會加粗",
     "pickedClear": "取消選擇",
     "pickRow": "在圖中強調{{motor}}",
     "title": "本節馬達",

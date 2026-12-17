@@ -99,6 +99,7 @@
   },
   "venueMeetMotors": {
     "pickedLabel": "선택한 모터: {{motor}}",
+    "pickGuide": "표의 행이나 그래프 오른쪽 끝의 호기를 누르면 그 선이 굵어진다",
     "pickedClear": "선택 해제",
     "pickRow": "{{motor}}을(를) 그래프에서 강조",
     "title": "이번 시리즈 모터",

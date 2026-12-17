@@ -197,6 +197,17 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
   // 図で線を太く濃くする号機（表の行・右端の札で選び、もう一度押すと外す）
   const [picked, setPicked] = useState(null);
   const onPick = (motor) => setPicked((p) => (p === motor ? null : motor));
+  // 表の行で選んだとき、図の頭が画面に入っていなければ図の頭まで送る（375px は図が表の約900px下。入っていれば動かさない）
+  const onPickRow = (motor) => {
+    const selecting = picked !== motor;
+    onPick(motor);
+    if (!selecting) return;
+    requestAnimationFrame(() => {
+      const head = document.getElementById("venue-meet-motors-trend");
+      const top = head?.getBoundingClientRect().top;
+      if (top != null && (top < 0 || top > window.innerHeight * 0.85)) head.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  };
 
   if (meet === null) return <RankingLine venueCode={venueCode} />;
   let body = <p className="vmm-loading">{t("venueMeetMotors.loading")}</p>;
@@ -210,7 +221,7 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
         {/* PC の会場ページ（1440px 以上、pc-zero 3/5）では表と推移の図を横に並べる（VenueRaceListPage.css の .venue-pc） */}
         <div className="vmm-pair">
           <div>
-            <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} picked={picked} onPick={onPick} />
+            <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} picked={picked} onPick={onPickRow} />
           </div>
           <div>
             <VenueMeetMotorsTrend data={data} picked={picked} onPick={onPick} />

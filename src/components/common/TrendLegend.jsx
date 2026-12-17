@@ -71,6 +71,8 @@ export function EndLegend({ items, x0, top, bottom, groupGap = 0, gap = 14, valu
       className={`tl-end${e.picked ? " is-picked" : ""}${e.dim ? " is-dim" : ""}${onPick ? " is-pickable" : ""}`}
       onClick={onPick ? (ev) => { ev.stopPropagation(); onPick(e.label); } : undefined}
     >
+      {/* 押せる範囲: 札の字の左から値の右までと、前後の札との間の半分（透明）。指で外しにくいので広く取る */}
+      {onPick && <rect x={x0 - 22} y={e.yy - gap / 2} width={96} height={gap} fill="transparent" />}
       <line
         x1={e.px + 3}
         y1={e.y}

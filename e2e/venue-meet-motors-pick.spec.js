@@ -42,7 +42,7 @@ const handlers = {
   race_results: (url) => (url.includes("race_id=in.") ? rows.results : null),
 };
 
-test("号機を選ぶ: 表の行・右端の札で選ぶと線が太く濃く、ほかは薄く、上に札が出て、札・同じ行・同じ札でもう一度押すと外れる", async ({ page }) => {
+async function openVenue(page) {
   await page.route("**/api/predictions/**", (route) =>
     route.fulfill({ json: { generatedAt: `${DAY}T00:00:00Z`, updatedAt: `${DAY}T00:00:00Z`, races: Array.from({ length: 12 }, (_, i) => ({ raceId: id(DAY, i + 1), venueCode: V, raceNumber: i + 1, startTime: `${10 + i}:30`, raceGrade: "G3", raceTitle: "推移杯", entries: [], predictions: {}, exhibitionData: [], result: null })) } }),
   );
@@ -60,10 +60,20 @@ test("号機を選ぶ: 表の行・右端の札で選ぶと線が太く濃く、
   const trend = page.getByTestId("venue-meet-motors-trend");
   await page.getByTestId("venue-meet-motors").scrollIntoViewIfNeeded();
   await expect(trend).toBeVisible({ timeout: 30000 });
+  return trend;
+}
+
+test("号機を選ぶ: 表の行・右端の札で選ぶと線が太く濃く、ほかは薄く、上に札が出て、札・同じ行・同じ札でもう一度押すと外れる", async ({ page }) => {
+  const trend = await openVenue(page);
   const chip = page.getByTestId("venue-meet-motors-picked");
   const core = (sel) => trend.locator(`${sel} .tl-core`);
 
-  // 選ぶ前: 札も、太い線も、薄い線も無い
+  // 選ぶ前: 札は無く、同じ段に案内が出ている。太い線も、薄い線も無い。選んでも外しても図は動かない
+  const guide = page.getByTestId("venue-meet-motors-pick-guide");
+  await expect(guide).toBeVisible();
+  // ページ内の位置（スクロールに左右されない）
+  const yOf = () => trend.locator(".tl-swatches").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const y0 = await yOf();
   await expect(chip).toHaveCount(0);
   await expect(trend.locator(".tl-s.is-picked")).toHaveCount(0);
   await expect(trend.locator(".tl-s.is-dim")).toHaveCount(0);
@@ -72,6 +82,8 @@ test("号機を選ぶ: 表の行・右端の札で選ぶと線が太く濃く、
   const row = page.getByTestId("venue-meet-motors-row").filter({ has: page.locator(".vmm-motor", { hasText: /^31$/ }) });
   await row.click();
   await expect(chip).toHaveText(/選んだ号機: 31号機/);
+  await expect(guide).toHaveCount(0);
+  expect(Math.abs((await yOf()) - y0)).toBeLessThan(1);
   await expect(trend.locator(".tl-s.is-picked")).toHaveCount(1);
   await expect(trend.locator(".tl-s.is-picked.tl-s-hi1")).toHaveCount(1);
   expect(await trend.locator(".tl-s.is-dim").count()).toBeGreaterThan(5);
@@ -86,9 +98,14 @@ test("号機を選ぶ: 表の行・右端の札で選ぶと線が太く濃く、
   await expect(trend.locator(".tl-pick-hint").last()).toBeVisible();
   await expect(row).not.toHaveClass(/vmm-row-picked/);
 
-  // 選んだ機を札の「✕」で外す
+  // 選んだ機を札の「✕」で外す（外す前後で図の位置が同じ）
+  const yChip = await yOf();
   await chip.click();
   await expect(chip).toHaveCount(0);
+  await expect(guide).toBeVisible();
+  expect(Math.abs((await yOf()) - yChip)).toBeLessThan(1);
+  // 外したあとの focus は札の段へ（キーボードで位置を見失わない）
+  await expect(trend.locator(".vmm-pick-row")).toBeFocused();
   await expect(trend.locator(".tl-s.is-picked")).toHaveCount(0);
   await expect(trend.locator(".tl-s.is-dim")).toHaveCount(0);
 
@@ -102,4 +119,18 @@ test("号機を選ぶ: 表の行・右端の札で選ぶと線が太く濃く、
   await page.keyboard.press("Enter");
   await expect(chip).toHaveText(/31号機/);
   await expect(row.getByRole("button")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("375px: 表の行を押すと、図の頭が画面の外のときは図の頭まで送り、押したあと図の頭が画面に入る", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const trend = await openVenue(page);
+  const head = page.locator("#venue-meet-motors-trend");
+  await page.getByTestId("venue-meet-motors").scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("venue-meet-motors").getBoundingClientRect().top + window.scrollY));
+  expect(await head.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(812);
+  await page.getByTestId("venue-meet-motors-row").first().click();
+  await expect(page.getByTestId("venue-meet-motors-picked")).toBeVisible();
+  await expect.poll(() => head.evaluate((el) => el.getBoundingClientRect().top), { timeout: 5000 }).toBeLessThan(200);
+  expect(await head.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
+  await expect(trend.locator(".tl-s.is-picked")).toHaveCount(1);
 });

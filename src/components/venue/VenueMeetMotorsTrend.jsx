@@ -63,6 +63,7 @@ export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () 
   const { t } = useTranslation();
   const [key, setKey] = useState("rate2");
   const [ref, width] = useFrameWidth();
+  const rowRef = useRef(null);
   const { months, motors } = data;
   const { tone, high, low, group } = tonesOf(motors, key);
   const { lo, hi, x, y, right } = scaleOf(motors, key, months, width);
@@ -97,13 +98,18 @@ export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () 
           </button>
         ))}
       </div>
-      {pickedM && (
-        <button type="button" className="vmm-picked-chip" data-testid="venue-meet-motors-picked" onClick={() => onPick(picked)}>
-          {t("venueMeetMotors.pickedLabel", { motor: t("analysis.motor.genTrend.motorNo", { n: picked }) })}
-          <span aria-hidden="true"> ✕</span>
-          <span className="vmm-sr">{t("venueMeetMotors.pickedClear")}</span>
-        </button>
-      )}
+      {/* 札の段は常に取る（選んだ・外したで図がずれない）。選ぶ前は案内、選んだら札。外したあとの focus はこの段へ */}
+      <p className="vmm-pick-row" ref={rowRef} tabIndex={-1}>
+        {pickedM ? (
+          <button type="button" className="vmm-picked-chip" data-testid="venue-meet-motors-picked" onClick={() => { onPick(picked); requestAnimationFrame(() => rowRef.current?.focus()); }}>
+            {t("venueMeetMotors.pickedLabel", { motor: t("analysis.motor.genTrend.motorNo", { n: picked }) })}
+            <span aria-hidden="true"> ✕</span>
+            <span className="vmm-sr">{t("venueMeetMotors.pickedClear")}</span>
+          </button>
+        ) : (
+          <span className="vmm-pick-guide" data-testid="venue-meet-motors-pick-guide">{t("venueMeetMotors.pickGuide")}</span>
+        )}
+      </p>
       <p className="tl-swatches">
         <span className="tl-s-hi3"><i className="tl-swatch" />{t("venueMeetMotors.keyHigh", { n: high.length })}</span>
         <span className="tl-s-lo3"><i className="tl-swatch" />{t("venueMeetMotors.keyLow", { n: low.length })}</span>
