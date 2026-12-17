@@ -128,6 +128,7 @@ function DigestRaceCard({
   row,
   highlight = false,
   collapsible = false,
+  resultLine = null,
   children,
 }) {
   const { t } = useTranslation();
@@ -151,6 +152,8 @@ function DigestRaceCard({
         <DigestCardRacer row={row} />
 
         {body}
+
+        {resultLine}
 
         {open && <DigestCardFoot row={row} t={t} caution={caution} />}
       </Link>

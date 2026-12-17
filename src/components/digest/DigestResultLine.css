@@ -1,0 +1,44 @@
+/* pc: 変えない（カードの幅に従う1行。PC では /today の本文の幅の中で、行の高さは今と同じ） */
+/* DigestResultLine - 紹介の行に添える結果の1行。4状態とも同じ最小の高さで、結果が入っても行が下へずれない */
+.digest-result {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  margin: 0.55rem 0 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-hairline);
+  min-height: 3.1rem;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.digest-result--wait {
+  color: transparent;
+}
+
+.digest-result__label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.digest-result__note {
+  color: var(--text-secondary);
+}
+
+/* 結果は率より小さくしない（design §9 visual-designer ③） */
+.digest-result__finish {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.digest-result__how {
+  color: var(--text-primary);
+}
+
+.digest-result__more {
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
