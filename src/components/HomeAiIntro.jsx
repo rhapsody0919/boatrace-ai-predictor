@@ -59,12 +59,7 @@ function HomeAiIntro({ lastUpdated = null }) {
         <li>
           <span>{t("home.aiIntro.data")}</span>
           {updated && (
-            <>
-              {" "}
-              <time dateTime={updated.datetime}>
-                {t("home.aiIntro.updated", updated)}
-              </time>
-            </>
+            <>{" "}<time dateTime={updated.datetime}>{t("home.aiIntro.updated", updated)}</time></>
           )}
         </li>
         <li>
@@ -80,9 +75,7 @@ function HomeAiIntro({ lastUpdated = null }) {
           : t("home.aiIntro.toolsIntroSonarOnly")}
       </p>
 
-      {/* ja だけ。ボット向け（botPageModel の aiPrediction）と同じ文・同じ並び */}
       <AiPredictionEntryLink linkSource="top" withNote block />
-
       <div className="home-ai-intro__check">
         <h3>{t("home.aiIntro.checkTitle")}</h3>
         <div className="home-ai-intro__tools">

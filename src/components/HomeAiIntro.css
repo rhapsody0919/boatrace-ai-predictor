@@ -51,6 +51,12 @@
   font-weight: var(--font-weight-bold);
 }
 
+/* /ai-prediction への入口（ja だけ）。既定のリンク色はダークで読めないので上の facts と同じアクセント色 */
+.home-ai-intro .ai-prediction-entry a {
+  color: var(--brand-accent-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 /* 「レースを開いたら、この2つで確かめる」（SEO 施策 B1） */
 .home-ai-intro__check {
   max-width: 880px;

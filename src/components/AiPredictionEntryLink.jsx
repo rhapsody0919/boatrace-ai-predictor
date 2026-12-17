@@ -16,8 +16,9 @@ export default function AiPredictionEntryLink({ linkSource, withNote = false, bl
   const { i18n } = useTranslation();
   if (i18n.resolvedLanguage !== "ja") return null;
   const Wrap = block ? "p" : Fragment;
+  const wrapProps = block ? { className: "ai-prediction-entry" } : {};
   return (
-    <Wrap>
+    <Wrap {...wrapProps}>
       <Link
         to={AI_PREDICTION_ENTRY.href}
         onClick={() => trackEvent("ai_page_entry_click", { link_source: linkSource })}
