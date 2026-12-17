@@ -128,18 +128,16 @@ function VenueBandFeedback({ loading, error, count }) {
 // （並びが決まる前・失敗・レースが無い日は面を出さない）
 // （12R のカードも本文に残す）。見出しの 1R〜12R（ページの中のカードへ移る）は残す。面が無ければ今の1本の列
 function VenueColumns({ rail, summary, children }) {
-  if (!rail) {
-    return (
-      <>
-        {summary}
-        {children}
-      </>
-    );
-  }
+  // 左の面の有無で木の形を変えない。変えると、幅が 1440px をまたぐたびに本文の全部（今節のモーター等）が作り直され、
+  // 取得が先頭からやり直されて「読み込み中…」に戻る（venue-motor-pair-gap-layout が CI で赤、2026-12-17）。
+  // 面が無いときは同じ箱を display: contents にして、並びは今の1本の列のまま
   return (
-    <div className="venue-pc">
-      <aside className="venue-pc__rail">{rail}</aside>
-      <div className="venue-pc__main">{children}</div>
+    <div className={rail ? "venue-pc" : "venue-pc-flat"}>
+      {rail && <aside className="venue-pc__rail">{rail}</aside>}
+      <div className={rail ? "venue-pc__main" : "venue-pc-flat__main"}>
+        {!rail && summary}
+        {children}
+      </div>
     </div>
   );
 }

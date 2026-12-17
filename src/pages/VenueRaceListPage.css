@@ -184,6 +184,12 @@
   line-height: 1.7;
 }
 
+/* 左の面（.venue-pc）が無いときの箱は、並びに効かない（幅をまたいでも本文を付け直さないための同じ木。VenueRaceListPageView.jsx） */
+.venue-pc-flat,
+.venue-pc-flat__main {
+  display: contents;
+}
+
 /* PC の配置（pc-zero 3/5、2026-12-05 オーナー承認の見本）。1440px 以上は 左 248px（この日の12R の面）＋本文（1088〜1200px）、
    中身の幅は min(画面−80px, 1472px)（レース詳細と同じ）。本文の上限 1200px は保つ。1439px 以下は今の1本の列のまま */
 @media (min-width: 1440px) {
