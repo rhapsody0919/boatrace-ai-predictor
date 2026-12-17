@@ -1,0 +1,26 @@
+/* AI予想タブの頭の「このレースのアラート」（OuterAlertBadgeCard.jsx）。枠・余白は .oapc-card。過去の棒は灰（金は AI の見込み専用、visual-designer 12/17）。
+   pc: 対の2列（1200px 以上は左に艇の行を720px までで、右に直近30日と断り。1艇の日も2艇の日も同じ形。visual-designer 12/17） */
+.oaba { margin-bottom: 1rem; }
+.oaba-lead, .oaba-note, .oaba-disc { margin: 0.35rem 0 0; font-size: var(--font-size-sm); line-height: 1.6; color: var(--text-secondary); }
+.oaba-row { padding: 0.6rem 0; border-top: 1px solid var(--border-hairline); display: grid; gap: 6px; }
+.oaba-lead + .oaba-row { border-top: 0; }
+.oaba-who { margin: 0; display: flex; align-items: center; gap: 8px; }
+.oaba-l { display: grid; grid-template-columns: minmax(9.5em, 12em) minmax(0, 1fr) 3.2em; gap: 8px; align-items: center; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.oaba-l.oaba-past { color: var(--text-primary); font-weight: 600; }
+.oaba-l em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: var(--font-size-md); color: var(--text-primary); }
+.oaba-bar { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+.oaba-bar i { display: block; height: 100%; min-width: 2px; border-radius: 3px; background: var(--text-secondary); }
+.oaba-l:not(.oaba-past) .oaba-bar i { background: color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); }
+.oaba-l.oaba-past .oaba-bar i { background: color-mix(in srgb, var(--text-primary) 70%, var(--surface-card)); }
+.oaba-row .oaba-note { margin: 0; }
+.oaba-disc { margin-top: 0.6rem; }
+/* 表の艇名の横の「アラート」の札。色に頼らず枠と文字（oapc-tag と同じ作り） */
+.oapc-alert-tag { display: block; width: fit-content; margin-top: 2px; padding: 0 5px; border: 1px solid var(--text-primary); border-radius: 3px; font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; color: var(--text-primary); white-space: nowrap; }
+.oaba-nw { white-space: nowrap; }
+.oaba-side { margin-top: 0.35rem; }
+.oaba-side > :first-child { margin-top: 0; }
+@media (min-width: 1200px) {
+  .oaba { display: grid; grid-template-columns: minmax(0, 720px) minmax(320px, 1fr); column-gap: 32px; align-items: start; }
+  .oaba > h3, .oaba > .oaba-lead { grid-column: 1 / -1; }
+  .oaba-side { margin-top: 0; padding-top: 0.6rem; }
+}
