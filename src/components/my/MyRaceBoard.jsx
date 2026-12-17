@@ -249,6 +249,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
               <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)}
                 editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
                 onUp={() => edit.moveTo(key, keys[i - 1])} onDown={() => edit.moveTo(key, keys[i + 1])}
+                onTop={() => edit.moveTo(key, keys[0])} onBottom={() => edit.moveTo(key, keys[keys.length - 1])}
                 onRemove={() => edit.removePart(i)} removeLabel={t("myBoard.race.menuRemove")} item={item} onSize={(size) => edit.sizePart(key, size)} lifted={drag?.key === key} grabbed={grabbed === key} gripProps={gripProps(key, i)}>
                 {Body ? <Body raceId={raceId} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
               </MyPartFrame>

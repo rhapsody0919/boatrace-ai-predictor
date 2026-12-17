@@ -5618,6 +5618,8 @@
       "w4": "Full"
     },
     "menuDown": "Move down",
+    "menuTop": "To top",
+    "menuBottom": "To bottom",
     "menuRemove": "Remove from My Board",
     "toast": {
       "removed": "Removed {{name}} from My Board",
