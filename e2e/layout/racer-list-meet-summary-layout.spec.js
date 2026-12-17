@@ -18,9 +18,17 @@ test("レース一覧の節ごとの要約は1024px 以上だけ、節の見出�
   }
   await expect(side.first()).toBeVisible();
   const n = await side.count();
+  // 見出し行と要約の top は1回の evaluate（同じ時点）で測る。別々に測ると、その間に上の読み込みで表が動いた分が差に出る
+  // （CI の layout-wide で節2が 89.9px ずれて落ちた。2026-12-18、#5121・#5136）
+  const tops = await list.evaluate((root) =>
+    [...root.querySelectorAll("tr.rrt-group")].map((tr) => ({
+      g: tr.getBoundingClientRect().top,
+      s: tr.querySelector(":scope > td.rrt-side")?.getBoundingClientRect().top ?? Number.NaN,
+    })),
+  );
+  expect(tops.length, "節の見出し行と要約の数が同じ").toBe(n);
   for (let i = 0; i < n; i++) {
-    const g = await list.locator("tr.rrt-group").nth(i).evaluate((e) => e.getBoundingClientRect().top);
-    const s = await side.nth(i).evaluate((e) => e.getBoundingClientRect().top);
+    const { g, s } = tops[i];
     expect(Math.abs(s - g), `節${i + 1}の要約は節の見出し行の上端にそろう`).toBeLessThan(2);
   }
   const pay = await list.locator("thead th.rrt-pc").evaluate((e) => e.getBoundingClientRect().right);
