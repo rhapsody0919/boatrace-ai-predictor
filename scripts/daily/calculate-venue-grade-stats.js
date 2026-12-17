@@ -22,13 +22,12 @@ import { toTechniqueKey } from "../lib/winningTechniques.js";
 import { isNoRaceResult, placedRanks } from "../lib/raceOutcomeFilters.js";
 import { upsertChangedRows } from "../lib/unchangedRows.js";
 import { isDirectRun } from "../lib/isDirectRun.js";
+import { venueGradeOf } from "../lib/venueGradeOf.js";
 import { VENUE_GRADE_STATS_SINCE } from "../../src/constants/venueGradeStats.js";
 
 // race_gradeが安定して記録されるようになった日付（それ以前はNULLの欠損期間）。画面の「集計の始まり」と同じ定数を読む
 const CLEAN_DATA_SINCE = VENUE_GRADE_STATS_SINCE;
 const GRADE_KEYS = ["SG", "G1", "G2", "G3", "ippan"];
-// race_facts の official_grade を書き始めた書き手の版（223、raceFactsKb.js の race 5）
-const OFFICIAL_GRADE_SINCE_VERSION = 5;
 const isDryRun = process.argv.includes("--dry-run");
 
 // 注: scripts/lib/supabaseClient.jsに共有のfetchAll(table, select, buildQuery)が
@@ -104,17 +103,6 @@ function tallyWide(stats, venueCode, grade, techKey, payout_trio) {
     wide.payout_trio_sum += payout_trio;
     if (payout_trio >= 10000) wide.manshu_count += 1;
   }
-}
-
-/**
- * 1レースの集計の格。facts の行（official_grade を書いた版）があれば公式の大会の格、無ければ races.race_grade。
- * fromFacts は facts の格を使ったか（ログの件数）
- */
-export function venueGradeOf(race, fact) {
-  if (fact && fact.rule_version >= OFFICIAL_GRADE_SINCE_VERSION) {
-    return { grade: fact.official_grade ?? null, fromFacts: true };
-  }
-  return { grade: race.race_grade ?? null, fromFacts: false };
 }
 
 // 1レースをセルへ数える。対象外なら理由（"noGrade"・"unusable"）を返し、数えたら null
