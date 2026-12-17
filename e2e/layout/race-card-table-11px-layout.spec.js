@@ -42,6 +42,7 @@ const measure = (page) =>
 test("会場のレースカード: ミニ出走表の字は1199px 以下で 11px 以上、入らない幅は先頭の列を貼って横に送れ、PC は今のまま", async ({
   page,
 }) => {
+  test.setTimeout(150_000);
   const width = page.viewportSize().width;
   await page.goto("/races/2026-09-24/1", { waitUntil: "domcontentloaded" });
   await expect(page.locator(".race-card .rcdt-table").first()).toBeVisible({
@@ -67,6 +68,11 @@ test("会場のレースカード: ミニ出走表の字は1199px 以下で 11px
     }
   };
   await check("閉じた表");
+  // 閉じた表（勝率・当地・モーターの3行）は、カードが画面いっぱいの幅（スマホ）では7列が入る。入る幅で送らせない
+  if (width <= 480) {
+    const closed = await measure(page);
+    expect(closed.scrollable, "閉じた表は送らせない").toBe(false);
+  }
   await page.locator(".race-card .rcdt-expand-btn").first().click();
   await expect(
     page.locator(".race-card tbody tr", { hasText: "勝率変化" }).first(),

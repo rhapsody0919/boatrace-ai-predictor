@@ -273,10 +273,6 @@
     letter-spacing: normal;
   }
 
-  .rcdt-table {
-    min-width: 400px;
-  }
-
   /* 行の名前は元から共通の xs（12px）。@container の詰め（10px）だけを戻す */
   .rcdt-table .rcdt-label-cell {
     font-size: var(--font-size-xs);
@@ -314,7 +310,28 @@
     position: sticky;
     left: 0;
     z-index: 1;
-    background: var(--hscroll-fade-color, var(--surface-page));
+    background: var(--surface-page);
+  }
+
+  /* カード（--surface-card）の上で送るので、フェードと「›」の地もカードの色にする */
+  .rcdt-hscroll {
+    --hscroll-fade-color: var(--surface-card);
+  }
+
+  /* 「›」は艇番の色の札の行に重ねない（5号艇の「5」が半分隠れた）。選手名の行の高さに下げる */
+  .rcdt-hscroll .hscroll-more,
+  .rcdt-hscroll .hscroll-less {
+    top: 34px;
+  }
+
+  /* 今節前走の「9/23 9R」は日付とRの間でも折らず、列ごとに1行・2行がばらつかないようにする */
+  .rcdt-table .rcdt-collapsed-rows .drt-sub.drt-nowrap:last-child {
+    white-space: nowrap;
+  }
+
+  /* 開いた行の値（決まり手「まくり差し」等）は語の途中で折らない。列が広がって入らなければ横に送る */
+  .rcdt-table .rcdt-collapsed-rows .rcdt-cell {
+    white-space: nowrap;
   }
 
   .rcdt-collapsed-rows .rcdt-label-cell {
