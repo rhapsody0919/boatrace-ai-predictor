@@ -65,6 +65,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/jstDate.js` | — | getJSTNow, getDaysAgoJST, splitJstDate, formatDate |
 | `src/pure/laneTechniqueAcrossVenues.js` | 決まり手タブの「枠を選んで24会場を並べる」一覧の計算（会場1つの棒と同じ数字を、会場を行にして並べ直す）。 | laneTechniqueRows, topTechnique, sortLaneRows |
 | `src/pure/latestVenueCondition.js` | 会場×日の直前情報（race_conditions）のうち、最後に観測した物を選ぶ（会場の特徴のレーン、オーナー承認 2026-12-05）。 | latestVenueCondition |
+| `src/pure/layoutPos.js` | 部品の置き場（PC の格子の x・y・幅・高さ。ADR-0108 の追記 2026-12-17、オーナー「Datadog と同じ、好きな位置に置ける形」）。 | rowsToH, posOf, hasNewerPos, compact, resolvePositions ほか10件 |
 | `src/pure/layoutSize.js` | 部品の大きさ（PC の格子で、幅 span × 高さ rows 段。オーナー 2026-12-16 案1.5）。 | sizeOf, setItemSize, SPAN_MAX, SPAN_TRACKS, DEFAULT_TRACKS ほか1件 |
 | `src/pure/lgbmTreeEval.js` | LightGBM の `Booster.dump_model()` の JSON を評価する純粋関数（木の変換 compileModel と生スコアの推論 pr… | compileModel, decision, predictRaw, nodeCount |
 | `src/pure/localVsNational.js` | 出走表の当地勝率の下に出す、本人の全国勝率との差（意味づけ）。 | localVsNational |
@@ -846,4 +847,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 804 ファイル / export 4291 件。
+対象 805 ファイル / export 4306 件。
