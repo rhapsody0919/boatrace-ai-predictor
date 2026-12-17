@@ -12,6 +12,10 @@
  * 止め置き（オーナーが止めた PR）は理由つきで外す。
  */
 
+const GUARD_CHECK = "guard-weakening";
+/** guard-weakening の赤を通したときに land の出力へ出す1行 */
+export const GUARD_BYPASS_NOTE = "guard-weakening の赤をオーナー承認で通した";
+
 /** 配備の凍結の窓（JST の時分、[始め, 終わり)）。定時 05:45・11:45・17:45（ADR-0106）の前後 */
 export const FREEZE_WINDOWS = [
   [530, 610],
@@ -119,8 +123,18 @@ export function classify(pr) {
   if (pr.checks.some((c) => c.bucket === "pending"))
     return { verdict: "pending" };
   const bad = pr.checks.filter((c) => !["pass", "skipping"].includes(c.bucket));
-  if (bad.length > 0)
+  // guard-weakening の赤だけは、オーナーがその PR の反転を会話で承認したとき（OWNER_APPROVED=1）に通す
+  // （2026-12-17 オーナー決定 B。ruleset の必須から外した後の運用。docs/operation/guard-weakening-unrequire-owner-steps.md）。ほかの check の赤は今までどおり止める
+  const guardOnly =
+    bad.length > 0 && bad.every((c) => c.name === GUARD_CHECK);
+  const guardBypassed = guardOnly && pr.ownerApproved === true;
+  if (bad.length > 0 && !guardBypassed)
     return { verdict: "red", detail: bad.map((c) => c.name).join(",") };
+  return classifyMerge(pr, guardBypassed);
+}
+
+/** check が通った後の判定（衝突・守る場所・ファン評価）。guardBypassed は guard-weakening の赤をオーナー承認で通したか */
+function classifyMerge(pr, guardBypassed) {
   if (pr.mergeState === "DIRTY") return { verdict: "conflict" };
   const owned = ownerFiles(pr.files, pr.patterns);
   const coded = owned.filter((f) =>
@@ -129,7 +143,8 @@ export function classify(pr) {
   // CODEOWNERS の場所は、持ち主の Approve が無い間 GitHub が BLOCKED にする
   if (pr.mergeState === "BLOCKED" && coded.length > 0)
     return { verdict: "owner", detail: `GitHub の Approve 待ち: ${coded.join(" ")}` };
-  if (pr.mergeState !== "CLEAN")
+  // 必須から外した check の赤は mergeState を UNSTABLE にする。赤が guard-weakening だけなので、その分は許す
+  if (pr.mergeState !== "CLEAN" && !(guardBypassed && pr.mergeState === "UNSTABLE"))
     return { verdict: "notclean", detail: pr.mergeState };
   // CLEAN なら CODEOWNERS の場所は Approve 済み。残りの .claude/・AGENTS.md は会話の承認が要る
   const charter = owned.filter((f) => !coded.includes(f));
@@ -138,7 +153,7 @@ export function classify(pr) {
   // ownerApproved: オーナーがこの窓口の会話でその PR のマージを直接承認した物（3 を飛ばす）
   if (!pr.ownerApproved && pr.files.some(isScreenFile) && !hasFanEval(pr.texts))
     return { verdict: "nofan" };
-  return { verdict: "ok" };
+  return guardBypassed ? { verdict: "ok", detail: GUARD_BYPASS_NOTE } : { verdict: "ok" };
 }
 
 const MIGRATION_FILE = /^docs\/db-migration\/(\d{3}[a-z]?)_.+\.sql$/;
