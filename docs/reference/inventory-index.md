@@ -4,7 +4,7 @@
 >
 > 載せ方: 文書の頭か節の頭に `<!-- inventory: what=何を数えたか; key=行のキー; as-of=YYYY-MM-DD -->` を1行置く。新しい棚卸しを始める前にここを引く。
 
-28件。
+29件。
 
 | ファイル | 節 | 何を数えたか | 行のキー | 時点 |
 |---|---|---|---|---|
@@ -16,6 +16,7 @@
 | [docs/design/definition-unify/period-display-inventory.md](../../docs/design/definition-unify/period-display-inventory.md) | （文書の全体） | 集計期間の見せ方（訳のキー・JSX の直書き、行1〜150） | 部品:行×訳のキー | 2026-11-30 |
 | [docs/design/definition-unify/period-display-status.md](../../docs/design/definition-unify/period-display-status.md) | （文書の全体） | 集計期間の見せ方（案B）の画面ごとの適用状況と、棚卸しが古かった所 | 画面 | 2026-12-03 |
 | [docs/design/definition-unify/windows-inventory.md](../../docs/design/definition-unify/windows-inventory.md) | （文書の全体） | 部品と指標の集計期間（窓） | 族（F-xxx）×行ID（race-・racer-・tool-・venue-・list-・acc-） | 2026-11-29 |
+| [docs/design/e2e-inventory/design.md](../../docs/design/e2e-inventory/design.md) | （文書の全体） | e2e の spec・試験の数と、消す候補の機械の判定 | spec のパス | 2026-12-16 |
 | [docs/design/in-collapse-caution/inventory.md](../../docs/design/in-collapse-caution/inventory.md) | （文書の全体） | 展開予測・イン崩れ指数の計算・保存・読み手 | 節（計算と保存 等）×コードの場所 | 2026-10-13 |
 | [docs/design/indicator-parts/catalog-2.md](../../docs/design/indicator-parts/catalog-2.md) | （文書の全体） | 指標の族（6〜10の大分類・そろえるべき別計算・ユースケース×族） | 族（F-xxx） | 2026-11-23 |
 | [docs/design/indicator-parts/catalog.md](../../docs/design/indicator-parts/catalog.md) | （文書の全体） | 指標の族（1〜5の大分類） | 族（F-xxx） | 2026-11-23 |
