@@ -107,8 +107,9 @@ body.back-to-top-shown .site-fb-btn {
 }
 
 /* 数字の表が画面の右端まで届くページ（body.site-fb-quiet。/grandprix の賞金の表で、開いた直後に右下の数字へ重なっていた）は、
-   1439px 以下で読み終えた所（body.site-fb-at-end）だけにボタンを出す。入口はフッターにも残る */
-@media (max-width: 1439px) {
+   1023px 以下で読み終えた所（body.site-fb-at-end）だけにボタンを出す。1024px 以上は重なりが無かったので今のまま
+   （ファン評価 2026-12-17）。/grandprix にはフッターが無く、入口はこのボタンだけ */
+@media (max-width: 1023px) {
   body.site-fb-quiet:not(.site-fb-at-end) .site-fb-btn {
     visibility: hidden;
     opacity: 0;
