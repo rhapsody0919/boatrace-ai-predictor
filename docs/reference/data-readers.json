@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3687,
-    "filesWithAccess": 368,
-    "tableReaders": 1083,
+    "sourceFiles": 3691,
+    "filesWithAccess": 369,
+    "tableReaders": 1085,
     "tableWriters": 223,
     "rpcCallers": 69,
     "nameMentions": 339,
@@ -12121,6 +12121,12 @@
           ]
         },
         {
+          "ref": "src/services/scheduleQueries2.js:22",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/venueQueries2.js:50",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -17919,6 +17925,12 @@
             "start_time",
             "venue_code"
           ]
+        },
+        {
+          "ref": "src/services/scheduleQueries2.js:23",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         },
         {
           "ref": "src/services/sherlockService.js:66",
