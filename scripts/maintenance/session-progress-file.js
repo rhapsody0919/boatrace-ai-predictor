@@ -7,7 +7,7 @@
  * 出すので書かせない（2026-11-26 オーナー）。一枚はゴール・枝と PR・判断・次にやることだけ。
  * 単位は枝でなくセッション（1つのレーンが PR ごとに枝を切ると、枝の数だけ同じ中身が複製されていた）。
  * 前のセッションの id の一枚が無く、今の枝の名の一枚（11/26 までの置き方）があればそれを渡す（続きを失わない）。
- * - SessionStart: claude/ の枝の worktree（メインの作業ツリーでない）だけ。一枚があれば中身（8000 バイトまで）を渡し、
+ * - SessionStart: claude/ の枝の worktree（メインの作業ツリーでない）だけ。一枚があれば中身（8000 バイトまで。ゴール・次にやること・枝と PR・判断の順に詰める）を渡し、
  *   無ければ置き場とひな形の見出しを知らせる
  * - Stop: このセッションで最後にファイルを変えた時刻（session-progress.js の .claude/session-state/<id>.json の updatedAt）が
  *   一枚より新しいときだけ、一度止めて更新を頼む。stop_hook_active が true なら通す（止めるのは1回だけ）。
@@ -92,6 +92,76 @@ export function applies({ branch, isLinkedWorktree }) {
   );
 }
 
+const bytes = (t) => Buffer.byteLength(t);
+/** バイト数で切る（切れた多バイト文字の欠片は落とす）。from "tail" は新しい側（末尾）を残す */
+function cutBytes(text, max, from = "head") {
+  if (max <= 0) return "";
+  const buf = Buffer.from(text);
+  if (buf.length <= max) return text;
+  const part =
+    from === "tail" ? buf.subarray(buf.length - max) : buf.subarray(0, max);
+  return part.toString().replace(/\uFFFD/g, "");
+}
+
+// 優先順: 続きに要る「ゴール」「次にやること」を先に、残りに「枝と PR」「判断」。ゴールは上限を置き、次にやることの席を残す
+const PRIORITY = [
+  { key: "ゴール", cap: 2500, from: "head" },
+  { key: "次にやること", cap: Infinity, from: "head" },
+  { key: "枝と PR", cap: Infinity, from: "head" },
+  { key: "判断の記録", cap: Infinity, from: "tail" }, // 日付つきで下へ足す物なので新しい側を残す
+];
+
+/** 一枚を見出しで分ける。`# 見出し`・`## 見出し` の両方を拾う。見出しの前の行（1行目の branch: 等）は head */
+export function splitSections(content) {
+  const sections = [];
+  let head = [];
+  let cur = null;
+  for (const line of content.split("\n")) {
+    const m = /^#{1,2}\s+(.+?)\s*$/.exec(line);
+    if (m) {
+      cur = { title: m[1], lines: [line] };
+      sections.push(cur);
+    } else if (cur) cur.lines.push(line);
+    else head.push(line);
+  }
+  return {
+    head: head.join("\n"),
+    sections: sections.map((x) => ({ title: x.title, text: x.lines.join("\n") })),
+  };
+}
+
+/**
+ * 8000 バイトに収める。頭から切ると後ろにある「次にやること」が届かない（2026-12-17、24本）ので、
+ * 1行目 → ゴール → 次にやること → 枝と PR → 判断（新しい側）→ ほかの節 の順に詰める。見出しが1つも無ければ頭から切る
+ */
+export function selectContext(content, max = MAX_CONTEXT_BYTES) {
+  const { head, sections } = splitSections(content);
+  const used = new Set();
+  const pick = (key) => {
+    const i = sections.findIndex(
+      (x, n) => !used.has(n) && x.title.startsWith(key),
+    );
+    if (i >= 0) used.add(i);
+    return i >= 0 ? sections[i] : null;
+  };
+  const found = PRIORITY.map((p) => ({ p, sec: pick(p.key) }));
+  if (found.every((f) => f.sec === null)) return cutBytes(content, max);
+  const firstLine = head.split("\n", 1)[0];
+  const parts = new Map(); // 出す順は元の見出しの順でなく優先順
+  let left = max - bytes(firstLine) - 1;
+  const take = (key, text, cap, from) => {
+    const t = cutBytes(text, Math.min(cap, left - 1), from);
+    if (t.length === 0) return;
+    parts.set(key, t);
+    left -= bytes(t) + 1;
+  };
+  for (const { p, sec } of found) if (sec) take(p.key, sec.text, p.cap, p.from);
+  sections.forEach((x, n) => {
+    if (!used.has(n)) take(`他:${n}`, x.text, Infinity, "head");
+  });
+  return [firstLine, ...parts.values()].filter((t) => t !== "").join("\n");
+}
+
 /** SessionStart で渡す文 */
 export function startContext({ file, content, from = file }) {
   if (content === null) {
@@ -100,7 +170,7 @@ export function startContext({ file, content, from = file }) {
       `見出し: ${HEADINGS.join("・")}（状態・待ちは窓口のボードが PR と CI から出すので書かない）`,
     ].join("\n");
   }
-  const body = Buffer.from(content).subarray(0, MAX_CONTEXT_BYTES).toString();
+  const body = selectContext(content);
   const moved =
     from === file
       ? ""
@@ -137,7 +207,7 @@ export function stopDecision({
     return null;
   return {
     decision: "block",
-    reason: `進捗の一枚（${file}）がこのセッションの作業に追いついていない。枝と PR・判断・次にやることを更新してから終える（見出し: ${HEADINGS.join("・")}）`,
+    reason: `進捗の一枚（${file}）がこのセッションの作業に追いついていない。枝と PR・判断・次にやることを更新してから終える（見出し: ${HEADINGS.join("・")}）。判断の記録が長くなったら古い物を private の別ファイルへ移す（目安・根拠なし。次のセッションには ${MAX_CONTEXT_BYTES} バイトまでしか渡らず、ゴールと次にやることが先）`,
   };
 }
 
