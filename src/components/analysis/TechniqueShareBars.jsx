@@ -15,7 +15,7 @@ import {
 } from "recharts";
 import { techniqueColor } from "../../utils/techniqueColors";
 
-// 棒の中の字は画面の上で 13px（12px だった。グラフの字の目安はスマホ 11px・PC 13px 以上。表の線の流用で、グラフ用の根拠は無い）。
+// 棒の中の字は 12px のまま（1200px 以上は WinningTechniqueChart.css で 13px。analysis-pc-13px-layout が固定）。
 // 図は箱の幅 100% で SVG を縮めないので、指定の px がそのまま画面の px になる。軸の目盛りは指定しない（recharts 3 は周りの字＝16px を使い、
 // 13px を指定すると縮む）
 const CHART_FONT = 13;
@@ -46,7 +46,7 @@ function segmentLabel(chartData, technique, t) {
         x={x + width / 2}
         y={y + height / 2}
         fill="#fff"
-        fontSize={CHART_FONT}
+        fontSize={12}
         fontWeight={600}
         stroke="rgba(0,0,0,.35)"
         strokeWidth={2}

@@ -5,7 +5,8 @@
 // 加えて、選手の技の構成は 375px で艇名の目盛りが重なって見えた。SVG の字は getScreenCTM の倍率を掛けて測る
 import { test, expect } from "../fixtures.js";
 
-const floorPx = (width) => (width >= 1024 ? 13 : 11);
+// 決まり手の構成比の棒の中の字は 1199px 以下 12px・1200px 以上 13px で固定されている既存の試験（analysis-pc-13px-layout）があるので、1024〜1199px は 12px を下限にする
+const floorPx = (width) => (width >= 1200 ? 13 : width >= 1024 ? 12 : 11);
 
 /** 見えている recharts の図ごとの、画面の上の字の最小・箱の外へはみ出した字・回していない字同士の重なり */
 const measure = (page) =>
