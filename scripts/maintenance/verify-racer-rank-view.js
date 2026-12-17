@@ -50,6 +50,12 @@ assert.equal(buildRankView("course1Win", small, 900, { iterations: 50 }), null);
 assert.equal(buildRankView("winRate", small, 1, { iterations: 50 }).of, 500, "足切りの選手は母数に入らない");
 assert.equal(buildRankView("winRate", rows, 99999, { iterations: 50 }), null, "行が無い選手は null");
 
+// 画面に出す値で順位を付ける: 2連対率は公式の列（2桁で四捨五入→1桁で切り捨て。25+19÷98=44.898% は公式 44.9）、
+// 1コースの1着率は1桁に切り捨てた値（16÷23=69.565% は 69.5%）。どちらも表示と順位の値が同じ
+const shown = [...rows, row(901, { first_count: 25, second_count: 19, starts: 98, top2_rate: "44.9", c1_entries: 23, c1_p1: 16 })];
+assert.equal(buildRankView("top2Rate", shown, 901, { iterations: 30 }).value, 0.449);
+assert.equal(buildRankView("course1Win", shown, 901, { iterations: 30 }).value, 0.695);
+
 // 同じ入力は同じ結果
 assert.deepEqual(buildRankView("top2Rate", rows, 77, { iterations: 80 }), buildRankView("top2Rate", rows, 77, { iterations: 80 }));
 console.log("verify-racer-rank-view: OK");
