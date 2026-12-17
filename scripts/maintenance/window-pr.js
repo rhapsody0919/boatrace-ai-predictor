@@ -5,6 +5,9 @@
  *   node scripts/maintenance/window-pr.js land <番号>... CI を待ち、条件を満たした PR だけ名義の App で入れる
  * land は番号を名指しした PR だけを入れる（まとめて全部は入れない）。オーナーが会話で直接承認した PR は
  * OWNER_APPROVED=1 でファン評価の条件を飛ばし、guard-weakening の赤も通す（守る場所の条件・ほかの check の赤は飛ばさない）。
+ * WINDOW_GUARD_PASS=1 は窓口の判断（オーナー 2026-12-18 の委任）で、guard-weakening の赤だけを通す。job の注記を読み、
+ * 許す型（試験名が消えた・spec を消した・expect が減った・verify の決まりの変更）だけのときに限る。読めなければ止める
+ * （ファン評価・.claude/ の承認・ほかの check の赤は飛ばさない。docs/operation/guard-weakening-unrequire-owner-steps.md）。
  * 止め置きは MERGE_HOLDS（既定 ~/.config/ryujin/private/merge-holds.txt。1行「番号 理由」）。
  * 前は窓口の scratchpad の wait-merge.sh・sweep.sh（セッションと共に消えた）。2026-11-30 のハーネスの点検の1。
  */
@@ -75,7 +78,26 @@ function checksOf(n) {
   }
 }
 
-function inspect(n, { patterns, holdMap, ownerApproved = false }) {
+/** guard-weakening の job の ::error:: の注記の本文。読めなければ null（呼ぶ側は止める側に倒す） */
+function guardErrorsOf(head) {
+  try {
+    const runs = JSON.parse(
+      gh("api", `repos/{owner}/{repo}/commits/${head}/check-runs?per_page=100`),
+    ).check_runs.filter((r) => r.name === "guard-weakening");
+    const id = Math.max(...runs.map((r) => r.id));
+    if (!Number.isFinite(id)) return null;
+    return JSON.parse(
+      gh("api", "--paginate", "--slurp", `repos/{owner}/{repo}/check-runs/${id}/annotations`),
+    )
+      .flat()
+      .filter((a) => a.annotation_level === "failure")
+      .map((a) => a.message);
+  } catch {
+    return null;
+  }
+}
+
+function inspect(n, { patterns, holdMap, ownerApproved = false, guardPass = false }) {
   const pr = JSON.parse(
     gh(
       "pr",
@@ -86,14 +108,22 @@ function inspect(n, { patterns, holdMap, ownerApproved = false }) {
     ),
   );
   const texts = [pr.body, ...pr.comments.map((c) => c.body)];
+  const checks = checksOf(n);
+  // 注記は赤が guard-weakening だけで、窓口の判断の印があるときだけ取る
+  const needGuard =
+    guardPass &&
+    !ownerApproved &&
+    checks.some((c) => c.name === "guard-weakening" && c.bucket === "fail");
   const result = classify({
     hold: holdMap.get(n) ?? null,
-    checks: checksOf(n),
+    checks,
     mergeState: pr.mergeStateStatus,
     files: pr.files.map((f) => f.path),
     patterns,
     texts,
     ownerApproved,
+    guardPass,
+    guardErrors: needGuard ? guardErrorsOf(pr.headRefOid) : null,
   });
   return { pr, result };
 }
@@ -182,10 +212,10 @@ function sweep() {
 }
 
 /** CI を最大60分待つ。mergeStateStatus が UNKNOWN（計算中）の間も待つ */
-function waitSettled(n, ownerApproved) {
+function waitSettled(n, ownerApproved, guardPass) {
   let seen;
   for (let i = 0; i < 60; i++) {
-    seen = inspect(n, { ...context(), ownerApproved });
+    seen = inspect(n, { ...context(), ownerApproved, guardPass });
     const { verdict, detail } = seen.result;
     const waiting =
       verdict === "pending" || (verdict === "notclean" && detail === "UNKNOWN");
@@ -215,8 +245,8 @@ function mergeHead(n, head) {
   return `${state} ${head}`;
 }
 
-function landOne(n, ownerApproved) {
-  const seen = waitSettled(n, ownerApproved);
+function landOne(n, ownerApproved, guardPass) {
+  const seen = waitSettled(n, ownerApproved, guardPass);
   if (seen.pr.state !== "OPEN") return `${n} ${seen.pr.state}`;
   if (seen.result.verdict !== "ok") return line(n, seen);
   while (inFreeze(hhmm())) sleep(60);
@@ -228,8 +258,9 @@ function land(numbers) {
   if (numbers.length === 0 || numbers.some((n) => !Number.isInteger(n)))
     throw new Error("land には PR の番号を1つ以上名指しする");
   const ownerApproved = process.env.OWNER_APPROVED === "1";
+  const guardPass = process.env.WINDOW_GUARD_PASS === "1";
   for (const n of numbers)
-    console.log(`${clock()} ${landOne(n, ownerApproved)}`);
+    console.log(`${clock()} ${landOne(n, ownerApproved, guardPass)}`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);

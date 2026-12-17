@@ -15,6 +15,36 @@
 const GUARD_CHECK = "guard-weakening";
 /** guard-weakening の赤を通したときに land の出力へ出す1行 */
 export const GUARD_BYPASS_NOTE = "guard-weakening の赤をオーナー承認で通した";
+/** WINDOW_GUARD_PASS=1 で通したときの1行（オーナー 2026-12-18 が窓口の判断へ委任。docs/adr の窓口の判断の ADR） */
+export const GUARD_PASS_NOTE =
+  "guard-weakening の赤を窓口の判断で通した（オーナー 2026-12-18 の委任）";
+
+// 窓口の判断で通してよい赤の型。判定器（guard_weakening/spec_guard.py・verify_guard.py）の ::error:: の文頭で照らす。
+// ①試験名が消えた（他の spec へ移った物を含む）・④spec を消した・②expect が減った・verify の rule_change（決まりの変更: 人が見る）。
+// ③skip・only の増加・許可リスト（ALLOW）・【分けよ】【弱め】【揺れる】【比べられない】・確かめの形の数の減り・判定器の例外は通さない
+const GUARD_PASS_TYPES = [
+  /^SPEC [^:\n]+: (試験名が消えた|spec を消した)（/,
+  /^SPEC expect が減った（/,
+  /^VERIFY [^:\n]+: 【決まりの変更: 人が見る】/,
+];
+const GUARD_PASS_DENY = /【分けよ】|【弱め|【揺れる|【比べられない|確かめの形の数が旧より弱い側/;
+
+/**
+ * guard-weakening の赤の注記（::error:: の本文）が、窓口の判断で通してよい型だけか。
+ * 注記が読めない（null・空）は通さない（止める側に倒す）。
+ * @param {string[]|null|undefined} messages
+ * @returns {{ok: boolean, reason?: string}}
+ */
+export function guardPassable(messages) {
+  if (!Array.isArray(messages) || messages.length === 0)
+    return { ok: false, reason: "注記を読めない" };
+  const out = messages.find(
+    (m) => GUARD_PASS_DENY.test(m) || !GUARD_PASS_TYPES.some((r) => r.test(m)),
+  );
+  return out === undefined
+    ? { ok: true }
+    : { ok: false, reason: `許す型の外: ${out.slice(0, 80)}` };
+}
 
 /** 配備の凍結の窓（JST の時分、[始め, 終わり)）。定時 05:45・11:45・17:45（ADR-0106）の前後 */
 export const FREEZE_WINDOWS = [
@@ -113,7 +143,8 @@ export function ownerNote(body) {
 /**
  * 1本の PR を振り分ける。
  * @param {{hold?: string|null, checks: {name: string, bucket: string}[], mergeState: string,
- *   files: string[], patterns: string[], texts: string[], ownerApproved?: boolean}} pr
+ *   files: string[], patterns: string[], texts: string[], ownerApproved?: boolean,
+ *   guardPass?: boolean, guardErrors?: string[]|null}} pr
  * @returns {{verdict: string, detail?: string}}
  *   verdict は hold・pending・nochecks・red・conflict・notclean・owner・nofan・ok
  */
@@ -127,14 +158,29 @@ export function classify(pr) {
   // （2026-12-17 オーナー決定 B。ruleset の必須から外した後の運用。docs/operation/guard-weakening-unrequire-owner-steps.md）。ほかの check の赤は今までどおり止める
   const guardOnly =
     bad.length > 0 && bad.every((c) => c.name === GUARD_CHECK);
-  const guardBypassed = guardOnly && pr.ownerApproved === true;
+  // WINDOW_GUARD_PASS=1（オーナー 2026-12-18 の委任）は guard-weakening の赤だけ、注記が許す型だけのときに通す。
+  // ファン評価・.claude/ の承認・ほかの check の赤は飛ばさない。OWNER_APPROVED が先（今までの動きのまま）
+  const byOwner = guardOnly && pr.ownerApproved === true;
+  const passVerdict =
+    guardOnly && !byOwner && pr.guardPass === true
+      ? guardPassable(pr.guardErrors)
+      : null;
+  const guardBypassed = byOwner || passVerdict?.ok === true;
   if (bad.length > 0 && !guardBypassed)
-    return { verdict: "red", detail: bad.map((c) => c.name).join(",") };
-  return classifyMerge(pr, guardBypassed);
+    return {
+      verdict: "red",
+      detail: [
+        bad.map((c) => c.name).join(","),
+        passVerdict && `窓口の判断の外（${passVerdict.reason}）`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    };
+  return classifyMerge(pr, guardBypassed, byOwner ? GUARD_BYPASS_NOTE : GUARD_PASS_NOTE);
 }
 
 /** check が通った後の判定（衝突・守る場所・ファン評価）。guardBypassed は guard-weakening の赤をオーナー承認で通したか */
-function classifyMerge(pr, guardBypassed) {
+function classifyMerge(pr, guardBypassed, note) {
   if (pr.mergeState === "DIRTY") return { verdict: "conflict" };
   const owned = ownerFiles(pr.files, pr.patterns);
   const coded = owned.filter((f) =>
@@ -153,7 +199,7 @@ function classifyMerge(pr, guardBypassed) {
   // ownerApproved: オーナーがこの窓口の会話でその PR のマージを直接承認した物（3 を飛ばす）
   if (!pr.ownerApproved && pr.files.some(isScreenFile) && !hasFanEval(pr.texts))
     return { verdict: "nofan" };
-  return guardBypassed ? { verdict: "ok", detail: GUARD_BYPASS_NOTE } : { verdict: "ok" };
+  return guardBypassed ? { verdict: "ok", detail: note } : { verdict: "ok" };
 }
 
 const MIGRATION_FILE = /^docs\/db-migration\/(\d{3}[a-z]?)_.+\.sql$/;
