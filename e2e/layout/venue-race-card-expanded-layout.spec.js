@@ -47,8 +47,18 @@ async function expectSixthBoatInside(page) {
       }
       const wrap = el.querySelector(".rcdt-table-wrapper");
       const heads = [...el.querySelectorAll("thead tr:first-child th")];
+      const overflow = wrap.scrollWidth - wrap.clientWidth;
+      const label = getComputedStyle(el.querySelector("td.rcdt-label-cell"));
+      const sticky = label.position === "sticky" && label.left === "0px";
+      const overflowX = getComputedStyle(wrap).overflowX;
+      const hint = Boolean(wrap.closest(".hscroll-hint"));
+      // 1199px 以下は字を 11px 以上にするので、入らない表は横に送る（2026-12-17）。送りきった所で6号艇の列を測る
+      wrap.scrollLeft = wrap.scrollWidth;
       return {
-        overflow: wrap.scrollWidth - wrap.clientWidth,
+        overflow,
+        overflowX,
+        sticky,
+        hint,
         lastBoatRight: heads[heads.length - 1].getBoundingClientRect().right,
         wrapRight: wrap.getBoundingClientRect().right,
       };
@@ -56,7 +66,14 @@ async function expectSixthBoatInside(page) {
     { prev: PREV, parts: PARTS },
   );
 
-  expect(m.overflow, "開いた後の出走表の横スクロール").toBeLessThanOrEqual(1);
+  if (page.viewportSize().width >= 1200) {
+    expect(m.overflow, "開いた後の出走表の横スクロール").toBeLessThanOrEqual(1);
+  } else if (m.overflow > 1) {
+    // 1199px 以下で入らない表は、横に送れて、先頭の列が貼り付き、続きの手がかりの箱がある
+    expect(m.overflowX, "横に送れる").toBe("auto");
+    expect(m.sticky, "先頭の列が貼り付く").toBe(true);
+    expect(m.hint, "続きの手がかり").toBe(true);
+  }
   expect(m.lastBoatRight, "6号艇の列が枠の外").toBeLessThanOrEqual(
     m.wrapRight + 0.5,
   );
