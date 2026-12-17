@@ -14,7 +14,7 @@
 
 1. ruleset の必須から `guard-weakening` を外す（オーナーの手作業）。job は PR で回り続け、赤は check に残る
 2. 窓口の `window-pr.js land` は guard-weakening の赤を既定で止め、オーナーがチャットで承認したときだけ `OWNER_APPROVED=1` で通す。通したら出力に1行出す。ほかの check の赤は通さない
-3. 手元の `guard-pr-merge.js` も同じ。「gh で読めないとき止める」への直しは、`verify-merge-order-guard.js` の (b)「gh が失敗したら素通し」の期待の変更を伴い guard-weakening に掛かるので、この決定には含めず別の PR にする
+3. 手元の `guard-pr-merge.js` も同じ。gh で check・差分のファイル一覧を読めないときは止める（素通しをやめた。#5089、2026-12-17）。`verify-merge-order-guard.js` の (b) の期待を「素通し」から「止める」へ変えた。台帳の番号不明・worktree の検査の素通しは残す
 
 ## 比べた案
 

@@ -17,7 +17,7 @@ Settings → Rules → Rulesets → master-guard（または master-checks。必
 
 - guard-weakening の job は PR で回り続ける。赤は PR の check に残るが、GitHub のマージは止めない（mergeState は UNSTABLE）
 - 窓口の `window-pr.js land` は、guard-weakening の赤の PR を既定で止める（verdict red）。オーナーがチャットでその PR の反転を承認したときだけ `OWNER_APPROVED=1` で通し、出力に「guard-weakening の赤をオーナー承認で通した」と1行出す。ほかの check の赤は `OWNER_APPROVED=1` でも止める
-- 手元の `guard-pr-merge.js`（`gh pr merge` の PreToolUse）も同じ。コマンドの頭に `OWNER_APPROVED=1` があるときだけ guard-weakening の赤を通す。gh で check が赤・実行中のときも JSON を読む。読めないとき止める側へ直す案は、`verify-merge-order-guard.js` の (b) の期待の変更を伴うので別の PR
+- 手元の `guard-pr-merge.js`（`gh pr merge` の PreToolUse）も同じ。コマンドの頭に `OWNER_APPROVED=1` があるときだけ guard-weakening の赤を通す。gh で check が赤・実行中のときも JSON を読む。check・差分のファイル一覧を gh で読めないときは止める（#5089）。台帳の番号不明・worktree の検査の素通しは残す
 - 窓口は、赤を通した PR を日次の報告にまとめる
 
 ## 3. 守りが弱まる所（承知のうえの決定）
