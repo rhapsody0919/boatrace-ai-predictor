@@ -121,3 +121,10 @@ export function deletesBranch(command) {
   // 取りこぼし、worktree ごと消えるのを防げない。d を含むショートハンドは -d だけ。
   return /(?:^|\s)-[a-zA-Z]*d[a-zA-Z]*(?=\s|$)/.test(command);
 }
+
+/**
+ * コマンドの頭に環境変数 OWNER_APPROVED=1 が付いているか。オーナーがチャットで承認した反転だけ guard-weakening の赤を通す印
+ * （窓口の window-pr.js と同じ合図。誰でも付けられるので、機械の保証ではなく窓口の運用の約束。docs/operation/guard-weakening-unrequire-owner-steps.md）
+ */
+export const hasOwnerApproved = (command) =>
+  /(?:^|[\s;&|])OWNER_APPROVED=1\s/.test(command);

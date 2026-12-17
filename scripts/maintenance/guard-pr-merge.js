@@ -76,7 +76,11 @@ import {
   prerequisitesOf,
   readLedger,
 } from "../lib/mergeOrder.js";
-import { extractMergeTargets, deletesBranch } from "./guardPrMergeCommand.js";
+import {
+  extractMergeTargets,
+  deletesBranch,
+  hasOwnerApproved,
+} from "./guardPrMergeCommand.js";
 import { judgeChecks, rulesetEnforcesChecks } from "./guardPrMergeChecks.js";
 
 const SUBPROCESS_TIMEOUT_MS = 15000;
@@ -450,13 +454,6 @@ function checkGate(pr, files, byGithub, ownerApproved) {
   const scope = judgeE2eScope(pr, master.scope, checks, master.note);
   if (scope) respond(scope.decision, scope.reason);
 }
-
-/**
- * コマンドの頭に環境変数 OWNER_APPROVED=1 が付いているか。オーナーがチャットで承認した反転だけ guard-weakening の赤を通す印
- * （窓口の window-pr.js と同じ合図。誰でも付けられるので、機械の保証ではなく窓口の運用の約束。docs/operation/guard-weakening-unrequire-owner-steps.md）
- */
-export const hasOwnerApproved = (command) =>
-  /(?:^|[\s;&|])OWNER_APPROVED=1\s/.test(command);
 
 /** 1本の PR の検査（マージ順 → 必須チェックと e2e の範囲 → worktree のデータ）。止めるときは respond が終える */
 function checkOnePr(pr, { command, ledger, byGithub }) {
