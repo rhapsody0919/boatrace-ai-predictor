@@ -10,7 +10,7 @@ import {
   rankOf,
 } from "./racerRank.js";
 
-export const DIST_BINS = 32;
+export const DIST_BINS = 32; // 棒の本数の上限（刻みが粗い指標は刻みごとに減らす）
 
 const quantile = (sorted, q) =>
   sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))];
@@ -28,7 +28,7 @@ export function buildRankView(key, rows, racerId, { iterations } = {}) {
   const entries = listedEntries(key, rows);
   const rank = rankOf(key, entries, racerId);
   if (!rank.listed) return null;
-  const { better } = RANK_METRICS[key];
+  const { better, digits } = RANK_METRICS[key];
   const me = entries.find((e) => e.racerId === racerId);
   const asc = entries.map((e) => e.value).sort((a, b) => a - b);
   const sortedBest = better === "max" ? [...asc].reverse() : asc; // 良い側が先頭
@@ -39,10 +39,17 @@ export function buildRankView(key, rows, racerId, { iterations } = {}) {
     const p = Math.min(1, Math.max(0, (v - lo) / span));
     return better === "max" ? p : 1 - p;
   };
-  const counts = new Array(DIST_BINS).fill(0);
-  for (const e of entries) counts[Math.min(DIST_BINS - 1, Math.floor(pos(e.value) * DIST_BINS))] += 1;
+  // 値の刻み（画面に出す桁）が粗い指標（平均STは0.01刻み）は、刻みごとに1本にする（空の棒が歯抜けに見えない）
+  const step = 10 ** -digits;
+  const stepped = Math.round(span / step) + 1;
+  const nBins = Math.min(DIST_BINS, Math.max(1, stepped));
+  const binOf = (v) => (stepped <= DIST_BINS ? Math.round(pos(v) * (nBins - 1)) : Math.min(nBins - 1, Math.floor(pos(v) * nBins)));
+  const counts = new Array(nBins).fill(0);
+  for (const e of entries) counts[binOf(e.value)] += 1;
   const peak = Math.max(...counts);
-  const interval = rankInterval(key, entries, racerId, iterations ? { iterations } : {});
+  const raw = rankInterval(key, entries, racerId, iterations ? { iterations } : {});
+  // 幅は今の順位を必ず含める（全員を同時に振り直すので、1位の選手の幅が2位からになることがある。ファン評価 2026-12-17）
+  const interval = raw && { low: Math.min(raw.low, rank.rank), high: Math.max(raw.high, rank.rank) };
   // 幅（順位の区間）を値の軸に直す: 良い側から数えた順位の値の位置
   const valueAtRank = (r) => sortedBest[Math.min(sortedBest.length, Math.max(1, r)) - 1];
   let band = null;

@@ -22,6 +22,10 @@ assert.equal(top.rank, 1);
 assert.equal(top.of, 500);
 assert.ok(top.dot > 0.95, "良い側が右（1）");
 assert.equal(top.bars.length, DIST_BINS);
+assert.ok(top.interval.low <= top.rank && top.rank <= top.interval.high, "幅は今の順位を含む（1位でも）");
+// 刻みが粗い平均ST（0.01刻み・11通り）は刻みごとの棒（11本）で、空の棒が無い
+assert.equal(buildRankView("avgSt", rows, 1, { iterations: 30 }).bars.length, 11);
+assert.ok(buildRankView("avgSt", rows, 1, { iterations: 30 }).bars.every((b) => b > 0));
 assert.ok(Math.max(...top.bars) === 1 && Math.min(...top.bars) >= 0);
 const low = buildRankView("winRate", rows, 1, { iterations: 100 });
 assert.equal(low.rank, 500);
