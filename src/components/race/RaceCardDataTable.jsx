@@ -56,6 +56,40 @@ function St30Trend({ players, raceId }) {
   );
 }
 
+/**
+ * 表を包む横スクロールの箱。1199px 以下は字を 11px 以上にするので、入らない幅では横に送る
+ * （先頭の列は貼り付き、続きの手がかり「›」「‹」を出す）。行・艇の数が変わったら測り直す
+ */
+function HintScroller({ deps, children }) {
+  const { ref, hasMore, hasLess, update, scrollRight, scrollLeft } =
+    useHorizontalScrollHint(deps);
+  return (
+    <div className={`rcdt-hscroll hscroll-hint${hasMore ? " has-more" : ""}`}>
+      <HorizontalScrollButtons
+        hasMore={hasMore}
+        hasLess={hasLess}
+        onMore={scrollRight}
+        onLess={scrollLeft}
+      />
+      <div className="rcdt-table-wrapper" ref={ref} onScroll={update}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** ブラウザの外（検査のサーバー側の描画）には画面の測りが無いので、手がかり無しの同じ箱にする */
+function PlainScroller({ children }) {
+  return (
+    <div className="rcdt-hscroll hscroll-hint">
+      <div className="rcdt-table-wrapper">{children}</div>
+    </div>
+  );
+}
+
+const Scroller =
+  typeof requestAnimationFrame === "function" ? HintScroller : PlainScroller;
+
 function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -63,9 +97,6 @@ function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
   // 保ったままデータ取得だけを遅延させる（useRaceAnalysisDataはraceId無しなら
   // 内部のuseEffectが何もしないため、フェッチが発生しない）
   const analysis = useRaceAnalysisData(expanded ? raceId : null);
-  // 1199px 以下は字を 11px 以上にするので、入らない幅では横に送る（先頭の列は貼り付く）。行・艇の数が変わったら測り直す
-  const { ref, hasMore, hasLess, update, scrollRight, scrollLeft } =
-    useHorizontalScrollHint([expanded, players?.length]);
 
   const sortedPlayers = sortPlayers(players);
   if (sortedPlayers.length === 0) return null;
@@ -82,32 +113,24 @@ function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
     <div className="rcdt" onClick={(e) => e.stopPropagation()}>
       {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
       {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
-      <div className={`rcdt-hscroll hscroll-hint${hasMore ? " has-more" : ""}`}>
-        <HorizontalScrollButtons
-          hasMore={hasMore}
-          hasLess={hasLess}
-          onMore={scrollRight}
-          onLess={scrollLeft}
-        />
-        <div className="rcdt-table-wrapper" ref={ref} onScroll={update}>
-          <table className="rcdt-table">
-            <RcdtHead
-              sortedPlayers={sortedPlayers}
-              linkRacerNames={linkRacerNames}
-            />
-            <tbody>
-              <RcdtRows list={alwaysRows} sortedPlayers={sortedPlayers} />
-            </tbody>
-            {/* 開いた行も同じ表に置き、列の幅を見出し（艇番）と共有する。別の表にすると列の幅が
+      <Scroller deps={[expanded, players?.length]}>
+        <table className="rcdt-table">
+          <RcdtHead
+            sortedPlayers={sortedPlayers}
+            linkRacerNames={linkRacerNames}
+          />
+          <tbody>
+            <RcdtRows list={alwaysRows} sortedPlayers={sortedPlayers} />
+          </tbody>
+          {/* 開いた行も同じ表に置き、列の幅を見出し（艇番）と共有する。別の表にすると列の幅が
               中身で決まり、展示ST 等が隣の艇の列の下に出て、6号艇の列が枠の外へ切れた（2026-11-23 ファン評価 P0） */}
-            {expanded && (
-              <tbody className="rcdt-collapsed-rows">
-                <RcdtRows list={collapsedRows} sortedPlayers={sortedPlayers} />
-              </tbody>
-            )}
-          </table>
-        </div>
-      </div>
+          {expanded && (
+            <tbody className="rcdt-collapsed-rows">
+              <RcdtRows list={collapsedRows} sortedPlayers={sortedPlayers} />
+            </tbody>
+          )}
+        </table>
+      </Scroller>
 
       {/* 開いたときだけ、6艇の公式の期ごとの線（V-29・V-34、オーナー 2026-12-01 案B） */}
       {expanded && (
