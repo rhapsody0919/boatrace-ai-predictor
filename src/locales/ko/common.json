@@ -3138,7 +3138,7 @@
     "rowNigeShort": "인빠지기율 (1코스)",
     "rowNigeNigashi": "인빠지기율 / 허용률",
     "rowNigeNigashiShort": "인빠지기율 / 허용률",
-    "nigeNigashiNote": "1호정만 인빠지기율",
+    "nigeNigashiNote": "2~6호정은 1호정에 인빠지기를 허용한 비율, ( )는 전국",
     "nigeNational": "({{pct}}%)"
   },
   "raceVenueTab": {

@@ -3138,7 +3138,7 @@
     "rowNigeShort": "逃走率（1道）",
     "rowNigeNigashi": "逃走率／被逃走比例",
     "rowNigeNigashiShort": "逃走率／被逃走比例",
-    "nigeNigashiNote": "僅1號艇為逃走率",
+    "nigeNigashiNote": "2〜6號艇為被1號艇逃走的比例，( )為全國",
     "nigeNational": "({{pct}}%)"
   },
   "raceVenueTab": {

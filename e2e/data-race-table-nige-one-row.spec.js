@@ -30,7 +30,7 @@ for (const width of [375, 1440]) {
     const { table, row } = await openRow(page, width);
     await expect(row).toHaveCount(1);
     await expect(table.locator(".drt-label-full", { hasText: /^逃げ率（1コース）$|^逃がし率（2コース）$/ })).toHaveCount(0);
-    await expect(row.locator(".drt-label-note")).toContainText("1号艇だけ逃げ率");
+    await expect(row.locator(".drt-label-note")).toContainText("2〜6号艇は1号艇に逃げられた率、( )は全国");
     const cells = row.locator("td");
     for (const [i, e] of EXPECTED.entries()) {
       const cell = cells.nth(i + 1);

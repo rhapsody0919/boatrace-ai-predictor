@@ -3144,7 +3144,7 @@
     "rowNigeShort": "Nige rate (Course 1)",
     "rowNigeNigashi": "Nige / escape-allowed rate",
     "rowNigeNigashiShort": "Nige / escape-allowed rate",
-    "nigeNigashiNote": "Boat 1: nige rate",
+    "nigeNigashiNote": "Boats 2–6: share the boat 1 escaped; ( ) = national",
     "nigeNational": "({{pct}}%)"
   },
   "raceVenueTab": {
