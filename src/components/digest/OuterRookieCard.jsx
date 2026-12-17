@@ -9,12 +9,17 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
+import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import TodayFold from "./TodayFold";
 import { getRookiesToday } from "../../services/predictionQueries5.js";
 import { listRookiesClosed, listRookiesToday } from "../../pure/outerAlertRookieToday.js";
 import { rookiePhase } from "../../pure/outerAlertPhase.js";
 import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
+
+// 図と数字の読み方の長い注記を見出しの「?」へ畳んだ分（注釈は「?」へ、オーナー 2026-11-30、#5134 と同じ形）。比べる基準の点線の1文は画面に残す
+const READING_NOTE =
+  "図の縦は0〜60%で固定（小さな上下を大きく見せない。60%を超える月は上の端）。デビューは記録にある最初の走の日で、公式のデビュー日とは違うことがあります。走数と割合は前日までの記録で、走数には失格・欠場の走も含みます。";
 
 const FIRST_SHOWN = 3; // 承認モックの「3人＋残り n人」
 const Y_MAX = 0.6; // 縦は0〜60%で固定（小さな上下を大きく見せない）
@@ -166,7 +171,9 @@ export default function OuterRookieCard({ compact = false }) {
   const phase = rookiePhase({ total, openCount: open.length, nowHHMM: getNowHHMMJST() });
   return (
     <section className="outer-alert__card" id="outer-rookie" data-testid="outer-rookie-today">
-      <h2>今日走る新人</h2>
+      <h2>
+        今日走る新人 {phase !== "notReady" && items.length > 0 && <TermHintButton termKey="outerRookieReading" explanation={READING_NOTE} />}
+      </h2>
       {phase === "notReady" ? (
         <p className="outer-alert__empty" data-testid="outer-rookie-not-ready">
           今日の新人は、朝（8時ごろ）の出走表の取り込みの後に出ます。
@@ -193,9 +200,7 @@ export default function OuterRookieCard({ compact = false }) {
               <RookieList items={items.slice(FIRST_SHOWN)} />
             </TodayFold>
           )}
-          <p className="outer-alert__note">
-            図の縦は0〜60%で固定（小さな上下を大きく見せない。60%を超える月は上の端）。点線は、記録上のデビューから2年以内の新人全体の、月ごとの3着以内の割合。デビューは記録にある最初の走の日で、公式のデビュー日とは違うことがあります。走数と割合は前日までの記録で、走数には失格・欠場の走も含みます。
-          </p>
+          <p className="outer-alert__note">図の縦は0〜60%。点線は、記録上のデビューから2年以内の新人全体の、月ごとの3着以内の割合。</p>
         </>
       )}
     </section>
