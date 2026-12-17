@@ -38,7 +38,8 @@ export function planDeadlineUpdatesFromFetched(fetched, schedule) {
  * 追従を書く。失敗しても展示データの保存は続ける（投げず、理由をログに出す）。ログの形は出走表側
  * （raceInfoWrite.js の logDeadlineUpdates）と同じ「🕒 races.start_time:」
  */
-export async function syncDeadlinesFromFetched(fetched, schedule, client) {
+export async function syncDeadlinesFromFetched(fetched, schedule, client, enabled = true) {
+  if (!enabled) return { updated: 0 };
   try {
     const updates = planDeadlineUpdatesFromFetched(fetched, schedule);
     if (updates.length === 0) return { updated: 0 };

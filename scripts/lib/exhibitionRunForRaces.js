@@ -145,6 +145,12 @@ function runForRacesOptions({
   };
 }
 
+/** 気象・締切の追従が要るときだけ予定表（races.start_time）を読む。呼び出し側が渡した予定表があればそれを使う */
+async function resolveSchedule(schedule, date, client, needed) {
+  if (schedule) return schedule;
+  return needed ? getRaceSchedule(date, { client, throwOnError: true }) : [];
+}
+
 /**
  * レース単位の展示データ取得（Vercel Cron の予定表スロット `exhibition` から呼ぶ。tasks.md T4b-06-2）。
  * beforeinfo を1回取得し、展示データ（exhibition_data）と気象（race_conditions）を、run と同じ解析・行の組み立て・
@@ -239,14 +245,8 @@ export async function runForRaces(races, options = {}) {
   // 3) 行の組み立て
   // 窓の外の補完は、気象を書かない（発走後のページは、そのレースの発走前の値ではなく、その日の最新の観測を表示する）
   const weatherOn = live && updateWeather && !catchup;
-  // 締切の追従（発走20〜8分前の取得だけ。補完は発走の後、体重だけの窓は出走表の取得と同じ発走60分前でスケジュールを読まない）にも
-  // 予定表（races.start_time）が要る
   const deadlineSyncOn = shouldSyncDeadlines({ live, catchup, weightOnly });
-  const fullSchedule =
-    schedule ??
-    (weatherOn || deadlineSyncOn
-      ? await getRaceSchedule(date, { client, throwOnError: true })
-      : []);
+  const fullSchedule = await resolveSchedule(schedule, date, client, weatherOn || deadlineSyncOn);
   // 直前情報の新しい列（マイグレーション082）が適用済みかを先に判定する。未適用なら、旧実装と同じ列だけを書く
   const extended =
     fetched.length > 0 ? (await detectPreRaceSchema(client)).exhibition : false;
@@ -266,11 +266,8 @@ export async function runForRaces(races, options = {}) {
         })
       : null;
 
-  // 4b) 締切予定時刻の日中の追従。公式の締切は遅延で発走の直前まで動く（江戸川 2026-12-17 9R は 14:38→14:35 を
-  //     発走の2分後に拾った）。出走表の取得（発走60分前の1本）より、発走20〜8分前のこの取得の方が新しい
-  if (deadlineSyncOn) {
-    await syncDeadlinesFromFetched(fetched, fullSchedule, client);
-  }
+  // 4b) 締切予定時刻の日中の追従（exhibitionDeadlineSync.js。失敗しても展示の保存は続ける）
+  await syncDeadlinesFromFetched(fetched, fullSchedule, client, deadlineSyncOn);
 
   // 書き込み（shadow は書かない）。5) 気象を書き込んだレースも changed にする
   const allRows = [...rowsByRace.values()].flat();
