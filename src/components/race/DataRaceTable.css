@@ -481,3 +481,8 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   border-color: transparent;
   background: transparent;
 }
+
+/* 逃げ率・逃がし率の行の全国の値「(53%)」。走数の段（.drt-sub）より一段引き、本人の値と見分ける（visual-designer 2026-12-17） */
+.drt-nige-national {
+  color: var(--text-muted);
+}

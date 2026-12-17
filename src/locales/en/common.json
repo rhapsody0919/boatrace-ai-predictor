@@ -3145,7 +3145,10 @@
     "rowNigashi": "Escape-allowed rate (Course 2)",
     "rowNigashiShort": "Escape-allowed rate (Course 2)",
     "rowNige": "Nige rate (Course 1)",
-    "rowNigeShort": "Nige rate (Course 1)"
+    "rowNigeShort": "Nige rate (Course 1)",
+    "rowNigeNigashi": "Nige / escape-allowed rate",
+    "rowNigeNigashiShort": "Nige / escape-allowed rate",
+    "nigeNational": "({{pct}}%)"
   },
   "raceVenueTab": {
     "title": "{{venue}} at a glance",
@@ -4756,6 +4759,7 @@
     "pcRailNumbers": "Both are the official race card values. The national win rate covers the six months that include the month of the series' first day (from the 1st of five months before, up to before this series); the motor top-2 rate covers races since the motor was put into use. The official race card does not list the number of starts, so it cannot be shown here. Other periods are in each tab",
     "nige": "Share of the racer's own runs from course 1 that were won by a Nige (Escape). The small figure is the number of runs from course 1. Figures for under 30 runs are shown in a lighter color. Nationwide: {{pct}}% (share of races a Course 1 boat wins by Nige). If boats start in their numbered courses, Boat 1's Nige rate and Boat 2's escape-allowed rate apply to this race (the others are for reference). With this many runs, most of the difference between racers is chance, and the rate does not describe a racer's trait. It does not describe today's result either. The share of the same runs that finished 1st is shown below. A Nige win is a 1st place, so the Nige rate never exceeds it. The official course win rate counts the latest 3 periods, so its period differs.",
     "nigashiRate": "Share of the racer's own runs from course 2 where a Course 1 boat won by a Nige (Escape). The small figure is the number of runs from course 2. Figures for under 30 runs are shown in a lighter color. Nationwide: {{pct}}% (share of races a Course 1 boat wins by Nige; the same value when looking only at course-2 runs). If boats start in their numbered courses, Boat 1's Nige rate and Boat 2's escape-allowed rate apply to this race (the others are for reference). With this many runs, most of the difference between racers is chance, and the rate does not describe a racer's trait. It does not describe today's result either.",
+    "nigeNigashi": "Assuming boats enter in boat-number order, boat 1 shows the nige rate and boats 2–6 show the escape-allowed rate. For boats 2–6 the value is the share in which boat 1 escaped; higher means boat 1 escaped more often against this racer. Nige rate: of the racer's own runs from course 1, the share won by nige. Escape-allowed rate: of the racer's own runs from that course (course 3 for boat 3), the share in which the course-1 boat won by nige. The value in ( ) right below is the national figure, {{pct}}% (the share of races the course-1 boat wins by nige; it is the same for the nige rate and for the escape-allowed rate of every course). The small number below is the number of runs from that course. Boat 1 also shows the win rate over the same runs (nige wins are wins, so the nige rate never exceeds it). Under 30 runs is shown in a lighter color. Races with a lane grab differ from the actual entry. With this many runs, most differences between racers are random variation, not a trait of the racer, and the value does not show today's result. The official expected-course win rate uses the last three terms, a different period.",
     "nigashi": {
       "reading": "Figures for under 30 runs are shown in a lighter color. Today's Boat 2 is assumed to start from course 2; this may differ from the actual entry when a boat moves in.",
       "verified": "With this many runs, most of the difference between racers is chance. This rate does not describe a racer's trait."
