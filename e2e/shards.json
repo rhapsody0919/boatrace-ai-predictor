@@ -169,7 +169,7 @@
         "race-detail-nigashi-baseline-latest.spec.js", "race-detail-nigashi.spec.js", "race-detail-readability-fixes.spec.js", "race-detail-social-meta.spec.js",
         "race-detail-st-gap-label.spec.js", "race-detail-tabs.spec.js", "race-meet-runs-legend.spec.js", "race-meet-st-late-start.spec.js",
         "race-meet-st-period.spec.js", "race-result-popularity.spec.js", "race-small-sample-muted.spec.js", "race-venue-tab-head.spec.js",
-        "racecard-rows-position.spec.js", "racer-filter-scope.spec.js", "racer-form-delta-bars.spec.js", "racer-form-ranking-link.spec.js",
+        "racer-filter-scope.spec.js", "racer-form-delta-bars.spec.js", "racer-form-ranking-link.spec.js", "retired-racecard-tab-redirect.spec.js",
         "racer-links.spec.js", "racer-official-no-jump.spec.js", "racer-page-social-meta.spec.js", "racer-page-wide.spec.js",
         "racer-period-chart-ticks.spec.js", "racer-technique-order.spec.js", "racer-today-runs.spec.js", "racer-trend-notes-help.spec.js",
         "races-date-results.spec.js", "recent-runs-bar-selected-mark.spec.js", "result-st-chart.spec.js", "route-after-test-end.spec.js",

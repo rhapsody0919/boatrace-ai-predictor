@@ -99,7 +99,6 @@ test.describe("レースページ再設計（BOA-168）", () => {
 
   for (const [tab, selector] of [
     ["attackdefense", ".ad-section"],
-    ["racecard", ".rcd-table"],
   ]) {
     test(`${tab} のディープリンクは当日一覧にない過去レースを維持する（BOA-744）`, async ({
       browser,
@@ -154,16 +153,10 @@ test.describe("レースページ再設計（BOA-168）", () => {
         await page.waitForLoadState("networkidle");
         expect(raceListVenues.every((venue) => venue === "eq.2")).toBeTruthy();
         await expect(
-          page.locator(
-            `${tab === "racecard" ? "#race-card" : "#attack-defense"}-venue-select option`,
-          ),
+          page.locator("#attack-defense-venue-select option"),
         ).toHaveCount(1);
         // 一覧取得後も表を維持する。初回のID取得だけでは旧実装も成功し得る。
         await expect(page.locator(selector)).toBeVisible({ timeout: 20000 });
-        if (tab === "racecard")
-          await expect(
-            page.locator(".rcd-table thead .rcd-boat-head"),
-          ).toHaveCount(6);
         expect(
           dataRequests.some((url) => url.includes(ANALYSIS_FIXED_RACE_ID)),
         ).toBeTruthy();
@@ -183,20 +176,5 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 固定の過去レースは6艇分のデータが揃っているため実テーブルが必ず出る
     // （空状態を許容しない。BOA-664）
     await expect(page.locator(".ad-section")).toBeVisible({ timeout: 20000 });
-  });
-
-  test("分析ツールの出走表データタブで固定の過去レースの実データが表示される（レースAI予想からの外出し、固定日の技法はBOA-664）", async ({
-    page,
-  }) => {
-    await gotoAnalysisTabOnFixedDate(page, "racecard");
-    await expect(page.locator(".motor-condition-container")).toBeVisible({
-      timeout: 10000,
-    });
-    // 固定の過去レースは出走表データが確定しているため実テーブルが必ず出る
-    // （空状態を許容しない。BOA-664）
-    await expect(page.locator(".rcd-table")).toBeVisible({ timeout: 20000 });
-    await expect(page.locator(".rcd-table thead .rcd-boat-head")).toHaveCount(
-      6,
-    );
   });
 });
