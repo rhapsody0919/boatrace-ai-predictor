@@ -92,7 +92,8 @@ function shelfPack(sizes, top) {
   return out;
 }
 
-const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+/** 2つの置き場が重なるか */
+export const overlaps = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** 上へ詰める。(y, x, 元の順) の順に、上の部品に当たるまで上げ、重なれば下へずらす。入力は変えない */
 export function compact(positions) {
