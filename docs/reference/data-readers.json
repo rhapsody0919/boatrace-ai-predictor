@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3716,
-    "filesWithAccess": 371,
-    "tableReaders": 1087,
+    "sourceFiles": 3721,
+    "filesWithAccess": 372,
+    "tableReaders": 1089,
     "tableWriters": 223,
     "rpcCallers": 69,
     "nameMentions": 346,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 38,
+    "notInSnapshot": 39,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 88
@@ -14457,6 +14457,20 @@
             "window_end",
             "window_start"
           ]
+        },
+        {
+          "ref": "src/services/racerQueries12.js:14",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "course",
+            "makuri_365",
+            "makurizashi_365",
+            "racer_id",
+            "runs_365",
+            "sashi_365",
+            "window_end"
+          ]
         }
       ],
       "writers": [
@@ -14476,7 +14490,8 @@
         "racer_id": {
           "readers": [
             "scripts/lib/morningDigestFetch.js:149",
-            "scripts/lib/snsTodayDigestV3.js:113"
+            "scripts/lib/snsTodayDigestV3.js:113",
+            "src/services/racerQueries12.js:14"
           ],
           "writers": [],
           "sql": []
@@ -14484,7 +14499,8 @@
         "course": {
           "readers": [
             "scripts/lib/morningDigestFetch.js:149",
-            "scripts/lib/snsTodayDigestV3.js:113"
+            "scripts/lib/snsTodayDigestV3.js:113",
+            "src/services/racerQueries12.js:14"
           ],
           "writers": [],
           "sql": []
@@ -14499,7 +14515,8 @@
         "window_end": {
           "readers": [
             "scripts/daily/generate-morning-digest.js:126",
-            "scripts/lib/snsTodayDigestV3.js:113"
+            "scripts/lib/snsTodayDigestV3.js:113",
+            "src/services/racerQueries12.js:14"
           ],
           "writers": [],
           "sql": []
@@ -14603,7 +14620,12 @@
           "sql": []
         }
       },
-      "columnsNotInSnapshot": [],
+      "columnsNotInSnapshot": [
+        "makuri_365",
+        "makurizashi_365",
+        "runs_365",
+        "sashi_365"
+      ],
       "mentions": [],
       "external": [],
       "scrapeJobs": [
@@ -31790,6 +31812,13 @@
         "scripts/lib/racerCareerDb.js:118",
         "scripts/lib/racerCareerJob.js:177",
         "scripts/lib/racerCareerJob.js:226"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "racer_recent_form",
+      "refs": [
+        "src/services/racerQueries9.js:83"
       ]
     },
     {

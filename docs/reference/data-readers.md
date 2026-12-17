@@ -10,16 +10,16 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3716 |
-| 読み書きのあるファイル | 371 |
-| 表の読み手（箇所） | 1087 |
+| 読んだファイル | 3721 |
+| 読み書きのあるファイル | 372 |
+| 表の読み手（箇所） | 1089 |
 | 表の書き手（箇所） | 223 |
 | RPC の呼び手（箇所） | 69 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 346 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 38 |
+| コードが使うのに写しに無い名前 | 39 |
 | 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 88 |
@@ -79,7 +79,7 @@
 | [race_special_notes](#t-race_special_notes) | table | service だけ | 1 | 1 | data_health_table_rows |  | race_notices |  |
 | [race_start_timings](#t-race_start_timings) | table | anon 可 | 32 | 6 | compute_st_course_baseline, data_health_coverage, data_health_table_rows ほか2 |  | kfile_sync, result, result_catchup |  |
 | [racer_aggregated_stats](#t-racer_aggregated_stats) | table | anon 可 | 12 | 1 | data_health_nightly_freshness |  |  |  |
-| [racer_course_technique_stats](#t-racer_course_technique_stats) | table | anon 可 | 4 | 1 |  |  | racer_course_technique_stats |  |
+| [racer_course_technique_stats](#t-racer_course_technique_stats) | table | anon 可 | 5 | 1 |  |  | racer_course_technique_stats |  |
 | [racer_grade_cache](#t-racer_grade_cache) | table | anon 可 | 2 | 1 | data_health_nightly_freshness |  |  |  |
 | [racer_news](#t-racer_news) | table | anon 可 | 3 | 2 |  |  | racer_news |  |
 | [racer_news_pending](#t-racer_news_pending) | table | service だけ | 2 | 2 |  |  | racer_news |  |
@@ -1439,11 +1439,13 @@
 
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 取得のジョブ: racer_course_technique_stats
-- 読み手（4）: 
+- 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: makuri_365, makurizashi_365, runs_365, sashi_365
+- 読み手（5）: 
   - `scripts/daily/generate-morning-digest.js:126` select [window_end]
   - `scripts/daily/update-racer-course-technique-stats.js:386` select(helper:upsertStamped)
   - `scripts/lib/morningDigestFetch.js:149` select [*, course, racer_id]
   - `scripts/lib/snsTodayDigestV3.js:113` rest(rest) [course, makuri_rate, nigashi_rate, nige_rate, racer_id, runs, window_end, window_start]
+  - `src/services/racerQueries12.js:14` select [course, makuri_365, makurizashi_365, racer_id, runs_365, sashi_365, window_end]
 - 書き手（1）: 
   - `scripts/daily/update-racer-course-technique-stats.js:386` upsert(helper:upsertStamped) [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
@@ -2450,6 +2452,7 @@
 - table `race_facts`: `scripts/lib/beforeinfoBackfill/io.js:33`, `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/lib/raceresultBackfill/io.js:55`, `scripts/maintenance/update-venue-stats.js:39`
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
+- table `racer_recent_form`: `src/services/racerQueries9.js:83`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_st_ranking`: `src/services/racerQueries9.js:64`
 - table `racer_term_stats`: `src/services/racerQueries7.js:86`

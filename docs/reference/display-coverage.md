@@ -12,9 +12,9 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | 区分 | 件数 |
 |---|---|
 | テーブル・ビューの定義 | 142 |
-| 読んでいる（テーブルを直接） | 56 |
+| 読んでいる（テーブルを直接） | 57 |
 | 読んでいる（RPC経由のみ） | 6 |
-| 画面から読んでいない（例外登録あり） | 28 |
+| 画面から読んでいない（例外登録あり） | 27 |
 | **画面から読んでいない（例外登録なし＝要判断）** | **52** |
 | 画面から読んでいるが匿名SELECT権限の記述が無い | 2 |
 
@@ -81,7 +81,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `sns_youtube_quota_reads` | 表 | 146_sns_shorts_send.sql | なし | 記述なし |  |
 | `venue_rules` | 表 | 008_venue_rules.sql | なし | 記述なし |  |
 
-## 画面から読んでいない（例外登録あり）（28件）
+## 画面から読んでいない（例外登録あり）（27件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -94,7 +94,6 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `model_experiments` | 表 | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するモデル実験用。読み手は scripts/ のみ |
 | `race_notices_health` | 表 | 060_race_special_notes.sql | なし | 記述なし | 取得監視の健全性指標（060）。画面ではなく data_health とSlack通知が使う |
 | `race_outcome_frequencies` | 表 | 030_ai_model_redesign_schema.sql | なし | ポリシー（030_ai_model_redesign_schema.sql） | 030（AI予想モデル刷新）の中間テーブル。読み手は scripts/ のみ |
-| `racer_course_technique_stats` | 表 | 098_morning_data_digest.sql | なし | GRANT（098_morning_data_digest.sql） | /today（morning digest）の集計の中間テーブル（098）。画面は集計結果の morning_digest_rows を読む |
 | `racer_news_pending` | 表 | 080_racer_news_pending.sql | なし | 記述なし | 選手ニュースの承認待ちキュー（080、運用）。承認を経て公開側に入る。セッション開始チェックが読む |
 | `scrape_job_state` | 表 | 075_scrape_slots_and_job_state.sql | なし | 記述なし | 取得基盤の内部状態（ジョブのモード live/shadow/off と最終成功時刻、075）。画面ではなく data_health と orchestration.md が使う |
 | `scrape_slots` | 表 | 075_scrape_slots_and_job_state.sql | なし | 記述なし | 取得基盤の内部状態（Cronの実行スロット、075）。画面に出す性質のデータではない |
@@ -114,7 +113,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
 | `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | 記述なし | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
-## 画面から読んでいる（62件）
+## 画面から読んでいる（63件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -151,6 +150,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `race_pit_reports` | 表 | 085_race_pit_reports.sql | 画面が直接 | GRANT（086_race_pit_reports_public_read.sql） |  |
 | `race_results` | 表 | 001_schema.sql | 画面が直接 / RPC経由: get_admin_rule_performance(API), get_course_win_rate_baseline(画面), get_motor_power_sums(画面), get_race_return_rate(画面), get_race_technique_profile(画面), get_racer_front_taking_counts(画面), get_racer_scoped_race_rows(画面), get_today_races(API・画面) | ポリシー（001_schema.sql） |  |
 | `race_series` | 表 | 084_race_series.sql | API・画面が直接 | GRANT（095_phase_a_numeric_public_read.sql） |  |
+| `racer_course_technique_stats` | 表 | 098_morning_data_digest.sql | 画面が直接 | GRANT（098_morning_data_digest.sql） | /today（morning digest）の集計の中間テーブル（098）。画面は集計結果の morning_digest_rows を読む |
 | `racer_grade_cache` | 表 | 054_racer_grade_cache_table.sql | 画面が直接 | GRANT（054_racer_grade_cache_table.sql） |  |
 | `racer_news` | 表 | 036_create_racer_news.sql | 画面が直接 | ポリシー（036_create_racer_news.sql） |  |
 | `racer_period_stats` | 表 | 083_racer_period_stats.sql | 画面が直接 / RPC経由: get_course_win_rate_baseline(画面) | GRANT（095_phase_a_numeric_public_read.sql） |  |
