@@ -7,6 +7,8 @@ import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { normalizeRacerName } from "../utils/digestMetrics.js";
+import { getTodayJST } from "../utils/dateUtils.js";
+import { addDaysIso } from "../pure/racerHistoryWindow.js";
 
 // 1日のレースは全国で多くて約200R。1000行で黙って切れたら投げる
 const DAY_ROW_CAP = 1000;
@@ -201,4 +203,32 @@ export async function getRookiesToday(date) {
     entriesByRacer.get(e.racer_id).set(e.race_id, { boat: e.boat_number, name: normalizeRacerName(e.player_name), grade: e.grade });
   }
   return { rows, races, entriesByRacer, monthlyAvg, finishByRace: finishMapOf(resultRows) };
+}
+
+/** 新人の札の窓。scripts/lib/rookieMilestones.js の ROOKIE_DAYS と同じ（src から scripts は読めないので数だけ写す） */
+const ROOKIE_BADGE_DAYS = 730;
+
+/**
+ * 選手ページの新人の札の材料: 記録上の最初の走の日（rookie_daily.first_run_date）。今日から730日以内なら返し、新人でなければ null。
+ * rookie_daily は朝の生成が新人の走る日に書く表なので、その選手の最新の行の first_run_date を使う（まだ1行も書かれていない新人には出ない）。
+ * 「新人」の定義は外枠の警報と同じ（記録上のデビューから2年以内）
+ * @param {number|string} racerId 登録番号
+ * @returns {Promise<string|null>} YYYY-MM-DD か null
+ */
+export function getRookieDebut(racerId) {
+  const cutoff = addDaysIso(getTodayJST(), -ROOKIE_BADGE_DAYS);
+  return withCache(
+    `rookie-debut-${racerId}-${cutoff}`,
+    async () => {
+      const { data } = await supabase
+        .from("rookie_daily")
+        .select("first_run_date")
+        .eq("racer_id", Number(racerId))
+        .gte("first_run_date", cutoff)
+        .order("race_date", { ascending: false })
+        .limit(1);
+      return data?.[0]?.first_run_date ?? null;
+    },
+    30 * 60 * 1000,
+  );
 }
