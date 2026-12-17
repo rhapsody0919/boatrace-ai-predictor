@@ -26,13 +26,13 @@ const METRICS = [
 
 const HINTS = {
   winRate:
-    "公式の今期（半年）の勝率。全選手を勝率の高い順に並べた順位です。同じ値の選手は同じ順位（同率）です。勝率と2連対率はどちらも着順の良さを測るので、近い順位になりやすく、別々の強みとは言えません。",
+    "出走表と同じ期（半年）の勝率。全選手を勝率の高い順に並べた順位です。同じ値の選手は同じ順位（同率）です。勝率と2連対率はどちらも着順の良さを測るので、近い順位になりやすく、別々の強みとは言えません。",
   top2Rate:
-    "公式の今期（半年）の、2着以内に入った割合の順位です。勝率とほぼ同じ力を別の角度から見たもので、近い順位になりやすいです。",
+    "出走表と同じ期（半年）の、2着以内に入った割合の順位です。勝率とほぼ同じ力を別の角度から見たもので、近い順位になりやすいです。",
   avgSt:
-    "公式の今期（半年）の平均スタートタイミング。小さいほど速く、速い順の順位です。値が小数2桁なので同率の選手が多く、同率の順位は幅が広くなります。",
+    "出走表と同じ期（半年）の平均スタートタイミング。小さいほど速く、速い順の順位です。値が小数2桁なので同率の選手が多く、同率の順位は幅が広くなります。",
   course1Win:
-    "公式の今期（半年）の、1コースから出たときの1着率の順位です。1コースで10走以上の選手だけが対象です。",
+    "出走表と同じ期（半年）の、1コースから出たときの1着率の順位です。1コースで10走以上の選手だけが対象です。",
 };
 const BAND_HINT =
   "順位の幅は、全選手の成績が走数の分だけぶれると考えて並べ直したときに、この選手の順位がおさまる範囲（95%）です。走数が少ないほど広くなります。幅が重なる2人の差は、言い切れません。";
@@ -118,7 +118,7 @@ function MetricRow({ metric, view }) {
         <p className="racer-rank-nonote">
           {metric.key === "course1Win"
             ? `1コースの進入が${rule.minRuns}走に届かず、順位を出していません`
-            : `今期の出走が${rule.minRuns}走に届かず、順位を出していません`}
+            : `この期の出走が${rule.minRuns}走に届かず、順位を出していません`}
         </p>
       </li>
     );
@@ -192,6 +192,7 @@ export default function RacerRankSection({ racerId, racerName }) {
           <span><i className="racer-rank-sw racer-rank-sw--dot" />この選手</span>
           <span><i className="racer-rank-sw racer-rank-sw--band" />順位の幅<TermHintButton termKey="racerRank-band" explanation={BAND_HINT} /></span>
           <span><i className="racer-rank-sw racer-rank-sw--med" />全選手の中央</span>
+          <span><i className="racer-rank-sw racer-rank-sw--bar" />棒は全選手の人数（値ごと）</span>
         </p>
         <div className="racer-rank-groups">
           {groups.map((g) => (

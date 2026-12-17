@@ -9,6 +9,7 @@
 .racer-rank-sw--dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-primary); box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 3px var(--text-primary); }
 .racer-rank-sw--band { width: 22px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 45%, transparent); }
 .racer-rank-sw--med { width: 0; height: 12px; border-left: 2px dashed var(--text-secondary); }
+.racer-rank-sw--bar { width: 12px; height: 10px; background: color-mix(in srgb, var(--text-primary) 16%, transparent); }
 .racer-rank-groups { display: grid; gap: var(--spacing-2); }
 .racer-rank-group h3 { margin: var(--spacing-3) 0 var(--spacing-1); padding-bottom: 2px; border-bottom: 1px solid var(--border-hairline); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--text-secondary); }
 .racer-rank-group ul { list-style: none; margin: 0; padding: 0; }
