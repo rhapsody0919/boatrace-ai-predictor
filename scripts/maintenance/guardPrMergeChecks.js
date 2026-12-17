@@ -55,6 +55,8 @@ const RUNNING_STATES = new Set([
   "REQUESTED",
 ]);
 
+const isFinished = (c) => c && !RUNNING_STATES.has(c.state);
+
 /** 1つの必須チェックの判定。問題が無ければ null。 */
 function judgeOneCheck(pr, spec, check) {
   if (!check) {
@@ -91,9 +93,19 @@ function judgeOneCheck(pr, spec, check) {
  * （「素通しだけ確かめて、止まることを一度も確かめていない」ゲートにしないため）。
  * 必須チェックを全部見て、deny が1つでもあれば deny、無ければ最初の ask を返す。止める必要が無ければ null。
  */
-export function judgeChecks(pr, checks) {
+export function judgeChecks(pr, checks, { ownerApproved = false } = {}) {
   if (!Array.isArray(checks)) return null;
-  const results = REQUIRED_CHECKS.map((spec) =>
+  // オーナーがチャットで承認した反転だけ、guard-weakening の「成功以外」を通す（2026-12-17 オーナー決定 B、docs/operation/guard-weakening-unrequire-owner-steps.md）。
+  // 結果が無い・実行中は通さない（待たせる）。ほかの必須チェックは今までどおり
+  const specs = REQUIRED_CHECKS.filter(
+    (spec) =>
+      !(
+        ownerApproved &&
+        spec.name === "guard-weakening" &&
+        isFinished(checks.find((c) => c.name === spec.name))
+      ),
+  );
+  const results = specs.map((spec) =>
     judgeOneCheck(
       pr,
       spec,

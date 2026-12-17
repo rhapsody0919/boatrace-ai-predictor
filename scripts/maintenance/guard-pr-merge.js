@@ -51,8 +51,12 @@
  *    PR の分岐元と先頭の設定を gh api で読んで確かめ、CI と同じく軽い組として扱う（オーナー決定 2026-10-26）。
  *    --auto で GitHub にチェックを任せる場合は、e2e の集約しか見られないので、.github/workflows を変える PR を止めて手のマージに回す。
  *
+ * 5. guard-weakening の赤は、コマンドの頭に OWNER_APPROVED=1 があるときだけ通す（2026-12-17 オーナー決定 B、docs/operation/guard-weakening-unrequire-owner-steps.md）。
+ *    guard-weakening を ruleset の必須から外した代わりの手元の関門。ほかの必須チェックの赤は今までどおり止める。
+ *
  * それ以外で判定できない場合（台帳に制約が無いときの番号不明、検査中にghが応答しない等）は素通しする。
  * 止めるべきものを見逃す方が、止めるべきでないものを止めて作業を詰まらせるより軽いため。
+ * 読めないとき止める側へ直す案（2026-12-17 審査）は、verify-merge-order-guard.js の (b)「gh が失敗したら素通し」の期待の変更を伴うので別の PR。
  *
  * 検証: scripts/maintenance/verify-guard-pr-merge.js
  */
@@ -74,6 +78,7 @@ import {
   readLedger,
 } from "../lib/mergeOrder.js";
 import { extractMergeTargets, deletesBranch } from "./guardPrMergeCommand.js";
+import { hasOwnerApproved } from "./guardPrMergeOwnerApproved.js";
 import { judgeChecks, rulesetEnforcesChecks } from "./guardPrMergeChecks.js";
 
 const SUBPROCESS_TIMEOUT_MS = 15000;
@@ -198,7 +203,18 @@ function fetchMasterRules() {
 
 /** PR のチェック一覧。読めなければ null（呼び出し側で素通しする）。 */
 function fetchChecks(pr) {
-  const raw = gh(["pr", "checks", pr, "--json", "name,state"]);
+  // 赤（終了コード1）・実行中（8）があると非0で終わるが、JSON は stdout に出る。出ていればそれを読む
+  let raw = null;
+  try {
+    raw = execFileSync("gh", ["pr", "checks", pr, "--json", "name,state"], {
+      encoding: "utf8",
+      timeout: SUBPROCESS_TIMEOUT_MS,
+      cwd: repoRoot,
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch (e) {
+    raw = typeof e.stdout === "string" ? e.stdout.trim() : null;
+  }
   if (!raw) return null;
   try {
     return JSON.parse(raw);
@@ -418,14 +434,14 @@ function readMergeCommand() {
 }
 
 /** 必須チェックと e2e の範囲。--auto で GitHub に任せる PR（byGithub）はワークフローの変更だけを見る */
-function checkGate(pr, files, byGithub) {
+function checkGate(pr, files, byGithub, ownerApproved) {
   if (byGithub) {
     const auto = files && judgeAutoWorkflowChange(pr, files);
     if (auto) respond(auto.decision, auto.reason);
     return;
   }
   const checks = fetchChecks(pr);
-  const gate = checks && judgeChecks(pr, checks);
+  const gate = checks && judgeChecks(pr, checks, { ownerApproved });
   if (gate) respond(gate.decision, gate.reason);
   if (files && checks) {
     const master = masterE2eScope(pr, files);
@@ -436,11 +452,12 @@ function checkGate(pr, files, byGithub) {
 
 /** 1本の PR の検査（マージ順 → 必須チェックと e2e の範囲 → worktree のデータ）。止めるときは respond が終える */
 function checkOnePr(pr, { command, ledger, byGithub }) {
+  const ownerApproved = hasOwnerApproved(command);
   const order = checkMergeOrder(pr, ledger);
   if (order) respond(order.decision, order.reason);
 
   const files = fetchPrFiles(pr);
-  checkGate(pr, files, byGithub);
+  checkGate(pr, files, byGithub, ownerApproved);
 
   const data = checkWorktreeData(pr, command);
   if (data) respond(data.decision, data.reason);

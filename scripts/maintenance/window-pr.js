@@ -4,7 +4,7 @@
  *   node scripts/maintenance/window-pr.js sweep          開いている claude/・codex/ の PR を振り分けて1行ずつ出す（読むだけ）
  *   node scripts/maintenance/window-pr.js land <番号>... CI を待ち、条件を満たした PR だけ名義の App で入れる
  * land は番号を名指しした PR だけを入れる（まとめて全部は入れない）。オーナーが会話で直接承認した PR は
- * OWNER_APPROVED=1 でファン評価の条件を飛ばす（守る場所の条件は飛ばさない）。
+ * OWNER_APPROVED=1 でファン評価の条件を飛ばし、guard-weakening の赤も通す（守る場所の条件・ほかの check の赤は飛ばさない）。
  * 止め置きは MERGE_HOLDS（既定 ~/.config/ryujin/private/merge-holds.txt。1行「番号 理由」）。
  * 前は窓口の scratchpad の wait-merge.sh・sweep.sh（セッションと共に消えた）。2026-11-30 のハーネスの点検の1。
  */
@@ -220,7 +220,8 @@ function landOne(n, ownerApproved) {
   if (seen.pr.state !== "OPEN") return `${n} ${seen.pr.state}`;
   if (seen.result.verdict !== "ok") return line(n, seen);
   while (inFreeze(hhmm())) sleep(60);
-  return `${n} ${mergeHead(n, seen.pr.headRefOid)}`;
+  const note = seen.result.detail ? `（${seen.result.detail}）` : "";
+  return `${n} ${mergeHead(n, seen.pr.headRefOid)}${note}`;
 }
 
 function land(numbers) {
