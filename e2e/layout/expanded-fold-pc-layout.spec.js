@@ -1,0 +1,95 @@
+// /today の畳み（「残り N件」）を PC（2列以上）で開いたとき、そのカードだけ伸びず、隣の高さにそろえて一覧をカードの中で送る
+// （2026-12-17 オーナー「PCで折りたたみを開いたら、そのカードだけ伸びてUIUXが悪い」。新人58人で右が 661px→7081px に伸びていた）。
+// 当てる所は TodayFold.jsx・TodayFold.css と、OuterAlertSection.css の stretch（イン崩れの3列は次の PR）。375px は今の開き方（伸びる）のまま
+import { test, expect } from "../fixtures.js";
+
+test.describe.configure({ timeout: 120_000 });
+
+const DATE = "2026-12-10";
+const NOW = new Date(`${DATE}T03:00:00Z`); // JST 12:00
+const rid = (v, n) => `${DATE}-${String(v).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
+const hhmm = (min) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+// アラート30件（場1〜12・R1〜3、締切は 12:10 から 5分おき）。5号艇か6号艇の帯を付ける
+const ALERTS = Array.from({ length: 30 }, (_, i) => ({ v: 1 + (i % 12), n: 1 + Math.floor(i / 12), t: hhmm(730 + i * 5), band: i % 3 }));
+// 新人58人（場13〜22・R1〜6、締切は 12:20 から 8分おき）
+const ROOKIE_RUNS = Array.from({ length: 58 }, (_, i) => ({ id: 5100 + i, v: 13 + (i % 10), n: 1 + Math.floor(i / 10), t: hhmm(740 + i * 8) }));
+const PRED = ALERTS.map(({ v, n, band }) => ({ race_id: rid(v, n), racer_ids: [1, 2, 3, 4, 5005, 5006], alert5_band: band, alert6_band: null }));
+const RACE_ROWS = [...ALERTS, ...ROOKIE_RUNS].map(({ v, n, t }) => ({
+  race_id: rid(v, n), venue_code: v, race_number: n, start_time: `${t}:00`, cancellation_status: null,
+}));
+const ENTRIES = [
+  ...ALERTS.flatMap(({ v, n }) => [5, 6].map((b) => ({ race_id: rid(v, n), boat_number: b, player_name: `選手${v}-${b}`, grade: "A1" }))),
+  ...ROOKIE_RUNS.map(({ id, v, n }) => ({ race_id: rid(v, n), boat_number: 4, racer_id: id, player_name: `新人${id}`, grade: "B2" })),
+];
+const ROOKIES = ROOKIE_RUNS.map(({ id, v, n }) => ({
+  racer_id: id, first_run_date: "2025-10-03", runs_before: 188, monthly_top3: [{ m: "2026-12", n: 12, top3: 3 }], race_ids: [rid(v, n)],
+}));
+const DAILY = [{ race_date: "2026-12-09", rookie_monthly_avg: [{ m: "2026-12", n: 500, top3: 70 }] }];
+
+async function serveOuter(page) {
+  await page.clock.setFixedTime(NOW);
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/outer_alert_predictions*", (route) => route.fulfill({ json: PRED }));
+  await page.route("**/rest/v1/rookie_daily?*", (route) => route.fulfill({ json: ROOKIES }));
+  await page.route("**/rest/v1/outer_alert_daily?*", (route) => route.fulfill({ json: DAILY }));
+  await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: RACE_ROWS }));
+  await page.route("**/rest/v1/race_entries?*", (route) => route.fulfill({ json: ENTRIES }));
+}
+
+const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+const noXOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+
+async function openOuter(page) {
+  await serveOuter(page);
+  await page.goto("/today");
+  await expect(page.getByTestId("outer-rookie-today")).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-today")).toBeVisible();
+  return { alert: page.getByTestId("outer-alert-today"), rookie: page.getByTestId("outer-rookie-today") };
+}
+
+test("PC: 新人の「残り」を開いても右のカードだけ伸びず、左と同じ高さで一覧を送る。左も開くと両方が送る箱", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1200, "[画面幅] PC（1200px 以上）の2列だけ");
+  const { alert, rookie } = await openOuter(page);
+  const closedRookie = (await box(rookie)).h;
+
+  await rookie.locator("summary").click();
+  const rookieBox = rookie.locator(".today-fold__box");
+  await expect(rookieBox).toBeVisible();
+  const a = await box(alert);
+  const r = await box(rookie);
+  expect(Math.abs(a.h - r.h), "2枚の高さの差").toBeLessThanOrEqual(2);
+  expect(r.h, "開いても閉じたときの数倍に伸びない").toBeLessThan(closedRookie + 600);
+  expect(await rookieBox.evaluate((e) => e.scrollHeight > e.clientHeight), "送る箱になっている").toBe(true);
+  await expect(rookie.locator(".today-fold__hint")).toContainText("下へ送ると、あと");
+  await expect(rookieBox).toHaveAttribute("tabindex", "0");
+  await expect(rookieBox).toHaveAttribute("role", "region");
+  expect(await noXOverflow(page), "横にはみ出さない").toBe(true);
+
+  // 左の「締切前の残り」も開く。両方が最低の高さ（20rem）以上で止まり、高さがそろう
+  await alert.locator(".outer-alert__fold summary").first().click();
+  const alertBox = alert.locator(".today-fold__box");
+  await expect(alertBox).toBeVisible();
+  expect(Math.abs((await box(alert)).h - (await box(rookie)).h), "両方開いた後の高さの差").toBeLessThanOrEqual(2);
+  for (const b of [alertBox, rookieBox]) {
+    expect(await b.evaluate((e) => e.clientHeight), "最低 20rem").toBeGreaterThanOrEqual(320);
+    expect(await b.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+  }
+  expect(await noXOverflow(page), "両方開いても横にはみ出さない").toBe(true);
+
+  // 一覧の外の「閉じる」で、送り切らなくても閉じられる
+  await rookie.locator(".today-fold__close").click();
+  await expect(rookieBox).toBeHidden();
+  await expect(rookie.locator("details").first()).not.toHaveAttribute("open", "");
+});
+
+test("375px: 開くと今のとおり一覧が伸びる（送る箱にならない）", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 768, "[画面幅] スマホの1列だけ");
+  const { rookie } = await openOuter(page);
+  await rookie.locator("summary").click();
+  await expect(rookie.locator(".outer-rookie__list").nth(1)).toBeVisible();
+  await expect(rookie.locator(".today-fold__box")).toHaveCount(0);
+  await expect(rookie.locator(".today-fold__close")).toHaveCount(0);
+  const h = (await box(rookie)).h;
+  expect(h, "55件ぶん伸びる").toBeGreaterThan(3000);
+  expect(await noXOverflow(page)).toBe(true);
+});
