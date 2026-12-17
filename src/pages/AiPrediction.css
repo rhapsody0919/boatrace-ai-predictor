@@ -224,3 +224,18 @@
     font-size: var(--font-size-xs);
   }
 }
+
+/* 畳む節（くわしく知りたい方へ）。見出しの h2 を summary の中に置く。三角は summary の標準の印 */
+.ai-pred__fold > summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.ai-pred__fold > summary h2 {
+  display: inline;
+  margin: 0;
+}
+
+.ai-pred__fold[open] > summary {
+  margin-bottom: 0.5rem;
+}
