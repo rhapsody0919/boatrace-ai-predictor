@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
 import InlineFetchError from "../InlineFetchError";
+import TodayFold from "./TodayFold";
 import { getRookiesToday } from "../../services/predictionQueries5.js";
 import { listRookiesClosed, listRookiesToday } from "../../pure/outerAlertRookieToday.js";
 import { rookiePhase } from "../../pure/outerAlertPhase.js";
@@ -188,10 +189,9 @@ export default function OuterRookieCard({ compact = false }) {
             </Link>
           )}
           {!compact && items.length > FIRST_SHOWN && (
-            <details className="outer-alert__fold">
-              <summary>残り {items.length - FIRST_SHOWN}件</summary>
+            <TodayFold minWidth={1200} className="outer-alert__fold" label={`残り ${items.length - FIRST_SHOWN}件`} ariaLabel="今日走る新人の残り">
               <RookieList items={items.slice(FIRST_SHOWN)} />
-            </details>
+            </TodayFold>
           )}
           <p className="outer-alert__note">
             図の縦は0〜60%で固定（小さな上下を大きく見せない。60%を超える月は上の端）。点線は、記録上のデビューから2年以内の新人全体の、月ごとの3着以内の割合。デビューは記録にある最初の走の日で、公式のデビュー日とは違うことがあります。走数と割合は前日までの記録で、走数には失格・欠場の走も含みます。

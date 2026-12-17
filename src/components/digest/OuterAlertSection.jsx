@@ -13,6 +13,7 @@ import BoatBadge from "../race/BoatBadge";
 import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
+import TodayFold from "./TodayFold";
 import { getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
   alertResultLabel as resultLabel,
@@ -203,10 +204,9 @@ function AlertBody({ phase, items, open, closed, openByBoat, done, entries, fini
       {phase === "closed" && compact && <ClosedRecap {...{ closed, done, entries, finish }} />}
       {compact && <TodayLink />}
       {!compact && open.length > FIRST_OPEN && (
-        <details className="outer-alert__fold">
-          <summary>締切前の残り {open.length - FIRST_OPEN}件</summary>
+        <TodayFold minWidth={1200} className="outer-alert__fold" label={`締切前の残り ${open.length - FIRST_OPEN}件`} ariaLabel="締切前の残りのアラート">
           <AlertList items={open.slice(FIRST_OPEN)} entries={entries} />
-        </details>
+        </TodayFold>
       )}
       {!compact && closed.length > 0 && (
         <details className="outer-alert__fold outer-alert__fold--done" open={open.length === 0}>
