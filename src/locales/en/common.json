@@ -3757,7 +3757,7 @@
       "raceCount": "{{n}} runs"
     },
     "racerForm": {
-      "title": "📈 Racer Form",
+      "title": "📈 6-Racer Win Rate Change",
       "description": "Select a race being held today to compare each racer's current national win rate with their rate about 90 days ago and see whether their form is rising or falling.",
       "descriptionBars": "Select a race being held today to line up the difference between each racer's current national win rate and their rate about 90 days ago.",
       "currentWinRateHeader": "Current national win rate",
@@ -3784,7 +3784,7 @@
       "barFall": "← Fall",
       "pastNow": "~90 days ago → now",
       "empty": "No data available",
-      "note": "💡 Click a racer's name to see details in the Racer Form tab for their race today. \"~90 days ago\" only includes racers with data from that period. Note that recently debuted rookies rise from a 0.00 win rate and easily appear in the top 10 whose rate rose."
+      "note": "💡 Click a racer's name to see details in the 6-Racer Win Rate Change tab for their race today. \"~90 days ago\" only includes racers with data from that period. Note that recently debuted rookies rise from a 0.00 win rate and easily appear in the top 10 whose rate rose."
     },
     "st": {
       "title": "⏱️ Exhibition vs Actual ST Gap",
@@ -3904,7 +3904,7 @@
       "technique": "🎯 Winning Technique",
       "motor": "🔧 Motor Condition",
       "motorranking": "🏁 Motor Ranking",
-      "racer": "📈 Racer Form",
+      "racer": "📈 6-Racer Win Rate Change",
       "st": "⏱️ ST Gap",
       "topstart": "🚀 Top Start",
       "losing": "💔 Losing Technique",
@@ -3941,7 +3941,7 @@
         "description": "All motors at a venue ranked by top-2 rate, finals, championships and trial time"
       },
       "racer": {
-        "name": "Racer Form",
+        "name": "6-Racer Win Rate Change",
         "description": "Analyzes how racers' national win rates have changed over the past 90 days"
       },
       "st": {
@@ -4082,7 +4082,7 @@
         ]
       },
       "racer": {
-        "title": "About Racer Form",
+        "title": "About 6-Racer Win Rate Change",
         "dataView": "Racers' national win rates are updated per period (meet). Comparing the current rate with the rate from about 90 days ago helps judge whether a racer's form is rising or falling.",
         "tips": [
           {
@@ -4228,7 +4228,7 @@
         "dataView": "For every racer running today, this compares their current national win rate with their rate from about 90 days ago and shows the top 10 with the largest change (delta) in two lists: the 10 whose rate rose and the 10 whose rate fell.",
         "tips": [
           {
-            "text": "Click a racer's name to see details in the Racer Form tab for their race today"
+            "text": "Click a racer's name to see details in the 6-Racer Win Rate Change tab for their race today"
           },
           {
             "text": "Note that recently debuted rookies rise from a 0.00 win rate and easily appear in the top 10 whose rate rose"
