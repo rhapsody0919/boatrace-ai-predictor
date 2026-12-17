@@ -75,7 +75,7 @@
 /* 色の付く行（1コース）だけ、全国との符号つきの差（plan.md §14: ▲▼ の代わり） */
 .venue-course-table__diff {
   display: block;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-variant-numeric: tabular-nums;
 }
 .venue-course-table__diff--higher { color: var(--color-success-text); }

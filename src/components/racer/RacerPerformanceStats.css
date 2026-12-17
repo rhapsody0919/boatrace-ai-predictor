@@ -289,6 +289,13 @@ tr.racer-vc-row-highlight td:first-child {
   white-space: nowrap;
 }
 
+/* 横に送る幅では1列目（会場・枠・条件）を左に貼り付ける（ui-layout.md。字を 11px に上げたので、桁の多い会場の表が枠より広がる） */
+.racer-return-rate-table tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface-card);
+}
+
 /* 見出しも折らない。375px で「出走/数」「勝/数」と折れた（監査 2026-12-16）。見出しは最長でも5文字 */
 .racer-return-rate-table th {
   font-weight: var(--font-weight-semibold);

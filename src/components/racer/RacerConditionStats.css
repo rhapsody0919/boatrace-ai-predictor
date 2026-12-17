@@ -12,7 +12,7 @@
 .racer-cond-diff {
   display: inline-block;
   margin-left: 0.25em;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
 }
 
