@@ -1,0 +1,77 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>/ai-prediction 作り直しのモック（数字は仮の値）</title>
+<style>
+:root{--bg:#f7f3ec;--card:#fffdf8;--ink:#1f2933;--sub:#5b6770;--line:#e3dccd;--green:#1b7a4b;--red:#b3402f;--bar:#c9a227}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif}
+.w{max-width:1200px;margin:0 auto;padding:16px}
+.demo{background:#fff3cd;border:1px solid #e0c36a;padding:8px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}
+h1{font-size:26px;margin:8px 0 4px}.lead{color:var(--sub);margin:0 0 6px}
+.note{font-size:12.5px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 4px}
+.row{display:grid;grid-template-columns:46px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.t{font-weight:700;color:var(--sub)}.who small{color:var(--sub);display:block;font-size:12px}
+.p{font-weight:700;font-size:20px;text-align:right}.p small{display:block;font-size:11px;font-weight:400;color:var(--sub)}
+.res{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:700;font-size:13px}
+.ok{background:#e1f3e9;color:var(--green)}.ng{background:#f4e4e0;color:var(--red)}.wait{background:#eee;color:var(--sub)}
+.b{display:inline-block;width:20px;height:20px;border-radius:50%;text-align:center;font-size:12px;line-height:20px;font-weight:700;color:#fff;margin-right:4px}
+.b1{background:#999}.b2{background:#222}.b5{background:#d9a900}.b6{background:#2a8a3e}
+.bar{display:grid;grid-template-columns:110px 1fr 84px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.track{position:relative;height:22px;background:#efe9db;border-radius:4px}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:4px}
+.mark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#222}
+.leg{font-size:12px;color:var(--sub);margin-top:6px}
+.grey{color:#9aa0a4}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:700}
+.tag{display:inline-block;font-size:11px;background:#efe9db;border-radius:4px;padding:0 6px;margin-left:6px;color:var(--sub);font-weight:400}
+</style><body><div class="w">
+<div class="demo">モックです。<b>数字は仮の値（例）</b>で、実際の成績ではありません。実装では outer_alert_predictions（朝の見込み、締切の後は書き換えない）と結果から数えます。</div>
+<h1>AI予想の仕組みと成績</h1>
+<p class="lead">今日どこを見ればいいか、昨日どうだったか、最近の当たり外れを、外れも含めて全件で。</p>
+<p class="note">AI予想は結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。</p>
+
+<div class="card"><h2>今日の注目 <span class="tag">朝に作った予想・締切の後は書き換えません</span></h2>
+<div class="grid">
+<div><p class="note" style="margin:6px 0">AI予想タブ：1着の見込みが高いレース（上位5）</p>
+<div class="row"><span class="t">10:42</span><span class="who"><span class="b b1">1</span>江戸川 4R<small>本命 1号艇 山田 太郎 A1</small></span><span class="p">62%<small>1着の見込み</small></span></div>
+<div class="row"><span class="t">11:15</span><span class="who"><span class="b b1">1</span>平和島 6R<small>本命 1号艇 佐藤 次郎 A1</small></span><span class="p">58%<small>1着の見込み</small></span></div>
+<div class="row"><span class="t">12:01</span><span class="who"><span class="b b1">1</span>桐生 8R<small>本命 1号艇 鈴木 三郎 A1</small></span><span class="p">55%<small>1着の見込み</small></span></div>
+<div class="row"><span class="t">12:40</span><span class="who"><span class="b b2">2</span>宮島 5R<small>本命 2号艇 高橋 四郎 A1</small></span><span class="p">47%<small>1着の見込み</small></span></div>
+<div class="row"><span class="t">13:20</span><span class="who"><span class="b b1">1</span>鳴門 9R<small>本命 1号艇 伊藤 五郎 A2</small></span><span class="p">46%<small>1着の見込み</small></span></div></div>
+<div><p class="note" style="margin:6px 0">5号艇・6号艇アラート（3着以内に入りやすい目安）</p>
+<div class="row"><span class="t">09:04</span><span class="who"><span class="b b6">6</span>鳴門 2R<small>井上 遥妃 A1</small></span><span class="p">過去 68%<small>3着以内</small></span></div>
+<div class="row"><span class="t">09:09</span><span class="who"><span class="b b6">6</span>徳山 2R<small>田頭 実 A1</small></span><span class="p">過去 75%<small>3着以内</small></span></div>
+<div class="row"><span class="t">10:37</span><span class="who"><span class="b b5">5</span>三国 5R<small>赤岩 善生 A1</small></span><span class="p">過去 78%<small>3着以内</small></span></div>
+<p class="note">全20件は「今日のアラート」の一覧へ ›</p></div>
+</div></div>
+
+<div class="card"><h2>昨日の結果（全件）</h2>
+<p class="note" style="margin:2px 0 6px">AI予想タブの本命（1着の見込みが最も高い艇）が実際に何着だったか。当たりも外れも同じ大きさで並べます。</p>
+<div class="grid">
+<div>
+<div class="row"><span class="t">10:42</span><span class="who"><span class="b b1">1</span>江戸川 4R<small>本命 山田 太郎（見込み 61%）</small></span><span class="res ok">1着</span></div>
+<div class="row"><span class="t">11:15</span><span class="who"><span class="b b1">1</span>平和島 6R<small>本命 佐藤 次郎（見込み 57%）</small></span><span class="res ng">4着</span></div>
+<div class="row"><span class="t">12:01</span><span class="who"><span class="b b2">2</span>桐生 8R<small>本命 鈴木 三郎（見込み 52%）</small></span><span class="res ok">1着</span></div></div>
+<div>
+<div class="row"><span class="t">12:40</span><span class="who"><span class="b b1">1</span>宮島 5R<small>本命 高橋 四郎（見込み 49%）</small></span><span class="res ng">2着</span></div>
+<div class="row"><span class="t">13:20</span><span class="who"><span class="b b1">1</span>鳴門 9R<small>本命 伊藤 五郎（見込み 46%）</small></span><span class="res ok">1着</span></div>
+<div class="row"><span class="t">…</span><span class="who">ほか 68 レース（全 73 レース）</span><span class="res wait">一覧</span></div></div></div>
+<p><b>昨日のまとめ</b>　本命の1着 <b>31件 / 73レース中（42%）</b>　／　2着以内 <b>48件（66%）</b>　／　アラート 5号艇 9件中6件・6号艇 9件中3件が3着以内</p>
+<p class="note">比べる相手：同じ日の1号艇の1着 <b>25件 / 73レース中（34%）</b>。1日の件数は少なく、割合は大きくぶれます。</p></div>
+
+<div class="card"><h2>最近の成績の図 <span class="tag">12/9〜12/16 の8日分・全 612 レース（例）</span></h2>
+<p class="note" style="margin:2px 0 6px">朝の見込みの帯ごとに、本命の艇が実際に1着になった割合。黒い線は帯の中央の見込み（見込みどおりなら棒がこの線に届く）。</p>
+<div class="bar"><span>見込み 20〜30%</span><span class="track"><span class="fill" style="width:27%"></span><span class="mark" style="left:25%"></span></span><span>27% <small class="grey">（n=118）</small></span></div>
+<div class="bar"><span>30〜40%</span><span class="track"><span class="fill" style="width:36%"></span><span class="mark" style="left:35%"></span></span><span>36% <small class="grey">（n=201）</small></span></div>
+<div class="bar"><span>40〜50%</span><span class="track"><span class="fill" style="width:44%"></span><span class="mark" style="left:45%"></span></span><span>44% <small class="grey">（n=167）</small></span></div>
+<div class="bar"><span>50%以上</span><span class="track"><span class="fill" style="width:55%"></span><span class="mark" style="left:58%"></span></span><span>55% <small class="grey">（n=126）</small></span></div>
+<p class="leg">全レースの1号艇の1着は <b>35%（参考の基準）</b>。件数が30件に満たない帯は灰の字。結果は締切の後に書き換えない朝の見込みだけで数えています。</p></div>
+
+<div class="card"><h2>くわしく知りたい方へ</h2>
+<details><summary>仕組み（4つの手順）</summary><p class="note">出走表の値と過去の走の記録を材料に、艇ごとの1着・2着以内・3着以内の見込みを出します。毎朝1回作り、締切の後は書き換えません。（今の文を短くして移す）</p></details>
+<details><summary>公開前の検証（過去のデータ）</summary><p class="note">2024-01-01〜2025-12-02 の表。公開後の実績とは別の数字です。（今の表をそのまま移す）</p></details>
+<details><summary>回収率について</summary><p class="note">AI予想に従った場合の回収は測っていません。全レースを機械的に買った場合は100%に届きません。（今の表を移す）</p></details>
+<details><summary>できないこと</summary><p class="note">外れます。1着の見込みは1号艇を選び続けた場合と比べて少し上回る程度です。結果を保証するものではありません。</p></details>
+<p class="note">結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。</p></div>
+</div></body></html>
