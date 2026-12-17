@@ -127,7 +127,7 @@ export async function drawMotor(over, fn) {
   const element = createElement("div", null,
     createElement(MotorMain, { m, v, scroll: SCROLL, scrollRef: null }),
     createElement(MotorFooterNotes, { m, v }));
-  return inspect(element, (container) => fn(container, v));
+  return inspect(element, (container, view) => fn(container, v, view));
 }
 
 /** 部品（src/ からの相対・export の名前）を props で描き、fn(container) を返す */
