@@ -129,10 +129,24 @@ const V16_TTL_MS = 60 * 1000;
 const v16Cache = new Map();
 
 const V16_MAX_ENTRIES = 12;
+// 走っている同じ path の取得（core.js の withCache と同じ inflight のまとめ）。/my に思考アシストの部品を
+// 並べると同じレースの facts・similar・scenario を同時に頼むので、応答の前の2つ目以降は同じ Promise を返す
+const v16Inflight = new Map();
 
-async function getV16(path, fresh = false) {
+function getV16(path, fresh = false) {
   const hit = v16Cache.get(path);
-  if (!fresh && hit && Date.now() - hit.at < V16_TTL_MS) return hit.body;
+  if (!fresh && hit && Date.now() - hit.at < V16_TTL_MS)
+    return Promise.resolve(hit.body);
+  // fresh（「更新」を押した）は走っている取得に相乗りせず取り直す
+  if (!fresh && v16Inflight.has(path)) return v16Inflight.get(path);
+  const promise = fetchV16(path).finally(() => {
+    if (v16Inflight.get(path) === promise) v16Inflight.delete(path);
+  });
+  v16Inflight.set(path, promise);
+  return promise;
+}
+
+async function fetchV16(path) {
   v16Cache.delete(path);
   const res = await fetch(path);
   if (!res.ok)
