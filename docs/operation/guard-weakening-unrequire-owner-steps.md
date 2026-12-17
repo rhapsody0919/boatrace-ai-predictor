@@ -16,9 +16,18 @@ Settings → Rules → Rulesets → master-guard（または master-checks。必
 ## 2. 外した後の運用
 
 - guard-weakening の job は PR で回り続ける。赤は PR の check に残るが、GitHub のマージは止めない（mergeState は UNSTABLE）
-- 窓口の `window-pr.js land` は、guard-weakening の赤の PR を既定で止める（verdict red）。オーナーがチャットでその PR の反転を承認したときだけ `OWNER_APPROVED=1` で通し、出力に「guard-weakening の赤をオーナー承認で通した」と1行出す。ほかの check の赤は `OWNER_APPROVED=1` でも止める
+- 窓口の `window-pr.js land` は、guard-weakening の赤の PR を既定で止める（verdict red）。オーナーがチャットでその PR の反転を承認したとき（`OWNER_APPROVED=1`。許す型だけなら下の窓口の判断の道でも）に通し、出力に「guard-weakening の赤をオーナー承認で通した」と1行出す。ほかの check の赤は `OWNER_APPROVED=1` でも止める
 - 手元の `guard-pr-merge.js`（`gh pr merge` の PreToolUse）も同じ。コマンドの頭に `OWNER_APPROVED=1` があるときだけ guard-weakening の赤を通す。gh で check が赤・実行中のときも JSON を読む。check・差分のファイル一覧を gh で読めないときは止める（#5089）。台帳の番号不明・worktree の検査の素通しは残す
 - 窓口は、赤を通した PR を日次の報告にまとめる
+
+### 窓口の判断の道（2026-12-18 オーナー決定、ADR-0119）
+
+試験の期待の書き換えは、オーナーの承認なしに窓口が通す。`WINDOW_GUARD_PASS=1 node scripts/maintenance/window-pr.js land <PR>`。
+
+- 通すのは、guard-weakening の job の注記が許す型だけのとき: 試験名が消えた（他の spec へ移った物を含む）・spec を消した・expect が減った・verify の決まりの変更。skip・only の増加・許可リスト・【分けよ】【弱め】・判定器の例外・読めない注記は止める（オーナーの承認 `OWNER_APPROVED=1` が要る）
+- 窓口が通す前に確かめる5つ: (1) 赤が許す型だけでほかの check は緑 (2) PR 本文に、変えた試験ごとの理由と、確かめを引き継ぐ PR 内の試験の名前 (3) 製品の変更が先にマージ済みか同じ PR にある (4) 変えた試験が日付と出典のある決定を指している (5) 作り手とは別のサブエージェントの差分の審査を PR のコメントに残す
+- 出力の記録は「guard-weakening の赤を窓口の判断で通した（オーナー 2026-12-18 の委任）」。オーナー承認の「…オーナー承認で通した」と分ける。窓口は日次の報告に両方を分けて入れる
+- 戻し方: `classify` の `guardPass` の分岐を外す（ADR-0119）
 
 ## 3. 守りが弱まる所（承知のうえの決定）
 
