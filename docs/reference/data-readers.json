@@ -10,14 +10,14 @@
     "tableReaders": 1087,
     "tableWriters": 223,
     "rpcCallers": 69,
-    "nameMentions": 342,
+    "nameMentions": 344,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 38,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 84
+    "uncoveredFiles": 86
   },
   "tables": {
     "accuracy_cache": {
@@ -18862,7 +18862,9 @@
         "scripts/analysis/stage1-condition-search/alert_band_daily.py:31",
         "scripts/analysis/stage1-condition-search/exh_alert.py:43",
         "scripts/analysis/stage1-condition-search/hitrate.py:95",
+        "scripts/analysis/stage1-condition-search/m2_roi.py:85",
         "scripts/analysis/stage1-condition-search/register.py:39",
+        "scripts/analysis/stage1-condition-search/remeasure_m.py:51",
         "scripts/analysis/stage1-condition-search/rookie_growth.py:128",
         "scripts/analysis/stage1-condition-search/stage1b_a_model.py:50",
         "scripts/analysis/stage1-condition-search/stage1c_gate.py:31",
@@ -32114,7 +32116,9 @@
     "scripts/analysis/stage1-condition-search/alert_band_daily.py",
     "scripts/analysis/stage1-condition-search/exh_alert.py",
     "scripts/analysis/stage1-condition-search/hitrate.py",
+    "scripts/analysis/stage1-condition-search/m2_roi.py",
     "scripts/analysis/stage1-condition-search/register.py",
+    "scripts/analysis/stage1-condition-search/remeasure_m.py",
     "scripts/analysis/stage1-condition-search/rookie_growth.py",
     "scripts/analysis/stage1-condition-search/stage1b_a_model.py",
     "scripts/analysis/stage1-condition-search/stage1c_gate.py",
