@@ -33,15 +33,19 @@ for (const [period, want] of [
   });
 }
 
-test("「?」で登録期・年目・期が替わった直後のずれが読める", async ({ page }) => {
+test("「?」で登録期・年目・警報の新人とのずれ・期が替わった直後のずれが読める", async ({ page }) => {
   await stubRacers(page, ROW(5250, "138期"));
   await page.goto(RACER);
   await expect(page.locator(".rookie-badge")).toHaveText("2年目", { timeout: WAIT });
+  // 札の高さは隣の級の札にそろう（line-height を持たず行の高さまで伸びる。visual-designer 2026-12-17）
+  const heightOf = (sel) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().height);
+  expect(Math.abs((await heightOf(".rookie-badge")) - (await heightOf(".racer-profile-header-grade")))).toBeLessThanOrEqual(2);
   await page.locator(".rookie-badge-wrap .term-hint__button").click();
   const pop = page.locator(".term-hint__popover");
   await expect(pop).toContainText("138期");
   await expect(pop).toContainText("2年目");
-  await expect(pop).toContainText("1期ずれる");
+  await expect(pop).toContainText("5号艇・6号艇のアラート");
+  await expect(pop).toContainText("1期ぶん長く出る");
 });
 
 for (const [name, me] of [

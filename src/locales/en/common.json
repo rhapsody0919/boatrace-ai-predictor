@@ -920,7 +920,7 @@
   "rookieBadge": {
     "year": "Year {{year}}",
     "aria": "Rookie (year {{year}})",
-    "more": "A racer from registration term {{period}} (the official registration term). As a guide, the latest term in our data and the one before it are year 1, and 2–3 terms back is year 2, so this racer is in year {{year}}. Until the racers of a new term are added to our data, this can be off by one term"
+    "more": "A guide to years since debut. Registration term {{period}} (the official registration term) is year 1 if it is the latest term in our data or the one before it, and year 2 if it is 2–3 terms back. This differs slightly from \"Rookie\" in the Boat 5 / Boat 6 alert (2 years from the first start). Until racers of a new term are added to our data, the badge can show for one term longer"
   },
   "racerFrontTaking": {
     "title": "Front-taking tendency",
