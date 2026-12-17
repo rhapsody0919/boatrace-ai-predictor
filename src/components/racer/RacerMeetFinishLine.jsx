@@ -7,8 +7,10 @@
  * 前の日までの走は今日の出走のカードの「今節の着順」と同じ meetFinishRuns で選ぶ（RacerMeetStanding の loadStanding）
  */
 import InlineFetchError from "../InlineFetchError";
+import { useBoxWidth } from "../../hooks/useBoxWidth.js";
 
-const W = 300;
+// 座標の幅 W は枠の幅（useBoxWidth）。字は画面の上でスマホ 11px・PC 13px
+const W0 = 300;
 const H = 140;
 const ROW = 15;
 const TOP = 8;
@@ -19,7 +21,6 @@ const S = {
 };
 const yOf = (rank) => TOP + (rank - 1) * ROW;
 const isRank = (f) => /^[1-6]$/.test(f);
-const AXIS_FONT = 10;
 
 // 同じ日の走をまとめ、日の札を置く x（その日の最初と最後の走の真ん中）を返す
 function dayGroups(runs, xOf) {
@@ -32,10 +33,10 @@ function dayGroups(runs, xOf) {
   return groups.map((g) => ({ ...g, x: (xOf(g.from) + xOf(g.to)) / 2, label: `${Number(g.date.slice(8, 10))}日` }));
 }
 
-function Axis({ runs, xOf }) {
+function Axis({ runs, xOf, fs }) {
   const y = yOf(7) + ROW + 2;
   return (
-    <g fontSize={AXIS_FONT} fill="var(--text-secondary)" textAnchor="middle" data-testid="racer-meet-finish-axis">
+    <g fontSize={fs} fill="var(--text-secondary)" textAnchor="middle" data-testid="racer-meet-finish-axis">
       {runs.map((r, i) => <text key={i} x={xOf(i)} y={y} data-axis="race">{r.raceNo}R</text>)}
       {dayGroups(runs, xOf).map((g) => <text key={g.date} x={g.x} y={y + ROW} data-axis="day">{g.label}</text>)}
     </g>
@@ -43,6 +44,7 @@ function Axis({ runs, xOf }) {
 }
 
 function FinishLine({ runs }) {
+  const [ref, W, fs] = useBoxWidth(W0);
   const finishes = runs.map((r) => r.finish);
   const step = finishes.length > 1 ? (W - LEFT - 12) / (finishes.length - 1) : 0;
   const xOf = (i) => (finishes.length > 1 ? LEFT + i * step : (LEFT + W) / 2);
@@ -53,11 +55,11 @@ function FinishLine({ runs }) {
     else segments.push([]);
   });
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: "block", maxWidth: "100%" }} role="img"
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} style={{ display: "block", width: "100%", height: "auto" }} role="img"
       aria-label={`今節の着順（左が古い） ${finishes.join(" ")}`} data-testid="racer-meet-finish-line">
       {[1, 2, 3, 4, 5, 6].map((r) => (
         <g key={r}>
-          <text x="0" y={yOf(r) + 4} fontSize="11" fill="var(--text-secondary)">{r}着</text>
+          <text x="0" y={yOf(r) + 4} fontSize={fs} fill="var(--text-secondary)">{r}着</text>
           <line x1={LEFT - 4} x2={W - 4} y1={yOf(r)} y2={yOf(r)} stroke="var(--border-hairline)" />
         </g>
       ))}
@@ -68,10 +70,10 @@ function FinishLine({ runs }) {
         isRank(f) ? (
           <circle key={i} cx={xOf(i)} cy={yOf(Number(f))} r="4" fill="var(--text-primary)" data-rank={f} />
         ) : (
-          <text key={i} x={xOf(i)} y={yOf(7) + 4} fontSize="11" textAnchor="middle" fill="var(--text-primary)">{f}</text>
+          <text key={i} x={xOf(i)} y={yOf(7) + 4} fontSize={fs} textAnchor="middle" fill="var(--text-primary)">{f}</text>
         ),
       )}
-      <Axis runs={runs} xOf={xOf} />
+      <Axis runs={runs} xOf={xOf} fs={fs} />
     </svg>
   );
 }
