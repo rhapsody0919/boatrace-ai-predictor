@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3705 |
+| 読んだファイル | 3707 |
 | 読み書きのあるファイル | 371 |
 | 表の読み手（箇所） | 1087 |
 | 表の書き手（箇所） | 223 |
@@ -234,7 +234,7 @@
 | entry_course_stats | api/cron/entry-course-stats.js | 34 | scrape_job_state, scrape_slots, venue_entry_course_stats |
 | eve_deadlines | api/cron/eve-deadlines.js | 30 | eve_race_deadlines, scrape_job_state, scrape_slots |
 | eve_deadlines_reconcile | api/cron/eve-deadlines-reconcile.js | 30 | eve_race_deadlines, scrape_job_state, scrape_slots |
-| exhibition | api/cron/exhibition.js | 63 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
+| exhibition | api/cron/exhibition.js | 64 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
 | fan_period | api/cron/fan-period.js | 34 | racer_sex, raw_snapshots, scrape_job_state, scrape_slots |
 | in_caution_dispatch | api/cron/in-caution-dispatch.js | 23 | scrape_job_state, scrape_slots |
 | in_caution_health | api/cron/in-caution-health.js | 32 | scrape_job_state, scrape_slots |
@@ -253,7 +253,7 @@
 | popularity_finish_distribution | api/cron/popularity-finish-distribution.js | 26 | scrape_job_state, scrape_slots |
 | pseudo | api/cron/scrape-pseudo.js | 22 | scrape_job_state, scrape_slots |
 | race_facts_main | api/cron/race-facts-main.js | 38 | race_facts, racer_career_meta, run_facts, scrape_job_state, scrape_slots |
-| race_info | api/cron/race-info.js | 63 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
+| race_info | api/cron/race-info.js | 64 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
 | race_notices | api/cron/race-notices.js | 32 | race_notices_health, race_special_notes, scrape_job_state, scrape_slots |
 | race_series | api/cron/race-series.js | 28 | scrape_job_state, scrape_slots |
 | race_status | api/cron/race-status.js | 32 | races, scrape_job_state, scrape_slots |
@@ -411,7 +411,7 @@
   - `scripts/lib/beforeinfoBackfill/io.js:57` select [boat_number, race_id]
   - `scripts/lib/beforeinfoBackfill/io.js:64` select [adjustment_weight, boat_number, exhibition_course, exhibition_time, is_absent, parts_changed, propeller_change, race_id, start_flag, start_timing, tilt, today_weight]
   - `scripts/lib/exhibitionJobParts.js:70` select(helper:upsertChangedRows)
-  - `scripts/lib/exhibitionRunForRaces.js:196` select [exhibition_time, race_id, start_timing]
+  - `scripts/lib/exhibitionRunForRaces.js:212` select [exhibition_time, race_id, start_timing]
   - `scripts/lib/predictionRaceFetch.js:153` select(helper:selectByRaceIds)
   - `scripts/lib/predictionWriteRows.js:132` select(helper:upsertChangedRows)
   - `scripts/lib/sns/todayDigestStatus.js:39` rest(rest) [boat_number, is_absent, race_id]

@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3705,
+    "sourceFiles": 3707,
     "filesWithAccess": 371,
     "tableReaders": 1087,
     "tableWriters": 223,
@@ -1525,7 +1525,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/exhibitionRunForRaces.js:196",
+          "ref": "scripts/lib/exhibitionRunForRaces.js:212",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1894,7 +1894,7 @@
             "scripts/lib/analogyV16Exhibition.js:258",
             "scripts/lib/beforeinfoBackfill/io.js:57",
             "scripts/lib/beforeinfoBackfill/io.js:64",
-            "scripts/lib/exhibitionRunForRaces.js:196",
+            "scripts/lib/exhibitionRunForRaces.js:212",
             "scripts/lib/sns/todayDigestStatus.js:39",
             "scripts/lib/snsTodayDigestV3.js:93",
             "scripts/maintenance/backfill-exhibition-by-race-id.js:48",
@@ -1964,7 +1964,7 @@
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
             "scripts/lib/beforeinfoBackfill/io.js:64",
-            "scripts/lib/exhibitionRunForRaces.js:196",
+            "scripts/lib/exhibitionRunForRaces.js:212",
             "scripts/maintenance/verify-analogy-v16.js:318",
             "src/services/meetQueries2.js:158",
             "src/services/motorQueries6.js:129",
@@ -1988,7 +1988,7 @@
             "scripts/analysis/verify-race-analysis-rpc.js:35",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/beforeinfoBackfill/io.js:64",
-            "scripts/lib/exhibitionRunForRaces.js:196",
+            "scripts/lib/exhibitionRunForRaces.js:212",
             "src/services/raceQueries.js:286",
             "src/services/raceQueries2.js:193",
             "src/services/raceQueries3.js:91",
@@ -30276,7 +30276,7 @@
     {
       "job": "exhibition",
       "entry": "api/cron/exhibition.js",
-      "reachableFiles": 63,
+      "reachableFiles": 64,
       "writes": {
         "exhibition_data": [
           "scripts/lib/exhibitionJobParts.js:70",
@@ -30790,7 +30790,7 @@
     {
       "job": "race_info",
       "entry": "api/cron/race-info.js",
-      "reachableFiles": 63,
+      "reachableFiles": 64,
       "writes": {
         "exhibition_data": [
           "scripts/lib/exhibitionJobParts.js:70",
