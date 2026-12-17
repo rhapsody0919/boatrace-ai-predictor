@@ -29,6 +29,13 @@
   color: var(--text-primary);
 }
 
+/* 30走未満の行は率の3つ（1着率・2連率・3連率）だけを薄い字（6艇の表・逃げ率の行と同じ --text-muted。全体の行も30走未満なら薄く）。
+   条件名と出走数は本文の色のまま（取りまとめ 2026-12-18） */
+.racer-cond-table .racer-cond-row--few td:nth-child(n + 3),
+.racer-cond-table .racer-cond-overall.racer-cond-row--few td:nth-child(n + 3) {
+  color: var(--text-muted);
+}
+
 .racer-cond-table .racer-cond-group td {
   padding-top: var(--spacing-3);
   font-size: var(--font-size-xs);

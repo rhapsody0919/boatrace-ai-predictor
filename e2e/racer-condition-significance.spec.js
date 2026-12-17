@@ -3,7 +3,7 @@ import { stubRacerRuns } from "./racer-runs-fixture.js";
 
 /**
  * 選手ページ「レース条件別の成績」の矢印の線（UI/UX 改善 #8、承認 docs/design/racer-wt-uiux-2026-11/mock/approved.md）。
- * - 30走未満の行は率も矢印も出さず「N走中1着M回」だけ（3列にまたがる）
+ * - 30走未満の行も率を出し、薄い字（racer-cond-row--few）。全体比は付けない（オーナー 2026-12-17、11/24 の「率は30走未満も走数つきで」に揃える）
  * - 矢印（全体との差 pt）は、30走以上で、その条件の走対それ以外の走の差が偶然の幅を超えた率だけ
  * 判定そのものは scripts/maintenance/verify-racer-condition-stats.js で固定の入力で検証する。
  * ここでは出走履歴を差し替えて入力を固定する（録画の選手の履歴に頼らない）。120走:
@@ -93,7 +93,7 @@ async function stubHistory(page, runs) {
   );
 }
 
-test("条件別の成績: 30走未満の行は件数だけ、矢印は差が大きい30走以上の率だけ", async ({
+test("条件別の成績: 30走未満の行も率を薄い字で出し、全体比は差が大きい30走以上の率だけ", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 900 });
@@ -105,9 +105,11 @@ test("条件別の成績: 30走未満の行は件数だけ、矢印は差が大�
     sec.locator("tbody tr", { has: page.locator("td:first-child", { hasText: new RegExp(`^${label}$`) }) });
 
   await expect(row("全体").locator("td").nth(1)).toHaveText("120");
-  // 30走未満: 件数だけ（3列にまたがり、矢印なし）
-  await expect(row("雨・雪・台風").locator("td")).toHaveCount(3);
-  await expect(row("雨・雪・台風").locator("td").nth(2)).toHaveText("20走中1着8回");
+  // 30走未満: 率を出し（20走中1着8回＝40.0%）、薄い字、全体比なし
+  await expect(row("雨・雪・台風").locator("td")).toHaveCount(5);
+  await expect(row("雨・雪・台風").locator("td").nth(1)).toHaveText("20");
+  await expect(row("雨・雪・台風").locator("td").nth(2)).toHaveText("40.0%");
+  await expect(row("雨・雪・台風")).toHaveClass(/racer-cond-row--few/);
   await expect(row("雨・雪・台風").locator(".racer-cond-diff")).toHaveCount(0);
   // 大きい差: 晴は全体（35.0%）より低い、曇りは高い。1着率に矢印
   await expect(row("晴").locator("td").nth(2).locator(".racer-cond-diff")).toHaveText(/^全体比 −\d+\.\dpt$/);
