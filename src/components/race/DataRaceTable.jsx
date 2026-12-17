@@ -23,6 +23,7 @@ import { buildBasicIndicatorRows } from "./raceIndicators";
 import { trackEvent } from "../../utils/analytics";
 import TermHintButton from "./TermHintButton";
 import RaceGradeAdornment from "./RaceGradeAdornment";
+import { useRookieYears } from "../../hooks/useRookieYears";
 import { useRaceEntryFlyingRows } from "../../hooks/useRaceEntryFlyingRows";
 import { useCurrentMeetFlyingBoats } from "../../hooks/useCurrentMeetFlyingBoats";
 import InlineFetchError from "../InlineFetchError";
@@ -217,6 +218,8 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
     raceId,
   );
   const nigashiBaseline = useNigashiBaseline();
+  // 級の札の隣の新人の札（公式の登録期から1年目・2年目。選手ページの札と同じ判定）
+  const rookieByRacer = useRookieYears(players.map((p) => p.racerId));
   if (players.length === 0) return null;
 
   const deepLink = (tab) =>
@@ -235,6 +238,7 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
         grade={p.grade}
         flyingRow={flyingRowByBoat?.get(p.number)}
         currentMeet={currentMeetFlyingBoats.has(p.number)}
+        rookieYear={rookieByRacer.get(String(p.racerId))?.year ?? null}
       />
     ),
   })

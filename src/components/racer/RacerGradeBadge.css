@@ -63,3 +63,11 @@
   color: var(--text-primary);
   box-shadow: inset 0 0 0 var(--border-width-1) var(--text-secondary);
 }
+
+/* 出走表の級のセルの版: 字は入れ物（.drt-grade）に合わせ、級の札（.racer-grade-badge）と同じ余白・折り返さない幅にする */
+.rookie-badge--cell {
+  align-self: auto;
+  padding: 1px 0.3rem;
+  font-size: inherit;
+  white-space: nowrap;
+}
