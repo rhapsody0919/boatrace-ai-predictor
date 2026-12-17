@@ -6,7 +6,7 @@ import { officialPeriodOf } from "../pure/basicInfoStatsPeriodMeet.js";
 
 /** 順位の計算（src/pure/racerRank.js）が読む列だけ。全選手分なので列を絞る */
 export const RANK_PERIOD_COLUMNS =
-  "racer_id, win_rate, first_count, second_count, starts, avg_st, grade, c1_entries, c1_p1";
+  "racer_id, win_rate, top2_rate, first_count, second_count, starts, avg_st, grade, c1_entries, c1_p1";
 
 /**
  * 公式の date の期の racer_period_stats を全選手分（約1,650行）読む。PostgREST は1000行で黙って切るので、

@@ -9,6 +9,7 @@ import {
 import { RacerPageToc } from "../components/racer/RacerPageToc";
 import RacerOfficialStatsLoading from "../components/racer/RacerOfficialStatsLoading";
 import RacerFrontTaking from "../components/racer/RacerFrontTaking";
+import RacerRankSection from "../components/racer/RacerRankSection";
 import RacerSummaryBlock from "../components/racer/RacerSummaryBlock";
 import RacerTodayRuns from "../components/racer/RacerTodayRuns";
 import RacerMeetStanding from "../components/racer/RacerMeetStanding";
@@ -67,6 +68,12 @@ function RacerSections({
           courseBaseline={period.courseBaseline}
         />
       </div>
+      {/* 全選手の中の順位（案A、承認 2026-12-16）。今期の行が無い選手・足切りに届かない選手は節ごと出ない */}
+      {data.profile && (
+        <div id="racer-rank">
+          <RacerRankSection key={racerId} racerId={racerId} racerName={displayName} />
+        </div>
+      )}
       <div id="racer-motor">
         <RacerMotorStatusCard status={motorStatus} />
       </div>
