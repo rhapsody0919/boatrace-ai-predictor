@@ -51,6 +51,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/grandPrixWins.js` | グランプリの特集の「出場18人のこの1年の優勝」（オーナー 2026-12-04、X の機能紹介の題材）の組み立て（純関数）。 | winsPeriodOf, isFinalStage, grandPrixWinsOf |
 | `src/pure/harville.js` | — | normalizeProbs, impliedProbsFromOdds, condSecond, condThird, exactaProb ほか6件 |
 | `src/pure/hitJudge.js` | 複勝的中判定（2着以内） | isPlaceHit, isShowHit |
+| `src/pure/homeAiTabGuide.js` | — | HOME_AI_TAB_GUIDE |
 | `src/pure/homeDataGuide.js` | — | HOME_DATA_GUIDE |
 | `src/pure/homeDataSource.js` | — | HOME_DATA_SOURCE |
 | `src/pure/homeStepsTitle.js` | — | HOME_STEPS_TITLE |
@@ -854,4 +855,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 812 ファイル / export 4333 件。
+対象 813 ファイル / export 4334 件。
