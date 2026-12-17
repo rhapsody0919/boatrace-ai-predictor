@@ -143,7 +143,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerRankView.js` | 選手ページの「全選手の中の順位」の画面用の組み立て（純関数。承認 2026-12-16 の案A）。 | buildRankView, DIST_BINS |
 | `src/pure/racerRecentForm.js` | 「直近30走の2連対率」の順位表の計算（純関数）。元の行は表 racer_recent_form（1選手1行、件数だけ。docs/design/racer-re… | isListedRecentRow, buildRecentFormRanking, RECENT_WINDOW, PREV_DAYS, RECENT_MAX_DAYS ほか3件 |
 | `src/pure/racerRunRows.js` | 1選手の走ごとの行（推移の図の1走1点と、押したときの枠の中身）を、出走の行・結果・本番ST の行から作る。 | finishRankOf, runRowsOf |
-| `src/pure/racerRunsTables.js` | RPC get_racer_runs（マイグレーション 212・213、ADR-0113）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerRuns |
+| `src/pure/racerRunsTables.js` | RPC get_racer_runs（マイグレーション 212・213、ADR-0113）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerRuns, officialGradeOf |
 | `src/pure/racerScopedRunTables.js` | RPC get_racer_scoped_race_rows（マイグレーション 203）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerScopedRuns |
 | `src/pure/racerStBaseline.js` | 選手ページの ST の推移に引く「今の級×同じ進入コースの全国平均」（オーナー 2026-11-27、ファン4人の議論の推奨）。 | stCourseGradeAvg |
 | `src/pure/racerStRanking.js` | 選手どうしの ST の順位表「スタートの速さランキング」の計算（純関数。オーナー承認 2026-12-11 のモック v2）。 | isListedRow, rankingMetricsOf, buildStRanking, RANKING_WINDOW, RANKING_MAX_DAYS ほか2件 |
@@ -827,6 +827,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/racerQueries10.js` | — | getExhibitionReliabilityRuns |
 | `src/services/racerQueries11.js` | — | getAllRacersPeriodStatsForRank, RANK_PERIOD_COLUMNS |
 | `src/services/racerQueries12.js` | — | getRacerTechniqueRows |
+| `src/services/racerQueries13.js` | — | getRacerRunsTables |
 | `src/services/racerQueries2.js` | — | getRacerVenueStats, getRacerScopedRaceStats, getRacerRaceHistory |
 | `src/services/racerQueries3.js` | — | getRacerBoatReturnRate, getStDeviationTrend, getExhibitionTimeTrend, getTodaysRacerFormRanking, getRaceTrifectaPayouts |
 | `src/services/racerQueries4.js` | — | getRacerPeriodStats, getRacerAccidentRecords, fetchRacerScopedRunsOrNull, fetchRacerFrontTakingCountsOrNull |
@@ -852,4 +853,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 810 ファイル / export 4327 件。
+対象 811 ファイル / export 4329 件。
