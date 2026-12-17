@@ -174,7 +174,8 @@ function ExhibitionBarChart({
 
 export default function RaceBeforeInfoTabChart({ sortedPlayers, analysis }) {
   const { t } = useTranslation();
-  const pc = useMinWidth(1200);
+  // 図の字は PC（1024px 以上）で 13px。1200px 未満は 11px で、768〜1199px の PC の目安を割っていた
+  const pc = useMinWidth(1024);
   const exhibitionChartData = buildExhibitionChartData(
     sortedPlayers,
     analysis.exhibitionTime,

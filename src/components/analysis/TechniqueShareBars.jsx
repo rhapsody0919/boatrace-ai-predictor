@@ -15,6 +15,13 @@ import {
 } from "recharts";
 import { techniqueColor } from "../../utils/techniqueColors";
 
+// 棒の中の字は画面の上で 13px（12px だった。グラフの字の目安はスマホ 11px・PC 13px 以上。表の線の流用で、グラフ用の根拠は無い）。
+// 図は箱の幅 100% で SVG を縮めないので、指定の px がそのまま画面の px になる。軸の目盛りは指定しない（recharts 3 は周りの字＝16px を使い、
+// 13px を指定すると縮む）
+const CHART_FONT = 13;
+// 棒の中に字を出す最小の幅。13px 太字の「10%」が約 30px なので、段の両端に触れない余裕を足す（目安）
+const MIN_LABEL_WIDTH = 34;
+
 // 凡例の文字は本文色にし、色は横の四角で示す。系列の色（橙・灰）の文字はライトで約2〜2.5:1 と読みにくかった（BOA-711）
 const legendText = (value) => <span style={{ color: "var(--text-primary)" }}>{value}</span>;
 
@@ -23,7 +30,7 @@ function segmentLabel(chartData, technique, t) {
   // 積み上げの棒では LabelList の value が積み上げた端の値になるので、行の値から書く
   function SegmentLabel({ x, y, width, height, index }) {
     const row = chartData[index];
-    if (!row || width < 26) return null;
+    if (!row || width < MIN_LABEL_WIDTH) return null;
     const value = row[technique];
     const text = row.small
       ? row.counts[technique] > 0
@@ -38,7 +45,7 @@ function segmentLabel(chartData, technique, t) {
         x={x + width / 2}
         y={y + height / 2}
         fill="#fff"
-        fontSize={12}
+        fontSize={CHART_FONT}
         fontWeight={600}
         stroke="rgba(0,0,0,.35)"
         strokeWidth={2}
