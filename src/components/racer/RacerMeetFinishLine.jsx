@@ -46,7 +46,8 @@ function Axis({ runs, xOf, fs }) {
 function FinishLine({ runs }) {
   const [ref, W, fs] = useBoxWidth(W0);
   const finishes = runs.map((r) => r.finish);
-  const step = finishes.length > 1 ? (W - LEFT - 12) / (finishes.length - 1) : 0;
+  // 右端の日の札（13px で「25日」約 40px）が図の外へ出ないよう、右に 22 の余白を取る
+  const step = finishes.length > 1 ? (W - LEFT - 22) / (finishes.length - 1) : 0;
   const xOf = (i) => (finishes.length > 1 ? LEFT + i * step : (LEFT + W) / 2);
   // 着順の無い走で線を切る（続いた着順だけを結ぶ）
   const segments = [[]];
