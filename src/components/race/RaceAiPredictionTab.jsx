@@ -27,6 +27,7 @@ import { Link } from "react-router-dom";
 import VolatilityDisplay from "./VolatilityDisplay";
 import TurnPatternList from "./TurnPatternList";
 import PredictionCard from "./PredictionCard";
+import AiPredictionEntryLink from "../AiPredictionEntryLink";
 import OutcomePatternPreview from "./OutcomePatternPreview";
 import { getVolatilityLevel } from "../../utils/volatilityLevel";
 import { isJudgeable } from "../../utils/raceOutcome";
@@ -175,6 +176,8 @@ function RaceAiPredictionTab({
       />
       {renderSonarLink(onOpenSonar, t)}
       {pastRate}
+      {/* 未確定レースのタブから、仕組みと成績のページへ（ja だけは部品が見る） */}
+      <AiPredictionEntryLink linkSource="race_tab" block />
     </>
   );
 }
