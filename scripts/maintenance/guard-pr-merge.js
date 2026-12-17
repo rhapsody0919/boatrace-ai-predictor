@@ -76,11 +76,8 @@ import {
   prerequisitesOf,
   readLedger,
 } from "../lib/mergeOrder.js";
-import {
-  extractMergeTargets,
-  deletesBranch,
-  hasOwnerApproved,
-} from "./guardPrMergeCommand.js";
+import { extractMergeTargets, deletesBranch } from "./guardPrMergeCommand.js";
+import { hasOwnerApproved } from "./guardPrMergeOwnerApproved.js";
 import { judgeChecks, rulesetEnforcesChecks } from "./guardPrMergeChecks.js";
 
 const SUBPROCESS_TIMEOUT_MS = 15000;

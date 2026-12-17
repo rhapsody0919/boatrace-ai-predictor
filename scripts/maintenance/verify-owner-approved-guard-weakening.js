@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { classify, GUARD_BYPASS_NOTE } from "./windowPrRules.js";
-import { hasOwnerApproved } from "./guardPrMergeCommand.js";
+import { hasOwnerApproved } from "./guardPrMergeOwnerApproved.js";
 import { judgeChecks } from "./guardPrMergeChecks.js";
 
 const base = { checks: [], mergeState: "CLEAN", files: ["src/pure/a.js"], patterns: [], texts: [] };
