@@ -264,7 +264,13 @@ function MotorWakuStatsGrid({
           {t("analysis.motor.wakuStatsExpand")}
         </button>
       )}
-      <p className="table-note">{t("analysis.motor.wakuStatsNote")}</p>
+      <p className="table-note">
+        {t("analysis.motor.wakuStatsNoteShort")}
+        <TermHintButton
+          termKey="motorWakuStatsNote"
+          explanation={t("analysis.motor.wakuStatsNote").replace(/^💡\s*/u, "")}
+        />
+      </p>
     </div>
   );
 }
