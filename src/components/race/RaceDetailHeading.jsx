@@ -6,9 +6,7 @@
 import { Link } from "react-router-dom";
 
 import TermHintButton from "./TermHintButton.jsx";
-import { RACE_STATUS } from "../../utils/raceStatus";
 import { isRaceCancelled } from "../../utils/raceCancellation";
-import { getTodayJST } from "../../utils/dateUtils";
 import { formatDateLocalized } from "../../utils/formatters";
 
 export function RaceKicker({ gradeConfig, seriesTitle }) {
@@ -88,7 +86,6 @@ export function RaceDetailHeader({
   stageChip,
   seriesDayLabel,
   isToday,
-  status,
   racePrediction,
   date,
   raceListLink,
@@ -105,13 +102,10 @@ export function RaceDetailHeader({
           </>
         )}
         {!isToday && ` (${formatDateLocalized(date, i18n.resolvedLanguage)})`}
-        {/* 締切前は締切時刻を見出しにも出す。タブの上に帯と要約を置いたので、下の
-            「データ分析結果（締切 …）」が375pxの最初の画面から外れた（BOA-1189 ファン評価2周目 指摘2）。
-            本日でないレースも出す: 768px 以下は下の見出しを隠したので、ここが唯一の締切の表示（#4654 の後） */}
-        {status === RACE_STATUS.UPCOMING &&
-          // 本日でない日は status が時刻で決まらず、結果の無い過去のレースも UPCOMING になる。本日か先の日だけに出す
-          (isToday || date > getTodayJST()) &&
-          !isRaceCancelled(racePrediction) &&
+        {/* 締切時刻は、締切の前も後も結果の後も過去の日も、いつも見出しに出す（オーナー 2026-12-15。基本情報タブで締切が分からなかった）。
+            タブの上に帯と要約を置いたので、下の「データ分析結果（締切 …）」が375pxの最初の画面から外れ（BOA-1189）、768px 以下は下の見出しを隠した（#4654）ので、
+            ここが唯一の締切の表示。中止のレースと、時刻の無いレースだけ出さない */}
+        {!isRaceCancelled(racePrediction) &&
           racePrediction?.startTime && (
             <>
               {" "}
