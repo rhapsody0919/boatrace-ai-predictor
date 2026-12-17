@@ -2,10 +2,14 @@
 // 手元の PGlite（外部接続なし）
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
+import { inspectMigration } from "../lib/dbApplySql.js";
 
-const MIGRATION = readFileSync(new URL("../../docs/db-migration/239_racer_recent_form.sql", import.meta.url), "utf8");
+const DIR = new URL("../../docs/db-migration/", import.meta.url);
+const FILE = readdirSync(DIR).filter((f) => /^239_.+\.sql$/.test(f));
+assert.equal(FILE.length, 1, "マイグレーション 239 が1つ見つからない");
+const MIGRATION = readFileSync(new URL(FILE[0], DIR), "utf8");
 const CALL = "SELECT * FROM compute_racer_recent_form(5000,5099,'2026-01-01','2026-12-01',30,365)";
 
 async function setup() {
@@ -55,4 +59,10 @@ test("権限: anon・authenticated は関数を呼べず表は読むだけ、ser
     has_table_privilege('anon','racer_recent_form','SELECT') ts, has_table_privilege('anon','racer_recent_form','INSERT') ti,
     has_table_privilege('service_role','racer_recent_form','INSERT') tw`);
   assert.deepEqual(p.rows[0], { fa: false, fu: false, fs: true, ts: true, ti: false, tw: true });
+});
+
+test("239: db-apply の検査で拒否が無く、ファイル自身の BEGIN〜COMMIT で当たる", () => {
+  const r = inspectMigration(MIGRATION);
+  assert.deepEqual(r.rejections, []);
+  assert.equal(r.mode, "file-transaction");
 });
