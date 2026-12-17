@@ -10,6 +10,8 @@ import {
   formatWeatherStats,
 } from "./beforeinfoWeather.js";
 import { parseBeforeInfoDocument } from "./beforeInfoParser.js";
+import { parseDeadlines } from "./raceListParser.js";
+import { syncDeadlinesFromFetched } from "./exhibitionDeadlineSync.js";
 import { detectPreRaceSchema } from "./preRaceSchema.js";
 import { upsertRaceConditions } from "./raceConditionsWriter.js";
 import { BreakerOpenError } from "./scrapeJobs/circuitBreaker.js";
@@ -88,7 +90,15 @@ export async function fetchExhibitionDetailed(
       page,
       $(".table1").eq(1).find("tbody").length,
     );
-    return { status: "ok", ...exhibition, conditions: page.conditions, page };
+    // 直前情報ページの締切予定時刻の表（出走表と同じ形）。races.start_time の日中の追従（N15）に使う
+    const deadlines = parseDeadlines($);
+    return {
+      status: "ok",
+      ...exhibition,
+      conditions: page.conditions,
+      page,
+      deadlines,
+    };
   } catch (error) {
     if (error instanceof BreakerOpenError) {
       return {
@@ -229,9 +239,11 @@ export async function runForRaces(races, options = {}) {
   // 3) 行の組み立て
   // 窓の外の補完は、気象を書かない（発走後のページは、そのレースの発走前の値ではなく、その日の最新の観測を表示する）
   const weatherOn = live && updateWeather && !catchup;
+  // 締切の追従（発走前の取得だけ。補完は発走の後）にも予定表（races.start_time）が要る
+  const deadlineSyncOn = live && !catchup;
   const fullSchedule =
     schedule ??
-    (weatherOn
+    (weatherOn || deadlineSyncOn
       ? await getRaceSchedule(date, { client, throwOnError: true })
       : []);
   // 直前情報の新しい列（マイグレーション082）が適用済みかを先に判定する。未適用なら、旧実装と同じ列だけを書く
@@ -252,6 +264,12 @@ export async function runForRaces(races, options = {}) {
           client,
         })
       : null;
+
+  // 4b) 締切予定時刻の日中の追従。公式の締切は遅延で発走の直前まで動く（江戸川 2026-12-17 9R は 14:38→14:35 を
+  //     発走の2分後に拾った）。出走表の取得（発走60分前の1本）より、発走20〜8分前のこの取得の方が新しい
+  if (deadlineSyncOn) {
+    await syncDeadlinesFromFetched(fetched, fullSchedule, client);
+  }
 
   // 書き込み（shadow は書かない）。5) 気象を書き込んだレースも changed にする
   const allRows = [...rowsByRace.values()].flat();

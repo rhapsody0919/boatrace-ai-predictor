@@ -186,7 +186,7 @@ export function scrapeRaceMeta($) {
  *
  * @returns {Array<{race_number: number, time: string|null}>}
  */
-function parseDeadlines($) {
+export function parseDeadlines($) {
   let table = null;
   $(".table1").each((_, el) => {
     if ($(el).find("tbody td").first().text().includes("締切予定時刻")) {
