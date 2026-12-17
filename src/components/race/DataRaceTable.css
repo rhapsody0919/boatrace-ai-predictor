@@ -306,9 +306,9 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   color: var(--text-secondary);
 }
 
-/* 級のセルは上寄せ: 札が折り返して段数が違う列（新人の札が付く艇）だけ、勝率の数字が下がらないようにする（375px の撮り、visual-designer 2026-12-17） */
+/* 級のセルは下寄せ: 札・F・L の印の段数が艇ごとに違っても、勝率の数字が6艇とも1本の横の線にそろう（375px の撮り、取りまとめ・visual-designer 2026-12-17） */
 .drt-table td:has(.drt-grade) {
-  vertical-align: top;
+  vertical-align: bottom;
 }
 
 /* 札の字の大きさは入れ物に合わせる（1280px 以上は 13px、RaceDetailPage.css） */

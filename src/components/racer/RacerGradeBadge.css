@@ -71,8 +71,3 @@
   font-size: inherit;
   white-space: nowrap;
 }
-
-/* 札の無い艇の高さの確保: 同じレースの別の艇に札があるとき、見えない札を置いて段の数をそろえる（場所は取るが見えない） */
-.rookie-badge--reserve {
-  visibility: hidden;
-}

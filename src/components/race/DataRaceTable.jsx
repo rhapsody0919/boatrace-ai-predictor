@@ -232,7 +232,7 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
     pending: analysis.pending,
     gradeBadge: (p) => (
       <RaceGradeAdornment
-        grade={p.grade} racerId={p.racerId} raceRacerIds={players.map((q) => q.racerId)}
+        grade={p.grade} racerId={p.racerId}
         flyingRow={flyingRowByBoat?.get(p.number)}
         currentMeet={currentMeetFlyingBoats.has(p.number)}
       />

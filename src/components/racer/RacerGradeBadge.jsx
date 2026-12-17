@@ -49,18 +49,11 @@ export function RookieBadge({ racerId }) {
 
 /**
  * 出走表の「級別・勝率」のセルの新人の札（1年目・2年目）。選手ページの札と同じ実線の丸い枠で、字は入れ物に合わせた小さい版。
- * 狭いセルなので「?」は付けない（定義は選手ページの札の「?」）。year が無ければ、reserve のときだけ見えない札（高さの確保）、そうでなければ何も出さない
+ * 狭いセルなので「?」は付けない（定義は選手ページの札の「?」）。year が無ければ何も出さない
  */
-export function RookieYearTag({ year, reserve = false }) {
+export function RookieYearTag({ year }) {
   const { t } = useTranslation();
-  if (year !== 1 && year !== 2) {
-    // 同じレースの別の艇に札があるときだけ、見えない札で同じ高さを取る（出走表の段をそろえる）
-    return reserve ? (
-      <span className="rookie-badge rookie-badge--cell rookie-badge--reserve" aria-hidden="true">
-        {t("rookieBadge.year", { year: 1 })}
-      </span>
-    ) : null;
-  }
+  if (year !== 1 && year !== 2) return null;
   return (
     <span className="rookie-badge rookie-badge--cell" aria-label={t("rookieBadge.aria", { year })}>
       {t("rookieBadge.year", { year })}
