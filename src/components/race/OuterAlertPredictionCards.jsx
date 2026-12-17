@@ -140,9 +140,9 @@ function FinishRows({ raceId, row, players }) {
               <BoatBadge n={b} size="sm" />
               <span>
                 <span translate="no">{p?.name ?? `${b}号艇`}</span>
-                {alertBoats.has(b) && <span className="oapc-alert-tag">アラート</span>}
                 <small>
                   {[p?.grade, r && "新人"].filter(Boolean).join("・")}
+                  {alertBoats.has(b) && <span className="oapc-alert-tag">アラート</span>}
                 </small>
               </span>
             </span>

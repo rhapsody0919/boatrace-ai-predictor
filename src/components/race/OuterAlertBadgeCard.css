@@ -1,5 +1,5 @@
 /* AI予想タブの頭の「このレースのアラート」（OuterAlertBadgeCard.jsx）。枠・余白は .oapc-card。過去の棒は灰（金は AI の見込み専用、visual-designer 12/17）。
-   pc: 変えない（タブ本文の幅いっぱいの1枚で、艇ごとの行を縦に積む。棒は1fr で伸びるので 1枚の日も右が空かない。375px・1440px のモック mock2 でオーナー承認） */
+   pc: 対の2列（1200px 以上は左に艇の行を720px までで、右に直近30日と断り。1艇の日も2艇の日も同じ形。visual-designer 12/17） */
 .oaba { margin-bottom: 1rem; }
 .oaba-lead, .oaba-note, .oaba-disc { margin: 0.35rem 0 0; font-size: var(--font-size-sm); line-height: 1.6; color: var(--text-secondary); }
 .oaba-row { padding: 0.6rem 0; border-top: 1px solid var(--border-hairline); display: grid; gap: 6px; }
@@ -15,4 +15,12 @@
 .oaba-row .oaba-note { margin: 0; }
 .oaba-disc { margin-top: 0.6rem; }
 /* 表の艇名の横の「アラート」の札。色に頼らず枠と文字（oapc-tag と同じ作り） */
-.oapc-alert-tag { margin-left: 4px; padding: 0 5px; border: 1px solid var(--text-primary); border-radius: 3px; font-size: var(--font-size-xs); font-weight: 600; line-height: 1.5; color: var(--text-primary); white-space: nowrap; }
+.oapc-alert-tag { display: block; width: fit-content; margin-top: 2px; padding: 0 5px; border: 1px solid var(--text-primary); border-radius: 3px; font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; color: var(--text-primary); white-space: nowrap; }
+.oaba-nw { white-space: nowrap; }
+.oaba-side { margin-top: 0.35rem; }
+.oaba-side > :first-child { margin-top: 0; }
+@media (min-width: 1200px) {
+  .oaba { display: grid; grid-template-columns: minmax(0, 720px) minmax(320px, 1fr); column-gap: 32px; align-items: start; }
+  .oaba > h3, .oaba > .oaba-lead { grid-column: 1 / -1; }
+  .oaba-side { margin-top: 0; padding-top: 0.6rem; }
+}

@@ -46,7 +46,7 @@ function useRecent(enabled) {
   return state;
 }
 
-function BoatRow({ boat, past, player }) {
+function BoatRow({ boat, past, player, first }) {
   const rate = past.hit / past.n;
   return (
     <div className="oaba-row" data-testid={`oaba-${boat}`}>
@@ -67,9 +67,11 @@ function BoatRow({ boat, past, player }) {
         </div>
       ))}
       <p className="oaba-note">
-        {fmt(past.n)}件中{fmt(past.hit)}件が3着以内（{PERIOD}、新人の艇を除く）。今日の{boat}号艇は{" "}
-        <span translate="no">{player?.name ?? `${boat}号艇`}</span>
-        {player?.grade ? `（${player.grade}）` : ""}
+        {fmt(past.n)}件中{fmt(past.hit)}件が3着以内（{first ? `${PERIOD}、新人の艇を除く。全国の率も同じ期間・同じ条件` : "同じ期間・同じ条件"}）。今日の{boat}号艇は{" "}
+        <span className="oaba-nw" translate="no">
+          {player?.name ?? `${boat}号艇`}
+          {player?.grade ? `（${player.grade}）` : ""}
+        </span>
       </p>
     </div>
   );
@@ -92,10 +94,15 @@ export default function OuterAlertBadgeCard({ row, players = [] }) {
         このレースのアラート
         <TermHintButton termKey="outerAlertLead" explanation={EXPLAIN} />
       </h3>
-      <p className="oaba-lead">AI の見込みで、外枠の艇が3着以内に入りやすいと見たレースです。</p>
-      {boats.map(({ boat, past }) => (
-        <BoatRow key={boat} boat={boat} past={past} player={players.find((p) => p.number === boat)} />
+      <p className="oaba-lead">
+        AI の見込みで、外枠の艇が3着以内に入りやすいと見たレースです。下の割合は過去の実績で、今日の艇の見込みではありません。
+      </p>
+      <div className="oaba-main">
+      {boats.map(({ boat, past }, i) => (
+        <BoatRow key={boat} boat={boat} past={past} first={i === 0} player={players.find((p) => p.number === boat)} />
       ))}
+      </div>
+      <div className="oaba-side">
       {parts.length > 0 && (
         <p className="oaba-note" data-testid="oaba-recent">
           直近30日のアラート全部（見込みの高さを問わず）：{parts.join("・")}が3着以内
@@ -106,6 +113,7 @@ export default function OuterAlertBadgeCard({ row, players = [] }) {
       <p className="oaba-disc">
         3着以内に入りやすいかの目安で、舟券の買い目ではありません。結果を保証するものではありません。3着以内は、複勝（2着まで）とは別の数字です。舟券の投票は、日本国内に住む20歳以上の方だけができます。
       </p>
+      </div>
     </section>
   );
 }
