@@ -13,7 +13,8 @@ export function useDigestResultLines(view, isToday) {
   const { results, cancelledRaceIds, error, loaded } = useDigestResults(rows.map((r) => r.race_id));
   const nowHHMM = getNowHHMMJST();
   const resultLine = (section, row) => {
-    if (!loaded && error == null) return <DigestResultLine result={null} />;
+    // 取得前と失敗は結果の行を空けたままにする（失敗は頭の札で伝え、「結果なし」「未確定」に化けさせない）
+    if (!loaded || error != null) return <DigestResultLine result={null} />;
     const raw = results.get(row.race_id);
     const parsed = resultOf(raw);
     const judged = judgeDigestRow(section, row, parsed, cancelledRaceIds.has(row.race_id));

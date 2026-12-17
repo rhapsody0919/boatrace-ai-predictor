@@ -8,7 +8,8 @@
   margin: 0.55rem 0 0;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border-hairline);
-  min-height: 3.1rem;
+  /* 2行ぶん（着順の段が折り返しても、結果が入って下の節がずれない） */
+  min-height: 4rem;
   font-size: var(--font-size-sm);
   color: var(--text-primary);
 }
@@ -28,7 +29,7 @@
 
 /* 結果は率より小さくしない（design §9 visual-designer ③） */
 .digest-result__finish {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-2xl);
   font-weight: 700;
   color: var(--text-primary);
 }

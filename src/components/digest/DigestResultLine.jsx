@@ -21,7 +21,7 @@ function DigestResultLine({ result, deadline, nowHHMM, isToday }) {
   }
   if (judged.state === "pending") {
     const before = isToday && deadline && nowHHMM < deadline;
-    const text = !isToday ? "結果なし" : before ? `締切 ${deadline} の後に出ます` : "未確定";
+    const text = !isToday ? "結果の記録がありません（結果はレース詳細で）" : before ? `締切 ${deadline} の後に出ます` : "未確定";
     return (
       <p className="digest-result" data-testid="digest-result" data-state="pending">
         <span className="digest-result__label">結果</span>
@@ -29,13 +29,14 @@ function DigestResultLine({ result, deadline, nowHHMM, isToday }) {
       </p>
     );
   }
-  const finishText = judged.finish == null ? "着なし" : `${judged.finish}着`;
-  const how = judged.finish === 1 ? `1着・${judged.technique ?? ""}` : `1着は${winner}号艇・${judged.technique ?? ""}`;
+  const technique = judged.technique ?? "";
+  // 自艇が1着は「1着・逃げ」の1語。そうでなければ「N着」と、1着の艇と決まり手（外れの行も同じ量の情報）
+  const finishText = judged.finish === 1 ? `1着${technique ? `・${technique}` : ""}` : judged.finish == null ? "着なし" : `${judged.finish}着`;
   return (
     <p className="digest-result" data-testid="digest-result" data-state="finished">
       <span className="digest-result__label">結果</span>
       <strong className="digest-result__finish">{finishText}</strong>
-      <span className="digest-result__how">{how}</span>
+      {judged.finish !== 1 && <span className="digest-result__how">{`1着は${winner}号艇${technique ? `・${technique}` : ""}`}</span>}
       <span className="digest-result__more">
         {podium.length > 0 && <span>着順 {podium.join("-")}</span>} <span>結果を見る ›</span>
       </span>

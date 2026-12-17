@@ -37,7 +37,7 @@ test.describe("レイアウト: /today の紹介の行の結果", () => {
     const finished = lines.locator("xpath=self::*[@data-state='finished']");
     await expect(finished.first()).toContainText(/着/);
     await expect(finished.first()).toContainText(/逃げ|まくり/);
-    await expect(page.getByText("結果なし").first()).toBeVisible();
+    await expect(page.getByText("結果の記録がありません").first()).toBeVisible();
     // 結果の行はカードの中に収まり、横にはみ出さない
     const m = await page.evaluate(() => {
       const bad = [];
@@ -50,5 +50,13 @@ test.describe("レイアウト: /today の紹介の行の結果", () => {
     });
     expect(m.bad, "カードからはみ出す結果の行").toEqual([]);
     expect(m.overflow).toBeLessThanOrEqual(2);
+  });
+
+  test("結果の取得に失敗したら、結果の行は空けたまま失敗の札を出す（「結果なし」「未確定」にしない）", async ({ page }) => {
+    test.setTimeout(240000);
+    await page.route(/\/rest\/v1\/race_results\?/, (route) => route.fulfill({ status: 500, json: { message: "boom" } }));
+    await gotoAndSettle(page, `/today?date=${DIGEST_FIXED_DATE}`);
+    await expect(page.getByText("紹介のレースの結果を読み込めませんでした")).toBeVisible({ timeout: 60000 });
+    await expect(page.getByTestId("digest-result")).toHaveCount(0);
   });
 });
