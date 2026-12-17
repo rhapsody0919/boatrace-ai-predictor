@@ -63,6 +63,8 @@ outer_alert_predictions・outer_alert_daily・rookie_daily・rookie_milestones �
 - 汎用モデルの rookie 列: 研究どおり「初出が 2019-07-01 以降で730日以内」
 - 画面の新人（is_rookie・成長モデル・rookie_daily）: 成長モデルの定義で「登録番号 >5069 で730日以内」。5069 は manifest で固定する
 
+例外（オーナー 2026-12-17）: 選手ページの見出しの札だけは、公式の登録期から「1年目・2年目」と出す（`docs/design/race-rookie-badge/spec.md` の「新人の定義」の例外、PR #5090）。この画面の新人（上の「登録番号 >5069 で730日以内」）の定義は変えない。札と警報で対象が時期によって少しずれる。
+
 公式のデビュー日を使わない理由（spec の未決 4。spec も直した）:
 - racer_profiles には登録期しかない（列で確かめた）
 - 研究は「表での初出の日」で学んだ
