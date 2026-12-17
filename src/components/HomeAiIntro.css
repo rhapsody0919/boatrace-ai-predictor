@@ -210,6 +210,61 @@
   }
 }
 
+/* 「レースの AI予想タブで見られること」（2026-12-17）。見出しの直下に置く。行の頭に見出しの語、下に1行の説明（データの入口の節と同じ作り） */
+.home-ai-intro .home-ai-intro__aitab {
+  max-width: 720px;
+  margin: 0 auto 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-page);
+}
+
+.home-ai-intro__aitab h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-xl);
+  text-wrap: balance;
+  color: var(--text-primary);
+}
+
+.home-ai-intro .home-ai-intro__aitab p {
+  max-width: none;
+  margin: 0 0 0.75rem;
+}
+
+.home-ai-intro__aitab ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.home-ai-intro__aitab li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--border-hairline);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.home-ai-intro__aitab strong {
+  color: var(--text-primary);
+}
+
+.home-ai-intro__aitab li span {
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+}
+
+.home-ai-intro__aitab a {
+  color: var(--brand-accent-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 /* 「ボートレースのデータ分析で見られること」の節（2026-12-02）。確かめ方のブロックと同じ幅で、行の頭にリンク、下に1行の説明 */
 .home-ai-intro__data {
   max-width: 880px;
@@ -373,8 +428,27 @@
 
   .home-ai-intro > .home-ai-intro__facts {
     grid-column: 3;
-    grid-row: 2 / span 3;
+    grid-row: 2 / span 2;
     align-self: start;
+  }
+
+  /* 箱は全幅、4項目は __data と同じ2列の並び（空きを残さない） */
+  .home-ai-intro > .home-ai-intro__aitab {
+    grid-column: 2 / 4;
+    max-width: none;
+    margin: 0.5rem 0 1.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .home-ai-intro .home-ai-intro__aitab > p {
+    max-width: 46em;
+  }
+
+  .home-ai-intro__aitab ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 0.75rem 3rem;
+    align-items: start;
   }
 
   .home-ai-intro > :is(.home-ai-intro__check, .home-ai-intro__data, .home-ai-intro__faq, .home-ai-intro__source, .home-ai-intro__operator) {
