@@ -98,12 +98,12 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
     }).toPass({ timeout: 10000 });
   });
 
-  test("選手調子タブで本日のレースの枠番別勝率変化→クリックで推移グラフに切り替わる（BOA-152）", async ({
+  test("6選手の勝率の変化タブで本日のレースの枠番別勝率変化→クリックで推移グラフに切り替わる（BOA-152）", async ({
     page,
   }) => {
     await serveFixedTodaysRaces(page);
     await page.goto("/winning-technique");
-    await page.click('.analysis-tab-btn:has-text("選手調子")');
+    await page.click('.analysis-tab-btn:has-text("6選手の勝率の変化")');
     const rows = page.locator(".motor-ranking-row");
     await expect(rows.first()).toBeVisible({ timeout: 10000 });
     await expect(rows).toHaveCount(6);

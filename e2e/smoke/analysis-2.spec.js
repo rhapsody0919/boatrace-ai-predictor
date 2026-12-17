@@ -209,7 +209,7 @@ test.describe("データ分析ツール（BOA-150/151/152）", () => {
       "/winning-technique?venue_code=4&race_id=2026-07-30-04-01&tab=racer",
     );
     await expect(
-      page.locator('.analysis-tab-btn:has-text("選手調子")'),
+      page.locator('.analysis-tab-btn:has-text("6選手の勝率の変化")'),
     ).toHaveClass(/active/);
     await expect(page.locator(".motor-ranking-row").first()).toBeVisible({
       timeout: 10000,
