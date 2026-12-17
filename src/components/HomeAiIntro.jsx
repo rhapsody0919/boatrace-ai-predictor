@@ -81,9 +81,7 @@ function HomeAiIntro({ lastUpdated = null }) {
       </p>
 
       {/* ja だけ。ボット向け（botPageModel の aiPrediction）と同じ文・同じ並び */}
-      {i18n.resolvedLanguage === "ja" && (
-        <p><AiPredictionEntryLink linkSource="top" withNote /></p>
-      )}
+      <AiPredictionEntryLink linkSource="top" withNote block />
 
       <div className="home-ai-intro__check">
         <h3>{t("home.aiIntro.checkTitle")}</h3>
