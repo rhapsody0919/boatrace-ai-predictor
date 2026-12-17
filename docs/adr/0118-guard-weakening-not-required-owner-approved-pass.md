@@ -14,7 +14,7 @@
 
 1. ruleset の必須から `guard-weakening` を外す（オーナーの手作業）。job は PR で回り続け、赤は check に残る
 2. 窓口の `window-pr.js land` は guard-weakening の赤を既定で止め、オーナーがチャットで承認したときだけ `OWNER_APPROVED=1` で通す。通したら出力に1行出す。ほかの check の赤は通さない
-3. 手元の `guard-pr-merge.js` も同じ。check・差分のファイル一覧を gh で読めないときは止める側に直す
+3. 手元の `guard-pr-merge.js` も同じ。「gh で読めないとき止める」への直しは、`verify-merge-order-guard.js` の (b)「gh が失敗したら素通し」の期待の変更を伴い guard-weakening に掛かるので、この決定には含めず別の PR にする
 
 ## 比べた案
 
@@ -32,7 +32,7 @@
 
 1. ruleset の guard-weakening に integration_id 15368 を付ける（無いと発行元を問わず緑が通る見込み。未実測）
 2. guard-weakening.yml の自己試験の段を判定の後ろへ移す（今は PR 版の python が判定より先に回り、`$GITHUB_PATH`・`$GITHUB_ENV` から判定を差し替えられる）
-3. セッションの gh のオーナーの資格と admin の bypass を外す
+3. 作り手の gh のオーナーの資格と admin の bypass を外す
 4. 承認を読む仕組みなら、user.id と commit_id で照らし、レビュー本文の印を要る形にする
 
 戻し方: ruleset に guard-weakening を足す。コード側は `OWNER_APPROVED` の分岐を外す。
