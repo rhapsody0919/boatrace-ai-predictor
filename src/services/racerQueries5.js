@@ -9,6 +9,7 @@
  */
 import { supabase } from "./supabaseClient";
 import {
+  getAllRacersLite,
   getRacerAggregatedStats,
   getRacerAllPeriodStats as fetchRacerAllPeriodStats,
   getRacerFormSummary,
@@ -23,6 +24,7 @@ import {
 } from "./racerQueries3.js";
 import { parseRaceId } from "../utils/raceId";
 import { makeRacer } from "../pure/racerModel.js";
+import { latestRegistrationPeriod, parseRegistrationPeriod, rookieYearOf } from "../pure/rookieYear.js";
 import { getTodayJST } from "../utils/dateUtils";
 
 async function getRacerProfile(racerId) {
@@ -131,4 +133,20 @@ export async function getRacerStats(racerId) {
     venueStats,
     officialAvgSt,
   };
+}
+
+/**
+ * 選手ページの新人の札: 1年目・2年目と登録期の数、札を出さないときは null。公式の登録期（racer_profiles.registration_period）と、全選手の期の最大値（最新の期）から決める。
+ * 全選手の一覧は検索用に24時間キャッシュされる getAllRacersLite を使う。新しい期の行はプロフィールの取り込みが回るまで入らないので、
+ * 期が替わった直後は最新の期が1期古いままで、札が1期ぶん長く出ることがある。期が取れない選手（プロフィールに行が無い）には札を出さない。
+ * 取得に失敗したら投げる（呼び手が札を出さずに記録する）。
+ * @param {number|string} racerId 登録番号
+ * @returns {Promise<{year: 1|2, period: number}|null>} 札を出さないときは null
+ */
+export async function getRacerRookieYear(racerId) {
+  const racers = await getAllRacersLite();
+  const me = racers.find((r) => String(r.racer_id) === String(racerId));
+  if (!me) return null;
+  const year = rookieYearOf(me.registration_period, latestRegistrationPeriod(racers.map((r) => r.registration_period)));
+  return year === null ? null : { year, period: parseRegistrationPeriod(me.registration_period) };
 }

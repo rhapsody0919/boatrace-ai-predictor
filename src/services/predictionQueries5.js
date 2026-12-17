@@ -7,8 +7,6 @@ import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { normalizeRacerName } from "../utils/digestMetrics.js";
-import { getTodayJST } from "../utils/dateUtils.js";
-import { addDaysIso } from "../pure/racerHistoryWindow.js";
 
 // 1日のレースは全国で多くて約200R。1000行で黙って切れたら投げる
 const DAY_ROW_CAP = 1000;
@@ -203,48 +201,4 @@ export async function getRookiesToday(date) {
     entriesByRacer.get(e.racer_id).set(e.race_id, { boat: e.boat_number, name: normalizeRacerName(e.player_name), grade: e.grade });
   }
   return { rows, races, entriesByRacer, monthlyAvg, finishByRace: finishMapOf(resultRows) };
-}
-
-/** 新人の札の窓と登録番号の下限。scripts/lib/rookieMilestones.js の ROOKIE_DAYS・ROOKIE_MIN と同じ（src から scripts は読めないので数だけ写す） */
-const ROOKIE_BADGE_DAYS = 730;
-const ROOKIE_BADGE_MIN_ID = 5069;
-
-/**
- * 選手ページの新人の札: 新人（登録番号 > 5069 で、記録上のデビューから今日まで730日以内）か。
- * 定義は外枠の警報の正本（docs/design/outer-boats-alert、scripts/lib/rookieDaily.js の isRookieOn）と同じ。
- * デビューの日は、公式の期別成績（racer_period_stats、走数1以上）の最も古い期の始まりを近似に使い（デビューはその期の中なので、
- * 本当の日より最大で半年早い。札は最大で半年早く消える側にずれ、ベテランに出る側にはずれない）、期の成績がまだ無い選手（記録の始まり
- * 2025-12-03 以降にデビューした新人）は race_entries の最初の出走の日を使う。
- * run_facts の最初の走（警報の元）は anon で直に読めず（RLS で0行）、読める RPC get_racer_runs は全走を6艇つきで返して重いので、
- * 軽い RPC ができるまでこの近似を使う（取りまとめの確認 2026-12-17）。
- * @param {number|string} racerId 登録番号
- * @returns {Promise<boolean>}
- */
-export function getIsRookie(racerId) {
-  const id = Number(racerId);
-  if (!Number.isInteger(id) || id <= ROOKIE_BADGE_MIN_ID) return Promise.resolve(false);
-  const cutoff = addDaysIso(getTodayJST(), -ROOKIE_BADGE_DAYS);
-  return withCache(
-    `is-rookie-${id}-${cutoff}`,
-    async () => {
-      const [{ data: periods }, { data: entries }] = await Promise.all([
-        supabase
-          .from("racer_period_stats")
-          .select("calc_from")
-          .eq("racer_id", id)
-          .gt("starts", 0)
-          .order("calc_from", { ascending: true })
-          .limit(1),
-        supabase
-          .from("race_entries")
-          .select("race_id")
-          .eq("racer_id", id)
-          .order("race_id", { ascending: true })
-          .limit(1),
-      ]);
-      const debut = periods?.[0]?.calc_from ?? entries?.[0]?.race_id?.slice(0, 10) ?? null;
-      return debut !== null && debut >= cutoff;
-    },
-    30 * 60 * 1000,
-  );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import TermHintButton from "../race/TermHintButton";
-import { getIsRookie } from "../../services/predictionQueries5.js";
+import { getRacerRookieYear } from "../../services/racerQueries5.js";
 import "./RacerGradeBadge.css";
 
 /**
@@ -18,30 +18,31 @@ function RacerGradeBadge({ grade }) {
 }
 
 /**
- * 新人の札（記録上のデビューから2年以内、外枠の警報と同じ定義）。級・支部の札と並べて、塗りなしの濃い実線の丸い枠で見分ける（オーナー 2026-12-17「B2 実線」）。
+ * 新人の札（公式の登録期から「1年目」「2年目」。判定は src/pure/rookieYear.js、オーナー 2026-12-17）。級・支部の札と並べて、塗りなしの濃い実線の丸い枠で見分ける（オーナー 2026-12-17「B2 実線」）。
  * 選手ページの見出しに置く。新人でなければ何も出さない。取得に失敗したときも札は出さない（級・名前など見出しの本体は読めるので、
  * 失敗の表示は足さず console に残す）。選手が替わったら作り直す（使い手は key={racerId} を付ける）
  */
 export function RookieBadge({ racerId }) {
   const { t } = useTranslation();
-  const [isRookie, setIsRookie] = useState(false);
+  const [rookie, setRookie] = useState(null);
   useEffect(() => {
     let live = true;
     if (!racerId) return undefined;
-    getIsRookie(racerId)
-      .then((r) => live && setIsRookie(r))
+    getRacerRookieYear(racerId)
+      .then((r) => live && setRookie(r))
       .catch((e) => console.error("新人の札の材料を読み込めませんでした:", e));
     return () => {
       live = false;
     };
   }, [racerId]);
-  if (!isRookie) return null;
+  if (rookie === null) return null;
+  const { year, period } = rookie;
   return (
     <span className="rookie-badge-wrap">
-      <span className="rookie-badge" aria-label={t("rookieBadge.aria")}>
-        {t("rookieBadge.label")}
+      <span className="rookie-badge" aria-label={t("rookieBadge.aria", { year })}>
+        {t("rookieBadge.year", { year })}
       </span>
-      <TermHintButton termKey="racerRookie" />
+      <TermHintButton termKey="racerRookie" explanation={t("rookieBadge.more", { period, year })} />
     </span>
   );
 }

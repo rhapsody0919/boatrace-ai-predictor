@@ -918,8 +918,9 @@
     "facts": "Front-taking: {{taken}} of {{runs}} races"
   },
   "rookieBadge": {
-    "label": "Rookie",
-    "aria": "Rookie (within 2 years of the first run in our records)"
+    "year": "Year {{year}}",
+    "aria": "Rookie (year {{year}})",
+    "more": "A racer from registration term {{period}} (the official registration term). As a guide, the latest term in our data and the one before it are year 1, and 2–3 terms back is year 2, so this racer is in year {{year}}. Until the racers of a new term are added to our data, this can be off by one term"
   },
   "racerFrontTaking": {
     "title": "Front-taking tendency",
@@ -4679,7 +4680,6 @@
     "tilt": "A smaller angle is said to favor acceleration out of the turn, a larger one top speed. We have not yet checked how this value relates to finishing positions",
     "adjustmentWeight": "Racers lighter than the minimum carry this weight, so body weight plus this equals the minimum",
     "wakuAllPeriod": "The population differs from the win rate on the official site. The official term resets on May 1 and Nov 1.",
-    "racerRookie": "A racer within 2 years of the first run in our records. This can differ from the official debut date.",
     "wakuNationalRow": "Results of all racers who started from this course. About the same period of our data as the \"All time\" row above (all racers exclude this race day), not narrowed by venue or class.",
     "wakuNariBaseline": "All racers' rate of entering the assigned course for each boat number, weighted by how many races this racer started with each boat number. Outer boat numbers enter as assigned less often, so the boat numbers are matched before comparing. Same period of our data as this racer, not narrowed by venue. \"Higher\" or \"lower\" is shown only when the gap is beyond chance. Races where the racer moved inward or was pushed outward both count as not entering as assigned.",
     "todayWeight": "Lighter is said to be an advantage. In our past data, adding it to the other values did not improve how well finishes could be foreseen",
