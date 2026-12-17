@@ -11,7 +11,7 @@ import {
 } from "./beforeinfoWeather.js";
 import { parseBeforeInfoDocument } from "./beforeInfoParser.js";
 import { parseDeadlines } from "./raceListParser.js";
-import { syncDeadlinesFromFetched } from "./exhibitionDeadlineSync.js";
+import { shouldSyncDeadlines, syncDeadlinesFromFetched } from "./exhibitionDeadlineSync.js";
 import { detectPreRaceSchema } from "./preRaceSchema.js";
 import { upsertRaceConditions } from "./raceConditionsWriter.js";
 import { BreakerOpenError } from "./scrapeJobs/circuitBreaker.js";
@@ -239,8 +239,9 @@ export async function runForRaces(races, options = {}) {
   // 3) 行の組み立て
   // 窓の外の補完は、気象を書かない（発走後のページは、そのレースの発走前の値ではなく、その日の最新の観測を表示する）
   const weatherOn = live && updateWeather && !catchup;
-  // 締切の追従（発走前の取得だけ。補完は発走の後）にも予定表（races.start_time）が要る
-  const deadlineSyncOn = live && !catchup;
+  // 締切の追従（発走20〜8分前の取得だけ。補完は発走の後、体重だけの窓は出走表の取得と同じ発走60分前でスケジュールを読まない）にも
+  // 予定表（races.start_time）が要る
+  const deadlineSyncOn = shouldSyncDeadlines({ live, catchup, weightOnly });
   const fullSchedule =
     schedule ??
     (weatherOn || deadlineSyncOn

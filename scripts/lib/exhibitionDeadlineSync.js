@@ -6,6 +6,10 @@
 import { planDeadlineUpdates } from "./preRaceRows.js";
 import { updateRacesEach } from "./raceInfoWrite.js";
 
+/** 追従する取得か（live の発走前の窓だけ。補完は発走の後、体重だけの窓は出走表の取得と同じ時刻でスケジュールを読まない） */
+export const shouldSyncDeadlines = ({ live, catchup, weightOnly }) =>
+  Boolean(live) && !catchup && !weightOnly;
+
 /**
  * 取得結果から、races.start_time を直すべきレースを決める（純関数）。
  * 同じ会場の取得が複数あるときは、会場ごとに最後の取得の表を使い、同じ race_id の更新は1つにまとめる。
