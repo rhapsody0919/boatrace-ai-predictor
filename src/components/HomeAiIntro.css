@@ -214,14 +214,16 @@
 .home-ai-intro .home-ai-intro__aitab {
   max-width: 720px;
   margin: 0 auto 1rem;
-  padding: 1rem 1.25rem;
+  padding: 1rem;
   border: 1px solid var(--border-hairline);
   border-radius: 12px;
+  background: var(--surface-page);
 }
 
 .home-ai-intro__aitab h3 {
   margin: 0 0 0.5rem;
-  font-size: 1.1rem;
+  font-size: var(--font-size-xl);
+  text-wrap: balance;
   color: var(--text-primary);
 }
 
@@ -244,7 +246,7 @@
   flex-direction: column;
   gap: 0.1rem;
   padding-left: 0.75rem;
-  border-left: 3px solid var(--brand-accent-primary);
+  border-left: 3px solid var(--border-hairline);
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -255,7 +257,7 @@
 
 .home-ai-intro__aitab li span {
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: var(--font-size-md);
 }
 
 .home-ai-intro__aitab a {
@@ -419,16 +421,34 @@
     margin-right: 0;
   }
 
-  .home-ai-intro > p:not(.home-ai-intro__operator),
-  .home-ai-intro > .home-ai-intro__aitab {
+  .home-ai-intro > p:not(.home-ai-intro__operator) {
     grid-column: 2;
     padding-right: 3rem;
   }
 
   .home-ai-intro > .home-ai-intro__facts {
     grid-column: 3;
-    grid-row: 2 / span 3;
+    grid-row: 2 / span 2;
     align-self: start;
+  }
+
+  /* 箱は全幅、4項目は __data と同じ2列の並び（空きを残さない） */
+  .home-ai-intro > .home-ai-intro__aitab {
+    grid-column: 2 / 4;
+    max-width: none;
+    margin: 0.5rem 0 1.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .home-ai-intro .home-ai-intro__aitab > p {
+    max-width: 46em;
+  }
+
+  .home-ai-intro__aitab ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 0.75rem 3rem;
+    align-items: start;
   }
 
   .home-ai-intro > :is(.home-ai-intro__check, .home-ai-intro__data, .home-ai-intro__faq, .home-ai-intro__source, .home-ai-intro__operator) {

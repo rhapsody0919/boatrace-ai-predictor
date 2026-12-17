@@ -20,7 +20,7 @@ test.describe("トップのAI予想タブの説明", () => {
       await expect(guide).toBeVisible({ timeout: 30000 });
       await expect(guide.locator("h3")).toHaveText("レースの AI予想タブで見られること");
       await expect(guide.locator("li")).toHaveCount(4);
-      await expect(guide.locator("a[href='/today']")).toHaveCount(1);
+      await expect(guide.locator("a[href='/today#in-caution']")).toHaveCount(1);
       const prev = await guide.evaluate((el) => el.previousElementSibling?.tagName);
       expect(prev).toBe("P");
       for (const word of ["的中", "回収", "必ず", "%"]) {
