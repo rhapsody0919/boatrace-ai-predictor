@@ -9,10 +9,10 @@ test("足すボタン・板の見出し・戻るは「パネル」で、画面�
   });
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   const add = page.locator(".my-dashboard__add");
-  await expect(add).toHaveText("＋ パネルを足す（6 / 12）", { timeout: 20000 });
+  await expect(add).toHaveText("＋ パネルを足す", { timeout: 20000 });
   await add.click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.locator("#my-add-sheet-title")).toHaveText("今日のボードにパネルを足す（6 / 12）");
+  await expect(dialog.locator("#my-add-sheet-title")).toHaveText("今日のボードにパネルを足す");
   await dialog.getByRole("button", { name: /選手の進入コース別成績/ }).click();
   await expect(dialog.getByRole("button", { name: "‹ パネルの一覧へ戻る" })).toBeVisible();
   await expect(page.locator("body")).not.toContainText("部品");

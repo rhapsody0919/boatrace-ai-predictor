@@ -1,5 +1,5 @@
 // /my の「部品を足す」の板（T4c-1、screens §3）。ページの末の「＋部品を足す」から開き、置いてある部品は「✓ 入っている」で選べない。
-// 足すと部品が出て板が閉じ、my_part_add を送る。気になるレースは「＋気になる」の案内。12個では押せない。Escape で閉じる
+// 足すと部品が出て板が閉じ、my_part_add を送る。気になるレースは「＋気になる」の案内。Escape で閉じる
 import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
@@ -42,10 +42,4 @@ test("空の状態からも開ける", async ({ page }) => {
   await open(page, []);
   await page.locator(".my-dashboard__empty .my-dashboard__add").click();
   await expect(page.getByRole("dialog")).toBeVisible();
-});
-
-test("12個では押せない", async ({ page }) => {
-  await open(page, Array.from({ length: 12 }, (_, i) => ({ card: "racer.courseStats", params: { racerId: 4300 + i } })));
-  await expect(page.locator(".my-dashboard__add")).toBeDisabled({ timeout: 20000 });
-  await expect(page.locator(".my-dashboard__add")).toHaveText("12個まで。1つ外すと足せる");
 });

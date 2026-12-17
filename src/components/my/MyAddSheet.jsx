@@ -26,7 +26,7 @@ const keyOf = (card) => card.replace(".", "_");
 
 // 板の種類（訳のキー・形の見本・上の1行・分母）。レースボードの物は MyRaceBoard が渡す
 const TODAY_KIND = {
-  title: "myBoard.add.title", name: (c) => `myBoard.parts.${keyOf(c)}`, desc: (c) => `myBoard.add.desc.${keyOf(c)}`,
+  title: "myBoard.add.titleToday", name: (c) => `myBoard.parts.${keyOf(c)}`, desc: (c) => `myBoard.add.desc.${keyOf(c)}`,
   group: "myBoard.add.group", pics: PICS, note: null, max: LAYOUT_LIMIT,
 };
 
