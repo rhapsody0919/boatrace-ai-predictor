@@ -19,8 +19,9 @@ import { techniqueColor } from "../../utils/techniqueColors";
 // 図は箱の幅 100% で SVG を縮めないので、指定の px がそのまま画面の px になる。軸の目盛りは指定しない（recharts 3 は周りの字＝16px を使い、
 // 13px を指定すると縮む）
 const CHART_FONT = 13;
-// 棒の中に字を出す最小の幅。13px 太字の「10%」が約 30px なので、段の両端に触れない余裕を足す（目安）
-const MIN_LABEL_WIDTH = 34;
+// 棒の中に字を出す最小の幅は字の長さから出す（13px 太字で 1 字約 8px ＋ 余裕 8px。目安、根拠なし）。固定にすると、
+// 長い「10%」に合わせた幅で短い「3回」まで消える
+const labelFits = (text, width) => width >= text.length * CHART_FONT * 0.62 + 8;
 
 // 凡例の文字は本文色にし、色は横の四角で示す。系列の色（橙・灰）の文字はライトで約2〜2.5:1 と読みにくかった（BOA-711）
 const legendText = (value) => <span style={{ color: "var(--text-primary)" }}>{value}</span>;
@@ -30,7 +31,7 @@ function segmentLabel(chartData, technique, t) {
   // 積み上げの棒では LabelList の value が積み上げた端の値になるので、行の値から書く
   function SegmentLabel({ x, y, width, height, index }) {
     const row = chartData[index];
-    if (!row || width < MIN_LABEL_WIDTH) return null;
+    if (!row || width < 26) return null;
     const value = row[technique];
     const text = row.small
       ? row.counts[technique] > 0
@@ -39,7 +40,7 @@ function segmentLabel(chartData, technique, t) {
       : value >= 10
         ? `${Math.round(value)}%`
         : "";
-    if (!text) return null;
+    if (!text || !labelFits(text, width)) return null;
     return (
       <text
         x={x + width / 2}
