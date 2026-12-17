@@ -84,12 +84,10 @@ export default function MyRaceRecent10({ raceId }) {
     <div className="my-recent10 wrrs" data-testid="my-race-recent10">
       <p className="my-recent10__note">{t("myBoard.raceBody.recent10.scope")}</p>
       <div className="wrrs-axis" aria-hidden="true">
-        <span />
         <span className="wrrs-axis-line">
           <span>{t("recentRuns.older")}</span>
           <span>{t("recentRuns.newer")}</span>
         </span>
-        <span />
       </div>
       <div className="wrrs-grid">
         {rows.map(({ player, runs }) => (
