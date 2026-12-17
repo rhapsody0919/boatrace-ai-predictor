@@ -8,6 +8,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRaceAnalysisData } from "../../hooks/useRaceAnalysisData";
+import { useHorizontalScrollHint } from "../../hooks/useHorizontalScrollHint";
+import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import { buildIndicatorRows } from "./raceIndicators";
 import InlineFetchError from "../InlineFetchError";
 import { sortPlayers, partitionRows } from "./RaceCardDataTableLogic";
@@ -54,6 +56,40 @@ function St30Trend({ players, raceId }) {
   );
 }
 
+/**
+ * 表を包む横スクロールの箱。1199px 以下は字を 11px 以上にするので、入らない幅では横に送る
+ * （先頭の列は貼り付き、続きの手がかり「›」「‹」を出す）。行・艇の数が変わったら測り直す
+ */
+function HintScroller({ deps, children }) {
+  const { ref, hasMore, hasLess, update, scrollRight, scrollLeft } =
+    useHorizontalScrollHint(deps);
+  return (
+    <div className={`rcdt-hscroll hscroll-hint${hasMore ? " has-more" : ""}`}>
+      <HorizontalScrollButtons
+        hasMore={hasMore}
+        hasLess={hasLess}
+        onMore={scrollRight}
+        onLess={scrollLeft}
+      />
+      <div className="rcdt-table-wrapper" ref={ref} onScroll={update}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** ブラウザの外（検査のサーバー側の描画）には画面の測りが無いので、手がかり無しの同じ箱にする */
+function PlainScroller({ children }) {
+  return (
+    <div className="rcdt-hscroll hscroll-hint">
+      <div className="rcdt-table-wrapper">{children}</div>
+    </div>
+  );
+}
+
+const Scroller =
+  typeof requestAnimationFrame === "function" ? HintScroller : PlainScroller;
+
 function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -77,7 +113,7 @@ function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
     <div className="rcdt" onClick={(e) => e.stopPropagation()}>
       {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
       {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
-      <div className="rcdt-table-wrapper">
+      <Scroller deps={[expanded, players?.length]}>
         <table className="rcdt-table">
           <RcdtHead
             sortedPlayers={sortedPlayers}
@@ -94,7 +130,7 @@ function RaceCardDataTable({ raceId, players, linkRacerNames = false }) {
             </tbody>
           )}
         </table>
-      </div>
+      </Scroller>
 
       {/* 開いたときだけ、6艇の公式の期ごとの線（V-29・V-34、オーナー 2026-12-01 案B） */}
       {expanded && (

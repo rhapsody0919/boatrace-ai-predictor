@@ -204,14 +204,36 @@ for (const width of [768, 1024, 1440]) {
     await expect(page.locator(".rcdt-table").first()).toBeVisible({
       timeout: 30000,
     });
-    const overflow = await page.$$eval(
-      ".rcdt-table-wrapper",
-      (ws) => ws.filter((w) => w.scrollWidth > w.clientWidth + 1).length,
+    // 1199px 以下は字を 11px 以上にするので、入らない表は横に送って6号艇の列まで届く（2026-12-17）。
+    // 1200px 以上は今のまま、横スクロールを出さない
+    const scrolling = await page.$$eval(".rcdt-table-wrapper", (ws) =>
+      ws
+        .filter((w) => w.scrollWidth > w.clientWidth + 1)
+        .map((w) => {
+          const label = getComputedStyle(w.querySelector("td.rcdt-label-cell"));
+          const sticky = label.position === "sticky" && label.left === "0px";
+          const hint = Boolean(w.closest(".hscroll-hint"));
+          const overflowX = getComputedStyle(w).overflowX;
+          w.scrollLeft = w.scrollWidth;
+          const heads = w.querySelectorAll("thead tr:first-child th");
+          const reaches =
+            heads[heads.length - 1].getBoundingClientRect().right <=
+            w.getBoundingClientRect().right + 0.5;
+          return { sticky, hint, overflowX, reaches };
+        }),
     );
-    expect(overflow).toBe(0);
+    if (width >= 1200) expect(scrolling).toEqual([]);
+    for (const s of scrolling) {
+      expect(s).toEqual({
+        sticky: true,
+        hint: true,
+        overflowX: "auto",
+        reaches: true,
+      });
+    }
 
     // 名前は姓と名の境目で折り返し、名前の途中（「小森信/雄」）では折れない。
-    // 文字も10.5pxより小さくしない（ファン評価2周目: 9.5pxまで縮み、途中で折れていた）
+    // 文字も11pxより小さくしない（ファン評価2周目: 9.5pxまで縮み、途中で折れていた。2026-12-17 に 10.5px から 11px へ）
     const names = await page.$$eval(".rcdt-name-th", (ths) =>
       ths.map((th) => ({
         text: th.textContent,
@@ -227,7 +249,8 @@ for (const width of [768, 1024, 1440]) {
     );
     expect(names.length).toBeGreaterThan(0);
     for (const n of names) {
-      expect(n.fontSize, n.text).toBeGreaterThanOrEqual(10.5);
+      // 1200px 以上の期待（10.5px 以上）は変えない
+      expect(n.fontSize, n.text).toBeGreaterThanOrEqual(width >= 1200 ? 10.5 : 11);
       expect(n.parts.length, n.text).toBeGreaterThanOrEqual(1);
       // 3文字以下の塊（姓・名のほぼ全て）は1行に収まる
       for (const part of n.parts.filter((p) => p.chars <= 3)) {
