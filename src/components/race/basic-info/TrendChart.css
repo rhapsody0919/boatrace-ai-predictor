@@ -555,6 +555,48 @@
   }
 }
 
+/* スマホ（枠が 343px 以下 ＝ 画面 540px 以下）は座標の幅 343 を枠に合わせて縮める（0.92〜1 倍。e2e/layout/trend-chart-layout.spec.js が固定）ので、
+   座標の字 10〜11 は画面で 9.2〜11px まで縮む。座標の字を 12 にして画面で 11px 以上にする（字の目安は表の線の流用で、グラフ用の根拠は無い）。
+   艇番の札の数字（小さい丸 r=6 は数字が縁に付くので r=7 にそろえる）も 12 */
+/* タブレット・PC の艇番の札の数字は座標で 10（useChartWidth の倍率の下限で画面 11px 以上） */
+.trc-svg .trc-badge-num {
+  font-size: 10px;
+}
+
+.trc-svg circle[r="6"]:has(+ .trc-badge-num) {
+  r: 7px;
+}
+
+@media (max-width: 540px) {
+  .trc-tick,
+  .trc-axisnote,
+  .trc-flag text,
+  .trc-svg .trc-end-flag,
+  .trc-svg .rmmc-change-text,
+  .trc-svg .tl-end-value,
+  .trc-mark-text,
+  .trc-svg .trc-badge-num {
+    font-size: 12px;
+  }
+
+  .trc-svg circle[r="6"]:has(+ .trc-badge-num) {
+    r: 7px;
+  }
+
+  /* 選手ページの2つの図は箱が 289〜317px（0.84〜0.92 倍）まで縮むので、座標の字をさらに上げる（ほかのファイルの規則に勝つよう svg を付けた） */
+  .trc-svg:has(.rps-latest-value) .trc-tick,
+  .trc-svg .rps-latest-value {
+    font-size: 12.5px;
+  }
+
+  .trc-svg:has(.racer-run-label) .trc-tick,
+  .trc-svg:has(.racer-run-label) .trc-axisnote,
+  .trc-svg:has(.racer-run-label) .tl-end-value,
+  .trc-svg .racer-run-label {
+    font-size: 13.5px;
+  }
+}
+
 /* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14・本文16、13px 未満を使わない）: 図の下の「点を押すと…」のヒント（11px）を注の大きさへ。
    丸の中の艇番（.trc-tipboat）は丸を 20px にして小さな札の段（PC で 13px）へ。図の中の艇番の札の数字は viewBox の拡大（PC では 480/343 倍）
    が掛かるので座標の 9.5 ＝画面の約 13.3px。小さい丸（r=6）は数字が縁に付くので r=7 にそろえる（visual-designer 12/12） */

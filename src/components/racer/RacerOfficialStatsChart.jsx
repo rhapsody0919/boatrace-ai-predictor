@@ -97,8 +97,8 @@ function InUseFrame({ d, i, x0, cw, W }) {
     <g data-testid="rps-in-use">
       <rect x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none"
         stroke="var(--brand-accent-primary)" strokeWidth={1.5} strokeDasharray="4 3" />
-      <text x={Math.min(Math.max(x0(i) + cw / 2, PAD.l + 92), W - PAD.r - 92)} y={PAD.t - 8} textAnchor="middle"
-        fontSize={11} fontWeight={700} fill="var(--brand-accent-primary)">今の級を決めた半年（{spanLabel(d.range)}）</text>
+      <text x={Math.min(Math.max(x0(i) + cw / 2, PAD.l + 100), W - PAD.r - 100)} y={PAD.t - 8} textAnchor="middle"
+        fontSize={12} fontWeight={700} fill="var(--brand-accent-primary)">今の級を決めた半年（{spanLabel(d.range)}）</text>
     </g>
   );
 }
