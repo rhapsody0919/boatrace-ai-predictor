@@ -1,6 +1,7 @@
 # 直近30走の2連対率ランキングの元の表（DB の変更の案）
 
 > **未審査の案。適用の根拠にしない。** マイグレーションは作り手が作らない（AGENTS.md 安全の3）。この案を system-architect に通したうえで、人がマイグレーションの PR を作り、オーナーが db-apply で当てる。`vercel.json` の crons の行と、共通ラッパの mode を live にする作業も人の手で行う（安全の4）。
+> 審査: system-architect 2026-12-17（直して進めてよい。P2 4点・P3 を本文に反映済み）。
 > 依頼: オーナー 2026-12-17「推奨通りで良い。低い10人はわざわざ作らない」（取りまとめ経由）。見本と判定: `side-session-notes/local_7dd0ee68-…/form-ranking/REPORT-2026-12-16.md`。型は [racer-st-ranking/db-draft.md](../racer-st-ranking/db-draft.md) と同じ。
 
 ## 目的
@@ -24,18 +25,21 @@
 | window_size（30）・prev_days（365）・rule_version・last_updated・computed_at | racer_st_ranking と同じ扱い |
 
 - RLS 有効、anon・authenticated は SELECT のみ（USING true）、書き手は service_role だけ。076 以降は既定で権限を剥がすので GRANT を明示する
-- 載せる線は読み手が決める（表は窓の事実だけ）: 直近30走がそろう（recent_runs = 30）・recent_start が今日−180日以内・prev_runs >= 90・初走から730日以上。**いずれも根拠のない目安**（REPORT §1）。線を変えても DB を変えない
+- 載せる線は読み手（`src/pure/racerRecentForm.js` の定数）が決める（表は窓の事実だけ）: 直近30走がそろう（recent_runs = 30）・recent_start が今日−180日以内・prev_runs >= 90・初走から730日以上。**いずれも根拠のない目安**（REPORT §1）。**線と p_since はつながっている**（下の RPC の節）。定数を変えるときは job が出す p_since も変わる形にする
+- 札は「直近30走の2連対率（当社集計）」とし、「?」に定義を書く。公式の2連対率と母数が違う（公式は S0 を出走に数えず K1・L1 は数える。ここは欠場だけを除き S0・L0 を含む。差は小さい見込み、未検証）。公式にそろえるかは official-data-spec に聞く（`finish_code` は本体の直近の日に NULL がありうる）
+- first_run_date は run_facts の最古（2019-04-01）が下限。それより前に初走した選手は 2019-04-01 になるが、730日の線には効かない
 - コース補正はしない（補正の有無で順位相関 0.974、REPORT）
 - 使い道の限り: その日のレースが窓に入るので、レース詳細・予想の事前の判定には使わない。表の COMMENT に書く
 
 ## RPC（案）`compute_racer_recent_form(p_racer_from, p_racer_to, p_since, p_until, p_window, p_prev_days)`
 - 母数の選び方は racer_st_ranking と同じ: `has_result` かつ `race_status <> 'no_race'` のレースで、欠場（finish_mark = '欠'）を除いた新しい順の p_window 走。日付は race_id の文字で絞る（索引 `run_facts_racer_race_idx`）。row_number の前に絞る
-- 前の1年は `k > p_window かつ race_date >= recent_start − p_prev_days`。p_since は **今日 − 560日**（recent_start の線 180日 ＋ 前の1年 365日 ＋ 余裕 15日。目安）。載せない選手（recent_start が180日より古い）の prev は欠けうるが、読み手が外す
+- 前の1年は `k > p_window かつ race_date > recent_start − p_prev_days`（recent_start の前の365日。recent_start の日を含め365暦日）。**p_since は job が読み手の定数から出す**（線の日数 180 ＋ prev_days 365 ＋ 余裕 15 ＝ 今日−560日。`racerStRankingJob.js` の p_since の出し方と同じ形）。線だけを緩めると prev が黙って欠けるので、定数を1か所にする。載せない選手（recent_start が線より古い）の prev は欠けうるが、読み手が外す
+- マイグレーションは 235 の形にそろえる: 頭の注釈に戻しの SQL、`BEGIN; SET LOCAL lock_timeout = '10s'; … COMMIT;`、`COMMENT ON FUNCTION`
 - STABLE・SECURITY INVOKER・`SET search_path = public`、service_role だけに EXECUTE（1関数1文の REVOKE・GRANT）。Node 側が登録番号の帯 100 ずつ直列に呼ぶ
-- 所要は未測定（racer_st_ranking は最大の帯で 394ms。こちらは p_since が560日で約1.5倍の行を読む。適用前に claude_ro で帯 4400〜4499 を EXPLAIN ANALYZE する）
+- 所要は未測定（racer_st_ranking は最大の帯で 394ms。こちらは p_since が560日で約1.5倍の行を読む）。LANGUAGE sql の一般の計画を疑い、人が SQL エディタで `PREPARE`＋`SET LOCAL plan_cache_mode = force_generic_plan`＋`EXPLAIN (ANALYZE, BUFFERS) EXECUTE` を帯 4400〜4499 で測る（racer_st_ranking の db-draft と同じ手順）。4秒を超えたら plpgsql に替える（目安、根拠なし）
 
 ## Cron（案）
-racer_st_ranking の節とそろえる（`api/cron/racer-recent-form.js`・`scripts/lib/racerRecentFormJob.js`・レジストリ・`RELAY_TABLES`・UTC 21:20＝JST 06:20 と取り直し 06:50）。数える前の歯止め（`checkRunFactsCoverWindow` を until＝昨日で、昨日の has_result の件数と race_results の rank1 の件数をそろえる）、帯の返りが1000行に届いたら throw、返りが0ならエラー、`upsertChangedRows`（`ignoreColumns: ["last_updated"]`・`chunkColumn: "racer_id"`）も同じ。共通ラッパは最初の起動で mode='off' の行を作り、live にするのはオーナー。
+racer_st_ranking の節とそろえる。`RELAY_TABLES` は、racer_st_ranking の分がまだ master に無いので、2つの表を一緒に足すかを窓口が決める（`api/cron/racer-recent-form.js`・`scripts/lib/racerRecentFormJob.js`・レジストリ・`RELAY_TABLES`・UTC 21:20＝JST 06:20 と取り直し 06:50）。数える前の歯止め（`checkRunFactsCoverWindow` を until＝昨日で呼ぶ。p_since＝今日−560日は kb の時代に入り、race_entries は本体の時代だけなので kb の欠けはこの歯止めでは捕まらない。kb は手動の CLI でしか変わらず害は小さい。さらに昨日の has_result の件数と race_results の rank1 の件数をそろえる）、帯の返りが1000行に届いたら throw、返りが0ならエラー、`upsertChangedRows`（`ignoreColumns: ["last_updated"]`・`chunkColumn: "racer_id"`）も同じ。共通ラッパは最初の起動で mode='off' の行を作り、live にするのはオーナー。
 
 ## 画面の側（案、表が live になって行がそろった後）
 `src/services/racerQueries*.js` に `getRacerRecentForm()`（`.range()` の輪、withCache の鍵 `racer-recent-form-v1`、0行は「まだ集計していません」）、`src/pure/racerRecentForm.js` が率と線を出す。画面は racer-st-ranking の画面と同じ部品（`InlineFetchError`・名前に `translate="no"`・「結果を保証しない」・「投票は日本国内に住む20歳以上」）。
@@ -43,13 +47,15 @@ racer_st_ranking の節とそろえる（`api/cron/racer-recent-form.js`・`scri
 ## 適用と戻し
 1. 事前（claude_ro、読み取りだけ）: `docs/reference/data-readers.md` に同じ名前が無いか。帯 4400〜4499 の所要。5人で RPC の件数と選手ページの純関数の件数が一致するか。載る人数（上の線で）。マイグレーションの番号は PR を作るときの origin/master の最大＋1
 2. 書き込み: マイグレーション（人の PR）→ オーナーの db-apply → crons の行・registry・RELAY_TABLES の PR → mode を shadow で1回 → live（オーナー）→ 2回目 → 画面の PR
+   - **ADR-0113 に追記1節**（racer_st_ranking の追記 2026-12-13 と同じ形）: racer_recent_form も件数だけを持ち（走ごとの値は持たない）、匿名に開く。使い道の限り（窓にその日のレースが入るので事前の判定に使わない）を同じに書く
 3. 事後: anon の SELECT が true・INSERT が false。anon の RPC の EXECUTE が false。relrowsecurity が true、pg_policies が1行。行は約1,600、recent_end の最大が昨日
-4. 戻し: crons の行を外す → 画面を「出せない」に戻す → `DROP FUNCTION` → `DROP TABLE`（行は作り直せる）
+4. 戻し（順を守る）: ①オーナーが mode を off にする（live のまま cron の行を外すと scrape-monitor の daily_overdue が毎日通知する、`monitorAlerts.js:333`）→ ②画面を「出せない」に戻す → ③crons の行・registry・RELAY_TABLES の行を外した版が**本番に出た**ことを Vercel の SHA で確かめる（古い版は最大約12時間動き、42P01 で落ちる）→ ④DROP の前に `docs/reference/data-readers.md` と `prosrc` の ILIKE で参照を確かめる → ⑤`DROP FUNCTION` → `DROP TABLE`（行は作り直せる）
 
 ## verify（PGlite、マイグレーションの PR に足す）
 マイグレーションを2回流す。`service_role` は BYPASSRLS で呼べ、anon は 42501。場面: 欠場は窓の枠を食わない／結果なし・no_race は入らない／window を超える走は前の1年に入る／前の1年の端（recent_start − 365日）／2連対は finish_rank 1・2 のみ／finish_rank が NULL（失格等）は走数に数え2連対に数えない／course が NULL。**案の SQL は PGlite で試した（下の「試した場面」）。**
 
 ## 未検証
+- 公式の2連対率との母数の差（official-data-spec に聞く）
 - 所要時間・載る人数・1年の基準での持ち越し（約7か月の写しでしか見ていない、REPORT）
 - 本番の `run_facts.finish_rank` が NULL になる走の割合（失格・事故。走数に数える扱いでよいか）
 
@@ -120,7 +126,7 @@ AS $$
   ), prv AS (
     SELECT m.racer_id, count(*) AS runs, count(*) FILTER (WHERE m.finish_rank <= 2) AS top2
       FROM mine m JOIN rec r ON r.racer_id = m.racer_id
-     WHERE m.k > p_window AND m.race_date >= r.s - p_prev_days
+     WHERE m.k > p_window AND m.race_date > r.s - p_prev_days
      GROUP BY m.racer_id
   )
   SELECT r.racer_id, r.racer_class, r.runs, r.top2, r.c1, r.s, r.e,
