@@ -43,3 +43,10 @@ test("空の状態からも開ける", async ({ page }) => {
   await page.locator(".my-dashboard__empty .my-dashboard__add").click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+// 部品の数の上限を見せない（オーナー 2026-12-17「上限24というのは不要」）。12個でもページの末の「＋ パネルを足す」は押せる
+test("12個でも押せ、数の上限を見せない", async ({ page }) => {
+  await open(page, Array.from({ length: 12 }, (_, i) => ({ card: "racer.courseStats", params: { racerId: 4300 + i } })));
+  await expect(page.locator(".my-dashboard__add")).toBeEnabled({ timeout: 20000 });
+  await expect(page.locator(".my-dashboard__add")).toHaveText("＋ パネルを足す");
+});
