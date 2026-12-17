@@ -167,7 +167,14 @@ export function SixBoatCourseNotes({ period = "recent3" }) {
   return (
     <div className="six-boat-course-notes">
       {keys.map((key) => (
-        <p key={key}>{t(`wakuInfo.sixBoat.${key}`)}</p>
+        <p key={key}>
+          {t(`wakuInfo.sixBoat.${key}`)}
+          {/* 閾値・操作の案内・差の定義は「?」へ（オーナー 2026-12-15）。骨子は注に残す */}
+          <TermHintButton
+            termKey={`sixBoat.${key}`}
+            explanation={t(`wakuInfo.sixBoat.${key}More`)}
+          />
+        </p>
       ))}
     </div>
   );
