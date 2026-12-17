@@ -91,10 +91,11 @@ test("?outer=1 で締切の近い順の3人と残りの畳み・図・断り", a
   await expect(last.getByTestId("outer-rookie-result")).toHaveText("未確定");
   await expect(last.getByTestId("outer-rookie-closed-head")).toBeVisible(); // 締切後の頭に区切り
   await expect(last.locator("a")).toHaveAttribute("href", `/race/${rid(7, 1)}?tab=result`); // 終わった走は結果のタブへ
-  // 注記が「?」に畳まれていれば（TermHintButton、body 末尾の吹き出し）押して開いてから文を見る。畳まれていなければ今までどおり
+  // 注記が「?」に畳まれていれば（TermHintButton）押して開き、その吹き出しの中で文を見る。畳まれていなければ今までどおりカードの中
   const hint = card.getByRole("button", { name: "用語の説明を見る" });
-  if (await hint.count()) await hint.first().click();
-  await expect(page.locator("body")).toContainText("図の縦は0〜60%で固定");
+  const hasHint = (await hint.count()) > 0;
+  if (hasHint) await hint.first().click();
+  await expect(hasHint ? page.locator(".term-hint__popover") : card).toContainText("図の縦は0〜60%で固定");
   await expect(page.getByTestId("outer-alert-disc")).toContainText("今日の結果を保証するものではありません");
   await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます");
 });
