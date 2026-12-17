@@ -85,7 +85,7 @@ export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () 
     // 最後の月は前節の最終日までの通算（その月末はまだ来ていないことがある）
     label: t(i === months.length - 1 ? "venueMeetMotors.pickLabelLast" : "venueMeetMotors.pickLabel", { month: Number(months[i].slice(5)), rest }),
     // 機番は「39号機」、率は「36.5%」と単位を付け、番号と率を取り違えない（オーナー 2026-12-16「単位をつけていないのはなぜ？」）
-    items: [...high, ...[...low].reverse()].map((n) => byMotor.get(n)).map((m) => ({ groupStart: m.motor === low.at(-1), label: t("analysis.motor.genTrend.motorNo", { n: m.motor }), tone: tone.get(m.motor), value: m.monthly[key][i] == null ? "—" : `${m.monthly[key][i].toFixed(1)}%` })),
+    items: [...high, ...[...low].reverse()].map((n) => byMotor.get(n)).concat(pickedM && !colored.includes(pickedM) ? [pickedM] : []).map((m) => ({ groupStart: m.motor === low.at(-1), label: t("analysis.motor.genTrend.motorNo", { n: m.motor }), tone: tone.get(m.motor) ?? "muted", value: m.monthly[key][i] == null ? "—" : `${m.monthly[key][i].toFixed(1)}%` })),
   });
   return (
     <div className="vmm-trend" data-testid="venue-meet-motors-trend">
