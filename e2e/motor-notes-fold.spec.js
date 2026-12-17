@@ -12,9 +12,9 @@ test("出典の長い断りは1行に畳み、詳細は「?」の中", async ({ 
   await page.goto(KOJIMA_7R);
   const note = page.locator(".motor-official-source-note");
   await expect(note).toBeVisible({ timeout: 30000 });
-  // 畳む前の全文にあった「当社がモーターの入れ替えから数え直した」は画面に出ない
-  await expect(note).not.toContainText("数え直した");
+  // 畳む前の全文にあった「そのレース日以前で最新の各会場公式サイトの値」は画面に出ない
+  await expect(note).not.toContainText("そのレース日以前で最新");
   await expect(note).toContainText("BOAT RACE オフィシャルウェブサイト");
   await note.locator(".term-hint__button").click();
-  await expect(page.locator(".term-hint__popover")).toContainText("数え直した");
+  await expect(page.locator(".term-hint__popover")).toContainText("そのレース日以前で最新");
 });
