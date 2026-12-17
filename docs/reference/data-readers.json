@@ -5,19 +5,19 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3704,
+    "sourceFiles": 3705,
     "filesWithAccess": 371,
     "tableReaders": 1087,
     "tableWriters": 223,
     "rpcCallers": 69,
-    "nameMentions": 345,
+    "nameMentions": 346,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 38,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 87
+    "uncoveredFiles": 88
   },
   "tables": {
     "accuracy_cache": {
@@ -18863,6 +18863,7 @@
         "scripts/analysis/stage1-condition-search/alert_band_daily.py:31",
         "scripts/analysis/stage1-condition-search/exh_alert.py:43",
         "scripts/analysis/stage1-condition-search/hitrate.py:95",
+        "scripts/analysis/stage1-condition-search/joshi_m.py:81",
         "scripts/analysis/stage1-condition-search/m2_roi.py:85",
         "scripts/analysis/stage1-condition-search/register.py:39",
         "scripts/analysis/stage1-condition-search/remeasure_m.py:51",
@@ -32117,6 +32118,7 @@
     "scripts/analysis/stage1-condition-search/alert_band_daily.py",
     "scripts/analysis/stage1-condition-search/exh_alert.py",
     "scripts/analysis/stage1-condition-search/hitrate.py",
+    "scripts/analysis/stage1-condition-search/joshi_m.py",
     "scripts/analysis/stage1-condition-search/m2_roi.py",
     "scripts/analysis/stage1-condition-search/marks_run.py",
     "scripts/analysis/stage1-condition-search/register.py",
