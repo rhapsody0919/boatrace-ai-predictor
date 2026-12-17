@@ -88,8 +88,8 @@ function SizeMenu({ size, onSize, pick, t }) {
 }
 
 /**
- * /my の部品の枠（docs/design/my-dashboard/screens.md §2・§3）。題（副題は題の下の行）・「詳しく →」・「⋯」（上へ・先頭へ・下へ・最後へ・外す）・本体。
- * 先頭へ・最後へは、部品が多いと上へ・下へで遠くへ運べない（38個目を先頭へ74タップ、visual-designer 2026-12-17）ため。
+ * /my の部品の枠（docs/design/my-dashboard/screens.md §2・§3）。題（副題は題の下の行）・「詳しく →」・「⋯」（上へ・先頭へ・下へ・末尾へ・外す）・本体。
+ * 先頭へ・末尾へは、部品が多いと上へ・下へで遠くへ運べない（38個目を先頭へ74タップ、visual-designer 2026-12-17）ため。
  * 4つは2列に並べ、メニューの高さを変えない（縦に伸ばすと画面の下の部品で「外す」がご意見のボタンに隠れた）
  * 持ち手 ⠿ のドラッグとキーは呼び手（MyDashboard）が持ち、gripProps で受ける。
  * editable が false（新しい版・壊れた保存）の時は ⠿ と ⋯ を出さない（ADR-0108 決定2: 編集させない）
@@ -122,6 +122,11 @@ export default function MyPartFrame({
     setMenuOpen(false);
     fn();
   };
+  // 先頭へ・末尾へは部品が画面の外へ飛ぶので、動かした後にその部品まで送る（ファン評価 #5119 P2「消えた？」）
+  const jump = (fn) => () => {
+    pick(fn)();
+    requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "center" }));
+  };
 
   return (
     <section ref={sectionRef} className={`my-part${lifted ? " my-part--lifted" : ""}`} data-part-key={partKey} aria-label={name}
@@ -148,9 +153,9 @@ export default function MyPartFrame({
               <div className="my-part__menu" role="menu">
                 <div className="my-part__menu-moves">
                   <button type="button" role="menuitem" disabled={!canUp} onClick={pick(onUp)}>{t("myBoard.menuUp")}</button>
-                  <button type="button" role="menuitem" disabled={!canUp} onClick={pick(onTop)}>{t("myBoard.menuTop")}</button>
+                  <button type="button" role="menuitem" disabled={!canUp} onClick={jump(onTop)}>{t("myBoard.menuTop")}</button>
                   <button type="button" role="menuitem" disabled={!canDown} onClick={pick(onDown)}>{t("myBoard.menuDown")}</button>
-                  <button type="button" role="menuitem" disabled={!canDown} onClick={pick(onBottom)}>{t("myBoard.menuBottom")}</button>
+                  <button type="button" role="menuitem" disabled={!canDown} onClick={jump(onBottom)}>{t("myBoard.menuBottom")}</button>
                 </div>
                 {onSize && <SizeMenu size={size} onSize={onSize} pick={pick} t={t} />}
                 <button type="button" role="menuitem" className="my-part__remove" onClick={pick(onRemove)}>

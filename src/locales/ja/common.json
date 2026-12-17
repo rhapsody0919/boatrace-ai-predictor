@@ -5605,7 +5605,7 @@
     },
     "menuDown": "下へ",
     "menuTop": "先頭へ",
-    "menuBottom": "最後へ",
+    "menuBottom": "末尾へ",
     "menuRemove": "マイボードから外す",
     "toast": {
       "removed": "{{name}}をマイボードから外した",
