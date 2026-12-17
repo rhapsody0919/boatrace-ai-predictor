@@ -14,16 +14,18 @@ test.describe("レイアウト: /today の紹介の行の結果", () => {
     test.setTimeout(240000);
     await page.route(/\/rest\/v1\/race_results\?/, async (route) => {
       const ids = idsOf(route);
-      // 先頭: 1号艇が逃げで1着、2番目: 3号艇が1着で1号艇は2着（まくり）。それ以外は結果なし
-      const rows = [
-        { race_id: ids[0], rank1: 1, rank2: 2, rank3: 3, rank4: 4, rank5: 5, rank6: 6, winning_technique: "逃げ", actual_course_1: 1, actual_course_2: 2, actual_course_3: 3, actual_course_4: 4, actual_course_5: 5, actual_course_6: 6 },
-        { race_id: ids[1], rank1: 3, rank2: 1, rank3: 2, rank4: 4, rank5: 5, rank6: 6, winning_technique: "まくり", actual_course_1: 1, actual_course_2: 2, actual_course_3: 3, actual_course_4: 4, actual_course_5: 5, actual_course_6: 6 },
-      ].filter((r) => r.race_id);
+      // 3つに1つずつ: 1号艇が逃げで1着／3号艇が1着で1号艇は2着（まくり）／結果なし（どの行が画面の先頭に来ても3状態が混ざる）
+      const course = { actual_course_1: 1, actual_course_2: 2, actual_course_3: 3, actual_course_4: 4, actual_course_5: 5, actual_course_6: 6 };
+      const rows = ids.flatMap((id, i) => {
+        if (i % 3 === 0) return [{ race_id: id, rank1: 1, rank2: 2, rank3: 3, rank4: 4, rank5: 5, rank6: 6, winning_technique: "逃げ", ...course }];
+        if (i % 3 === 1) return [{ race_id: id, rank1: 3, rank2: 1, rank3: 2, rank4: 4, rank5: 5, rank6: 6, winning_technique: "まくり", ...course }];
+        return [];
+      });
       await route.fulfill({ json: rows });
     });
     await page.route(/\/rest\/v1\/races\?.*cancellation_status/, async (route) => {
       const ids = idsOf(route);
-      await route.fulfill({ json: ids.map((id, i) => ({ race_id: id, cancellation_status: i === 2 ? "confirmed" : null })) });
+      await route.fulfill({ json: ids.map((id, i) => ({ race_id: id, cancellation_status: i % 3 === 2 && i % 2 === 0 ? "confirmed" : null })) });
     });
     await gotoAndSettle(page, `/today?date=${DIGEST_FIXED_DATE}`);
     const lines = page.getByTestId("digest-result");
