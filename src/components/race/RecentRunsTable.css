@@ -117,7 +117,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
   font-weight: var(--font-weight-normal);
   line-height: var(--line-height-tight);
@@ -223,12 +223,13 @@
 
   .rrt-sum small {
     margin-left: var(--spacing-1);
-    font-size: var(--font-size-2xs);
+    font-size: var(--font-size-table-min);
     color: var(--text-secondary);
   }
 
   .rrt-table th.rrt-side small {
     display: block;
+    font-size: var(--font-size-table-min);
     font-weight: var(--font-weight-normal);
     color: var(--text-secondary);
   }
@@ -256,13 +257,13 @@
 
   .rrt-sum-partial {
     margin: 0 0 var(--spacing-1);
-    font-size: var(--font-size-2xs);
+    font-size: var(--font-size-table-min);
     color: var(--text-secondary);
   }
 
   .rrt-sum-seqlabel {
     margin: var(--spacing-2) 0 0;
-    font-size: var(--font-size-2xs);
+    font-size: var(--font-size-table-min);
     color: var(--text-secondary);
   }
 
@@ -293,7 +294,7 @@
 
   .rrt-sum-note {
     margin: var(--spacing-1) 0 0;
-    font-size: var(--font-size-2xs);
+    font-size: var(--font-size-table-min);
     color: var(--text-secondary);
   }
 }
