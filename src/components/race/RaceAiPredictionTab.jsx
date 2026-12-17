@@ -176,6 +176,8 @@ function RaceAiPredictionTab({
       />
       {renderSonarLink(onOpenSonar, t)}
       {pastRate}
+      {/* 未確定レースのタブから、仕組みと成績のページへ（ja だけは部品が見る） */}
+      <AiPredictionEntryLink linkSource="race_tab" block />
     </>
   );
 }
@@ -302,12 +304,6 @@ function FinishedBlocks({
               </p>
             )}
           </div>
-        )}
-        {/* ja だけ（/ai-prediction は ja 専用）。タブの AI予想から、仕組みと成績のページへ */}
-        {i18n.resolvedLanguage === "ja" && (
-          <p className="race-ai-prediction-tab__entry">
-            <AiPredictionEntryLink linkSource="race_tab" />
-          </p>
         )}
     </div>
   );

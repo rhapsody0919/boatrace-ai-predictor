@@ -566,6 +566,17 @@ input:focus-visible,
   text-decoration: none;
 }
 
+/* /ai-prediction への入口（レース詳細の AI予想タブ）。既定のリンク色はダークで読めないのでアクセント色 */
+.race-ai-prediction-tab .ai-prediction-entry {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.race-ai-prediction-tab .ai-prediction-entry a {
+  color: var(--brand-accent-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 .num {
   font-variant-numeric: tabular-nums;
 }

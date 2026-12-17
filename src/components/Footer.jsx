@@ -7,7 +7,7 @@ import AiPredictionEntryLink from "./AiPredictionEntryLink";
 import "./Footer.css";
 
 function Footer({ links = [], extra = null, copyrightText }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const localize = useLocalizedPath();
   const { pathname } = useLocation();
   // 右下のボタンに気づかなかった人のための、もう1つの入口（同じパネルを開く）
@@ -28,10 +28,8 @@ function Footer({ links = [], extra = null, copyrightText }) {
               {link.label}
             </Link>
           ))}
-          {/* ja だけ（/ai-prediction は ja 専用）。サイト全体から1本、仕組みと成績のページへ */}
-          {i18n.resolvedLanguage === "ja" && (
-            <AiPredictionEntryLink linkSource="footer" />
-          )}
+          {/* サイト全体から1本、仕組みと成績のページへ（ja だけは部品が見る） */}
+          <AiPredictionEntryLink linkSource="footer" />
           {!isFeedbackHiddenPath(pathname) && (
             <button
               type="button"
