@@ -141,6 +141,12 @@
   .today-caution-split__list > .digest-section {
     margin-bottom: 0;
   }
+  /* 開いた畳みは隣の一覧の高さまで（TodayFold.css）。開いた節だけ縦の flex にして、一覧を残りの高さで送る */
+  .today-caution-split__list > .digest-section:has(.today-fold--scroll[open]) {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
   .today-caution-split__disclaimer-wide {
     display: block;
     margin: 0;

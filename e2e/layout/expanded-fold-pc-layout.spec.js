@@ -1,6 +1,6 @@
 // /today の畳み（「残り N件」）を PC（2列以上）で開いたとき、そのカードだけ伸びず、隣の高さにそろえて一覧をカードの中で送る
 // （2026-12-17 オーナー「PCで折りたたみを開いたら、そのカードだけ伸びてUIUXが悪い」。新人58人で右が 661px→7081px に伸びていた）。
-// 当てる所は TodayFold.jsx・TodayFold.css と、OuterAlertSection.css の stretch（イン崩れの3列は次の PR）。375px は今の開き方（伸びる）のまま
+// 当てる所は TodayFold.jsx・TodayFold.css と、OuterAlertSection.css・InCautionDigestSections.css の stretch。375px は今の開き方（伸びる）のまま
 import { test, expect } from "../fixtures.js";
 
 test.describe.configure({ timeout: 120_000 });
@@ -92,4 +92,43 @@ test("375px: 開くと今のとおり一覧が伸びる（送る箱にならな�
   const h = (await box(rookie)).h;
   expect(h, "55件ぶん伸びる").toBeGreaterThan(3000);
   expect(await noXOverflow(page)).toBe(true);
+});
+
+// イン崩れの3列（1280px 以上）。崩れやすい30件・堅め9件の過去日（締切の区別なし、畳みは「残り」）
+const RACE = (venue, no, t, pct, level) => ({
+  race_id: `2026-11-20-${String(venue).padStart(2, "0")}-${String(no).padStart(2, "0")}`,
+  venue_code: venue, race_number: no, start_time: `${t}:00`, pct, n: 12000 + no, level, round: "other",
+});
+const HIGH = Array.from({ length: 30 }, (_, i) => RACE(1 + (i % 12), 1 + Math.floor(i / 12), hhmm(600 + i * 10), 60, "high"));
+const LOW = Array.from({ length: 9 }, (_, i) => RACE(13 + (i % 9), 12, hhmm(900 + i * 10), 30, "low"));
+
+test("PC: イン崩れの「残り」を開いても、その節だけ大きく伸びず、一覧を送る箱にする", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1280, "[画面幅] 3列は 1280px 以上");
+  await page.route("**/rest/v1/morning_digest_days*", (route) =>
+    route.fulfill({
+      json: {
+        digest_date: "2026-11-20", generated_at: "2026-11-20T00:00:00Z", window_days: 362, flying_data_complete: true, suppressed_venues: [],
+        notes: { inCaution: { version: 1, through: "2026-11-19", basePct: 45, racesTotal: 39, counted: 39, races: [...HIGH, ...LOW] } },
+      },
+    }),
+  );
+  await page.route("**/rest/v1/morning_digest_rows*", (route) => route.fulfill({ json: [] }));
+  await page.goto("/today?date=2026-11-20");
+  await expect(page.getByTestId("morning-digest-notes")).toBeVisible({ timeout: 30000 });
+  const high = page.getByTestId("today-in-caution").locator(".digest-section").filter({ hasText: "「崩れやすい」のレース" });
+  await expect(high.locator(".digest-section__count")).toHaveText("30件", { timeout: 30000 });
+  const before = (await box(high)).h;
+  await high.locator(".today-caution-races__fold summary").click();
+  const list = high.locator(".today-fold__box");
+  await expect(list).toBeVisible();
+  const after = (await box(high)).h;
+  expect(after - before, "24件ぶん（約 1,400px）伸びず、送る箱の最低の高さまで").toBeLessThan(700);
+  expect(await list.evaluate((e) => e.scrollHeight > e.clientHeight), "送る箱になっている").toBe(true);
+  expect(await noXOverflow(page), "横にはみ出さない").toBe(true);
+  // 「閉じる」は節の中に収まり、下の断り文に重ならない（ファン評価 P1: 「閉じる」が断り文を隠した）
+  const closeBtn = high.locator(".today-fold__close");
+  expect((await box(closeBtn)).y + (await box(closeBtn)).h, "「閉じる」は節の下端の内").toBeLessThanOrEqual((await box(high)).y + (await box(high)).h + 1);
+  const hint = await box(high.locator(".today-fold__hint"));
+  const boxRect = await box(list);
+  expect(hint.y, "ヒントは一覧の下").toBeGreaterThanOrEqual(boxRect.y + boxRect.h - 1);
 });
