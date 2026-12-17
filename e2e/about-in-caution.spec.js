@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 /**
  * 「龍神レーダーについて」の、イン崩れ注意度の公開の後の文（BOA-822 task 38、機能フラグの裏。?caution=1 で出す）。
- *   - 展開予測の的中率（79%）・「AI予想」・機械学習・「企業秘密」を出さない
+ *   - 展開予測の的中率（79%）・機械学習・「企業秘密」を出さない（「AI予想」を出さない決まりは 2026-12-17 にオーナーが撤回。SEO で大事な語。タブ名も「AI予想」）
  *   - 注意度の出し方の4つの段と、精度分析ページへの導線を出す
  *   - title・meta の keywords も「AI分析・機械学習」を外す
  *   - 2026-11-27 に公開（IN_CAUTION_PUBLIC = true）、クエリ無しでも新しい文
@@ -10,7 +10,7 @@ import { test, expect } from "./fixtures.js";
 
 const container = (page) => page.locator(".about-container");
 
-test("フラグの側: 「AI予想」と展開予測の的中率を出さず、注意度の出し方と実績への導線を出す", async ({
+test("フラグの側: 展開予測の的中率を出さず、注意度の出し方と実績への導線を出す", async ({
   page,
 }) => {
   await page.goto("/about?caution=1");
@@ -18,7 +18,7 @@ test("フラグの側: 「AI予想」と展開予測の的中率を出さず、�
     page.getByRole("heading", { name: "🎓 イン崩れ注意度の出し方" }),
   ).toBeVisible({ timeout: 20000 });
   const body = container(page);
-  for (const word of ["79%", "展開予測", "AI予想", "機械学習", "企業秘密", "数え"]) {
+  for (const word of ["79%", "展開予測", "機械学習", "企業秘密", "数え"]) {
     await expect(body).not.toContainText(word);
   }
   await expect(body).toContainText(
