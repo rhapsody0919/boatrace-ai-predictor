@@ -71,3 +71,22 @@ export function getRacerStRankingRows() {
     (rows) => rows.length > 0,
   );
 }
+
+/**
+ * 「直近30走の2連対率」の元の表 racer_recent_form（1選手1行の件数）を全部取る。載せる線・順位は src/pure/racerRecentForm.js。
+ * 行は約1,600で 1000 を超えるので .range() のページで読み切る。失敗は client の throwOnError で例外になり、そのまま上へ（ADR-0069）
+ */
+export function getRacerRecentFormRows() {
+  return withCache("racer-recent-form-v1", () =>
+    fetchAllPages((a, b) =>
+      supabase
+        .from("racer_recent_form")
+        .select("racer_id, racer_class, recent_runs, recent_top2, recent_course1, recent_start, recent_end, prev_runs, prev_top2, first_run_date, window_size, prev_days, rule_version")
+        .order("racer_id")
+        .range(a, b),
+    ),
+    undefined,
+    // 0行（まだ集計していない）は保存しない
+    (rows) => rows.length > 0,
+  );
+}
