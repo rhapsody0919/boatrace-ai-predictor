@@ -14,7 +14,7 @@ import { termChartValues, termStartOf } from "../../pure/racerTermProgress.js";
 function FormCard({ formSummary }) {
   return (
     <div className="racer-stat-card">
-      <h3>選手調子（全国勝率）</h3>
+      <h3>全国勝率の変化</h3>
       <div className="racer-stat-value-row">
         <span className="racer-stat-value">
           {formSummary.current_win_rate?.toFixed(2)}
