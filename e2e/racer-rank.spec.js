@@ -74,11 +74,11 @@ test("全国順位に、4指標の順位・N人中・順位の幅が出る（100
   await expect(sec.locator(".racer-rank-row")).toHaveCount(4, { timeout: 30000 });
   await expect(sec.locator(".racer-rank-line").first()).toContainText("1,650人中");
   await expect(sec.locator(".racer-rank-range").first()).toContainText("順位の幅");
-  // 左が1位（4320 の勝率は全国1位）: 本人の点は左端、右端の札は人数
+  // 左が1位（4320 の勝率は全国1位）: 本人の点は左端。端の札は値の軸なので順位の数字は入れず「上位／下位」
   const dotLeft = await sec.locator(".racer-rank-dot").first().evaluate((el) => parseFloat(el.style.left));
   expect(dotLeft).toBeLessThan(10);
-  await expect(sec.locator(".racer-rank-ends").first()).toContainText("1位");
-  await expect(sec.locator(".racer-rank-ends").first()).toContainText("1,650位");
+  await expect(sec.locator(".racer-rank-ends").first()).toContainText("上位");
+  await expect(sec.locator(".racer-rank-line").first()).toContainText("1位");
   await expect(sec).toContainText("結果を保証するものではありません");
   await expect(sec).toContainText("20歳以上");
 });

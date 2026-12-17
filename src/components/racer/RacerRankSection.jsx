@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getAllRacersPeriodStatsForRank } from "../../services/racerQueries11.js";
-import { buildRankView } from "../../pure/racerRankView.js";
+import { buildRankView, DIST_BINS } from "../../pure/racerRankView.js";
 import { RANK_METRICS } from "../../pure/racerRank.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import InlineFetchError from "../InlineFetchError";
@@ -21,7 +21,7 @@ const METRICS = [
   { key: "winRate", group: "勝つ力", name: "勝率", fmt: (v) => v.toFixed(2), unit: (n) => `${n}走` },
   { key: "top2Rate", group: "勝つ力", name: "2連対率", fmt: floor1, unit: (n) => `${n}走` },
   { key: "avgSt", group: "スタート", name: "平均ST", fmt: (v) => v.toFixed(2), unit: (n) => `小さいほど速い・${n}走` },
-  { key: "course1Win", group: "コース別", name: "1コースの1着率（この期）", fmt: floor1, unit: (n, v) => `1コース${n}走中1着${Math.round(v * n)}回` },
+  { key: "course1Win", group: "コース別", name: "1コースの1着率", fmt: floor1, unit: (n, v) => `この期・1コース${n}走中1着${Math.round(v * n)}回` },
 ];
 
 const HINTS = {
@@ -83,9 +83,15 @@ function Strip({ view }) {
   return (
     <div className="racer-rank-strip" aria-hidden="true">
       <div className="racer-rank-bars">
-        {[...view.bars].reverse().map((h, i) => (
-          <i key={i} style={{ height: `${Math.max(4, h * 100)}%` }} />
-        ))}
+        {/* 刻みが粗い指標（平均ST）は棒の本数が減る。点・帯の位置は i/(n-1) なので、棒も同じ位置を中心に置く（半本ずれない） */}
+        {view.bars.map((h, i) => {
+          const n = view.bars.length;
+          const coarse = n < DIST_BINS;
+          const style = { height: `${Math.max(4, h * 100)}%` };
+          if (coarse) Object.assign(style, { position: "absolute", bottom: 0, width: `${100 / n}%`, left: `${(flip(i / (n - 1)) * 100 - 50 / n).toFixed(2)}%` });
+          else style.order = n - i;
+          return <i key={i} style={style} />;
+        })}
       </div>
       <span className="racer-rank-median" style={{ left: pct(flip(view.median)) }} />
       {view.band && (
@@ -132,15 +138,15 @@ function MetricRow({ metric, view }) {
       </div>
       <Strip view={view} />
       <div className="racer-rank-ends" aria-hidden="true">
-        <span>1位</span>
-        <span>{view.of.toLocaleString()}位</span>
+        <span>上位</span>
+        <span>下位</span>
       </div>
       <p className="racer-rank-line">
         <b>
           {view.tied > 1 ? "同率 " : ""}
           {rank}位
         </b>
-        <span> / {view.of.toLocaleString()}人中（上位{view.topPercent}%）{view.tied > 1 ? `・同じ値は${view.tied.toLocaleString()}人` : ""}</span>
+        <span>{view.of.toLocaleString()}人中（上位{view.topPercent}%）{view.tied > 1 ? `・同じ値は${view.tied.toLocaleString()}人` : ""}</span>
         {view.interval && (
           <span className="racer-rank-range">
             順位の幅 {view.interval.low.toLocaleString()}〜{view.interval.high.toLocaleString()}位
