@@ -20,7 +20,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | --- | --- | --- |
 | `src/pure/aiCopyOddsText.js` | AI用にコピーの買い目の相談に添えるオッズの節（オーナー 2026-12-13: 予算と均等払戻を AI に計算させるのに要る）。 | buildAiCopyOddsSection, AI_COPY_ODDS_SOURCE |
 | `src/pure/aiPredictionLive.js` | /ai-prediction の「公開後の実績」の材料。設計: docs/design/ai-prediction-page/spec.md §4・「案Bの承認… | wilson95, pastRates, liveSummary, LIVE_MIN_DAYS, LIVE_MIN_N ほか1件 |
-| `src/pure/aiPredictionPage.js` | /ai-prediction（AI予想の仕組みと成績）の固定の節の材料。設計: docs/design/ai-prediction-page/spec.md | backtestRows, AI_PREDICTION_TITLE, AI_PREDICTION_DESCRIPTION, AI_PREDICTION_LINES, AI_PREDICTION_BASE_TOP3 ほか3件 |
+| `src/pure/aiPredictionPage.js` | /ai-prediction（AI予想の仕組みと成績）の固定の節の材料。設計: docs/design/ai-prediction-page/spec.md | backtestRows, AI_PREDICTION_ENTRY, AI_PREDICTION_TITLE, AI_PREDICTION_DESCRIPTION, AI_PREDICTION_LINES ほか4件 |
 | `src/pure/allVenuesBoard.js` | 全国・全場の表（/winning-technique のタブ、候補④。docs/design/wt-all-venues-board/spec.md）の集計。 | buildOutcomeBoard, buildTechniqueBoard |
 | `src/pure/analogyAggregate.js` | アナロジー・ファインダー v16 の類似レース・展開シナリオの集計（BOA-271 spec FR-B・FR-C）。純粋関数。 | sliderSteps, defaultStepIndex, normalizeNeighbor, similarSlice, aggregateNeighbors ほか22件 |
 | `src/pure/basicInfoStats.js` | basicInfoStats - 「基本情報」タブ（BOA-306）のクライアント側集計ユーティリティ | currentTermStart, recordsBeforeRace, filterRecords, computeRates, getRecentRaces ほか13件 |
@@ -36,6 +36,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/dataFormat.js` | 表とグラフの数字の書き方（docs/reference/design-system.md「表とグラフ」決まり5・6、 | EMPTY, SMALL_SAMPLE_N, fixed, formatWinRate, rateParts ほか5件 |
 | `src/pure/dateResultsList.js` | 開催日の全場の結果・配当の一覧（/races/:date）の行を、その日の予想データ（getPredictions の races）から組む純関数。 | buildDateResultsList, hasAnyResult, RESULT_ROW |
 | `src/pure/dayEntrantStats.js` | 今日出走する選手の勝率の分布（基本情報タブの勝率バーに「今日の真ん中」の線を引く、意味づけ 2026-11-28）。 | collectDayEntrantValues, dayDistribution, withDayScale, DAY_MIN_RACERS |
+| `src/pure/digestResultJudge.js` | /today の紹介の行に、確定した結果を足すための判定（docs/design/today-results/design.md §2〜§4）。 | resultOf, judgeDigestRow, tallyJudged, NIGE_TECHNIQUE, MAKURI_TECHNIQUE |
 | `src/pure/endLabelLayout.js` | 推移の図の右端の札（系列の名と最後の値）を縦に並べる。図の種類によらず共通（推移の図の共通の凡例、2026-12-01）。 | endLabelLayout |
 | `src/pure/exhibitionCourse.js` | 展示進入（スタート展示で入ったコース）から、艇ごとの「今日のコース」を決める。純関数。 | todayCourseOf, movedBoatsOf |
 | `src/pure/exhibitionGapToFastest.js` | 展示の行（展示タイム・一周・半周ラップ・まわり足）の各艇の「一番速い艇との差」。 | exhibitionGapToFastest, formatGapToFastest |
@@ -829,6 +830,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/racerScopedRaceRows.js` | 選手の走ごとの行（getRacerScopedRaceStats の返り値）の整形（純関数）。 | buildRacerScopedRaceRows |
 | `src/services/ruleMatchService.js` | 会場別ルールマッチングサービス | getMatchingRules, getBetTypeName, getReliabilityName, getVenueName, getTodaysMatchingRaces ほか1件 |
 | `src/services/scheduleQueries.js` | — | getRaces, getUpcomingSeries, getSeriesOfDate, getAvailableDates, getRaceHistorySummary ほか3件 |
+| `src/services/scheduleQueries2.js` | /today の紹介の行に添える結果の取得（docs/design/today-results/design.md §2）。 | getDigestRaceResults |
 | `src/services/sherlockModel.js` | シャーロック予想 共有モデルロジック（純粋関数のみ） | mean, buildFeatures, softmax, predictConditionalLogit, impliedProbs ほか5件 |
 | `src/services/sherlockService.js` | シャーロック予想 データ取得・推論サービス | getSherlockModelInfo, getSherlockPredictions |
 | `src/services/snsHubService.js` | — | importPreviewBundle, getDrafts, getApprovers, approveDraft, getBlogPrPreview ほか16件 |
@@ -841,4 +843,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 799 ファイル / export 4274 件。
+対象 801 ファイル / export 4281 件。

@@ -566,6 +566,17 @@ input:focus-visible,
   text-decoration: none;
 }
 
+/* /ai-prediction への入口（レース詳細の AI予想タブ）。既定のリンク色はダークで読めないのでアクセント色 */
+.race-ai-prediction-tab .ai-prediction-entry {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.race-ai-prediction-tab .ai-prediction-entry a {
+  color: var(--brand-accent-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 .num {
   font-variant-numeric: tabular-nums;
 }
@@ -618,7 +629,7 @@ input:focus-visible,
    スタートの図の列は公式に無いので「ST」。BOA-558 の4）。見出しの下だけ罫線、上の行より目立たせない */
 .rr-row-head {
   padding: 0 0 var(--spacing-1);
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-semibold);
   color: var(--text-secondary);
 }
@@ -706,7 +717,7 @@ input:focus-visible,
 }
 
 .rr-mark-label {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-normal);
   color: var(--text-secondary);
   white-space: normal;
@@ -715,7 +726,7 @@ input:focus-visible,
 
 /* BOA-625: 名前の下の進入コース。枠番と違う（前付け・譲った）ときだけ強調する */
 .rr-course {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-normal);
   color: var(--text-secondary);
 }
@@ -739,7 +750,7 @@ input:focus-visible,
 }
 
 .rr-refund-tag {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-bold);
   color: var(--text-secondary);
   border: var(--border-width-1) solid var(--text-secondary);
@@ -816,12 +827,12 @@ input:focus-visible,
 }
 
 .rr-st-value {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
 }
 
 .rr-st-fastest-tag {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-extrabold);
   color: var(--brand-accent-primary);
   background: color-mix(in srgb, var(--ryujin-gold-500) 16%, transparent);
@@ -992,7 +1003,7 @@ input:focus-visible,
 
 .rr-pop {
   flex: 0 0 auto;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
   text-align: right;
   /* 「82人気」を「82／人／気」と割らない */

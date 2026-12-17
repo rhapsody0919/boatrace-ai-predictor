@@ -48,6 +48,9 @@ export function aiIntroHtml(a) {
     `<p>${escapeHtml(a.lead)}</p>`,
     aiIntroFactsHtml(a.facts),
     ...a.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`),
+    ...(a.aiPrediction
+      ? [`<p>${link(a.aiPrediction.href, a.aiPrediction.text)} <span>${escapeHtml(a.aiPrediction.note)}</span></p>`]
+      : []),
     "<div>",
     `<h3>${escapeHtml(a.checkTitle)}</h3>`,
     ...tools,

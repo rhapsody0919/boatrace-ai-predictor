@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../hooks/useLocalizedPath";
 import { isFeedbackHiddenPath } from "../pure/siteFeedback";
 import { OPEN_SITE_FEEDBACK_EVENT } from "./siteFeedback/openEvent";
+import AiPredictionEntryLink from "./AiPredictionEntryLink";
 import "./Footer.css";
 
 function Footer({ links = [], extra = null, copyrightText }) {
@@ -27,6 +28,8 @@ function Footer({ links = [], extra = null, copyrightText }) {
               {link.label}
             </Link>
           ))}
+          {/* サイト全体から1本、仕組みと成績のページへ（ja だけは部品が見る） */}
+          <AiPredictionEntryLink linkSource="footer" />
           {!isFeedbackHiddenPath(pathname) && (
             <button
               type="button"

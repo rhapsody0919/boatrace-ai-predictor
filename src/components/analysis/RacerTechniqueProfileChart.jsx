@@ -246,6 +246,10 @@ function VenueRaceControls({
   );
 }
 
+// 横軸の選手名・縦軸名は画面の上で 13px（11px だった。縦軸の目盛りは指定しない: recharts 3 は周りの字＝16px を使い、指定すると縮む。グラフの字の目安はスマホ 11px・PC 13px 以上。表の線の流用で、グラフ用の根拠は無い）
+const CHART_FONT = 13;
+const X_TICK = { fontSize: CHART_FONT };
+
 function TechniqueStackedChart({ chartData, allTechniques, techniqueLabel, t }) {
   return (
     <div translate="no">
@@ -258,16 +262,17 @@ function TechniqueStackedChart({ chartData, allTechniques, techniqueLabel, t }) 
           <XAxis
             dataKey="boat_number"
             interval={0}
-            tick={{ fontSize: 11 }}
+            tick={X_TICK}
             angle={-35}
             textAnchor="end"
-            height={60}
+            height={72}
           />
           <YAxis
             label={{
               value: t("analysis.techProfile.yAxis"),
               angle: -90,
               position: "insideLeft",
+              style: { fontSize: CHART_FONT, textAnchor: "middle" },
             }}
             domain={[0, 100]}
             ticks={[0, 20, 40, 60, 80, 100]}

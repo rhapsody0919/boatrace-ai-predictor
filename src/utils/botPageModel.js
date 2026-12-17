@@ -53,6 +53,7 @@ import { raceDetailHref } from "../pure/raceTabHref.js";
 import { IN_CAUTION_PUBLIC } from "../config/inCautionPublic.js";
 import { buildFaqItems, isAssistShown, toFaqPageLd } from "./homeAiIntroFaq.js";
 import { getHomeBlogPosts } from "../data/blogPosts.js";
+import { AI_PREDICTION_ENTRY } from "../pure/aiPredictionPage.js";
 import { meetBannerSeriesOf, seriesOfDate } from "./meetPageModel.js";
 
 const DEFAULT_LANG = "ja";
@@ -162,6 +163,8 @@ function buildAiIntro(t, lang, scrapedAt) {
     title: t("home.aiIntro.title"),
     lead: t("home.aiIntro.lead"),
     facts: buildAiIntroFacts(t, scrapedAt),
+    // /ai-prediction は ja だけのページ（人の HomeAiIntro と同じ条件・同じ文・段落の後ろ）
+    aiPrediction: lang === "ja" ? { ...AI_PREDICTION_ENTRY } : null,
     paragraphs: [
       t("home.aiIntro.method"),
       showAssist

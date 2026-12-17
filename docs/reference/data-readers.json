@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3684,
-    "filesWithAccess": 368,
-    "tableReaders": 1083,
+    "sourceFiles": 3691,
+    "filesWithAccess": 369,
+    "tableReaders": 1085,
     "tableWriters": 223,
     "rpcCallers": 69,
     "nameMentions": 339,
@@ -12121,6 +12121,12 @@
           ]
         },
         {
+          "ref": "src/services/scheduleQueries2.js:22",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/venueQueries2.js:50",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -17919,6 +17925,12 @@
             "start_time",
             "venue_code"
           ]
+        },
+        {
+          "ref": "src/services/scheduleQueries2.js:23",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         },
         {
           "ref": "src/services/sherlockService.js:66",
@@ -31307,7 +31319,7 @@
     {
       "job": "sns_auto_plan",
       "entry": "api/cron/sns-auto-plan.js",
-      "reachableFiles": 153,
+      "reachableFiles": 155,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31419,7 +31431,7 @@
     {
       "job": "sns_send",
       "entry": "api/cron/sns-send.js",
-      "reachableFiles": 128,
+      "reachableFiles": 130,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
