@@ -27,6 +27,7 @@ import { Link } from "react-router-dom";
 import VolatilityDisplay from "./VolatilityDisplay";
 import TurnPatternList from "./TurnPatternList";
 import PredictionCard from "./PredictionCard";
+import AiPredictionEntryLink from "../AiPredictionEntryLink";
 import OutcomePatternPreview from "./OutcomePatternPreview";
 import { getVolatilityLevel } from "../../utils/volatilityLevel";
 import { isJudgeable } from "../../utils/raceOutcome";
@@ -301,6 +302,12 @@ function FinishedBlocks({
               </p>
             )}
           </div>
+        )}
+        {/* ja だけ（/ai-prediction は ja 専用）。タブの AI予想から、仕組みと成績のページへ */}
+        {i18n.resolvedLanguage === "ja" && (
+          <p className="race-ai-prediction-tab__entry">
+            <AiPredictionEntryLink linkSource="race_tab" />
+          </p>
         )}
     </div>
   );
