@@ -3,7 +3,7 @@
  * 本日（`/`）と過去日付（`/races/:date`）の両方で使う。
  * 24会場を固定グリッドで表示し、各会場カードから会場別レース一覧へ遷移する。
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Header from "../components/Header";
@@ -102,6 +102,23 @@ function useTodayVenues() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // 開いたまま日付をまたぐと、前日の応答が state に残る。JST の日付が変わったら取り直す
+  const fetchedDate = useRef(getTodayJST());
+  const refetchOnNewDay = useCallback(() => {
+    const today = getTodayJST();
+    if (today === fetchedDate.current) return;
+    fetchedDate.current = today;
+    fetchData();
+  }, [fetchData]);
+  useEffect(() => {
+    const id = setInterval(refetchOnNewDay, 60 * 1000);
+    document.addEventListener("visibilitychange", refetchOnNewDay);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refetchOnNewDay);
+    };
+  }, [refetchOnNewDay]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
