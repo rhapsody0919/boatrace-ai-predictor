@@ -70,7 +70,7 @@ export async function checkYesterdayResults(client, day) {
 }
 
 /** 窓の run_facts の登録番号の最小・最大（帯を直書きしない） */
-async function racerIdRange(client, since) {
+export async function racerIdRange(client, since) {
   const edge = async (ascending) => {
     const { data, error } = await client
       .from("run_facts")
