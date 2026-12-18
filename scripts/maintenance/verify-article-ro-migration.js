@@ -52,6 +52,12 @@ const SPECIAL_COLUMNS = {
   predictions: "id int, is_shadow boolean NOT NULL DEFAULT false",
 };
 
+const NEVER_GRANT = new Set([
+  "sns_oauth_tokens",
+  "site_feedback",
+  "analogy_feedback",
+  "racer_news",
+]);
 const fixture = () => {
   const out = [
     "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;",
@@ -62,6 +68,7 @@ const fixture = () => {
     "CREATE TABLE public.sns_oauth_tokens (id int); CREATE TABLE public.analogy_feedback (id int); CREATE TABLE public.racer_news (id int, summary text);",
   ];
   for (const t of granted) {
+    if (NEVER_GRANT.has(t)) continue; // 読ませない表は上で作ってある。GRANT に紛れ込めば末尾の検査が落とす
     out.push(
       `CREATE TABLE public.${t} (${SPECIAL_COLUMNS[t] ?? "id int, v int"});`,
       `ALTER TABLE public.${t} ENABLE ROW LEVEL SECURITY;`,
@@ -110,7 +117,14 @@ const fresh = async () => {
 check("GRANT する表を読み取れた", granted.length >= 70, `${granted.length} 表`);
 
 const db = await fresh();
-await db.exec(sql);
+try {
+  await db.exec(sql);
+} catch (e) {
+  console.error(
+    `[NG] 241 を当てられない（末尾の検査が落ちた可能性）: ${e.message}`,
+  );
+  process.exit(1);
+}
 
 const zero = [];
 for (const t of granted) {
@@ -181,6 +195,36 @@ check(
   (await dbBad.query("SELECT 1 FROM pg_roles WHERE rolname='article_ro'")).rows
     .length === 0,
 );
+
+// (g) 禁じる文を、末尾の検査の前に足すと、適用が例外で落ちる（SQL の文の形で足す）
+const FORBIDDEN = [
+  "GRANT SELECT ON public.racer_news TO article_ro;",
+  "GRANT SELECT ON public.sns_oauth_tokens TO article_ro;",
+  "GRANT SELECT ON public.site_feedback TO article_ro;",
+  "GRANT SELECT ON public.analogy_feedback TO article_ro;",
+  "GRANT SELECT (comment_text) ON public.race_pit_comments TO article_ro;",
+  "GRANT SELECT (reporter_name) ON public.race_pit_reports TO article_ro;",
+  "GRANT SELECT (calib) ON public.outer_alert_daily TO article_ro;",
+  "GRANT INSERT ON public.races TO article_ro;",
+  "GRANT UPDATE (v) ON public.races TO article_ro;",
+  "ALTER ROLE article_ro BYPASSRLS;",
+  "ALTER ROLE article_ro CONNECTION LIMIT 5;",
+  "ALTER ROLE article_ro SUPERUSER;",
+  "GRANT CREATE ON SCHEMA public TO article_ro;",
+  "CREATE ROLE other_ro; GRANT other_ro TO article_ro;",
+];
+const marker = sql.indexOf("DO $$");
+check("(g) 末尾の検査（DO ブロック）がある", marker > 0);
+for (const stmt of FORBIDDEN) {
+  const mutated = `${sql.slice(0, marker)}${stmt}\n${sql.slice(marker)}`;
+  const dbM = await fresh();
+  // 末尾の検査の例外（RAISE の文は「article_ro:」で始まる）で落ちること。別の理由の失敗は数えない
+  const rejectedM = await dbM.exec(mutated).then(
+    () => false,
+    (e) => String(e.message).startsWith("article_ro:"),
+  );
+  check(`(g) 禁じる文を足すと落ちる: ${stmt}`, rejectedM);
+}
 
 check(
   "(f) 戻しの SQL がある",
