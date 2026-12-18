@@ -2610,11 +2610,11 @@
       "overallRuns": "全{{n}}走",
       "winOf": "{{n}}走中1着{{k}}回",
       "top3Of": "{{n}}走中3連対{{k}}回",
-      "continued": "続きは次のページ（全{{total}}走）",
-      "continuedPrev": "前のページから続く（全{{total}}走）",
-      "continuedBoth": "前のページから続き、次のページへも続く（全{{total}}走）",
+      "continued": "この節の続きは次のページ（節は全{{total}}走）",
+      "continuedPrev": "前のページからの続き（節は全{{total}}走）",
+      "continuedBoth": "前のページからの続きで、次のページへも続く（節は全{{total}}走）",
       "refBadge": "参考値",
-      "refNote": "参考値は6走未満の値。節の値は表に出ている走の分。"
+      "refNote": "参考値は、走数が少ない（6走未満）ため、偶然でぶれやすい値。"
     },
     "grades": {
       "ippan": "一般戦",
