@@ -1,7 +1,7 @@
--- 241: 記事の書き手のための読み取り専用ロール article_ro（ADR-0120、設計 docs/design/article-ro/spec.md）
+-- 241: 記事の書き手のための読み取り専用ロール article_ro（設計 docs/design/article-ro/spec.md）
 --
 -- ⚠️ 本番へ未適用。適用はオーナー（CREATE ROLE を含むので db-apply は止める。SQL Editor で1回実行。手順は 166-runbook.md と同じ形）。
---   オーナーの承認: 2026-12-18（ADR-0120。作り手がこのマイグレーションを作ってよいことも同日）。
+--   オーナーの承認: 2026-12-18（docs/design/article-ro/spec.md。作り手がこのマイグレーションを作ってよいことも同日）。
 --
 -- claude_ro（166）との違い:
 --   * BYPASSRLS を付けない。RLS は効いたまま（predictions の is_shadow=false の絞りが効く）
