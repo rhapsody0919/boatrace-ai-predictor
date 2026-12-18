@@ -12,6 +12,12 @@
 }
 
 .racer-start-speed-scope,
+.racer-start-speed-link {
+  display: block;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 .racer-start-speed-foot {
   margin: var(--spacing-1) 0 0 0;
   font-size: var(--font-size-xs);

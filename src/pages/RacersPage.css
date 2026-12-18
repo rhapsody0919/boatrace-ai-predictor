@@ -14,6 +14,15 @@
   color: var(--text-primary);
 }
 
+.racers-page-st-link {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 .racers-page-status {
   text-align: center;
   color: var(--text-secondary);

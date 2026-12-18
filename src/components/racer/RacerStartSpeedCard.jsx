@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import TermHintButton from "../race/TermHintButton";
 import { summarizeStartMetrics } from "../../pure/racerStartMetrics.js";
 import "./RacerStartSpeedCard.css";
@@ -104,6 +105,9 @@ export default function RacerStartSpeedCard({ history }) {
           }
         />
       )}
+      <Link to="/racers/st-ranking" className="racer-start-speed-foot racer-start-speed-link">
+        全選手のスタートの速さランキングを見る ›
+      </Link>
       {m.n < m.runs && (
         <p className="racer-start-speed-foot">
           {m.runs}走のうち、F・L 等で ST の順位が付かない
