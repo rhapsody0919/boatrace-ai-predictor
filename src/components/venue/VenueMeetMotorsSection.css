@@ -165,10 +165,6 @@
 .vmm-pick-row:focus {
   outline: none;
 }
-.vmm-pick-guide {
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-}
 .vmm-picked-chip {
   margin: 0;
   padding: 4px 10px;
@@ -233,17 +229,27 @@
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
-.vmm-trend .vmm-swatch-band {
-  display: inline-block;
-  width: 14px;
-  height: 9px;
-  margin-right: 4px;
-  background: color-mix(in srgb, var(--text-primary) 14%, transparent);
+.vmm-trend .tl-s.is-picked .tl-dot {
+  fill: var(--text-primary);
 }
-.vmm-trend .vmm-swatch-avg {
-  display: inline-block;
-  width: 16px;
-  margin-right: 4px;
-  vertical-align: middle;
-  border-top: 2px dashed var(--text-secondary);
+.vmm-trend .vmm-end .tl-end-mark {
+  fill: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.vmm-trend .vmm-end:not(.is-picked) .tl-end-mark,
+.vmm-trend .vmm-end:not(.is-picked) .tl-end-value {
+  fill: var(--text-secondary);
+}
+.vmm-trend .vmm-end .tl-end-value {
+  font-size: 12px;
+}
+.vmm-trend .tl-s.is-picked .tl-dot {
+  r: 4.5px;
+}
+.vmm-trend .vmm-picked-chip.is-default {
+  cursor: default;
+}
+.vmm-trend .vmm-end.is-picked .tl-end-value {
+  font-weight: 700;
 }

@@ -209,6 +209,8 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
     });
   };
 
+  // 図に描く号機: 選んだ機、無ければ表の1行目（既定の表の先頭）
+  const shown = picked ?? (data?.state === "ok" ? tableRows(new Map(data.motors.map((m) => [m.motor, m])))[0]?.motor : null);
   if (meet === null) return <RankingLine venueCode={venueCode} />;
   let body = <p className="vmm-loading">{t("venueMeetMotors.loading")}</p>;
   if (failed) {
@@ -221,10 +223,10 @@ export default function VenueMeetMotorsSection({ venueCode, today, startTimes })
         {/* PC の会場ページ（1440px 以上、pc-zero 3/5）では表と推移の図を横に並べる（VenueRaceListPage.css の .venue-pc） */}
         <div className="vmm-pair">
           <div>
-            <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} picked={picked} onPick={onPickRow} />
+            <MotorTable data={data} meet={meet} venueCode={venueCode} today={today} startTimes={startTimes} picked={shown} onPick={onPickRow} />
           </div>
           <div>
-            <VenueMeetMotorsTrend data={data} picked={picked} onPick={onPick} />
+            <VenueMeetMotorsTrend data={data} shown={shown} picked={picked} onPick={onPick} />
           </div>
         </div>
         <RankingLine venueCode={venueCode} />

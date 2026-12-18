@@ -67,45 +67,39 @@ test("推移の図: 2連率が既定で、上位は茶・下位は灰の線と�
   // タブの並びは狭い順（1着率・2連率・3連率）。既定は2連率（オーナー 2026-12-16）
   expect(await trend.getByRole("tab").allTextContents()).toEqual(["1着率", "2連率", "3連率"]);
   await expect(trend.getByRole("tab", { name: "2連率" })).toHaveAttribute("aria-selected", "true");
-  await expect(trend.locator(".tl-s-hi1 .tl-core")).toHaveCount(1);
-  await expect(trend.locator(".tl-s-lo1 .tl-core")).toHaveCount(1);
-  // 右端の札: 上位の先頭は最も強い31号機、下位の先頭は弱い側（37〜42号機）。号機は丸い札でなく線の色の数字
-  await expect(trend.locator(".tl-end-mark.tl-s-hi1")).toHaveText("31");
-  await expect(trend.locator(".tl-end-mark.tl-s-lo1")).toHaveText(/^(3[7-9]|4[0-2])$/);
+  // 案E（オーナー 2026-12-18）: 描くのは選んだ号機の太線1本・平均の点線・真ん中半分の帯だけ。選ぶ前は表の1行目（最も強い31号機）。
+  // 上位・下位の色分けと凡例は無い。右端の札は号機と「平均」だけ（値は %）
+  await expect(trend.locator(".tl-s")).toHaveCount(1);
+  await expect(trend.locator(".tl-s.is-picked .tl-core")).toHaveCount(1);
+  await expect(trend.locator(".tl-swatches")).toHaveCount(0);
+  expect((await trend.locator(".tl-end-mark").allTextContents()).sort()).toEqual(["31", "平均"].sort());
+  for (const v of await trend.locator(".tl-end-value").allTextContents()) expect(v).toMatch(/^\d+\.\d%/);
   await expect(trend.locator(".tl-badge")).toHaveCount(0);
 
   await trend.getByRole("tab", { name: "1着率" }).click();
   await expect(trend.getByRole("tab", { name: "1着率" })).toHaveAttribute("aria-selected", "true");
-  await expect(trend.locator(".tl-end-mark.tl-s-hi1")).toHaveText("31");
+  expect((await trend.locator(".tl-end-mark").allTextContents()).sort()).toEqual(["31", "平均"].sort());
+  await trend.getByRole("tab", { name: "2連率" }).click();
 
   // 横軸は点のある最初の節（8/9）から、最後の節（9/20）まで。点の無い 7/12・7/26 の節は軸に出さない
   await expect(trend.locator(".tl-tick").filter({ hasText: "7/12" })).toHaveCount(0);
   await expect(trend.locator(".tl-tick").filter({ hasText: "8/9" })).toHaveCount(1);
-  // 全機の真ん中半分の帯と平均の点線を線の後ろに敷く。定義は説明の1行の「?」の中
+  // 全機の真ん中半分の帯と平均の点線。定義は説明の1行の「?」の中
   await expect(trend.locator(".vmm-band")).toHaveCount(1);
   await expect(trend.locator(".vmm-avg")).toHaveCount(1);
   await expect(trend.locator(".vmm-caption")).toContainText("各節の終わりまでの通算");
-  await expect(trend.locator(".tl-swatches")).not.toContainText("月末");
-  // 凡例にも帯と平均の名前を出す（「?」を押さないと分からなかった）。ほか0機の項目は出さない
-  await expect(trend.locator(".tl-swatches")).toContainText("真ん中半分");
-  await expect(trend.locator(".tl-swatches")).toContainText("全機の平均");
-  // 縦軸の頭は「%」付きで1つだけ（左の余白が足りず「00%」に切れた）。範囲の丸めは verify-venue-meet-cumulative.js が守る
+  // 縦軸は値の幅に合わせる（0 から始めない）。頭は「%」付きで1つだけ（左の余白が足りず「00%」に切れた）。範囲の丸めは verify-venue-meet-cumulative.js が守る
   await expect(trend.locator(".tl-tick").filter({ hasText: /^\d+%$/ })).toHaveCount(1);
+  expect(Number(await trend.locator(".tl-grid ~ .tl-tick").first().textContent())).toBeGreaterThan(0);
 
-  // 押す前は案内、押すとその節の終わりまでの色の付いた機の値（キーボードの End で最後の節）
+  // 押す前は案内、押すとその節の終わりまでの選んだ号機と平均の値（キーボードの End で最後の節）
   await expect(trend.locator(".tl-pick-hint").last()).toBeVisible();
   await trend.locator(".tl-frame").focus();
   await page.keyboard.press("End");
   await expect(trend.locator(".tl-pick-label")).toContainText("9/20（節の最終日）までの通算");
-  // 値は色の付いた機の数だけ（境目と同じ値の機もまとめて入るので5＋5より多いことがある）
-  await expect(trend.locator(".tl-pick-values li")).toHaveCount(await trend.locator(".tl-end-mark").count());
-  // 単位（オーナー 2026-12-16「単位をつけていないのはなぜ？」）: 右端の値は %、列の頭は「号機」、押した時点の一覧は「39号機 36.5%」
-  await expect(trend.locator(".tl-end-cap")).toHaveText("号機");
-  const endValues = await trend.locator(".tl-end-value").allTextContents();
-  expect(endValues.length).toBeGreaterThan(0);
-  for (const v of endValues) expect(v).toMatch(/^\d+\.\d%/);
-  // 上位と下位は行を分け、下位の並びは右端と同じ（高い順）
-  await expect(trend.locator(".tl-pick-values li.tl-pick-break")).toHaveCount(1);
-  await expect(trend.locator(".tl-pick-values li.tl-pick-break")).toHaveCSS("grid-column-start", "1");
-  for (const li of await trend.locator(".tl-pick-values li").allTextContents()) expect(li).toMatch(/^\d+号機(\d+\.\d%|—)$/);
+  // 単位（オーナー 2026-12-16「単位をつけていないのはなぜ？」）: 一覧は「31号機 69.5%」と「平均 36.0%」
+  const items = await trend.locator(".tl-pick-values li").allTextContents();
+  expect(items).toHaveLength(2);
+  expect(items[0]).toMatch(/^31号機\d+\.\d%$/);
+  expect(items[1]).toMatch(/^平均\d+\.\d%$/);
 });
