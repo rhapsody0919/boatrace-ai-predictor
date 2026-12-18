@@ -31,8 +31,10 @@ const rows = {
   })),
 };
 
+// 前節までの節（最終日）。毎日1走なので通算30走は 7/30 に届き、8/9 の節から点が出る
+const PAST_ENDS = ["2026-07-12", "2026-07-26", "2026-08-09", "2026-08-23", "2026-09-06", "2026-09-20"];
 const handlers = {
-  race_series: () => [{ venue_code: V, start_date: "2026-10-05", end_date: "2026-10-10", total_days: 6, class_code: "G3", kind: "g3", title: "推移杯", grade: "G3" }],
+  race_series: (url) => (url.includes("end_date=lt.") ? PAST_ENDS.map((end_date) => ({ end_date })) : [{ venue_code: V, start_date: "2026-10-05", end_date: "2026-10-10", total_days: 6, class_code: "G3", kind: "g3", title: "推移杯", grade: "G3" }]),
   venue_motor_stats: () => [],
   venue_motor_start_dates: () => [{ start_date: "2026-07-01" }],
   racer_profiles: () => [],
