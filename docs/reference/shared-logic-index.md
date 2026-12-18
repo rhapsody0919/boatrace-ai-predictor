@@ -253,6 +253,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/contentPrGate.js` | 記事の中身だけの PR を機械で判定する関門（純粋関数）。 | — |
 | `scripts/lib/contentPrGateCommon.js` | 記事の PR の関門（contentPrGate.js）と、manifest の関門（contentPrGateManifest.js）が共有する下の部品（純粋… | readJpegSize, computeContentSha256, countInternalLinks, articleIdOf, MANIFEST_SCHEMA ほか15件 |
 | `scripts/lib/contentPrGateEvaluate.js` | 記事の PR の関門の本体 evaluateContentPr（純粋関数）。fs・git・時計に触れない。 | evaluateContentPrWith |
+| `scripts/lib/contentPrGateEvidence.js` | 記事の分析の証拠（data/analysis/articles/<id>/query.sql・result.json）の関門（純粋関数）。 | evidenceErrors, EVIDENCE_RE, EVIDENCE_ROLE |
 | `scripts/lib/contentPrGateManifest.js` | 記事の PR の関門のうち manifest（docs/content-manifests/<id>.json）を見る部分（純粋関数。contentPrGate… | checkManifest, checkGateConfigChange |
 | `scripts/lib/contentPrGatePosts.js` | 記事の PR の関門のうち、.md と JSON の対応・slug・featured の検査（純粋関数。contentPrGateEvaluate.js から使… | pairErrors, slugFeaturedErrors |
 | `scripts/lib/contentPrGateText.js` | 記事の PR の関門の本文の検査（純粋関数）。生 HTML・「競艇」・内部リンク・判断が要る句・変えた行の取り出し・画像の参照。 | checkRawHtml, checkKyoteiMd, changedJsonStrings, changedMdLines, checkKyoteiJson ほか7件 |
@@ -857,4 +858,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 815 ファイル / export 4352 件。
+対象 816 ファイル / export 4355 件。
