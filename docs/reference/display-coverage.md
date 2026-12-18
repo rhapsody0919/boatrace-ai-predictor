@@ -32,7 +32,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `backfill_progress` | 表 | 212_race_facts.sql | なし | 記述なし |  |
 | `comment_rank_raw_comments` | 表 | 236_comment_rank_raw_comments.sql | なし | GRANT（236_comment_rank_raw_comments.sql） |  |
 | `comment_rank_venue_flags` | 表 | 234_comment_rank_venue_flags.sql | なし | GRANT（234_comment_rank_venue_flags.sql） |  |
-| `eve_race_deadlines` | 表 | 202_eve_race_deadlines.sql | なし | 記述なし |  |
+| `eve_race_deadlines` | 表 | 202_eve_race_deadlines.sql | なし | ポリシー（241_article_ro_readonly_role.sql） |  |
 | `external_predictions` | 表 | 021_external_predictions.sql | なし | GRANT（021_external_predictions.sql） |  |
 | `facts_coverage` | 表 | 212_race_facts.sql | なし | GRANT（212_race_facts.sql） |  |
 | `fetch_counts` | 表 | 185_fetch_counts.sql | なし | 記述なし |  |
@@ -42,20 +42,20 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `growth_gsc_daily` | 表 | 204_growth_gsc_daily.sql | なし | 記述なし |  |
 | `growth_gsc_page_daily` | 表 | 205_growth_gsc_page_daily.sql | なし | 記述なし |  |
 | `growth_url_inspection` | 表 | 206_growth_url_inspection.sql | なし | 記述なし |  |
-| `in_caution_gap_band_daily` | 表 | 155_in_caution_gap_band_daily.sql | なし | 記述なし |  |
-| `kb_archive_extra` | 表 | 212_race_facts.sql | なし | 記述なし |  |
+| `in_caution_gap_band_daily` | 表 | 155_in_caution_gap_band_daily.sql | なし | ポリシー（241_article_ro_readonly_role.sql） |  |
+| `kb_archive_extra` | 表 | 212_race_facts.sql | なし | ポリシー（241_article_ro_readonly_role.sql） |  |
 | `popularity_finish_distribution` | 表 | 220_popularity_finish_distribution.sql | なし | GRANT（220_popularity_finish_distribution.sql） |  |
 | `prediction_odds` | 表 | 011_prediction_odds.sql | なし | ポリシー（011_prediction_odds.sql） |  |
 | `race_payouts` | 表 | 079_race_payouts.sql | なし | GRANT（109_predictions_rpc_race_status_payouts.sql） |  |
-| `race_result_weather` | 表 | 231_race_result_weather.sql | なし | 記述なし |  |
-| `race_special_notes` | 表 | 060_race_special_notes.sql | なし | 記述なし |  |
+| `race_result_weather` | 表 | 231_race_result_weather.sql | なし | ポリシー（241_article_ro_readonly_role.sql） |  |
+| `race_special_notes` | 表 | 060_race_special_notes.sql | なし | ポリシー（241_article_ro_readonly_role.sql） |  |
 | `racer_boat_return_baseline` | 表 | 210_racer_boat_return_baseline.sql | なし | GRANT（210_racer_boat_return_baseline.sql） |  |
 | `racer_career_meta` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_championships` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_course_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `racer_series_points_by_table` | 表 | 225_racer_series_points_by_table.sql | なし | GRANT（225_racer_series_points_by_table.sql） |  |
 | `racer_series_points_daily` | 表 | 192_racer_series_points_daily.sql | なし | GRANT（192_racer_series_points_daily.sql） |  |
-| `racer_sex` | 表 | 214_racer_sex.sql | なし | 記述なし |  |
+| `racer_sex` | 表 | 214_racer_sex.sql | なし | ポリシー（241_article_ro_readonly_role.sql） |  |
 | `racer_venue_stats` | 表 | 190_racer_career_stats.sql | なし | GRANT（190_racer_career_stats.sql） |  |
 | `raw_snapshots` | 表 | 125_raw_snapshots.sql | なし | 記述なし |  |
 | `rookie_milestones` | 表 | 230_outer_alert_tables_and_rpc.sql | なし | GRANT（230_outer_alert_tables_and_rpc.sql） |  |
@@ -85,9 +85,9 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 |---|---|---|---|---|---|
 | `bet_filters` | 表 | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来する運用・実験用。読み手は scripts/ のみ |
 | `daily_bet_summary` | 表 | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来する運用・実験用。読み手は scripts/ のみ |
-| `kb_archive_boats` | 表 | 074_kb_archive_tables.sql | なし | 記述なし | K/Bファイルの生アーカイブ（074）。上と同じ |
-| `kb_archive_races` | 表 | 074_kb_archive_tables.sql | なし | 記述なし | K/Bファイルの生アーカイブ（074、2019-04以降）。学習・検証・バックフィルの入力で、画面は本体テーブル（races・race_results 等）を読む |
-| `kb_archive_venue_days` | 表 | 074_kb_archive_tables.sql | なし | 記述なし | K/Bファイルの生アーカイブ（074）。上と同じ |
+| `kb_archive_boats` | 表 | 074_kb_archive_tables.sql | なし | ポリシー（241_article_ro_readonly_role.sql） | K/Bファイルの生アーカイブ（074）。上と同じ |
+| `kb_archive_races` | 表 | 074_kb_archive_tables.sql | なし | ポリシー（241_article_ro_readonly_role.sql） | K/Bファイルの生アーカイブ（074、2019-04以降）。学習・検証・バックフィルの入力で、画面は本体テーブル（races・race_results 等）を読む |
+| `kb_archive_venue_days` | 表 | 074_kb_archive_tables.sql | なし | ポリシー（241_article_ro_readonly_role.sql） | K/Bファイルの生アーカイブ（074）。上と同じ |
 | `model_bet_candidates` | 表 | 030_ai_model_redesign_schema.sql | なし | ポリシー（030_ai_model_redesign_schema.sql） | 030（AI予想モデル刷新）の中間テーブル。読み手は scripts/ のみ |
 | `model_experiments` | 表 | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するモデル実験用。読み手は scripts/ のみ |
 | `race_notices_health` | 表 | 060_race_special_notes.sql | なし | 記述なし | 取得監視の健全性指標（060）。画面ではなく data_health とSlack通知が使う |
@@ -109,7 +109,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_prediction_performance` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql のモデル評価用ビュー。読み手は scripts/ のみ |
 | `v_production_models` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql のモデル管理用ビュー。読み手は scripts/ のみ |
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
-| `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | 記述なし | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
+| `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | ポリシー（241_article_ro_readonly_role.sql） | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
 ## 画面から読んでいる（66件）
 
