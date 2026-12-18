@@ -18,6 +18,8 @@
 import { fileURLToPath } from "node:url";
 import { supabase, fetchAll } from "../lib/supabaseClient.js";
 import { getTodayDateJST, parseDateArg, addDaysToDateString } from "../lib/dateUtils.js";
+import { isColumnMissingError, stripColumns } from "../lib/optionalColumns.js";
+import { picksOfDay } from "../../src/pure/aiTabPicks.js";
 import { MILESTONE_WINDOW_DAYS, planMilestones, rookieDailyRows, runsByRacer } from "../lib/rookieDaily.js";
 
 export const ALERT_BOATS = Object.freeze([5, 6]);
@@ -98,6 +100,16 @@ export function summarizeDay({ facts, predictions }) {
     }];
   }));
   return { boats, alerts, calib: calibOf(counted, new Map(predictions.map((p) => [p.race_id, p]))) };
+}
+
+/**
+ * AI予想タブの朝の見込みの当たりの日ごとの件数（outer_alert_daily.picks、純関数）。数えるのは予想の行があり、isExcluded でないレース。
+ * 定義は src/pure/aiTabPicks.js。predictions は outer_alert_predictions（p_win・p_top2・p_top3・p_trifecta）。p_trifecta が欠けた行は RangeError（黙って0にしない）
+ */
+export function picksOf({ facts, predictions }) {
+  const predictionOf = new Map(predictions.map((p) => [p.race_id, p]));
+  const races = facts.filter((f) => !isExcluded(f) && predictionOf.has(f.race_id)).map((f) => ({ finishOrder: f.finish_order, prediction: predictionOf.get(f.race_id) }));
+  return picksOfDay(races);
 }
 
 /**
@@ -229,7 +241,7 @@ async function main() {
   const byDay = (q) => q.gte("race_id", day).lt("race_id", today).order("race_id");
   const [facts, predictions, history, later] = await Promise.all([
     fetchAll("race_facts", "race_id,has_result,finish_order,refund_boats,racer_ids", byDay),
-    fetchAll("outer_alert_predictions", "race_id,alert5_band,alert6_band,p_win,p_top2,p_top3,p_top3_rookie", byDay),
+    fetchAll("outer_alert_predictions", "race_id,alert5_band,alert6_band,p_win,p_top2,p_top3,p_top3_rookie,p_trifecta", byDay),
     supabase.from("outer_alert_daily").select("race_date,rookie_monthly_avg").lt("race_date", day).order("race_date", { ascending: false }).limit(1),
     supabase.from("outer_alert_daily").select("race_date").gt("race_date", day).order("race_date").limit(1),
   ]);
@@ -246,7 +258,13 @@ async function main() {
     race_date: day, boats, alerts, calib, rookie_day: rookieDay,
     rookie_monthly_avg: carryMonthlyAvg(history.data[0]?.rookie_monthly_avg, day, rookieDay), generated_at: new Date().toISOString(),
   };
-  const { error } = await supabase.from("outer_alert_daily").upsert(row, { onConflict: "race_date" });
+  // picks（当たった割合の材料）。予想の行が1つも無い日は書かない（NULL のまま）。列が無い DB（マイグレーション前）は、その列だけ除いて書き直す
+  const withPicks = predictions.length > 0 ? { ...row, picks: picksOf({ facts, predictions }) } : row;
+  let { error } = await supabase.from("outer_alert_daily").upsert(withPicks, { onConflict: "race_date" });
+  if (error && isColumnMissingError(error, ["picks"])) {
+    console.warn(`⚠️ outer_alert_daily に picks の列が無い（マイグレーション前）。その列を除いて書き直す: ${error.message}`);
+    ({ error } = await supabase.from("outer_alert_daily").upsert(stripColumns([withPicks], ["picks"])[0], { onConflict: "race_date" }));
+  }
   if (error) throw new Error(`outer_alert_daily の書き込み: ${error.message}`);
   console.log(`${day}: レース ${facts.length}（数える ${boats["5"].all_n}）・アラート ${alerts.length} 件・新人の走 ${rookieDay.n} → outer_alert_daily`);
   const ms = await writeMilestones(today);
