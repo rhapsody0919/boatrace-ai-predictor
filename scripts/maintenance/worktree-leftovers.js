@@ -15,6 +15,9 @@ export const REBUILDABLE_IGNORED = [
   "test-results",
   "playwright-report",
   ".vite",
+  // e2e の結果は回すたびに作り直され、録画は e2e を録り直せば作り直せる（窓口 2026-12-18、ADR-0075 追記の一覧の「等」）
+  "e2e-results.json",
+  "e2e/recordings",
 ];
 
 /** `git status --porcelain --ignored` の出力から、無視されている物の名前（末尾の / なし）を取り出す。 */
