@@ -8,6 +8,7 @@
 import { upsertChangedRows } from "./unchangedRows.js";
 import { checkRunFactsCoverWindow } from "./factsWindowGuard.js";
 import { addDaysIso } from "../../src/pure/racerHistoryWindow.js";
+import { officialPeriodStart } from "../../src/pure/racerLatestEntry.js";
 import {
   RANKING_MAX_DAYS,
   RANKING_RULE_VERSION,
@@ -16,6 +17,10 @@ import {
 
 export const RANKING_TABLE = "racer_st_ranking";
 export const RANKING_RPC = "compute_racer_st_ranking";
+// 最新の出走表の F 数（マイグレーション 240。設計 docs/design/racer-st-ranking/db-draft-f-count.md）
+export const LATEST_F_RPC = "compute_racer_latest_f";
+// 期の始めからこの日数がたっても F の行が1つも無ければ取り込みの誤り（目安・根拠なし。期の最初の数日は出走表がまだ少ない）
+const F_EMPTY_GRACE_DAYS = 7;
 // 8秒の打ち切り（authenticator）を避ける帯の幅。一番人の多い帯 4400〜4499 で 394ms（claude_ro、2026-12-10）
 export const RANKING_BAND = 100;
 // RETURNS TABLE も PostgREST の1000行で黙って切れる。1つの帯が届いたら止める
@@ -33,8 +38,12 @@ export function racerBands(min, max, size = RANKING_BAND) {
   return bands;
 }
 
-/** 表に書く行。全行が同じ列を持つ（キーの揃わない行を混ぜると PostgREST が NULL を書く） */
-export function buildRankingRows(parts, { today }) {
+/**
+ * 表に書く行。全行が同じ列を持つ（キーの揃わない行を混ぜると PostgREST が NULL を書く）。
+ * latestF（racer_id → {f_count, f_count_date}）を渡したときだけ f_count・f_count_date の2列を足す（無い選手は null。0 にしない）。
+ * 渡さないときは2列を含めず、upsert は既存の値に触れない。f_count を INT_KEYS に入れない（Number(null) が 0 になる）
+ */
+export function buildRankingRows(parts, { today, latestF }) {
   return parts.map((r) => ({
     racer_id: Number(r.racer_id),
     racer_class: r.racer_class ?? null,
@@ -45,7 +54,12 @@ export function buildRankingRows(parts, { today }) {
     window_size: RANKING_WINDOW,
     rule_version: RANKING_RULE_VERSION,
     last_updated: today,
+    ...(latestF ? fValuesOf(latestF.get(Number(r.racer_id))) : {}),
   }));
+}
+
+function fValuesOf(f) {
+  return { f_count: f?.f_count == null ? null : Number(f.f_count), f_count_date: f?.f_count_date == null ? null : String(f.f_count_date).slice(0, 10) };
 }
 
 /**
@@ -119,6 +133,36 @@ async function collectBands(client, bands, { since, until, shouldStop }) {
   return { parts };
 }
 
+/**
+ * 帯ごとに直列で compute_racer_latest_f を呼び、racer_id → {f_count, f_count_date} を集める（since は今期の始め）。
+ * 失敗・1000行に届く・時間切れなら、集めかけの値を返さない（F の行が無い選手の列を NULL で上書きして前日の値を消さない）
+ */
+export async function collectLatestF(client, bands, { since, shouldStop = () => false }) {
+  const map = new Map();
+  for (const [from, to] of bands) {
+    if (shouldStop()) return { stoppedAt: from };
+    const { data, error } = await client.rpc(LATEST_F_RPC, { p_racer_from: from, p_racer_to: to, p_since: since });
+    if (error) return { error: `${LATEST_F_RPC}(${from}〜${to}) が失敗: ${error.message ?? error}` };
+    const rows = data ?? [];
+    if (rows.length >= ROW_CAP) return { error: `${LATEST_F_RPC}(${from}〜${to}) の返りが ${ROW_CAP} 行に届いた（切れている恐れ）` };
+    for (const r of rows) map.set(Number(r.racer_id), r);
+  }
+  return { map };
+}
+
+/** 最新の出走表の F 数を集める。失敗・時間切れ・期の途中の0行は、そのまま run の返り（outcome 付き）で返す */
+async function resolveLatestF(client, bands, { fetchLatestF, today, shouldStop }) {
+  const periodStart = officialPeriodStart(today);
+  const f = await fetchLatestF(client, bands, { since: periodStart, shouldStop });
+  if (f.error) return { outcome: "error", error: f.error };
+  if (f.stoppedAt !== undefined) return { outcome: "ok", incomplete: true, rowsWritten: 0, report: { stoppedAt: f.stoppedAt } };
+  // 期待は0でない: 期が始まって数日たつのに F の行が1つも無いのは取り込みの誤り（全員の列を NULL にしない）
+  if (f.map.size === 0 && today > addDaysIso(periodStart, F_EMPTY_GRACE_DAYS)) {
+    return { outcome: "error", error: `${LATEST_F_RPC} が 0 行（期の始め ${periodStart} から ${F_EMPTY_GRACE_DAYS} 日を過ぎている。race_entries.f_count の取り込みを確かめる）` };
+  }
+  return { latestF: f.map };
+}
+
 const UPSERT_OPTIONS = Object.freeze({
   onConflict: "racer_id",
   keyColumns: ["racer_id"],
@@ -134,7 +178,8 @@ const UPSERT_OPTIONS = Object.freeze({
 /**
  * @param {{client: object, today: string, dryRun: boolean, shouldStop?: () => boolean,
  *   upsert?: typeof upsertChangedRows, log?: (s: string) => void,
- *   guards?: {runFacts?: Function, yesterday?: Function}}} opts
+ *   guards?: {runFacts?: Function, yesterday?: Function}, fetchLatestF?: typeof collectLatestF}} opts
+ * fetchLatestF を渡すと、最新の出走表の F 数（f_count・f_count_date）も書く。渡さなければ2列に触れない
  */
 export async function runRacerStRankingJob({
   client,
@@ -144,6 +189,7 @@ export async function runRacerStRankingJob({
   upsert = upsertChangedRows,
   log = console.log,
   guards = {},
+  fetchLatestF,
 }) {
   const until = addDaysIso(today, -1);
   const since = addDaysIso(today, -RANKING_MAX_DAYS);
@@ -157,10 +203,13 @@ export async function runRacerStRankingJob({
   if (got.parts.length === 0 || ranked === 0) {
     return { outcome: "error", error: `窓 ${since}〜${until} で数えた選手 ${got.parts.length}・順位の付いた走 ${ranked}` };
   }
-  const rows = buildRankingRows(got.parts, { today });
+  const f = fetchLatestF ? await resolveLatestF(client, prep.bands, { fetchLatestF, today, shouldStop }) : {};
+  if (f.outcome) return f;
+  const latestF = f.latestF;
+  const rows = buildRankingRows(got.parts, { today, latestF });
   const res = await upsert(client, RANKING_TABLE, rows, { ...UPSERT_OPTIONS, dryRun });
   if (res.error) return { outcome: "error", error: `${RANKING_TABLE} の書き込みが失敗: ${res.error.message ?? res.error}` };
-  const report = { since, until, bands: prep.bands.length, racers: rows.length, ranked, written: res.written, total: rows.length };
+  const report = { since, until, bands: prep.bands.length, racers: rows.length, ranked, written: res.written, total: rows.length, ...(latestF ? { withF: [...latestF.keys()].length } : {}) };
   log(`${RANKING_TABLE}: ${JSON.stringify(report)}`);
   // 値の変わらない選手は書かない。2回目の書き込みは前日に走った選手の数ほどが正常
   return { outcome: "ok", rowsWritten: res.written, rowsParsed: rows.length, rowsExpected: 1, report };

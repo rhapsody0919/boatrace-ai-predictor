@@ -16,6 +16,13 @@ export function officialPeriodKey(date) {
   return m >= 11 ? `${y}-b` : `${y - 1}-b`;
 }
 
+/** その日が入る公式の期の始めの日（YYYY-MM-DD。5/1 か 11/1）。F の数の書き手が、期より前の行を数えないために使う */
+export function officialPeriodStart(date) {
+  const [y, m] = date.split("-").map(Number);
+  if (m >= 5 && m <= 10) return `${y}-05-01`;
+  return m >= 11 ? `${y}-11-01` : `${y - 1}-11-01`;
+}
+
 /**
  * @param {{race_id:string, win_rate:number|null, global_2rate:number|null, f_count:number|null}|null} row 最新の race_entries の行
  * @param {string} today JST の今日（YYYY-MM-DD）
