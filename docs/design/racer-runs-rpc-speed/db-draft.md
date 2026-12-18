@@ -380,3 +380,9 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
 判定: o の `Index Scan using run_facts_pkey` の Filter の中のポリシーの SubPlan（`Index Scan using race_facts_pkey`）の loops が約3000、hit が約1.2〜1.3万で **read が約0なら仮説は確定**（R・S は読みに効かない）。read が数百以上なら外れで、R（GIN を伴う G1）を候補に戻す。窓口は直後に未読の 4000 で同じ SELECT（`SET ROLE`・set_config は無し、claude_ro）を流し、read/走 が anon とほぼ同じ（約2.9）なら「冷えれば RLS の有無で read は同じ」の裏が取れる。`SET ROLE` の測りには役の statement_timeout が当たらない（関数の呼び出しとは打ち切りの条件が違う）。
 
 未検証: 57014 が supabase-js の `error.code` に出るか（手元の PGlite では出ない。録画の e2e か本番で1回）、Supabase の Editor で SET LOCAL が次の文へ残るか、Disk IO の枠（Small の IOPS）、shared_buffers 512MB に730日分（約230MB、推測）が他の表と取り合って収まるか。
+
+### 4000 の測り（窓口、claude_ro＝RLS なし、TIMING OFF、2026-12-18 夕方）
+- 4000（606走、窓 2024-12-18）: **Execution Time 2490.795ms**、hit 3902・read 1561（read/走 2.58）。r read 466・race_facts read 621・o read 474。**RLS 抜きでも冷えた1回目は約2.5秒**で、仮説（遅さは読み、RLS は hit だけ）と合う。
+- 時刻の順: 5018 の claude_ro（602ms・read 896）が先（16時前後）、オーナーの anon（2681ms・read 1796）が後（17時台）。**数十分で追い出された見込み**で、温める手（先読み・cron）は効きにくい。「1回目の見込み 1.1〜2.8s」の上の側が実際に出る（BYPASSRLS でも 2.5s）。
+- 6人同時の測りは、窓口の execute_sql が1本ずつしか流せず取れない（未測定のまま。U の実装の後に本番の画面で見る）。
+- 仮説確定の測り（4199 の anon の SQL）をオーナーに頼むかは、窓口が U の問いと一緒に判断する。
