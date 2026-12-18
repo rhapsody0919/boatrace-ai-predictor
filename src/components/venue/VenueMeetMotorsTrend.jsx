@@ -65,6 +65,63 @@ function bandPaths(spreads, x, y) {
 
 const dateOf = (ymd) => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}`;
 
+// 札の段は常に取る（選んだ・外したで図がずれない）。選ぶ前は表の1行目の号機の札（✕なし）、選んだら✕つきの札。外したあとの focus はこの段へ
+function PickChip({ picked, shown, onPick, rowRef }) {
+  const { t } = useTranslation();
+  const motorNo = (n) => t("analysis.motor.genTrend.motorNo", { n });
+  return (
+    <p className="vmm-pick-row" ref={rowRef} tabIndex={-1}>
+      {picked != null ? (
+        <button type="button" className="vmm-picked-chip" data-testid="venue-meet-motors-picked" onClick={() => { onPick(picked); requestAnimationFrame(() => rowRef.current?.focus()); }}>
+          {t("venueMeetMotors.pickedLabel", { motor: motorNo(picked) })}
+          <span aria-hidden="true"> ✕</span>
+          <span className="vmm-sr">{t("venueMeetMotors.pickedClear")}</span>
+        </button>
+      ) : (
+        <span className="vmm-picked-chip is-default" data-testid="venue-meet-motors-shown">{t("venueMeetMotors.pickedLabel", { motor: motorNo(shown) })}</span>
+      )}
+    </p>
+  );
+}
+
+// 図の本体（SVG）。軸・帯と平均・選んだ号機の線・右端の札
+function TrendSvg({ pickI, chart }) {
+  const { t } = useTranslation();
+  const { width, ticks, right, meets, labelStride, spreads, vals, avgs, ends, lastA, x, y, key } = chart;
+  const bands = bandPaths(spreads, x, y);
+  const hi = ticks.length - 1;
+  return (
+    <svg viewBox={`0 0 ${width} ${H}`} width="100%" role="img" aria-label={t(`venueMeetMotors.tab_${key}`)}>
+      {ticks.map((v, ti) => (
+        <g key={v}>
+          <line x1={PAD.l} x2={width - right + 4} y1={y(v)} y2={y(v)} className="tl-grid" />
+          <text x={PAD.l - 5} y={y(v) + 4} textAnchor="end" className="tl-tick">{ti === hi ? `${v}%` : v}</text>
+        </g>
+      ))}
+      {meets.map((end, i) => (i % labelStride ? null : (
+        <text key={end} x={x(i)} y={H - 5} textAnchor="middle" className="tl-tick">{dateOf(end)}</text>
+      )))}
+      {/* 帯（全機の真ん中半分）と全機の平均の点線は線の後ろ。意味は「?」の中 */}
+      {bands.map((b) => (
+        <g key={b.area} className="vmm-spread" aria-hidden="true">
+          <polygon className="vmm-band" points={b.area} />
+          <polyline className="vmm-avg" points={b.avg} />
+        </g>
+      ))}
+      {/* 平均の点線は2節以上続く所だけ。1点のときは平均にも点を1つ（札だけが浮かない） */}
+      {lastA >= 0 && bands.length === 0 && <circle className="vmm-avg-dot" cx={x(lastA)} cy={y(avgs[lastA])} r="3" />}
+      <TrendSeries tone="muted" picked {...shapesOf(vals, x, y)} dots={vals.flatMap((v, i) => (v == null ? [] : [[x(i), y(v)]]))} />
+      {pickI != null && <line x1={x(pickI)} x2={x(pickI)} y1={PAD.t} y2={H - PAD.b} className="tl-pick-line" />}
+      {ends.map((e) => (
+        <g key={e.label} className={`vmm-end${e.picked ? " is-picked" : ""}`}>
+          <text x={width - right + 8} y={e.yy + 4} className="tl-end-mark">{e.label}</text>
+          <text x={width - right + 8 + (e.picked ? 24 : 30)} y={e.yy + 4} className="tl-end-value">{e.value}</text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () => {} }) {
   const { t } = useTranslation();
   const [key, setKey] = useState("rate2");
@@ -119,17 +176,7 @@ export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () 
         ))}
       </div>
       {/* 札の段は常に取る（選んだ・外したで図がずれない）。選ぶ前は表の1行目の号機の札（✕なし）、選んだら✕つきの札。外したあとの focus はこの段へ */}
-      <p className="vmm-pick-row" ref={rowRef} tabIndex={-1}>
-        {picked != null ? (
-          <button type="button" className="vmm-picked-chip" data-testid="venue-meet-motors-picked" onClick={() => { onPick(picked); requestAnimationFrame(() => rowRef.current?.focus()); }}>
-            {t("venueMeetMotors.pickedLabel", { motor: motorNo(picked) })}
-            <span aria-hidden="true"> ✕</span>
-            <span className="vmm-sr">{t("venueMeetMotors.pickedClear")}</span>
-          </button>
-        ) : (
-          <span className="vmm-picked-chip is-default" data-testid="venue-meet-motors-shown">{t("venueMeetMotors.pickedLabel", { motor: motorNo(shown) })}</span>
-        )}
-      </p>
+      <PickChip picked={picked} shown={shown} onPick={onPick} rowRef={rowRef} />
       <p className="vmm-caption">
         {t("venueMeetMotors.trendCaption")}
         <TermHintButton termKey="venueMeetMotorsTrend" explanation={t("venueMeetMotors.trendHint", { n: MEET_MOTOR_MIN_RUNS })} />
@@ -137,34 +184,7 @@ export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () 
       <div ref={ref}>
         <TrendPickFrame xs={meets.map((_, i) => x(i))} width={width} resetKey={`${key}-${shown}`} ariaLabel={t("venueMeetMotors.trendTitleMeet")} rowOf={rowOf}>
           {(pickI) => (
-            <svg viewBox={`0 0 ${width} ${H}`} width="100%" role="img" aria-label={t(`venueMeetMotors.tab_${key}`)}>
-              {ticks.map((v, ti) => (
-                <g key={v}>
-                  <line x1={PAD.l} x2={width - right + 4} y1={y(v)} y2={y(v)} className="tl-grid" />
-                  <text x={PAD.l - 5} y={y(v) + 4} textAnchor="end" className="tl-tick">{ti === ticks.length - 1 ? `${v}%` : v}</text>
-                </g>
-              ))}
-              {meets.map((end, i) => (i % labelStride ? null : (
-                <text key={end} x={x(i)} y={H - 5} textAnchor="middle" className="tl-tick">{dateOf(end)}</text>
-              )))}
-              {/* 帯（全機の真ん中半分）と全機の平均の点線は線の後ろ。意味は「?」の中 */}
-              {bandPaths(spreads, x, y).map((b) => (
-                <g key={b.area} className="vmm-spread" aria-hidden="true">
-                  <polygon className="vmm-band" points={b.area} />
-                  <polyline className="vmm-avg" points={b.avg} />
-                </g>
-              ))}
-              {/* 平均の点線は2節以上続く所だけ。1点のときは平均にも点を1つ（札だけが浮かない） */}
-              {lastA >= 0 && bandPaths(spreads, x, y).length === 0 && <circle className="vmm-avg-dot" cx={x(lastA)} cy={y(avgs[lastA])} r="3" />}
-              <TrendSeries tone="muted" picked {...shapesOf(vals, x, y)} dots={vals.flatMap((v, i) => (v == null ? [] : [[x(i), y(v)]]))} />
-              {pickI != null && <line x1={x(pickI)} x2={x(pickI)} y1={PAD.t} y2={H - PAD.b} className="tl-pick-line" />}
-              {ends.map((e) => (
-                <g key={e.label} className={`vmm-end${e.picked ? " is-picked" : ""}`}>
-                  <text x={width - right + 8} y={e.yy + 4} className="tl-end-mark">{e.label}</text>
-                  <text x={width - right + 8 + (e.picked ? 24 : 30)} y={e.yy + 4} className="tl-end-value">{e.value}</text>
-                </g>
-              ))}
-            </svg>
+            <TrendSvg pickI={pickI} chart={{ width, ticks, right, meets, labelStride, spreads, vals, avgs, ends, lastA, x, y, key }} />
           )}
         </TrendPickFrame>
       </div>

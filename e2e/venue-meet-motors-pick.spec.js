@@ -90,6 +90,14 @@ test("号機を選ぶ: 図は選んだ1機の太線と平均と帯だけ。選�
   expect((await trend.locator(".tl-end-mark").allTextContents()).sort()).toEqual(["40", "平均"].sort());
   await expect(rowOf(40)).toHaveClass(/vmm-row-picked/);
   await expect(rowOf(31)).not.toHaveClass(/vmm-row-picked/);
+  // 選んだ1機の線は太く（芯 3.6px）、各節の点が付き、全機の帯と平均の点線は選び替えても1つずつ残る
+  await expect(trend.locator(".tl-s.is-picked .tl-core")).toHaveCSS("stroke-width", "3.6px");
+  expect(await trend.locator(".tl-s.is-picked .tl-dot").count()).toBeGreaterThanOrEqual(2);
+  await expect(trend.locator(".vmm-band")).toHaveCount(1);
+  await expect(trend.locator(".vmm-avg")).toHaveCount(1);
+  // 右端の札の値は %。選んだ号機の札は太字
+  for (const v of await trend.locator(".tl-end-value").allTextContents()) expect(v).toMatch(/^\d+\.\d%$/);
+  await expect(trend.locator(".vmm-end.is-picked .tl-end-mark")).toHaveText("40");
 
   // 札の「✕」で外すと表の1行目に戻る（外す前後で図の位置が同じ。focus は札の段へ）
   const yChip = await yOf();
