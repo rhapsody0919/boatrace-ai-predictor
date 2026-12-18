@@ -11,8 +11,8 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 
 | 区分 | 件数 |
 |---|---|
-| テーブル・ビューの定義 | 142 |
-| 読んでいる（テーブルを直接） | 57 |
+| テーブル・ビューの定義 | 143 |
+| 読んでいる（テーブルを直接） | 58 |
 | 読んでいる（RPC経由のみ） | 8 |
 | 画面から読んでいない（例外登録あり） | 27 |
 | **画面から読んでいない（例外登録なし＝要判断）** | **50** |
@@ -111,7 +111,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `v_todays_recommendations` | ビュー | 001_schema.sql | なし | 記述なし | 001_schema.sql の初期設計に由来するビュー。scripts/ にも読み手が無い（廃止候補） |
 | `venue_entry_course_stats` | 表 | 064_venue_entry_course_stats.sql | なし | 記述なし | 「表示には使わず、自前計算の全国値の検証にのみ使う」とユーザー判断済み（BOA-293、orchestration.md）。読み手が無いことは既知 |
 
-## 画面から読んでいる（65件）
+## 画面から読んでいる（66件）
 
 | 名前 | 種別 | 定義元 | 画面からの参照 | 匿名SELECT | 備考 |
 |---|---|---|---|---|---|
@@ -154,6 +154,7 @@ masterへのマージ後に `regenerate-generated-docs.yml` が作り直して�
 | `racer_news` | 表 | 036_create_racer_news.sql | 画面が直接 | ポリシー（036_create_racer_news.sql） |  |
 | `racer_period_stats` | 表 | 083_racer_period_stats.sql | 画面が直接 / RPC経由: get_course_win_rate_baseline(画面) | GRANT（095_phase_a_numeric_public_read.sql） |  |
 | `racer_profiles` | 表 | 035_create_racer_profiles.sql | 画面が直接 | ポリシー（035_create_racer_profiles.sql） |  |
+| `racer_recent_form` | 表 | 239_racer_recent_form.sql | 画面が直接 | GRANT（239_racer_recent_form.sql） |  |
 | `racer_series_points` | 表 | 064_racer_series_points.sql | 画面が直接 | ポリシー（076_enable_rls_on_public_tables.sql） |  |
 | `racer_st_ranking` | 表 | 235_racer_st_ranking.sql | 画面が直接 | GRANT（235_racer_st_ranking.sql） |  |
 | `racer_term_stats` | 表 | 190_racer_career_stats.sql | 画面が直接 | GRANT（190_racer_career_stats.sql） |  |
