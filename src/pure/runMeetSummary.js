@@ -62,20 +62,26 @@ export function finishSequence(rows) {
 /**
  * @param {Array} pageRows 表に出ている行（新しい順）
  * @param {Array} baseRows 選手の同じ期間・条件の全部の行（比べる相手）
- * @returns {{ groups: Array<{ key: string, stats: object, sequence: Array, meetTotal: number|null }>, base: object }}
+ * @returns {{ groups: Array<{ key: string, stats: object, sequence: Array, meetTotal: number|null, hasPrev: boolean, hasNext: boolean }>, base: object }}
  */
 export function summarizeMeets(pageRows, baseRows) {
   const baseGroups = groupRunsByMeet(baseRows);
   // 節がページの境で割れたとき、節の全部の走の数（要約は表に出ている分だけなので、画面が「全N走のうち」と断る）
-  const meetTotal = (raceId) =>
-    baseGroups.find((g) => g.rows.some((r) => r.raceId === raceId))?.rows.length ?? null;
+  const meetOf = (raceId) => baseGroups.find((g) => g.rows.some((r) => r.raceId === raceId));
   return {
-    groups: groupRunsByMeet(pageRows).map((g) => ({
-      key: `${g.firstDate}-${g.venueCode}-${g.raceTitle}`,
-      stats: runStats(g.rows),
-      sequence: finishSequence(g.rows),
-      meetTotal: meetTotal(g.rows[0].raceId),
-    })),
+    groups: groupRunsByMeet(pageRows).map((g) => {
+      const meet = meetOf(g.rows[0].raceId);
+      const last = g.rows[g.rows.length - 1];
+      return {
+        key: `${g.firstDate}-${g.venueCode}-${g.raceTitle}`,
+        stats: runStats(g.rows),
+        sequence: finishSequence(g.rows),
+        meetTotal: meet?.rows.length ?? null,
+        // 続きの向き。行は新しい順なので、節の最初の行より前（新しい側）が前のページ、最後の行より後ろが次のページ
+        hasPrev: meet != null && meet.rows[0].raceId !== g.rows[0].raceId,
+        hasNext: meet != null && meet.rows[meet.rows.length - 1].raceId !== last.raceId,
+      };
+    }),
     base: runStats(baseRows),
   };
 }
