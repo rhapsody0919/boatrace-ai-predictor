@@ -62,7 +62,7 @@ export function finishSequence(rows) {
 /**
  * @param {Array} pageRows 表に出ている行（新しい順）
  * @param {Array} baseRows 選手の同じ期間・条件の全部の行（比べる相手）
- * @returns {{ groups: Array<{ key: string, stats: object, sequence: Array, meetTotal: number|null, hasPrev: boolean, hasNext: boolean }>, base: object }}
+ * @returns {{ groups: Array<{ key: string, stats: object, meetStats: object, sequence: Array, meetTotal: number|null, hasPrev: boolean, hasNext: boolean }>, base: object }}
  */
 export function summarizeMeets(pageRows, baseRows) {
   const baseGroups = groupRunsByMeet(baseRows);
@@ -75,6 +75,8 @@ export function summarizeMeets(pageRows, baseRows) {
       return {
         key: `${g.firstDate}-${g.venueCode}-${g.raceTitle}`,
         stats: runStats(g.rows),
+        // 節の成績はページの切れ目に関わらず、その節の全部の走から数える（切れていなければ stats と同じ）
+        meetStats: runStats(meet?.rows ?? g.rows),
         sequence: finishSequence(g.rows),
         meetTotal: meet?.rows.length ?? null,
         // 続きの向き。行は新しい順なので、節の最初の行より前（新しい側）が前のページ、最後の行より後ろが次のページ
