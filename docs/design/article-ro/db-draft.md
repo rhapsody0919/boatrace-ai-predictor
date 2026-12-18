@@ -174,6 +174,7 @@ CREATE POLICY article_ro_read ON public.run_facts FOR SELECT TO article_ro USING
 CREATE POLICY article_ro_read ON public.outer_alert_daily FOR SELECT TO article_ro USING (true);
 
 -- C. 場の談話の表（オーナー決定 2026-12-18「記事の書き手に読ませる」）: 列を絞って GRANT。本文・記者名・内部の列は外す
+-- 確認済み（claude_ro で読んだ 2026-12-18 14時台）: 2表とも RLS 有効で policy は *_public_read の1本ずつ（TO anon, authenticated）。PUBLIC 向けは無いので、下の article_ro_read は重複でなく必要
 GRANT SELECT (race_id, boat_number, racer_id, confidence_stars, previous_race_number, created_at) ON public.race_pit_comments TO article_ro; -- comment_text は外す
 GRANT SELECT (race_id, status, target_from, target_to, comment_count, created_at, updated_at) ON public.race_pit_reports TO article_ro; -- reporter_name・raw_storage_path・content_hash・parser_version は外す
 CREATE POLICY article_ro_read ON public.race_pit_comments FOR SELECT TO article_ro USING (true);
