@@ -333,3 +333,7 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
   ) u;
 ```
   冷えているかは Buffers の read で見る（read/走が約 1.4 より小さければ温まっているので別の選手に替える。全期間の冷えは約 2.9〜3.2）。anon の上乗せはオーナーの SQL Editor（`SET ROLE anon` が通った経路。`boatai.facts_racer_id` を立てるので、関数 `SELECT get_racer_runs(5018, '2024-12-18')` を `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)` で2回）。
+
+### G0 の測りの追加（窓口、claude_ro、2026-12-18 17時台、TIMING OFF）
+- 3612（612走、窓 2024-12-18）＝**1370.66ms**、hit 4657・read 840（read/走 約 1.37）。r は Index Scan（read 86）、race_facts read 496、o read 258。read の数は前の2人（5018・4856）と同じくらいなのに時間が約倍で、1回の読みが約 1.6ms と遅い（その時の IO の込み具合で揺れる、推測）。
+- 730日の窓で最大級の選手の BYPASSRLS の値は **0.6〜1.4 秒**（3 人）。anon の上乗せはオーナーの SQL Editor の測りを待つ。
