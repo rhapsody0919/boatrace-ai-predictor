@@ -4,7 +4,7 @@
 >
 > 載せ方: 文書の頭か節の頭に `<!-- inventory: what=何を数えたか; key=行のキー; as-of=YYYY-MM-DD -->` を1行置く。新しい棚卸しを始める前にここを引く。
 
-30件。
+31件。
 
 | ファイル | 節 | 何を数えたか | 行のキー | 時点 |
 |---|---|---|---|---|
@@ -31,6 +31,7 @@
 | [docs/design/indicator-parts/inventory/venue-list-accuracy.md](../../docs/design/indicator-parts/inventory/venue-list-accuracy.md) | （文書の全体） | 部品化の指標（会場・一覧・ホーム・実績・お気に入り） | 行ID（venue-・list-・acc-） | 2026-11-23 |
 | [docs/design/my-dashboard/fan-questions.md](../../docs/design/my-dashboard/fan-questions.md) | （文書の全体） | ファンのタイプ×時間帯の疑問とサイトの答えの場所 | Q番号 | 2026-12-01 |
 | [docs/design/onboarding-guide-revamp/tasks.md](../../docs/design/onboarding-guide-revamp/tasks.md) | フェーズ3: 用語「?」ヒント（B-2） | 用語「?」ヒントの対象語句と説明文案 | 語句 | 2026-09-01 |
+| [docs/design/racer-nightly-tables/inventory.md](../../docs/design/racer-nightly-tables/inventory.md) | （文書の全体） | getRacerScopedRaceStats（選手の730日の走）から端末で数えて画面に出す数字と切り口 | 画面の札×式の置き場 | 2026-12-18 |
 | [docs/design/scraping-vercel-consolidation/data-catalog.md](../../docs/design/scraping-vercel-consolidation/data-catalog.md) | （文書の全体） | 公式サイト等の全データと取得の現状の突き合わせ | データの項目 | 2026-09-20 |
 | [docs/design/scraping-vercel-consolidation/job-inventory.md](../../docs/design/scraping-vercel-consolidation/job-inventory.md) | （文書の全体） | データ取得の全ジョブと時系列 | ジョブ（表の行） | 2026-09-19 |
 | [docs/design/supabase-data-split/inventory.md](../../docs/design/supabase-data-split/inventory.md) | （文書の全体） | supabaseDataService.js の参照と領域の分け方 | 参照元のファイル | 2026-11-10 |
