@@ -224,3 +224,38 @@
     font-size: var(--font-size-xs);
   }
 }
+
+/* 畳む節。見出しの h2 を summary の中に置く。カードの余白は summary に持たせ、カードのどこを押しても開く（押せる高さ44px以上、ui-layout.md） */
+.ai-pred__fold {
+  padding: 0;
+}
+
+.ai-pred__fold > summary {
+  display: block;
+  min-height: 2.75rem;
+  padding: 1rem;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.ai-pred__fold > summary h2 {
+  display: inline;
+  margin: 0;
+}
+
+.ai-pred__fold > summary small {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: normal;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.ai-pred__fold > :not(summary) {
+  margin-left: 1rem;
+  margin-right: 1rem;
+}
+
+.ai-pred__fold > :last-child {
+  margin-bottom: 1rem;
+}

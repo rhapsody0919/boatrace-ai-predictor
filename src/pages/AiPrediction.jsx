@@ -27,6 +27,16 @@ function Notice({ children }) {
   return <p className="ai-pred__notice">{children}</p>;
 }
 
+/** 畳む節。閉じていても中の文は DOM にある（検索・読み上げ・ボット向けは同じ）。見出しはそのまま h2 */
+function Fold({ id, title, hint, children }) {
+  return (
+    <details className="ai-pred__card ai-pred__fold" id={id}>
+      <summary><h2>{title}</h2><small>{hint}</small></summary>
+      {children}
+    </details>
+  );
+}
+
 function WhatSection() {
   return (
     <section className="ai-pred__card" id="what">
@@ -65,8 +75,7 @@ function HowSection() {
 function BacktestSection() {
   const { from, to } = backtestPeriod();
   return (
-    <section className="ai-pred__card" id="backtest">
-      <h2>公開前の検証（過去のデータ）</h2>
+    <Fold id="backtest" title="公開前の検証（過去のデータ）" hint="アラートの区分ごとの件数と割合の表">
       <p className="ai-pred__lead">
         {from}〜{to} の過去のレースで、アラートが付いた艇が実際に3着以内に入った件数。アラートの中を、見込みの低・中・高の3つの区分に分けています。公開後の実績とは別の表です。
       </p>
@@ -91,15 +100,14 @@ function BacktestSection() {
         アラートを付ける線と区分の境目は2023年までのデータで決めました。どの作りのモデルを使うかは、この期の成績も比べて決めました。そのため、公開後の実績と同じ重さの証拠ではありません。
       </p>
       <Notice>{DISCLAIMER}</Notice>
-    </section>
+    </Fold>
   );
 }
 
 function RoiSection() {
   const r = AI_PREDICTION_ROI;
   return (
-    <section className="ai-pred__card" id="roi">
-      <h2>回収率について</h2>
+    <Fold id="roi" title="回収率について" hint="全レースを機械的に買った場合の回収の表（AI予想に従った回収は測っていません）">
       <Notice>この AI予想に従った場合の回収率は、測っていません。</Notice>
       <p>
         測ったのは、同じ買い方を全レースに機械的に続けた場合の回収です（{r.period}、{r.races.toLocaleString("ja-JP")}レース）。AI予想の使い方ではありません。
@@ -115,21 +123,20 @@ function RoiSection() {
         </tbody>
       </table>
       <p className="ai-pred__note">どれも100%に届きません。5号艇・6号艇が3着以内に入りやすいことと、舟券で得をすることは別です。</p>
-    </section>
+    </Fold>
   );
 }
 
 function LimitsSection() {
   return (
-    <section className="ai-pred__card" id="limits">
-      <h2>できないこと</h2>
+    <Fold id="limits" title="できないこと" hint="外れること・保証しないこと">
       <ul className="ai-pred__list">
         <li>外れます。アラートのレースでも、3着以内に入らない艇が3割前後あります。</li>
         <li>1着になる艇の見込みは、1号艇を選び続けた場合と比べて、少し上回る程度です。</li>
         <li>{DISCLAIMER}</li>
       </ul>
       <Notice>{AGE_NOTICE}</Notice>
-    </section>
+    </Fold>
   );
 }
 
