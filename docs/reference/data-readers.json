@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3763,
+    "sourceFiles": 3764,
     "filesWithAccess": 375,
     "tableReaders": 1092,
     "tableWriters": 225,
-    "rpcCallers": 71,
+    "rpcCallers": 72,
     "nameMentions": 346,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 41,
+    "notInSnapshot": 42,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 88
@@ -11631,7 +11631,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racerStRankingJob.js:63",
+          "ref": "scripts/lib/racerStRankingJob.js:77",
           "op": "select",
           "via": "helper:countOf",
           "columns": []
@@ -31104,7 +31104,7 @@
     {
       "job": "racer_recent_form",
       "entry": "api/cron/racer-recent-form.js",
-      "reachableFiles": 31,
+      "reachableFiles": 32,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31126,7 +31126,7 @@
     {
       "job": "racer_st_ranking",
       "entry": "api/cron/racer-st-ranking.js",
-      "reachableFiles": 29,
+      "reachableFiles": 30,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31638,6 +31638,13 @@
     },
     {
       "kind": "rpc",
+      "name": "compute_racer_latest_f",
+      "refs": [
+        "scripts/lib/racerStRankingJob.js:144"
+      ]
+    },
+    {
+      "kind": "rpc",
       "name": "compute_racer_recent_form",
       "refs": [
         "scripts/lib/racerRecentFormJob.js:60"
@@ -31647,7 +31654,7 @@
       "kind": "rpc",
       "name": "compute_racer_st_ranking",
       "refs": [
-        "scripts/lib/racerStRankingJob.js:107"
+        "scripts/lib/racerStRankingJob.js:121"
       ]
     },
     {
@@ -31920,7 +31927,7 @@
       "name": "run_facts",
       "refs": [
         "scripts/lib/raceFactsWrite.js:29",
-        "scripts/lib/racerStRankingJob.js:76"
+        "scripts/lib/racerStRankingJob.js:90"
       ]
     },
     {

@@ -10,16 +10,16 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3763 |
+| 読んだファイル | 3764 |
 | 読み書きのあるファイル | 375 |
 | 表の読み手（箇所） | 1092 |
 | 表の書き手（箇所） | 225 |
-| RPC の呼び手（箇所） | 71 |
+| RPC の呼び手（箇所） | 72 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 346 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 41 |
+| コードが使うのに写しに無い名前 | 42 |
 | 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 88 |
@@ -263,8 +263,8 @@
 | racer_course_technique_stats | api/cron/racer-course-technique-stats.js | 26 | racer_course_technique_stats, scrape_job_state, scrape_slots, venue_course_technique_baseline |
 | racer_news | api/cron/racer-news.js | 28 | racer_news, racer_news_pending, scrape_job_state, scrape_slots |
 | racer_profiles | api/cron/racer-profiles.js | 27 | racer_profiles, scrape_job_state, scrape_slots |
-| racer_recent_form | api/cron/racer-recent-form.js | 31 | scrape_job_state, scrape_slots |
-| racer_st_ranking | api/cron/racer-st-ranking.js | 29 | scrape_job_state, scrape_slots |
+| racer_recent_form | api/cron/racer-recent-form.js | 32 | scrape_job_state, scrape_slots |
+| racer_st_ranking | api/cron/racer-st-ranking.js | 30 | scrape_job_state, scrape_slots |
 | raceresult_backfill | api/cron/raceresult-backfill.js | 37 | backfill_progress, kb_archive_extra, race_entries, race_result_weather, scrape_job_state, scrape_slots |
 | races_init | api/cron/races-init.js | 65 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
 | release_dispatch | api/cron/release-dispatch.js | 28 | scrape_job_state, scrape_slots |
@@ -1249,7 +1249,7 @@
   - `scripts/lib/raceResultPersist.js:104` select(helper:upsertChangedRows)
   - `scripts/lib/raceResultRun.js:131` select [payout_win, race_id, winning_technique]
   - `scripts/lib/raceStatusJob.js:108` select [race_id]
-  - `scripts/lib/racerStRankingJob.js:63` select(helper:countOf)
+  - `scripts/lib/racerStRankingJob.js:77` select(helper:countOf)
   - `scripts/lib/slitCourseDailyJob.js:38` select [race_id]
   - `scripts/maintenance/audit-missing-results.js:73` select(helper:fetchAll)
   - `scripts/maintenance/audit-race-result-anomalies.js:97` select(helper:fetchAll)
@@ -2430,8 +2430,9 @@
 - rpc `compute_course_daily_counts`: `scripts/lib/courseDailyCountsJob.js:46`
 - rpc `compute_popularity_finish_distribution`: `scripts/lib/popularityFinishDistributionJob.js:103`
 - rpc `compute_racer_boat_return_baseline`: `scripts/lib/racerBoatReturnBaselineJob.js:73`
+- rpc `compute_racer_latest_f`: `scripts/lib/racerStRankingJob.js:144`
 - rpc `compute_racer_recent_form`: `scripts/lib/racerRecentFormJob.js:60`
-- rpc `compute_racer_st_ranking`: `scripts/lib/racerStRankingJob.js:107`
+- rpc `compute_racer_st_ranking`: `scripts/lib/racerStRankingJob.js:121`
 - rpc `fail`: `scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:301`
 - rpc `get_course_rate_baseline`: `src/services/venueQueries4.js:25`
 - rpc `get_course_win_rate_baseline`: `src/services/venueQueries.js:355`
@@ -2462,7 +2463,7 @@
 - table `racer_term_stats`: `src/services/racerQueries7.js:86`
 - table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:226`, `scripts/daily/generate-rookie-daily.js:230`, `src/services/predictionQueries5.js:146`, `src/services/predictionQueries5.js:165`
 - table `rookie_milestones`: `scripts/daily/generate-rookie-daily.js:210`, `scripts/daily/generate-rookie-daily.js:214`, `scripts/maintenance/backfill-rookie-milestones.js:31`
-- table `run_facts`: `scripts/lib/raceFactsWrite.js:29`, `scripts/lib/racerStRankingJob.js:76`
+- table `run_facts`: `scripts/lib/raceFactsWrite.js:29`, `scripts/lib/racerStRankingJob.js:90`
 - table `site_feedback`: `src/services/analogyFeedback.js:35`
 - table `site_feedback_hourly`: `scripts/maintenance/content-ops-checks/check-site-feedback-received.js:56`
 - table `sns_send_events`: `scripts/lib/snsSendRunner.js:172`, `scripts/maintenance/verifyData/sns-send-runner-scenes-4.js:174`

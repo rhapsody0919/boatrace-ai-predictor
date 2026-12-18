@@ -133,7 +133,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerConditionDiff.js` | — | twoGroupZ, isConditionDiffSignificant, COND_RATE_MIN_RUNS, COND_Z_CRITICAL |
 | `src/pure/racerEntryCourseFilter.js` | 選手ページの成績の絞り込み「進入コース」（オーナー 2026-11-25）。 | filterByEntryCourse, entryCourseCounts, firstEntryCourseDate, ENTRY_COURSES |
 | `src/pure/racerHistoryWindow.js` | 選手ページの走ごとの履歴の窓（getRacerRaceHistory の期間）と、その窓を月ごとに分ける計算。 | racerHistoryWindowStart, addDaysIso, monthRanges, RACER_HISTORY_DAYS |
-| `src/pure/racerLatestEntry.js` | 選手ページの冒頭の1行目「MM/DD の出走表」（#3258 の #2）。 | officialPeriodKey, latestEntryLine, F_COUNT_RELIABLE_FROM |
+| `src/pure/racerLatestEntry.js` | 選手ページの冒頭の1行目「MM/DD の出走表」（#3258 の #2）。 | officialPeriodKey, officialPeriodStart, latestEntryLine, F_COUNT_RELIABLE_FROM |
 | `src/pure/racerMeetMotors.js` | 選手の推移の線の下の段（レーン B の after B、オーナー 2026-11-25 承認のモック mock-motor-trend/mock.html の … | racerMeetsOf, motorRankPct, motorRankTier, meetMotorBand, MEET_GAP_DAYS |
 | `src/pure/racerMeetStanding.js` | — | racerMeetStandingOf, barIndexAt, baseRaceIdOf |
 | `src/pure/racerModel.js` | — | makeRacer, makeRacerSeriesPoint |
@@ -478,7 +478,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/racerSeasonStats.js` | — | getSeasonStatsUrl, isRacerPageNotFound, derivePeriodLabel, parseSeasonStatsHtml, scrapeSeasonStats ほか2件 |
 | `scripts/lib/racerSexRows.js` | 選手の性別の表 racer_sex（214）の書き手。fan（期別成績、1=男・2=女）から、選手1人に1行を書く。 | buildRacerSexRows, planRacerSexWrites, syncRacerSex, RACER_SEX_TABLE |
 | `scripts/lib/racerSnapshotPlan.js` | 選手ページのスナップショット（BOA-848）を、このビルドで作るか・どの選手を作るかを決める。 | planRacerSnapshots, canSaveRacerSnapshot, decideRacerSnapshotSource, sourceChangedDuringCopy, olderIso ほか4件 |
-| `scripts/lib/racerStRankingJob.js` | スタートの速さランキングの元の表（racer_st_ranking）を毎朝数え直す（api/cron/racer-st-ranking.js）。 | racerBands, buildRankingRows, checkYesterdayResults, racerIdRange, runRacerStRankingJob ほか3件 |
+| `scripts/lib/racerStRankingJob.js` | スタートの速さランキングの元の表（racer_st_ranking）を毎朝数え直す（api/cron/racer-st-ranking.js）。 | racerBands, buildRankingRows, checkYesterdayResults, racerIdRange, collectLatestF ほか5件 |
 | `scripts/lib/racerStStats.js` | 選手のST統計（racer_aggregated_stats の avg_st / avg_st_last_30 / st_stddev / | countsAsStart, computeRacerStStats, fetchRacerEntries, fetchStartTimingsForEntries, RECENT_ST_WINDOW ほか1件 |
 | `scripts/lib/raceresultBackfill/io.js` | 結果のページの気象の取り直し（段2a）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/wea… | listTargets, hasWeatherTable, writeWeather, listStoredRaceIds, listStoredRow |
 | `scripts/lib/raceresultBackfill/job.js` | 結果のページ（raceresult）の気象の取り直し（段2a）のジョブ。api/cron/raceresult-backfill.js が共通ラッパの run … | runRaceresultBackfill, RACERESULT_BACKFILL_JOB, initialCursor |
@@ -859,4 +859,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 817 ファイル / export 4358 件。
+対象 817 ファイル / export 4361 件。
