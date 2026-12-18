@@ -261,3 +261,12 @@ G3 を決める前に測る（読み取りだけ）: `SHOW effective_io_concurre
 
 ### ADR-0113 の追記案
 決定4: 「CLUSTER か INCLUDE の索引」の取り消し。RLS の式: race_facts を `@>`、run_facts の EXISTS を `IN (SELECT … @> …)` に替える理由（leakproof・行ごとの pkey 引き）と、通す範囲が変わらないこと。索引: race_facts_racer_ids_gin（fastupdate=off、CONCURRENTLY を手で）。G3 を採るなら追記(2) を覆す理由（冷えた1回目の同期の読みの算数・範囲6列・二重の値を同じ組み立てで作る・一致の SQL・移す間は o の副問い合わせへ戻る・「boats に列を足すときはこの ADR を見直す」）。見直しの契機の測り方: 「anon・冷えた1回目・走数が最大の選手」。決定4の本文は今も「関数に SET 句」「race_facts は EXISTS」と書いてあるので、追記のとき「追記で置き換え」の注を付ける。
+
+## TIMING ON の仮確かめと、見積もりの訂正（窓口、claude_ro、2026-12-18 17時前。選手 3946・2379走・冷えていた）
+- `effective_io_concurrency` = 200。`arraycontains` の `proleakproof` = false（審査の P1 の前提どおり）。
+- 全体 4608ms。段ごと: run_facts r の Bitmap Heap（InitPlan、Heap Blocks 1906、read 1474）約 1663ms＝**約 1.1ms/read**。race_facts_pkey の Bitmap Index Scan は 3217ms で終わり、InitPlan を引いて約 1554ms（read 2087＝**約 0.74ms/read**）。race_facts の Bitmap Heap の段は 3219→4607 の約 1388ms（heap の read は 3471−2087＝約 1384、Heap Blocks 1809＝**約 1.0ms/read**）。
+- **訂正**: 審査の見積もりは「先読みの効く読みは同期の約 0.26 倍」としたが、eic=200 でも **Bitmap Heap の読みは約 1.0〜1.1ms/read で、先読みの効きは見えない**。r の heap（約 1.66s）と race_facts の heap（約 1.39s）＝約 3.05s は、G1 でも消えない。
+- 読み直し（推測）: G1＋ポリシーの書き換えで消えるのは pkey の約 1.55s だけ。この測りには o 側（他の5艇、葉 約 2000 回＝約 1.5〜2s）が入っていないので、**G1＋ポリシーの書き換えの冷えた1回目は約 5 秒前後**（3.05s＋o 側＋温まった後の CPU 約 0.5s）。**G3 を足しても約 3.5 秒前後（3.05s＋CPU 0.5s）で、3 秒を切らない見込み**。審査の「G3 で約 1.0〜1.5s」は先読みが効く前提だったので取り下げる。
+- 3 秒に届きうる組み合わせ（すべて推測）: **G1＋ポリシーの書き換え＋G3＋B2（r の被覆索引）**。G3 で o の読みが消えると、B2 の理由（r の heap が o の heap を温めている）がなくなり、r の heap 約 1.66s を index-only で消せる（`run_facts (racer_id, race_id) INCLUDE (画面が読む列)`。列が増えると索引の作り直し）。残りは race_facts の heap 約 1.39s＋GIN の数ページ＋CPU 約 0.5s で約 2〜2.5s の見込み。表に索引と列を足すので、G3 とあわせて審査し直す。
+- ほかの手の見え方: **G5（キャッシュ・Compute の増強）は 2表合計 885MB が shared_buffers 512MB を超える**ので、prewarm だけでは収まらず、Compute を上げる前提（費用はオーナーの判断）。**G6（打ち切り後に1回取り直す）と G7（CDN）は、冷えた1回目そのものは速くならない**。
+- 結論（推測）: **索引と本文の直しだけでは、冷えた1回目を 3 秒未満に確実に収める手は見えていない**。G1 を単独で進めても効かない（上の審査）ので、**G1 の索引は先に作らず、方針をオーナーが決めてから**にする。選択肢: (a) G1＋ポリシー＋G3＋B2 の全部を、冷えた EXPLAIN で段階的に確かめながら進める（表・RLS・ADR の変更が多い）、(b) Compute の増強（G5）、(c) 画面側で受け入れる（初回は打ち切り→取り直し、G6。R-34 P2 以降の体験の判断）。
