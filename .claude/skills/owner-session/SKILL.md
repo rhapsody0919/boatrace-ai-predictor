@@ -222,8 +222,8 @@ DB設計時の ER 図は DDL から作る（`verify-plan-erd` が見る）。
 
 オーナーは「マージしてよいか」を PR ごとに聞かれない（2026-11-23 決定、11-30「戻して」）。下の 1〜4 を満たした PR を、窓口が `node scripts/maintenance/window-pr.js land <番号>` で入れる（番号を1本ずつ名指しする。道具が CI を待ち、1〜4・止め置き・定時の前後の凍結を見て、名義 ryujin-maker で `--match-head-commit` 付きで入れる。判定は `scripts/maintenance/windowPrRules.js`）。作り手のセッションは AGENTS.md の安全の6でマージしない。条件がそろったら PR 番号を窓口に知らせる。1時間ごとの見回りは `window-pr.js sweep`（読むだけ）
 
-1. 壊れていない: 必須の check（e2e・verify・ml-tests・guard-weakening）が全部緑
-2. 試験・守りを弱めていない: `guard-weakening` が緑（必須の check。赤は窓口が差分で通すことはできず、作り手が直すか、誤りの赤ならオーナーが GitHub で迂回してマージする。同じ誤りの赤の型が2回出たら検査の方を直す票を立てる）
+1. 壊れていない: 必須の check（e2e・verify・ml-tests）が全部緑（`guard-weakening` は 2026-12-17 に必須から外れた。ADR-0118。2 で見る）
+2. 試験・守りを弱めていない: `guard-weakening` が緑。赤は、反転をオーナーがチャットで承認したときだけ `OWNER_APPROVED=1` で通す（ADR-0118 の決定2）。**試験の期待の書き換え（許す型）は窓口の判断**（オーナー 2026-12-18「試験の期待を書き換えるのも私の判断が必要になっているが不要です」）: 窓口が `WINDOW_GUARD_PASS=1` で通す。許す型は試験名が消えた・expect が減った・spec を消した・verify の決まりの変更だけで、skip・only の増加・【分けよ】・【弱め】は通さない。条件と手順は `docs/operation/guard-weakening-unrequire-owner-steps.md` の「窓口の判断の道」（ADR-0118 の決定2を改めた ADR）。同じ誤りの赤の型が2回出たら検査の方を直す票を立てる
 3. ファンにとって問題なく使いやすい: 画面が変わる PR は、設計に関わっていないサブエージェント `boatrace-fan-reviewer` の評価で P0・P1 が0。評価には 375px と 1440px の撮りを渡す（PC の決まりは `docs/reference/design-system.md` の「PC（1200px 以上）」）。PR のコメントに「ファン評価: N周、P0 0・P1 0」と書く。画面が変わらない PR は飛ばす
 4. GitHub の守る場所（`.github/CODEOWNERS` に当たるパス）を触らない。触る PR は GitHub がオーナーの承認を求める
 
