@@ -49,7 +49,10 @@
 .today-caution-venues-pair .today-caution-venues thead th:not(:first-child),
 .today-caution-venues-pair .today-caution-venues td { width: auto; }
 .today-caution-venues-pair .today-caution-venues thead th:first-child,
-.today-caution-venues-pair .today-caution-venues th[scope="row"] { width: 4.5rem; }
+.today-caution-venues-pair .today-caution-venues th[scope="row"] { width: 4rem; }
+/* 列が約 80px なので札（「! 崩れやすい」）が隣に触れないよう、左右の余白を詰める */
+.today-caution-venues-pair .today-caution-venues th,
+.today-caution-venues-pair .today-caution-venues td { padding-left: 0.15rem; padding-right: 0.15rem; }
 .today-caution-races {
   list-style: none;
   margin: 0;

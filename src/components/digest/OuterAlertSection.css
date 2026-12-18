@@ -87,7 +87,9 @@
   /* 開いた畳みは隣のカードの高さまで（TodayFold.css）。開いたカードだけ縦の flex にして、一覧を残りの高さで送る */
   .outer-alert__card:has(.today-fold--scroll[open]) { display: flex; flex-direction: column; }
 }
-/* 1600px 以上は外枠・新人の行を 600px で止める。720px だと外枠 1680px の1列（約 820px）で名前と右の%が離れ過ぎる（P2、2026-12-18） */
+/* 1600px 以上は /today の外枠・新人の行を 600px で止める（トップの --top と、.outer-alert の外の AI 予想の行は 720px のまま）。720px だと外枠 1680px の1列（約 820px）で名前と右の%が離れ過ぎる（P2、2026-12-18） */
 @media (min-width: 1600px) {
-  .morning-digest .outer-alert__list, .morning-digest .outer-rookie__list, .morning-digest .outer-alert__more { max-width: 600px; }
+  .outer-alert:not(.outer-alert--top) .outer-alert__list,
+  .outer-alert:not(.outer-alert--top) .outer-rookie__list,
+  .outer-alert:not(.outer-alert--top) .outer-alert__more { max-width: 600px; }
 }
