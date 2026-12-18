@@ -123,7 +123,7 @@ test("要約は数字4つと走数だけ。着順のチップも、表の下の�
   for (const g of groups) {
     expect(g.items, "切れた節も、切れていない節も要約は数字4つ").toBe(4);
     expect(g.text, "母数は「N走中1着k回」").toMatch(/\d+走中1着\d+回/);
-    expect(g.text, "母数は「N走中3連対k回」").toMatch(/\d+走中3連対\d+回/);
+    expect(g.text, "母数は「N走中3着以内k走」").toMatch(/\d+走中3着以内\d+走/);
     expect(g.ref, "6走未満の値がある節だけ「参考値」の札").toBe(g.thin > 0);
     if (g.cont) expect(g.text, "切れた節は続きの文に節の全走数（全N走）を添える").toMatch(/全\d+走/);
   }
