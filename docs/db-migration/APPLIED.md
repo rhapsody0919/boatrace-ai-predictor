@@ -278,4 +278,5 @@
 | 239 | 239_racer_recent_form.sql | 適用済み（2026-12-18、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/50194095798、sha256: `18ee831f043097a4…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 238 | 238_racer_technique_365.sql | 適用済み（2026-12-18、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/50194592721、sha256: `14cead8c87b8e95a…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | 240 | 240_racer_st_ranking_f_count.sql | 適用済み（2026-12-18、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/50233561601、sha256: `7333cd1977842b01…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
+| 241 | 241_article_ro_readonly_role.sql | 適用済み（2026-12-18、db-apply ワークフローで適用。run: https://github.com/rhapsody0919/boatrace-ai-predictor/actions/runs/50263752459、sha256: `8034193250a199cf…`） | 台帳に行が無かったため db-apply が追加した。変更内容はファイル冒頭のコメントを参照 |
 | （番号なし） | add-defense-distribution.sql | 適用済み | 列 racer_aggregated_stats.defense_distribution・course_race_counts が存在 |
