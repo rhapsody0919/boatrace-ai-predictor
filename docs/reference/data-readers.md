@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3760 |
+| 読んだファイル | 3763 |
 | 読み書きのあるファイル | 375 |
 | 表の読み手（箇所） | 1092 |
 | 表の書き手（箇所） | 225 |
@@ -2437,7 +2437,7 @@
 - rpc `get_course_win_rate_baseline`: `src/services/venueQueries.js:355`
 - rpc `get_motor_power_sums`: `src/services/motorQueries2.js:175`
 - rpc `get_racer_front_taking_counts`: `src/services/racerQueries4.js:202`
-- rpc `get_racer_runs`: `src/services/racerQueries13.js:16`
+- rpc `get_racer_runs`: `src/services/racerQueries13.js:19`
 - rpc `get_racer_scoped_race_rows`: `src/services/racerQueries4.js:173`
 - rpc `get_slit_course_board`: `src/services/venueQueries3.js:306`
 - rpc `get_waku_nari_baseline`: `src/services/venueQueries4.js:53`
