@@ -99,6 +99,10 @@
     }
   },
   "venueMeetMotors": {
+    "pickedLabel": "Selected motor: {{motor}}",
+    "pickGuide": "Tap a table row or a motor at the chart's right end to make its line bolder",
+    "pickedClear": "Clear selection",
+    "pickRow": "Highlight {{motor}} in the chart",
     "title": "Motors this meet",
     "thisMeet": "this meet",
     "desc": "{{count}} motors used in {{meet}}. Totals since the motor change ({{since}}) through the previous meet",

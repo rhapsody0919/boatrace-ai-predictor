@@ -98,6 +98,10 @@
     }
   },
   "venueMeetMotors": {
+    "pickedLabel": "選んだ号機: {{motor}}",
+    "pickGuide": "表の行か図の右端の号機を押すと、その号機の線が太くなる",
+    "pickedClear": "選びを外す",
+    "pickRow": "{{motor}}を図で強調する",
     "title": "今節のモーター",
     "thisMeet": "今節",
     "desc": "{{meet}}に使われる{{count}}機。入れ替え後（{{since}}）から前節までの通算",
