@@ -8,20 +8,14 @@
  *   - perMeet は各機の、その節の最終日までの通算（走数が30未満の節は null）。1機の値は、走を自分で数え直した値と一致する
  *   - 節の取得の失敗は例外のまま（データなしにしない）は query 側の検査が守る
  */
-import {
-  createFakeSupabase,
-  installLocalStorage,
-  registerFakeServiceSupabase,
-  setFakeSupabase,
-} from "./verifyData/fakeServiceSupabase.js";
+import * as fake from "./verifyData/fakeServiceSupabase.js";
 
-registerFakeServiceSupabase();
-installLocalStorage();
+fake.registerFakeServiceSupabase();
+fake.installLocalStorage();
 const failures = [];
-const check = (name, ok, detail = "") => {
-  if (!ok) failures.push(`${name} ${detail}`);
-};
-console.log = console.warn = console.error = () => {};
+// 落ちた確かめの名前を集める（最後にまとめて出す）。取得の中の console は黙らせる
+const check = (name, ok, detail = "") => void (ok || failures.push(`${name} ${detail}`));
+for (const k of ["log", "warn", "error"]) console[k] = () => {};
 
 const V = 13;
 const MEET = "2026-09-25";
@@ -66,7 +60,7 @@ const tables = {
     series(MEET, "2026-09-30"), // 今節（入れない）
   ],
 };
-setFakeSupabase(createFakeSupabase(tables, { scramble: true, project: true, maxRows: 1000 }));
+fake.setFakeSupabase(fake.createFakeSupabase(tables, { scramble: true, project: true, maxRows: 1000 }));
 const { getVenueMeetMotors } = await import("../../src/services/motorQueries9.js");
 
 const got = await getVenueMeetMotors(V, MEET, TODAY);
