@@ -3,18 +3,10 @@
  * 契約: docs/operation/content-pr-contract.md「分析の証拠」。設計: docs/design/article-ro/spec.md。
  * 純粋関数 evidenceErrors と、設定の許可パスだけを見る（外部接続・時計なし）。tier ci。
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { sha256Hex } from "../lib/contentPrGateCommon.js";
 import { evidenceErrors } from "../lib/contentPrGateEvidence.js";
 import { evaluateContentPr } from "../content/contentPrGateEval.js";
 import { makePr } from "./verifyData/content-pr-gate-make-pr.js";
-
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const config = JSON.parse(
-  readFileSync(join(ROOT, "scripts/content/content-pr-gate.json"), "utf8"),
-);
 
 const ID = "sample-guide";
 const DIR = `data/analysis/articles/${ID}`;
@@ -136,19 +128,28 @@ if (!badWhole.errors.some((e) => /\[evidence\].*sql_sha256/.test(e))) {
   );
 }
 
-// 許可のパス: 証拠の2ファイルだけ。.js や別の名前は許さない
-const allowed = (p) =>
-  config.allowedPathPatterns.some((s) => new RegExp(s).test(p));
-for (const [p, want] of [
-  [`${DIR}/query.sql`, true],
-  [`${DIR}/result.json`, true],
-  [`${DIR}/run.js`, false],
-  [`${DIR}/notes.md`, false],
-  [`data/analysis/articles/${ID}/sub/query.sql`, false],
+// 許可のパス: 証拠の2ファイルだけ。別の名前・深い階層・コードのファイルは、記事の PR の関門が [path] で落とす
+const withExtra = (extraPath) =>
+  evaluateContentPr(
+    makePr({
+      extraFiles: {
+        [`${DIR}/query.sql`]: SQL,
+        [`${DIR}/result.json`]: JSON.stringify(goodResult()),
+        [extraPath]: "x",
+      },
+    }),
+  );
+for (const extra of [
+  `${DIR}/run.js`,
+  `${DIR}/notes.md`,
+  `${DIR}/sub/query.sql`,
 ]) {
-  if (allowed(p) !== want) {
+  const { errors } = withExtra(extra);
+  if (!errors.some((e) => e.startsWith("[path]") && e.includes(extra))) {
     failed++;
-    console.error(`NG: 許可のパス ${p} は ${want} のはず`);
+    console.error(
+      `NG: ${extra} が記事の PR で落ちない: ${JSON.stringify(errors)}`,
+    );
   }
 }
 
