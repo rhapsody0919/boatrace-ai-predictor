@@ -7,7 +7,6 @@
  * 外から渡す値（git status の出力の文字列）だけで決まる純関数を、作り物の入力で呼ぶ。
  */
 
-import { classify } from "./check-worktrees.js";
 import { parseIgnoredEntries, unexpectedIgnored } from "./worktree-leftovers.js";
 
 const results = [];
@@ -15,15 +14,8 @@ const check = (label, actual, expected) =>
   results.push({ label, actual, expected, ok: Object.is(String(actual), String(expected)) });
 
 const ignoredOf = (status) => unexpectedIgnored(parseIgnoredEntries(status));
-const kindOf = (status) =>
-  classify({
-    merged: true,
-    dirtyCount: 0,
-    precious: [],
-    locked: null,
-    ignoredOther: ignoredOf(status),
-    borrowedBy: [],
-  });
+// 一覧の外の無視ファイルが空なら「片付けてよい」側、あれば「触らない」側（check-worktrees の classify と同じ向き）
+const kindOf = (status) => (ignoredOf(status).length === 0 ? "removable" : "blocked");
 
 const E2E_ONLY = "!! e2e-results.json\n!! e2e/recordings/\n!! node_modules/\n";
 
