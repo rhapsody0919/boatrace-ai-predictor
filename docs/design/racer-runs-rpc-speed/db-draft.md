@@ -69,11 +69,35 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
 
 読み分け: 2回目が 1 秒を下回る → **主因は冷えた読み（I/O、仮説4）**。RLS を通さない役でも 5.5 秒なので、RLS（仮説1）は主因でない。**未測定**: RLS を通した anon の版（RLS の分は上乗せ）、PREPARE の generic/custom、3列だけの版。
 
-選ぶ案（推奨）:
-1. **まず測りを足す（読み取りだけ・安い）**: anon で1回目・2回目（RLS の上乗せの有無）、別の選手（同じくらい走数が多く、まだ読まれていない選手）の1回目。これで「冷えた読みは選手ごとに毎回起きるか（＝最初に見た人が3秒を超える）」が決まる。
-2. **B（列を絞る）と C2（boats を1回の結合）を一緒に出す（本文だけ。表・索引・RLS は変えない）**。理由: 読みの大半は race_facts と o の索引・heap（read 3605＋2081＝約74%）で、r の heap（1996）は約26%。B2（r だけの被覆索引）は効きが最大でも約4分の1で、表に索引を足す審査が要るので後回し。C2 は ST 2433 回の入れ子を1回の走査にして、読みを race_id 順にまとめ（ランダムな読みを減らす見込み、未測定）、計画を安定させる。B は返す jsonb を小さくして集約・転送を減らす（読みは減らない）。
-3. **効果の確かめは冷えた1回目で**（2回目だけで合格にしない）。1回目が 3 秒を超えるなら、本文の直しだけでは足りない＝ADR-0113 の見直し（呼ぶ側の事前の読み・事前に表へ置く案の再検討）をオーナーに上げる。この案は「温まった後の所要を 1 秒以下」にはできるが、**冷えた1回目を 3 秒未満にする保証は無い**（推測）。
-4. R-34 の P2 以降は、3 の確かめが済むまで止めたまま。
+### 審査の結論（system-architect、2026-12-18。C2 の下書きと上の測りに対して）
+- **C2 は冷えた読みを減らさない（ほぼ確実）**。効くとしても温まった後の SubPlan 2433 回の起動ぶん（数十 ms の見込み、推測）だけ。読むページ数は変わらず、o 側の索引の葉を同じ数だけ引く（半結合の入れ子の索引引きなら）。「race_id の順にまとめて不規則な読みを減らす」も効かない（今も r が Bitmap Heap Scan の物理の順で出るので、o を引く順はすでに上がり順）。race_facts の読み（3605）は C2 でも変わらない（JOIN のまま）。むしろ mine が2回参照され MATERIALIZED の CTE になり、boats は GROUP BY の副問い合わせなので結合の条件が押し込まれず、計画の選び肢が増える（Seq Scan に化けると冷えが大きく悪化する）。**推奨から外す。残すなら、冷えた1回目で Seq Scan に化けていないことの確認を条件にする。**
+- **B2（r だけの被覆索引）の効きは約4分の1でなく、ほぼ0の見込み**。r の heap（1996）は消えるが、今は r の heap が o の heap を温めている（kb は race_id 順に入り、同じレースの6艇は同じ heap ページ）ので、o の heap が冷えて同数の同期の読みが増える。o の索引も被覆にしても o の葉の約2000は残る。**外す。**
+- **ADR-0113 決定4 の `CLUSTER run_facts USING (racer_id, race_id)` は 213 の後は逆効果**（1レースの6艇が6人の塊に散り、o の heap が1レースあたり約5ページの冷えた読みになる。約+1万、算数による推測で未測定）。ACCESS EXCLUSIVE のロックも要る。ADR に「取り消す」の追記が要る。
+- 同値: C2 の SQL は旧本文と jsonb で同値。plpgsql の `SELECT … INTO v_rows FROM (WITH … SELECT …) u;` は正しい。**同じレースに本人の走が2つある行の順だけは旧版でも不定**なので、旧新の両本文を `ORDER BY u.race_id, u.boat_number` にそろえる（旧版が不定なので振る舞いは悪くならない）。DISTINCT は IN が半結合なので要らない（害は無い）。
+- 冷えの中身（推測。分けた実測は無い）: 遅いのは入れ子の索引引き約5,700回の同期の読み（btree の葉は先読みされない、約1ms/回）。内訳は race_facts_pkey の葉約1300＋heap約1900、o の run_facts_pkey の葉約2000。r の Bitmap Heap Scan は先読みが効いて軽い（約0.26ms/回）。**race_facts の 3605 の内訳は未測定**（Index Scan の Buffers は葉と heap の両方）。
+- 3 秒を切るための算数（推測）: 同期の読みを約2000回未満にしない限り、約2400走の選手は冷えた1回目で 3 秒を超える。**本文の直しだけでは届かない見込みが高い**。ADR-0113 の見直しの契機（3秒を超え始めたとき）はすでに満たしている。
+
+冷えを実際に減らす手（効きは推測、ADR との関係つき。選ぶのはオーナー）:
+
+| 手 | 冷えへの効き | ADR-0113 との関係 |
+|---|---|---|
+| G1 race_facts に GIN (racer_ids) を足し、本文に `f.racer_ids @> ARRAY[p_racer_id]` を足す | race_facts の葉約1300が消え、heap は Bitmap の先読みに乗る。約3.6s → 約0.5s（推測） | 反しない（索引を足すだけ、RLS は変えない）。表を触るので別の審査と `CREATE INDEX CONCURRENTLY`（232 の形） |
+| G2 o を `race_id = ANY(v_ids)` の Bitmap で読む | o の heap はもとから hit なので、葉約2000は残る。小さい | 反しない |
+| G3 同じレースの6艇の8列を race_facts に配列で持つ | o の読みが全部消える。G1 と合わせて約2400走でも約1s（推測） | **反する**（追記(2)「顧みた案」で退けた）。覆すなら追記が要る |
+| G4 p_to を足し、窓を年ごとに並べて呼ぶ／新しい窓から順に読む | 1回の文が短くなり、並べた読みで I/O が重なる。接続が増える | 決定4 には反しない。#4261 と、出ている古い版（最大約12時間）との両立が論点（今の引数は p_from だけなので、p_to を足すと別の多重定義が要る）。製品の判断 |
+| G5 pg_prewarm・Compute を Medium へ | 表と索引が全部キャッシュに収まるなら根本の解決 | 反しない。費用はオーナーの判断。大きさは未測定 |
+| G6 画面が打ち切りの後に1回だけ取り直す | 打ち切られた文の読みはキャッシュに残るので2回目は速い見込み（未検証） | 反しない。待ちは約6秒 |
+| G7 中継の CDN（ADR-0116）に載せる | 2人目からは速いが、最初の1人は 3 秒のまま | 反しない。冷えの直しにはならない |
+
+C1・E・anon の 3 秒を上げる（全 RPC の守りを緩める）は推さない。
+
+ADR-0113 の見直しの論点: (1) 冷えた1回目に 3 秒を約束するのか、G6 のように取り直して成功すればよいのか (2) 追記(2)「6艇の値は race_facts に配列で持たない」を測りの結果を踏まえて覆すか（G3） (3) 「窓を区切らない」（#4261）を、取得の上で窓を分けて順に読む形で満たしてよいか（G4） (4) CLUSTER の手当ての取り消し (5) G5 の費用。どの手を選んでも追記は要る。
+
+次の測り（読み取りだけ。窓口が claude_ro で。G1 を選ぶ前に）:
+- `SELECT pg_size_pretty(pg_total_relation_size('public.run_facts')), pg_size_pretty(pg_total_relation_size('public.race_facts')); SHOW shared_buffers; SHOW effective_io_concurrency;`（G5 の見込み）
+- race_facts の読みの内訳: 1回の呼び出しの前後の `pg_statio_user_tables.heap_blks_read` と `pg_statio_user_indexes.idx_blks_read`（race_facts・run_facts とそれぞれの索引）の差（ほかの負荷の雑音が入るので目安）
+- G1 の仮の確かめ: まだ読まれていない選手の race_id の配列で、`SET enable_indexscan = off` のうえ `EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM race_facts WHERE race_id = ANY('{…}')`（SET はその接続の中だけ）
+- anon の冷えた1回目（下のオーナーの1文）
 
 ### 追加の測り（窓口、claude_ro、2026-12-18 16時台）と、オーナーに流してもらう1文
 - 別の選手 3746（2364走、未読）の1回目: 3961.7ms（TIMING OFF）、Buffers hit=14329 read=6813（内訳 r heap 1812＋index 22、race_facts 3215、o 側 1786）。**冷えは毎回起きる**（4189 の 5.5 秒と同じ形）。
@@ -94,12 +118,14 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
 **B. 返す列を画面が使う物だけにする**: `tablesFromRacerRuns` と `buildRacerScopedRaceRows` が読む列だけを `jsonb_build_object` で明示し、`r.*`・`to_jsonb(f)` をやめる。列を足すたびに関数の作り直しが要る（215・222・223 の注釈は「to_jsonb(f) で全列を返す」前提）ので、**列の一覧を src/pure に置き、関数と同じ PR で照らす verify を付ける**。出ている古い版が最大約12時間動く（AGENTS.md の配備）ので、**絞る列は新しい版と出ている版の両方が読む列の和集合**にする。出す範囲を狭めるだけなので安全の面は問題ない。
 
 **B2. 被覆索引（主因が I/O のとき。表を触るので別の審査）**: B で列を絞ったうえで、r の読みを heap に行かせない `(racer_id, race_id) INCLUDE (...)` の索引を検討する。f と o の読みは残る。なお ADR-0113 決定4 の手当て「`CLUSTER run_facts USING (racer_id, race_id)`」は、213 で boats が入った後は同じレースの6艇が6ページに散って o の読みが増える逆効果になりうる（推測、未測定）。**この食い違いは ADR-0113 への追記の候補**。
+  - **審査（2026-12-18）: ほぼ効かない見込みで外す**（上の「審査の結論」）。
 
 **C2. boats を副問い合わせでなく1回の結合にする**: 本人のレース ID の集合に対して `run_facts o` を1回読み、`race_id` でまとめる。入れ子 2433 回が1回の走査になり、計画が安定する。RLS の評価の行数は同じで、安全の面は INVOKER＋RLS のままなので問題ない。**同じレースに同じ選手の走が2つある場合（racerRunsTables.js）があるので、本人のレース ID の集合は DISTINCT にする**（しないと boats が重なる）。
+  - **審査（2026-12-18）: 冷えた読みを減らさない。推奨から外す**（上の「審査の結論」）。
 
 **却下（ADR と verify に反する）**
 - **C1（SECURITY DEFINER の内側の関数）**: ADR-0113 決定4 は「SECURITY DEFINER は使わない」で、却下した選択肢にも載っている。INVOKER の外側から呼ぶには内側を anon に開くしかなく、`verify-migration-rls` の規則7（DEFINER を anon／authenticated／PUBLIC に開かない）に当たり、これを緩めるのは作り手には禁止（AGENTS.md 安全の4）。内側の引数を race_id の集合にすると匿名が任意のレースの6艇を引け「1選手分だけ」が崩れ（P0 相当）、racer_id だけにすると全体を DEFINER にするのと同じになる。選ぶなら ADR の改定とオーナーの判断が要る。
-- **D（窓を年ごとに分けて呼ぶ）**: 取得が増え（Egress）、R-34 の「窓を区切らない」（#4261）と食い違う。
+- **D（窓を年ごとに分けて呼ぶ）**: Egress は窓が重ならなければ合計は同じなので理由にしない（審査）。本当の論点は、p_to を足すと引数の形が変わり古い版（最大約12時間）との両立に別の多重定義が要ること、R-34 の「窓を区切らない」（#4261）との関係（上の G4）。
 - **E（選手ごとの走を表に置く）**: ADR-0113 が避けた二重の正本。
 
 **目標**は、anon の statement_timeout（3 秒）に対し **1 秒以下（最大の選手・p_from 2019。窓口の目安、根拠なし）**。5.4 秒から約 5 倍以上の短縮で、A・B だけで届く保証は無く、主因が I/O なら本文の直しだけでは 3 秒を切れない見込みが高い（推測）。3 秒を超えたまま進める場合は ADR-0113 への追記が要る（見直しの契機が「3秒を超え始めたとき」）。超える間は R-34 の P2 以降（読みの置換）を出さない。
@@ -125,7 +151,7 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
 関数の本文だけを替える（引数・戻り値・権限は 213 のまま）。`to_jsonb(u)` の中身は旧版と同じ（r.* ＋ race ＋ boats）で、戻り値の jsonb は選手ごとに一致するはず（**未検証。マイグレーションの PR で、旧本文と新本文を PGlite の同じ表に当てて jsonb が一致することを verify で見る**。同じレースに同じ選手の走が2つあるデータと、boats が空になるレースを含める）。
 
 ```sql
-  SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.race_id), '[]'::jsonb)
+  SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.race_id, u.boat_number), '[]'::jsonb)
     INTO v_rows
     FROM (
       WITH mine AS (
@@ -153,6 +179,6 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
     ) u;
 ```
 
-- 旧版との同値の理由: 副問い合わせ `WHERE o.race_id = r.race_id` を、本人のレース ID の集合（DISTINCT）への1回の `GROUP BY race_id` に替えただけ。ある走の boats が見つからない（RLS で見えない）ときは、旧版の副問い合わせも NULL、こちらも LEFT JOIN で NULL（キー `boats` は両方に残る）。同じレースに本人の走が2つあるときも、2行それぞれに同じ boats が付く。
+- 旧版との同値の理由: 副問い合わせ `WHERE o.race_id = r.race_id` を、本人のレース ID の集合への1回の `GROUP BY race_id` に替えただけ。ある走の boats が見つからない（RLS で見えない）ときは、旧版の副問い合わせも NULL、こちらも LEFT JOIN で NULL（キー `boats` は両方に残る）。同じレースに本人の走が2つあるときも、2行それぞれに同じ boats が付く。
 - RLS・INVOKER は変えない（o の読みは今までどおり RLS を通る）。
 - **B（列を絞る）はこの下書きに入れない**: 読みを減らさない（heap は行ごと読む）ので冷えには効かず、画面が読む列の一覧は R-34 P2 以降で増える（今の `racerRunsTables.js` が読むのは boat_number・f_count・finish_rank・is_late_start・race_date・racer_class と race の payout_win・race_status・technique だけで、`buildRacerScopedRaceRows` など後の読み手は含まない）。列を絞ると読み手を足すたびに関数の作り直しが要る。冷えの測り（上の1文）の後、返す量（`pg_column_size`）が問題と分かったときに別の案で出す。
