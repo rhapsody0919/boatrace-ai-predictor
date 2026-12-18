@@ -154,6 +154,8 @@ export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () 
                   <polyline className="vmm-avg" points={b.avg} />
                 </g>
               ))}
+              {/* 平均の点線は2節以上続く所だけ。1点のときは平均にも点を1つ（札だけが浮かない） */}
+              {lastA >= 0 && bandPaths(spreads, x, y).length === 0 && <circle className="vmm-avg-dot" cx={x(lastA)} cy={y(avgs[lastA])} r="3" />}
               <TrendSeries tone="muted" picked {...shapesOf(vals, x, y)} dots={vals.flatMap((v, i) => (v == null ? [] : [[x(i), y(v)]]))} />
               {pickI != null && <line x1={x(pickI)} x2={x(pickI)} y1={PAD.t} y2={H - PAD.b} className="tl-pick-line" />}
               {ends.map((e) => (

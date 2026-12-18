@@ -253,3 +253,6 @@
 .vmm-trend .vmm-end.is-picked .tl-end-value {
   font-weight: 700;
 }
+.vmm-trend .vmm-avg-dot {
+  fill: var(--text-secondary);
+}
