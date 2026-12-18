@@ -49,8 +49,11 @@
 .today-caution-venues-pair .today-caution-venues thead th:not(:first-child),
 .today-caution-venues-pair .today-caution-venues td { width: auto; }
 .today-caution-venues-pair .today-caution-venues thead th:first-child,
-.today-caution-venues-pair .today-caution-venues th[scope="row"] { width: 4rem; }
-/* 列が約 80px なので札（「! 崩れやすい」）が隣に触れないよう、左右の余白を詰める */
+.today-caution-venues-pair .today-caution-venues th[scope="row"] { width: 3.6rem; }
+/* 「! 崩れやすい」の札（約 100px）が収まる幅を、その列と「中くらい」（約 78px）の列に渡す。「堅め」は余り（札が隣の列に触れた、審査 2周目） */
+.today-caution-venues-pair .today-caution-venues thead th:nth-child(2) { width: 6.5rem; }
+.today-caution-venues-pair .today-caution-venues thead th:nth-child(3) { width: 5rem; }
+/* 列が狭いので札（「! 崩れやすい」）が隣に触れないよう、左右の余白を詰める */
 .today-caution-venues-pair .today-caution-venues th,
 .today-caution-venues-pair .today-caution-venues td { padding-left: 0.15rem; padding-right: 0.15rem; }
 .today-caution-races {

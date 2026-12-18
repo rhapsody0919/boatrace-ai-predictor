@@ -115,6 +115,19 @@ test(`/today PC: ${width}px の会場の表は右の欄からはみ出さない�
   expect(edge.count, "1900px 未満は1枚").toBe(width < 1900 ? 1 : 2);
   for (const r of edge.tables) expect(r, "表の右端は右の欄・外枠の内").toBeLessThanOrEqual(Math.min(edge.box, edge.frame) + 1);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
+  if (width >= 1900) {
+    // 頭の札（「! 崩れやすい」等）が自分の列に収まる。はみ出すと隣の列に触れて「崩れやすい中くらい」と読める
+    const clipped = await page.evaluate(() =>
+      [...document.querySelectorAll(".today-caution-venues thead th")].flatMap((th) => {
+        const b = th.firstElementChild;
+        if (!b) return [];
+        const c = th.getBoundingClientRect();
+        const r = b.getBoundingClientRect();
+        return r.left < c.left - 1 || r.right > c.right + 1 ? [`${th.textContent}: 札 ${Math.round(r.width)}px 列 ${Math.round(c.width)}px`] : [];
+      }),
+    );
+    expect(clipped, "札が列からはみ出す").toEqual([]);
+  }
 });
 }
 
