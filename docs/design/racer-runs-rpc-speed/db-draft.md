@@ -1,0 +1,96 @@
+# get_racer_runs の所要を縮める（DB の変更の案）
+
+> **未審査の案。適用の根拠にしない。** マイグレーションは作り手が作らない（AGENTS.md 安全の3）。この案を system-architect に通したうえで、オーナーが許した形で SQL を出す。
+> 依頼: 取りまとめ（R-34 の前提の確認、2026-12-17）→ 窓口 2026-12-18「get_racer_runs の EXPLAIN の結果から、直し方（索引・temp に溢れる所・返す列の絞り）を案にして」。
+> 本文の「実測」は窓口が本番で読み取りだけで取った値。「仮説」は未検証で、下の測りで確かめてから選ぶ。
+> 審査: system-architect 2026-12-18（打ち切りの秒数・測り方・C1 の却下・順序の保証・戻しの確かめを本文に反映済み。残りは測りの結果待ち）。
+
+## 実測（窓口、2026-12-18、SET ROLE anon・racer_id 4189（2433走）・p_from 2019-01-01）
+
+`SELECT get_racer_runs(4189, '2019-01-01')` の Execution Time **5377.8 ms**、Buffers shared hit=64400 read=7059、temp read/written=836 ページ（約6.5MB）。**anon の statement_timeout は 3 秒**（窓口が pg_roles で確認、2026-12-18。authenticated・authenticator は 8 秒。PostgREST は成り代わった役の値を当てる）。サイトからの呼び出しは anon なので、**この選手では 3 秒で打ち切られて失敗する**（5.4 秒 > 3 秒）。
+関数（plpgsql）の中の計画は Function Scan で見えない。R-34 の画面は「選手の窓は区切らない」（#4261、2026-12-04）ので、p_from は kb の始まり（2019-04）で呼ぶのが通常になる＝**この値は最悪でなく標準**。過去の走の画面をこの関数に切り替える（R-34 の P2 以降）前提として、3 秒を十分に下回る形に直す。
+
+## 何が遅いかの仮説（未検証。当たりやすさは測りで決まる。番号は旧版のまま）
+
+関数の本文（213）の形: `run_facts r`（本人 2433 行）に `race_facts f` を JOIN し、行ごとの副問い合わせで同じレースの `run_facts o`（6艇）を `jsonb_agg` し、全体を `jsonb_agg(... ORDER BY race_id)` する。
+
+4. **冷えた読み（I/O）**。read=7059 の不規則な読みが主因かもしれない。Small の DB（db-operations.md）で 0.5〜1ms/回なら数秒になる（推測）。kb は race_id 順に入るので、レース1つにつき f と o の heap が最低約2ページ。**2回目が速ければ主因はこれで、A〜C は効きが小さい**。
+1. **RLS の EXISTS が他の5艇の行ごとに走る**。`run_facts` のポリシー（213）は `racer_id = 設定 OR EXISTS (SELECT 1 FROM race_facts f WHERE f.race_id = run_facts.race_id AND 設定 = ANY (f.racer_ids))`。副問い合わせの `o` のうち本人以外の約5行は EXISTS に進む（race_facts 自身のポリシー `設定 = ANY (racer_ids)` も掛かる）。2433×5 ≒ 12,000 回の主キー引き。hit=64400 は約26 ページ/走で矛盾しないが、hit は温かければ1回数µs で、**12,000 回だけで数秒にはなりにくい**（推測）。EXISTS は OR の中なので半結合にならず SubPlan になる。計画しだいで hashed SubPlan（race_facts を1回 Seq Scan）にもなりうる。
+2. **temp 836 ページ**。集約の ORDER BY の並べ替えが work_mem（既定 4MB）を超えた、または Hash Join の溢れ（Batches>1）。決め打ちしない。
+3. **返す列が多い**。`r.*`・`to_jsonb(f)` は全列で、画面が使うのは一部（`tablesFromRacerRuns` が読む列）。
+
+plpgsql の中の文は同じ接続で5回を超えると generic plan に移りうる。generic では `race_id >= $2` の見積もりが変わり、race_facts との結合が Hash Join＋Seq Scan に化けうる。**直書きの値の EXPLAIN は custom plan で、本番の経路とは違いうる**。
+
+## 測り方（オーナーが、窓口が 5377ms を取ったのと同じ経路で。読み取りだけ）
+
+SQL Editor は最後の文の結果しか出さない（db-operations.md）ので、BEGIN〜ROLLBACK 型は渡さない。Editor の接続に役や設定を残す形（`set_config(..., false)`・単独の `SET ROLE`）も使わない。5377ms を取った経路（SET ROLE anon が通った実績のある経路）で、次を測る。
+
+事前（読み取り）:
+- `SHOW server_version;`（仮説2 の見え方が版で変わる。本番の版は文書に記録が無い＝未検証）
+- `SELECT rolname, rolconfig FROM pg_roles WHERE rolname IN ('anon','authenticator','authenticated')`（打ち切りの今の値。3s は 10/31 の記録と 12/18 の窓口の確認）
+- `SELECT proname, md5(prosrc), provolatile, prosecdef, proconfig, proacl, obj_description(oid) FROM pg_proc WHERE proname='get_racer_runs'`（適用前の姿。戻し先の確認を兼ねる）
+- `SELECT racer_id, count(*) FROM run_facts GROUP BY 1 ORDER BY 2 DESC LIMIT 5`（走数が最大の選手。4189 が最大かは未確認）
+
+EXPLAIN（関数の本文の SELECT。`boatai.facts_racer_id` を立てて、anon で）:
+- 本文の直書き版（下の SQL）を**2回続けて**（1回目と2回目の差で仮説4）
+- `PREPARE q(int, date) AS <同じ SELECT の 4189・'2019-01-01' を $1・$2 にしたもの>` を作り、`plan_cache_mode` を `force_generic_plan` と `force_custom_plan` の両方にして `EXPLAIN (ANALYZE, BUFFERS) EXECUTE q(4189, '2019-01-01')`（仮説2 の Hash Join の化けを見る）
+- 副問い合わせの SubPlan／hashed SubPlan、`race_facts` の loops、Agg の `Disk`／Hash の `Batches` を読む
+- 比べ: (a) `to_jsonb(f)`・`r.*` を3列だけにした版（仮説3の上限）、(b) RLS を通さない役（postgres）の版（外の race_facts の RLS も消えるので、**仮説1だけでなく RLS 全体の寄与の上限**）、(c) `TIMING OFF` の版（時刻の計測の負荷で所要が膨らむ）
+- `SELECT pg_column_size(get_racer_runs(4189,'2019-01-01'))`（返す量。仮説3と Egress）
+- SET ROLE では役の設定（statement_timeout・work_mem）が当たらないので、EXPLAIN の SETTINGS と rolconfig を並べて記録する
+
+```sql
+-- 関数の本文の SELECT（213 と同じ。直書き版）
+EXPLAIN (ANALYZE, BUFFERS, SETTINGS)
+SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.race_id), '[]'::jsonb)
+  FROM (
+    SELECT r.*,
+           to_jsonb(f) - 'race_id' - 'era' - 'race_date' - 'built_at' - 'rule_version' AS race,
+           (SELECT jsonb_agg(jsonb_build_object(
+                     'boat_number', o.boat_number, 'racer_id', o.racer_id, 'course', o.course,
+                     'start_timing', o.start_timing, 'is_flying', o.is_flying,
+                     'finish_mark', o.finish_mark, 'finish_rank', o.finish_rank,
+                     'exhibition_time', o.exhibition_time) ORDER BY o.boat_number)
+              FROM public.run_facts o WHERE o.race_id = r.race_id) AS boats
+      FROM public.run_facts r
+      JOIN public.race_facts f ON f.race_id = r.race_id
+     WHERE r.racer_id = 4189 AND r.race_id >= '2019-01-01'
+  ) u;
+```
+
+**この数字が出るまで、下の案は選ばない**。
+
+## 案（関数の本文だけ。表・索引・RLS を変えない案から）
+
+読み分け（測りの後）: **2回目が 3 秒を大きく下回る → 主因は I/O**。B（と B2）を中心にし、効かなければ ADR-0113 の見直し（p_from の既定・計算資源・事前に表へ置く案の再検討）をオーナーに上げる。**2回目も遅い → 計画**（Hash Join・hashed SubPlan・Agg の溢れ）に合わせて A／C2 を選ぶ。
+
+**A. 並べ替えを索引の順に任せる**: 内側に `ORDER BY r.race_id` を置き、外の `jsonb_agg` の `ORDER BY` を外す（本番が PG16 以降なら、外側の ORDER BY を残したまま入力を索引の順にして Sort を省かせる手もある。版と計画を見てから）。ただし並べた副問い合わせからの集約の順は「たいてい保たれる」だけで保証ではなく、PGlite で合っても本番の計画（Hash Join 等）で崩れうる。**使い手は race_id 順を前提にする（racerRunsTables.js）ので、A を採るなら `tablesFromRacerRuns` の前で race_id の順に並べ直す純関数を足して守る**（2433 行の並べ替えは安い）。
+
+**B. 返す列を画面が使う物だけにする**: `tablesFromRacerRuns` と `buildRacerScopedRaceRows` が読む列だけを `jsonb_build_object` で明示し、`r.*`・`to_jsonb(f)` をやめる。列を足すたびに関数の作り直しが要る（215・222・223 の注釈は「to_jsonb(f) で全列を返す」前提）ので、**列の一覧を src/pure に置き、関数と同じ PR で照らす verify を付ける**。出ている古い版が最大約12時間動く（AGENTS.md の配備）ので、**絞る列は新しい版と出ている版の両方が読む列の和集合**にする。出す範囲を狭めるだけなので安全の面は問題ない。
+
+**B2. 被覆索引（主因が I/O のとき。表を触るので別の審査）**: B で列を絞ったうえで、r の読みを heap に行かせない `(racer_id, race_id) INCLUDE (...)` の索引を検討する。f と o の読みは残る。なお ADR-0113 決定4 の手当て「`CLUSTER run_facts USING (racer_id, race_id)`」は、213 で boats が入った後は同じレースの6艇が6ページに散って o の読みが増える逆効果になりうる（推測、未測定）。**この食い違いは ADR-0113 への追記の候補**。
+
+**C2. boats を副問い合わせでなく1回の結合にする**: 本人のレース ID の集合に対して `run_facts o` を1回読み、`race_id` でまとめる。入れ子 2433 回が1回の走査になり、計画が安定する。RLS の評価の行数は同じで、安全の面は INVOKER＋RLS のままなので問題ない。**同じレースに同じ選手の走が2つある場合（racerRunsTables.js）があるので、本人のレース ID の集合は DISTINCT にする**（しないと boats が重なる）。
+
+**却下（ADR と verify に反する）**
+- **C1（SECURITY DEFINER の内側の関数）**: ADR-0113 決定4 は「SECURITY DEFINER は使わない」で、却下した選択肢にも載っている。INVOKER の外側から呼ぶには内側を anon に開くしかなく、`verify-migration-rls` の規則7（DEFINER を anon／authenticated／PUBLIC に開かない）に当たり、これを緩めるのは作り手には禁止（AGENTS.md 安全の4）。内側の引数を race_id の集合にすると匿名が任意のレースの6艇を引け「1選手分だけ」が崩れ（P0 相当）、racer_id だけにすると全体を DEFINER にするのと同じになる。選ぶなら ADR の改定とオーナーの判断が要る。
+- **D（窓を年ごとに分けて呼ぶ）**: 取得が増え（Egress）、R-34 の「窓を区切らない」（#4261）と食い違う。
+- **E（選手ごとの走を表に置く）**: ADR-0113 が避けた二重の正本。
+
+**目標**は、anon の statement_timeout（3 秒）に対し **1 秒以下（最大の選手・p_from 2019。窓口の目安、根拠なし）**。5.4 秒から約 5 倍以上の短縮で、A・B だけで届く保証は無く、主因が I/O なら本文の直しだけでは 3 秒を切れない見込みが高い（推測）。3 秒を超えたまま進める場合は ADR-0113 への追記が要る（見直しの契機が「3秒を超え始めたとき」）。超える間は R-34 の P2 以降（読みの置換）を出さない。
+
+## 適用と戻し（案）
+
+- 適用: 新しい関数の本文だけ（`CREATE OR REPLACE FUNCTION public.get_racer_runs(integer, date)`。引数・戻り値の型は変えないので DROP は要らず、権限は引き継がれる。213 と同じ REVOKE・GRANT を書き直す。書かないなら verify-migration-rls の規則6の `-- function-exempt:` 行が要る）。`SET LOCAL lock_timeout = '10s'`、db-apply（作り手はマイグレーションを作らない）。
+- 当てる時: いつでも（表を触らない案のとき）。
+- **事前に**本番の `md5(prosrc)` が `292b8203bb1f75a6e5b79a7e65915fc9` であることと、`provolatile`・`prosecdef`・`proconfig`・`proacl`・`obj_description` を記録する（md5 は属性を見ない。213 のままである証拠で、戻し先が正しい証拠）。
+- 確かめ: 古い本文と新しい本文を PGlite の同じ表に当て、選手ごとに**戻り値の jsonb が（配列の順も含めて）一致する**ことを verify で見る（B を採るなら列の絞りだけが差）。`verify-facts-racer-guc.js`（既存）を新しい本文でも流す。本番では適用の前後で、anon の経路で走数が最大の選手が 3 秒未満か、数人の選手の `md5(get_racer_runs(...)::text)` が前後で一致するか、属性と新しい md5 を記録する。
+- 戻し: 213 の本文に戻す（行99〜142 の CREATE・COMMENT・REVOKE・GRANT を、213 が 212 の戻しを注釈に写した形で全文を db-apply の PR に載せる）。戻した後に `md5(prosrc)` が `292b8203…` に一致し、上の属性が適用前の記録と一致することで確かめる。この md5 は 213 の行99〜の `AS $$`〜`$$;` の間（審査が手元で計算して一致を確認）。
+
+## 未検証・弱い所
+
+- 仮説は全部、EXPLAIN を取る前の推測。「12,000 回」は 2433×5 の算数で、計画は見ていない。
+- 本番の PostgreSQL の版・anon の今の rolconfig（10/31 の記録＋12/18 の窓口の確認）・4189 が最大か。
+- 目標の 1 秒（窓口の目安）・「約26ページ/走」の検算は目安（根拠なし）。
+- A の順序の保証は本番の計画しだいで、純関数の並べ直しで守る前提。
+- 文書の食い違い: racerRunsTables.js の頭の注釈は「facts の本体の期間（2025-12-03〜）」、本案は R-34 の「窓を区切らない（kb の 2019-04 から）」（#4261）を前提にしている。今の方針の正は取りまとめの決定（kb の書き直しの後）。
