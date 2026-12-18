@@ -302,3 +302,9 @@ G3 を決める前に測る（読み取りだけ）: `SHOW effective_io_concurre
 **3 秒未満の判定**: anon（オーナーの SQL Editor の経路）・冷えた（`read/走 ≥ 2.5`、下回ったら別の選手）・**P2 が実際に使う窓で走数が最大の選手**・6人同時・generic plan（`PREPARE`＋`force_generic_plan`）でも。線は Execution Time ≤ 2s（目安、根拠なし。通信と同時の呼び出しの余白）。
 
 **G0 の手順**: (1) 窓口が claude_ro で、730日の窓の走数の上位 `SELECT racer_id, count(*) FROM run_facts WHERE race_id >= '<今日−730>' GROUP BY 1 ORDER BY 2 DESC LIMIT 5`、年ごとの最大、未読の2〜3人の `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)`。(2) オーナーに anon の1文、窓口に Supabase の Disk IO budget（eic=200 でも先読みが見えず約1ms/read という形は Small の Disk IO の枠の天井とも合う〔推測〕。天井なら G4 の並列も G5 の見方も変わる）。(3) G4 を選ぶなら、署名の変更は db-apply の1トランザクション（事前に md5 292b…・proacl・依存が0、事後に `pg_get_function_identity_arguments`・anon の2引数の呼び出しが適用前と jsonb の `=` で一致、年ごとの呼び出しを足した物が2引数の結果と一致。戻しは DROP して 213 の本文を全文流し md5 の一致）。
+
+## G0 の測り（窓口、claude_ro＝BYPASSRLS、2026-12-18 17時台、TIMING OFF。730日の窓 `race_id >= '2024-12-18'`）
+- 730日の窓の走数の上位: 5018＝622・4856＝615・4189＝614・3612＝612・4199＝607・4000＝606（どれも約 600〜620 走。最大でも約 630 の見積もりの内）。
+- 直書き版の SELECT: **5018＝601.99ms**（hit 4697・read 896、r は Index Scan、race_facts read 810、o read 70）、**4856＝749.21ms**（hit 4714・read 871、race_facts read 704、o read 124）。read/走は約 1.4〜1.45。
+- 注意: 2.9〜3.2 回/走（全期間の冷えた測り）より少ないのは、**最近の分が一部温まっているため（完全な冷えではない）**。それでも 3 秒の約 1/4。**BYPASSRLS の値**で、anon の RLS の上乗せは未測定（オーナーの SQL Editor でしか取れない。730日の窓・最大の選手 5018 を2回、窓口が頼む）。
+- 読み: **G0（DB を変えず 730日の窓のまま）は RLS 抜きでは成り立つ**。推奨は G0。残る確かめ: (1) anon の冷えた1回目（5018）、(2) 6人同時（レースの画面）、(3) R-34 P2 が読む窓が 730日か全期間か（窓口が取りまとめに確認）。全期間を1回で読むと決まった場合だけ G4・G1 系に戻る。G1 の索引・ポリシーの書き換え・G3 は、今は作らない。
