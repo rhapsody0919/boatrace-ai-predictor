@@ -120,7 +120,8 @@
 @media (min-width: 1280px) {
   /* 断りは左の2列の下に、一覧のすぐ後へ置く（会場の表は2段ぶん）。欄の下に余白を取り、次の節の前置きに見えないようにする（ファン評価 P2） */
   .today-caution-split {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 360px;
+    /* 一覧は 1列 480px で止め、余った幅は会場の表（右）に回す（1920px の外枠 1680px で一覧が間延びしない） */
+    grid-template-columns: minmax(0, 480px) minmax(0, 480px) minmax(360px, 1fr);
     grid-template-rows: auto 1fr;
     row-gap: 0.5rem;
     margin-bottom: 1.5rem;

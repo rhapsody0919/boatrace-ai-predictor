@@ -39,6 +39,14 @@
   color: var(--text-secondary);
 }
 
+/* pc: 外枠を広げても説明文は 1行 40em（約 40字）まで。母数・期間・断りの大事な文が横に長くなり過ぎない（取りまとめの判断 12/18） */
+@media (min-width: 1200px) {
+  .digest-section__description,
+  .digest-section__notice {
+    max-width: 40em;
+  }
+}
+
 .digest-section__notice {
   padding: 0.5rem 0.65rem;
   border: 1px solid var(--border-hairline);
