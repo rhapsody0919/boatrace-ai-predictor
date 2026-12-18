@@ -8,9 +8,7 @@
  * /assets/ 配下は index.html に書き換わらず、SPA の経路と /api/ の扱いは変わらないことを見る。
  * ファイルを読むだけで、ネットワークにも DB にも接続しない。
  */
-import { readFileSync } from "node:fs";
-
-const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+import vercel from "../../vercel.json" with { type: "json" };
 
 /** URL パスが当たる最初の rewrite の destination（無ければ null） */
 export const rewriteDestination = (rewrites, pathname) => {
