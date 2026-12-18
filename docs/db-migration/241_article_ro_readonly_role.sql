@@ -3,6 +3,16 @@
 -- ⚠️ 本番へ未適用。適用はオーナー（CREATE ROLE を含むので db-apply は止める。SQL Editor で1回実行。手順は 166-runbook.md と同じ形）。
 --   オーナーの承認: 2026-12-18（docs/design/article-ro/spec.md。作り手がこのマイグレーションを作ってよいことも同日）。
 --
+-- 数え方（claude_ro で確認、2026-12-18 16時台: GRANT の78表は本番に全部あり、全部 RLS 有効、ビューは0）:
+--   GRANT 78表 = A 18表（policy が TO PUBLIC で article_ro にも効く。policy を足さない）＋ B 57表 ＋ outer_alert_daily（列を絞る）＋ race_pit_comments・race_pit_reports（列を絞る）
+--   policy を足すのは B 57 ＋ 1 ＋ 2 = 60表。差の18表が A（predictions を含む）
+--
+-- 「非公開モデル」を読ませない決め（設計の決定3、docs/design/article-ro/spec.md）に当たらないことの根拠（src・api に読み手があるか）:
+--   analogy_models: src/services/analogyService.js と src/utils/analogyContribution.js が読み、api/analogy/contribution.js が公開の API で返す（龍神ソナーの画面）
+--   analogy_contribution_profiles: 同上
+--   analogy_v16_snapshots: api/analogy/{similar,scenario,layer,facts}/[raceId].js が公開の API で run_id・stage・件数を引く（列は実行の記録だけで、モデルの出力本体は非公開の Storage にあり、この表に無い）
+--   outer_alert_predictions: src/components/race/OuterAlertOneWin.jsx・OuterAlertBadgeCard.jsx・OuterAlertPredictionCards.jsx が画面に出す（外枠アラート。calib を持つ outer_alert_daily は列から外した）
+--
 -- claude_ro（166）との違い:
 --   * BYPASSRLS を付けない。RLS は効いたまま（predictions の is_shadow=false の絞りが効く）
 --   * ALTER DEFAULT PRIVILEGES を使わない。表は1つずつ GRANT（新しい表は明示の GRANT まで読めない）
