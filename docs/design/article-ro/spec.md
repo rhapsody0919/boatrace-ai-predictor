@@ -28,7 +28,7 @@
 | 末尾の検査 | 書き込み・DEFINER・CREATE・設定の秘密 | 同じ＋「RLS の表に article_ro へ効く policy が無ければ例外」 |
 | 読めない | sns_oauth_tokens | 利用者の入力・growth_*・sns_*・非公開モデルと賭け・運用・場と記者の談話とニュース・鍵 |
 
-表の一覧は審査（system-architect、2026-12-18）で確定した。要点: 案のまま GRANT すると76表のうち58表が0行になる（policy が anon・authenticated 向けだけか、無い）。58表に article_ro 専用の policy を足す。`venue_rules`・`racer_news_pending`・`comment_rank_raw_comments` は外し、`outer_alert_daily.calib` は列を外す。`predictions` は `is_shadow = false` の policy が効く。詳細は `db-draft.md`。
+表の一覧は審査（system-architect、2026-12-18）で確定した。要点: 案のまま GRANT すると76表のうち58表が0行になる（policy が anon・authenticated 向けだけか、無い）。58表に article_ro 専用の policy を足す。`race_pit_comments`（comment_text 以外）・`race_pit_reports`（記者名・内部の列以外）は、オーナー決定（2026-12-18）で列単位で入れた。`venue_rules`・`racer_news_pending`・`comment_rank_raw_comments`・`racer_news` は外し、`outer_alert_daily.calib` は列を外す。`predictions` は `is_shadow = false` の policy が効く。詳細は `db-draft.md`。
 
 ## 順序（1 PR 1 関心事）
 

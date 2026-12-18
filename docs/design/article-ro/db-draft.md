@@ -8,7 +8,7 @@ claude_ro（166）との違い:
 - `BYPASSRLS` を付けない。RLS は効いたまま。`predictions` の `is_shadow = false` の絞りが article_ro にも掛かる（これが BYPASSRLS を付けない理由）
 - `ALTER DEFAULT PRIVILEGES` を使わない。表は1つずつ GRANT。新しい表は明示の GRANT が入るまで読めない
 - `CONNECTION LIMIT 1`
-- RLS の付いた表で policy が anon・authenticated 向けだけ、または無い表は、article_ro に0行で返る。58表に `article_ro_read` の policy を足す（審査の結果、schema-snapshot.json は 2026-10-27・186番までの写しで、187番以降は各マイグレーションで追った。適用の前に claude_ro で `pg_policy` を読み直す）
+- RLS の付いた表で policy が anon・authenticated 向けだけ、または無い表は、article_ro に0行で返る。58表（と C の談話の2表）に `article_ro_read` の policy を足す（審査の結果、schema-snapshot.json は 2026-10-27・186番までの写しで、187番以降は各マイグレーションで追った。適用の前に claude_ro で `pg_policy` を読み直す）
 - 末尾の DO ブロックに「GRANT した表で RLS が有効なのに article_ro に効く SELECT policy が無ければ例外」を足す
 
 ## 適用前の確かめ（claude_ro で読むだけ）
@@ -173,6 +173,12 @@ CREATE POLICY article_ro_read ON public.race_facts FOR SELECT TO article_ro USIN
 CREATE POLICY article_ro_read ON public.run_facts FOR SELECT TO article_ro USING (true);
 CREATE POLICY article_ro_read ON public.outer_alert_daily FOR SELECT TO article_ro USING (true);
 
+-- C. 場の談話の表（オーナー決定 2026-12-18「記事の書き手に読ませる」）: 列を絞って GRANT。本文・記者名・内部の列は外す
+GRANT SELECT (race_id, boat_number, racer_id, confidence_stars, previous_race_number, created_at) ON public.race_pit_comments TO article_ro; -- comment_text は外す
+GRANT SELECT (race_id, status, target_from, target_to, comment_count, created_at, updated_at) ON public.race_pit_reports TO article_ro; -- reporter_name・raw_storage_path・content_hash・parser_version は外す
+CREATE POLICY article_ro_read ON public.race_pit_comments FOR SELECT TO article_ro USING (true);
+CREATE POLICY article_ro_read ON public.race_pit_reports FOR SELECT TO article_ro USING (true);
+
 DO $$
 DECLARE
   bad text;
@@ -197,6 +203,11 @@ BEGIN
      OR has_any_column_privilege('article_ro', 'public.analogy_feedback', 'SELECT') THEN
     RAISE EXCEPTION 'article_ro: 読ませない表（鍵・利用者の入力）を読める';
   END IF;
+  IF has_column_privilege('article_ro', 'public.race_pit_comments', 'comment_text', 'SELECT')
+     OR has_column_privilege('article_ro', 'public.race_pit_reports', 'reporter_name', 'SELECT')
+     OR has_any_column_privilege('article_ro', 'public.racer_news', 'SELECT') THEN
+    RAISE EXCEPTION 'article_ro: 他人の文章（談話の本文・記者名・選手ニュース）を読める';
+  END IF;
   IF has_column_privilege('article_ro', 'public.outer_alert_daily', 'calib', 'SELECT') THEN
     RAISE EXCEPTION 'article_ro: outer_alert_daily.calib を読める';
   END IF;
@@ -218,7 +229,7 @@ COMMIT;
 - `racer_news_pending`: 自動収集の保留リスト。運用の表
 - `comment_rank_raw_comments`: 場の公式の原文。匿名に見せるのは show_raw の場だけ。入れるなら同じ条件の policy が要る
 - `outer_alert_daily.calib`: 列だけ外す
-- `race_pit_comments`（comment_text 以外の列）・`race_pit_reports`（reporter_name・内部の列以外）・`racer_news`（summary 以外）: オーナーの判断。推奨は pit の2表を列単位で入れ、racer_news は外す。入れるなら、この SQL に列単位の GRANT と policy を足す
+- `race_pit_comments` と `race_pit_reports` は C の列だけ入れた（オーナー決定 2026-12-18）。本文（comment_text）の引用は権利の判断が残るので読ませない。件数・星の集計の記事に使う。`racer_news` は外したまま（summary が他人の文章）
 - 読めない（案どおり）: 利用者の入力、growth_*・sns_*、非公開モデル・賭け、運用の表
 
 ## 適用の後の確かめ
