@@ -109,3 +109,12 @@ Supabase の `postgres` は `rolbypassrls=true`・`rolcreaterole=true`（2026-10
 - 選ぶ列は `id, created_at, kind, rating, page_type, lang, comment`。`client_key` は選ばない
 - 原文と要約は公開の repo・PR・Linear・コミット・SNS の題材に出さず、`~/.config/ryujin/private/<話題>/` に置く。外へ出すのは要約と件数だけで、少ない件数の具体の引用で書いた人が分かる形にしない。名前・連絡先らしい文字は要約の段で落とす
 - 208 を当て直すと 237 の権限が黙って消える。208 を当て直したら 237 も当て直す
+
+## 追記: 記事の書き手の読みは article_ro（2026-12-18 オーナー）
+
+オーナーが「記事の書き手が公式の成績の表以外も集計できるように、別のロールを立てる」と承認した（設計は `docs/design/article-ro/spec.md`）。「本番を読む口は claude_ro だけ」は、この追記で次に改める: 口は claude_ro と、記事の書き手用の `article_ro` の2つ。
+
+- article_ro は BYPASSRLS を付けず、`ALTER DEFAULT PRIVILEGES` を使わず、表の一覧で1つずつ GRANT する。接続は1本。claude_ro の権限と使い手（マーケの窓口・SNS の発信・ご意見の見回り）は変えない
+- 上の比較表の「BYPASSRLS を付けず表ごとに policy を置く」案を退けた理由（書き忘れると0行に化ける）は claude_ro について正しい。article_ro は許可した表を名指しし、適用の時点で「RLS の表に効く SELECT policy が無ければ例外」の検査で止めるので、policy を足す形を採る
+- AGENTS.md 安全の #2 の例外は、記事の書き手の article_ro の読みだけ。claude_ro の例外は広げない
+- 鍵は別の env ファイル（`~/.config/ryujin/private/article-ro.env`）。claude_ro の `ro-db.env` が同じ Mac の無人の書き手から読める件は、`docs/design/article-ro/spec.md` の P1 に案を書いた（未解決）
