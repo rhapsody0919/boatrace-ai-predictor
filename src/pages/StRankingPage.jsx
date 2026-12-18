@@ -74,7 +74,7 @@ function Band({ item, metric, average }) {
 }
 
 function Row({ item, name, metric, average }) {
-  const countText = metric === "top" ? `${item.n}走中${item.topCount}回` : `${item.n}走`;
+  const countText = metric === "top" ? `${item.n}走中${item.topCount}回` : `${metric === "rel" ? item.relN : item.n}走`; // 相手との差は rel_runs の走で割った値なので、母数もそれにそろえる
   return (
     <Link to={`/racer/${item.racerId}`} className="st-rank__row">
       <span className="st-rank__rank">{item.rank}</span>
