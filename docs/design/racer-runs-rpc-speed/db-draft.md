@@ -212,3 +212,52 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS race_facts_racer_ids_gin ON public.race_
   -- boats は C2 の形か旧版の副問い合わせ（審査で選ぶ。o 側の葉は G1 では減らない）
 ```
 - **G1 単独では 3 秒を切れない見込み**。切るには o 側（他の5艇）の読みを減らす手が要る: G3（同じレースの6艇の8列を race_facts に配列で持つ。ADR の追記(2)を覆す）、または race_facts の行を詰めて heap を減らす等（未検討）。審査で「G1＋何で 3 秒を切るか」を見る。
+
+## G1 の審査の結論（system-architect、2026-12-18。手元の PGlite 18.3・合成データで計画を確かめた。本番は 17.6 で、leakproof の値と計画は本番の読み取りと anon の冷えた EXPLAIN まで推測）
+
+**計画どおりの G1（索引だけ足す）は anon では効かない（P1）。**
+- 本文の `f.racer_ids @> ARRAY[p]` は、RLS の掛かる表では GIN の索引条件にならない（`arraycontains` は leakproof でない。`int4eq`・`texteq`・`text_ge` は leakproof）。fm を単独で流すと `Seq Scan on race_facts`（本番は 225MB）。
+- run_facts のポリシー（213）の EXISTS が他の5艇の行ごとに race_facts_pkey を引き直すので、G1 で消すはずの葉の読み約 2600 回が anon では戻る。窓口の仮確かめは claude_ro（BYPASSRLS）で取ったので、この2つが見えていない。
+- **効かせるには2表のポリシーを `@>` の形に書き換える**（通す範囲は変わらない。RLS の側の条件なので索引条件に上げられる）: race_facts は `racer_ids @> ARRAY[s]`、run_facts は `racer_id = s OR race_id IN (SELECT f.race_id FROM race_facts f WHERE f.racer_ids @> ARRAY[s])`（s は `nullif(current_setting('boatai.facts_racer_id', true), '')::integer`）。他の艇の判定は hashed SubPlan（1回の文で1回作る）。PGlite で選手3人（racer_ids に NULL を含むレースあり）の jsonb が旧ポリシー＋旧本文と一致、設定が空なら両表とも0行。
+- 本文の `mine`・`fm` は **`AS MATERIALIZED`** にする（無いと anon で r を1行ずつ引く Nested Loop になり、r の heap 約 1700 回が先読みの効かない同期の読みになる）。MATERIALIZED なら custom/generic のどちらでも Hash Join・r の Bitmap Heap Scan・race_facts の GIN の形（PGlite）。本番の冷えた EXPLAIN で、mine が Bitmap Heap Scan・fm が GIN・Hash Join であることを確かめる。
+
+**冷えた1回目の見積もり（推測）**: 冷えた読みの単価は同じ日でも 0.63（3746）〜0.80（4189）〜1.16ms（4084）でぶれる。先読みの読みは同期の約 0.26 倍。温まった後の CPU（約 0.4〜0.6 秒、4189 の2回目 565ms から）も足す。
+
+| 手（4084 級・2321走） | 冷えた1回目 |
+|---|---|
+| 今のまま | 4.6〜8.1s（実測 4.0〜5.5s） |
+| 索引だけの G1（anon） | 改善しない（fm が Seq Scan に化けると悪化） |
+| G1＋ポリシーの書き換え | **2.3〜3.7s**（3 秒は約束できない） |
+| 上に effective_io_concurrency の引き上げ | 約 2〜3.2s（今の値も効きも未測定） |
+| **G1＋ポリシーの書き換え＋G3** | **1.0〜1.5s**（先読みが効く前提。効かないと 2.8〜4.8s） |
+| 行を詰める（race_facts・run_facts） | ほぼ0（読むページ数はレースの数で決まる。ACCESS EXCLUSIVE も要る）。却下 |
+| boats を別の RPC にして並べて呼ぶ | B 側に o の葉約 1900 が残り約 2.4〜3.1s。却下 |
+| boats の要らない画面に分ける | 却下（`racerRunsTables.js` は本人のコース・他の艇の着・6艇の ST・展示を boats から読む。R-34 の表に要る） |
+
+**推奨: G1＋ポリシーの書き換え＋G3（同じレースの6艇の値を race_facts に配列で持つ）。** 見込み約 1.0〜1.5s。安全の網として G6（打ち切られたら1回だけ取り直す）を足してよい。**ポリシーの書き換えは RLS の変更（セキュリティの判断）、G3 は ADR-0113 追記(2) を覆す設計の変更なので、どちらもオーナーの判断が別に要る**（オーナーが 12/18 に許したのは G1＝索引まで）。
+
+G3 を決める前に測る（読み取りだけ）: `SHOW effective_io_concurrency;`、まだ読まれていない選手で race_facts を Bitmap で引く仮確かめを **TIMING ON** でやり直し、Bitmap Heap Scan の段から Bitmap Index Scan の段を引いて race_facts の heap の1回あたりを出す（4084 は TIMING OFF で分けられなかった）。本番の `proleakproof`（`SELECT proleakproof FROM pg_proc WHERE proname='arraycontains'` が false）。
+
+### G3 の中身（下書き）
+- 書き手: `scripts/lib/raceFactsKb.js`・`raceFactsMain.js` の `RACE_FACT_COLUMNS` に列を足す（racer_ids と同じく、その場の艇の行から作る。書き手は1つのまま、ADR 決定2）。
+- 列: racer_ids と finish_order 以外の6列（course・start_timing・is_flying・finish_mark・finish_rank・exhibition_time）を配列で。jsonb 1本だとキー名が行ごとに入り約4倍（推測）。1行あたり約 +300B（推測）。量は `count(*)` と `avg(pg_column_size(f.*))`（TABLESAMPLE）で先に測る。
+- 艇があるかの印: 今の boats は run_facts の行がある艇を全部出し、racer_id が NULL の艇も含む。racer_ids の NULL は「艇が無い」と「racer_id が NULL」を区別できないので、印の持ち方を決めて verify で見る（未決）。
+- 移す順: (1) 列を NULL 可で足し、同じマイグレーションで本文を `COALESCE(配列から作る, 旧の o の副問い合わせ)` にして埋め直しの間も壊さない → (2) 書き手の PR → (3) 埋め直す（kb は層の CLI の `--apply` を半月ずつ、upsertChangedRows で全行書き直しになり WAL・膨らみが出るので夜間。main は毎晩の古い月の順か CLI）→ (4) 一致の SQL（213 の racer_ids の確かめと同じ形）が0件になったら戻り道を外す。
+- RLS・匿名に出る中身は増えない（同じ8列は 213 からその選手のレースの範囲ですでに出ている）。
+
+### 索引の手順（`CREATE INDEX CONCURRENTLY`）
+- 形: `CREATE INDEX CONCURRENTLY race_facts_racer_ids_gin ON public.race_facts USING gin (racer_ids) WITH (fastupdate = off);` **`IF NOT EXISTS` は付けない**（失敗で残った INVALID の索引を「もうある」として黙って飛ばす）。1回の実行に1文だけ（SQL Editor で）。前に SET も置けない。
+- `fastupdate = off`: on だと読みのたびに保留の一覧（最大 4MB）をなめる。cron が15〜30分ごとに書くので溜まる。
+- ロック: SHARE UPDATE EXCLUSIVE（読み・書きは止めない。DDL・VACUUM・ANALYZE は待つ）。cron の書き込みが静かな時間（夜間）に当てる。所要は目安（根拠なし）で数十秒〜数分。
+- 事前: `SELECT to_regclass('public.race_facts_racer_ids_gin')` が NULL、`proleakproof` が false、213 の一致の SQL が0件。事後: `indisvalid`・`indisready` が t、`pg_get_indexdef` に fastupdate=off、`pg_relation_size` を記録。失敗したら `DROP INDEX CONCURRENTLY IF EXISTS public.race_facts_racer_ids_gin;` を1文で流してから作り直す。
+- db-apply に載せない理由: db-apply はファイルを1つのトランザクションで流し、inspect が `CONCURRENTLY` を拒む（`scripts/lib/dbApplySqlParts.js` の REJECT_RULES、`docs/operation/db-apply.md`）。CONCURRENTLY でない CREATE INDEX は SHARE ロックで cron の書き込みを止める。232 と同じく、手で当てた後に SQL のファイルと APPLIED.md の行を同じ PR に入れる。232 との違い: 232 は部分の btree 2本（1.4MB・16MB）、今回は全行の GIN で fastupdate を指定する。
+
+### 本文・ポリシーの直しのマイグレーション（索引の後。db-apply）
+- 順: 索引（手）→ ポリシーの書き換え＋本文 → anon で冷えた測り → G3（列と本文）→ 書き手 → 埋め直し。
+- 冒頭に `DO` で `pg_index` の indisvalid を見て、無ければ RAISE（索引が無いまま当たると MATERIALIZED の fm が Seq Scan になり全選手で打ち切り）。
+- 事前の記録: md5 `292b8203bb1f75a6e5b79a7e65915fc9` と属性に加え、`pg_policies` の2本の qual。
+- 戻し: 213 の本文を**そのまま**（md5 が一致すること。`ORDER BY u.race_id, u.boat_number` は新しい本文にだけ入れる）、213 の2本のポリシーを戻す（今回の形はどちらも互いを参照しないので戻す順は自由）。索引は残してよい（消すなら `DROP INDEX CONCURRENTLY`）。
+- jsonb の一致の verify（新しい `verify-*.js`）: 旧本文は同じレースに本人の走が2つあると順が決まらないので、比べる前に (race_id, boat_number) で並べる。入れる場合: 同じレースに本人の走が2つ・boats が空・racer_ids に NULL を含む・racer_ids と run_facts.racer_id が食い違う（BYPASSRLS の呼び出しでは新しい本文はその行を落とす。前提の一致の SQL が0件）。本番の前後の比べは md5 の文字でなく jsonb の `=`。
+
+### ADR-0113 の追記案
+決定4: 「CLUSTER か INCLUDE の索引」の取り消し。RLS の式: race_facts を `@>`、run_facts の EXISTS を `IN (SELECT … @> …)` に替える理由（leakproof・行ごとの pkey 引き）と、通す範囲が変わらないこと。索引: race_facts_racer_ids_gin（fastupdate=off、CONCURRENTLY を手で）。G3 を採るなら追記(2) を覆す理由（冷えた1回目の同期の読みの算数・範囲6列・二重の値を同じ組み立てで作る・一致の SQL・移す間は o の副問い合わせへ戻る・「boats に列を足すときはこの ADR を見直す」）。見直しの契機の測り方: 「anon・冷えた1回目・走数が最大の選手」。決定4の本文は今も「関数に SET 句」「race_facts は EXISTS」と書いてあるので、追記のとき「追記で置き換え」の注を付ける。
