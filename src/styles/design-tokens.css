@@ -120,6 +120,9 @@
      （scripts/maintenance/check-token-contrast.js で検証済み） */
   --surface-page: var(--ryujin-ivory-600);
   --surface-card: var(--ryujin-ivory-100);
+  /* カードの中の帯（節の見出し・「全体」）の面。ライトはページ面、ダークは行（カード面）より1段明るい
+     （カード面に白を12%混ぜた色。check-token-contrast.js が color-mix を読めないので hex で書く） */
+  --surface-band: var(--surface-page);
   --border-hairline: var(--ryujin-ivory-300);
   --text-primary: var(--color-gray-900);
   --text-secondary: var(--color-gray-600);
@@ -396,6 +399,7 @@
 [data-theme="dark"] {
   --surface-page: var(--ryujin-navy-600);
   --surface-card: var(--ryujin-navy-100);
+  --surface-band: #304259;
   --border-hairline: var(--ryujin-navy-300);
   --text-primary: var(--color-gray-50);
   --text-secondary: var(--color-gray-300);
@@ -419,6 +423,7 @@
 [data-theme="light"] {
   --surface-page: var(--ryujin-ivory-600);
   --surface-card: var(--ryujin-ivory-100);
+  --surface-band: var(--surface-page);
   --border-hairline: var(--ryujin-ivory-300);
   --text-primary: var(--color-gray-900);
   --text-secondary: var(--color-gray-600);
@@ -432,6 +437,7 @@
   :root:not([data-theme="light"]) {
     --surface-page: var(--ryujin-navy-600);
     --surface-card: var(--ryujin-navy-100);
+    --surface-band: #304259;
     --border-hairline: var(--ryujin-navy-300);
     --text-primary: var(--color-gray-50);
     --text-secondary: var(--color-gray-300);
