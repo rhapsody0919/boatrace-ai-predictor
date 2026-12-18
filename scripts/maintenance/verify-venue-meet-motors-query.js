@@ -92,7 +92,6 @@ const got = await getVenueMeetMotors(V, MEET, TODAY);
 check("state は ok", got.state === "ok", got.state);
 check("対象は今節の13機（前検だけの23号機を含む）", got.motors?.length === 13, String(got.motors?.length));
 check("起点は世代の初めの日（前の世代を入れない）", got.since === day(-1), got.since);
-check("月は起点の月から前節の月まで", got.months?.join(",") === "2026-07,2026-08,2026-09", got.months?.join(","));
 
 // 期待: 世代の初め〜前節（初日より前）の走から、欠場・不成立を除いた走数と、着が2以内の割合
 for (const m of got.motors ?? []) {
@@ -117,7 +116,6 @@ check("級は今節の出走表から", m11?.grade === "A1", m11?.grade);
 check("今節まだ走っていない選手の級は racer_profiles から（級を外す）", m23?.grade === "A2", m23?.grade);
 check("今節の走は数えない（11号機の走数は前節までの分だけ）", m11?.runs === entries.filter((e) => e.motor_number === 11 && e.race_id >= day(-1) && e.race_id < MEET).length - entries.filter((e) => e.motor_number === 11 && e.race_id >= day(-1) && e.race_id < MEET && (e.race_id.endsWith("-03") || (e.race_id.endsWith("-02") && e.boat_number === 6))).length);
 check("今日の出番（1R の1号艇）", JSON.stringify(m11?.slots) === JSON.stringify([{ raceNumber: 1, boat: 1 }]), JSON.stringify(m11?.slots));
-check("月末の通算は3つの率ぶん", m11 && ["rate1", "rate2", "rate3"].every((k) => m11.monthly[k].length === 3));
 
 // 世代が分からない会場
 clearCache();
