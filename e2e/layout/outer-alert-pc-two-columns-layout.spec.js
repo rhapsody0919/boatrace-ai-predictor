@@ -44,9 +44,21 @@ const ROOKIES = RUNS.map(([id, v, n]) => ({
 }));
 const DAILY = [{ race_date: "2026-12-09", rookie_monthly_avg: [{ m: "2026-12", n: 500, top3: 70 }] }];
 
+// 今日のレース（/api/races/today と、失敗したときの RPC get_today_races）。時計は DATE の昼に固定するのに、録画の応答は
+// 撮った日の日付で、まもなく締切の節が前日の応答とみなして空になる。節の高さが一覧の位置に響くので、DATE の行で差し替える
+const TODAY_VENUES = [...new Set([...RACES, ...RUNS.map(([, v, n, t]) => [v, n, t])].map(([v]) => v))].map((v) => ({
+  place_cd: v,
+  races: [...RACES, ...RUNS.map(([, vv, n, t]) => [vv, n, t])]
+    .filter(([vv]) => vv === v)
+    .map(([, n, t]) => ({ id: rid(v, n), date: DATE, placeCd: v, raceNo: n, startTime: t, racers: [] })),
+}));
+const TODAY_RACES = { success: true, data: TODAY_VENUES };
+
 async function serve(page, { empty = false, delayMs = 0 } = {}) {
   await page.clock.setFixedTime(NOW);
   await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/rpc/get_today_races*", (route) => route.fulfill({ json: TODAY_RACES }));
+  await page.route("**/api/races/today*", (route) => route.fulfill({ json: TODAY_RACES }));
   await page.route("**/rest/v1/outer_alert_predictions*", async (route) => {
     if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
     await route.fulfill({ json: empty ? [] : PRED });

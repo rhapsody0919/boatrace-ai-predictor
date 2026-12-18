@@ -88,6 +88,124 @@ test("/today PC: 1920px のイン崩れの一覧は1列 480px で止め、余り
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
+// 会場が21（RACES は 1〜12 と 13〜20 で20会場）。1800px 以上は表を2枚に分け、右の欄の高さを一覧にそろえる
+async function openCaution(page, width) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.route("**/rest/v1/morning_digest_days*", (route) =>
+    route.fulfill({
+      json: {
+        digest_date: "2026-11-20", generated_at: "2026-11-20T00:00:00Z", window_days: 362, flying_data_complete: true, suppressed_venues: [],
+        notes: { inCaution: { version: 1, through: "2026-11-19", basePct: 45, racesTotal: 20, counted: 20, races: RACES } },
+      },
+    }),
+  );
+  await page.route("**/rest/v1/morning_digest_rows*", (route) => route.fulfill({ json: [] }));
+  await page.goto("/today?date=2026-11-20");
+  await expect(page.locator(".today-caution-split__list > .digest-section")).toHaveCount(2, { timeout: 30000 });
+}
+
+for (const width of [1899, 1900, 1920]) {
+test(`/today PC: ${width}px の会場の表は右の欄からはみ出さない（1900px 以上は2枚、未満は1枚）`, async ({ page }) => {
+  await openCaution(page, width);
+  const edge = await page.evaluate(() => {
+    const box = document.querySelector(".today-caution-split__venues").getBoundingClientRect().right;
+    const frame = document.querySelector(".morning-digest").getBoundingClientRect().right;
+    return { tables: [...document.querySelectorAll(".today-caution-venues")].map((t) => t.getBoundingClientRect().right), box, frame, count: document.querySelectorAll(".today-caution-venues").length };
+  });
+  expect(edge.count, "1900px 未満は1枚").toBe(width < 1900 ? 1 : 2);
+  for (const r of edge.tables) expect(r, "表の右端は右の欄・外枠の内").toBeLessThanOrEqual(Math.min(edge.box, edge.frame) + 1);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+  if (width >= 1900) {
+    // 頭の札（「! 崩れやすい」等）が自分の列に収まる。はみ出すと隣の列に触れて「崩れやすい中くらい」と読める
+    const clipped = await page.evaluate(() =>
+      [...document.querySelectorAll(".today-caution-venues thead th")].flatMap((th) => {
+        const b = th.firstElementChild;
+        if (!b) return [];
+        const c = th.getBoundingClientRect();
+        const r = b.getBoundingClientRect();
+        return r.left < c.left - 1 || r.right > c.right + 1 ? [`${th.textContent}: 札 ${Math.round(r.width)}px 列 ${Math.round(c.width)}px`] : [];
+      }),
+    );
+    expect(clipped, "札が列からはみ出す").toEqual([]);
+  }
+});
+}
+
+test("/today PC: 1920px の会場の表は2枚に分け、行は全会場ぶん・計は最後の1枚だけ", async ({ page }) => {
+  await openCaution(page, 1920);
+  const m = await page.evaluate(() => {
+    const tables = [...document.querySelectorAll(".today-caution-venues")];
+    return {
+      count: tables.length,
+      rows: tables.map((t) => t.querySelectorAll("tbody tr").length),
+      foots: tables.map((t) => t.querySelectorAll("tfoot tr").length),
+      lefts: tables.map((t) => t.getBoundingClientRect().left),
+      tops: tables.map((t) => t.getBoundingClientRect().top),
+      venueBox: document.querySelector(".today-caution-split__venues").getBoundingClientRect().height,
+      listBox: Math.max(...[...document.querySelectorAll(".today-caution-split__list > .digest-section")].map((e) => e.getBoundingClientRect().height)),
+    };
+  });
+  expect(m.count, "表は2枚").toBe(2);
+  expect(m.rows[0] + m.rows[1], "全会場が行になる").toBe(20);
+  expect(m.foots, "計は2枚目だけ").toEqual([0, 1]);
+  expect(m.lefts[1], "2枚は横に並ぶ").toBeGreaterThan(m.lefts[0]);
+  expect(Math.abs(m.tops[0] - m.tops[1]), "2枚の上端がそろう").toBeLessThanOrEqual(2);
+  // 1枚のときは一覧の約2倍だった（2026-12-18 の審査）。2枚なら見出し・説明・表の頭と計の行ぶん（約 1.3 倍）まで
+  expect(m.venueBox, "右の欄の高さは一覧の 1.4 倍以内（1枚のときは約2倍）").toBeLessThanOrEqual(m.listBox * 1.4);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+
+test("/today PC: 1600px 以上は外枠・新人の行を 600px で止める（それ未満は 720px のまま）", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.clock.setFixedTime(new Date("2026-12-10T03:00:00Z"));
+  await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+  const day = "2026-12-10";
+  const rid = (v) => `${day}-${String(v).padStart(2, "0")}-01`;
+  await page.route("**/rest/v1/outer_alert_predictions*", (route) =>
+    route.fulfill({ json: [1, 2, 3].map((v) => ({ race_id: rid(v), racer_ids: [1, 2, 3, 4, 5005, 5006], alert5_band: 0, alert6_band: null })) }),
+  );
+  await page.route("**/rest/v1/races?*", (route) =>
+    route.fulfill({ json: [1, 2, 3, 4].map((v) => ({ race_id: rid(v), venue_code: v, race_number: 1, start_time: `13:${10 + v}:00`, cancellation_status: null })) }),
+  );
+  await page.route("**/rest/v1/race_entries?*", (route) =>
+    route.fulfill({ json: [1, 2, 3].flatMap((v) => [5, 6].map((b) => ({ race_id: rid(v), boat_number: b, player_name: `選手${v}-${b}`, grade: "A1" }))) }),
+  );
+  await page.route("**/rest/v1/rookie_daily?*", (route) =>
+    route.fulfill({ json: [{ racer_id: 5100, first_run_date: "2025-10-03", runs_before: 188, monthly_top3: [{ m: "2026-12", n: 12, top3: 3 }], race_ids: [rid(4)] }] }),
+  );
+  await page.route("**/rest/v1/outer_alert_daily?*", (route) =>
+    route.fulfill({ json: [{ race_date: "2026-12-09", rookie_monthly_avg: [{ m: "2026-12", n: 500, top3: 70 }] }] }),
+  );
+  await gotoAndSettle(page, `/today?date=${day}`);
+  await expect(page.locator(".outer-alert__list, .outer-rookie__list").first()).toBeVisible({ timeout: 30000 });
+  const widths = await page.evaluate(() => [...document.querySelectorAll(".outer-alert__list, .outer-rookie__list")].map((e) => e.getBoundingClientRect().width));
+  expect(widths.length, "外枠か新人の行が出ている").toBeGreaterThan(0);
+  for (const w of widths) expect(w, "行の幅は 600px まで").toBeLessThanOrEqual(602);
+  await page.setViewportSize({ width: 1599, height: 900 });
+  const narrow = await page.evaluate(() => [...document.querySelectorAll(".outer-alert__list, .outer-rookie__list")].map((e) => getComputedStyle(e).maxWidth));
+  expect(narrow, "1599px は 720px のまま").toEqual(narrow.map(() => "720px"));
+});
+
+test("/today PC: 1440px の会場の表は今のまま1枚", async ({ page }) => {
+  await openCaution(page, 1440);
+  await expect(page.locator(".today-caution-venues")).toHaveCount(1);
+});
+
+test("/today PC: 1920px はカードの段の列幅が節の枚数によらず同じ（3列にそろう）", async ({ page }) => {
+  await openToday(page, 1920);
+  const m = await page.evaluate(() =>
+    [...document.querySelectorAll(".digest-grid")].map((g) => ({
+      n: g.children.length,
+      widths: [...g.children].map((c) => Math.round(c.getBoundingClientRect().width)),
+    })),
+  );
+  expect(new Set(m.map((g) => g.n)).size, `枚数の違う節が2種類以上ある日で見る: ${JSON.stringify(m)}`).toBeGreaterThan(1);
+  const all = new Set(m.flatMap((g) => g.widths).filter((w) => w > 0));
+  const spread = Math.max(...all) - Math.min(...all);
+  // 節ごとの内側の余白の差が数 px ある。1・2枚の節が 3列の幅（約 540px）でなく 830px になる回帰は、この差では見逃さない
+  expect(spread, `カードの幅の差 ${JSON.stringify(m)}`).toBeLessThanOrEqual(10);
+});
+
 test("/today PC: 1920px で「ご意見」ボタンが本文の a・button と重ならない", async ({ page }) => {
   await openToday(page, 1920);
   const fb = page.locator(".site-fb-btn");
