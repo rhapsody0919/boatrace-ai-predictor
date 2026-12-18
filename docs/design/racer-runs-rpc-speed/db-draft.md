@@ -75,6 +75,16 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
 3. **効果の確かめは冷えた1回目で**（2回目だけで合格にしない）。1回目が 3 秒を超えるなら、本文の直しだけでは足りない＝ADR-0113 の見直し（呼ぶ側の事前の読み・事前に表へ置く案の再検討）をオーナーに上げる。この案は「温まった後の所要を 1 秒以下」にはできるが、**冷えた1回目を 3 秒未満にする保証は無い**（推測）。
 4. R-34 の P2 以降は、3 の確かめが済むまで止めたまま。
 
+### 追加の測り（窓口、claude_ro、2026-12-18 16時台）と、オーナーに流してもらう1文
+- 別の選手 3746（2364走、未読）の1回目: 3961.7ms（TIMING OFF）、Buffers hit=14329 read=6813（内訳 r heap 1812＋index 22、race_facts 3215、o 側 1786）。**冷えは毎回起きる**（4189 の 5.5 秒と同じ形）。
+- anon の版（RLS の上乗せ）は claude_ro が anon の member でなく SET ROLE できないので窓口では取れない。取るならオーナーの SQL Editor（5377ms を取った経路）。
+
+オーナーに流してもらう1文（読み取りだけ。5377ms を取ったのと同じ経路で、まだ読まれていない選手 4084 の1回目と、直後の2回目を続けて）:
+
+> 「5377ms を測ったのと同じ経路（SET ROLE anon が通る形）で、`EXPLAIN (ANALYZE, BUFFERS, TIMING OFF) SELECT get_racer_runs(4084, '2019-01-01');` を2回続けて流して、1回目と2回目の Execution Time と Buffers の行（shared hit・read）をそのまま貼ってください」
+
+判定: anon の1回目が 3 秒を超える → 本文の直しだけでは足りない見込みが高い（上の「正直な限界」）。2回目が 1 秒以下 → 温まれば足りる。**4084 が未読か（read が大きいか）は流した結果の Buffers で確かめる**（読み済みなら read が小さく、冷えの測りにならない。そのときは別の選手に替える）。
+
 ## 案（関数の本文だけ。表・索引・RLS を変えない案から）
 
 読み分け（測りの後）: **2回目が 3 秒を大きく下回る → 主因は I/O**。B（と B2）を中心にし、効かなければ ADR-0113 の見直し（p_from の既定・計算資源・事前に表へ置く案の再検討）をオーナーに上げる。**2回目も遅い → 計画**（Hash Join・hashed SubPlan・Agg の溢れ）に合わせて A／C2 を選ぶ。
@@ -109,3 +119,40 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
 - 目標の 1 秒（窓口の目安）・「約26ページ/走」の検算は目安（根拠なし）。
 - A の順序の保証は本番の計画しだいで、純関数の並べ直しで守る前提。
 - 文書の食い違い: racerRunsTables.js の頭の注釈は「facts の本体の期間（2025-12-03〜）」、本案は R-34 の「窓を区切らない（kb の 2019-04 から）」（#4261）を前提にしている。今の方針の正は取りまとめの決定（kb の書き直しの後）。
+
+## SQL（C2。そのまま流せる形ではなく、審査とオーナーの許しの後にマイグレーションの PR へ写す下書き）
+
+関数の本文だけを替える（引数・戻り値・権限は 213 のまま）。`to_jsonb(u)` の中身は旧版と同じ（r.* ＋ race ＋ boats）で、戻り値の jsonb は選手ごとに一致するはず（**未検証。マイグレーションの PR で、旧本文と新本文を PGlite の同じ表に当てて jsonb が一致することを verify で見る**。同じレースに同じ選手の走が2つあるデータと、boats が空になるレースを含める）。
+
+```sql
+  SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.race_id), '[]'::jsonb)
+    INTO v_rows
+    FROM (
+      WITH mine AS (
+        SELECT r.*
+          FROM public.run_facts r
+         WHERE r.racer_id = p_racer_id
+           AND r.race_id >= to_char(p_from, 'YYYY-MM-DD')
+      ), boats AS (
+        SELECT o.race_id,
+               jsonb_agg(jsonb_build_object(
+                 'boat_number', o.boat_number, 'racer_id', o.racer_id, 'course', o.course,
+                 'start_timing', o.start_timing, 'is_flying', o.is_flying,
+                 'finish_mark', o.finish_mark, 'finish_rank', o.finish_rank,
+                 'exhibition_time', o.exhibition_time) ORDER BY o.boat_number) AS boats
+          FROM public.run_facts o
+         WHERE o.race_id IN (SELECT DISTINCT race_id FROM mine)
+         GROUP BY o.race_id
+      )
+      SELECT m.*,
+             to_jsonb(f) - 'race_id' - 'era' - 'race_date' - 'built_at' - 'rule_version' AS race,
+             b.boats
+        FROM mine m
+        JOIN public.race_facts f ON f.race_id = m.race_id
+        LEFT JOIN boats b ON b.race_id = m.race_id
+    ) u;
+```
+
+- 旧版との同値の理由: 副問い合わせ `WHERE o.race_id = r.race_id` を、本人のレース ID の集合（DISTINCT）への1回の `GROUP BY race_id` に替えただけ。ある走の boats が見つからない（RLS で見えない）ときは、旧版の副問い合わせも NULL、こちらも LEFT JOIN で NULL（キー `boats` は両方に残る）。同じレースに本人の走が2つあるときも、2行それぞれに同じ boats が付く。
+- RLS・INVOKER は変えない（o の読みは今までどおり RLS を通る）。
+- **B（列を絞る）はこの下書きに入れない**: 読みを減らさない（heap は行ごと読む）ので冷えには効かず、画面が読む列の一覧は R-34 P2 以降で増える（今の `racerRunsTables.js` が読むのは boat_number・f_count・finish_rank・is_late_start・race_date・racer_class と race の payout_win・race_status・technique だけで、`buildRacerScopedRaceRows` など後の読み手は含まない）。列を絞ると読み手を足すたびに関数の作り直しが要る。冷えの測り（上の1文）の後、返す量（`pg_column_size`）が問題と分かったときに別の案で出す。
