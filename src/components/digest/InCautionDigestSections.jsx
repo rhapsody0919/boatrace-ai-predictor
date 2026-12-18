@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
+import { useMinWidth } from "../../hooks/useMinWidth";
 import InCautionBadge from "../race/InCautionBadge";
 import TermHintButton from "../race/TermHintButton";
 import InlineFetchError from "../InlineFetchError";
@@ -97,40 +98,62 @@ function RaceList({ races, nowHHMM, title, emptyMessage, after = null }) {
   );
 }
 
-function VenueCounts({ venues, ic, hint }) {
+/** 会場の表の1枚ぶん。計の行は最後の表だけが持つ */
+function VenueTable({ rows, totals }) {
   const { t } = useTranslation();
-  const sum = (k) => venues.reduce((a, v) => a + v[k], 0);
+  return (
+    <table className="today-caution-venues">
+      <thead>
+        <tr>
+          <th scope="col">会場</th>
+          {LEVELS.map((l) => <th scope="col" key={l}><InCautionBadge level={l} /></th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((v) => (
+          <tr key={v.venueCode}>
+            <th scope="row" translate="no">{t(`venues.${v.venueCode}`)}</th>
+            {LEVELS.map((l) => (
+              <td key={l} className={v[l] === 0 ? "is-zero" : undefined}>
+                {v[l]}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      {totals && (
+        <tfoot>
+          <tr>
+            <th scope="row">計</th>
+            {LEVELS.map((l) => <td key={l}>{totals[l]}</td>)}
+          </tr>
+        </tfoot>
+      )}
+    </table>
+  );
+}
+
+/** 表を2枚に分ける幅。右の欄が約 550px 以上になる画面（外枠 1560px 以上）。それより狭いと2枚は窮屈なので1枚のまま */
+const VENUE_SPLIT_MIN_WIDTH = 1800;
+
+function VenueCounts({ venues, ic, hint }) {
+  const split = useMinWidth(VENUE_SPLIT_MIN_WIDTH);
+  const totals = Object.fromEntries(LEVELS.map((l) => [l, venues.reduce((a, v) => a + v[l], 0)]));
+  // 上の表を1行多くして、奇数でも下が長くならない（下は「計」の行がある）
+  const half = Math.ceil(venues.length / 2);
   return (
     <DigestSection
       title={<>会場ごとのイン崩れ注意度{hint}</>}
       description={`注意度別のレース数（${ic.racesTotal}レース中${ic.counted}レース）`}
     >
-      <table className="today-caution-venues">
-        <thead>
-          <tr>
-            <th scope="col">会場</th>
-            {LEVELS.map((l) => <th scope="col" key={l}><InCautionBadge level={l} /></th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {venues.map((v) => (
-            <tr key={v.venueCode}>
-              <th scope="row" translate="no">{t(`venues.${v.venueCode}`)}</th>
-              {LEVELS.map((l) => (
-                <td key={l} className={v[l] === 0 ? "is-zero" : undefined}>
-                  {v[l]}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row">計</th>
-            {LEVELS.map((l) => <td key={l}>{sum(l)}</td>)}
-          </tr>
-        </tfoot>
-      </table>
+      {split ? (
+        <div className="today-caution-venues-pair">
+          <VenueTable rows={venues.slice(0, half)} />
+          <VenueTable rows={venues.slice(half)} totals={totals} />
+        </div>
+      ) : (
+        <VenueTable rows={venues} totals={totals} />
+      )}
     </DigestSection>
   );
 }
