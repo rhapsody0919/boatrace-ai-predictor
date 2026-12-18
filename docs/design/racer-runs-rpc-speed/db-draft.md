@@ -308,3 +308,28 @@ G3 を決める前に測る（読み取りだけ）: `SHOW effective_io_concurre
 - 直書き版の SELECT: **5018＝601.99ms**（hit 4697・read 896、r は Index Scan、race_facts read 810、o read 70）、**4856＝749.21ms**（hit 4714・read 871、race_facts read 704、o read 124）。read/走は約 1.4〜1.45。
 - 注意: 2.9〜3.2 回/走（全期間の冷えた測り）より少ないのは、**最近の分が一部温まっているため（完全な冷えではない）**。それでも 3 秒の約 1/4。**BYPASSRLS の値**で、anon の RLS の上乗せは未測定（オーナーの SQL Editor でしか取れない。730日の窓・最大の選手 5018 を2回、窓口が頼む）。
 - 読み: **G0（DB を変えず 730日の窓のまま）は RLS 抜きでは成り立つ**。推奨は G0。残る確かめ: (1) anon の冷えた1回目（5018）、(2) 6人同時（レースの画面）、(3) R-34 P2 が読む窓が 730日か全期間か（窓口が取りまとめに確認）。全期間を1回で読むと決まった場合だけ G4・G1 系に戻る。G1 の索引・ポリシーの書き換え・G3 は、今は作らない。
+
+## 窓の決定（取りまとめの報告、2026-12-18）と、推奨の確定
+
+- オーナーが **2026-12-04 朝に取りまとめの会話で決めている**（原文「選手の集計の期間は推奨どおり」）: 読む材料（率・ST・コース別・条件別・会場別）は**直近2年（730日）**、物語（通算・期ごとの推移・節目）は**全期間**。同日、窓口経由で「E30 で区切らず直近2年、会場の注記なし」も決めた。記録は取りまとめの進捗の一枚（12/04 朝の行）で、repo には入っていない（取りまとめの報告）。**よって `get_racer_runs` で読む表（R-34 の読む材料）は 730 日でよく、全期間を読む決定は無い。**
+- これを受けて **推奨は G0（DB を変えず 730日の窓のまま）に確定**。G1（ポリシーの書き換えを含む）・G3・G4 は、G0 で足りないと分かったとき（anon の冷えた1回目が線を超える）の次の手にする。オーナーの「G1 で進めてよい」は全期間を前提にした答えなので、G0 に変えることは窓口からオーナーに一言伝える。
+- 物語の側（通算・期ごとの推移・節目）がこの関数を使う予定: repo の設計文書・src の中に `get_racer_runs` を使う記述は見つからない（今の呼び手は PGlite の verify だけ。**予定は未確認**で、取りまとめの R-34 の計画で決まる）。物語が全期間をこの関数で読むなら、そのときだけ G4（p_to で年ごとに）か G1 系が要る。
+- 730日の窓の冷えた1回目を測る SQL（窓口が claude_ro で。まだ測っていない走数 600 超の選手 3612・4199・4000 で。直書き版は上の「測り方」の SELECT の `4189`・`'2019-01-01'` を替える）:
+```sql
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.race_id), '[]'::jsonb)
+  FROM (
+    SELECT r.*,
+           to_jsonb(f) - 'race_id' - 'era' - 'race_date' - 'built_at' - 'rule_version' AS race,
+           (SELECT jsonb_agg(jsonb_build_object(
+                     'boat_number', o.boat_number, 'racer_id', o.racer_id, 'course', o.course,
+                     'start_timing', o.start_timing, 'is_flying', o.is_flying,
+                     'finish_mark', o.finish_mark, 'finish_rank', o.finish_rank,
+                     'exhibition_time', o.exhibition_time) ORDER BY o.boat_number)
+              FROM public.run_facts o WHERE o.race_id = r.race_id) AS boats
+      FROM public.run_facts r
+      JOIN public.race_facts f ON f.race_id = r.race_id
+     WHERE r.racer_id = 3612 AND r.race_id >= '2024-12-18'
+  ) u;
+```
+  冷えているかは Buffers の read で見る（read/走が約 1.4 より小さければ温まっているので別の選手に替える。全期間の冷えは約 2.9〜3.2）。anon の上乗せはオーナーの SQL Editor（`SET ROLE anon` が通った経路。`boatai.facts_racer_id` を立てるので、関数 `SELECT get_racer_runs(5018, '2024-12-18')` を `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)` で2回）。
