@@ -192,7 +192,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/venueDayStrip.js` | 会場ページの「この日の水面傾向」の 1R〜12R の帯（会場の特徴のレーン、オーナー承認 2026-12-05）。行は「風」「波」「1着」の3つ。 | windKindOf, venueDayStrip, boat1WinsOf, winnersOf, WAVE_BAR_CAP_CM |
 | `src/pure/venueGuideArticles.js` | 会場ページの「<会場>の攻略記事」に出す記事を選ぶ（BOA-1692 GS02 V2）。 | venueGuideTitle, selectVenueGuideArticles, VENUE_GUIDE_CATEGORY, MAX_VENUE_GUIDE_ARTICLES |
 | `src/pure/venueLead.js` | — | venueLeadOf |
-| `src/pure/venueMeetMotors.js` | 会場ページの「今節のモーター」の計算（BOA-1744。設計は docs/design/venue-meet-motors/plan.md、 | motorRates, monthsBetween, monthlyCumulative, pickHighLow, tableRows ほか5件 |
+| `src/pure/venueMeetMotors.js` | 会場ページの「今節のモーター」の計算（BOA-1744。設計は docs/design/venue-meet-motors/plan.md、 | motorRates, monthsBetween, monthlyCumulative, meetCumulative, firstPointIndex ほか9件 |
 | `src/pure/venueModel.js` | — | makeVenue |
 | `src/pure/venueUsualRates.js` | — | venueUsualRates |
 | `src/pure/venueWindRows.js` | 会場ページの特徴の節「風の向きと強さで、1コースの1着率は変わる？」の行を組む（会場の特徴のレーン、オーナー承認 2026-12-05）。 | venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID, VENUE_WIND_BIN_KEYS ほか4件 |
@@ -857,4 +857,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 815 ファイル / export 4348 件。
+対象 815 ファイル / export 4352 件。

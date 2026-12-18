@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3751,
+    "sourceFiles": 3753,
     "filesWithAccess": 375,
-    "tableReaders": 1091,
+    "tableReaders": 1092,
     "tableWriters": 225,
     "rpcCallers": 71,
     "nameMentions": 346,
@@ -8204,7 +8204,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries9.js:48",
+          "ref": "src/services/motorQueries9.js:61",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -11977,7 +11977,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/motorQueries9.js:49",
+          "ref": "src/services/motorQueries9.js:62",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13263,6 +13263,15 @@
           ]
         },
         {
+          "ref": "src/services/motorQueries9.js:39",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "end_date",
+            "venue_code"
+          ]
+        },
+        {
           "ref": "src/services/raceQueries2.js:259",
           "op": "select",
           "via": "client",
@@ -13333,6 +13342,7 @@
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
+            "src/services/motorQueries9.js:39",
             "src/services/raceQueries2.js:259",
             "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:71",
@@ -13376,6 +13386,7 @@
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
+            "src/services/motorQueries9.js:39",
             "src/services/raceQueries2.js:259",
             "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:71",
@@ -26889,7 +26900,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries9.js:74",
+          "ref": "src/services/motorQueries9.js:88",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26916,7 +26927,7 @@
           "readers": [
             "src/services/motorQueries.js:179",
             "src/services/motorQueries8.js:18",
-            "src/services/motorQueries9.js:74"
+            "src/services/motorQueries9.js:88"
           ],
           "writers": [],
           "sql": []
@@ -26925,7 +26936,7 @@
           "readers": [
             "src/services/motorQueries.js:179",
             "src/services/motorQueries8.js:18",
-            "src/services/motorQueries9.js:74"
+            "src/services/motorQueries9.js:88"
           ],
           "writers": [],
           "sql": []

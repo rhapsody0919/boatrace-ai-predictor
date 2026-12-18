@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3751 |
+| 読んだファイル | 3753 |
 | 読み書きのあるファイル | 375 |
-| 表の読み手（箇所） | 1091 |
+| 表の読み手（箇所） | 1092 |
 | 表の書き手（箇所） | 225 |
 | RPC の呼び手（箇所） | 71 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 346 |
@@ -75,7 +75,7 @@
 | [race_pit_comments](#t-race_pit_comments) | table | anon 可 | 2 | 2 |  |  | pit_reports |  |
 | [race_pit_reports](#t-race_pit_reports) | table | anon 可 | 4 | 1 | data_health_pit_reports, data_health_table_rows |  | pit_reports |  |
 | [race_results](#t-race_results) | table | anon 可 | 117 | 10 | compute_nige_second_by_course, compute_racer_course_technique_stats, compute_st_course_baseline ほか17 |  | kfile_sync, result, result_catchup |  |
-| [race_series](#t-race_series) | table | anon 可 | 23 | 0 | data_health_race_series, data_health_table_rows |  |  |  |
+| [race_series](#t-race_series) | table | anon 可 | 24 | 0 | data_health_race_series, data_health_table_rows |  |  |  |
 | [race_special_notes](#t-race_special_notes) | table | service だけ | 1 | 1 | data_health_table_rows |  | race_notices |  |
 | [race_start_timings](#t-race_start_timings) | table | anon 可 | 32 | 6 | compute_st_course_baseline, data_health_coverage, data_health_table_rows ほか2 |  | kfile_sync, result, result_catchup |  |
 | [racer_aggregated_stats](#t-racer_aggregated_stats) | table | anon 可 | 12 | 1 | data_health_nightly_freshness |  |  |  |
@@ -975,7 +975,7 @@
   - `src/services/motorQueries7.js:83` select [motor_number, race_id, racer_id]
   - `src/services/motorQueries8.js:34` select [boat_number, grade, motor_2rate, motor_3rate, motor_number, player_name, race_id]
   - `src/services/motorQueries9.js:18` select [boat_number, grade, motor_number, race_id, racer_id]
-  - `src/services/motorQueries9.js:48` select(helper:fetchAllByIn)
+  - `src/services/motorQueries9.js:61` select(helper:fetchAllByIn)
   - `src/services/mycroftService.js:83` select [boat_number, player_name, race_id]
   - `src/services/predictionQueries5.js:61` select(helper:fetchAllByIn)
   - `src/services/predictionQueries5.js:96` select(helper:fetchAllByIn)
@@ -1287,7 +1287,7 @@
   - `src/services/motorQueries3.js:309` select [race_id, rank1]
   - `src/services/motorQueries5.js:53` select(helper:fetchAllByIn)
   - `src/services/motorQueries8.js:104` select(helper:fetchAllByIn)
-  - `src/services/motorQueries9.js:49` select(helper:fetchAllByIn)
+  - `src/services/motorQueries9.js:62` select(helper:fetchAllByIn)
   - `src/services/predictionQueries5.js:62` select(helper:fetchAllByIn)
   - `src/services/predictionQueries5.js:183` select(helper:fetchAllByIn)
   - `src/services/raceQueries.js:85` select(helper:fetchAllByIn)
@@ -1329,7 +1329,7 @@
 - 本体で読む RPC: data_health_race_series, data_health_table_rows
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: __h, __p
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/analysis/analogy-finder-t1/t1_1_stage_rule.py:282`, `scripts/analysis/analogy-finder-t1/t1_1_stage_rule_fetch.mjs:73`
-- 読み手（23）: 
+- 読み手（24）: 
   - `api/_lib/botPage.js:262` rest(rest) [class_code, end_date, grade, kind, start_date, title, total_days, venue_code]
   - `api/_lib/botRace.js:212` rest(rest)
   - `api/_lib/pageHeadMeet.js:52` select(rest)
@@ -1349,6 +1349,7 @@
   - `src/services/meetQueries3.js:35` select [class_code, end_date, grade, kind, start_date, title, total_days, venue_code]
   - `src/services/motorQueries7.js:21` select [end_date, start_date, venue_code]
   - `src/services/motorQueries8.js:69` select [end_date, grade, start_date, title, total_days, venue_code]
+  - `src/services/motorQueries9.js:39` select [end_date, venue_code]
   - `src/services/raceQueries2.js:259` select [end_date, start_date, venue_code]
   - `src/services/racerQueries9.js:36` select [end_date, grade, start_date, title, venue_code]
   - `src/services/scheduleQueries.js:71` select [class_code, end_date, kind, start_date, total_days, venue_code]
@@ -2325,7 +2326,7 @@
   - `scripts/sns/rankDataMotor.js:18` select(helper:readAll)
   - `src/services/motorQueries.js:179` select [start_date, venue_code]
   - `src/services/motorQueries8.js:18` select [start_date, venue_code]
-  - `src/services/motorQueries9.js:74` select [start_date, venue_code]
+  - `src/services/motorQueries9.js:88` select [start_date, venue_code]
 - 書き手（1）: 
   - `scripts/lib/boatcast/motorStartJob.js:202` upsert(helper:upsertChangedRows) [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
