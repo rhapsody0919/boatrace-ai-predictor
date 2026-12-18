@@ -139,6 +139,14 @@
       "schedule": "40 21 * * *"
     },
     {
+      "path": "/api/cron/racer-recent-form",
+      "schedule": "20 21 * * *"
+    },
+    {
+      "path": "/api/cron/racer-recent-form",
+      "schedule": "50 21 * * *"
+    },
+    {
       "path": "/api/cron/racer-profiles",
       "schedule": "*/10 18-20 1 * *"
     },
