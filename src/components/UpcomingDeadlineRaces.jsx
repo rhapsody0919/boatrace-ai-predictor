@@ -23,6 +23,7 @@ import {
   moreButtonVenues,
   UPCOMING_MOBILE_VISIBLE,
 } from "../pure/upcomingDeadlineRaces";
+import { getTodayJST } from "../utils/dateUtils";
 import InCautionBadge from "./race/InCautionBadge";
 import { useRaceLink } from "../hooks/useRaceLink";
 import "./UpcomingDeadlineRaces.css";
@@ -127,7 +128,7 @@ export default function UpcomingDeadlineRaces({ venuesData, nowHHMM, loading }) 
       />
     );
   }
-  const rows = pickUpcomingDeadlineRaces(venuesData, nowHHMM);
+  const rows = pickUpcomingDeadlineRaces(venuesData, nowHHMM, { today: getTodayJST() });
   if (rows.length === 0) return null;
   const hasMore = rows.length > UPCOMING_MOBILE_VISIBLE;
   return (
