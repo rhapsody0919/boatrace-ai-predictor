@@ -472,10 +472,11 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/racerProfileSync.js` | — | parseArgs, fetchHtmlWithRetry, parseProfileHtml, getProfileUrl, toSeasonStatsRow ほか16件 |
 | `scripts/lib/racerProfileSyncSteps.js` | — | createSyncCounters, createSyncState, populationLogLine, runSyncWorkers, buildSyncSummary ほか1件 |
 | `scripts/lib/racerProfilesJob.js` | 選手プロフィール・期別成績（B6、racer_profiles）の共通ラッパ向けハンドラー（tasks.md T4b-16-1）。 | resolveChunkSize, runRacerProfilesJob, RACER_PROFILES_CHUNK, RACER_PROFILES_CONCURRENCY |
+| `scripts/lib/racerRecentFormJob.js` | 直近30走の2連対率ランキングの元の表（racer_recent_form）を毎朝数え直す（api/cron/racer-recent-form.js）。 | buildRecentRows, runRacerRecentFormJob, RECENT_TABLE, RECENT_RPC, SINCE_DAYS |
 | `scripts/lib/racerSeasonStats.js` | — | getSeasonStatsUrl, isRacerPageNotFound, derivePeriodLabel, parseSeasonStatsHtml, scrapeSeasonStats ほか2件 |
 | `scripts/lib/racerSexRows.js` | 選手の性別の表 racer_sex（214）の書き手。fan（期別成績、1=男・2=女）から、選手1人に1行を書く。 | buildRacerSexRows, planRacerSexWrites, syncRacerSex, RACER_SEX_TABLE |
 | `scripts/lib/racerSnapshotPlan.js` | 選手ページのスナップショット（BOA-848）を、このビルドで作るか・どの選手を作るかを決める。 | planRacerSnapshots, canSaveRacerSnapshot, decideRacerSnapshotSource, sourceChangedDuringCopy, olderIso ほか4件 |
-| `scripts/lib/racerStRankingJob.js` | スタートの速さランキングの元の表（racer_st_ranking）を毎朝数え直す（api/cron/racer-st-ranking.js）。 | racerBands, buildRankingRows, checkYesterdayResults, runRacerStRankingJob, RANKING_TABLE ほか2件 |
+| `scripts/lib/racerStRankingJob.js` | スタートの速さランキングの元の表（racer_st_ranking）を毎朝数え直す（api/cron/racer-st-ranking.js）。 | racerBands, buildRankingRows, checkYesterdayResults, racerIdRange, runRacerStRankingJob ほか3件 |
 | `scripts/lib/racerStStats.js` | 選手のST統計（racer_aggregated_stats の avg_st / avg_st_last_30 / st_stddev / | countsAsStart, computeRacerStStats, fetchRacerEntries, fetchStartTimingsForEntries, RECENT_ST_WINDOW ほか1件 |
 | `scripts/lib/raceresultBackfill/io.js` | 結果のページの気象の取り直し（段2a）の DB の読み書き（job.js が使う）。設計: docs/design/past-data-backfill/wea… | listTargets, hasWeatherTable, writeWeather, listStoredRaceIds, listStoredRow |
 | `scripts/lib/raceresultBackfill/job.js` | 結果のページ（raceresult）の気象の取り直し（段2a）のジョブ。api/cron/raceresult-backfill.js が共通ラッパの run … | runRaceresultBackfill, RACERESULT_BACKFILL_JOB, initialCursor |
@@ -856,4 +857,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 814 ファイル / export 4342 件。
+対象 815 ファイル / export 4348 件。

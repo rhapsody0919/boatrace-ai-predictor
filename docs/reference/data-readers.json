@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3748,
-    "filesWithAccess": 374,
+    "sourceFiles": 3751,
+    "filesWithAccess": 375,
     "tableReaders": 1091,
     "tableWriters": 225,
-    "rpcCallers": 70,
+    "rpcCallers": 71,
     "nameMentions": 346,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 40,
+    "notInSnapshot": 41,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 88
@@ -19674,6 +19674,7 @@
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "racer_recent_form",
         "racer_st_ranking",
         "raceresult_backfill",
         "races_init",
@@ -20252,6 +20253,7 @@
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "racer_recent_form",
         "racer_st_ranking",
         "raceresult_backfill",
         "races_init",
@@ -31089,6 +31091,28 @@
       }
     },
     {
+      "job": "racer_recent_form",
+      "entry": "api/cron/racer-recent-form.js",
+      "reachableFiles": 31,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "racer_st_ranking",
       "entry": "api/cron/racer-st-ranking.js",
       "reachableFiles": 29,
@@ -31599,6 +31623,13 @@
       "name": "compute_racer_boat_return_baseline",
       "refs": [
         "scripts/lib/racerBoatReturnBaselineJob.js:73"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "compute_racer_recent_form",
+      "refs": [
+        "scripts/lib/racerRecentFormJob.js:60"
       ]
     },
     {
