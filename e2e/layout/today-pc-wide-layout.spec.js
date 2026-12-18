@@ -104,6 +104,20 @@ async function openCaution(page, width) {
   await expect(page.locator(".today-caution-split__list > .digest-section")).toHaveCount(2, { timeout: 30000 });
 }
 
+for (const width of [1899, 1900, 1920]) {
+test(`/today PC: ${width}px の会場の表は右の欄からはみ出さない（1900px 以上は2枚、未満は1枚）`, async ({ page }) => {
+  await openCaution(page, width);
+  const edge = await page.evaluate(() => {
+    const box = document.querySelector(".today-caution-split__venues").getBoundingClientRect().right;
+    const frame = document.querySelector(".morning-digest").getBoundingClientRect().right;
+    return { tables: [...document.querySelectorAll(".today-caution-venues")].map((t) => t.getBoundingClientRect().right), box, frame, count: document.querySelectorAll(".today-caution-venues").length };
+  });
+  expect(edge.count, "1900px 未満は1枚").toBe(width < 1900 ? 1 : 2);
+  for (const r of edge.tables) expect(r, "表の右端は右の欄・外枠の内").toBeLessThanOrEqual(Math.min(edge.box, edge.frame) + 1);
+  expect(await overflow(page)).toBeLessThanOrEqual(0);
+});
+}
+
 test("/today PC: 1920px の会場の表は2枚に分け、行は全会場ぶん・計は最後の1枚だけ", async ({ page }) => {
   await openCaution(page, 1920);
   const m = await page.evaluate(() => {

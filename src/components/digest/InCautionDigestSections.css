@@ -44,7 +44,12 @@
   gap: 0.75rem;
   align-items: flex-start;
 }
-.today-caution-venues-pair .today-caution-venues { flex: 1 1 0; min-width: 0; }
+.today-caution-venues-pair .today-caution-venues { flex: 1 1 0; min-width: 0; table-layout: fixed; }
+/* 通常の表の列の幅（4.6rem）は2枚のときは外す。残すと表が縮まず右の欄からはみ出す（1920px で約 35px、審査 2026-12-18） */
+.today-caution-venues-pair .today-caution-venues thead th:not(:first-child),
+.today-caution-venues-pair .today-caution-venues td { width: auto; }
+.today-caution-venues-pair .today-caution-venues thead th:first-child,
+.today-caution-venues-pair .today-caution-venues th[scope="row"] { width: 4.5rem; }
 .today-caution-races {
   list-style: none;
   margin: 0;

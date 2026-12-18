@@ -134,7 +134,7 @@ function VenueTable({ rows, totals }) {
 }
 
 /** 表を2枚に分ける幅。右の欄が約 550px 以上になる画面（外枠 1560px 以上）。それより狭いと2枚は窮屈なので1枚のまま */
-const VENUE_SPLIT_MIN_WIDTH = 1800;
+const VENUE_SPLIT_MIN_WIDTH = 1900;
 
 function VenueCounts({ venues, ic, hint }) {
   const split = useMinWidth(VENUE_SPLIT_MIN_WIDTH);
