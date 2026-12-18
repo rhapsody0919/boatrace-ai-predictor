@@ -95,17 +95,14 @@ export function OverallBar({ base, hint }) {
   );
 }
 
-// 節の要約（節の見出しの2段目。PC だけ）。ページの境で切れた節は、表に出ている分だけの値が
-// 節の成績に読まれるので出さず、続きがあることだけを書く
+// 節の要約（節の見出しの2段目。PC だけ）。数字はページの切れ目に関わらず、その節の全部の走から出す。
+// ページの境で切れた節には、続きの向きの文を要約に添える
 function MeetSummaryLine({ summary }) {
   const { t } = useTranslation();
-  const { stats: s, meetTotal } = summary;
+  const { meetStats: s, meetTotal } = summary;
   const k = (key, o) => t(`raceHistoryTable.sum.${key}`, o);
-  if (meetTotal != null && meetTotal > s.n) {
-    // 続きの向き: 前のページから続く・次のページへ続く・前後の両方
-    const key = summary.hasPrev && summary.hasNext ? "continuedBoth" : summary.hasPrev ? "continuedPrev" : "continued";
-    return <p className="rrt-sum rrt-sum-cont">{k(key, { total: meetTotal })}</p>;
-  }
+  const cutKey =
+    summary.hasPrev && summary.hasNext ? "continuedBoth" : summary.hasPrev ? "continuedPrev" : summary.hasNext ? "continued" : null;
   const anyThin = s.n < 6 || s.ranked < 6 || s.stN < 6;
   return (
     <p className="rrt-sum">
@@ -114,6 +111,7 @@ function MeetSummaryLine({ summary }) {
       <SumItem label={k("avgFinish")} value={fin(s.avgFinish)} detail={k("runs", { n: s.ranked })} n={s.ranked} />
       <SumItem label={k("avgSt")} value={stFmt(s.avgSt)} detail={k("runs", { n: s.stN })} n={s.stN} />
       {anyThin && <span className="rrt-sum-ref">{k("refBadge")}</span>}
+      {cutKey && <span className="rrt-sum-cont">{k(cutKey, { total: meetTotal })}</span>}
     </p>
   );
 }
