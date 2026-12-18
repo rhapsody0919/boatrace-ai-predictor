@@ -2615,7 +2615,7 @@
       "overallTitle": "全体",
       "overallRuns": "全{{n}}走",
       "winOf": "{{n}}走中1着{{k}}回",
-      "top3Of": "{{n}}走中3連対{{k}}回",
+      "top3Of": "{{n}}走中3着以内{{k}}走",
       "continued": "この節の続きは次のページ（節は全{{total}}走）",
       "continuedPrev": "前のページからの続き（節は全{{total}}走）",
       "continuedBoth": "前のページからの続きで、次のページへも続く（節は全{{total}}走）",
