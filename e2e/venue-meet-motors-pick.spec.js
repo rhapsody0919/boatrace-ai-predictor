@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures.js";
 
 /**
- * 会場ページの「今節のモーター」で号機を選ぶと図の線が太く濃くなる（オーナー 2026-12-18）。取得は録画に無いので作り物を返す（本番へ素通しさせない）。
+ * 会場ページの「今節のモーター」で号機を選ぶと図の線がその1機に替わる（オーナー 2026-12-18、案E）。取得は録画に無いので作り物を返す（本番へ素通しさせない）。
  * 12機（31〜42号機）が 7〜9月に毎日1走し、着は号機の小さい順（31号機が最も強い）。今節は 10/5 から、今日は 10/6
  */
 const DAY = "2026-10-06";
@@ -31,8 +31,10 @@ const rows = {
   })),
 };
 
+// 前節までの節（最終日）。毎日1走なので通算30走は 7/30 に届き、8/9 の節から点が出る
+const PAST_ENDS = ["2026-07-12", "2026-07-26", "2026-08-09", "2026-08-23", "2026-09-06", "2026-09-20"];
 const handlers = {
-  race_series: () => [{ venue_code: V, start_date: "2026-10-05", end_date: "2026-10-10", total_days: 6, class_code: "G3", kind: "g3", title: "推移杯", grade: "G3" }],
+  race_series: (url) => (url.includes("end_date=lt.") ? PAST_ENDS.map((end_date) => ({ end_date })) : [{ venue_code: V, start_date: "2026-10-05", end_date: "2026-10-10", total_days: 6, class_code: "G3", kind: "g3", title: "推移杯", grade: "G3" }]),
   venue_motor_stats: () => [],
   venue_motor_start_dates: () => [{ start_date: "2026-07-01" }],
   racer_profiles: () => [],
@@ -63,62 +65,58 @@ async function openVenue(page) {
   return trend;
 }
 
-test("号機を選ぶ: 表の行・右端の札で選ぶと線が太く濃く、ほかは薄く、上に札が出て、札・同じ行・同じ札でもう一度押すと外れる", async ({ page }) => {
+test("号機を選ぶ: 図は選んだ1機の太線と平均と帯だけ。選ぶ前は表の1行目の号機で、表の行を押すと替わり、札の「✕」・同じ行でもう一度押すと表の1行目に戻る", async ({ page }) => {
   const trend = await openVenue(page);
   const chip = page.getByTestId("venue-meet-motors-picked");
-  const core = (sel) => trend.locator(`${sel} .tl-core`);
+  const shownChip = page.getByTestId("venue-meet-motors-shown");
+  const rowOf = (n) => page.getByTestId("venue-meet-motors-row").filter({ has: page.locator(".vmm-motor", { hasText: new RegExp(`^${n}$`) }) });
 
-  // 選ぶ前: 札は無く、同じ段に案内が出ている。太い線も、薄い線も無い。選んでも外しても図は動かない
-  const guide = page.getByTestId("venue-meet-motors-pick-guide");
-  await expect(guide).toBeVisible();
-  // ページ内の位置（スクロールに左右されない）
-  const yOf = () => trend.locator(".tl-swatches").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  const y0 = await yOf();
+  // 選ぶ前: ✕つきの札は無く、表の1行目の札が出ている。図は表の1行目（31号機）の太線1本だけ
+  await expect(shownChip).toHaveText("選んだ号機: 31号機");
   await expect(chip).toHaveCount(0);
-  await expect(trend.locator(".tl-s.is-picked")).toHaveCount(0);
-  await expect(trend.locator(".tl-s.is-dim")).toHaveCount(0);
+  await expect(trend.locator(".tl-s")).toHaveCount(1);
+  await expect(trend.locator(".tl-s.is-picked .tl-core")).toHaveCSS("stroke-width", "3.6px");
+  expect((await trend.locator(".tl-end-mark").allTextContents()).sort()).toEqual(["31", "平均"].sort());
+  // 図の見出しから説明の行までの距離（図の枠が固定で動くことがあるので、ページ内の位置は使わない）。選んでも外しても図は動かない
+  const yOf = () => trend.locator(".vmm-caption").evaluate((el) => el.getBoundingClientRect().top - el.closest("[data-testid=venue-meet-motors-trend]").getBoundingClientRect().top);
+  const y0 = await yOf();
 
-  // 表の行を押す（31号機は上位の先頭）: その1本だけ太く濃く、ほかの線は薄く、札は号機名つき
-  const row = page.getByTestId("venue-meet-motors-row").filter({ has: page.locator(".vmm-motor", { hasText: /^31$/ }) });
-  await row.click();
-  await expect(chip).toHaveText(/選んだ号機: 31号機/);
-  await expect(guide).toHaveCount(0);
+  // 別の行（40号機）を押す: 線がその1機に替わり、札が出る
+  await rowOf(40).click();
+  await expect(chip).toHaveText(/選んだ号機: 40号機/);
+  await expect(shownChip).toHaveCount(0);
   expect(Math.abs((await yOf()) - y0)).toBeLessThan(1);
-  await expect(trend.locator(".tl-s.is-picked")).toHaveCount(1);
-  await expect(trend.locator(".tl-s.is-picked.tl-s-hi1")).toHaveCount(1);
-  expect(await trend.locator(".tl-s.is-dim").count()).toBeGreaterThan(5);
-  await expect(row).toHaveClass(/vmm-row-picked/);
-  await expect(core(".tl-s.is-picked")).toHaveCSS("stroke-width", "3.6px");
-  await expect(trend.locator(".tl-end.is-picked .tl-end-mark")).toHaveText("31");
+  await expect(trend.locator(".tl-s")).toHaveCount(1);
+  expect((await trend.locator(".tl-end-mark").allTextContents()).sort()).toEqual(["40", "平均"].sort());
+  await expect(rowOf(40)).toHaveClass(/vmm-row-picked/);
+  await expect(rowOf(31)).not.toHaveClass(/vmm-row-picked/);
+  // 選んだ1機の線は太く（芯 3.6px）、各節の点が付き、全機の帯と平均の点線は選び替えても1つずつ残る
+  await expect(trend.locator(".tl-s.is-picked .tl-core")).toHaveCSS("stroke-width", "3.6px");
+  expect(await trend.locator(".tl-s.is-picked .tl-dot").count()).toBeGreaterThanOrEqual(2);
+  await expect(trend.locator(".vmm-band")).toHaveCount(1);
+  await expect(trend.locator(".vmm-avg")).toHaveCount(1);
+  // 右端の札の値は %。選んだ号機の札は太字
+  for (const v of await trend.locator(".tl-end-value").allTextContents()) expect(v).toMatch(/^\d+\.\d%$/);
+  await expect(trend.locator(".vmm-end.is-picked .tl-end-mark")).toHaveText("40");
 
-  // 右端の別の札を押すと選び直す（図の枠の「押した時点」は動かない）
-  await trend.locator(".tl-end", { has: page.locator(".tl-end-mark.tl-s-lo1") }).click();
-  await expect(trend.locator(".tl-s.is-picked")).toHaveCount(1);
-  await expect(trend.locator(".tl-s.is-picked.tl-s-lo1")).toHaveCount(1);
-  await expect(trend.locator(".tl-pick-hint").last()).toBeVisible();
-  await expect(row).not.toHaveClass(/vmm-row-picked/);
-
-  // 選んだ機を札の「✕」で外す（外す前後で図の位置が同じ）
+  // 札の「✕」で外すと表の1行目に戻る（外す前後で図の位置が同じ。focus は札の段へ）
   const yChip = await yOf();
   await chip.click();
   await expect(chip).toHaveCount(0);
-  await expect(guide).toBeVisible();
+  await expect(shownChip).toHaveText("選んだ号機: 31号機");
   expect(Math.abs((await yOf()) - yChip)).toBeLessThan(1);
-  // 外したあとの focus は札の段へ（キーボードで位置を見失わない）
   await expect(trend.locator(".vmm-pick-row")).toBeFocused();
-  await expect(trend.locator(".tl-s.is-picked")).toHaveCount(0);
-  await expect(trend.locator(".tl-s.is-dim")).toHaveCount(0);
+  expect((await trend.locator(".tl-end-mark").allTextContents()).sort()).toEqual(["31", "平均"].sort());
 
-  // 同じ行をもう一度押すと外れる。出番のレースへのリンクは選ばずに開く（遷移はここでは見ない）
-  await row.click();
+  // 同じ行をもう一度押すと外れる。キーボード: 号機のボタンに focus して Enter で選べる
+  await rowOf(40).click();
   await expect(chip).toHaveCount(1);
-  await row.click();
+  await rowOf(40).click();
   await expect(chip).toHaveCount(0);
-  // キーボード: 号機のボタンに focus して Enter で選べる
-  await row.getByRole("button").focus();
+  await rowOf(40).getByRole("button").focus();
   await page.keyboard.press("Enter");
-  await expect(chip).toHaveText(/31号機/);
-  await expect(row.getByRole("button")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip).toHaveText(/40号機/);
+  await expect(rowOf(40).getByRole("button")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("375px: 表の行を押すと、図の頭が画面の外のときは図の頭まで送り、押したあと図の頭が画面に入る", async ({ page }) => {
@@ -132,5 +130,5 @@ test("375px: 表の行を押すと、図の頭が画面の外のときは図の�
   await expect(page.getByTestId("venue-meet-motors-picked")).toBeVisible();
   await expect.poll(() => head.evaluate((el) => el.getBoundingClientRect().top), { timeout: 5000 }).toBeLessThan(200);
   expect(await head.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(-1);
-  await expect(trend.locator(".tl-s.is-picked")).toHaveCount(1);
+  await expect(trend.locator(".tl-s")).toHaveCount(1);
 });
