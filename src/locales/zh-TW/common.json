@@ -538,11 +538,11 @@
       "overallRuns": "全部 {{n}} 場",
       "winOf": "{{n}}場中第1名 {{k}} 次",
       "top3Of": "{{n}}場中前3名 {{k}} 次",
-      "continued": "接續於下一頁（共 {{total}} 場）",
-      "continuedPrev": "接續自上一頁（共 {{total}} 場）",
-      "continuedBoth": "接續自上一頁，並延續到下一頁（共 {{total}} 場）",
+      "continued": "此節次延續到下一頁（節次共 {{total}} 場）",
+      "continuedPrev": "接續自上一頁（節次共 {{total}} 場）",
+      "continuedBoth": "接續自上一頁，並延續到下一頁（節次共 {{total}} 場）",
       "refBadge": "參考值",
-      "refNote": "參考值為未滿6場的數值。節次數值僅計表中顯示的出賽。"
+      "refNote": "參考值的出賽場數少（未滿6場），容易因偶然而波動。"
     },
     "grades": {
       "ippan": "一般賽",

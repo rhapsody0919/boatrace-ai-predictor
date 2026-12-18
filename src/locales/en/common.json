@@ -543,11 +543,11 @@
       "overallRuns": "All {{n}} runs",
       "winOf": "{{k}} wins in {{n}} runs",
       "top3Of": "{{k}} top-3 in {{n}} runs",
-      "continued": "Continues on the next page ({{total}} runs in total)",
-      "continuedPrev": "Continued from the previous page ({{total}} runs in total)",
-      "continuedBoth": "Continues from the previous page and onto the next ({{total}} runs in total)",
+      "continued": "This meet continues on the next page (meet total: {{total}} runs)",
+      "continuedPrev": "Continued from the previous page (meet total: {{total}} runs)",
+      "continuedBoth": "Continued from the previous page and onto the next (meet total: {{total}} runs)",
       "refBadge": "Reference",
-      "refNote": "Reference values are from fewer than 6 runs. Meet figures use only the runs shown in the table."
+      "refNote": "Reference values come from few runs (fewer than 6), so they can swing by chance."
     },
     "grades": {
       "ippan": "Regular",
