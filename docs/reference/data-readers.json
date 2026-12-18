@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3747,
+    "sourceFiles": 3748,
     "filesWithAccess": 374,
     "tableReaders": 1091,
     "tableWriters": 225,
@@ -14428,7 +14428,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:386",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:407",
           "op": "select",
           "via": "helper:upsertStamped",
           "columns": []
@@ -14475,7 +14475,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:386",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:407",
           "op": "upsert",
           "via": "helper:upsertStamped",
           "columns": [
@@ -26392,7 +26392,7 @@
       },
       "readers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:262",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:283",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26400,7 +26400,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:361",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:382",
           "op": "select",
           "via": "helper:upsertStamped",
           "columns": []
@@ -26442,7 +26442,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:361",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:382",
           "op": "upsert",
           "via": "helper:upsertStamped",
           "columns": [
@@ -28212,7 +28212,7 @@
       },
       "callers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:374",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:395",
           "via": "helper:callAggregate"
         }
       ],
@@ -28308,7 +28308,7 @@
       },
       "callers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:349",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:370",
           "via": "helper:callAggregate"
         }
       ],
@@ -31011,7 +31011,7 @@
       "reachableFiles": 26,
       "writes": {
         "racer_course_technique_stats": [
-          "scripts/daily/update-racer-course-technique-stats.js:386"
+          "scripts/daily/update-racer-course-technique-stats.js:407"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31029,7 +31029,7 @@
           "scripts/lib/scrapeJobs/storeParts.js:242"
         ],
         "venue_course_technique_baseline": [
-          "scripts/daily/update-racer-course-technique-stats.js:361"
+          "scripts/daily/update-racer-course-technique-stats.js:382"
         ]
       }
     },

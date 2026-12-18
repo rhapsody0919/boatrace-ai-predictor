@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3747 |
+| 読んだファイル | 3748 |
 | 読み書きのあるファイル | 374 |
 | 表の読み手（箇所） | 1091 |
 | 表の書き手（箇所） | 225 |
@@ -150,11 +150,11 @@
 | claim_scrape_slots | service だけ |  | scripts/lib/scrapeJobs/storeParts.js:175, scripts/maintenance/verify-scrape-slots-on-db.js:43 / 名前の文字列: scripts/lib/scrapeJobs/schemaErrors.js:17, scripts/maintenance/verifyData/scrape-jobs-scenes-8.js:194, scripts/maintenance/verifyData/scrape-jobs-scenes-8.js:230 |  | races, scrape_slots | scrape_slots |  |
 | claim_scrape_slots_by_offset | service だけ |  | scripts/lib/scrapeJobs/storeParts.js:156 / 名前の文字列: scripts/maintenance/verifyData/scrape-jobs-scenes-8.js:176, scripts/maintenance/verifyData/scrape-jobs-scenes-8.js:229 |  | races, scrape_slots | scrape_slots |  |
 | compute_nige_second_by_course | service だけ |  | なし |  | race_results, races |  |  |
-| compute_racer_course_technique_stats | service だけ |  | scripts/daily/update-racer-course-technique-stats.js:374 |  | race_entries, race_results, races, venue_course_technique_baseline |  |  |
+| compute_racer_course_technique_stats | service だけ |  | scripts/daily/update-racer-course-technique-stats.js:395 |  | race_entries, race_results, races, venue_course_technique_baseline |  |  |
 | compute_st_course_baseline | service だけ |  | なし |  | race_entries, race_results, race_start_timings, races |  |  |
 | compute_today_course_win_stats | service だけ |  | scripts/lib/morningDigestFetch.js:180 |  | race_entries, race_results, races |  |  |
 | compute_venue_course_entry_baseline | service だけ |  | なし |  | race_entries, race_results, races |  |  |
-| compute_venue_course_technique_baseline | service だけ |  | scripts/daily/update-racer-course-technique-stats.js:349 |  | race_entries, race_results, races |  |  |
+| compute_venue_course_technique_baseline | service だけ |  | scripts/daily/update-racer-course-technique-stats.js:370 |  | race_entries, race_results, races |  |  |
 | data_health_cancellation_with_result | service だけ |  | 名前の文字列: scripts/lib/dataHealth/checks.js:356, scripts/lib/dataHealth/functions.js:119 |  | race_results, races |  |  |
 | data_health_coverage | service だけ |  | 名前の文字列: scripts/lib/dataHealth/checks.js:72, scripts/lib/dataHealth/functions.js:54, scripts/maintenance/verifyData/data-health-job-fixtures.js:76 ほか6 |  | exhibition_data, race_conditions, race_odds, race_results, race_start_timings, races |  |  |
 | data_health_entries_duplicates | service だけ |  | 名前の文字列: scripts/lib/dataHealth/checks.js:336, scripts/lib/dataHealth/functions.js:110 |  | race_entries, race_results, races |  |  |
@@ -1442,12 +1442,12 @@
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: makuri_365, makurizashi_365, runs_365, sashi_365
 - 読み手（5）: 
   - `scripts/daily/generate-morning-digest.js:126` select [window_end]
-  - `scripts/daily/update-racer-course-technique-stats.js:386` select(helper:upsertStamped)
+  - `scripts/daily/update-racer-course-technique-stats.js:407` select(helper:upsertStamped)
   - `scripts/lib/morningDigestFetch.js:149` select [*, course, racer_id]
   - `scripts/lib/snsTodayDigestV3.js:113` rest(rest) [course, makuri_rate, nigashi_rate, nige_rate, racer_id, runs, window_end, window_start]
   - `src/services/racerQueries12.js:14` select [course, makuri_365, makurizashi_365, racer_id, runs_365, sashi_365, window_end]
 - 書き手（1）: 
-  - `scripts/daily/update-racer-course-technique-stats.js:386` upsert(helper:upsertStamped) [?]
+  - `scripts/daily/update-racer-course-technique-stats.js:407` upsert(helper:upsertStamped) [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
 
 ### <a id="t-racer_grade_cache"></a>racer_grade_cache
@@ -2282,14 +2282,14 @@
 - 本体で読む RPC: compute_racer_course_technique_stats
 - 取得のジョブ: racer_course_technique_stats
 - 読み手（6）: 
-  - `scripts/daily/update-racer-course-technique-stats.js:262` select [*]
-  - `scripts/daily/update-racer-course-technique-stats.js:361` select(helper:upsertStamped)
+  - `scripts/daily/update-racer-course-technique-stats.js:283` select [*]
+  - `scripts/daily/update-racer-course-technique-stats.js:382` select(helper:upsertStamped)
   - `scripts/lib/morningDigestFetch.js:164` select [*]
   - `scripts/maintenance/verifyData/full-picture-scene2-b-12.js:202` rest(rest)
   - `scripts/maintenance/verifyData/full-picture-scene2-b-6.js:75` rest(rest)
   - `src/services/venueQueries3.js:208` select [course, nigashi_rate, race_grade, runs, venue_code, window_end, window_start]
 - 書き手（1）: 
-  - `scripts/daily/update-racer-course-technique-stats.js:361` upsert(helper:upsertStamped) [?]
+  - `scripts/daily/update-racer-course-technique-stats.js:382` upsert(helper:upsertStamped) [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
 
 ### <a id="t-venue_entry_course_stats"></a>venue_entry_course_stats
