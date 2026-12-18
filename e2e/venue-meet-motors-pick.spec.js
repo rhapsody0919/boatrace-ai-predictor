@@ -71,13 +71,12 @@ test("号機を選ぶ: 図は選んだ1機の太線と平均と帯だけ。選�
   const shownChip = page.getByTestId("venue-meet-motors-shown");
   const rowOf = (n) => page.getByTestId("venue-meet-motors-row").filter({ has: page.locator(".vmm-motor", { hasText: new RegExp(`^${n}$`) }) });
 
-  // 選ぶ前: ✕つきの札は無く、表の1行目の札が出ている。図は表の1行目（31号機）の太線1本だけ。表の1行目も選んだ行の色
+  // 選ぶ前: ✕つきの札は無く、表の1行目の札が出ている。図は表の1行目（31号機）の太線1本だけ
   await expect(shownChip).toHaveText("選んだ号機: 31号機");
   await expect(chip).toHaveCount(0);
   await expect(trend.locator(".tl-s")).toHaveCount(1);
   await expect(trend.locator(".tl-s.is-picked .tl-core")).toHaveCSS("stroke-width", "3.6px");
   expect((await trend.locator(".tl-end-mark").allTextContents()).sort()).toEqual(["31", "平均"].sort());
-  await expect(rowOf(31)).toHaveClass(/vmm-row-picked/);
   // 図の見出しから説明の行までの距離（図の枠が固定で動くことがあるので、ページ内の位置は使わない）。選んでも外しても図は動かない
   const yOf = () => trend.locator(".vmm-caption").evaluate((el) => el.getBoundingClientRect().top - el.closest("[data-testid=venue-meet-motors-trend]").getBoundingClientRect().top);
   const y0 = await yOf();

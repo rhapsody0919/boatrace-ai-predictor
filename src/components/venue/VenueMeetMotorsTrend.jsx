@@ -7,7 +7,7 @@
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { MEET_MOTOR_MIN_RUNS, axisRangeOf, firstPointIndex, spreadOf } from "../../pure/venueMeetMotors.js";
+import { MEET_MOTOR_MIN_RUNS, axisRangeOf, firstPointIndex, spreadOf, tableRows } from "../../pure/venueMeetMotors.js";
 import { TrendSeries, TrendPickFrame } from "../common/TrendLegend.jsx";
 import TermHintButton from "../race/TermHintButton.jsx";
 
@@ -65,12 +65,14 @@ function bandPaths(spreads, x, y) {
 
 const dateOf = (ymd) => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}`;
 
-export default function VenueMeetMotorsTrend({ data, shown, picked = null, onPick = () => {} }) {
+export default function VenueMeetMotorsTrend({ data, picked = null, onPick = () => {} }) {
   const { t } = useTranslation();
   const [key, setKey] = useState("rate2");
   const [ref, width] = useFrameWidth();
   const rowRef = useRef(null);
   const { motors } = data;
+  // 描く号機: 選んだ機、無ければ表の1行目（既定の表の先頭）
+  const shown = picked ?? tableRows(new Map(motors.map((m) => [m.motor, m])))[0]?.motor;
   const motorNo = (n) => t("analysis.motor.genTrend.motorNo", { n });
   // 横軸は点のある最初の節から（空白の左半分を作らない）。どの機にも点が無ければ図は出さず、理由を書く
   const from = firstPointIndex(motors.map((m) => m.perMeet[key]));
