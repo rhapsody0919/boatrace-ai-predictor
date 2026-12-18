@@ -105,3 +105,14 @@
 - モーター履歴の部品・プロペラ交換の目安は、交換日を除く前後各3日分の展示タイム平均差が0.02秒以上かで付ける。着順の比較や交換の因果効果ではなく、記事では効き目が未分析であることと分けて説明する（2026-11-02、seo-human、src/services/supabaseDataService.jsのINTERPRETATION_WINDOW_DAYS・NEUTRAL_EXHIBITION_DIFF_SEC、stat-findings.md）。
 - 選手級別決定基準の欠場30点・20点の規定は、展示での違反（競技規程第7条第1項など）を除くと明記する。これだけから展示F・Lの「罰則は無い」とは結論しない。待機行動実施細則の違反は2点だが、細則の内容は未確認（2026-11-02、BOA-1203、選手級別決定基準第4条(4)、w596RG00000212）。
 - racer_course_technique_stats の「全期間」は 2025-12-02〜 の約11か月で、2コースの走数は中央値33（30走以上73%）、1コースは中央値31（30走以上54%）（2026-11-04、本番の読み取り、BOA-1280）
+
+## 記事の集計の数え方（article_ro で書き手が自分で集計するときの正本、2026-12-18）
+書き手が SQL で数える前に読む。ここに無い数え方を作らない。作るときは先にここへ足す。
+
+- 対象のレース: `races.cancellation_status` が `'confirmed'`（中止）で結果の無いものを除く。`'tentative'`（順延の疑い）も除くか、除かずに記事で断る。結果の有無から中止を推定しない。生の文字列比較は verify-race-cancellation-usage.js が落とす型なので、SQL の中でも1か所に条件を置く（中止・順延の節）
+- 着外: `refund_boats` の艇、または `race_start_timings.finish_mark` が空でなく 1〜6 以外の艇（失格・転覆・落水・沈没・不完走など）。着外の艇は2着・3着の数に入れない。出典: マイグレーション 210（racer_boat_return_baseline）と 220（popularity_finish_distribution）
+- 人気: 締切時の単勝（`race_odds_final.win_all`）の低い順。同じオッズの艇は、またがる人気のマスを艇の数で重みづけして平均する。6艇の単勝がそろわないレースは数えない。出典: ADR-0115 決定5
+- 少ない母数: 艇・走の数が100未満のマスは値を出さない（ADR-0115 決定6）。選手×コースの率は30走未満なら走数を添える
+- 件数と割合は SQL の `count`・集計で数える。`result.json` の `rows` を手で数えない。割合は分母と期間（`window`）を同じ文に書く
+- 窓の全体で数えた表（`popularity_finish_distribution`・`racer_boat_return_baseline`）は、窓の中の過去のレースの「事前の見立て」に使わない。そのレース自身の結果が数に入る（ADR-0111 決定3・ADR-0115 決定3）
+- 読めない物: 列単位の GRANT の表（`outer_alert_daily`）は `SELECT *` が権限のエラーで止まる。列を名指しする。`predictions` は `is_shadow = false` の行だけ見える（影のモデルは出ない）
