@@ -14,7 +14,8 @@
     "^src/data/blog-posts/(en|ko|zh-TW)/[^/]+\\.json$",
     "^public/images/blog/[^/]+\\.(jpg|jpeg)$",
     "^docs/content-manifests/[^/]+\\.json$",
-    "^public/blog-charts/[^/]+\\.json$"
+    "^public/blog-charts/[^/]+\\.json$",
+    "^data/analysis/articles/[^/]+/(query\\.sql|result\\.json)$"
   ],
   "e2eSkipPathPatterns": [
     "^docs/(?!content-manifests/|design/blog-charts/)",

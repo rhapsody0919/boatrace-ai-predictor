@@ -14,6 +14,7 @@ import {
   readJpegSize,
   toText,
 } from "./contentPrGateCommon.js";
+import { evidenceErrors } from "./contentPrGateEvidence.js";
 import { pairErrors, slugFeaturedErrors } from "./contentPrGatePosts.js";
 import {
   checkGateConfigChange,
@@ -299,6 +300,14 @@ export function evaluateContentPrWith(
         p1Recorded: { fan: 0, "seo-marketer": 0 },
       };
   errors.push(...section.errors);
+  // 分析の証拠（data/analysis/articles/<id>/）。manifest.id の記事のものだけ
+  errors.push(
+    ...evidenceErrors(
+      live,
+      head,
+      isPlainObject(section.manifest) ? section.manifest : undefined,
+    ),
+  );
 
   const gateEntry = entries.find((e) => e.path === gatePath);
   if (gateEntry)

@@ -46,6 +46,7 @@ node scripts/content/check-content-pr.js [--base origin/master]
 | `src/data/blog-posts/{en,ko,zh-TW}/<id>.json` | 翻訳版のメタデータ |
 | `public/images/blog/<name>.jpg` / `.jpeg` | 画像。JPEG だけ（寸法はビルドの時に JPEG のヘッダーから作るため）。拡張子は小文字 |
 | `public/blog-charts/<id>-<図id>.json` | 図の JSON（`docs/design/blog-charts/contract.md`）。名前は manifest の記事 id＋`-`＋空でない図 id で、manifest.id を接頭辞に持つ別の記事 id（`a` に対する `a-b`）で始まらない。`article` が記事 id（変更なら base の `article` も）。図を変える PR は同じ記事の本文（.md）の差分も要る（図だけ更新しない）。「競艇」と判断が要る句は記事の JSON と同じに見るが、meta の例外は効かない。図の中の `/images/blog/` は画像の参照に数えない。形・参照・孤立・廃止語は `npm run verify:blog-charts`（CI）が見る |
+| `data/analysis/articles/<id>/query.sql`・`result.json` | 記事の分析の証拠。`<id>` は manifest の `id`。2つ一緒に変える。manifest の `paths` に入れる。形は下の「分析の証拠」 |
 | `docs/content-manifests/<id>.json` | manifest。PR にちょうど1つ |
 | `scripts/content/content-pr-gate.json` | 免除の一覧（`internalLinkGrandfathered`）からこの記事の行を外す変更だけ。条件は下の「一覧から外す変更は記事の PR に入れてよい」。manifest の `paths` には入れない |
 
@@ -250,6 +251,15 @@ computeContentSha256(files);
 ### manifest
 
 - `judgement_words` が空でなければ error（今までどおり）
+
+### 分析の証拠
+
+書き手が読み取り専用ロール `article_ro`（docs/design/article-ro/spec.md、ADR-0120）で集計した記事は、SQL と結果を置く。`.js` は許さない（実行する物を PR に入れない）。
+
+- `query.sql`: `SELECT` か `WITH` で始まる1文
+- `result.json`（JSON のオブジェクト）: `sql_sha256`（query.sql の sha256）・`role`（`article_ro`）・`fetched_at`（ISO 8601、末尾が `Z` か `±hh:mm`）・`window`（`{ "from": "YYYY-MM-DD", "to": "YYYY-MM-DD" }`、from<=to）・`row_count`（`rows` の件数と一致）・`rows`（配列）。`truncated` が true なら error（集計は SQL の中で行う）
+- 記事の数字の母数・期間は、この `window` と `row_count` と照らせること。数え方は `docs/knowledge/data-definitions.md`
+- 実装は `scripts/lib/contentPrGateEvidence.js`、検査は `npm run verify:ci` の `verify-article-evidence-gate.js`
 
 ## 検査
 
