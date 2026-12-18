@@ -241,7 +241,7 @@ async function main() {
   const byDay = (q) => q.gte("race_id", day).lt("race_id", today).order("race_id");
   const [facts, predictions, history, later] = await Promise.all([
     fetchAll("race_facts", "race_id,has_result,finish_order,refund_boats,racer_ids", byDay),
-    fetchAll("outer_alert_predictions", "race_id,alert5_band,alert6_band,p_win,p_top2,p_top3,p_top3_rookie,p_trifecta", byDay),
+    fetchAll("outer_alert_predictions", "race_id,alert5_band,alert6_band,p_win,p_top2,p_top3,p_top3_rookie,p_trifecta,model_version", byDay),
     supabase.from("outer_alert_daily").select("race_date,rookie_monthly_avg").lt("race_date", day).order("race_date", { ascending: false }).limit(1),
     supabase.from("outer_alert_daily").select("race_date").gt("race_date", day).order("race_date").limit(1),
   ]);

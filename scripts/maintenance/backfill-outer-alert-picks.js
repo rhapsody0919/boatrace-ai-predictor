@@ -62,7 +62,7 @@ async function main() {
   const hi = addDaysToDateString(to, 1);
   const facts = await fetchAll("race_facts", "race_id,has_result,finish_order,refund_boats", (q) => q.gte("race_id", from).lt("race_id", hi).order("race_id"));
   if (facts.length === 0) throw new Error(`${from}〜${to} の race_facts が0件`);
-  const predictions = await fetchAll("outer_alert_predictions", "race_id,p_win,p_top2,p_top3,p_trifecta", (q) => q.gte("race_id", from).lt("race_id", hi).order("race_id"));
+  const predictions = await fetchAll("outer_alert_predictions", "race_id,p_win,p_top2,p_top3,p_trifecta,model_version", (q) => q.gte("race_id", from).lt("race_id", hi).order("race_id"));
   const { toWrite, stats, skipped } = planPicksBackfill({ facts, predictions, existing });
   if (skipped.length) console.log(`予想の行が無い日 ${skipped.length}（書かない）: ${skipped.join(", ")}`);
   const apply = process.argv.includes("--apply");

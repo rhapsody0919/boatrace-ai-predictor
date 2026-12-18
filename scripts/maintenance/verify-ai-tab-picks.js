@@ -87,4 +87,12 @@ assert.throws(() => picksOfDay([{ finishOrder: [1, 2, 3, 4, 5, 6], prediction: {
 assert.throws(() => picksOfDay([{ finishOrder: [1, 2, 3, 4, 5, 6], prediction: { ...flat, p_top3: [0.5, 0.5, 0.5, 0.5, 0.5, 1.5] } }]), RangeError);
 assert.throws(() => picksOfDay([{ finishOrder: [1, 2, 3, 4, 5, 6], prediction: { ...flat, p_trifecta: [0.5] } }]), RangeError);
 
+// 固定の組・版・帯の見込みの合計
+const dm = picksOfDay([{ finishOrder: [1, 2, 3, 4, 5, 6], prediction: { ...flat, model_version: "v1" } }, { finishOrder: [1, 3, 2, 4, 5, 6], prediction: { ...flat, model_version: "v2" } }]);
+assert.deepEqual(dm.fixed, { exacta12: 1, trifecta123: 1 });
+assert.deepEqual(dm.mv, { v1: 1, v2: 1 });
+assert.ok(Math.abs(dm.bins.win.psum[binOf(0.3)] - 0.3 * 4) < 1e-9, "p_win 0.3 の艇は2レース×2艇");
+assert.deepEqual(sumPicks([dm, dm]).mv, { v1: 2, v2: 2 });
+assert.equal(sumPicks([dm, dm]).fixed.exacta12, 2);
+
 console.log("verify-ai-tab-picks: すべて通った");
