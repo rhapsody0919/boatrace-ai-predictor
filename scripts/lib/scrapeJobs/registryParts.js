@@ -135,6 +135,10 @@ export const DB_AGG_JOB_DEFS = Object.freeze({
   // 選手の登録番号の帯100ずつ RPC compute_racer_st_ranking を約30回呼ぶ（一番人の多い帯で 394ms）。実装: scripts/lib/racerStRankingJob.js
   racer_st_ranking: { kind: "daily", targetTimeJst: "06:10", leaseSec: 300, maxDurationSec: 300 },
 
+  // 直近30走の2連対率ランキングの元の表（racer_recent_form、マイグレーション 239、docs/design/racer-recent-form/db-draft.md）。外部サイトへの通信は無い。
+  // 選手の登録番号の帯100ずつ RPC compute_racer_recent_form を約30回呼ぶ（所要は未測定。適用後に一番人の多い帯 4400〜4499 で測る）。実装: scripts/lib/racerRecentFormJob.js
+  racer_recent_form: { kind: "daily", targetTimeJst: "06:20", leaseSec: 300, maxDurationSec: 300 },
+
   // 枠別の全国の行・枠なり進入率の比べる相手の日ごとの数（course_daily_counts・waku_nari_daily_counts、マイグレーション 233）。
   // 外部サイトへの通信は無い。直近14日を RPC compute_course_daily_counts で1回数え直す（所要は未測）。実装: scripts/lib/courseDailyCountsJob.js
   course_daily_counts: { kind: "daily", targetTimeJst: "22:00", leaseSec: 300, maxDurationSec: 300 },
