@@ -270,3 +270,35 @@ G3 を決める前に測る（読み取りだけ）: `SHOW effective_io_concurre
 - 3 秒に届きうる組み合わせ（すべて推測）: **G1＋ポリシーの書き換え＋G3＋B2（r の被覆索引）**。G3 で o の読みが消えると、B2 の理由（r の heap が o の heap を温めている）がなくなり、r の heap 約 1.66s を index-only で消せる（`run_facts (racer_id, race_id) INCLUDE (画面が読む列)`。列が増えると索引の作り直し）。残りは race_facts の heap 約 1.39s＋GIN の数ページ＋CPU 約 0.5s で約 2〜2.5s の見込み。表に索引と列を足すので、G3 とあわせて審査し直す。
 - ほかの手の見え方: **G5（キャッシュ・Compute の増強）は 2表合計 885MB が shared_buffers 512MB を超える**ので、prewarm だけでは収まらず、Compute を上げる前提（費用はオーナーの判断）。**G6（打ち切り後に1回取り直す）と G7（CDN）は、冷えた1回目そのものは速くならない**。
 - 結論（推測）: **索引と本文の直しだけでは、冷えた1回目を 3 秒未満に確実に収める手は見えていない**。G1 を単独で進めても効かない（上の審査）ので、**G1 の索引は先に作らず、方針をオーナーが決めてから**にする。選択肢: (a) G1＋ポリシー＋G3＋B2 の全部を、冷えた EXPLAIN で段階的に確かめながら進める（表・RLS・ADR の変更が多い）、(b) Compute の増強（G5）、(c) 画面側で受け入れる（初回は打ち切り→取り直し、G6。R-34 P2 以降の体験の判断）。
+
+## G4 と G1 系の比較審査（system-architect、2026-12-18）と、窓の前提の訂正
+
+**P1: この文書の「p_from は kb の始まり（2019-04）が通常」の前提は、repo の根拠から外れている。** `#4261` の本文（`docs/design/racer-period-stats/analysis/e30-fuel-venue-shift.md:13`）が決めたのは「選手の **2年の窓** を E30（新燃料）で区切らない」ことで、全期間を読む決定ではない。今の画面は `racerHistoryCutoff()`（730日）で読み（`src/services/racerQueries2.js` の `getRacerScopedRaceStats`、`src/pure/racerHistoryWindow.js`）、集計はクライアントがする。全期間を読むという決定は repo の中に見つからない（**取りまとめの決定が別にあるかは未確認**。R-34 P2 の窓を取りまとめに確かめる）。この文書の実測は p_from=2019-01-01（約2400走）の最悪側で、730日の窓なら約630走（4189 の年平均約316走から推定）。
+
+**G0（730日の窓のまま、DB を変えずに測る）を先にやる**: 冷えた1回目は走数にほぼ比例する（1走あたり約2.9〜3.2回の読み、実測 1.68〜2.27ms/走）。式 `T ≈ T_fix + n × (ρ × c_read + c_cpu)`（ρ=2.9〜3.2、c_read=0.6〜1.2ms、c_cpu≈0.23ms/走、T_fix は数十 ms。推測）:
+
+| 走数 | 実測の率で | 式の幅で |
+|---|---|---|
+| 350 | 0.6〜0.8s | 0.7〜1.4s |
+| 630（730日の窓） | 1.1〜1.4s | 1.25〜2.5s |
+| 2433（実測） | 4.1〜5.5s | — |
+
+**窓口の仮説「画面は1ページずつ・新しい順に読むので1回を約350走に絞れる」はどの画面にも当てはまらない**: ページ送り（`racerPerformanceView.js` の `VC_RACE_PAGE_SIZE=10`）は 730日を全部読んだ後の手元のページ送り。使い手（`useBasicInfoData.js:219`・`RaceWakuInfoTabData.jsx:74` ほか）は全窓を読んでから集計する。**画面は6人の選手を並べて取る**ので、3秒の判定は1本でなく**6人を同時に冷えた状態**で見る。
+
+| | G0（730日のまま測る） | G4（p_to・1年ごとに並べる） | G1＋ポリシー＋G3（＋B2） |
+|---|---|---|---|
+| 冷えた1回目 | 約630走で 1.1〜2.5s（推測） | 1年ごと 0.6〜1.4s。全期間の総量は変わらず、集計の画面では根本の直しにならない（6人×8年=48本） | 全期間で約3.5s、B2 も足して約2〜2.5s |
+| DB の変更 | なし | 関数の署名だけ（DROP＋CREATE）。表・索引・RLS は変えない | GIN・RLS の式・race_facts の列・埋め直し（kb 37万行の WAL）・被覆索引 |
+| ADR | 追記（見直しの契機の測り方・CLUSTER の取り消し） | 決定4 に p_to を追記 | 追記(2) を覆す・RLS の式・索引 |
+| 古い版との両立 | 問題なし | P2 の前なら問題なし | 本文と表を段階で移す |
+| 画面の手間 | なし | 合わせ・並べ替え・1本でも失敗したら全体を失敗に（ADR-0069）・境目 | なし |
+| 戻しやすさ | — | 高い（213 の本文と md5） | 低い（列と埋め直し） |
+| オーナーの判断 | 窓の確認だけ | 製品として窓をどう読むか | RLS（セキュリティ）・ADR を覆す・費用 |
+
+**推奨: 先に G0**（R-34 P2 の窓を確かめ、730日の窓で anon・冷えた・6人同時を測る）。足りないときだけ G4（1年単位で並べて呼ぶ）。G1＋ポリシー＋G3（＋B2）は、全期間を1回で 3 秒未満にすると決めた場合の最後の手として残す。段階案（G0 → G4 → G1 系）は取れる（重ねると G1 の fm〔GIN〕が race_id の範囲で絞れず窓ごとに全年分の heap を読みうるので、冷えた EXPLAIN で確かめる）。
+
+**G4 の引数の形（P1）**: `CREATE OR REPLACE` では引数を変えられない。**`get_racer_runs(integer, date, date DEFAULT NULL)` を今の2引数の版と並べて置くのは不可**（2引数の呼び出しが両方に当たり、SQL は "is not unique"、PostgREST は PGRST203 で古い呼び出しが壊れる）。取れる形: (a) DROP＋CREATE で `p_to date DEFAULT NULL` を足す（本文は1つ。省いた引数は既定値で解決）、(b) 既定値なしの別の多重定義 `(integer, date, date)`（古い版は md5 292b… のまま、本文が2つ）。**今は本番に `get_racer_runs` の呼び手がいない**（`getRacerRunsTables` は #5113 でまだ呼ばれていない）ので、**P2 を出す前に署名を変えるなら古い版との両立は問題にならない**（上の「別の多重定義が要る」は不正確）。推奨は (a) を P2 の前に。権限: 113 で既定の EXECUTE が剥がされているので、新しい署名ごとに `REVOKE ALL … FROM PUBLIC` と anon・authenticated・service_role への `GRANT EXECUTE` を、1関数1文・署名つきで書く。意味は半開区間 `[p_from, p_to)`（`race_id < to_char(p_to,'YYYY-MM-DD')`、p_to が NULL なら上は開いたまま、`p_to <= p_from` は RAISE）。ADR-0113 の追記 2026-11-27 が禁じたのは `SET boatai.*` の SET 句だけで、`SET search_path = public` は残してよい。
+
+**3 秒未満の判定**: anon（オーナーの SQL Editor の経路）・冷えた（`read/走 ≥ 2.5`、下回ったら別の選手）・**P2 が実際に使う窓で走数が最大の選手**・6人同時・generic plan（`PREPARE`＋`force_generic_plan`）でも。線は Execution Time ≤ 2s（目安、根拠なし。通信と同時の呼び出しの余白）。
+
+**G0 の手順**: (1) 窓口が claude_ro で、730日の窓の走数の上位 `SELECT racer_id, count(*) FROM run_facts WHERE race_id >= '<今日−730>' GROUP BY 1 ORDER BY 2 DESC LIMIT 5`、年ごとの最大、未読の2〜3人の `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)`。(2) オーナーに anon の1文、窓口に Supabase の Disk IO budget（eic=200 でも先読みが見えず約1ms/read という形は Small の Disk IO の枠の天井とも合う〔推測〕。天井なら G4 の並列も G5 の見方も変わる）。(3) G4 を選ぶなら、署名の変更は db-apply の1トランザクション（事前に md5 292b…・proacl・依存が0、事後に `pg_get_function_identity_arguments`・anon の2引数の呼び出しが適用前と jsonb の `=` で一致、年ごとの呼び出しを足した物が2引数の結果と一致。戻しは DROP して 213 の本文を全文流し md5 の一致）。
