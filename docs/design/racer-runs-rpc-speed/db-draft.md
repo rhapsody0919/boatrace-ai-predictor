@@ -109,6 +109,13 @@ ADR-0113 の見直しの論点: (1) 冷えた1回目に 3 秒を約束するの�
 
 判定: anon の1回目が 3 秒を超える → 本文の直しだけでは足りない見込みが高い（上の「正直な限界」）。2回目が 1 秒以下 → 温まれば足りる。**4084 が未読か（read が大きいか）は流した結果の Buffers で確かめる**（読み済みなら read が小さく、冷えの測りにならない。そのときは別の選手に替える）。
 
+### G1 の仮確かめの結果（窓口、claude_ro、2026-12-18 16時台。G1 の索引は無いので、race_facts を本人のレース ID の配列で引く Bitmap で代用）
+選手 4084（2321走、冷えていた）、`SET enable_indexscan/seqscan = off` のうえ `SELECT f.* FROM race_facts f WHERE f.race_id = ANY (本人のレース ID の配列)`:
+- 全体 4101.7ms（TIMING OFF）。race_facts の Bitmap Heap Scan: Heap Blocks exact=1741、Buffers hit=3637 read=4223。
+- InitPlan（run_facts r の Bitmap Heap Scan）: Heap Blocks 1890、read=1734（索引 read 21）。
+- race_facts_pkey の Bitmap Index Scan（2505 行）: read=2611。差し引き race_facts の heap の read は約 1612（4223−2611）。
+- 読み: **G1 の GIN が消すのは pkey の葉の約 2600 回だけ**。race_facts の heap 約 1600 と run_facts（本人の行）約 1700 の冷えた読みは残る（どちらも Bitmap で先読みが効く側）。o 側（他の5艇の run_facts_pkey の葉、約 1800〜2000 回）は今の本文なら残る。1ms/回の同期の読みと 0.26ms/回の先読みの読みで見積もると、G1 単独の冷えた1回目は **約 3 秒前後（推測）**。G1 単独では 3 秒をわずかに超えうる。pg_statio の差は他の接続の読みが混ざるので取っていない。
+
 ## 案（関数の本文だけ。表・索引・RLS を変えない案から）
 
 読み分け（測りの後）: **2回目が 3 秒を大きく下回る → 主因は I/O**。B（と B2）を中心にし、効かなければ ADR-0113 の見直し（p_from の既定・計算資源・事前に表へ置く案の再検討）をオーナーに上げる。**2回目も遅い → 計画**（Hash Join・hashed SubPlan・Agg の溢れ）に合わせて A／C2 を選ぶ。
@@ -182,3 +189,26 @@ ADR-0113 の見直しの論点: (1) 冷えた1回目に 3 秒を約束するの�
 - 旧版との同値の理由: 副問い合わせ `WHERE o.race_id = r.race_id` を、本人のレース ID の集合への1回の `GROUP BY race_id` に替えただけ。ある走の boats が見つからない（RLS で見えない）ときは、旧版の副問い合わせも NULL、こちらも LEFT JOIN で NULL（キー `boats` は両方に残る）。同じレースに本人の走が2つあるときも、2行それぞれに同じ boats が付く。
 - RLS・INVOKER は変えない（o の読みは今までどおり RLS を通る）。
 - **B（列を絞る）はこの下書きに入れない**: 読みを減らさない（heap は行ごと読む）ので冷えには効かず、画面が読む列の一覧は R-34 P2 以降で増える（今の `racerRunsTables.js` が読むのは boat_number・f_count・finish_rank・is_late_start・race_date・racer_class と race の payout_win・race_status・technique だけで、`buildRacerScopedRaceRows` など後の読み手は含まない）。列を絞ると読み手を足すたびに関数の作り直しが要る。冷えの測り（上の1文）の後、返す量（`pg_column_size`）が問題と分かったときに別の案で出す。
+
+## G1 の設計（下書き。審査待ち。マイグレーションの PR は審査の後）
+
+オーナーが 2026-12-18 に窓口の会話で G1 で進めてよいと答えた（窓口の報告）。順: 索引（SQL Editor で1文ずつ、`CREATE INDEX CONCURRENTLY`。232 の前例どおり db-apply では流さず、適用後に APPLIED.md の行）→ 関数の本文の直し（別のマイグレーション。db-apply）→ ADR-0113 の追記。
+
+```sql
+-- 索引（トランザクションの外。1文だけ流す）
+CREATE INDEX CONCURRENTLY IF NOT EXISTS race_facts_racer_ids_gin ON public.race_facts USING gin (racer_ids);
+-- 確かめ: SELECT indisvalid, indisready FROM pg_index WHERE indexrelid = 'public.race_facts_racer_ids_gin'::regclass;（両方 t）
+```
+
+本文の形（下書き。本人のレースを race_facts 側から GIN で引き、本人の行は (racer_id, race_id) の索引で引き、2つを race_id で結合する。計画は審査と冷えた EXPLAIN で確かめる）:
+```sql
+  WITH mine AS (
+    SELECT r.* FROM public.run_facts r
+     WHERE r.racer_id = p_racer_id AND r.race_id >= to_char(p_from, 'YYYY-MM-DD')
+  ), fm AS (
+    SELECT f.* FROM public.race_facts f
+     WHERE f.racer_ids @> ARRAY[p_racer_id] AND f.race_id >= to_char(p_from, 'YYYY-MM-DD')
+  )
+  -- boats は C2 の形か旧版の副問い合わせ（審査で選ぶ。o 側の葉は G1 では減らない）
+```
+- **G1 単独では 3 秒を切れない見込み**。切るには o 側（他の5艇）の読みを減らす手が要る: G3（同じレースの6艇の8列を race_facts に配列で持つ。ADR の追記(2)を覆す）、または race_facts の行を詰めて heap を減らす等（未検討）。審査で「G1＋何で 3 秒を切るか」を見る。
