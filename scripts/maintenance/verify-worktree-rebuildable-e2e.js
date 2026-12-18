@@ -10,17 +10,9 @@
 import { classify } from "./check-worktrees.js";
 import { parseIgnoredEntries, unexpectedIgnored } from "./worktree-leftovers.js";
 
-const failures = [];
-let checked = 0;
-
-function check(label, actual, expected) {
-  checked += 1;
-  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-    failures.push(
-      `${label}: 期待 ${JSON.stringify(expected)} / 実際 ${JSON.stringify(actual)}`,
-    );
-  }
-}
+const results = [];
+const check = (label, actual, expected) =>
+  results.push({ label, actual, expected, ok: Object.is(String(actual), String(expected)) });
 
 const ignoredOf = (status) => unexpectedIgnored(parseIgnoredEntries(status));
 const kindOf = (status) =>
@@ -60,9 +52,10 @@ check(
   ["e2e-results.json.bak", "e2e/recordings-old"],
 );
 
-if (failures.length > 0) {
-  console.error(`verify-worktree-rebuildable-e2e: ${failures.length} 件失敗`);
-  for (const f of failures) console.error(`  - ${f}`);
+const failed = results.filter((r) => !r.ok);
+if (failed.length > 0) {
+  console.error(`verify-worktree-rebuildable-e2e: ${failed.length} 件失敗`);
+  for (const r of failed) console.error(`  - ${r.label}: 期待 ${r.expected} / 実際 ${r.actual}`);
   process.exit(1);
 }
-console.log(`verify-worktree-rebuildable-e2e: ${checked} 件OK`);
+console.log(`verify-worktree-rebuildable-e2e: ${results.length} 件OK`);
