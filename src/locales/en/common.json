@@ -538,7 +538,14 @@
       "seqAria": "Finish sequence (newest first, same as the table)",
       "thin": "Faded values are from fewer than 6 runs (reference only).",
       "absent": "Includes {{n}} absences.",
-      "rankedOut": "Avg. finish excludes {{n}} runs without a ranked finish (F, disqualified, unknown, etc.)."
+      "rankedOut": "Avg. finish excludes {{n}} runs without a ranked finish (F, disqualified, unknown, etc.).",
+      "overallTitle": "Overall",
+      "overallRuns": "All {{n}} runs",
+      "winOf": "{{k}} wins in {{n}} runs",
+      "top3Of": "{{k}} top-3 in {{n}} runs",
+      "continued": "Continues on the next page ({{total}} runs in total)",
+      "refBadge": "Reference",
+      "refNote": "Reference values are from fewer than 6 runs. Meet figures use only the runs shown in the table."
     },
     "grades": {
       "ippan": "Regular",
