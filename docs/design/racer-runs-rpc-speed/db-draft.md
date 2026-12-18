@@ -337,3 +337,52 @@ SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.r
 ### G0 の測りの追加（窓口、claude_ro、2026-12-18 17時台、TIMING OFF）
 - 3612（612走、窓 2024-12-18）＝**1370.66ms**、hit 4657・read 840（read/走 約 1.37）。r は Index Scan（read 86）、race_facts read 496、o read 258。read の数は前の2人（5018・4856）と同じくらいなのに時間が約倍で、1回の読みが約 1.6ms と遅い（その時の IO の込み具合で揺れる、推測）。
 - 730日の窓で最大級の選手の BYPASSRLS の値は **0.6〜1.4 秒**（3 人）。anon の上乗せはオーナーの SQL Editor の測りを待つ。
+
+## anon の測り（オーナー、SQL Editor、2026-12-18）と、推奨の改め（system-architect の審査）
+**この節が上の「G0 に確定」「anon の上乗せは未測定」より新しい。上の2つは読み替える。**
+- `get_racer_runs(5018, '2024-12-18')`（622走）: **1回目 2681.327ms**（hit 17254・read 1796・dirtied 1）、**2回目 167.596ms**（hit 19050・read 0）。温まれば RLS 込みで約0.17秒で、遅さは全部ディスクの読み。1回目の線（Execution ≤ 2s）を超えた。
+- anon の read が BYPASSRLS（896）の倍に見えるのは RLS のせいではなく、**比べた BYPASSRLS の値が一部温まっていたため**と見る（推測）: anon の 1796/622＝2.89 read/走は、全期間を冷えた状態で測った 2.9〜3.2 とそろう。バッファの総数も、anon は 17254＋1796＝19050（2回目の hit と一致）、BYPASSRLS は 4697＋896＝5593。差 13457 を他の5艇×622走＝3110 回の EXISTS で割ると約4.3ページ/回で、race_facts_pkey の深さ3＋heap 1 と合う。EXISTS は直前の JOIN で f として読んだのと同じ葉・同じ heap を引くので、冷えていても新しい read にはならない。**RLS が増やすのは hit（CPU）だけ。** 反証の残り: 窓口の 5018 の測り（17時台、claude_ro）の**後**に anon で read 1796 なら、数十分でバッファから追い出されたことになり、「温める」系の手の前提が崩れる。2つの測りの時刻の順を確かめる。
+- 時間に直す（推測）: (2681−167)ms÷1796 read ≈ 1.40ms/read。BYPASSRLS からの逆算は 0.5〜1.45ms/read。730日の窓・約620走の冷えた1回目 ≈ 1800×(0.5〜1.45)ms＋0.17s ＝ **1.1〜2.8s、IO の揺れの裾は約5s**（3612 は同じ read 数で約2倍）。
+
+| 案 | 冷えた1回目の見込み | DB の変更 | 判定 |
+|---|---|---|---|
+| G0+（何もしない） | 1.1〜2.8s、裾は約5s。2回目は 0.17s。6人同時は未測定 | なし | 線を超える日がある |
+| R（ポリシーの書き換えだけ） | **read は変わらない**。減るのは EXISTS の CPU だけで 0.1s 未満（推測）。GIN なしで `IN (SELECT …)` にすると race_facts を全部読み（約2.8万ページ）**悪化** | RLS の式（2表）＋GIN | 外す（G1 と抱き合わせでしか検討しない） |
+| S（DEFINER） | read は同じ約1800（減るのは hit だけ） | 関数の属性・ADR-0113 の改定 | **外す**: 読みを減らさないのに守りの層を1枚外す。ADR-0113 決定4・却下の節・オーナーの条件（表を直に開けず INVOKER の RPC）に反する |
+| G4（1年ずつ2本を並べる） | 1本約900 read で 0.6〜1.5s（IO が並べて進む前提）。Disk IO の枠が天井なら効かない（未検証）。合計の読みは減らない | 署名の変更（DROP＋CREATE） | U の次の手 |
+| **U（57014 のときだけ1回取り直す）** | 打ち切りで読んだページは共有バッファに残るので、2回目は「残りの読み＋0.17s」で 0.2〜2.5s（推測）。**利用者の待ちは最悪で約4〜5.5s**、失敗はほぼ消える（推測） | **なし** | **推奨** |
+
+**推奨は U**: `getRacerRunsTables`（`racerQueries13.js`）の中で、`error.code === '57014'`（statement timeout）のときだけ1回取り直す。DB は変えない・マイグレーションの PR は要らない。種類で分ける try/catch なので AGENTS の落とし穴の規則に合う（注釈に理由）。ほかの失敗は今のまま throw（ADR-0069）。`withCache` は失敗を保存しない（`src/services/core.js:230-242`）ので組み合わせられる。verify は、57014 で1回だけ再試行すること・2回目の失敗と別のコードは throw することを、関数を import して確かめる。オーナーの判断は「初回だけ最大約4〜5秒待つのを受け入れるか」の1点。代わりに **ADR-0113 の追記**（見直しの契機に当たった記録、冷えた初回は取り直しで受ける決定、3 秒の測り方〔anon・冷えた・窓の最大の選手・6人同時〕、CLUSTER の取り消し）が別 PR で要る。
+
+**順序**: (1) 仮説を確かめる最小の測り（下）→ (2) 6人同時の冷えた測り（窓口が claude_ro で未読の6人を別々の接続で同時に。Disk IO の枠が天井かもここで分かる）→ (3) U の実装（画面の PR）→ (4) ADR の追記 → (5) 2 で取り直しも 3 秒を超えるなら G4、G1＋ポリシー＋G3＋B2 はその後。そのときのマイグレーションの PR の前に要る確かめ: md5 292b8203…・proacl・`pg_policies` の qual の記録・`pg_depend` の依存0・年ごとの呼び出しを足した物が2引数の結果と jsonb の `=` で一致。任意の後段: `get_racer_runs` を `RELAY_RPCS`（`api/_lib/sbRelay.js:35`、ADR-0116）に載せる（2人目以降の冷えを避ける。ただし 57014 が 5xx で返るかは未検証なので取り直しは U で明示する）。
+
+**仮説を確かめる最小の測り**（オーナーの SQL Editor。まだ誰も測っていない 4199〈607走〉。Editor が複数の文を暗黙の1トランザクションで流す前提で、効いたかは最上段の r の行数が約607であることで見る。0行なら GUC が次の文へ渡っていない。read/走 が 2.5 未満なら温まっているので 4000 に替える）:
+```sql
+SET LOCAL transaction_read_only = on;
+SET LOCAL ROLE anon;
+SELECT set_config('boatai.facts_racer_id', '4199', true);
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF, VERBOSE)
+SELECT COALESCE(jsonb_agg(to_jsonb(u) - 'built_at' - 'rule_version' ORDER BY u.race_id), '[]'::jsonb)
+  FROM (
+    SELECT r.*,
+           to_jsonb(f) - 'race_id' - 'era' - 'race_date' - 'built_at' - 'rule_version' AS race,
+           (SELECT jsonb_agg(jsonb_build_object(
+                     'boat_number', o.boat_number, 'racer_id', o.racer_id, 'course', o.course,
+                     'start_timing', o.start_timing, 'is_flying', o.is_flying,
+                     'finish_mark', o.finish_mark, 'finish_rank', o.finish_rank,
+                     'exhibition_time', o.exhibition_time) ORDER BY o.boat_number)
+              FROM public.run_facts o WHERE o.race_id = r.race_id) AS boats
+      FROM public.run_facts r
+      JOIN public.race_facts f ON f.race_id = r.race_id
+     WHERE r.racer_id = 4199 AND r.race_id >= '2024-12-18'
+  ) u;
+```
+判定: o の `Index Scan using run_facts_pkey` の Filter の中のポリシーの SubPlan（`Index Scan using race_facts_pkey`）の loops が約3000、hit が約1.2〜1.3万で **read が約0なら仮説は確定**（R・S は読みに効かない）。read が数百以上なら外れで、R（GIN を伴う G1）を候補に戻す。窓口は直後に未読の 4000 で同じ SELECT（`SET ROLE`・set_config は無し、claude_ro）を流し、read/走 が anon とほぼ同じ（約2.9）なら「冷えれば RLS の有無で read は同じ」の裏が取れる。`SET ROLE` の測りには役の statement_timeout が当たらない（関数の呼び出しとは打ち切りの条件が違う）。
+
+未検証: 57014 が supabase-js の `error.code` に出るか（手元の PGlite では出ない。録画の e2e か本番で1回）、Supabase の Editor で SET LOCAL が次の文へ残るか、Disk IO の枠（Small の IOPS）、shared_buffers 512MB に730日分（約230MB、推測）が他の表と取り合って収まるか。
+
+### 4000 の測り（窓口、claude_ro＝RLS なし、TIMING OFF、2026-12-18 夕方）
+- 4000（606走、窓 2024-12-18）: **Execution Time 2490.795ms**、hit 3902・read 1561（read/走 2.58）。r read 466・race_facts read 621・o read 474。**RLS 抜きでも冷えた1回目は約2.5秒**で、仮説（遅さは読み、RLS は hit だけ）と合う。
+- 時刻の順: 5018 の claude_ro（602ms・read 896）が先（16時前後）、オーナーの anon（2681ms・read 1796）が後（17時台）。**数十分で追い出された見込み**で、温める手（先読み・cron）は効きにくい。「1回目の見込み 1.1〜2.8s」の上の側が実際に出る（BYPASSRLS でも 2.5s）。
+- 6人同時の測りは、窓口の execute_sql が1本ずつしか流せず取れない（未測定のまま。U の実装の後に本番の画面で見る）。
+- 仮説確定の測り（4199 の anon の SQL）をオーナーに頼むかは、窓口が U の問いと一緒に判断する。
