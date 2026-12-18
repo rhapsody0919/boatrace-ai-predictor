@@ -254,7 +254,7 @@ computeContentSha256(files);
 
 ### 分析の証拠
 
-書き手が読み取り専用ロール `article_ro`（docs/design/article-ro/spec.md、ADR-0120）で集計した記事は、SQL と結果を置く。`.js` は許さない（実行する物を PR に入れない）。
+書き手が読み取り専用ロール `article_ro`（docs/design/article-ro/spec.md）で集計した記事は、SQL と結果を置く。`.js` は許さない（実行する物を PR に入れない）。
 
 - `query.sql`: `SELECT` か `WITH` で始まる1文
 - `result.json`（JSON のオブジェクト）: `sql_sha256`（query.sql の sha256）・`role`（`article_ro`）・`fetched_at`（ISO 8601、末尾が `Z` か `±hh:mm`）・`window`（`{ "from": "YYYY-MM-DD", "to": "YYYY-MM-DD" }`、from<=to）・`row_count`（`rows` の件数と一致）・`rows`（配列）。`truncated` が true なら error（集計は SQL の中で行う）
