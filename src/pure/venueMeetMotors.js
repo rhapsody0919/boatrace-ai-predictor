@@ -4,7 +4,7 @@
  * 入力は、前節まで（今節の初日より前）の走を機ごとに並べた物。取得はサービスの層が行う。
  * - 3つの率は finishRates（分母の約束は motorFinishRates.js）
  * - 上位・下位5機は率ごとに選び直す。前節までの走数が下限より少ない機は選ばない
- * - 推移は月末ごとの通算。その月末までの通算の走数が下限より少ない月は null（点を描かない）
+ * - 推移は各節の最終日までの通算（meetCumulative）。その節までの通算の走数が下限より少ない節は null（点を描かない）
  */
 import { finishRates } from "./motorFinishRates.js";
 
@@ -22,33 +22,6 @@ export const RATE_KEYS = ["rate1", "rate2", "rate3"];
  */
 export function motorRates(runsByMotor) {
   return new Map([...runsByMotor].map(([motor, runs]) => [motor, finishRates(runs)]));
-}
-
-/** 起点の月から終わりの月（どちらも YYYY-MM）までの月の並び。起点が後なら空 */
-export function monthsBetween(fromMonth, toMonth) {
-  const out = [];
-  let [y, m] = fromMonth.split("-").map(Number);
-  const [ty, tm] = toMonth.split("-").map(Number);
-  while (y < ty || (y === ty && m <= tm)) {
-    out.push(`${y}-${String(m).padStart(2, "0")}`);
-    m += 1;
-    if (m === 13) [y, m] = [y + 1, 1];
-  }
-  return out;
-}
-
-/**
- * 月末ごとの通算の率。
- * @param {MotorRun[]} runs
- * @param {string[]} months YYYY-MM の並び（monthsBetween）
- * @param {"rate1"|"rate2"|"rate3"} key
- * @returns {Array<number|null>} months と同じ長さ。その月末までの通算の走数が下限より少ない月は null
- */
-export function monthlyCumulative(runs, months, key, minRuns = MEET_MOTOR_MIN_RUNS) {
-  return months.map((month) => {
-    const r = finishRates(runs.filter((x) => x.date.slice(0, 7) <= month));
-    return r.runs < minRuns ? null : r[key];
-  });
 }
 
 /**

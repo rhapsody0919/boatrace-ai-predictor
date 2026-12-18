@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
- * モーターの3つの率の分母（counted の走だけ）と、会場ページの今節のモーターの上位・下位・月末の通算・表の並びを固定する（BOA-1744）。
+ * モーターの3つの率の分母（counted の走だけ）と、会場ページの今節のモーターの上位・下位・表の並びを固定する（BOA-1744）。
  * DB 接続は不要（src/pure の純関数を、作った走の記録で調べる）。
  *
  * 守ること（docs/design/venue-meet-motors/plan.md「数の定義」、オーナー承認 2026-12-01）:
  *   - finishRates: counted でない走（欠場・不成立）は分母に入れない。着の付かない counted の走（失格等）は分母に入れる。0走は null
  *   - pickHighLow: 率ごとに選び直す。走数が下限より少ない機は選ばない。境目と画面で同じ値に見える機はまとめて入れ、
  *     上位と下位の両方に入る機はどちらからも外す。選べる機が10機より少ないときは半分ずつ
- *   - monthlyCumulative: 月末までの通算。通算の走数が下限より少ない月は null
  *   - tableRows: 既定は3つの率のどれかで上位・下位に入った機だけ。並びは2連率の高い順、値の無い機は末尾
  */
 import assert from "node:assert/strict";
@@ -15,8 +14,6 @@ import { finishRates } from "../../src/pure/motorFinishRates.js";
 import {
   MEET_MOTOR_MIN_RUNS,
   hasEnoughMotors,
-  monthlyCumulative,
-  monthsBetween,
   motorRates,
   pickHighLow,
   tableRows,
@@ -77,16 +74,6 @@ const rates = motorRates(byMotor);
   assert.equal(hasEnoughMotors(rates), true);
 }
 
-// 月末の通算: 通算の走数が下限に届くまでは null
-{
-  const runs = [...motorRuns(20, 10, 0, 0, "2026-04-20"), ...motorRuns(20, 0, 0, 0, "2026-05-15"), ...motorRuns(10, 10, 0, 0, "2026-07-02")];
-  const months = monthsBetween("2026-04", "2026-07");
-  assert.deepEqual(months, ["2026-04", "2026-05", "2026-06", "2026-07"]);
-  assert.deepEqual(monthlyCumulative(runs, months, "rate1"), [null, 25, 25, 40], "4月は20走で描かない、5月以降は月末までの通算");
-  assert.deepEqual(monthsBetween("2025-12", "2026-01"), ["2025-12", "2026-01"], "年をまたぐ");
-  assert.deepEqual(monthsBetween("2026-05", "2026-04"), [], "起点が後なら空");
-}
-
 // 表: 既定は3つの率のどれかの上位・下位だけ。並びは2連率の高い順、値の無い機は末尾
 {
   const rows = tableRows(rates);
@@ -103,4 +90,4 @@ const rates = motorRates(byMotor);
   }
 }
 
-console.log("✅ verify-venue-meet-motors: 率の分母・上位下位・月末の通算・表の並びは設計どおり");
+console.log("✅ verify-venue-meet-motors: 率の分母・上位下位・表の並びは設計どおり");

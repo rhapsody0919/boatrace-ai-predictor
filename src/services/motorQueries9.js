@@ -1,5 +1,5 @@
 // 会場ページの「今節のモーター」（BOA-1744、docs/design/venue-meet-motors/plan.md）の取得。
-// 今節に使われる機の、世代の初めから前節まで（今節の初日より前）の走を集め、率と月末の通算に畳んで返す。
+// 今節に使われる機の、世代の初めから前節まで（今節の初日より前）の走を集め、率と各節の最終日までの通算に畳んで返す。
 // 生の走は約1.3万行（未検証の見積もり）になり withCache の 500KB を超えうるので、畳んだ結果だけを包む
 import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
@@ -7,7 +7,7 @@ import { findBoatColumnIndex, getRacesForVenueSince } from "./motorQueries.js";
 import { getVenueMotorList } from "./motorQueries4.js";
 import { motorGenerationStartAsOf } from "../utils/motorGeneration";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
-import { RATE_KEYS, meetCumulative, monthlyCumulative, monthsBetween, motorRates } from "../pure/venueMeetMotors.js";
+import { RATE_KEYS, meetCumulative, motorRates } from "../pure/venueMeetMotors.js";
 
 const pad2 = (n) => String(n).padStart(2, "0");
 const RESULT_COLS = [1, 2, 3, 4, 5, 6].flatMap((i) => [`rank${i}`, `actual_course_${i}`]).join(", ");
@@ -71,10 +71,9 @@ async function collectRuns(venueCode, since, meetStart, motors) {
  * @param {number} venueCode
  * @param {string} meetStart 今節の初日 YYYY-MM-DD（画面の層が race_series から渡す。帯と同じ getSeriesOfDate）
  * @param {string} today YYYY-MM-DD（今日の出番）
- * @returns {Promise<{state: "noGeneration"} | {state: "ok", since: string|null, months: string[], meetEnds: string[],
+ * @returns {Promise<{state: "noGeneration"} | {state: "ok", since: string|null, meetEnds: string[],
  *   motors: Array<{motor: number, racerName: string|null, grade: string|null, runs: number,
  *   rate1: number|null, rate2: number|null, rate3: number|null,
- *   monthly: {rate1: Array<number|null>, rate2: Array<number|null>, rate3: Array<number|null>},
  *   perMeet: {rate1: Array<number|null>, rate2: Array<number|null>, rate3: Array<number|null>},
  *   slots: Array<{raceNumber: number, boat: number}>}>}>}
  *   取得の失敗は throw（「データなし」にしない）
@@ -99,20 +98,17 @@ export function getVenueMeetMotors(venueCode, meetStart, today) {
     const gradeByRacer = new Map(meetEntries.map((e) => [e.racer_id, e.grade]));
     const profileGrades = await fetchProfileGrades(users.map((u) => u.racerId).filter((id) => !gradeByRacer.has(id)));
     const since = races[0]?.race_date ?? null;
-    const months = since ? monthsBetween(since.slice(0, 7), races.at(-1).race_date.slice(0, 7)) : [];
     const rates = motorRates(runsByMotor);
     const meetEnds = since ? await fetchMeetEnds(venueCode, since, meetStart) : [];
     return {
       state: "ok",
       since,
-      months,
       meetEnds,
       motors: users.map((u) => ({
         motor: u.motorNumber,
         racerName: u.racerName,
         grade: gradeByRacer.get(u.racerId) ?? profileGrades.get(u.racerId) ?? null,
         ...rates.get(u.motorNumber),
-        monthly: Object.fromEntries(RATE_KEYS.map((k) => [k, monthlyCumulative(runsByMotor.get(u.motorNumber), months, k)])),
         perMeet: Object.fromEntries(RATE_KEYS.map((k) => [k, meetCumulative(runsByMotor.get(u.motorNumber), meetEnds, k)])),
         slots: meetEntries
           .filter((e) => e.motor_number === u.motorNumber && e.race_id.startsWith(today))
