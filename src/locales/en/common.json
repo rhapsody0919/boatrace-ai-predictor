@@ -544,6 +544,8 @@
       "winOf": "{{k}} wins in {{n}} runs",
       "top3Of": "{{k}} top-3 in {{n}} runs",
       "continued": "Continues on the next page ({{total}} runs in total)",
+      "continuedPrev": "Continued from the previous page ({{total}} runs in total)",
+      "continuedBoth": "Continues from the previous page and onto the next ({{total}} runs in total)",
       "refBadge": "Reference",
       "refNote": "Reference values are from fewer than 6 runs. Meet figures use only the runs shown in the table."
     },

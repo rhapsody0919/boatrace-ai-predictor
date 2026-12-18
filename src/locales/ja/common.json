@@ -2611,6 +2611,8 @@
       "winOf": "{{n}}走中1着{{k}}回",
       "top3Of": "{{n}}走中3連対{{k}}回",
       "continued": "続きは次のページ（全{{total}}走）",
+      "continuedPrev": "前のページから続く（全{{total}}走）",
+      "continuedBoth": "前のページから続き、次のページへも続く（全{{total}}走）",
       "refBadge": "参考値",
       "refNote": "参考値は6走未満の値。節の値は表に出ている走の分。"
     },
