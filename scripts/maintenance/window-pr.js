@@ -19,6 +19,7 @@ import { fileURLToPath } from "node:url";
 import {
   classify,
   codeownerPatterns,
+  failureMessages,
   inFreeze,
   migrationClashes,
   ownerNote,
@@ -86,12 +87,11 @@ function guardErrorsOf(head) {
     ).check_runs.filter((r) => r.name === "guard-weakening");
     const id = Math.max(...runs.map((r) => r.id));
     if (!Number.isFinite(id)) return null;
-    return JSON.parse(
-      gh("api", "--paginate", "--slurp", `repos/{owner}/{repo}/check-runs/${id}/annotations`),
-    )
-      .flat()
-      .filter((a) => a.annotation_level === "failure")
-      .map((a) => a.message);
+    return failureMessages(
+      JSON.parse(
+        gh("api", "--paginate", "--slurp", `repos/{owner}/{repo}/check-runs/${id}/annotations`),
+      ).flat(),
+    );
   } catch {
     return null;
   }

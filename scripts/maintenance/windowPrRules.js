@@ -29,14 +29,27 @@ const GUARD_PASS_TYPES = [
 ];
 const GUARD_PASS_DENY = /【分けよ】|【弱め|【揺れる|【比べられない|確かめの形の数が旧より弱い側/;
 
+const JOB_EXIT_LINE = /^Process completed with exit code \d+\.$/;
+
+/** check-run の annotations（{annotation_level, message}）から、failure の本文だけを取る（notice・warning は型の外の決まった文なので見ない） */
+export function failureMessages(annotations) {
+  return (annotations ?? [])
+    .filter((a) => a.annotation_level === "failure")
+    .map((a) => a.message);
+}
+
 /**
  * guard-weakening の赤の注記（::error:: の本文）が、窓口の判断で通してよい型だけか。
  * 注記が読めない（null・空）は通さない（止める側に倒す）。
  * @param {string[]|null|undefined} messages
  * @returns {{ok: boolean, reason?: string}}
  */
-export function guardPassable(messages) {
-  if (!Array.isArray(messages) || messages.length === 0)
+export function guardPassable(rawMessages) {
+  // job の最後の行「Process completed with exit code N.」は判定器の型でなく、赤なら必ず付く。型の照らし合わせから外す
+  const messages = Array.isArray(rawMessages)
+    ? rawMessages.filter((m) => !JOB_EXIT_LINE.test(m))
+    : null;
+  if (!messages || messages.length === 0)
     return { ok: false, reason: "注記を読めない" };
   const out = messages.find(
     (m) => GUARD_PASS_DENY.test(m) || !GUARD_PASS_TYPES.some((r) => r.test(m)),
