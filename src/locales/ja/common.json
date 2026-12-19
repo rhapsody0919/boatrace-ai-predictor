@@ -1974,7 +1974,7 @@
     "meetFormLegendAvg": "破線＝その日の会場平均",
     "meetFormLegendCourse": "色の付いた進入＝枠と違う進入",
     "meetFormFinishFailed": "着順を取得できませんでした",
-    "bestLegendLine": "金の枠＝効き目を確かめた行で6艇の最も良い値（付かない行の理由は「展示情報」の「?」）",
+    "bestLegendLine": "金の枠＝1着との関係を確かめた行で6艇の最も良い値（付かない行の理由は「展示情報」の「?」）",
     "startFormationTitle": "スタート展示の並び（コース順）",
     "startFormationCaption": "スタート展示でスリット（スタートライン）を通ったときの並び。上が1コース、線に近いほど早いスタート。展示の F・出遅れは本番のフライング・出遅れとは別で、出走資格を失わない",
     "rowReliabilityUpper": "展示タイム1〜2位→3着内",

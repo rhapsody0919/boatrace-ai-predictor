@@ -2646,7 +2646,7 @@
     "meetFormLegendAvg": "Dashed line = venue average that day",
     "meetFormLegendCourse": "Colored entry = differs from boat number",
     "meetFormFinishFailed": "Could not load finishes",
-    "bestLegendLine": "Gold frame = the best of the six boats, only on rows we verified (why other rows have none: the \"?\" next to \"Exhibition info\")",
+    "bestLegendLine": "Gold frame = the best of the six boats, only on rows checked against 1st place (why other rows have none: the \"?\" next to \"Exhibition info\")",
     "startFormationTitle": "Start exhibition line-up (by course)",
     "startFormationCaption": "How boats crossed the slit (start line) in the start exhibition. Course 1 at top; closer to the line means a faster start. A false start or late start in the exhibition is separate from the race and does not cost the racer their place",
     "rowReliabilityUpper": "Exhibition time 1st-2nd → top 3",

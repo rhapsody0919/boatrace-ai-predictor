@@ -16,8 +16,8 @@ for (const width of [375, 1440]) {
     await expect(notes.filter({ hasText: "金の枠は6艇の中で最も良い値" })).toHaveCount(0);
     await expect(notes.filter({ hasText: "モーター使用開始後（今節）の推移" })).toHaveCount(0);
 
-    // 金の枠の意味は1行だけ残す（ファン評価 2026-12-15）
-    await expect(tab.getByTestId("rbi-best-legend-line")).toHaveText("金の枠＝効き目を確かめた行で6艇の最も良い値（付かない行の理由は「展示情報」の「?」）");
+    // 金の枠の意味は1行だけ残す（ファン評価 2026-12-15）。言い方は /my の出走表の凡例とそろえる（取りまとめ 2026-12-19）
+    await expect(tab.getByTestId("rbi-best-legend-line")).toHaveText("金の枠＝1着との関係を確かめた行で6艇の最も良い値（付かない行の理由は「展示情報」の「?」）");
 
     await tab.locator(".rbi-heading", { hasText: "展示情報" }).locator(".term-hint__button").click();
     const pop = page.locator(".term-hint__popover");
