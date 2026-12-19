@@ -23,7 +23,13 @@ function entryRowCount(item) {
 const NOTICE = { last: "myBoard.raceBody.entry.rows.last", save_failed: "myBoard.raceBody.entry.rows.failed",
   storage_full: "myBoard.raceBody.entry.rows.failed", locked: "myBoard.raceBody.entry.rows.locked" };
 
-/** 開くと ✕ へ、Esc で閉じ、閉じたら開いたボタンへ戻す。開いている間は背後のページを動かさない（MyAddSheet と同じ） */
+const WIDE = "(min-width: 768px)"; // 右から出る板（MyAddSheet.css と同じ境）
+const isWide = () => typeof window !== "undefined" && window.matchMedia?.(WIDE).matches;
+
+/**
+ * 開くと ✕ へ、Esc で閉じ、閉じたら開いたボタンへ戻す。スマホは背後のページを動かさない（MyAddSheet と同じ）。
+ * PC は板の横の表を見ながら選ぶので、ページのスクロールを止めない（visual-designer 12/19 P2）
+ */
 function useSheetFocus(closeRef, onCloseRef) {
   useEffect(() => {
     const opener = document.activeElement;
@@ -33,7 +39,7 @@ function useSheetFocus(closeRef, onCloseRef) {
     };
     document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    if (!isWide()) document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
@@ -46,9 +52,14 @@ function useSheetFocus(closeRef, onCloseRef) {
 export function MyEntryRowsButton({ item }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // PC は開くときに部品を画面の上へ寄せ、板の左に表を見せる（proposal.md §7 の P1）
+  const onOpen = (e) => {
+    if (isWide()) e.currentTarget.closest(".my-part")?.scrollIntoView({ block: "start" });
+    setOpen(true);
+  };
   return (
     <>
-      <button type="button" className="my-part__more my-entry-rows__open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button type="button" className="my-part__more my-entry-rows__open" aria-haspopup="dialog" onClick={onOpen}>
         {t("myBoard.raceBody.entry.rows.open")}
       </button>
       {open && <MyEntryRowSheet item={item} onClose={() => setOpen(false)} />}
@@ -76,14 +87,15 @@ export default function MyEntryRowSheet({ item, onClose }) {
     <>
       <div className="my-add-sheet__dim my-entry-rows__dim" onClick={onClose} aria-hidden="true" />
       <div className="my-add-sheet my-entry-rows" role="dialog" aria-modal="true" aria-labelledby="my-entry-rows-title">
-        <div className="my-add-sheet__head">
+        {/* 一言は止まって残る見出しの中（中身の頭だと、下の行を押したときに画面の外。visual-designer 12/19 P2） */}
+        <div className="my-add-sheet__head my-entry-rows__head">
           <h3 id="my-entry-rows-title">{t("myBoard.raceBody.entry.rows.title", { shown, total })}</h3>
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={onClose}>✕</button>
+          {notice && <p className="my-add-sheet__hint" role="status">{t(notice)}</p>}
         </div>
         {keys !== null && (
           <button type="button" className="my-add-sheet__back" onClick={reset}>{t("myBoard.raceBody.entry.rows.reset")}</button>
         )}
-        {notice && <p className="my-add-sheet__hint" role="status">{t(notice)}</p>}
         {ENTRY_ROW_GROUPS.map((g) => (
           <section key={g.id}>
             <h4 className="my-add-sheet__group">{t(`myBoard.raceBody.entry.rows.group.${g.id}`)}</h4>
@@ -98,6 +110,7 @@ export default function MyEntryRowSheet({ item, onClose }) {
             })}
           </section>
         ))}
+        <p className="my-add-sheet__hint">{t("myBoard.raceBody.entry.rows.beforeHint")}</p>
       </div>
     </>
   );
