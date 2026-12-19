@@ -84,12 +84,17 @@ test("375px: 6マスが横にはみ出さない", async ({ page }) => {
   }
 });
 
-test("朝の予想の前（行が無い）は「朝に出ます」、取得の失敗は失敗を出す", async ({ page }) => {
+test("朝の予想の前（0件）・取得の失敗でも、失敗や朝を出し、共通の断り（20歳以上）は欠けない", async ({ page }) => {
   await page.clock.setFixedTime(new Date(`${DATE}T23:00:00Z`)); // JST 08:00（朝の予想の前）
   await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
   await page.goto("/today");
   await expect(page.getByTestId("ai-picks-empty")).toContainText("朝（8時ごろ）に出ます", { timeout: 30000 });
+  // 0件でも、ほかの節（外枠・新人）と共通の断り（20歳以上）は出る
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます", { timeout: 30000 });
+  await expect(page.getByTestId("outer-rookie-today")).toBeVisible();
   await page.route("**/rest/v1/outer_alert_predictions*", (route) => route.fulfill({ status: 500, json: { message: "boom" } }));
   await page.reload();
   await expect(page.getByTestId("ai-picks")).toContainText("読み込めませんでした", { timeout: 30000 });
+  // 取得が throw しても、共通の断り（20歳以上）は欠けない（断りの欠けは P0）
+  await expect(page.getByTestId("outer-alert-disc")).toContainText("日本国内に住む20歳以上の方だけができます", { timeout: 30000 });
 });
