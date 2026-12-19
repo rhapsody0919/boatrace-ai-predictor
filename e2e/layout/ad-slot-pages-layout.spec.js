@@ -13,7 +13,7 @@ test.describe("同意した端末", () => {
   test.use({ cookieConsent: "accepted" });
 
   for (const [path, slotId, content] of PAGES) {
-    test(`${path}: 中身の後に 300×250（1024px 以上は 336×280 を2つ）の枠を置く`, async ({ page }) => {
+    test(`${path}: 中身の後に 300×250 の枠を1つだけ置く`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator(content).first()).toBeAttached();
       // 3ページとも途中に 300×250（.ad-slot--mid）もあるので、一番下の枠だけを数える（途中は ad-mid-rect-pages-layout.spec.js）
@@ -34,7 +34,7 @@ test.describe("同意した端末", () => {
     });
   }
 
-  test("/: 一番下の枠はトップの本文の最後の要素（途中に入らない）", async ({ page }) => {
+  test("/: 300×250 の枠はトップの本文の最後の要素（途中に入らない）", async ({ page }) => {
     await page.goto("/");
     // 途中の 300×250 はオーナー 2026-12-09 の決定で別に置く（位置は ad-mid-rect-pages-layout.spec.js が見る）
     await expect(page.locator(".main-content > .ad-slot:not(.ad-slot--banner):not(.ad-slot--mid)")).toHaveCount(1);
