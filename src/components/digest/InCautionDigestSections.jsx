@@ -76,7 +76,8 @@ function RaceFold({ label, races, closed, resultOf, confirmedOf }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   if (races.length === 0) return null;
-  const confirmed = confirmedOf(races);
+  // 確定の件数は締切済みの畳みだけ（締切前の畳みは結果が無く、常に0件になる）
+  const confirmed = closed ? confirmedOf(races) : null;
   return (
     <TodayFold
       minWidth={1280}
@@ -103,7 +104,7 @@ function RaceList({ races, nowHHMM, title, emptyMessage, after = null, resultOf,
   const isClosed = (r) => Boolean(nowHHMM && hhmmOf(r) && hhmmOf(r) <= nowHHMM);
   const open = races.filter((r) => !isClosed(r));
   return (
-    <DigestSection title={title} count={races.length} confirmed={confirmedOf(races)} emptyMessage={emptyMessage} after={after}>
+    <DigestSection title={title} count={races.length} emptyMessage={emptyMessage} after={after}>
       {open.length > 0 && (
         <ol className="today-caution-races">
           {open.slice(0, FIRST_OPEN).map((r) => (

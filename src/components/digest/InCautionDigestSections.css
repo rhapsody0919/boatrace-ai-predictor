@@ -108,9 +108,8 @@
 .today-caution-races__result {
   font-size: var(--font-size-xs);
   color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* 1号艇が負けた行は「1着は何号艇・決まり手」まで長いので、切らずに折り返す（ファン評価 P1） */
+  overflow-wrap: anywhere;
 }
 .today-caution-races__result[data-state="pending"],
 .today-caution-races__result[data-state="cancelled"] {

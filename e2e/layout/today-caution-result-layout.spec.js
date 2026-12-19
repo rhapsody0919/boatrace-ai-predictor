@@ -1,5 +1,5 @@
 // /today のイン崩れ注意度の行に添える1号艇の結果（docs/design/today-results/design.md §3 の #5・§7 A）。
-// 締切後の行に「1号艇 N着・1着は何号艇・決まり手」、節の頭と畳みの見出しに「うち確定 m件」。結果が入っても行が横にはみ出さず、結果の取得は /today 全体で1回。
+// 締切後の行に「1号艇 N着・1着は何号艇・決まり手」、締切済みの畳みの見出しに「うち確定 m件」。結果が入っても行が横にはみ出さず、結果の取得は /today 全体で1回。
 // 結果は録画に無いので race_results・races の応答を作って返す
 import { test, expect } from "../fixtures.js";
 import { gotoAndSettle } from "./helpers.js";
@@ -29,18 +29,19 @@ test.describe("レイアウト: /today のイン崩れ注意度の結果", () =>
     await gotoAndSettle(page, "/today");
     const box = page.getByTestId("today-in-caution");
     await expect(box).toBeVisible({ timeout: 60000 });
-    await expect(box.locator(".digest-section__count", { hasText: /うち確定\d+件/ }).first()).toBeVisible({ timeout: 60000 });
     // 畳み（締切済み）を開いて、行の結果を見る
     const fold = box.locator("details", { hasText: "締切済み" }).first();
     if (await fold.count()) {
       await expect(fold.locator("summary")).toContainText(/うち確定\d+件/);
+      await expect(box.locator("summary", { hasText: "締切前の残り" }).filter({ hasText: "うち確定" })).toHaveCount(0);
       await fold.locator("summary").click();
       const results = fold.getByTestId("caution-result");
       await expect(results.first()).toBeVisible();
       const texts = await results.allTextContents();
       expect(texts.some((t) => /^1号艇 1着・逃げ$/.test(t) || /^1号艇 2着・1着は3号艇・まくり$/.test(t))).toBe(true);
       expect(texts.every((t) => /^1号艇 \d着|^未確定$|^中止$/.test(t))).toBe(true);
-      // 結果の行は行の中に収まり、横にはみ出さない
+      // 結果の文は切れない（折り返す）。行の中に収まり、横にはみ出さない
+      expect(await fold.evaluate((el) => [...el.querySelectorAll(".today-caution-races__result")].filter((r) => r.scrollWidth > r.clientWidth + 1).length), "切れた結果").toBe(0);
       const bad = await fold.evaluate((el) => {
         const out = [];
         for (const r of el.querySelectorAll(".today-caution-races__result")) {
