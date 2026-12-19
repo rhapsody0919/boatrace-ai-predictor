@@ -91,12 +91,12 @@ function SizeMenu({ size, onSize, pick, t }) {
  * /my の部品の枠（docs/design/my-dashboard/screens.md §2・§3）。題（副題は題の下の行）・「詳しく →」・「⋯」（上へ・先頭へ・下へ・末尾へ・外す）・本体。
  * 先頭へ・末尾へは、部品が多いと上へ・下へで遠くへ運べない（38個目を先頭へ74タップ、visual-designer 2026-12-17）ため。
  * 4つは2列に並べ、メニューの高さを変えない（縦に伸ばすと画面の下の部品で「外す」がご意見のボタンに隠れた）
- * 持ち手 ⠿ のドラッグとキーは呼び手（MyDashboard）が持ち、gripProps で受ける。
+ * 持ち手 ⠿ のドラッグとキーは呼び手（MyDashboard）が持ち、gripProps で受ける。headExtra は見出しの右の部品ごとの操作（出走表の「行を選ぶ」）。
  * editable が false（新しい版・壊れた保存）の時は ⠿ と ⋯ を出さない（ADR-0108 決定2: 編集させない）
  */
 export default function MyPartFrame({
   partKey, name, sub, detailTo, onDetail, editable, canUp, canDown, onUp, onDown, onTop, onBottom, onRemove,
-  lifted, grabbed, gripProps, removeLabel, children, item, onSize,
+  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra,
 }) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -140,6 +140,7 @@ export default function MyPartFrame({
           <h2>{name}</h2>
           {sub && <div className="my-part__sub">{sub}</div>}
         </div>
+        {headExtra}
         {detailTo && (
           <Link className="my-part__more" to={detailTo} onClick={onDetail}>
             {t("myBoard.more")}

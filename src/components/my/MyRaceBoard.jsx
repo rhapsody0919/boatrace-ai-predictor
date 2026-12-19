@@ -12,6 +12,8 @@ import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
 import MyRaceBetTicket from "./MyRaceBetTicket.jsx";
 import MyEntryTable from "./MyEntryTable.jsx";
+import { MyEntryRowsButton } from "./MyEntryRowSheet.jsx";
+import { ENTRY_ROW_KEYS, ENTRY_TABLE_CARD, selectedRowKeys } from "../../pure/myEntryRows.js";
 import {
   MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
   MyRacePeriodWinRatePart, MyRaceRecent10Part,
@@ -167,18 +169,17 @@ function MyRaceHeader({ raceId }) {
 // 足す板のまとまり（race-board.md §5）。中身のある部品だけを出す（中身の無い部品は「次の版で出す」の枠になる）。
 // 買い目は材料を見終えた後に見るので最後（ファン評価）。中身を RACE_PART_BODIES に入れると板にも出る
 const ADD_GROUPS = [
-  { key: "before", cards: ["myRace.before", "myRace.recent10"] },
+  { key: "before", cards: ["myRace.entryTable", "myRace.before", "myRace.recent10"] },
   { key: "period", cards: ["myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
   { key: "course", cards: ["myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
   { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
 ].map((g) => ({ ...g, cards: g.cards.filter((card) => RACE_PART_BODIES[card]) })).filter((g) => g.cards.length > 0);
-// 出走表（myRace.entryTable）は行を選ぶ板と保存が入るまで板に出さない（保存にあれば描く。design.md §8 の 4.、取りまとめ 12/19）
 const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
 // 板の行の形の見本（棒の高さ %、myParts.js の MY_PART_PICS と同じ形）。推移は右上がり、表・升は平ら
 const PICS = {
-  "myRace.before": [60, 60, 60, 60, 60, 60], "myRace.recent10": [50, 50, 50, 50, 50, 50],
+  "myRace.entryTable": [55, 55, 55, 55, 55, 55], "myRace.before": [60, 60, 60, 60, 60, 60], "myRace.recent10": [50, 50, 50, 50, 50, 50],
   "myRace.bet.similarTop": [90, 60, 45, 30], "myRace.bet.manshu": [30, 85], "myRace.bet.ticket": [50, 50, 50, 50, 50, 50],
 };
 const TREND_PIC = [40, 55, 50, 70, 65];
@@ -187,6 +188,15 @@ const raceKind = (count) => ({
   title: "myBoard.add.raceTitle", name: (c) => raceNameKey(c), desc: null, group: "myBoard.add.raceGroup",
   pics: Object.fromEntries(ADD_GROUPS.flatMap((g) => g.cards).map((c) => [c, PICS[c] ?? TREND_PIC])), note: "myBoard.race.shared", max: Math.max(ADD_COUNT, count),
 });
+// 出走表の見出し: 右に「行を選ぶ」、行を絞った時だけ題の下に「13行中6行」（visual-designer 12/15 P2。全部の行のときは出さない）
+const entryHead = (t, item) => {
+  if (item.card !== ENTRY_TABLE_CARD) return {};
+  const keys = selectedRowKeys(item);
+  return {
+    headExtra: <MyEntryRowsButton item={item} />,
+    sub: keys === null ? undefined : t("myBoard.raceBody.entry.rows.sub", { shown: keys.size, total: ENTRY_ROW_KEYS.length }),
+  };
+};
 const EDITABLE = new Set(["default", "saved", "empty"]); // 新しい版・壊れた保存では編集させない（ADR-0108 決定2）
 
 /** 並びと編集（今日のボードと同じ操作、race-board.md §5）。知らせは呼び手のトースト */
@@ -249,7 +259,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
             const i = keys.indexOf(key);
             const Body = RACE_PART_BODIES[item.card];
             return (
-              <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)}
+              <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)} {...entryHead(t, item)}
                 editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
                 onUp={() => edit.moveTo(key, keys[i - 1])} onDown={() => edit.moveTo(key, keys[i + 1])}
                 onTop={() => edit.moveTo(key, keys[0])} onBottom={() => edit.moveTo(key, keys[keys.length - 1])}
