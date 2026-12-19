@@ -1813,13 +1813,13 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:25",
+          "ref": "src/services/racerQueries8.js:26",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:59",
+          "ref": "src/services/racerQueries8.js:67",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -8559,7 +8559,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries8.js:17",
+          "ref": "src/services/racerQueries8.js:18",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8569,7 +8569,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries8.js:51",
+          "ref": "src/services/racerQueries8.js:59",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8900,8 +8900,8 @@
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:22",
             "src/services/racerQueries7.js:41",
-            "src/services/racerQueries8.js:17",
-            "src/services/racerQueries8.js:51",
+            "src/services/racerQueries8.js:18",
+            "src/services/racerQueries8.js:59",
             "src/services/racerQueries9.js:22",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
@@ -9009,8 +9009,8 @@
             "src/services/racerQueries3.js:99",
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:41",
-            "src/services/racerQueries8.js:17",
-            "src/services/racerQueries8.js:51",
+            "src/services/racerQueries8.js:18",
+            "src/services/racerQueries8.js:59",
             "src/services/racerQueries9.js:22",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
@@ -9412,8 +9412,8 @@
             "src/services/racerQueries6.js:108",
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:22",
-            "src/services/racerQueries8.js:17",
-            "src/services/racerQueries8.js:51",
+            "src/services/racerQueries8.js:18",
+            "src/services/racerQueries8.js:59",
             "src/services/racerQueries9.js:22"
           ],
           "writers": [
@@ -12088,13 +12088,13 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:26",
+          "ref": "src/services/racerQueries8.js:27",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:60",
+          "ref": "src/services/racerQueries8.js:68",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13849,13 +13849,13 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:27",
+          "ref": "src/services/racerQueries8.js:28",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:61",
+          "ref": "src/services/racerQueries8.js:69",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []

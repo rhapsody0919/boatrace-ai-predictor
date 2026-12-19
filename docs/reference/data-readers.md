@@ -446,8 +446,8 @@
   - `src/services/racerQueries2.js:332` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:119` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:194` select(helper:fetchAllByIn)
-  - `src/services/racerQueries8.js:25` select(helper:fetchAllByIn)
-  - `src/services/racerQueries8.js:59` select(helper:fetchAllByIn)
+  - `src/services/racerQueries8.js:26` select(helper:fetchAllByIn)
+  - `src/services/racerQueries8.js:67` select(helper:fetchAllByIn)
   - `src/services/sherlockService.js:76` select [boat_number, exhibition_time, race_id, start_timing]
 - 書き手（4）: 
   - `scripts/lib/exhibitionJobParts.js:70` upsert(helper:upsertChangedRows) [?]
@@ -1010,8 +1010,8 @@
   - `src/services/racerQueries6.js:108` select [f_count, global_2rate, race_id, racer_id, win_rate]
   - `src/services/racerQueries7.js:22` select [motor_2rate, motor_number, race_id, racer_id]
   - `src/services/racerQueries7.js:41` select [boat_number, motor_2rate, race_id]
-  - `src/services/racerQueries8.js:17` select [boat_number, race_id, racer_id]
-  - `src/services/racerQueries8.js:51` select [boat_number, race_id, racer_id]
+  - `src/services/racerQueries8.js:18` select [boat_number, race_id, racer_id]
+  - `src/services/racerQueries8.js:59` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries9.js:22` select [boat_number, race_id, racer_id]
   - `src/services/sherlockService.js:70` select [boat_2rate, boat_number, grade, local_win_rate, motor_2rate, player_name, race_id, win_rate]
   - `src/services/watsonService.js:76` select [boat_number, player_name, race_id]
@@ -1303,8 +1303,8 @@
   - `src/services/racerQueries3.js:37` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:371` select(helper:fetchAllByIn)
   - `src/services/racerQueries6.js:35` select(helper:selectByRaceIds)
-  - `src/services/racerQueries8.js:26` select(helper:fetchAllByIn)
-  - `src/services/racerQueries8.js:60` select(helper:fetchAllByIn)
+  - `src/services/racerQueries8.js:27` select(helper:fetchAllByIn)
+  - `src/services/racerQueries8.js:68` select(helper:fetchAllByIn)
   - `src/services/racerQueries9.js:44` select(helper:fetchAllByIn)
   - `src/services/ruleMatchService.js:146` select [payout_place_1, payout_place_2, payout_trifecta, payout_trio, payout_win, race_id, rank1, rank2, rank3]
   - `src/services/scheduleQueries2.js:22` select(helper:fetchAllByIn)
@@ -1405,8 +1405,8 @@
   - `src/services/racerQueries2.js:194` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:346` select(helper:fetchAllByIn)
   - `src/services/racerQueries3.js:113` select(helper:fetchAllByIn)
-  - `src/services/racerQueries8.js:27` select(helper:fetchAllByIn)
-  - `src/services/racerQueries8.js:61` select(helper:fetchAllByIn)
+  - `src/services/racerQueries8.js:28` select(helper:fetchAllByIn)
+  - `src/services/racerQueries8.js:69` select(helper:fetchAllByIn)
 - 書き手（6）: 
   - `scripts/lib/kfileSync.js:67` upsert [?]
   - `scripts/lib/raceResultFix.js:125` upsert [?]
