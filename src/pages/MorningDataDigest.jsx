@@ -37,8 +37,9 @@ import {
   ReturnedRacerList,
 } from "../components/digest";
 import { getMorningDigest } from "../services/scheduleQueries.js";
-import { getTodayJST } from "../utils/dateUtils";
-import { NIGASHI_LIST_COURSE } from "../utils/digestMetrics";
+import { getNowHHMMJST, getTodayJST } from "../utils/dateUtils";
+import { NIGASHI_LIST_COURSE, computeZScore } from "../utils/digestMetrics";
+import { featuredRowOf } from "../pure/featuredRacePick.js";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { useTranslation } from "react-i18next";
 import {
@@ -343,8 +344,15 @@ function NotesSection({ day }) {
   );
 }
 
-function GeneratedDigest({ view, t, isToday }) {
-  const { sections, day, featured, nigashiList, nigashiCourse3 } = view;
+/** 注目レースは画面を開いた時刻で1回選ぶ（開いている間に入れ替えない）。選び方は featuredRowOf */
+const zOfMakuri = (r) => computeZScore({ rate: r.metric_value, expected: r.metric_expected, n: r.sample_size });
+
+function GeneratedDigest({ view: rawView, t, isToday }) {
+  const [featured] = useState(() =>
+    featuredRowOf(rawView, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri }),
+  );
+  const view = { ...rawView, featured };
+  const { sections, day, nigashiList, nigashiCourse3 } = view;
   const { resultLine, confirmedOf, cautionResult, cautionConfirmed, error } = useDigestResultLines(view, isToday);
   return (
     <>
@@ -456,7 +464,7 @@ function MorningDataDigest() {
           onRetry={() => setReloadKey((k) => k + 1)}
         />
 
-        {digest?.state === "generated" && <GeneratedDigest view={view} t={t} isToday={isToday} />}
+        {digest?.state === "generated" && <GeneratedDigest key={`${date}-${day?.generated_at}`} view={view} t={t} isToday={isToday} />}
         {/* 広告は中身の後にだけ置く（オーナー 2026-12-06「日和の型」） */}
         {digest?.state === "generated" && <AdSlot placement="todayEnd" />}
       </div>
