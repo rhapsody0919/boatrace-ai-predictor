@@ -3,9 +3,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import Header from "../components/Header";
+import FlyingBadge from "../components/race/FlyingBadge";
 import InlineFetchError from "../components/InlineFetchError";
 import { getAllRacersLite } from "../services/racerQueries.js";
 import { getRacerStRankingRows } from "../services/racerQueries9.js";
+import { officialPeriodStart } from "../pure/racerLatestEntry.js";
 import { buildStRanking, isListedRow, RANKING_WINDOW } from "../pure/racerStRanking.js";
 import {
   RANKING_AXES,
@@ -15,6 +17,7 @@ import {
   formatMetric,
   formatTick,
   matchesRankingQuery,
+  rankingFCount,
 } from "../pure/racerStRankingView.js";
 import "./StRankingPage.css";
 
@@ -73,13 +76,13 @@ function Band({ item, metric, average }) {
   );
 }
 
-function Row({ item, name, metric, average }) {
+function Row({ item, name, fCount, metric, average }) {
   const countText = metric === "top" ? `${item.n}走中${item.topCount}回` : `${metric === "rel" ? item.relN : item.n}走`; // 相手との差は rel_runs の走で割った値なので、母数もそれにそろえる
   return (
     <Link to={`/racer/${item.racerId}`} className="st-rank__row">
       <span className="st-rank__rank">{item.rank}</span>
       <span className="st-rank__who">
-        <span className="st-rank__name" translate="no">{name ?? `登録番号 ${item.racerId}`}</span>
+        <span className="st-rank__name" translate="no">{name ?? `登録番号 ${item.racerId}`}<FlyingBadge count={fCount} /></span>
         <span className="st-rank__class">{item.racerClass ?? "—"}</span>
         <span className="st-rank__count">{countText}</span>
       </span>
@@ -94,7 +97,7 @@ function Row({ item, name, metric, average }) {
   );
 }
 
-function Notes({ ageNotice, hiddenCount }) {
+function Notes({ ageNotice, hiddenCount, fUnknownCount, periodStart }) {
   return (
     <>
       <ul className="st-rank__notes">
@@ -102,6 +105,15 @@ function Notes({ ageNotice, hiddenCount }) {
         <li>F・L・欠の走は含めない。進入コースの違いは補正していない（補正の前後で順位はほぼ変わらない。「1コースだった走の割合」も参考に）</li>
         <li>
           直近1年に{RANKING_WINDOW}走がそろわない{hiddenCount}人（新人・長期休養明けなど）は載せていない。選手ページで直近30走を見られる
+        </li>
+        <li>
+          名前の横の F の数字（F1・F2・F3）は、出走表に載っている今期（{dateJa(periodStart)}から）のフライング本数。印が無い選手は F なし（下に書いた、出走表に今期の載りが無い{fUnknownCount}人を除く）
+        </li>
+        <li>
+          F の数は選手ごとの最新の出走表の時点のもの。その日より後に切った F は入らず、節の最終日の F は次の節の出走表まで反映されない。順位は F を切る前の走も含めた直近{RANKING_WINDOW}走で決めている
+        </li>
+        <li>
+          今期の出走表に載りが無い{fUnknownCount}人（期の初めで今期まだ走っていない選手・休養中など）は、F の有無を印で示せないので印を付けていない
         </li>
         <li>過去の{RANKING_WINDOW}走の実績で、今後の結果を保証するものではありません</li>
       </ul>
@@ -135,6 +147,7 @@ function Controls({ metric, racerClass, query, onMetric, onClass, onQuery }) {
       </div>
       <div className="st-rank__legend">
         <span className="st-rank__nb"><span className="st-rank__legend-dot" /> この選手</span>
+        <span className="st-rank__nb"><FlyingBadge count={1} /> 今期のフライング本数（F1・F2…）</span>
         <span className="st-rank__nb"><span className="st-rank__legend-band" /> ぶれ幅（95%）。重なれば差は言えない</span>
         <details className="st-rank__hint">
           <summary aria-label="ぶれ幅の読み方">?</summary>
@@ -145,7 +158,7 @@ function Controls({ metric, racerClass, query, onMetric, onClass, onQuery }) {
   );
 }
 
-function Ranking({ items, names, metric, average, ticks }) {
+function Ranking({ items, names, fById, metric, average, ticks }) {
   const [shown, setShown] = useState(PAGE_SIZE);
   return (
     <div className="st-rank__table">
@@ -165,7 +178,7 @@ function Ranking({ items, names, metric, average, ticks }) {
         <span className="st-rank__h" style={{ gridColumn: 9 }}>1コースだった走の割合</span>
       </div>
       {items.slice(0, shown).map((item) => (
-        <Row key={item.racerId} item={item} name={names.get(item.racerId)} metric={metric} average={average} />
+        <Row key={item.racerId} item={item} name={names.get(item.racerId)} fCount={fById.get(item.racerId)} metric={metric} average={average} />
       ))}
       {items.length === 0 && <p className="st-rank__status">条件に合う選手がいません</p>}
       {shown < items.length && (
@@ -200,6 +213,8 @@ export default function StRankingPage() {
     if (!names) return [];
     return buildStRanking(listed, { metric, today, racerClass }).filter((i) => matchesRankingQuery(i, names.get(i.racerId), query));
   }, [listed, names, metric, today, racerClass, query]);
+  const fById = useMemo(() => new Map(listed.map((r) => [Number(r.racer_id), rankingFCount(r, today)])), [listed, today]);
+  const fUnknownCount = useMemo(() => [...fById.values()].filter((f) => f === null).length, [fById]);
   const axis = RANKING_AXES[metric];
   const average = fieldAverage(listed, metric);
   const latest = listed.reduce((m, r) => (String(r.window_end) > m ? String(r.window_end).slice(0, 10) : m), "");
@@ -227,8 +242,8 @@ export default function StRankingPage() {
               <span className="st-rank__nb">直近{RANKING_WINDOW}走（欠場を除く）</span>・<span className="st-rank__nb">{dateJa(latest)}のレースまで</span>・<span className="st-rank__nb">{listed.length.toLocaleString("ja-JP")}人</span>
             </p>
             <Controls metric={metric} racerClass={racerClass} query={query} onMetric={(m) => setParam("m", m === "top" ? null : m)} onClass={(c) => setParam("c", c)} onQuery={setQuery} />
-            <Ranking key={`${metric}|${racerClass}|${query}`} items={items} names={names} metric={metric} average={average} ticks={ticks} />
-            <Notes ageNotice={t("home.aiIntro.ageNotice")} hiddenCount={rows.length - listed.length} />
+            <Ranking key={`${metric}|${racerClass}|${query}`} items={items} names={names} fById={fById} metric={metric} average={average} ticks={ticks} />
+            <Notes ageNotice={t("home.aiIntro.ageNotice")} hiddenCount={rows.length - listed.length} fUnknownCount={fUnknownCount} periodStart={officialPeriodStart(today)} />
           </>
         )}
       </main>

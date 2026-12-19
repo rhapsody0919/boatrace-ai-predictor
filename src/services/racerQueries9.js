@@ -62,7 +62,7 @@ export function getRacerStRankingRows() {
     fetchAllPages((a, b) =>
       supabase
         .from("racer_st_ranking")
-        .select("racer_id, racer_class, window_runs, ranked_runs, top_count, rank_sum, st_sum, st_sumsq, rel_sum, rel_sumsq, rel_runs, course1_runs, window_start, window_end, window_size, rule_version")
+        .select("racer_id, racer_class, window_runs, ranked_runs, top_count, rank_sum, st_sum, st_sumsq, rel_sum, rel_sumsq, rel_runs, course1_runs, window_start, window_end, window_size, rule_version, f_count, f_count_date")
         .order("racer_id")
         .range(a, b),
     ),
