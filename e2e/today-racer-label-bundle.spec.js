@@ -7,7 +7,7 @@ test.describe.configure({ timeout: 120_000 });
 const DATE = "2026-12-10";
 const NOW = new Date(`${DATE}T03:00:00Z`); // JST 12:00
 const rid = (venue, no) => `${DATE}-${String(venue).padStart(2, "0")}-${String(no).padStart(2, "0")}`;
-const ALERT_RACE = rid(3, 5); // 12:14、5号艇に 7001（F1・イン屋・新人1年目）
+const ALERT_RACE = rid(3, 5); // 12:14、5号艇に 7001（F1・イン屋。登録期は新人1年目だが外枠の一覧では新人の札を出さない）
 const ROOKIE_RACE = rid(4, 4); // 12:55、4号艇に新人 5101（F1・イン屋）
 const RACES = [
   { race_id: ALERT_RACE, venue_code: 3, race_number: 5, start_time: "12:14:00", cancellation_status: null },
@@ -47,14 +47,14 @@ async function serve(page) {
   );
 }
 
-test("外枠の一覧の行は F・L → イン屋 → 新人を全部並べ、「+N」は出さない", async ({ page }) => {
+test("外枠の一覧の行は F・L → イン屋を全部並べ（新人の艇を除く一覧なので新人の札は出さない）、「+N」は出さない", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await serve(page);
   await page.goto("/today");
   const row = page.getByTestId("outer-alert-today").locator("li").first();
-  await expect(row.locator(".rlb__chip")).toHaveCount(3, { timeout: 30000 });
+  await expect(row.locator(".rlb__chip")).toHaveCount(2, { timeout: 30000 });
   const kinds = await row.locator(".rlb__chip").evaluateAll((els) => els.map((e) => e.dataset.kind));
-  expect(kinds).toEqual(["flying", "inya", "rookie"]);
+  expect(kinds).toEqual(["flying", "inya"]);
   await expect(row.locator(".rlb__more")).toHaveCount(0);
   await expect(row.locator("a button")).toHaveCount(0);
   await expect(row.locator(".rlb__chip").first()).toBeVisible();

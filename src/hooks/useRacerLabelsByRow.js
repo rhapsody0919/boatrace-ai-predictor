@@ -6,16 +6,16 @@ import { FRONT_TAKING_MIN_RATE, FRONT_TAKING_MIN_RUNS } from "../utils/frontTaki
 import { useRookieYears } from "./useRookieYears";
 
 /** 一覧の見出しの「?」に足す、名前の右の札の説明（ja の節だけで使う）。新人だけの一覧は rookie: false */
-export const racerLabelNote = ({ rookie = true } = {}) =>
-  `名前の右の札: F・L は今期の本数。イン屋は、今日の最初のレースより前の2年以内の、2〜6号艇の走（進入が分かるもの）が${FRONT_TAKING_MIN_RUNS}走以上あり、前付け（枠番より内のコースに入った走）が${FRONT_TAKING_MIN_RATE}%以上の選手。${rookie ? "新人は登録期の1年目・2年目。" : ""}`;
+export const racerLabelNote = ({ rookie = false } = {}) =>
+  `名前の下の札: F・L は今期の本数。イン屋は、今日より前の2年以内の、2〜6号艇の走（進入が分かるもの）が${FRONT_TAKING_MIN_RUNS}走以上あり、前付け（枠番より内のコースに入った走）が${FRONT_TAKING_MIN_RATE}%以上の選手。${rookie ? "新人は登録期の1年目・2年目。" : ""}`;
 
 /**
  * /today・トップの一覧（1行＝1レースの1艇）の札の束。キー `${race_id}:${艇番}` → racerLabelList の並び。
- * F・L は今期の出走表、イン屋は「今日の最初のレースより前」の前付け（行ごとに「そのレースより前」では引かない。
+ * F・L は今期の出走表、イン屋は「今日より前」の前付け（行ごとに「そのレースより前」では引かない。
  * 同じ日の先のレースの走が数に入らないだけで、2年分の割合は変わらない）、新人は登録期（rookie: false で省く）。
  * 札は補助表示なので、取得中・失敗は空（行は札なしで出す）。失敗は console に残す。
  * @param {{race_id: string, boat: number}[]} rows
- * @param {{rookie?: boolean}} [opts] 新人だけの一覧は新人の札が重なるので rookie: false
+ * @param {{rookie?: boolean}} [opts] 新人だけの一覧・新人を除く外枠の一覧は新人の札を出さないので rookie: false
  */
 const EMPTY = new Map();
 export function useRacerLabelsByRow(rows, { rookie = true } = {}) {
