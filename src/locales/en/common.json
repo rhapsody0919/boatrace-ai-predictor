@@ -4608,7 +4608,7 @@
   "termHintReadingLabel": "How to read",
   "termHintVerifiedLabel": "What we checked",
   "termHints": {
-    "myEntryTable": "The values are the same as the race card on the race page. Color marks the top 3 of the six boats in each row by shades of gold, darker being higher (for average ST and ST stability, smaller is better). Equal values share a rank, compared at the displayed digits. Values from fewer than 30 races (win return rate) are not ranked. Expected-course win rate, nige/nigashi rates, today's weight and the previous race are not colored because they cannot be ranked across the six boats. The gold frame marks the best value only on rows where we verified, on our past data, that it beats the win rate expected from the boat number. Colors and frames show past values and do not guarantee results.",
+    "myEntryTable": "The values are the same as the race card on the race page. Color marks the top 3 of the six boats in each row by shades of gold, darker being higher (for average ST and ST stability, smaller is better). Equal values share a rank, compared at the displayed digits. Values from fewer than 30 races (win return rate) are not ranked. Faint text in the table marks values from few races, for reference only. Expected-course win rate, nige/nigashi rates, today's weight and the previous race are not colored because they cannot be ranked across the six boats. The gold frame marks the best value only on rows where we verified, on our past data, that it beats the win rate expected from the boat number. Colors and frames show past values and do not guarantee results.",
     "betBudget": "The total amount to spend on this bet slip, in units of 100 yen. If it is less than the number of combinations x 100 yen, no allocation is shown.",
     "betModeEqualPayout": "An allocation that buys more of the lower-odds combinations so the payout is about the same whichever one hits. Each combination gets at least 100 yen, so a small budget leaves differences. A hit can still pay less than the budget.",
     "betModeEqual": "An allocation that puts the same amount on every combination. The budget is divided by the number of combinations and rounded down to 100 yen.",
@@ -5510,7 +5510,7 @@
         "empty": "No race card for this race",
         "rank": "No. {{rank}}",
         "legendRank": "Top 3 of the six boats (darker is higher)",
-        "legendRing": "Best on a verified indicator"
+        "legendRing": "Best on an indicator checked against 1st place"
       },
       "recent10": {
         "placeholder": "Contents come in the next version",
