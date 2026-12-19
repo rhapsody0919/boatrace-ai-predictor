@@ -88,12 +88,17 @@ for (const width of [375, 320]) {
   });
 }
 
-test("札が付く選手がいなければ「?」も札も出ない", async ({ page }) => {
+test("イン屋の札が付く選手がいなければ、イン屋の札も「?」の中のイン屋の説明も出ない", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await page.route(COUNTS, (route) => route.fulfill({ json: [] }));
   await page.goto(RACE);
   const entrants = page.getByTestId("race-entrants");
   await expect(entrants.locator(".race-entrants__item")).toHaveCount(6, { timeout: 25000 });
+  // 新人の札は選手の登録期で付くので、6号艇に出ていればそれを待ってから「?」を開く（「?」は札の根拠が1つでもあれば出る）
+  await expect(entrants.locator('[data-kind="rookie"]').first()).toBeVisible({ timeout: 25000 });
   await expect(entrants.locator(INYA)).toHaveCount(0);
-  await expect(page.locator(".race-entrants__head .term-hint__button")).toHaveCount(0);
+  await page.locator(".race-entrants__head .term-hint__button").click();
+  const popover = page.locator(".term-hint__popover");
+  await expect(popover).toContainText("新人:");
+  await expect(popover).not.toContainText("イン屋:");
 });

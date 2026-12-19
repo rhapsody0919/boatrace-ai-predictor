@@ -82,3 +82,15 @@
     min-height: 20px;
   }
 }
+
+/* 札の束（RacerLabelBundle）の置き場の調整。イン屋は級バッジ（線の枠）と並ぶので、線でなく薄い塗りで分ける */
+.race-entrants .rlb__chip--inya {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+/* PC の左の面（rail）は札を3行目に出す。左端を勝率の行（左の余白 30px）にそろえ、札の行は後から届くときだけ艇の高さを伸ばす（札が付かない艇は今のまま。以前のイン屋の札と同じ） */
+.race-entrants-pc--rail .race-entrants__item .rlb {
+  flex-basis: 100%;
+  padding-left: 30px;
+}

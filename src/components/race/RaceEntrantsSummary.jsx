@@ -63,10 +63,11 @@ function useInyaRacerIds(rows, raceId) {
 // 札の根拠の「?」の文（付いている札の種類の分だけ。イン屋は付いた選手ごとの前付けの走数を続ける）
 function helpTextOf({ t, rows, inyaIds, rookieYears, raceId }) {
   const inya = rows.filter((p) => p.racerId && inyaIds.has(`${raceId}:${p.racerId}`));
+  const rookies = rows.filter((p) => rookieYears.get(String(p.racerId))?.year);
   const facts = inya.map((p) => `${p.name} ${t("frontTaking.facts", inyaIds.get(`${raceId}:${p.racerId}`))}`);
   const parts = [
     inya.length > 0 && [t("racerLabels.help.inya", { minRuns: FRONT_TAKING_MIN_RUNS, minRate: FRONT_TAKING_MIN_RATE }), ...facts].join("。"),
-    rows.some((p) => rookieYears.get(String(p.racerId))?.year) && t("racerLabels.help.rookie"),
+    rookies.length > 0 && [t("racerLabels.help.rookie"), ...rookies.map((p) => `${p.name} ${t("rookieBadge.year", { year: rookieYears.get(String(p.racerId)).year })}`)].join("。"),
   ].filter(Boolean);
   return parts.length ? `${parts.join("。")}。` : null;
 }
