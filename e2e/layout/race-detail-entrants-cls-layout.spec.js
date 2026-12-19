@@ -37,7 +37,7 @@ test("出走6艇の札が遅れて届いても、ページの layout-shift の�
     });
   });
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
-  await expect(page.getByTestId("race-entrants-inya-facts-4")).toBeVisible({ timeout: 25000 });
+  await expect(page.locator('.race-entrants__item').nth(3).locator('[data-kind="inya"]')).toBeVisible({ timeout: 25000 });
   const badgeAt = await page.evaluate(() => Math.round(performance.now()));
   // 札が付いた後に描く物（タブの中身の続き）が落ち着くのを待つ
   await page.waitForTimeout(1500);

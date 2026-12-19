@@ -5,6 +5,7 @@ import { test, expect } from "./fixtures.js";
 // 頁を開いただけでは、選手の全走（走の RPC・6表の読み）を読まない（Supabase の Egress の主因だった、2026-11-19）
 // 戸田5R（一般、確定済み。race-entrants-strip.spec.js と同じレース）
 const RACE = "/race/2026-09-22-02-05";
+const INYA = '[data-kind="inya"]';
 const COUNTS = "**/rest/v1/rpc/get_racer_front_taking_counts*";
 
 // 選手の全走の読み（走の RPC と、race_entries の f_count 付きの読み）を数える
@@ -48,9 +49,9 @@ test("件数が下限（20走・30%）以上の選手だけに札が付き、頁
   await expect(entrants.locator(".race-entrants__item")).toHaveCount(6, {
     timeout: 25000,
   });
-  await expect(page.getByTestId("race-entrants-inya-3")).toBeVisible();
-  await expect(page.getByTestId("race-entrants-inya-6")).toBeVisible();
-  await expect(entrants.locator(".race-entrants__inya")).toHaveCount(2);
+  await expect(entrants.locator(".race-entrants__item").nth(2).locator(INYA)).toBeVisible();
+  await expect(entrants.locator(".race-entrants__item").nth(5).locator(INYA)).toBeVisible();
+  await expect(entrants.locator(INYA)).toHaveCount(2);
 
   // 6選手で1回。表示中のレースより前の走だけを数える
   expect(calls).toHaveLength(1);
@@ -71,6 +72,6 @@ test("件数の取得に失敗したら札なし（欄は崩さない）", async
     timeout: 25000,
   });
   await expect(entrants.locator(".race-entrants__name")).toHaveCount(6);
-  await expect(entrants.locator(".race-entrants__inya")).toHaveCount(0);
+  await expect(entrants.locator(INYA)).toHaveCount(0);
   expect(scopedReads).toEqual([]);
 });

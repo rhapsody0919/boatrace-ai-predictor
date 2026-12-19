@@ -3,6 +3,10 @@ import { useTranslation } from "react-i18next";
 import RacerLink from "./assist/RacerLink";
 import BoatBadge from "./BoatBadge";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
+import RacerLabelBundle from "../racer/RacerLabelBundle";
+import { racerLabelList } from "../../pure/racerLabels.js";
+import { useRookieYears } from "../../hooks/useRookieYears";
+import { useRaceEntryFlyingRows } from "../../hooks/useRaceEntryFlyingRows";
 import TermHintButton from "./TermHintButton";
 import {
   FRONT_TAKING_MIN_RATE,
@@ -56,6 +60,18 @@ function useInyaRacerIds(rows, raceId) {
  * 出走表と重なり、タブが下がりすぎたため（基本情報タブが 375px で y=708 → 1242）。並びは艇番のまま、色付けなし。
  * 行はボット向け HTML（api/_lib/botRace.js）と同じ entrantRowsOf で組む
  */
+// 札の根拠の「?」の文（付いている札の種類の分だけ。イン屋は付いた選手ごとの前付けの走数を続ける）
+function helpTextOf({ t, rows, inyaIds, rookieYears, raceId }) {
+  const inya = rows.filter((p) => p.racerId && inyaIds.has(`${raceId}:${p.racerId}`));
+  const rookies = rows.filter((p) => rookieYears.get(String(p.racerId))?.year);
+  const facts = inya.map((p) => `${p.name} ${t("frontTaking.facts", inyaIds.get(`${raceId}:${p.racerId}`))}`);
+  const parts = [
+    inya.length > 0 && [t("termHints.frontTaking", { minRuns: FRONT_TAKING_MIN_RUNS, minRate: FRONT_TAKING_MIN_RATE }), ...facts].join("。"),
+    rookies.length > 0 && [t("racerLabels.help.rookie"), ...rookies.map((p) => `${p.name} ${t("rookieBadge.year", { year: rookieYears.get(String(p.racerId)).year })}`)].join("。"),
+  ].filter(Boolean);
+  return parts.length ? `${parts.join("。")}。` : null;
+}
+
 // 小数の桁をそろえる（無い・数でないときは —）
 const fixed = (v, d) => {
   const n = Number(v);
@@ -88,32 +104,17 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
   const rows = entrantRowsOf(players);
   const byNumber = new Map((players ?? []).map((p) => [p?.number, p]));
   const inyaIds = useInyaRacerIds(rows, raceId);
-  // 「?」は欄の見出しに1つだけ（札の基準の説明。札が付く選手がいなければ説明する物も無い）
-  const hasInya = rows.some((p) => inyaIds.has(`${raceId}:${p.racerId}`));
+  const flyingRows = useRaceEntryFlyingRows(raceId);
+  const rookieYears = useRookieYears(rows.map((r) => r.racerId));
+  // 「?」は欄の見出しに1つだけ（札の根拠の説明。付いている札の種類の分だけ書く。イン屋は選手ごとの前付けの走数も）
+  const helpText = helpTextOf({ t, rows, byNumber, inyaIds, rookieYears, raceId });
   if (rows.length === 0) return null;
   const list = (
     <>
       <div className="race-entrants__head">
         <span className="race-entrants__title">{t("raceSummary.title")}</span>
 
-        {hasInya && (
-          <>
-            {/* 「?」が見出しの説明に読めた（ファン評価 P2）ので、何の説明かを「?」の前に言う */}
-            <span
-              className="race-entrants__help-label"
-              data-testid="race-entrants-help-label"
-            >
-              {t("raceSummary.helpLabel")}
-            </span>
-            <TermHintButton
-              termKey="frontTaking"
-              values={{
-                minRuns: FRONT_TAKING_MIN_RUNS,
-                minRate: FRONT_TAKING_MIN_RATE,
-              }}
-            />
-          </>
-        )}
+        {helpText && <TermHintButton termKey="racerLabels" explanation={helpText} />}
       </div>
     <ul
       className="race-entrants"
@@ -133,24 +134,14 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
             </span>
           )}
           {variant && <PcNums player={byNumber.get(p.number)} t={t} />}
-          {p.racerId && inyaIds.has(`${raceId}:${p.racerId}`) && (
-            <>
-              <span
-                className="race-entrants__inya"
-                data-testid={`race-entrants-inya-${p.number}`}
-                aria-label={t("frontTaking.badgeAria")}
-              >
-                {t("frontTaking.badge")}
-              </span>
-              {/* 札の根拠の事実。1行に収めるので範囲（2〜6号艇・過去2年）は「?」へ */}
-              <span
-                className="race-entrants__inya-facts"
-                data-testid={`race-entrants-inya-facts-${p.number}`}
-              >
-                {t("frontTaking.facts", inyaIds.get(`${raceId}:${p.racerId}`))}
-              </span>
-            </>
-          )}
+          <RacerLabelBundle
+            labels={racerLabelList({
+              flying: flyingRows?.get(p.number)?.f_count,
+              late: flyingRows?.get(p.number)?.l_count,
+              inya: Boolean(p.racerId) && inyaIds.has(`${raceId}:${p.racerId}`),
+              rookieYear: rookieYears.get(String(p.racerId))?.year ?? null,
+            })}
+          />
         </li>
       ))}
     </ul>
