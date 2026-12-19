@@ -1116,6 +1116,13 @@
       "guards": "出目分布・逃げ成功時分布の日次集計が、一部返還の返還艇（refund_boats）を3着に数えないこと。返還艇を飛ばすと1〜3着がそろわないレースはパターンにも total_races にも入れず、件数の合計が total_races と一致すること（BOA-579 の積み残し。2026-07-04〜10-01 の実データ5レース）"
     },
     {
+      "script": "verify-outer-alert-live-models.js",
+      "tier": "manual",
+      "guards": "締切前の再予想（5・6号艇アラート、ADR-0117）の木の JS の評価が研究の Python と同じ値になること（本番に置く7本の木で、固定のレースの1着・2着・3着の生スコアと確率・3連単120組が 1e-9 以内、manifest の sha256 が合うこと）",
+      "reason": "木（研究のモデル）と固定データは非公開で repo に無いため。木の版を変えるたびに手元で回す",
+      "command": "node scripts/maintenance/verify-outer-alert-live-models.js --models ~/.config/ryujin/private/ai-prediction/stage1/cond/live --fixture ~/.config/ryujin/private/ai-prediction/stage1/cond/late-cp-fixture.json"
+    },
+    {
       "script": "verify-output-escape.js",
       "tier": "ci",
       "guards": "sitemap の <loc>・href と llms.txt の記事の行を出力側でエスケープし、記事の名前や題に & < ] 改行があっても XML が壊れず別の行・リンクを注入できないこと（BOA-920）"
