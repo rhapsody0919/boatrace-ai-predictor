@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3785,
-    "filesWithAccess": 375,
-    "tableReaders": 1096,
+    "sourceFiles": 3787,
+    "filesWithAccess": 376,
+    "tableReaders": 1097,
     "tableWriters": 225,
     "rpcCallers": 72,
     "nameMentions": 346,
@@ -7544,6 +7544,12 @@
           "columns": [
             "race_id"
           ]
+        },
+        {
+          "ref": "scripts/lib/racerFlyingAdjust.js:72",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
         },
         {
           "ref": "scripts/lib/racerProfileSync.js:343",
@@ -31144,7 +31150,7 @@
     {
       "job": "racer_st_ranking",
       "entry": "api/cron/racer-st-ranking.js",
-      "reachableFiles": 30,
+      "reachableFiles": 31,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",

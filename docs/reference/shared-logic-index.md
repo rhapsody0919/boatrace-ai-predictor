@@ -471,6 +471,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/racerCareerJob.js` | — | runMainEra, runRacerCareerMainJob |
 | `scripts/lib/racerCareerSeries.js` | 選手ページの集計の表の判定の材料のうち、特別な節（同じ開催日に2つの格が混ざる節・公式が別の格で数えた節）の | finalStagesOf, specialSeriesGroups, splitByRacerLinks, gradeOverridesOf, halfMonthRanges ほか6件 |
 | `scripts/lib/racerCareerSplit.js` | kb 層の計算（RPC compute_racer_career_counts）が打ち切りで落ちた期間を、半分に割って数え直す。 | isTimeoutError, computeSplittingOnTimeout |
+| `scripts/lib/racerFlyingAdjust.js` | スタートの速さランキングの F の数に、最新の出走表より後の F を足す（P2-a、オーナー決定 2026-12-20「足す」）。 | addFlyingAfterEntry, adjustLatestFWithFlying |
 | `scripts/lib/racerNews/dedup.js` | — | isAlreadyProcessed |
 | `scripts/lib/racerNews/officialGradeAnnouncements.js` | — | collectGradeAnnouncementNews |
 | `scripts/lib/racerNews/pendingReview.js` | — | listPending, listAll, hasItemForSourceUrl, addPendingItem, updateStatus ほか3件 |
@@ -864,4 +865,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 822 ファイル / export 4385 件。
+対象 823 ファイル / export 4387 件。
