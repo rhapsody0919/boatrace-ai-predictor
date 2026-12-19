@@ -98,7 +98,7 @@ test.describe("同意した端末", () => {
   test("結果の出たレース: 300×250 は途中に置かず、途中は細いバナーだけ", async ({ page }) => {
     await page.goto(FINISHED);
     await expect(page.locator(".race-nav-card")).toBeVisible();
-    await expect(page.locator(`.ad-slot--banner ins.adsbygoogle[data-ad-slot="${RACE_MID}"]`)).toHaveCount(1);
+    await expect(page.locator(`.ad-slot--banner ins.adsbygoogle[data-ad-slot="${RACE_MID}"]`)).toHaveCount(page.viewportSize().width >= 1024 ? 2 : 1);
     // 基本情報のタブへ移って出走表が出ても、途中の 300×250 は足さない
     await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
     await expect(page.locator(".data-race-table")).toBeVisible({ timeout: 30000 });

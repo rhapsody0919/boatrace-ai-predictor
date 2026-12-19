@@ -21,7 +21,7 @@ for (const [path, ready] of PAGES) {
     await expect(page.locator(ready).first()).toBeAttached();
     await expect(page.locator(".ad-slot ins.adsbygoogle").first()).toBeAttached();
     const vw = page.viewportSize().width;
-    const bannerSize = vw >= 1024 ? ["728px", "90px"] : ["320px", "50px"];
+    const bannerSize = ["320px", "50px"]; // 1024px 以上の細いバナーの置き場（raceMid）は 336×280 の2つ並び（.ad-slot--banner-pair）
     // 本文の途中の枠（.ad-slot--mid）と一番下の枠（.ad-slot--end-pair、2つ並べのとき）は 1024px 以上で 336×280（2つ並べ）、それ未満は 300×250
     const midSize = vw >= 1024 ? ["336px", "280px"] : ["300px", "250px"];
     // 枠ごとに [style の幅・高さ, 描かれた幅・高さ, 期待] をそろえ、全部が期待と一致するまで待つ
@@ -31,7 +31,7 @@ for (const [path, ready] of PAGES) {
           return [...document.querySelectorAll(".ad-slot ins.adsbygoogle")].map((el) => {
             const r = el.getBoundingClientRect();
             const box = el.closest(".ad-slot");
-            const want = box.classList.contains("ad-slot--banner") ? bannerSize : box.classList.contains("ad-slot--mid") || box.classList.contains("ad-slot--end-pair") ? midSize : ["300px", "250px"];
+            const want = box.classList.contains("ad-slot--banner-pair") ? midSize : box.classList.contains("ad-slot--banner") ? bannerSize : box.classList.contains("ad-slot--mid") || box.classList.contains("ad-slot--end-pair") ? midSize : ["300px", "250px"];
             const style = [el.style.width, el.style.height];
             const drawn = [`${r.width}px`, `${r.height}px`];
             return style.join() === want.join() && drawn.join() === want.join();
