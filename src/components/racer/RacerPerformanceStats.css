@@ -223,6 +223,11 @@ tr.racer-vc-row-highlight td:first-child {
 .racer-run-trend--finish .trc-pick-dot {
   display: none;
 }
+/* 縦軸の目盛り（6.80 など）が左の余白30px より広いと 375px で左端が欠けた。着順の点の図だけ字を小さくして収める */
+.racer-run-trend--finish .trc-svg:has(.racer-run-label) .trc-tick,
+.racer-run-trend--finish .trc-svg .trc-tick {
+  font-size: 11px;
+}
 .racer-run-finish-note {
   margin: var(--spacing-1) 0 0;
   font-size: var(--font-size-xs);
