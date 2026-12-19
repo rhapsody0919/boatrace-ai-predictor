@@ -66,7 +66,7 @@ function helpTextOf({ t, rows, inyaIds, rookieYears, raceId }) {
   const rookies = rows.filter((p) => rookieYears.get(String(p.racerId))?.year);
   const facts = inya.map((p) => `${p.name} ${t("frontTaking.facts", inyaIds.get(`${raceId}:${p.racerId}`))}`);
   const parts = [
-    inya.length > 0 && [t("racerLabels.help.inya", { minRuns: FRONT_TAKING_MIN_RUNS, minRate: FRONT_TAKING_MIN_RATE }), ...facts].join("。"),
+    inya.length > 0 && [t("termHints.frontTaking", { minRuns: FRONT_TAKING_MIN_RUNS, minRate: FRONT_TAKING_MIN_RATE }), ...facts].join("。"),
     rookies.length > 0 && [t("racerLabels.help.rookie"), ...rookies.map((p) => `${p.name} ${t("rookieBadge.year", { year: rookieYears.get(String(p.racerId)).year })}`)].join("。"),
   ].filter(Boolean);
   return parts.length ? `${parts.join("。")}。` : null;

@@ -49,9 +49,14 @@ test("札は F・L → イン屋の順で名前の右に並び、根拠は見出
   await expect(page.locator(".race-entrants__inya-facts")).toHaveCount(0);
   await page.locator(".race-entrants__head .term-hint__button").click();
   const popover = page.locator(".term-hint__popover");
-  await expect(popover).toContainText("イン屋:");
+  await expect(popover).toContainText("札「イン屋」");
   await expect(popover).toContainText("前付け 40走中20走");
+  // 札の根拠の範囲（旧 race-entrants-inya-facts.spec.js から引き継ぐ。基準の数字は frontTaking.js の定数から出す）
+  await expect(popover).toContainText("このレースより前の、2年以内");
+  await expect(popover).toContainText("1号艇の走は入れません");
   await expect(popover).toContainText("20走以上");
+  await expect(popover).toContainText("30%以上");
+  await expect(popover).not.toContainText("数え");
 });
 
 for (const width of [375, 320]) {
@@ -100,5 +105,35 @@ test("イン屋の札が付く選手がいなければ、イン屋の札も「?�
   await page.locator(".race-entrants__head .term-hint__button").click();
   const popover = page.locator(".term-hint__popover");
   await expect(popover).toContainText("新人:");
-  await expect(popover).not.toContainText("イン屋:");
+  await expect(popover).not.toContainText("札「イン屋」");
+});
+
+test("札が1つも付かないレース（イン屋なし・F・L なし・新人なし）では、見出しの「?」自体が出ない", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.route(COUNTS, (route) => route.fulfill({ json: [] }));
+  // 新人の札は全選手の一覧（racer_profiles）の登録期で決まる。空にして新人を無くす
+  await page.route("**/rest/v1/racer_profiles*", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rest/v1/race_entries?*f_count*", (route) =>
+    route.fulfill({
+      json: [1, 2, 3, 4, 5, 6].map((boat_number) => ({
+        race_id: "2026-09-22-02-05",
+        boat_number,
+        win_rate: 5,
+        local_win_rate: 5,
+        global_2rate: 40,
+        local_2rate: 40,
+        global_3rate: 55,
+        local_3rate: 55,
+        f_count: 0,
+        l_count: 0,
+      })),
+    }),
+  );
+  await page.goto(RACE);
+  const entrants = page.getByTestId("race-entrants");
+  await expect(entrants.locator(".race-entrants__item")).toHaveCount(6, { timeout: 25000 });
+  // 札は遅れて届くので、取得が済んだことを見てから「出ない」を確かめる（先に確かめると何も無くて通ってしまう）
+  await page.waitForLoadState("networkidle");
+  await expect(entrants.locator(".rlb")).toHaveCount(0);
+  await expect(page.locator(".race-entrants__head .term-hint__button")).toHaveCount(0);
 });
