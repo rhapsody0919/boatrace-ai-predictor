@@ -89,6 +89,9 @@ export default function TechniqueRankingPage() {
           <>
             <p className="tech-rank__lead">{windowEnd ? `${windowEnd.slice(5, 7).replace(/^0/, "")}月${windowEnd.slice(8, 10).replace(/^0/, "")}日までの` : ""}直近1年に、その決まり手で1着になった走の割合が高い選手の上位{TOP}位まで（同じ率は同じ順位で、全員を載せる）。その列のコースに{TECHNIQUE_MIN_RUNS}走以上入った選手が対象です。</p>
             <p className="tech-rank__lead">選手ページの決まり手タブは枠番（艇番）で集計しているので、この表と数字が違います。この表は実際の進入コースで集計しています。</p>
+            <nav className="tech-rank__jump" aria-label="決まり手へ移動">
+              {Object.keys(TECHNIQUES).map((k) => <a key={k} href={`#tech-${k}`}>{TECHNIQUES[k].label}</a>)}
+            </nav>
             <div className="tech-rank__cols">
               {Object.keys(TECHNIQUES).map((k) => <Column key={k} technique={k} rows={rows} names={names} />)}
             </div>
