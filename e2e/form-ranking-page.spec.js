@@ -33,7 +33,7 @@ test("既定は A1。載せない行は数えず、同じ率は同じ順位に�
   await page.goto("/racers/form-ranking");
   const list = page.locator(".form-rank__row");
   await expect(list).toHaveCount(15);
-  await expect(page.locator(".form-rank__lead")).toContainText("60人");
+  await expect(page.locator(".form-rank__lead")).toContainText("A1の15人");
   await expect(list.nth(0).locator(".form-rank__rank")).toHaveText("1");
   await expect(list.nth(0).locator(".form-rank__name")).toHaveAttribute("translate", "no");
   await expect(list.nth(0)).toHaveAttribute("href", "/racer/5000");
@@ -45,7 +45,7 @@ test("既定は A1。載せない行は数えず、同じ率は同じ順位に�
 test("全級にすると50人ずつ出て、名前で絞り込める", async ({ page }) => {
   await mockTables(page, makeRows());
   await page.goto("/racers/form-ranking");
-  await page.getByRole("button", { name: "全級" }).click();
+  await page.getByRole("button", { name: "全体" }).click();
   await expect(page).toHaveURL(/c=all/);
   await expect(page.locator(".form-rank__row")).toHaveCount(50);
   await page.getByRole("button", { name: "次の10人" }).click();

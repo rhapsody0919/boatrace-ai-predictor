@@ -13,7 +13,7 @@ import "./FormRankingPage.css";
 const PAGE_SIZE = 50;
 const CLASSES = ["A1", "A2", "B1", "B2"];
 const TITLE = "直近30走の2連対率ランキング｜選手の2連対率の順位 | 龍神レーダー";
-const DESCRIPTION = "直近30走の2連対率の高い順に、全選手を並べたランキング。前の1年の2連対率も横に並べて、直近の数字が偶然の範囲かを見比べられます。";
+const DESCRIPTION = "直近30走の2連対率の高い順に、選手を並べたランキング。級で絞り込めて、前の1年の2連対率と1コースだった走の数も横に並べています。";
 const URL = "https://www.boat-ai.jp/racers/form-ranking";
 const jstToday = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const dateJa = (iso) => `${Number(iso.slice(5, 7))}月${Number(iso.slice(8, 10))}日`;
@@ -51,13 +51,16 @@ function Row({ item, name }) {
       </span>
       <span className="form-rank__main">
         <b>{pct(item.rate)}</b>
-        <small>{RECENT_WINDOW}走中{item.top2}回</small>
+        <small>{RECENT_WINDOW}走中{item.top2}走</small>
       </span>
-      <span className="form-rank__sub">
-        <b>{pct(item.prevRate)}</b>
-        <small>前の1年・{item.prevRuns}走</small>
+      <span className="form-rank__subs">
+        <span className="form-rank__sub">
+          <small className="form-rank__label">前の1年</small> <b>{pct(item.prevRate)}</b> <small>{item.prevRuns}走</small>
+        </span>
+        <span className="form-rank__sub">
+          <small className="form-rank__label">直近30走のうち1コース</small> <b>{item.course1Runs}走</b>
+        </span>
       </span>
-      <span className="form-rank__sub form-rank__sub--course1">{item.course1Runs}走<small className="form-rank__label">うち1コース</small></span>
     </Link>
   );
 }
@@ -76,10 +79,8 @@ export default function FormRankingPage() {
   const racerClass = params.get("c") === "all" ? null : CLASSES.includes(params.get("c")) ? params.get("c") : "A1";
   const today = jstToday();
   const listed = useMemo(() => (rows ?? []).filter((r) => isListedRecentRow(r, today)), [rows, today]);
-  const items = useMemo(
-    () => (names ? buildRecentFormRanking(listed, { today, racerClass }).filter((i) => matchesRankingQuery(i, names.get(i.racerId), query)) : []),
-    [listed, names, today, racerClass, query],
-  );
+  const ranked = useMemo(() => buildRecentFormRanking(listed, { today, racerClass }), [listed, today, racerClass]);
+  const items = useMemo(() => (names ? ranked.filter((i) => matchesRankingQuery(i, names.get(i.racerId), query)) : []), [ranked, names, query]);
   const latest = listed.reduce((m, r) => (String(r.recent_end) > m ? String(r.recent_end).slice(0, 10) : m), "");
   const chip = (value, label) => (
     <button key={label} type="button" className="form-rank__chip" aria-pressed={racerClass === value}
@@ -105,18 +106,18 @@ export default function FormRankingPage() {
         {!failed && listed.length > 0 && (
           <>
             <p className="form-rank__lead">
-              直近{RECENT_WINDOW}走がそろった{listed.length}人を、2連対率の高い順に。<span className="form-rank__nb">{dateJa(latest)}のレースまで</span>
+              直近{RECENT_WINDOW}走がそろった{racerClass ?? "全級"}の{ranked.length}人を、2連対率の高い順に。<span className="form-rank__nb">{dateJa(latest)}のレースまで</span>
             </p>
             <div className="form-rank__filters">
               <div className="form-rank__chips" role="group" aria-label="級">
-                {chip(null, "全級")}
+                {chip(null, "全体")}
                 {CLASSES.map((c) => chip(c, c))}
               </div>
               <input type="search" className="form-rank__search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE_SIZE); }} placeholder="選手名・登録番号で探す" aria-label="選手名・登録番号で探す" />
             </div>
             <div className="form-rank__table">
               <div className="form-rank__head" aria-hidden="true">
-                <span>順位</span><span>選手</span><span>直近30走</span><span>前の1年</span><span>うち1コース</span>
+                <span>順位</span><span>選手</span><span>直近30走</span><span>前の1年</span><span>直近30走のうち1コース</span>
               </div>
               {items.slice(0, shown).map((item) => <Row key={item.racerId} item={item} name={names.get(item.racerId)} />)}
               {items.length === 0 && <p className="form-rank__status">条件に合う選手がいません</p>}
@@ -125,10 +126,12 @@ export default function FormRankingPage() {
               )}
             </div>
             <ul className="form-rank__notes">
-              <li>2連対率は、2着以内に入った走の割合。直近30走のうち欠場を除いた走で集計する（公式の2連対率とは母数が少し違う）</li>
+              <li>2連対率は、2着以内に入った走の割合。欠場を除いた直近30走で集計する（公式の2連対率とは母数が少し違う）</li>
+              <li>前の1年は、直近30走より前の走のうち、直近30走の始まりから365日以内の走。90走以上ある選手だけ載せている</li>
               <li>30走の2連対率は偶然で大きく上下する。前の1年の率と離れていても、実力が変わったとは限らない</li>
               <li>進入コースの違いは補正していない。「うち1コース」は、直近30走のうち1コースだった走の数</li>
-              <li>直近30走がそろわない・長く休んでいた・初走から2年たたない選手（{rows.length - listed.length}人）は載せていない</li>
+              <li>直近30走がそろわない・長く休んでいた・前の1年が90走に届かない・初走から2年たたない選手（全体で{rows.length - listed.length}人）は載せていない</li>
+              <li>級は直近の走の時点の級。級が替わった期の直後は、公式の今の級とずれることがある</li>
               <li>過去の{RECENT_WINDOW}走の実績で、今後の結果を保証するものではありません</li>
             </ul>
             <p className="form-rank__age">{t("home.aiIntro.ageNotice")}</p>
