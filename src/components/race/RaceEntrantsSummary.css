@@ -90,7 +90,7 @@
 }
 
 /* PC の左の面（rail。勝率の行 .race-entrants__nums がある艇）は札を3行目に出す。左端を勝率の行（左の余白 30px）にそろえ、札の行は後から届くときだけ艇の高さを伸ばす（札が付かない艇は今のまま。以前のイン屋の札と同じ） */
-.race-entrants__nums ~ .rlb {
+.race-entrants__item > .race-entrants__nums ~ .rlb {
   flex-basis: 100%;
   padding-left: 30px;
 }
