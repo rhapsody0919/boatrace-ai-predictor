@@ -259,7 +259,7 @@ function TodayCard({ items, entries, finish, compact }) {
 function Disclaimer() {
   return (
     <p className="outer-alert__disc" data-testid="outer-alert-disc">
-      上の2つの節の数字は過去の記録で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
+      外枠・新人の2つの節の数字は過去の記録で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
     </p>
   );
 }
@@ -307,7 +307,7 @@ function PickRow({ it }) {
               key={i}
               className={`ai-picks__cell${it.fav === i + 1 ? " ai-picks__cell--fav" : ""}`}
               role="img"
-              aria-label={`${i + 1}号艇 1着の見込み ${pc}%${it.fav === i + 1 ? "（いちばん高い）" : ""}`}
+              aria-label={`${i + 1}号艇 1着の見込み ${it.shown[i]}%${it.fav === i + 1 ? "（いちばん高い）" : ""}`}
             >
               <BoatBadge n={i + 1} size="sm" />
               <b>{it.shown[i]}<small>%</small></b>
@@ -362,7 +362,7 @@ function TodayAiPicks() {
         </>
       )}
       <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
-        {t("home.disclaimer")}。舟券の投票は、日本国内に住む20歳以上の方だけができます。{" "}
+        {t("home.disclaimer")}。{" "}
         <Link to={localize("/ai-prediction")}>AI予想の仕組みを見る ›</Link>
       </p>
     </section>
