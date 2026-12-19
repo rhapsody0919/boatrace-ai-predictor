@@ -11,6 +11,7 @@ import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
 import MyRaceBetTicket from "./MyRaceBetTicket.jsx";
+import MyEntryTable from "./MyEntryTable.jsx";
 import {
   MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
   MyRacePeriodWinRatePart, MyRaceRecent10Part,
@@ -31,7 +32,7 @@ import { trackEvent } from "../../utils/analytics.js";
 // card の id の「.」は i18next の区切りなので、訳のキーでは「_」にする
 const raceNameKey = (card) => `myBoard.raceParts.${card.replaceAll(".", "_")}`;
 
-// card の id → 中身（MyRaceParts.jsx）。どの中身も props は { raceId }。ここに無い部品は仮の1行
+// card の id → 中身（MyRaceParts.jsx）。props は { raceId, item }（item は保存の1部品。出走表は選んだ行を持つ）。ここに無い部品は仮の1行
 const RACE_PART_BODIES = Object.freeze({
   "myRace.before": MyRaceBeforePart,
   "myRace.recent10": MyRaceRecent10Part,
@@ -46,6 +47,7 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.bet.similarTop": MyRaceBetSimTop,
   "myRace.bet.manshu": MyRaceBetManshu,
   "myRace.bet.ticket": MyRaceBetTicket,
+  "myRace.entryTable": MyEntryTable,
 });
 
 // card の id → 「詳しく →」の行き先（元の画面がある部品だけ。類似レースの中身は思考アシストで見る。ファン評価 P2）
@@ -172,6 +174,7 @@ const ADD_GROUPS = [
   { key: "course", cards: ["myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
   { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
 ].map((g) => ({ ...g, cards: g.cards.filter((card) => RACE_PART_BODIES[card]) })).filter((g) => g.cards.length > 0);
+// 出走表（myRace.entryTable）は行を選ぶ板と保存が入るまで板に出さない（保存にあれば描く。design.md §8 の 4.、取りまとめ 12/19）
 const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
 // 板の行の形の見本（棒の高さ %、myParts.js の MY_PART_PICS と同じ形）。推移は右上がり、表・升は平ら
 const PICS = {
@@ -251,7 +254,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
                 onUp={() => edit.moveTo(key, keys[i - 1])} onDown={() => edit.moveTo(key, keys[i + 1])}
                 onTop={() => edit.moveTo(key, keys[0])} onBottom={() => edit.moveTo(key, keys[keys.length - 1])}
                 onRemove={() => edit.removePart(i)} removeLabel={t("myBoard.race.menuRemove")} item={item} onSize={(size) => edit.sizePart(key, size)} lifted={drag?.key === key} grabbed={grabbed === key} gripProps={gripProps(key, i)}>
-                {Body ? <Body raceId={raceId} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
+                {Body ? <Body raceId={raceId} item={item} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
               </MyPartFrame>
             );
           })}
