@@ -11,15 +11,16 @@
  * - 知っている行が1つも残らない選び方はさせない（"last"）。保存が壊れて0行になったら全部の行を描く
  */
 import { pruneItems } from "./indicatorLayout.js";
+import { getIndicator } from "./indicatorRegistry.js";
 
 export const ENTRY_TABLE_CARD = "myRace.entryTable";
 
-/** 板のまとまりと行（データ出走表の row.key）。決まり手型の2行への入れ替え（m2-rest）が入ったら technique を替える */
+/** 板のまとまりと行（データ出走表の row.key）。決まり手型は1コースの逃げ率・2コースの逃がし率の1行（nigeNigashi、オーナー 2026-12-15）に替わった */
 export const ENTRY_ROW_GROUPS = Object.freeze([
   Object.freeze({ id: "racer", rows: Object.freeze(["winRate", "localWinRate", "twoRate", "form"]) }),
   Object.freeze({ id: "motor", rows: Object.freeze(["motor"]) }),
   Object.freeze({ id: "start", rows: Object.freeze(["avgSt", "avgSt30", "st"]) }),
-  Object.freeze({ id: "course", rows: Object.freeze(["expectedCourseWinRate", "technique"]) }),
+  Object.freeze({ id: "course", rows: Object.freeze(["expectedCourseWinRate", "nigeNigashi"]) }),
   Object.freeze({ id: "meet", rows: Object.freeze(["prevResult", "todayWeight", "returnRate"]) }),
 ]);
 
@@ -78,4 +79,46 @@ export function resetEntryRows(items, catalog, today) {
   const updated = base.slice();
   updated[at] = rest;
   return { items: updated, result: "reset" };
+}
+
+/**
+ * 1〜3位の色（オーナー 2026-12-15「良い数字(1-3位)には色をつけたほうが良い」。/my の出走表だけ）を付ける行と、
+ * 向き・桁を引く登録簿の id（作り手が向きを決めない）。逃げ率・逃がし率（艇ごとに違う率）・想定コース1着率（1号艇の言い換え、
+ * M 規則2）・当日体重・今節の前走（良し悪しが無い）は色を付けない
+ */
+const RANKED_ROWS = Object.freeze({
+  winRate: "racer.winRate.official",
+  localWinRate: "racer.localWinRate.official",
+  twoRate: "racer.twoRate.official",
+  motor: "motor.twoRate.last90d",
+  form: "racer.form.winRateDelta90d",
+  avgSt: "racer.avgSt.official",
+  avgSt30: "racer.avgSt.last30",
+  st: "racer.exStGap.past",
+  returnRate: "racer.winReturnRate.waku180d",
+});
+
+// 走数（値の n）がこれより少ない値は順位に入れない（案 §8。/my の率の決まり 11/24 の線で、順位を外す線としての根拠は無い。目安）。
+// 走数を持つ行は今は回収率だけ（1レースの大穴で大きく動き、9走の 117% が「良い数字」に塗られた。ファン評価 12/19 P1）
+const MIN_RANK_RUNS = 30;
+
+/**
+ * 行の 1〜3位 → Map<艇番, 1|2|3>。表示の桁で比べ、同じ値は同じ順位（競技の順位 1・1・3）、3位までは全部。
+ * 値の無い艇・比べから外す艇（hidden。自社の名前の行で公式の値に落ちたモーター）・走数が30走未満の値は順位に入れない。
+ * 取得中の行・色を付けない行・差の無い行（値が1つ以下か全部同じ）は空
+ */
+export function entryRowRanks(row) {
+  const def = getIndicator(RANKED_ROWS[row?.key]);
+  if (!def || row.loading || !(row.values instanceof Map)) return new Map();
+  const { direction, digits } = def.compare;
+  const values = [...row.values]
+    .filter(([, v]) => typeof v?.value === "number" && Number.isFinite(v.value) && !v.hidden && !(row.mixed && v.source !== "own") && !(typeof v.n === "number" && v.n < MIN_RANK_RUNS))
+    .map(([boat, v]) => ({ boat, value: Number(v.value.toFixed(digits)) }));
+  if (new Set(values.map((c) => c.value)).size < 2) return new Map();
+  const better = (a, b) => (direction === "min" ? a < b : a > b);
+  return new Map(
+    values
+      .map((c) => [c.boat, 1 + values.filter((o) => better(o.value, c.value)).length])
+      .filter(([, rank]) => rank <= 3),
+  );
 }
