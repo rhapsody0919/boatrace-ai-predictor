@@ -154,6 +154,9 @@ function TopStMarks({ sel, x, y, h, W, pad }) {
 // 着順の無い走・F・L・欠場は点を置かない（率にも入れない tierRatesOf と同じ線）
 const NO_FINISH_MARKS = new Set(["F", "L", "欠"]);
 function FinishDots({ sel, x, y }) {
+  // 点の半径は点の間隔から決める（375px・40走で間隔約6px。目安、根拠なし）。細いときは白抜きの線も細くする
+  const gap = sel.length > 1 ? x(1, sel.length) - x(0, sel.length) : 8;
+  const r = Math.min(3.5, Math.max(2, gap / 2 - 0.75));
   return (
     <g className="racer-run-finish">
       {sel.map((p, i) =>
@@ -162,7 +165,8 @@ function FinishDots({ sel, x, y }) {
             key={p.raceId}
             cx={x(i, sel.length)}
             cy={y(p.value)}
-            r={3.5}
+            r={r}
+            strokeWidth={r < 3 ? 1 : undefined}
             className={p.run.finishRank <= 3 ? "racer-run-finish-in" : "racer-run-finish-out"}
           />
         ),
@@ -187,7 +191,7 @@ export default function RacerRunTrend({
   if (points.length === 0) return null;
   const shown = lines.filter((l) => l?.value != null);
   return (
-    <div className="racer-run-trend">
+    <div className={`racer-run-trend${finishDots ? " racer-run-trend--finish" : ""}`}>
       <TrendChart
         seriesByBoat={new Map([[LINE_KEY, points]])}
         metric={metric}

@@ -219,6 +219,10 @@ tr.racer-vc-row-highlight td:first-child {
   stroke: var(--text-primary);
   stroke-width: 1.5;
 }
+/* 選んだ点の印は、図の部品の大きな白い丸だと「白抜き＝4〜6着」に読める（ライトで逆に見えた）。丸は消し、外側の輪だけ残す */
+.racer-run-trend--finish .trc-pick-dot {
+  display: none;
+}
 .racer-run-finish-note {
   margin: var(--spacing-1) 0 0;
   font-size: var(--font-size-xs);
@@ -227,9 +231,16 @@ tr.racer-vc-row-highlight td:first-child {
 .racer-run-reliability {
   margin: var(--spacing-2) 0 0;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--spacing-1) var(--spacing-3);
+  max-width: 28rem;
   font-size: var(--font-size-sm);
+}
+.racer-run-reliability dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }
 .racer-run-reliability dd {
   margin: 0;
