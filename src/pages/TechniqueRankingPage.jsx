@@ -44,9 +44,9 @@ function Column({ technique, rows, names }) {
   return (
     <section className="tech-rank__col" aria-labelledby={`tech-${technique}`}>
       <h2 id={`tech-${technique}`} className="tech-rank__h">
-        {spec.label}で1着になった率 <small>（{spec.courses[0]}〜{spec.courses[spec.courses.length - 1]}コース）</small>
+        {spec.label}で1着になった率 <small>（進入{spec.courses[0]}〜{spec.courses[spec.courses.length - 1]}コース）</small>
       </h2>
-      <p className="tech-rank__avg">全国 {national ? pct(national.rate) : "—"}</p>
+      <p className="tech-rank__avg">全国（進入{spec.courses[0]}〜{spec.courses[spec.courses.length - 1]}コースの全走） {national ? `${pct(national.rate)}（${national.runs}走中${national.wins}走）` : "—"}</p>
       <ol className="tech-rank__list">
         {items.map((it) => (
           <li key={it.racerId}>
@@ -70,6 +70,7 @@ function Column({ technique, rows, names }) {
 export default function TechniqueRankingPage() {
   const { t } = useTranslation();
   const { rows, names, failed, retry } = useTechniqueData();
+  const windowEnd = (rows ?? []).reduce((m, r) => (r.window_end && r.window_end > m ? r.window_end : m), "");
   useSocialMeta({ title: TITLE, description: DESCRIPTION, url: URL });
   return (
     <>
@@ -86,15 +87,16 @@ export default function TechniqueRankingPage() {
         )}
         {!failed && rows !== null && rows.length > 0 && (
           <>
-            <p className="tech-rank__lead">直近1年に、その決まり手で1着になった走の割合が高い選手の上位{TOP}人。{TECHNIQUE_MIN_RUNS}走以上の選手が対象です。</p>
+            <p className="tech-rank__lead">{windowEnd ? `${windowEnd.slice(5, 7).replace(/^0/, "")}月${windowEnd.slice(8, 10).replace(/^0/, "")}日までの` : ""}直近1年に、その決まり手で1着になった走の割合が高い選手の上位{TOP}位まで（同じ率は同じ順位で、全員を載せる）。その列のコースに{TECHNIQUE_MIN_RUNS}走以上入った選手が対象です。</p>
+            <p className="tech-rank__lead">選手ページの決まり手タブは枠番（艇番）で集計しているので、この表と数字が違います。この表は実際の進入コースで集計しています。</p>
             <div className="tech-rank__cols">
               {Object.keys(TECHNIQUES).map((k) => <Column key={k} technique={k} rows={rows} names={names} />)}
             </div>
             <ul className="tech-rank__notes">
-              <li>率は、そのコースで走った回数のうち、その決まり手で1着になった回数の割合。枠番でなく実際の進入コースで集計する（選手ページの決まり手のタブは枠番で集計するので値が合わない）</li>
+              <li>率は、そのコースで走った走数のうち、その決まり手で1着になった走数の割合</li>
               <li>差し・まくり差しの上位はA1の選手が多い。強い選手が上位に来やすい並びで、技の個性だけを表すものではない</li>
-              <li>逃げは<Link to="/racers">選手ページの1コースの1着率</Link>で見られる。抜きは走数が少なく順位が安定しないため並べていない</li>
-              <li>過去1年の実績で、今後の結果を保証するものではありません</li>
+              <li>逃げは各選手のページの「1コースの1着率」で見られる（今の期）。抜きは走数が少なく順位が安定しないため並べていない</li>
+              <li>過去1年の実績で、今後の結果を保証するものではない</li>
             </ul>
             <p className="tech-rank__age">{t("home.aiIntro.ageNotice")}</p>
           </>

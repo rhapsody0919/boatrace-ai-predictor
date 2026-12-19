@@ -14,4 +14,5 @@
 .tech-rank__name { font-weight: var(--font-weight-bold); }
 .tech-rank__rate { display: flex; flex-direction: column; align-items: flex-end; font-weight: var(--font-weight-bold); }
 .tech-rank__notes { padding-left: 1.2rem; }
-@media (min-width: 1200px) { .tech-rank__cols { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .tech-rank__cols { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1200px) { .tech-rank { padding-inline: 1.5rem; } }

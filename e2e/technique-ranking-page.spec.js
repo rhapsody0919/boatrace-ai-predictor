@@ -41,7 +41,7 @@ test("3つの決まり手が並び、上位20人まで・同じ率は同じ順�
   await expect(makuri.locator(".tech-rank__row").nth(0)).toHaveAttribute("href", "/racer/5000");
   await expect(makuri.getByText("300走中30走").first()).toBeVisible();
   await expect(page.locator(".tech-rank__avg").first()).toContainText("全国");
-  await expect(page.getByText("結果を保証するものではありません")).toBeVisible();
+  await expect(page.getByText("結果を保証するものではない")).toBeVisible();
   await expect(page.getByText("日本国内に住む20歳以上")).toBeVisible();
 });
 
