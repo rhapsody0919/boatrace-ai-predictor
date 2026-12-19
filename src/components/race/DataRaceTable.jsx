@@ -190,6 +190,18 @@ function RowLabel({ row, deepLink }) {
   );
 }
 
+// 表の見出し。出所の区別・金の枠の意味・行の操作は「?」の中へ（plan.md §14、G1 束6 ④）
+function TableTitle({ loading }) {
+  const { t } = useTranslation();
+  return (
+    <h3 className="drt-title">
+      📋 {t("dataTable.title")}
+      <TermHintButton termKey="dataRaceTable" />
+      {loading && <span className="drt-loading-chip">{t("dataTable.loading")}</span>}
+    </h3>
+  );
+}
+
 /**
  * mine: /my の部品「出走表」（src/components/my）。見出し・案内のリンクを出さず（部品の枠が見出しを持つ）、
  * rowsFor で行を絞り・飾る（選んだ行・1〜3位の色）。レース詳細は渡さないので今のまま
@@ -259,14 +271,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
 
   return (
     <div className="data-race-table" id={mine ? undefined : "data-race-table"}>
-      {!mine && <h3 className="drt-title">
-        📋 {t("dataTable.title")}
-        {/* 出所の区別・金の枠の意味・行の操作は「?」の中へ（plan.md §14、G1 束6 ④） */}
-        <TermHintButton termKey="dataRaceTable" />
-        {analysis.loading && (
-          <span className="drt-loading-chip">{t("dataTable.loading")}</span>
-        )}
-      </h3>}
+      {!mine && <TableTitle loading={analysis.loading} />}
 
       {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
       {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
