@@ -18,6 +18,13 @@ test.describe("レイアウト: /today の注目レース（注意度で選ぶ�
     // 断りは数字の札（stats）の直後、結果の欄の前にある
     const order = await card.locator(".featured-race__body").evaluate((b) => [...b.children].map((c) => c.className.split(" ")[0]));
     expect(order.indexOf("featured-race__disclaimer")).toBe(order.indexOf("featured-race__stats") + 1);
+    // 結果の取得前（この録画では結果が取れない）は結果の欄の高さが0で、断りの下に空きを残さない
+    await expect(card.locator(".featured-race__result")).toBeHidden();
+    const gap = await card.evaluate((el) => {
+      const bottomOf = (sel) => el.querySelector(sel).getBoundingClientRect().bottom;
+      return el.getBoundingClientRect().bottom - Math.max(bottomOf(".featured-race__cta"), bottomOf(".featured-race__disclaimer"));
+    });
+    expect(gap).toBeLessThan(40);
     const over = await card.evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(over).toBeLessThanOrEqual(OVERFLOW_TOLERANCE_PX);
     const bodyOver = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

@@ -235,7 +235,8 @@
 .featured-race__nowrap { white-space: nowrap; }
 /* 注目は1件だけ。一覧用の結果の行の高さ（4rem）と待ちの線は、取得前に空の枠に見えるので詰める */
 .featured-race--storm .digest-result { min-height: 2rem; }
-.featured-race--storm .digest-result--wait { border-top-color: transparent; }
+/* 結果を取る前（取得中・失敗）は欄ごと高さ0にし、断りの下に空きを残さない */
+.featured-race--storm .featured-race__result:not(:has(.digest-result:not(.digest-result--wait))) { display: none; }
 @media (max-width: 1199px) {
   .featured-race--storm .featured-race__stats { flex-direction: column; }
 }
