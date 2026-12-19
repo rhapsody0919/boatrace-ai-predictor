@@ -48,7 +48,7 @@ const stCell = (t, st) => {
 
 // 選手ごとの推移への入口（選手別展示タイム推移の図に着順の点が付いた、段4a の後。押せる高さは44px）。
 // 展示の2行のうち上の行にだけ置く（3行に同じ入口を並べない）
-function TrendLink({ t, raceId, racerId }) {
+const trendLinkOf = ({ t, raceId, racerId }) => {
   const venue = parseRaceId(raceId)?.venueCode;
   if (!venue || !racerId) return null;
   return (
@@ -60,7 +60,7 @@ function TrendLink({ t, raceId, racerId }) {
       {t("beforeInfo.reliabilityTrendLink")}
     </Link>
   );
-}
+};
 
 const cellOf = ({ t, raceId, runsByRacer, pick, withLink = false }) => (p) => {
   if (!p.racerId) return "—";
@@ -71,7 +71,7 @@ const cellOf = ({ t, raceId, runsByRacer, pick, withLink = false }) => (p) => {
   return withLink ? (
     <>
       {cell}
-      <TrendLink t={t} raceId={raceId} racerId={p.racerId} />
+      {trendLinkOf({ t, raceId, racerId: p.racerId })}
     </>
   ) : (
     cell

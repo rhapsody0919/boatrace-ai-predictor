@@ -265,10 +265,24 @@ function ExTrendHeading({ t }) {
   );
 }
 
+// 読み込み・失敗でないときの本体: 6艇の表か、選んだ選手の推移
+function ExTrendContent({ drillDownRacer, breakdown, bestAvgTimeBoats, setDrillDownRacer, ...drill }) {
+  if (drillDownRacer !== null)
+    return <ExTrendDrillDown drillDownRacer={drillDownRacer} setDrillDownRacer={setDrillDownRacer} {...drill} />;
+  return breakdown.length > 0 ? (
+    <ExTrendBreakdownTable
+      breakdown={breakdown}
+      bestAvgTimeBoats={bestAvgTimeBoats}
+      setDrillDownRacer={setDrillDownRacer}
+      t={drill.t}
+    />
+  ) : null;
+}
+
 function ExhibitionTimeTrendChart({
-  initialVenueCode = null,
-  initialRaceId = null,
-  initialRacerId = null,
+  initialVenueCode,
+  initialRaceId,
+  initialRacerId,
   embedded = false,
 }) {
   const { t } = useTranslation();
@@ -338,23 +352,13 @@ function ExhibitionTimeTrendChart({
         </div>
       )}
 
-      {!loading &&
-        !error &&
-        drillDownRacer === null &&
-        breakdown.length > 0 && (
-          <ExTrendBreakdownTable
-            breakdown={breakdown}
-            bestAvgTimeBoats={bestAvgTimeBoats}
-            setDrillDownRacer={setDrillDownRacer}
-            t={t}
-          />
-        )}
-
-      {!loading && !error && drillDownRacer !== null && (
-        <ExTrendDrillDown
+      {!loading && !error && (
+        <ExTrendContent
           drillDownRacer={drillDownRacer}
           drillDownRacerName={drillDownRacerName}
           setDrillDownRacer={setDrillDownRacer}
+          breakdown={breakdown}
+          bestAvgTimeBoats={bestAvgTimeBoats}
           runs={trendData}
           raceId={selectedRace}
           t={t}
