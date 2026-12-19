@@ -1,28 +1,28 @@
 {
   "model_id": "watson",
   "version": "v1",
-  "trained_at": "2026-12-13T07:33:14.561589+00:00",
-  "n_races": 57798,
+  "trained_at": "2026-12-19T21:11:03.160409+00:00",
+  "n_races": 58785,
   "n_features": 36,
   "metrics": {
-    "top1_hit_rate": 0.5698,
-    "winner_logloss": 0.3239,
-    "auc": 0.8428,
-    "ndcg_at_1": 0.6605,
-    "ndcg_at_3": 0.7424
+    "top1_hit_rate": 0.5716,
+    "winner_logloss": 0.3298,
+    "auc": 0.8422,
+    "ndcg_at_1": 0.6624,
+    "ndcg_at_3": 0.7452
   },
   "vs_poirot_v2": {
-    "auc": 0.8493827420648701,
-    "winner_logloss_calibrated": 0.3252350329052145,
-    "win_hit_rate": 0.5741637831603229
+    "auc": 0.8501387834251688,
+    "winner_logloss_calibrated": 0.32652610093363804,
+    "win_hit_rate": 0.5789294624631436
   },
-  "delta_r2": 0.0343,
+  "delta_r2": 0.0296,
   "delta_r2_detail": {
     "r2": {
-      "model_only": 0.2931,
-      "odds_only": 0.2701,
-      "combined": 0.3044
+      "model_only": 0.2845,
+      "odds_only": 0.2737,
+      "combined": 0.3033
     },
-    "n_eval_races": 4983
+    "n_eval_races": 5151
   }
 }
