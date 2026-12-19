@@ -210,6 +210,48 @@ tr.racer-vc-row-highlight td:first-child {
   stroke-width: 1.5;
   stroke-dasharray: 8 4;
 }
+/* 着順の点（展示と本番の合い方）: 3着以内＝塗り、4〜6着＝白抜き。色は付けない（文字の色） */
+.racer-run-finish-in {
+  fill: var(--text-primary);
+}
+.racer-run-finish-out {
+  fill: var(--surface-card);
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+}
+/* 選んだ点の印は、図の部品の大きな白い丸だと「白抜き＝4〜6着」に読める（ライトで逆に見えた）。丸は消し、外側の輪だけ残す */
+.racer-run-trend--finish .trc-pick-dot {
+  display: none;
+}
+/* 縦軸の目盛り（6.80 など）が左の余白30px より広いと 375px で左端が欠けた。着順の点の図だけ字を小さくして収める */
+.racer-run-trend--finish .trc-svg:has(.racer-run-label) .trc-tick,
+.racer-run-trend--finish .trc-svg .trc-tick {
+  font-size: 11px;
+}
+.racer-run-finish-note {
+  margin: var(--spacing-1) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+.racer-run-reliability {
+  margin: var(--spacing-2) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-1) var(--spacing-3);
+  max-width: 28rem;
+  font-size: var(--font-size-sm);
+}
+.racer-run-reliability dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.racer-run-reliability dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
 /* トップST の金の印（STの推移、オーナー承認 2026-12-10 のモック v5）。金は6艇の中の最良の色 */
 .racer-run-top-dot {
   fill: var(--brand-accent-primary);

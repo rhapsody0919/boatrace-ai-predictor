@@ -15,6 +15,8 @@ import { useVenueRaceSelector } from "../../hooks/useVenueRaceSelector";
 import RacerRunTrend from "../racer/RacerRunTrend";
 import { NARROW_CHART_RUNS } from "../racer/racerPerformanceView.js";
 import { bestOf } from "../../utils/bestOf";
+import { tierRatesOf } from "../../pure/exhibitionReliability.js";
+import TermHintButton from "../race/TermHintButton";
 import DrillDownHeader from "./DrillDownHeader";
 import "./MotorConditionChart.css";
 import "../racer/RacerPerformanceStats.css";
@@ -139,6 +141,32 @@ function ExTrendBreakdownTable({
   );
 }
 
+// 展示の順位が上位（1〜2位）・下位（5〜6位）だった走の3着以内（◯走中◯回）。比べる相手（全国の同じ順位）は測るまで出さない
+function ExTrendReliability({ runs, t }) {
+  const tiers = tierRatesOf(runs);
+  const cell = (tier) =>
+    tier.rate === null
+      ? t("analysis.exTrend.reliabilityRunsOnly", { n: tier.n })
+      : t("analysis.exTrend.reliabilityValue", { pct: Math.round(tier.rate * 100), in3: tier.in3, n: tier.n });
+  return (
+    <>
+      <p className="racer-run-finish-note">{t("analysis.exTrend.finishNote")}</p>
+      <dl className="racer-run-reliability">
+        <dt>
+          {t("beforeInfo.rowReliabilityUpper")}
+          <TermHintButton termKey="exReliabilityUpper" />
+        </dt>
+        <dd>{cell(tiers.upper)}</dd>
+        <dt>
+          {t("beforeInfo.rowReliabilityLower")}
+          <TermHintButton termKey="exReliabilityLower" />
+        </dt>
+        <dd>{cell(tiers.lower)}</dd>
+      </dl>
+    </>
+  );
+}
+
 function ExTrendDrillDown({
   drillDownRacer,
   drillDownRacerName,
@@ -176,6 +204,7 @@ function ExTrendDrillDown({
             run: r,
           }))}
           metric="exhibition"
+          finishDots
           label={t("analysis.exTrend.legend")}
           lines={[
             {
@@ -189,6 +218,7 @@ function ExTrendDrillDown({
       ) : (
         <div className="empty-state">{t("analysis.racerTrendEmpty")}</div>
       )}
+      {runs.length > 0 && <ExTrendReliability runs={runs} t={t} />}
     </>
   );
 }
