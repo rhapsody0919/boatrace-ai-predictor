@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3777,
+    "sourceFiles": 3779,
     "filesWithAccess": 375,
-    "tableReaders": 1092,
+    "tableReaders": 1096,
     "tableWriters": 225,
     "rpcCallers": 72,
     "nameMentions": 346,
@@ -8226,13 +8226,13 @@
           "columns": []
         },
         {
-          "ref": "src/services/predictionQueries5.js:96",
+          "ref": "src/services/predictionQueries5.js:126",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/predictionQueries5.js:182",
+          "ref": "src/services/predictionQueries5.js:212",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -11989,7 +11989,13 @@
           "columns": []
         },
         {
-          "ref": "src/services/predictionQueries5.js:183",
+          "ref": "src/services/predictionQueries5.js:95",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:213",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13793,6 +13799,12 @@
         },
         {
           "ref": "src/services/predictionQueries5.js:60",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:94",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -17899,7 +17911,13 @@
           "columns": []
         },
         {
-          "ref": "src/services/predictionQueries5.js:181",
+          "ref": "src/services/predictionQueries5.js:93",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:211",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -31832,8 +31850,8 @@
         "scripts/maintenance/backfill-outer-alert-picks.js:51",
         "scripts/maintenance/backfill-outer-alert-rookie-avg.js:53",
         "scripts/maintenance/backfill-outer-alert-rookie-avg.js:66",
-        "src/services/predictionQueries5.js:105",
-        "src/services/predictionQueries5.js:170"
+        "src/services/predictionQueries5.js:135",
+        "src/services/predictionQueries5.js:200"
       ]
     },
     {
@@ -31842,7 +31860,8 @@
       "refs": [
         "scripts/daily/generate-outer-alert.js:137",
         "src/services/predictionQueries5.js:25",
-        "src/services/predictionQueries5.js:124"
+        "src/services/predictionQueries5.js:88",
+        "src/services/predictionQueries5.js:154"
       ]
     },
     {
@@ -31909,8 +31928,8 @@
       "refs": [
         "scripts/daily/generate-rookie-daily.js:226",
         "scripts/daily/generate-rookie-daily.js:230",
-        "src/services/predictionQueries5.js:146",
-        "src/services/predictionQueries5.js:165"
+        "src/services/predictionQueries5.js:176",
+        "src/services/predictionQueries5.js:195"
       ]
     },
     {
