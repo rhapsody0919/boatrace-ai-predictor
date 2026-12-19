@@ -1,4 +1,4 @@
-// 広告の枠はページ・本文の終わりにだけ、高さ 250px を先に取って出し、同意の無い端末と下の移動の帯の裏には出さない
+// 広告の枠はページ・本文の終わりにだけ、高さ 250px（1024px 以上は 336×280 を2つ）を先に取って出し、同意の無い端末と下の移動の帯の裏には出さない
 // （オーナー 2026-12-06「日和の型」。src/components/AdSlot.jsx）
 import { test, expect } from "../fixtures.js";
 
@@ -8,13 +8,14 @@ const BLOG = "/blog/10000-races-analysis";
 test.describe("同意した端末", () => {
   test.use({ cookieConsent: "accepted" });
 
-  test("レース詳細: 移動の節の後に 300×250 の枠を先に取る", async ({ page }) => {
+  test("レース詳細: 移動の節の後に 300×250（1024px 以上は 336×280 を2つ）の枠を先に取る", async ({ page }) => {
     await page.goto(RACE);
     await expect(page.locator(".race-nav-card")).toBeVisible();
     // 1800px 以上は右の列にも枠（raceSide）があるので、一番下の枠（raceEnd）を番号で数える。
     // ページ全体の枠の数は e2e/layout/race-detail-side-ad-layout.spec.js が幅ごとに見る
     const slot = page.locator('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]');
-    await expect(slot).toHaveCount(1);
+    const wide = page.viewportSize().width >= 1024;
+    await expect(slot).toHaveCount(wide ? 2 : 1);
     // タブの中身が後から読み込まれてページが伸びるので、枠と移動の節を同じ時点で測る（別々に測ると間に伸びる）
     await expect
       .poll(() =>
@@ -26,7 +27,7 @@ test.describe("同意した端末", () => {
           return { w: s.width, h: s.height, afterNav: s.top >= nav.bottom };
         }),
       )
-      .toEqual({ w: 300, h: 250, afterNav: true });
+      .toEqual({ w: wide ? 336 : 300, h: wide ? 280 : 250, afterNav: true });
   });
 
   test("レース詳細: 一番下まで送っても枠は下の移動の帯に隠れない", async ({ page }) => {
@@ -34,7 +35,7 @@ test.describe("同意した端末", () => {
     test.skip(width > 768, "下の移動の帯は 768px 以下だけ");
     await page.goto(RACE);
     // 途中の細いバナー（raceMid）もあるので、一番下の枠（raceEnd）を番号で見る
-    await expect(page.locator('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]')).toHaveCount(1);
+    await expect(page.locator('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]').first()).toBeAttached();
     await expect(page.locator(".race-bottom-nav")).toBeVisible();
     // 送った後に中身が伸びても一番下で測れるよう、送ると測るを同じ時点で行い、そろうまで繰り返す
     await expect
@@ -56,14 +57,15 @@ test.describe("同意した端末", () => {
     const article = page.locator("article.blog-post-content");
     await expect(article).toBeVisible();
     const slot = page.locator(".ad-slot ins.adsbygoogle");
-    await expect(slot).toHaveCount(1);
-    await expect(slot).toHaveAttribute("data-ad-slot", "5492511463");
+    const wide = page.viewportSize().width >= 1024;
+    await expect(slot).toHaveCount(wide ? 2 : 1);
+    await expect(slot.first()).toHaveAttribute("data-ad-slot", "5492511463");
     await expect(article.locator(".ad-slot")).toHaveCount(0);
     await expect
       .poll(() =>
         page.evaluate(() => {
           const r = (sel) => document.querySelector(sel).getBoundingClientRect();
-          const s = r(".ad-slot ins.adsbygoogle");
+          const s = r(".ad-slot ins.adsbygoogle"); // 2つ並べのときは1つ目（上端・高さは2つとも同じ）
           return {
             h: s.height,
             afterArticle: s.top >= r("article.blog-post-content").bottom,
@@ -72,7 +74,7 @@ test.describe("同意した端末", () => {
           };
         }),
       )
-      .toEqual({ h: 250, afterArticle: true, afterRelated: true, beforeCta: true });
+      .toEqual({ h: wide ? 280 : 250, afterArticle: true, afterRelated: true, beforeCta: true });
   });
 });
 
