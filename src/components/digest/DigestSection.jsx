@@ -30,11 +30,10 @@ function DigestSection({
         <h2 className="digest-section__title">{title}</h2>
         {count !== null && (
           <span className="digest-section__count">
+            {/* 結果の取得前・失敗は「うち確定」を出さない（0件と取り違えない）。確定は表示した件数のうち（design §7 A） */}
             {total !== null && total > count
-              ? `上位${count}件 / ${total}件`
-              : `${count}件`}
-            {/* 結果の取得前・失敗は出さない（0件と取り違えない）。結果を順に反映する（design §7 A） */}
-            {confirmed !== null && ` ・確定 ${confirmed}件`}
+              ? `上位${count}件${confirmed !== null ? `（うち確定${confirmed}件）` : ""} / ${total}件`
+              : `${count}件${confirmed !== null ? `（うち確定${confirmed}件）` : ""}`}
           </span>
         )}
       </div>
