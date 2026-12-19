@@ -259,3 +259,75 @@
 .ai-pred__fold > :last-child {
   margin-bottom: 1rem;
 }
+
+/* 当たった割合の表: 件数の少ない行の割合は灰色。「つまり」の文は各行の直後（表は幅いっぱい、日別の表の高さ制限は掛けない） */
+.ai-pred__grey {
+  color: var(--text-muted);
+}
+
+.ai-pred__tablewrap {
+  overflow-x: auto;
+}
+
+.ai-pred__table.ai-pred__table--picks {
+  max-width: none;
+}
+
+.ai-pred__table--picks td:nth-child(4) {
+  text-align: left;
+}
+
+.ai-pred__table--picks tr.ai-pred__tsumari td {
+  text-align: left;
+  font-weight: 700;
+}
+
+p.ai-pred__tsumari {
+  margin: 0.75rem 0;
+  font-weight: 700;
+}
+
+.ai-pred__table--picks th:nth-child(4) {
+  text-align: left;
+}
+
+/* スマホ: 4列だと行の名前と件数が語の途中で折れるので、1行を「名前／当たった回数・割合／比べる相手」の縦に積む（見出しの行は読み上げ用に残す） */
+@media (max-width: 600px) {
+  .ai-pred__table--picks thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ai-pred__table--picks tbody tr:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  .ai-pred__table--picks tbody tr:first-child td {
+    border: 0;
+    padding: 0.1rem 0;
+    text-align: left;
+  }
+
+  .ai-pred__table--picks tbody tr:first-child td:first-child {
+    flex: 1 1 100%;
+    font-weight: 700;
+  }
+
+  .ai-pred__table--picks tbody tr:first-child td:nth-child(2)::before {
+    content: "当たった回数 ";
+  }
+
+  .ai-pred__table--picks tbody tr:first-child td:nth-child(3)::before {
+    content: "割合 ";
+  }
+
+  .ai-pred__table--picks tbody tr:first-child td:nth-child(4) {
+    flex: 1 1 100%;
+  }
+}
