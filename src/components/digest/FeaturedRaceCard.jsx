@@ -42,11 +42,14 @@ const BASELINE_GRADE_LABEL = {
 function FeaturedCautionStat({ row }) {
   const visibleRef = useTodayCautionVisible(row);
   return (
-    <div ref={visibleRef} className="featured-race__stat">
+    <div ref={visibleRef} className="featured-race__stat featured-race__stat--caution">
       <span className="featured-race__stat-label">イン崩れ注意度</span>
       <span className="featured-race__stat-value featured-race__stat-value--plain">
         {row.in_caution_pct}
         <span className="featured-race__stat-unit">%</span>
+      </span>
+      <span className="featured-race__stat-badge">
+        <InCautionBadge level={row.in_caution_level} /> 同じくらいの勝率差の全国の過去{row.in_caution_n.toLocaleString("ja-JP")}件で、1号艇が1着を逃した割合{row.in_caution_base_pct != null && `（全レースでは${row.in_caution_base_pct}%）`}
       </span>
       <span className="featured-race__stat-sub">
         <InCautionBadge level={row.in_caution_level} />{" "}
@@ -97,14 +100,23 @@ function FeaturedRaceCard({ row, resultLine = null }) {
   // 過去に書き込んだ行には detail.baselineGrade が無い。その場合はグレードを書かない
   const gradeLabel = BASELINE_GRADE_LABEL[row.detail?.baselineGrade] ?? null;
   const caution = useTodayCaution(row);
+  // 注意度で選んだ行（pickStormRace、row.storm）は短い事実の見た目。朝の保存の行は従来のまま
+  const storm = row.storm === true && caution.enabled;
+  const hasRacer = row.racer_name != null;
 
   return (
-    <section className="featured-race" aria-labelledby="featured-race-title">
+    <section className={`featured-race${storm ? " featured-race--storm" : ""}`} aria-labelledby="featured-race-title">
       <div className="featured-race__bar" />
       <div className="featured-race__body">
         <h2 id="featured-race-title" className="featured-race__eyebrow">
           今日の注目レース
         </h2>
+        {storm && (
+          <p className="featured-race__why">
+            1号艇が崩れやすいレースの上位から（結果は
+            {hasRacer ? <span translate="no">{row.racer_name}</span> : "1号艇"}の着順）
+          </p>
+        )}
 
         <div className="featured-race__head">
           <span className="featured-race__race" translate="no">
@@ -117,6 +129,7 @@ function FeaturedRaceCard({ row, resultLine = null }) {
           )}
         </div>
 
+        {hasRacer && (
         <div className="featured-race__racer">
           <span className="featured-race__racer-id" translate="no">
             {row.racer_id}
@@ -129,16 +142,27 @@ function FeaturedRaceCard({ row, resultLine = null }) {
             <span className="featured-race__boat">枠{row.boat_number}</span>
           )}
         </div>
+        )}
 
         <div className="featured-race__stats">
+          {hasRacer && (
           <div className="featured-race__stat">
             {/* 出すのは集計した事実だけ。「この会場での見込み」は計算で作った推定値
                 なので載せない（2026-09-24、RateWithBaseline と同じ改訂）。
                 対象範囲（全国／この会場）は必ずラベルに書く */}
-            <span className="featured-race__stat-label">{metricLabel}</span>
+            <span className="featured-race__stat-label featured-race__stat-label--long">{metricLabel}</span>
+            <span className="featured-race__stat-label featured-race__stat-label--short" translate="no">
+              {row.racer_name}の全国の{row.course}コース{row.detail?.from === "makuri" ? "まくり" : "逃げ"}1着率
+            </span>
             <span className="featured-race__stat-value">
               {Number(row.metric_value).toFixed(1)}
               <span className="featured-race__stat-unit">%</span>
+            </span>
+            <span className="featured-race__stat-short">
+              全国{row.sample_size}走
+              {row.metric_venue_baseline !== null && (
+                <span className="featured-race__nowrap">／{venueName}{gradeLabel ? `（${gradeLabel}）` : ""}平均 {Number(row.metric_venue_baseline).toFixed(1)}%</span>
+              )}
             </span>
             <span className="featured-race__stat-sub">
               全国{row.sample_size}走ぶん
@@ -148,14 +172,16 @@ function FeaturedRaceCard({ row, resultLine = null }) {
                 ).toFixed(1)}%`}
             </span>
           </div>
+          )}
           <FeaturedSignalStat row={row} caution={caution} />
         </div>
+        {storm && <p className="featured-race__disclaimer">過去の実績の割合で、今日の結果を保証するものではありません。</p>}
 
         {showFeaturedReason(row, caution) && (
           <p className="featured-race__reason">{row.detail.reason}</p>
         )}
 
-        {resultLine}
+        <div className="featured-race__result">{resultLine}</div>
 
         <Link
           to={localize(`/race/${row.race_id}`)}

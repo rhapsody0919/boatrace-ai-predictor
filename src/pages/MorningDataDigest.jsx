@@ -37,8 +37,10 @@ import {
   ReturnedRacerList,
 } from "../components/digest";
 import { getMorningDigest } from "../services/scheduleQueries.js";
-import { getTodayJST } from "../utils/dateUtils";
-import { NIGASHI_LIST_COURSE } from "../utils/digestMetrics";
+import { getNowHHMMJST, getTodayJST } from "../utils/dateUtils";
+import { NIGASHI_LIST_COURSE, computeZScore } from "../utils/digestMetrics";
+import { pickStormRace, stormFeaturedRow } from "../pure/featuredRacePick.js";
+import { readInCautionNotes } from "../pure/todayInCautionNotes.js";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { useTranslation } from "react-i18next";
 import {
@@ -343,8 +345,28 @@ function NotesSection({ day }) {
   );
 }
 
-function GeneratedDigest({ view, t, isToday }) {
-  const { sections, day, featured, nigashiList, nigashiCourse3 } = view;
+/**
+ * 注目レース: 注意度が使える日は「1号艇が崩れやすいレース」から選ぶ。崩れやすいが0件の日は出さない。
+ * 注意度が無い日（フラグ外・過去日でキー無し・形が不正）は朝の保存の注目の行のまま。画面を開いた時刻で1回選ぶ
+ */
+function pickFeaturedRow({ sections, day, featured }, isToday) {
+  if (!isInCautionEnabled() || !day) return featured;
+  let ic = null;
+  try {
+    ic = readInCautionNotes(day.notes);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+  }
+  if (ic === null) return featured;
+  const zOf = (r) => computeZScore({ rate: r.metric_value, expected: r.metric_expected, n: r.sample_size });
+  const pick = pickStormRace(ic.races, sections.makuri ?? [], zOf, isToday ? getNowHHMMJST() : null);
+  return pick && stormFeaturedRow(pick, day.digest_date, ic.basePct);
+}
+
+function GeneratedDigest({ view: rawView, t, isToday }) {
+  const [featured] = useState(() => pickFeaturedRow(rawView, isToday));
+  const view = { ...rawView, featured };
+  const { sections, day, nigashiList, nigashiCourse3 } = view;
   const { resultLine, confirmedOf, cautionResult, cautionConfirmed, error } = useDigestResultLines(view, isToday);
   return (
     <>
@@ -456,7 +478,7 @@ function MorningDataDigest() {
           onRetry={() => setReloadKey((k) => k + 1)}
         />
 
-        {digest?.state === "generated" && <GeneratedDigest view={view} t={t} isToday={isToday} />}
+        {digest?.state === "generated" && <GeneratedDigest key={`${date}-${day?.generated_at}`} view={view} t={t} isToday={isToday} />}
         {/* 広告は中身の後にだけ置く（オーナー 2026-12-06「日和の型」） */}
         {digest?.state === "generated" && <AdSlot placement="todayEnd" />}
       </div>
