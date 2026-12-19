@@ -104,6 +104,20 @@
   font-size: var(--font-size-2xs);
   color: var(--text-secondary);
 }
+/* 1号艇の結果（締切後の行だけ）。時刻・レース名と同じ列に1行足す。pc: 変えない（行の幅に従う1行。3列でも行の高さが1行ぶん増えるだけ） */
+.today-caution-races__result {
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+  /* 1号艇が負けた行は「1着は何号艇・決まり手」まで長いので、切らずに折り返す（ファン評価 P1） */
+  overflow-wrap: anywhere;
+}
+.today-caution-races__part {
+  white-space: nowrap;
+}
+.today-caution-races__result[data-state="pending"],
+.today-caution-races__result[data-state="cancelled"] {
+  color: var(--text-secondary);
+}
 .today-caution-races__disclaimer {
   margin: 0.5rem 0 0;
   font-size: var(--font-size-xs);
