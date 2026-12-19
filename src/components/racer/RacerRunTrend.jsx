@@ -150,8 +150,29 @@ function TopStMarks({ sel, x, y, h, W, pad }) {
   );
 }
 
+// 着順の点（展示と本番の合い方、オーナー 2026-12-16）。3着以内＝塗り・4〜6着＝白抜きの2種だけ（金・色は使わない）。
+// 着順の無い走・F・L・欠場は点を置かない（率にも入れない tierRatesOf と同じ線）
+const NO_FINISH_MARKS = new Set(["F", "L", "欠"]);
+function FinishDots({ sel, x, y }) {
+  return (
+    <g className="racer-run-finish">
+      {sel.map((p, i) =>
+        p.value == null || p.run?.finishRank == null || NO_FINISH_MARKS.has(p.run.finishMark ?? "") ? null : (
+          <circle
+            key={p.raceId}
+            cx={x(i, sel.length)}
+            cy={y(p.value)}
+            r={3.5}
+            className={p.run.finishRank <= 3 ? "racer-run-finish-in" : "racer-run-finish-out"}
+          />
+        ),
+      )}
+    </g>
+  );
+}
+
 /**
- * @param {{ rows: Array<object>, metric: "exhibition"|"st", label: string, topMarks?: boolean,
+ * @param {{ rows: Array<object>, metric: "exhibition"|"st", label: string, topMarks?: boolean, finishDots?: boolean,
  *   lines?: Array<{value: number, text: string, sub: string, cls: "avg"|"base"}> }} props
  */
 export default function RacerRunTrend({
@@ -160,6 +181,7 @@ export default function RacerRunTrend({
   label,
   lines = [],
   topMarks = false,
+  finishDots = false,
 }) {
   const points = runPointsOf(rows, metric);
   if (points.length === 0) return null;
@@ -177,9 +199,10 @@ export default function RacerRunTrend({
         extraValues={shown.map((l) => l.value)}
         extraHeight={topMarks ? TOP_BAND : 0}
         renderOver={
-          shown.length > 0 || topMarks
+          shown.length > 0 || topMarks || finishDots
             ? ({ x, y, W, h, pad, sel }) => (
                 <>
+                  {finishDots && <FinishDots {...{ sel, x, y }} />}
                   {topMarks && <TopStMarks {...{ sel, x, y, h, W, pad }} />}
                   {shown.length > 0 && (
                     <CompareLines

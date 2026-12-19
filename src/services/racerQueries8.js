@@ -2,6 +2,7 @@
 import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
 import { runRowsOf } from "../pure/racerRunRows.js";
+import { exhibitionRanksOfRace } from "../pure/exhibitionReliability.js";
 
 /**
  * 指定選手の直近90日の走ごとの展示タイム（T-27。日平均の図を、走ごとの実際の値の図へ作り直す。
@@ -10,7 +11,7 @@ import { runRowsOf } from "../pure/racerRunRows.js";
  * 今の日平均の図（getExhibitionTimeTrend）は変えない。取得の失敗は throw する（データなしにしない）
  */
 export function getExhibitionTimeRuns(racerId) {
-  return withCache(`exhibition-time-runs-${racerId}`, async () => {
+  return withCache(`exhibition-time-runs-v2-${racerId}`, async () => {
     const since = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
     // 失敗は client の throwOnError で例外になり、そのまま上へ（ADR-0069）
     const { data: entries } = await supabase
@@ -29,9 +30,16 @@ export function getExhibitionTimeRuns(racerId) {
     const timeBy = new Map(exhibitions.map((e) => [`${e.race_id}-${e.boat_number}`, e.exhibition_time]));
     const timeOf = (e) => timeBy.get(`${e.race_id}-${e.boat_number}`);
     const timed = entries.filter((e) => timeOf(e) != null);
+    // 同じレースの6艇の展示タイムから、その走の展示の順位（推移の図の着順の点と3着以内率の札に使う）
+    const timesByRace = new Map();
+    for (const e of exhibitions) {
+      if (!timesByRace.has(e.race_id)) timesByRace.set(e.race_id, new Map());
+      timesByRace.get(e.race_id).set(e.boat_number, e.exhibition_time == null ? null : Number(e.exhibition_time));
+    }
     return runRowsOf(timed, { results, starts }).map((r) => ({
       ...r,
       exhibitionTime: Number(timeBy.get(`${r.raceId}-${r.boatNumber}`)),
+      exhibitionRank: exhibitionRanksOfRace(timesByRace.get(r.raceId) ?? new Map()).get(r.boatNumber) ?? null,
     }));
   });
 }
