@@ -320,10 +320,9 @@ function PickRow({ it }) {
   );
 }
 
-function TodayAiPicks() {
+function TodayAiPicks({ data }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
-  const data = usePicksDay();
   const [chosen, setChosen] = useState(null);
   const [venue, setVenue] = useState(null);
   const [expanded, setExpanded] = useState(false);
@@ -361,10 +360,12 @@ function TodayAiPicks() {
           {shown.length > visible.length && <button type="button" className="outer-alert__more ai-picks__expand" onClick={() => setExpanded(true)}>{onlyOpen ? "締切前の" : ""}残り {shown.length - visible.length}R を見る</button>}
         </>
       )}
-      <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
-        {t("home.disclaimer")}。{" "}
-        <Link to={localize("/ai-prediction")}>AI予想の仕組みを見る ›</Link>
-      </p>
+      {data.status !== "loading" && (
+        <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
+          {t("home.disclaimer")}。{" "}
+          <Link to={localize("/ai-prediction")}>AI予想の仕組みを見る ›</Link>
+        </p>
+      )}
     </section>
   );
 }
@@ -372,15 +373,17 @@ function TodayAiPicks() {
 /** compact: トップ用（締切の近い3件と /today への入口）。/today は全件 */
 export default function OuterAlertSection({ compact = false }) {
   const data = useTodayAlerts();
-  // 新人の節（FR-2）はアラートの取得の成否と別に出す
+  const picks = usePicksDay();
+  // 2枚（アラート・新人）と断りは、AI予想の取得が済んでから出す。先に出すと、後から入るAI予想の節に押し下げられる（トップの CLS）
+  const settled = picks.status !== "loading" && data.status !== "loading";
   return (
     // トップ（compact）は2枚とも読み込みの後に入るので、枠に画面の高さを先に取り、下の会場の一覧を初めから画面の外に置く（CLS）
     <div className={compact ? "outer-alert outer-alert--top" : "outer-alert"} id="outer-alert">
-      <TodayAiPicks />
-      {data.status === "error" && (
+      <TodayAiPicks data={picks} />
+      {picks.status !== "loading" && data.status === "error" && (
         <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
       )}
-      {data.status === "ok" && (
+      {picks.status !== "loading" && data.status === "ok" && (
         <TodayCard
           items={data.items}
           entries={data.entries}
@@ -389,9 +392,9 @@ export default function OuterAlertSection({ compact = false }) {
         />
       )}
       {/* 新人の節はアラートの取得が済んでから出す。先に出すと、後から上に入るアラートの節に押し下げられる（夜のトップの CLS 0.10、2026-12-13） */}
-      {data.status !== "loading" && <OuterRookieCard compact={compact} />}
+      {settled && <OuterRookieCard compact={compact} />}
       {/* 断りはアラートの取得が済んでから出す（先に出すと、後から上に入る2枚に押し下げられる） */}
-      {data.status !== "loading" && <Disclaimer />}
+      {settled && <Disclaimer />}
     </div>
   );
 }
