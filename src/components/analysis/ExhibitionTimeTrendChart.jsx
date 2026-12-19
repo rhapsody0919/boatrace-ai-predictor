@@ -6,7 +6,7 @@
  * 推移は1走1点（T-27、オーナー 2026-12-03 承認）。選手ページの展示タイムの推移（P-31）と同じ部品 RacerRunTrend で描く。
  * 日平均の線は同じ日の別の会場の走を混ぜ、押してもどの走か分からなかった
  */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { getRaceExhibitionTimeBreakdown } from "../../services/raceQueries2.js";
 import { getExhibitionTimeRuns } from "../../services/racerQueries8.js";
@@ -199,6 +199,7 @@ async function loadBreakdown({
   setError,
   setDrillDownRacer,
   setBreakdown,
+  firstRacer,
   t,
 }) {
   try {
@@ -207,6 +208,10 @@ async function loadBreakdown({
     setDrillDownRacer(null);
     const data = await getRaceExhibitionTimeBreakdown(selectedRace);
     setBreakdown(data);
+    // 直前情報の「推移›」から来たときは、最初のレースの読み込み後にその選手の推移を開く（1回だけ）
+    const racer = firstRacer?.current;
+    if (racer != null && data.some((r) => r.racer_id === racer)) setDrillDownRacer(racer);
+    if (firstRacer) firstRacer.current = null;
   } catch (err) {
     setError(err.message || t("analysis.dataLoadError"));
     console.error("Failed to load race exhibition time breakdown:", err);
@@ -263,9 +268,11 @@ function ExTrendHeading({ t }) {
 function ExhibitionTimeTrendChart({
   initialVenueCode = null,
   initialRaceId = null,
+  initialRacerId = null,
   embedded = false,
 }) {
   const { t } = useTranslation();
+  const firstRacer = useRef(initialRacerId);
   const {
     venues,
     selectedVenue,
@@ -291,6 +298,7 @@ function ExhibitionTimeTrendChart({
       setError,
       setDrillDownRacer,
       setBreakdown,
+      firstRacer,
       t,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

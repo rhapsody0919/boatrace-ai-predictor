@@ -181,7 +181,7 @@ function TabChartsFirst({
   );
 }
 
-function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId }) {
+function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId, initialRacerId }) {
   return (
     <>
       {activeTab === "extime" && (
@@ -191,6 +191,7 @@ function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId }) {
         <ExhibitionTimeTrendChart
           initialVenueCode={initialVenueCode}
           initialRaceId={initialRaceId}
+          initialRacerId={initialRacerId}
         />
       )}
       {activeTab === "techprofile" && (
@@ -291,6 +292,8 @@ function WinningTechniqueAnalysis() {
   const venueCodeParam = params.get("venue_code");
   const initialVenueCode = venueCodeParam ? parseInt(venueCodeParam, 10) : null;
   const initialRaceId = params.get("race_id");
+  const racerParam = params.get("racer_id");
+  const initialRacerId = racerParam ? parseInt(racerParam, 10) : null;
   const initialTab = params.get("tab");
   const motorParam = params.get("motor");
   const initialMotorNumber = motorParam ? parseInt(motorParam, 10) : null;
@@ -359,6 +362,7 @@ function WinningTechniqueAnalysis() {
             activeTab={activeTab}
             initialVenueCode={initialVenueCode}
             initialRaceId={initialRaceId}
+            initialRacerId={initialRacerId}
           />
 
           <section className="info-section wt-info-section">
