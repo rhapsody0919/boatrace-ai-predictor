@@ -190,7 +190,11 @@ function RowLabel({ row, deepLink }) {
   );
 }
 
-function DataRaceTable({ raceId, prediction, venueCode }) {
+/**
+ * mine: /my の部品「出走表」（src/components/my）。見出し・案内のリンクを出さず（部品の枠が見出しを持つ）、
+ * rowsFor で行を絞り・飾る（選んだ行・1〜3位の色）。レース詳細は渡さないので今のまま
+ */
+function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = (rows) => rows }) {
   const { t } = useTranslation();
   // 選んだ艇（?boat=）はほかのタブと同じ URL の値（BOA-492、オーナー 2026-11-23 承認の5）
   const { focusedBoat, handleFocusBoat } = useRaceUrlState();
@@ -251,17 +255,18 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
         : [row],
     )
     .map((row) => withPeriodNote(t, row));
+  const shown = rowsFor(rows);
 
   return (
-    <div className="data-race-table" id="data-race-table">
-      <h3 className="drt-title">
+    <div className="data-race-table" id={mine ? undefined : "data-race-table"}>
+      {!mine && <h3 className="drt-title">
         📋 {t("dataTable.title")}
         {/* 出所の区別・金の枠の意味・行の操作は「?」の中へ（plan.md §14、G1 束6 ④） */}
         <TermHintButton termKey="dataRaceTable" />
         {analysis.loading && (
           <span className="drt-loading-chip">{t("dataTable.loading")}</span>
         )}
-      </h3>
+      </h3>}
 
       {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
       {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
@@ -276,7 +281,7 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
       <div className="drt-table-wrapper">
         <BoatCompareTable
           players={players}
-          rows={rows}
+          rows={shown}
           renderLabel={(row) => <RowLabel row={row} deepLink={deepLink} />}
           renderName={(p) => <NameHeader p={p} />}
           selectedBoat={focusedBoat}
@@ -286,7 +291,7 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
 
       {/* 画面に残すのは「結果を保証しない」の断りだけ。期間・出所は行の札、当地の差の読み方は当地の行の「?」 */}
       <p className="drt-note">{t("dataTable.tableDisclaimer")}</p>
-      <GuideLinks deepLink={deepLink} />
+      {!mine && <GuideLinks deepLink={deepLink} />}
     </div>
   );
 }
