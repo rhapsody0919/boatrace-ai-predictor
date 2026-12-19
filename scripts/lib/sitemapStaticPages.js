@@ -119,6 +119,11 @@ export const staticPages = [
     changefreq: "daily",
     priority: "0.6",
   },
+  {
+    loc: "/racers/technique-ranking",
+    changefreq: "daily",
+    priority: "0.6",
+  },
   // 会場別レース一覧（本日、/venue/1〜24。venue-list-redesign）
   ...Array.from({ length: 24 }, (_, i) => ({
     loc: `/venue/${i + 1}`,
