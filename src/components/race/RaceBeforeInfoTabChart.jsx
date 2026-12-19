@@ -121,7 +121,8 @@ function ExhibitionBarChart({
   pc,
 }) {
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    // PC は左のスタート展示と同じ高さまでカードの CSS が伸ばす（220px は下限）。スマホは固定
+    <ResponsiveContainer width="100%" height={pc ? "100%" : 220} minHeight={220}>
       <BarChart
         data={exhibitionLeadData}
         // 上の余白は「最速」の印と値の枠のぶん（以前は 20）

@@ -219,6 +219,15 @@
 
   .race-before-info-tab:has(> .rbi-start-formation) > .rbi-chart-card:has(> .rbi-chart-note) {
     grid-column: 2;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 左のスタート展示と同じ高さまで棒の図を伸ばし、カードの下に空きを残さない（220px は下限） */
+  .race-before-info-tab:has(> .rbi-start-formation) > .rbi-chart-card:has(> .rbi-chart-note) > .recharts-responsive-container {
+    flex: 1 1 auto;
+    height: auto !important;
+    min-height: 220px;
   }
 
   .race-before-info-tab > .rbi-chart-card {
