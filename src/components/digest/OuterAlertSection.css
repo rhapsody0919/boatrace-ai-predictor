@@ -93,38 +93,3 @@
   .outer-alert:not(.outer-alert--top) .outer-rookie__list,
   .outer-alert:not(.outer-alert--top) .outer-alert__more { max-width: 600px; }
 }
-/* 今日の AI予想（承認モック版14）。1レース＝時刻・場・R の見出し＋艇番の順の6マス。一番高い艇は枠。色・大きさは意味トークン */
-.ai-picks__bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; }
-.ai-picks__bar [role="group"] { display: flex; gap: 0.35rem; }
-.ai-picks__bar select { width: auto; }
-.ai-picks__note a { color: var(--text-primary); text-decoration: underline; }
-.ai-picks__bar button, .ai-picks__bar select {
-  min-height: 44px; padding: 0 0.75rem; font-size: var(--font-size-sm); color: var(--text-primary);
-  background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 999px;
-}
-.ai-picks__bar button[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 700; }
-.ai-picks__list { max-width: 720px; list-style: none; margin: 0; padding: 0; }
-.ai-picks__row { display: block; padding: 0.6rem 0.15rem; border-bottom: 1px solid var(--border-hairline); color: var(--text-primary); text-decoration: none; }
-.ai-picks__head { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.4rem; font-size: var(--font-size-sm); }
-.ai-picks__time { font-size: var(--font-size-md); font-variant-numeric: tabular-nums; }
-.ai-picks__go { margin-left: auto; color: var(--text-secondary); }
-.ai-picks__cells { display: flex; gap: 0.25rem; }
-.ai-picks__cells > * { flex: 1 1 0; }
-.ai-picks__cell {
-  display: flex; flex-direction: column; align-items: center; gap: 0.2rem; min-width: 0; padding: 0.3rem 0.1rem 0.35rem;
-  border: 2px solid transparent; border-radius: var(--radius-md); background: var(--surface-band);
-}
-.ai-picks__cell--fav { border-color: var(--text-primary); }
-.ai-picks__cell b { font-size: var(--font-size-md); font-weight: 500; font-variant-numeric: tabular-nums; }
-.ai-picks__cell--fav b { font-weight: 800; }
-.ai-picks__cell small { font-size: var(--font-size-xs); font-weight: 400; }
-.ai-picks__track { align-self: stretch; height: 4px; margin: 0 0.2rem; border-radius: 2px; background: var(--border-hairline); overflow: hidden; }
-.ai-picks__track i { display: block; height: 100%; background: var(--text-primary); }
-.ai-picks__expand { width: 100%; background: none; border: 0; cursor: pointer; text-decoration: underline; }
-/* PC: 全幅で、レースを2列に並べる */
-@media (min-width: 1200px) {
-  .ai-picks { grid-column: 1 / -1; }
-  .ai-picks__list { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); column-gap: 2rem; }
-  .ai-picks { min-height: 18rem; }
-  .ai-picks__expand { max-width: none; }
-}
