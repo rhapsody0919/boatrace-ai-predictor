@@ -15,6 +15,7 @@
  * maxDuration は、レジストリ（racer_st_ranking.maxDurationSec）と同じ値をリテラルで書く。
  */
 import { createScrapeCronHandler } from "../../scripts/lib/scrapeJobs/cronWrapper.js";
+import { adjustLatestFWithFlying } from "../../scripts/lib/racerFlyingAdjust.js";
 import { collectLatestF, runRacerStRankingJob } from "../../scripts/lib/racerStRankingJob.js";
 
 export const config = {
@@ -30,5 +31,6 @@ export default createScrapeCronHandler({
       dryRun: ctx.mode !== "live",
       shouldStop: ctx.shouldStop,
       fetchLatestF: collectLatestF,
+      adjustLatestF: adjustLatestFWithFlying,
     }),
 });

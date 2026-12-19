@@ -151,7 +151,7 @@ export async function collectLatestF(client, bands, { since, shouldStop = () => 
 }
 
 /** 最新の出走表の F 数を集める。失敗・時間切れ・期の途中の0行は、そのまま run の返り（outcome 付き）で返す */
-async function resolveLatestF(client, bands, { fetchLatestF, today, shouldStop }) {
+async function resolveLatestF(client, bands, { fetchLatestF, adjustLatestF, today, shouldStop }) {
   const periodStart = officialPeriodStart(today);
   const f = await fetchLatestF(client, bands, { since: periodStart, shouldStop });
   if (f.error) return { outcome: "error", error: f.error };
@@ -160,8 +160,18 @@ async function resolveLatestF(client, bands, { fetchLatestF, today, shouldStop }
   if (f.map.size === 0 && today > addDaysIso(periodStart, F_EMPTY_GRACE_DAYS)) {
     return { outcome: "error", error: `${LATEST_F_RPC} が 0 行（期の始め ${periodStart} から ${F_EMPTY_GRACE_DAYS} 日を過ぎている。race_entries.f_count の取り込みを確かめる）` };
   }
-  return { latestF: f.map };
+  if (!adjustLatestF) return { latestF: f.map };
+  // 最新の出走表より後の F（run_facts の is_flying）を足す。失敗は job 全体の error（足さない値を黙って書かない）
+  try {
+    const adjusted = await adjustLatestF(client, f.map, { periodStart });
+    return { latestF: adjusted.map, flyingAdded: adjusted.added };
+  } catch (e) {
+    return { outcome: "error", error: `F の足し込みが失敗: ${e.message}` };
+  }
 }
+
+/** report に足す F の欄（fetchLatestF を渡したときだけ） */
+const fReport = (f) => (f.latestF ? { withF: f.latestF.size, flyingAdded: f.flyingAdded ?? 0 } : {});
 
 const UPSERT_OPTIONS = Object.freeze({
   onConflict: "racer_id",
@@ -178,7 +188,8 @@ const UPSERT_OPTIONS = Object.freeze({
 /**
  * @param {{client: object, today: string, dryRun: boolean, shouldStop?: () => boolean,
  *   upsert?: typeof upsertChangedRows, log?: (s: string) => void,
- *   guards?: {runFacts?: Function, yesterday?: Function}, fetchLatestF?: typeof collectLatestF}} opts
+ *   guards?: {runFacts?: Function, yesterday?: Function}, fetchLatestF?: typeof collectLatestF,
+ *   adjustLatestF?: (client: object, latestF: Map, opts: {periodStart: string}) => Promise<{map: Map, added: number}>}} opts
  * fetchLatestF を渡すと、最新の出走表の F 数（f_count・f_count_date）も書く。渡さなければ2列に触れない
  */
 export async function runRacerStRankingJob({
@@ -190,6 +201,7 @@ export async function runRacerStRankingJob({
   log = console.log,
   guards = {},
   fetchLatestF,
+  adjustLatestF,
 }) {
   const until = addDaysIso(today, -1);
   const since = addDaysIso(today, -RANKING_MAX_DAYS);
@@ -203,13 +215,13 @@ export async function runRacerStRankingJob({
   if (got.parts.length === 0 || ranked === 0) {
     return { outcome: "error", error: `窓 ${since}〜${until} で数えた選手 ${got.parts.length}・順位の付いた走 ${ranked}` };
   }
-  const f = fetchLatestF ? await resolveLatestF(client, prep.bands, { fetchLatestF, today, shouldStop }) : {};
+  const f = fetchLatestF ? await resolveLatestF(client, prep.bands, { fetchLatestF, adjustLatestF, today, shouldStop }) : {};
   if (f.outcome) return f;
   const latestF = f.latestF;
   const rows = buildRankingRows(got.parts, { today, latestF });
   const res = await upsert(client, RANKING_TABLE, rows, { ...UPSERT_OPTIONS, dryRun });
   if (res.error) return { outcome: "error", error: `${RANKING_TABLE} の書き込みが失敗: ${res.error.message ?? res.error}` };
-  const report = { since, until, bands: prep.bands.length, racers: rows.length, ranked, written: res.written, total: rows.length, ...(latestF ? { withF: [...latestF.keys()].length } : {}) };
+  const report = { since, until, bands: prep.bands.length, racers: rows.length, ranked, written: res.written, total: rows.length, ...fReport(f) };
   log(`${RANKING_TABLE}: ${JSON.stringify(report)}`);
   // 値の変わらない選手は書かない。2回目の書き込みは前日に走った選手の数ほどが正常
   return { outcome: "ok", rowsWritten: res.written, rowsParsed: rows.length, rowsExpected: 1, report };
