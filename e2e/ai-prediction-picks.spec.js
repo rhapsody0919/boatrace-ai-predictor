@@ -33,16 +33,36 @@ test("当たった割合: 期間・レース数・5つの行・つまりの文�
   await page.goto("/ai-prediction");
   const card = page.getByTestId("ai-pred-picks");
   await expect(card).toContainText("12/11〜12/12の2日分・187レース", { timeout: 30000 });
-  await expect(card.getByTestId("ai-pred-picks-fav-win")).toContainText("187レース中187回");
+  await expect(card.getByTestId("ai-pred-picks-fav-win")).toContainText("187回");
   await expect(card.getByTestId("ai-pred-picks-fav-win")).toContainText("1号艇を選び続けた場合: 100%");
-  await expect(card.getByTestId("ai-pred-picks-exacta")).toContainText("当てずっぽう（30組から1つ）: 3%");
-  await expect(card.getByTestId("ai-pred-picks-trifecta")).toContainText("当てずっぽう（120通りから1つ）: 1%");
-  const tsumari = card.getByTestId("ai-pred-picks-tsumari").locator("li");
+  await expect(card.getByTestId("ai-pred-picks-exacta")).toContainText("無作為に選んだ場合（30組から1つ）: 3.3%");
+  await expect(card.getByTestId("ai-pred-picks-trifecta")).toContainText("無作為に選んだ場合（120通りから1つ）: 0.8%");
+  const tsumari = card.getByTestId("ai-pred-picks-tsumari");
   await expect(tsumari).toHaveCount(5);
-  await expect(tsumari.first()).toHaveText(/^つまり、本命は10回のうち10回くらい1着に来ていて、1号艇を選び続けた場合と同じくらいです。$/);
+  await expect(tsumari.first()).toHaveText(/^つまり、本命はほぼ毎回1着に来ていて、1号艇を選び続けた場合との差ははっきりしません。$/);
+  await expect(card.getByTestId("ai-pred-picks-note")).toContainText("本命は、AI予想タブで1着の見込みが最も高い艇です");
+  await expect(card.getByTestId("ai-pred-picks-trifecta").locator("td").first()).toBeVisible();
   await expect(card).toContainText("件数の少ない日（12/11は37レース）も含めています");
   await expect(card).toContainText("結果を保証するものではありません");
 });
+
+for (const width of [375, 1440]) {
+  test(`${width}px: 表は5行とも見え（高さの制限・横にはみ出しが無い）、数字の文は各行の直後にある`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.clock.setFixedTime(new Date("2026-12-13T03:00:00Z"));
+    await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
+    await page.route("**/rest/v1/outer_alert_daily*", (route) => route.fulfill({ json: DAILY }));
+    await page.goto("/ai-prediction");
+    const wrap = page.getByTestId("ai-pred-picks").locator(".ai-pred__tablewrap");
+    await expect(wrap).toBeVisible({ timeout: 30000 });
+    const m = await wrap.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth }));
+    expect(m.sh, "縦に隠れる行が無い").toBeLessThanOrEqual(m.ch + 1);
+    expect(m.sw, "横にはみ出さない").toBeLessThanOrEqual(m.cw + 1);
+    // つまりの文は、同じ tbody の中で数字の行のすぐ後ろ
+    const order = await page.getByTestId("ai-pred-picks-fav-win").locator("tr").evaluateAll((rows) => rows.map((r) => r.className));
+    expect(order).toEqual(["", "ai-pred__tsumari"]);
+  });
+}
 
 test("当たった割合: picks がまだ無ければ「まだ出ていません」", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-13T03:00:00Z"));

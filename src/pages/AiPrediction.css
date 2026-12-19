@@ -260,16 +260,29 @@
   margin-bottom: 1rem;
 }
 
-/* 当たった割合の表: 件数の少ない行の割合は灰色。「つまり」の文は表の下に並べる */
+/* 当たった割合の表: 件数の少ない行の割合は灰色。「つまり」の文は各行の直後（表は幅いっぱい、日別の表の高さ制限は掛けない） */
 .ai-pred__grey {
   color: var(--text-muted);
 }
 
-.ai-pred__tsumari {
-  margin: 0.75rem 0;
-  padding-left: 1.25rem;
+.ai-pred__tablewrap {
+  overflow-x: auto;
 }
 
-.ai-pred__tsumari li {
-  margin-bottom: 0.25rem;
+.ai-pred__table.ai-pred__table--picks {
+  max-width: none;
+}
+
+.ai-pred__table--picks td:nth-child(4) {
+  text-align: left;
+}
+
+.ai-pred__table--picks tr.ai-pred__tsumari td {
+  text-align: left;
+  font-weight: 700;
+}
+
+p.ai-pred__tsumari {
+  margin: 0.75rem 0;
+  font-weight: 700;
 }
