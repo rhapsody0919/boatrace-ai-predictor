@@ -45,8 +45,13 @@ const BANNER_PLACEMENTS = new Set(["raceMid"]);
 // （オーナー 2026-12-09、visual-designer の審査 P2・P3）
 const MID_PLACEMENTS = new Set(["raceMidRect", "homeMid", "venueMid", "todayMid"]);
 
+// 1024px 以上で 336×280 を2つ横に並べる置き場（オーナー 2026-12-19「336×280 を2つ」）。1023px 以下は 300×250 を1つのまま。
+// 同じ広告ユニットを2つ。置き場の中身の幅が 336×2＋間（688px）に足りない所はここに入れない（幅は e2e で測る）
+const PAIR_PLACEMENTS = new Set(["raceMidRect", "homeMid", "venueMid", "todayMid"]);
+
 // 枠の大きさ。728px は 768px の幅のレース詳細（中身の幅 720px）に入らないので、1024px から
-function adSize(isBanner, wide) {
+function adSize(isBanner, wide, pair) {
+  if (pair) return { width: 336, height: 280 };
   if (!isBanner) return { width: 300, height: 250 };
   return wide ? { width: 728, height: 90 } : { width: 320, height: 50 };
 }
@@ -60,15 +65,20 @@ export default function AdSlot({ placement }) {
   const { t } = useTranslation();
   const isBanner = BANNER_PLACEMENTS.has(placement);
   const isMid = MID_PLACEMENTS.has(placement);
-  const { width, height } = adSize(isBanner, useMinWidth(1024));
+  const wide = useMinWidth(1024);
+  const pair = wide && PAIR_PLACEMENTS.has(placement);
+  const { width, height } = adSize(isBanner, wide, pair);
 
   useEffect(() => {
-    if (!enabled || ref.current?.dataset.adsbygoogleStatus) return;
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (error) {
-      // 広告の読み込みの失敗で画面を落とさない（枠は空のまま。広告の拒否・遮断の拡張でも起きる）
-      console.warn("AdSlot: adsbygoogle.push failed", error);
+    if (!enabled) return;
+    // まだ広告を取っていない ins ごとに1回 push する（2つ並べのときは2回）
+    for (const el of ref.current?.querySelectorAll("ins.adsbygoogle:not([data-adsbygoogle-status])") ?? []) {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (error) {
+        // 広告の読み込みの失敗で画面を落とさない（枠は空のまま。広告の拒否・遮断の拡張でも起きる）
+        console.warn("AdSlot: adsbygoogle.push failed", error, el);
+      }
     }
   }, [enabled, slot, width, height]);
 
@@ -76,15 +86,18 @@ export default function AdSlot({ placement }) {
   return (
     <div className={isBanner ? "ad-slot ad-slot--banner" : isMid ? "ad-slot ad-slot--mid" : "ad-slot"}>
       {isMid && <span className="ad-slot__label">{t("adSlot.label")}</span>}
-      {/* 幅が 1024px をまたいで大きさが変わったら、枠を作り直して広告を取り直す */}
-      <ins
-        key={`${slot}-${width}x${height}`}
-        ref={ref}
-        className="adsbygoogle ad-slot__ins"
-        data-ad-client={AD_CLIENT}
-        data-ad-slot={slot}
-        style={{ display: "inline-block", width: `${width}px`, height: `${height}px` }}
-      />
+      {/* 幅が 1024px をまたいで大きさが変わったら、枠を作り直して広告を取り直す。「広告」の札は2つの上に1つ */}
+      <div ref={ref} className={pair ? "ad-slot__row ad-slot__row--pair" : "ad-slot__row"}>
+        {Array.from({ length: pair ? 2 : 1 }, (_, i) => (
+          <ins
+            key={`${slot}-${width}x${height}-${i}`}
+            className="adsbygoogle ad-slot__ins"
+            data-ad-client={AD_CLIENT}
+            data-ad-slot={slot}
+            style={{ display: "inline-block", width: `${width}px`, height: `${height}px` }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

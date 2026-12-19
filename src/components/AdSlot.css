@@ -12,8 +12,18 @@
 }
 
 /* 埋まらなかった枠は畳む。300×250 はページ・本文の終わり、細いバナーは読み終えた節の区切りにだけ置くので、畳んでも読んでいる所の上はずれない */
-.ad-slot:has(.ad-slot__ins[data-ad-status="unfilled"]) {
+.ad-slot:not(:has(.ad-slot__ins:not([data-ad-status="unfilled"]))) {
   display: none;
+}
+
+/* 2つ並べ（1024px 以上の 336×280）。大きさは ins の style 属性で決め、ここは並べる向きと間だけ。2つとも埋まらなければ上の規則で枠ごと畳む。
+   pc: 2つを中央に横並び（間 16px。1つだけ埋まったときは、埋まらなかった ins を AdSense が隠すので1つが中央に残る） */
+.ad-slot__row {
+  display: flex;
+  justify-content: center;
+}
+.ad-slot__row--pair {
+  gap: var(--spacing-4);
 }
 
 /* 本文の途中の 300×250（raceMidRect）。札を枠の上に置き、上下の押せる物から細いバナーと同じだけ離す

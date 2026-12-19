@@ -51,7 +51,9 @@ test.describe("同意した端末", () => {
   test("出走前: 出走表の後に 300×250 を1つ、札つきで上下の隣から離して置き、細いバナーは出さない（ライト・ダーク）", async ({ page }) => {
     test.skip(page.viewportSize().width >= 1800, "1800px 以上は下の試験");
     await openPreRace(page);
-    await expect(page.locator(RECT)).toHaveCount(1);
+    // 1024px 以上は 336×280 を2つ横に並べる（オーナー 2026-12-19）
+    const wide = page.viewportSize().width >= 1024;
+    await expect(page.locator(RECT)).toHaveCount(wide ? 2 : 1);
     await expect(page.locator(".ad-slot--banner")).toHaveCount(0);
     await expect(page.locator(".ad-slot--mid .ad-slot__label")).toHaveText("広告");
     for (const scheme of ["light", "dark"]) {
@@ -60,9 +62,12 @@ test.describe("同意した端末", () => {
       await expect
         .poll(() =>
           page.evaluate((sel) => {
-            const ins = document.querySelector(sel);
+            const all = [...document.querySelectorAll(sel)];
+            const ins = all[0];
             const box = ins.closest(".ad-slot");
             const s = ins.getBoundingClientRect();
+            const last = all[all.length - 1].getBoundingClientRect();
+            const wide = window.innerWidth >= 1024;
             const b = box.getBoundingClientRect();
             const prev = box.previousElementSibling?.getBoundingClientRect();
             const next = box.nextElementSibling?.getBoundingClientRect();
@@ -73,11 +78,13 @@ test.describe("同意した端末", () => {
               afterTable: s.top >= table.bottom,
               gapAbove: !prev || b.top - prev.bottom >= 40,
               gapBelow: !next || next.top - b.bottom >= 40,
-              inView: s.left >= 0 && s.right <= document.documentElement.clientWidth,
+              inView: s.left >= 0 && last.right <= document.documentElement.clientWidth,
+              // 2つ並べは横に並び、置き場の中身の幅に収まる
+              pair: wide ? all.length === 2 && last.left >= s.right && Math.abs(last.top - s.top) < 1 && last.right - s.left <= box.parentElement.getBoundingClientRect().width : all.length === 1,
             };
           }, RECT),
         )
-        .toEqual({ w: 300, h: 250, afterTable: true, gapAbove: true, gapBelow: true, inView: true });
+        .toEqual({ w: wide ? 336 : 300, h: wide ? 280 : 250, afterTable: true, gapAbove: true, gapBelow: true, inView: true, pair: true });
     }
   });
 
