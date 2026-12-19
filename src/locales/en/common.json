@@ -931,6 +931,18 @@
     "badgeAria": "Front-taker (racer who often takes an inner course than their lane)",
     "facts": "Front-taking: {{taken}} of {{runs}} races"
   },
+  "racerLabels": {
+    "inya": "Inside-taker",
+    "rookie": "Rookie",
+    "local": "Local",
+    "rookieAria": "Rookie (year {{year}})",
+    "more": "Show {{n}} more labels",
+    "help": {
+      "inya": "Inside-taker: a racer who often moves to an inner course from lanes 2-6. Shown when, in the past 2 years before this race, they have at least {{minRuns}} recorded runs from lanes 2-6 and moved inside in {{minRate}}% or more. A past tally, not a forecast of the next race's entry",
+      "rookie": "Rookie: by official registration term, the latest term and the one before are year 1, and 2-3 terms back are year 2. Year 1 or 2 is shown on the racer's page",
+      "local": "Local: a racer whose registered branch is the one for the prefecture where this venue is"
+    }
+  },
   "rookieBadge": {
     "year": "Year {{year}}",
     "aria": "Rookie (year {{year}})",
