@@ -38,11 +38,14 @@ test.describe("レイアウト: /today の紹介の行の結果", () => {
     await expect(finished.first()).toContainText(/着/);
     await expect(finished.first()).toContainText(/逃げ|まくり/);
     await expect(page.getByText("結果の記録がありません").first()).toBeVisible();
+    // 節の頭に「確定 m件」（取得が済んだ後だけ）と、注目レースにも結果の行
+    await expect(page.locator(".digest-section__count", { hasText: /確定 \d+件/ }).first()).toBeVisible();
+    await expect(page.locator(".featured-race").getByTestId("digest-result")).toBeVisible();
     // 結果の行はカードの中に収まり、横にはみ出さない
     const m = await page.evaluate(() => {
       const bad = [];
       for (const l of document.querySelectorAll(".digest-result")) {
-        const c = l.closest(".digest-card").getBoundingClientRect();
+        const c = l.closest(".digest-card, .featured-race").getBoundingClientRect();
         const r = l.getBoundingClientRect();
         if (r.left < c.left - 1 || r.right > c.right + 1) bad.push(l.textContent.slice(0, 20));
       }

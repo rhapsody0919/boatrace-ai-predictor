@@ -16,6 +16,7 @@ function DigestSection({
   description,
   count = null,
   total = null,
+  confirmed = null,
   emptyMessage = "本日、条件に該当するレースはありません",
   notice = null,
   after = null,
@@ -32,6 +33,8 @@ function DigestSection({
             {total !== null && total > count
               ? `上位${count}件 / ${total}件`
               : `${count}件`}
+            {/* 結果の取得前・失敗は出さない（0件と取り違えない）。結果を順に反映する（design §7 A） */}
+            {confirmed !== null && ` ・確定 ${confirmed}件`}
           </span>
         )}
       </div>
