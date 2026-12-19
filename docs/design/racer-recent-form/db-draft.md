@@ -139,3 +139,28 @@ REVOKE ALL ON FUNCTION public.compute_racer_recent_form(integer, integer, date, 
 REVOKE ALL ON FUNCTION public.compute_racer_recent_form(integer, integer, date, date, integer, integer) FROM authenticated;
 GRANT EXECUTE ON FUNCTION public.compute_racer_recent_form(integer, integer, date, date, integer, integer) TO service_role;
 ```
+
+## live にする段取り（2026-12-19 追記。racer_st_ranking と同じ流れ。表は適用済み・書き手と cron は master 済み・`scrape_job_state` は mode=off で一度も数えていない）
+cron は UTC で `20 21 * * *`＝**06:20 JST**（racer_st_ranking の 06:10 の後）と `50 21 * * *`＝**06:50 JST**（06:20 が失敗・途中で打ち切りのときだけ処理する補足。処理済みなら `last_target_date` で何もしない）。どちらも `vercel.json` に入っていて合っている。mode は off（何もしない）→ shadow（数えるだけで書かない）→ live（書く）。
+
+1. **shadow にする（オーナー。SQL エディタに1行）**
+   ```sql
+   update scrape_job_state set mode = 'shadow' where job = 'racer_recent_form';
+   ```
+   次の 06:20 JST（12/20）に1回数える。書かないので画面と表は変わらない。
+2. **shadow の記録を確かめる（06:30 JST 以降。窓口が claude_ro で、読み取りだけ）**
+   ```sql
+   select mode, last_tick_at, last_success_at, last_target_date, consecutive_failures, last_error, last_rows_written, last_report
+   from scrape_job_state where job = 'racer_recent_form';
+   ```
+   live にしてよい条件（全部）: `mode` が `shadow`・`last_success_at` がその日の 06:20〜06:30 JST（UTC で 21:20〜21:30。Vercel Cron の遅れは 06:20〜06:30 なら可）・`consecutive_failures` が 0・`last_error` が null・`last_report` の `racers` が約 1,600（racer_st_ranking の初回は 1,664 人。載せない人も含めた数えた人数）・`until` が前日・`since` が今日−560日（`RECENT_MAX_DAYS`180＋`PREV_DAYS`365＋15）・`written` が `racers` と同じ（shadow は書かないので「書く予定の行数」）。あわせて、関数の所要（Vercel の runtime log の duration）が `maxDuration` 300s に十分収まること（目安 120s 以内、根拠なし。帯ごとの RPC は 1回 8 秒が上限）。所要は未測定のため、この回が最初の測り。
+   - 数の確かめ（db-draft の「適用と戻し」の事前確認と同じ）: 5人ほどで、`compute_racer_recent_form` の件数（`recent_runs`・`recent_top2`）と選手ページの直近30走が一致するか（窓口が claude_ro で RPC を直接呼ぶ。書かない）。
+3. **live にする（オーナー。同じく1行）**
+   ```sql
+   update scrape_job_state set mode = 'live' where job = 'racer_recent_form';
+   ```
+   `last_target_date` で同じ日は処理済みとして飛ばされるので、12/20 の 06:20 に shadow が成功していれば、**最初に書く回は 12/21 の 06:20 JST**（06:50 の補足は処理済みで動かない見込み。shadow の成功が `last_target_date` に残るかは未確認。残らなければ同日の 06:50 に書かれることもある）。
+4. **行が画面に出る時刻**: 12/21 の 06:20 JST に数えて、全帯を数え終えてから1回の upsert で書くので、完了は 06:21〜06:25 JST ごろ（racer_st_ranking の初回は 06:10 開始・06:11 完了。所要の見込み、未測定）。表は匿名に SELECT が開いており、画面（#5200）は表を直に読む（ブラウザのキャッシュは 0行を保存しない）ので、画面の PR が master に入って配備されていれば、書き込みの直後から行が出る。画面の配備は定時（JST 05:45・11:45・17:45）なので、**12/20 の 17:45 までに #5200 を入れておけば足りる**。入れてから行が無い間は「まだ集計していません」が出る。
+5. **2回目の確かめ**: 12/22 の 06:30 JST 以降に `last_success_at`・`last_report` を再び読み、`consecutive_failures` が 0・`written` が日々の変化（走った選手の分）に収まること。
+- 速い道（ST のときの流れと違う）: shadow を飛ばして今すぐ live にすると、行は 12/20 の 06:20 JST に出る（1日早い）。数えた全帯を揃えてから1回で書くので、途中で失敗しても行は書かれず（`error` で終わり、06:50 の補足が取り直す）、止めるときは mode を off にするだけ。ただし所要・人数を測る回が無くなる。racer_st_ranking と同じ流れ（shadow を1回）を推奨する。
+- 止める・戻す: `update scrape_job_state set mode = 'off' where job = 'racer_recent_form';`。live のまま `vercel.json` の cron の行を外すと scrape-monitor の `daily_overdue` が毎日通知するので、先に mode を off にする。
