@@ -17,11 +17,12 @@ export const ENTRY_TABLE_CARD = "myRace.entryTable";
 
 /** 板のまとまりと行（データ出走表の row.key）。決まり手型は1コースの逃げ率・2コースの逃がし率の1行（nigeNigashi、オーナー 2026-12-15）に替わった */
 export const ENTRY_ROW_GROUPS = Object.freeze([
-  Object.freeze({ id: "racer", rows: Object.freeze(["winRate", "localWinRate", "twoRate", "form"]) }),
+  // 単勝回収率は選手の枠別・180日の値（今節・当日ではない。ファン評価 12/19 P2）
+  Object.freeze({ id: "racer", rows: Object.freeze(["winRate", "localWinRate", "twoRate", "form", "returnRate"]) }),
   Object.freeze({ id: "motor", rows: Object.freeze(["motor"]) }),
   Object.freeze({ id: "start", rows: Object.freeze(["avgSt", "avgSt30", "st"]) }),
   Object.freeze({ id: "course", rows: Object.freeze(["expectedCourseWinRate", "nigeNigashi"]) }),
-  Object.freeze({ id: "meet", rows: Object.freeze(["prevResult", "todayWeight", "returnRate"]) }),
+  Object.freeze({ id: "meet", rows: Object.freeze(["prevResult", "todayWeight"]) }),
 ]);
 
 export const ENTRY_ROW_KEYS = Object.freeze(ENTRY_ROW_GROUPS.flatMap((g) => g.rows));

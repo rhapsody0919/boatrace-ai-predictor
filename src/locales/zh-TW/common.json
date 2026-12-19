@@ -5496,7 +5496,39 @@
         "empty": "找不到這場比賽的出賽表",
         "rank": "第{{rank}}名",
         "legendRank": "6艇中的前3名（越深越前）",
-        "legendRing": "已確認與第1名有關的最佳值"
+        "legendRing": "已確認與第1名有關的最佳值",
+        "rows": {
+          "open": "選擇列",
+          "sub": "{{total}}列中{{shown}}列",
+          "title": "選擇列（{{total}}列中{{shown}}列）",
+          "reset": "恢復全部列",
+          "last": "請至少選擇1列",
+          "failed": "無法儲存。請確認瀏覽器的儲存空間",
+          "locked": "此排列由新版本儲存，無法在此變更",
+          "beforeHint": "展示時間、展示ST等賽前數值，可在面板「賽前資訊」查看",
+          "group": {
+            "racer": "選手",
+            "motor": "馬達",
+            "start": "起跑",
+            "course": "水道",
+            "meet": "本節、當日"
+          },
+          "row": {
+            "winRate": "級別、勝率",
+            "localWinRate": "當地勝率",
+            "twoRate": "全國2連率",
+            "form": "勝率變化（與90天前之差）",
+            "motor": "馬達2連率",
+            "avgSt": "平均ST（官方）",
+            "avgSt30": "平均ST（近30場）",
+            "st": "ST穩定度",
+            "expectedCourseWinRate": "預想水道1着率",
+            "nigeNigashi": "逃脫率、被逃脫率",
+            "prevResult": "本節前一場",
+            "todayWeight": "當日體重",
+            "returnRate": "單勝回收率"
+          }
+        }
       },
       "recent10": {
         "placeholder": "內容將在下一版提供",

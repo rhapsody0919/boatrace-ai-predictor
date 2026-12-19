@@ -5510,7 +5510,39 @@
         "empty": "No race card for this race",
         "rank": "No. {{rank}}",
         "legendRank": "Top 3 of the six boats (darker is higher)",
-        "legendRing": "Best on an indicator checked against 1st place"
+        "legendRing": "Best on an indicator checked against 1st place",
+        "rows": {
+          "open": "Choose rows",
+          "sub": "{{shown}} of {{total}} rows",
+          "title": "Choose rows ({{shown}} of {{total}})",
+          "reset": "Show all rows",
+          "last": "Keep at least one row",
+          "failed": "Could not save. Check your browser's storage space",
+          "locked": "This layout was saved by a newer version and cannot be changed here",
+          "beforeHint": "Exhibition times, exhibition ST and other pre-race values are in the Pre-race info panel",
+          "group": {
+            "racer": "Racer",
+            "motor": "Motor",
+            "start": "Start",
+            "course": "Course",
+            "meet": "This meet / today"
+          },
+          "row": {
+            "winRate": "Class / win rate",
+            "localWinRate": "Local win rate",
+            "twoRate": "National top-2 rate",
+            "form": "Win rate change (vs 90 days ago)",
+            "motor": "Motor top-2 rate",
+            "avgSt": "Average ST (official)",
+            "avgSt30": "Average ST (last 30 races)",
+            "st": "ST stability",
+            "expectedCourseWinRate": "Expected-course win rate",
+            "nigeNigashi": "Nige / nigashi rate",
+            "prevResult": "Previous race this meet",
+            "todayWeight": "Today's weight",
+            "returnRate": "Win return rate"
+          }
+        }
       },
       "recent10": {
         "placeholder": "Contents come in the next version",

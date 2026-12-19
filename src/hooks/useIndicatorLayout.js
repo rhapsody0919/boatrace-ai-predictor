@@ -71,7 +71,8 @@ const isQuotaError = (error) =>
   error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
   error?.code === 22 || error?.code === 1014;
 
-const WRITTEN = new Set(["added", "removed", "moved", "sized", "placed"]);
+// changed・reset は /my の出走表の行の選び（myEntryRows.js の setEntryRow・resetEntryRows。design.md §8 の 4.、取りまとめ 12/19）
+const WRITTEN = new Set(["added", "removed", "moved", "sized", "placed", "changed", "reset"]);
 
 /** 保存を読み直して op（生の items → { items, result }）を当て、変わった時だけ書く */
 export function writeLayout(scene, catalog, op) {

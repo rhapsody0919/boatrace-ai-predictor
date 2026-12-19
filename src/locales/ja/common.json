@@ -5496,7 +5496,39 @@
         "empty": "このレースの出走表が見つからない",
         "rank": "{{rank}}位",
         "legendRank": "6艇の中の1〜3位（濃いほど上）",
-        "legendRing": "1着との関係を確かめた1位"
+        "legendRing": "1着との関係を確かめた1位",
+        "rows": {
+          "open": "行を選ぶ",
+          "sub": "{{total}}行中{{shown}}行",
+          "title": "行を選ぶ（{{total}}行中{{shown}}行）",
+          "reset": "全部の行に戻す",
+          "last": "1行以上を選んでください",
+          "failed": "保存できませんでした。ブラウザの保存の空きを確かめてください",
+          "locked": "新しい版で保存した並びなので、ここでは変えられません",
+          "beforeHint": "展示タイム・展示STなどの直前の値は、パネル「直前情報」で見られます",
+          "group": {
+            "racer": "選手",
+            "motor": "モーター",
+            "start": "スタート",
+            "course": "コース",
+            "meet": "今節・当日"
+          },
+          "row": {
+            "winRate": "級別・勝率",
+            "localWinRate": "当地勝率",
+            "twoRate": "全国2連率",
+            "form": "勝率の変化（90日前との差）",
+            "motor": "モーター2連率",
+            "avgSt": "平均ST（公式）",
+            "avgSt30": "平均ST（直近30走）",
+            "st": "ST安定度",
+            "expectedCourseWinRate": "想定コース1着率",
+            "nigeNigashi": "逃げ率・逃がし率",
+            "prevResult": "今節の前走",
+            "todayWeight": "当日体重",
+            "returnRate": "単勝回収率"
+          }
+        }
       },
       "recent10": {
         "placeholder": "中身は次の版で出す",

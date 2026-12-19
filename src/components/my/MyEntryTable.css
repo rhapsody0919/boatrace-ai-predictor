@@ -118,3 +118,50 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* 「行を選ぶ」の板（MyEntryRowSheet.jsx）。殻は MyAddSheet.css。暗幕は透明にして、押すたびに変わる表を見せる（visual-designer 12/15 P1）
+   pc: 殻と同じ（768px 以上は右から 420px） */
+.my-entry-rows__open {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+/* 透明の暗幕は横の表が見える PC だけ。スマホの下からの板は表を覆うので殻の暗幕のまま（結果は見出しの行の数で伝える。visual-designer 12/19 P2） */
+@media (min-width: 768px) {
+  .my-entry-rows__dim {
+    background: transparent;
+  }
+  .my-entry-rows {
+    border-left: 1px solid var(--border-hairline);
+  }
+}
+/* チェックの箱はサイトのテーマに合わせる（:root の color-scheme は OS に従い、ダークで白い箱が光った。visual-designer 12/19 P1） */
+[data-theme="dark"] .my-entry-rows {
+  color-scheme: dark;
+}
+[data-theme="light"] .my-entry-rows {
+  color-scheme: light;
+}
+.my-entry-rows__head {
+  flex-wrap: wrap;
+}
+.my-entry-rows__head .my-add-sheet__hint {
+  flex-basis: 100%;
+  margin: 0 0 6px;
+}
+.my-entry-rows__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 13px;
+  cursor: pointer;
+}
+.my-entry-rows__row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand-accent-primary);
+}
