@@ -57,3 +57,17 @@ test("上の行の各選手のセルに「推移›」があり、押すとそ�
   await expect(page).toHaveURL(/tab=extrend&racer_id=\d+/);
   await expect(page.locator(".racer-run-trend, .empty-state").first()).toBeVisible({ timeout: 30000 });
 });
+
+test("/en 375px: 「推移›」は表の幅を広げない（BOA-680 の横スクロール無しを守る）", async ({ page }) => {
+  await mockRuns(page);
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/en" + RACE);
+  await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
+  const links = page.locator(".drt-table a.rbi-trend-link");
+  await expect(links.first()).toBeVisible({ timeout: 30000 });
+  await page.waitForTimeout(1500);
+  const sw = () => page.locator(".rbi-card .drt-table").first().evaluate((el) => el.parentElement.scrollWidth);
+  const withLinks = await sw();
+  await page.addStyleTag({ content: ".rbi-trend-link{display:none !important}" });
+  expect(withLinks).toBeLessThanOrEqual(await sw());
+});

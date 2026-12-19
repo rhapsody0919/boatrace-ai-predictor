@@ -271,11 +271,15 @@
 
 /* 展示と本番の合い方の行の「推移›」（選手別展示タイム推移へ）。押せる高さは44px（点の図の入口） */
 .race-before-info-tab .rbi-trend-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  min-width: 44px;
+  min-width: 0;
+  max-width: 100%;
+  /* 表の列の最小幅に効かせない（375px・英語で6列が横にはみ出すため、BOA-680）。幅はセルいっぱい */
+  contain: inline-size;
+  overflow: hidden;
   font-size: var(--font-size-xs);
   color: var(--brand-accent-primary);
   text-decoration: none;
