@@ -156,7 +156,7 @@ const NO_FINISH_MARKS = new Set(["F", "L", "欠"]);
 function FinishDots({ sel, x, y }) {
   // 点の半径は点の間隔から決める（375px・40走で間隔約6px。目安、根拠なし）。細いときは白抜きの線も細くする
   const gap = sel.length > 1 ? x(1, sel.length) - x(0, sel.length) : 8;
-  const r = Math.min(3.5, Math.max(2, gap / 2 - 0.75));
+  const r = Math.min(3.5, Math.max(2.5, gap / 2 - 0.75));
   return (
     <g className="racer-run-finish">
       {sel.map((p, i) =>
