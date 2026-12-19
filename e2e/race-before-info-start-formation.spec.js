@@ -8,7 +8,7 @@ test.describe.configure({ timeout: 120000 });
 const RACE = "/race/2026-09-21-05-12?tab=beforeInfo";
 
 for (const width of [375, 1440]) {
-  test(`スタート展示の並びを表の後に絵で出し、表の行も残す ${width}px`, async ({ page }) => {
+  test(`スタート展示の並びを表の前に絵で出し、表の行も残す ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE, { waitUntil: "domcontentloaded" });
     const fig = page.locator("#race-before-info-tab .rbi-start-formation");
@@ -23,13 +23,13 @@ for (const width of [375, 1440]) {
     await expect(fig.locator(".rr-formation-caption")).toContainText("出走資格を失わない");
     await expect(fig.locator('g[data-boat="6"]')).toContainText("0.33");
 
-    // 表の後ろに置く（公式の直前情報は艇ごとの表の右にスタート展示を置く）
-    const tableCard = page.locator("#race-before-info-tab .rbi-card").first();
-    const after = await tableCard.evaluate(
-      (card, sel) => Boolean(card.compareDocumentPosition(document.querySelector(sel)) & Node.DOCUMENT_POSITION_FOLLOWING),
+    // 展示の表の上に置く（オーナー 2026-12-19「スタート展示の並びは表の上」。12/15 は表の後ろだった）
+    const tableCard = page.locator("#race-before-info-tab .rbi-card:has(.drt-table)").first();
+    const before = await tableCard.evaluate(
+      (card, sel) => Boolean(card.compareDocumentPosition(document.querySelector(sel)) & Node.DOCUMENT_POSITION_PRECEDING),
       "#race-before-info-tab .rbi-start-formation",
     );
-    expect(after).toBe(true);
+    expect(before).toBe(true);
 
     // 表の「展示進入」「展示ST」の行は外さない
     const labels = page.locator(".drt-table tbody tr .drt-label-cell");

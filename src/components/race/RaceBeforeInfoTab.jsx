@@ -384,6 +384,9 @@ function RaceBeforeInfoTab({
         analysis={analysis}
       />
 
+      {/* スタート展示の並びは展示の表の上（オーナー 2026-12-19） */}
+      <ExhibitionFormation raceId={raceId} analysis={analysis} sortedPlayers={sortedPlayers} />
+
       <section className="rbi-card">
         <DetailTableHeading noMeetComparison={view.noMeetComparison} />
         <RaceBeforeInfoTabTable
@@ -412,8 +415,6 @@ function RaceBeforeInfoTab({
           originalExhibition={originalExhibition}
         />
       </section>
-
-      <ExhibitionFormation raceId={raceId} analysis={analysis} sortedPlayers={sortedPlayers} />
 
       <RaceBeforeInfoTabCards
         focusedBoat={focusedBoat}
