@@ -1,0 +1,12 @@
+{
+  "feature": "決まり手別の1着率ランキング（/racers/technique-ranking）",
+  "released": "2026-12-19",
+  "content": {
+    "static_pages": ["/racers/technique-ranking"],
+    "note_articles": [],
+    "blog_posts": [],
+    "youtube_videos": [],
+    "x_posts": []
+  },
+  "not_applicable": false
+}
