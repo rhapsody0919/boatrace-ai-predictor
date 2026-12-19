@@ -17,10 +17,15 @@
 }
 
 /* 2つ並べ（1024px 以上の 336×280）。大きさは ins の style 属性で決め、ここは並べる向きと間だけ。2つとも埋まらなければ上の規則で枠ごと畳む。
-   pc: 2つを中央に横並び（間 16px。1つだけ埋まったときは、埋まらなかった ins を AdSense が隠すので1つが中央に残る） */
+   pc: 2つを中央に横並び（間 16px。1つだけ埋まったときは、埋まらなかった ins を上の規則で畳んで1つが中央に残る） */
 .ad-slot__row {
   display: flex;
   justify-content: center;
+}
+/* 2つ並べで片方だけ埋まったとき、埋まらなかった ins は畳んで、埋まった1つを中央に残す（隣に空白を残さない。ファン評価 P2）。
+   ins の display は style 属性にあるので !important で上書きする */
+.ad-slot__ins[data-ad-status="unfilled"] {
+  display: none !important;
 }
 .ad-slot__row--pair {
   gap: var(--spacing-4);

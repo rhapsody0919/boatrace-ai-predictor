@@ -51,7 +51,7 @@ test.describe("同意した端末", () => {
                 gapBelow: !next || next.top - b.bottom >= 40,
                 inView: s.left >= 0 && last.right <= document.documentElement.clientWidth,
                 // 2つ並べは横に並び（同じ高さ・左右の順）、置き場の中身の幅に収まる（336×2＋間 16px = 688px）
-                pair: wide ? all.length === 2 && last.left >= s.right && Math.abs(last.top - s.top) < 1 && last.right - s.left <= box.parentElement.getBoundingClientRect().width : all.length === 1,
+                pair: wide ? all.length === 2 && last.left >= s.right && Math.abs(last.top - s.top) < 1 && last.right - s.left <= box.getBoundingClientRect().width : all.length === 1,
               };
             }, above),
           )
