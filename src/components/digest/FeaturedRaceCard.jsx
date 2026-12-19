@@ -39,7 +39,7 @@ const BASELINE_GRADE_LABEL = {
 };
 
 /** 注意度の欄（BOA-822 task 35、フラグの側）。欄が画面に入ったら caution_visible */
-function FeaturedCautionStat({ row }) {
+function FeaturedCautionStat({ row, storm }) {
   const visibleRef = useTodayCautionVisible(row);
   return (
     <div ref={visibleRef} className="featured-race__stat featured-race__stat--caution">
@@ -48,14 +48,17 @@ function FeaturedCautionStat({ row }) {
         {row.in_caution_pct}
         <span className="featured-race__stat-unit">%</span>
       </span>
-      <span className="featured-race__stat-badge">
-        <InCautionBadge level={row.in_caution_level} /> 同じくらいの勝率差の全国の過去{row.in_caution_n.toLocaleString("ja-JP")}件で、1号艇が1着を逃した割合{row.in_caution_base_pct != null && `（全レースでは${row.in_caution_base_pct}%）`}
-      </span>
-      <span className="featured-race__stat-sub">
-        <InCautionBadge level={row.in_caution_level} />{" "}
-        1号艇と、他の艇で一番高い全国勝率の差が同じくらいの全国の過去レース
-        {row.in_caution_n.toLocaleString("ja-JP")}件で、1号艇が1着を逃した割合
-      </span>
+      {storm ? (
+        <span className="featured-race__stat-badge">
+          <InCautionBadge level={row.in_caution_level} /> 同じくらいの勝率差の全国の過去{row.in_caution_n.toLocaleString("ja-JP")}件で、1号艇が1着を逃した割合{row.in_caution_base_pct != null && `（全レースでは${row.in_caution_base_pct}%）`}
+        </span>
+      ) : (
+        <span className="featured-race__stat-sub">
+          <InCautionBadge level={row.in_caution_level} />{" "}
+          1号艇と、他の艇で一番高い全国勝率の差が同じくらいの全国の過去レース
+          {row.in_caution_n.toLocaleString("ja-JP")}件で、1号艇が1着を逃した割合
+        </span>
+      )}
     </div>
   );
 }
@@ -71,8 +74,8 @@ function showFeaturedReason(row, caution) {
 }
 
 /** 当日の値の欄。フラグの側は注意度（無い行は出さない）、外は旧のイン崩れ指数 */
-function FeaturedSignalStat({ row, caution }) {
-  if (caution.enabled) return <FeaturedCautionStat row={row} />;
+function FeaturedSignalStat({ row, caution, storm }) {
+  if (caution.enabled) return <FeaturedCautionStat row={row} storm={storm} />;
   if (!caution.showLegacy || row.volatility_percentile === null) return null;
   return (
     <div className="featured-race__stat">
@@ -174,7 +177,7 @@ function FeaturedRaceCard({ row, resultLine = null }) {
 
         <div className="featured-race__stats">
           {hasRacer && <FeaturedRacerStat row={row} venueName={venueName} gradeLabel={gradeLabel} />}
-          <FeaturedSignalStat row={row} caution={caution} />
+          <FeaturedSignalStat row={row} caution={caution} storm={storm} />
         </div>
         {storm && <p className="featured-race__disclaimer">過去の実績の割合で、今日の結果を保証するものではありません。</p>}
 

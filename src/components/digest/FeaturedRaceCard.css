@@ -217,7 +217,6 @@
   .featured-race--storm .featured-race__stats { max-width: 46rem; }
   .featured-race--storm .featured-race__cta { min-width: 14rem; }
 }
-.featured-race__stat-badge { display: none; }
 .featured-race--storm .featured-race__stat-badge { display: block; margin-top: 0.3rem; }
 
 /* storm の続き: 主役は注意度（金）、まくりは選手名つきの札と母数・会場平均、選んだ基準の1行、断り */
