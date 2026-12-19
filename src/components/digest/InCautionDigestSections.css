@@ -111,6 +111,9 @@
   /* 1号艇が負けた行は「1着は何号艇・決まり手」まで長いので、切らずに折り返す（ファン評価 P1） */
   overflow-wrap: anywhere;
 }
+.today-caution-races__part {
+  white-space: nowrap;
+}
 .today-caution-races__result[data-state="pending"],
 .today-caution-races__result[data-state="cancelled"] {
   color: var(--text-secondary);

@@ -33,17 +33,22 @@ const jaDate = (iso) => {
 /** 1号艇の結果の1行（事実だけ。当たり外れの印は出さない）。結果が出る前の締切前の行は出さず、行を伸ばさない */
 function CautionResult({ result, closed }) {
   if (!result || (!closed && result.state === "pending")) return null;
-  const text =
+  // 「・」の所でだけ折れるよう、区切りごとに折らない塊にする（「2／号艇」「まく／り」と割れない）
+  const parts =
     result.state === "cancelled"
-      ? "中止"
+      ? ["中止"]
       : result.state === "pending"
-        ? "未確定"
-        : `1号艇 ${result.finish == null ? "着なし" : `${result.finish}着`}${
-            result.finish === 1 ? "" : `・1着は${result.winner}号艇`
-          }${result.technique ? `・${result.technique}` : ""}`;
+        ? ["未確定"]
+        : [
+            `1号艇 ${result.finish == null ? "着なし" : `${result.finish}着`}`,
+            ...(result.finish === 1 ? [] : [`1着は${result.winner}号艇`]),
+            ...(result.technique ? [result.technique] : []),
+          ];
   return (
     <span className="today-caution-races__result" data-testid="caution-result" data-state={result.state}>
-      {text}
+      {parts.map((p, i) => (
+        <span key={p} className="today-caution-races__part">{i > 0 && "・"}{p}</span>
+      ))}
     </span>
   );
 }
