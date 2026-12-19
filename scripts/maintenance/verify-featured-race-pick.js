@@ -11,7 +11,7 @@
  *   - 行の形: 選手の無い日は racer_name=null・boat_number=1（結果は1号艇）、選手のある日は選手の欄と reason の無い detail
  */
 import assert from "node:assert/strict";
-import { pickStormRace, stormFeaturedRow } from "../../src/pure/featuredRacePick.js";
+import { featuredRowOf, pickStormRace, stormFeaturedRow } from "../../src/pure/featuredRacePick.js";
 
 const race = (id, over = {}) => ({
   race_id: id, venue_code: 2, race_number: 5, start_time: "14:00", pct: 40, n: 1000, level: "high", round: "other", ...over,
@@ -65,5 +65,19 @@ assert.equal(withRacer.racer_name, "B");
 assert.equal(withRacer.boat_number, 4);
 assert.equal(withRacer.detail.reason, undefined, "朝の保存の理由の文は持ち込まない");
 assert.equal(withRacer.detail.baselineGrade, "ippan");
+
+// 画面の入口: 注意度が使えない日は朝の保存の行のまま、使える日は選んだ行、崩れやすいが0件の日は null
+const legacy = { race_id: "legacy" };
+const notes = (races) => ({ inCaution: { version: 1, through: null, basePct: 45, racesTotal: races.length, counted: races.length, races } });
+const full = (id, over = {}) => ({ ...race(id), pct: 60, ...over });
+const env = { enabled: true, nowHHMM: null, zOf };
+const view = (n) => ({ day: { digest_date: "2026-12-19", notes: n }, sections: {}, featured: legacy });
+assert.equal(featuredRowOf(view(notes([full("a")])), { ...env, enabled: false }), legacy);
+assert.equal(featuredRowOf({ ...view(null), day: null }, env), legacy);
+assert.equal(featuredRowOf(view({}), env), legacy, "過去日でキーが無い");
+assert.equal(featuredRowOf(view({ inCaution: { version: 1, races: "x" } }), env), legacy, "形が不正は朝の保存の行");
+assert.equal(featuredRowOf(view(notes([full("a", { level: "mid" })])), env), null);
+const picked = featuredRowOf(view(notes([full("a")])), env);
+assert.deepEqual({ id: picked.race_id, storm: picked.storm, base: picked.in_caution_base_pct }, { id: "a", storm: true, base: 45 });
 
 console.log("verify-featured-race-pick: OK");

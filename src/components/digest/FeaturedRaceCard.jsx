@@ -90,13 +90,54 @@ function FeaturedSignalStat({ row, caution }) {
   );
 }
 
+function FeaturedRacer({ row }) {
+  return (
+    <div className="featured-race__racer">
+      <span className="featured-race__racer-id" translate="no">
+        {row.racer_id}
+      </span>
+      <span className="featured-race__racer-name" translate="no">
+        <RacerLink racerId={row.racer_id}>{row.racer_name}</RacerLink>
+      </span>
+      <RacerGradeBadge grade={row.grade} />
+      {row.boat_number && <span className="featured-race__boat">枠{row.boat_number}</span>}
+    </div>
+  );
+}
+
+function FeaturedRacerStat({ row, venueName, gradeLabel }) {
+  const metricLabel = (SECTION_LABEL[row.detail?.from] ?? (() => "指標"))(row.course);
+  const venueAvg = row.metric_venue_baseline === null ? null : Number(row.metric_venue_baseline).toFixed(1);
+  const grade = gradeLabel ? `（${gradeLabel}）` : "";
+  return (
+    <div className="featured-race__stat">
+      {/* 出すのは集計した事実だけ。「この会場での見込み」は計算で作った推定値
+          なので載せない（2026-09-24、RateWithBaseline と同じ改訂）。
+          対象範囲（全国／この会場）は必ずラベルに書く */}
+      <span className="featured-race__stat-label featured-race__stat-label--long">{metricLabel}</span>
+      <span className="featured-race__stat-label featured-race__stat-label--short" translate="no">
+        {row.racer_name}の全国の{row.course}コース{row.detail?.from === "makuri" ? "まくり" : "逃げ"}1着率
+      </span>
+      <span className="featured-race__stat-value">
+        {Number(row.metric_value).toFixed(1)}
+        <span className="featured-race__stat-unit">%</span>
+      </span>
+      <span className="featured-race__stat-short">
+        全国{row.sample_size}走
+        {venueAvg !== null && <span className="featured-race__nowrap">／{venueName}{grade}平均 {venueAvg}%</span>}
+      </span>
+      <span className="featured-race__stat-sub">
+        全国{row.sample_size}走ぶん
+        {venueAvg !== null && `／${venueName}の平均${grade} ${venueAvg}%`}
+      </span>
+    </div>
+  );
+}
+
 function FeaturedRaceCard({ row, resultLine = null }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const venueName = t(`venues.${row.venue_code}`);
-  const metricLabel = (SECTION_LABEL[row.detail?.from] ?? (() => "指標"))(
-    row.course,
-  );
   // 過去に書き込んだ行には detail.baselineGrade が無い。その場合はグレードを書かない
   const gradeLabel = BASELINE_GRADE_LABEL[row.detail?.baselineGrade] ?? null;
   const caution = useTodayCaution(row);
@@ -129,50 +170,10 @@ function FeaturedRaceCard({ row, resultLine = null }) {
           )}
         </div>
 
-        {hasRacer && (
-        <div className="featured-race__racer">
-          <span className="featured-race__racer-id" translate="no">
-            {row.racer_id}
-          </span>
-          <span className="featured-race__racer-name" translate="no">
-            <RacerLink racerId={row.racer_id}>{row.racer_name}</RacerLink>
-          </span>
-          <RacerGradeBadge grade={row.grade} />
-          {row.boat_number && (
-            <span className="featured-race__boat">枠{row.boat_number}</span>
-          )}
-        </div>
-        )}
+        {hasRacer && <FeaturedRacer row={row} />}
 
         <div className="featured-race__stats">
-          {hasRacer && (
-          <div className="featured-race__stat">
-            {/* 出すのは集計した事実だけ。「この会場での見込み」は計算で作った推定値
-                なので載せない（2026-09-24、RateWithBaseline と同じ改訂）。
-                対象範囲（全国／この会場）は必ずラベルに書く */}
-            <span className="featured-race__stat-label featured-race__stat-label--long">{metricLabel}</span>
-            <span className="featured-race__stat-label featured-race__stat-label--short" translate="no">
-              {row.racer_name}の全国の{row.course}コース{row.detail?.from === "makuri" ? "まくり" : "逃げ"}1着率
-            </span>
-            <span className="featured-race__stat-value">
-              {Number(row.metric_value).toFixed(1)}
-              <span className="featured-race__stat-unit">%</span>
-            </span>
-            <span className="featured-race__stat-short">
-              全国{row.sample_size}走
-              {row.metric_venue_baseline !== null && (
-                <span className="featured-race__nowrap">／{venueName}{gradeLabel ? `（${gradeLabel}）` : ""}平均 {Number(row.metric_venue_baseline).toFixed(1)}%</span>
-              )}
-            </span>
-            <span className="featured-race__stat-sub">
-              全国{row.sample_size}走ぶん
-              {row.metric_venue_baseline !== null &&
-                `／${venueName}の平均${gradeLabel ? `（${gradeLabel}）` : ""} ${Number(
-                  row.metric_venue_baseline,
-                ).toFixed(1)}%`}
-            </span>
-          </div>
-          )}
+          {hasRacer && <FeaturedRacerStat row={row} venueName={venueName} gradeLabel={gradeLabel} />}
           <FeaturedSignalStat row={row} caution={caution} />
         </div>
         {storm && <p className="featured-race__disclaimer">過去の実績の割合で、今日の結果を保証するものではありません。</p>}

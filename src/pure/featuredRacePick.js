@@ -8,6 +8,8 @@
  * - そのレースにまくりの行があれば選手の事実を添える。無ければ選手の行は出さない（新しい取得はしない）
  */
 
+import { readInCautionNotes } from "./todayInCautionNotes.js";
+
 const ROUND_RANK = { yusho: 2, junyu: 1, other: 0 };
 
 const hhmm = (race) => String(race.start_time ?? "").slice(0, 5);
@@ -65,4 +67,23 @@ export function stormFeaturedRow({ race, makuri }, digestDate, basePct = null) {
   // 選手が無い日の結果は、崩れの対象の1号艇の着順（boat_number=1）で添える
   if (makuri === null) return { ...racePart, section: "featured", storm: true, racer_id: null, racer_name: null, boat_number: 1, detail: { from: "storm" } };
   return { ...makuri, ...racePart, section: "featured", storm: true, detail: { from: "makuri", baselineGrade: makuri.detail?.baselineGrade ?? null } };
+}
+
+/**
+ * 画面が使う注目の行。注意度が使える日は pickStormRace で選び（0件の日は null）、使えない日は朝の保存の行のまま。
+ * 注意度の形が不正（RangeError）なときも朝の保存の行にする（欄の側が失敗として出す）。
+ * @param {{day: {digest_date: string, notes?: unknown}|null, sections: {makuri?: object[]}, featured: object|null}} view
+ * @param {{enabled: boolean, nowHHMM: string|null, zOf: (row: object) => number|null}} env
+ */
+export function featuredRowOf({ day, sections, featured }, { enabled, nowHHMM, zOf }) {
+  if (!enabled || !day) return featured;
+  let ic = null;
+  try {
+    ic = readInCautionNotes(day.notes);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+  }
+  if (ic === null) return featured;
+  const pick = pickStormRace(ic.races, sections.makuri ?? [], zOf, nowHHMM);
+  return pick && stormFeaturedRow(pick, day.digest_date, ic.basePct);
 }
