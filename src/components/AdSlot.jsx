@@ -39,7 +39,7 @@ const AD_SLOTS = {
   todayMid: "7808068055",
 };
 
-// 細いバナーの置き場（スマホ 320×50、1024px 以上 728×90。間は CSS の .ad-slot--banner）
+// 細いバナーの置き場（スマホ 320×50。1024px 以上は 336×280 の2つ並びに替える＝PAIR_PLACEMENTS。オーナー 2026-12-19）。間は CSS の .ad-slot--banner
 const BANNER_PLACEMENTS = new Set(["raceMid"]);
 // 本文の途中の 300×250。中身のカードと取り違えないよう「広告」の札を付け、上下の押せる物から広く離す
 // （オーナー 2026-12-09、visual-designer の審査 P2・P3）
@@ -48,7 +48,7 @@ const MID_PLACEMENTS = new Set(["raceMidRect", "homeMid", "venueMid", "todayMid"
 // 1024px 以上で 336×280 を2つ横に並べる置き場（オーナー 2026-12-19「336×280 を2つ」）。1023px 以下は 300×250 を1つのまま。
 // 一番下の枠はレース詳細（raceEnd）・記事（articleEnd）・トップ（homeEnd）・会場（venueEnd）・/today（todayEnd）の全部。
 // 同じ広告ユニットを2つ。置き場の中身の幅が 336×2＋間（688px）に足りない所はここに入れない（幅は e2e で測る）
-const PAIR_PLACEMENTS = new Set(["raceMidRect", "homeMid", "venueMid", "todayMid", "raceEnd", "articleEnd", "homeEnd", "venueEnd", "todayEnd"]);
+const PAIR_PLACEMENTS = new Set(["raceMidRect", "homeMid", "venueMid", "todayMid", "raceEnd", "articleEnd", "homeEnd", "venueEnd", "todayEnd", "raceMid"]);
 
 // 枠の大きさ。728px は 768px の幅のレース詳細（中身の幅 720px）に入らないので、1024px から
 function adSize(isBanner, wide, pair) {
@@ -85,7 +85,7 @@ export default function AdSlot({ placement }) {
 
   if (!enabled) return null;
   return (
-    <div className={isBanner ? "ad-slot ad-slot--banner" : isMid ? "ad-slot ad-slot--mid" : pair ? "ad-slot ad-slot--end-pair" : "ad-slot"}>
+    <div className={isBanner ? (pair ? "ad-slot ad-slot--banner ad-slot--banner-pair" : "ad-slot ad-slot--banner") : isMid ? "ad-slot ad-slot--mid" : pair ? "ad-slot ad-slot--end-pair" : "ad-slot"}>
       {(isMid || pair) && <span className="ad-slot__label">{t("adSlot.label")}</span>}
       {/* 幅が 1024px をまたいで大きさが変わったら、枠を作り直して広告を取り直す。「広告」の札は2つの上に1つ */}
       <div ref={ref} className={pair ? "ad-slot__row ad-slot__row--pair" : "ad-slot__row"}>

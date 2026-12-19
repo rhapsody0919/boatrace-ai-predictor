@@ -42,7 +42,8 @@
 
 /* 一番下の枠を 1024px 以上で2つ並べるときの札（2つの上に1つ）。幅が広い帯になるので、上下の押せる物から途中の枠と同じだけ離す
    （48px は目安で根拠なし。ファン評価 P2「その他のレースのボタンから32pxしか離れない」） */
-.ad-slot--end-pair {
+.ad-slot--end-pair,
+.ad-slot--banner-pair {
   margin: var(--spacing-12) 0;
   flex-direction: column;
   align-items: center;
