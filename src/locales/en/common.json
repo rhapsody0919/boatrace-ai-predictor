@@ -5592,6 +5592,7 @@
       "sampleAdd": "+ Add",
       "raceTitle": "Add a panel to the race board ({{count}} / {{max}})",
       "raceGroup": {
+        "entry": "Race card",
         "before": "Pre-race & recent",
         "period": "Racer by term",
         "meet": "This meet",

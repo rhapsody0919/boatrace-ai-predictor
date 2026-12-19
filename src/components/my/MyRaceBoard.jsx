@@ -169,7 +169,9 @@ function MyRaceHeader({ raceId }) {
 // 足す板のまとまり（race-board.md §5）。中身のある部品だけを出す（中身の無い部品は「次の版で出す」の枠になる）。
 // 買い目は材料を見終えた後に見るので最後（ファン評価）。中身を RACE_PART_BODIES に入れると板にも出る
 const ADD_GROUPS = [
-  { key: "before", cards: ["myRace.entryTable", "myRace.before", "myRace.recent10"] },
+  // 出走表は直前の情報でないので、まとまりを分けて頭に置く（ファン評価 12/19 P3、取りまとめ 12/19 案 b）
+  { key: "entry", cards: ["myRace.entryTable"] },
+  { key: "before", cards: ["myRace.before", "myRace.recent10"] },
   { key: "period", cards: ["myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },

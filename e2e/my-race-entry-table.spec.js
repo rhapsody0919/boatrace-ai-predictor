@@ -1,6 +1,6 @@
 // /my のレースボードの部品「出走表」（design.md §8 の 4.、オーナー 2026-12-15・12-17）。中身はレース詳細のデータ出走表のまま、
 // 見出しと案内のリンクは出さず（題は部品の枠）、6艇の中の1〜3位を金の濃さ3段で塗る（/my だけ。my-entry-rows/proposal.md §8）。
-// 選んだ行（保存の indicators）だけを表の順のまま描く。足す板の「直前」のまとまりの頭から足せる（行を選ぶ板と一緒に出した、2026-12-19）。録画にある若松9R
+// 選んだ行（保存の indicators）だけを表の順のまま描く。足す板の頭の「出走表」のまとまりから足せる（行を選ぶ板と一緒に出した、2026-12-19）。録画にある若松9R
 import { test, expect } from "./fixtures.js";
 
 const RACE = "2026-10-09-20-09";
@@ -67,11 +67,12 @@ test("選んだ行（indicators）だけを、表の順のまま描く", async (
   await expect(part.locator("tbody tr").first().locator(".drt-label-full")).toHaveText("級別・勝率");
 });
 
-test("足す板から足せる（直前のまとまりの頭）", async ({ page }) => {
+test("足す板の頭の「出走表」のまとまりから足せる", async ({ page }) => {
   test.slow();
   await open(page, null);
   await expect(page.getByTestId("my-race-board")).toBeVisible({ timeout: 20000 });
   await page.getByRole("tablist").getByRole("button", { name: "＋ パネル" }).click();
+  await expect(page.getByRole("dialog").locator(".my-add-sheet__group").first()).toHaveText("出走表");
   const opt = page.getByRole("dialog").locator('[data-card="myRace.entryTable"]');
   await expect(opt).toHaveCount(1);
   await opt.click();
