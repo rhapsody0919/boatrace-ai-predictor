@@ -80,6 +80,36 @@ export async function getOuterAlertDay(date) {
   return { predictions, races, absentRaceIds, entries: entryMapOf(entryRows), finishByRace };
 }
 
+/**
+ * 「今日の AI予想」の材料（全レースの p_win と、レースの情報・欠場）。アラートの無いレースも含む。組み立ては src/pure/todayAiPicks.js
+ * @param {string} date JST の YYYY-MM-DD
+ */
+export async function getAiPicksDay(date) {
+  const { data } = await supabase.from("outer_alert_predictions").select("race_id, p_win").eq("race_date", date).order("race_id");
+  const predictions = assertNotCut(data ?? [], `outer_alert_predictions(${date}, p_win)`);
+  const raceIds = predictions.map((p) => p.race_id);
+  if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set() };
+  const [raceRows, timingRows, resultRows] = await Promise.all([
+    fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
+    fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", raceIds),
+    fetchAllByIn("race_results", "race_id, rank1", "race_id", raceIds),
+  ]);
+  const finished = new Set(resultRows.filter((r) => r.rank1 != null).map((r) => r.race_id));
+  const races = new Map(
+    raceRows.map((r) => [
+      r.race_id,
+      {
+        venue_code: r.venue_code,
+        race_number: r.race_number,
+        start_time: r.start_time,
+        cancelled: isRaceCancelled({ cancellationStatus: r.cancellation_status, result: finished.has(r.race_id) ? { rank1: 1 } : null }),
+      },
+    ]),
+  );
+  const absentRaceIds = new Set(timingRows.filter((t) => t.finish_mark === ABSENT_MARK).map((t) => t.race_id));
+  return { predictions, races, absentRaceIds };
+}
+
 /** race_id→艇番→{name, grade}。名前の姓と名の間の空白（全角2つ等）は1つの全角にそろえる */
 function entryMapOf(entryRows) {
   const entries = new Map();

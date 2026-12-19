@@ -14,14 +14,15 @@ import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
 import TodayFold from "./TodayFold";
-import { getOuterAlertDay } from "../../services/predictionQueries5.js";
+import { getAiPicksDay, getOuterAlertDay } from "../../services/predictionQueries5.js";
 import {
   alertResultLabel as resultLabel,
   judgeAlerts,
   listAlerts,
   splitByDeadline,
 } from "../../pure/outerAlert.js";
-import { alertPhase } from "../../pure/outerAlertPhase.js";
+import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
+import { filterPicks, listPicks, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import "./OuterAlertSection.css";
 
@@ -272,6 +273,102 @@ function TodayLink() {
   );
 }
 
+// 今日の AI予想（承認モック版14、オーナー 2026-12-10）。最初は締切の近い3レースと「残りを見る」（トップも /today も）
+const PICKS_TOP_OPEN = 3;
+const PICKS_EXPLANATION =
+  "朝の出走表と前日までの走から、艇ごとに「1着になる見込み」を計算したものです。艇番の順に並べ、いちばん高い艇を枠で囲んでいます。レースを押すと、2着以内・3着以内の見込みなどを見られます。毎朝1回作り、締切の後は書き換えません。";
+
+function usePicksDay() {
+  const [state, setState] = useState({ status: "loading" });
+  useEffect(() => {
+    let alive = true;
+    getAiPicksDay(getTodayJST())
+      .then((day) => alive && setState({ status: "ok", items: listPicks(day) }))
+      .catch((error) => { console.error("今日の AI予想を読み込めませんでした:", error); if (alive) setState({ status: "error" }); });
+    return () => { alive = false; };
+  }, []);
+  return state;
+}
+
+function PickRow({ it }) {
+  const { t } = useTranslation();
+  const localize = useLocalizedPath();
+  return (
+    <li>
+      <Link to={localize(`/race/${it.race_id}?tab=aiPrediction`)} className="ai-picks__row" data-testid="ai-picks-row">
+        <span className="ai-picks__head">
+          <b className="ai-picks__time">{it.start_time ?? "—"}</b>
+          <span translate="no">{t(`venues.${it.venue_code}`)} {it.race_number}R</span>
+          <span aria-hidden="true" className="ai-picks__go">›</span>
+        </span>
+        <span className="ai-picks__cells">
+          {it.pcts.map((pc, i) => (
+            <span
+              key={i}
+              className={`ai-picks__cell${it.fav === i + 1 ? " ai-picks__cell--fav" : ""}`}
+              role="img"
+              aria-label={`${i + 1}号艇 1着の見込み ${pc}%${it.fav === i + 1 ? "（いちばん高い）" : ""}`}
+            >
+              <BoatBadge n={i + 1} size="sm" />
+              <b>{it.shown[i]}<small>%</small></b>
+              <span className="ai-picks__track"><i style={{ width: `${Math.min(100, pc)}%` }} /></span>
+            </span>
+          ))}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function TodayAiPicks() {
+  const { t } = useTranslation();
+  const localize = useLocalizedPath();
+  const data = usePicksDay();
+  const [chosen, setChosen] = useState(null);
+  const [venue, setVenue] = useState(null);
+  const [expanded, setExpanded] = useState(false);
+  const nowHHMM = getNowHHMMJST();
+  const items = data.status === "ok" ? data.items : []; // 失敗は失敗として出し、偽の「予想なし」にしない
+  const openCount = filterPicks(items, { onlyOpen: true, venue: null, nowHHMM }).length;
+  const onlyOpen = chosen ?? openCount > 0; // 全部の締切の後は、初めから「全部」で開く
+  const shown = filterPicks(items, { onlyOpen, venue, nowHHMM });
+  const visible = expanded ? shown : shown.slice(0, PICKS_TOP_OPEN);
+  const pick = (set, v) => { set(v); setExpanded(false); };
+  return (
+    <section className="outer-alert__card ai-picks" data-testid="ai-picks" id="ai-picks">
+      <h2>
+        今日の AI予想 <TermHintButton termKey="aiPicksLead" explanation={PICKS_EXPLANATION} />
+      </h2>
+      {data.status === "error" && <InlineFetchError message="今日の AI予想を読み込めませんでした" />}
+      {data.status === "loading" && <div aria-busy="true" style={{ minHeight: "28rem" }} />}
+      {data.status === "ok" && items.length === 0 && (
+        <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? "今日の予想は朝（8時ごろ）に出ます。" : "今日の AI予想が出ているレースはありません。"}</p>
+      )}
+      {data.status === "ok" && items.length > 0 && (
+        <>
+          <p className="outer-alert__lead">朝の出走表から計算した1着の見込み（艇番の順・枠はいちばん高い艇）・締切の近い順。欠場・中止のレースは出しません</p>
+          <div className="ai-picks__bar">
+            <div role="group" aria-label="表示するレース">
+              <button type="button" aria-pressed={onlyOpen} onClick={() => pick(setChosen, true)}>締切前 {openCount}R</button>
+              <button type="button" aria-pressed={!onlyOpen} onClick={() => pick(setChosen, false)}>全部 {items.length}R</button>
+            </div>
+            <select aria-label="会場で絞る" value={venue ?? ""} onChange={(e) => pick(setVenue, e.target.value === "" ? null : Number(e.target.value))}>
+              <option value="">場で絞る</option>
+              {venuesOf(items).map((v) => <option key={v} value={v}>{t(`venues.${v}`)}</option>)}
+            </select>
+          </div>
+          {shown.length === 0 ? <p className="outer-alert__empty">この条件のレースはありません。</p> : <ol className="ai-picks__list">{visible.map((it) => <PickRow key={it.race_id} it={it} />)}</ol>}
+          {shown.length > visible.length && <button type="button" className="outer-alert__more ai-picks__expand" onClick={() => setExpanded(true)}>{onlyOpen ? "締切前の" : ""}残り {shown.length - visible.length}R を見る</button>}
+        </>
+      )}
+      <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
+        {t("home.disclaimer")}。舟券の投票は、日本国内に住む20歳以上の方だけができます。{" "}
+        <Link to={localize("/ai-prediction")}>AI予想の仕組みを見る ›</Link>
+      </p>
+    </section>
+  );
+}
+
 /** compact: トップ用（締切の近い3件と /today への入口）。/today は全件 */
 export default function OuterAlertSection({ compact = false }) {
   const data = useTodayAlerts();
@@ -279,6 +376,7 @@ export default function OuterAlertSection({ compact = false }) {
   return (
     // トップ（compact）は2枚とも読み込みの後に入るので、枠に画面の高さを先に取り、下の会場の一覧を初めから画面の外に置く（CLS）
     <div className={compact ? "outer-alert outer-alert--top" : "outer-alert"} id="outer-alert">
+      <TodayAiPicks />
       {data.status === "error" && (
         <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
       )}
