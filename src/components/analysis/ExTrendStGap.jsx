@@ -34,22 +34,25 @@ function GapLine({ runs, t }) {
 
 export default function ExTrendStGap({ racerId, raceId }) {
   const { t } = useTranslation();
-  // undefined=読み込み中、null=失敗、配列=取得済み
-  const [rows, setRows] = useState(undefined);
+  // 結果は取得した時の鍵（選手・再読み込み）と一緒に持つ。鍵が今と違えば読み込み中（effect の中で state を空にしない）
   const [reload, setReload] = useState(0);
+  const key = `${racerId}:${reload}`;
+  const [result, setResult] = useState({ key: null, rows: undefined });
   useEffect(() => {
     let alive = true;
-    setRows(undefined);
     getStRuns(racerId)
-      .then((data) => alive && setRows(data))
+      .then((data) => alive && setResult({ key, rows: data }))
       .catch((err) => {
         console.error("Failed to load ST runs for the exhibition trend:", err);
-        if (alive) setRows(null);
+        if (alive) setResult({ key, rows: null });
       });
     return () => {
       alive = false;
     };
-  }, [racerId, reload]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  // undefined=読み込み中、null=失敗、配列=取得済み
+  const rows = result.key === key ? result.rows : undefined;
 
   if (rows === undefined) return null;
   if (rows === null) return <InlineFetchError onRetry={() => setReload((n) => n + 1)} />;
