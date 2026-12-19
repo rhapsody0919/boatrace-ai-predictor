@@ -9,6 +9,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
+import RacerLabelBundle from "../racer/RacerLabelBundle.jsx";
+import { racerLabelNote, useRacerLabelsByRow } from "../../hooks/useRacerLabelsByRow.js";
 import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import TodayFold from "./TodayFold";
@@ -79,7 +81,7 @@ function Spark({ series }) {
   );
 }
 
-function RookieRow({ it }) {
+function RookieRow({ it, labels }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const first = it.series[0];
@@ -108,6 +110,7 @@ function RookieRow({ it }) {
             <BoatBadge n={it.boat} size="sm" />
             <b translate="no">{it.name}</b> {it.grade}
           </span>
+          <RacerLabelBundle labels={labels} flat />
           {it.runs === 0 ? (
             <small>今日が記録上の初めての走</small>
           ) : (
@@ -144,13 +147,17 @@ function RookieRow({ it }) {
   );
 }
 
-const RookieList = ({ items }) => (
-  <ol className="outer-rookie__list">
-    {items.map((it) => (
-      <RookieRow key={`${it.racer_id}-${it.race_id}`} it={it} />
-    ))}
-  </ol>
-);
+// 新人だけの一覧なので新人の札は出さない（F・L とイン屋だけ）
+function RookieList({ items }) {
+  const labels = useRacerLabelsByRow(items, { rookie: false });
+  return (
+    <ol className="outer-rookie__list">
+      {items.map((it) => (
+        <RookieRow key={`${it.racer_id}-${it.race_id}`} it={it} labels={labels.get(`${it.race_id}:${it.boat}`)} />
+      ))}
+    </ol>
+  );
+}
 
 /** compact: トップ用（3人と /today への入口）。/today は3人と残りを畳む */
 export default function OuterRookieCard({ compact = false }) {
@@ -172,7 +179,7 @@ export default function OuterRookieCard({ compact = false }) {
   return (
     <section className="outer-alert__card" id="outer-rookie" data-testid="outer-rookie-today">
       <h2>
-        今日走る新人 {phase !== "notReady" && items.length > 0 && <TermHintButton termKey="outerRookieReading" explanation={READING_NOTE} />}
+        今日走る新人 {phase !== "notReady" && items.length > 0 && <TermHintButton termKey="outerRookieReading" explanation={`${READING_NOTE}${racerLabelNote({ rookie: false })}`} />}
       </h2>
       {phase === "notReady" ? (
         <p className="outer-alert__empty" data-testid="outer-rookie-not-ready">

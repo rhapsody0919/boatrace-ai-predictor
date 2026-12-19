@@ -3,7 +3,7 @@
 
 import { supabase } from "./supabaseClient";
 import { shapeOriginalExhibition } from "../utils/originalExhibition.js";
-import { isPermissionDeniedError, withCache } from "./core.js";
+import { fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
 import { NON_TERMINAL_PIT_REPORT } from "./raceQueries.js";
 
 /**
@@ -218,5 +218,19 @@ export function getRaceEntryRacers(raceId) {
     undefined,
     // 出走表が出る前の0行は保存しない（出た後も30分残る）
     (players) => players.length > 0,
+  );
+}
+
+/**
+ * 複数レースの出走の、札の束の材料（艇ごとの登録番号・今期のF・L数）を1回でまとめて取る（/today・トップの一覧用）。
+ * 一覧の行は1レース1選手なので、レースごとのフック（useRaceEntryFlyingRows）を行の数だけ呼ばない。
+ * @param {string[]} raceIds
+ * @returns {Promise<Map<string, {racerId: number|null, flying: number|null, late: number|null}>>} キーは `${race_id}:${艇番}`
+ */
+export async function getRaceEntryLabelFacts(raceIds) {
+  if (!supabase || raceIds.length === 0) return new Map();
+  const rows = await fetchAllByIn("race_entries", "race_id, boat_number, racer_id, f_count, l_count", "race_id", raceIds);
+  return new Map(
+    rows.map((r) => [`${r.race_id}:${r.boat_number}`, { racerId: r.racer_id ?? null, flying: r.f_count, late: r.l_count }]),
   );
 }
