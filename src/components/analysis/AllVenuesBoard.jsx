@@ -1,6 +1,6 @@
 /**
  * 全国・全場の表（/winning-technique のタブ、候補④。オーナー 2026-12-04 承認、docs/design/wt-all-venues-board/spec.md）。
- * 全場の出目と全場の決まり手を、全国の行を先頭に24会場を場コード順で並べる（並べ替えない）。375px は縦に積み、
+ * 1段目（全幅）にスリット隊形×コース（AllVenuesSlitCard.jsx、段3）。その下に全場の出目と全場の決まり手を、全国の行を先頭に24会場を場コード順で並べる（並べ替えない）。375px は縦に積み、
  * 上に飛び先。会場名から、その会場を選んだ「出目分布」「決まり手」のタブへ移る（案B の条件）。
  * 書き直しの最中・止まった会場は「—」で出して全国から外す（集計は src/pure/allVenuesBoard.js）。
  * 決まり手の印は良し悪しの色を使わず太字と全国との差（R3）。30件未満の会場は灰の字
@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { getAllVenuesOutcomeBoard } from "../../services/venueQueries3.js";
 import InlineFetchError from "../InlineFetchError";
 import AllVenuesTechniqueCard from "./AllVenuesTechniqueCard";
+import AllVenuesSlitCard from "./AllVenuesSlitCard";
 import { Card, NationalHead, VenueHead } from "./AllVenuesBoardParts";
 import { MIN_N, excludedNames, p1, useAllVenuesBoard } from "../../hooks/useAllVenuesBoard.js";
 import "./AllVenuesBoard.css";
@@ -73,9 +74,11 @@ export default function AllVenuesBoard({ initialVenueCode = null }) {
     <div className="avb">
       <p className="avb-lead">{t("analysisPage.allVenues.lead")}</p>
       <nav className="avb-jump" aria-label={t("analysisPage.allVenues.jumpLabel")}>
+        <a href="#avb-slit">{t("analysisPage.allVenues.jumpSlit")}</a>
         <a href="#avb-outcome">{t("analysisPage.allVenues.jumpOutcome")}</a>
         <a href="#avb-technique">{t("analysisPage.allVenues.jumpTechnique")}</a>
       </nav>
+      <AllVenuesSlitCard t={t} />
       <div className="avb-grid">
         <OutcomeCard lang={lang} t={t} selected={selected} />
         <AllVenuesTechniqueCard lang={lang} t={t} selected={selected} />
