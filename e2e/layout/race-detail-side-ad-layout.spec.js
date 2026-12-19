@@ -43,9 +43,9 @@ test.describe("同意した端末", () => {
     const ad = page.locator(SIDE_AD);
     await expect(ad).toHaveCount(1);
     await expect(ad).toHaveAttribute("data-ad-slot", RACE_SIDE_SLOT);
-    // ページ全体の 300×250 は右の列の枠と一番下の枠（raceEnd）の2つだけ（途中の細いバナーは ad-mid-banner-layout.spec.js）
-    await expect(page.locator(".ad-slot:not(.ad-slot--banner) ins.adsbygoogle")).toHaveCount(2);
-    await expect(page.locator('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]')).toHaveCount(1);
+    // ページ全体の広告は右の列の 300×250 が1つと、一番下の枠（raceEnd）の 336×280 が2つ（途中の細いバナーは ad-mid-banner-layout.spec.js）
+    await expect(page.locator(".ad-slot:not(.ad-slot--banner) ins.adsbygoogle")).toHaveCount(3);
+    await expect(page.locator('.ad-slot ins.adsbygoogle[data-ad-slot="5430153476"]')).toHaveCount(2);
     const expected = { w: 300, h: 250, belowNow: true, insideSide: true, notClipped: true };
     for (const theme of ["light", "dark"]) {
       await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
@@ -80,10 +80,10 @@ test.describe("同意した端末", () => {
     test.skip(page.viewportSize().width >= 1800, viewportSkipReason("1799px 以下だけの並び"));
     await openRace(page);
     await expect(page.locator(".race-pc__side")).toHaveCount(0);
-    // 300×250 はページの一番下の枠（raceEnd）だけが残る（途中の細いバナーは別）
+    // 広告はページの一番下の枠（raceEnd）だけが残る（1024px 以上は 336×280 が2つ、未満は 300×250 が1つ。途中の細いバナーは別）
     const big = page.locator(".ad-slot:not(.ad-slot--banner) ins.adsbygoogle");
-    await expect(big).toHaveCount(1);
-    await expect(big).toHaveAttribute("data-ad-slot", "5430153476");
+    await expect(big).toHaveCount(page.viewportSize().width >= 1024 ? 2 : 1);
+    await expect(big.first()).toHaveAttribute("data-ad-slot", "5430153476");
   });
 });
 
