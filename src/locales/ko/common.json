@@ -3810,6 +3810,7 @@
       "avgTimeHeader": "과거 평균 전시 타임",
       "legend": "전시 타임",
       "yAxis": "전시 타임 (초)",
+      "backToRace": "← 이 경주의 직전 정보로 돌아가기",
       "finishNote": "세로축은 위쪽일수록 전시가 빠름. 채운 점 = 3착 이내, 빈 점 = 4〜6착 (F·L·결장은 점 없음). 이 선수의 최근 90일 실적이며 향후 결과를 보장하지 않습니다",
       "reliabilityValue": "{{pct}}% ({{n}}회 중 {{in3}}회)",
       "reliabilityRunsOnly": "— ({{n}}회)",

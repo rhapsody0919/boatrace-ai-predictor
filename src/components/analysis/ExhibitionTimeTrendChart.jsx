@@ -6,6 +6,7 @@
  * 推移は1走1点（T-27、オーナー 2026-12-03 承認）。選手ページの展示タイムの推移（P-31）と同じ部品 RacerRunTrend で描く。
  * 日平均の線は同じ日の別の会場の走を混ぜ、押してもどの走か分からなかった
  */
+import { Link } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { getRaceExhibitionTimeBreakdown } from "../../services/raceQueries2.js";
@@ -173,6 +174,7 @@ function ExTrendDrillDown({
   setDrillDownRacer,
   runs: allRuns,
   raceId,
+  fromRace,
   t,
 }) {
   // 表の「過去の平均展示タイム」と同じく、選んだレースより前の走だけ（展示の後に開いても当日の走を混ぜない）
@@ -186,6 +188,12 @@ function ExTrendDrillDown({
       : null;
   return (
     <>
+      {/* 直前情報の「推移›」から来たときだけ、元のレースの直前情報タブへ戻る入口を置く（段4b の続き） */}
+      {fromRace && (
+        <Link className="racer-page-link ex-trend-back-to-race" to={`/race/${raceId}?tab=beforeInfo`}>
+          {t("analysis.exTrend.backToRace")}
+        </Link>
+      )}
       <DrillDownHeader
         onBack={() => setDrillDownRacer(null)}
         backLabel={t("analysis.backToList")}
@@ -317,6 +325,7 @@ function ExhibitionTimeTrendChart({
 }) {
   const { t } = useTranslation();
   const firstRacer = useRef(initialRacerId);
+  const fromRace = initialRacerId != null;
   const {
     venues,
     selectedVenue,
@@ -391,6 +400,7 @@ function ExhibitionTimeTrendChart({
           bestAvgTimeBoats={bestAvgTimeBoats}
           runs={trendData}
           raceId={selectedRace}
+          fromRace={fromRace}
           t={t}
         />
       )}

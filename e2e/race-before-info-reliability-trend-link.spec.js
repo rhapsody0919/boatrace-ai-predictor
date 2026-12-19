@@ -71,3 +71,24 @@ test("/en 375px: 「推移›」は表の幅を広げない（BOA-680 の横ス�
   await page.addStyleTag({ content: ".rbi-trend-link{display:none !important}" });
   expect(withLinks).toBeLessThanOrEqual(await sw());
 });
+
+test("「推移›」で開いた推移から「このレースの直前情報に戻る」でレースの直前情報タブへ戻れる", async ({ page }) => {
+  await mockRuns(page);
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto(RACE);
+  await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
+  const links = page.locator(".drt-table a.rbi-trend-link");
+  await expect(links.first()).toBeVisible({ timeout: 30000 });
+  await links.first().click();
+  const back = page.locator("a.ex-trend-back-to-race");
+  await expect(back).toBeVisible({ timeout: 30000 });
+  await expect(back).toHaveAttribute("href", "/race/2026-09-29-16-12?tab=beforeInfo");
+  await back.click();
+  await expect(page).toHaveURL(/\/race\/2026-09-29-16-12\?tab=beforeInfo/);
+  await expect(page.locator('.race-tabs-btn[data-tab-id="beforeInfo"].is-active')).toBeVisible({ timeout: 30000 });
+});
+
+test("深いリンクでなく、一覧から選んだ推移には「レースへ戻る」を出さない", async ({ page }) => {
+  await page.goto("/winning-technique?tab=extrend");
+  await expect(page.locator("a.ex-trend-back-to-race")).toHaveCount(0);
+});

@@ -3819,6 +3819,7 @@
       "avgTimeHeader": "Avg. past exhibition time",
       "legend": "Exhibition time",
       "yAxis": "Exhibition time (sec)",
+      "backToRace": "← Back to this race's Just Before tab",
       "finishNote": "Vertical axis: higher = faster exhibition. Filled dot = finished top 3, open dot = 4th-6th (F, L and absent races have no dot). Past 90 days for this racer only; not a guarantee of future results",
       "reliabilityValue": "{{pct}}% ({{in3}} of {{n}} races)",
       "reliabilityRunsOnly": "— ({{n}} races)",

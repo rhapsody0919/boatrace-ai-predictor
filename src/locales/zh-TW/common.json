@@ -3810,6 +3810,7 @@
       "avgTimeHeader": "過去的平均展示時間",
       "legend": "展示時間",
       "yAxis": "展示時間（秒）",
+      "backToRace": "← 返回此場比賽的直前資訊",
       "finishNote": "縱軸越上方展示越快。實心點＝前3名，空心點＝第4〜6名（F、L、缺賽的出賽不標點）。僅為此選手過去90天的實績，不保證今後結果",
       "reliabilityValue": "{{pct}}%（{{n}}場中{{in3}}次）",
       "reliabilityRunsOnly": "—（{{n}}場）",
