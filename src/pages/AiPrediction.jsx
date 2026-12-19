@@ -12,6 +12,7 @@ import {
   backtestPeriod,
 } from "../pure/aiPredictionPage.js";
 import { TodayAlerts, YesterdayAlerts } from "../components/aiPrediction/AiPredictionAlertDays.jsx";
+import AiPredictionPicks from "../components/aiPrediction/AiPredictionPicks.jsx";
 import AiPredictionLive from "../components/aiPrediction/AiPredictionLive.jsx";
 import "./AiPrediction.css";
 
@@ -163,6 +164,7 @@ export default function AiPrediction() {
           <TodayAlerts />
           <YesterdayAlerts />
         </div>
+        <AiPredictionPicks />
         <div className="ai-pred__pair">
           <AiPredictionLive />
           <div className="ai-pred__stack">

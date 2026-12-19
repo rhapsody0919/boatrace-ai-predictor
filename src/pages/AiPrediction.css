@@ -259,3 +259,17 @@
 .ai-pred__fold > :last-child {
   margin-bottom: 1rem;
 }
+
+/* 当たった割合の表: 件数の少ない行の割合は灰色。「つまり」の文は表の下に並べる */
+.ai-pred__grey {
+  color: var(--text-muted);
+}
+
+.ai-pred__tsumari {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+}
+
+.ai-pred__tsumari li {
+  margin-bottom: 0.25rem;
+}

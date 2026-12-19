@@ -103,7 +103,7 @@ export function getOuterAlertRecentDaily() {
     async () => {
       const { data } = await supabase
         .from("outer_alert_daily")
-        .select("race_date, boats, alerts")
+        .select("race_date, boats, alerts, picks")
         .order("race_date", { ascending: false })
         .limit(31);
       return data ?? [];
