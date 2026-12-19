@@ -2635,6 +2635,7 @@
     "rowReliabilityLower": "전시 타임 5〜6위→3착 이내",
     "rowStGap": "본경주 ST−전시 ST",
     "reliabilityRuns": "{{n}}회 중 {{in3}}회",
+    "reliabilityTrendLink": "추이›",
     "reliabilityRunsOnly": "{{n}}회",
     "reliabilityFailed": "가져올 수 없음",
     "stGapLater": "본경주가 느림",

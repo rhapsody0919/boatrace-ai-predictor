@@ -2635,6 +2635,7 @@
     "rowReliabilityLower": "展示時間第5〜6名→前3名",
     "rowStGap": "正式ST−展示ST",
     "reliabilityRuns": "{{n}}場中{{in3}}次",
+    "reliabilityTrendLink": "走勢›",
     "reliabilityRunsOnly": "{{n}}場",
     "reliabilityFailed": "無法取得",
     "stGapLater": "正式較慢",

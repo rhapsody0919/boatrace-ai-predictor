@@ -2641,6 +2641,7 @@
     "rowReliabilityLower": "Exhibition time 5th-6th → top 3",
     "rowStGap": "Race ST − exhibition ST",
     "reliabilityRuns": "{{in3}} of {{n}} races",
+    "reliabilityTrendLink": "Trend›",
     "reliabilityRunsOnly": "{{n}} races",
     "reliabilityFailed": "Unavailable",
     "stGapLater": "Race is later",

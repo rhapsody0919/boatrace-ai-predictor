@@ -1981,6 +1981,7 @@
     "rowReliabilityLower": "展示タイム5〜6位→3着内",
     "rowStGap": "本番ST−展示ST",
     "reliabilityRuns": "{{n}}走中{{in3}}回",
+    "reliabilityTrendLink": "推移›",
     "reliabilityRunsOnly": "{{n}}走",
     "reliabilityFailed": "取得できません",
     "stGapLater": "本番が遅め",
