@@ -5496,7 +5496,38 @@
         "empty": "이 레이스의 출주표가 없음",
         "rank": "{{rank}}위",
         "legendRank": "6정 중 1~3위(진할수록 위)",
-        "legendRing": "1착과의 관계를 확인한 1위"
+        "legendRing": "1착과의 관계를 확인한 1위",
+        "rows": {
+          "open": "행 선택",
+          "sub": "{{shown}}/{{total}}행",
+          "title": "행 선택 ({{shown}}/{{total}}행)",
+          "reset": "모든 행으로 되돌리기",
+          "last": "1행 이상 선택해 주세요",
+          "failed": "저장하지 못했습니다. 브라우저의 저장 공간을 확인해 주세요",
+          "locked": "새 버전에서 저장한 배치라 여기서는 바꿀 수 없습니다",
+          "group": {
+            "racer": "선수",
+            "motor": "모터",
+            "start": "스타트",
+            "course": "코스",
+            "meet": "이번 시리즈·당일"
+          },
+          "row": {
+            "winRate": "급별·승률",
+            "localWinRate": "당지 승률",
+            "twoRate": "전국 2연대율",
+            "form": "승률 변화",
+            "motor": "모터 2연대율",
+            "avgSt": "평균 ST(공식)",
+            "avgSt30": "평균 ST(최근 30주)",
+            "st": "ST 안정도",
+            "expectedCourseWinRate": "예상 코스 1착률",
+            "nigeNigashi": "도주율·도주 허용률",
+            "prevResult": "이번 시리즈 전 레이스",
+            "todayWeight": "당일 체중",
+            "returnRate": "단승 회수율"
+          }
+        }
       },
       "recent10": {
         "placeholder": "내용은 다음 버전에서 제공합니다",

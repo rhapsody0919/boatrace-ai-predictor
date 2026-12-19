@@ -118,3 +118,30 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* 「行を選ぶ」の板（MyEntryRowSheet.jsx）。殻は MyAddSheet.css。暗幕は透明にして、押すたびに変わる表を見せる（visual-designer 12/15 P1）
+   pc: 殻と同じ（768px 以上は右から 420px） */
+.my-entry-rows__open {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.my-entry-rows__dim {
+  background: transparent;
+}
+.my-entry-rows__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 13px;
+  cursor: pointer;
+}
+.my-entry-rows__row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand-accent-primary);
+}
