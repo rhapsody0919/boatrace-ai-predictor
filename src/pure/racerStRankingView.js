@@ -1,3 +1,5 @@
+import { F_COUNT_RELIABLE_FROM, officialPeriodKey } from "./racerLatestEntry.js";
+
 /**
  * スタートの速さランキングの画面用の純関数（軸・帯の位置・値の文字・全艇の平均）。
  * 計算の本体は src/pure/racerStRanking.js。軸の端は目安（根拠なし）で、全員で同じ軸にする（承認 2026-12-11 のモック v2）。
@@ -56,4 +58,20 @@ export function matchesRankingQuery(item, name, query) {
   if (q === "") return true;
   if (/^\d+$/.test(q)) return String(item.racerId).startsWith(q);
   return (name ?? "").replace(/\s+/g, "").includes(q);
+}
+
+/**
+ * 行の今期の F の本数。f_count は最新の出走表の値で f_count_date はその日。
+ * 値が無い・取り始め（F_COUNT_RELIABLE_FROM）より前・今期でない日の行は null（0 とは書かない。画面は印を付けない）。
+ * 期の判定は src/pure/racerLatestEntry.js の latestEntryLine と同じ
+ * @param {{f_count?: number|string|null, f_count_date?: string|null}} row racer_st_ranking の行
+ * @param {string} today JST の今日（YYYY-MM-DD）
+ * @returns {number|null}
+ */
+export function rankingFCount(row, today) {
+  if (row.f_count == null || row.f_count_date == null) return null;
+  const date = String(row.f_count_date).slice(0, 10);
+  if (date < F_COUNT_RELIABLE_FROM || officialPeriodKey(date) !== officialPeriodKey(today)) return null;
+  const n = Number(row.f_count);
+  return Number.isInteger(n) && n >= 0 ? n : null;
 }
