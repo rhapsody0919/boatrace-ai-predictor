@@ -252,6 +252,23 @@ tr.racer-vc-row-highlight td:first-child {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* 展示STと本番STの重ね（展示と本番の合い方 段5） */
+.racer-run-st {
+  margin-top: var(--spacing-6);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--border-hairline);
+}
+/* 承認は「色は付けない」。部品の既定の金（6艇の中の最良の意味）は、この節では本番の点に使わず文字の色にする */
+.racer-run-st .strd-ac {
+  fill: var(--text-primary);
+}
+.racer-run-st .strd-key-ac {
+  background: var(--text-primary);
+}
+.racer-run-st-heading {
+  margin: 0;
+  font-size: var(--font-size-base);
+}
 /* トップST の金の印（STの推移、オーナー承認 2026-12-10 のモック v5）。金は6艇の中の最良の色 */
 .racer-run-top-dot {
   fill: var(--brand-accent-primary);

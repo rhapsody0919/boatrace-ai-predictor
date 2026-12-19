@@ -3822,6 +3822,9 @@
       "finishNote": "Vertical axis: higher = faster exhibition. Filled dot = finished top 3, open dot = 4th-6th (F, L and absent races have no dot). Past 90 days for this racer only; not a guarantee of future results",
       "reliabilityValue": "{{pct}}% ({{in3}} of {{n}} races)",
       "reliabilityRunsOnly": "— ({{n}} races)",
+      "stGapHeading": "Exhibition ST vs race ST (per race)",
+      "stGapMean": "Average race − exhibition: {{value}} s ({{note}}, {{n}} races)",
+      "stGapNone": "Not enough races for an average ({{n}} races; shown from 30)",
       "note": "💡 Click a table row to see that racer's exhibition time trend. The highlighted row is the racer with the fastest average past exhibition time in this race. Exhibition times differ by venue, so tap a point on the trend to see which venue that run was at."
     },
     "techProfile": {

@@ -17,6 +17,7 @@ import { NARROW_CHART_RUNS } from "../racer/racerPerformanceView.js";
 import { bestOf } from "../../utils/bestOf";
 import { tierRatesOf } from "../../pure/exhibitionReliability.js";
 import TermHintButton from "../race/TermHintButton";
+import ExTrendStGap from "./ExTrendStGap";
 import DrillDownHeader from "./DrillDownHeader";
 import "./MotorConditionChart.css";
 import "../racer/RacerPerformanceStats.css";
@@ -219,6 +220,7 @@ function ExTrendDrillDown({
         <div className="empty-state">{t("analysis.racerTrendEmpty")}</div>
       )}
       {runs.length > 0 && <ExTrendReliability runs={runs} t={t} />}
+      <ExTrendStGap racerId={drillDownRacer} raceId={raceId} />
     </>
   );
 }
