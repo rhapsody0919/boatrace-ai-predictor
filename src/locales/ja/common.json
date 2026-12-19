@@ -5578,6 +5578,7 @@
       "sampleAdd": "＋足す",
       "raceTitle": "レースボードにパネルを足す（{{count}} / {{max}}）",
       "raceGroup": {
+        "entry": "出走表",
         "before": "直前・直近",
         "period": "選手の期別",
         "meet": "今節",
