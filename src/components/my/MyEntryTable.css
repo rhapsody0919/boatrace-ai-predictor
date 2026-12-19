@@ -143,10 +143,6 @@
 [data-theme="light"] .my-entry-rows {
   color-scheme: light;
 }
-/* PC で板を開くと部品を上へ寄せる。上に止まるサイトの見出しに題が隠れないよう間を取る（目安 72px、見出しの高さ 64px の撮りから） */
-.my-part:has(.my-entry-table) {
-  scroll-margin-top: 72px;
-}
 .my-entry-rows__head {
   flex-wrap: wrap;
 }

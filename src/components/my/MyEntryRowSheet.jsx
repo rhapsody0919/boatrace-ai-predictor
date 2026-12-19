@@ -52,9 +52,11 @@ function useSheetFocus(closeRef, onCloseRef) {
 export function MyEntryRowsButton({ item }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  // PC は開くときに部品を画面の上へ寄せ、板の左に表を見せる（proposal.md §7 の P1）
+  // PC は開くときに部品を画面の上へ寄せ、板の左に表を見せる（proposal.md §7 の P1）。
+  // 上に止まるサイトの見出しに題が隠れないよう間を取る（目安 72px、見出しの高さ 64px の撮りから）
   const onOpen = (e) => {
-    if (isWide()) e.currentTarget.closest(".my-part")?.scrollIntoView({ block: "start" });
+    const part = e.currentTarget.closest(".my-part");
+    if (isWide() && part) window.scrollTo({ top: window.scrollY + part.getBoundingClientRect().top - 72 });
     setOpen(true);
   };
   return (
