@@ -325,7 +325,7 @@ function ExhibitionTimeTrendChart({
 }) {
   const { t } = useTranslation();
   const firstRacer = useRef(initialRacerId);
-  const fromRace = initialRacerId != null;
+  const fromRace = initialRacerId != null && initialRaceId != null;
   const {
     venues,
     selectedVenue,
