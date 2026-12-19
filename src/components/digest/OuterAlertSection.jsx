@@ -320,19 +320,41 @@ function PickRow({ it }) {
   );
 }
 
-function TodayAiPicks({ data }) {
+/** 絞り・一覧・「残りを見る」（状態はここ）。items は1件以上 */
+function PicksList({ items, nowHHMM }) {
   const { t } = useTranslation();
-  const localize = useLocalizedPath();
   const [chosen, setChosen] = useState(null);
   const [venue, setVenue] = useState(null);
   const [expanded, setExpanded] = useState(false);
-  const nowHHMM = getNowHHMMJST();
-  const items = data.status === "ok" ? data.items : []; // 失敗は失敗として出し、偽の「予想なし」にしない
   const openCount = filterPicks(items, { onlyOpen: true, venue: null, nowHHMM }).length;
   const onlyOpen = chosen ?? openCount > 0; // 全部の締切の後は、初めから「全部」で開く
   const shown = filterPicks(items, { onlyOpen, venue, nowHHMM });
   const visible = expanded ? shown : shown.slice(0, PICKS_TOP_OPEN);
   const pick = (set, v) => { set(v); setExpanded(false); };
+  return (
+    <>
+      <p className="outer-alert__lead">朝の出走表から計算した1着の見込み（艇番の順・枠はいちばん高い艇）・締切の近い順。欠場・中止のレースは出しません</p>
+      <div className="ai-picks__bar">
+        <div role="group" aria-label="表示するレース">
+          <button type="button" aria-pressed={onlyOpen} onClick={() => pick(setChosen, true)}>締切前 {openCount}R</button>
+          <button type="button" aria-pressed={!onlyOpen} onClick={() => pick(setChosen, false)}>全部 {items.length}R</button>
+        </div>
+        <select aria-label="会場で絞る" value={venue ?? ""} onChange={(e) => pick(setVenue, e.target.value === "" ? null : Number(e.target.value))}>
+          <option value="">場で絞る</option>
+          {venuesOf(items).map((v) => <option key={v} value={v}>{t(`venues.${v}`)}</option>)}
+        </select>
+      </div>
+      {shown.length === 0 ? <p className="outer-alert__empty">この条件のレースはありません。</p> : <ol className="ai-picks__list">{visible.map((it) => <PickRow key={it.race_id} it={it} />)}</ol>}
+      {shown.length > visible.length && <button type="button" className="outer-alert__more ai-picks__expand" onClick={() => setExpanded(true)}>{onlyOpen ? "締切前の" : ""}残り {shown.length - visible.length}R を見る</button>}
+    </>
+  );
+}
+
+function TodayAiPicks({ data }) {
+  const { t } = useTranslation();
+  const localize = useLocalizedPath();
+  const nowHHMM = getNowHHMMJST();
+  const items = data.status === "ok" ? data.items : []; // 失敗は失敗として出し、偽の「予想なし」にしない
   return (
     <section className="outer-alert__card ai-picks" data-testid="ai-picks" id="ai-picks">
       <h2>
@@ -343,23 +365,7 @@ function TodayAiPicks({ data }) {
       {data.status === "ok" && items.length === 0 && (
         <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? "今日の予想は朝（8時ごろ）に出ます。" : "今日の AI予想が出ているレースはありません。"}</p>
       )}
-      {data.status === "ok" && items.length > 0 && (
-        <>
-          <p className="outer-alert__lead">朝の出走表から計算した1着の見込み（艇番の順・枠はいちばん高い艇）・締切の近い順。欠場・中止のレースは出しません</p>
-          <div className="ai-picks__bar">
-            <div role="group" aria-label="表示するレース">
-              <button type="button" aria-pressed={onlyOpen} onClick={() => pick(setChosen, true)}>締切前 {openCount}R</button>
-              <button type="button" aria-pressed={!onlyOpen} onClick={() => pick(setChosen, false)}>全部 {items.length}R</button>
-            </div>
-            <select aria-label="会場で絞る" value={venue ?? ""} onChange={(e) => pick(setVenue, e.target.value === "" ? null : Number(e.target.value))}>
-              <option value="">場で絞る</option>
-              {venuesOf(items).map((v) => <option key={v} value={v}>{t(`venues.${v}`)}</option>)}
-            </select>
-          </div>
-          {shown.length === 0 ? <p className="outer-alert__empty">この条件のレースはありません。</p> : <ol className="ai-picks__list">{visible.map((it) => <PickRow key={it.race_id} it={it} />)}</ol>}
-          {shown.length > visible.length && <button type="button" className="outer-alert__more ai-picks__expand" onClick={() => setExpanded(true)}>{onlyOpen ? "締切前の" : ""}残り {shown.length - visible.length}R を見る</button>}
-        </>
-      )}
+      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} />}
       {data.status !== "loading" && (
         <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
           {t("home.disclaimer")}。{" "}
