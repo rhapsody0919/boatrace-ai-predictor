@@ -470,6 +470,10 @@
   margin-bottom: 1rem;
 }
 
+.racer-page-link.ex-trend-back-to-race {
+  display: block;
+}
+
 .racer-page-link:hover {
   text-decoration: underline;
 }
