@@ -9,7 +9,7 @@ const row = (id, top, extra = {}) => ({
   window_start: dayShift(-150), window_end: dayShift(-1), window_size: 90, rule_version: 1, ...extra,
 });
 
-test("F1・F2 の印が出て、F0・値なし・前の期の値には出ず、取れていない人数が注記に出る", async ({ page }) => {
+test("F の印が出て、F0・値なし・前の期の値には出ず、載りが無い人数が注記に出る", async ({ page }) => {
   const today = e2eTodayJST();
   const rows = [
     row(7001, 80, { f_count: 1, f_count_date: today }),
@@ -28,5 +28,5 @@ test("F1・F2 の印が出て、F0・値なし・前の期の値には出ず、�
   await expect(list.nth(1).locator(".flying-badge")).toHaveText("F2");
   await expect(list.nth(1).locator(".flying-badge")).toHaveClass(/is-f2/);
   for (const i of [2, 3, 4]) await expect(list.nth(i).locator(".flying-badge")).toHaveCount(0);
-  await expect(page.getByText("取れていない2人は")).toBeVisible();
+  await expect(page.getByText("載りが無い2人（")).toBeVisible();
 });

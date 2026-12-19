@@ -107,7 +107,13 @@ function Notes({ ageNotice, hiddenCount, fUnknownCount, periodStart }) {
           直近1年に{RANKING_WINDOW}走がそろわない{hiddenCount}人（新人・長期休養明けなど）は載せていない。選手ページで直近30走を見られる
         </li>
         <li>
-          名前の横の F1・F2 は、出走表に載っている今期（{dateJa(periodStart)}から）のフライング本数（印が無い選手は F なし）。出走表の日は選手ごとに違い、その日より後に切った F は入らない（節の最終日の F は次の節の出走表まで反映されない）。今期の出走表が取れていない{fUnknownCount}人は、F の有無が分からないので印を付けていない
+          名前の横の F の数字（F1・F2・F3）は、出走表に載っている今期（{dateJa(periodStart)}から）のフライング本数。印が無い選手は F なし（下に書いた、出走表に今期の載りが無い{fUnknownCount}人を除く）
+        </li>
+        <li>
+          F の数は選手ごとの最新の出走表の時点のもの。その日より後に切った F は入らず、節の最終日の F は次の節の出走表まで反映されない。順位は F を切る前の走も含めた直近{RANKING_WINDOW}走で決めている
+        </li>
+        <li>
+          今期の出走表に載りが無い{fUnknownCount}人（期の初めで今期まだ走っていない選手・休養中など）は、F の有無を印で示せないので印を付けていない
         </li>
         <li>過去の{RANKING_WINDOW}走の実績で、今後の結果を保証するものではありません</li>
       </ul>
@@ -141,6 +147,7 @@ function Controls({ metric, racerClass, query, onMetric, onClass, onQuery }) {
       </div>
       <div className="st-rank__legend">
         <span className="st-rank__nb"><span className="st-rank__legend-dot" /> この選手</span>
+        <span className="st-rank__nb"><FlyingBadge count={1} /> 今期のフライング本数（F1・F2…）</span>
         <span className="st-rank__nb"><span className="st-rank__legend-band" /> ぶれ幅（95%）。重なれば差は言えない</span>
         <details className="st-rank__hint">
           <summary aria-label="ぶれ幅の読み方">?</summary>
