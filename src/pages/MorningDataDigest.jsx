@@ -345,7 +345,7 @@ function NotesSection({ day }) {
 
 function GeneratedDigest({ view, t, isToday }) {
   const { sections, day, featured, nigashiList, nigashiCourse3 } = view;
-  const { resultLine, confirmedOf, error } = useDigestResultLines(view, isToday);
+  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, error } = useDigestResultLines(view, isToday);
   return (
     <>
       {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
@@ -353,7 +353,7 @@ function GeneratedDigest({ view, t, isToday }) {
       {featured && <FeaturedRaceCard row={featured} resultLine={resultLine("featured", featured)} />}
 
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
-      {isInCautionEnabled() && day && <TodayInCaution day={day} />}
+      {isInCautionEnabled() && day && <TodayInCaution day={day} resultOf={cautionResult} confirmedOf={cautionConfirmed} />}
 
       {/* 途中の広告は注意度の一覧を読み終えた後、選手の節の前の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
       <AdSlot placement="todayMid" />
