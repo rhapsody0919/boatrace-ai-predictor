@@ -35,6 +35,12 @@ assert.deepEqual(
   { 1: 1, 3: 2, 4: 3 },
 );
 
+// 走数が30走未満の値（回収率の 9走の 117% 等）は順位に入れない。走数の無い値（n: null）は入れる
+assert.deepEqual(
+  ranks(row("returnRate", [[1, 82, { n: 17 }], [2, 117, { n: 9 }], [3, 86, { n: 30 }], [4, 120, { n: 45 }], [5, 70, { n: 60 }], [6, 95, { n: null }]])),
+  { 4: 1, 6: 2, 3: 3 },
+);
+
 // 差が無い（全部同じ・値が1つ以下）・取得中は塗らない
 assert.deepEqual(ranks(row("winRate", [[1, 6], [2, 6], [3, 6]])), {});
 assert.deepEqual(ranks(row("winRate", [[1, 6], [2, null]])), {});

@@ -98,9 +98,13 @@ const RANKED_ROWS = Object.freeze({
   returnRate: "racer.winReturnRate.waku180d",
 });
 
+// 走数（値の n）がこれより少ない値は順位に入れない（案 §8。/my の率の決まり 11/24 の線で、順位を外す線としての根拠は無い。目安）。
+// 走数を持つ行は今は回収率だけ（1レースの大穴で大きく動き、9走の 117% が「良い数字」に塗られた。ファン評価 12/19 P1）
+const MIN_RANK_RUNS = 30;
+
 /**
  * 行の 1〜3位 → Map<艇番, 1|2|3>。表示の桁で比べ、同じ値は同じ順位（競技の順位 1・1・3）、3位までは全部。
- * 値の無い艇・比べから外す艇（hidden。自社の名前の行で公式の値に落ちたモーター）は順位に入れない。
+ * 値の無い艇・比べから外す艇（hidden。自社の名前の行で公式の値に落ちたモーター）・走数が30走未満の値は順位に入れない。
  * 取得中の行・色を付けない行・差の無い行（値が1つ以下か全部同じ）は空
  */
 export function entryRowRanks(row) {
@@ -108,7 +112,7 @@ export function entryRowRanks(row) {
   if (!def || row.loading || !(row.values instanceof Map)) return new Map();
   const { direction, digits } = def.compare;
   const values = [...row.values]
-    .filter(([, v]) => typeof v?.value === "number" && Number.isFinite(v.value) && !v.hidden && !(row.mixed && v.source !== "own"))
+    .filter(([, v]) => typeof v?.value === "number" && Number.isFinite(v.value) && !v.hidden && !(row.mixed && v.source !== "own") && !(typeof v.n === "number" && v.n < MIN_RANK_RUNS))
     .map(([boat, v]) => ({ boat, value: Number(v.value.toFixed(digits)) }));
   if (new Set(values.map((c) => c.value)).size < 2) return new Map();
   const better = (a, b) => (direction === "min" ? a < b : a > b);
