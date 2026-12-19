@@ -180,13 +180,14 @@ function DigestStateNotice({ loading, hasFailed, digest, isToday, onRetry }) {
   );
 }
 
-function NigeSection({ sections, day, t, resultLine }) {
+function NigeSection({ sections, day, t, resultLine, confirmedOf }) {
   return (
     <DigestSection
       title={MORNING_DIGEST_SECTION_BY_KEY.nige.title}
       description={MORNING_DIGEST_SECTION_BY_KEY.nige.description}
       count={sections.nige?.length ?? 0}
       total={day?.notes?.sectionCounts?.nigeCandidates ?? null}
+      confirmed={confirmedOf("nige", sections.nige ?? [])}
     >
       <DigestCardGrid rows={sections.nige ?? []}>
         {(row) =>
@@ -197,13 +198,14 @@ function NigeSection({ sections, day, t, resultLine }) {
   );
 }
 
-function MakuriSection({ sections, t, resultLine }) {
+function MakuriSection({ sections, t, resultLine, confirmedOf }) {
   return (
     <DigestSection
       title={MORNING_DIGEST_SECTION_BY_KEY.makuri.title}
       description={MORNING_DIGEST_SECTION_BY_KEY.makuri.description}
       count={sections.makuri?.length ?? 0}
       notice={MORNING_DIGEST_SECTION_BY_KEY.makuri.notice}
+      confirmed={confirmedOf("makuri", sections.makuri ?? [])}
     >
       <DigestCardGrid rows={sections.makuri ?? []}>
         {(row) =>
@@ -214,7 +216,7 @@ function MakuriSection({ sections, t, resultLine }) {
   );
 }
 
-function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine }) {
+function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine, confirmedOf }) {
   const renderNigashiCard = (row) =>
     renderRateCard(
       row,
@@ -231,6 +233,7 @@ function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine }) {
               title={MORNING_DIGEST_SECTION_BY_KEY.nigashi.title}
               description={MORNING_DIGEST_SECTION_BY_KEY.nigashi.description}
               count={nigashiList.length}
+              confirmed={confirmedOf("nigashi", nigashiList)}
               emptyMessage={MORNING_DIGEST_SECTION_BY_KEY.nigashi.emptyMessage}
               after={
                 nigashiCourse3.length > 0 && (
@@ -342,12 +345,12 @@ function NotesSection({ day }) {
 
 function GeneratedDigest({ view, t, isToday }) {
   const { sections, day, featured, nigashiList, nigashiCourse3 } = view;
-  const { resultLine, error } = useDigestResultLines(view, isToday);
+  const { resultLine, confirmedOf, error } = useDigestResultLines(view, isToday);
   return (
     <>
       {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
 
-      {featured && <FeaturedRaceCard row={featured} />}
+      {featured && <FeaturedRaceCard row={featured} resultLine={resultLine("featured", featured)} />}
 
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
       {isInCautionEnabled() && day && <TodayInCaution day={day} />}
@@ -355,15 +358,16 @@ function GeneratedDigest({ view, t, isToday }) {
       {/* 途中の広告は注意度の一覧を読み終えた後、選手の節の前の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
       <AdSlot placement="todayMid" />
 
-      <NigeSection sections={sections} day={day} t={t} resultLine={resultLine} />
+      <NigeSection sections={sections} day={day} t={t} resultLine={resultLine} confirmedOf={confirmedOf} />
 
-      <MakuriSection sections={sections} t={t} resultLine={resultLine} />
+      <MakuriSection sections={sections} t={t} resultLine={resultLine} confirmedOf={confirmedOf} />
 
       <NigashiSection
         nigashiList={nigashiList}
         nigashiCourse3={nigashiCourse3}
         t={t}
         resultLine={resultLine}
+        confirmedOf={confirmedOf}
       />
 
       <FlyingSection sections={sections} day={day} />

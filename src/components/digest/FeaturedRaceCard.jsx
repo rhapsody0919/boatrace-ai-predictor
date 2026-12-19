@@ -87,7 +87,7 @@ function FeaturedSignalStat({ row, caution }) {
   );
 }
 
-function FeaturedRaceCard({ row }) {
+function FeaturedRaceCard({ row, resultLine = null }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const venueName = t(`venues.${row.venue_code}`);
@@ -154,6 +154,8 @@ function FeaturedRaceCard({ row }) {
         {showFeaturedReason(row, caution) && (
           <p className="featured-race__reason">{row.detail.reason}</p>
         )}
+
+        {resultLine}
 
         <Link
           to={localize(`/race/${row.race_id}`)}

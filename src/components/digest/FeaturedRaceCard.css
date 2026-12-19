@@ -161,6 +161,7 @@
       "head reason"
       "racer reason"
       "stats reason"
+      "result reason"
       "cta cta";
     column-gap: 1.2rem;
     justify-content: start;
@@ -170,6 +171,7 @@
   .featured-race__head { grid-area: head; }
   .featured-race__racer { grid-area: racer; }
   .featured-race__stats { grid-area: stats; }
+  .featured-race .digest-result { grid-area: result; }
   /* 右の列は 1fr で余りを受け、40em は文の max-width に置く（列を px で絞ると e2e/layout の「使い残し」の検査が落ちる）。
      40em は文の字の大きさで数える（列の 40em は親の字の大きさで、文より少し広くなる） */
   .featured-race__reason { grid-area: reason; align-self: stretch; max-width: 40em; }
@@ -189,4 +191,9 @@
   .featured-race__stat-value {
     font-size: var(--font-size-5xl);
   }
+}
+
+/* 注目カードのリンクは下のボタンだけ。結果の行の「結果を見る ›」は押せないので出さない（着順だけ残す） */
+.featured-race .digest-result__more > span:last-child {
+  display: none;
 }

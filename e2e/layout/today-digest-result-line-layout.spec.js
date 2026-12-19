@@ -38,11 +38,21 @@ test.describe("レイアウト: /today の紹介の行の結果", () => {
     await expect(finished.first()).toContainText(/着/);
     await expect(finished.first()).toContainText(/逃げ|まくり/);
     await expect(page.getByText("結果の記録がありません").first()).toBeVisible();
+    // 節の頭に「（うち確定 m件）」（取得が済んだ後だけ）と、注目レースにも結果の行
+    await expect(page.locator(".digest-section__count", { hasText: /うち確定\d+件/ }).first()).toBeVisible();
+    await expect(page.locator(".featured-race").getByTestId("digest-result")).toBeVisible();
+    // 注目カードの結果の行は、1200px 以上でも「このレースの詳細を見る」ボタンの上（同じ列の中）にある
+    const feat = await page.evaluate(() => {
+      const r = document.querySelector(".featured-race .digest-result").getBoundingClientRect();
+      const c = document.querySelector(".featured-race__cta").getBoundingClientRect();
+      return { resultBottom: r.bottom, ctaTop: c.top };
+    });
+    expect(feat.resultBottom, "結果の行はボタンの上").toBeLessThanOrEqual(feat.ctaTop + 1);
     // 結果の行はカードの中に収まり、横にはみ出さない
     const m = await page.evaluate(() => {
       const bad = [];
       for (const l of document.querySelectorAll(".digest-result")) {
-        const c = l.closest(".digest-card").getBoundingClientRect();
+        const c = l.closest(".digest-card, .featured-race").getBoundingClientRect();
         const r = l.getBoundingClientRect();
         if (r.left < c.left - 1 || r.right > c.right + 1) bad.push(l.textContent.slice(0, 20));
       }

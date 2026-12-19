@@ -1,6 +1,6 @@
 import { useDigestResults } from "../../hooks/useDigestResults";
 import { getNowHHMMJST } from "../../utils/dateUtils";
-import { judgeDigestRow, resultOf } from "../../pure/digestResultJudge.js";
+import { judgeDigestRow, resultOf, tallyJudged } from "../../pure/digestResultJudge.js";
 import DigestResultLine from "./DigestResultLine";
 
 /**
@@ -8,15 +8,21 @@ import DigestResultLine from "./DigestResultLine";
  * 取得の失敗は「結果なし」にせず、失敗として出す。過去日は確定済みなので結果待ちが残らず、引き直しも止まる。
  */
 export function useDigestResultLines(view, isToday) {
-  const { sections, nigashiList, nigashiCourse3 } = view;
-  const rows = [...(sections.nige ?? []), ...(sections.makuri ?? []), ...nigashiList, ...nigashiCourse3];
+  const { sections, nigashiList, nigashiCourse3, featured } = view;
+  const rows = [...(sections.nige ?? []), ...(sections.makuri ?? []), ...nigashiList, ...nigashiCourse3, ...(featured ? [featured] : [])];
   const { results, cancelledRaceIds, error, loaded } = useDigestResults(rows.map((r) => r.race_id));
   const nowHHMM = getNowHHMMJST();
+  const hadData = results.size > 0 || cancelledRaceIds.size > 0;
+  const ready = loaded && (error == null || hadData);
+  /** 節の頭の「確定 m件」。取得前・失敗は null（件数を出さない） */
+  const confirmedOf = (section, sectionRows) =>
+    ready
+      ? tallyJudged(sectionRows.map((r) => judgeDigestRow(section, r, resultOf(results.get(r.race_id)), cancelledRaceIds.has(r.race_id)))).finished
+      : null;
   const resultLine = (section, row) => {
     // 取得前と失敗は結果の行を空けたままにする（失敗は頭の札で伝え、「結果なし」「未確定」に化けさせない）
     // 一度取れた結果は、後の引き直しが失敗しても出したままにする（最初から失敗している間だけ空け）
-    const hadData = results.size > 0 || cancelledRaceIds.size > 0;
-    if (!loaded || (error != null && !hadData)) return <DigestResultLine result={null} />;
+    if (!ready) return <DigestResultLine result={null} />;
     const raw = results.get(row.race_id);
     const parsed = resultOf(raw);
     const judged = judgeDigestRow(section, row, parsed, cancelledRaceIds.has(row.race_id));
@@ -28,5 +34,5 @@ export function useDigestResultLines(view, isToday) {
     const deadline = row.start_time ? String(row.start_time).slice(0, 5) : null;
     return <DigestResultLine result={{ judged, podium, winner }} deadline={deadline} nowHHMM={nowHHMM} isToday={isToday} />;
   };
-  return { resultLine, error };
+  return { resultLine, confirmedOf, error };
 }
