@@ -58,6 +58,9 @@ for (const width of [375, 1440]) {
     const m = await wrap.evaluate((el) => ({ sh: el.scrollHeight, ch: el.clientHeight, sw: el.scrollWidth, cw: el.clientWidth }));
     expect(m.sh, "縦に隠れる行が無い").toBeLessThanOrEqual(m.ch + 1);
     expect(m.sw, "横にはみ出さない").toBeLessThanOrEqual(m.cw + 1);
+    // 行の名前が語の途中で折れない（1行目の高さが1〜2行分に収まる）
+    const nameBox = await page.getByTestId("ai-pred-picks-trifecta").locator("td").first().boundingBox();
+    expect(nameBox.height, "行の名前が折れていない").toBeLessThan(width === 375 ? 60 : 90);
     // つまりの文は、同じ tbody の中で数字の行のすぐ後ろ
     const order = await page.getByTestId("ai-pred-picks-fav-win").locator("tr").evaluateAll((rows) => rows.map((r) => r.className));
     expect(order).toEqual(["", "ai-pred__tsumari"]);
