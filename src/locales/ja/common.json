@@ -5487,7 +5487,6 @@
     "raceBody": {
       "odds": {
         "loading": "オッズを読み込み中",
-        "empty": "このレースのオッズが見つからない",
         "first": "1着",
         "firstLabel": "1着の艇を選ぶ"
       },

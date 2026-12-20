@@ -5487,8 +5487,7 @@
     "raceBody": {
       "odds": {
         "loading": "賠率載入中",
-        "empty": "找不到這場比賽的賠率",
-        "first": "1著",
+        "first": "第1名",
         "firstLabel": "選擇第1名的艇"
       },
       "before": {
