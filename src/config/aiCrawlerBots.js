@@ -25,6 +25,10 @@ export const AI_CRAWLER_USER_AGENTS = [
   "bingbot",
   "Applebot",
   "DuckDuckBot",
+  // Exa の検索クローラー（公式 https://crawler.exa.ai/ の UA は "ExaSearchBot/1.0"）。JS を動かして SPA を描き、
+  // 1頁で約60本の /api を出して課金が増えたので、軽いページに回す（オーナー 2026-12-20。止めず出典の道は残す）。
+  // 別物の Exalead "Exabot" には一致しない（大文字小文字を区別する部分一致）
+  "ExaSearchBot",
 ];
 
 // 断るクローラー（Supabase の枠越えの主因。JS を実行して頁を描き、1頁ごとに Supabase を大量に読む。
