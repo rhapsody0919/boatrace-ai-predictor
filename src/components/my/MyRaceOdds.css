@@ -90,8 +90,14 @@
   padding: 3px;
 }
 
+/* 字は13px以上（design.md §2。既定の 2xs は5列の /races 用）。2着ごとの4行の頭に切れ目の間を入れる */
 .rol-compact-list .rol-odds {
-  min-height: 1.75rem;
+  min-height: 2rem;
+  font-size: var(--font-size-sm);
+}
+
+.rol-compact-list .rol-odds:nth-child(4n + 1):not(:first-child) {
+  margin-top: var(--spacing-1);
 }
 
 .my-odds__notes {
