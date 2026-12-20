@@ -82,7 +82,7 @@ export default function RacerProfileHeader({
   const name =
     profile?.name?.replace(/\s+/g, "") ?? `登録番号${racerId}の選手情報なし`;
   const kana = formatRacerKana(profile?.name_kana);
-  const fl = useLatestFlyingLate(racerId);
+  const flLabels = racerLabelList(useLatestFlyingLate(racerId) ?? undefined);
 
   return (
     <div className={headerClassOf(wide)}>
@@ -110,7 +110,8 @@ export default function RacerProfileHeader({
           </span>
         )}
         {grade && <span className="racer-profile-header-grade">{grade}</span>}
-        <RacerLabelBundle labels={racerLabelList(fl ?? undefined)} flat />
+        <RacerLabelBundle labels={flLabels} flat />
+        {flLabels.length > 0 && <TermHintButton termKey="racerFlyingLate" />}
         <RookieBadge key={racerId} racerId={racerId} />
         <PcFacts wide={wide} profile={profile} racerId={racerId} />
         {isInya && <InyaBadge t={t} facts={inyaFacts} />}

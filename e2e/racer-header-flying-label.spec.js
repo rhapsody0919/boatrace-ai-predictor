@@ -22,6 +22,8 @@ for (const width of [375, 1440]) {
     await open(page, { race_id: "2026-12-04-02-11", f_count: 1, l_count: 1 }, width, true);
     const chips = page.locator(".racer-profile-header [data-kind=flying], .racer-profile-header [data-kind=late]");
     await expect(chips).toHaveText(["F2", "L1"], { timeout: WAIT });
+    await page.locator(".racer-profile-header .term-hint__button").first().click();
+    await expect(page.locator(".term-hint__popover")).toContainText("今期");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
