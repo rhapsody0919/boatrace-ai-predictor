@@ -4843,7 +4843,8 @@
     "inCautionPct": "Among past races nationwide whose gap between Boat 1 and the highest national win rate among the other boats was about the same as today, the share in which Boat 1 failed to win. Semi-finals and finals use only past semi-finals or finals, respectively. The dotted line is the rate across all races nationwide; above it, Boat 1 fails to win more often than in races overall. The label (Stable / Medium / Upset-prone) is set separately at the 35% and 55% boundaries. These are past rates and do not promise this race's result.",
     "exReliabilityUpper": "Share of this racer's last 90 days of races, where the exhibition time ranked 1st-2nd among the 6 boats, that finished in the top 3 (\"14 of 20 races\" = 14 of the 20 races in this group finished in the top 3). Below 30 races overall, or 10 in this group, only the count is shown (rule of thumb). It does not say the exhibition is reliable, and it is not yet compared with the national rate at the same rank. Motor and course differences are not adjusted.",
     "exReliabilityLower": "Same as the row above, for races where the exhibition time ranked 5th-6th. Read the two rows together to see whether the top-3 share differs by exhibition rank",
-    "exStGap": "Average of race ST minus exhibition ST over the last 90 days. Positive means the race ST was later, negative earlier (flying, late starts and races missing either ST are excluded). Below 30 races only the count is shown. Exhibition ST has little effect on finishing order (our past data), so it is not tied to finish."
+    "exStGap": "Average of race ST minus exhibition ST over the last 90 days. Positive means the race ST was later, negative earlier (flying, late starts and races missing either ST are excluded). Below 30 races only the count is shown. Exhibition ST has little effect on finishing order (our past data), so it is not tied to finish.",
+    "myVenueTrendToday": "Today's \"Boat 1 1st-place rate\" is the share of settled races won by boat 1 (actual entry courses are not known on the day, so boats are tallied by number). \"Course 1, past year\" is the course-1 win rate on the venue page, tallied by course, so it differs slightly when boats start from other courses. The difference is today's rate minus the past-year rate in points, and is hidden for venues with fewer than {{min}} settled races (a rule of thumb, not backed by data). With few settled races, a gap of a few races can be large by chance. \"Big-payout rate\" is the share of trifecta payouts of 10,000 yen or more among races with a payout. These are past rates and do not guarantee today's results."
   },
   "termMeanings": {
     "accidentRate": {
@@ -5671,7 +5672,8 @@
       "venueCourseFirstRate": "No win-rate data for this venue yet",
       "racerCourseStats": "No official term results for this racer yet",
       "favoriteVenuesToday": "None of your favorite venues race today",
-      "favoriteVenuesTodayNoFav": "No favorite venues yet. Star a venue on its page to see today's racing here"
+      "favoriteVenuesTodayNoFav": "No favorite venues yet. Star a venue on its page to see today's racing here",
+      "venueTrendToday": "No races today"
     },
     "bannerHint": "Press and hold ⠿ to move (on PC, drag ⠿)",
     "grip": "Move {{name}}",
@@ -5716,7 +5718,20 @@
       "venue_courseFirstRate": "Venue win rate by course",
       "race_pins": "Races you're watching",
       "my_gradeRacesToday": "Today's SG/G1",
-      "my_venuesToday": "Today's races by venue"
+      "my_venuesToday": "Today's races by venue",
+      "my_venueTrendToday": "Today's venue trends"
+    },
+    "venueTrend": {
+      "done": "{{done}} of {{total}}R settled",
+      "boat1": "Boat 1 1st-place rate",
+      "base": "Course 1, past year",
+      "manshu": "Big-payout rate",
+      "wait": "Awaiting results",
+      "diff": "Diff (today − 1 yr) {{diff}}pt",
+      "diffWait": "Diff from {{min}}R settled",
+      "note": "Past year: {{from}} - {{to}}",
+      "baseSub": "win rate",
+      "frac": "{{n}} of {{done}}R"
     }
   }
 }
