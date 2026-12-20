@@ -55,7 +55,7 @@ const partName = (item, t) => {
 // 選手の部品の「詳しく →」の先（選手ページの同じ節。今節は節の印が無いのでページの頭）
 const RACER_ANCHOR = {
   "racer.rank": "#racer-rank", "racer.meetStanding": "", "racer.periodTrend": "#racer-official",
-  "racer.recentRuns": "#racer-stats", "racer.form": "#racer-stats", "racer.news": "#racer-news",
+  "racer.recentRuns": "#racer-race-list", "racer.form": "#racer-stats", "racer.news": "#racer-news",
 };
 
 /** 「詳しく →」の行き先。主語のある部品はその主語のページ */
