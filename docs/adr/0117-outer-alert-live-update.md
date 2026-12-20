@@ -2,7 +2,7 @@
 
 ## ステータス
 
-提案（2026-12-12）。オーナーの依頼は 2026-12-12「気象も入れて作ってほしい」（窓口経由）。設計の審査は system-architect（2026-12-12）。オーナーの承認の後に「採用」へ書き換える。DB の案は [live-db-draft.md](../design/outer-boats-alert/live-db-draft.md)（未審査の案）。
+採用（2026-12-20、オーナーが窓口の会話で直に「『提案』から『採用』にしてよい」）。提案は 2026-12-12。オーナーの依頼は 2026-12-12「気象も入れて作ってほしい」（窓口経由）、書くだけの運転の開始は 2026-12-20「c' の書くだけの運転、今始めて」。設計の審査は system-architect（2026-12-12）。DB の案は [live-db-draft.md](../design/outer-boats-alert/live-db-draft.md)（未審査の案）。
 
 関係する ADR: [ADR-0083](./0083-per-race-contribution-treeshap-in-js.md)（LightGBM の dump を JS で評価し Python と一致を検査する前例。決定3・5・6・7）、[ADR-0085](./0085-analogy-v16-daily-batch-to-storage.md)（決定4: 展示後の段は専用の2分ごとの Cron）、[ADR-0066](./0066-scraping-execution-consolidation-to-vercel.md)（Vercel Cron の共通ラッパ・リース・catch-up）、[ADR-0116](./0116-screen-reads-via-cdn-relay.md)（画面の読みの CDN。将来の載せ先）。
 
