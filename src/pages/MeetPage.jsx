@@ -89,11 +89,23 @@ function MeetPage() {
   } else if (failed) {
     body = <DataFetchError />;
   } else if (!page) {
+    // 取得待ちの間も、この URL が何のページかを文で出す（読み込み中の札だけだと、描画の途中を
+    // 見る検索のクローラーに中身の無いページ＝ソフト404 と読まれうる。BOA-1748 の続き）
     body = (
-      <LoadingScreen
-        title={t("home.loadingTitle")}
-        description={t("home.loadingDesc")}
-      />
+      <>
+        <div className="meet-page__message meet-page__lead">
+          <p>
+            {t("meetPage.loadingLead", {
+              venue: venueName,
+              series: t("meetPage.meetFallback", { date: md(startDate) }),
+            })}
+          </p>
+        </div>
+        <LoadingScreen
+          title={t("home.loadingTitle")}
+          description={t("home.loadingDesc")}
+        />
+      </>
     );
   } else if (state === "outOfScope") {
     body = (

@@ -5138,6 +5138,7 @@
     "metaTitle": "{{venue}} {{series}} score-rate ranking and semi-final line | Ryujin Radar",
     "metaDescription": "Score-rate ranking of every racer in {{series}} at {{venue}}, the semi-final line, and who advanced to the semi-finals and final. On the last qualifying day, see which racers are on the bubble.",
     "meetFallback": "Meet starting {{date}}",
+    "loadingLead": "Scoring-rate ranking for every racer in the {{series}} at {{venue}}, the semifinal border, and who advances to the semifinals and the final.",
     "titleFallback": "Meet at {{venue}}",
     "period": "{{start}}–{{end}}",
     "periodFrom": "From {{start}}",

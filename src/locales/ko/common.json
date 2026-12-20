@@ -5128,6 +5128,7 @@
     "metaTitle": "{{venue}} {{series}} 득점률 순위, 준결승전 기준 | 용신 레이더",
     "metaDescription": "{{venue}} 경정장 {{series}} 전체 선수의 득점률 순위와 준결승전 기준, 준결승전, 우승전 진출 선수를 한눈에. 예선 마지막 날에는 승부를 거는 선수도 알 수 있습니다.",
     "meetFallback": "{{date}} 개막 시리즈",
+    "loadingLead": "{{venue}} {{series}} 전 선수의 득점률 순위, 준결승전 경계선, 준결승전·우승전 진출 선수를 한눈에 볼 수 있습니다.",
     "titleFallback": "{{venue}}의 시리즈",
     "period": "{{start}}〜{{end}}",
     "periodFrom": "{{start}}〜",
