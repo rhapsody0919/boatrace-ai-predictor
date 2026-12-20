@@ -79,6 +79,10 @@ test("格子の ⋯ の幅±・高さ± をキーボードで押すと1列・1�
   const p1 = (await pcs(page))["myRace.period.winRate"];
   expect(p1.w).toBe(Math.min(8, 12 - p1.x)); // 期別は 8列まで。端では押せない
   await expect(grow).toBeDisabled();
+  // 「幅 －｜幅 ＋」「高さ －｜高さ ＋」が同じ行に並ぶ（今の大きさの行は2列をまたぐ）
+  const top = async (name) => (await page.getByRole("menuitem", { name }).boundingBox()).y;
+  expect(await top("幅 －")).toBe(await top("幅 ＋"));
+  expect(await top("高さ －")).toBe(await top("高さ ＋"));
   await expect(page.locator(".my-part__grid-size .my-part__size-label")).toHaveText(`幅 ${p1.w} / 12・高さ ${p1.h}段`);
   // 置き場の無い板では、⋯ は今までの「大きさ ▾」のまま（幅±・高さ± は出さない）
   await page.evaluate((k) => localStorage.removeItem(k), KEY);

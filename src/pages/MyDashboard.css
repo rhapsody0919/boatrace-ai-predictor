@@ -463,6 +463,12 @@
   border-top: 1px solid var(--border-hairline);
 }
 
+/* 今の大きさの行は2列をまたぐ（1マスに入ると「幅 ＋」の隣が「高さ －」にずれた、4b のファン評価 P2） */
+.my-part__grid-size .my-part__size-label {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
+
 .my-part__menu button:disabled {
   opacity: 0.4;
   cursor: default;
