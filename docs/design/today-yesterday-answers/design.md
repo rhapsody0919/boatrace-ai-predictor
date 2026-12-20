@@ -70,7 +70,7 @@
 ## 5. 生の HTML（`docs/design/raw-html-body` とのつなぎ）
 
 - 今の /today は生で本文が無い。raw-html-body の /today の本文に、**最上部の節として同じ内容**を出す。h1 の次、AI の1着の見込みの前
-- 出す物: ①②③の文と④の通算の文（`yesterdayAnswerText` の出力そのまま）、母数の注記、断り。**折りたたみの全件は出さない**（画面の既定が閉＝画面の初期表示の部分集合。全件の一覧は /ai-prediction へのリンク1本）
+- 出す物: ①②③の文と④の通算の文（`yesterdayAnswerParts` の出力そのまま）、母数の注記、断り。**折りたたみの全件は出さない**（画面の既定が閉＝画面の初期表示の部分集合。全件の一覧は /ai-prediction へのリンク1本）
 - 材料: `/api/page-body` は `outer_alert_daily`（`race_date, picks`、31行）を**生のまま**返し、`picksView`→`yesterdayAnswerParts` は `buildRawBodyModel`（純関数）の中で呼ぶ（計算を入口側に寄せない）。行が無ければ「朝に出ます」の1文だけ（「0回」と書かない）
 - 食い違い: `outer_alert_daily` の昨日の行は 07:40 と 08:10 の2回書かれ、後の回が訂正を拾う（`generate-rookie-daily.js:11`）。画面のキャッシュは30分、生の本文は CDN 5分。窓は「08:10 の後の最大30分」
 - 照合: raw-html-body の日々の照合に「生の答え合わせの文が描画後の DOM にある」を足す（既存の verify は変えず新しいファイルへ）
