@@ -2679,6 +2679,7 @@
     "originalLanguageNote": "留言以日文原文顯示。"
   },
   "oddsList": {
+    "myNotice": "賠率僅供參考，不保證結果。",
     "subtitle": "切換投注方式即可查看所有組合的賠率，點擊賠率可查看變化趨勢",
     "loading": "賠率載入中...",
     "disclaimer": "此處顯示的賠率為爬蟲擷取的參考值，請務必與主辦單位（BOATRACE官方網站等）公布的資料核對後再行投注",
@@ -5486,6 +5487,11 @@
     "more": "詳細 →",
     "placeholder": "內容將在下一版提供",
     "raceBody": {
+      "odds": {
+        "loading": "賠率載入中",
+        "first": "第1名",
+        "firstLabel": "選擇第1名的艇"
+      },
       "before": {
         "placeholder": "內容將在下一版提供",
         "boat": "艇",
