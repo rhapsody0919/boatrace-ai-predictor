@@ -28,7 +28,8 @@ import { getTodayJST } from "../../utils/dateUtils";
 import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
 import { useDragOrder, useLayoutActions } from "../../hooks/useMyBoardEdit.js";
 import { useGridDrag, useWideScreen } from "../../hooks/useGridDrag.js";
-import { COLS, drawOrder, posOf, resolvePositions } from "../../pure/layoutPos.js";
+import { COLS, ROW_PX, drawOrder, posOf, resolvePositions } from "../../pure/layoutPos.js";
+import { GAP_PX } from "../../pure/layoutGrid.js";
 import { moveTo as movePos } from "../../pure/layoutMove.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
@@ -205,9 +206,11 @@ const entryHead = (t, item) => {
 const EDITABLE = new Set(["default", "saved", "empty"]); // 新しい版・壊れた保存では編集させない（ADR-0108 決定2）
 
 // 部品ごとの最小・既定・最大（列・段）。案で根拠なし、撮りで見て直す（part-sizes-draft、取りまとめ 2026-12-19）
+// 直前情報は 6号艇まで切れない 8段（visual-designer 2026-12-20 P1）、期別は図・級・注記で 9段
 const WIDE_PART = { minW: 6, minH: 6, defH: 8, maxW: 12, maxH: 12 };
 const raceSizing = (card) => {
-  if (card.startsWith("myRace.period.")) return { minW: 4, minH: 4, defH: 6, maxW: 8, maxH: 8 };
+  if (card === "myRace.before") return { ...WIDE_PART, minH: 8, maxW: 8 }; // 4列の表は全幅にしても右が空くだけ（ファン評価 P3）
+  if (card.startsWith("myRace.period.")) return { minW: 4, minH: 8, defH: 9, maxW: 8, maxH: 12 };
   if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
   if (card === ENTRY_TABLE_CARD) return { ...WIDE_PART, minW: 8, defH: 10, maxH: 16 };
   return WIDE_PART;
@@ -225,7 +228,12 @@ function useRaceLayoutEdit(toastApi, t, boardRef) {
     catalog: MY_RACE_CATALOG, nameOf: (item) => t(raceNameKey(item.card)), removedKey: "myBoard.race.removed",
   });
   const wide = useWideScreen();
-  const positions = useMemo(() => resolvePositions(layout.items, raceSizing), [layout.items]);
+  // 初めて格子に入る時は、今の見た目の高さ（中身の高さ）を段に切り上げて始める（既定の段へ縮んで跳ばない、visual-designer P1）
+  const [measured, setMeasured] = useState(null); // card → 段
+  const positions = useMemo(() => resolvePositions(layout.items, (card) => {
+    const s = raceSizing(card);
+    return measured?.[card] ? { ...s, defH: Math.max(s.minH, measured[card]) } : s;
+  }), [layout.items, measured]);
   const placed = wide && layout.items.some((it) => posOf(it));
   const seq = placed ? drawOrder(positions).map((i) => keys[i]) : keys;
   const commit = (next) => {
@@ -242,7 +250,12 @@ function useRaceLayoutEdit(toastApi, t, boardRef) {
   };
   const dragState = useDragOrder(seq, reorder, () =>
     toastApi.showToast(t("myBoard.toast.holdHint"), "success", { duration: 4000 }));
-  const grid = useGridDrag({ boardRef, keys, positions, limitsOf: (i) => raceSizing(layout.items[i].card), onCommit: commit });
+  const measure = () => {
+    if (placed || !boardRef.current) return;
+    const parts = [...boardRef.current.querySelectorAll("[data-part-key]")];
+    setMeasured(Object.fromEntries(parts.map((el) => [el.dataset.partKey, Math.ceil((el.offsetHeight + GAP_PX) / (ROW_PX + GAP_PX))])));
+  };
+  const grid = useGridDrag({ boardRef, keys, positions, limitsOf: (i) => raceSizing(layout.items[i].card), onCommit: commit, onPress: measure });
   return {
     ...layout, keys, seq, editable: EDITABLE.has(layout.status), ...actions, ...dragState, reorder, wide, positions, ...grid,
     gridOn: placed || Boolean(grid.gridDrag),
@@ -255,7 +268,7 @@ const cellStyle = (p) => ({ gridColumn: `${p.x + 1} / span ${p.w}`, gridRow: `${
 const partCell = (positions, gridDrag, k, held) => {
   const moving = held && gridDrag.mode === "move";
   const style = cellStyle(!gridDrag || moving ? positions[k] : gridDrag.next[k]);
-  return moving ? { ...style, transform: `translate(${gridDrag.dx}px, ${gridDrag.dy}px)` } : style;
+  return moving ? { ...style, transform: `translate(${gridDrag.dx}px, ${gridDrag.dy}px) scale(1.02)` } : style;
 };
 
 /**
@@ -302,7 +315,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
         </div>
       ) : (
         <div ref={boardRef} data-testid="my-race-board" data-race-id={raceId}
-          className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : sized ? " my-dashboard__parts--sized" : ""}${drag || gridDrag ? " my-dashboard--dragging" : ""}`}>
+          className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : sized ? " my-dashboard__parts--sized" : ""}${drag ? " my-dashboard--dragging" : ""}${gridDrag ? " my-dashboard--grid-dragging" : ""}`}>
           {gridDrag?.mode === "move" && <div className="my-part__ghost" style={cellStyle(gridDrag.next[keys.indexOf(gridDrag.key)])} aria-hidden="true" />}
           {order.map((key) => {
             const item = byKey.get(key);

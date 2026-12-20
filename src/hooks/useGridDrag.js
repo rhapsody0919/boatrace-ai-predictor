@@ -20,9 +20,9 @@ export function useWideScreen() {
  * PC（1200px 以上）の格子（12列×1段 40px、ADR-0108 の追記 2026-12-17）で、部品を動かす・大きさを変える。
  * ⠿ か右下の取っ手を押し、6px 動いたら掴む（押しただけ・キーの操作は今までどおり）。
  * 動く間は next（ほかの部品が押された後の置き場）を返し、離した時に onCommit(next) を1回だけ呼ぶ。Esc・pointercancel は取り消す。
- * positions・keys は押した時の物で計算する（動く間に保存が変わっても、離すまで混ぜない）
+ * positions・keys は押した時の物で計算する（動く間に保存が変わっても、離すまで混ぜない）。onPress は押した時に呼ぶ（初めの高さを測る）
  */
-export function useGridDrag({ boardRef, keys, positions, limitsOf, onCommit }) {
+export function useGridDrag({ boardRef, keys, positions, limitsOf, onCommit, onPress }) {
   const [press, setPress] = useState(null); // { key, mode: "move"|"resize", x0, y0 }
   const [drag, setDrag] = useState(null); // { dx, dy, cell, next }
 
@@ -70,6 +70,7 @@ export function useGridDrag({ boardRef, keys, positions, limitsOf, onCommit }) {
     onPointerDown: (e) => {
       if (e.button !== 0) return;
       e.preventDefault(); // 字の選択と、タッチのスクロールを始めない
+      onPress?.();
       setPress({ key, mode, x0: e.clientX, y0: e.clientY });
     },
   });

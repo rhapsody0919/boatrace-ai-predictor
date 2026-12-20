@@ -157,7 +157,7 @@ export default function MyPartFrame({
       </div>
       <div className="my-part__body">{children}</div>
       {/* 右下の取っ手（PC の格子で幅と高さを変える。表示は CSS、キーの操作は ⋯ の上へ・下へ） */}
-      {resizeProps && <span className="my-part__resize" aria-hidden="true" data-testid="my-part-resize" {...resizeProps} />}
+      {resizeProps && <span className="my-part__resize" aria-hidden="true" title={t("myBoard.size.title")} data-testid="my-part-resize" {...resizeProps} />}
     </section>
   );
 }
