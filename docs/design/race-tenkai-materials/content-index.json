@@ -1,0 +1,13 @@
+{
+  "feature": "レース詳細の枠別情報タブ「展開の材料」カード（案A）",
+  "released": "未公開",
+  "content": {
+    "static_pages": [],
+    "note_articles": [],
+    "blog_posts": [],
+    "youtube_videos": [],
+    "x_posts": []
+  },
+  "not_applicable": true,
+  "not_applicable_reason": "既存ページ（/race/:raceId の枠別情報タブ）の中の1枚で、新しいページ・タブではない。公開の後に X の機能紹介を SNS の専用セッションが手動で作るときに x_posts へ足す。"
+}
