@@ -9,6 +9,7 @@ import { formatCount } from "../../pure/dataFormat";
 import RaceCardDataTable from "../race/RaceCardDataTable";
 import { RaceNumber, RaceCardInfo } from "../race/RaceCard";
 import RaceCardBadges from "../race/RaceCardBadges";
+import VenueRacePicks from "./VenueRacePicks";
 import { deriveRaceCardState, aiTabHref } from "../race/RaceCardState";
 import { trackEvent } from "../../utils/analytics";
 import { cautionClickEvent } from "../../utils/cautionEvents";
@@ -77,11 +78,21 @@ export default function VenueRaceBlock({ race, raceHref, nowHHMM }) {
       <div className="venue-race-block__result-slot">
         <ResultLine s={s} />
       </div>
-      <RaceCardDataTable
-        raceId={race.id}
-        players={rp?.players}
-        linkRacerNames
-      />
+      {/* 出走表と AI の見込みは同じ行（多列の subgrid は5行。足すと行がずれる） */}
+      <div className="venue-race-block__table-slot">
+        <RaceCardDataTable
+          raceId={race.id}
+          players={rp?.players}
+          linkRacerNames
+        />
+        {!s.isNoRace && (
+          <VenueRacePicks
+            raceId={race.id}
+            raceHref={raceHref}
+            finished={finished}
+          />
+        )}
+      </div>
       <nav className="venue-race-block__links">
         <Link
           className="predict-btn"
