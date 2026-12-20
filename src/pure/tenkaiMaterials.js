@@ -30,7 +30,8 @@ export const OUTSIDE_MAKURI_REFERENCE = Object.freeze({
   ]),
 });
 
-const pctOf = (count, n) => (n > 0 ? Math.round((count / n) * 1000) / 10 : null);
+// 表示で一度だけまるめる（ここで丸めた値をもう一度丸めると 5/11 が 46% になる）
+const pctOf = (count, n) => (n > 0 ? (count / n) * 100 : null);
 
 // 同じレースの展示タイムの昇順。同タイムは同順位。タイムが無い艇は null
 function exhibitionOf(rows, boat) {
@@ -76,8 +77,12 @@ function expectedOf(expectedRows, course) {
  * @returns {Array<object>} 想定コース順（同じコースは艇番順）。走が取得中・失敗の艇は records が配列でない
  */
 export function buildTenkaiRows({ players, scopedBefore, courseOf, exhibitionRows, expectedByRacer, techniqueOrder }) {
+  // 欠場の艇は行を出さない（展示の行の is_absent。出すと繰り上がった艇と同じコースに2行並ぶ）
+  const absent = new Set(
+    (Array.isArray(exhibitionRows) ? exhibitionRows : []).filter((r) => r.is_absent === true).map((r) => Number(r.boat_number)),
+  );
   return players
-    .filter((p) => p.racerId != null)
+    .filter((p) => p.racerId != null && !absent.has(Number(p.number)))
     .map((p) => {
       const course = courseOf(p.number);
       const all = scopedBefore?.[p.racerId];

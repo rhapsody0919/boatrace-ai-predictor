@@ -46,7 +46,7 @@ const build = (over) =>
   const [row] = build({ scopedBefore: { 11: records } });
   assert.equal(row.n, 3);
   assert.deepEqual(row.wins, [{ technique: "逃げ", count: 2 }]);
-  assert.equal(row.pct, 66.7);
+  assert.ok(Math.abs(row.pct - 200 / 3) < 1e-9, "割合は丸めずに返す（表示側で一度だけ丸める）");
   assert.equal(row.reliable, false);
   assert.equal(row.outside, null);
 }
@@ -93,6 +93,12 @@ const build = (over) =>
   assert.ok(Math.abs(rows[0].avgSt - 0.15) < 1e-9);
   assert.equal(rows[1].avgSt, null);
   assert.equal(build({ scopedBefore: { 11: [] }, exhibitionRows: [] })[0].exhibition.rank, null);
+}
+
+// 欠場の艇は行を出さない（展示の is_absent）
+{
+  const rows = build({ scopedBefore: { 11: [], 12: [], 13: [] }, exhibitionRows: [{ boat_number: 3, exhibition_time: null, is_absent: true }] });
+  assert.deepEqual(rows.map((r) => r.boat), [1, 2]);
 }
 
 // 判定の名前・順位・色を持たない
