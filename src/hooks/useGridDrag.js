@@ -50,16 +50,19 @@ export function useGridDrag({ boardRef, keys, positions, limitsOf, onCommit }) {
     const onUp = () => finish(true);
     const onCancel = () => finish(false);
     const onKey = (e) => e.key === "Escape" && finish(false);
+    const noSelect = (e) => e.preventDefault(); // 動かす間に見出しや本文の字を選ばない
     const opts = { passive: false };
     window.addEventListener("pointermove", onMove, opts);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
     window.addEventListener("keydown", onKey);
+    document.addEventListener("selectstart", noSelect);
     return () => {
       window.removeEventListener("pointermove", onMove, opts);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("selectstart", noSelect);
     };
   }, [press]); // eslint-disable-line react-hooks/exhaustive-deps
 
