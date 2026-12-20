@@ -9,10 +9,9 @@
  */
 import assert from "node:assert/strict";
 import { buildVenueTrendRows as build, MIN_DONE } from "../../src/pure/venueTrendToday.js";
-import { isUsableRaceResult } from "../../src/utils/raceResultUsable.js";
-import { HIGH_PAYOUT_YEN } from "../../src/utils/venuePayoutStats.js";
 
-const rules = { isUsable: isUsableRaceResult, highPayoutYen: HIGH_PAYOUT_YEN };
+// 規則は試験が自分で渡す（本物の判定は utils の isUsableRaceResult・HIGH_PAYOUT_YEN で、services が渡す。ここでは純関数が渡された規則に従うことだけを見る）
+const rules = { isUsable: (r) => r.rank1 !== null && r.race_status !== "no_race", highPayoutYen: 10000 };
 const buildVenueTrendRows = (races, results, stats) => build(races, results, stats, rules);
 
 const stats = { venues: { 1: { courseRaces: 1000, courses: [{ course: 1, rate: 50 }] } } };
@@ -21,6 +20,11 @@ for (let n = 1; n <= 12; n += 1) races.push({ race_id: `2026-10-09-01-${String(n
 races.push({ race_id: "2026-10-09-02-01", venue_code: 2 });
 const id = (n) => `2026-10-09-01-${String(n).padStart(2, "0")}`;
 const res = (n, rank1, payout, race_status = null) => ({ race_id: id(n), rank1, payout_trio: payout, race_status });
+
+// 万舟の線は渡された値で決まる（20000円の線なら 25000 だけが万舟、10000円の線では 12000 も万舟）
+const withLine = (line, payouts) => build(races, payouts.map((p, i) => res(i + 1, 1, p)), stats, { ...rules, highPayoutYen: line })[0].manshuCount;
+assert.equal(withLine(10000, [12000, 25000, 900]), 2);
+assert.equal(withLine(20000, [12000, 25000, 900]), 1);
 
 // 6R確定: 1号艇が1着3本（R1・R2・R3）、万舟1本（R4）、不成立1本（R5）は数えない、配当なし1本（R6）は万舟の母数に入れない
 const rows = buildVenueTrendRows(races, [
