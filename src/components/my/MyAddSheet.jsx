@@ -13,7 +13,7 @@ import "./MyAddSheet.css";
  * 「お気に入りから選ぶ ›」で☆の一覧を出す（選手名は getAllRacersLite）。☆0 なら☆の付け方の案内とリンクだけ
  */
 const GROUPS = [
-  { key: "today", cards: ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.formRanking", "my.venuesToday", "race.pins"] },
+  { key: "today", cards: ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.formRanking", "my.venuesToday", "my.venueTrendToday", "race.pins"] },
   { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats"] },
   { key: "venues", cards: ["my.favoriteVenuesToday"] },
   // 会場の進入コース別1着率は☆が無くても24会場から選べるので、「☆の会場」の下に置かない（ファン評価 T4c-3 P2）

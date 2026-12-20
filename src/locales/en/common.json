@@ -5625,7 +5625,8 @@
         "my_favoriteRuns": "Which race and boat your favorites ride today",
         "my_favoriteVenuesToday": "Whether your favorite venues race today",
         "racer_courseStats": "Is this racer strong from this course?",
-        "venue_courseFirstRate": "Is the inside strong at this venue?"
+        "venue_courseFirstRate": "Is the inside strong at this venue?",
+        "my_venueTrendToday": "Boat 1 wins and big payouts by venue today"
       }
     },
     "partsOf": {
