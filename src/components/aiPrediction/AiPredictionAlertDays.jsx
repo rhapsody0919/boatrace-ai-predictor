@@ -15,6 +15,7 @@ import { getOuterAlertDay, getOuterAlertRecentDaily } from "../../services/predi
 import { alertResultLabel as resultLabel, listAlerts, resultsFromDaily, splitByDeadline } from "../../pure/outerAlert.js";
 import { OUTER_ALERT_BAND_PAST } from "../../pure/outerAlertBands.js";
 import { alertPhase } from "../../pure/outerAlertPhase.js";
+import AiPredictionFavList from "./AiPredictionFavList.jsx";
 import { picksView, pctOf } from "../../pure/aiPredictionPicksView.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import "../digest/OuterAlertSection.css";
@@ -158,7 +159,7 @@ export function YesterdayAlerts() {
       {day.status === "ok" && !day.ready && <Wait>昨日の結果の集計はまだ出ていません。</Wait>}
       {day.status === "ok" && day.ready && day.rows.length === 0 && <Wait>昨日はアラートのレースがありませんでした。</Wait>}
       {day.status === "ok" && day.ready && day.rows.length > 0 && <YesterdayBody date={date} day={day} />}
-      {day.status === "ok" && day.ready && day.picks && <YesterdayPicks view={day.picks} />}
+      {day.status === "ok" && day.ready && day.picks && <YesterdayPicks view={day.picks} date={date} />}
     </section>
   );
 }
@@ -169,19 +170,20 @@ const rankLabel = (r) => ({ text: r.rank === null ? "着なし" : `${r.rank}着`
  * 昨日の全レースのまとめ（アラートの有無と別の節。picks が無い日・形が崩れた日は出さない）:
  * AI予想タブの本命の1着の件数と、同じ日の1号艇の1着、数字を使わない「つまり」（表と同じ部品）
  */
-function YesterdayPicks({ view }) {
+function YesterdayPicks({ view, date }) {
   const [fav] = view.rows;
   const b1 = fav.versus[0];
   return (
     <div className="ai-pred__yday-all" data-testid="ai-pred-yesterday-picks">
       <h3>昨日の全レースのまとめ</h3>
-      <p className="ai-pred__fine">アラートの有無によらず、結果が確定した昨日の全レース（返還・欠場・中止のあったレースは除く）で数えています。</p>
+      <p className="ai-pred__fine">アラートの有無によらず、結果が確定した昨日の全レース（返還・欠場・中止のあったレースは除く）の結果をもとに出しています。</p>
       <p className="ai-pred__lead">
         AI予想タブの本命（1着の見込みが最も高い艇）が1着: <strong>{fav.n}レース中{fav.hit}回（<span className={fav.grey ? "ai-pred__grey" : undefined}>{pctOf(fav.hit / fav.n)}</span>）</strong>
         <br />
         同じ日に1号艇が1着: <strong>同じ{b1.n}レース中{b1.hit}回（{pctOf(b1.hit / b1.n)}）</strong>
       </p>
       <p className="ai-pred__tsumari" data-testid="ai-pred-yesterday-tsumari">{fav.text}</p>
+      <AiPredictionFavList date={date} />
     </div>
   );
 }
