@@ -204,6 +204,9 @@ function buildRowCourse(entry, result, st) {
     // 使っているので変えない（集計の母数が変わる）
     entryCourse:
       st?.entry_course ?? result[`actual_course_${entry.boat_number}`] ?? null,
+    // 1着の艇の実進入コース（展開の材料カードの「外の艇のまくり系の1着」用、docs/design/race-tenkai-materials）。
+    // 1着の艇や、その艇の実進入コースが欠けた走は null（「外でない」と数えず、数える側が分母から外す）
+    winnerCourse: result.rank1 ? (result[`actual_course_${result.rank1}`] ?? null) : null,
   };
 }
 

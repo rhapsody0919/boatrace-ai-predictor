@@ -101,7 +101,7 @@ export const SERVICE_TABLES = {
   ],
 };
 
-// 出力の行のキー（BOA-1052 の表示用キーを追加、35個、順を含む）
+// 出力の行のキー（BOA-1052 の表示用キーを追加、winnerCourse を追加、36個、順を含む）
 export const ROW_KEYS = [
   "raceId",
   "date",
@@ -128,6 +128,7 @@ export const ROW_KEYS = [
   "lateStartTiming",
   "actualCourse",
   "entryCourse",
+  "winnerCourse",
   "grade",
   "exhibitionTime",
   "exhibitionRank",
