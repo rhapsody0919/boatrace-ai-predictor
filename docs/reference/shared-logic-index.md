@@ -392,6 +392,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/openingDayBackfill.js` | 節の初日の欠落（racesに1行も無い会場日）を、公式サイトの過去日ページから補うCLI | parseOnly, selectTargets, buildRaceRows, createThrottledFetch, tallyOutcomes ほか10件 |
 | `scripts/lib/optionalColumns.js` | 「マイグレーション未適用のDBでも壊れない」書き込みの共通処理 | isColumnMissingError, stripColumns, createOptionalColumnState, upsertWithOptionalColumns |
 | `scripts/lib/outcomeDistribution.js` | 出目分布（3連単の出現パターン）の会場別集計。純粋関数（DBに触れない）。 | hasThreePlaced, aggregateOutcomeDistribution, TRIFECTA_PAYOUT_COLUMN |
+| `scripts/lib/outerAlertLive.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の Vercel Cron の本体。2分ごとに今日のレースを見て、6艇の展示がそろい | supabaseIo, raceState, createOuterAlertLiveRun, runOuterAlertLive |
 | `scripts/lib/outerAlertLiveModels.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の木7本（LightGBM の dump_model() の JSON）を、manifest の sha2… | compileVerified, liveModelsFrom, readLiveModelsDir, sha256 |
 | `scripts/lib/outputEscape.js` | XML のテキスト・引用符付き属性に使う。URL の連結後に呼ぶ。 | escapeXml, sanitizeLlmsLinkText |
 | `scripts/lib/ownerApprovalFind.js` | オーナーの言葉（質問カードの答えと、手で打った文）を、会話記録（jsonl）から読み出す純関数。 | parseApprovalRows, mentionsPr, filterRows, formatRow, scanTexts ほか1件 |
@@ -869,4 +870,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 827 ファイル / export 4408 件。
+対象 828 ファイル / export 4412 件。

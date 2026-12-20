@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3799,
-    "filesWithAccess": 376,
-    "tableReaders": 1098,
-    "tableWriters": 225,
+    "sourceFiles": 3802,
+    "filesWithAccess": 377,
+    "tableReaders": 1102,
+    "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 346,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 42,
+    "notInSnapshot": 43,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 88
@@ -1533,6 +1533,12 @@
             "race_id",
             "start_timing"
           ]
+        },
+        {
+          "ref": "scripts/lib/outerAlertLive.js:43",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
         },
         {
           "ref": "scripts/lib/predictionRaceFetch.js:153",
@@ -6424,6 +6430,12 @@
           ]
         },
         {
+          "ref": "scripts/lib/outerAlertLive.js:45",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/pointRankRun.js:161",
           "op": "select",
           "via": "client",
@@ -7450,6 +7462,12 @@
             "race_id",
             "racer_id"
           ]
+        },
+        {
+          "ref": "scripts/lib/outerAlertLive.js:44",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
         },
         {
           "ref": "scripts/lib/pitReportWrite.js:75",
@@ -17041,6 +17059,12 @@
           ]
         },
         {
+          "ref": "scripts/lib/outerAlertLive.js:42",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/pitReportJob.js:157",
           "op": "select",
           "via": "client",
@@ -19699,6 +19723,7 @@
         "odds_final",
         "outcome_distribution_update",
         "outer_alert_dispatch",
+        "outer_alert_live",
         "pcexpect",
         "pit_reports",
         "point_rank",
@@ -20278,6 +20303,7 @@
         "odds_final",
         "outcome_distribution_update",
         "outer_alert_dispatch",
+        "outer_alert_live",
         "pcexpect",
         "pit_reports",
         "point_rank",
@@ -30698,6 +30724,31 @@
       }
     },
     {
+      "job": "outer_alert_live",
+      "entry": "api/cron/outer-alert-live.js",
+      "reachableFiles": 30,
+      "writes": {
+        "outer_alert_live": [
+          "scripts/lib/outerAlertLive.js:66"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "pcexpect",
       "entry": "api/cron/pcexpect.js",
       "reachableFiles": 25,
@@ -31864,6 +31915,13 @@
         "scripts/maintenance/backfill-outer-alert-rookie-avg.js:66",
         "src/services/predictionQueries5.js:135",
         "src/services/predictionQueries5.js:200"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "outer_alert_live",
+      "refs": [
+        "scripts/lib/outerAlertLive.js:66"
       ]
     },
     {
