@@ -5490,7 +5490,10 @@
       "myRace_course_top2Rate": "Top-2 rate at expected course",
       "myRace_course_top3Rate": "Top-3 rate at expected course",
       "myRace_course_avgSt": "Average ST at expected course",
-      "myRace_entryTable": "Race card"
+      "myRace_entryTable": "Race card",
+      "myRace_ai_finish": "Finish outlook",
+      "myRace_ai_firstSecond": "1st and 2nd outlook",
+      "myRace_ai_alert": "Boat 5 / 6 alert"
     },
     "pageTitle": "My Board | Ryujin Radar",
     "title": "Your own dashboard",
@@ -5608,13 +5611,15 @@
         "meet": "This meet",
         "motor": "Motor",
         "bet": "Bets",
-        "course": "Expected course"
+        "course": "Expected course",
+        "ai": "AI predictions"
       },
       "group": {
         "today": "Today",
         "racers": "Favorite racers",
         "venues": "Favorite venues",
-        "venueData": "Venue data"
+        "venueData": "Venue data",
+        "ai": "AI predictions"
       },
       "desc": {
         "my_upcomingDeadline": "Next races to close and caution levels",
@@ -5626,7 +5631,9 @@
         "my_favoriteRuns": "Which race and boat your favorites ride today",
         "my_favoriteVenuesToday": "Whether your favorite venues race today",
         "racer_courseStats": "Is this racer strong from this course?",
-        "venue_courseFirstRate": "Is the inside strong at this venue?"
+        "venue_courseFirstRate": "Is the inside strong at this venue?",
+        "my_aiOuterAlert": "Races where the AI sees boat 5 or 6 likely to finish in the top 3",
+        "my_aiRookie": "Rookies with the nearest deadlines and their monthly top-3 rate"
       }
     },
     "partsOf": {
@@ -5727,7 +5734,9 @@
       "race_pins": "Races you're watching",
       "my_gradeRacesToday": "Today's SG/G1",
       "my_venuesToday": "Today's races by venue",
-      "my_venueTrendToday": "Today's venue trends"
+      "my_venueTrendToday": "Today's venue trends",
+      "my_aiOuterAlert": "Races where outer boats may place",
+      "my_aiRookie": "Rookies racing today"
     },
     "venueTrend": {
       "done": "{{done}} of {{total}}R settled",

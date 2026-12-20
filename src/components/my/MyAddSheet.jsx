@@ -18,7 +18,10 @@ const GROUPS = [
   { key: "venues", cards: ["my.favoriteVenuesToday"] },
   // 会場の進入コース別1着率は☆が無くても24会場から選べるので、「☆の会場」の下に置かない（ファン評価 T4c-3 P2）
   { key: "venueData", cards: ["venue.courseFirstRate"] },
+  // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ（下の AI_GROUP）
+  { key: "ai", cards: ["my.aiOuterAlert", "my.aiRookie"] },
 ];
+const AI_GROUP = "ai"; // 元の画面が ja だけなので、ja 以外では板に出さない
 const SUBJECT = { "racer.courseStats": "racer", "venue.courseFirstRate": "venue" };
 
 const keyOf = (card) => card.replace(".", "_");
@@ -162,7 +165,8 @@ function useSubjectFocus(sheetRef, subject) {
 
 /** groups・kind を渡すとレースボードの板（race-board.md §5。主語・気になるレースの段は無い） */
 export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const shown = i18n.resolvedLanguage === "ja" ? groups : groups.filter((g) => g.key !== AI_GROUP);
   const [pinsHint, setPinsHint] = useState(false);
   const add = onAdd;
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
@@ -192,7 +196,7 @@ export default function MyAddSheet({ items, onAdd, onClose, initialSubject = nul
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
         {subject && <SubjectList card={subject} items={items} onAdd={add} onBack={() => setSubject(null)} />}
-        {!subject && groups.map((g) => (
+        {!subject && shown.map((g) => (
           <section key={g.key}>
             <h4 className="my-add-sheet__group">{t(`${kind.group}.${g.key}`)}</h4>
             {g.cards.map((card) => [

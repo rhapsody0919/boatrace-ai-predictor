@@ -20,6 +20,8 @@ export const MY_RACE_CARDS = Object.freeze([
   "myRace.entryTable",
   // 枠別・コース別の切り替え（[1着率｜2連率｜3連率｜平均ST]）。選びは item の view に残る。上の4つは切り替えの無い個別
   "myRace.course.stats",
+  // AI予想（種類ごとに別の部品。既定の並びには入れず足す板から。ja だけ）
+  "myRace.ai.finish", "myRace.ai.firstSecond", "myRace.ai.alert",
 ]);
 
 /** 保存が無い人の既定の4つ（オーナー 2026-12-01: 直前情報 → 期別の勝率 → 今節の得点率と準優の目安 → モーター2連率） */

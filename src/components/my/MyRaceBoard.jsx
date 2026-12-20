@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import InCautionBadge from "../race/InCautionBadge";
 import MyAddSheet from "./MyAddSheet.jsx";
+import { MyRaceAiAlertPart, MyRaceAiFinishPart, MyRaceAiFirstSecondPart } from "./MyRaceAi.jsx";
 import MyPartFrame from "./MyPartFrame.jsx";
 import MyRacePicker from "./MyRacePicker.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
@@ -55,6 +56,9 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.bet.manshu": MyRaceBetManshu,
   "myRace.bet.ticket": MyRaceBetTicket,
   "myRace.entryTable": MyEntryTable,
+  "myRace.ai.finish": MyRaceAiFinishPart,
+  "myRace.ai.firstSecond": MyRaceAiFirstSecondPart,
+  "myRace.ai.alert": MyRaceAiAlertPart,
   "myRace.course.stats": MyRaceCourseStatsPart,
   "myRace.course.firstRate": MyRaceCourseFirstRatePart,
   "myRace.course.top2Rate": MyRaceCourseTop2RatePart,
@@ -67,6 +71,9 @@ const RACE_PART_DETAIL = Object.freeze({
   "myRace.bet.similarTop": (raceId) => `/race/${raceId}/assist`,
   "myRace.bet.manshu": (raceId) => `/race/${raceId}/assist`,
   "myRace.bet.ticket": (raceId) => `/race/${raceId}/assist`,
+  "myRace.ai.finish": (raceId) => `/race/${raceId}?tab=aiPrediction`,
+  "myRace.ai.firstSecond": (raceId) => `/race/${raceId}?tab=aiPrediction`,
+  "myRace.ai.alert": (raceId) => `/race/${raceId}?tab=aiPrediction`,
 });
 
 /** タブの行（今日／レース）。children は行の右端（screens §3 の「＋部品」。今日のタブだけ） */
@@ -187,12 +194,15 @@ const ADD_GROUPS = [
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
   { key: "course", cards: ["myRace.course.stats", "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
   { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
+  // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ（MyAddSheet が ja 以外では板から外す）
+  { key: "ai", cards: ["myRace.ai.finish", "myRace.ai.firstSecond", "myRace.ai.alert"] },
 ].map((g) => ({ ...g, cards: g.cards.filter((card) => RACE_PART_BODIES[card]) })).filter((g) => g.cards.length > 0);
 const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
 // 板の行の形の見本（棒の高さ %、myParts.js の MY_PART_PICS と同じ形）。推移は右上がり、表・升は平ら
 const PICS = {
   "myRace.entryTable": [55, 55, 55, 55, 55, 55], "myRace.before": [60, 60, 60, 60, 60, 60], "myRace.recent10": [50, 50, 50, 50, 50, 50],
   "myRace.bet.similarTop": [90, 60, 45, 30], "myRace.bet.manshu": [30, 85], "myRace.bet.ticket": [50, 50, 50, 50, 50, 50],
+  "myRace.ai.finish": [80, 50, 40, 25, 15, 10], "myRace.ai.firstSecond": [60, 60, 60, 60], "myRace.ai.alert": [78, 38],
 };
 const TREND_PIC = [40, 55, 50, 70, 65];
 // 足せるのは中身のある部品の数まで（同じ部品は1つ）。分母を保存の上限12にすると届かない数になる（ファン評価）

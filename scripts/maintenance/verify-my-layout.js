@@ -28,7 +28,7 @@ const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRace
 check("キーは boatai-user:layout:my（boatai: でない）", layoutKey(MY_SCENE) === "boatai-user:layout:my");
 check("既定は 締切→注意度→SG・G1→☆選手の出走→勝率の変化→今日の開催", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
 // 10種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）
-check("部品は10種", Object.keys(MY_PARTS).length === 10);
+check("部品は12種", Object.keys(MY_PARTS).length === 12);
 check("見立ては注意度だけ", equal(Object.keys(MY_PARTS).filter((c) => MY_PARTS[c].judgement), ["my.todayInCaution"]));
 
 // 読む: 5つの状態＋空
