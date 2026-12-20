@@ -24,6 +24,7 @@ import { trackEvent } from "../../utils/analytics";
 import TermHintButton from "./TermHintButton";
 import RaceGradeAdornment from "./RaceGradeAdornment";
 import { useRaceEntryFlyingRows } from "../../hooks/useRaceEntryFlyingRows";
+import { useInyaRacerIds } from "../../hooks/useInyaRacerIds.js";
 import { useCurrentMeetFlyingBoats } from "../../hooks/useCurrentMeetFlyingBoats";
 import InlineFetchError from "../InlineFetchError";
 import FavoriteStarButton from "../common/FavoriteStarButton.jsx";
@@ -216,6 +217,8 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
   // 同じ選手の F 持ちが表の側では分からなかった（BOA-638）
   const flyingRowByBoat = useRaceEntryFlyingRows(raceId);
   const currentMeetFlyingBoats = useCurrentMeetFlyingBoats(raceId);
+  // イン屋の札（出走6艇と同じ取得。このレースより前の走で判定）
+  const inyaIds = useInyaRacerIds(prediction?.allPlayers ?? [], raceId);
 
   // 当地勝率の下の「全国との差」（意味づけ）はこの表だけに出す。一覧カードの出走表は同じ行定義を使うので、
   // 各艇の選手に印を持たせて行へ渡す（行の文脈を増やさない）
@@ -249,6 +252,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
     gradeBadge: (p) => (
       <RaceGradeAdornment
         grade={p.grade} racerId={p.racerId}
+        inya={Boolean(p.racerId) && inyaIds.has(`${raceId}:${p.racerId}`)}
         flyingRow={flyingRowByBoat?.get(p.number)}
         currentMeet={currentMeetFlyingBoats.has(p.number)}
       />
