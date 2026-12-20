@@ -42,7 +42,7 @@ for (const width of [375, 1440]) {
       await first.evaluate((el) => getComputedStyle(el).color));
     await expect(table.locator("tbody tr").nth(1)).toHaveClass(/is-muted/);
     await expect(table.locator("tbody tr").nth(1).locator(".six-boat-course-diff")).toHaveText("—");
-    await expect(table.locator("tbody tr").nth(2).locator("td").nth(1)).toContainText("—");
+    await expect(table.locator("tbody tr").nth(2).locator("td").nth(1)).toContainText("100.0");
     await expect(table.locator("tbody tr").nth(2)).toContainText("⚠");
     await table.locator("tbody tr").nth(3).click();
     await expect(page.locator(".rwit-boat-chip").nth(3)).toHaveAttribute("aria-pressed", "true");
@@ -84,7 +84,7 @@ const localRuns = [
   ...runDates(12).map((date, i) => ({
     date, venue: 2, course: 1, rank1: i < 7 ? 1 : 2, technique: i < 7 ? "逃げ" : "差し",
   })),
-  // 4コースは3走だけ（10走未満は当地でも率を出さない。/code-review の指摘の再現）
+  // 4コースは3走だけ（10走未満も率を灰の字・走数つきで出す、差の棒は描かない。オーナー 2026-12-20）
   ...runDates(15).slice(12).map((date) => ({ date, venue: 2, course: 4, rank1: 1, technique: "まくり" })),
 ];
 
@@ -106,10 +106,11 @@ test("当地に切り替えると当社データの当地の値と会場平均�
   await expect(table.locator("thead")).toContainText("会場平均との差");
   // 2号艇は当地の2コースの走が無い → 率を出さず、「—」でなく進入なしの文で出す（オーナー 2026-12-15）
   await expect(table.locator("tbody tr").nth(1)).toContainText("当地で2コースへの進入は0走");
-  // 4号艇は当地の4コース3走（1着3）。10走未満なので 100.0 を出さず「—」と3走
+  // 4号艇は当地の4コース3走（1着3）。率 100.0 を灰の字で出し、走数 3 と ⚠ を添える（差の棒なし）
   const fourth = table.locator("tbody tr").nth(3);
-  await expect(fourth.locator("td").nth(0)).toContainText("—");
-  await expect(fourth).not.toContainText("100.0");
+  await expect(fourth.locator("td").nth(0)).toContainText("100.0");
+  await expect(fourth.locator(".compare-bar")).toHaveCount(0);
+  await expect(fourth).toHaveClass(/is-muted/);
   await expect(fourth.locator("td").nth(3)).toContainText("3");
   await page.locator(".race-tabs-btn", { hasText: /^基本情報$/ }).click();
   await page.locator(".race-tabs-btn", { hasText: /^枠別情報$/ }).click();

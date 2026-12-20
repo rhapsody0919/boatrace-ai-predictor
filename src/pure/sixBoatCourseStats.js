@@ -73,7 +73,7 @@ export function buildSixBoatCourseRows({ players, periodRowsByRacer, raceDate, b
     const player = (players ?? []).find((p) => Number(p.number) === course);
     const racerId = player?.racerId ?? null;
     const rows = racerId == null ? [] : periodRowsByRacer?.[racerId];
-    const stats = buildCourseRows(periodsBefore(rows, raceDate));
+    const stats = buildCourseRows(periodsBefore(rows, raceDate), undefined, { showFew: true });
     const cell = stats?.courses[course - 1];
     const entries = cell?.entries ?? 0;
     const entriesByCourse = (stats?.courses ?? []).map((c) => c.entries);

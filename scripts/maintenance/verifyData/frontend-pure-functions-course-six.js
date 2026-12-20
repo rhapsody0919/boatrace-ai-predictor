@@ -338,7 +338,7 @@ export function suiteSixBoatCourseStatsPart2(m, check) {
       const reliability = entries < 10 ? "none" : entries < limit ? "warn" : "ok";
       check(`${course}コース・${entries}進入の境界`,
         [r.entries, r.reliability, r.winRate, r.diff, r.avg],
-        [entries, reliability, entries < 10 ? null : 1 / entries * 100,
+        [entries, reliability, entries === 0 ? null : 1 / entries * 100,
           reliability === "ok" ? 1 / entries * 100 : null, 0]);
     }
   }

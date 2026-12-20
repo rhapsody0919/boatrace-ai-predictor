@@ -20,7 +20,7 @@ const rows = buildSixBoatCourseRows({
   baseline: null,
 });
 assert.equal(rows[0].avgSt, 0.16, "1号艇の1コースは平均ST を持つ");
-assert.equal(rows[1].avgSt, null, "10走未満は率と同じく出さない（null）");
+assert.equal(rows[1].avgSt, 0.15, "10走未満も率と同じく出す（灰の字で走数つき。オーナー 12/20）");
 assert.equal(rows[2].avgSt, null, "期別成績が無い艇は null");
 
 const local = buildSixBoatLocalRows({
