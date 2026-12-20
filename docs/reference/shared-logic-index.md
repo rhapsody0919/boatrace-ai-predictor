@@ -205,6 +205,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/venueLead.js` | — | venueLeadOf |
 | `src/pure/venueMeetMotors.js` | 会場ページの「今節のモーター」の計算（BOA-1744。設計は docs/design/venue-meet-motors/plan.md、 | motorRates, monthsBetween, monthlyCumulative, meetCumulative, firstPointIndex ほか9件 |
 | `src/pure/venueModel.js` | — | makeVenue |
+| `src/pure/venueTrendToday.js` | /my の「今日の会場の傾向」（my.venueTrendToday）の行を組む純関数（design.md §8 の9）。 | buildVenueTrendRows, MIN_DONE |
 | `src/pure/venueUsualRates.js` | — | venueUsualRates |
 | `src/pure/venueWindRows.js` | 会場ページの特徴の節「風の向きと強さで、1コースの1着率は変わる？」の行を組む（会場の特徴のレーン、オーナー承認 2026-12-05）。 | venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID, VENUE_WIND_BIN_KEYS ほか4件 |
 | `src/pure/venueWindToday.js` | 会場ページの風の表（#wind）に、今日の風を上乗せする値を組む（会場の特徴のレーン。形は見本 v3、オーナー 2026-12-06「方位つきで作って」→「1行… | compassKeyOf, venueWindToday |
@@ -869,8 +870,9 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/venueQueries2.js` | — | getTodaysVenueRanking, getTodaysVenueRates, getVenueDaySummary, getVenueFirstWinRateRanking, getTopStartStats ほか2件 |
 | `src/services/venueQueries3.js` | — | getNigeSimulation, getNigeOutcomeDistribution, getExhibitionTimeTopStats, getVenueGradeBoatStats, getVenuesWithGradeStats ほか6件 |
 | `src/services/venueQueries4.js` | — | getCourseRateBaseline, getWakuNariBaseline |
+| `src/services/venueQueries5.js` | — | getTodaysVenueTrend |
 | `src/services/watsonService.js` | ワトソン予想 データ取得サービス | getWatsonModelInfo, getWatsonPredictions |
 
 ---
 
-対象 831 ファイル / export 4418 件。
+対象 833 ファイル / export 4421 件。

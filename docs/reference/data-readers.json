@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3817,
-    "filesWithAccess": 377,
-    "tableReaders": 1104,
+    "sourceFiles": 3821,
+    "filesWithAccess": 378,
+    "tableReaders": 1106,
     "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 350,
@@ -12191,6 +12191,12 @@
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
+        },
+        {
+          "ref": "src/services/venueQueries5.js:27",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         }
       ],
       "writers": [
@@ -18109,6 +18115,16 @@
           ]
         },
         {
+          "ref": "src/services/venueQueries5.js:25",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_date",
+            "race_id",
+            "venue_code"
+          ]
+        },
+        {
           "ref": "src/services/watsonService.js:72",
           "op": "select",
           "via": "client",
@@ -18404,6 +18420,7 @@
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18506,6 +18523,7 @@
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18587,6 +18605,7 @@
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
