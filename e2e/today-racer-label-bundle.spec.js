@@ -70,3 +70,32 @@ test("今日走る新人の行は F・L とイン屋だけで、新人の札は�
   const kinds = await row.locator(".rlb__chip").evaluateAll((els) => els.map((e) => e.dataset.kind));
   expect(kinds).toEqual(["flying", "inya"]);
 });
+
+// 札の材料が届く前は一覧の行を出さない（行を先に出すと札が後から入って行が下へずれる。#5240 のファン評価 P2）。
+// 材料の取得に失敗したときは札なしで行を出す
+test("札の材料が届くまで外枠の一覧の行は出さず、届いたら札つきで出す", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await serve(page);
+  let release;
+  const gate = new Promise((r) => (release = r));
+  await page.route("**/rest/v1/rpc/get_racer_front_taking_counts*", async (route) => {
+    await gate;
+    await route.fulfill({ json: [7001, 5101].map((racer_id) => ({ racer_id, runs: 40, taken: 20 })) });
+  });
+  await page.goto("/today");
+  const list = page.getByTestId("outer-alert-today").locator(".outer-alert__list");
+  await expect(list).toHaveAttribute("aria-busy", "true", { timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-today").locator("li")).toHaveCount(0);
+  release();
+  await expect(page.getByTestId("outer-alert-today").locator("li").first().locator(".rlb__chip")).toHaveCount(2, { timeout: 30000 });
+});
+
+test("札の材料の取得に失敗しても、外枠の一覧の行は札なしで出る", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await serve(page);
+  await page.route("**/rest/v1/rpc/get_racer_front_taking_counts*", (route) => route.fulfill({ status: 500, json: { message: "boom" } }));
+  await page.goto("/today");
+  const row = page.getByTestId("outer-alert-today").locator("li").first();
+  await expect(row).toBeVisible({ timeout: 30000 });
+  await expect(row.locator(".rlb__chip")).toHaveCount(0);
+});

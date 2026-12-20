@@ -122,7 +122,8 @@ export function AlertRow({ it, entries, result = null, labels = [] }) {
 }
 
 function AlertList({ items, entries, finish = null }) {
-  const labels = useRacerLabelsByRow(items, { rookie: false }); // 外枠の警報は新人の艇を除く（新人の札と食い違うので出さない）
+  const { labels, ready } = useRacerLabelsByRow(items, { rookie: false }); // 外枠の警報は新人の艇を除く（新人の札と食い違うので出さない）
+  if (!ready) return <ol className="outer-alert__list" aria-busy="true" style={{ minHeight: `${items.length * 3.5}rem` }} />;
   return (
     <ol className="outer-alert__list">
       {items.map((it) => (
