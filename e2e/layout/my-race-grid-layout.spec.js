@@ -8,6 +8,7 @@ const KEY = "boatai-user:layout:myRace";
 const pc = (x, y, w, h) => ({ v: 1, x, y, w, h });
 const SAVED = JSON.stringify({
   version: 1,
+  scene: "myRace",
   items: [
     { card: "myRace.before", pc: pc(0, 0, 6, 8) },
     { card: "myRace.period.winRate", pc: pc(0, 8, 4, 9) },
