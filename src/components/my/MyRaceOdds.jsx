@@ -75,7 +75,7 @@ export default function MyRaceOdds({ raceId, item }) {
       <OddsCompactContext.Provider value>
         {betTypeId === "trifecta" && <FirstSwitch first={first} onPick={setFirst} />}
         <RaceOddsListTab raceId={raceId} raceStartTime={race.startTime} players={race.players}
-          betTypeId={betTypeId} onBetTypeChange={pick} hideDisclaimer />
+          betTypeId={betTypeId} onBetTypeChange={pick} hideDisclaimer resetKey={first} />
       </OddsCompactContext.Provider>
     );
   }
