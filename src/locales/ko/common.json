@@ -571,9 +571,9 @@
     "shareCancelled": "🏁 용신 레이더【{{date}}{{venue}} {{raceNo}}R】\n\n이 레이스는 중지되었습니다",
     "shareNoPrediction": "🏁 용신 레이더【{{date}}{{venue}} {{raceNo}}R】\n\n출주표와 데이터 분석을 무료로 공개 중",
     "sharePrediction": {
-      "v1": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n1턴 마크 전개 예측과 모터 성능으로 낸 예상입니다.\n출주표와 데이터 분석도 무료로 볼 수 있어요",
+      "v1": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n전개 예측과 모터 성능은 레이스 상세에서 볼 수 있어요.\n출주표와 데이터 분석도 무료로 볼 수 있어요",
       "v2": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n전개 예측·모터·코스 경향을 나란히 볼 수 있어요📊\n자세한 내용은 용신 레이더에서",
-      "v3": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\nAI 예상과 근거 데이터를 레이스마다 무료로 공개하고 있어요",
+      "v3": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\nAI 예상과 근거 데이터를 무료로 볼 수 있어요",
       "v4": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n예상의 근거 데이터를 레이스 상세에서 확인할 수 있어요\n여러분은 어떻게 보세요?🤔",
       "v5": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n출주표·전개 예측·과거 데이터를 한눈에 볼 수 있어요\nAI 예상은 참고 정보입니다"
     },

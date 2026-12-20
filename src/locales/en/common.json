@@ -576,9 +576,9 @@
     "shareCancelled": "🏁 Ryujin Radar [{{date}}{{venue}} R{{raceNo}}]\n\nThis race has been cancelled.",
     "shareNoPrediction": "🏁 Ryujin Radar [{{date}}{{venue}} R{{raceNo}}]\n\nRace card and data analysis, free to view",
     "sharePrediction": {
-      "v1": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nBased on the first-mark turn prediction and motor performance.\nRace cards and data analysis are free to view too",
+      "v1": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nTurn prediction and motor performance are on the race page.\nRace cards and data analysis are free to view too",
       "v2": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nSee turn prediction, motor and course tendencies side by side 📊\nDetails on Ryujin Radar",
-      "v3": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nAI predictions and the data behind them, free for every race",
+      "v3": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nAI predictions and the data behind them, free to view",
       "v4": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nThe data behind this prediction is on the race page\nWhat do you make of it? 🤔",
       "v5": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nRace cards, turn prediction and past data in one place\nAI predictions are for reference only"
     },

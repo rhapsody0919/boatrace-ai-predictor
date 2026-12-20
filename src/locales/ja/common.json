@@ -2646,9 +2646,9 @@
     "shareCancelled": "🏁 龍神レーダー【{{date}}{{venue}}{{raceNo}}R】\n\nこのレースは中止になりました",
     "shareNoPrediction": "🏁 龍神レーダー【{{date}}{{venue}}{{raceNo}}R】\n\n出走表とデータ分析を無料で公開中",
     "sharePrediction": {
-      "v1": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n1マークの展開予測とモーター性能から出した予想です。\n出走表とデータ分析も無料で見られます",
+      "v1": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n展開予測とモーター性能は、レース詳細で見られます。\n出走表とデータ分析も無料で見られます",
       "v2": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n展開予測・モーター・コースの傾向を並べて見られます📊\n詳しくは龍神レーダーで",
-      "v3": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\nAIの予想と根拠のデータを、レースごとに無料で公開しています",
+      "v3": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\nAIの予想と根拠のデータを、無料で見られます",
       "v4": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n予想の根拠になったデータを、レース詳細で確認できます\n皆さんはどう見ますか？🤔",
       "v5": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n出走表・展開予測・過去のデータをまとめて見られます\nAIの予想は参考情報です"
     },

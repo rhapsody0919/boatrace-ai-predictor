@@ -571,9 +571,9 @@
     "shareCancelled": "🏁 龍神雷達【{{date}}{{venue}}{{raceNo}}R】\n\n本場比賽已中止",
     "shareNoPrediction": "🏁 龍神雷達【{{date}}{{venue}}{{raceNo}}R】\n\n免費公開出賽表與數據分析",
     "sharePrediction": {
-      "v1": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n依第一轉彎標的轉彎預測與馬達性能得出的預測。\n出賽表與數據分析也可免費查看",
+      "v1": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n轉彎預測與馬達性能可在比賽頁面查看。\n出賽表與數據分析也可免費查看",
       "v2": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n可並排查看轉彎預測、馬達與水道傾向📊\n詳情請見龍神雷達",
-      "v3": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n每場比賽都免費公開AI預測與其依據的數據",
+      "v3": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n可免費查看AI預測與其依據的數據",
       "v4": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n預測所依據的數據可在比賽頁面查看\n大家怎麼看？🤔",
       "v5": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n出賽表、轉彎預測與過去數據一次看\nAI預測僅供參考"
     },
