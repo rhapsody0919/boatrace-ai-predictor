@@ -25,7 +25,7 @@ const DISCLAIMER = "結果を保証するものではありません。";
 /** 昨日のまとめの材料。形の崩れた picks でアラートの一覧まで消さないよう、ここだけで失敗を受ける（理由: 一覧と別の材料のため） */
 function picksOfRow(row) {
   try {
-    return row ? picksView([row], "昨日") : null;
+    return row ? picksView([row]) : null;
   } catch (error) {
     console.error("昨日の当たった割合を作れませんでした:", error);
     return null;
@@ -168,7 +168,7 @@ const rankLabel = (r) => ({ text: r.rank === null ? "着なし" : `${r.rank}着`
 
 /**
  * 昨日の全レースのまとめ（アラートの有無と別の節。picks が無い日・形が崩れた日は出さない）:
- * AI予想タブの本命の1着の件数と、同じ日の1号艇の1着、数字を使わない「つまり」（表と同じ部品）
+ * AI予想タブの本命の1着の件数と、同じ日の1号艇の1着（表と同じ部品。「つまり」の文は出さない、オーナー 12/20）
  */
 function YesterdayPicks({ view, date }) {
   const [fav] = view.rows;
@@ -182,7 +182,6 @@ function YesterdayPicks({ view, date }) {
         <br />
         同じ日に1号艇が1着: <strong>同じ{b1.n}レース中{b1.hit}回（{pctOf(b1.hit / b1.n)}）</strong>
       </p>
-      <p className="ai-pred__tsumari" data-testid="ai-pred-yesterday-tsumari">{fav.text}</p>
       <AiPredictionFavList date={date} />
     </div>
   );
