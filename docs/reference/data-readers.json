@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3827,
+    "sourceFiles": 3829,
     "filesWithAccess": 378,
-    "tableReaders": 1106,
+    "tableReaders": 1107,
     "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 350,
@@ -14553,6 +14553,17 @@
             "sashi_365",
             "window_end"
           ]
+        },
+        {
+          "ref": "src/services/racerQueries12.js:37",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "course",
+            "makuri_expected",
+            "nige_expected",
+            "racer_id"
+          ]
         }
       ],
       "writers": [
@@ -14573,7 +14584,8 @@
           "readers": [
             "scripts/lib/morningDigestFetch.js:149",
             "scripts/lib/snsTodayDigestV3.js:113",
-            "src/services/racerQueries12.js:14"
+            "src/services/racerQueries12.js:14",
+            "src/services/racerQueries12.js:37"
           ],
           "writers": [],
           "sql": []
@@ -14582,7 +14594,8 @@
           "readers": [
             "scripts/lib/morningDigestFetch.js:149",
             "scripts/lib/snsTodayDigestV3.js:113",
-            "src/services/racerQueries12.js:14"
+            "src/services/racerQueries12.js:14",
+            "src/services/racerQueries12.js:37"
           ],
           "writers": [],
           "sql": []
@@ -14628,7 +14641,9 @@
           "sql": []
         },
         "nige_expected": {
-          "readers": [],
+          "readers": [
+            "src/services/racerQueries12.js:37"
+          ],
           "writers": [],
           "sql": []
         },
@@ -14645,7 +14660,9 @@
           "sql": []
         },
         "makuri_expected": {
-          "readers": [],
+          "readers": [
+            "src/services/racerQueries12.js:37"
+          ],
           "writers": [],
           "sql": []
         },

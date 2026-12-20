@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3827 |
+| 読んだファイル | 3829 |
 | 読み書きのあるファイル | 378 |
-| 表の読み手（箇所） | 1106 |
+| 表の読み手（箇所） | 1107 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 72 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 350 |
@@ -79,7 +79,7 @@
 | [race_special_notes](#t-race_special_notes) | table | service だけ | 1 | 1 | data_health_table_rows |  | race_notices |  |
 | [race_start_timings](#t-race_start_timings) | table | anon 可 | 34 | 6 | compute_st_course_baseline, data_health_coverage, data_health_table_rows ほか2 |  | kfile_sync, result, result_catchup |  |
 | [racer_aggregated_stats](#t-racer_aggregated_stats) | table | anon 可 | 12 | 1 | data_health_nightly_freshness |  |  |  |
-| [racer_course_technique_stats](#t-racer_course_technique_stats) | table | anon 可 | 5 | 1 |  |  | racer_course_technique_stats |  |
+| [racer_course_technique_stats](#t-racer_course_technique_stats) | table | anon 可 | 6 | 1 |  |  | racer_course_technique_stats |  |
 | [racer_grade_cache](#t-racer_grade_cache) | table | anon 可 | 2 | 1 | data_health_nightly_freshness |  |  |  |
 | [racer_news](#t-racer_news) | table | anon 可 | 3 | 2 |  |  | racer_news |  |
 | [racer_news_pending](#t-racer_news_pending) | table | service だけ | 2 | 2 |  |  | racer_news |  |
@@ -1453,12 +1453,13 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 取得のジョブ: racer_course_technique_stats
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: makuri_365, makurizashi_365, runs_365, sashi_365
-- 読み手（5）: 
+- 読み手（6）: 
   - `scripts/daily/generate-morning-digest.js:126` select [window_end]
   - `scripts/daily/update-racer-course-technique-stats.js:407` select(helper:upsertStamped)
   - `scripts/lib/morningDigestFetch.js:149` select [*, course, racer_id]
   - `scripts/lib/snsTodayDigestV3.js:113` rest(rest) [course, makuri_rate, nigashi_rate, nige_rate, racer_id, runs, window_end, window_start]
   - `src/services/racerQueries12.js:14` select [course, makuri_365, makurizashi_365, racer_id, runs_365, sashi_365, window_end]
+  - `src/services/racerQueries12.js:37` select [course, makuri_expected, nige_expected, racer_id]
 - 書き手（1）: 
   - `scripts/daily/update-racer-course-technique-stats.js:407` upsert(helper:upsertStamped) [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
