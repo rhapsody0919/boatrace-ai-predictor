@@ -63,6 +63,19 @@ blocks.forEach((raw, i) => {
   check(`ブロック${i + 1} に SearchAction が無い`, !types.has("SearchAction"));
 });
 
+// WebSite・SoftwareApplication の description が AI予想の中身に触れ、保証・的中・回収の語を含まない（2026-12-20。検索の説明に AI予想の中身を出す手当て）
+for (const type of ["WebSite", "SoftwareApplication"]) {
+  const parsedBlocks = blocks.flatMap((raw) => {
+    try { return [JSON.parse(raw)]; } catch { return []; }
+  });
+  const d = parsedBlocks.find((b) => b["@type"] === type)?.description ?? "";
+  check(
+    `${type} の description が AI予想（着順の見込み・外枠アラート・イン崩れ注意度）に触れる`,
+    d.includes("AI予想（着順の見込み・外枠アラート・イン崩れ注意度）") && d.includes("無料・登録なしで見られます") && d.includes("データ分析サービス"),
+  );
+  check(`${type} の description に保証・的中・回収・競艇の語が無い`, !/保証|的中|回収|必ず|競艇/.test(d));
+}
+
 if (failures.length > 0) {
   console.error(`\nNG: ${failures.length}件失敗`);
   process.exit(1);
