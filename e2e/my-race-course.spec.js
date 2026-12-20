@@ -18,7 +18,7 @@ test("切り替えの部品: 見出しは訳された名で、押した指標は
   test.slow();
   await open(page, [{ card: "myRace.course.stats" }]);
   const part = page.locator("section.my-part").first();
-  await expect(part.locator("h2")).toHaveText("想定コース（枠なり）の成績（直近3期・当地）");
+  await expect(part.locator("h2")).toHaveText("想定コース（枠なり）の成績（指標を切り替え）");
   await expect(part.locator("tbody tr")).toHaveCount(6, { timeout: 60000 });
   await expect(part.getByRole("button", { name: "1着率", exact: true })).toHaveAttribute("aria-pressed", "true");
   await part.getByRole("button", { name: "平均ST", exact: true }).click();
@@ -37,8 +37,8 @@ test("個別の4つ: 切り替えの無い同じ表が出て、題は指標の�
   await open(page, [{ card: "myRace.course.firstRate" }, { card: "myRace.course.avgSt" }]);
   const first = page.locator("section.my-part").nth(0);
   const st = page.locator("section.my-part").nth(1);
-  await expect(first.locator("h2")).toHaveText("想定コース（枠なり）の1着率（直近3期）");
-  await expect(st.locator("h2")).toHaveText("想定コース（枠なり）の平均 ST（直近3期）");
+  await expect(first.locator("h2")).toHaveText("想定コース（枠なり）の1着率");
+  await expect(st.locator("h2")).toHaveText("想定コース（枠なり）の平均 ST");
   await expect(first.locator("tbody tr")).toHaveCount(6, { timeout: 60000 });
   await expect(st.locator("tbody tr")).toHaveCount(6, { timeout: 60000 });
   // 切り替えは出さない。行は選べない
