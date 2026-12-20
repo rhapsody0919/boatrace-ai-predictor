@@ -6,6 +6,8 @@
  *
  * 動かし方（オーナーの Mac の launchd、com.terukina.ryujin.google-detail。リポジトリに置かない設定を読む）:
  *   node scripts/maintenance/google-detail-collect.js --config ~/.config/ryujin/private/google-detail.json [--now <ISO>]
+ * 内訳（ga4_breakdown.json）: Direct の端末・OS・市区町村と全経路の OS を日ごと（scripts/lib/growth/ga4Breakdown.js）。末日は GA4 の日別と同じ。
+ *   --breakdown-from YYYY-MM-DD で過去分（9月など）から取り直す（その回だけ。毎朝は直近 dailyDays 日）。
  * 設定（JSON）: siteUrl・propertyId・keyFile（サービスアカウントの鍵のパス）・outDir・timezone・windowDays・lagDays・featurePages・dailyDays（既定60）
  * 日別（gsc_daily.json・gsc_page_daily.json）: 直近 dailyDays 日（末日は窓と同じ lagDays 日前、日付は GSC の PT のまま）の
  *   date×query×page と date×page を growth_gsc_daily・growth_gsc_page_daily と同じ行で保存する（seo-morning-sheet --local-dir が読む）。
@@ -31,6 +33,7 @@ import { fileURLToPath } from "node:url";
 import { API_ROW_CAP, fetchDay } from "../lib/growth/gscDaily.js";
 import { dateRange, fetchPageDay } from "../lib/growth/gscPageDaily.js";
 import { ga4DailyQueries } from "../lib/growth/ga4Daily.js";
+import { breakdownWindow, ga4BreakdownQueries } from "../lib/growth/ga4Breakdown.js";
 import { returningDevicesByDay, toVisitDayRows, visitDayQuery, visitDayWindow, writeLedger } from "../lib/growth/visitDay.js";
 import { cohortDates, cohortRequest, toCohortDays, weeklyRetention } from "../lib/growth/cohortRetention.js";
 import { ga4PvBreaksWithin } from "../lib/ga4MeasurementBreaks.js";
@@ -316,6 +319,19 @@ async function collectGa4Daily(ga, cfg, property, now) {
   return ["ga4_daily", { meta, series }];
 }
 
+/** Direct の端末・OS・市区町村と全経路の OS の日別（ga4Breakdown.js）。1つでも落ちたら投げる */
+async function collectGa4Breakdown(ga, cfg, property, now, from) {
+  const dates = ga4DailyDatesFor(now, cfg);
+  const window = breakdownWindow(dates.at(-1), { from, dailyDays: cfg.dailyDays ?? 60 });
+  const host = cfg.ga4Host ?? "www.boat-ai.jp";
+  const series = {};
+  for (const q of ga4BreakdownQueries(host))
+    series[q.name] = await report(ga, property, window, q.dimensions, q.metrics, q.dimensionFilter);
+  const breaks = ga4PvBreaksWithin(window.startDate, window.endDate).map((b) => b.date);
+  const meta = { from: window.startDate, to: window.endDate, collected_at: now.toISOString(), property, host, measurement_breaks: breaks };
+  return ["ga4_breakdown", { meta, series }];
+}
+
 /** visit_day を active_days_7d 別に日ごと。窓は GSC の日別と同じ（送り始めより前は取らない）。取る日が無ければ null */
 async function collectVisitDay(ga, cfg, property, now) {
   const dates = dailyDatesFor(now, { timezone: cfg.timezone, dailyDays: cfg.dailyDays ?? 60, lagDays: cfg.lagDays ?? 3 });
@@ -379,7 +395,7 @@ async function writeInspection(sc, cfg, outDir, today, now) {
 async function main(argv) {
   const opt = {};
   for (let i = 0; i < argv.length; i += 2) {
-    if (!["--config", "--now"].includes(argv[i]) || argv[i + 1] === undefined)
+    if (!["--config", "--now", "--breakdown-from"].includes(argv[i]) || argv[i + 1] === undefined)
       throw new Error(`不正な引数: ${argv[i]}`);
     opt[argv[i]] = argv[i + 1];
   }
@@ -401,6 +417,7 @@ async function main(argv) {
     files.push(...(await collectWindow(c, cfg, property, w, now)));
   files.push(...(await collectDaily(c.sc, cfg, now)));
   files.push(await collectGa4Daily(c.ga, cfg, property, now));
+  files.push(await collectGa4Breakdown(c.ga, cfg, property, now, opt["--breakdown-from"]));
   const visit = await collectVisitDay(c.ga, cfg, property, now);
   if (visit) files.push(["ga4_visit_day", visit]);
   files.push(await collectCohortRetention(c.ga, cfg, property, now));
