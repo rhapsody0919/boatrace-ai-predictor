@@ -226,3 +226,11 @@
 .upcoming-deadline__bottom .in-caution-badge {
   flex-shrink: 0;
 }
+
+/* /my の締切の行の下の断り（札が出るので。トップは節の外に home.disclaimer がある） */
+.upcoming-deadline-disc {
+  margin: 0.5rem 0 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}

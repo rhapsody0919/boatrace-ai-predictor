@@ -87,6 +87,8 @@ export function MyUpcomingDeadlinePart() {
   return (
     <RaceLinkContext.Provider value={true}>
       <UpcomingDeadlineRaces venuesData={data ?? []} nowHHMM={nowHHMM} loading={status === "loading"} />
+      {/* 行に「崩れやすい」「5号艇アラート」の札が出るので、予測を出す面の断りを置く（トップと同じ home.disclaimer、窓口 12/21） */}
+      {status === "ready" && <p className="upcoming-deadline-disc" data-testid="my-upcoming-disclaimer">{t("home.disclaimer")}</p>}
     </RaceLinkContext.Provider>
   );
 }

@@ -15,6 +15,8 @@ test("締切が近いレースの行は /my?race= を指し、押すとレース
   await page.getByRole("tab", { name: "今日" }).click();
   const link = partOf(page, "締切が近いレース").locator(".upcoming-deadline__link").first();
   await expect(link).toHaveAttribute("href", /^\/my\?race=2026-12-05-\d{2}-\d{2}$/, { timeout: 20000 });
+  // 札（崩れやすい・アラート）が出る行の下に、予測の断りを置く
+  await expect(page.getByTestId("my-upcoming-disclaimer")).toContainText("結果を保証するものではありません");
   const href = await link.getAttribute("href");
   await link.click();
   await expect(page).toHaveURL(new RegExp(`${href.replace("?", "\\?")}$`));
