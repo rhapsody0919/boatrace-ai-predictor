@@ -1,0 +1,94 @@
+/* pc: 変えない（部品の格子の1枠の中で、会場の行が auto-fill の列で並ぶ。1440px の撮りで確かめる） */
+/* /my の「今日の会場の傾向」。色は意味トークンだけ（良し悪しの色は付けない） */
+.my-vtrend__note {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-vtrend__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-vtrend__row {
+  padding: 8px 10px;
+  border: 1px solid var(--border-default, rgba(128, 128, 128, 0.3));
+  border-radius: 8px;
+  background: var(--surface-card);
+}
+
+.my-vtrend__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.my-vtrend__venue {
+  min-height: 24px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.my-vtrend__done {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.my-vtrend__cells {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.my-vtrend__cell dt {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-vtrend__cell dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.my-vtrend__cell b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.my-vtrend__cell:first-child b {
+  font-size: 18px;
+}
+
+.my-vtrend__venue:hover {
+  text-decoration: underline;
+}
+
+.my-vtrend__cell span {
+  min-height: 1lh;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.my-vtrend__diff {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
