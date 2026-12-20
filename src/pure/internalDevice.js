@@ -9,7 +9,8 @@ export const INTERNAL_TRAFFIC_TYPE = "internal_device";
  * 保存が使えない環境（プライベートモード等）では、この読み込みの URL の指定だけで判定する。
  */
 export function readInternalDevice(search, storage) {
-  const param = new URLSearchParams(search).get("internal");
+  // pure の根は URLSearchParams を使えないので、クエリを正規表現で引く
+  const param = /[?&]internal=([^&#]*)/.exec(search ?? "")?.[1] ?? null;
   try {
     if (param === "1") storage.setItem(INTERNAL_DEVICE_KEY, "1");
     if (param === "0") storage.removeItem(INTERNAL_DEVICE_KEY);
