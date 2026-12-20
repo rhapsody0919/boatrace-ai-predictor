@@ -185,7 +185,7 @@ function TodaysVolatilityHighlights({ venuesData, nowHHMM = null }) {
         <TermHintButton termKey="inCautionListNote" />
       </p>
       {i18n.resolvedLanguage === "ja" && (
-        <p className="volatility-highlights__scale-note">{HOME_AI_TAB_TIE.inCaution}</p>
+        <p className="volatility-highlights__tie">{HOME_AI_TAB_TIE.inCaution}</p>
       )}
       {allClosed && (
         <p className="volatility-highlights__closed-note">

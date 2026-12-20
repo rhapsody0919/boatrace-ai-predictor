@@ -79,6 +79,13 @@
   color: var(--text-secondary);
 }
 
+/* AI予想タブへ結ぶ1行（HOME_AI_TAB_TIE）。定義の注記（scale-note）と同じ見た目で、クラスは分ける（e2e が scale-note を1つと数える） */
+.volatility-highlights__tie {
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
 .volatility-highlights__accuracy-link,
 .volatility-highlights__today-link {
   margin: 0.6rem 0 0;
