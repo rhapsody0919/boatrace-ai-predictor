@@ -5,13 +5,14 @@ import {
 } from "../pure/indicatorLayout.js";
 import { setItemSize } from "../pure/layoutSize.js";
 import { setPositions } from "../pure/layoutPos.js";
+import { setItemView } from "../pure/layoutView.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
 
 /**
  * 画面の並べ方の保存（docs/design/my-dashboard/plan.md §2）。useFavorites と同じ形:
  * 1つの購読・保存の文字列と日付が同じ間は同じ snapshot・別のタブは storage イベント・typeof window で守る。
- * 読む時は書き戻さない。書くのは add・remove・move・size・place の時だけで、押した時に保存を読み直し生の items に書く。
- * 返す result: 純関数の物（added・exists・limit・invalid・removed・moved・sized・placed・missing）に
+ * 読む時は書き戻さない。書くのは add・remove・move・size・place・view の時だけで、押した時に保存を読み直し生の items に書く。
+ * 返す result: 純関数の物（added・exists・limit・invalid・removed・moved・sized・placed・viewed・missing）に
  * "locked"（newer・broken は編集させない）・"save_failed"・"storage_full"（容量の超過）を足す
  */
 const subscribers = new Set();
@@ -71,8 +72,9 @@ const isQuotaError = (error) =>
   error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
   error?.code === 22 || error?.code === 1014;
 
-// changed・reset は /my の出走表の行の選び（myEntryRows.js の setEntryRow・resetEntryRows。design.md §8 の 4.、取りまとめ 12/19）
-const WRITTEN = new Set(["added", "removed", "moved", "sized", "placed", "changed", "reset"]);
+// changed・reset は /my の出走表の行の選び（myEntryRows.js の setEntryRow・resetEntryRows。design.md §8 の 4.、取りまとめ 12/19）。
+// viewed は部品の切り替えの選び（layoutView.js の setItemView。design.md §6）
+const WRITTEN = new Set(["added", "removed", "moved", "sized", "placed", "changed", "reset", "viewed"]);
 
 /** 保存を読み直して op（生の items → { items, result }）を当て、変わった時だけ書く */
 export function writeLayout(scene, catalog, op) {
@@ -111,6 +113,8 @@ export function useIndicatorLayout(scene, catalog) {
     size: (key, size) => writeLayout(scene, catalog, (raw, today) => setItemSize(raw, key, size, catalog, today)),
     // 置き場（鍵 → { x, y, w, h }）。ドラッグを離した時だけ呼ぶ（ADR-0108 の追記 2026-12-17）
     place: (byKey) => writeLayout(scene, catalog, (raw, today) => setPositions(raw, byKey, catalog, today)),
+    // 切り替えの選び（券種・指標）。null で既定に戻す
+    view: (key, view) => writeLayout(scene, catalog, (raw, today) => setItemView(raw, key, view, catalog, today)),
     move: (fromKey, toKey) =>
       writeLayout(scene, catalog, (raw, today) => moveItem(raw, fromKey, toKey, catalog, today)),
   };
