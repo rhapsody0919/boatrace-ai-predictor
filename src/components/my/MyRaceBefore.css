@@ -6,9 +6,14 @@
   .my-before { font-size: var(--font-size-base); }
 }
 
-/* 水面と進入・スタート: 部品の中の気象カード・隊形の札は枠（rbi-card）の外側の余白を持たない */
-.my-before--water > .rbi-card, .my-before--start > .rbi-card { margin: 0 0 8px; }
-.my-before--start > .rbi-card { margin: 8px 0 0; }
+/* 表の字は 13px 以上（DataRaceTable は 480px 以下で表を 12px に下げるので、部品の中で上げる。visual-designer 12/20 P1） */
+.my-before .drt-table, .my-before .drt-name-th, .my-before .rbi-weather-label, .my-before .rbi-observed-at { font-size: var(--font-size-sm); }
+
+/* 水面と進入・スタート: 部品の枠の中にさらに枠を重ねない（隊形の図の幅を取り戻す。375px で約 32px） */
+.my-before--water > .rbi-card, .my-before--start > .rbi-card { margin: 8px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.my-before--water > .rbi-card:first-child { margin-top: 0; }
 .my-before--water .drt-table-wrapper, .my-before--start .data-race-table { margin-top: 8px; }
-/* 展示進入の帯の「1コース」は折り返さず、狭いときは表ごと横に送る（「1コ／ース」の2行にしない） */
-.my-before--water .drt-table td { white-space: nowrap; }
+/* スタートの表は艇の色の番号だけ（選手名・☆は出走表の部品の役目。375px で名前が1字ずつ折れて6艇が1画面に入らない） */
+.my-before--start .drt-name-th { display: none; }
+/* 展示進入の帯の「1コース」は折り返さず、狭いときは表ごと横に送る */
+.my-before--water .drt-table td, .my-before--water .drt-table td * { white-space: nowrap; word-break: keep-all; }

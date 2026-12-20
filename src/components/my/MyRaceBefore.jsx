@@ -29,7 +29,9 @@ export default function MyRaceBefore({ raceId }) {
     return <div className={loading ? "my-before my-before--loading my-part-loading" : "my-before"} aria-busy={loading || undefined} />;
   }
   const rows = buildBeforeInfoRows({ t, players: sortedPlayers, analysis, pending: analysis.pending, originalExhibition, entryWeights })
-    .filter((row) => BEFORE_ROW_KEYS.includes(row.key));
+    .filter((row) => BEFORE_ROW_KEYS.includes(row.key))
+    // 並びは設計どおり（展示タイムを頭に、展示ST は最後。表の元の並びは展示ST が先）
+    .sort((x, y) => BEFORE_ROW_KEYS.indexOf(x.key) - BEFORE_ROW_KEYS.indexOf(y.key));
   return (
     <div className="my-before" data-testid="my-race-before">
       <RaceBeforeInfoTabTable sortedPlayers={sortedPlayers} rows={rows} detailScroll={scroll} scrollRef={scroll.ref}
