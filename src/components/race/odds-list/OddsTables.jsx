@@ -14,6 +14,29 @@ import {
   withPanelAfter,
 } from "./oddsListHelpers";
 
+// 詰めた並び（/my）: 1着のブロックの中を「2着-3着」の縦の一覧にする（合成・2単の行は出さない）
+function CompactBlock({ first, boats, nameByBoat, oddsButton }) {
+  const combos = boats
+    .filter((n) => n !== first)
+    .flatMap((second) => boats.filter((n) => n !== first && n !== second).map((third) => [second, third]));
+  return (
+    <section className="rol-block" data-boat={first}>
+      <BlockHead n={first} name={nameByBoat.get(first)} />
+      <div className="rol-compact-list" style={{ "--rol-list-rows": Math.ceil(combos.length / 2) }}>
+        {combos.map(([second, third]) =>
+          oddsButton(
+            `${first}-${second}-${third}`,
+            <>
+              <BoatBadge n={second} size="xs" />
+              <BoatBadge n={third} size="xs" />
+            </>,
+          ),
+        )}
+      </div>
+    </section>
+  );
+}
+
 // 3連単: 1着ブロック → 2着列 → 3着行（＋合成オッズ・2連単オッズ）
 function TrifectaTable({
   boats,
@@ -44,27 +67,7 @@ function TrifectaTable({
   const blocks = boats.map((first) => {
     const seconds = boats.filter((n) => n !== first);
     // 詰めた並び（/my）: 1着のブロックの中を「2着-3着」の縦の一覧にする（合成・2単の行は出さない）
-    if (compact) {
-      const combos = seconds.flatMap((second) =>
-        boats.filter((n) => n !== first && n !== second).map((third) => [second, third]),
-      );
-      return (
-        <section className="rol-block" key={first} data-boat={first}>
-          <BlockHead n={first} name={nameByBoat.get(first)} />
-          <div className="rol-compact-list" style={{ "--rol-list-rows": Math.ceil(combos.length / 2) }}>
-            {combos.map(([second, third]) =>
-              oddsButton(
-                `${first}-${second}-${third}`,
-                <>
-                  <BoatBadge n={second} size="xs" />
-                  <BoatBadge n={third} size="xs" />
-                </>,
-              ),
-            )}
-          </div>
-        </section>
-      );
-    }
+    if (compact) return <CompactBlock key={first} first={first} boats={boats} nameByBoat={nameByBoat} oddsButton={oddsButton} />;
     return (
       <section className="rol-block" key={first}>
         <BlockHead n={first} name={nameByBoat.get(first)} />
