@@ -53,12 +53,12 @@ test("⠿ で右下の部品を左上へ動かすと、ほかの部品は下へ�
   expect((await names(page))[0]).toBe(DEFAULT[3]); // 再読みで残る
 });
 
-test("右下の取っ手を右へ引くと全幅になり、置き場の w が 12 で残る。格子では「大きさ」のメニューを出さない", async ({ page }) => {
+test("右下の取っ手を右へ引くと、部品の最大（直前情報は 8列）で止まり、置き場の w が残る。格子では「大きさ」のメニューを出さない", async ({ page }) => {
   await open(page);
   const width = (await board(page).boundingBox()).width;
   await dragBy(page, part(page, DEFAULT[0]).getByTestId("my-part-resize"), width / 2, 0);
-  expect(await pcOf(page, "myRace.before")).toMatchObject({ x: 0, w: 12 });
-  expect(Math.abs((await part(page, DEFAULT[0]).boundingBox()).width - width)).toBeLessThan(2);
+  expect(await pcOf(page, "myRace.before")).toMatchObject({ x: 0, w: 8 }); // 4列の表は全幅にしても右が空くだけ（ファン評価）
+  expect(Math.abs((await part(page, DEFAULT[0]).boundingBox()).width - ((width + 12) * 8 / 12 - 12))).toBeLessThan(2);
   await part(page, DEFAULT[0]).getByRole("button", { name: `${DEFAULT[0]}のメニュー` }).click();
   await expect(page.getByRole("menuitem", { name: "大きさ" })).toHaveCount(0);
 });
