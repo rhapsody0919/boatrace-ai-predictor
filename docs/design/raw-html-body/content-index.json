@@ -1,0 +1,12 @@
+{
+  "feature": "トップ・/today・/venue/{1〜24} の生の HTML に今日の AI予想の本文と内部リンクを入れる設計（設計とモックだけ。実装は承認の後）",
+  "released": null,
+  "content": {
+    "static_pages": [],
+    "note_articles": [],
+    "blog_posts": [],
+    "youtube_videos": [],
+    "x_posts": []
+  },
+  "not_applicable": true
+}
