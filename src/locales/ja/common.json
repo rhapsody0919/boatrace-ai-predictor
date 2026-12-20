@@ -5613,7 +5613,7 @@
         "my_favoriteVenuesToday": "☆の会場は今日やっているか",
         "racer_courseStats": "この選手はこのコースで強いか",
         "venue_courseFirstRate": "この場はインが強いか",
-        "my_venueTrendToday": "会場ごとの今日の1号艇の1着・万舟"
+        "my_venueTrendToday": "今日は1号艇が勝っているか・荒れているか（会場ごと）"
       }
     },
     "partsOf": {

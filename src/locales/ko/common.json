@@ -5613,7 +5613,7 @@
         "my_favoriteVenuesToday": "☆ 경기장은 오늘 개최하는가",
         "racer_courseStats": "이 선수는 이 코스에서 강한가",
         "venue_courseFirstRate": "이 경기장은 인코스가 강한가",
-        "my_venueTrendToday": "경주장별 오늘의 1번 보트 1착·만슈"
+        "my_venueTrendToday": "오늘 1번 보트가 이기고 있는지, 이변이 나는지 (경기장별)"
       }
     },
     "partsOf": {
@@ -5714,7 +5714,7 @@
       "race_pins": "관심 레이스",
       "my_gradeRacesToday": "오늘의 SG, G1",
       "my_venuesToday": "오늘의 개최",
-      "my_venueTrendToday": "오늘의 경주장 경향"
+      "my_venueTrendToday": "오늘의 경기장 경향"
     },
     "venueTrend": {
       "done": "{{total}}R 중 {{done}}R 확정",
