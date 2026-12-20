@@ -3,8 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
-import LoadingScreen from "../components/LoadingScreen";
 import DataFetchError from "../components/DataFetchError";
+import MeetLoading from "../components/meet/MeetLoading.jsx";
 import MeetRankingTable from "../components/meet/MeetRankingTable";
 import MeetQualifiersSection from "../components/meet/MeetQualifiersSection";
 import { getMeetPage } from "../services/meetQueries3.js";
@@ -123,30 +123,6 @@ function MeetPage() {
       page={page}
       body={body}
     />
-  );
-}
-
-/**
- * 取得待ちの本文。読み込み中の札だけにせず、この URL が何のページかを文で出す
- * （描画の途中を見る検索のクローラーに中身の無いページ＝ソフト404 と読まれうる。BOA-1748 の続き）
- */
-function MeetLoading({ venueName, startDate }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <div className="meet-page__message meet-page__lead">
-        <p>
-          {t("meetPage.loadingLead", {
-            venue: venueName,
-            series: t("meetPage.meetFallback", { date: md(startDate) }),
-          })}
-        </p>
-      </div>
-      <LoadingScreen
-        title={t("home.loadingTitle")}
-        description={t("home.loadingDesc")}
-      />
-    </>
   );
 }
 
