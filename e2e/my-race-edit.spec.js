@@ -26,7 +26,7 @@ test("タブの行の＋ パネルで板を開き、中身のある部品だけ�
   expect(await names(page)).toEqual(DEFAULT);
   await page.getByRole("tablist").getByRole("button", { name: "＋ パネル" }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByRole("heading", { name: "レースボードにパネルを足す（4 / 14）" })).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "レースボードにパネルを足す（4 / 15）" })).toBeVisible();
   // 中身の無い部品（想定コース等）は出さない。まとまりは中身のある物だけ（期別の2連率・3連率・平均ST・モーター3連率は 2026-12-16 に中身が入った）
   // 分母は足せる部品の数（同じ部品は1つ）。並びがどのレースにも共通なことを板の頭で言う。買い目は最後のまとまり
   await expect(sheet.getByText("並びはどのレースにも共通")).toBeVisible();

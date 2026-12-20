@@ -5473,7 +5473,8 @@
       "myRace_course_top2Rate": "想定コース（枠なり）の2連率の推移",
       "myRace_course_top3Rate": "想定コース（枠なり）の3連率の推移",
       "myRace_course_avgSt": "想定コース（枠なり）の平均 ST の推移",
-      "myRace_entryTable": "出走表"
+      "myRace_entryTable": "出走表",
+      "myRace_odds": "オッズ（券種を切り替え）"
     },
     "pageTitle": "マイボード | 龍神レーダー",
     "title": "自分だけのダッシュボード",
@@ -5586,6 +5587,7 @@
       "raceTitle": "レースボードにパネルを足す（{{count}} / {{max}}）",
       "raceGroup": {
         "entry": "出走表",
+        "odds": "オッズを見る",
         "before": "直前・直近",
         "period": "選手の期別",
         "meet": "今節",
