@@ -72,10 +72,14 @@ test("格子の ⋯ の幅±・高さ± をキーボードで押すと1列・1�
   await page.keyboard.press("Enter");
   const p0 = before["myRace.period.winRate"];
   expect((await pcs(page))["myRace.period.winRate"]).toMatchObject({ w: p0.w, h: p0.h + 1 });
-  await page.getByRole("menuitem", { name: "幅 −" }).click(); // メニューは閉じず、続けて押せる
+  await page.getByRole("menuitem", { name: "幅 －" }).click(); // メニューは閉じず、続けて押せる
   expect((await pcs(page))["myRace.period.winRate"]).toMatchObject({ w: p0.w - 1 });
-  for (let i = 0; i < 10; i += 1) await page.getByRole("menuitem", { name: "幅 ＋" }).click();
-  expect((await pcs(page))["myRace.period.winRate"].w).toBe(Math.min(8, 12 - (await pcs(page))["myRace.period.winRate"].x)); // 期別は 8列まで
+  const grow = page.getByRole("menuitem", { name: "幅 ＋" });
+  for (let i = 0; i < 10 && (await grow.isEnabled()); i += 1) await grow.click();
+  const p1 = (await pcs(page))["myRace.period.winRate"];
+  expect(p1.w).toBe(Math.min(8, 12 - p1.x)); // 期別は 8列まで。端では押せない
+  await expect(grow).toBeDisabled();
+  await expect(page.locator(".my-part__grid-size .my-part__size-label")).toHaveText(`幅 ${p1.w} / 12・高さ ${p1.h}段`);
   // 置き場の無い板では、⋯ は今までの「大きさ ▾」のまま（幅±・高さ± は出さない）
   await page.evaluate((k) => localStorage.removeItem(k), KEY);
   await page.reload({ waitUntil: "domcontentloaded" });

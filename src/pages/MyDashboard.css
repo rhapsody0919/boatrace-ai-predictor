@@ -966,12 +966,23 @@
     overflow: auto;
   }
 
-  /* 中身が切れていることを下の端の影で見せる（macOS はスクロールバーが触るまで出ない、ファン評価 P2）。端まで送ると消える。
-     色は字の色から作る（黒の影はダークの背景に溶けて見えなかった、#5249 のファン評価 2周目） */
-  .my-dashboard__parts--grid > .my-part > .my-part__body {
-    background:
-      linear-gradient(var(--surface-card), var(--surface-card)) bottom / 100% 24px no-repeat local,
-      radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--text-primary) 28%, transparent), transparent) bottom / 100% 12px no-repeat scroll;
+  /* 中身が切れていることを下の端の影で見せる（macOS はスクロールバーが触るまで出ない、ファン評価 P2）。端まで送ると消える（data-more）。
+     本体の背景に描くと、自前の背景を持つ中身（表・図）に覆われて見えなかったので、部品の上の層に描く（4b の visual-designer P1） */
+  .my-dashboard__parts--grid > .my-part[data-more]::after {
+    position: absolute;
+    right: 12px;
+    bottom: 24px;
+    left: 12px;
+    height: 16px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--text-primary) 20%, transparent));
+    pointer-events: none;
+    content: "";
+  }
+
+  /* ⋯ を開いた部品はメニューを切らない（低い部品で「高さ ＋」「外す」が隠れた、4b の visual-designer P1） */
+  .my-dashboard__parts--grid > .my-part:has(.my-part__menu) {
+    z-index: 7;
+    overflow: visible;
   }
 
   .my-dashboard__parts--grid > .my-part--lifted {

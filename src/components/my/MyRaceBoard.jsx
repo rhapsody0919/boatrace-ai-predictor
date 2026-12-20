@@ -206,11 +206,11 @@ const entryHead = (t, item) => {
 const EDITABLE = new Set(["default", "saved", "empty"]); // 新しい版・壊れた保存では編集させない（ADR-0108 決定2）
 
 // 部品ごとの最小・既定・最大（列・段）。案で根拠なし、撮りで見て直す（part-sizes-draft、取りまとめ 2026-12-19）
-// 直前情報は 6号艇まで切れない 8段（visual-designer 2026-12-20 P1）、期別は図・級・注記で 9段
+// 直前情報は 6号艇まで切れない 8段（visual-designer 2026-12-20 P1）、期別は図・級・注記で 9段（最小も）
 const WIDE_PART = { minW: 6, minH: 6, defH: 8, maxW: 12, maxH: 12 };
 const raceSizing = (card) => {
   if (card === "myRace.before") return { ...WIDE_PART, minH: 8, maxW: 8 }; // 4列の表は全幅にしても右が空くだけ（ファン評価 P3）
-  if (card.startsWith("myRace.period.")) return { minW: 4, minH: 8, defH: 9, maxW: 8, maxH: 12 };
+  if (card.startsWith("myRace.period.")) return { minW: 4, minH: 9, defH: 9, maxW: 8, maxH: 12 }; // 4列×8段では注記が半分切れた（4b の審査）
   if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
   if (card === ENTRY_TABLE_CARD) return { ...WIDE_PART, minW: 8, defH: 10, maxH: 16 };
   return WIDE_PART;
@@ -336,7 +336,8 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
                 onUp={() => edit.reorder(key, seq[i - 1])} onDown={() => edit.reorder(key, seq[i + 1])}
                 onTop={() => edit.reorder(key, seq[0])} onBottom={() => edit.reorder(key, seq[seq.length - 1])}
                 onRemove={() => edit.removePart(k)} removeLabel={t("myBoard.race.menuRemove")} item={item}
-                onSize={gridOn ? undefined : (size) => edit.sizePart(key, size)} onGridSize={gridOn ? (dw, dh) => edit.resizeBy(key, dw, dh) : undefined} lifted={drag?.key === key || held} grabbed={grabbed === key}
+                onSize={gridOn ? undefined : (size) => edit.sizePart(key, size)} onGridSize={gridOn ? (dw, dh) => edit.resizeBy(key, dw, dh) : undefined}
+                gridSize={gridOn ? { ...positions[k], ...raceSizing(item.card) } : undefined} lifted={drag?.key === key || held} grabbed={grabbed === key}
                 gripProps={wide ? { ...gripProps(key, i), ...edit.moveProps(key) } : gripProps(key, i)}
                 resizeProps={wide && editable ? edit.resizeProps(key) : undefined} gridStyle={gridStyle}>
                 {Body ? <Body raceId={raceId} item={item} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}

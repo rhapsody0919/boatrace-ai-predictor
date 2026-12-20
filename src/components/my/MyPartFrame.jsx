@@ -78,17 +78,45 @@ function SizeMenu({ size, onSize, pick, t }) {
  * 格子（好きな位置に置く板）の ⋯ の大きさ: 幅と高さを1列・1段ずつ。キーボードで大きさを変える手段（取っ手は指とマウスだけ、#5249 の P2）。
  * 続けて押せるようにメニューは閉じない
  */
-function GridSizeMenu({ onGridSize, t }) {
-  const steps = [["width", 1, 0, "＋"], ["width", -1, 0, "−"], ["height", 0, 1, "＋"], ["height", 0, -1, "−"]];
+function GridSizeMenu({ size: s, onGridSize, t }) {
+  // 端では押せなくする（黙って効かないと手応えが無い、visual-designer 4b の P2）。並びは数直線の向き（－ が左）
+  const maxW = Math.min(s.maxW ?? 12, 12 - s.x);
+  const steps = [
+    ["width", -1, 0, "－", s.w <= s.minW], ["width", 1, 0, "＋", s.w >= maxW],
+    ["height", 0, -1, "－", s.h <= s.minH], ["height", 0, 1, "＋", s.h >= (s.maxH ?? 16)],
+  ];
   return (
     <div className="my-part__grid-size" role="group" aria-label={t("myBoard.size.title")}>
-      {steps.map(([axis, dw, dh, sign]) => (
-        <button key={axis + sign} type="button" role="menuitem" onClick={() => onGridSize(dw, dh)}>
+      <span className="my-part__size-label" aria-live="polite">
+        {t("myBoard.size.width")} {s.w} / 12・{t("myBoard.size.height")} {t("myBoard.size.rows", { n: s.h })}
+      </span>
+      {steps.map(([axis, dw, dh, sign, off]) => (
+        <button key={axis + sign} type="button" role="menuitem" disabled={off} onClick={() => onGridSize(dw, dh)}>
           {t(`myBoard.size.${axis}`)} {sign}
         </button>
       ))}
     </div>
   );
+}
+
+/** 格子の部品の本体が下へあふれているか（スクロールの途中も追う。端まで送ると false） */
+function useMoreBelow(ref, enabled) {
+  const [more, setMore] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el || typeof ResizeObserver === "undefined") return undefined;
+    const check = () => setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    for (const c of el.children) ro.observe(c);
+    el.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", check);
+    };
+  }, [ref, enabled]);
+  return enabled && more;
 }
 
 /**
@@ -100,12 +128,14 @@ function GridSizeMenu({ onGridSize, t }) {
  */
 export default function MyPartFrame({
   partKey, name, sub, detailTo, onDetail, editable, canUp, canDown, onUp, onDown, onTop, onBottom, onRemove,
-  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra, resizeProps, gridStyle, onGridSize,
+  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra, resizeProps, gridStyle, onGridSize, gridSize,
 }) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const sectionRef = useRef(null);
+  const bodyRef = useRef(null);
+  const more = useMoreBelow(bodyRef, Boolean(gridStyle));
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -134,7 +164,7 @@ export default function MyPartFrame({
 
   const attrs = sizeAttrs(size, autoRows);
   return (
-    <section ref={sectionRef} className={`my-part${lifted ? " my-part--lifted" : ""}`} data-part-key={partKey} aria-label={name}
+    <section ref={sectionRef} className={`my-part${lifted ? " my-part--lifted" : ""}`} data-part-key={partKey} aria-label={name} data-more={more || undefined}
       {...attrs} style={gridStyle ? { ...attrs.style, ...gridStyle } : attrs.style}>
       <div className="my-part__head">
         {editable && (
@@ -164,7 +194,7 @@ export default function MyPartFrame({
                   <button type="button" role="menuitem" disabled={!canDown} onClick={jump(onBottom)}>{t("myBoard.menuBottom")}</button>
                 </div>
                 {onSize && <SizeMenu size={size} onSize={onSize} pick={pick} t={t} />}
-                {onGridSize && <GridSizeMenu onGridSize={onGridSize} t={t} />}
+                {onGridSize && <GridSizeMenu size={gridSize} onGridSize={onGridSize} t={t} />}
                 <button type="button" role="menuitem" className="my-part__remove" onClick={pick(onRemove)}>
                   {removeLabel ?? t("myBoard.menuRemove")}
                 </button>
@@ -173,7 +203,7 @@ export default function MyPartFrame({
           </div>
         )}
       </div>
-      <div className="my-part__body">{children}</div>
+      <div className="my-part__body" ref={bodyRef}>{children}</div>
       {/* 右下の取っ手（PC の格子で幅と高さを変える。表示は CSS、キーの操作は ⋯ の上へ・下へ） */}
       {resizeProps && <span className="my-part__resize" aria-hidden="true" title={t("myBoard.size.title")} data-testid="my-part-resize" {...resizeProps} />}
     </section>
