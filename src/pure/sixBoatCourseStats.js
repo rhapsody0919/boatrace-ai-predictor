@@ -96,6 +96,8 @@ export function buildSixBoatCourseRows({ players, periodRowsByRacer, raceDate, b
       winRate,
       top2Rate: cell?.top2Rate ?? null,
       top3Rate: cell?.top3Rate ?? null,
+      // 平均ST は直近3期だけ（当地の行は持たない。/my の枠別の平均ST の部品が使う）
+      avgSt: cell?.avgSt ?? null,
       avg,
       diff: reliability === "ok" && avg !== null ? winRate - avg : null,
       reliability,
@@ -124,7 +126,7 @@ export function buildSixBoatLocalRows({ players, scopedByRacer, venueCode, now, 
     const records = racerId == null ? [] : scopedByRacer?.[racerId];
     const row = {
       boat: course, racerId, course, wins: null, entries: 0,
-      winRate: null, top2Rate: null, top3Rate: null, avg: null, diff: null,
+      winRate: null, top2Rate: null, top3Rate: null, avgSt: null, avg: null, diff: null,
       reliability: records === undefined ? "loading" : "error",
       periods: [], contiguous: true,
     };

@@ -10,17 +10,17 @@ const rate = (value) => (value == null ? "—" : value.toFixed(1));
 // 当地の行は1艇ずつの表と同じ率を持つので、ここで外す
 const shown = (row, key) => (row.reliability === "none" ? null : row[key]);
 
-function PendingCell({ reliability, text }) {
+function PendingCell({ reliability, text, span = 4 }) {
   const { t } = useTranslation();
   if (reliability === "loading") {
     return (
-      <td colSpan={4} className="six-boat-course-pending rwit-loading">
+      <td colSpan={span} className="six-boat-course-pending rwit-loading">
         {t("wakuInfo.loading")}
       </td>
     );
   }
   return (
-    <td colSpan={4} className="six-boat-course-pending">
+    <td colSpan={span} className="six-boat-course-pending">
       — <small>{text("localFetchError")}</small>
     </td>
   );
@@ -30,7 +30,7 @@ function PendingCell({ reliability, text }) {
 // 添える最多のコースは全コースの進入数から数え、30走未満は灰色（行の「進入数が少ない」の線とは別。注に書いた）
 const FEW_RUNS = 30;
 
-function NoEntryCells({ row, text, isLocal }) {
+function NoEntryCells({ row, text, isLocal, span = 3 }) {
   const { kind, course, often } = row.noEntry;
   const lead =
     kind === "noPeriods"
@@ -49,7 +49,7 @@ function NoEntryCells({ row, text, isLocal }) {
     : null;
   return (
     <>
-      <td colSpan={3} className="six-boat-course-noentry">
+      <td colSpan={span} className="six-boat-course-noentry">
         <span>{lead}</span>
         {detail && (
           <small className={often.total < FEW_RUNS ? "is-few" : undefined}>
@@ -62,38 +62,50 @@ function NoEntryCells({ row, text, isLocal }) {
   );
 }
 
-function RateCells({ row, text, diffTitle, isLocal }) {
+// 平均ST は小数2桁（期別の推移の平均STと同じ）。率は小数1桁
+const stText = (value) => (value == null ? "—" : value.toFixed(2));
+
+function WinCell({ row, text, diffTitle, isLocal }) {
   const winRate = shown(row, "winRate");
   const barDiff = winRate == null || row.avg == null ? null : winRate - row.avg;
   const judged = barDiff == null ? null : courseRowDir(row, isLocal);
   // 当地は判定していないので、細い灰（偶然と区別できない）でなく元の太さの灰にする
   const dir = isLocal && judged === "unclear" ? "unjudged" : judged;
   return (
+    <td>
+      <span className="six-boat-course-rate">{rate(winRate)}</span>
+      <small className="six-boat-course-diff" title={diffTitle}>
+        {row.diff == null
+          ? "—"
+          : text("diff", {
+              // 符号は共通の + / −（U+2212）/ ±（M 規則1、オーナー 2026-12-07）
+              value: formatSigned(row.diff, 1),
+            })}
+      </small>
+      {barDiff == null ? (
+        <small>{text("avg", { value: rate(row.avg) })}</small>
+      ) : (
+        <CompareBar
+          diff={barDiff}
+          dir={dir}
+          baseLabel={text("avg", { value: rate(row.avg) })}
+        />
+      )}
+    </td>
+  );
+}
+
+// only: 指標を1つに絞る（/my の枠別・コース別。winRate・top2Rate・top3Rate・avgSt）。無ければ3つの率を並べる
+function RateCells({ row, text, diffTitle, isLocal, only }) {
+  const cells = {
+    winRate: <WinCell key="winRate" row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} />,
+    top2Rate: <td key="top2Rate" className="six-boat-course-rate">{rate(shown(row, "top2Rate"))}</td>,
+    top3Rate: <td key="top3Rate" className="six-boat-course-rate">{rate(shown(row, "top3Rate"))}</td>,
+    avgSt: <td key="avgSt" className="six-boat-course-rate">{stText(shown(row, "avgSt"))}</td>,
+  };
+  return (
     <>
-      <td>
-        <span className="six-boat-course-rate">
-          {rate(shown(row, "winRate"))}
-        </span>
-        <small className="six-boat-course-diff" title={diffTitle}>
-          {row.diff == null
-            ? "—"
-            : text("diff", {
-                // 符号は共通の + / −（U+2212）/ ±（M 規則1、オーナー 2026-12-07）
-                value: formatSigned(row.diff, 1),
-              })}
-        </small>
-        {barDiff == null ? (
-          <small>{text("avg", { value: rate(row.avg) })}</small>
-        ) : (
-          <CompareBar
-            diff={barDiff}
-            dir={dir}
-            baseLabel={text("avg", { value: rate(row.avg) })}
-          />
-        )}
-      </td>
-      <td className="six-boat-course-rate">{rate(shown(row, "top2Rate"))}</td>
-      <td className="six-boat-course-rate">{rate(shown(row, "top3Rate"))}</td>
+      {only ? cells[only] : [cells.winRate, cells.top2Rate, cells.top3Rate]}
       <td>
         {row.entries}
         {row.reliability !== "ok" && (
@@ -113,20 +125,24 @@ export default function SixBoatCourseTableRow({
   isLocal,
   focusedBoat,
   onFocusBoat,
+  only = null,
 }) {
   const pending = row.reliability === "loading" || row.reliability === "error";
+  // onFocusBoat が無ければ行は選べない（/my の部品。選んだ艇を受ける先が無い）
+  const selectable = typeof onFocusBoat === "function";
   return (
     <tr
-      tabIndex={0}
-      aria-selected={focusedBoat === row.boat}
+      tabIndex={selectable ? 0 : undefined}
+      aria-selected={selectable ? focusedBoat === row.boat : undefined}
       className={`${row.reliability !== "ok" ? "is-muted" : ""}${focusedBoat === row.boat ? " is-focused" : ""}`}
-      onClick={() => onFocusBoat(row.boat)}
-      onKeyDown={(event) => {
+      style={selectable ? undefined : { cursor: "default" }}
+      onClick={selectable ? () => onFocusBoat(row.boat) : undefined}
+      onKeyDown={selectable ? (event) => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           onFocusBoat(row.boat);
         }
-      }}
+      } : undefined}
     >
       <th scope="row">
         <BoatBadge n={row.boat} size="xs" />{" "}
@@ -134,11 +150,11 @@ export default function SixBoatCourseTableRow({
         <RacerGradeBadge grade={player?.grade} />
       </th>
       {pending ? (
-        <PendingCell reliability={row.reliability} text={text} />
+        <PendingCell reliability={row.reliability} text={text} span={only ? 2 : 4} />
       ) : row.noEntry ? (
-        <NoEntryCells row={row} text={text} isLocal={isLocal} />
+        <NoEntryCells row={row} text={text} isLocal={isLocal} span={only ? 1 : 3} />
       ) : (
-        <RateCells row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} />
+        <RateCells row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} only={only} />
       )}
     </tr>
   );

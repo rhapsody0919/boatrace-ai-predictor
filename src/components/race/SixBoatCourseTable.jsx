@@ -31,14 +31,36 @@ const diffHintOf = (isLocal, range, text) =>
     />
   );
 
-function PeriodSwitch({ period, onPeriodChange, range, text }) {
+// /my の部品: 指標の名前（列の見出し・切り替えのボタン）。平均ST は期別の推移と同じ訳
+const METRIC_COL = { winRate: "colWin", top2Rate: "colTop2", top3Rate: "colTop3" };
+
+function MetricSwitch({ metrics, metric, onMetric, text }) {
+  const { t } = useTranslation();
+  return (
+    <div className="six-boat-course-period">
+      {metrics.map((key) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={metric === key}
+          className={`rwit-chip${metric === key ? " is-active" : ""}`}
+          onClick={() => onMetric(key)}
+        >
+          {key === "avgSt" ? t("raceCard.periodLines.avgSt") : text(METRIC_COL[key])}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PeriodSwitch({ period, onPeriodChange, range, text, hideLocal = false }) {
   return (
     <div
       className="six-boat-course-period"
       role="group"
       aria-label={text("periodLabel")}
     >
-      {SIX_BOAT_PERIODS.map((key) => (
+      {SIX_BOAT_PERIODS.filter((key) => !(hideLocal && key === "local")).map((key) => (
         <button
           key={key}
           type="button"
@@ -73,12 +95,17 @@ export default function SixBoatCourseTable({
   onPeriodChange,
   focusedBoat,
   onFocusBoat,
+  only = null,
+  metrics = null,
+  onMetric = null,
+  embedded = false,
 }) {
   const { t } = useTranslation();
-  // PC（1200px 以上）は注を貼り付く箱の外へ出す（SixBoatCourseNotesPc が2列の下に置く）
-  const notesOutside = useMinWidth(PC_MIN);
+  // PC（1200px 以上）は注を貼り付く箱の外へ出す（SixBoatCourseNotesPc が2列の下に置く）。/my の部品（embedded）は箱が無いので表の下に出す
+  const notesOutside = useMinWidth(PC_MIN) && !embedded;
   const { status: recentStatus, rows: recentRows, baseline } = stats;
-  const isLocal = period === "local";
+  // 平均ST は直近3期だけ（当地の行は ST を持たない）。当地の選びが残っていても直近3期で描く
+  const isLocal = period === "local" && only !== "avgSt";
   const text = (key, options) => t(`wakuInfo.sixBoat.${key}`, options);
   // 当地の行は選手ごとの当社データ（scopedBefore）から作り、直近3期の取得を待たない（取得中・失敗は行ごとに出す）。
   // 直近3期の取得（会場の平均を含む）が済んでいなければ、平均と差は「—」のまま
@@ -95,12 +122,16 @@ export default function SixBoatCourseTable({
   const range = periodRange(isLocal, baseline);
   const diffTitle = text(isLocal ? "colDiffLocal" : "colDiff");
   return (
-    <section className="six-boat-course">
-      <h3>{text("title")}</h3>
-      <p>{text("sub")}</p>
+    <section className={`six-boat-course${embedded ? " is-embedded" : ""}`}>
+      {!embedded && <h3>{text("title")}</h3>}
+      {!embedded && <p>{text("sub")}</p>}
+      {metrics && (
+        <MetricSwitch metrics={metrics} metric={only} onMetric={onMetric} text={text} />
+      )}
       <PeriodSwitch
-        period={period}
+        period={isLocal ? "local" : "recent3"}
         onPeriodChange={onPeriodChange}
+        hideLocal={only === "avgSt"}
         range={range}
         text={text}
       />
@@ -113,15 +144,18 @@ export default function SixBoatCourseTable({
           <table>
             <thead>
               <tr>
-                {["colBoat", "colWin", "colTop2", "colTop3", "colEntries"].map(
+                {(only
+                  ? ["colBoat", only === "avgSt" ? "colAvgSt" : METRIC_COL[only], "colEntries"]
+                  : ["colBoat", "colWin", "colTop2", "colTop3", "colEntries"]
+                ).map(
                   (key) => (
                     <th
                       key={key}
                       scope="col"
                       // 1着率の列は基準と比べる棒を入れるので広く取る（意味づけ 2026-11-26）
-                      style={key === "colWin" ? { width: "34%" } : undefined}
+                      style={key === "colWin" ? { width: only ? "48%" : "34%" } : undefined}
                     >
-                      {text(key)}
+                      {key === "colAvgSt" ? t("raceCard.periodLines.avgSt") : text(key)}
                       {key === "colWin" && (
                         <small className="six-boat-course-diff-head">
                           {diffTitle}
@@ -145,11 +179,15 @@ export default function SixBoatCourseTable({
                   isLocal={isLocal}
                   focusedBoat={focusedBoat}
                   onFocusBoat={onFocusBoat}
+                  only={only}
                 />
               ))}
             </tbody>
           </table>
-          {!notesOutside && <SixBoatCourseNotes period={period} />}
+          {/* /my の部品は行を選べないので「行を選ぶと…」の注（notePeriod・noteLocal）は出さず、少ない進入の注だけ。平均ST は率でないので注なし */}
+          {!notesOutside && !(embedded && only === "avgSt") && (
+            <SixBoatCourseNotes period={period} keys={embedded ? ["noteSample"] : undefined} />
+          )}
         </>
       )}
     </section>
@@ -160,10 +198,10 @@ export default function SixBoatCourseTable({
  * 6艇表の下の注。PC（1200px 以上）は表が画面に貼り付く箱の中で、注まで入れると箱の中だけ動く量が増えるので、
  * 箱の外（2列の下）に置く。中身は1199px 以下と同じ
  */
-export function SixBoatCourseNotes({ period = "recent3" }) {
+export function SixBoatCourseNotes({ period = "recent3", keys: only }) {
   const { t } = useTranslation();
   const keys =
-    period === "local" ? ["noteLocal", "noteSample"] : ["noteSample", "notePeriod"];
+    only ?? (period === "local" ? ["noteLocal", "noteSample"] : ["noteSample", "notePeriod"]);
   return (
     <div className="six-boat-course-notes">
       {keys.map((key) => (
