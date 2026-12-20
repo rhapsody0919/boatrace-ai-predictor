@@ -90,8 +90,19 @@ export function getOuterAlertBoatsDay(date) {
   return withCache(
     `outer-alert-boats-day-${date}`,
     async () => {
-      const rows = await fetchAlertRows(date);
-      return new Map(rows.map((r) => [r.race_id, alertBoatsOf(r).map((a) => a.boat)]));
+      // 帯のある行だけを .or で絞らず、その日の帯の列だけ読んで画面側で絞る（1日約200行・列は3つ。偽の Supabase の試験が .or を持たない）
+      const { data } = await supabase
+        .from("outer_alert_predictions")
+        .select("race_id, alert5_band, alert6_band")
+        .eq("race_date", date)
+        .order("race_id");
+      const rows = assertNotCut(data ?? [], `outer_alert_predictions(${date}, 帯)`);
+      return new Map(
+        rows.flatMap((r) => {
+          const boats = alertBoatsOf(r).map((a) => a.boat);
+          return boats.length > 0 ? [[r.race_id, boats]] : [];
+        }),
+      );
     },
     5 * 60 * 1000,
   );

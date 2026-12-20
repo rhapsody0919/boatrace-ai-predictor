@@ -57,6 +57,7 @@ function NameHeader({ p, alert }) {
         <span translate="no">{nameParts(p.name)}</span>
       )}
       {/* 5号艇・6号艇アラートの艇。AI予想タブの表と同じ「アラート」の印（オーナー 12/20） */}
+      {/* i18n-allow: ja だけ（useOuterAlertBoats が ja のときだけ艇を返す） */}
       {alert && <span className="oapc-alert-tag" data-testid={`drt-alert-${p.number}`}>アラート</span>}
       {p.racerId && (
         <div className="drt-name-favorite">
