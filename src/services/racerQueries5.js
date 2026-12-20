@@ -160,3 +160,13 @@ export async function getRookieYearsByRacer(racerIds) {
 export async function getRacerRookieYear(racerId) {
   return (await getRookieYearsByRacer([racerId])).get(String(racerId)) ?? null;
 }
+
+/** 地元の札の材料: 登録番号 → 所属支部（支部が無い選手は入れない）。全選手の一覧（24時間キャッシュ）から取る */
+export async function getRacerBranches(racerIds) {
+  const want = new Set(racerIds.map(String));
+  const out = new Map();
+  for (const r of await getAllRacersLite()) {
+    if (want.has(String(r.racer_id)) && r.branch) out.set(String(r.racer_id), r.branch);
+  }
+  return out;
+}
