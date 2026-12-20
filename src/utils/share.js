@@ -9,10 +9,14 @@ import {
   pickHitPattern,
   techniqueDiffers,
 } from "./turnPrediction";
+import {
+  SHARE_PREDICTION_VARIANTS,
+  SHARE_TURN_HIT_VARIANTS,
+  pickVariant,
+  shareClosingKey,
+  sharePredictionKey,
+} from "../pure/shareVariants";
 import { TURN_JUDGEMENT, judgeTurnPrediction } from "./raceOutcome";
-
-/** panel.sharePrediction の文面の数（v1〜vN） */
-const SHARE_PREDICTION_VARIANTS = 5;
 
 // シェアで送る URL の基点。プレビュー環境・開発機から共有しても本番のページを指すようにする
 const SITE_ORIGIN = "https://www.boat-ai.jp";
@@ -87,17 +91,14 @@ export const generatePredictionShareText = (race, model = "standard", t) => {
       : t(`models.${model}`, { defaultValue: MODEL_NAMES[model] });
 
   // 5種類の文面から1つを選ぶ（panel.sharePrediction.v1〜v5）
-  const variant = Math.floor(Math.random() * SHARE_PREDICTION_VARIANTS) + 1;
-  return t(`panel.sharePrediction.v${variant}`, {
+  const variant = pickVariant(SHARE_PREDICTION_VARIANTS);
+  return t(sharePredictionKey(variant), {
     ...label,
     model: modelName,
     topPick,
     top3,
   });
 };
-
-/** panel.shareTurnHit.closing の文面の数（v1〜vN） */
-const SHARE_TURN_HIT_VARIANTS = 5;
 
 /** 日本語の決まり手名を、表示中の言語の名前にする（techniques.* のキー経由） */
 const techniqueLabel = (name, t) => {
@@ -178,8 +179,8 @@ export const generateTurnHitShareText = (race, t) => {
     return `${t("panel.shareTurnHit.headWinner", label)}\n\n${body}\n\n${t("panel.shareTurnHit.closingWinner")}`;
   }
   // 共有はレース当日とは限らないので、「今日も」等の日付に依存する言い方はしない
-  const variant = Math.floor(Math.random() * SHARE_TURN_HIT_VARIANTS) + 1;
-  return `${t("panel.shareTurnHit.headAsPredicted", label)}\n\n${body}\n${t("panel.shareTurnHit.asPredicted")}\n\n${t(`panel.shareTurnHit.closing.v${variant}`)}`;
+  const variant = pickVariant(SHARE_TURN_HIT_VARIANTS);
+  return `${t("panel.shareTurnHit.headAsPredicted", label)}\n\n${body}\n${t("panel.shareTurnHit.asPredicted")}\n\n${t(shareClosingKey(variant))}`;
 };
 
 /**
