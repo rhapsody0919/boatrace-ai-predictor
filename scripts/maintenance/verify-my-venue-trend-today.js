@@ -50,4 +50,20 @@ assert.deepEqual([none.baseRate, none.baseRaces], [null, 0]);
 
 // 別の会場の結果・知らない race_id は数えない
 assert.equal(buildVenueTrendRows(races, [{ race_id: "2026-10-09-03-01", rank1: 1, payout_trio: 1 }], stats)[0].done, 0);
+// 不成立（no_race）と未確定（rank1 が null）は今日の確定数にも1着にも万舟の母数にも入らない
+const skipped = buildVenueTrendRows(races, [res(1, 1, 800), res(2, 1, 900, "no_race"), res(3, null, 500)], stats)[0];
+assert.equal(skipped.done, 1);
+assert.equal(skipped.boat1Wins, 1);
+assert.equal(skipped.payoutCount, 1);
+
+// 並べる値は会場ごとに引く（別の会場の値を取り違えない）。値が片方の会場だけにあれば、もう片方は null・母数0
+const two = buildVenueTrendRows(races, [res(1, 1, 800)], { 2: { rate: 41.26, races: 77 } });
+assert.equal(two[0].baseRate, null);
+assert.equal(two[1].baseRate, 41.3);
+assert.equal(two[1].baseRaces, 77);
+
+// 並べる値の率は小数1桁に丸め、会場は会場コード順に並ぶ
+assert.deepEqual(two.map((r) => r.venueCode), [1, 2]);
+assert.equal(buildVenueTrendRows(races, [], { 1: { rate: 33.349, races: 5 } })[0].baseRate, 33.3);
+
 console.log("OK: verify-my-venue-trend-today");
