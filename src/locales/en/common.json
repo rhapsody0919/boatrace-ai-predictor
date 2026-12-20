@@ -1179,6 +1179,7 @@
       "smallSampleTitle": "Few entries mean rates are more prone to random variation",
       "noteDiff": "Difference = gap from the all-racer 1st-place rate for the same course (no colors). The ST analysis in this tab compares against the average for the same class.",
       "noteSample": "Boats with few entries are shown in gray with no difference, as rates are more prone to random variation. Rates are also hidden for fewer than 10 entries.",
+      "noteSampleLocal": "Boats with few entries are shown in gray with no difference, as rates are more prone to random variation. The number of entries is shown in the right column.",
       "noteSampleMore": "Few entries means under 10 for course 1, 30 for courses 2–4, 42 for course 5, or 67 for course 6. For a 0-run row, \"most often\" is counted over courses 1–6 in the same period and grayed when the total is under 30 runs.",
       "notePeriod": "Last 3 terms = the 3 latest published official term records (aggregated for May–October and November–April). Select a row to show that racer's record by course.",
       "notePeriodMore": "These are the same values as the last 3 terms on the racer page. The ST analysis in this tab compares against the average for the same class.",

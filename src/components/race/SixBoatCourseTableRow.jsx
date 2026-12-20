@@ -7,8 +7,9 @@ import { formatSigned } from "../../pure/dataFormat.js";
 
 const rate = (value) => (value == null ? "—" : value.toFixed(1));
 // 10走未満（reliability "none"）は率を出さない（spec §1.2）。直近3期は純関数が null にしているが、
-// 当地の行は1艇ずつの表と同じ率を持つので、ここで外す
-const shown = (row, key) => (row.reliability === "none" ? null : row[key]);
+// 当地の行は1艇ずつの表と同じ率を持つので、ここで外す。/my の部品（loose）は一覧の決まりに合わせ、
+// 少ない進入も走数つき・灰の字で率を出す（オーナーの決まり。差は出さない＝diff は null のまま）
+const shown = (row, key, loose = false) => (row.reliability === "none" && !loose ? null : row[key]);
 
 function PendingCell({ reliability, text, span = 4 }) {
   const { t } = useTranslation();
@@ -65,8 +66,8 @@ function NoEntryCells({ row, text, isLocal, span = 3 }) {
 // 平均ST は小数2桁（期別の推移の平均STと同じ）。率は小数1桁
 const stText = (value) => (value == null ? "—" : value.toFixed(2));
 
-function WinCell({ row, text, diffTitle, isLocal }) {
-  const winRate = shown(row, "winRate");
+function WinCell({ row, text, diffTitle, isLocal, loose }) {
+  const winRate = shown(row, "winRate", loose);
   const barDiff = winRate == null || row.avg == null ? null : winRate - row.avg;
   const judged = barDiff == null ? null : courseRowDir(row, isLocal);
   // 当地は判定していないので、細い灰（偶然と区別できない）でなく元の太さの灰にする
@@ -97,11 +98,12 @@ function WinCell({ row, text, diffTitle, isLocal }) {
 
 // only: 指標を1つに絞る（/my の枠別・コース別。winRate・top2Rate・top3Rate・avgSt）。無ければ3つの率を並べる
 function RateCells({ row, text, diffTitle, isLocal, only }) {
+  const loose = only != null;
   const cells = {
-    winRate: <WinCell key="winRate" row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} />,
-    top2Rate: <td key="top2Rate" className="six-boat-course-rate">{rate(shown(row, "top2Rate"))}</td>,
-    top3Rate: <td key="top3Rate" className="six-boat-course-rate">{rate(shown(row, "top3Rate"))}</td>,
-    avgSt: <td key="avgSt" className="six-boat-course-rate">{stText(shown(row, "avgSt"))}</td>,
+    winRate: <WinCell key="winRate" row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} loose={loose} />,
+    top2Rate: <td key="top2Rate" className="six-boat-course-rate">{rate(shown(row, "top2Rate", loose))}</td>,
+    top3Rate: <td key="top3Rate" className="six-boat-course-rate">{rate(shown(row, "top3Rate", loose))}</td>,
+    avgSt: <td key="avgSt" className="six-boat-course-rate">{stText(shown(row, "avgSt", loose))}</td>,
   };
   return (
     <>
