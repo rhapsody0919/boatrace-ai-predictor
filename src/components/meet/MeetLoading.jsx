@@ -11,14 +11,12 @@ export default function MeetLoading({ venueName, startDate }) {
   const { t } = useTranslation();
   return (
     <>
-      <div className="meet-page__message meet-page__lead">
-        <p>
-          {t("meetPage.loadingLead", {
-            venue: venueName,
-            series: t("meetPage.meetFallback", { date: md(startDate) }),
-          })}
-        </p>
-      </div>
+      <p className="meet-page__lead">
+        {t("meetPage.loadingLead", {
+          venue: venueName,
+          series: t("meetPage.meetFallback", { date: md(startDate) }),
+        })}
+      </p>
       <LoadingScreen
         title={t("home.loadingTitle")}
         description={t("home.loadingDesc")}
