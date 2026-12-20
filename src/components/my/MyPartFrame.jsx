@@ -75,6 +75,23 @@ function SizeMenu({ size, onSize, pick, t }) {
 }
 
 /**
+ * 格子（好きな位置に置く板）の ⋯ の大きさ: 幅と高さを1列・1段ずつ。キーボードで大きさを変える手段（取っ手は指とマウスだけ、#5249 の P2）。
+ * 続けて押せるようにメニューは閉じない
+ */
+function GridSizeMenu({ onGridSize, t }) {
+  const steps = [["width", 1, 0, "＋"], ["width", -1, 0, "−"], ["height", 0, 1, "＋"], ["height", 0, -1, "−"]];
+  return (
+    <div className="my-part__grid-size" role="group" aria-label={t("myBoard.size.title")}>
+      {steps.map(([axis, dw, dh, sign]) => (
+        <button key={axis + sign} type="button" role="menuitem" onClick={() => onGridSize(dw, dh)}>
+          {t(`myBoard.size.${axis}`)} {sign}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
  * /my の部品の枠（docs/design/my-dashboard/screens.md §2・§3）。題（副題は題の下の行）・「詳しく →」・「⋯」（上へ・先頭へ・下へ・末尾へ・外す）・本体。
  * 先頭へ・末尾へは、部品が多いと上へ・下へで遠くへ運べない（38個目を先頭へ74タップ、visual-designer 2026-12-17）ため。
  * 4つは2列に並べ、メニューの高さを変えない（縦に伸ばすと画面の下の部品で「外す」がご意見のボタンに隠れた）
@@ -83,7 +100,7 @@ function SizeMenu({ size, onSize, pick, t }) {
  */
 export default function MyPartFrame({
   partKey, name, sub, detailTo, onDetail, editable, canUp, canDown, onUp, onDown, onTop, onBottom, onRemove,
-  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra, resizeProps, gridStyle,
+  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra, resizeProps, gridStyle, onGridSize,
 }) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -147,6 +164,7 @@ export default function MyPartFrame({
                   <button type="button" role="menuitem" disabled={!canDown} onClick={jump(onBottom)}>{t("myBoard.menuBottom")}</button>
                 </div>
                 {onSize && <SizeMenu size={size} onSize={onSize} pick={pick} t={t} />}
+                {onGridSize && <GridSizeMenu onGridSize={onGridSize} t={t} />}
                 <button type="button" role="menuitem" className="my-part__remove" onClick={pick(onRemove)}>
                   {removeLabel ?? t("myBoard.menuRemove")}
                 </button>

@@ -452,9 +452,15 @@
   cursor: pointer;
 }
 
-.my-part__menu-moves {
+.my-part__menu-moves,
+.my-part__grid-size {
   display: grid;
   grid-template-columns: 1fr 1fr;
+}
+
+/* 格子の ⋯ の幅±・高さ±（上へ・下へと同じ2列。上下に線を引いて動かす項目と分ける） */
+.my-part__grid-size {
+  border-top: 1px solid var(--border-hairline);
 }
 
 .my-part__menu button:disabled {
@@ -959,11 +965,12 @@
     overflow: auto;
   }
 
-  /* 中身が切れていることを下の端の影で見せる（macOS はスクロールバーが触るまで出ない、ファン評価 P2）。端まで送ると消える */
+  /* 中身が切れていることを下の端の影で見せる（macOS はスクロールバーが触るまで出ない、ファン評価 P2）。端まで送ると消える。
+     色は字の色から作る（黒の影はダークの背景に溶けて見えなかった、#5249 のファン評価 2周目） */
   .my-dashboard__parts--grid > .my-part > .my-part__body {
     background:
       linear-gradient(var(--surface-card), var(--surface-card)) bottom / 100% 24px no-repeat local,
-      radial-gradient(farthest-side at 50% 100%, var(--color-black-alpha-15), transparent) bottom / 100% 12px no-repeat scroll;
+      radial-gradient(farthest-side at 50% 100%, color-mix(in srgb, var(--text-primary) 28%, transparent), transparent) bottom / 100% 12px no-repeat scroll;
   }
 
   .my-dashboard__parts--grid > .my-part--lifted {

@@ -30,7 +30,7 @@ import { useDragOrder, useLayoutActions } from "../../hooks/useMyBoardEdit.js";
 import { useGridDrag, useWideScreen } from "../../hooks/useGridDrag.js";
 import { COLS, ROW_PX, drawOrder, posOf, resolvePositions } from "../../pure/layoutPos.js";
 import { GAP_PX } from "../../pure/layoutGrid.js";
-import { moveTo as movePos } from "../../pure/layoutMove.js";
+import { moveTo as movePos, resizeTo } from "../../pure/layoutMove.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
 import { trackEvent } from "../../utils/analytics.js";
@@ -248,6 +248,12 @@ function useRaceLayoutEdit(toastApi, t, boardRef) {
     swapped[b] = { ...positions[b], x: Math.min(positions[a].x, COLS - positions[b].w), y: positions[a].y };
     return commit(movePos(swapped, a, { x: positions[b].x, y: positions[b].y }));
   };
+  // ⋯ の幅±・高さ±（1列・1段ずつ。部品ごとの最小・最大で止まる）
+  const resizeBy = (key, dw, dh) => {
+    const k = keys.indexOf(key);
+    const p = positions[k];
+    commit(resizeTo(positions, k, { w: p.w + dw, h: p.h + dh }, raceSizing(layout.items[k].card)));
+  };
   const dragState = useDragOrder(seq, reorder, () =>
     toastApi.showToast(t("myBoard.toast.holdHint"), "success", { duration: 4000 }));
   const measure = () => {
@@ -257,7 +263,7 @@ function useRaceLayoutEdit(toastApi, t, boardRef) {
   };
   const grid = useGridDrag({ boardRef, keys, positions, limitsOf: (i) => raceSizing(layout.items[i].card), onCommit: commit, onPress: measure });
   return {
-    ...layout, keys, seq, editable: EDITABLE.has(layout.status), ...actions, ...dragState, reorder, wide, positions, ...grid,
+    ...layout, keys, seq, editable: EDITABLE.has(layout.status), ...actions, ...dragState, reorder, resizeBy, wide, positions, ...grid,
     gridOn: placed || Boolean(grid.gridDrag),
   };
 }
@@ -330,7 +336,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
                 onUp={() => edit.reorder(key, seq[i - 1])} onDown={() => edit.reorder(key, seq[i + 1])}
                 onTop={() => edit.reorder(key, seq[0])} onBottom={() => edit.reorder(key, seq[seq.length - 1])}
                 onRemove={() => edit.removePart(k)} removeLabel={t("myBoard.race.menuRemove")} item={item}
-                onSize={gridOn ? undefined : (size) => edit.sizePart(key, size)} lifted={drag?.key === key || held} grabbed={grabbed === key}
+                onSize={gridOn ? undefined : (size) => edit.sizePart(key, size)} onGridSize={gridOn ? (dw, dh) => edit.resizeBy(key, dw, dh) : undefined} lifted={drag?.key === key || held} grabbed={grabbed === key}
                 gripProps={wide ? { ...gripProps(key, i), ...edit.moveProps(key) } : gripProps(key, i)}
                 resizeProps={wide && editable ? edit.resizeProps(key) : undefined} gridStyle={gridStyle}>
                 {Body ? <Body raceId={raceId} item={item} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
