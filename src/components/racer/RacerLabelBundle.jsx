@@ -8,20 +8,22 @@ import "./RacerLabelBundle.css";
  * 768px 以上は全部出す。札の根拠（イン屋の前付けの走数・新人の1年目と2年目・地元の支部）は札に書かず、
  * 使い手の見出しの「?」に置く（racerLabels.help.*）。
  *
- * @param {{labels: {kind: string, n?: number, year?: number}[], className?: string}} props
+ * flat: 全部を並べ「+N」を出さない（行全体がリンクの一覧用。リンクの中にボタンを入れない）。
+ *
+ * @param {{labels: {kind: string, n?: number, year?: number}[], className?: string, flat?: boolean}} props
  */
-export default function RacerLabelBundle({ labels, className = "" }) {
+export default function RacerLabelBundle({ labels, className = "", flat = false }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   if (!labels || labels.length === 0) return null;
-  const hidden = labels.length - 2;
+  const hidden = flat ? 0 : labels.length - 2;
   const text = (l) => {
     if (l.kind === "flying") return `F${l.n}`;
     if (l.kind === "late") return `L${l.n}`;
     return t(`racerLabels.${l.kind}`);
   };
   return (
-    <span className={`rlb${open ? " is-open" : ""}${className ? ` ${className}` : ""}`} data-testid="racer-labels">
+    <span className={`rlb${open || flat ? " is-open" : ""}${className ? ` ${className}` : ""}`} data-testid="racer-labels">
       {labels.map((l) => (
         <span
           key={l.kind}

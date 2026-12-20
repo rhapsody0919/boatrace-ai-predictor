@@ -10,6 +10,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import BoatBadge from "../race/BoatBadge";
+import RacerLabelBundle from "../racer/RacerLabelBundle.jsx";
+import { racerLabelNote, useRacerLabelsByRow } from "../../hooks/useRacerLabelsByRow.js";
 import TermHintButton from "../race/TermHintButton.jsx";
 import InlineFetchError from "../InlineFetchError";
 import OuterRookieCard from "./OuterRookieCard";
@@ -68,7 +70,7 @@ function useTodayAlerts() {
 }
 
 /** 1レース1行（オーナー 12/16 案C）。締切前は右に3着内の見込み%と過去の「N件中n件」、締切の後は着と事前の見込み% */
-export function AlertRow({ it, entries, result = null }) {
+export function AlertRow({ it, entries, result = null, labels = [] }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const tab = result ? "result" : "aiPrediction";
@@ -95,6 +97,7 @@ export function AlertRow({ it, entries, result = null }) {
               </>
             )}
           </span>
+          <RacerLabelBundle labels={labels} flat />
         </span>
         {result ? (
           <span className="outer-alert__fig">
@@ -119,6 +122,7 @@ export function AlertRow({ it, entries, result = null }) {
 }
 
 function AlertList({ items, entries, finish = null }) {
+  const labels = useRacerLabelsByRow(items, { rookie: false }); // 外枠の警報は新人の艇を除く（新人の札と食い違うので出さない）
   return (
     <ol className="outer-alert__list">
       {items.map((it) => (
@@ -127,6 +131,7 @@ function AlertList({ items, entries, finish = null }) {
           it={it}
           entries={entries}
           result={finish && resultLabel(it, finish)}
+          labels={labels.get(`${it.race_id}:${it.boat}`)}
         />
       ))}
     </ol>
@@ -236,7 +241,7 @@ function TodayCard({ items, entries, finish, compact }) {
   return (
     <section className="outer-alert__card" data-testid="outer-alert-today">
       <h2>
-        外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={!compact && items.length > 0 ? `${LEAD_EXPLANATION}${DETAIL_EXPLANATION}` : LEAD_EXPLANATION} />
+        外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${LEAD_EXPLANATION}${DETAIL_EXPLANATION}` : LEAD_EXPLANATION}${racerLabelNote()}`} />
       </h2>
       {phase === "notReady" && <NotReady compact={compact} />}
       {phase === "none" && (
