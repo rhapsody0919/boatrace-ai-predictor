@@ -19,6 +19,10 @@
 - ほかの原因（外枠の取得失敗・description か canonical が既にある素通り）は否定していない。素通りのログ1行で区別できる
 - head を入れれば Google が認識する、は保証が無い。**認識されていない原因は「発見」（リンク・sitemap の処理）で、title の差し込みは発見を直さない**。head の差し込みが効くのは、クロールされた後の見え方
 
+### 2.0 反映（2026-12-20 夜、窓口の連絡）
+
+オーナーが本番の `PAGE_HEAD_KINDS` に `aiPrediction`・`racesIndex`・`dateList` を足した。**効くのは次の配備（JST 05:45）から**。これで上の「足す手順」の1・2は済み（値の確認は窓口の連絡による。環境変数は読んでいない）。残りは配備の後の確かめ（人の UA・Googlebot の UA で `curl`、title が1つ・canonical が1本・`data-page-head`）。「`PAGE_HEAD_KINDS` に `aiPrediction` が無い」は、この連絡で事実になった（足す前の本番の値は未確認のまま）。
+
 ### 足す手順（オーナーの操作。コードは変えない）
 1. Vercel の Production の環境変数 `PAGE_HEAD_KINDS` の値の末尾に `,aiPrediction` を足す（既存の値は消さない）
 2. 再配備（Redeploy）。環境変数は配備で効く
