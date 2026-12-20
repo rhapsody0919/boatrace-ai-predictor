@@ -42,7 +42,13 @@ export function useRacerLabelsByRow(rows, { rookie = true } = {}) {
     (async () => {
       const map = await getRaceEntryLabelFacts(key.split(","));
       const ids = [...new Set([...map.values()].map((f) => f.racerId).filter(Boolean))];
-      const inya = ids.length ? await getRaceFrontTakingByRacer(ids, key.split(",")[0]) : {};
+      // イン屋の取得の失敗で、取れている F・L の札まで消さない（イン屋だけ札なし）
+      const inya = ids.length
+        ? await getRaceFrontTakingByRacer(ids, key.split(",")[0]).catch((e) => {
+            console.error("イン屋の札の材料を読み込めませんでした:", e);
+            return {};
+          })
+        : {};
       if (!cancelled) setFacts({ key, map, inya });
     })().catch(failed);
     return () => {

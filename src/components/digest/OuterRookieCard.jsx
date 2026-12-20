@@ -150,7 +150,7 @@ function RookieRow({ it, labels }) {
 // 新人だけの一覧なので新人の札は出さない（F・L とイン屋だけ）
 function RookieList({ items }) {
   const { labels, ready } = useRacerLabelsByRow(items, { rookie: false });
-  if (!ready) return <ol className="outer-rookie__list" aria-busy="true" style={{ minHeight: `${items.length * 3.5}rem` }} />;
+  if (!ready) return <ol className="outer-rookie__list" aria-busy="true" style={{ minHeight: `${items.length * 7.5}rem` }} />;
   return (
     <ol className="outer-rookie__list">
       {items.map((it) => (
