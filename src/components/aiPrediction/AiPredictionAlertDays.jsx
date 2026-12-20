@@ -15,10 +15,21 @@ import { getOuterAlertDay, getOuterAlertRecentDaily } from "../../services/predi
 import { alertResultLabel as resultLabel, listAlerts, resultsFromDaily, splitByDeadline } from "../../pure/outerAlert.js";
 import { OUTER_ALERT_BAND_PAST } from "../../pure/outerAlertBands.js";
 import { alertPhase } from "../../pure/outerAlertPhase.js";
+import { picksView, pctOf } from "../../pure/aiPredictionPicksView.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import "../digest/OuterAlertSection.css";
 
 const DISCLAIMER = "結果を保証するものではありません。";
+
+/** 昨日のまとめの材料。形の崩れた picks でアラートの一覧まで消さないよう、ここだけで失敗を受ける（理由: 一覧と別の材料のため） */
+function picksOfRow(row) {
+  try {
+    return row ? picksView([row], "昨日") : null;
+  } catch (error) {
+    console.error("昨日の当たった割合を作れませんでした:", error);
+    return null;
+  }
+}
 
 /** その日の予測の行のうち、アラートの付いた艇の数（欠場・中止で外す前） */
 const alertCount = (predictions) =>
@@ -123,7 +134,7 @@ function useYesterday(date) {
           past: OUTER_ALERT_BAND_PAST[r.boat][r.band],
           start_time: String(day.races.get(r.race_id)?.start_time ?? "").slice(0, 5) || null,
         }));
-        setState({ status: "ok", ready: res !== null, rows, entries: day.entries, dropped: row ? row.alerts.filter((a) => a.excluded).length : 0 });
+        setState({ status: "ok", ready: res !== null, rows, entries: day.entries, dropped: row ? row.alerts.filter((a) => a.excluded).length : 0, picks: picksOfRow(row) });
       })
       .catch((error) => {
         console.error("昨日のアラートを読み込めませんでした:", error);
@@ -153,6 +164,21 @@ export function YesterdayAlerts() {
 
 const rankLabel = (r) => ({ text: r.rank === null ? "着なし" : `${r.rank}着`, hit: r.top3 });
 
+/** 昨日のまとめ: AI予想タブの本命の1着の件数と、同じ日の1号艇の1着、数字を使わない「つまり」（表と同じ部品。picks が無い日は出さない） */
+function YesterdayPicks({ view }) {
+  const [fav] = view.rows;
+  const b1 = fav.versus[0];
+  return (
+    <div data-testid="ai-pred-yesterday-picks">
+      <p className="ai-pred__lead">
+        昨日のまとめ: アラートの有無によらず、結果が確定した昨日の全レース（返還・欠場・中止のあったレースは除く）で、AI予想タブの本命（1着の見込みが最も高い艇）が1着だったのは、{fav.n}レース中{fav.hit}回（
+        <span className={fav.grey ? "ai-pred__grey" : undefined}>{pctOf(fav.hit / fav.n)}</span>）。同じ日に1号艇が1着だったのは、同じ{b1.n}レース中{b1.hit}回（{pctOf(b1.hit / b1.n)}）です。
+      </p>
+      <p className="ai-pred__tsumari" data-testid="ai-pred-yesterday-tsumari">{fav.text}</p>
+    </div>
+  );
+}
+
 function YesterdayBody({ date, day }) {
   const byBoat = (boat) => {
     const rows = day.rows.filter((r) => r.boat === boat);
@@ -169,6 +195,7 @@ function YesterdayBody({ date, day }) {
         ))}
       </ol>
       <Dropped n={day.dropped} reason="欠場・返還・中止などで結果を数えない" />
+      {day.picks && <YesterdayPicks view={day.picks} />}
       <p className="ai-pred__note">1日の件数は少なく、割合は大きくぶれます。</p>
     </>
   );

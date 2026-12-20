@@ -47,9 +47,9 @@ const REL_END = { above: "を上回っています", below: "を下回ってい�
  * 数字を使わない1文（数字は freq の中の頻度だけ）。versus は比べる相手 [{ label, rel }]（複数なら「、」でつなぎ、最後だけ文末の形）。
  * n が足りない・一度も当たっていないときもその旨を言う
  */
-export function tsumari({ subject, n, hit, versus }) {
+export function tsumari({ subject, n, hit, versus, period = "この期間" }) {
   if (n < MIN_N) return "つまり、まだ件数が少なく、良し悪しは言えません。";
-  if (hit === 0) return "つまり、この期間では一度も当たっていません。";
+  if (hit === 0) return `つまり、${period}では一度も当たっていません。`;
   const tail = versus.map((v, i) => `${v.label}${(i === versus.length - 1 ? REL_END : REL_MID)[v.rel]}`).join("、");
   return `つまり、${subject.replace("{freq}", freq(hit / n))}、${tail}。`;
 }
@@ -58,12 +58,13 @@ const FAV = [["win", "1着"], ["top2", "2着以内"], ["top3", "3着以内"]];
 const ONE = "1号艇を選び続けた場合";
 
 /** 表の行を作る。total は sumPicks の結果 */
-function rowsOf(t) {
+function rowsOf(t, when) {
   const n = t.n;
+  const who = when ? `${when}の本命` : "本命";
   const fav = FAV.map(([k, where]) => ({
     key: `fav-${k}`, label: `本命の${where}`, hit: t.fav[k], n, grey: n < MIN_N,
     versus: [{ label: ONE, hit: t.b1[k], n }],
-    text: tsumari({ subject: `本命は{freq}${where}に来ていて`, n, hit: t.fav[k], versus: [{ label: ONE, rel: compareTo(n, t.fav[k], null, t.b1[k]) }] }),
+    text: tsumari({ subject: `${who}は{freq}${where}に来ていて`, period: when ?? undefined, n, hit: t.fav[k], versus: [{ label: ONE, rel: compareTo(n, t.fav[k], null, t.b1[k]) }] }),
   }));
   const combo = (key, name, hit, size, fixedHit, fixedName, noun) => {
     const base = 1 / size;
@@ -84,10 +85,11 @@ function rowsOf(t) {
 
 /**
  * @param {Array<{race_date: string, picks: object|null}>} dailyRows outer_alert_daily の行
+ * @param {string} [when] 1日だけを見せる画面の期間語（「昨日」）。文の主語になり、「この期間」を置き換える
  * @returns {null | { from: string, to: string, days: number, n: number, small: {date: string, n: number}[], versions: Record<string, number>, rows: object[] }}
  *   使える行が無ければ null。small は件数の少ない日 {date, n}（画面で母数を添える）
  */
-export function picksView(dailyRows) {
+export function picksView(dailyRows, when) {
   const days = dailyRows.filter((d) => usable(d.picks)).sort((a, b) => a.race_date.localeCompare(b.race_date));
   if (days.length === 0) return null;
   const t = sumPicks(days.map((d) => d.picks));
@@ -98,6 +100,6 @@ export function picksView(dailyRows) {
     n: t.n,
     small: days.filter((d) => d.picks.n < SMALL_DAY).map((d) => ({ date: d.race_date, n: d.picks.n })),
     versions: t.mv,
-    rows: rowsOf(t),
+    rows: rowsOf(t, when),
   };
 }
