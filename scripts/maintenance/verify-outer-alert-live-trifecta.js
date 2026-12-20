@@ -1,7 +1,7 @@
 // 締切前の再予想（5・6号艇アラート）の3連単120組の組み立てが研究と同じ規則で動くこと: 1着は sigmoid を6艇で和1に割る、2着・3着は seed ごとに候補で割ってから平均（平均してから割らない）、条件の艇は0、120組は P×Q2×Q3 で和1、binary 以外の木は拒否する（本物の木との一致は verify-outer-alert-live-models.js が手元で見る）
 import assert from "node:assert/strict";
 import { compileModel } from "../../src/pure/lgbmTreeEval.js";
-import { FIRST_STAGE_COLS } from "../../src/pure/outerAlertLiveFeatures.js";
+import { compileVerified, liveModelsFrom, sha256 } from "../lib/outerAlertLiveModels.js";
 import { conditionalProbabilities, trifectaProbabilities, winProbabilities } from "../../src/pure/outerAlertLiveTrifecta.js";
 
 // 艇番（列0）だけで葉が決まる木: boat <= 1.5 → a、<= 3.5 → b、それ以外 → c
@@ -18,8 +18,8 @@ const sig = (v, s = 1) => 1 / (1 + Math.exp(-s * v));
 const close = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-12, `${what}: 期待 ${b}・実際 ${a}`);
 const sum = (xs) => xs.reduce((s, v) => s + v, 0);
 
-// 6艇 × 42列。列0は艇番、ほかは艇ごとに違う値
-const x = [1, 2, 3, 4, 5, 6].map((b) => FIRST_STAGE_COLS.map((c, i) => (i === 0 ? b : b * 0.1 + i * 0.01)));
+// 6艇 × 42列（1着の木の列の数）。列0は艇番、ほかは艇ごとに違う値
+const x = [1, 2, 3, 4, 5, 6].map((b) => Array.from({ length: 42 }, (_, i) => (i === 0 ? b : b * 0.1 + i * 0.01)));
 
 // 1着: sigmoid を6艇で和1に割る
 const win = model([1.2, -0.4, -1.5]);
@@ -69,5 +69,24 @@ t.q2.forEach((row, w) => {
   assert.equal(row[w], 0, `1着${w + 1}号艇のときの2着に自分は入らない`);
   close(sum(row), 1, `1着${w + 1}号艇のときの2着の和`);
 });
+
+// 木の読み込み: manifest の sha256 と合うときだけ変換し、違えば throw。manifest の欠けも throw
+const dumpOf = (leaves) => Buffer.from(JSON.stringify({
+  objective: "binary sigmoid:1", max_feature_idx: 70, feature_names: [],
+  tree_info: [{ tree_structure: split(1.5, leaf(leaves[0], 0), split(3.5, leaf(leaves[1], 1), leaf(leaves[2], 2))) }],
+}));
+const files = { "w.json": dumpOf([1.2, -0.4, -1.5]), "a.json": dumpOf([0, 2.0, -2.0]), "b.json": dumpOf([0.3, -0.2, 0.5]) };
+const man = {
+  version: "live1", win_model: "w.json", cond_models: { s2: ["a.json"], s3: ["b.json"] },
+  models: Object.fromEntries(Object.entries(files).map(([n, b]) => [n, { sha256: sha256(b) }])),
+};
+const loaded = liveModelsFrom(man, (n) => files[n]);
+assert.equal(loaded.version, "live1");
+assert.deepEqual(winProbabilities(loaded.win, x).raw, raw, "読んだ木は同じ値を返す");
+assert.equal(loaded.s2.length, 1);
+assert.throws(() => compileVerified("a.json", files["b.json"], man), /sha256 が manifest と違う/);
+assert.throws(() => compileVerified("z.json", files["a.json"], man), /sha256 が無い/);
+assert.throws(() => liveModelsFrom({ ...man, cond_models: { s2: [], s3: ["b.json"] } }, (n) => files[n]), /cond_models/);
+assert.throws(() => liveModelsFrom({ ...man, version: "" }, (n) => files[n]), /version/);
 
 console.log("verify-outer-alert-live-trifecta: OK");

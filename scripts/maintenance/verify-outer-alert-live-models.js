@@ -4,10 +4,8 @@
 //   node scripts/maintenance/verify-outer-alert-live-models.js --models <live の dir> --fixture <late-cp-fixture.json>
 // 固定データは scripts/analysis/stage1-condition-search/late_update.py の fixture が作る。
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { compileModel } from "../../src/pure/lgbmTreeEval.js";
+import { pathToFileURL } from "node:url";
+import { readLiveModelsDir } from "../lib/outerAlertLiveModels.js";
 import { stageRows } from "../../src/pure/outerAlertLiveStages.js";
 import { conditionalProbabilities, trifectaProbabilities, winProbabilities } from "../../src/pure/outerAlertLiveTrifecta.js";
 
@@ -16,18 +14,10 @@ const arg = (name) => {
   if (at < 0 || !process.argv[at + 1]) throw new Error(`${name} <path> が要る（木と固定データは非公開で repo に無い）`);
   return process.argv[at + 1];
 };
-const dir = arg("--models");
-const fx = JSON.parse(readFileSync(arg("--fixture"), "utf8"));
-const man = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+const { manifest: man, models } = readLiveModelsDir(arg("--models")); // sha256 が manifest と違えば throw
+const fx = (await import(pathToFileURL(arg("--fixture")).href, { with: { type: "json" } })).default;
 
 const TOL = 1e-9;
-const load = (name) => {
-  const body = readFileSync(join(dir, name));
-  const sha = createHash("sha256").update(body).digest("hex");
-  assert.equal(sha, man.models[name]?.sha256, `${name}: sha256 が manifest と違う`);
-  return compileModel(JSON.parse(body.toString("utf8")));
-};
-const models = { win: load(man.win_model), s2: man.cond_models.s2.map(load), s3: man.cond_models.s3.map(load) };
 // 研究の固定データの元の .txt と、dump の元が同じであること
 for (const [name, m] of Object.entries(man.models)) {
   assert.equal(m.source_sha256, fx.meta.models.sha256[name.replace(".json", ".txt")], `${name}: 元の .txt が固定データのモデルと違う`);
