@@ -5,7 +5,7 @@ import { TRIFECTA_ORDER } from "../src/pure/outerAlertTrifecta.js";
 /**
  * /ai-prediction の「昨日の本命の着順（全レース）」（承認モック 12/18）。
  *   - 昨日のまとめの下に折りたたみがあり、開くと結果が確定したレースを締切の早い順に1行ずつ（当たりも外れも同じ高さ）
- *   - 本命＝1着の見込みが最も高い艇。行は選手名・見込み・着（3着以内は✓）、/race/<id> の結果へ
+ *   - 本命＝1着の見込みが最も高い艇。行は選手名・見込み・着（✓ は1着だけ）、/race/<id> の結果へ。一覧は高さ制限つきの枠、末尾に「閉じる」
  *   - 結果の無いレースは並べない。本命が完走しなかったら「着なし」。取得に失敗してもまとめは消えない
  * 時計は JST 12:00（2026-12-10）に固定し、昨日は 12-09。DB は差し替える。
  */
@@ -74,12 +74,15 @@ test("昨日の本命の着順: 結果の確定したレースだけを締切の
   await expect(rows.nth(3)).toContainText("2着");
   await expect(rows.nth(3)).not.toContainText("✓"); // ✓ は1着だけ（上のまとめの基準と同じ）
   await expect(rows.nth(0)).toHaveAttribute("href", `/race/${rid(2, 1)}?tab=result`);
-  await expect(fav.getByTestId("ai-pred-fav-tally")).toContainText("1着 1レース・2着 1レース・3着 0レース・4着以下 2レース（3着以内は合わせて 2レース）");
+  await expect(fav.getByTestId("ai-pred-fav-tally")).toContainText("1着 1レース・2着 1レース・3着 0レース・4着以下・着なし 2レース（3着以内は合わせて 2レース）");
   // 当たりも外れも同じ高さ
   const h = async (i) => (await rows.nth(i).boundingBox()).height;
   expect(await h(1)).toBeCloseTo(await h(0), 0);
   await expect(fav).toContainText("✓ は本命が1着だったレースです");
   await expect(fav).toContainText("この見込みは結果を保証するものではありません");
+  // 末尾の「閉じる」で閉じられる
+  await fav.getByRole("button", { name: "閉じる" }).click();
+  await expect(fav).not.toHaveAttribute("open", "");
 });
 
 test("昨日の本命の着順: 取得に失敗しても、まとめは消えず、失敗を出す", async ({ page }) => {

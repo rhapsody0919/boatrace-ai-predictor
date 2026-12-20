@@ -351,8 +351,29 @@ p.ai-pred__tsumari {
   min-height: 2.75rem;
   display: flex;
   align-items: center;
+  gap: 0.4rem;
   cursor: pointer;
   font-weight: bold;
+}
+.ai-pred__favlist > summary::before {
+  content: "▶";
+  font-size: 0.75em;
+}
+.ai-pred__favlist[open] > summary::before {
+  content: "▼";
+}
+/* 139行の一覧が節（PC では2列の片側）を伸ばしきらないよう、枠の中で読み進める */
+.ai-pred__favscroll {
+  max-height: 32rem;
+  overflow-y: auto;
+  border: 1px solid var(--border-hairline);
+  padding: 0 0.5rem;
+}
+.ai-pred__favclose {
+  min-height: 2.75rem;
+  margin: 0.5rem 0;
+  padding: 0 1.25rem;
+  cursor: pointer;
 }
 .ai-pred__favols {
   list-style: none;
@@ -368,6 +389,9 @@ p.ai-pred__tsumari {
   padding: 0.4rem 0;
   border-top: 1px solid var(--border-hairline);
   color: inherit;
+  text-decoration: none;
+}
+.ai-pred__favrow * {
   text-decoration: none;
 }
 .ai-pred__favboat {
