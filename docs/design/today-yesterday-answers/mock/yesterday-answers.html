@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- モック（設計のみ。数字はサンプル値で実測ではない）。/today の最上部「昨日の答え合わせ」。375px と 1440px、ライト／ダークは右上のボタン。 -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>モック: /today 昨日の答え合わせ</title>
+<style>
+:root{--bg:#f7f3ea;--card:#fff;--text:#1b2433;--sub:#5b6577;--line:#d9d2c0;--accent:#0b5cad;--grey:#8a93a3}
+[data-theme=dark]{--bg:#0d1b2e;--card:#14263d;--text:#e8edf5;--sub:#a3afc2;--line:#27405f;--accent:#7db5ff;--grey:#7c889b}
+body{margin:0;font:14px/1.7 system-ui,sans-serif;background:#888;color:#222}
+.bar{position:sticky;top:0;background:#222;color:#fff;padding:6px 12px;font:12px monospace;z-index:9}
+.bar button{margin-left:8px}
+.frames{display:flex;gap:24px;flex-wrap:wrap;padding:16px;align-items:flex-start}
+.frame{background:var(--bg);color:var(--text);padding:14px;box-sizing:border-box}
+.f375{width:375px}.f1440{width:1440px;max-width:100%}
+.frame h1{font-size:19px;margin:0 0 2px}.date{color:var(--sub);margin:0 0 12px}
+.ans{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.f1440 .ans{max-width:760px}
+.ans h2{font-size:16px;margin:0 0 4px}.ans h3{font-size:13px;color:var(--sub);margin:12px 0 2px}
+.row{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.row b{font-size:18px}.row small{color:var(--sub);display:block}
+.grey b{color:var(--grey)}
+.tsu{margin:8px 0;font-weight:600}.fine{color:var(--sub);font-size:12px}
+details{border-top:1px solid var(--line);padding-top:6px}summary{color:var(--accent);cursor:pointer}
+.next{opacity:.55;border:1px dashed var(--line);padding:10px;border-radius:8px}
+</style></head><body data-theme="light">
+<div class="bar">モック（サンプル値）<button onclick="document.body.dataset.theme=document.body.dataset.theme==='dark'?'light':'dark'">ライト／ダーク切替</button></div>
+<div class="frames">
+<template id="t"><section class="ans" data-testid="yesterday-answer">
+<h2>昨日の答え合わせ <small class="fine">12月19日（土）</small></h2>
+<p class="fine" style="margin:0">AI の見込みと、実際の結果。外れも同じ大きさで出します。</p>
+<h3>昨日</h3>
+<div class="row"><span>本命（1着の見込みが最も高い艇）が1着</span><span><b>88</b> 回<small>148 レース中（59%）</small></span></div>
+<div class="row"><span>本命が1着にならなかった</span><span><b>60</b> 回<small>148 レース中（41%）</small></span></div>
+<div class="row"><span>比べる相手：1号艇が1着<small>同じ 148 レースで</small></span><span><b>80</b> 回<small>54%</small></span></div>
+<p class="tsu">つまり、昨日の本命は10回のうち6回くらい1着に来ていて、1号艇を選び続けた場合との差ははっきりしません。</p>
+<p class="fine" style="margin-top:0">昨日の結果は、今日の結果を約束するものではありません。</p>
+<h3>通算（31行まで）</h3>
+<div class="row"><span>本命が1着</span><span><b>1,840</b> 回<small>3,310 レース中（56%）</small></span></div>
+<div class="row"><span>比べる相手：1号艇が1着</span><span><b>1,790</b> 回<small>54%</small></span></div>
+<p class="tsu">つまり、この30日の本命は10回のうち6回くらい1着に来ていて、1号艇を選び続けた場合との差ははっきりしません。</p>
+<p class="fine">結果が確定した全レースが対象です（返還・欠場・中止のあったレースは除く）。</p>
+<details><summary>昨日の全レースの本命の着順を見る（全件）</summary><p class="fine">折りたたみの中身は /ai-prediction の部品と同じ（作成中）。</p></details>
+<p class="fine">過去の実績の割合で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。 <a href="/ai-prediction" style="color:var(--accent)">仕組みと成績</a></p>
+</section></template>
+<div class="frame f375"><h1>今日のボートレース 本日のデータ</h1><p class="date">12月20日（日）｜5会場 60レース</p><div class="slot"></div><div class="next">今までの節（注目レース・逃げ・まくり …）</div></div>
+<div class="frame f1440"><h1>今日のボートレース 本日のデータ</h1><p class="date">12月20日（日）｜5会場 60レース</p><div class="slot"></div><div class="next">今までの節（注目レース・逃げ・まくり …）</div></div>
+</div>
+<script>document.querySelectorAll('.slot').forEach(s=>s.appendChild(document.getElementById('t').content.cloneNode(true)))</script>
+</body></html>
