@@ -283,15 +283,41 @@ function usePeriodStats(players, raceDate) {
   return { ...current, retry: () => setAttempt((a) => a + 1) };
 }
 
-// only を渡すと指標を1つに固定し、切り替えのボタンを出さない（/my のレースボードの期別の部品。指標1つが1部品）
+// 指標の切り替えのボタン（押した指標を aria-pressed で示す）
+function MetricSwitch({ metrics, metric, onPick }) {
+  const { t } = useTranslation();
+  return (
+    <div className="rcpl-switch">
+      {metrics.map((k) => (
+        <button key={k} type="button" className="rcpl-chip" aria-pressed={metric === k} onClick={() => onPick(k)}>
+          {t(`raceCard.periodLines.${k}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// 描く指標と、押した時に呼ぶ物。固定（only）→ 呼び手の選び（chosen・onPick）→ 中の state の順
+function useMetricChoice(only, chosen, onPick) {
+  const [picked, setPicked] = useState("winRate");
+  return [only ?? chosen ?? picked, onPick ?? setPicked];
+}
+
+// 切り替えに出す指標の既定（レース詳細・ミニ出走表。3連率は出さない）
+const SWITCH_METRICS = Object.keys(PERIOD_LINE_METRICS).filter((k) => k !== "top3Rate");
+
+// only を渡すと指標を1つに固定し、切り替えのボタンを出さない（/my のレースボードの期別の部品。指標1つが1部品）。
+// metric・onMetric を渡すと選びを呼び手が持つ（/my の期別の推移は部品の保存の view に書く）。metrics は切り替えに出す指標
 export default function RaceCardPeriodLines({
   players,
   raceDate,
   only = null,
+  metric: chosen,
+  onMetric,
+  metrics = SWITCH_METRICS,
 }) {
   const { t } = useTranslation();
-  const [picked, setMetric] = useState("winRate");
-  const metric = only ?? picked;
+  const [metric, setMetric] = useMetricChoice(only, chosen, onMetric);
   const { result, failed, retry } = usePeriodStats(players, raceDate);
   // 枠の中に出し、表（useRaceAnalysisData）の取得の失敗と分ける
   if (failed)
@@ -316,23 +342,7 @@ export default function RaceCardPeriodLines({
             termKey={HINT_OF[metric]}
           />
         </h4>
-        {!only && (
-          <div className="rcpl-switch">
-            {Object.keys(PERIOD_LINE_METRICS)
-              .filter((k) => k !== "top3Rate")
-              .map((k) => (
-              <button
-                key={k}
-                type="button"
-                className="rcpl-chip"
-                aria-pressed={metric === k}
-                onClick={() => setMetric(k)}
-              >
-                {t(`raceCard.periodLines.${k}`)}
-              </button>
-            ))}
-          </div>
-        )}
+        {!only && <MetricSwitch metrics={metrics} metric={metric} onPick={setMetric} />}
       </div>
       {!result ? (
         <p className="rcpl-note">{t("basicInfo.loading")}</p>
