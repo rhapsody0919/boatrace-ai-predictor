@@ -95,9 +95,14 @@ test("値の出る状態: 順位に値と順位が出て、ニュースに出典
 });
 
 test("今日走る選手の今節は「走らない」の文を出さず、元の部品に渡す", async ({ page }) => {
+  // 今節の得点表は偽の応答を作らない。元の部品が返す結果は再生の方式で変わる（録画だけ＝取得失敗の枠、素通し＝節が見つからず「まだ出せません」）。
+  // どちらも「走る日だと判って元の部品へ渡した」結果なので、渡したこと（今日の出走の取得が走り、「走らない」の文が無い）と、
+  // 元の部品の枠か「まだ出せません」の文のどちらかが出ることを確かめる
   await routeSamples(page, { runs: true });
+  const asked = page.waitForRequest((req) => /race_entries/.test(req.url()) && decodeURIComponent(req.url()).includes("race_id=like."));
   await seed(page, [{ card: "racer.meetStanding", params: { racerId: 4320 } }]);
   await page.goto("/my", { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".my-part .racer-meet-standing")).toBeVisible({ timeout: 30000 });
+  await asked;
+  await expect(page.locator(".my-part .racer-meet-standing").or(page.getByText("今節の順位はまだ出せません"))).toBeVisible({ timeout: 30000 });
   await expect(page.getByText("今日は出走がありません")).toHaveCount(0);
 });
