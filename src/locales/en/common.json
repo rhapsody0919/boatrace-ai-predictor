@@ -576,11 +576,11 @@
     "shareCancelled": "🏁 Ryujin Radar [{{date}}{{venue}} R{{raceNo}}]\n\nThis race has been cancelled.",
     "shareNoPrediction": "🏁 Ryujin Radar [{{date}}{{venue}} R{{raceNo}}]\n\nRace card and data analysis, free to view",
     "sharePrediction": {
-      "v1": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nBased on the turn prediction, this order looks likely!\nThe data looks promising too 👀",
-      "v2": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nAfter analyzing the first-mark turn prediction and motor performance,\nI'm keeping an eye on this combination 📊",
-      "v3": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nGreat to get predictions this sharp for free ✨\nFingers crossed for today!",
-      "v4": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nJudging by the turn prediction, this pick looks reliable!\nWhat do you think? 🤔",
-      "v5": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nHappy to see the hit rate climbing lately 😊\nGive the AI predictions a look!"
+      "v1": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nTurn prediction and motor performance are on the race page.\nRace cards and data analysis are free to view too",
+      "v2": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nSee turn prediction, motor and course tendencies side by side 📊\nDetails on Ryujin Radar",
+      "v3": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nAI predictions and the data behind them, free to view",
+      "v4": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nThe data behind this prediction is on the race page\nWhat do you make of it? 🤔",
+      "v5": "🏁 Ryujin Radar Prediction [{{date}}{{venue}} R{{raceNo}}]\n\nModel: {{model}}\nTop pick: Boat {{topPick}}\nPicks: {{top3}}\n\nRace cards, turn prediction and past data in one place\nAI predictions are for reference only"
     },
     "shareTurnHit": {
       "headAsPredicted": "🌊 Turn prediction hit! [{{date}}{{venue}} R{{raceNo}}]",
@@ -592,11 +592,11 @@
       "asPredicted": "It went as predicted ✅",
       "closingWinner": "Check the turn prediction on Ryujin Radar",
       "closing": {
-        "v1": "Turn prediction hit on Ryujin Radar 🎉\nImpressed by the AI's analysis!",
-        "v2": "Turn prediction hit on Ryujin Radar 🎉\nThis accuracy for free is amazing!",
-        "v3": "Turn prediction hit on Ryujin Radar 🎉\nFeeling the power of data analysis!",
-        "v4": "Turn prediction hit on Ryujin Radar 🎉\nThe AI prediction hit again!",
-        "v5": "Turn prediction hit on Ryujin Radar 🎉\nReally happy with the hit rate!"
+        "v1": "Check the turn prediction on Ryujin Radar",
+        "v2": "The data behind the prediction is on the race page",
+        "v3": "See turn prediction results on Ryujin Radar",
+        "v4": "Race cards and data analysis on Ryujin Radar",
+        "v5": "Compare the turn prediction with the actual result"
       }
     },
     "shareInCaution": "🏁 Ryujin Radar [{{date}}{{venue}} R{{raceNo}}]\n\nLane-1 upset caution level {{pct}}% ({{level}})\nShare of {{n}} past races nationwide with about the same win-rate gap in which Boat 1 failed to win\n{{disclaimer}}"
