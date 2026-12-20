@@ -38,7 +38,7 @@ import { useTranslation } from "react-i18next";
 import { getDeadlineDate } from "../../utils/raceDeadlineStatus";
 import { parseRaceId } from "../../utils/raceId";
 import "./RaceOddsListTab.css";
-import { BET_TYPES, LIVE_WINDOW_MS, todayJst } from "./odds-list/oddsListHelpers";
+import { BET_TYPES, INITIAL_LIVE_PAGES, LIVE_WINDOW_MS, todayJst } from "./odds-list/oddsListHelpers";
 import { useOddsListState } from "./odds-list/useOddsListState";
 import {
   deriveOddsView,
@@ -47,7 +47,8 @@ import {
 } from "./RaceOddsListTabDerived";
 import { OddsListView } from "./RaceOddsListTabView";
 
-function RaceOddsListTabBody({ raceId, raceStartTime, players }) {
+// betTypeId・onBetTypeChange は券種の選びを外（/my の部品の保存）で持つとき。hideDisclaimer は断りを外が部品の下に固定するとき
+function RaceOddsListTabBody({ raceId, raceStartTime, players, betTypeId: heldBetTypeId, onBetTypeChange, hideDisclaimer }) {
   const { t } = useTranslation();
   const {
     snapshotState,
@@ -58,18 +59,29 @@ function RaceOddsListTabBody({ raceId, raceStartTime, players }) {
     liveEnabled,
     nowMs,
     liveState,
-    betTypeId,
+    betTypeId: ownBetTypeId,
     setBetTypeId,
     selectedKey,
     setSelectedKey,
     startLiveFetch,
   } = useOddsListState({ raceId, raceStartTime });
 
+  const betTypeId = heldBetTypeId ?? ownBetTypeId;
   const betType = BET_TYPES.find((b) => b.id === betTypeId) ?? BET_TYPES[0];
   const livePages = liveState.raceId === raceId ? liveState.pages : {};
 
+  // 外で持つ券種が、開いたときに取るページに無い（3連複・拡連複）ときは、その券種のページも取る（非同期で始める）
+  useEffect(() => {
+    const page = BET_TYPES.find((b) => b.id === heldBetTypeId)?.page;
+    if (!liveEnabled || !page || INITIAL_LIVE_PAGES.includes(page)) return;
+    queueMicrotask(() => startLiveFetch(page));
+    // 開いたときの1回だけ
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const selectBetType = (id) => {
     setBetTypeId(id);
+    onBetTypeChange?.(id);
     setSelectedKey(null);
     const page = BET_TYPES.find((b) => b.id === id)?.page;
     if (liveEnabled && page && !livePages[page]) startLiveFetch(page);
@@ -112,7 +124,7 @@ function RaceOddsListTabBody({ raceId, raceStartTime, players }) {
   const header = (
     <>
       <p className="rol-subtitle">{subtitle}</p>
-      <p className="rol-disclaimer">⚠️ {t("oddsList.disclaimer")}</p>
+      {!hideDisclaimer && <p className="rol-disclaimer">⚠️ {t("oddsList.disclaimer")}</p>}
     </>
   );
 
