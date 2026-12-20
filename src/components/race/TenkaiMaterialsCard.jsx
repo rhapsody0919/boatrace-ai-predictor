@@ -62,12 +62,12 @@ function Bar({ row, scale, t }) {
   const makuri = row.wins.find((w) => w.technique === "まくり");
   return (
     <>
-      {row.total > 0 && (
-        <div className="tenkai-track" role="img" aria-label={t("wakuInfo.tenkai.runs", { n: row.n, count: row.total })}>
-          <Segments row={row} scale={scale} />
-        </div>
-      )}
+      {/* 0走でも主の棒は空の溝で出す（消すと下の細い棒が主に見える） */}
+      <div className="tenkai-track" role="img" aria-label={t("wakuInfo.tenkai.runs", { n: row.n, count: row.total })}>
+        <Segments row={row} scale={scale} />
+      </div>
       <div className="tenkai-mrow">
+        <span className="tenkai-mlabel">{makuri.technique}</span>
         <div className="tenkai-mtrack">
           {makuri.count > 0 && (
             <span className="tenkai-seg" style={{ left: 0, width: `${(makuri.count / row.n) * 100 * (100 / scale)}%`, background: techniqueColor("まくり") }} />

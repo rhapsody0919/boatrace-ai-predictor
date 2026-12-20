@@ -24,11 +24,12 @@
 @media (min-width: 1200px) {
   .tenkai-row { display: grid; grid-template-columns: minmax(180px, 220px) 1fr; column-gap: var(--spacing-4, 1rem); align-items: start; }
   .tenkai-row > .tenkai-r1 { grid-row: 1 / span 4; }
-  .tenkai-row > :not(.tenkai-r1) { grid-column: 2; }
+  .tenkai-row > :not(.tenkai-r1) { grid-column: 2; max-width: 640px; }
   .tenkai-row > .tenkai-value { justify-content: flex-start; }
 }
-.tenkai-mrow { display: flex; align-items: center; gap: var(--spacing-2, 0.5rem); margin-top: var(--spacing-1, 0.25rem); }
+.tenkai-mrow { display: block; margin-top: var(--spacing-1, 0.25rem); }
 .tenkai-nowrap { white-space: nowrap; }
+.tenkai-mlabel { display: block; margin-bottom: 2px; line-height: 1.2; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); white-space: nowrap; }
 .tenkai-mtrack { position: relative; flex: 1; height: 6px; background: var(--surface-page); border-radius: 3px; outline: 1px solid var(--border-hairline); }
 .tenkai-mtrack .tenkai-seg { height: 6px; }
 .tenkai-tickrow { position: relative; height: 1.25rem; margin-top: 2px; }
