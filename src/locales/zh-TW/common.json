@@ -5478,7 +5478,10 @@
       "myRace_course_top3Rate": "預想水道前三率",
       "myRace_course_avgSt": "預想水道平均ST",
       "myRace_entryTable": "出賽表",
-      "myRace_odds": "賠率（切換券種）"
+      "myRace_odds": "賠率（切換券種）",
+      "myRace_ai_finish": "名次預測",
+      "myRace_ai_firstSecond": "第 1、2 名預測",
+      "myRace_ai_alert": "5 號艇、6 號艇警示"
     },
     "pageTitle": "我的看板 | 龍神雷達",
     "title": "專屬於你的儀表板",
@@ -5597,13 +5600,15 @@
         "meet": "本節",
         "motor": "馬達",
         "bet": "投注組合",
-        "course": "預想航道（依艇號）"
+        "course": "預想航道（依艇號）",
+        "ai": "AI 預測"
       },
       "group": {
         "today": "今日",
         "racers": "☆的選手",
         "venues": "☆的場地",
-        "venueData": "場地數據"
+        "venueData": "場地數據",
+        "ai": "AI 預測"
       },
       "desc": {
         "my_upcomingDeadline": "下一場截止的比賽與注意度",
@@ -5616,7 +5621,9 @@
         "my_favoriteVenuesToday": "☆的場地今日是否開賽",
         "racer_courseStats": "此選手在這個水道強不強",
         "venue_courseFirstRate": "這個場地內道強不強",
-        "my_venueTrendToday": "今日1號艇是否取勝、是否冷門頻出（各賽場）"
+        "my_venueTrendToday": "今日1號艇是否取勝、是否冷門頻出（各賽場）",
+        "my_aiOuterAlert": "AI 認為 5 號艇、6 號艇容易進前三名的比賽",
+        "my_aiRookie": "截止時間近的新人與每月前三名比率"
       }
     },
     "partsOf": {
@@ -5717,7 +5724,9 @@
       "race_pins": "關注的比賽",
       "my_gradeRacesToday": "今日的 SG、G1",
       "my_venuesToday": "今日的開賽",
-      "my_venueTrendToday": "今日的賽場傾向"
+      "my_venueTrendToday": "今日的賽場傾向",
+      "my_aiOuterAlert": "外側艇容易進前三的比賽",
+      "my_aiRookie": "今天出賽的新人"
     },
     "venueTrend": {
       "done": "{{total}}R中確定{{done}}R",

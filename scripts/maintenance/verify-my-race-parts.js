@@ -15,11 +15,11 @@ import {
 
 const today = "2026-12-08";
 
-// 既定の4つ（オーナー 2026-12-01）と、21部品の表（オッズを足す。レーン C）（買い目の3部品を1つずつ足す。オーナー 2026-12-13「全て良い」。出走表を足す。オーナー 2026-12-15・12-17）
+// 既定の4つ（オーナー 2026-12-01）と、24部品の表（AI予想の3部品を足す。種類ごとに別の部品、既定に入れない）（オッズを足す。レーン C）（買い目の3部品を1つずつ足す。オーナー 2026-12-13「全て良い」。出走表を足す。オーナー 2026-12-15・12-17）
 assert.deepEqual(MY_RACE_DEFAULT_ITEMS.map((it) => it.card),
   ["myRace.before", "myRace.period.winRate", "myRace.meet.score", "myRace.motor.top2Rate"]);
-assert.equal(MY_RACE_CARDS.length, 21);
-assert.equal(new Set(MY_RACE_CARDS).size, 21, "id は重ならない");
+assert.equal(MY_RACE_CARDS.length, 24);
+assert.equal(new Set(MY_RACE_CARDS).size, 24, "id は重ならない");
 assert.ok(MY_RACE_CARDS.includes("myRace.bet.similarTop"), "類似レースでよく出た3連単（race-board.md §3）");
 assert.ok(MY_RACE_CARDS.includes("myRace.bet.manshu"), "万舟の割合（race-board.md §3）");
 assert.ok(MY_RACE_CARDS.includes("myRace.bet.ticket"), "買い目（race-board.md §3）");

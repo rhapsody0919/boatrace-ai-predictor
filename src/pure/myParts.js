@@ -24,6 +24,9 @@ export const MY_PARTS = Object.freeze({
   "racer.courseStats": Object.freeze({ subject: "racer", judgement: false }),
   "venue.courseFirstRate": Object.freeze({ subject: "venue", judgement: false }),
   "race.pins": Object.freeze({ subject: "races", judgement: false }),
+  // AI予想（種類ごとに別の部品。既定の並びには入れず、足す板から。ja だけ）。断り（結果を保証しない・20歳以上）は部品の中が持つので judgement は false
+  "my.aiOuterAlert": Object.freeze({ subject: "none", judgement: false }),
+  "my.aiRookie": Object.freeze({ subject: "none", judgement: false }),
 });
 
 /** 保存が無い・壊れた・新しい版の人の既定の6つ（spec §2、オーナー 2026-12-02。☆の要らない部品を上に・縦に長い今日の開催は末） */
@@ -143,4 +146,6 @@ export const MY_PART_PICS = Object.freeze({
   "my.favoriteVenuesToday": [60, 40, 80],
   "racer.courseStats": [90, 50, 40, 30, 20, 10],
   "venue.courseFirstRate": [95, 35, 25, 20, 12, 6],
+  "my.aiOuterAlert": [80, 65, 50, 40],
+  "my.aiRookie": [30, 45, 40, 60],
 });
