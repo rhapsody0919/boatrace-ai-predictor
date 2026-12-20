@@ -14,12 +14,15 @@ import "./MyAddSheet.css";
  */
 const GROUPS = [
   { key: "today", cards: ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRacesToday", "my.formRanking", "my.venuesToday", "race.pins"] },
-  { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats"] },
+  { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats", "racer.rank", "racer.meetStanding", "racer.periodTrend", "racer.recentRuns", "racer.form", "racer.news"] },
   { key: "venues", cards: ["my.favoriteVenuesToday"] },
   // 会場の進入コース別1着率は☆が無くても24会場から選べるので、「☆の会場」の下に置かない（ファン評価 T4c-3 P2）
   { key: "venueData", cards: ["venue.courseFirstRate"] },
 ];
-const SUBJECT = { "racer.courseStats": "racer", "venue.courseFirstRate": "venue" };
+const SUBJECT = {
+  "racer.courseStats": "racer", "racer.rank": "racer", "racer.meetStanding": "racer", "racer.periodTrend": "racer",
+  "racer.recentRuns": "racer", "racer.form": "racer", "racer.news": "racer", "venue.courseFirstRate": "venue",
+};
 
 const keyOf = (card) => card.replace(".", "_");
 
