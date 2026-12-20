@@ -860,7 +860,8 @@
       linear-gradient(transparent, rgba(0, 0, 0, 0.12)) center bottom / 100% 8px no-repeat scroll;
   }
 
-  .my-dashboard__parts--sized .my-part__menu {
+  .my-dashboard__parts--sized .my-part__menu,
+  .my-dashboard__parts--grid .my-part__menu {
     min-width: 240px;
   }
 
