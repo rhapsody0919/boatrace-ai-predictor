@@ -1,0 +1,13 @@
+{
+  "feature": "トップ・/today・/venue/{1〜24} の生の HTML に今日の AI予想の本文と内部リンクを入れる設計（設計とモックだけ。実装は承認の後）",
+  "released": "2027-01-04",
+  "content": {
+    "static_pages": [],
+    "note_articles": [],
+    "blog_posts": [],
+    "youtube_videos": [],
+    "x_posts": []
+  },
+  "not_applicable": true,
+  "not_applicable_reason": "設計だけでまだ公開しない。released は出す日の最短の目安（2027-01-04 の SEO の読みの後）。公開したら実際の日に直す"
+}
