@@ -137,12 +137,6 @@ function CourseHead({ only, isLocal, range, diffTitle, text }) {
  * 当地の行は scopedBefore（レースより前の当社データ、選手ごと。undefined＝取得中・null＝失敗）から作る。
  * only・metrics・onMetric・embedded は /my の部品用（指標1つ・切り替え・題と副題なしで行は選べない）
  */
-// /my の部品の注。当地は少ない進入も率を出すので、「10走未満は率も出しません」の無い文を使う
-const embeddedNoteKeys = (embedded, isLocal) => {
-  if (!embedded) return undefined;
-  return [isLocal ? "noteSampleLocal" : "noteSample"];
-};
-
 // 表と注（取得中・失敗・できた）
 function CourseBody({ status, rows, range, diffTitle, text, isLocal, players, focusedBoat, onFocusBoat, only, notes }) {
   const { t } = useTranslation();
@@ -209,7 +203,7 @@ export default function SixBoatCourseTable(props) {
   const { status, rows, range } = useCourseRows({ ...props, isLocal });
   // /my の部品は行を選べないので「行を選ぶと…」の注（notePeriod・noteLocal）は出さず、少ない進入の注だけ。平均ST は率でないので注なし
   const showNotes = !notesOutside && !(embedded && only === "avgSt");
-  const notes = showNotes ? <SixBoatCourseNotes period={period} keys={embeddedNoteKeys(embedded, isLocal)} /> : null;
+  const notes = showNotes ? <SixBoatCourseNotes period={period} keys={embedded ? ["noteSample"] : undefined} /> : null;
   return (
     <section className={`six-boat-course${embedded ? " is-embedded" : ""}`}>
       <CourseControls {...props} embedded={embedded} period={isLocal ? "local" : "recent3"} range={range} text={text} />
@@ -238,7 +232,7 @@ export function SixBoatCourseNotes({ period = "recent3", keys: only }) {
           {/* 閾値・操作の案内・差の定義は「?」へ（オーナー 2026-12-15）。骨子は注に残す */}
           <TermHintButton
             termKey={`sixBoat.${key}`}
-            explanation={t(`wakuInfo.sixBoat.${key === "noteSampleLocal" ? "noteSample" : key}More`)}
+            explanation={t(`wakuInfo.sixBoat.${key}More`)}
           />
         </p>
       ))}
