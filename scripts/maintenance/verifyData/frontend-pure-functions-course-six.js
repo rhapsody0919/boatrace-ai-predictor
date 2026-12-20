@@ -250,7 +250,7 @@ export function suiteSixBoatCourseStatsPart1(m, check) {
     [[1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]);
   check("当地: 別会場・別コースを除き、12走7勝の率と平均との差を丸めない", local[0], {
     boat: 1, racerId: 1111, course: 1, wins: 7, entries: 12,
-    winRate: 7 / 12 * 100, top2Rate: 7 / 12 * 100, top3Rate: 100,
+    winRate: 7 / 12 * 100, top2Rate: 7 / 12 * 100, top3Rate: 100, avgSt: null,
     avg: 52, diff: 7 / 12 * 100 - 52, reliability: "ok",
     periods: [], contiguous: true,
   });
@@ -263,7 +263,7 @@ export function suiteSixBoatCourseStatsPart1(m, check) {
     const r = m.buildSixBoatLocalRows({ ...localInput, scopedByRacer: { 1111: records } })[0];
     check(`当地: ${reliability}は0走と区別し数値をnullにする`, r, {
       boat: 1, racerId: 1111, course: 1, wins: null, entries: 0,
-      winRate: null, top2Rate: null, top3Rate: null, avg: null, diff: null,
+      winRate: null, top2Rate: null, top3Rate: null, avgSt: null, avg: null, diff: null,
       reliability, periods: [], contiguous: true,
     });
   }
@@ -292,6 +292,8 @@ export function suiteSixBoatCourseStatsPart2(m, check) {
     calc_to: n === 1 ? `${y - 1}-10-31` : `${y}-04-30`,
     [`c${course}_entries`]: entries, [`c${course}_p1`]: wins,
     [`c${course}_p2`]: p2, [`c${course}_p3`]: p3,
+    // 平均ST（直近3期の合算が重み付きの平均になることを見る。3期とも同じ 0.16 なら 0.16）
+    [`c${course}_avg_st`]: 0.16,
   });
   const rows = [row(2025, 1, 40, 30), row(2026, 2, 37, 23, 6, 4),
     row(2025, 2, 35, 20, 6, 4), row(2026, 1, 30, 20, 5, 3)];
@@ -305,13 +307,14 @@ export function suiteSixBoatCourseStatsPart2(m, check) {
   check("公式の新しい3期を合算し、率と差を丸めない", result[0], {
     boat: 1, racerId: 4444, course: 1, wins: 63, entries: 102,
     winRate: 63 / 102 * 100, top2Rate: 80 / 102 * 100,
-    top3Rate: 91 / 102 * 100, avg: 55.2, diff: 63 / 102 * 100 - 55.2,
+    top3Rate: 91 / 102 * 100, avgSt: result[0].avgSt, avg: 55.2, diff: 63 / 102 * 100 - 55.2,
     reliability: "ok", periods: [
       { label: "2026年後期", range: "2025/11/01〜2026/04/30" },
       { label: "2026年前期", range: "2025/05/01〜2025/10/31" },
       { label: "2025年後期", range: "2024/11/01〜2025/04/30" },
     ], contiguous: true,
   });
+  check("平均ST: 3期とも0.16なら重み付きでも0.16（ST の付いた走で重みを付ける）", Math.abs(result[0].avgSt - 0.16) < 1e-9, true);
   check("入力を変更しない", JSON.stringify(input), before);
   const past = m.buildSixBoatCourseRows({ ...input, raceDate: "2026-04-30" })[0];
   check("期の終了日ちょうどは除き、古い期を使う", [past.entries, past.wins], [105, 70]);
