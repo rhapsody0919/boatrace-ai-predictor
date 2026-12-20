@@ -34,6 +34,8 @@ const diffHintOf = (isLocal, range, text) =>
 // /my の部品: 指標の名前（列の見出し・切り替えのボタン）。平均ST は期別の推移と同じ訳
 const METRIC_COL = { winRate: "colWin", top2Rate: "colTop2", top3Rate: "colTop3" };
 
+const TAP = { minHeight: 44 };
+
 function MetricSwitch({ metrics, metric, onMetric, text }) {
   const { t } = useTranslation();
   return (
@@ -44,6 +46,7 @@ function MetricSwitch({ metrics, metric, onMetric, text }) {
           type="button"
           aria-pressed={metric === key}
           className={`rwit-chip${metric === key ? " is-active" : ""}`}
+          style={TAP}
           onClick={() => onMetric(key)}
         >
           {key === "avgSt" ? t("raceCard.periodLines.avgSt") : text(METRIC_COL[key])}
@@ -53,19 +56,22 @@ function MetricSwitch({ metrics, metric, onMetric, text }) {
   );
 }
 
-function PeriodSwitch({ period, onPeriodChange, range, text, hideLocal = false }) {
+function PeriodSwitch({ period, onPeriodChange, range, text, hideLocal = false, tall = false }) {
   return (
     <div
       className="six-boat-course-period"
       role="group"
       aria-label={text("periodLabel")}
     >
-      {SIX_BOAT_PERIODS.filter((key) => !(hideLocal && key === "local")).map((key) => (
+      {SIX_BOAT_PERIODS.map((key) => (
         <button
           key={key}
           type="button"
           aria-pressed={period === key}
+          // 平均ST は当地の行を持たないので、チップは残して押せなくする（並びが跳ばない）
+          disabled={hideLocal && key === "local"}
           className={`rwit-chip${period === key ? " is-active" : ""}`}
+          style={tall ? TAP : undefined}
           onClick={() => onPeriodChange(key)}
         >
           {text(key === "local" ? "periodLocal" : "periodRecent3")}
@@ -132,6 +138,7 @@ export default function SixBoatCourseTable({
         period={isLocal ? "local" : "recent3"}
         onPeriodChange={onPeriodChange}
         hideLocal={only === "avgSt"}
+        tall={embedded}
         range={range}
         text={text}
       />
