@@ -8,6 +8,9 @@ import TermHintButton from "../race/TermHintButton";
 import { FRONT_TAKING_MIN_RATE, FRONT_TAKING_MIN_RUNS } from "../../utils/frontTaking";
 import { racerAgeOn } from "../../pure/racerAge";
 import { getTodayJST } from "../../utils/dateUtils";
+import RacerLabelBundle from "./RacerLabelBundle.jsx";
+import { racerLabelList } from "../../pure/racerLabels.js";
+import { useLatestFlyingLate } from "../../hooks/useLatestFlyingLate.js";
 
 // 札を押すと前付けの説明へ移る。「動きを減らす」設定のときはスクロールを滑らかにしない
 function scrollToFrontTaking() {
@@ -79,6 +82,7 @@ export default function RacerProfileHeader({
   const name =
     profile?.name?.replace(/\s+/g, "") ?? `登録番号${racerId}の選手情報なし`;
   const kana = formatRacerKana(profile?.name_kana);
+  const fl = useLatestFlyingLate(racerId);
 
   return (
     <div className={headerClassOf(wide)}>
@@ -106,6 +110,7 @@ export default function RacerProfileHeader({
           </span>
         )}
         {grade && <span className="racer-profile-header-grade">{grade}</span>}
+        <RacerLabelBundle labels={racerLabelList(fl ?? undefined)} flat />
         <RookieBadge key={racerId} racerId={racerId} />
         <PcFacts wide={wide} profile={profile} racerId={racerId} />
         {isInya && <InyaBadge t={t} facts={inyaFacts} />}
