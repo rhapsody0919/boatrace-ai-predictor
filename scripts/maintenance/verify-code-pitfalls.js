@@ -22,7 +22,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 // 2026-12-16 オーナー承認で 53→55（どちらも件数がデータで変わらない格子）:
 //   /my の会場マップ（#4995）の 1R〜12R の札は固定12個で、2段×6列の等幅が要る
 //   /my のカードの大きさ（案1.5）は内部6列の格子に span で幅を選ぶ（1/3・1/2・2/3・全幅）
-const FROZEN = 55;
+// 2026-12-20 取りまとめ承認で 55→56: /my の好きな位置に置く格子（4a）は x・y・幅・高さの座標の 12 列で、件数で変わらない（ADR-0108 の追記）
+const FROZEN = 56;
 const PATTERN = /repeat\(\s*(?:auto-fill|\d+)\s*,/g;
 const HOW_TO_FIX =
   "件数がデータで変わるグリッドは auto-fit にし、列数の上限は DigestCardGrid.css の calc() 方式にする。件数を差し替える再現テストを e2e/layout/ の *-layout.spec.js に足す（AGENTS.md「PR の決まり」）";

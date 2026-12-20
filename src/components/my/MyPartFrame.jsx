@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { sizeOf } from "../../pure/layoutSize.js";
+import { useWideScreen } from "../../hooks/useGridDrag.js";
 
 // 幅の選び（span の値 → 札のキー）と高さの段。PC（1200px 以上）の格子でだけ効き、ほかの幅ではメニューにも出さない
 const WIDTHS = [[1, "myBoard.size.w1"], [2, "myBoard.size.w2"], [3, "myBoard.size.w3"], [4, "myBoard.size.w4"]];
@@ -9,20 +10,6 @@ const ROWS = [1, 2, 3, 4];
 // 格子の1段の高さと隙間（MyDashboard.css の grid-auto-rows・--my-gap と同じ）
 const ROW_PX = 160;
 const GAP_PX = 12;
-
-/** PC の幅（1200px 以上。格子が効く幅）か。広さが変わると追う */
-function useWideScreen() {
-  const [wide, setWide] = useState(() => typeof window !== "undefined" && window.matchMedia?.("(min-width: 1200px)").matches === true);
-  useEffect(() => {
-    const mq = window.matchMedia?.("(min-width: 1200px)");
-    if (!mq) return undefined;
-    const on = () => setWide(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
 
 /** 段を決めない部品（自動）の段の数: 中身の高さを測り、段に吸着する数（ceil）にする。段を決めた部品は測らない */
 function useAutoRows(ref, enabled) {
@@ -96,7 +83,7 @@ function SizeMenu({ size, onSize, pick, t }) {
  */
 export default function MyPartFrame({
   partKey, name, sub, detailTo, onDetail, editable, canUp, canDown, onUp, onDown, onTop, onBottom, onRemove,
-  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra,
+  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra, resizeProps, gridStyle,
 }) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -128,9 +115,10 @@ export default function MyPartFrame({
     requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "center" }));
   };
 
+  const attrs = sizeAttrs(size, autoRows);
   return (
     <section ref={sectionRef} className={`my-part${lifted ? " my-part--lifted" : ""}`} data-part-key={partKey} aria-label={name}
-      {...sizeAttrs(size, autoRows)}>
+      {...attrs} style={gridStyle ? { ...attrs.style, ...gridStyle } : attrs.style}>
       <div className="my-part__head">
         {editable && (
           <button type="button" className="my-part__grip" aria-label={t("myBoard.grip", { name })}
@@ -168,6 +156,8 @@ export default function MyPartFrame({
         )}
       </div>
       <div className="my-part__body">{children}</div>
+      {/* 右下の取っ手（PC の格子で幅と高さを変える。表示は CSS、キーの操作は ⋯ の上へ・下へ） */}
+      {resizeProps && <span className="my-part__resize" aria-hidden="true" title={t("myBoard.size.title")} data-testid="my-part-resize" {...resizeProps} />}
     </section>
   );
 }
