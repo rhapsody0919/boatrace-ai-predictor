@@ -1,0 +1,92 @@
+/* pc: 変えない（出走表の下の1段で、1200px 以上の2列のカードの幅にそのまま収まる。1440px の撮りは docs/design/venue-ai-picks/mock/cmp-1440-*.jpg）
+   会場ページの各レースの「AI の1着の見込み」。承認モック docs/design/venue-ai-picks/mock/。マスの形は /today の .ai-picks__cell と同じ（文字色の棒・太字と枠は一番高い艇だけ） */
+.venue-picks {
+  min-width: 0;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-band);
+}
+.venue-picks__loading {
+  min-height: 4.25rem;
+}
+.venue-picks__head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0 0.35rem;
+  font-size: var(--font-size-sm);
+}
+.venue-picks__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2rem;
+  margin-left: auto;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: var(--font-size-lg);
+}
+.venue-picks__link {
+  display: block;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.venue-picks__cells {
+  display: flex;
+  gap: 0.25rem;
+}
+.venue-picks__cells > * {
+  flex: 1 1 0;
+}
+.venue-picks__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.3rem 0.1rem 0.35rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+.venue-picks__cell--fav {
+  border-color: var(--text-primary);
+}
+.venue-picks__cell b {
+  white-space: nowrap;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* 同じ値が並ぶレースは小数1桁（20.0%）。375px の6マスに収まるよう一段小さくする */
+.venue-picks__cell--dec b {
+  font-size: var(--font-size-sm);
+}
+.venue-picks__cell--fav b {
+  font-weight: 800;
+}
+.venue-picks__cell small {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+}
+.venue-picks__track {
+  align-self: stretch;
+  height: 4px;
+  margin: 0 0.2rem;
+  border-radius: 2px;
+  background: var(--border-hairline);
+  overflow: hidden;
+}
+.venue-picks__track i {
+  display: block;
+  height: 100%;
+  background: var(--text-primary);
+}
+.venue-picks__note {
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
