@@ -4,6 +4,8 @@
 元の決定: ブランドと広告の長期戦略で「置く」ことは承認済み（非公開の正本 `~/.config/ryujin/private/marketing-strategy/brand-1m/strategy.md` の4節・9節、D57、D55 の条件）。数字は写さない。
 関連: 生の HTML の設計 `docs/design/raw-html-body/design.md`（同じ /today。§5 でつなぐ）。
 
+**困りごと**: 舟券を買う人が、今日この AI の見込みを頼ってよいか決める前に知りたいのは「昨日、本命は実際にどれだけ1着に来たか」と「1号艇を選ぶのと比べてどうか」。数字（母数つき）と比べる相手だけを、外れも同じ大きさで見せる。評価の言葉・まとめの文は付けない（オーナー 12/20「『つまり』は価値提供として微妙で、困りごとの解決に要らない」）。
+
 ## 0. オーナーに求める承認
 
 1. 見せ方（`mock/yesterday-answers.html`。375px・1440px、ライト・ダーク）
@@ -23,13 +25,13 @@
 | 層 | 場所 | 中身 |
 |---|---|---|
 | 材料 | `getOuterAlertRecentDaily()`（`src/services/predictionQueries5.js`） | `outer_alert_daily` の新しい順31行。`picks` は日ごとの件数 |
-| 集計・文 | `picksView(dailyRows, when)`（`src/pure/aiPredictionPicksView.js`） | 本命の1着・2着以内・3着以内、1号艇固定、「つまり」の文（`tsumari`）、小さい日の注意 |
+| 集計・文 | `picksView(dailyRows, when)`（`src/pure/aiPredictionPicksView.js`） | 本命の1着・2着以内・3着以内、1号艇固定、小さい日の注意（`picksView` が作る「つまり」の文 `tsumari` は /today では出さない） |
 | 描画 | `YesterdayPicks`（`src/components/aiPrediction/AiPredictionAlertDays.jsx` の局所） | 「昨日の全レースのまとめ」。**共有されていない** |
 
 設計:
 
 - 描画を `YesterdayPicksSummary`（`src/components/aiPrediction/` に切り出し、`view` を受けるだけ）にして、/ai-prediction と /today の両方が使う。材料は `getOuterAlertRecentDaily` を同じ呼びで共有（`withCache` が効く）
-- 文字を作る関数は **純関数 `yesterdayAnswerParts(view)`**（`src/pure/`、IO なし）に置く。戻り値は**構造化**（`[{key,label,n,hit,pctText,grey}]`・「つまり」の文＝`view.rows[i].text`・注記）。React は強調・灰色を付けて並べ、生の HTML は同じ部品を文字で並べる。比べるのは textContent。画面と生の HTML が食い違わない
+- 文字を作る関数は **純関数 `yesterdayAnswerParts(view)`**（`src/pure/`、IO なし）に置く。戻り値は**構造化**（`[{key,label,n,hit,pctText,grey}]`・注記。「つまり」の文は含めない）。React は強調・灰色を付けて並べ、生の HTML は同じ部品を文字で並べる。比べるのは textContent。画面と生の HTML が食い違わない
 - 協調: 並行して `/ai-prediction` の作り手（local_0d83d96b）が「昨日の本命の着順を全件」の折りたたみを作っている。その部品の名前・置き場は**未確認**。切り出しの PR はそちらがマージされた後に、同じファイルを触らない形で出す（衝突を避ける。本設計のコードの段は承認の後）。折りたたみ（全件）は、その部品が /today へ置ける形なら**そのまま /today にも置く**（二重に作らない）
 
 ## 3. 中身（画面）
@@ -41,7 +43,7 @@
  │   M月D日（昨日）  「AI の見立てと、実際の結果」
  │   ① 本命（1着の見込みが最も高い艇）が1着: N レース中 M 回（x%）  ／ 外れ: N−M 回
  │   ② 同じ日に1号艇が1着（比べる相手）: 同じ N レース中 K 回（y%）
- │   ③ 「つまり、…」（数字の無い1文。上回る・下回るは95%の幅が重ならないときだけ。重なるときは「との差ははっきりしません」（`REL_END.same`））
+ │   ③ （「つまり」の文は出さない。数字と比べる相手だけ）
  │   ④ 通算（同じ形。昨日だけの偶然を薄める。札は「{from}〜{to}の{days}日分」＝/ai-prediction の表と同じ。「直近30日」とは書かない）  ← 承認2
  │   ⑤ 母数の注記: 結果が確定した全レース（返還・欠場・中止は除く）
  │   ⑥ 断り2点（§4）
@@ -65,15 +67,24 @@
 
 - 保証の否定は、この節の実績の文に合う既存の文を使う: 「過去の実績の割合で、今日の結果を保証するものではありません。」（ja common.json、/ai-prediction 側の `disclaimer`。キー名は段1の前に照合）。トップ・/today の画面の `home.disclaimer`（「※本サイトはAIによる予測情報を…」）とは別の文
 - 「舟券の投票は、日本国内に住む20歳以上の方だけができます。」を同じ段落に（予測の結果を出す新しい UI なので欠けは P0）
-- 「昨日の結果は、今日の結果を約束するものではありません。」を③「つまり」の直後に置く（375px で最初の画面に出る）。保証の否定と20歳の文は節末に残す
+- 「昨日の結果は、今日の結果を約束するものではありません。」を①②の直後に置く（375px で最初の画面に出る）。保証の否定と20歳の文は節末に残す
 
 ## 5. 生の HTML（`docs/design/raw-html-body` とのつなぎ）
 
 - 今の /today は生で本文が無い。raw-html-body の /today の本文に、**最上部の節として同じ内容**を出す。h1 の次、AI の1着の見込みの前
-- 出す物: ①②③の文と④の通算の文（`yesterdayAnswerParts` の出力そのまま）、母数の注記、断り。**折りたたみの全件は出さない**（画面の既定が閉＝画面の初期表示の部分集合。全件の一覧は /ai-prediction へのリンク1本）
+- 出す物: ①②と④の通算の数字（`yesterdayAnswerParts` の出力そのまま）、母数の注記、断り。**折りたたみの全件は出さない**（画面の既定が閉＝画面の初期表示の部分集合。全件の一覧は /ai-prediction へのリンク1本）
 - 材料: `/api/page-body` は `outer_alert_daily`（`race_date, picks`、31行）を**生のまま**返し、`picksView`→`yesterdayAnswerParts` は `buildRawBodyModel`（純関数）の中で呼ぶ（計算を入口側に寄せない）。行が無ければ「朝に出ます」の1文だけ（「0回」と書かない）
 - 食い違い: `outer_alert_daily` の昨日の行は 07:40 と 08:10 の2回書かれ、後の回が訂正を拾う（`generate-rookie-daily.js:11`）。画面のキャッシュは30分、生の本文は CDN 5分。窓は「08:10 の後の最大30分」
 - 照合: raw-html-body の日々の照合に「生の答え合わせの文が描画後の DOM にある」を足す（既存の verify は変えず新しいファイルへ）
+
+## 4.1 困りごとに要らないかもしれない要素（消すかはオーナーに聞く）
+
+| 要素 | 要る理由 | 要らない理由 |
+|---|---|---|
+| ④ 通算 | 昨日1日の偶然を薄める | 同じ数字が /ai-prediction の表にある。買う前の判断は「昨日」で足りる |
+| 「外れ N−M 回」の行 | 外れも同じ大きさで出す約束（D57） | ①の補数で、①から読める |
+| /today の全件の折りたたみ | 全件公開 | /ai-prediction に同じ物があり、リンク1本で足りる。/today を長くする（CLS） |
+| 母数の注記・小さい日の注意 | 母数つきの条件（D55） | 長い。1行に畳める |
 
 ## 5.1 ADR・承認の範囲
 
@@ -100,7 +111,7 @@
 
 | 段 | 中身 |
 |---|---|
-| 1 | `yesterdayAnswerText` 純関数＋ verify（0回・小さい件数・差がはっきりしない・断りの文） |
+| 1 | `yesterdayAnswerParts` 純関数＋ verify（0回・小さい件数・差がはっきりしない・断りの文） |
 | 2 | `YesterdayPicksSummary` の切り出しと /today へ配置（e2e・layout の撮り） |
 | 3 | 折りたたみ（全件）を /today に（`/ai-prediction` 側の部品の後） |
 | 4 | raw-html-body の /today のモデルへ（そちらの段3の後） |
@@ -114,5 +125,6 @@
 
 ## 10. 審査（2026-12-20）
 
+- 2026-12-20 オーナーの指示で「つまり」を外した（本文・モック）。以下の審査の「つまり」への指摘は、外した後は該当しない
 - `wording-editor`: 禁止語1件（モックの「数えています」）・「差がはっきりしない」が言える範囲を超える・外れが小さい灰色で選別に見える・断りの文の出典と位置 → すべて反映
 - `system-architect`（P0 無し、P1 1件・P2 7件）: ④が別の数え方になる（31行 vs 30行）・ADR-0070・失敗の3状態・朝の空白・構造化・「昨日」の二重・過去日 → 本文に反映
