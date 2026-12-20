@@ -1,11 +1,71 @@
-/* /my の選手の部品（MyRacerParts.jsx）。元の部品は選手ページ用の見出し（h2）を持つので、部品の中では小さく詰める
+/* /my の選手の部品（MyRacerParts.jsx）。元の部品は選手ページ用の枠・見出し・場所取りの高さを持つので、部品の中では外す
+ * （部品の枠が題を出すので二重にしない。先例は .my-part .racer-official-block）
  * pc: 変えない（中身は選手ページの部品のまま。幅と高さは部品の枠と格子が決める、design.md §2 の大きさの表） */
-.my-racer-part h2 {
-  margin: 8px 0 4px;
-  font-size: 15px;
+.my-racer-part__who {
+  margin: 0;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
-/* 元の部品が何も描かなかったとき（今日走らない等）だけ、隣の1行を出す */
+/* 元の部品の枠（背景・線・角丸・余白）と、届く前の場所取りの高さ（空の大きな箱・PC の自動の段の跳ね） */
+.my-racer-part .racer-stat-chart,
+.my-racer-part .racer-stat-card,
+.my-racer-part .racer-rank,
+.my-racer-part .racer-rank-card,
+.my-racer-part .racer-rank--loading .racer-rank-card,
+.my-racer-part .racer-meet-standing,
+.my-racer-part .racer-news-list {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  min-height: 0;
+}
+
+/* 中の見出しは出さない（題は部品の枠）。今節は節名と時点の小さい字だけ残す */
+.my-racer-part .racer-rank > h2,
+.my-racer-part .racer-news-list > h2,
+.my-racer-part .racer-stat-chart > h3 {
+  display: none;
+}
+
+.my-racer-part .racer-meet-standing__title {
+  margin: 0;
+  font-size: 0;
+}
+
+.my-racer-part .racer-meet-standing__title small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* 推移の説明は元のページの並び（「上の〜」）を前提にしているので /my では出さない（詳しくは選手ページ） */
+.my-racer-part .racer-stat-chart .racer-official-note {
+  display: none;
+}
+
+/* ニュースの記事は元が固定の明るい板（テーマに依らない）。ダークで白く浮くので意味トークンに替える */
+.my-racer-part .racer-news-item {
+  background: var(--surface-band);
+  margin-bottom: 8px;
+}
+
+.my-racer-part .racer-news-item h3 {
+  color: var(--text-primary);
+}
+
+.my-racer-part .racer-news-item p {
+  color: var(--text-secondary);
+}
+
+.my-racer-part .racer-news-source {
+  color: var(--brand-accent-primary);
+}
+
+/* 元の部品が何も描かなかったとき（取れたが出せない等）だけ、隣の1行を出す */
 .my-racer-slot:not(:empty) + .my-racer-slot__zero {
   display: none;
 }

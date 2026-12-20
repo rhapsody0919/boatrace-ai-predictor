@@ -13,6 +13,8 @@ import RecentRunsTable from "../race/RecentRunsTable";
 import { WinRateChart, FormCard } from "../racer/RacerPerformanceCards";
 import { winRateStepsData } from "../racer/RacerOfficialStatsLogic";
 import { getAllRacersLite, getRacerFormSummary } from "../../services/racerQueries.js";
+import { getRacerTodayRuns } from "../../services/racerQueries6.js";
+import { getTodayJST } from "../../utils/dateUtils";
 import { getRacerScopedRaceStats } from "../../services/racerQueries2.js";
 import { getRacerAllPeriodStats, getRacerPageData } from "../../services/racerQueries5.js";
 import { getRecentRaces } from "../../pure/basicInfoStats.js";
@@ -53,7 +55,7 @@ const nameOf = async (racerId) => {
 function Who({ racerId }) {
   const { data } = useLoad(nameOf, racerId);
   return (
-    <p className="my-racer-course__who" translate="no">
+    <p className="my-racer-part__who" translate="no">
       {data ? `${data}（${racerId}）` : `登録番号 ${racerId}`}
     </p>
   );
@@ -92,19 +94,25 @@ function SelfLoading({ racerId, zero, children }) {
 export function MyRacerRankPart({ params }) {
   const racerId = params?.racerId;
   return (
-    <SelfLoading racerId={racerId} zero="この期の順位を出せるだけの出走（30走以上）に届いていません。">
+    <SelfLoading racerId={racerId} zero="この期の成績がまだ無いか、順位を出せるだけの出走（30走以上）に届いていないので、順位は出していません。">
       <RacerRankSection key={racerId} racerId={racerId} racerName={null} />
     </SelfLoading>
   );
 }
 
-/** A2 今節の得点率の中の位置（今日走る選手だけ） */
+/** A2 今節の得点率の中の位置（今日走る選手だけ）。走るかは先に確かめ、走るなら元の部品（自分で取る）に渡す */
 export function MyRacerMeetStandingPart({ params }) {
   const racerId = params?.racerId;
+  const runs = useLoad((id) => getRacerTodayRuns(id, getTodayJST()), racerId);
+  if (runs.status === "ready" && runs.data.length > 0) {
+    return (
+      <SelfLoading racerId={racerId} zero="今節の順位はまだ出せません（節の得点が出そろっていません）。">
+        <RacerMeetStanding racerId={racerId} />
+      </SelfLoading>
+    );
+  }
   return (
-    <SelfLoading racerId={racerId} zero="今日は走らないので、今節の位置は出しません。">
-      <RacerMeetStanding racerId={racerId} />
-    </SelfLoading>
+    <Frame racerId={racerId} status={runs.status} retry={runs.retry} zero="今日は出走がありません。次の出走は選手ページで見られます。" />
   );
 }
 
@@ -159,7 +167,7 @@ export function MyRacerNewsPart({ params }) {
   const { status, data, retry } = useLoad(freshNews, racerId);
   const none = status === "ready" && data.length === 0;
   return (
-    <Frame racerId={racerId} status={status} retry={retry} zero={none ? "直近90日のニュースはありません。" : null}>
+    <Frame racerId={racerId} status={status} retry={retry} zero={none ? "当サイトが載せている記事（掲載から90日まで）はありません。" : null}>
       <RacerNewsList news={data ?? []} />
     </Frame>
   );
