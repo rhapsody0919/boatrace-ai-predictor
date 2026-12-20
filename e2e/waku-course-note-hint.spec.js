@@ -24,8 +24,9 @@ test("6艇表の注は骨子だけが画面に出て、閾値・定義は「?」
   await expect(notes.first()).toBeVisible({ timeout: 30000 });
   await expect(notes).toHaveCount(2);
   const sample = notes.first();
-  await expect(sample).toContainText("行の数字を灰色にして差を出しません");
-  await expect(sample).toContainText("10走未満は率も出しません");
+  // 10走未満も率は出す（灰の字・走数つき。オーナー 2026-12-20）ので「率も出しません」は無い。差は出さない
+  await expect(sample).toContainText("率を灰色にして差を出しません");
+  await expect(sample).not.toContainText("率も出しません");
   await expect(sample).not.toContainText("67走未満");
   await sample.locator(".term-hint__button").click();
   await expect(page.locator(".term-hint__popover")).toContainText("1コース10・2〜4コース30・5コース42・6コース67走未満");
