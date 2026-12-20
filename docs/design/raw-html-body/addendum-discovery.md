@@ -44,6 +44,22 @@ head を差し込む対象（`src/pure/pageHead.js` の `pageHeadRoute`・`pageH
 - canonical が3つとも無いのは、`index.html` に静的な canonical が無い設計（ADR-0084・`seo-architecture-constraints.md`）。ページごとの canonical は差し込みか React が足す
 - 含意: `/today` の生の title・canonical を変えるには、**新しい種類（`today`）を表に足す変更**が要る。これは「title・meta は変えない（1/4 まで）」の制約の対象で、1/4 の読みの後の別の票。本文の差し込み（`design.md`）は head を変えない
 
+## 2.2 /today を head の差し込みの対象（新しい種類 `today`）に足すか — 判断: **足す。ただし本文の差し込みと同じ日に、1/4 の読みの後**
+
+足す理由（根拠はコード）:
+- **本文だけ入れると食い違う**: `design.md` §3 は /today の生の h1 を画面の `H1`（`MORNING_DIGEST_META.h1`）にする。head を入れないと、生の h1 は /today 固有、生の title はトップと同じ、になる（seo-marketer の P1「h1 と title の食い違い」）。head と本文は同じ文言の出所（`src/data/morningDigestCopy.js` の `MORNING_DIGEST_META`: title・description・canonical・h1）で、画面・AI クローラーのスナップショットもこれを読む
+- **材料が要らない**: `aiPrediction` と同じ型（定数だけ）。`pageHeadRoute` に `/today` を1行足し、`headOf` が `MORNING_DIGEST_META` から作る。API の関数は作らない。`?date=` は材料にしない（canonical は常に `/today`、画面と同じ。クエリを head の材料にしない決定2のとおり）
+- 生の canonical が無い（ADR-0084 の設計）ので、`/today?date=…` を含めて自分を指す canonical が入るのは、画面の「薄いページを量産しない」（`MorningDataDigest.jsx:424`）と一致する
+
+足さない場合の害: 本文を出したのに title・canonical がトップと同じ、のまま残る。トップとの食い合い・正規の取り違え（トップが正規に選ばれる）が残る（観測は未確認。/today の最後のクロールは 11/28 と取りまとめが報告）。
+
+条件・時期:
+- /today の生の title が変わる＝「title・meta は 1/4 の読みまで変えない」の対象。**本文の差し込みと同じ日（2027-01-04 の読みの後）に、`PAGE_HEAD_KINDS` に `today` を足す**。それまでコードだけ先に入れてよい（環境変数が無ければ切れている。`aiPrediction` と同じ）
+- ADR: 決定1「トップ・/today は入れない」を改める。**新しい ADR（本文の差し込みの ADR と同じ）に「/today を足す」を含め**、ADR-0114 には「2026-12-xx 追記: /today を足した。理由は ADR-NNNN」の1行だけを足す（本文を書き換えない。番号は PR を作る時点の最大＋1）
+- 範囲: /today だけ。トップ `/` は title が `index.html` と同じで、足すのは canonical だけ。**今回は足さない**（title・meta を変えない条件に近く、効きの読みを混ぜる。本文の効きを見た後に別に決める）
+- 確かめ: `verify-page-head-ai-prediction.js` と同じ型の新しい verify（`MORNING_DIGEST_META` と `headOf` の値が一致・`?date=` が材料に入らない・title が1つ・canonical が1本）。AI の UA は今の bot-page/スナップショットが先に勝つ（head の値は同じ定数）
+- 実装の段: `design.md` §9 の段1〜2の間に1段（種類 `today` の純関数＋ verify。300行5ファイル以内）
+
 ## 3. トップ・/today の生の HTML から /ai-prediction への内部リンク
 
 - マーケの知らせは「内部リンクは `OuterAlertSection.jsx:392` の1本だけ」。**コードでは1本ではない**。画面（JS の後）には次がある:
