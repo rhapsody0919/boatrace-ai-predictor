@@ -24,3 +24,15 @@ export function racerLabelList({ flying, late, inya, rookieYear, local } = {}) {
     local ? { kind: "local" } : null,
   ].filter(Boolean);
 }
+
+/**
+ * 会場コード → 支部（選手の所属支部 racer_profiles.branch の字。会場のある県の支部。東京は3場）。
+ * 地元の札は「選手の支部が、そのレース場のある県の支部」のとき（出走表の支部は公式の字で県名から「県」を除いた形）。
+ */
+export const VENUE_BRANCH = Object.freeze({
+  1: "群馬", 2: "埼玉", 3: "東京", 4: "東京", 5: "東京", 6: "静岡", 7: "愛知", 8: "愛知", 9: "三重", 10: "福井", 11: "滋賀", 12: "大阪",
+  13: "兵庫", 14: "徳島", 15: "香川", 16: "岡山", 17: "広島", 18: "山口", 19: "山口", 20: "福岡", 21: "福岡", 22: "福岡", 23: "佐賀", 24: "長崎",
+});
+
+/** 地元か。支部が無い・会場コードが表に無いときは false（札を出さない） */
+export const isLocalRacer = (branch, venueCode) => Boolean(branch) && VENUE_BRANCH[Number(venueCode)] === branch;

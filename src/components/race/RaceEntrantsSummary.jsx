@@ -3,7 +3,8 @@ import RacerLink from "./assist/RacerLink";
 import BoatBadge from "./BoatBadge";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import RacerLabelBundle from "../racer/RacerLabelBundle";
-import { racerLabelList } from "../../pure/racerLabels.js";
+import { isLocalRacer, racerLabelList } from "../../pure/racerLabels.js";
+import { useRacerBranches } from "../../hooks/useRacerBranches.js";
 import { useRookieYears } from "../../hooks/useRookieYears";
 import { useRaceEntryFlyingRows } from "../../hooks/useRaceEntryFlyingRows";
 import TermHintButton from "./TermHintButton";
@@ -25,13 +26,18 @@ import "./RaceEntrantsSummary.css";
  * 行はボット向け HTML（api/_lib/botRace.js）と同じ entrantRowsOf で組む
  */
 // 札の根拠の「?」の文（付いている札の種類の分だけ。イン屋は付いた選手ごとの前付けの走数を続ける）
-function helpTextOf({ t, rows, inyaIds, rookieYears, raceId }) {
+// レース ID（YYYY-MM-DD-会場-R）の会場コード
+const venueCodeOf = (raceId) => Number(String(raceId ?? "").slice(11, 13));
+
+function helpTextOf({ t, rows, inyaIds, rookieYears, raceId, branches }) {
   const inya = rows.filter((p) => p.racerId && inyaIds.has(`${raceId}:${p.racerId}`));
+  const locals = rows.filter((p) => isLocalRacer(branches.get(String(p.racerId)), venueCodeOf(raceId)));
   const rookies = rows.filter((p) => rookieYears.get(String(p.racerId))?.year);
   const facts = inya.map((p) => `${p.name} ${t("frontTaking.facts", inyaIds.get(`${raceId}:${p.racerId}`))}`);
   const parts = [
     inya.length > 0 && [t("termHints.frontTaking", { minRuns: FRONT_TAKING_MIN_RUNS, minRate: FRONT_TAKING_MIN_RATE }), ...facts].join("。"),
     rookies.length > 0 && [t("racerLabels.help.rookie"), ...rookies.map((p) => `${p.name} ${t("rookieBadge.year", { year: rookieYears.get(String(p.racerId)).year })}`)].join("。"),
+    locals.length > 0 && [t("racerLabels.help.local"), ...locals.map((p) => `${p.name} ${branches.get(String(p.racerId))}支部`)].join("。"),
   ].filter(Boolean);
   return parts.length ? `${parts.join("。")}。` : null;
 }
@@ -70,8 +76,9 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
   const inyaIds = useInyaRacerIds(rows, raceId);
   const flyingRows = useRaceEntryFlyingRows(raceId);
   const rookieYears = useRookieYears(rows.map((r) => r.racerId));
+  const branches = useRacerBranches(rows.map((r) => r.racerId));
   // 「?」は欄の見出しに1つだけ（札の根拠の説明。付いている札の種類の分だけ書く。イン屋は選手ごとの前付けの走数も）
-  const helpText = helpTextOf({ t, rows, byNumber, inyaIds, rookieYears, raceId });
+  const helpText = helpTextOf({ t, rows, byNumber, inyaIds, rookieYears, raceId, branches });
   if (rows.length === 0) return null;
   const list = (
     <>
@@ -104,6 +111,7 @@ export default function RaceEntrantsSummary({ players, raceId = null, variant = 
               late: flyingRows?.get(p.number)?.l_count,
               inya: Boolean(p.racerId) && inyaIds.has(`${raceId}:${p.racerId}`),
               rookieYear: rookieYears.get(String(p.racerId))?.year ?? null,
+              local: isLocalRacer(branches.get(String(p.racerId)), venueCodeOf(raceId)),
             })}
           />
         </li>
