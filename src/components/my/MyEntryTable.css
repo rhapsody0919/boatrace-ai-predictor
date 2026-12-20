@@ -109,9 +109,13 @@
   color: var(--text-secondary);
 }
 
-/* 読み上げだけの「1位」等（色だけに頼らない） */
+/* 読み上げだけの「1位」等（色だけに頼らない）。
+   左上へ置く: 置く基準は横に送れる表の枠の外の要素なので、元の位置のままだと表の右の列の分だけページの幅を押し広げ、
+   スマホでページが縮んで右に余白が出た（オーナー 2026-12-20） */
 .my-entry-table__sr {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
