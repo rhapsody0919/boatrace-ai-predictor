@@ -68,7 +68,9 @@ const stText = (value) => (value == null ? "—" : value.toFixed(2));
 
 function WinCell({ row, text, diffTitle, isLocal, loose }) {
   const winRate = shown(row, "winRate", loose);
-  const barDiff = winRate == null || row.avg == null ? null : winRate - row.avg;
+  // 進入が10走未満の行（loose で率を出す行）には差の棒を描かない。1走だと率は 0 か 100 にしかならず、棒が平均との大差に見える（ファン評価 P1）
+  const few = row.reliability === "none";
+  const barDiff = winRate == null || row.avg == null || few ? null : winRate - row.avg;
   const judged = barDiff == null ? null : courseRowDir(row, isLocal);
   // 当地は判定していないので、細い灰（偶然と区別できない）でなく元の太さの灰にする
   const dir = isLocal && judged === "unclear" ? "unjudged" : judged;

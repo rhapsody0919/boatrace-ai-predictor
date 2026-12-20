@@ -19,7 +19,10 @@ test("当地で進入が少ない艇も率を出し（灰の字）、差は出�
   await expect(first.locator("td").first().locator(".six-boat-course-rate")).toHaveText(/^\d+\.\d$/, { timeout: 30000 });
   await expect(first.locator("td").last()).toContainText("⚠");
   await expect(first).toHaveClass(/is-muted/);
+  // 進入が少ない行には差の棒（平均との差）を描かない（1走の率 0／100 が大差に見える。ファン評価 P1）。基準の「平均」の文字だけ
+  await expect(first.locator("td").first().locator("[class*=\"compare\"]")).toHaveCount(0);
+  await expect(first.locator("td").first()).toContainText("平均");
   // 注に「率も出しません」は無い
   await expect(part.locator(".six-boat-course-notes")).not.toContainText("率も出しません");
-  await expect(part.locator(".six-boat-course-notes")).toContainText("進入数は右の列");
+  await expect(part.locator(".six-boat-course-notes")).toContainText("⚠ の艇は進入数が少なく");
 });
