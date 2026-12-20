@@ -561,6 +561,15 @@ export const SCRAPE_JOBS = Object.freeze({
     failureAlertAfter: 1,
     livenessStaleMin: 13 * 60,
   },
+  // 更新した URL を IndexNow（Bing など）へ知らせる（scripts/lib/indexNow.js）。1日1回（JST 06:30）。失敗は1回目から通知する
+  indexnow_submit: {
+    kind: "monitor",
+    leaseSec: 60,
+    maxDurationSec: 60,
+    hosts: [],
+    failureAlertAfter: 1,
+    livenessStaleMin: 26 * 60,
+  },
   // BOA-822 イン崩れ注意度の監視（scripts/lib/inCautionHealth.js）。DB は読み取りだけ。問題は実行の失敗にして1回目から通知する。
   // 夜の表（JST 04:30、api/cron/in-caution-health.js）と今日の unified（05:45、api/cron/in-caution-today-health.js）を
   // 別のジョブにする。成功の記録が失敗の記録を消すので、同じジョブだと 04:30 の失敗が 07:00 の通知の前に消える
