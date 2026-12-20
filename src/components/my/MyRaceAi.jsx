@@ -78,12 +78,12 @@ function Frame({ raceId, testId, render, disc = true }) {
 
 /** D5: 着順の見込み（6艇の1着・2着以内・3着以内） */
 export function MyRaceAiFinishPart({ raceId }) {
-  return <Frame raceId={raceId} testId="my-race-ai-finish" render={(row, players) => <FinishRows raceId={raceId} row={row} players={players} />} />;
+  return <Frame raceId={raceId} testId="my-race-ai-finish" render={(row, players) => <div className="oapc"><FinishRows raceId={raceId} row={row} players={players} /></div>} />;
 }
 
 /** D6: 1着・2着の見込み（横が1着・縦が2着の6×6） */
 export function MyRaceAiFirstSecondPart({ raceId }) {
-  return <Frame raceId={raceId} testId="my-race-ai-first-second" render={(row) => <FirstSecond p={row.p_trifecta} res={null} />} />;
+  return <Frame raceId={raceId} testId="my-race-ai-first-second" render={(row) => <div className="oapc"><FirstSecond p={row.p_trifecta} res={null} /></div>} />;
 }
 
 /** D8: このレースの5号艇・6号艇アラート（同じくらいの見込みだった過去の n件中m件）。アラートが無いレースは一言 */

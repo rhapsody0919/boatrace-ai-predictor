@@ -5,9 +5,16 @@
 .my-ai .outer-alert { display: block; margin-bottom: 0; }
 .my-ai .outer-alert__card,
 .my-ai .oapc-card { background: none; border: 0; padding: 0; box-shadow: none; }
+/* 見出しの字は隠し、読み方の「?」（TermHintButton）だけ右上に残す（AI の見込みで選んだこと・時点の説明がそこにある。ファン評価 12/20 P2） */
 .my-ai .outer-alert__card > h2,
-.my-ai .oapc-card > h3 { display: none; }
+.my-ai .oapc-card > h3 { display: flex; justify-content: flex-end; margin: 0; font-size: 0; line-height: 0; min-height: 0; }
+.my-ai .oapc-card > h3 .oapc-h3-sub,
+.my-ai .oapc-card > h3 .oapc-new { display: none; }
+.my-ai .outer-alert__card > h2 button,
+.my-ai .oapc-card > h3 button { font-size: var(--font-size-sm); line-height: 1; }
 .my-ai__note, .my-ai__disc { margin: 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); }
 /* AI予想タブの PC の組（着順｜1着2着の2列・名前付きの置き場）は、部品1枚の中では使わない。幅は部品の枠が決める */
 .my-ai .oapc-card { display: block; grid-area: auto; }
 .my-ai .oapc-card--fs > * { grid-area: auto; }
+/* 棒の色（--oapc-w 等）は親の .oapc が持つので、部品でも .oapc で包む。置き場の組（2列・間・下の余白）は使わない */
+.my-ai .oapc { display: block; margin-bottom: 0; }
