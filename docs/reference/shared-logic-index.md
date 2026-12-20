@@ -69,6 +69,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/jstDate.js` | — | getJSTNow, getDaysAgoJST, splitJstDate, formatDate |
 | `src/pure/laneTechniqueAcrossVenues.js` | 決まり手タブの「枠を選んで24会場を並べる」一覧の計算（会場1つの棒と同じ数字を、会場を行にして並べ直す）。 | laneTechniqueRows, topTechnique, sortLaneRows |
 | `src/pure/latestVenueCondition.js` | 会場×日の直前情報（race_conditions）のうち、最後に観測した物を選ぶ（会場の特徴のレーン、オーナー承認 2026-12-05）。 | latestVenueCondition |
+| `src/pure/layoutBatch.js` | ＋パネルの「決定」（design.md §3、my-parts-expand-2026-12-17）。板の中の下書き（外す鍵・足す item）を1回で並びに当て… | applyBatch |
 | `src/pure/layoutGrid.js` | 格子の px とマスを行き来する（PC の 12列×1段 40px。ADR-0108 の追記 2026-12-17）。 | gridMetrics, pastDragStart, snapMove, snapResize, pxBox ほか2件 |
 | `src/pure/layoutMove.js` | 部品を動かす・大きさを変える（PC の格子 12列×40px。ADR-0108 の追記 2026-12-17）。 | moveTo, resizeTo |
 | `src/pure/layoutPos.js` | 部品の置き場（PC の格子の x・y・幅・高さ。ADR-0108 の追記 2026-12-17、オーナー「Datadog と同じ、好きな位置に置ける形」）。 | rowsToH, posOf, hasNewerPos, compact, resolvePositions ほか11件 |
@@ -870,4 +871,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 828 ファイル / export 4414 件。
+対象 829 ファイル / export 4415 件。
