@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
- * /my の部品の「画面に入ったら取る」（src/pure/fetchOnEnter.js）が、入るまで取らず、入ったら1回だけ取り、
+ * /my の部品の「画面に入ったら取る」（判定は src/pure/fetchOnEnter.js、見張りは src/hooks/useFetchOnEnter.js）が、入るまで取らず、入ったら1回だけ取り、
  * IntersectionObserver の無い環境では見えている扱いで取り、やめる関数で見張りを外すかを、偽の Observer で呼んで守る。
  *
  *   node scripts/maintenance/verify-fetch-on-enter.js
  */
 import assert from "node:assert/strict";
-import { canObserveEnter, watchEnter } from "../../src/pure/fetchOnEnter.js";
+import { ENTER_ROOT_MARGIN, hasEntered } from "../../src/pure/fetchOnEnter.js";
+import { canObserveEnter, watchEnter } from "../../src/hooks/useFetchOnEnter.js";
 
 class FakeIO {
   static last = null;
@@ -16,6 +17,20 @@ class FakeIO {
   fire(isIntersecting) { this.cb([{ isIntersecting }]); }
 }
 const el = {};
+
+// 判定の純関数
+assert.equal(ENTER_ROOT_MARGIN, "200px 0px");
+assert.equal(hasEntered([{ isIntersecting: false }, { isIntersecting: true }]), true);
+assert.equal(hasEntered([{ isIntersecting: false }]), false);
+assert.equal(hasEntered([]), false);
+assert.equal(hasEntered(undefined), false);
+
+// 判定の純関数
+assert.equal(ENTER_ROOT_MARGIN, "200px 0px");
+assert.equal(hasEntered([{ isIntersecting: false }, { isIntersecting: true }]), true);
+assert.equal(hasEntered([{ isIntersecting: false }]), false);
+assert.equal(hasEntered([]), false);
+assert.equal(hasEntered(undefined), false);
 
 // 入るまで取らない。入ったら1回だけ、見張りを外す。再び入っても呼ばない
 let calls = 0;
