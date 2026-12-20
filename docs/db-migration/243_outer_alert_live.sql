@@ -3,13 +3,15 @@
 -- 設計: docs/design/outer-boats-alert/live-db-draft.md（SQL は案のまま）。権限の型は 231（anon・authenticated に何も開けず service_role だけ）。
 -- 変更: 既存の表に NULL 可の列を1つ足し（既存の行は NULL のまま、書き換えない）、新しい表を1つ作るだけ。既存の列・CHECK・ポリシー・GRANT は変えない。冪等（IF NOT EXISTS）。
 --   書き手: x_morning は scripts/daily/generate-outer-alert.js（列があるときだけ書く、#4778）。outer_alert_live は専用 Cron（未マージ。mode=live の行を人が入れるまで書かない）。画面はどちらも読まない。
+--   x_morning は 230 の表単位の GRANT SELECT とポリシーに乗るので anon も REST から読める（承知の上。live-db-draft.md）。outer_alert_live は anon・authenticated に開けない。
 -- 当てる時: 朝のジョブの窓（JST 07:00〜08:30）を避ける。
 -- 確かめ（claude_ro）: 前 SELECT to_regclass('public.outer_alert_live') → NULL、
 --   SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='outer_alert_predictions' AND column_name='x_morning'; → 0
---   後 → 下の1文が t,f,t,f,t,17（本番は PostgreSQL 17 で NOT NULL を数えない。CHECK 16＋主キー1。RLS・anon の SELECT・service_role の INSERT・authenticated の SELECT・x_morning の有無・制約の数）
---   SELECT concat_ws(',', c.relrowsecurity, has_table_privilege('anon', c.oid, 'select'), has_table_privilege('service_role', c.oid, 'insert'), has_table_privilege('authenticated', c.oid, 'select'), EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='outer_alert_predictions' AND column_name='x_morning'), (SELECT count(*) FROM pg_constraint WHERE conrelid = c.oid)) FROM pg_class c WHERE c.oid = 'public.outer_alert_live'::regclass;
+--   後 → 下の1文が t,f,t,f,t,17（CHECK 16＋主キー1。NOT NULL は版で数え方が違うので contype で絞る。RLS・anon の SELECT・service_role の INSERT・authenticated の SELECT・x_morning の有無・制約の数）
+--   SELECT concat_ws(',', c.relrowsecurity, has_table_privilege('anon', c.oid, 'select'), has_table_privilege('service_role', c.oid, 'insert'), has_table_privilege('authenticated', c.oid, 'select'), EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='outer_alert_predictions' AND column_name='x_morning'), (SELECT count(*) FROM pg_constraint WHERE conrelid = c.oid AND contype IN ('c','p'))) FROM pg_class c WHERE c.oid = 'public.outer_alert_live'::regclass;
 -- 戻し（順番を守る）: (1) x_morning の書き手を止める PR (2) 専用 Cron を止める (3) BEGIN; SET LOCAL lock_timeout = '10s'; DROP TABLE IF EXISTS public.outer_alert_live; ALTER TABLE public.outer_alert_predictions DROP COLUMN IF EXISTS x_morning; COMMIT;
---   前向きの判定の材料に使った後は表を消さない（締切の前に固定した値は作り直せない。消すなら先に CSV に書き出す）
+--   前向きの判定の材料に使った後は表も列 x_morning も消さない（作り直せない。消すなら先に両方を CSV に書き出す）
+--   戻しの後の確かめ: SELECT to_regclass('public.outer_alert_live') → NULL、上の information_schema の1文 → 0
 
 SET LOCAL lock_timeout = '10s';
 

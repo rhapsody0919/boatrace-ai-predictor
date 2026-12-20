@@ -50,6 +50,8 @@ const boot = () => {
   return shared;
 };
 const throws = (p) => p.then(() => null, (e) => String(e.message));
+/** CHECK 違反（23514）で落ちたら true。ほかの理由のエラーは true にしない */
+const checkViolation = (p) => p.then(() => false, (e) => e.code === "23514");
 
 const ROWS6 = JSON.stringify({ cols: ["ex"], rows: [[1], [2], [3], [4], [5], [6]] });
 /** outer_alert_live に入れる行。上書きは列名 → SQL の式 */
@@ -75,10 +77,19 @@ test("243_*.sql がちょうど1本で、db-apply の検査で拒否が無く、
   assert.deepEqual(r.rows[0], { rls: true, n: 17 });
 });
 
-test("既存の outer_alert_predictions の行は x_morning が NULL のまま読める", async () => {
+test("既存の outer_alert_predictions の行は x_morning が NULL のまま読め、230 の CHECK・ポリシーは変わらず、anon は x_morning を読める", async () => {
+  const before = new PGlite();
+  await before.exec(ROLE_LINES.join("; "));
+  await before.exec(`SET ROLE owner243; ${STUBS}; RESET ROLE`);
+  await run(before, SQL230);
+  const shape = (d) => d.query(`SELECT (SELECT array_agg(pg_get_constraintdef(oid) ORDER BY 1) FROM pg_constraint WHERE conrelid = 'public.outer_alert_predictions'::regclass AND contype IN ('c','p')) AS c,
+    (SELECT array_agg(policyname || ':' || cmd || ':' || array_to_string(roles, '/') ORDER BY 1) FROM pg_policies WHERE tablename = 'outer_alert_predictions') AS p`);
   const db = await boot();
+  assert.deepEqual((await shape(db)).rows, (await shape(before)).rows);
   const r = await db.query(`SELECT model_version, x_morning FROM public.outer_alert_predictions WHERE race_id = '2026-12-10-01-05'`);
   assert.deepEqual(r.rows, [{ model_version: "old", x_morning: null }]);
+  const g = await db.query(`SELECT has_column_privilege('anon', 'public.outer_alert_predictions', 'x_morning', 'select') AS s`);
+  assert.deepEqual(g.rows[0], { s: true });
 });
 
 test("CHECK: 形・範囲・気象の出所・1R・x_late・cond_top・日付を守る", async () => {
@@ -98,10 +109,15 @@ test("CHECK: 形・範囲・気象の出所・1R・x_late・cond_top・日付を
     condTop4: { cond_top: "'[1,2,3,4]'" },
     dateMismatch: { race_date: "'2026-12-11'" },
     badRaceId: { race_id: "'2026-12-10-3-05'" },
+    twoDim: { p_win: "'{{0.1,0.1,0.1},{0.1,0.1,0.1}}'" },
+    lowerBound0: { p_win: "'[0:5]={0.1,0.1,0.1,0.1,0.1,0.1}'" },
+    nanEl: { p_top3: "'{0.5,0.5,0.5,0.5,0.5,NaN}'" },
+    condTopEmpty: { cond_top: "'[]'" },
+    xLateNotArray: { x_late: `'${JSON.stringify({ cols: ["ex"], rows: {} })}'` },
   };
   for (const [name, over] of Object.entries(bad)) {
     const id = over.race_id ?? "'2026-12-10-04-05'";
-    assert.notEqual(await throws(ins(db, { race_id: id, ...over })), null, name);
+    assert.equal(await checkViolation(ins(db, { race_id: id, ...over })), true, name);
   }
 });
 
