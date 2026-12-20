@@ -1318,7 +1318,7 @@
   - `src/services/scheduleQueries2.js:22` select(helper:fetchAllByIn)
   - `src/services/venueQueries2.js:50` select(helper:fetchAllByIn)
   - `src/services/venueQueries2.js:147` select(helper:fetchAllByIn)
-  - `src/services/venueQueries5.js:27` select(helper:fetchAllByIn)
+  - `src/services/venueQueries5.js:29` select(helper:fetchAllByIn)
 - 書き手（10）: 
   - `scripts/lib/kfileSyncCourse.js:68` update [?]
   - `scripts/lib/kfileSyncCourse.js:229` update [rank4, rank5, rank6]
