@@ -5128,6 +5128,7 @@
     "metaTitle": "{{venue}} {{series}} 得分率排名、準優門檻 | 龍神雷達",
     "metaDescription": "{{venue}}賽艇場{{series}}全體選手的得分率排名與準優門檻，以及晉級準優勝戰、優勝戰的名單。預賽最終日也能看出哪些選手正在關鍵一戰。",
     "meetFallback": "{{date}}開幕的系列賽",
+    "loadingLead": "{{venue}}{{series}}全體選手的得點率排名、準優勝戰分界線，以及晉級準優勝戰、優勝戰的選手一覽。",
     "titleFallback": "{{venue}}的系列賽",
     "period": "{{start}}〜{{end}}",
     "periodFrom": "{{start}}〜",

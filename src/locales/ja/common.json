@@ -5128,6 +5128,7 @@
     "metaTitle": "{{venue}}競艇 {{series}} 得点率ランキング・準優ボーダー | 龍神レーダー",
     "metaDescription": "{{venue}}競艇（ボートレース{{venue}}）{{series}}の全選手の得点率ランキングと準優ボーダー、準優勝戦・優勝戦の勝ち上がりメンバーを一覧で。予選最終日は勝負駆けの選手も分かります。",
     "meetFallback": "{{date}}開幕の節",
+    "loadingLead": "{{venue}}の{{series}}の全選手の得点率ランキングと準優ボーダー、準優勝戦・優勝戦の勝ち上がりメンバーを一覧で見られます。",
     "titleFallback": "{{venue}}の節",
     "period": "{{start}}〜{{end}}",
     "periodFrom": "{{start}}〜",
