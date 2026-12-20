@@ -7,7 +7,7 @@
  */
 import { fetchAll, supabase } from "./supabaseClient.js";
 import { liveModelsFrom } from "./outerAlertLiveModels.js";
-import manifest from "../ml/outer_alert/live-manifest.json" with { type: "json" };
+import manifest from "./outerAlertLiveManifest.json" with { type: "json" };
 import { firstStageMatrix, lateColumns } from "../../src/pure/outerAlertLiveFeatures.js";
 import { trifectaProbabilities } from "../../src/pure/outerAlertLiveTrifecta.js";
 import { deadlineMs, liveDecision, liveRow, morningMatrix, previousRaceWeather } from "../../src/pure/outerAlertLiveDecide.js";
