@@ -34,3 +34,10 @@ export const HOME_AI_TAB_GUIDE = Object.freeze({
     lead: "どのレースから見ればよいか迷ったら、",
   }),
 });
+
+/** よくある質問の1問（ja だけ。人の画面とボット向けは buildFaqItems 経由）。答えは上の4項目と同じ内容 */
+export const HOME_AI_TAB_FAQ = Object.freeze({
+  question: "AI予想タブには何が出ますか？",
+  answer:
+    "レース詳細の「AI予想」タブでは、AI の見込みとして各艇の着順の見込みと5・6号艇の外枠アラートを、過去の実績として、イン崩れ注意度と1号艇が1着のときの出現パターンを見られます（レースによっては出ない項目があります）。結果を保証するものではありません。",
+});

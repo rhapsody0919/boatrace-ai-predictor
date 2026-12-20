@@ -1,3 +1,5 @@
+import { HOME_AI_TAB_FAQ } from "../pure/homeAiTabGuide.js";
+
 /**
  * トップの「よくある質問」（HomeAiIntro）の問い・答えと FAQPage の JSON-LD を組む純粋な関数。
  * 人の画面（src/components/HomeAiIntro.jsx）とボット向け HTML（src/utils/botPageModel.js の buildTopModel）が
@@ -28,10 +30,14 @@ export const isAssistShown = (lang) => lang === "ja";
 export function buildFaqItems(t, showAssist) {
   const pick = (key, sonarOnlyKey) =>
     t(`home.aiIntro.faq.${!showAssist && sonarOnlyKey ? sonarOnlyKey : key}`);
-  return FAQ_KEYS.map((k) => ({
+  const items = FAQ_KEYS.map((k) => ({
     question: pick(k.q, k.qSonarOnly),
     answer: pick(k.a, k.aSonarOnly),
   }));
+  // AI予想タブの問いは ja だけ（タブの外枠の節が ja だけ。FAQPage の JSON-LD は全言語でこの配列から作る）。
+  // 「AI予想は当たりますか」「何のデータを見ているか」の次に置く
+  if (showAssist) items.splice(3, 0, { ...HOME_AI_TAB_FAQ });
+  return items;
 }
 
 /** @param {{question: string, answer: string}[]} items */

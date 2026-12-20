@@ -163,7 +163,7 @@ test.describe("よくある質問と FAQPage（A2）", () => {
     }));
   };
 
-  test("ja: 短文とよくある質問7問が出て、答えは閉じていても DOM にある", async ({
+  test("ja: 短文とよくある質問8問が出て、答えは閉じていても DOM にある", async ({
     page,
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
@@ -180,6 +180,7 @@ test.describe("よくある質問と FAQPage（A2）", () => {
       "ボートレースのAI予想は無料で見られますか？",
       "AI予想は当たりますか？",
       "AIは何のデータを見て予想していますか？",
+      "AI予想タブには何が出ますか？",
       "AI予想を見るとき、どのデータを確かめられますか？",
       "龍神ソナーと思考アシストは、どの順番で使いますか？",
       "展示前でも見られますか？",
@@ -240,8 +241,8 @@ test.describe("よくある質問と FAQPage（A2）", () => {
     const section = intro(page);
     await expect(section).toBeVisible({ timeout: 30000 });
     const items = section.locator(".home-ai-intro__faq-item");
-    await expect(items).toHaveCount(7);
-    for (let i = 0; i < 7; i++) {
+    await expect(items).toHaveCount(8);
+    for (let i = 0; i < 8; i++) {
       await items.nth(i).locator("summary").click();
       const box = await items.nth(i).locator("summary").boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44);
