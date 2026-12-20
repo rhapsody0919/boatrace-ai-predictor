@@ -1196,6 +1196,29 @@
       "courseSeparator": ", ",
       "oftenOne": "Most often from course {{course}} ({{n}} of {{total}} runs)",
       "oftenTie": "Most often from courses {{courses}} (tied, {{n}} each of {{total}} runs)"
+    },
+    "tenkai": {
+      "title": "Race flow clues",
+      "hint": "Facts from the races this racer has run at each expected course.\nBars show the breakdown of races won (color = winning technique). The vertical line is the average, over each race this racer ran, of the share of races at the same venue, grade and course won by makuri (nige for course 1). For courses 2 to 6 it is compared with the thin makuri-only band under the bar. Makuri-zashi and sashi have no average to compare with.\nExhibition time rank is the rank among the 6 boats in this race. Average ST is across all courses, not by course.\nData is from December 2025. Under 30 runs the text is gray and the bar hatched, since chance swings are large. These are past figures and do not guarantee results.",
+      "courseFromExhibition": "Ordered by exhibition entry",
+      "courseAssumed": "Ordered by boat number (switches when the exhibition entry is out)",
+      "exhibitionError": "Couldn't load exhibition data. Ordered by boat number",
+      "tickLegend": "Vertical line: average of all racers at the venue, grade and course this racer ran (makuri; nige for course 1)",
+      "groupNige": "Course 1  Races won by nige (scale 0–100%)",
+      "groupAttack": "Courses 2–6  Races won by makuri, sashi or makuri-zashi",
+      "groupScale": "(scale 0–{{scale}}%)",
+      "course": "Course {{course}}",
+      "runs": "{{count}} of {{n}} runs",
+      "pct": "{{pct}}%",
+      "under30": ", under 30 runs",
+      "expected": "All racers, same conditions: {{technique}} {{pct}}%",
+      "expectedError": "Couldn't load the same-conditions average",
+      "exhibition": "Exhibition time rank {{rank}}: {{time}}",
+      "beforeExhibition": "Before exhibition",
+      "avgSt": "Avg. ST (all courses) {{st}}",
+      "empty": "No runs at course {{course}} since December 2025",
+      "fetchError": "Couldn't load this racer's runs",
+      "foot": "Covers this racer's runs since December 2025 (by actual entry course; actual entry arrives around noon the next day, so the latest runs may be missing). The same-conditions average is the all-time average in the table; when you open a past race, runs after that race are included. Bars show only wins by nige, makuri, sashi and makuri-zashi, not nuki or megumare wins."
     }
   },
   "aiPredictionTab": {
