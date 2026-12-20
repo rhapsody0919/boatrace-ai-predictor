@@ -26,6 +26,7 @@ import {
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
 import { filterPicks, listPicks, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
+import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import "./OuterAlertSection.css";
 
 const FIRST_OPEN = 6; // 同じ /today のイン崩れの一覧と同じ件数
@@ -244,6 +245,7 @@ function TodayCard({ items, entries, finish, compact }) {
       <h2>
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${LEAD_EXPLANATION}${DETAIL_EXPLANATION}` : LEAD_EXPLANATION}${racerLabelNote()}`} />
       </h2>
+      <p className="outer-alert__notbuy">{HOME_AI_TAB_TIE.outer}</p>
       {phase === "notReady" && <NotReady compact={compact} />}
       {phase === "none" && (
         <p className="outer-alert__empty">

@@ -34,3 +34,9 @@ export const HOME_AI_TAB_GUIDE = Object.freeze({
     lead: "どのレースから見ればよいか迷ったら、",
   }),
 });
+
+/** 上の2つの節（イン崩れ注意度・外枠が絡みやすいレース）から AI予想タブへ結ぶ1行（ja だけ） */
+export const HOME_AI_TAB_TIE = Object.freeze({
+  inCaution: "レース詳細の「AI予想」タブでは、このイン崩れ注意度を1レースずつ確かめられます。",
+  outer: "レース詳細の「AI予想」タブでは、外枠アラートと各艇の着順の見込みを確かめられます。",
+});
