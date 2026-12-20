@@ -5477,7 +5477,8 @@
       "myRace_course_top2Rate": "예상 코스 2연대율",
       "myRace_course_top3Rate": "예상 코스 3연대율",
       "myRace_course_avgSt": "예상 코스 평균 ST",
-      "myRace_entryTable": "출주표"
+      "myRace_entryTable": "출주표",
+      "myRace_odds": "오즈(권종 전환)"
     },
     "pageTitle": "마이 보드 | 용신 레이더",
     "title": "나만의 대시보드",
@@ -5590,6 +5591,7 @@
       "raceTitle": "레이스 보드에 패널 추가 ({{count}} / {{max}})",
       "raceGroup": {
         "entry": "출주표",
+        "odds": "오즈 보기",
         "before": "직전·최근",
         "period": "선수 기별",
         "meet": "이번 시리즈",
