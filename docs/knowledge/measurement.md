@@ -30,6 +30,9 @@
 - 置き場所を比べる機能は、イベントを共通にしてパラメータで置き場所を区別すると、後で動かしても前後がつながる（2026-10-12、同 measurement.md）
 - sessionSource の data_race_table・outcome_pattern_preview・volatility_display・venue_tendency_panel（medium は (not set)、チャネルは Unassigned）は、PR #656（2026-09-15）より前に汚れた人の、後の直接の訪問。GA4 は直接の訪問に前回の直接でない流入元を引き継ぐ。9/17〜10/22 の該当者は全員の初回訪問が 9/14 以前、改名後に初めて来た人には出ない。検索・SNS の流入は上書きされない（そちらが来れば流入元はそれになる）。読み替えは「Direct に足す」。引き継ぎの期間の目安は GA4 既定の90日（このプロパティの設定は未確認）で、12月中旬に消える見込み（2026-10-22、GA4 Data API の sessionSource×newVsReturning・firstSessionDate、BOA-996）
 - GA4 の PV は 9/29（page_view の修正）と 10/1（内部トラフィックの除外）で切れる。注記は scripts/lib/ga4MeasurementBreaks.js が出す（2026-10-01、memory seo_keyword_strategy_2026_09_29）
+- 運営の端末の除外は、端末に印（URL に ?internal=1。=0 で外す）を置き、gtag が traffic_type=internal_device を送り、GA4 のデータフィルタで外す。値は IP 条件の既存のフィルタ（internal）と分け、フィルタは「テスト」で7日置いてから有効にする。同じ値だと即座に外れて測れない。切れ目はフィルタを「有効」にした日（テストの間・本番に出た日は切れ目にしない）。GA4 の仕様は審査時点で未検証（2026-12-20、src/pure/internalDevice.js・src/utils/analytics.js の initGA、審査 measurement-planner）
+- 端末の印は initGA の中で毎回読む（同意の経路が main.jsx と CookieConsent の2つ）。iPhone のホーム画面の PWA は Safari と localStorage が別で URL 欄も無く、?internal=1 を置けない（2026-12-20、審査 measurement-planner）
+- 配備の日の Direct の山を閾値で削らず、比べは「Direct 以外の PV」の行（pvWeekLines）で行う。UTM の無い SNS・PWA の起動も Direct に入る（2026-12-20、scripts/lib/growth/ga4Daily.js）
 - PV の絶対値は AdSense の PV とも突き合わせる（2026-09-29 は AdSense の PV が GA4 日本語 PV の約36%。実数は hq）（2026-10-05、memory ai_agent_era_strategy_2026_10_05）
 - i18n-demand-report.js 等の月別 PV を JST 9時より前に実行すると、期間の始まりが前月の末日になる（2026-10-06、memory project_ai_multi_venture_ops_2026_10_05）
 - AI アシスタント経由の流入は GA4 で小さく、減っている（実数は hq）。AI 施策の成否は流入でなく、ボットの取得数と引用の定点チェックで見る（2026-10-05、memory ai_agent_era_strategy_2026_10_05）

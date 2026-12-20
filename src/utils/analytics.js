@@ -4,6 +4,7 @@ import {
   FIRST_DAY_KEY, RETURN_EFFECT_KEY, firstDayToWrite, parseReturnEffect, startReturnEffect, visitReturnEffect,
 } from "../pure/returnReason.js";
 import { MY_EFFECT_KEY, openMyEffect, addMyEffect, visitMyEffect, myUserOf } from "../pure/myEffect.js";
+import { INTERNAL_TRAFFIC_TYPE, readInternalDevice } from "../pure/internalDevice.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
 import { MY_ARM_KEY, assignMyArm, parseMyArm } from "../pure/myArm.js";
 import { MY_DASHBOARD_PUBLIC, MY_ARM_UNTIL } from "../config/featureFlags.js";
@@ -60,6 +61,10 @@ export const initGA = () => {
     window.dataLayer.push(arguments);
   };
   window.gtag("js", new Date());
+  // 運営の端末の印があれば traffic_type を付ける（GA4 のデータフィルタで外す）。同意の経路が2つあるので、読み込み時でなく毎回ここで読む
+  if (readInternalDevice(window.location.search, window.localStorage)) {
+    window.gtag("set", { traffic_type: INTERNAL_TRAFFIC_TYPE });
+  }
   // page_view は trackPageView の1経路だけで送る（BOA-531）。
   // config の自動送信を残すと、初回表示を AppRouter の PageViewTracker と二重に数える
   window.gtag("config", GA_MEASUREMENT_ID, { send_page_view: false });
