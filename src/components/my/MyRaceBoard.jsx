@@ -12,6 +12,7 @@ import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
 import MyRaceBetTicket from "./MyRaceBetTicket.jsx";
 import MyEntryTable from "./MyEntryTable.jsx";
+import MyRaceOdds from "./MyRaceOdds.jsx";
 import { MyEntryRowsButton } from "./MyEntryRowSheet.jsx";
 import { ENTRY_ROW_KEYS, ENTRY_TABLE_CARD, selectedRowKeys } from "../../pure/myEntryRows.js";
 import {
@@ -54,6 +55,7 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.bet.manshu": MyRaceBetManshu,
   "myRace.bet.ticket": MyRaceBetTicket,
   "myRace.entryTable": MyEntryTable,
+  "myRace.odds": MyRaceOdds,
 });
 
 // card の id → 「詳しく →」の行き先（元の画面がある部品だけ。類似レースの中身は思考アシストで見る。ファン評価 P2）
@@ -180,6 +182,7 @@ const ADD_GROUPS = [
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
   { key: "course", cards: ["myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
+  { key: "odds", cards: ["myRace.odds"] },
   { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
 ].map((g) => ({ ...g, cards: g.cards.filter((card) => RACE_PART_BODIES[card]) })).filter((g) => g.cards.length > 0);
 const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
@@ -212,6 +215,7 @@ const raceSizing = (card) => {
   if (card === "myRace.before") return { ...WIDE_PART, minH: 8, maxW: 8 }; // 4列の表は全幅にしても右が空くだけ（ファン評価 P3）
   if (card.startsWith("myRace.period.")) return { minW: 4, minH: 9, defH: 9, maxW: 8, maxH: 12 }; // 4列×8段では注記が半分切れた（4b の審査）
   if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
+  if (card === "myRace.odds") return { ...WIDE_PART, minW: 6, minH: 10, defW: 12, defH: 14, maxW: 12, maxH: 24 };
   if (card === ENTRY_TABLE_CARD) return { ...WIDE_PART, minW: 8, defH: 10, maxH: 16 };
   return WIDE_PART;
 };

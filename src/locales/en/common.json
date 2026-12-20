@@ -5489,7 +5489,8 @@
       "myRace_course_top2Rate": "Top-2 rate trend at expected course",
       "myRace_course_top3Rate": "Top-3 rate trend at expected course",
       "myRace_course_avgSt": "Average ST trend at expected course",
-      "myRace_entryTable": "Race card"
+      "myRace_entryTable": "Race card",
+      "myRace_odds": "Odds (switch bet type)"
     },
     "pageTitle": "My Board | Ryujin Radar",
     "title": "Your own dashboard",
@@ -5602,6 +5603,7 @@
       "raceTitle": "Add a panel to the race board ({{count}} / {{max}})",
       "raceGroup": {
         "entry": "Race card",
+        "odds": "View odds",
         "before": "Pre-race & recent",
         "period": "Racer by term",
         "meet": "This meet",

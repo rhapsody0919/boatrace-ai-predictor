@@ -5475,7 +5475,8 @@
       "myRace_course_top2Rate": "預想水道前二率走勢",
       "myRace_course_top3Rate": "預想水道前三率走勢",
       "myRace_course_avgSt": "預想水道平均ST走勢",
-      "myRace_entryTable": "出賽表"
+      "myRace_entryTable": "出賽表",
+      "myRace_odds": "賠率（切換券種）"
     },
     "pageTitle": "我的看板 | 龍神雷達",
     "title": "專屬於你的儀表板",
@@ -5588,6 +5589,7 @@
       "raceTitle": "在賽事看板新增面板（{{count}} / {{max}}）",
       "raceGroup": {
         "entry": "出賽表",
+        "odds": "查看賠率",
         "before": "賽前／近況",
         "period": "選手各期",
         "meet": "本節",
