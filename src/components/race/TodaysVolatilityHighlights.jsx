@@ -6,6 +6,7 @@
  */
 import { Link } from "react-router-dom";
 import TermHintButton from "./TermHintButton";
+import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import { getRaceId } from "../../utils/raceId";
@@ -183,6 +184,9 @@ function TodaysVolatilityHighlights({ venuesData, nowHHMM = null }) {
         {t("inCaution.listNoteShort")}
         <TermHintButton termKey="inCautionListNote" />
       </p>
+      {i18n.resolvedLanguage === "ja" && (
+        <p className="volatility-highlights__tie">{HOME_AI_TAB_TIE.inCaution}</p>
+      )}
       {allClosed && (
         <p className="volatility-highlights__closed-note">
           {t("home.volatilityHighlightsClosedNote")}
