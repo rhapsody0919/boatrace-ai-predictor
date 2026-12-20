@@ -571,11 +571,11 @@
     "shareCancelled": "🏁 龍神雷達【{{date}}{{venue}}{{raceNo}}R】\n\n本場比賽已中止",
     "shareNoPrediction": "🏁 龍神雷達【{{date}}{{venue}}{{raceNo}}R】\n\n免費公開出賽表與數據分析",
     "sharePrediction": {
-      "v1": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n根據轉彎預測分析，這個順序很有機會！\n從數據來看也值得期待👀",
-      "v2": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n分析第一轉彎標的轉彎預測與馬達性能後，\n我很看好這個組合📊",
-      "v3": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n能免費看到這麼精準的預測真開心✨\n希望今天也能命中！",
-      "v4": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n從轉彎預測來看，這個預測似乎很可靠！\n大家覺得呢？🤔",
-      "v5": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n最近命中率越來越高，好開心😊\n歡迎參考AI預測！"
+      "v1": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n依第一轉彎標的轉彎預測與馬達性能得出的預測。\n出賽表與數據分析也可免費查看",
+      "v2": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n可並排查看轉彎預測、馬達與水道傾向📊\n詳情請見龍神雷達",
+      "v3": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n每場比賽都免費公開AI預測與其依據的數據",
+      "v4": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n預測所依據的數據可在比賽頁面查看\n大家怎麼看？🤔",
+      "v5": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n出賽表、轉彎預測與過去數據一次看\nAI預測僅供參考"
     },
     "shareTurnHit": {
       "headAsPredicted": "🌊 轉彎預測命中！【{{date}}{{venue}}{{raceNo}}R】",
@@ -587,11 +587,11 @@
       "asPredicted": "與預測相同的展開 ✅",
       "closingWinner": "在龍神雷達查看轉彎預測",
       "closing": {
-        "v1": "龍神雷達的轉彎預測命中🎉\nAI的分析能力令人驚訝！",
-        "v2": "龍神雷達的轉彎預測命中🎉\n免費就有這種準確度太厲害了！",
-        "v3": "龍神雷達的轉彎預測命中🎉\n感受到數據分析的力量！",
-        "v4": "龍神雷達的轉彎預測命中🎉\nAI預測又命中了！",
-        "v5": "龍神雷達的轉彎預測命中🎉\n對命中率很滿意！"
+        "v1": "在龍神雷達查看轉彎預測",
+        "v2": "在比賽頁面也能查看預測依據的數據",
+        "v3": "轉彎預測的結果可在龍神雷達確認",
+        "v4": "出賽表與數據分析盡在龍神雷達",
+        "v5": "可並排比較轉彎預測與實際結果"
       }
     },
     "shareInCaution": "🏁 龍神雷達【{{date}}{{venue}}{{raceNo}}R】\n\n1號位失守注意度 {{pct}}%（{{level}}）\n勝率差與今天差不多的全國過去比賽{{n}}場中，1號艇未拿下第1名的比例\n{{disclaimer}}"
