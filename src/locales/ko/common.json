@@ -5478,7 +5478,10 @@
       "myRace_course_top3Rate": "예상 코스 3연대율",
       "myRace_course_avgSt": "예상 코스 평균 ST",
       "myRace_entryTable": "출주표",
-      "myRace_odds": "오즈(권종 전환)"
+      "myRace_odds": "오즈(권종 전환)",
+      "myRace_ai_finish": "착순 전망",
+      "myRace_ai_firstSecond": "1착·2착 전망",
+      "myRace_ai_alert": "5호정·6호정 알림"
     },
     "pageTitle": "마이 보드 | 용신 레이더",
     "title": "나만의 대시보드",
@@ -5597,13 +5600,15 @@
         "meet": "이번 시리즈",
         "motor": "모터",
         "bet": "구매 조합",
-        "course": "예상 코스(틀 그대로)"
+        "course": "예상 코스(틀 그대로)",
+        "ai": "AI 예상"
       },
       "group": {
         "today": "오늘",
         "racers": "☆ 선수",
         "venues": "☆ 경기장",
-        "venueData": "경기장 데이터"
+        "venueData": "경기장 데이터",
+        "ai": "AI 예상"
       },
       "desc": {
         "my_upcomingDeadline": "다음 마감 레이스와 주의도",
@@ -5616,7 +5621,9 @@
         "my_favoriteVenuesToday": "☆ 경기장은 오늘 개최하는가",
         "racer_courseStats": "이 선수는 이 코스에서 강한가",
         "venue_courseFirstRate": "이 경기장은 인코스가 강한가",
-        "my_venueTrendToday": "오늘 1번 보트가 이기고 있는지, 이변이 나는지 (경기장별)"
+        "my_venueTrendToday": "오늘 1번 보트가 이기고 있는지, 이변이 나는지 (경기장별)",
+        "my_aiOuterAlert": "5호정·6호정이 3착 이내에 들어오기 쉽다고 AI가 본 레이스",
+        "my_aiRookie": "마감이 가까운 신인과 월별 3착 이내 비율"
       }
     },
     "partsOf": {
@@ -5717,7 +5724,9 @@
       "race_pins": "관심 레이스",
       "my_gradeRacesToday": "오늘의 SG, G1",
       "my_venuesToday": "오늘의 개최",
-      "my_venueTrendToday": "오늘의 경기장 경향"
+      "my_venueTrendToday": "오늘의 경기장 경향",
+      "my_aiOuterAlert": "외곽 보트가 들어오기 쉬운 레이스",
+      "my_aiRookie": "오늘 달리는 신인"
     },
     "venueTrend": {
       "done": "{{total}}R 중 {{done}}R 확정",
