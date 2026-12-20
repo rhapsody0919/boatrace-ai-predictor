@@ -1,0 +1,15 @@
+{
+ "version": "live1",
+ "note": "締切前の再予想（ADR-0117）の木。Storage の poirot/models/outer_alert_live/<version>/ に置く。作り方は dump_live_models.py",
+ "win_model": "late_cp_win.json",
+ "cond_models": {"s2": ["late_cp_s2_seed7.json", "late_cp_s2_seed8.json", "late_cp_s2_seed9.json"], "s3": ["late_cp_s3_seed7.json", "late_cp_s3_seed8.json", "late_cp_s3_seed9.json"]},
+ "models": {
+  "late_cp_win.json": {"sha256": "003a604a410878860f68dcbd163302a27ba83343d53b309a4d0f059203064551"},
+  "late_cp_s2_seed7.json": {"sha256": "d4fcab8f0aae7af2e6f65913bf11ecc1d3aa091e1c0c45a427f236f4c10e9a2b"},
+  "late_cp_s2_seed8.json": {"sha256": "35914c3e79f1dd44f099ea42002b855fdd56cb7e003f1a035440411ef5544a17"},
+  "late_cp_s2_seed9.json": {"sha256": "b4769ff00a6046dac1ca54d43be02132ec06f8a2b1dbd4d0ef85fc5b08acc071"},
+  "late_cp_s3_seed7.json": {"sha256": "ac23a3d24fababe403fc3bfced754410ed48af9409c926e7f48f7d0ea5242871"},
+  "late_cp_s3_seed8.json": {"sha256": "9abc262cf79dae57a0497c042651a401c64597fa78374fa8c63e522ff08d4a64"},
+  "late_cp_s3_seed9.json": {"sha256": "e013f9686f32f67e0e1c2392e10736c370b73497fff70133fbf77a4f281d2cc3"}
+ }
+}
