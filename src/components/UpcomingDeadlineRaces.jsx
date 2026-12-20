@@ -68,8 +68,8 @@ function RaceRow({ row, hidden }) {
             <span className="upcoming-deadline__race" translate="no">
               {t(`venues.${row.venueCode}`)} {raceNumberLabel(row.raceNo)}
             </span>
-            {/* 札は会場・R の隣（下の段は選手名が札に押し潰された。ファン評価）。2枚は1枚にまとめる */}
-            <OuterAlertBadges boats={alertBoats} merge />
+            {/* 札は会場・R の隣（下の段は選手名が札に押し潰された。ファン評価）。両方は1枚 */}
+            <OuterAlertBadges boats={alertBoats} />
           </span>
           <span className="upcoming-deadline__time">
             <span className="upcoming-deadline__time-label">

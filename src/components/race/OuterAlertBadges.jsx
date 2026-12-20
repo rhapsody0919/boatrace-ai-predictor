@@ -4,15 +4,15 @@
 import "./InCautionBadge.css";
 
 /**
- * boats: [5], [6], [5, 6]（空なら何も出さない）。merge を付けると両方のレースは1枚「5・6号艇アラート」にする
- * （幅の狭い一覧の行で、札2枚が選手名を押し潰す＝ファン評価の P2）
+ * boats: [5], [6], [5, 6]（空なら何も出さない）。両方のレースは、どの画面でも1枚「5・6号艇アラート」にそろえる
+ * （幅の狭い行で2枚が選手名・会場を押し潰す＝ファン評価の P2。取りまとめ 12/21）
  */
-export default function OuterAlertBadges({ boats, merge = false }) {
-  const groups = merge && boats.length > 1 ? [boats] : boats.map((b) => [b]);
-  return groups.map((g) => (
-    <span key={g.join("")} className="in-caution-badge in-caution-badge--high" data-testid={`outer-alert-badge-${g.join("-")}`}>
+export default function OuterAlertBadges({ boats }) {
+  if (boats.length === 0) return null;
+  return (
+    <span className="in-caution-badge in-caution-badge--high" data-testid={`outer-alert-badge-${boats.join("-")}`}>
       <span aria-hidden="true">!</span>
-      {g.join("・")}号艇アラート
+      {boats.join("・")}号艇アラート
     </span>
-  ));
+  );
 }

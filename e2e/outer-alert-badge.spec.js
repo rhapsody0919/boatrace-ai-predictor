@@ -162,12 +162,11 @@ test("アラートのレースは見出しの札・出走表の印・タブ名�
     .toBe(true);
 });
 
-test("6号艇もアラートなら札は2枚並ぶ", async ({ page }) => {
+test("6号艇もアラートなら札は1枚「5・6号艇アラート」", async ({ page }) => {
   await serveAlert(page, { row: { ...ROW, alert6_band: 1 } });
   await page.goto(`/race/${RACE_ID}`);
-  await expect(page.getByTestId("outer-alert-badge-5")).toBeVisible({ timeout: 30000 });
-  await expect(page.getByTestId("outer-alert-badge-6")).toContainText("6号艇アラート");
-  // 見出しの札は2枚のまま（まとめるのは幅の狭い一覧の行だけ）
+  await expect(page.getByTestId("outer-alert-badge-5-6")).toContainText("5・6号艇アラート", { timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-badge-5")).toHaveCount(0);
 });
 
 test("アラートで無いレースは見出しの札・出走表の印・タブ名の点を出さない", async ({ page }) => {
