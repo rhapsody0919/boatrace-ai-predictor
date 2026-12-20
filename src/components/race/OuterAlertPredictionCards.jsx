@@ -103,7 +103,7 @@ function useRookieFacts(raceId, row) {
   return state;
 }
 
-function FinishRows({ raceId, row, players }) {
+export function FinishRows({ raceId, row, players }) {
   const facts = useRookieFacts(raceId, row);
   const alertBoats = new Set(alertBoatsOf(row).map((a) => a.boat));
   // 新人の艇も C1 の値（オーナー 12/10「C1 にそろえる」、研究が確認の期で新人の較正を測り事前の線の内）。新人の印だけ添える
@@ -190,7 +190,7 @@ function FinishRows({ raceId, row, players }) {
   );
 }
 
-function FirstSecond({ p, res }) {
+export function FirstSecond({ p, res }) {
   const m = firstSecondMatrix(p);
   const max = Math.max(...m.flat().filter((x) => x !== null));
   const top = topExacta(p);
