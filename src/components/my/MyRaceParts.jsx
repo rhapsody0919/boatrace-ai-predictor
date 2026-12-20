@@ -13,6 +13,7 @@ import SeriesTrendChart from "../race/assist/SeriesTrendChart";
 import "./MyRaceMeetScore.css";
 import MyRaceBefore from "./MyRaceBefore.jsx";
 import MyRaceMotorTop2Rate from "./MyRaceMotorTop2Rate.jsx";
+import MyRaceCourse from "./MyRaceCourse.jsx";
 import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
 
 /**
@@ -61,6 +62,32 @@ export function MyRacePeriodTrendPart({ raceId, item }) {
   return (
     <MyRacePeriodWinRate raceId={raceId} only={null} metrics={TREND_METRICS}
       metric={viewOf(item, TREND_METRICS, "winRate")} onMetric={(m) => view(key, m)} />
+  );
+}
+
+// 枠別・コース別（design.md §1・§8 の6）。個別の4つは切り替えの無い同じ表、切り替えは選びを部品の保存の view に残す
+const COURSE_METRICS = Object.freeze(["winRate", "top2Rate", "top3Rate", "avgSt"]);
+
+export function MyRaceCourseFirstRatePart({ raceId }) {
+  return <MyRaceCourse raceId={raceId} only="winRate" />;
+}
+export function MyRaceCourseTop2RatePart({ raceId }) {
+  return <MyRaceCourse raceId={raceId} only="top2Rate" />;
+}
+export function MyRaceCourseTop3RatePart({ raceId }) {
+  return <MyRaceCourse raceId={raceId} only="top3Rate" />;
+}
+export function MyRaceCourseAvgStPart({ raceId }) {
+  return <MyRaceCourse raceId={raceId} only="avgSt" />;
+}
+
+/** 枠別・コース別（切り替え）: [1着率｜2連率｜3連率｜平均ST]。押した指標は保存に残る */
+export function MyRaceCourseStatsPart({ raceId, item }) {
+  const { view } = useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG);
+  const key = itemKey(item, MY_RACE_CATALOG);
+  return (
+    <MyRaceCourse raceId={raceId} only={viewOf(item, COURSE_METRICS, "winRate")} metrics={COURSE_METRICS}
+      onMetric={(m) => view(key, m)} />
   );
 }
 

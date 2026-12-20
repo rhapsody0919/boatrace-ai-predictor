@@ -16,6 +16,7 @@ import { MyEntryRowsButton } from "./MyEntryRowSheet.jsx";
 import { ENTRY_ROW_KEYS, ENTRY_TABLE_CARD, selectedRowKeys } from "../../pure/myEntryRows.js";
 import {
   MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
+  MyRaceCourseAvgStPart, MyRaceCourseFirstRatePart, MyRaceCourseStatsPart, MyRaceCourseTop2RatePart, MyRaceCourseTop3RatePart,
   MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
 import RacePinButton from "./RacePinButton.jsx";
@@ -54,6 +55,11 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.bet.manshu": MyRaceBetManshu,
   "myRace.bet.ticket": MyRaceBetTicket,
   "myRace.entryTable": MyEntryTable,
+  "myRace.course.stats": MyRaceCourseStatsPart,
+  "myRace.course.firstRate": MyRaceCourseFirstRatePart,
+  "myRace.course.top2Rate": MyRaceCourseTop2RatePart,
+  "myRace.course.top3Rate": MyRaceCourseTop3RatePart,
+  "myRace.course.avgSt": MyRaceCourseAvgStPart,
 });
 
 // card の id → 「詳しく →」の行き先（元の画面がある部品だけ。類似レースの中身は思考アシストで見る。ファン評価 P2）
@@ -179,7 +185,7 @@ const ADD_GROUPS = [
   { key: "period", cards: ["myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
-  { key: "course", cards: ["myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
+  { key: "course", cards: ["myRace.course.stats", "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
   { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
 ].map((g) => ({ ...g, cards: g.cards.filter((card) => RACE_PART_BODIES[card]) })).filter((g) => g.cards.length > 0);
 const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
