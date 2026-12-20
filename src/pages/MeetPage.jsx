@@ -89,24 +89,7 @@ function MeetPage() {
   } else if (failed) {
     body = <DataFetchError />;
   } else if (!page) {
-    // 取得待ちの間も、この URL が何のページかを文で出す（読み込み中の札だけだと、描画の途中を
-    // 見る検索のクローラーに中身の無いページ＝ソフト404 と読まれうる。BOA-1748 の続き）
-    body = (
-      <>
-        <div className="meet-page__message meet-page__lead">
-          <p>
-            {t("meetPage.loadingLead", {
-              venue: venueName,
-              series: t("meetPage.meetFallback", { date: md(startDate) }),
-            })}
-          </p>
-        </div>
-        <LoadingScreen
-          title={t("home.loadingTitle")}
-          description={t("home.loadingDesc")}
-        />
-      </>
-    );
+    body = <MeetLoading venueName={venueName} startDate={startDate} />;
   } else if (state === "outOfScope") {
     body = (
       <div className="meet-page__message">
@@ -140,6 +123,30 @@ function MeetPage() {
       page={page}
       body={body}
     />
+  );
+}
+
+/**
+ * 取得待ちの本文。読み込み中の札だけにせず、この URL が何のページかを文で出す
+ * （描画の途中を見る検索のクローラーに中身の無いページ＝ソフト404 と読まれうる。BOA-1748 の続き）
+ */
+function MeetLoading({ venueName, startDate }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="meet-page__message meet-page__lead">
+        <p>
+          {t("meetPage.loadingLead", {
+            venue: venueName,
+            series: t("meetPage.meetFallback", { date: md(startDate) }),
+          })}
+        </p>
+      </div>
+      <LoadingScreen
+        title={t("home.loadingTitle")}
+        description={t("home.loadingDesc")}
+      />
+    </>
   );
 }
 
