@@ -64,8 +64,12 @@ function RaceRow({ row, hidden }) {
         className="upcoming-deadline__link"
       >
         <span className="upcoming-deadline__top">
-          <span className="upcoming-deadline__race" translate="no">
-            {t(`venues.${row.venueCode}`)} {raceNumberLabel(row.raceNo)}
+          <span className="upcoming-deadline__race-group">
+            <span className="upcoming-deadline__race" translate="no">
+              {t(`venues.${row.venueCode}`)} {raceNumberLabel(row.raceNo)}
+            </span>
+            {/* 札は会場・R の隣（下の段は選手名が札に押し潰された。ファン評価）。2枚は1枚にまとめる */}
+            <OuterAlertBadges boats={alertBoats} merge />
           </span>
           <span className="upcoming-deadline__time">
             <span className="upcoming-deadline__time-label">
@@ -109,7 +113,6 @@ function RaceRow({ row, hidden }) {
             </span>
           )}
           {row.cautionHigh && <InCautionBadge level="high" />}
-          <OuterAlertBadges boats={alertBoats} />
         </span>
       </Link>
     </li>

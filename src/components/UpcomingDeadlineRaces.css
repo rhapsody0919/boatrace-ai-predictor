@@ -70,6 +70,13 @@
   justify-content: space-between;
 }
 
+.upcoming-deadline__race-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
 .upcoming-deadline__race {
   overflow: hidden;
   text-overflow: ellipsis;

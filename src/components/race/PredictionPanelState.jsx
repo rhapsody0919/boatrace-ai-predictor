@@ -139,7 +139,7 @@ export function useTabRequests(navigate) {
   const [sonarInitialTab, setSonarInitialTab] = useState(null);
   // タブの外（見出しの5号艇アラートの札）からの依頼。押したときと同じ扱いで届く
   useEffect(() => {
-    const onOpen = (e) => setTabRequest((r) => ({ id: e.detail.id, seq: (r?.seq ?? 0) + 1 }));
+    const onOpen = (e) => setTabRequest((r) => ({ id: e.detail.id, scroll: true, seq: (r?.seq ?? 0) + 1 }));
     window.addEventListener(OPEN_RACE_TAB_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_RACE_TAB_EVENT, onOpen);
   }, []);

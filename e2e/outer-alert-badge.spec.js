@@ -153,6 +153,13 @@ test("アラートのレースは見出しの札・出走表の印・タブ名�
   await jump.click();
   await expect(page.locator('[data-tab-id="aiPrediction"]')).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("oaba")).toBeVisible();
+  // 押したら画面もタブの帯まで動く（帯が画面の下にあっても。動かないと「押しても何も起きない」に見える）
+  await expect
+    .poll(async () => {
+      const box = await page.locator('[data-tab-id="aiPrediction"]').boundingBox();
+      return box && box.y >= 0 && box.y < 200;
+    })
+    .toBe(true);
 });
 
 test("6号艇もアラートなら札は2枚並ぶ", async ({ page }) => {
@@ -160,6 +167,7 @@ test("6号艇もアラートなら札は2枚並ぶ", async ({ page }) => {
   await page.goto(`/race/${RACE_ID}`);
   await expect(page.getByTestId("outer-alert-badge-5")).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId("outer-alert-badge-6")).toContainText("6号艇アラート");
+  // 見出しの札は2枚のまま（まとめるのは幅の狭い一覧の行だけ）
 });
 
 test("アラートで無いレースは見出しの札・出走表の印・タブ名の点を出さない", async ({ page }) => {

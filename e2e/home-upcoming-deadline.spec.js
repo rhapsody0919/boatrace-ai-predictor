@@ -267,8 +267,9 @@ test.describe("アラートの札", () => {
     );
     await openTop(page);
     const rows = visibleRows(page);
-    await expect(rows.nth(2).getByTestId("outer-alert-badge-5")).toContainText("5号艇アラート");
-    await expect(rows.nth(2).getByTestId("outer-alert-badge-6")).toContainText("6号艇アラート");
+    // 両方は1枚にまとめる（幅の狭い行で選手名を押し潰さない）。選手名は残る
+    await expect(rows.nth(2).getByTestId("outer-alert-badge-5-6")).toContainText("5・6号艇アラート");
+    await expect(rows.nth(2)).toContainText("伊藤 涼");
     await expect(rows.nth(0).locator('[data-testid^="outer-alert-badge-"]')).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
     // 「もっと見る」で開いた4行目（崩れやすい）にも、札が隣に並ぶ
