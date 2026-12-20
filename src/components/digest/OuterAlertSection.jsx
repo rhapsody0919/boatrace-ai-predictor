@@ -245,7 +245,7 @@ function TodayCard({ items, entries, finish, compact }) {
       <h2>
         外枠が絡みやすいレース <TermHintButton termKey="outerAlertLead" explanation={`${!compact && items.length > 0 ? `${LEAD_EXPLANATION}${DETAIL_EXPLANATION}` : LEAD_EXPLANATION}${racerLabelNote()}`} />
       </h2>
-      <p className="outer-alert__notbuy">{HOME_AI_TAB_TIE.outer}</p>
+      {(phase === "upcoming" || phase === "closed") && <p className="outer-alert__note">{HOME_AI_TAB_TIE.outer}</p>}
       {phase === "notReady" && <NotReady compact={compact} />}
       {phase === "none" && (
         <p className="outer-alert__empty">
