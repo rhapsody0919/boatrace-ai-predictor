@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3787,
+    "sourceFiles": 3788,
     "filesWithAccess": 376,
-    "tableReaders": 1097,
+    "tableReaders": 1098,
     "tableWriters": 225,
     "rpcCallers": 72,
     "nameMentions": 346,
@@ -8402,6 +8402,12 @@
             "race_id",
             "racer_id"
           ]
+        },
+        {
+          "ref": "src/services/raceQueries4.js:232",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         },
         {
           "ref": "src/services/racerQueries.js:19",
