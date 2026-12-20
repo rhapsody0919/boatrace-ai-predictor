@@ -254,3 +254,27 @@ test.describe("375px", () => {
     expect(cardTop - baseTop).toBeLessThanOrEqual(sectionBox.height + 28);
   });
 });
+
+// ---- 5号艇・6号艇アラートの札（「崩れやすい」の隣、オーナー承認 2026-12-20）----
+test.describe("アラートの札", () => {
+  test.use({ viewport: MOBILE });
+
+  test("アラートのある行だけ札を出し、横にはみ出さない", async ({ page }) => {
+    // 平和島4R（12:20）は5号艇と6号艇、徳山12R（12:25、崩れやすい）は5号艇。ほかの行は札なし
+    const rowOf = (place, no, a5, a6) => ({ race_id: `${e2eTodayJST()}-${place}-${no}`, racer_ids: [1, 2, 3, 4, 5, 6], alert5_band: a5, alert6_band: a6 });
+    await page.route("**/rest/v1/outer_alert_predictions*", (route) =>
+      route.fulfill({ json: [rowOf("04", "04", 2, 1), rowOf("18", "12", 2, null)] }),
+    );
+    await openTop(page);
+    const rows = visibleRows(page);
+    await expect(rows.nth(2).getByTestId("outer-alert-badge-5")).toContainText("5号艇アラート");
+    await expect(rows.nth(2).getByTestId("outer-alert-badge-6")).toContainText("6号艇アラート");
+    await expect(rows.nth(0).locator('[data-testid^="outer-alert-badge-"]')).toHaveCount(0);
+    await expectNoHorizontalOverflow(page);
+    // 「もっと見る」で開いた4行目（崩れやすい）にも、札が隣に並ぶ
+    await section(page).locator(".upcoming-deadline__more").click();
+    await expect(rows.nth(3)).toContainText("崩れやすい");
+    await expect(rows.nth(3).getByTestId("outer-alert-badge-5")).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+});

@@ -25,6 +25,8 @@ import {
 } from "../pure/upcomingDeadlineRaces";
 import { getTodayJST } from "../utils/dateUtils";
 import InCautionBadge from "./race/InCautionBadge";
+import OuterAlertBadges from "./race/OuterAlertBadges";
+import { useOuterAlertBoats } from "../hooks/useOuterAlertBoats";
 import { useRaceLink } from "../hooks/useRaceLink";
 import "./UpcomingDeadlineRaces.css";
 
@@ -50,6 +52,8 @@ function RaceRow({ row, hidden }) {
   const { t } = useTranslation();
   // 行き先はレース詳細（/my の中ではマイボードのレースボード。useRaceLink）
   const link = useRaceLink()(row.raceId);
+  // 5号艇・6号艇アラートの札（「崩れやすい」の隣、オーナー 12/20）。日ごとに1回の取得を全行で共有する
+  const alertBoats = useOuterAlertBoats(row.raceId);
   return (
     <li
       className={`upcoming-deadline__item${hidden ? " upcoming-deadline__item--more" : ""}`}
@@ -105,6 +109,7 @@ function RaceRow({ row, hidden }) {
             </span>
           )}
           {row.cautionHigh && <InCautionBadge level="high" />}
+          <OuterAlertBadges boats={alertBoats} />
         </span>
       </Link>
     </li>

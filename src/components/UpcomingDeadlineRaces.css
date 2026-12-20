@@ -19,7 +19,8 @@
 
 .upcoming-deadline__list {
   display: grid;
-  grid-template-columns: 1fr;
+  /* 1fr だと中身の幅まで列が広がる。札が増えても行の幅を保ち、選手名を詰める（minmax(0,1fr)） */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -202,4 +203,9 @@
     font-size: var(--font-size-2xs);
     line-height: 1;
   }
+}
+
+/* 札（崩れやすい・5号艇6号艇アラート）は縮めず、狭い幅では選手名を詰める */
+.upcoming-deadline__bottom .in-caution-badge {
+  flex-shrink: 0;
 }

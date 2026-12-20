@@ -27,6 +27,8 @@ import {
   useTodayCautionVisible,
 } from "../../hooks/useTodayCaution";
 import InCautionBadge from "../race/InCautionBadge";
+import OuterAlertBadges from "../race/OuterAlertBadges";
+import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
 import "./DigestRaceCard.css";
 
@@ -37,10 +39,15 @@ function cardClassName(highlight, collapsible) {
 }
 
 function DigestCardHead({ row, venueName }) {
+  // 5号艇・6号艇アラートの札（オーナー 12/20）。日ごとに1回の取得を全部のカードで共有する
+  const alertBoats = useOuterAlertBoats(row.race_id);
   return (
     <header className="digest-card__head">
-      <span className="digest-card__race" translate="no">
-        {venueName} {row.race_number}R
+      <span className="digest-card__race-group">
+        <span className="digest-card__race" translate="no">
+          {venueName} {row.race_number}R
+        </span>
+        <OuterAlertBadges boats={alertBoats} />
       </span>
       {row.start_time && (
         <span className="digest-card__deadline">

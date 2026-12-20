@@ -31,6 +31,15 @@
   margin-bottom: 0.4rem;
 }
 
+/* 会場・R と 5号艇・6号艇アラートの札。札の分で締切を押し出さないよう、狭い幅では札が次の行へ折れる */
+.digest-card__race-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+}
+
 .digest-card__race {
   font-size: var(--font-size-lg);
   font-weight: 700;
