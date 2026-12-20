@@ -1,9 +1,13 @@
 /* /my の AI予想の部品（MyTodayAi*.jsx・MyRaceAi.jsx）。元の画面の見た目をそのまま使い、部品の枠が題を持つので中の見出しと外枠を外す。
  * pc: 変えない（中身は元の画面の部品のまま。幅と高さは部品の枠と格子が決める） */
 .my-ai { display: grid; gap: var(--spacing-2); min-width: 0; }
-.my-ai .outer-alert { margin-bottom: 0; }
+/* /today の2列（PC）は2枚を並べる枠の決まりで、部品1枚の中では1列に */
+.my-ai .outer-alert { display: block; margin-bottom: 0; }
 .my-ai .outer-alert__card,
 .my-ai .oapc-card { background: none; border: 0; padding: 0; box-shadow: none; }
 .my-ai .outer-alert__card > h2,
 .my-ai .oapc-card > h3 { display: none; }
 .my-ai__note, .my-ai__disc { margin: 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); }
+/* AI予想タブの PC の組（着順｜1着2着の2列・名前付きの置き場）は、部品1枚の中では使わない。幅は部品の枠が決める */
+.my-ai .oapc-card { display: block; grid-area: auto; }
+.my-ai .oapc-card--fs > * { grid-area: auto; }

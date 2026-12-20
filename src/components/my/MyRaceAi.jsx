@@ -63,7 +63,7 @@ function usePlayers(raceId) {
 }
 
 /** 行（AI の見込み）と6艇がそろったとき render(row, players) を呼ぶ。行が無いレース（朝の生成の前）は一言 */
-function Frame({ raceId, testId, render }) {
+function Frame({ raceId, testId, render, disc = true }) {
   const rowState = useRaceRow(raceId);
   const players = usePlayers(raceId);
   if (rowState.status === "error" || players.status === "failed") return <InlineFetchError onRetry={() => window.location.reload()} />;
@@ -71,7 +71,7 @@ function Frame({ raceId, testId, render }) {
   return (
     <div className="my-ai" data-testid={testId}>
       {rowState.row ? render(rowState.row, players.players) : <p className="my-ai__note">このレースの AI予想は、まだ出ていません（朝の出走表の取り込みの後に出ます）。</p>}
-      <p className="my-ai__disc">{DISC}</p>
+      {disc && <p className="my-ai__disc">{DISC}</p>}
     </div>
   );
 }
@@ -92,6 +92,7 @@ export function MyRaceAiAlertPart({ raceId }) {
     <Frame
       raceId={raceId}
       testId="my-race-ai-alert"
+      disc={false} /* アラートの札が自分の断り（結果を保証しない・20歳以上）を持つ */
       render={(row, players) =>
         alertBoatsOf(row).length === 0 ? <p className="my-ai__note">このレースに5号艇・6号艇のアラートはありません。</p> : <OuterAlertBadgeCard row={row} players={players} />
       }

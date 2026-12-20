@@ -23,8 +23,10 @@ export function MyTodayOuterAlertPart() {
 /** D3: 今日走る新人（締切の近い順に3人と、残りは畳む） */
 export function MyTodayRookiePart() {
   return (
-    <div className="my-ai outer-alert" data-testid="my-today-rookie">
-      <OuterRookieCard compact={false} />
+    <div className="my-ai" data-testid="my-today-rookie">
+      <div className="outer-alert">
+        <OuterRookieCard compact={false} />
+      </div>
       <p className="my-ai__disc">{DISC}</p>
     </div>
   );
