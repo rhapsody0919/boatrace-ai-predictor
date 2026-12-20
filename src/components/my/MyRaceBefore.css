@@ -1,20 +1,14 @@
 .my-before { font-size: 13px; }
 .my-before--loading { min-height: 240px; }
-.my-before__note { margin: 0 0 8px; color: var(--text-secondary); }
-.my-before__table { width: 100%; border-collapse: collapse; }
-.my-before__table th, .my-before__table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--border-subtle, var(--border-primary)); }
-.my-before__table thead th { font-weight: 600; color: var(--text-secondary); }
-.my-before__boat { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-weight: 700; border: 1px solid var(--border-primary); }
-.my-before__best { background: var(--ind-best-bg); font-weight: 700; }
-.my-before__mark { margin-left: 4px; font-size: 11px; color: var(--brand-accent-primary); }
-.my-before__parts { color: var(--text-secondary); }
 
 /* PC（1200px 以上）の字の段（表の字・札は小さな札の段 13px 以上、注は14px。オーナー 12/16「文字が小さい」） */
 @media (min-width: 1200px) {
   .my-before { font-size: var(--font-size-base); }
-  .my-before__table th, .my-before__table td { padding: 8px 6px; }
-  /* 部品を全幅まで広げても表の列が間延びしない（左に寄せ、列の間は 640px まで） */
-  .my-before__table { max-width: 640px; }
-  .my-before__boat { width: 28px; height: 28px; font-size: var(--font-size-sm); }
-  .my-before__mark { font-size: var(--font-size-2xs); }
 }
+
+/* 水面と進入・スタート: 部品の中の気象カード・隊形の札は枠（rbi-card）の外側の余白を持たない */
+.my-before--water > .rbi-card, .my-before--start > .rbi-card { margin: 0 0 8px; }
+.my-before--start > .rbi-card { margin: 8px 0 0; }
+.my-before--water .drt-table-wrapper, .my-before--start .data-race-table { margin-top: 8px; }
+/* 展示進入の帯の「1コース」は折り返さず、狭いときは表ごと横に送る（「1コ／ース」の2行にしない） */
+.my-before--water .drt-table td { white-space: nowrap; }
