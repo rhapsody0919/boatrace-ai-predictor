@@ -61,9 +61,9 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-/* 同じ値が並ぶレースは小数1桁（20.0%）。375px の6マスに収まるよう一段小さくする */
+/* 同じ値が並ぶレースは小数1桁（20.0%）。375px の6マスに収まるよう小さくする（nowrap の文字の幅がカード全体の最小幅になり、そのカードだけ横に広がった） */
 .venue-picks__cell--dec b {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
 }
 .venue-picks__cell--fav b {
   font-weight: 800;

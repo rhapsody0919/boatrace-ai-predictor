@@ -91,6 +91,13 @@ test("375px: 6マスが横にはみ出さない", async ({ page }) => {
   await expect(cards.nth(1).getByTestId("venue-race-picks").getByRole("img")).toHaveCount(6, { timeout: 30000 });
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(over).toBeLessThanOrEqual(0);
+  // カードの中身（帯・出走表・ボタン）の右端は3枚とも同じ（同率の2R だけ右へはみ出さない）
+  const rights = [];
+  for (const i of [0, 1, 2]) {
+    rights.push(await cards.nth(i).evaluate((el) => ["header", "table", ".venue-race-block__links a"].map((q) => Math.round((q === "header" ? el.querySelector(".race-card-header") : el.querySelector(q)).getBoundingClientRect().right))));
+  }
+  expect(rights[1]).toEqual(rights[0]);
+  expect(rights[2]).toEqual(rights[0]);
   for (const i of [1, 2]) {
     const picks = cards.nth(i).getByTestId("venue-race-picks");
     const card = await cards.nth(i).boundingBox();
