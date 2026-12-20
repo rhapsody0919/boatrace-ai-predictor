@@ -8,7 +8,12 @@
  *   node scripts/maintenance/verify-my-venue-trend-today.js
  */
 import assert from "node:assert/strict";
-import { buildVenueTrendRows, MIN_DONE } from "../../src/pure/venueTrendToday.js";
+import { buildVenueTrendRows as build, MIN_DONE } from "../../src/pure/venueTrendToday.js";
+import { isUsableRaceResult } from "../../src/utils/raceResultUsable.js";
+import { HIGH_PAYOUT_YEN } from "../../src/utils/venuePayoutStats.js";
+
+const rules = { isUsable: isUsableRaceResult, highPayoutYen: HIGH_PAYOUT_YEN };
+const buildVenueTrendRows = (races, results, stats) => build(races, results, stats, rules);
 
 const stats = { venues: { 1: { courseRaces: 1000, courses: [{ course: 1, rate: 50 }] } } };
 const races = [];

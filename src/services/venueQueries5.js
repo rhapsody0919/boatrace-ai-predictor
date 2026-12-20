@@ -2,6 +2,8 @@
 import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
 import { getTodayJST } from "../utils/dateUtils";
+import { isUsableRaceResult } from "../utils/raceResultUsable.js";
+import { HIGH_PAYOUT_YEN } from "../utils/venuePayoutStats.js";
 import { buildVenueTrendRows } from "../pure/venueTrendToday.js";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats";
 
@@ -28,7 +30,7 @@ export function getTodaysVenueTrend() {
         "race_id",
         races.map((r) => r.race_id),
       );
-      return buildVenueTrendRows(races, results, VENUE_SUMMARY_STATS);
+      return buildVenueTrendRows(races, results, VENUE_SUMMARY_STATS, { isUsable: isUsableRaceResult, highPayoutYen: HIGH_PAYOUT_YEN });
     },
     TREND_TTL,
   );
