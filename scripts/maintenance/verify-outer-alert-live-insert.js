@@ -4,12 +4,10 @@
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { liveRow } from "../../src/pure/outerAlertLiveDecide.js";
+import { migrationSql as read } from "../lib/migrationSql.js";
 
-const DIR = new URL("../../docs/db-migration/", import.meta.url);
-const read = (n) => readFileSync(new URL(readdirSync(DIR).find((f) => new RegExp(`^${n}_.+\\.sql$`).test(f)), DIR), "utf8");
 const ROLES = [
   "CREATE ROLE anon", "CREATE ROLE authenticated", "CREATE ROLE service_role BYPASSRLS", "CREATE ROLE owner243 NOSUPERUSER",
   "GRANT CREATE, USAGE ON SCHEMA public TO owner243", "GRANT anon, authenticated, service_role TO owner243",
@@ -71,6 +69,10 @@ const row = (over = {}) =>
     rookie: [false, false, false, false, true, false], late: late(), weather: MISSING, morningModelVersion: "c1", liveModelVersion: "live1", ...over,
   });
 const back = async (db, id) => (await db.query(`SELECT * FROM public.outer_alert_live WHERE race_id = $1`, [id])).rows[0];
+
+test("番号に合うマイグレーションが1本でなければ読まない", () => {
+  assert.throws(() => read(999), /999 のファイルが 0 本/);
+});
 
 test("1R の気象の欠け・待ちの期限切れの欠け・前のレースの気象の行が入り、読み戻すと値が保たれる", async () => {
   const db = await boot();
