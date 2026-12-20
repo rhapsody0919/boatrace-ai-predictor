@@ -20,6 +20,36 @@
   max-width: none;
 }
 
+/* 1着の切り替え（狭いときだけ出す）を券種のチップの下に置くため、表の包みを外して順を付ける */
+.my-odds .race-odds-list-tab {
+  display: contents;
+}
+
+.my-odds .rol-subtitle {
+  order: 1;
+}
+
+.my-odds .rol-bet-type-tabs {
+  order: 2;
+}
+
+.my-odds__first {
+  order: 3;
+}
+
+.my-odds .race-odds-list-tab > :not(.rol-subtitle, .rol-bet-type-tabs) {
+  order: 4;
+}
+
+.my-odds__notes {
+  order: 5;
+}
+
+/* 3連単の説明（ブロックが1着・列が2着）は詰めた並びに合わない。1着のブロックと艇番2つで読める */
+.my-odds[data-bet="trifecta"] .rol-guide {
+  display: none;
+}
+
 .my-odds__first {
   display: none;
   align-items: center;
