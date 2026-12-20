@@ -452,9 +452,21 @@
   cursor: pointer;
 }
 
-.my-part__menu-moves {
+.my-part__menu-moves,
+.my-part__grid-size {
   display: grid;
   grid-template-columns: 1fr 1fr;
+}
+
+/* 格子の ⋯ の幅±・高さ±（上へ・下へと同じ2列。上下に線を引いて動かす項目と分ける） */
+.my-part__grid-size {
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* 今の大きさの行は2列をまたぐ（1マスに入ると「幅 ＋」の隣が「高さ －」にずれた、4b のファン評価 P2） */
+.my-part__grid-size .my-part__size-label {
+  grid-column: 1 / -1;
+  white-space: nowrap;
 }
 
 .my-part__menu button:disabled {
@@ -854,7 +866,8 @@
       linear-gradient(transparent, rgba(0, 0, 0, 0.12)) center bottom / 100% 8px no-repeat scroll;
   }
 
-  .my-dashboard__parts--sized .my-part__menu {
+  .my-dashboard__parts--sized .my-part__menu,
+  .my-dashboard__parts--grid .my-part__menu {
     min-width: 240px;
   }
 
@@ -959,11 +972,23 @@
     overflow: auto;
   }
 
-  /* 中身が切れていることを下の端の影で見せる（macOS はスクロールバーが触るまで出ない、ファン評価 P2）。端まで送ると消える */
-  .my-dashboard__parts--grid > .my-part > .my-part__body {
-    background:
-      linear-gradient(var(--surface-card), var(--surface-card)) bottom / 100% 24px no-repeat local,
-      radial-gradient(farthest-side at 50% 100%, var(--color-black-alpha-15), transparent) bottom / 100% 12px no-repeat scroll;
+  /* 中身が切れていることを下の端の影で見せる（macOS はスクロールバーが触るまで出ない、ファン評価 P2）。端まで送ると消える（data-more）。
+     本体の背景に描くと、自前の背景を持つ中身（表・図）に覆われて見えなかったので、部品の上の層に描く（4b の visual-designer P1） */
+  .my-dashboard__parts--grid > .my-part[data-more]::after {
+    position: absolute;
+    right: 12px;
+    bottom: 24px;
+    left: 12px;
+    height: 16px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--text-primary) 20%, transparent));
+    pointer-events: none;
+    content: "";
+  }
+
+  /* ⋯ を開いた部品はメニューを切らない（低い部品で「高さ ＋」「外す」が隠れた、4b の visual-designer P1） */
+  .my-dashboard__parts--grid > .my-part:has(.my-part__menu) {
+    z-index: 7;
+    overflow: visible;
   }
 
   .my-dashboard__parts--grid > .my-part--lifted {
