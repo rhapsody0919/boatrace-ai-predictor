@@ -90,10 +90,11 @@ export async function getAiPicksDay(date, { withFinish = false } = {}) {
   const predictions = assertNotCut(data ?? [], `outer_alert_predictions(${date}, p_win)`);
   const raceIds = predictions.map((p) => p.race_id);
   if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set() };
+  const resultSelect = withFinish ? "race_id, rank1, rank2, rank3, rank4, rank5, rank6, refund_boats" : "race_id, rank1";
   const [raceRows, timingRows, resultRows] = await Promise.all([
     fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
     fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", raceIds),
-    fetchAllByIn("race_results", withFinish ? "race_id, rank1, rank2, rank3, rank4, rank5, rank6, refund_boats" : "race_id, rank1", "race_id", raceIds),
+    fetchAllByIn("race_results", resultSelect, "race_id", raceIds),
   ]);
   const finished = new Set(resultRows.filter((r) => r.rank1 != null).map((r) => r.race_id));
   const races = new Map(
