@@ -18,6 +18,8 @@ export const MY_RACE_CARDS = Object.freeze([
   "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt",
   // 出走表。選んだ行（indicators）は isValid が見ない欄で、壊れた値は myEntryRows.js が「全部の行」として読む
   "myRace.entryTable",
+  // 枠別・コース別の切り替え（[1着率｜2連率｜3連率｜平均ST]）。選びは item の view に残る。上の4つは切り替えの無い個別
+  "myRace.course.stats",
 ]);
 
 /** 保存が無い人の既定の4つ（オーナー 2026-12-01: 直前情報 → 期別の勝率 → 今節の得点率と準優の目安 → モーター2連率） */

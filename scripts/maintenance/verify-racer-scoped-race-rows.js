@@ -296,7 +296,7 @@ check(
 );
 
 check(
-  "A14 出力の行のキー（BOA-1052 の表示用キーを追加、35個、順を含む）",
+  "A14 出力の行のキー（BOA-1052 の表示用キーを追加、winnerCourse を追加、36個、順を含む）",
   () => {
     assert.deepEqual(Object.keys(only({})), ROW_KEYS);
   },

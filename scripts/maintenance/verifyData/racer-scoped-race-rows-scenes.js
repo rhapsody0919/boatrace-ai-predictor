@@ -60,12 +60,12 @@ async function scene1() {
     },
   );
   await checkAsync(
-    "C2 出遅れフラグ（is_late_start）を含む列で race_start_timings を取り、結果は racer-scoped-race-stats-v12 のキャッシュに入る（旧版のキャッシュは使わない）",
+    "C2 出遅れフラグ（is_late_start）を含む列で race_start_timings を取り、結果は racer-scoped-race-stats-v13 のキャッシュに入る（旧版のキャッシュは使わない）",
     async () => {
       const fake = install();
-      // 旧版（v11）のキャッシュに入っていた古い形の値は返さない
+      // 旧版（v12）のキャッシュに入っていた古い形の値は返さない
       const stale = [{ stale: true }];
-      await withCache(`racer-scoped-race-stats-v11-${RACER}`, async () => stale);
+      await withCache(`racer-scoped-race-stats-v12-${RACER}`, async () => stale);
       const rows = await getRacerScopedRaceStats(RACER);
       assert.notDeepEqual(rows, stale);
       const stq = fake.calls.find((q) => q.table === "race_start_timings");
@@ -74,9 +74,9 @@ async function scene1() {
         "race_id, boat_number, start_timing, is_flying, is_late_start, finish_mark, entry_course",
       );
       assert.equal(rows.find((r) => r.raceId === S2).lateStartTiming, 1.99);
-      // 結果は v12 のキーに入っている（取り直さずに同じ値が返る）
-      const cached = await withCache(`racer-scoped-race-stats-v12-${RACER}`, () =>
-        Promise.reject(new Error("v12 のキャッシュに無い")),
+      // 結果は v13 のキーに入っている（取り直さずに同じ値が返る）
+      const cached = await withCache(`racer-scoped-race-stats-v13-${RACER}`, () =>
+        Promise.reject(new Error("v13 のキャッシュに無い")),
       );
       assert.deepEqual(cached, rows);
     },

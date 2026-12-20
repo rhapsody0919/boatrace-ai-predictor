@@ -122,7 +122,8 @@ export function AlertRow({ it, entries, result = null, labels = [] }) {
 }
 
 function AlertList({ items, entries, finish = null }) {
-  const labels = useRacerLabelsByRow(items, { rookie: false }); // 外枠の警報は新人の艇を除く（新人の札と食い違うので出さない）
+  const { labels, ready } = useRacerLabelsByRow(items, { rookie: false }); // 外枠の警報は新人の艇を除く（新人の札と食い違うので出さない）
+  if (!ready) return <ol className="outer-alert__list" aria-busy="true" style={{ minHeight: `${items.length * 5}rem` }} />;
   return (
     <ol className="outer-alert__list">
       {items.map((it) => (
@@ -257,6 +258,18 @@ function TodayCard({ items, entries, finish, compact }) {
         {` 全国の全レースの3着内は5号艇 ${BASE_TOP3[5]}・6号艇 ${BASE_TOP3[6]}。`}
       </p>
     </section>
+  );
+}
+
+/** /my の今日のボードの部品: 今日のアラートの1枚だけ（AI予想の節・新人・断りは別の部品か板の側。MyTodayAi.jsx が包む） */
+export function OuterAlertTodayPart() {
+  const data = useTodayAlerts();
+  if (data.status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  if (data.status === "error") return <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />;
+  return (
+    <div className="outer-alert">
+      <TodayCard items={data.items} entries={data.entries} finish={data.finish} compact={false} />
+    </div>
   );
 }
 

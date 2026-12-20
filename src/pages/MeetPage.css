@@ -141,3 +141,8 @@
     font-size: var(--font-size-pc-note);
   }
 }
+
+.meet-page__lead {
+  margin: 0 0 12px;
+  color: var(--text-primary);
+}

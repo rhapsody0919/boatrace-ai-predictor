@@ -1,7 +1,9 @@
 // 券種ごとのオッズの表（3連単・3連複・2連単系・単勝複勝）。RaceOddsListTabBody の render 関数を部品にしただけ
+import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import BoatBadge from "../BoatBadge";
 import { BlockHead, ColFoot } from "./OddsCells";
+import { OddsCompactContext } from "./oddsCompactContext";
 import {
   compositeOdds,
 } from "../../../utils/oddsMath";
@@ -11,6 +13,29 @@ import {
   triosOf,
   withPanelAfter,
 } from "./oddsListHelpers";
+
+// 詰めた並び（/my）: 1着のブロックの中を「2着-3着」の縦の一覧にする（合成・2単の行は出さない）
+function CompactBlock({ first, boats, nameByBoat, oddsButton }) {
+  const combos = boats
+    .filter((n) => n !== first)
+    .flatMap((second) => boats.filter((n) => n !== first && n !== second).map((third) => [second, third]));
+  return (
+    <section className="rol-block" data-boat={first}>
+      <BlockHead n={first} name={nameByBoat.get(first)} />
+      <div className="rol-compact-list" style={{ "--rol-list-rows": Math.ceil(combos.length / 2) }}>
+        {combos.map(([second, third]) =>
+          oddsButton(
+            `${first}-${second}-${third}`,
+            <>
+              <BoatBadge n={second} size="xs" />
+              <BoatBadge n={third} size="xs" />
+            </>,
+          ),
+        )}
+      </div>
+    </section>
+  );
+}
 
 // 3連単: 1着ブロック → 2着列 → 3着行（＋合成オッズ・2連単オッズ）
 function TrifectaTable({
@@ -27,6 +52,7 @@ function TrifectaTable({
   latestSnapshot,
 }) {
   const { t } = useTranslation();
+  const compact = useContext(OddsCompactContext);
   // 2連単オッズは、3連単と同じ時点の値を使う（別時刻の値が同じ列に並ばないように）。
   // ライブ表示中は2連単のライブ値（取得済みなら）、スナップショット表示中は同じ行の値
   // （2連単のページはチップを切り替えるまで取らないため、未取得の間はスナップショットの値を出す）
@@ -40,6 +66,8 @@ function TrifectaTable({
       null);
   const blocks = boats.map((first) => {
     const seconds = boats.filter((n) => n !== first);
+    // 詰めた並び（/my）: 1着のブロックの中を「2着-3着」の縦の一覧にする（合成・2単の行は出さない）
+    if (compact) return <CompactBlock key={first} first={first} boats={boats} nameByBoat={nameByBoat} oddsButton={oddsButton} />;
     return (
       <section className="rol-block" key={first}>
         <BlockHead n={first} name={nameByBoat.get(first)} />
@@ -89,7 +117,7 @@ function TrifectaTable({
   });
   const selectedFirst = selectedKey ? Number(selectedKey.split("-")[0]) : null;
   return (
-    <div className="rol-block-grid">
+    <div className={`rol-block-grid${compact ? " rol-block-grid--compact" : ""}`}>
       {withPanelAfter(blocks, boats.indexOf(selectedFirst), trendPanel())}
     </div>
   );
