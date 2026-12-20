@@ -11,7 +11,7 @@ import { termChartValues, termStartOf } from "../../pure/racerTermProgress.js";
 
 // 選手ページの成績・調子（RacerPerformanceStats）のカード（選手調子・平均ST・会場×枠番の固定時）と勝率の推移
 
-function FormCard({ formSummary }) {
+export function FormCard({ formSummary }) {
   return (
     <div className="racer-stat-card">
       <h3>全国勝率（約90日前との差）</h3>
