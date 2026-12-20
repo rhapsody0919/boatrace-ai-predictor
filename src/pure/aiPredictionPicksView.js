@@ -28,7 +28,7 @@ export function freq(rate) {
 }
 
 /** 割合の字: 10%未満は小数1桁（3連単・当てずっぽうの差が見えるように） */
-export const pctOf = (x) => (x < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%`);
+export const pctOf = (x) => (x === 0 ? "0%" : x < 0.1 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%`);
 
 /** 当たった割合 k/n が、比べる相手（割合 base。1号艇・固定の組なら件数 baseHit つき）と比べてどうか: "above" | "below" | "same" */
 export function compareTo(n, hit, base, baseHit) {
@@ -47,9 +47,9 @@ const REL_END = { above: "を上回っています", below: "を下回ってい�
  * 数字を使わない1文（数字は freq の中の頻度だけ）。versus は比べる相手 [{ label, rel }]（複数なら「、」でつなぎ、最後だけ文末の形）。
  * n が足りない・一度も当たっていないときもその旨を言う
  */
-export function tsumari({ subject, n, hit, versus, period = "この期間" }) {
+export function tsumari({ subject, n, hit, versus, period = "この期間では" }) {
   if (n < MIN_N) return "つまり、まだ件数が少なく、良し悪しは言えません。";
-  if (hit === 0) return `つまり、${period}では一度も当たっていません。`;
+  if (hit === 0) return `つまり、${period}一度も当たっていません。`;
   const tail = versus.map((v, i) => `${v.label}${(i === versus.length - 1 ? REL_END : REL_MID)[v.rel]}`).join("、");
   return `つまり、${subject.replace("{freq}", freq(hit / n))}、${tail}。`;
 }
@@ -64,7 +64,7 @@ function rowsOf(t, when) {
   const fav = FAV.map(([k, where]) => ({
     key: `fav-${k}`, label: `本命の${where}`, hit: t.fav[k], n, grey: n < MIN_N,
     versus: [{ label: ONE, hit: t.b1[k], n }],
-    text: tsumari({ subject: `${who}は{freq}${where}に来ていて`, period: when ?? undefined, n, hit: t.fav[k], versus: [{ label: ONE, rel: compareTo(n, t.fav[k], null, t.b1[k]) }] }),
+    text: tsumari({ subject: `${who}は{freq}${where}に来ていて`, period: when ? `${when}は` : undefined, n, hit: t.fav[k], versus: [{ label: ONE, rel: compareTo(n, t.fav[k], null, t.b1[k]) }] }),
   }));
   const combo = (key, name, hit, size, fixedHit, fixedName, noun) => {
     const base = 1 / size;
