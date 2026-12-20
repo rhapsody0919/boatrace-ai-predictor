@@ -7,6 +7,7 @@ import { supabase } from "./supabaseClient";
 import { fetchAllByIn, withCache } from "./core.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { normalizeRacerName } from "../utils/digestMetrics.js";
+import { isCountedResult } from "../pure/aiPredictionFavList.js";
 
 // 1日のレースは全国で多くて約200R。1000行で黙って切れたら投げる
 const DAY_ROW_CAP = 1000;
@@ -84,15 +85,16 @@ export async function getOuterAlertDay(date) {
  * 「今日の AI予想」の材料（全レースの p_win と、レースの情報・欠場）。アラートの無いレースも含む。組み立ては src/pure/todayAiPicks.js
  * @param {string} date JST の YYYY-MM-DD
  */
-export async function getAiPicksDay(date) {
+export async function getAiPicksDay(date, { withFinish = false } = {}) {
   const { data } = await supabase.from("outer_alert_predictions").select("race_id, p_win").eq("race_date", date).order("race_id");
   const predictions = assertNotCut(data ?? [], `outer_alert_predictions(${date}, p_win)`);
   const raceIds = predictions.map((p) => p.race_id);
   if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set() };
+  const resultSelect = withFinish ? "race_id, rank1, rank2, rank3, rank4, rank5, rank6, refund_boats" : "race_id, rank1";
   const [raceRows, timingRows, resultRows] = await Promise.all([
     fetchAllByIn("races", "race_id, venue_code, race_number, start_time, cancellation_status", "race_id", raceIds),
     fetchAllByIn("race_start_timings", "race_id, boat_number, finish_mark", "race_id", raceIds),
-    fetchAllByIn("race_results", "race_id, rank1", "race_id", raceIds),
+    fetchAllByIn("race_results", resultSelect, "race_id", raceIds),
   ]);
   const finished = new Set(resultRows.filter((r) => r.rank1 != null).map((r) => r.race_id));
   const races = new Map(
@@ -107,7 +109,12 @@ export async function getAiPicksDay(date) {
     ]),
   );
   const absentRaceIds = new Set(timingRows.filter((t) => t.finish_mark === ABSENT_MARK).map((t) => t.race_id));
-  return { predictions, races, absentRaceIds };
+  if (!withFinish) return { predictions, races, absentRaceIds };
+  // 昨日の本命の着順用: 着順（艇番→着）と選手名。結果の確定したレースの分だけ
+  // 朝の集計（outer_alert_daily.picks）と同じ条件で、返還のあるレース・1〜3着が揃わないレースは外す（母数をそろえる）
+  const counted = resultRows.filter(isCountedResult);
+  const entryRows = await fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", counted.map((r) => r.race_id));
+  return { predictions, races, absentRaceIds, finishByRace: finishMapOf(counted), entries: entryMapOf(entryRows) };
 }
 
 /** race_id→艇番→{name, grade}。名前の姓と名の間の空白（全角2つ等）は1つの全角にそろえる */

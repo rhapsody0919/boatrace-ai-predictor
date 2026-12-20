@@ -342,3 +342,69 @@ p.ai-pred__tsumari {
   margin: 0 0 0.25rem;
   font-size: 1rem;
 }
+
+/* 昨日の本命の着順（全レース）。折りたたみの中に、1レース1行・同じ高さで並べる */
+.ai-pred__favlist {
+  margin-top: 0.75rem;
+}
+.ai-pred__favlist > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  font-weight: bold;
+}
+.ai-pred__favlist > summary::before {
+  content: "▶";
+  font-size: 0.75em;
+}
+.ai-pred__favlist[open] > summary::before {
+  content: "▼";
+}
+/* 139行の一覧が節（PC では2列の片側）を伸ばしきらないよう、枠の中で読み進める */
+.ai-pred__favscroll {
+  max-height: 32rem;
+  overflow-y: auto;
+  border: 1px solid var(--border-hairline);
+  padding: 0 0.5rem;
+}
+.ai-pred__favclose {
+  min-height: 2.75rem;
+  margin: 0.5rem 0;
+  padding: 0 1.25rem;
+  cursor: pointer;
+}
+.ai-pred__favols {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ai-pred__favrow {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr auto;
+  gap: 0.1rem 0.5rem;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border-hairline);
+  color: inherit;
+  text-decoration: none;
+}
+.ai-pred__favrow * {
+  text-decoration: none;
+}
+.ai-pred__favboat {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ai-pred__favrank {
+  grid-column: 3;
+  grid-row: 1;
+}
+.ai-pred__favrank--in {
+  color: var(--text-primary);
+}

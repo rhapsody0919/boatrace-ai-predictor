@@ -127,7 +127,7 @@ test("取得に失敗した今日の節は「アラートなし」にせず失�
   await expect(page.getByTestId("ai-pred-yesterday").locator("li").first()).toBeVisible();
 });
 
-// 昨日のまとめ（AI予想タブの本命の1着・同じ日の1号艇の1着・数字を使わない「つまり」）。picks が無い日は出さない
+// 昨日のまとめ（AI予想タブの本命の1着・同じ日の1号艇の1着。「つまり」の文は出さない、オーナー 12/20）。picks が無い日は出さない
 const PRED = {
   p_win: [0.4, 0.2, 0.1, 0.1, 0.1, 0.1],
   p_top2: [0.5, 0.4, 0.3, 0.3, 0.3, 0.3],
@@ -137,7 +137,7 @@ const PRED = {
 };
 const picksOf = (races) => picksOfDay(Array.from({ length: races }, () => ({ finishOrder: [1, 2, 3, 4, 5, 6], prediction: PRED })));
 
-test("昨日のまとめ: 本命の1着の件数・1号艇との比べ・つまりの文。picks が無い日は出さない", async ({ page }) => {
+test("昨日のまとめ: 本命の1着の件数・1号艇との比べ。「つまり」の文は出さない", async ({ page }) => {
   await serve(page);
   await page.route("**/rest/v1/outer_alert_daily*", (route) => route.fulfill({ json: [{ ...DAILY[0], picks: picksOf(60) }] }));
   await page.goto("/ai-prediction");
@@ -145,7 +145,7 @@ test("昨日のまとめ: 本命の1着の件数・1号艇との比べ・つま�
   await expect(sum).toContainText("60レース中60回（100%）", { timeout: 30000 });
   await expect(sum).toContainText("アラートの有無によらず");
   await expect(sum).toContainText("同じ日に1号艇が1着: 同じ60レース中60回");
-  await expect(page.getByTestId("ai-pred-yesterday-tsumari")).toHaveText(/^つまり、昨日の本命はほぼ毎回1着に来ていて、1号艇を選び続けた場合との差ははっきりしません。$/);
+  await expect(page.getByTestId("ai-pred-yesterday")).not.toContainText("つまり");
 });
 
 test("昨日のまとめ: picks が無い日は出さず、一覧は出る", async ({ page }) => {
@@ -164,5 +164,4 @@ test("昨日のまとめ: アラートが0件の日も、全レースのまと�
   const yday = page.getByTestId("ai-pred-yesterday");
   await expect(yday).toContainText("昨日はアラートのレースがありませんでした", { timeout: 30000 });
   await expect(yday.getByTestId("ai-pred-yesterday-picks")).toContainText("40レース中0回（0%）");
-  await expect(page.getByTestId("ai-pred-yesterday-tsumari")).toHaveText("つまり、昨日は一度も当たっていません。");
 });
