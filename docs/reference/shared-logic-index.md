@@ -47,6 +47,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/favoriteRuns.js` | お気に入り選手の出走と、出走が無いときの会場表示（GS04-5）。 | venuesFromPredictions, venuesFromTodayRaces, buildFavoriteRuns, statLineOf, buildFavoritesFallback ほか5件 |
 | `src/pure/favorites.js` | キャッシュの全削除で消さない端末内のユーザー保存。 | parseFavorites, serializeFavorites, toggleRacer, toggleVenue, FAVORITES_KEY ほか1件 |
 | `src/pure/featuredRacePick.js` | /today「今日の注目レース」の選び方（オーナー承認 2026-12-19: 1号艇がいちばん崩れやすいレース）。 | pickStormRace, stormFeaturedRow, featuredRowOf |
+| `src/pure/fetchOnEnter.js` | 部品の「画面に入ったら取る」の判定（React・ブラウザに依らない純関数。見張り本体は src/hooks/useFetchOnEnter.js）。 | hasEntered, ENTER_ROOT_MARGIN |
 | `src/pure/finishPosition.js` | レース内順位の判定（純関数）。 | finishPositionOf |
 | `src/pure/grandPrixPeriodTrend.js` | グランプリの特集（/grandprix）の、出場18人の公式の期ごとの成績の推移（オーナー 2026-12-01「特集に足す」）。 | grandPrixPeriodTrend, countUpDown, stackLabels, GP_TREND_METRICS |
 | `src/pure/grandPrixPhase.js` | グランプリの特集（/grandprix）の日数の帯と金額の書き方（BOA-1724）。日付は JST の暦の日（YYYY-MM-DD）で数える。 | grandPrixPhase, formatYenMan |
@@ -190,6 +191,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/snsPostText.js` | — | buildPostText |
 | `src/pure/stFormat.js` | ST の公式の書き方（0.15 → 「.15」。小数2桁で先頭の 0 を落とす）。フライングの「F.01」の数字の側にも使う | formatStShort |
 | `src/pure/techniqueNames.js` | 決まり手の英語キー → 日本語の名前。展開予測（src/utils/turnPrediction.js）をやめた後も、データ出走表などの | TECHNIQUE_NAMES |
+| `src/pure/tenkaiMaterials.js` | 展開の材料カード（案A）の行の組み立て（純関数）。設計: docs/design/race-tenkai-materials/spec.md | buildTenkaiRows, MIN_RELIABLE_RUNS, OUTSIDE_MAKURI_REFERENCE |
 | `src/pure/tide.js` | 気象庁の潮位表（推算）の読みと、締切の時刻の潮位・位相（docs/design/data-gaps/db-draft.md §2）。 | parseTideLine, tideAtMinute, toStationDailyRow, fromStationDailyRow, TIDE_PHASES ほか1件 |
 | `src/pure/tideVenueView.js` | 会場ページ「潮と成績」の見せる値（docs/design/data-gaps/analysis/tide-display.md）。 | tideVenueView, barScaleMax, minuteOfClock, todayTide, TIDE_METRICS ほか1件 |
 | `src/pure/todayAiPicks.js` | トップと /today の「今日の AI予想」（承認モック版14、docs/design/outer-boats-alert/mock/approved.md … | listPicks, filterPicks, venuesOf |
@@ -204,6 +206,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/venueLead.js` | — | venueLeadOf |
 | `src/pure/venueMeetMotors.js` | 会場ページの「今節のモーター」の計算（BOA-1744。設計は docs/design/venue-meet-motors/plan.md、 | motorRates, monthsBetween, monthlyCumulative, meetCumulative, firstPointIndex ほか9件 |
 | `src/pure/venueModel.js` | — | makeVenue |
+| `src/pure/venueTrendToday.js` | /my の「今日の会場の傾向」（my.venueTrendToday）の行を組む純関数（design.md §8 の9）。 | buildVenueTrendRows |
 | `src/pure/venueUsualRates.js` | — | venueUsualRates |
 | `src/pure/venueWindRows.js` | 会場ページの特徴の節「風の向きと強さで、1コースの1着率は変わる？」の行を組む（会場の特徴のレーン、オーナー承認 2026-12-05）。 | venueWindRows, venueWaveRows, venueWindCompass, VENUE_WIND_SECTION_ID, VENUE_WIND_BIN_KEYS ほか4件 |
 | `src/pure/venueWindToday.js` | 会場ページの風の表（#wind）に、今日の風を上乗せする値を組む（会場の特徴のレーン。形は見本 v3、オーナー 2026-12-06「方位つきで作って」→「1行… | compassKeyOf, venueWindToday |
@@ -375,6 +378,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/liveOdds.js` | オッズのライブ取得（BOA-487）の純粋部分。api/odds/live.js から使う。 | validateLiveOddsQuery, isCanonicalLiveOddsSearch, liveOddsUrl, parseLiveOddsPage, badRequestResponse ほか11件 |
 | `scripts/lib/meetBoundaries.js` | 節（開催）の切り出しと、全レースの一括取得。 | buildMeets, fetchAllByRaceId |
 | `scripts/lib/mergeOrder.js` | マージ順の台帳。「PR 901 は 902 のマージ後に」という順序を、並行セッションのオーケストレーションが | ledgerPath, parseLedger, readLedger, writeLedger, prerequisitesOf ほか3件 |
+| `scripts/lib/migrationSql.js` | docs/db-migration/ の番号 n のマイグレーションの SQL を読む（PGlite の試験で当てるため）。 | migrationSql |
 | `scripts/lib/monthlyScheduleParser.js` | 月間スケジュール（boatrace.jp race/monthlyschedule）の全項目パーサー（純関数。ネットワーク・DB・fsに触れない） | buildMonthlyScheduleUrl, parseYm, listYms, parseMonthlySchedule, mergeMonthlySchedules ほか8件 |
 | `scripts/lib/moriartyBetJudge.js` | モリアーティの推奨（bet_recommendations.reasons）の照合のうち、3連単・3連複の部分（純粋関数）。 | judgeThreeBoatBet |
 | `scripts/lib/morningDigestFetch.js` | generate-morning-digest.js から字のまま移した DB の読み（ページング・レース・出走表・モーター・選手の成績・基準・コース別1着率・… | fetchMotorRaceCounts, fetchCourseWin |
@@ -844,7 +848,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/racerQueries.js` | — | fetchRacerEntriesSince, getRacerFormTrend, getRacerFormSummary, getRacerTechniqueProfile, getRacerAggregatedStats ほか5件 |
 | `src/services/racerQueries10.js` | — | getExhibitionReliabilityRuns |
 | `src/services/racerQueries11.js` | — | getAllRacersPeriodStatsForRank, RANK_PERIOD_COLUMNS |
-| `src/services/racerQueries12.js` | — | getRacerTechniqueRows |
+| `src/services/racerQueries12.js` | — | getRacerTechniqueRows, getRacerCourseExpected |
 | `src/services/racerQueries13.js` | — | getRacerRunsTables |
 | `src/services/racerQueries2.js` | — | getRacerVenueStats, getRacerScopedRaceStats, getRacerRaceHistory |
 | `src/services/racerQueries3.js` | — | getRacerBoatReturnRate, getStDeviationTrend, getExhibitionTimeTrend, getTodaysRacerFormRanking, getRaceTrifectaPayouts |
@@ -867,8 +871,9 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/venueQueries2.js` | — | getTodaysVenueRanking, getTodaysVenueRates, getVenueDaySummary, getVenueFirstWinRateRanking, getTopStartStats ほか2件 |
 | `src/services/venueQueries3.js` | — | getNigeSimulation, getNigeOutcomeDistribution, getExhibitionTimeTopStats, getVenueGradeBoatStats, getVenuesWithGradeStats ほか6件 |
 | `src/services/venueQueries4.js` | — | getCourseRateBaseline, getWakuNariBaseline |
+| `src/services/venueQueries5.js` | — | getTodaysVenueTrend |
 | `src/services/watsonService.js` | ワトソン予想 データ取得サービス | getWatsonModelInfo, getWatsonPredictions |
 
 ---
 
-対象 829 ファイル / export 4415 件。
+対象 834 ファイル / export 4424 件。

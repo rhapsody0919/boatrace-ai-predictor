@@ -263,6 +263,18 @@ function TodayCard({ items, entries, finish, compact }) {
   );
 }
 
+/** /my の今日のボードの部品: 今日のアラートの1枚だけ（AI予想の節・新人・断りは別の部品か板の側。MyTodayAi.jsx が包む） */
+export function OuterAlertTodayPart() {
+  const data = useTodayAlerts();
+  if (data.status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  if (data.status === "error") return <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />;
+  return (
+    <div className="outer-alert">
+      <TodayCard items={data.items} entries={data.entries} finish={data.finish} compact={false} />
+    </div>
+  );
+}
+
 /** 外枠・新人の2枚で断りを1つにする（同じ文が2枚の下に並んでいた）。2枚の取得が失敗・読み込み中でも出す */
 function Disclaimer() {
   return (

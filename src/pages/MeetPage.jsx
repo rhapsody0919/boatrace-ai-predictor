@@ -3,8 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
-import LoadingScreen from "../components/LoadingScreen";
 import DataFetchError from "../components/DataFetchError";
+import MeetLoading from "../components/meet/MeetLoading.jsx";
 import MeetRankingTable from "../components/meet/MeetRankingTable";
 import MeetQualifiersSection from "../components/meet/MeetQualifiersSection";
 import { getMeetPage } from "../services/meetQueries3.js";
@@ -89,12 +89,7 @@ function MeetPage() {
   } else if (failed) {
     body = <DataFetchError />;
   } else if (!page) {
-    body = (
-      <LoadingScreen
-        title={t("home.loadingTitle")}
-        description={t("home.loadingDesc")}
-      />
-    );
+    body = <MeetLoading venueName={venueName} startDate={startDate} />;
   } else if (state === "outOfScope") {
     body = (
       <div className="meet-page__message">

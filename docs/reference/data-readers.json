@@ -5,19 +5,19 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3807,
-    "filesWithAccess": 377,
-    "tableReaders": 1104,
+    "sourceFiles": 3829,
+    "filesWithAccess": 378,
+    "tableReaders": 1107,
     "tableWriters": 226,
     "rpcCallers": 72,
-    "nameMentions": 346,
+    "nameMentions": 350,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
     "notInSnapshot": 43,
     "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 88
+    "uncoveredFiles": 89
   },
   "tables": {
     "accuracy_cache": {
@@ -1801,7 +1801,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:332",
+          "ref": "src/services/racerQueries2.js:333",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -6703,7 +6703,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:338",
+          "ref": "src/services/racerQueries2.js:339",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -12117,7 +12117,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:325",
+          "ref": "src/services/racerQueries2.js:326",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -12188,6 +12188,12 @@
         },
         {
           "ref": "src/services/venueQueries2.js:147",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/venueQueries5.js:29",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13896,7 +13902,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:346",
+          "ref": "src/services/racerQueries2.js:347",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -14547,6 +14553,17 @@
             "sashi_365",
             "window_end"
           ]
+        },
+        {
+          "ref": "src/services/racerQueries12.js:37",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "course",
+            "makuri_expected",
+            "nige_expected",
+            "racer_id"
+          ]
         }
       ],
       "writers": [
@@ -14567,7 +14584,8 @@
           "readers": [
             "scripts/lib/morningDigestFetch.js:149",
             "scripts/lib/snsTodayDigestV3.js:113",
-            "src/services/racerQueries12.js:14"
+            "src/services/racerQueries12.js:14",
+            "src/services/racerQueries12.js:37"
           ],
           "writers": [],
           "sql": []
@@ -14576,7 +14594,8 @@
           "readers": [
             "scripts/lib/morningDigestFetch.js:149",
             "scripts/lib/snsTodayDigestV3.js:113",
-            "src/services/racerQueries12.js:14"
+            "src/services/racerQueries12.js:14",
+            "src/services/racerQueries12.js:37"
           ],
           "writers": [],
           "sql": []
@@ -14622,7 +14641,9 @@
           "sql": []
         },
         "nige_expected": {
-          "readers": [],
+          "readers": [
+            "src/services/racerQueries12.js:37"
+          ],
           "writers": [],
           "sql": []
         },
@@ -14639,7 +14660,9 @@
           "sql": []
         },
         "makuri_expected": {
-          "readers": [],
+          "readers": [
+            "src/services/racerQueries12.js:37"
+          ],
           "writers": [],
           "sql": []
         },
@@ -17994,7 +18017,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:319",
+          "ref": "src/services/racerQueries2.js:320",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -18100,6 +18123,16 @@
         },
         {
           "ref": "src/services/venueQueries3.js:329",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_date",
+            "race_id",
+            "venue_code"
+          ]
+        },
+        {
+          "ref": "src/services/venueQueries5.js:25",
           "op": "select",
           "via": "client",
           "columns": [
@@ -18404,6 +18437,7 @@
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18506,6 +18540,7 @@
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18587,6 +18622,7 @@
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18986,6 +19022,8 @@
         "scripts/analysis/stage1-condition-search/verify_m_eval.py:52",
         "scripts/analysis/stage1-condition-search/verify_m_groups.py:71",
         "scripts/analysis/stage1-condition-search/zb2_eval.py:77",
+        "scripts/analysis/wall-course23/extract-runs.py:25",
+        "scripts/analysis/wall-course23/extract-runs.py:29",
         "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:25",
         "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:29",
         "scripts/maintenance/delete-phantom-races.js:89",
@@ -27825,6 +27863,8 @@
         "scripts/analysis/k-course-st-rest-days/load_kb.py:17",
         "scripts/analysis/motor-trend-window/analyze.py:72",
         "scripts/analysis/motor-trend-window/analyze.py:90",
+        "scripts/analysis/wall-course23/extract-runs.py:24",
+        "scripts/analysis/wall-course23/extract-runs.py:28",
         "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:24",
         "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28",
         "scripts/ml/analogy/b1_win_s_vs_f.py:87",
@@ -32331,6 +32371,7 @@
     "scripts/analysis/stage1-condition-search/verify_m_eval.py",
     "scripts/analysis/stage1-condition-search/verify_m_groups.py",
     "scripts/analysis/stage1-condition-search/zb2_eval.py",
+    "scripts/analysis/wall-course23/extract-runs.py",
     "scripts/analysis/x-axes-sashi-makuri/extract-runs.py",
     "scripts/maintenance/guard_weakening/tests/test_verify_guard.py",
     "scripts/maintenance/guard_weakening/verify_guard.py",
