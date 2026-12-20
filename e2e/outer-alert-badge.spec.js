@@ -177,3 +177,13 @@ test("アラートで無いレースは見出しの札・出走表の印・タ�
   await expect(page.getByTestId("race-tab-alert-dot-aiPrediction")).toHaveCount(0);
   await expect(page.locator('[data-testid^="drt-alert-"]')).toHaveCount(0);
 });
+
+// 1日分の取得は localStorage に JSON で残る。復元した値（Map は壊れる）でも画面が落ちず、札が出る（#5310 の CI で全画面が白くなった）
+test("リロードしても（キャッシュから復元しても）画面は落ちず札が出る", async ({ page }) => {
+  await serveAlert(page);
+  await page.goto(`/race/${RACE_ID}`);
+  await expect(page.getByTestId("race-detail-alert-jump")).toBeVisible({ timeout: 30000 });
+  await page.reload();
+  await expect(page.getByTestId("race-detail-alert-jump")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('[data-tab-id="aiPrediction"]')).toBeVisible();
+});

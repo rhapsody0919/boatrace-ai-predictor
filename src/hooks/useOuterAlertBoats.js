@@ -18,7 +18,7 @@ export function useOuterAlertDay(date) {
     if (!on) return undefined;
     let alive = true;
     getOuterAlertBoatsDay(date)
-      .then((m) => alive && setByRace(m))
+      .then((entries) => alive && setByRace(new Map(entries)))
       .catch((error) => console.error("5号艇・6号艇アラートの札の元を読み込めませんでした:", error));
     return () => {
       alive = false;

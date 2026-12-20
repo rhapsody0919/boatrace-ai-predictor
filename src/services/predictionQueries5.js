@@ -83,7 +83,7 @@ export async function getOuterAlertDay(date) {
 }
 
 /**
- * その日のアラートのある艇 race_id→[5, 6のうち帯のある艇]。レース詳細の札・一覧の行の札用に、予測の行だけを1回で読む
+ * その日のアラートのある艇 [[race_id, [5, 6のうち帯のある艇]], …]（Map にしない: 下のキャッシュが JSON）。レース詳細の札・一覧の行の札用に、予測の行だけを1回で読む
  * （行ごとに別の要求を飛ばさない）。AI予想タブの頭の札と同じ判定（alertBoatsOf）で、中止・欠場は外さない＝タブの中身と同じレースに出る。
  * @param {string} date JST の YYYY-MM-DD
  */
@@ -98,12 +98,12 @@ export function getOuterAlertBoatsDay(date) {
         .eq("race_date", date)
         .order("race_id");
       const rows = assertNotCut(data ?? [], `outer_alert_predictions(${date}, 帯)`);
-      return new Map(
-        rows.flatMap((r) => {
-          const boats = alertBoatsOf(r).map((a) => a.boat);
-          return boats.length > 0 ? [[r.race_id, boats]] : [];
-        }),
-      );
+      // withCache は localStorage に JSON で残し、リロード後は復元した値を返す。Map は JSON で壊れる（{} になる）ので、
+      // 配列 [[race_id, 艇番の配列], …] で返し、Map にするのは呼び手（useOuterAlertBoats）
+      return rows.flatMap((r) => {
+        const boats = alertBoatsOf(r).map((a) => a.boat);
+        return boats.length > 0 ? [[r.race_id, boats]] : [];
+      });
     },
     5 * 60 * 1000,
   );
