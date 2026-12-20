@@ -5734,7 +5734,7 @@
       "base": "Boat 1, 90 days",
       "manshu": "Big payouts",
       "wait": "Awaiting results",
-      "note": "Compared with: boat 1 win rate, past 90 days",
+      "note": "Compared with: boat 1 first-place rate, past 90 days",
       "baseSub": "win rate (of {{races}}R)",
       "frac": "{{n}} of {{done}} races"
     }
