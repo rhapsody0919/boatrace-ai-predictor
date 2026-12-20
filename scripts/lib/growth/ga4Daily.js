@@ -103,6 +103,8 @@ export function pvWeekLines(ga4, gscPageDaily = []) {
     `- 今週の欠けた日: ${7 - days.size}`,
     line("全体 PV", "pv_total", "screenPageViews"),
     line("自然検索のセッションの PV（Organic Search。回遊を含む）", "pv_total", "screenPageViews", organic),
+    line("Direct 以外のチャネルの PV（配備の日の Direct の山を閾値なしで除く。UTM の無い SNS・PWA の起動も Direct なので、その分も外れる）", "pv_total", "screenPageViews", (r) => r.sessionDefaultChannelGroup !== "Direct"),
+    line("Direct の PV", "pv_total", "screenPageViews", (r) => r.sessionDefaultChannelGroup === "Direct"),
     line("ja 以外の PV", "pv_non_ja", "screenPageViews"),
     ...PAGE_TYPES.map((t) => line(`PV: ${t.name}`, `pv:${t.name}`, "screenPageViews")),
     line("google の自然検索の着地 sessions", "landing_total", "sessions"),
