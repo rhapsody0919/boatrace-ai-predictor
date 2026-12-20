@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import MyAddSheet from "../components/my/MyAddSheet.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
+import MyVenueTrendTodayPart from "../components/my/MyVenueTrendToday.jsx";
 import MyRaceBoard, { MyBoardTabs } from "../components/my/MyRaceBoard.jsx";
 import { useMyTabs } from "../hooks/useMyTabs.js";
 import {
@@ -89,6 +90,7 @@ const PART_COMPONENTS = {
   "my.formRanking": MyFormRankingPart,
   "my.gradeRacesToday": MyGradeRacesTodayPart,
   "my.venuesToday": MyVenuesTodayPart,
+  "my.venueTrendToday": MyVenueTrendTodayPart,
   "race.pins": MyRacePinsPart,
   "venue.courseFirstRate": MyVenueCourseFirstRatePart,
   "my.favoriteVenuesToday": MyFavoriteVenuesTodayPart,

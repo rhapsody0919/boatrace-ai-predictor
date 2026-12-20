@@ -5612,7 +5612,8 @@
         "my_favoriteRuns": "☆ 선수는 오늘 몇 R, 몇 번 보트인가",
         "my_favoriteVenuesToday": "☆ 경기장은 오늘 개최하는가",
         "racer_courseStats": "이 선수는 이 코스에서 강한가",
-        "venue_courseFirstRate": "이 경기장은 인코스가 강한가"
+        "venue_courseFirstRate": "이 경기장은 인코스가 강한가",
+        "my_venueTrendToday": "경주장별 오늘의 1번 보트 1착·만슈"
       }
     },
     "partsOf": {

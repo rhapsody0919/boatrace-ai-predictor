@@ -5612,7 +5612,8 @@
         "my_favoriteRuns": "☆的選手今日第幾場、幾號艇",
         "my_favoriteVenuesToday": "☆的場地今日是否開賽",
         "racer_courseStats": "此選手在這個水道強不強",
-        "venue_courseFirstRate": "這個場地內道強不強"
+        "venue_courseFirstRate": "這個場地內道強不強",
+        "my_venueTrendToday": "各賽場今日的1號艇第1名與萬舟"
       }
     },
     "partsOf": {
