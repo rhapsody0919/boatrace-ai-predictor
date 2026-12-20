@@ -32,6 +32,7 @@ import {
 import { buildMainTabs } from "./PredictionPanelTabs";
 import { useIsExhibited } from "../../hooks/useExhibitionCourseRows.js";
 import PredictionPanelBody from "./PredictionPanelBody";
+import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
 
 // データ出走表・枠番傾向・分析ツール群（レース前の予想材料）を隠すタブ。
 // 結果/直前情報/モータ情報/AI予想の各タブは、それぞれのタブ内で同種の情報を
@@ -84,6 +85,7 @@ function PredictionPanel({
   const { sixBoatPeriod, setSixBoatPeriod } = useSixBoatPeriod(analysisRaceId);
   const aiCopy = useAiCopyToast({ analysisRaceId, t, i18n, navigate });
   const exhibited = useIsExhibited(analysisRaceId);
+  const outerAlertBoats = useOuterAlertBoats(analysisRaceId);
 
   if (!prediction && !isAnalyzing) return null;
 
@@ -131,6 +133,7 @@ function PredictionPanel({
     venueCode,
     venueName,
     analysisRaceId,
+    outerAlertBoats,
     sixBoatPeriod,
     setSixBoatPeriod,
     officialUrl: buildOfficialUrl(venueCode, raceDate, selectedRace),

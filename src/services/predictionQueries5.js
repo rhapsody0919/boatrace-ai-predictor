@@ -8,6 +8,7 @@ import { fetchAllByIn, withCache } from "./core.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { normalizeRacerName } from "../utils/digestMetrics.js";
 import { isCountedResult } from "../pure/aiPredictionFavList.js";
+import { alertBoatsOf } from "../pure/outerAlertBands.js";
 
 // 1日のレースは全国で多くて約200R。1000行で黙って切れたら投げる
 const DAY_ROW_CAP = 1000;
@@ -79,6 +80,33 @@ export async function getOuterAlertDay(date) {
   );
   const absentRaceIds = new Set(timingRows.filter((t) => t.finish_mark === ABSENT_MARK).map((t) => t.race_id));
   return { predictions, races, absentRaceIds, entries: entryMapOf(entryRows), finishByRace };
+}
+
+/**
+ * その日のアラートのある艇 race_id→[5, 6のうち帯のある艇]。レース詳細の札・一覧の行の札用に、予測の行だけを1回で読む
+ * （行ごとに別の要求を飛ばさない）。AI予想タブの頭の札と同じ判定（alertBoatsOf）で、中止・欠場は外さない＝タブの中身と同じレースに出る。
+ * @param {string} date JST の YYYY-MM-DD
+ */
+export function getOuterAlertBoatsDay(date) {
+  return withCache(
+    `outer-alert-boats-day-${date}`,
+    async () => {
+      // 帯のある行だけを .or で絞らず、その日の帯の列だけ読んで画面側で絞る（1日約200行・列は3つ。偽の Supabase の試験が .or を持たない）
+      const { data } = await supabase
+        .from("outer_alert_predictions")
+        .select("race_id, alert5_band, alert6_band")
+        .eq("race_date", date)
+        .order("race_id");
+      const rows = assertNotCut(data ?? [], `outer_alert_predictions(${date}, 帯)`);
+      return new Map(
+        rows.flatMap((r) => {
+          const boats = alertBoatsOf(r).map((a) => a.boat);
+          return boats.length > 0 ? [[r.race_id, boats]] : [];
+        }),
+      );
+    },
+    5 * 60 * 1000,
+  );
 }
 
 /**

@@ -118,6 +118,9 @@ function aiPredictionTab(c) {
         ? "raceTabs.aiPrediction"
         : "raceTabs.inCaution",
     ),
+    // 5号艇・6号艇アラートのあるレースは、タブ名に点を1つ（札は見出しにも。オーナー 12/20）。読み上げの名前は alertDot
+    // i18n-allow: ja だけ（c.outerAlertBoats は ja のときだけ入る）
+    alertDot: c.outerAlertBoats?.length ? `${c.outerAlertBoats.join("・")}号艇アラート` : undefined,
     content: (
       <RaceAiPredictionTab
         prediction={prediction}
