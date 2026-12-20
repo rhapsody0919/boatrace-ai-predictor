@@ -1,0 +1,15 @@
+/* /my の選手の部品（MyRacerParts.jsx）。元の部品は選手ページ用の見出し（h2）を持つので、部品の中では小さく詰める
+ * pc: 変えない（中身は選手ページの部品のまま。幅と高さは部品の枠と格子が決める、design.md §2 の大きさの表） */
+.my-racer-part h2 {
+  margin: 8px 0 4px;
+  font-size: 15px;
+}
+
+/* 元の部品が何も描かなかったとき（今日走らない等）だけ、隣の1行を出す */
+.my-racer-slot:not(:empty) + .my-racer-slot__zero {
+  display: none;
+}
+
+.my-racer-form {
+  margin: 0;
+}
