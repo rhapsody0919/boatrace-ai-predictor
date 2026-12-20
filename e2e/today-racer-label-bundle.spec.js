@@ -99,3 +99,20 @@ test("札の材料の取得に失敗しても、外枠の一覧の行は札な�
   await expect(row).toBeVisible({ timeout: 30000 });
   await expect(row.locator(".rlb__chip")).toHaveCount(0);
 });
+
+test("札の材料が遅いと上限（1.5秒）の後に札なしで行を出し、届いたら札を足す", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await serve(page);
+  let release;
+  const gate = new Promise((r) => (release = r));
+  await page.route("**/rest/v1/rpc/get_racer_front_taking_counts*", async (route) => {
+    await gate;
+    await route.fulfill({ json: [7001, 5101].map((racer_id) => ({ racer_id, runs: 40, taken: 20 })) });
+  });
+  await page.goto("/today");
+  const row = page.getByTestId("outer-alert-today").locator("li").first();
+  await expect(row).toBeVisible({ timeout: 30000 });
+  await expect(row.locator(".rlb__chip")).toHaveCount(0);
+  release();
+  await expect(row.locator(".rlb__chip")).toHaveCount(2, { timeout: 30000 });
+});

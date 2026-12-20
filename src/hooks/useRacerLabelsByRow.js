@@ -15,15 +15,23 @@ export const racerLabelNote = ({ rookie = false } = {}) =>
  * 同じ日の先のレースの走が数に入らないだけで、2年分の割合は変わらない）、新人は登録期（rookie: false で省く）。
  * 札は補助表示なので、失敗は空（行は札なしで出す）。失敗は console に残す。
  * 戻りは { labels, ready }。取得中は ready: false で、使い手は一覧を出さず高さだけ取る（札が後から入って行が下へずれるのを防ぐ、
- * #5240 のファン評価 P2）。失敗は ready: true・札なし。新人の札（rookie: true）の材料は別に届くので ready に数えない（使い手は今は rookie: false だけ）
+ * #5240 のファン評価 P2）。待つのは LABEL_WAIT_MS まで。過ぎたら ready: true・札なしで行を出し、届いたら札を足す（そのときだけ行が動く）。失敗は ready: true・札なし。新人の札（rookie: true）の材料は別に届くので ready に数えない（使い手は今は rookie: false だけ）
  * @param {{race_id: string, boat: number}[]} rows
  * @param {{rookie?: boolean}} [opts] 新人だけの一覧・新人を除く外枠の一覧は新人の札を出さないので rookie: false
  */
 const EMPTY = new Map();
+/** 札の材料を待つ上限（ミリ秒。目安で根拠なし）。過ぎたら札なしで行を出し、届いたら札を足す */
+export const LABEL_WAIT_MS = 1500;
 export function useRacerLabelsByRow(rows, { rookie = true } = {}) {
   const raceIds = [...new Set(rows.map((r) => r.race_id))].sort();
   const key = raceIds.join(",");
   const [facts, setFacts] = useState({ key: "", map: EMPTY, inya: {} });
+  const [waitedKey, setWaitedKey] = useState("");
+  useEffect(() => {
+    if (!key) return undefined;
+    const timer = setTimeout(() => setWaitedKey(key), LABEL_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [key]);
   useEffect(() => {
     if (!key) return undefined;
     let cancelled = false;
@@ -43,7 +51,7 @@ export function useRacerLabelsByRow(rows, { rookie = true } = {}) {
   }, [key]);
   const racerIds = [...facts.map.values()].map((f) => f.racerId).filter(Boolean).map(String);
   const rookieYears = useRookieYears(rookie ? racerIds : []);
-  if (facts.key !== key) return { labels: EMPTY, ready: key === "" };
+  if (facts.key !== key) return { labels: EMPTY, ready: key === "" || waitedKey === key };
   const labels = new Map(
     rows.map((r) => {
       const f = facts.map.get(`${r.race_id}:${r.boat}`);
