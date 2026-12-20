@@ -1,4 +1,4 @@
-// /my のレースボードの部品の大きさ（案1.5、オーナー 2026-12-16）。PC（1440px）の ⋯ から幅（1/3・1/2・2/3・全幅）と高さ（1〜4段）を選ぶと、
+// /my のレースボードの部品の大きさ（案1.5、オーナー 2026-12-16）。PC（1440px）の ⋯ から幅（4 / 12・6 / 12・8 / 12・12 / 12。12列のうち何列か、4d で「1/3・1/2・2/3・全幅」から言い換え）と高さ（1〜4段）を選ぶと、
 // 部品の幅と高さが変わり、保存（item の span・rows、版1のまま）に残る。選ばない部品は今の2列（1/2・中身の高さ）のまま
 import { test, expect } from "./fixtures.js";
 
@@ -26,9 +26,9 @@ test("PC: 幅を全幅・1/3 に、高さを2段にすると部品の大きさ�
   const board = await page.getByTestId("my-race-board").boundingBox();
   const before = await box(page, FIRST);
   expect(Math.abs(before.width - (board.width - 12) / 2)).toBeLessThan(2); // 既定は1/2
-  await choose(page, FIRST, "全幅");
+  await choose(page, FIRST, "12 / 12");
   expect(Math.abs((await box(page, FIRST)).width - board.width)).toBeLessThan(2);
-  await choose(page, FIRST, "1/3");
+  await choose(page, FIRST, "4 / 12");
   expect(Math.abs((await box(page, FIRST)).width - (board.width - 24) / 3)).toBeLessThan(2);
   await choose(page, FIRST, "2段");
   expect(Math.abs((await box(page, FIRST)).height - 332)).toBeLessThan(2); // 2段=160×2＋隙間12
@@ -40,22 +40,22 @@ test("PC: 幅を全幅・1/3 に、高さを2段にすると部品の大きさ�
 
 test("1/2 と「自動」に戻すと欄が消え、狭い幅（768px）では大きさの選びも効きもしない", async ({ page }) => {
   await open(page, 1440);
-  await choose(page, FIRST, "2/3");
-  await choose(page, FIRST, "1/2（既定）");
+  await choose(page, FIRST, "8 / 12");
+  await choose(page, FIRST, "6 / 12（既定）");
   await choose(page, FIRST, "3段");
   await choose(page, FIRST, "自動（中身の高さ・既定）");
   expect((await stored(page)).items.find((it) => it.card === "myRace.before")).toEqual({ card: "myRace.before" });
   await choose(page, FIRST, "4段");
   await page.setViewportSize({ width: 768, height: 1000 });
   await part(page, FIRST).getByRole("button", { name: `${FIRST}のメニュー` }).click();
-  await expect(page.getByRole("menuitemradio", { name: "全幅" })).toBeHidden();
+  await expect(page.getByRole("menuitemradio", { name: "12 / 12" })).toBeHidden();
   expect((await box(page, FIRST)).height).toBeLessThan(600); // 4段（676px）の高さは当たらない
 });
 
 test("自動の部品は中身の高さを段に切り上げて吸着し、段を決めた部品は隣の部品に引かれて伸びない", async ({ page }) => {
   await open(page, 1440);
   const names = await page.getByTestId("my-race-board").locator(".my-part__title h2").allTextContents();
-  await choose(page, names[3], "1/3"); // 大きさを選んだ板だけ格子（段の吸着）で並べる。選ばない板は今まで通り同じ行の高さがそろう
+  await choose(page, names[3], "4 / 12"); // 大きさを選んだ板だけ格子（段の吸着）で並べる。選ばない板は今まで通り同じ行の高さがそろう
   await expect.poll(async () => {
     const hs = [];
     for (const n of names) hs.push((await box(page, n)).height);
