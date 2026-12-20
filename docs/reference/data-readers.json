@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3833,
+    "sourceFiles": 3837,
     "filesWithAccess": 378,
     "tableReaders": 1107,
     "tableWriters": 226,
@@ -19776,6 +19776,7 @@
         "in_caution_dispatch",
         "in_caution_health",
         "in_caution_today_health",
+        "indexnow_submit",
         "key_canary_dispatch",
         "kfile_sync",
         "morning_digest",
@@ -20356,6 +20357,7 @@
         "in_caution_dispatch",
         "in_caution_health",
         "in_caution_today_health",
+        "indexnow_submit",
         "key_canary_dispatch",
         "kfile_sync",
         "morning_digest",
@@ -30544,6 +30546,28 @@
       "job": "in_caution_today_health",
       "entry": "api/cron/in-caution-today-health.js",
       "reachableFiles": 32,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "indexnow_submit",
+      "entry": "api/cron/indexnow-submit.js",
+      "reachableFiles": 23,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
