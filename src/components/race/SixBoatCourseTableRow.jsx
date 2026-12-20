@@ -117,6 +117,32 @@ function RateCells({ row, text, diffTitle, isLocal, only }) {
   );
 }
 
+// 行の中身。取得中・失敗／進入0走の説明／率の3種
+function RowCells({ row, text, diffTitle, isLocal, only }) {
+  if (row.reliability === "loading" || row.reliability === "error") {
+    return <PendingCell reliability={row.reliability} text={text} span={only ? 2 : 4} />;
+  }
+  if (row.noEntry) {
+    return <NoEntryCells row={row} text={text} isLocal={isLocal} span={only ? 1 : 3} />;
+  }
+  return <RateCells row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} only={only} />;
+}
+
+// 行を選べるとき（onFocusBoat がある）の操作。/my の部品には選んだ艇を受ける先が無いので何も付けない
+function selectProps(boat, onFocusBoat) {
+  if (typeof onFocusBoat !== "function") return { style: { cursor: "default" } };
+  return {
+    tabIndex: 0,
+    onClick: () => onFocusBoat(boat),
+    onKeyDown: (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onFocusBoat(boat);
+      }
+    },
+  };
+}
+
 export default function SixBoatCourseTableRow({
   row,
   player,
@@ -127,35 +153,20 @@ export default function SixBoatCourseTableRow({
   onFocusBoat,
   only = null,
 }) {
-  const pending = row.reliability === "loading" || row.reliability === "error";
-  // onFocusBoat が無ければ行は選べない（/my の部品。選んだ艇を受ける先が無い）
   const selectable = typeof onFocusBoat === "function";
+  const focused = focusedBoat === row.boat;
   return (
     <tr
-      tabIndex={selectable ? 0 : undefined}
-      aria-selected={selectable ? focusedBoat === row.boat : undefined}
-      className={`${row.reliability !== "ok" ? "is-muted" : ""}${focusedBoat === row.boat ? " is-focused" : ""}`}
-      style={selectable ? undefined : { cursor: "default" }}
-      onClick={selectable ? () => onFocusBoat(row.boat) : undefined}
-      onKeyDown={selectable ? (event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onFocusBoat(row.boat);
-        }
-      } : undefined}
+      aria-selected={selectable ? focused : undefined}
+      className={`${row.reliability !== "ok" ? "is-muted" : ""}${focused ? " is-focused" : ""}`}
+      {...selectProps(row.boat, onFocusBoat)}
     >
       <th scope="row">
         <BoatBadge n={row.boat} size="xs" />{" "}
         <span translate="no">{player?.name?.replace(/\s+/g, "")}</span>
         <RacerGradeBadge grade={player?.grade} />
       </th>
-      {pending ? (
-        <PendingCell reliability={row.reliability} text={text} span={only ? 2 : 4} />
-      ) : row.noEntry ? (
-        <NoEntryCells row={row} text={text} isLocal={isLocal} span={only ? 1 : 3} />
-      ) : (
-        <RateCells row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} only={only} />
-      )}
+      <RowCells row={row} text={text} diffTitle={diffTitle} isLocal={isLocal} only={only} />
     </tr>
   );
 }

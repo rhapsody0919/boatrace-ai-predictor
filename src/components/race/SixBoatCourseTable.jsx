@@ -86,54 +86,74 @@ function PeriodSwitch({ period, onPeriodChange, range, text, hideLocal = false, 
   );
 }
 
+// 描く行と状態。当地の行は選手ごとの当社データ（scopedBefore）から作り、直近3期の取得を待たない（取得中・失敗は行ごとに出す）。
+// 直近3期の取得（会場の平均を含む）が済んでいなければ、平均と差は「—」のまま
+function useCourseRows({ stats, players, venueCode, scopedBefore, periodAnchor, isLocal }) {
+  const { status, rows, baseline } = stats;
+  const localRows = () =>
+    buildSixBoatLocalRows({ players, scopedByRacer: scopedBefore, venueCode, now: periodAnchor, baseline });
+  return {
+    status: isLocal ? "ready" : status,
+    rows: isLocal ? localRows() : rows,
+    range: periodRange(isLocal, baseline),
+  };
+}
+
+// 表の見出し。only があれば指標1つの列（/my の部品）
+function CourseHead({ only, isLocal, range, diffTitle, text }) {
+  const { t } = useTranslation();
+  const metricKey = only === "avgSt" ? "colAvgSt" : METRIC_COL[only];
+  const keys = only
+    ? ["colBoat", metricKey, "colEntries"]
+    : ["colBoat", "colWin", "colTop2", "colTop3", "colEntries"];
+  return (
+    <thead>
+      <tr>
+        {keys.map((key) => (
+          <th
+            key={key}
+            scope="col"
+            // 1着率の列は基準と比べる棒を入れるので広く取る（意味づけ 2026-11-26）
+            style={key === "colWin" ? { width: only ? "48%" : "34%" } : undefined}
+          >
+            {key === "colAvgSt" ? t("raceCard.periodLines.avgSt") : text(key)}
+            {key === "colWin" && (
+              <small className="six-boat-course-diff-head">
+                {diffTitle}
+                {/* 棒の読み方は「?」の中（plan.md §14、オーナー 2026-11-28）。当地は色を付けないので noteLocal のまま */}
+                {diffHintOf(isLocal, range, text)}
+              </small>
+            )}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
 /**
  * stats: useSixBoatCourseStats の戻り値（直近3期の行と平均。親の RaceWakuInfoTab が1艇ずつの表と共有する）。
  * period は親（PredictionPanel）の state。タブを移っても選んだ期間を保つ（BOA-1294）。
  * 当地の行は scopedBefore（レースより前の当社データ、選手ごと。undefined＝取得中・null＝失敗）から作る。
+ * only・metrics・onMetric・embedded は /my の部品用（指標1つ・切り替え・題と副題なしで行は選べない）
  */
-export default function SixBoatCourseTable({
-  stats,
-  players,
-  venueCode,
-  scopedBefore,
-  periodAnchor,
-  period = "recent3",
-  onPeriodChange,
-  focusedBoat,
-  onFocusBoat,
-  only = null,
-  metrics = null,
-  onMetric = null,
-  embedded = false,
-}) {
+export default function SixBoatCourseTable(props) {
+  const { players, period = "recent3", onPeriodChange, focusedBoat, onFocusBoat, only = null, metrics = null, onMetric = null, embedded = false } = props;
   const { t } = useTranslation();
   // PC（1200px 以上）は注を貼り付く箱の外へ出す（SixBoatCourseNotesPc が2列の下に置く）。/my の部品（embedded）は箱が無いので表の下に出す
   const notesOutside = useMinWidth(PC_MIN) && !embedded;
-  const { status: recentStatus, rows: recentRows, baseline } = stats;
   // 平均ST は直近3期だけ（当地の行は ST を持たない）。当地の選びが残っていても直近3期で描く
   const isLocal = period === "local" && only !== "avgSt";
   const text = (key, options) => t(`wakuInfo.sixBoat.${key}`, options);
-  // 当地の行は選手ごとの当社データ（scopedBefore）から作り、直近3期の取得を待たない（取得中・失敗は行ごとに出す）。
-  // 直近3期の取得（会場の平均を含む）が済んでいなければ、平均と差は「—」のまま
-  const status = isLocal ? "ready" : recentStatus;
-  const rows = isLocal
-    ? buildSixBoatLocalRows({
-        players,
-        scopedByRacer: scopedBefore,
-        venueCode,
-        now: periodAnchor,
-        baseline,
-      })
-    : recentRows;
-  const range = periodRange(isLocal, baseline);
+  const { status, rows, range } = useCourseRows({ ...props, isLocal });
   const diffTitle = text(isLocal ? "colDiffLocal" : "colDiff");
+  // /my の部品は行を選べないので「行を選ぶと…」の注（notePeriod・noteLocal）は出さず、少ない進入の注だけ。平均ST は率でないので注なし
+  const showNotes = !notesOutside && !(embedded && only === "avgSt");
   return (
     <section className={`six-boat-course${embedded ? " is-embedded" : ""}`}>
       {!embedded && <h3>{text("title")}</h3>}
       {!embedded && <p>{text("sub")}</p>}
-      {metrics && (
-        <MetricSwitch metrics={metrics} metric={only} onMetric={onMetric} text={text} />
-      )}
+      {metrics && <MetricSwitch metrics={metrics} metric={only} onMetric={onMetric} text={text} />}
       <PeriodSwitch
         period={isLocal ? "local" : "recent3"}
         onPeriodChange={onPeriodChange}
@@ -142,39 +162,12 @@ export default function SixBoatCourseTable({
         range={range}
         text={text}
       />
-      {status === "loading" ? (
-        <p className="rwit-loading">{t("wakuInfo.loading")}</p>
-      ) : status === "error" ? (
-        <p role="alert">{text("fetchError")}</p>
-      ) : (
+      {status === "loading" && <p className="rwit-loading">{t("wakuInfo.loading")}</p>}
+      {status === "error" && <p role="alert">{text("fetchError")}</p>}
+      {status === "ready" && (
         <>
           <table>
-            <thead>
-              <tr>
-                {(only
-                  ? ["colBoat", only === "avgSt" ? "colAvgSt" : METRIC_COL[only], "colEntries"]
-                  : ["colBoat", "colWin", "colTop2", "colTop3", "colEntries"]
-                ).map(
-                  (key) => (
-                    <th
-                      key={key}
-                      scope="col"
-                      // 1着率の列は基準と比べる棒を入れるので広く取る（意味づけ 2026-11-26）
-                      style={key === "colWin" ? { width: only ? "48%" : "34%" } : undefined}
-                    >
-                      {key === "colAvgSt" ? t("raceCard.periodLines.avgSt") : text(key)}
-                      {key === "colWin" && (
-                        <small className="six-boat-course-diff-head">
-                          {diffTitle}
-                          {/* 棒の読み方は「?」の中（plan.md §14、オーナー 2026-11-28）。当地は色を付けないので noteLocal のまま */}
-                          {diffHintOf(isLocal, range, text)}
-                        </small>
-                      )}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
+            <CourseHead only={only} isLocal={isLocal} range={range} diffTitle={diffTitle} text={text} />
             <tbody>
               {rows.map((row) => (
                 <SixBoatCourseTableRow
@@ -191,10 +184,7 @@ export default function SixBoatCourseTable({
               ))}
             </tbody>
           </table>
-          {/* /my の部品は行を選べないので「行を選ぶと…」の注（notePeriod・noteLocal）は出さず、少ない進入の注だけ。平均ST は率でないので注なし */}
-          {!notesOutside && !(embedded && only === "avgSt") && (
-            <SixBoatCourseNotes period={period} keys={embedded ? ["noteSample"] : undefined} />
-          )}
+          {showNotes && <SixBoatCourseNotes period={period} keys={embedded ? ["noteSample"] : undefined} />}
         </>
       )}
     </section>
