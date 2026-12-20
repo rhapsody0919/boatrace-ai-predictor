@@ -22,3 +22,25 @@ export function getRacerTechniqueRows() {
     (rows) => rows.some((r) => Number(r.runs_365) > 0),
   );
 }
+
+/**
+ * 展開の材料カード（docs/design/race-tenkai-materials）の縦線の期待。選手×実進入コースの
+ * nige_expected（1コース）・makuri_expected（2〜6コース。まくり1種の期待）を、racerId → コース → 行で返す。
+ * 最大6選手×6コース＝36行で 1000 行に届かない。失敗は client の throwOnError で例外になり、そのまま上へ。
+ * 行が無い選手・コースは索引に入らない（読み手が縦線を外す）
+ */
+export function getRacerCourseExpected(racerIds) {
+  const ids = [...new Set(racerIds.filter((id) => id != null).map(Number))].sort((a, b) => a - b);
+  if (ids.length === 0) return Promise.resolve({});
+  return withCache(`racer-course-expected-v1-${ids.join("-")}`, async () => {
+    const { data } = await supabase
+      .from("racer_course_technique_stats")
+      .select("racer_id, course, nige_expected, makuri_expected")
+      .in("racer_id", ids);
+    const byRacer = {};
+    for (const row of data ?? []) {
+      (byRacer[row.racer_id] ??= {})[row.course] = row;
+    }
+    return byRacer;
+  });
+}
