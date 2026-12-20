@@ -21,7 +21,7 @@ const METRICS = [
   { key: "winRate", group: "勝つ力", name: "勝率", fmt: (v) => v.toFixed(2), unit: (n) => `${n}走` },
   { key: "top2Rate", group: "勝つ力", name: "2連対率", fmt: floor1, unit: (n) => `${n}走` },
   { key: "avgSt", group: "スタート", name: "平均ST", fmt: (v) => v.toFixed(2), unit: (n) => `小さいほど速い・${n}走` },
-  { key: "course1Win", group: "コース別", name: "1コースの1着率", fmt: floor1, unit: (n, v) => `この期・1コース${n}走中1着${Math.round(v * n)}回` },
+  { key: "course1Win", group: "コース別", name: "1コースの1着率", fmt: floor1, unit: (n, v) => `この期・1コース${n}走中${Math.round(v * n)}走` },
 ];
 
 const HINTS = {

@@ -112,7 +112,7 @@ export function MyRacerMeetStandingPart({ params }) {
     );
   }
   return (
-    <Frame racerId={racerId} status={runs.status} retry={runs.retry} zero="今日は出走がありません。次の出走は選手ページで見られます。" />
+    <Frame racerId={racerId} status={runs.status} retry={runs.retry} zero="今日は出走がありません。" />
   );
 }
 
