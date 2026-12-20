@@ -26,6 +26,24 @@
 4. 戻し: 値から `aiPrediction` を外して再配備
 - 時期: title・meta を固定した 1/4 の SEO の読みと**同じ週は避ける**（`/ai-prediction` は Google に未認識で、トップの測りへの混ざりは小さい見込みだが、未検証）。オーナーの判断
 
+## 2.1 トップ・/today・/ai-prediction の対象の表（コードで確かめた、2026-12-20 23:35 の追加の事実を受けて）
+
+追加の事実（マーケ、一般のブラウザの UA で `curl` 各1回）: 生の title は `/`・`/ai-prediction`・`/today` の3つとも同じ（トップの title）、canonical の link は3つとも無い。
+
+head を差し込む対象（`src/pure/pageHead.js` の `pageHeadRoute`・`pageHeadListRoute`・`pageHeadApiRoute`）:
+
+| 種類 | パス | 材料 | 効かせる操作 |
+|---|---|---|---|
+| `aiPrediction` | `/ai-prediction` | 要らない（定数） | `PAGE_HEAD_KINDS` に足す |
+| `pastVenue` | `/races/{日}/{会場}` | URL だけ | 同上 |
+| `racesIndex`・`dateList` | `/races`・`/races/{日}` | 要らない | 同上 |
+| `venue`・`race`・`racer`・`meet` | `/venue/N`・`/race/{id}`・`/racer/{4桁}`・節 | `/api/page-head` | 同上 |
+
+- **`/` と `/today` はこの表に無い**（`pageHeadRoute` 等が null を返す。`grep` でも `today` の種類は無い）。**対象外で、環境変数を足しても効かない**。ADR-0114 決定1が「トップ・/today・ブログ・言語版は第1段に入れない」と決めたため（トップは title が `index.html` と同じ）。マウントの後に React が title・canonical を書き換える（`MorningDataDigest.jsx` の `useSocialMeta`・`<title>`・`canonical`）
+- `/ai-prediction` は**対象だが切れている**（上の2。`PAGE_HEAD_KINDS` の値は未検証）
+- canonical が3つとも無いのは、`index.html` に静的な canonical が無い設計（ADR-0084・`seo-architecture-constraints.md`）。ページごとの canonical は差し込みか React が足す
+- 含意: `/today` の生の title・canonical を変えるには、**新しい種類（`today`）を表に足す変更**が要る。これは「title・meta は変えない（1/4 まで）」の制約の対象で、1/4 の読みの後の別の票。本文の差し込み（`design.md`）は head を変えない
+
 ## 3. トップ・/today の生の HTML から /ai-prediction への内部リンク
 
 - マーケの知らせは「内部リンクは `OuterAlertSection.jsx:392` の1本だけ」。**コードでは1本ではない**。画面（JS の後）には次がある:
