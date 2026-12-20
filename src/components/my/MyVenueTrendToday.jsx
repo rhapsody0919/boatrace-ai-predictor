@@ -13,19 +13,21 @@ import "./MyVenueTrendToday.css";
 /**
  * /my の今日のボードの部品「今日の会場の傾向」（my.venueTrendToday、design.md §8 の9）。
  * 開催場ごとに、確定 n/総R・今日の1号艇の1着・直近1年の1コースの1着率との差・万舟率を出す。
- * 色で良し悪しは言わない（差は符号つきのポイントだけ。「いつも」とも書かない）。母数は各セルの下に n/m で出す
+ * 色で良し悪しは言わない（差は符号つきのポイントだけ。「いつも」とも書かない）。件数（6R中4R）を主に出し、率は小さい灰の字で添える
  */
 
 const pct = (n) => (n === null ? "—" : `${n.toFixed(1)}%`);
 const signed = (n) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${Math.abs(n).toFixed(1)}`;
 
-function Cell({ label, value, sub }) {
+/** 件数（value）を主に、率（rate）は小さい灰の字で添える。1日の会場は常に30R未満なので率は主にしない（取りまとめ 12/20） */
+function Cell({ label, value, rate, sub }) {
   return (
     <div className="my-vtrend__cell">
       <dt>{label}</dt>
       <dd>
         <b>{value}</b>
-        <span>{sub}</span>
+        {rate && <span className="my-vtrend__rate">{rate}</span>}
+        {sub && <span>{sub}</span>}
       </dd>
     </div>
   );
@@ -54,8 +56,9 @@ function VenueRow({ row }) {
       <dl className="my-vtrend__cells">
         <Cell
           label={t("myBoard.venueTrend.boat1")}
-          value={pct(row.boat1Rate)}
-          sub={none ? t("myBoard.venueTrend.wait") : t("myBoard.venueTrend.frac", { n: row.boat1Wins, done: row.done })}
+          value={none ? "—" : t("myBoard.venueTrend.frac", { n: row.boat1Wins, done: row.done })}
+          rate={none ? null : pct(row.boat1Rate)}
+          sub={none ? t("myBoard.venueTrend.wait") : null}
         />
         <Cell
           label={t("myBoard.venueTrend.base")}
@@ -64,8 +67,9 @@ function VenueRow({ row }) {
         />
         <Cell
           label={t("myBoard.venueTrend.manshu")}
-          value={pct(row.manshuRate)}
-          sub={row.payoutCount === 0 ? t("myBoard.venueTrend.wait") : t("myBoard.venueTrend.frac", { n: row.manshuCount, done: row.payoutCount })}
+          value={row.payoutCount === 0 ? "—" : t("myBoard.venueTrend.frac", { n: row.manshuCount, done: row.payoutCount })}
+          rate={row.payoutCount === 0 ? null : pct(row.manshuRate)}
+          sub={row.payoutCount === 0 ? t("myBoard.venueTrend.wait") : null}
         />
       </dl>
       {!none && <p className="my-vtrend__diff">{diffSub}</p>}
