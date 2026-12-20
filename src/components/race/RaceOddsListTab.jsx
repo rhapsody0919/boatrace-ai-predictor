@@ -47,8 +47,8 @@ import {
 } from "./RaceOddsListTabDerived";
 import { OddsListView } from "./RaceOddsListTabView";
 
-// betTypeId・onBetTypeChange は券種の選びを外（/my の部品の保存）で持つとき。hideDisclaimer は断りを外が部品の下に固定するとき
-function RaceOddsListTabBody({ raceId, raceStartTime, players, betTypeId: heldBetTypeId, onBetTypeChange, hideDisclaimer }) {
+// resetKey が変わったら開いている推移を閉じる（/my で1着を切り替えたとき、前の組の推移が別の1着の表の上に残らない）。betTypeId・onBetTypeChange は券種の選びを外（/my の部品の保存）で持つとき。hideDisclaimer は断りを外が部品の下に固定するとき
+function RaceOddsListTabBody({ raceId, raceStartTime, players, betTypeId: heldBetTypeId, onBetTypeChange, hideDisclaimer, resetKey }) {
   const { t } = useTranslation();
   const {
     snapshotState,
@@ -66,6 +66,11 @@ function RaceOddsListTabBody({ raceId, raceStartTime, players, betTypeId: heldBe
     startLiveFetch,
   } = useOddsListState({ raceId, raceStartTime });
 
+  const [seenResetKey, setSeenResetKey] = useState(resetKey);
+  if (seenResetKey !== resetKey) {
+    setSeenResetKey(resetKey);
+    setSelectedKey(null);
+  }
   const betTypeId = heldBetTypeId ?? ownBetTypeId;
   const betType = BET_TYPES.find((b) => b.id === betTypeId) ?? BET_TYPES[0];
   const livePages = liveState.raceId === raceId ? liveState.pages : {};
