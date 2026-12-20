@@ -1,7 +1,7 @@
 /**
  * /ai-prediction の「当たった割合」の表。設計: docs/design/ai-prediction-page/db-draft.md、モック mock-redesign-2026-12-17（オーナー承認 12/18）。
  * AI予想タブの朝の見込み（締切の後は書き換えない）が実際にどのくらい当たったかを、外れも含む全レースの件数で出す。
- * 数字の直後に、数字を使わない「つまり、〜」の1文を添える（オーナー 12/18）。回収率はここでは出さない（畳んだ「回収率について」）。
+ * 「つまり、〜」の文は出さない（オーナー 12/20）。回収率はここでは出さない（畳んだ「回収率について」）。
  */
 // i18n-allow-file: /ai-prediction は ja 専用のページ
 import { useEffect, useState } from "react";
@@ -43,7 +43,6 @@ function Versus({ v }) {
 
 function PicksBody({ view }) {
   const versions = Object.keys(view.versions);
-  const few = view.n < MIN_N;
   return (
     <>
       <p className="ai-pred__lead">
@@ -62,12 +61,10 @@ function PicksBody({ view }) {
                 <td className={r.grey ? "ai-pred__grey" : undefined}>{pctOf(r.hit / r.n)}</td>
                 <td>{r.versus.map((v) => <Versus key={v.label} v={v} />)}</td>
               </tr>
-              {!few && <tr className="ai-pred__tsumari"><td colSpan={4} data-testid="ai-pred-picks-tsumari">{r.text}</td></tr>}
             </tbody>
           ))}
         </table>
       </div>
-      {few && <p className="ai-pred__tsumari" data-testid="ai-pred-picks-tsumari">{view.rows[0].text}</p>}
       {view.small.length > 0 && (
         <p className="ai-pred__fine">件数の少ない日（{view.small.map((d) => `${mdOf(d.date)}は${d.n}レース`).join("、")}）も含めています。</p>
       )}
