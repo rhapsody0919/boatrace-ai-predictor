@@ -1,5 +1,5 @@
 // /my の「今日の会場の傾向」の並び（design.md §8 の9）。開催場の数を1・2・多数（12）に差し替えても、
-// 横にはみ出さず、カードが部品の枠の中に収まり、3つの値の札と値が切れない。races と race_results は偽の応答
+// 横にはみ出さず、カードが部品の枠の中に収まり、3つの値の札と値が切れない。races・race_results・venues は偽の応答
 import { test, expect, e2eTodayJST } from "../fixtures.js";
 
 const KEY = "boatai-user:layout:my";
@@ -27,6 +27,9 @@ for (const count of [1, 2, 12]) {
       localStorage.setItem("boatai:cookie-consent", "rejected");
       localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "my.venueTrendToday" }] }));
     }, { KEY });
+    // 比べる値（venues の直近90日の1号艇の1着率）。件数ぶんの会場に、母数つきで返す
+    const venues = Array.from({ length: count }, (_, i) => ({ code: i + 1, name: `v${i + 1}`, avg_first_win_rate: 0.5, avg_first_win_rate_race_count: 800 }));
+    await page.route(/\/rest\/v1\/venues\?/, (route) => route.fulfill({ json: venues }));
     await page.route(/\/rest\/v1\/races\?/, (route) => route.fulfill({ json: races }));
     await page.route(/\/rest\/v1\/race_results\?/, (route) => route.fulfill({ json: results }));
     await page.goto("/my", { waitUntil: "domcontentloaded" });
