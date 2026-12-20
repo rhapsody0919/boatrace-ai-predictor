@@ -47,13 +47,14 @@ export function hasNewerPos(items) {
   return (items ?? []).some((it) => isInt(it?.pc?.v) && it.pc.v > POS_VERSION);
 }
 
-/** 部品ごとの最小と既定（sizing(card) → { minW?, minH?, defH? }）。無ければ 1列・H_MIN・DEFAULT_H */
+/** 部品ごとの最小と既定（sizing(card) → { minW?, minH?, defW?, defH? }）。無ければ 1列・H_MIN・DEFAULT_W・DEFAULT_H（defW は span の無い item の幅） */
 function limitsOf(item, sizing) {
   const s = sizing?.(item.card) ?? {};
   return {
     minW: clamp(s.minW ?? 1, 1, COLS),
     minH: clamp(s.minH ?? H_MIN, H_MIN, H_MAX),
     defH: clamp(s.defH ?? DEFAULT_H, H_MIN, H_MAX),
+    defW: clamp(s.defW ?? DEFAULT_W, 1, COLS),
   };
 }
 
@@ -61,7 +62,7 @@ function limitsOf(item, sizing) {
 function seedSize(item, lim) {
   const { span, rows } = sizeOf(item);
   return {
-    w: Math.max(lim.minW, span ? SPAN_W[span] : DEFAULT_W),
+    w: Math.max(lim.minW, span ? SPAN_W[span] : lim.defW),
     h: Math.max(lim.minH, rows ? rowsToH(rows) : lim.defH),
   };
 }
