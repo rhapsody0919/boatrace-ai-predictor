@@ -67,7 +67,7 @@ export default function MyRaceOdds({ raceId, item }) {
   else if (!entered || !race?.players?.length) {
     body = (
       <p className="my-part-loading my-odds__wait" aria-busy={loading || !entered || undefined}>
-        {t(loading || !entered ? "myBoard.raceBody.odds.loading" : "myBoard.raceBody.odds.empty")}
+        {t(loading || !entered ? "myBoard.raceBody.odds.loading" : "myBoard.raceBody.entry.empty")}
       </p>
     );
   } else {
