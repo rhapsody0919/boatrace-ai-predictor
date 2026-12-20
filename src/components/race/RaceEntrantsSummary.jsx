@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import RacerLink from "./assist/RacerLink";
 import BoatBadge from "./BoatBadge";
@@ -13,45 +12,10 @@ import {
   FRONT_TAKING_MIN_RUNS,
 } from "../../utils/frontTaking.js";
 import { entrantRowsOf } from "../../utils/raceEntrants";
-import { getRaceFrontTakingByRacer } from "../../services/racerQueries6.js";
+import { useInyaRacerIds } from "../../hooks/useInyaRacerIds.js";
 import { useRootClass } from "../../hooks/useRootClass";
 import { OPEN_SITE_FEEDBACK_EVENT } from "../siteFeedback/openEvent";
 import "./RaceEntrantsSummary.css";
-
-// 札の対象の選手と、その前付けの件数（母数の走・前付けの走）。DB 側で数えた前付けの件数（getRaceFrontTakingByRacer、6選手で1回）を使い、このレースより前の走で判定する。
-// 結果は「raceId:racerId」→ 件数の表で持ち、別のレースの値を混ぜない。取得に失敗したら札なし（欄そのものは崩さない）
-function useInyaRacerIds(rows, raceId) {
-  const [found, setFound] = useState(() => new Map());
-  const racerKey = rows.map((r) => r.racerId ?? "").join(",");
-  useEffect(() => {
-    const racerIds = racerKey.split(",").filter(Boolean);
-    if (!raceId || racerIds.length === 0) return undefined;
-    let cancelled = false;
-    getRaceFrontTakingByRacer(racerIds, raceId)
-      .then((byRacer) => {
-        if (cancelled) return;
-        const inya = racerIds.filter((racerId) => byRacer[racerId]?.isInya);
-        if (inya.length === 0) return;
-        setFound(
-          (prev) =>
-            new Map([
-              ...prev,
-              ...inya.map((racerId) => [
-                `${raceId}:${racerId}`,
-                { runs: byRacer[racerId].runs, taken: byRacer[racerId].taken },
-              ]),
-            ]),
-        );
-      })
-      .catch((err) => {
-        console.error("前付けの傾向の取得エラー:", err?.message);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [racerKey, raceId]);
-  return found;
-}
 
 /**
  * レース詳細のタブの上に置く出走6艇の1〜2行（BOA-1189 GS01-c）。艇番・選手名（/racer/N へのリンク）・級別だけ。
