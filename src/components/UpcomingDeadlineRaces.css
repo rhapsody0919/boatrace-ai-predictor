@@ -70,6 +70,7 @@
   justify-content: space-between;
 }
 
+/* 会場・R は縮めない。札は幅が足りないとき字を省略で詰める（768〜1199px の3列では会場・R が消え札が締切に重なった、ファン評価2周目） */
 .upcoming-deadline__race-group {
   display: flex;
   align-items: center;
@@ -77,9 +78,18 @@
   min-width: 0;
 }
 
-.upcoming-deadline__race {
+.upcoming-deadline__race-group .in-caution-badge {
+  flex-shrink: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* 上の段を高くして下の段（艇番の箱）を削らない（64px の固定の高さ） */
+  padding: 0 8px;
+  line-height: 1.3;
+}
+
+.upcoming-deadline__race {
+  flex-shrink: 0;
   font-size: 1rem;
   font-weight: 700;
 }
