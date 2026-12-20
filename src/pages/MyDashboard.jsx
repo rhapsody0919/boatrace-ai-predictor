@@ -18,6 +18,7 @@ import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { TOAST_MS, useDragOrder, useLayoutActions } from "../hooks/useMyBoardEdit.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey } from "../pure/indicatorLayout.js";
+import { MyRacerRankPart, MyRacerMeetStandingPart, MyRacerPeriodTrendPart, MyRacerRecentRunsPart, MyRacerFormPart, MyRacerNewsPart } from "../components/my/MyRacerParts.jsx";
 import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE } from "../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../pure/myRaceParts.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
@@ -55,12 +56,20 @@ const partName = (item, t) => {
   return t(nameKey(item.card));
 };
 
+// 選手の部品の「詳しく →」の先（選手ページの同じ節。今節は節の印が無いのでページの頭）
+const RACER_ANCHOR = {
+  "racer.rank": "#racer-rank", "racer.meetStanding": "", "racer.periodTrend": "#racer-official",
+  "racer.recentRuns": "#racer-race-list", "racer.form": "#racer-stats", "racer.news": "#racer-news",
+};
+
 /** 「詳しく →」の行き先。主語のある部品はその主語のページ */
 const detailPath = (item) => {
   // 会場ページの「コース別成績と特徴」の節へ（VENUE_COURSE_SECTION_ID。ファン評価 #4236 の P2）
   if (item.card === "venue.courseFirstRate") return `/venue/${item.params.venueCode}#venue-course-section`;
   // 選手ページの「進入コース別成績（公式）」の節へ（選手ページの RACER_COURSE_SECTION_ID。ファン評価 T4b P3）
   if (item.card === "racer.courseStats") return `/racer/${item.params.racerId}#racer-course-section`;
+  const racerAnchor = RACER_ANCHOR[item.card];
+  if (racerAnchor !== undefined) return `/racer/${item.params.racerId}${racerAnchor}`;
   return DETAIL_PATH[item.card];
 };
 
@@ -100,6 +109,12 @@ const PART_COMPONENTS = {
   "venue.courseFirstRate": MyVenueCourseFirstRatePart,
   "my.favoriteVenuesToday": MyFavoriteVenuesTodayPart,
   "racer.courseStats": MyRacerCourseStatsPart,
+  "racer.rank": MyRacerRankPart,
+  "racer.meetStanding": MyRacerMeetStandingPart,
+  "racer.periodTrend": MyRacerPeriodTrendPart,
+  "racer.recentRuns": MyRacerRecentRunsPart,
+  "racer.form": MyRacerFormPart,
+  "racer.news": MyRacerNewsPart,
 };
 
 /** 部品の中身 */
