@@ -4845,7 +4845,7 @@
     "exReliabilityUpper": "Share of this racer's last 90 days of races, where the exhibition time ranked 1st-2nd among the 6 boats, that finished in the top 3 (\"14 of 20 races\" = 14 of the 20 races in this group finished in the top 3). Below 30 races overall, or 10 in this group, only the count is shown (rule of thumb). It does not say the exhibition is reliable, and it is not yet compared with the national rate at the same rank. Motor and course differences are not adjusted.",
     "exReliabilityLower": "Same as the row above, for races where the exhibition time ranked 5th-6th. Read the two rows together to see whether the top-3 share differs by exhibition rank",
     "exStGap": "Average of race ST minus exhibition ST over the last 90 days. Positive means the race ST was later, negative earlier (flying, late starts and races missing either ST are excluded). Below 30 races only the count is shown. Exhibition ST has little effect on finishing order (our past data), so it is not tied to finish.",
-    "myVenueTrendToday": "Today's \"Boat 1 1st-place rate\" is the share of settled races won by boat 1 (actual entry courses are not known on the day, so boats are tallied by number). \"Course 1, past year\" is the course-1 win rate on the venue page, tallied by course, so it differs slightly when boats start from other courses. The difference is today's rate minus the past-year rate in points, and is hidden for venues with fewer than {{min}} settled races (a rule of thumb, not backed by data). With few settled races, a gap of a few races can be large by chance. \"Big-payout rate\" is the share of trifecta payouts of 10,000 yen or more among races with a payout. These are past rates and do not guarantee today's results."
+    "myVenueTrendToday": "Today's \"Boat 1 wins\" is the number of settled races won by boat 1, and the small gray figure is that count as a share (boats are tallied by number, since entry courses are not known on the day). \"Boat 1, 90 days\" is the share of the venue's settled races in the past 90 days won by boat 1, tallied the same way (the number in parentheses is the number of races). With few settled races, a share can swing widely by chance, so no difference is shown. \"Big payouts\" counts trifecta payouts of 10,000 yen or more, out of the races with a payout. These are past rates and do not guarantee today's results."
   },
   "termMeanings": {
     "accidentRate": {
@@ -5731,15 +5731,13 @@
     },
     "venueTrend": {
       "done": "{{done}} of {{total}}R settled",
-      "boat1": "Boat 1 1st-place rate",
-      "base": "Course 1, past year",
-      "manshu": "Big-payout rate",
+      "boat1": "Boat 1 wins",
+      "base": "Boat 1, 90 days",
+      "manshu": "Big payouts",
       "wait": "Awaiting results",
-      "diff": "Diff (today − 1 yr) {{diff}}pt",
-      "diffWait": "Diff from {{min}}R settled",
-      "note": "Past year: {{from}} - {{to}}",
-      "baseSub": "win rate",
-      "frac": "{{n}} of {{done}}R"
+      "note": "Compared with: boat 1 first-place rate, past 90 days",
+      "baseSub": "win rate (of {{races}}R)",
+      "frac": "{{n}} of {{done}} races"
     }
   }
 }

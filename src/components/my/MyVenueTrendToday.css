@@ -49,7 +49,7 @@
 
 .my-vtrend__cells {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 1fr);
   gap: 6px;
   margin: 0;
 }
@@ -72,7 +72,11 @@
 }
 
 .my-vtrend__cell:first-child b {
-  font-size: 18px;
+  font-size: 17px;
+}
+
+.my-vtrend__cell b {
+  white-space: nowrap;
 }
 
 .my-vtrend__venue:hover {
@@ -80,15 +84,21 @@
 }
 
 .my-vtrend__cell span {
+  white-space: nowrap;
   min-height: 1lh;
   font-size: 12px;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
-.my-vtrend__diff {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
+
+/* 率は件数の添え。--text-muted の灰で小さく（--text-secondary は本文との差が小さく、従と伝わらない。design-tokens.css の注釈） */
+.my-vtrend__cell .my-vtrend__rate {
+  color: var(--text-muted);
+}
+
+/* 比べる元の1年の率は、今日の件数より軽く（主役は件数1つ） */
+.my-vtrend__cell:nth-child(2) b {
+  font-size: 14px;
+  font-weight: 400;
 }
