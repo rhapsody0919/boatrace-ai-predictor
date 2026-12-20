@@ -137,8 +137,63 @@ function CourseHead({ only, isLocal, range, diffTitle, text }) {
  * 当地の行は scopedBefore（レースより前の当社データ、選手ごと。undefined＝取得中・null＝失敗）から作る。
  * only・metrics・onMetric・embedded は /my の部品用（指標1つ・切り替え・題と副題なしで行は選べない）
  */
+// 表と注（取得中・失敗・できた）
+function CourseBody({ status, rows, range, diffTitle, text, isLocal, players, focusedBoat, onFocusBoat, only, notes }) {
+  const { t } = useTranslation();
+  if (status === "loading") return <p className="rwit-loading">{t("wakuInfo.loading")}</p>;
+  if (status === "error") return <p role="alert">{text("fetchError")}</p>;
+  return (
+    <>
+      <table>
+        <CourseHead only={only} isLocal={isLocal} range={range} diffTitle={diffTitle} text={text} />
+        <tbody>
+          {rows.map((row) => (
+            <SixBoatCourseTableRow
+              key={row.boat}
+              row={row}
+              player={players.find((p) => Number(p.number) === row.boat)}
+              text={text}
+              diffTitle={diffTitle}
+              isLocal={isLocal}
+              focusedBoat={focusedBoat}
+              onFocusBoat={onFocusBoat}
+              only={only}
+            />
+          ))}
+        </tbody>
+      </table>
+      {notes}
+    </>
+  );
+}
+
+// 題・副題と切り替え。embedded（/my の部品）は題を出さない（部品の枠が題）
+function CourseControls({ embedded, metrics, only, onMetric, period, onPeriodChange, range, text }) {
+  return (
+    <>
+      {!embedded && <h3>{text("title")}</h3>}
+      {!embedded && <p>{text("sub")}</p>}
+      {metrics && <MetricSwitch metrics={metrics} metric={only} onMetric={onMetric} text={text} />}
+      <PeriodSwitch
+        period={period}
+        onPeriodChange={onPeriodChange}
+        hideLocal={only === "avgSt"}
+        tall={embedded}
+        range={range}
+        text={text}
+      />
+    </>
+  );
+}
+
+/**
+ * stats: useSixBoatCourseStats の戻り値（直近3期の行と平均。親の RaceWakuInfoTab が1艇ずつの表と共有する）。
+ * period は親（PredictionPanel）の state。タブを移っても選んだ期間を保つ（BOA-1294）。
+ * 当地の行は scopedBefore（レースより前の当社データ、選手ごと。undefined＝取得中・null＝失敗）から作る。
+ * only・metrics・onMetric・embedded は /my の部品用（指標1つ・切り替え・題と副題なしで行は選べない）
+ */
 export default function SixBoatCourseTable(props) {
-  const { players, period = "recent3", onPeriodChange, focusedBoat, onFocusBoat, only = null, metrics = null, onMetric = null, embedded = false } = props;
+  const { period = "recent3", embedded = false, only = null } = props;
   const { t } = useTranslation();
   // PC（1200px 以上）は注を貼り付く箱の外へ出す（SixBoatCourseNotesPc が2列の下に置く）。/my の部品（embedded）は箱が無いので表の下に出す
   const notesOutside = useMinWidth(PC_MIN) && !embedded;
@@ -146,47 +201,17 @@ export default function SixBoatCourseTable(props) {
   const isLocal = period === "local" && only !== "avgSt";
   const text = (key, options) => t(`wakuInfo.sixBoat.${key}`, options);
   const { status, rows, range } = useCourseRows({ ...props, isLocal });
-  const diffTitle = text(isLocal ? "colDiffLocal" : "colDiff");
   // /my の部品は行を選べないので「行を選ぶと…」の注（notePeriod・noteLocal）は出さず、少ない進入の注だけ。平均ST は率でないので注なし
   const showNotes = !notesOutside && !(embedded && only === "avgSt");
+  const notes = showNotes ? <SixBoatCourseNotes period={period} keys={embedded ? ["noteSample"] : undefined} /> : null;
   return (
     <section className={`six-boat-course${embedded ? " is-embedded" : ""}`}>
-      {!embedded && <h3>{text("title")}</h3>}
-      {!embedded && <p>{text("sub")}</p>}
-      {metrics && <MetricSwitch metrics={metrics} metric={only} onMetric={onMetric} text={text} />}
-      <PeriodSwitch
-        period={isLocal ? "local" : "recent3"}
-        onPeriodChange={onPeriodChange}
-        hideLocal={only === "avgSt"}
-        tall={embedded}
-        range={range}
-        text={text}
+      <CourseControls {...props} embedded={embedded} period={isLocal ? "local" : "recent3"} range={range} text={text} />
+      <CourseBody
+        {...props}
+        status={status} rows={rows} range={range} diffTitle={text(isLocal ? "colDiffLocal" : "colDiff")}
+        text={text} isLocal={isLocal} notes={notes}
       />
-      {status === "loading" && <p className="rwit-loading">{t("wakuInfo.loading")}</p>}
-      {status === "error" && <p role="alert">{text("fetchError")}</p>}
-      {status === "ready" && (
-        <>
-          <table>
-            <CourseHead only={only} isLocal={isLocal} range={range} diffTitle={diffTitle} text={text} />
-            <tbody>
-              {rows.map((row) => (
-                <SixBoatCourseTableRow
-                  key={row.boat}
-                  row={row}
-                  player={players.find((p) => Number(p.number) === row.boat)}
-                  text={text}
-                  diffTitle={diffTitle}
-                  isLocal={isLocal}
-                  focusedBoat={focusedBoat}
-                  onFocusBoat={onFocusBoat}
-                  only={only}
-                />
-              ))}
-            </tbody>
-          </table>
-          {showNotes && <SixBoatCourseNotes period={period} keys={embedded ? ["noteSample"] : undefined} />}
-        </>
-      )}
     </section>
   );
 }
