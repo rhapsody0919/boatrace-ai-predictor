@@ -1,5 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { useAssistMeetBoard } from "../../hooks/useAssistMeetBoard";
+import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
+import { itemKey } from "../../pure/indicatorLayout.js";
+import { viewOf } from "../../pure/layoutView.js";
+import { MY_RACE_CATALOG, MY_RACE_SCENE } from "../../pure/myRaceParts.js";
 import { FETCH_FAILED_ERROR } from "../../hooks/useDatePredictions";
 import { meetScoreState } from "../../pure/myMeetScoreState.js";
 import { seriesDailyRates } from "../../pure/seriesDailyRates.js";
@@ -45,6 +49,19 @@ export function MyRacePeriodTop3RatePart({ raceId }) {
 }
 export function MyRacePeriodAvgStPart({ raceId }) {
   return <MyRacePeriodWinRate raceId={raceId} only="avgSt" />;
+}
+
+// 期別の推移の切り替え（design.md §1。期別の4部品は残す）。選びは部品の保存の view（layoutView.js）
+const TREND_METRICS = Object.freeze(["winRate", "top2Rate", "top3Rate", "avgSt"]);
+
+/** 期別の推移: [勝率｜2連率｜3連率｜平均ST] を切り替える6艇の線。押した指標は保存に残る */
+export function MyRacePeriodTrendPart({ raceId, item }) {
+  const { view } = useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG);
+  const key = itemKey(item, MY_RACE_CATALOG);
+  return (
+    <MyRacePeriodWinRate raceId={raceId} only={null} metrics={TREND_METRICS}
+      metric={viewOf(item, TREND_METRICS, "winRate")} onMetric={(m) => view(key, m)} />
+  );
 }
 
 /**

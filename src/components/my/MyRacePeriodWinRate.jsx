@@ -36,8 +36,9 @@ function useEntryRacers(raceId) {
   };
 }
 
-// only: 期別の指標（winRate・top2Rate・avgSt）。指標1つが1部品（race-board.md §3）
-export default function MyRacePeriodWinRate({ raceId, only = "winRate" }) {
+// only: 期別の指標（winRate・top2Rate・avgSt）。指標1つが1部品（race-board.md §3）。
+// only が null なら切り替えを出し、選びは metric・onMetric で呼び手が持つ（期別の推移、design.md §1）
+export default function MyRacePeriodWinRate({ raceId, only = "winRate", metric = null, onMetric = null, metrics }) {
   const { t } = useTranslation();
   const { players, failed, retry } = useEntryRacers(raceId);
   const parsed = parseRaceId(raceId);
@@ -53,6 +54,9 @@ export default function MyRacePeriodWinRate({ raceId, only = "winRate" }) {
       players={players}
       raceDate={parsed.date}
       only={only}
+      metric={metric}
+      onMetric={onMetric}
+      metrics={metrics}
     />
   );
 }
