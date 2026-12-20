@@ -1,9 +1,10 @@
 /**
  * PredictionPanel の状態フック（URL の艇・タブ、枠別情報の期間、AI用コピーのトースト）
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import {
+  OPEN_RACE_TAB_EVENT,
   RACE_BOAT_PARAM,
   RACE_TAB_PARAM,
   parseBoatParam,
@@ -136,6 +137,12 @@ export function useAiCopyToast({ analysisRaceId, t, i18n, navigate }) {
 export function useTabRequests(navigate) {
   const [tabRequest, setTabRequest] = useState(null);
   const [sonarInitialTab, setSonarInitialTab] = useState(null);
+  // タブの外（見出しの5号艇アラートの札）からの依頼。押したときと同じ扱いで届く
+  useEffect(() => {
+    const onOpen = (e) => setTabRequest((r) => ({ id: e.detail.id, seq: (r?.seq ?? 0) + 1 }));
+    window.addEventListener(OPEN_RACE_TAB_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_RACE_TAB_EVENT, onOpen);
+  }, []);
   const openMeetForm = (boat) => {
     const params = new URLSearchParams(window.location.search);
     params.set(RACE_TAB_PARAM, "beforeInfo");

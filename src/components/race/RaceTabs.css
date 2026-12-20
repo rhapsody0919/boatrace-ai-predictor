@@ -311,3 +311,14 @@
     flex: 0 0 100%;
   }
 }
+
+/* 5号艇・6号艇アラートのあるレースの AI予想タブの点（印は1つ。右上に重ね、タブの高さを変えない。オーナー 12/20）。色は「崩れやすい」の札と同じ意味トークン */
+.race-tabs-alert-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-warning-dark-text);
+}

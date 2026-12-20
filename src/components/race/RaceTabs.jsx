@@ -70,6 +70,9 @@ function TabName({ tab }) {
         {tab.lead && <span className="race-tabs-sr-only">{tab.lead}</span>}
         {tab.label}
       </span>
+      {tab.alertDot && (
+        <span className="race-tabs-alert-dot" data-testid={`race-tab-alert-dot-${tab.id}`} role="img" aria-label={tab.alertDot} />
+      )}
       {tab.badge && (
         <span className="race-tabs-badge" data-testid={`race-tab-badge-${tab.id}`}>
           {tab.badge}

@@ -27,6 +27,8 @@ import { useRaceEntryFlyingRows } from "../../hooks/useRaceEntryFlyingRows";
 import { useInyaRacerIds } from "../../hooks/useInyaRacerIds.js";
 import { useCurrentMeetFlyingBoats } from "../../hooks/useCurrentMeetFlyingBoats";
 import InlineFetchError from "../InlineFetchError";
+import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
+import "./OuterAlertBadgeCard.css";
 import FavoriteStarButton from "../common/FavoriteStarButton.jsx";
 import BoatCompareTable from "../dataDisplay/BoatCompareTable";
 import { useRaceUrlState } from "./PredictionPanelState";
@@ -42,7 +44,7 @@ const nameParts = (name) =>
   ));
 
 // 選手名の見出し（2段目）
-function NameHeader({ p }) {
+function NameHeader({ p, alert }) {
   return (
     <>
       {/* 姓と名を別の塊にする。スマホでは2行に分け、名前の途中で
@@ -54,6 +56,8 @@ function NameHeader({ p }) {
       ) : (
         <span translate="no">{nameParts(p.name)}</span>
       )}
+      {/* 5号艇・6号艇アラートの艇。AI予想タブの表と同じ「アラート」の印（オーナー 12/20） */}
+      {alert && <span className="oapc-alert-tag" data-testid={`drt-alert-${p.number}`}>アラート</span>}
       {p.racerId && (
         <div className="drt-name-favorite">
           <FavoriteStarButton
@@ -236,6 +240,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
     raceId,
   );
   const nigashiBaseline = useNigashiBaseline();
+  const alertBoats = useOuterAlertBoats(raceId);
   if (players.length === 0) return null;
 
   const deepLink = (tab) =>
@@ -292,7 +297,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
           players={players}
           rows={shown}
           renderLabel={(row) => <RowLabel row={row} deepLink={deepLink} />}
-          renderName={(p) => <NameHeader p={p} />}
+          renderName={(p) => <NameHeader p={p} alert={alertBoats.includes(p.number)} />}
           selectedBoat={focusedBoat}
           onSelectBoat={handleFocusBoat}
         />
