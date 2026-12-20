@@ -1,11 +1,11 @@
 import { sizeOf } from "../../pure/layoutSize.js";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
 import InCautionBadge from "../race/InCautionBadge";
 import MyAddSheet from "./MyAddSheet.jsx";
-import MyPartFrame from "./MyPartFrame.jsx";
+import MyPartFrame, { useWideScreen } from "./MyPartFrame.jsx";
 import MyRacePicker from "./MyRacePicker.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
@@ -27,6 +27,9 @@ import { cachedAt, clearCache } from "../../services/core.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
 import { useDragOrder, useLayoutActions } from "../../hooks/useMyBoardEdit.js";
+import { useGridDrag } from "../../hooks/useGridDrag.js";
+import { COLS, drawOrder, posOf, resolvePositions } from "../../pure/layoutPos.js";
+import { moveTo as movePos } from "../../pure/layoutMove.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
 import { trackEvent } from "../../utils/analytics.js";
@@ -201,17 +204,59 @@ const entryHead = (t, item) => {
 };
 const EDITABLE = new Set(["default", "saved", "empty"]); // 新しい版・壊れた保存では編集させない（ADR-0108 決定2）
 
-/** 並びと編集（今日のボードと同じ操作、race-board.md §5）。知らせは呼び手のトースト */
-function useRaceLayoutEdit(toastApi, t) {
+// 部品ごとの最小・既定・最大（列・段）。案で根拠なし、撮りで見て直す（part-sizes-draft、取りまとめ 2026-12-19）
+const WIDE_PART = { minW: 6, minH: 6, defH: 8, maxW: 12, maxH: 12 };
+const raceSizing = (card) => {
+  if (card.startsWith("myRace.period.")) return { minW: 4, minH: 4, defH: 6, maxW: 8, maxH: 8 };
+  if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
+  if (card === ENTRY_TABLE_CARD) return { ...WIDE_PART, minW: 8, defH: 10, maxH: 16 };
+  return WIDE_PART;
+};
+
+/**
+ * 並びと編集（今日のボードと同じ操作、race-board.md §5）。知らせは呼び手のトースト。
+ * PC（1200px 以上）で置き場（pc）を一度書いた板は格子（ADR-0108 の追記 2026-12-17）: 並びは (y, x) の順で、
+ * ⋯ の上へ・下へと ⠿ のキーは隣の部品と置き場を入れ替える。置き場の無い板と狭い幅は今までどおり（並びの順）
+ */
+function useRaceLayoutEdit(toastApi, t, boardRef) {
   const layout = useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG);
   const keys = layout.items.map((it) => itemKey(it, MY_RACE_CATALOG));
   const actions = useLayoutActions(layout, keys, toastApi, t, {
     catalog: MY_RACE_CATALOG, nameOf: (item) => t(raceNameKey(item.card)), removedKey: "myBoard.race.removed",
   });
-  const dragState = useDragOrder(keys, actions.moveTo, () =>
+  const wide = useWideScreen();
+  const positions = useMemo(() => resolvePositions(layout.items, raceSizing), [layout.items]);
+  const placed = wide && layout.items.some((it) => posOf(it));
+  const seq = placed ? drawOrder(positions).map((i) => keys[i]) : keys;
+  const commit = (next) => {
+    const result = layout.place(Object.fromEntries(next.map((p, i) => [keys[i], p])));
+    if (result !== "placed") toastApi.showToast(t("myBoard.toast.saveFailed"), "error");
+  };
+  // 格子では2つの部品の左上を入れ替える（大きさは各自のまま。重なれば下へ押して上へ詰める）
+  const reorder = (from, to) => {
+    if (!placed) return actions.moveTo(from, to);
+    const [a, b] = [keys.indexOf(from), keys.indexOf(to)];
+    const swapped = positions.slice();
+    swapped[b] = { ...positions[b], x: Math.min(positions[a].x, COLS - positions[b].w), y: positions[a].y };
+    return commit(movePos(swapped, a, { x: positions[b].x, y: positions[b].y }));
+  };
+  const dragState = useDragOrder(seq, reorder, () =>
     toastApi.showToast(t("myBoard.toast.holdHint"), "success", { duration: 4000 }));
-  return { ...layout, keys, editable: EDITABLE.has(layout.status), ...actions, ...dragState };
+  const grid = useGridDrag({ boardRef, keys, positions, limitsOf: (i) => raceSizing(layout.items[i].card), onCommit: commit });
+  return {
+    ...layout, keys, seq, editable: EDITABLE.has(layout.status), ...actions, ...dragState, reorder, wide, positions, ...grid,
+    gridOn: placed || Boolean(grid.gridDrag),
+  };
 }
+
+/** 格子の置き場 → grid の位置 */
+const cellStyle = (p) => ({ gridColumn: `${p.x + 1} / span ${p.w}`, gridRow: `${p.y + 1} / span ${p.h}` });
+/** 格子の部品の位置。動かす間、掴んだ部品は元のマスから手に付いて動き、ほかの部品は押された後の置き場（next）へ */
+const partCell = (positions, gridDrag, k, held) => {
+  const moving = held && gridDrag.mode === "move";
+  const style = cellStyle(!gridDrag || moving ? positions[k] : gridDrag.next[k]);
+  return moving ? { ...style, transform: `translate(${gridDrag.dx}px, ${gridDrag.dy}px)` } : style;
+};
 
 /**
  * /my の「レース」のタブ（docs/design/my-dashboard/race-board.md §2〜§5、R1a）。
@@ -220,8 +265,9 @@ function useRaceLayoutEdit(toastApi, t) {
  */
 export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onSheet }) {
   const { t } = useTranslation();
-  const edit = useRaceLayoutEdit(toastApi, t);
-  const { status, items, keys, editable, drag, grabbed, order, gripProps } = edit;
+  const boardRef = useRef(null);
+  const edit = useRaceLayoutEdit(toastApi, t, boardRef);
+  const { status, items, keys, seq, editable, drag, grabbed, order, gripProps, wide, gridOn, gridDrag, positions } = edit;
   const opened = useRef(false);
   useEffect(() => {
     if (!raceId || opened.current || status === "unread") return;
@@ -255,17 +301,25 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
           <button type="button" className="my-dashboard__reset" onClick={edit.resetDefaults}>{t("myBoard.resetDefaults")}</button>
         </div>
       ) : (
-        <div className={`my-dashboard__parts${sized ? " my-dashboard__parts--sized" : ""}${drag ? " my-dashboard--dragging" : ""}`} data-testid="my-race-board" data-race-id={raceId}>
+        <div ref={boardRef} data-testid="my-race-board" data-race-id={raceId}
+          className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : sized ? " my-dashboard__parts--sized" : ""}${drag || gridDrag ? " my-dashboard--dragging" : ""}`}>
+          {gridDrag?.mode === "move" && <div className="my-part__ghost" style={cellStyle(gridDrag.next[keys.indexOf(gridDrag.key)])} aria-hidden="true" />}
           {order.map((key) => {
             const item = byKey.get(key);
-            const i = keys.indexOf(key);
+            const i = seq.indexOf(key);
+            const k = keys.indexOf(key);
+            const held = gridDrag?.key === key;
+            const gridStyle = gridOn ? partCell(positions, gridDrag, k, held) : undefined;
             const Body = RACE_PART_BODIES[item.card];
             return (
               <MyPartFrame key={key} partKey={key} name={t(raceNameKey(item.card))} detailTo={RACE_PART_DETAIL[item.card]?.(raceId)} {...entryHead(t, item)}
-                editable={editable} canUp={i > 0} canDown={i < keys.length - 1}
-                onUp={() => edit.moveTo(key, keys[i - 1])} onDown={() => edit.moveTo(key, keys[i + 1])}
-                onTop={() => edit.moveTo(key, keys[0])} onBottom={() => edit.moveTo(key, keys[keys.length - 1])}
-                onRemove={() => edit.removePart(i)} removeLabel={t("myBoard.race.menuRemove")} item={item} onSize={(size) => edit.sizePart(key, size)} lifted={drag?.key === key} grabbed={grabbed === key} gripProps={gripProps(key, i)}>
+                editable={editable} canUp={i > 0} canDown={i < seq.length - 1}
+                onUp={() => edit.reorder(key, seq[i - 1])} onDown={() => edit.reorder(key, seq[i + 1])}
+                onTop={() => edit.reorder(key, seq[0])} onBottom={() => edit.reorder(key, seq[seq.length - 1])}
+                onRemove={() => edit.removePart(k)} removeLabel={t("myBoard.race.menuRemove")} item={item}
+                onSize={gridOn ? undefined : (size) => edit.sizePart(key, size)} lifted={drag?.key === key || held} grabbed={grabbed === key}
+                gripProps={wide ? { ...gripProps(key, i), ...edit.moveProps(key) } : gripProps(key, i)}
+                resizeProps={wide && editable ? edit.resizeProps(key) : undefined} gridStyle={gridStyle}>
                 {Body ? <Body raceId={raceId} item={item} /> : <p className="my-dashboard__placeholder">{t("myBoard.placeholder")}</p>}
               </MyPartFrame>
             );
