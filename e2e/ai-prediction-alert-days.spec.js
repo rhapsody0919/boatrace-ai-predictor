@@ -1,4 +1,6 @@
 import { test, expect } from "./fixtures.js";
+import { picksOfDay } from "../src/pure/aiTabPicks.js";
+import { TRIFECTA_ORDER } from "../src/pure/outerAlertTrifecta.js";
 
 /**
  * /ai-prediction の「今日のアラート」と「昨日のアラートの結果」（案B、オーナー 12/16）。
@@ -123,4 +125,44 @@ test("取得に失敗した今日の節は「アラートなし」にせず失�
   await expect(page.getByTestId("ai-pred-today")).toContainText("今日のアラートを読み込めませんでした", { timeout: 30000 });
   await expect(page.getByTestId("ai-pred-today")).not.toContainText("アラートのレースがありません");
   await expect(page.getByTestId("ai-pred-yesterday").locator("li").first()).toBeVisible();
+});
+
+// 昨日のまとめ（AI予想タブの本命の1着・同じ日の1号艇の1着・数字を使わない「つまり」）。picks が無い日は出さない
+const PRED = {
+  p_win: [0.4, 0.2, 0.1, 0.1, 0.1, 0.1],
+  p_top2: [0.5, 0.4, 0.3, 0.3, 0.3, 0.3],
+  p_top3: [0.6, 0.5, 0.5, 0.4, 0.4, 0.4],
+  p_trifecta: TRIFECTA_ORDER.map(() => 1 / 120),
+  model_version: "m1",
+};
+const picksOf = (races) => picksOfDay(Array.from({ length: races }, () => ({ finishOrder: [1, 2, 3, 4, 5, 6], prediction: PRED })));
+
+test("昨日のまとめ: 本命の1着の件数・1号艇との比べ・つまりの文。picks が無い日は出さない", async ({ page }) => {
+  await serve(page);
+  await page.route("**/rest/v1/outer_alert_daily*", (route) => route.fulfill({ json: [{ ...DAILY[0], picks: picksOf(60) }] }));
+  await page.goto("/ai-prediction");
+  const sum = page.getByTestId("ai-pred-yesterday").getByTestId("ai-pred-yesterday-picks");
+  await expect(sum).toContainText("60レース中60回（100%）", { timeout: 30000 });
+  await expect(sum).toContainText("アラートの有無によらず");
+  await expect(sum).toContainText("同じ日に1号艇が1着: 同じ60レース中60回");
+  await expect(page.getByTestId("ai-pred-yesterday-tsumari")).toHaveText(/^つまり、昨日の本命はほぼ毎回1着に来ていて、1号艇を選び続けた場合との差ははっきりしません。$/);
+});
+
+test("昨日のまとめ: picks が無い日は出さず、一覧は出る", async ({ page }) => {
+  await serve(page);
+  await page.goto("/ai-prediction");
+  await expect(page.getByTestId("ai-pred-yesterday").locator("li").first()).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("ai-pred-yesterday-picks")).toHaveCount(0);
+});
+
+test("昨日のまとめ: アラートが0件の日も、全レースのまとめは出る（0回は「0%」）", async ({ page }) => {
+  await serve(page);
+  const zero = picksOfDay(Array.from({ length: 40 }, () => ({ finishOrder: [2, 1, 3, 4, 5, 6], prediction: PRED })));
+  await page.route("**/rest/v1/outer_alert_daily*", (route) => route.fulfill({ json: [{ ...DAILY[0], alerts: [], picks: zero }] }));
+  await page.route("**/rest/v1/outer_alert_predictions*", (route) => route.fulfill({ json: [] }));
+  await page.goto("/ai-prediction");
+  const yday = page.getByTestId("ai-pred-yesterday");
+  await expect(yday).toContainText("昨日はアラートのレースがありませんでした", { timeout: 30000 });
+  await expect(yday.getByTestId("ai-pred-yesterday-picks")).toContainText("40レース中0回（0%）");
+  await expect(page.getByTestId("ai-pred-yesterday-tsumari")).toHaveText("つまり、昨日は一度も当たっていません。");
 });

@@ -331,3 +331,14 @@ p.ai-pred__tsumari {
     flex: 1 1 100%;
   }
 }
+
+/* 昨日の節の末尾: アラートの一覧と別の「全レースのまとめ」（アラートの有無によらない） */
+.ai-pred__yday-all {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-hairline);
+}
+.ai-pred__yday-all h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
