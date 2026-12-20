@@ -5721,7 +5721,7 @@
       "manshu": "만슈",
       "wait": "결과 대기",
       "note": "비교 값: 최근 90일 1번 보트 1착률",
-      "baseSub": "1착률({{races}}R)",
+      "baseSub": "1착률({{races}}R 중)",
       "frac": "{{done}}R 중 {{n}}회"
     }
   }

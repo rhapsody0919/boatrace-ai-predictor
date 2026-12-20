@@ -5721,7 +5721,7 @@
       "manshu": "万舟",
       "wait": "結果待ち",
       "note": "比べる値: 直近90日の1号艇の1着率",
-      "baseSub": "1着率（{{races}}R）",
+      "baseSub": "1着率（{{races}}R中）",
       "frac": "{{done}}R中{{n}}回"
     }
   }

@@ -5735,7 +5735,7 @@
       "manshu": "Big payouts",
       "wait": "Awaiting results",
       "note": "Compared with: boat 1 win rate, past 90 days",
-      "baseSub": "win rate ({{races}}R)",
+      "baseSub": "win rate (of {{races}}R)",
       "frac": "{{n}} of {{done}} races"
     }
   }

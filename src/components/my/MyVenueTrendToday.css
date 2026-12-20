@@ -100,5 +100,5 @@
 /* 比べる元の1年の率は、今日の件数より軽く（主役は件数1つ） */
 .my-vtrend__cell:nth-child(2) b {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
 }
