@@ -196,9 +196,9 @@ const ADD_GROUPS = [
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
   { key: "course", cards: ["myRace.course.stats", "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
   { key: "odds", cards: ["myRace.odds"] },
-  { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
-  // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ（MyAddSheet が ja 以外では板から外す）
+  // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ。買い目を最後のまとまりに保つため手前に置く（MyAddSheet が ja 以外では板から外す）
   { key: "ai", cards: ["myRace.ai.finish", "myRace.ai.firstSecond", "myRace.ai.alert"] },
+  { key: "bet", cards: ["myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket"] },
 ].map((g) => ({ ...g, cards: g.cards.filter((card) => RACE_PART_BODIES[card]) })).filter((g) => g.cards.length > 0);
 const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
 // 板の行の形の見本（棒の高さ %、myParts.js の MY_PART_PICS と同じ形）。推移は右上がり、表・升は平ら
