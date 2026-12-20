@@ -55,7 +55,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/grandPrixWins.js` | グランプリの特集の「出場18人のこの1年の優勝」（オーナー 2026-12-04、X の機能紹介の題材）の組み立て（純関数）。 | winsPeriodOf, isFinalStage, grandPrixWinsOf |
 | `src/pure/harville.js` | — | normalizeProbs, impliedProbsFromOdds, condSecond, condThird, exactaProb ほか6件 |
 | `src/pure/hitJudge.js` | 複勝的中判定（2着以内） | isPlaceHit, isShowHit |
-| `src/pure/homeAiTabGuide.js` | — | HOME_AI_TAB_GUIDE |
+| `src/pure/homeAiTabGuide.js` | — | HOME_AI_TAB_GUIDE, HOME_AI_TAB_FAQ |
 | `src/pure/homeDataGuide.js` | — | HOME_DATA_GUIDE |
 | `src/pure/homeDataSource.js` | — | HOME_DATA_SOURCE |
 | `src/pure/homeStepsTitle.js` | — | HOME_STEPS_TITLE |
@@ -729,7 +729,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/utils/errorMessage.js` | 例外から、画面のエラー状態に入れる文言を取り出す（BOA-668）。 | errorMessageOf |
 | `src/utils/formatters.js` | フォーマット関数 | slashDate, formatCapturedAtJst, formatUpdatedAtJstParts, formatExhibitionSt, formatPercent ほか5件 |
 | `src/utils/frontTaking.js` | 「イン屋」の判定（前付けの割合、BOA-1422・BOA-1250。#2169 の作り直し）。純関数で、DB・追加のクエリは持たない。 | frontTakingOfCounts, summarizeFrontTaking, FRONT_TAKING_MIN_RUNS, FRONT_TAKING_MIN_RATE |
-| `src/utils/homeAiIntroFaq.js` | トップの「よくある質問」（HomeAiIntro）の問い・答えと FAQPage の JSON-LD を組む純粋な関数。 | buildFaqItems, toFaqPageLd, isAssistShown |
+| `src/utils/homeAiIntroFaq.js` | — | buildFaqItems, toFaqPageLd, isAssistShown |
 | `src/utils/horizontalScrollHint.js` | 右に残っている幅がこれを超えたら「溢れている」とみなす（px）。「›」を出す、右に余白を足す、 | hscrollFadeWidth, horizontalScrollHintState, horizontalScrollStep, snapScrollTarget, tailPaddingFor ほか3件 |
 | `src/utils/inCautionAccuracy.js` | /accuracy のイン崩れ注意度の段ごとの実績（BOA-822 task 24、screens S-5、plan §6）の表示用の値（純関数）。 | inCautionAccuracyView, MIN_RATE_N, pct1 |
 | `src/utils/inCautionLevel.js` | BOA-822 イン崩れ注意度の段・帯の判定（生成 scripts/lib/inCaution.js と画面で同じ関数を使う）。 | pctOf, levelOf, rateCents, bandOf, bandRange ほか3件 |
@@ -877,4 +877,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 835 ファイル / export 4427 件。
+対象 835 ファイル / export 4428 件。
