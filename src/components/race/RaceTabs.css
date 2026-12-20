@@ -311,3 +311,22 @@
     flex: 0 0 100%;
   }
 }
+
+/* 5号艇・6号艇アラートのあるレースの AI予想タブの印「!」（印は1つ。右上に重ね、タブの高さを変えない。オーナー 12/20）。
+   札と同じ「!」と橙で、メニューの赤い点（新着）と読み違えない形にする（ファン評価） */
+.race-tabs-alert-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-warning-dark-text);
+  color: var(--surface-card);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}

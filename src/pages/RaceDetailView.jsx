@@ -287,6 +287,7 @@ export function RaceDetailView({
             t={t}
             i18n={i18n}
             venueName={venueName}
+            raceId={raceId}
             parsed={parsed}
             stageChip={stageChip}
             seriesDayLabel={seriesDayLabel}

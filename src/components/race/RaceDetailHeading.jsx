@@ -8,6 +8,9 @@ import { Link } from "react-router-dom";
 import TermHintButton from "./TermHintButton.jsx";
 import { isRaceCancelled } from "../../utils/raceCancellation";
 import { formatDateLocalized } from "../../utils/formatters";
+import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
+import { OPEN_RACE_TAB_EVENT, RACE_TAB_PARAM } from "../../utils/raceUrlState";
+import OuterAlertBadges from "./OuterAlertBadges";
 
 export function RaceKicker({ gradeConfig, seriesTitle }) {
   return gradeConfig || seriesTitle ? (
@@ -78,8 +81,31 @@ function jumpToAiCopy() {
   }
 }
 
+// 5号艇・6号艇アラートの札。押すと AI予想タブへ（タブは別の部品が持つので、依頼の合図で開く。JS 無しは ?tab= の同じ行き先）
+function AlertJump({ raceId }) {
+  const boats = useOuterAlertBoats(raceId);
+  if (boats.length === 0) return null;
+  return (
+    <>
+      {" "}
+      <a
+        href={`?${RACE_TAB_PARAM}=aiPrediction`}
+        className="race-detail-alert-jump"
+        data-testid="race-detail-alert-jump"
+        onClick={(e) => {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent(OPEN_RACE_TAB_EVENT, { detail: { id: "aiPrediction" } }));
+        }}
+      >
+        <OuterAlertBadges boats={boats} />
+      </a>
+    </>
+  );
+}
+
 export function RaceDetailHeader({
   t,
+  raceId,
   i18n,
   venueName,
   parsed,
@@ -101,6 +127,7 @@ export function RaceDetailHeader({
             <span className="race-detail-series-day">{seriesDayLabel}</span>
           </>
         )}
+        <AlertJump raceId={raceId} />
         {!isToday && ` (${formatDateLocalized(date, i18n.resolvedLanguage)})`}
         {/* 締切時刻は、締切の前も後も結果の後も過去の日も、いつも見出しに出す（オーナー 2026-12-15。基本情報タブで締切が分からなかった）。
             タブの上に帯と要約を置いたので、下の「データ分析結果（締切 …）」が375pxの最初の画面から外れ（BOA-1189）、768px 以下は下の見出しを隠した（#4654）ので、

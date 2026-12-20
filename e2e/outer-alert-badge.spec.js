@@ -137,3 +137,53 @@ test("直近30日を読めなくても札は出し、失敗を出す", async ({ 
   await expect(page.getByTestId("oaba-recent")).toHaveCount(0);
   await expect(page.getByText("直近30日のアラートの実績を読み込めませんでした")).toBeVisible();
 });
+
+// ---- レースを見る所の札（見出し・出走表・タブ名の点。オーナー承認 2026-12-20）----
+
+test("アラートのレースは見出しの札・出走表の印・タブ名の点を出し、札を押すとAI予想タブが開く", async ({ page }) => {
+  await serveAlert(page);
+  await page.goto(`/race/${RACE_ID}`);
+  const jump = page.getByTestId("race-detail-alert-jump");
+  await expect(jump).toBeVisible({ timeout: 30000 });
+  await expect(jump).toContainText("5号艇アラート");
+  await expect(jump).not.toContainText("6号艇アラート");
+  await expect(page.getByTestId("race-tab-alert-dot-aiPrediction")).toBeVisible();
+  await expect(page.getByTestId("drt-alert-5")).toContainText("アラート");
+  await expect(page.getByTestId("drt-alert-4")).toHaveCount(0);
+  await jump.click();
+  await expect(page.locator('[data-tab-id="aiPrediction"]')).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("oaba")).toBeVisible();
+  // 押したら画面もタブの帯まで動く（帯が画面の下にあっても。動かないと「押しても何も起きない」に見える）
+  await expect
+    .poll(async () => {
+      const box = await page.locator('[data-tab-id="aiPrediction"]').boundingBox();
+      return box && box.y >= 0 && box.y < 200;
+    })
+    .toBe(true);
+});
+
+test("6号艇もアラートなら札は1枚「5・6号艇アラート」", async ({ page }) => {
+  await serveAlert(page, { row: { ...ROW, alert6_band: 1 } });
+  await page.goto(`/race/${RACE_ID}`);
+  await expect(page.getByTestId("outer-alert-badge-5-6")).toContainText("5・6号艇アラート", { timeout: 30000 });
+  await expect(page.getByTestId("outer-alert-badge-5")).toHaveCount(0);
+});
+
+test("アラートで無いレースは見出しの札・出走表の印・タブ名の点を出さない", async ({ page }) => {
+  await serveAlert(page, { row: { ...ROW, alert5_band: null } });
+  await page.goto(`/race/${RACE_ID}`);
+  await expect(page.locator('[data-tab-id="aiPrediction"]')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId("race-detail-alert-jump")).toHaveCount(0);
+  await expect(page.getByTestId("race-tab-alert-dot-aiPrediction")).toHaveCount(0);
+  await expect(page.locator('[data-testid^="drt-alert-"]')).toHaveCount(0);
+});
+
+// 1日分の取得は localStorage に JSON で残る。復元した値（Map は壊れる）でも画面が落ちず、札が出る（#5310 の CI で全画面が白くなった）
+test("リロードしても（キャッシュから復元しても）画面は落ちず札が出る", async ({ page }) => {
+  await serveAlert(page);
+  await page.goto(`/race/${RACE_ID}`);
+  await expect(page.getByTestId("race-detail-alert-jump")).toBeVisible({ timeout: 30000 });
+  await page.reload();
+  await expect(page.getByTestId("race-detail-alert-jump")).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('[data-tab-id="aiPrediction"]')).toBeVisible();
+});
