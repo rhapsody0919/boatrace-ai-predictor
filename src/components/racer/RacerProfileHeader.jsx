@@ -36,6 +36,17 @@ function PcFacts({ wide, profile, racerId }) {
   );
 }
 
+// 今期の F・L の札と、その数え方の「?」（最新の出走表の本数＋それ以降の F。足す規則は latestFlyingLate）
+function FlyingLateLabels({ racerId }) {
+  const labels = racerLabelList(useLatestFlyingLate(racerId) ?? undefined);
+  return (
+    <>
+      <RacerLabelBundle labels={labels} flat />
+      {labels.length > 0 && <TermHintButton termKey="racerFlyingLate" />}
+    </>
+  );
+}
+
 // 1440px 以上は見出しを1行に並べる印（RacerProfile.css。選手の CSS は :has() を使わない、verify-racer-css-no-has）
 const headerClassOf = (wide) =>
   wide ? "racer-profile-header racer-profile-header--pc" : "racer-profile-header";
@@ -82,7 +93,6 @@ export default function RacerProfileHeader({
   const name =
     profile?.name?.replace(/\s+/g, "") ?? `登録番号${racerId}の選手情報なし`;
   const kana = formatRacerKana(profile?.name_kana);
-  const flLabels = racerLabelList(useLatestFlyingLate(racerId) ?? undefined);
 
   return (
     <div className={headerClassOf(wide)}>
@@ -110,8 +120,7 @@ export default function RacerProfileHeader({
           </span>
         )}
         {grade && <span className="racer-profile-header-grade">{grade}</span>}
-        <RacerLabelBundle labels={flLabels} flat />
-        {flLabels.length > 0 && <TermHintButton termKey="racerFlyingLate" />}
+        <FlyingLateLabels racerId={racerId} />
         <RookieBadge key={racerId} racerId={racerId} />
         <PcFacts wide={wide} profile={profile} racerId={racerId} />
         {isInya && <InyaBadge t={t} facts={inyaFacts} />}
