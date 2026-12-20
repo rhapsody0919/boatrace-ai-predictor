@@ -1,7 +1,7 @@
 // 領域: racer。レースの頁の「イン屋」の札（前付けの割合）の読み
 
 import { supabase } from "./supabaseClient";
-import { withCache } from "./core.js";
+import { withCache, fetchAllByIn } from "./core.js";
 import { getRacerScopedRaceStats } from "./racerQueries2.js";
 import { fetchRacerFrontTakingCountsOrNull } from "./racerQueries4.js";
 import {
@@ -112,4 +112,27 @@ export async function getRacerLatestEntry(racerId) {
     .limit(1)
     .maybeSingle();
   return data ?? null;
+}
+
+/**
+ * 選手ページの見出しの F・L の材料: 今期の出走表の行（新しい順、最新の f_count の行まで足りる件数）と、
+ * そのうち最新の出走表の行 R 以降の F の走（race_start_timings.is_flying。run_facts は anon が読めない）。失敗は throw
+ * @returns {Promise<{entries: object[], flyingKeys: Set<string>}>}
+ */
+export async function getRacerFlyingMaterial(racerId, periodStart) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data } = await supabase
+    .from("race_entries")
+    .select("race_id, boat_number, f_count, l_count")
+    .eq("racer_id", racerId)
+    .gte("race_id", periodStart)
+    .order("race_id", { ascending: false })
+    .limit(40);
+  const entries = data ?? [];
+  const base = entries.find((e) => e.f_count != null);
+  if (!base) return { entries, flyingKeys: new Set() };
+  const raceIds = entries.filter((e) => e.race_id >= base.race_id).map((e) => e.race_id);
+  const timings = await fetchAllByIn("race_start_timings", "race_id, boat_number, is_flying", "race_id", raceIds);
+  const flyingKeys = new Set(timings.filter((t) => t.is_flying === true).map((t) => `${t.race_id}:${t.boat_number}`));
+  return { entries, flyingKeys };
 }

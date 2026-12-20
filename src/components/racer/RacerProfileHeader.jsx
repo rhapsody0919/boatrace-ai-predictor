@@ -8,6 +8,9 @@ import TermHintButton from "../race/TermHintButton";
 import { FRONT_TAKING_MIN_RATE, FRONT_TAKING_MIN_RUNS } from "../../utils/frontTaking";
 import { racerAgeOn } from "../../pure/racerAge";
 import { getTodayJST } from "../../utils/dateUtils";
+import RacerLabelBundle from "./RacerLabelBundle.jsx";
+import { racerLabelList } from "../../pure/racerLabels.js";
+import { useLatestFlyingLate } from "../../hooks/useLatestFlyingLate.js";
 
 // 札を押すと前付けの説明へ移る。「動きを減らす」設定のときはスクロールを滑らかにしない
 function scrollToFrontTaking() {
@@ -30,6 +33,17 @@ function PcFacts({ wide, profile, racerId }) {
     <span className="racer-profile-header-pcfacts" translate="no" data-testid="racer-header-pc-facts">
       {facts.join("・")}
     </span>
+  );
+}
+
+// 今期の F・L の札と、その数え方の「?」（最新の出走表の本数＋それ以降の F。足す規則は latestFlyingLate）
+function FlyingLateLabels({ racerId }) {
+  const labels = racerLabelList(useLatestFlyingLate(racerId) ?? undefined);
+  return (
+    <>
+      <RacerLabelBundle labels={labels} flat />
+      {labels.length > 0 && <TermHintButton termKey="racerFlyingLate" />}
+    </>
   );
 }
 
@@ -106,6 +120,7 @@ export default function RacerProfileHeader({
           </span>
         )}
         {grade && <span className="racer-profile-header-grade">{grade}</span>}
+        <FlyingLateLabels racerId={racerId} />
         <RookieBadge key={racerId} racerId={racerId} />
         <PcFacts wide={wide} profile={profile} racerId={racerId} />
         {isInya && <InyaBadge t={t} facts={inyaFacts} />}
