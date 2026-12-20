@@ -2685,6 +2685,7 @@
     "originalLanguageNote": "Comments are shown in the original Japanese."
   },
   "oddsList": {
+    "myNotice": "Odds are for reference only and do not guarantee results.",
     "subtitle": "Switch bet types to see odds for every combination. Tap an odds value to view its trend",
     "loading": "Loading odds...",
     "disclaimer": "The odds shown here are scraped reference values. Please treat them as reference only and always check the official BOATRACE site for the actual odds before betting",
@@ -5498,6 +5499,12 @@
     "more": "More →",
     "placeholder": "Contents come in the next version",
     "raceBody": {
+      "odds": {
+        "loading": "Loading odds",
+        "empty": "No odds found for this race",
+        "first": "1st",
+        "firstLabel": "Pick the 1st-place boat"
+      },
       "before": {
         "placeholder": "Contents come in the next version",
         "boat": "Boat",
