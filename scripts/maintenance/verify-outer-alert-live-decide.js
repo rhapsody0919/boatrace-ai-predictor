@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import {
   LIVE_TIMING, TRIFECTA_KEYS, condTop, deadlineMs, liveDecision, liveRow, morningMatrix, previousRaceWeather,
 } from "../../src/pure/outerAlertLiveDecide.js";
-import { MORNING_COLS } from "../../src/pure/outerAlertLiveFeatures.js";
+
+// 朝の34列（scripts/ml/outer_alert/features.py の M2_COLS。x_morning の cols はこの並びでなければならない）
+const MORNING_COLS = [
+  "boat", "nwr", "nwr_minus_b1", "nwr_rank", "cls", "v", "lwr", "m2", "age", "grade", "sd", "stage", "fixed_course", "female", "rookie",
+  "days_since_debut", "maezuke", "form", "n_a1", "b1_cls", "gap_band", "race_maezuke_max_outer", "n_female", "n_rookie", "venue_boat", "rn",
+  "home", "c_n", "c_win", "c_top3", "f6", "st6", "sr_pts", "sr_n",
+];
 
 const D = "2026-12-20";
 const iso = (hhmm) => new Date(`${D}T${hhmm}:00+09:00`).toISOString();
