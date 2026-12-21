@@ -5679,6 +5679,10 @@
         "racer_form": "How win rate moved since ~90 days ago",
         "racer_news": "Summaries of sourced articles (up to 90 days old)",
         "venue_courseFirstRate": "Is the inside strong at this venue?",
+        "venue_technique": "How races are decided at this venue (winning techniques vs. national)",
+        "venue_wind": "How today's wind changes the course-1 win rate",
+        "venue_meetMotors": "Top motors of this meet by rate",
+        "venue_meet": "Standings, semifinal border and must-win racers of this meet",
         "my_venueTrendToday": "Is boat 1 winning today, or are upsets happening? (by venue)",
         "my_aiOuterAlert": "Races where the AI sees boat 5 or 6 likely to finish in the top 3",
         "my_aiRookie": "Rookies with the nearest deadlines and their monthly top-3 rate"
@@ -5686,6 +5690,10 @@
     },
     "partsOf": {
       "venue_courseFirstRate": "Win rate by course at {{venue}} (last 12 months)",
+      "venue_technique": "{{venue}}: winning techniques (last 12 months)",
+      "venue_wind": "{{venue}}: wind and course-1 win rate",
+      "venue_meetMotors": "{{venue}}: motors this meet",
+      "venue_meet": "{{venue}}: standings and semifinal border this meet",
       "racer_courseStats": "Results by course (official)"
     },
     "racerIdOnly": "Racer No. {{racerId}}",
@@ -5791,6 +5799,10 @@
       "racer_form": "This racer's win-rate change",
       "racer_news": "Racer news",
       "venue_courseFirstRate": "Venue win rate by course",
+      "venue_technique": "Venue winning techniques",
+      "venue_wind": "Venue wind and course-1 win rate",
+      "venue_meetMotors": "Venue motors this meet",
+      "venue_meet": "Venue standings this meet",
       "race_pins": "Races you're watching",
       "my_gradeRacesToday": "Today's SG/G1",
       "my_venuesToday": "Today's races by venue",

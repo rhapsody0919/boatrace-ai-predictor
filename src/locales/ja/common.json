@@ -5665,6 +5665,10 @@
         "racer_form": "約90日前から勝率がどう動いたか",
         "racer_news": "出典つきの記事の要約（掲載から90日まで）",
         "venue_courseFirstRate": "この場はインが強いか",
+        "venue_technique": "この場はどう決まるか（逃げ・差し・まくりの割合を全国と比べる）",
+        "venue_wind": "今日の風で、1コースの1着率はどう変わるか",
+        "venue_meetMotors": "今節に使われるモーターの率の上位",
+        "venue_meet": "今節の得点率の順位・準優の目安・勝負駆け",
         "my_venueTrendToday": "今日は1号艇が勝っているか・荒れているか（会場ごと）",
         "my_aiOuterAlert": "5号艇・6号艇が3着以内に入りやすいと AI が見たレース",
         "my_aiRookie": "締切の近い新人と、月ごとの3着以内の割合"
@@ -5672,6 +5676,10 @@
     },
     "partsOf": {
       "venue_courseFirstRate": "{{venue}}の進入コース別1着率（直近1年）",
+      "venue_technique": "{{venue}}の決まり手の割合（直近1年）",
+      "venue_wind": "{{venue}}の風と1コースの1着率",
+      "venue_meetMotors": "{{venue}}の今節のモーター",
+      "venue_meet": "{{venue}}の今節の得点率と準優ボーダー",
       "racer_courseStats": "進入コース別成績（公式）"
     },
     "racerIdOnly": "登録番号 {{racerId}}",
@@ -5777,6 +5785,10 @@
       "racer_form": "この選手の勝率の変化",
       "racer_news": "近況ニュース",
       "venue_courseFirstRate": "会場の進入コース別1着率",
+      "venue_technique": "会場の決まり手の割合",
+      "venue_wind": "会場の風と1コース1着率",
+      "venue_meetMotors": "会場の今節のモーター",
+      "venue_meet": "会場の今節の得点率",
       "race_pins": "気になるレース",
       "my_gradeRacesToday": "今日の SG・G1",
       "my_venuesToday": "今日の開催",

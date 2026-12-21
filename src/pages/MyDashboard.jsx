@@ -19,6 +19,7 @@ import { useIndicatorLayout } from "../hooks/useIndicatorLayout.js";
 import { TOAST_MS, useLayoutActions } from "../hooks/useMyBoardEdit.js";
 import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey } from "../pure/indicatorLayout.js";
+import { MyVenueTechniquePart, MyVenueWindPart, MyVenueMeetMotorsPart, MyVenueMeetPart } from "../components/my/MyVenueParts.jsx";
 import { MyRacerRankPart, MyRacerMeetStandingPart, MyRacerPeriodTrendPart, MyRacerRecentRunsPart, MyRacerFormPart, MyRacerNewsPart } from "../components/my/MyRacerParts.jsx";
 import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE } from "../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../pure/myRaceParts.js";
@@ -48,10 +49,10 @@ const DETAIL_PATH = {
 // card の id の「.」は i18next の区切りなので、訳のキーでは「_」にする
 const nameKey = (card) => `myBoard.parts.${card.replace(".", "_")}`;
 
-/** 部品の題。会場の部品は「◯◯の進入コース別1着率」（screens §5。「コース別1着率」と単独で書かない） */
+/** 部品の題。会場の部品は「◯◯の進入コース別1着率」（screens §5。「コース別1着率」と単独で書かない）。会場の部品は全部、題に会場名を入れる */
 const partName = (item, t) => {
-  if (item.card === "venue.courseFirstRate")
-    return t("myBoard.partsOf.venue_courseFirstRate", { venue: t(`venues.${item.params.venueCode}`) });
+  if (MY_PARTS[item.card].subject === "venue")
+    return t(`myBoard.partsOf.${item.card.replace(".", "_")}`, { venue: t(`venues.${item.params.venueCode}`) });
   // 選手の部品は題を1行に収めるため「選手の」を外す（選手名は本文の1行目、screens §2）
   if (item.card === "racer.courseStats") return t("myBoard.partsOf.racer_courseStats");
   return t(nameKey(item.card));
@@ -77,6 +78,11 @@ const todaySizing = (card) => ({ ...TODAY_SIZING, ...TODAY_SIZING_BY_CARD[card] 
 const detailPath = (item) => {
   // 会場ページの「コース別成績と特徴」の節へ（VENUE_COURSE_SECTION_ID。ファン評価 #4236 の P2）
   if (item.card === "venue.courseFirstRate") return `/venue/${item.params.venueCode}#venue-course-section`;
+  // 会場ページの同じ節へ（決まり手は進入コースの節の中、風は #wind、今節のモーターは #venue-meet-motors。今節の得点率は節ページの初日が要るので会場ページの頭）
+  if (item.card === "venue.technique") return `/venue/${item.params.venueCode}#venue-course-section`;
+  if (item.card === "venue.wind") return `/venue/${item.params.venueCode}#wind`;
+  if (item.card === "venue.meetMotors") return `/venue/${item.params.venueCode}#venue-meet-motors`;
+  if (item.card === "venue.meet") return `/venue/${item.params.venueCode}`;
   // 選手ページの「進入コース別成績（公式）」の節へ（選手ページの RACER_COURSE_SECTION_ID。ファン評価 T4b P3）
   if (item.card === "racer.courseStats") return `/racer/${item.params.racerId}#racer-course-section`;
   const racerAnchor = RACER_ANCHOR[item.card];
@@ -118,6 +124,10 @@ const PART_COMPONENTS = {
   "my.venueTrendToday": MyVenueTrendTodayPart,
   "race.pins": MyRacePinsPart,
   "venue.courseFirstRate": MyVenueCourseFirstRatePart,
+  "venue.technique": MyVenueTechniquePart,
+  "venue.wind": MyVenueWindPart,
+  "venue.meetMotors": MyVenueMeetMotorsPart,
+  "venue.meet": MyVenueMeetPart,
   "my.favoriteVenuesToday": MyFavoriteVenuesTodayPart,
   "racer.courseStats": MyRacerCourseStatsPart,
   "racer.rank": MyRacerRankPart,

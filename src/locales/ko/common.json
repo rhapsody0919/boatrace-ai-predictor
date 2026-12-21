@@ -5665,6 +5665,10 @@
         "racer_form": "약 90일 전부터 승률이 어떻게 움직였나",
         "racer_news": "출처가 있는 기사 요약(게재 후 90일까지)",
         "venue_courseFirstRate": "이 경기장은 인코스가 강한가",
+        "venue_technique": "이 경기장은 어떻게 결착되는가(도주·차기·마쿠리 비율을 전국과 비교)",
+        "venue_wind": "오늘의 바람으로 1코스 1착률이 어떻게 달라지는가",
+        "venue_meetMotors": "이번 시리즈에 쓰이는 모터의 상위",
+        "venue_meet": "이번 시리즈의 득점률 순위·준결승전 기준·승부 걸기",
         "my_venueTrendToday": "오늘 1번 보트가 이기고 있는지, 이변이 나는지 (경기장별)",
         "my_aiOuterAlert": "5번 보트·6번 보트가 3착 이내에 들어오기 쉽다고 AI가 본 레이스",
         "my_aiRookie": "마감이 가까운 신인과 월별 3착 이내 비율"
@@ -5672,6 +5676,10 @@
     },
     "partsOf": {
       "venue_courseFirstRate": "{{venue}} 진입 코스별 1착률(최근 1년)",
+      "venue_technique": "{{venue}} 결정 기술 비율(최근 1년)",
+      "venue_wind": "{{venue}} 바람과 1코스 1착률",
+      "venue_meetMotors": "{{venue}} 이번 시리즈 모터",
+      "venue_meet": "{{venue}} 이번 시리즈 득점률과 준결승전 기준",
       "racer_courseStats": "진입 코스별 성적(공식)"
     },
     "racerIdOnly": "등록번호 {{racerId}}",
@@ -5777,6 +5785,10 @@
       "racer_form": "이 선수의 승률 변화",
       "racer_news": "선수 소식",
       "venue_courseFirstRate": "경기장 진입 코스별 1착률",
+      "venue_technique": "경기장 결정 기술 비율",
+      "venue_wind": "경기장 바람과 1코스 1착률",
+      "venue_meetMotors": "경기장 이번 시리즈 모터",
+      "venue_meet": "경기장 이번 시리즈 득점률",
       "race_pins": "관심 레이스",
       "my_gradeRacesToday": "오늘의 SG, G1",
       "my_venuesToday": "오늘의 개최",

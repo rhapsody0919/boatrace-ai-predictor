@@ -23,16 +23,6 @@ import "./MyVenueParts.css";
  * - B5 今節の得点率ランキングと準優ボーダー・勝負駆け: 節ページと同じ MeetBody（会場→今日の節は getSeriesOfDate、中身は getMeetPage）
  */
 
-/** 誰の会場かの1行（複数の会場を足す人が見分ける。元の表が文の中で会場名を出していても省かない（並べたときの揃いと見分けのため）） */
-function Who({ venueCode }) {
-  const { t } = useTranslation();
-  return (
-    <p className="my-venue-parts__who" translate="no">
-      {t(`venues.${venueCode}`)}
-    </p>
-  );
-}
-
 /** 会場の集計が無い（コードが範囲外など）ときの空 */
 function Zero() {
   const { t } = useTranslation();
@@ -47,7 +37,6 @@ export function MyVenueTechniquePart({ params }) {
   const period = venueSummaryPeriod();
   return (
     <div className="my-venue-parts">
-      <Who venueCode={params.venueCode} />
       {/* 会場ページの表の上の期間の行と同じ（直近1年の何レースか。風の部品は期間が違うので、並べて混ざらないように） */}
       <p className="my-venue-parts__period">
         {t("venueCharacteristics.periodShort", { races: formatCount(venue.races), nationalRaces: formatCount(national.races) })}
@@ -61,7 +50,6 @@ export function MyVenueTechniquePart({ params }) {
 export function MyVenueWindPart({ params }) {
   return (
     <div className="my-venue-parts">
-      <Who venueCode={params.venueCode} />
       <VenueWindSection venueCode={params.venueCode} date={getTodayJST()} />
     </div>
   );
@@ -73,7 +61,6 @@ const NO_START_TIMES = new Map();
 export function MyVenueMeetMotorsPart({ params }) {
   return (
     <div className="my-venue-parts">
-      <Who venueCode={params.venueCode} />
       <VenueMeetMotorsSection venueCode={params.venueCode} today={getTodayJST()} startTimes={NO_START_TIMES} />
     </div>
   );
@@ -144,14 +131,12 @@ export function MyVenueMeetPart({ params }) {
   if (view === "noMeet" || view === "notOpen" || view === "outOfScope") {
     return (
       <div className="my-venue-parts">
-        <Who venueCode={params.venueCode} />
-        <p className="my-part-zero">{t({ noMeet: "myBoard.zero.venueMeetNone", outOfScope: "meetPage.outOfScope", notOpen: "myBoard.zero.venueMeetNotOpen" }[view])}</p>
+          <p className="my-part-zero">{t({ noMeet: "myBoard.zero.venueMeetNone", outOfScope: "meetPage.outOfScope", notOpen: "myBoard.zero.venueMeetNotOpen" }[view])}</p>
       </div>
     );
   }
   return (
     <div className={`my-venue-parts my-venue-meet${AFTER_PRELIM_STATES.includes(page.state) ? " is-after-prelim" : ""}`}>
-      <Who venueCode={params.venueCode} />
       <MeetLine meet={meet} page={page} />
       <FoldedMeetBody page={page} />
     </div>
