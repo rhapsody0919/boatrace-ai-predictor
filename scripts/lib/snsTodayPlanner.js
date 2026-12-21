@@ -34,6 +34,8 @@ import {
   SONAR_READY,
   SONAR_WAIT_UNTIL,
   TODAY_MAX_IMAGES,
+  TODAY_TIMES_MORNING,
+  TODAY_TIMES_V3,
   firstLine,
   isTodayRebuild,
   jstDate,
@@ -64,6 +66,12 @@ import {
   windowOutcome,
 } from "./snsTodayPlannerSteps.js";
 import { writeTodayDraft } from "./snsTodayPlannerDraft.js";
+import { MORNING_BODY } from "./snsTodayPlannerMorning.js";
+import { planMorning } from "./snsTodayPlannerMorningRun.js";
+
+/** 本文の型（cursor.today_body）ごとの時刻の組。朝の投稿（"morning"）は 08:15 送り、ほかは型 v3 の 7:00 */
+export const todayTimesOf = (body) =>
+  body === MORNING_BODY ? TODAY_TIMES_MORNING : TODAY_TIMES_V3;
 
 // 部品・store は隣のファイルへ移した。import 元は変えずに済むよう、元の名前を再 export する
 export {
@@ -227,6 +235,27 @@ function previewOutcome(chosen, riskOf, revision) {
   return { outcome: risk.length ? "held_manual" : "manual", revision };
 }
 
+// 朝の投稿の日の後半（snsTodayPlannerMorningRun.js）へ渡す物をそろえる
+async function planMorningOf(ctx, deps, d, cx) {
+  const { control, replyAllowed } = await readControl(deps.store, cx.review);
+  return planMorning({
+    ...cx,
+    ctx,
+    deps,
+    d,
+    api,
+    control,
+    replyAllowed,
+    info: launchInfoOf(deps.headless),
+    riskOf: (text) =>
+      matchRiskRules(
+        draftRiskFields({ platform: "x", caption_text: text, hashtags: [] }),
+        "x",
+        deps.riskRules,
+      ),
+  });
+}
+
 /**
  * @param {{mode: string, now: () => Date}} ctx
  * @param {{store, getDigest, raceDb, t, headless, markers, riskRules, trackingStore, saveImage, signImage, notify?}} deps
@@ -236,14 +265,13 @@ export async function runTodayPlan(ctx, deps) {
   const d = withDefaults(deps);
   const now = ctx.now();
   const date = jstDate(now);
-  // 確認用の作り直し（送る時刻を過ぎた後）は、送る時刻を今にしない（item の veto_until が締切を越えないように）
-  const when = todaySchedule(
-    date,
-    isTodayRebuild(d.reviewDate, now) ? null : now,
-  );
-  const done = (extra) => todayDone(date, extra);
+  const morning = deps.todayBody === MORNING_BODY;
+  const times = todayTimesOf(deps.todayBody);
   // 確認用の作り直し（送る時刻を過ぎていても作る。期限は過ぎているので承認・送信はできない）
-  const review = isTodayRebuild(d.reviewDate, now);
+  const review = isTodayRebuild(d.reviewDate, now, times);
+  // 確認用の作り直し（送る時刻を過ぎた後）は、送る時刻を今にしない（item の veto_until が締切を越えないように）
+  const when = todaySchedule(date, review ? null : now, times);
+  const done = (extra) => todayDone(date, extra);
   const gate = await windowOutcome(store, date, now, when, review);
   if (gate) return done(gate);
   const startedMs = d.nowMs();
@@ -252,6 +280,7 @@ export async function runTodayPlan(ctx, deps) {
     return done({ outcome: "skipped", reason: "not_generated" });
   const revision = await digestRevision(digest);
   const existing = await store.todayState(date);
+  if (morning) return done(await planMorningOf(ctx, deps, d, { date, now, when, existing, revision, digest, review }));
   const settled = await existingOutcome({
     date,
     existing,
