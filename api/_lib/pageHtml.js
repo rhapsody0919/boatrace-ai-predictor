@@ -1,0 +1,133 @@
+/**
+ * /api/page-html/{top|today|venue/N}（docs/design/raw-html-body/design.md §12.2、段2b。**配線しない**＝middleware も vercel.json の rewrite もまだ向けない）。
+ * 外枠（HTTP で /index.html）に、今日の AI予想の本文（会場はその会場の head も）を入れた HTML を返す。
+ * - 成功: 200・Cache-Control s-maxage=min(900, 次の JST 0時まで)。札（vercel-cache-tag の見出し。効くかは未確認、設計 §12.7 の2）は page-html と page-html-{種類}
+ * - 失敗（材料が取れない・形が違う・JST の今日と違う・外枠に差し込めない・例外）: **200 で外枠（今の SPA）を no-store**。503 は使わない
+ * - 外枠も取れない: 外枠の中身を関数に持たず、静的な /index.html へ 302（no-store）
+ * 全体を try/catch で包むのは、この関数の失敗を人の画面の 5xx にしないため（AGENTS.md の「try/catch は種類で分けるときだけ」の例外）。
+ * 鍵は anon だけ。UA は見ない（全ての UA に同じ物）。クエリは読まない。
+ */
+import { buildRawBodyModel } from "../../src/pure/rawBody.js";
+import { listPicks } from "../../src/pure/todayAiPicks.js";
+import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
+import { formatDate } from "../../src/pure/jstDate.js";
+import { injectPageHead, pageHeadApiRoute, PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
+import { getJSTNow } from "../../src/utils/dateUtils.js";
+import { getJaT } from "./botPage.js";
+import { internalApiHeaders } from "./internalApiHeaders.js";
+import { readPicksDay } from "./pageHtmlData.js";
+import { injectRawBody, renderBodyHtml } from "./pageHtmlRender.js";
+
+export const MAX_S_MAXAGE = 900; // 札が漏れても15分で直る・0時の後に前日が残らない（目安・根拠なし。設計 §12.2）
+const TIMEOUT_MS = 5_000;
+
+const NO_STORE = Object.freeze({
+  "content-type": "text/html; charset=utf-8",
+  "cache-control": "no-cache, no-store, must-revalidate, s-maxage=0",
+  "cdn-cache-control": "no-store",
+  "vercel-cdn-cache-control": "no-store",
+  "x-content-type-options": "nosniff",
+});
+
+/** JST の次の0時までの秒（1以上）。日付をまたぐ古い HTML を CDN に残さない */
+export function secondsToJstMidnight(nowMs) {
+  const jst = getJSTNow(new Date(nowMs));
+  const s = jst.getUTCHours() * 3600 + jst.getUTCMinutes() * 60 + jst.getUTCSeconds();
+  return Math.max(1, 86400 - s);
+}
+
+export const jstDateOf = (nowMs) => getJSTNow(new Date(nowMs)).toISOString().slice(0, 10);
+
+/** 成功の応答の見出し。s-maxage は上限と0時までの短い方 */
+export function successHeaders(kind, nowMs) {
+  const sMaxAge = Math.min(MAX_S_MAXAGE, secondsToJstMidnight(nowMs));
+  return {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": `public, max-age=0, s-maxage=${sMaxAge}, stale-while-revalidate=0`,
+    "vercel-cache-tag": `page-html,page-html-${kind}`,
+    "x-content-type-options": "nosniff",
+  };
+}
+
+async function fetchText(fetchImpl, url, headers) {
+  const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  return res.ok ? await res.text() : null;
+}
+
+async function headOf(origin, venueCode, { fetchImpl, env }) {
+  const route = pageHeadApiRoute(`/venue/${venueCode}`);
+  if (!route) return null;
+  const text = await fetchText(fetchImpl, `${origin}${route.apiPath}`, { accept: "application/json", ...internalApiHeaders("page-html", env) });
+  const json = text === null ? null : JSON.parse(text);
+  return json?.v === PAGE_HEAD_VERSION && json?.kind === route.kind ? json : null;
+}
+
+/** 組み立て。成功は {html, kind}、失敗は理由の文字列つきで null */
+async function build({ kind, venueCode, origin, nowMs }, deps) {
+  const { fetchImpl, env } = deps;
+  const date = jstDateOf(nowMs);
+  const [shell, day, t, head] = await Promise.all([
+    fetchText(fetchImpl, `${origin}/index.html`, { accept: "text/html" }),
+    readPicksDay({ date, env, fetchImpl }),
+    getJaT(),
+    kind === "venue" ? headOf(origin, venueCode, deps) : null,
+  ]);
+  if (shell === null) return { shell: null, reason: "shell_status" };
+  if (kind === "venue" && head === null) return { shell, reason: "head_missing" };
+  const venueName = (code) => t(`venues.${code}`);
+  const h1 = {
+    top: `📅 ${formatDate(date)}`,
+    today: MORNING_DIGEST_META.h1,
+    venue: `🏁 ${venueName(venueCode)} ${t("venueRaceList.todayTitle")}`,
+  }[kind];
+  const model = buildRawBodyModel({ kind, date, h1, picks: listPicks(day), venueCode, venueName, disclaimer: t("home.disclaimer"), picksReady: day.predictions.length > 0 });
+  const withHead = head ? injectPageHead(shell, head) : shell;
+  const html = withHead === null ? null : injectRawBody(withHead, renderBodyHtml(model));
+  return html === null ? { shell, reason: "not_injectable" } : { shell, html };
+}
+
+/**
+ * @param {{kind: "top"|"today"|"venue", venueCode?: number, origin: string, nowMs: number}} request
+ * @returns {Promise<{status: number, headers: Record<string,string>, body: string}>}
+ */
+export async function respondPageHtml(request, deps) {
+  let shell = null;
+  try {
+    const built = await build(request, deps);
+    shell = built.shell;
+    if (built.html) return { status: 200, headers: successHeaders(request.kind, request.nowMs), body: built.html };
+    deps.log(JSON.stringify({ page_html: request.kind, outcome: built.reason }));
+  } catch (error) {
+    deps.log(JSON.stringify({ page_html: request.kind, outcome: "error", message: String(error?.message ?? error).slice(0, 200) }));
+  }
+  if (shell === null) {
+    try {
+      shell = await fetchText(deps.fetchImpl, `${request.origin}/index.html`, { accept: "text/html" });
+    } catch {
+      shell = null; // 外枠が取れない（上のログに理由がある）。静的な /index.html へ
+    }
+  }
+  if (shell === null) return { status: 302, headers: { ...NO_STORE, location: "/index.html" }, body: "" };
+  return { status: 200, headers: NO_STORE, body: shell };
+}
+
+const VENUE_PATH = /\/(?:venue\/)?(\d{1,2})\/?$/;
+
+/** Node の (req, res) の関数。kind は入口のファイルが決める。会場コードはパスの末尾（1〜24。0埋め・範囲外・数字以外は404） */
+export function createPageHtmlHandler(kind, { fetchImpl = (...a) => fetch(...a), env = process.env, now = Date.now, log = console.log } = {}) {
+  return async function handler(req, res) {
+    const path = new URL(req.url, "http://x").pathname;
+    const code = kind === "venue" ? VENUE_PATH.exec(path)?.[1] : null;
+    const venueCode = code === undefined || code === null ? null : Number(code);
+    const validVenue = kind !== "venue" || (venueCode >= 1 && venueCode <= 24 && String(venueCode) === code);
+    const proto = String(req.headers["x-forwarded-proto"] ?? "https").split(",")[0].trim();
+    const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "").split(",")[0].trim();
+    let out;
+    if (req.method !== "GET" && req.method !== "HEAD") out = { status: 405, headers: { allow: "GET, HEAD", ...NO_STORE }, body: "" };
+    else if (!validVenue || !/^[A-Za-z0-9.:-]+$/.test(host)) out = { status: 404, headers: NO_STORE, body: "" };
+    else out = await respondPageHtml({ kind, venueCode, origin: `${proto === "http" ? "http" : "https"}://${host}`, nowMs: now() }, { fetchImpl, env, log });
+    res.statusCode = out.status;
+    for (const [k, v] of Object.entries(out.headers)) res.setHeader(k, v);
+    res.end(req.method === "HEAD" ? undefined : out.body);
+  };
+}

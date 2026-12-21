@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+/**
+ * /api/page-html の関数（api/_lib/pageHtml.js）を、(req, res) の入口ごと直に呼んで守る（配線しない段2b）。
+ * 成功は 200＋本文入りの HTML・s-maxage は 900秒以下で JST 0時を越えない・札つき。失敗はどれも 200＋今の外枠＋no-store（503 にしない）、
+ * 外枠が取れないときだけ /index.html へ 302、会場コードの誤り 404・GET/HEAD 以外 405。title・meta は外枠のまま（会場は head の差し込みだけ）。
+ * DB・ネットワークは使わない（fetch を差し替える。本物の index.html を外枠に使う）。
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createPageHtmlHandler, MAX_S_MAXAGE, secondsToJstMidnight } from "../../api/_lib/pageHtml.js";
+import enHandlerTop from "../../api/page-html/top.js";
+import todayEntry from "../../api/page-html/today.js";
+import venueEntry from "../../api/page-html/venue/[code].js";
+
+assert.equal(typeof enHandlerTop, "function");
+assert.equal(typeof todayEntry, "function");
+assert.equal(typeof venueEntry, "function");
+
+const shell = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+const env = { SUPABASE_URL: "https://example.invalid", SUPABASE_ANON_KEY: "anon-test" };
+const NOW = Date.parse("2026-12-21T03:00:00Z"); // JST 12:00
+const rid = (v, n) => `2026-12-21-${String(v).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
+const RACES = [[2, 1], [2, 2], [5, 1], [5, 2], [5, 3]];
+const VENUE_HEAD = { v: 1, kind: "venue", title: "桐生の今日", description: "説明", canonical: "https://www.boat-ai.jp/venue/2", jsonLd: [] };
+
+function fetchFor({ fail = null } = {}) {
+  return async (url) => {
+    const u = decodeURIComponent(String(url));
+    const ok = (body, text = false) => ({ ok: true, status: 200, text: async () => body, json: async () => body });
+    if (fail === "all") throw new Error("ネットワーク");
+    if (u.endsWith("/index.html")) return fail === "shell" ? { ok: false, status: 503 } : ok(shell);
+    if (u.includes("/api/page-head/v1/venue/")) return fail === "head" ? { ok: false, status: 500 } : ok(JSON.stringify(VENUE_HEAD));
+    if (fail === "data") return { ok: false, status: 500 };
+    const inIds = (u.match(/race_id=in\.\(([^)]*)\)/)?.[1] ?? "").split(",").filter(Boolean);
+    if (u.includes("/outer_alert_predictions")) return ok(RACES.map(([v, n]) => ({ race_id: rid(v, n), p_win: [0.3, 0.25, 0.15, 0.12, 0.1, 0.08] })));
+    if (u.includes("/races?")) return ok(inIds.map((race_id) => ({ race_id, venue_code: Number(race_id.slice(11, 13)), race_number: Number(race_id.slice(14)), start_time: "13:00:00", cancellation_status: null })));
+    return ok([]);
+  };
+}
+
+async function call(kind, { url, method = "GET", fail = null, now = NOW, headers = {} } = {}) {
+  const logs = [];
+  const handler = createPageHtmlHandler(kind, { fetchImpl: fetchFor({ fail }), env, now: () => now, log: (l) => logs.push(l) });
+  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
+  await handler({ method, url, headers: { host: "www.boat-ai.jp", "x-forwarded-proto": "https", ...headers } }, res);
+  return { status: res.statusCode, headers: res.headers, body: res.body, logs };
+}
+const NO_STORE = "no-cache, no-store, must-revalidate, s-maxage=0";
+const titleOf = (html) => html.match(/<title[^>]*>([^<]*)<\/title>/)[1];
+
+// 成功: /today（全レース。title・meta は外枠のまま）
+const today = await call("today", { url: "/api/page-html/today" });
+assert.equal(today.status, 200);
+assert.match(today.headers["cache-control"], /^public, max-age=0, s-maxage=900, stale-while-revalidate=0$/);
+assert.equal(today.headers["vercel-cache-tag"], "page-html,page-html-today");
+assert.match(today.body, /<div id="root"><div data-raw-body="today:[0-9a-f]{12}"><h1>本日のデータ一覧/);
+assert.equal(today.body.match(/<a href="\/race\//g).length, 5, "全5レース");
+assert.equal(titleOf(today.body), titleOf(shell), "title は外枠のまま");
+assert.ok(!today.body.includes("data-page-head"), "/today は head を差し込まない");
+// トップ: 会場ごとの件数だけ（/race へのリンクなし）
+const top = await call("top", { url: "/api/page-html/top" });
+assert.match(top.body, /data-raw-body="top:/);
+assert.ok(!top.body.includes('href="/race/'));
+assert.match(top.body, /<a href="\/venue\/2">/);
+// 会場: その会場の分だけ・head を差し込む
+const venue = await call("venue", { url: "/venue/5" });
+assert.equal(venue.status, 200);
+assert.equal(venue.body.match(/<a href="\/race\//g).length, 3);
+assert.match(venue.body, /data-page-head/);
+assert.equal(titleOf(venue.body), "桐生の今日");
+
+// s-maxage は JST 0時を越えない
+assert.equal(secondsToJstMidnight(Date.parse("2026-12-21T14:59:30Z")), 30);
+assert.equal(MAX_S_MAXAGE, 900);
+const late = await call("today", { url: "/today", now: Date.parse("2026-12-21T14:59:30Z") });
+assert.match(late.headers["cache-control"], /s-maxage=30,/);
+
+// 失敗は 200＋今の外枠＋no-store（本文も head も無い）。503 にしない
+for (const [kind, url, fail] of [["today", "/today", "data"], ["venue", "/venue/5", "data"], ["venue", "/venue/5", "head"]]) {
+  const r = await call(kind, { url, fail });
+  assert.equal(r.status, 200, `${kind}/${fail}`);
+  assert.equal(r.headers["cache-control"], NO_STORE);
+  assert.equal(r.headers["vercel-cdn-cache-control"], "no-store");
+  assert.equal(r.body, shell, "今の外枠そのまま");
+  assert.equal(r.headers["vercel-cache-tag"], undefined);
+  assert.equal(r.logs.length, 1);
+}
+// 外枠が取れない: /index.html へ 302（no-store）。ネットワーク全滅も同じ
+for (const fail of ["shell", "all"]) {
+  const r = await call("today", { url: "/today", fail });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.location, "/index.html");
+  assert.equal(r.headers["cache-control"], NO_STORE);
+}
+// 入口の検査
+for (const url of ["/venue/0", "/venue/25", "/venue/05", "/venue/abc", "/venue/"]) assert.equal((await call("venue", { url })).status, 404, url);
+assert.equal((await call("today", { url: "/today", method: "POST" })).status, 405);
+assert.equal((await call("today", { url: "/today", headers: { host: "evil.example/x" } })).status, 404, "host の形が違う");
+const head = await call("today", { url: "/today", method: "HEAD" });
+assert.equal(head.status, 200);
+assert.equal(head.body, undefined);
+console.log("verify-page-html-function: OK");
