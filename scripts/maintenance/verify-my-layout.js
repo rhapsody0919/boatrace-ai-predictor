@@ -9,7 +9,7 @@ import {
   addItem, itemKey, layoutKey, moveItem, normalizeLayout, parseLayout,
   pruneItems, removeItem, serializeLayout,
 } from "../../src/pure/indicatorLayout.js";
-import { MY_CATALOG, MY_DEFAULT_ITEMS, MY_PARTS, MY_SCENE } from "../../src/pure/myParts.js";
+import { MY_CATALOG, MY_DEFAULT_ITEMS, MY_PARTS, MY_PART_PICS, MY_SCENE } from "../../src/pure/myParts.js";
 
 const failures = [];
 const check = (label, ok) => {
@@ -29,6 +29,34 @@ check("キーは boatai-user:layout:my（boatai: でない）", layoutKey(MY_SCE
 check("既定は 締切→注意度→SG・G1→☆選手の出走→勝率の変化→今日の開催", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
 // 23種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）＋今日の会場の傾向（design.md §8 の9、12/20）＋AI予想の2部品（外枠が絡みやすいレース・今日走る新人、12/20）＋選手の部品6つ（順位・今節・期別の推移・直近10走・調子・近況ニュース、12/20）＋会場の部品4つ（決まり手・風と1コース・今節のモーター・今節の得点率と勝負駆け、12/21）
 check("部品は23種", Object.keys(MY_PARTS).length === 23);
+// 足す板の見本の棒（部品ごとに違う形で、足す板が見せる）
+check("会場の部品5つ（1コース1着率＋今回の4つ）の主語は会場で、見立てではない", ["venue.courseFirstRate", "venue.technique", "venue.wind", "venue.meetMotors", "venue.meet"].every((c) => MY_PARTS[c]?.subject === "venue" && MY_PARTS[c].judgement === false));
+check("足す板の見本の棒は全部品の高さのとおり（12/21 会場の部品4つの行を含め固定）", equal(MY_PART_PICS, {
+  "my.upcomingDeadline": [40, 60, 50, 70],
+  "my.todayInCaution": [80, 50, 30],
+  "my.gradeRacesToday": [70, 50, 60],
+  "my.formRanking": [90, 75, 60, 50, 40],
+  "my.venuesToday": [50, 50, 50, 50, 50, 50],
+  "my.venueTrendToday": [67, 38, 100, 50],
+  "race.pins": [30, 70, 50],
+  "my.favoriteRuns": [60, 40, 70],
+  "my.favoriteVenuesToday": [60, 40, 80],
+  "racer.courseStats": [90, 50, 40, 30, 20, 10],
+  "racer.rank": [10, 30, 70, 90, 60, 30],
+  "racer.meetStanding": [90, 80, 70, 60, 40, 30, 20],
+  "racer.periodTrend": [50, 60, 55, 70, 65, 80],
+  "racer.recentRuns": [60, 30, 50, 20, 70, 40],
+  "racer.form": [40, 50, 60, 75, 90],
+  "racer.news": [80, 50, 80, 50],
+  "venue.courseFirstRate": [95, 35, 25, 20, 12, 6],
+  "venue.technique": [90, 30, 40, 25, 12],
+  "venue.wind": [60, 50, 65, 55, 40],
+  "venue.meetMotors": [90, 70, 55, 40, 30],
+  "venue.meet": [90, 75, 60, 50, 40],
+  "my.aiOuterAlert": [80, 65, 50, 40],
+  "my.aiRookie": [30, 45, 40, 60],
+}));
+check("見本の棒は部品の種類に対応し、高さは1〜100", Object.keys(MY_PART_PICS).every((c) => c in MY_PARTS && MY_PART_PICS[c].every((n) => Number.isInteger(n) && n >= 1 && n <= 100)));
 check("見立ては注意度だけ", equal(Object.keys(MY_PARTS).filter((c) => MY_PARTS[c].judgement), ["my.todayInCaution"]));
 
 // 読む: 5つの状態＋空
