@@ -3,6 +3,7 @@
  * 振る舞いは元のまま。snsTodayPlanner.js が同じ名前で再 export する。
  */
 import { xSlotRoomVia } from "./snsXSlots.js";
+import { morningHistoryOf } from "./snsMorningHistory.js";
 import { TODAY_LATEST, firstLine, jstDate } from "./snsTodayPlannerParts.js";
 
 // PostgREST の認証と、本文があるときの型の見出し
@@ -80,6 +81,8 @@ export function createTodayStore({ url, key, fetchImpl = fetch }) {
       );
       return rows[0] ?? null;
     },
+    // 朝の投稿の型の履歴（今日より前の7日）
+    morningHistory: morningHistoryOf(call),
     insertDraft: async (row) =>
       one(
         await call("sns_drafts", { method: "POST", body: row }),
