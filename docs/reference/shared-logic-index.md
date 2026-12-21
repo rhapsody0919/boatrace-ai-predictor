@@ -106,6 +106,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/myRaceBeforeRows.js` | /my のレースボード「直前情報」部品の行を作る純関数（docs/design/my-dashboard/race-board.md §3 `myRace.be… | buildBeforeRows |
 | `src/pure/myRaceParts.js` | /my のレースボード（scene `myRace`）の部品の表（docs/design/my-dashboard/race-board.md §3・§5）。 | readRaceParam, myPartsCount, MY_RACE_SCENE, MY_RACE_CARDS, MY_RACE_DEFAULT_ITEMS ほか1件 |
 | `src/pure/myRaceRecent10.js` | /my のレースボード「直近10走」部品（docs/design/my-dashboard/race-board.md §3 `myRace.recent10`… | recentRunsBefore |
+| `src/pure/myVenueMeetView.js` | /my の会場の部品「今節の得点率と勝負駆け」（B5）の見せ方を決める。会場→今日の節は getSeriesOfDate（start_date が今日を含む節だ… | venueMeetView, foldHeightPx, NOT_OPEN_STATES, AFTER_PRELIM_STATES, FOLD_BASE_PX ほか3件 |
 | `src/pure/nigashiStats.js` | 逃し率（オーナー 2026-11-25）: 2〜6コースに入った走のうち、1コースの艇に逃げで1着を取られた走の割合。 | buildNigashiBreakdown, buildCourseWinRate, nationalNigashiBaseline, nigashiByCourse |
 | `src/pure/oddsMath.js` | オッズの計算（BOA-430 で RaceOddsListTab.jsx から移した。計算は変えていない）。 | formatOdds, compositeOdds, latestSnapshotWith, popularityRanks, expandTickets ほか2件 |
 | `src/pure/outcomePreview.js` | AI予想タブの出目分布の参考表（「{n}号艇が1着の場合の出現パターン」）の分母。 | boatWinsOf, patternRate |
@@ -889,4 +890,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 840 ファイル / export 4455 件。
+対象 841 ファイル / export 4463 件。
