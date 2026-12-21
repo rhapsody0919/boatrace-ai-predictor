@@ -1,9 +1,7 @@
 // 展開の材料のレース単位の1段（src/pure/tenkaiRaceRow.js と src/data/tenkaiRaceCells.json）が、セルの引き方・N<300 を出さない・k3 ≤ k2 ≤ N・表の内部整合を守り、判定の名前や順位を作らないことを守る
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { buildRaceRow, raceRowKey } from "../../src/pure/tenkaiRaceRow.js";
-
-const table = JSON.parse(readFileSync(new URL("../../src/data/tenkaiRaceCells.json", import.meta.url), "utf8"));
+import table from "../../src/data/tenkaiRaceCells.json" with { type: "json" };
 const CLASSES = ["A1", "A2", "B1", "B2"];
 
 // 48セル（枠2の級 × 枠1の級 × 外の A1 数）が全部ある。k3 ≤ k2 ≤ N。合計が表の total と一致する
