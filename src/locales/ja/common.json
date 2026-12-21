@@ -5605,7 +5605,7 @@
         "restore": "戻す",
         "willRemove": "外す予定",
         "removedN": "外す {{n}}",
-        "reordered": "並べ替え（PC の配置は詰め直す）",
+        "reordered": "並べ替え",
         "sep": "・",
         "cancel": "やめる",
         "commit": "決定",
