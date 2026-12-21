@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures.js";
+import { stubVenueDay } from "./venue-next-race-routes.js";
 
 /**
  * 会場ページ（本日）を開いたら、次の発走レースへスクロールし、会場カード（この日の水面傾向）を
@@ -60,9 +61,7 @@ const jst = (hhmm) => new Date(`${DATE}T${hhmm}:00+09:00`);
 async function open(page, { at, path = `/venue/${VENUE}`, install = false }) {
   if (install) await page.clock.install({ time: jst(at) });
   else await page.clock.setFixedTime(jst(at));
-  await page.route("**/api/predictions/**", (route) =>
-    route.fulfill({ json: edgeData(at) }),
-  );
+  await stubVenueDay(page, edgeData(at));
   await page.goto(path);
   await expect(page.locator(".race-card")).toHaveCount(12, { timeout: 20000 });
   await expect(page.getByTestId("venue-course-section")).toBeAttached({
