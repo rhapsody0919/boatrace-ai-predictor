@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3909,
+    "sourceFiles": 3910,
     "filesWithAccess": 381,
     "tableReaders": 1117,
     "tableWriters": 226,
@@ -1019,7 +1019,7 @@
           ]
         },
         {
-          "ref": "src/services/moriartyService.js:68",
+          "ref": "src/services/moriartyService.js:69",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1029,7 +1029,7 @@
           ]
         },
         {
-          "ref": "src/services/moriartyService.js:141",
+          "ref": "src/services/moriartyService.js:142",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1044,7 +1044,7 @@
           ]
         },
         {
-          "ref": "src/services/moriartyService.js:268",
+          "ref": "src/services/moriartyService.js:270",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1117,8 +1117,8 @@
             "scripts/daily/generate-unified-trifecta-reference.js:176",
             "scripts/daily/update-moriarty-outcomes.js:144",
             "scripts/daily/update-moriarty-outcomes.js:31",
-            "src/services/moriartyService.js:141",
-            "src/services/moriartyService.js:68",
+            "src/services/moriartyService.js:142",
+            "src/services/moriartyService.js:69",
             "src/services/predictionQueries4.js:62"
           ],
           "writers": [],
@@ -1134,9 +1134,9 @@
             "scripts/daily/generate-unified-trifecta-reference.js:176",
             "scripts/daily/update-moriarty-outcomes.js:144",
             "scripts/daily/update-moriarty-outcomes.js:31",
-            "src/services/moriartyService.js:141",
-            "src/services/moriartyService.js:268",
-            "src/services/moriartyService.js:68",
+            "src/services/moriartyService.js:142",
+            "src/services/moriartyService.js:270",
+            "src/services/moriartyService.js:69",
             "src/services/predictionQueries4.js:62"
           ],
           "writers": [],
@@ -1149,9 +1149,9 @@
         "recommendation": {
           "readers": [
             "scripts/daily/update-moriarty-outcomes.js:31",
-            "src/services/moriartyService.js:141",
-            "src/services/moriartyService.js:268",
-            "src/services/moriartyService.js:68",
+            "src/services/moriartyService.js:142",
+            "src/services/moriartyService.js:270",
+            "src/services/moriartyService.js:69",
             "src/services/predictionQueries4.js:62"
           ],
           "writers": [],
@@ -1162,7 +1162,7 @@
         "reasons": {
           "readers": [
             "scripts/daily/update-moriarty-outcomes.js:31",
-            "src/services/moriartyService.js:141",
+            "src/services/moriartyService.js:142",
             "src/services/predictionQueries4.js:62"
           ],
           "writers": [],
@@ -1176,8 +1176,8 @@
         "expected_value": {
           "readers": [
             "scripts/daily/update-moriarty-outcomes.js:31",
-            "src/services/moriartyService.js:141",
-            "src/services/moriartyService.js:268",
+            "src/services/moriartyService.js:142",
+            "src/services/moriartyService.js:270",
             "src/services/predictionQueries4.js:62"
           ],
           "writers": [],
@@ -1200,8 +1200,8 @@
         "actual_hit": {
           "readers": [
             "scripts/daily/update-moriarty-outcomes.js:31",
-            "src/services/moriartyService.js:141",
-            "src/services/moriartyService.js:268"
+            "src/services/moriartyService.js:142",
+            "src/services/moriartyService.js:270"
           ],
           "writers": [
             "scripts/daily/update-moriarty-outcomes.js:144"
@@ -1212,7 +1212,7 @@
         },
         "actual_payout": {
           "readers": [
-            "src/services/moriartyService.js:141"
+            "src/services/moriartyService.js:142"
           ],
           "writers": [
             "scripts/daily/update-moriarty-outcomes.js:144"
@@ -1238,7 +1238,7 @@
         "bet_fraction": {
           "readers": [
             "scripts/daily/update-moriarty-outcomes.js:31",
-            "src/services/moriartyService.js:141"
+            "src/services/moriartyService.js:142"
           ],
           "writers": [],
           "sql": []
@@ -1831,15 +1831,10 @@
           "columns": []
         },
         {
-          "ref": "src/services/sherlockService.js:76",
+          "ref": "src/services/sherlockService.js:92",
           "op": "select",
-          "via": "client",
-          "columns": [
-            "boat_number",
-            "exhibition_time",
-            "race_id",
-            "start_timing"
-          ]
+          "via": "helper:fetchDayRows",
+          "columns": []
         }
       ],
       "writers": [
@@ -1915,8 +1910,7 @@
             "src/services/raceQueries.js:36",
             "src/services/raceQueries2.js:193",
             "src/services/raceQueries2.js:66",
-            "src/services/raceQueries3.js:91",
-            "src/services/sherlockService.js:76"
+            "src/services/raceQueries3.js:91"
           ],
           "writers": [],
           "sql": [
@@ -1950,8 +1944,7 @@
             "src/services/raceQueries.js:36",
             "src/services/raceQueries2.js:193",
             "src/services/raceQueries2.js:66",
-            "src/services/raceQueries3.js:91",
-            "src/services/sherlockService.js:76"
+            "src/services/raceQueries3.js:91"
           ],
           "writers": [],
           "sql": [
@@ -1978,8 +1971,7 @@
             "src/services/motorQueries7.js:115",
             "src/services/raceQueries2.js:193",
             "src/services/raceQueries2.js:66",
-            "src/services/raceQueries3.js:91",
-            "src/services/sherlockService.js:76"
+            "src/services/raceQueries3.js:91"
           ],
           "writers": [],
           "sql": [
@@ -1997,8 +1989,7 @@
             "scripts/lib/exhibitionRunForRaces.js:212",
             "src/services/raceQueries.js:287",
             "src/services/raceQueries2.js:193",
-            "src/services/raceQueries3.js:91",
-            "src/services/sherlockService.js:76"
+            "src/services/raceQueries3.js:91"
           ],
           "writers": [],
           "sql": [
@@ -3406,7 +3397,7 @@
       },
       "readers": [
         {
-          "ref": "src/services/moriartyService.js:40",
+          "ref": "src/services/moriartyService.js:41",
           "op": "select",
           "via": "client",
           "columns": [
@@ -3420,7 +3411,7 @@
           ]
         },
         {
-          "ref": "src/services/moriartyService.js:181",
+          "ref": "src/services/moriartyService.js:183",
           "op": "select",
           "via": "client",
           "columns": [
@@ -3434,7 +3425,7 @@
           ]
         },
         {
-          "ref": "src/services/moriartyService.js:223",
+          "ref": "src/services/moriartyService.js:225",
           "op": "select",
           "via": "client",
           "columns": [
@@ -3463,9 +3454,9 @@
         "model_id": {
           "readers": [
             "scripts/daily/update-moriarty-outcomes.js:264",
-            "src/services/moriartyService.js:181",
-            "src/services/moriartyService.js:223",
-            "src/services/moriartyService.js:40"
+            "src/services/moriartyService.js:183",
+            "src/services/moriartyService.js:225",
+            "src/services/moriartyService.js:41"
           ],
           "writers": [],
           "sql": [
@@ -3475,9 +3466,9 @@
         "date": {
           "readers": [
             "scripts/daily/update-moriarty-outcomes.js:264",
-            "src/services/moriartyService.js:181",
-            "src/services/moriartyService.js:223",
-            "src/services/moriartyService.js:40"
+            "src/services/moriartyService.js:183",
+            "src/services/moriartyService.js:225",
+            "src/services/moriartyService.js:41"
           ],
           "writers": [],
           "sql": [
@@ -3486,16 +3477,16 @@
         },
         "total_predictions": {
           "readers": [
-            "src/services/moriartyService.js:181",
-            "src/services/moriartyService.js:40"
+            "src/services/moriartyService.js:183",
+            "src/services/moriartyService.js:41"
           ],
           "writers": [],
           "sql": []
         },
         "win_hits": {
           "readers": [
-            "src/services/moriartyService.js:181",
-            "src/services/moriartyService.js:40"
+            "src/services/moriartyService.js:183",
+            "src/services/moriartyService.js:41"
           ],
           "writers": [],
           "sql": []
@@ -3512,16 +3503,16 @@
         },
         "investment": {
           "readers": [
-            "src/services/moriartyService.js:181",
-            "src/services/moriartyService.js:40"
+            "src/services/moriartyService.js:183",
+            "src/services/moriartyService.js:41"
           ],
           "writers": [],
           "sql": []
         },
         "payout_win": {
           "readers": [
-            "src/services/moriartyService.js:181",
-            "src/services/moriartyService.js:40"
+            "src/services/moriartyService.js:183",
+            "src/services/moriartyService.js:41"
           ],
           "writers": [],
           "sql": []
@@ -3533,8 +3524,8 @@
         },
         "recovery_rate_win": {
           "readers": [
-            "src/services/moriartyService.js:181",
-            "src/services/moriartyService.js:40"
+            "src/services/moriartyService.js:183",
+            "src/services/moriartyService.js:41"
           ],
           "writers": [],
           "sql": []
@@ -3546,7 +3537,7 @@
         },
         "by_venue": {
           "readers": [
-            "src/services/moriartyService.js:223"
+            "src/services/moriartyService.js:225"
           ],
           "writers": [],
           "sql": []
@@ -8670,19 +8661,10 @@
           ]
         },
         {
-          "ref": "src/services/sherlockService.js:70",
+          "ref": "src/services/sherlockService.js:86",
           "op": "select",
-          "via": "client",
-          "columns": [
-            "boat_2rate",
-            "boat_number",
-            "grade",
-            "local_win_rate",
-            "motor_2rate",
-            "player_name",
-            "race_id",
-            "win_rate"
-          ]
+          "via": "helper:fetchDayRows",
+          "columns": []
         },
         {
           "ref": "src/services/watsonService.js:76",
@@ -8985,7 +8967,6 @@
             "src/services/racerQueries8.js:18",
             "src/services/racerQueries8.js:59",
             "src/services/racerQueries9.js:22",
-            "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
           "writers": [],
@@ -9095,7 +9076,6 @@
             "src/services/racerQueries8.js:18",
             "src/services/racerQueries8.js:59",
             "src/services/racerQueries9.js:22",
-            "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
           "writers": [],
@@ -9144,7 +9124,6 @@
             "src/services/raceQueries2.js:56",
             "src/services/raceQueries3.js:138",
             "src/services/raceQueries3.js:84",
-            "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
           "writers": [],
@@ -9177,8 +9156,7 @@
             "src/services/motorQueries8.js:34",
             "src/services/motorQueries9.js:18",
             "src/services/raceQueries3.js:84",
-            "src/services/racerQueries5.js:47",
-            "src/services/sherlockService.js:70"
+            "src/services/racerQueries5.js:47"
           ],
           "writers": [],
           "sql": [
@@ -9225,8 +9203,7 @@
             "src/services/racerQueries.js:49",
             "src/services/racerQueries.js:85",
             "src/services/racerQueries3.js:309",
-            "src/services/racerQueries6.js:108",
-            "src/services/sherlockService.js:70"
+            "src/services/racerQueries6.js:108"
           ],
           "writers": [],
           "sql": [
@@ -9249,8 +9226,7 @@
             "src/services/raceQueries.js:170",
             "src/services/raceQueries3.js:84",
             "src/services/racerQueries.js:49",
-            "src/services/racerQueries.js:85",
-            "src/services/sherlockService.js:70"
+            "src/services/racerQueries.js:85"
           ],
           "writers": [],
           "sql": [
@@ -9303,8 +9279,7 @@
             "src/services/motorQueries8.js:34",
             "src/services/raceQueries3.js:84",
             "src/services/racerQueries7.js:22",
-            "src/services/racerQueries7.js:41",
-            "src/services/sherlockService.js:70"
+            "src/services/racerQueries7.js:41"
           ],
           "writers": [],
           "sql": [
@@ -9327,8 +9302,7 @@
         },
         "boat_2rate": {
           "readers": [
-            "scripts/analysis/campaign-backtest-fetch-races.js:96",
-            "src/services/sherlockService.js:70"
+            "scripts/analysis/campaign-backtest-fetch-races.js:96"
           ],
           "writers": [],
           "sql": [
@@ -9941,19 +9915,10 @@
           ]
         },
         {
-          "ref": "src/services/sherlockService.js:80",
+          "ref": "src/services/sherlockService.js:99",
           "op": "select",
-          "via": "client",
-          "columns": [
-            "captured_at",
-            "odds_win_1",
-            "odds_win_2",
-            "odds_win_3",
-            "odds_win_4",
-            "odds_win_5",
-            "odds_win_6",
-            "race_id"
-          ]
+          "via": "helper:fetchDayRows",
+          "columns": []
         }
       ],
       "writers": [
@@ -9999,8 +9964,7 @@
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
             "scripts/maintenance/check-odds-shadow.js:201",
-            "src/services/raceQueries2.js:328",
-            "src/services/sherlockService.js:80"
+            "src/services/raceQueries2.js:328"
           ],
           "writers": [],
           "sql": [
@@ -10015,56 +9979,49 @@
             "scripts/daily/scrape-odds.js:294",
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
-            "src/services/raceQueries2.js:328",
-            "src/services/sherlockService.js:80"
+            "src/services/raceQueries2.js:328"
           ],
           "writers": [],
           "sql": []
         },
         "odds_win_1": {
           "readers": [
-            "scripts/daily/generate-moriarty-recommendations.js:97",
-            "src/services/sherlockService.js:80"
+            "scripts/daily/generate-moriarty-recommendations.js:97"
           ],
           "writers": [],
           "sql": []
         },
         "odds_win_2": {
           "readers": [
-            "scripts/daily/generate-moriarty-recommendations.js:97",
-            "src/services/sherlockService.js:80"
+            "scripts/daily/generate-moriarty-recommendations.js:97"
           ],
           "writers": [],
           "sql": []
         },
         "odds_win_3": {
           "readers": [
-            "scripts/daily/generate-moriarty-recommendations.js:97",
-            "src/services/sherlockService.js:80"
+            "scripts/daily/generate-moriarty-recommendations.js:97"
           ],
           "writers": [],
           "sql": []
         },
         "odds_win_4": {
           "readers": [
-            "scripts/daily/generate-moriarty-recommendations.js:97",
-            "src/services/sherlockService.js:80"
+            "scripts/daily/generate-moriarty-recommendations.js:97"
           ],
           "writers": [],
           "sql": []
         },
         "odds_win_5": {
           "readers": [
-            "scripts/daily/generate-moriarty-recommendations.js:97",
-            "src/services/sherlockService.js:80"
+            "scripts/daily/generate-moriarty-recommendations.js:97"
           ],
           "writers": [],
           "sql": []
         },
         "odds_win_6": {
           "readers": [
-            "scripts/daily/generate-moriarty-recommendations.js:97",
-            "src/services/sherlockService.js:80"
+            "scripts/daily/generate-moriarty-recommendations.js:97"
           ],
           "writers": [],
           "sql": []
@@ -18160,7 +18117,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/sherlockService.js:66",
+          "ref": "src/services/sherlockService.js:83",
           "op": "select",
           "via": "client",
           "columns": [
@@ -18504,7 +18461,7 @@
             "src/services/racerQueries3.js:252",
             "src/services/ruleMatchService.js:158",
             "src/services/scheduleQueries.js:238",
-            "src/services/sherlockService.js:66",
+            "src/services/sherlockService.js:83",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
@@ -18608,7 +18565,7 @@
             "src/services/scheduleQueries.js:134",
             "src/services/scheduleQueries.js:214",
             "src/services/scheduleQueries.js:238",
-            "src/services/sherlockService.js:66",
+            "src/services/sherlockService.js:83",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
@@ -18691,7 +18648,7 @@
             "src/services/racerQueries3.js:252",
             "src/services/scheduleQueries.js:214",
             "src/services/scheduleQueries.js:238",
-            "src/services/sherlockService.js:66",
+            "src/services/sherlockService.js:83",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
             "src/services/venueQueries3.js:329",
@@ -18737,7 +18694,7 @@
             "src/services/poirotService.js:49",
             "src/services/racerQueries3.js:252",
             "src/services/scheduleQueries.js:238",
-            "src/services/sherlockService.js:66",
+            "src/services/sherlockService.js:83",
             "src/services/watsonService.js:72"
           ],
           "writers": [
@@ -18796,7 +18753,7 @@
             "src/services/poirotService.js:49",
             "src/services/ruleMatchService.js:158",
             "src/services/scheduleQueries.js:238",
-            "src/services/sherlockService.js:66",
+            "src/services/sherlockService.js:83",
             "src/services/watsonService.js:72"
           ],
           "writers": [],

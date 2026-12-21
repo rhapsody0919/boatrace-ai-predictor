@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3909 |
+| 読んだファイル | 3910 |
 | 読み書きのあるファイル | 381 |
 | 表の読み手（箇所） | 1117 |
 | 表の書き手（箇所） | 226 |
@@ -373,9 +373,9 @@
 - 名前の文字列（`.from(式)` 等の先で読む・書く見込み）: `scripts/maintenance/delete-phantom-races.js:84`, `scripts/maintenance/fix-opening-day-race-id-date.js:74`, `scripts/maintenance/fix-tsu-2025-12-02-date.js:47`
 - 読み手（5）: 
   - `scripts/daily/update-moriarty-outcomes.js:31` select [actual_hit, bet_fraction, created_at, expected_value, model_id, race_id, reasons, recommendation]
-  - `src/services/moriartyService.js:68` select [model_id, race_id, recommendation]
-  - `src/services/moriartyService.js:141` select [actual_hit, actual_payout, bet_fraction, expected_value, model_id, race_id, reasons, recommendation]
-  - `src/services/moriartyService.js:268` select [actual_hit, expected_value, model_id, recommendation]
+  - `src/services/moriartyService.js:69` select [model_id, race_id, recommendation]
+  - `src/services/moriartyService.js:142` select [actual_hit, actual_payout, bet_fraction, expected_value, model_id, race_id, reasons, recommendation]
+  - `src/services/moriartyService.js:270` select [actual_hit, expected_value, model_id, recommendation]
   - `src/services/predictionQueries4.js:62` select [expected_hit_rate, expected_payout, expected_value, model_id, race_id, reasons, recommendation]
 - 書き手（4）: 
   - `scripts/daily/generate-moriarty-recommendations.js:361` upsert [?]
@@ -451,7 +451,7 @@
   - `src/services/racerQueries3.js:194` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:26` select(helper:fetchAllByIn)
   - `src/services/racerQueries8.js:67` select(helper:fetchAllByIn)
-  - `src/services/sherlockService.js:76` select [boat_number, exhibition_time, race_id, start_timing]
+  - `src/services/sherlockService.js:92` select(helper:fetchDayRows)
 - 書き手（4）: 
   - `scripts/lib/exhibitionJobParts.js:70` upsert(helper:upsertChangedRows) [?]
   - `scripts/lib/predictionWriteRows.js:132` upsert(helper:upsertChangedRows) [?]
@@ -568,9 +568,9 @@
 - 権限: anon 可（anon: SELECT / authenticated: SELECT、RLS 有効）
 - 本体で読む RPC: data_health_nightly_freshness
 - 読み手（3）: 
-  - `src/services/moriartyService.js:40` select [date, investment, model_id, payout_win, recovery_rate_win, total_predictions, win_hits]
-  - `src/services/moriartyService.js:181` select [date, investment, model_id, payout_win, recovery_rate_win, total_predictions, win_hits]
-  - `src/services/moriartyService.js:223` select [by_venue, date, model_id]
+  - `src/services/moriartyService.js:41` select [date, investment, model_id, payout_win, recovery_rate_win, total_predictions, win_hits]
+  - `src/services/moriartyService.js:183` select [date, investment, model_id, payout_win, recovery_rate_win, total_predictions, win_hits]
+  - `src/services/moriartyService.js:225` select [by_venue, date, model_id]
 - 書き手（1）: 
   - `scripts/daily/update-moriarty-outcomes.js:264` upsert [?]
 - コード・RPC・ビューのどれからも名指しの無い列（Python・SQL の直書き・repo の外は見ていない）: place_hits, trifecta_hits, payout_trifecta, recovery_rate_trifecta, by_volatility
@@ -1025,7 +1025,7 @@
   - `src/services/racerQueries8.js:18` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries8.js:59` select [boat_number, race_id, racer_id]
   - `src/services/racerQueries9.js:22` select [boat_number, race_id, racer_id]
-  - `src/services/sherlockService.js:70` select [boat_2rate, boat_number, grade, local_win_rate, motor_2rate, player_name, race_id, win_rate]
+  - `src/services/sherlockService.js:86` select(helper:fetchDayRows)
   - `src/services/watsonService.js:76` select [boat_number, player_name, race_id]
 - 書き手（18）: 
   - `scripts/lib/predictionWriteRows.js:94` upsert(helper:upsertChangedRows) [?]
@@ -1092,7 +1092,7 @@
   - `scripts/maintenance/check-odds-shadow.js:201` select [?, race_id, source]
   - `scripts/ml/export-training-data.js:285` select(helper:fetchAll)
   - `src/services/raceQueries2.js:328` select [?, captured_at, race_id]
-  - `src/services/sherlockService.js:80` select [captured_at, odds_win_1, odds_win_2, odds_win_3, odds_win_4, odds_win_5, odds_win_6, race_id]
+  - `src/services/sherlockService.js:99` select(helper:fetchDayRows)
 - 書き手（3）: 
   - `scripts/daily/scrape-odds.js:279` upsert [?]
   - `scripts/daily/scrape-odds.js:294` upsert [?]
@@ -1741,7 +1741,7 @@
   - `src/services/scheduleQueries.js:214` select [race_date, venue_code]
   - `src/services/scheduleQueries.js:238` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/scheduleQueries2.js:23` select(helper:fetchAllByIn)
-  - `src/services/sherlockService.js:66` select [race_date, race_id, race_number, start_time, venue_code]
+  - `src/services/sherlockService.js:83` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/venueQueries2.js:41` select [race_date, race_id, venue_code]
   - `src/services/venueQueries2.js:137` select [race_date, race_id, venue_code]
   - `src/services/venueQueries3.js:329` select [race_date, race_id, venue_code]
