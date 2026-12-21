@@ -5,6 +5,7 @@ import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
 import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
+import { repackByOrder } from "../../pure/layoutRepack.js";
 import { MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE } from "../../pure/myRaceParts.js";
 import { getAllRacersLite } from "../../services/racerQueries.js";
@@ -81,9 +82,11 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
 
   const commit = () => {
     // 並びが変わった所から後ろは、外して新しい順に足し直す（外す → 足すの順で当たる。置き場 pc などの欄は item ごと残る）
+    // PC は置き場（pc）で画面の位置が決まり並び順は効かないので、並びが変わったときは新しい順に左上から詰め直す（幅・高さは保つ）
     const first = kept.findIndex((k, i) => k !== base[i]);
-    const redo = first < 0 ? [] : kept.slice(first);
-    const { result, undo } = commitBatch(scene, catalog, { remove: [...removedNow, ...redo], add: redo.map((k) => byKey.get(k)) });
+    const batch = first < 0 ? { remove: removedNow, add: [] }
+      : { remove: [...removedNow, ...kept], add: repackByOrder(kept.map((k) => byKey.get(k))) };
+    const { result, undo } = commitBatch(scene, catalog, batch);
     if (result === "unchanged") return onClose(true);
     if (result !== "batched") {
       const key = result === "storage_full" ? "storageFull" : result === "locked" ? "locked" : "saveFailed";
@@ -125,6 +128,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
       </ol>
       <span id="my-add-board-key" className="my-add-sheet__sr">{t("myBoard.add.board.gripKey")}</span>
       <p className="my-add-sheet__hint" role={holdHint ? "status" : undefined}>{t(holdHint ? "myBoard.toast.holdHint" : "myBoard.add.board.gripNote")}</p>
+      {reordered && <p className="my-add-sheet__hint" role="status">{t("myBoard.add.board.repackNote")}</p>}
     </section>
       {summary && (
         <div className="my-add-sheet__bar" role="group">

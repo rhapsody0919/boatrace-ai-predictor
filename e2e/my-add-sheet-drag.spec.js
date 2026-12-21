@@ -76,3 +76,23 @@ test("キー: ⠿ で Space を押してつかみ、↓ で1つ下へ、Space �
   expect((await listed(page)).slice(0, 2)).toEqual([CARDS[1], CARDS[0]]);
   await expect(grip(page, CARDS[0])).toBeFocused();
 });
+
+test("1440px: 置き場（pc）のあるボードで並べ替えて決定すると、新しい並びで左上から詰め直され、幅・高さは保たれる。置き場の無い物は並び順のまま", async ({ page }) => {
+  const pc = (x, y, w, h) => ({ v: 1, x, y, w, h });
+  const seeded = CARDS.map((card, i) => ({ card, pc: pc(i % 2 === 0 ? 0 : 6, Math.floor(i / 2) * 8, 6, 8) }));
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ version: 1, scene: "my", items: seeded })]);
+  await open(page, 1440);
+  const a = await grip(page, CARDS[0]).boundingBox();
+  const b = await row(page, CARDS[1]).boundingBox();
+  await page.mouse.move(a.x + 22, a.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 60, b.y + b.height - 6, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByText("ドラッグで動かした場所は消える")).toBeVisible(); // 決める前に分かる
+  await page.getByRole("button", { name: "決定" }).click();
+  await expect(sheet(page)).toHaveCount(0);
+  const items = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).items, KEY);
+  expect(items.slice(0, 3).map((it) => it.card)).toEqual([CARDS[1], CARDS[0], CARDS[2]]);
+  expect(items.map((it) => [it.pc.x, it.pc.y, it.pc.w, it.pc.h])).toEqual([[0, 0, 6, 8], [6, 0, 6, 8], [0, 8, 6, 8], [6, 8, 6, 8], [0, 16, 6, 8], [6, 16, 6, 8]]);
+  expect(await page.evaluate(() => window.__writes)).toBe(1);
+});
