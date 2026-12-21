@@ -171,3 +171,73 @@
 .my-add-sheet__opt--venue .my-add-sheet__state {
   font-size: 11px;
 }
+
+/* 板の上の「いまのボードの並び」（下書き。↑↓ で並べ替え・✕ で外す予定、下の帯で決定） */
+.my-add-sheet__board-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.my-add-sheet__board-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.25));
+}
+
+.my-add-sheet__board-row--gone .my-add-sheet__board-name {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.my-add-sheet__board-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.my-add-sheet__board-row small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.my-add-sheet__board-row button,
+.my-add-sheet__bar button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.my-add-sheet__board-row button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.my-add-sheet__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  background: var(--surface-card);
+  font-size: 13px;
+}
+
+.my-add-sheet__bar span {
+  flex: 1;
+}
+
+.my-add-sheet__bar .my-add-sheet__bar-ok {
+  border-radius: 8px;
+  background: var(--brand-accent-primary);
+  color: var(--text-on-accent, #fff);
+  font-weight: 700;
+}

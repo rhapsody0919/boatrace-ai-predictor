@@ -287,8 +287,8 @@ export default function MyDashboard() {
         )}
         {today && status !== "empty" && addButton("my-dashboard__add")}
         {today && sheet && (
-          <MyAddSheet items={items} initialSubject={sheet.subject} onClose={() => setSheet(null)}
-            onAdd={(item) => addPart(item, () => setSheet(null))} />
+          <MyAddSheet items={items} initialSubject={sheet.subject} toastApi={toastApi} onClose={() => setSheet(null)}
+            onAdd={(item, keepOpen) => addPart(item, () => !keepOpen && setSheet(null))} />
         )}
         <p className="my-dashboard__age">{t("home.aiIntro.ageNotice")}</p>
         {createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}

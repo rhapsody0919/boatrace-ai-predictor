@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useFavorites } from "../../hooks/useFavorites.js";
-import { MY_PART_PICS as PICS } from "../../pure/myParts.js";
+import { commitBatch } from "../../hooks/useIndicatorLayout.js";
+import { useWideScreen } from "../../hooks/useGridDrag.js";
+import { itemKey } from "../../pure/indicatorLayout.js";
+import { MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
+import { MY_RACE_CATALOG, MY_RACE_SCENE } from "../../pure/myRaceParts.js";
 import { getAllRacersLite } from "../../services/racerQueries.js";
 import "./MyAddSheet.css";
 
@@ -34,6 +38,101 @@ const TODAY_KIND = {
   title: "myBoard.add.titleToday", name: (c) => `myBoard.parts.${keyOf(c)}`, desc: (c) => `myBoard.add.desc.${keyOf(c)}`,
   group: "myBoard.add.group", pics: PICS, note: null, max: null,
 };
+
+const BOARD_TOAST_MS = 6000;
+const swap = (list, i, j) => list.map((v, k) => (k === i ? list[j] : k === j ? list[i] : v));
+/** 下書きの並びの要約「外す n・並べ替え」。何も変えていなければ "" */
+const draftSummary = (t, removed, reordered) =>
+  [removed > 0 && t("myBoard.add.board.removedN", { n: removed }), reordered && t("myBoard.add.board.reordered")]
+    .filter(Boolean).join(t("myBoard.add.board.sep"));
+
+/** 下書きを今の保存の並びに当てた形: seq（外す予定も含む並び）・kept（決定後に残る並び）・reordered・変えたか */
+function analyzeDraft(items, catalog, draft) {
+  const live = items.map((it) => itemKey(it, catalog));
+  const seq = [...draft.order.filter((k) => live.includes(k)), ...live.filter((k) => !draft.order.includes(k))];
+  const kept = seq.filter((k) => !draft.removed.includes(k));
+  const base = live.filter((k) => !draft.removed.includes(k));
+  const reordered = kept.some((k, i) => k !== base[i]);
+  return { live, seq, kept, base, reordered, changed: reordered || draft.removed.some((k) => live.includes(k)) };
+}
+const EMPTY_DRAFT = { order: [], removed: [] };
+
+/**
+ * 板の上の「いまのボードの並び」（design.md §3）。↑↓ で並べ替え・✕ で外すは下書きで、下の帯の「決定」で1回だけ保存する
+ * （足すは今までどおり押すとすぐ足す。決定までは localStorage に書かない）。PC（1200px 以上）は置き場（pc）で並ぶので ↑↓ は出さない
+ */
+function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toastApi }) {
+  const { t } = useTranslation();
+  const wide = useWideScreen();
+  const byKey = new Map(items.map((it) => [itemKey(it, catalog), it]));
+  const { seq, kept, base, reordered } = analyzeDraft(items, catalog, draft);
+  const removedNow = draft.removed.filter((k) => byKey.has(k));
+  const summary = draftSummary(t, removedNow.length, reordered);
+  const label = (it) => {
+    const name = t(kind.name(it.card));
+    if (it.params?.venueCode) return `${name}（${t(`venues.${it.params.venueCode}`)}）`;
+    if (it.params?.racerId) return `${name}（${it.params.racerId}）`;
+    return name;
+  };
+  const toggle = (k) => setDraft({ order: seq, removed: draft.removed.includes(k) ? draft.removed.filter((x) => x !== k) : [...draft.removed, k] });
+  const move = (i, j) => setDraft({ ...draft, order: swap(seq, i, j) });
+
+  const commit = () => {
+    // 並びが変わった所から後ろは、外して新しい順に足し直す（外す → 足すの順で当たる。置き場 pc などの欄は item ごと残る）
+    const first = kept.findIndex((k, i) => k !== base[i]);
+    const redo = first < 0 ? [] : kept.slice(first);
+    const { result, undo } = commitBatch(scene, catalog, { remove: [...removedNow, ...redo], add: redo.map((k) => byKey.get(k)) });
+    if (result === "unchanged") return onClose(true);
+    if (result !== "batched") {
+      const key = result === "storage_full" ? "storageFull" : result === "locked" ? "locked" : "saveFailed";
+      return toastApi.showToast(t(`myBoard.toast.${key}`), "error");
+    }
+    onClose(true);
+    return toastApi.showToast(t("myBoard.add.board.done", { summary }), "success", {
+      duration: BOARD_TOAST_MS,
+      action: {
+        label: t("myBoard.toast.undo"),
+        onClick: () => {
+          toastApi.hide();
+          if (undo() === "conflict") toastApi.showToast(t("myBoard.add.board.conflict"), "error");
+        },
+      },
+    });
+  };
+
+  return (
+    <section className="my-add-sheet__board" data-testid="my-add-board">
+      <h4 className="my-add-sheet__group">{t("myBoard.add.board.title")}</h4>
+      <ol className="my-add-sheet__board-list">
+        {seq.map((k, i) => {
+          const gone = draft.removed.includes(k);
+          return (
+            <li key={k} className={gone ? "my-add-sheet__board-row my-add-sheet__board-row--gone" : "my-add-sheet__board-row"} data-key={k}>
+              <span className="my-add-sheet__board-name" translate="no">{label(byKey.get(k))}</span>
+              {gone && <small>{t("myBoard.add.board.willRemove")}</small>}
+              {!wide && !gone && (
+                <>
+                  <button type="button" disabled={i === 0} aria-label={t("myBoard.add.board.up", { name: label(byKey.get(k)) })} onClick={() => move(i, i - 1)}>↑</button>
+                  <button type="button" disabled={i === seq.length - 1} aria-label={t("myBoard.add.board.down", { name: label(byKey.get(k)) })} onClick={() => move(i, i + 1)}>↓</button>
+                </>
+              )}
+              <button type="button" aria-label={t(gone ? "myBoard.add.board.restore" : "myBoard.add.board.remove", { name: label(byKey.get(k)) })} onClick={() => toggle(k)}>
+                {gone ? t("myBoard.add.board.restore") : "✕"}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {summary && (
+        <div className="my-add-sheet__bar" role="group">
+          <span>{summary}</span>
+          <button type="button" onClick={() => setDraft(EMPTY_DRAFT)}>{t("myBoard.add.board.cancel")}</button>
+          <button type="button" className="my-add-sheet__bar-ok" onClick={commit}>{t("myBoard.add.board.commit")}</button>
+        </div>
+      )}
+    </section>
+  );
+}
 
 const ALL_VENUES = Array.from({ length: 24 }, (_, i) => i + 1);
 
@@ -167,17 +266,28 @@ function useSubjectFocus(sheetRef, subject) {
 }
 
 /** groups・kind を渡すとレースボードの板（race-board.md §5。主語・気になるレースの段は無い） */
-export default function MyAddSheet({ items, onAdd, onClose, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
+export default function MyAddSheet({ items, onAdd, onClose, toastApi, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
   const { t, i18n } = useTranslation();
   const shown = i18n.resolvedLanguage === "ja" ? groups : groups.filter((g) => g.key !== AI_GROUP);
   const [pinsHint, setPinsHint] = useState(false);
-  const add = onAdd;
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
   const sheetRef = useRef(null);
   const onCloseRef = useRef(onClose);
+  // 下書き（外す・並べ替え）。決定までは保存に書かない。変えたまま閉じるときは確かめる
+  const isToday = kind === TODAY_KIND;
+  const [draft, setDraft] = useState(EMPTY_DRAFT);
+  const catalog = isToday ? MY_CATALOG : MY_RACE_CATALOG;
+  const changed = analyzeDraft(items, catalog, draft).changed;
+  // 下書きがある間に足しても、板を閉じない（下書きを黙って捨てない。足した部品は「いまのボードの並び」に出る）
+  const add = (item) => onAdd(item, changed);
+  // 決定の後（saved）は確かめずに閉じる
+  const close = (saved = false) => {
+    if (saved !== true && changed && !window.confirm(t("myBoard.add.board.discard"))) return;
+    onClose();
+  };
   useEffect(() => {
-    onCloseRef.current = onClose;
+    onCloseRef.current = () => close();
   });
   const cards = new Set(items.map((it) => it.card));
   useSheetFocus(sheetRef, closeRef, onCloseRef);
@@ -191,13 +301,17 @@ export default function MyAddSheet({ items, onAdd, onClose, initialSubject = nul
 
   return (
     <>
-      <div className="my-add-sheet__dim" onClick={onClose} aria-hidden="true" />
+      <div className="my-add-sheet__dim" onClick={() => close()} aria-hidden="true" />
       <div ref={sheetRef} className="my-add-sheet" role="dialog" aria-modal="true" aria-labelledby="my-add-sheet-title">
         <div className="my-add-sheet__head">
           <h3 id="my-add-sheet-title">{t(kind.title, { count: items.length, max: kind.max })}</h3>
-          <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={onClose}>✕</button>
+          <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={() => close()}>✕</button>
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
+        {!subject && toastApi && (
+          <BoardDraft items={items} kind={kind} catalog={catalog} scene={isToday ? MY_SCENE : MY_RACE_SCENE} draft={draft}
+            setDraft={setDraft} onClose={close} toastApi={toastApi} />
+        )}
         {subject && <SubjectList card={subject} items={items} onAdd={add} onBack={() => setSubject(null)} />}
         {!subject && shown.map((g) => (
           <section key={g.key}>
