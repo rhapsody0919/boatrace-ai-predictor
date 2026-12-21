@@ -11,6 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import { dangerouslyDeleteByTag } from "@vercel/functions";
+import { isCancellationConfirmed } from "./cancellationStatus.js";
 
 export const PURGE_TAG = "page-html";
 const ABSENT_MARK = "欠"; // race_start_timings.finish_mark（画面・api/_lib/pageHtmlData.js と同じ）
@@ -57,7 +58,7 @@ export async function readInputs(client, date) {
   return {
     date,
     predictions: predRows,
-    cancelledIds: raceRows.filter((r) => r.cancellation_status === "confirmed").map((r) => r.race_id),
+    cancelledIds: raceRows.filter((r) => isCancellationConfirmed(r.cancellation_status)).map((r) => r.race_id),
     absentIds: must(absent, "race_start_timings").map((r) => r.race_id),
     venues: raceRows.map((r) => r.venue_code),
   };
