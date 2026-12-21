@@ -3,7 +3,7 @@
 import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:myRace";
-const NAMES = ["1号艇のまくられ・差され", "逃げシミュレーション", "進入の割合・前付け", "会場×枠番の傾向", "ピットレポート", "今節の順位の推移（当サイトの計算）"];
+const NAMES = ["1号艇のまくられ・差され", "逃げシミュレーション", "進入の割合・前付け", "会場×枠番の傾向", "ピットレポート", "今節の順位表"];
 const CARDS = ["myRace.nige.loss", "myRace.nige.sim", "myRace.entry.course", "myRace.venue.tendency", "myRace.pit.report", "myRace.meet.rank"];
 
 test("保存にある5部品は題つきの枠で出て、ピットレポートは対象外の注記を出す", async ({ page }) => {
