@@ -227,6 +227,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 
 | ファイル | 役割 | 主なexport |
 | --- | --- | --- |
+| `scripts/lib/pure/morningImageA.js` | — | sheetHtml, answerHtml |
 | `scripts/lib/pure/morningImageB.js` | — | rookiesHtml, finalHtml, clipTitle |
 
 ## scripts/lib — バッチ・取得・集計の共通ロジック
@@ -890,4 +891,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 841 ファイル / export 4463 件。
+対象 842 ファイル / export 4465 件。
