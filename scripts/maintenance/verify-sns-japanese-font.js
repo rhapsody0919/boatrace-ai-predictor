@@ -14,6 +14,7 @@ import {
   cleanTmpLeftovers,
   reapChromium,
 } from "../lib/launchChromium.js";
+import { withRealChromiumLock } from "./realChromiumTestLock.js";
 
 test("日本語フォントを fontconfig の読む場所へ置く（2回目は置き直さない）", async () => {
   const dir = await mkdtemp(path.join(tmpdir(), "fonts-"));
@@ -93,7 +94,8 @@ const COUNT = `(() => {
 test(
   "本番と同じ Chromium（@sparticuz/chromium）で日本語の文字に画素が描かれる",
   { skip: process.platform !== "linux" && "Linux 専用（CI で実行）" },
-  async () => {
+  // 本物の Chromium を起こす試験どうしが並ぶと互いのブラウザを止めるので、1つずつ回す（realChromiumTestLock.js）
+  () => withRealChromiumLock(async () => {
     const previous = process.env.VERCEL;
     process.env.VERCEL = "1";
     const browser = await launchChromium();
@@ -125,5 +127,5 @@ test(
       if (previous === undefined) delete process.env.VERCEL;
       else process.env.VERCEL = previous;
     }
-  },
+  }),
 );
