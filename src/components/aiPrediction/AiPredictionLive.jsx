@@ -6,10 +6,15 @@
 // i18n-allow-file: /ai-prediction は ja 専用のページ
 import { useEffect, useState } from "react";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "../race/TermHintButton.jsx";
 import BoatBadge from "../race/BoatBadge";
 import { getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
-import { liveSummary, pastRates } from "../../pure/aiPredictionLive.js";
+import { liveSummary, pastPeriodText, pastRates } from "../../pure/aiPredictionLive.js";
 import { AI_PREDICTION_BASE_TOP3 } from "../../pure/aiPredictionPage.js";
+
+// 公開前の検証は登録番号5070以上の新人を全員除いて数え、本番のアラートはデビューから730日以内だけを除く（定義のずれ。測り直しまでの注記、2026-12-21）
+const POPULATION_NOTE =
+  "公開後のアラートには、登録番号5070以上でデビューから730日（約2年）を過ぎた選手が入ります。公開前の検証は5070以上の選手を全員除いたので、この選手たちは「比べる相手」の率に入っていません。";
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 // 幅は保守的に（下限は切り捨て・上限は切り上げ）
@@ -53,12 +58,9 @@ function BoatCard({ boat, b, past, dayCount }) {
           {b.ci && `・ありえる範囲 ${lo(b.ci.lo)}〜${hi(b.ci.hi)}（95%）`}）
         </p>
       )}
-      <p className="ai-pred__fine">比べる相手 公開前（同じ基準、2024年1月〜2025年12月2日）: {pct(past)}</p>
-      {b.ci && (
-        <p className="ai-pred__fine" data-testid={`ai-pred-live-${boat}-incl`}>
-          ありえる範囲は、公開前の率を{b.ci.lo <= past && past <= b.ci.hi ? "含みます" : "含みません"}。
-        </p>
-      )}
+      <p className="ai-pred__fine">
+        比べる相手 公開前の検証の率（{pastPeriodText()}）: {pct(past)} <TermHintButton termKey="aiLivePopulation" explanation={POPULATION_NOTE} />
+      </p>
       <p className="ai-pred__fine">{boat}号艇全体の3着以内率（参考）: {(AI_PREDICTION_BASE_TOP3[boat] * 100).toFixed(1)}%</p>
     </div>
   );
@@ -92,7 +94,7 @@ function LiveBody({ live, past }) {
       </div>
       {!reliable && (
         <p className="ai-pred__note ai-pred__note--lead" data-testid="ai-pred-live-unsure">
-          <b>まだ言えません。</b>件数が少なく、公開前と同じとも下がったとも判断できません。割合を大きく出すのは、30日たち、艇ごとに約250件を超えてからです。
+          <b>まだ言えません。</b>件数が少なく、公開前の検証の率と同じとも下がったとも判断できません。割合を大きく出すのは、30日たち、艇ごとに約250件を超えてからです。
         </p>
       )}
       <div className="ai-pred__scroll" tabIndex={0} role="region" aria-label="日ごとの実績の表">

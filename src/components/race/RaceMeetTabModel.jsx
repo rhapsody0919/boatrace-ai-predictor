@@ -18,6 +18,7 @@ import {
   SEMIFINAL_SPLIT_DEFAULT_SLOTS,
   MEET_SMALL_SAMPLE_RUNS,
   meetRateBestCandidates,
+  FINISH_ABSENT,
 } from "../../pure/seriesPoints.js";
 import { jointViewForRace } from "../../pure/jointMeetSeries.js";
 import { pretestTableTotalOf } from "../../pure/pretestRankOf.js";
@@ -266,4 +267,25 @@ export function buildMeetModel(rawArgs) {
     mdList: (days) => days.map(mdOf).join(t("meetTab.listSeparator")),
     sparkLabel: makeSparkLabel(t),
   };
+}
+
+// 表の印の説明。印が表の6艇に出ているときだけ断る（セルの title はタッチ端末で
+// 読めない）。予選後F（BOA-626）、全走欠場（BOA-504）、今節初戦・未出走（BOA-660）、
+// 着順の「欠」とその分母（BOA-504）
+export function buildMarkNotes(m) {
+  const { t, ranking, absentOnly, inTable, notYetRun, isCancelled } = m;
+  const showFinishAbsentNote = [...ranking, ...absentOnly]
+    .filter(inTable)
+    .some((r) => r.finishes.includes(FINISH_ABSENT));
+  return [
+    m.showPostPrelimFlyingNote && t("meetTab.postPrelimFlyingNote"),
+    m.showAbsentNote && t("meetTab.absentNote"),
+    notYetRun.length > 0 &&
+      t(
+        isCancelled
+          ? "meetTab.notYetRunCancelledNote"
+          : "meetTab.notYetRunNote",
+      ),
+    showFinishAbsentNote && t("meetTab.finishAbsentNote"),
+  ].filter(Boolean);
 }

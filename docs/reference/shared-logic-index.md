@@ -19,10 +19,12 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | ファイル | 役割 | 主なexport |
 | --- | --- | --- |
 | `src/pure/aiCopyOddsText.js` | AI用にコピーの買い目の相談に添えるオッズの節（オーナー 2026-12-13: 予算と均等払戻を AI に計算させるのに要る）。 | buildAiCopyOddsSection, AI_COPY_ODDS_SOURCE |
+| `src/pure/aiPredictionAlertShort.js` | /ai-prediction「今日のアラート」の短い一覧（モックの「3件＋一覧へのリンク」、窓口 2026-12-21）。 | shortAlerts |
 | `src/pure/aiPredictionFavList.js` | /ai-prediction の「昨日の本命の着順（全レース）」の行を作る（純関数）。 | isCountedResult, favRows, rankTally |
-| `src/pure/aiPredictionLive.js` | /ai-prediction の「公開後の実績」の材料。設計: docs/design/ai-prediction-page/spec.md §4・「案Bの承認… | wilson95, pastRates, liveSummary, LIVE_MIN_DAYS, LIVE_MIN_N ほか1件 |
-| `src/pure/aiPredictionPage.js` | /ai-prediction（AI予想の仕組みと成績）の固定の節の材料。設計: docs/design/ai-prediction-page/spec.md | backtestRows, AI_PREDICTION_ENTRY, AI_PREDICTION_TITLE, AI_PREDICTION_DESCRIPTION, AI_PREDICTION_LINES ほか4件 |
+| `src/pure/aiPredictionLive.js` | /ai-prediction の「公開後の実績」の材料。設計: docs/design/ai-prediction-page/spec.md §4・「案Bの承認… | wilson95, pastPeriodText, pastRates, liveSummary, LIVE_MIN_DAYS ほか2件 |
+| `src/pure/aiPredictionPage.js` | /ai-prediction（AI予想の仕組みと成績）の固定の節の材料。設計: docs/design/ai-prediction-page/spec.md | backtestRows, limitWinVsOneText, AI_PREDICTION_ENTRY, AI_PREDICTION_TITLE, AI_PREDICTION_DESCRIPTION ほか5件 |
 | `src/pure/aiPredictionPicksView.js` | /ai-prediction の「当たった割合」の表の材料（outer_alert_daily.picks の日ごとの件数を足し、行を作る）。 | picksView, MIN_N, pctOf |
+| `src/pure/aiPredictionTodayFocus.js` | /ai-prediction の「今日の注目」: AI予想タブで1着の見込みが高いレースの上位N件（承認モック 12/18 の「今日の注目」）。 | focusPicks |
 | `src/pure/aiTabPicks.js` | AI予想タブの朝の見込みが、実際にどのくらい当たったかの日ごとの件数（outer_alert_daily.picks。docs/design/ai-predic… | emptyPicks, binOf, picksOfDay, sumPicks, PICKS_VERSION ほか2件 |
 | `src/pure/allVenuesBoard.js` | 全国・全場の表（/winning-technique のタブ、候補④。docs/design/wt-all-venues-board/spec.md）の集計。 | buildOutcomeBoard, buildTechniqueBoard |
 | `src/pure/analogyAggregate.js` | アナロジー・ファインダー v16 の類似レース・展開シナリオの集計（BOA-271 spec FR-B・FR-C）。純粋関数。 | sliderSteps, defaultStepIndex, normalizeNeighbor, similarSlice, aggregateNeighbors ほか22件 |
@@ -76,6 +78,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/layoutGrid.js` | 格子の px とマスを行き来する（PC の 12列×1段 40px。ADR-0108 の追記 2026-12-17）。 | gridMetrics, pastDragStart, snapMove, snapResize, pxBox ほか2件 |
 | `src/pure/layoutMove.js` | 部品を動かす・大きさを変える（PC の格子 12列×40px。ADR-0108 の追記 2026-12-17）。 | moveTo, resizeTo |
 | `src/pure/layoutPos.js` | 部品の置き場（PC の格子の x・y・幅・高さ。ADR-0108 の追記 2026-12-17、オーナー「Datadog と同じ、好きな位置に置ける形」）。 | rowsToH, posOf, hasNewerPos, compact, resolvePositions ほか11件 |
+| `src/pure/layoutRepack.js` | — | repackByOrder |
 | `src/pure/layoutSize.js` | 部品の大きさ（PC の格子で、幅 span × 高さ rows 段。オーナー 2026-12-16 案1.5）。 | sizeOf, setItemSize, SPAN_MAX, SPAN_TRACKS, DEFAULT_TRACKS ほか1件 |
 | `src/pure/layoutView.js` | 部品の切り替えの選び（枠別・コース別の指標、オッズの券種、期別の推移の指標。design.md §6）。 | viewOf, setItemView |
 | `src/pure/lgbmTreeEval.js` | LightGBM の `Booster.dump_model()` の JSON を評価する純粋関数（木の変換 compileModel と生スコアの推論 pr… | compileModel, decision, predictRaw, nodeCount |
@@ -197,6 +200,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/stFormat.js` | ST の公式の書き方（0.15 → 「.15」。小数2桁で先頭の 0 を落とす）。フライングの「F.01」の数字の側にも使う | formatStShort |
 | `src/pure/techniqueNames.js` | 決まり手の英語キー → 日本語の名前。展開予測（src/utils/turnPrediction.js）をやめた後も、データ出走表などの | TECHNIQUE_NAMES |
 | `src/pure/tenkaiMaterials.js` | 展開の材料カード（案A）の行の組み立て（純関数）。設計: docs/design/race-tenkai-materials/spec.md | buildTenkaiRows, MIN_RELIABLE_RUNS, OUTSIDE_MAKURI_REFERENCE |
+| `src/pure/tenkaiRaceRow.js` | 展開の材料カードのレース単位の1段「外からのまくり系の1着」（純関数）。設計: docs/design/race-tenkai-materials/race-r… | raceRowKey, buildRaceRow |
 | `src/pure/tide.js` | 気象庁の潮位表（推算）の読みと、締切の時刻の潮位・位相（docs/design/data-gaps/db-draft.md §2）。 | parseTideLine, tideAtMinute, toStationDailyRow, fromStationDailyRow, TIDE_PHASES ほか1件 |
 | `src/pure/tideVenueView.js` | 会場ページ「潮と成績」の見せる値（docs/design/data-gaps/analysis/tide-display.md）。 | tideVenueView, barScaleMax, minuteOfClock, todayTide, TIDE_METRICS ほか1件 |
 | `src/pure/todayAiPicks.js` | トップと /today の「今日の AI予想」（承認モック版14、docs/design/outer-boats-alert/mock/approved.md … | listPicks, filterPicks, venuesOf |
@@ -233,6 +237,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/pure/morningMaterial.js` | 毎朝の /today の X 投稿（docs/design/morning-post-rebuild）の材料の形と、材料から選ぶ部品（純関数）。 | topCaution, alertsShown, monthsSince, rookiesShown, isAfter ほか1件 |
 | `scripts/lib/pure/morningPost.js` | 毎朝の /today の X 投稿の本文（docs/design/morning-post-rebuild/spec.md「本文」、純関数）。 | cheerOf, buildMorningPost, CHEERS, CHEER_EPOCH, MORNING_DISCLAIMER |
 | `scripts/lib/pure/morningPostType.js` | 毎朝の /today の X 投稿の型の選び方（docs/design/morning-post-rebuild/spec.md「型の選び方」、純関数）。 | daysBefore, bigFinal, chooseMorningType, MORNING_FINAL_KINDS, MORNING_HISTORY_DAYS ほか1件 |
+| `scripts/lib/pure/morningViews.js` | 毎朝の X 投稿の画像の view（morningImageA.js・morningImageB.js の *Html が受ける形）を、材料（morningMa… | alertBoatOf, sheetViewOf, answerViewOf, rookiesViewOf, finalViewOf |
 
 ## scripts/lib — バッチ・取得・集計の共通ロジック
 
@@ -420,6 +425,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/outerAlertLiveModels.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の木7本（LightGBM の dump_model() の JSON）を、manifest の sha2… | compileVerified, liveModelsFrom, readLiveModelsDir, sha256 |
 | `scripts/lib/outputEscape.js` | XML のテキスト・引用符付き属性に使う。URL の連結後に呼ぶ。 | escapeXml, sanitizeLlmsLinkText |
 | `scripts/lib/ownerApprovalFind.js` | オーナーの言葉（質問カードの答えと、手で打った文）を、会話記録（jsonl）から読み出す純関数。 | parseApprovalRows, mentionsPr, filterRows, formatRow, scanTexts ほか1件 |
+| `scripts/lib/pageHtmlPurge.js` | /api/page-html の CDN の HTML を、入力が変わったときだけ札で捨てる（docs/design/raw-html-body/design.… | inputsFingerprint, decidePurge, readInputs, createPageHtmlPurgeRun, PURGE_TAG |
 | `scripts/lib/parametric-calibration.js` | — | solveLinear, PlattCalibrator, BetaCalibrator, OddsAwareCalibrator |
 | `scripts/lib/payoutCalculator.js` | 配当・回収率ユーティリティ | calculateRecoveryRate, getTrifectaKey, getTrioKey, calculateHitRate, payoutToRecoveryRate ほか1件 |
 | `scripts/lib/pcexpect/scrape.js` | 公式サイトのコンピュータ予想（pcexpect）の取得・解析・external_predictions への upsert（runForRaces）。 | buildUrl, fetchHtml, parsePcexpect, computePcexpectDigest, runForRaces |
@@ -633,6 +639,8 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/snsMetricsRunnerParts.js` | SNS の 48h・7d の取り込みの部品。snsMetricsRunner.js から、指標の定義・欠測／値の行の組み立て・job の不備の判定を移した（振る… | brokenReason, missingRows, valueRows, YOUTUBE_BATCH, YOUTUBE_METRICS ほか4件 |
 | `scripts/lib/snsMetricsRunnerReaders.js` | SNS の 48h・7d の取り込みの読み取り（YouTube・X）。snsMetricsRunner.js から、getJson・各 reader・daily… | createYoutubeMetricsReader, createXMetricsReader, dailySendMicrousd, YOUTUBE_API_BASE |
 | `scripts/lib/snsMetricsRunnerStore.js` | SNS の 48h・7d の取り込みの DB 操作（PostgREST）。snsMetricsRunner.js から、createSnsMetricsStor… | joinDueJobs, createSnsMetricsStore |
+| `scripts/lib/snsMorningHistory.js` | 朝の投稿の型の履歴（今日より前の7日、docs/design/morning-post-rebuild）。chooseMorningType（pure/morn… | morningHistoryOf |
+| `scripts/lib/snsMorningMaterial.js` | 毎朝の /today の X 投稿の材料を読む（docs/design/morning-post-rebuild/plan.md §2）。返すのは script… | loadMorningMaterial |
 | `scripts/lib/snsMorningPostCheck.js` | 毎朝の /today の X 投稿の本文の検査（docs/design/morning-post-rebuild/plan.md §5）。本文は scripts… | checkMorningPost |
 | `scripts/lib/snsObservationCollector.js` | — | collectDueObservations, mockObservationProvider |
 | `scripts/lib/snsPostTracking.js` | X の親の投稿の UTM（sns-pdca-loop tasks 23、plan §2・§5、spec C3）。 | insertTrackingUrl, prepareRaceTracking, createPostTrackingStore |
@@ -645,14 +653,16 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/snsTodayDigestV3.js` | /today の X 投稿の型 v3「今日はこれだけ」（BOA-1314、オーナー 2026-11-04 承認、hq の台帳 TD02）。文だけで画像は無い。7… | loadTodayV3Material, buildTodayDigestV3, checkTodayDigestV3 |
 | `scripts/lib/snsTodayDigestV3Base.js` | snsTodayDigestV3.js から移した、型 v3 の定数・文言・小さな道具（純粋）。値・文字は元のまま。 | v3DateLine, V3_BODY, V3_FINAL, V3_SEMI, V3_MIN_RUNS ほか20件 |
 | `scripts/lib/snsTodayDigestV3Build.js` | snsTodayDigestV3.js の buildTodayDigestV3 から移した、本文を組む段（純粋）。順・文字・鍵の順は元のまま。 | venueDayLabels, raceHelpers, liveRaces, headerLines, finalsInfo ほか4件 |
-| `scripts/lib/snsTodayPlanner.js` | /today（本日のデータ一覧）の画像つき X 投稿の計画（sns-pdca-loop tasks 19b、通り道 A、plan §8）。 | runTodayPlan, TODAY_URL, todayTrackingUrl, prepareTodayV3, buildTodayPost ほか3件 |
+| `scripts/lib/snsTodayPlanner.js` | /today（本日のデータ一覧）の画像つき X 投稿の計画（sns-pdca-loop tasks 19b、通り道 A、plan §8）。 | runTodayPlan, todayTimesOf, TODAY_URL, todayTrackingUrl, prepareTodayV3 ほか4件 |
 | `scripts/lib/snsTodayPlannerAuto.js` | snsTodayPlannerDraft.js から移した、/today の自動の承認（item を notified にして承認者で承認、失敗なら戻す）。 | autoApprove |
 | `scripts/lib/snsTodayPlannerCourseWin.js` | snsTodayPlannerParts.js から移した、型 b（course_win）の用意（撮影用ページの URL・中身の用意・出せるかの確認）。 | courseWinSheetUrlOf, prepareCourseWinOf, courseWinFeasibleOf, COURSE_WIN_SHEET_PATH, COURSE_WIN_SHEET_ELEMENT ほか2件 |
 | `scripts/lib/snsTodayPlannerDraft.js` | snsTodayPlanner.js の runTodayPlan から移した、書く側（下書き・tracking・返信・item・自動の承認・Slack の知ら… | writeTodayDraft |
+| `scripts/lib/snsTodayPlannerMorning.js` | 毎朝の /today の X 投稿（docs/design/morning-post-rebuild、cursor.today_body="morning" の… | morningTypeOf, prepareMorning, captureMorning, MORNING_BODY, morningNamesOf ほか3件 |
+| `scripts/lib/snsTodayPlannerMorningRun.js` | 朝の投稿の日（scrape_job_state.cursor.today_body="morning"、docs/design/morning-post-reb… | planMorning, MORNING_LAST_TRY_MS |
 | `scripts/lib/snsTodayPlannerParts.js` | snsTodayPlanner.js から移した、/today 投稿の計画の部品（時刻・型 v3/b の用意・本文 buildTodayPost・日付の道具）。 | todaySchedule, prepareTodayV3Of, typeAOf, todayCandidates, todayFeatured ほか26件 |
 | `scripts/lib/snsTodayPlannerShots.js` | snsTodayPlanner.js の runTodayPlan から移した、画像まわり（/today の表示確認・型 b の撮影・型 a の龍神ソナーの図）… | assertTodayPageReady, shootCourseWinSheet, MAX_IMAGE_BYTES, launchInfoOf |
 | `scripts/lib/snsTodayPlannerSource.js` | snsTodayPlannerDraft.js から移した、下書きの source_data の組み立て（純粋。型 v3・型 b の記録、deadline_qu… | sourceDataOf |
-| `scripts/lib/snsTodayPlannerSteps.js` | snsTodayPlanner.js の runTodayPlan から移した、決める側の段（時間の門・前の下書きの扱い・型の選び・本文の用意・画像）。 | windowOutcome, existingOutcome, pickedType, prepareBody, chooseBody ほか3件 |
+| `scripts/lib/snsTodayPlannerSteps.js` | snsTodayPlanner.js の runTodayPlan から移した、決める側の段（時間の門・前の下書きの扱い・型の選び・本文の用意・画像）。 | windowOutcome, stoppedOutcome, existingOutcome, pickedType, prepareBody ほか4件 |
 | `scripts/lib/snsTodayPlannerStore.js` | snsTodayPlanner.js から移した、/today 計画の DB の道具（PostgREST の store）と朝の記録（nextTodayLog・… | createTodayStore, nextTodayLog, missedTodayText, finishTodayLog, REBUILD_MAX_FAILURES |
 | `scripts/lib/snsTodayVariants.js` | /today の X 投稿の見出し（本文の1行目）を2案で日替わりに出す（2026-10-20 オーナー承認、hq 経由）。 | normalizeTodayCurrent, normalizeTodayPost, normalizeTodayVariants, normalizeTodayExperiment, pickExperimentSide ほか10件 |
 | `scripts/lib/snsXSlots.js` | X の日の枠の出し物ごとの取り置き（マイグレーション 182、docs/design/x-daily-slots/plan.md）を、取り込み（push-ful… | slotDecision, checkXSlot, SLOT_KINDS, isMissingFunction, slotRoomBody ほか1件 |
@@ -896,4 +906,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 847 ファイル / export 4493 件。
+対象 857 ファイル / export 4524 件。

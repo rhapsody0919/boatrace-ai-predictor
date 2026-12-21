@@ -113,6 +113,23 @@ export const canSkipJscpdLocally = (changed, dirs, inActions) =>
       dirs.some((d) => file.startsWith(`${d}/`)),
   );
 
+/**
+ * 手元で jscpd を回す方針。手元（GitHub Actions の外）は既定で回さず、重なりは CI が見る。
+ * 赤は「重なりの片側が差分の新規ファイル」で、相手側は木のどこにでもありうる。だから相手を絞ると取りこぼし、
+ * 正しい絞り方は無い（全体は約3100本・手元の負荷下で10分超、CI で約35秒。2026-12-21 に4本が同時に40分超）。
+ * JSCPD_LOCAL=1 で手元でも全体に回せる。CI の振る舞いは変えない。
+ * @param {{inActions: boolean, env: Record<string, string|undefined>}} a
+ * @returns {{run: boolean, reason: string|null}} run が false のとき reason を1行出す
+ */
+export const jscpdLocalPolicy = ({ inActions, env }) => {
+  if (inActions || env.JSCPD_LOCAL === "1") return { run: true, reason: null };
+  return {
+    run: false,
+    reason:
+      "jscpd: 手元では回さない（足したファイルの重なりは相手が木のどこにもありえ、全体を読むため重い。CI が見る。手元で回すなら JSCPD_LOCAL=1）",
+  };
+};
+
 /** master への push の run の重なりの注記の印。hq の deploy-guard がこの字と「重なり N 行: a:s-e と b:s-e」を拾う（字を変えるなら hq も直す） */
 export const DUP_ON_PUSH = "[dup-on-push]";
 

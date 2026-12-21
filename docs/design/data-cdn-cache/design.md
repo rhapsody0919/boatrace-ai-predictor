@@ -98,12 +98,13 @@ referer が boat-ai.jp の行のパス別（画面の件数に占める割合。
 |---|---|---|---|
 | 生の値 | exhibition_data・race_original_exhibition*・race_results・race_start_timings・race_odds・race_odds_final・race_pit_* | 毎分（展示は発走33〜7分前、結果は発走+5〜90分） | s-maxage=30, swr=30 |
 | 当日の出走表 | races・race_entries・race_conditions・predictions | 朝と発走60分前 | s-maxage=120, swr=60 |
-| 日次 | venue_motor_stats・motor_pretest_stats・racer_period_stats・race_series・*_technique_stats・top_start_stats・exhibition_time_top_stats・st_course_baseline・nige_*・racer_series_points | 1日1〜3回 | s-maxage=600, swr=600 |
-| 不変に近い | venues・venue_motor_start_dates・racer_profiles・racer_grade_cache | 年〜月 | s-maxage=3600, swr=86400 |
+| 日次 | venue_motor_stats・motor_pretest_stats・race_series・*_technique_stats・top_start_stats・exhibition_time_top_stats・st_course_baseline・nige_*・racer_series_points | 1日1〜3回 | s-maxage=600, swr=600 |
+| 不変に近い | venues・venue_motor_start_dates・racer_profiles・racer_grade_cache・racer_period_stats（2026-12-21 に日次から移した。書くのは期の取り込み 年2回と手動の直しだけ） | 年〜月 | s-maxage=3600, swr=86400 |
 | 過去のレース | URL の race_id が全部、今日（JST）より前 | 翌日の kfile-sync（JST 7:00・12:00）・result-catchup（JST 0:30）の補完、BOA-1719 の取り込み、直しのバッチ | 前日まで s-maxage=3600、2日以上前も上限 21600（目安、根拠なし） |
 
 - 0件・null の応答は s-maxage=15（結果待ちの画面を長く残さない。検索に「結果待ち」が載るのも防ぐ）
 - **古さは重なる**: CDN の TTL＋swr の上に、同じブラウザの `withCache`（30分）が乗る。日次の表は最大約50分古い（今は最大30分）。表示の意味が変わらない表だけを長くする
+  - 不変に近い表は、URL ごとに古い応答が s-maxage（1時間）＋次の1回（swr 1日）残る。二度目の要求が稀な URL では、その古い1回が数時間後に返る。racer_period_stats は取り込みの直後、判定（0件は15秒）だけが先に新しくなるので、`getRacerPeriodStats` は行の側にも前期があるときだけ取り込み済みとする
 - 手で消す: 応答に表の単位の cache tag を付け、取り込みの直しの後は表の単位で消す（Vercel の invalidate by tag）。header の名前と今のプランで使えるかは未確認で、段1で確かめる。使えなければ消し方は上限 21600 秒と配備で空になることだけ
 
 ## 3. 案の比較

@@ -6,6 +6,7 @@
  * 当てずっぽうは、2連単30組・3連単120通りのどれが来てもでたらめに1つ選べば 1/30・1/120（結果の分布によらない）
  */
 import { sumPicks } from "./aiTabPicks.js";
+import { OUTER_ALERT_WINDOW_DAYS } from "./outerAlertBands.js";
 
 export const MIN_N = 30;
 /** 1日の件数がこれ未満の日は、画面で母数を添える（目安、根拠なし。全国の1日は通常150前後） */
@@ -44,12 +45,15 @@ function rowsOf(t) {
 }
 
 /**
- * @param {Array<{race_date: string, picks: object|null}>} dailyRows outer_alert_daily の行
+ * @param {Array<{race_date: string, picks: object|null}>} dailyRows outer_alert_daily の行（新しい順に windowDays 行だけ使う）
+ * @param {number} [windowDays]
  * @returns {null | { from: string, to: string, days: number, n: number, small: {date: string, n: number}[], versions: Record<string, number>, rows: object[] }}
  *   使える行が無ければ null。small は件数の少ない日 {date, n}（画面で母数を添える）
  */
-export function picksView(dailyRows) {
-  const days = dailyRows.filter((d) => usable(d.picks)).sort((a, b) => a.race_date.localeCompare(b.race_date));
+export function picksView(dailyRows, windowDays = OUTER_ALERT_WINDOW_DAYS) {
+  // 公開後の実績（liveSummary）と同じ窓: 新しい順に windowDays 行を取ってから、picks が使える日だけを数える（欠けた日は日数が減る）
+  const windowed = [...dailyRows].sort((a, b) => b.race_date.localeCompare(a.race_date)).slice(0, windowDays);
+  const days = windowed.filter((d) => usable(d.picks)).sort((a, b) => a.race_date.localeCompare(b.race_date));
   if (days.length === 0) return null;
   const t = sumPicks(days.map((d) => d.picks));
   return {

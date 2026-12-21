@@ -8,6 +8,7 @@ import MyAddSheet from "./MyAddSheet.jsx";
 import { MyRaceAiAlertPart, MyRaceAiFinishPart, MyRaceAiFirstSecondPart } from "./MyRaceAi.jsx";
 import MyPartFrame from "./MyPartFrame.jsx";
 import MyRacePicker from "./MyRacePicker.jsx";
+import MyRaceMeetRank from "./MyRaceMeetRank.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
@@ -17,7 +18,7 @@ import MyRaceOdds from "./MyRaceOdds.jsx";
 import { MyEntryRowsButton } from "./MyEntryRowSheet.jsx";
 import { ENTRY_ROW_KEYS, ENTRY_TABLE_CARD, selectedRowKeys } from "../../pure/myEntryRows.js";
 import {
-  MyRaceBeforePart, MyRaceBeforeStartPart, MyRaceBeforeWaterPart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
+  MyRaceBeforePart, MyRaceEntryCoursePart, MyRaceNigeLossPart, MyRaceNigeSimPart, MyRacePitReportPart, MyRaceVenueTendencyPart, MyRaceBeforeStartPart, MyRaceBeforeWaterPart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
   MyRaceCourseAvgStPart, MyRaceCourseFirstRatePart, MyRaceCourseStatsPart, MyRaceCourseTop2RatePart, MyRaceCourseTop3RatePart,
   MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
@@ -43,6 +44,11 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.before": MyRaceBeforePart,
   "myRace.before.start": MyRaceBeforeStartPart,
   "myRace.before.water": MyRaceBeforeWaterPart,
+  "myRace.nige.loss": MyRaceNigeLossPart,
+  "myRace.nige.sim": MyRaceNigeSimPart,
+  "myRace.entry.course": MyRaceEntryCoursePart,
+  "myRace.venue.tendency": MyRaceVenueTendencyPart,
+  "myRace.pit.report": MyRacePitReportPart,
   "myRace.recent10": MyRaceRecent10Part,
   "myRace.period.winRate": MyRacePeriodWinRatePart,
   "myRace.period.top2Rate": MyRacePeriodTop2RatePart,
@@ -50,6 +56,7 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.period.avgSt": MyRacePeriodAvgStPart,
   "myRace.meet.score": MyRaceMeetScorePart,
   "myRace.meet.st": MyRaceMeetSt,
+  "myRace.meet.rank": MyRaceMeetRank,
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
   "myRace.motor.top3Rate": MyRaceMotorTop3RatePart,
   "myRace.bet.similarTop": MyRaceBetSimTop,
@@ -189,11 +196,12 @@ function MyRaceHeader({ raceId }) {
 const ADD_GROUPS = [
   // 出走表は直前の情報でないので、まとまりを分けて頭に置く（ファン評価 12/19 P3、取りまとめ 12/19 案 b）
   { key: "entry", cards: ["myRace.entryTable"] },
-  { key: "before", cards: ["myRace.before", "myRace.before.start", "myRace.before.water", "myRace.recent10"] },
+  { key: "before", cards: ["myRace.before", "myRace.before.start", "myRace.before.water", "myRace.recent10", "myRace.pit.report"] },
   { key: "period", cards: ["myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
   { key: "course", cards: ["myRace.course.stats", "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
+  { key: "venue", cards: ["myRace.nige.loss", "myRace.nige.sim", "myRace.entry.course", "myRace.venue.tendency"] },
   { key: "odds", cards: ["myRace.odds"] },
   // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ。買い目を最後のまとまりに保つため手前に置く（MyAddSheet が ja 以外では板から外す）
   { key: "ai", cards: ["myRace.ai.finish", "myRace.ai.firstSecond", "myRace.ai.alert"] },
@@ -232,7 +240,14 @@ const raceSizing = (card) => {
   if (card === "myRace.before.start") return { ...WIDE_PART, minH: 8, defH: 16, maxW: 8, maxH: 16 };
   // 水面は 4列まで縮めると気象の5枚が折り返して高さを超えるので minW 5
   if (card === "myRace.before.water") return { minW: 5, minH: 6, defH: 6, maxW: 8, maxH: 10 };
+  // レース詳細の5部品: 1440px の幅 638px の撮りで、部品の高さ（題を含む）は まくられ・差され／逃げシミュレーション 348px → 7段（52h−12）、進入・会場×枠番 525px → 11段。
+  // ピットレポートは未公開・対象外の注記だけだと 77px、公開済みだと約 1120px（22段）なので、既定は 8段・全幅（visual-designer 12/21 P1: 5段だと公開済みの本題が2〜3行しか見えない）にして、残りは本体のスクロールで読ませる。最小は注記が入る 3段
+  if (card === "myRace.nige.loss" || card === "myRace.nige.sim") return { ...WIDE_PART, minH: 7, defH: 7 };
+  if (card === "myRace.entry.course" || card === "myRace.venue.tendency") return { ...WIDE_PART, minH: 8, defH: 11, maxH: 16 };
+  if (card === "myRace.pit.report") return { ...WIDE_PART, minH: 3, defW: 12, defH: 8, maxH: 22 };
   if (card.startsWith("myRace.period.")) return { minW: 4, minH: 9, defH: 9, maxW: 8, maxH: 12 }; // 4列×8段では注記が半分切れた（4b の審査）
+  // 今節の順位表は 1440px・幅1254px の撮りで題を含め約512px → 10段（52h−12=508 に近い）。6艇の行が切れない最小を 8段にする（幅638pxでは注記が下に回って伸びるので maxH 16）
+  if (card === "myRace.meet.rank") return { ...WIDE_PART, minW: 4, minH: 8, defH: 10, maxH: 16 };
   if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
   if (card === "myRace.odds") return { ...WIDE_PART, minW: 6, minH: 10, defW: 12, defH: 14, maxW: 12, maxH: 24 };
   if (card === ENTRY_TABLE_CARD) return { ...WIDE_PART, minW: 8, defH: 10, maxH: 16 };
@@ -325,8 +340,8 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
         </button>
       )}
       {sheetOpen && (
-        <MyAddSheet kind={kind} groups={ADD_GROUPS} items={items} onClose={() => onSheet(false)}
-          onAdd={(item) => edit.addPart(item, () => onSheet(false))} />
+        <MyAddSheet kind={kind} groups={ADD_GROUPS} items={items} toastApi={toastApi} onClose={() => onSheet(false)}
+          onAdd={(item, keepOpen) => edit.addPart(item, () => !keepOpen && onSheet(false))} />
       )}
     </>
   );

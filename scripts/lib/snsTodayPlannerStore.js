@@ -3,6 +3,7 @@
  * 振る舞いは元のまま。snsTodayPlanner.js が同じ名前で再 export する。
  */
 import { xSlotRoomVia } from "./snsXSlots.js";
+import { morningHistoryOf } from "./snsMorningHistory.js";
 import { TODAY_LATEST, firstLine, jstDate } from "./snsTodayPlannerParts.js";
 
 // PostgREST の認証と、本文があるときの型の見出し
@@ -80,6 +81,8 @@ export function createTodayStore({ url, key, fetchImpl = fetch }) {
       );
       return rows[0] ?? null;
     },
+    // 朝の投稿の型の履歴（今日より前の7日）
+    morningHistory: morningHistoryOf(call),
     insertDraft: async (row) =>
       one(
         await call("sns_drafts", { method: "POST", body: row }),
@@ -180,14 +183,14 @@ function countRebuildFailure(log, rebuilding, item) {
 }
 
 // Slack に出す文。作り直しをやめる回の1回だけ、または「作れなかった」をその日まだ知らせていないとき
-function todayNotice(item, log, giveUp) {
+function todayNotice(item, log, giveUp, latest) {
   if (giveUp)
     return [
       `SNS /today（${log.date}）: 確認用の作り直しが${REBUILD_MAX_FAILURES}回続けて失敗したので、やめた（もう一度は today_rebuild を入れ直す）`,
       `最後の理由: ${log.events.at(-1)?.reason ?? "なし"}`,
     ].join("\n");
   return item?.outcome === "missed" && !log.missed_notified
-    ? missedTodayText(log)
+    ? missedTodayText(log, latest)
     : null;
 }
 
@@ -195,12 +198,17 @@ function todayNotice(item, log, giveUp) {
  * 1回の実行の後の朝の記録と、Slack に出す「作れなかった」の文（その日まだ知らせていないときだけ。知らせたら呼び出し側が
  * log.missed_notified=true にして cursor に保存する）
  */
-export function finishTodayLog(prev, item, now, { rebuilding = false } = {}) {
+export function finishTodayLog(
+  prev,
+  item,
+  now,
+  { rebuilding = false, latest = TODAY_LATEST } = {},
+) {
   const log = nextTodayLog(prev, item, now);
   countRebuildFailure(log, rebuilding, item);
   // 作り直しをやめる（呼び出し側が cursor.today_rebuild を消す）。知らせるのはこのときの1回だけ
   const giveUp =
     rebuilding && (log.rebuild_failures ?? 0) >= REBUILD_MAX_FAILURES;
   if (giveUp) delete log.rebuild_failures;
-  return { log, giveUp, notice: todayNotice(item, log, giveUp) };
+  return { log, giveUp, notice: todayNotice(item, log, giveUp, latest) };
 }

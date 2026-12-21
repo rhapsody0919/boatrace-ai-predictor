@@ -21,12 +21,20 @@
 /* 30走未満は色を保ったまま斜線にする（透明度を下げるとダークで別の色に見える） */
 .tenkai-row.is-muted .tenkai-seg { background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--surface-card, transparent) 3px 5px) !important; }
 @media (min-width: 1200px) {
+  /* この段は条件の文が長いので左の名前の列（180〜220px）に入れず、全幅の1列で積む */
+  .tenkai-row.tenkai-race { display: block; }
   .tenkai-row { display: grid; grid-template-columns: minmax(180px, 220px) 1fr; column-gap: var(--spacing-4, 1rem); align-items: start; }
   .tenkai-row > .tenkai-r1 { grid-row: 1 / span 4; }
   .tenkai-row > :not(.tenkai-r1) { grid-column: 2; max-width: 640px; }
   .tenkai-row > .tenkai-value { justify-content: flex-start; }
 }
 .tenkai-mrow { display: block; margin-top: var(--spacing-1, 0.25rem); }
+.tenkai-race .tenkai-name { white-space: normal; }
+.tenkai-race-sub { margin: 2px 0 0; }
+.tenkai-seg--neutral { background: var(--color-gray-500); }
+.tenkai-inner { box-sizing: border-box; padding-left: var(--spacing-4, 1rem); margin-top: var(--spacing-2, 0.5rem); }
+.tenkai-inner .tenkai-mlabel { color: var(--text-primary); white-space: normal; }
+.tenkai-mtrack .tenkai-seg--neutral { height: 6px; }
 .tenkai-nowrap { white-space: nowrap; }
 .tenkai-mlabel { display: block; margin-bottom: 2px; line-height: 1.2; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); white-space: nowrap; }
 .tenkai-mtrack { position: relative; flex: 1; height: 6px; background: var(--surface-page); border-radius: 3px; outline: 1px solid var(--border-hairline); }

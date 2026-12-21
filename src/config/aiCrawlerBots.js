@@ -29,6 +29,12 @@ export const AI_CRAWLER_USER_AGENTS = [
   // 1頁で約60本の /api を出して課金が増えたので、軽いページに回す（オーナー 2026-12-20。止めず出典の道は残す）。
   // 別物の Exalead "Exabot" には一致しない（大文字小文字を区別する部分一致）
   "ExaSearchBot",
+  // Parallel の検索クローラー（公式 https://parallel.ai/parallel-web-systems-bots の UA は "...; compatible; ShapBot/0.1.0"）。
+  // Exa と同じく JS を動かして SPA を描き /api を大量に出した（12/20 に 8.3万要求、12/21 も継続）。軽いページへ回す（オーナー 2026-12-21）
+  "ShapBot",
+  // Meta AI 検索のクローラー（Meta の文書の UA は "meta-webindexer/1.1"）。OGP の facebookexternalhit とは別物。
+  // JS を動かして中継・predictions を読んだ（12/20 に 2.9万要求）。軽いページへ回す（オーナー 2026-12-21）
+  "meta-webindexer",
 ];
 
 // 断るクローラー（Supabase の枠越えの主因。JS を実行して頁を描き、1頁ごとに Supabase を大量に読む。

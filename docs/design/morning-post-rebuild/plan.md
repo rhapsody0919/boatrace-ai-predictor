@@ -33,7 +33,7 @@ middleware.js /x/today …………………………………………………
 | 昨日のアラートの結果 | `outer_alert_daily`（**race_date=昨日**、generated_at が今日）の `alerts`（excluded の印つき。/ai-prediction と同じ母数） | 型2 |
 | 昨日の1号艇の着 | `race_results` の rank1〜rank6、数えるのは `isCountedResult`（`src/pure/aiPredictionFavList.js`） | 型2 |
 | 今日走る新人 | `rookie_daily`（race_date=今日）。月数は `debutSpan(first_run_date, today)`（DATE 型なのでそのまま、`src/pure/outerAlertRookieToday.js`） | 全部 |
-| 優勝戦 | `race_conditions.race_stage`（`V3_FINAL`）と `race_series.kind`（sg・g1）。`races.race_grade` は使わない（QC シリーズが G1 で入る、`docs/knowledge/data-definitions.md`） | 型4 |
+| 優勝戦 | `race_conditions.race_stage`（`V3_FINAL`）と `race_series.kind`（sg・g1・g2・g3、D72）。`races.race_grade` は使わない（QC シリーズが G1 で入る、`docs/knowledge/data-definitions.md`） | 型4 |
 | 優勝戦の6艇 | `outer_alert_predictions.p_win`（艇番の順）、今節の着順は同じ場の節の開始日〜昨日の `race_results`・`race_entries` | 型4 |
 | 欠場・中止 | 本文に書く全レースを `pickRaceStatus` で読み、欠場の艇・中止のレースを候補から外してから選ぶ（v3 と同じ） | 全部 |
 
@@ -58,7 +58,7 @@ middleware.js /x/today …………………………………………………
 ## 4. 型の選び方（純関数 `chooseMorningType`、`scripts/lib/pure/`）
 
 入力: 材料の要約と、直近7日の today_digest の下書きの `source_data.morning.type`（store に読む口を足す）。出力: 1〜4。spec の表の順に当てる。
-型4 の節の種類 `["sg","g1"]` は定数（Q1 の答えで変える）。
+型4 の節の種類 `["sg","g1","g2","g3"]` は定数 `MORNING_FINAL_KINDS`（Q1 の答え D72）。
 
 ## 5. 本文（純関数 `buildMorningPost`、`scripts/lib/pure/`）と検査・作り直し（`scripts/lib/`）
 
@@ -79,7 +79,7 @@ middleware.js /x/today …………………………………………………
 
 | 試験 | 見ること |
 |---|---|
-| verify-morning-post-type.js | 型の選び方: 型4（SG・G1・QC を除く・複数の決め方）、型1（昨日が型1 なら外す）、2・3 の交互（7日を遡る）、結果の未そろいで型2 を外す、受け皿で0本にしない |
+| verify-morning-post-type.js | 型の選び方: 型4（SG〜G3・一般戦と QC を除く・複数の決め方）、型1（昨日が型1 なら外す）、2・3 の交互（7日を遡る）、結果の未そろいで型2 を外す、受け皿で0本にしない |
 | verify-morning-post-body.js | 12/21 の材料（見本の data/ の値）で、見本の文の型＋規則で選んだ3件の本文になる。件数の決まり・応援の一言の回り・検査が落とす物・欠場の艇を外す |
 | verify-morning-post-image.js | HTML に要の値が入る、断り、型4 に「20歳以上」が無い、「数え」が無い。Linux では1枚撮り、幅 1080 と要の数字が上の 1350px にあるか |
 | verify-morning-post-plan.js | cursor が無い日は v3 の時刻と本文のまま、"morning" の日は 08:15 の組・型の保存・材料が変われば作り直す |
@@ -88,5 +88,5 @@ middleware.js /x/today …………………………………………………
 ## 8. 戻しと、初日
 
 - 戻し: cursor から today_body を消す（本番の SQL 1文）。次の5分から v3 に戻る（その日の 07:00 を過ぎていれば翌朝から）
-- shadow では画像を撮らない（`runTodayPlan` は live でなければ本文だけで返る）。撮影は §7 の Linux の試験で確かめ、初日は個別承認で送る（Q2）
+- shadow では画像を撮らない（`runTodayPlan` は live でなければ本文だけで返る）。撮影は §7 の Linux の試験で確かめる。本番は x=manual で、下書きは Slack に届き、X へ出すのはオーナーの手（Q2、D71）
 - 範囲外: `scripts/sns/today-picks.js` は course_win も digest_v3 も無い下書きを型 a と読み、思考投稿の対象の判定に使う。morning の下書きの扱いを持ち主へ知らせる

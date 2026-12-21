@@ -26,7 +26,7 @@ const ymd = (s) => {
 };
 const PERIOD = `${ymd(OUTER_ALERT_PAST_PERIOD.from).replace(/1日$/, "")}〜${ymd(OUTER_ALERT_PAST_PERIOD.to)}`;
 const EXPLAIN =
-  "AI の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに付きます。行の右の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着以内に入った割合で、今日のその艇の見込みではありません。";
+  "AI の見込み（朝の出走表と前日までの走から）で、5号艇・6号艇（外枠）が3着以内に入る見込みが高いレースに付きます。行の右の割合は、同じくらいの見込みだった過去のレースで、その艇が実際に3着以内に入った割合で、今日のその艇の見込みではありません。公開前の検証は、登録番号5070以上の選手を全員除いて数えました。今のアラートは、5070以上でデビューから730日（約2年）以内の選手だけを除きます。";
 
 function useRecent(enabled) {
   const [state, setState] = useState({ status: "loading" });
@@ -67,7 +67,7 @@ function BoatRow({ boat, past, player, first }) {
         </div>
       ))}
       <p className="oaba-note">
-        {fmt(past.n)}件中{fmt(past.hit)}件が3着以内（{first ? `${PERIOD}、新人の艇を除く。全国の率も同じ期間・同じ条件` : "同じ期間・同じ条件"}）。今日の{boat}号艇は{" "}
+        {fmt(past.n)}件中{fmt(past.hit)}件が3着以内（{first ? `${PERIOD}の検証。全国の率も、この検証の中で同じ除き方` : "検証の期間・除き方は上と同じ"}）。今日の{boat}号艇は{" "}
         <span className="oaba-nw" translate="no">
           {player?.name ?? `${boat}号艇`}
           {player?.grade ? `（${player.grade}）` : ""}

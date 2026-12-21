@@ -10,7 +10,9 @@ import {
   AI_PREDICTION_ROI,
   backtestRows,
   backtestPeriod,
+  limitWinVsOneText,
 } from "../pure/aiPredictionPage.js";
+import AiPredictionTodayFocus from "../components/aiPrediction/AiPredictionTodayFocus.jsx";
 import { TodayAlerts, YesterdayAlerts } from "../components/aiPrediction/AiPredictionAlertDays.jsx";
 import AiPredictionPicks from "../components/aiPrediction/AiPredictionPicks.jsx";
 import AiPredictionLive from "../components/aiPrediction/AiPredictionLive.jsx";
@@ -100,6 +102,9 @@ function BacktestSection() {
         3着以内の見込みの範囲は、5号艇が {lineText(5)}、6号艇が {lineText(6)}。
         アラートを付ける線と区分の境目は2023年までのデータで決めました。どの作りのモデルを使うかは、この期の成績も比べて決めました。そのため、公開後の実績と同じ重さの証拠ではありません。
       </p>
+      <p className="ai-pred__note">
+        この検証は、登録番号5070以上の選手を全員除きました。今のアラートは5070以上でデビューから730日（約2年）以内の選手だけを除くので、約2年を過ぎた選手は検証に入っていません。
+      </p>
       <Notice>{DISCLAIMER}</Notice>
     </Fold>
   );
@@ -133,7 +138,7 @@ function LimitsSection() {
     <Fold id="limits" title="できないこと" hint="外れること・保証しないこと">
       <ul className="ai-pred__list">
         <li>外れます。アラートのレースでも、3着以内に入らない艇が3割前後あります。</li>
-        <li>1着になる艇の見込みは、1号艇を選び続けた場合と比べて、少し上回る程度です。</li>
+        <li>{limitWinVsOneText()}</li>
         <li>{DISCLAIMER}</li>
       </ul>
       <Notice>{AGE_NOTICE}</Notice>
@@ -160,6 +165,7 @@ export default function AiPrediction() {
           龍神レーダーの AI予想が何を出していて、どう作り、これまでどうだったかを、外れも含めて全件で示します。
         </p>
         <Notice>AI予想は{DISCLAIMER}{AGE_NOTICE}</Notice>
+        <AiPredictionTodayFocus />
         <div className="ai-pred__pair">
           <TodayAlerts />
           <YesterdayAlerts />

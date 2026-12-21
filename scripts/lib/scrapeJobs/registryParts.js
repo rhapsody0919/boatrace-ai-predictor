@@ -146,6 +146,9 @@ export const DB_AGG_JOB_DEFS = Object.freeze({
   // 枠別の全国の行・枠なり進入率の比べる相手の日ごとの数（course_daily_counts・waku_nari_daily_counts、マイグレーション 233）。
   // 外部サイトへの通信は無い。直近14日を RPC compute_course_daily_counts で1回数え直す（所要は未測）。実装: scripts/lib/courseDailyCountsJob.js
   course_daily_counts: { kind: "daily", targetTimeJst: "22:00", leaseSec: 300, maxDurationSec: 300 },
+  // /api/page-html の CDN の HTML を、入力の指紋が変わったときだけ札で捨てる（scripts/lib/pageHtmlPurge.js、設計 docs/design/raw-html-body）。
+  // 5分ごと・DB は読み取りだけ（前回の指紋は cursor）。失敗は古い HTML が最大15分残るだけなので3回目から通知する。registry.js の大きさの上限のためここに置く
+  page_html_purge: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 3, livenessStaleMin: 30 },
 });
 
 // 場の公式サイトから取る daily の job（registry.js の SCRAPE_JOBS に展開する。registry.js の大きさの上限のため置いた）

@@ -17,7 +17,7 @@ const FAILED = {
 };
 
 /** ドラッグ中の見かけの並び（from を over の位置へ。落とすと moveItem が同じ並びにする） */
-const previewOrder = (keys, from, over) => {
+export const previewOrder = (keys, from, over) => {
   const next = keys.filter((k) => k !== from);
   next.splice(keys.indexOf(over), 0, from);
   return next;
@@ -73,7 +73,8 @@ export function useLayoutActions(layout, keys, { showToast, hide }, t, { catalog
 }
 
 /** ⠿ のドラッグとキー。動かしている間は見かけの並び（order）だけを替え、落とした時に moveTo を1回呼ぶ */
-export function useDragOrder(keys, moveTo, onHoldHint) {
+export function useDragOrder(keys, moveTo, onHoldHint, rowAttr = "part") {
+  const rowSel = `[data-${rowAttr}-key]`; // 落とす先の行を引く印（板の下書きは data-row-key。ボードの data-part-key と混ぜない）
   const [drag, setDrag] = useState(null); // { key, over }
   const [grabbed, setGrabbed] = useState(null); // キーボードで掴んだ部品の鍵
   const press = useRef(null);
@@ -91,7 +92,7 @@ export function useDragOrder(keys, moveTo, onHoldHint) {
     if (!drag) return undefined;
     const onMove = (e) => {
       e.preventDefault();
-      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-part-key]")?.dataset.partKey;
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(rowSel)?.dataset[`${rowAttr}Key`];
       // 掴んだ部品自身の上では落とす先を変えない（見かけの並びで自身が指の下に来ると、元の位置へ戻ってしまう）
       if (over && over !== drag.key && over !== drag.over && keys.includes(over)) setDrag({ ...drag, over });
     };
@@ -111,7 +112,7 @@ export function useDragOrder(keys, moveTo, onHoldHint) {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     };
-  }, [drag, keys, moveTo]);
+  }, [drag, keys, moveTo, rowAttr, rowSel]);
 
   // ⠿ を押す。マウスはすぐ掴み、タッチは長押しで掴む（長押しの間に動いたらスクロールとみなす）
   const gripProps = (key, i) => ({

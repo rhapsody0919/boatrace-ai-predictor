@@ -27,9 +27,13 @@ test("公開後の実績: 3日分は n件中m件・95%の幅・まだ言えま�
   await expect(live.getByTestId("ai-pred-live-5")).toContainText("25件中17件");
   await expect(live.getByTestId("ai-pred-live-5")).toContainText("68%（3日分・ありえる範囲 48%〜83%（95%））");
   await expect(live.getByTestId("ai-pred-live-6")).toContainText("25件中15件");
-  await expect(live.getByTestId("ai-pred-live-5")).toContainText("公開前（同じ基準、2024年1月〜2025年12月2日）: 73%");
-  await expect(live.getByTestId("ai-pred-live-6")).toContainText("公開前（同じ基準、2024年1月〜2025年12月2日）: 68%");
-  await expect(live.getByTestId("ai-pred-live-5-incl")).toContainText("公開前の率を含みます"); // 48〜83% は 73% を含む
+  await expect(live.getByTestId("ai-pred-live-5")).toContainText("公開前の検証の率（2024年1月〜2025年12月2日）: 73%");
+  await expect(live.getByTestId("ai-pred-live-6")).toContainText("公開前の検証の率（2024年1月〜2025年12月2日）: 68%");
+  // 幅が公開前の率を含むか／含まないかの判定の行は出さない（母集団がずれた相手との比べ、窓口 2026-12-21）
+  await expect(live.getByTestId("ai-pred-live-5")).not.toContainText("含みます");
+  await expect(live.getByTestId("ai-pred-live-5-incl")).toHaveCount(0);
+  await expect(live.getByTestId("ai-pred-live-5")).not.toContainText("同じ基準");
+  await expect(page.locator("#backtest")).toContainText("この検証は、登録番号5070以上の選手を全員除きました"); // 検証と本番の新人の除き方の違い（折りたたみの中。閉じていても DOM にある）
   await expect(live.getByTestId("ai-pred-live-unsure")).toContainText("まだ言えません");
   // 件数が少ないうちは率より「n件中m件」を主にする（大きい札の字を小さくする）
   await expect(live.getByTestId("ai-pred-live-5").locator(".ai-pred__big")).toHaveClass(/ai-pred__big--small/);

@@ -2,7 +2,7 @@
  * /ai-prediction の「今日のアラート」と「昨日のアラートの結果」（案B、オーナー 12/16「AI予想のページは案Bで作る」）。
  * 設計: docs/design/ai-prediction-page/spec.md §3。行の見た目と取得は /today の「外枠が絡みやすいレース」と同じ物を使う（再実装しない）。
  *
- * - 今日: 締切の近い順に全件。締切の後の行だけ着を付け、前の行は事前の割合を出す。今日の途中の合計率は出さない（午前のレースだけの率になる）
+ * - 今日: これから走る行を締切の近い順に3件（無い日は直近に終わった3件）＋全件は /today へ。締切の後の行だけ着を付け、前の行は事前の割合を出す。今日の途中の合計率は出さない（午前のレースだけの率になる）
  * - 昨日: 全件を1件ずつ。外れた行も同じ高さで並べる。率は日ごとの見出しにせず「n件中m件」だけ
  * - 欠場・中止のレースは一覧と分母から外し、外した件数を書く（消して見せない）
  */
@@ -13,6 +13,7 @@ import InlineFetchError from "../InlineFetchError";
 import { AlertRow } from "../digest/OuterAlertSection.jsx";
 import { getOuterAlertDay, getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
 import { alertResultLabel as resultLabel, listAlerts, resultsFromDaily, splitByDeadline } from "../../pure/outerAlert.js";
+import { shortAlerts } from "../../pure/aiPredictionAlertShort.js";
 import { OUTER_ALERT_BAND_PAST } from "../../pure/outerAlertBands.js";
 import { alertPhase } from "../../pure/outerAlertPhase.js";
 import AiPredictionFavList from "./AiPredictionFavList.jsx";
@@ -91,14 +92,15 @@ function TodayBody({ day }) {
   if (phase === "notReady") return <Wait>今日の予想は朝（8時ごろ）に出ます。昨日の結果は下にあります。</Wait>;
   if (phase === "none") return <Wait>今日はアラートのレースがありません（全国の全レースを見て、基準を超えた艇がいませんでした）。</Wait>;
   const closedIds = new Set(split.closed.map((it) => `${it.race_id}-${it.boat}`));
+  const shown = shortAlerts(split);
   return (
     <>
       <p className="ai-pred__lead">
-        朝に作った予想です。締切の後は書き換えません。結果が出た行と、これから走る行を同じ大きさで並べます（締切の近い順、全{day.items.length}件）。
+        朝に作った予想です。締切の後は書き換えません。{split.open.length > 0 ? "これから走る行を締切の近い順に" : "締切を過ぎた直近の行を"}{shown.length}件並べます（今日は全{day.items.length}件）。結果が出た行には着を付けます。
         行の右の大きな割合は、同じ見込みの区分の過去のレースで、その艇が3着以内に入った割合です（5号艇・6号艇の全体の率ではありません）。
       </p>
       <ol className="outer-alert__list" data-testid="ai-pred-today-list">
-        {day.items.map((it) => (
+        {shown.map((it) => (
           <AlertRow
             key={`${it.race_id}-${it.boat}`}
             it={it}
@@ -110,7 +112,7 @@ function TodayBody({ day }) {
       <Dropped n={day.dropped} />
       <p className="ai-pred__note">
         アラートは「3着以内に入りやすいかの目安」で、舟券の買い目ではありません。
-        <Link to="/today#outer-alert"> 今日のデータで全レースを見る ›</Link>
+        <Link to="/today#outer-alert"> 全{day.items.length}件の一覧と全レースを見る ›</Link>
       </p>
       <p className="ai-pred__notice">{DISCLAIMER}</p>
     </>

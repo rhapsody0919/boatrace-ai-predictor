@@ -41,6 +41,11 @@ export async function load(url, context, nextLoad) {
   if (ASSET_EXT.test(url)) {
     return { format: "module", source: `export default ${JSON.stringify(new URL(url).pathname)};`, shortCircuit: true };
   }
+  // src/ の JSON（表の data。Vite は import で読めるが、Node は import 属性を要るので、既定の export として返す）
+  if (url.startsWith(SRC_URL) && url.endsWith(".json")) {
+    const { readFile } = await import("node:fs/promises");
+    return { format: "module", source: `export default ${await readFile(fileURLToPath(url), "utf8")};`, shortCircuit: true };
+  }
   if (url.startsWith("file:") && (url.endsWith(".jsx") || (url.startsWith(SRC_URL) && url.endsWith(".js")))) {
     const { readFile } = await import("node:fs/promises");
     const { transformWithEsbuild } = await import("vite");

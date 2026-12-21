@@ -59,6 +59,7 @@ test("右下の取っ手を右へ引くと幅が変わり、上限まで広げ�
     await plus.click();
   }
   await expect(page.getByRole("menuitem", { name: "幅 ＋" })).toBeDisabled();
+  await expect(page.getByRole("note").filter({ hasText: /このパネルは幅 8 列まで/ })).toBeVisible(); // 上限で止まった理由
 });
 
 test("6px 未満の動きは何も書かない。375px は縦1列で取っ手を出さない", async ({ page }) => {

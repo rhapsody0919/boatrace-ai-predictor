@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import "./AccuracyDashboard.css";
 import InCautionAccuracyChart from "./analysis/InCautionAccuracyChart";
+import AiPredictionEntryLink from "./AiPredictionEntryLink.jsx";
 
 const PAGE_TITLE = "成績 | 龍神レーダー";
 const HISTORY_LINK = (
@@ -29,6 +30,7 @@ function InCautionAccuracyDashboard() {
           <h2>📊 成績</h2>
         </div>
         <InCautionAccuracyChart />
+        <AiPredictionEntryLink linkSource="accuracy" withNote block />
         {HISTORY_LINK}
       </div>
     </>

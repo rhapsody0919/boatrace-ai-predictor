@@ -176,8 +176,9 @@ export function getRaceRacerFormBreakdown(raceId) {
         return [];
       }
 
+      // null も undefined も外す（undefined は in.(undefined) の 400 になる。2026-12-20 に1日377回）
       const racerIds = [...new Set(current.map((r) => r.racer_id))].filter(
-        (id) => id !== null,
+        (id) => id != null,
       );
       if (racerIds.length === 0) return current;
 
@@ -291,7 +292,7 @@ async function computeStPredictabilityClientSide(raceId) {
   );
 
   const racerIds = [...new Set(entries.map((r) => r.racer_id))].filter(
-    (id) => id !== null,
+    (id) => id != null,
   );
   if (racerIds.length === 0) {
     return withoutDeviation(entries, exhibitionByBoat);

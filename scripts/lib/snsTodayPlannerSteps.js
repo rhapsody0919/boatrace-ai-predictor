@@ -71,7 +71,7 @@ async function checkV3Same(existing, { date, raceDb, t, api }) {
 
 // held_manual（禁止表現）・止めた item は、版が変わっても作り直さない（オーナーの判断に回す）。
 // 自動で承認した（notified）ものは作り直す（版が変わると送る直前の読み直しで止まるため。2026-10-18）。作り直すなら null
-function stoppedOutcome(existing) {
+export function stoppedOutcome(existing) {
   if (existing.item && !["manual", "notified"].includes(existing.item.state))
     return { outcome: "skipped", reason: `item_${existing.item.state}` };
   // 返信の子だけを止めた（stopped・held_manual）ときも、親を作り直さない（system-architect の審査 P3-1）

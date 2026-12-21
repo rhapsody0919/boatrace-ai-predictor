@@ -33,11 +33,8 @@ test("未使用の新モーターは「—」と注記、使用済みで2着以�
     }
     await route.fulfill(response.fulfillOptions({ json: rows }));
   });
+  // 取得は会場×日付の全行（約60行）か、欠けた機だけ1機。どちらも行の motor_number で引き当てる
   await page.route("**/rest/v1/venue_motor_stats*", async (route) => {
-    const url = new URL(route.request().url());
-    const motor = Number(
-      (url.searchParams.get("motor_number") ?? "").replace("eq.", ""),
-    );
     const response = await fetchRecorded(route);
     const text = await response.text();
     if (!text) {
@@ -46,9 +43,11 @@ test("未使用の新モーターは「—」と注記、使用済みで2着以�
     }
     const body = JSON.parse(text);
     const patch = (row) =>
-      motor === motors[1]
+      row.motor_number === undefined
+        ? row
+        : row.motor_number === motors[1]
         ? { ...row, race_count: 0 }
-        : motor === motors[2]
+        : row.motor_number === motors[2]
           ? { ...row, race_count: 5 }
           : row;
     await route.fulfill(
