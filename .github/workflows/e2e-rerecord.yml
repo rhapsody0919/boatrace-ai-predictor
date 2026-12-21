@@ -104,7 +104,9 @@ jobs:
     # 無いと 403 を返し、11/6 から毎回90分で打ち切れていた）。e2e-live.yml と同じ prod-jobs の鍵を使う
     environment: prod-jobs
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # 2026-12-21: 90 → 180。全 5,149 件を workers 2 で録画すると約113分（推計）かかり、12/05 の最後の採用以降
+    # 90分で毎回 cancelled だった。録画を撮るテストを絞る根本の直しは別の PR
+    timeout-minutes: 180
     outputs:
       run: ${{ steps.gate.outputs.run }}
       notify: ${{ steps.gate.outputs.notify }}
@@ -141,6 +143,8 @@ jobs:
           # 定期実行 = schedule か、Vercel Cron の dispatch（inputs.gate=true）。
           # github.event.inputs は常に文字列（schedule では空）
           SCHEDULED: ${{ github.event_name == 'schedule' || github.event.inputs.gate == 'true' }}
+          # collectTodayRuns（gh api、actions: read）用。無いと黙って失敗する
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$SCHEDULED" != "true" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
