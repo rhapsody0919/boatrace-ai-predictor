@@ -239,10 +239,10 @@ const raceSizing = (card) => {
   // 水面は 4列まで縮めると気象の5枚が折り返して高さを超えるので minW 5
   if (card === "myRace.before.water") return { minW: 5, minH: 6, defH: 6, maxW: 8, maxH: 10 };
   // レース詳細の5部品: 1440px の幅 638px の撮りで、部品の高さ（題を含む）は まくられ・差され／逃げシミュレーション 348px → 7段（52h−12）、進入・会場×枠番 525px → 11段。
-  // ピットレポートは未公開・対象外の注記だけだと 77px、公開済みだと約 1120px（22段）なので、既定は注記が入る 5段にして公開済みは本体のスクロールで読ませる
-  if (card === "myRace.nige.loss" || card === "myRace.nige.sim") return { ...WIDE_PART, defH: 7 };
-  if (card === "myRace.entry.course" || card === "myRace.venue.tendency") return { ...WIDE_PART, defH: 11, maxH: 16 };
-  if (card === "myRace.pit.report") return { ...WIDE_PART, minH: 3, defH: 5, maxH: 22 };
+  // ピットレポートは未公開・対象外の注記だけだと 77px、公開済みだと約 1120px（22段）なので、既定は 8段・全幅（visual-designer 12/21 P1: 5段だと公開済みの本題が2〜3行しか見えない）にして、残りは本体のスクロールで読ませる。最小は注記が入る 3段
+  if (card === "myRace.nige.loss" || card === "myRace.nige.sim") return { ...WIDE_PART, minH: 7, defH: 7 };
+  if (card === "myRace.entry.course" || card === "myRace.venue.tendency") return { ...WIDE_PART, minH: 8, defH: 11, maxH: 16 };
+  if (card === "myRace.pit.report") return { ...WIDE_PART, minH: 3, defW: 12, defH: 8, maxH: 22 };
   if (card.startsWith("myRace.period.")) return { minW: 4, minH: 9, defH: 9, maxW: 8, maxH: 12 }; // 4列×8段では注記が半分切れた（4b の審査）
   if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
   if (card === "myRace.odds") return { ...WIDE_PART, minW: 6, minH: 10, defW: 12, defH: 14, maxW: 12, maxH: 24 };
