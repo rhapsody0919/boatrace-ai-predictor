@@ -3210,7 +3210,7 @@
   "venueTendency": {
     "movedToVenueTab": "Lane trends and course stats for this venue are in the Venue tab. <btn>Open the Venue tab →</btn>",
     "title": "Venue tendency by lane",
-    "note": "This is the venue's historical tendency by lane, not the racer's own record. How it wins is the breakdown of winning techniques in the races that lane won. How it loses is the breakdown of the winner's technique in the races that lane lost. Ex. #1 means the fastest exhibition time",
+    "note": "This is the venue's historical tendency by lane, not the racer's own record. How it wins is the breakdown of winning techniques in the races that lane won. How it loses is the breakdown of the winner's technique in all races where that lane did not finish first (2nd or lower). Ex. #1 means the fastest exhibition time",
     "lastUpdated": "As of {{date}} (last 90 days, updated overnight — today's results not yet included)",
     "rowTechnique": "How it wins",
     "rowTopStart": "Top-ST rate",
