@@ -111,7 +111,7 @@ function RaceRow({ race, t }) {
   return (
     <li className="tenkai-row tenkai-race" data-testid="tenkai-race-row">
       <div className="tenkai-r1">
-        <span className="tenkai-name" translate="no">
+        <span className="tenkai-name">
           {t("wakuInfo.tenkai.raceCondition", { c1, c2, outside: t(`wakuInfo.tenkai.raceOutside${a}`) })}
         </span>
       </div>

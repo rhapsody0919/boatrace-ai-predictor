@@ -26,6 +26,10 @@ test.describe("レイアウト: 展開の材料のレース単位の1段", () =>
     expect(overflow, "ページが横にはみ出さない").toBeLessThanOrEqual(0);
     const rowOverflow = await row.evaluate((e) => e.scrollWidth - e.clientWidth);
     expect(rowOverflow, "1段の中が横にはみ出さない").toBeLessThanOrEqual(0);
+    const right = await row.evaluate((e) => ({ main: e.querySelector(".tenkai-track").getBoundingClientRect().right, inner: e.querySelector(".tenkai-mtrack").getBoundingClientRect().right }));
+    expect(right.inner, "内数の溝の右端は主の溝の右端以内（字下げで右へはみ出さない）").toBeLessThanOrEqual(right.main + 1);
+    const nameLines = await row.locator(".tenkai-name").evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+    if (page.viewportSize().width >= 1200) expect(nameLines, "PC では条件の文が1行に収まる").toBe(1);
     const text = await row.innerText();
     expect(text, "条件は枠番ごとの級").toMatch(/1枠[AB][12]・2枠[AB][12]・3〜6枠に/);
     expect(text, "N レース中 k レースの事実").toMatch(/[\d,]+レース中[\d,]+レース/);
