@@ -3,6 +3,7 @@
  * 振る舞いは元のまま。snsTodayPlanner.js が同じ名前で再 export する。
  */
 import { xSlotRoomVia } from "./snsXSlots.js";
+import { morningHistoryOf } from "./snsMorningHistory.js";
 import { TODAY_LATEST, firstLine, jstDate } from "./snsTodayPlannerParts.js";
 
 // PostgREST の認証と、本文があるときの型の見出し
@@ -80,14 +81,8 @@ export function createTodayStore({ url, key, fetchImpl = fetch }) {
       );
       return rows[0] ?? null;
     },
-    // 朝の投稿の型の履歴（今日より前の7日、docs/design/morning-post-rebuild）。chooseMorningType が交互に選ぶのに使う
-    async morningHistory(date) {
-      const since = jstDate(new Date(Date.parse(`${date}T00:00:00+09:00`) - 7 * 864e5));
-      const rows = await call(
-        `sns_drafts?send_lane=eq.A&format=eq.today_digest&status=neq.archived&source_data->morning=not.is.null&source_data->digest->>date=gte.${since}&source_data->digest->>date=lt.${date}&select=day:source_data->digest->>date,type:source_data->morning->>type&order=id`,
-      );
-      return rows.map((r) => ({ date: r.day, type: Number(r.type) }));
-    },
+    // 朝の投稿の型の履歴（今日より前の7日）
+    morningHistory: morningHistoryOf(call),
     insertDraft: async (row) =>
       one(
         await call("sns_drafts", { method: "POST", body: row }),

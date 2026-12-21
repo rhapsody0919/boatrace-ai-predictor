@@ -1,4 +1,4 @@
-// 毎朝の X 投稿の計画の段（snsTodayPlannerMorning.js）と型の履歴の読み（snsTodayPlannerStore.js の morningHistory）が、材料がそろわない日は送らず、残した型を作り直しで変えず、本文が同じなら作り直さず、画像が撮れない日は最後の回だけ画像なしで返すことを守る（docs/design/morning-post-rebuild、D72 Q3）
+// 毎朝の X 投稿の計画の段（snsTodayPlannerMorning.js）と型の履歴の読み（snsMorningHistory.js、store.morningHistory）が、材料がそろわない日は送らず、残した型を作り直しで変えず、本文が同じなら作り直さず、画像が撮れない日は最後の回だけ画像なしで返すことを守る（docs/design/morning-post-rebuild、D72 Q3）
 // 材料・履歴・撮影・fetch は偽物。外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +12,7 @@ import {
   morningTypeOf,
   prepareMorning,
 } from "../lib/snsTodayPlannerMorning.js";
-import { createTodayStore } from "../lib/snsTodayPlannerStore.js";
+import { morningHistoryOf } from "../lib/snsMorningHistory.js";
 
 const V = { 2: "戸田", 9: "津", 13: "尼崎", 21: "芦屋" };
 const LV = { high: "崩れやすい", mid: "中くらい", low: "堅め" };
@@ -102,16 +102,13 @@ test("撮れたら1枚。撮れなければ最後の回でない間は投げ、�
   assert.equal((await captureMorning(morning, { headless: big, names, lastTry: true })).imageMissing, "image_too_large");
 });
 
-test("型の履歴は今日より前の7日の朝の投稿の下書きから読む", async () => {
+test("型の履歴は今日より前の7日の朝の投稿の下書きから読み、型を数にする", async () => {
   const seen = [];
-  const store = createTodayStore({
-    url: "https://db.test", key: "k",
-    fetchImpl: async (url) => {
-      seen.push(decodeURIComponent(url));
-      return { ok: true, text: async () => JSON.stringify([{ day: "2026-12-19", type: "2" }, { day: "2026-12-20", type: "1" }]) };
-    },
+  const history = morningHistoryOf(async (path) => {
+    seen.push(path);
+    return [{ day: "2026-12-19", type: "2" }, { day: "2026-12-20", type: "1" }];
   });
-  assert.deepEqual(await store.morningHistory("2026-12-21"), [{ date: "2026-12-19", type: 2 }, { date: "2026-12-20", type: 1 }]);
+  assert.deepEqual(await history("2026-12-21"), [{ date: "2026-12-19", type: 2 }, { date: "2026-12-20", type: 1 }]);
   assert.match(seen[0], /source_data->digest->>date=gte\.2026-12-14&source_data->digest->>date=lt\.2026-12-21/);
   assert.match(seen[0], /source_data->morning=not\.is\.null/);
 });
