@@ -220,6 +220,14 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/winningTechniqueSummary.js` | 決まり手タブの結論の一言と枠ごとの1着率（#3258 の #5）。 | winningTechniqueSummary, SMALL_WIN_COUNT |
 | `src/pure/winningTechniques.js` | — | COURSE_DEFAULT_DISTRIBUTION, COURSE_DEFAULT_DEFENSE |
 
+## scripts/lib/pure — スクリプトだけが使う純関数
+
+自分の中と src/pure だけを読める（片方向）。条件は src/pure と同じ（verify-pure-imports.js）。
+
+| ファイル | 役割 | 主なexport |
+| --- | --- | --- |
+| `scripts/lib/pure/morningImageB.js` | — | rookiesHtml, finalHtml, clipTitle |
+
 ## scripts/lib — バッチ・取得・集計の共通ロジック
 
 日次バッチ・スクレイピング・Vercel Cron から使う。DBに触れるものと純粋な計算が混在する。
@@ -881,4 +889,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 839 ファイル / export 4452 件。
+対象 840 ファイル / export 4455 件。
