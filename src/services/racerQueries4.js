@@ -81,15 +81,23 @@ export function getRacerPeriodStats(racerIds, raceDate) {
             .eq("period_year", latest.periodYear)
             .eq("period_no", latest.periodNo)
             .limit(1);
-          return {
-            rows: (data ?? []).filter((r) =>
-              periods.some(
-                (p) =>
-                  r.period_year === p.periodYear && r.period_no === p.periodNo,
-              ),
+          const rows = (data ?? []).filter((r) =>
+            periods.some(
+              (p) =>
+                r.period_year === p.periodYear && r.period_no === p.periodNo,
             ),
-            latestImported: (latestRows ?? []).length > 0,
-          };
+          );
+          // 判定の1行だけでなく、行の側にも前期があるときだけ取り込み済みとする。中継の CDN（api/_lib/sbRelay.js、
+          // racer_period_stats は不変の区分）では、取り込みの直後に判定（0件は15秒）だけが先に新しくなり、
+          // 行は前期の無い古い応答が1時間以上残る。そのとき前期を空のまま数えず、「公開待ち」（前々期で終わる4期）に倒す
+          const latestImported =
+            (latestRows ?? []).length > 0 &&
+            rows.some(
+              (r) =>
+                r.period_year === latest.periodYear &&
+                r.period_no === latest.periodNo,
+            );
+          return { rows, latestImported };
         } catch (error) {
           if (isPermissionDeniedError(error)) {
             // 095（匿名へのSELECT公開）が未適用の間はここを通る
