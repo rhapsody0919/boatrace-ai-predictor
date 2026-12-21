@@ -8,7 +8,7 @@ import MeetBody from "../meet/MeetBody.jsx";
 import InlineFetchError from "../InlineFetchError";
 import { getSeriesOfDate } from "../../services/scheduleQueries.js";
 import { getMeetPage } from "../../services/meetQueries3.js";
-import { venueMeetView } from "../../pure/myVenueMeetView.js";
+import { venueMeetView, AFTER_PRELIM_STATES } from "../../pure/myVenueMeetView.js";
 import { formatCount, venueSummaryPeriod } from "../../utils/venueSummary";
 import { getTodayJST } from "../../utils/dateUtils";
 import "../venue/VenueCharacteristicsCard.css";
@@ -115,7 +115,7 @@ function MeetLine({ meet, page }) {
   return <p className="my-venue-parts__meet">{parts.filter(Boolean).join("・")}</p>;
 }
 
-/** 順位表は50人超で縦に長い（375px で約5700px）ので、上の部分（準優の線の前後）だけ見せて「全員を見る」で開く */
+/** 順位表は50人超で縦に長い（375px で約5700px）ので、上の部分だけ見せて「全員と勝ち上がりを見る」で開く。予選後は勝ち上がりを先に出し（CSS の order）、予選最終日は準優の線まで届くよう高く開ける */
 function FoldedMeetBody({ page }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -138,16 +138,16 @@ export function MyVenueMeetPart({ params }) {
   if (failed) return <InlineFetchError onRetry={retry} />;
   const view = venueMeetView(meet, page);
   if (view === "loading") return <div className="my-part-loading" aria-hidden="true" />;
-  if (view === "noMeet" || view === "notOpen") {
+  if (view === "noMeet" || view === "notOpen" || view === "outOfScope") {
     return (
       <div className="my-venue-parts">
         <Who venueCode={params.venueCode} />
-        <p className="my-part-zero">{t(view === "noMeet" ? "myBoard.zero.venueMeetNone" : "myBoard.zero.venueMeetNotOpen")}</p>
+        <p className="my-part-zero">{t({ noMeet: "myBoard.zero.venueMeetNone", outOfScope: "meetPage.outOfScope", notOpen: "myBoard.zero.venueMeetNotOpen" }[view])}</p>
       </div>
     );
   }
   return (
-    <div className="my-venue-parts my-venue-meet">
+    <div className={`my-venue-parts my-venue-meet${AFTER_PRELIM_STATES.includes(page.state) ? " is-after-prelim" : ""}${page.state === "prelimFinalDay" ? " is-final-prelim" : ""}`}>
       <Who venueCode={params.venueCode} />
       <MeetLine meet={meet} page={page} />
       <FoldedMeetBody page={page} />

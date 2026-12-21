@@ -85,3 +85,13 @@
   font-size: 14px;
   cursor: pointer;
 }
+
+/* 予選が終わった後は、勝ち上がり（準優・優勝戦の番組と着順）を順位表より先に出す */
+.my-venue-meet.is-after-prelim .meet-page__side {
+  order: -1;
+}
+
+/* 予選最終日は準優の線と勝負駆けまで見せたいので、折りたたみを高くする（準優の枠18位の線は上から約18人目。高さは撮りで確かめる前の見込み） */
+.my-venue-meet.is-final-prelim .my-venue-meet__body.is-folded {
+  max-height: 1500px;
+}
