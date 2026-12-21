@@ -21,7 +21,7 @@ test("BOA-1025: 直前情報の小標本は375pxで灰・通常の太さにな�
       sample.textContent = "⚠n=2";
       table.querySelector("td").append(sample);
       const probe = document.createElement("span");
-      probe.style.color = "var(--text-secondary)";
+      probe.style.color = "var(--text-muted)";
       document.body.append(probe);
       const result = {
         color: getComputedStyle(sample).color,

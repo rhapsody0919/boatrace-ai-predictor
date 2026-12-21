@@ -1,0 +1,42 @@
+/* 選手ページの全国順位（案A、承認 2026-12-16）。色・大きさは design-tokens の変数 */
+.racer-rank { margin: var(--spacing-6) 0; scroll-margin-top: var(--spacing-4); }
+.racer-rank--loading .racer-rank-card { min-height: 760px; }
+.racer-rank h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--text-primary); margin: 0 0 var(--spacing-2) 0; }
+.racer-rank-card { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: var(--spacing-4); color: var(--text-primary); }
+.racer-rank-sub { margin: 0 0 var(--spacing-2); font-size: var(--font-size-sm); color: var(--text-secondary); }
+.racer-rank-legend { display: flex; flex-wrap: wrap; gap: var(--spacing-1) var(--spacing-4); margin: 0 0 var(--spacing-3); font-size: var(--font-size-xs); color: var(--text-secondary); align-items: center; }
+.racer-rank-sw { display: inline-block; vertical-align: middle; margin-right: var(--spacing-1); }
+.racer-rank-sw--dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-primary); box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 3px var(--text-primary); }
+.racer-rank-sw--band { width: 22px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 45%, transparent); }
+.racer-rank-sw--med { width: 0; height: 12px; border-left: 2px dashed var(--text-secondary); }
+.racer-rank-sw--bar { width: 12px; height: 10px; background: color-mix(in srgb, var(--text-primary) 16%, transparent); }
+.racer-rank-groups { display: grid; gap: var(--spacing-2); }
+.racer-rank-group h3 { margin: var(--spacing-3) 0 var(--spacing-1); padding-bottom: 2px; border-bottom: 1px solid var(--border-hairline); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--text-secondary); }
+.racer-rank-group ul { list-style: none; margin: 0; padding: 0; }
+.racer-rank-row { padding: var(--spacing-2) 0; border-bottom: 1px solid var(--border-hairline); }
+.racer-rank-row:last-child { border-bottom: 0; }
+.racer-rank-head { flex-wrap: wrap; display: flex; justify-content: space-between; align-items: baseline; gap: var(--spacing-2); }
+.racer-rank-name { font-weight: var(--font-weight-bold); font-size: var(--font-size-base); }
+.racer-rank-value { font-variant-numeric: tabular-nums; font-size: var(--font-size-base); }
+.racer-rank-value { margin-left: auto; }
+.racer-rank-value small { white-space: nowrap; margin-left: var(--spacing-1); font-size: var(--font-size-xs); color: var(--text-secondary); }
+.racer-rank-strip { position: relative; height: 36px; margin: var(--spacing-1) var(--spacing-2) 0; }
+.racer-rank-bars { position: absolute; inset: 0 0 14px 0; display: flex; align-items: flex-end; gap: 1px; }
+.racer-rank-bars i { flex: 1; background: color-mix(in srgb, var(--text-primary) 16%, transparent); border-radius: 1px 1px 0 0; }
+.racer-rank-median { position: absolute; top: 4px; bottom: 14px; width: 0; border-left: 2px dashed var(--text-secondary); transform: translateX(-50%); }
+.racer-rank-band { position: absolute; bottom: 4px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 45%, transparent); }
+.racer-rank-pin { position: absolute; top: 0; bottom: 14px; width: 2px; background: var(--text-primary); transform: translateX(-50%); }
+.racer-rank-dot { position: absolute; bottom: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-primary); box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 3px var(--text-primary); transform: translateX(-50%); }
+.racer-rank-ends { display: flex; justify-content: space-between; margin-top: var(--spacing-1); font-size: var(--font-size-xs); color: var(--text-muted); }
+.racer-rank-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--spacing-3); margin: var(--spacing-1) 0 0; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.racer-rank-line b { font-size: var(--font-size-lg); }
+.racer-rank-range { flex-basis: 100%; color: var(--text-secondary); font-size: var(--font-size-xs); }
+.racer-rank-nonote { margin: var(--spacing-1) 0 0; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.racer-rank-foot { margin: var(--spacing-3) 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-muted); }
+/* 1200px 以上は2列（右の空きを詰める）。組の見出しは全幅 */
+@media (min-width: 1200px) {
+  .racer-rank--loading .racer-rank-card { min-height: 440px; }
+  .racer-rank-groups { grid-template-columns: 1fr 1fr; gap: 0 var(--spacing-6); align-items: start; }
+  /* 勝つ力（2指標）を左に、スタートとコース別を右に重ねる（右の空きを詰める） */
+.racer-rank-group:first-child { grid-row: span 2; }
+}

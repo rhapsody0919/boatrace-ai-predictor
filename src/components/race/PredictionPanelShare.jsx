@@ -6,23 +6,16 @@ import { SocialShareButtons } from "../SocialShareButtons";
 import { shareUrlFor } from "../../utils/share";
 import { getVenueGuidePath } from "../../utils/venueUtils";
 
-function shareHashtags(isFinished, isCancelled, inCautionShare) {
-  if (isFinished) return ["ボートレース", "展開予測", "龍神レーダー"];
-  // 中止のレースは予想を出さないので「AI予想」のタグを外す。注意度の文面も本命・推奨を書かないので外す
-  return isCancelled || inCautionShare
-    ? ["ボートレース", "龍神レーダー"]
-    : ["ボートレース", "AI予想", "龍神レーダー"];
-}
+// 注意度の文面は本命・推奨を書かないので「AI予想」のタグを付けない
+const SHARE_HASHTAGS = ["ボートレース", "龍神レーダー"];
 
-/** SNSシェアボタン（結果確定後で、展開予測の候補がどれも1着でなければ出さない。BOA-754） */
+/** SNSシェアボタン（共有文が無い＝結果確定後は出さない。BOA-754） */
 export function ShareSection({
   shareTitle,
   pathname,
   search,
   analysisRaceId,
   isFinished,
-  isCancelled,
-  inCautionShare,
 }) {
   if (!shareTitle) return null;
   return (
@@ -33,7 +26,7 @@ export function ShareSection({
         title={shareTitle}
         raceId={analysisRaceId}
         shareKind={isFinished ? "result" : "prediction"}
-        hashtags={shareHashtags(isFinished, isCancelled, inCautionShare)}
+        hashtags={SHARE_HASHTAGS}
         size={40}
       />
     </div>

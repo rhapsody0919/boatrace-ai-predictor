@@ -1,0 +1,24 @@
+/* 基本情報の出走表の下の「枠番別傾向は会場タブで見られます」の1行（2026-12-15） */
+.race-venue-moved {
+  margin: var(--spacing-4) 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* 押せる文はすぐ上のデータ出走表のリンク（.drt-guide-link）と同じ色と「→」。押せる範囲はスマホで高さ 44px（ファン評価 P2） */
+.race-venue-moved__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--spacing-1);
+  border: 0;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.race-venue-moved__btn:hover {
+  text-decoration: underline;
+}

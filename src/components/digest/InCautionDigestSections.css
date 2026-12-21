@@ -39,6 +39,23 @@
   border-bottom: 0;
   font-weight: 700;
 }
+.today-caution-venues-pair {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.today-caution-venues-pair .today-caution-venues { flex: 1 1 0; min-width: 0; table-layout: fixed; }
+/* 通常の表の列の幅（4.6rem）は2枚のときは外す。残すと表が縮まず右の欄からはみ出す（1920px で約 35px、審査 2026-12-18） */
+.today-caution-venues-pair .today-caution-venues thead th:not(:first-child),
+.today-caution-venues-pair .today-caution-venues td { width: auto; }
+.today-caution-venues-pair .today-caution-venues thead th:first-child,
+.today-caution-venues-pair .today-caution-venues th[scope="row"] { width: 3.6rem; }
+/* 「! 崩れやすい」の札（約 100px）が収まる幅を、その列と「中くらい」（約 78px）の列に渡す。「堅め」は余り（札が隣の列に触れた、審査 2周目） */
+.today-caution-venues-pair .today-caution-venues thead th:nth-child(2) { width: 6.5rem; }
+.today-caution-venues-pair .today-caution-venues thead th:nth-child(3) { width: 5rem; }
+/* 列が狭いので札（「! 崩れやすい」）が隣に触れないよう、左右の余白を詰める */
+.today-caution-venues-pair .today-caution-venues th,
+.today-caution-venues-pair .today-caution-venues td { padding-left: 0.15rem; padding-right: 0.15rem; }
 .today-caution-races {
   list-style: none;
   margin: 0;
@@ -87,6 +104,20 @@
   font-size: var(--font-size-2xs);
   color: var(--text-secondary);
 }
+/* 1号艇の結果（締切後の行だけ）。時刻・レース名と同じ列に1行足す。pc: 変えない（行の幅に従う1行。3列でも行の高さが1行ぶん増えるだけ） */
+.today-caution-races__result {
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+  /* 1号艇が負けた行は「1着は何号艇・決まり手」まで長いので、切らずに折り返す（ファン評価 P1） */
+  overflow-wrap: anywhere;
+}
+.today-caution-races__part {
+  white-space: nowrap;
+}
+.today-caution-races__result[data-state="pending"],
+.today-caution-races__result[data-state="cancelled"] {
+  color: var(--text-secondary);
+}
 .today-caution-races__disclaimer {
   margin: 0.5rem 0 0;
   font-size: var(--font-size-xs);
@@ -111,4 +142,52 @@
   border-radius: 4px;
   font-size: var(--font-size-2xs);
   font-weight: 600;
+}
+/* 全幅の断りは 1280px 以上の3列のときだけ出す */
+.today-caution-split__disclaimer-wide {
+  display: none;
+}
+/* 1280px 以上は「崩れやすい｜堅め｜会場の表」の3列（オーナー承認 2026-12-11）。1200〜1279px は1列が約330px で窮屈なので上の2段のまま */
+@media (min-width: 1280px) {
+  /* 断りは左の2列の下に、一覧のすぐ後へ置く（会場の表は2段ぶん）。欄の下に余白を取り、次の節の前置きに見えないようにする（ファン評価 P2） */
+  .today-caution-split {
+    /* 一覧は 1列 480px で止め、余った幅は会場の表（右）に回す（1920px の外枠 1680px で一覧が間延びしない） */
+    grid-template-columns: minmax(0, 480px) minmax(0, 480px) minmax(360px, 1fr);
+    grid-template-rows: auto 1fr;
+    row-gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .today-caution-split__list {
+    display: contents;
+  }
+  .today-caution-split__venues {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .today-caution-split .today-caution-races {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .today-caution-split__list .today-caution-races__disclaimer {
+    display: none;
+  }
+  .today-caution-split__list > .digest-section {
+    margin-bottom: 0;
+  }
+  /* 開いた畳みは隣の一覧の高さまで（TodayFold.css）。開いた節だけ縦の flex にして、一覧を残りの高さで送る */
+  .today-caution-split__list > .digest-section:has(.today-fold--scroll[open]) {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .today-caution-split__disclaimer-wide {
+    display: block;
+    margin: 0;
+    grid-column: 1 / 3;
+    grid-row: 2;
+    align-self: start;
+  }
+  /* 見出しの「?」だけが次の行に落ちないよう、最後の語と一緒に折る */
+  .today-caution-split__tail {
+    white-space: nowrap;
+  }
 }

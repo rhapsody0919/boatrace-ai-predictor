@@ -3,6 +3,8 @@
 // 同じ語の「?」はどの画面でも同じ意味の文を引く（画面ごとに書き分けない）。文の土台は思考アシストの GLOSSARY
 // （src/data/thinkingAssistCopy.js）。語を足すときは hints-rule-proposal.md §5 の表の順に、意味40字まで
 export const TERM_MEANING_OF = Object.freeze({
+  // 基本情報の事故率の目印の凡例（定義は公式の級別審査の事故率。配点・読み方は termHints の段）
+  accidentLegend: "accidentRate",
   // 直前情報タブの行（周回展示・チルト・体重・部品交換。公式の定義は boatrace.jp の用語辞典、周回展示は会場が公開する値）
   oriLap: "oriLap",
   meetOriLap: "oriLap",
@@ -25,6 +27,11 @@ export const TERM_MEANING_OF = Object.freeze({
   // 選手ページ（期別成績・機力指数・この選手がこのモーターで出走してからの展示タイム。期は boatrace.jp 用語辞典 07/y_048、機力は辞典に無く「足」01/y_003 に寄せた）
   racerPeriodSection: "periodRecord",
   motorPowerIndex: "kiryoku",
+  // モーターのドリルダウンの鮮度と会場内順位（会場公式サイトの値。期間は「?」の頭、M2 2026-12-11）。順位の「?」は意味と期間だけ
+  motorFreshness: "motorFreshness",
+  motorDrillVenueRank: "motorVenueRank",
+  motorDrillFirstPlaceRate: "motorVenueFirstPlaceRate",
+  motorDrillFirstPlaceRateNoTrend: "motorVenueFirstPlaceRate",
   racerMotorMeetChart: "exhibition",
   avgSt: "avgSt",
   avgStOfficialPeriod: "avgSt",
@@ -39,6 +46,10 @@ export const TERM_MEANING_OF = Object.freeze({
   localWinRate: "localWinRate",
   localWinRateDiff: "localWinRate",
   twoRate: "twoRate",
+  // データ出走表の公式の3行（窓と「走数は載らない」を読み方に足した版。M2 タブの外、取りまとめ 12/12）
+  winRateOfficial: "winRate",
+  twoRateOfficial: "twoRate",
+  localWinRateOfficial: "localWinRate",
   form: "form",
   st: "st",
   exhibition: "exhibition",
@@ -49,10 +60,14 @@ export const TERM_MEANING_OF = Object.freeze({
   motorGenTrendRate3: "motor3",
   // 出走表の残りの行と「公式」の札（inventory/hints-2.md・hints-3.md。枠番勝率の中身は1着率）
   basicInfoOfficial: "basicInfoOfficial",
+  // 期別の箱の「出走表の値（全国）」の見出し（窓と「出走数は載らない」。M2、取りまとめ 12/13）
+  basicInfoNowValues: "winRate",
   courseRate: "courseRate",
   exhibitionCourse: "exhibitionCourse",
   expectedCourseWinRate: "expectedCourseWinRate",
   returnRate: "returnRate",
+  // 枠別情報の逃がし率（2号艇の選手）。カードの注（分母・偶然のぶれ）を「?」へ畳んだ（オーナー 2026-12-09「hover先に移す」）
+  nigashi: "nigashi",
   // 思考アシストの切り替えの注記（意味の段だけの「?」。思考アシストは当サイトの画面の名前で、文はよくある質問の a2 と同じ問いの並び）
   thinkingAssist: "thinkingAssist",
   prevResult: "prevResult",
@@ -64,6 +79,8 @@ export const TERM_MEANING_OF = Object.freeze({
   // オッズ一覧タブの凡例と拡連複の案内（意味の段だけの「?」。拡連複は boatrace.jp の舟券の種類の説明どおり）
   oddsPopularity: "oddsPopularity",
   oddsWide: "wide",
+  // 3連単の列の下の「合成」（列の3着の組を全部買ったときのオッズ。比べる相手は同じ列の2単、M2 オッズ 12/12）
+  oddsComposite: "compositeOdds",
   // ST タブ（ST考察の見出し・級別の行・安定率・抜出・出遅率。F・L は boatrace.jp 用語辞典 28/y_238・19/y_175）
   stConsideration: "stTiming",
   flyingCount: "gradeFl",
@@ -74,4 +91,15 @@ export const TERM_MEANING_OF = Object.freeze({
   meetScoreRate: "scoreRate",
   meetOnTheBubble: "onTheBubble",
   meetRounds: "meetRounds",
+  // 龍神ソナーの部品の見出しの語（オーナー承認 12/10 の型: 意味 → 集計期間 → 読み方。見本 pc-tabs/sonar-hint-type）
+  sonarWindWave: "sonarWindWave",
+  sonarSimilar: "sonarSimilar",
+  sonarOtherBoats: "sonarOtherBoats",
+  sonarLikeItems: "sonarLikeItems",
+  sonarFlow: "sonarFlow",
+  sonarTrifecta: "sonarTrifecta",
+  sonarEntry: "sonarEntry",
+  sonarSlitShape: "sonarSlitShape",
+  sonarSlitHint: "sonarSlitHint",
+  sonarAgree: "sonarAgree",
 });

@@ -19,7 +19,8 @@
 
 .upcoming-deadline__list {
   display: grid;
-  grid-template-columns: 1fr;
+  /* 1fr だと中身の幅まで列が広がる。札が増えても行の幅を保ち、選手名を詰める（minmax(0,1fr)） */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -69,9 +70,26 @@
   justify-content: space-between;
 }
 
-.upcoming-deadline__race {
+/* 会場・R は縮めない。札は幅が足りないとき字を省略で詰める（768〜1199px の3列では会場・R が消え札が締切に重なった、ファン評価2周目） */
+.upcoming-deadline__race-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.upcoming-deadline__race-group .in-caution-badge {
+  flex-shrink: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* 上の段を高くして下の段（艇番の箱）を削らない（64px の固定の高さ） */
+  padding: 0 8px;
+  line-height: 1.3;
+}
+
+.upcoming-deadline__race {
+  flex-shrink: 0;
   font-size: 1rem;
   font-weight: 700;
 }
@@ -176,4 +194,43 @@
   .upcoming-deadline__more {
     display: none;
   }
+}
+
+/* PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14、札・数字は 13px を下限）。
+   スマホの 11.2〜12.8px はそのまま */
+@media (min-width: 1200px) {
+  .upcoming-deadline__time {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .upcoming-deadline__badge,
+  .upcoming-deadline__racer-rank {
+    font-size: var(--font-size-2xs);
+  }
+
+  /* カードは高さ 64px 固定で溢れを隠すので、札の行の高さを詰めて下の行に収める（字 13px で約 18.5px） */
+  .upcoming-deadline__badge {
+    line-height: 1.3;
+  }
+
+  /* 艇番の箱は字に合わせて広げる（17.6px の箱に 13px の字は窮屈） */
+  .upcoming-deadline__boat {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--font-size-2xs);
+    line-height: 1;
+  }
+}
+
+/* 札（崩れやすい・5号艇6号艇アラート）は縮めず、狭い幅では選手名を詰める */
+.upcoming-deadline__bottom .in-caution-badge {
+  flex-shrink: 0;
+}
+
+/* /my の締切の行の下の断り（札が出るので。トップは節の外に home.disclaimer がある） */
+.upcoming-deadline-disc {
+  margin: 0.5rem 0 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
 }

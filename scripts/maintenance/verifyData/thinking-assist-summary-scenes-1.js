@@ -176,7 +176,7 @@ function scene2() {
   );
   check(
     "TC-H は今日の平均ST（このコース・直近30走）の値を判定と同じ補った値の3桁で添える（2号艇 .161、ファン評価 PR5 1周目 指摘7・BOA-815）",
-    cH.today.text.includes("このコース・直近30走") &&
+    cH.today.text.includes("このコース・枠なり・直近30走") &&
       cH.today.text.includes("2号艇 .161") &&
       cH.today.text.includes("3号艇 .142"),
     cH.today.text,

@@ -61,11 +61,6 @@ export const WORKFLOW_EXCLUSIONS = Object.freeze({
     reason:
       "手動の起動だけ（workflow_dispatch）。日次は Vercel の morning_digest（05:30〜 JST）が書き、scrape-monitor の daily_overdue が見る",
   },
-  "growth-ga4-daily.yml": {
-    kind: "watched_elsewhere",
-    reason:
-      "GA4 の日別（growth_ga4_daily、2026-12-01 新設）。失敗は job-watch が見る。鮮度の項目には、207 と同じ形で関数 data_health_nightly_freshness に表を足すマイグレーションの後に移す",
-  },
   "in-caution-nightly.yml": {
     kind: "watched_elsewhere",
     reason:
@@ -84,6 +79,11 @@ export const WORKFLOW_EXCLUSIONS = Object.freeze({
     kind: "no_table",
     reason:
       "本番 DB の読み取りの検証。表を書かない（verify-analogy-v16 の Storage の掃除だけ）",
+  },
+  "outer-alert-morning.yml": {
+    kind: "watched_elsewhere",
+    reason:
+      "job-watch の失敗と Slack。data_health の締切の後の行の割合（plan §6）は PR 8 で checks.js に載せ、そのときこの除外を外す",
   },
   "post-merge-checks.yml": {
     kind: "no_table",

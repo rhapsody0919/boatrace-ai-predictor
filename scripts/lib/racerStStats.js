@@ -9,14 +9,11 @@
  *     成績コードが NULL の行（K の同期の前の直近の分）は、着欄で判定し、欠場（finish_mark='欠'）だけを除く
  *   - flying_rate: F の走 ÷ total_races（分母は上と同じ）
  *   - avg_st / st_stddev: F 以外で、ST が記録されている走（L・欠場は ST が NULL のため入らない）
- *   - avg_st_last_30: 新しい順に30回の出走（total_races と同じ数え方）の窓をとり、その中の F・L 以外で
- *     ST が記録されている走の平均。窓の中に3走以上あるときだけ値を出す。龍神ソナー・思考アシストの
- *     「平均ST（直近30走）」（v16 の st_mean30、scripts/ml/analogy/features.py の add_history）にそろえた窓
- *     （BOA-815、docs/design/avg-st-definition/mock/APPROVED.md）。厳密には同じでない点が2つある:
- *     ① v16 は race_entries の全行（中止・欠場 K0 も窓の1枠、S0 の ST は平均に入る）、こちらは
- *     countsAsStart の行だけ。② v16 は前日まで、こちらは集計時点まで（選手ページはレースに紐づかないため）。
- *     2026-10-10 の72人で前日までの値を比べると、差は中央値 0.0003・90%点 0.0027・最大 0.0103
- *     （最大は中止3走を含む選手）
+ *   - avg_st_last_30: 前日まで（before より前の日）の出走（race_entries の全行。中止・欠場も窓の1枠）を新しい順に
+ *     30走とり、その中の F・L 以外で ST が記録されている走の平均。窓の中に3走以上あるときだけ値を出す。龍神ソナー・
+ *     思考アシストの「平均ST（直近30走）」（v16 の st_mean30、scripts/ml/analogy/v16_history.py の st_history）と
+ *     同じ窓（definition-unify Q3・E-15。前は total_races と同じ数え方の30走で、中止・欠場を窓に数えなかった）。
+ *     before を渡さなければ日付で切らない
  *
  * F の start_timing は正の値（F.03 なら 0.03）で保存されているため、そのまま平均に入れると
  * 平均STが実際より早く見える。選手ページの他の ST 表示（BOA-576）と同じく F を除く。
@@ -59,15 +56,31 @@ function populationStdDev(values) {
 
 const round = (value, digits) => Number(value.toFixed(digits));
 
+const keyOf = (r) => `${r.race_id}_${r.boat_number}`;
+
+/** 直近30走の窓（前日までの出走を新しい順に30）の ST の行。ST の行が無い出走（中止・欠場）は undefined */
+function last30Timings(entries, timings, before) {
+  const timingByKey = new Map(timings.map((t) => [keyOf(t), t]));
+  return entries
+    .filter((e) => before === null || e.race_id.slice(0, 10) < before)
+    .toSorted(
+      (a, b) =>
+        b.race_id.localeCompare(a.race_id) || b.boat_number - a.boat_number,
+    )
+    .slice(0, RECENT_ST_WINDOW)
+    .map((e) => timingByKey.get(keyOf(e)));
+}
+
 /**
  * 出走（entries）と ST（timings）から ST 統計を算出する純粋関数。
  * 入力の並び順には依存しない（race_id 降順・boat_number 降順に並べ直す）。
  *
  * @param {Array<{race_id: string, boat_number: number}>} entries - 対象選手の出走
  * @param {Array<{race_id: string, boat_number: number, start_timing: number|string|null, is_flying: boolean|null, is_late_start?: boolean|null, finish_mark?: string|null, official_finish_code?: string|null}>} timings
+ * @param {{before?: string|null}} [options] before は YYYY-MM-DD（JST の今日）。直近30走の窓をその日より前に切る
  * @returns {{avg_st: number|null, avg_st_last_30: number|null, st_stddev: number|null, flying_rate: number, total_races: number}|null}
  */
-export function computeRacerStStats(entries, timings) {
+export function computeRacerStStats(entries, timings, { before = null } = {}) {
   const entryKeys = new Set(
     entries.map((e) => `${e.race_id}_${e.boat_number}`),
   );
@@ -84,10 +97,10 @@ export function computeRacerStStats(entries, timings) {
   const stValues = racerTimings
     .filter((t) => t.is_flying !== true && t.start_timing != null)
     .map((t) => Number(t.start_timing));
-  const stLast30 = racerTimings
-    .slice(0, RECENT_ST_WINDOW)
+  const stLast30 = last30Timings(entries, timings, before)
     .filter(
       (t) =>
+        t !== undefined &&
         t.is_flying !== true &&
         t.is_late_start !== true &&
         t.start_timing != null,

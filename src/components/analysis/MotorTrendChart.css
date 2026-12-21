@@ -88,9 +88,24 @@
   white-space: pre-line;
 }
 
-/* 題が長い指標（展示タイム）でも「今の値｜推移」を折り返さない */
-.mtc-tab {
-  white-space: nowrap;
+/* 今の値の題（推移と縦に両方出すので2択の札は無い。見た目は推移の題 .trc-head と同じ） */
+.mtc-now-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--spacing-2);
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: var(--spacing-1);
+}
+
+/* 一覧の下の推移。今の値の塊との区切りをはっきり広く（基本情報と同じ） */
+.mtc-trend-section {
+  margin-top: var(--spacing-8);
+}
+
+/* 推移の空の状態の「今の値を見る」で戻る先。上に留まる見出しの下に題が隠れない（visual-designer 12/12） */
+.mtc-now-anchor {
+  scroll-margin-top: 80px;
 }
 
 .mtc-empty p {
@@ -159,6 +174,14 @@ p.mtc-tip-wrap {
   font-size: 11px;
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+/* PC は字を 13px 未満にしない（オーナー 2026-12-09）。推移の見出しの出どころの札は 13px（見出しの 15px の太字より一段下。14px では張り合う、visual-designer 12/13）。
+   上の基本の規則（11px）より後に置く（前に置くと同じ強さの基本の規則に負けて 11px のままになっていた） */
+@media (min-width: 1200px) {
+  .mtc-tag {
+    font-size: var(--font-size-2xs);
+  }
 }
 .mtc-head > .mtc-tag + .term-hint {
   margin-right: auto;

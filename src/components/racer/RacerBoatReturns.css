@@ -83,3 +83,25 @@
   max-width: 400px;
   height: auto;
 }
+
+/* PC（1200px 以上）は単位の % を字の下限の 13px（数字より小さいままにする。オーナー承認 2026-12-09 の字の段）。スマホの 0.8em はそのまま */
+@media (min-width: 1200px) {
+  .rbr-unit {
+    font-size: var(--font-size-2xs);
+  }
+}
+
+/* 推移の線の右端の札（単勝は太い文字とブランド色、複勝は細い文字と灰。TrendLegend の .tl-end と同じ形） */
+.rbr-chart circle.rbr-end-win {
+  fill: var(--brand-accent-primary);
+}
+.rbr-chart circle.rbr-end-place {
+  fill: var(--text-secondary);
+}
+.rbr-chart text.rbr-end-win {
+  fill: var(--brand-accent-primary);
+  font-weight: 700;
+}
+.rbr-chart text.rbr-end-place {
+  fill: var(--text-secondary);
+}

@@ -10,6 +10,8 @@ import {
   formatWeatherStats,
 } from "./beforeinfoWeather.js";
 import { parseBeforeInfoDocument } from "./beforeInfoParser.js";
+import { parseDeadlines } from "./raceListParser.js";
+import { shouldSyncDeadlines, syncDeadlinesFromFetched } from "./exhibitionDeadlineSync.js";
 import { detectPreRaceSchema } from "./preRaceSchema.js";
 import { upsertRaceConditions } from "./raceConditionsWriter.js";
 import { BreakerOpenError } from "./scrapeJobs/circuitBreaker.js";
@@ -88,7 +90,15 @@ export async function fetchExhibitionDetailed(
       page,
       $(".table1").eq(1).find("tbody").length,
     );
-    return { status: "ok", ...exhibition, conditions: page.conditions, page };
+    // 直前情報ページの締切予定時刻の表（出走表と同じ形）。races.start_time の日中の追従（N15）に使う
+    const deadlines = parseDeadlines($);
+    return {
+      status: "ok",
+      ...exhibition,
+      conditions: page.conditions,
+      page,
+      deadlines,
+    };
   } catch (error) {
     if (error instanceof BreakerOpenError) {
       return {
@@ -133,6 +143,12 @@ function runForRacesOptions({
     catchup,
     weightOnly,
   };
+}
+
+/** 気象・締切の追従が要るときだけ予定表（races.start_time）を読む。呼び出し側が渡した予定表があればそれを使う */
+async function resolveSchedule(schedule, date, client, needed) {
+  if (schedule) return schedule;
+  return needed ? getRaceSchedule(date, { client, throwOnError: true }) : [];
 }
 
 /**
@@ -229,11 +245,8 @@ export async function runForRaces(races, options = {}) {
   // 3) 行の組み立て
   // 窓の外の補完は、気象を書かない（発走後のページは、そのレースの発走前の値ではなく、その日の最新の観測を表示する）
   const weatherOn = live && updateWeather && !catchup;
-  const fullSchedule =
-    schedule ??
-    (weatherOn
-      ? await getRaceSchedule(date, { client, throwOnError: true })
-      : []);
+  const deadlineSyncOn = shouldSyncDeadlines({ live, catchup, weightOnly });
+  const fullSchedule = await resolveSchedule(schedule, date, client, weatherOn || deadlineSyncOn);
   // 直前情報の新しい列（マイグレーション082）が適用済みかを先に判定する。未適用なら、旧実装と同じ列だけを書く
   const extended =
     fetched.length > 0 ? (await detectPreRaceSchema(client)).exhibition : false;
@@ -252,6 +265,9 @@ export async function runForRaces(races, options = {}) {
           client,
         })
       : null;
+
+  // 4b) 締切予定時刻の日中の追従（exhibitionDeadlineSync.js。失敗しても展示の保存は続ける）
+  await syncDeadlinesFromFetched(fetched, fullSchedule, client, deadlineSyncOn);
 
   // 書き込み（shadow は書かない）。5) 気象を書き込んだレースも changed にする
   const allRows = [...rowsByRace.values()].flat();

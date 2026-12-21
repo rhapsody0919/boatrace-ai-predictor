@@ -685,7 +685,7 @@ test.describe("思考アシスト: レンズの要約と深掘り（PR4）", () 
       .click();
     await expect(
       page.getByRole("button", {
-        name: /平均ST（このコース・直近30走）に戻す/,
+        name: /平均ST（このコース・枠なり・直近30走）に戻す/,
       }),
     ).toBeVisible();
   });
@@ -839,12 +839,19 @@ test.describe("思考アシスト: PR4 のファン評価 1周目", () => {
     await expect(region.getByText("枠なりの想定")).toHaveCount(0);
   });
 
-  test("指摘2: 勝ち決まり手に期間（直近90日）を書く", async ({ page }) => {
+  test("指摘2: 勝ち決まり手の期間（直近90日）は「?」の中の期間の1行に書く（R-206、オーナー 12/10）", async ({
+    page,
+  }) => {
     await open(page);
     const region = await openDeep(page, 1);
-    await expect(region.getByText("直近90日", { exact: true })).toBeVisible({
-      timeout: 30000,
-    });
+    const tq = region.getByRole("button", { name: "勝ち決まり手とは" });
+    await expect(tq).toBeVisible({ timeout: 30000 });
+    // 値の行には期間の札を出さない（plan.md §14: 期間は「?」の中の1行だけ）
+    await expect(region.getByText("直近90日", { exact: true })).toHaveCount(0);
+    await tq.click();
+    await expect(
+      page.getByRole("dialog", { name: "勝ち決まり手" }).getByText("期間: 直近90日", { exact: true }),
+    ).toBeVisible();
   });
 
   test("指摘3: 会場に絞った艇（2号艇）の説明文は「徳山・級の並びが同じ」", async ({
@@ -974,8 +981,8 @@ test.describe("思考アシスト: PR4 のデザイナーのレビューと 271 
     await lensTab(page, "機力").click();
     await expect(
       page.getByText(
-        // BOA-808 2 でオリジナル展示の一番も結論に入れた
-        "展示タイム・モーター2連率は4号艇（6.83秒・38.5%）、一周・まわり足は1号艇（37.31秒・11.49秒）が一番",
+        // BOA-808 2 でオリジナル展示の一番も結論に入れた。モーター2連率（公式）は金を外したので一番に入れない（M 規則2、オーナー 12/7）
+        "展示タイムは4号艇（6.83秒）、一周・まわり足は1号艇（37.31秒・11.49秒）が一番",
       ),
     ).toBeVisible();
   });
@@ -1382,7 +1389,7 @@ test.describe("思考アシスト: BOA-808（言葉と出し分け）", () => {
     await lensTab(page, "機力").click();
     await expect(
       page.getByText(
-        "展示タイム・モーター2連率は4号艇（6.83秒・38.5%）、一周・まわり足は1号艇（37.31秒・11.49秒）が一番",
+        "展示タイムは4号艇（6.83秒）、一周・まわり足は1号艇（37.31秒・11.49秒）が一番",
       ),
     ).toBeVisible();
   });
@@ -1504,11 +1511,11 @@ test.describe("思考アシスト: 平均ST の期間と「このコース」（
       group.getByRole("button", { name: "このコース" }),
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
-      page.getByText("平均ST（このコース・直近30走） 左ほど早い"),
+      page.getByText("平均ST（このコース・枠なり・直近30走） 左ほど早い"),
     ).toBeVisible();
     await expect(
       page.getByRole("button", {
-        name: "平均ST（このコース・直近30走） 0.148、6艇で比べる",
+        name: "平均ST（このコース・枠なり・直近30走） 0.148、6艇で比べる",
       }),
     ).toBeVisible();
     await group.getByRole("button", { name: "直近30走" }).click();
@@ -1536,7 +1543,7 @@ test.describe("思考アシスト: 平均ST の期間と「このコース」（
     await expect(
       deep.getByText("平均ST（直近30走）", { exact: true }),
     ).toBeVisible();
-    await expect(deep.getByText("このコース .148（30走）")).toBeVisible();
+    await expect(deep.getByText("このコース（枠なり） .148（30走）")).toBeVisible();
   });
 
   test("808 6: v16 の保存が無いレースは、軸レンズに平均ST を出せない理由を書く", async ({
@@ -1605,22 +1612,26 @@ test.describe("思考アシスト: PC 表示（BOA-801 5・BOA-880）", () => {
 
   // 2026-10-15 オーナー決定（BOA-880）: 堅い？荒れる？の枠は列いっぱい、図と右の列は 1:1。以前は枠・図とも 480px
   // BOA-881: 列はレース詳細と同じく画面の中央（1440px で左端 120）。以前は左端 24px
-  test("1440px: 最大 1200px・画面の中央（左端 120px）、図は左・深掘りは右に 1:1 で並ぶ。堅い？荒れる？は列いっぱい", async ({
+  // 思考アシストの PC 案A 2/2（オーナー 2026-12-09）: 1440px は中身の幅がレース詳細と同じ 1360px（左端 40px）、本文 1016px＋右の買い目の面。
+  // 図は 528px を下回らず、深掘りはその右
+  test("1440px: 中身はレース詳細と同じ幅（左端 40px・1360px）、図は左 528px・深掘りは右に並ぶ。堅い？荒れる？は本文の列いっぱい", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page);
     const box = (sel) => page.locator(sel).first().boundingBox();
     const main = await box(".ta-page");
-    expect(Math.round(main.x)).toBe(120);
-    expect(Math.round(main.width)).toBe(1200);
+    expect(Math.round(main.x)).toBe(40);
+    expect(Math.round(main.width)).toBe(1360);
+    const body = await box(".ta-pc__main");
+    expect(Math.round(body.width)).toBe(1016);
     const rough = await box(".ta-rough");
-    expect(rough.width).toBeGreaterThan(1100);
+    expect(rough.width).toBeGreaterThan(body.width - 40);
     await page.getByRole("button", { name: /^1号艇\s/ }).click();
     await expect(page.locator(".ta-deep")).toBeVisible();
     const fig = await box(".ta-split-fig");
     const side = await box(".ta-split-side");
-    expect(Math.abs(fig.width - side.width)).toBeLessThanOrEqual(1);
+    expect(Math.round(fig.width)).toBe(528);
     // 横に並ぶ（右の列は図の右）
     expect(side.x).toBeGreaterThan(fig.x + fig.width);
     const over = await page.evaluate(
@@ -2178,7 +2189,7 @@ test.describe("思考アシスト: 展開レンズの図と結論（spec D-47、
     await lensTab(page, "展開").click();
     const board = page.getByRole("figure", { name: /展開/ });
     await expect(
-      board.getByText("平均ST（このコース・直近30走） 左ほど早い"),
+      board.getByText("平均ST（このコース・枠なり・直近30走） 左ほど早い"),
     ).toBeVisible();
     // 図の見出し（横軸）は平均ST。展示ST は入口のボタン（ファン評価 1周目 指摘3・4）から開く6艇比較だけ
     await expect(board.locator(".ta-board-title")).not.toContainText("展示ST");
@@ -2283,7 +2294,7 @@ test.describe("思考アシスト: 展開レンズ PR-1 のファン評価 1周�
     await open(page);
     await lensTab(page, "展開").click();
     const note = page.getByText(
-      "手がかりは平均ST（このコース）で見ている。図は直近30走",
+      "手がかりは平均ST（このコース・枠なり）で見ている。図は直近30走",
     );
     await expect(note).toHaveCount(0);
     await page
@@ -2816,7 +2827,7 @@ test.describe("思考アシスト: 買い目の券種（BOA-990）", () => {
     const rows = compare(page).locator("tbody tr");
     await expect(rows.nth(4)).toContainText(/拡連複\s*1=234\s*3点\s*—/);
     await expect(compare(page)).toContainText(
-      "拡連複は複数の組が同時に当たることがあるので、合成オッズを出さない（下の表で組ごとに見る）",
+      "拡連複は複数の組が同時に当たることがあるので、合成オッズを出さない（組ごとのオッズの表で見る）",
     );
 
     await betTypes(page)

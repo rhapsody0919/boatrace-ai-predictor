@@ -35,6 +35,17 @@
   }
 }
 
+/* 1024px 以上は列を3つにそろえる。1・2枚の節は列を広げず、箱の幅を3列のうちのその枚数ぶんに絞る
+   （2枚が 830px・3枚が 545px と節ごとに幅が変わっていた。箱の幅で絞るので、空トラック・使い残しの検査（BOA-460）は変わらない） */
+@media (min-width: 1024px) {
+  .digest-grid:has(> :nth-child(2):last-child) {
+    max-width: calc((200% - var(--digest-gap)) / 3);
+  }
+  .digest-grid:has(> :first-child:last-child) {
+    max-width: calc((100% - 2 * var(--digest-gap)) / 3);
+  }
+}
+
 .digest-grid__more {
   display: block;
   width: 100%;

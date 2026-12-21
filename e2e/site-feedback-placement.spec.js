@@ -34,7 +34,9 @@ test.describe("パソコンの幅（1280px）", () => {
     expect(Math.round(t.y - (b.y + b.height))).toBe(12);
   });
 
-  test("下へスクロールするとアイコンだけになり、上へ戻すと文字が戻る（名前は読み上げに残る）", async ({
+  // 1439px 以下は下へ読み進めている間は隠す（本文の右端を隠さない、オーナー 2026-12-11）。1440px 以上のアイコンだけの形は
+  // e2e/layout/site-feedback-pc-scroll-layout.spec.js が見る
+  test("下へスクロールすると隠れ、上へ戻すと文字つきで出る（名前は読み上げに残る）", async ({
     page,
   }) => {
     await page.goto(BLOG_PATH);
@@ -45,9 +47,7 @@ test.describe("パソコンの幅（1280px）", () => {
       "aria-label",
       "ご意見・ご要望を送る",
     );
-    await expect
-      .poll(async () => (await button(page).boundingBox()).width)
-      .toBeLessThanOrEqual(50);
+    await expect(button(page)).toBeHidden();
     // 読み込みの揺れ（数px の上下）では戻さず、はっきり上へ戻したときだけ戻す。
     // スクロールの位置が実際に変わり、その scroll の処理が終わってから見る
     const y0 = await page.evaluate(() => window.scrollY);
@@ -63,6 +63,8 @@ test.describe("パソコンの幅（1280px）", () => {
     await expect(button(page)).toHaveClass(/is-mini/);
     await page.mouse.wheel(0, -300);
     await expect(button(page)).not.toHaveClass(/is-mini/);
+    await expect(button(page)).toBeVisible();
+    await expect(button(page).locator(".site-fb-btn-label")).toBeVisible();
   });
 
   test("お礼の中のリンクからお問い合わせページへ移れ、移るとパネルは閉じる", async ({

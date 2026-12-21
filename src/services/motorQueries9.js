@@ -7,7 +7,7 @@ import { findBoatColumnIndex, getRacesForVenueSince } from "./motorQueries.js";
 import { getVenueMotorList } from "./motorQueries4.js";
 import { motorGenerationStartAsOf } from "../utils/motorGeneration";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
-import { RATE_KEYS, monthlyCumulative, monthsBetween, motorRates } from "../pure/venueMeetMotors.js";
+import { RATE_KEYS, meetCumulative, monthlyCumulative, monthsBetween, motorRates } from "../pure/venueMeetMotors.js";
 
 const pad2 = (n) => String(n).padStart(2, "0");
 const RESULT_COLS = [1, 2, 3, 4, 5, 6].flatMap((i) => [`rank${i}`, `actual_course_${i}`]).join(", ");
@@ -30,6 +30,19 @@ async function fetchProfileGrades(racerIds) {
   if (racerIds.length === 0) return new Map();
   const { data } = await supabase.from("racer_profiles").select("racer_id, grade_at_scrape").in("racer_id", racerIds);
   return new Map((data ?? []).map((p) => [p.racer_id, p.grade_at_scrape?.replace("級", "") ?? null]));
+}
+
+// 世代の初めから前節までに終わった節の最終日（race_series の end_date、昇順）。推移の図の点は各節の終わりの通算（オーナー決定 2026-12-18「案E」）。
+// 今節（初日が meetStart）と、それより後の節は入れない
+async function fetchMeetEnds(venueCode, since, meetStart) {
+  const { data } = await supabase
+    .from("race_series")
+    .select("end_date")
+    .eq("venue_code", venueCode)
+    .gte("end_date", since)
+    .lt("end_date", meetStart)
+    .order("end_date");
+  return [...new Set((data ?? []).map((r) => r.end_date))];
 }
 
 // 1走の分母（設計「1走の数え方」、motorFinishRates.js の counted の約束）: 結果の出たレースで、進入コースがある走
@@ -58,15 +71,16 @@ async function collectRuns(venueCode, since, meetStart, motors) {
  * @param {number} venueCode
  * @param {string} meetStart 今節の初日 YYYY-MM-DD（画面の層が race_series から渡す。帯と同じ getSeriesOfDate）
  * @param {string} today YYYY-MM-DD（今日の出番）
- * @returns {Promise<{state: "noGeneration"} | {state: "ok", since: string|null, months: string[],
+ * @returns {Promise<{state: "noGeneration"} | {state: "ok", since: string|null, months: string[], meetEnds: string[],
  *   motors: Array<{motor: number, racerName: string|null, grade: string|null, runs: number,
  *   rate1: number|null, rate2: number|null, rate3: number|null,
  *   monthly: {rate1: Array<number|null>, rate2: Array<number|null>, rate3: Array<number|null>},
+ *   perMeet: {rate1: Array<number|null>, rate2: Array<number|null>, rate3: Array<number|null>},
  *   slots: Array<{raceNumber: number, boat: number}>}>}>}
  *   取得の失敗は throw（「データなし」にしない）
  */
 export function getVenueMeetMotors(venueCode, meetStart, today) {
-  return withCache(`venue-meet-motors-v1-${venueCode}-${meetStart}-${today}`, async () => {
+  return withCache(`venue-meet-motors-v2-${venueCode}-${meetStart}-${today}`, async () => {
     const list = await getVenueMotorList(venueCode);
     if (list.state !== "ok") throw new Error("会場のモーター一覧の取得に失敗");
     const users = list.rows.filter((r) => r.racerId != null);
@@ -87,16 +101,19 @@ export function getVenueMeetMotors(venueCode, meetStart, today) {
     const since = races[0]?.race_date ?? null;
     const months = since ? monthsBetween(since.slice(0, 7), races.at(-1).race_date.slice(0, 7)) : [];
     const rates = motorRates(runsByMotor);
+    const meetEnds = since ? await fetchMeetEnds(venueCode, since, meetStart) : [];
     return {
       state: "ok",
       since,
       months,
+      meetEnds,
       motors: users.map((u) => ({
         motor: u.motorNumber,
         racerName: u.racerName,
         grade: gradeByRacer.get(u.racerId) ?? profileGrades.get(u.racerId) ?? null,
         ...rates.get(u.motorNumber),
         monthly: Object.fromEntries(RATE_KEYS.map((k) => [k, monthlyCumulative(runsByMotor.get(u.motorNumber), months, k)])),
+        perMeet: Object.fromEntries(RATE_KEYS.map((k) => [k, meetCumulative(runsByMotor.get(u.motorNumber), meetEnds, k)])),
         slots: meetEntries
           .filter((e) => e.motor_number === u.motorNumber && e.race_id.startsWith(today))
           .map((e) => ({ raceNumber: Number(e.race_id.slice(-2)), boat: e.boat_number })),

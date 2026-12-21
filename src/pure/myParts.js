@@ -7,7 +7,7 @@
  * judgement: 見立て（龍神の判定）を含む部品。「結果を保証しない」を出す（ADR-0108 決定1）
  */
 import { parseRaceId } from "./raceId.js";
-import { addItem, pruneItems } from "./indicatorLayout.js";
+import { addItem, itemKey, pruneItems, removeItem } from "./indicatorLayout.js";
 
 export const MY_SCENE = "my";
 export const PIN_LIMIT = 10;
@@ -20,9 +20,19 @@ export const MY_PARTS = Object.freeze({
   "my.favoriteVenuesToday": Object.freeze({ subject: "none", judgement: false }),
   "my.gradeRacesToday": Object.freeze({ subject: "none", judgement: false }),
   "my.venuesToday": Object.freeze({ subject: "none", judgement: false }),
+  "my.venueTrendToday": Object.freeze({ subject: "none", judgement: false }),
   "racer.courseStats": Object.freeze({ subject: "racer", judgement: false }),
+  "racer.rank": Object.freeze({ subject: "racer", judgement: false }),
+  "racer.meetStanding": Object.freeze({ subject: "racer", judgement: false }),
+  "racer.periodTrend": Object.freeze({ subject: "racer", judgement: false }),
+  "racer.recentRuns": Object.freeze({ subject: "racer", judgement: false }),
+  "racer.form": Object.freeze({ subject: "racer", judgement: false }),
+  "racer.news": Object.freeze({ subject: "racer", judgement: false }),
   "venue.courseFirstRate": Object.freeze({ subject: "venue", judgement: false }),
   "race.pins": Object.freeze({ subject: "races", judgement: false }),
+  // AI予想（種類ごとに別の部品。既定の並びには入れず、足す板から。ja だけ）。断り（結果を保証しない・20歳以上）は部品の中が持つので judgement は false
+  "my.aiOuterAlert": Object.freeze({ subject: "none", judgement: false }),
+  "my.aiRookie": Object.freeze({ subject: "none", judgement: false }),
 });
 
 /** 保存が無い・壊れた・新しい版の人の既定の6つ（spec §2、オーナー 2026-12-02。☆の要らない部品を上に・縦に長い今日の開催は末） */
@@ -86,7 +96,7 @@ export const MY_CATALOG = Object.freeze({
 /**
  * 「＋気になる」（レース詳細のタブの上、spec §4・screens §4）の書く操作: 生の items → { items, result }。
  * result: "added"（加えた。部品が無ければ部品ごと）・"removed"（外した。最後の1つなら部品ごと）・
- * "limit"（10件まで、または部品が12個で足せない）・"invalid"（今日のレースでない）。
+ * "limit"（10件まで）・"invalid"（今日のレースでない）。
  * 書くのは呼び手（useIndicatorLayout の writeLayout）。過ぎたレースは pruneItems で落としてから数える
  */
 export function togglePinItems(items, raceId, today) {
@@ -112,3 +122,42 @@ export function togglePinItems(items, raceId, today) {
 /** 生の items にそのレースが入っているか（ボタンの「✓ 気になる」の表示） */
 export const isPinned = (items, raceId) =>
   (items ?? []).some((it) => it.card === "race.pins" && Array.isArray(it.params?.raceIds) && it.params.raceIds.includes(raceId));
+
+/**
+ * 選手・会場のページの「＋マイボードに足す」（spec §4、T5b）の書く操作: 生の items → { items, result }。
+ * 無ければ足す（保存が無い人は既定の上に足す）、あれば外す。result: "added"・"removed"・"invalid"
+ */
+export function toggleSubjectItems(items, item, today) {
+  const added = addItem(items, item, MY_CATALOG, today);
+  if (added.result !== "exists") return added;
+  return removeItem(added.items, itemKey(item, MY_CATALOG), MY_CATALOG, today);
+}
+
+/** 描く items にその部品と主語があるか（ボタンの「✓ マイボードに入っている」の表示） */
+export const hasSubjectItem = (items, item) => {
+  const key = itemKey(item, MY_CATALOG);
+  return (items ?? []).some((it) => itemKey(it, MY_CATALOG) === key);
+};
+
+/** 形の見本の棒の高さ（%）。「部品を足す」の板と既定の帯の見本で、中身の図の形を静止画で示す（screens §3） */
+export const MY_PART_PICS = Object.freeze({
+  "my.upcomingDeadline": [40, 60, 50, 70],
+  "my.todayInCaution": [80, 50, 30],
+  "my.gradeRacesToday": [70, 50, 60],
+  "my.formRanking": [90, 75, 60, 50, 40],
+  "my.venuesToday": [50, 50, 50, 50, 50, 50],
+  "my.venueTrendToday": [67, 38, 100, 50],
+  "race.pins": [30, 70, 50],
+  "my.favoriteRuns": [60, 40, 70],
+  "my.favoriteVenuesToday": [60, 40, 80],
+  "racer.courseStats": [90, 50, 40, 30, 20, 10],
+  "racer.rank": [10, 30, 70, 90, 60, 30],
+  "racer.meetStanding": [90, 80, 70, 60, 40, 30, 20],
+  "racer.periodTrend": [50, 60, 55, 70, 65, 80],
+  "racer.recentRuns": [60, 30, 50, 20, 70, 40],
+  "racer.form": [40, 50, 60, 75, 90],
+  "racer.news": [80, 50, 80, 50],
+  "venue.courseFirstRate": [95, 35, 25, 20, 12, 6],
+  "my.aiOuterAlert": [80, 65, 50, 40],
+  "my.aiRookie": [30, 45, 40, 60],
+});

@@ -23,6 +23,29 @@ export function courseRowDir(row, isLocal = false) {
   })?.dir ?? "unclear";
 }
 
+/**
+ * 想定コースへの進入が0走の行に添える、全コースの進入のうち一番多いコース（同数なら全部）。
+ * entriesByCourse は1〜6コースの進入数。全部0なら null
+ */
+export function oftenCourses(entriesByCourse) {
+  const total = entriesByCourse.reduce((a, b) => a + b, 0);
+  if (total === 0) return null;
+  const n = Math.max(...entriesByCourse);
+  const courses = entriesByCourse.flatMap((e, i) => (e === n ? [i + 1] : []));
+  return { courses, n, total };
+}
+
+/**
+ * 進入0走の行の説明（カードは「—」「0 ⚠」でなく文で出す）。
+ * - "noPeriods": 公式の期別成績の行が無い（新人など）。0走とは言えない
+ * - "noLocalRuns": 当地（この会場）の走が1つも無い
+ * - "noEntry": 走は他にあるが、想定コースには0走。often は一番多いコース
+ * 進入が1以上なら null
+ */
+function noEntryOf({ kind, course, entriesByCourse }) {
+  return { kind, course, often: oftenCourses(entriesByCourse) };
+}
+
 function assertDate(value) {
   const time = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
     ? Date.parse(`${value}T00:00:00Z`) : NaN;
@@ -46,13 +69,19 @@ export function periodsBefore(rows, raceDate) {
  */
 export function buildSixBoatCourseRows({ players, periodRowsByRacer, raceDate, baseline }) {
   assertDate(raceDate);
-  return [1, 2, 3, 4, 5, 6].map((course) => {
+  const rows = [1, 2, 3, 4, 5, 6].map((course) => {
     const player = (players ?? []).find((p) => Number(p.number) === course);
     const racerId = player?.racerId ?? null;
     const rows = racerId == null ? [] : periodRowsByRacer?.[racerId];
-    const stats = buildCourseRows(periodsBefore(rows, raceDate));
+    const stats = buildCourseRows(periodsBefore(rows, raceDate), undefined, { showFew: true });
     const cell = stats?.courses[course - 1];
     const entries = cell?.entries ?? 0;
+    const entriesByCourse = (stats?.courses ?? []).map((c) => c.entries);
+    // 選手の行が取れた（rows が配列）ときだけ、0走の説明を付ける
+    const noEntry =
+      racerId == null || !Array.isArray(rows) || entries > 0
+        ? null
+        : noEntryOf({ kind: stats ? "noEntry" : "noPeriods", course, entriesByCourse });
     const reliability = entries < COURSE_RATE_MIN_ENTRIES
       ? "none"
       : entries < SIX_BOAT_WARN_ENTRIES[course] ? "warn" : "ok";
@@ -67,13 +96,23 @@ export function buildSixBoatCourseRows({ players, periodRowsByRacer, raceDate, b
       winRate,
       top2Rate: cell?.top2Rate ?? null,
       top3Rate: cell?.top3Rate ?? null,
+      // 平均ST は直近3期だけ（当地の行は持たない。/my の枠別の平均ST の部品が使う）
+      avgSt: cell?.avgSt ?? null,
       avg,
       diff: reliability === "ok" && avg !== null ? winRate - avg : null,
       reliability,
       periods: stats?.periods ?? [],
       contiguous: stats?.contiguous ?? true,
+      // 0走の説明は付くときだけ持つ（行の形を変えない。既存の検査が行を丸ごと比べる）
+      ...(noEntry ? { noEntry } : {}),
     };
   });
+  // 3艇以上が「期別成績なし」なのは取り込みの欠けを疑う（A1 が並ぶ番組でも出る）。事実の文にせず今までの表示のままにする
+  const noPeriodRows = rows.filter((r) => r.noEntry?.kind === "noPeriods");
+  const dropNoPeriods = ({ noEntry: _dropped, ...rest }) => rest;
+  return noPeriodRows.length >= 3
+    ? rows.map((r) => (r.noEntry?.kind === "noPeriods" ? dropNoPeriods(r) : r))
+    : rows;
 }
 
 /**
@@ -87,14 +126,25 @@ export function buildSixBoatLocalRows({ players, scopedByRacer, venueCode, now, 
     const records = racerId == null ? [] : scopedByRacer?.[racerId];
     const row = {
       boat: course, racerId, course, wins: null, entries: 0,
-      winRate: null, top2Rate: null, top3Rate: null, avg: null, diff: null,
+      winRate: null, top2Rate: null, top3Rate: null, avgSt: null, avg: null, diff: null,
       reliability: records === undefined ? "loading" : "error",
       periods: [], contiguous: true,
     };
     if (records === undefined || records === null) return row;
+    const localN = (c) =>
+      buildTodayCourseRows(records, { venueCode, course: c, now }).find((r) => r.key === "local").n;
     const local = buildTodayCourseRows(records, { venueCode, course, now })
       .find((r) => r.key === "local");
     const entries = local.n;
+    const entriesByCourse = [1, 2, 3, 4, 5, 6].map(localN);
+    // 進入コースが取れていない走（actualCourse が null）は1〜6コースのどれにも入らない。
+    // その走だけが当地にあるときは「当地の出走なし」と断定せず、説明を付けない（今までの表示のまま）
+    const anyLocalRun = records.some((r) => r.venueCode === venueCode);
+    const known = entriesByCourse.some((e) => e > 0);
+    const noEntry =
+      entries > 0 || (!known && anyLocalRun)
+        ? null
+        : noEntryOf({ kind: known ? "noEntry" : "noLocalRuns", course, entriesByCourse });
     const { winRate, top2Rate, top3Rate } = local.metrics;
     const reliability = entries < COURSE_RATE_MIN_ENTRIES
       ? "none"
@@ -104,6 +154,7 @@ export function buildSixBoatLocalRows({ players, scopedByRacer, venueCode, now, 
       ...row,
       wins: entries === 0 ? 0 : Math.round(winRate * entries / 100),
       entries, winRate, top2Rate, top3Rate, avg, reliability,
+      ...(noEntry ? { noEntry } : {}),
       diff: reliability === "ok" && avg !== null ? winRate - avg : null,
     };
   });

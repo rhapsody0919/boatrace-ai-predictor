@@ -3,11 +3,8 @@
  * VenueRaceListPage.jsx から移しただけで、挙動は変えない。過去日付の meta の中身は pageMeta.js の getPastVenuePageMeta（BOA-1723）。
  */
 import { getRaceStatus, RACE_STATUS } from "../utils/raceStatus";
-import { getPastVenueBreadcrumbItems } from "../pure/pageHead.js";
-import {
-  getPastVenuePageMeta,
-  getTodayVenueBreadcrumbItems,
-} from "../utils/pageMeta";
+import { getDatedVenuePageMeta, getPastVenueBreadcrumbItems } from "../pure/pageHead.js";
+import { getTodayVenueBreadcrumbItems } from "../utils/pageMeta";
 
 function buildVenueRaces(allRaces, venueCode, venueName) {
   return allRaces
@@ -37,7 +34,8 @@ function firstUpcomingIndex(venueRaces, hhmm) {
 }
 
 // 過去日付の title・description・canonical は Node の verify から呼べるよう pageMeta.js で組む（BOA-1723）
-export const pastPageMeta = getPastVenuePageMeta;
+// 先の日は出走表、本日・過去日は結果・配当（getDatedVenuePageMeta）
+export const pastPageMeta = getDatedVenuePageMeta;
 
 // 本日分のパンくずは、ボット向け HTML（ADR 0089）の BreadcrumbList と同じ関数で組む
 export function venueBreadcrumbItems({ isToday, t, date, venueCode, venueName, lang }) {

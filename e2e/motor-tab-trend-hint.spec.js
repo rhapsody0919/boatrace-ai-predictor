@@ -7,8 +7,7 @@ test("推移の注記は画面に無く、見出しの「?」に横の日付・�
   await mockGeneration(page);
   await page.goto(`/race/${raceId}?tab=motor`);
   const head = page.locator(".motor-condition-container .trc-head");
-  await expect(head.locator(".trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
+  await expect(page.locator(".motor-condition-container .mtc-now-head .trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
   await expect(page.locator(".mtc-chart .trc-stroke")).toHaveCount(6);
 
   await expect(page.locator(".mtc-chart text", { hasText: "横は入れ替えからの日付" })).toHaveCount(0);

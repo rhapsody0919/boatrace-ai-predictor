@@ -1,0 +1,50 @@
+{
+ "version": "v2",
+ "model_version": "outer_alert_v2",
+ "note": "値は研究（stage1-condition-search の M2）で固定した物。変えるときは研究で登録し直し、帯の実績を測り直す（plan §3）",
+ "models": {
+  "outer_alert_v1.txt": {
+   "sha256": "f64c1f6d9eeddbe6c858ca4b49d24fadd30a7dc4810d5d7dd6472ea9342b0d3b",
+   "source": "研究の m2_build.py の more_model_M.txt（M_DROP=w,b2,b2_rank、2023 年まで、400回、seed 7）"
+  },
+  "rookie_growth_v1.txt": {
+   "sha256": "335f9748d7f49494218b25dc368b132044d423bfa6f30eeae002691b9432c5ac",
+   "rounds": 193,
+   "source": "build_artifacts.py（研究の remeasure_m.py の rookie() と同じ作り、学習 2020〜2022、決定的）"
+  },
+  "cond_s2_seed7.txt": {"sha256": "6d7be7e8658129afa498c02a4320078bfb3147047d02fcbc45facb6d44700c39"},
+  "cond_s2_seed8.txt": {"sha256": "f4b1d7ad82f0d664292b2c3c4afdeb738c9cb06d12b6696754f6236bb221e474"},
+  "cond_s2_seed9.txt": {"sha256": "bfb28821bc24a2d86524a8fa09c66af0549b4b2b195c41aa3e9ee54589d864fa"},
+  "cond_s3_seed7.txt": {"sha256": "a215d68187d31608bc63326824c4b4ba9f9c233b63b737ce709c5c9e94a519b9"},
+  "cond_s3_seed8.txt": {"sha256": "46c7ea6f297dcc53a5996e31be30f3d69379bf548dba2595cfe0f39d83f980f0"},
+  "cond_s3_seed9.txt": {"sha256": "fc7265e280d8b238870562abb299c1272b79e9a8455f839f423c08b6e7e41b3e"}
+ },
+ "win_model": "outer_alert_v1.txt",
+ "growth_model": "rookie_growth_v1.txt",
+ "lambda": [
+  0.6,
+  0.5
+ ],
+ "line": {
+  "5": 0.6537157391971257,
+  "6": 0.5903315882585992
+ },
+ "band_edges": {
+  "5": [
+   0.6876779795906266,
+   0.7343701223750981
+  ],
+  "6": [
+   0.6260785459457439,
+   0.6820722675742954
+  ]
+ },
+ "rookie_rid_over": 5069,
+ "day_gate": {
+  "note": "目安（根拠なし）。初日の朝の関門の記録で決め直す",
+  "prev_has_result_ratio": 0.9,
+  "course_coverage": 0.8
+ },
+ "cond_note": "2着・3着の C1（研究の cond_model.py の model_s{2,3}_seed{7,8,9}.txt、2020〜2023 の 220,681R、seed の平均）。120組・木・6艇の2着内・3着内はこれ。5・6号艇アラートの線（2023 の C1 の期の外の予測の上位5%、新人を含む）・帯の境目（その3分位）も C1 の3着内で引いた（研究の cond_alert.py、依頼元 2026-12-09）。新人の成長モデルの入力だけ HS の3着内",
+ "cond_models": {"s2": ["cond_s2_seed7.txt", "cond_s2_seed8.txt", "cond_s2_seed9.txt"], "s3": ["cond_s3_seed7.txt", "cond_s3_seed8.txt", "cond_s3_seed9.txt"]}
+}

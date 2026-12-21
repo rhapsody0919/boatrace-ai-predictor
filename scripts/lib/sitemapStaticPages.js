@@ -26,6 +26,12 @@ export const staticPages = [
     priority: "0.8",
   },
   {
+    // AI予想の仕組みと成績（docs/design/ai-prediction-page/）。ja 専用
+    loc: "/ai-prediction",
+    changefreq: "weekly",
+    priority: "0.8",
+  },
+  {
     loc: "/how-to-use",
     changefreq: "monthly",
     priority: "0.9",
@@ -107,6 +113,21 @@ export const staticPages = [
     loc: "/racers",
     changefreq: "weekly",
     priority: "0.7",
+  },
+  {
+    loc: "/racers/st-ranking",
+    changefreq: "daily",
+    priority: "0.6",
+  },
+  {
+    loc: "/racers/form-ranking",
+    changefreq: "daily",
+    priority: "0.6",
+  },
+  {
+    loc: "/racers/technique-ranking",
+    changefreq: "daily",
+    priority: "0.6",
   },
   // 会場別レース一覧（本日、/venue/1〜24。venue-list-redesign）
   ...Array.from({ length: 24 }, (_, i) => ({

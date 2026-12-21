@@ -51,6 +51,12 @@
   font-weight: var(--font-weight-bold);
 }
 
+/* /ai-prediction への入口（ja だけ）。既定のリンク色はダークで読めないので上の facts と同じアクセント色 */
+.home-ai-intro .ai-prediction-entry a {
+  color: var(--brand-accent-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 /* 「レースを開いたら、この2つで確かめる」（SEO 施策 B1） */
 .home-ai-intro__check {
   max-width: 880px;
@@ -110,6 +116,14 @@
   background: var(--surface-page);
   color: var(--text-primary);
   line-height: 1.9;
+}
+
+/* 手順の箱の見出し（ja）。箱の直前に置く */
+.home-ai-intro .home-ai-intro__steps-title {
+  margin: 0 0 -0.5rem;
+  max-width: none;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
 }
 
 .home-ai-intro__venues-link {
@@ -196,6 +210,61 @@
   }
 }
 
+/* 「レースの AI予想タブで見られること」（2026-12-17）。見出しの直下に置く。行の頭に見出しの語、下に1行の説明（データの入口の節と同じ作り） */
+.home-ai-intro .home-ai-intro__aitab {
+  max-width: 720px;
+  margin: 0 auto 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-page);
+}
+
+.home-ai-intro__aitab h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-xl);
+  text-wrap: balance;
+  color: var(--text-primary);
+}
+
+.home-ai-intro .home-ai-intro__aitab p {
+  max-width: none;
+  margin: 0 0 0.75rem;
+}
+
+.home-ai-intro__aitab ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.home-ai-intro__aitab li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--border-hairline);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.home-ai-intro__aitab strong {
+  color: var(--text-primary);
+}
+
+.home-ai-intro__aitab li span {
+  color: var(--text-secondary);
+  font-size: var(--font-size-md);
+}
+
+.home-ai-intro__aitab a {
+  color: var(--brand-accent-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 /* 「ボートレースのデータ分析で見られること」の節（2026-12-02）。確かめ方のブロックと同じ幅で、行の頭にリンク、下に1行の説明 */
 .home-ai-intro__data {
   max-width: 880px;
@@ -244,4 +313,192 @@
 .home-ai-intro__data span {
   color: var(--text-secondary);
   font-size: 0.95rem;
+}
+
+/* 「データの出どころ・集計の期間・分析の限界」の節（打ち手 C、2026-12-06）。ja だけ。兄弟の節（__data・__faq）と同じ幅・区切り・見出し */
+.home-ai-intro__source {
+  max-width: 880px;
+  margin: 1.5rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.home-ai-intro__source h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.home-ai-intro__source dl {
+  margin: 0;
+}
+
+.home-ai-intro__source-row {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: 0.25rem 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border-hairline);
+  line-height: 1.7;
+}
+
+.home-ai-intro__source-row:first-child {
+  border-top: 0;
+}
+
+.home-ai-intro__source dt {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.home-ai-intro__source dd {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.home-ai-intro__source ul {
+  margin: 0.15rem 0 0;
+  padding-left: 1.25em;
+}
+
+.home-ai-intro__source li + li {
+  margin-top: 0.15rem;
+}
+
+@media (max-width: 768px) {
+  .home-ai-intro__source-row {
+    font-size: var(--font-size-base);
+  }
+}
+
+@media (max-width: 480px) {
+  .home-ai-intro__source-row {
+    grid-template-columns: 1fr;
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* 運営者の行（節の一番下、全言語。オーナー 2026-12-06）。.home-ai-intro p の中央寄せ720px を受けず、上の節と同じ880px の列の左にそろえる */
+.home-ai-intro .home-ai-intro__operator {
+  max-width: 880px;
+  margin: 1.5rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-hairline);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.home-ai-intro__operator a {
+  color: var(--brand-accent-primary);
+}
+
+/* PC（1200px 以上）: 文と札を細い1列（720〜880px）に積むと左右が大きく空くので、1200px の幅で割り付ける
+   （オーナー 2026-12-15）。文・リンク・断りは減らさず並びも変えない。スマホ・タブレット（1199px 以下）は上の1列のまま。
+   上の節は上から: 説明（左）と出どころ・成績（右）→ 確かめ方（札2枚と手順を横に）→ 見られること（2列）→ よくある質問（2列）→ 出どころ表 */
+@media (min-width: 1200px) {
+  /* 外枠は上の会場一覧と同じ列（右端・左端をそろえる）。中身は 1240px に収める。
+     左右の余白は padding でなく両端の列にする（padding があるとグリッドの箱の幅が中身より広く、
+     e2e/layout/all-pages-layout.spec.js の「使われていない幅」に当たる） */
+  .home-ai-intro {
+    display: grid;
+    grid-template-columns:
+      minmax(2.5rem, 1fr) minmax(0, 744px) minmax(0, 496px)
+      minmax(2.5rem, 1fr);
+    column-gap: 0;
+    align-content: start;
+    padding-inline: 0;
+  }
+
+  .home-ai-intro > h2 {
+    grid-column: 2 / 4;
+  }
+
+  .home-ai-intro > p,
+  .home-ai-intro > .home-ai-intro__facts {
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .home-ai-intro > p:not(.home-ai-intro__operator) {
+    grid-column: 2;
+    padding-right: 3rem;
+  }
+
+  .home-ai-intro > .home-ai-intro__facts {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+    align-self: start;
+  }
+
+  /* 箱は全幅、4項目は __data と同じ2列の並び（空きを残さない） */
+  .home-ai-intro > .home-ai-intro__aitab {
+    grid-column: 2 / 4;
+    max-width: none;
+    margin: 0.5rem 0 1.5rem;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .home-ai-intro .home-ai-intro__aitab > p {
+    max-width: 46em;
+  }
+
+  .home-ai-intro__aitab ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 0.75rem 3rem;
+    align-items: start;
+  }
+
+  .home-ai-intro > :is(.home-ai-intro__check, .home-ai-intro__data, .home-ai-intro__faq, .home-ai-intro__source, .home-ai-intro__operator) {
+    grid-column: 2 / 4;
+    max-width: none;
+    width: 100%;
+  }
+
+  /* 札2枚は全幅で2列、手順は札の下に横の3段（段組み。グリッドにすると padding の分が「使われていない幅」になる） */
+  .home-ai-intro__steps {
+    column-count: 3;
+    column-gap: 2rem;
+    padding: 1rem 1.5rem 1rem 2.2em;
+    list-style-position: inside;
+  }
+
+  .home-ai-intro__steps li {
+    break-inside: avoid;
+  }
+
+  .home-ai-intro > .home-ai-intro__facts a {
+    white-space: nowrap;
+  }
+
+  .home-ai-intro__data ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    column-gap: 3rem;
+    align-items: start;
+  }
+
+  /* よくある質問は段組み: 右の質問を開いても左の列に空きができず、縦に読んで順が飛ばない */
+  .home-ai-intro__faq {
+    column-count: 2;
+    column-gap: 3rem;
+  }
+
+  .home-ai-intro__faq > h3 {
+    column-span: all;
+  }
+
+  .home-ai-intro__faq-item {
+    break-inside: avoid;
+  }
+
+  .home-ai-intro__source-row {
+    grid-template-columns: 9em 1fr;
+  }
+
+  .home-ai-intro__source dd {
+    max-width: 46em;
+  }
 }

@@ -27,6 +27,7 @@ import { Link } from "react-router-dom";
 import VolatilityDisplay from "./VolatilityDisplay";
 import TurnPatternList from "./TurnPatternList";
 import PredictionCard from "./PredictionCard";
+import AiPredictionEntryLink from "../AiPredictionEntryLink";
 import OutcomePatternPreview from "./OutcomePatternPreview";
 import { getVolatilityLevel } from "../../utils/volatilityLevel";
 import { isJudgeable } from "../../utils/raceOutcome";
@@ -36,7 +37,8 @@ import PastRateLayerGate from "./pastRate/PastRateLayerGate";
 import PastRateChecker from "./pastRate/PastRateChecker";
 import { getDeadlineDate } from "../../utils/raceDeadlineStatus";
 import InCautionCard from "./InCautionCard";
-import { isInCautionEnabled } from "../../config/featureFlags";
+import { isInCautionEnabled, isOuterAlertEnabled } from "../../config/featureFlags";
+import OuterAlertPredictionCards from "./OuterAlertPredictionCards";
 
 // 過去に発生した割合を見る（BOA-635）。予想の有無と切り離し、PredictionBlocks の早期 return の外の
 // タブの末尾に置く（spec FR-4。BOA-822 のイン崩れ注意度のカード・出現パターンの後）
@@ -56,6 +58,13 @@ function renderPastRate(raceId, raceStartTime, prediction) {
   ) : null;
 }
 
+// AI予想の節（OuterAlertPredictionCards）に渡す値。B1 で注意度を足した（本体の関数の複雑さを増やさないよう外に置く）
+const outerProps = (prediction) => ({
+  players: prediction?.allPlayers ?? [],
+  result: prediction?.result ?? null,
+  inCaution: prediction?.inCaution ?? null,
+});
+
 // 既存の .race-ai-prediction-tab の2段（BOA-881）に入れない。カードは列いっぱいで中を左右に分け、
 // 出現パターンはその下（承認モック 1-ai-tab-1440.png）
 function renderInCautionTab({
@@ -65,9 +74,11 @@ function renderInCautionTab({
   raceId,
   onOpenSonarSimilar,
   pastRate,
+  outer,
 }) {
   return (
     <div className="in-caution-tab">
+      {outer}
       <InCautionCard
         inCaution={prediction?.inCaution ?? null}
         players={prediction?.allPlayers ?? []}
@@ -80,6 +91,8 @@ function renderInCautionTab({
           venueCode={venueCode}
           venueName={venueName}
           prediction={prediction}
+          fixedBoat={1}
+          raceId={raceId}
         />
       )}
       {pastRate}
@@ -116,7 +129,7 @@ function RaceAiPredictionTab({
   onOpenSonarSimilar = null,
   raceStartTime = null,
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   // 中止確定のレースは開催されないので、展開予測・イン崩れ指数を出さない（BOA-424）。
   // predictions は中止前に作られて残っていることがある（BOA-411）ため、データの有無では判定しない。
@@ -145,6 +158,11 @@ function RaceAiPredictionTab({
       raceId,
       onOpenSonarSimilar,
       pastRate,
+      // 着順の見込み・1着×2着の6×6・3連単120通り（outer-boats-alert FR-4、モック版15）。新しい節は ja だけ
+      outer:
+        raceId && isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" ? (
+          <OuterAlertPredictionCards raceId={raceId} {...outerProps(prediction)} />
+        ) : null,
     });
   }
 
@@ -158,6 +176,8 @@ function RaceAiPredictionTab({
       />
       {renderSonarLink(onOpenSonar, t)}
       {pastRate}
+      {/* 未確定レースのタブから、仕組みと成績のページへ（ja だけは部品が見る） */}
+      <AiPredictionEntryLink linkSource="race_tab" block />
     </>
   );
 }

@@ -21,7 +21,7 @@ const stText = (run) => {
   return run.isFlying ? `F${s}` : s;
 };
 
-// 6艇の中の ST の順位（選手ページの ST の推移だけ。tipStRank の尺度）
+// 6艇の中の ST の順位（tipStRank の尺度。選手ページの ST の推移と、レース詳細の基本情報の直近10走）
 const stRankText = (t, scale, run) =>
   scale.tipStRank && run.stRank != null
     ? ` ${t("basicInfo.trend.tipStRank", { rank: run.stRank })}`

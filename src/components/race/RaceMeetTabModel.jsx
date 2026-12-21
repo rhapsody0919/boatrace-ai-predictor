@@ -19,6 +19,8 @@ import {
   MEET_SMALL_SAMPLE_RUNS,
   meetRateBestCandidates,
 } from "../../pure/seriesPoints.js";
+import { jointViewForRace } from "../../pure/jointMeetSeries.js";
+import { pretestTableTotalOf } from "../../pure/pretestRankOf.js";
 
 // 順位の対象外の理由 → 画面の文言キー（meetTab.<key> と meetTab.<key>Title）。BOA-587
 export const EXCLUDED_LABEL_KEY = {
@@ -97,7 +99,9 @@ function buildEntrantModel(board, ranking, seriesSplit, seriesIdSet) {
     : seriesSplit
       ? buildMeetRanking({ ...board, seriesRacerIds: null }).length
       : ranking.length;
-  return { entrantCount, meetTotal };
+  // 前検の列の見出しの N は、展示の線と同じく前検の表の人数（出走表の累計ではない。M2）
+  const pretestTotal = pretestTableTotalOf(board?.pretestRankedCountByDate);
+  return { entrantCount, meetTotal, pretestTotal };
 }
 
 function buildSeriesModel(board, ranking, rankedOnly, slots) {
@@ -222,8 +226,14 @@ export function meetBorderOf(board, raceId) {
 }
 
 // 節の取得結果（board）と選んだ選手の履歴（records）から、画面の各部品が使う値を作る
-export function buildMeetModel(args) {
-  const { board, sortedPlayers, selectedPlayer, raceId, t } = args;
+export function buildMeetModel(rawArgs) {
+  // SG と G2 の併催は、6艇が属する開催の母集団・枠数・予選の終わりに差し替える（G3 の残2。節のページと同じ2表）
+  const { board, jointGoal } = jointViewForRace(
+    rawArgs.board,
+    (rawArgs.sortedPlayers ?? []).map((p) => p.racerId),
+  );
+  const args = { ...rawArgs, board };
+  const { sortedPlayers, selectedPlayer, raceId, t } = args;
   const pretestOf = (racerId) => board?.pretestByRacer?.[racerId] ?? null;
   const stageModel = buildStageModel(board, raceId);
   const prelimEnd = buildPrelimEndModel(board, stageModel.prelimEndRaceId);
@@ -245,6 +255,8 @@ export function buildMeetModel(args) {
     ...buildTrendModel({ ...pick }),
     ...buildSelectedModel(pick),
     mine,
+    board,
+    jointGoal,
     pretestOf,
     bestCls,
     // 同率が何人いるか。節の序盤は得点率の刻みが粗く（3走なら0.33刻み）

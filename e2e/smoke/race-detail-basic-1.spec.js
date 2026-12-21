@@ -18,7 +18,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // AIデータ分析（展開予測/イン崩れ/出現パターン）はBOA-346で独立タブ「AI予想」に
     // 格上げされた（旧AiAnalysisSectionの折りたたみは廃止、タブ選択自体が開閉を兼ねる）
     // BOA-822 の公開（2026-11-27）で表示名は「イン崩れ」、中身は注意度・出現パターン・過去に発生した割合だけ
-    await page.locator(".race-tabs-btn", { hasText: "イン崩れ" }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
     await expect(page.locator(".in-caution-tab")).toBeVisible({
       timeout: 10000,
     });
@@ -30,8 +30,9 @@ test.describe("レースページ再設計（BOA-168）", () => {
   test("この会場の枠番別傾向パネルがデフォルト展開で表示され、折りたたみ操作ができる（race-detail-analysis-integration）", async ({
     page,
   }) => {
-    // 結果確定済みのレースでも基本情報タブには同じパネルが出る（BOA-445）
+    // 結果確定済みのレースでも同じパネルが出る（BOA-445）。パネルは会場タブ（2026-12-15 に基本情報から移した）
     await openFixedRaceBasicTab(page);
+    await page.locator('.race-tabs-btn[data-tab-id="venue"]').click();
 
     const panel = page.locator(".venue-tendency-panel");
     await expect(panel).toBeVisible({ timeout: 15000 });
@@ -117,11 +118,12 @@ test.describe("レースページ再設計（BOA-168）", () => {
     expect(new Set(actualNames)).toEqual(new Set(expectedNames));
   });
 
-  test("出現パターンプレビューの出現率が、本命艇が1着だった場合を分母にした値になっている（回帰確認）", async ({
+  test("出現パターンプレビューの出現率が、1号艇が1着だった場合を分母にした値になっている（回帰確認）", async ({
     page,
   }) => {
-    // 修正前は会場全体のレース数を分母にしており、本命艇の勝率が高い会場ほど
+    // 修正前は会場全体のレース数を分母にしており、その艇の勝率が高い会場ほど
     // 実際より小さい数値になっていた（例: 勝率55%の艇なら実際の約半分）。
+    // イン崩れのタブの基準の艇は AI の本命から1号艇に固定した（オーナー 12/12、案 a）
     // 各行の「出現回数 ÷ (出現率/100)」で逆算した分母が、同じ艇の行同士で
     // ほぼ一致することを確認する（全行が同じ分母＝該当艇の1着回数を使っている証拠）
     //
@@ -132,7 +134,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
 
     // AI予想タブ（本命艇の予想確定後に描画される、BOA-346で独立タブ化）の読み込みを待つ
     await page
-      .locator(".race-tabs-btn", { hasText: "イン崩れ" })
+      .locator('.race-tabs-btn[data-tab-id="aiPrediction"]')
       .click({ timeout: 20000 });
     await expect(page.locator(".in-caution-tab")).toBeVisible({
       timeout: 15000,
@@ -209,7 +211,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
 
     // 展開予測検証（実測精度）・イン崩れ指数の答え合わせは BOA-822 の公開（2026-11-27）で無くなり、
     // 「イン崩れ」タブは注意度だけを出す。展開予測の的中/外れの札・答え合わせは描かない
-    await page.locator(".race-tabs-btn", { hasText: "イン崩れ" }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
     await expect(page.locator(".in-caution-tab")).toBeVisible({
       timeout: 20000,
     });

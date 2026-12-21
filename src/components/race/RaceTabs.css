@@ -29,6 +29,7 @@
 }
 
 .race-tabs-btn {
+  position: relative;
   flex: 0 0
     calc(
       (100% - (var(--race-tab-per-row) - 1) * var(--race-tab-gap)) /
@@ -80,6 +81,26 @@
   font-size: max(var(--font-size-2xs), 0.8em);
   font-weight: var(--font-weight-normal);
   white-space: nowrap;
+}
+
+/* タブの印（直前情報の「展示済」）。タブの右上に重ねる（タブの高さを変えない）。地と字の意味トークンを入れ替えた塗り（ライト・ダークとも読める） */
+.race-tabs-badge {
+  position: absolute;
+  top: 0;
+  right: 1px;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--text-primary);
+  color: var(--surface-page);
+  font-size: var(--font-size-2xs);
+  line-height: 1.1;
+  font-weight: var(--font-weight-normal);
+  white-space: nowrap;
+}
+
+/* 印のあるタブは上に印の分の余白を取る（印が主の名前に重ならない。48px の最小の高さに収まるので高さは変わらない） */
+.race-tabs-btn:has(.race-tabs-badge) {
+  padding-top: 13px;
 }
 
 /* 読み上げだけの字（2行目の括弧・en の Ryujin）。見た目からは消す。
@@ -193,6 +214,44 @@
     min-width: 0;
   }
 
+  /*
+   * pc-zero の型（オーナー承認 2026-12-05 の見本 zz-pczero-tabs-body）: 主＝中身の幅、対＝残り（下限 320px）。
+   * 比で分けると、中身の幅の表が箱の中で右を空ける。主は対の下限を残した幅で止める。
+   * タブを1つずつこの型へ移す（済み: 結果）
+   */
+  .race-tabs-panel .race-split--fit {
+    grid-template-columns:
+      fit-content(calc(100% - 320px - var(--spacing-8)))
+      minmax(320px, 1fr);
+  }
+
+  /* 主の幅は表・図で決め、注の文は折り返す（1行の長い注が主の列を広げない） */
+  .race-tabs-panel .race-split--fit > .race-split__main p {
+    contain: inline-size;
+  }
+
+  /*
+   * 結果: 着順表の ST の列は数字と「最速」だけ（BOA-811 で図は隊形の絵へ移した）。1024px 以上で列を 18rem に
+   * 広げる指定（RaceDetailPage.css、BOA-586）は主の幅を空きで広げるだけなので、主の中では元の 6.5rem に戻す。
+   * 下の段の隊形の絵は着順表と同じ幅（列の和 30.5rem＋間 4×0.5rem）にして、対の左端を上下でそろえる。
+   * 読み込み中の骨組みも同じ幅（中身の文字が無く、中身の幅だと 0 になって見えない）
+   */
+  .race-tabs-panel .race-split--fit .rr-row,
+  .race-tabs-panel .race-split--fit .rr-row-head {
+    grid-template-columns: 2.6rem 1.8rem minmax(0, 16rem) 6.5rem minmax(3.6rem, max-content);
+  }
+
+  .race-tabs-panel .race-split--fit .rr-table-skeleton,
+  .race-tabs-panel .race-split--fit .rr-formation-svg {
+    width: 32.5rem;
+    max-width: 100%;
+  }
+
+  /* 結果: 左の列は着順の注の下に隊形の絵を積む。右の列の払戻の注と水面傾向の間（16px、BOA-707）と同じ程度に空ける */
+  .race-tabs-panel .race-split--fit .rr-formation {
+    margin-top: var(--spacing-6);
+  }
+
   /* 片方が空（データが無い・読み込み中）のときは1列にする */
   .race-tabs-panel .race-split:has(> :empty) {
     grid-template-columns: minmax(0, 1fr);
@@ -221,11 +280,6 @@
   .race-tabs-panel .rwit-card > .race-split {
     --race-split-side: 360px;
   }
-
-  /* 結果: スタート隊形（絵 約480）｜着順 */
-  .race-tabs-panel .race-result > .race-split:has(.rr-formation) {
-    --race-split-main: 480px;
-  }
 }
 
 /*
@@ -233,27 +287,46 @@
  * （.table-note、最大 720px）が左に縦に積まれ右が空いていたので、2列に流す。押して出る部品の名前（.mcc-parts-names）は
  * 押した結果なので表のすぐ下に全幅で残す（2列の中に入れると押すたびに後ろの注記が左右に入れ替わる。visual-designer 2026-11-25）。
  * 高さはそろえない（短い注記が左の線つきの空の箱に見えるため）。.motor-condition-container は分析ページでも使うので
- * タブの中に限る。表の無い「推移」の表示は .table-wrapper が無いので、注記は今の縦のまま
+ * タブの中に限る。表の無い「推移」の表示は .table-wrapper が無いので、注記は今の縦のまま。2列はグリッドでなく折り返しの flex で流す（グリッドだと注記が無いときに右の列が空き、箱の余白 1.5rem の左右 48px が使い残しに数えられた。#5038 の CI）
  */
 @media (min-width: 1200px) {
   .race-tabs-panel > .motor-condition-container {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     column-gap: var(--spacing-4);
     align-items: start;
   }
 
   .race-tabs-panel > .motor-condition-container > * {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
     min-width: 0;
   }
 
   .race-tabs-panel > .motor-condition-container > .table-wrapper ~ .table-note {
-    grid-column: auto;
+    flex: 0 0 calc((100% - var(--spacing-4)) / 2);
     max-width: none;
   }
 
   .race-tabs-panel > .motor-condition-container > .table-wrapper ~ .mcc-parts-names {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
   }
+}
+
+/* 5号艇・6号艇アラートのあるレースの AI予想タブの印「!」（印は1つ。右上に重ね、タブの高さを変えない。オーナー 12/20）。
+   札と同じ「!」と橙で、メニューの赤い点（新着）と読み違えない形にする（ファン評価） */
+.race-tabs-alert-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-warning-dark-text);
+  color: var(--surface-card);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
 }

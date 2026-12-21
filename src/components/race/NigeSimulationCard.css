@@ -88,22 +88,11 @@
 
 .nsc-rate {
   flex-shrink: 0;
-  width: 42px;
+  width: 52px;
   text-align: right;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
-}
-
-.nsc-exacta {
-  flex-shrink: 0;
-  min-width: 70px;
-  text-align: right;
-  /* 「2連単 19.1%」を折らない。幅を固定していたため、値の桁数で1行に収まる行と
-     「2連単／19.1%」と折れる行が混ざった（BOA-757）。余った幅は横棒の側で吸収する */
-  white-space: nowrap;
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
 }
 
 .nsc-detail-toggle {
@@ -141,8 +130,11 @@
   .nsc-card {
     padding: var(--spacing-2);
   }
+}
 
-  .nsc-exacta {
-    min-width: 62px;
+/* 0〜100% の目盛りでは棒が短いので、広い画面で枠を伸ばし切らない（隣の逃がし率・まくられ・差されの棒と同じ 360px。ファン評価 P2） */
+@media (min-width: 768px) {
+  .nsc-track {
+    max-width: 360px;
   }
 }

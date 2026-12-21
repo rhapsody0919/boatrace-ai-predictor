@@ -8,6 +8,7 @@
     "accuracy": "📋 イン崩れ注意度の実績",
     "winningTechnique": "📊 データ分析ツール",
     "winningTechniqueShort": "📊 分析",
+    "myBoard": "マイボード",
     "pastRaces": "📅 過去のレース結果",
     "howToUse": "📚 使い方",
     "guide": "📖 完全ガイド",
@@ -97,6 +98,9 @@
     }
   },
   "venueMeetMotors": {
+    "pickedLabel": "選んだ号機: {{motor}}",
+    "pickedClear": "選びを外す",
+    "pickRow": "{{motor}}を図で強調する",
     "title": "今節のモーター",
     "thisMeet": "今節",
     "desc": "{{meet}}に使われる{{count}}機。入れ替え後（{{since}}）から前節までの通算",
@@ -123,10 +127,13 @@
     "tab_rate3": "3連率",
     "keyHigh": "上位{{n}}機",
     "keyLow": "下位{{n}}機",
-    "keyRest": "ほか{{n}}機（%、月末ごとの通算、30走未満の月は描かない）",
-    "month": "{{month}}月",
-    "pickLabel": "{{month}}月末の通算（ほか{{rest}}機は省く）",
-    "pickLabelLast": "{{month}}月・前節までの通算（ほか{{rest}}機は省く）",
+    "pickLabelMeet": "{{date}}（節の最終日）までの通算",
+    "trendCaption": "各節の終わりまでの通算（表の率と同じ定義）",
+    "trendHint": "点は各節の最終日までの通算で、通算が{{n}}走にたまった節から描く。太い線は選んだ号機（選ぶまでは表の1行目）、点線は全機の平均、灰色の帯は全機の真ん中半分（下から25%〜75%の位置）。今節の走は入れない。表の行を押すと、その号機の線に替わる。",
+    "noPoints": "通算が{{n}}走にたまった節がまだ無いため、推移は描かない。",
+    "avgLabel": "平均",
+    "trendTitleMeet": "節ごとの通算の推移",
+    "endCap": "号機",
     "showAll": "残り{{rest}}機も見る（全{{count}}機） ▾",
     "showPicked": "上位・下位の機だけに戻す ▴",
     "pageLink": "今節のモーター ↓"
@@ -135,6 +142,9 @@
     "title": "レース一覧",
     "metaTitle": "{{venue}}競艇の予想・出走表・結果｜本日の全レースAI予想 - 龍神レーダー",
     "metaDescription": "{{venue}}競艇（ボートレース{{venue}}）の今日の出走表・レース結果と全レースのAI予想。終わったレースは着順・決まり手・3連単の配当、ほかに締切時刻、イン崩れ注意度、直近1年の1コースの1着率を無料・登録不要で確認できます。",
+    "metaSummaryHigher": "{{venue}}の1コース1着率は{{to}}までの1年（{{races}}レース）で{{rate}}%、全国{{national}}%より高い。",
+    "metaSummaryLower": "{{venue}}の1コース1着率は{{to}}までの1年（{{races}}レース）で{{rate}}%、全国{{national}}%より低い。",
+    "metaSummaryPlain": "{{venue}}の1コース1着率は{{to}}までの1年（{{races}}レース）で{{rate}}%、全国{{national}}%との差ははっきりしない。",
     "backToVenues": "← 会場一覧に戻る",
     "jumpToNextRace": "{{race}}Rへ",
     "nextDeadlineMarker": "{{venue}}　次の締切 {{race}}R {{time}}",
@@ -145,7 +155,14 @@
     "metaDescriptionSeries": "{{venue}}競艇（ボートレース{{venue}}）で{{series}}開催中。今日の出走表・レース結果と全レースのAI予想、節の得点率ランキングを無料・登録不要で公開しています。"
   },
   "venueCharacteristics": {
-    "footnote": "{{from}}〜{{to}}の{{count}}レース（中止・不成立を除く）を集計。全国の値は同じ期間の{{nationalCount}}レース。4〜6コースは1着の件数が少なく、会場の順位は年によって変わりえます。過去の集計で、今後の結果を示すものではありません。",
+    "windToday": {
+      "tag": "今日",
+      "compass": "（{{compass}}の風）",
+      "at": "・{{race}}R の直前情報"
+    },
+    "footnote": "{{from}}〜{{to}}の{{count}}レース。全国の値は同じ期間の{{nationalCount}}レース。",
+    "footnoteMore": "集計は中止・不成立を除きます。過去の集計で、今後の結果を示すものではありません。",
+    "rankNote": "順位は1コースの1着率の高い順で、前後数位は偶然の幅で入れ替わりえます。",
     "waterType": {
       "fresh": "淡水",
       "brackish": "汽水",
@@ -154,7 +171,7 @@
     "fetchError": "過去90日の艇番別のデータを読み込めませんでした。",
     "details": {
       "summary": "艇番で見ると（過去90日の2連率・3連率、勝ったときの決まり手）",
-      "windowNote": "上の表は直近1年を実際に入った進入コース別に、ここは過去90日を艇番別に出しています。前付けがあると艇番と進入コースが違い、期間も違うため、2つの値は一致しません。",
+      "windowNoteShort": "上の表は進入コース別・直近1年なので、値は一致しません。",
       "placeRatesTitle": "艇番別の2連率・3連率（過去90日）",
       "placeRatesNote": "2連率は2着以内、3連率は3着以内に入った割合（{{count}}レース）",
       "boat": "艇番",
@@ -174,6 +191,15 @@
     "techniqueNational": "全国",
     "megumareNote": "恵まれは{{races}}レース中{{count}}回（全国は{{nationalRaces}}レース中{{nationalCount}}回）。回数が少ないので割合で会場を比べません。",
     "sectionTitle": "{{venue}}のコース別成績と特徴（直近1年）",
+    "leadHigher": "{{venue}}の1コースの1着率は{{rate}}%<nw>（{{rank}}）</nw>で、<nw>全国{{national}}%より高い。</nw>",
+    "leadLower": "{{venue}}の1コースの1着率は{{rate}}%<nw>（{{rank}}）</nw>で、<nw>全国{{national}}%より低い。</nw>",
+    "leadPlain": "{{venue}}の1コースの1着率は{{rate}}%<nw>（{{rank}}）</nw>。全国{{national}}%との差は、偶然でも出る程度。",
+    "rank": "{{total}}場中{{rank}}位",
+    "rankTied": "{{total}}場中同率{{rank}}位",
+    "nearTitle": "水質と干満差が同じ会場（{{water}}・干満差{{tidal}}）で、1コースの1着率が近いところ",
+    "nearRate": "1コース {{rate}}%",
+    "articleWind": "{{venue}}の水面と風を記事で読む →",
+    "articleGuide": "{{venue}}の会場ガイドを記事で読む →",
     "periodShort": "{{races}}レース（全国{{nationalRaces}}レース）",
     "periodRange": "{{from}}〜{{to}}（中止・不成立を除く）",
     "courseColumn": "進入コース",
@@ -197,16 +223,12 @@
         "c1win": "1コースの1着率"
       },
       "count": "{{n}}レース中",
-      "today": "今日の潮（推算）：{{events}}。",
-      "todayRising": "締切が {{windows}} のレースは上げ潮（満潮・干潮の前後30分は除く）",
       "high": "満潮 {{clock}}",
       "low": "干潮 {{clock}}",
-      "window": "{{from}}〜{{to}}",
       "separator": "、",
       "substitute": "推算の地点: {{station}}（会場の水域の外にある代用の地点。潮の時刻が会場とずれることがある）",
       "aucMeasured": "予想の材料としての上積みは未確認（測ったが、判断できる大きさではなかった）",
       "aucUnmeasured": "予想の材料としての上積みは未確認",
-      "note1": "全体との差（上げ潮／下げ潮）。1コースの1着率は、そのままでは {{c1Raw}} ポイントが、レース番号・月・1号艇の強さをそろえると {{c1Adj}} ポイント（2024年以降は {{c1Late}} ポイント）。まくりは、そろえると {{mkAdj}} ポイント（2024年以降は {{mkLate}} ポイント）",
       "note2": "縦の線は全体。上げ潮・下げ潮の行には満潮・干潮の前後30分のレースを入れていない（全体には入っている）。太字は、レース番号・月・1号艇の強さをそろえても差が偶然の幅を超え、2024年以降も同じ向きの所。差は丸める前の値から計算している",
       "sourceLead": "出典：気象庁ホームページ「潮位表」（推算、地点: {{station}}）",
       "sourceMid": "、BOAT RACE オフィシャルウェブサイト（競走成績）。気象庁「潮位表」（",
@@ -226,6 +248,36 @@
       "noteAdjHead": "全体との差を、上げ潮／下げ潮の順に書く。",
       "noteAdjC1": "1コースの1着率: そのまま {{c1Raw}}pt、そろえると {{c1Adj}}pt（2024年以降 {{c1Late}}pt）。",
       "noteAdjMk": "まくり: そろえると {{mkAdj}}pt（2024年以降 {{mkLate}}pt）。"
+    },
+    "wind": {
+      "title": "風の向きと強さで、1コースの1着率は変わる？",
+      "binSubs": {
+        "head_strong": "4m以上・{{n}}レース",
+        "head": "2〜3m・{{n}}レース",
+        "calm_cross": "横風（強さを問わず）か1m以下・{{n}}レース",
+        "tail": "2〜3m・{{n}}レース",
+        "tail_strong": "4m以上・{{n}}レース"
+      },
+      "diffPt": "{{diff}}pt",
+      "compass": "{{venue}}の追い風は{{tail}}、向かい風は{{head}}（直前情報の風向）",
+      "arc": "{{from}}〜{{to}}",
+      "summary": "{{venue}}の平均 {{rate}}%",
+      "footer": "過去の集計で、今日の結果を保証するものではありません。",
+      "reference": "参考値（1,000レース未満）",
+      "hintPeriod": "{{from}}〜{{to}}・{{n}}レース（上の直近1年の表と期間が違う）"
+    },
+    "wave": {
+      "title": "波の高さで、1コースの1着率は変わる？",
+      "bins": {
+        "w0_2": "0〜2cm",
+        "w3_5": "3〜5cm",
+        "w6_9": "6〜9cm"
+      },
+      "count": "{{n}}レース",
+      "omitted": "{{venue}}は、波の高さ0〜9cmのレースの{{share}}%が{{bin}}に集まり、区分ごとに比べられないので、波の表を出していません。",
+      "none": "この期間に記録なし",
+      "omittedOutside": "10cm以上の{{outside}}レース（全体の{{outsideShare}}%）は、300レース以上ある会場が江戸川だけで、全会場をまとめた差も判定の基準（3pt）に届かなかったので、この比べ方に入れていません。",
+      "footer": "波が高い日は風も強く、この差には風の差が重なっている。過去の集計で、今日の結果を保証するものではありません。"
     }
   },
   "raceDetailPage": {
@@ -246,6 +298,7 @@
     "metaTitleCancelled": "{{venue}}競艇 {{race}}R 中止（{{date}}）- 龍神レーダー",
     "metaDescriptionCancelled": "{{date}}の{{venue}}競艇（ボートレース{{venue}}）{{race}}Rは中止になりました。同じ日のほかのレースの出走表・AI予想は龍神レーダーで確認できます。",
     "backToList": "← レース一覧に戻る",
+    "aiCopyJump": "AI用にコピー",
     "notFound": "レースが見つかりませんでした",
     "pastPredictionsBreadcrumb": "過去のレース結果",
     "noDataForDate": "この日付の予測データはまだありません",
@@ -430,7 +483,7 @@
     "payoutNoAmountNote": "「—」は、公式の払戻に金額の記載がない組番です",
     "payoutSpecial": "特払",
     "volatilityOutcomeNotJudgeable": "判定対象外（不成立）",
-    "stLegend": "右の数字はスタートタイミング（ST）。スタートの並びは上の絵で見る。F はフライング",
+    "stLegend": "右の数字はスタートタイミング（ST）。スタートの並びは「スタート隊形」の絵で見る。F はフライング",
     "startFormation": {
       "title": "スタート隊形（コース順）",
       "caption": "スリット（スタートライン）を通ったときの並び。上が1コース、線に近いほど早いスタート",
@@ -459,7 +512,9 @@
     "inCaution": "イン崩れ",
     "motor": "モーター",
     "meet": "今節",
+    "venue": "会場",
     "beforeInfo": "直前情報",
+    "exhibitedBadge": "展示済",
     "beforeInfoSub": "進入・展示",
     "subOpen": "（",
     "subClose": "）",
@@ -772,9 +827,12 @@
         },
         "wind": {
           "heading": "今日の風・波（風{{wind}}m・波{{wave}}cm）に近いレースでは（展示の時点）",
-          "sub": "この欄だけは、範囲をそろえると件数が足りないので、{{venue}}の全レースから出している。比べる相手（点線）も{{venue}}の全レース",
+          "sub": "この欄だけは、範囲をそろえると件数が足りないので、{{venue}}の全レースから出している。風を問わない割合（点線）も同じ{{venue}}の全レース",
           "row": "{{rate}}（風を問わず{{all}}）",
           "foot": "{{venue}}で風{{band}}だったレースで、各艇番が{{finish}}割合（{{n}}レース）。点線は{{venue}}の全レース。風は速さだけで分けている（追い風・向かい風は区別していない）。過去レースの風・波は発走時の記録で、今日の値は展示時点",
+          "footShort": "{{venue}}で風{{band}}だったレースで、各艇番が{{finish}}割合（{{n}}レース）。点線は{{venue}}の全レース",
+          "footWaveShort": "{{venue}}で{{band}}だったレースで、各艇番が{{finish}}割合（{{n}}レース）。点線は{{venue}}の全レース",
+          "hintSameAsWind": "{{reading}}。{{windOnly}}",
           "pre": "今日の風・波は、展示の後に出る",
           "bands": {
             "0-1": "0〜1m",
@@ -1186,7 +1244,7 @@
         "otherHint": "上の棒かソナーの図の扇を押すと、その艇が勝ったとき、ほかの艇はどうだったかが出る",
         "otherTitle": "{{b}}号艇が勝った{{n}}件、ほかの艇は？",
         "otherHit": "{{b}}号艇が勝った",
-        "otherBase": "比べる相手: {{name}}（{{n}}件）",
+        "otherBase": "{{name}}（{{n}}件）",
         "otherBase1": "1号艇が勝たなかったレース",
         "otherBaseK": "1・{{b}}号艇以外が勝ったレース",
         "otherNone": "この{{n}}件では{{b}}号艇が勝ったレースは0件。スライダーで広げると見つかるかもしれない",
@@ -1232,7 +1290,7 @@
         "pickCompare": "一覧で見比べる",
         "legendCenter": "中心ほど類似度が高い",
         "legendSector": "扇＝1着の艇",
-        "legendTap": "押す: 近い5件を下に並べる",
+        "legendTap": "押す: 近い5件を出す",
         "legendHold": "長押し: その1件の情報をその場で（パソコンはマウスを重ねる）",
         "keyErr": "件数が少ないときのぶれ幅（棒を押す）",
         "keyErrShort": "件数が少ないときのぶれ幅",
@@ -1347,15 +1405,15 @@
         "hintOther": "枠なり以外を選んでいる。この手がかりは枠なりのときのものなので、そのまま当てはまらない（STEP2の札も外している）",
         "hintSrc": "使う平均ST",
         "hintSrcs": {
-          "course": "このコース",
+          "course": "このコース（枠なり）",
           "overall": "全体"
         },
         "hintPicCourse": "各選手が、今日のコースで枠なりだったときの直近30走の平均ST（期間はおよそ半年〜1年）。点線は、{{venue}}でそのコースを走った全選手の平均（級別を問わない）。点線より右＝その平均より早い。",
         "hintPicOverall": "各選手の直近30走の平均ST（コースを問わない）。コースごとのスタートの違いがまざるので、点線は出していない。見るのは艇どうしの差。",
-        "hintFilled": "{{boats}}号艇はこのコースの走が5走未満なので、「全体」（コースを問わない平均ST）で埋めている。",
+        "hintFilled": "{{boats}}号艇はこのコース（枠なり）の走が5走未満なので、「全体」（コースを問わない平均ST）で埋めている。",
         "hintRowHead": "平均ST（秒）",
         "hintVenue": "{{venue}}で",
-        "hintVenueAll": "{{venue}}の全選手（コース別）",
+        "hintVenueAll": "{{venue}}の全選手（コース別・全期間）",
         "hintExh": "今日の展示",
         "hintStTrend": "選手ページのSTの推移",
         "hintStTrendLink": "{{boat}}号艇の選手のSTの推移（選手ページ）",
@@ -1530,12 +1588,12 @@
         "hintTagWaku": "枠なりの場合",
         "hintSrcAria": "このコースと全体の違い",
         "hintSrcDef": {
-          "course": "このコース＝今日のコースに入ったときだけの平均（コースの差が入らないので比べやすい）",
+          "course": "このコース（枠なり）＝枠なりのレースで今日のコースに入ったときだけの平均（コースの差が入らないので比べやすい）",
           "overall": "全体＝コースを問わない平均（スタートの位置の違いがまざる）"
         },
         "hintDownTag": "むしろなりにくい",
         "hintGo": "{{form}}の形でSTEP3・4を見る ›",
-        "hintTablePreview": "このコース・全体・会場・今日の展示の平均ST",
+        "hintTablePreview": "このコース（枠なり）・全体・会場・今日の展示の平均ST",
         "slitNoRate": "—",
         "slitStatAny": "{{n}}件 ・ 1号艇1着 {{b1}}",
         "slitStat": "{{p}}・{{n}}件 ・ 1号艇1着 {{b1}}",
@@ -1798,8 +1856,8 @@
       "breakdownItem": "{{key}} {{count}}回",
       "breakdownBoat": "{{boat}}号艇 {{count}}回",
       "listSep": "、",
-      "note": "比べた相手: {{layer}}（全国、{{period}}）",
-      "noteTruncated": "比べた相手: {{layer}}のうち、新しい{{n}}件（全国、{{period}}）",
+      "note": "集めたレース: {{layer}}（全国、{{period}}）",
+      "noteTruncated": "集めたレース: {{layer}}のうち、新しい{{n}}件（全国、{{period}}）",
       "lines": {
         "both": "定番は{{standard}}%以上、レアは{{rare}}%未満",
         "standard": "定番は{{standard}}%以上",
@@ -1844,10 +1902,9 @@
     "exhibitionChartEmpty": "展示タイムはまだ取得できていません",
     "secondsUnit": "秒",
     "detailTableTitle": "展示情報",
-    "bestLegend": "金の枠は6艇の中で最も良い値（同じ値は全部。「今節〜」の行は前走の値で比べます）。⚠は件数が少ない（6件未満）参考値で、最も良い値が⚠のときはどの艇にも付けません。展示ST・直線の行には付けません。",
-    "bestLegendNoMeet": "金の枠は6艇の中で最も良い値（同じ値は全部）。⚠は件数が少ない（6件未満）参考値で、最も良い値が⚠のときはどの艇にも付けません。展示ST・直線の行には付けません。",
+    "bestLegend": "金の枠は6艇の中で最も良い値で、当社の過去データで、その値の艇が艇番から見込む1着の率を上回ると確かめた行にだけ付けます（同じ値は全部。「今節〜」の行は前走の値で比べます）。⚠は件数が少ない（6件未満）参考値で、最も良い値が⚠のときはどの艇にも付けません。展示ST・直線の行には付けません。今節のまわり足・直線の行にも付けません。どちらも確かめましたが金の基準に届かないためです。半周ラップの行（今節も）は、測る会場が少なく確かめられていないので付けません。「今節〜」の行と展示タイムの括弧の横の（N走）は平均に使った走の数で、⚠は付けません（走の数がそのまま読めるため）。",
+    "bestLegendNoMeet": "金の枠は6艇の中で最も良い値で、当社の過去データで、その値の艇が艇番から見込む1着の率を上回ると確かめた行にだけ付けます（同じ値は全部）。⚠は件数が少ない（6件未満）参考値で、最も良い値が⚠のときはどの艇にも付けません。展示ST・直線の行には付けません。確かめましたが金の基準に届かないためです。半周ラップの行は、測る会場が少なく確かめられていないので付けません。",
     "turnTimeVenueNote": "この場のまわり足は会場独自の計測で、他場と値の水準が違います（11〜12秒台）。同じレースの中で比べてください。",
-    "positionTitle": "6艇の位置（左ほど速い）",
     "detailTableNote": "展示タイム1位勝率とこの枠からの進入コースは2025年12月以降（いずれも最大過去2年）の集計、今節展示情報はモーター使用開始後（今節）の推移です",
     "preExhibitionNote": "体重・調整重量は展示前の値です。チルトは展示航走の後に公開されます",
     "entryWeightFetchError": "出走表の体重を取得できませんでした",
@@ -1867,6 +1924,8 @@
     "exhibitionCourseMovedIn": "内へ",
     "exhibitionCourseMovedOut": "外へ",
     "exhibitionAbsent": "欠場",
+    "entryMovedNote": "展示で進入が変わった艇があります。",
+    "entryMovedLink": "見方はこちら",
     "exhibitionCourseOutOfRange": "展示進入（スタート展示のコース）は2026年9月21日以降のレースから表示しています",
     "exhibitionCourseSource": "展示進入の出典: BOAT RACE オフィシャルウェブサイト（直前情報）",
     "rawValuesNote": "出典の値をそのまま表示しています（要約・改変・再配布はしていません）。最新の内容は各出典でご確認ください。",
@@ -1879,6 +1938,7 @@
     "rowMeetOriTurn": "今節まわり足",
     "rowMeetOriStraight": "今節直線",
     "sampleCount": "(n={{n}})",
+    "avgRuns": "（{{n}}走）",
     "noFastestExhibition": "展示1位の実績なし",
     "winRateAbbrev": "1着",
     "top2RateAbbrev": "2連対",
@@ -1913,7 +1973,23 @@
     "meetFormLegend": "点の数字＝着順",
     "meetFormLegendAvg": "破線＝その日の会場平均",
     "meetFormLegendCourse": "色の付いた進入＝枠と違う進入",
-    "meetFormFinishFailed": "着順を取得できませんでした"
+    "meetFormFinishFailed": "着順を取得できませんでした",
+    "bestLegendLine": "金の枠＝1着との関係を確かめた行で6艇の最も良い値（付かない行の理由は「展示情報」の「?」）",
+    "startFormationTitle": "スタート展示の並び（コース順）",
+    "startFormationCaption": "スタート展示でスリット（スタートライン）を通ったときの並び。上が1コース、線に近いほど早いスタート。展示の F・出遅れは本番のフライング・出遅れとは別で、出走資格を失わない",
+    "rowReliabilityUpper": "展示タイム1〜2位→3着内",
+    "rowReliabilityLower": "展示タイム5〜6位→3着内",
+    "rowStGap": "本番ST−展示ST",
+    "reliabilityRuns": "{{n}}走中{{in3}}回",
+    "reliabilityTrendLink": "推移›",
+    "reliabilityRunsOnly": "{{n}}走",
+    "reliabilityFailed": "取得できません",
+    "stGapLater": "本番が遅め",
+    "stGapEarlier": "本番が早め",
+    "stGapSame": "差なし",
+    "rowReliabilityUpperShort": "展示T上位→3着内",
+    "rowReliabilityLowerShort": "展示T下位→3着内",
+    "rowStGapShort": "ST差"
   },
   "pitReport": {
     "source": "出典: BOAT RACE オフィシャルウェブサイト ピットレポート",
@@ -1937,6 +2013,7 @@
     "originalLanguageNote": ""
   },
   "oddsList": {
+    "myNotice": "オッズは参考値で、結果を保証するものではありません。",
     "subtitle": "券種を切り替えて全組み合わせのオッズを確認できます。オッズをタップすると推移を表示します",
     "loading": "オッズを読み込み中...",
     "disclaimer": "掲載しているオッズはスクレイピングによる取得値（参考値）です。実際の投票内容は必ず主催者（BOATRACE公式サイト等）が発行するものと照合してください",
@@ -2041,16 +2118,19 @@
     "compareSubSeriesExcluded": "同じ優勝戦をめざすのは{{all}}人（順位の対象は{{total}}人。下に名前を出した{{excluded}}人を除く）。",
     "compareSubSeries": "同じ優勝戦をめざすのは{{total}}人。",
     "borderLine": "準優の目安は{{slots}}位（{{rate}}）。",
+    "borderLineDotted": "{{goal}}の目安は{{slots}}位（{{rate}}）＝青い点線。",
     "rankTiedTitle": "同率{{tied}}人",
     "pretestCell": "{{time}}（{{rank}}位）",
     "rowHint": "行をタップすると、下の詳細がその選手に変わります。",
-    "bestLegend": "金の枠は6艇の中で最も良い値（同じ値は全部）。",
+    "bestLegend": "金の枠は6艇の中で最も良い値で、当社の過去データで、その値の艇が艇番から見込む1着の率を上回ると確かめた行にだけ付けます（同じ値は全部）。",
     "bestLegendWarn": "得点率・節内順位で最も良い値が走数の少ない⚠の艇のときは、その列はどの艇にも付けません。",
     "classTitle": "級別",
     "finishSeparator": "・",
     "finishDq": "失",
     "finishAbsent": "欠",
     "smallSampleLegend": "⚠ は3走未満（得点率がまだ荒い）。",
+    "smallSampleLegendShort": "⚠＝3走未満。",
+    "countLineOwnCalc": "順位は当社計算。",
     "finishLabel": "着順",
     "finishLabelPrelim": "予選の着順",
     "borderNote": "青い点線より上が準優の目安内（番組は未定のため確定ではありません）。",
@@ -2059,6 +2139,15 @@
     "seriesSplitNote": "この節はＷ優勝戦で、勝ち上がりが2つに分かれています（節全体は{{meetTotal}}人）。節内順位と準優の目安は、この6艇と同じ優勝戦をめざす選手の中で出しています。",
     "seriesSplitNoteNoBorder": "この節はＷ優勝戦で、勝ち上がりが2つに分かれています（節全体は{{meetTotal}}人）。節内順位は、この6艇と同じ優勝戦をめざす選手の中で出しています。",
     "seriesMixedNote": "この節はＷ優勝戦で勝ち上がりが2つに分かれていますが、このレースは両方の選手が乗っているため、節内順位は節全体の{{total}}人で出しています。",
+    "jointSplitNote": "この節はSGとG2の併催で、順位は開催ごとに分かれています（節全体は{{meetTotal}}人）。節内順位と準優の目安は、この6艇と同じ開催の選手の中で出しています。",
+    "jointSplitNoteFinal": "この節はSGとG2の併催で、順位は開催ごとに分かれています（節全体は{{meetTotal}}人）。節内順位と優勝戦の目安は、この6艇と同じ開催の選手の中で出しています。",
+    "jointSplitNoteNoBorder": "この節はSGとG2の併催で、順位は開催ごとに分かれています（節全体は{{meetTotal}}人）。節内順位は、この6艇と同じ開催の選手の中で出しています。",
+    "borderLineFinal": "優勝戦の目安は{{slots}}位（{{rate}}）。",
+    "borderNoteFinal": "青い点線より上が優勝戦の目安内（番組は未定のため確定ではありません）。",
+    "borderNoneInTableFinal": "この6艇に優勝戦の目安内の選手はいません（番組は未定のため確定ではありません）。",
+    "borderPendingFinal": "優勝戦の目安は、同じ開催の選手が全員1走してから出します。",
+    "forecastNoteFinal": "色が付いたセルは、今日その着順を取れば、今日の終わりに優勝戦の目安（{{slots}}位＝{{rate}}）以上にいる見込みという意味です。翌日も予選がある日は、優勝戦の出場が決まるわけではありません。今日の予選が2走以上残っている選手は、1走の着順だけでは決まらないので色を付けません。必要得点は目安に届くのに要る得点で、今日の番組が出ている予選の走だけで出しています（翌日も予選があれば変わります）。",
+    "forecastRateBlueNoteFinal": "得点率の列の青い数字は、今の得点率で優勝戦の目安以上の選手です。今日の着順で下がることがあるので、必要得点の列と合わせて見てください。",
     "rankSourceNote": "節内順位は当社計算です。順位から外すのは、予選が終わるまでに今節F（フライング）を切った選手（賞典除外）と、途中で帰った選手（前の日まで走っていたのに、その日に1走も組まれていない選手）です。",
     "rankSourceNoteAfterPrelim": "予選が終わった後のFでは順位から外しませんが、予選の後に帰った選手は外します（どちらも公式と同じ扱い）。そのため予選が終わった後でも、途中で帰った選手が出ると下の順位が繰り上がることがあります。",
     "rankSourceNoteOfficial": "得点率・節内順位は公式の得点率一覧（予選終了時点）の値です。減点・賞典除外・途中帰郷も公式のとおりに反映しています。予選中は公式の一覧がまだ出ないため当社計算になります。",
@@ -2078,13 +2167,20 @@
     "sparkTipFinish": "{{finish}}着",
     "sparkStMeta": "平均 {{avg}}（{{n}}走）／通常 {{base}}",
     "sparkStDiff": "差 {{diff}}",
+    "sparkPeriodRange": "{{from}}〜{{to}}",
+    "sparkPeriodMeet": "今節の平均 {{range}}（このレースの前まで）",
+    "sparkPeriodBase": "通常の平均 {{range}}・{{n}}走（今節を除く。F・L を除く）",
+    "sparkPeriodJoin": "／",
     "sparkExMetaRank": "前検 {{value}}（{{rank}}位）",
+    "sparkExMetaRankOf": "前検 {{value}}（{{total}}人中{{rank}}位）",
+    "sparkPretestOfNote": "。前検の「N人中」は、その日の公式の前検の表で、タイムがある選手の数です（欠場などでタイムが無い人は入りません）。SGとG2を同時に開く節は、公式の表が2つに分かれて順位が付くため、順位だけを出します",
     "compareTrendTitle": "6艇の今節の推移",
     "trendChartRange": "横軸は日付（{{from}}〜{{to}}）。1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。右端の札の数字は各艇の前走の値です。",
     "trendChartRangeOneDay": "横軸は日付（{{day}}）。1日に2走した選手は左右にずらしています。右端の札の数字は各艇の前走の値です。",
     "trendAxisLabel": "横軸は日付",
     "trendPeriod": "今節の{{from}}〜{{to}}（このレースの前まで）",
     "trendPeriodOneDay": "今節の{{day}}（このレースの前まで）",
+    "runsTitle": "今節の走",
     "trendChartNote": "6艇を同じ物差しで重ね、選んだ艇を太く描きます。点の中の数字はその走の着順です（金は1着）。値の無い走（F＝フライング、欠＝欠場、転・落・妨などは公式の表記）は点でなく図の上の帯に記号で出ます。点を押すと、その走の値とレース詳細への案内が出ます。",
     "compareTrendSt": "ST",
     "compareTrendEx": "展示",
@@ -2105,6 +2201,9 @@
     "forecastRankHeader": "{{rank}}着",
     "forecastNote": "色が付いたセルは、今日その着順を取れば、今日の終わりに準優の目安（{{slots}}位＝{{rate}}）以上にいる見込みという意味です。翌日も予選がある日は、準優が決まるわけではありません。今日の予選が2走以上残っている選手は、1走の着順だけでは決まらないので色を付けません。必要得点は目安に届くのに要る得点で、今日の番組が出ている予選の走だけで数えます（翌日も予選があれば変わります）。",
     "forecastNoteNoBorder": "その着順を取った場合の得点率です。無事故完走が前提です",
+    "forecastLegend": "色＝その着なら{{goal}}の目安{{rate}}以上／青＝今すでに目安以上",
+    "forecastGoal": "準優",
+    "forecastGoalFinal": "優勝戦",
     "forecastRateBlueNote": "得点率の列の青い数字は、今の得点率で準優の目安以上の選手です。今日の着順で下がることがあるので、必要得点の列と合わせて見てください。",
     "colNeeded": "必要得点",
     "neededPoints": "{{points}}",
@@ -2130,6 +2229,7 @@
     "postPrelimFlyingNote": "順位の下の「予選後F」は、予選が終わった後のレースでフライングを切った選手です。公式も予選の順位はそのまま残すので、上の「順位の対象」に含めています。",
     "trendStAvg": "平均{{avg}}・{{rank}}位（{{n}}走）",
     "trendStAvgTooFew": "{{n}}走のため出さない",
+    "trendStAvgTooFewSubject": "平均STは{{n}}走のため出さない",
     "trendStAvgNote": "今節平均ST（フライングの走は除く）と6艇の中の速い順。3走未満は出しません。今節の平均STの効き目は未検証の参考の値です。"
   },
   "basicInfo": {
@@ -2185,7 +2285,7 @@
       "winRateNote": "💡 出走表の全国勝率（今の値の全国・全レース）は直近の成績から算出した値で、右端の期とは一致しません。",
       "winRateNotYet": "右端の次の期（{{from}}〜{{to}}）はまだ取り込んでいません。",
       "officialStLine": "公式の平均ST {{value}}（{{from}}〜{{to}}）",
-      "tipStRank": "（6艇中{{rank}}番目）",
+      "tipStRank": "（6艇中{{rank}}番目に早い）",
       "tipValueRun": "{{metric}} {{value}}"
     },
     "title": "選手の成績比較",
@@ -2261,6 +2361,7 @@
     "conditionsNote": "条件ごとの{{metric}}（当社集計・取得できる全期間）。上のバー（公式）とは一致しません",
     "conditionsNoteFiltered": "条件ごとの{{metric}}（当社集計・絞り込みにかかわらず全期間）。上のバーとは一致しないことがあります",
     "accidentPeriodOpen": "{{from}}〜",
+    "racecardRatePeriod": "勝率・2連率・3連率 全国 {{national}}〜節の前日、当地 {{local}}〜前検日の前日（今節を含まない）／平均ST {{avgFrom}}〜{{avgTo}}",
     "conditions": {
       "national": "全国",
       "local": "当地",
@@ -2298,6 +2399,7 @@
     "periodFallbackNote": "※前期（{{from}}〜{{to}}）の成績をまだ取り込んでいないため、前々期を表示しています",
     "accidentHeading": "今期の事故率（目安）",
     "periodNowTitle": "出走表の値（全国）",
+    "periodNowWindow": "節の初日の月を含む6か月（その月の5か月前の1日から今節の前まで）",
     "periodWinRate": "勝率 {{value}}",
     "periodTop2Rate": "2連対率 {{value}}",
     "periodRecentCounts": "優出 {{finals}}回・優勝 {{wins}}回",
@@ -2332,7 +2434,8 @@
     "periodOfficialNoLocalSt": "公式の平均STは全国の値だけ（当地の値は公式に無い）"
   },
   "wakuInfo": {
-    "note": "選手を選ぶと、その選手がこのレースで入る想定コースでの成績を期間・条件ごとに比較できます。表の左端の期間名を押すとそのコースの直近10走の着順が開きます。全コース（1〜6）の比較は表の下の折りたたみから開けます。成績は、このレースより前の走で集計します（直近3ヶ月・直近1ヶ月は、このレースの日から数えます）。",
+    "note": "選手を選ぶと、その選手の想定コースでの成績を期間・条件ごとに比べられます。成績は、このレースより前の走で集計します。",
+    "noteMore": "表の左端の期間名を押すと、そのコースの直近10走の着順が開きます。全コース（1〜6）の比較は表の下の折りたたみから開けます。直近3ヶ月・直近1ヶ月は、このレースの日から数えます。",
     "venueStatsLatestNote": "最新の集計です（レース日の値ではありません）",
     "boatLabel": "選手（艇番）",
     "metricLabel": "指標",
@@ -2343,16 +2446,14 @@
     },
     "loading": "読み込み中...",
     "sampleCount": "(n={{n}})",
+    "cellRunsOf": "{{n}}走中",
     "outOfPlace": "外",
     "todayBadge": "本レースの艇番",
     "noData": "データがありません",
     "noRecentFinishes": "この枠番での出走履歴がありません",
     "fetchError": "直近10走を取得できませんでした。時間をおいて再度お試しください",
     "recentFinishesNote": "{{course}}コース（実際に進入したコース）から出走した直近10走",
-    "kimariteTitle": "決まり手傾向（全艇・直近90日）",
-    "kimariteTotal": "この会場の1着 {{n}}レースの決まり手",
     "venueStatsAsOfToday": "※最新の集計です（期間 {{start}}〜{{end}}）。このレースの日の時点の値ではありません",
-    "kimariteCaveat": "※この会場での全レース・全艇を合算した決まり手の発生割合です（選手個人の実績ではありません）",
     "gridTitle": "コース別成績",
     "detailTitle": "選手のコース別成績",
     "gridSubtitle": "実進入コース基準。セルをタップするとそのコースの直近10走が開きます",
@@ -2367,12 +2468,23 @@
       "recent3": "直近3期"
     },
     "smallSampleTitle": "サンプルが少ないため参考値です",
+    "nationalRow": "全選手の{{course}}コース（直近3期）",
+    "nationalRowGrid": "全選手（直近3期）",
+    "nationalRowAll": "全選手の{{course}}コース（全期間）",
+    "nationalRowGridAll": "全選手（全期間）",
+    "nationalRowError": "全選手の値を取得できませんでした",
+    "nationalRowPeriod": "{{from}}〜{{to}}（当社データ、このレースの日を含まない）",
     "gridTitleWithMetric": "コース別成績：{{metric}}",
     "todayMark": "想定",
     "todayCourseHeading": "このレースの想定進入：{{course}}コース",
     "wakuNariAssumption": "※枠なり進入時",
+    "todayCourseFromExhibition": "※展示進入のコース",
     "periodAll": "当社データで確認できる全ての走（2025年12月以降、最大過去2年）",
     "wakuNariRate": "この選手の枠なり進入率は{{rate}}％（直近{{n}}走）",
+    "wakuNariBase": "。全選手で枠の出方をそろえると{{base}}％",
+    "wakuNariBaseHigh": "（この選手のほうが多い）",
+    "wakuNariBaseLow": "（この選手のほうが少ない）",
+    "wakuNariBaseError": "全選手の枠なり進入率を取得できませんでした",
     "periodHeader": "期間・条件",
     "nHeader": "走数",
     "allCoursesFold": "全コース（1〜6）の成績を見る",
@@ -2402,7 +2514,12 @@
       "rowSashi": "差され",
       "value": "{{n}}走中{{count}}走",
       "valuePct": "（{{pct}}%）",
-      "fetchError": "1コースでの まくられ・差され を読み込めませんでした。"
+      "fetchError": "1コースでの まくられ・差され を読み込めませんでした。",
+      "rowMakurareNational": "全選手の1コースのまくられ（全国）",
+      "rowSashiNational": "全選手の1コースの差され（全国）",
+      "nationalRaces": "全級 {{races}}レース",
+      "periodWithNational": "本人 当社データ {{start}}〜{{end}}／全国 {{nfrom}}〜{{nto}}{{later}}",
+      "hintPeriodLater": "（全国は最新の集計で、このレースより後の走も入っています）"
     },
     "venueStatsPeriod": "{{start}}〜{{end}}",
     "nigashi": {
@@ -2414,9 +2531,17 @@
       "valuePct": "（{{pct}}%）",
       "baseline": "全国では、{{from}}〜{{to}}の2コースの走の{{pct}}%で1コースの艇が逃げています。",
       "baselineError": "全国の値を読み込めませんでした。",
+      "baselineLatest": "全国の値は最新の集計で、このレースより後の走も入っています。",
       "note1": "※割合の分母は、進入2コースで走った全ての走です。今日の2号艇が2コースに入るのは艇番どおりに入る想定で、前付けがあるレースでは実際の進入とずれます。",
       "note2": "※この走数では、選手どうしの値の差の大半は偶然のぶれです。選手の特徴を表す値ではありません。",
-      "fetchError": "2コースで逃げられた走を読み込めませんでした。"
+      "fetchError": "2コースで逃げられた走を読み込めませんでした。",
+      "rowNational": "全国の2コースの逃がし率",
+      "rate": "{{pct}}%",
+      "runs": "{{n}}走中{{count}}走",
+      "hintPeriod": "選手 当社データ {{from}}〜{{to}}／全国 {{bfrom}}〜{{bto}}",
+      "hintPeriodLater": "（全国は最新の集計で、このレースより後の走も入っています）",
+      "rowSelf": "の2コースの逃がし率",
+      "runsNational": "{{runs}}走"
     },
     "sixBoat": {
       "title": "6艇の選手本人のコース別成績",
@@ -2435,13 +2560,43 @@
       "avg": "平均{{value}}",
       "smallSampleTitle": "進入数が少ないため、率が偶然でぶれやすい",
       "noteDiff": "差＝全選手の同じコースの1着率との差（色は付けません）。同じタブの ST 考察は「同じ級別の平均」と比べています。",
-      "noteSample": "進入数が少ない艇（1コース10・2〜4コース30・5コース42・6コース67走未満）は、率が偶然でぶれやすいので、行の数字を灰色にして差を出しません。10走未満は率も出しません。",
-      "notePeriod": "直近3期＝公式の期別成績（5〜10月・11〜4月の集計）の公開済みの新しい3つ。選手ページの直近3期と同じ値です。行を選ぶと、その選手のコース別成績に切り替わります。同じタブの ST 考察は「同じ級別の平均」と比べています。",
+      "noteSample": "⚠ の艇は進入数が少なく、率が偶然でぶれやすいので、率を灰色にして差を出しません（1走なら率は 0 か 100 にしかなりません）。進入数は右の列に出しています。",
+      "noteSampleMore": "進入数が少ない艇は、1コース10・2〜4コース30・5コース42・6コース67走未満です。0走の行の「最多」は、同じ期間の1〜6コースの進入から集計し、合計が30走未満なら灰色にします。",
+      "notePeriod": "直近3期＝公式の期別成績（5〜10月・11〜4月の集計）の公開済みの新しい3つ。行を選ぶと、その選手のコース別成績に切り替わります。",
+      "notePeriodMore": "選手ページの直近3期と同じ値です。同じタブの ST 考察は「同じ級別の平均」と比べています。",
       "fetchError": "直近3期のコース別成績を読み込めませんでした。",
       "skippedPeriod": "出走のない期を除く",
       "periodLabel": "期間",
-      "noteLocal": "当地＝当社データ（2025年12月以降）のうち、この会場で実際に進入したコース別の成績。差＝この会場の同じコースの1着率との差（色は付けません）。行を選ぶと、その選手のコース別成績に切り替わります。",
-      "localFetchError": "当地の成績を読み込めませんでした"
+      "noteLocal": "当地＝当社データ（2025年12月以降）のうち、この会場で実際に進入したコース別の成績。行を選ぶと、その選手のコース別成績に切り替わります。",
+      "noteLocalMore": "差＝この会場の同じコースの1着率との差（色は付けません）。",
+      "localFetchError": "当地の成績を読み込めませんでした",
+      "noPeriods": "公式の期別成績がまだ無い（新人など）",
+      "noLocalRuns": "当地の出走なし（2025年12月以降）",
+      "noEntryRecent": "{{course}}コースへの進入は0走",
+      "noEntryLocal": "当地で{{course}}コースへの進入は0走",
+      "courseSeparator": "・",
+      "oftenOne": "進入は{{course}}コースが最多（{{total}}走中{{n}}走）",
+      "oftenTie": "進入は{{courses}}コースが同数で最多（{{total}}走中各{{n}}走）"
+    },
+    "tenkai": {
+      "title": "展開の材料",
+      "hint": "想定コースごとに、その選手が過去にそのコースで走った走の事実です。\n棒は1着にした走の内訳（色は決まり手）。縦線は、本人が走った各走について、同じ会場・グレード・コースの走でまくり（1コースは逃げ）を決めた割合を平均した値です。2〜6コースは、棒の下のまくりだけの細い帯と比べます。まくり差し・差しには比べる平均がありません。\n展示タイム○位は、このレースの6艇の中での展示タイムの順位です。平均STは全コースの平均で、コース別ではありません。\nデータは2025年12月以降。30走未満は字を灰色・棒を斜線にしていて、偶然の幅が大きい値です。過去の数字を並べたもので、結果を保証するものではありません。",
+      "courseFromExhibition": "展示の進入で並べています",
+      "courseAssumed": "進入は枠なり（展示の進入が出たら入れ替わります）",
+      "exhibitionError": "展示の情報を取得できませんでした。進入は枠なりで並べています",
+      "tickLegend": "縦線: 本人が走った会場・グレード・コースでの全選手の平均（まくり。1コースは逃げ）",
+      "groupNige": "1コース　逃げた走（目盛り 0〜100%）",
+      "groupAttack": "2〜6コース　まくり・差し・まくり差しで1着にした走",
+      "groupScale": "（目盛り 0〜{{scale}}%）",
+      "course": "{{course}}コース",
+      "runs": "{{n}}走中{{count}}走",
+      "pct": "{{pct}}%",
+      "under30": "・30走未満",
+      "expected": "同じ条件の全選手 {{technique}} {{pct}}%",
+      "expectedError": "同じ条件の平均を取得できませんでした",
+      "empty": "2025年12月以降、{{course}}コースで走った記録がありません",
+      "fetchError": "この選手の走を取得できませんでした",
+      "foot": "対象は2025年12月以降の本人の走（実進入コース基準。実進入は翌日の昼ごろ入るので、直近の走は入らないことがあります）。同じ条件の平均は表の全期間の平均で、過去のレースを開いたときはそのレース以降の走も入ります。棒の内訳は逃げ・まくり・差し・まくり差しの1着だけで、抜き・恵まれの1着は入りません。"
     }
   },
   "raceHistoryTable": {
@@ -2458,6 +2613,32 @@
     "technique": "決まり手",
     "payout": "単勝配当",
     "payoutCell": "{{amount}}円",
+    "sum": {
+      "title": "節ごとの要約",
+      "scope": "節は表に出ている走の分、全体はこの一覧と同じ条件の全{{n}}走（平均は着順・STが付いた走）",
+      "winRate": "1着率",
+      "top3Rate": "3連対率",
+      "avgFinish": "平均着順",
+      "avgSt": "平均ST",
+      "runs": "{{n}}走",
+      "runsOf": "{{n}}走中{{k}}走",
+      "overall": "全体 {{v}}",
+      "partial": "この節は全{{total}}走のうち、このページの{{n}}走分（続きは前後のページ）",
+      "seqLabel": "着順（新しい順）",
+      "seqAria": "着順の並び（表と同じ新しい順）",
+      "thin": "薄い字は6走未満（参考値）。",
+      "absent": "欠場{{n}}走を含む。",
+      "rankedOut": "平均着順は着順が付かない走（F・失格・順位不明など）{{n}}走を除く。",
+      "overallTitle": "全体",
+      "overallRuns": "全{{n}}走",
+      "winOf": "{{n}}走中1着{{k}}回",
+      "top3Of": "{{n}}走中3着以内{{k}}走",
+      "continued": "この節の続きは次のページ（節は全{{total}}走）",
+      "continuedPrev": "前のページからの続き（節は全{{total}}走）",
+      "continuedBoth": "前のページからの続きで、次のページへも続く（節は全{{total}}走）",
+      "refBadge": "参考値",
+      "refNote": "参考値は、走数が少ない（6走未満）ため、偶然でぶれやすい値。"
+    },
     "grades": {
       "ippan": "一般戦",
       "G1": "G1",
@@ -2484,11 +2665,11 @@
     "shareCancelled": "🏁 龍神レーダー【{{date}}{{venue}}{{raceNo}}R】\n\nこのレースは中止になりました",
     "shareNoPrediction": "🏁 龍神レーダー【{{date}}{{venue}}{{raceNo}}R】\n\n出走表とデータ分析を無料で公開中",
     "sharePrediction": {
-      "v1": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n展開予測から分析した結果、この並びが来そう！\nデータ的にも期待できるかも👀",
-      "v2": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n1マーク展開予測とモーター性能を分析した結果、\nこの組み合わせに注目してます📊",
-      "v3": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n無料でここまで精度の高い予想が見られるのは嬉しい✨\n今日も当たりますように！",
-      "v4": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n展開予測から見て、この予想は信頼できそう！\n皆さんはどう思いますか？🤔",
-      "v5": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n最近的中率が上がってきてて嬉しい😊\nAIの予想、参考にしてみてください！"
+      "v1": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n展開予測とモーター性能は、レース詳細で見られます。\n出走表とデータ分析も無料で見られます",
+      "v2": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n展開予測・モーター・コースの傾向を並べて見られます📊\n詳しくは龍神レーダーで",
+      "v3": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\nAIの予想と根拠のデータを、無料で見られます",
+      "v4": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n予想の根拠になったデータを、レース詳細で確認できます\n皆さんはどう見ますか？🤔",
+      "v5": "🏁 龍神レーダー予想【{{date}}{{venue}}{{raceNo}}R】\n\nモデル: {{model}}\n本命: {{topPick}}号艇\n推奨: {{top3}}\n\n出走表・展開予測・過去のデータをまとめて見られます\nAIの予想は参考情報です"
     },
     "shareTurnHit": {
       "headAsPredicted": "🌊 展開予測的中！【{{date}}{{venue}}{{raceNo}}R】",
@@ -2500,11 +2681,11 @@
       "asPredicted": "予想通りの展開でした ✅",
       "closingWinner": "龍神レーダーで展開予測をチェック",
       "closing": {
-        "v1": "龍神レーダーで展開予測的中🎉\nAIの分析力に驚いてます！",
-        "v2": "龍神レーダーで展開予測的中🎉\n無料でこの精度はすごい！",
-        "v3": "龍神レーダーで展開予測的中🎉\nデータ分析の力を実感！",
-        "v4": "龍神レーダーで展開予測的中🎉\nまたAI予想が当たった！",
-        "v5": "龍神レーダーで展開予測的中🎉\n的中率の高さに満足してます！"
+        "v1": "龍神レーダーで展開予測をチェック",
+        "v2": "レース詳細で予想の根拠データも見られます",
+        "v3": "展開予測の結果は龍神レーダーで確認できます",
+        "v4": "出走表とデータ分析は龍神レーダーで",
+        "v5": "展開予測と実際の結果を並べて見られます"
       }
     },
     "shareInCaution": "🏁 龍神レーダー【{{date}}{{venue}}{{raceNo}}R】\n\nイン崩れ注意度 {{pct}}%（{{level}}）\n勝率差が同じくらいの全国の過去レース{{n}}件で、1号艇が1着を逃した割合\n{{disclaimer}}"
@@ -2534,12 +2715,12 @@
       "sonarWhere": "レース詳細の「龍神ソナー」タブ",
       "sonarQ1": "この並びのレースは、過去にどう決まったか",
       "sonarQ2": "1号艇が逃げ切れないとき、どの艇が来やすいか",
-      "assistWhere": "レース詳細の上の切り替え「思考アシスト」",
+      "assistWhere": "レース詳細の上部の切り替え「思考アシスト」",
       "assistQ1": "1着は堅いか、割れるか",
       "assistQ2": "軸にする艇と、相手をどう絞るか",
-      "step1": "上の一覧から、開催中の会場を選ぶ",
+      "step1": "このページの会場一覧から、開催中の会場を選ぶ",
       "step2": "レースの「{{button}}」を押す",
-      "step3": "「龍神ソナー」タブを開く。または上の「思考アシスト」に切り替える",
+      "step3": "「龍神ソナー」タブを開く。または、レース詳細の上部にある「思考アシスト」に切り替える",
       "step3SonarOnly": "「龍神ソナー」タブを開く",
       "venuesLink": "開催中の会場から選ぶ ↑",
       "disclaimer": "どちらも過去のレースと公式のデータを並べるもので、結果を保証するものではありません。",
@@ -2593,7 +2774,7 @@
     "finished": "⏱️ 終了",
     "viewPrediction": "データ分析を見る",
     "blogTitle": "ボートレース攻略ブログ",
-    "blogDesc": "予想のコツ、会場別攻略、データ分析手法など、勝率アップに役立つ情報をお届けします",
+    "blogDesc": "予想の読み方、会場別のデータの見方、データ分析の手法を解説する記事を集めました",
     "popularArticles": "注目記事",
     "newArticles": "新着記事",
     "viewAllPosts": "全てのブログ記事を見る →",
@@ -2616,6 +2797,9 @@
     "accept": "同意する",
     "reject": "拒否する"
   },
+  "adSlot": {
+    "label": "広告"
+  },
   "contactPage": {
     "formTitle": "お問い合わせフォーム"
   },
@@ -2631,7 +2815,7 @@
     "title": "ご意見・ご要望をお聞かせください",
     "lead": "欲しい機能や使いにくいところなどを書いてください。登録もログインも要りません。",
     "commentLabel": "内容",
-    "placeholder": "例: 出走表にモーターの直近の成績も並べてほしい",
+    "placeholder": "AI への質問ではなく、このサイトへのご意見を書いてください。例: 出走表にモーターの直近の成績も並べてほしい",
     "empty": "内容を書いてください",
     "count": "{{n}} / {{max}}",
     "kindLabel": "どんな内容ですか",
@@ -2803,12 +2987,54 @@
   },
   "raceSummary": {
     "title": "出走6艇",
-    "helpLabel": "イン屋の札"
+    "helpLabel": "イン屋の札",
+    "pcLegend": "勝率＝全国勝率、機＝モーター2連率",
+    "pcWinRate": "勝率",
+    "pcMotor": "機",
+    "pcFeedback": "ご意見・不具合を送る"
+  },
+  "raceNow": {
+    "title": "レースの今",
+    "resultTitle": "レースの結果",
+    "order": "着順",
+    "trifecta": "3連単",
+    "popularity": "（{{n}}番人気）",
+    "refund": "返還",
+    "refundNone": "なし",
+    "deadline": "締切",
+    "weather": "天候",
+    "wind": "風",
+    "wave": "波",
+    "noWeather": "気象は未取得"
+  },
+  "venuePcRail": {
+    "titleToday": "本日の12R",
+    "titleDate": "この日の12R",
+    "note": "右は締切の時刻、終わった回は 1-2-3",
+    "cancelled": "中止",
+    "next": "次 {{time}}"
   },
   "frontTaking": {
     "badge": "イン屋",
     "badgeAria": "イン屋（前付けの割合が高い選手）",
     "facts": "前付け {{runs}}走中{{taken}}走"
+  },
+  "racerLabels": {
+    "inya": "イン屋",
+    "rookie": "新人",
+    "local": "地元",
+    "rookieAria": "新人（{{year}}年目）",
+    "more": "ほかの札を{{n}}つ開く",
+    "help": {
+      "inya": "イン屋: 2〜6号艇で前付け（枠番より内のコースに入る走）が多い選手です。このレースより前の2年以内の、進入が記録された2〜6号艇の走が{{minRuns}}走以上あり、前付けが{{minRate}}%以上のときに付けます。過去の集計で、次のレースの進入を示すものではありません",
+      "rookie": "新人: 公式の登録期で、最新の期とその1つ前は1年目、2〜3期前は2年目です。1年目か2年目かは選手ページで分かります",
+      "local": "地元: 選手の所属支部が、このレース場のある県の支部の選手です"
+    }
+  },
+  "rookieBadge": {
+    "year": "{{year}}年目",
+    "aria": "新人（{{year}}年目）",
+    "more": "デビューからの年数の目安です。登録{{period}}期（公式の登録期）は、当サイトのデータで最新の期とその1つ前なら1年目、2〜3期前なら2年目です。5号艇・6号艇のアラートの「新人」（最初の出走から2年）とは対象が少し違います。新しい期の選手が入るまでは、札が1期ぶん長く出ることがあります"
   },
   "racerFrontTaking": {
     "title": "前付けの傾向",
@@ -2838,8 +3064,8 @@
     "venueOriginal": "会場独自のレース名"
   },
   "trendLegend": {
-    "pickHint": "図を押すと、その時点の値",
-    "runHint": "の選手の走。図を押すと、その時点の値"
+    "pickHint": "図を押すと、その時点の値が出る",
+    "runHint": "の選手の走。図を押すと、その時点の値が出る"
   },
   "raceCard": {
     "awaitingResult": "結果反映待ち",
@@ -2856,6 +3082,8 @@
       "titleSt": "6艇の公式の期ごとの平均ST（直近5期）",
       "titleTop2": "6艇の公式の期ごとの全国2連率（直近5期）",
       "top2Rate": "全国2連率",
+      "titleTop3": "6艇の公式の期ごとの全国3連率（直近5期）",
+      "top3Rate": "全国3連率",
       "avgSt": "平均ST",
       "faster": "↑早い",
       "gradeRow": "級（その期の成績で決まった級。太字は前の期から変化）",
@@ -2954,9 +3182,27 @@
     "rowExpectedCourseWinRate": "想定コース1着率",
     "expectedCourseWinRateNote": "直近3期・進入コース",
     "tableDisclaimer": "参考値であり、結果を保証するものではありません",
-    "localVsNational": "{{diff}}"
+    "localVsNational": "{{diff}}",
+    "nigeHintLater": "（全国は最新の集計で、このレースより後の走も入っています）",
+    "nigeHintNational": "／全国 {{from}}〜{{to}}",
+    "nigeHintPeriod": "選手本人 当社データ {{range}}（このレースより前）",
+    "nigeRuns": "{{n}}走中",
+    "nigeWinRate": "1着 {{pct}}%",
+    "nigeNoRuns": "走なし",
+    "rowNigashi": "逃がし率（2コース）",
+    "rowNigashiShort": "逃がし率（2コース）",
+    "rowNige": "逃げ率（1コース）",
+    "rowNigeShort": "逃げ率（1コース）",
+    "rowNigeNigashi": "逃げ率・逃がし率",
+    "rowNigeNigashiShort": "逃げ率・逃がし率",
+    "nigeNational": "({{pct}}%)"
+  },
+  "raceVenueTab": {
+    "title": "{{venue}}の特徴",
+    "pageLink": "会場ページ ›"
   },
   "venueTendency": {
+    "movedToVenueTab": "この会場の枠番別傾向・コース別成績は「会場」タブで見られます。<btn>会場タブを開く →</btn>",
     "title": "この会場の枠番別傾向",
     "note": "選手個人の実績ではなく、この会場・この枠番の過去傾向です",
     "lastUpdated": "集計基準 {{date}}時点（過去90日・前夜更新、当日結果は未反映）",
@@ -3011,7 +3257,64 @@
     "resultToggle": "AI用に結果つきでコピー",
     "resultBannerNote": "結果と払戻金を付けてコピーします。AI と材料と結果を見比べられます",
     "promptAxis": "{{lead}}軸を自分で決めるための材料として、1号艇が1着になる材料と1着を逃す材料を、データに沿って並べてください。",
-    "promptBets": "{{lead}}買い目を自分で決めるための材料として、1号艇が1着を逃すときの条件と、2着・3着に絡みそうな艇の特徴を、データに沿って整理してください。",
+    "promptBetsPicks": "{{lead}}{{ticket}}の買い目を{{shape}}組んでください。点数は{{points}}点以内です。{{aim}}答えは次の順にしてください。①1号艇が1着になる材料と逃す材料、2着・3着に絡みそうな艇を、データに沿って整理する ②買い目の一覧（流しは軸と相手、フォーメーションは着順ごとの艇の組で）と点数 ③各点を選んだ理由 ④この買い目が外れる条件。選んだ形で点数に収まらないときは、収まる近い形にして理由を書いてください。買う価値が低いレースなら、買い目を出さず見送りと答えてかまいません。結果やもうけを約束する言い方はしないでください。金額は、下の予算が書かれたときだけ、各点への配分の目安を出してください。払い戻しをそろえるための金額の計算はしないでください。\n予算（書き足すと配分の目安も出ます）: ",
+    "betsHeadingTicket": "券種",
+    "betsHeadingShape": "形",
+    "betsHeadingPoints": "点数",
+    "betsHeadingAim": "狙い",
+    "betsTicketTrifecta": "3連単",
+    "betsTicketTrio": "3連複",
+    "betsTicketExacta": "2連単",
+    "betsTicketQuinella": "2連複",
+    "betsTicketWin": "単勝",
+    "betsShapeAuto": "おまかせ",
+    "betsShapeBox": "ボックス",
+    "betsShapeNagashi": "流し",
+    "betsShapeFormation": "フォーメーション",
+    "betsShapeTextAuto": "データに合う形（ボックス・流し・フォーメーション）で",
+    "betsShapeTextBox": "ボックスで",
+    "betsShapeTextNagashi": "流しで",
+    "betsShapeTextFormation": "フォーメーションで",
+    "betsPoints": "{{n}}点",
+    "betsAimAny": "指定なし",
+    "betsAimSafe": "堅め",
+    "betsAimLongshot": "穴",
+    "betsAimTextSafe": "データ上で1着になりやすい艇を軸にした、堅めの組み立てにしてください。オッズがあれば人気も参考にしてください。",
+    "betsAimTextLongshot": "データ上の評価は高くなくても、条件しだいで上位に絡みそうな艇を入れた、穴の組み立てにしてください。オッズがあれば人気の薄い艇も候補にしてください。",
+    "promptBetsPlan": "{{lead}}{{ticket}}の買い目を{{shape}}組んでください。点数は{{points}}点以内です。{{aim}}答えは次の順にしてください。①1号艇が1着になる材料と逃す材料、2着・3着に絡みそうな艇を、データに沿って整理する ②買い目の一覧（流しは軸と相手、フォーメーションは着順ごとの艇の組で）と点数 ③各点を選んだ理由 ④この買い目が外れる条件。選んだ形で点数に収まらないときは、収まる近い形にして理由を書いてください。買う価値が低いレースなら、買い目を出さず見送りと答えてかまいません。結果やもうけを約束する言い方はしないでください。",
+    "betsMoneyPayout": "予算は{{budget}}円です。②の各点に、どの組で決まっても払戻がほぼ同じになる金額（100円単位、各点100円以上、合計は予算以内）を添え、使ったオッズと、その組で決まったときの払戻の目安も並べてください（均等払戻）。予算と各点100円以上を優先し、払戻をそろえきれない組や点数が収まらないときは、その旨を明記してください。計算には上のオッズを使い、オッズが無いときは金額を出さずにそう書いてください。決まっても払戻が賭けた合計を下回る組があれば明記してください。金額は目安で、計算を誤ることがあると添えてください。",
+    "betsMoneyEven": "予算は{{budget}}円です。②の各点に、同じ金額（100円単位、各点100円以上、合計は予算以内）を添えてください（均等買い）。予算が足りず点数が収まらないときは、その旨を明記してください。オッズがあれば、各点の払戻の目安を並べ、決まっても払戻が賭けた合計を下回る組を明記してください。",
+    "betsMoneyNone": "金額の配分は出さないでください。",
+    "betsHeadingBudget": "予算",
+    "betsHeadingAlloc": "配分",
+    "betsBudget": "{{amount}}円",
+    "betsBudgetInput": "予算（円、100円単位）",
+    "betsYen": "円",
+    "betsAllocPayout": "均等払戻",
+    "betsAllocEven": "均等買い",
+    "betsAllocNone": "金額は出さない",
+    "betsAllocPayoutNote": "均等払戻は、どの組で決まっても払戻がほぼ同じになる配分です。コピーした時刻のオッズを文に入れて AI に計算させます。オッズは締切まで変わり、AI の計算は誤ることがあります。払戻が賭けた合計を下回ることもあります。",
+    "oddsHeading": "## オッズ（{{ticket}}、{{time}}に取得。締切までに変わります。低い順）",
+    "betsAllocEvenNote": "均等買いは、各点に同じ金額を割り振ります。",
+    "betsBudgetOther": "その他",
+    "oddsHeadingFinal": "## オッズ（{{ticket}}、締切時の公式のオッズ。{{time}}に取得。低い順）",
+    "oddsBoat": "{{boat}}号艇",
+    "oddsUnavailable": "## オッズ（{{ticket}}）\n取得できませんでした。この文にオッズはありません。",
+    "cardsTitle": "AI に相談する文をコピー",
+    "cardsUsage": "押すと、その相談の文がコピーされます。ChatGPT・Gemini などの AI に貼って、続けて質問できます",
+    "cardDescAxis": "1着候補の材料と、逃す材料を並べる",
+    "cardDescTurn": "1マークの展開と注目艇",
+    "cardDescData": "貼ってから自分で聞く",
+    "cardBetsPoints": "{{n}}点以内",
+    "cardCopy": "コピー",
+    "bandDisclaimer": "結果を\n保証しません",
+    "chipHeadingCards": "相談の代わりに、この質問でコピー",
+    "cardDone": "コピー済み",
+    "scopeSwitch": "龍神の集計も入れる",
+    "scopeSwitchNote": "（進入の割合・今節の走・龍神ソナー）",
+    "betsChange": "買い目の条件を変える",
+    "otherCopies": "ほかのコピー",
+    "betsCopy": "この条件でコピー",
     "promptFlow": "{{lead}}水面の条件（「未取得」の項目は推測しないでください）も踏まえて、1マークでどんな展開になりそうかと、注目すべき艇を根拠とともに教えてください。",
     "promptData": "{{lead}}このあと質問します。",
     "promptQuestion": "{{lead}}{{question}}",
@@ -3162,7 +3465,20 @@
       "breakdownTitle": "勝ったときの決まり手（その枠の1着の中の内訳）",
       "smallNote": "1着が30回未満の枠は、割合でなく回数を棒に書いています",
       "tableToggle": "件数の表を開く（{{rows}}行）",
-      "countLabel": "{{count}}回"
+      "countLabel": "{{count}}回",
+      "allVenues": {
+        "viewLabel": "決まり手の見方",
+        "view_venue": "1会場の艇番ごと",
+        "view_all": "全会場を並べる",
+        "lead": "選んだ艇番が1着になったときの決まり手の内訳を、会場ごとに1行で並べています。棒は会場ごとに、その艇番の1着の回数を100%にしています。",
+        "laneLabel": "艇番",
+        "sortLabel": "並び",
+        "sortBy": "{{technique}}の多い順",
+        "sortVenue": "場コード順",
+        "rowLabel": "{{venue}} 1着{{count}}回",
+        "base": "{{n}}号艇・過去90日・{{venues}}会場（{{date}} 更新）。行の回数はその会場で{{n}}号艇が1着になった回数",
+        "smallNote": "1着が30回未満の会場は、割合でなく回数を棒に書き、並べ替えずに下にまとめています"
+      }
     },
     "lt": {
       "title": "💔 負け決まり手データ分析",
@@ -3229,6 +3545,7 @@
       "pretestRank": "{{rank}}位",
       "officialRate2Header": "公式2連率（節時点）",
       "venueRankHeader": "会場内順位",
+      "venueRankHeaderSub": "会場公式の​2連率順",
       "venueRankCell": "{{rank}}位",
       "venueRankCellTied": "{{rank}}位タイ",
       "venueRankTotal": "/{{total}}",
@@ -3236,6 +3553,8 @@
       "venueRankSourceNote": "出どころが違い、棒と順位は逆のことも",
       "motorRiderMixNote": "モーターの2連率には、乗った選手の実力も混ざります。",
       "venueRankPeriodEnd": "{{date}} 締め（会場公式サイトの値）",
+      "sourceShortNote": "※ 出典: BOAT RACE オフィシャルウェブサイト（前検・公式2連率）。2連率・3連率・機力指数は龍神レーダーの計算",
+      "sourceShortNotePast": "※ 出典: BOAT RACE オフィシャルウェブサイト（出走表時点）。公式が0の艇の率と機力指数は龍神レーダーの計算",
       "officialSourceNote": "※ 「前検」と「公式2連率（節時点）」は BOAT RACE オフィシャルウェブサイトの値をそのまま表示しています（節の開始時点で確定し、節の途中では変わりません）。「2連率」「3連率」「機力指数」は当社がモーターの入れ替えから数え直した値です。",
       "officialModeSourceNote": "※ 過去のレースでは、「2連率」「3連率」「前検」は出走表時点の BOAT RACE オフィシャルウェブサイトの値です。「機力指数」は一覧では当日のレースでのみ表示します（行を押すと、このレースの直前までの値が見られます）。",
       "venueColsPastNote": "{{venueCols}}は、そのレース日以前で最新の各会場公式サイトの値です。",
@@ -3252,6 +3571,19 @@
       "firstPlaceRunsOf": "{{n}}走中",
       "firstPlaceRateSource": "会場公式​の集計",
       "firstPlaceRateSourceSince": "会場公式​の集計（{{date}}〜）",
+      "listPeriodRate2Official": "2連率は入れ替えから節の初日まで（BOAT RACE公式の累計）。",
+      "listPeriodRate2Fresh": "2連率（※）は節時点でなく、入れ替え後からこのレースの直前まで（当サイト集計）。",
+      "listPeriodPowerIndexSince": "機力指数は{{date}}の入れ替え以降、このレースの直前まで。",
+      "listPeriodPowerIndex": "機力指数は入れ替え以降、このレースの直前まで。",
+      "listPeriodPowerIndexWindow": "機力指数は{{period}}のうち、このレースの直前まで。",
+      "listPeriodVenueSince": "{{items}}は会場公式サイトの集計（{{date}}〜）。",
+      "listPeriodVenue": "{{items}}は会場公式サイトの集計。",
+      "listPeriodItemSep": "・",
+      "listPeriodRate3Official": "3連率は入れ替えから節の初日まで（BOAT RACE公式の累計）。",
+      "listPeriodRate3Recalc": "3連率は機力指数と同じ期間。",
+      "listPeriodRate3Fresh": "3連率（※）は節時点でなく、入れ替え後からこのレースの直前まで（当サイト集計）。",
+      "listPeriodPretest": "前検は今節の前検日のタイムと順位。",
+      "listPeriodJoin": "{{rate2}}{{power}}{{rate3}}{{pretest}}{{venue}}",
       "championshipHistoryHeading": "優勝した日・選手",
       "championshipHistoryEmpty": "現行モーターの使用開始以降、優勝戦での1着記録はまだありません",
       "championshipHistoryUnknownGeneration": "現行モーターの使用開始日が取得できていないため、表示していません（入れ替え前の別モーターの記録が混ざるのを避けるため）",
@@ -3273,9 +3605,11 @@
       "periodClippedNote": "💡 {{date}}のモーター入れ替えより前は別のモーターのため、期間は{{date}}以降に限っています。",
       "powerIndexNote": "💡 機力指数は「このモーターに乗った過去のレースで実際に2着以内だったか」−「その時乗っていた選手自身の全国2連率」の差を全レース分平均した値です。プラスが大きいほど、乗った選手の実力を超えて走っているモーターと言えます。",
       "freshnessLabel": "モーター鮮度",
+      "officialSitePeriodRange": "{{start}}〜{{end}}（会場公式サイトの値。{{date}} 取得）",
+      "officialSitePeriodSinceSwap": "入れ替えから {{date}} 取得まで（会場公式サイトの値）",
       "freshnessRaceBadge": "{{raceCount}}走目",
       "freshnessMeetBadge": "{{meetCount}}節目",
-      "officialSnapshotNote": "💡 「モーター鮮度」「会場内順位」「1着率」「優出数」「優勝数」は会場公式サイトの値で、節の終わりにしか更新されません。そのため、下の機力指数・使用履歴（当サイトの集計、このレースの直前まで）と走数が合わないことがあります。",
+      "officialSnapshotNote": "💡 モーター鮮度・会場内順位・優出数・優勝数・1着率は会場公式サイトの値で、節の終わりにしか更新されないため、上の機力指数・下の使用履歴と走数が合わないことがあります。",
       "venueRankRoundingNote": "会場内順位に添えた2連率は会場公式サイトの値で、小数2桁目を切り捨てるため、一覧の2連率と0.1違うことがあります。",
       "legend2": "2連率",
       "legend3": "3連率",
@@ -3284,6 +3618,7 @@
       "legend3Official": "3連率（公式）",
       "rate1WithRuns": "{{rate}}%（{{n}}走）",
       "rateTrendHeadingWith1": "1着率・2連率・3連率の推移",
+      "rateTrendPeriodRange": "{{start}}〜{{end}}",
       "legend1Short": "1着率",
       "rateFrameLabel": "{{date}} の節の初日の値（前の節までの累計）",
       "trendHeading": "{{n}}号機の推移",
@@ -3295,6 +3630,12 @@
       "yAxis": "2連率・3連率 (%)",
       "exhibitionTrendHeading": "展示タイムの推移",
       "exhibitionLegend": "展示タイム",
+      "exhibitionLegendShort": "展示",
+      "exhibitionFrameLabel": "{{start}}〜{{end}} の節の平均（展示のあった{{n}}日）",
+      "exhibitionFrameLabelOneDay": "{{start}} の節（展示のあった1日）",
+      "exhibitionFrameLabelLatest": "{{start}}〜 の最新の節の平均（ここまで展示のあった{{n}}日）",
+      "exhibitionFrameDays": "各日（そのモーターのその日の1走目）: {{list}}",
+      "exhibitionUnit": "秒",
       "exhibitionYAxis": "展示タイム (秒)",
       "exhibitionTrendEmpty": "このモーターの展示タイムデータが見つかりません",
       "exhibitionTrendNote": "💡 同じモーターでも、整備や選手の使いこなしによって展示タイムが変化することがあります。数値が小さいほど速いタイムで、グラフは上ほど速くなるように描いています。",
@@ -3312,11 +3653,16 @@
         "neutral": "交換前後で大きな変化なし"
       },
       "partsHistoryEmpty": "このモーターの部品交換・プロペラ交換の記録は見つかりません",
-      "partsHistoryNote": "💡 部品交換・プロペラ交換は単独では機力低下のサインにも整備直後の好転サインにもなり得ます。交換前後の展示タイム平均を比較した目安を添えていますが、参考値であり結果を保証するものではありません。",
+      "partsHistoryNote": "💡 部品交換・プロペラ交換は単独では機力低下のサインにも整備直後の好転サインにもなり得ます。交換前後（最大3日ずつ）の展示タイムの平均を添えていますが、参考値であり結果を保証するものではありません。",
+      "partsExhibitionDiff": "展示タイム 交換前{{beforeDays}}日の平均 {{before}} → 交換後{{afterDays}}日の平均 {{after}}（{{diff}}）",
+      "partsExhibitionFaster": "{{sec}}秒速い",
+      "partsExhibitionSlower": "{{sec}}秒遅い",
+      "partsExhibitionSame": "差なし",
+      "partsExhibitionNone": "同じ節の前後の展示がそろわず、差は出していません",
       "note": "💡 表の行をクリックするとそのモーターの節ごとの推移が見られます。金枠の値は、このレースで公式2連率が最も高いモーターです。",
       "highlightNote": "💡 金枠の値は、このレースで公式2連率が最も高いモーターです。",
       "rowClickNote": "💡 表の行をクリックするとそのモーターの節ごとの推移が見られます。",
-      "bestCellNote": "ベージュの地は、その列で一番の値です。",
+      "bestCellNote": "金の枠は、6艇の前検タイムで最も速い値です（同じ値は全部）。",
       "focusedRowNote": "線で囲んだ行は、他のタブで選んでいる艇です。",
       "venueRankLabel": "会場内順位（会場公式の2連率）",
       "venueRankBadge": "{{rank}}位／{{total}}機中（{{value}}%）",
@@ -3331,6 +3677,7 @@
       "courseHeader": "コース",
       "exhibitionTrendHeader": "展示タイム（平均・推移、上ほど速い）",
       "wakuStatsExpand": "全6コースを表示",
+      "wakuStatsNoteShort": "「コース」はこのモーターが実際に進入した番号です。行をタップすると選手ごとの成績が見られます。強調の行は今日の艇番の位置で、前付けがあると変わります。",
       "wakuStatsNote": "💡 「コース」はこのモーターが実際に進入した番号です（進入コースデータが無い過去のレースは艇番をそのまま使用）。行をタップすると、そのコースでこのモーターを使った選手ごとの成績が見られます。強調する行は、今日の艇番を枠なりのコースとみなした位置です（前付けがあるレースでは実際の進入とずれます）。",
       "racerWakuBackLabel": "← コース別成績に戻る",
       "racerWakuHeading": "{{course}}コースでの選手別成績",
@@ -3348,7 +3695,8 @@
       "freshOwnExplain": "公式の2連率がまだ出ていないモーターです。このレースより前の、この場での走り（{{n}}走）から出した2連率です",
       "freshOwnExplainBoat": "{{boat}}号艇: {{explain}}",
       "freshOwnHint": "「※」を押すと、その数字の出どころが出ます。",
-      "freshPriorRuns": "前の節までの走り（{{n}}走）で出た数字",
+      "freshPriorRuns": "{{n}}走中",
+      "freshPriorRunsHint": "「N走中」は、入れ替えから日が浅い艇の公式の2連率が、前の節までの何走で出た数字かです。",
       "freshFirstMeetBanner": "{{venue}}は{{month}}月{{day}}日にモーターが新しくなりました。公式の2連率は次の節から入ります。それまでは、龍神レーダーがこの場での走りから出した数字を出します",
       "officialModeSourceNoteFresh": "※ 過去のレースでは、「2連率」「3連率」「前検」は出走表時点の BOAT RACE オフィシャルウェブサイトの値です。ただし公式の値が0のモーターの「2連率」「3連率」と、「機力指数」は、このレースより前の、この場での走りから龍神レーダーが出した値です。",
       "freshRate2Header": "2連率（節時点）",
@@ -3362,7 +3710,7 @@
         "nowHint": {
           "clipped": "入れ替えより前は別のモーターのため、入れ替え以降の走だけを使っています。",
           "rowClick": "表の行を押すと、そのモーターの節ごとの推移が見られます。",
-          "best": "ベージュの地は、その列で一番の値です。"
+          "best": "金の枠は、6艇の前検タイムで最も速い値です（同じ値は全部）。"
         },
         "titleShort": {
           "top1Rate": "1着率の推移",
@@ -3427,7 +3775,7 @@
         "periodRate1": "入れ替えからの通算（各点はその節の初日より前の着順から当サイトが出した1着率。右の端は最後の点の値を今日まで延ばしたもので、2連率と同じく今の節の成績は入らない）",
         "periodExhibitionDiff": "その節の初日より前の直近30走（24走たまってから描く。右の端は今日の値）"
       },
-      "rateGap": "{{diff}}・{{rank}}位"
+      "rateGap": "{{diff}}・​{{total}}基中{{rank}}位"
     },
     "motorRanking": {
       "title": "🏁 モーターランキング",
@@ -3449,15 +3797,22 @@
       "raceCount": "{{n}}走"
     },
     "racerForm": {
-      "title": "📈 選手調子",
+      "title": "📈 6選手の勝率の変化",
       "description": "本日開催中のレースを選ぶと、各選手の現在の全国勝率と約90日前時点の全国勝率を比較し、調子が上昇/下降しているかがわかります。",
+      "descriptionBars": "本日開催中のレースを選ぶと、各選手の現在の全国勝率と約90日前の全国勝率の差を並べます。",
       "currentWinRateHeader": "現在の全国勝率",
       "past90Header": "約90日前",
       "deltaHeader": "変化",
       "legendNational": "全国勝率",
       "legendLocal": "当地勝率",
       "yAxis": "勝率",
-      "note": "💡 表の行をクリックするとその選手の節ごとの全国勝率・当地勝率の推移が見られます。「約90日前」は当該時期にデータが存在する場合のみ表示されます。データなしの選手は新人選手・移籍直後等が考えられます。"
+      "note": "💡 表の行をクリックするとその選手の節ごとの全国勝率・当地勝率の推移が見られます。「約90日前」は当該時期にデータが存在する場合のみ表示されます。データなしの選手は新人選手・移籍直後等が考えられます。",
+      "barsTitle": "全国勝率の変化（約90日前→現在）",
+      "axisLabel": "← 下がった ｜ 上がった →",
+      "currentShort": "現在",
+      "pastShort": "約90日前 {{rate}}",
+      "noteBars": "💡 選手の名前を押すと、その選手の節ごとの全国勝率・当地勝率の推移が見られます。「約90日前」は当該時期にデータが存在する場合のみ表示されます。データなしの選手は新人選手・移籍直後等が考えられます。",
+      "formRankingLink": "本日出走の全選手の全国勝率の変化（上がった10人・下がった10人）を見る →"
     },
     "formRanking": {
       "title": "↕️ 本日出走する選手の勝率の変化",
@@ -3469,7 +3824,7 @@
       "barFall": "← 下がった幅",
       "pastNow": "約90日前 → 現在",
       "empty": "対象データがありません",
-      "note": "💡 選手名をクリックすると、その選手が出走する本日のレースの「選手調子」タブで詳細を確認できます。「約90日前」は当該時期にデータが存在する選手のみ表の対象です。デビュー直後の新人選手は勝率0.00からの上昇となり「上がった10人」に出やすいため、その点にご注意ください。"
+      "note": "💡 選手名をクリックすると、その選手が出走する本日のレースの「6選手の勝率の変化」タブで詳細を確認できます。「約90日前」は当該時期にデータが存在する選手のみ表の対象です。デビュー直後の新人選手は勝率0.00からの上昇となり「上がった10人」に出やすいため、その点にご注意ください。"
     },
     "st": {
       "title": "⏱️ 展示ST/本番STのズレ",
@@ -3488,6 +3843,13 @@
       "avgTimeHeader": "過去の平均展示タイム",
       "legend": "展示タイム",
       "yAxis": "展示タイム（秒）",
+      "backToRace": "← このレースの直前情報に戻る",
+      "finishNote": "縦軸は上ほど展示が速い。点は塗り＝3着以内、白抜き＝4〜6着（F・L・欠場は点なし）。この選手の過去90日の実績で、今後を保証するものではありません",
+      "reliabilityValue": "{{pct}}%（{{n}}走中{{in3}}回）",
+      "reliabilityRunsOnly": "—（{{n}}走）",
+      "stGapHeading": "展示STと本番ST（走ごと）",
+      "stGapMean": "本番−展示の平均は{{value}}秒（{{note}}、{{n}}走）",
+      "stGapNone": "走数が足りず平均は出していません（{{n}}走。30走以上で出します）",
       "note": "💡 表の行をクリックするとその選手の展示タイムの推移が見られます。ハイライトされた行はこのレースで最も過去の平均展示タイムが速い選手です。展示タイムは会場によって出方が違うため、推移の点を押してどの会場の走かを確かめてください。"
     },
     "techProfile": {
@@ -3576,7 +3938,7 @@
   "analysisPage": {
     "meta": {
       "title": "競艇・ボートレースのデータ分析ツール（無料18種） - 龍神レーダー",
-      "description": "競艇（ボートレース）の出目分布・決まり手・モーター調子・選手調子・展示タイム・スタート・回収率など18種類のデータ分析を無料で。全24会場・レースごとの傾向を確認し、舟券の買い目選定や除外判断の根拠に使えます。"
+      "description": "競艇（ボートレース）の出目分布・決まり手・モーター調子・6選手の勝率の変化・展示タイム・スタート・回収率など18種類のデータ分析を無料で。全24会場・レースごとの傾向を確認し、舟券の買い目選定や除外判断の根拠に使えます。"
     },
     "h1": "📊 データ分析ツール",
     "subtitle": "会場・モーター・選手・スタートの傾向を20種のデータで見られます",
@@ -3589,7 +3951,7 @@
       "technique": "🎯 決まり手",
       "motor": "🔧 モーター調子",
       "motorranking": "🏁 モーターランキング",
-      "racer": "📈 選手調子",
+      "racer": "📈 6選手の勝率の変化",
       "st": "⏱️ STのズレ",
       "topstart": "🚀 トップスタート",
       "losing": "💔 負け決まり手",
@@ -3626,7 +3988,7 @@
         "description": "会場の全モーターを2連率・優出・優勝・前検タイムで並べたランキング"
       },
       "racer": {
-        "name": "選手調子",
+        "name": "6選手の勝率の変化",
         "description": "出走選手の全国勝率が直近90日でどう変化しているかを分析"
       },
       "st": {
@@ -3679,7 +4041,7 @@
       },
       "venuegrade": {
         "name": "会場×グレード分析",
-        "description": "会場別に、レースのグレード（一般戦/G3/G2/G1/SG）ごとの艇番別勝率・連対率等を比較"
+        "description": "会場別に、レースのグレード（一般戦/G3/G2/G1/SG）ごとの艇番別1着率・連対率等を比較"
       },
       "volatility": {
         "name": "イン崩れ指数の実績",
@@ -3767,7 +4129,7 @@
         ]
       },
       "racer": {
-        "title": "選手調子について",
+        "title": "6選手の勝率の変化について",
         "dataView": "選手の全国勝率は期（開催）単位で更新されます。現在の勝率と約90日前時点の勝率を比較することで、選手の調子が上昇/下降しているかを判断する材料になります。",
         "tips": [
           {
@@ -3913,7 +4275,7 @@
         "dataView": "本日出走する全選手を対象に、現在の全国勝率と約90日前時点の全国勝率を比較し、変化量（delta）が大きい上位10人を、上がった10人・下がった10人の2つで表示しています。",
         "tips": [
           {
-            "text": "選手名をクリックすると、その選手が出走する本日のレースの「選手調子」タブで詳細を確認できます"
+            "text": "選手名をクリックすると、その選手が出走する本日のレースの「6選手の勝率の変化」タブで詳細を確認できます"
           },
           {
             "text": "デビュー直後の新人選手は勝率0.00からの上昇となり、「上がった10人」に出やすい点に注意してください"
@@ -4045,11 +4407,11 @@
       },
       "allvenues": {
         "title": "全国・全場の表について",
-        "dataView": "直近90日のレース結果から、24会場の3連単の出目（1-2-3 の率と、それを除く上位2つ）と、1着の決まり手の割合を、全国の行と並べています。毎日更新します。",
+        "dataView": "24会場の3連単の出目（直近90日。1-2-3 の率と、それを除く上位2つ）と、1着の決まり手の割合（直近1年）を、全国の行と並べています。毎日更新します。",
         "tips": [
           {
             "strong": "全国の行",
-            "text": " = 比べる相手。会場ごとのレース数を1回ずつ足した合計"
+            "text": " = 24会場を合わせた行（各会場の行と並べて見る）。会場ごとのレース数を1回ずつ足した合計"
           },
           {
             "strong": "枠の付いた決まり手",
@@ -4109,7 +4471,8 @@
       "jumpSlit": "スリットの表へ ↓",
       "technique": {
         "title": "全場の決まり手",
-        "caption": "1着の決まり手の割合（%）。恵まれは回数。太字と札（pt）は、その会場を除く全国との差が偶然では説明しにくいほど大きい所（逃げ・まくり・まくり差しだけ）。会場名から、その会場の決まり手タブへ",
+        "cond": "直近1年・{{n}}会場",
+        "caption": "1着の決まり手の割合（%）。恵まれは回数。太字と札（pt）は、その会場を除く全国との差が偶然では説明しにくいほど大きい所（逃げ・まくり・まくり差しだけ）。会場名から、その会場の決まり手タブ（過去90日）へ",
         "times": "{{n}}回",
         "note": "中止・不成立・決まり手の無いレースを除く。逃げは1コースの1着とほぼ重なる。灰の字は30レース未満",
         "diff": "{{d}}pt"
@@ -4162,8 +4525,8 @@
   },
   "stConsideration": {
     "title": "ST考察",
-    "subtitleDiff": "値の下は平均より高い（多い）・低い（少ない）量、その下が平均",
-    "periodLine": "比べる平均は {{start}}〜{{end}}。選手の値は、このレースより前の走",
+    "subtitleDiff": "値の下は同じコース・同じ級別の平均との差（安定率・出遅率はpt、抜出は回）、その下が平均",
+    "periodLine": "同じコース・同じ級別の平均は {{start}}〜{{end}} の走。選手の値は、このレースより前の走",
     "gradeRow": "級別",
     "runsRow": "走数",
     "stable": "安定率",
@@ -4182,32 +4545,32 @@
     "histogramOwnTitle": "この選手 {{pct}}%（{{n}}走）",
     "histogramBaseTitle": "同コース・同級別の平均 {{pct}}%",
     "historyNote": "{{course}}コースから出走した全{{n}}走（新しい順）",
+    "historyShowAll": "残り{{rest}}走を見る（全{{n}}走） ▾",
     "trendNote": "想定コースで走った直近60走までの ST（上ほど速い、右が最新）。F＝フライング、L＝出遅れ",
     "histDate": "日付",
     "histVenue": "会場",
     "histSt": "ST",
     "histStRank": "ST順",
     "histRank": "着順",
-    "diffHigh": "{{n}}高",
-    "diffLow": "{{n}}低",
-    "diffMore": "{{n}}多",
-    "diffLess": "{{n}}少",
-    "diffAriaHigh": "平均より{{n}}高い",
-    "diffAriaLow": "平均より{{n}}低い",
-    "diffAriaMore": "平均より{{n}}多い",
-    "diffAriaLess": "平均より{{n}}少ない",
+    "diffHigh": "+{{n}}",
+    "diffLow": "−{{n}}",
+    "diffMore": "+{{n}}",
+    "diffLess": "−{{n}}",
+    "diffAriaHigh": "平均より{{n}}pt高い",
+    "diffAriaLow": "平均より{{n}}pt低い",
+    "diffAriaMore": "平均より{{n}}回多い",
+    "diffAriaLess": "平均より{{n}}回少ない",
     "average": "平均{{value}}"
   },
   "nigeSimulation": {
     "title": "1コースが逃げたとき",
-    "sample": "この会場の1コース逃げ {{nige}}レース／結果確定 {{total}}レース",
+    "sample": "この会場の1コース逃げ {{nige}}レースのうちの割合",
     "secondCourse": "2着に来たコース",
-    "exacta": "2連単 {{value}}%",
     "showDetail": "▸ くわしく見る（算出方法・母数）",
     "hideDetail": "▾ 閉じる",
     "detailMethod": "「1コースが逃げた」= 決まり手が「逃げ」かつ1着艇の実際の進入コースが1、という条件で集計しています。2着のコースも実際に進入したコースです。",
     "detailWindow": "集計期間: {{start}}〜{{end}}（{{days}}日）",
-    "detailNotPrediction": "この会場の過去の実績を数えたものであり、今回のレースの予想ではありません。"
+    "detailNotPrediction": "この会場の過去の実績を集計したものであり、今回のレースの予想ではありません。"
   },
   "recentRuns": {
     "dateLabel": "{{month}}/{{day}} {{race}}R",
@@ -4222,6 +4585,12 @@
     "stageOnly": "（{{stage}}）"
   },
   "venueDaySummary": {
+    "usualValue": "通算 {{value}}",
+    "usualCount": "{{n}}レース中",
+    "usualLegend": "通算＝この会場の全レース（一般戦〜SG）をまとめた値",
+    "smallNLegend": "灰の字＝30レース未満の値（偶然でぶれやすい）",
+    "usualPeriod": "{{since}}〜前日まで（毎日23時に更新）。過去の日を見ると、その日より後の日のレースも含みます",
+    "usualFailed": "この会場の通算の値を取得できませんでした",
     "collapsedTeaser": "確定{{n}}R・1号艇の逃げ率{{rate}}%",
     "collapsedTeaserNoNige": "確定{{n}}R",
     "title": "この日の水面傾向",
@@ -4242,6 +4611,30 @@
     "ledeDayPartial": "確定{{n}}Rのうち決まり手が判明した{{m}}Rは {{techniques}}。",
     "loading": "読み込み中..."
   },
+  "venueDayWater": {
+    "teaser": "確定{{n}}R・1号艇の1着{{wins}}回",
+    "kind": {
+      "tail": "追い風",
+      "head": "向かい風",
+      "cross": "横風",
+      "calm": "無風"
+    },
+    "wave": "波 {{cm}}cm",
+    "at": "今（{{race}}R {{time}} の観測）",
+    "atLast": "{{race}}Rの直前情報（{{time}} の観測）",
+    "tile": {
+      "boat1": "1号艇の1着",
+      "manshu": "万舟（3連単1万円以上）",
+      "avgPayout": "3連単の平均配当"
+    },
+    "link": "{{bin}}（{{sub}}）のとき、1コースは",
+    "teaserWaiting": "1Rの結果待ち",
+    "calmSub": "強さを問わず横風か1m以下",
+    "rowWind": "風",
+    "rowWave": "波",
+    "rowWinner": "1着",
+    "legend": "→ 追い風　← 向かい風　↑ 横風　● 無風。数字は風速（m）と波（cm）、札は1着の艇。地の付いた列は最後に観測したレース"
+  },
   "loadingScreen": {
     "title": "データを読み込み中...",
     "description": "しばらくお待ちください",
@@ -4259,24 +4652,43 @@
     "carrierBody": "キャリボ"
   },
   "listSeparator": "・",
+  "raceMotorRankingLink": "この会場の全モーターの2連率の順位を開く",
   "termHintLabel": "用語の説明を見る",
   "termHintPeriodLabel": "集計期間",
   "termHintReadingLabel": "読み方",
   "termHintVerifiedLabel": "確かめた事",
   "termHints": {
+    "myEntryTable": "表はレース詳細のデータ出走表と同じ値です。色は、行ごとに6艇の中で良い値の1〜3位を金の濃さで塗ったもので、濃いほど上です（平均ST・ST安定度は小さいほうが良い値）。同じ値は同じ順位で、表示の桁で比べます。走数が30走未満の値（回収率）は順位に入れません。表の薄い文字は、走数が少なく参考にとどまる値です。想定コース1着率・逃げ率と逃がし率・当日体重・今節の前走は、良し悪しを6艇で比べられないので色を付けません。金の枠は、その行で最も良い値のうち、艇番から見込む1着の率を上回ると当社の過去データで確かめた行だけに付けます。色と枠は過去の値を並べたもので、結果を保証するものではありません。",
+    "betBudget": "この買い目に使う合計の金額です。100円単位で、点数×100円に足りないと配分は出しません。",
+    "betModeEqualPayout": "どの組が当たっても払戻がほぼ同じになるよう、オッズが低い組ほど多く買う配分です。各組に最低100円を置くので、予算が少ないと差が残ります。当たっても払戻が予算を下回る（トリガミ）こともあります。",
+    "betModeEqual": "どの組にも同じ金額を買う配分です。予算を点数で割り、100円単位で切り捨てます。",
+    "meetRuns": "展示とSTのかっこの数字は、そのレースの艇の中で何番目に速かったか（同じタイムは同じ順位。STはF（フライング）・L（出遅れ）の艇を除く）。着順の色は、1着は金、5・6着とF・L・転覆などの記号は赤（欠場は色なし）",
+    "venueDayUsual": "グレードの分かるレース（一般戦〜SG）の値で、求め方はこの日の値と同じです（万舟率・平均配当は3連単の払戻があるレースが分母、1号艇の逃げ率は1号艇が逃げで1着になったレースの割合）",
+    "motorFreshness": "節の終わりにしか変わりません。",
+    "motorDrillFirstPlaceRate": "下の推移の図の1着率は当サイトの集計の値で、このカードの会場公式サイトの値と違うことがあります。",
     "racerCourseWinVsAll": "全選手の同じコースの1着率（直近3期）と比べています。棒の緑は全選手より高く、赤は低い差で、どちらも走数から見て偶然のぶれでは説明しにくいときだけ付けます。",
     "racerCourseSection": "実際に入った進入コースで分けた公式の成績です。進入が10走未満のコースは率を出さず、10〜29走は「参考」です。率は{{n}}期の着の回数を足すので、公式サイトのコース別成績とは合わないことがあります。平均STは、F・L・欠場を除いた走の数で重み付けした近似です。",
+    "racerCourseFilter": "進入コースは実際に入ったコースです（進入が分かった走だけ）。前付けがあると枠番と違います",
     "basicInfoDayMedian": "棒の長さは、今日出走する選手（{{n}}人）の勝率の最低〜最高で決めています。縦の線は今日の真ん中（勝率 {{median}}）です。",
     "basicInfoRelativeBar": "棒の長さは、この6艇の中の最低〜最高で決めています。差が小さくても長さは大きく開くので、差の大きさは数字で見てください。平均STは小さい（早い）ほど長い棒です。",
     "flyingBadgeLegend": "F＝出走表の今期フライング本数（金は1本、赤は2本）。「今節」付きは、そのうち今節の初日から前日までに切ったものがあることを示します（当日のFは含みません）。その選手は節の残りのレースには出走しますが、この節の準優勝戦・優勝戦の対象外です（賞典除外）。L＝今期の出遅れ本数",
     "accidentBadgeLegend": "事故率＝今期の事故点÷出走回数（目安）。0.70を超えると次の級別審査でB2級。「あと◯点」は、B2ラインを超えるまでの事故点（予選の得点とは別）。F・出遅れ20点（今期2本目以降のFは30点）、妨害失格15点、選手責任の失格・欠場10点",
+    "accidentLegend": {
+      "body": "事故点の配点は、F・出遅れ20点（今期2本目以降のFは30点）、妨害失格15点、選手責任の失格・欠場10点",
+      "reading": "目印は今期{{min}}走以上の選手にだけ付けます（{{min}}走未満は1本の事故で大きく動くため）。0.70を超えると次の級別審査でB2級。「あと◯点」は、B2ラインを超えるまでの事故点で、予選の得点とは別"
+    },
     "racerPeriodSection": "期別成績は半年ごとの期が終わってから公開されるので、出走表に出る全国勝率とは集計の期間が違います。「この期で決まった級」は、その期の成績の審査で決まった級です（「適用」の期間に使われます）。期ごとの勝率の推移の図は、このページの「勝率の推移（公式の期ごと）」にあります。",
-    "sixBoatCourseDiffBar": "棒は、全国の同じコースの1着率（中央の線）からの差です。緑は全国より高く、赤は低い差で、どちらも走数から見て偶然のぶれだけでは説明しにくいときだけ付けます（差の大きさの印ではありません）。細い灰色の棒は、偶然のぶれと区別できない差です（色が見分けにくくても太さで分かるよう、緑・赤より細くしています）。点線の枠は、進入数が少なく差を出さない艇です。",
+    "sixBoatCourseDiffBar": "棒は、全国の同じコースの1着率（中央の線）からの差です。緑は全国より高く、赤は低い差で、どちらも走数から見て偶然のぶれだけでは説明しにくいときだけ付けます（差の大きさの印ではありません）。細い灰色の棒は、偶然のぶれと区別できない差です（色が見分けにくくても太さで分かるよう、緑・赤より細くしています）。進入数が少ない艇（⚠）には棒を描きません。",
     "venueCourseBar": "灰の棒はこの会場の1着率、｜は全国の同じコースです。全国は、この会場を含む全24会場の同じ期間の値です。緑は全国より高い、赤は低い。どちらも1コースだけで、24会場を同時に比べる厳しい線を超えたときに付けます。緑と赤の判定は、この会場を除いた全国と比べています（この会場の分が全国に入っているため）。2〜6コースは会場の順位が年によって変わりうるので、値だけを出します。",
     "venueNationalTechnique": "全国は、この会場を含む全24会場の同じ期間の、全レースのうちの割合です。",
+    "venueSummaryDiff": "差は「この会場の値 − 全国の値」で、要約に書いた値（小数1桁）どうしの引き算です。単位の pt は%どうしの差で、マイナスは全国より小さい側です。多くの会場・項目をまとめて比べる補正をしても偶然のぶれでは説明しにくい差は、この会場では{{notable}}です。ほかの差は偶然の幅の中で、多い・少ないとは言えません",
+    "venueSummaryDiffNone": "差は「この会場の値 − 全国の値」で、要約に書いた値（小数1桁）どうしの引き算です。単位の pt は%どうしの差で、マイナスは全国より小さい側です。この会場には、多くの会場・項目をまとめて比べる補正をしても偶然のぶれでは説明しにくい差はありません。どの差も、多い・少ないとは言えません",
     "losingReading": "「1号艇は負ける時、差される割合が高い」等の傾向が読み取れます。",
     "exTopReading": "最速率が高くても1着率が低い枠番は、「展示は速いが本番で勝ちきれない」傾向がある可能性があります。",
+    "outerAlertFinish": "各艇が1着・2着以内・3着以内に入るAIの見込みです。列ごとの数字と、その値の長さの棒で出し、列ごとに一番高い艇を太字にします。0.5%未満は「1%未満」、99.5%以上は「99%超」と出します。2着以内は1着を、3着以内は2着以内を含みます。過去のレースから学んだ見込みで、結果を保証するものではありません。",
+    "outerAlertFirstSecond": "1着と2着の艇の組ごとのAIの見込みです。横が1着、縦が2着で、ボートレース公式の2連単のオッズの表と同じ向きです。マスの数は、3連単の見込みのうちその1着・2着の組を足した値です。マスを押すと、1着・2着がその組になったときに残りの艇が3着に入る見込みを艇ごとに出します。",
     "venueCourseSection": "1着の割合は、実際に入った進入コース別（枠番ではない）に出しています。",
+    "venueTechniqueByBoat": "艇番ごとの、1着になったレースの決まり手の内訳です。1着の回数が少ない艇番は、割合がぶれやすくなります",
     "myFormRanking": "今日出走する選手のうち、全国勝率が約90日前より上がった幅の大きい順に5人。下がった選手は、分析の「勝率の変化」のタブで見られます。約90日前のデータがある選手が対象。デビュー直後は約90日前の勝率が0.00のため、上がった幅が大きく出やすい。",
     "topStartReading": "トップスタート率が高くても1着率が低い枠番は、「先に出るだけで勝ちきれない」傾向がある可能性があります。",
     "inCautionMargin": "各段の割合のぶれ幅（偶然でこのくらいは動く幅）: {{margins}}。ぶれ幅は1レースずつ別々に起きたとみなした計算です。同じ日・同じ会場に偏るので、実際の幅はもう少し広くなります。",
@@ -4284,9 +4696,9 @@
     "inCautionAccuracyBars": "イン飛び＝1号艇が3着以内に入らなかった割合（4着以下・転覆・失格・フライングと出遅れの返還を含む。欠場のあるレースは除く）。枠（1号艇）の結果です。進入コースではありません。太い棒は区分の着順の内訳、細い棒は全レースの同じ内訳。件数の括弧は、注意度を出したレースのうちの割合。30レース未満は件数だけ。{{extra}}ぶれ幅（偶然でこのくらいは動く幅）: {{margins}}。同じ日・同じ会場に偏るので、実際の幅はもう少し広くなります。過去の結果の割合で、個々のレースの結果や舟券の買い方を示すものではありません。",
     "inCautionAccuracyBarsPlain": "2着・3着の内訳がまだ無い期間なので、1号艇の1着率と、全レースの1着率・その差（ポイント）だけを出しています。枠（1号艇）の結果です。進入コースではありません。件数の括弧は、注意度を出したレースのうちの割合。30レース未満は件数だけ。{{extra}}ぶれ幅（偶然でこのくらいは動く幅）: {{margins}}。同じ日・同じ会場に偏るので、実際の幅はもう少し広くなります。過去の結果の割合で、個々のレースの結果や舟券の買い方を示すものではありません。",
     "inCautionVenueTable": "注意度は会場を使っていません。会場で全レースの割合が違うので、比べるのは同じ行の全レースとの間で、会場どうしではありません。表の値は「1着率」「イン飛び」で切り替えます。イン飛びは1号艇が3着以内に入らなかった割合（4着以下・転覆・失格などを含む）。下の小さい数字はレース数。30レース未満は件数だけ。会場名を押すと、上の区分の行がその会場に変わり、着順の内訳もそこに出ます。過去の結果の割合で、個々のレースの結果や舟券の買い方を示すものではありません。",
-    "inCautionAccuracyAbout": "崩れやすい・中くらい・堅めのそれぞれのレースで、1号艇の着順の内訳（1着・2着・3着・イン飛び）。全レースと比べて、崩れやすいほど1着率が低くイン飛びが多くなっているかを見られます。 注意度は、1号艇の全国勝率と、2〜6号艇で一番高い全国勝率の差を0.5刻みの帯に分け、同じ帯の過去レース（全国、2019/4/1〜前日）で1号艇が1着を逃した割合です（グラフのイン飛びとは別の値です）。準優勝戦・優勝戦は、それぞれの過去レースで分けています。 注意度は、レース詳細の「イン崩れ」タブ、会場のレース一覧の札、ホームの「今日のイン崩れ注意度」に出ます。",
-    "inCautionAccuracyAboutPlain": "崩れやすい・中くらい・堅めのそれぞれのレースで、1号艇の1着率。全レースと比べて、崩れやすいほど1着率が低くなっているかを見られます（この期間は2着・3着の内訳がまだありません）。 注意度は、1号艇の全国勝率と、2〜6号艇で一番高い全国勝率の差を0.5刻みの帯に分け、同じ帯の過去レース（全国、2019/4/1〜前日）で1号艇が1着を逃した割合です。準優勝戦・優勝戦は、それぞれの過去レースで分けています。 注意度は、レース詳細の「イン崩れ」タブ、会場のレース一覧の札、ホームの「今日のイン崩れ注意度」に出ます。",
-    "sonarRateBar": "棒は集めた過去レースの中の割合、点線は比べる相手の割合です。件数が少ないほど割合はぶれやすいので、棒の右の件数も見てください。",
+    "inCautionAccuracyAbout": "崩れやすい・中くらい・堅めのそれぞれのレースで、1号艇の着順の内訳（1着・2着・3着・イン飛び）。全レースと比べて、崩れやすいほど1着率が低くイン飛びが多くなっているかを見られます。 注意度は、1号艇の全国勝率と、2〜6号艇で一番高い全国勝率の差を0.5刻みの帯に分け、同じ帯の過去レース（全国、2019/4/1〜前日）で1号艇が1着を逃した割合です（グラフのイン飛びとは別の値です）。準優勝戦・優勝戦は、それぞれの過去レースで分けています。 注意度は、レース詳細の「AI予想」タブ、会場のレース一覧の札、ホームの「今日のイン崩れ注意度」に出ます。",
+    "inCautionAccuracyAboutPlain": "崩れやすい・中くらい・堅めのそれぞれのレースで、1号艇の1着率。全レースと比べて、崩れやすいほど1着率が低くなっているかを見られます（この期間は2着・3着の内訳がまだありません）。 注意度は、1号艇の全国勝率と、2〜6号艇で一番高い全国勝率の差を0.5刻みの帯に分け、同じ帯の過去レース（全国、2019/4/1〜前日）で1号艇が1着を逃した割合です。準優勝戦・優勝戦は、それぞれの過去レースで分けています。 注意度は、レース詳細の「AI予想」タブ、会場のレース一覧の札、ホームの「今日のイン崩れ注意度」に出ます。",
+    "sonarRateBar": "棒は集めた過去レースの中の割合、点線は凡例の「点線:」に書いたレースの割合です。件数が少ないほど割合はぶれやすいので、棒の右の件数も見てください。",
     "meetFormTrend": "点の数字は実際の着順（金は1着）。点を押すと、その走の値とレース詳細への案内が出ます。右の数字は、各艇のこのレースより前の今節の最後の走の値で、このレースの値ではありません。艇ごとに走ったレースも日も違い、横軸は各艇の1走目からです。進入が枠と違う走は色を変え、展示が無い走は点を抜いて前後を点線でつなぎます。破線はその日の会場平均です。",
     "meetFormTrendNoAvg": "点の数字は実際の着順（金は1着）。点を押すと、その走の値とレース詳細への案内が出ます。右の数字は、各艇のこのレースより前の今節の最後の走の値で、このレースの値ではありません。艇ごとに走ったレースも日も違い、横軸は各艇の1走目からです。進入が枠と違う走は色を変え、展示が無い走は点を抜いて前後を点線でつなぎます。",
     "sonarFactOrder": "カードは、一番良いとき（1位）と一番悪いとき（6位）の割合の差の大きい順に並べています（＋も−も大きさで並べます）。ただし、ぶれ幅（95%）が重なって偶然の差かもしれない項目は後ろに回します。差の数字が金の字の項目はぶれ幅が重ならない差、灰の字は重なる差です。件数が少ないほど差は大きく出やすいので、カードの「件数の少ない側 N件」も見てください。過去の割合で、原因とは限りません。",
@@ -4294,13 +4706,26 @@
     "analogyOutlookBoat1": "AI予想とは別の分析です。原因の断定ではなく、「それがあれば勝てる」という意味でもありません。1号艇は、枠の有利さと選手の格がまざる分（約{{pct}}%）を枠に入れているので、選手の実力が小さめに出る。AIが「この艇番の勝ちやすさを動かしているのはどの項目か」を見た割合（AI予想とは別の分析）。大きいほど、その項目しだいで結果が動きやすい。割合は、プラスにもマイナスにも動かした大きさを合わせて分けたもの（{{period}}、全国{{races}}レース）。中を開くと、項目ごとの割合と、どちら向きに動くかが出る。項目ごとの割合は、テーマの中での比で分けたもの。向きの文が無い項目は、上がる・下がるの向きが一つに決まらなかった項目です。この画面の過去の割合には選手の強さなどが全部まざっている。AIはそれを分けて見るので、向きが逆になることがある（例: 級別・モーター）。原因の断定ではない。割合が大きい項目ほど、その艇番の結果を大きく動かしているという意味で、「それがあれば勝てる」という意味ではない。",
     "sonarAttackStep": "1号艇の箱の展示タイムについて: 1号艇は展示タイムが速く出やすい（同じ選手でも1号艇のときに約0.02秒速い。展示で内を走る分などが考えられる）。展示タイムの順位が上位でも、その分を割り引いて見る",
     "winRate": "着順の点は一般戦で1着から順に10・8・6・4・2・1点です。数値が高いほど上位の選手とされます",
+    "localWinRateOfficial": {
+      "reading": "下の小さい数字は、本人の全国勝率との差です（＋は当地のほうが高い）。当地の出走が無い選手は出しません。当地勝率は公式の出走表の値で、期間は前々年の1月1日から今節の前まで（2026年の節なら2024年1月1日から）。当地の出走が無い選手を公式の出走表は0.00で出しますが、ここでは出しません。公式の出走表に出走数は載らないため、出走数は出せません。デビュー間もない選手などは出走数が少なく、値がぶれやすい点に気をつけてください"
+    },
+    "twoRateOfficial": {
+      "reading": "数値が高いほど、2着以内に入ることが多い選手です。2連率は公式の出走表の値で、期間は全国勝率と同じ、節の初日の月を含む6か月（その月の5か月前の1日から今節の前まで）。公式の出走表に出走数は載らないため、出走数は出せません。デビュー間もない選手などは出走数が少なく、値がぶれやすい点に気をつけてください"
+    },
+    "winRateOfficial": "着順の点は一般戦で1着から順に10・8・6・4・2・1点です。数値が高いほど上位の選手とされます。勝率は公式の出走表の値で、期間は節の初日の月を含む6か月（その月の5か月前の1日から今節の前まで。12月の節なら7月1日から）。級別は期ごとの格付けで、この期間の成績とは別に決まります。公式の出走表に出走数は載らないため、出走数は出せません。デビュー間もない選手などは出走数が少なく、値がぶれやすい点に気をつけてください級の札の隣の「1年目」「2年目」は、公式の登録期から決めた新人の目安です（選手ページの札と同じ判定で、当サイトのデータで最新の期とその1つ前なら1年目、2〜3期前なら2年目）。5号艇・6号艇のアラートの「新人」（最初の出走から2年）とは対象が少し違い、新しい期の選手がデータに入るまでは1期ぶん長く出ることがあります。",
     "localWinRate": "この会場でのその選手の勝率です。得意な会場かどうかの目安になります",
-    "racerConditionStats": "「+」「−」のついた数字は全体との差（pt）です。30走未満の条件は率を出さず、出走数だけです。天候・風速・波高はレース直前の発表値です。数字は、その条件の走とそれ以外の走を比べ、差が大きい目安（|z|≥1.96、多重比較の補正なし）を超えた率だけに添えます。5走未満の条件は出していません。波高は江戸川を除きます（5cm刻みで記録されるため）。",
-    "twoRate": "数値が高いほど、2着以内に入ることが多い選手です",
-    "localWinRateDiff": "下の小さい数字は、本人の全国勝率との差です（＋は当地のほうが高い）。当地の出走が無い選手は出しません。",
-    "dataRaceTable": "出走する6選手の値を行ごとに並べています。勝率・当地勝率・全国2連率・平均ST（公式）は公式の出走表の値、想定コース1着率は公式の期別成績の直近3期を合わせた値、体重・今節の前走は公式の当日の情報です。モーター・勝率の変化・平均ST(30走)・ST安定度・決まり手型・回収率は当社が過去の成績から出した値です。期間は各行の名前の下に書いています。金の枠は、その行で6艇の中の最も良い値です（平均ST・ST安定度は小さいほうが良い値。有利を示すものではありません）。名前に「›」がある行は、押すと詳しい分析のページへ移ります。",
+    "racerConditionStats": "「+」「−」のついた数字は全体との差（pt）です。30走未満の条件も率を出し、薄い字にしています（全体との差は付けません）。天候・風速・波高はレース直前の発表値です。数字は、その条件の走とそれ以外の走を比べ、差が大きい目安（|z|≥1.96、多重比較の補正なし）を超えた率だけに添えます。5走未満の条件は出していません。波高は江戸川を除きます（5cm刻みで記録されるため）。",
+    "twoRate": {
+      "reading": "数値が高いほど、2着以内に入ることが多い選手です"
+    },
+    "localWinRateDiff": {
+      "reading": "下の小さい数字は、本人の全国勝率との差です（＋は当地のほうが高い）。当地の出走が無い選手は出しません。"
+    },
+    "dataRaceTable": "出走する6選手の値を行ごとに並べています。勝率・当地勝率・全国2連率・平均ST（公式）は公式の出走表の値、想定コース1着率は公式の期別成績の直近3期を合わせた値、体重・今節の前走は公式の当日の情報です。モーター・勝率の変化・平均ST(30走)・ST安定度・決まり手型・回収率は当社が過去の成績から出した値です。期間は各行の名前の下に書いています。金の枠は、その行で6艇の中の最も良い値です（平均ST・ST安定度は小さいほうが良い値）。付けるのは、その値の艇が艇番から見込む1着の率を上回ると当社の過去データで確かめた行だけです。想定コース1着率・勝率の変化・回収率・公式のモーター2連率は、着順との関係を確かめて差が出なかったので金の枠を付けません。名前に「›」がある行は、押すと詳しい分析のページへ移ります。",
     "racerVenueBreakdown": "この選手が各会場で走った成績です。出走が5走に満たない会場は載せません。",
     "racerBoatBreakdown": "何号艇で出たかで分けた成績です。実際に入ったコースで分けた成績ではありません。",
+    "racerBoatReturnTable": "回収率は、単勝・複勝の払戻金（100円あたり）の合計を「出走数×100円」で割った値です。走数が少ないとぶれが大きく、1号艇でも30走で単勝は±40ポイントほど動きます。外の枠は払戻が大きく振れやすく、これより大きくぶれます。1回の大きな払戻で値が跳ね上がることがあり、「最大の1回が◯%」は単勝の払戻のうち最大の1回が占める割合です。選手の力の差や次の結果を示す値ではありません",
+    "racerBoatReturnTrend": "各走の時点までの通算の回収率です。線の上下の大半は偶然によるもので、調子や次の結果を示すものではありません。走が少ないうちは1回の払戻で大きく動きます。いちばん大きい走に日付を付けています",
     "wakuVenueStats": "今日から見た直近の期間で集計していて、過去のレースの日の時点の値は残っていません。",
     "motor": "数値が高いほど調子の良いモーターとされます。当サイトが過去90日（入れ替え後の分のみ）で出した値で、公式の出走表のモーター2連率とは値が違います。過去90日に走がなく自社の値が出ない艇は、公式の値の下に「公式」と書き、定義が違うため最良（金の枠）の比べ合いから外します",
     "motorOfficial": "公式の出走表のモーター2連率です（モーターの入れ替えから、この節の初日までの累計）。終わったレースは当サイトで集計し直さず、そのレースの時点の公式の値を出しています",
@@ -4308,38 +4733,55 @@
     "basicAccidentNote": "事故点÷出走回数の目安です。不良航法・待機行動違反（2点）は含まないため、公式の値より低いことがあります。出走{{min}}走未満は1本の事故で大きく動くため、B2ラインの超え・残り点を出しません。事故点は公式の配点（F・出遅れ20点、妨害失格15点、選手責任の失格・欠場10点。今期2本目以降のFは30点）。0.70を超えると次の級別審査でB2級になります。当日のこのレースより前のレースは含みません",
     "basicAccidentNoteB2": "事故点÷出走回数の目安です。不良航法・待機行動違反（2点）は含まないため、公式の値より低いことがあります。出走{{min}}走未満は1本の事故で大きく動くため、B2ラインの超え・残り点を出しません。事故点は公式の配点（F・出遅れ20点、妨害失格15点、選手責任の失格・欠場10点。今期2本目以降のFは30点）。0.70はA・B1級からB2級に下がる線です（この選手は今B2級）。当日のこのレースより前のレースは含みません",
     "motorUsageHistory": "このモーターを使った選手を、節（連続開催日）ごとに新しい順に並べています。2連率・3連率はその節のこのモーター自体の実績です。「-」は着順なし（失格・転覆など）で、1走として数えます。「未」はこれからのレースで、数えません。グラフは1点が1節で、左が古い順です。横の間隔は日数とそろっていません。",
-    "motorRate1Source": "1着率はBOAT RACE公式の出走表に無いため、当サイトがこのモーターの入れ替え後の着順から出した値です（会場公式サイトの1着率とは、含む走と時点が違うことがあります）。2連率・3連率は公式の累計です。3本とも各点は節の初日の値で、前の節までの累計です（その節の成績は入りません）。1着率の分母は結果の出た走で、失格は入れ、欠場は除きます。下の使用履歴は欠場も1走とするので、走数が合わないことがあります。走数の少ない頃は3本とも大きく振れ、走が増えると落ち着きます。",
+    "motorPartsHistory": "集計期間: 交換の日を除いた、同じ節の交換前・交換後の最大3日ずつ（このモーターが走った各日の最初の展示タイムの平均）。部品交換・プロペラ交換は単独では機力低下のサインにも整備直後の好転サインにもなり得ます。展示タイムは選手の体重・調整・その日の風でも動くので、交換の効き目は確かめていません。参考値であり結果を保証するものではありません。",
+    "motorRate1Source": "各点は節の初日の値で、前の節までの累計です。2連率・3連率はBOAT RACE公式の累計、1着率は当サイトがこのモーターの入れ替え後の着順から出した値です（会場公式サイトの1着率とは違うことがあります）。累計は最初の節の後に付くため、展示タイムの図より始まりが遅いことがあります。走数の少ない頃は大きく振れます。",
+    "motorRateTrend": "各点は節の初日の値で、前の節までの累計です。2連率・3連率はBOAT RACE公式の累計です。累計は最初の節の後に付くため、展示タイムの図より始まりが遅いことがあります。走数の少ない頃は大きく振れます。",
+    "motorExhibitionTrend": "各点は、このモーターが走った日の、その日の最初のレースの展示タイム（秒）です。数値が小さいほど速く、図は上ほど速く描いています。同じモーターでも、整備や選手の使いこなしで展示タイムは変わります。上の率の図は、公式の累計が付いた日（入れ替え後の最初の節が終わった後）から始まるので、この図より始まりが遅いことがあります。",
     "motorOfficialRate2Gap": "棒の下の数字は、他の艇の公式2連率の平均との差（ポイント）と、比べた艇の中の順位です（同じ値は同じ順位）。モーター2連率の順位の上位・下位で1着に差が出ることを当社の過去データで確かめています。公式の値の艇だけで比べます。モーターの2連率には、乗った選手の実力も混ざります。",
     "motorOfficialRate2GapFirstRate": "棒の下の数字は、他の艇の公式2連率の平均との差（ポイント）と、比べた艇の中の順位です（同じ値は同じ順位）。モーター2連率の順位の上位・下位で1着に差が出ることを当社の過去データで確かめています。公式の値の艇だけで比べます。モーターの2連率には、乗った選手の実力も混ざります。1着率は会場公式の集計です。期間は会場の集計によります。入れ替えの直後で会場の集計がまだ替わっていない艇は、1着率・優出数・優勝数を「—」にしています",
     "motorPowerIndex": "機力指数は、機力のうちモーターの良さを成績から見る当サイトの値で、「このモーターに乗った過去のレースで実際に2着以内だったか」−「その時乗っていた選手自身の全国2連率」の差を全レース分平均した値です。プラスが大きいほど、乗った選手の実力を超えて走っているモーターと言えます（このモーターを過去に使った他の選手の実績も含みます）。走数が少ないうちは値が大きく振れます。",
     "motorWakuStats": "このモーターが実際に進入したコースごとの成績です。入れ替え前の同じ番号の別モーターは含めません。",
+    "motorExhibitionMeetTrend": "各点は、このモーターが走った節ごとの展示タイム（秒）の平均です。節の各日の、そのモーターのその日の最初のレース（1走目）の展示タイムを平均しています（点を押すと、期間・日数・各日の値が出ます。最新の節は途中のことがあります）。展示タイムはその日の気温・風・水面や乗る選手でも日ごとに振れるので、節でならして向きを見やすくしています。数値が小さいほど速く、図は上ほど速く描いています。同じモーターでも、整備や選手の使いこなしで展示タイムは変わります。上の率の図は、公式の累計が付いた日（入れ替え後の最初の節が終わった後）から始まるので、この図より始まりが遅いことがあります。",
     "racerMotorMeetChart": "縦はそのレースの6艇の展示タイムの平均との差（上ほど速い）。「部品」「ペラ」はその走の前に交換した印。点を押すと秒と交換の中身が出ます。",
     "racerMotorBand": "線の下の段は、選んだ艇の選手が節ごとに乗ったモーターの号機と、その節の初日の公式2連率です。節を押すと期間・会場と、その節のその会場の出走表のモーター2連率の中で上から何%の位置かを出します（モーター調子の会場内順位とは数え方が違います）。点線は2連率がまだ無いモーター。会場の中で上の3分の1と下の3分の1のモーターでは、2連対の見込みの差は約4ポイントです（当サイトの検証）。1つの節の上下は偶然の幅を超えるとは言えません。",
+    "racerFormBars": "今の全国勝率から、約90日前（レース日の90〜104日前で一番新しい値）の全国勝率を引いた差です。中央の線が差0で、右へ伸びる棒は上がった、左は下がった。棒の長さは6艇の中で一番大きな差（0.50 より小さいときは 0.50）を端にしています。全国勝率が同じなら、上がった選手の方が次に勝ちやすいとは確かめられていません。",
     "motorGenTrendRate": "{{n}}走たまる前は偶然の幅が大きいので描きません。乗った選手の実力は差し引いていません。選んだ艇の点を押すと、その節の選手と着順が見られます。",
     "motorGenTrendRate1": "1着率はBOAT RACE公式の出走表に無いため、当サイトがこのモーターの入れ替え後の着順から出した値です。分母は結果の出た走（失格は入れ、欠場は除く）です。{{n}}走たまる前は偶然の幅が大きいので描きません。乗った選手の実力は差し引いていません。横は入れ替えからの日付で、6基とも同じです。図を押すと、選んだ艇のその節の選手・着順・値を図の下に出します（押す前は最新の節）。下の艇を押すと、その艇を太線にします。",
     "motorGenTrendExhibitionDiff": "そのレースの6艇の平均との展示タイムの差の平均です。上ほど速く、−0.03 は平均より0.03秒速いという意味です。季節や水面で全員が速くなる分は差に入りません。乗った選手の体重や腕は差し引いていません。前の節までは別の選手が乗ったときの値です。",
     "motorGenTrendRate2": "{{n}}走たまる前は偶然の幅が大きいので描きません。乗った選手の実力は差し引いていません。横は入れ替えからの日付で、6基とも同じです。図を押すと、選んだ艇のその節の選手・着順・値を図の下に出します（押す前は最新の節）。下の艇を押すと、その艇を太線にします。",
     "motorGenTrendRate3": "{{n}}走たまる前は偶然の幅が大きいので描きません。乗った選手の実力は差し引いていません。横は入れ替えからの日付で、6基とも同じです。図を押すと、選んだ艇のその節の選手・着順・値を図の下に出します（押す前は最新の節）。下の艇を押すと、その艇を太線にします。",
     "motorGenTrendExhibitionDiff2": "そのレースの6艇の平均との展示タイムの差の平均です。上ほど速く、−0.03 は平均より0.03秒速いという意味です。季節や水面で全員が速くなる分は差に入りません。乗った選手の体重や腕は差し引いていません。前の節までは別の選手が乗ったときの値です。横は入れ替えからの日付で、6基とも同じです。下の艇を押すと、その艇を太線にします。",
-    "motorGenNow": "{{clipped}}{{rowClick}}{{best}}",
-    "form": "＋は全国勝率が上がっている、−は下がっていることを示します",
+    "motorGenNow": "{{clipped}}{{rowClick}}{{best}}{{parts}}{{power}}",
+    "form": {
+      "reading": "＋は全国勝率が上がっている、−は下がっていることを示します"
+    },
     "avgSt": "公式の出走表と同じ平均STです（公式の期別成績・全会場。全国勝率は出走表の値で、集計の期間が違います）。数値が小さいほどスタートが速いとされます",
     "avgStOfficialPeriod": "公式の出走表と同じ平均STです（{{from}}〜{{to}} の成績。公式の期別成績・全会場。全国勝率は出走表の値で、集計の期間が違います）。数値が小さいほどスタートが速いとされます",
     "avgSt30": "前日までの直近30走の平均STです（F・Lを除く）。龍神ソナー・思考アシストと同じ値。数値が小さいほどスタートが速いとされます",
-    "st": "数値が小さいほど、本番も展示どおりのタイミングでスタートしている選手です",
-    "exSt": "この値で6艇の上位と下位の1着の率に差が出るかは、まだ確かめられていません。そのため金の枠は付けていません",
-    "exhibition": "数値が小さいほど機力が良いとされます。金の枠は6艇の中で最も速い値です。6艇の中で速い2艇と遅い2艇で1着の率に差が出ることを、当社の過去データで確かめています",
-    "oriLap": "小さいほど総合的に足が良いとされます。金の枠は6艇の中で最も速い値です。6艇の中で速い2艇と遅い2艇で1着の率に差が出ることを、当社の過去データで確かめています",
-    "oriHalfLap": "小さいほど良いとされます。金の枠は6艇の中で最も速い値です。6艇の中で速い2艇と遅い2艇で1着の率に差が出ることを、当社の過去データで確かめています",
-    "oriTurn": "小さいほどターンが鋭く、差し・まくり差しで前に出やすいとされます。金の枠は6艇の中で最も速い値です。6艇の中で速い2艇と遅い2艇で1着の率に差が出ることを、当社の過去データで確かめています",
-    "oriStraight": "小さいほど直線の伸びが良く、まくりや追い上げが利きやすいとされます。この値で6艇の上位と下位の1着の率に差が出るかは、まだ確かめられていません。そのため金の枠は付けていません",
+    "st": {
+      "reading": "数値が小さいほど、本番も展示どおりのタイミングでスタートしている選手です"
+    },
+    "exSt": {
+      "verified": "6艇の中で最も良い値の艇は、当社の過去データで艇番から見込む1着の率を上回りましたが、金の枠を付ける基準には届きませんでした"
+    },
+    "exhibition": "小さいほど機力が良いとされます。金の枠は6艇の最速の印です。速い2艇と遅い2艇で1着の率に差が出ることを、当社の過去データで確かめています。値の下の「+0.08」は最も速い値より何秒遅いかです。括弧は展示の前に出す過去90日平均で、金の枠も差も付けません",
+    "oriLap": "小さいほど総合的に足が良いとされます。金の枠は6艇の最速の印です。速い2艇と遅い2艇で1着の率に差が出ることを、当社の過去データで確かめています。値の下の「+0.08」は最も速い値より何秒遅いかです",
+    "oriHalfLap": "小さいほど良いとされます。値の下の「+0.08」などは6艇の中で最も速い値より何秒遅いかで、最も速い値には「最速」と出します。測る会場が少なく、6艇の中で最も速い値と1着の関係を確かめるだけの数がまだ無いため、金の枠は付けていません",
+    "oriTurn": "小さいほどターンが鋭く、差し・まくり差しで前に出やすいとされます。金の枠は6艇の最速の印です。速い2艇と遅い2艇で1着の率に差が出ることを、当社の過去データで確かめています。値の下の「+0.08」は最も速い値より何秒遅いかです",
+    "oriStraight": "小さいほど直線の伸びが良く、まくりや追い上げが利きやすいとされます。6艇の中で最も良い値の艇は、当社の過去データで艇番から見込む1着の率を上回りましたが、金の枠を付ける基準には届きませんでした",
     "courseRate": "その枠番（艇番）での直近1年の1着率（1着数/出走数）です",
     "tilt": "小さいほど出足寄り、大きいほど伸び寄りとされます。この値の高低と着順の関係は、当社ではまだ確かめられていません",
     "adjustmentWeight": "最低体重より軽い選手もこの重さを積むので、体重との合計は最低体重にそろいます",
     "wakuAllPeriod": "公式サイトの勝率とは母集団が異なります。公式の期は、5月1日・11月1日で区切る今期です。",
+    "wakuNationalRow": "全選手がこのコースから出た走の成績です。上の「全期間」の行とほぼ同じ当社データの期間（全選手はこのレースの日を含まない）で、会場・級では絞りません",
+    "wakuNariBaseline": "全選手の枠ごとの枠なり進入率を、この選手が各枠から出た走数で重み付けした値です。外枠ほど枠なりが減るので、枠の出方をそろえて比べます。期間はこの選手と同じ当社データの全期間で、会場では絞りません。差が偶然のぶれを超えたときだけ「多い」「少ない」と書きます。内へ入った走も外へ回った走も、枠どおりでない走に数えます",
     "todayWeight": "軽いほど有利とされます。当社の過去データでは、ほかの値に加えても着順の見通しは良くなりませんでした",
-    "partsChanged": "整備が仕上がらないときに替えることが多いとされます。交換自体の良し悪しを示すものではありません",
-    "exhibitionCourse": "公式の直前情報の値そのままです。枠番と違うコースは色付きで示し、内へ入った（前づけ等）か外へ出たかを添えています。本番の進入とは変わることがあります",
+    "partsChanged": {
+      "reading": "整備が仕上がらないときに替えることが多いとされます。交換自体の良し悪しを示すものではありません"
+    },
+    "exhibitionCourse": {
+      "reading": "公式の直前情報の値そのままです。枠番と違うコースは色付きで示し、内へ入った（前づけ等）か外へ出たかを添えています。本番の進入とは変わることがあります"
+    },
     "entryCourseDistribution": "今回と同じ枠番で出走したレースで、本番に何コースから進入したかの割合です（2025年12月以降、最大過去2年の集計）。枠なり＝枠番どおりのコース、前づけ＝枠番より内のコースに入った割合です。走数が6走未満の艇は棒を薄く表示しています",
     "exhibitionTopRate": "自艇の展示タイムが単独最速だったレースに限定した1着率・2連対率・3連対率です（2025年12月以降、最大過去2年の集計）",
     "meetExhibitionTrend": "今節（このモーターを使い始めてから）の前走展示タイムと平均展示タイムです",
@@ -4353,6 +4795,7 @@
     "returnRate": "下の「◯走」はその走数。走数が少ないと1回の当たりで大きく動きます（参考値、結果を保証するものではありません）",
     "returnRateTool": "選んだレースに出る6選手が、過去180日に同じ艇番で走ったレースの単勝・複勝の回収率です。回収率は、毎回100円ずつ投じたと仮定したとき、払戻の合計が投じた額の何%にあたるかを表します。100%を超えると、払戻の方が多かったことを表します。走数が少ない選手は、1回の当たりで値が大きく動きます。過去の実績であり、今後の結果を保証するものではありません。",
     "venueTendencyBase": "この会場での枠番ごとの決まり手・トップスタート率などの過去の傾向をまとめたものです。「N件中n件」は、Nが母数（決まり手はその枠が1着になったレース数、負けた際の相手決まり手（負け方）はその枠が負けたレース数、トップスタート率（発走率）・展示最速→1着（展示転換）は走った艇・展示で最速になった艇の数）、nが1位の件数です。1位が同数のときは全部並べます。母数が30件未満の値は灰の字です（偶然でぶれやすい）",
+    "venueDetailsWindow": "上の表は直近1年を実際に入った進入コース別に、ここは過去90日を艇番別に出しています。前付けがあると艇番と進入コースが違い、期間も違うため、2つの値は一致しません。",
     "venueTendencyTechnique": "この枠番が過去に勝った際の決まり手の傾向です",
     "venueTendencyTopStart": "この枠番がトップスタートだった割合です。フライングの走は除き、最速のタイムが並んだレースはトップスタートに入れません",
     "venueTendencyLosing": "この枠番が負けた際、相手のどの決まり手にやられることが多いかの傾向です",
@@ -4360,6 +4803,8 @@
     "frontTaking": "前付けは、枠番より内のコースに入った走です。対象は、このレースより前の、2年以内の2〜6号艇で出た走で、1号艇の走は入れません。札「イン屋」は、その走が{{minRuns}}走以上あり、前付けが{{minRate}}%以上の選手に付けます。過去の走の集計で、次のレースの進入を示すものではありません",
     "motorCondition": "このレース場のモーターごとの、最近の調子（勝率の推移）を示すグラフです",
     "racerForm": "出走選手それぞれの、最近の成績推移（勝率の上がり下がり）を示すグラフです",
+    "racerFrontTaking": "前付けは、枠番より内のコースに入った走です。対象は、2年以内の2〜6号艇で出た走で、1号艇の走は入れません。札「イン屋」は、その走が{{minRuns}}走以上あり、前付けが{{minRate}}%以上の選手に付けます。過去の走の集計で、次のレースの進入を示すものではありません",
+    "racerFlyingLate": "F は今期（5/1〜10/31、11/1〜4/30 の公式の期）のフライング本数、L は出遅れ本数です。下の成績の要約の F は、級を決めた期の本数で、別のものです",
     "stDeviation": "選手のスタートタイミングのばらつき・安定性を分析したデータです",
     "exhibitionTimeTrend": "直近の展示航走タイムの推移を示すグラフです。数値が小さいほど機力が良いとされます",
     "racerTechniqueProfile": "この選手が1着になったレースのうち、それぞれの決まり手で勝った割合です（%は1着の回数が母数）",
@@ -4370,12 +4815,14 @@
     "stStable": "スタートを揃えられているかを見ます。フライングの走は除いています。当サービスの独自集計で、他サイトの同名の指標とは一致しません",
     "stBreakout": "外のコースから内を叩きにいけるかを見ます。外のコースほど起きる回数が少なく（5・6コースは30走で0.2〜0.4回）、割合にすると0.0%が並んでしまうため回数で出しています。「平均」は、同じコース・同じ級別の選手の抜出の率に、この選手の走数を掛けた回数（この走数で平均的な選手なら何回か）です。1コースは内側に艇がないため出しません。フライングの走は除いています。当サービスの独自集計で、他サイトの同名の指標とは一致しません",
     "stLate": "この割合は外のコースほど高くなる傾向があるため、同じコース・同じ級別の平均との差も併記しています。フライングの走は除いています。当サービスの独自集計で、他サイトの同名の指標とは一致しません",
-    "stConsideration": "金の枠は、安定率の「同じコース・同じ級別の平均との差」が6艇で一番良い艇の、差の値だけに付けます（差が1.0を超えるときだけ。さらに、走数から見て偶然のぶれを超えるときだけ。走数が少ない⚠の艇が一番良いときは付けません）。他の表の「金の枠は6艇の中で最も良い値」とは意味が違い、ここは生の値ではなく平均との差の最良です。当サービスの独自集計で1着の率との関係を確かめています（コース・勝率・モーターをそろえても残る。弱め）。展示の一周・まわり足より弱い関係です。出遅率は安定率と同じ情報、抜出は1着の率に差が出ないので付けません。コースは枠なり進入の想定で、前付けがあるレースでは実際の進入とずれます。値の下の「高・低・多・少」は、同じコース・同じ級別の選手の平均より高い（多い）か低い（少ない）かとその量です（良し悪しの色は付けません）",
+    "stConsideration": "金の枠は付けていません。安定率の「同じコース・同じ級別の平均との差」が6艇で一番良い艇について、当サービスの独自集計で1着の率との関係を確かめましたが、艇番から見込む率を上回る差は偶然の幅に収まりました。出遅率は安定率と同じ情報で、抜出は1着の率に差が出ないので、どちらにも付けません。コースは枠なり進入の想定で、前付けがあるレースでは実際の進入とずれます。値の下の「+」は同じコース・同じ級別の選手の平均より高い（多い）、「−」は低い（少ない）ことで、数字はその量です。出遅率は低いほど良いので「−」が良い側です（良し悪しの色は付けません）",
     "flyingCount": "級別は、このレースの出走表の値です。Fは今期のフライング本数（金1本・赤2本）で、5月1日・11月1日に0に戻ります。「今節」付きは今節の初日から前日までにFを切った選手で、節の残りは走りますが、この節の準優勝戦・優勝戦の対象外です（賞典除外。当日のFは含みません）。Lは出遅れの本数で、下の出遅率とは別物です。安定率・出遅率はFの走を除いています",
     "nigeSimulation": "1コースの艇が逃げて1着になったレースだけを集めて、2着に来たコースの割合を出したものです。この会場の実績を集計したもので、予想ではありません",
-    "basicInfoOfficial": "勝率・2連率・3連率・平均STの4つ。平均STは {{from}}〜{{to}} の成績。公式の期別成績・全会場（全国勝率は出走表の値で、集計の期間が違います）。グレードでは絞れないので、グレードを選ぶと「今期」に切り替わる",
+    "basicInfoOfficial": "勝率・2連率・3連率・平均STの4つ。平均STは {{from}}〜{{to}} の成績。公式の期別成績・全会場（全国勝率は出走表の値で、集計の期間が違います）。グレードでは絞れないので、グレードを選ぶと「今期」に切り替わる。勝率・2連率・3連率は出走表の値で出走数が載らないため、その棒に走数は付きません",
+    "basicInfoNowValues": "勝率・2連対率とも公式の出走表の値で、当サイトの集計ではありません。公式の出走表に出走数は載らないため、出走数は出せません。デビュー間もない選手などは出走数が少なく、値がぶれやすい点に気をつけてください",
     "basicInfoConditionsNote": "この表は当社の集計で、取得できる全期間・全グレードの走から数えています。上のバーは公式の成績で、集計の方法が違うため数字が一致しません。",
     "course1Loss": "30走未満は数字を灰色にしています。走数が少ないほど割合は偶然でぶれます（この走数では同じ級の選手どうしの率は比べられません）。分母は1コースで走った全ての走で、負けた走の中の割合ではありません。まくり差し・抜き・恵まれで1着を取られた走は、まくられ・差されに入りません。",
+    "course1LossNational": "30走未満は数字を灰色にしています。走数が少ないほど割合は偶然でぶれ、全国との数ポイントの差は偶然でも出ます。分母は1コースで走った全ての走で、負けた走の中の割合ではありません。まくり差し・抜き・恵まれで1着を取られた走は、まくられ・差されの数に入りません（分母には入ります）。全国は、全ての級を合わせた全国の全レースのうち、まくり・差しで決まったレースの割合です。",
     "basicInfoConditionsNoteFiltered": "上のバーは絞り込んだ条件での集計で、この表は絞り込みにかかわらず全期間・全グレードの集計のため、数字が一致しないことがあります。",
     "basicInfoConditionsCourse": "この表は全てのコースの走を合わせた集計で、今日の枠とは母集団が違います。枠・コース別の成績は「枠別情報」タブで見られます。",
     "basicInfoConditionsFSt": "Fを持った選手はスタートの踏み方が変わるため、F持ち・Fなしの行は勝率よりSTで見るのが本筋です。勝率だけでは「Fを持っている方が走る」と読めてしまうことがあります。",
@@ -4385,16 +4832,87 @@
     "expectedCourseWinRate": "直近3期の値です。枠別情報タブの6艇の表と同じ値です。下の数字は、全国の同じコースの1着率との差（ポイント）です。緑・赤は、走数から見て偶然のぶれでは説明しにくい差だけに付けています",
     "racerExhibitionTrend": "1走ごとの展示タイムです。上ほど速い。会場によって出方が違うので、会場をまたいだ上下は調子の変化とは限りません。点を押すと、その走の値とレース詳細への案内が出ます",
     "racerStTrend": "1走ごとの本番ST（0がスタートライン）です。上ほど速い。フライングの走は線に含めず、図の上の帯に F で出します。点を押すと、その走の値とレース詳細への案内が出ます",
+    "racerAvgStCard": "公式の期別成績の平均ST（全会場）で、公式と同じく小数2桁です。上の「全国勝率（約90日前との差）」とは集計の期間が違います。直近30走は当サイトの集計（小数3桁）で、F・Lを除きます（龍神ソナー・思考アシストと同じ考え方）",
+    "racerStartSpeed": "直近30走（欠場を除く）の、同じレースの6艇の ST を速い順に並べた順位から出しています。F・L で順位が付かない走は除き、ST 0.00 は数えます。同タイムは同じ順位です。トップスタート率は6艇で一番速い ST だった割合、相手との ST の差は相手5艇の平均 ST との差です。比べる相手は、この選手が入ったコースごとの全艇の平均（2026年7月〜12月）です。1コースは32%、6コースは15%と差が大きいので、コースをそろえています。30走では率が±14ポイントほど揺れます",
+    "racerFlyingRate": "当サイトが集計した走のうち、フライングだった割合です。公式の期別成績の F の回数とは別の集計です",
     "meetTrendAxis": "1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。右端の札の数字は各艇の前走の値です。",
     "racerExhibitionDaily": "日ごとの展示タイムの平均です。下ほど速い",
     "meetSparks": "ST・展示とも今節の走ごとの値で、上ほど速い。STの破線はこの選手の通常の平均、展示の破線はその日の会場全体の展示平均（水面の重さ。日によって0.1秒近く動く）。横軸は上の6艇の推移と同じ日付です（着順は上の図の点の中）。STの右上の数字は今節の平均と通常の平均の差（−は通常より速い。色は付けません）。点を押すと、その走の値とレース詳細への案内が出ます",
     "periodLinesStGrade": "線の下の表の級は、その期の成績で決まった級（出走表の今の級とは効く時期がずれることがある）。○は前の期から変わった級、—は記録なし。左が古い。横の札は成績を取った期間。平均STは上ほど早い。点の無い期は記録なし（出走0・休み）。",
+    "periodLinesTop3": "公式の期別成績には3連率の列が無いので、1着・2着の回数とコース別の3着の回数の合計を出走回数で割って出しています（公式の選手ページの3連対率と同じ式。小数1桁の切り捨て）。左が古い期、右が新しい期。級はその期の成績で決まった級です。",
     "periodLinesWinRateGrade": "線の下の表の級は、その期の成績で決まった級（出走表の今の級とは効く時期がずれることがある）。○は前の期から変わった級、—は記録なし。左が古い。横の札は成績を取った期間。点の無い期は記録なし（出走0・休み）。",
     "periodLinesSt": "左が古い。横の札は成績を取った期間。平均STは上ほど早い。点の無い期は記録なし（出走0・休み）。",
     "periodLinesWinRate": "左が古い。横の札は成績を取った期間。点の無い期は記録なし（出走0・休み）。",
-    "venueTide": "決まり手・進入コース別の表（直近1年）とは期間が違うため、同じ「全体」でも値が違う。上げ潮・下げ潮は、締切の時刻の推算の潮の向き。満潮・干潮の前後30分のレースは除いていて、全体には含む。まくりの割合は「決まり手がまくりだったレースの割合」で、どの艇がまくったかは区別していない。潮の時刻は気象庁の潮位表（{{station}}）の推算（天文潮位。実測とは異なる）で、会場の水面ではずれることがある（ずれの大きさは確かめていない）。予想の材料としての上積みは未確認。上げ潮と下げ潮のレース数は会場ごとに偏る（その会場の締切の時間帯に、どちらの潮の向きが多く重なるかで変わる）。"
+    "venueTide": "決まり手・進入コース別の表（直近1年）とは期間が違うため、同じ「全体」でも値が違う。上げ潮・下げ潮は、締切の時刻の推算の潮の向き。満潮・干潮の前後30分のレースは除いていて、全体には含む。まくりの割合は「決まり手がまくりだったレースの割合」で、どの艇がまくったかは区別していない。潮の時刻は気象庁の潮位表（{{station}}）の推算（天文潮位。実測とは異なる）で、会場の水面ではずれることがある（ずれの大きさは確かめていない）。予想の材料としての上積みは未確認。上げ潮と下げ潮のレース数は会場ごとに偏る（その会場の締切の時間帯に、どちらの潮の向きが多く重なるかで変わる）。",
+    "inCautionListNote": "割合は、1号艇と、他の艇で一番高い全国勝率の差（勝率差）が同じくらいの全国の過去レース（2019年4月〜前日）で、1号艇が1着を逃した割合です。準優勝戦・優勝戦は、それぞれ準優勝戦だけ・優勝戦だけの過去レースの値です。",
+    "venueWind": "追い風＝2マークから1マークへ吹く風、向かい風はその逆（スタンドから見て右が1マーク）。上の方位は直前情報の風向で、どちらも2m以上。ほかの向きは横風。縦線は{{venue}}の平均、棒は平均との差で、左は下がる。1,000レース未満の区分は点線の枠（参考値）、300レース未満は件数だけ。棒の色は差が偶然の幅を超えた区分だけに付ける。風はレース時点の確定値を、水面の向きに直して5つに分けた。1コースは実際に一番内側から出た艇で、1号艇とは限らない。分析ツールの「風と1コースの1着率」と同じ集計。",
+    "venueWave": "直前情報の波高（cm）が入る行を見る。波が高いレースは風も強いことが多く、全会場の集約で6〜9cmのレースの8割強は風4m以上。縦線は{{venue}}の平均、棒は平均との差で、左は下がる。1,000レース未満は点線の枠（参考値）、300レース未満は件数だけ、色は差が偶然の幅を超えた区分だけ。期間と{{venue}}の平均は上の風の表と同じ。波の高さはレース時点の確定値で、風の向きと強さを問わず全レースを分けた。10cm以上は、300レース以上ある会場が江戸川だけで、全会場をまとめた差も判定の基準（3pt）に届かなかったので出さない。差の半分以上は風の差と重なる（全会場で、同じ会場・同じ風の区分の中で比べると、6〜9cmの差は−5.9ptから−2.5ptに縮む）。風が1m以下か横風のレースに限っても、全会場の集約で6〜9cmは会場の平均より−6.1pt（会場ごとは件数が足りない）。波の記録の刻みは会場で違う（5cm刻みの会場がある）ので、会場をまたいで同じ区分を比べない。",
+    "venueDayWater": "見方: 「今」は当日の最後に観測した（過去の日・最終レースの後は「NRの直前情報」と書く）風速（m）と波（cm）。追い風は2マークから1マークへ吹く風、向かい風はその逆、横風はスタンドの側と向こう側の風。斜めの風は近い方に入れる。下のリンクは、その風が会場の特徴の風の表のどの区分に当たるかで書く。値の出どころ: 各レースの直前情報（展示の時の観測）。1着・万舟・配当は確定したレースだけで、万舟と平均配当の母数は3連単の配当があるレース。数字を押すと決まり手別・進入コース別の内訳。「1号艇の1着」は艇番で数え、内訳の進入コース別とは前付けがあると違う。断り: その日の観測を並べたもので、次のレースの風や結果を保証しない。",
+    "pcRailNumbers": "どちらも公式の出走表の値です。全国勝率は節の初日の月を含む6か月（その月の5か月前の1日から今節の前まで）、モーター2連率はそのモーターを使い始めてからの集計です。公式の出走表に出走数は載らないため、出走数は出せません。ほかの期間の値は各タブにあります",
+    "nige": "選手本人が進入1コースで走った走のうち、決まり手が逃げで1着を取った走の割合。下の小さな数字は、1コースで走った走の数（○走中）と、その同じ走の1着率。30走未満は薄い色。全国では{{pct}}%（1コースの艇が逃げで勝つレースの割合）。艇番どおりに入る想定なら、今日の1号艇は逃げ率、2号艇は逃がし率がそのレースに当てはまります（ほかの艇の値は参考）。この走数では、選手どうしの値の差の大半は偶然のぶれで、選手の特徴を表す値ではありません。今日の結果を示す値でもありません。同じ走の1着の割合（1着率）を下に添えます。逃げで勝った走は1着の走に含まれるので、逃げ率は1着率を超えません。公式の「想定コース1着率」は直近3期で数えており期間が違います。",
+    "nigashiRate": "選手本人が進入2コースで走った走のうち、1コースの艇に逃げで1着を取られた走の割合。下の小さな数字は、2コースで走った走の数（○走中）。30走未満は薄い色。全国では{{pct}}%（1コースの艇が逃げで勝つレースの割合で、2コースの走だけで見ても同じ値になる）。艇番どおりに入る想定なら、今日の1号艇は逃げ率、2号艇は逃がし率がそのレースに当てはまります（ほかの艇の値は参考）。この走数では、選手どうしの値の差の大半は偶然のぶれで、選手の特徴を表す値ではありません。今日の結果を示す値でもありません。",
+    "nigeNigashi": "今日の艇番どおりに入る想定で、1号艇は逃げ率、2〜6号艇は逃がし率を出します。2〜6号艇の値は「1号艇に逃げられた率」で、高いほど1号艇が逃げやすい相手です。逃げ率は、選手本人が進入1コースで走った走のうち、決まり手が逃げで1着を取った走の割合。逃がし率は、選手本人がそのコース（3号艇なら3コース）で走った走のうち、1コースの艇に逃げで1着を取られた走の割合。値のすぐ下の（）は全国の値で{{pct}}%（1コースの艇が逃げで勝つレースの割合。逃げ率でも、どのコースの逃がし率でも同じ値になる）。その下の小さな数字は、そのコースで走った走の数（○走中）。1号艇だけ同じ走の1着率を添えます（逃げで勝った走は1着の走に含まれるので、逃げ率は1着率を超えません）。30走未満は薄い色。前付けがあるレースでは実際の進入とずれます。この走数では、選手どうしの値の差の大半は偶然のぶれで、選手の特徴を表す値ではありません。今日の結果を示す値でもありません。公式の「想定コース1着率」は直近3期で数えており期間が違います。",
+    "nigashi": {
+      "reading": "30走未満は数字を薄い色にしています。今日の2号艇が2コースに入るのは艇番どおりに入る想定で、前付けがあるレースでは実際の進入とずれます。",
+      "verified": "この走数では、選手どうしの値の差の大半は偶然のぶれです。選手の特徴を表す値ではありません。"
+    },
+    "sonarWindWave": {
+      "reading": "風は速さだけで分けている（追い風・向かい風は区別しない）。過去レースの風・波は発走時の記録、今日の値は展示時点"
+    },
+    "sonarSimilar": {
+      "reading": "過去の割合で、原因とは限らず、今日も同じになるとは限らない。AIが重く見る項目で選ぶので、AIの見立てと同じ向きになりやすい（別の裏付けではない）。"
+    },
+    "sonarOtherBoats": {
+      "reading": "青の棒が選んだ艇が勝ったレース、灰の棒が比べる相手（上の札）の割合。青が灰より高い項目は、その艇が勝ったレースで目立つ事柄だが、原因とは限らない。棒の上の細い帯は偶然でも動く幅で、件数が少ないほど広い"
+    },
+    "sonarLikeItems": {
+      "reading": "濃い棒が今日と同じだったレースの割合、薄い棒まで足すと「近い」とみなしたレースも含めた割合（何を同じ・近いとみなすかは下の全項目の表）。割合が低い項目は、今日と違うレースが混ざっている"
+    },
+    "sonarFlow": {
+      "reading": "件数の少ない帯も薄く全部描いている。2着→3着の帯は1着の艇を問わない。1着の四角を押すと、その艇が勝ったレースだけで描き直す"
+    },
+    "sonarTrifecta": {
+      "reading": "件数の多い順。%は、いま図に出しているレース（絞ったときはその中）に対する割合。件数の少ない組どうしの差は偶然でも出る"
+    },
+    "oddsComposite": {
+      "reading": "下の2単（同じ1着-2着の2連単）と比べる。その1着-2着が来ればどちらも当たりで、高いほうが払戻が多い。票の無い組は除く"
+    },
+    "sonarEntry": {
+      "reading": "前付けは、艇番より内のコースに入った艇。スロー・ダッシュの別は記録が無いので分けない。件数の少ない型は1号艇の1着率を出さない（「—」）"
+    },
+    "sonarSlitShape": {
+      "reading": "割合は、選んだ進入の中での割合。1つのレースが2つ以上の形に当てはまることも、どれにも当てはまらないこともあり、7つを足しても100%にならない"
+    },
+    "sonarSlitHint": {
+      "reading": "割合と集計期間は、過去の枠なりのレースでスリットがその形になった割合とその元のレースの期間（図の平均STは各選手の直近30走）。当てはまっても外れることがある（決め手ではなく手がかり）"
+    },
+    "sonarAgree": {
+      "reading": "全国の過去レースの割合で、この会場だけの値ではない。今日のレースが展示と同じになるとは限らない"
+    },
+    "inCautionGap": "1号艇の全国勝率から、他の5艇で一番高い全国勝率を引いた差。プラスが大きいほど1号艇が勝率で上回り、マイナスなら他の艇の方が高い。注意度の割合は、この差が今日と同じ0.5刻みの区切り（+3.0以上・−3.5未満はそれぞれ1つにまとめる）の過去レースで出す。準優勝戦・優勝戦は、それぞれ準優勝戦だけ・優勝戦だけの過去レース",
+    "inCautionPct": "1号艇と、他の艇で一番高い全国勝率の差（勝率差）が今日と同じくらいの全国の過去レースで、1号艇が1着を逃した割合。準優勝戦・優勝戦は、それぞれ準優勝戦だけ・優勝戦だけの過去レースで出す。点線は全国の全レースの割合で、それより高ければ全レースより1号艇が1着を逃しやすい。札（堅め・中くらい・崩れやすい）は別に35%・55%の境で決まる。過去の割合で、このレースの結果を約束するものではない",
+    "exReliabilityUpper": "この選手の過去90日の走のうち、同じレースの6艇で展示タイムが1〜2位だった走の3着以内の割合です（「20走中14回」は、その区分の20走のうち14回が3着以内）。全体で30走未満、またはこの区分が10走未満のときは割合を出さず走数だけです（目安）。この選手の展示が当てになるかを示す物ではなく、全国の同じ順位との比べもまだ測っていません。モーターと進入の違いは均していません。",
+    "exReliabilityLower": "この選手の過去90日の走のうち、同じレースの6艇で展示タイムが5〜6位だった走の3着以内の割合です。読み方と母数の線は上の行と同じです。上の行と並べて、展示の順位で3着以内の割合が違うかを見ます",
+    "exStGap": "この選手の過去90日の走で、本番のSTから展示STを引いた平均です。プラスは本番のほうが遅く、マイナスは早い向きです（フライング・出遅れの走と、片方のSTが無い走は数えません）。30走未満は平均を出さず走数だけです。展示STは着順への効きが小さい（当社の過去データ）ので、着順とは結びません。",
+    "myVenueTrendToday": "今日の「1号艇の1着」は、確定したレースのうち1号艇が1着だった回数で、小さい灰の字はその割合です（当日は実進入コースが分からないので、艇番で集計します）。「90日の1号艇」は、その会場の直近90日の確定したレースのうち1号艇が1着だった割合で、今日と同じ集計です（かっこの数は90日のレース数）。確定が少ないうちは、数Rの割合は偶然で大きく変わるので、差は出していません。万舟は3連単が1万円以上のレースで、件数の母数は配当の出ているレースです。過去の割合で、今日の結果を保証するものではありません。"
   },
   "termMeanings": {
+    "accidentRate": {
+      "title": "事故率とは",
+      "text": "今期の事故点÷出走回数（目安）"
+    },
+    "motorFreshness": {
+      "title": "モーターの鮮度とは",
+      "text": "入れ替えから今までに、このモーターが走った回数と出た節の数"
+    },
+    "motorVenueRank": {
+      "title": "会場内順位とは",
+      "text": "会場の全モーターを、会場公式サイトの2連率で並べた順位"
+    },
+    "motorVenueFirstPlaceRate": {
+      "title": "1着率とは",
+      "text": "このモーターが1着になった回数を、走った回数で割った割合"
+    },
     "waku": {
       "title": "枠番とは",
       "text": "レースの前に決まる艇の番号（1〜6号艇）。実際に入るコースとは違うことがある"
@@ -4527,6 +5045,10 @@
       "title": "拡連複とは",
       "text": "選んだ2艇がどちらも3着以内に入れば的中（順不同）"
     },
+    "compositeOdds": {
+      "title": "合成オッズとは",
+      "text": "列の3着の組を、どれが来ても払戻がそろうよう分けて全部買ったときの理論上のオッズ"
+    },
     "stTiming": {
       "title": "STとは",
       "text": "スタートタイミング。大時計が0秒を指してから、スタートラインを通るまでの秒数（0.01秒単位）"
@@ -4566,6 +5088,50 @@
     "kiryoku": {
       "title": "機力とは",
       "text": "モーター・プロペラ・ボートが生む艇の足（出足・まわり足・伸び）の良さ。整備や調整でも変わる"
+    },
+    "nigashi": {
+      "title": "逃がし率とは",
+      "text": "進入2コースで走った走のうち、1コースの艇に逃げで1着を取られた走の割合。高いほど、これまでの2コースの走で1号艇が逃げ切った割合が高かった（今日の結果を示す値ではない）。"
+    },
+    "sonarWindWave": {
+      "title": "風・波に近いレースとは",
+      "text": "今日と同じ風速の区分（会場によっては波高も）だった、この会場の過去レース"
+    },
+    "sonarSimilar": {
+      "title": "類似レースとは",
+      "text": "AIが重く見る項目で、今日のレースに近い順に選んだ過去レース"
+    },
+    "sonarOtherBoats": {
+      "title": "ほかの艇は？とは",
+      "text": "選んだ艇が1着だったレースと、比べる相手のレースで、その艇のSTがトップだった割合など（2〜6号艇では1号艇の崩れ・前付けも）を並べたもの"
+    },
+    "sonarLikeItems": {
+      "title": "今日と同じだった項目とは",
+      "text": "類似レースのうち、項目ごとに今日と同じだったレースの割合"
+    },
+    "sonarFlow": {
+      "title": "着順の流れとは",
+      "text": "集めた過去レースの1着→2着→3着を、帯でつないだ図"
+    },
+    "sonarTrifecta": {
+      "title": "よく出た3連単とは",
+      "text": "集めた過去レースで決まった3連単の組と、その件数"
+    },
+    "sonarEntry": {
+      "title": "進入の型とは",
+      "text": "集めた過去レースで、6艇がどのコースに入ったかの並び"
+    },
+    "sonarSlitShape": {
+      "title": "スタートの形とは",
+      "text": "スタートの瞬間（スリット）の6艇の並び方を、7つの形で見た物"
+    },
+    "sonarSlitHint": {
+      "title": "今日のスタートの手がかりとは",
+      "text": "今日の平均STの並びと同じ条件だった過去の枠なりのレースで、スリットがどの形になったか"
+    },
+    "sonarAgree": {
+      "title": "展示と本番の一致とは",
+      "text": "展示の進入やスタートの形が、本番でもそのとおりになった割合"
     }
   },
   "weatherInEscape": {
@@ -4622,6 +5188,7 @@
     "metaTitle": "{{venue}}競艇 {{series}} 得点率ランキング・準優ボーダー | 龍神レーダー",
     "metaDescription": "{{venue}}競艇（ボートレース{{venue}}）{{series}}の全選手の得点率ランキングと準優ボーダー、準優勝戦・優勝戦の勝ち上がりメンバーを一覧で。予選最終日は勝負駆けの選手も分かります。",
     "meetFallback": "{{date}}開幕の節",
+    "loadingLead": "{{venue}}の{{series}}の全選手の得点率ランキングと準優ボーダー、準優勝戦・優勝戦の勝ち上がりメンバーを一覧で見られます。",
     "titleFallback": "{{venue}}の節",
     "period": "{{start}}〜{{end}}",
     "periodFrom": "{{start}}〜",
@@ -4730,6 +5297,7 @@
     "bandBelow": "{{v}}未満",
     "bandAbove": "{{v}}以上",
     "range": "1号艇と、他の艇で一番高い勝率の差が今日と同じくらい（{{band}}）のレース。全国 {{n}}件（{{from}}〜{{through}}）",
+    "rangeCard": "1号艇と、他の艇で一番高い勝率の差が今日と同じくらい（{{band}}）のレース。全国 {{n}}件",
     "reasonHeading": "今日の勝率差（全国勝率）",
     "reasonBoat1": "1号艇",
     "reasonTop": "他の艇で一番高い {{boat}}号艇",
@@ -4762,7 +5330,10 @@
       "lowEmptyClosed": "今日、堅め（35%未満）のレースはありませんでした。",
       "accuracyLink": "イン崩れ注意度の実績を見る →"
     },
-    "listNote": "割合は、1号艇と、他の艇で一番高い全国勝率の差（勝率差）が同じくらいの全国の過去レース（2019年4月〜前日）で、1号艇が1着を逃した割合です。準優勝戦・優勝戦は、それぞれ準優勝戦だけ・優勝戦だけの過去レースの値です。"
+    "listNote": "割合は、1号艇と、他の艇で一番高い全国勝率の差（勝率差）が同じくらいの全国の過去レース（2019年4月〜前日）で、1号艇が1着を逃した割合です。準優勝戦・優勝戦は、それぞれ準優勝戦だけ・優勝戦だけの過去レースの値です。",
+    "listNoteShort": "割合は、1号艇と他の艇で一番高い全国勝率の差が同じくらいの全国の過去レースで、1号艇が1着を逃した割合です。",
+    "gapPeriod": "出走表の全国勝率（節の初日の月を含む直近6か月。今節を含まず、節の途中は変わらない）",
+    "pctPeriod": "{{from}}〜{{through}}"
   },
   "accuracy": {
     "inCaution": {
@@ -4788,7 +5359,7 @@
       "venueNational": "全国",
       "allBase": "全レース",
       "barsTitleVenue": "注意度別　1号艇の結果（{{venue}}）",
-      "venueBaseNote": "比べる「全レース」は{{venue}}の全レースです。注意度は会場を使わず、全国の過去レースで出しています。",
+      "venueBaseNote": "「全レース」は{{venue}}の全レースです。注意度は会場を使わず、全国の過去レースで出しています。",
       "venueTableTitle": "会場ごと　1号艇の{{metric}}（{{tab}}）",
       "venueTableFew": "会場ごとの割合は、崩れやすい・堅めが30レースに届いた会場から出ます。",
       "venueTableToPre": "公開前の検証で見る",
@@ -4825,7 +5396,7 @@
       "loading": "実績を読み込み中…",
       "error": "実績を読み込めませんでした。時間をおいて開き直してください。",
       "empty": "実績はまだありません。夜の更新の後に出ます。",
-      "where": "注意度は、レース詳細の「イン崩れ」タブ、会場のレース一覧の札、ホームの「今日のイン崩れ注意度」に出ます。",
+      "where": "注意度は、レース詳細の「AI予想」タブ、会場のレース一覧の札、ホームの「今日のイン崩れ注意度」に出ます。",
       "sparseNote": "勝率差が近い過去レースが少なく、注意度を出せなかった{{n}}レースは、全レースには含め、崩れやすい・中くらい・堅めのどれにも入れていません。"
     }
   },
@@ -4834,8 +5405,11 @@
     "course1Higher": "{{venue}}の直近1年（{{to}}まで、{{races}}レース）、1コースの1着率は{{rate}}%で、全国（{{nationalRaces}}レース）の{{nationalRate}}%より高い",
     "course1Lower": "{{venue}}の直近1年（{{to}}まで、{{races}}レース）、1コースの1着率は{{rate}}%で、全国（{{nationalRaces}}レース）の{{nationalRate}}%より低い",
     "course1Unclear": "{{venue}}の直近1年（{{to}}まで、{{races}}レース）、1コースの1着率は{{rate}}%。全国（{{nationalRaces}}レース）の{{nationalRate}}%との差ははっきりしない",
+    "course1Diff": "{{venue}}の直近1年（{{to}}まで、{{races}}レース）、1コースの1着率は{{rate}}%。全国（{{nationalRaces}}レース）は{{nationalRate}}%で、差は{{diff}}pt",
+    "course1Name": "1コースの1着率",
     "techniques": "全レースのうちの割合で見ると、逃げ以外の決まり手の上位3つは{{list}}",
     "techniqueItem": "{{name}}{{rate}}%（全国{{nationalRate}}%）",
+    "techniqueItemDiff": "{{name}}{{rate}}%（全国{{nationalRate}}%、差{{diff}}pt）",
     "techniquesHigher": "{{names}}は全国より多い",
     "techniquesLower": "{{names}}は全国より少ない",
     "techniquesWithCompare": "{{line}}。{{compare}}",
@@ -4865,6 +5439,7 @@
       "close": "閉じる"
     },
     "section": {
+      "toMyBoard": "マイボードで並べる",
       "title": "お気に入り選手の出走",
       "lead": "お気に入りの選手{{racers}}人のうち{{running}}人が今日出走・{{races}}レース（締切の順）。成績は2025年12月以降・全会場の号艇別",
       "deadline": "締切",
@@ -4897,7 +5472,76 @@
       "venuePage": "会場ページ"
     }
   },
+  "returnCard": {
+    "label": "今節の続き",
+    "lead": "{{venue}}の今節は",
+    "until": "{{date}}の優勝戦まで、あと{{days}}日",
+    "untilTomorrow": "明日 {{date}}が優勝戦",
+    "date": "{{month}}/{{day}}（{{weekday}}）",
+    "note": "☆を押すと、トップに{{venue}}の次のレースと締切が出る（この端末に保存）",
+    "add": "{{venue}}をお気に入りに追加",
+    "done": "お気に入りに追加した。",
+    "doneRest": "トップの「お気に入りの会場」に次のレースと締切が出る。",
+    "toTop": "トップを見る →",
+    "meetLink": "今節の成績（今節タブ）→",
+    "close": "この案内を閉じる"
+  },
   "myBoard": {
+    "tabs": {
+      "label": "マイボードのタブ",
+      "today": "今日",
+      "race": "レース"
+    },
+    "race": {
+      "empty": "レースボードは空。並びはどのレースにも共通。最初の並びに戻せる。",
+      "shared": "並びはどのレースにも共通（このレースだけの並びにはならない）",
+      "full": "足せるパネルは全部入っている",
+      "menuRemove": "レースボードから外す",
+      "refreshState": "状態を更新",
+      "removed": "{{name}}をレースボードから外した",
+      "guideTitle": "見るレースを選ぶ",
+      "guideHint": "今日のボードの「締切が近いレース」「お気に入り選手の出走」「気になるレース」の行を押すと開く",
+      "pickVenue": "会場を選ぶ",
+      "pickRace": "R を選ぶ",
+      "pickNone": "今日の開催は無い",
+      "pickClosed": "（締切済）",
+      "pickCancelled": "（中止）",
+      "invalid": "レースが読めないので、今日のボードに戻した",
+      "prev": "前のレース（{{race}}R）",
+      "next": "次のレース（{{race}}R）",
+      "date": "{{m}}月{{d}}日",
+      "detail": "レース詳細へ",
+      "none": "このレースの情報が見つかりません。日付・会場・R を確かめてください。",
+      "cautionNote": "イン崩れ注意度は過去の実績の割合で、結果を保証するものではありません。"
+    },
+    "raceParts": {
+      "myRace_before": "展示",
+      "myRace_before_start": "スタート",
+      "myRace_before_water": "水面と進入",
+      "myRace_recent10": "直近10走の着順",
+      "myRace_period_winRate": "期別の勝率（公式・算出期間）",
+      "myRace_period_top2Rate": "期別の2連率（公式・算出期間）",
+      "myRace_period_top3Rate": "期別の3連率（公式・算出期間）",
+      "myRace_period_avgSt": "期別の平均 ST（公式・算出期間）",
+      "myRace_meet_st": "今節の ST の推移",
+      "myRace_meet_score": "今節の得点率と準優の目安",
+      "myRace_meet_rank": "今節の順位の推移（当サイトの計算）",
+      "myRace_motor_top2Rate": "モーター2連率の推移（公式の累積）",
+      "myRace_bet_similarTop": "類似レースでよく出た3連単",
+      "myRace_bet_manshu": "万舟の割合（3連単1万円以上）",
+      "myRace_bet_ticket": "買い目（マークシート・券種で比べる）",
+      "myRace_motor_top3Rate": "モーター3連率の推移（公式の累積）",
+      "myRace_course_stats": "想定コース（枠なり）の成績（指標を切り替え）",
+      "myRace_course_firstRate": "想定コース（枠なり）の1着率",
+      "myRace_course_top2Rate": "想定コース（枠なり）の2連対率",
+      "myRace_course_top3Rate": "想定コース（枠なり）の3連対率",
+      "myRace_course_avgSt": "想定コース（枠なり）の平均 ST",
+      "myRace_entryTable": "出走表",
+      "myRace_odds": "オッズ（券種を切り替え）",
+      "myRace_ai_finish": "着順の見込み",
+      "myRace_ai_firstSecond": "1着・2着の見込み",
+      "myRace_ai_alert": "5号艇・6号艇アラート"
+    },
     "pageTitle": "マイボード | 龍神レーダー",
     "title": "自分だけのダッシュボード",
     "subtitle": "締切もお気に入りの出走も、毎日見る情報を1か所に。開いてすぐ確かめられる",
@@ -4907,19 +5551,123 @@
     "empty": "マイボードが空。最初の並びに戻せる。",
     "more": "詳しく →",
     "placeholder": "中身は次の版で出す",
+    "raceBody": {
+      "odds": {
+        "loading": "オッズを読み込み中",
+        "first": "1着",
+        "firstLabel": "1着の艇を選ぶ"
+      },
+      "before": {
+        "placeholder": "中身は次の版で出す",
+        "boat": "艇",
+        "time": "展示タイム",
+        "st": "展示 ST",
+        "parts": "部品交換",
+        "notYet": "展示前（展示が終わると出る）"
+      },
+      "entry": {
+        "loading": "読み込み中",
+        "empty": "このレースの出走表が見つからない",
+        "rank": "{{rank}}位",
+        "legendRank": "6艇の中の1〜3位（濃いほど上）",
+        "legendRing": "1着との関係を確かめた1位",
+        "rows": {
+          "open": "行を選ぶ",
+          "sub": "{{total}}行中{{shown}}行",
+          "title": "行を選ぶ（{{total}}行中{{shown}}行）",
+          "reset": "全部の行に戻す",
+          "last": "1行以上を選んでください",
+          "failed": "保存できませんでした。ブラウザの保存の空きを確かめてください",
+          "locked": "新しい版で保存した並びなので、ここでは変えられません",
+          "beforeHint": "展示タイム・展示STなどの直前の値は、パネル「直前情報」で見られます",
+          "group": {
+            "racer": "選手",
+            "motor": "モーター",
+            "start": "スタート",
+            "course": "コース",
+            "meet": "今節・当日"
+          },
+          "row": {
+            "winRate": "級別・勝率",
+            "localWinRate": "当地勝率",
+            "twoRate": "全国2連率",
+            "form": "勝率の変化（90日前との差）",
+            "motor": "モーター2連率",
+            "avgSt": "平均ST（公式）",
+            "avgSt30": "平均ST（直近30走）",
+            "st": "ST安定度",
+            "expectedCourseWinRate": "想定コース1着率",
+            "nigeNigashi": "逃げ率・逃がし率",
+            "prevResult": "今節の前走",
+            "todayWeight": "当日体重",
+            "returnRate": "単勝回収率"
+          }
+        }
+      },
+      "recent10": {
+        "placeholder": "中身は次の版で出す",
+        "empty": "このレースの選手が見つからない",
+        "scope": "このレースより前の走、全コース（2025年12月以降）"
+      },
+      "period": {
+        "placeholder": "中身は次の版で出す"
+      },
+      "meet": {
+        "loading": "読み込み中",
+        "empty": "今節の走はまだ無い",
+        "oneDay": "前日までの走が1日分だけ。線は2日目の終わりから出る",
+        "prelimEnd": "予選の後は、予選の終わりまでの得点率で止まる。準優の目安は予選の間だけ引く",
+        "stSubtitle": "6艇の今節の1走ごとの ST（右端は前走）"
+      },
+      "motor": {
+        "noMotor": "号機が分からないので、モーターの推移は出せない",
+        "missing": "{{boats}}号艇は号機が分からないので、図に入っていない"
+      },
+      "bet": {
+        "noSimilar": "このレースは類似レースが見つからない",
+        "noManshu": "このレースは、同じ級の並びの過去レースが見つからない",
+        "manshuDisclaimer": "過去の実績の割合で、今日の結果を保証するものではありません。",
+        "shared": "ブラウザのタブを閉じるまで残る。思考アシストでも同じ組が出る",
+        "ticketDisclaimer": "公式のオッズを並べています。結果を保証するものではありません。",
+        "disclaimer": "過去レースの傾向と公式のデータを並べています。結果を保証するものではありません。"
+      }
+    },
     "add": {
-      "open": "＋ 部品を足す（{{count}} / {{max}}）",
-      "full": "12個まで。1つ外すと足せる",
-      "title": "今日のボードに部品を足す（{{count}} / {{max}}）",
+      "open": "＋ パネルを足す（{{count}} / {{max}}）",
+      "openShort": "＋ パネル",
+      "fromRace": "レース詳細から ›",
+      "titleToday": "今日のボードにパネルを足す",
+      "openToday": "＋ パネルを足す",
       "close": "閉じる",
       "add": "足す",
       "has": "✓ 入っている",
-      "limit": "12個まで。1つ外すと足せる",
       "pinsHint": "気になるレースは、レース詳細の「＋気になる」で加える",
+      "findRaces": "今日のレースを探す ›",
+      "pick": "お気に入りから選ぶ ›",
+      "pickVenue": "会場を選ぶ ›",
+      "otherVenues": "ほかの会場",
+      "back": "‹ パネルの一覧へ戻る",
+      "noFavRacers": "選手ページの☆を付けると、ここで選べる。",
+      "findRacers": "選手を探す",
+      "sampleAdd": "＋足す",
+      "raceTitle": "レースボードにパネルを足す（{{count}} / {{max}}）",
+      "raceGroup": {
+        "entry": "出走表",
+        "odds": "オッズを見る",
+        "before": "直前・直近",
+        "period": "選手の期別",
+        "meet": "今節",
+        "motor": "モーター",
+        "bet": "買い目",
+        "course": "想定コース（枠なり）",
+        "ai": "AI予想"
+      },
       "group": {
         "today": "今日",
         "racers": "☆の選手",
-        "venues": "☆の会場"
+        "venues": "☆の会場",
+        "venueData": "会場のデータ",
+        "ai": "AI予想"
       },
       "desc": {
         "my_upcomingDeadline": "次に締切のレースと注意度",
@@ -4929,7 +5677,18 @@
         "my_venuesToday": "24会場の今日の開催",
         "race_pins": "目を付けたレースの締切・展示・1着",
         "my_favoriteRuns": "☆の選手は今日何R・何号艇か",
-        "my_favoriteVenuesToday": "☆の会場は今日やっているか"
+        "my_favoriteVenuesToday": "☆の会場は今日やっているか",
+        "racer_courseStats": "この選手はこのコースで強いか",
+        "racer_rank": "全選手の中で何位か",
+        "racer_meetStanding": "今日走る選手の、節の中の順位と準優の目安（走らない日は空）",
+        "racer_periodTrend": "期ごとの勝率・2連対率・平均STの動き",
+        "racer_recentRuns": "最近の着順・進入・ST",
+        "racer_form": "約90日前から勝率がどう動いたか",
+        "racer_news": "出典つきの記事の要約（掲載から90日まで）",
+        "venue_courseFirstRate": "この場はインが強いか",
+        "my_venueTrendToday": "今日は1号艇が勝っているか・荒れているか（会場ごと）",
+        "my_aiOuterAlert": "5号艇・6号艇が3着以内に入りやすいと AI が見たレース",
+        "my_aiRookie": "締切の近い新人と、月ごとの3着以内の割合"
       }
     },
     "partsOf": {
@@ -4937,6 +5696,14 @@
       "racer_courseStats": "進入コース別成績（公式）"
     },
     "racerIdOnly": "登録番号 {{racerId}}",
+    "addButton": {
+      "off": "＋マイボードに足す",
+      "on": "✓ マイボードに入っている",
+      "added": "マイボードに足した",
+      "removed": "マイボードから外した（☆はそのまま）",
+      "addedStar": "マイボードに足した。☆も付けた",
+      "starLimit": "☆が{{max}}人で足せない。☆を1人外す"
+    },
     "pin": {
       "off": "＋気になる",
       "on": "✓ 気になる",
@@ -4966,6 +5733,10 @@
       "note": "過去の実績の割合で、今日の結果を保証するものではありません。"
     },
     "formRankingRisen": "上がった5人",
+    "venueMeet": {
+      "more": "全員と勝ち上がりを見る",
+      "less": "たたむ"
+    },
     "zero": {
       "upcomingDeadline": "今日の締切前のレースは終わった",
       "todayInCaution": "今日の注意度はまだ無い",
@@ -4973,7 +5744,12 @@
       "gradeRacesToday": "今日は SG・G1 の開催がない",
       "racePins": "今日の気になるレースは無い",
       "venueCourseFirstRate": "この会場の1着率はまだ無い",
-      "racerCourseStats": "この選手の公式の期別成績はまだ無い"
+      "venueMeetNone": "今日、この会場は節の開催がない",
+      "venueMeetNotOpen": "今節の順位表はまだ無い",
+      "racerCourseStats": "この選手の公式の期別成績はまだ無い",
+      "favoriteVenuesToday": "お気に入り会場は今日開催なし",
+      "favoriteVenuesTodayNoFav": "お気に入りの会場がまだ無い。会場ページの☆で付けると、ここに今日の開催が出る",
+      "venueTrendToday": "今日は開催がない"
     },
     "bannerHint": "⠿ を長押しして動かす（PC は ⠿ をつかんで動かす）",
     "grip": "{{name}}を動かす",
@@ -4981,10 +5757,27 @@
     "resetConfirm": "最初の並びに戻す。今の並びは消える",
     "menu": "{{name}}のメニュー",
     "menuUp": "上へ",
+    "size": {
+      "width": "幅",
+      "height": "高さ",
+      "note": "12列のうち・PC の広い画面だけ",
+      "title": "大きさ",
+      "orderNote": "「上へ・下へ」は保存の並びの順に動きます（画面では空きを詰めるため、見た目の位置は変わります）",
+      "rows": "{{n}}段",
+      "rowsAuto": "自動（中身の高さ・既定）",
+      "w1": "4 / 12",
+      "w2": "6 / 12（既定）",
+      "w3": "8 / 12",
+      "w4": "12 / 12"
+    },
     "menuDown": "下へ",
+    "menuTop": "先頭へ",
+    "menuBottom": "末尾へ",
     "menuRemove": "マイボードから外す",
     "toast": {
       "removed": "{{name}}をマイボードから外した",
+      "added": "{{name}}を足した",
+      "show": "見る",
       "undo": "元に戻す",
       "holdHint": "⠿ を長押しすると掴める",
       "saveFailed": "保存できなかった",
@@ -4998,10 +5791,29 @@
       "my_formRanking": "勝率の変化",
       "my_favoriteVenuesToday": "お気に入り会場の今日",
       "racer_courseStats": "選手の進入コース別成績（公式）",
+      "racer_rank": "全国順位",
+      "racer_meetStanding": "今節の得点率の位置",
+      "racer_periodTrend": "期別成績の推移",
+      "racer_recentRuns": "直近10走",
+      "racer_form": "この選手の勝率の変化",
+      "racer_news": "近況ニュース",
       "venue_courseFirstRate": "会場の進入コース別1着率",
       "race_pins": "気になるレース",
       "my_gradeRacesToday": "今日の SG・G1",
-      "my_venuesToday": "今日の開催"
+      "my_venuesToday": "今日の開催",
+      "my_venueTrendToday": "今日の会場の傾向",
+      "my_aiOuterAlert": "外枠が絡みやすいレース",
+      "my_aiRookie": "今日走る新人"
+    },
+    "venueTrend": {
+      "done": "{{total}}R中{{done}}R確定",
+      "boat1": "1号艇の1着",
+      "base": "90日の1号艇",
+      "manshu": "万舟",
+      "wait": "結果待ち",
+      "note": "比べる値: 直近90日の1号艇の1着率",
+      "baseSub": "1着率（{{races}}R中）",
+      "frac": "{{done}}R中{{n}}回"
     }
   }
 }

@@ -46,10 +46,15 @@ export const formatRate = (v, digits = 1) => {
 export const formatCount = (n) =>
   isNum(n) ? Math.round(n).toLocaleString("ja-JP") : EMPTY;
 
-/** 符号付きの差（+1.2・-0.4・0.0）。上下の色は呼び出し側が trendOf で決める */
+/** 符号付きの差（+1.2・−0.4・±0.0）。上下の色は呼び出し側が trendOf で決める */
 export const formatSigned = (v, digits = 1) => {
   const s = fixed(v, digits);
-  return isNum(v) && Number(s) > 0 ? `+${s}` : s;
+  if (!isNum(v)) return s;
+  // 符号は「+ / −（U+2212、ハイフンでない）/ ±」にそろえる（M 規則1、オーナー 2026-12-07）。表示の桁で 0 は ±0.0
+  const n = Number(s);
+  if (n > 0) return `+${s}`;
+  if (n < 0) return `\u2212${s.slice(1)}`;
+  return `\u00b1${s}`;
 };
 
 /**

@@ -566,6 +566,17 @@ input:focus-visible,
   text-decoration: none;
 }
 
+/* /ai-prediction への入口（レース詳細の AI予想タブ）。既定のリンク色はダークで読めないのでアクセント色 */
+.race-ai-prediction-tab .ai-prediction-entry {
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.race-ai-prediction-tab .ai-prediction-entry a {
+  color: var(--brand-accent-primary);
+  font-weight: var(--font-weight-bold);
+}
+
 .num {
   font-variant-numeric: tabular-nums;
 }
@@ -618,7 +629,7 @@ input:focus-visible,
    スタートの図の列は公式に無いので「ST」。BOA-558 の4）。見出しの下だけ罫線、上の行より目立たせない */
 .rr-row-head {
   padding: 0 0 var(--spacing-1);
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-semibold);
   color: var(--text-secondary);
 }
@@ -683,20 +694,6 @@ input:focus-visible,
   color: var(--podium-bronze-text);
 }
 
-/* BOA-238: 艇番カラーチップ（公式配色、BOAT_COLORS）。結果テーブルと払戻金の組番表示で共用 */
-.rr-boat-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.45rem;
-  height: 1.45rem;
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-2xs);
-  font-weight: var(--font-weight-extrabold);
-  line-height: 1;
-  border: var(--border-width-1) solid var(--border-hairline);
-}
-
 /* BOA-543: 着順の無い艇（返還・失格・不成立）は、名前の下に記号の意味（.rr-mark-label）を添える */
 .rr-name {
   display: flex;
@@ -720,7 +717,7 @@ input:focus-visible,
 }
 
 .rr-mark-label {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-normal);
   color: var(--text-secondary);
   white-space: normal;
@@ -729,7 +726,7 @@ input:focus-visible,
 
 /* BOA-625: 名前の下の進入コース。枠番と違う（前付け・譲った）ときだけ強調する */
 .rr-course {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-normal);
   color: var(--text-secondary);
 }
@@ -753,7 +750,7 @@ input:focus-visible,
 }
 
 .rr-refund-tag {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-bold);
   color: var(--text-secondary);
   border: var(--border-width-1) solid var(--text-secondary);
@@ -830,12 +827,12 @@ input:focus-visible,
 }
 
 .rr-st-value {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
 }
 
 .rr-st-fastest-tag {
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   font-weight: var(--font-weight-extrabold);
   color: var(--brand-accent-primary);
   background: color-mix(in srgb, var(--ryujin-gold-500) 16%, transparent);
@@ -916,6 +913,11 @@ input:focus-visible,
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  /* スリットの点線が数字を横切って読みにくいので、絵の地の色の縁取りで線を数字の下に隠す */
+  paint-order: stroke;
+  stroke: #174566;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .rr-formation-svg .rr-fm-flying {
@@ -995,11 +997,13 @@ input:focus-visible,
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+  /* 丸の札（狭い幅で 1.2rem）より区切りの行が高いと、区切りを持つ2つ目以降の札だけ背が伸び、中央揃えで上端がずれる */
+  line-height: 1;
 }
 
 .rr-pop {
   flex: 0 0 auto;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
   text-align: right;
   /* 「82人気」を「82／人／気」と割らない */
@@ -1011,6 +1015,14 @@ input:focus-visible,
 @media (min-width: 481px) {
   .rr-pop {
     min-width: 3.5rem;
+  }
+}
+
+/* PC（1200px 以上）の人気は注の段（14px）。字が広がるので、欄の幅も「1〜3人気」が入る分に広げて払戻金の右端をそろえる */
+@media (min-width: 1200px) {
+  .rr-pop {
+    font-size: var(--font-size-pc-note);
+    min-width: 4.5rem;
   }
 }
 
@@ -1545,6 +1557,19 @@ input:focus-visible,
 }
 
 /* レスポンシブ対応（ブログプレビュー） */
+/* PC: 3枚の行が中央の約1130px で、広い画面の左右が空く。幅を 1240px にして、小見出しとカードの左端は同じ変数で揃えたまま広げる（オーナー 2026-12-15） */
+@media (min-width: 1200px) {
+  .blog-preview-section {
+    --blog-preview-row-width: 1240px;
+    /* 外枠は上の会場一覧と同じ列。カードの行（1240px）は中に収める */
+    padding-inline: max(2.5rem, calc((100% - 1240px) / 2));
+  }
+
+  .blog-preview-lead {
+    max-width: 760px;
+  }
+}
+
 @media (max-width: 768px) {
   .blog-preview-section {
     margin-top: 2rem;
@@ -1810,12 +1835,21 @@ input:focus-visible,
   transition: color 0.3s ease;
 }
 
-:is(.race-detail-page, .blog-post-header, .venue-race-list-page) .back-link {
+/* レース詳細は .race-detail-page-v2 で、ここに無いとブラウザの既定の青のまま（ダークで紺の地に濃い青、比 1.84。実測 2026-12-08） */
+:is(.race-detail-page, .race-detail-page-v2, .blog-post-header, .venue-race-list-page) .back-link {
   color: var(--brand-accent-secondary);
   text-decoration: none;
 }
 
-:is(.race-detail-page, .blog-post-header, .venue-race-list-page) .back-link:hover {
+:is(.race-detail-page, .race-detail-page-v2, .blog-post-header, .venue-race-list-page) .back-link:hover {
   color: var(--text-primary);
   text-decoration: underline;
+}
+
+/* PC（1200px 以上）のトップのブログの札・読む時間（オーナー承認 2026-12-09 の字の段: 札は 13px を下限）。スマホの 12〜12.8px はそのまま */
+@media (min-width: 1200px) {
+  .blog-preview-category,
+  .blog-preview-meta {
+    font-size: var(--font-size-2xs);
+  }
 }

@@ -3,14 +3,10 @@ import BoatBadge from "../BoatBadge";
 import { fmtCount, fmtPct } from "../../../utils/analogyFormat";
 import { SMALL_ATTACK, rankBand } from "../../../utils/analogyScenario";
 import { rate } from "./AttackTableLogic";
+import { attackTechniqueColor } from "../../../utils/techniqueColors";
 
 const k = "aiPredictionTab.analogy.scenario";
 const BANDS = ["top", "mid", "low"];
-const TECH_COLOR = {
-  makuri: "#42a5f5",
-  makurizashi: "#7e57c2",
-  sashi: "#26a69a",
-};
 
 /** 50件未満の印（数字は薄くしない。UI/UX レビュー: 表の全部が薄くなり区別が働かなかった） */
 function Few({ pair }) {
@@ -156,7 +152,7 @@ function TechBand({ all, techs, wins }) {
             key={n}
             style={{
               flex: all[`att_${n}_of_win`][0],
-              background: TECH_COLOR[n],
+              background: attackTechniqueColor(n),
             }}
           />
         ))}

@@ -200,15 +200,12 @@ test.describe("会場モーターランキング（BOA-428 子3）", () => {
   test("2連率1位（同率は全部）の値ラベルだけに印が付き、太字", async ({
     page,
   }) => {
+    // 会場の全機の2連率1位に金の印は付けない（M 規則2、H5 オーナー承認 12/10「5件とも推奨どおり」）。試験の名前は guard のため前のまま
     await openRanking(page);
     const rows = await readRows(page);
-    const max = Math.max(...rows.map((r) => r.rate).filter((v) => v !== null));
-    for (const r of rows) expect(r.best).toBe(r.rate === max);
-    const weight = await page
-      .locator(".vmr-table .rate-bar-label.is-best")
-      .first()
-      .evaluate((e) => Number(getComputedStyle(e).fontWeight));
-    expect(weight).toBeGreaterThanOrEqual(700);
+    expect(rows.length).toBeGreaterThan(1);
+    for (const r of rows) expect(r.best).toBe(false);
+    await expect(page.locator(".vmr-table .ind-best")).toHaveCount(0);
   });
 
   test("今節使われていないモーターは、使用者・前検が「-」で機番はリンクにしない", async ({

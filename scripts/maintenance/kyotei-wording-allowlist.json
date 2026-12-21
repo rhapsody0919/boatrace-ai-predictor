@@ -119,7 +119,7 @@
     },
     {
       "file": "src/locales/ja/common.json",
-      "line": "\"description\": \"競艇（ボートレース）の出目分布・決まり手・モーター調子・選手調子・展示タイム・スタート・回収率など18種類のデータ分析を無料で。全24会場・レースごとの傾向を確認し、舟券の買い目選定や除外判断の根拠に使えます。\""
+      "line": "\"description\": \"競艇（ボートレース）の出目分布・決まり手・モーター調子・6選手の勝率の変化・展示タイム・スタート・回収率など18種類のデータ分析を無料で。全24会場・レースごとの傾向を確認し、舟券の買い目選定や除外判断の根拠に使えます。\""
     },
     {
       "file": "src/locales/ja/common.json",
@@ -171,19 +171,23 @@
     },
     {
       "file": "src/utils/pageMeta.js",
-      "line": "title: `競艇グランプリ${year} ${dayLabel}｜${stage}｜${venueName}｜龍神レーダー`,"
+      "line": "title: `1着の結果と番組｜競艇グランプリ${year} ${dayLabel}｜${stage}｜${venueName}｜龍神レーダー`,"
     },
     {
-      "file": "src/pages/GrandPrixPage.jsx",
-      "line": "const DESCRIPTION = `競艇（ボートレース）のグランプリ（SG）${year}の出場18人の獲得賞金、トライアル1st・2ndから優勝戦までの勝ち上がり、${venueName}のコース別の1着率、過去の優勝戦、6日間の日程をまとめた特集です。`;"
+      "file": "src/utils/pageMeta.js",
+      "line": "return `競艇（ボートレース）のグランプリ（SG）${year}の日程と番組の特集。${venueName}で${shortDates}の6日間、開催期間中はその日のグランプリのレースの番組と、終わったレースの1着（号艇・選手名）を載せます。出場18人の獲得賞金、勝ち上がりの仕組み、${venueName}のコース別の1着率、過去の優勝戦の結果も。`;"
     },
     {
-      "file": "src/pages/VenueGridPage.jsx",
-      "line": "const title = `${formatDate(date)}の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー`;"
+      "file": "src/pure/pageHead.js",
+      "line": "title: `${day}の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー`,"
     },
     {
-      "file": "src/pages/VenueGridPage.jsx",
-      "line": "const description = `${formatDate(date)}の競艇（ボートレース）全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`;"
+      "file": "src/pure/pageHead.js",
+      "line": "description: `${day}の競艇（ボートレース）全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`,"
+    },
+    {
+      "file": "src/pure/pageHead.js",
+      "line": "description: `昨日（${formatDate(yesterday)}）の競艇（ボートレース）全場の結果と払戻金の一覧。各レースの着順・3連単・決まり手と、過去90日の開催日ごとの結果も確認できます。`,"
     }
   ]
 }

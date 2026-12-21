@@ -8,6 +8,7 @@
     "accuracy": "📋 1코스 이변 주의도 실적",
     "winningTechnique": "📊 데이터 분석 도구",
     "winningTechniqueShort": "📊 분석",
+    "myBoard": "마이보드",
     "pastRaces": "📅 지난 레이스 결과",
     "howToUse": "📚 이용 방법",
     "guide": "📖 입문 가이드",
@@ -97,6 +98,9 @@
     }
   },
   "venueMeetMotors": {
+    "pickedLabel": "선택한 모터: {{motor}}",
+    "pickedClear": "선택 해제",
+    "pickRow": "{{motor}}을(를) 그래프에서 강조",
     "title": "이번 시리즈 모터",
     "thisMeet": "이번 시리즈",
     "desc": "{{meet}}에서 사용하는 모터 {{count}}대. 교체 후({{since}})부터 지난 시리즈까지의 통산",
@@ -123,10 +127,13 @@
     "tab_rate3": "3연대율",
     "keyHigh": "상위 {{n}}대",
     "keyLow": "하위 {{n}}대",
-    "keyRest": "기타 {{n}}대(%, 월말 기준 통산, 30주 미만인 달은 그리지 않음)",
-    "month": "{{month}}월",
-    "pickLabel": "{{month}}월 말 통산(기타 {{rest}}대 생략)",
-    "pickLabelLast": "{{month}}월, 지난 시리즈까지의 통산(기타 {{rest}}대 생략)",
+    "pickLabelMeet": "{{date}}(시리즈 마지막 날)까지의 통산",
+    "trendCaption": "각 시리즈 종료까지의 통산(표의 비율과 같은 정의)",
+    "trendHint": "점은 각 시리즈 마지막 날까지의 통산이며, 통산이 {{n}}주에 도달한 시리즈부터 그린다. 굵은 선은 선택한 호기(선택 전에는 표의 첫 행), 점선은 전체 모터의 평균, 회색 띠는 전체 모터의 가운데 절반(하위 25%~75% 위치). 이번 시리즈의 주행은 포함하지 않는다. 표의 행을 누르면 그 호기의 선으로 바뀐다.",
+    "noPoints": "통산 {{n}}주에 도달한 시리즈가 아직 없어 추이를 그리지 않는다.",
+    "avgLabel": "평균",
+    "trendTitleMeet": "시리즈별 통산 추이",
+    "endCap": "호기",
     "showAll": "나머지 {{rest}}대도 보기(전체 {{count}}대) ▾",
     "showPicked": "상위·하위만 보기 ▴",
     "pageLink": "이번 시리즈 모터 ↓"
@@ -135,6 +142,9 @@
     "title": "경주 일람",
     "metaTitle": "{{venue}} 경정 예측·출주표 | 오늘의 전 경주 AI 예측 - 용신 레이더",
     "metaDescription": "{{venue}} 경정장의 오늘 출주표와 전 경주 AI 예측. 마감 시각, 1코스 이변 주의도, 최근 1년 진입 코스별 1착률과 결정수를 확인할 수 있습니다.",
+    "metaSummaryHigher": "{{venue}}의 1코스 1착률은 {{to}}까지 1년({{races}}레이스) {{rate}}%로 전국 {{national}}%보다 높다. ",
+    "metaSummaryLower": "{{venue}}의 1코스 1착률은 {{to}}까지 1년({{races}}레이스) {{rate}}%로 전국 {{national}}%보다 낮다. ",
+    "metaSummaryPlain": "{{venue}}의 1코스 1착률은 {{to}}까지 1년({{races}}레이스) {{rate}}%로 전국 {{national}}%와의 차이는 분명하지 않다. ",
     "backToVenues": "← 경정장 목록으로",
     "jumpToNextRace": "{{race}}R로",
     "nextDeadlineMarker": "{{venue}} 다음 마감 {{race}}R {{time}}",
@@ -145,7 +155,14 @@
     "metaDescriptionSeries": "{{series}} 개최 중인 {{venue}} 경정장의 오늘 출주표와 전 경주 AI 예측, 이번 시리즈의 득점률 순위를 공개합니다."
   },
   "venueCharacteristics": {
-    "footnote": "{{from}}~{{to}}의 {{count}}경주(중지·불성립 제외)를 집계. 전국 수치는 같은 기간 {{nationalCount}}경주 기준입니다. 4~6코스는 1착 건수가 적어 경정장 순위가 해마다 바뀔 수 있습니다. 과거 집계이며 앞으로의 결과를 나타내지 않습니다.",
+    "windToday": {
+      "tag": "오늘",
+      "compass": "({{compass}}풍)",
+      "at": " · {{race}}R 직전 정보"
+    },
+    "footnote": "{{from}}~{{to}}의 {{count}}경주. 전국 수치는 같은 기간 {{nationalCount}}경주 기준입니다.",
+    "footnoteMore": "중지·불성립은 제외합니다. 과거 집계이며 앞으로의 결과를 나타내지 않습니다.",
+    "rankNote": "순위는 1코스 1착 비율이 높은 순이며, 앞뒤 몇 위는 우연의 범위 안에서 바뀔 수 있습니다.",
     "waterType": {
       "fresh": "담수",
       "brackish": "기수",
@@ -154,7 +171,7 @@
     "fetchError": "최근 90일 번호별 데이터를 불러오지 못했습니다.",
     "details": {
       "summary": "자세히 보기 (최근 90일·번호별 2연대율·3연대율, 이겼을 때의 결정수)",
-      "windowNote": "위 표는 최근 1년을 실제로 들어간 진입 코스별로, 여기는 최근 90일을 번호별로 보여 줍니다. 앞당겨 진입이 있으면 번호와 진입 코스가 다르고 기간도 달라서 두 값은 일치하지 않습니다.",
+      "windowNoteShort": "위 표는 진입 코스별·최근 1년이라 값이 일치하지 않습니다.",
       "placeRatesTitle": "번호별 2연대율·3연대율 (최근 90일)",
       "placeRatesNote": "2연대율은 2착 이내, 3연대율은 3착 이내에 든 비율 ({{count}}경주)",
       "boat": "정",
@@ -174,6 +191,15 @@
     "techniqueNational": "전국",
     "megumareNote": "어부지리는 {{races}}경주 중 {{count}}회(전국은 {{nationalRaces}}경주 중 {{nationalCount}}회). 횟수가 적어 비율로 경정장을 비교하지 않습니다.",
     "sectionTitle": "{{venue}}의 진입 코스별 성적과 특징 (최근 1년)",
+    "leadHigher": "{{venue}}의 1코스 1착률은 {{rate}}%<nw>({{rank}})</nw>로, 전국 {{national}}%보다 높다.",
+    "leadLower": "{{venue}}의 1코스 1착률은 {{rate}}%<nw>({{rank}})</nw>로, 전국 {{national}}%보다 낮다.",
+    "leadPlain": "{{venue}}의 1코스 1착률은 {{rate}}%<nw>({{rank}})</nw>. 전국 {{national}}%와의 차이는 우연으로도 나올 수 있는 정도.",
+    "rank": "{{total}}곳 중 {{rank}}위",
+    "rankTied": "{{total}}곳 중 공동 {{rank}}위",
+    "nearTitle": "수질과 간만차가 같은 경정장({{water}}·간만차 {{tidal}}) 중 1코스 1착률이 비슷한 곳",
+    "nearRate": "1코스 {{rate}}%",
+    "articleWind": "{{venue}}의 수면과 바람 기사 읽기 →",
+    "articleGuide": "{{venue}} 경정장 가이드 기사 읽기 →",
     "periodShort": "{{races}}경주 (전국 {{nationalRaces}}경주)",
     "periodRange": "{{from}}~{{to}}(중지·불성립 제외)",
     "courseColumn": "진입 코스",
@@ -197,16 +223,12 @@
         "c1win": "1코스 1착률"
       },
       "count": "{{n}}경주 중",
-      "today": "오늘의 조수(추산): {{events}}.",
-      "todayRising": "마감이 {{windows}}인 경주는 밀물(만조·간조 전후 30분 제외)",
       "high": "만조 {{clock}}",
       "low": "간조 {{clock}}",
-      "window": "{{from}}~{{to}}",
       "separator": ", ",
       "substitute": "추산 지점: {{station}}(경정장 수역 밖의 대용 지점. 조수 시각이 경정장과 어긋날 수 있음)",
       "aucMeasured": "예상 재료로서의 추가 효과는 미확인(측정했으나 판단할 만한 크기가 아니었음)",
       "aucUnmeasured": "예상 재료로서의 추가 효과는 미확인",
-      "note1": "전체와의 차이(밀물/썰물). 1코스 1착률은 그대로는 {{c1Raw}}포인트, 경주 번호·월·1번 보트의 강함을 맞추면 {{c1Adj}}포인트(2024년 이후는 {{c1Late}}포인트). 휘감기는 맞추면 {{mkAdj}}포인트(2024년 이후는 {{mkLate}}포인트)",
       "note2": "세로선은 전체. 밀물·썰물 행에는 만조·간조 전후 30분의 경주를 넣지 않음(전체에는 포함). 굵은 글씨는 경주 번호·월·1번 보트의 강함을 맞춰도 차이가 우연의 폭을 넘고, 2024년 이후에도 같은 방향인 곳. 차이는 반올림 전 값으로 계산",
       "sourceLead": "출처: 일본 기상청 홈페이지 「조위표」(추산, 지점: {{station}})",
       "sourceMid": ", BOAT RACE 공식 웹사이트(경주 성적). 일본 기상청 「조위표」(",
@@ -226,6 +248,36 @@
       "noteAdjHead": "전체와의 차를 밀물/썰물 순으로 표시.",
       "noteAdjC1": " 1코스 1착률: 그대로 {{c1Raw}}pt, 맞추면 {{c1Adj}}pt(2024년 이후 {{c1Late}}pt).",
       "noteAdjMk": " 휘감기: 맞추면 {{mkAdj}}pt(2024년 이후 {{mkLate}}pt)."
+    },
+    "wind": {
+      "title": "바람의 방향과 세기로 1코스 1착률이 달라지나?",
+      "binSubs": {
+        "head_strong": "4m 이상, {{n}}경주",
+        "head": "2~3m, {{n}}경주",
+        "calm_cross": "옆바람(세기 무관) 또는 1m 이하, {{n}}경주",
+        "tail": "2~3m, {{n}}경주",
+        "tail_strong": "4m 이상, {{n}}경주"
+      },
+      "diffPt": "{{diff}}pt",
+      "compass": "{{venue}}의 뒷바람은 {{tail}}, 맞바람은 {{head}}(직전 정보의 풍향)",
+      "arc": "{{from}}~{{to}}",
+      "summary": "{{venue}} 평균 {{rate}}%",
+      "footer": "과거 집계이며 오늘의 결과를 보장하지 않음.",
+      "reference": "참고값(1,000경주 미만)",
+      "hintPeriod": "{{from}}~{{to}}, {{n}}경주(위의 최근 1년 표와 기간이 다름)"
+    },
+    "wave": {
+      "title": "파도 높이로 1코스 1착률이 달라지나?",
+      "bins": {
+        "w0_2": "0~2cm",
+        "w3_5": "3~5cm",
+        "w6_9": "6~9cm"
+      },
+      "count": "{{n}}경주",
+      "omitted": "{{venue}}는 파도 높이 0~9cm 경주의 {{share}}%가 {{bin}}에 몰려 구분별로 비교할 수 없으므로 파도 표를 표시하지 않음.",
+      "none": "이 기간에 기록 없음",
+      "omittedOutside": "10cm 이상의 {{outside}}경주(전체의 {{outsideShare}}%)는 300경주 이상인 경기장이 에도가와뿐이고 전 경기장 집계의 차이도 판정 기준(3pt)에 미치지 못해 이 비교에 넣지 않음.",
+      "footer": "파도가 높은 날은 바람도 강해, 이 차이에는 바람의 차이가 겹쳐 있음. 과거 집계이며 오늘의 결과를 보장하지 않음."
     }
   },
   "raceDetailPage": {
@@ -246,6 +298,7 @@
     "metaTitleCancelled": "{{venue}} {{race}}R 중지 ({{date}}) - 용신 레이더",
     "metaDescriptionCancelled": "{{date}} {{venue}} {{race}}R은 중지되었습니다. 같은 날 다른 레이스의 출주표와 AI 예측은 용신 레이더에서 확인할 수 있습니다.",
     "backToList": "← 경주 일람으로",
+    "aiCopyJump": "AI용으로 복사",
     "notFound": "경주를 찾을 수 없습니다",
     "pastPredictionsBreadcrumb": "지난 레이스 결과",
     "noDataForDate": "이 날짜의 예측 데이터가 아직 없습니다",
@@ -430,7 +483,7 @@
     "payoutNoAmountNote": "「—」는 공식 배당금에 금액이 기재되어 있지 않은 조합입니다",
     "payoutSpecial": "특별 지급",
     "volatilityOutcomeNotJudgeable": "판정 대상 외(불성립)",
-    "stLegend": "오른쪽 숫자는 스타트 타이밍(ST). 스타트 대형은 위의 그림에서 확인. F는 플라잉",
+    "stLegend": "오른쪽 숫자는 스타트 타이밍(ST). 스타트 순서는 「스타트 대형」 그림에서 확인. F는 플라잉",
     "startFormation": {
       "title": "스타트 대형(코스 순)",
       "caption": "슬릿(스타트 라인)을 통과할 때의 대형. 위가 1코스, 선에 가까울수록 빠른 스타트",
@@ -466,6 +519,32 @@
     "technique": "결정수",
     "payout": "단승 배당금",
     "payoutCell": "¥{{amount}}",
+    "sum": {
+      "title": "시리즈별 요약",
+      "scope": "시리즈는 표에 나온 주행 기준, 전체는 같은 조건의 전체 {{n}}주행 기준(평균은 착순·ST가 있는 주행)",
+      "winRate": "1착률",
+      "top3Rate": "3착 내 비율",
+      "avgFinish": "평균 착순",
+      "avgSt": "평균 ST",
+      "runs": "{{n}}주행",
+      "runsOf": "{{n}}주행 중 {{k}}주행",
+      "overall": "전체 {{v}}",
+      "partial": "이 시리즈는 총 {{total}}주행 중 이 페이지의 {{n}}주행분입니다(나머지는 다른 페이지)",
+      "seqLabel": "착순(최신순)",
+      "seqAria": "착순 나열(표와 같은 최신순)",
+      "thin": "흐린 값은 6주행 미만(참고용)입니다.",
+      "absent": "결장 {{n}}주행 포함.",
+      "rankedOut": "평균 착순은 착순이 없는 주행(F·실격·순위 불명 등) {{n}}주행을 제외합니다.",
+      "overallTitle": "전체",
+      "overallRuns": "전체 {{n}}주행",
+      "winOf": "{{n}}주행 중 1착 {{k}}회",
+      "top3Of": "{{n}}주행 중 3착 내 {{k}}회",
+      "continued": "이 시리즈는 다음 페이지에 이어짐(시리즈 총 {{total}}주행)",
+      "continuedPrev": "이전 페이지에서 이어짐(시리즈 총 {{total}}주행)",
+      "continuedBoth": "이전 페이지에서 이어져 다음 페이지로도 이어짐(시리즈 총 {{total}}주행)",
+      "refBadge": "참고값",
+      "refNote": "참고값은 주행 수가 적어(6주행 미만) 우연으로 흔들리기 쉬운 값입니다."
+    },
     "grades": {
       "ippan": "일반전",
       "G1": "G1",
@@ -492,11 +571,11 @@
     "shareCancelled": "🏁 용신 레이더【{{date}}{{venue}} {{raceNo}}R】\n\n이 레이스는 중지되었습니다",
     "shareNoPrediction": "🏁 용신 레이더【{{date}}{{venue}} {{raceNo}}R】\n\n출주표와 데이터 분석을 무료로 공개 중",
     "sharePrediction": {
-      "v1": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n전개 예측을 분석한 결과, 이 순서가 유력해 보여요!\n데이터상으로도 기대해 볼 만해요👀",
-      "v2": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n1턴 마크 전개 예측과 모터 성능을 분석한 결과,\n이 조합에 주목하고 있어요📊",
-      "v3": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n이렇게 정확한 예상을 무료로 볼 수 있어서 좋아요✨\n오늘도 적중하길!",
-      "v4": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n전개 예측으로 보면 이 예상은 믿을 만해 보여요!\n여러분은 어떻게 생각하세요?🤔",
-      "v5": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n요즘 적중률이 올라가고 있어서 기뻐요😊\nAI 예상을 참고해 보세요!"
+      "v1": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n전개 예측과 모터 성능은 레이스 상세에서 볼 수 있어요.\n출주표와 데이터 분석도 무료로 볼 수 있어요",
+      "v2": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n전개 예측·모터·코스 경향을 나란히 볼 수 있어요📊\n자세한 내용은 용신 레이더에서",
+      "v3": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\nAI 예상과 근거 데이터를 무료로 볼 수 있어요",
+      "v4": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n예상의 근거 데이터를 레이스 상세에서 확인할 수 있어요\n여러분은 어떻게 보세요?🤔",
+      "v5": "🏁 용신 레이더 예상【{{date}}{{venue}} {{raceNo}}R】\n\n모델: {{model}}\n본명: {{topPick}}번 보트\n추천: {{top3}}\n\n출주표·전개 예측·과거 데이터를 한눈에 볼 수 있어요\nAI 예상은 참고 정보입니다"
     },
     "shareTurnHit": {
       "headAsPredicted": "🌊 전개 예측 적중!【{{date}}{{venue}} {{raceNo}}R】",
@@ -508,11 +587,11 @@
       "asPredicted": "예상대로의 전개였습니다 ✅",
       "closingWinner": "용신 레이더에서 전개 예측을 확인하세요",
       "closing": {
-        "v1": "용신 레이더 전개 예측 적중🎉\nAI 분석력에 놀랐어요!",
-        "v2": "용신 레이더 전개 예측 적중🎉\n무료로 이 정확도는 대단해요!",
-        "v3": "용신 레이더 전개 예측 적중🎉\n데이터 분석의 힘을 실감!",
-        "v4": "용신 레이더 전개 예측 적중🎉\n또 AI 예상이 맞았어요!",
-        "v5": "용신 레이더 전개 예측 적중🎉\n적중률이 만족스러워요!"
+        "v1": "용신 레이더에서 전개 예측을 확인하세요",
+        "v2": "레이스 상세에서 예상의 근거 데이터도 볼 수 있어요",
+        "v3": "전개 예측 결과는 용신 레이더에서 확인하세요",
+        "v4": "출주표와 데이터 분석은 용신 레이더에서",
+        "v5": "전개 예측과 실제 결과를 나란히 볼 수 있어요"
       }
     },
     "shareInCaution": "🏁 용신 레이더【{{date}}{{venue}} {{raceNo}}R】\n\n1코스 이변 주의도 {{pct}}%({{level}})\n승률차가 같은 정도인 전국의 과거 레이스 {{n}}건에서 1번 보트가 1착을 놓친 비율\n{{disclaimer}}"
@@ -538,19 +617,19 @@
       "hitRacesNote": "(전체 경주로 셉니다)",
       "accuracyLink": "단계별 실적 보기(일본어 페이지) →",
       "hitRacesLink": "전개 예측이 적중한 경주 목록 보기(일본어 페이지) →",
-      "checkTitle": "경주를 열었다면, 이 두 가지로 확인하세요",
+      "checkTitle": "경주를 열었다면, 이렇게 확인하세요",
       "sonarWhere": "경주 상세의 '용신 소나' 탭",
       "sonarQ1": "이 구성의 경주는 과거에 어떻게 결정되었나",
       "sonarQ2": "1번 보트가 도망치지 못할 때, 어느 보트가 들어오기 쉬운가",
       "assistWhere": "경주 상세 위쪽의 전환 '사고 어시스트'",
       "assistQ1": "1착은 확실한가, 갈리는가",
       "assistQ2": "축으로 할 보트와 상대를 어떻게 좁히는가",
-      "step1": "위 목록에서 오늘 개최 중인 경정장을 고른다",
+      "step1": "이 페이지의 경정장 목록에서 오늘 개최 중인 경정장을 고른다",
       "step2": "경주의 '{{button}}'을 누른다",
       "step3": "'용신 소나' 탭을 연다. 또는 위쪽의 '사고 어시스트'로 전환한다",
       "step3SonarOnly": "'용신 소나' 탭을 연다",
       "venuesLink": "오늘 개최 중인 경정장에서 고르기 ↑",
-      "disclaimer": "둘 다 과거 경주와 공식 데이터를 나란히 보여 주는 것으로, 결과를 보장하지 않습니다.",
+      "disclaimer": "여기에 나오는 내용은 과거 경주와 공식 데이터를 나란히 놓은 것으로, 결과를 보장하지 않습니다.",
       "ageNotice": "경정 투표는 일본 국내에 거주하는 20세 이상만 할 수 있습니다.",
       "toolsIntro": "용신 소나에서는 조건이 가까운 과거 경주의 결과와, 진입·스타트 형태를 바꾸었을 때의 과거 비율을 확인할 수 있습니다. 사고 어시스트에서는 축·전개·기력·상대 등 알고 싶은 질문에 따라 선수의 성적과 과거 경향을 볼 수 있습니다.",
       "toolsIntroSonarOnly": "용신 소나에서는 조건이 가까운 과거 경주의 결과와, 진입·스타트 형태를 바꾸었을 때의 과거 비율을 확인할 수 있습니다.",
@@ -601,7 +680,7 @@
     "finished": "⏱️ 종료",
     "viewPrediction": "데이터 분석 보기",
     "blogTitle": "경정 공략 블로그",
-    "blogDesc": "적중률을 높이는 예측 팁, 경정장 가이드, 데이터 분석",
+    "blogDesc": "예측 읽는 법, 경기장별 데이터, 데이터 분석 방법을 다룬 글 모음",
     "popularArticles": "주목 기사",
     "newArticles": "신착 기사",
     "viewAllPosts": "전체 글 보기 →",
@@ -624,6 +703,9 @@
     "accept": "동의",
     "reject": "거부"
   },
+  "adSlot": {
+    "label": "광고"
+  },
   "contactPage": {
     "formTitle": "문의 양식"
   },
@@ -639,7 +721,7 @@
     "title": "의견과 요청을 들려주세요",
     "lead": "원하는 기능이나 사용하기 불편한 점을 적어 주세요. 가입이나 로그인은 필요 없습니다.",
     "commentLabel": "내용",
-    "placeholder": "예: 출주표에 모터의 최근 성적도 함께 보여 주세요",
+    "placeholder": "AI에게 하는 질문이 아니라 이 사이트에 대한 의견을 적어 주세요. 예: 출주표에 모터의 최근 성적도 함께 보여 주세요",
     "empty": "내용을 적어 주세요",
     "count": "{{n}} / {{max}}",
     "kindLabel": "어떤 내용인가요?",
@@ -811,12 +893,54 @@
   },
   "raceSummary": {
     "title": "출주 6정",
-    "helpLabel": "인야 태그"
+    "helpLabel": "인야 태그",
+    "pcLegend": "승률=전국 승률, 모터=모터 2연대율",
+    "pcWinRate": "승률",
+    "pcMotor": "모터",
+    "pcFeedback": "의견·오류 보내기"
+  },
+  "raceNow": {
+    "title": "레이스 현황",
+    "resultTitle": "레이스 결과",
+    "order": "착순",
+    "trifecta": "삼쌍승",
+    "popularity": "({{n}}번 인기)",
+    "refund": "반환",
+    "refundNone": "없음",
+    "deadline": "마감",
+    "weather": "날씨",
+    "wind": "바람",
+    "wave": "파도",
+    "noWeather": "기상 정보 없음"
+  },
+  "venuePcRail": {
+    "titleToday": "오늘의 12R",
+    "titleDate": "이날의 12R",
+    "note": "오른쪽은 마감 시각, 끝난 레이스는 1-2-3",
+    "cancelled": "중지",
+    "next": "다음 {{time}}"
   },
   "frontTaking": {
     "badge": "인야",
     "badgeAria": "인야 (전부 진입 비율이 높은 선수)",
     "facts": "전부 진입 {{runs}}경주 중 {{taken}}경주"
+  },
+  "racerLabels": {
+    "inya": "인야",
+    "rookie": "신인",
+    "local": "홈",
+    "rookieAria": "신인 ({{year}}년차)",
+    "more": "다른 표시 {{n}}개 열기",
+    "help": {
+      "inya": "인야: 2~6번 보트에서 안쪽 코스로 들어가는 일이 많은 선수입니다. 이 레이스 이전 2년 이내 진입이 기록된 2~6번 보트의 주행이 {{minRuns}}회 이상이고 안쪽 진입이 {{minRate}}% 이상일 때 표시합니다. 과거 집계이며 다음 레이스의 진입을 보장하지 않습니다",
+      "rookie": "신인: 공식 등록 기수 기준으로 최신 기수와 그 직전은 1년차, 2~3기 전은 2년차입니다. 1년차인지 2년차인지는 선수 페이지에서 확인할 수 있습니다",
+      "local": "홈: 소속 지부가 이 경주장이 있는 현의 지부인 선수입니다"
+    }
+  },
+  "rookieBadge": {
+    "year": "{{year}}년차",
+    "aria": "신인({{year}}년차)",
+    "more": "데뷔 후 연차의 기준입니다. 등록 {{period}}기(공식 등록 기)는 당사 데이터에서 가장 최신 기와 그 1기 전이면 1년차, 2~3기 전이면 2년차입니다. 5번·6번 보트 알림의 「신인」(첫 출주로부터 2년)과는 대상이 조금 다릅니다. 새 기의 선수가 데이터에 들어오기 전에는 표시가 1기 더 길게 나올 수 있습니다"
   },
   "racerFrontTaking": {
     "title": "전부 진입 경향",
@@ -846,8 +970,8 @@
     "venueOriginal": "경주장 고유의 레이스명"
   },
   "trendLegend": {
-    "pickHint": "그래프를 누르면 그 시점의 값",
-    "runHint": "번 선수의 주행. 그래프를 누르면 그 시점의 값"
+    "pickHint": "그래프를 누르면 그 시점의 값이 나온다",
+    "runHint": "번 선수의 주행. 그래프를 누르면 그 시점의 값이 나온다"
   },
   "raceCard": {
     "awaitingResult": "결과 반영 대기중",
@@ -864,6 +988,8 @@
       "titleSt": "6정의 공식 기별 평균 ST (최근 5기)",
       "titleTop2": "6정의 공식 기별 전국 연대율 (최근 5기)",
       "top2Rate": "전국 연대율",
+      "titleTop3": "6정의 공식 기별 전국 3연대율 (최근 5기)",
+      "top3Rate": "전국 3연대율",
       "avgSt": "평균 ST",
       "faster": "↑빠름",
       "gradeRow": "등급 (그 기의 성적으로 정해짐, 굵게 = 변화)",
@@ -906,7 +1032,9 @@
     "inCaution": "1코스 이변",
     "motor": "모터",
     "meet": "이번 시리즈",
+    "venue": "경기장",
     "beforeInfo": "직전 정보",
+    "exhibitedBadge": "전시 완료",
     "beforeInfoSub": "진입·전시",
     "subOpen": " (",
     "subClose": ")",
@@ -918,7 +1046,8 @@
     "sonar": "용신 소나"
   },
   "wakuInfo": {
-    "note": "선수를 선택하면 그 선수가 이 경주에서 들어갈 예상 코스의 성적을 기간·조건별로 비교할 수 있습니다. 표 왼쪽의 기간 이름을 누르면 해당 코스의 최근 10주 착순이 열립니다. 전체 6개 코스 비교는 표 아래 접힌 영역에서 열 수 있습니다. 성적은 이 경주 이전 경주로 집계합니다(최근 3개월·최근 1개월은 이 경주 날짜부터 셉니다).",
+    "note": "선수를 선택하면 그 선수가 이 경주에서 들어갈 예상 코스의 성적을 기간·조건별로 비교할 수 있습니다. 성적은 이 경주 이전 경주로 집계합니다.",
+    "noteMore": "표 왼쪽의 기간 이름을 누르면 해당 코스의 최근 10주 착순이 열립니다. 전체 6개 코스 비교는 표 아래 접힌 영역에서 열 수 있습니다. 최근 3개월·최근 1개월은 이 경주 날짜부터 셉니다.",
     "venueStatsLatestNote": "최신 집계(경주 날짜의 값 아님)",
     "boatLabel": "선수(번호)",
     "metricLabel": "지표",
@@ -929,16 +1058,14 @@
     },
     "loading": "불러오는 중...",
     "sampleCount": "(n={{n}})",
+    "cellRunsOf": "{{n}}경주 중",
     "outOfPlace": "착외",
     "todayBadge": "이번 경주 번호",
     "noData": "데이터가 없습니다",
     "noRecentFinishes": "이 번호로 출주한 이력이 없습니다",
     "fetchError": "최근 10경기를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요",
     "recentFinishesNote": "{{course}}코스(실제로 진입한 코스)에서 출주한 최근 10경기",
-    "kimariteTitle": "결정수 경향(전 선수, 최근 90일)",
-    "kimariteTotal": "이 경기장 {{n}}경주의 1착 결정수",
     "venueStatsAsOfToday": "※ 최신 집계입니다(기간 {{start}}〜{{end}}). 이 경주 날짜 시점의 값이 아닙니다",
-    "kimariteCaveat": "※이 경기장의 모든 경주, 모든 선수를 합산한 결정수 비율입니다(선수 개인의 실적이 아닙니다)",
     "gridTitle": "코스별 성적",
     "detailTitle": "선수의 코스별 성적",
     "gridSubtitle": "실제 진입 코스 기준. 셀을 누르면 해당 코스의 최근 10주가 열립니다",
@@ -953,12 +1080,23 @@
       "recent3": "최근 3기"
     },
     "smallSampleTitle": "표본이 적어 참고값입니다",
+    "nationalRow": "전체 선수 {{course}}코스 (최근 3기)",
+    "nationalRowGrid": "전체 선수 (최근 3기)",
+    "nationalRowAll": "전체 선수 {{course}}코스 (전체 기간)",
+    "nationalRowGridAll": "전체 선수 (전체 기간)",
+    "nationalRowError": "전체 선수의 값을 가져오지 못했습니다",
+    "nationalRowPeriod": "{{from}}~{{to}} (당사 데이터, 이 레이스 당일 제외)",
     "gridTitleWithMetric": "코스별 성적: {{metric}}",
     "todayMark": "예상",
     "todayCourseHeading": "이 경주의 예상 진입: {{course}}코스",
     "wakuNariAssumption": "※정해진 레인대로 진입할 경우",
+    "todayCourseFromExhibition": "※전시 진입 코스 기준",
     "periodAll": "당사 데이터로 확인할 수 있는 모든 경주(2025년 12월 이후, 최대 과거 2년)",
     "wakuNariRate": "이 선수가 정해진 레인대로 진입한 비율은 {{rate}}%입니다(최근 {{n}}주)",
+    "wakuNariBase": ". 전체 선수를 이 선수의 번호 분포에 맞추면 {{base}}%",
+    "wakuNariBaseHigh": " (이 선수가 더 많음)",
+    "wakuNariBaseLow": " (이 선수가 더 적음)",
+    "wakuNariBaseError": "전체 선수의 진입률을 가져오지 못했습니다",
     "periodHeader": "기간·조건",
     "nHeader": "주수",
     "allCoursesFold": "전체 6개 코스 성적 보기",
@@ -988,7 +1126,12 @@
       "rowSashi": "찌르기 당함",
       "value": "{{n}}주 중 {{count}}주",
       "valuePct": "({{pct}}%)",
-      "fetchError": "진입 1코스에서 휘감기 당함·찌르기 당함을 불러오지 못했습니다."
+      "fetchError": "진입 1코스에서 휘감기 당함·찌르기 당함을 불러오지 못했습니다.",
+      "rowMakurareNational": "전 선수의 1코스 휘감기 당함(전국)",
+      "rowSashiNational": "전 선수의 1코스 찌르기 당함(전국)",
+      "nationalRaces": "전 등급 {{races}}경주",
+      "periodWithNational": "본인 당사 데이터 {{start}}~{{end}} / 전국 {{nfrom}}~{{nto}}{{later}}",
+      "hintPeriodLater": "(전국은 최신 집계로, 이 레이스 이후의 경주도 포함됩니다)"
     },
     "venueStatsPeriod": "{{start}}〜{{end}}",
     "nigashi": {
@@ -1000,9 +1143,17 @@
       "valuePct": "({{pct}}%)",
       "baseline": "전국에서는 {{from}}~{{to}}의 2코스 경주 중 {{pct}}%에서 1코스 보트가 도망쳤습니다.",
       "baselineError": "전국 값을 불러오지 못했습니다.",
+      "baselineLatest": "전국 값은 최신 집계로, 이 경주 이후의 경주도 포함됩니다.",
       "note1": "※비율의 분모는 진입 2코스에서 달린 모든 경주입니다. 오늘 2번 보트가 2코스에 들어간다는 것은 번호대로 진입한다는 가정이며, 앞당겨 진입이 있는 레이스에서는 실제 진입과 다를 수 있습니다.",
       "note2": "※이 경주 수로는 선수 간 비율 차이의 대부분이 우연한 흔들림입니다. 선수의 특징을 나타내는 비율이 아닙니다.",
-      "fetchError": "2코스에서 도망을 허용한 경주를 불러오지 못했습니다."
+      "fetchError": "2코스에서 도망을 허용한 경주를 불러오지 못했습니다.",
+      "rowNational": "전국 2코스 인빠지기 허용률",
+      "rate": "{{pct}}%",
+      "runs": "{{n}}주 중 {{count}}주",
+      "hintPeriod": "선수: 자사 데이터 {{from}}~{{to}} / 전국: {{bfrom}}~{{bto}}",
+      "hintPeriodLater": " (전국 값은 최신 집계로, 이 경주 이후의 경주도 포함됩니다)",
+      "rowSelf": "의 2코스 인빠지기 허용률",
+      "runsNational": "{{runs}}주"
     },
     "sixBoat": {
       "title": "6명 선수 본인의 코스별 성적",
@@ -1021,13 +1172,43 @@
       "avg": "평균 {{value}}",
       "smallSampleTitle": "진입 수가 적어 비율이 우연에 따라 흔들리기 쉽습니다",
       "noteDiff": "차이 = 전체 선수의 같은 코스 1착률과의 차이(색상 없음). 같은 탭의 ST 고찰은 '같은 등급의 평균'과 비교합니다.",
-      "noteSample": "진입 수가 적은 보트(1코스 10주, 2~4코스 30주, 5코스 42주, 6코스 67주 미만)는 비율이 우연에 따라 흔들리기 쉬워 회색으로 표시하고 차이는 표시하지 않습니다. 10주 미만은 비율도 표시하지 않습니다.",
-      "notePeriod": "최근 3기 = 공개된 최신 공식 기별 성적 3개(5~10월, 11~4월 집계)입니다. 선수 페이지의 최근 3기와 같은 값입니다. 행을 선택하면 해당 선수의 코스별 성적으로 전환됩니다. 같은 탭의 ST 고찰은 '같은 등급의 평균'과 비교합니다.",
+      "noteSample": "⚠ 표시 보트는 진입 수가 적어 비율이 우연에 따라 흔들리기 쉬우므로 회색으로 표시하고 차이는 표시하지 않습니다(1주면 비율은 0 또는 100만 가능). 진입 수는 오른쪽 열에 표시합니다.",
+      "noteSampleMore": "진입 수가 적다는 것은 1코스 10주, 2~4코스 30주, 5코스 42주, 6코스 67주 미만입니다. 0주 행의 \"최다\"는 같은 기간 1~6코스 진입에서 세며, 합계가 30주 미만이면 회색으로 표시합니다.",
+      "notePeriod": "최근 3기 = 공개된 최신 공식 기별 성적 3개(5~10월, 11~4월 집계)입니다. 행을 선택하면 해당 선수의 코스별 성적으로 전환됩니다.",
+      "notePeriodMore": "선수 페이지의 최근 3기와 같은 값입니다. 같은 탭의 ST 고찰은 '같은 등급의 평균'과 비교합니다.",
       "fetchError": "최근 3기 코스별 성적을 불러오지 못했습니다.",
       "skippedPeriod": "출주가 없는 기는 제외",
       "periodLabel": "기간",
-      "noteLocal": "당지 = 당사 데이터(2025년 12월 이후) 중 이 경기장에서 실제 진입한 코스로 집계한 성적입니다. 차이 = 이 경기장의 같은 코스 1착률과의 차이(색상 없음). 행을 선택하면 해당 선수의 코스별 성적으로 전환됩니다.",
-      "localFetchError": "당지 성적을 불러오지 못했습니다"
+      "noteLocal": "당지 = 당사 데이터(2025년 12월 이후) 중 이 경기장에서 실제 진입한 코스로 집계한 성적입니다. 행을 선택하면 해당 선수의 코스별 성적으로 전환됩니다.",
+      "noteLocalMore": "차이 = 이 경기장의 같은 코스 1착률과의 차이(색상 없음).",
+      "localFetchError": "당지 성적을 불러오지 못했습니다",
+      "noPeriods": "공식 기별 성적이 아직 없음(신인 등)",
+      "noLocalRuns": "이 경정장 출주 없음(2025년 12월 이후)",
+      "noEntryRecent": "{{course}}코스 진입은 0주",
+      "noEntryLocal": "이 경정장 {{course}}코스 진입은 0주",
+      "courseSeparator": ", ",
+      "oftenOne": "진입은 {{course}}코스가 최다({{total}}주 중 {{n}}주)",
+      "oftenTie": "진입은 {{courses}}코스가 동수로 최다({{total}}주 중 각 {{n}}주)"
+    },
+    "tenkai": {
+      "title": "전개 재료",
+      "hint": "예상 코스별로, 이 선수가 과거 그 코스에서 달린 경주의 사실입니다.\n막대는 1착을 한 경주의 내역(색은 결정 기술)입니다. 세로선은 이 선수가 달린 각 경주에 대해, 같은 경정장, 같은 등급, 같은 코스의 경주에서 휘감기(1코스는 인빠지기)로 이긴 비율을 평균한 값입니다. 2~6코스는 막대 아래의 휘감기만 보여 주는 가는 띠와 비교합니다. 휘감아찌르기와 찌르기에는 비교할 평균이 없습니다.\n전시 타임 ○위는 이 경주 6척 중 전시 타임의 순위입니다. 평균 ST는 전체 코스의 평균이며 코스별이 아닙니다.\n데이터는 2025년 12월 이후입니다. 30회 미만은 글자를 회색, 막대를 사선으로 표시하며 우연의 폭이 큰 값입니다. 과거의 숫자를 나열한 것이며 결과를 보장하지 않습니다.",
+      "courseFromExhibition": "전시 진입 순으로 나열",
+      "courseAssumed": "정번 순으로 나열(전시 진입이 나오면 바뀝니다)",
+      "exhibitionError": "전시 정보를 가져오지 못했습니다. 정번 순으로 나열합니다",
+      "tickLegend": "세로선: 이 선수가 달린 경정장, 등급, 코스의 전체 선수 평균(휘감기, 1코스는 인빠지기)",
+      "groupNige": "1코스  인빠지기로 이긴 경주(눈금 0~100%)",
+      "groupAttack": "2~6코스  휘감기, 찌르기, 휘감아찌르기로 1착한 경주",
+      "groupScale": "(눈금 0~{{scale}}%)",
+      "course": "{{course}}코스",
+      "runs": "{{n}}회 중 {{count}}회",
+      "pct": "{{pct}}%",
+      "under30": ", 30회 미만",
+      "expected": "같은 조건의 전체 선수 {{technique}} {{pct}}%",
+      "expectedError": "같은 조건의 평균을 가져오지 못했습니다",
+      "empty": "2025년 12월 이후 {{course}}코스에서 달린 기록이 없습니다",
+      "fetchError": "이 선수의 경주를 가져오지 못했습니다",
+      "foot": "대상은 2025년 12월 이후 이 선수의 경주입니다(실제 진입 코스 기준. 실제 진입은 다음 날 낮 무렵에 들어오므로 최근 경주는 빠질 수 있습니다). 같은 조건의 평균은 표의 전체 기간 평균이며, 과거 경주를 열면 그 경주 이후의 경주도 포함됩니다. 막대의 내역은 인빠지기, 휘감기, 찌르기, 휘감아찌르기의 1착만이며, 추월과 행운의 1착은 포함하지 않습니다."
     }
   },
   "aiPredictionTab": {
@@ -1332,9 +1513,12 @@
         },
         "wind": {
           "heading": "오늘의 바람, 파도(풍속 {{wind}}m, 파고 {{wave}}cm)와 비슷한 레이스에서는(전시 시점)",
-          "sub": "이 항목만은 범위를 맞추면 건수가 부족해서 {{venue}}의 전체 레이스로 산출했다. 비교 대상(점선)도 {{venue}}의 전체 레이스",
+          "sub": "이 항목만은 범위를 맞추면 건수가 부족해서 {{venue}}의 전체 레이스로 산출했다. 바람과 무관한 비율(점선)도 {{venue}}의 전체 레이스",
           "row": "{{rate}}(바람과 무관하게 {{all}})",
           "foot": "{{venue}}에서 풍속이 {{band}}였던 레이스에서 각 번호가 {{finish}} 비율({{n}}레이스). 점선은 {{venue}}의 전체 레이스. 바람은 속도로만 나눴다(순풍, 역풍은 구분하지 않음). 과거 레이스의 바람, 파도는 발주 시점 기록이고, 오늘 값은 전시 시점",
+          "footShort": "{{venue}}에서 풍속이 {{band}}였던 레이스에서 각 번호가 {{finish}} 비율({{n}}레이스). 점선은 {{venue}}의 전체 레이스.",
+          "footWaveShort": "{{venue}}에서 {{band}}였던 레이스에서 각 번호가 {{finish}} 비율({{n}}레이스). 점선은 {{venue}}의 전체 레이스.",
+          "hintSameAsWind": "{{reading}} {{windOnly}}.",
           "pre": "오늘의 바람, 파도는 전시 후에 나온다",
           "bands": {
             "0-1": "0~1m",
@@ -1746,7 +1930,7 @@
         "otherHint": "위 막대나 소나 그림의 부채꼴을 누르면, 그 보트가 이겼을 때 다른 보트는 어땠는지 나온다",
         "otherTitle": "{{b}}번 보트가 이긴 {{n}}건, 다른 보트는?",
         "otherHit": "{{b}}번 보트가 이김",
-        "otherBase": "비교 대상: {{name}}({{n}}건)",
+        "otherBase": "{{name}}({{n}}건)",
         "otherBase1": "1번 보트가 이기지 못한 레이스",
         "otherBaseK": "1번, {{b}}번 보트 이외가 이긴 레이스",
         "otherNone": "이 {{n}}건에서 {{b}}번 보트가 이긴 레이스는 0건. 슬라이더로 넓히면 찾을 수도 있다",
@@ -1792,7 +1976,7 @@
         "pickCompare": "목록에서 비교",
         "legendCenter": "중심에 가까울수록 유사도가 높다",
         "legendSector": "부채꼴 = 1착 보트",
-        "legendTap": "누르기: 가까운 5건을 아래에",
+        "legendTap": "누르기: 가까운 5건을 표시",
         "legendHold": "길게 누르기: 그 1건의 정보를 그 자리에서(PC는 마우스를 올리기)",
         "keyErr": "건수가 적을 때의 변동 폭(막대를 누르기)",
         "keyErrShort": "건수가 적을 때의 변동 폭",
@@ -2358,8 +2542,8 @@
       "breakdownItem": "{{key}} {{count}}회",
       "breakdownBoat": "{{boat}}번 보트 {{count}}회",
       "listSep": ", ",
-      "note": "비교 대상: {{layer}}(전국, {{period}})",
-      "noteTruncated": "비교 대상: {{layer}} 중 최근 {{n}}건(전국, {{period}})",
+      "note": "모은 레이스: {{layer}}(전국, {{period}})",
+      "noteTruncated": "모은 레이스: {{layer}} 중 최근 {{n}}건(전국, {{period}})",
       "lines": {
         "both": "흔함은 {{standard}}% 이상, 드묾은 {{rare}}% 미만",
         "standard": "흔함은 {{standard}}% 이상",
@@ -2404,10 +2588,9 @@
     "exhibitionChartEmpty": "전시 타임이 아직 집계되지 않았습니다",
     "secondsUnit": "초",
     "detailTableTitle": "전시 정보",
-    "bestLegend": "금색 테두리는 6척 중 가장 좋은 값입니다(같은 값은 모두 표시, '이번 시리즈' 행은 직전 경주 값으로 비교). ⚠는 건수가 적은(6건 미만) 참고값이며, 가장 좋은 값이 ⚠이면 어느 보트에도 붙이지 않습니다. 전시 ST·직선 행에는 붙이지 않습니다.",
-    "bestLegendNoMeet": "금색 테두리는 6척 중 가장 좋은 값입니다(같은 값은 모두 표시). ⚠는 건수가 적은(6건 미만) 참고값이며, 가장 좋은 값이 ⚠이면 어느 보트에도 붙이지 않습니다. 전시 ST·직선 행에는 붙이지 않습니다.",
+    "bestLegend": "금색 테두리는 6척 중 가장 좋은 값이며, 당사의 과거 데이터로 그 값의 보트가 번호로 예상되는 1착률을 웃돈다고 확인한 행에만 붙입니다(같은 값은 모두 표시, '이번 시리즈' 행은 직전 경주 값으로 비교). ⚠는 건수가 적은(6건 미만) 참고값이며, 가장 좋은 값이 ⚠이면 어느 보트에도 붙이지 않습니다. 전시 ST·직선 행과 이번 시리즈의 회전·직선 행은 확인했지만 금색 테두리를 붙이는 기준에 미치지 못해 붙이지 않습니다. 반 바퀴 랩 행(이번 시리즈 포함)은 측정하는 경정장이 적어 아직 확인하지 못해 붙이지 않습니다. '이번 시리즈' 행과 전시 타임 괄호 옆의 (N경주)는 평균에 쓴 경주 수이며, ⚠는 붙이지 않습니다(경주 수를 바로 읽을 수 있기 때문).",
+    "bestLegendNoMeet": "금색 테두리는 6척 중 가장 좋은 값이며, 당사의 과거 데이터로 그 값의 보트가 번호로 예상되는 1착률을 웃돈다고 확인한 행에만 붙입니다(같은 값은 모두 표시). ⚠는 건수가 적은(6건 미만) 참고값이며, 가장 좋은 값이 ⚠이면 어느 보트에도 붙이지 않습니다. 전시 ST·직선 행은 확인했지만 금색 테두리를 붙이는 기준에 미치지 못해 붙이지 않습니다. 반 바퀴 랩 행은 측정하는 경정장이 적어 아직 확인하지 못해 붙이지 않습니다.",
     "turnTimeVenueNote": "이 경정장의 선회 발은 경정장 독자 계측으로, 다른 경정장과 값의 수준이 다릅니다(11~12초대). 같은 레이스 안에서 비교해 주세요.",
-    "positionTitle": "6척의 위치(왼쪽일수록 빠름)",
     "detailTableNote": "전시 타임 1위 승률과 이 정번에서의 진입 코스는 2025년 12월 이후(모두 최대 과거 2년) 집계이며, 이번 시리즈 전시 정보는 이 모터 사용 시작 이후(이번 시리즈)의 추이입니다",
     "preExhibitionNote": "체중, 조정 중량은 전시 전 값입니다. 틸트는 전시 항주 후에 공개됩니다",
     "entryWeightFetchError": "출주표의 체중을 가져오지 못했습니다",
@@ -2427,6 +2610,8 @@
     "exhibitionCourseMovedIn": "안쪽으로",
     "exhibitionCourseMovedOut": "바깥쪽으로",
     "exhibitionAbsent": "결장",
+    "entryMovedNote": "전시에서 진입이 바뀐 보트가 있습니다. ",
+    "entryMovedLink": "보는 법(일본어)",
     "exhibitionCourseOutOfRange": "전시 진입(스타트 전시의 코스)은 2026년 9월 21일 이후 레이스부터 표시합니다",
     "exhibitionCourseSource": "전시 진입 출처: BOAT RACE 공식 웹사이트(직전 정보)",
     "rawValuesNote": "출처의 값을 그대로 표시하고 있습니다(요약, 수정, 재배포하지 않았습니다). 최신 내용은 각 출처에서 확인해 주세요.",
@@ -2439,6 +2624,7 @@
     "rowMeetOriTurn": "이번 시리즈 선회 발",
     "rowMeetOriStraight": "이번 시리즈 직선",
     "sampleCount": "(n={{n}})",
+    "avgRuns": "({{n}}경주)",
     "noFastestExhibition": "전시 1위 기록 없음",
     "winRateAbbrev": "1착",
     "top2RateAbbrev": "2연대",
@@ -2473,7 +2659,23 @@
     "meetFormLegend": "점의 숫자＝착순",
     "meetFormLegendAvg": "파선＝그날의 경기장 평균",
     "meetFormLegendCourse": "색이 있는 진입＝틀과 다른 진입",
-    "meetFormFinishFailed": "착순을 불러오지 못했습니다"
+    "meetFormFinishFailed": "착순을 불러오지 못했습니다",
+    "bestLegendLine": "금색 테두리 = 1착과의 관계를 확인한 행에서 6정 중 가장 좋은 값 (붙지 않는 행의 이유는 「전시 정보」의 「?」)",
+    "startFormationTitle": "스타트 전시 대형 (코스 순)",
+    "startFormationCaption": "스타트 전시에서 슬릿(스타트 라인)을 통과할 때의 대형. 위가 1코스, 선에 가까울수록 빠른 스타트. 전시의 플라잉·출발 지연은 본 레이스와 별개이며 출주 자격을 잃지 않는다",
+    "rowReliabilityUpper": "전시 타임 1〜2위→3착 이내",
+    "rowReliabilityLower": "전시 타임 5〜6위→3착 이내",
+    "rowStGap": "본경주 ST−전시 ST",
+    "reliabilityRuns": "{{n}}회 중 {{in3}}회",
+    "reliabilityTrendLink": "추이›",
+    "reliabilityRunsOnly": "{{n}}회",
+    "reliabilityFailed": "가져올 수 없음",
+    "stGapLater": "본경주가 느림",
+    "stGapEarlier": "본경주가 빠름",
+    "stGapSame": "차이 없음",
+    "rowReliabilityUpperShort": "전시T 상위→3착",
+    "rowReliabilityLowerShort": "전시T 하위→3착",
+    "rowStGapShort": "ST 차"
   },
   "pitReport": {
     "source": "출처: BOAT RACE 공식 웹사이트 피트 리포트",
@@ -2497,6 +2699,7 @@
     "originalLanguageNote": "코멘트는 일본어 원문 그대로 표시합니다."
   },
   "oddsList": {
+    "myNotice": "오즈는 참고용이며 결과를 보장하지 않습니다.",
     "subtitle": "권종을 전환하여 모든 조합의 오즈를 확인할 수 있습니다. 오즈를 탭하면 추이가 표시됩니다",
     "loading": "오즈를 불러오는 중...",
     "disclaimer": "표시된 오즈는 스크레이핑으로 수집한 참고값입니다. 실제 투표 내용은 반드시 주최자(BOATRACE 공식 사이트 등)가 발행한 자료와 대조해 주세요",
@@ -2601,16 +2804,19 @@
     "compareSubSeriesExcluded": "같은 우승전을 목표로 하는 선수는 {{all}}명(순위 대상 {{total}}명. 아래에 이름을 적은 {{excluded}}명 제외).",
     "compareSubSeries": "같은 우승전을 목표로 하는 선수는 {{total}}명.",
     "borderLine": "준결승전 기준은 {{slots}}위({{rate}}).",
+    "borderLineDotted": "{{goal}} 기준은 {{slots}}위({{rate}})＝파란 점선.",
     "rankTiedTitle": "동률 {{tied}}명",
     "pretestCell": "{{time}}（{{rank}}위）",
     "rowHint": "행을 누르면 아래 상세가 그 선수로 바뀝니다.",
-    "bestLegend": "금색 테두리는 6척 중 가장 좋은 값입니다(같은 값은 모두 표시).",
+    "bestLegend": "금색 테두리는 6척 중 가장 좋은 값이며, 당사의 과거 데이터로 그 값의 보트가 번호로 예상되는 1착률을 웃돈다고 확인한 행에만 붙입니다(같은 값은 모두 표시).",
     "bestLegendWarn": "득점률·시리즈 순위에서 가장 좋은 값이 출주 수가 적은 ⚠ 보트이면, 그 열은 어느 보트에도 붙이지 않습니다.",
     "classTitle": "급별",
     "finishSeparator": "-",
     "finishDq": "실격",
     "finishAbsent": "결",
     "smallSampleLegend": "⚠는 출주 3회 미만입니다(득점률이 아직 불안정).",
+    "smallSampleLegendShort": "⚠＝출주 3회 미만.",
+    "countLineOwnCalc": "순위는 당사 계산입니다.",
     "finishLabel": "착순",
     "finishLabelPrelim": "예선 착순",
     "borderNote": "파란 점선 위가 준결승전 기준 안입니다(편성이 확정되지 않아 확정은 아닙니다).",
@@ -2619,6 +2825,15 @@
     "seriesSplitNote": "이번 시리즈는 Ｗ우승전으로, 승격 경로가 둘로 나뉩니다(시리즈 전체 {{meetTotal}}명). 시리즈 순위와 준결승전 기준은 표시 중인 6정과 같은 우승전을 목표로 하는 선수 안에서 계산합니다.",
     "seriesSplitNoteNoBorder": "이번 시리즈는 Ｗ우승전으로, 승격 경로가 둘로 나뉩니다(시리즈 전체 {{meetTotal}}명). 시리즈 순위는 표시 중인 6정과 같은 우승전을 목표로 하는 선수 안에서 계산합니다.",
     "seriesMixedNote": "이번 시리즈는 Ｗ우승전으로 승격 경로가 둘로 나뉘지만, 이 레이스는 양쪽 선수가 함께 출주하므로 시리즈 순위는 시리즈 전체 {{total}}명으로 계산합니다.",
+    "jointSplitNote": "이번 시리즈는 SG와 G2의 병행 개최로, 순위는 개최별로 나뉩니다(시리즈 전체 {{meetTotal}}명). 시리즈 순위와 준결승전 기준은 표시 중인 6정과 같은 개최의 선수 안에서 계산합니다.",
+    "jointSplitNoteFinal": "이번 시리즈는 SG와 G2의 병행 개최로, 순위는 개최별로 나뉩니다(시리즈 전체 {{meetTotal}}명). 시리즈 순위와 우승전 기준은 표시 중인 6정과 같은 개최의 선수 안에서 계산합니다.",
+    "jointSplitNoteNoBorder": "이번 시리즈는 SG와 G2의 병행 개최로, 순위는 개최별로 나뉩니다(시리즈 전체 {{meetTotal}}명). 시리즈 순위는 표시 중인 6정과 같은 개최의 선수 안에서 계산합니다.",
+    "borderLineFinal": "우승전 기준은 {{slots}}위({{rate}}).",
+    "borderNoteFinal": "파란 점선 위가 우승전 기준 안입니다(편성이 확정되지 않아 확정은 아닙니다).",
+    "borderNoneInTableFinal": "이 6정 중 우승전 기준 안의 선수는 없습니다(편성이 확정되지 않아 확정은 아닙니다).",
+    "borderPendingFinal": "우승전 기준은 같은 개최의 선수가 모두 한 번씩 출주한 뒤에 표시합니다.",
+    "forecastNoteFinal": "색이 들어간 칸은 오늘 그 착순을 받으면 오늘 끝날 때 우승전 기준({{slots}}위＝{{rate}}) 이상에 있을 전망이라는 뜻입니다. 내일도 예선이 있는 날에는 우승전 진출이 정해지는 것은 아닙니다. 오늘 예선이 2경주 이상 남은 선수는 한 경주의 착순만으로 정해지지 않으므로 색을 넣지 않습니다. 필요 득점은 기준에 닿는 데 드는 점수로, 오늘 편성된 예선 경주만으로 계산합니다(내일도 예선이 있으면 바뀝니다).",
+    "forecastRateBlueNoteFinal": "득점률 열의 파란 숫자는 지금 득점률로 우승전 기준 이상인 선수입니다. 오늘 착순으로 내려갈 수 있으니 필요 득점 열과 함께 보세요.",
     "rankSourceNote": "시리즈 순위는 당사 계산입니다. 순위에서 빼는 것은 예선이 끝나기 전까지 이번 시리즈에서 플라잉(F)을 한 선수(준결승전·우승전 출전 제외)와 중도 귀향한 선수(전날까지 출주했는데 그날 한 번도 편성되지 않은 선수)입니다.",
     "rankSourceNoteAfterPrelim": "예선이 끝난 뒤의 F로는 순위에서 빼지 않지만, 예선 후에 귀향한 선수는 뺍니다(둘 다 공식과 같음). 그래서 예선이 끝난 뒤에도 중도 귀향한 선수가 생기면 아래 순위가 올라갈 수 있습니다.",
     "rankSourceNoteOfficial": "득점률과 시리즈 순위는 공식 득점률 일람(예선 종료 시점)의 값입니다. 감점, 준결승전·우승전 출전 제외, 중도 귀향도 공식 그대로 반영합니다. 예선 중에는 공식 일람이 아직 나오지 않아 당사 집계를 사용합니다.",
@@ -2638,13 +2853,20 @@
     "sparkTipFinish": "{{finish}}착",
     "sparkStMeta": "평균 {{avg}}（{{n}}주）／평소 {{base}}",
     "sparkStDiff": "차이 {{diff}}",
+    "sparkPeriodRange": "{{from}}~{{to}}",
+    "sparkPeriodMeet": "이번 시리즈 평균 {{range}}(이 경주 직전까지)",
+    "sparkPeriodBase": "평소 평균 {{range}}·{{n}}주(이번 시리즈 제외. F·L 제외)",
+    "sparkPeriodJoin": " / ",
     "sparkExMetaRank": "전검 {{value}}（{{rank}}위）",
+    "sparkExMetaRankOf": "전검 {{value}}（{{total}}명 중 {{rank}}위）",
+    "sparkPretestOfNote": " 전검의 \"N명 중\"은 그날 공식 전검 표에서 타임이 있는 선수의 수입니다(결장 등으로 타임이 없는 선수는 포함하지 않습니다). SG와 G2를 함께 여는 시리즈는 공식 표가 둘로 나뉘어 순위가 매겨지므로, 순위만 표시합니다.",
     "compareTrendTitle": "6정의 이번 시리즈 추이",
     "trendChartRange": "가로축은 날짜({{from}}~{{to}})입니다. 하루에 2번 달린 날은 좌우로 나누고, 그 선수가 달리지 않은 날은 선을 끊었습니다. 그래프 오른쪽 끝의 숫자는 각 보트의 직전 경주 값입니다.",
     "trendChartRangeOneDay": "가로축은 날짜({{day}})입니다. 하루에 2번 달린 선수는 좌우로 나눴습니다. 그래프 오른쪽 끝의 숫자는 각 보트의 직전 경주 값입니다.",
     "trendAxisLabel": "가로축: 날짜",
     "trendPeriod": "이번 시리즈 {{from}}~{{to}}(이 경주 직전까지)",
     "trendPeriodOneDay": "이번 시리즈 {{day}}(이 경주 직전까지)",
+    "runsTitle": "이번 시리즈 경주",
     "trendChartNote": "6척을 같은 눈금으로 겹치고, 선택한 보트를 굵게 그립니다. 점 안의 숫자는 그 경주의 착순입니다(금색은 1착). 값이 없는 경주(F=플라잉, 결장, 전복, 엔스트 등)는 점이 아니라 그래프 위쪽 띠에 기호로 표시됩니다. 점을 누르면 그 경주의 값과 레이스 상세로 가는 안내가 나옵니다.",
     "compareTrendSt": "ST",
     "compareTrendEx": "전시",
@@ -2665,6 +2887,9 @@
     "forecastRankHeader": "{{rank}}착",
     "forecastNote": "색이 들어간 칸은 오늘 그 착순을 받으면 오늘 끝날 때 준결승전 기준({{slots}}위＝{{rate}}) 이상에 있을 전망이라는 뜻입니다. 내일도 예선이 있는 날에는 준결승전 진출이 정해지는 것은 아닙니다. 오늘 예선이 2경주 이상 남은 선수는 한 경주의 착순만으로 정해지지 않으므로 색을 넣지 않습니다. 필요 득점은 기준에 닿는 데 드는 점수로, 오늘 편성된 예선 경주만으로 계산합니다(내일도 예선이 있으면 바뀝니다).",
     "forecastNoteNoBorder": "그 착순을 했을 때의 득점률입니다. 무사고 완주가 전제입니다.",
+    "forecastLegend": "색＝그 착순이면 {{goal}} 기준 {{rate}} 이상 / 파랑＝지금 이미 기준 이상",
+    "forecastGoal": "준결승전",
+    "forecastGoalFinal": "우승전",
     "forecastRateBlueNote": "득점률 열의 파란 숫자는 지금 득점률로 준결승전 기준 이상인 선수입니다. 오늘 착순으로 내려갈 수 있으니 필요 득점 열과 함께 보세요.",
     "colNeeded": "필요 득점",
     "neededPoints": "{{points}}",
@@ -2690,6 +2915,7 @@
     "postPrelimFlyingNote": "순위 아래의 \"예선 후 F\"는 예선이 끝난 뒤의 경주에서 플라잉을 한 선수입니다. 공식도 예선 순위를 그대로 두므로 위의 \"순위 대상\"에 포함합니다.",
     "trendStAvg": "평균 {{avg}}, {{rank}}위({{n}}주)",
     "trendStAvgTooFew": "{{n}}주이므로 표시하지 않음",
+    "trendStAvgTooFewSubject": "평균 ST는 {{n}}주이므로 표시하지 않음",
     "trendStAvgNote": "이번 시리즈 평균 ST(플라잉한 경주 제외)와 6척 중 빠른 순위입니다. 3주 미만은 표시하지 않습니다. 이번 시리즈 평균 ST의 효과는 미검증이며 참고용 값입니다."
   },
   "basicInfo": {
@@ -2745,7 +2971,7 @@
       "winRateNote": "💡 출주표의 전국 승률(현재 값의 전국·전체 레이스)은 최근 성적으로 산출한 값이라 오른쪽 끝 기와 일치하지 않습니다.",
       "winRateNotYet": "오른쪽 끝 다음 기({{from}}~{{to}})는 아직 반영되지 않았습니다.",
       "officialStLine": "공식 평균 ST {{value}}({{from}}~{{to}})",
-      "tipStRank": "(6척 중 {{rank}}번째)",
+      "tipStRank": "(6척 중 {{rank}}번째로 빠름)",
       "tipValueRun": "{{metric}} {{value}}"
     },
     "title": "선수 성적 비교",
@@ -2821,6 +3047,7 @@
     "conditionsNote": "조건별 {{metric}}(당사 집계·확보 가능한 전체 기간). 위 막대(공식)와 일치하지 않습니다",
     "conditionsNoteFiltered": "조건별 {{metric}}(당사 집계·필터와 관계없이 전체 기간). 위 막대와 일치하지 않을 수 있습니다",
     "accidentPeriodOpen": "{{from}}〜",
+    "racecardRatePeriod": "승률·2연대율·3연대율 전국 {{national}}〜시리즈 전날, 당지 {{local}}〜전검일 전날(이번 시리즈 제외) / 평균 ST {{avgFrom}}〜{{avgTo}}",
     "conditions": {
       "national": "전국",
       "local": "당지",
@@ -2858,6 +3085,7 @@
     "periodFallbackNote": "※ 전기({{from}}〜{{to}}) 성적을 아직 반영하지 않아 전전기를 표시합니다",
     "accidentHeading": "이번 기 사고율(참고)",
     "periodNowTitle": "출주표 값(전국)",
+    "periodNowWindow": "시리즈 첫날이 속한 달을 포함한 6개월(그 달의 5개월 전 1일부터 이번 시리즈 전까지)",
     "periodWinRate": "승률 {{value}}",
     "periodTop2Rate": "2연대율 {{value}}",
     "periodRecentCounts": "우승전 진출 {{finals}}회·우승 {{wins}}회",
@@ -2954,9 +3182,27 @@
     "rowExpectedCourseWinRate": "예상 코스 1착률",
     "expectedCourseWinRateNote": "최근 3기·진입 코스",
     "tableDisclaimer": "참고용이며 결과를 보장하지 않습니다",
-    "localVsNational": "{{diff}}"
+    "localVsNational": "{{diff}}",
+    "nigeHintLater": " (전국 값은 최신 집계로, 이 경주 이후의 경주도 포함됩니다)",
+    "nigeHintNational": " / 전국: {{from}}~{{to}}",
+    "nigeHintPeriod": "선수: 자사 데이터 {{range}} (이 경주 이전)",
+    "nigeRuns": "{{n}}주",
+    "nigeWinRate": "1착 {{pct}}%",
+    "nigeNoRuns": "출주 없음",
+    "rowNigashi": "인빠지기 허용률 (2코스)",
+    "rowNigashiShort": "인빠지기 허용률 (2코스)",
+    "rowNige": "인빠지기율 (1코스)",
+    "rowNigeShort": "인빠지기율 (1코스)",
+    "rowNigeNigashi": "인빠지기율 / 허용률",
+    "rowNigeNigashiShort": "인빠지기율 / 허용률",
+    "nigeNational": "({{pct}}%)"
+  },
+  "raceVenueTab": {
+    "title": "{{venue}}의 특징",
+    "pageLink": "경기장 페이지 ›"
   },
   "venueTendency": {
+    "movedToVenueTab": "이 경기장의 번호별 경향·코스별 성적은 경기장 탭에서 볼 수 있습니다. <btn>경기장 탭 열기 →</btn>",
     "title": "이 경기장의 코스별 경향",
     "note": "선수 개인의 실적이 아닌, 이 경기장, 이 코스의 과거 경향입니다",
     "lastUpdated": "집계 기준 {{date}}（최근 90일, 전날 밤 갱신, 오늘 결과는 미반영）",
@@ -3011,7 +3257,64 @@
     "resultToggle": "AI용으로 결과 포함 복사",
     "resultBannerNote": "결과와 배당금을 함께 복사합니다. AI로 근거와 결과를 비교할 수 있습니다",
     "promptAxis": "{{lead}} 축을 직접 정하기 위한 재료로, 1번 보트가 1착을 하는 근거와 1착을 놓치는 근거를 데이터에 따라 나열해 주세요.",
-    "promptBets": "{{lead}} 조합을 직접 정하기 위한 재료로, 1번 보트가 1착을 놓칠 때의 조건과 2착, 3착에 들어올 만한 보트의 특징을 데이터에 따라 정리해 주세요.",
+    "promptBetsPicks": "{{lead}} {{ticket}} 조합을{{shape}} 짜 주세요. 조합 수는 {{points}}개 이내입니다. {{aim}}다음 순서로 답해 주세요. ① 데이터에 따라 1번 보트가 1착을 하는 근거와 놓치는 근거, 2착, 3착에 들어올 만한 보트를 정리 ② 조합 목록(나가시는 축과 상대, 포메이션은 착순별 보트의 조합)과 조합 수 ③ 각 조합을 고른 이유 ④ 이 조합이 빗나가는 조건. 고른 형태로 조합 수에 맞출 수 없으면 맞출 수 있는 가까운 형태로 바꾸고 이유를 써 주세요. 살 가치가 낮은 레이스라면 조합을 내지 않고 패스라고 답해도 됩니다. 결과나 이익을 약속하는 표현은 쓰지 마세요. 금액은 아래에 예산이 적혀 있을 때만 각 조합에 나누는 기준을 내 주세요. 환급금을 맞추기 위한 금액 계산은 하지 마세요.\n예산(적어 넣으면 배분 기준도 나옵니다): ",
+    "betsHeadingTicket": "승식",
+    "betsHeadingShape": "형태",
+    "betsHeadingPoints": "조합 수",
+    "betsHeadingAim": "방향",
+    "betsTicketTrifecta": "삼쌍승",
+    "betsTicketTrio": "삼복승",
+    "betsTicketExacta": "2연단",
+    "betsTicketQuinella": "2연복",
+    "betsTicketWin": "단승",
+    "betsShapeAuto": "AI에 맡김",
+    "betsShapeBox": "박스",
+    "betsShapeNagashi": "나가시",
+    "betsShapeFormation": "포메이션",
+    "betsShapeTextAuto": " 데이터에 맞는 형태(박스, 나가시, 포메이션)로",
+    "betsShapeTextBox": " 박스로",
+    "betsShapeTextNagashi": " 나가시로",
+    "betsShapeTextFormation": " 포메이션으로",
+    "betsPoints": "{{n}}개",
+    "betsAimAny": "지정 없음",
+    "betsAimSafe": "안정",
+    "betsAimLongshot": "이변",
+    "betsAimTextSafe": "데이터상 1착 가능성이 높은 보트를 축으로 한 안정적인 구성으로 해 주세요. 배당률이 있으면 인기도 참고해 주세요. ",
+    "betsAimTextLongshot": "데이터상 평가는 높지 않아도 조건에 따라 상위에 들어올 만한 보트를 넣은 이변 구성으로 해 주세요. 배당률이 있으면 인기가 낮은 보트도 후보로 해 주세요. ",
+    "promptBetsPlan": "{{lead}} {{ticket}} 조합을{{shape}} 짜 주세요. 조합 수는 {{points}}개 이내입니다. {{aim}}다음 순서로 답해 주세요. ① 데이터에 따라 1번 보트가 1착을 하는 근거와 놓치는 근거, 2착, 3착에 들어올 만한 보트를 정리 ② 조합 목록(나가시는 축과 상대, 포메이션은 착순별 보트의 조합)과 조합 수 ③ 각 조합을 고른 이유 ④ 이 조합이 빗나가는 조건. 고른 형태로 조합 수에 맞출 수 없으면 맞출 수 있는 가까운 형태로 바꾸고 이유를 써 주세요. 살 가치가 낮은 레이스라면 조합을 내지 않고 패스라고 답해도 됩니다. 결과나 이익을 약속하는 표현은 쓰지 마세요.",
+    "betsMoneyPayout": " 예산은 {{budget}}엔입니다. ②의 각 조합에, 어느 조합으로 결정되어도 환급금이 거의 같아지는 금액(100엔 단위, 각 조합 100엔 이상, 합계는 예산 이내)을 붙이고, 사용한 오즈와 그 조합으로 결정될 때의 환급금 기준도 나란히 적어 주세요(균등 환급). 예산과 각 조합 100엔 이상을 우선하고, 환급금을 맞출 수 없는 조합이나 조합 수가 맞지 않을 때는 그렇다고 밝혀 주세요. 계산에는 위의 오즈를 쓰고, 오즈가 없으면 금액을 내지 말고 그렇게 써 주세요. 결정되어도 환급금이 건 합계보다 적은 조합이 있으면 밝혀 주세요. 금액은 기준이며 계산이 틀릴 수 있다고 덧붙여 주세요.",
+    "betsMoneyEven": " 예산은 {{budget}}엔입니다. ②의 각 조합에 같은 금액(100엔 단위, 각 조합 100엔 이상, 합계는 예산 이내)을 붙여 주세요(균등 구매). 예산이 모자라 조합 수가 맞지 않으면 그렇다고 밝혀 주세요. 오즈가 있으면 각 조합의 환급금 기준을 적고, 결정되어도 환급금이 건 합계보다 적은 조합을 밝혀 주세요.",
+    "betsMoneyNone": " 금액 배분은 내지 마세요.",
+    "betsHeadingBudget": "예산",
+    "betsHeadingAlloc": "배분",
+    "betsBudget": "{{amount}}엔",
+    "betsBudgetInput": "예산(엔, 100엔 단위)",
+    "betsYen": "엔",
+    "betsAllocPayout": "균등 환급",
+    "betsAllocEven": "균등 구매",
+    "betsAllocNone": "금액 없음",
+    "betsAllocPayoutNote": "균등 환급은 어느 조합이 맞아도 환급금이 거의 같아지는 배분입니다. 복사한 시각의 오즈를 글에 넣어 AI가 계산하게 합니다. 오즈는 마감까지 바뀌고 AI의 계산은 틀릴 수 있습니다. 환급금이 건 합계보다 적을 수도 있습니다.",
+    "oddsHeading": "## 오즈({{ticket}}, 일본 시간 {{time}}에 취득. 마감까지 바뀝니다. 낮은 순)",
+    "betsAllocEvenNote": "균등 구매는 각 조합에 같은 금액을 나눕니다.",
+    "betsBudgetOther": "기타",
+    "oddsHeadingFinal": "## 오즈({{ticket}}, 마감 시점의 공식 오즈. 일본 시간 {{time}}에 취득. 낮은 순)",
+    "oddsBoat": "{{boat}}번 보트",
+    "oddsUnavailable": "## 오즈({{ticket}})\n취득하지 못했습니다. 이 글에는 오즈가 없습니다.",
+    "cardsTitle": "AI에 상담할 글 복사",
+    "cardsUsage": "누르면 그 상담의 글이 복사됩니다. ChatGPT·Gemini 등의 AI에 붙여 넣고 이어서 질문할 수 있습니다",
+    "cardDescAxis": "1착 후보의 근거와 놓치는 근거를 정리",
+    "cardDescTurn": "1마크 전개와 주목 보트",
+    "cardDescData": "붙여 넣은 뒤 직접 질문",
+    "cardBetsPoints": "{{n}}개 이내",
+    "cardCopy": "복사",
+    "bandDisclaimer": "결과를\n보장하지 않습니다",
+    "chipHeadingCards": "상담 대신 이 질문으로 복사",
+    "cardDone": "복사됨",
+    "scopeSwitch": "용신 집계도 넣기",
+    "scopeSwitchNote": "(진입 비율·이번 시리즈의 주행·용신 소나)",
+    "betsChange": "조합 조건 바꾸기",
+    "otherCopies": "다른 복사",
+    "betsCopy": "이 조건으로 복사",
     "promptFlow": "{{lead}} 수면 조건(「미취득」 항목은 추측하지 마세요)도 고려해서 1마크에서 어떤 전개가 될지, 주목할 보트를 근거와 함께 알려주세요.",
     "promptData": "{{lead}} 이어서 질문하겠습니다.",
     "promptQuestion": "{{lead}} {{question}}",
@@ -3162,7 +3465,20 @@
       "breakdownTitle": "1착했을 때의 결정수 (그 번호의 1착 안에서의 내역)",
       "smallNote": "1착이 30회 미만인 번호는 막대에 비율 대신 횟수를 적었습니다",
       "tableToggle": "건수 표 열기 ({{rows}}행)",
-      "countLabel": "{{count}}회"
+      "countLabel": "{{count}}회",
+      "allVenues": {
+        "viewLabel": "보기 방식",
+        "view_venue": "경기장 1곳의 번호별",
+        "view_all": "전 경기장",
+        "lead": "선택한 번호의 보트가 1착일 때의 결정수 구성을 경기장별로 한 줄씩 보여줍니다. 막대는 경기장별로 그 번호의 1착 횟수를 100%로 합니다.",
+        "laneLabel": "번호",
+        "sortLabel": "정렬",
+        "sortBy": "{{technique}} 많은 순",
+        "sortVenue": "경기장 코드 순",
+        "rowLabel": "{{venue}} 1착 {{count}}회",
+        "base": "{{n}}번 보트 · 최근 90일 · {{venues}}개 경기장 ({{date}} 갱신). 횟수는 그 경기장에서 {{n}}번 보트가 1착한 횟수",
+        "smallNote": "1착이 30회 미만인 경기장은 비율 대신 횟수를 표시하고, 정렬하지 않고 아래에 모았습니다"
+      }
     },
     "lt": {
       "title": "💔 패배 시 결정수 분석",
@@ -3229,6 +3545,7 @@
       "pretestRank": "{{rank}}위",
       "officialRate2Header": "공식 2연대율(시리즈 시작 시점)",
       "venueRankHeader": "장내 순위",
+      "venueRankHeaderSub": "경기장 공식 2연대율순",
       "venueRankCell": "{{rank}}위",
       "venueRankCellTied": "{{rank}}위 타이",
       "venueRankTotal": "/{{total}}",
@@ -3236,6 +3553,8 @@
       "venueRankSourceNote": "출처가 달라 막대와 순위가 어긋날 수 있음",
       "motorRiderMixNote": "모터의 2연대율에는 탑승한 선수의 실력도 섞여 있습니다",
       "venueRankPeriodEnd": "{{date}} 집계 마감(경정장 공식 사이트 집계)",
+      "sourceShortNote": "※ 출처: BOAT RACE 공식 웹사이트(전검·공식 2연대율). 2연대율·3연대율·기력지수는 류진 레이더의 계산",
+      "sourceShortNotePast": "※ 출처: BOAT RACE 공식 웹사이트(출주표 시점). 공식 값이 0인 보트의 비율과 기력지수는 류진 레이더의 계산",
       "officialSourceNote": "※ 「전검」과 「공식 2연대율(시리즈 시작 시점)」은 BOAT RACE 공식 웹사이트의 값을 그대로 표시하고 있습니다(시리즈 시작 시점에 확정되며 시리즈 도중에는 바뀌지 않습니다). 「2연대율」「3연대율」「기력 지수」는 당사가 모터 교체 이후로 재계산한 값입니다.",
       "officialModeSourceNote": "※ 지난 레이스에서는 「2연대율」「3연대율」「전검」은 출주표 시점의 BOAT RACE 공식 웹사이트 값입니다. 「기력 지수」는 목록에서는 당일 레이스에서만 표시합니다(행을 누르면 이 레이스 직전까지의 값을 볼 수 있습니다).",
       "venueColsPastNote": " {{venueCols}}은 해당 레이스일 이전 최신의 각 경정장 공식 사이트 값입니다.",
@@ -3252,6 +3571,19 @@
       "firstPlaceRunsOf": "{{n}}경주 중",
       "firstPlaceRateSource": "경기장 공식 집계",
       "firstPlaceRateSourceSince": "경기장 공식 집계 ({{date}}~)",
+      "listPeriodRate2Official": "2연대율은 모터 교체부터 시리즈 첫날까지(BOAT RACE 공식 누계).",
+      "listPeriodRate2Fresh": "2연대율(※)은 시리즈 시작 시점이 아니라 교체 후부터 이 레이스 직전까지(이 사이트 집계).",
+      "listPeriodPowerIndexSince": "기력 지수는 {{date}} 교체 이후 이 레이스 직전까지.",
+      "listPeriodPowerIndex": "기력 지수는 교체 이후 이 레이스 직전까지.",
+      "listPeriodPowerIndexWindow": "기력 지수는 {{period}} 중 이 레이스 직전까지.",
+      "listPeriodVenueSince": "{{items}}: 경기장 공식 사이트 집계({{date}}~).",
+      "listPeriodVenue": "{{items}}: 경기장 공식 사이트 집계.",
+      "listPeriodItemSep": ", ",
+      "listPeriodRate3Official": "3연대율은 모터 교체부터 시리즈 첫날까지(BOAT RACE 공식 누계).",
+      "listPeriodRate3Recalc": "3연대율은 기력 지수와 같은 기간.",
+      "listPeriodRate3Fresh": "3연대율(※)은 시리즈 시작 시점이 아니라 교체 이후 이 레이스 직전까지(당 사이트 집계).",
+      "listPeriodPretest": "전검은 이번 시리즈 전검일의 타임과 순위.",
+      "listPeriodJoin": "{{rate2}} {{power}} {{rate3}} {{pretest}} {{venue}}",
       "championshipHistoryHeading": "우승 기록",
       "championshipHistoryEmpty": "현재 모터 사용 시작 이후 아직 우승전 1착 기록이 없습니다",
       "championshipHistoryUnknownGeneration": "현재 모터의 사용 시작일을 가져올 수 없어 표시하지 않습니다（교체 전 같은 번호의 다른 모터 기록이 섞이지 않도록 하기 위함）",
@@ -3273,9 +3605,11 @@
       "periodClippedNote": "💡 {{date}} 모터 교체 이전은 다른 모터이므로, 기간은 {{date}} 이후로 한정합니다.",
       "powerIndexNote": "💡 기력 지수는 이 모터가 뛴 과거 모든 레이스에 대해 「그 레이스에서 실제로 2착 이내였는지(0/1)」 − 「그때 타고 있던 선수 본인의 전국 2연대율」의 차이를 전체 레이스 평균한 값입니다. 값이 클수록 탑승한 선수의 실력을 뛰어넘어 달리는 모터라고 할 수 있습니다.",
       "freshnessLabel": "모터 신선도",
+      "officialSitePeriodRange": "{{start}}~{{end}}(경기장 공식 사이트 값, {{date}} 취득)",
+      "officialSitePeriodSinceSwap": "교체부터 {{date}} 취득까지(경기장 공식 사이트 값)",
       "freshnessRaceBadge": "{{raceCount}}번째 출주",
       "freshnessMeetBadge": "{{meetCount}}번째 시리즈",
-      "officialSnapshotNote": "💡 「모터 신선도」「경정장 내 순위」「1착률」「우승전 진출」「우승」은 각 경정장 공식 사이트의 값으로, 시리즈가 끝날 때만 갱신됩니다. 따라서 아래 기력 지수, 사용 이력(본 사이트 집계, 이 레이스 직전까지)과 출주 수가 맞지 않을 수 있습니다.",
+      "officialSnapshotNote": "💡 모터 신선도·경기장 내 순위·우승전 진출·우승·1착률은 경기장 공식 사이트의 값으로, 시리즈가 끝날 때만 갱신되므로 위의 기력 지수·아래의 사용 이력과 출주 수가 맞지 않을 수 있습니다.",
       "venueRankRoundingNote": "장내 순위에 붙인 2연대율은 경주장 공식 사이트의 값으로, 소수 둘째 자리를 버리기 때문에 목록의 2연대율과 0.1 다를 수 있습니다.",
       "legend2": "2연대율",
       "legend3": "3연대율",
@@ -3284,6 +3618,7 @@
       "legend3Official": "3연대율(공식)",
       "rate1WithRuns": "{{rate}}%({{n}}주)",
       "rateTrendHeadingWith1": "1착률·2연대율·3연대율 추이",
+      "rateTrendPeriodRange": "{{start}}~{{end}}",
       "legend1Short": "1착률",
       "rateFrameLabel": "{{date}} 시리즈 첫날의 값(이전 시리즈까지의 누계)",
       "trendHeading": "{{n}}호기의 추이",
@@ -3295,6 +3630,12 @@
       "yAxis": "2연대율/3연대율 (%)",
       "exhibitionTrendHeading": "전시 타임 추이",
       "exhibitionLegend": "전시 타임",
+      "exhibitionLegendShort": "전시",
+      "exhibitionFrameLabel": "{{start}}~{{end}} 시리즈 평균(전시가 있던 {{n}}일)",
+      "exhibitionFrameLabelOneDay": "{{start}} 시리즈(전시가 있던 1일)",
+      "exhibitionFrameLabelLatest": "{{start}}~ 최신 시리즈 평균(지금까지 전시가 있던 {{n}}일)",
+      "exhibitionFrameDays": "각 날(이 모터의 그날 첫 주행): {{list}}",
+      "exhibitionUnit": "초",
       "exhibitionYAxis": "전시 타임 (초)",
       "exhibitionTrendEmpty": "이 모터의 전시 타임 데이터가 없습니다",
       "exhibitionTrendNote": "💡 같은 모터라도 정비나 선수의 다루는 방식에 따라 전시 타임이 달라질 수 있습니다. 수치가 작을수록 빠른 타임이며, 그래프는 위로 갈수록 빠르게 그렸습니다.",
@@ -3312,11 +3653,16 @@
         "neutral": "교환 전후 큰 변화 없음"
       },
       "partsHistoryEmpty": "이 모터의 부품 교환, 프로펠러 교환 기록이 없습니다",
-      "partsHistoryNote": "💡 부품 교환, 프로펠러 교환은 그 자체만으로는 기력 저하의 신호일 수도, 정비 직후의 호전 신호일 수도 있습니다. 배지는 교환 전후 평균 전시 타임을 비교한 참고값이며 결과를 보장하지 않습니다.",
+      "partsHistoryNote": "💡 부품 교환, 프로펠러 교환은 그 자체만으로는 기력 저하의 신호일 수도, 정비 직후의 호전 신호일 수도 있습니다. 교환 전후(각 최대 3일)의 평균 전시 타임은 참고값이며 결과를 보장하지 않습니다.",
+      "partsExhibitionDiff": "전시 타임 교환 전 {{beforeDays}}일 평균 {{before}} → 교환 후 {{afterDays}}일 평균 {{after}} ({{diff}})",
+      "partsExhibitionFaster": "{{sec}}초 빠름",
+      "partsExhibitionSlower": "{{sec}}초 느림",
+      "partsExhibitionSame": "차이 없음",
+      "partsExhibitionNone": "같은 시리즈의 전후 전시가 모두 있지 않아 차이는 표시하지 않습니다",
       "note": "💡 표의 행을 클릭하면 해당 모터의 회차별 추이를 볼 수 있습니다. 금색 테두리의 값은 이 레이스에서 공식 2연대율이 가장 높은 모터입니다.",
       "highlightNote": "💡 금색 테두리의 값은 이 레이스에서 공식 2연대율이 가장 높은 모터입니다.",
       "rowClickNote": "💡 표의 행을 클릭하면 해당 모터의 회차별 추이를 볼 수 있습니다.",
-      "bestCellNote": "베이지색 바탕은 그 열에서 가장 높은 값입니다.",
+      "bestCellNote": "금색 테두리는 전검 타임이 6정 중 가장 빠른 값입니다(같은 값은 모두).",
       "focusedRowNote": "선으로 둘러싼 행은 다른 탭에서 선택한 보트입니다.",
       "venueRankLabel": "장내 순위(경주장 공식 2연대율)",
       "venueRankBadge": "{{total}}대 중 {{rank}}위 ({{value}}%)",
@@ -3331,6 +3677,7 @@
       "courseHeader": "코스",
       "exhibitionTrendHeader": "전시 타임(평균, 추이, 위일수록 빠름)",
       "wakuStatsExpand": "전체 6코스 표시",
+      "wakuStatsNoteShort": "'코스'는 이 모터가 실제로 진입한 코스 번호입니다. 행을 탭하면 선수별 성적을 볼 수 있습니다. 강조 행은 오늘의 보트 번호 위치이며 앞당겨 진입하면 달라집니다.",
       "wakuStatsNote": "💡 '코스'는 이 모터가 실제로 진입한 코스 번호입니다（진입 코스 데이터가 없는 과거 레이스는 보트 번호를 그대로 사용）. 행을 탭하면 해당 코스에서 이 모터를 사용한 선수별 성적을 볼 수 있습니다. 강조하는 행은 오늘의 보트 번호를 번호대로의 코스로 본 위치입니다(앞당겨 진입이 있는 레이스에서는 실제 진입과 다를 수 있음).",
       "racerWakuBackLabel": "← 코스별 성적으로 돌아가기",
       "racerWakuHeading": "{{course}}코스 선수별 성적",
@@ -3348,7 +3695,8 @@
       "freshOwnExplain": "공식 2연대율이 아직 나오지 않은 모터입니다. 이 레이스 이전, 이 경정장에서의 출주({{n}}회)로 낸 2연대율입니다",
       "freshOwnExplainBoat": "{{boat}}번 보트: {{explain}}",
       "freshOwnHint": "「※」를 누르면 그 숫자의 출처가 나옵니다.",
-      "freshPriorRuns": "이전 시리즈까지의 출주({{n}}회)로 나온 숫자",
+      "freshPriorRuns": "{{n}}주 중",
+      "freshPriorRunsHint": " 「N주 중」은 교체 후 얼마 안 된 모터의 공식 2연대율이 이전 시리즈까지 몇 번의 출주로 나온 숫자인지입니다.",
       "freshFirstMeetBanner": "{{venue}}는 {{month}}월 {{day}}일에 모터가 새로 바뀌었습니다. 공식 2연대율은 다음 시리즈부터 들어갑니다. 그때까지는 용신 레이더가 이 경정장에서의 출주로 낸 숫자를 보여 줍니다",
       "officialModeSourceNoteFresh": "※ 지난 레이스에서는 「2연대율」「3연대율」「전검」은 출주표 시점의 BOAT RACE 공식 웹사이트 값입니다. 단, 공식 값이 0인 모터의 「2연대율」「3연대율」과 「기력 지수」는 이 레이스 이전, 이 경정장에서의 출주로 용신 레이더가 낸 값입니다.",
       "freshRate2Header": "2연대율(시리즈 시작 시점)",
@@ -3362,7 +3710,7 @@
         "nowHint": {
           "clipped": "교체 전은 다른 모터이므로 교체 이후의 주행만 사용합니다.",
           "rowClick": "표의 행을 누르면 그 모터의 시리즈별 추이를 볼 수 있습니다.",
-          "best": "베이지색 바탕은 그 열에서 가장 좋은 값입니다."
+          "best": "금색 테두리는 전검 타임이 6정 중 가장 빠른 값입니다(같은 값은 모두)."
         },
         "titleShort": {
           "top1Rate": "1착률 추이",
@@ -3427,7 +3775,7 @@
         "periodRate1": "교체 후 통산(각 점은 그 시리즈 첫날 이전의 착순으로 이 사이트가 낸 1착률). 오른쪽 끝은 마지막 점의 값을 오늘까지 늘린 것으로, 2연대율과 같이 현재 시리즈의 성적은 들어가지 않음",
         "periodExhibitionDiff": "시리즈 첫날 이전 최근 30주(24주부터 그림). 오른쪽 끝은 오늘까지"
       },
-      "rateGap": "{{diff}}, {{rank}}위"
+      "rateGap": "{{diff}}, {{total}}기 중 {{rank}}위"
     },
     "motorRanking": {
       "title": "🏁 모터 랭킹",
@@ -3449,15 +3797,22 @@
       "raceCount": "{{n}}주"
     },
     "racerForm": {
-      "title": "📈 선수 컨디션",
+      "title": "📈 선수 6명의 승률 변화",
       "description": "오늘 개최 중인 레이스를 선택하면 각 선수의 현재 전국 승률과 약 90일 전 시점의 전국 승률을 비교하여 컨디션이 상승/하락 중인지 알 수 있습니다.",
+      "descriptionBars": "오늘 개최 중인 레이스를 고르면, 각 선수의 현재 전국 승률과 약 90일 전 전국 승률의 차이를 나란히 보여 줍니다.",
       "currentWinRateHeader": "현재 전국 승률",
       "past90Header": "약 90일 전",
       "deltaHeader": "변화",
       "legendNational": "전국 승률",
       "legendLocal": "현지 승률",
       "yAxis": "승률",
-      "note": "💡 표의 행을 클릭하면 해당 선수의 회차별 전국 승률·현지 승률 추이를 볼 수 있습니다. 「약 90일 전」은 해당 시기에 데이터가 있는 경우에만 표시됩니다. 데이터가 없는 선수는 신인 선수·이적 직후 등일 수 있습니다."
+      "note": "💡 표의 행을 클릭하면 해당 선수의 회차별 전국 승률·현지 승률 추이를 볼 수 있습니다. 「약 90일 전」은 해당 시기에 데이터가 있는 경우에만 표시됩니다. 데이터가 없는 선수는 신인 선수·이적 직후 등일 수 있습니다.",
+      "barsTitle": "전국 승률의 변화 (약 90일 전 → 현재)",
+      "axisLabel": "← 내려감 | 올라감 →",
+      "currentShort": "현재",
+      "pastShort": "약 90일 전 {{rate}}",
+      "noteBars": "💡 선수 이름을 누르면 해당 선수의 회차별 전국 승률·현지 승률 추이를 볼 수 있습니다. 「약 90일 전」은 해당 시기에 데이터가 있는 경우에만 표시됩니다. 데이터가 없는 선수는 신인 선수·이적 직후 등일 수 있습니다.",
+      "formRankingLink": "오늘 출주하는 전 선수의 전국 승률 변화(상승 10명·하락 10명) 보기 →"
     },
     "formRanking": {
       "title": "↕️ 오늘 출전 선수의 승률 변화",
@@ -3469,7 +3824,7 @@
       "barFall": "← 내린 폭",
       "pastNow": "약 90일 전 → 현재",
       "empty": "해당하는 데이터가 없습니다",
-      "note": "💡 선수명을 클릭하면 해당 선수가 출전하는 오늘 레이스의 「선수 컨디션」 탭에서 자세히 확인할 수 있습니다. 「약 90일 전」은 해당 시기에 데이터가 있는 선수만 랭킹 대상입니다. 데뷔 직후의 신인 선수는 승률 0.00에서 상승하므로 「오른 10명」에 오르기 쉬운 점에 주의하세요."
+      "note": "💡 선수명을 클릭하면 해당 선수가 출전하는 오늘 레이스의 「선수 6명의 승률 변화」 탭에서 자세히 확인할 수 있습니다. 「약 90일 전」은 해당 시기에 데이터가 있는 선수만 랭킹 대상입니다. 데뷔 직후의 신인 선수는 승률 0.00에서 상승하므로 「오른 10명」에 오르기 쉬운 점에 주의하세요."
     },
     "st": {
       "title": "⏱️ 전시 ST/실전 ST의 차이",
@@ -3488,6 +3843,13 @@
       "avgTimeHeader": "과거 평균 전시 타임",
       "legend": "전시 타임",
       "yAxis": "전시 타임 (초)",
+      "backToRace": "← 이 경주의 직전 정보로 돌아가기",
+      "finishNote": "세로축은 위쪽일수록 전시가 빠름. 채운 점 = 3착 이내, 빈 점 = 4〜6착 (F·L·결장은 점 없음). 이 선수의 최근 90일 실적이며 향후 결과를 보장하지 않습니다",
+      "reliabilityValue": "{{pct}}% ({{n}}회 중 {{in3}}회)",
+      "reliabilityRunsOnly": "— ({{n}}회)",
+      "stGapHeading": "전시 ST와 본경주 ST (경주별)",
+      "stGapMean": "본경주−전시 평균 {{value}}초 ({{note}}, {{n}}회)",
+      "stGapNone": "횟수가 부족해 평균을 표시하지 않습니다 ({{n}}회, 30회 이상부터 표시)",
       "note": "💡 표의 행을 클릭하면 해당 선수의 전시 타임 추이를 볼 수 있습니다. 강조 표시된 행은 이 레이스에서 과거 평균 전시 타임이 가장 빠른 선수입니다. 전시 타임은 경기장마다 나오는 방식이 다르므로, 추이의 점을 눌러 어느 경기장의 레이스인지 확인하세요."
     },
     "techProfile": {
@@ -3589,7 +3951,7 @@
       "technique": "🎯 결정수",
       "motor": "🔧 모터 컨디션",
       "motorranking": "🏁 모터 랭킹",
-      "racer": "📈 선수 컨디션",
+      "racer": "📈 선수 6명의 승률 변화",
       "st": "⏱️ ST 차이",
       "topstart": "🚀 톱 스타트",
       "losing": "💔 패배 시 결정수",
@@ -3626,7 +3988,7 @@
         "description": "보트레이스장의 모든 모터를 2연대율·우승전 진출·우승·전검 타임으로 정렬한 랭킹"
       },
       "racer": {
-        "name": "선수 컨디션",
+        "name": "선수 6명의 승률 변화",
         "description": "출전 선수의 전국 승률이 최근 90일간 어떻게 변화했는지 분석"
       },
       "st": {
@@ -3767,7 +4129,7 @@
         ]
       },
       "racer": {
-        "title": "선수 컨디션 소개",
+        "title": "선수 6명의 승률 변화 소개",
         "dataView": "선수의 전국 승률은 기(개최) 단위로 업데이트됩니다. 현재 승률과 약 90일 전 시점의 승률을 비교하면 선수의 컨디션이 상승/하락 중인지 판단하는 자료가 됩니다.",
         "tips": [
           {
@@ -3913,7 +4275,7 @@
         "dataView": "오늘 출전하는 모든 선수를 대상으로 현재 전국 승률과 약 90일 전 시점의 전국 승률을 비교하여, 변화량(delta)이 큰 상위 10명을 오른 10명·내린 10명의 두 가지로 표시합니다.",
         "tips": [
           {
-            "text": "선수명을 클릭하면 해당 선수가 출전하는 오늘 레이스의 「선수 컨디션」 탭에서 자세히 확인할 수 있습니다"
+            "text": "선수명을 클릭하면 해당 선수가 출전하는 오늘 레이스의 「선수 6명의 승률 변화」 탭에서 자세히 확인할 수 있습니다"
           },
           {
             "text": "데뷔 직후의 신인 선수는 승률 0.00에서 상승하므로 「오른 10명」에 오르기 쉬운 점에 주의하세요"
@@ -4045,11 +4407,11 @@
       },
       "allvenues": {
         "title": "전국 경정장 일람에 대해",
-        "dataView": "최근 90일의 레이스 결과로 24개 경정장의 3연단 결과(1-2-3 비율과 그 외 상위 2개)와 1착 결정 수의 비율을 전국 행과 나란히 보여 줍니다. 매일 갱신합니다.",
+        "dataView": "24개 경정장의 3연단 결과(최근 90일. 1-2-3 비율과 그 외 상위 2개)와 1착 결정 수의 비율(최근 1년)을 전국 행과 나란히 보여 줍니다. 매일 갱신합니다.",
         "tips": [
           {
             "strong": "전국 행",
-            "text": " = 비교 기준. 경정장별 레이스 수를 한 번씩 더한 합계"
+            "text": " = 24개 경정장을 합친 행(각 경정장의 행과 나란히 본다). 경정장별 레이스 수를 한 번씩 더한 합계"
           },
           {
             "strong": "테두리가 있는 결정 수",
@@ -4109,7 +4471,8 @@
       "jumpSlit": "슬릿 표로 ↓",
       "technique": {
         "title": "경정장별 결정 수",
-        "caption": "1착 결정 수의 비율(%). 어부지리는 횟수. 굵은 글자와 테두리 안의 차이(pt)는 그 경정장을 뺀 전국과의 차이가 우연으로는 설명하기 어려울 만큼 큰 곳(인빠지기, 휘감기, 휘감아찌르기만). 경정장 이름을 누르면 그 경정장의 결정 수 탭으로",
+        "cond": "최근 1년, {{n}}개 경정장",
+        "caption": "1착 결정 수의 비율(%). 어부지리는 횟수. 굵은 글자와 테두리 안의 차이(pt)는 그 경정장을 뺀 전국과의 차이가 우연으로는 설명하기 어려울 만큼 큰 곳(인빠지기, 휘감기, 휘감아찌르기만). 경정장 이름을 누르면 그 경정장의 결정 수 탭(최근 90일)으로",
         "times": "{{n}}회",
         "note": "중지, 불성립, 결정 수가 없는 레이스 제외. 인빠지기는 1코스 1착과 거의 겹침. 회색 글자는 30레이스 미만",
         "diff": "{{d}}pt"
@@ -4163,7 +4526,7 @@
   "stConsideration": {
     "title": "ST 고찰",
     "subtitleDiff": "값 아래의 ±는 같은 코스·같은 급별 평균과의 차이",
-    "periodLine": "비교 평균 {{start}}〜{{end}}. 선수의 값은 이 경주 이전 경주 기준",
+    "periodLine": "같은 코스·같은 등급의 평균: {{start}}〜{{end}}의 경주. 선수의 값은 이 경주 이전 경주 기준",
     "gradeRow": "급별",
     "runsRow": "출주수",
     "stable": "안정률",
@@ -4182,6 +4545,7 @@
     "histogramOwnTitle": "이 선수 {{pct}}%({{n}}주)",
     "histogramBaseTitle": "같은 코스·같은 급별 평균 {{pct}}%",
     "historyNote": "{{course}}코스에서 출주한 전체 {{n}}주(최신순)",
+    "historyShowAll": "나머지 {{rest}}주 보기(전체 {{n}}주) ▾",
     "trendNote": "예상 코스로 달린 최근 60주까지의 ST(위일수록 빠름, 오른쪽이 최신). F=플라잉, L=출발 지연",
     "histDate": "날짜",
     "histVenue": "경기장",
@@ -4200,9 +4564,8 @@
   },
   "nigeSimulation": {
     "title": "1코스가 도망쳤을 때",
-    "sample": "이 경기장의 1코스 도주 {{nige}}경주／결과 확정 {{total}}경주",
+    "sample": "이 경기장의 1코스 도주 {{nige}}경주 중의 비율",
     "secondCourse": "2착에 들어온 코스",
-    "exacta": "쌍승 {{value}}%",
     "showDetail": "자세히 보기(산출 방법·모수)",
     "hideDetail": "닫기",
     "detailMethod": "「1코스가 도망쳤다」는 결정수가 도주이고 1착 보트가 실제로 진입한 코스가 1인 경우입니다. 2착 코스도 실제 진입 코스입니다.",
@@ -4222,6 +4585,12 @@
     "stageOnly": " ({{stage}})"
   },
   "venueDaySummary": {
+    "usualValue": "통산 {{value}}",
+    "usualCount": "{{n}}레이스 중",
+    "usualLegend": "통산＝이 경기장의 전체 레이스(일반전~SG)",
+    "smallNLegend": "회색 글자＝30레이스 미만의 값(우연으로 흔들리기 쉬움)",
+    "usualPeriod": "{{since}}~전날까지(매일 23시에 갱신). 지난 날을 보면 그날 이후의 레이스도 포함됩니다",
+    "usualFailed": "이 경기장의 통산 값을 불러오지 못했습니다",
     "collapsedTeaser": "확정 {{n}}R · 1번 보트 도망 비율 {{rate}}%",
     "collapsedTeaserNoNige": "확정 {{n}}R",
     "title": "이날의 수면 경향",
@@ -4242,6 +4611,30 @@
     "ledeDayPartial": "확정 {{n}}경주 중 결정타가 확인된 {{m}}경주는 {{techniques}}입니다.",
     "loading": "불러오는 중..."
   },
+  "venueDayWater": {
+    "teaser": "확정 {{n}}R, 1번 보트 1착 {{wins}}회",
+    "kind": {
+      "tail": "뒷바람",
+      "head": "맞바람",
+      "cross": "옆바람",
+      "calm": "무풍"
+    },
+    "wave": "파도 {{cm}}cm",
+    "at": "지금({{race}}R {{time}} 관측)",
+    "atLast": "{{race}}R 직전 정보({{time}} 관측)",
+    "tile": {
+      "boat1": "1번 보트 1착",
+      "manshu": "만슈(3연단 1만 엔 이상)",
+      "avgPayout": "3연단 평균 배당"
+    },
+    "link": "{{bin}}({{sub}})일 때 1코스는",
+    "teaserWaiting": "1R 결과 대기",
+    "calmSub": "세기 무관 옆바람 또는 1m 이하",
+    "rowWind": "바람",
+    "rowWave": "파도",
+    "rowWinner": "1착",
+    "legend": "→ 뒷바람, ← 맞바람, ↑ 옆바람, ● 무풍. 숫자는 풍속(m)과 파도(cm), 배지는 1착 보트. 바탕이 칠해진 열은 마지막으로 관측한 경주"
+  },
   "loadingScreen": {
     "title": "데이터를 불러오는 중...",
     "description": "잠시만 기다려 주세요",
@@ -4259,24 +4652,43 @@
     "carrierBody": "캐리어 바디"
   },
   "listSeparator": ", ",
+  "raceMotorRankingLink": "이 경기장 전체 모터의 2연대율 순위 열기",
   "termHintLabel": "용어 설명 보기",
   "termHintPeriodLabel": "집계 기간",
   "termHintReadingLabel": "읽는 법",
   "termHintVerifiedLabel": "확인한 것",
   "termHints": {
+    "myEntryTable": "표의 값은 레이스 상세의 데이터 출주표와 같습니다. 색은 행마다 6정 중 좋은 값의 1~3위를 금색의 농도로 칠한 것으로, 진할수록 위입니다(평균 ST·ST 안정도는 작을수록 좋은 값). 같은 값은 같은 순위이며 표시 자릿수로 비교합니다. 30주 미만의 값(회수율)은 순위에 넣지 않습니다. 표의 옅은 글자는 주수가 적어 참고에 그치는 값입니다. 예상 코스 1착률·도주율과 도주 허용률·당일 체중·이번 시리즈의 전 레이스는 6정끼리 우열을 비교할 수 없어 색을 칠하지 않습니다. 금색 테두리는 그 행에서 가장 좋은 값 중, 정 번호로 예상되는 1착률을 웃돈다고 당사의 과거 데이터로 확인한 행에만 붙입니다. 색과 테두리는 과거의 값을 나열한 것이며 결과를 보장하지 않습니다.",
+    "betBudget": "이 구매 목록에 쓰는 총 금액입니다. 100엔 단위이며, 조합 수 x 100엔에 모자라면 배분을 표시하지 않습니다.",
+    "betModeEqualPayout": "어느 조합이 적중해도 환급금이 거의 같아지도록, 배당이 낮은 조합일수록 많이 구매하는 배분입니다. 각 조합에 최소 100엔을 두므로 예산이 적으면 차이가 남습니다. 적중해도 환급금이 예산을 밑도는 경우가 있습니다.",
+    "betModeEqual": "모든 조합에 같은 금액을 구매하는 배분입니다. 예산을 조합 수로 나누어 100엔 단위로 내림합니다.",
+    "meetRuns": "전시 타임과 ST 괄호 안의 숫자는 그 레이스의 보트 중 몇 번째로 빨랐는지입니다(같은 타임은 같은 순위. ST는 플라잉·출발 지연 보트를 제외). 착순 색: 1착은 금색, 5·6착과 F·L·전복 등의 기호는 빨간색(결장은 색 없음)",
+    "venueDayUsual": "등급을 알 수 있는 레이스(일반전~SG)의 값으로, 구하는 방법은 이날의 값과 같습니다(만슈율·평균 배당은 3연단 환급이 있는 레이스가 분모, 1번 보트의 도주율은 1번 보트가 도주로 1착한 레이스의 비율)",
+    "motorFreshness": "시리즈가 끝날 때만 바뀝니다.",
+    "motorDrillFirstPlaceRate": "아래 추이 그래프의 1착률은 본 사이트 집계 값으로, 이 카드의 경기장 공식 사이트 값과 다를 수 있습니다.",
     "racerCourseWinVsAll": "전체 선수의 같은 코스 1착률(최근 3기)과 비교합니다. 막대의 녹색은 전체 선수보다 높고 빨간색은 낮은 차이이며, 둘 다 진입 수로 볼 때 우연한 흔들림으로는 설명하기 어려울 때만 표시합니다.",
     "racerCourseSection": "실제로 진입한 코스로 나눈 공식 성적입니다. 진입 10주 미만 코스는 비율을 표시하지 않고, 10~29주는 「참고」입니다. 비율은 {{n}}기의 착순 횟수를 합산하므로 공식 사이트의 코스별 성적과 다를 수 있습니다. 평균 ST는 F·L·결장을 제외한 출주 수로 가중한 근사치입니다.",
+    "racerCourseFilter": "진입 코스는 실제로 들어간 코스입니다(진입을 알 수 있는 경주만). 앞자리 잡기가 있으면 정번과 다릅니다",
     "basicInfoDayMedian": "막대 길이는 오늘 출주하는 선수({{n}}명)의 승률 최저~최고로 정합니다. 세로선은 오늘의 가운데(승률 {{median}})입니다.",
     "basicInfoRelativeBar": "막대 길이는 이 6정 안의 최저~최고로 정합니다. 차이가 작아도 길이는 크게 벌어지므로, 차이의 크기는 숫자로 확인해 주세요. 평균 ST는 작을수록(빠를수록) 막대가 깁니다.",
     "flyingBadgeLegend": "F＝출주표의 이번 기 플라잉 횟수(금색 1회, 빨간색 2회). '이번 시리즈'는 그중 이번 시리즈 첫날부터 전날까지 나온 것이 있다는 뜻입니다(당일 플라잉은 제외). 그 선수는 이번 시리즈의 남은 레이스에는 출주하지만 이번 시리즈의 준결승전·우승전에 나갈 수 없습니다. L＝이번 기 출발 지연 횟수",
     "accidentBadgeLegend": "사고율＝이번 기 사고점÷출주 수(참고). 0.70을 넘으면 다음 등급 심사에서 B2급. 「◯점」은 B2 라인을 넘기까지의 사고점(예선 득점과는 별개). F·출발 지연 20점(이번 기 2번째 이후의 F는 30점), 방해 실격 15점, 선수 책임의 실격·결장 10점",
+    "accidentLegend": {
+      "body": "사고점 배점은 F, 출발 지연 20점(이번 기 2번째 이후의 F는 30점), 방해 실격 15점, 선수 책임의 실격, 결장 10점",
+      "reading": "표시는 이번 기 {{min}}회 이상 출주한 선수에게만 붙입니다({{min}}회 미만은 사고 한 번으로 크게 변하기 때문). 0.70을 넘으면 다음 등급 심사에서 B2급. 「◯점」은 B2 라인을 넘기까지의 사고점으로, 예선 득점과는 별개"
+    },
     "racerPeriodSection": "기별 성적은 반년 단위의 기가 끝난 뒤 공개되므로, 출주표의 전국 승률과 집계 기간이 다릅니다. 「이 기에 정해진 급」은 그 기의 성적 심사로 정해진 급입니다(「적용」 기간에 쓰입니다). 기별 승률 추이 그래프는 이 페이지의 「승률 추이(공식 기별)」에 있습니다.",
-    "sixBoatCourseDiffBar": "막대는 전체 선수의 같은 코스 1착률(가운데 선)과의 차이입니다. 녹색은 전체보다 높고 빨간색은 낮은 차이이며, 둘 다 진입 수로 볼 때 우연한 흔들림만으로는 설명하기 어려울 때만 표시합니다(차이의 크기 표시가 아닙니다). 가는 회색 막대는 우연한 흔들림과 구별할 수 없는 차이입니다(색을 구별하기 어려워도 굵기로 알 수 있도록 녹색·빨간색보다 가늘게 했습니다). 점선은 진입 수가 적어 차이를 표시하지 않는 보트입니다.",
+    "sixBoatCourseDiffBar": "막대는 전체 선수의 같은 코스 1착률(가운데 선)과의 차이입니다. 녹색은 전체보다 높고 빨간색은 낮은 차이이며, 둘 다 진입 수로 볼 때 우연한 흔들림만으로는 설명하기 어려울 때만 표시합니다(차이의 크기 표시가 아닙니다). 가는 회색 막대는 우연한 흔들림과 구별할 수 없는 차이입니다(색을 구별하기 어려워도 굵기로 알 수 있도록 녹색·빨간색보다 가늘게 했습니다). 진입 수가 적은 보트(⚠)에는 막대를 그리지 않습니다.",
     "venueCourseBar": "회색 막대는 이 경정장의 1착률, |는 전국의 같은 코스입니다. 전국은 이 경정장을 포함한 전체 24개 경정장의 같은 기간의 값입니다. 막대의 녹색은 전국보다 높고 빨간색은 낮은 차이이며, 1코스에만, 24개 경정장을 동시에 비교하는 엄격한 기준을 넘을 때 표시합니다. 녹색과 빨간색의 판정은 이 경정장을 뺀 전국과 비교합니다(이 경정장의 레이스가 전국에 들어 있기 때문입니다). 2~6코스는 경정장 순위가 해마다 바뀌므로 값만 표시합니다.",
     "venueNationalTechnique": "전국은 이 경정장을 포함한 전체 24개 경정장의 같은 기간, 전체 레이스 중의 비율입니다.",
+    "venueSummaryDiff": "차이는 「이 경주장의 값 − 전국의 값」으로, 요약에 적은 값(소수 첫째 자리)끼리 뺀 값입니다. 단위 pt는 %끼리의 차이이며, 마이너스는 전국보다 작은 쪽입니다. 많은 경주장·항목을 한꺼번에 비교하는 보정을 해도 우연한 흔들림으로 설명하기 어려운 차이는 이 경주장에서는 {{notable}}입니다. 그 밖의 차이는 우연의 폭 안에 있어 많다·적다고 말할 수 없습니다",
+    "venueSummaryDiffNone": "차이는 「이 경주장의 값 − 전국의 값」으로, 요약에 적은 값(소수 첫째 자리)끼리 뺀 값입니다. 단위 pt는 %끼리의 차이이며, 마이너스는 전국보다 작은 쪽입니다. 이 경주장에는 많은 경주장·항목을 한꺼번에 비교하는 보정을 해도 우연한 흔들림으로 설명하기 어려운 차이가 없습니다. 어느 차이도 많다·적다고 말할 수 없습니다",
     "losingReading": "「1번 보트는 질 때 찌르기를 당하는 비율이 높다」 등의 경향을 읽을 수 있습니다.",
     "exTopReading": "최속률이 높아도 1착률이 낮은 번호는 「전시는 빠르지만 실전에서 이기지 못하는」 경향이 있을 수 있습니다.",
+    "outerAlertFinish": "각 보트가 1착, 2착 이내, 3착 이내에 들어올 AI의 전망입니다. 막대 하나에 세 가지를 겹쳐 그리며, 오른쪽 숫자는 1착의 전망입니다. 2착 이내는 1착을, 3착 이내는 2착 이내를 포함합니다. 과거 레이스에서 학습한 전망이며 결과를 보장하지 않습니다.",
+    "outerAlertFirstSecond": "1착과 2착 보트의 조합별 AI 전망입니다. 가로가 1착, 세로가 2착으로, BOAT RACE 공식 2연단 오즈표와 같은 방향입니다. 칸의 숫자는 3연단 전망 중 해당 1착과 2착 조합을 합한 값입니다. 칸을 누르면 1착과 2착이 그 조합일 때 나머지 보트가 3착에 들어올 전망을 보트별로 보여 줍니다.",
     "venueCourseSection": "1착 비율은 실제 진입 코스별(번호가 아님)로 보여줍니다.",
+    "venueTechniqueByBoat": "정번별로 1착이 된 레이스의 결정 수 내역입니다. 1착 횟수가 적은 정번은 비율이 크게 흔들릴 수 있습니다",
     "myFormRanking": "오늘 출주하는 선수 중 전국 승률이 약 90일 전보다 오른 폭이 큰 순으로 5명. 내려간 선수는 분석의 '승률의 변화' 탭에서 볼 수 있습니다. 약 90일 전 데이터가 있는 선수가 대상. 데뷔 직후는 약 90일 전 승률이 0.00이라 오른 폭이 크게 나오기 쉽습니다.",
     "topStartReading": "톱 스타트율이 높아도 1착률이 낮은 번호는 「먼저 나가기만 하고 이기지 못하는」 경향이 있을 수 있습니다.",
     "inCautionMargin": "각 단계 비율의 오차 범위(우연으로 이 정도는 움직이는 폭): {{margins}}. 오차 범위는 레이스가 하나씩 따로 일어났다고 보고 계산했습니다. 같은 날·같은 경기장에 치우치므로 실제 범위는 조금 더 넓습니다.",
@@ -4286,7 +4698,7 @@
     "inCautionVenueTable": "주의도는 경기장을 쓰지 않습니다. 경기장마다 전체 레이스의 비율이 다르므로, 비교는 같은 행의 전체 레이스와 하고 경기장끼리 하지 않습니다. 표의 값은 '1착률'과 '3착 밖'으로 바꿉니다. 3착 밖은 1번 보트가 3착 안에 들지 못한 비율(4착 이하, 전복, 실격 등 포함). 아래 작은 숫자는 레이스 수. 30레이스 미만은 건수만. 경기장 이름을 누르면 위의 구분이 그 경기장으로 바뀌고 착순 내역도 거기에 나옵니다. 과거 결과의 비율이며, 개별 레이스의 결과나 베팅 방법을 나타내지 않습니다.",
     "inCautionAccuracyAbout": "이변 주의, 중간, 안정 각 레이스에서 1번 보트의 착순 내역(1착, 2착, 3착, 3착 밖). 전체 레이스와 비교해, 이변 주의일수록 1착률이 낮고 3착 밖이 많아지는지 볼 수 있습니다. 1번 보트의 전국 승률과 2~6번 보트 중 가장 높은 전국 승률의 차이를 0.5 간격의 구간으로 나누고, 같은 구간의 과거 레이스(전국, 2019/4/1~전날)에서 1번 보트가 1착을 놓친 비율입니다. 준결승전, 우승전은 각각의 과거 레이스로 나눕니다. 주의도는 레이스 상세의 '1코스 이변' 탭, 경기장 레이스 목록의 배지, 홈의 '오늘의 1코스 이변 주의도'에 표시됩니다.",
     "inCautionAccuracyAboutPlain": "이변 주의, 중간, 안정 각 레이스에서 1번 보트의 1착률. 전체 레이스와 비교해, 이변 주의일수록 1착률이 낮아지는지 볼 수 있습니다(이 기간은 2착, 3착 내역이 아직 없습니다). 1번 보트의 전국 승률과 2~6번 보트 중 가장 높은 전국 승률의 차이를 0.5 간격의 구간으로 나누고, 같은 구간의 과거 레이스(전국, 2019/4/1~전날)에서 1번 보트가 1착을 놓친 비율입니다. 준결승전, 우승전은 각각의 과거 레이스로 나눕니다. 주의도는 레이스 상세의 '1코스 이변' 탭, 경기장 레이스 목록의 배지, 홈의 '오늘의 1코스 이변 주의도'에 표시됩니다.",
-    "sonarRateBar": "막대는 모은 과거 레이스 중의 비율, 점선은 비교 대상의 비율입니다. 건수가 적을수록 비율이 흔들리기 쉬우므로 막대 오른쪽의 건수도 확인하세요.",
+    "sonarRateBar": "막대는 모은 과거 레이스 중의 비율, 점선은 범례의 '점선:'에 적힌 레이스의 비율입니다. 건수가 적을수록 비율이 흔들리기 쉬우므로 막대 오른쪽의 건수도 확인하세요.",
     "meetFormTrend": "점 안의 숫자는 실제 착순(금색은 1착)입니다. 점을 누르면 그 주의 값과 레이스 상세로 가는 링크가 나옵니다. 오른쪽 숫자는 각 보트의 이 레이스 이전 이번 시리즈 마지막 주의 값이며, 이 레이스의 값이 아닙니다. 보트마다 달린 레이스와 날짜가 달라 가로축은 각 보트의 1주째부터입니다. 진입이 틀과 다른 주는 색을 바꿨습니다. 전시가 없는 주는 점을 빼고 앞뒤를 점선으로 잇습니다. 파선은 그날의 경기장 평균입니다.",
     "meetFormTrendNoAvg": "점 안의 숫자는 실제 착순(금색은 1착)입니다. 점을 누르면 그 주의 값과 레이스 상세로 가는 링크가 나옵니다. 오른쪽 숫자는 각 보트의 이 레이스 이전 이번 시리즈 마지막 주의 값이며, 이 레이스의 값이 아닙니다. 보트마다 달린 레이스와 날짜가 달라 가로축은 각 보트의 1주째부터입니다. 진입이 틀과 다른 주는 색을 바꿨습니다. 전시가 없는 주는 점을 빼고 앞뒤를 점선으로 잇습니다.",
     "sonarFactOrder": "카드는 가장 좋을 때(1위)와 가장 나쁠 때(6위)의 비율 차이가 큰 순서로 정렬합니다(＋와 −는 크기로 정렬합니다). 다만 변동 폭(95%)이 겹쳐 우연한 차이일 수 있는 항목은 뒤로 보냅니다. 차이 숫자가 금색인 항목은 변동 폭이 겹치지 않는 차이, 회색은 겹치는 차이입니다. 건수가 적을수록 차이가 크게 나오기 쉬우므로 카드의 '건수가 적은 쪽 N건'도 확인하세요. 과거의 비율이며 원인이라고 단정할 수 없습니다.",
@@ -4294,13 +4706,26 @@
     "analogyOutlookBoat1": "AI 예상과는 별개의 분석입니다. 원인을 단정하는 것이 아니며, '그것이 있으면 이긴다'는 뜻도 아닙니다. 1번 보트는 번호의 유리함과 선수의 격이 섞인 부분(약 {{pct}}%)을 번호 쪽에 넣었으므로 선수의 실력이 작게 나온다. AI가 '이 번호의 이기기 쉬움을 움직이는 것은 어떤 항목인가'를 본 비율(AI 예상과는 별개의 분석). 클수록 그 항목에 따라 결과가 움직이기 쉽다. 비율은 플러스, 마이너스 양쪽으로 움직인 크기를 합쳐 나눈 것({{period}}, 전국 {{races}}레이스). 펼치면 항목별 비율과 어느 방향으로 움직이는지가 나온다. 항목별 비율은 테마 안에서의 비율로 나눈 것. 방향 문장이 없는 항목은 오르내리는 방향이 하나로 정해지지 않은 항목입니다. 이 화면의 과거 비율에는 선수의 실력 등이 모두 섞여 있다. AI는 이를 나눠서 보기 때문에 방향이 반대가 될 수 있다(예: 등급, 모터). 원인을 단정하는 것이 아니다. 비율이 큰 항목일수록 그 번호의 결과를 크게 움직인다는 뜻이며, '그것이 있으면 이긴다'는 뜻이 아니다.",
     "sonarAttackStep": "이 단계의 1번 보트 전시 타임에 대해: 1번 보트는 전시 타임이 빠르게 나오기 쉽다(같은 선수라도 1번 보트일 때 약 0.02초 빠름. 전시에서 안쪽을 달리는 영향 등으로 보인다). 전시 타임 순위가 상위여도 그만큼 감안해서 본다",
     "winRate": "착순 점수는 일반전에서 1착부터 차례로 10·8·6·4·2·1점입니다. 수치가 높을수록 상위 선수로 봅니다",
+    "localWinRateOfficial": {
+      "reading": "아래 작은 숫자는 본인의 전국 승률과의 차이입니다(+는 당지가 더 높음). 당지 출주가 없는 선수는 표시하지 않습니다. 당지 승률은 공식 출주표의 값으로, 기간은 재작년 1월 1일부터 이번 시리즈 전까지(2026년 시리즈라면 2024년 1월 1일부터)입니다. 공식 출주표는 당지 출주가 없는 선수를 0.00으로 표시하지만 여기서는 표시하지 않습니다. 공식 출주표에는 출주 수가 실리지 않아 출주 수는 표시할 수 없습니다. 데뷔한 지 얼마 안 된 선수 등은 출주 수가 적어 값이 흔들리기 쉬우니 주의하세요"
+    },
+    "twoRateOfficial": {
+      "reading": "수치가 높을수록 2착 이내에 드는 일이 많은 선수입니다. 2연대율은 공식 출주표의 값으로, 기간은 전국 승률과 같은 시리즈 첫날의 달을 포함한 6개월(그 달의 5개월 전 1일부터 이번 시리즈 전까지)입니다. 공식 출주표에는 출주 수가 실리지 않아 출주 수는 표시할 수 없습니다. 데뷔한 지 얼마 안 된 선수 등은 출주 수가 적어 값이 흔들리기 쉬우니 주의하세요"
+    },
+    "winRateOfficial": "착순 점수는 일반전에서 1착부터 차례로 10·8·6·4·2·1점입니다. 수치가 높을수록 상위 선수로 봅니다. 승률은 공식 출주표의 값으로, 기간은 시리즈 첫날의 달을 포함한 6개월(그 달의 5개월 전 1일부터 이번 시리즈 전까지. 12월 시리즈라면 7월 1일부터)입니다. 급별은 기마다의 등급으로, 이 기간의 성적과는 따로 정해집니다. 공식 출주표에는 출주 수가 실리지 않아 출주 수는 표시할 수 없습니다. 데뷔한 지 얼마 안 된 선수 등은 출주 수가 적어 값이 흔들리기 쉬우니 주의하세요 등급 표시 옆의 「1년차」「2년차」는 공식 등록 기로 정한 신인의 기준입니다(선수 페이지의 표시와 같은 판정으로, 당사 데이터에서 가장 최신 기와 그 1기 전이면 1년차, 2~3기 전이면 2년차). 5번·6번 보트 알림의 「신인」(첫 출주로부터 2년)과는 대상이 조금 다르며, 새 기의 선수가 데이터에 들어오기 전에는 표시가 1기 더 길게 나올 수 있습니다.",
     "localWinRate": "이 경기장에서의 선수 승률입니다. 강세 경기장인지 판단하는 기준이 됩니다",
-    "racerConditionStats": "+/−가 붙은 숫자는 전체와의 차이(pt)입니다. 30회 미만인 조건은 비율 없이 출주 수만 표시합니다. 날씨·풍속·파고는 레이스 직전 발표값입니다. 숫자는 그 조건의 출주와 그 외 출주를 비교해 차이가 큰 기준(|z|≥1.96, 다중 비교 보정 없음)을 넘은 비율에만 붙입니다. 5회 미만인 조건은 싣지 않습니다. 파고는 에도가와를 제외합니다(5cm 단위로 기록되기 때문).",
-    "twoRate": "수치가 높을수록 2착 이내에 드는 일이 많은 선수입니다",
-    "localWinRateDiff": "아래 작은 숫자는 본인의 전국 승률과의 차이입니다(+는 당지가 더 높음). 당지 출주가 없는 선수는 표시하지 않습니다.",
-    "dataRaceTable": "출주하는 6명의 선수 값을 행마다 나란히 보여 줍니다. 승률, 당지 승률, 전국 2연대율, 평균 ST(공식)는 공식 출주표의 값, 예상 코스 1착률은 공식 기별 성적의 최근 3기를 합친 값, 체중과 이번 시리즈의 전 경주는 공식 당일 정보입니다. 모터, 승률 변화, 평균 ST(30주), ST 안정도, 결정수 유형, 회수율은 과거 성적에서 당사가 산출한 값입니다. 기간은 각 행 이름 아래에 적었습니다. 금색 테두리는 그 행에서 6정 중 가장 좋은 값입니다(평균 ST와 ST 안정도는 작을수록 좋은 값. 유리함을 뜻하지 않습니다). 이름에 「›」가 있는 행은 누르면 상세 분석 페이지로 이동합니다.",
+    "racerConditionStats": "+/−가 붙은 숫자는 전체와의 차이(pt)입니다. 30회 미만인 조건도 비율을 옅은 글자로 표시합니다(전체와의 차이는 붙이지 않음). 날씨·풍속·파고는 레이스 직전 발표값입니다. 숫자는 그 조건의 출주와 그 외 출주를 비교해 차이가 큰 기준(|z|≥1.96, 다중 비교 보정 없음)을 넘은 비율에만 붙입니다. 5회 미만인 조건은 싣지 않습니다. 파고는 에도가와를 제외합니다(5cm 단위로 기록되기 때문).",
+    "twoRate": {
+      "reading": "수치가 높을수록 2착 이내에 드는 일이 많은 선수입니다"
+    },
+    "localWinRateDiff": {
+      "reading": "아래 작은 숫자는 본인의 전국 승률과의 차이입니다(+는 당지가 더 높음). 당지 출주가 없는 선수는 표시하지 않습니다."
+    },
+    "dataRaceTable": "출주하는 6명의 선수 값을 행마다 나란히 보여 줍니다. 승률, 당지 승률, 전국 2연대율, 평균 ST(공식)는 공식 출주표의 값, 예상 코스 1착률은 공식 기별 성적의 최근 3기를 합친 값, 체중과 이번 시리즈의 전 경주는 공식 당일 정보입니다. 모터, 승률 변화, 평균 ST(30주), ST 안정도, 결정수 유형, 회수율은 과거 성적에서 당사가 산출한 값입니다. 기간은 각 행 이름 아래에 적었습니다. 금색 테두리는 그 행에서 6정 중 가장 좋은 값입니다(평균 ST와 ST 안정도는 작을수록 좋은 값). 그 값의 보트가 번호로 예상되는 1착률을 웃돈다고 당사의 과거 데이터로 확인한 행에만 붙입니다. 예상 코스 1착률, 승률 변화, 회수율, 공식 모터 2연대율은 착순과의 관계를 확인했을 때 차이가 나지 않아 금색 테두리를 붙이지 않습니다. 이름에 「›」가 있는 행은 누르면 상세 분석 페이지로 이동합니다.",
     "racerVenueBreakdown": "이 선수의 경기장별 성적을 나열한 표입니다. 출주가 5회 미만인 경기장은 싣지 않습니다.",
     "racerBoatBreakdown": "몇 호정으로 출주했는지로 나눈 성적입니다. 실제로 진입한 코스로 나눈 성적이 아닙니다.",
+    "racerBoatReturnTable": "회수율은 단승·복승 배당금(100엔당)의 합계를 \"출주 수×100엔\"으로 나눈 값입니다. 출주가 적으면 흔들림이 크며, 1번 보트라도 30주에서 단승은 ±40포인트 정도 움직입니다. 바깥 정은 더 크게 흔들립니다. 한 번의 큰 배당으로 값이 튀어 오를 수 있으며, \"최대 1회\"는 단승 배당 중 최대 1회가 차지하는 비율입니다. 선수의 실력 차이나 다음 결과를 나타내는 값이 아닙니다",
+    "racerBoatReturnTrend": "각 경주 시점까지의 누적 회수율입니다. 선의 오르내림 대부분은 우연에 의한 것으로, 컨디션이나 다음 결과를 나타내지 않습니다. 출주가 적을 때는 한 번의 배당으로 크게 움직입니다. 가장 큰 경주에 날짜를 붙였습니다",
     "wakuVenueStats": "오늘 기준 최근 기간으로 집계하며, 과거 경주 날짜 시점의 값은 남아 있지 않습니다.",
     "motor": "수치가 높을수록 컨디션이 좋은 모터로 평가됩니다. 당사가 최근 90일(모터 교체 이후분만)로 낸 값이라 공식 출주표의 모터 2연대율과는 값이 다릅니다. 최근 90일에 출주가 없어 이 사이트의 값이 없는 보트는 공식 값 아래에 「공식」이라고 적고, 정의가 달라 최고(금 테두리) 비교에서 제외합니다",
     "motorOfficial": "공식 출주표의 모터 2연대율입니다(모터 교체부터 이번 시리즈 첫날까지의 누계). 끝난 레이스는 당사가 다시 집계하지 않고 그 레이스 시점의 공식 값을 보여 줍니다",
@@ -4308,38 +4733,55 @@
     "basicAccidentNote": "사고점÷출주 횟수의 참고치입니다. 불량 항법·대기 행동 위반(2점)은 포함하지 않아 공식 수치보다 낮을 수 있습니다. 출주 {{min}}회 미만은 사고 한 번으로 크게 변하므로 B2 라인 초과·남은 점수를 표시하지 않습니다. 사고점은 공식 배점(F·출발 지연 20점, 방해 실격 15점, 선수 책임의 실격·결장 10점. 이번 기 2번째 이후의 F는 30점). 0.70을 넘으면 다음 등급 심사에서 B2급이 됩니다. 당일 이 경주보다 앞선 경주는 포함하지 않습니다",
     "basicAccidentNoteB2": "사고점÷출주 횟수의 참고치입니다. 불량 항법·대기 행동 위반(2점)은 포함하지 않아 공식 수치보다 낮을 수 있습니다. 출주 {{min}}회 미만은 사고 한 번으로 크게 변하므로 B2 라인 초과·남은 점수를 표시하지 않습니다. 사고점은 공식 배점(F·출발 지연 20점, 방해 실격 15점, 선수 책임의 실격·결장 10점. 이번 기 2번째 이후의 F는 30점). 0.70은 A·B1급에서 B2급으로 내려가는 라인입니다(이 선수는 현재 B2급). 당일 이 경주보다 앞선 경주는 포함하지 않습니다",
     "motorUsageHistory": "이 모터를 사용한 선수를 시리즈(연속 개최일)별로 최신순으로 표시합니다. 2연대율, 3연대율은 그 시리즈에서의 이 모터 자체의 실적입니다. 「-」는 착순 없음(실격, 전복 등)으로 1레이스로 셉니다. 「미」는 아직 달리지 않은 레이스로 세지 않습니다. 그래프는 한 점이 한 시리즈이며 왼쪽이 오래된 순입니다. 가로 간격은 일수와 비례하지 않습니다.",
-    "motorRate1Source": "1착률은 BOAT RACE 공식 출주표에 없어, 이 사이트가 이 모터의 교체 후 착순으로 낸 값입니다(경주장 공식 사이트의 1착률과는 포함하는 주행과 시점이 다를 수 있습니다). 2연대율, 3연대율은 공식 누계입니다. 세 선 모두 각 점은 시리즈 첫날의 값이며 이전 시리즈까지의 누계입니다(그 시리즈의 성적은 들어가지 않습니다). 1착률의 분모는 결과가 나온 주행으로, 실격은 넣고 결장은 제외합니다. 아래 사용 이력은 결장도 1주로 하므로 주행 수가 맞지 않을 수 있습니다. 주행 수가 적을 때는 세 선 모두 크게 흔들리고, 주행이 늘면 안정됩니다.",
+    "motorPartsHistory": "집계 기간: 교환 당일을 제외한, 같은 시리즈의 교환 전·후 각 최대 3일(이 모터가 출주한 각 날의 첫 전시 타임 평균). 부품 교환, 프로펠러 교환은 그 자체만으로는 기력 저하의 신호일 수도, 정비 직후의 호전 신호일 수도 있습니다. 전시 타임은 선수의 체중·조정·그날의 바람으로도 변하므로 교환의 효과는 확인하지 않았습니다. 참고값이며 결과를 보장하지 않습니다.",
+    "motorRate1Source": "각 점은 시리즈 첫날의 값이며 이전 시리즈까지의 누계입니다. 2연대율, 3연대율은 BOAT RACE 공식 누계, 1착률은 이 사이트가 이 모터의 교체 후 착순으로 낸 값입니다(경기장 공식 사이트의 1착률과 다를 수 있습니다). 누계는 첫 시리즈가 끝난 뒤에 생기므로 전시 타임 그래프보다 늦게 시작할 수 있습니다. 주행 수가 적을 때는 크게 흔들립니다.",
+    "motorRateTrend": "각 점은 시리즈 첫날의 값이며 이전 시리즈까지의 누계입니다. 2연대율, 3연대율은 BOAT RACE 공식 누계입니다. 누계는 첫 시리즈가 끝난 뒤에 생기므로 전시 타임 그래프보다 늦게 시작할 수 있습니다. 주행 수가 적을 때는 크게 흔들립니다.",
+    "motorExhibitionTrend": "각 점은 이 모터가 달린 날, 그날 첫 레이스의 전시 타임(초)입니다. 수치가 작을수록 빠르며, 그래프는 위로 갈수록 빠르게 그렸습니다. 같은 모터라도 정비나 선수의 다루는 방식에 따라 전시 타임은 달라집니다. 위의 연대율·3연대율 그래프는 공식 누계가 생긴 날(교체 후 첫 시리즈가 끝난 뒤)부터 시작하므로, 이 그래프보다 늦게 시작할 수 있습니다.",
     "motorOfficialRate2Gap": "막대 아래 숫자는 다른 정의 공식 2연대율 평균과의 차이(포인트)와 비교한 정 중의 순위입니다(같은 값은 같은 순위). 모터 2연대율 순위의 상위·하위에서 1착에 차이가 나는 것을 당사의 과거 데이터로 확인했습니다. 공식 값이 있는 정만 비교합니다. 모터 2연대율에는 탄 선수의 실력도 섞여 있습니다.",
     "motorOfficialRate2GapFirstRate": "막대 아래 숫자는 다른 정의 공식 2연대율 평균과의 차이(포인트)와 비교한 정 중의 순위입니다(같은 값은 같은 순위). 모터 2연대율 순위의 상위·하위에서 1착에 차이가 나는 것을 당사의 과거 데이터로 확인했습니다. 공식 값이 있는 정만 비교합니다. 모터 2연대율에는 탄 선수의 실력도 섞여 있습니다. 1착률은 경기장 공식 집계입니다. 기간은 경기장의 집계에 따릅니다. 모터 교체 직후 경기장의 집계가 바뀌지 않은 동안은 「—」로 표시합니다.",
     "motorPowerIndex": "기력 지수는 기력 중 모터의 좋음을 성적으로 보는 당 사이트의 값으로, \"이 모터로 출주한 과거 레이스에서 실제로 2착 이내였는가\" − \"그때 탄 선수 본인의 전국 2연대율\"의 차이를 모든 레이스에 걸쳐 평균한 값입니다. 플러스가 클수록 탄 선수의 실력 이상으로 달리는 모터라고 할 수 있습니다(이 모터를 과거에 사용한 다른 선수의 실적도 포함). 출주 수가 적을 때는 값이 크게 흔들립니다.",
     "motorWakuStats": "이 모터가 실제로 진입한 코스별 성적입니다. 교체 전 같은 번호의 다른 모터는 포함하지 않습니다.",
+    "motorExhibitionMeetTrend": "각 점은 이 모터가 달린 시리즈별 전시 타임(초)의 평균입니다. 시리즈 각 날의, 이 모터의 그날 첫 주행의 전시 타임을 평균했습니다(점을 누르면 기간·일수·각 날의 값이 나옵니다. 최신 시리즈는 진행 중일 수 있습니다). 전시 타임은 그날의 기온·바람·수면이나 타는 선수에 따라서도 날마다 흔들리므로, 시리즈 단위로 고르게 하여 흐름을 보기 쉽게 했습니다. 수치가 작을수록 빠르며, 그래프는 위로 갈수록 빠르게 그렸습니다. 같은 모터라도 정비나 선수의 다루는 방식에 따라 전시 타임은 달라집니다. 위의 연대율·3연대율 그래프는 공식 누계가 생긴 날(교체 후 첫 시리즈가 끝난 뒤)부터 시작하므로, 이 그래프보다 늦게 시작할 수 있습니다.",
     "racerMotorMeetChart": "세로축은 그 레이스 6정의 전시 타임 평균과의 차이입니다(위로 갈수록 빠름). \"부품\" \"프로펠러\"는 그 레이스 전에 교환한 표시입니다. 점을 누르면 초와 교환 내용이 나옵니다.",
     "racerMotorBand": "선 아래 단은 선택한 정의 선수가 시리즈마다 탄 모터 번호와 그 시리즈 첫날의 공식 2연대율입니다. 시리즈을 누르면 기간·경기장과, 그 시리즈 그 경기장 출주표의 모터 2연대율 중 상위 몇 %인지를 보여 줍니다(모터 상태의 경기장 내 순위와는 세는 방법이 다릅니다). 점선은 아직 2연대율이 없는 모터입니다. 경기장 안에서 상위 3분의 1과 하위 3분의 1 모터의 2연대 가능성 차이는 약 4포인트입니다(당 사이트 검증). 한 시리즈의 상하는 우연의 폭을 넘는다고 할 수 없습니다.",
+    "racerFormBars": "현재 전국 승률에서 약 90일 전(레이스일 90~104일 전 중 가장 최근 값)의 전국 승률을 뺀 차이입니다. 가운데 선이 차이 0이며, 오른쪽으로 뻗은 막대는 올라감, 왼쪽은 내려감입니다. 막대 길이는 6정 중 가장 큰 차이(0.50보다 작으면 0.50)를 끝으로 합니다. 전국 승률이 같다면 올라간 선수가 다음에 이기기 쉽다는 것은 확인되지 않았습니다.",
     "motorGenTrendRate": "{{n}}주가 쌓이기 전에는 우연의 폭이 커서 그리지 않습니다. 탄 선수의 실력은 빼지 않았습니다. 선택한 보트의 점을 누르면 그 시리즈의 선수와 착순을 볼 수 있습니다.",
     "motorGenTrendRate1": "1착률은 BOAT RACE 공식 출주표에 없어, 이 사이트가 이 모터의 교체 후 착순으로 낸 값입니다. 분모는 결과가 나온 주행(실격은 넣고 결장은 제외)입니다. {{n}}주가 쌓이기 전에는 우연의 폭이 커서 그리지 않습니다. 탄 선수의 실력은 빼지 않았습니다. 가로축은 교체 후 날짜이며 6기 모두 같습니다. 그래프를 누르면 선택한 보트의 그 시리즈의 선수·착순·값을 그래프 아래에 표시합니다(누르기 전에는 최신 시리즈). 아래의 보트를 누르면 그 보트를 굵은 선으로 그립니다.",
     "motorGenTrendExhibitionDiff": "그 레이스 6정 평균과의 전시 타임 차를 평균한 값입니다. 위로 갈수록 빠르며, −0.03은 평균보다 0.03초 빠르다는 뜻입니다. 계절이나 수면으로 모두가 함께 빨라지는 부분은 차에 들어가지 않습니다. 탄 선수의 체중이나 실력은 빼지 않았습니다. 이전 시리즈까지는 다른 선수가 탔을 때의 값입니다.",
     "motorGenTrendRate2": "{{n}}주가 쌓이기 전에는 우연의 폭이 커서 그리지 않습니다. 탄 선수의 실력은 빼지 않았습니다. 가로축은 교체 후 날짜이며 6기 모두 같습니다. 그래프를 누르면 선택한 보트의 그 시리즈의 선수·착순·값을 그래프 아래에 표시합니다(누르기 전에는 최신 시리즈). 아래의 보트를 누르면 그 보트를 굵은 선으로 그립니다.",
     "motorGenTrendRate3": "{{n}}주가 쌓이기 전에는 우연의 폭이 커서 그리지 않습니다. 탄 선수의 실력은 빼지 않았습니다. 가로축은 교체 후 날짜이며 6기 모두 같습니다. 그래프를 누르면 선택한 보트의 그 시리즈의 선수·착순·값을 그래프 아래에 표시합니다(누르기 전에는 최신 시리즈). 아래의 보트를 누르면 그 보트를 굵은 선으로 그립니다.",
     "motorGenTrendExhibitionDiff2": "그 레이스 6정 평균과의 전시 타임 차를 평균한 값입니다. 위로 갈수록 빠르며, −0.03은 평균보다 0.03초 빠르다는 뜻입니다. 계절이나 수면으로 모두가 함께 빨라지는 부분은 차에 들어가지 않습니다. 탄 선수의 체중이나 실력은 빼지 않았습니다. 이전 시리즈까지는 다른 선수가 탔을 때의 값입니다. 가로축은 교체 후 날짜이며 6기 모두 같습니다. 아래의 보트를 누르면 그 보트를 굵은 선으로 그립니다.",
-    "motorGenNow": "{{clipped}} {{rowClick}} {{best}}",
-    "form": "+는 전국 승률이 올랐음을, −는 내렸음을 나타냅니다",
+    "motorGenNow": "{{clipped}} {{rowClick}} {{best}} {{parts}} {{power}}",
+    "form": {
+      "reading": "+는 전국 승률이 올랐음을, −는 내렸음을 나타냅니다"
+    },
     "avgSt": "공식 출주표와 같은 평균 ST입니다(공식 기별 성적, 전체 경정장. 전국 승률은 출주표 값이며 집계 기간이 다릅니다). 수치가 작을수록 스타트가 빠릅니다",
     "avgStOfficialPeriod": "공식 출주표와 같은 평균 ST입니다({{from}}〜{{to}} 성적. 공식 기별 성적, 전체 경정장. 전국 승률은 출주표 값이며 집계 기간이 다릅니다). 수치가 작을수록 스타트가 빠릅니다",
     "avgSt30": "전날까지 최근 30주의 평균 ST입니다(F·L 제외). 용신 소나·사고 어시스트와 같은 값입니다. 수치가 작을수록 스타트가 빠릅니다",
-    "st": "수치가 작을수록 본경주에서도 전시와 같은 타이밍으로 스타트하는 선수입니다",
-    "exSt": "이 값으로 6척의 상위와 하위의 1착률에 차이가 나는지는 아직 확인되지 않아 금색 테두리는 붙이지 않습니다",
-    "exhibition": "수치가 작을수록 기력이 좋다고 평가됩니다. 금색 테두리는 6척 중 가장 빠른 값입니다. 6척 중 빠른 2척과 느린 2척의 1착률에 차이가 난다는 것을 당사의 과거 데이터로 확인했습니다",
-    "oriLap": "작을수록 전반적인 기력이 좋다고 평가됩니다. 금색 테두리는 6척 중 가장 빠른 값입니다. 6척 중 빠른 2척과 느린 2척의 1착률에 차이가 난다는 것을 당사의 과거 데이터로 확인했습니다",
-    "oriHalfLap": "작을수록 좋습니다. 금색 테두리는 6척 중 가장 빠른 값입니다. 6척 중 빠른 2척과 느린 2척의 1착률에 차이가 난다는 것을 당사의 과거 데이터로 확인했습니다",
-    "oriTurn": "작을수록 턴이 날카로워 찌르기 (Sashi), 휘감아찌르기 (Makuri-zashi)로 앞으로 나서기 쉽다고 평가됩니다. 금색 테두리는 6척 중 가장 빠른 값입니다. 6척 중 빠른 2척과 느린 2척의 1착률에 차이가 난다는 것을 당사의 과거 데이터로 확인했습니다",
-    "oriStraight": "작을수록 직선 신장력이 좋아 휘감기 (Makuri)나 추격이 잘 통한다고 평가됩니다. 이 값으로 6척의 상위와 하위의 1착률에 차이가 나는지는 아직 확인되지 않아 금색 테두리는 붙이지 않습니다",
+    "st": {
+      "reading": "수치가 작을수록 본경주에서도 전시와 같은 타이밍으로 스타트하는 선수입니다"
+    },
+    "exSt": {
+      "verified": "6척 중 가장 좋은 값을 가진 배는 당사 과거 데이터에서 번호로 예상되는 1착률을 웃돌았지만, 금색 테두리를 붙이는 기준에는 미치지 못했습니다"
+    },
+    "exhibition": "수치가 작을수록 기력이 좋다고 평가됩니다. 금색 테두리는 6척 중 가장 빠른 값의 표시입니다. 6척 중 빠른 2척과 느린 2척의 1착률에 차이가 난다는 것을 당사의 과거 데이터로 확인했습니다. 값 아래 「+0.08」은 가장 빠른 값보다 몇 초 느린지를 나타냅니다. 괄호 안의 값은 전시 전에 표시하는 최근 90일 평균이며, 금색 테두리도 차이도 붙이지 않습니다",
+    "oriLap": "작을수록 전반적인 기력이 좋다고 평가됩니다. 금색 테두리는 6척 중 가장 빠른 값의 표시입니다. 6척 중 빠른 2척과 느린 2척의 1착률에 차이가 난다는 것을 당사의 과거 데이터로 확인했습니다. 값 아래 「+0.08」은 가장 빠른 값보다 몇 초 느린지를 나타냅니다",
+    "oriHalfLap": "작을수록 좋습니다. 값 아래의 「+0.08」 등은 6척 중 가장 빠른 값보다 몇 초 느린지이며, 가장 빠른 값에는 「최속」이라고 표시합니다. 측정하는 경기장이 적어, 6척 중 가장 빠른 값과 1착의 관계를 확인할 만큼의 데이터가 아직 없으므로 금색 테두리는 붙이지 않습니다",
+    "oriTurn": "작을수록 턴이 날카로워 찌르기 (Sashi), 휘감아찌르기 (Makuri-zashi)로 앞으로 나서기 쉽다고 평가됩니다. 금색 테두리는 6척 중 가장 빠른 값의 표시입니다. 6척 중 빠른 2척과 느린 2척의 1착률에 차이가 난다는 것을 당사의 과거 데이터로 확인했습니다. 값 아래 「+0.08」은 가장 빠른 값보다 몇 초 느린지를 나타냅니다",
+    "oriStraight": "작을수록 직선 신장력이 좋아 휘감기 (Makuri)나 추격이 잘 통한다고 평가됩니다. 6척 중 가장 좋은 값을 가진 배는 당사 과거 데이터에서 번호로 예상되는 1착률을 웃돌았지만, 금색 테두리를 붙이는 기준에는 미치지 못했습니다",
     "courseRate": "해당 번호(보트 번호)의 최근 1년 1착률(1착 수/출주 수)입니다",
     "tilt": "작을수록 초반 가속형, 클수록 신장형으로 평가됩니다. 이 값의 높고 낮음과 착순의 관계는 당사에서 아직 확인하지 않았습니다",
     "adjustmentWeight": "최저 체중보다 가벼운 선수도 이 무게를 싣기 때문에, 체중과의 합계는 최저 체중으로 맞춰집니다",
     "wakuAllPeriod": "공식 사이트의 승률과는 모집단이 다릅니다. 공식 기는 5월 1일·11월 1일 기준의 이번 기입니다.",
+    "wakuNationalRow": "전체 선수가 이 코스에서 출주한 경주의 성적입니다. 위의 「전체 기간」 행과 거의 같은 당사 데이터 기간이며(전체 선수는 이 레이스 당일 제외), 경기장이나 급별로 좁히지 않습니다.",
+    "wakuNariBaseline": "전체 선수의 번호별 정해진 레인대로 진입한 비율을, 이 선수가 각 번호에서 출주한 수로 가중한 값입니다. 바깥 번호일수록 정해진 레인대로 진입이 줄어들기 때문에 번호 분포를 맞춰 비교합니다. 기간은 이 선수와 같은 당사 데이터 전체 기간이며, 경기장으로 좁히지 않습니다. 차이가 우연의 폭을 넘을 때만 「많음」「적음」으로 표시합니다. 안쪽으로 들어간 경주와 바깥으로 밀린 경주 모두 정해진 레인대로 진입하지 않은 경주로 셉니다.",
     "todayWeight": "가벼울수록 유리하다고 평가됩니다. 당사의 과거 데이터에서는 다른 값에 더해도 착순 예측이 좋아지지 않았습니다",
-    "partsChanged": "정비가 잘 되지 않을 때 교환하는 경우가 많다고 합니다. 교환 자체가 좋고 나쁨을 뜻하지는 않습니다",
-    "exhibitionCourse": "공식 직전 정보의 값 그대로입니다. 보트 번호와 다른 코스는 색으로 표시하고, 안쪽으로 들어갔는지(마에즈케 등) 바깥으로 나갔는지 덧붙였습니다. 본 경주의 진입과는 달라질 수 있습니다",
+    "partsChanged": {
+      "reading": "정비가 잘 되지 않을 때 교환하는 경우가 많다고 합니다. 교환 자체가 좋고 나쁨을 뜻하지는 않습니다"
+    },
+    "exhibitionCourse": {
+      "reading": "공식 직전 정보의 값 그대로입니다. 보트 번호와 다른 코스는 색으로 표시하고, 안쪽으로 들어갔는지(마에즈케 등) 바깥으로 나갔는지 덧붙였습니다. 본 경주의 진입과는 달라질 수 있습니다"
+    },
     "entryCourseDistribution": "이번과 같은 번호로 출주한 경주에서 본 경주에 몇 코스로 진입했는지의 비율입니다(2025년 12월 이후, 최대 과거 2년 집계). 와쿠나리 = 번호대로의 코스, 마에즈케 = 번호보다 안쪽 코스로 들어간 비율입니다. 출주가 6회 미만인 보트는 막대를 연하게 표시합니다",
     "exhibitionTopRate": "자기 보트의 전시 타임이 단독 최고였던 경주로 한정한 1착률, 2연대율, 3연대율입니다(2025년 12월 이후, 최대 과거 2년 집계)",
     "meetExhibitionTrend": "이번 시리즈(이 모터를 쓰기 시작한 이후)의 직전 경주 전시 타임과 평균 전시 타임입니다",
@@ -4353,6 +4795,7 @@
     "returnRate": "아래의 「◯주」는 그 주수입니다. 주수가 적으면 한 번의 적중으로 크게 움직입니다(참고값이며 결과를 보장하지 않습니다)",
     "returnRateTool": "선택한 레이스에 나오는 6명의 선수가 최근 180일 동안 같은 정번으로 달린 레이스의 단승·복승 회수율입니다. 회수율은 매번 100엔씩 걸었다고 가정했을 때 환급 합계가 건 금액의 몇 %인지를 나타냅니다. 100%를 넘으면 환급이 더 많았다는 뜻입니다. 출주 수가 적은 선수는 한 번의 적중으로 값이 크게 움직입니다. 과거 실적이며 앞으로의 결과를 보장하지 않습니다.",
     "venueTendencyBase": "이 경기장의 번호별 결정수, 톱 스타트율 등 과거 경향을 정리한 것입니다. 'N건 중 n건'에서 N은 모수(결정수는 그 번호가 1착한 경주 수, 패배 시는 그 번호가 진 경주 수, 스타트율·전시 전환은 출주한 보트·전시 최고속이 된 보트 수)이고 n은 1위의 건수입니다. 1위가 같은 수일 때는 모두 나열합니다. 모수가 30건 미만인 값은 회색 글자입니다(우연으로 흔들리기 쉬움)",
+    "venueDetailsWindow": "위 표는 최근 1년을 실제로 들어간 진입 코스별로, 여기는 최근 90일을 번호별로 보여 줍니다. 앞당겨 진입이 있으면 번호와 진입 코스가 다르고 기간도 달라서 두 값은 일치하지 않습니다.",
     "venueTendencyTechnique": "이 번호가 과거에 이겼을 때의 결정수 경향입니다",
     "venueTendencyTopStart": "이 번호가 톱 스타트였던 비율입니다. 플라잉한 경주는 빼고, 최고속 타임이 같았던 경주는 톱 스타트에 넣지 않습니다",
     "venueTendencyLosing": "이 번호가 졌을 때 상대의 어떤 결정수에 당하는 경우가 많은지의 경향입니다",
@@ -4360,6 +4803,8 @@
     "frontTaking": "전부 진입은 자기 번호보다 안쪽 코스에 들어간 경주입니다. 포함하는 것은 이 경주 이전의, 2년 이내에 2~6번으로 출주한 경주이며, 1번 경주는 포함하지 않습니다. '인야' 태그는 그 경주가 {{minRuns}}경주 이상이고 전부 진입이 {{minRate}}% 이상인 선수에게 붙입니다. 과거 경주의 집계이며, 다음 경주의 진입을 나타내는 것은 아닙니다",
     "motorCondition": "이 경기장 모터별 최근 컨디션(승률 추이)을 보여 주는 그래프입니다",
     "racerForm": "출주 선수 각각의 최근 성적 추이(승률 상승, 하락)를 보여 주는 그래프입니다",
+    "racerFrontTaking": "앞자리 잡기는 정번보다 안쪽 코스로 들어간 경주입니다. 대상은 2년 이내에 2~6번 보트로 출주한 경주이며, 1번 보트 경주는 넣지 않습니다. \"인 선호\" 표시는 그 경주가 {{minRuns}}주 이상이고 앞자리 잡기가 {{minRate}}% 이상인 선수에게 붙입니다. 과거 경주의 집계이며, 다음 경주의 진입을 나타내는 것이 아닙니다",
+    "racerFlyingLate": "F는 이번 기(공식 기간 5/1〜10/31, 11/1〜4/30)의 플라잉 횟수, L은 출발 지연 횟수입니다. 아래 성적 요약의 F는 급을 정한 기의 횟수로 별개입니다",
     "stDeviation": "선수의 스타트 타이밍 편차와 안정성을 분석한 데이터입니다",
     "exhibitionTimeTrend": "최근 전시 항주 타임의 추이를 보여 주는 그래프입니다. 수치가 작을수록 기력이 좋다고 평가됩니다",
     "racerTechniqueProfile": "이 선수가 1착을 한 경주 중 각 결정수로 이긴 비율입니다(%는 1착 횟수가 모수)",
@@ -4370,12 +4815,14 @@
     "stStable": "스타트를 맞출 수 있는지를 봅니다. 플라잉한 경주는 세지 않습니다. 당 서비스의 독자 집계로, 다른 사이트의 같은 이름 지표와는 일치하지 않습니다",
     "stBreakout": "바깥 코스에서 안쪽을 공략할 수 있는지를 봅니다. 바깥 코스일수록 일어나는 횟수가 적고(5, 6코스는 30경주에 0.2~0.4회), 비율로 내면 0.0%가 늘어서므로 횟수로 표시합니다. \"평균\"은 같은 코스, 같은 급별 선수의 추출 비율에 이 선수의 출주 수를 곱한 횟수(이 출주 수에서 평균적인 선수라면 몇 회인지)입니다. 1코스는 안쪽에 보트가 없으므로 표시하지 않습니다. 플라잉한 경주는 세지 않습니다. 당 서비스의 독자 집계로, 다른 사이트의 같은 이름 지표와는 일치하지 않습니다",
     "stLate": "이 비율은 바깥 코스일수록 높아지는 경향이 있어 같은 코스, 같은 급별 평균과의 차이도 함께 표시합니다. 플라잉한 경주는 세지 않습니다. 당 서비스의 독자 집계로, 다른 사이트의 같은 이름 지표와는 일치하지 않습니다",
-    "stConsideration": "금색 테두리는 안정률의 '같은 코스·같은 급별 평균과의 차이'가 6척 중 가장 좋은 보트의 차이 값에만 붙입니다(차이가 1.0을 넘고 출주 수로 볼 때 우연한 변동을 넘을 때만. 출주 수가 적은 ⚠ 보트가 가장 좋을 때는 붙이지 않습니다). 다른 표의 '금색 테두리는 6척 중 가장 좋은 값'과는 의미가 다르며, 여기서는 원래 값이 아니라 평균과의 차이가 가장 좋은 값입니다. 당 서비스의 독자 집계로 1착 비율과의 관계를 확인했습니다(코스·승률·모터를 맞춰도 남음. 약함). 전시 한 바퀴·회전 시간보다 약한 관계입니다. 출발지연률은 안정률과 같은 정보이고, 추출은 1착 비율에 차이가 나지 않으므로 붙이지 않습니다. 코스는 번호대로 진입한다는 가정이며, 앞당겨 진입이 있는 레이스에서는 실제 진입과 다를 수 있습니다. 값 아래의 ±는 같은 코스·같은 급별 선수 평균과의 차이입니다(좋고 나쁨의 색은 넣지 않습니다)",
+    "stConsideration": "금색 테두리는 붙이지 않습니다. 안정률의 '같은 코스·같은 급별 평균과의 차이'가 6척 중 가장 좋은 보트와 1착의 관계를 당 서비스의 독자 집계로 확인했지만, 보트 번호로 예상되는 비율을 넘는 차이는 우연한 변동 범위 안이었습니다. 출발지연률은 안정률과 같은 정보이고, 추출은 1착 비율에 차이가 나지 않으므로 어느 쪽에도 붙이지 않습니다. 코스는 번호대로 진입한다는 가정이며, 앞당겨 진입이 있는 레이스에서는 실제 진입과 다를 수 있습니다. 값 아래의 ±는 같은 코스·같은 급별 선수 평균과의 차이입니다(좋고 나쁨의 색은 넣지 않습니다)",
     "flyingCount": "급별은 이 경주 출주표의 값입니다. F는 이번 기의 플라잉 횟수(금색 1회, 빨간색 2회)로, 5월 1일과 11월 1일에 0으로 돌아갑니다. \"이번 시리즈\"가 붙은 선수는 이번 시리즈 첫날부터 전날까지 플라잉을 범한 선수로, 시리즈의 남은 경주는 달리지만 이번 시리즈의 준결승전·우승전에 나갈 수 없습니다(당일 F는 포함하지 않음). L은 출발 지연 횟수로, 아래 출발지연률과는 다릅니다. 안정률, 출발지연률은 플라잉한 경주를 빼고 셉니다",
     "nigeSimulation": "1코스 보트가 인빠지기 (Nige)로 1착을 한 경주만 모아 2착에 들어온 코스의 비율을 낸 것입니다. 이 경기장의 실적을 집계한 것이며 예상이 아닙니다",
-    "basicInfoOfficial": "승률·2연대율·3연대율·평균 ST의 4가지입니다. 평균 ST는 {{from}}〜{{to}}의 공식 기별 성적, 전체 경정장입니다(전국 승률은 출주표 값이며 집계 기간이 다릅니다). 등급으로 좁힐 수 없어 등급을 고르면 「이번 기」로 바뀝니다",
+    "basicInfoOfficial": "승률·2연대율·3연대율·평균 ST의 4가지입니다. 평균 ST는 {{from}}〜{{to}}의 공식 기별 성적, 전체 경정장입니다(전국 승률은 출주표 값이며 집계 기간이 다릅니다). 등급으로 좁힐 수 없어 등급을 고르면 「이번 기」로 바뀝니다. 승률·2연대율·3연대율은 출주표 값으로 출주 횟수가 실리지 않아 해당 막대에 횟수는 붙지 않습니다",
+    "basicInfoNowValues": "승률과 2연대율 모두 공식 출주표의 값이며 당 사이트의 집계가 아닙니다. 공식 출주표에는 출주 횟수가 실리지 않아 횟수는 표시할 수 없습니다. 데뷔한 지 얼마 안 된 선수 등은 출주 횟수가 적어 값이 흔들리기 쉽습니다.",
     "basicInfoConditionsNote": "이 표는 당사 집계로, 확보 가능한 전체 기간·전체 등급의 출주를 집계한 값입니다. 위 막대는 공식 성적으로, 산출 방식이 달라 숫자가 일치하지 않습니다.",
     "course1Loss": "30주 미만은 숫자를 회색으로 표시합니다. 주수가 적을수록 비율은 우연에 따라 흔들립니다(이 주수로는 같은 등급 선수끼리의 비율을 비교할 수 없습니다). 분모는 1코스에서 달린 모든 경주이며, 패한 경주 중의 비율이 아닙니다. 휘감아찌르기·추월·어부지리로 1착을 빼앗긴 경주는 휘감기 당함·찌르기 당함에 포함되지 않습니다.",
+    "course1LossNational": "30주 미만은 숫자를 회색으로 표시합니다. 주수가 적을수록 비율은 우연에 따라 흔들리며, 전국과의 몇 포인트 차이는 우연으로도 생깁니다. 분모는 1코스에서 달린 모든 경주이며, 패한 경주 중의 비율이 아닙니다. 휘감아찌르기·추월·어부지리로 1착을 빼앗긴 경주는 휘감기 당함·찌르기 당함의 수에 포함되지 않습니다(분모에는 포함됩니다). 전국은 모든 등급을 합친 전국 전체 레이스 중 휘감기·찌르기로 결정된 레이스의 비율입니다.",
     "basicInfoConditionsNoteFiltered": "위 막대는 좁힌 조건으로 집계하고, 이 표는 필터와 관계없이 전체 기간·전체 등급이므로 숫자가 일치하지 않을 수 있습니다.",
     "basicInfoConditionsCourse": "이 표는 모든 코스의 출주를 합친 집계로, 오늘의 번호와는 모집단이 다릅니다. 번호별·코스별 성적은 「번호별 정보」 탭에서 볼 수 있습니다.",
     "basicInfoConditionsFSt": "F를 가진 선수는 스타트를 밟는 방식이 달라지므로, F 보유·F 없음 행은 승률보다 ST로 보는 편이 맞습니다. 승률만으로는 「F를 가진 편이 더 잘 달린다」고 읽힐 수 있습니다.",
@@ -4385,16 +4832,87 @@
     "expectedCourseWinRate": "최근 3기의 값입니다. 번호별 정보 탭의 6척 표와 같은 값입니다. 아래 숫자는 전국 같은 코스의 1착률과의 차이(포인트)입니다. 초록·빨강은 출주 수로 보아 우연한 흔들림으로는 설명하기 어려운 차이에만 붙입니다.",
     "racerExhibitionTrend": "각 경주의 전시 타임입니다. 위로 갈수록 빠릅니다. 경정장마다 기록이 다르게 나오므로, 경정장을 넘나드는 오르내림이 컨디션의 변화라고는 할 수 없습니다. 점을 누르면 그 경주의 값과 레이스 상세로 가는 안내가 나옵니다",
     "racerStTrend": "각 경주의 실제 ST(0이 스타트 라인)입니다. 위로 갈수록 빠릅니다. 플라잉한 경주는 선에서 빼고, 그래프 위의 띠에 F로 표시합니다. 점을 누르면 그 경주의 값과 레이스 상세로 가는 안내가 나옵니다",
+    "racerAvgStCard": "공식 기별 성적의 평균 ST(전체 경정장)로, 공식과 같이 소수 둘째 자리까지 표시합니다. 위의 \"선수 컨디션(전국 승률)\"과는 집계 기간이 다릅니다. 최근 30주는 이 사이트의 집계(소수 셋째 자리)이며 F·L을 제외합니다(류진 소나·사고 어시스트와 같은 방식)",
+    "racerStartSpeed": "최근 30주(결장 제외)의, 같은 레이스 6정의 ST를 빠른 순서로 놓은 순위로 계산합니다. F, L로 순위가 매겨지지 않는 주는 제외하고, ST 0.00은 셉니다. 같은 타임은 같은 순위입니다. 톱 스타트율은 6정 중 가장 빠른 ST였던 비율, 상대와의 ST 차는 상대 5정의 평균 ST와의 차이입니다. 비교 대상은 이 선수가 들어간 코스별 전체 정의 평균(2026년 7월~12월)입니다. 1코스는 32%, 6코스는 15%로 차이가 커서 코스를 맞췄습니다. 30주에서는 비율이 ±14포인트 정도 흔들립니다",
+    "racerFlyingRate": "이 사이트가 집계한 경주 중 플라잉이었던 비율입니다. 공식 기별 성적의 F 횟수와는 별도의 집계입니다",
     "meetTrendAxis": "하루에 2번 달린 날은 좌우로 나누고, 그 선수가 달리지 않은 날은 선을 끊습니다. 오른쪽 끝 표지의 숫자는 각 보트의 직전 주행 값입니다.",
     "racerExhibitionDaily": "하루 단위 전시 타임의 평균입니다. 아래쪽일수록 빠릅니다",
     "meetSparks": "ST·전시 모두 이번 시리즈 각 경주의 값이며, 위일수록 빠릅니다. ST의 점선은 이 선수의 평소 평균, 전시의 점선은 그날 경기장 전체의 전시 평균(수면의 무게. 날마다 0.1초 가까이 움직입니다)입니다. 가로축은 위의 6척 추이와 같은 날짜입니다(착순은 위 그래프의 점 안). ST 오른쪽 위의 숫자는 이번 시리즈 평균과 평소 평균의 차이(−는 평소보다 빠름)입니다. 색은 칠하지 않습니다. 점을 누르면 그 경주의 값과 레이스 상세로 가는 안내가 나옵니다.",
     "periodLinesStGrade": "선 아래 표의 급은 그 기의 성적으로 정해진 급입니다(출주표의 현재 급과 적용 시기가 다를 수 있습니다). ○는 이전 기에서 바뀐 급, —는 기록 없음입니다. 왼쪽이 오래된 기입니다. 가로 라벨은 성적을 집계한 기간입니다. 평균 ST는 위로 갈수록 빠릅니다. 점이 없는 기는 기록 없음(출주 0, 휴식)입니다.",
+    "periodLinesTop3": "공식 기별 성적에는 3연대율 열이 없어, 1착·2착 횟수와 코스별 3착 횟수의 합을 출주 횟수로 나눈 값입니다(공식 선수 페이지의 3연대율과 같은 식, 소수 첫째 자리 버림). 왼쪽이 오래된 기, 오른쪽이 최근 기입니다.",
     "periodLinesWinRateGrade": "선 아래 표의 급은 그 기의 성적으로 정해진 급입니다(출주표의 현재 급과 적용 시기가 다를 수 있습니다). ○는 이전 기에서 바뀐 급, —는 기록 없음입니다. 왼쪽이 오래된 기입니다. 가로 라벨은 성적을 집계한 기간입니다. 점이 없는 기는 기록 없음(출주 0, 휴식)입니다.",
     "periodLinesSt": "왼쪽이 오래된 기입니다. 가로 라벨은 성적을 집계한 기간입니다. 평균 ST는 위로 갈수록 빠릅니다. 점이 없는 기는 기록 없음(출주 0, 휴식)입니다.",
     "periodLinesWinRate": "왼쪽이 오래된 기입니다. 가로 라벨은 성적을 집계한 기간입니다. 점이 없는 기는 기록 없음(출주 0, 휴식)입니다.",
-    "venueTide": "결정 수·코스별 표(최근 1년)와 기간이 달라 같은 '전체'도 값이 다름. 밀물·썰물은 마감 시각의 추산 조수 방향. 만조·간조 전후 30분의 경주는 제외하며, 전체에는 포함. 휘감기 비율은 「결정 수가 휘감기였던 경주의 비율」로, 어느 보트가 휘감았는지는 구별하지 않음. 조수 시각은 일본 기상청 조위표({{station}})의 추산(천문 조위. 실측과 다름)으로, 경정장 수면에서는 어긋날 수 있음(어긋남의 크기는 확인하지 않음). 예상 재료로서의 추가 효과는 미확인. 밀물과 썰물의 경주 수는 경정장마다 치우침(그 경정장의 마감 시간대에 어느 조수 방향이 더 많이 겹치는지로 달라짐)."
+    "venueTide": "결정 수·코스별 표(최근 1년)와 기간이 달라 같은 '전체'도 값이 다름. 밀물·썰물은 마감 시각의 추산 조수 방향. 만조·간조 전후 30분의 경주는 제외하며, 전체에는 포함. 휘감기 비율은 「결정 수가 휘감기였던 경주의 비율」로, 어느 보트가 휘감았는지는 구별하지 않음. 조수 시각은 일본 기상청 조위표({{station}})의 추산(천문 조위. 실측과 다름)으로, 경정장 수면에서는 어긋날 수 있음(어긋남의 크기는 확인하지 않음). 예상 재료로서의 추가 효과는 미확인. 밀물과 썰물의 경주 수는 경정장마다 치우침(그 경정장의 마감 시간대에 어느 조수 방향이 더 많이 겹치는지로 달라짐).",
+    "inCautionListNote": "비율(%)은 1번 보트와 다른 보트 중 가장 높은 전국 승률의 차이(승률차)가 같은 정도인 전국의 과거 레이스(2019년 4월~전날)에서 1번 보트가 1착을 놓친 비율입니다. 준결승전, 우승전은 각각 준결승전만, 우승전만의 과거 레이스 값입니다.",
+    "venueWind": "뒷바람＝2마크에서 1마크로 부는 바람, 맞바람은 그 반대(관람석에서 보아 오른쪽이 1마크). 위의 방위는 직전 정보의 풍향으로, 둘 다 2m 이상. 다른 방향은 옆바람. 세로선은 {{venue}} 평균, 막대는 평균과의 차이로 왼쪽은 낮아짐. 1,000경주 미만 구분은 점선 테두리(참고값), 300경주 미만은 경주 수만 표시. 막대 색은 차이가 우연의 폭을 넘은 구분에만 붙임. 바람은 경주 시점의 확정값을 수면의 방향으로 바꿔 5개로 나눔. 1코스는 실제로 가장 안쪽에서 출발한 보트로, 1번 보트라고는 할 수 없음. 분석 도구 「바람과 인코스 1착률」과 같은 집계.",
+    "venueWave": "직전 정보의 파고(cm)가 들어가는 행을 봄. 파도가 높은 경주는 바람도 강한 경우가 많아, 전 경기장 집계로 6~9cm 경주의 80% 이상은 바람 4m 이상. 세로선은 {{venue}} 평균, 막대는 평균과의 차이로 왼쪽은 낮아짐. 1,000경주 미만은 점선 테두리(참고값), 300경주 미만은 경주 수만, 색은 차이가 우연의 폭을 넘은 구분에만. 기간과 {{venue}} 평균은 위의 바람 표와 같음. 파도 높이는 경주 시점의 확정값으로, 바람의 방향과 세기와 관계없이 전 경주를 나눔. 10cm 이상은 300경주 이상인 경기장이 에도가와뿐이고 전 경기장 집계의 차이도 판정 기준(3pt)에 미치지 못해 표시하지 않음. 차이의 절반 이상은 바람의 차이와 겹침(전 경기장에서 같은 경기장, 같은 바람 구분 안에서 비교하면 6~9cm의 차이는 −5.9pt에서 −2.5pt로 줄어듦). 바람이 1m 이하이거나 옆바람인 경주로 한정해도 전 경기장 집계로 6~9cm는 경기장 평균보다 −6.1pt(경기장별로는 경주 수가 부족). 파도 기록의 단위는 경기장마다 다르므로(5cm 단위인 경기장이 있음) 경기장끼리 같은 구분을 비교하지 않음.",
+    "venueDayWater": "보는 법: 「지금」은 당일 마지막으로 관측한(지난 날이나 마지막 경주 후에는 「NR 직전 정보」로 씀) 풍속(m)과 파도(cm). 뒷바람은 2마크에서 1마크 쪽으로 부는 바람, 맞바람은 그 반대, 옆바람은 관람석 쪽과 건너편의 바람. 비스듬한 바람은 가까운 쪽에 넣음. 아래 링크는 그 바람이 바람 표의 어느 구분에 해당하는지로 씀. 값의 출처: 각 경주의 직전 정보(전시 때의 관측). 1착, 만슈, 배당은 확정된 경주만이며, 만슈와 평균 배당의 모수는 3연단 배당이 있는 경주. 숫자를 누르면 결정타별, 진입 코스별 내역. 「1번 보트 1착」은 보트 번호로 세며, 진입이 바뀌면 진입 코스별 내역과 다름. 주의: 그날의 관측을 나열한 것으로, 다음 경주의 바람이나 결과를 보장하지 않음.",
+    "pcRailNumbers": "모두 공식 출주표의 값입니다. 전국 승률은 시리즈 첫날의 달을 포함한 6개월(그 달의 5개월 전 1일부터 이번 시리즈 전까지), 모터 2연대율은 그 모터를 사용하기 시작한 이후의 집계입니다. 공식 출주표에는 출주 수가 실리지 않아 출주 수는 표시할 수 없습니다. 다른 기간의 값은 각 탭에 있습니다",
+    "nige": "선수 본인이 1코스로 달린 경주 중 인빠지기(Nige)로 1착을 한 경주의 비율. 아래 숫자는 1코스 출주 수. 30주 미만은 숫자를 옅은 색으로 표시합니다. 전국은 {{pct}}% (1코스 보트가 인빠지기로 이기는 경주의 비율). 번호대로 진입한다면 오늘 1번 보트는 인빠지기율, 2번 보트는 인빠지기 허용률이 이 경주에 해당합니다(다른 보트의 값은 참고). 이 경주 수로는 선수 간 차이의 대부분이 우연한 흔들림이며, 선수의 특징을 나타내는 값이 아닙니다. 오늘의 결과를 나타내는 값도 아닙니다. 같은 경주의 1착 비율(1착률)을 아래에 함께 표시합니다. 인빠지기로 이긴 경주는 1착 경주에 포함되므로 인빠지기율은 1착률을 넘지 않습니다. 공식 코스별 1착률은 최근 3기 기준이라 기간이 다릅니다.",
+    "nigashiRate": "선수 본인이 2코스로 달린 경주 중 1코스 보트에게 인빠지기(Nige)로 1착을 내준 경주의 비율. 아래 숫자는 2코스 출주 수. 30주 미만은 숫자를 옅은 색으로 표시합니다. 전국은 {{pct}}% (1코스 보트가 인빠지기로 이기는 경주의 비율이며, 2코스 출주만 보아도 같은 값). 번호대로 진입한다면 오늘 1번 보트는 인빠지기율, 2번 보트는 인빠지기 허용률이 이 경주에 해당합니다(다른 보트의 값은 참고). 이 경주 수로는 선수 간 차이의 대부분이 우연한 흔들림이며, 선수의 특징을 나타내는 값이 아닙니다. 오늘의 결과를 나타내는 값도 아닙니다.",
+    "nigeNigashi": "정번대로 진입한다고 가정해 1번 보트는 인빠지기율, 2~6번 보트는 인빠지기 허용률을 표시합니다. 2~6번 보트의 값은 '1번 보트에 인빠지기를 허용한 비율'이며, 높을수록 1번 보트가 인빠지기 쉬운 상대입니다. 인빠지기율: 선수 본인이 1코스로 달린 출주 중 결정수가 인빠지기로 1착한 비율. 허용률: 선수 본인이 그 코스(3번 보트면 3코스)로 달린 출주 중 1코스 보트가 인빠지기로 1착한 비율. 값 바로 아래 ( )는 전국 값 {{pct}}% (1코스 보트가 인빠지기로 이기는 레이스의 비율이며, 인빠지기율과 모든 코스의 허용률이 같은 값). 그 아래 작은 숫자는 그 코스로 달린 출주 수. 1번 보트만 같은 출주의 1착률을 덧붙입니다(인빠지기 승리는 1착에 포함되므로 인빠지기율은 1착률을 넘지 않음). 30주 미만은 옅은 색. 앞당기기 진입이 있는 레이스는 실제 진입과 다릅니다. 이 출주 수로는 선수 간 차이의 대부분이 우연한 흔들림이며 선수의 특징이 아니고, 오늘의 결과를 보여주는 값도 아닙니다. 공식 '예상 코스 1착률'은 최근 3기로 계산해 기간이 다릅니다.",
+    "nigashi": {
+      "reading": "30주 미만은 숫자를 옅은 색으로 표시합니다. 오늘 2번 보트가 2코스에 들어간다는 것은 번호대로 진입한다는 가정이며, 앞당겨 진입이 있는 레이스에서는 실제 진입과 다를 수 있습니다.",
+      "verified": "이 경주 수로는 선수 간 비율 차이의 대부분이 우연한 흔들림입니다. 선수의 특징을 나타내는 비율이 아닙니다."
+    },
+    "sonarWindWave": {
+      "reading": "바람은 속도로만 나눴다(순풍·역풍은 구분하지 않음). 과거 레이스의 바람·파도는 발주 시점 기록이고, 오늘 값은 전시 시점이다."
+    },
+    "sonarSimilar": {
+      "reading": "과거의 비율이며 원인이라고 단정할 수 없고, 오늘도 같은 결과가 나온다고는 할 수 없다. AI가 중요하게 보는 항목으로 고르므로 AI의 판단과 같은 방향이 되기 쉽다(별도의 근거는 아니다)."
+    },
+    "sonarOtherBoats": {
+      "reading": "파란 막대는 선택한 보트가 이긴 레이스, 회색 막대는 비교 대상(위의 표시)의 비율. 파랑이 회색보다 높은 항목은 그 보트가 이긴 레이스에서 두드러진 점이지만, 원인이라고는 할 수 없다. 막대 위의 가는 띠는 우연으로도 움직이는 폭이며, 건수가 적을수록 넓다."
+    },
+    "sonarLikeItems": {
+      "reading": "진한 막대는 오늘과 같았던 레이스의 비율, 연한 막대까지 더하면 '가깝다'고 본 레이스도 포함한 비율(무엇을 같다·가깝다고 보는지는 아래 전체 항목 표). 비율이 낮은 항목에는 오늘과 다른 레이스가 섞여 있다."
+    },
+    "sonarFlow": {
+      "reading": "건수가 적은 띠도 연하게 모두 그렸다. 2착→3착 띠는 1착 보트와 무관하게 그렸다. 1착 네모를 누르면 그 보트가 이긴 레이스만으로 다시 그린다."
+    },
+    "sonarTrifecta": {
+      "reading": "건수가 많은 순서. %는 지금 그림에 표시된 레이스(좁혔을 때는 그 안)에 대한 비율. 건수가 적은 조합끼리의 차이는 우연으로도 생긴다."
+    },
+    "oddsComposite": {
+      "reading": "아래의 2연단(같은 1착-2착의 2연단)과 비교한다. 그 1착-2착이 오면 둘 다 적중이며, 높은 쪽이 환급이 많다. 표가 없는 조합은 뺀다"
+    },
+    "sonarEntry": {
+      "reading": "마에즈케＝보트 번호보다 안쪽 코스에 들어간 보트. 슬로와 대시의 구별은 기록이 없어 나누지 않았다. 건수가 적은 유형은 1번 보트의 1착률을 내지 않는다(\"—\")."
+    },
+    "sonarSlitShape": {
+      "reading": "비율은 고른 진입 안에서의 비율. 한 레이스가 2가지 이상의 형태에 해당하거나 어느 형태에도 해당하지 않을 수 있어, 7가지 비율을 더해도 100%가 되지 않는다."
+    },
+    "sonarSlitHint": {
+      "reading": "비율과 집계 기간은 과거 틀대로 진입한 레이스에서 슬릿이 그 모양이 된 비율과 그 레이스의 기간(그림의 평균 ST는 각 선수의 최근 30주). 해당해도 빗나갈 수 있다(결정타가 아니라 단서)."
+    },
+    "sonarAgree": {
+      "reading": "전국 과거 레이스의 비율이며 이 경주장만의 값이 아니다. 오늘 레이스가 전시와 같아진다고는 할 수 없다."
+    },
+    "inCautionGap": "1번 보트의 전국 승률에서 나머지 5척 중 가장 높은 전국 승률을 뺀 차. 플러스가 클수록 1번 보트가 승률에서 앞서고, 마이너스면 다른 보트가 더 높다. 주의도의 비율은 이 차가 오늘과 같은 0.5 단위 구간(+3.0 이상·−3.5 미만은 각각 하나로 묶는다)에 든 과거 레이스로 낸다. 준결승전·우승전은 각각 준결승전만·우승전만의 과거 레이스",
+    "inCautionPct": "1번 보트와 다른 보트 중 가장 높은 전국 승률의 차(승률 차)가 오늘과 비슷한 전국의 과거 레이스에서 1번 보트가 1착을 놓친 비율. 준결승전·우승전은 각각 준결승전만·우승전만의 과거 레이스로 낸다. 점선은 전국 전체 레이스의 비율이며, 그보다 높으면 전체 레이스보다 1번 보트가 1착을 놓치기 쉽다. 표시(안정·중간·이변 주의)는 따로 35%·55% 경계로 정해진다. 과거의 비율로, 이 레이스의 결과를 약속하지 않는다",
+    "exReliabilityUpper": "이 선수의 최근 90일 출주 중 같은 경주 6척에서 전시 타임이 1〜2위였던 출주가 3착 이내에 든 비율입니다(\"20회 중 14회\"는 이 구분의 20회 중 14회가 3착 이내). 전체 30회 미만이거나 이 구분이 10회 미만이면 비율은 내지 않고 횟수만 표시합니다(기준값). 전시가 믿을 만하다는 뜻이 아니며 전국의 같은 순위와의 비교도 아직 측정하지 않았습니다. 모터와 진입 코스 차이는 보정하지 않았습니다.",
+    "exReliabilityLower": "위 행과 같으며 전시 타임이 5〜6위였던 출주가 대상입니다. 두 행을 나란히 보고 전시 순위에 따라 3착 이내 비율이 다른지 봅니다",
+    "exStGap": "최근 90일 출주에서 본경주 ST에서 전시 ST를 뺀 평균입니다. 플러스는 본경주가 느리고 마이너스는 빠릅니다(플라잉·늦은 출발과 ST가 하나라도 없는 출주는 제외). 30회 미만은 횟수만 표시합니다. 전시 ST는 착순에 미치는 영향이 작아(자사 과거 데이터) 착순과 연결하지 않습니다.",
+    "myVenueTrendToday": "오늘의 \"1번 보트 1착\"은 확정된 레이스 중 1번 보트가 1착이었던 횟수이고, 작은 회색 숫자는 그 비율입니다(당일에는 실제 진입 코스를 알 수 없어 보트 번호로 집계합니다). \"90일 1번 보트\"는 그 경주장의 최근 90일 확정 레이스 중 1번 보트가 1착이었던 비율로, 오늘과 같은 방식으로 집계합니다(괄호 안은 90일간의 레이스 수). 확정이 적을 때는 몇 R의 비율은 우연으로 크게 달라지므로 차이는 표시하지 않습니다. 만슈는 3연단이 1만 엔 이상인 레이스 수이고 모수는 배당이 나온 레이스입니다. 과거의 비율이며 오늘의 결과를 보장하지 않습니다."
   },
   "termMeanings": {
+    "accidentRate": {
+      "title": "사고율이란",
+      "text": "이번 기 사고점÷출주 수(참고)"
+    },
+    "motorFreshness": {
+      "title": "모터 신선도란",
+      "text": "교체 후 지금까지 이 모터가 달린 횟수와 나간 시리즈 수"
+    },
+    "motorVenueRank": {
+      "title": "장내 순위란",
+      "text": "경기장의 모든 모터를 경기장 공식 사이트의 2연대율로 줄 세운 순위"
+    },
+    "motorVenueFirstPlaceRate": {
+      "title": "1착률이란",
+      "text": "이 모터가 1착한 횟수를 출주 횟수로 나눈 비율"
+    },
     "waku": {
       "title": "보트 번호란",
       "text": "레이스 전에 정해지는 보트 번호(1~6번). 실제로 들어가는 코스와 다를 수 있음"
@@ -4527,6 +5045,10 @@
       "title": "확연복이란",
       "text": "고른 2정이 모두 3착 이내에 들면 적중(순서 무관)"
     },
+    "compositeOdds": {
+      "title": "합성 오즈란",
+      "text": "열의 3착 조합을 어느 것이 와도 환급이 같도록 나눠 모두 샀을 때의 이론상 오즈"
+    },
     "stTiming": {
       "title": "ST란",
       "text": "스타트 타이밍. 대형 시계가 0초를 가리킨 뒤 스타트 라인을 통과할 때까지의 초(0.01초 단위)"
@@ -4566,6 +5088,50 @@
     "kiryoku": {
       "title": "기력이란",
       "text": "모터·프로펠러·보트가 만드는 보트의 주행 성능(초반 가속·선회·신장력). 정비나 조정으로도 바뀜"
+    },
+    "nigashi": {
+      "title": "인빠지기 허용률이란",
+      "text": "진입 2코스에서 달린 경주 중 1코스 보트에 인빠지기로 1착을 내준 경주의 비율. 높을수록 지금까지 2코스 경주에서 1코스 보트가 인빠지기로 이긴 비율이 높았다(오늘의 결과를 나타내는 값은 아님)."
+    },
+    "sonarWindWave": {
+      "title": "바람·파도가 가까운 레이스란",
+      "text": "오늘과 같은 풍속 구분(경주장에 따라 파고도)이었던 이 경주장의 과거 레이스"
+    },
+    "sonarSimilar": {
+      "title": "유사 레이스란",
+      "text": "AI가 중요하게 보는 항목으로 오늘 레이스에 가까운 순서로 고른 과거 레이스"
+    },
+    "sonarOtherBoats": {
+      "title": "「다른 보트는?」이란",
+      "text": "선택한 보트가 1착이었던 레이스와 비교 대상 레이스에서, 그 보트의 ST가 1위였던 비율 등(2~6번 보트는 1번 보트의 부진·마에즈케도)을 나란히 놓은 것"
+    },
+    "sonarLikeItems": {
+      "title": "오늘과 같았던 항목이란",
+      "text": "유사 레이스 중 항목별로 오늘과 같았던 레이스의 비율"
+    },
+    "sonarFlow": {
+      "title": "착순의 흐름이란",
+      "text": "모은 과거 레이스의 1착→2착→3착을 띠로 이은 그림"
+    },
+    "sonarTrifecta": {
+      "title": "자주 나온 삼쌍승이란",
+      "text": "모은 과거 레이스에서 나온 삼쌍승 조합과 그 건수"
+    },
+    "sonarEntry": {
+      "title": "진입 유형이란",
+      "text": "모은 과거 레이스에서 6척이 어느 코스에 들어갔는지의 배열"
+    },
+    "sonarSlitShape": {
+      "title": "스타트의 형태란",
+      "text": "스타트 순간(슬릿) 6척의 배열을 7가지 형태로 본 것"
+    },
+    "sonarSlitHint": {
+      "title": "오늘 스타트의 단서란",
+      "text": "오늘 평균 ST 배열과 같은 조건이었던 과거 틀대로 진입한 레이스에서, 슬릿이 어떤 형태가 되었는지"
+    },
+    "sonarAgree": {
+      "title": "전시와 본경기의 일치란",
+      "text": "전시의 진입이나 스타트 형태가 본경기에서도 그대로였던 비율"
     }
   },
   "weatherInEscape": {
@@ -4622,6 +5188,7 @@
     "metaTitle": "{{venue}} {{series}} 득점률 순위, 준결승전 기준 | 용신 레이더",
     "metaDescription": "{{venue}} 경정장 {{series}} 전체 선수의 득점률 순위와 준결승전 기준, 준결승전, 우승전 진출 선수를 한눈에. 예선 마지막 날에는 승부를 거는 선수도 알 수 있습니다.",
     "meetFallback": "{{date}} 개막 시리즈",
+    "loadingLead": "{{venue}} {{series}} 전 선수의 득점률 순위, 준결승전 경계선, 준결승전·우승전 진출 선수를 한눈에 볼 수 있습니다.",
     "titleFallback": "{{venue}}의 시리즈",
     "period": "{{start}}〜{{end}}",
     "periodFrom": "{{start}}〜",
@@ -4730,6 +5297,7 @@
     "bandBelow": "{{v}} 미만",
     "bandAbove": "{{v}} 이상",
     "range": "1번 보트와 다른 보트 중 가장 높은 승률의 차이가 오늘과 같은 정도인({{band}}) 레이스. 전국 {{n}}건({{from}}~{{through}})",
+    "rangeCard": "1번 보트와 다른 보트 중 가장 높은 승률의 차이가 오늘과 같은 정도인({{band}}) 레이스. 전국 {{n}}건",
     "reasonHeading": "오늘의 승률차(전국 승률)",
     "reasonBoat1": "1번 보트",
     "reasonTop": "다른 보트 중 가장 높은 {{boat}}번 보트",
@@ -4762,7 +5330,10 @@
       "lowEmptyClosed": "오늘 안정(35% 미만) 레이스는 없었습니다.",
       "accuracyLink": "단계별 실적 보기 →"
     },
-    "listNote": "비율(%)은 1번 보트와 다른 보트 중 가장 높은 전국 승률의 차이(승률차)가 같은 정도인 전국의 과거 레이스(2019년 4월~전날)에서 1번 보트가 1착을 놓친 비율입니다. 준결승전, 우승전은 각각 준결승전만, 우승전만의 과거 레이스 값입니다."
+    "listNote": "비율(%)은 1번 보트와 다른 보트 중 가장 높은 전국 승률의 차이(승률차)가 같은 정도인 전국의 과거 레이스(2019년 4월~전날)에서 1번 보트가 1착을 놓친 비율입니다. 준결승전, 우승전은 각각 준결승전만, 우승전만의 과거 레이스 값입니다.",
+    "listNoteShort": "비율(%)은 1번 보트와 다른 보트 중 가장 높은 전국 승률의 차이가 같은 정도인 전국의 과거 레이스에서 1번 보트가 1착을 놓친 비율입니다.",
+    "gapPeriod": "출주표의 전국 승률(시리즈 첫날이 속한 달을 포함한 최근 6개월. 이번 시리즈는 포함하지 않으며 시리즈 도중에는 바뀌지 않는다)",
+    "pctPeriod": "{{from}}~{{through}}"
   },
   "accuracy": {
     "inCaution": {
@@ -4788,7 +5359,7 @@
       "venueNational": "전국",
       "allBase": "전체 레이스",
       "barsTitleVenue": "주의도별 1번 보트의 결과({{venue}})",
-      "venueBaseNote": "여기서 비교하는 '전체 레이스'는 {{venue}}의 전체 레이스입니다. 주의도는 경기장을 쓰지 않고 전국의 과거 레이스로 냅니다.",
+      "venueBaseNote": "'전체 레이스'는 {{venue}}의 전체 레이스입니다. 주의도는 경기장을 쓰지 않고 전국의 과거 레이스로 냅니다.",
       "venueTableTitle": "경기장별 1번 보트의 {{metric}}({{tab}})",
       "venueTableFew": "경기장별 비율은 이변 주의, 안정이 모두 30레이스에 이른 경기장부터 나옵니다.",
       "venueTableToPre": "공개 전 검증으로 보기",
@@ -4834,8 +5405,11 @@
     "course1Higher": "{{venue}}의 최근 1년({{to}}까지, {{races}}경주), 진입 1코스의 1착률은 {{rate}}%로 전국({{nationalRaces}}경주) {{nationalRate}}%보다 높습니다",
     "course1Lower": "{{venue}}의 최근 1년({{to}}까지, {{races}}경주), 진입 1코스의 1착률은 {{rate}}%로 전국({{nationalRaces}}경주) {{nationalRate}}%보다 낮습니다",
     "course1Unclear": "{{venue}}의 최근 1년({{to}}까지, {{races}}경주), 진입 1코스의 1착률은 {{rate}}%입니다. 전국({{nationalRaces}}경주) {{nationalRate}}%와의 차이는 분명하지 않습니다",
+    "course1Diff": "{{venue}}의 최근 1년({{to}}까지, {{races}}경주), 진입 1코스의 1착률은 {{rate}}%입니다. 전국({{nationalRaces}}경주)은 {{nationalRate}}%로, 차이는 {{diff}}pt입니다",
+    "course1Name": "1코스 1착률",
     "techniques": "전 경주 중 비율로 보면 인빠지기 이외의 결정수 상위 3개는 {{list}}입니다",
     "techniqueItem": "{{name}} {{rate}}%(전국 {{nationalRate}}%)",
+    "techniqueItemDiff": "{{name}} {{rate}}%(전국 {{nationalRate}}%, 차이 {{diff}}pt)",
     "techniquesHigher": "{{names}}는 전국보다 많습니다",
     "techniquesLower": "{{names}}는 전국보다 적습니다",
     "techniquesWithCompare": "{{line}}. {{compare}}",
@@ -4865,6 +5439,7 @@
       "close": "닫기"
     },
     "section": {
+      "toMyBoard": "마이보드에서 모아 보기",
       "title": "즐겨찾기 선수 출주",
       "lead": "즐겨찾기 선수 {{racers}}명 중 {{running}}명이 오늘 {{races}}개 레이스에 출주해요(마감순). 성적은 2025년 12월 이후, 전체 경기장의 보트 번호별 기록",
       "deadline": "마감",
@@ -4897,7 +5472,76 @@
       "venuePage": "경기장 페이지"
     }
   },
+  "returnCard": {
+    "label": "이번 시리즈 계속",
+    "lead": "{{venue}}의 이번 시리즈는",
+    "until": "{{date}} 우승전까지, {{days}}일 남았어요",
+    "untilTomorrow": "내일 {{date}}에 우승전이에요",
+    "date": "{{month}}/{{day}}({{weekday}})",
+    "note": "☆를 누르면 홈에 {{venue}}의 다음 레이스와 마감 시간이 표시돼요(이 기기에 저장)",
+    "add": "{{venue}} 즐겨찾기에 추가",
+    "done": "즐겨찾기에 추가했어요.",
+    "doneRest": "홈의 ‘즐겨찾기 경기장’에 다음 레이스와 마감 시간이 표시돼요.",
+    "toTop": "홈으로 →",
+    "meetLink": "이번 시리즈 성적(이번 시리즈 탭) →",
+    "close": "이 안내 닫기"
+  },
   "myBoard": {
+    "tabs": {
+      "label": "마이보드 탭",
+      "today": "오늘",
+      "race": "레이스"
+    },
+    "race": {
+      "empty": "레이스 보드가 비어 있다. 배치는 모든 레이스에 공통. 처음 배치로 되돌릴 수 있다.",
+      "shared": "배치는 모든 레이스에 공통(이 레이스만의 배치는 되지 않는다)",
+      "full": "추가할 수 있는 패널이 모두 들어 있다",
+      "menuRemove": "레이스 보드에서 빼기",
+      "refreshState": "상태 새로고침",
+      "removed": "{{name}}을(를) 레이스 보드에서 뺐다",
+      "guideTitle": "볼 레이스를 고르기",
+      "guideHint": "오늘 보드의 「마감이 가까운 레이스」「즐겨찾기 선수 출주」「관심 레이스」 행을 누르면 열린다",
+      "pickVenue": "경기장 선택",
+      "pickRace": "레이스 선택",
+      "pickNone": "오늘 개최 없음",
+      "pickClosed": " (마감)",
+      "pickCancelled": " (중지)",
+      "invalid": "레이스를 읽을 수 없어 오늘 보드로 돌아왔다",
+      "prev": "이전 레이스 ({{race}}R)",
+      "next": "다음 레이스 ({{race}}R)",
+      "date": "{{m}}월 {{d}}일",
+      "detail": "레이스 상세",
+      "none": "이 레이스의 정보를 찾을 수 없습니다. 날짜, 경기장, 레이스 번호를 확인해 주세요.",
+      "cautionNote": "1코스 이변 주의도는 과거 실적의 비율이며, 결과를 보장하지 않습니다."
+    },
+    "raceParts": {
+      "myRace_before": "전시",
+      "myRace_before_start": "스타트",
+      "myRace_before_water": "수면과 진입",
+      "myRace_recent10": "최근 10주 착순",
+      "myRace_period_winRate": "기별 승률(공식)",
+      "myRace_period_top2Rate": "기별 2연대율(공식)",
+      "myRace_period_top3Rate": "기별 3연대율(공식)",
+      "myRace_period_avgSt": "기별 평균 ST(공식)",
+      "myRace_meet_st": "이번 시리즈 ST 추이",
+      "myRace_meet_score": "이번 시리즈 득점률과 준결승전 기준",
+      "myRace_meet_rank": "이번 시리즈 순위 추이(본 사이트 계산)",
+      "myRace_motor_top2Rate": "모터 2연대율 추이(공식 누적)",
+      "myRace_bet_similarTop": "유사 레이스에서 자주 나온 3연단",
+      "myRace_bet_manshu": "만주 비율(3연단 1만 엔 이상)",
+      "myRace_bet_ticket": "매표(마크시트, 권종으로 비교)",
+      "myRace_motor_top3Rate": "모터 3연대율 추이(공식 누적)",
+      "myRace_course_stats": "예상 코스 성적(지표 전환)",
+      "myRace_course_firstRate": "예상 코스 1착률",
+      "myRace_course_top2Rate": "예상 코스 2연대율",
+      "myRace_course_top3Rate": "예상 코스 3연대율",
+      "myRace_course_avgSt": "예상 코스 평균 ST",
+      "myRace_entryTable": "출주표",
+      "myRace_odds": "오즈(권종 전환)",
+      "myRace_ai_finish": "착순 전망",
+      "myRace_ai_firstSecond": "1착·2착 전망",
+      "myRace_ai_alert": "5번 보트, 6번 보트 알림"
+    },
     "pageTitle": "마이 보드 | 용신 레이더",
     "title": "나만의 대시보드",
     "subtitle": "마감, 즐겨찾기 선수의 출주 등 매일 보는 정보를 한곳에",
@@ -4907,19 +5551,123 @@
     "empty": "마이 보드가 비어 있습니다. 처음 배열로 되돌릴 수 있습니다.",
     "more": "자세히 →",
     "placeholder": "내용은 다음 버전에서 제공합니다",
+    "raceBody": {
+      "odds": {
+        "loading": "오즈 불러오는 중",
+        "first": "1착",
+        "firstLabel": "1착 보트 선택"
+      },
+      "before": {
+        "placeholder": "내용은 다음 버전에서 제공합니다",
+        "boat": "정",
+        "time": "전시 타임",
+        "st": "전시 ST",
+        "parts": "부품 교환",
+        "notYet": "전시 전 (전시가 끝나면 표시)"
+      },
+      "entry": {
+        "loading": "불러오는 중",
+        "empty": "이 레이스의 출주표가 없음",
+        "rank": "{{rank}}위",
+        "legendRank": "6정 중 1~3위(진할수록 위)",
+        "legendRing": "1착과의 관계를 확인한 1위",
+        "rows": {
+          "open": "행 선택",
+          "sub": "{{total}}행 중 {{shown}}행",
+          "title": "행 선택 ({{total}}행 중 {{shown}}행)",
+          "reset": "모든 행으로 되돌리기",
+          "last": "1행 이상 선택해 주세요",
+          "failed": "저장하지 못했습니다. 브라우저의 저장 공간을 확인해 주세요",
+          "locked": "새 버전에서 저장한 배치라 여기서는 바꿀 수 없습니다",
+          "beforeHint": "전시 타임·전시 ST 등 직전 값은 패널 「직전 정보」에서 볼 수 있습니다",
+          "group": {
+            "racer": "선수",
+            "motor": "모터",
+            "start": "스타트",
+            "course": "코스",
+            "meet": "이번 시리즈·당일"
+          },
+          "row": {
+            "winRate": "급별·승률",
+            "localWinRate": "당지 승률",
+            "twoRate": "전국 2연대율",
+            "form": "승률 변화(90일 전과의 차)",
+            "motor": "모터 2연대율",
+            "avgSt": "평균 ST(공식)",
+            "avgSt30": "평균 ST(최근 30주)",
+            "st": "ST 안정도",
+            "expectedCourseWinRate": "예상 코스 1착률",
+            "nigeNigashi": "도주율·도주 허용률",
+            "prevResult": "이번 시리즈 전 레이스",
+            "todayWeight": "당일 체중",
+            "returnRate": "단승 회수율"
+          }
+        }
+      },
+      "recent10": {
+        "placeholder": "내용은 다음 버전에서 제공합니다",
+        "empty": "이 레이스의 선수를 찾을 수 없습니다",
+        "scope": "이 레이스 이전의 주행, 전 코스 (2025년 12월 이후)"
+      },
+      "period": {
+        "placeholder": "내용은 다음 버전에서 제공합니다"
+      },
+      "meet": {
+        "loading": "불러오는 중",
+        "empty": "이번 시리즈 경주가 아직 없습니다",
+        "oneDay": "지금까지 1일분만 있습니다. 2일째가 끝나면 선이 나옵니다",
+        "prelimEnd": "예선 이후에는 예선 종료까지의 득점률에서 멈춥니다. 준결승전 기준선은 예선 중에만 표시합니다",
+        "stSubtitle": "6척의 이번 시리즈 경주별 ST (오른쪽 끝은 직전 경주)"
+      },
+      "motor": {
+        "noMotor": "모터 번호를 알 수 없어 모터 추이를 표시할 수 없습니다",
+        "missing": "{{boats}}번 보트는 모터 번호를 알 수 없어 그래프에 없습니다"
+      },
+      "bet": {
+        "noSimilar": "이 레이스는 유사 레이스를 찾지 못했다",
+        "noManshu": "이 레이스는 같은 등급 배열의 과거 레이스를 찾지 못했다",
+        "manshuDisclaimer": "과거 실적의 비율이며 오늘의 결과를 보장하지 않습니다.",
+        "shared": "브라우저 탭을 닫을 때까지 남는다. 사고 어시스트에서도 같은 조합이 나온다",
+        "ticketDisclaimer": "공식 배당을 나열한 것이며 결과를 보장하지 않습니다.",
+        "disclaimer": "과거 레이스의 경향과 공식 데이터를 나열한 것으로, 결과를 보장하지 않습니다."
+      }
+    },
     "add": {
-      "open": "＋ 부품 추가（{{count}} / {{max}}）",
-      "full": "12개까지입니다. 하나를 빼면 추가할 수 있습니다",
-      "title": "오늘의 보드에 부품 추가（{{count}} / {{max}}）",
+      "open": "＋ 패널 추가（{{count}} / {{max}}）",
+      "openShort": "＋ 패널",
+      "fromRace": "레이스 상세에서 ›",
+      "titleToday": "오늘의 보드에 패널 추가",
+      "openToday": "＋ 패널 추가",
       "close": "닫기",
       "add": "추가",
       "has": "✓ 추가됨",
-      "limit": "12개까지입니다. 하나를 빼면 추가할 수 있습니다",
       "pinsHint": "관심 레이스는 레이스 상세의 \"＋관심\"으로 추가합니다",
+      "findRaces": "오늘의 레이스 찾기 ›",
+      "pick": "즐겨찾기에서 고르기 ›",
+      "pickVenue": "경기장 선택 ›",
+      "otherVenues": "다른 경기장",
+      "back": "‹ 패널 목록으로",
+      "noFavRacers": "선수 페이지에서 ☆를 누르면 여기서 고를 수 있습니다.",
+      "findRacers": "선수 찾기",
+      "sampleAdd": "＋추가",
+      "raceTitle": "레이스 보드에 패널 추가 ({{count}} / {{max}})",
+      "raceGroup": {
+        "entry": "출주표",
+        "odds": "오즈 보기",
+        "before": "직전·최근",
+        "period": "선수 기별",
+        "meet": "이번 시리즈",
+        "motor": "모터",
+        "bet": "구매 조합",
+        "course": "예상 코스(틀 그대로)",
+        "ai": "AI 예상"
+      },
       "group": {
         "today": "오늘",
         "racers": "☆ 선수",
-        "venues": "☆ 경기장"
+        "venues": "☆ 경기장",
+        "venueData": "경기장 데이터",
+        "ai": "AI 예상"
       },
       "desc": {
         "my_upcomingDeadline": "다음 마감 레이스와 주의도",
@@ -4929,7 +5677,18 @@
         "my_venuesToday": "24개 경기장의 오늘 개최",
         "race_pins": "관심 레이스의 마감, 전시, 1착",
         "my_favoriteRuns": "☆ 선수는 오늘 몇 R, 몇 번 보트인가",
-        "my_favoriteVenuesToday": "☆ 경기장은 오늘 개최하는가"
+        "my_favoriteVenuesToday": "☆ 경기장은 오늘 개최하는가",
+        "racer_courseStats": "이 선수는 이 코스에서 강한가",
+        "racer_rank": "전체 선수 중 몇 위인가",
+        "racer_meetStanding": "오늘 달리는 선수의 시리즈 내 순위와 준결승전 기준(쉬는 날은 비어 있음)",
+        "racer_periodTrend": "기별 승률·2연대율·평균 ST의 변화",
+        "racer_recentRuns": "최근 착순·진입·ST",
+        "racer_form": "약 90일 전부터 승률이 어떻게 움직였나",
+        "racer_news": "출처가 있는 기사 요약(게재 후 90일까지)",
+        "venue_courseFirstRate": "이 경기장은 인코스가 강한가",
+        "my_venueTrendToday": "오늘 1번 보트가 이기고 있는지, 이변이 나는지 (경기장별)",
+        "my_aiOuterAlert": "5번 보트·6번 보트가 3착 이내에 들어오기 쉽다고 AI가 본 레이스",
+        "my_aiRookie": "마감이 가까운 신인과 월별 3착 이내 비율"
       }
     },
     "partsOf": {
@@ -4937,6 +5696,14 @@
       "racer_courseStats": "진입 코스별 성적(공식)"
     },
     "racerIdOnly": "등록번호 {{racerId}}",
+    "addButton": {
+      "off": "＋마이보드에 추가",
+      "on": "✓ 마이보드에 있음",
+      "added": "마이보드에 추가했습니다",
+      "removed": "마이보드에서 뺐습니다(☆는 그대로)",
+      "addedStar": "마이보드에 추가했습니다. ☆도 붙였습니다",
+      "starLimit": "☆가 {{max}}명이라 추가할 수 없습니다"
+    },
     "pin": {
       "off": "＋관심",
       "on": "✓ 관심",
@@ -4966,6 +5733,10 @@
       "note": "과거 실적의 비율이며 오늘의 결과를 보장하지 않습니다."
     },
     "formRankingRisen": "오른 5명",
+    "venueMeet": {
+      "more": "전체 선수와 결승 진출 보기",
+      "less": "접기"
+    },
     "zero": {
       "upcomingDeadline": "오늘 마감 전 레이스는 끝났습니다",
       "todayInCaution": "오늘의 주의도는 아직 없습니다",
@@ -4973,7 +5744,12 @@
       "gradeRacesToday": "오늘은 SG, G1 개최가 없습니다",
       "racePins": "오늘의 관심 레이스는 없습니다",
       "venueCourseFirstRate": "이 경기장의 1착률은 아직 없습니다",
-      "racerCourseStats": "이 선수의 공식 기별 성적은 아직 없습니다"
+      "venueMeetNone": "오늘 이 경기장은 시리즈 개최가 없습니다",
+      "venueMeetNotOpen": "이번 시리즈 순위표는 아직 없습니다",
+      "racerCourseStats": "이 선수의 공식 기별 성적은 아직 없습니다",
+      "favoriteVenuesToday": "즐겨찾기 경기장은 오늘 개최하지 않음",
+      "favoriteVenuesTodayNoFav": "즐겨찾기 경기장이 아직 없음. 경기장 페이지의 ☆로 추가하면 오늘 개최가 여기에 표시됨",
+      "venueTrendToday": "오늘은 개최가 없습니다"
     },
     "bannerHint": "⠿ 버튼을 길게 눌러 이동 (PC는 ⠿ 버튼을 끌어서 이동)",
     "grip": "{{name}} 이동",
@@ -4981,10 +5757,27 @@
     "resetConfirm": "처음 배열로 되돌릴까요? 지금의 배열은 지워집니다",
     "menu": "{{name}} 메뉴",
     "menuUp": "위로",
+    "size": {
+      "width": "너비",
+      "height": "높이",
+      "note": "넓은 PC 화면에서만 적용됩니다",
+      "title": "크기",
+      "orderNote": "\"위로/아래로\"는 저장된 순서대로 움직입니다(화면에서는 빈칸을 채워 위치가 달라질 수 있습니다).",
+      "rows": "{{n}}단",
+      "rowsAuto": "자동(내용 높이·기본)",
+      "w1": "1/3",
+      "w2": "1/2(기본)",
+      "w3": "2/3",
+      "w4": "전체"
+    },
     "menuDown": "아래로",
+    "menuTop": "맨 앞으로",
+    "menuBottom": "맨 끝으로",
     "menuRemove": "마이 보드에서 빼기",
     "toast": {
       "removed": "{{name}}을(를) 마이 보드에서 뺐습니다",
+      "added": "{{name}}을(를) 추가함",
+      "show": "보기",
       "undo": "되돌리기",
       "holdHint": "⠿ 버튼을 길게 누르면 잡을 수 있습니다",
       "saveFailed": "저장하지 못했습니다",
@@ -4998,10 +5791,29 @@
       "my_formRanking": "승률 변화",
       "my_favoriteVenuesToday": "즐겨찾기 경기장의 오늘",
       "racer_courseStats": "선수 진입 코스별 성적(공식)",
+      "racer_rank": "전국 순위",
+      "racer_meetStanding": "이번 시리즈 득점률 순위",
+      "racer_periodTrend": "기별 성적 추이",
+      "racer_recentRuns": "최근 10주",
+      "racer_form": "이 선수의 승률 변화",
+      "racer_news": "선수 소식",
       "venue_courseFirstRate": "경기장 진입 코스별 1착률",
       "race_pins": "관심 레이스",
       "my_gradeRacesToday": "오늘의 SG, G1",
-      "my_venuesToday": "오늘의 개최"
+      "my_venuesToday": "오늘의 개최",
+      "my_venueTrendToday": "오늘의 경기장 경향",
+      "my_aiOuterAlert": "외곽 보트가 들어오기 쉬운 레이스",
+      "my_aiRookie": "오늘 달리는 신인"
+    },
+    "venueTrend": {
+      "done": "{{total}}R 중 {{done}}R 확정",
+      "boat1": "1번 보트 1착",
+      "base": "90일 1번 보트",
+      "manshu": "만슈",
+      "wait": "결과 대기",
+      "note": "비교 값: 최근 90일 1번 보트 1착률",
+      "baseSub": "1착률({{races}}R 중)",
+      "frac": "{{done}}R 중 {{n}}회"
     }
   }
 }

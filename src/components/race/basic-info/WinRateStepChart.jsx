@@ -11,13 +11,14 @@ import { useTranslation } from "react-i18next";
 import { BOAT_COLORS } from "../../../utils/colors";
 import { stepLabelParts } from "../../../pure/racerWinRateSteps.js";
 import { Badge, GridLines } from "./TrendChart";
-import { TrendPickFrame } from "../../common/TrendLegend.jsx";
+import { haloWidth } from "./trendChartGeom.js";
+import { TrendBadge, TrendPickFrame } from "../../common/TrendLegend.jsx";
 import { useChartWidth } from "./useChartWidth.js";
 
 const H = 252;
 const PAD = { l: 30, r: 66, t: 24, b: 48 };
 
-function scaleOf(stepsByBoat, n, W) {
+function scaleOf(stepsByBoat, n, W, h) {
   const all = [...stepsByBoat.values()]
     .flat()
     .filter(Boolean)
@@ -25,7 +26,7 @@ function scaleOf(stepsByBoat, n, W) {
   const lo = Math.floor(Math.min(...all) * 2) / 2 - 0.5;
   const hi = Math.ceil(Math.max(...all) * 2) / 2 + 0.25;
   const cw = (W - PAD.l - PAD.r) / n;
-  const y = (v) => PAD.t + (H - PAD.t - PAD.b) * (1 - (v - lo) / (hi - lo));
+  const y = (v) => PAD.t + (h - PAD.t - PAD.b) * (1 - (v - lo) / (hi - lo));
   const ticks = [];
   for (let g = Math.ceil(lo); g <= hi; g += 1) ticks.push(g);
   return { x0: (i) => PAD.l + cw * i, cw, y, ticks };
@@ -47,10 +48,16 @@ function pathsOf(steps, x0, cw, y) {
 function Steps({ steps, boat, selected, x0, cw, y }) {
   const { flat, rise } = pathsOf(steps, x0, cw, y);
   const w = selected ? 3 : 1.4;
+  // 選んだ1号艇は横と縦が別の道なので、端を四角にして外側の角で縁と白が欠けないようにする（visual-designer 12/12 P2）
+  const cap = boat === 1 && selected ? "square" : undefined;
   return (
     <g className={`trc-line trc-line-${boat}`}>
       {(boat === 1 || boat === 2) && (
-        <path className="trc-halo" d={flat} fill="none" strokeWidth={w + 1.4} />
+        <path className="trc-halo" d={flat} fill="none" strokeWidth={haloWidth(boat, selected, w)} strokeLinecap={cap} />
+      )}
+      {/* 選んだ1号艇の白い縦は縁が無いとライトの地に消えるので、縦にも縁を付ける（12/12） */}
+      {boat === 1 && selected && (
+        <path className="trc-halo" d={rise} fill="none" strokeWidth={haloWidth(boat, selected, w)} strokeLinecap={cap} />
       )}
       <path
         className="trc-stroke trc-rise"
@@ -58,8 +65,9 @@ function Steps({ steps, boat, selected, x0, cw, y }) {
         fill="none"
         strokeWidth={selected ? w : 0.8}
         opacity={selected ? 1 : 0.45}
+        strokeLinecap={cap}
       />
-      <path className="trc-stroke" d={flat} fill="none" strokeWidth={w} />
+      <path className="trc-stroke" d={flat} fill="none" strokeWidth={w} strokeLinecap={cap} />
     </g>
   );
 }
@@ -81,7 +89,7 @@ function EndLabels({ stepsByBoat, selected, xEndOf, y, W }) {
     const yy = Math.max(py, prev + 16);
     prev = yy;
     return (
-      <g key={boat}>
+      <g key={boat} className="tl-end">
         <circle
           cx={xEnd}
           cy={py}
@@ -94,13 +102,13 @@ function EndLabels({ stepsByBoat, selected, xEndOf, y, W }) {
           y1={py}
           x2={lx - 8}
           y2={yy}
-          className="trc-leader"
+          className="tl-leader"
         />
-        <Badge cx={lx} cy={yy} boat={boat} />
+        <TrendBadge x={lx} y={yy} boat={boat} />
         <text
           x={lx + 10}
           y={yy + 4}
-          className="trc-end"
+          className="tl-end-value"
           fontWeight={boat === selected ? 700 : 400}
         >
           {last.winRate.toFixed(2)}
@@ -112,9 +120,9 @@ function EndLabels({ stepsByBoat, selected, xEndOf, y, W }) {
 
 // 期の札（算出期間の2行）と、選んだ艇の走数の行
 // 太字の期は押した期（押す前は最新の期）。押した期と太字の期を食い違わせない（ファン評価 12/02 P2）
-function PeriodAxis({ periods, sel, selected, x0, cw, at }) {
+function PeriodAxis({ periods, sel, selected, x0, cw, at, h }) {
   const { t } = useTranslation();
-  const base = H - PAD.b;
+  const base = h - PAD.b;
   return (
     <g>
       {periods.map((p, i) => {
@@ -160,11 +168,17 @@ function pickRowOf(t, period, stepsByBoat, k) {
   };
 }
 
-export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
+// height は図の高さ（下の期と走数の2行の分を含む）。既定は今までの 252。基本情報タブは低くする（推移を今の値の下に並べるため）
+export default function WinRateStepChart({
+  stepsByBoat,
+  periods,
+  selected,
+  height = H,
+}) {
   const { t } = useTranslation();
   const [ref, W] = useChartWidth();
   const n = periods.length;
-  const { x0, cw, y, ticks } = scaleOf(stepsByBoat, n, W);
+  const { x0, cw, y, ticks } = scaleOf(stepsByBoat, n, W, height);
   const order = [...stepsByBoat.keys()].filter((b) => b !== selected);
   if (stepsByBoat.has(selected)) order.push(selected);
   const xs = periods.map((_, i) => x0(i) + cw / 2);
@@ -173,7 +187,7 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
     <svg
       ref={ref}
       className="trc-svg"
-      viewBox={`0 0 ${W} ${H}`}
+      viewBox={`0 0 ${W} ${height}`}
       role="img"
       aria-label={t("basicInfo.trend.winRateTitle")}
     >
@@ -184,7 +198,7 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
             x={x0(i)}
             y={PAD.t}
             width={cw}
-            height={H - PAD.t - PAD.b}
+            height={height - PAD.t - PAD.b}
             className="trc-band"
           />
         ) : null,
@@ -206,6 +220,7 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
         x0={x0}
         cw={cw}
         at={pickI ?? periods.length - 1}
+        h={height}
       />
       {order.map((boat) => (
         <Steps
@@ -223,7 +238,7 @@ export default function WinRateStepChart({ stepsByBoat, periods, selected }) {
           x1={xs[pickI]}
           x2={xs[pickI]}
           y1={PAD.t}
-          y2={H - PAD.b}
+          y2={height - PAD.b}
           className="tl-pick-line"
         />
       )}

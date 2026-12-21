@@ -12,7 +12,7 @@ const RACE = "/race/2026-10-09-20-09";
 const TABS = [
   "基本情報",
   "龍神ソナー",
-  "イン崩れ",
+  "AI予想", // 2026-12-16 にタブ名のフラグを true にし、ja は「イン崩れ」から「AI予想」へ
   "今節",
   "直前情報",
   "枠別情報",
@@ -26,6 +26,25 @@ const column = (vw) => {
   const left = (vw - width) / 2;
   return { left, right: left + width };
 };
+
+// pc-zero（2026-12-05 オーナー承認の骨組みと見本、BOA-881 の列を置き換え）: 1440px 以上のレース詳細は、
+// ページの列 min(画面幅 − 80, 1472) を画面の中央に置き、その左 248px＋間 24px が出走6艇の面、残り（1088〜1200）が本文の列。
+// ヘッダー・パンくずはページの列、タブ・本文・下の案内は本文の列にそろう。1439px 以下は上の column のまま。
+// 1800px 以上（pc-zero 2/5）は右に「レースの今」の面 320px＋間 24px が付き、ページの列は min(画面幅 − 80, 1816)。
+// 本文の列は同じく 1088〜1200（1920px で 1200）
+const racePage = (vw) => {
+  if (vw < 1440) return column(vw);
+  const width = Math.min(vw - 80, vw >= 1800 ? 1816 : 1472);
+  const left = (vw - width) / 2;
+  return { left, right: left + width };
+};
+const raceBody = (vw) =>
+  vw < 1440
+    ? column(vw)
+    : {
+        left: racePage(vw).left + 248 + 24,
+        right: racePage(vw).right - (vw >= 1800 ? 320 + 24 : 0),
+      };
 
 const rectOf = (page, selector) =>
   page.evaluate((sel) => {
@@ -51,13 +70,18 @@ for (const width of [1280, 1440, 1920, 2560]) {
     await expect(page.locator(".race-tabs-btn").first()).toBeVisible({
       timeout: 30000,
     });
-    const col = column(width);
+    const frame = racePage(width);
+    const col = raceBody(width);
 
-    // ヘッダー（ロゴ・メニュー）、パンくず、タブの並び、攻略ガイド、その他のレース
-    near((await rectOf(page, ".app-header .logo")).left, col.left, "ロゴの左端");
-    near((await rectOf(page, ".app-header .nav")).right, col.right, "メニューの右端");
+    // ヘッダー（ロゴ・メニュー）とパンくずはページの列
+    near((await rectOf(page, ".app-header .logo")).left, frame.left, "ロゴの左端");
+    near((await rectOf(page, ".app-header .nav")).right, frame.right, "メニューの右端");
+    const crumb = await rectOf(page, ".breadcrumb");
+    expect(crumb, ".breadcrumb がある").not.toBeNull();
+    near(crumb.left, frame.left, ".breadcrumb の左端");
+    near(crumb.right, frame.right, ".breadcrumb の右端");
+    // タブの並び、思考アシストの入口、攻略ガイド、その他のレースは本文の列
     for (const sel of [
-      ".breadcrumb",
       ".race-tabs-bar",
       ".assist-entry-row",
       ".venue-guide-link",
@@ -65,8 +89,15 @@ for (const width of [1280, 1440, 1920, 2560]) {
     ]) {
       const r = await rectOf(page, sel);
       expect(r, `${sel} がある`).not.toBeNull();
-      near(r.left, col.left, `${sel} の左端`);
       near(r.right, col.right, `${sel} の右端`);
+      // 1200〜1439px は思考アシストの入口をタブの上の帯の右端に置く（pc-zero、オーナー承認 2026-12-07）。
+      // 左端は列の中（列の左端より右、右端より左）
+      if (sel === ".assist-entry-row" && width < 1440) {
+        expect(r.left, `${sel} の左端は列の左端より右`).toBeGreaterThan(col.left);
+        expect(r.left, `${sel} の左端は列の中`).toBeLessThan(col.right);
+      } else {
+        near(r.left, col.left, `${sel} の左端`);
+      }
     }
 
     // どのタブでも、中身の一番外の箱は列の左右の端と同じ
@@ -110,10 +141,11 @@ for (const width of [1440, 1920]) {
     await expect(page.locator(".race-tabs-btn").first()).toBeVisible({
       timeout: 30000,
     });
-    // 基本情報（棒｜凡例）・今節（表｜注記）・結果（隊形｜着順、払戻｜水面傾向）。
+    // 基本情報（棒｜凡例）・今節（表｜注記）・結果（着順→隊形｜払戻→水面傾向の1段。列の中の並びは
+    // e2e/layout/race-result-pc-stack-layout.spec.js が見る。オーナー承認 2026-12-07）。
     // 枠別情報は 1200px 以上で6艇表｜選んだ選手のカードの2列・下の3枚の3列に変えた（オーナー承認 2026-11-25）。
     // その並びは e2e/layout/ の枠別の PC の並びの試験が見る
-    const expected = { 基本情報: 1, 今節: 1, 結果: 2 };
+    const expected = { 基本情報: 1, 今節: 1, 結果: 1 };
     for (const [tab, min] of Object.entries(expected)) {
       await page.locator(".race-tabs-btn", { hasText: tab }).first().click();
       const splits = page.locator(".race-tabs-panel .race-split");
@@ -200,7 +232,8 @@ for (const width of [1440, 1920]) {
     await expect(page.locator(".ta-page").first()).toBeVisible({
       timeout: 30000,
     });
-    const col = column(width);
+    // 1440px 以上はレース詳細のページの列（pc-zero）にそろえる（思考アシストの PC 案A 2/2、オーナー 2026-12-09）
+    const col = racePage(width);
     const ta = await rectOf(page, ".ta-page");
     near(ta.left, col.left, "思考アシストの左端");
     near(ta.right, col.right, "思考アシストの右端");
@@ -268,8 +301,9 @@ for (const width of [375, 1024, 1440, 1920]) {
     const expectedWidth = width >= 1025 ? Math.min(720, room) : room;
     near(geometry.width, expectedWidth, "表の幅");
     if (width >= 1440) {
-      // 1200px 以上は、選んだ選手のカード（列の右半分）の中（オーナー承認 2026-11-25。BOA-881 の列いっぱいから変えた）
-      const col = column(width);
+      // 1200px 以上は、選んだ選手のカード（列の右半分）の中（オーナー承認 2026-11-25。BOA-881 の列いっぱいから変えた）。
+      // 1440px 以上の列は本文の列（pc-zero）
+      const col = raceBody(width);
       expect(geometry.detailLeft, "選んだ選手のカードがある").not.toBeNull();
       near(geometry.detailRight, col.right, "選んだ選手のカードの右端");
       expect(geometry.detailLeft, "選んだ選手のカードは列の右半分").toBeGreaterThan(
@@ -288,19 +322,20 @@ for (const width of [1440, 1920]) {
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(RACE);
-    await page.locator(".race-tabs-btn", { hasText: "イン崩れ" }).first().click();
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
     const tab = page
       .locator(".in-caution-tab")
       .first();
     await expect(tab).toBeVisible({ timeout: 30000 });
-    const colLeft = column(width).left;
+    // 1440px 以上の列は本文の列（pc-zero）
+    const colLeft = raceBody(width).left;
     near((await tab.boundingBox()).x, colLeft, "イン崩れの左端");
     // 旧の「節は720まで」は展開予測の1列のリスト（決まり手と確率が離れすぎない、BOA-619）の決まり。
     // 公開（BOA-822、2026-11-27）の後の注意度のカードは承認モックどおり PC で2段組なので、列の中に収まることを見る
     const rights = await tab
       .locator(":scope > *")
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().right));
-    for (const r of rights) expect(r).toBeLessThanOrEqual(column(width).right + 1);
+    for (const r of rights) expect(r).toBeLessThanOrEqual(raceBody(width).right + 1);
     // 中の見出しは左そろえ
     const title = tab.locator(".result-verify-title").first();
     if (await title.count()) {

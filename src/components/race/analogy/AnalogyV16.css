@@ -463,7 +463,7 @@
 }
 
 .af-card-few {
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
 .af-pair {
@@ -2243,7 +2243,7 @@ button.af-bar {
 
 .af-atk-few {
   font-size: var(--font-size-xs);
-  color: var(--text-secondary);
+  color: var(--text-muted);
   border: var(--border-width-1) dotted var(--text-secondary);
   border-radius: 4px;
   padding: 0 3px;
@@ -2651,6 +2651,21 @@ button.af-bar {
   /* ② 手がかり: 絵は今の大きさのまま左、当てはまる条件を右 */
   .af-hint .af-split {
     grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  }
+}
+
+/*
+ * 1200px 以上の図を右に（pc-zero、オーナー承認 2026-12-05）: 一覧・表＝主（残り）、図＝対（320〜440px）。
+ * 図は今の大きさ（440px）を上限にし、残りを一覧に回して右の空きを作らない。左右は grid の order だけで入れ替え、
+ * 読み上げ・タブ移動の順（図 → 一覧）は変えない
+ */
+@media (min-width: 1200px) {
+  .af-split--fig-right {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+  }
+
+  .af-split--fig-right > .af-split-fig {
+    order: 2;
   }
 }
 

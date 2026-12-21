@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import TermHintButton from "../TermHintButton";
 import NoteList from "./NoteList";
 import ScenarioFold from "./ScenarioFold";
 import AnalogySplit from "./AnalogySplit";
@@ -18,7 +19,7 @@ const k = "aiPredictionTab.analogy.scenario";
  * 一番下の折りたたみ（SlitHintNotes）に出す
  * @param {{courseSt: object, version: "course"|"overall", onVersion: (v: string) => void, rows: object[],
  *   exhibition: object|null, exhibitionStage: boolean, venue: number, selectedForm: string,
- *   onForm: (f: string) => void, waku: boolean}} props
+ *   onForm: (f: string) => void, waku: boolean, period?: string}} props period は「?」の集計期間の行
  */
 export default function SlitHint({
   courseSt,
@@ -32,6 +33,7 @@ export default function SlitHint({
   onForm,
   waku,
   players = null,
+  period,
 }) {
   const { t } = useTranslation();
   const lbl = useId();
@@ -46,7 +48,7 @@ export default function SlitHint({
   const groups = hintCardGroups(rows);
   return (
     <div className="af-hint">
-      <HintHead waku={waku} />
+      <HintHead waku={waku} period={period} />
       {/* PC では手がかりの絵（と切り替え）を左、当てはまる条件を右に（BOA-813） */}
       <AnalogySplit
         fig={
@@ -95,12 +97,15 @@ function exhByBoatOf(exhibition, exhibitionStage) {
 }
 
 /** 見出し・タグ・丸の数字の対応・枠なり以外の注意 */
-function HintHead({ waku }) {
+function HintHead({ waku, period }) {
   const { t } = useTranslation();
   return (
     <>
       <div className="af-hint-h">
-        <h4 className="af-h4">{t(`${k}.hintHeading`)}</h4>
+        <h4 className="af-h4">
+          {t(`${k}.hintHeading`)}{" "}
+          <TermHintButton termKey="sonarSlitHint" period={period} />
+        </h4>
         <span className="af-hint-tags">
           <span className="af-info-tag">{t(`${k}.hintTagPast`)}</span>
           <span className="af-info-tag">{t(`${k}.hintTagWaku`)}</span>

@@ -23,13 +23,13 @@ export async function section6(ctx) {
     // 部品交換
     const parts = await run(world(), () => getMotorPartsHistory(V, M, 90));
     check(
-      "部品交換（getMotorPartsHistory）: 使用開始日以降の交換を、記録されたレース番号と前後の展示タイム平均の比べ（improved）つきで返す",
+      "部品交換（getMotorPartsHistory）: 使用開始日以降の交換を、記録されたレース番号つきで返す。この世界の前後は別の節の日だけなので、前後の展示タイムの比べは null（同じ節の improved は verify-motor-parts-exhibition-diff.js が見る）",
       parts.events.length === 2 &&
         parts.events[0].date === day(-20) &&
         same(parts.events[0].raceNos, [5]) &&
         same(parts.events[0].parts, ["ピストン"]) &&
         parts.events[0].propellerChanged === false &&
-        parts.events[0].interpretation === "improved" &&
+        parts.events[0].interpretation === null &&
         parts.events[1].date === day(-3) &&
         parts.events[1].propellerChanged === true &&
         same(parts.events[1].raceNos, [1]),

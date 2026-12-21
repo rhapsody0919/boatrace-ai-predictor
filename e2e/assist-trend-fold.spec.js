@@ -72,7 +72,7 @@ test("全国勝率を6艇で比べると、畳みの中に基本情報タブと�
     { timeout: 30000 },
   );
   // 6艇の線（勝率の段）の右端の札
-  await expect(page.locator(".ta-fold .trc-end")).toHaveCount(6);
+  await expect(page.locator(".ta-fold .tl-end-value")).toHaveCount(6);
 });
 
 test("展開のレーンは「直近30走」の平均ST のときだけ畳みを出す（このコースの30走は推移の図と条件が違う）", async ({

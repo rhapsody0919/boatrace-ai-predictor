@@ -8,7 +8,6 @@ async function openHistory(page) {
   await page.goto(`/race/${RACE}?tab=waku`);
   const toggle = page.locator(".rsc-fold-toggle").nth(1);
   await expect(toggle).toBeVisible({ timeout: 30000 });
-  await toggle.click();
   return page.locator(".rsc-st-trend");
 }
 

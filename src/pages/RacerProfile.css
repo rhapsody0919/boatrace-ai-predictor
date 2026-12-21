@@ -31,6 +31,14 @@
   text-align: center;
 }
 
+/* PC（1200px 以上）は読み込み中も画面の高さまで場所を取る。読み終わりの本体は画面より長く、1行だけだと
+   ページ全体が約670px 伸びて CLS 0.08〜0.12 になった（RacerProfileLoading.jsx） */
+@media (min-width: 1200px) {
+  .racer-profile-loading-box {
+    min-height: 100vh;
+  }
+}
+
 @media (max-width: 480px) {
   .racer-profile-page {
     padding: var(--spacing-3);
@@ -46,10 +54,11 @@
 }
 
 @media (min-width: 1200px) {
-  /* 今日の出走が無い日は要約が全幅（auto-fit）。短い2枚なので高さはそろえる */
+  /* 今日の出走｜要約は 2:3。今日の出走の行は短く、要約は字の段（#4636、本文16px）で折り返しが増えて伸びる。
+     半々だと 1280×800 で組の下端が最初の画面の外へ出た（racer-today-runs.spec.js:42、12/10）。高さはそろえる */
   .racer-profile-top {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(calc((100% - var(--spacing-4)) / 2), 1fr));
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     column-gap: var(--spacing-4);
     margin-bottom: var(--spacing-4);
   }
@@ -61,6 +70,11 @@
   .racer-profile-top > .racer-summary {
     min-width: 0;
     margin-bottom: 0;
+  }
+
+  /* 片方だけの日（今日の出走が無い・要約の取得に失敗した）は残った1つが全幅 */
+  .racer-profile-top > :only-child {
+    grid-column: 1 / -1;
   }
 
   .racer-profile-page #racer-profile {
@@ -131,17 +145,17 @@
     grid-column: 1;
   }
 
-  .racer-profile-page .racer-motor-status-card > .racer-motor-status-chart-caption {
+  .racer-profile-page .racer-motor-status-card > .racer-motor-status-chart-head {
     grid-column: 2;
     grid-row: 1;
   }
 
-  .racer-profile-page .racer-motor-status-card > .racer-motor-status-chart-caption + .racer-motor-status-note {
+  .racer-profile-page .racer-motor-status-card > .racer-motor-status-chart-head + .racer-motor-status-note {
     grid-column: 2;
     grid-row: 2;
   }
 
-  .racer-profile-page .racer-motor-status-card > .recharts-responsive-container {
+  .racer-profile-page .racer-motor-status-card > .trc-chartbox {
     grid-column: 2;
     grid-row: 3 / span 6;
   }
@@ -153,5 +167,115 @@
 
   .racer-profile-page .racer-motor-status-card .recharts-legend-wrapper {
     display: none;
+  }
+}
+
+/* PC の配置（pc-zero 4/5、2026-12-05 オーナー承認の見本と骨組み）。1440px 以上は 見出しを全幅の1行、その下に
+   左 248px（今日の出走・ご意見、貼り付く）＋本文（1088〜1200px）。中身の幅は min(画面−80px, 1472px)（レース・会場と同じ）。
+   本文の上限 1200px は保つ。1439px 以下は上の並びのまま。印（body の racer-pc-header・racer-profile-header--pc）は RacerProfileLoaded と見出しが付ける。:has() は使わない */
+@media (min-width: 1440px) {
+  html body.racer-pc-header .racer-profile-page,
+  html body.racer-pc-header .header-content {
+    max-width: min(calc(100vw - 80px), 1472px);
+  }
+
+  html body.racer-pc-header .racer-profile-page {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* 見出し: 名前・お気に入り・よみ・支部・級・登録番号・期・年齢・イン屋 を1行に */
+  .racer-profile-page .racer-profile-header--pc {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--spacing-4);
+    row-gap: var(--spacing-1);
+    padding: var(--spacing-2) 0 var(--spacing-4);
+  }
+
+  .racer-profile-page .racer-profile-header--pc :is(h1, .racer-profile-header-kana) {
+    margin: 0;
+  }
+
+  .racer-profile-page .racer-profile-header--pc .racer-profile-header-meta {
+    align-items: center;
+  }
+
+  .racer-profile-page .racer-profile-header-pcfacts {
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .racer-pc {
+    display: grid;
+    grid-template-columns: 248px minmax(1088px, 1200px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .racer-pc__main {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  /* 左の面は aside ごと貼り付ける（中の要素の sticky は、親が中身と同じ高さで効かない） */
+  .racer-pc__rail {
+    grid-column: 1;
+    position: sticky;
+    top: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+  }
+
+  .racer-pc__rail [data-testid="racer-today-runs"] {
+    margin: 0;
+  }
+
+  /* 目次は左の面の中の縦の一覧（面ごと貼り付くので自分では貼り付かない）。今日の出走と同じ枠 */
+  .racer-pc__rail .racer-toc--rail {
+    position: static;
+    margin: 0;
+    padding: var(--spacing-2) var(--spacing-3);
+    background: var(--surface-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+  }
+
+  .racer-pc__rail .racer-toc--rail .racer-toc__list {
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+  }
+
+  .racer-pc__rail .racer-toc--rail .racer-toc__list a {
+    padding: var(--spacing-2) 0;
+  }
+
+  /* 登録番号・支部・登録期は見出しの1行にあるので、プロフィールの最初の3枠は出さない（詳細の畳みは残す） */
+  .racer-pc__main .racer-profile-card > .racer-profile-facts-grid:first-child {
+    display: none;
+  }
+
+  .racer-pc__feedback {
+    position: sticky;
+    bottom: 0;
+    flex: none;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--brand-accent-primary);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    box-shadow: 0 -6px 8px var(--surface-page);
+    color: var(--brand-accent-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
   }
 }

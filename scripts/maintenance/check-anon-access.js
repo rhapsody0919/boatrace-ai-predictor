@@ -97,6 +97,12 @@ const MUST_READ = [
   "racer_series_points",
   "venue_motor_stats",
   "model_performance_daily",
+  "course_daily_counts",
+  "waku_nari_daily_counts",
+  // 234: コメント順位（AI）の場の可否（原文・順位の匿名の読みのポリシーが見る）
+  "comment_rank_venue_flags",
+  // 235: スタートの速さランキングの元の表（1選手1行の件数と合計）。書き手の compute_racer_st_ranking は service_role だけ
+  "racer_st_ranking",
 ];
 // 画面・api/ が匿名キーで呼ぶRPC（マイグレーション113の監査結果。これ以外は anon から EXECUTE できない設計）
 const ANON_RPCS = [
@@ -116,6 +122,9 @@ const ANON_RPCS = [
   "get_today_races",
   // 221: 機力指数の材料を会場・機の組で1本に（データのキャッシュ 段3）
   "get_motor_power_sums",
+  // 233: 全国のコース別の1着・2連・3連と枠なり進入率（日ごとの数の表の足し算）。compute_course_daily_counts は service_role だけ
+  "get_course_rate_baseline",
+  "get_waku_nari_baseline",
 ];
 // 読ませない設計のテーブル（RLS有効・ポリシー無し・権限なし）
 const MUST_BE_HIDDEN = [

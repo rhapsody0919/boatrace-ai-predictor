@@ -30,7 +30,8 @@ export function BoatChips({ t, boats, selected, onSelect }) {
           data-boat={b.boat}
           aria-pressed={b.boat === selected?.boat}
           aria-label={t("beforeInfo.meetFormBoatLabel", { boat: b.boat })}
-          className={`mft-boat${b.boat === selected?.boat ? " is-active" : ""}`}
+          // 選んだ艇の印は共通の .ind-selected-chip（M 規則3。艇の色の札なので外側の線）
+          className={`mft-boat${b.boat === selected?.boat ? " is-active ind-selected-chip" : ""}`}
           style={{
             background: getBoatChipBackground(b.boat),
             color: BOAT_COLORS[b.boat]?.text,

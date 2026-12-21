@@ -26,11 +26,11 @@ test("初日は今節展示の全艇が初戦なら凡例に前走の説明を�
   await expect(meetRow.getByText("今節初戦", { exact: true })).toHaveCount(6, {
     timeout: 60000,
   });
-  const notes = tab.locator(".rbi-note");
-  await expect(notes.filter({ hasText: "前走の値で比べます" })).toHaveCount(0);
-  await expect(
-    notes.filter({ hasText: "金の枠は6艇の中で最も良い値" }),
-  ).toHaveCount(1);
+  // 凡例は表の下の段落から、表の見出しの「?」へ移した（オーナー 2026-12-15「文字が多い」）
+  await tab.locator(".rbi-heading .term-hint__button").first().click();
+  const legend = page.locator(".term-hint__popover");
+  await expect(legend).toContainText("金の枠は6艇の中で最も良い値");
+  await expect(legend).not.toContainText("前走の値で比べます");
 });
 
 test("節の途中は今節展示の前走を比べる凡例を残す", async ({ page }) => {
@@ -45,9 +45,9 @@ test("節の途中は今節展示の前走を比べる凡例を残す", async ({
   await expect(meetRow.locator("td .drt-value")).toHaveCount(6, {
     timeout: 60000,
   });
-  await expect(
-    tab.locator(".rbi-note").filter({ hasText: "前走の値で比べます" }),
-  ).toHaveCount(1);
+  // 凡例は表の見出しの「?」の中（オーナー 2026-12-15「文字が多い」）
+  await tab.locator(".rbi-heading .term-hint__button").first().click();
+  await expect(page.locator(".term-hint__popover")).toContainText("前走の値で比べます");
 });
 
 test("今節の足のグラフが ?boat= の艇を強調し、選び直すと URL も変わる", async ({

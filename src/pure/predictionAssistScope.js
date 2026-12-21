@@ -24,6 +24,18 @@ export const FEW_ROUND = 30;
 export const anyCell = (scenarioBody) =>
   scenarioBody?.scenario?.cells?.all?.forms?.any ?? null;
 
+/**
+ * 1号艇の1着を母集団 F（6艇・欠場なし・上位3着に返還なし・1着1艇。イン崩れ注意度・軸の箱と同じ）で数えた {n, b1_win}。
+ * 朝のバッチが scenario に足した b1_f を使い、無い snapshot（足す前の日）は S（展開シナリオの母集団）の全体のセルに戻す
+ * （E-13、オーナー 2026-12-09。差は会場で 0.25〜0.71pt、docs/knowledge/stat-findings.md 2026-12-09）
+ */
+export function b1Cell(scenarioBody) {
+  const f = scenarioBody?.scenario?.b1_f;
+  if (f?.n > 0) return { n: f.n, b1_win: f.b1_win };
+  const c = anyCell(scenarioBody);
+  return c?.n > 0 ? { n: c.n, b1_win: c.b1_win } : null;
+}
+
 /** 範囲の呼び名（D-13・D-37）。「全国・級の並びが同じ準優勝戦」等 */
 export function sameClassLabel(scope) {
   if (!scope) return null;
@@ -193,19 +205,25 @@ export const BEST_RULES = {
  * 6艇の値から最良の艇番の Set（bestOf をそのまま使う）。
  * - 走数（runs）が SMALL_SAMPLE_THRESHOLD 未満の値は比べるが金枠を付けない（hidden）
  * - 当地勝率の 0.00 は記録なし（#1297）
- * - 展示ST の F（flying: true）は候補から外す
+ * - 効き目を確かめて退けた項目（NO_GOLD）には付けない（M 規則2）
  * - 優勝戦・準優勝戦の今節の平均着順点には付けない（FR-3a・v16 Q7）
  * @param {string} metric BEST_RULES のキー
  * @param {{boat: number, value: number|null, runs?: number, flying?: boolean}[]} values
  * @param {{finalRound?: boolean}} [options]
  * @returns {Set<number>}
  */
+// 金の艇の1着が艇番からの期待を上回る差の 95% 区間の下端が 2pt に届かず、効き目を確かめて退けた項目（M 規則2）。
+// モーター2連率はここでは出走表の公式の値（入れ替えからの累計。オーナー 2026-12-07、docs/design/gold-best-of-six/result.md）。
+// 展示ST（前半・後半とも 1.0pt）・オリジナル展示の直線（1.0／2.0pt）・半周ラップ（約460R で母数不足）は
+// オーナー 2026-12-09「1と3は推奨通りで良い」（docs/design/gold-best-of-six/in-db-result.md）
+const NO_GOLD = new Set(["motor_2", "exh_st", "ox_straight", "ox_half_lap"]);
+
 export function bestBoats(metric, values, { finalRound = false } = {}) {
   const rule = BEST_RULES[metric];
   if (!rule) throw new Error(`bestBoats: 向きの決まっていない項目 ${metric}`);
   if (metric === "series_score" && finalRound) return new Set();
+  if (NO_GOLD.has(metric)) return new Set();
   const candidates = (values ?? [])
-    .filter((v) => !(metric === "exh_st" && v.flying))
     .map((v) => ({
       boat: v.boat,
       value: metric === "loc_win" && v.value === 0 ? null : v.value,

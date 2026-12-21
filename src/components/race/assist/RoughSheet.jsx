@@ -4,6 +4,12 @@ import { RoughSheetB1Section, RoughSheetManshuSection } from "./RoughSheetBars";
 import { sameClassLabel } from "../../../utils/assistModel";
 import { ASSIST_COPY } from "../../../data/thinkingAssistCopy";
 
+// 1着の1本目が注意度（母集団 F）のときは、会場の参考線も F（b1_f）で数える（同じ物差し、E-13 オーナー 12/9）
+function venueB1Rate(ic, venueB1, venueAll) {
+  const c = ic && venueB1 ? venueB1 : venueAll;
+  return c.b1_win / c.n;
+}
+
 /**
  * 堅い？荒れる？の材料のシート（TC-R1、FW-22）。1号艇の1着と万舟を、全国・級の並びが同じと類似レースで、
  * 全国の全レースと比べる（基準つきバー、D-21）。決めつけない
@@ -17,6 +23,7 @@ export default function RoughSheet({
   similar,
   similarFailed,
   venueAll,
+  venueB1,
   venueName,
   racecardStage,
   lineup,
@@ -34,7 +41,7 @@ export default function RoughSheet({
   const baseM = national.manshu / national.payout_known;
   const venue =
     venueAll?.n && venueAll.payout_known && venueName ? venueName : null;
-  const refB1 = venue ? venueAll.b1_win / venueAll.n : null;
+  const refB1 = venue ? venueB1Rate(ic, venueB1, venueAll) : null;
   const refM = venue ? venueAll.manshu / venueAll.payout_known : null;
   const scopeLabel = `${sameClassLabel(scope)} ${c.n.toLocaleString("ja-JP")}件${scope.few ? `・${ASSIST_COPY.roughFew}` : ""}`;
   const simLabel = similar

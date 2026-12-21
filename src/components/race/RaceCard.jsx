@@ -16,16 +16,8 @@ import { deriveRaceCardState, aiTabHref } from "./RaceCardState";
 import { trackEvent } from "../../utils/analytics";
 import { cautionClickEvent } from "../../utils/cautionEvents";
 
-const cardBorderStyle = (s) => {
-  if (s.showBadge) {
-    return {
-      borderLeft: `4px solid ${s.isHighVolatility ? "#c62828" : "#2e7d32"}`,
-    };
-  }
-  return s.inCautionLine
-    ? { borderLeft: `4px solid ${s.inCautionLine}` }
-    : undefined;
-};
+const cardBorderStyle = (s) =>
+  s.inCautionLine ? { borderLeft: `4px solid ${s.inCautionLine}` } : undefined;
 
 // 会場ページの塊（VenueRaceBlock）も使う。ボット向け HTML と同じ関数で番号と締切を書く（verify-bot-page-model）
 export function RaceNumber({ raceNumber }) {

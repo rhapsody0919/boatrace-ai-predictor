@@ -1,5 +1,5 @@
 // データ出走表の「調子（勝率Δ）」の行は「勝率の変化」（狭い幅は「勝率変化」）と呼び、「?」の題もそろえる。
-// 決まり手型の「?」には期間（過去90日）を書く（オーナー 2026-11-30 の行名の決定、G1 束6 ④b）
+// 決まり手型の行は2026-12-15に逃げ率・逃がし率の2行へ替えた（その「?」は data-race-table-nige-rows.spec.js が見る）
 import { test, expect } from "./fixtures.js";
 
 // data-race-table-period-notes と同じレース（録画あり）
@@ -33,7 +33,7 @@ for (const [width, visible] of [
   });
 }
 
-test("勝率の変化の「?」の題と、決まり手型の「?」の期間", async ({ page }) => {
+test("勝率の変化の「?」の題と、平均STの「?」", async ({ page }) => {
   await open(page, 1440);
   const popover = page.locator(".term-hint__popover");
 
@@ -42,13 +42,6 @@ test("勝率の変化の「?」の題と、決まり手型の「?」の期間", 
   await expect(popover).toContainText("勝率の変化とは");
   await expect(popover).toContainText("約90日前の全国勝率");
   await form.click();
-  await expect(popover).toHaveCount(0);
-
-  const tech = rowByFull(page, "決まり手型").locator(".term-hint__button");
-  await tech.click();
-  await expect(popover).toContainText("過去90日");
-  await expect(popover).not.toContainText("得意");
-  await tech.click();
   await expect(popover).toHaveCount(0);
 
   // 平均ST（公式）の「?」も、もう無い行名「選手調子」を指さない（ファン評価 2026-12-01 の P2）

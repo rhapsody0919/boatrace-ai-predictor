@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- モック（設計のみ。値・会場・時刻はサンプル）。実装では純関数が作ったモデルから、外枠の <div id="root"> の中へ入れる。
+     見出しと断りは画面と同じ文（下の [画面と同じ] の印は実装では画面の文字列を使う）。選手名・オッズ・払戻・着順は出さない。 -->
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>モック: 生の HTML の本文（サンプル値）</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.7 system-ui,sans-serif;margin:0;padding:12px;max-width:760px}
+.cap{font:12px monospace;opacity:.7;border-top:2px dashed gray;margin:28px 0 8px;padding-top:6px}
+.rb{border:1px solid gray;padding:4px 14px}.rb h1{font-size:20px}.rb h2{font-size:16px;margin-top:20px}
+.rb ul,.rb ol{padding-left:20px}.rb small{opacity:.75}
+</style></head><body>
+<p><b>サンプル値</b>（12/20 の開催場・数字は仮）。各枠が `#root` の中に入る生の本文。描画の後は React が置き換える。AI の見込みは<b>画面の初期表示と同じ「締切前の3件」</b>まで。</p>
+
+<div class="cap">/ （トップ）</div>
+<div class="rb" data-raw-body="top">
+<h1>📅 12月20日(日)  <small>[画面の h1 と同じ文]</small></h1>
+<h2>今日の開催場</h2>
+<ul>
+<li><a href="/venue/1">桐生</a> <small>一般戦</small></li>
+<li><a href="/venue/12">住之江</a> <small>G1 周年記念</small></li>
+<li><a href="/venue/24">大村</a> <small>一般戦</small></li>
+<li>…（開催場ごとに1行。材料が正常で0件なら「本日開催なし」。予想だけ無い朝は、開催場の一覧だけ出す）</li>
+</ul>
+<h2>今日の AI予想</h2>
+<ol>
+<li><a href="/race/2026-12-20-01-05?tab=aiPrediction">桐生 5R</a> 締切 12:35｜1着の見込みが最も高い艇: 1号艇（41%）</li>
+<li><a href="/race/2026-12-20-24-05?tab=aiPrediction">大村 5R</a> 締切 12:38｜2号艇（33%）</li>
+<li><a href="/race/2026-12-20-12-05?tab=aiPrediction">住之江 5R</a> 締切 12:40｜1号艇（38.2%）<small>※同率のため小数1桁</small></li>
+</ol>
+<p><small>[画面と同じ断り] 本サイトはAIによる予測情報を提供するもので、結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。</small></p>
+<p><a href="/today">今日のデータ一覧</a>｜<a href="/ai-prediction">AI予想の仕組みと成績</a></p>
+</div>
+
+<div class="cap">/today</div>
+<div class="rb" data-raw-body="today">
+<h1>[画面の定数 H1 と同じ文]</h1>
+<h2>昨日の答え合わせ <small>（別設計。承認された場合だけ。数字・文は共通の純関数の出力）</small></h2>
+<p>…</p>
+<h2>今日の開催場</h2><p>…（トップと同じ）</p>
+<h2>今日の AI予想</h2><p>…（トップと同じ3件）</p>
+<p><small>[画面と同じ断り]</small></p>
+</div>
+
+<div class="cap">/venue/1 ― その会場の各レース（画面の各レースの枠と同じ）</div>
+<div class="rb" data-raw-body="venue">
+<h1>[会場ページの画面の h1 と同じ文]</h1>
+<ol>
+<li><a href="/race/2026-12-20-01-01?tab=aiPrediction">1R</a> 締切 10:55｜1号艇（41%）</li>
+<li>…（12Rまで。中止・欠場・見込みの無いレースは出さない）</li>
+</ol>
+<p><a href="/venue/2">戸田</a>｜<a href="/today">今日の開催場の一覧</a></p>
+<p><small>[会場の画面の断り] AI の見込みで、結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。</small></p>
+</div>
+</body></html>

@@ -130,3 +130,26 @@
     font-size: var(--font-size-lg);
   }
 }
+
+/* 読み込み中の値の欄の薄い帯（高さ 1em・幅 3.5em）。控えめな明滅は1つだけで、動きを減らす設定では止める */
+.racer-summary__loading-bar {
+  display: inline-block;
+  width: 3.5em;
+  height: 1em;
+  vertical-align: middle;
+  border-radius: var(--radius-sm);
+  background: var(--surface-page);
+  animation: racer-summary-loading-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes racer-summary-loading-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .racer-summary__loading-bar {
+    animation: none;
+  }
+}

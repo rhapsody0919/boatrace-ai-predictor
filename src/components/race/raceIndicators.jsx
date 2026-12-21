@@ -8,6 +8,7 @@
  * 行の定義は raceIndicatorsRowDefs*.jsx に分け、buildRowDefs が順に並べる
  */
 import { bestOf } from "../../utils/bestOf";
+import { formatSigned } from "../../pure/dataFormat.js";
 import {
   byBoat,
   toNumber,
@@ -62,6 +63,7 @@ export {
 // 6艇の上位2・下位2の印を付ける種別（意味づけ 2026-11-26）。上位・下位で1着に差が出ると検証した物だけ
 // （周回＝一周・半周ラップとまわり足。docs/knowledge/stat-findings.md 22行）。直線は効き目が確かめられず付けない（同 27行）
 const TIER_KINDS = ["一周", "半周ラップ", "まわり足"];
+const GOLD_KINDS = ["一周", "まわり足"];
 
 export function buildOriginalExhibitionRows(t, originalExhibition) {
   const byBoat = originalExhibition?.byBoat ?? {};
@@ -72,14 +74,15 @@ export function buildOriginalExhibitionRows(t, originalExhibition) {
       shortLabel,
       // 発走の直前に出る値なので直前情報タブへ（展示タイムと同じ扱い）
       category: "beforeInfo",
-      // 金枠も効き目を確かめた種別だけ（直線は値だけ。plan.md §14 の色の決まり、意味づけ 2026-11-30）
-      best: TIER_KINDS.includes(kind)
+      // 金枠も効き目を確かめた種別だけ（直線は値だけ。plan.md §14 の色の決まり、意味づけ 2026-11-30）。
+      // 半周ラップは測る会場が少なく、金の効き目を確かめるだけの数が無い（約460R、M 規則2、オーナー 2026-12-09）ので値だけ
+      best: GOLD_KINDS.includes(kind)
         ? bestOf(candidates, "min", { digits: 2 })
         : null,
       tiers: TIER_KINDS.includes(kind)
         ? rankTiers(candidates, "min", { digits: 2 })
         : null,
-      // 6艇の位置の図（型3）に渡す値。展示タイムの行（rowFromIndicator）の values と同じ形: 艇番 → { value }
+      // 値の下の「一番速い艇との差」に使う値。展示タイムの行（rowFromIndicator）の values と同じ形: 艇番 → { value }
       values: new Map(candidates.map((c) => [c.boat, { value: c.value }])),
       formatValue,
       render: (p) => {
@@ -110,7 +113,6 @@ function buildRowDefs({
   players,
   analysis,
   pending = {},
-  motorDeepLink = null,
   originalExhibition = null,
   entryWeights = null,
   // 級別の後ろに付けるバッジ（F・L数、BOA-638）。(p) => ReactNode。一覧カードの出走表は渡さない
@@ -121,7 +123,6 @@ function buildRowDefs({
     players,
     analysis,
     pending,
-    motorDeepLink,
     entryWeights,
     gradeBadge,
   });
@@ -270,14 +271,14 @@ function courseDiffOf(row) {
   const tone = { good: " ind-good", bad: " ind-bad" }[toneOf(dir, "high")] ?? "";
   return (
     <span className={`drt-sub drt-course-diff${tone}`} data-tone={toneOf(dir, "high") ?? "plain"}>
-      {`${diff > 0 ? "+" : ""}${diff}pt`}
+      {`${formatSigned(diff, 0)}pt`}
     </span>
   );
 }
 
 /**
  * 想定コース1着率の行（BOA-1296、spec §1.5）。率は整数%、下に 1着数/進入数。
- * reliability: "warn" は灰の字と ⚠、"none"（10走未満）は「—」と N走。金枠は "ok" の艇だけを候補にする。
+ * reliability: "warn" は灰の字と ⚠、"none"（10走未満）は「—」と N走。金枠は付けない（M 規則2）。
  * 取得中はほかの行と同じ読み込みの印、失敗は「—」（0% を出さない）
  */
 function buildExpectedCourseWinRateRow(t, { status, rows }) {
@@ -292,13 +293,9 @@ function buildExpectedCourseWinRateRow(t, { status, rows }) {
     wrapNote: true,
     // 旧い行の「超展開データ」（枠番で数える会場の集計）へは送らない。値の元は枠別情報タブの6艇の表
     tab: null,
-    best: bestOf(
-      [...byBoat.values()]
-        .filter((r) => r.reliability === "ok")
-        .map((r) => ({ boat: r.boat, value: r.winRate })),
-      "max",
-      { digits: 0 },
-    ),
+    // 金枠は付けない。違うコースの率を横に並べて1位を取るので、金の94〜96%が1号艇で「1号艇」の言い換えになる
+    // （M 規則2、オーナー 2026-12-07、docs/design/gold-best-of-six/result.md）。全国の同じコースとの差（courseDiffOf）は残す
+    best: new Set(),
     render: (p) => {
       if (status === "loading")
         return <span className="drt-skeleton" aria-hidden="true" />;

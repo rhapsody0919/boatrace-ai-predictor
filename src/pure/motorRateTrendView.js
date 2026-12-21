@@ -49,3 +49,20 @@ export function dotIndexes(xs, minGap) {
   });
   return out;
 }
+
+/**
+ * 日ごとの点の図（展示タイム）の横軸の目盛りを打つ番号。月の変わった最初の点に打ち、隣の目盛りと minGap より近ければ落とす。
+ * 先頭の点は必ず打つ（点が多い図で、行の番号の真ん中の1つだけでは時期が読めない。ファン評価 12/7）
+ * @param {string[]} dates 各点の日（MM-DD、古い順）
+ * @param {number[]} xs 各点の横の位置（小さい順）
+ * @param {number} minGap 目盛りの間の最小の幅
+ * @returns {number[]}
+ */
+export function monthTickIndexes(dates, xs, minGap) {
+  const out = [];
+  dates.forEach((d, i) => {
+    const first = i === 0 || d.slice(0, 2) !== dates[i - 1].slice(0, 2);
+    if (first && (out.length === 0 || xs[i] - xs[out[out.length - 1]] >= minGap)) out.push(i);
+  });
+  return out;
+}

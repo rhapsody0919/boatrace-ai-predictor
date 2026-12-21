@@ -7,7 +7,7 @@ import "./MotorStatBadgeRow.css";
  * 2種類の表示に使う。会場公式サイトの公開項目差により値が欠けることがあるため、
  * badgesが空なら何も描画しない
  */
-export default function MotorStatBadgeRow({ icon, label, badges }) {
+export default function MotorStatBadgeRow({ icon, label, badges, hint = null }) {
   if (badges.length === 0) return null;
 
   return (
@@ -15,6 +15,8 @@ export default function MotorStatBadgeRow({ icon, label, badges }) {
       <span className="motor-stat-badge-row-label">
         {icon} {label}
       </span>
+      {/* 「?」は名前の外（名前の字を変えない） */}
+      {hint}
       <div className="motor-stat-badge-row-badges">
         {badges.map((badge) => (
           <span key={badge.key} className="motor-stat-badge-row-badge">

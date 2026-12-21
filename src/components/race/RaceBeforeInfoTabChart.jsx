@@ -14,6 +14,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import BandWrapAxisTick from "../BandWrapAxisTick";
+import { useMinWidth } from "../../hooks/useMinWidth";
 import { BOAT_COLORS } from "../../utils/colors";
 import { toNumber } from "./raceIndicators";
 import { bestOf } from "../../utils/bestOf";
@@ -62,9 +63,11 @@ function buildExhibitionLeadData(exhibitionChartData) {
 }
 
 // 棒の上の値ラベル。最速の艇だけ金の薄い塗り＋枠（.ind-best と同じトークン）と太字、
-// その上に「最速」の文字を重ねる。SVG なので CSS のクラスでなく属性で描く
+// その上に「最速」の文字を重ねる。SVG なので CSS のクラスでなく属性で描く。
+// 小さい字（「最速」・軸の艇名）は PC（1200px 以上）で 13px（オーナー承認 2026-12-09 の字の段）、スマホは 11px のまま。
+// PC は字が大きい分、「最速」を 2px 上げ、図の上の余白も広げる（値の枠と詰まらず、図の上端で切れない。visual-designer 12/13）
 const makeExhibitionLabelRenderer =
-  (exhibitionLeadData, fastestBoats, t) =>
+  (exhibitionLeadData, fastestBoats, t, pc) =>
   ({ x, y, width, index }) => {
     const d = exhibitionLeadData[index];
     if (!d || !d.timeLabel) return null;
@@ -98,9 +101,9 @@ const makeExhibitionLabelRenderer =
         {fastest && (
           <text
             x={cx}
-            y={y - 26}
+            y={y - (pc ? 28 : 26)}
             textAnchor="middle"
-            fontSize={11}
+            fontSize={pc ? 13 : 11}
             fontWeight={700}
             fill="var(--brand-accent-primary)"
           >
@@ -111,20 +114,28 @@ const makeExhibitionLabelRenderer =
     );
   };
 
-function ExhibitionBarChart({ t, exhibitionLeadData, renderExhibitionLabel }) {
+function ExhibitionBarChart({
+  t,
+  exhibitionLeadData,
+  renderExhibitionLabel,
+  pc,
+}) {
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    // PC は左のスタート展示と同じ高さまでカードの CSS が伸ばす（220px は下限）。スマホは固定
+    <ResponsiveContainer width="100%" height={pc ? "100%" : 220} minHeight={220}>
       <BarChart
         data={exhibitionLeadData}
         // 上の余白は「最速」の印と値の枠のぶん（以前は 20）
-        margin={{ top: 36, right: 16, left: 0, bottom: 5 }}
+        margin={{ top: pc ? 40 : 36, right: 16, left: 0, bottom: 5 }}
       >
         {/* 横の補助線は出さない。縦軸の数字が無く（下の YAxis hide）意味を持たず、
             「最速」の印に重なっていた（PR #1193 ファン評価1周目） */}
         <XAxis
           dataKey="name"
           interval={0}
-          tick={(props) => <BandWrapAxisTick {...props} fontSize={11} />}
+          tick={(props) => (
+            <BandWrapAxisTick {...props} fontSize={pc ? 13 : 11} />
+          )}
         />
         {/* 縦軸は「最も遅い艇との差」で、目盛りの数字そのものに
             意味が無いので出さない。実タイムは棒の上に出す */}
@@ -138,7 +149,9 @@ function ExhibitionBarChart({ t, exhibitionLeadData, renderExhibitionLabel }) {
             t("beforeInfo.exhibitionChartTitle"),
           ]}
         />
-        <Bar dataKey="lead" radius={[4, 4, 0, 0]}>
+        {/* 棒の描画アニメーションは止める。親が再描画されるたび（選手ごとの取得が1本届くたび）に最初からやり直され、
+            その間「最速」の印と値のラベルが消える（遅れて届く取得の再描画で PC の字の試験が落ちた。2026-12-17） */}
+        <Bar dataKey="lead" radius={[4, 4, 0, 0]} isAnimationActive={false}>
           {/* 数値は 13px。広い画面で棒の幅が約200pxあるのに 11px で釣り合わなかった（BOA-613） */}
           <LabelList dataKey="timeLabel" content={renderExhibitionLabel} />
           {exhibitionLeadData.map((d) => (
@@ -162,6 +175,7 @@ function ExhibitionBarChart({ t, exhibitionLeadData, renderExhibitionLabel }) {
 
 export default function RaceBeforeInfoTabChart({ sortedPlayers, analysis }) {
   const { t } = useTranslation();
+  const pc = useMinWidth(1200);
   const exhibitionChartData = buildExhibitionChartData(
     sortedPlayers,
     analysis.exhibitionTime,
@@ -176,6 +190,7 @@ export default function RaceBeforeInfoTabChart({ sortedPlayers, analysis }) {
     exhibitionLeadData,
     fastestBoats,
     t,
+    pc,
   );
   return (
     <section className="rbi-card rbi-chart-card">
@@ -191,6 +206,7 @@ export default function RaceBeforeInfoTabChart({ sortedPlayers, analysis }) {
             t={t}
             exhibitionLeadData={exhibitionLeadData}
             renderExhibitionLabel={renderExhibitionLabel}
+            pc={pc}
           />
           <p className="rbi-chart-note">
             {t("beforeInfo.exhibitionChartNote")}

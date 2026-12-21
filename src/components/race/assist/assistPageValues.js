@@ -2,7 +2,6 @@
  * 思考アシストのページの本体で組む値（hooks なし）。データ・状態から、ヘッダー・買い目・オッズ・シート・案内の段の値を出す。
  * src/pages/ThinkingAssistPage.jsx から本文を変えずに移した（振る舞いは変えない）。utils と文言を読むので src/pure ではなくここに置く
  */
-import { isInCautionEnabled } from "../../../config/featureFlags";
 import { ASSIST_COPY } from "../../../data/thinkingAssistCopy";
 import {
   ASSIST_BET_TYPES,
@@ -17,6 +16,7 @@ import {
   roughWithInCaution,
   similarSummary,
 } from "../../../utils/assistModel";
+import { b1Cell } from "../../../pure/predictionAssistScope.js";
 import {
   b1Usual,
   factsScopeLabel,
@@ -38,8 +38,8 @@ import {
   placeAxisOf,
 } from "../../../pure/predictionAssistState";
 
-/** 券種で比べる（同じ候補）の行（承認モック 画面1） */
-function buildCompareRows(state, data, bets) {
+/** 券種で比べる（同じ候補）の行（承認モック 画面1）。/my のレースボードの買い目の部品でも使う */
+export function buildCompareRows(state, data, bets) {
   return ASSIST_BET_TYPES.map((t) => {
     const tk = expandTickets(state.bets, data.absentBoats, t.legs, t.ordered);
     const o = data.odds.data?.byType?.[t.id]?.odds ?? null;
@@ -102,8 +102,8 @@ function buildTheoryCtx(c) {
   };
 }
 
-// 欠場で外した組の知らせ・オッズが無いときの文・取得に失敗した部分の知らせ
-function betNotes(state, data, betType, tickets) {
+// 欠場で外した組の知らせ・オッズが無いときの文・取得に失敗した部分の知らせ（/my のレースボードの買い目の部品でも使う）
+export function betNotes(state, data, betType, tickets) {
   // 欠場の艇は候補から外して数える（D-38）。欠場が分かる前に組んだ組は外したことを1行で知らせる
   const removedBoats = data.absentBoats.filter((b) =>
     [1, 2, 3].slice(0, betType.legs).some((k) => state.bets[k].has(b)),
@@ -159,12 +159,12 @@ export function assistRoughOf(c) {
   const { placeAuto, placeAxis } = placeAxisOf(state, data.absentBoats);
   const placeF = winFollowers(vaScenario, placeAxis);
   const venueAll = anyCell(data.scenario.va.data);
-  // BOA-822（機能フラグの側）: 1着のバーはイン崩れ注意度の裏返し。案内（guideSteps）・カード・シートで同じ値を使う
-  const inCautionMode = isInCautionEnabled();
-  const inCaution = inCautionMode ? (race?.inCaution ?? null) : null;
-  const rough = inCautionMode
-    ? roughWithInCaution(roughCard(scope, national), inCaution)
-    : roughCard(scope, national);
+  // 会場の型と会場の参考線の1号艇の1着は母集団 F で数える（E-13、オーナー 12/9）。範囲の件数の札・万舟は S のまま
+  const venueB1 = b1Cell(data.scenario.va.data);
+  const nationalB1 = b1Cell(data.scenario.na.data);
+  // BOA-822: 1着のバーはイン崩れ注意度の裏返し。案内（guideSteps）・カード・シートで同じ値を使う。
+  const inCaution = race?.inCaution ?? null;
+  const rough = roughWithInCaution(roughCard(scope, national), inCaution);
   const lineup = classLineup(today?.classes, 1);
   const similar = v16Off ? null : similarSummary(data.similar.data?.similar);
   const similarFailed = !v16Off && data.similar.status === "error";
@@ -175,7 +175,8 @@ export function assistRoughOf(c) {
     placeAxis,
     placeF,
     venueAll,
-    inCautionMode,
+    venueB1,
+    nationalB1,
     inCaution,
     rough,
     lineup,

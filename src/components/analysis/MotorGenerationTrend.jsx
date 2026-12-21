@@ -38,14 +38,21 @@ const dayDiff = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(
 // nowHint: 今の値の「?」に出す文（元の注記と同じ条件。clipped＝入れ替えで期間を限った、rowClick＝行を押すと推移が出る、
 // best＝ベージュの地がある）。どれも無ければ「?」を出さない（ファン評価 12/01: 過去・入れ替え前のレースで画面と食い違った）
 function nowHintValues(t, nowHint) {
-  const keys = ["clipped", "rowClick", "best"].filter((k) => nowHint?.[k]);
-  return keys.length ? Object.fromEntries(["clipped", "rowClick", "best"].map((k) => [k, nowHint?.[k] ? t(`analysis.motor.genTrend.nowHint.${k}`) : ""])) : null;
+  // clipped・rowClick・best は専用の文、parts（交換Nの数え方）・power（機力指数の意味）は一覧の下の注記と同じ文を引く
+  // （オーナー 2026-12-15「モータータブは文字が多い」で画面の段落から「?」へ移した）。「?」の中の順もこの並び
+  const lookup = { clipped: "genTrend.nowHint.clipped", rowClick: "genTrend.nowHint.rowClick", best: "genTrend.nowHint.best", parts: "partsCountNote", power: "powerIndexNote" };
+  const keys = Object.keys(lookup);
+  // 注記の頭の絵文字（💡）は「?」の中の文の途中に残るので外す
+  const text = (k) => t(`analysis.motor.${lookup[k]}`).replace(/^💡\s*/u, "");
+  return keys.some((k) => nowHint?.[k]) ? Object.fromEntries(keys.map((k) => [k, nowHint?.[k] ? text(k) : ""])) : null;
 }
 
-export function MotorViewHead({ view, setView, metric, nowHint = null }) {
+// 題の行。今の値（一覧）と推移は縦に両方出すので、2択の札は無い（オーナー 2026-12-12）。推移の題は .trc-head（推移の図の共通の見出し）、
+// 今の値の題は同じ見た目の mtc-now-head
+export function MotorViewHead({ view, metric, nowHint = null }) {
   const { t } = useTranslation();
   return (
-    <div className="trc-head mtc-head">
+    <div className={`${view === "now" ? "mtc-now-head" : "trc-head"} mtc-head`}>
       {/* 見出しは短くし、出どころ・数え方は横の札（6字以内）。375px で2行に折れない（取りまとめ 12/01、オーナー「この形で入れる」）。
           長い名（genTrend.title）は図の読み上げの名に残す */}
       <p className="trc-title">{t(view === "now" ? "analysis.motor.genTrend.nowTitle" : `analysis.motor.genTrend.titleShort.${metric}`)}</p>
@@ -63,13 +70,6 @@ export function MotorViewHead({ view, setView, metric, nowHint = null }) {
           })}
         />
       )}
-      <span className="trc-tabs" role="group" aria-label={t("analysis.motor.genTrend.viewLabel")}>
-        {["now", "trend"].map((v) => (
-          <button key={v} type="button" className="trc-tab mtc-tab" aria-pressed={view === v} onClick={() => setView(v)}>
-            {t(`analysis.motor.genTrend.view.${v}`)}
-          </button>
-        ))}
-      </span>
     </div>
   );
 }
@@ -156,7 +156,7 @@ function TrendEmpty({ rows, data, metric, today, onShowNow }) {
   );
 }
 
-function TrendBody({ rows, data, series, metric, today, selected, onSelect, venueCode }) {
+function TrendBody({ rows, data, series, metric, today, selected, onSelect, venueCode, fit }) {
   const { t } = useTranslation();
   const selRow = rows.find((r) => r.boat_number === selected);
   const selRuns = data.runsByMotor[selRow?.motor_number] ?? [];
@@ -174,7 +174,7 @@ function TrendBody({ rows, data, series, metric, today, selected, onSelect, venu
   return (
     <div className="race-split trc-split">
       <div className="race-split__main">
-        <MotorTrendChart seriesByBoat={series} metric={metric} selected={selected} generationStart={data.generationStart} today={today} renderTip={isExDiff(metric) ? null : renderTip} finalLabels={finalLabels} />
+        <MotorTrendChart seriesByBoat={series} metric={metric} selected={selected} generationStart={data.generationStart} today={today} renderTip={isExDiff(metric) ? null : renderTip} finalLabels={finalLabels} fit={fit} />
       </div>
       <div className="race-split__side">
         <BoatMotorPicker rows={rows} series={series} runsByMotor={data.runsByMotor} selected={selected} onSelect={onSelect} metric={metric} />
@@ -191,7 +191,7 @@ function TrendBody({ rows, data, series, metric, today, selected, onSelect, venu
 /**
  * @param {{gen: {status: "idle"|"loading"|"ok"|"error", data: object|null}}} props gen は入口の useMotorGenerationRuns の結果
  */
-export default function MotorGenerationTrend({ gen, venueCode, raceId, rows, metric, onShowNow, focusedBoat, onFocusBoat }) {
+export default function MotorGenerationTrend({ gen, venueCode, raceId, rows, metric, onShowNow, focusedBoat, onFocusBoat, fit = false }) {
   const { t } = useTranslation();
   const [localBoat, setLocalBoat] = useState(null);
   const sorted = [...rows].filter((r) => Number.isInteger(r.motor_number)).sort((a, b) => a.boat_number - b.boat_number);
@@ -206,7 +206,7 @@ export default function MotorGenerationTrend({ gen, venueCode, raceId, rows, met
       {(status === "loading" || status === "idle") && <p className="trc-note">{t("analysis.loading")}</p>}
       {status === "error" && <InlineFetchError />}
       {status === "ok" && series.size === 0 && <TrendEmpty rows={sorted} data={data} metric={metric} today={today} onShowNow={onShowNow} />}
-      {series.size > 0 && <TrendBody rows={sorted} data={data} series={series} metric={metric} today={today} selected={selected} onSelect={pick} venueCode={venueCode} />}
+      {series.size > 0 && <TrendBody rows={sorted} data={data} series={series} metric={metric} today={today} selected={selected} onSelect={pick} venueCode={venueCode} fit={fit} />}
     </div>
   );
 }

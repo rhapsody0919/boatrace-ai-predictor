@@ -1,0 +1,28 @@
+/* pc: 開いた一覧をカードの中で縦に送る（隣の高さにそろえる。1列のスマホは変えない）
+   TodayFold.jsx の送る箱（PC で2列以上に並ぶときだけ付く .today-fold--scroll）。親の grid を stretch にし、開いたカードを
+   flex の縦並びにして、一覧を隣の高さまで・最低 20rem で送る（両方開いたときは両方が 20rem で止まる）。
+   ::details-content が使えない古い版は、送らず今の開き方（伸びる）のまま */
+.today-fold__hint { margin: 0.3rem 0 0; font-size: var(--font-size-xs); color: var(--text-secondary); text-align: center; }
+.today-fold__close {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 0.2rem;
+  border: 0; background: none; font: inherit; font-size: var(--font-size-sm); font-weight: 700; text-decoration: underline;
+  color: var(--text-primary); cursor: pointer;
+}
+@supports selector(::details-content) {
+  .today-fold--scroll[open] { display: flex; flex-direction: column; flex: 1 1 0; }
+  .today-fold--scroll[open]::details-content { display: flex; flex-direction: column; flex: 1 1 0; }
+  /* 開いたら見出しの行は消し、「閉じる」を一覧の下に置く（一覧を送り切らなくても閉じられる） */
+  .today-fold--scroll[open] > summary { display: none; }
+  .today-fold__box {
+    flex: 1 1 0; height: 0; min-height: 20rem; overflow-y: auto; margin: 0;
+    scrollbar-color: var(--text-secondary) var(--surface-card);
+    /* 下端のぼかし（まだ続く合図）。背景色を重ねず mask にする（ダークで継ぎ目が出ない） */
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+  }
+  .today-fold__box--end { -webkit-mask-image: none; mask-image: none; }
+  .today-fold__box:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+}
+@supports not selector(::details-content) {
+  .today-fold__hint, .today-fold__close { display: none; }
+}

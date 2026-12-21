@@ -24,3 +24,8 @@
   font-size: var(--font-size-sm);
   color: var(--text-secondary);
 }
+
+.motor-record-stat-sub {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}

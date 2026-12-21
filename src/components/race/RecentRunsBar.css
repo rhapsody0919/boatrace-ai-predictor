@@ -58,9 +58,7 @@ button.rrb-item {
   cursor: pointer;
 }
 
-.rrb-item.is-selected {
-  border-color: var(--brand-accent-secondary);
-}
+/* 選んだ走の印は共通の .ind-selected（src/styles/indicators.css、M 規則3）。副色の枠はやめた */
 
 /* タイルのいちばん上の月日（BOA-604） */
 .rrb-date {

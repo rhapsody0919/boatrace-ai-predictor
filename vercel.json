@@ -131,6 +131,22 @@
       "schedule": "10 16 * * *"
     },
     {
+      "path": "/api/cron/racer-st-ranking",
+      "schedule": "10 21 * * *"
+    },
+    {
+      "path": "/api/cron/racer-st-ranking",
+      "schedule": "40 21 * * *"
+    },
+    {
+      "path": "/api/cron/racer-recent-form",
+      "schedule": "20 21 * * *"
+    },
+    {
+      "path": "/api/cron/racer-recent-form",
+      "schedule": "50 21 * * *"
+    },
+    {
       "path": "/api/cron/racer-profiles",
       "schedule": "*/10 18-20 1 * *"
     },
@@ -173,6 +189,18 @@
     {
       "path": "/api/cron/boatcast-oriten-backfill",
       "schedule": "*/5 14-20 * * *"
+    },
+    {
+      "path": "/api/cron/beforeinfo-backfill",
+      "schedule": "*/5 13-19 * * *"
+    },
+    {
+      "path": "/api/cron/racelist-backfill",
+      "schedule": "*/5 16-17 * * *"
+    },
+    {
+      "path": "/api/cron/raceresult-backfill",
+      "schedule": "*/5 18-19 * * *"
     },
     {
       "path": "/api/cron/boatcast-motor-start",
@@ -237,6 +265,14 @@
     {
       "path": "/api/cron/tide-table",
       "schedule": "10 21 * * *"
+    },
+    {
+      "path": "/api/cron/slit-course-daily",
+      "schedule": "50 22 * * *"
+    },
+    {
+      "path": "/api/cron/slit-course-daily",
+      "schedule": "50 3 * * *"
     },
     {
       "path": "/api/cron/racer-course-technique-stats",
@@ -305,6 +341,14 @@
     {
       "path": "/api/cron/in-caution-dispatch",
       "schedule": "30 17 * * *"
+    },
+    {
+      "path": "/api/cron/outer-alert-dispatch",
+      "schedule": "40 22 * * *"
+    },
+    {
+      "path": "/api/cron/outer-alert-dispatch",
+      "schedule": "10 23 * * *"
     },
     {
       "path": "/api/cron/db-apply-dispatch",
@@ -402,7 +446,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
   ],
@@ -430,7 +474,7 @@
     {
       "source": "/",
       "missing": [
-        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot).*" }
+        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot|ExaSearchBot).*" }
       ],
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, s-maxage=0" },
@@ -441,7 +485,7 @@
     {
       "source": "/venue/((?:[1-9]|1\\d|2[0-4]))",
       "missing": [
-        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot).*" }
+        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot|ExaSearchBot).*" }
       ],
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, s-maxage=0" },
@@ -452,7 +496,7 @@
     {
       "source": "/((?:en|zh-TW|ko)/?)",
       "missing": [
-        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot).*" }
+        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot|ExaSearchBot).*" }
       ],
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, s-maxage=0" },
@@ -463,7 +507,7 @@
     {
       "source": "/((?:en|zh-TW|ko)/venue/(?:[1-9]|1\\d|2[0-4]))",
       "missing": [
-        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot).*" }
+        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot|ExaSearchBot).*" }
       ],
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, s-maxage=0" },
@@ -474,7 +518,7 @@
     {
       "source": "/today",
       "missing": [
-        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot).*" }
+        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot|ExaSearchBot).*" }
       ],
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, s-maxage=0" },
@@ -485,7 +529,7 @@
     {
       "source": "/((?:(?:en|zh-TW|ko)/)?race/\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2})",
       "missing": [
-        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot).*" }
+        { "type": "header", "key": "user-agent", "value": ".*(?:GPTBot|ClaudeBot|PerplexityBot|facebookexternalhit|Twitterbot|OAI-SearchBot|ChatGPT-User|Claude-SearchBot|Claude-User|Perplexity-User|Google-GeminiNotebook|bingbot|Applebot|DuckDuckBot|ExaSearchBot).*" }
       ],
       "headers": [
         { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate, s-maxage=0" },
@@ -494,7 +538,7 @@
       ]
     },
     {
-      "source": "/((?:en|zh-TW|ko)/race/.*)",
+      "source": "/((?:en|zh-TW|ko)/(?:race/.*|venue/.*|(?:venues|guide|blog)(?:/.*)?))",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]

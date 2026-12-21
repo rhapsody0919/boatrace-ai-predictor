@@ -580,9 +580,8 @@
   cursor: pointer;
 }
 
+/* 選んだ艇の印は共通の .ind-selected（src/styles/indicators.css、M 規則3）。情報色の枠はやめた。角だけここで丸める */
 .ta-boat-btn[aria-current="true"] {
-  outline: 2px solid var(--color-info-text);
-  outline-offset: -2px;
   border-radius: var(--radius-sm);
 }
 
@@ -953,6 +952,17 @@
   gap: var(--spacing-2);
 }
 
+.ta-radio__item {
+  white-space: nowrap;
+}
+
+/* .ta-calc input の幅（8em）がラジオにも効き、丸と文字の間が空いて「?」が次の行へ落ちた（ファン評価 12/16） */
+.ta-radio input[type="radio"] {
+  width: auto;
+  padding: 0;
+  border: 0;
+}
+
 .ta-radio label {
   display: inline-flex;
   align-items: center;
@@ -1187,8 +1197,14 @@
 
 .ta-band-few {
   grid-column: 3 / 5;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: normal;
+}
+
+/* 今日の帯は金を混ぜた地で、--text-muted はライトで地に 4.2:1 しかない。この行だけ本文の色を15%混ぜて 4.5:1 を保つ
+   （窓口 2026-12-10）。--text-secondary にするとダークで本文と 1.4:1 になり、薄くしたと分からない（オーナー 2026-12-09） */
+.ta-band-today .ta-band-few {
+  color: color-mix(in srgb, var(--text-muted) 85%, var(--text-primary));
 }
 
 .ta-band-nat {
@@ -2104,7 +2120,7 @@
 /* 1着以外を選んだときの「人気（1着）」。着順の違う数字を取り違えないよう主従を分ける（デザイナー役 P2-5） */
 .ta-num-muted,
 .ta-num-muted b {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: var(--font-weight-normal);
 }
 
@@ -2172,10 +2188,16 @@
   font-weight: var(--font-weight-bold);
 }
 
-.ta-axis-pick {
-  display: grid;
+/* 6艇の6列（艇の数で決まり、データで変わらない）。右の面のマスも同じ6列（固定列のグリッドを増やさない） */
+.ta-axis-pick,
+.ta-rail-bet .ta-ms,
+.ta-rail-bet .ta-ms.is-unordered {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--spacing-1);
+}
+
+.ta-axis-pick {
+  display: grid;
   padding: var(--spacing-1);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
@@ -2533,5 +2555,269 @@
   .ta-linkish,
   .ta-feat-item .ta-tag {
     font-size: var(--font-size-sm);
+  }
+}
+
+/* PC（1200px 以上）の字の段は design-tokens.css の共通の値で当たる（2026-12-09 にここの差し替えをやめた）。
+   盤が左に寄る並びは変えない（オーナー承認 2026-12-08） */
+@media (min-width: 1200px) {
+  /* 堅い？荒れる？の棒の点線の下の名前（「全国」）は BaselineBar.css が 10px を直に持つので、ここだけ 13px へ。
+     名前は棒の下 12px に置くので、行の下の空きも字の大きさの差（3px）だけ足す */
+  .ta-page .baseline-bar-base-label {
+    font-size: var(--font-size-pc-note);
+  }
+
+  .ta-page .baseline-bar--labeled {
+    padding-bottom: 15px;
+  }
+}
+
+/* 思考アシストの PC 案A（オーナー 2026-12-09、骨組みは共有ノート pc-zero/assist）: 1200px 以上は上の段を詰め、6艇の図を最初の画面に上げる。
+   - 堅い？荒れる？: 2本の棒を横に並べ、棒ごとの範囲と件数は名前の下に残す。級の並びの絵は「材料を見る」の先（シート）に任せ、
+     注（今日の値の例）は残す（呼び名の近くに出す、オーナー 2026-10-08）
+   - レンズの下: 問いとヒントを1行に */
+@media (min-width: 1200px) {
+  .ta-rough-btn.ta-rough-btn--scoped {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    column-gap: var(--spacing-6);
+  }
+
+  .ta-rough-btn--scoped > .baseline-bar {
+    grid-column: auto;
+    grid-row: 1;
+    /* 棒の行は 458px より伸ばさない（差が読みにくくなる。BOA-880 の layout の試験の ROUGH_BAR_ROW_MAX） */
+    max-width: 458px;
+    grid-template-columns: max-content minmax(120px, 1fr) auto;
+  }
+
+  .ta-rough-btn .ta-rough-scope {
+    white-space: nowrap;
+  }
+
+  .ta-rough-btn > .ta-rough-foot {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .ta-rough-btn .ta-rough-lineup {
+    display: none;
+  }
+
+  .ta-lens {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "tabs tabs guide"
+      "q hint hint";
+    align-items: center;
+  }
+
+  .ta-lens .ta-hint {
+    padding-top: var(--spacing-1-5);
+    padding-left: var(--spacing-4);
+  }
+}
+
+/* 見出し（会場・R・番組・締切｜風・波・気温）を1行に（本文 1152〜1200px に入る） */
+@media (min-width: 1200px) {
+  .ta-header {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--spacing-5);
+  }
+
+  .ta-header > :not(.ta-header-row, .ta-header-sub) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 思考アシストの PC 案A（オーナー 2026-12-09、骨組みは共有ノート pc-zero/assist）。1440px 以上は本文（上限 1200）＋右に買い目の面
+   （minmax(320px, 1fr)）、中身の幅はレース詳細と同じ min(画面−80px, 1472px)（1800px 以上は 1816px）。下の帯は出さない。
+   包み（.ta-pc）は幅で変えず、1439px 以下は無いのと同じ（display: contents） */
+.ta-pc,
+.ta-pc__main {
+  display: contents;
+}
+
+@media (min-width: 1440px) {
+  .ta-page {
+    max-width: min(calc(100vw - 80px), 1472px);
+    margin: 0 auto;
+  }
+
+  .ta-pc {
+    display: grid;
+    grid-template-columns: minmax(0, 1200px) minmax(320px, 1fr);
+    column-gap: var(--spacing-6);
+    align-items: start;
+  }
+
+  .ta-pc--no-rail {
+    grid-template-columns: minmax(0, 1200px);
+  }
+
+  .ta-pc__main {
+    display: block;
+    grid-column: 1;
+    min-width: 0;
+  }
+
+  /* 面は aside ごと貼り付ける。溢れたら面の中で縦にスクロール */
+  .ta-pc__rail {
+    grid-column: 2;
+    min-width: 0;
+    position: sticky;
+    top: calc(var(--ta-sticky-top, 0px) + 12px);
+    max-height: calc(100vh - var(--ta-sticky-top, 0px) - 24px);
+    overflow-y: auto;
+    margin-top: var(--spacing-3);
+  }
+
+  /* 6艇の図は 528px を下回らない（1440px で 528｜464。1600px 以上は 1:1 に戻る） */
+  .ta-split {
+    grid-template-columns: minmax(528px, 1fr) minmax(0, 1fr);
+  }
+}
+
+.ta-rail-bet {
+  display: grid;
+  gap: var(--spacing-3);
+  align-items: start;
+  padding: var(--spacing-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.ta-rail-bet__title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+/* 1800px 以上は面が広がる（1920px で 592px）ので、マス｜組・オッズ・配分 の2列。マスの列 300px は6マスが 44px 以上になる幅 */
+@media (min-width: 1800px) {
+  .ta-page {
+    max-width: min(calc(100vw - 80px), 1816px);
+  }
+
+  .ta-rail-bet {
+    grid-template-columns: 300px minmax(0, 1fr);
+    column-gap: var(--spacing-4);
+    row-gap: 0;
+  }
+
+  .ta-rail-bet > * {
+    grid-column: 1;
+    margin-bottom: var(--spacing-3);
+  }
+
+  /* 配分は右の列で上から（左の子の数が条件で変わっても崩れないよう、行を多めに跨ぐ） */
+  .ta-rail-bet > .ta-bar {
+    grid-column: 2;
+    grid-row: 1 / span 16;
+  }
+
+  .ta-rail-bet .ta-table th,
+  .ta-rail-bet .ta-table td {
+    white-space: nowrap;
+  }
+}
+
+/* 右の面があるときの 1440〜1599px は本文が 1016px なので、見出しは2行に戻す（1200px 以上の1行は #4590。面が無い 1200〜1439px は1行のまま） */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .ta-pc:not(.ta-pc--no-rail) .ta-header {
+    grid-template-columns: none;
+  }
+}
+/* 右の面の配分: 面の幅（320px〜）で字が途中で折れないようにする */
+.ta-rail-bet .ta-calc {
+  flex-wrap: wrap;
+}
+
+.ta-rail-bet > * {
+  min-width: 0;
+}
+
+.ta-rail-bet .ta-radio {
+  flex-wrap: wrap;
+}
+
+.ta-rail-bet .ta-radio label,
+.ta-rail-bet .ta-table td:first-child {
+  white-space: nowrap;
+}
+
+.ta-rail-bet .ta-table th,
+.ta-rail-bet .ta-table td {
+  padding-inline: 2px;
+}
+
+/* 面の中の配分: 既存の .ta-calc input（8em）が radio にも掛かり2択が縦に積まれるので、面の中だけ外す。
+   ボックスの長い注は面では出さない（ボタンの名前で足りる。375px のシートは今のまま） */
+.ta-rail-bet .ta-calc input[type="radio"] {
+  width: auto;
+  padding: 0;
+  border: 0;
+}
+
+.ta-rail-bet .ta-box-short + .ta-note {
+  display: none;
+}
+
+/* 右の面があるとき（1440px 以上）は、オッズの1行を面に任せ、龍神ソナーへの入口を「堅い？荒れる？」の見出しの行の右端へ上げる */
+@media (min-width: 1440px) {
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-rough,
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-header-foot {
+    grid-row: 3;
+    /* 同じ行に2つ置くと列が暗に2本でき、枠が縮む。両方を全幅に重ね、入口は右上に寄せる */
+    grid-column: 1 / -1;
+  }
+
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-header-foot {
+    justify-self: end;
+    align-self: start;
+  }
+
+  .ta-pc:not(.ta-pc--no-rail) .ta-header-foot > .ta-num {
+    display: none;
+  }
+}
+
+@media (min-width: 1600px) {
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-rough,
+  .ta-pc:not(.ta-pc--no-rail) .ta-header > .ta-header-foot {
+    grid-row: 2;
+  }
+}
+
+/* 面が無いとき（中止）は本文 1200px を中央に置く。買い目のレンズの券種のタブと配分は、面があるときは面に任せる（同じ操作を2か所に置かない） */
+@media (min-width: 1440px) {
+  .ta-pc--no-rail {
+    justify-content: center;
+  }
+
+  .ta-pc:not(.ta-pc--no-rail) .ta-split-side .ta-box:has(> .ta-bettype-side) {
+    display: none;
+  }
+}
+
+/* 面の中のマス: 面は 300px 前後なので、段の見出し（1着・「1艇目／順不同」）を上の行に置き、6マスに幅を全部渡す
+   （見出しを左に置くと 1マス 33〜36px になり、押せる大きさ 44px を割った。BOA-990 ②の決まり）。6列は .ta-axis-pick と同じ規則 */
+.ta-rail-bet .ta-ms-row > .ta-ms-h:first-child {
+  grid-column: 1 / -1;
+  text-align: left;
+}
+
+/* 右の面がある 1440〜1599px は本文 1016px で、2本の棒の段が収まらず「（全国55%）万舟」とくっついた（ファン評価 P2）。
+   範囲の名前（級の並びが同じ…件）を折り返してよくし、棒の段を列の幅に収める */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .ta-pc:not(.ta-pc--no-rail) .ta-rough-btn--scoped > .baseline-bar {
+    grid-template-columns: minmax(0, max-content) minmax(96px, 1fr) auto;
+  }
+
+  .ta-pc:not(.ta-pc--no-rail) .ta-rough-btn .ta-rough-scope {
+    white-space: normal;
   }
 }

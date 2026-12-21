@@ -52,7 +52,7 @@ flowchart LR
   id: "racer.winRate.official",     // 族.指標.変種。変種（期間・母数の違い）は別の id にし、名前でも分ける
   family: "F-001",                  // 族（catalog.md）。同じ問いに答える指標のまとまり
   category: "racerPower",           // 大分類（10個）
-  kind: "official",                 // official（公式の値）| aggregate（当社が数えた）| judgement（龍神の見立て）
+  kind: "official",                 // official（公式の値）| aggregate（当社が数えた）| judgement（龍神の見立て）| thirdParty（会場・記者が付けた評価・予想の印。ADR-0108 の 2026-12-13 の追記）
   subject: "racer",                 // racer | boat（艇番）| course（進入コース）| motor | hull（ボート）| venue | race | meet | prediction
   scenes: ["race", "racer"],        // 使える場面（race・racer・venue・meet・list）
   shape: "perBoat",                 // 値の形。見せ方を決める（下の表）
@@ -66,6 +66,7 @@ flowchart LR
   detailTab: null,                  // 詳しいタブ（racecard | motor | racer …）。?tab= の id を変えない（ADR 0084）
   adornment: "gradeBadge",          // 値の横の札・リンク。列挙した名前だけ（gradeBadge | motorPowerLink | trendArrow）
   materials: undefined,             // judgement のときだけ: 材料の指標の id の並び（輪にしない）
+  origin: undefined,                // thirdParty のときだけ必須: 出典 { venue: 場のコード, page: ページの種類 }（ADR-0108 の 2026-12-13 の追記）
 }
 ```
 
@@ -73,7 +74,7 @@ flowchart LR
 - **最良の除外は `hidden`**: 選手調子は上がった艇だけ、展示 ST はフライングの艇を外す、ST のずれ・回収率は走数0を外す（今の `raceIndicatorsRowDefs.jsx` の扱い）。`bestOf` は `hidden` を比べるが返さない
 - **札・リンクは列挙**: 指標ごとの特別な描き方が見せ方の層に漏れないよう、`adornment` の名前の一覧を見せ方の層が持つ。新しい札は「既存の札で描けないか」を先に見て、足すときは見せ方の PR で1つずつ（線: 2つ以上の指標が使う物だけを札にし、1つだけの物は値の字に入れる）
 - **書き方**: `dataFormat`（#3292）に無い種類（ST の `.14`／`0.15`／`F.01`、展示タイム、決まり手・級・着順の訳の要る字）は、使う PR より前に `dataFormat` に足す
-- **見立ての断り**: `kind: judgement` を1つでも含むカードは「結果を保証しない」（ja common.json の `disclaimer`）を自動で出す。登録簿の verify で見る
+- **見立ての断り**: `kind: judgement` か `kind: thirdParty` を1つでも含むカードは「結果を保証しない」（ja common.json の `disclaimer`）を自動で出す。登録簿の verify で見る
 
 | shape（値の形） | 中身 | 合う見せ方 | 例 |
 |---|---|---|---|

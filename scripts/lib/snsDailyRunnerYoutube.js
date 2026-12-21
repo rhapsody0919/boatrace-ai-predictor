@@ -16,6 +16,7 @@ import {
   ptDate,
   ptMidnightUtc,
 } from "./snsDailyRunnerParts.js";
+import { listRecentUploads } from "./snsDailyRunnerVideos.js";
 
 export async function collectYoutube({
   yt,
@@ -200,7 +201,7 @@ function ytRow({
   };
 }
 
-/** YouTube Analytics の reports（channel==MINE）。行を {day, 指標...} にする */
+/** YouTube Analytics の reports（channel==MINE）。行を {day, 指標...} にする。uploads は動画の一覧（snsDailyRunnerVideos.js） */
 export function createYoutubeAnalyticsClient({
   accessToken,
   fetchImpl = fetch,
@@ -208,6 +209,8 @@ export function createYoutubeAnalyticsClient({
   if (!accessToken)
     throw new Error("YouTube Analytics の access token がありません");
   return {
+    // チャンネルの公開済みの新しい動画（Data API。同じトークンの youtube.readonly）
+    uploads: () => listRecentUploads({ accessToken, fetchImpl }),
     async report(params) {
       const query = new URLSearchParams({ ids: "channel==MINE", ...params });
       const response = await fetchImpl(

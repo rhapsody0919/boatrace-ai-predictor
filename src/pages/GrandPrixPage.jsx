@@ -11,13 +11,15 @@ import {
 } from "../components/meet/GrandPrixCharts";
 import GrandPrixPeriodTrend from "../components/meet/GrandPrixPeriodTrend";
 import GrandPrixToday from "../components/meet/GrandPrixToday";
+import GrandPrixWins from "../components/meet/GrandPrixWins";
 import { getRaces } from "../services/scheduleQueries.js";
 import { grandPrixTodayOf } from "../pure/grandPrixToday.js";
 import { isRaceCancelled } from "../utils/raceCancellation.js";
 import { DAYS, EDITION, FAQ, FLOW, PAST_FINALS, PRIZE_RANKING } from "../data/grandPrixFeature.js";
 import { grandPrixPhase } from "../pure/grandPrixPhase.js";
 import { getTodayJST } from "../utils/dateUtils";
-import { getGrandPrixPageTitle } from "../utils/pageMeta.js";
+import { useMinWidth } from "../hooks/useMinWidth";
+import { getGrandPrixPageDescription, getGrandPrixPageTitle } from "../utils/pageMeta.js";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats.js";
 import "./GrandPrixPage.css";
 
@@ -26,7 +28,7 @@ import "./GrandPrixPage.css";
 // 節のページはグランプリを対象外にしている（utils/meetPageModel.js の OUT_OF_SCOPE_TITLE）ので、つなぐ先は会場ページ。
 // 展開予測（AI タブ）は廃止の方針なので、つながない
 const { year, venueName, venueCode } = EDITION;
-const DESCRIPTION = `競艇（ボートレース）のグランプリ（SG）${year}の出場18人の獲得賞金、トライアル1st・2ndから優勝戦までの勝ち上がり、${venueName}のコース別の1着率、過去の優勝戦、6日間の日程をまとめた特集です。`;
+const DESCRIPTION = getGrandPrixPageDescription(EDITION);
 const SUMMARY_PERIOD = `${VENUE_SUMMARY_STATS.from.replaceAll("-", "/")}〜${VENUE_SUMMARY_STATS.to.replaceAll("-", "/")}`;
 const VENUE_STATS = VENUE_SUMMARY_STATS.venues[String(venueCode)];
 // 答えの1行は会場の要約の向き（月1回の更新で変わりうる）から組む。差がはっきりしない項目は言わない
@@ -72,6 +74,28 @@ function Section({ id, title, answer, children }) {
 }
 
 /** 出場18人と獲得賞金。確定（11/29 の後）の値が入るまで棒を出さない */
+function WinsSection() {
+  return (
+    <Section id="gp-wins-h" title="出場18人のこの1年の優勝">
+      <GrandPrixWins racers={PRIZE_RANKING.racers} today={getTodayJST()} />
+      <p className="gp-note">
+        優勝は、節の優勝戦の1着です。龍神レーダーが取り込んだ公式のレース結果から出しています。Ｗ優勝戦の節は、2つの優勝戦のどちらの1着も優勝に入ります。プレミアムG1は G1 の札で出します。選手の名前から選手のページへ移れます。
+      </p>
+    </Section>
+  );
+}
+
+/** PC（1200px 以上）は賞金の直後に優勝を置き、優勝の一覧を2段にする（案b、オーナー承認 2026-12-13）。それ未満は賞金だけ（優勝は推移の図の後） */
+function PrizeAndWins({ wide }) {
+  if (!wide) return <PrizeSection />;
+  return (
+    <div className="gp-pair">
+      <PrizeSection />
+      <WinsSection />
+    </div>
+  );
+}
+
 function PrizeSection() {
   return (
     <Section
@@ -96,13 +120,13 @@ function PrizeSection() {
   );
 }
 
-/** 題・日数の帯・会場ページへの導線 */
+/** 題・日数の帯・会場ページへの導線。h1 に「結果」を入れない（全期間で固定で、開催前・開催後は今年の結果を出さないため。審査 2026-12-15） */
 function PageHead({ phase, hasProgramDay }) {
   return (
     <header className="gp-head">
       <span className="gp-badge">SG</span>
       <h1>
-        ボートレース グランプリ{year} 特集（{venueName} {EDITION.longDates}）
+        ボートレース グランプリ{year} 日程・番組・過去の優勝戦（{venueName} {EDITION.longDates}）
       </h1>
       {/* 番組の日目（GrandPrixToday）が出る日は、暦で数える日数の箱を重ねて出さない（順延で数が食い違うため） */}
       {!hasProgramDay && (
@@ -145,8 +169,14 @@ function useGrandPrixToday(during) {
 }
 
 export default function GrandPrixPage() {
+  // 賞金の表の数字が右端まで届くので、右下のご意見ボタンは読み終えた所だけに出す（SiteFeedback.css の site-fb-quiet）
+  useEffect(() => {
+    document.body.classList.add("site-fb-quiet");
+    return () => document.body.classList.remove("site-fb-quiet");
+  }, []);
   const phase = grandPrixPhase(getTodayJST(), EDITION);
   const gpToday = useGrandPrixToday(phase.phase === "during");
+  const wide = useMinWidth(1200);
   return (
     <>
       {/* 開催中は日ごとの題名（今日の番組の日目から）。それ以外は特集の題名 */}
@@ -170,10 +200,11 @@ export default function GrandPrixPage() {
           failed={gpToday.failed}
           onRetry={gpToday.retry}
         />
-        <PrizeSection />
+        <PrizeAndWins wide={wide} />
         <Section id="gp-trend-h" title="出場18人の期ごとの成績">
           <GrandPrixPeriodTrend racers={PRIZE_RANKING.racers} asOf={EDITION.startDate} />
         </Section>
+        {!wide && <WinsSection />}
         <Section id="gp-flow-h" title="勝ち上がり" answer="18人から、6日間で優勝戦の6人にしぼられる">
           <AdvanceFlow stages={FLOW} />
           <p className="gp-note">

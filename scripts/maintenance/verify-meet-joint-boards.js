@@ -123,7 +123,8 @@ async function open(page) {
   check("ja: G2 の札・線に準優を出さない", /準優/.test(ja.borderFinalGoal + ja.borderLineFinalGoal + ja.borderLineFinalGoalTie), false);
   check("ja: G2 の注記は推定と断る", ja.jointFinalNote.includes("当社の推定で、公式の決まりではありません"), true);
   check("ja: 分けた理由", ja.jointNote.includes("公式の得点率一覧と同じく、開催ごとに順位を出しています"), true);
-  // 「優勝戦の目安」は当社の推定。推定の断り（jointFinalNote）と同じ節のページの鍵の外で使わない
+  // 「優勝戦の目安」は当社の推定。推定の断り（jointFinalNote）を添える節のページの鍵と、
+  // レース詳細の今節タブの G2 の鍵（目安の段落に jointFinalNote を同じ段落で添える。G3 残2、H5 オーナー承認 12/7）の外で使わない
   const pathsWith = (obj, word, at = "") =>
     Object.entries(obj).flatMap(([k, v]) => {
       const p = at ? `${at}.${k}` : k;
@@ -136,6 +137,13 @@ async function open(page) {
     "meetPage.borderLineFinalGoalTie",
     "meetPage.jointFinalNote",
     "meetPage.shobugakeNoteFinalGoal",
+    "meetTab.borderLineFinal",
+    "meetTab.borderNoneInTableFinal",
+    "meetTab.borderNoteFinal",
+    "meetTab.borderPendingFinal",
+    "meetTab.forecastNoteFinal",
+    "meetTab.forecastRateBlueNoteFinal",
+    "meetTab.jointSplitNoteFinal",
   ]);
 }
 

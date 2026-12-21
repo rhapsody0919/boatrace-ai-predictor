@@ -26,6 +26,7 @@ import {
 } from "./RacerProfileMeta.js";
 import { buildRacerSummary } from "../pure/racerOfficialPeriodStats.js";
 import { racerPageMeta } from "../pure/racerPageHead.js";
+import RacerProfileLoading from "./RacerProfileLoading.jsx";
 import RacerProfileLoaded, { RacerProfileFailed } from "./RacerProfileLoaded.jsx";
 import "./RacerProfile.css";
 
@@ -95,11 +96,7 @@ export default function RacerProfile() {
           <Link to="/racers">選手一覧へ →</Link>
         </nav>
 
-        {loading && (
-          <p className="racer-profile-loading">
-            登録番号{racerId}の選手を読み込み中...
-          </p>
-        )}
+        {loading && <RacerProfileLoading racerId={racerId} />}
         {error && <RacerProfileFailed racerId={racerId} />}
 
         {!loading && !error && (

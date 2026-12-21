@@ -339,7 +339,17 @@ function FactsRadar({ d, ctx, cardsRef, openCard }) {
       {/* 並びの名は「差の大きい順」。偶然の差を後ろに回すことと件数の注意は「?」の中（G1 束9 R-79） */}
       <h4 className="af-h4">
         {t(`${k}.orderHeadingShort`)}
-        <TermHintButton termKey="sonarFactOrder" />
+        <TermHintButton
+          termKey="sonarFactOrder"
+          period={
+            d.scopeFacts?.period
+              ? t("aiPredictionTab.analogy.period", {
+                  from: fmtDate(d.scopeFacts.period[0]),
+                  to: fmtDate(d.scopeFacts.period[1]),
+                })
+              : undefined
+          }
+        />
       </h4>
       <CardLegend d={d} boat={boat} />
       {d.firstDay && (

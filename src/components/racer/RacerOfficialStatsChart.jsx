@@ -97,8 +97,8 @@ function InUseFrame({ d, i, x0, cw, W }) {
     <g data-testid="rps-in-use">
       <rect x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none"
         stroke="var(--brand-accent-primary)" strokeWidth={1.5} strokeDasharray="4 3" />
-      <text x={Math.min(Math.max(x0(i) + cw / 2, PAD.l + 92), W - PAD.r - 92)} y={PAD.t - 8} textAnchor="middle"
-        fontSize={11} fontWeight={700} fill="var(--brand-accent-primary)">今の級を決めた半年（{spanLabel(d.range)}）</text>
+      <text x={Math.min(Math.max(x0(i) + cw / 2, PAD.l + 100), W - PAD.r - 100)} y={PAD.t - 8} textAnchor="middle"
+        fontSize={12} fontWeight={700} fill="var(--brand-accent-primary)">今の級を決めた半年（{spanLabel(d.range)}）</text>
     </g>
   );
 }
@@ -222,7 +222,7 @@ function ChartNote({ chartData, metric, inUseIndex, n, mid }) {
         : "11月〜翌年4月の成績でその年の7〜12月の級、5〜10月の成績で翌年1〜6月の級が決まります。"}
       {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走回数。"}
       {metric.key === "avgSt" && "平均ST は上ほど速いスタートです。"}
-      {metric.key === "winRate" && "上の「選手調子（全国勝率）」は出走表の勝率で、集計の期間が違います。"}
+      {metric.key === "winRate" && "上の「全国勝率（約90日前との差）」は出走表の勝率で、集計の期間が違います。"}
       {mid && `右端の灰の破線は今の半年（${mid.from}）の途中の成績で、公式の値ではありません（公式と同じ計算で当サイトが集計）。`}
       期の帯に触れる・押すと、その期の値と走数が出ます。
     </p>

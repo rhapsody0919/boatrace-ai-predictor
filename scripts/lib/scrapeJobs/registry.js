@@ -18,7 +18,7 @@
  * （二重取得）。validateRegistry がこの関係を検査する。
  */
 
-import { graceMinFor } from "./registryParts.js";
+import { BACKFILL_JOB_DEFS, DB_AGG_JOB_DEFS, VENUE_SITE_JOB_DEFS, graceMinFor } from "./registryParts.js";
 import { validateJobDef } from "./registryValidate.js";
 
 export {
@@ -49,7 +49,7 @@ export const SCRAPE_JOBS = Object.freeze({
     concurrency: 4,
     slotSecEstimate: 12,
     maxDurationSec: 180,
-    hosts: ["boatrace.jp"],
+    hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/racelist"], // 403 のパスのブレーカー（ADR-0101 の追記 2026-12-09 の (i)）
   },
   // A2 展示。現行の3窓（30/15/10分前）を1本（-33〜-7分）に畳む案（要判断eで承認済み。悪化したらoffsetsを戻す）。
   // 公開時刻の実測（2026-09-20・21の202レース、WS2の created_at と発走時刻の差）: 最初に取得できた時点は、発走の
@@ -184,7 +184,7 @@ export const SCRAPE_JOBS = Object.freeze({
     concurrency: 4,
     slotSecEstimate: 12,
     maxDurationSec: 300,
-    hosts: ["boatrace.jp"],
+    hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/raceresult"], // 403 のパスのブレーカー（ADR-0101 の追記 2026-12-09 の (i)）
   },
   // B1 公式コンピュータ予想。朝（-720分）から発走30分前まで。1レース約10.6秒（GitHub Actionsの実測）のため、
   // 6件×3並列で約22秒。窓の始まりの取得の山をならす。公式予想は静的（2026-09-21の実測: 8.5時間後の再取得が朝の値と一致）で、朝1回の取得で足りる。
@@ -241,7 +241,7 @@ export const SCRAPE_JOBS = Object.freeze({
     targetTimeJst: "05:00",
     leaseSec: 800,
     maxDurationSec: 800,
-    hosts: ["boatrace.jp"],
+    hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/racelist"], // 403 のパスのブレーカー（ADR-0101 の追記 2026-12-09 の (i)）
   },
 
   // 日次ジョブ。targetTimeJst は「その日の対象日を決める指定時刻」（JST、HH:MM）。実行が遅れても、
@@ -397,7 +397,7 @@ export const SCRAPE_JOBS = Object.freeze({
     targetTimeJst: "23:50",
     leaseSec: 600,
     maxDurationSec: 300,
-    hosts: ["boatrace.jp"],
+    hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/raceresult"], // 403 のパスのブレーカー（ADR-0101 の追記 2026-12-09 の (i)）
   },
 
   // N25 BOATCASTのオリジナル展示（一周/半周ラップ・まわり足・直線。docs/design/boatcast-original-exhibition/）。
@@ -434,11 +434,8 @@ export const SCRAPE_JOBS = Object.freeze({
     hosts: ["race.boatcast.jp"],
   },
 
-  // 段1 オリジナル展示（bc_oriten）の過去分（2024-03-11〜前日。docs/design/past-data-backfill/oriten-backfill.md、ADR-0101 の追記 2026-11-29）。
-  // cron（vercel.json に人が足す）は5分ごとの JST 23:00〜05:55、ジョブの中で 23:00〜05:30 だけ動く。1夜の上限は段（1000→3000→6000→
-  // 窓で取れるだけ）、1起動100件・始めから240秒で新しい1件を始めない。leaseSec ≥ maxDurationSec を保つ（下回ると起動が重なり速さが2倍）。
-  // 死活は日をまたぐ稼働時間を持てないので 23:00〜23:59 だけを見る（昼に誤って鳴らさない）。実装: scripts/lib/boatcast/oritenBackfillJob.js
-  boatcast_oriten_backfill: { kind: "continuous", fetchPaths: ["/txt/{jo}/bc_oriten_{YYYYMMDD}_{jo}_{RR}.txt"], leaseSec: 300, maxDurationSec: 300, hosts: ["race.boatcast.jp"], activeHoursJst: { start: "23:00", end: "23:59" } },
+  // 過去分の取り込み（段1 オリジナル展示・段3 直前情報）。定義と注釈は registryParts.js の BACKFILL_JOB_DEFS（registry.js の大きさの上限のため移した）
+  ...BACKFILL_JOB_DEFS,
 
   // T4a-10 の疑似ジョブ: 取得先へアクセスせず、スロットを消化するだけ（重複配信・二重claim・リースの奪取・
   // 期限計算の検証用。api/cron/scrape-pseudo.js）。Cronには登録しない（手動リクエストのみ）。検証後は削除してよい
@@ -520,13 +517,11 @@ export const SCRAPE_JOBS = Object.freeze({
   // BOA-822 イン崩れ注意度の夜の表の起動（in-caution-nightly.yml。scripts/lib/analogyDispatch.js）。1日1回（JST 2:30）なので
   // 学習の起動と同じく monitor でモードのゲートを api/cron 側で掛ける。dispatch の失敗は1回目から通知する。
   // Actions が動かなかった日は、表の鮮度の監視（api/cron/in-caution-health.js、tasks 12）が Slack に出す
-  in_caution_dispatch: {
-    kind: "monitor",
-    leaseSec: 60,
-    maxDurationSec: 60,
-    hosts: [],
-    failureAlertAfter: 1,
-  },
+  in_caution_dispatch: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1 },
+  // 5号艇・6号艇アラートの朝のジョブの起動（outer-alert-morning.yml。scripts/lib/analogyDispatch.js）。JST 07:40・08:10 の2回。
+  // monitor でモードのゲートを api/cron 側で掛ける。dispatch の失敗は1回目から通知する（2回目の 08:10 の前に気づく）。
+  // ジョブの中の失敗は workflow の Slack と job-watch が出す（ops-draft §1・§2）
+  outer_alert_dispatch: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1 },
   // ADR-0097 db-apply の定期の突き合わせの起動（db-apply.yml の mode=reconcile。scripts/lib/dbApplyDispatch.js）。毎時17分。
   // 学習の起動と同じく monitor でモードのゲートを api/cron 側で掛ける。dispatch の失敗と、見張り（直近3時間に
   // reconcile の job が success で終わっていない）は1回目から通知する
@@ -558,14 +553,9 @@ export const SCRAPE_JOBS = Object.freeze({
   // 本番のデプロイをまとめて出す（ADR-0106、scripts/lib/releaseDispatch.js）。1日3回。出せない・前回が出ていない・
   // master の検査が赤いは1回目から通知する（次の定時まで6〜12時間空くため）。
   // 死活は livenessStaleMin（定時の間は最大12時間＋拾い直しの20分）を過ぎたら通知する（monitor.js、shadow・live の間）
-  release_dispatch: {
-    kind: "monitor",
-    leaseSec: 60,
-    maxDurationSec: 60,
-    hosts: [],
-    failureAlertAfter: 1,
-    livenessStaleMin: 13 * 60,
-  },
+  release_dispatch: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1, livenessStaleMin: 13 * 60 },
+  // 更新した URL を IndexNow（Bing など）へ知らせる（scripts/lib/indexNow.js）。1日1回（JST 06:30）。失敗は1回目から通知する
+  indexnow_submit: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1, livenessStaleMin: 26 * 60 },
   // BOA-822 イン崩れ注意度の監視（scripts/lib/inCautionHealth.js）。DB は読み取りだけ。問題は実行の失敗にして1回目から通知する。
   // 夜の表（JST 04:30、api/cron/in-caution-health.js）と今日の unified（05:45、api/cron/in-caution-today-health.js）を
   // 別のジョブにする。成功の記録が失敗の記録を消すので、同じジョブだと 04:30 の失敗が 07:00 の通知の前に消える
@@ -632,10 +622,8 @@ export const SCRAPE_JOBS = Object.freeze({
   // 1回の RPC は実測で約3秒（100人、2026-10-31 の本番の読み取り）。実装: scripts/lib/racerCareerJob.js
   racer_career_main: { kind: "daily", targetTimeJst: "23:30", leaseSec: 300, maxDurationSec: 300 },
 
-  // 選手ページの回収率の全国の基準（racer_boat_return_baseline、docs/design/racer-return-baseline/db-draft.md）。
-  // 外部サイトへの通信は無く、数えるのは SQL 側（RPC compute_racer_boat_return_baseline）。730日の窓を月ごとに約25回呼ぶ。
-  // 1回の所要時間は未検証（適用前に1か月分を EXPLAIN ANALYZE で測る）。実装: scripts/lib/racerBoatReturnBaselineJob.js
-  racer_boat_return_baseline: { kind: "daily", targetTimeJst: "01:20", leaseSec: 300, maxDurationSec: 300 },
+  // DB の中の集計（選手ページの回収率の基準・スタートの速さランキング）。定義と注釈は registryParts.js の DB_AGG_JOB_DEFS（registry.js の大きさの上限のため移した）
+  ...DB_AGG_JOB_DEFS, ...VENUE_SITE_JOB_DEFS,
 
   // 全国の人気×枠番ごとの着順の数（popularity_finish_distribution、BOA-1745、ADR-0115）。外部サイトへの通信は無い。
   // 365日の窓を月ごとに約13回 RPC で数える（所要は手元で未測。shadow の report の ms で確かめる）。実装: scripts/lib/popularityFinishDistributionJob.js

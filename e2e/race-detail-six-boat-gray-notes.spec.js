@@ -28,21 +28,22 @@ test("灰色の棒・点線の枠・灰色の行の数字を、注記が実際�
   const table = page.locator(".six-boat-course");
   await expect(table.locator("tbody tr")).toHaveCount(6);
 
-  // 画面: 1号艇は灰色の棒、2号艇は点線の枠で、行は is-muted（数字が灰）
+  // 画面: 1号艇は灰色の棒、2号艇（30走未満）は差の棒を描かず、率は出して行は is-muted（数字が灰。オーナー 2026-12-20）
   const first = table.locator("tbody tr").nth(0);
   await expect(first.locator(".compare-bar")).toHaveClass(/compare-bar--unclear/);
   const second = table.locator("tbody tr").nth(1);
-  await expect(second.locator(".compare-bar")).toHaveClass(/compare-bar--few/);
+  await expect(second.locator(".compare-bar")).toHaveCount(0);
   await expect(second).toHaveClass(/is-muted/);
-  const style = await second.locator(".compare-bar__bar").evaluate((el) => getComputedStyle(el).borderTopStyle);
-  expect(style).toBe("dashed");
+  await expect(second.locator(".six-boat-course-rate").first()).toHaveText(/^\d+\.\d$/);
 
   // 注記: 3つの見た目の意味を、取り違えない言い方で書く
-  // 棒の2つの見た目（灰色・点線）の読み方は見出しの「?」の中（2026-11-30 に注記から移した）。行の数字の灰色は注記に残る
-  const notes = table.locator(".six-boat-course-notes");
+  // 棒の見た目（灰色。少ない艇は棒なし）の読み方は見出しの「?」の中（2026-11-30 に注記から移した）。行の数字の灰色は注記に残る
+  // 注は PC（1200px 以上）では2列の下の箱、1199px 以下では表の中（オーナー承認 2026-12-12、#4760）
+  const notesBox = page.viewportSize().width >= 1200 ? page.locator(".rwit-six-notes") : table;
+  const notes = notesBox.locator(".six-boat-course-notes");
   await table.locator(".six-boat-course-diff-head .term-hint__button").click();
   const hint = page.locator(".term-hint__popover");
   await expect(hint).toContainText("灰色の棒は、偶然のぶれと区別できない差");
-  await expect(hint).toContainText("点線の枠は、進入数が少なく差を出さない艇");
-  await expect(notes).toContainText("行の数字を灰色にして差を出しません");
+  await expect(hint).toContainText("進入数が少ない艇（⚠）には棒を描きません");
+  await expect(notes).toContainText("率を灰色にして差を出しません");
 });

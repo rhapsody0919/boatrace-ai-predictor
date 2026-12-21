@@ -2,7 +2,7 @@
 // 本体の字下げは元のまま。手で直すときは普通の関数として直してよい
 
 import { supabase } from "./supabaseClient";
-import { isPermissionDeniedError, withCache } from "./core.js";
+import { fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
 import { buildOutcomeBoard, buildTechniqueBoard } from "../pure/allVenuesBoard.js";
 
 /**
@@ -249,18 +249,22 @@ export function getAllVenuesOutcomeBoard() {
 }
 
 /**
- * 全会場の決まり手（venue_technique_period_stats の period_days=90、約150行）を、全国・全場の表の形にする。
+ * 全会場の決まり手（venue_technique_period_stats の period_days の行）を、全国・全場の表の形にする。
+ * 既定は直近1年（definition-unify Q2、E-25）。90日では差し・抜き等の会場の順位を言えない（stat-findings 87・89）。
+ * 思考アシストの会場の特徴シート（VenueSheet の rate365）と同じ窓。
+ * periodDays=90 は枠別情報の決まり手傾向（直近90日）の全国の線に使う（M2、オーナー承認 2026-12-11）。
+ * 1期間は 24会場×決まり手で約150行なので、1000行の切り捨てにかからない。
  * order は決まり手の列の順（src/utils/techniqueColors.js の OFFICIAL_TECHNIQUE_ORDER）
  */
-export function getAllVenuesTechniqueBoard(order) {
+export function getAllVenuesTechniqueBoard(order, periodDays = 365) {
   return withCache(
-    "all-venues-technique-board-v1",
+    `all-venues-technique-board-v2-${periodDays}`,
     async () => {
       if (!supabase) throw new Error("Supabase client not initialized");
       const { data } = await supabase
         .from("venue_technique_period_stats")
         .select("venue_code, winning_technique, race_count, total_races, period_to")
-        .eq("period_days", 90)
+        .eq("period_days", periodDays)
         .order("venue_code")
         .order("winning_technique");
       return buildTechniqueBoard(data ?? [], order);
@@ -304,5 +308,45 @@ export function getSlitCourseBoard(cls, days) {
     },
     undefined,
     (b) => Number(b?.days_inconsistent ?? 0) === 0 && (b?.rule_versions ?? []).length <= 1 && (b?.forms ?? []).length > 0,
+  );
+}
+
+// numeric の列は PostgREST の設定で文字列で来ることがあるので数に直す（空・数でない物は null）
+const toNumber = (v) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
+
+/**
+ * 会場×日の直前情報の気象（race_conditions、1レース1行）。会場ページの「この日の水面傾向」の「今」の段と 1R〜12R の帯が使う
+ * （会場の特徴のレーン、オーナー承認 2026-12-05）。最後の観測を選ぶのは src/pure/latestVenueCondition.js。
+ * 開催が無い日・直前情報の前は空の配列。失敗は throw（画面は取得の失敗の部品）。直前情報はレースごとに増えるので2分だけ持つ
+ * @returns {Promise<{raceNumber: number, windDirection: string|null, windSpeed: number|null, waveHeight: number|null, observedAt: string|null}[]>}
+ */
+export function getVenueDayConditions(venueCode, date) {
+  return withCache(
+    `venue-day-conditions-v1-${venueCode}-${date}`,
+    async () => {
+      if (!supabase) throw new Error("Supabase client not initialized");
+      const { data: races } = await supabase
+        .from("races")
+        .select("race_id")
+        .eq("race_date", date)
+        .eq("venue_code", venueCode);
+      if (!races || races.length === 0) return [];
+      const rows = await fetchAllByIn(
+        "race_conditions",
+        "race_id, wind_direction, wind_speed, wave_height, weather_observed_at",
+        "race_id",
+        races.map((r) => r.race_id),
+      );
+      return rows
+        .map((r) => ({
+          raceNumber: Number(r.race_id.slice(-2)),
+          windDirection: r.wind_direction ?? null,
+          windSpeed: toNumber(r.wind_speed),
+          waveHeight: toNumber(r.wave_height),
+          observedAt: r.weather_observed_at ?? null,
+        }))
+        .sort((a, b) => a.raceNumber - b.raceNumber);
+    },
+    2 * 60 * 1000,
   );
 }

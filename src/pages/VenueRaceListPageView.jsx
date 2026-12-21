@@ -20,6 +20,11 @@ import {
   VenueSummaryWithLink,
 } from "./VenueRaceListPageParts";
 import { venueLeadOf } from "../pure/venueLead";
+import VenuePcRail from "../components/venue/VenuePcRail";
+import { useMinWidth } from "../hooks/useMinWidth";
+import { useRootClass } from "../hooks/useRootClass";
+import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
+import AdSlot from "../components/AdSlot";
 
 // SG・G1・G2 の開催中だけ、節のページ（得点率ランキング・勝ち上がり）への帯（BOA-1189）。会場カードの頭に置き、
 // 次のレースの直前の塊（自動スクロールの着地点）に一緒に入れる。一覧の頭に置くと、着いたときに上へ隠れていた
@@ -76,10 +81,64 @@ function SectionsAfterList({ isToday, loading, error, venueCode, date, venueRace
           startTimes={new Map(venueRaces.map((r) => [r.raceNumber, r.startTime]))}
         />
       )}
+      {/* 途中の広告は出走表の一覧を読み終えた後の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
+      <AdSlot placement="venueMid" />
       {/* 直近1年のコース別成績と特徴。一覧の後に開いて出す（BOA-1687）。本日は「潮と成績」の今日の潮も */}
       <VenueCourseSection venueCode={venueCode} today={tideToday(isToday, error, date, venueRaces)} />
       {/* その会場の場別攻略の記事（最大3本）。1本も無い会場・ja 以外では出さない（BOA-1692） */}
       <VenueGuideArticles venueCode={venueCode} />
+      {/* 広告は一覧と後ろの節の後にだけ置く。読み込み中は出さない（上の return null）（オーナー 2026-12-06「日和の型」） */}
+      <AdSlot placement="venueEnd" />
+    </>
+  );
+}
+
+// 1440px 以上の左の面（この日の12R）を出すか。幅の印（body の venue-pc-header）は読み込み中から付ける: 読み終わってから
+// 広げると、ヘッダーも本文も横へ動く（CLS、2026-12-12）。読み終わって面が無い（失敗・開催なし）ときだけ狭く戻る
+function useVenuePcRail(loading, error, count) {
+  const atLeast1440 = useMinWidth(1440);
+  const hasRail = atLeast1440 && !loading && !error && count > 0;
+  useRootClass("body", "venue-pc-header", hasRail || (atLeast1440 && loading));
+  return hasRail;
+}
+
+// 1200〜1439px（pc-zero 5/5、案A）: 見出しの 1R〜12R をそのまま帯に使い（12R の帯は足さない。同じ行が2段並ぶのを避ける）、
+// 要約は1行目だけ（決まり手の行は本文のコース別の節に任せる。1440px 以上の左の面と同じ。CSS）、ご意見は見出しの行の右の札にして
+// 浮いたボタンを消す（要約の前後に置くと、見出し→要約→節へのリンクの隣り合いの詰め（:has）が外れる）
+function VenueBandFeedback({ loading, error, count }) {
+  const { t } = useTranslation();
+  const atLeast1200 = useMinWidth(1200);
+  const atLeast1440 = useMinWidth(1440);
+  const show = atLeast1200 && !atLeast1440 && !loading && !error && count > 0;
+  useRootClass("body", "venue-band-page", show);
+  if (!show) return null;
+  return (
+    <button
+      type="button"
+      className="venue-band-fb"
+      data-testid="venue-band-feedback"
+      onClick={() => window.dispatchEvent(new Event(OPEN_SITE_FEEDBACK_EVENT))}
+    >
+      {t("raceSummary.pcFeedback")}
+    </button>
+  );
+}
+
+// PC（1440px 以上、pc-zero 3/5、2026-12-05 オーナー承認の見本）: 左にこの日の12R＋会場の要約、本文は今の並び
+// （並びが決まる前・失敗・レースが無い日は面を出さない）
+// （12R のカードも本文に残す）。見出しの 1R〜12R（ページの中のカードへ移る）は残す。面が無ければ今の1本の列
+function VenueColumns({ rail, summary, children }) {
+  // 左の面の有無で木の形を変えない。変えると、幅が 1440px をまたぐたびに本文の全部（今節のモーター等）が作り直され、
+  // 取得が先頭からやり直されて「読み込み中…」に戻る（venue-motor-pair-gap-layout が CI で赤、2026-12-17）。
+  // 面が無いときは同じ箱を display: contents にして、並びは今の1本の列のまま。
+  // 要約は見出し（.page-header）の直後の兄弟のまま箱の外に置く（隣り合いの詰め :has と venue-summary.spec.js が見る）
+  return (
+    <>
+      {!rail && summary}
+      <div className={rail ? "venue-pc" : "venue-pc-flat"}>
+        {rail && <aside className="venue-pc__rail">{rail}</aside>}
+        <div className={rail ? "venue-pc__main" : "venue-pc-flat__main"}>{children}</div>
+      </div>
     </>
   );
 }
@@ -105,6 +164,7 @@ export default function VenueRaceListView({
   gridRef,
   markerRef,
 }) {
+  const hasRail = useVenuePcRail(loading, error, venueRaces.length);
   const noRacesMessage = isToday
     ? t("home.noRacesToday")
     : "このレース場のデータはありません";
@@ -117,6 +177,38 @@ export default function VenueRaceListView({
     />
   );
 
+  // 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687）。読み込みの後に出す（先に出すと見出しへ足される「節・1R〜12R」の段 約180px に押し下げられた。CLS、2026-12-09）
+  const summary = isToday && !loading ? <VenueSummaryWithLink venueCode={venueCode} /> : null;
+  const listAndAfter = (
+    <>
+      {/* レースの並びが決まるまで会場カードを出さない（最上部に出してから次の発走レースの直前へ移すと、カードが飛んで
+          見える＝レイアウトシフト。過去の日も、読み込みの後に見出しの段が足されてカードが押し下げられた、2026-12-09） */}
+      {!loading && !showCardsInGrid && venueCards}
+
+      <RaceListBody
+        loading={loading}
+        error={error}
+        noRacesMessage={noRacesMessage}
+        backLink={backLink}
+        t={t}
+        cautionNoteRef={cautionNoteRef}
+        venueRaces={venueRaces}
+        showCardsInGrid={showCardsInGrid}
+        cardsBeforeIndex={cardsBeforeIndex}
+        venueCards={venueCards}
+        gridRef={gridRef}
+        markerRef={markerRef}
+        liveNextRace={liveNextRace}
+        liveNextIndex={liveNextIndex}
+        venueName={venueName}
+        nowHHMM={nowHHMM}
+        localize={localize}
+      />
+      <SectionsAfterList {...{ isToday, loading, error, venueCode, date, venueRaces }} />
+      <VenueLead {...{ venueName, isToday, loading }} />
+    </>
+  );
+
   return (
     <>
       <title>{pageMeta.title}</title>
@@ -124,7 +216,7 @@ export default function VenueRaceListView({
       <link rel="canonical" href={pageMeta.canonical} />
       <Header />
 
-      <div className="venue-race-list-page">
+      <div className={`venue-race-list-page${loading ? " is-loading" : ""}`}>
         <Breadcrumb items={breadcrumbItems} />
 
         <div className="venue-race-list-container">
@@ -136,35 +228,15 @@ export default function VenueRaceListView({
             backLink={backLink}
             t={t}
             heading={{ loading, error, venueRaces, liveNextIndex, gridRef }}
+            action={<VenueBandFeedback {...{ loading, error }} count={venueRaces.length} />}
           />
 
-          {/* 会場の常設の要約2行（直近1年、BOA-1189 GS02-b）と、出走表の後の節へのリンク（BOA-1687） */}
-          {isToday && <VenueSummaryWithLink venueCode={venueCode} />}
-          {/* 本日ビューでは、レースの並びが決まるまで会場カードを出さない（最上部に出してから次の発走レースの
-              直前へ移すと、カードが飛んで見える＝レイアウトシフト） */}
-          {!(isToday && loading) && !showCardsInGrid && venueCards}
-
-          <RaceListBody
-            loading={loading}
-            error={error}
-            noRacesMessage={noRacesMessage}
-            backLink={backLink}
-            t={t}
-            cautionNoteRef={cautionNoteRef}
-            venueRaces={venueRaces}
-            showCardsInGrid={showCardsInGrid}
-            cardsBeforeIndex={cardsBeforeIndex}
-            venueCards={venueCards}
-            gridRef={gridRef}
-            markerRef={markerRef}
-            liveNextRace={liveNextRace}
-            liveNextIndex={liveNextIndex}
-            venueName={venueName}
-            nowHHMM={nowHHMM}
-            localize={localize}
-          />
-          <SectionsAfterList {...{ isToday, loading, error, venueCode, date, venueRaces }} />
-          <VenueLead {...{ venueName, isToday, loading }} />
+          <VenueColumns
+            rail={hasRail ? <VenuePcRail {...{ venueRaces, liveNextIndex, isToday, localize }} summary={summary} /> : null}
+            summary={summary}
+          >
+            {listAndAfter}
+          </VenueColumns>
         </div>
       </div>
     </>

@@ -150,6 +150,35 @@
   background: var(--ryujin-navy-100);
 }
 
+/* pc: 1200px 以上は「数字の面（左）｜文（右）」の2列にし、文は 40em で止める（1行が長いと読み切れない。取りまとめの判断 12/18）。
+   ボタンは下に全幅。1200px 未満は今の縦並び */
+@media (min-width: 1200px) {
+  .featured-race__body {
+    display: grid;
+    grid-template-columns: minmax(320px, 560px) minmax(0, 1fr);
+    grid-template-areas:
+      "eyebrow reason"
+      "head reason"
+      "racer reason"
+      "stats reason"
+      "result reason"
+      "cta cta";
+    column-gap: 1.2rem;
+    justify-content: start;
+    align-items: start;
+  }
+  .featured-race__eyebrow { grid-area: eyebrow; }
+  .featured-race__head { grid-area: head; }
+  .featured-race__racer { grid-area: racer; }
+  .featured-race__stats { grid-area: stats; }
+  .featured-race__result { grid-area: result; }
+  /* 右の列は 1fr で余りを受け、40em は文の max-width に置く（列を px で絞ると e2e/layout の「使い残し」の検査が落ちる）。
+     40em は文の字の大きさで数える（列の 40em は親の字の大きさで、文より少し広くなる） */
+  .featured-race__reason { grid-area: reason; align-self: stretch; max-width: 40em; }
+  /* ボタンは横一本にせず、数字の面と文の下に左寄せ（1920px で 1640px の横長になっていた） */
+  .featured-race__cta { grid-area: cta; justify-self: start; min-width: 20rem; }
+}
+
 @media (max-width: 480px) {
   .featured-race__body {
     padding: 0.75rem;
@@ -162,4 +191,75 @@
   .featured-race__stat-value {
     font-size: var(--font-size-5xl);
   }
+}
+
+/* 注目カードのリンクは下のボタンだけ。結果の行の「結果を見る ›」は押せないので出さない（着順だけ残す） */
+.featured-race .digest-result__more > span:last-child {
+  display: none;
+}
+
+/* 注意度で選んだ注目（storm）: 文の箱をやめ、短い事実を横に。PC は横長の1段、スマホは縦 */
+.featured-race--storm .featured-race__reason { display: none; }
+.featured-race--storm .featured-race__stat-sub { display: none; }
+.featured-race--storm .featured-race__stat-value { font-size: var(--font-size-3xl); } /* 主役（注意度）と脇（まくり）の字の差を約1.5倍に */
+.featured-race--storm .featured-race__stat { padding: 0.5rem 0.7rem; }
+@media (min-width: 1200px) {
+  .featured-race--storm .featured-race__body {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "eyebrow eyebrow eyebrow"
+      "head stats cta"
+      "racer stats cta"
+      "result result result";
+    align-items: center;
+    column-gap: 2rem;
+  }
+  .featured-race--storm .featured-race__stats { max-width: 46rem; }
+  .featured-race--storm .featured-race__cta { min-width: 14rem; }
+}
+.featured-race--storm .featured-race__stat-badge { display: block; margin-top: 0.3rem; }
+
+/* storm の続き: 主役は注意度（金）、まくりは選手名つきの札と母数・会場平均、選んだ基準の1行、断り */
+.featured-race__why, .featured-race__stat-short, .featured-race__stat-label--short, .featured-race__disclaimer { display: none; }
+.featured-race--storm .featured-race__why { display: block; margin: -0.3rem 0 0; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.featured-race--storm .featured-race__stat-short { display: block; margin-top: 0.25rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.featured-race--storm .featured-race__stat-label--long { display: none; }
+.featured-race--storm .featured-race__stat-label--short { display: block; font-size: var(--font-size-xs); color: var(--text-secondary); margin-bottom: 0.2rem; }
+.featured-race--storm .featured-race__stat-label { font-size: var(--font-size-xs); }
+.featured-race--storm .featured-race__stat--caution { order: -1; flex-grow: 1.3; }
+.featured-race--storm .featured-race__stat--caution .featured-race__stat-value { color: var(--brand-accent-primary); font-size: var(--font-size-6xl); }
+.featured-race--storm .featured-race__stat:not(.featured-race__stat--caution) .featured-race__stat-value { color: var(--text-primary); }
+.featured-race--storm .featured-race__stat-badge { font-size: var(--font-size-xs); color: var(--text-secondary); }
+.featured-race--storm .featured-race__disclaimer { display: block; margin: 0; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.featured-race__nowrap { white-space: nowrap; }
+/* 注目は1件だけ。一覧用の結果の行の高さ（4rem）と待ちの線は、取得前に空の枠に見えるので詰める */
+.featured-race--storm .digest-result { min-height: 2rem; }
+/* 結果を取る前（取得中・失敗）は欄ごと高さ0にし、断りの下に空きを残さない */
+.featured-race--storm .featured-race__result:not(:has(.digest-result:not(.digest-result--wait))) { display: none; }
+@media (max-width: 1199px) {
+  .featured-race--storm .featured-race__stats { flex-direction: column; }
+}
+@media (min-width: 1200px) {
+  .featured-race--storm .featured-race__body {
+    grid-template-areas:
+      "eyebrow eyebrow eyebrow"
+      "why why why"
+      "head stats cta"
+      "racer stats cta"
+      "disc disc disc"
+      "result result result";
+  }
+  .featured-race--storm .featured-race__why { grid-area: why; }
+  .featured-race--storm .featured-race__disclaimer { grid-area: disc; }
+}
+/* ダークは紺の塗りがカードの地と同じ明るさでボタンに見えない（審査 P2）。金の塗りに濃い字 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .featured-race--storm .featured-race__cta { background: var(--ryujin-gold-500); color: var(--ryujin-navy-600); }
+}
+[data-theme="dark"] .featured-race--storm .featured-race__cta { background: var(--ryujin-gold-500); color: var(--ryujin-navy-600); }
+@media (min-width: 1200px) {
+  .featured-race--storm .featured-race__head { align-self: end; }
+  .featured-race--storm .featured-race__racer { align-self: start; }
+  .featured-race--storm .featured-race__head:not(:has(+ .featured-race__racer)) { grid-row: 3 / 5; align-self: center; }
+  .featured-race--storm .featured-race__stats:has(> :only-child) { max-width: 32rem; }
 }

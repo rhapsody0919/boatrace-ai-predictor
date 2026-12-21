@@ -668,7 +668,9 @@ test.describe("セオリーカードと用語のシート", () => {
     await termBtn(page, "今節の平均着順点").click();
     const dialog = page.getByRole("dialog", { name: "今節の平均着順点" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText("高いほど調子が良い")).toBeVisible();
+    await expect(
+      dialog.getByText("ドリーム戦などの特別な配点も事故の減点も入れない", { exact: false }),
+    ).toBeVisible();
   });
 
   test("[spec FR-6 受入基準] 準備中のカードに数値を出さない", async ({

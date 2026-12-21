@@ -164,6 +164,20 @@
   }
 }
 
+/* PC（1200px 以上）は共通の xs が 14px に上がる（2026-12-09）。カードに7列を詰めるこの表は 14px だと
+   1920px で枠より 5px 広がるので、PC の下限の 13px（2xs）に留め、左右の余白を 1px 詰める */
+@media (min-width: 1200px) {
+  .rcdt-table {
+    --font-size-xs: var(--font-size-2xs);
+  }
+
+  .rcdt-table th,
+  .rcdt-table td {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+}
+
 /* 多列グリッドのカード（768〜1440pxで約250〜310px）では、表の最小幅（約330px）が収まらず6号艇の列が
    切れていた（ページ全体は横スクロールしないので気づきにくい。BOA-559）。カードが狭いときは最小幅を外し、
    文字と余白を詰めて7列を収める */
@@ -241,6 +255,92 @@
   .rcdt-table .rcdt-collapsed-rows .drt-sub.drt-nowrap {
     font-size: 9px;
     letter-spacing: -0.06em;
+  }
+}
+
+/* 1199px 以下は表の字を最小 11px にする（--font-size-table-min、オーナー承認 2026-12-17。以前は 375px で 7.5〜10.5px）。
+   上の @media・@container の詰め（10px・9.5px・9px・0.75em）は 1200px 以上の狭いカードにだけ残し、ここで揃えて戻す。
+   7列が枠に入らない幅では、包み（.rcdt-table-wrapper）を横に送り、先頭の列（行の名前）を貼り付ける。
+   続きの手がかり（›・‹・フェード）は useHorizontalScrollHint。入る幅では min-width を超えず、横スクロールは出ない。
+   token が master に無い間は、フォールバックの 11px で同じになる（token の定義は max(2xs, 11px)） */
+@media (max-width: 1199px) {
+  .rcdt-table,
+  .rcdt-name-th,
+  .rcdt-table .rcdt-collapsed-rows .drt-sub.drt-nowrap,
+  .rcdt-table .rcdt-collapsed-rows .drt-badge,
+  .rcdt-table .drt-unit {
+    font-size: var(--font-size-table-min, 11px);
+    letter-spacing: normal;
+  }
+
+  /* 行の名前は元から共通の xs（12px）。@container の詰め（10px）だけを戻す */
+  .rcdt-table .rcdt-label-cell {
+    font-size: var(--font-size-xs);
+  }
+
+  .rcdt-table th,
+  .rcdt-table td {
+    padding: 4px 3px;
+  }
+
+  .rcdt-table .rcdt-name-th {
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+
+  /* 開いた行の値は折れない幅が長い。列が広がってよい（横に送れる）ので、余白は詰めない */
+  .rcdt-table .rcdt-collapsed-rows .rcdt-cell {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .rcdt-table .rcdt-collapsed-rows .drt-badge {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .rcdt-table .rcdt-collapsed-rows .drt-part {
+    white-space: nowrap;
+  }
+
+  /* 先頭の列（行の名前）は横に送っても左に貼り付く。見出しの2行の左上も同じ。
+     地を塗らないと、後ろを通る艇の列が透けて重なる */
+  .rcdt-table th.rcdt-label-th,
+  .rcdt-table td.rcdt-label-cell {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--surface-page);
+  }
+
+  /* カード（--surface-card）の上で送るので、フェードと「›」の地もカードの色にする */
+  .rcdt-hscroll {
+    --hscroll-fade-color: var(--surface-card);
+  }
+
+  /* 「›」は艇番の色の札の行に重ねない（5号艇の「5」が半分隠れた）。選手名の行の高さに下げる */
+  .rcdt-hscroll .hscroll-more,
+  .rcdt-hscroll .hscroll-less {
+    top: 34px;
+  }
+
+  /* 今節前走の「9/23 9R」は日付とRの間でも折らず、列ごとに1行・2行がばらつかないようにする */
+  .rcdt-table .rcdt-collapsed-rows .drt-sub.drt-nowrap:last-child {
+    white-space: nowrap;
+  }
+
+  /* 開いた行の値（決まり手「まくり差し」等）は語の途中で折らない。列が広がって入らなければ横に送る */
+  .rcdt-table .rcdt-collapsed-rows .rcdt-cell {
+    white-space: nowrap;
+  }
+
+  .rcdt-collapsed-rows .rcdt-label-cell {
+    white-space: nowrap;
+  }
+
+  /* 固定した列の右の線は、横に送ったとき（「‹」が出ているとき）だけ引く */
+  .rcdt-hscroll:has(> .hscroll-less) .rcdt-table :is(th, td):first-child {
+    box-shadow: inset -1px 0 0 var(--hscroll-edge-line, var(--border-hairline));
   }
 }
 
@@ -345,4 +445,30 @@
 .rcpl-grade-col {
   fill: var(--text-secondary);
   opacity: 0.16;
+}
+
+/* PC（1200px 以上）の /my の部品は字を小さな札の段（13px）にそろえる（オーナー 2026-12-16「文字が小さい」。
+   図は枠の幅を座標にするので拡大されず、10〜11px のままだった）。右端の艇番の丸は図の拡大なしの 20px にする（級の行の丸は行の高さ15pxのまま） */
+@media (min-width: 1200px) {
+  [data-part-key] .rcpl .tl-tick,
+  [data-part-key] .rcpl .rcpl-note,
+  [data-part-key] .rcpl .rcpl-end-value,
+  [data-part-key] .rcpl .rcpl-grade {
+    font-size: var(--font-size-2xs);
+  }
+
+  [data-part-key] .rcpl .tl-end .tl-badge circle,
+  [data-part-key] .rcpl [data-grade-boat] .tl-badge circle {
+    r: 10px;
+  }
+
+  [data-part-key] .rcpl .tl-end .tl-badge text,
+  [data-part-key] .rcpl [data-grade-boat] .tl-badge text {
+    font-size: var(--font-size-2xs);
+    transform: translateY(1px);
+  }
+
+  [data-part-key] .rcpl .rcpl-end-value {
+    transform: translateX(4px);
+  }
 }

@@ -3262,6 +3262,168 @@
       }
     }
   },
+  "waveAll": {
+    "pooled": {
+      "w0_2": {
+        "label": "0〜2cm",
+        "n": 215818,
+        "diffVsVenue": 1.6,
+        "ci": [
+          1.5,
+          1.8
+        ],
+        "adjustedDiff": 0.9,
+        "venueSign": {
+          "eligible": 22,
+          "sameSign": 22
+        }
+      },
+      "w3_5": {
+        "label": "3〜5cm",
+        "n": 133183,
+        "diffVsVenue": -1.9,
+        "ci": [
+          -2.2,
+          -1.7
+        ],
+        "adjustedDiff": -1.8,
+        "venueSign": {
+          "eligible": 23,
+          "sameSign": 21
+        }
+      },
+      "w6_9": {
+        "label": "6〜9cm",
+        "n": 13748,
+        "diffVsVenue": -5.9,
+        "ci": [
+          -6.9,
+          -5
+        ],
+        "adjustedDiff": -5.4,
+        "venueSign": {
+          "eligible": 14,
+          "sameSign": 13
+        }
+      },
+      "w10": {
+        "label": "10cm以上",
+        "n": 5583,
+        "diffVsVenue": -1.6,
+        "ci": [
+          -2.9,
+          -0.3
+        ],
+        "adjustedDiff": -2.6,
+        "venueSign": {
+          "eligible": 1,
+          "sameSign": 1
+        }
+      }
+    },
+    "firstHalf": {
+      "w0_2": {
+        "label": "0〜2cm",
+        "n": 94868,
+        "diffVsVenue": 1.5,
+        "ci": null,
+        "adjustedDiff": null,
+        "venueSign": {
+          "eligible": 22,
+          "sameSign": 20
+        }
+      },
+      "w3_5": {
+        "label": "3〜5cm",
+        "n": 57267,
+        "diffVsVenue": -1.9,
+        "ci": null,
+        "adjustedDiff": null,
+        "venueSign": {
+          "eligible": 22,
+          "sameSign": 20
+        }
+      },
+      "w6_9": {
+        "label": "6〜9cm",
+        "n": 5491,
+        "diffVsVenue": -5.6,
+        "ci": null,
+        "adjustedDiff": null,
+        "venueSign": {
+          "eligible": 9,
+          "sameSign": 9
+        }
+      },
+      "w10": {
+        "label": "10cm以上",
+        "n": 2612,
+        "diffVsVenue": -1.6,
+        "ci": null,
+        "adjustedDiff": null,
+        "venueSign": {
+          "eligible": 1,
+          "sameSign": 1
+        }
+      }
+    },
+    "secondHalf": {
+      "w0_2": {
+        "label": "0〜2cm",
+        "n": 120950,
+        "diffVsVenue": 1.7,
+        "ci": null,
+        "adjustedDiff": null,
+        "venueSign": {
+          "eligible": 22,
+          "sameSign": 22
+        }
+      },
+      "w3_5": {
+        "label": "3〜5cm",
+        "n": 75916,
+        "diffVsVenue": -2,
+        "ci": null,
+        "adjustedDiff": null,
+        "venueSign": {
+          "eligible": 23,
+          "sameSign": 21
+        }
+      },
+      "w6_9": {
+        "label": "6〜9cm",
+        "n": 8257,
+        "diffVsVenue": -6,
+        "ci": null,
+        "adjustedDiff": null,
+        "venueSign": {
+          "eligible": 10,
+          "sameSign": 10
+        }
+      },
+      "w10": {
+        "label": "10cm以上",
+        "n": 2971,
+        "diffVsVenue": -1.6,
+        "ci": null,
+        "adjustedDiff": null,
+        "venueSign": {
+          "eligible": 1,
+          "sameSign": 1
+        }
+      }
+    },
+    "judge": {
+      "w6_9": {
+        "c1_absDiffAtLeast3pt": true,
+        "c2_ciExcludesZero": true,
+        "c3_adjustedKeeps": true,
+        "c4_halvesSameSign": true,
+        "c5_venuesSameSign": true,
+        "pass": true
+      }
+    }
+  },
   "sensitivity": {
     "tailwindComponent": {
       "head_strong": {

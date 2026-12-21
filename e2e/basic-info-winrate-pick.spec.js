@@ -40,13 +40,12 @@ test("勝率の段は期を選ぶと図の下の枠に各艇の勝率を出す",
   await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
   const head = page.locator(".race-basic-info-tab .trc-head");
   await expect(head.locator(".trc-title")).toHaveText("勝率の今の値", { timeout: 30000 });
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
-  await expect(head.locator(".trc-title")).toHaveText("勝率の推移（公式の期ごと）");
+  await expect(page.locator(".race-basic-info-tab .rbit-trend-head .trc-title")).toHaveText("勝率の推移（公式の期ごと）");
 
   const tab = page.locator(".race-basic-info-tab");
   const frame = tab.locator(".tl-frame");
   await expect(frame).toHaveAttribute("aria-label", "勝率の推移（公式の期ごと）", { timeout: 30000 });
-  await expect(tab.locator(".tl-pick-hint")).toHaveText("図を押すと、その時点の値");
+  await expect(tab.locator(".tl-pick-hint")).toHaveText("図を押すと、その時点の値が出る");
 
   await frame.focus();
   await page.keyboard.press("End");

@@ -41,12 +41,14 @@ test.describe("レース詳細: 出走6艇と 1R〜12R の帯", () => {
     );
     await expect(entrants).not.toContainText("着");
     await expect(entrants).not.toContainText("展示");
-    // 375px で2行まで
+    // 375px は常に1艇1行（44px×6）で高さを固定する（案(c)、オーナー 2026-12-10。札が後から届いても下がずれない＝CLS）
     const box = await entrants.boundingBox();
-    const itemHeight = (
-      await entrants.locator(".race-entrants__item").first().boundingBox()
-    ).height;
-    expect(box.height).toBeLessThanOrEqual(itemHeight * 2 + 8);
+    const items = entrants.locator(".race-entrants__item");
+    await expect(items).toHaveCount(6);
+    for (const item of await items.all()) {
+      expect((await item.boundingBox()).height).toBe(44);
+    }
+    expect(box.height).toBeLessThanOrEqual(44 * 6);
 
     // 帯: a 要素で /race/ へのリンクが2件以上、今のレースを強調
     const strip = page.getByTestId("race-number-strip");
@@ -133,12 +135,14 @@ test.describe("レース詳細: 出走6艇と 1R〜12R の帯", () => {
     await expect(deadline).toHaveText(/^（締切 \d{2}:\d{2}）$/);
   });
 
-  test("確定済みのレースでは見出しに締切時刻を出さない", async ({ page }) => {
+  test("確定済みのレースでも見出しに締切時刻を出す（締切時刻はいつも出す、オーナー 2026-12-15）", async ({ page }) => {
     await page.goto(G1_RACE);
     await expect(page.getByTestId("race-entrants")).toBeVisible({
       timeout: 30000,
     });
-    await expect(page.getByTestId("race-detail-deadline")).toHaveCount(0);
+    await expect(page.locator("h1").getByTestId("race-detail-deadline")).toHaveText(
+      /^（締切 \d{2}:\d{2}）$/,
+    );
   });
 
   test("節の取得に失敗したら、帯は出したまま失敗を表示する（データなしに化けさせない）", async ({

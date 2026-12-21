@@ -107,6 +107,15 @@ test.describe("レイアウト: 龍神ソナーのタブ（3つの内部タブ�
       Promise.all([fig.boundingBox(), side.boundingBox()]).then(
         ([a, b]) => b.x >= a.x + a.width - 1 && b.y < a.y + a.height,
       );
+    // 1200px 以上の 差がつく材料・類似レース は図が右、一覧・表が左（pc-zero、オーナー承認 2026-12-07）。1024〜1199px は図が左のまま
+    const figRight = page.viewportSize().width >= 1200;
+    // 上下の重なりは今と同じく「結果の上端が図の下端より上」で見る（押す前の結果は高さが0のことがある）
+    const figPair = (fig, side) =>
+      figRight
+        ? Promise.all([fig.boundingBox(), side.boundingBox()]).then(
+            ([a, b]) => a.x >= b.x + b.width - 1 && b.y < a.y + a.height,
+          )
+        : sideBySide(fig, side);
     const tabsLeft = await page
       .locator('[role="tab"]:has-text("龍神ソナー")')
       .evaluate((el) => el.parentElement.getBoundingClientRect().left);
@@ -116,20 +125,20 @@ test.describe("レイアウト: 龍神ソナーのタブ（3つの内部タブ�
     );
     if (wide) expect(Math.abs(colLeft - tabsLeft)).toBeLessThanOrEqual(24);
 
-    // 差がつく材料: 七角形｜艇の行
+    // 差がつく材料: 七角形｜艇の行（1200px 以上は 艇の行｜七角形）
     await expect(
       section.getByTestId("analogy-fact-card").first(),
     ).toBeVisible();
     expect(
-      await sideBySide(
+      await figPair(
         section.locator(".af-hep .af-dark"),
         section.locator(".af-hep-legend"),
       ),
     ).toBe(wide);
-    // 類似レース: ソナー｜点の近くの類似レース
+    // 類似レース: ソナー｜点の近くの類似レース（1200px 以上は 類似レース｜ソナー）
     await section.getByRole("tab", { name: "類似レース" }).click();
     expect(
-      await sideBySide(
+      await figPair(
         section.locator(".af-sonar"),
         section.locator(".af-sonar-picks"),
       ),

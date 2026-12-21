@@ -6,8 +6,7 @@ import { mockGeneration, raceId } from "./motorGenerationMock.js";
 async function openTrend(page) {
   await page.goto(`/race/${raceId}?tab=motor`);
   const head = page.locator(".motor-condition-container .trc-head");
-  await expect(head.locator(".trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
+  await expect(page.locator(".motor-condition-container .mtc-now-head .trc-title")).toHaveText("6基の今の値", { timeout: 30000 });
   return head;
 }
 

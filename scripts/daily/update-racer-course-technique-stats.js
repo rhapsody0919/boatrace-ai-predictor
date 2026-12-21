@@ -201,6 +201,26 @@ function racerValueProblems(r, label) {
   return problems;
 }
 
+/**
+ * 直近365日の4列（マイグレーション 238）の整合。列が無い（関数が古い）・負・母数超えを、DB に投げる前に読みやすい文で落とす。
+ * 決まり手の3つは互いに排他で1走に1つなので、合計は runs_365 を超えない
+ */
+export function racer365Problems(r, label) {
+  const cols = ["runs_365", "makuri_365", "makurizashi_365", "sashi_365"];
+  const bad = cols.filter((c) => !Number.isInteger(r[c]) || r[c] < 0);
+  if (bad.length > 0) {
+    return [`${label}: ${bad.join("・")} が無い、または0以上の整数ではありません（関数がマイグレーション 238 の前の版の疑い）`];
+  }
+  const problems = [];
+  if (r.runs_365 > r.runs) {
+    problems.push(`${label}: runs_365(${r.runs_365}) が runs(${r.runs}) を超えています`);
+  }
+  if (r.makuri_365 + r.makurizashi_365 + r.sashi_365 > r.runs_365) {
+    problems.push(`${label}: まくり・まくり差し・差しの合計が runs_365(${r.runs_365}) を超えています`);
+  }
+  return problems;
+}
+
 function checkRacerStats(rows) {
   const problems = [];
 
@@ -208,6 +228,7 @@ function checkRacerStats(rows) {
     const label = `選手${r.racer_id} ${r.course}コース`;
     problems.push(...racerShapeProblems(r, label));
     problems.push(...racerValueProblems(r, label));
+    problems.push(...racer365Problems(r, label));
   }
 
   return problems;

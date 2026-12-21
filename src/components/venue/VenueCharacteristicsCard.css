@@ -154,3 +154,177 @@
     margin-top: 0;
   }
 }
+
+/* 「風の向きと強さで、1コースの1着率は変わる？」（VenueWindSection.jsx、会場の特徴のレーン 2026-12-06）。
+   名前・棒・値の3列。PC で棒が伸びすぎて名前と値が離れないよう、幅は潮と成績とそろえる */
+.venue-wind {
+  max-width: 720px;
+  scroll-margin-top: 80px; /* 節の頭と同じ（固定のヘッダーの下に見出しが隠れない） */
+}
+
+.venue-wind-row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) 4.5rem;
+  gap: var(--spacing-2);
+  align-items: center;
+  padding: var(--spacing-1) 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.venue-wind-row__label {
+  line-height: 1.25;
+}
+
+/* 件数だけの行は、棒と値の2列を1つの文で埋める */
+.venue-wind-row__few {
+  grid-column: 2 / 4;
+}
+
+.venue-wind-row__label small,
+.venue-wind-row__value small {
+  display: block;
+  font-size: var(--font-size-2xs);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.venue-wind-row__value {
+  text-align: right;
+  line-height: 1.2;
+}
+
+.venue-wind-note {
+  margin: var(--spacing-1) 0;
+  font-size: var(--font-size-xs); /* 期間・方位の対応は表を読む鍵なので、上の脚注と同じ大きさ（ファン評価 2周目） */
+  color: var(--text-secondary);
+}
+
+/* PC は名前の列を広げ、「横風（強さを問わず）か1m以下」を1行に収める */
+@media (min-width: 768px) {
+  .venue-wind-row {
+    grid-template-columns: 12rem minmax(0, 1fr) 4.5rem;
+  }
+}
+
+/* 会場×特徴の2〜3（オーナー承認 2026-12-04）: 見出しの直下の1文・1コースの順位・同じ水面で近い会場と記事 */
+.venue-characteristics-lead {
+  margin: var(--spacing-1) 0 var(--spacing-2) 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+.venue-characteristics-nowrap {
+  white-space: nowrap;
+}
+
+.venue-course-table__rank {
+  display: block;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.venue-characteristics-near {
+  margin: var(--spacing-3) 0;
+}
+
+.venue-characteristics-near__title {
+  margin: 0 0 var(--spacing-2) 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.venue-characteristics-near__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--spacing-2);
+  max-width: 28rem;
+}
+
+.venue-characteristics-near__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--spacing-1);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-primary);
+}
+
+.venue-characteristics-near__card b {
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  color: var(--brand-accent-primary);
+}
+
+.venue-characteristics-near__card small {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.venue-characteristics-near__article {
+  margin: var(--spacing-3) 0 0 0;
+}
+
+.venue-characteristics-near__article a {
+  display: inline-block;
+  padding: var(--spacing-3) 0;
+  color: var(--brand-accent-primary);
+}
+
+
+/* 今日の風の1行（VenueWindSection.jsx、オーナー 2026-12-06「1行に絞る」）と、表の今日の行の印 */
+.venue-wind-today {
+  margin: var(--spacing-1) 0 var(--spacing-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.venue-wind-today__soft {
+  font-weight: 400;
+}
+
+.venue-wind-today__at {
+  font-weight: 400;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.venue-wind-today-tag {
+  display: inline-block;
+  margin: 0 0.375rem;
+  padding: 0 0.375rem;
+  border: var(--border-width-1) solid var(--text-primary);
+  border-radius: 999px;
+  font-size: var(--font-size-2xs);
+  font-weight: 400;
+  line-height: 1.6;
+  vertical-align: 1px;
+  color: var(--text-primary);
+}
+
+.venue-wind-today > .venue-wind-today-tag {
+  margin-left: 0;
+}
+
+/* 地は文字の色の 6%・左の線。列の位置を他の行とそろえるため、内側の余白を外の負の余白で打ち消す */
+.venue-wind-row.is-today {
+  margin-inline: calc(-1 * var(--spacing-2));
+  padding-inline: var(--spacing-2);
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  box-shadow: inset 3px 0 0 var(--text-primary);
+}
+
+/* 今日の行の説明（「横風（強さを問わず）か1m以下」等）を本文の色に。横風 5m が「弱い・横風」の行に入る理由を読ませる（ファン評価 12/6 の P2） */
+.venue-wind-row.is-today .venue-wind-row__label small {
+  color: var(--text-primary);
+}

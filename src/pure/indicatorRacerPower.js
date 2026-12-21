@@ -7,6 +7,13 @@
  */
 import { toNumber } from "./raceIndicatorText.js";
 
+// 勝率の 0.00 は「走っていない」とみなし、値も棒も出さない（分析ツールの出走表と同じ扱い。部品化 T-29、オーナー 2026-12-07）。
+// 出走表に当地・期の出走数が無いので、F・L・失格だけで 0 点の選手も「—」になる（6着でも点が付くので、それ以外で走れば 0 にならない）
+const rateOrNone = (raw) => {
+  const n = toNumber(raw);
+  return n === 0 ? null : n;
+};
+
 /** players（6艇）から艇番ごとの { value, n, hidden } を作る。出走表の値なので母数は持たない */
 const perBoatFromPlayers = (players, pick) =>
   new Map(
@@ -31,10 +38,11 @@ export const RACER_POWER_INDICATORS = [
       hint: "winRate",
     },
     sources: ["players"],
-    window: "公式の出走表（最新の期）",
+    window: "公式の出走表（節の初日の月を含む6か月、今節を含まない。公式の期ではない）",
     format: "formatWinRate",
-    compare: { direction: "max", digits: 2, minN: null },
-    select: ({ players }) => perBoatFromPlayers(players, (p) => p.winRate),
+    compare: { direction: "max", digits: 2, minN: null, gold: "verified" },
+    select: ({ players }) =>
+      perBoatFromPlayers(players, (p) => rateOrNone(p.winRate)),
     detailTab: null,
     adornment: "gradeBadge",
   },
@@ -54,8 +62,9 @@ export const RACER_POWER_INDICATORS = [
     sources: ["players"],
     window: "公式の出走表（当地）",
     format: "formatWinRate",
-    compare: { direction: "max", digits: 2, minN: null },
-    select: ({ players }) => perBoatFromPlayers(players, (p) => p.localWinRate),
+    compare: { direction: "max", digits: 2, minN: null, gold: "verified" },
+    select: ({ players }) =>
+      perBoatFromPlayers(players, (p) => rateOrNone(p.localWinRate)),
     detailTab: "racecard",
     adornment: null,
   },
@@ -73,9 +82,9 @@ export const RACER_POWER_INDICATORS = [
       hint: "twoRate",
     },
     sources: ["players"],
-    window: "公式の出走表（最新の期）",
+    window: "公式の出走表（節の初日の月を含む6か月、今節を含まない。公式の期ではない）",
     format: "rateParts",
-    compare: { direction: "max", digits: 1, minN: null },
+    compare: { direction: "max", digits: 1, minN: null, gold: "verified" },
     select: ({ players }) => perBoatFromPlayers(players, (p) => p.global2Rate),
     detailTab: "racecard",
     adornment: null,
@@ -96,7 +105,7 @@ export const RACER_POWER_INDICATORS = [
     sources: ["race.racerForm"],
     window: "全国勝率の約90日前との差",
     format: "fixed",
-    compare: { direction: "max", digits: 2, minN: null },
+    compare: { direction: "max", digits: 2, minN: null, gold: "rejected" },
     // 上がった艇（Δ > 0）の中の最良だけを強調する。全員が下がっているときに「下がり方が最も小さい艇」へ
     // 金枠を付けると、赤（悪い）の値に金（最良）が重なる（R1・R2）。上がっていない艇は hidden
     select: ({ analysis }) =>
@@ -125,7 +134,7 @@ export const RACER_POWER_INDICATORS = [
     sources: ["race.returnRate"],
     window: "過去180日・同じ艇番で出走したレースの単勝回収率",
     format: "rateParts",
-    compare: { direction: "max", digits: 0, minN: null },
+    compare: { direction: "max", digits: 0, minN: null, gold: "rejected" },
     // 走数0の艇は値を持たない（比べない）
     select: ({ analysis }) =>
       new Map(

@@ -15,12 +15,17 @@
  */
 import { geolocation, waitUntil } from "@vercel/functions";
 import { STADIUM_NAMES } from "../../src/constants/index.js";
+import { AI_PREDICTION_DESCRIPTION, AI_PREDICTION_TITLE } from "../../src/pure/aiPredictionPage.js";
 import {
   PAGE_HEAD_VERSION,
+  aiPredictionPageHead,
+  dateListPageHead,
   injectPageHead,
   pageHeadApiRoute,
+  pageHeadListRoute,
   pageHeadRoute,
   pastVenuePageHead,
+  racesIndexPageHead,
 } from "../../src/pure/pageHead.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
 
@@ -104,6 +109,15 @@ function withTimeout(promise, ms) {
 
 // 種類ごとの head（材料の要らない物）
 function headOf(route) {
+  if (route.kind === "aiPrediction") {
+    return aiPredictionPageHead({
+      title: AI_PREDICTION_TITLE,
+      description: AI_PREDICTION_DESCRIPTION,
+      homeName: HOME_NAME,
+    });
+  }
+  if (route.kind === "racesIndex") return racesIndexPageHead({ homeName: HOME_NAME });
+  if (route.kind === "dateList") return dateListPageHead({ date: route.date, homeName: HOME_NAME });
   if (route.kind === "pastVenue") {
     const venueName = STADIUM_NAMES[route.venueCode];
     if (!venueName) return null;
@@ -125,7 +139,7 @@ async function fetchShell(origin, fetchImpl, timeoutMs) {
 function targetOf(request, env) {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
-  const pure = pageHeadRoute(url.pathname);
+  const pure = pageHeadRoute(url.pathname) ?? pageHeadListRoute(url.pathname);
   const api = pure ? null : pageHeadApiRoute(url.pathname);
   const route = pure ?? api;
   if (!route || !enabledKinds(env.PAGE_HEAD_KINDS).has(route.kind)) return null;

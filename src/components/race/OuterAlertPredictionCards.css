@@ -1,0 +1,154 @@
+/* AI予想タブの着順の見込み・1着×2着の6×6・3連単120通り（OuterAlertPredictionCards.jsx、モック版15）。系列は茶の濃淡と灰（AttackDefenseTable の --adb-c と同じ作り） */
+.oapc { display: grid; gap: 1rem; margin-bottom: 1rem; --oapc-w: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary)); --oapc-t2: color-mix(in srgb, var(--ryujin-gold-500) 45%, var(--surface-card)); --oapc-t3: color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); }
+.oapc-card { background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 1rem; color: var(--text-primary); min-width: 0; }
+.oapc-card h3 { margin: 0 0 0.35rem; font-size: var(--font-size-lg); }
+.oapc-card h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; }
+.oapc-new { font-size: var(--font-size-xs); font-weight: 600; line-height: 1.4; padding: 0 0.5em; border: 1px dashed var(--text-secondary); border-radius: 999px; color: var(--text-secondary); }
+/* 着順の見込みは「名前｜1着｜2着以内｜3着以内」の列。数字の列の最小は「1%未満」が入る 3.4em（4.2em では 375px で5字の名前が … で切れた、ファン評価 12/14）。上限 7.5em はどの幅も（768px で列が広がり名前と数字が離れた）。どの幅でも同じ並び（ui-layout「同じ部品は幅で並びを変えない」、visual-designer 12/14） */
+.oapc-row, .oapc-head { display: grid; grid-template-columns: minmax(6.4em, 8.5em) minmax(3.4em, 7.5em) minmax(3.4em, 7.5em) minmax(3.4em, 7.5em); align-items: center; gap: 2px 8px; padding: 6px 0; border-bottom: 1px solid var(--border-hairline); }
+.oapc-head { padding: 0 0 2px; border-bottom: 0; color: var(--text-secondary); }
+/* 字の大きさは中の文字だけに（行と同じ em で列の幅を決めるので、行の字の大きさは変えない） */
+.oapc-head > span { font-size: var(--font-size-xs); }
+.oapc-head > span:not(:first-child) { text-align: right; }
+.oapc-v { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
+.oapc-v > b { text-align: right; font-size: 1.15rem; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oapc-v > b small { font-size: var(--font-size-xs); }
+.oapc-v.best > b { font-weight: 800; }
+/* 値の長さの細い棒（0〜100%）。0 の棒と「値が無い」を分けるため 2px の芯を残す */
+.oapc-vb { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+.oapc-vb i { display: block; height: 100%; min-width: 2px; border-radius: 2px; background: var(--oapc-w); }
+.oapc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 1200px 以上は行の高さを右の 6×6 の1段（44px＋間 3px）にそろえる */
+@media (min-width: 1200px) { .oapc-row { min-height: 47px; } }
+.oapc-nm { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); min-width: 0; }
+.oapc-nm > span:last-child { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+/* 名前は割らずに1行で（ファン評価 P2: 「長谷川 雄一｜郎」）。入らない分は … */
+.oapc-nm [translate="no"] { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oapc-nm small { font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.oapc-nw { white-space: nowrap; }
+.oapc-rk { grid-column: 1 / -1; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.oapc-lead { margin: 0 0 0.5rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.oapc-grid, .oapc-third { max-width: 420px; }
+/* 6×6 は1行ずつの flex（行の頭 28px＋6マスを flex: 1）。固定列のグリッドにしない（verify-code-pitfalls、依頼元 12/11） */
+.oapc-grid { display: flex; flex-direction: column; gap: 3px; }
+.oapc-r { display: flex; gap: 3px; }
+.oapc-r > * { flex: 1 1 0; min-width: 0; }
+.oapc-r > :first-child { flex: 0 0 28px; }
+.oapc-h { display: flex; align-items: center; justify-content: center; min-height: 26px; }
+.oapc-axes { font-size: var(--font-size-xs); line-height: 1.1; color: var(--text-secondary); text-align: center; white-space: nowrap; }
+.oapc-x { border-radius: 4px; background: repeating-linear-gradient(45deg, transparent 0 4px, color-mix(in srgb, var(--text-primary) 8%, transparent) 4px 5px); }
+.oapc-c { min-height: 44px; padding: 0; border: 0; border-radius: 4px; font: inherit; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); cursor: pointer;
+  background: color-mix(in srgb, var(--text-primary) calc(var(--a) * 0.5), transparent); }
+/* ダークは濃いマスの字が 4.5:1 を下回らないよう上限を下げる（visual-designer 12/10） */
+[data-theme="dark"] .oapc-c { background: color-mix(in srgb, var(--text-primary) calc(var(--a) * 0.37), transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .oapc-c { background: color-mix(in srgb, var(--text-primary) calc(var(--a) * 0.37), transparent); } }
+.oapc-c.on { outline: 2px solid var(--text-primary); outline-offset: -2px; }
+/* 確定後の印は色に頼らず形と文字で（艇の色・赤緑を使わない、visual-designer 12/14）。表は結果の組のマスの右上に三角（選んだ枠と重ねて使える） */
+.oapc-c.res { position: relative; }
+.oapc-c.res::after { content: ""; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 14px 14px 0; border-color: transparent var(--text-primary) transparent transparent; }
+/* 結果の組を選んでいるときは枠を外へ出し、三角を枠の角の欠けに見せない（visual-designer 12/14 の P1） */
+.oapc-c.on.res { outline-offset: 1px; }
+.oapc-tag { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--text-primary); border-radius: 3px; font-size: var(--font-size-xs); font-weight: 600; line-height: 1.5; color: var(--text-primary); white-space: nowrap; }
+/* 結論の1行は本文の大きさ。「結果 1-4-3」だけ濃く、後ろは淡く（強弱は2段まで、visual-designer 12/14 の P1） */
+.oapc-res { margin: 0 0 0.75rem; font-size: var(--font-size-base); color: var(--text-secondary); }
+.oapc-res > span { color: var(--text-primary); }
+.oapc-res b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.oapc-t.oapc-t--res { grid-template-columns: 20px minmax(0, 1fr) 3em 2.6em; } /* 確定後は札の列を常に取る（押す組で棒の長さが変わらない） */
+/* 枠は内向き（スクロールの箱の端で切れない） */
+.oapc-all li.res { box-shadow: inset 0 0 0 1px var(--text-primary); padding: 0 2px; border-radius: 2px; }
+.oapc-all li.res .n { font-weight: 700; color: var(--text-primary); }
+.oapc-third { display: grid; gap: 4px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border-hairline); border-radius: var(--radius-md); }
+.oapc-third p { margin: 0 0 2px; font-size: var(--font-size-sm); }
+.oapc-t { display: grid; grid-template-columns: 20px minmax(0, 1fr) 3em; align-items: center; gap: 8px; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.oapc-t b { text-align: right; }
+.oapc-tb { height: 8px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+/* 2号艇の黒がダークの溝に沈まないよう、縁は文字色の灰（ファン評価 P2） */
+.oapc-tb i { display: block; height: 100%; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--text-secondary); }
+.oapc-all summary { min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); cursor: pointer; }
+/* display:flex で消える開閉の印を足す（押せると分かるように） */
+.oapc-all summary::before { content: "▸"; color: var(--text-secondary); }
+.oapc-all[open] summary::before { content: "▾"; }
+.oapc-all ol { list-style: none; margin: 4px 0 0; padding: 0 6px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); /* 7.6em では「60 6-3-1 0.1%未満」が枠からはみ出た（2026-12-14） */ gap: 1px 10px; max-height: 14em; overflow-y: auto; font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
+.oapc-all li { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; }
+.oapc-all li .n { min-width: 2em; text-align: right; color: var(--text-secondary); }
+.oapc-all li b { margin-left: auto; }
+/* 「0.1%未満」は太字にしない（PC の6列で64件の太字がいちばん重い塊になった、visual-designer 12/14） */
+.oapc-all li.lo b { font-weight: 400; color: var(--text-secondary); }
+.oapc-sum, .oapc-disc { margin: 0.5rem 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); }
+
+/* PC の並び（オーナー 2026-12-13「PC表示は美しい最適なUIUXに」、visual-designer とファン評価の点検）。375px は変えない */
+@media (min-width: 1024px) {
+  /* 1行1艇の棒は親の幅いっぱいに伸ばさない（1440px で棒が約830px、名前と%が約1,000px 離れた） */
+  .oapc-row { max-width: 680px; }
+  /* 断りが文節の途中（「住｜む」）で折れないように。対応しないブラウザは今のまま */
+  .oapc-disc, .oapc-lead { word-break: auto-phrase; }
+  /* 120通り: 上から下へ順位が進む列にし、中の縦スクロールをやめる（91位以下が隠れた）。スマホは横に読む2列のまま
+     （14em の箱の中で縦に流すと61位以降が先に見える。順位の数字が全行に付くので、幅で読む向きが違う例外にする） */
+  .oapc-all ol { --oapc-rows: 20; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--oapc-rows), auto); max-height: none; overflow: visible; gap: 1px 16px; }
+  .oapc-all li { gap: 6px; }
+  .oapc-all li .n { min-width: 2.6em; }
+}
+/* 1024〜1199px は1列のまま。1着・2着のカードの中だけ「表｜押した組の3着」を横に並べる */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .oapc-card--fs { display: grid; grid-template-columns: 420px minmax(260px, 1fr); grid-template-areas: "h h" "lead lead" "grid third"; column-gap: 24px; align-items: start; }
+  .oapc-card--fs > h3 { grid-area: h; }
+  .oapc-card--fs > .oapc-lead { grid-area: lead; }
+  .oapc-card--fs > .oapc-grid { grid-area: grid; }
+  .oapc-card--fs > .oapc-third { grid-area: third; margin-top: 0; }
+}
+/* 1200px 以上は「着順の見込み｜1着・2着の見込み」の2列（.race-split と同じ 1:1、2枚の高さをそろえる）。120通りと断りは下に全幅（開いたとき6列で入る） */
+@media (min-width: 1200px) {
+  .oapc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "finish fs" "all all"; } /* 名前付きの3枚の置き場で、件数はデータで変わらない */
+  .oapc-card--finish { grid-area: finish; }
+  .oapc-card--fs { grid-area: fs; }
+  .oapc-card--all { grid-area: all; }
+  .oapc-grid, .oapc-third { max-width: 480px; }
+  .oapc-c { font-size: var(--font-size-xs); }
+}
+/* B1: 1号艇の1着の AI の見込みと過去の類似レース（OuterAlertOneWin.jsx）。PC の 1200px 以上だけ、スマホは今のまま。
+   カードの見た目は .oapc-card を重ねて使う。2行の「札｜棒｜数字」を同じ列でそろえ、棒の長さで比べる（最大 720px、visual-designer 12/14） */
+.oapc-one { display: none; }
+@media (min-width: 1200px) {
+  .oapc-one { display: block; margin-bottom: 0; --oapc-w: color-mix(in srgb, var(--ryujin-gold-500) 60%, var(--text-primary)); --oapc-t3: color-mix(in srgb, var(--text-secondary) 45%, var(--surface-card)); }
+  .oapc-one-pair { display: flex; flex-direction: column; gap: 12px; max-width: 720px; }
+  .oapc-one-v { display: grid; grid-template-columns: 9em minmax(0, 1fr) 4.5em; column-gap: 12px; row-gap: 2px; align-items: center; }
+  .oapc-one-k { font-size: var(--font-size-sm); font-weight: 600; }
+  .oapc-one-v > b { text-align: right; font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .oapc-one-v > b small { font-size: var(--font-size-sm); }
+  .oapc-one-v .oapc-vb { height: 8px; border-radius: 3px; }
+  /* 過去の実績の棒は灰（予測の金と分ける）。件数少なめは数字も灰の字 */
+  .oapc-one-v--past .oapc-vb i { background: var(--oapc-t3); box-shadow: inset 0 0 0 1px var(--text-secondary); }
+  .oapc-one-v.low > b { color: var(--text-secondary); }
+  .oapc-one-s { grid-column: 2 / -1; display: flex; flex-direction: column; word-break: auto-phrase; font-size: var(--font-size-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .oapc-one-n { color: var(--text-primary); }
+  .oapc-one-disc { max-width: 720px; margin: 0.75rem 0 0; font-size: var(--font-size-xs); line-height: 1.6; color: var(--text-secondary); word-break: auto-phrase; }
+}
+/* B2: 6列の出る 1024px 以上の120通りは1着の艇ごとの6列（20行×6、オーナー承認 2026-12-14）。1024〜1199px も同じ6列の形なので同じ意味にする
+   （順位の列のままだと「列＝1着」と読み違える、ファン評価 12/14・取りまとめの判断）。並べ替えは li の order だけで、スマホは高い順のまま */
+.oapc-by1, .oapc-by1-note { display: none; }
+@media (min-width: 1024px) {
+  /* 列の間は 24px（16px では「0.1%未満」の後に次の列の灰の順位が続いて読めた、visual-designer 12/14）。列の頭も同じ間 */
+  .oapc-all ol { column-gap: 24px; }
+  .oapc-all li { order: var(--oapc-o); }
+  /* 結果の行の左右の余白で順位の縦の並びがずれないよう、余白の分だけ外へ出す */
+  .oapc-all li.res { margin: 0 -2px; }
+  /* 列の頭は ol と同じ間（24px）と右の余白（6px）の flex で、列の幅にそろえる（固定列のグリッドにしない、verify-code-pitfalls） */
+  .oapc-by1 { display: flex; gap: 24px; margin-top: 4px; padding: 0 6px 4px 0; border-bottom: 1px solid var(--border-hairline); font-size: var(--font-size-xs); color: var(--text-secondary); }
+  .oapc-by1 > span { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .oapc-by1 b { margin-left: auto; font-size: var(--font-size-sm); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .oapc-by1-note { display: inline; }
+}
+/* 見出しの小さい字（何の見込みか）は h3 の最後の行に固定（行の中に流すと 375px で「新しい」「?」だけが2行目に落ち、節ごとに折れ方がばらついた、visual-designer 12/15） */
+.oapc-card h3 { row-gap: 0.1rem; }
+.oapc-h3-sub { flex-basis: 100%; order: 99; font-size: var(--font-size-xs); font-weight: 400; color: var(--text-secondary); }
+/* 3連単の上位10通り（オーナー 2026-12-15）。列は「順位｜組｜棒｜%｜札」。札の欄と左右の余白は全ての行で同じにする
+   （結果の行だけ札や余白を足すと、その行の棒が短くなり1位が2位より短く見えた） */
+.oapc-top ol { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 4px; max-width: 540px; font-variant-numeric: tabular-nums; }
+.oapc-top li { display: grid; grid-template-columns: 1.6em 4.2em minmax(0, 1fr) 4.2em 3.2em; align-items: center; gap: 8px; min-height: 28px; padding: 0 4px; border-radius: 3px; font-size: var(--font-size-sm); }
+.oapc-top li .n { text-align: right; font-size: var(--font-size-xs); color: var(--text-secondary); }
+.oapc-top li b { text-align: right; font-weight: 600; }
+/* 一番高い組を端までとした相対の棒なので、0〜100% の溝は敷かない（溝があると端が100%に読め、15% の組がほぼ確実に見えた、visual-designer 12/15） */
+.oapc-top .oapc-vb { height: 8px; border-radius: 3px; background: none; }
+.oapc-top li.res { box-shadow: inset 0 0 0 1px var(--text-primary); }
+.oapc-top li.res .n { font-weight: 700; color: var(--text-primary); }
+.oapc-top .oapc-tag { margin-left: 0; }

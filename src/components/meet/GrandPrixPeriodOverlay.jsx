@@ -13,7 +13,10 @@ import {
 } from "../../pure/grandPrixPeriodTrend.js";
 import "./GrandPrixPeriodOverlay.css";
 
-const PAD = { l: 30, r: 74, t: 10, h: 240, b: 34 };
+// 右端の名前は 13px（CSS の .gpo-name）。5文字の名前が収まる右の余白と、18人が重ならない間隔（LABEL_GAP）を取る
+const PAD = { l: 30, r: 84, t: 10, b: 34 };
+const LABEL_GAP = 15;
+const MIN_PLOT_H = 240;
 
 function RacerLine({ l, k, x, y, on, off, labelY, W, onSel }) {
   const cls = `gpo-line${on ? " gpo-line--on" : off ? " gpo-line--off" : ""}`;
@@ -80,7 +83,9 @@ export default function GrandPrixPeriodOverlay({ trend, k, sel, onSel }) {
   const W = Math.max(240, Math.floor(useBoxWidth(ref, true, true) || 320));
   const n = trend.periods.length;
   const x = (j) => PAD.l + ((W - PAD.l - PAD.r) * (j + 0.5)) / n;
-  const y = (v) => PAD.t + PAD.h * (1 - (v - trend.lo) / (trend.hi - trend.lo));
+  // 名前を縮めず、人数ぶんの間隔が取れるよう図を縦に伸ばす（足りない分だけ。下の stackLabels が近い点の名前をずらす）
+  const plotH = Math.max(MIN_PLOT_H, (trend.racers.length - 1) * LABEL_GAP + 8);
+  const y = (v) => PAD.t + plotH * (1 - (v - trend.lo) / (trend.hi - trend.lo));
   const { step } = GP_TREND_METRICS[k];
   const ticks = [];
   for (let g = trend.lo; g <= trend.hi + step / 2; g += step) ticks.push(g);
@@ -89,9 +94,9 @@ export default function GrandPrixPeriodOverlay({ trend, k, sel, onSel }) {
     .filter((l) => l.li >= 0);
   const labelY = stackLabels(
     lines.map((l) => ({ id: l.r.toban, y: y(l.r.cols[l.li][k]) })),
-    12.5,
+    LABEL_GAP,
     PAD.t,
-    PAD.t + PAD.h,
+    PAD.t + plotH,
   );
   const picked = lines.find((l) => l.r.toban === sel);
   // 選んだ線を最後に描き、ほかの線の上に出す
@@ -102,7 +107,7 @@ export default function GrandPrixPeriodOverlay({ trend, k, sel, onSel }) {
     <div ref={ref} className="gpo">
       <svg
         width={W}
-        height={PAD.t + PAD.h + PAD.b}
+        height={PAD.t + plotH + PAD.b}
         role="img"
         aria-label={`出場18人の${GP_TREND_METRICS[k].label}の推移`}
       >
@@ -132,7 +137,7 @@ export default function GrandPrixPeriodOverlay({ trend, k, sel, onSel }) {
             <text
               key={p.calcFrom}
               x={x(j)}
-              y={PAD.t + PAD.h + 14}
+              y={PAD.t + plotH + 14}
               textAnchor="middle"
               className="gpo-tick"
             >

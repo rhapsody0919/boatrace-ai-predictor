@@ -44,6 +44,8 @@ import {
   treeReader,
 } from "./lintDuplicates.js";
 import { runSizeGate } from "./lintTrees.js";
+import { findPcGaps } from "./pcCssGate.js";
+import { findMobileOnlyApprovals } from "./pcApprovalGate.js";
 import { runDepTreeGate } from "./lintDepTree.js";
 
 const ROOT = path.resolve(
@@ -166,6 +168,18 @@ if (srcChanged.length > 0 && !changed.some((c) => isTest(c.file))) {
   warnings.push(
     `試験の差分が無い: src を ${srcChanged.length} ファイル変えたが、e2e/・verify-*・*.test.*・*.spec.* の変更が無い（要らないなら PR 本文に理由を書く）`,
   );
+}
+
+// --- PC（1200px 以上）を考えた印（ハーネス 層3、docs/reference/design-system.md の「PC（1200px 以上）」）
+{
+  const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+  const addedLines = ({ file, added }) =>
+    added ? read(file).split("\n") : lines(git("diff", "-U0", mergeBase, "--", file)).filter((l) => l.startsWith("+") && !l.startsWith("+++")).map((l) => l.slice(1));
+  const pick = (re) => changed.filter((c) => re.test(c.file)).map((c) => ({ path: c.file, added: c.added, content: read(c.file), addedLines: addedLines(c) }));
+  for (const g of findPcGaps(pick(/^src\/.*\.css$/)))
+    errors.push(`${g.path}（${g.reason}）: PC（1200px 以上）の形を決めた印が無い。1200px 以上の @media の節か、頭の注釈に「pc: <型の名前>」か「pc: 変えない（<理由>）」を書く`);
+  for (const g of findMobileOnlyApprovals(pick(/^docs\/design\/.+\/approved\.md$/i)))
+    errors.push(`${g.path}: 画像（${g.images.join("・")}）を足したが PC の画像が無い。1440 の画像（名前に 1440・1920・pc）を足すか、「PC: 対象外（<理由>）」の行を足す`);
 }
 
 let jscpdSkipped = false;

@@ -21,7 +21,7 @@
  *
  * **ja専用（ja-only）**。TRANSLATED_PATHS に登録しない。
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
 import Breadcrumb from "../components/Breadcrumb";
@@ -29,16 +29,15 @@ import LoadingScreen from "../components/LoadingScreen";
 import InlineFetchError from "../components/InlineFetchError";
 import {
   DigestSection,
-  DigestCardGrid,
-  DigestRaceCard,
-  RateWithBaseline,
   FeaturedRaceCard,
   FlyingRacerList,
   ReturnedRacerList,
 } from "../components/digest";
-import { getMorningDigest } from "../services/scheduleQueries.js";
-import { getTodayJST } from "../utils/dateUtils";
-import { NIGASHI_LIST_COURSE } from "../utils/digestMetrics";
+import { useMorningDigest, deriveDigestView } from "../hooks/useMorningDigest.js";
+import { NigeSection, MakuriSection, NigashiSection } from "../components/digest/DigestRateSections.jsx";
+import { getNowHHMMJST, getTodayJST } from "../utils/dateUtils";
+import { computeZScore } from "../utils/digestMetrics";
+import { featuredRowOf } from "../pure/featuredRacePick.js";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { useTranslation } from "react-i18next";
 import {
@@ -51,8 +50,11 @@ import {
 } from "../data/morningDigestCopy";
 import TodayInCaution from "../components/digest/InCautionDigestSections";
 import DailyShortcuts from "../components/digest/DailyShortcuts";
-import { isInCautionEnabled } from "../config/featureFlags";
+import { isInCautionEnabled, isOuterAlertEnabled } from "../config/featureFlags";
+import OuterAlertSection from "../components/digest/OuterAlertSection";
+import { useDigestResultLines } from "../components/digest/useDigestResultLines";
 import "./MorningDataDigest.css";
+import AdSlot from "../components/AdSlot";
 
 // 文言は src/data/morningDigestCopy.js が唯一の出所。AIクローラー向け
 // スナップショット（scripts/generate-ai-snapshots.js）も同じ定数を読むため、
@@ -89,41 +91,6 @@ function formatJaDate(dateStr) {
     new Date(Date.UTC(y, m - 1, d)).getUTCDay()
   ];
   return `${m}月${d}日（${weekday}）`;
-}
-
-function renderRateCard(row, keyPrefix, label, t) {
-  return (
-    <DigestRaceCard key={`${keyPrefix}-${row.rank}`} row={row} collapsible>
-      {(expanded) => (
-        <RateWithBaseline
-          expanded={expanded}
-          label={label}
-          rate={row.metric_value}
-          skillDelta={row.metric_skill_delta}
-          baselineGrade={row.detail?.baselineGrade ?? null}
-          venueName={t(`venues.${row.venue_code}`)}
-          venueBaseline={row.metric_venue_baseline}
-          sampleSize={row.sample_size}
-          isSmallSample={row.is_small_sample}
-          rate90d={row.rate_90d}
-          sampleSize90d={row.sample_size_90d}
-        />
-      )}
-    </DigestRaceCard>
-  );
-}
-
-function deriveDigestView(digest) {
-  const sections = digest?.sections ?? {};
-  const day = digest?.day ?? null;
-  const featured = sections.featured?.[0] ?? null;
-  const nigashiList = (sections.nigashi ?? []).filter(
-    (r) => r.course === NIGASHI_LIST_COURSE,
-  );
-  const nigashiCourse3 = (sections.nigashi ?? []).filter(
-    (r) => r.course === NIGASHI_LIST_COURSE + 1,
-  );
-  return { sections, day, featured, nigashiList, nigashiCourse3 };
 }
 
 function DigestHeader({ date, day, isToday }) {
@@ -173,79 +140,6 @@ function DigestStateNotice({ loading, hasFailed, digest, isToday, onRetry }) {
               : "この日のデータは生成されていません。"}
           </p>
         )}
-    </>
-  );
-}
-
-function NigeSection({ sections, day, t }) {
-  return (
-    <DigestSection
-      title={MORNING_DIGEST_SECTION_BY_KEY.nige.title}
-      description={MORNING_DIGEST_SECTION_BY_KEY.nige.description}
-      count={sections.nige?.length ?? 0}
-      total={day?.notes?.sectionCounts?.nigeCandidates ?? null}
-    >
-      <DigestCardGrid rows={sections.nige ?? []}>
-        {(row) =>
-          renderRateCard(row, "nige", "1コースに入ったときに逃げ切った割合", t)
-        }
-      </DigestCardGrid>
-    </DigestSection>
-  );
-}
-
-function MakuriSection({ sections, t }) {
-  return (
-    <DigestSection
-      title={MORNING_DIGEST_SECTION_BY_KEY.makuri.title}
-      description={MORNING_DIGEST_SECTION_BY_KEY.makuri.description}
-      count={sections.makuri?.length ?? 0}
-      notice={MORNING_DIGEST_SECTION_BY_KEY.makuri.notice}
-    >
-      <DigestCardGrid rows={sections.makuri ?? []}>
-        {(row) =>
-          renderRateCard(row, "makuri", `${row.course}コースに入ったときにまくりで1着になった割合`, t)
-        }
-      </DigestCardGrid>
-    </DigestSection>
-  );
-}
-
-function NigashiSection({ nigashiList, nigashiCourse3, t }) {
-  const renderNigashiCard = (row) =>
-    renderRateCard(
-      row,
-      "nigashi",
-      `${row.course}コースに入ったときに1号艇に逃げ切られた割合`,
-      t,
-    );
-  return (
-    <>
-            {/* 逃がしは当日の2号艇を一覧に、3号艇は折りたたみの中に出す。4〜6号艇は出さない（過去日の保存に
-                残っていても出さない。2026-10-15 オーナー承認） */}
-            <DigestSection
-              title={MORNING_DIGEST_SECTION_BY_KEY.nigashi.title}
-              description={MORNING_DIGEST_SECTION_BY_KEY.nigashi.description}
-              count={nigashiList.length}
-              emptyMessage={MORNING_DIGEST_SECTION_BY_KEY.nigashi.emptyMessage}
-              after={
-                nigashiCourse3.length > 0 && (
-                  <details className="digest-fold" data-testid="nigashi-course3">
-                    <summary className="digest-fold__summary">
-                      {MORNING_DIGEST_SECTION_BY_KEY.nigashi.course3Title}（
-                      {nigashiCourse3.length}件）
-                    </summary>
-                    <DigestCardGrid rows={nigashiCourse3}>
-                      {renderNigashiCard}
-                    </DigestCardGrid>
-                  </details>
-                )
-              }
-            >
-              <DigestCardGrid rows={nigashiList}>
-                {renderNigashiCard}
-              </DigestCardGrid>
-            </DigestSection>
     </>
   );
 }
@@ -336,23 +230,38 @@ function NotesSection({ day }) {
   );
 }
 
-function GeneratedDigest({ view, t }) {
-  const { sections, day, featured, nigashiList, nigashiCourse3 } = view;
+/** 注目レースは画面を開いた時刻で1回選ぶ（開いている間に入れ替えない）。選び方は featuredRowOf */
+const zOfMakuri = (r) => computeZScore({ rate: r.metric_value, expected: r.metric_expected, n: r.sample_size });
+
+function GeneratedDigest({ view: rawView, t, isToday }) {
+  const [featured] = useState(() =>
+    featuredRowOf(rawView, { enabled: isInCautionEnabled(), nowHHMM: isToday ? getNowHHMMJST() : null, zOf: zOfMakuri }),
+  );
+  const view = { ...rawView, featured };
+  const { sections, day, nigashiList, nigashiCourse3 } = view;
+  const { resultLine, confirmedOf, cautionResult, cautionConfirmed, error } = useDigestResultLines(view, isToday);
   return (
     <>
-      {featured && <FeaturedRaceCard row={featured} />}
+      {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
+
+      {featured && <FeaturedRaceCard row={featured} resultLine={resultLine("featured", featured)} />}
 
       {/* 当日の全レースのイン崩れ注意度（オーナー承認 2026-11-30）。過去日でキーが無ければ出さない */}
-      {isInCautionEnabled() && day && <TodayInCaution day={day} />}
+      {isInCautionEnabled() && day && <TodayInCaution day={day} resultOf={cautionResult} confirmedOf={cautionConfirmed} />}
 
-      <NigeSection sections={sections} day={day} t={t} />
+      {/* 途中の広告は注意度の一覧を読み終えた後、選手の節の前の区切りに 300×250 を1つ（オーナー 2026-12-09） */}
+      <AdSlot placement="todayMid" />
 
-      <MakuriSection sections={sections} t={t} />
+      <NigeSection sections={sections} day={day} t={t} resultLine={resultLine} confirmedOf={confirmedOf} />
+
+      <MakuriSection sections={sections} t={t} resultLine={resultLine} confirmedOf={confirmedOf} />
 
       <NigashiSection
         nigashiList={nigashiList}
         nigashiCourse3={nigashiCourse3}
         t={t}
+        resultLine={resultLine}
+        confirmedOf={confirmedOf}
       />
 
       <FlyingSection sections={sections} day={day} />
@@ -365,38 +274,14 @@ function GeneratedDigest({ view, t }) {
 }
 
 function MorningDataDigest() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const dateParam = searchParams.get("date");
   const date = isValidDate(dateParam) ? dateParam : getTodayJST();
   const isToday = date === getTodayJST();
 
-  // 取得結果・失敗を「どの日付・何回目の試行のものか」とセットで持ち、
-  // loading は state ではなくそこから導出する（RacePitReportSection と同じ型。
-  // `.claude/rules/frontend-data-fetch.md` §3）。effect 内で同期的に
-  // setState してリセットすると、カスケードレンダリングになる
-  const [loaded, setLoaded] = useState(null); // { key, data }
-  const [failed, setFailed] = useState(null); // { key }
-  const [reloadKey, setReloadKey] = useState(0);
-  const requestKey = `${date}#${reloadKey}`;
-
-  useEffect(() => {
-    let cancelled = false;
-
-    getMorningDigest(date)
-      .then((result) => {
-        if (!cancelled) setLoaded({ key: requestKey, data: result });
-      })
-      .catch((error) => {
-        // 失敗を「データなし」に化けさせない（.claude/rules/frontend-data-fetch.md）
-        console.error("本日のデータ一覧の取得に失敗しました:", error);
-        if (!cancelled) setFailed({ key: requestKey });
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [date, requestKey]);
+  // 取得は /my の部品と共有（useMorningDigest。loading は日付と試行から導出し、失敗を「データなし」にしない）
+  const { digest, hasFailed, loading, retry } = useMorningDigest(date);
 
   // canonical は ?date= の有無にかかわらず常に /today（薄いページを量産しない）
   useSocialMeta({
@@ -406,10 +291,6 @@ function MorningDataDigest() {
     keywords: KEYWORDS,
   });
 
-  // 3状態が排他になり、失敗したまま「読み込み中」が残ることがない
-  const digest = loaded?.key === requestKey ? loaded.data : null;
-  const hasFailed = failed?.key === requestKey;
-  const loading = !digest && !hasFailed;
   const view = deriveDigestView(digest);
   const { day } = view;
 
@@ -430,16 +311,20 @@ function MorningDataDigest() {
         <DigestHeader date={date} day={day} isToday={isToday} />
         {/* 近道は今日の物（今日の結果・本日の分析）なので、過去日には出さない（ファン評価2周目） */}
         {isToday && <DailyShortcuts />}
+        {/* 外枠が絡みやすいレース（outer-boats-alert FR-1）。今日だけ、新しい節は ja だけ */}
+        {isToday && isOuterAlertEnabled() && i18n.resolvedLanguage === "ja" && <OuterAlertSection />}
 
         <DigestStateNotice
           loading={loading}
           hasFailed={hasFailed}
           digest={digest}
           isToday={isToday}
-          onRetry={() => setReloadKey((k) => k + 1)}
+          onRetry={retry}
         />
 
-        {digest?.state === "generated" && <GeneratedDigest view={view} t={t} />}
+        {digest?.state === "generated" && <GeneratedDigest key={`${date}-${day?.generated_at}`} view={view} t={t} isToday={isToday} />}
+        {/* 広告は中身の後にだけ置く（オーナー 2026-12-06「日和の型」） */}
+        {digest?.state === "generated" && <AdSlot placement="todayEnd" />}
       </div>
     </>
   );

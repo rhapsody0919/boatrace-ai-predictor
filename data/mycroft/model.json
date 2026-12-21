@@ -1,41 +1,41 @@
 {
   "model_id": "mycroft",
   "version": "v1",
-  "trained_at": "2026-11-28T23:53:50.136102+00:00",
-  "n_races": 55546,
+  "trained_at": "2026-12-19T21:36:17.425091+00:00",
+  "n_races": 58785,
   "n_params": 121286,
   "max_history": 32,
   "metrics": {
-    "top1_hit_rate": 0.5639,
-    "winner_logloss": 0.3266,
-    "auc": 0.8135,
-    "ndcg_at_1": 0.659,
-    "ndcg_at_3": 0.7427
+    "top1_hit_rate": 0.5859,
+    "winner_logloss": 0.3156,
+    "auc": 0.8341,
+    "ndcg_at_1": 0.674,
+    "ndcg_at_3": 0.7511
   },
   "vs_watson": {
-    "top1_hit_rate": 0.5575,
-    "winner_logloss": 0.3327,
-    "auc": 0.8349,
-    "ndcg_at_1": 0.6514,
-    "ndcg_at_3": 0.7361
+    "top1_hit_rate": 0.5769,
+    "winner_logloss": 0.3271,
+    "auc": 0.8435,
+    "ndcg_at_1": 0.6654,
+    "ndcg_at_3": 0.7449
   },
   "ensemble_with_watson": {
-    "mycroft_weight": 0.6248,
-    "top1_hit_rate": 0.5692,
-    "winner_logloss": 0.3244,
-    "auc": 0.8494,
-    "ndcg_at_1": 0.6633,
-    "ndcg_at_3": 0.7459,
-    "logloss_gain_vs_watson": 0.0083,
-    "top1_gain_vs_watson": 0.0117
+    "mycroft_weight": 0.7437,
+    "top1_hit_rate": 0.5846,
+    "winner_logloss": 0.3151,
+    "auc": 0.8589,
+    "ndcg_at_1": 0.6719,
+    "ndcg_at_3": 0.7517,
+    "logloss_gain_vs_watson": 0.012,
+    "top1_gain_vs_watson": 0.0077
   },
-  "delta_r2": 0.0351,
+  "delta_r2": 0.0476,
   "delta_r2_detail": {
     "r2": {
-      "model_only": 0.2885,
-      "odds_only": 0.2671,
-      "combined": 0.3021
+      "model_only": 0.3233,
+      "odds_only": 0.2796,
+      "combined": 0.3272
     },
-    "n_eval_races": 2683
+    "n_eval_races": 2810
   }
 }

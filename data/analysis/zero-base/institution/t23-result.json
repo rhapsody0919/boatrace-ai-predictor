@@ -1,0 +1,35 @@
+{
+ "odds_races": 10090,
+ "skipped": {
+  "wdlow": 264,
+  "wdhigh": 264,
+  "w": 708,
+  "pl": 118,
+  "ex": 234,
+  "q": 491,
+  "wd": 118,
+  "t3": 118,
+  "t3f": 125,
+  "pllow": 572,
+  "plhigh": 572
+ },
+ "T2": {
+  "w": {"n": 9382, "median": 0.7355, "mean": 0.7366, "p05": 0.7141, "p95": 0.7557, "share_in_72_78": 0.8587},
+  "pl:low": {"n": 9400, "median": 0.6426, "mean": 0.6478, "p05": 0.6178, "p95": 0.6928, "share_in_72_78": 0.0117},
+  "pl:high": {"n": 9400, "median": 0.9059, "mean": 0.9561, "p05": 0.8298, "p95": 1.3056, "share_in_72_78": 0.0016},
+  "ex": {"n": 9856, "median": 0.7447, "mean": 0.7439, "p05": 0.7372, "p95": 0.7476, "share_in_72_78": 0.9997},
+  "q": {"n": 9599, "median": 0.7419, "mean": 0.7407, "p05": 0.7307, "p95": 0.7466, "share_in_72_78": 0.9932},
+  "wd:low": {"n": 9708, "median": 0.6911, "mean": 0.6915, "p05": 0.6722, "p95": 0.7116, "share_in_72_78": 0.0144},
+  "wd:high": {"n": 9708, "median": 0.8705, "mean": 0.8757, "p05": 0.8131, "p95": 0.9482, "share_in_72_78": 0.0007},
+  "t3": {"n": 9972, "median": 0.7482, "mean": 0.7479, "p05": 0.7459, "p95": 0.7491, "share_in_72_78": 1.0},
+  "t3f": {"n": 9965, "median": 0.7439, "mean": 0.7432, "p05": 0.7368, "p95": 0.7471, "share_in_72_78": 0.999}
+ },
+ "T3": {
+  "win": {"1.0": {"n": 1406, "hit": 0.7333, "roi": 0.7333, "se": 0.0118, "ci95_hi": 0.7564}, "1.1-1.2": {"n": 2075, "hit": 0.6704, "roi": 0.77, "se": 0.0119, "ci95_hi": 0.7933}, "1.3-1.5": {"n": 2583, "hit": 0.5745, "roi": 0.7981, "se": 0.0136, "ci95_hi": 0.8247}, "1.6-2.0": {"n": 3028, "hit": 0.4316, "roi": 0.7694, "se": 0.0161, "ci95_hi": 0.8011}, "2.1-3.0": {"n": 4468, "hit": 0.3086, "roi": 0.7686, "se": 0.0174, "ci95_hi": 0.8027}},
+  "place": {"low=1.0": {"n": 8322, "hit": 0.7181, "roi": 0.7604, "se": 0.0058, "ci95_hi": 0.7718}, "low1.1-1.2": {"n": 5259, "hit": 0.5613, "roi": 0.7333, "se": 0.0099, "ci95_hi": 0.7526}, "low1.3-1.5": {"n": 6690, "hit": 0.4556, "roi": 0.7547, "se": 0.0115, "ci95_hi": 0.7772}, "low1.6-2.0": {"n": 8617, "hit": 0.3506, "roi": 0.7801, "se": 0.0143, "ci95_hi": 0.8081}},
+  "excluded": {"no_result": 7, "refund": 16},
+  "validation": {"pl_hit": 14997, "pl_hit_in_range": 14893, "win_hit": 6592, "win_hit_odds_match": 6541},
+  "floor_share_all_results": {"results": 10211, "pw_eq_100": 1054, "pw_share": 0.1032, "place_any_100": 4318, "place_share": 0.4229}
+ },
+ "special": [{"bet_type": "2fuku", "payout_status": "no_race", "n": "3", "mn": null, "mx": null, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "place", "payout_status": "paid", "n": "12104", "mn": 100, "mx": 56700, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "3tan", "payout_status": "no_race", "n": "5", "mn": null, "mx": null, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "win", "payout_status": "paid", "n": "6063", "mn": 100, "mx": 17580, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "wide", "payout_status": "paid", "n": "18163", "mn": 100, "mx": 6620, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "3tan", "payout_status": "paid", "n": "6059", "mn": 180, "mx": 820900, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "wide", "payout_status": "no_race", "n": "8", "mn": null, "mx": null, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "2tan", "payout_status": "no_race", "n": "1", "mn": null, "mx": null, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "3fuku", "payout_status": "paid", "n": "6054", "mn": 100, "mx": 44890, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "2fuku", "payout_status": "paid", "n": "6061", "mn": 100, "mx": 43270, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "place", "payout_status": "no_amount", "n": "18", "mn": null, "mx": null, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "win", "payout_status": "special", "n": "1", "mn": 70, "mx": 70, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "2tan", "payout_status": "paid", "n": "6063", "mn": 120, "mx": 122660, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "place", "payout_status": "no_race", "n": "3", "mn": null, "mx": null, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "wide", "payout_status": "no_amount", "n": "1", "mn": null, "mx": null, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "3fuku", "payout_status": "no_race", "n": "10", "mn": null, "mx": null, "a": "2026-09-29", "b": "2026-11-07"}, {"bet_type": "2fuku", "payout_status": "no_race", "n": "1", "mn": null, "mx": null, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "place", "payout_status": "paid", "n": "8278", "mn": 100, "mx": 5280, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "3tan", "payout_status": "no_race", "n": "1", "mn": null, "mx": null, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "win", "payout_status": "paid", "n": "4143", "mn": 100, "mx": 14700, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "wide", "payout_status": "paid", "n": "12431", "mn": 100, "mx": 8840, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "3tan", "payout_status": "paid", "n": "4146", "mn": 210, "mx": 278690, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "wide", "payout_status": "no_race", "n": "3", "mn": null, "mx": null, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "3fuku", "payout_status": "paid", "n": "4144", "mn": 100, "mx": 53940, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "2fuku", "payout_status": "paid", "n": "4146", "mn": 100, "mx": 19800, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "place", "payout_status": "no_amount", "n": "12", "mn": null, "mx": null, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "place", "payout_status": "special", "n": "1", "mn": 70, "mx": 70, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "win", "payout_status": "special", "n": "4", "mn": 70, "mx": 70, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "2tan", "payout_status": "paid", "n": "4147", "mn": 120, "mx": 47220, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "place", "payout_status": "no_race", "n": "1", "mn": null, "mx": null, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "wide", "payout_status": "no_amount", "n": "1", "mn": null, "mx": null, "a": "2026-11-08", "b": "2026-12-05"}, {"bet_type": "3fuku", "payout_status": "no_race", "n": "3", "mn": null, "mx": null, "a": "2026-11-08", "b": "2026-12-05"}]
+}

@@ -2,7 +2,6 @@
  * raceIndicators の行定義（当日体重・チルト・調整重量・部品交換・前走・枠別・決まり手・回収率）
  */
 import { Fragment } from "react";
-import { bestOf } from "../../utils/bestOf";
 import { rowFromIndicator } from "./raceIndicatorsRowDefs";
 import {
   meetPrevRunState,
@@ -225,7 +224,6 @@ export function buildStatsRows(c) {
   const {
     t,
     ph,
-    cand,
     players,
     analysis,
     techByBoat,
@@ -245,7 +243,9 @@ export function buildStatsRows(c) {
       label: t("dataTable.rowCourseRate"),
       shortLabel: t("review.cols.courseRate"),
       tab: "attackdefense",
-      best: bestOf(cand.courseRate, "max", { digits: 0 }),
+      // 金枠は付けない。違う艇番の率を横に並べて1位を取るので、金の94%が1号艇で「1号艇」の言い換えになる
+      // （M 規則2、docs/design/gold-best-of-six/result.md、オーナー 2026-12-07）。率と 1着数/出走数 は残す
+      best: new Set(),
       render: (p) => {
         const cr = wakuRateOf(statsByBoat, p.number);
         if (!cr) return ph("racerStats");

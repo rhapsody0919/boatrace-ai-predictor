@@ -264,6 +264,7 @@ export async function section3(ctx) {
     "freshOwnExplainBoat",
     "freshOwnHint",
     "freshPriorRuns",
+    "freshPriorRunsHint",
     "freshFirstMeetBanner",
     "officialModeSourceNoteFresh",
     "freshRate2Header",
@@ -294,7 +295,9 @@ export async function section4(ctx) {
       ja.freshZeroRuns === "0%（{{n}}走）" &&
       ja.freshOwnExplain ===
         "公式の2連率がまだ出ていないモーターです。このレースより前の、この場での走り（{{n}}走）から出した2連率です" &&
-      ja.freshPriorRuns === "前の節までの走り（{{n}}走）で出た数字" &&
+      ja.freshPriorRuns === "{{n}}走中" &&
+      ja.freshPriorRunsHint ===
+        "「N走中」は、入れ替えから日が浅い艇の公式の2連率が、前の節までの何走で出た数字かです。" &&
       ja.freshRate2Header === "2連率（節時点）" &&
       ja.freshFirstMeetBanner ===
         "{{venue}}は{{month}}月{{day}}日にモーターが新しくなりました。公式の2連率は次の節から入ります。それまでは、龍神レーダーがこの場での走りから出した数字を出します",

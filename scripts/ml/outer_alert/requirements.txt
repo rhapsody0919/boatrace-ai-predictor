@@ -1,0 +1,6 @@
+# 5号艇・6号艇アラートの朝の推論。研究（stage1-condition-search）と同じ版に固定する（plan §3）。版を変えたら研究の値との一致を測り直す
+lightgbm==4.7.0
+pandas==3.1.2
+numpy==2.4.6
+scikit-learn==1.9.1
+pytest==9.1.1

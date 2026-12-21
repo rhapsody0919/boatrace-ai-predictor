@@ -31,17 +31,11 @@ function RateCell({ rate, base, showDiff }) {
   );
 }
 
-// 30走未満は率を出さず、件数だけ（3列にまたがる）
-function FewRunsCell({ row }) {
-  return (
-    <td colSpan={3} className="racer-cond-few">
-      {row.n}走中1着{row.win}回
-    </td>
-  );
-}
+// 30走未満の行も率を出し、薄い字にする（出走数は2列目。率は30走未満も走数つきで出す、オーナー 2026-11-24・12-17）。
+// 全体との差は付けない（isConditionDiffSignificant が30走未満を通さない）
+const fewRunsClass = (row) => (row.n < COND_RATE_MIN_RUNS ? "racer-cond-row--few" : undefined);
 
 function ConditionRateCells({ row, overall }) {
-  if (row.n < COND_RATE_MIN_RUNS) return <FewRunsCell row={row} />;
   const significant = (key) =>
     isConditionDiffSignificant(
       { n: row.n, hits: row[key] },
@@ -95,7 +89,7 @@ export default function RacerConditionStats({ history }) {
       lastGroup = row.group;
     }
     body.push(
-      <tr key={row.key}>
+      <tr key={row.key} className={fewRunsClass(row)}>
         <td>{row.label}</td>
         <td>{row.n}</td>
         <ConditionRateCells row={row} overall={overall} />
@@ -128,18 +122,12 @@ export default function RacerConditionStats({ history }) {
             </tr>
           </thead>
           <tbody>
-            <tr className="racer-cond-overall">
+            <tr className={["racer-cond-overall", fewRunsClass(overall)].filter(Boolean).join(" ")}>
               <td>全体</td>
               <td>{overall.n}</td>
-              {overall.n < COND_RATE_MIN_RUNS ? (
-                <FewRunsCell row={overall} />
-              ) : (
-                <>
-                  <RateCell rate={overall.winRate} />
-                  <RateCell rate={overall.top2Rate} />
-                  <RateCell rate={overall.top3Rate} />
-                </>
-              )}
+              <RateCell rate={overall.winRate} />
+              <RateCell rate={overall.top2Rate} />
+              <RateCell rate={overall.top3Rate} />
             </tr>
             {body}
           </tbody>

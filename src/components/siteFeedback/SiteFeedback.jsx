@@ -32,7 +32,8 @@ function BubbleIcon() {
 }
 
 /**
- * 下へ読み進めている間は小さく（アイコンだけに）し、上へ戻すか先頭の近くで元に戻す。
+ * 下へ読み進めている間は小さく（アイコンだけに）し、上へ戻すか先頭の近く・最下部の近くで元に戻す
+ * （最下部: 1439px 以下は下へ読む間は隠すので、フッターに入口の無いページで読み終えた所に入口が無くなる、2026-12-11）。
  * 向きが変わった位置（turn）からの移動量で決める: 読み込みで本文の高さが変わると
  * スクロール位置が数px 上下するので、1回のイベントの差では決めない（小さく→元に→小さく、とちらつく）。
  * 移動量は scrollY の差でなく、画面の中ほどの要素が画面の上で動いた量で測る: 読み進めた後に上の中身が
@@ -43,6 +44,7 @@ const SHRINK_AFTER_DOWN = 8;
 const RESTORE_AFTER_UP = 40;
 const NEAR_TOP = 40;
 const SHRINK_BELOW = 80;
+const NEAR_BOTTOM = 40;
 
 /** 画面の中ほどにある、ページと一緒に動く要素（固定表示の中の物・html・body は除く） */
 function pickAnchor() {
@@ -69,29 +71,36 @@ function useShrinkOnScroll() {
     let lastPos = 0;
     let turn = 0;
     let down = true;
-    let anchor = null;
-    let anchorTop = 0;
+    // 目印とその祖先（body の手前まで）と、選んだときの上端。目印が差し替わっても、残った一番近い祖先で測る
+    let chain = [];
     let height = 0;
     const repick = () => {
       lastY = window.scrollY;
       height = document.documentElement.scrollHeight;
-      anchor = pickAnchor();
-      anchorTop = anchor?.getBoundingClientRect().top ?? 0;
+      chain = [];
+      for (let el = pickAnchor(); el && el !== document.body; el = el.parentElement)
+        chain.push({ el, top: el.getBoundingClientRect().top });
     };
-    // 前の要素が描き直しで消えていたら: 選んだ後に中身の高さが変わっていれば、その間の scrollY の動きはずれと見なす
+    // 目印が描き直しで消えていたら、残った一番近い祖先が動いた量で測る（祖先の上端は、中の差し替えでは動かない。
+    // トップの 768px で締切の仮の枠が差し替わる直後に読んだ分を捨て、隠れなかった。2026-12-07）。
+    // 祖先も無ければ: 選んだ後に中身の高さが変わっていれば、その間の scrollY の動きはずれと見なす
     // （利用者の分は数えない）。変わっていなければ scrollY の差で代える。高さの変化の通知（byLayout）と
     // スクロールの通知のどちらが先に来ても同じに数える（#3911 の CI では通知の順で落ちた）
     const update = (byLayout) => {
       const y = window.scrollY;
-      if (anchor?.isConnected)
-        pos += anchorTop - anchor.getBoundingClientRect().top;
+      const kept = chain.find((c) => c.el.isConnected);
+      if (kept) pos += kept.top - kept.el.getBoundingClientRect().top;
       else if (
         byLayout !== true &&
         document.documentElement.scrollHeight === height
       )
         pos += y - lastY;
       repick();
-      if (y < NEAR_TOP) setMini(false);
+      const atEnd =
+        y + window.innerHeight >= document.documentElement.scrollHeight - NEAR_BOTTOM;
+      // 数字の表が右端まで届くページ（site-fb-quiet）は、読み終えた所だけで出す。印は CSS が読む
+      document.body.classList.toggle("site-fb-at-end", atEnd);
+      if (y < NEAR_TOP || atEnd) setMini(false);
       if (pos === lastPos) return;
       const nowDown = pos > lastPos;
       if (nowDown !== down) {
@@ -99,7 +108,7 @@ function useShrinkOnScroll() {
         turn = lastPos;
       }
       lastPos = pos;
-      if (y < NEAR_TOP || turn - pos >= RESTORE_AFTER_UP) setMini(false);
+      if (y < NEAR_TOP || atEnd || turn - pos >= RESTORE_AFTER_UP) setMini(false);
       else if (y > SHRINK_BELOW && pos - turn >= SHRINK_AFTER_DOWN)
         setMini(true);
     };
@@ -112,6 +121,7 @@ function useShrinkOnScroll() {
     return () => {
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
+      document.body.classList.remove("site-fb-at-end");
     };
   }, []);
   return mini;

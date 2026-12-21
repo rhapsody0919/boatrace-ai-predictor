@@ -17,7 +17,10 @@ import {
   AssistFigColumn,
   AssistHeaderSection,
 } from "../components/race/assist/AssistPageParts";
-import { AssistSheets } from "../components/race/assist/AssistPageSheets";
+import {
+  AssistMarkSheet,
+  AssistSheets,
+} from "../components/race/assist/AssistPageSheets";
 import {
   assistBase,
   assistLabelsOf,
@@ -55,6 +58,7 @@ import {
 } from "../pure/predictionAssistState";
 import "../components/race/assist/ThinkingAssist.css";
 import { useRootClass } from "../hooks/useRootClass";
+import { useMinWidth } from "../hooks/useMinWidth";
 
 // 「選んだ艇でボックス」の組みは utils/assistModel のまま（src/pure の reducer へ渡す）
 const reducer = createAssistReducer({ boxBets, assistBetType });
@@ -90,36 +94,46 @@ function AssistMain(p) {
       </div>
     );
   }
+  // PC（1440px 以上）は本文の右に買い目の面を置き、下の帯は出さない（思考アシストの PC 案A、オーナー 2026-12-09）。
+  // 包みは幅で変えない（幅をまたいで部品を作り直さない）。中止のレースは面を出さない（今の下の帯と同じ）
+  const rail = p.wide && !p.cancelled;
   return (
-    <>
-      <AssistHeaderSection {...p} />
-      <LensBar
-        lens={p.state.lens}
-        onLens={(lens) => p.act({ type: "lens", lens })}
-        guideOn={p.state.guide !== null}
-        onGuide={() => p.onGuideStep(p.state.guide === null ? 0 : null)}
-      />
-      {/* PC（1024px 以上）は図を左・押して変わる結果を右に（BOA-801 5・BOA-820、龍神ソナーの PC 表示 BOA-813 と同じ決まり）。
+    <div className={rail ? "ta-pc" : "ta-pc ta-pc--no-rail"}>
+      <div className="ta-pc__main">
+        <AssistHeaderSection {...p} />
+        <LensBar
+          lens={p.state.lens}
+          onLens={(lens) => p.act({ type: "lens", lens })}
+          guideOn={p.state.guide !== null}
+          onGuide={() => p.onGuideStep(p.state.guide === null ? 0 : null)}
+        />
+        {/* PC（1024px 以上）は図を左・押して変わる結果を右に（BOA-801 5・BOA-820、龍神ソナーの PC 表示 BOA-813 と同じ決まり）。
           狭い画面では囲みが無いのと同じ（display: contents） */}
-      <div className="ta-split">
-        <AssistFigColumn {...p} />
-        <div className="ta-split-side">
-          {p.deepBoat && <AssistDeepDive {...p} />}
-          {!(p.cancelled && p.state.lens === "bet") && (
-            <LensSummary
-              lens={p.state.lens}
-              axis={p.summary.axis}
-              flow={p.summary.flow}
-              power={p.summary.power}
-              place={p.summary.place}
-              bet={p.summary.bet}
-            />
-          )}
+        <div className="ta-split">
+          <AssistFigColumn {...p} />
+          <div className="ta-split-side">
+            {p.deepBoat && <AssistDeepDive {...p} />}
+            {!(p.cancelled && p.state.lens === "bet") && (
+              <LensSummary
+                lens={p.state.lens}
+                axis={p.summary.axis}
+                flow={p.summary.flow}
+                power={p.summary.power}
+                place={p.summary.place}
+                bet={p.summary.bet}
+              />
+            )}
+          </div>
         </div>
+        <p className="ta-disclaimer">{ASSIST_COPY.disclaimer}</p>
+        {!p.cancelled && !rail && <AssistFoot {...p} />}
       </div>
-      <p className="ta-disclaimer">{ASSIST_COPY.disclaimer}</p>
-      {!p.cancelled && <AssistFoot {...p} />}
-    </>
+      {rail && (
+        <aside className="ta-pc__rail">
+          <AssistMarkSheet {...p} absentBoats={p.data.absentBoats} inline />
+        </aside>
+      )}
+    </div>
   );
 }
 
@@ -158,6 +172,9 @@ function AssistPageShell({ view, sheetApi, showViewSwitch, parsedRaceId }) {
   const { raceId, venueName, headerHeight, sheetOpen } = view;
   // ヘッダーの左右を本文の列にそろえる（Header.css の body.race-wide-header。レース詳細と同じ）
   useRootClass("body", "race-wide-header");
+  // 1440px 以上はヘッダーの左右をレース詳細と同じ中身の幅にそろえる（RaceDetailPage.css の body.race-pc-header）
+  const wide = useMinWidth(1440);
+  useRootClass("body", "race-pc-header", wide);
   return (
     <AssistSheetContext.Provider value={sheetApi}>
       <title>{`${ASSIST_COPY.title}（${raceId}）`}</title>
@@ -185,7 +202,7 @@ function AssistPageShell({ view, sheetApi, showViewSwitch, parsedRaceId }) {
         aria-hidden={sheetOpen ? "true" : undefined}
         inert={sheetOpen ? true : undefined}
       >
-        <AssistMain {...view} />
+        <AssistMain {...view} wide={wide} />
       </main>
       <AssistSheets {...view} />
     </AssistSheetContext.Provider>

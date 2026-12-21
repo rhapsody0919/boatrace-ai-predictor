@@ -28,8 +28,10 @@ for (const [label, viewport] of [
   });
 }
 
-test.describe("パソコンの幅（1280px）", () => {
-  test.use({ viewport: { width: 1280, height: 800 } });
+// 1439px 以下は下へ読み進めると隠す（本文の右端を隠さない、オーナー 2026-12-11）。1280px での確かめは
+// site-feedback-placement.spec.js と e2e/layout/site-feedback-pc-scroll-layout.spec.js
+test.describe("パソコンの幅（1440px）", () => {
+  test.use({ viewport: { width: 1440, height: 800 } });
 
   test("下へ読んでも隠さず、アイコンだけに縮む @blog", async ({ page }) => {
     await page.goto(BLOG_PATH);

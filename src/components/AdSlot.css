@@ -1,0 +1,56 @@
+/* 決めた位置の広告の枠（AdSlot.jsx）。枠の大きさは ins の style 属性（外部の CSS で決めない。AdSense が正式にサポートしない） */
+.ad-slot {
+  display: flex;
+  justify-content: center;
+  margin: var(--spacing-6) 0;
+}
+
+/* 細いバナー（homeMid・raceMid）。節の区切りに置くので、上下の押せるカードから広く離す
+   （ファン評価 P2「押せる物に挟まれる」。48px は目安で根拠なし） */
+.ad-slot--banner {
+  margin: var(--spacing-12) 0;
+}
+
+/* 埋まらなかった枠は畳む。300×250 はページ・本文の終わり、細いバナーは読み終えた節の区切りにだけ置くので、畳んでも読んでいる所の上はずれない */
+.ad-slot:not(:has(.ad-slot__ins:not([data-ad-status="unfilled"]))) {
+  display: none;
+}
+
+/* 2つ並べ（1024px 以上の 336×280）。大きさは ins の style 属性で決め、ここは並べる向きと間だけ。2つとも埋まらなければ上の規則で枠ごと畳む。
+   pc: 2つを中央に横並び（間 16px。1つだけ埋まったときは、埋まらなかった ins を上の規則で畳んで1つが中央に残る） */
+.ad-slot__row {
+  display: flex;
+  justify-content: center;
+}
+/* 2つ並べで片方だけ埋まったとき、埋まらなかった ins は畳んで、埋まった1つを中央に残す（隣に空白を残さない。ファン評価 P2）。
+   ins の display は style 属性にあるので !important で上書きする */
+.ad-slot__ins[data-ad-status="unfilled"] {
+  display: none !important;
+}
+.ad-slot__row--pair {
+  gap: var(--spacing-4);
+}
+
+/* 本文の途中の 300×250（raceMidRect）。札を枠の上に置き、上下の押せる物から細いバナーと同じだけ離す
+   （48px は目安で根拠なし。オーナー 2026-12-09、visual-designer の審査） */
+.ad-slot--mid {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin: var(--spacing-12) 0;
+}
+
+/* 一番下の枠を 1024px 以上で2つ並べるときの札（2つの上に1つ）。幅が広い帯になるので、上下の押せる物から途中の枠と同じだけ離す
+   （48px は目安で根拠なし。ファン評価 P2「その他のレースのボタンから32pxしか離れない」） */
+.ad-slot--end-pair,
+.ad-slot--banner-pair {
+  margin: var(--spacing-12) 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.ad-slot__label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}

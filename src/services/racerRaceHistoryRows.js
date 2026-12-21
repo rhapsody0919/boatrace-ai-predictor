@@ -12,10 +12,21 @@
 
 import { deriveRaceStContext } from "../utils/stConsideration.js";
 import { isUsableRaceResult } from "../utils/raceResultUsable.js";
+import { raceStStanding } from "../pure/racerStartMetrics.js";
 
 // 公式の着欄の記号が数字でない（着順が付かない走）か。記号が無い（未取得）ときは着順に従う
 export function isUnrankedFinishMark(mark) {
   return typeof mark === "string" && mark !== "" && !/^[1-6]$/.test(mark);
+}
+
+// race_id ごとに行を束ねる（同じレースの他の艇の ST・展示を引くため）
+function groupByRaceId(rows) {
+  const byRace = new Map();
+  rows.forEach((r) => {
+    if (!byRace.has(r.race_id)) byRace.set(r.race_id, []);
+    byRace.get(r.race_id).push(r);
+  });
+  return byRace;
 }
 
 /**
@@ -42,19 +53,12 @@ export function buildRacerRaceHistoryRows({
   );
   // レース内のST順位（Fを除く。同タイムは同順位）。今節タブ・直近10走と同じ規則
   // （deriveRaceStContext）。レース一覧の「ST」に順位を添える（BOA-623）
-  const stRowsByRace = new Map();
-  stRows.forEach((r) => {
-    if (!stRowsByRace.has(r.race_id)) stRowsByRace.set(r.race_id, []);
-    stRowsByRace.get(r.race_id).push(r);
-  });
+  const stRowsByRace = groupByRaceId(stRows);
   // 同じレースの他の5艇の展示タイムの平均。会場・日・風がそろう比べる相手（選手ページの展示の推移の破線。
   // オーナー 2026-11-27・ファン4人の議論）。他の艇に展示が1つも無ければ null
-  const exRowsByRace = new Map();
-  exhibitionRows.forEach((e) => {
-    if (e.exhibition_time == null) return;
-    if (!exRowsByRace.has(e.race_id)) exRowsByRace.set(e.race_id, []);
-    exRowsByRace.get(e.race_id).push(e);
-  });
+  const exRowsByRace = groupByRaceId(
+    exhibitionRows.filter((e) => e.exhibition_time != null),
+  );
   const othersExhibitionAvgOf = (raceId, boatNumber) => {
     const others = (exRowsByRace.get(raceId) ?? []).filter(
       (e) => e.boat_number !== boatNumber,
@@ -114,6 +118,12 @@ export function buildRacerRaceHistoryRows({
           result[`actual_course_${entry.boat_number}`] ??
           null,
         stRank: stRankOf(entry.race_id, entry.boat_number),
+        // 「スタートの速さ」の札とSTの推移のトップSTの印の規則（F・L・欠を除き、0.00 も数える。src/pure/racerStartMetrics.js）。
+        // 上の stRank（F だけ除く、レース一覧の「(2)」）とは規則が違う
+        stStanding: raceStStanding(
+          stRowsByRace.get(entry.race_id) ?? [],
+          entry.boat_number,
+        ),
         // 公式の着欄が数字でない（F・L・欠・落・転・妨・エ・不・失・沈・＿ など）走は着順が付かない。
         // race_results の rank1〜6 には、完走が3艇未満のレースで返還艇（F等）が入っていることがある
         // （43件、BOA-576 のデータ精度検証）。着欄の記号を優先し、着順・勝率には数えない

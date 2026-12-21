@@ -133,7 +133,8 @@ function BoatButton({ row, r, deep, onDeep }) {
   return (
     <button
       type="button"
-      className="ta-boat-btn"
+      // 選んだ艇の印は共通の .ind-selected（M 規則3、design-system.md 決まり3）
+      className={`ta-boat-btn${deep === row.boat ? " ind-selected" : ""}`}
       aria-label={`${row.boat}号艇 ${r.surname || r.name}`.trim()}
       aria-current={deep === row.boat ? "true" : undefined}
       onClick={() => onDeep(row.boat)}

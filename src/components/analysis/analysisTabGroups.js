@@ -5,5 +5,5 @@ export const TAB_GROUPS = [
   { key: "motor", tabs: ["motor", "motorranking"] },
   { key: "racer", tabs: ["racer", "formranking", "techprofile", "returnrate"] },
   { key: "start", tabs: ["st", "topstart", "extime", "extrend"] },
-  { key: "race", tabs: ["attackdefense", "racecard", "volatility"] },
+  { key: "race", tabs: ["attackdefense", "volatility"] },
 ];

@@ -1,9 +1,15 @@
 import { useTranslation } from "react-i18next";
 import NoteList from "./NoteList";
+import TermHintButton from "../TermHintButton";
 import BoatBadge from "../BoatBadge";
 import RateBar from "./RateBar";
 import { SCOPE_LINE } from "./analogyColors";
-import { fmtCount, fmtPct, venueLabel } from "../../../utils/analogyFormat";
+import {
+  fmtCount,
+  fmtDate,
+  fmtPct,
+  venueLabel,
+} from "../../../utils/analogyFormat";
 import { TARGET_KEY, rateOf, windWaveView } from "../../../utils/analogyFacts";
 
 const k = "aiPredictionTab.analogy.facts.wind";
@@ -29,6 +35,15 @@ export default function WindWaveFacts({
   const wind = exhibition.wind_speed ?? "—";
   const wave = exhibition.wave_height ?? "—";
   const isWave = view.mode === "wave";
+  // 「?」の集計期間は会場の全レース（VA）の facts の期間。無ければ行を出さない
+  const p = vaFacts?.period;
+  const period =
+    p?.[0] && p?.[1]
+      ? t("aiPredictionTab.analogy.period", {
+          from: fmtDate(p[0]),
+          to: fmtDate(p[1]),
+        })
+      : undefined;
   const band = isWave
     ? t(`${k}.bandsWave`, {
         wind: t(`${k}.bands.${view.wind}`),
@@ -40,10 +55,24 @@ export default function WindWaveFacts({
       <h3 className="af-h3">
         {isWave
           ? t(`${k}.heading`, { wind, wave })
-          : t(`${k}.headingWind`, { wind, wave })}
+          : t(`${k}.headingWind`, { wind, wave })}{" "}
+        <TermHintButton
+          termKey="sonarWindWave"
+          period={period}
+          // 波高が風速とほぼ同じ会場は、風で分けた理由を読み方の末に足す（画面の注から移した、オーナー 12/11）
+          explanation={
+            view.sameAsWind
+              ? {
+                  reading: t(`${k}.hintSameAsWind`, {
+                    reading: t("termHints.sonarWindWave.reading"),
+                    windOnly: t(`${k}.windOnly`),
+                  }),
+                }
+              : undefined
+          }
+        />
       </h3>
       <p className="af-sub">{t(`${k}.sub`, { venue: venueName })}</p>
-      {view.sameAsWind && <p className="af-sub">{t(`${k}.windOnly`)}</p>}
       {view.mode === "waveFew" && (
         <p className="af-sub">
           {t(`${k}.waveFew`, { n: fmtCount(view.waveN) })}
@@ -77,7 +106,7 @@ export default function WindWaveFacts({
       <NoteList
         title={t(`aiPredictionTab.analogy.notes.counting`)}
         texts={[
-          t(isWave ? `${k}.footWave` : `${k}.foot`, {
+          t(isWave ? `${k}.footWaveShort` : `${k}.footShort`, {
             venue: venueName,
             band,
             finish: t(`aiPredictionTab.analogy.finishWord.${target}`),

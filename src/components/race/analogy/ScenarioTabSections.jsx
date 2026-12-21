@@ -156,6 +156,7 @@ function ScenarioSteps({
         bar2={bar2}
         allOf={allOf}
         scope={scope}
+        period={data.scenario?.period}
       />
       <ScenarioSlitStep
         data={data}

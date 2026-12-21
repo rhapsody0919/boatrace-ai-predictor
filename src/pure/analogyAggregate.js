@@ -274,17 +274,17 @@ export const VENUE_FEW_RUNS = 10;
 
 /**
  * 展開シナリオの「数字で見る（平均STの表）」の金枠（BOA-814）。出走表と同じ決まり（bestOf）で行ごとに6艇を比べる。
- * 平均STは小さいほど良く、表示と同じ3桁で比べる。展示STは2桁で比べ、F は候補から外す（思考アシストの展示STと同じ）。
+ * 平均STは小さいほど良く、表示と同じ3桁で比べる。展示STの行には金枠を付けない（M 規則2: 金の効き目の検証で、展示STの最良の艇の
+ * 1着が艇番からの期待を上回る差が偶然の幅に収まった。直前情報・思考アシストの展示STと同じ。オーナー承認 2026-12-10）。
  * 当てにならない値は比べるが金枠を付けず、次の艇にも繰り下げない:
  * - このコース: 走数が SMALL_SAMPLE_THRESHOLD 未満（全体で埋めた値を含む）
  * - 会場: 薄く出している値（VENUE_FEW_RUNS 未満）
  * 会場の全選手の行はコースごとの基準で艇の比較ではないので付けない
  * @param {{course_filled?: (number|null)[], course_n?: number[], overall?: (number|null)[], venue?: (number|null)[], venue_n?: number[]}} courseSt
- * @param {(number|null)[]|null} exhByBoat 艇ごとの今日の展示ST（F は負）。展示前は null
  * @returns {{course: Set<number>, overall: Set<number>, venue: Set<number>, exh: Set<number>}}
  */
-export function hintTableBest(courseSt, exhByBoat) {
-  const row = (vals, hidden, digits = 3) =>
+export function hintTableBest(courseSt) {
+  const row = (vals, hidden) =>
     bestOf(
       (vals ?? []).map((value, i) => ({
         boat: i + 1,
@@ -292,7 +292,7 @@ export function hintTableBest(courseSt, exhByBoat) {
         hidden: hidden ? hidden(i) : false,
       })),
       "min",
-      { digits },
+      { digits: 3 },
     );
   const cn = courseSt?.course_n;
   const vn = courseSt?.venue_n;
@@ -303,13 +303,7 @@ export function hintTableBest(courseSt, exhByBoat) {
     ),
     overall: row(courseSt?.overall),
     venue: row(courseSt?.venue, vn && ((i) => vn[i] < VENUE_FEW_RUNS)),
-    exh: exhByBoat
-      ? row(
-          exhByBoat.map((v) => (typeof v === "number" && v < 0 ? null : v)),
-          null,
-          2,
-        )
-      : new Set(),
+    exh: new Set(),
   };
 }
 

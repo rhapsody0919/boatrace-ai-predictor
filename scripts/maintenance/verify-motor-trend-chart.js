@@ -33,6 +33,8 @@ const bundled = await bundle({
   format: "cjs",
   packages: "external",
   jsx: "automatic",
+  // 札の部品（TrendLegend.jsx）が CSS を import する。見た目は調べないので空にする
+  loader: { ".css": "empty" },
   plugins: [
     {
       name: "offline",
@@ -83,14 +85,14 @@ check("左端に入れ替えの日", rate.includes("8/06 入れ替え"));
 check("右端に今日", rate.includes(">今日<"));
 check("描き始める前の区間を塗る", /class="mtc-before"/.test(rate));
 check("描かない区間の札は図に書かない（説明は「?」へ）", !rate.includes("たまるまで描かない"));
-check("率の右端は小数1桁", /class="trc-end"[^>]*>\d+\.\d</.test(rate));
-const labelYs = [...rate.matchAll(/<text x="[\d.]+" y="([\d.]+)" class="trc-end"/g)].map((m) => Number(m[1]));
+check("率の右端は小数1桁", /class="tl-end-value"[^>]*>\d+\.\d</.test(rate));
+const labelYs = [...rate.matchAll(/<text x="[\d.]+" y="([\d.]+)" class="tl-end-value"/g)].map((m) => Number(m[1]));
 check("右端の札は図に収まる", labelYs.length === 6 && labelYs.every((v) => v >= 24 && v <= 250 - 36 + 4), JSON.stringify(labelYs));
 const sorted = [...labelYs].sort((a, b) => a - b);
 check("右端の札は重ならない", sorted.every((v, i) => i === 0 || v - sorted[i - 1] >= 16 - 1e-9), JSON.stringify(sorted));
 
 const ex = svgOf(exSeries(), "exhibition", 24);
-check("展示の右端は小数2桁", /class="trc-end"[^>]*>6\.\d\d</.test(ex));
+check("展示の右端は小数2桁", /class="tl-end-value"[^>]*>6\.\d\d</.test(ex));
 check("展示は「↑速い」（描かない区間の札は書かない）", ex.includes("↑速い") && !ex.includes("たまるまで描かない"));
 check("展示は点を打たない", !ex.includes('r="2.6"'));
 // 艇ごとの右端の点の y（艇 b の展示は 6.7+b/100 なので、艇番が小さいほど速く上）
@@ -101,7 +103,7 @@ check("展示は小さいほど上", ends.every((v, i) => i === 0 || v > ends[i 
 // 艇 b の差は (b-3.5)/100（1号艇が −0.025 で一番速い）
 const diffSeries = new Map([1, 2, 3, 4, 5, 6].map((b) => [b, Array.from({ length: 60 }, (_, i) => ({ date: day(40 + i), value: (b - 3.5) / 100 }))]));
 const dsvg = svgOf(diffSeries, "exhibitionDiff", 24);
-const dEnds = [...dsvg.matchAll(/class="trc-end"[^>]*>([^<]+)</g)].map((m) => m[1]);
+const dEnds = [...dsvg.matchAll(/class="tl-end-value"[^>]*>([^<]+)</g)].map((m) => m[1]);
 check("差の右端は符号つき2桁", dEnds.length === 6 && dEnds.every((v) => /^[−+]0\.\d\d$/.test(v)) && dEnds.includes("−0.03") && dEnds.includes("+0.03"), JSON.stringify(dEnds));
 check("差の目盛りに ±0.00", dsvg.includes(">±0.00<"), dsvg.slice(0, 400));
 check("差の単位は秒差", dsvg.includes("unitSecDiff"));

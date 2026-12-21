@@ -1,6 +1,9 @@
+import { useTodayCourse } from "../../hooks/useExhibitionCourseRows.js";
+import { todayCourseOf } from "../../pure/exhibitionCourse.js";
 import { recordsBeforeRace } from "../../pure/basicInfoStats.js";
 import BoatBadge from "./BoatBadge";
-import SixBoatCourseTable from "./SixBoatCourseTable";
+import TermHintButton from "./TermHintButton";
+import SixBoatCourseTable, { SixBoatCourseNotesPc } from "./SixBoatCourseTable";
 import RaceStConsiderationCard from "./RaceStConsiderationCard";
 import WakuRecentRunsSixBoats from "./WakuRecentRunsSixBoats";
 import { deriveCellView, periodAnchorOf } from "./RaceWakuInfoTabData";
@@ -29,7 +32,14 @@ function DetailCard({ t, players, selectedPlayer, onFocusBoat, children }) {
         <span translate="no">{selectedPlayer.name?.replace(/\s+/g, "")}</span>
         {t("wakuInfo.detailTitle")}
       </h3>
-      <p className="rwit-note">{t("wakuInfo.note")}</p>
+      <p className="rwit-note">
+        {t("wakuInfo.note")}
+        {/* 操作の案内と直近3ヶ月・1ヶ月の数え方は「?」へ（オーナー 2026-12-15。期間の骨子は上に残す） */}
+        <TermHintButton
+          termKey="wakuInfoNote"
+          explanation={t("wakuInfo.noteMore")}
+        />
+      </p>
       <BoatChipRow
         t={t}
         players={players}
@@ -50,6 +60,7 @@ function MiddleCards({
   baseline,
   flyingRowByBoat,
   currentMeetFlyingBoats,
+  maintenanceRows,
 }) {
   return (
     <>
@@ -60,14 +71,14 @@ function MiddleCards({
         periodAnchor={periodAnchor}
       />
       {/* ST考察（FR-1）。6艇分を並べるため選択中の選手に依存しない。
-          今日の進入コースはレース前には確定しないため、枠なり進入を想定して
-          艇番をそのままコースとして使う（日和のST考察も1号艇の抜出率が「-」で
-          あることからコース別＝枠なり進入想定の集計と判断した。spec.md FR-1） */}
+          展示進入が出ていればそのコース、出る前は枠なり進入を想定して艇番をコースとして使う
+          （日和のST考察も1号艇の抜出率が「-」であることからコース別＝枠なり進入想定の集計と
+          判断した。spec.md FR-1）。展示の後も艇番のままで、思考アシストと食い違っていた */}
       <RaceStConsiderationCard
         players={players}
         scopedByRacer={scopedBefore}
         baseline={baseline}
-        entryCourseOf={(p) => p.number}
+        entryCourseOf={(p) => todayCourseOf(maintenanceRows, p.number).course}
         flyingRowByBoat={flyingRowByBoat}
         currentMeetFlyingBoats={currentMeetFlyingBoats}
       />
@@ -95,19 +106,20 @@ export default function RaceWakuInfoTabBody({
   currentMeetFlyingBoats,
   venueData,
 }) {
-  const { techniqueStats, baseline, nigeRows } = venueData;
+  const { baseline, nigeRows } = venueData;
   const scopedBefore = recordsBeforeEachRace(scopedByRacer, raceId);
   const scopedRecords = selectedPlayer?.racerId
     ? scopedBefore[selectedPlayer.racerId]
     : null;
   const periodAnchor = periodAnchorOf(raceId);
-  const todayCourse = selectedPlayer?.number ?? null;
+  // 展示進入が出たら、ST考察・本日の想定コースは艇番でなくそのコースで見る
+  const { maintenanceRows, course } = useTodayCourse(raceId, selectedPlayer);
   const view = deriveCellView({
     scopedRecords,
     venueCode,
     metric: fold.metric,
     periodAnchor,
-    todayCourse,
+    todayCourse: course.todayCourse,
     openCell,
     t,
   });
@@ -136,10 +148,11 @@ export default function RaceWakuInfoTabBody({
         >
           <CourseGridCard
             t={t}
+            raceDate={raceId?.slice(0, 10)}
             scopedRecords={scopedRecords}
             sixBoatStats={sixBoatStats}
             selectedNumber={selectedPlayer.number}
-            todayCourse={todayCourse}
+            {...course}
             view={view}
             openCell={openCell}
             toggleCell={toggleCell}
@@ -147,6 +160,7 @@ export default function RaceWakuInfoTabBody({
           />
         </DetailCard>
       </div>
+      <SixBoatCourseNotesPc period={sixBoatPeriod} />
 
       <MiddleCards
         players={sortedPlayers}
@@ -156,18 +170,17 @@ export default function RaceWakuInfoTabBody({
         baseline={baseline}
         flyingRowByBoat={flyingRowByBoat}
         currentMeetFlyingBoats={currentMeetFlyingBoats}
+        maintenanceRows={maintenanceRows}
       />
 
       <div className="rwit-lower">
         <LowerCards
-          t={t}
           raceId={raceId}
           players={sortedPlayers}
           scopedBefore={scopedBefore}
           periodAnchor={periodAnchor}
           sixBoatPeriod={sixBoatPeriod}
           nigeRows={nigeRows}
-          techniqueStats={techniqueStats}
         />
       </div>
     </div>

@@ -3,13 +3,17 @@ import {
   layoutKey, parseLayout, normalizeLayout, serializeLayout,
   addItem, removeItem, moveItem,
 } from "../pure/indicatorLayout.js";
+import { setItemSize } from "../pure/layoutSize.js";
+import { setPositions } from "../pure/layoutPos.js";
+import { setItemView } from "../pure/layoutView.js";
+import { applyBatch } from "../pure/layoutBatch.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
 
 /**
  * 画面の並べ方の保存（docs/design/my-dashboard/plan.md §2）。useFavorites と同じ形:
  * 1つの購読・保存の文字列と日付が同じ間は同じ snapshot・別のタブは storage イベント・typeof window で守る。
- * 読む時は書き戻さない。書くのは add・remove・move の時だけで、押した時に保存を読み直し生の items に書く。
- * 返す result: 純関数の物（added・exists・limit・invalid・removed・moved・missing）に
+ * 読む時は書き戻さない。書くのは add・remove・move・size・place・view の時だけで、押した時に保存を読み直し生の items に書く。
+ * 返す result: 純関数の物（added・exists・limit・invalid・removed・moved・sized・placed・viewed・missing）に
  * "locked"（newer・broken は編集させない）・"save_failed"・"storage_full"（容量の超過）を足す
  */
 const subscribers = new Set();
@@ -69,7 +73,9 @@ const isQuotaError = (error) =>
   error?.name === "QuotaExceededError" || error?.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
   error?.code === 22 || error?.code === 1014;
 
-const WRITTEN = new Set(["added", "removed", "moved"]);
+// changed・reset は /my の出走表の行の選び（myEntryRows.js の setEntryRow・resetEntryRows。design.md §8 の 4.、取りまとめ 12/19）。
+// viewed は部品の切り替えの選び（layoutView.js の setItemView。design.md §6）。batched は＋パネルの決定（layoutBatch.js、§3）
+const WRITTEN = new Set(["added", "removed", "moved", "sized", "placed", "changed", "reset", "viewed", "batched"]);
 
 /** 保存を読み直して op（生の items → { items, result }）を当て、変わった時だけ書く */
 export function writeLayout(scene, catalog, op) {
@@ -95,6 +101,38 @@ export function writeLayout(scene, catalog, op) {
 }
 
 /**
+ * ＋パネルの決定（design.md §3）: 下書き { remove: 鍵[], add: item[] } を1回で書く → { result, undo? }。
+ * undo は、決定で書いた文字列と今の保存が同じときだけ決定の前に戻す（"undone"）。ほかで変わっていれば何もしない（"conflict"）
+ */
+export function commitBatch(scene, catalog, draft) {
+  if (typeof window === "undefined") return { result: "save_failed" };
+  let before;
+  try {
+    before = readRaw(scene);
+  } catch (error) {
+    console.error("Layout read failed:", error);
+    return { result: "save_failed" };
+  }
+  const result = writeLayout(scene, catalog, (raw, today) => applyBatch(raw, draft, catalog, today));
+  if (result !== "batched") return { result };
+  const after = readRaw(scene);
+  return { result, undo: () => undoBatch(scene, before, after) };
+}
+
+function undoBatch(scene, before, after) {
+  try {
+    if (readRaw(scene) !== after) return "conflict";
+    if (before === null) window.localStorage.removeItem(layoutKey(scene));
+    else window.localStorage.setItem(layoutKey(scene), before);
+  } catch (error) {
+    console.error("Layout undo failed:", error);
+    return isQuotaError(error) ? "storage_full" : "save_failed";
+  }
+  notify();
+  return "undone";
+}
+
+/**
  * @param {string} scene 場面（/my は "my"）
  * @param {object} catalog 部品の表（src/pure/myParts.js の MY_CATALOG）。描くたびに同じ物を渡す
  */
@@ -105,6 +143,13 @@ export function useIndicatorLayout(scene, catalog) {
     items,
     add: (item) => writeLayout(scene, catalog, (raw, today) => addItem(raw, item, catalog, today)),
     remove: (key) => writeLayout(scene, catalog, (raw, today) => removeItem(raw, key, catalog, today)),
+    size: (key, size) => writeLayout(scene, catalog, (raw, today) => setItemSize(raw, key, size, catalog, today)),
+    // 置き場（鍵 → { x, y, w, h }）。ドラッグを離した時だけ呼ぶ（ADR-0108 の追記 2026-12-17）
+    place: (byKey) => writeLayout(scene, catalog, (raw, today) => setPositions(raw, byKey, catalog, today)),
+    // 切り替えの選び（券種・指標）。null で既定に戻す
+    view: (key, view) => writeLayout(scene, catalog, (raw, today) => setItemView(raw, key, view, catalog, today)),
+    // ＋パネルの決定（外す・足すを1回で）。返す undo で元に戻す
+    commit: (draft) => commitBatch(scene, catalog, draft),
     move: (fromKey, toKey) =>
       writeLayout(scene, catalog, (raw, today) => moveItem(raw, fromKey, toKey, catalog, today)),
   };

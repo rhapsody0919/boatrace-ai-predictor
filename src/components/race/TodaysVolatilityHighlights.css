@@ -79,10 +79,10 @@
   color: var(--text-secondary);
 }
 
-.volatility-highlights__percentile-max {
-  margin-left: 0.2em;
-  font-size: 0.8em;
-  font-weight: var(--font-weight-normal);
+/* AI予想タブへ結ぶ1行（HOME_AI_TAB_TIE）。定義の注記（scale-note）と同じ見た目で、クラスは分ける（e2e が scale-note を1つと数える） */
+.volatility-highlights__tie {
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
 
@@ -180,4 +180,18 @@
   font-weight: var(--font-weight-normal);
   color: var(--text-secondary);
   white-space: nowrap;
+}
+
+/* PC（1200px 以上）は時刻・締切済みの札・結果を字の下限の 13px（オーナー承認 2026-12-09 の字の段）。
+   時刻は名前（14.4px）より一段下に残すため 14px でなく 13px。「該当なし」は注の段（14px）。スマホの値はそのまま */
+@media (min-width: 1200px) {
+  .volatility-highlights__time,
+  .volatility-highlights__closed,
+  .volatility-highlights__result {
+    font-size: var(--font-size-2xs);
+  }
+
+  .volatility-highlights__empty {
+    font-size: var(--font-size-pc-note);
+  }
 }

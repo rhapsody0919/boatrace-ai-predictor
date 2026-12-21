@@ -107,11 +107,13 @@ const motorValues = motor.select({
 expectEq("モーターは自社の再計算を先に使う", motorValues.get(1).value, 45.04);
 expectEq("モーターは取れないとき公式の値", motorValues.get(2).value, 40);
 expectEq("モーターの最良", sorted(bestOfIndicator(motor, motorValues)), [1]);
+expectEq("公式のモーター2連率は金を付けない（gold: \"rejected\"）", sorted(bestOfIndicator(getIndicator("motor.twoRate.official"), motorValues)), []);
 
 const form = getIndicator("racer.form.winRateDelta90d");
 const formOf = (...deltas) =>
   form.select({ analysis: { racerForm: deltas.map((delta, i) => ({ boat_number: i + 1, delta })) } });
-expectEq("調子は上がった艇の最良", sorted(bestOfIndicator(form, formOf(0.3, 0.5, -0.1))), [2]);
+// 勝率の変化と単勝回収率は金を付けない（gold: "rejected"、M 規則2、オーナー 2026-12-07 決定・12/8 H5 承認）
+expectEq("調子は上がった艇の最良", sorted(bestOfIndicator(form, formOf(0.3, 0.5, -0.1))), []);
 expectEq("調子は全員が下がっていれば強調しない", sorted(bestOfIndicator(form, formOf(-0.3, -0.05, -0.1))), []);
 expectEq("調子の書き方は2桁", formatIndicatorParts(form, 0.5), { text: "0.50", unit: "" });
 
@@ -128,14 +130,17 @@ expectEq("ST のズレは走数0の艇を比べない", sorted(bestOfIndicator(g
 
 const exSt = getIndicator("boat.exhibitionSt.today");
 const exStRows = [[1, 0.01, true], [2, 0.08, false], [3, 0.12, false]].map(([b, st, f]) => ({ boat_number: b, exhibition_st: st, exhibition_start_flag: f }));
-expectEq("展示ST のフライングの艇は外し、次に早い艇が最良", sorted(bestOfIndicator(exSt, exSt.select({ analysis: { stPredictability: exStRows } }))), [2]);
+// 展示ST は金を外した（gold: rejected、in-db-result.md）ので最良は空。F の艇を外す select の守り（BOA-759）は、金を付ける定義に置き換えて見る
+const exStValues = exSt.select({ analysis: { stPredictability: exStRows } });
+expectEq("展示ST は金を付けない（測って外した）", sorted(bestOfIndicator(exSt, exStValues)), []);
+expectEq("展示ST のフライングの艇は外し、次に早い艇が最良", sorted(bestOfIndicator({ ...exSt, compare: { ...exSt.compare, gold: "verified" } }, exStValues)), [2]);
 const exTime = getIndicator("boat.exhibitionTime.today");
 const exRows = [[1, 6.71], [2, 6.69], [3, null]].map(([b, v]) => ({ boat_number: b, exhibition_time: v }));
 expectEq("展示タイムは小さいほど良い（値の無い艇は比べない）", sorted(bestOfIndicator(exTime, exTime.select({ analysis: { exhibitionTime: exRows } }))), [2]);
 
 const ret = getIndicator("racer.winReturnRate.waku180d");
 const retRows = [[1, 0, 300], [2, 12, 104.4], [3, 30, 98]].map(([b, n, v]) => ({ boat_number: b, sample_count: n, win_return_rate: v }));
-expectEq("回収率は走数0の艇を比べない", sorted(bestOfIndicator(ret, ret.select({ analysis: { returnRate: retRows } }))), [2]);
+expectEq("回収率は走数0の艇を比べない", sorted(bestOfIndicator(ret, ret.select({ analysis: { returnRate: retRows } }))), []);
 expectEq("回収率は整数の %", formatIndicatorParts(ret, 104.4), { text: "104", unit: "%" });
 
 const hidden = new Map([[1, { value: 9, hidden: true }], [2, { value: 5, hidden: false }], [3, { value: 3 }]]);

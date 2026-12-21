@@ -86,7 +86,11 @@ test("会場特徴カードの「もっと詳しく」に枠番別の2連率・3
   // 見出しは艇番で数えた表だと分かる名前にし、開いた先頭で上の直近1年（進入コース別）との窓の違いを書く（オーナー 2026-11-25）
   await expect(details.locator("summary")).toContainText("艇番で見ると");
   await details.locator("summary").click();
-  await expect(details.locator(".venue-details__lead")).toContainText(
+  // 値のそばには一致しないことだけを書き、窓と数え方の説明（前付けで艇番と進入コースが違う）は「?」の中（plan.md §14、オーナー 2026-12-07 の H5 承認）
+  const lead = details.locator(".venue-details__lead");
+  await expect(lead).toContainText("上の表は進入コース別・直近1年なので、値は一致しません");
+  await lead.locator("button").click();
+  await expect(page.getByRole("note")).toContainText(
     "前付けがあると艇番と進入コースが違い",
   );
   await expect(details.locator("thead th").first()).toHaveText("艇番");

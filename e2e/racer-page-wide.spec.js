@@ -24,8 +24,11 @@ test.describe("選手ページの表とグラフ（BOA-583）", () => {
       .locator(".racer-stat-card")
       .filter({ has: page.locator("h3", { hasText: "平均ST" }) })
       .first();
-    await expect(stCard.locator("h3")).toHaveText("平均ST（公式）");
-    await expect(stCard).toContainText("の公式の期別成績・全会場");
+    await expect(stCard.locator("h3")).toContainText("平均ST（公式）");
+    // 期間・出所は本文から見出しの「?」へ移した（plan.md §14 P-20、H5 オーナー承認 12/7）
+    await stCard.locator("h3 button").click();
+    await expect(page.getByRole("note")).toContainText("公式の期別成績の平均ST（全会場）");
+    await page.keyboard.press("Escape");
     await expect(stCard).not.toContainText("勝率と同じ期");
     await expect(stCard).toContainText("直近30走:");
     await expect(stCard.locator(".racer-stat-value")).toHaveText(/^0\.\d{2}$/);

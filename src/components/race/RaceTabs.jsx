@@ -70,6 +70,16 @@ function TabName({ tab }) {
         {tab.lead && <span className="race-tabs-sr-only">{tab.lead}</span>}
         {tab.label}
       </span>
+      {tab.alertDot && (
+        <span className="race-tabs-alert-dot" data-testid={`race-tab-alert-dot-${tab.id}`} role="img" aria-label={tab.alertDot}>
+          !
+        </span>
+      )}
+      {tab.badge && (
+        <span className="race-tabs-badge" data-testid={`race-tab-badge-${tab.id}`}>
+          {tab.badge}
+        </span>
+      )}
       {tab.sub && (
         <span className="race-tabs-btn-sub">
           <span className="race-tabs-sr-only">{tab.sub.open}</span>
@@ -131,7 +141,7 @@ function useRequestedTab(tabs, requestedTab, handleSelect) {
     if (!requestedTab || requestedTab.seq === seenRequest.current) return;
     seenRequest.current = requestedTab.seq;
     if (!tabs.some((tab) => tab.id === requestedTab.id)) return;
-    handleSelect(requestedTab.id);
+    handleSelect(requestedTab.id, requestedTab.scroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedTab?.seq]);
 }
@@ -157,7 +167,7 @@ function RaceTabs({
 
   const barRef = useRef(null);
 
-  const handleSelect = (id) => {
+  const handleSelect = (id, forceScroll = false) => {
     // どのタブが実際に押されているかを残す（BOA-454）。並び順を決めた根拠は
     // 8人パネルの仮説でしかなく、検証する手立てがこれまで何も無かった。
     // 初回マウント・レース遷移では送らない（ユーザーが選んだものだけ数える）。
@@ -173,7 +183,8 @@ function RaceTabs({
     // 変わらないため「押した先が画面外」になる。**ユーザーの操作のときだけ**
     // バーの位置まで上げる（初回マウント・レース遷移では動かさない）
     const barEl = barRef.current;
-    if (barEl && barEl.getBoundingClientRect().top < 0) {
+    // 見出しの札など、タブの外から開く依頼（scroll）は、帯が画面の下にあっても帯まで動かす（押しても動かないように見えた、ファン評価）
+    if (barEl && (forceScroll || barEl.getBoundingClientRect().top < 0)) {
       window.scrollTo({
         top: barEl.getBoundingClientRect().top + window.scrollY - 8,
       });

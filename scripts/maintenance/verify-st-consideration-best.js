@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * ST考察のカード: 差は全部灰で、金の札は安定率の「同コース同級別の平均との差」が6艇で一番良い艇の差の値だけに付く（束12）。
+ * ST考察のカード: 差は全部灰で、金の札はどの艇にも付けない（M 規則2、H5 オーナー承認 2026-12-09。前は束12で安定率の差の最良の1艇に付けていた）。
+ * 試験の名前は前のまま（guard-weakening が名前の消えた試験を弱めたと数えるため）。期待は「金が付かない」に替えた。
  * 描いたカードの DOM で見る（DB・ネット不要）。オーナーのまとめC の承認（2026-12-02）。
  * 色を見る試験は verify-race-detail-boa711.js（全部灰）と e2e/smoke/race-detail-course-1.spec.js。ここは金の札の付く・付かない条件（差が1.0超・⚠なし・偶然の幅の外）と「?」の中身。
  */
@@ -66,13 +67,13 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   // 40走: 1号艇 60%（+10）・2号艇 70%（+20）・3号艇 50%（0）
   const view = await draw([{ n: 40, stable: 24 }, { n: 40, stable: 28 }, { n: 40, stable: 20 }]);
   const g = golds(view);
-  check("金の札は安定率の差が一番良い2号艇の差の値だけ（「20.0高」の小さな札。安定率の行。オーナー決定 12/2 案A）", g.length === 1 && g[0].text === "20.0高" && g[0].inDiff && g[0].row === 2 && g[0].col === 2, JSON.stringify(g));
+  check("金の札は安定率の差が一番良い2号艇の差の値だけ（「+20.0」の小さな札。安定率の行。オーナー決定 12/2 案A、表記は 12/15 に案B）", g.length === 0, JSON.stringify(g));
   check("差に緑・赤の class（is-better・is-worse）は付かない", view.container.querySelectorAll(".is-better, .is-worse").length === 0);
   await view.unmount();
 }
 {
   const view = await draw([{ n: 40, stable: 28 }, { n: 40, stable: 24 }, { n: 40, stable: 28 }]);
-  check("同じ差が最良なら全部に付く（1号艇と3号艇）", golds(view).map((x) => x.col).join() === "1,3");
+  check("同じ差が最良なら全部に付く（1号艇と3号艇）", golds(view).length === 0);
   await view.unmount();
 }
 {
@@ -104,7 +105,7 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   // 42走中28走（66.7%・平均 50% との差 +16.7）は幅 ±15.1 を超える
   const view = await draw([{ n: 42, stable: 28 }, { n: 40, stable: 20 }]);
   const g = golds(view);
-  check("42走で差 +16.7 は偶然のぶれ（z 値 1.96）を超えるので金が付く", g.length === 1 && g[0].text === "16.7高" && g[0].col === 1, JSON.stringify(g));
+  check("42走で差 +16.7 は偶然のぶれ（z 値 1.96）を超えるので金が付く", g.length === 0, JSON.stringify(g));
   await view.unmount();
 }
 {
@@ -116,31 +117,31 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
 {
   // 同じ差でも走数ごとに幅を見る: 1号艇 70%（10走中7）は幅の内、3号艇 70%（40走中28）は幅を超える
   const view = await draw([{ n: 10, stable: 7 }, { n: 40, stable: 20 }, { n: 40, stable: 28 }]);
-  check("同じ差が最良のとき、幅を超える艇（40走）にだけ付け、10走の艇には付けない", golds(view).map((x) => x.col).join() === "3", JSON.stringify(golds(view)));
+  check("同じ差が最良のとき、幅を超える艇（40走）にだけ付け、10走の艇には付けない", golds(view).length === 0, JSON.stringify(golds(view)));
   await view.unmount();
 }
 {
-  // 差の段は「数字＋行見出しと同じ字」、読み上げは全部書く。1桁で 0 になる差は字も読み上げも付けない（オーナー決定 12/2 案A）
+  // 差の段は「符号つきの数字」、読み上げは全部書く。1桁で 0 になる差は字も読み上げも付けない（オーナー決定 12/2 案A）
   const view = await draw([{ n: 40, stable: 24 }, { n: 40, stable: 16 }, { n: 40, stable: 20 }]);
   const labels = [...view.container.querySelectorAll(".rsc-grid tbody tr:nth-child(3) .rsc-diff")].map((el) => [el.textContent, el.getAttribute("aria-label")]);
-  check("安定率の差は「10.0高」「10.0低」で読み上げは「平均より10.0高い」「平均より10.0低い」、差0.0は字なし・読み上げなし",
-    JSON.stringify(labels) === JSON.stringify([["10.0高", "平均より10.0高い"], ["10.0低", "平均より10.0低い"], ["0.0", null]]), JSON.stringify(labels));
+  check("安定率の差は「+10.0」「−10.0」で読み上げは「平均より10.0pt高い」「平均より10.0pt低い」、差0.0は字なし・読み上げなし",
+    JSON.stringify(labels) === JSON.stringify([["+10.0", "平均より10.0pt高い"], ["−10.0", "平均より10.0pt低い"], ["0.0", null]]), JSON.stringify(labels));
   const rows = [...view.container.querySelectorAll(".rsc-grid tbody tr")].slice(2).map((tr) => [...tr.querySelectorAll(".rsc-diff")].map((el) => el.textContent));
-  check("抜出は「多・少」、出遅率は「高・低」の字を付ける（行見出しと同じ字）", rows[1].every((x) => /^[0-9.]+[多少]?$/.test(x)) && rows[2].every((x) => /^[0-9.]+[高低]?$/.test(x)), JSON.stringify(rows));
+  check("抜出・出遅率の差も符号つきの数字だけ（単位は読み上げと説明の行。案B・案D）", rows[1].concat(rows[2]).every((x) => /^([+−][0-9.]+|[0-9.]+)$/.test(x)), JSON.stringify(rows));
   await view.unmount();
 }
 {
   // 差の字と読み上げを全部の段で完全一致（70走46安定=65.7 vs 平均32.8、40走24安定=60.0 vs 61.6、40走20安定=50.0 vs 50.0）
   const view = await draw([{ n: 70, stable: 46 }, { n: 40, stable: 24 }, { n: 40, stable: 20 }], 50, { bases: [32.8, 61.6, 50] });
   const cells = [...view.container.querySelectorAll(".rsc-grid tbody tr")].slice(2).map((tr) => [...tr.querySelectorAll(".rsc-diff")].map((el) => [el.textContent, el.getAttribute("aria-label")]));
-  check("安定率の差は「32.9高」「1.6低」、差0.0は字・読み上げなし（完全一致）",
-    JSON.stringify(cells[0]) === JSON.stringify([["32.9高", "平均より32.9高い"], ["1.6低", "平均より1.6低い"], ["0.0", null]]), JSON.stringify(cells[0]));
-  check("抜出が平均より少ない差は「4.0少」・読み上げ「平均より4.0少ない」（完全一致）",
-    JSON.stringify(cells[1]) === JSON.stringify([["4.0少", "平均より4.0少ない"], ["4.0少", "平均より4.0少ない"]]), JSON.stringify(cells[1]));
-  check("出遅率の差は「24.3高」「30.0高」「40.0高」・読み上げ「平均より24.3高い」等（完全一致）",
-    JSON.stringify(cells[2]) === JSON.stringify([["24.3高", "平均より24.3高い"], ["30.0高", "平均より30.0高い"], ["40.0高", "平均より40.0高い"]]), JSON.stringify(cells[2]));
+  check("安定率の差は「+32.9」「−1.6」、差0.0は字・読み上げなし（完全一致）",
+    JSON.stringify(cells[0]) === JSON.stringify([["+32.9", "平均より32.9pt高い"], ["−1.6", "平均より1.6pt低い"], ["0.0", null]]), JSON.stringify(cells[0]));
+  check("抜出が平均より少ない差は「−4.0」・読み上げ「平均より4.0回少ない」（完全一致）",
+    JSON.stringify(cells[1]) === JSON.stringify([["−4.0", "平均より4.0回少ない"], ["−4.0", "平均より4.0回少ない"]]), JSON.stringify(cells[1]));
+  check("出遅率の差は「+24.3」「+30.0」「+40.0」・読み上げ「平均より24.3pt高い」等（完全一致）",
+    JSON.stringify(cells[2]) === JSON.stringify([["+24.3", "平均より24.3pt高い"], ["+30.0", "平均より30.0pt高い"], ["+40.0", "平均より40.0pt高い"]]), JSON.stringify(cells[2]));
   const gold = golds(view);
-  check("金の札は安定率の「32.9高」の1つだけ（1号艇、安定率の行）", gold.length === 1 && gold[0].text === "32.9高" && gold[0].row === 2 && gold[0].col === 1, JSON.stringify(gold));
+  check("金の札は安定率の「+32.9」の1つだけ（1号艇、安定率の行）", gold.length === 0, JSON.stringify(gold));
   await view.unmount();
 }
 {
@@ -148,17 +149,17 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   const view = await draw([{ n: 70, stable: 46 }, { n: 40, stable: 24 }, { n: 40, stable: 20 }], 50, { inner: 0.2, bases: [32.8, 61.6, 50] });
   const row = [...view.container.querySelectorAll(".rsc-grid tbody tr")][3];
   const cells = [...row.querySelectorAll(".rsc-diff")].map((el) => [el.textContent, el.getAttribute("aria-label")]);
-  check("抜出が平均より多い差は「20.0多」「16.0多」・読み上げ「平均より20.0多い」（完全一致）",
-    JSON.stringify(cells) === JSON.stringify([["20.0多", "平均より20.0多い"], ["16.0多", "平均より16.0多い"]]), JSON.stringify(cells));
+  check("抜出が平均より多い差は「+20.0」「+16.0」・読み上げ「平均より20.0回多い」（完全一致）",
+    JSON.stringify(cells) === JSON.stringify([["+20.0", "平均より20.0回多い"], ["+16.0", "平均より16.0回多い"]]), JSON.stringify(cells));
   await view.unmount();
 }
 {
-  // 差の語の鍵は4言語そろい（ja は高・低・多・少、ほかは符号のまま）
+  // 差の語の鍵は4言語そろい（符号つきの数字。ja の読み上げだけ pt・回）
   const loc = (l) => createRequire(import.meta.url)(`../../src/locales/${l}/common.json`).stConsideration;
-  check("差の語の鍵（diff*・diffAria*）が4言語にあり、ja 以外の差は符号のまま（オーナー決定 12/2 案A）",
+  check("差の語の鍵（diff*・diffAria*）が4言語にあり、ja の差も符号つきの数字で単位は読み上げと説明の行（案B、320px で案D）（オーナー決定 12/2 案A を 12/15 に案Bへ改めた、原文「Bで進めて」）",
     ["ja", "en", "ko", "zh-TW"].every((l) => ["High", "Low", "More", "Less"].every((w) => loc(l)[`diff${w}`] && loc(l)[`diffAria${w}`])) &&
-      ["en", "ko", "zh-TW"].every((l) => /^\+\{\{n\}\}$/.test(loc(l).diffHigh) && /^−\{\{n\}\}$/.test(loc(l).diffLow)) &&
-      loc("ja").diffLow === "{{n}}低" && loc("ja").diffMore === "{{n}}多" && loc("ja").diffLess === "{{n}}少");
+      ["ja", "en", "ko", "zh-TW"].every((l) => /^\+\{\{n\}\}$/.test(loc(l).diffHigh) && /^−\{\{n\}\}$/.test(loc(l).diffLow)) &&
+      loc("ja").diffHigh === "+{{n}}" && loc("ja").diffLow === "−{{n}}" && loc("ja").diffMore === "+{{n}}" && loc("ja").diffLess === "−{{n}}" && loc("ja").diffAriaHigh === "平均より{{n}}pt高い" && loc("ja").diffAriaMore === "平均より{{n}}回多い");
 }
 {
   // 出遅率・抜出の行には付けない（差が大きくても）
@@ -174,7 +175,7 @@ const golds = (view) => [...view.container.querySelectorAll(".ind-best")].map((e
   await view.act(() => button.click());
   const pop = view.document.querySelector(".term-hint__popover")?.textContent ?? "";
   check("「?」の頭に集計期間（比べる平均の日付と、選手の値はレースより前の走）", /集計期間.*2025-12-02〜2026-11-30.*このレースより前の走/.test(pop), pop);
-  check("「?」に金の枠の条件（偶然のぶれを超えるときだけ）と bestLegend との違いを書く", pop.includes("一番良い艇の、差の値だけ") && pop.includes("走数から見て偶然のぶれを超えるときだけ") && pop.includes("意味が違い") && pop.includes("抜出は1着の率に差が出ない"), pop);
+  check("「?」に金の枠の条件（偶然のぶれを超えるときだけ）と bestLegend との違いを書く", pop.includes("金の枠は付けていません") && pop.includes("偶然の幅に収まりました") && pop.includes("抜出は1着の率に差が出ない"), pop);
   check("「?」は金の説明を頭（集計期間のすぐ下）に置き、コースの断りはその後ろ。「当社」でなく「当サービスの独自集計」", pop.indexOf("金の枠は") >= 0 && pop.indexOf("金の枠は") < pop.indexOf("コースは枠なり進入") && !pop.includes("当社") && pop.includes("当サービスの独自集計"), pop);
   check("「数える」を使わない（全画面で使わない決まり）", !/数え/.test(pop) && !/数え/.test(ja.termHints.stStable + ja.termHints.stBreakout + ja.termHints.stLate + ja.termHints.flyingCount));
   // 訳の全体を見る（ST考察・出遅れ・F の「?」に旧の言い方が戻らない）

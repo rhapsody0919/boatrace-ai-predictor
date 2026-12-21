@@ -34,7 +34,6 @@ export function AssistHeaderSection({
   lineup,
   today,
   roughStatus,
-  inCautionMode,
 }) {
   return (
     <AssistHeader
@@ -71,15 +70,12 @@ export function AssistHeaderSection({
           classes={today?.classes ?? null}
           status={roughStatus}
           onOpen={() => act({ type: "sheet", sheet: "rough" })}
-          inCautionMode={inCautionMode}
           raceId={raceId}
           termSlot={
-            inCautionMode ? (
-              <>
-                {GAP_TERM_LEAD}
-                <TermButton term="勝率差" />
-              </>
-            ) : null
+            <>
+              {GAP_TERM_LEAD}
+              <TermButton term="勝率差" />
+            </>
           }
         />
       )}

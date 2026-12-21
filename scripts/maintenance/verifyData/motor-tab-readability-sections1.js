@@ -58,10 +58,10 @@ async function section1_3(ctx) {
   const { check, drill, tJa } = ctx;
   const H = (key) => tJa(`analysis.motor.${key}`);
   check(
-    // 横軸は選手名でなく節の初日（オーナー 2026-11-30）。前は選手名の並び「旧一/新二」を見ていた。
-    // 見出しは「入れ替え後」のキーに替わる（A2）ので、新旧どちらの見出しでも探す
-    "使用履歴のグラフは左が古く右が新しい（推移グラフと同じ向き。描いたグラフの横軸は節の初日 M/D）",
-    usageChart(drill, H)?.xTicks.join("/") === "10/1/11/1",
+    // 使用履歴の節ごとの折れ線はやめた（上の率の推移の図と2回になる。H5、オーナー 2026-12-08）。
+    // 前は「左が古く右が新しい（横軸は節の初日 10/1/11/1）」を見ていた。節ごとの値は一覧に残る
+    "使用履歴は折れ線を描かず、節ごとの2連率は一覧に出す（描いたドリルダウン）",
+    usageChart(drill, H) === undefined && drill.usageRates.length === 2,
   );
   check(
     "公式サイトのスナップショット（鮮度・順位・1着率・優出・優勝）の更新が遅れる旨を注記する（描いたドリルダウン）",
@@ -196,7 +196,7 @@ async function section2_2(ctx) {
   check(
     "推移グラフは、入れ替え直後の 2連率・3連率とも 0 の先頭の点を描かない（描いた推移の横軸は 0 でない日から）",
     drill.rateDates.join("/") === "10-05/10-09" &&
-      drill.charts[H("exhibitionTrendHeading")]?.xTicks.join("/") ===
+      drill.trendCharts[H("exhibitionTrendHeading")]?.xTicks.join("/") ===
         "10-01/10-05/10-09",
   );
 }
@@ -319,9 +319,10 @@ export async function section3(ctx) {
     },
   });
   check(
-    "推移グラフ: 先頭の 0 を落としたときは、展示タイムと始まりがずれる理由を書く（描いたドリルダウン。落とさないときは書かない）",
-    drill.notes.includes(H("trendStartNote")) &&
-      !noLeadingZero.notes.includes(H("trendStartNote")),
+    "推移グラフ: 展示タイムと始まりがずれる理由は図の下に書かず、展示タイムの「?」に書く（描いたドリルダウン。H5 オーナー承認 12/7、R-141・T-13）",
+    !drill.notes.includes(H("trendStartNote")) &&
+      !noLeadingZero.notes.includes(H("trendStartNote")) &&
+      tJa("termHints.motorExhibitionTrend").includes("始まりが遅い"),
   );
   check(
     "使用履歴: 今日これから走るレースは「未」と出し、欠場等の「-」と区別する（描いた使用履歴）",

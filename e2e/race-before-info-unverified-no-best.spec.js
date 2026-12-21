@@ -22,7 +22,7 @@ test("展示ST・直線は金枠なし、展示タイム・一周・まわり足
   await page.goto(RACE);
   await page.locator('.race-tabs-btn[data-tab-id="beforeInfo"]').click();
   const table = page.locator(".drt-table").first();
-  await expect(table.locator("tbody tr")).toHaveCount(15, { timeout: 30000 });
+  await expect(table.locator("tbody tr")).toHaveCount(18, { timeout: 30000 });
 
   for (const label of ["展示ST", "直線"]) {
     const row = rowOf(table, label);
@@ -33,7 +33,7 @@ test("展示ST・直線は金枠なし、展示タイム・一周・まわり足
     await expect(row.locator("td.drt-best"), label).toHaveCount(0);
     await row.locator(".term-hint__button").click();
     await expect(page.locator(".term-hint__popover"), label).toContainText(
-      "金の枠は付けていません",
+      "金の枠を付ける基準には届きませんでした",
     );
     await row.locator(".term-hint__button").click();
   }
@@ -43,6 +43,8 @@ test("展示ST・直線は金枠なし、展示タイム・一周・まわり足
       label,
     ).not.toHaveCount(0);
   }
-  // 表の下の凡例にも、展示ST・直線に枠を付けないことを書く（「⚠のとき」以外の例外が凡例に無いと、欠けに見える）
-  await expect(page.getByText("展示ST・直線の行には付けません")).toBeVisible();
+  // 凡例にも、展示ST・直線に枠を付けないことを書く（「⚠のとき」以外の例外が凡例に無いと、欠けに見える）。
+  // 凡例は表の下の段落から、展示情報の表の見出しの「?」へ移した（オーナー 2026-12-15「文字が多い」）。文は同じ
+  await page.locator(".race-before-info-tab .rbi-heading .term-hint__button").first().click();
+  await expect(page.locator(".term-hint__popover")).toContainText("展示ST・直線の行には付けません");
 });

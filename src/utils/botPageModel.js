@@ -48,11 +48,13 @@ import {
 } from "./formatters.js";
 import { localizePath } from "../pure/localizePath.js";
 import { HOME_DATA_GUIDE } from "../pure/homeDataGuide.js";
+import { HOME_AI_TAB_GUIDE } from "../pure/homeAiTabGuide.js";
 import { venueLeadOf } from "../pure/venueLead.js";
 import { raceDetailHref } from "../pure/raceTabHref.js";
 import { IN_CAUTION_PUBLIC } from "../config/inCautionPublic.js";
 import { buildFaqItems, isAssistShown, toFaqPageLd } from "./homeAiIntroFaq.js";
 import { getHomeBlogPosts } from "../data/blogPosts.js";
+import { AI_PREDICTION_ENTRY } from "../pure/aiPredictionPage.js";
 import { meetBannerSeriesOf, seriesOfDate } from "./meetPageModel.js";
 
 const DEFAULT_LANG = "ja";
@@ -161,7 +163,10 @@ function buildAiIntro(t, lang, scrapedAt) {
   return {
     title: t("home.aiIntro.title"),
     lead: t("home.aiIntro.lead"),
+    aiTabGuide: lang === "ja" ? HOME_AI_TAB_GUIDE : null, // 人の HomeAiTabGuide と同じ定数（ja だけ）
     facts: buildAiIntroFacts(t, scrapedAt),
+    // /ai-prediction は ja だけのページ（人の HomeAiIntro と同じ条件・同じ文・段落の後ろ）
+    aiPrediction: lang === "ja" ? { ...AI_PREDICTION_ENTRY } : null,
     paragraphs: [
       t("home.aiIntro.method"),
       showAssist
@@ -346,8 +351,9 @@ export function buildVenueModel(
     // 人の画面のパンくず（BreadcrumbList の JSON-LD に使う）
     breadcrumbItems: getTodayVenueBreadcrumbItems(t, venueCode, lang),
     heading: `🏁 ${venueName} ${t("venueRaceList.todayTitle")}`,
-    // 見出しの直下の要約2行（直近1年の1コースの1着率・決まり手）。開催の有無に関係なく出す（人の画面と同じ）
-    summaryLines: summary ? [summary.course, summary.techniques] : [],
+    // 見出しの直下の要約の1行目（直近1年の1コースの1着率）だけ。開催の有無に関係なく出す。
+    // 2行目（決まり手）は人の 1200〜1439px で隠れる（#4367）ので bot に出さない（bot ⊆ 人の画面、オーナー 2026-12-09）
+    summaryLines: summary ? [summary.course] : [],
     meetBannerEligible: Boolean(bannerSeries),
     meetBanner: meet
       ? {

@@ -5,9 +5,10 @@ import { formatPowerIndex, powerIndexTone } from "../../utils/smallSampleRate";
 import { motorRate3View } from "../../utils/motorFreshRate";
 import RateBar from "../common/RateBar";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
-import { BOAT_COLORS, BOAT_LINE_COLORS } from "../../utils/colors";
+import { BOAT_LINE_COLORS } from "../../utils/colors";
 import { POWER_INDEX_TONE_CLASS, isPreReplacement } from "./motorConditionView";
-import TermHintButton from "../race/TermHintButton";
+import Rate2HeadHint from "./MotorListRate2HeadHint";
+import BoatBadge from "../race/BoatBadge";
 import { formatGenerationDate } from "../../utils/motorGeneration";
 
 // 差の字（小数1桁、負はマイナス記号）。丸めて 0 は ±0.0
@@ -16,7 +17,7 @@ const signedGap = (d) => {
   return v === "0.0" ? "±0.0" : `${d < 0 ? "−" : "+"}${v}`;
 };
 
-export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null }) {
+export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDays, clippedByGeneration, generationStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceStatsStart = null, hasPriorRuns = false }) {
   const { t } = useTranslation();
   // 入れ替え後で期間を切り詰めた（使用開始日から数えた）ときは「過去90日」と書かず、始まりの日を書く
   // （ドリルダウンの要約と同じ。windows-inventory.md §9 Q1、オーナー 2026-11-29）
@@ -47,11 +48,13 @@ export function MotorListHead({ firstMeet, showVenueRank, officialMode, periodDa
               : "analysis.motor.officialRate2Header",
           )}
           {/* 下の差と順位の読み方は「?」の中（plan.md §14） */}
-          <TermHintButton termKey={showFirstPlaceRate ? "motorOfficialRate2GapFirstRate" : "motorOfficialRate2Gap"} />
+          <Rate2HeadHint {...{ firstMeet, officialMode, clippedByGeneration, periodDays, generationStart, firstPlaceStatsStart, hasPretest, showFirstPlaceRate, showFinalCount, showChampionshipCount, hasPriorRuns }} />
         </th>
         {showVenueRank && (
           <th className="motor-wrap-head motor-venue-rank-head">
             {t("analysis.motor.venueRankHeader")}
+            {/* 何で並べた順位かを見出しの2行目に（オーナー 2026-12-15「会場内順位って何ってなった」）。棒の下の「4位」は6基の中、ここは会場の全機 */}
+            <span className="motor-head-period">{t("analysis.motor.venueRankHeaderSub")}</span>
           </th>
         )}
         {/* 期間で集計した2連率。公式2連率と並ぶので、見出しに期間を書く（ファン評価） */}
@@ -187,10 +190,10 @@ function RateBarCell({ row, i, view, explainBoat, setExplainBoat }) {
         {/* 他の艇の平均との差と順位（plan.md §14、オーナー 2026-11-28。旧: ▲高い・▼低い）。色は付けない */}
         {gap && (
           <span className="motor-waku-n motor-rate-gap" data-rank={gap.rank}>
-            {t("analysis.motor.rateGap", { diff: signedGap(gap.diff), rank: gap.rank })}
+            {t("analysis.motor.rateGap", { diff: signedGap(gap.diff), rank: gap.rank, total: officialRateGaps.size })}
           </span>
         )}
-        {/* 入れ替えから90日以内の公式の値は、何走で出た数字かを添える（BOA-830） */}
+        {/* 入れ替えから90日以内の公式の値は、何走で出た数字かを「N走中」で添える（BOA-830。読み方は見出しの「?」、オーナー 2026-12-12） */}
         {rateViews[i].kind === "official" &&
           rateViews[i].priorRuns !== null && (
             <span className="motor-waku-n motor-fresh-prior-runs">
@@ -206,7 +209,7 @@ function RateBarCell({ row, i, view, explainBoat, setExplainBoat }) {
 
 function MotorPeriodRateCells({ row, view }) {
   const { t } = useTranslation();
-  const { officialMode, hasPretest } = view;
+  const { officialMode, hasPretest, bestPretest } = view;
   return (
     <>
       {!officialMode && (
@@ -237,7 +240,7 @@ function MotorPeriodRateCells({ row, view }) {
           : row.motor_3rate?.toFixed(1)}
       </td>
       {hasPretest && (
-        <td className="rate motor-pretest-cell">
+        <td className={`rate motor-pretest-cell${bestPretest?.has(row.boat_number) ? " ind-best" : ""}`}>
           {row.pretest_time !== null &&
           row.pretest_time !== undefined ? (
             <>
@@ -298,6 +301,21 @@ function VenueCountCell({ row, value, dashed, rankClass, view }) {
   return <td className={`rate ${dashed ? "" : rankClass}`}>{text}</td>;
 }
 
+// 機力指数の値と、その下の走数（母数、M2）。値と走数は別の span（読み上げ・写しにも乗る文字）。
+// 走数は1着率と同じ「N走中」（number-wording.md、オーナー承認 2026-12-11）
+function PowerIndexValue({ power }) {
+  const { t } = useTranslation();
+  if (power.value === null) return <span className="motor-power-value">-</span>;
+  return (
+    <>
+      <span className="motor-power-value">{formatPowerIndex(power.value)}</span>
+      {power.n > 0 && (
+        <span className="motor-waku-n motor-power-n">{t("analysis.motor.firstPlaceRunsOf", { n: power.n })}</span>
+      )}
+    </>
+  );
+}
+
 export function MotorVenueStatCells({ row, i, view, generationStart = null, raceDate = null }) {
   const dashed = isPreReplacement(row, generationStart, raceDate);
   const { showFirstPlaceRate, showFinalCount, showChampionshipCount, firstPlaceRates, finalCountRankClass, championshipCountRankClass, venueStatsFailedCell, listPowerIndex } = view;
@@ -322,9 +340,7 @@ export function MotorVenueStatCells({ row, i, view, generationStart = null, race
           ] ?? ""
         }`}
       >
-        {listPowerIndex(row).value !== null
-          ? formatPowerIndex(listPowerIndex(row).value)
-          : "-"}
+        <PowerIndexValue power={listPowerIndex(row)} />
       </td>
       {showFinalCount && (
         <VenueCountCell row={row} value={row.final_count} dashed={dashed} rankClass={finalCountRankClass(i)} view={view} />
@@ -344,7 +360,8 @@ export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onF
         "motor-ranking-row",
         // 他のタブで選んだ艇は、一覧のまま行で示す（ドリルダウンは
         // 自動で開かない。一覧が主役で、初回の表示を変えない。BOA-494 案A）
-        row.boat_number === focusedBoat ? "is-focused" : "",
+        // 印は共通の行の形 .ind-selected-row（M 規則3、design-system.md 決まり3）
+        row.boat_number === focusedBoat ? "is-focused ind-selected-row" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -354,17 +371,9 @@ export function MotorListRow({ row, i, view, focusedBoat, setDrillDownMotor, onF
         onFocusBoat?.(row.boat_number);
       }}
     >
-      {/* 枠は艇色のチップ（承認済みのモック。結果タブの .rr-boat-chip と同じ） */}
+      {/* 枠は表・一覧の正の丸（M 規則4、design-system.md 決まり7。結果タブと同じ）。rr-boat-chip は e2e のセレクタ */}
       <td className="rank">
-        <span
-          className="rr-boat-chip"
-          style={{
-            background: BOAT_COLORS[row.boat_number]?.bg,
-            color: BOAT_COLORS[row.boat_number]?.text,
-          }}
-        >
-          {row.boat_number}
-        </span>
+        <BoatBadge n={row.boat_number} className="rr-boat-chip" />
       </td>
       {/* 選手名の下の行に、出走表の級（A1〜B2）の共通の札。名前の横に置くと列が広がり、横に送る表の
           「‹」1回で左端に戻れなくなる（BOA-742）。名前は span に入れ、名前の照合（e2e）はそこだけを読む */}

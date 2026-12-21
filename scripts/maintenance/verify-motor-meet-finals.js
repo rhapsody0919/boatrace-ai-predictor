@@ -76,7 +76,7 @@ check("走が無ければ空", motorMeetFinals([]).size === 0);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const out = await bundle({
   stdin: { contents: 'export { default } from "./src/components/analysis/MotorTrendChart.jsx";', resolveDir: ROOT, loader: "js" },
-  write: false, bundle: true, format: "cjs", platform: "node", packages: "external", jsx: "automatic",
+  write: false, bundle: true, format: "cjs", platform: "node", packages: "external", jsx: "automatic", loader: { ".css": "empty" },
   plugins: [{ name: "i18n", setup: (b) => {
     b.onResolve({ filter: /^react-i18next$/ }, () => ({ path: "i18n", namespace: "fake" }));
     b.onLoad({ filter: /^i18n$/, namespace: "fake" }, () => ({ contents: "export const useTranslation = () => ({ t: (k) => k });", loader: "js" }));

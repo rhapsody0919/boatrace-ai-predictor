@@ -1,30 +1,26 @@
 import { test, expect } from "./fixtures.js";
 import { answerRacerRunsFrom203 } from "./racer-scoped-stub.js";
 
-// 選手の成績比較の「今の値｜推移」（オーナー 2026-11-24 承認のモック改訂3）。
-// 開いた最初は今の値。推移に切り替えると題が変わり、期間の絞り込み（推移に効かない）は隠れ、棒は出ない。
+// 選手の成績比較の今の値と推移。今の値（棒）の下に推移を縦に両方出す（オーナー 2026-12-12「時系列のグラフはデフォルトで表示」。
+// 2026-11-24 の「今の値｜推移」の2択の札はやめた）。期間の絞り込みは棒にだけ効き、推移の題は指標で変わる。
 // 線の点そのものは verify-racer-trend-series（純関数）が見る
 const RACE = "/race/2026-09-21-02-05";
 
-test("推移に切り替えると題が変わり、期間の絞り込みと棒が隠れる", async ({ page }) => {
+test("今の値の棒の下に推移が並び、指標を替えると両方の題が変わる", async ({ page }) => {
   await page.goto(RACE);
   await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
-  const head = page.locator(".race-basic-info-tab .trc-head");
-  await expect(head.locator(".trc-title")).toHaveText("勝率の今の値", { timeout: 30000 });
-  await expect(head.locator(".trc-tab", { hasText: "今の値" })).toHaveAttribute("aria-pressed", "true");
+  const now = page.locator(".race-basic-info-tab .trc-head .trc-title");
+  const head = page.locator(".race-basic-info-tab .rbit-trend-head");
+  await expect(now).toHaveText("勝率の今の値", { timeout: 30000 });
+  await expect(page.locator(".race-basic-info-tab .trc-tab")).toHaveCount(0);
   await expect(page.locator(".rbit-period-details")).toHaveCount(1);
   await expect(page.locator(".rbit-bar-row").first()).toBeVisible();
-
-  await page.locator(".rbit-chip", { hasText: "3連対率" }).first().click();
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
-  await expect(head.locator(".trc-title")).toHaveText("3連対率の推移（直近30走ごと）");
-  await expect(page.locator(".rbit-period-details")).toHaveCount(0);
-  await expect(page.locator(".rbit-bar-row")).toHaveCount(0);
-
-  await page.locator(".rbit-chip", { hasText: "勝率" }).first().click();
   await expect(head.locator(".trc-title")).toHaveText("勝率の推移（公式の期ごと）");
 
-  await head.locator(".trc-tab", { hasText: "今の値" }).click();
+  await page.locator(".rbit-chip", { hasText: "3連対率" }).first().click();
+  await expect(now).toHaveText("3連対率の今の値");
+  await expect(head.locator(".trc-title")).toHaveText("3連対率の推移（直近30走ごと）");
+  await expect(page.locator(".rbit-period-details")).toHaveCount(1);
   await expect(page.locator(".rbit-bar-row").first()).toBeVisible();
 });
 
@@ -36,10 +32,8 @@ test("走の記録の取得に失敗したら、推移は「記録が足りな�
   await answerRacerRunsFrom203(page, () => null);
   await page.goto(RACE);
   await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
-  const head = page.locator(".race-basic-info-tab .trc-head");
-  await expect(head.locator(".trc-title")).toHaveText("勝率の今の値", { timeout: 30000 });
+  await expect(page.locator(".race-basic-info-tab .trc-head .trc-title")).toHaveText("勝率の今の値", { timeout: 30000 });
   await page.locator(".rbit-chip", { hasText: "3連対率" }).first().click();
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
   const wrap = page.locator(".race-basic-info-tab .trc-wrap");
   await expect(wrap.locator('[role="alert"]')).toBeVisible();
   await expect(wrap).not.toContainText("30走に満たない");

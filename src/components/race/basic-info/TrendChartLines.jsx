@@ -4,7 +4,8 @@
  * だけ見え方を変える。率・平均ST の図は今までどおり。
  */
 import { BOAT_COLORS } from "../../../utils/colors";
-import { PAD, FLAG_Y, fmtValue } from "./trendChartGeom.js";
+import { endLabelLayout } from "../../../pure/endLabelLayout.js";
+import { H, PAD, FLAG_Y, fmtValue, haloWidth } from "./trendChartGeom.js";
 
 export function Badge({ cx, cy, boat, r = 7 }) {
   const c = BOAT_COLORS[boat];
@@ -12,6 +13,7 @@ export function Badge({ cx, cy, boat, r = 7 }) {
     <g>
       <circle cx={cx} cy={cy} r={r} fill={c.bg} stroke="#9ca3af" />
       <text
+        className="trc-badge-num"
         x={cx}
         y={cy + r / 2}
         fontSize={r + 2}
@@ -72,22 +74,25 @@ function DotMarks({ points, boat, x, y }) {
 }
 
 // 帯の印。選んだ艇は艇の色の枠の札、ほかの艇は小さな点（線の切れ目の理由を見せる）
-function Flags({ points, boat, selected, x }) {
+function Flags({ points, boat, selected, x, scale }) {
+  // 艇を選んでいない図（dimOthers が false）は、F・L の札を全部の艇に艇の色の枠で出す（薄い点だと見落とす）
+  const tagged = selected || scale.dimOthers === false;
   return points.map((p, i) =>
     p.flag ? (
-      selected ? (
+      tagged ? (
         <g key={p.raceId} className={`trc-flag trc-flag-${p.flag}`}>
+          {/* 艇を選んでいない図は札に艇番も入れる（1号艇の白・2号艇の黒の枠は地に溶け、誰の F か枠の色だけでは読めない） */}
           <rect
-            x={x(i, points.length) - 6}
+            x={x(i, points.length) - (selected ? 6 : 11)}
             y={FLAG_Y - 7}
-            width={12}
+            width={selected ? 12 : 22}
             height={14}
             rx={3}
             className="trc-flag-tag"
             stroke={BOAT_COLORS[boat].bg}
           />
           <text x={x(i, points.length)} y={FLAG_Y + 4} textAnchor="middle">
-            {p.flag}
+            {selected ? p.flag : `${boat}${p.flag}`}
           </text>
         </g>
       ) : (
@@ -152,8 +157,9 @@ function lineAttrs(boat, selected, scale, lineClass) {
   };
 }
 
-// 1号艇の白・2号艇の黒は地に溶けるので縁を付ける。薄くした艇は dimHalo の尺度だけ
-function Halo({ segs, boat, dim, scale, w }) {
+// 1号艇の白・2号艇の黒は地に溶けるので縁を付ける。薄くした艇は dimHalo の尺度だけ。
+
+function Halo({ segs, boat, dim, scale, w, selected }) {
   if ((boat !== 1 && boat !== 2) || (dim && !scale.dimHalo)) return null;
   return segs.map((d) => (
     <polyline
@@ -161,7 +167,7 @@ function Halo({ segs, boat, dim, scale, w }) {
       className="trc-halo"
       points={d}
       fill="none"
-      strokeWidth={w + 1.4}
+      strokeWidth={haloWidth(boat, selected, w)}
     />
   ));
 }
@@ -172,7 +178,7 @@ export function Line({ points, boat, selected, x, y, scale, lineClass }) {
   const { dim, attrs } = lineAttrs(boat, selected, scale, lineClass);
   return (
     <g {...attrs}>
-      <Halo segs={segs} boat={boat} dim={dim} scale={scale} w={w} />
+      <Halo segs={segs} boat={boat} dim={dim} scale={scale} w={w} selected={selected} />
       {segs.map((d) => (
         <polyline
           key={d}
@@ -190,7 +196,7 @@ export function Line({ points, boat, selected, x, y, scale, lineClass }) {
         <Dots points={points} boat={boat} x={x} y={y} scale={scale} />
       )}
       {scale.flags && (
-        <Flags points={points} boat={boat} selected={selected} x={x} />
+        <Flags points={points} boat={boat} selected={selected} x={x} scale={scale} />
       )}
     </g>
   );
@@ -213,12 +219,17 @@ function endOf(boat, s) {
 }
 
 export function EndLabels({ seriesByBoat, selected, xFor, y, scale, W }) {
+  const h = scale.height ?? H;
   const yOf = (e) => (e.flag ? FLAG_Y : y(e.v));
-  const ends = [...seriesByBoat.entries()]
-    .map(([boat, s]) => endOf(boat, s))
-    .filter((e) => e.at >= 0)
-    .sort((a, b) => yOf(a) - yOf(b));
-  let last = -99;
+  // 札の縦の位置は推移の図に共通の endLabelLayout（12/1 の共通の凡例）。下へずらすだけだと、
+  // 下の方に値が集まった図で札が図の下へはみ出した。下端を越えたら下から押し返す
+  const ends = endLabelLayout(
+    [...seriesByBoat.entries()]
+      .map(([boat, s]) => endOf(boat, s))
+      .filter((e) => e.at >= 0)
+      .map((e) => ({ ...e, y: yOf(e) })),
+    { gap: 16, top: PAD.t, bottom: h - PAD.b },
+  );
   const lx = W - PAD.r + 14;
   // 1走目からそろえる図（今節の走）は、全艇の最後の走より手前で終わった艇の引き出し線も点線にする
   // （実線だと先の走まで同じ値が続いて見える。ファン評価 11/26）。日付の横軸の図は、最後の日より前に終わった艇
@@ -228,12 +239,10 @@ export function EndLabels({ seriesByBoat, selected, xFor, y, scale, W }) {
   const early = (e) =>
     xrOf(e) == null ? scale.alignStart && e.at < n - 1 : xrOf(e) < lastXr;
   return ends.map((e) => {
-    const py = yOf(e);
-    const yy = Math.max(py, last + 16);
-    last = yy;
+    const { y: py, yy } = e;
     const px = xFor(seriesByBoat.get(e.boat))(e.at, e.len);
     return (
-      <g key={e.boat}>
+      <g key={e.boat} className="tl-end">
         {/* 点の中に着順を描く図（dotLabel）は、選んだ艇の右端の点で着順を隠さない */}
         {!e.flag && !(scale.dotLabel && e.boat === selected) && (
           <circle
@@ -249,7 +258,7 @@ export function EndLabels({ seriesByBoat, selected, xFor, y, scale, W }) {
           y1={py}
           x2={lx - 8}
           y2={yy}
-          className="trc-leader"
+          className="tl-leader"
           strokeDasharray={e.stale || early(e) ? "2 2" : undefined}
         />
         {/* noBadge の尺度（選手ページ）は艇番の札を描かず、値を札の位置から書く */}
@@ -257,7 +266,7 @@ export function EndLabels({ seriesByBoat, selected, xFor, y, scale, W }) {
         <text
           x={scale.noBadge ? lx - 6 : lx + 10}
           y={yy + 4}
-          className={`trc-end${e.flag ? ` trc-end-flag trc-flag-${e.flag}` : ""}`}
+          className={`tl-end-value${e.flag ? ` trc-end-flag trc-flag-${e.flag}` : ""}`}
           fontWeight={e.boat === selected ? 700 : 400}
         >
           {e.flag ?? fmtValue(e.v, scale.digits, scale)}

@@ -4,6 +4,7 @@
  */
 import { useTranslation } from "react-i18next";
 import { venueSummaryLines } from "../../utils/venueSummary";
+import TermHintButton from "../race/TermHintButton";
 import "./VenueSummaryLines.css";
 
 export default function VenueSummaryLines({ venueCode }) {
@@ -16,7 +17,15 @@ export default function VenueSummaryLines({ venueCode }) {
       aria-label={t("venueSummary.label")}
       data-testid="venue-summary-lines"
     >
-      <p className="venue-summary-lines__course">{lines.course}</p>
+      <p className="venue-summary-lines__course">
+        {lines.course}
+        {/* 差の読み方と、偶然の幅を超えた差はどれか（本文に字の判定を置かない。plan.md §14 V-22）。
+            2行目は帯のあるページ・PC の右の列で隠れるので、いつも出る1行目に置く */}
+        <TermHintButton
+          termKey={lines.notable ? "venueSummaryDiff" : "venueSummaryDiffNone"}
+          values={{ notable: lines.notable }}
+        />
+      </p>
       <p className="venue-summary-lines__techniques">{lines.techniques}</p>
     </section>
   );

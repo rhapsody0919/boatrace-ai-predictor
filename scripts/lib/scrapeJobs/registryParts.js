@@ -97,3 +97,66 @@ export function isScheduledDate(def, dateJst) {
   const day = Number(dateJst.slice(8, 10));
   return (days[month] ?? days.default ?? []).includes(day);
 }
+
+/**
+ * 過去分の取り込みのジョブの定義（registry.js の SCRAPE_JOBS が展開する。registry.js の大きさの上限のため移した。中身は元のまま）
+ */
+export const BACKFILL_JOB_DEFS = Object.freeze({
+  // 段1 オリジナル展示（bc_oriten）の過去分（2024-03-11〜前日。docs/design/past-data-backfill/oriten-backfill.md、ADR-0101 の追記 2026-11-29）。
+  // cron（vercel.json に人が足す）は5分ごとの JST 23:00〜05:55、ジョブの中で 23:00〜05:30 だけ動く。1夜の上限は段（1000→3000→6000→
+  // 窓で取れるだけ）、1起動100件・始めから240秒で新しい1件を始めない。leaseSec ≥ maxDurationSec を保つ（下回ると起動が重なり速さが2倍）。
+  // 死活は日をまたぐ稼働時間を持てないので 23:00〜23:59 だけを見る（昼に誤って鳴らさない）。実装: scripts/lib/boatcast/oritenBackfillJob.js
+  boatcast_oriten_backfill: { kind: "continuous", fetchPaths: ["/txt/{jo}/bc_oriten_{YYYYMMDD}_{jo}_{RR}.txt"], leaseSec: 300, maxDurationSec: 300, hosts: ["race.boatcast.jp"], activeHoursJst: { start: "23:00", end: "23:59" } },
+  // 段3 直前情報（beforeinfo）の過去分（2019-04-01〜2025-12-02。docs/design/past-data-backfill/beforeinfo-backfill.md、ADR-0101 の追記 2026-12-08）。
+  // cron（vercel.json に人が足す）は5分ごとの JST 22:00〜04:55、ジョブの中で 22:00〜04:50 だけ動く（05:00 の races_init 等を避ける。racer_profiles の
+  // 朝は 03:00 まで）。案B（オーナー 2026-12-08）: 2秒おき・1起動120件・1夜 1000→3000→6000→窓で取れるだけ・新しい日から。leaseSec ≥ maxDurationSec を保つ（下回ると起動が重なり速さが2倍）。
+  // breakerUrls: 起動の最初に beforeinfo のパスのブレーカーも見る（本番が拒否された日の夜は取りに行かない）。403 は共通の politeFetch がパスを開き、
+  // ジョブ自身が off にする。死活は日をまたげないので 23:00〜23:59 だけを見る。実装: scripts/lib/beforeinfoBackfill/job.js
+  beforeinfo_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/beforeinfo"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/beforeinfo"], activeHoursJst: { start: "23:00", end: "23:59" } },
+  // 段4 出走表（racelist）の取り直し（本体の期 2025-12-03〜2026-09-30 の欠け。docs/design/past-data-backfill/weather-racelist-backfill.md、ADR-0101 の追記 2026-12-09）。
+  // cron（vercel.json に人が足す）は5分ごとの JST 01:00〜02:55、ジョブの中で 01:00〜03:00 だけ動く（段3 と窓を分ける）。2秒おき・1起動120件・1夜 1000→3000。
+  // breakerUrls に racelist を載せる（ADR-0101 の 12-09 の追記の (i)）: パスのブレーカーの対象はプロセス全体に効くので、本番の出走表の取得も 403 で止まる側になる。
+  racelist_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/racelist"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/racelist"], activeHoursJst: { start: "01:00", end: "02:55" } },
+  // 段2a 結果のページ（raceresult）の気象の取り直し（2025-12-03〜2026-09-18。docs/design/past-data-backfill/weather-racelist-backfill.md、ADR-0101 の追記 2026-12-09）。
+  // cron（vercel.json に人が足す）は5分ごとの JST 03:00〜04:55、ジョブの中で 03:00〜04:50 だけ動く。racer_profiles の朝は外す。
+  // breakerUrls に raceresult を載せる（ADR-0101 の 12-09 の追記の (i)）: パスのブレーカーの対象はプロセス全体に効くので、本番の結果の取得も 403 で止まる側になる。
+  // 死活は 03:00〜04:45 を見る。実装: scripts/lib/raceresultBackfill/job.js
+  raceresult_backfill: { kind: "continuous", fetchPaths: ["/owpc/pc/race/raceresult"], leaseSec: 300, maxDurationSec: 300, hosts: ["boatrace.jp"], breakerUrls: ["https://www.boatrace.jp/owpc/pc/race/raceresult"], activeHoursJst: { start: "03:00", end: "04:45" } },
+});
+
+// DB の中の集計で外部サイトへの通信の無い daily の job（registry.js の SCRAPE_JOBS に展開する。大きさの上限のため移した）
+export const DB_AGG_JOB_DEFS = Object.freeze({
+  // 選手ページの回収率の全国の基準（racer_boat_return_baseline、docs/design/racer-return-baseline/db-draft.md）。
+  // 外部サイトへの通信は無く、数えるのは SQL 側（RPC compute_racer_boat_return_baseline）。730日の窓を月ごとに約25回呼ぶ。
+  // 1回の所要時間は未検証（適用前に1か月分を EXPLAIN ANALYZE で測る）。実装: scripts/lib/racerBoatReturnBaselineJob.js
+  racer_boat_return_baseline: { kind: "daily", targetTimeJst: "01:20", leaseSec: 300, maxDurationSec: 300 },
+
+  // スタートの速さランキングの元の表（racer_st_ranking、docs/design/racer-st-ranking/db-draft.md）。外部サイトへの通信は無い。
+  // 選手の登録番号の帯100ずつ RPC compute_racer_st_ranking を約30回呼ぶ（一番人の多い帯で 394ms）。実装: scripts/lib/racerStRankingJob.js
+  racer_st_ranking: { kind: "daily", targetTimeJst: "06:10", leaseSec: 300, maxDurationSec: 300 },
+
+  // 直近30走の2連対率ランキングの元の表（racer_recent_form、マイグレーション 239、docs/design/racer-recent-form/db-draft.md）。外部サイトへの通信は無い。
+  // 選手の登録番号の帯100ずつ RPC compute_racer_recent_form を約30回呼ぶ（所要は未測定。適用後に一番人の多い帯 4400〜4499 で測る）。実装: scripts/lib/racerRecentFormJob.js
+  racer_recent_form: { kind: "daily", targetTimeJst: "06:20", leaseSec: 300, maxDurationSec: 300 },
+
+  // ADR-0117 AI予想の締切前の再予想。2分ごと（JST 6:00〜23:58）に、展示の後の今日のレースの木を評価し outer_alert_live に1回だけ書く。
+  // 外部サイトへの通信は無い（DB と Storage だけ）。実装: scripts/lib/outerAlertLive.js、api/cron/outer-alert-live.js
+  outer_alert_live: { kind: "continuous", leaseSec: 120, maxDurationSec: 120 },
+
+  // 枠別の全国の行・枠なり進入率の比べる相手の日ごとの数（course_daily_counts・waku_nari_daily_counts、マイグレーション 233）。
+  // 外部サイトへの通信は無い。直近14日を RPC compute_course_daily_counts で1回数え直す（所要は未測）。実装: scripts/lib/courseDailyCountsJob.js
+  course_daily_counts: { kind: "daily", targetTimeJst: "22:00", leaseSec: 300, maxDurationSec: 300 },
+});
+
+// 場の公式サイトから取る daily の job（registry.js の SCRAPE_JOBS に展開する。registry.js の大きさの上限のため置いた）
+export const VENUE_SITE_JOB_DEFS = Object.freeze({
+  // コメント順位（AI）の原文（comment_rank_raw_comments。docs/design/comment-ashi-rank/daily-llm-rank.md §3 段1）。05:30 指定・最後は 06:35（cron: 05:40・06:10・06:40 JST。起動が早まっても対象日・最後を取り違えない）。
+  // 徳山の D−1・三国の D の出走表のページを、開催の R だけ（1日最大24件、2場を並べず、同じ場の間は1秒）。races_init が D を済ませるまで待ち、
+  // finalRunAfterJst 以後も待ち・取り残しなら error。hosts・breakerUrls は ADR-0067 の追記（2026-12-13）。ページの 403 でジョブ自身を off（両場、再開はオーナー）。
+  // 実装: scripts/lib/commentRankRawJob.js
+  comment_rank_raw: {
+    kind: "daily", targetTimeJst: "05:30", finalRunAfterJst: "06:35", leaseSec: 300, maxDurationSec: 300,
+    hosts: ["www.boatrace-tokuyama.jp", "www.boatrace-mikuni.jp"],
+    breakerUrls: ["https://www.boatrace-tokuyama.jp/modules/yosou/syussou.php", "https://www.boatrace-mikuni.jp/modules/yosou/group-syussou.php"],
+  },
+});

@@ -47,7 +47,7 @@ check("全艇が公式の値なら「?」は motorOfficial", past.hintKey === "m
 check("全艇が公式の値なら狭い幅の札は「公式」", past.note === "dataTable.periodOfficial" && past.noteNarrowOnly === true);
 check("全艇が公式の値なら値の下に「公式」を重ねない（名前で分かる）", past.cells.every((c) => !c.includes("drt-sub")));
 check("公式の行の値は今までどおり", past.cells[1].includes("45.5"));
-check("公式の行の最良は2号艇", [...past.best].join() === "2");
+check("公式の行には金を付けない（gold: rejected、オーナー 12/8 H5 承認）", [...past.best].length === 0);
 
 // 当日: 自社の値と、窓の走0で公式に落ちた艇が混ざる
 const mixed = row([own(1, 52.1, 20), own(2, 33, 0), own(3, 40, 12)]);

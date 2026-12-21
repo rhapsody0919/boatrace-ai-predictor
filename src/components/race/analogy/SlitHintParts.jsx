@@ -90,8 +90,8 @@ function HintTable({ courseSt, exhByBoat, players, vName }) {
   const racerIds = [1, 2, 3, 4, 5, 6].map(
     (b) => players?.find((p) => Number(p.number) === b)?.racerId ?? null,
   );
-  // 行ごとの6艇で一番良い値に金枠（出走表と同じ決まり、BOA-814）
-  const best = hintTableBest(courseSt, exhByBoat);
+  // 行ごとの6艇で一番良い値に金枠（出走表と同じ決まり、BOA-814）。展示STの行には付けない（M 規則2）
+  const best = hintTableBest(courseSt);
   return (
     <div className="af-tbl">
       <table className="af-hint-t">

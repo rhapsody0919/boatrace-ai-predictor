@@ -14,10 +14,244 @@
   text-wrap: balance;
 }
 
+/* 題は1行のまま（語の途中で折らない）。入らない幅ではボタンが次の行の右へ回る */
+.my-dashboard__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 8px;
+}
+
+.my-dashboard__head .my-dashboard__title {
+  white-space: nowrap;
+}
+
+.my-dashboard__add-top {
+  flex: none;
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--brand-accent-primary);
+  border-radius: 8px;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-dashboard__add-top:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .my-dashboard__subtitle {
   margin: 2px 0 12px;
   font-size: 12px;
   color: var(--text-secondary);
+}
+
+/* 今日／レースのタブ（race-board.md §2、承認の試作 12/01 の下線のタブ）。押す所は 44px */
+.my-dashboard__tabs {
+  display: flex;
+  align-items: center;
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.my-dashboard__tab {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-dashboard__tab--on {
+  border-bottom-color: var(--brand-accent-primary);
+  color: var(--text-primary);
+}
+
+/* レースを選ぶ前の案内 */
+.my-race-board__guide {
+  padding: 16px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+}
+
+.my-race-board__guide-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.my-race-board__guide-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* 見るレースを選ぶ所（会場はトップの24会場の一覧 VenueGrid、R は札の行。オーナー 2026-12-16「マップで選べたほうが良い」） */
+.my-race-pick {
+  margin: 8px 0;
+}
+
+/* 6列の等幅（12R が2段。「（締切済）」の札だけ幅が広がって段ごとに数がずれた。ファン評価 P2） */
+.my-race-pick__races {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.my-race-pick__race {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 2px 4px;
+  text-align: center;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+/* 締切済・中止は薄くして、印の無い最初の札（次に締切る R）を探しやすくする */
+.my-race-pick__race--past {
+  opacity: 0.6;
+}
+
+.my-race-pick__race b {
+  font-size: 14px;
+}
+
+.my-race-pick__race[aria-current="page"] {
+  border-color: var(--brand-accent-primary);
+  outline: 1px solid var(--brand-accent-primary);
+}
+
+.my-race-pick__venues summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--brand-accent-primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* レースボードの上の札（承認の試作: 左右に前・次の R、真ん中に場・R・締切・状態・注意度・ボタン・断り） */
+.my-race-head {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 72px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+
+.my-race-head__arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  color: var(--brand-accent-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.my-race-head__arrow--off {
+  opacity: 0.35;
+}
+
+.my-race-head__mid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 4px;
+  font-size: 13px;
+}
+
+.my-race-head__name {
+  font-size: 17px;
+}
+
+.my-race-head__tag {
+  padding: 0 8px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* 状態の札・「HH:MM 時点」・「状態を更新」を1つのまとまりにする（時点が何の時点かを札に結ぶ） */
+.my-race-head__state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.my-race-head__tag-at {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.my-race-head__acts {
+  display: flex;
+  flex-basis: 100%;
+  gap: 6px;
+}
+
+.my-race-head__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.my-race-head__disc {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.my-race-head__none {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .my-race-head__acts {
+    flex-basis: auto;
+    margin-left: auto;
+  }
 }
 
 .my-dashboard__banner {
@@ -38,12 +272,64 @@
   display: block;
 }
 
+.my-dashboard__samples {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.my-dashboard__sample {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 140px;
+  padding: 6px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--surface-page);
+  font-size: 11px;
+  color: var(--text-primary);
+}
+
+.my-dashboard__sample-pic {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 36px;
+  padding: 4px;
+  border-radius: 4px;
+  background: var(--surface-card);
+}
+
+.my-dashboard__sample-pic i {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--brand-accent-primary);
+  opacity: 0.45;
+}
+
+.my-dashboard__sample button {
+  margin-top: auto;
+  min-height: 44px;
+  border: 1px dashed var(--brand-accent-primary);
+  border-radius: 6px;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .my-dashboard__parts {
   --my-gap: 12px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--my-gap);
-  align-items: start;
+  /* 同じ行の部品は高さをそろえる（start だと低い部品の下が空いて穴に見えた、オーナー 12/16） */
+  align-items: stretch;
 }
 
 /* 2列は DigestCardGrid.css と同じ calc() 方式（部品が1つの時は潰れた列の分だけ広がる） */
@@ -166,6 +452,23 @@
   cursor: pointer;
 }
 
+.my-part__menu-moves,
+.my-part__grid-size {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* 格子の ⋯ の幅±・高さ±（上へ・下へと同じ2列。上下に線を引いて動かす項目と分ける） */
+.my-part__grid-size {
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* 今の大きさの行は2列をまたぐ（1マスに入ると「幅 ＋」の隣が「高さ －」にずれた、4b のファン評価 P2） */
+.my-part__grid-size .my-part__size-label {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
+
 .my-part__menu button:disabled {
   opacity: 0.4;
   cursor: default;
@@ -183,9 +486,14 @@
 .my-dashboard--dragging .my-part__body,
 .my-dashboard--dragging .my-part__sub,
 .my-dashboard--dragging .my-part__more,
-.my-dashboard--dragging .my-part__menu-wrap,
-.my-dashboard--dragging .my-dashboard__banner {
+.my-dashboard--dragging .my-part__menu-wrap {
   display: none;
+}
+
+/* 帯は場所を残して見えなくする。消すと見本の入った帯の高さだけ部品が上へずれ、掴んだ指の下に別の部品が来て
+   落とす先が1つずれた（T4c-3 で帯が高くなって my-dashboard-drag.spec.js が落ちた） */
+.my-dashboard--dragging .my-dashboard__banner {
+  visibility: hidden;
 }
 
 .my-part-zero {
@@ -256,7 +564,7 @@
 }
 
 .my-pins__refresh {
-  min-height: 32px;
+  min-height: 44px; /* 押せる大きさ（44px）。レースボードの上の札の「更新」も同じ物 */
   margin-left: 8px;
   padding: 0 8px;
   border: 1px solid var(--border-hairline);
@@ -428,4 +736,273 @@
   padding: 0;
   border: 0;
   background: none;
+}
+
+/* お気に入り会場の今日: 題は部品の枠が出すので、トップの区画の小見出しは出さない */
+.my-part .favorite-runs__venues-title {
+  display: none;
+}
+
+/* トップの区画の下に置く前提の上の線・余白は、部品の枠の中では外す（隣の部品と題の下をそろえる） */
+.my-part .favorite-runs__venues {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* PC（1200px 以上）: 本体を広い画面で使い切り、字は共通の段（--font-size-* が PC で 13〜16px になる）に乗せる。
+   ここまでの px 直書き（11〜15px）は PC で小さく読めなかった（オーナー 12/16「文字が小さい」）。〜1199px は変えない */
+@media (min-width: 1200px) {
+  /* 外枠は 1440px 以上で 画面−240px（上限 1816px）。左右に 120px 残すのは、右下に固定の「ご意見」ボタン（幅 約85px＋右16px）が
+     本文の右端に重ならないため（取りまとめの判断 12/18）。1440px の画面では 1440px のまま（max で下限を守る）。
+     ボタンは動かさず、本文の右に余白を取る: 外枠の外の余り（画面−外枠）の半分では「ご意見」の幅（実測 約108px＋右16px）に
+     足りない 1200〜1680px で、足りない分を右の内側の余白に足す（余りが十分な 1680px 以上は今のまま） */
+  .my-dashboard {
+    --my-frame: min(max(1440px, calc(100vw - 240px)), 1816px);
+    max-width: var(--my-frame);
+    padding-right: max(var(--spacing-4), calc(8.5rem - max(0px, (100vw - var(--my-frame)) / 2)));
+  }
+
+  .my-dashboard__subtitle,
+  .my-part__sub,
+  .my-race-head__tag,
+  .my-race-head__tag-at,
+  .my-race-head__disc,
+  .my-pins__at,
+  .my-caution__more,
+  .my-caution__note,
+  .my-dashboard__age,
+  .my-dashboard__placeholder,
+  .my-dashboard__banner,
+  .my-dashboard__reset {
+    font-size: var(--font-size-xs);
+  }
+
+  .my-dashboard__tab,
+  .my-dashboard__add-top,
+  .my-part__more,
+  .my-race-head__mid,
+  .my-race-head__btn,
+  .my-pins__row,
+  .my-part-zero,
+  .my-caution__band,
+  .my-caution__chip,
+  .my-race-board__guide-hint {
+    font-size: var(--font-size-sm);
+  }
+
+  .my-part__title h2,
+  .my-race-board__guide-title {
+    font-size: var(--font-size-lg);
+  }
+
+  .my-race-head__name {
+    font-size: var(--font-size-xl);
+  }
+
+  .my-part__body {
+    padding: 0 16px;
+  }
+
+  .my-part__title {
+    padding-left: 16px;
+  }
+
+  .my-part__grip + .my-part__title {
+    padding-left: 0;
+  }
+}
+
+/*
+ * 部品の大きさ（案1.5、オーナー 2026-12-16）。PC（1200px 以上）のレースボードだけ、内部6列×160px の段の格子に並べ、部品の幅を
+ * 1/3・1/2（既定）・2/3・全幅から、高さを 1〜4段（1段=160px）か中身の高さから選べる。grid-auto-flow: dense で空きを上へ詰める。
+ * data-span は layoutSize.js の span（1=1/3・2=1/2・3=2/3・4=全幅、列数は 2・3・4・6）、data-rows は段（無い値は中身の高さ）。
+ * 段を決めた部品は contain: size で中身の高さを行に足さない（決めた高さで止め、本体はスクロール）
+ */
+.my-part__size {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .my-dashboard__parts--sized {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 160px;
+    grid-auto-flow: dense;
+  }
+
+  .my-dashboard__parts--sized > .my-part {
+    grid-column: span 3;
+    /* 段を決めない部品は、中身の高さを測った段の数（MyPartFrame の useAutoRows） */
+    grid-row: span var(--my-rows, 1);
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-span="1"] {
+    grid-column: span 2;
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-span="3"] {
+    grid-column: span 4;
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-span="4"] {
+    grid-column: span 6;
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-rows] {
+    display: flex;
+    flex-direction: column;
+    contain: size;
+  }
+
+  .my-dashboard__parts--sized > .my-part[data-rows] .my-part__body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    /* 続きがあるときだけ下端に影（スクロールの合図。local は中身が動くとき、scroll は枠に固定） */
+    background:
+      linear-gradient(var(--surface-card) 30%, transparent) center top / 100% 24px no-repeat local,
+      linear-gradient(transparent, var(--surface-card) 70%) center bottom / 100% 24px no-repeat local,
+      linear-gradient(rgba(0, 0, 0, 0.12), transparent) center top / 100% 8px no-repeat scroll,
+      linear-gradient(transparent, rgba(0, 0, 0, 0.12)) center bottom / 100% 8px no-repeat scroll;
+  }
+
+  .my-dashboard__parts--sized .my-part__menu,
+  .my-dashboard__parts--grid .my-part__menu {
+    min-width: 240px;
+  }
+
+  .my-part__size {
+    display: block;
+    padding: 4px 0;
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .my-part__size-note {
+    display: block;
+    padding: 4px 14px 6px;
+    color: var(--text-secondary);
+    font-size: var(--font-size-2xs);
+  }
+
+  .my-part__size-label {
+    display: block;
+    padding: 6px 14px 0;
+    color: var(--text-secondary);
+    font-size: var(--font-size-2xs);
+  }
+
+  .my-part__size button {
+    min-height: 36px;
+  }
+
+  .my-part__size button[aria-checked="true"] {
+    background: var(--surface-subtle, rgba(0, 0, 0, 0.05));
+    font-weight: 700;
+  }
+
+  .my-part__size button[aria-checked="true"]::after {
+    content: " ✓";
+    color: var(--brand-accent-primary);
+  }
+}
+
+/*
+ * 好きな位置に置く格子（オーナー 2026-12-17「Datadog と同じ」、ADR-0108 の追記）。PC（1200px 以上）で置き場を一度動かした板だけ、
+ * 12列×1段 40px（隙間 12px）に x・y・幅・高さで置く。中身は決めた高さで止め、本体をスクロールする。
+ * 動かす間は落ちる先を塗った面（__ghost）で見せる。右下の取っ手（__resize）で幅と高さを変える
+ */
+.my-part__resize {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .my-part__resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: block;
+    width: 32px;
+    height: 32px;
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+
+  .my-part__resize::after {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid var(--text-secondary);
+    border-bottom: 2px solid var(--text-secondary);
+    content: "";
+  }
+
+  .my-part__resize:hover::after {
+    border-color: var(--text-primary);
+  }
+
+  .my-dashboard__parts > .my-part:has(> .my-part__resize) {
+    position: relative;
+  }
+
+  .my-dashboard__parts .my-part__grip {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .my-dashboard__parts--grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 40px;
+  }
+
+  .my-dashboard__parts--grid > .my-part {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    /* 下の余白は取っ手の分（本体のスクロールバーの下端と取っ手を重ねない） */
+    padding-bottom: 24px;
+    overflow: hidden;
+  }
+
+  .my-dashboard__parts--grid > .my-part > .my-part__body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* 中身が切れていることを下の端の影で見せる（macOS はスクロールバーが触るまで出ない、ファン評価 P2）。端まで送ると消える（data-more）。
+     本体の背景に描くと、自前の背景を持つ中身（表・図）に覆われて見えなかったので、部品の上の層に描く（4b の visual-designer P1） */
+  .my-dashboard__parts--grid > .my-part[data-more]::after {
+    position: absolute;
+    right: 12px;
+    bottom: 24px;
+    left: 12px;
+    height: 16px;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--text-primary) 20%, transparent));
+    pointer-events: none;
+    content: "";
+  }
+
+  /* ⋯ を開いた部品はメニューを切らない（低い部品で「高さ ＋」「外す」が隠れた、4b の visual-designer P1） */
+  .my-dashboard__parts--grid > .my-part:has(.my-part__menu) {
+    z-index: 7;
+    overflow: visible;
+  }
+
+  .my-dashboard__parts--grid > .my-part--lifted {
+    z-index: 6;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .my-part__ghost {
+    border: 2px dashed var(--brand-accent-primary);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--brand-accent-primary) 18%, transparent);
+  }
+
+  .my-dashboard--grid-dragging {
+    user-select: none;
+  }
 }

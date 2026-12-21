@@ -23,17 +23,24 @@
  * 今節は初日・2日目の朝はまだ走数が無く空に近いので、展示の前の4つの最後に置く（ファン評価、オーナー 2026-12-03）。
  * 上の 390px の可視数の話は1段の横並びだった頃のもの。
  *
+ * 会場タブ（オーナー 2026-12-15「会場の特徴は会場タブにまとめる」、案は今節の後）は、展示の前から見られる物の組の末尾に置く。
+ * 会場の特徴はその日1回見れば足りる背景なので、毎レース見る枠別情報・モーター・今節を右へ押さない（visual-designer・ファン評価）。
+ *
  * タブの統合（枠別情報＋モータ情報など）はしない。8→6にしても334pxに
  * 入るのは4つのままで、可視数が1つも増えないのに、統合後のタブが縦に
  * 長くなる（タブを跨ぐのは1タップだが、縦スクロールは何回もスワイプする）。
  */
+import { lazy, Suspense } from "react";
+import { Link } from "react-router-dom";
 import { RACE_SONAR_PARAM, SONAR_RACE_TAB } from "../../utils/raceUrlState";
+import { localizePath } from "../../config/languages";
 import {
   isAnalogyFinderEnabled,
-  isInCautionEnabled,
+  isOuterAlertTabLabelEnabled,
 } from "../../config/featureFlags";
 import AnalogyFinderSection from "./analogy/AnalogyFinderSection";
 import MotorConditionChart from "../analysis/MotorConditionChart";
+import RaceMotorRankingLink from "./RaceMotorRankingLink";
 import RaceBasicInfoTab from "./RaceBasicInfoTab";
 import RaceWakuInfoTab from "./RaceWakuInfoTab";
 import RaceMeetTab from "./RaceMeetTab";
@@ -41,6 +48,12 @@ import RaceBeforeInfoTab from "./RaceBeforeInfoTab";
 import RaceAiPredictionTab from "./RaceAiPredictionTab";
 import RaceOddsListTab from "./RaceOddsListTab";
 import RaceResult from "./RaceResult";
+import VenueTendencyPanel from "./VenueTendencyPanel";
+import "./RaceVenueTab.css";
+
+// 会場ページの部品は会場タブを開いたときだけ読む（レース詳細の最初の読み込みに会場の表・潮・風のデータを載せない）
+const VenueDayWaterCard = lazy(() => import("../venue/VenueDayWaterCard"));
+const VenueCharacteristicsCard = lazy(() => import("../venue/VenueCharacteristicsCard"));
 
 // 龍神ソナー（BOA-271）。AI予想タブの下から独立したタブにした（2026-10-08 ユーザー決定、
 // 承認モック docs/design/analogy-finder/mock/APPROVED.md）。位置は基本情報と AI予想の間。
@@ -96,10 +109,18 @@ function aiPredictionTab(c) {
     }));
   return {
     id: "aiPrediction",
-    // 公開の後はイン崩れ注意度の場所なので「イン崩れ」（2026-11-24 オーナー決定）。id と ?tab=aiPrediction は変えない
+    // 公開の後はイン崩れ注意度の場所なので「イン崩れ」（2026-11-24 オーナー決定）。id と ?tab=aiPrediction は変えない。
+    // 着順の見込みの節（outer-boats-alert FR-4、ja だけ）のタブ名のフラグが有効なら「AI予想」に戻す（モック版15、オーナー承認 2026-12-10）。
+    // 中身の公開（isOuterAlertEnabled）とは分けた（featureFlags.js の OUTER_ALERT_TAB_LABEL_PUBLIC）
+    // そのレースに見込みの行があるかは見ない（行の取得は節の中。行の無い日の名前は公開の前に決める、ファン評価 12/12 の P2）
     label: c.t(
-      isInCautionEnabled() ? "raceTabs.inCaution" : "raceTabs.aiPrediction",
+      isOuterAlertTabLabelEnabled() && c.lang === "ja"
+        ? "raceTabs.aiPrediction"
+        : "raceTabs.inCaution",
     ),
+    // 5号艇・6号艇アラートのあるレースは、タブ名に点を1つ（札は見出しにも。オーナー 12/20）。読み上げの名前は alertDot
+    // i18n-allow: ja だけ（c.outerAlertBoats は ja のときだけ入る）
+    alertDot: c.outerAlertBoats?.length ? `${c.outerAlertBoats.join("・")}号艇アラート` : undefined,
     content: (
       <RaceAiPredictionTab
         prediction={prediction}
@@ -145,6 +166,40 @@ function meetTab(c) {
         players={c.prediction.allPlayers}
         isCancelled={c.isCancelled}
       />
+    ),
+  };
+}
+
+// 会場の特徴（会場ページ /venue/:code の部品を、そのレースの会場・日で並べる）。レースの一覧・節の帯・今節のモーター・記事は入れない。
+// today にレースの日と締切を渡し、コース別の節の「今日の風」の行の印と締切の時刻の潮を出す（会場ページは本日だけ渡す）
+function venueTab(c) {
+  const date = c.analysisRaceId?.slice(0, 10) ?? null;
+  const startTime = c.selectedRace?.startTime;
+  return {
+    id: "venue",
+    label: c.t("raceTabs.venue"),
+    content: (
+      <div className="race-venue-tab" data-testid="race-venue-tab">
+        {/* 頭の見出しと会場ページへの入口を1つ（下の文字のリンクは置かない。ページ共通の攻略ガイドのカードと重なる、visual-designer） */}
+        <div className="race-venue-tab__head">
+          <h2 className="race-venue-tab__title">
+            {c.t("raceVenueTab.title", { venue: c.t(`venues.${c.venueCode}`) })}
+          </h2>
+          <Link className="race-venue-tab__page" to={localizePath(`/venue/${c.venueCode}`, c.lang)}>
+            {c.t("raceVenueTab.pageLink")}
+          </Link>
+        </div>
+        <Suspense fallback={null}>
+          {date && <VenueDayWaterCard venueCode={c.venueCode} date={date} />}
+          <VenueTendencyPanel venueCode={c.venueCode} raceId={c.analysisRaceId} />
+          {/* 「艇番で見ると（過去90日）」は出さない（上の枠番別傾向と同じ90日・枠番×決まり手が2回出る。ファン評価・visual-designer） */}
+          <VenueCharacteristicsCard
+            venueCode={c.venueCode}
+            today={date ? { date, startClocks: startTime ? [startTime] : [] } : null}
+            showDetails={false}
+          />
+        </Suspense>
+      </div>
     ),
   };
 }
@@ -218,13 +273,17 @@ function deepDiveTabs(c) {
       id: "motor",
       label: c.t("raceTabs.motor"),
       content: (
-        <MotorConditionChart
-          embedded
-          initialVenueCode={c.venueCode}
-          initialRaceId={c.analysisRaceId}
-          focusedBoat={c.focusedBoat}
-          onFocusBoat={c.handleFocusBoat}
-        />
+        <>
+          <MotorConditionChart
+            embedded
+            initialVenueCode={c.venueCode}
+            initialRaceId={c.analysisRaceId}
+            focusedBoat={c.focusedBoat}
+            onFocusBoat={c.handleFocusBoat}
+          />
+          {/* この会場の全モーターのランキングへの案内の1行（モーターの話はこのタブにまとめる。取りまとめ 2026-12-15） */}
+          <RaceMotorRankingLink venueCode={c.venueCode} />
+        </>
       ),
     },
     {
@@ -260,6 +319,7 @@ export function buildMainTabs(c) {
     waku,
     motor,
     meetTab(c),
+    venueTab(c),
     ...sonarTabs(c),
     aiPredictionTab(c),
     beforeInfoTab(c),

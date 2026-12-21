@@ -77,7 +77,7 @@ export default function BoatCompareTable({
             {players.map((p) => (
               <td
                 key={p.number}
-                className={`drt-cell${row.best?.has(p.number) ? " drt-best" : ""}${selectedClass(p.number, selectedBoat)}${row.cellClass ? ` ${row.cellClass(p)}` : ""}`}
+                className={`drt-cell${row.best?.has(p.number) ? " drt-best" : ""}${selectedClass(p.number, selectedBoat)}${p.number === selectedBoat ? " ind-selected" : ""}${row.cellClass ? ` ${row.cellClass(p)}` : ""}`}
               >
                 {row.render(p)}
               </td>

@@ -1,0 +1,92 @@
+/* pc: 変えない（部品の枠の幅いっぱいに元の表を出す。1440px の撮りで確かめる） */
+/* /my の会場の部品。元の会場ページの CSS をそのまま使い、枠の中で上の余白だけ詰める */
+.my-venue-parts > :first-child {
+  margin-top: 0;
+}
+
+.my-venue-parts .vmm-card {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 部品の題は枠の題が出すので、元の節の見出し（h2）は畳む */
+.my-venue-parts .vmm-card > h2 {
+  display: none;
+}
+
+.my-venue-parts__who {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.my-venue-parts__who + * {
+  margin-top: 0;
+}
+
+/* 今節のモーター: 「節ごとの通算の推移」の図は /my では畳む（背丈が表の約2倍になり、PC の隣の部品が空く）。図は会場ページで見る（下の順位へのリンクの先） */
+.my-venue-parts .vmm-pair > div:nth-child(2) {
+  display: none;
+}
+
+.my-venue-parts__period {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-venue-parts__meet {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* B5: 節ページと同じ本体を、部品の枠の幅で1列に出す（節ページの2列・勝ち上がりの固定表示は /my では使わない） */
+.my-venue-meet .meet-page__body,
+.my-venue-meet .meet-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.my-venue-meet .meet-page__note,
+.my-venue-meet .meet-page__source {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-venue-meet .meet-page__side {
+  min-width: 0;
+}
+
+/* 折りたたみ: 上の約520px（375px で順位の上位20人ほど）だけ見せ、下は薄く消す */
+.my-venue-meet__body.is-folded {
+  max-height: var(--my-meet-fold, 520px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+}
+
+.my-venue-meet__toggle {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--border-default, rgba(128, 128, 128, 0.4));
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* 予選が終わった後は、勝ち上がり（準優・優勝戦の番組と着順）を順位表より先に出す */
+.my-venue-meet.is-after-prelim .meet-page__side {
+  order: -1;
+}

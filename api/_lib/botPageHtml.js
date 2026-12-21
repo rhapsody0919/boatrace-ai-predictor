@@ -1,5 +1,6 @@
 // botPage.js から字のまま移した、bot 向けページの HTML の小さな部品（エスケープ・リンク・一覧・AI 紹介・ブログ欄）。副作用なし
 import { dataGuideHtml } from "./botDataGuideHtml.js";
+import { HOME_STEPS_TITLE } from "../../src/pure/homeStepsTitle.js";
 export function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -30,6 +31,23 @@ function aiIntroFactsHtml(f) {
   ].join("\n");
 }
 
+// 人のトップの HomeAiTabGuide と同じ並び（題 → 導入 → 見出しと説明の行 → 例のリンク）。題は h3 にせず段落に置く
+// （トップの見出しの並びは verify-bot-page-function が固定している）。ja 以外は g が無く空
+function aiTabGuideHtml(g) {
+  if (!g) return [];
+  const row = (i) =>
+    `<li><strong>${escapeHtml(i.label)}</strong><span>${escapeHtml(i.text)}</span></li>`;
+  return [
+    "<div>",
+    `<p>${escapeHtml(g.title)}</p>`,
+    `<p>${escapeHtml(g.lead)}</p>`,
+    `<ul>\n${g.items.map(row).join("\n")}\n</ul>`,
+    `<p>${escapeHtml(g.note)}</p>`,
+    `<p>${escapeHtml(g.example.lead)}${link(g.example.href, g.example.text)}</p>`,
+    "</div>",
+  ];
+}
+
 // 人のトップの HomeAiIntro と同じ並び（見出し → 説明文 → 運営・データ・成績の3行 → 紹介文 → 2つの確かめ方 → データの入口 → よくある質問）
 export function aiIntroHtml(a) {
   const tools = a.tools.map(
@@ -46,10 +64,17 @@ export function aiIntroHtml(a) {
     `<h2>${escapeHtml(a.title)}</h2>`,
     `<p>${escapeHtml(a.lead)}</p>`,
     aiIntroFactsHtml(a.facts),
-    ...a.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`),
+    ...a.paragraphs.slice(0, 1).map((p) => `<p>${escapeHtml(p)}</p>`),
+    ...aiTabGuideHtml(a.aiTabGuide),
+    ...a.paragraphs.slice(1).map((p) => `<p>${escapeHtml(p)}</p>`),
+    ...(a.aiPrediction
+      ? [`<p>${link(a.aiPrediction.href, a.aiPrediction.text)} <span>${escapeHtml(a.aiPrediction.note)}</span></p>`]
+      : []),
     "<div>",
     `<h3>${escapeHtml(a.checkTitle)}</h3>`,
     ...tools,
+    // ja だけ（dataGuide が出るのも ja だけ）。人の画面の .home-ai-intro__steps-title と同じ文
+    ...(a.dataGuide ? [`<p>${escapeHtml(HOME_STEPS_TITLE)}</p>`] : []),
     listOf("ol", a.steps),
     `<p>${link(a.venuesLink.href, a.venuesLink.text)}</p>`,
     `<p>${escapeHtml(a.note)}</p>`,

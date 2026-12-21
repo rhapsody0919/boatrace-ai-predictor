@@ -186,7 +186,7 @@ const nagashiNonMatchRow = (i) =>
 
 async function openAiPredictionTab(page, raceId) {
   await page.goto(`/race/${raceId}`);
-  await page.getByRole("tab", { name: /^イン崩れ$/ }).click();
+  await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
 }
 
 async function openResultTab(page, raceId) {
@@ -729,7 +729,7 @@ test.describe("FR-2 結果の見せ方", () => {
     await judgeButton(page).click();
     await expect(
       page.getByText(
-        "比べた相手: 今日と同じく、1号艇の級別・1号艇と勝率トップの差・勝率トップの艇番がそろう過去レース7,286件のうち、新しい2,000件（全国、2024-03〜2026-10）",
+        "集めたレース: 今日と同じく、1号艇の級別・1号艇と勝率トップの差・勝率トップの艇番がそろう過去レース7,286件のうち、新しい2,000件（全国、2024-03〜2026-10）",
       ),
     ).toBeVisible();
   });

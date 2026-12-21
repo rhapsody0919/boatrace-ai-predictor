@@ -63,6 +63,7 @@ function SimilarPanel({ similar, facts, stage, target, feedback }) {
         stage={stage}
         target={target}
         exhibition={facts.data?.exhibition ?? null}
+        poolPeriod={Object.values(facts.data?.facts ?? {})[0]?.period ?? null}
         feedback={feedback}
       />
     );

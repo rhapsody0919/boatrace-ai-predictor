@@ -25,6 +25,10 @@ export const AI_CRAWLER_USER_AGENTS = [
   "bingbot",
   "Applebot",
   "DuckDuckBot",
+  // Exa の検索クローラー（公式 https://crawler.exa.ai/ の UA は "ExaSearchBot/1.0"）。JS を動かして SPA を描き、
+  // 1頁で約60本の /api を出して課金が増えたので、軽いページに回す（オーナー 2026-12-20。止めず出典の道は残す）。
+  // 別物の Exalead "Exabot" には一致しない（大文字小文字を区別する部分一致）
+  "ExaSearchBot",
 ];
 
 // 断るクローラー（Supabase の枠越えの主因。JS を実行して頁を描き、1頁ごとに Supabase を大量に読む。
@@ -125,6 +129,11 @@ export function resolveSnapshotPath(
 
   if (pathname === "/winning-technique") {
     return "/ai-snapshots/winning-technique.html";
+  }
+
+  // /ai-prediction（AI予想の仕組みと成績、ja 専用）。ビルドの時に画面を描いた HTML（固定の節だけ。動く数字は後の PR で足すときに別に決める）
+  if (pathname === "/ai-prediction") {
+    return "/ai-snapshots/ai-prediction.html";
   }
 
   // /today は上の resolveBotPagePath で関数へ振り分ける（BOA-848 第2段）。?date= 付きは振り分けない（SPA のまま）。

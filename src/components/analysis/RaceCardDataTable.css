@@ -60,7 +60,9 @@
   font-weight: var(--font-weight-semibold);
   color: var(--text-secondary);
   text-align: left;
-  white-space: nowrap;
+  /* 名前が角の列（8.5rem）より長いと隣の1号艇の値に重なるので、PC でも折る（T-29 ファン評価） */
+  white-space: normal;
+  line-height: 1.25;
 }
 
 .rcd-pct {

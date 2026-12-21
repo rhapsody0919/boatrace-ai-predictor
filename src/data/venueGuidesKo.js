@@ -661,7 +661,7 @@ export const VENUE_GUIDES_KO = [
     },
     facts: {
       water: "담수, 단단하고 잔잔함 — 기술 중심",
-      character: "일본에서 손꼽히는 인코스 유리 경정장（1코스 승률 60% 이상）",
+      character: "일본에서 손꼽히는 인코스 유리 경정장",
       nightRace: false,
     },
     tip: "이곳은 1코스 승률이 워낙 높기 때문에, 저희 AI는 아마가사키 예측마다 스타트 코스의 강점을 특히 중요하게 봅니다.",
@@ -1462,7 +1462,7 @@ export const VENUE_GUIDES_KO = [
     facts: {
       water: "해수, 야간 경주를 위한 방풍벽 설치",
       character:
-        "일본에서 가장 인코스 유리한 경정장 중 하나（1코스 승률 약 63%）",
+        "일본에서 가장 인코스 유리한 경정장 중 하나",
       nightRace: true,
     },
     tip: "이곳은 1코스 승률이 워낙 높기 때문에, 저희 AI는 오무라 예측마다 스타트 코스 강점을 특히 중요하게 봅니다.",

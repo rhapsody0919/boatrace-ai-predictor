@@ -2,8 +2,8 @@
  * VenueRaceListPage の表示の部品（見出し・会場カード・一覧・出走表の後のコース別の節）。
  */
 import { useTranslation } from "react-i18next";
+import TermHintButton from "../components/race/TermHintButton";
 import { Link } from "react-router-dom";
-import { isInCautionEnabled } from "../config/featureFlags";
 import FavoriteStarButton from "../components/common/FavoriteStarButton.jsx";
 import LoadingScreen from "../components/LoadingScreen";
 import VenueRaceBlock from "../components/venue/VenueRaceBlock";
@@ -11,7 +11,7 @@ import VenueCharacteristicsCard from "../components/venue/VenueCharacteristicsCa
 import VenueMeetHeading from "../components/venue/VenueMeetHeading";
 import VenueSummaryLines from "../components/venue/VenueSummaryLines";
 import { VenueMeetMotorsLink } from "../components/venue/VenueMeetMotorsSection";
-import VenueDaySummaryCard from "../components/race/VenueDaySummaryCard";
+import VenueDayWaterCard from "../components/venue/VenueDayWaterCard";
 import { VENUE_SUMMARY_STATS } from "../data/venueSummaryStats";
 import {
   VENUE_COURSE_SECTION_ID,
@@ -22,11 +22,11 @@ import { FETCH_FAILED_ERROR } from "../hooks/useDatePredictions";
 import { formatDate } from "../utils/formatters";
 import { holdScrollPosition } from "./VenueRaceListPageScroll";
 
-// 次のレースの直上（または最上部）に置く会場カード。この日の水面傾向だけ。
-// 直近1年の「コース別成績と特徴」は畳まずに出走表の後へ移した（BOA-1687 GS02 V1。VenueCourseSection）
+// 次のレースの直上（または最上部）に置く会場カード。この日の水面傾向だけ（会場ページ用の4段、オーナー承認 2026-12-05。
+// 結果タブは VenueDaySummaryCard のまま）。直近1年の「コース別成績と特徴」は畳まずに出走表の後へ移した（BOA-1687 GS02 V1。VenueCourseSection）
 export function VenueCards({ venueCode, date, showCardsInGrid }) {
   return (
-    <VenueDaySummaryCard
+    <VenueDayWaterCard
       venueCode={venueCode}
       date={date}
       collapsible={showCardsInGrid}
@@ -111,6 +111,7 @@ export function PageHeader({
   backLink,
   t,
   heading,
+  action = null,
 }) {
   return (
     <header className="page-header">
@@ -129,6 +130,8 @@ export function PageHeader({
           withLabel
         />
       </div>
+      {/* 1200〜1439px のご意見の札（pc-zero 5/5）。戻るのリンクの左 */}
+      {action}
       <Link to={backLink} className="back-link">
         {t("venueRaceList.backToVenues")}
       </Link>
@@ -266,13 +269,13 @@ export function RaceListBody({
   }
   return (
     <section className="race-list-section">
-      {/* BOA-822（機能フラグの側）: 札の割合が何か（全国の勝率差の帯）を一覧の上に1行。会場の「この会場の特徴」と
-          並ぶので、当地の割合と読み違えない（#1602 ファン評価1周目 指摘1） */}
-      {isInCautionEnabled() && (
-        <p className="venue-race-list__in-caution-note" ref={cautionNoteRef}>
-          {t("inCaution.listNote")}
-        </p>
-      )}
+      {/* BOA-822: 札の割合が何か（全国の勝率差の帯）を一覧の上に1行。会場の「この会場の特徴」と
+          並ぶので、当地の割合と読み違えない（#1602 ファン評価1周目 指摘1）。定義の細部と期間は「?」へ（V-26、plan.md §14、H5 オーナー承認 12/7）。
+          この要素は GA4 の caution_visible の見える判定にも使うので消さない */}
+      <p className="venue-race-list__in-caution-note" ref={cautionNoteRef}>
+        {t("inCaution.listNoteShort")}
+        <TermHintButton termKey="inCautionListNote" />
+      </p>
       <RaceGrid {...gridProps} t={t} />
     </section>
   );

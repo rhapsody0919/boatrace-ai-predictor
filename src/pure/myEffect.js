@@ -79,3 +79,14 @@ export function visitMyEffect(raw, today) {
   const cell = `${s.added ? "added" : "opened"}_${s.before}_${after}`;
   return { state: { ...s, done: true }, event: { name: "my_effect", params: { my_effect_cell: cell, my_entry: s.entry } } };
 }
+
+/**
+ * GA4 のユーザー範囲の my_user（spec §6 の (b)）。none: 記録が無い・壊れた／opened: /my を開いた／
+ * added: i〜i+6 の窓の中で部品を足した（my_effect_cell の group と同じ定義。窓の後に足しても opened のまま）。
+ * done の後も記録は残るので、値は付き続ける
+ */
+export function myUserOf(raw) {
+  const s = parseMyEffect(raw);
+  if (!s) return "none";
+  return s.added ? "added" : "opened";
+}

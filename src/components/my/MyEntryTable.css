@@ -1,0 +1,171 @@
+/*
+ * /my の出走表の部品（MyEntryTable.jsx）。6艇の中の1〜3位を金（--ryujin-gold-500）の濃さ3段で塗る
+ * （オーナー 2026-12-15、段は 45・30・18%。visual-designer の2周目、my-entry-rows/proposal.md §8-2）。
+ * 緑・赤（ind-good・ind-bad、偶然の幅を超えた印）とは別の色。1位は太字。金の枠（効き目を確かめた1位）は 1px のまま上に重ねる。
+ * 混ぜる空間は srgb（oklab にすると段の値が変わる）。凡例の四角も同じクラスで、段を変えると一緒に変わる
+ * pc: 変えない（表はレース詳細のデータ出走表のまま。幅と高さは部品の枠と格子が決める、design.md §2 の大きさの表）
+ */
+.my-entry-table {
+  --my-entry-mix: var(--surface-card);
+  --my-entry-rank-1-bg: color-mix(in srgb, var(--ryujin-gold-500) 45%, var(--my-entry-mix));
+  --my-entry-rank-2-bg: color-mix(in srgb, var(--ryujin-gold-500) 30%, var(--my-entry-mix));
+  --my-entry-rank-3-bg: color-mix(in srgb, var(--ryujin-gold-500) 18%, var(--my-entry-mix));
+  /* 選んだ艇の列の中は一段濃く（列の灰の地に3位が溶ける。ファン評価 12/19 2周目 P2、取りまとめ 12/19） */
+  --my-entry-rank-1-sel-bg: color-mix(in srgb, var(--ryujin-gold-500) 55%, var(--my-entry-mix));
+  --my-entry-rank-2-sel-bg: var(--my-entry-rank-1-bg);
+  --my-entry-rank-3-sel-bg: var(--my-entry-rank-2-bg);
+}
+
+/* データ出走表の縞（偶数行）・金の地より強く。行の地は background、選んだ列の印は box-shadow なので重ねて描ける */
+.my-entry-table .drt-table tbody tr td.drt-cell.my-entry-rank-1,
+.my-entry-table .my-entry-table__swatch.my-entry-rank-1 {
+  background: var(--my-entry-rank-1-bg);
+  font-weight: var(--font-weight-bold);
+}
+.my-entry-table .drt-table tbody tr td.drt-cell.my-entry-rank-2,
+.my-entry-table .my-entry-table__swatch.my-entry-rank-2 {
+  background: var(--my-entry-rank-2-bg);
+}
+.my-entry-table .drt-table tbody tr td.drt-cell.my-entry-rank-3,
+.my-entry-table .my-entry-table__swatch.my-entry-rank-3 {
+  background: var(--my-entry-rank-3-bg);
+}
+.my-entry-table .drt-table tbody tr td.drt-cell.my-entry-rank-1.ind-selected {
+  background: var(--my-entry-rank-1-sel-bg);
+}
+.my-entry-table .drt-table tbody tr td.drt-cell.my-entry-rank-2.ind-selected {
+  background: var(--my-entry-rank-2-sel-bg);
+}
+.my-entry-table .drt-table tbody tr td.drt-cell.my-entry-rank-3.ind-selected {
+  background: var(--my-entry-rank-3-sel-bg);
+}
+
+/* 選んだ艇の列（.ind-selected）は 100vmax の影で地を塗り、2・3位の色を覆う。色のあるセルでは地の影を外し、左右の線だけ残す（visual-designer P1） */
+/* 金の枠のセル（drt-best）は次の規則で枠も描く。ここで外すと詳細度で枠まで消える（visual-designer 12/19 P1） */
+.my-entry-table .drt-table tbody tr td.drt-cell[class*="my-entry-rank-"]:not(.drt-best).ind-selected.ind-selected.ind-selected {
+  box-shadow: inset 2px 0 0 var(--text-primary), inset -2px 0 0 var(--text-primary);
+}
+.my-entry-table .drt-table tbody tr td.drt-cell[class*="my-entry-rank-"].drt-best.drt-selected.ind-selected.ind-selected {
+  box-shadow: inset 2px 0 0 var(--text-primary), inset -2px 0 0 var(--text-primary), inset 0 0 0 1px var(--ind-best-ring);
+}
+
+/* ダークは金の枠（gold-500）が1位の地に 2.68:1 で沈む。/my の出走表だけ gold-300（4.26:1）。
+   段は紺のカードの地でなく、地より少し明るい中立の灰（#2b2b2b）に混ぜる。紺は金と補色に近く2位・3位が灰に、黒では3位が
+   色の無いセルより暗くなった（明るさ 1位>2位>3位>色無し を守る。濃さの比 45・30・18% は承認のまま。取りまとめ 12/19 案 a） */
+[data-theme="dark"] .my-entry-table {
+  --ind-best-ring: var(--ryujin-gold-300);
+  --my-entry-mix: color-mix(in srgb, white 17%, black);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .my-entry-table {
+    --ind-best-ring: var(--ryujin-gold-300);
+    --my-entry-mix: color-mix(in srgb, white 17%, black);
+  }
+}
+
+/* 部品の枠の中に表の枠（地・線・角丸・余白）を重ねない。PC で内側だけ縦に送らない（高さは部品の枠と格子）。
+   縞は消す（ライトの3位 18% が縞の地と見分けにくい。行の線がある。visual-designer 12/19 P2） */
+.my-entry-table .data-race-table {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.my-entry-table .drt-table-wrapper {
+  max-height: none;
+}
+.my-entry-table .drt-table tbody tr:nth-child(even) td {
+  background: var(--surface-card);
+}
+
+/* 凡例は表の上（色の意味を先に読む）。見本の四角から始まる2つの塊で、狭い幅は2行に割れる */
+.my-entry-table__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+.my-entry-table__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+/* 枠の見本の地は表の枠のセル（1位の色）と同じ（ファン評価 12/19 2周目 P3） */
+.my-entry-table__swatch--ring {
+  background: var(--my-entry-rank-1-bg);
+  box-shadow: inset 0 0 0 1px var(--ind-best-ring);
+}
+.my-entry-table__swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 2px;
+}
+.my-entry-table__empty {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* 読み上げだけの「1位」等（色だけに頼らない）。
+   左上へ置く: 置く基準は横に送れる表の枠の外の要素なので、元の位置のままだと表の右の列の分だけページの幅を押し広げ、
+   スマホでページが縮んで右に余白が出た（オーナー 2026-12-20） */
+.my-entry-table__sr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 「行を選ぶ」の板（MyEntryRowSheet.jsx）。殻は MyAddSheet.css。暗幕は透明にして、押すたびに変わる表を見せる（visual-designer 12/15 P1）
+   pc: 殻と同じ（768px 以上は右から 420px） */
+.my-entry-rows__open {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+/* 透明の暗幕は横の表が見える PC だけ。スマホの下からの板は表を覆うので殻の暗幕のまま（結果は見出しの行の数で伝える。visual-designer 12/19 P2） */
+@media (min-width: 768px) {
+  .my-entry-rows__dim {
+    background: transparent;
+  }
+  .my-entry-rows {
+    border-left: 1px solid var(--border-hairline);
+  }
+}
+/* チェックの箱はサイトのテーマに合わせる（:root の color-scheme は OS に従い、ダークで白い箱が光った。visual-designer 12/19 P1） */
+[data-theme="dark"] .my-entry-rows {
+  color-scheme: dark;
+}
+[data-theme="light"] .my-entry-rows {
+  color-scheme: light;
+}
+.my-entry-rows__head {
+  flex-wrap: wrap;
+}
+.my-entry-rows__head .my-add-sheet__hint {
+  flex-basis: 100%;
+  margin: 0 0 6px;
+}
+.my-entry-rows__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 13px;
+  cursor: pointer;
+}
+.my-entry-rows__row input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand-accent-primary);
+}

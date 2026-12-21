@@ -3,7 +3,7 @@ import {
   computeRates,
   SMALL_SAMPLE_THRESHOLD,
 } from "../../../pure/basicInfoStats.js";
-import { bestOf } from "../../../utils/bestOf";
+import { bestOf } from "../../../utils/bestOf.js";
 
 export const findOfficialRow = (officialRates, boatNumber) =>
   (officialRates ?? []).find((r) => r.boat_number === boatNumber) ?? null;
@@ -88,8 +88,14 @@ export function computeBarValues(sortedPlayers, ctx) {
   });
 }
 
+// 級を SG/G1 に絞った自社集計の8つ（全国・当地 × 1着率・2連対率・3連対率・平均ST）には金を付けない。
+// 本番の走で、値のある艇の期待に対する1着の差を前後半で測ると、区間の下端が線（2pt）を下回った
+// （−4.4〜+0.4pt）。一般で絞った8つ・公式の値の金は通ったので今のまま（オーナー 2026-12-14）
+export const hasGoldBest = (grade, needsOwnAggregation) =>
+  !(needsOwnAggregation && grade === "sgg1");
+
 // 棒の長さの尺度・表示の桁・最良の艇を決める
-export function buildBarScale(values, metric, needsOwnAggregation) {
+export function buildBarScale(values, metric, needsOwnAggregation, grade = "all") {
   const numericValues = values
     .map((v) => v.value)
     .filter((v) => v !== null && v !== undefined);
@@ -127,13 +133,15 @@ export function buildBarScale(values, metric, needsOwnAggregation) {
         : 1;
   // 走数が少ない値（棒を薄く出しているもの）は比べない。条件で絞ると「2走で2連対率100%」の
   // ような値が最良になり、金枠が最も当てにならない値に付く
-  const bestBoats = bestOf(
-    values
-      .filter((v) => !v.loading && !v.isSmallSample)
-      .map(({ boat, value }) => ({ boat, value })),
-    metric === "avgSt" ? "min" : "max",
-    { digits: valueDigits },
-  );
+  const bestBoats = hasGoldBest(grade, needsOwnAggregation)
+    ? bestOf(
+        values
+          .filter((v) => !v.loading && !v.isSmallSample)
+          .map(({ boat, value }) => ({ boat, value })),
+        metric === "avgSt" ? "min" : "max",
+        { digits: valueDigits },
+      )
+    : new Set();
 
   return { isRelativeScaleMetric, barWidthPercent, valueDigits, bestBoats };
 }

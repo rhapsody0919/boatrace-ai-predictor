@@ -5,7 +5,7 @@ import { gotoAndSettle } from "./helpers.js";
 
 // 枠別情報タブ（BOA-757）。折れるなら全部の列・行で同じ位置で折る
 test.describe("レイアウト: 枠別情報の ST考察と「1コースが逃げたとき」の折れ方がそろう", () => {
-  test("ST考察の「平均◯◯」と「2連単 ◯%」の高さが行の中でそろう", async ({
+  test("ST考察の「平均◯◯」の高さが行の中でそろい、「1コースが逃げたとき」の率が1行に収まる", async ({
     page,
   }, testInfo) => {
     test.skip(
@@ -23,7 +23,7 @@ test.describe("レイアウト: 枠別情報の ST考察と「1コースが逃�
       await expect(page.locator(".rsc-baseline").first()).toBeVisible({
         timeout: 30000,
       });
-      await expect(page.locator(".nsc-exacta").first()).toBeVisible({
+      await expect(page.locator(".nsc-rate").first()).toBeVisible({
         timeout: 30000,
       });
       const m = await page.evaluate(() => ({
@@ -38,8 +38,9 @@ test.describe("レイアウト: 枠別情報の ST考察と「1コースが逃�
               ).size,
           )
           .filter((n) => n > 0),
-        exacta: new Set(
-          [...document.querySelectorAll(".nsc-exacta")].map((e) =>
+        // 2連単の列は 12/16 に外した（オーナー「全部推奨どおり」）。残る率の列が全行で1行
+        rate: new Set(
+          [...document.querySelectorAll(".nsc-rate")].map((e) =>
             Math.round(e.getBoundingClientRect().height),
           ),
         ).size,
@@ -50,7 +51,7 @@ test.describe("レイアウト: 枠別情報の ST考察と「1コースが逃�
       for (const n of m.baseline) {
         expect(n, `${path} ${width}px: 「平均」の高さの種類`).toBe(1);
       }
-      expect(m.exacta, `${path} ${width}px: 「2連単」の高さの種類`).toBe(1);
+      expect(m.rate, `${path} ${width}px: 逃げたときの率の高さの種類`).toBe(1);
       expect(m.overflow, `${path} ${width}px: 横スクロール`).toBe(0);
     }
   });

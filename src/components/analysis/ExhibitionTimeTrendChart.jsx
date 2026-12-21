@@ -6,7 +6,8 @@
  * 推移は1走1点（T-27、オーナー 2026-12-03 承認）。選手ページの展示タイムの推移（P-31）と同じ部品 RacerRunTrend で描く。
  * 日平均の線は同じ日の別の会場の走を混ぜ、押してもどの走か分からなかった
  */
-import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { getRaceExhibitionTimeBreakdown } from "../../services/raceQueries2.js";
 import { getExhibitionTimeRuns } from "../../services/racerQueries8.js";
@@ -15,6 +16,9 @@ import { useVenueRaceSelector } from "../../hooks/useVenueRaceSelector";
 import RacerRunTrend from "../racer/RacerRunTrend";
 import { NARROW_CHART_RUNS } from "../racer/racerPerformanceView.js";
 import { bestOf } from "../../utils/bestOf";
+import { tierRatesOf } from "../../pure/exhibitionReliability.js";
+import TermHintButton from "../race/TermHintButton";
+import ExTrendStGap from "./ExTrendStGap";
 import DrillDownHeader from "./DrillDownHeader";
 import "./MotorConditionChart.css";
 import "../racer/RacerPerformanceStats.css";
@@ -139,12 +143,39 @@ function ExTrendBreakdownTable({
   );
 }
 
+// 展示の順位が上位（1〜2位）・下位（5〜6位）だった走の3着以内（◯走中◯回）。比べる相手（全国の同じ順位）は測るまで出さない
+function ExTrendReliability({ runs, t }) {
+  const tiers = tierRatesOf(runs);
+  const cell = (tier) =>
+    tier.rate === null
+      ? t("analysis.exTrend.reliabilityRunsOnly", { n: tier.n })
+      : t("analysis.exTrend.reliabilityValue", { pct: Math.round(tier.rate * 100), in3: tier.in3, n: tier.n });
+  return (
+    <>
+      <p className="racer-run-finish-note">{t("analysis.exTrend.finishNote")}</p>
+      <dl className="racer-run-reliability">
+        <dt>
+          {t("beforeInfo.rowReliabilityUpper")}
+          <TermHintButton termKey="exReliabilityUpper" />
+        </dt>
+        <dd>{cell(tiers.upper)}</dd>
+        <dt>
+          {t("beforeInfo.rowReliabilityLower")}
+          <TermHintButton termKey="exReliabilityLower" />
+        </dt>
+        <dd>{cell(tiers.lower)}</dd>
+      </dl>
+    </>
+  );
+}
+
 function ExTrendDrillDown({
   drillDownRacer,
   drillDownRacerName,
   setDrillDownRacer,
   runs: allRuns,
   raceId,
+  fromRace,
   t,
 }) {
   // 表の「過去の平均展示タイム」と同じく、選んだレースより前の走だけ（展示の後に開いても当日の走を混ぜない）
@@ -158,6 +189,12 @@ function ExTrendDrillDown({
       : null;
   return (
     <>
+      {/* 直前情報の「推移›」から来たときだけ、元のレースの直前情報タブへ戻る入口を置く（段4b の続き） */}
+      {fromRace && (
+        <Link className="racer-page-link ex-trend-back-to-race" to={`/race/${raceId}?tab=beforeInfo`}>
+          {t("analysis.exTrend.backToRace")}
+        </Link>
+      )}
       <DrillDownHeader
         onBack={() => setDrillDownRacer(null)}
         backLabel={t("analysis.backToList")}
@@ -176,6 +213,7 @@ function ExTrendDrillDown({
             run: r,
           }))}
           metric="exhibition"
+          finishDots
           label={t("analysis.exTrend.legend")}
           lines={[
             {
@@ -189,6 +227,8 @@ function ExTrendDrillDown({
       ) : (
         <div className="empty-state">{t("analysis.racerTrendEmpty")}</div>
       )}
+      {runs.length > 0 && <ExTrendReliability runs={runs} t={t} />}
+      <ExTrendStGap racerId={drillDownRacer} raceId={raceId} />
     </>
   );
 }
@@ -199,6 +239,7 @@ async function loadBreakdown({
   setError,
   setDrillDownRacer,
   setBreakdown,
+  firstRacer,
   t,
 }) {
   try {
@@ -207,6 +248,10 @@ async function loadBreakdown({
     setDrillDownRacer(null);
     const data = await getRaceExhibitionTimeBreakdown(selectedRace);
     setBreakdown(data);
+    // 直前情報の「推移›」から来たときは、最初のレースの読み込み後にその選手の推移を開く（1回だけ）
+    const racer = firstRacer?.current;
+    if (racer != null && data.some((r) => r.racer_id === racer)) setDrillDownRacer(racer);
+    if (firstRacer) firstRacer.current = null;
   } catch (err) {
     setError(err.message || t("analysis.dataLoadError"));
     console.error("Failed to load race exhibition time breakdown:", err);
@@ -260,12 +305,29 @@ function ExTrendHeading({ t }) {
   );
 }
 
+// 読み込み・失敗でないときの本体: 6艇の表か、選んだ選手の推移
+function ExTrendContent({ drillDownRacer, breakdown, bestAvgTimeBoats, setDrillDownRacer, ...drill }) {
+  if (drillDownRacer !== null)
+    return <ExTrendDrillDown drillDownRacer={drillDownRacer} setDrillDownRacer={setDrillDownRacer} {...drill} />;
+  return breakdown.length > 0 ? (
+    <ExTrendBreakdownTable
+      breakdown={breakdown}
+      bestAvgTimeBoats={bestAvgTimeBoats}
+      setDrillDownRacer={setDrillDownRacer}
+      t={drill.t}
+    />
+  ) : null;
+}
+
 function ExhibitionTimeTrendChart({
-  initialVenueCode = null,
-  initialRaceId = null,
+  initialVenueCode,
+  initialRaceId,
+  initialRacerId,
   embedded = false,
 }) {
   const { t } = useTranslation();
+  const firstRacer = useRef(initialRacerId);
+  const fromRace = initialRacerId != null && initialRaceId != null;
   const {
     venues,
     selectedVenue,
@@ -291,6 +353,7 @@ function ExhibitionTimeTrendChart({
       setError,
       setDrillDownRacer,
       setBreakdown,
+      firstRacer,
       t,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -330,25 +393,16 @@ function ExhibitionTimeTrendChart({
         </div>
       )}
 
-      {!loading &&
-        !error &&
-        drillDownRacer === null &&
-        breakdown.length > 0 && (
-          <ExTrendBreakdownTable
-            breakdown={breakdown}
-            bestAvgTimeBoats={bestAvgTimeBoats}
-            setDrillDownRacer={setDrillDownRacer}
-            t={t}
-          />
-        )}
-
-      {!loading && !error && drillDownRacer !== null && (
-        <ExTrendDrillDown
+      {!loading && !error && (
+        <ExTrendContent
           drillDownRacer={drillDownRacer}
           drillDownRacerName={drillDownRacerName}
           setDrillDownRacer={setDrillDownRacer}
+          breakdown={breakdown}
+          bestAvgTimeBoats={bestAvgTimeBoats}
           runs={trendData}
           raceId={selectedRace}
+          fromRace={fromRace}
           t={t}
         />
       )}

@@ -12,6 +12,11 @@
   flex: none;
 }
 
+/* 1号艇の白い丸。ライトの地（アイボリー）で輪郭が溶けたので濃くする（M 規則4 の審査 2026-12-07） */
+.rol-boat-badge--white {
+  border-color: var(--text-secondary);
+}
+
 .rol-boat-badge-sm {
   width: 1.25rem;
   height: 1.25rem;
@@ -20,14 +25,22 @@
 .rol-boat-badge-xs {
   width: 1rem;
   height: 1rem;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
+}
+
+/* PC（1200px 以上）は字が 13px に上がるので、丸を字の大きさに合わせて広げる（16px の丸に 13px の数字は窮屈、visual-designer 12/9） */
+@media (min-width: 1200px) {
+  .rol-boat-badge-xs {
+    width: 1.4em;
+    height: 1.4em;
+  }
 }
 
 @media (max-width: 480px) {
   .rol-boat-badge {
     width: 1.2rem;
     height: 1.2rem;
-    font-size: var(--font-size-2xs);
+    font-size: var(--font-size-table-min);
   }
 
   .rol-boat-badge-sm {

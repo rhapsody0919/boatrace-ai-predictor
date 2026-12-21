@@ -117,7 +117,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-table-min);
   color: var(--text-secondary);
   font-weight: var(--font-weight-normal);
   line-height: var(--line-height-tight);
@@ -178,5 +178,152 @@
   /* 表を中央に置くので、凡例も表の下の中央にそろえる（2周目: 左端に離れていた） */
   .rrt-legend {
     text-align: center;
+  }
+}
+
+/* 選手ページのレース一覧（要約つき）の PC（1024px 以上）。節の要約は節の見出しの2段目、
+   「全体」は表の上に1回。表は幅いっぱいの固定幅の列で、余りは R と着順に回す
+   （オーナー承認 2026-12-18 の案A）。1024px 未満は上の作りのまま（要約は出さない） */
+.rrt-all,
+.rrt-sum,
+.rrt-st-hint {
+  display: none;
+}
+
+.rrt-table .rrt-name {
+  display: block;
+}
+
+@media (min-width: 1024px) {
+  .rrt-wrap:has(.has-sum) {
+    overflow: visible;
+  }
+
+  .rrt-all {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-1) var(--spacing-5);
+    margin-bottom: var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-3);
+    border-radius: var(--radius-sm);
+    background: var(--surface-band);
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+  }
+
+  .rrt-all b,
+  .rrt-sum b {
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 「?」は見出しの字の右に出し、「ST」の字は数字の列の真ん中に残す */
+  .rrt-table.has-sum th.rrt-th-st {
+    position: relative;
+  }
+
+  .rrt-st-hint {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 1.6em);
+    transform: translateY(-50%);
+  }
+
+  .rrt-all-title small {
+    margin-left: var(--spacing-1);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  .rrt-all em,
+  .rrt-sum em {
+    margin-right: var(--spacing-1);
+    font-style: normal;
+  }
+
+  .rrt-table.has-sum {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    table-layout: fixed;
+  }
+
+  .rrt-table.has-sum th:nth-child(1) { width: 96px; }
+  .rrt-table.has-sum th:nth-child(3),
+  .rrt-table.has-sum th:nth-child(4) { width: 72px; }
+  .rrt-table.has-sum th:nth-child(5) { width: 120px; }
+  .rrt-table.has-sum th:nth-child(7) { width: 130px; }
+
+  /* 配当は桁をそろえて右揃え */
+  .rrt-table.has-sum th.rrt-pc,
+  .rrt-table.has-sum td.rrt-pc {
+    text-align: right;
+    padding-right: var(--spacing-6);
+  }
+
+  .rrt-table.has-sum .rrt-sub {
+    margin-inline: 0;
+  }
+
+  .rrt-table.has-sum .rrt-row:nth-child(even) td {
+    background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  }
+
+  .rrt-table.has-sum .rrt-row:hover td {
+    background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  }
+
+  .rrt-table.has-sum .rrt-group td {
+    padding: var(--spacing-2) var(--spacing-3);
+    border-top: 1px solid var(--border-hairline);
+    background: var(--surface-band);
+  }
+
+  .rrt-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-1);
+  }
+
+  .rrt-sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--spacing-5);
+    margin: 0;
+    min-height: 1.5em;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum small {
+    margin-left: var(--spacing-1);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  /* 6走未満の値は薄くする */
+  .rrt-sum .is-thin b {
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum-ref,
+  .rrt-sum-cont {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+  }
+
+  .rrt-sum-ref {
+    padding: 0 var(--spacing-1);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  /* 注記は「全体」の横の「?」へ畳んだので、表の下の凡例は出さない */
+  .rrt-legend.has-sum {
+    display: none;
   }
 }

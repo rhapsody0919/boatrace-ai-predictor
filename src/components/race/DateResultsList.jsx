@@ -68,19 +68,20 @@ function useAnchorScroll(shown) {
   return ref;
 }
 
-export default function DateResultsList({ races, date }) {
+export default function DateResultsList({ races, date, heading = "全場のレース結果・配当" }) {
   const venues = buildDateResultsList(races, JUDGES);
   const shown = hasAnyResult(venues);
   const ref = useAnchorScroll(shown);
   if (!shown) return null;
   return (
     <section ref={ref} className="date-results" aria-labelledby="date-results-title">
-      <h2 id="date-results-title">全場のレース結果・配当</h2>
+      <h2 id="date-results-title">{heading}</h2>
       <div className="date-results__grid">
         {venues.map((v) => (
           <section
             key={v.venueCode}
             className="date-results__venue"
+            id={`venue-${v.venueCode}`}
             data-testid="date-results-venue"
           >
             <h3>

@@ -47,3 +47,11 @@ export function techniqueColor(technique, index) {
     (index === undefined ? OTHER : (index % PALETTE_SIZE) + 1);
   return `var(--technique-color-${n})`;
 }
+
+// 超展開データの勝ち手のキー（分析のデータ側の英字）→ 決まり手名。色は上の表が唯一の正本
+const ATTACK_KEY_NAME = { makuri: "まくり", makurizashi: "まくり差し", sashi: "差し" };
+
+/** 超展開データの勝ち手の帯の色。選手別決まり手のグラフと同じ決まり手は同じ色 */
+export function attackTechniqueColor(key) {
+  return techniqueColor(ATTACK_KEY_NAME[key]);
+}

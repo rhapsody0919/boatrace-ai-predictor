@@ -1,4 +1,5 @@
 import { ALL_VENUE_CODES } from "../../constants";
+import TermHintButton from "../race/TermHintButton";
 import { GRADE_LABELS } from "../race/raceGradeLabels";
 
 // 選手ページの成績・調子（RacerPerformanceStats）の絞り込みの欄と、履歴の読み込みの注記
@@ -48,7 +49,14 @@ function VenueBoatSelects({ t, vc, todayVenueCode }) {
 function CourseSelect({ vc }) {
   return (
     <div className="racer-vc-filter-field">
-      <label htmlFor="vc-course">進入コース</label>
+      <label htmlFor="vc-course">
+        進入コース
+        {/* 定義と期間は「?」へ（plan.md §14、P-24）。選ぶ前から引ける */}
+        <TermHintButton
+          termKey="racerCourseFilter"
+          period={vc.vcCourseSince ? `${vc.vcCourseSince.replaceAll("-", "/")}以降` : undefined}
+        />
+      </label>
       <select
         id="vc-course"
         className="venue-select"
@@ -129,15 +137,6 @@ export function VcFilterBar({ t, vc, vcData, vcLabel, todayVenueCode }) {
         >
           🏁 本日は{t(`venues.${todayVenueCode}`, todayVenueCode)}で出走 →
         </button>
-      )}
-      {vc.vcCourse !== "all" && (
-        <p className="racer-vc-course-note">
-          進入コースは実際に入ったコースです（
-          {vc.vcCourseSince
-            ? `${vc.vcCourseSince.replaceAll("-", "/")}以降で、`
-            : ""}
-          進入が分かった走だけ）。前付けがあると枠番と違います。
-        </p>
       )}
       {vc.vcActive && (
         <span className="racer-vc-filter-badge">

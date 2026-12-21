@@ -1,9 +1,16 @@
 .racer-table-wrap {
-  overflow-x: auto;
+  /* 右の「›」とフェードの色は、この表が載る面（カード）に合わせる */
+  --hscroll-fade-color: var(--surface-card);
+  /* 角の丸みで中身を切る。横スクロールは内側の .racer-table-scroll が持つ */
+  overflow: hidden;
   border: var(--border-width-1) solid var(--border-hairline);
   border-radius: var(--radius-lg);
   background: var(--surface-card);
   box-shadow: var(--shadow-md);
+}
+
+.racer-table-scroll {
+  overflow-x: auto;
 }
 
 .racer-table {
@@ -20,6 +27,34 @@
   font-size: var(--font-size-sm);
   border-bottom: var(--border-width-1) solid var(--border-hairline);
   white-space: nowrap;
+}
+
+/* 数字の列（身長・体重・登録期・勝率・年齢）は右揃え。等幅は表全体の tabular-nums */
+.racer-table th.is-num,
+.racer-table td.is-num {
+  text-align: right;
+}
+
+/* 選手名の列は横に送っても残す。送ると誰の行か分からなくなる */
+.racer-table th:first-child,
+.racer-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface-card);
+}
+
+.racer-table thead th:first-child {
+  z-index: 2;
+}
+
+.racer-table tbody tr:hover td:first-child {
+  background: var(--surface-page);
+}
+
+/* 固定した列の右の線は、横に送ったとき（「‹」が出ているとき）だけ引く */
+.racer-table-wrap:has(> .hscroll-less) .racer-table :is(th, td):first-child {
+  box-shadow: inset -1px 0 0 var(--hscroll-edge-line, var(--border-hairline));
 }
 
 .racer-table thead th {
@@ -65,3 +100,10 @@
 }
 
 /* 級別バッジのスタイルはRacerGradeBadge.css（RacerTable.jsx側でimport済み）を参照 */
+
+/* PC（1200px 以上）は並べ替えの ▼ を字の下限の 13px（オーナー承認 2026-12-09 の字の段）。スマホの 0.7em はそのまま */
+@media (min-width: 1200px) {
+  .racer-table-sort-arrow {
+    font-size: var(--font-size-2xs);
+  }
+}

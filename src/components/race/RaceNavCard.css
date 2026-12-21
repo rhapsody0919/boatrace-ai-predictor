@@ -95,6 +95,13 @@
     color var(--transition-base) var(--ease-in-out);
 }
 
+/* PC（1200px 以上）は注の段（14px）。場を選んで押すボタン本体なので、見出し（14px）より小さい 13px にしない（visual-designer 2026-12-16） */
+@media (min-width: 1200px) {
+  .race-nav-card__venue-pill {
+    font-size: var(--font-size-xs);
+  }
+}
+
 .race-nav-card__venue-pill:hover {
   border-color: var(--brand-accent-primary);
   color: var(--brand-accent-primary);

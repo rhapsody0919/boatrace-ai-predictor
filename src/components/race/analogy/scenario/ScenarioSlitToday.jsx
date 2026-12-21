@@ -1,5 +1,6 @@
 // ②のうち「今日の展示」の欄（ScenarioTab から移した）
 import { useTranslation } from "react-i18next";
+import TermHintButton from "../../TermHintButton";
 import { fmtCount, fmtDate } from "../../../../utils/analogyFormat";
 import { agreementVerdict } from "../../../../utils/analogyFacts";
 import { k } from "./consts";
@@ -11,12 +12,14 @@ export default function ScenarioSlitToday({
   flyBoats,
   bar2,
   formName,
+  agreePeriod,
 }) {
   const { t } = useTranslation();
   return (
               <div className="af-scn-blk">
                 <h4 className="af-h4">
-                  {t(`aiPredictionTab.analogy.notes.today`)}
+                  {t(`aiPredictionTab.analogy.notes.today`)}{" "}
+                  <TermHintButton termKey="sonarAgree" period={agreePeriod} />
                 </h4>
                 {/* 展示が2つ以上の形に当たるときは、形ごとに展示→本番の一致を出す（ファン評価: 先頭の形しか出ていなかった） */}
                 {exhForms.map((f) => {

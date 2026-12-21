@@ -5,6 +5,10 @@ import InlineFetchError from "../InlineFetchError";
 import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
 import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
+import { FavoriteVenueChips } from "../favorites/FavoritesFallback";
+import { RowClickContext } from "../../hooks/useRowClickTracker";
+import { RaceLinkContext } from "../../hooks/useRaceLink";
+import { useFavorites } from "../../hooks/useFavorites";
 import VenueGrid from "../race/VenueGrid";
 import VenueCourseTable from "../venue/VenueCourseTable";
 import { CourseSection } from "../racer/RacerOfficialStats";
@@ -21,13 +25,15 @@ import { buildFavoritesFallback, venuesFromTodayRaces } from "../../pure/favorit
 import { trackEvent } from "../../utils/analytics";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
-import { getMorningDigest, getRaces } from "../../services/scheduleQueries";
+import { getMorningDigest, getRaces, getUpcomingSeries } from "../../services/scheduleQueries";
+import { computeNextOpenDates } from "../../utils/nextOpenDate";
 import { getTodaysRacerFormRanking } from "../../services/racerQueries3.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
-import { clearCache } from "../../services/core.js";
+import { cachedAt, clearCache } from "../../services/core.js";
 import { pickUpcomingDeadlineRaces } from "../../utils/raceListDisplay";
 import { getTodayJST } from "../../utils/dateUtils";
-import { hasRaceResult, isRaceCancelled } from "../../utils/raceCancellation";
+import { isRaceCancelled } from "../../utils/raceCancellation";
+import { HHMM_JST, raceStateLabel } from "./myRaceState.js";
 
 /**
  * /my の今日のボードの部品の中身（入口。card id との対応は MyDashboard の PART_COMPONENTS。docs/design/my-dashboard/ plan §3・spec §2）。
@@ -77,7 +83,14 @@ export function MyUpcomingDeadlinePart() {
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "ready" && pickUpcomingDeadlineRaces(data, nowHHMM).length === 0)
     return <Zero text={t("myBoard.zero.upcomingDeadline")} />;
-  return <UpcomingDeadlineRaces venuesData={data ?? []} nowHHMM={nowHHMM} loading={status === "loading"} />;
+  // 行を押すと同じ /my のレースボードを開く（race-board.md §2 の入口）
+  return (
+    <RaceLinkContext.Provider value={true}>
+      <UpcomingDeadlineRaces venuesData={data ?? []} nowHHMM={nowHHMM} loading={status === "loading"} />
+      {/* 行に「崩れやすい」「5号艇アラート」の札が出るので、予測を出す面の断りを置く（トップと同じ home.disclaimer、窓口 12/21） */}
+      {status === "ready" && <p className="upcoming-deadline-disc" data-testid="my-upcoming-disclaimer">{t("home.disclaimer")}</p>}
+    </RaceLinkContext.Provider>
+  );
 }
 
 /** 注意度のメモ（形の不正は失敗として出す。/today の TodayInCaution と同じ読み方） */
@@ -101,7 +114,7 @@ function CautionBand({ level, races, nowHHMM }) {
     <div className={`my-caution__band my-caution__band--${level}`}>
       <span className="my-caution__label">{t(`myBoard.caution.${level}`, { count: races.length })}</span>
       {open.slice(0, CAUTION_CHIPS).map((r) => (
-        <Link key={r.race_id} className="my-caution__chip" to={`/race/${r.race_id}?tab=aiPrediction`} translate="no">
+        <Link key={r.race_id} className="my-caution__chip" to={`/my?race=${r.race_id}`} state={{ myEntry: "today_board" }} translate="no">
           {String(r.start_time ?? "").slice(0, 5)} {t(`venues.${r.venue_code}`)} {r.race_number}R
         </Link>
       ))}
@@ -164,6 +177,37 @@ export function MyFavoriteRunsPart() {
   );
 }
 
+/**
+ * お気に入り会場の今日（spec §2）。トップの「お気に入りの会場」の行（FavoriteVenueChips）を、題なしで使う。
+ * ☆0 は☆の付け方の文、☆の会場がどこも今日開催していなければ0件の文。リンクは my_part_click（RowClickContext）。
+ * 開催なしの会場の「次は M/D〜」はトップと同じ取り（race_series）。補助の情報なので、失敗しても行は出して日付だけ出さない
+ */
+const loadNextOpenDates = () => {
+  const today = getTodayJST();
+  return getUpcomingSeries(today).then((rows) => computeNextOpenDates(rows, today));
+};
+
+export function MyFavoriteVenuesTodayPart() {
+  const { t } = useTranslation();
+  const { venues: favVenueCodes } = useFavorites();
+  const { status, data, retry } = useFetchOnce(loadTodayRaces);
+  const nextOpen = useFetchOnce(loadNextOpenDates);
+  const nowHHMM = useNowHHMM(true);
+  if (favVenueCodes.length === 0) return <Zero text={t("myBoard.zero.favoriteVenuesTodayNoFav")} />;
+  if (status === "failed") return <InlineFetchError onRetry={retry} />;
+  if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
+  // 中止の判定はトップの「お気に入りの会場」と同じ物を渡す（全中止の会場を「終了」と取り違えない、#4279）
+  const { favVenues } = buildFavoritesFallback(venuesFromTodayRaces(data), favVenueCodes, nowHHMM, { isCancelled: isRaceCancelled });
+  // 全部休みの日も各会場の行（次は M/D〜）は残す。トップが出す情報を /my だけ消さない（取りまとめ 2026-12-04）
+  const allClosed = favVenues.every((venue) => venue.state === "closed");
+  return (
+    <RowClickContext.Provider value="my.favoriteVenuesToday">
+      {allClosed && <Zero text={t("myBoard.zero.favoriteVenuesToday")} />}
+      <FavoriteVenueChips favVenues={favVenues} nextOpenDates={nextOpen.data} />
+    </RowClickContext.Provider>
+  );
+}
+
 /** 今日の SG・G1。☆0の案内（FavoritesFallback）と同じ判定・同じ行の形。無い日は0件の文（spec §2、オーナー 2026-12-02） */
 export function MyGradeRacesTodayPart() {
   const { t } = useTranslation();
@@ -207,62 +251,47 @@ export function MyVenuesTodayPart() {
   return <VenueGrid venuesData={data} getVenueLink={(code) => `/venue/${code}`} nowHHMM={nowHHMM} />;
 }
 
-const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-
-/**
- * 展示の値が1艇でもあるか。当日体重だけの行（展示の前でも書かれる、BOA-500）は数えない。
- * 105_data_health_coverage_exhibition_row.sql と同じ基準（展示タイムか ST のどちらかが値）
- */
-const hasExhibitionValue = (race) =>
-  (race.exhibitionData ?? []).some(
-    (ed) => (ed.exhibition_time ?? ed.exhibitionTime ?? null) !== null || (ed.start_timing ?? ed.startTiming ?? null) !== null,
-  );
-
-/** 気になるレースの1行の状態: 中止・結果（1着）・締切済・展示あり／展示前（spec §5） */
-function pinState(race, nowHHMM, t) {
-  // 中止は共通の判定だけ（tentative は中止にしない・結果があれば中止にしない、BOA-542）
-  if (isRaceCancelled(race)) return t("myBoard.pins.cancelled");
-  if (hasRaceResult(race)) return t("myBoard.pins.winner", { boat: race.result.rank1 });
-  const closed = nowHHMM && race.startTime && race.startTime.slice(0, 5) <= nowHHMM;
-  if (closed) return t("myBoard.pins.closed");
-  return t(hasExhibitionValue(race) ? "myBoard.pins.exhibited" : "myBoard.pins.beforeExhibition");
-}
-
 /**
  * 気になるレース（race.pins）。今日の予測（light）から締切・展示・1着・中止を出す。予測のキャッシュは30分なので
- * 「HH:MM 時点」と「更新」（その鍵だけ取り直す）を置く（plan §3）。今日より前の raceId は保存の読みで落ちている
+ * 「HH:MM 時点」と「更新」（その鍵だけ取り直す）を置く（plan §3）。時点はキャッシュに入った（取った）時刻で、
+ * 部品を開いた時刻ではない（レースボードの上の札と同じ）。今日より前の raceId は保存の読みで落ちている
  */
 export function MyRacePinsPart({ params }) {
   const { t } = useTranslation();
   const today = getTodayJST();
-  const [at, setAt] = useState(() => new Date());
-  const { status, data, retry } = useFetchOnce(() => getPredictions(today, { light: true }));
+  const key = `predictions-light-${today}`;
+  const { status, data, retry } = useFetchOnce(() =>
+    getPredictions(today, { light: true }).then((day) => {
+      // 失敗の印（fetchFailed）を「気になるレースは無い」にしない（レースボードの useRaceDay と同じ）
+      if (day?.fetchFailed) throw new Error("今日の予測（気になるレース）の取得に失敗");
+      return { day, at: new Date(cachedAt(key) ?? Date.now()) };
+    }),
+  );
   const nowHHMM = useNowHHMM(true);
   const refresh = () => {
-    clearCache(`predictions-light-${today}`);
-    setAt(new Date());
+    clearCache(key);
     retry();
   };
   if (status === "failed") return <InlineFetchError onRetry={refresh} />;
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
-  const byId = new Map((data?.races ?? []).map((r) => [r.raceId, r]));
+  const byId = new Map((data?.day?.races ?? []).map((r) => [r.raceId, r]));
   const races = (params?.raceIds ?? []).map((id) => byId.get(id)).filter(Boolean)
     .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)));
   if (races.length === 0) return <Zero text={t("myBoard.zero.racePins")} />;
   return (
     <div className="my-pins">
       <p className="my-pins__at">
-        {t("myBoard.pins.at", { time: hhmm(at) })}
+        {t("myBoard.pins.at", { time: HHMM_JST.format(data.at) })}
         <button type="button" className="my-pins__refresh" onClick={refresh}>{t("myBoard.pins.refresh")}</button>
       </p>
       <ul className="my-pins__list">
         {races.map((r) => (
           <li key={r.raceId}>
-            <Link className="my-pins__row" to={`/race/${r.raceId}`}
+            <Link className="my-pins__row" to={`/my?race=${r.raceId}`} state={{ myEntry: "today_board" }}
               onClick={() => trackEvent("my_part_click", { part_type: "race.pins" })}>
               <b translate="no">{t(`venues.${r.venueCode}`)} {r.raceNumber}R</b>
               <span>{t("myBoard.pins.deadline", { time: String(r.startTime).slice(0, 5) })}</span>
-              <span className="my-pins__state">{pinState(r, nowHHMM, t)}</span>
+              <span className="my-pins__state">{raceStateLabel(r, nowHHMM, t)}</span>
             </Link>
           </li>
         ))}

@@ -1,0 +1,25 @@
+/**
+ * 公式の出走表（boatrace.jp の racelist）の取り直し（段4、本体の期 2025-12-03〜2026-09-30 の欠け）の Vercel Cron。
+ * 設計: docs/design/past-data-backfill/weather-racelist-backfill.md。実装: scripts/lib/racelistBackfill/job.js
+ *
+ * モード（scrape_job_state.mode の job='racelist_backfill'）:
+ *   off（または行なし）  何もしない（最初の起動で off の行ができる。shadow・live にするのはオーナー）
+ *   shadow              V0（過去のページが当時の値か）。どのデータの表にも書かない。終われば何もしない
+ *   live                race_entries の欠けた列だけを埋める。403・取り直しが続けて24件・取得の異常の起動が3回続くと、ジョブ自身が off にする
+ *
+ * cron式（vercel.json に人が足す）はUTC。JST換算:
+ *   `*\/5 16-17 * * *`  5分ごと、JST 01:00〜02:55（ジョブの中で 01:00〜03:00 だけ動く）
+ *
+ * maxDuration は、レジストリ（racelist_backfill.maxDurationSec）と同じ値をリテラルで書く。
+ */
+import { createScrapeCronHandler } from "../../scripts/lib/scrapeJobs/cronWrapper.js";
+import { RACELIST_BACKFILL_JOB, runRacelistBackfill } from "../../scripts/lib/racelistBackfill/job.js";
+
+export const config = {
+  maxDuration: 300,
+};
+
+export default createScrapeCronHandler({
+  job: RACELIST_BACKFILL_JOB,
+  run: (ctx) => runRacelistBackfill(ctx),
+});

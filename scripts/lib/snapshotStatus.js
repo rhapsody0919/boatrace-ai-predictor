@@ -137,6 +137,7 @@ export function failedSnapshotGroups(status) {
         visit(`blogI18n.${lang}`, e);
   }
   visit("blogList", status?.blogList);
+  visit("aiPrediction", status?.aiPrediction);
   visit("blogChartPng", status?.blogChartPng);
   return out;
 }

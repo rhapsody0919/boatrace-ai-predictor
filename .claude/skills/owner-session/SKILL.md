@@ -58,7 +58,7 @@ master の検査（Quality Gates・Post-merge Checks の push の run）が赤�
 - 材料（非公開の数字・他社の写し・生データ）: `~/.config/ryujin/private/<話題>/<日付>/` に置き、記録からパスで指す。`~/company-in` に人の調べを新しく置かない
 - 共有ノート（side-session-notes）はブリーフ・引き継ぎ・承認待ちの画像だけの一時の置き場。コードの注釈・知見の出典にしない（承認は docs/design に写してから指す）
 
-**集客の判断の前に読む**（2026-12-03 オーナー）: 集客・PV・再来・SNS・記事・新しいページの優先を決める・推奨するときは、先に `docs/reference/marketing-guideline.md`（マーケティングの指針の公開の要約）を読み、北極星と梃子に照らす。古い文書（`docs/reference/user-value-proposition.md` 等）と食い違うときは指針に従う。マーケの相談先（指針の更新・語の地図・週の数の読み・マーケ系のセッションの優先順・オーナーへのマーケの比較表）は「マーケの取りまとめ」のセッション（2026-12-04 オーナー決定）。本番 DB・マージ・投稿の送信・全体の優先順と費用は窓口に残る
+**集客の判断の前に読む**（2026-12-03 オーナー）: 集客・PV・再来・SNS・記事・新しいページの優先を決める・推奨するときは、先に `docs/reference/marketing-guideline.md`（マーケティングの指針の公開の要約）を読み、北極星と梃子に照らす。古い文書（`docs/reference/user-value-proposition.md` 等）と食い違うときは指針に従う。マーケの窓口（2026-12-04 に立てた取りまとめを 12-05 に窓口へ、オーナー決定）が、マーケ系のセッションの見回り・相談先・指針の更新・語の地図・週の数の読み・マーケの比較表と、マーケの数字の読み取り（GA4・GSC の毎朝の写しと claude_ro、ADR-0096 の追記）を持つ。マージ・投稿の送信・全体の優先順と費用は龍神の窓口に残る
 
 ### 「議論して」のファンパネル
 ユーザーが「議論して」と依頼したら `discussion-panel` skill（`.claude/skills/discussion-panel/`）の手順に従う。熱血ボートレースファン4人（20代・30代の男女）だけで議論する。
@@ -96,6 +96,7 @@ master の検査（Quality Gates・Post-merge Checks の push の run）が赤�
 | `wording-editor` | 禁止語・用語の対訳・誇大や射幸心・SNS の表現 | 文を書いた後、ユーザーに見せる前（ブログの公開前7観点は `content-qa`） |
 | `system-architect` | ADR との整合、本番 DB の変更手順と壊れ方 | plan.md を書くとき、マイグレーション・RPC・本番データを変えるとき |
 | `seo-marketer` | ブログ記事の検索の意図・title と description・見出し・内部リンク・食い合い・構造化データ・SPA とボット向け HTML の制約（P0〜P3） | 記事の新規公開・改稿前（`content-qa`・`wording-editor`・ファンのレビューと並べて） |
+| `copy-marketer` | X・YouTube のコピー（画像の題・本文の1行目・YouTube の題・サムネイルの文字・ショートの冒頭）をファン目線のマーケターとして作り、選ぶ | SNS の投稿をオーナーに見せる前（書いた本人とは別に。`docs/design/sns-posting/common-flow.md`） |
 
 上の7（`data-scientist` 以下）は、定義に書いた `docs/knowledge/` の話題ファイル（一覧は `docs/knowledge/README.md`）を最初に読み、答えの最後に「知見ノートに足す行」を出す。呼んだ側が話題に合うファイルへ書き写す（1行1知見、日付と根拠つき、鍵・個人情報は書かない）。知見の正本は `docs/knowledge/` の1か所で、写しを作らない。ファンの知見は `docs/knowledge/fan-reactions.md` を `discussion-panel` が読む。note は当面ノート（`docs/knowledge/note.md`）だけで担当を置かない。`boatrace-fan-reviewer`・`content-qa`・`design-reviewer`・`data-accuracy-verifier`・`user-proxy-reviewer`・`mock-diff-checker` も、定義に書いた話題ファイルを最初に読む。`spec-ambiguity-detector`・`second-opinion-reviewer` は独立性のために読む範囲をわざと絞っているので、話題ファイルを足さない。
 
@@ -210,7 +211,7 @@ DB設計時の ER 図は DDL から作る（`verify-plan-erd` が見る）。
 
 ## モックの保存（旧 review-fix-cycle.md。段階0の基準）
 
-ユーザーがモック（Artifact 等）を承認したら、その作業のセッションは承認した見た目の画像（375px と 1440px）を `docs/design/{slug}/mock/` に保存し、同じ場所の `APPROVED.md` に承認日・承認のメッセージ（要旨）・承認範囲（画面・コンポーネント）を書いて、設計の PR に入れる。画面の PR は CI が緑になった後に `mock-diff-checker` を1回通し、結果を PR コメントに書く。窓口の段階0（下の「マージしてよい範囲」）はこれを条件にする。
+モックの承認を頼むときは、スマホ（375px）と PC（1440px）の両方をオーナーに見せる（12/13 の外枠の2節は 1440 を保存したが、見せたのはスマホだけで、PC の空きが公開まで残った。オーナー 2026-12-16）。ユーザーがモック（Artifact 等）を承認したら、その作業のセッションは承認した見た目の画像（375px と 1440px）を `docs/design/{slug}/mock/` に保存し、同じ場所の `APPROVED.md` に承認日・承認のメッセージ（要旨）・承認範囲（画面・コンポーネント）を書いて、設計の PR に入れる。画面の PR は CI が緑になった後に `mock-diff-checker` を1回通し、結果を PR コメントに書く。窓口の段階0（下の「マージしてよい範囲」）はこれを条件にする。
 
 ## マージしてよい範囲（承認の3段階、旧 orchestrate の skill の4節。hq を閉じて窓口へ移した、BOA-1710）
 
@@ -221,9 +222,9 @@ DB設計時の ER 図は DDL から作る（`verify-plan-erd` が見る）。
 
 オーナーは「マージしてよいか」を PR ごとに聞かれない（2026-11-23 決定、11-30「戻して」）。下の 1〜4 を満たした PR を、窓口が `node scripts/maintenance/window-pr.js land <番号>` で入れる（番号を1本ずつ名指しする。道具が CI を待ち、1〜4・止め置き・定時の前後の凍結を見て、名義 ryujin-maker で `--match-head-commit` 付きで入れる。判定は `scripts/maintenance/windowPrRules.js`）。作り手のセッションは AGENTS.md の安全の6でマージしない。条件がそろったら PR 番号を窓口に知らせる。1時間ごとの見回りは `window-pr.js sweep`（読むだけ）
 
-1. 壊れていない: 必須の check（e2e・verify・ml-tests・guard-weakening）が全部緑
-2. 試験・守りを弱めていない: `guard-weakening` が緑（必須の check。赤は窓口が差分で通すことはできず、作り手が直すか、誤りの赤ならオーナーが GitHub で迂回してマージする。同じ誤りの赤の型が2回出たら検査の方を直す票を立てる）
-3. ファンにとって問題なく使いやすい: 画面が変わる PR は、設計に関わっていないサブエージェント `boatrace-fan-reviewer` の評価で P0・P1 が0。PR のコメントに「ファン評価: N周、P0 0・P1 0」と書く。画面が変わらない PR は飛ばす
+1. 壊れていない: 必須の check（e2e・verify・ml-tests）が全部緑（`guard-weakening` は 2026-12-17 に必須から外れた。ADR-0118。2 で見る）
+2. 試験・守りを弱めていない: `guard-weakening` が緑。赤は、反転をオーナーがチャットで承認したときだけ `OWNER_APPROVED=1` で通す（ADR-0118 の決定2）。**試験の期待の書き換え（許す型）は窓口の判断**（オーナー 2026-12-18「試験の期待を書き換えるのも私の判断が必要になっているが不要です」）: 窓口が `WINDOW_GUARD_PASS=1` で通す。許す型は試験名が消えた・expect が減った・spec を消した・verify の決まりの変更だけで、skip・only の増加・【分けよ】・【弱め】は通さない。条件と手順は `docs/operation/guard-weakening-unrequire-owner-steps.md` の「窓口の判断の道」（ADR-0118 の決定2を改めた ADR）。同じ誤りの赤の型が2回出たら検査の方を直す票を立てる
+3. ファンにとって問題なく使いやすい: 画面が変わる PR は、設計に関わっていないサブエージェント `boatrace-fan-reviewer` の評価で P0・P1 が0。評価には 375px と 1440px の撮りを渡す（PC の決まりは `docs/reference/design-system.md` の「PC（1200px 以上）」）。PR のコメントに「ファン評価: N周、P0 0・P1 0」と書く。画面が変わらない PR は飛ばす
 4. GitHub の守る場所（`.github/CODEOWNERS` に当たるパス）を触らない。触る PR は GitHub がオーナーの承認を求める
 
 pr-lane の heavy（H5 を含む）は、上の1〜4を満たせばこの道で入れてよい（H5 の e2e の spec を足す・直すだけの変更は 2 で見る）。
@@ -337,6 +338,10 @@ pr-lane の heavy（H5 を含む）は、上の1〜4を満たせばこの道で�
 - 窓口は、子が待つ物が窓口の会話・GitHub・定時で済んだとき（オーナーの答え・マージ・予約の作業の PR）、その場で待つ子へ知らせ（何が済んだか・答えの原文）、子の名の印と括弧も直す。眠っている子は自分では気づけない（2026-11-30 に19個のうち8個がずれていた。答えた問い・マージ済みの PR・過ぎた日付が名に残った）
 - 名を付け替えるときは、印だけでなく括弧の PR 番号・待つ物も見直す
 - 子を立てる指示文（brief）と、子が孫を立てる指示文に、この決まりを毎回書く（11/29 に新しく立てた子に書き漏れ、名に印が無いままだった）
+- 続きを別の枝・セッションで始めるときは、指示文に前の進捗の一枚のパス（`~/.config/ryujin/progress/session-<id>.md`）を書く。一枚の1行目は枝の名なので、枝が変わっても引ける
+- 研究の台本・結果は、窓口へ報告する区切りごとに `claude/` の枝へ push し、区切りの PR は報告と同じ手番で出す。未 push のまま会話にだけ置かない（2026-12-17 に機能の途中のセッションがアーカイブされ、未 push の台本が見えなくなった）
+- セッションのアーカイブは PR の閉じに結ばない。窓口がアーカイブするのは次の3つがそろったときだけ: (1) 進捗の一枚が「状態: 完了」か「次にやること」が空 (2) 開いた PR が無い (3) origin に無い commit が無い
+- `docs/design/*/tasks.md` は SDD の計画書のままにし、進み具合を書かせない（進みは進捗の一枚。src と docs を混ぜない決まりとぶつかる）
 
 定時の前後はマージしない（2026-11-24。17:45 の前後に窓口がマージを続け、release-dispatch が「検査が走っている」「master の先が10分以内」で2回とも待ちになり、出なかった）。JST 05:30〜06:10・11:30〜12:10・17:30〜18:10 は、auto-merge を付けず手のマージもしない（定時と20分後の見直しの両方が新しい commit を見ないため）。急ぐ物はこの外で入れる
 

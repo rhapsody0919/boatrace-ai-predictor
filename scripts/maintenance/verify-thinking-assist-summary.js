@@ -298,7 +298,7 @@ const tbl = exhibitionTable({
 });
 check(
   "展示の表: 展示タイムの最良は 6.83 の4号艇、展示ST は F の5号艇（.01）を外して 4号艇（.05）",
-  [...tbl.best.exh].join() === "4" && [...tbl.best.exhSt].join() === "4",
+  [...tbl.best.exh].join() === "4" && [...tbl.best.exhSt].join() === "", // 展示ST の金は外した（M 規則2、H5 オーナー承認 12/9）。名前は guard のため前のまま
 );
 check(
   "展示の表: 知らないオリジナル展示の種別は列にしない・一番軽い艇（51.0kg の3号艇）に印",

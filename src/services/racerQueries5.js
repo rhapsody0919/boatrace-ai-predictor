@@ -9,6 +9,7 @@
  */
 import { supabase } from "./supabaseClient";
 import {
+  getAllRacersLite,
   getRacerAggregatedStats,
   getRacerAllPeriodStats as fetchRacerAllPeriodStats,
   getRacerFormSummary,
@@ -23,6 +24,7 @@ import {
 } from "./racerQueries3.js";
 import { parseRaceId } from "../utils/raceId";
 import { makeRacer } from "../pure/racerModel.js";
+import { latestRegistrationPeriod, parseRegistrationPeriod, rookieYearOf } from "../pure/rookieYear.js";
 import { getTodayJST } from "../utils/dateUtils";
 
 async function getRacerProfile(racerId) {
@@ -131,4 +133,40 @@ export async function getRacerStats(racerId) {
     venueStats,
     officialAvgSt,
   };
+}
+
+/**
+ * 新人の札（1年目・2年目）の材料: 登録番号 → {year: 1|2, period} の Map。札を出さない選手（4期以上前・期が取れない・一覧に行が無い）は入れない。
+ * 公式の登録期（racer_profiles.registration_period）と、全選手の期の最大値（最新の期）から決める（判定は src/pure/rookieYear.js、オーナー 2026-12-17）。
+ * 全選手の一覧は検索用に24時間キャッシュされる getAllRacersLite を使う。新しい期の行はプロフィールの取り込みが回るまで入らないので、
+ * 期が替わった直後は最新の期が1期古いままで、札が1期ぶん長く出ることがある。取得に失敗したら投げる（呼び手が札を出さずに記録する）。
+ * @param {Array<number|string>} racerIds 登録番号
+ * @returns {Promise<Map<string, {year: 1|2, period: number}>>} キーは String(登録番号)
+ */
+export async function getRookieYearsByRacer(racerIds) {
+  const racers = await getAllRacersLite();
+  const latest = latestRegistrationPeriod(racers.map((r) => r.registration_period));
+  const want = new Set(racerIds.map(String));
+  const out = new Map();
+  for (const r of racers) {
+    if (!want.has(String(r.racer_id))) continue;
+    const year = rookieYearOf(r.registration_period, latest);
+    if (year !== null) out.set(String(r.racer_id), { year, period: parseRegistrationPeriod(r.registration_period) });
+  }
+  return out;
+}
+
+/** 選手ページの新人の札: 1人分。札を出さないときは null */
+export async function getRacerRookieYear(racerId) {
+  return (await getRookieYearsByRacer([racerId])).get(String(racerId)) ?? null;
+}
+
+/** 地元の札の材料: 登録番号 → 所属支部（支部が無い選手は入れない）。全選手の一覧（24時間キャッシュ）から取る */
+export async function getRacerBranches(racerIds) {
+  const want = new Set(racerIds.map(String));
+  const out = new Map();
+  for (const r of await getAllRacersLite()) {
+    if (want.has(String(r.racer_id)) && r.branch) out.set(String(r.racer_id), r.branch);
+  }
+  return out;
 }

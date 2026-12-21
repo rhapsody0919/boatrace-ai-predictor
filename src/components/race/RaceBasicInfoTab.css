@@ -30,7 +30,8 @@
 .rbit-chip.is-active {
   background: var(--brand-accent-primary);
   border-color: var(--brand-accent-primary);
-  color: var(--color-white);
+  /* 白の字はダークの金（gold-500）の地で比 2.42 だった。金の地の字はほかの部品と同じ面の色（実測 2026-12-08） */
+  color: var(--surface-card);
   font-weight: var(--font-weight-bold);
 }
 
@@ -523,11 +524,17 @@
   border-top: var(--border-width-1) solid var(--border-hairline);
 }
 
+.rbit-period-head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-bottom: var(--spacing-1);
+}
+
 .rbit-period-heading {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   color: var(--text-secondary);
-  margin-bottom: var(--spacing-1);
 }
 
 .rbit-period-values {
@@ -701,4 +708,22 @@
 .rbit-note:lang(ko) {
   word-break: keep-all;
   overflow-wrap: anywhere;
+}
+
+/* 推移の題（今の値と縦に両方出すので2択の札は無い。見た目は今の値の題 .trc-head と同じ） */
+.rbit-trend-head {
+  border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: var(--spacing-1);
+}
+
+/* 今の値の下の推移。今の値の中の札の行の間（8〜12px）より、塊の区切りをはっきり広く（visual-designer 12/12 P3） */
+.rbit-trend {
+  margin-top: var(--spacing-8);
+}
+
+/* 勝率の推移の範囲（公式の期別成績・全レース）。上の会場・グレードの札が効かないことを題の下で示す */
+.rbit-trend-scope {
+  margin: 0 0 var(--spacing-1);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
 }

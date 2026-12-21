@@ -55,7 +55,7 @@ function VenueTendencyPanel({ venueCode, raceId }) {
           aria-expanded={expanded}
         >
           <span className="vtp-chevron">{expanded ? "▼" : "▶"}</span>
-          <h3 className="vtp-title">📍 {t("venueTendency.title")}</h3>
+          <h3 className="vtp-title">{t("venueTendency.title")}</h3>
         </button>
         <TermHintButton termKey="venueTendencyBase" />
       </div>

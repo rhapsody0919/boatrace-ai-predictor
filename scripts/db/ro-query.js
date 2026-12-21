@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import pg from "pg";
 import {
   checkRoUrl,
+  connectWithRetry,
   formatResult,
   parseRowLimit,
   runReadOnlyQuery,
@@ -41,12 +42,16 @@ async function main() {
   const connectionString = checkRoUrl(process.env.SUPABASE_RO_DB_URL);
 
   // 暗号化はするが証明書は検証しない（libpq の sslmode=require と同じ。Supabase の CA は公開の CA でない）
-  const client = new pg.Client({
-    connectionString,
-    ssl: { rejectUnauthorized: false },
-    application_name: "claude-ro-query",
-  });
-  await client.connect();
+  // 接続の確立の一時の切断（TLS の握手の途中など）だけ回し直す。問い合わせの途中は回し直さない
+  const client = await connectWithRetry(
+    () =>
+      new pg.Client({
+        connectionString,
+        ssl: { rejectUnauthorized: false },
+        application_name: "claude-ro-query",
+      }),
+    { onRetry: (m) => console.error(`ro-query: ${m}`) },
+  );
   try {
     // 拡張問い合わせのプロトコルにすると、サーバーの側でも1つの問い合わせに1文しか通らない
     const extended = {

@@ -6,19 +6,18 @@
  * （オーナー 2026-11-26「既に線がある部品を共通の図へ」）。基準（ST の通常の平均・展示のその日の会場平均）は破線で重ねる。
  */
 import { trendScaleOf } from "../../pure/trendMetricScale.js";
+import { formatSigned } from "../../pure/dataFormat.js";
+import { pretestTotalOf } from "../../pure/pretestRankOf.js";
 import { dayTicksOf, pointOf } from "./meetTrendPoints";
 import TrendChart from "./basic-info/TrendChart";
 import TermHintButton from "./TermHintButton";
+import { stPeriodOf } from "../../pure/meetTrendRows.js";
+import { slashDate } from "../../utils/formatters";
 import "./basic-info/TrendChart.css";
 
-// 差の数字に −/+ が付く。緑・赤は付けない（0.02 の線は偶然の幅でない。plan.md §14、G1 束4）。
-// 「踏んでいる」等の文字も出さない（オーナー 2026-11-28）
-const signedDiff = (d) => {
-  const r = Math.round(d * 100) / 100;
-  return r < 0
-    ? `\u2212${Math.abs(r).toFixed(2)}`
-    : `${r > 0 ? "+" : ""}${r.toFixed(2)}`;
-};
+// 差の数字は + / −（U+2212）/ ±0.00（formatSigned、M 規則1）。緑・赤は付けない（0.02 の線は偶然の幅でない。
+// plan.md §14、G1 束4）。「踏んでいる」等の文字も出さない（オーナー 2026-11-28）
+const signedDiff = (d) => formatSigned(d, 2);
 // 「差」の札を付ける（札が無いと直前の「通常 0.14」の幅や式に読める）。札ごと改行で割らない（visual-designer 11/28）
 function StVerdict({ m }) {
   const { t, st } = m;
@@ -29,6 +28,31 @@ function StVerdict({ m }) {
   );
 }
 
+// 見出しの「平均（N走）／通常」の集計期間。値が出ている物だけ書く（plan.md §14 の型 A・B）。
+// 何の値の期間かを名指しする（F・L・欠場の走を除くので、図の横軸の日とずれることがある）
+const rangeText = (t, from, to) =>
+  from === to ? from : t("meetTab.sparkPeriodRange", { from, to });
+function stPeriodText(m) {
+  const { t, meet, records, raceId, st } = m;
+  const p = stPeriodOf({ meet, records, raceId });
+  const parts = [
+    st.meetAvg !== null &&
+      p.meet &&
+      t("meetTab.sparkPeriodMeet", {
+        range: rangeText(t, p.meet.from, p.meet.to),
+      }),
+    st.baseAvg !== null &&
+      p.base &&
+      t("meetTab.sparkPeriodBase", {
+        range: rangeText(t, slashDate(p.base.from), slashDate(p.base.to)),
+        n: st.baseN,
+      }),
+  ].filter(Boolean);
+  return parts.length === 0
+    ? undefined
+    : parts.join(t("meetTab.sparkPeriodJoin"));
+}
+
 function StHead({ m }) {
   const { t, st } = m;
   return (
@@ -36,7 +60,10 @@ function StHead({ m }) {
       <span className="rmt-spark-title">
         {t("meetTab.sparkStTitle")}
         {/* 読み方（破線・横軸・色の条件・点を押すと）は「?」の中（plan.md §14） */}
-        <TermHintButton termKey="meetSparks" />
+        <TermHintButton
+          termKey="meetSparks"
+          period={stPeriodText(m)}
+        />
       </span>
       {st.diff !== null && (
         <span className="rmt-spark-base">
@@ -155,25 +182,37 @@ function StSpark({ m }) {
   );
 }
 
+// 前検の順位の札。「何人中か」は同じ日の前検の表の人数（併催・順位が人数を超えるときは順位だけ）
+function pretestMeta({ t, pre, board }) {
+  const value = Number(pre.pretest_time).toFixed(2);
+  if (!pre.pretest_rank) return t("meetTab.sparkBaselinePretest", { value });
+  const total = pretestTotalOf({
+    rank: pre.pretest_rank,
+    date: pre.race_date,
+    countByDate: board?.pretestRankedCountByDate,
+    joint: (board?.seriesBoards?.length ?? 0) > 0,
+  });
+  return total === null
+    ? t("meetTab.sparkExMetaRank", { value, rank: pre.pretest_rank })
+    : t("meetTab.sparkExMetaRankOf", { value, rank: pre.pretest_rank, total });
+}
+
 function ExHead({ m }) {
   const { t, pre } = m;
   return (
     <div className="rmt-spark-head">
       <span className="rmt-spark-title">
         {t("meetTab.sparkExTitle")}
-        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く */}
-        <TermHintButton termKey="meetSparks" />
+        {/* 説明は ST と共通。375px で縦に積むと ST の「?」に気づかないので展示の見出しにも置く。
+            展示の側だけ、前検の「N人中」の母数と、順位だけになる場合の1文を足す */}
+        <TermHintButton
+          termKey="meetSparks"
+          explanation={`${t("termHints.meetSparks")}${t("meetTab.sparkPretestOfNote")}`}
+        />
       </span>
       {pre?.pretest_time !== null && pre?.pretest_time !== undefined && (
         <span className="rmt-spark-base">
-          {pre.pretest_rank
-            ? t("meetTab.sparkExMetaRank", {
-                value: Number(pre.pretest_time).toFixed(2),
-                rank: pre.pretest_rank,
-              })
-            : t("meetTab.sparkBaselinePretest", {
-                value: Number(pre.pretest_time).toFixed(2),
-              })}
+          {pretestMeta(m)}
         </span>
       )}
     </div>

@@ -1,5 +1,5 @@
 // 直前情報タブの PC の並び（src/components/race/RaceBeforeInfoTab.css の「PC の並び」）。
-// 1200px 以上: 気象｜展示タイム、展示情報の表は全幅、今節の足の推移｜進入コース、選手コメントは2列。
+// 1200px 以上: 気象は上の段に全幅、スタート展示の並び｜展示タイム、展示情報の表は全幅、今節の足の推移｜進入コース、選手コメントは2列。
 // 展示タイムがまだ無いときは気象・展示タイムとも全幅。1199px 以下: 今の縦並びのまま
 import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
@@ -32,7 +32,7 @@ async function openBeforeInfo(page) {
 }
 
 test.describe("レイアウト: 直前情報の PC の並び", () => {
-  test("1200px 以上は2枚ずつ左右に並び、表は全幅、コメントは2列で、横にはみ出さない", async ({
+  test("1200px 以上はスタート展示｜展示タイムなどが左右に並び、表は全幅、コメントは2列で、横にはみ出さない", async ({
     page,
   }) => {
     test.skip(
@@ -43,7 +43,7 @@ test.describe("レイアウト: 直前情報の PC の並び", () => {
     const tab = await boxOf(page, ".race-before-info-tab");
 
     for (const [l, r] of [
-      [".rbi-weather-card", ".rbi-chart-card"],
+      [".rbi-start-formation", ".rbi-chart-card"],
       [".mft-card", ".ecd-card"],
     ]) {
       const left = await boxOf(page, l);
@@ -54,14 +54,15 @@ test.describe("レイアウト: 直前情報の PC の並び", () => {
       expect(right.x, `${r} は ${l} の右`).toBeGreaterThan(left.right);
     }
 
-    // 気象は棒グラフと同じ高さの縦の一覧（名前が左・値が右）
+    // 気象は上の段に全幅で、6つの値は横に並ぶ（オーナー 2026-12-19。12/15 までは棒グラフの左の縦の一覧だった）
     const weather = await boxOf(page, ".rbi-weather-card");
     const chart = await boxOf(page, ".rbi-chart-card");
-    expect(Math.abs(weather.bottom - chart.bottom), "気象と棒グラフの下端").toBeLessThan(2);
-    const itemLefts = await page
+    expect(Math.abs(weather.w - tab.w), "気象は全幅").toBeLessThan(2);
+    expect(chart.y, "展示タイムは気象の下").toBeGreaterThanOrEqual(weather.bottom - 1);
+    const itemTops = await page
       .locator(".rbi-weather-card .rbi-weather-item")
-      .evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().left)));
-    expect(new Set(itemLefts).size, "気象は1列").toBe(1);
+      .evaluateAll((es) => es.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(itemTops).size, "気象は1行").toBe(1);
 
     // 展示情報の表のカードは全幅
     const table = await boxOf(page, ".rbi-card:has(.drt-table-wrapper)");

@@ -553,7 +553,7 @@ test.describe("不成立・返還の表示（BOA-543）", () => {
   }) => {
     await setup(page, [HAMANAKO], { startTimings: HAMANAKO.startTimings });
     await page.goto(`/race/${raceIdOf(HAMANAKO)}`);
-    await page.getByRole("tab", { name: "イン崩れ" }).click({ timeout: 20000 });
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click({ timeout: 20000 });
     const tab = page.locator(".in-caution-tab");
     await expect(tab).toBeVisible();
     await expect(tab.locator(".turn-pattern-summary")).toHaveCount(0);
@@ -567,7 +567,7 @@ test.describe("不成立・返還の表示（BOA-543）", () => {
   }) => {
     await setup(page, [KIRYU], { startTimings: KIRYU.startTimings });
     await page.goto(`/race/${raceIdOf(KIRYU)}`);
-    await page.getByRole("tab", { name: "イン崩れ" }).click({ timeout: 20000 });
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click({ timeout: 20000 });
     const tab = page.locator(".in-caution-tab");
     await expect(tab).toBeVisible();
     await expect(tab.locator(".turn-pattern-hit-tag")).toHaveCount(0);

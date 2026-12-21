@@ -100,6 +100,12 @@
 
 .venue-tide-url {
   overflow-wrap: anywhere;
+  /* 既定のリンクの青はダークの背景で約1.4:1 になり読めない（ファン評価 12/4）。意味トークンの色に */
+  color: var(--brand-accent-primary);
+}
+
+.venue-tide-adjusted__line {
+  display: block;
 }
 
 .venue-tide-today {

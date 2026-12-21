@@ -2,6 +2,7 @@ import ScopeTable from "./ScopeTable";
 import ClassLineup from "./ClassLineup";
 import { ROUND_LABEL, restClassCounts } from "../../../utils/assistModel";
 import { ASSIST_COPY } from "../../../data/thinkingAssistCopy";
+import { POOL } from "../../../data/glossaryPeriods";
 
 /** RoughSheet の導入部（説明・級の並び・範囲の表）。出力は元の RoughSheet のまま */
 export default function RoughSheetIntro({
@@ -50,6 +51,11 @@ export default function RoughSheetIntro({
         classes={classes}
         lineup={lineup}
       />
+      {/* 件数の札の下に期間の1行（M2。シートは押して開く説明の面なので「?」の中と同じ扱い、取りまとめ 12/12）。
+          級の並び・類似レース・会場・注意度の帯はどれも 2019/4/1〜前日（scripts/ml/analogy/v16_morning.py の POOL_FROM、inCautionConfig.js の from） */}
+      <p className="ta-note" data-testid="rough-sheet-period">
+        {POOL}
+      </p>
     </>
   );
 }

@@ -6,7 +6,7 @@
  * 知らない card を含む保存に足す・外す・並べ替えても残る、保存が無い人が足すと既定（6つ）＋1つ、旧 id の読み替え。
  */
 import {
-  LAYOUT_LIMIT, addItem, itemKey, layoutKey, moveItem, normalizeLayout, parseLayout,
+  addItem, itemKey, layoutKey, moveItem, normalizeLayout, parseLayout,
   pruneItems, removeItem, serializeLayout,
 } from "../../src/pure/indicatorLayout.js";
 import { MY_CATALOG, MY_DEFAULT_ITEMS, MY_PARTS, MY_SCENE } from "../../src/pure/myParts.js";
@@ -26,10 +26,9 @@ const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRace
 
 // キーと既定
 check("キーは boatai-user:layout:my（boatai: でない）", layoutKey(MY_SCENE) === "boatai-user:layout:my");
-check("上限は12", LAYOUT_LIMIT === 12);
 check("既定は 締切→注意度→SG・G1→☆選手の出走→勝率の変化→今日の開催", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
-// 10種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）
-check("部品は10種", Object.keys(MY_PARTS).length === 10);
+// 19種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）＋今日の会場の傾向（design.md §8 の9、12/20）＋AI予想の2部品（外枠が絡みやすいレース・今日走る新人、12/20）＋選手の部品6つ（順位・今節・期別の推移・直近10走・調子・近況ニュース、12/20）
+check("部品は19種", Object.keys(MY_PARTS).length === 19);
 check("見立ては注意度だけ", equal(Object.keys(MY_PARTS).filter((c) => MY_PARTS[c].judgement), ["my.todayInCaution"]));
 
 // 読む: 5つの状態＋空
@@ -70,8 +69,6 @@ check("気になるレースが全部過ぎたら部品ごと描かない → em
 for (const raceIds of [[], ["2026-12-01-25-01"], ["2026-12-01-01-13"], ["2026-12-01-01-03", "2026-12-01-01-03"], Array.from({ length: 11 }, (_, i) => `2026-12-01-01-${String(i + 1).padStart(2, "0")}`)]) {
   check(`気になるレースの形が違えば描かない: ${raceIds.length}件`, read(save([{ card: "race.pins", params: { raceIds } }])).status === "empty");
 }
-const thirteen = Array.from({ length: 13 }, (_, i) => ({ card: "racer.courseStats", params: { racerId: 4000 + i } }));
-check("13個の保存でも描くのは12個", read(save(thirteen)).items.length === 12);
 const savedRaw = read(save([{ card: "my.formRanking" }]));
 check("読んでも保存の文字列を作り直さない（parse は生の items をそのまま）",
   equal(parseLayout(save([{ card: "future.part", params: { z: [1] } }]), MY_SCENE).items, [{ card: "future.part", params: { z: [1] } }]) && savedRaw.status === "saved");
@@ -82,9 +79,6 @@ check("保存が無い人が足すと既定（6つ）＋1つ", added.result === 
 check("同じ部品と主語は足さない（exists）", addItem(added.items, { card: "racer.courseStats", params: { racerId: 4320 } }, MY_CATALOG, TODAY).result === "exists");
 check("形の違う item は足さない（invalid）", addItem([], { card: "venue.courseFirstRate", params: { venueCode: 0 } }, MY_CATALOG, TODAY).result === "invalid" &&
   addItem([], { card: "future.part" }, MY_CATALOG, TODAY).result === "invalid");
-const twelveRaw = [{ card: "future.part" }, ...thirteen.slice(0, 11)];
-const limited = addItem(twelveRaw, { card: "my.formRanking" }, MY_CATALOG, TODAY);
-check("上限は生の items で数える（知らない card を含めて12なら足さない）", limited.result === "limit" && limited.items.length === 12);
 const withUnknown = [{ card: "future.part", params: { a: 1 } }, { card: "my.favoriteRuns" }];
 const addedKeep = addItem(withUnknown, { card: "my.formRanking" }, MY_CATALOG, TODAY);
 check("知らない card を含む保存に足しても残る", equal(addedKeep.items, [...withUnknown, { card: "my.formRanking" }]));

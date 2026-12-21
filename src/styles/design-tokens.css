@@ -120,9 +120,16 @@
      （scripts/maintenance/check-token-contrast.js で検証済み） */
   --surface-page: var(--ryujin-ivory-600);
   --surface-card: var(--ryujin-ivory-100);
+  /* カードの中の帯（節の見出し・「全体」）の面。ライトはページ面、ダークは行（カード面）より1段明るい
+     （カード面に白を12%混ぜた色。check-token-contrast.js が color-mix を読めないので hex で書く） */
+  --surface-band: var(--surface-page);
   --border-hairline: var(--ryujin-ivory-300);
   --text-primary: var(--color-gray-900);
   --text-secondary: var(--color-gray-600);
+  /* 少ない走数（30走未満等）で値を薄くする字（.is-muted・小標本）。--text-secondary は本文とライトで 2.4:1・ダークで 1.4:1 しか
+     差が無く、薄くしたと分からなかった（オーナー 2026-12-09）。背景に 4.5:1 以上を保ち、本文との差を広げる
+     （ライト: 灰500 と 600 を 8:2 で混ぜた色。check-token-contrast.js が color-mix を読めないので hex で書く。ページの地に 4.7:1・カードに 4.9:1・本文と 3.4:1。ダーク: 灰400、地に 5.8:1・本文と 2.5:1） */
+  --text-muted: #5e6e84;
   --brand-accent-primary: var(--ryujin-gold-800);
   --brand-accent-secondary: var(--ryujin-silver-700);
   /* 6艇の中の最良値の強調（金の薄い塗りと枠。docs/design/race-detail-ui-unify R1）。
@@ -131,6 +138,9 @@
      不透明。以前は濃い金（ライト #6b500f）の14%・40%で、ライトでは茶・灰に見え「金」と読めなかった */
   --ind-best-bg: color-mix(in srgb, var(--ryujin-gold-500) 20%, transparent);
   --ind-best-ring: var(--brand-accent-primary);
+  /* 押して選んだ艇の地（M 規則3、design-system.md 決まり3。.ind-selected）。ダークは 6% だと押していない灰の地より
+     弱く見えたので 12%（審査 2026-12-07） */
+  --ind-selected-bg: color-mix(in srgb, var(--text-primary) 6%, transparent);
   /* 基準に届く・良いセルの薄い緑の塗り（R2）。--color-success-text から作るので、
      ダークでは同じ要素の上で明るい緑に切り替わる */
   --color-success-bg: color-mix(
@@ -220,6 +230,14 @@
   --font-size-6xl: 2rem; /* 32px - 特大見出し: 17回使用 */
   --font-size-7xl: 2.5rem; /* 40px - ヒーロー: 13回使用 */
   --font-size-8xl: 3rem; /* 48px - 超大見出し: 8回使用 */
+
+  /* PC（1200px 以上）の字の段（オーナー承認 2026-12-09「PC の全ての画面で文字が小さい」。旧 2026-12-05 は注13・本文15・数字17）:
+     注 14・本文 16・表の数字 18px。PC では 13px 未満を使わない。小さい側の値は下の @media で全ページ一斉に差し替える */
+  --font-size-pc-note: 0.875rem; /* 14px - 注・凡例・補足 */
+  --font-size-pc-body: 1rem; /* 16px - 本文 */
+  --font-size-pc-num: 1.125rem; /* 18px - 表の数字 */
+  /* 表の最小の字: スマホ・タブレット（1199px 以下）は 11px、PC は 2xs の 13px（オーナー 2026-12-16。表の字の段） */
+  --font-size-table-min: max(var(--font-size-2xs), 0.6875rem);
 
   /* フォントウェイト */
   --font-weight-normal: 400;
@@ -355,6 +373,22 @@
   --breakpoint-2xl: 1536px;
 }
 
+/* PC（1200px 以上）の字の段を全ページの共通の値に当てる（オーナー承認 2026-12-09）。
+   ページごとの差し替えはやめ、ここ1か所にする（ページを足しても漏れない）。
+   2xs は xs より1段小さい 13px に残す（タブの補足・表の見出し・札が本体と同じ大きさになるのを避ける、visual-designer 12/9）。
+   見出し（2xl 以上）は変えない */
+@media (min-width: 1200px) {
+  :root {
+    --font-size-2xs: 0.8125rem; /* 13px */
+    --font-size-xs: var(--font-size-pc-note); /* 14px */
+    --font-size-sm: 0.9375rem; /* 15px */
+    --font-size-base: var(--font-size-pc-body); /* 16px */
+    --font-size-md: var(--font-size-pc-body); /* 16px */
+    --font-size-lg: 1.0625rem; /* 17px */
+    --font-size-xl: var(--font-size-pc-num); /* 18px */
+  }
+}
+
 /**
  * Layer 3: テーマ層
  * docs/adr/0016-ryujin-radar-theme-state-management.md 参照
@@ -365,9 +399,11 @@
 [data-theme="dark"] {
   --surface-page: var(--ryujin-navy-600);
   --surface-card: var(--ryujin-navy-100);
+  --surface-band: #304259;
   --border-hairline: var(--ryujin-navy-300);
   --text-primary: var(--color-gray-50);
   --text-secondary: var(--color-gray-300);
+  --text-muted: var(--color-gray-400);
   --brand-accent-primary: var(--ryujin-gold-500);
   --brand-accent-secondary: var(--ryujin-silver-500);
   --podium-bronze-text: var(--color-bronze);
@@ -381,14 +417,17 @@
   /* ダークでは金を半透明で紺に混ぜると灰緑に見えた。暗い金の不透明な地にする。地の上の緑・赤の文字
      （調子の↑↓等）が 4.5:1 を割らない暗さ（2026-10-04 ユーザー判断、BOA-711） */
   --ind-best-bg: color-mix(in srgb, var(--ryujin-gold-500) 20%, #160f03);
+  --ind-selected-bg: color-mix(in srgb, var(--text-primary) 12%, transparent);
 }
 
 [data-theme="light"] {
   --surface-page: var(--ryujin-ivory-600);
   --surface-card: var(--ryujin-ivory-100);
+  --surface-band: var(--surface-page);
   --border-hairline: var(--ryujin-ivory-300);
   --text-primary: var(--color-gray-900);
   --text-secondary: var(--color-gray-600);
+  --text-muted: #5e6e84;
   --brand-accent-primary: var(--ryujin-gold-800);
   --brand-accent-secondary: var(--ryujin-silver-700);
   --podium-bronze-text: #8f5419;
@@ -398,9 +437,11 @@
   :root:not([data-theme="light"]) {
     --surface-page: var(--ryujin-navy-600);
     --surface-card: var(--ryujin-navy-100);
+    --surface-band: #304259;
     --border-hairline: var(--ryujin-navy-300);
     --text-primary: var(--color-gray-50);
     --text-secondary: var(--color-gray-300);
+    --text-muted: var(--color-gray-400);
     --brand-accent-primary: var(--ryujin-gold-500);
     --brand-accent-secondary: var(--ryujin-silver-500);
     --podium-bronze-text: var(--color-bronze);
@@ -414,5 +455,6 @@
     /* ダークでは金を半透明で紺に混ぜると灰緑に見えた。暗い金の不透明な地にする。地の上の緑・赤の文字
        （調子の↑↓等）が 4.5:1 を割らない暗さ（2026-10-04 ユーザー判断、BOA-711） */
     --ind-best-bg: color-mix(in srgb, var(--ryujin-gold-500) 20%, #160f03);
+    --ind-selected-bg: color-mix(in srgb, var(--text-primary) 12%, transparent);
   }
 }

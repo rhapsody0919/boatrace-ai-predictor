@@ -13,8 +13,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useLocalizedPath } from "../hooks/useLocalizedPath";
-import { isInCautionEnabled } from "../config/featureFlags";
 import { getRaceStageBadge } from "../constants/raceStageConfig";
 import {
   raceNumberLabel,
@@ -25,7 +23,11 @@ import {
   moreButtonVenues,
   UPCOMING_MOBILE_VISIBLE,
 } from "../pure/upcomingDeadlineRaces";
+import { getTodayJST } from "../utils/dateUtils";
 import InCautionBadge from "./race/InCautionBadge";
+import OuterAlertBadges from "./race/OuterAlertBadges";
+import { useOuterAlertBoats } from "../hooks/useOuterAlertBoats";
+import { useRaceLink } from "../hooks/useRaceLink";
 import "./UpcomingDeadlineRaces.css";
 
 const FINAL_BADGE = getRaceStageBadge("優勝戦");
@@ -46,20 +48,28 @@ function moreLabel(t, rows) {
   );
 }
 
-function RaceRow({ row, hidden, showCaution }) {
+function RaceRow({ row, hidden }) {
   const { t } = useTranslation();
-  const localize = useLocalizedPath();
+  // 行き先はレース詳細（/my の中ではマイボードのレースボード。useRaceLink）
+  const link = useRaceLink()(row.raceId);
+  // 5号艇・6号艇アラートの札（「崩れやすい」の隣、オーナー 12/20）。日ごとに1回の取得を全行で共有する
+  const alertBoats = useOuterAlertBoats(row.raceId);
   return (
     <li
       className={`upcoming-deadline__item${hidden ? " upcoming-deadline__item--more" : ""}`}
     >
       <Link
-        to={localize(`/race/${row.raceId}`)}
+        to={link.to}
+        state={link.state}
         className="upcoming-deadline__link"
       >
         <span className="upcoming-deadline__top">
-          <span className="upcoming-deadline__race" translate="no">
-            {t(`venues.${row.venueCode}`)} {raceNumberLabel(row.raceNo)}
+          <span className="upcoming-deadline__race-group">
+            <span className="upcoming-deadline__race" translate="no">
+              {t(`venues.${row.venueCode}`)} {raceNumberLabel(row.raceNo)}
+            </span>
+            {/* 札は会場・R の隣（下の段は選手名が札に押し潰された。ファン評価）。両方は1枚 */}
+            <OuterAlertBadges boats={alertBoats} />
           </span>
           <span className="upcoming-deadline__time">
             <span className="upcoming-deadline__time-label">
@@ -102,16 +112,22 @@ function RaceRow({ row, hidden, showCaution }) {
               )}
             </span>
           )}
-          {showCaution && row.cautionHigh && <InCautionBadge level="high" />}
+          {row.cautionHigh && <InCautionBadge level="high" />}
         </span>
       </Link>
     </li>
   );
 }
 
+// この時刻より後は締切前のレースが残らない（ミッドナイトの最終の締切は 22:45、録画 2026-12-05 等で確かめた）。
+// 読み込み中に高さを取っても、着いた後に節ごと消えて下のカードが約300px 上へ詰まった（GSC のモバイルの CLS 不良、
+// 2026-12-09 の 23時台に本番の 375px で 0.15）ので、この後は取らない。ミッドナイトの無い日の 20:45〜22:50 は残る
+const NO_UPCOMING_AFTER = "22:50";
+
 export default function UpcomingDeadlineRaces({ venuesData, nowHHMM, loading }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  if (loading && nowHHMM >= NO_UPCOMING_AFTER) return null;
   if (loading) {
     return (
       <div
@@ -120,9 +136,8 @@ export default function UpcomingDeadlineRaces({ venuesData, nowHHMM, loading }) 
       />
     );
   }
-  const rows = pickUpcomingDeadlineRaces(venuesData, nowHHMM);
+  const rows = pickUpcomingDeadlineRaces(venuesData, nowHHMM, { today: getTodayJST() });
   if (rows.length === 0) return null;
-  const showCaution = isInCautionEnabled();
   const hasMore = rows.length > UPCOMING_MOBILE_VISIBLE;
   return (
     <section
@@ -138,7 +153,6 @@ export default function UpcomingDeadlineRaces({ venuesData, nowHHMM, loading }) 
             key={row.raceId}
             row={row}
             hidden={i >= UPCOMING_MOBILE_VISIBLE}
-            showCaution={showCaution}
           />
         ))}
       </ul>

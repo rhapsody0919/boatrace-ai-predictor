@@ -11,10 +11,10 @@ import { cautionVisibleEvent } from "../../../utils/cautionEvents";
  * 「このレースは堅い？荒れる？」の枠（FW-22、screens S-1 A）。2本の小さいバー（1号艇の1着・万舟）と
  * 級の並びの絵＋件数。押すと材料のシート（TC-R1）
  * 枠の下に、呼び名「全国・級の並びが同じ」の今日の値の例と注記（2026-10-08 ユーザー決定）
- * BOA-822（inCautionMode、機能フラグの側）: 1着のバーはイン崩れ注意度の裏返し（rough.inCaution、roughWithInCaution）。
+ * BOA-822: 1着のバーはイン崩れ注意度の裏返し（rough.inCaution、roughWithInCaution）。
  * 1着と万舟で数えた範囲が違うので、件数は行ごとに範囲の名前と並べ、枠の下に裏返しの1行（承認モック mock/4-assist-375.png (a)）
  * termSlot: 裏返しの1行の後の「?」（勝率差）。枠はボタンなので名前の横に置けない。シートの文脈の中の呼び手だけが渡す
- * @param {{rough: object|null, scope: object|null, lineup: object[]|null, classes: string[]|null, status: string, onOpen: () => void, inCautionMode?: boolean, termSlot?: import("react").ReactNode}} props
+ * @param {{rough: object|null, scope: object|null, lineup: object[]|null, classes: string[]|null, status: string, onOpen: () => void, termSlot?: import("react").ReactNode}} props
  */
 export default function RoughCard({
   rough,
@@ -23,7 +23,6 @@ export default function RoughCard({
   classes,
   status,
   onOpen,
-  inCautionMode = false,
   raceId = null,
   termSlot = null,
 }) {
@@ -36,7 +35,7 @@ export default function RoughCard({
   const ic = rough?.inCaution ?? null;
   // 注意度の裏返しの1着のバーが画面に入ったら、レースごとに1回 caution_visible（BOA-822 task 27、assist_rough）
   const visibleRef = useVisibleOnce(
-    inCautionMode && ic && raceId ? `assist_rough|${raceId}` : null,
+    ic && raceId ? `assist_rough|${raceId}` : null,
     () => {
       const ev = cautionVisibleEvent({
         surface: "assist_rough",
@@ -62,11 +61,8 @@ export default function RoughCard({
       {rough && (
         <RoughCardButton
           rough={rough}
-          scope={scope}
           lineup={lineup}
-          round={round}
           onOpen={onOpen}
-          inCautionMode={inCautionMode}
           b1Scope={b1Scope}
           classScope={classScope}
         />
@@ -77,7 +73,6 @@ export default function RoughCard({
         classes={classes}
         counts={counts}
         status={status}
-        inCautionMode={inCautionMode}
         ic={ic}
         termSlot={termSlot}
       />

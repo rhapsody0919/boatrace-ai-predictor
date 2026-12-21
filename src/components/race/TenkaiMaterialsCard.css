@@ -1,0 +1,37 @@
+.tenkai-card { min-width: 0; }
+.tenkai-sub, .tenkai-foot, .tenkai-note { margin: 0 0 var(--spacing-2, 0.5rem); font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); overflow-wrap: anywhere; }
+.tenkai-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 var(--spacing-1, 0.25rem); font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
+.tenkai-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+.tenkai-tick-legend { display: inline-block; width: 2px; height: 12px; margin-right: 4px; vertical-align: -2px; background: var(--text-primary); border-radius: 1px; }
+.tenkai-rows { list-style: none; margin: 0; padding: 0; }
+.tenkai-group { list-style: none; display: flex; justify-content: space-between; margin: var(--spacing-3, 0.75rem) 0 0; padding-top: var(--spacing-2, 0.5rem); border-top: 1px solid var(--border-hairline); font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
+.tenkai-row { padding: var(--spacing-2, 0.5rem) 0; border-bottom: 1px solid var(--border-hairline); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.tenkai-r1 { display: flex; align-items: center; gap: var(--spacing-2, 0.5rem); min-width: 0; }
+.tenkai-name { font-weight: var(--font-weight-semibold); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tenkai-course { font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); white-space: nowrap; }
+.tenkai-value { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--spacing-1, 0.25rem); margin: 0; }
+.tenkai-value b { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); }
+.tenkai-value small { font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
+.tenkai-track { position: relative; height: 10px; margin: var(--spacing-2, 0.5rem) 0 0; background: var(--surface-page); border-radius: 5px; }
+.tenkai-seg { position: absolute; top: 0; height: 10px; min-width: 3px; box-shadow: inset -2px 0 0 var(--surface-card, transparent); }
+.tenkai-tick { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--text-primary); border-radius: 1.5px; box-shadow: 0 0 0 1px var(--surface-card, transparent); }
+.tenkai-r2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--spacing-3, 0.75rem); margin: var(--spacing-1, 0.25rem) 0 0; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
+.tenkai-breakdown { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.tenkai-row.is-muted .tenkai-value b { color: var(--text-muted); }
+/* 30走未満は色を保ったまま斜線にする（透明度を下げるとダークで別の色に見える） */
+.tenkai-row.is-muted .tenkai-seg { background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--surface-card, transparent) 3px 5px) !important; }
+@media (min-width: 1200px) {
+  .tenkai-row { display: grid; grid-template-columns: minmax(180px, 220px) 1fr; column-gap: var(--spacing-4, 1rem); align-items: start; }
+  .tenkai-row > .tenkai-r1 { grid-row: 1 / span 4; }
+  .tenkai-row > :not(.tenkai-r1) { grid-column: 2; max-width: 640px; }
+  .tenkai-row > .tenkai-value { justify-content: flex-start; }
+}
+.tenkai-mrow { display: block; margin-top: var(--spacing-1, 0.25rem); }
+.tenkai-nowrap { white-space: nowrap; }
+.tenkai-mlabel { display: block; margin-bottom: 2px; line-height: 1.2; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); white-space: nowrap; }
+.tenkai-mtrack { position: relative; flex: 1; height: 6px; background: var(--surface-page); border-radius: 3px; outline: 1px solid var(--border-hairline); }
+.tenkai-mtrack .tenkai-seg { height: 6px; }
+.tenkai-tickrow { position: relative; height: 1.25rem; margin-top: 2px; }
+.tenkai-ticklabel { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; font-size: var(--font-size-xs, 0.75rem); color: var(--text-primary); }
+.tenkai-group { white-space: normal; }
+.tenkai-track { outline: 1px solid var(--border-hairline); }

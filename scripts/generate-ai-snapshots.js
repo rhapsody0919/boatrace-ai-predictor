@@ -10,6 +10,8 @@
  *   各指標の定義だけを src/data/morningDigestCopy.js（画面と共有）から生成する
  * - 選手ページ（BOA-848）: ブログと同じ方式（dist/ を描いて保存）。sitemap に載る選手だけ、
  *   本番のビルドだけで作る（scripts/lib/racerSnapshotPlan.js）。ページが本番 DB を anon で読む
+ * - /ai-prediction（AI予想の仕組みと成績）: ブログと同じ方式（dist/ を描いて保存）。固定の節だけの画面なので
+ *   ライブ API に依らない。文は画面から取るので、片方だけ古くならない
  * - 翻訳記事とブログ一覧（BOA-848 第2段、ADR 0089 追記）: ブログと同じ方式。翻訳記事は blogPostsEn・
  *   blogPostsZhTw・blogPostsKo に載る記事の /{lang}/blog/{id}、一覧は /blog と /{lang}/blog。
  *   一覧の NEW の印は描いた時点の日付で決まるので外して保存する（ビルドから日が経つと人の画面と食い違うため）
@@ -320,6 +322,21 @@ ${sections}
   console.log("✓ /today スナップショット生成完了");
 }
 
+/** /ai-prediction（保存先は ai-snapshots/ai-prediction.html）。画面の h1 が出てから描く */
+async function generateAiPredictionSnapshot(openPage, baseUrl) {
+  // 失敗はブログ・選手ページの結果に影響させない。止まったら status に残し、ビルドは継続する
+  try {
+    return await generateRenderedPages(openPage, baseUrl, {
+      label: "AI予想の仕組みと成績",
+      items: [{ key: "ai-prediction", url: "/ai-prediction", file: "ai-prediction.html" }],
+      waitSelector: ".ai-pred h1",
+    });
+  } catch (err) {
+    console.error("⚠️ /ai-prediction のスナップショット生成が途中で止まりましたが、ビルドは継続します:", err.message);
+    return { total: null, failed: [], fatalError: err.message };
+  }
+}
+
 // ブログ記事（ja）・翻訳記事・ブログ一覧を描く関数（scripts/aiSnapshots/runSteps.js の generateBlogFamily が順に呼ぶ）
 const BLOG_STEPS = {
   generateBlogSnapshots,
@@ -345,6 +362,7 @@ export async function main() {
   let translatedResult = null;
   let listResult = null;
   let chartPngResult = null;
+  let aiPredictionResult = null;
   const { relaunches, fatalError } = await withSnapshotBrowser(
     DIST_DIR,
     async (openPage, baseUrl) => {
@@ -355,6 +373,8 @@ export async function main() {
           baseUrl,
           BLOG_STEPS,
         ));
+        // Preview では印のあるコミットだけで作る（ブログと同じ計画。費用のため）
+        aiPredictionResult = await generateAiPredictionSnapshot(openPage, baseUrl);
       }
       chartPngResult = await exportChartPngsSafely(openPage, baseUrl, {
         root: ROOT,
@@ -380,6 +400,7 @@ export async function main() {
   if (racerResult) addRacerStatus(status, racerResult);
   if (translatedResult) addTranslatedStatus(status, lines, translatedResult);
   if (listResult) addSnapshotGroup(status, lines, "blogList", listResult);
+  if (aiPredictionResult) addSnapshotGroup(status, lines, "aiPrediction", aiPredictionResult);
   if (chartPngResult) addChartPngStatus(status, lines, chartPngResult);
 
   writeFileSync(

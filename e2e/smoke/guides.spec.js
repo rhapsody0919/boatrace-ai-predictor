@@ -2,7 +2,7 @@
 import { test, expect } from "../fixtures.js";
 
 // BOA-505: 各言語の入門ガイドもタブの名前と並び順を載せる。名前は raceTabs.* の訳と一致させる
-// 並びは1日の流れの順、龍神ソナーとイン崩れは別のタブ（導線の直し 2026-12。前は「AI予想」1つの古い一覧のまま通っていた）
+// 並びは1日の流れの順、龍神ソナーとイン崩れは別のタブ（導線の直し 2026-12。前は「AI予想」1つの古い一覧のまま通っていた）。会場は今節の後（2026-12-15）
 test.describe("各言語ガイドがレース詳細のタブ構成に追随している（BOA-505）", () => {
   const CASES = [
     [
@@ -12,6 +12,7 @@ test.describe("各言語ガイドがレース詳細のタブ構成に追随し�
         "Lane Stats",
         "Motor",
         "This Series",
+        "Venue",
         "Ryujin Sonar",
         "Lane-1 Upset",
         "Just Before",
@@ -26,6 +27,7 @@ test.describe("各言語ガイドがレース詳細のタブ構成に追随し�
         "艇號別資訊",
         "馬達",
         "本梯次",
+        "賽場",
         "龍神聲納",
         "1號位失守",
         "臨場資訊",
@@ -40,6 +42,7 @@ test.describe("各言語ガイドがレース詳細のタブ構成に追随し�
         "번호별 정보",
         "모터",
         "이번 시리즈",
+        "경기장",
         "용신 소나",
         "1코스 이변",
         "직전 정보",
@@ -71,7 +74,7 @@ test.describe("静的ガイドがレース詳細のタブ構成に追随して�
     "モーター",
     "今節",
     "龍神ソナー",
-    "イン崩れ",
+    "AI予想", // 2026-12-16 にタブ名を「イン崩れ」から「AI予想」へ（ja）
     "直前情報",
     "オッズ",
     "結果",
@@ -132,7 +135,7 @@ test.describe("静的ガイドがレース詳細のタブ構成に追随して�
     const text = await answer.innerText();
     expect(text).toContain("\n");
     expect(text).toContain("【基本情報】");
-    expect(text).toContain("【イン崩れ】");
+    expect(text).toContain("【AI予想】");
   });
 
   test("旧UIの文言が /faq に残っていない", async ({ page }) => {

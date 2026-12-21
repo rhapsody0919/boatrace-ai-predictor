@@ -13,11 +13,13 @@ import { parseRaceId } from "../utils/raceId";
 /**
  * @param {string} raceId
  * @param {boolean} enabled 深掘りを開いているか
- * @returns {{board: {status: string, data: object|null, retry: () => void}, players: Array<{boat: number, racerId: number}>}}
+ * @returns {{board: {status: string, data: object|null, retry: () => void}, players: Array<{boat: number, racerId: number}>,
+ *   playersLoading: boolean, playersError: string|null}} playersError は useDatePredictions の error（取得失敗は FETCH_FAILED_ERROR）。
+ *   players が空でも、読み込み中・失敗・そのレースが無い、を呼び手が見分けられる
  */
 export function useAssistMeetBoard(raceId, enabled) {
   const parsed = parseRaceId(raceId);
-  const { races } = useDatePredictions(parsed?.date);
+  const { races, loading: playersLoading, error: playersError } = useDatePredictions(parsed?.date);
   const players = useMemo(
     () =>
       (races.find((r) => r.raceId === raceId)?.players ?? [])
@@ -30,5 +32,5 @@ export function useAssistMeetBoard(raceId, enabled) {
     () => getMeetScoreboard(raceId, parsed.venueCode),
     Boolean(parsed) && enabled,
   );
-  return { board, players };
+  return { board, players, playersLoading, playersError };
 }

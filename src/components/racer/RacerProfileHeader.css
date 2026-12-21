@@ -42,6 +42,15 @@
 }
 
 /* 「イン屋」の札（BOA-1422）。押せる高さは 44px */
+/* 札の根拠の事実（前付け N走中n走）。レース詳細の出走6艇と同じ字の大きさ */
+.racer-profile-header-inya-facts {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
 .racer-profile-header-inya {
   display: inline-flex;
   align-items: center;

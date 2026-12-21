@@ -11,6 +11,8 @@
  */
 
 export const RACE_TAB_PARAM = "tab";
+// レース詳細の見出し等、タブの外の部品からタブを開く依頼の合図（window の CustomEvent、detail.id がタブ）
+export const OPEN_RACE_TAB_EVENT = "boatai:open-race-tab";
 export const RACE_BOAT_PARAM = "boat";
 // 龍神ソナーの中の切り替え（差がつく材料／類似レース／展開シナリオ）。投稿などから直接開くためのもので、
 // 読むだけで書き戻さない（2026-10-08 D3）

@@ -89,7 +89,7 @@ export function buildPeriodRows(rows) {
  * 平均スタート順位は合算の妥当性を確かめていないので出さない
  * @returns {{ periods: object[], courses: object[] } | null} 行が無ければ null
  */
-export function buildCourseRows(rows, periods = COURSE_SUM_PERIODS) {
+export function buildCourseRows(rows, periods = COURSE_SUM_PERIODS, { showFew = false } = {}) {
   const used = [...(rows ?? [])]
     // 出走があり、コース別の列が入っている期だけを数える
     .filter(
@@ -125,14 +125,15 @@ export function buildCourseRows(rows, periods = COURSE_SUM_PERIODS) {
         stN += stRuns;
       }
     }
-    const show = entries >= COURSE_RATE_MIN_ENTRIES;
+    // showFew: 10走未満も率を出す（/my・枠別の6艇の表。一覧の決まり＝少ない走数も走数つき・灰の字）。reliability は "none" のまま
+    const show = showFew ? entries > 0 : entries >= COURSE_RATE_MIN_ENTRIES;
     const [p1, p2, p3] = placeCounts;
     return {
       course: c,
       wins: p1,
       entries,
       // reliability: none（出さない）/ reference（参考）/ firm
-      reliability: !show
+      reliability: entries < COURSE_RATE_MIN_ENTRIES
         ? "none"
         : entries < COURSE_RATE_FIRM_ENTRIES
           ? "reference"

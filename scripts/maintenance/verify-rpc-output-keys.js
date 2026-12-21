@@ -266,6 +266,57 @@ function reportBaselineKeys(data, venueCode, applied) {
   return failed;
 }
 
+// 233: get_course_rate_baseline(p_race_date)・get_waku_nari_baseline(p_race_date, p_venue_code) の jsonb の形
+const RATE_BASELINE_CELL_KEYS = [
+  "entries",
+  "wins",
+  "top2",
+  "top3",
+  "winRate",
+  "top2Rate",
+  "top3Rate",
+];
+const WAKU_NARI_CELL_KEYS = ["entries", "same", "rate"];
+
+/** 233 の読み手2つを検証日で呼び、キーを確かめる。失敗したかを返す（台帳で未適用なら WARN） */
+async function checkCourseDailyCountsReaders(date) {
+  const applied = isMigrationApplied(233);
+  const report = (label, items, keys) =>
+    reportMigrationKeys(label, items, keys, 233);
+  let failed = false;
+  const calls = [
+    ["get_course_rate_baseline", { p_race_date: date }],
+    ["get_waku_nari_baseline", { p_race_date: date, p_venue_code: null }],
+  ];
+  for (const [fn, args] of calls) {
+    const { data, error } = await supabase.rpc(fn, args);
+    console.log(`${fn}（${date}）`);
+    if (error) {
+      console.log(
+        `  [${applied ? "FAIL" : "WARN"}] 呼び出しに失敗: ${error.message}`,
+      );
+      failed = applied || failed;
+      continue;
+    }
+    const cells =
+      fn === "get_course_rate_baseline"
+        ? BASELINE_COURSES.map((c) => data?.national?.[c])
+        : [...BASELINE_COURSES.map((c) => data?.byBoat?.[c]), data?.all];
+    failed = report("最上位", [data], ["from", "to"]) || failed;
+    failed =
+      report(
+        fn === "get_course_rate_baseline"
+          ? "national（6コース）"
+          : "byBoat（6枠）と all",
+        cells,
+        fn === "get_course_rate_baseline"
+          ? RATE_BASELINE_CELL_KEYS
+          : WAKU_NARI_CELL_KEYS,
+      ) || failed;
+  }
+  return failed;
+}
+
 /** 入れ子の1か所（result・weather 等）の検査。weather が空なら未検証を返す */
 function checkNestedOne(races, { path, keys }, migration109Applied) {
   const items = collectNested(races, path);
@@ -400,6 +451,7 @@ async function main() {
   }
 
   failed = (await checkCourseWinRateBaseline(date)) || failed;
+  failed = (await checkCourseDailyCountsReaders(date)) || failed;
 
   if (failed) {
     console.error(

@@ -1,6 +1,7 @@
 // 旧 e2e/smoke.spec.js から切り出しスクリプトで移した（CI02。題・中身は元のまま、import の相対の字だけ1段深くした）
 import { test, expect, e2eTodayJST, fetchRecorded } from "../fixtures.js";
 import { HIT_RACES_FIXED_DATE } from "../layout/helpers.js";
+import { routeFreshNews } from "../racer-fresh-news.js";
 
 /**
  * 分析ツールが読む「今日」の races（開催会場・本日のレース・好調/不調ランキングの出走表）を、
@@ -140,6 +141,7 @@ test.describe("選手個別ページ（racer-news-feature）", () => {
   test("ニュース掲載済み選手のページで基本情報・ニュース・noindex解除を確認", async ({
     page,
   }) => {
+    await routeFreshNews(page);
     await page.goto("/racer/4320");
     await expect(page).toHaveTitle(/峰竜太.+龍神レーダー$/);
     await expect(page.locator(".racer-profile-header h1")).toHaveText("峰竜太");
@@ -167,7 +169,7 @@ test.describe("選手個別ページ（racer-news-feature）", () => {
   }) => {
     await serveFixedTodaysRaces(page);
     await page.goto("/winning-technique");
-    await page.click('button:has-text("勝率の変化")');
+    await page.click('button:has-text("↕️ 勝率の変化")');
     // Supabaseからのデータ取得に数秒かかるため、テーブル見出しの表示を先に待つ
     // 小見出しは「全国勝率が上がった10人」（G4 T-21 で「急上昇選手 TOP10」から改めた）
     await expect(

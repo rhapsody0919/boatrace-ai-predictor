@@ -21,7 +21,7 @@ async function open(page, terms) {
     json: terms.map(([period_year, period_no, calc_from, calc_to, n, p1, p2, p3]) => ({
       period_year, period_no, calc_from, calc_to, starts: 100,
       c1_entries: n, c1_p1: p1, c1_p2: p2, c1_p3: p3,
-      // 2コースは3期で15走（10走以上・30走未満）: 率は出すが差は出さない（点線）
+      // 2コースは3期で15走（10走以上・30走未満）: 率は出すが差・差の棒は出さない
       c2_entries: 5, c2_p1: 1,
     })),
   }));
@@ -46,13 +46,14 @@ for (const width of [375, 1440]) {
     // ▲▼ の印は外した（plan.md §14、オーナー 2026-11-30 承認）。良し悪しは色だけ、読み方は見出しの「?」
     await expect(first.locator(".compare-bar__mark")).toHaveCount(0);
     await expect(first).toContainText("平均55.2");
-    const second = table.locator("tbody tr").nth(1).locator(".compare-bar");
-    await expect(second).toHaveClass(/compare-bar--few/);
-    await expect(second.locator(".compare-bar__mark")).toHaveCount(0);
+    // 2号艇は30走未満: 率は灰の字で出し、差の棒は描かない（オーナー 2026-12-20）
+    await expect(table.locator("tbody tr").nth(1).locator(".compare-bar")).toHaveCount(0);
     await table.locator(".six-boat-course-diff-head .term-hint__button").click();
     await expect(page.locator(".term-hint__popover")).toContainText("偶然のぶれだけでは説明しにくい");
     await table.locator(".six-boat-course-diff-head .term-hint__button").click();
-    await expect(table.locator(".six-boat-course-notes")).not.toContainText("色は付けません");
+    // 注は PC（1200px 以上）では2列の下の箱、1199px 以下では表の中（オーナー承認 2026-12-12、#4760）
+    const notesBox = width >= 1200 ? page.locator(".rwit-six-notes") : table;
+    await expect(notesBox.locator(".six-boat-course-notes")).not.toContainText("色は付けません");
     // 棒は1着率の列の中に収まる（横にはみ出さない）
     const cell = await table.locator("tbody tr").nth(0).locator("td").nth(0).boundingBox();
     const bar = await first.locator(".compare-bar__track").boundingBox();

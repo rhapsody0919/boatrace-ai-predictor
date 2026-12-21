@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { BOAT_COLORS } from "../../utils/colors";
+import { BOAT_COLORS, getBoatChipBackground } from "../../utils/colors";
 import { formationStText } from "./startFormation";
 
 const W = 351;
@@ -13,12 +13,18 @@ const LINE_X = W - 56;
 // 遅い艇でも左の札（コース・艇番・「前付け」の札の右端 110）に重ならない位置で止める。艇の長さは40なので
 // 舳先は 154 以上（ST 約0.32秒より遅い艇はここで止まる。桐生 2026-09-25 1R の 0.33 が前付けの札に重なった）
 const MIN_X = 154;
-// 艇の右に置く数字（「F.04」「0.15 最速」）の幅の目安
+// 艇の右に置く数字（「F.04」「0.15」）の幅の目安と、「最速」（空白＋2字、13px）を足す分。
+// 右に置くとスリットの線をまたぐ艇（線に近い速い艇・F）は艇の左に置く。線に近い艇の数字が左に縦にそろい、
+// 線が字を横切らない（最速の艇の「最速」が絵の右端で切れ、線が数字を横切っていた。visual-designer 2026-12-12）
 const LABEL_W = 44;
+const FASTEST_W = 30;
 
 const K = "result.startFormation";
 
-/** 艇番の札（欠場は薄く） */
+/**
+ * 艇番の札（欠場は薄く）。表・一覧の正の BoatBadge と同じ丸と地の色（M 規則4、design-system.md 決まり7）。
+ * SVG の中なので BoatBadge の span は置けず、角の丸みを半分にした四角で丸を描く（rect は e2e の左端の測りが読む）
+ */
 function FormationBadge({ r, y }) {
   const color = BOAT_COLORS[r.boat] || BOAT_COLORS[1];
   return (
@@ -28,8 +34,9 @@ function FormationBadge({ r, y }) {
         y={y - 9}
         width="18"
         height="18"
-        rx="3"
-        fill={color.bg}
+        rx="9"
+        // 3・4・6号艇の濃い地は CSS の変数なので、属性でなく style で塗る
+        style={{ fill: getBoatChipBackground(r.boat) }}
         fillOpacity={r.absent ? 0.45 : 1}
         stroke="#ffffff"
         strokeOpacity=".5"
@@ -98,6 +105,7 @@ function StHull({ r, y, color, t }) {
     W - 4,
     Math.max(MIN_X, LINE_X - ((r.flying ? -r.st : r.st) / SPB) * L),
   );
+  const left = x + LABEL_W + (r.fastest ? FASTEST_W : 0) > LINE_X;
   return (
     <>
       <path
@@ -108,11 +116,11 @@ function StHull({ r, y, color, t }) {
         strokeWidth={r.flying ? 2.5 : 1}
         strokeOpacity={r.flying ? 1 : 0.6}
       />
-      {/* 数字は艇の右。右に収まらない大きな F だけ艇の左に置く */}
+      {/* 数字は艇の右。右に置くとスリットの線をまたぐときは艇の左（艇の長さ40＋間4） */}
       <text
-        x={x + LABEL_W > W ? x - 47 : x + 4}
+        x={left ? x - 44 : x + 4}
         y={y + 4}
-        textAnchor={x + LABEL_W > W ? "end" : undefined}
+        textAnchor={left ? "end" : undefined}
         className={`rr-fm-st${r.flying ? " rr-fm-flying" : ""}`}
       >
         {formationStText(r.st, r.flying)}
@@ -201,18 +209,23 @@ function LaneLines({ rows, lane }) {
  * レース結果のスタート隊形（BOA-811、承認モック docs/design/race-result-start-formation/mock）。
  * 横から見たスリット通過の並び。上が1コース、右のスリット線に近いほど早い。F は線の先に赤、出遅れは点線の艇、
  * 欠場は一番下の行に薄く。水面の色は SlitShapeIcon と同じ固定の色（ダークモードでも変えない）
- * @param {{rows: ReturnType<import("./startFormation").startFormationRows>}} props
+ * 直前情報タブのスタート展示の並びにも使う（題と説明の文だけ変える。オーナー 2026-12-15）
+ * @param {{rows: ReturnType<import("./startFormation").startFormationRows>, titleKey?: string, captionKey?: string}} props
  */
-export default function RaceStartFormation({ rows }) {
+export default function RaceStartFormation({
+  rows,
+  titleKey = `${K}.title`,
+  captionKey = `${K}.caption`,
+}) {
   const { t } = useTranslation();
   const gid = useId().replace(/:/g, "");
   const lane = (H - TOP - 26) / Math.max(rows.length, 6);
   return (
     <section className="rr-formation" aria-labelledby={`${gid}-h`}>
       <h5 className="rr-formation-title" id={`${gid}-h`}>
-        {t(`${K}.title`)}
+        {t(titleKey)}
       </h5>
-      <p className="rr-note rr-formation-caption">{t(`${K}.caption`)}</p>
+      <p className="rr-note rr-formation-caption">{t(captionKey)}</p>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="rr-formation-svg"

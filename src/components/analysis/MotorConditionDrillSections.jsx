@@ -1,20 +1,23 @@
 /** MotorConditionChart のドリルダウンの節（優勝・推移・使用履歴・部品交換）（MotorConditionChart.jsx から本文を字のまま移した） */
 import { useTranslation } from "react-i18next";
 import RacerGradeBadge from "../racer/RacerGradeBadge";
-import TrendLineChart from "./TrendLineChart";
 import MotorRateTrendChart from "./MotorRateTrendChart";
+import { exhibitionMeetPoints } from "../../pure/exhibitionMeetPoints.js";
+import { exhibitionTimeAxis } from "../../utils/chartDomain";
 import InlineFetchError from "../InlineFetchError";
 import { getTodayJST } from "../../utils/dateUtils";
 import { formatGenerationDate } from "../../utils/motorGeneration";
 import TermHintButton from "../race/TermHintButton";
 import { translatePartName } from "../race/raceIndicators";
 
-export function ChampionshipHistorySection({ championshipHistory }) {
+export function ChampionshipHistorySection({ championshipHistory, embedded = false }) {
   const { t } = useTranslation();
   return (
     <>
       <h3 className="selected-motor-heading">
         {t("analysis.motor.championshipHistoryHeading")}
+        {/* レース詳細のタブ（embedded）では、数え方の注記は見出しの「?」の中（オーナー 2026-12-15「ドリルダウンしたページも文字が多い」） */}
+        {embedded && <TermHintButton termKey="motorChampionshipHistory" explanation={t("analysis.motor.championshipHistoryNote").replace(/^💡\s*/u, "")} />}
       </h3>
       {championshipHistory.wins.length > 0 ? (
         <ul className="history-list">
@@ -36,9 +39,11 @@ export function ChampionshipHistorySection({ championshipHistory }) {
             : t("analysis.motor.championshipHistoryEmpty")}
         </div>
       )}
-      <p className="table-note">
-        {t("analysis.motor.championshipHistoryNote")}
-      </p>
+      {!embedded && (
+        <p className="table-note">
+          {t("analysis.motor.championshipHistoryNote")}
+        </p>
+      )}
     </>
   );
 }
@@ -51,17 +56,31 @@ const RATE_SERIES = [
   { key: "motor_1rate", nameKey: "legend1Short", longKey: "legend1", color: "var(--color-info-text)", runsKey: "motor_1runs" },
 ];
 
-export function RateTrendSection({ chartData, trendData, drillTallyState, firstRatedIndex, emptyKey }) {
+// 先頭の 0 を落としたとき展示タイムの図と始まりがずれる理由は、展示タイムの「?」に書く（R-141・T-13、オーナー 12/7）
+// 率の推移の「?」の頭の集計期間（plan.md §14）: 図の点の始まりと終わりの日（2025/12/17〜2026/09/28）。
+// 図の点（chartData、MM-DD）は推移（trendData.trend、年つき）の末尾の行と同じ並びなので、末尾から数えて年つきの日を引く
+function rateTrendPeriod(t, chartData, trendData) {
+  const trend = trendData?.trend ?? [];
+  if (chartData.length === 0 || trend.length < chartData.length) return undefined;
+  const slash = (date) => date.replaceAll("-", "/");
+  return t("analysis.motor.rateTrendPeriodRange", {
+    start: slash(trend[trend.length - chartData.length].date),
+    end: slash(trend[trend.length - 1].date),
+  });
+}
+
+export function RateTrendSection({ chartData, trendData, drillTallyState, emptyKey }) {
   const { t } = useTranslation();
   const has1 = chartData.some((row) => row.motor_1rate != null);
   const heading = t(has1 ? "analysis.motor.rateTrendHeadingWith1" : "analysis.motor.rateTrendHeading");
   return (
     <>
-      {/* 1着率の出どころの「?」は見出しの横（使用履歴と同じ並び）。1着率が無いときは見出しだけ */}
-      {has1 ? (
+      {/* 「?」は見出しの横（使用履歴と同じ並び）。頭に図の点の集計期間。1着率が無い図は1着率に触れない説明（M2、オーナー承認 2026-12-11）。
+          図が無いときは見出しだけ */}
+      {chartData.length > 0 ? (
         <div className="usage-history-head">
           <h3 className="selected-motor-heading">{heading}</h3>
-          <TermHintButton termKey="motorRate1Source" />
+          <TermHintButton termKey={has1 ? "motorRate1Source" : "motorRateTrend"} period={rateTrendPeriod(t, chartData, trendData)} />
         </div>
       ) : (
         <h3 className="selected-motor-heading">{heading}</h3>
@@ -86,39 +105,61 @@ export function RateTrendSection({ chartData, trendData, drillTallyState, firstR
               : t("analysis.motor.trendOfficialZeroUnknown")}
         </div>
       )}
-      {/* 先頭の 0 を落としたとき、下の展示タイムのグラフと始まりの日がずれる理由 */}
-      {firstRatedIndex > 0 && (
-        <p className="table-note">{t("analysis.motor.trendStartNote")}</p>
-      )}
     </>
   );
 }
 
-export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, emptyKey }) {
+export function ExhibitionTrendSection({ exhibitionChartData, emptyKey }) {
   const { t } = useTranslation();
+  const meets = exhibitionMeetPoints(exhibitionChartData);
+  // 縦軸は描く平均の値で作る（日ごとの値で作ると、平均の届かない帯が上下に空く。ファン評価 12/7 の2周目）
+  const axis = exhibitionTimeAxis(meets.map((p) => p.exhibition_time));
   return (
     <>
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.exhibitionTrendHeading")}
-      </h3>
+      {/* 各点の出どころ（その日の最初の展示）・上ほど速い向き・整備で変わること・率の図と始まりがずれる理由は
+          「?」へ（plan.md §14、部品 R-141・T-13）。見出しの横に並べる（率の推移・使用履歴と同じ並び） */}
+      <div className="usage-history-head">
+        <h3 className="selected-motor-heading">{t("analysis.motor.exhibitionTrendHeading")}</h3>
+        <TermHintButton termKey="motorExhibitionMeetTrend" />
+      </div>
       {exhibitionChartData.length > 0 ? (
-        <TrendLineChart
-          data={exhibitionChartData}
-          yAxisLabel={t("analysis.motor.exhibitionYAxis")}
-          yTickDecimals={2}
-          yAxisDomain={exhibitionAxis?.domain}
-          yTicks={exhibitionAxis?.ticks}
-          // 速い（小さい）ほど上。素の向きだと「線が上がった＝良くなった」と
-          // 逆に読まれる（race-detail-ui-unify FR-5、今節タブのスパークラインと同じ向き）
-          yReversed
-          tooltipFormatter={(value) => value.toFixed(2)}
+        // 率の推移と同じ共通の推移の図（右端に名前と値、押すと図の下の枠に値。R-141・T-13、オーナー 12/7）。
+        // 点は節ごとの平均（各日の値は押したときの枠の下の行。オーナー 12/7「節の平均・全幅」）。速い（小さい）ほど上（race-detail-ui-unify FR-5）
+        <MotorRateTrendChart
+          data={meets}
+          ariaLabel={t("analysis.motor.exhibitionTrendHeading")}
+          axis={axis && { lo: axis.domain[0], hi: axis.domain[1], ticks: axis.ticks }}
+          reversed
+          everyRow
+          fitWidth
+          digits={2}
+          tickDigits={2}
+          unit={t("analysis.motor.exhibitionUnit")}
+          tickUnit={t("analysis.motor.exhibitionUnit")}
+          endUnit={t("analysis.motor.exhibitionUnit")}
+          left={44}
+          right={84}
+          // 最新の節は途中のことがある（「ここまで◯日」。ファン評価 12/7 の2周目: 1日だけの節に見えた）
+          frameLabel={(start, p, md) =>
+            p === meets[meets.length - 1]
+              ? t("analysis.motor.exhibitionFrameLabelLatest", { start, n: p.n })
+              : p.n > 1
+                ? t("analysis.motor.exhibitionFrameLabel", { start, end: md(p.end), n: p.n })
+                : t("analysis.motor.exhibitionFrameLabelOneDay", { start })
+          }
+          frameDetail={(p, md) =>
+            t("analysis.motor.exhibitionFrameDays", {
+              // 日付と値の組の中で改行しない（ファン評価 12/7 の2周目）
+              list: p.days.map((d) => `${md(d.date)}\u00a0${d.exhibition_time.toFixed(2)}`).join(t("listSeparator")),
+            })
+          }
           series={[
             {
-              dataKey: "exhibition_time",
-              name: t("analysis.motor.exhibitionLegend"),
-              stroke: "var(--brand-accent-primary)",
-              // 点はレースごとの別々の値。曲線だと間に値があるように見える
-              type: "linear",
+              key: "exhibition_time",
+              name: t("analysis.motor.exhibitionLegendShort"),
+              longName: t("analysis.motor.exhibitionLegend"),
+              // 率の図の3本（金・銀・青）と別の色（ファン評価 12/7 の P3: 2連率と同じ色）
+              color: "var(--text-primary)",
             },
           ]}
         />
@@ -127,15 +168,13 @@ export function ExhibitionTrendSection({ exhibitionChartData, exhibitionAxis, em
           {t(emptyKey("analysis.motor.exhibitionTrendEmpty"))}
         </div>
       )}
-      <p className="table-note">
-        {t("analysis.motor.exhibitionTrendNote")}
-      </p>
     </>
   );
 }
 
 // 集計期間は見出しの短い札（入れ替え後）、日付の範囲と読み方は「?」（plan.md §14 の案B、オーナー 2026-11-30）
-export function UsageHistorySection({ usageHistory, usageHistoryChartData, emptyKey, generationStart = null }) {
+// 節ごとの2連率・3連率の折れ線は描かない（上の率の推移の図と2回になる。節ごとの値は下の一覧。R-140 の並存、オーナー 2026-12-08）
+export function UsageHistorySection({ usageHistory, emptyKey, generationStart = null }) {
   const { t } = useTranslation();
   // 節が無いとき（過去のレースでその時点より後の入れ替え日しか引けない等）は、期間の行を出さない
   const period = generationStart && usageHistory?.length > 0
@@ -149,39 +188,6 @@ export function UsageHistorySection({ usageHistory, usageHistoryChartData, empty
         </h3>
         <TermHintButton termKey="motorUsageHistory" period={period} />
       </div>
-      {usageHistoryChartData.length > 1 && (
-        <TrendLineChart
-          data={usageHistoryChartData}
-          yAxisLabel={t("analysis.motor.yAxis")}
-          tooltipFormatter={(value) => `${value.toFixed(1)}%`}
-          // 横軸は節の初日（M/D）。最初の節（期間の始まり）の日付を間引かず、縦軸の「0」と接しないよう左を空ける。
-          // 吹き出しには選手名も出す（オーナー 2026-11-30。選手名の斜めの横軸が凡例と重なった）
-          xInterval="preserveStartEnd"
-          xPaddingLeft={20}
-          tooltipLabelFormatter={(date, payload) => {
-            const meet = payload?.[0]?.payload;
-            if (!meet?.player) return date;
-            const span = meet.lastDate && meet.lastDate !== date ? `${date}〜${meet.lastDate}` : date;
-            return `${span} ${meet.player}${meet.grade ? `（${meet.grade}）` : ""}`;
-          }}
-          series={[
-            {
-              dataKey: "rate2",
-              name: t("analysis.motor.legend2"),
-              stroke: "var(--brand-accent-primary)",
-              // 点は選手（節）ごとの別々の値。曲線でつなぐと間に値があるように
-              // 見えるので直線にする（BOA-557）
-              type: "linear",
-            },
-            {
-              dataKey: "rate3",
-              name: t("analysis.motor.legend3"),
-              stroke: "var(--brand-accent-secondary)",
-              type: "linear",
-            },
-          ]}
-        />
-      )}
       {usageHistory.length > 0 ? (
         <ul className="history-list">
           {usageHistory.map((meet, i) => (
@@ -225,13 +231,24 @@ export function UsageHistorySection({ usageHistory, usageHistoryChartData, empty
   );
 }
 
+// 展示タイムの差（後−前）を「0.05秒速い／遅い」の事実の文に。丸めて0なら「差なし」（判定語でなく向きと大きさ）
+function exhibitionDiffText(t, diff) {
+  const sec = Math.abs(diff).toFixed(2);
+  if (Number(sec) === 0) return t("analysis.motor.partsExhibitionSame");
+  return t(diff < 0 ? "analysis.motor.partsExhibitionFaster" : "analysis.motor.partsExhibitionSlower", { sec });
+}
+
 export function PartsHistorySection({ partsHistory }) {
   const { t } = useTranslation();
   return (
     <>
-      <h3 className="selected-motor-heading">
-        {t("analysis.motor.partsHistoryHeading")}
-      </h3>
+      {/* 説明は「?」へ（plan.md §14。下に長い注を残さない） */}
+      <div className="usage-history-head">
+        <h3 className="selected-motor-heading">
+          {t("analysis.motor.partsHistoryHeading")}
+        </h3>
+        <TermHintButton termKey="motorPartsHistory" />
+      </div>
       {partsHistory.length > 0 ? (
         <ul className="history-list">
           {partsHistory.map((event, i) => (
@@ -257,13 +274,20 @@ export function PartsHistorySection({ partsHistory }) {
                   </span>
                 )}
               </span>
-              {event.interpretation && (
-                <span
-                  className={`parts-history-badge parts-history-badge-${event.interpretation}`}
-                >
-                  {t(
-                    `analysis.motor.partsInterpretation.${event.interpretation}`,
-                  )}
+              {/* 同じ節の前後のどちらかが無い交換（節の初日・最終日・今日の交換）は、差を出さない理由を書く（ファン評価 12/07） */}
+              {(event.exhibitionBefore == null || event.exhibitionAfter == null) && (
+                <span className="parts-history-exdiff">{t("analysis.motor.partsExhibitionNone")}</span>
+              )}
+              {event.exhibitionBefore != null && event.exhibitionAfter != null && (
+                // 判定語（改善・悪化）と緑・赤は出さず、前後の展示タイムの平均と差だけ（plan.md §14）
+                <span className="parts-history-exdiff">
+                  {t("analysis.motor.partsExhibitionDiff", {
+                    beforeDays: event.exhibitionBeforeDays,
+                    before: event.exhibitionBefore.toFixed(2),
+                    afterDays: event.exhibitionAfterDays,
+                    after: event.exhibitionAfter.toFixed(2),
+                    diff: exhibitionDiffText(t, event.exhibitionAfter - event.exhibitionBefore),
+                  })}
                 </span>
               )}
             </li>
@@ -274,7 +298,6 @@ export function PartsHistorySection({ partsHistory }) {
           {t("analysis.motor.partsHistoryEmpty")}
         </div>
       )}
-      <p className="table-note">{t("analysis.motor.partsHistoryNote")}</p>
     </>
   );
 }

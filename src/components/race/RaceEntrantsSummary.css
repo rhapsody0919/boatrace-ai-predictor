@@ -1,4 +1,4 @@
-/* レース詳細のタブの上の出走6艇（BOA-1189 GS01-c、2026-11-01 A案）。375px で2行（3艇ずつ）、広い幅で1行。
+/* レース詳細のタブの上の出走6艇（BOA-1189 GS01-c、2026-11-01 A案）。375px は1艇1行（下の media）、広い幅で1行。
    件数がデータで変わるので固定列数にせず、折り返しの flex にする（component-reuse.md） */
 .race-entrants {
   display: flex;
@@ -35,17 +35,6 @@
   white-space: nowrap;
 }
 
-/* 「イン屋」の札（BOA-1422）。名前の横に付く小さな札で、折り返しの flex の中に収まる */
-.race-entrants__inya {
-  padding: 0 var(--spacing-2);
-  border: 1px solid var(--color-primary-700);
-  border-radius: var(--radius-full);
-  color: var(--color-primary-700);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  white-space: nowrap;
-}
-
 .race-entrants__grade {
   display: inline-flex;
 }
@@ -65,18 +54,43 @@
   color: var(--text-secondary);
 }
 
-/* 見出しの右、「?」の前の「イン屋の札」。見出しより小さい灰の字。見出しとは間を空ける */
-.race-entrants__help-label {
-  margin-left: var(--spacing-2);
-  color: var(--text-secondary);
-  font-size: var(--font-size-2xs);
-  white-space: nowrap;
+/* スマホ（767px 以下）は、札の有無にかかわらず常に1艇1行（44px×6＝264px）で高さを固定する（案(c)、オーナー 2026-12-10）。
+   札（イン屋）は別の取得で後から届く。3艇ずつの2行（88px）で先に描くと、札が付いて最大 264px に伸び、下のタブと中身が
+   押し下げられた（GSC のモバイルの CLS 不良、本番 375px で 0.06〜0.16）。札が届いても行は増えず、事実が長ければ末尾を省く */
+@media (max-width: 767px) {
+  .race-entrants {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .race-entrants__item {
+    flex-wrap: nowrap;
+    height: 44px;
+    overflow: hidden;
+  }
+
+  /* 「+N」を押して札を開いた艇は、行の高さを札の折り返しの分だけ広げる（押した後だけなので layout-shift には数えない） */
+  .race-entrants__item:has(.rlb.is-open) {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 44px;
+    overflow: visible;
+  }
+
+  /* 見出しの右の「?」（16px）は札が付いたときだけ出るので、見出しの高さを先に取る */
+  .race-entrants__head {
+    min-height: 20px;
+  }
 }
 
-.race-entrants__inya-facts {
-  /* 札との間は 8px（行の gap 4px と合わせて） */
-  margin-left: var(--spacing-1);
-  color: var(--text-secondary);
-  font-size: var(--font-size-xs);
-  white-space: nowrap;
+/* 札の束（RacerLabelBundle）の置き場の調整。イン屋は級バッジ（線の枠）と並ぶので、線でなく薄い塗りで分ける */
+.race-entrants .rlb__chip--inya {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+}
+
+/* PC の左の面（rail。勝率の行 .race-entrants__nums がある艇）は札を3行目に出す。左端を勝率の行（左の余白 30px）にそろえ、札の行は後から届くときだけ艇の高さを伸ばす（札が付かない艇は今のまま。以前のイン屋の札と同じ） */
+.race-entrants__item > .race-entrants__nums ~ .rlb {
+  flex-basis: 100%;
+  padding-left: 30px;
 }

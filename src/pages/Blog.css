@@ -124,7 +124,7 @@
   background: var(--surface-page);
   border-radius: 20px;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
   color: var(--text-secondary);
   transition: all 0.3s ease;
 }
@@ -202,7 +202,7 @@
   background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
   color: white;
   border-radius: 15px;
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
   font-weight: 600;
 }
 
@@ -241,7 +241,7 @@
    #0ea5e9はテキスト色としてダークカード背景で2.5:1程度しか出ずAA未達のため、
    両テーマで検証済みのvar(--brand-accent-secondary)（銀）に変更 */
 .blog-grid .tag {
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
   color: var(--brand-accent-secondary);
   background: var(--surface-page);
   padding: 0.25rem 0.75rem;
@@ -461,6 +461,13 @@
   z-index: 1;
 }
 
+/* PC（1200px 以上）は注の段（14px）。スマホは今のまま */
+@media (min-width: 1200px) {
+  .new-badge {
+    font-size: var(--font-size-xs);
+  }
+}
+
 /* 注目カードの日付・読了時間は青の地の上でも読める白にする（灰色で薄かった） */
 .featured-card .meta {
   color: rgba(255, 255, 255, 0.9);
@@ -565,5 +572,12 @@
     right: 0;
     font-size: 0.65rem;
     padding: 0.1rem 0.4rem;
+  }
+}
+
+/* PC（1200px 以上）は分類の件数を札の下限の 13px（オーナー承認 2026-12-09 の字の段）。スマホの 0.8em はそのまま */
+@media (min-width: 1200px) {
+  .blog-category-count {
+    font-size: var(--font-size-2xs);
   }
 }

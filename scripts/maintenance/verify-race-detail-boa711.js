@@ -67,10 +67,10 @@ const stRows = await stConsiderationRows({
 const [stableRow, breakoutRow, lateRow] = stRows;
 const diffText = (row, i) => row?.diffs[i]?.text ?? null;
 check(
-  "ST考察: 差は表示と同じ1桁に丸めた値どうしで出し、数字＋行見出しと同じ字（高・低・多・少。オーナー決定 12/2 案A、旧は±の符号）で書く（描いたカード）",
-  diffText(stableRow, 0) === "0.8低" &&
-    diffText(lateRow, 0) === "0.8低" &&
-    diffText(breakoutRow, 1) === "0.7多",
+  "ST考察: 差は表示と同じ1桁に丸めた値どうしで出し、符号つきの数字（オーナー決定 12/2 案A を 12/15 に案Bへ改めた、原文「Bで進めて」。単位は読み上げと説明の行）で書く（描いたカード）",
+  diffText(stableRow, 0) === "−0.8" &&
+    diffText(lateRow, 0) === "−0.8" &&
+    diffText(breakoutRow, 1) === "+0.7",
 );
 check(
   "ST考察: 各行に「高い・多い・低いほど良い」を添える（描いたカード、4言語の訳は下で見る）",
@@ -100,11 +100,11 @@ check(
 {
   const st = json("src/locales/ja/common.json");
   const hint = st.termHints.stConsideration;
-  const words = ["枠なり進入の想定", "出遅率は安定率と同じ情報", "抜出は1着の率に差が出ない", "意味が違い", "平均との差の最良", "良し悪しの色は付けません"];
+  const words = ["枠なり進入の想定", "出遅率は安定率と同じ情報", "抜出は1着の率に差が出ない", "金の枠は付けていません", "偶然の幅に収まりました", "良し悪しの色は付けません"]; // 金は外した（M 規則2、H5 オーナー承認 12/9）
   check("ST考察の「?」の文: 枠なり進入の想定・出遅率は安定率と同じ情報・抜出は1着の率に差が出ない・他の表の金の枠とは意味が違う・平均との差の最良", words.every((w) => hint.includes(w)));
   const c = st.stConsideration;
   check("ST考察の上の行は「値の下は平均より高い（多い）・低い（少ない）量、その下が平均」の1行で、期間の行は「選手の値は、このレースより前の走」と日付を含む（オーナー決定 12/2 案A）",
-    c.subtitleDiff === "値の下は平均より高い（多い）・低い（少ない）量、その下が平均" && c.periodLine.includes("選手の値は、このレースより前の走") && c.periodLine.includes("{{start}}〜{{end}}"));
+    c.subtitleDiff === "値の下は同じコース・同じ級別の平均との差（安定率・出遅率はpt、抜出は回）、その下が平均" && c.periodLine.includes("選手の値は、このレースより前の走") && c.periodLine.includes("{{start}}〜{{end}}"));
   const hints = [st.termHints.stStable, st.termHints.stBreakout, st.termHints.stLate, st.termHints.flyingCount];
   check("ST考察に関わる訳に「数えます」「数えていません」を使わない（安定率・抜出・出遅率・F）", hints.every((t) => t.includes("除いています") && !t.includes("数えていません") && !t.includes("数えます")));
 }
@@ -123,8 +123,7 @@ check(
   const ja = json("src/locales/ja/common.json");
   check(
     "ST考察の「?」・直前情報・モーターの注記に条件を書く（金は差が1.0を超えるとき・⚠が最良なら付けない、⚠の6件、上ほど速い）",
-    ja.termHints.stConsideration.includes("差が1.0を超えるときだけ") &&
-      ja.termHints.stConsideration.includes("⚠の艇が一番良いときは付けません") &&
+    ja.termHints.stConsideration.includes("金の枠は付けていません") && // ST考察の金は外した（M 規則2、H5 オーナー承認 12/9）
       ja.beforeInfo.bestLegend.includes("6件未満") &&
       ja.analysis.motor.exhibitionTrendHeader.includes("上ほど速い"),
   );
@@ -237,16 +236,16 @@ check(
     ),
 );
 check(
-  "U5: ST考察の走数の少ない値は灰（補足の色）",
-  /\.rsc-value\.is-small-sample \{[^}]*color: var\(--text-secondary\)/.test(
+  "U5: ST考察の走数の少ない値は薄い字（--text-muted、オーナー 2026-12-10）",
+  /\.rsc-value\.is-small-sample \{[^}]*color: var\(--text-muted\)/.test(
     stCss,
   ),
 );
 check(
   "U5: 枠別情報のコース別成績の走数の少ない値も灰（ST考察とそろえる）",
   [
-    /\.rwit-grid-value\.is-small-sample,\s*\.rwit-grid-n\.is-small-sample \{[^}]*color: var\(--text-secondary\)/,
-    /\.rwit-today-value\.is-small-sample,\s*\.rwit-today-n-td\.is-small-sample \{[^}]*color: var\(--text-secondary\)/,
+    /\.rwit-grid-value\.is-small-sample,\s*\.rwit-grid-n\.is-small-sample \{[^}]*color: var\(--text-muted\)/,
+    /\.rwit-today-value\.is-small-sample,\s*\.rwit-today-n-td\.is-small-sample \{[^}]*color: var\(--text-muted\)/,
   ].every((re) => re.test(read("src/components/race/RaceWakuInfoTab.css"))),
 );
 check(
@@ -256,13 +255,13 @@ check(
   ),
 );
 check(
-  "走数の少ない値は灰＋太字にしない（ダークで灰と白の差が小さい）",
+  "走数の少ない値は薄い字（--text-muted）＋太字にしない（ダークで本文との差が小さい）",
   /\.rsc-value\.is-small-sample \{[^}]*font-weight: var\(--font-weight-normal\)/.test(
     stCss,
   ) &&
     (
       read("src/components/race/RaceWakuInfoTab.css").match(
-        /is-small-sample \{[^}]*--text-secondary\);[^}]*font-weight: var\(--font-weight-normal\)/g,
+        /is-small-sample \{[^}]*--text-muted\);[^}]*font-weight: var\(--font-weight-normal\)/g,
       ) ?? []
     ).length === 2,
 );
@@ -323,7 +322,7 @@ check(
   const bestOfRow = (label) => Object.entries(rows).find(([head]) => head.startsWith(label))?.[1]?.best ?? null;
   check(
     `1b: 直前情報の今節一周・まわり足・直線にも、前走の最良に金枠（描いた表 ${labels.map((l) => `${l}=${JSON.stringify(bestOfRow(l))}`).join(" ")}）`,
-    labels.every((l) => JSON.stringify(bestOfRow(l)) === "[2]"),
+    JSON.stringify(bestOfRow(ja.rowMeetOriLap)) === "[2]" && [ja.rowMeetOriTurn, ja.rowMeetOriStraight].every((l) => JSON.stringify(bestOfRow(l)) === "[]"), // 金は今節一周だけ（M 規則2、H5 オーナー承認 12/9。名前は guard のため前のまま）
   );
 }
 

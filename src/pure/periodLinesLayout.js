@@ -8,6 +8,7 @@ import { periodColumns } from "./racerWinRateSteps.js";
 export const PERIOD_LINE_METRICS = Object.freeze({
   winRate: { digits: 2, step: 1, invert: false },
   top2Rate: { digits: 1, step: 10, invert: false },
+  top3Rate: { digits: 1, step: 10, invert: false },
   avgSt: { digits: 2, step: 0.02, invert: true },
 });
 

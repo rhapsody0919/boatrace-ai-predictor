@@ -6,11 +6,13 @@
  *
  * 動かし方（オーナーの Mac の launchd、com.terukina.ryujin.google-detail。リポジトリに置かない設定を読む）:
  *   node scripts/maintenance/google-detail-collect.js --config ~/.config/ryujin/private/google-detail.json [--now <ISO>]
+ * 内訳（ga4_breakdown.json）: Direct の端末・OS・市区町村と全経路の OS を日ごと（scripts/lib/growth/ga4Breakdown.js）。末日は GA4 の日別と同じ。
+ *   --breakdown-from YYYY-MM-DD で過去分（9月など）から取り直す（その回だけ。毎朝は直近 dailyDays 日）。
  * 設定（JSON）: siteUrl・propertyId・keyFile（サービスアカウントの鍵のパス）・outDir・timezone・windowDays・lagDays・featurePages・dailyDays（既定60）
  * 日別（gsc_daily.json・gsc_page_daily.json）: 直近 dailyDays 日（末日は窓と同じ lagDays 日前、日付は GSC の PT のまま）の
  *   date×query×page と date×page を growth_gsc_daily・growth_gsc_page_daily と同じ行で保存する（seo-morning-sheet --local-dir が読む）。
  *   取得は scripts/lib/growth/gscDaily.js・gscPageDaily.js の fetchDay・fetchPageDay（1日ずつ・25000行のページ送り）。
- * GA4 の日別（ga4_daily.json）: GSC の日別と同じ日付の [date, channel] の PV と google の自然検索の着地 sessions を、ページの型ごとに
+ * GA4 の日別（ga4_daily.json）: 末日だけ ga4LagDays（既定2）日前で、GSC の日別より新しい日まで取る。 [date, channel] の PV と google の自然検索の着地 sessions を、ページの型ごとに
  *   （要求は scripts/lib/growth/ga4Daily.js。hostName は設定の ga4Host、既定 www.boat-ai.jp。ga4Timezone はプロパティの時間帯の控え）。
  * 再訪の基準値（ga4_visit_day.json と台帳）: visit_day を active_days_7d 別に日ごと（scripts/lib/growth/visitDay.js）。台帳は設定の
  *   visitDayLedger（既定 ~/.config/ryujin/private/ga4-visit-day.json）。日ごとに置き換えるので再実行で二重にならない。
@@ -19,6 +21,8 @@
  *   （定義は scripts/lib/growth/cohortRetention.js。コホートの日数は設定の cohortDays、既定63）。
  * URL 検査（url_inspection.json）: 設定の inspection（{ sitemap: 既定 本番の sitemap.xml の URL（ファイルのパスも可）, max: 既定200 }、false で止める）。
  *   GSC・GA4 を書いた後に回し、URL ごとの最新の行の写しを書く（scripts/lib/growth/localInspection.js。seo-morning-sheet --local-dir が読む）。
+ * AdSense（adsense_daily.json）: 設定に adsense（{ clientFile, tokenFile, account?, days?: 既定60 }）があるときだけ、GSC・GA4 を
+ *   書いた後に取る（scripts/lib/growth/adsenseDaily.js）。URL 検査と AdSense は互いに独立に回し、落ちた物だけ書かず終了コード1。
  * 数字は公開リポジトリに入れない（outDir はリポジトリの外）。全部の API が取れたときだけ日付の置き場に書く。
  * --now に過去の時刻を渡すと、その日の回を取り直せる（窓は日付から決まるので、抜けた日も後から同じ物が取れる）。
  */
@@ -29,20 +33,22 @@ import { fileURLToPath } from "node:url";
 import { API_ROW_CAP, fetchDay } from "../lib/growth/gscDaily.js";
 import { dateRange, fetchPageDay } from "../lib/growth/gscPageDaily.js";
 import { ga4DailyQueries } from "../lib/growth/ga4Daily.js";
+import { breakdownWindow, ga4BreakdownQueries } from "../lib/growth/ga4Breakdown.js";
 import { returningDevicesByDay, toVisitDayRows, visitDayQuery, visitDayWindow, writeLedger } from "../lib/growth/visitDay.js";
 import { cohortDates, cohortRequest, toCohortDays, weeklyRetention } from "../lib/growth/cohortRetention.js";
 import { ga4PvBreaksWithin } from "../lib/ga4MeasurementBreaks.js";
 import { collectInspections, readPreviousSnapshot } from "../lib/growth/localInspection.js";
+import { writeAdsenseDaily } from "../lib/growth/adsenseDaily.js";
 
 const DAY = 86400000;
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /** 取得の日（設定の timezone の暦日）と、現と前の2つの窓（両端を含む windowDays 日、末日は lagDays 日前） */
-export function windowsFor(now, { timezone, windowDays, lagDays }) {
+export function windowsFor(now, { timezone, windowDays, lagDays, minLagDays = 3 }) {
   if (!Number.isInteger(windowDays) || windowDays < 1)
     throw new Error("windowDays は正の整数");
-  if (!Number.isInteger(lagDays) || lagDays < 3)
-    throw new Error("lagDays は3以上の整数（GSC の確定の遅れ）");
+  if (!Number.isInteger(lagDays) || lagDays < minLagDays)
+    throw new Error(`lagDays は${minLagDays}以上の整数（${minLagDays === 3 ? "GSC" : "GA4"} の確定の遅れ）`);
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: timezone,
     year: "numeric",
@@ -59,10 +65,10 @@ export function windowsFor(now, { timezone, windowDays, lagDays }) {
 }
 
 /** 日別の取得の日付（古い順）。末日は windowsFor と同じ（lagDays 日前）、日付は timezone（GSC は PT）の暦日 */
-export function dailyDatesFor(now, { timezone, dailyDays, lagDays }) {
+export function dailyDatesFor(now, { timezone, dailyDays, lagDays, minLagDays = 3 }) {
   if (!Number.isInteger(dailyDays) || dailyDays < 1)
     throw new Error("dailyDays は正の整数");
-  const { windows } = windowsFor(now, { timezone, windowDays: 1, lagDays });
+  const { windows } = windowsFor(now, { timezone, windowDays: 1, lagDays, minLagDays });
   const end = windows[0].endDate;
   const start = iso(Date.parse(`${end}T00:00:00Z`) - (dailyDays - 1) * DAY);
   return dateRange(start, end);
@@ -293,9 +299,17 @@ async function collectWindow({ sc, ga }, cfg, property, window, now) {
   ];
 }
 
-/** GA4 の日別。日付は GSC の日別と同じ（lagDays 日前まで dailyDays 日）。1つでも落ちたら投げる */
+/**
+ * GA4 の日別の日付。GA4 は GSC より早く数がそろうので、末日は ga4LagDays（既定2・1以上）日前（オーナー 2026-12-07「直して」）。
+ * 日付の数え方（設定の timezone の暦日から引く）は GSC の日別と同じ
+ */
+export function ga4DailyDatesFor(now, cfg) {
+  return dailyDatesFor(now, { timezone: cfg.timezone, dailyDays: cfg.dailyDays ?? 60, lagDays: cfg.ga4LagDays ?? 2, minLagDays: 1 });
+}
+
+/** GA4 の日別（ga4DailyDatesFor の日付）。1つでも落ちたら投げる */
 async function collectGa4Daily(ga, cfg, property, now) {
-  const dates = dailyDatesFor(now, { timezone: cfg.timezone, dailyDays: cfg.dailyDays ?? 60, lagDays: cfg.lagDays ?? 3 });
+  const dates = ga4DailyDatesFor(now, cfg);
   const window = { name: "daily", startDate: dates[0], endDate: dates.at(-1) };
   const host = cfg.ga4Host ?? "www.boat-ai.jp";
   const series = {};
@@ -303,6 +317,19 @@ async function collectGa4Daily(ga, cfg, property, now) {
     series[q.name] = await report(ga, property, window, q.dimensions, q.metrics, q.dimensionFilter);
   const meta = { from: window.startDate, to: window.endDate, collected_at: now.toISOString(), property, host, ga4_timezone: cfg.ga4Timezone ?? null };
   return ["ga4_daily", { meta, series }];
+}
+
+/** Direct の端末・OS・市区町村と全経路の OS の日別（ga4Breakdown.js）。1つでも落ちたら投げる */
+async function collectGa4Breakdown(ga, cfg, property, now, from) {
+  const dates = ga4DailyDatesFor(now, cfg);
+  const window = breakdownWindow(dates.at(-1), { from, dailyDays: cfg.dailyDays ?? 60 });
+  const host = cfg.ga4Host ?? "www.boat-ai.jp";
+  const series = {};
+  for (const q of ga4BreakdownQueries(host))
+    series[q.name] = await report(ga, property, window, q.dimensions, q.metrics, q.dimensionFilter);
+  const breaks = ga4PvBreaksWithin(window.startDate, window.endDate).map((b) => b.date);
+  const meta = { from: window.startDate, to: window.endDate, collected_at: now.toISOString(), property, host, measurement_breaks: breaks };
+  return ["ga4_breakdown", { meta, series }];
 }
 
 /** visit_day を active_days_7d 別に日ごと。窓は GSC の日別と同じ（送り始めより前は取らない）。取る日が無ければ null */
@@ -368,7 +395,7 @@ async function writeInspection(sc, cfg, outDir, today, now) {
 async function main(argv) {
   const opt = {};
   for (let i = 0; i < argv.length; i += 2) {
-    if (!["--config", "--now"].includes(argv[i]) || argv[i + 1] === undefined)
+    if (!["--config", "--now", "--breakdown-from"].includes(argv[i]) || argv[i + 1] === undefined)
       throw new Error(`不正な引数: ${argv[i]}`);
     opt[argv[i]] = argv[i + 1];
   }
@@ -390,6 +417,7 @@ async function main(argv) {
     files.push(...(await collectWindow(c, cfg, property, w, now)));
   files.push(...(await collectDaily(c.sc, cfg, now)));
   files.push(await collectGa4Daily(c.ga, cfg, property, now));
+  files.push(await collectGa4Breakdown(c.ga, cfg, property, now, opt["--breakdown-from"]));
   const visit = await collectVisitDay(c.ga, cfg, property, now);
   if (visit) files.push(["ga4_visit_day", visit]);
   files.push(await collectCohortRetention(c.ga, cfg, property, now));
@@ -402,7 +430,15 @@ async function main(argv) {
     );
   console.log(`google-detail-collect: ${outDir} に ${files.length} ファイル`);
   writeVisitLedger(cfg, visit, outDir, now);
-  if (cfg.inspection !== false) await writeInspection(c.sc, cfg, outDir, today, now);
+  await writeLaterStages(c.sc, cfg, outDir, today, now);
+}
+
+/** URL 検査と AdSense は互いに独立の段なので、片方が落ちても他方を回し、落ちた物をまとめて投げる */
+async function writeLaterStages(sc, cfg, outDir, today, now) {
+  const errors = [];
+  if (cfg.inspection !== false) await writeInspection(sc, cfg, outDir, today, now).catch((e) => errors.push(e.message));
+  if (cfg.adsense) await writeAdsenseDaily(cfg.adsense, outDir, now).then((m) => console.log(`google-detail-collect: ${m}`), (e) => errors.push(e.message));
+  if (errors.length) throw new Error(errors.join(" / "));
 }
 
 if (

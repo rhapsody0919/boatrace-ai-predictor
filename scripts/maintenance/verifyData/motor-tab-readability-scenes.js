@@ -107,13 +107,31 @@ export async function motorListScene(extra = {}) {
     todayRow(2, { sample_count: 4, power_index: 9.5, ...extra[2] }),
     todayRow(3, { sample_count: 13, power_index: -0.04, ...extra[3] }),
   ];
-  return drawMotor({ breakdown, selectedRace: "2026-11-20-15-03" }, (c) => ({
+  return drawMotor({ breakdown, selectedRace: "2026-11-20-15-03" }, (c, v, view) => withOpenedSourceNote(c, view, {
     heads: texts(c, ".motor-ranking-table thead th"),
-    power: [...c.querySelectorAll("td.power-index")].map((td) => ({ text: td.textContent, cls: td.getAttribute("class") })),
+    // 値（.motor-power-value）と走数（.motor-power-n、M2）を分けて取る。text はセル全体の字
+    power: [...c.querySelectorAll("td.power-index")].map((td) => ({
+      text: td.textContent,
+      value: td.querySelector(".motor-power-value")?.textContent ?? null,
+      n: td.querySelector(".motor-power-n")?.textContent ?? null,
+      cls: td.getAttribute("class"),
+    })),
     rate2: [...c.querySelectorAll("tbody tr")].map((tr) => tr.querySelector("td.rate")?.textContent ?? null),
     notes: texts(c, ".table-note"),
     text: c.textContent,
   }));
+}
+
+/**
+ * 表の下の出典の注記は1行＋「?」に畳んである（オーナー 2026-12-17）。全文は「?」を押した吹き出しの中にあるので、
+ * 押して開き、吹き出しの字を text・notes に足す（全文が読める、を今までどおり見る。見る場所を移しただけで、期待は変えない）
+ */
+async function withOpenedSourceNote(c, view, base) {
+  const button = c.querySelector(".motor-official-source-note .term-hint__button");
+  if (!button) return base;
+  await view.act(() => button.dispatchEvent(new view.window.MouseEvent("click", { bubbles: true })));
+  const popovers = [...view.window.document.querySelectorAll(".term-hint__popover")].map((el) => el.textContent);
+  return { ...base, text: base.text + popovers.join(""), ...(base.notes ? { notes: [...base.notes, ...popovers] } : {}) };
 }
 
 /** 過去レース（公式の値）の一覧。2連率・3連率が公式 0 の艇を含む */
@@ -126,7 +144,7 @@ export async function pastListScene() {
     race_count: boat === 1 ? 0 : 20,
     first_place_count: boat === 1 ? 0 : 4,
   }));
-  return drawMotor({ breakdown, selectedRace: "2026-10-06-15-07" }, (c) => ({ text: c.textContent }));
+  return drawMotor({ breakdown, selectedRace: "2026-10-06-15-07" }, (c, v, view) => withOpenedSourceNote(c, view, { text: c.textContent }));
 }
 
 // ---- モータ情報（ドリルダウン） ----
@@ -166,6 +184,30 @@ export function drillState(over = {}) {
   };
 }
 
+/** 描いた共通の推移の図（MotorRateTrendChart の SVG）の読み: 点の日・縦軸の目盛りの値と y・線 */
+function trendChartFacts(root) {
+  const yTicks = [...root.querySelectorAll(".mrt-y")];
+  return {
+    xTicks: [...root.querySelectorAll(".mrt-pt")].map((el) => el.getAttribute("data-date")),
+    yTicks: yTicks.map((el) => el.getAttribute("data-tick")),
+    yTickYs: yTicks.map((el) => Number(el.getAttribute("y"))),
+    curves: [...root.querySelectorAll(".mrt-line polyline")].map((el) => el.getAttribute("points") ?? ""),
+  };
+}
+
+/** 見出し → その下に描いた共通の推移の図（率・展示タイム。R-141・T-13。無ければ null） */
+function trendChartsByHeading(container) {
+  const out = {};
+  let heading = null;
+  for (const el of container.querySelectorAll("h3.selected-motor-heading, .mrt")) {
+    if (el.matches("h3")) {
+      heading = el.textContent;
+      out[heading] = null;
+    } else if (heading !== null) out[heading] = trendChartFacts(el);
+  }
+  return out;
+}
+
 /** ドリルダウンを描き、見出し → グラフ、見出し → 節の本文、注記・機力指数の行・会場内順位の札を返す */
 export async function drillScene(over = {}) {
   return drawMotor(drillState(over), (c) => {
@@ -173,8 +215,13 @@ export async function drillScene(over = {}) {
     return {
       headings,
       charts: chartsByHeading(c),
-      // 率の推移は recharts でなく SVG の図（MotorRateTrendChart、2026-12-01）。節ごとの点の日（MM-DD）
-      rateDates: [...c.querySelectorAll(".mrt-pt")].map((el) => el.getAttribute("data-date")),
+      // 共通の推移の図（率・展示タイム、MotorRateTrendChart の SVG）の見出し → 読み
+      trendCharts: trendChartsByHeading(c),
+      // 率の推移は recharts でなく SVG の図（MotorRateTrendChart、2026-12-01）。節ごとの点の日（MM-DD）。
+      // 展示タイムの推移も同じ図（R-141・T-13）なので、率の図（展示タイムの見出しの名でない図）の点だけ
+      rateDates: [...c.querySelectorAll(".mrt")]
+        .filter((m) => m.querySelector(".tl-frame")?.getAttribute("aria-label") !== tJa("analysis.motor.exhibitionTrendHeading"))
+        .flatMap((m) => [...m.querySelectorAll(".mrt-pt")].map((el) => el.getAttribute("data-date"))),
       sections: Object.fromEntries(headings.map((h) => [h, sectionText(c, h)])),
       notes: texts(c, ".table-note"),
       empties: texts(c, ".empty-state"),

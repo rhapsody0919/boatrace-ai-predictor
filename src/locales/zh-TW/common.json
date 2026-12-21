@@ -8,6 +8,7 @@
     "accuracy": "📋 1號位失守注意度實績",
     "winningTechnique": "📊 數據分析工具",
     "winningTechniqueShort": "📊 分析",
+    "myBoard": "我的看板",
     "pastRaces": "📅 過往比賽結果",
     "howToUse": "📚 使用說明",
     "guide": "📖 入門指南",
@@ -97,6 +98,9 @@
     }
   },
   "venueMeetMotors": {
+    "pickedLabel": "已選馬達：{{motor}}",
+    "pickedClear": "取消選擇",
+    "pickRow": "在圖中強調{{motor}}",
     "title": "本節馬達",
     "thisMeet": "本節",
     "desc": "{{meet}}使用的{{count}}具馬達。自更換後（{{since}}）至上一節的累計",
@@ -123,10 +127,13 @@
     "tab_rate3": "前三名率",
     "keyHigh": "前{{n}}具",
     "keyLow": "後{{n}}具",
-    "keyRest": "其他{{n}}具（%，每月月底的累計，未滿30場的月份不繪製）",
-    "month": "{{month}}月",
-    "pickLabel": "{{month}}月底的累計（省略其他{{rest}}具）",
-    "pickLabelLast": "{{month}}月，至上一節的累計（省略其他{{rest}}具）",
+    "pickLabelMeet": "截至{{date}}（該節最後一天）的累計",
+    "trendCaption": "截至各節結束的累計（與表格的比率定義相同）",
+    "trendHint": "每個點是截至各節最後一天的累計，從累計達{{n}}場的那一節開始繪製。粗線是所選號機（選擇前為表格第一列），虛線是全部馬達的平均，灰色帶是全部馬達的中間一半（由低到高25%〜75%的位置）。本節的比賽不計入。點選表格的列，線就會換成該號機。",
+    "noPoints": "尚無累計達{{n}}場的節次，因此不繪製推移。",
+    "avgLabel": "平均",
+    "trendTitleMeet": "各節累計的推移",
+    "endCap": "號機",
     "showAll": "也查看其餘{{rest}}具（全部{{count}}具） ▾",
     "showPicked": "只顯示較高、較低的馬達 ▴",
     "pageLink": "本節馬達 ↓"
@@ -135,6 +142,9 @@
     "title": "比賽一覽",
     "metaTitle": "{{venue}}賽艇預測、出走表｜今日全部比賽AI預測 - 龍神雷達",
     "metaDescription": "{{venue}}賽艇場今日的出走表與全部比賽的AI預測。可查看截止時間、1號位失守注意度，以及近1年各進場道次第1名率與決勝方式。",
+    "metaSummaryHigher": "{{venue}}的1道1著率在至{{to}}的1年（{{races}}場）為{{rate}}%，高於全國{{national}}%。",
+    "metaSummaryLower": "{{venue}}的1道1著率在至{{to}}的1年（{{races}}場）為{{rate}}%，低於全國{{national}}%。",
+    "metaSummaryPlain": "{{venue}}的1道1著率在至{{to}}的1年（{{races}}場）為{{rate}}%，與全國{{national}}%的差距不明顯。",
     "backToVenues": "← 返回賽場一覽",
     "jumpToNextRace": "前往{{race}}R",
     "nextDeadlineMarker": "{{venue}}　下一場截止 {{race}}R {{time}}",
@@ -145,7 +155,14 @@
     "metaDescriptionSeries": "{{venue}}賽艇場舉辦{{series}}期間的今日出走表與全部比賽AI預測，並可查看本節的得分率排名。"
   },
   "venueCharacteristics": {
-    "footnote": "統計{{from}}〜{{to}}的{{count}}場比賽（不含停賽、不成立）。全國數值為同期間{{nationalCount}}場比賽。4〜6道第1名次數較少，賽場的排名可能逐年變動。僅為過去的統計，不代表未來結果。",
+    "windToday": {
+      "tag": "今日",
+      "compass": "（{{compass}}風）",
+      "at": "，{{race}}R 賽前資訊"
+    },
+    "footnote": "{{from}}〜{{to}}的{{count}}場比賽。全國數值為同期間{{nationalCount}}場比賽。",
+    "footnoteMore": "不含停賽、不成立。僅為過去的統計，不代表未來結果。",
+    "rankNote": "排名依1道第1名比例由高到低，前後數名可能在偶然範圍內互換。",
     "waterType": {
       "fresh": "淡水",
       "brackish": "汽水",
@@ -154,7 +171,7 @@
     "fetchError": "無法載入近90天各艇號的數據。",
     "details": {
       "summary": "查看更多（近90天、各艇號的2連率、3連率與獲勝時的決勝方式）",
-      "windowNote": "上方表格是近1年依實際進場道次統計，這裡是近90天依艇號統計。有搶道時艇號與進場道次不同，期間也不同，因此兩者的數值不會一致。",
+      "windowNoteShort": "上方表格是依進場道次、近1年統計，數值不會一致。",
       "placeRatesTitle": "各艇號的2連率、3連率（近90天）",
       "placeRatesNote": "2連率為進入前2名、3連率為進入前3名的比例（{{count}}場）",
       "boat": "艇",
@@ -174,6 +191,15 @@
     "techniqueNational": "全國",
     "megumareNote": "幸運勝出為{{races}}場中{{count}}次（全國為{{nationalRaces}}場中{{nationalCount}}次）。次數較少，不以比例比較賽場。",
     "sectionTitle": "{{venue}}各進場道次成績與特徵（近1年）",
+    "leadHigher": "{{venue}}的1道第1名率為{{rate}}%<nw>（{{rank}}）</nw>，高於全國{{national}}%。",
+    "leadLower": "{{venue}}的1道第1名率為{{rate}}%<nw>（{{rank}}）</nw>，低於全國{{national}}%。",
+    "leadPlain": "{{venue}}的1道第1名率為{{rate}}%<nw>（{{rank}}）</nw>。與全國{{national}}%的差距，在偶然也會出現的範圍內。",
+    "rank": "{{total}}場中第{{rank}}名",
+    "rankTied": "{{total}}場中並列第{{rank}}名",
+    "nearTitle": "水質與潮差相同的賽場（{{water}}、潮差{{tidal}}）中，1道第1名率相近者",
+    "nearRate": "1道 {{rate}}%",
+    "articleWind": "閱讀{{venue}}的水面與風文章 →",
+    "articleGuide": "閱讀{{venue}}賽場指南文章 →",
     "periodShort": "{{races}}場（全國{{nationalRaces}}場）",
     "periodRange": "{{from}}〜{{to}}（不含停賽、不成立）",
     "courseColumn": "進場道次",
@@ -197,16 +223,12 @@
         "c1win": "1號位第1名率"
       },
       "count": "{{n}}場中",
-      "today": "今日潮汐（推算）：{{events}}。",
-      "todayRising": "截止時間為 {{windows}} 的比賽處於漲潮（不含滿潮、乾潮前後30分鐘）",
       "high": "滿潮 {{clock}}",
       "low": "乾潮 {{clock}}",
-      "window": "{{from}}〜{{to}}",
       "separator": "、",
       "substitute": "推算地點：{{station}}（位於賽場水域外的替代地點，潮汐時刻可能與賽場不同）",
       "aucMeasured": "作為預測依據的增益尚未確認（已測量，但幅度不足以判斷）",
       "aucUnmeasured": "作為預測依據的增益尚未確認",
-      "note1": "與全部的差（漲潮／退潮）。1號位第1名率原始差為 {{c1Raw}} 個百分點，調整場次、月份與1號艇強度後為 {{c1Adj}} 個百分點（2024年以後為 {{c1Late}} 個百分點）。外攻調整後為 {{mkAdj}} 個百分點（2024年以後為 {{mkLate}} 個百分點）",
       "note2": "縱線為全部。漲潮、退潮的列不含滿潮、乾潮前後30分鐘的比賽（全部則包含）。粗體為調整場次、月份與1號艇強度後差距仍超出偶然範圍，且2024年以後方向相同之處。差值以四捨五入前的數值計算",
       "sourceLead": "資料來源：日本氣象廳網站「潮位表」（推算，地點：{{station}}）",
       "sourceMid": "、BOAT RACE 官方網站（比賽成績）。由龍神雷達加工氣象廳「潮位表」（",
@@ -226,6 +248,36 @@
       "noteAdjHead": "與全部的差，依漲潮／退潮的順序。",
       "noteAdjC1": "1號位第1名率：原始 {{c1Raw}}pt，調整後 {{c1Adj}}pt（2024年以後 {{c1Late}}pt）。",
       "noteAdjMk": "外攻：調整後 {{mkAdj}}pt（2024年以後 {{mkLate}}pt）。"
+    },
+    "wind": {
+      "title": "風向與風力會改變1道的第1名率嗎？",
+      "binSubs": {
+        "head_strong": "4m以上、{{n}}場",
+        "head": "2〜3m、{{n}}場",
+        "calm_cross": "側風（不論強弱）或1m以下、{{n}}場",
+        "tail": "2〜3m、{{n}}場",
+        "tail_strong": "4m以上、{{n}}場"
+      },
+      "diffPt": "{{diff}}pt",
+      "compass": "{{venue}}的順風為{{tail}}、逆風為{{head}}（賽前資訊的風向）",
+      "arc": "{{from}}〜{{to}}",
+      "summary": "{{venue}}平均 {{rate}}%",
+      "footer": "為過去的統計，不保證今天的結果。",
+      "reference": "參考值（未滿1,000場）",
+      "hintPeriod": "{{from}}〜{{to}}，{{n}}場（與上方最近1年的表期間不同）"
+    },
+    "wave": {
+      "title": "波浪高度會改變1道的第1名率嗎？",
+      "bins": {
+        "w0_2": "0〜2cm",
+        "w3_5": "3〜5cm",
+        "w6_9": "6〜9cm"
+      },
+      "count": "{{n}}場",
+      "omitted": "{{venue}}波浪高度0〜9cm的比賽有{{share}}%集中於{{bin}}，無法依分類比較，因此不顯示波浪表。",
+      "none": "此期間無紀錄",
+      "omittedOutside": "10cm以上的{{outside}}場（佔全部的{{outsideShare}}%），因300場以上的賽場只有江戶川，全賽場合計的差距也未達判定標準（3pt），所以未納入此比較。",
+      "footer": "波浪高的日子風也多半強，這些差距與風的差距重疊。為過去的統計，不保證今天的結果。"
     }
   },
   "raceDetailPage": {
@@ -246,6 +298,7 @@
     "metaTitleCancelled": "{{venue}} 第{{race}}場 中止（{{date}}）- 龍神雷達",
     "metaDescriptionCancelled": "{{date}}{{venue}}第{{race}}場比賽已中止。可在龍神雷達查看同一天其他比賽的出賽表與AI預測。",
     "backToList": "← 返回比賽一覽",
+    "aiCopyJump": "複製給 AI",
     "notFound": "找不到比賽",
     "pastPredictionsBreadcrumb": "過往比賽結果",
     "noDataForDate": "此日期尚無預測資料",
@@ -430,7 +483,7 @@
     "payoutNoAmountNote": "「—」表示官方派彩資料中沒有記載金額的組合",
     "payoutSpecial": "特別派彩",
     "volatilityOutcomeNotJudgeable": "不列入判定（比賽不成立）",
-    "stLegend": "右側數字為起跑時機（ST）。起跑隊形請看上方的圖。F 為起步犯規",
+    "stLegend": "右側數字為起跑時機（ST）。起跑排列請看「起跑隊形」的圖。F 為起步犯規",
     "startFormation": {
       "title": "起跑隊形（依航道）",
       "caption": "通過起跑線時的排列。最上方為1道，越接近線起跑越早",
@@ -466,6 +519,32 @@
     "technique": "獲勝方式",
     "payout": "單勝派彩",
     "payoutCell": "¥{{amount}}",
+    "sum": {
+      "title": "各節次摘要",
+      "scope": "節次以表中顯示的出賽計算，整體為相同條件的全部 {{n}} 場（平均僅計有名次、ST 的出賽）",
+      "winRate": "第1名率",
+      "top3Rate": "前3名率",
+      "avgFinish": "平均名次",
+      "avgSt": "平均ST",
+      "runs": "{{n}}場",
+      "runsOf": "{{n}}場中 {{k}} 場",
+      "overall": "整體 {{v}}",
+      "partial": "此節次共 {{total}} 場，本頁顯示其中 {{n}} 場（其餘在其他頁）",
+      "seqLabel": "名次（新到舊）",
+      "seqAria": "名次排列（與表相同，新到舊）",
+      "thin": "淡色數字為未滿6場（僅供參考）。",
+      "absent": "含缺賽 {{n}} 場。",
+      "rankedOut": "平均名次不含沒有名次的 {{n}} 場（F、失格、名次不明等）。",
+      "overallTitle": "整體",
+      "overallRuns": "全部 {{n}} 場",
+      "winOf": "{{n}}場中第1名 {{k}} 次",
+      "top3Of": "{{n}}場中前3名 {{k}} 次",
+      "continued": "此節次延續到下一頁（節次共 {{total}} 場）",
+      "continuedPrev": "接續自上一頁（節次共 {{total}} 場）",
+      "continuedBoth": "接續自上一頁，並延續到下一頁（節次共 {{total}} 場）",
+      "refBadge": "參考值",
+      "refNote": "參考值的出賽場數少（未滿6場），容易因偶然而波動。"
+    },
     "grades": {
       "ippan": "一般賽",
       "G1": "G1",
@@ -492,11 +571,11 @@
     "shareCancelled": "🏁 龍神雷達【{{date}}{{venue}}{{raceNo}}R】\n\n本場比賽已中止",
     "shareNoPrediction": "🏁 龍神雷達【{{date}}{{venue}}{{raceNo}}R】\n\n免費公開出賽表與數據分析",
     "sharePrediction": {
-      "v1": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n根據轉彎預測分析，這個順序很有機會！\n從數據來看也值得期待👀",
-      "v2": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n分析第一轉彎標的轉彎預測與馬達性能後，\n我很看好這個組合📊",
-      "v3": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n能免費看到這麼精準的預測真開心✨\n希望今天也能命中！",
-      "v4": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n從轉彎預測來看，這個預測似乎很可靠！\n大家覺得呢？🤔",
-      "v5": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n最近命中率越來越高，好開心😊\n歡迎參考AI預測！"
+      "v1": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n轉彎預測與馬達性能可在比賽頁面查看。\n出賽表與數據分析也可免費查看",
+      "v2": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n可並排查看轉彎預測、馬達與水道傾向📊\n詳情請見龍神雷達",
+      "v3": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n可免費查看AI預測與其依據的數據",
+      "v4": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n預測所依據的數據可在比賽頁面查看\n大家怎麼看？🤔",
+      "v5": "🏁 龍神雷達預測【{{date}}{{venue}}{{raceNo}}R】\n\n模型：{{model}}\n首選：{{topPick}}號艇\n推薦：{{top3}}\n\n出賽表、轉彎預測與過去數據一次看\nAI預測僅供參考"
     },
     "shareTurnHit": {
       "headAsPredicted": "🌊 轉彎預測命中！【{{date}}{{venue}}{{raceNo}}R】",
@@ -508,11 +587,11 @@
       "asPredicted": "與預測相同的展開 ✅",
       "closingWinner": "在龍神雷達查看轉彎預測",
       "closing": {
-        "v1": "龍神雷達的轉彎預測命中🎉\nAI的分析能力令人驚訝！",
-        "v2": "龍神雷達的轉彎預測命中🎉\n免費就有這種準確度太厲害了！",
-        "v3": "龍神雷達的轉彎預測命中🎉\n感受到數據分析的力量！",
-        "v4": "龍神雷達的轉彎預測命中🎉\nAI預測又命中了！",
-        "v5": "龍神雷達的轉彎預測命中🎉\n對命中率很滿意！"
+        "v1": "在龍神雷達查看轉彎預測",
+        "v2": "在比賽頁面也能查看預測依據的數據",
+        "v3": "轉彎預測的結果可在龍神雷達確認",
+        "v4": "出賽表與數據分析盡在龍神雷達",
+        "v5": "可並排比較轉彎預測與實際結果"
       }
     },
     "shareInCaution": "🏁 龍神雷達【{{date}}{{venue}}{{raceNo}}R】\n\n1號位失守注意度 {{pct}}%（{{level}}）\n勝率差與今天差不多的全國過去比賽{{n}}場中，1號艇未拿下第1名的比例\n{{disclaimer}}"
@@ -538,19 +617,19 @@
       "hitRacesNote": "（以全部比賽統計）",
       "accuracyLink": "查看各段實績（日文頁面）→",
       "hitRacesLink": "查看展開預測命中的比賽一覽（日文頁面）→",
-      "checkTitle": "打開比賽後，用這兩項來確認",
+      "checkTitle": "打開比賽後，可以這樣確認",
       "sonarWhere": "比賽頁面的「龍神聲納」分頁",
       "sonarQ1": "這個陣容的比賽，過去是如何決出勝負的",
       "sonarQ2": "1號艇逃不掉時，哪艘艇容易衝上來",
       "assistWhere": "比賽頁面上方的切換「思考輔助」",
       "assistQ1": "第1名是穩的，還是難以確定",
       "assistQ2": "以哪艘艇為主軸，對手如何縮小範圍",
-      "step1": "從上方列表選擇今天開賽的賽場",
+      "step1": "從本頁的賽場列表選擇今天開賽的賽場",
       "step2": "按下比賽的「{{button}}」",
       "step3": "打開「龍神聲納」分頁，或切換到上方的「思考輔助」",
       "step3SonarOnly": "打開「龍神聲納」分頁",
       "venuesLink": "從今天開賽的賽場選擇 ↑",
-      "disclaimer": "兩者都是列出過去的比賽與官方數據，並不保證任何結果。",
+      "disclaimer": "此處內容是將過去的比賽與官方數據並列呈現，並不保證任何結果。",
       "ageNotice": "只有居住在日本國內、年滿20歲的人才能投注賽艇。",
       "toolsIntro": "在龍神聲納中，可以確認條件相近的過去比賽結果，以及改變進場、起跑型態時的過去比例。在思考輔助中，可以依照想知道的問題（主軸、展開、機力、對手等），查看選手的成績與過去的傾向。",
       "toolsIntroSonarOnly": "在龍神聲納中，可以確認條件相近的過去比賽結果，以及改變進場、起跑型態時的過去比例。",
@@ -601,7 +680,7 @@
     "finished": "⏱️ 已結束",
     "viewPrediction": "查看數據分析",
     "blogTitle": "賽艇攻略部落格",
-    "blogDesc": "提升命中率的預測技巧、賽場指南與數據分析",
+    "blogDesc": "預測的閱讀方式、各賽場數據與數據分析方法的解說文章",
     "popularArticles": "精選文章",
     "newArticles": "最新文章",
     "viewAllPosts": "查看所有文章 →",
@@ -624,6 +703,9 @@
     "accept": "同意",
     "reject": "拒絕"
   },
+  "adSlot": {
+    "label": "廣告"
+  },
   "contactPage": {
     "formTitle": "聯絡表單"
   },
@@ -639,7 +721,7 @@
     "title": "請告訴我們您的意見與需求",
     "lead": "請寫下想要的功能或不好用的地方。不需要註冊或登入。",
     "commentLabel": "內容",
-    "placeholder": "例：希望出賽表也列出馬達最近的成績",
+    "placeholder": "請寫下對本網站的意見，而非向 AI 提問。例：希望出賽表也列出馬達最近的成績",
     "empty": "請填寫內容",
     "count": "{{n}} / {{max}}",
     "kindLabel": "是哪一類的內容？",
@@ -811,12 +893,54 @@
   },
   "raceSummary": {
     "title": "出賽6艇",
-    "helpLabel": "內側搶道標籤"
+    "helpLabel": "內側搶道標籤",
+    "pcLegend": "勝率＝全國勝率、機＝馬達二連率",
+    "pcWinRate": "勝率",
+    "pcMotor": "機",
+    "pcFeedback": "意見、錯誤回報"
+  },
+  "raceNow": {
+    "title": "比賽現況",
+    "resultTitle": "比賽結果",
+    "order": "名次",
+    "trifecta": "3連單",
+    "popularity": "（第{{n}}人氣）",
+    "refund": "退款",
+    "refundNone": "無",
+    "deadline": "截止",
+    "weather": "天氣",
+    "wind": "風",
+    "wave": "波浪",
+    "noWeather": "尚無氣象資料"
+  },
+  "venuePcRail": {
+    "titleToday": "本日12R",
+    "titleDate": "當日12R",
+    "note": "右側為截止時間，已結束的場次顯示1-2-3",
+    "cancelled": "停賽",
+    "next": "下一場 {{time}}"
   },
   "frontTaking": {
     "badge": "內側搶道",
     "badgeAria": "內側搶道（前付比例較高的選手）",
     "facts": "前付 {{runs}}場中{{taken}}場"
+  },
+  "racerLabels": {
+    "inya": "內側型",
+    "rookie": "新人",
+    "local": "在地",
+    "rookieAria": "新人（第{{year}}年）",
+    "more": "展開其他 {{n}} 個標籤",
+    "help": {
+      "inya": "內側型：從 2～6 號艇常切入內側航道的選手。在本場比賽之前 2 年內，有紀錄進入航道的 2～6 號艇出賽達 {{minRuns}} 場以上，且切入內側比例達 {{minRate}}% 以上時標示。屬過去的統計，並不代表下一場的進入航道",
+      "rookie": "新人：依官方登錄期別，最新期別與其前一期為第 1 年，前 2～3 期為第 2 年。第 1 年或第 2 年可在選手頁面確認",
+      "local": "在地：所屬支部為本賽場所在縣之支部的選手"
+    }
+  },
+  "rookieBadge": {
+    "year": "第{{year}}年",
+    "aria": "新人（第{{year}}年）",
+    "more": "這是自出道起的年數估算。登錄第{{period}}期（官方登錄期別）若為本站資料中最新的期別或其前1期，即為第1年；前2〜3期則為第2年。與5號艇、6號艇警示中的「新人」（自首次出賽起2年）的對象略有不同。在新期別的選手納入資料之前，標籤可能多顯示1期"
   },
   "racerFrontTaking": {
     "title": "前付傾向",
@@ -864,6 +988,8 @@
       "titleSt": "6艇的官方各期平均ST（最近5期）",
       "titleTop2": "6艇的官方各期全國2連率（最近5期）",
       "top2Rate": "全國2連率",
+      "titleTop3": "6艇的官方各期全國3連對率（最近5期）",
+      "top3Rate": "全國3連對率",
       "avgSt": "平均ST",
       "faster": "↑較快",
       "gradeRow": "級別（依該期成績決定，粗體＝有變化）",
@@ -906,7 +1032,9 @@
     "inCaution": "1號位失守",
     "motor": "馬達",
     "meet": "本梯次",
+    "venue": "賽場",
     "beforeInfo": "臨場資訊",
+    "exhibitedBadge": "已展示",
     "beforeInfoSub": "進場、展示",
     "subOpen": "（",
     "subClose": "）",
@@ -918,7 +1046,8 @@
     "sonar": "龍神聲納"
   },
   "wakuInfo": {
-    "note": "選擇選手後，可依期間與條件比較該選手在本場比賽預想航道的成績。點擊表格左側的期間名稱，可展開該航道最近10次的名次。全部6條航道的比較請從表格下方的摺疊區開啟。成績只統計本場比賽之前的場次（最近3個月、最近1個月從本場比賽的日期起算）。",
+    "note": "選擇選手後，可依期間與條件比較該選手在本場比賽預想航道的成績。成績只統計本場比賽之前的場次。",
+    "noteMore": "點擊表格左側的期間名稱，可展開該航道最近10次的名次。全部6條航道的比較請從表格下方的摺疊區開啟。最近3個月、最近1個月從本場比賽的日期起算。",
     "venueStatsLatestNote": "最新統計（非比賽當日數值）",
     "boatLabel": "選手（艇號）",
     "metricLabel": "指標",
@@ -929,16 +1058,14 @@
     },
     "loading": "載入中...",
     "sampleCount": "(n={{n}})",
+    "cellRunsOf": "{{n}}場中",
     "outOfPlace": "外",
     "todayBadge": "本場艇號",
     "noData": "沒有資料",
     "noRecentFinishes": "沒有此艇號的出賽紀錄",
     "fetchError": "無法取得最近10場資料，請稍後再試",
     "recentFinishesNote": "從第{{course}}航道（實際進入的航道）出賽的最近10場",
-    "kimariteTitle": "獲勝方式傾向（全艇、最近90天）",
-    "kimariteTotal": "本場館{{n}}場比賽第1名的獲勝方式",
     "venueStatsAsOfToday": "※此為最新的統計（期間 {{start}}〜{{end}}），並非本場比賽當日的數值",
-    "kimariteCaveat": "※本場館所有比賽、所有艇合計的獲勝方式比例（非選手個人實績）",
     "gridTitle": "各航道成績",
     "detailTitle": "選手的各航道成績",
     "gridSubtitle": "以實際進入的航道為準。點擊儲存格可查看該航道最近10次出賽",
@@ -953,12 +1080,23 @@
       "recent3": "最近3期"
     },
     "smallSampleTitle": "樣本數少，僅供參考",
+    "nationalRow": "全體選手{{course}}航道（最近3期）",
+    "nationalRowGrid": "全體選手（最近3期）",
+    "nationalRowAll": "全體選手{{course}}航道（全部期間）",
+    "nationalRowGridAll": "全體選手（全部期間）",
+    "nationalRowError": "無法取得全體選手的數值",
+    "nationalRowPeriod": "{{from}}～{{to}}（本站資料，不含本場比賽當天）",
     "gridTitleWithMetric": "各航道成績：{{metric}}",
     "todayMark": "預想",
     "todayCourseHeading": "本場比賽預想進入：{{course}}航道",
     "wakuNariAssumption": "※以依艇號進入為前提",
+    "todayCourseFromExhibition": "※依展示進入的航道",
     "periodAll": "本站資料中可確認的全部比賽（2025年12月以後，最多過去2年）",
     "wakuNariRate": "此選手依艇號進入的比率為{{rate}}％（最近{{n}}次出賽）",
+    "wakuNariBase": "。全體選手對齊此選手的艇號分布時為{{base}}％",
+    "wakuNariBaseHigh": "（此選手較多）",
+    "wakuNariBaseLow": "（此選手較少）",
+    "wakuNariBaseError": "無法取得全體選手的依艇號進入比率",
     "periodHeader": "期間/條件",
     "nHeader": "出賽數",
     "allCoursesFold": "查看全部6條航道的成績",
@@ -988,7 +1126,12 @@
       "rowSashi": "被切入",
       "value": "{{n}}場中{{count}}場",
       "valuePct": "（{{pct}}%）",
-      "fetchError": "無法載入進場1道的被外攻、被切入。"
+      "fetchError": "無法載入進場1道的被外攻、被切入。",
+      "rowMakurareNational": "全選手1道被外攻（全國）",
+      "rowSashiNational": "全選手1道被切入（全國）",
+      "nationalRaces": "全級別 {{races}}場",
+      "periodWithNational": "本人 本站資料 {{start}}〜{{end}}／全國 {{nfrom}}〜{{nto}}{{later}}",
+      "hintPeriodLater": "（全國為最新統計，也包含此場比賽之後的場次）"
     },
     "venueStatsPeriod": "{{start}}〜{{end}}",
     "nigashi": {
@@ -1000,9 +1143,17 @@
       "valuePct": "（{{pct}}%）",
       "baseline": "全國在{{from}}～{{to}}期間，2道的比賽中有{{pct}}%由1道艇逃脫獲勝。",
       "baselineError": "無法載入全國數值。",
+      "baselineLatest": "全國數值為最新統計，包含本場比賽之後的比賽。",
       "note1": "※比例的分母是從進場2道出賽的所有比賽。今天2號艇進入2道是照艇號進場的假設，有搶道的比賽可能與實際進場不同。",
       "note2": "※以這個出賽數，選手之間比例的差距大多是偶然的波動。這不是代表選手特性的比例。",
-      "fetchError": "無法載入在2道被逃脫的比賽。"
+      "fetchError": "無法載入在2道被逃脫的比賽。",
+      "rowNational": "全國2道被逃走比例",
+      "rate": "{{pct}}%",
+      "runs": "{{n}}場中{{count}}場",
+      "hintPeriod": "選手：本站資料 {{from}}〜{{to}}／全國：{{bfrom}}〜{{bto}}",
+      "hintPeriodLater": "（全國數值為最新統計，包含本場比賽之後的比賽）",
+      "rowSelf": "的2道被逃走比例",
+      "runsNational": "{{runs}}場"
     },
     "sixBoat": {
       "title": "6艇選手本人的各道次成績",
@@ -1021,13 +1172,43 @@
       "avg": "平均{{value}}",
       "smallSampleTitle": "進場次數少，比率容易受偶然因素影響而波動",
       "noteDiff": "差距＝與全體選手相同道次第1名率的差距（不加顏色）。同一分頁的ST分析則與「相同級別的平均」比較。",
-      "noteSample": "進場次數少的艇（1道少於10場、2〜4道少於30場、5道少於42場、6道少於67場），比率容易受偶然因素影響而波動，因此顯示為灰色且不顯示差距。少於10場也不顯示比率。",
-      "notePeriod": "最近3期＝已公開的最新3份官方期別成績（5〜10月、11〜4月統計）。與選手頁面的最近3期數值相同。選擇一列，會切換為該選手的各航道成績。同一分頁的ST分析則與「相同級別的平均」比較。",
+      "noteSample": "標示 ⚠ 的艇進場次數少，比率容易受偶然因素影響而波動，因此顯示為灰色且不顯示差距（只有1場時比率只會是 0 或 100）。進場次數顯示在右側欄位。",
+      "noteSampleMore": "進場次數少是指1道少於10場、2〜4道少於30場、5道少於42場、6道少於67場。0場列的「最多」以同期間1〜6道的進場計算，合計未滿30場以灰色顯示。",
+      "notePeriod": "最近3期＝已公開的最新3份官方期別成績（5〜10月、11〜4月統計）。選擇一列，會切換為該選手的各航道成績。",
+      "notePeriodMore": "與選手頁面的最近3期數值相同。同一分頁的ST分析則與「相同級別的平均」比較。",
       "fetchError": "無法載入最近3期的各道次成績。",
       "skippedPeriod": "不含未出賽的期別",
       "periodLabel": "期間",
-      "noteLocal": "本場地＝本站資料（2025年12月以後）中，在本賽場以實際進入道次統計的成績。差距＝與本賽場相同道次第1名率的差距（不加顏色）。選擇一列，會切換為該選手的各航道成績。",
-      "localFetchError": "無法載入本場地的成績"
+      "noteLocal": "本場地＝本站資料（2025年12月以後）中，在本賽場以實際進入道次統計的成績。選擇一列，會切換為該選手的各航道成績。",
+      "noteLocalMore": "差距＝與本賽場相同道次第1名率的差距（不加顏色）。",
+      "localFetchError": "無法載入本場地的成績",
+      "noPeriods": "官方期別成績尚無（新人等）",
+      "noLocalRuns": "本場無出賽（2025年12月起）",
+      "noEntryRecent": "{{course}}道進場為0場",
+      "noEntryLocal": "本場{{course}}道進場為0場",
+      "courseSeparator": "、",
+      "oftenOne": "進場以{{course}}道最多（{{total}}場中{{n}}場）",
+      "oftenTie": "進場以{{courses}}道並列最多（{{total}}場中各{{n}}場）"
+    },
+    "tenkai": {
+      "title": "展開要素",
+      "hint": "依預想進入道，列出該選手過去在該道跑過的賽事事實。\n長條是第1名賽事的決勝技拆解（顏色為決勝技）。縱線是該選手每場賽事中，同會場、同等級、同進入道的賽事以外攻（1號道為逃走）獲勝比例的平均值。2至6號道與長條下方只含外攻的細帶比較。外攻切入與切入沒有可比較的平均值。\n展示時間第○名是本場6艇中的展示時間名次。平均ST為全部進入道的平均，不是各進入道的值。\n資料為2025年12月以後。未滿30場的文字為灰色、長條為斜線，表示偶然的幅度大。這些是過去的數字，不保證結果。",
+      "courseFromExhibition": "依展示進入排列",
+      "courseAssumed": "依艇號排列（展示進入公布後會更換）",
+      "exhibitionError": "無法取得展示資訊。依艇號排列",
+      "tickLegend": "縱線：該選手跑過的會場、等級、進入道的全體選手平均（外攻；1號道為逃走）",
+      "groupNige": "1號道  逃走獲勝的賽事（刻度 0–100%）",
+      "groupAttack": "2至6號道  以外攻、切入、外攻切入獲勝的賽事",
+      "groupScale": "（刻度 0–{{scale}}%）",
+      "course": "{{course}}號道",
+      "runs": "{{n}}場中{{count}}場",
+      "pct": "{{pct}}%",
+      "under30": "，未滿30場",
+      "expected": "相同條件的全體選手 {{technique}} {{pct}}%",
+      "expectedError": "無法取得相同條件的平均值",
+      "empty": "2025年12月以後沒有在{{course}}號道出賽的紀錄",
+      "fetchError": "無法取得該選手的賽事",
+      "foot": "對象為2025年12月以後該選手的賽事（以實際進入道為準。實際進入道會在隔天中午左右入庫，最近的賽事可能尚未列入）。相同條件的平均值是表中的全部期間平均，開啟過去的賽事時，也包含該賽事之後的賽事。長條拆解只含逃走、外攻、切入、外攻切入的第1名，不含超車與僥倖的第1名。"
     }
   },
   "aiPredictionTab": {
@@ -1332,9 +1513,12 @@
         },
         "wind": {
           "heading": "與今天的風、浪（風{{wind}}m、浪{{wave}}cm）相近的比賽中（展示時的數值）",
-          "sub": "僅此欄因對齊範圍後場數不足，改用{{venue}}的全部比賽。比較對象（虛線）也是{{venue}}的全部比賽",
+          "sub": "僅此欄因對齊範圍後場數不足，改用{{venue}}的全部比賽。不論風況的比例（虛線）也是{{venue}}的全部比賽",
           "row": "{{rate}}（不論風況{{all}}）",
           "foot": "{{venue}}風速{{band}}的比賽中，各艇號{{finish}}的比例（{{n}}場）。虛線為{{venue}}的全部比賽。風僅依風速區分（不區分順風、逆風）。過去比賽的風、浪為發賽時的紀錄，今天的數值為展示時點",
+          "footShort": "{{venue}}風速{{band}}的比賽中，各艇號{{finish}}的比例（{{n}}場）。虛線為{{venue}}的全部比賽。",
+          "footWaveShort": "在{{venue}}{{band}}的比賽中，各艇號{{finish}}的比例（{{n}}場）。虛線為{{venue}}的全部比賽。",
+          "hintSameAsWind": "{{reading}}{{windOnly}}。",
           "pre": "今天的風、浪於展示後公布",
           "bands": {
             "0-1": "0〜1m",
@@ -1746,7 +1930,7 @@
         "otherHint": "點選上方長條或聲納圖的扇形，可查看該艇獲勝時其他艇的表現",
         "otherTitle": "{{b}}號艇獲勝的{{n}}場中，其他艇呢？",
         "otherHit": "{{b}}號艇獲勝",
-        "otherBase": "比較對象：{{name}}（{{n}}場）",
+        "otherBase": "{{name}}（{{n}}場）",
         "otherBase1": "1號艇未獲勝的比賽",
         "otherBaseK": "1號艇、{{b}}號艇以外獲勝的比賽",
         "otherNone": "這{{n}}場中{{b}}號艇獲勝的比賽為0場。用滑桿擴大範圍或許能找到",
@@ -1792,7 +1976,7 @@
         "pickCompare": "在列表中比較",
         "legendCenter": "越靠中心相似度越高",
         "legendSector": "扇形＝第1名的艇",
-        "legendTap": "點選：在下方列出附近5場",
+        "legendTap": "點選：顯示附近5場",
         "legendHold": "長按：在原處顯示該場的資訊（電腦請將滑鼠移到上方）",
         "keyErr": "場數少時的波動範圍（點選長條）",
         "keyErrShort": "場數少時的波動範圍",
@@ -2358,8 +2542,8 @@
       "breakdownItem": "{{key}} {{count}}次",
       "breakdownBoat": "{{boat}}號艇 {{count}}次",
       "listSep": "、",
-      "note": "比較對象：{{layer}}（全國，{{period}}）",
-      "noteTruncated": "比較對象：{{layer}}中最新的{{n}}場（全國，{{period}}）",
+      "note": "收集的比賽：{{layer}}（全國，{{period}}）",
+      "noteTruncated": "收集的比賽：{{layer}}中最新的{{n}}場（全國，{{period}}）",
       "lines": {
         "both": "常見為{{standard}}%以上，罕見為未滿{{rare}}%",
         "standard": "常見為{{standard}}%以上",
@@ -2404,10 +2588,9 @@
     "exhibitionChartEmpty": "尚未取得展示時間",
     "secondsUnit": "秒",
     "detailTableTitle": "展示資訊",
-    "bestLegend": "金框為6艇中最佳的數值（同值全部標示；「本梯次」各列以前一場比較）。⚠表示樣本少（未滿6件）僅供參考，最佳數值帶⚠時則任何艇都不標示。展示ST與直線列不標示。",
-    "bestLegendNoMeet": "金框為6艇中最佳的數值（同值全部標示）。⚠表示樣本少（未滿6件）僅供參考，最佳數值帶⚠時則任何艇都不標示。展示ST與直線列不標示。",
+    "bestLegend": "金框為6艇中最佳的數值，且只標示在本公司以過去資料確認「該數值的艇超過依艇號預期的第1名率」的列（同值全部標示；「本梯次」各列以前一場比較）。⚠表示樣本少（未滿6件）僅供參考，最佳數值帶⚠時則任何艇都不標示。展示ST與直線列，以及本梯次的迴轉、直線各列，經確認未達金框標準，因此不標示。半圈圈速列（含本梯次）因測量的場地少、尚未能確認，因此不標示。「本梯次」各列與展示時間括號旁的（N場）為計算平均所用的場數，不標示⚠（場數可直接讀出）。",
+    "bestLegendNoMeet": "金框為6艇中最佳的數值，且只標示在本公司以過去資料確認「該數值的艇超過依艇號預期的第1名率」的列（同值全部標示）。⚠表示樣本少（未滿6件）僅供參考，最佳數值帶⚠時則任何艇都不標示。展示ST與直線列經確認未達金框標準，因此不標示。半圈圈速列因測量的場地少、尚未能確認，因此不標示。",
     "turnTimeVenueNote": "本場的迴旋腳為場地獨自的計測，數值水準與其他場不同（約11〜12秒）。請在同一場比賽中比較。",
-    "positionTitle": "6艇的位置（越左越快）",
     "detailTableNote": "展示時間第1名勝率與此艇號的進場水道皆為2025年12月以後（最多過去2年）的統計，本節展示資訊為換用此馬達後（本節）的推移",
     "preExhibitionNote": "體重、調整重量為展示前的數值。傾角於展示航行後公布",
     "entryWeightFetchError": "無法取得出走表的體重",
@@ -2427,6 +2610,8 @@
     "exhibitionCourseMovedIn": "往內",
     "exhibitionCourseMovedOut": "往外",
     "exhibitionAbsent": "缺賽",
+    "entryMovedNote": "展示時有艇的進場改變。",
+    "entryMovedLink": "看法請見這裡（日文）",
     "exhibitionCourseOutOfRange": "展示進場（起跑展示的水道）自2026年9月21日起的比賽開始顯示",
     "exhibitionCourseSource": "展示進場出處: BOAT RACE 官方網站（賽前資訊）",
     "rawValuesNote": "出處的數值原樣顯示（未經摘要、修改或再散布）。最新內容請至各出處確認。",
@@ -2439,6 +2624,7 @@
     "rowMeetOriTurn": "本節迴旋腳",
     "rowMeetOriStraight": "本節直線",
     "sampleCount": "(n={{n}})",
+    "avgRuns": "（{{n}}場）",
     "noFastestExhibition": "無展示第1紀錄",
     "winRateAbbrev": "第1名",
     "top2RateAbbrev": "2連對",
@@ -2473,7 +2659,23 @@
     "meetFormLegend": "點內數字＝名次",
     "meetFormLegendAvg": "虛線＝當日的場地平均",
     "meetFormLegendCourse": "有顏色的進入＝與枠不同的進入",
-    "meetFormFinishFailed": "無法取得名次"
+    "meetFormFinishFailed": "無法取得名次",
+    "bestLegendLine": "金框＝已確認與第1名有關的列中6艇最佳值（未標示的列的原因見「展示資訊」的「?」）",
+    "startFormationTitle": "起跑展示隊形（依水道）",
+    "startFormationCaption": "起跑展示中通過起跑線（slit）時的隊形。上方為第1水道，越接近線代表起跑越快。展示中的偷跑、起跑延遲與正式比賽無關，不會失去出賽資格",
+    "rowReliabilityUpper": "展示時間第1〜2名→前3名",
+    "rowReliabilityLower": "展示時間第5〜6名→前3名",
+    "rowStGap": "正式ST−展示ST",
+    "reliabilityRuns": "{{n}}場中{{in3}}次",
+    "reliabilityTrendLink": "走勢›",
+    "reliabilityRunsOnly": "{{n}}場",
+    "reliabilityFailed": "無法取得",
+    "stGapLater": "正式較慢",
+    "stGapEarlier": "正式較快",
+    "stGapSame": "無差",
+    "rowReliabilityUpperShort": "展示T前段→前3名",
+    "rowReliabilityLowerShort": "展示T後段→前3名",
+    "rowStGapShort": "ST差"
   },
   "pitReport": {
     "source": "出處: BOAT RACE 官方網站 維修區報告",
@@ -2497,6 +2699,7 @@
     "originalLanguageNote": "留言以日文原文顯示。"
   },
   "oddsList": {
+    "myNotice": "賠率僅供參考，不保證結果。",
     "subtitle": "切換投注方式即可查看所有組合的賠率，點擊賠率可查看變化趨勢",
     "loading": "賠率載入中...",
     "disclaimer": "此處顯示的賠率為爬蟲擷取的參考值，請務必與主辦單位（BOATRACE官方網站等）公布的資料核對後再行投注",
@@ -2601,16 +2804,19 @@
     "compareSubSeriesExcluded": "以同一優勝戰為目標的共{{all}}人（列入名次{{total}}人，不含下方列出的{{excluded}}人）。",
     "compareSubSeries": "以同一優勝戰為目標的共{{total}}人。",
     "borderLine": "準優門檻為第{{slots}}名（{{rate}}）。",
+    "borderLineDotted": "{{goal}}門檻為第{{slots}}名（{{rate}}）＝藍色虛線。",
     "rankTiedTitle": "同分{{tied}}人",
     "pretestCell": "{{time}}（第{{rank}}）",
     "rowHint": "點選該列，下方詳情會切換為該選手。",
-    "bestLegend": "金框為6艇中最佳的數值（同值全部標示）。",
+    "bestLegend": "金框為6艇中最佳的數值，且只標示在本公司以過去資料確認「該數值的艇超過依艇號預期的第1名率」的列（同值全部標示）。",
     "bestLegendWarn": "得分率與梯次名次中，若最佳數值屬於場數少的⚠艇，該欄任何艇都不標示。",
     "classTitle": "級別",
     "finishSeparator": "-",
     "finishDq": "失格",
     "finishAbsent": "缺",
     "smallSampleLegend": "⚠ 表示未滿3場（得分率仍不穩定）。",
+    "smallSampleLegendShort": "⚠＝未滿3場。",
+    "countLineOwnCalc": "名次為本站計算。",
     "finishLabel": "名次",
     "finishLabelPrelim": "預賽名次",
     "borderNote": "藍色虛線以上為準優門檻之內（賽程尚未排定，並非確定）。",
@@ -2619,6 +2825,15 @@
     "seriesSplitNote": "本梯次為Ｗ優勝戰，晉級路線分為兩組（本梯次共{{meetTotal}}人）。梯次名次與準優門檻，僅以與顯示中6艇同樣以該優勝戰為目標的選手計算。",
     "seriesSplitNoteNoBorder": "本梯次為Ｗ優勝戰，晉級路線分為兩組（本梯次共{{meetTotal}}人）。梯次名次僅以與顯示中6艇同樣以該優勝戰為目標的選手計算。",
     "seriesMixedNote": "本梯次為Ｗ優勝戰，晉級路線分為兩組，但本場比賽兩組選手同場，因此梯次名次以本梯次全部{{total}}人計算。",
+    "jointSplitNote": "本梯次為SG與G2併辦，名次依各賽事分開計算（本梯次共{{meetTotal}}人）。梯次名次與準優門檻，僅以與顯示中6艇同一賽事的選手計算。",
+    "jointSplitNoteFinal": "本梯次為SG與G2併辦，名次依各賽事分開計算（本梯次共{{meetTotal}}人）。梯次名次與優勝戰門檻，僅以與顯示中6艇同一賽事的選手計算。",
+    "jointSplitNoteNoBorder": "本梯次為SG與G2併辦，名次依各賽事分開計算（本梯次共{{meetTotal}}人）。梯次名次僅以與顯示中6艇同一賽事的選手計算。",
+    "borderLineFinal": "優勝戰門檻為第{{slots}}名（{{rate}}）。",
+    "borderNoteFinal": "藍色虛線以上為優勝戰門檻之內（賽程尚未排定，並非確定）。",
+    "borderNoneInTableFinal": "這6艇中沒有優勝戰門檻之內的選手（賽程尚未排定，並非確定）。",
+    "borderPendingFinal": "優勝戰門檻要等同一賽事的選手都出賽過1場後才顯示。",
+    "forecastNoteFinal": "有底色的格子代表今天取得該名次，今天結束時有望位於優勝戰門檻（第{{slots}}名＝{{rate}}）以上。明天仍有預賽的日子，並不代表已確定晉級優勝戰。今天預賽還剩2場以上的選手，只看1場的名次無法判斷，因此不上色。所需得分是達到門檻所需的分數，只計算今天已排定的預賽場次（明天仍有預賽時會改變）。",
+    "forecastRateBlueNoteFinal": "得分率欄的藍色數字，代表該選手目前的得分率在優勝戰門檻以上。今天的名次可能讓得分率下降，請搭配所需得分欄一起看。",
     "rankSourceNote": "梯次名次為本站計算。排除在名次之外的，是預賽結束前於本梯次偷跑（F）的選手（獎典除外），以及中途歸鄉的選手（前一天之前有出賽，但當天沒有排定任何一場的選手）。",
     "rankSourceNoteAfterPrelim": "預賽結束後的偷跑不會被排除在名次之外，但預賽後中途歸鄉的選手會被排除（兩者皆與官方相同）。因此即使預賽已結束，有選手中途歸鄉時，後面的名次可能會往前遞補。",
     "rankSourceNoteOfficial": "得分率與梯次名次採用官方得分率一覽（預賽結束時點）的數值，扣分、獎典除外、中途歸鄉也依官方呈現。預賽期間官方一覽尚未公布，故為本站統計。",
@@ -2638,13 +2853,20 @@
     "sparkTipFinish": "第{{finish}}名",
     "sparkStMeta": "平均 {{avg}}（{{n}}場）／平常 {{base}}",
     "sparkStDiff": "差 {{diff}}",
+    "sparkPeriodRange": "{{from}}〜{{to}}",
+    "sparkPeriodMeet": "本梯次的平均 {{range}}（至本場前）",
+    "sparkPeriodBase": "平常的平均 {{range}}，{{n}}場（不含本梯次。不含 F、L）",
+    "sparkPeriodJoin": "／",
     "sparkExMetaRank": "前檢 {{value}}（第{{rank}}名）",
+    "sparkExMetaRankOf": "前檢 {{value}}（{{total}}人中第{{rank}}名）",
+    "sparkPretestOfNote": "前檢的「N人中」是當日官方前檢表中有成績的選手人數（缺賽等沒有成績的選手不計入）。SG與G2同時舉辦的梯次，官方表會分成兩份各自排名，因此只顯示名次。",
     "compareTrendTitle": "6艇的本梯次走勢",
     "trendChartRange": "橫軸為日期（{{from}}〜{{to}}）。同一天出賽2場時左右錯開，該選手未出賽的日子線會中斷。圖右端的數字為各艇上一場的數值。",
     "trendChartRangeOneDay": "橫軸為日期（{{day}}）。當天出賽2場的選手左右錯開。圖右端的數字為各艇上一場的數值。",
     "trendAxisLabel": "橫軸為日期",
     "trendPeriod": "本節 {{from}}〜{{to}}（至本場前）",
     "trendPeriodOneDay": "本節 {{day}}（至本場前）",
+    "runsTitle": "本梯次的成績",
     "trendChartNote": "6艇以同一刻度重疊，選取的艇以粗線表示。點中的數字為該場的名次（金色為第1名）。沒有數值的場次（F＝偷跑、缺賽、翻覆、熄火等）不以點表示，而以記號顯示在圖上方的帶狀區。點一下可看到該場的數值與前往比賽詳情的連結。",
     "compareTrendSt": "ST",
     "compareTrendEx": "展示",
@@ -2665,6 +2887,9 @@
     "forecastRankHeader": "第{{rank}}名",
     "forecastNote": "有底色的格子代表今天取得該名次，今天結束時有望位於準優門檻（第{{slots}}名＝{{rate}}）以上。明天仍有預賽的日子，並不代表已確定晉級準優。今天預賽還剩2場以上的選手，只看1場的名次無法判斷，因此不上色。所需得分是達到門檻所需的分數，只計算今天已排定的預賽場次（明天仍有預賽時會改變）。",
     "forecastNoteNoBorder": "取得該名次後的得分率。以無事故完賽為前提。",
+    "forecastLegend": "顏色＝取得該名次即達{{goal}}門檻{{rate}}以上／藍色＝目前已在門檻以上",
+    "forecastGoal": "準優",
+    "forecastGoalFinal": "優勝戰",
     "forecastRateBlueNote": "得分率欄的藍色數字，代表該選手目前的得分率在準優門檻以上。今天的名次可能讓得分率下降，請搭配所需得分欄一起看。",
     "colNeeded": "所需得分",
     "neededPoints": "{{points}}",
@@ -2690,6 +2915,7 @@
     "postPrelimFlyingNote": "名次下方的「預賽後F」為預賽結束後的比賽中偷跑的選手。官方也保留預賽名次不變，因此計入上方的「列入名次」人數。",
     "trendStAvg": "平均{{avg}}、第{{rank}}名（{{n}}場）",
     "trendStAvgTooFew": "僅{{n}}場，不顯示",
+    "trendStAvgTooFewSubject": "平均ST僅{{n}}場，不顯示",
     "trendStAvgNote": "本節平均ST（不含偷跑場次）與6艇中由快至慢的排名。少於3場不顯示。本節平均ST的效果未驗證，僅供參考。"
   },
   "basicInfo": {
@@ -2745,7 +2971,7 @@
       "winRateNote": "💡 出賽表的全國勝率（目前值的全國、全部比賽）是依近期成績計算的值，與最右邊的期不一致。",
       "winRateNotYet": "最右邊的下一期（{{from}}～{{to}}）尚未匯入。",
       "officialStLine": "官方平均ST {{value}}（{{from}}～{{to}}）",
-      "tipStRank": "（6艇中第{{rank}}）",
+      "tipStRank": "（6艇中第{{rank}}快）",
       "tipValueRun": "{{metric}} {{value}}"
     },
     "title": "選手成績比較",
@@ -2821,6 +3047,7 @@
     "conditionsNote": "各條件下的{{metric}}（本站統計、可取得的全部期間）。與上方長條圖（官方）不一致",
     "conditionsNoteFiltered": "各條件下的{{metric}}（本站統計、不受篩選影響的全部期間）。可能與上方長條圖不一致",
     "accidentPeriodOpen": "{{from}}〜",
+    "racecardRatePeriod": "勝率、2連率、3連率 全國 {{national}}〜本節前一天、當地 {{local}}〜前檢日前一天（不含本節）／平均ST {{avgFrom}}〜{{avgTo}}",
     "conditions": {
       "national": "全國",
       "local": "當地",
@@ -2858,6 +3085,7 @@
     "periodFallbackNote": "※尚未匯入前期（{{from}}〜{{to}}）成績，因此顯示前前期",
     "accidentHeading": "本期事故率（參考）",
     "periodNowTitle": "出走表數值（全國）",
+    "periodNowWindow": "含本節第一天所在月份的6個月（從該月的5個月前的1日起至本節之前）",
     "periodWinRate": "勝率 {{value}}",
     "periodTop2Rate": "2連對率 {{value}}",
     "periodRecentCounts": "優出 {{finals}}次、優勝 {{wins}}次",
@@ -2954,9 +3182,27 @@
     "rowExpectedCourseWinRate": "預想道次第1名率",
     "expectedCourseWinRateNote": "最近3期、實際進場道次",
     "tableDisclaimer": "僅供參考，不保證結果",
-    "localVsNational": "{{diff}}"
+    "localVsNational": "{{diff}}",
+    "nigeHintLater": "（全國數值為最新統計，包含本場比賽之後的比賽）",
+    "nigeHintNational": "／全國：{{from}}〜{{to}}",
+    "nigeHintPeriod": "選手：本站資料 {{range}}（本場比賽之前）",
+    "nigeRuns": "{{n}}場",
+    "nigeWinRate": "第1名 {{pct}}%",
+    "nigeNoRuns": "無出賽",
+    "rowNigashi": "被逃走比例（2道）",
+    "rowNigashiShort": "被逃走比例（2道）",
+    "rowNige": "逃走率（1道）",
+    "rowNigeShort": "逃走率（1道）",
+    "rowNigeNigashi": "逃走率／被逃走比例",
+    "rowNigeNigashiShort": "逃走率／被逃走比例",
+    "nigeNational": "({{pct}}%)"
+  },
+  "raceVenueTab": {
+    "title": "{{venue}}的特色",
+    "pageLink": "賽場頁面 ›"
   },
   "venueTendency": {
+    "movedToVenueTab": "本賽場的艇號別傾向與進場別成績可在賽場分頁查看。<btn>開啟賽場分頁 →</btn>",
     "title": "本場館各航道傾向",
     "note": "此為本場館、該航道的過去傾向，非選手個人實績",
     "lastUpdated": "統計基準 {{date}}（過去90天、前一晚更新，尚未反映今日結果）",
@@ -3011,7 +3257,64 @@
     "resultToggle": "連同結果複製給AI使用",
     "resultBannerNote": "會連同結果與派彩一起複製，讓你能用 AI 對照因素與結果",
     "promptAxis": "{{lead}}為了讓我自己決定軸心艇，請依據數據，列出1號艇拿下第1名的因素與錯失第1名的因素。",
-    "promptBets": "{{lead}}為了讓我自己決定投注組合，請依據數據，整理1號艇錯失第1名時的條件，以及可能進入第2、3名的艇的特徵。",
+    "promptBetsPicks": "{{lead}}請{{shape}}組出{{ticket}}的投注組合。組數在{{points}}組以內。{{aim}}請依下列順序回答。①依據數據，整理1號艇拿下第1名的因素與錯失的因素，以及可能進入第2、3名的艇 ②投注組合一覽（流的話寫出軸心與搭配，排列組合的話寫出各名次的艇）與組數 ③選每一組的理由 ④這些組合落空的條件。若選的形式無法收在組數內，請改用能收進的相近形式並寫出理由。若是不值得投注的比賽，可以不給組合，回答不投注。請不要使用保證結果或獲利的說法。金額只在下方寫了預算時，才給出各組的分配參考。請不要計算讓派彩一致的金額。\n預算（寫上後也會給出分配參考）：",
+    "betsHeadingTicket": "投注類型",
+    "betsHeadingShape": "形式",
+    "betsHeadingPoints": "組數",
+    "betsHeadingAim": "方向",
+    "betsTicketTrifecta": "3連單",
+    "betsTicketTrio": "3連複",
+    "betsTicketExacta": "2連單",
+    "betsTicketQuinella": "2連複",
+    "betsTicketWin": "單勝",
+    "betsShapeAuto": "交給AI",
+    "betsShapeBox": "BOX",
+    "betsShapeNagashi": "流（軸心＋搭配）",
+    "betsShapeFormation": "排列組合",
+    "betsShapeTextAuto": "用符合數據的形式（BOX、流、排列組合）",
+    "betsShapeTextBox": "用BOX",
+    "betsShapeTextNagashi": "用流（軸心＋搭配）",
+    "betsShapeTextFormation": "用排列組合",
+    "betsPoints": "{{n}}組",
+    "betsAimAny": "不指定",
+    "betsAimSafe": "穩健",
+    "betsAimLongshot": "冷門",
+    "betsAimTextSafe": "請以數據上最容易拿下第1名的艇為軸心，組成穩健的組合。若有賠率，也請參考人氣。",
+    "betsAimTextLongshot": "請放入數據上評價不高、但視條件可能進入前幾名的艇，組成冷門的組合。若有賠率，也請把人氣低的艇列為候補。",
+    "promptBetsPlan": "{{lead}}請{{shape}}組出{{ticket}}的投注組合。組數在{{points}}組以內。{{aim}}請依下列順序回答。①依據數據，整理1號艇拿下第1名的因素與錯失的因素，以及可能進入第2、3名的艇 ②投注組合一覽（流的話寫出軸心與搭配，排列組合的話寫出各名次的艇）與組數 ③選每一組的理由 ④這些組合落空的條件。若選的形式無法收在組數內，請改用能收進的相近形式並寫出理由。若是不值得投注的比賽，可以不給組合，回答不投注。請不要使用保證結果或獲利的說法。",
+    "betsMoneyPayout": "預算是{{budget}}日圓。請在②的每一組附上金額（以100日圓為單位，每組至少100日圓，合計在預算以內），使不論由哪一組決定都能拿到差不多的派彩，並列出使用的賠率與該組決定時的派彩參考（均等派彩）。請以預算與每組至少100日圓為優先；若派彩無法一致或組數放不下，請說明。計算請使用上方的賠率；若沒有賠率，請不要給金額並說明。若有決定後派彩仍低於投注合計的組合，請標明。請附註金額只是參考，計算可能有誤。",
+    "betsMoneyEven": "預算是{{budget}}日圓。請在②的每一組附上相同的金額（以100日圓為單位，每組至少100日圓，合計在預算以內）（均等投注）。若預算不足以涵蓋組數，請說明。若有賠率，請列出各組的派彩參考，並標明決定後派彩仍低於投注合計的組合。",
+    "betsMoneyNone": "請不要給出金額的分配。",
+    "betsHeadingBudget": "預算",
+    "betsHeadingAlloc": "分配",
+    "betsBudget": "{{amount}}日圓",
+    "betsBudgetInput": "預算（日圓，以100日圓為單位）",
+    "betsYen": "日圓",
+    "betsAllocPayout": "均等派彩",
+    "betsAllocEven": "均等投注",
+    "betsAllocNone": "不給金額",
+    "betsAllocPayoutNote": "均等派彩是讓不論哪一組中都能拿到差不多派彩的分配。會把複製時的賠率放進文字，讓 AI 計算。賠率到截止前都會變動，AI 的計算也可能有誤。派彩也可能低於投注合計。",
+    "oddsHeading": "## 賠率（{{ticket}}，日本時間{{time}}取得。到截止前會變動。由低到高）",
+    "betsAllocEvenNote": "均等投注是在每一組放相同的金額。",
+    "betsBudgetOther": "其他",
+    "oddsHeadingFinal": "## 賠率（{{ticket}}，截止時的官方賠率。日本時間{{time}}取得。由低到高）",
+    "oddsBoat": "{{boat}}號艇",
+    "oddsUnavailable": "## 賠率（{{ticket}}）\n無法取得。這段文字沒有賠率。",
+    "cardsTitle": "複製要問 AI 的文字",
+    "cardsUsage": "點一下即可複製該諮詢的文字。貼到 ChatGPT、Gemini 等 AI 後可繼續提問",
+    "cardDescAxis": "列出第1名候補的有利與不利因素",
+    "cardDescTurn": "第1彎道的展開與注目艇",
+    "cardDescData": "貼上後自行提問",
+    "cardBetsPoints": "{{n}}組以內",
+    "cardCopy": "複製",
+    "bandDisclaimer": "不保證\n結果",
+    "chipHeadingCards": "改用這個問題複製",
+    "cardDone": "已複製",
+    "scopeSwitch": "一併放入龍神統計",
+    "scopeSwitchNote": "（進場比例、本節成績、龍神聲納）",
+    "betsChange": "變更投注條件",
+    "otherCopies": "其他複製",
+    "betsCopy": "以此條件複製",
     "promptFlow": "{{lead}}請考量水面條件（標示「尚未取得」的項目請不要推測），告訴我第一標可能會如何展開，以及值得注意的艇，並說明理由。",
     "promptData": "{{lead}}接下來我會提問。",
     "promptQuestion": "{{lead}}{{question}}",
@@ -3162,7 +3465,20 @@
       "breakdownTitle": "獲勝時的獲勝方式（該艇號第1名中的組成）",
       "smallNote": "第1名未滿30次的艇號，長條上標示次數而非比例",
       "tableToggle": "開啟件數表（{{rows}}列）",
-      "countLabel": "{{count}}次"
+      "countLabel": "{{count}}次",
+      "allVenues": {
+        "viewLabel": "檢視方式",
+        "view_venue": "單一賽場的各艇號",
+        "view_all": "排列全部賽場",
+        "lead": "依賽場逐列顯示所選艇號獲得第1名時的獲勝方式組成。每條長條以該艇號在該賽場的第1名次數為100%。",
+        "laneLabel": "艇號",
+        "sortLabel": "排序",
+        "sortBy": "{{technique}}較多的順序",
+        "sortVenue": "賽場代碼順序",
+        "rowLabel": "{{venue}} 第1名{{count}}次",
+        "base": "{{n}}號艇、過去90天、{{venues}}個賽場（{{date}} 更新）。次數為該賽場{{n}}號艇獲得第1名的次數",
+        "smallNote": "第1名未滿30次的賽場，以次數而非比例顯示，並不排序、集中於下方"
+      }
     },
     "lt": {
       "title": "💔 落敗時獲勝方式分析",
@@ -3229,6 +3545,7 @@
       "pretestRank": "第{{rank}}名",
       "officialRate2Header": "官方2連率（節次開始時）",
       "venueRankHeader": "場內排名",
+      "venueRankHeaderSub": "依賽場官方2連率",
       "venueRankCell": "第{{rank}}名",
       "venueRankCellTied": "第{{rank}}名並列",
       "venueRankTotal": "/{{total}}",
@@ -3236,6 +3553,8 @@
       "venueRankSourceNote": "資料來源不同，橫條與排名可能不一致",
       "motorRiderMixNote": "馬達的2連率也包含了使用過的選手的實力",
       "venueRankPeriodEnd": "統計至 {{date}}（場地官方網站的統計）",
+      "sourceShortNote": "※ 出處：BOAT RACE 官方網站（前檢、官方2連率）。2連率、3連率、機力指數為龍神雷達的計算",
+      "sourceShortNotePast": "※ 出處：BOAT RACE 官方網站（出賽表時點）。官方為0的艇的比率與機力指數為龍神雷達的計算",
       "officialSourceNote": "※「前檢」與「官方2連率（節次開始時）」為 BOAT RACE 官方網站的數值原樣轉載（於節次開始時確定，節次期間不會變動）。「2連率」「3連率」「機力指數」為本站自馬達更換後重新計算的數值。",
       "officialModeSourceNote": "※ 過去的比賽中，「2連率」「3連率」「前檢」為出走表當時 BOAT RACE 官方網站的數值。「機力指數」在列表中僅於當天的比賽顯示（點選列可查看此比賽之前的數值）。",
       "venueColsPastNote": "{{venueCols}}為該比賽日以前最新的各場地官方網站數值。",
@@ -3252,6 +3571,19 @@
       "firstPlaceRunsOf": "{{n}}場中",
       "firstPlaceRateSource": "賽場官方統計",
       "firstPlaceRateSourceSince": "賽場官方統計（{{date}}起）",
+      "listPeriodRate2Official": "2連率為更換馬達起至節次首日（BOAT RACE官方累計）。",
+      "listPeriodRate2Fresh": "2連率（※）並非節次開始時，而是更換後至本場比賽之前（本站統計）。",
+      "listPeriodPowerIndexSince": "機力指數為{{date}}更換以後，至本場比賽之前。",
+      "listPeriodPowerIndex": "機力指數為更換以後，至本場比賽之前。",
+      "listPeriodPowerIndexWindow": "機力指數為{{period}}內，至本場比賽之前。",
+      "listPeriodVenueSince": "{{items}}為賽場官方網站統計（{{date}}起）。",
+      "listPeriodVenue": "{{items}}為賽場官方網站統計。",
+      "listPeriodItemSep": "、",
+      "listPeriodRate3Official": "3連率為更換馬達起至節次首日（BOAT RACE官方累計）。",
+      "listPeriodRate3Recalc": "3連率與機力指數為相同期間。",
+      "listPeriodRate3Fresh": "3連率（※）並非節次開始時，而是更換後至本場比賽之前（本站統計）。",
+      "listPeriodPretest": "前檢為本節前檢日的時間與名次。",
+      "listPeriodJoin": "{{rate2}}{{power}}{{rate3}}{{pretest}}{{venue}}",
       "championshipHistoryHeading": "優勝紀錄",
       "championshipHistoryEmpty": "目前馬達啟用後，尚無優勝戰奪冠紀錄",
       "championshipHistoryUnknownGeneration": "由於無法取得目前馬達的啟用日期，因此不予顯示（以免混入更換前同號碼的其他馬達紀錄）",
@@ -3273,9 +3605,11 @@
       "periodClippedNote": "💡 {{date}}更換馬達之前是不同的馬達，因此期間僅限{{date}}之後。",
       "powerIndexNote": "💡 機力指數是將這台馬達過去每一場比賽的「該場是否實際跑進前2名（0/1）」減去「當時該選手本身的全國2連率」，再取全部場次平均而得。數值越大，代表這台馬達的表現越超出所搭載選手的實力。",
       "freshnessLabel": "馬達新鮮度",
+      "officialSitePeriodRange": "{{start}}〜{{end}}（賽場官方網站的數值，{{date}} 取得）",
+      "officialSitePeriodSinceSwap": "更換起至 {{date}} 取得為止（賽場官方網站的數值）",
       "freshnessRaceBadge": "第{{raceCount}}場",
       "freshnessMeetBadge": "第{{meetCount}}節",
-      "officialSnapshotNote": "💡「馬達新鮮度」「場內排名」「第1名率」「優出數」「優勝數」為各場地官方網站的數值，僅在節結束時更新，因此可能與下方機力指數、使用履歷（本站統計，至本場比賽之前）的出賽數不一致。",
+      "officialSnapshotNote": "💡 馬達新鮮度、場內排名、優出數、優勝數、第1名率為賽場官方網站的數值，僅在節次結束時更新，因此可能與上方機力指數、下方使用履歷的出賽數不一致。",
       "venueRankRoundingNote": "場內排名旁的2連率為場地官方網站的數值，因小數第2位無條件捨去，可能與列表的2連率相差0.1。",
       "legend2": "2連率",
       "legend3": "3連率",
@@ -3284,6 +3618,7 @@
       "legend3Official": "3連對率（官方）",
       "rate1WithRuns": "{{rate}}%（{{n}}場）",
       "rateTrendHeadingWith1": "第1名率、2連對率、3連對率的推移",
+      "rateTrendPeriodRange": "{{start}}〜{{end}}",
       "legend1Short": "第1名率",
       "rateFrameLabel": "{{date}} 節首日的數值（至前一節為止的累計）",
       "trendHeading": "{{n}}號機的走勢",
@@ -3295,6 +3630,12 @@
       "yAxis": "2連率/3連率 (%)",
       "exhibitionTrendHeading": "展示時間走勢",
       "exhibitionLegend": "展示時間",
+      "exhibitionLegendShort": "展示",
+      "exhibitionFrameLabel": "{{start}}～{{end}} 該節平均（有展示的{{n}}天）",
+      "exhibitionFrameLabelOneDay": "{{start}} 該節（有展示的1天）",
+      "exhibitionFrameLabelLatest": "{{start}}～ 最新一節平均（目前有展示的{{n}}天）",
+      "exhibitionFrameDays": "各日（此馬達當天的第一場出賽）：{{list}}",
+      "exhibitionUnit": "秒",
       "exhibitionYAxis": "展示時間 (秒)",
       "exhibitionTrendEmpty": "找不到此馬達的展示時間資料",
       "exhibitionTrendNote": "💡 即使是同一台馬達，也可能因保養調整或選手操控方式不同而使展示時間出現變化。數值越小代表時間越快，圖表以越上方越快的方向繪製。",
@@ -3312,11 +3653,16 @@
         "neutral": "交換前後無明顯變化"
       },
       "partsHistoryEmpty": "找不到此馬達的零件交換、螺旋槳交換紀錄",
-      "partsHistoryNote": "💡 零件交換、螺旋槳交換單獨來看，可能是機力下滑的徵兆，也可能是剛保養完的好轉徵兆。徽章比較交換前後的平均展示時間僅供參考，不保證結果。",
+      "partsHistoryNote": "💡 零件交換、螺旋槳交換單獨來看，可能是機力下滑的徵兆，也可能是剛保養完的好轉徵兆。交換前後（各最多3天）的平均展示時間僅供參考，不保證結果。",
+      "partsExhibitionDiff": "展示時間 交換前{{beforeDays}}天平均 {{before}} → 交換後{{afterDays}}天平均 {{after}}（{{diff}}）",
+      "partsExhibitionFaster": "快{{sec}}秒",
+      "partsExhibitionSlower": "慢{{sec}}秒",
+      "partsExhibitionSame": "無差異",
+      "partsExhibitionNone": "同一賽節的前後展示未能湊齊，不顯示差值",
       "note": "💡 點擊表格列可查看該馬達各賽節的走勢。金框的數值為本場比賽中官方2連率最高的馬達。",
       "highlightNote": "💡 金框的數值為本場比賽中官方2連率最高的馬達。",
       "rowClickNote": "💡 點擊表格列可查看該馬達各賽節的走勢。",
-      "bestCellNote": "米色底色為該欄中最高的值。",
+      "bestCellNote": "金框為前檢時間在6艇中最快的數值（同值全部標示）。",
       "focusedRowNote": "以線框起的列，是您在其他分頁選擇的艇。",
       "venueRankLabel": "場內排名（場地官方的2連率）",
       "venueRankBadge": "第{{rank}}名／共{{total}}台（{{value}}%）",
@@ -3331,6 +3677,7 @@
       "courseHeader": "水道",
       "exhibitionTrendHeader": "展示時間（平均、走勢，越上越快）",
       "wakuStatsExpand": "顯示全部6水道",
+      "wakuStatsNoteShort": "「水道」為此馬達實際進入的水道編號。點擊列可查看各選手的成績。強調的列是今天艇號的位置，有搶道時會不同。",
       "wakuStatsNote": "💡 「水道」為此馬達實際進入的水道編號（沒有進入水道資料的過去比賽則直接使用艇號）。點擊列可查看在該水道使用過此馬達的各選手成績。強調的列，是將今天的艇號視為照號進場水道的位置（有搶道的比賽可能與實際進場不同）。",
       "racerWakuBackLabel": "← 返回各水道成績",
       "racerWakuHeading": "{{course}}水道的選手別成績",
@@ -3348,7 +3695,8 @@
       "freshOwnExplain": "這顆馬達的官方2連率尚未公布。這是依本場比賽之前、在此場地的出賽（{{n}}場）得出的2連率",
       "freshOwnExplainBoat": "{{boat}}號艇：{{explain}}",
       "freshOwnHint": "按下「※」即可看到該數字的來源。",
-      "freshPriorRuns": "依上一節為止的出賽（{{n}}場）得出的數字",
+      "freshPriorRuns": "{{n}}場中",
+      "freshPriorRunsHint": "「N場中」為更換不久的馬達之官方2連率，是依上一節為止幾場出賽得出的數字。",
       "freshFirstMeetBanner": "{{venue}}於{{month}}月{{day}}日更換了新馬達。官方2連率從下一節開始提供。在那之前，龍神雷達會顯示依此場地出賽得出的數字",
       "officialModeSourceNoteFresh": "※ 過去的比賽中，「2連率」「3連率」「前檢」為出走表當時 BOAT RACE 官方網站的數值。但官方數值為0的馬達的「2連率」「3連率」，以及「機力指數」，是龍神雷達依本場比賽之前、在此場地的出賽得出的數值。",
       "freshRate2Header": "2連率（節次開始時）",
@@ -3362,7 +3710,7 @@
         "nowHint": {
           "clipped": "更換前為不同的馬達，因此只使用更換後的出賽。",
           "rowClick": "點選表格的列，可查看該馬達按節的走勢。",
-          "best": "米色底為該欄最佳的數值。"
+          "best": "金框為前檢時間在6艇中最快的數值（同值全部標示）。"
         },
         "titleShort": {
           "top1Rate": "第1名率走勢",
@@ -3427,7 +3775,7 @@
         "periodRate1": "更換後累計（各點為該節首日前的名次由本站計算的第1名率）。右端為將最後一點的數值延伸至今天，與2連對率相同，不含本節成績",
         "periodExhibitionDiff": "該節首日之前的近30場（累積24場後開始繪製）。右端延伸至今天"
       },
-      "rateGap": "{{diff}}、第{{rank}}名"
+      "rateGap": "{{diff}}、​{{total}}艇中第{{rank}}名"
     },
     "motorRanking": {
       "title": "🏁 馬達排行榜",
@@ -3449,15 +3797,22 @@
       "raceCount": "{{n}}場"
     },
     "racerForm": {
-      "title": "📈 選手狀態",
+      "title": "📈 6位選手的勝率變化",
       "description": "選擇本日舉辦中的比賽，即可比較各選手目前的全國勝率與約90天前的全國勝率，了解狀態是上升還是下降。",
+      "descriptionBars": "選擇今天舉辦中的比賽，即可並列各選手現在的全國勝率與約90天前全國勝率的差。",
       "currentWinRateHeader": "目前的全國勝率",
       "past90Header": "約90天前",
       "deltaHeader": "變化",
       "legendNational": "全國勝率",
       "legendLocal": "當地勝率",
       "yAxis": "勝率",
-      "note": "💡 點擊表格列可查看該選手各賽節的全國勝率、當地勝率走勢。「約90天前」僅在該時期有資料時顯示。無資料的選手可能是新人選手或剛轉籍等。"
+      "note": "💡 點擊表格列可查看該選手各賽節的全國勝率、當地勝率走勢。「約90天前」僅在該時期有資料時顯示。無資料的選手可能是新人選手或剛轉籍等。",
+      "barsTitle": "全國勝率的變化（約90天前→現在）",
+      "axisLabel": "← 下降 ｜ 上升 →",
+      "currentShort": "現在",
+      "pastShort": "約90天前 {{rate}}",
+      "noteBars": "💡 點選選手名稱，可查看該選手各節的全國勝率、當地勝率走勢。「約90天前」僅在該時期有資料時顯示。無資料的選手可能是新人選手或剛轉籍等情況。",
+      "formRankingLink": "查看今日出賽全體選手的全國勝率變化（上升10人、下降10人）→"
     },
     "formRanking": {
       "title": "↕️ 本日出賽選手的勝率變化",
@@ -3469,7 +3824,7 @@
       "barFall": "← 下降幅度",
       "pastNow": "約90天前 → 現在",
       "empty": "沒有符合的資料",
-      "note": "💡 點擊選手名稱，可在該選手本日出賽比賽的「選手狀態」分頁確認詳情。「約90天前」僅以該時期有資料的選手為排行對象。剛出道的新人選手是從勝率0.00開始上升，容易出現在「上升的10人」，請注意這一點。"
+      "note": "💡 點擊選手名稱，可在該選手本日出賽比賽的「6位選手的勝率變化」分頁確認詳情。「約90天前」僅以該時期有資料的選手為排行對象。剛出道的新人選手是從勝率0.00開始上升，容易出現在「上升的10人」，請注意這一點。"
     },
     "st": {
       "title": "⏱️ 展示ST/正式ST的落差",
@@ -3488,6 +3843,13 @@
       "avgTimeHeader": "過去的平均展示時間",
       "legend": "展示時間",
       "yAxis": "展示時間（秒）",
+      "backToRace": "← 返回此場比賽的直前資訊",
+      "finishNote": "縱軸越上方展示越快。實心點＝前3名，空心點＝第4〜6名（F、L、缺賽的出賽不標點）。僅為此選手過去90天的實績，不保證今後結果",
+      "reliabilityValue": "{{pct}}%（{{n}}場中{{in3}}次）",
+      "reliabilityRunsOnly": "—（{{n}}場）",
+      "stGapHeading": "展示ST與正式ST（每場）",
+      "stGapMean": "正式−展示的平均為{{value}}秒（{{note}}，{{n}}場）",
+      "stGapNone": "場數不足，不顯示平均（{{n}}場，滿30場才顯示）",
       "note": "💡 點擊表格列可查看該選手展示時間的走勢。強調顯示的列為本場比賽中過去平均展示時間最快的選手。展示時間會因賽場而不同，請點擊走勢上的點，確認是哪個賽場的比賽。"
     },
     "techProfile": {
@@ -3589,7 +3951,7 @@
       "technique": "🎯 獲勝方式",
       "motor": "🔧 馬達狀況",
       "motorranking": "🏁 馬達排行榜",
-      "racer": "📈 選手狀態",
+      "racer": "📈 6位選手的勝率變化",
       "st": "⏱️ ST落差",
       "topstart": "🚀 搶先起航",
       "losing": "💔 落敗方式",
@@ -3626,7 +3988,7 @@
         "description": "依2連率、晉級優勝戰、優勝、前檢時間排列賽艇場的所有馬達"
       },
       "racer": {
-        "name": "選手狀態",
+        "name": "6位選手的勝率變化",
         "description": "分析出賽選手的全國勝率在最近90天的變化"
       },
       "st": {
@@ -3767,7 +4129,7 @@
         ]
       },
       "racer": {
-        "title": "關於選手狀態",
+        "title": "關於6位選手的勝率變化",
         "dataView": "選手的全國勝率以期（開催期間）為單位更新。比較目前勝率與約90天前的勝率，可作為判斷選手狀態上升/下滑的依據。",
         "tips": [
           {
@@ -3913,7 +4275,7 @@
         "dataView": "以本日出賽的所有選手為對象，比較目前的全國勝率與約90天前的全國勝率，將變化量（delta）最大的前10名分為上升的10人、下滑的10人兩組顯示。",
         "tips": [
           {
-            "text": "點擊選手名稱，可在該選手本日出賽比賽的「選手狀態」分頁查看詳情"
+            "text": "點擊選手名稱，可在該選手本日出賽比賽的「6位選手的勝率變化」分頁查看詳情"
           },
           {
             "text": "剛出道的新人選手是從勝率0.00開始上升，容易出現在「上升的10人」，請留意這一點"
@@ -4045,11 +4407,11 @@
       },
       "allvenues": {
         "title": "關於全國、全場一覽",
-        "dataView": "根據最近90天的比賽結果，將24個賽場的三連單結果（1-2-3 的比率與其餘前兩名組合）以及第1名決勝方式的比例，與全國列並排顯示。每天更新。",
+        "dataView": "將24個賽場的三連單結果（最近90天；1-2-3 的比率與其餘前兩名組合）以及第1名決勝方式的比例（最近1年），與全國列並排顯示。每天更新。",
         "tips": [
           {
             "strong": "全國列",
-            "text": " = 比較基準。將各賽場的場次各加一次的合計"
+            "text": " = 合併24個賽場的列（與各賽場的列並排來看）。將各賽場的場次各加一次的合計"
           },
           {
             "strong": "加框的決勝方式",
@@ -4109,7 +4471,8 @@
       "jumpSlit": "前往起跑線表 ↓",
       "technique": {
         "title": "各賽場決勝方式",
-        "caption": "第1名決勝方式的比例（%）。幸運勝出為次數。粗體與框內差距（pt）表示與扣除該賽場的全國相比，差距大到難以用偶然解釋之處（僅逃走、外攻、外攻切入）。點選賽場名稱可前往該賽場的決勝方式分頁",
+        "cond": "最近1年、{{n}}個賽場",
+        "caption": "第1名決勝方式的比例（%）。幸運勝出為次數。粗體與框內差距（pt）表示與扣除該賽場的全國相比，差距大到難以用偶然解釋之處（僅逃走、外攻、外攻切入）。點選賽場名稱可前往該賽場的決勝方式分頁（最近90天）",
         "times": "{{n}}次",
         "note": "排除取消、不成立及沒有決勝方式的比賽。逃走與1號道第1名幾乎重疊。灰色文字表示未滿30場",
         "diff": "{{d}}pt"
@@ -4163,7 +4526,7 @@
   "stConsideration": {
     "title": "起跑分析",
     "subtitleDiff": "數值下方的±是與相同航道、相同級別平均值的差距",
-    "periodLine": "比較平均的期間 {{start}}〜{{end}}。選手的數值只用本場比賽之前的場次",
+    "periodLine": "相同航道、相同級別的平均：{{start}}〜{{end}}的比賽。選手的數值只用本場比賽之前的場次",
     "gradeRow": "級別",
     "runsRow": "出賽數",
     "stable": "穩定率",
@@ -4182,6 +4545,7 @@
     "histogramOwnTitle": "本選手 {{pct}}%（{{n}}場）",
     "histogramBaseTitle": "相同航道、相同級別的平均 {{pct}}%",
     "historyNote": "從第{{course}}航道出賽的全部{{n}}場（由新至舊）",
+    "historyShowAll": "查看其餘{{rest}}場（全部{{n}}場） ▾",
     "trendNote": "以預想道次出賽的最近60場以內 ST（越上越快、最右為最新）。F＝偷跑、L＝起跑延遲",
     "histDate": "日期",
     "histVenue": "場地",
@@ -4200,9 +4564,8 @@
   },
   "nigeSimulation": {
     "title": "第1航道逃脫時",
-    "sample": "本場地第1航道逃脫 {{nige}}場／已完賽 {{total}}場",
+    "sample": "本場地第1航道逃脫 {{nige}}場中的比例",
     "secondCourse": "第2名的航道",
-    "exacta": "二連單 {{value}}%",
     "showDetail": "查看詳細（計算方式、樣本數）",
     "hideDetail": "關閉",
     "detailMethod": "「第1航道逃脫」指決勝方式為逃且冠軍艇實際進入的航道為第1。第2名的航道同樣為實際進入的航道。",
@@ -4222,6 +4585,12 @@
     "stageOnly": "（{{stage}}）"
   },
   "venueDaySummary": {
+    "usualValue": "累計 {{value}}",
+    "usualCount": "{{n}}場中",
+    "usualLegend": "累計＝本場地的全部比賽（一般賽〜SG）",
+    "smallNLegend": "灰字＝未滿30場的數值（容易因偶然而波動）",
+    "usualPeriod": "{{since}}〜前一天為止（每天23時更新）。查看過去日期時，也包含該日之後的比賽",
+    "usualFailed": "無法取得本場地的累計數值",
     "collapsedTeaser": "已確定{{n}}R，1號艇逃脫率{{rate}}%",
     "collapsedTeaserNoNige": "已確定{{n}}R",
     "title": "這一天的水面傾向",
@@ -4242,6 +4611,30 @@
     "ledeDayPartial": "已確定{{n}}場中，已知決勝手法的{{m}}場為 {{techniques}}。",
     "loading": "讀取中..."
   },
+  "venueDayWater": {
+    "teaser": "已確定{{n}}R，1號艇第1名{{wins}}次",
+    "kind": {
+      "tail": "順風",
+      "head": "逆風",
+      "cross": "側風",
+      "calm": "無風"
+    },
+    "wave": "波浪 {{cm}}cm",
+    "at": "現在（{{race}}R {{time}} 的觀測）",
+    "atLast": "{{race}}R 賽前資訊（{{time}} 的觀測）",
+    "tile": {
+      "boat1": "1號艇第1名",
+      "manshu": "萬舟（3連單1萬圓以上）",
+      "avgPayout": "3連單平均配當"
+    },
+    "link": "{{bin}}（{{sub}}）時，1道是",
+    "teaserWaiting": "等待1R結果",
+    "calmSub": "不論強弱的側風或1m以下",
+    "rowWind": "風",
+    "rowWave": "波",
+    "rowWinner": "第1名",
+    "legend": "→ 順風　← 逆風　↑ 側風　● 無風。數字為風速（m）與波浪（cm），標記為第1名的艇。有底色的欄為最後觀測的比賽"
+  },
   "loadingScreen": {
     "title": "資料載入中...",
     "description": "請稍候",
@@ -4259,24 +4652,43 @@
     "carrierBody": "傳動箱體"
   },
   "listSeparator": "、",
+  "raceMotorRankingLink": "開啟本賽場全部馬達的2連率排行榜",
   "termHintLabel": "查看用語說明",
   "termHintPeriodLabel": "統計期間",
   "termHintReadingLabel": "讀法",
   "termHintVerifiedLabel": "已確認的事",
   "termHints": {
+    "myEntryTable": "表中數值與比賽詳情的資料出賽表相同。顏色是在每一列中，將6艇裡較佳數值的前3名以金色深淺標示，越深名次越前（平均ST、ST穩定度越小越好）。相同數值為相同名次，以顯示的位數比較。未滿30場的數值（回收率）不列入名次。表中淡色文字為場數較少、僅供參考的數值。預想水道1着率、逃脫率與被逃脫率、當日體重、本節前一場無法在6艇間比較優劣，因此不上色。金框只加在該列最佳值中、經本公司過去資料確認高於依艇號預期1着率的列。顏色與金框是列出過去的數值，不保證結果。",
+    "betBudget": "這組投注所使用的總金額。以100日圓為單位，若不足組數 x 100日圓則不顯示配分。",
+    "betModeEqualPayout": "讓不論哪一組命中，回收金額都大致相同的配分，賠率越低的組合買得越多。每組至少100日圓，因此預算少時仍會有差距。即使命中，回收金額也可能低於預算。",
+    "betModeEqual": "每一組都投入相同金額的配分。將預算除以組數，並以100日圓為單位無條件捨去。",
+    "meetRuns": "展示時間與ST括號內的數字，是在該場比賽的艇中第幾快（相同時間同名次。ST不含偷跑、出發延遲的艇）。名次顏色：第1名為金色，第5、6名與F、L、翻覆等記號為紅色（缺賽不上色）",
+    "venueDayUsual": "為可判別等級的比賽（一般賽〜SG）的數值，求法與當天的數值相同（萬舟率與平均配當以有三連單退款的比賽為分母，1號艇的逃走率為1號艇以逃走拿下第1名的比賽比例）",
+    "motorFreshness": "只在節次結束時才會變動。",
+    "motorDrillFirstPlaceRate": "下方走勢圖的第1名率為本站統計的數值，可能與此卡片的賽場官方網站數值不同。",
     "racerCourseWinVsAll": "與全體選手相同道次的第1名率（最近3期）比較。長條的綠色代表高於全體選手、紅色代表低於全體選手，兩者都僅在依進場次數判斷、差距難以用偶然波動解釋時才標示。",
     "racerCourseSection": "依實際進場道次分類的官方成績。進場未滿10次的道次不顯示比例，10〜29次為「參考」。比例為{{n}}期名次次數的合計，因此可能與官方網站的道次別成績不一致。平均ST為以排除F、L、缺賽後的出賽次數加權的近似值。",
+    "racerCourseFilter": "進場水道是實際進入的水道（僅限已知進場的場次）。有搶前進場時會與艇號不同",
     "basicInfoDayMedian": "長條的長度以今天出賽選手（{{n}}人）勝率的最低～最高來決定。直線是今天的中間值（勝率 {{median}}）。",
     "basicInfoRelativeBar": "長條的長度以這6艇的最低～最高來決定。即使差距很小，長度也會拉得很開，實際差距請看數字。平均ST越小（越快）長條越長。",
     "flyingBadgeLegend": "F＝出賽表所載本期起步犯規次數（金色1次、紅色2次）。附「本節」表示其中包含本節首日至前一天發生的（不含當天）。該選手仍會出賽本節剩餘比賽，但不列入本節準決賽、決賽。L＝本期起步延遲次數",
     "accidentBadgeLegend": "事故率＝本期事故分÷出賽數（參考）。超過0.70時下次級別審查降為B2級。「還差◯分」是超過B2線為止的事故分（與預賽得分不同）。F、出發延遲20分（本期第2次以後的F為30分），妨害失格15分，選手責任的失格、缺賽10分",
+    "accidentLegend": {
+      "body": "事故分的配分為F、出發延遲20分（本期第2次以後的F為30分），妨害失格15分，選手責任的失格、缺賽10分",
+      "reading": "標記只附在本期出賽{{min}}場以上的選手（未滿{{min}}場時一次事故就會大幅變動）。超過0.70時下次級別審查降為B2級。「還差◯分」是超過B2線為止的事故分，與預賽得分不同"
+    },
     "racerPeriodSection": "各期成績在每半年一期結束後才公開，因此與出賽表上的全國勝率統計期間不同。「本期決定的級別」是依該期成績審查決定的級別（用於「適用」期間）。各期勝率走勢圖在本頁的「勝率走勢（官方各期）」。",
-    "sixBoatCourseDiffBar": "長條為與全體選手相同道次第1名率（中央線）的差距。綠色代表高於全體、紅色代表低於全體，兩者都僅在依進場次數判斷、差距難以只用偶然波動解釋時才標示（並非差距大小的標記）。細的灰色長條為無法與偶然波動區分的差距（為了在難以分辨顏色時也能從粗細看出，比綠色、紅色細）。虛線為進場次數少、不顯示差距的艇。",
+    "sixBoatCourseDiffBar": "長條為與全體選手相同道次第1名率（中央線）的差距。綠色代表高於全體、紅色代表低於全體，兩者都僅在依進場次數判斷、差距難以只用偶然波動解釋時才標示（並非差距大小的標記）。細的灰色長條為無法與偶然波動區分的差距（為了在難以分辨顏色時也能從粗細看出，比綠色、紅色細）。進場次數少的艇（⚠）不畫長條。",
     "venueCourseBar": "灰色長條為此場的1着率，｜為全國同一道次。全國為包含本賽場在內全24賽場同一期間的數值。長條的綠色代表高於全國、紅色代表低於全國，僅標示於1道次，且只在超過同時比較24場的嚴格標準時標示。綠色與紅色的判定，是與排除本賽場後的全國比較（因為本賽場的比賽包含在全國之中）。2～6道次的場地排名每年會變，因此只顯示數值。",
     "venueNationalTechnique": "全國為包含本賽場在內全24賽場、同一期間、全部比賽中的比率。",
+    "venueSummaryDiff": "差距是「本場地的值 − 全國的值」，以摘要中的數值（小數1位）相減。單位為百分點（%之間的差），負號表示低於全國。即使校正了同時比較多個場地與項目的影響，仍難以用偶然波動解釋的差距，在本場地為{{notable}}。其他差距在偶然的範圍內，不能說是較多或較少",
+    "venueSummaryDiffNone": "差距是「本場地的值 − 全國的值」，以摘要中的數值（小數1位）相減。單位為百分點（%之間的差），負號表示低於全國。本場地在校正了同時比較多個場地與項目的影響後，沒有難以用偶然波動解釋的差距，任何差距都不能說是較多或較少",
     "losingReading": "可以讀出「1號艇落敗時，常被切入」等傾向。",
     "exTopReading": "最快率高但第1名率低的艇號，可能有「展示快但正式比賽無法取勝」的傾向。",
+    "outerAlertFinish": "AI對各艇獲得第1名、前兩名、前三名的預測。在一根長條上疊畫三者，右側的數字是第1名的預測。前兩名包含第1名，前三名包含前兩名。這是從過去的比賽學習而來的預測，不保證結果。",
+    "outerAlertFirstSecond": "每組第1名與第2名的AI預測。橫向是第1名、縱向是第2名，與BOAT RACE官方2連單賠率表的方向相同。格內數字是3連單預測中該第1名與第2名組合的加總值。點選格子，會依各艇顯示在第1名與第2名為該組合時，其餘各艇獲得第3名的預測。",
     "venueCourseSection": "第1名的比例依實際進場道次（非艇號）顯示。",
+    "venueTechniqueByBoat": "各艇號獲得第1名之比賽的決勝技明細。第1名次數較少的艇號，比例容易波動",
     "myFormRanking": "今日出賽的選手中，全國勝率比約90天前上升幅度最大的5人。下降的選手可在分析的「勝率的變化」分頁查看。對象為有約90天前資料的選手。剛出道的選手約90天前的勝率為0.00，上升幅度容易顯得較大。",
     "topStartReading": "搶先起航率高但第1名率低的艇號，可能有「只是先出發但無法取勝」的傾向。",
     "inCautionMargin": "各段比例的誤差範圍（偶然可能變動的幅度）：{{margins}}。誤差範圍是假設每場比賽各自獨立發生來計算。由於會偏向同一天、同一場地，實際範圍會再寬一些。",
@@ -4286,7 +4698,7 @@
     "inCautionVenueTable": "注意度不使用賽場。各賽場全部比賽的比例不同，所以請和同一列的全部比賽比較，而不是賽場之間互相比較。表中的數值可在「第1名率」「跌出前3名」之間切換。跌出前3名＝1號艇沒有進入前3名的比例（含第4名以下、翻覆、失格等）。下方的小數字是比賽場數。未滿30場只顯示場數。點選賽場名稱，上方各段會換成該賽場，名次分布也顯示在那裡。這是過去結果的比例，不代表個別比賽的結果或投注方式。",
     "inCautionAccuracyAbout": "在容易爆冷、中等、穩健各段的比賽中，1號艇的名次分布（第1名、第2名、第3名、跌出前3名）。與全部比賽相比，可以看出越容易爆冷，第1名率越低、跌出前3名越多。 將1號艇的全國勝率與2〜6號艇中最高的全國勝率之差，以0.5為間隔分段，計算同一段的過去比賽（全國，2019/4/1〜前一天）中1號艇未拿下第1名的比例。準優勝戰、優勝戰各自以其過去比賽區分。 注意度顯示在比賽詳情的「1號位失守」分頁、各場地比賽列表的標籤，以及首頁的「今日的1號位失守注意度」。",
     "inCautionAccuracyAboutPlain": "在容易爆冷、中等、穩健各段的比賽中，1號艇的第1名率。與全部比賽相比，可以看出越容易爆冷，第1名率是否越低（這段期間還沒有第2名、第3名的分布）。 將1號艇的全國勝率與2〜6號艇中最高的全國勝率之差，以0.5為間隔分段，計算同一段的過去比賽（全國，2019/4/1〜前一天）中1號艇未拿下第1名的比例。準優勝戰、優勝戰各自以其過去比賽區分。 注意度顯示在比賽詳情的「1號位失守」分頁、各場地比賽列表的標籤，以及首頁的「今日的1號位失守注意度」。",
-    "sonarRateBar": "長條是所收集過去比賽中的比例，虛線是比較對象的比例。件數越少比例越容易波動，請一併查看長條右側的件數。",
+    "sonarRateBar": "長條是所收集過去比賽中的比例，虛線是圖例「虛線：」所寫比賽的比例。件數越少比例越容易波動，請一併查看長條右側的件數。",
     "meetFormTrend": "點內的數字是實際名次（金色為第1名）。點選各點可查看該場次的數值與比賽詳情頁連結。右側數字是各艇在本場比賽之前、本節最後一場的數值，並非本場比賽的值。各艇出賽的比賽與日期不同，橫軸從各艇的第1場起算。進入與枠不同的場次以不同顏色顯示。沒有展示的場次不畫點，前後以虛線相連。虛線為當日的場地平均。",
     "meetFormTrendNoAvg": "點內的數字是實際名次（金色為第1名）。點選各點可查看該場次的數值與比賽詳情頁連結。右側數字是各艇在本場比賽之前、本節最後一場的數值，並非本場比賽的值。各艇出賽的比賽與日期不同，橫軸從各艇的第1場起算。進入與枠不同的場次以不同顏色顯示。沒有展示的場次不畫點，前後以虛線相連。",
     "sonarFactOrder": "卡片依最好時（第1名）與最差時（第6名）的比例差距由大到小排列（正負都依大小排列）。但波動範圍（95%）重疊、可能只是偶然差距的項目會排到後面。差距數字為金色的項目表示波動範圍不重疊，灰色表示重疊。件數越少差距越容易顯得大，因此也請看卡片的「件數較少一方 N件」。這是過去的比例，不一定是原因。",
@@ -4294,13 +4706,26 @@
     "analogyOutlookBoat1": "這是與AI數據分析不同的分析。不是原因的斷定，也不代表「有了它就能贏」。1號艇將艇號優勢與選手等級混合的部分（約{{pct}}%）歸入艇號，因此選手實力會顯得較小。AI分析「哪些項目在影響這個艇號的獲勝機會」的比例（與AI數據分析不同的分析）。比例越大，結果越容易隨該項目變動。比例是將正向與負向影響的大小合計後分配（{{period}}，全國{{races}}場）。展開後可查看各項目的比例與影響方向。各項目的比例是依主題內的比重分配。沒有方向說明的項目，是上升或下降方向無法確定的項目。此畫面中過去的比例混合了選手實力等所有因素。AI會分開來看，因此方向可能相反（例：級別、馬達）。這不是原因的斷定。比例越大的項目，代表對該艇號結果的影響越大，並不代表「有了它就能贏」。",
     "sonarAttackStep": "關於本步驟1號艇的展示時間：1號艇的展示時間容易較快（即使同一選手，擔任1號艇時約快0.02秒，可能與展示時跑內側等有關）。即使展示時間排名上位，也要扣除這部分來看",
     "winRate": "一般賽的名次積分從第1名起依序為10、8、6、4、2、1分。數值越高代表選手越強",
+    "localWinRateOfficial": {
+      "reading": "下方的小數字是與本人全國勝率的差距（+表示當地較高）。沒有當地出賽的選手不顯示。當地勝率為官方出賽表的數值，期間為前年（兩年前）的1月1日起至本梯次之前（2026年的梯次則從2024年1月1日起）。官方出賽表對沒有當地出賽的選手顯示0.00，這裡則不顯示。官方出賽表不刊載出賽數，因此無法顯示出賽數。剛出道的選手等出賽數少，數值容易波動，請留意"
+    },
+    "twoRateOfficial": {
+      "reading": "數值越高，代表此選手越常進入前2名。二連率為官方出賽表的數值，期間與全國勝率相同，為含本梯次首日月份的6個月（該月5個月前的1日起至本梯次之前）。官方出賽表不刊載出賽數，因此無法顯示出賽數。剛出道的選手等出賽數少，數值容易波動，請留意"
+    },
+    "winRateOfficial": "一般賽的名次積分從第1名起依序為10、8、6、4、2、1分。數值越高代表選手越強。勝率為官方出賽表的數值，期間為含本梯次首日月份的6個月（該月5個月前的1日起至本梯次之前。12月的梯次則從7月1日起）。級別為每期的評級，與此期間的成績分開決定。官方出賽表不刊載出賽數，因此無法顯示出賽數。剛出道的選手等出賽數少，數值容易波動，請留意級別標籤旁的「第1年」「第2年」是依官方登錄期別決定的新人估算（與選手頁面的標籤判定相同：登錄期別為本站資料中最新期別或其前1期即為第1年，前2〜3期則為第2年）。與5號艇、6號艇警示中的「新人」（自首次出賽起2年）對象略有不同，在新期別的選手納入資料之前，標籤可能多顯示1期。",
     "localWinRate": "該選手在本賽場的勝率。可用來判斷是否為其擅長的賽場",
-    "racerConditionStats": "帶＋／－的數字表示與整體的差距（pt）。未滿30場的條件不顯示比率，只顯示出賽數。天候、風速、浪高為賽前公布的數值。數字只標在該條件與其他出賽比較後差距較大（|z|≥1.96，未做多重比較校正）的比率上。未滿5場的條件不列出。浪高不含江戶川（因以5cm為單位記錄）。",
-    "twoRate": "數值越高，代表此選手越常進入前2名",
-    "localWinRateDiff": "下方的小數字是與本人全國勝率的差距（+表示當地較高）。沒有當地出賽的選手不顯示。",
-    "dataRaceTable": "逐列比較出賽6位選手的數值。勝率、當地勝率、全國2連率、平均ST（官方）為官方出走表的數值，預想道次第1名率為官方期別成績最近3期合計的數值，體重與本節前一場為官方當日資訊。馬達、勝率變化、平均ST（30場）、ST穩定度、決勝方式類型、回收率為本公司依過去成績算出的數值。期間寫在各列名稱下方。金框表示該列中6艇最佳的數值（平均ST與ST穩定度越小越好，不代表較有利）。名稱帶有「›」的列，點按後會前往詳細分析頁面。",
+    "racerConditionStats": "帶＋／－的數字表示與整體的差距（pt）。未滿30場的條件也以淺色顯示比率（不標示與整體的差距）。天候、風速、浪高為賽前公布的數值。數字只標在該條件與其他出賽比較後差距較大（|z|≥1.96，未做多重比較校正）的比率上。未滿5場的條件不列出。浪高不含江戶川（因以5cm為單位記錄）。",
+    "twoRate": {
+      "reading": "數值越高，代表此選手越常進入前2名"
+    },
+    "localWinRateDiff": {
+      "reading": "下方的小數字是與本人全國勝率的差距（+表示當地較高）。沒有當地出賽的選手不顯示。"
+    },
+    "dataRaceTable": "逐列比較出賽6位選手的數值。勝率、當地勝率、全國2連率、平均ST（官方）為官方出走表的數值，預想道次第1名率為官方期別成績最近3期合計的數值，體重與本節前一場為官方當日資訊。馬達、勝率變化、平均ST（30場）、ST穩定度、決勝方式類型、回收率為本公司依過去成績算出的數值。期間寫在各列名稱下方。金框表示該列中6艇最佳的數值（平均ST與ST穩定度越小越好）。只標示在本公司以過去資料確認「該數值的艇超過依艇號預期的第1名率」的列。預想道次第1名率、勝率變化、回收率與官方馬達2連率，經比對名次後未見差異，因此不加金框。名稱帶有「›」的列，點按後會前往詳細分析頁面。",
     "racerVenueBreakdown": "依賽場列出該選手的成績。出賽未滿5場的賽場不列入。",
     "racerBoatBreakdown": "依出賽艇號分類的成績，並非依實際進入航道分類。",
+    "racerBoatReturnTable": "回收率是單勝、複勝的派彩金（每100日圓）合計除以「出賽數×100日圓」的值。出賽數少時波動大，即使是1號艇，30場的單勝也會變動約±40個百分點。外側艇波動更大。一次大額派彩可能使數值大幅上升，「最大1次」是單勝派彩中最大1次所佔的比例。並非表示選手實力差距或下一場結果的值",
+    "racerBoatReturnTrend": "截至各場為止的累計回收率。線的上下大多出於偶然，並不表示狀態或下一場結果。出賽少時，一次派彩就會大幅變動。最大的一場標有日期",
     "wakuVenueStats": "以今天起算的近期期間統計，過去比賽當日的數值並未保留。",
     "motor": "數值越高，代表馬達狀態越好。這是本站以過去90天（僅限更換馬達後）算出的值，與官方出走表的馬達2連率不同。過去90天沒有出賽、本站沒有數值的艇，會在官方數值下方標示「官方」，因定義不同而不列入最佳（金框）的比較",
     "motorOfficial": "官方出走表的馬達2連率（從更換馬達到本節首日的累計）。已結束的比賽不由本站重新計算，顯示該場比賽當時的官方數值",
@@ -4308,38 +4733,55 @@
     "basicAccidentNote": "事故點÷出賽次數的參考值。不含不良航法、待機行動違規（2分），因此可能低於官方數值。出賽未滿{{min}}場時，一次事故就會大幅變動，因此不顯示B2線的超過與剩餘分數。事故分依官方配分（F、出發延遲20分，妨害失格15分，選手責任的失格、缺賽10分。本期第2次以後的F為30分）。超過0.70時，下次級別審查將降為B2級。不含當天這場比賽之前的比賽",
     "basicAccidentNoteB2": "事故點÷出賽次數的參考值。不含不良航法、待機行動違規（2分），因此可能低於官方數值。出賽未滿{{min}}場時，一次事故就會大幅變動，因此不顯示B2線的超過與剩餘分數。事故分依官方配分（F、出發延遲20分，妨害失格15分，選手責任的失格、缺賽10分。本期第2次以後的F為30分）。0.70是從A、B1級降為B2級的界線（此選手目前為B2級）。不含當天這場比賽之前的比賽",
     "motorUsageHistory": "依節（連續開賽日）由新到舊顯示使用此馬達的選手。2連率、3連率為該節此馬達本身的成績。「-」為無名次（失格、翻覆等），計為1場。「未賽」為尚未進行的比賽，不計入。圖表每點為1節，左舊右新；橫向間隔與天數不成比例。",
-    "motorRate1Source": "BOAT RACE官方出賽表沒有第1名率，因此為本站依此馬達更換後的名次所計算的數值（與賽場官方網站的第1名率在包含的出賽與時點上可能不同）。2連對率、3連對率為官方累計。三條線的各點都是每節首日的數值，為至前一節為止的累計（不含該節成績）。第1名率的分母為有結果的出賽，失格計入、缺賽不計入。下方使用紀錄將缺賽也計為1場，因此場數可能不一致。出賽數少時三條線都會大幅波動，出賽增加後趨於穩定。",
+    "motorPartsHistory": "統計期間：不含交換當天，同一賽節的交換前、交換後各最多3天（此馬達出賽各日第一場展示時間的平均）。零件交換、螺旋槳交換單獨來看，可能是機力下滑的徵兆，也可能是剛保養完的好轉徵兆。展示時間也會隨選手體重、調校與當天的風而變動，因此並未驗證交換的效果。僅供參考，不保證結果。",
+    "motorRate1Source": "各點為每節首日的數值，為至前一節為止的累計。2連對率、3連對率為BOAT RACE官方累計，第1名率為本站依此馬達更換後的名次所計算的數值（可能與賽場官方網站的第1名率不同）。累計在更換後第一節結束後才會產生，因此可能比展示時間圖晚開始。出賽數少時會大幅波動。",
+    "motorRateTrend": "各點為每節首日的數值，為至前一節為止的累計。2連對率、3連對率為BOAT RACE官方累計。累計在更換後第一節結束後才會產生，因此可能比展示時間圖晚開始。出賽數少時會大幅波動。",
+    "motorExhibitionTrend": "各點為此馬達出賽當天、該日第一場比賽的展示時間（秒）。數值越小越快，圖表以越上方越快的方向繪製。即使是同一台馬達，展示時間也會因保養調整或選手操控方式而變化。上方的2連率、前三名率圖表從官方累計產生的日期（更換後第一節結束後）開始，因此可能比本圖晚開始。",
     "motorOfficialRate2Gap": "長條下方的數字，是與其他艇官方2連對率平均的差（百分點），以及在比較艇中的名次（相同值同名次）。本公司以過去資料確認，馬達2連對率名次的前段與後段在第1名的比率上有差異。只比較有官方數值的艇。馬達的2連對率也混有騎乘選手的實力。",
     "motorOfficialRate2GapFirstRate": "長條下方的數字，是與其他艇官方2連對率平均的差（百分點），以及在比較艇中的名次（相同值同名次）。本公司以過去資料確認，馬達2連對率名次的前段與後段在第1名的比率上有差異。只比較有官方數值的艇。馬達的2連對率也混有騎乘選手的實力。第1名率為賽場官方統計。期間依賽場的統計而定。剛更換馬達、賽場統計尚未更新的艇，第1名率、優出數、優勝數以「—」表示。",
     "motorPowerIndex": "機力指數是以成績看機力中馬達好壞的本站數值，將「這台馬達在過去的比賽中實際是否進入前2名」減去「當時騎乘選手本人的全國2連對率」的差，對所有比賽取平均的值。正值越大，越能說是跑出超越騎乘選手實力的馬達（也包含過去使用這台馬達的其他選手的成績）。出賽數少時數值會大幅波動。",
     "motorWakuStats": "這台馬達實際進入各航道的成績。不含更換前同號碼的其他馬達。",
+    "motorExhibitionMeetTrend": "各點為此馬達出賽的每一節展示時間（秒）的平均。取該節各日、此馬達當天第一場出賽的展示時間平均（點選後會顯示期間、天數與各日數值；最新一節可能仍在進行中）。展示時間也會因當天的氣溫、風、水面或搭乘選手而每天波動，因此以節為單位平均，使走向更容易看出。數值越小越快，圖表以越上方越快的方向繪製。即使是同一台馬達，展示時間也會因保養調整或選手操控方式而變化。上方的2連率、前三名率圖表從官方累計產生的日期（更換後第一節結束後）開始，因此可能比本圖晚開始。",
     "racerMotorMeetChart": "縱軸是與該場比賽6艘艇展示時間平均的差（越上越快）。「零件」「螺旋槳」是該場前更換的標記。點擊點可看到秒數與更換內容。",
     "racerMotorBand": "線下方的列，是所選艇的選手每個節次騎乘的馬達號碼，以及該節首日的官方2連對率。點擊節次會顯示期間、場地，以及在該節該場地出賽表的馬達2連對率中排在前幾%（與馬達狀態的場內排名算法不同）。虛線是尚無2連對率的馬達。場內前三分之一與後三分之一的馬達，進入前2名的機率相差約4個百分點（本站驗證）。單一節次的高低不能說超出偶然的範圍。",
+    "racerFormBars": "現在的全國勝率減去約90天前（比賽日前90〜104天中最新的值）的全國勝率之差。中央的線為差0，向右延伸的長條表示上升，向左表示下降。長條長度以6艇中最大的差（小於0.50時為0.50）為端點。在全國勝率相同時，上升的選手是否更容易在下一場獲勝，尚未得到確認。",
     "motorGenTrendRate": "累積{{n}}場前偶然的幅度大，因此不繪製。未扣除騎乘選手的實力。點選所選艇的點，可查看該節的選手與名次。",
     "motorGenTrendRate1": "BOAT RACE官方出賽表沒有第1名率，因此為本站依此馬達更換後的名次所計算的數值。分母為有結果的出賽（失格計入、缺賽不計入）。累積{{n}}場前偶然的幅度大，因此不繪製。未扣除騎乘選手的實力。橫軸為更換後的日期，6基相同。點選圖表會在下方顯示所選艇該節的選手、名次與數值（點選前為最新一節）。點選下方的艇，該艇會以粗線顯示。",
     "motorGenTrendExhibitionDiff": "與該場6艇平均的展示時間差的平均值。越上面越快，−0.03 表示比平均快0.03秒。季節或水面使全員一起變快的部分不計入差值。未扣除騎乘選手的體重與實力。上一節以前是其他選手騎乘時的數值。",
     "motorGenTrendRate2": "累積{{n}}場前偶然的幅度大，因此不繪製。未扣除騎乘選手的實力。橫軸為更換後的日期，6基相同。點選圖表會在下方顯示所選艇該節的選手、名次與數值（點選前為最新一節）。點選下方的艇，該艇會以粗線顯示。",
     "motorGenTrendRate3": "累積{{n}}場前偶然的幅度大，因此不繪製。未扣除騎乘選手的實力。橫軸為更換後的日期，6基相同。點選圖表會在下方顯示所選艇該節的選手、名次與數值（點選前為最新一節）。點選下方的艇，該艇會以粗線顯示。",
     "motorGenTrendExhibitionDiff2": "與該場6艇平均的展示時間差的平均值。越上面越快，−0.03 表示比平均快0.03秒。季節或水面使全員一起變快的部分不計入差值。未扣除騎乘選手的體重與實力。上一節以前是其他選手騎乘時的數值。橫軸為更換後的日期，6基相同。點選下方的艇，該艇會以粗線顯示。",
-    "motorGenNow": "{{clipped}}{{rowClick}}{{best}}",
-    "form": "＋表示全國勝率上升，−表示下降",
+    "motorGenNow": "{{clipped}}{{rowClick}}{{best}}{{parts}}{{power}}",
+    "form": {
+      "reading": "＋表示全國勝率上升，−表示下降"
+    },
     "avgSt": "與官方出賽表相同的平均ST（官方期別成績、所有場地。全國勝率為出賽表數值，統計期間不同）。數值越小代表起跑越快",
     "avgStOfficialPeriod": "與官方出賽表相同的平均ST（{{from}}〜{{to}} 的成績。官方期別成績、所有場地。全國勝率為出賽表數值，統計期間不同）。數值越小代表起跑越快",
     "avgSt30": "到前一天為止近30場的平均ST（不含F、L）。與龍神聲納、思考輔助相同的值。數值越小代表起跑越快",
-    "st": "數值越小，代表此選手在正式比賽中也以與展示相同的時機起跑",
-    "exSt": "此數值的上位與下位的第1名率是否有差異，尚未確認，因此不加金框",
-    "exhibition": "數值越小代表機力越好。金框為6艇中最快的值。本公司過去資料已確認，6艇中最快的2艇與最慢的2艇的第1名率有差異",
-    "oriLap": "越小代表整體速度越好。金框為6艇中最快的值。本公司過去資料已確認，6艇中最快的2艇與最慢的2艇的第1名率有差異",
-    "oriHalfLap": "越小越好。金框為6艇中最快的值。本公司過去資料已確認，6艇中最快的2艇與最慢的2艇的第1名率有差異",
-    "oriTurn": "越小代表轉彎越俐落，越容易以切入（Sashi）或外攻切入（Makuri-zashi）搶到前面。金框為6艇中最快的值。本公司過去資料已確認，6艇中最快的2艇與最慢的2艇的第1名率有差異",
-    "oriStraight": "越小代表直線越有伸展力，越有利於外攻（Makuri）或追趕。此數值的上位與下位的第1名率是否有差異，尚未確認，因此不加金框",
+    "st": {
+      "reading": "數值越小，代表此選手在正式比賽中也以與展示相同的時機起跑"
+    },
+    "exSt": {
+      "verified": "6艘船中數值最佳的一艘，在本公司過去資料中的第1名率高於依艇號預期的水準，但未達加上金框的標準"
+    },
+    "exhibition": "數值越小代表機力越好。金框標示6艇中最快的值。本公司過去資料已確認，6艇中最快的2艇與最慢的2艇的第1名率有差異。數值下方的「+0.08」表示比最快的值慢幾秒。括號內為展示前顯示的過去90天平均，不標示金框，也不標示差距",
+    "oriLap": "越小代表整體速度越好。金框標示6艇中最快的值。本公司過去資料已確認，6艇中最快的2艇與最慢的2艇的第1名率有差異。數值下方的「+0.08」表示比最快的值慢幾秒",
+    "oriHalfLap": "越小越好。數值下方的「+0.08」等表示比6艇中最快的值慢幾秒，最快的值顯示「最快」。測量的場地少，還沒有足夠的資料確認6艇中最快的值與1著的關係，因此不標示金框",
+    "oriTurn": "越小代表轉彎越俐落，越容易以切入（Sashi）或外攻切入（Makuri-zashi）搶到前面。金框標示6艇中最快的值。本公司過去資料已確認，6艇中最快的2艇與最慢的2艇的第1名率有差異。數值下方的「+0.08」表示比最快的值慢幾秒",
+    "oriStraight": "越小代表直線越有伸展力，越有利於外攻（Makuri）或追趕。6艘船中數值最佳的一艘，在本公司過去資料中的第1名率高於依艇號預期的水準，但未達加上金框的標準",
     "courseRate": "該艇號近1年的第1名率（第1名數/出賽數）",
     "tilt": "角度越小越偏向起步加速，越大越偏向直線伸展。此數值高低與名次的關係，本公司尚未確認",
     "adjustmentWeight": "比最低體重輕的選手也會加裝此重量，因此與體重合計後會等於最低體重",
     "wakuAllPeriod": "與官方網站的勝率母體不同。官方的期別以5月1日、11月1日劃分。",
+    "wakuNationalRow": "全體選手從此航道出賽的成績。與上方「全部期間」列大致相同的本站資料期間（全體選手不含本場比賽當天），不依賽場或級別篩選。",
+    "wakuNariBaseline": "將全體選手各艇號的依艇號進入比率，以此選手從各艇號出賽的次數加權後的數值。外側艇號依艇號進入的比率較低，因此先對齊艇號分布再比較。期間與此選手相同，為本站資料的全部期間，不依賽場篩選。差距超過偶然波動時才標示「較多」「較少」。向內搶進與被擠到外側的比賽，都算作未依艇號進入。",
     "todayWeight": "一般認為越輕越有利。本公司過去資料中，加入其他數值後，對名次的預估並沒有變好",
-    "partsChanged": "一般認為多在整備不順時更換。更換本身並不代表好壞",
-    "exhibitionCourse": "直接採用官方賽前資訊的數值。與艇號不同的航道以顏色標示，並註明是往內（前抵等）還是往外。正式比賽的進場可能會不同",
+    "partsChanged": {
+      "reading": "一般認為多在整備不順時更換。更換本身並不代表好壞"
+    },
+    "exhibitionCourse": {
+      "reading": "直接採用官方賽前資訊的數值。與艇號不同的航道以顏色標示，並註明是往內（前抵等）還是往外。正式比賽的進場可能會不同"
+    },
     "entryCourseDistribution": "以與本場相同艇號出賽的比賽中，正式比賽從各航道進場的比例（2025年12月以後，最多統計過去2年）。依枠進場＝進入與艇號相同的航道，前抵＝進入比艇號更內側的航道。出賽未滿6場的艇以淡色長條顯示",
     "exhibitionTopRate": "僅限本艇展示時間為單獨最快的比賽，其第1名率、連對率、前三名率（2025年12月以後，最多統計過去2年）",
     "meetExhibitionTrend": "本節（開始使用這具馬達以來）前一場的展示時間與平均展示時間",
@@ -4353,6 +4795,7 @@
     "returnRate": "下方的「◯場」為該場數。場數少時，一次命中就會大幅變動（僅供參考，不保證結果）",
     "returnRateTool": "所選比賽中6位選手，在近180天以相同艇號出賽的單勝、複勝回收率。回收率表示假設每場投入100日圓時，退款總額佔投入金額的百分比。超過100%代表退款較多。出賽次數少的選手，一次命中就會讓數值大幅變動。此為過去的實績，不保證今後的結果。",
     "venueTendencyBase": "彙整本賽場各艇號的獲勝方式、搶先起航率等過去傾向。「N場中n場」的N為母數（獲勝方式是該艇號獲勝的場數，落敗方式是該艇號落敗的場數，起航率、展示轉換是出賽的艇數、展示最快的艇數），n為第1名的場數。第1名同數時全部列出。母數未滿30的數值以灰字顯示（容易因偶然而波動）",
+    "venueDetailsWindow": "上方表格是近1年依實際進場道次統計，這裡是近90天依艇號統計。有搶道時艇號與進場道次不同，期間也不同，因此兩者的數值不會一致。",
     "venueTendencyTechnique": "該艇號過去的獲勝方式傾向",
     "venueTendencyTopStart": "該艇號搶先起航的比例。不計入起步犯規的場次，最快時間相同的比賽不算搶先起航",
     "venueTendencyLosing": "該艇號落敗時，最常輸給對手哪種獲勝方式的傾向",
@@ -4360,6 +4803,8 @@
     "frontTaking": "前付是指進入比自己艇號更內側的航道的場次。納入的是本場比賽之前、2年以內以2〜6號艇出賽的場次，不含1號艇的場次。「內側搶道」標籤會標在這類場次達{{minRuns}}場以上、且前付達{{minRate}}%以上的選手。這是過去場次的統計，並不代表下一場的進場",
     "motorCondition": "顯示本賽場各馬達近期狀態（勝率變化）的圖表",
     "racerForm": "顯示各出賽選手近期成績變化（勝率升降）的圖表",
+    "racerFrontTaking": "搶前進場是指進入比艇號更內側水道的場次。對象為2年內以2〜6號艇出賽的場次，不含1號艇的場次。「內線派」標籤給予該類場次達{{minRuns}}場以上、且搶前比例達{{minRate}}%以上的選手。這是過去場次的統計，並不表示下一場的進場",
+    "racerFlyingLate": "F 是本期（官方期間 5/1〜10/31、11/1〜4/30）的搶跑次數，L 是起跑延遲次數。下方成績摘要中的 F 是決定級別那一期的次數，兩者不同",
     "stDeviation": "分析選手起跑時機的差異與穩定性的資料",
     "exhibitionTimeTrend": "顯示近期展示航行時間變化的圖表。數值越小代表機力越好",
     "racerTechniqueProfile": "此選手獲得第1名的比賽中，以各獲勝方式獲勝的比例（%以第1名次數為母數）",
@@ -4370,12 +4815,14 @@
     "stStable": "用來看起跑能否跟上。起步犯規的場次不計入。本服務的獨自統計，與其他網站同名指標不一致",
     "stBreakout": "用來看能否從外側航道壓制內側。越外側的航道發生次數越少（5、6航道每30場約0.2〜0.4次），換算成比例會出現一排0.0%，因此以次數表示。「平均」是相同航道、相同級別選手的搶出比例乘以該選手場數所得的次數（以此場數的平均選手會有幾次）。1航道內側沒有艇，因此不顯示。起步犯規的場次不計入。本服務的獨自統計，與其他網站同名指標不一致",
     "stLate": "此比例越外側的航道越容易偏高，因此一併標示與相同航道、相同級別平均值的差距。起步犯規的場次不計入。本服務的獨自統計，與其他網站同名指標不一致",
-    "stConsideration": "金框只標在穩定率「與相同航道、相同級別平均的差距」於6艇中最佳的那艇的差距數值上（僅限差距超過1.0、且依場數判斷超過偶然的波動時；若最佳的是場數少的⚠艇則不標示）。這與其他表格的「金框為6艇中最佳的數值」意義不同：此處是與平均的差距的最佳，不是原始數值。我們以本服務的獨自統計確認過它與1著比例的關係（即使統一航道、勝率、馬達後仍然存在，但偏弱）。關係比展示的一圈、迴轉時間弱。慢出率與穩定率是同樣的資訊，搶出率與1著比例沒有差異，因此不標示。航道以照艇號進場為假設（有搶道的比賽可能與實際進場不同）。數值下方的±是與相同航道、相同級別選手平均的差距（不以顏色標示好壞）",
+    "stConsideration": "不標示金框。我們以本服務的獨自統計，確認了穩定率「與相同航道、相同級別平均的差距」於6艇中最佳的那艇與1著的關係，但超出艇號預期比例的差距仍在偶然的波動範圍內。慢出率與穩定率是同樣的資訊，搶出率與1著比例沒有差異，因此都不標示。航道以照艇號進場為假設（有搶道的比賽可能與實際進場不同）。數值下方的±是與相同航道、相同級別選手平均的差距（不以顏色標示好壞）",
     "flyingCount": "級別為本場比賽出賽表上的數值。F為本期起步犯規次數（金色1次、紅色2次），於5月1日、11月1日歸零。附「本節」表示該選手在本節首日至前一天之間起步犯規，仍會出賽本節剩餘比賽，但無法參加本節的準優勝戰、優勝戰（賞典除外，不含當天的F）。L為起步延遲次數，與下方的慢出率不同。穩定率、慢出率不計起步犯規的場次",
     "nigeSimulation": "僅彙整1航道的艇以逃走（Nige）拿下第1名的比賽，計算第2名來自各航道的比例。這是本賽場實績的統計，並非預測",
-    "basicInfoOfficial": "包含勝率、2連率、3連率、平均ST共4項。平均ST為 {{from}}〜{{to}} 的官方期別成績、所有場地（全國勝率為出賽表數值，統計期間不同）。無法依等級篩選，選擇等級時會切換為「本期」",
+    "basicInfoOfficial": "包含勝率、2連率、3連率、平均ST共4項。平均ST為 {{from}}〜{{to}} 的官方期別成績、所有場地（全國勝率為出賽表數值，統計期間不同）。無法依等級篩選，選擇等級時會切換為「本期」。勝率、2連率、3連率為出賽表數值，不載出賽次數，因此這些長條不附次數",
+    "basicInfoNowValues": "勝率與2連率皆為官方出賽表的數值，並非本站統計。官方出賽表未載明出賽次數，因此無法顯示。剛出道等出賽次數少的選手，數值容易大幅波動。",
     "basicInfoConditionsNote": "本表為本站統計，涵蓋可取得的全部期間與等級。上方長條圖是官方成績，計算方式不同，因此數字不會一致。",
     "course1Loss": "未滿30場的數字以灰色顯示。場次越少比率越容易因偶然而變動（以此場次數，無法比較同級別選手的比率）。分母為從1道出賽的所有場次，並非落敗場次中的比率。被以外攻切入、超越、幸運勝出取得第1名的場次，不計入被外攻、被切入。",
+    "course1LossNational": "未滿30場的數字以灰色顯示。場次越少比率越容易因偶然而變動，與全國相差幾個百分點也可能是偶然。分母為從1道出賽的所有場次，並非落敗場次中的比率。被以外攻切入、超越、幸運勝出取得第1名的場次，不計入被外攻、被切入的次數（但計入分母）。全國為合計所有級別、全國所有比賽中以外攻、切入決出的比賽比率。",
     "basicInfoConditionsNoteFiltered": "上方長條圖依篩選條件統計，本表則不受篩選影響、涵蓋全部期間與等級，因此數字可能不一致。",
     "basicInfoConditionsCourse": "本表合計所有航道的出賽，母體與今日的艇號不同。各艇號、航道的成績請見「艇號別資訊」分頁。",
     "basicInfoConditionsFSt": "有F的選手起步方式會改變，因此有F、無F的列看ST比看勝率更貼切。只看勝率，可能會讀成「有F的選手跑得比較好」。",
@@ -4385,16 +4832,87 @@
     "expectedCourseWinRate": "最近3期的數值。與艇號別資訊分頁的6艇表格數值相同。下方數字為與全國同一道次第1名率的差距（百分點）。綠色、紅色只標在以出賽數來看難以用偶然波動解釋的差距。",
     "racerExhibitionTrend": "每場的展示時間。越上方越快。各場地的時間表現不同，跨場地的上下不一定代表狀態的變化。點按圓點，會顯示該場的數值與前往比賽詳情的連結",
     "racerStTrend": "每場的正式ST（0為起跑線）。越上方越快。偷跑的場次不計入折線，以 F 標示於圖上方的帶狀區。點按圓點，會顯示該場的數值與前往比賽詳情的連結",
+    "racerAvgStCard": "官方期別成績的平均ST（全場地），與官方相同顯示到小數2位。與上方「選手狀態（全國勝率）」的統計期間不同。最近30場為本站統計（小數3位），不含F與L（與龍神聲納、思考助手的做法相同）",
+    "racerStartSpeed": "以最近30場（不含缺賽）同一場比賽6艇的ST由快到慢排出的名次計算。因F、L而無名次的場次不計，ST 0.00 計入。同一時間為同一名次。搶先起航率是6艇中ST最快的比例，與對手的ST差是與其他5艇平均ST的差。比較對象是此選手進入的各道次的全艇平均（2026年7月至12月）。1道次為32%，6道次為15%，差距大，所以對齊道次。30場中比率約有±14個百分點的波動",
+    "racerFlyingRate": "本站統計的場次中，屬於偷跑的比例。與官方期別成績的F次數是不同的統計",
     "meetTrendAxis": "同一天出賽2場時左右錯開，該選手未出賽的日子線條中斷。右端標籤的數字為各艇上一場的數值。",
     "racerExhibitionDaily": "每日展示時間的平均。越下方越快",
     "meetSparks": "ST與展示都是本梯次每場的數值，越上面越快。ST的虛線是該選手平常的平均，展示的虛線是當日全場的展示平均（水面輕重，每天可差近0.1秒）。橫軸與上方6艇走勢使用相同的日期（名次顯示在上方圖的點中）。ST右上的數字是本梯次平均與平常平均的差（−代表比平常快），不上色。點一下可看到該場的數值與前往比賽詳情的連結。",
     "periodLinesStGrade": "線下方表中的級別，為依該期成績決定的級別（與出賽表目前的級別生效時期可能不同）。○為與前一期不同的級別，—為無紀錄。左邊較舊。橫軸標籤為成績的統計期間。平均ST越上方越快。沒有點的期為無紀錄（出賽0、休賽）。",
+    "periodLinesTop3": "官方各期成績沒有3連對率欄位，這裡以1著、2著次數加上各期道別的3著次數，除以出賽次數算出（與官方選手頁的3連對率同一算式，取小數1位無條件捨去）。左側為較早的期，右側為最近的期。",
     "periodLinesWinRateGrade": "線下方表中的級別，為依該期成績決定的級別（與出賽表目前的級別生效時期可能不同）。○為與前一期不同的級別，—為無紀錄。左邊較舊。橫軸標籤為成績的統計期間。沒有點的期為無紀錄（出賽0、休賽）。",
     "periodLinesSt": "左邊較舊。橫軸標籤為成績的統計期間。平均ST越上方越快。沒有點的期為無紀錄（出賽0、休賽）。",
     "periodLinesWinRate": "左邊較舊。橫軸標籤為成績的統計期間。沒有點的期為無紀錄（出賽0、休賽）。",
-    "venueTide": "與決勝方式表、進場道次表（最近1年）的期間不同，因此同為「全部」，數值也不同。漲潮、退潮是截止時刻推算潮汐的方向。滿潮、乾潮前後30分鐘的比賽不列入這兩列，但含在全部中。外攻比例是「決勝方式為外攻的比賽比例」，不區分是哪艘艇外攻。潮汐時刻為氣象廳潮位表（{{station}}）的推算（天文潮位，與實測不同），在賽場水面可能有偏差（偏差大小未確認）。作為預測依據的增益尚未確認。漲潮與退潮的場數因賽場而有偏差（主要取決於該賽場的截止時段與哪個潮汐方向重疊較多）。"
+    "venueTide": "與決勝方式表、進場道次表（最近1年）的期間不同，因此同為「全部」，數值也不同。漲潮、退潮是截止時刻推算潮汐的方向。滿潮、乾潮前後30分鐘的比賽不列入這兩列，但含在全部中。外攻比例是「決勝方式為外攻的比賽比例」，不區分是哪艘艇外攻。潮汐時刻為氣象廳潮位表（{{station}}）的推算（天文潮位，與實測不同），在賽場水面可能有偏差（偏差大小未確認）。作為預測依據的增益尚未確認。漲潮與退潮的場數因賽場而有偏差（主要取決於該賽場的截止時段與哪個潮汐方向重疊較多）。",
+    "inCautionListNote": "比例（%）是在1號艇與其他艇中最高全國勝率之差（勝率差）差不多的全國過去比賽（2019年4月〜前一天）中，1號艇未拿下第1名的比例。準優勝戰、優勝戰分別只用準優勝戰、優勝戰的過去比賽。",
+    "venueWind": "順風＝從2號標吹向1號標的風，逆風則相反（從看台看右側為1號標）。上方的方位為賽前資訊的風向，皆為2m以上，其他方向為側風。縱線為{{venue}}的平均，長條為與平均的差距，向左表示下降。未滿1,000場的分類以虛線框表示（參考值），未滿300場只顯示場數。只有差距超過偶然幅度的分類才上色。風為比賽時的確定值，換算成水面方向後分成5類。1道是實際從最內側出發的艇，不一定是1號艇。與分析工具「風與1道第1名率」為同一統計。",
+    "venueWave": "請看賽前資訊的波高（cm）所屬的列。波浪高的比賽多半風也強，全賽場合計6〜9cm的比賽有8成以上風力4m以上。縱線為{{venue}}的平均，長條為與平均的差距，向左表示下降。未滿1,000場以虛線框表示（參考值），未滿300場只顯示場數，只有差距超過偶然幅度的分類才上色。期間與{{venue}}的平均和上方的風表相同。波浪高度為比賽時的確定值，不論風向與風力將全部比賽分類。10cm以上因300場以上的賽場只有江戶川，全賽場合計的差距也未達判定標準（3pt），不顯示。差距的一半以上與風的差距重疊（全賽場中，在同一賽場、同一風況分類內比較，6〜9cm的差距從−5.9pt縮小為−2.5pt）。即使只看風力1m以下或側風的比賽，全賽場合計，6〜9cm比賽場平均低6.1pt（各賽場的場數不足）。波浪紀錄的單位因賽場而異（有以5cm為單位的賽場），不跨賽場比較同一分類。",
+    "venueDayWater": "看法：「現在」為當天最後觀測的（過去的日子或最後一場後寫為「NR 賽前資訊」）風速（m）與波浪（cm）。順風是從2號標吹向1號標的風，逆風則相反，側風是看台側與對岸側的風。斜向的風歸入較近的一方。下方連結以該風屬於風表的哪個分類來寫。數值來源：各場比賽的賽前資訊（展示時的觀測）。第1名、萬舟、配當只計已確定的比賽，萬舟與平均配當的母數為有3連單配當的比賽。點數字可看依決勝手法、進入航道的明細。「1號艇第1名」依艇號計算，有搶道時與進場道次別的明細不同。注意：這是當天觀測的排列，不保證下一場的風或結果。",
+    "pcRailNumbers": "兩者皆為官方出賽表的數值。全國勝率為含本梯次首日月份的6個月（該月5個月前的1日起至本梯次之前），馬達二連率為該馬達開始使用以來的統計。官方出賽表不刊載出賽數，因此無法顯示出賽數。其他期間的數值在各分頁",
+    "nige": "選手本人從1道出賽的比賽中，以逃走（Nige）拿下第1名的比例。下方小字是1道的出賽數。未滿30場的數字以淡色顯示。全國為{{pct}}%（1道艇以逃走獲勝的比賽比例）。若照艇號進場，今天1號艇適用逃走率、2號艇適用被逃走比例（其他艇僅供參考）。以這個出賽數，選手之間的差距大多是偶然的波動，並非選手的特性，也不是今天結果的數值。 下方並列同一批出賽的第1名比例。以逃走獲勝的比賽必為第1名，因此逃走率不會超過它。官方的進場道別第1名率以最近3期計算，期間不同。",
+    "nigashiRate": "選手本人從2道出賽的比賽中，被1道艇以逃走（Nige）拿下第1名的比例。下方小字是2道的出賽數。未滿30場的數字以淡色顯示。全國為{{pct}}%（1道艇以逃走獲勝的比賽比例，只看2道出賽也是相同的值）。若照艇號進場，今天1號艇適用逃走率、2號艇適用被逃走比例（其他艇僅供參考）。以這個出賽數，選手之間的差距大多是偶然的波動，並非選手的特性，也不是今天結果的數值。",
+    "nigeNigashi": "假設依艇號進場，1號艇顯示逃走率，2〜6號艇顯示被逃走比例。2〜6號艇的數值是「被1號艇逃走的比例」，越高表示1號艇越容易逃走。逃走率：選手本人從1道出賽的場次中，以逃走取得第1名的比例。被逃走比例：選手本人從該道（3號艇為3道）出賽的場次中，1道艇以逃走取得第1名的比例。數值正下方（）內為全國值{{pct}}%（1道艇以逃走獲勝的比例，逃走率與各道的被逃走比例皆為同一值）。下方小字為從該道出賽的場數。僅1號艇另附同場次的第1名率（逃走獲勝包含在第1名內，逃走率不會超過第1名率）。未滿30場以淺色顯示。有搶道的比賽會與實際進場不同。以此場數，選手之間的差異大多為偶然波動，並非選手特徵，也不代表今日結果。官方「預想道別第1名率」以最近3期計算，期間不同。",
+    "nigashi": {
+      "reading": "未滿30場的數字以淡色顯示。今天2號艇進入2道是照艇號進場的假設，有搶道的比賽可能與實際進場不同。",
+      "verified": "以這個出賽數，選手之間比例的差距大多是偶然的波動。這不是代表選手特性的比例。"
+    },
+    "sonarWindWave": {
+      "reading": "風僅依風速區分（不區分順風、逆風）。過去比賽的風、浪為發賽時的紀錄，今天的數值為展示時點。"
+    },
+    "sonarSimilar": {
+      "reading": "這是過去的比例，不一定是原因，今天也不一定會有相同結果。以AI重視的項目選出，因此容易與AI的判讀方向一致（並非另一個佐證）。"
+    },
+    "sonarOtherBoats": {
+      "reading": "藍色長條是所選艇獲勝的比賽，灰色長條是比較對象（上方標示）的比例。藍色高於灰色的項目，是該艇獲勝的比賽中較突出的情況，但不一定是原因。長條上的細帶是偶然也會變動的幅度，場數越少越寬。"
+    },
+    "sonarLikeItems": {
+      "reading": "深色長條是與今天相同的比賽比例，加上淺色長條則是連同視為「相近」的比賽在內的比例（何謂相同、相近，見下方全項目表）。比例低的項目，混有與今天不同的比賽。"
+    },
+    "sonarFlow": {
+      "reading": "場數少的帶狀也以淡色全部畫出。第2名→第3名的帶狀不限第1名的艇。點選第1名的方塊，會只以該艇獲勝的比賽重新畫出。"
+    },
+    "sonarTrifecta": {
+      "reading": "依場數由多到少排列。%是相對於目前圖中顯示的比賽（篩選時為篩選後）的比例。場數少的組合之間的差異也可能出於偶然。"
+    },
+    "oddsComposite": {
+      "reading": "與下方的2單（相同第1名-第2名的二連單）比較。該第1名-第2名進來時兩者都中，數值高的一方派彩較多。不含無票的組合"
+    },
+    "sonarEntry": {
+      "reading": "前付＝進入比艇號更內側水道的艇。慢起跑與衝刺沒有紀錄，因此未區分。場數少的型態不顯示1號艇勝率（「—」）。"
+    },
+    "sonarSlitShape": {
+      "reading": "比例為所選進場中的比例。1場比賽可能符合2種以上的形，也可能不符合任何形，因此7個比例相加不會是100%。"
+    },
+    "sonarSlitHint": {
+      "reading": "比例與統計期間，是過去依枠位進入的比賽中起跑線呈現該形狀的比例與這些比賽的期間（圖中的平均ST是各選手最近30場）。即使符合也可能落空（是線索而非決定因素）。"
+    },
+    "sonarAgree": {
+      "reading": "為全國過去比賽的比例，並非僅此賽場的值。今天的比賽不一定與展示相同。"
+    },
+    "inCautionGap": "1號艇的全國勝率減去其他5艇中最高的全國勝率之差。正值越大，1號艇在勝率上越領先；負值表示其他艇較高。注意度的比例是以此差與今天落在同一0.5區間（+3.0以上、未滿−3.5各自合為一個區間）的過去比賽算出。準優勝戰、優勝戰分別只用準優勝戰、優勝戰的過去比賽",
+    "inCautionPct": "1號艇與其他艇中最高全國勝率之差（勝率差）與今天差不多的全國過去比賽中，1號艇未拿下第1名的比例。準優勝戰、優勝戰分別只以準優勝戰、優勝戰的過去比賽算出。虛線為全國全部比賽的比例，高於它表示1號艇比全部比賽更容易未拿下第1名。標示（穩健、中等、容易爆冷）另以35%、55%為界決定。這是過去的比例，並不保證本場比賽的結果",
+    "exReliabilityUpper": "此選手過去90天的出賽中，同場6艇的展示時間排第1〜2名的場次進入前3名的比例（「20場中14次」＝該區分的20場中有14次進入前3名）。整體未滿30場，或此區分未滿10場時，只顯示場次而不顯示比例（參考值）。這不代表展示可靠，也尚未與全國同名次的比例比較。馬達與進入航道的差異未調整。",
+    "exReliabilityLower": "與上一行相同，對象為展示時間排第5〜6名的場次。將兩行並排，可看出前3名比例是否因展示名次而不同",
+    "exStGap": "過去90天正式ST減去展示ST的平均。正值表示正式較慢，負值表示較快（搶start、起跑落後與缺少任一ST的場次不計）。未滿30場只顯示場次。展示ST對名次的影響很小（本站過去資料），因此不與名次連結。",
+    "myVenueTrendToday": "今日的「1號艇第1名」是已確定的比賽中1號艇獲得第1名的次數，小的灰色數字是其比例（當天無法得知實際進場道次，因此以艇號統計）。「90日1號艇」是該賽場近90日已確定的比賽中1號艇獲得第1名的比例，統計方式與今日相同（括號內是90日的場次）。確定場次少時，數場的比例會因偶然而大幅變動，因此不顯示差。萬舟是3連單1萬日圓以上的場次，母數為有派彩的比賽。這是過去的比例，不保證今日的結果。"
   },
   "termMeanings": {
+    "accidentRate": {
+      "title": "事故率是什麼",
+      "text": "本期事故分÷出賽數（參考）"
+    },
+    "motorFreshness": {
+      "title": "什麼是馬達新鮮度",
+      "text": "更換後至今，此馬達出賽的次數與參加的節數"
+    },
+    "motorVenueRank": {
+      "title": "什麼是場內排名",
+      "text": "依賽場官方網站的2連率，排列賽場所有馬達的名次"
+    },
+    "motorVenueFirstPlaceRate": {
+      "title": "什麼是第1名率",
+      "text": "這具馬達獲得第1名的次數除以出賽次數的比例"
+    },
     "waku": {
       "title": "什麼是艇號",
       "text": "賽前決定的艇的號碼（1〜6號艇）。可能與實際進入的航道不同"
@@ -4527,6 +5045,10 @@
       "title": "什麼是拡連複",
       "text": "選的2艘都進入前3名即命中（不分順序）"
     },
+    "compositeOdds": {
+      "title": "什麼是合成賠率",
+      "text": "把該列的第3名組合全部買下、並分配成任一中獎時派彩相同時的理論賠率"
+    },
     "stTiming": {
       "title": "什麼是ST",
       "text": "起跑時機。從大時鐘指向0秒到通過起跑線的秒數（以0.01秒為單位）"
@@ -4566,6 +5088,50 @@
     "kiryoku": {
       "title": "什麼是機力",
       "text": "馬達、螺旋槳、艇體共同決定的行駛表現（起步加速、迴旋、直線伸展）。也會因整備或調整而改變"
+    },
+    "nigashi": {
+      "title": "什麼是被逃走比例",
+      "text": "從進場2道出賽的比賽中，被1道艇以逃走拿下第1名的比賽比例。數值越高，代表過去在2道的比賽中1號艇逃走成功的比例越高（並非表示今天的結果）。"
+    },
+    "sonarWindWave": {
+      "title": "什麼是風、浪相近的比賽",
+      "text": "與今天風速區分相同（部分賽場含浪高）的本賽場過去比賽"
+    },
+    "sonarSimilar": {
+      "title": "什麼是相似比賽",
+      "text": "以AI重視的項目，依與今天比賽的接近程度選出的過去比賽"
+    },
+    "sonarOtherBoats": {
+      "title": "什麼是「其他艇呢？」",
+      "text": "將所選艇獲得第1名的比賽與比較對象的比賽，並列該艇ST最快的比例等（2〜6號艇另含1號艇失常、搶內道）"
+    },
+    "sonarLikeItems": {
+      "title": "什麼是與今天相同的項目",
+      "text": "相似比賽中，各項目與今天相同的比賽比例"
+    },
+    "sonarFlow": {
+      "title": "什麼是名次流向",
+      "text": "把收集到的過去比賽的第1名→第2名→第3名以帶狀連起來的圖"
+    },
+    "sonarTrifecta": {
+      "title": "什麼是常見的3連單",
+      "text": "收集到的過去比賽中出現的3連單組合與其場數"
+    },
+    "sonarEntry": {
+      "title": "什麼是進場型態",
+      "text": "收集到的過去比賽中，6艇進入各水道的排列"
+    },
+    "sonarSlitShape": {
+      "title": "什麼是起跑的形",
+      "text": "起跑瞬間（起跑線）6艇的排列，以7種形來看"
+    },
+    "sonarSlitHint": {
+      "title": "什麼是今天起跑的線索",
+      "text": "在與今天平均ST排列條件相同的過去依枠位進入的比賽中，起跑線呈現了哪種形狀"
+    },
+    "sonarAgree": {
+      "title": "什麼是展示與正式的一致",
+      "text": "展示的進場或起跑的形，在正式比賽中也相同的比例"
     }
   },
   "weatherInEscape": {
@@ -4622,6 +5188,7 @@
     "metaTitle": "{{venue}} {{series}} 得分率排名、準優門檻 | 龍神雷達",
     "metaDescription": "{{venue}}賽艇場{{series}}全體選手的得分率排名與準優門檻，以及晉級準優勝戰、優勝戰的名單。預賽最終日也能看出哪些選手正在關鍵一戰。",
     "meetFallback": "{{date}}開幕的系列賽",
+    "loadingLead": "{{venue}}{{series}}全體選手的得點率排名、準優勝戰分界線，以及晉級準優勝戰、優勝戰的選手一覽。",
     "titleFallback": "{{venue}}的系列賽",
     "period": "{{start}}〜{{end}}",
     "periodFrom": "{{start}}〜",
@@ -4730,6 +5297,7 @@
     "bandBelow": "未滿{{v}}",
     "bandAbove": "{{v}}以上",
     "range": "1號艇與其他艇中最高勝率的差，和今天差不多（{{band}}）的比賽。全國 {{n}} 場（{{from}}〜{{through}}）",
+    "rangeCard": "1號艇與其他艇中最高勝率的差，和今天差不多（{{band}}）的比賽。全國 {{n}} 場",
     "reasonHeading": "今天的勝率差（全國勝率）",
     "reasonBoat1": "1號艇",
     "reasonTop": "其他艇中最高 {{boat}}號艇",
@@ -4762,7 +5330,10 @@
       "lowEmptyClosed": "今天沒有穩健（未滿35%）的比賽。",
       "accuracyLink": "查看各段實績 →"
     },
-    "listNote": "比例（%）是在1號艇與其他艇中最高全國勝率之差（勝率差）差不多的全國過去比賽（2019年4月〜前一天）中，1號艇未拿下第1名的比例。準優勝戰、優勝戰分別只用準優勝戰、優勝戰的過去比賽。"
+    "listNote": "比例（%）是在1號艇與其他艇中最高全國勝率之差（勝率差）差不多的全國過去比賽（2019年4月〜前一天）中，1號艇未拿下第1名的比例。準優勝戰、優勝戰分別只用準優勝戰、優勝戰的過去比賽。",
+    "listNoteShort": "比例（%）是1號艇與其他艇中最高全國勝率之差差不多的全國過去比賽中，1號艇未拿下第1名的比例。",
+    "gapPeriod": "出走表的全國勝率（含節首日所在月份的最近6個月。不含本節，節中途不會變動）",
+    "pctPeriod": "{{from}}〜{{through}}"
   },
   "accuracy": {
     "inCaution": {
@@ -4788,7 +5359,7 @@
       "venueNational": "全國",
       "allBase": "全部比賽",
       "barsTitleVenue": "依注意度　1號艇的結果（{{venue}}）",
-      "venueBaseNote": "這裡比較的「全部比賽」是{{venue}}的全部比賽。注意度不使用賽場，而是以全國的過去比賽計算。",
+      "venueBaseNote": "「全部比賽」是{{venue}}的全部比賽。注意度不使用賽場，而是以全國的過去比賽計算。",
       "venueTableTitle": "各賽場　1號艇的{{metric}}（{{tab}}）",
       "venueTableFew": "各賽場的比例，要等容易爆冷、穩健都達到30場的賽場才會顯示。",
       "venueTableToPre": "以上線前驗證查看",
@@ -4834,8 +5405,11 @@
     "course1Higher": "{{venue}}近1年（至{{to}}，{{races}}場），進場道次1道的第1名率為{{rate}}%，高於全國（{{nationalRaces}}場）的{{nationalRate}}%",
     "course1Lower": "{{venue}}近1年（至{{to}}，{{races}}場），進場道次1道的第1名率為{{rate}}%，低於全國（{{nationalRaces}}場）的{{nationalRate}}%",
     "course1Unclear": "{{venue}}近1年（至{{to}}，{{races}}場），進場道次1道的第1名率為{{rate}}%。與全國（{{nationalRaces}}場）的{{nationalRate}}%之間的差異並不明確",
+    "course1Diff": "{{venue}}近1年（至{{to}}，{{races}}場），進場道次1道的第1名率為{{rate}}%。全國（{{nationalRaces}}場）為{{nationalRate}}%，差距為{{diff}}個百分點",
+    "course1Name": "1道的第1名率",
     "techniques": "以占全部比賽的比例來看，逃走以外占比最高的3種決勝方式為{{list}}",
     "techniqueItem": "{{name}}{{rate}}%（全國{{nationalRate}}%）",
+    "techniqueItemDiff": "{{name}}{{rate}}%（全國{{nationalRate}}%，差距{{diff}}個百分點）",
     "techniquesHigher": "{{names}}多於全國",
     "techniquesLower": "{{names}}少於全國",
     "techniquesWithCompare": "{{line}}。{{compare}}",
@@ -4865,6 +5439,7 @@
       "close": "關閉"
     },
     "section": {
+      "toMyBoard": "在我的看板中排列",
       "title": "收藏選手的出賽",
       "lead": "收藏的{{racers}}位選手中，{{running}}位今天出賽，共{{races}}場比賽（依截止時間排序）。成績為2025年12月起、所有賽場的各艇號資料",
       "deadline": "截止",
@@ -4897,7 +5472,76 @@
       "venuePage": "賽場頁面"
     }
   },
+  "returnCard": {
+    "label": "本梯次後續",
+    "lead": "{{venue}}本梯次",
+    "until": "至{{date}}優勝戰，還有{{days}}天",
+    "untilTomorrow": "明天{{date}}為優勝戰",
+    "date": "{{month}}/{{day}}（{{weekday}}）",
+    "note": "按下☆後，首頁會顯示{{venue}}的下一場比賽與截止時間（儲存於此裝置）",
+    "add": "將{{venue}}加入收藏",
+    "done": "已加入收藏。",
+    "doneRest": "首頁的「收藏的賽場」會顯示下一場比賽與截止時間。",
+    "toTop": "前往首頁 →",
+    "meetLink": "本梯次成績（本梯次分頁）→",
+    "close": "關閉此提示"
+  },
   "myBoard": {
+    "tabs": {
+      "label": "我的看板分頁",
+      "today": "今日",
+      "race": "比賽"
+    },
+    "race": {
+      "empty": "賽事看板是空的。排列在所有賽事共用。可恢復最初的排列。",
+      "shared": "排列在所有賽事共用（無法只為這場賽事排列）",
+      "full": "可新增的面板已全部加入",
+      "menuRemove": "從賽事看板移除",
+      "refreshState": "更新狀態",
+      "removed": "已將{{name}}從賽事看板移除",
+      "guideTitle": "選擇要看的比賽",
+      "guideHint": "點今日看板的「即將截止的比賽」「收藏選手出賽」「關注的比賽」的列即可開啟",
+      "pickVenue": "選擇賽場",
+      "pickRace": "選擇場次",
+      "pickNone": "今天沒有比賽",
+      "pickClosed": "（已截止）",
+      "pickCancelled": "（停賽）",
+      "invalid": "無法讀取比賽，已回到今日看板",
+      "prev": "上一場（{{race}}R）",
+      "next": "下一場（{{race}}R）",
+      "date": "{{m}}月{{d}}日",
+      "detail": "比賽詳情",
+      "none": "找不到這場比賽的資料。請確認日期、賽場與場次。",
+      "cautionNote": "1號位失守注意度是過去實績的比例，並不保證結果。"
+    },
+    "raceParts": {
+      "myRace_before": "展示",
+      "myRace_before_start": "起跑",
+      "myRace_before_water": "水面與進入",
+      "myRace_recent10": "近10場名次",
+      "myRace_period_winRate": "各期勝率（官方）",
+      "myRace_period_top2Rate": "各期前二率（官方）",
+      "myRace_period_top3Rate": "各期前三率（官方）",
+      "myRace_period_avgSt": "各期平均ST（官方）",
+      "myRace_meet_st": "本節ST走勢",
+      "myRace_meet_score": "本節得點率與準優基準",
+      "myRace_meet_rank": "本節排名走勢（本站計算）",
+      "myRace_motor_top2Rate": "馬達前二率走勢（官方累計）",
+      "myRace_bet_similarTop": "類似比賽中常出現的三連單",
+      "myRace_bet_manshu": "萬舟比例（3連單1萬日圓以上）",
+      "myRace_bet_ticket": "投注組合（劃記單、比較票種）",
+      "myRace_motor_top3Rate": "馬達前三率走勢（官方累計）",
+      "myRace_course_stats": "預想水道成績（切換指標）",
+      "myRace_course_firstRate": "預想水道第一率",
+      "myRace_course_top2Rate": "預想水道前二率",
+      "myRace_course_top3Rate": "預想水道前三率",
+      "myRace_course_avgSt": "預想水道平均ST",
+      "myRace_entryTable": "出賽表",
+      "myRace_odds": "賠率（切換券種）",
+      "myRace_ai_finish": "名次預測",
+      "myRace_ai_firstSecond": "第 1、2 名預測",
+      "myRace_ai_alert": "5 號艇、6 號艇警示"
+    },
     "pageTitle": "我的看板 | 龍神雷達",
     "title": "專屬於你的儀表板",
     "subtitle": "截止時間、喜愛選手的出賽等，每天要看的資訊集中在一處",
@@ -4907,19 +5551,123 @@
     "empty": "我的看板是空的。可以恢復初始排列。",
     "more": "詳細 →",
     "placeholder": "內容將在下一版提供",
+    "raceBody": {
+      "odds": {
+        "loading": "賠率載入中",
+        "first": "第1名",
+        "firstLabel": "選擇第1名的艇"
+      },
+      "before": {
+        "placeholder": "內容將在下一版提供",
+        "boat": "艇",
+        "time": "展示時間",
+        "st": "展示ST",
+        "parts": "零件更換",
+        "notYet": "展示前（展示結束後顯示）"
+      },
+      "entry": {
+        "loading": "載入中",
+        "empty": "找不到這場比賽的出賽表",
+        "rank": "第{{rank}}名",
+        "legendRank": "6艇中的前3名（越深越前）",
+        "legendRing": "已確認與第1名有關的最佳值",
+        "rows": {
+          "open": "選擇列",
+          "sub": "{{total}}列中{{shown}}列",
+          "title": "選擇列（{{total}}列中{{shown}}列）",
+          "reset": "恢復全部列",
+          "last": "請至少選擇1列",
+          "failed": "無法儲存。請確認瀏覽器的儲存空間",
+          "locked": "此排列由新版本儲存，無法在此變更",
+          "beforeHint": "展示時間、展示ST等賽前數值，可在面板「賽前資訊」查看",
+          "group": {
+            "racer": "選手",
+            "motor": "馬達",
+            "start": "起跑",
+            "course": "水道",
+            "meet": "本節、當日"
+          },
+          "row": {
+            "winRate": "級別、勝率",
+            "localWinRate": "當地勝率",
+            "twoRate": "全國2連率",
+            "form": "勝率變化（與90天前之差）",
+            "motor": "馬達2連率",
+            "avgSt": "平均ST（官方）",
+            "avgSt30": "平均ST（近30場）",
+            "st": "ST穩定度",
+            "expectedCourseWinRate": "預想水道1着率",
+            "nigeNigashi": "逃脫率、被逃脫率",
+            "prevResult": "本節前一場",
+            "todayWeight": "當日體重",
+            "returnRate": "單勝回收率"
+          }
+        }
+      },
+      "recent10": {
+        "placeholder": "內容將在下一版提供",
+        "empty": "找不到此場比賽的選手",
+        "scope": "此場比賽之前的出賽、全部進入道（2025年12月起）"
+      },
+      "period": {
+        "placeholder": "內容將在下一版提供"
+      },
+      "meet": {
+        "loading": "載入中",
+        "empty": "本節尚無出賽",
+        "oneDay": "目前只有一天的出賽，第二天結束後才會畫出線",
+        "prelimEnd": "預賽之後，得點率停在預賽結束時。準優基準線只在預賽期間顯示",
+        "stSubtitle": "6艇本節每場的 ST（右端為前一場）"
+      },
+      "motor": {
+        "noMotor": "無法取得號機，因此不顯示馬達走勢",
+        "missing": "{{boats}}號艇無號機資料，未列入圖中"
+      },
+      "bet": {
+        "noSimilar": "此比賽找不到類似比賽",
+        "noManshu": "此比賽找不到同級別排列的過去比賽",
+        "manshuDisclaimer": "這是過去實績的比例，不保證今天的結果。",
+        "shared": "關閉瀏覽器分頁前會保留。思考輔助也會顯示相同的組合",
+        "ticketDisclaimer": "這是官方賠率，不保證結果。",
+        "disclaimer": "此處列出過去比賽的傾向與官方資料，不保證結果。"
+      }
+    },
     "add": {
-      "open": "＋ 新增部件（{{count}} / {{max}}）",
-      "full": "最多12個。移除1個即可新增",
-      "title": "為今日的看板新增部件（{{count}} / {{max}}）",
+      "open": "＋ 新增面板（{{count}} / {{max}}）",
+      "openShort": "＋ 面板",
+      "fromRace": "從比賽詳情 ›",
+      "titleToday": "為今日的看板新增面板",
+      "openToday": "＋ 新增面板",
       "close": "關閉",
       "add": "新增",
       "has": "✓ 已加入",
-      "limit": "最多12個。移除1個即可新增",
       "pinsHint": "關注的比賽請在比賽詳情的「＋關注」加入",
+      "findRaces": "尋找今日的比賽 ›",
+      "pick": "從收藏中選擇 ›",
+      "pickVenue": "選擇場地 ›",
+      "otherVenues": "其他場地",
+      "back": "‹ 返回面板一覽",
+      "noFavRacers": "在選手頁面加上☆，即可在這裡選擇。",
+      "findRacers": "尋找選手",
+      "sampleAdd": "＋新增",
+      "raceTitle": "在賽事看板新增面板（{{count}} / {{max}}）",
+      "raceGroup": {
+        "entry": "出賽表",
+        "odds": "查看賠率",
+        "before": "賽前／近況",
+        "period": "選手各期",
+        "meet": "本節",
+        "motor": "馬達",
+        "bet": "投注組合",
+        "course": "預想航道（依艇號）",
+        "ai": "AI 預測"
+      },
       "group": {
         "today": "今日",
         "racers": "☆的選手",
-        "venues": "☆的場地"
+        "venues": "☆的場地",
+        "venueData": "場地數據",
+        "ai": "AI 預測"
       },
       "desc": {
         "my_upcomingDeadline": "下一場截止的比賽與注意度",
@@ -4929,7 +5677,18 @@
         "my_venuesToday": "24個場地的今日開賽",
         "race_pins": "關注比賽的截止、展示、第1名",
         "my_favoriteRuns": "☆的選手今日第幾場、幾號艇",
-        "my_favoriteVenuesToday": "☆的場地今日是否開賽"
+        "my_favoriteVenuesToday": "☆的場地今日是否開賽",
+        "racer_courseStats": "此選手在這個水道強不強",
+        "racer_rank": "在全體選手中排第幾",
+        "racer_meetStanding": "今日出賽選手的本節名次與準優門檻（休賽日為空）",
+        "racer_periodTrend": "各期勝率、連對率與平均ST的變化",
+        "racer_recentRuns": "近期名次、進場水道與ST",
+        "racer_form": "約90天來勝率的變化",
+        "racer_news": "附出處的報導摘要（刊登後90天內）",
+        "venue_courseFirstRate": "這個場地內道強不強",
+        "my_venueTrendToday": "今日1號艇是否取勝、是否冷門頻出（各賽場）",
+        "my_aiOuterAlert": "AI 認為 5 號艇、6 號艇容易進前三名的比賽",
+        "my_aiRookie": "截止時間近的新人與每月前三名比率"
       }
     },
     "partsOf": {
@@ -4937,6 +5696,14 @@
       "racer_courseStats": "各進場水道成績（官方）"
     },
     "racerIdOnly": "登錄號碼 {{racerId}}",
+    "addButton": {
+      "off": "＋加入我的看板",
+      "on": "✓ 已在我的看板",
+      "added": "已加入我的看板",
+      "removed": "已從我的看板移除（☆保留）",
+      "addedStar": "已加入我的看板，也加上☆",
+      "starLimit": "☆已達{{max}}人，請先取消一人"
+    },
     "pin": {
       "off": "＋關注",
       "on": "✓ 已關注",
@@ -4966,6 +5733,10 @@
       "note": "依過去實績的比例，不保證今日的結果。"
     },
     "formRankingRisen": "上升的5人",
+    "venueMeet": {
+      "more": "查看全部選手與晉級",
+      "less": "收合"
+    },
     "zero": {
       "upcomingDeadline": "今日截止前的比賽已結束",
       "todayInCaution": "今日的注意度尚未提供",
@@ -4973,7 +5744,12 @@
       "gradeRacesToday": "今日沒有 SG、G1 賽事",
       "racePins": "今日沒有關注的比賽",
       "venueCourseFirstRate": "此場地尚無第1名率",
-      "racerCourseStats": "此選手尚無官方各期成績"
+      "venueMeetNone": "今天此場地沒有賽事",
+      "venueMeetNotOpen": "本節賽事的排名尚未產生",
+      "racerCourseStats": "此選手尚無官方各期成績",
+      "favoriteVenuesToday": "收藏的場地今日皆未開賽",
+      "favoriteVenuesTodayNoFav": "尚無收藏的場地。在場地頁面加上☆，今日的開賽會顯示在這裡",
+      "venueTrendToday": "今天沒有舉辦"
     },
     "bannerHint": "長按 ⠿ 即可移動（電腦請拖曳 ⠿）",
     "grip": "移動{{name}}",
@@ -4981,10 +5757,27 @@
     "resetConfirm": "恢復初始排列？目前的排列會被清除",
     "menu": "{{name}}的選單",
     "menuUp": "上移",
+    "size": {
+      "width": "寬度",
+      "height": "高度",
+      "note": "僅在較寬的電腦畫面生效",
+      "title": "大小",
+      "orderNote": "「上移／下移」依儲存的順序移動（畫面會填補空隙，實際位置可能不同）。",
+      "rows": "{{n}}段",
+      "rowsAuto": "自動（依內容高度，預設）",
+      "w1": "1/3",
+      "w2": "1/2（預設）",
+      "w3": "2/3",
+      "w4": "全寬"
+    },
     "menuDown": "下移",
+    "menuTop": "移至最前",
+    "menuBottom": "移至最後",
     "menuRemove": "從我的看板移除",
     "toast": {
       "removed": "已將{{name}}從我的看板移除",
+      "added": "已新增{{name}}",
+      "show": "查看",
       "undo": "復原",
       "holdHint": "長按 ⠿ 即可拿起",
       "saveFailed": "無法儲存",
@@ -4998,10 +5791,29 @@
       "my_formRanking": "勝率變化",
       "my_favoriteVenuesToday": "喜愛場地的今日",
       "racer_courseStats": "選手各進場水道成績（官方）",
+      "racer_rank": "全國排名",
+      "racer_meetStanding": "本節得分率排名",
+      "racer_periodTrend": "各期成績走勢",
+      "racer_recentRuns": "近10場",
+      "racer_form": "此選手的勝率變化",
+      "racer_news": "近況新聞",
       "venue_courseFirstRate": "場地各進場水道第1名率",
       "race_pins": "關注的比賽",
       "my_gradeRacesToday": "今日的 SG、G1",
-      "my_venuesToday": "今日的開賽"
+      "my_venuesToday": "今日的開賽",
+      "my_venueTrendToday": "今日的賽場傾向",
+      "my_aiOuterAlert": "外側艇容易進前三的比賽",
+      "my_aiRookie": "今天出賽的新人"
+    },
+    "venueTrend": {
+      "done": "{{total}}R中確定{{done}}R",
+      "boat1": "1號艇第1名",
+      "base": "90日1號艇",
+      "manshu": "萬舟",
+      "wait": "等待結果",
+      "note": "比較值：近90日1號艇第1名率",
+      "baseSub": "第1名率（{{races}}R中）",
+      "frac": "{{done}}R中{{n}}次"
     }
   }
 }

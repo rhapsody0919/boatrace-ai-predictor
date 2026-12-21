@@ -5,12 +5,15 @@
  *       spec.md FR-6 / ADR-0068
  *
  * この会場で1コースが逃げて1着になったレースだけを集め、2着に来た実進入コースの
- * 割合（逃し時2着率）と、実際にその2連単が出る確率（2連単確率）を出す。
+ * 割合（逃し時2着率）を出す（全レース中の2連単の割合は、逃げた割合×この率で新しい情報が無く
+ * 艇番の券と取り違えられるので外した。オーナー 12/16「全部推奨どおり」）。
  * **予想ではなく事実の集計**なので、その旨を画面に明記する。
  *
  * 選手単位ではなく会場のコース単位の指標なので、選手チップの選択とは独立。
  * 会場別のみで、全国へのフォールバックはしない（母数はカードに明記する）。
  *
+ * 棒の長さは 0〜100% の目盛りで、右の数字（%）と同じ長さにする（最大値を100%に伸ばすと、
+ * 1位の棒が全幅になり実際の割合より大きく見えるため。ファン評価 P2、オーナー 12/16 の取りまとめ指示）。
  * 横棒は個別の棒にする（積み上げ1本にしない）。2着率の合計は100%だが、
  * 積み上げると「どのコースがどれだけか」が読みにくくなるため。
  */
@@ -18,6 +21,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import TermHintButton from "./TermHintButton";
 import "./NigeSimulationCard.css";
+
+const slash = (date) => (date ? String(date).replaceAll("-", "/") : date);
 
 function NigeSimulationCard({ rows, asOfToday = false }) {
   const { t } = useTranslation();
@@ -28,18 +33,24 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
   if (!Array.isArray(rows) || rows.length === 0) return null;
 
   const first = rows[0];
-  const maxRate = Math.max(...rows.map((r) => Number(r.second_rate)));
 
   return (
     <div className="nsc-card">
       <h3 className="nsc-title">
         {t("nigeSimulation.title")}
-        <TermHintButton termKey="nigeSimulation" />
+        {/* 集計期間は今日のレースでも「?」の頭に出す（M2、12/3 の決定。過去のレースは下の注の「?」にも同じ期間）。
+            日付は枠別情報のほかの「?」と同じ 2025/12/03 の形 */}
+        <TermHintButton
+          termKey="nigeSimulation"
+          period={t("wakuInfo.venueStatsPeriod", {
+            start: slash(first.window_start),
+            end: slash(first.window_end),
+          })}
+        />
       </h3>
       <p className="nsc-sub">
         {t("nigeSimulation.sample", {
           nige: Number(first.nige_races).toLocaleString(),
-          total: Number(first.total_races).toLocaleString(),
         })}
       </p>
       {/* 過去のレースでは「今日時点の集計」と明記する。この表は今日から見た直近の
@@ -50,8 +61,8 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
           <TermHintButton
             termKey="wakuVenueStats"
             period={t("wakuInfo.venueStatsPeriod", {
-              start: first.window_start,
-              end: first.window_end,
+              start: slash(first.window_start),
+              end: slash(first.window_end),
             })}
           />
         </p>
@@ -70,16 +81,11 @@ function NigeSimulationCard({ rows, asOfToday = false }) {
                 <span
                   className="nsc-fill"
                   style={{
-                    width: `${Math.max(2, (rate / maxRate) * 100)}%`,
+                    width: `${Math.min(100, Math.max(2, rate))}%`,
                   }}
                 />
               </span>
               <span className="nsc-rate">{rate.toFixed(1)}%</span>
-              <span className="nsc-exacta">
-                {t("nigeSimulation.exacta", {
-                  value: Number(row.exacta_rate).toFixed(1),
-                })}
-              </span>
             </div>
           );
         })}

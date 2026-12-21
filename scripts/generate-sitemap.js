@@ -22,7 +22,8 @@ import {
 } from "./lib/sitemapLastmod.js";
 import { isDirectRun } from "./lib/isDirectRun.js";
 import { localizedPages } from "./lib/sitemapLanguagePages.js";
-import { racerSitemapEntry } from "./lib/sitemapRacerPages.js";
+import { racerSitemapEntry, freshNewsRacerIdsOf } from "./lib/sitemapRacerPages.js";
+import { todayJstKey } from "../src/pure/racerNewsDate.js";
 import { staticPages } from "./lib/sitemapStaticPages.js";
 import { BLOG_DIR, getBlogPosts } from "./lib/sitemapBlogPages.js";
 
@@ -153,8 +154,10 @@ export async function getRacerPages() {
 
     const { data, error } = await supabase
       .from("racer_news")
-      .select("racer_id, created_at");
+      .select("racer_id, created_at, published_at");
     if (error) throw new Error(error.message);
+    // 載せる判定の hasNews は画面と同じ「掲載（published_at）から90日以内」。lastmod は従来どおり created_at
+    const freshNewsRacerIds = freshNewsRacerIdsOf(data, todayJstKey());
     const newsDateByRacerId = new Map();
     for (const row of data ?? []) {
       const date = row.created_at.slice(0, 10);
@@ -189,7 +192,7 @@ export async function getRacerPages() {
     let byNews = 0;
     let byGrade = 0;
     for (const racerId of racerIds) {
-      const entry = racerSitemapEntry(racerId, newsDateByRacerId, latestByRacerId, activeSince);
+      const entry = racerSitemapEntry(racerId, newsDateByRacerId, latestByRacerId, activeSince, freshNewsRacerIds);
       if (!entry) continue;
       if (entry.hasNews) byNews += 1;
       else byGrade += 1;
@@ -303,6 +306,8 @@ export async function getMeetPages(latest) {
         : null;
     const basePath = `/venue/${m.venue_code}/meet/${m.start_date}`;
     for (const { code } of SUPPORTED_LANGUAGES) {
+      // 検索に出さない言語版（言語版の /venue/ 配下、ADR-0107）は載せない
+      if (!isSearchIndexed(basePath, code)) continue;
       pages.push({
         loc: localizePath(basePath, code),
         lastmod,

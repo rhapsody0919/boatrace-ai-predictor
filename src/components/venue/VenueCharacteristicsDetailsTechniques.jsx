@@ -1,4 +1,5 @@
 import { translateTechnique } from "../race/raceIndicators";
+import TermHintButton from "../race/TermHintButton";
 import Lane from "./VenueCharacteristicsDetailsLane";
 import {
   BOATS,
@@ -48,7 +49,10 @@ function TechniqueRow({ t, row }) {
 export default function TechniqueSection({ t, techniqueData }) {
   return (
     <section>
-      <h3>{t("venueCharacteristics.details.techniqueTitle")}</h3>
+      <h3>
+        {t("venueCharacteristics.details.techniqueTitle")}
+        <TermHintButton termKey="venueTechniqueByBoat" />
+      </h3>
       <p className="venue-details__sub">
         {t("venueCharacteristics.details.techniqueNote")}
       </p>
@@ -66,9 +70,7 @@ export default function TechniqueSection({ t, techniqueData }) {
           return row ? <TechniqueRow key={boat} t={t} row={row} /> : null;
         })}
       </div>
-      <p className="venue-details__sub">
-        {t("venueCharacteristics.details.smallSampleNote")}
-      </p>
+      {/* 読み方の注意（少ない回数のぶれ）は見出しの「?」へ（plan.md §14、V-50） */}
     </section>
   );
 }

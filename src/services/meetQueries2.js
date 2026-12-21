@@ -70,7 +70,8 @@ export function getMeetScoreboard(raceId, venueCode, { useOfficial } = {}) {
   //      節ページで公式値の採否が違う結果を取り違える
   // v30: 予選中に公式の前夜の減点・途中帰郷を足した（officialPenaltyByRacer、BOA-782）
   // v31: SG と G2 の併催を開催ごとに分けた seriesBoards を足した（G3 の点検 V-61）
-  const cacheKey = `meet-scoreboard-v31-${raceId}${useOfficial ? ":of" : ""}`;
+  // v32: 前検の「N人中」の N（pretestRankedCountByDate）を足した（M2）
+  const cacheKey = `meet-scoreboard-v32-${raceId}${useOfficial ? ":of" : ""}`;
   return withCache(cacheKey, () =>
     loadMeetScoreboard({ raceId, venueCode, useOfficial, date, vv }),
   );

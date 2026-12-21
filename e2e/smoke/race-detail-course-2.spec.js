@@ -146,10 +146,12 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 日付は注でなく「?」の頭の「集計期間: …」に出す（案B、オーナー 2026-11-30）
     const note = page.getByText("最新の集計です（レース日の値ではありません）");
     await expect(note.first()).toBeVisible({ timeout: 30000 });
-    await expect(note).toHaveCount(2);
-    await page.locator(".rwit-as-of .term-hint__button").first().click();
+    // 決まり手傾向の節を外したので、注記は逃げシミュレーションの1枚だけ（オーナー 2026-12-15）
+    await expect(note).toHaveCount(1);
+    await page.locator(".nsc-as-of .term-hint__button").first().click();
     await expect(page.locator(".term-hint__popover")).toContainText(
-      /集計期間: \d{4}-\d{2}-\d{2}〜\d{4}-\d{2}-\d{2}/,
+      // 日付は枠別情報のほかの「?」と同じ斜線の形（H5、オーナー承認 2026-12-11）
+      /集計期間: \d{4}\/\d{2}\/\d{2}〜\d{4}\/\d{2}\/\d{2}/,
     );
 
     // 注記を足しても、逃げシミュレーションの横棒と「くわしく見る」の見た目が
@@ -165,12 +167,9 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 当日のレース（時計は上で 2026-09-29 に固定している）では出さない
     await page.goto("/race/2026-09-29-02-12");
     await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
-    // 注記の出る2枚（逃げシミュレーション・決まり手傾向）の中身が読み込まれてから
+    // 注記の出る逃げシミュレーションの中身が読み込まれてから
     // 数える。カードの枠だけ見て数えると、読み込み前の 0 件で素通りする
     await expect(page.locator(".nsc-fill").first()).toBeVisible({
-      timeout: 30000,
-    });
-    await expect(page.locator(".rwit-tech-row").first()).toBeVisible({
       timeout: 30000,
     });
     await expect(page.getByText(/最新の集計です（/)).toHaveCount(0);
@@ -208,8 +207,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) expect(id < raceId).toBe(true);
 
-    // ST考察のST履歴（1号艇）にも、このレース以降の日付が出ない
-    await page.locator(".rsc-fold-toggle").nth(1).click();
+    // ST考察のST履歴（1号艇）にも、このレース以降の日付が出ない（ST履歴は既定で開いている。オーナー 2026-12-12）
     const dates = await page
       .locator(".rsc-fold-body table tbody tr td:first-child")
       .allInnerTexts();
@@ -230,9 +228,10 @@ test.describe("レースページ再設計（BOA-168）", () => {
       .locator(".rsc-card")
       .waitFor({ state: "visible", timeout: 25000 });
 
-    // 折りたたみは2つ。初期は閉じている
+    // 折りたたみは2つ。初期は ST履歴（6艇の ST の推移と表）が開き、ST分布は閉じている（オーナー 2026-12-12「時系列のグラフはデフォルトで表示」）
     await expect(page.locator(".rsc-fold-toggle")).toHaveCount(2);
-    await expect(page.locator(".rsc-fold-body")).toHaveCount(0);
+    await expect(page.locator(".rsc-history")).toBeVisible();
+    await expect(page.locator(".rsc-histogram")).toHaveCount(0);
 
     // ST分布: ベースラインと同じ7ビン、選手の棒と平均の棒が各7本
     await page.locator(".rsc-fold-toggle").first().click();

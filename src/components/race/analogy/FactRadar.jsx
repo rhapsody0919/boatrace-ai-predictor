@@ -278,6 +278,7 @@ export default function FactRadar({
     <div className="af-hep">
       {/* PC では七角形を左に止め、艇の行・項目の表・差のカード（children）を右に（BOA-813） */}
       <AnalogySplit
+        figRight
         fig={
           <>
             <RadarFigure

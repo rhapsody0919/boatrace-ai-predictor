@@ -37,6 +37,7 @@ function boat1Of(race, splitRacerName) {
  *
  * @param {{placeCd: number, races?: object[]}[]} venuesData - transformTodayRaces の data
  * @param {string|null} nowHHMM
+ * today を渡すと date が今日（JST）より前の行は除く（options.today。省略時は日付を見ない）
  * @param {{max?: number, isRaceCancelled: (race: object) => boolean, gradeConfigOf: (raceGrade: unknown) => {label: string, color: string}|null,
  *   splitRacerName: (name: unknown) => string[]}} parts - 中止の判定・グレードの表示・選手名の分け方（src/utils の部品）
  * @returns {{raceId: string, venueCode: number, raceNo: number, startTime: string, gradeLabel: string|null,
@@ -45,7 +46,7 @@ function boat1Of(race, splitRacerName) {
 export function selectUpcomingDeadlineRaces(
   venuesData,
   nowHHMM,
-  { max = UPCOMING_MAX_ROWS, ...parts },
+  { max = UPCOMING_MAX_ROWS, today = null, ...parts },
 ) {
   for (const k of ["isRaceCancelled", "gradeConfigOf", "splitRacerName"]) {
     if (typeof parts[k] !== "function") {
@@ -56,7 +57,7 @@ export function selectUpcomingDeadlineRaces(
   const rows = (venuesData || []).flatMap((venue) => {
     const venueCode = Number(venue.placeCd ?? venue.place_cd);
     return (venue.races || [])
-      .filter((race) => isUpcoming(race, nowHHMM, parts.isRaceCancelled))
+      .filter((race) => isUpcoming(race, nowHHMM, parts.isRaceCancelled, today))
       .map((race) => toRow(race, venueCode, parts))
       .filter((row) => row.raceId);
   });
@@ -72,8 +73,14 @@ export function selectUpcomingDeadlineRaces(
 const isHHMM = (v) => typeof v === "string" && HHMM.test(v);
 
 // 締切予定が nowHHMM より後で、中止でない（startTime の欠けた行は入れない）
-const isUpcoming = (race, nowHHMM, isRaceCancelled) =>
-  isHHMM(race.startTime) && race.startTime > nowHHMM && !isRaceCancelled(race);
+// today（JST の YYYY-MM-DD）を渡すと、応答の date が今日より前（前日の応答の残り）の行は入れない。
+// 今日より後の date は入れる（実の応答には無く、時計を固定した E2E の録画が日付の違う応答を返すため）。
+// 日付をまたいで開いたままの画面に前日の応答が残ると、時刻だけの比較では前日のレースを「まもなく」と出す
+const isUpcoming = (race, nowHHMM, isRaceCancelled, today) =>
+  isHHMM(race.startTime) &&
+  race.startTime > nowHHMM &&
+  !isRaceCancelled(race) &&
+  !(today && typeof race.date === "string" && race.date < today);
 
 function toRow(race, venueCode, { gradeConfigOf, splitRacerName }) {
   const grade = gradeConfigOf(race.raceGrade);

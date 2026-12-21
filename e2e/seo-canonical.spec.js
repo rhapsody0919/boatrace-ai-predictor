@@ -12,14 +12,20 @@ const RACE = "2026-10-09-20-09";
 const canonicalOf = (page) =>
   page.locator('link[rel="canonical"]').first().getAttribute("href");
 
+// 会場・節も他言語版を検索に出さないので hreflang を出さない（オーナー 2026-12-09・ADR 0107）
 const LOCALIZED = [
-  { path: "/venue/20", expected: "/venue/20" },
-  { path: "/en/venue/20", expected: "/en/venue/20" },
-  { path: "/ko/venue/20", expected: "/ko/venue/20" },
-  { path: "/venue/16/meet/2026-09-28", expected: "/venue/16/meet/2026-09-28" },
+  { path: "/venue/20", expected: "/venue/20", noAlternates: true },
+  { path: "/en/venue/20", expected: "/en/venue/20", noAlternates: true },
+  { path: "/ko/venue/20", expected: "/ko/venue/20", noAlternates: true },
+  {
+    path: "/venue/16/meet/2026-09-28",
+    expected: "/venue/16/meet/2026-09-28",
+    noAlternates: true,
+  },
   {
     path: "/zh-TW/venue/16/meet/2026-09-28",
     expected: "/zh-TW/venue/16/meet/2026-09-28",
+    noAlternates: true,
   },
   // /race は他言語版を検索に出さないので hreflang を出さない（BOA-1701・ADR 0107）。canonical は今のまま自分の言語
   { path: `/race/${RACE}`, expected: `/race/${RACE}`, noAlternates: true },

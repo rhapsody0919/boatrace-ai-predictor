@@ -8,6 +8,8 @@
  * 線の色・右端の札・押したときの出し方は推移の図の共通の形（src/components/common/TrendLegend.jsx、オーナー 12/01
  * 「凡例がわかりづらい…部品化で修正すべき」）。押す（←→ Home End Esc）とその日に縦の点線、図の下の枠に6艇の値
  */
+import { trendChartHeight } from "../../../pure/trendChartHeight.js";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useAssistMeetBoard } from "../../../hooks/useAssistMeetBoard";
 import { seriesDailyRates } from "../../../pure/seriesDailyRates.js";
 import { buildMeetRanking } from "../../../pure/seriesPoints.js";
@@ -16,8 +18,8 @@ import { EndLegend, TrendPickFrame } from "../../common/TrendLegend.jsx";
 import { monthDay } from "../../../utils/assistSummary";
 import InlineFetchError from "../../InlineFetchError";
 
-const W = 320;
-const H = 170;
+const BASE_W = 320;
+const BASE_H = 170;
 const L = 30;
 const R = 72;
 const T = 8;
@@ -27,6 +29,10 @@ const BORDER_COLOR = "#8e24aa";
 const TITLE = "6艇の今節の得点率（各日の終わりの時点、前日まで）";
 const FAILED = "6艇の今節の点を読み込めなかった";
 const NOTE_BASE = "ドリーム戦・特選は高い配点、予選の後の走は入れない（上の平均着順点は全ての走が予選の配点）";
+// /my のレースボードには「上の平均着順点」が無いので、括弧書きを外した文を使う
+const NOTE_MARKS_STANDALONE = "＊は事故などの減点がある選手で、線には減点を入れない。灰色の破線は賞典除外・途中帰郷で順位の外の選手";
+const NOTE_BORDER_STANDALONE = "点線は準優の目安（今日の済んだレースまで）";
+const NOTE_BASE_STANDALONE = "ドリーム戦・特選は高い配点、予選の後の走は入れない";
 const NOTE_MARKS = "＊は事故などの減点がある選手で、線には減点を入れない。灰色の破線は賞典除外・途中帰郷で今節タブの順位の外の選手";
 const NOTE_BORDER = "点線は今節タブの準優の目安（今日の済んだレースまで）";
 const borderLabel = (b) => `準優の目安 ${b.slots}位 ${b.rate.toFixed(2)}`;
@@ -72,7 +78,28 @@ function Lines({ lines, x, y, boat }) {
   });
 }
 
-function Chart({ days, lines, border, boat }) {
+// fit（/my の部品）: 座標の幅を箱の実際の幅にして横いっぱいに描く（文字の大きさは変えない。24rem で止めると右が空く、オーナー 12/16）。
+// 高さは幅に応じて 170〜260、全幅で 360 まで（trendChartHeight）。測る前は既定の幅
+function useBoxWidth(on) {
+  const ref = useRef(null);
+  const [w, setW] = useState(BASE_W);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!on || !el) return undefined;
+    const fit = (px) => setW(Math.max(BASE_W, Math.floor(px)));
+    fit(el.getBoundingClientRect().width);
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(([e]) => fit(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [on]);
+  return [ref, w];
+}
+
+function Chart({ days, lines, border, boat, fit }) {
+  const [boxRef, boxW] = useBoxWidth(fit);
+  const W = fit ? boxW : BASE_W;
+  const H = fit ? trendChartHeight(W, BASE_H) : BASE_H;
   const values = lines.flatMap((l) => l.rates.filter((v) => v !== null));
   const { lo, hi } = rangeOf(border === null ? values : [...values, border.rate]);
   const x = (i) => L + (i * (W - L - R)) / (days.length - 1);
@@ -106,18 +133,18 @@ function Chart({ days, lines, border, boat }) {
       <Lines lines={lines} x={x} y={y} boat={boat} />
       {/* 目安の文字は線の後に描き、地の色で縁取って線に潰されないようにする */}
       {border !== null && (
-        <text data-testid="ta-series-border" x={W - R} y={y(border.rate) - 4} fontSize="11" textAnchor="end" fill={BORDER_COLOR}
+        <text data-testid="ta-series-border" className="tl-border-label" x={W - R} y={y(border.rate) - 4} fontSize="11" textAnchor="end" fill={BORDER_COLOR}
           stroke="var(--surface-card)" strokeWidth="3" paintOrder="stroke">{borderLabel(border)}</text>
       )}
       {pickI != null && <line x1={xs[pickI]} x2={xs[pickI]} y1={T} y2={H - B} className="tl-pick-line" />}
       {/* 右端は最後の日の値。押している間は薄くし、押した日の値は下の枠で読む */}
       <g opacity={pickI != null ? 0.35 : 1}>
-        <EndLegend items={ends} x0={W - R + 14} top={T} bottom={H - B - 4} />
+        <EndLegend items={ends} x0={W - R + 14} top={T} bottom={H - B - 4} gap={fit ? 20 : 14} />
       </g>
     </svg>
   );
   return (
-    <div style={{ maxWidth: "24rem" }}>
+    <div ref={boxRef} className={fit ? "mrt--fit" : undefined} style={fit ? undefined : { maxWidth: "24rem" }}>
       <TrendPickFrame xs={xs} width={W} resetKey={days.join()} ariaLabel={TITLE} rowOf={rowOf}>
         {plot}
       </TrendPickFrame>
@@ -144,7 +171,7 @@ function linesOf(board, players, raceId) {
   return { days, lines };
 }
 
-export default function SeriesTrendChart({ raceId, boat }) {
+export default function SeriesTrendChart({ raceId, boat, standalone = false }) {
   const { board, players } = useAssistMeetBoard(raceId, true);
   if (board.status === "error")
     return (
@@ -161,10 +188,10 @@ export default function SeriesTrendChart({ raceId, boat }) {
   return (
     <dd className="ta-series-trend" style={{ gridColumn: "1 / -1" }}>
       <p className="ta-note">{TITLE}</p>
-      <Chart days={days} lines={lines} border={border} boat={boat} />
-      <p className="ta-note">{NOTE_BASE}</p>
-      {marked && <p className="ta-note">{NOTE_MARKS}</p>}
-      {border !== null && <p className="ta-note">{NOTE_BORDER}</p>}
+      <Chart days={days} lines={lines} border={border} boat={boat} fit={standalone} />
+      <p className="ta-note">{standalone ? NOTE_BASE_STANDALONE : NOTE_BASE}</p>
+      {marked && <p className="ta-note">{standalone ? NOTE_MARKS_STANDALONE : NOTE_MARKS}</p>}
+      {border !== null && <p className="ta-note">{standalone ? NOTE_BORDER_STANDALONE : NOTE_BORDER}</p>}
     </dd>
   );
 }

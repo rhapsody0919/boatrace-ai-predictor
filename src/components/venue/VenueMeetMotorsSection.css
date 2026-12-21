@@ -130,3 +130,129 @@
     display: none;
   }
 }
+
+/* 号機を選ぶ（表の行を押すと図の線が太く濃くなる。オーナー 2026-12-18）。号機の数字がボタン、行は押せる */
+.vmm-table tbody tr {
+  cursor: pointer;
+}
+.vmm-motor-btn {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.vmm-motor-btn:focus-visible {
+  outline: 2px solid var(--brand-accent-primary);
+  outline-offset: 1px;
+}
+.vmm-row-picked {
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--text-primary);
+}
+/* 札と案内の段。どちらでも同じ高さ（選んだ・外したで図がずれない） */
+.vmm-pick-row {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  overflow: hidden;
+  margin: 2px 0;
+}
+.vmm-pick-row:focus {
+  outline: none;
+}
+.vmm-picked-chip {
+  margin: 0;
+  padding: 4px 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+.vmm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* 選んだ系列の線と札（TrendSeries・EndLegend の picked・dim。今は会場ページの今節のモーターだけが使う。オーナー 2026-12-18）: 選んだ1本は太く濃く、ほかは薄く、札も同じ */
+.vmm-trend .tl-s.is-dim {
+  opacity: 0.28;
+}
+/* 札の字は線より濃く残す（比べる相手の率が読めるように。ファン評価 P2） */
+.vmm-trend .tl-end.is-dim {
+  opacity: 0.6;
+}
+.vmm-trend .tl-s.is-picked .tl-core {
+  stroke: var(--text-primary);
+  stroke-width: 3.6;
+}
+.vmm-trend .tl-s.is-picked .tl-edge {
+  stroke-width: 6;
+}
+/* 選んだ札は太字だけ（色は残し、上位か下位かを右端の札の色で見せる。取りまとめ 2026-12-18） */
+.vmm-trend .tl-end.is-picked text {
+  font-weight: var(--font-weight-bold);
+}
+.vmm-trend .tl-end.is-pickable {
+  cursor: pointer;
+}
+
+/* 推移の図: 説明の1行（定義は「?」の中）、全機の真ん中半分の帯と平均の点線（線の後ろ）、点がまだ無いときの文 */
+.vmm-trend .vmm-caption {
+  margin: 4px 0 6px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.vmm-trend .vmm-band {
+  fill: var(--text-primary);
+  fill-opacity: 0.1;
+  stroke: none;
+}
+.vmm-trend .vmm-avg {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+.vmm-trend .vmm-no-points {
+  margin: 8px 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.vmm-trend .tl-s.is-picked .tl-dot {
+  fill: var(--text-primary);
+}
+.vmm-trend .vmm-end .tl-end-mark {
+  fill: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+.vmm-trend .vmm-end:not(.is-picked) .tl-end-mark,
+.vmm-trend .vmm-end:not(.is-picked) .tl-end-value {
+  fill: var(--text-secondary);
+}
+.vmm-trend .vmm-end .tl-end-value {
+  font-size: 12px;
+}
+.vmm-trend .tl-s.is-picked .tl-dot {
+  r: 4.5px;
+}
+.vmm-trend .vmm-picked-chip.is-default {
+  cursor: default;
+}
+.vmm-trend .vmm-end.is-picked .tl-end-value {
+  font-weight: 700;
+}
+.vmm-trend .vmm-avg-dot {
+  fill: var(--text-secondary);
+}

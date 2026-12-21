@@ -75,11 +75,22 @@ async function section6_3(ctx) {
   const H = (key) => tJa(`analysis.motor.${key}`);
   const exhibitionTicks = (times) =>
     exhibitionTimeAxis(times).ticks.map((x) => x.toFixed(2));
-  const ex = drill.charts[H("exhibitionTrendHeading")];
+  const ex = drill.trendCharts[H("exhibitionTrendHeading")];
   check(
     "モータ情報の展示タイムの推移は縦軸を反転し（速いほど上）、渡した目盛りを全部出す（描いたグラフ）",
     ex?.yTicks.join("/") === exhibitionTicks([6.8, 6.9, 6.75]).join("/") &&
       ex.yTickYs.every((y, i) => i === 0 || y > ex.yTickYs[i - 1]),
+  );
+  // 節の平均（オーナー 12/7「節の平均・全幅」）: 暦の日が続いた 10/1〜10/3 は1点（平均 6.90）、10/10 は別の節。押す前の枠は最新の節（途中のことがあるので「ここまで」）の各日
+  const row = (date, exhibition_time) => ({ date, motor_2rate: 30, motor_3rate: 50, exhibition_time });
+  const meet = await ctx.scenes.drillScene({
+    trendData: { trend: [row("2026-10-01", 6.8), row("2026-10-02", 6.9), row("2026-10-03", 7.0), row("2026-10-10", 6.7)] },
+  });
+  check(
+    "モータ情報の展示タイムの推移は節ごとの平均の点で描き、押す前の枠に最新の節の各日の値を出す（描いたグラフ）",
+    meet.trendCharts[H("exhibitionTrendHeading")]?.xTicks.join("/") === "10-01/10-10" &&
+      meet.text.includes(tJa("analysis.motor.exhibitionFrameDays", { list: "10/10\u00a06.70" })) &&
+      meet.text.includes(tJa("analysis.motor.exhibitionFrameLabelLatest", { start: "10/10", n: 1 })),
   );
 }
 
@@ -87,7 +98,7 @@ async function section6_4(ctx) {
   const { check, drill, exhibitionTimeAxis, racerCardView: card, tJa } = ctx;
   const exhibitionTicks = (times) =>
     exhibitionTimeAxis(times).ticks.map((x) => x.toFixed(2));
-  const ex = drill.charts[tJa("analysis.motor.exhibitionTrendHeading")];
+  const ex = drill.trendCharts[tJa("analysis.motor.exhibitionTrendHeading")];
   // 展示タイムの縦軸の端は0.2秒の倍数（6.43 / 6.63 … や上端だけ7.10にしない）
   // 範囲だけ渡すと recharts が5本に等分し、幅0.6秒で 6.80/6.95/7.10… になった（ファン評価）
   const axisA = exhibitionTimeAxis([6.86, 7.31]);
@@ -146,14 +157,6 @@ async function section7_1(ctx) {
 const usageChartOf = (scene, H) =>
   scene.charts[H("usageHistoryHeadingSinceChange")] ?? scene.charts[H("usageHistoryHeading")];
 
-// 横軸が節の初日（見本は全部 10/1）で、選手名・斜めの目盛りが無く、線は直線（path に C・Q が無い）
-const usageAxisIsMeetDate = (usage, names) =>
-  usage?.xTicks.length > 0 &&
-  usage.xTicks.every((x) => x === "10/1") &&
-  !usage.xTicks.some((x) => names.some((n) => x.includes(n))) &&
-  !usage.xTickTransforms.some((x) => x.startsWith("rotate(")) &&
-  usage.curves.length === 2 &&
-  usage.curves.every((d) => !/[CQ]/.test(d));
 
 async function section7_2(ctx) {
   const { check, racerCardView: card, scenes, tJa } = ctx;
@@ -172,9 +175,12 @@ async function section7_2(ctx) {
     })),
   });
   check(
-    // 横軸は選手名を外し節の初日にした（凡例と重なった。オーナー 2026-11-30）。前は「8つの選手名を斜めに全部出す」を見ていた
-    "使用履歴のグラフの横軸は節の初日で選手名を出さず、斜めにせず、直線でつなぐ（描いた8節のグラフ）",
-    usageAxisIsMeetDate(usageChartOf(many, H), names),
+    // 使用履歴の節ごとの折れ線はやめた（H5、オーナー 2026-12-08）。前は「横軸は節の初日で選手名を出さず、斜めにせず、直線」を見ていた
+    "使用履歴は8節でも折れ線を描かず、8節の2連率を一覧に全部・その節の値で出す（描いた8節の一覧）",
+    usageChartOf(many, H) === undefined &&
+      many.usageRates.join("|") ===
+        names.map((_, i) => `${H("legend2")} ${(30 + (i % 3) * 20).toFixed(1)}%`).join("|") &&
+      !many.sections[H("usageHistoryHeadingSinceChange")]?.includes(H("yAxis")),
   );
   const { single } = await ctx.racerCard();
   check(

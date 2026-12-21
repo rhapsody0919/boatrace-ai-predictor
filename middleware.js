@@ -13,7 +13,7 @@
  *
  * 2. AIクローラー・SNSシェアボット向け静的スナップショット配信（ADR 0032）
  *    対象ボットのリクエストのみ、ビルド時生成済みの静的HTML（dist/ai-snapshots/）へ
- *    rewriteする（ブログ・翻訳記事・ブログ一覧・/winning-technique・選手ページ）。通常ユーザー・Googlebotの挙動には影響しない。
+ *    rewriteする（ブログ・翻訳記事・ブログ一覧・/winning-technique・/ai-prediction・選手ページ）。通常ユーザー・Googlebotの挙動には影響しない。
  *    / と /venue/1〜24 とその言語版（/en/ 等）と /today（?date= なし）は、同じ UA のときだけ関数（/api/bot-page/*）へ rewrite する（ADR 0089、BOA-848）
  *
  * 3. /api の関門（BOA-1110 段階3、ADR-0103、docs/design/public-api-lockdown/plan.md §2.2）
@@ -22,7 +22,7 @@
  *    「//」・「\」を含むパスだけは段階に依らず 400。enforce（段階4）は環境変数と Redeploy だけで入る。
  *    除外（/api/cron・/api/admin・/api/bot-page）はログも出さず、既存の守り（下の Basic 認証等）へ進む
  *
- * 5. 生の HTML の head の差し込み（api/_lib/pageHeadMiddleware.js）。対象のパス（/races/{日}/{会場}・/venue/{1〜24}・/race/{id}・/racer/{4桁}）では、全ての UA に
+ * 5. 生の HTML の head の差し込み（api/_lib/pageHeadMiddleware.js）。対象のパス（/ai-prediction・/races/{日}/{会場}・/venue/{1〜24}・/race/{id}・/racer/{4桁}）では、全ての UA に
  *    同じ host の /index.html へページごとの title・description・canonical・JSON-LD を入れて返す。失敗は素通り。
  *    入切は環境変数 PAGE_HEAD_KINDS（未設定は差し込まない）。上のスナップショット・関数への rewrite が先に勝つ
  *
@@ -43,6 +43,7 @@ import {
 } from "./api/_lib/apiGate.js";
 import searchBotIpRanges from "./api/_lib/searchBotIpRanges.js";
 import { respondWithPageHead } from "./api/_lib/pageHeadMiddleware.js";
+import { xTodayTarget } from "./api/_lib/xTodayRedirect.js";
 
 export const config = {
   matcher: [
@@ -56,6 +57,8 @@ export const config = {
     "/admin/rules/:path*",
     "/blog/:path*",
     "/winning-technique",
+    // /ai-prediction の AI クローラー向けスナップショット（resolveSnapshotPath と同じパス）
+    "/ai-prediction",
     // resolveSnapshotPath に対象を足すだけでは配信されない。Vercel は
     // matcher に一致したパスでしか middleware を起動しないため、必ず両方に足す
     "/today",
@@ -81,6 +84,8 @@ export const config = {
     "/ko/venue/:path*",
     // 生の HTML の head の差し込み: 過去日の会場（/races/{日}/{会場}。形の判定は src/pure/pageHead.js の pageHeadRoute 側）
     "/races/:path*",
+    // 同: /ai-prediction（材料の要らない種類 aiPrediction。形の判定は pageHeadRoute 側）
+    "/ai-prediction",
     // BOA-848 第2段: 本日のレース詳細とその言語版（id の形と「本日」の判定は resolveSnapshotPath 側）
     "/race/:path*",
     "/en/race/:path*",
@@ -174,16 +179,7 @@ export default async function middleware(request) {
   }
 
   if (url.pathname === "/x/today") {
-    const target = new URL("/today", url);
-    target.searchParams.set("utm_source", "x");
-    target.searchParams.set("utm_medium", "social");
-    target.searchParams.set("utm_campaign", "today_digest");
-    const content = url.searchParams.get("d");
-    // 札は型 a・b と、今の型 v3 の c（BOA-1314）
-    if (/^\d{4}-\d{2}-\d{2}-[abc]$/.test(content ?? "")) {
-      target.searchParams.set("utm_content", content);
-    }
-    return Response.redirect(target, 302);
+    return Response.redirect(xTodayTarget(url), 302);
   }
 
   const snapshotPath = resolveSnapshotPath(

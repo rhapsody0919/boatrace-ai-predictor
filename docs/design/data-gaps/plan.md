@@ -103,6 +103,7 @@ flowchart LR
   - main の前半: 2025-12-03〜2026-09-18 の `condition_source='before_race'` のレース（約4万、Q5 で数える）。条件の軸の母数が9か月分増える
 - **時間帯は JST 01:00〜06:00**。本番の結果の取得 `/api/cron/result` は JST 07:00〜00:59 の毎分、`result-catchup` は 23:50・00:30 に同じ raceresult のパスを取り（vercel.json）、間隔の制御はプロセスごとにしか効かないので重ねない
 - **止め方は J3 の前に ADR-0101 へ追記する**。今の追記（2026-11-27）は boatrace.jp の段2 の止め方を「この追記では決めない」としている。決めるのは、ブレーカーのキーを分けるか（ジョブの中で 403 を見て自分を off にするか）と、raceresult の1晩の上限（目安なら根拠なしと書く）。取得の増加は ADR-0067 のオーナーの承認
+- **2026-12-09 追記**: kb の期間の raceresult の取り直しは [past-data-backfill/weather-racelist-backfill.md](../past-data-backfill/weather-racelist-backfill.md)（段2、オーナー承認 2026-12-09）が置き換え、`kb_archive_extra` の source='raceresult' に書く（マイグレーション不要）。窓は同じ理由で 01:00 から。main の前半の取り直しは J3 に残る
 - **書く先は race_conditions でなく新しい表 `race_result_weather`**（db-draft §3、両 era、1レース1行）。race_conditions に結果のページの値で上書きすると、学習のデータ（scripts/ml/export-training-data.js:202 は condition_source を見ずに race_conditions の風・波・水温を出す）に発走の後の値が入る期間が広がる。推論は発走前の値を使うので、AGENTS.md の落とし穴「そのレースの時点で分からない値を事前の判定に使わない」に当たる
   - kb_archive_extra（212）は CHECK `race_date <= '2025-12-02'` があり main の期間に使えない。kb と main で出所も列も同じなので、表を1つにする。kb_archive_extra の source='raceresult' の列（temperature・water_temperature・wind_direction16）は使わない（db-draft §3 に食い違いとして残す）
   - data-scientist に「学習と推論の値のずれを許せるか」を確かめ、許せるとなっても書く先は変えない（facts の書き手が読む所を1つにするため）

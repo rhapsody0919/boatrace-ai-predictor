@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { groupRunsByMeet } from "../../pure/basicInfoStats.js";
-import { RunGroupHeadRow, RunRow } from "./RecentRunsTableRows";
+import { summarizeMeets } from "../../pure/runMeetSummary.js";
+import { OverallBar, RunGroupHeadRow, RunRow } from "./RecentRunsTableRows";
+import TermHintButton from "./TermHintButton.jsx";
 import "./RecentRunsTable.css";
 
 /**
@@ -30,31 +32,60 @@ import "./RecentRunsTable.css";
  * @param {Array} rows getRecentRaces / aggregateRacerVenueBoatStats の matchedRaces の行。
  *   新しい順で渡す（いちばん上が前走）。直近10走と選手ページで向きをそろえる
  * @param {(raceId: string) => string} [buildRaceHref]
+ * @param {Array} [summaryBaseRows] 渡すと PC（1024px 以上）だけ、節の見出し行の2段目に節ごとの
+ *   要約を、表の上に「全体」を出す（選手ページのレース一覧。数え方は src/pure/runMeetSummary.js）。
+ *   節の値は表に出ている走、全体はここに渡した全部の行
  */
 function RecentRunsTable({
   rows,
   buildRaceHref = (raceId) => `/race/${raceId}`,
+  summaryBaseRows,
 }) {
   const { t } = useTranslation();
   const groups = groupRunsByMeet(rows);
+  const summary = summaryBaseRows ? summarizeMeets(rows, summaryBaseRows) : null;
+  // PC の「全体」の横の「?」に畳む注記（ST の（ ）は ST 列の見出しの「?」）。1024px 未満は表の下の凡例を出し続ける
+  const hintText =
+    summary &&
+    [
+      t("raceHistoryTable.sum.scope", { n: summary.base.n }),
+      t("raceHistoryTable.sum.refNote"),
+    ].join(" ");
 
   return (
     <div className="rrt-wrap">
-      <table className="rrt-table">
+      {summary && (
+        <OverallBar
+          base={summary.base}
+          hint={<TermHintButton termKey="racerRaceListNote" explanation={hintText} />}
+        />
+      )}
+      <table className={`rrt-table${summary ? " has-sum" : ""}`}>
         <thead>
           <tr>
             <th className="rrt-left">{t("raceHistoryTable.date")}</th>
             <th className="rrt-left">{t("raceHistoryTable.raceNo")}</th>
             <th>{t("raceHistoryTable.boatNumber")}</th>
             <th>{t("raceHistoryTable.entryCourse")}</th>
-            <th>{t("raceHistoryTable.startTiming")}</th>
+            <th className={summary ? "rrt-th-st" : undefined}>
+              {t("raceHistoryTable.startTiming")}
+              {/* PC では表の下の凡例を隠すので、ST の（ ）の意味は列の見出しの「?」に入れる */}
+              {summary && (
+                <span className="rrt-st-hint">
+                  <TermHintButton termKey="racerRaceListSt" explanation={t("raceHistoryTable.stRankLegend")} />
+                </span>
+              )}
+            </th>
             <th>{t("raceHistoryTable.finish")}</th>
             <th className="rrt-pc">{t("raceHistoryTable.payout")}</th>
           </tr>
         </thead>
-        {groups.map((g) => (
+        {groups.map((g, i) => (
           <tbody key={`${g.firstDate}-${g.venueCode}-${g.raceTitle}`}>
-            <RunGroupHeadRow g={g} />
+            <RunGroupHeadRow
+              g={g}
+              summary={summary && summary.groups[i]}
+            />
             {g.rows.map((race) => (
               <RunRow
                 key={race.raceId}
@@ -65,7 +96,7 @@ function RecentRunsTable({
           </tbody>
         ))}
       </table>
-      <p className="rrt-legend">{t("raceHistoryTable.stRankLegend")}</p>
+      <p className={`rrt-legend${summary ? " has-sum" : ""}`}>{t("raceHistoryTable.stRankLegend")}</p>
     </div>
   );
 }

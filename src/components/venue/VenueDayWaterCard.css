@@ -1,0 +1,172 @@
+/* 会場ページの「この日の水面傾向」（VenueDayWaterCard.jsx）。色は意味トークンだけ（ダークで消えない） */
+.vdw-card {
+  background: var(--surface-card);
+  border: var(--border-width-1) solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+  color: var(--text-primary);
+}
+
+.vdw-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-base);
+}
+
+.vdw-collapsed-head {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-2);
+}
+
+.vdw-collapsed-head .vdw-title { margin: 0; }
+
+.vdw-sub { margin: 0; font-size: var(--font-size-2xs); color: var(--text-secondary); }
+
+.vdw-hint-row { text-align: right; }
+
+.vdw-calm { color: var(--text-secondary); font-size: var(--font-size-2xs); }
+
+/* (1) 今 */
+.vdw-now {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.vdw-now__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+}
+
+.vdw-now__main {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2);
+}
+
+.vdw-now__main b {
+  font-size: var(--font-size-xl);
+}
+
+.vdw-now__main span {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+/* (3) 数字3つ。押すと内訳 */
+.vdw-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: var(--spacing-3);
+  padding: var(--spacing-3) 0;
+  background: none;
+  border: 0;
+  border-top: var(--border-width-1) solid var(--border-hairline);
+  border-bottom: var(--border-width-1) solid var(--border-hairline);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.vdw-tile {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.vdw-tile b {
+  font-size: var(--font-size-xl);
+}
+
+.vdw-tile span {
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+}
+
+.vdw-detail { padding-top: var(--spacing-2); }
+.vdw-tiles__more { flex-basis: 100%; margin-top: var(--spacing-2); }
+
+/* (4) 会場の特徴の風の表へ */
+.vdw-go {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  justify-content: space-between;
+  margin-top: var(--spacing-3);
+  color: var(--brand-accent-primary);
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+}
+
+/* PC で数字どうしが離れすぎないよう、数字・内訳・リンクは 720px まで（風の表とそろえる） */
+.vdw-tiles, .vdw-detail, .vdw-go { max-width: 720px; }
+
+/* 一覧の上に開いて置くカードの取得中の形（VenueDayWaterCard の PendingFull）。375px で着いたカードは 491〜494px
+   （本番の 2026-12-09・11-20 の会場で測った）。少し低めに取り、着いた後に下がるのを数 px に抑える。
+   768px 以上も同じ型で先に取る（着いた後に一覧が約500px 押し下げられ、PC の CLS が 0.1 超だった、2026-12-12）。
+   水面が取れて今の段・帯・数字・リンクが出る普通のカードを手元で測ると、768〜1199px で 462px・1200px 以上で 513px */
+.vdw-card.is-pending-full {
+  display: block;
+  min-height: 459px;
+}
+
+@media (min-width: 1200px) {
+  .vdw-card.is-pending-full {
+    min-height: 510px;
+  }
+}
+
+@media (max-width: 767px) {
+  .vdw-card.is-pending-full {
+    min-height: 488px;
+  }
+}
+
+/* 広い幅の割り付け（オーナー 12/15「右にスペースがある」）。カードの幅で切り替える（会場ページと会場タブで親の幅が違うため）。
+   帯は今までの 720px 上限（venue-day-water-strip.spec.js の期待、ファン評価 12/6）を守り、数字3つを帯の右の列（縦3行）へ。リンクは横いっぱい */
+.vdw-card { container-type: inline-size; }
+
+@container (min-width: 760px) {
+  .vdw-body {
+    display: grid;
+    grid-template-columns: minmax(0, 720px) 280px;
+    column-gap: var(--spacing-5);
+    align-items: start;
+  }
+
+  .vdw-tiles, .vdw-detail, .vdw-go { max-width: none; }
+
+  .vdw-body .vdw-tiles {
+    flex-direction: column;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-3);
+    padding: 0 0 0 var(--spacing-4);
+    border-top: 0;
+    border-bottom: 0;
+    border-left: var(--border-width-1) solid var(--border-hairline);
+  }
+
+  /* 数字の真下に札（左右の端に離すと、280px でも目が往復する。visual-designer 12/15） */
+  .vdw-body .vdw-tile {
+    flex: none;
+    align-items: flex-start;
+  }
+
+  .vdw-body .vdw-tiles__more { text-align: left; }
+}

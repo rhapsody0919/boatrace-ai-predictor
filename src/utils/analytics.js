@@ -3,8 +3,11 @@ import { FAVORITES_KEY, parseFavorites } from "../pure/favorites.js";
 import {
   FIRST_DAY_KEY, RETURN_EFFECT_KEY, firstDayToWrite, parseReturnEffect, startReturnEffect, visitReturnEffect,
 } from "../pure/returnReason.js";
-import { MY_EFFECT_KEY, openMyEffect, addMyEffect, visitMyEffect } from "../pure/myEffect.js";
+import { MY_EFFECT_KEY, openMyEffect, addMyEffect, visitMyEffect, myUserOf } from "../pure/myEffect.js";
+import { INTERNAL_TRAFFIC_TYPE, readInternalDevice } from "../pure/internalDevice.js";
 import { getDaysAgoJST } from "../pure/jstDate.js";
+import { MY_ARM_KEY, assignMyArm, parseMyArm } from "../pure/myArm.js";
+import { MY_DASHBOARD_PUBLIC, MY_ARM_UNTIL } from "../config/featureFlags.js";
 
 // Cookie同意管理
 const CONSENT_KEY = "boatai:cookie-consent";
@@ -58,6 +61,10 @@ export const initGA = () => {
     window.dataLayer.push(arguments);
   };
   window.gtag("js", new Date());
+  // 運営の端末の印があれば traffic_type を付ける（GA4 のデータフィルタで外す）。同意の経路が2つあるので、読み込み時でなく毎回ここで読む
+  if (readInternalDevice(window.location.search, window.localStorage)) {
+    window.gtag("set", { traffic_type: INTERNAL_TRAFFIC_TYPE });
+  }
   // page_view は trackPageView の1経路だけで送る（BOA-531）。
   // config の自動送信を残すと、初回表示を AppRouter の PageViewTracker と二重に数える
   window.gtag("config", GA_MEASUREMENT_ID, { send_page_view: false });
@@ -84,7 +91,13 @@ export const trackPageView = (pathWithSearch) => {
   const pathname = pathWithSearch.split("?")[0];
   if (isExcludedFromPageView(pathname)) return;
 
-  if (lastPageLocation === null) trackAnalogyReturnVisit();
+  if (lastPageLocation === null) {
+    trackAnalogyReturnVisit();
+    // 読み込みの最初の page_view にも組が付くよう、送る前に付ける（イベントの時点の値で報告される場合に備える）
+    setReturnArm();
+    setMyUser();
+    setMyArm();
+  }
   const pageLocation = `${window.location.origin}${pathWithSearch}`;
   window.gtag("event", "page_view", {
     page_location: pageLocation,
@@ -94,7 +107,6 @@ export const trackPageView = (pathWithSearch) => {
   if (lastPageLocation === null) {
     trackVisitDay();
     trackMyEffect("visit");
-    setReturnArm();
     trackReturnEffect("visit");
   }
   lastPageLocation = pageLocation;
@@ -132,7 +144,12 @@ export const trackMyEffect = (kind, { entry, now = new Date() } = {}) => {
         : kind === "add"
           ? addMyEffect(raw, today)
           : visitMyEffect(raw, today);
-    if (next.state) localStorage.setItem(MY_EFFECT_KEY, JSON.stringify(next.state));
+    if (next.state) {
+      const value = JSON.stringify(next.state);
+      localStorage.setItem(MY_EFFECT_KEY, value);
+      // 組が変わったら（初めて開いた・窓の中で足した）その場で付け直す。続く /my のイベントを none で送らない
+      if (myUserOf(value) !== myUserOf(raw)) window.gtag("set", "user_properties", { my_user: myUserOf(value) });
+    }
     if (next.event) trackEvent(next.event.name, next.event.params);
   } catch {
     // ストレージが使えない環境では送らない
@@ -179,6 +196,40 @@ export const setReturnArm = () => {
   try {
     const recorded = parseReturnEffect(localStorage.getItem(RETURN_EFFECT_KEY));
     if (recorded) window.gtag("set", "user_properties", { return_arm: recorded.arm });
+  } catch {
+    // ストレージが使えない環境では付けない
+  }
+};
+
+// /my の組（my_user、ユーザー範囲、spec §6 の (b)）を読み込みのたびに付ける。同意した端末には none も付け、
+// (not set)（同意なし・古い版）と分ける。読み込みの最初の page_view より前に呼ぶ（setReturnArm と同じ）
+export const setMyUser = () => {
+  if (!window.gtag) return;
+  try {
+    window.gtag("set", "user_properties", { my_user: myUserOf(localStorage.getItem(MY_EFFECT_KEY)) });
+  } catch {
+    // ストレージが使えない環境では付けない
+  }
+};
+
+// ヘッダの出し分けの組（my_arm、src/pure/myArm.js）を、公開の後の読み込みの最初（main.jsx）に決めて端末に保存する。
+// 同意に依らない・送らない。保存できない端末（プライベートモード等）は組を持たない（読み込みのたびに組が変わるので比べに入れない）
+export const recordMyArm = (now = new Date(), { isPublic = MY_DASHBOARD_PUBLIC, until = MY_ARM_UNTIL, rand = Math.random() } = {}) => {
+  if (!isPublic) return;
+  try {
+    const { save } = assignMyArm(localStorage.getItem(MY_ARM_KEY), { today: getDaysAgoJST(0, now), until, rand });
+    if (save) localStorage.setItem(MY_ARM_KEY, save);
+  } catch {
+    // ストレージが使えない環境では組を持たない（ヘッダは出す）
+  }
+};
+
+// 組を持つ端末だけ、読み込みの最初の page_view より前に my_arm を付ける（窓の後も付け続ける。比べるときは期間を窓に絞る）
+export const setMyArm = () => {
+  if (!window.gtag) return;
+  try {
+    const arm = parseMyArm(localStorage.getItem(MY_ARM_KEY));
+    if (arm) window.gtag("set", "user_properties", { my_arm: arm });
   } catch {
     // ストレージが使えない環境では付けない
   }

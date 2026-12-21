@@ -50,9 +50,10 @@ import {
   buildTechniqueRow,
 } from "./useAiCopyTextRows";
 import { AI_COPY_SCOPE, buildResearchSection, entryLines, factsLines, inCautionLines, meetLines } from "./useAiCopyResearchRows";
-import { useAiCopyScope } from "./useAiCopyPrefs";
-import { getAiCopyPromptText } from "../utils/aiCopyPrompts";
-import { isInCautionEnabled } from "../config/featureFlags";
+import { useAiCopyBets, useAiCopyScope } from "./useAiCopyPrefs";
+import { AI_COPY_PROMPT_TYPES, getAiCopyPromptText } from "../utils/aiCopyPrompts";
+import { fetchLiveOdds } from "../services/liveOddsService.js";
+import { AI_COPY_ODDS_SOURCE, buildAiCopyOddsSection } from "../pure/aiCopyOddsText.js";
 import { aiCopyPageUrl, buildAiCopyText } from "../utils/aiCopyText";
 import { isRaceCancelled } from "../utils/raceCancellation";
 import { splitRacerName } from "../utils/racerName";
@@ -212,9 +213,9 @@ function fetchResearch({ raceId, venueCode, players }) {
   ]).then(([facts, scoped, board]) => ({ facts, scoped, board }));
 }
 
-// 「## 龍神レーダーの集計の値」。イン崩れ注意度は、画面のカードと同じく機能フラグの側で、1号艇が欠場でないときだけ。
+// 「## 龍神レーダーの集計の値」。イン崩れ注意度は、画面のカードと同じく1号艇が欠場でないときだけ。
 // hasValues は値の入った節が1つでもあるか（質問文の書き出しに「龍神レーダーの集計」を入れるかの根拠。取れなかっただけなら false）
-function buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled }) {
+function buildResearch({ t, raceId, players, prediction, analysis, research }) {
   const { facts, scoped, board } = research;
   const boat1Absent = (analysis.motorMaintenance ?? []).some(
     (r) => r.boat_number === 1 && r.is_absent === true,
@@ -230,10 +231,7 @@ function buildResearch({ t, raceId, players, prediction, analysis, research, inC
     {
       name: t("inCaution.title"),
       failed: false,
-      lines:
-        inCautionEnabled && !boat1Absent
-          ? inCautionLines(t, prediction?.inCaution ?? null)
-          : null,
+      lines: boat1Absent ? null : inCautionLines(t, prediction?.inCaution ?? null),
     },
     part(t("aiCopy.researchFactsHeading"), facts, (d) =>
       factsLines(t, d, d?.status === "exhibition_ready"),
@@ -266,12 +264,29 @@ function buildContext({ raceId, race, prediction, venueCode }) {
 }
 
 // 質問の前に置く「結果と払戻金」の節（結果つきでコピーのときだけ）と、質問の文。結果つきは質問も「材料と結果を見比べる」に替わる
-function resultAndQuestion(t, { resultParts, research, promptType, question }) {
+function resultAndQuestion(t, { resultParts, research, promptType, question, bets }) {
   return [
     resultParts?.section,
-    resultParts ? resultParts.buildPrompt(research) : getAiCopyPromptText(t, promptType, { research, question }),
+    resultParts ? resultParts.buildPrompt(research) : getAiCopyPromptText(t, promptType, { research, question, bets }),
   ];
 }
+
+// 買い目の相談のライブのオッズ。取れなくてもコピーは止めず null を返し、節に「取れなかった」と書く（AI が人気を推測で作らないように）
+async function loadAiCopyOdds(raceId, ticket) {
+  const src = AI_COPY_ODDS_SOURCE[ticket];
+  try {
+    const r = await fetchLiveOdds(raceId, src.page);
+    return { data: r.data?.[src.key] ?? null, fetchedAt: r.fetchedAt, final: r.final === true };
+  } catch (error) {
+    console.warn("[aiCopy] オッズを取れず、取れなかったと書いて組む:", error);
+    return null;
+  }
+}
+
+// 買い目の相談（質問の例・結果つきでないとき）は、選んだ券種のライブのオッズも同時に取る（予算の配分に要る、オーナー 2026-12-13）。
+// odds が undefined なら文にオッズの節を置かない。null は「取れなかった」の節
+const oddsFor = (promptType, opts, raceId, ticket) =>
+  promptType === AI_COPY_PROMPT_TYPES.BETS && !opts.question && !opts.resultParts ? loadAiCopyOdds(raceId, ticket) : undefined;
 
 export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   const { t, i18n } = useTranslation();
@@ -285,6 +300,8 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   const players = sortedPlayers(prediction);
   // 帯で選んだ渡す範囲（コピー・全文・ページ末尾のボタンで同じ範囲を使う）
   const [scopePref] = useAiCopyScope();
+  // 買い目の相談の選び（帯の「変える」の中で選ぶ。コピー・全文で同じ値を使う）
+  const [betsPref] = useAiCopyBets();
 
   const courseStats = useSixBoatCourseStats({
     raceDate: raceId?.slice(0, 10),
@@ -298,14 +315,13 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // resultParts: 結果つきでコピーの { section, buildPrompt }（components の buildResultParts が組む）。結果と払戻金の節を足し、質問を「材料と結果を見比べる」に替える
   const buildText = (
     promptType,
-    { scope = scopePref, research = null, question = null, resultParts } = {},
+    { scope = scopePref, research = null, question = null, resultParts, odds } = {},
   ) => {
     if (players.length === 0) return "";
     const lang = i18n.resolvedLanguage;
-    const inCautionEnabled = isInCautionEnabled();
     const researchSection =
       scope === AI_COPY_SCOPE.RYUJIN && research
-        ? buildResearch({ t, raceId, players, prediction, analysis, research, inCautionEnabled })
+        ? buildResearch({ t, raceId, players, prediction, analysis, research })
         : null;
     return buildAiCopyText({
       t,
@@ -324,17 +340,18 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
         originalExhibition,
         courseStats,
       ),
-      // BOA-822: 機能フラグの側では展開予測を画面から外すので、コピーにも入れない
-      turnPrediction: inCautionEnabled ? null : prediction?.turnPrediction,
+      // BOA-822: 展開予測は画面から外したので、コピーにも入れない（turnPrediction を渡さない）
       // 龍神の集計の節は質問文の直前（展開予測の後ろ）に置く。buildAiCopyText の引数を増やさず、質問文の前に足す
       // 書き出しは、集計の値を本当に入れたときだけ「龍神レーダーの集計」と言う
       prompt: [
         researchSection?.text,
+        odds === undefined ? null : buildAiCopyOddsSection({ t, ticket: betsPref.ticket, odds }),
         ...resultAndQuestion(t, {
           resultParts,
           research: Boolean(researchSection?.hasValues),
           promptType,
           question,
+          bets: betsPref,
         }),
       ]
         .filter(Boolean)
@@ -348,8 +365,10 @@ export function useAiCopyText({ raceId, prediction, race, venueCode }) {
   // 龍神の集計を取る（押したとき・全文を開いたときだけ。同じ条件の取得は services のキャッシュを共有する）
   const loadResearch = () => fetchResearch({ raceId, venueCode, players });
   // コピー用: 集計を取ってから全文を組む（集計は取れなくても節で断って組む）
-  const buildTextWithResearch = async (promptType, opts = {}) =>
-    buildText(promptType, { ...opts, research: await loadResearch() });
+  const buildTextWithResearch = async (promptType, opts = {}) => {
+    const [research, odds] = await Promise.all([loadResearch(), oddsFor(promptType, opts, raceId, betsPref.ticket)]);
+    return buildText(promptType, { ...opts, research, odds });
+  };
 
   // analysisは複数クエリの並列取得（30分TTLキャッシュ）で、DataRaceTableと
   // 同じソースを共有する。読み込み未完了のままコピーすると本来値が有る行まで

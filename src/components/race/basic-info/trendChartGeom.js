@@ -11,3 +11,6 @@ export function fmtValue(v, digits, scale) {
   const s = v.toFixed(digits);
   return scale.dropZero ? s.replace(/^0/, "") : s;
 }
+
+/** 1号艇の白・2号艇の黒の縁（.trc-halo）の幅。選んだ1号艇の白い太線は縁を太くし、ライトの地でも太線と読めるようにする（縁の色は TrendChart.css、12/12） */
+export const haloWidth = (boat, selected, w) => w + (boat === 1 && selected ? 2.4 : 1.4);

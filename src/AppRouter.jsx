@@ -17,6 +17,7 @@ import { refreshAdsOnRouteChange, trackPageView } from "./utils/analytics";
 import { pageViewPath } from "./utils/raceUrlState";
 import useSingleTitle from "./hooks/useSingleTitle";
 import usePageHeadHandoff from "./hooks/usePageHeadHandoff";
+import ScrollToTop from "./components/ScrollToTop";
 import App from "./App";
 import VenueGridPage from "./pages/VenueGridPage";
 import VenueRaceListPage from "./pages/VenueRaceListPage";
@@ -32,8 +33,12 @@ import GrandPrixPage from "./pages/GrandPrixPage";
 import RaceHistory from "./pages/RaceHistory";
 import RacerProfile from "./pages/RacerProfile";
 import RacersPage from "./pages/RacersPage";
+import StRankingPage from "./pages/StRankingPage";
+import FormRankingPage from "./pages/FormRankingPage";
+import TechniqueRankingPage from "./pages/TechniqueRankingPage";
 import Profile from "./pages/Profile";
 import AccuracyHistory from "./pages/AccuracyHistory";
+import AiPrediction from "./pages/AiPrediction";
 import WinningTechniqueAnalysis from "./pages/WinningTechniqueAnalysis";
 import MorningDataDigest from "./pages/MorningDataDigest";
 import TodaySheet from "./pages/TodaySheet";
@@ -217,6 +222,8 @@ function LocalizedRoutes({ lng = "ja" }) {
         element={<OutcomeDistributionRedirect />}
       />
       <Route path="winning-technique" element={<WinningTechniqueAnalysis />} />
+      {/* AI予想の仕組みと成績（docs/design/ai-prediction-page/）。ja 専用のため TRANSLATED_PATHS には登録しない */}
+      <Route path="ai-prediction" element={<AiPrediction />} />
       {/* 本日のデータ一覧（BOA-402）。ja専用のためTRANSLATED_PATHSには登録しない */}
       <Route path="today" element={<MorningDataDigest />} />
       {/* マイボード（ja 専用・noindex。入口は T5a まで出さない、docs/design/my-dashboard/） */}
@@ -237,6 +244,12 @@ function LocalizedRoutes({ lng = "ja" }) {
 
       {/* Racer List Route（ja専用、TRANSLATED_PATHS未登録） */}
       <Route path="racers" element={<RacersPage />} />
+      {/* スタートの速さランキング（ja専用、TRANSLATED_PATHS未登録） */}
+      <Route path="racers/st-ranking" element={<StRankingPage />} />
+      {/* 直近30走の2連対率ランキング（ja専用、TRANSLATED_PATHS未登録） */}
+      <Route path="racers/form-ranking" element={<FormRankingPage />} />
+      {/* 決まり手別の1着率ランキング（ja専用、TRANSLATED_PATHS未登録） */}
+      <Route path="racers/technique-ranking" element={<TechniqueRankingPage />} />
 
       {/* Blog Routes */}
       <Route path="blog" element={<Blog />} />
@@ -418,6 +431,7 @@ export default function AppRouter() {
     <>
       <HashRedirect />
       <AdRefresh />
+      <ScrollToTop />
       <PageViewTracker />
       <PageHeadHandoff />
       <CookieConsent />

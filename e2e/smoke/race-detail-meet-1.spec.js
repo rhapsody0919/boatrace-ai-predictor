@@ -75,14 +75,14 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 1つ前の走の値（0.09）を前走として出さない（ファン評価1周目）
     const trend = page.locator(".rmt-trend-chart");
     await expect(trend.locator(".trc-end-flag")).toHaveText(["F"]);
-    await expect(trend.locator(".trc-end")).toHaveCount(6);
+    await expect(trend.locator(".tl-end-value")).toHaveCount(6);
     await row.click();
     // 今節の詳細の ST の小さな線（共通の図の1艇版、R-45）も、右端の札が値でなく F
     await expect(
       page.locator(".rmt-spark").first().locator(".trc-end-flag"),
     ).toContainText("F");
     await expect(
-      page.locator(".rmt-spark").first().locator(".trc-end:not(.trc-end-flag)"),
+      page.locator(".rmt-spark").first().locator(".tl-end-value:not(.trc-end-flag)"),
     ).toHaveCount(0);
   });
 
@@ -118,11 +118,16 @@ test.describe("レースページ再設計（BOA-168）", () => {
 
     // 375pxの早見で、除外の文言1件のために必要得点の列が広がり、着順の列が
     // 画面外へ押し出されない（ファン評価2周目: 表幅398px／枠293px）
+    // H5（オーナー承認 2026-12-08）: 375px の今節の字を 12px に上げ、早見が横に送る表になるのは承知の上。
+    // 旧は「表の幅 360px 以下」。新は、除外の文言が 4.5 字の幅で2行に折れて列を広げないことを、字の大きさに依らずに見る
     await page.setViewportSize({ width: 375, height: 812 });
-    const widths = await page
-      .locator(".rmt-forecast-scroll")
-      .evaluate((el) => [el.scrollWidth, el.clientWidth]);
-    expect(widths[0]).toBeLessThanOrEqual(360);
+    const excluded = await forecast
+      .locator(".rmt-excluded")
+      .evaluate((el) => [
+        el.getBoundingClientRect().width,
+        parseFloat(getComputedStyle(el).fontSize),
+      ]);
+    expect(excluded[0]).toBeLessThanOrEqual(excluded[1] * 4.5 + 1);
   });
 
   test("予選が終わった後は、予選終了までのFだけで賞典除外を判定し、最終日のレースごとに順位が動かない（BOA-587）", async ({
@@ -244,12 +249,20 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 期間は「?」の頭へ、読み方は「?」の中へ（plan.md §14、オーナー 2026-12-03）
     await expect(page.locator(".rmt-trend-range")).toHaveText(/^横軸は日付\?$/);
     await page.locator(".rmt-trend-range .term-hint__button").click();
+    // 横軸の「?」は日付の意味（集計期間）だけ。読み方は見出し「6艇の今節の推移」の「?」へ移した（H5 オーナー承認 12/9）
     await expect(page.locator(".term-hint__popover")).toHaveText(
-      /^集計期間: 今節の\d+\/\d+〜\d+\/\d+（このレースの前まで）\s*1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。右端の札の数字は各艇の前走の値です。$/,
+      /^集計期間: 今節の\d+\/\d+〜\d+\/\d+（このレースの前まで）$/,
     );
     await page.keyboard.press("Escape");
-    // 行を押すと下の詳細が変わることを、グラフ側にも書く（表側にだけあった）
-    await expect(page.locator(".rmt-hint").last()).toContainText(
+    const trend = page.locator(".rmt-card").filter({ has: page.locator(".rmt-trend-rows") });
+    await trend.locator(".rmt-card-title .term-hint__button").click();
+    await expect(page.locator(".term-hint__popover")).toContainText(
+      "1日に2走した日は左右にずらし、その選手が走らなかった日は線を切っています。",
+    );
+    await page.keyboard.press("Escape");
+    // 「行をタップ」は6艇の今節の表の下の1行だけにし、推移の側には出さない（審査の7点目、H5 12/9）
+    await expect(trend.locator(".rmt-hint")).toHaveCount(0);
+    await expect(page.locator(".rmt-hint").first()).toContainText(
       "下の詳細がその選手に変わります",
     );
     await page.locator(".rmt-metric-chip", { hasText: "展示" }).click();

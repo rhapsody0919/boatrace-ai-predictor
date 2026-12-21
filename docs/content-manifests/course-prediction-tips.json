@@ -2,99 +2,63 @@
  "schema": "content-pr-manifest/v1",
  "id": "course-prediction-tips",
  "kind": "revision",
- "ticket": "OC-20261106T100048-seo-human-1",
+ "ticket": "BOA-1715",
  "paths": [
   "public/blog/course-prediction-tips.md",
   "src/data/blog-posts/course-prediction-tips.json"
  ],
  "files": {
-  "public/blog/course-prediction-tips.md": "9050df92a8c52986f8c4176ab1edaced706b42cac6ed9e567adf63a896ec8227",
-  "src/data/blog-posts/course-prediction-tips.json": "edfbf8c03a4785370eedb90ae7f271fdbd0be10e8d88d3dda8b809a968276496"
+  "public/blog/course-prediction-tips.md": "93d9de2dc6200d063d84fd171779d10134a4ad859ba8048dfbdd90cf71de0f36",
+  "src/data/blog-posts/course-prediction-tips.json": "b619d449916adb5ed915ebb7951f764e93ef2fbb6830e5976045a48821ae3353"
  },
- "content_sha256": "5e78ca4c6a86cc9d0e34dec8159d413b6661f3e4adaf773857416625a1ca4f7b",
+ "content_sha256": "e3d5aae1a04db3746e25c5da573b1a9b854dcc5c144d5b12000db54aefc91a03",
+ "content_at": "2026-12-14T06:09:45+09:00",
  "judgement_words": [],
  "reviews": [
   {
    "role": "content-qa",
-   "agent": "hq-review:article+content-qa",
+   "agent": "content-qa",
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "5e78ca4c6a86cc9d0e34dec8159d413b6661f3e4adaf773857416625a1ca4f7b",
-   "model": "codex-default/high",
-   "at": "2026-11-06T10:08:24+09:00"
+   "reviewed_sha256": "e3d5aae1a04db3746e25c5da573b1a9b854dcc5c144d5b12000db54aefc91a03",
+   "model": "sonnet",
+   "at": "2026-12-14T06:11:24+09:00"
   },
   {
    "role": "wording-editor",
-   "agent": "hq-review:wording",
+   "agent": "wording-editor",
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "5e78ca4c6a86cc9d0e34dec8159d413b6661f3e4adaf773857416625a1ca4f7b",
-   "model": "codex-default/high",
-   "at": "2026-11-06T10:08:24+09:00"
+   "reviewed_sha256": "e3d5aae1a04db3746e25c5da573b1a9b854dcc5c144d5b12000db54aefc91a03",
+   "model": "sonnet",
+   "at": "2026-12-14T06:10:32+09:00"
   },
   {
    "role": "fan",
-   "agent": "hq-review:fan",
+   "agent": "boatrace-fan-reviewer",
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "5e78ca4c6a86cc9d0e34dec8159d413b6661f3e4adaf773857416625a1ca4f7b",
-   "model": "codex-default/high",
-   "at": "2026-11-06T10:08:24+09:00"
+   "reviewed_sha256": "e3d5aae1a04db3746e25c5da573b1a9b854dcc5c144d5b12000db54aefc91a03",
+   "model": "opus",
+   "at": "2026-12-14T06:11:35+09:00"
   },
   {
    "role": "seo-marketer",
-   "agent": "hq-review:seo+marketing",
+   "agent": "seo-marketer",
    "result": "pass",
    "p0": 0,
    "p1": 0,
-   "reviewed_sha256": "5e78ca4c6a86cc9d0e34dec8159d413b6661f3e4adaf773857416625a1ca4f7b",
-   "model": "codex-default/high",
-   "at": "2026-11-06T10:08:24+09:00"
+   "reviewed_sha256": "e3d5aae1a04db3746e25c5da573b1a9b854dcc5c144d5b12000db54aefc91a03",
+   "model": "sonnet",
+   "at": "2026-12-14T06:10:40+09:00"
   }
  ],
- "evidence": [
-  {
-   "h2": "枠なりの意味と、全国直近1年の件数",
-   "evidence": [
-    "data/analysis/venue-course-win-rate/venue-course-win-rate.json",
-    "scripts/analysis/venue-course-win-rate/count-venue-course-wins.mjs"
-   ]
-  },
-  {
-   "h2": "前付けは進入位置、カドは助走の取り方で読む",
-   "evidence": [
-    "src/locales/ja/common.json"
-   ]
-  },
-  {
-   "h2": "艇番別と進入コース別の1着は分けて読む",
-   "evidence": [
-    "data/analysis/venue-course-win-rate/venue-course-win-rate.json",
-    "scripts/analysis/venue-course-win-rate/count-venue-course-wins.mjs"
-   ]
-  },
-  {
-   "h2": "今日の展示進入をコース別データにつなぐ",
-   "evidence": [
-    "src/locales/ja/common.json",
-    "public/blog/venue-course1-win-rate-ranking.md"
-   ]
-  },
-  {
-   "h2": "数字の範囲と注意",
-   "evidence": [
-    "data/analysis/venue-course-win-rate/venue-course-win-rate.json",
-    "scripts/analysis/venue-course-win-rate/count-venue-course-wins.mjs",
-    "src/locales/ja/common.json"
-   ]
-  }
- ],
- "sources": "data/analysis/venue-course-win-rate/venue-course-win-rate.json#periods.12m（5573〜5685行、from/to/all.races/all.not_waku_nari_races/all.by_waku/all.by_course）。全国24場、2025-10-20〜2026-10-19の結果がある55,414レース。本番の艇番と進入コースを分け、1着は返還艇を除き、1着同着は艇番の小さい艇を採用。不成立・中止・順延を除く。\nscripts/analysis/venue-course-win-rate/count-venue-course-wins.mjs:38〜104の集計出力。枠なり44,867回は55,414−10,547（derived_numbers）。欠場時は記録のある進入コースで判定、6コース存在時の分母は54,846。UIの期間・表示名はsrc/locales/ja/common.json:1746〜1767、前付け・カドは1450〜1457。",
- "author": "hq-employee:seo-human",
- "created_at": "2026-11-06T10:09:41+09:00",
- "run": "20261106T100048-seo-human",
- "engine": "codex"
+ "author": {
+  "model": "claude-opus-5-5",
+  "lane": "routine:seo-article"
+ },
+ "created_at": "2026-12-14T06:11:35+09:00"
 }

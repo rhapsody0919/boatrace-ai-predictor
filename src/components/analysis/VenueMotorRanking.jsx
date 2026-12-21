@@ -13,7 +13,6 @@ import {
   formatSlashDate,
   formatMonthDay,
 } from "../../utils/venueMotorRanking";
-import { bestOf } from "../../utils/bestOf";
 import "./VenueMotorRanking.css";
 import "../common/HorizontalScrollHint.css";
 
@@ -189,15 +188,8 @@ function VenueMotorRanking({ initialVenueCode = null }) {
     () => (result?.state === "ok" ? sortMotorRows(result.rows, sortKey) : []),
     [result, sortKey],
   );
-  // 2連率1位の機番（同率1位は全部、全部同じ値なら無し。UI統一ルール R1）
-  const best = useMemo(
-    () =>
-      bestOf(
-        rows.map((r) => ({ boat: r.motorNumber, value: r.top2Rate })),
-        "max",
-      ),
-    [rows],
-  );
+  // 2連率1位の機番に金の印は付けない。金は6艇の中の最良で、効き目を確かめた指標だけ（M 規則2）。会場の全機の1位は6艇の比べでなく、
+  // 公式2連率は効き目の検証で外すと決まった（オーナー承認 2026-12-10「5件とも推奨どおり」）。順位は「順位」の列と並べ替えで読める
   const maxRate = useMemo(
     () => Math.max(0, ...rows.map((r) => r.top2Rate).filter((v) => v !== null)),
     [rows],
@@ -229,7 +221,6 @@ function VenueMotorRanking({ initialVenueCode = null }) {
         rows={rows}
         tableProps={{
           maxRate,
-          best,
           scroll: { scrollRef, hasMore, updateScroll, scrollRight },
           sortKey,
           setSortKey,

@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 
 import Header from "../components/Header";
 import AssistViewSwitch from "../components/race/assist/AssistViewSwitch";
-import TermHintButton from "../components/race/TermHintButton.jsx";
+import { RaceKicker, RaceDetailHeader } from "../components/race/RaceDetailHeading.jsx";
 
 import Breadcrumb from "../components/Breadcrumb";
 import LoadingScreen from "../components/LoadingScreen";
@@ -20,10 +20,11 @@ import {
 import DataFetchError from "../components/DataFetchError";
 import { FETCH_FAILED_ERROR, NO_DATA_ERROR } from "../hooks/useDatePredictions";
 
-import { RACE_STATUS } from "../utils/raceStatus";
 import { isRaceCancelled } from "../utils/raceCancellation";
-import { formatDateLocalized } from "../utils/formatters";
 import { useRootClass } from "../hooks/useRootClass";
+import { useMinWidth } from "../hooks/useMinWidth";
+import RacePcNow from "../components/race/RacePcNow";
+import AdSlot from "../components/AdSlot";
 
 // ヘッダーの左右を本文の列にそろえる（Header.css の body.race-wide-header）
 const WIDE_HEADER = "race-wide-header";
@@ -45,102 +46,6 @@ export function InvalidUrlView({ t, localize }) {
         </div>
       </div>
     </>
-  );
-}
-
-function RaceKicker({ gradeConfig, seriesTitle }) {
-  return gradeConfig || seriesTitle ? (
-    <p className="race-detail-kicker">
-      {gradeConfig && (
-        // 札と「グレードとは」の「?」を1つの塊にし、「?」が節タイトルの説明に見えないようにする
-        // （「?」の無かった7語、オーナー 2026-12-03。ファン評価 P2）
-        <span className="race-detail-grade-group">
-          <span
-            className="race-detail-grade"
-            style={{ backgroundColor: gradeConfig.color }}
-            translate="no"
-          >
-            {gradeConfig.label}
-          </span>
-          <TermHintButton termKey="raceGrade" />
-        </span>
-      )}
-      {seriesTitle && (
-        <span
-          className="race-detail-kicker__title"
-          title={seriesTitle}
-          translate="no"
-        >
-          {seriesTitle}
-        </span>
-      )}
-    </p>
-  ) : null;
-}
-
-function StageChipView({ stageChip }) {
-  return stageChip ? (
-    <>
-      {" "}
-      <span
-        className={`race-detail-stage race-detail-stage--${stageChip.variant}`}
-        title={stageChip.title}
-        translate={stageChip.isOfficial ? "no" : undefined}
-      >
-        {stageChip.emoji && <span aria-hidden="true">{stageChip.emoji} </span>}
-        {stageChip.label}
-      </span>
-    </>
-  ) : null;
-}
-
-function RaceDetailHeader({
-  t,
-  i18n,
-  venueName,
-  parsed,
-  stageChip,
-  seriesDayLabel,
-  isToday,
-  status,
-  racePrediction,
-  date,
-  raceListLink,
-}) {
-  return (
-    <header className="page-header">
-      <h1>
-        🚤 {venueName} {parsed.raceNo}R
-        <StageChipView stageChip={stageChip} />
-        {seriesDayLabel && (
-          <>
-            {" "}
-            <span className="race-detail-series-day">{seriesDayLabel}</span>
-          </>
-        )}
-        {/* 本日の締切前は締切時刻を見出しにも出す。タブの上に帯と要約を置いたので、下の
-            「データ分析結果（締切 …）」が375pxの最初の画面から外れた（BOA-1189 ファン評価2周目 指摘2） */}
-        {isToday &&
-          status === RACE_STATUS.UPCOMING &&
-          racePrediction?.startTime && (
-            <>
-              {" "}
-              <span
-                className="race-detail-deadline"
-                data-testid="race-detail-deadline"
-              >
-                {t("section.resultTitleDeadline", {
-                  time: racePrediction.startTime,
-                })}
-              </span>
-            </>
-          )}
-        {!isToday && ` (${formatDateLocalized(date, i18n.resolvedLanguage)})`}
-      </h1>
-      <Link to={raceListLink} className="back-link">
-        {t("raceDetailPage.backToList")}
-      </Link>
-    </header>
   );
 }
 
@@ -172,6 +77,17 @@ function RaceDetailLoaded({
   onNavigate,
   onVenueChange,
 }) {
+  const isPc = useMinWidth(1440);
+  // 1800px 以上はレースだけ右に「レースの今」の面（pc-zero 2/5）
+  const hasSide = useMinWidth(1800);
+  useRootClass("body", "race-pc-header", isPc);
+  const showEntrants = !prediction?.error && !isRaceCancelled(prediction);
+  const main = (
+    <RaceDetailMain
+      {...{ t, raceId, parsed, date, isToday, status, prediction, selectedRace }}
+      {...{ venueRaces, venues, isAnalyzing, loading, onNavigate, onVenueChange }}
+    />
+  );
   return (
     <>
       {/* 1R〜12R の帯と出走6艇の1〜2行（BOA-1189 GS01-c、2026-10-31 オーナー決定、11-01 A案で要約を縮めた）。タブの上に置く */}
@@ -183,10 +99,61 @@ function RaceDetailLoaded({
         raceGrade={racePrediction.raceGrade ?? null}
         raceTitle={racePrediction.raceTitle ?? null}
       />
-      {/* 中止のレースは出走6艇を出さない。中止の知らせを最初の画面に残す（ファン評価1周目 指摘1） */}
-      {!prediction?.error && !isRaceCancelled(prediction) && (
-        <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
+      {isPc ? (
+        // PC（1440px 以上）の配置（pc-zero、2026-12-05 オーナー承認）。左に6艇の面（貼り付く）＋本文。
+        // 1439px 以下（スマホを含む）は下の元の並び。1200〜1439px の帯は、イン屋の札と前付けの事実が
+        // 1艇 約160px に入らないので見送った（e2e/race-entrants-inya-facts.spec.js の札と事実の間 8px）
+        <div className={`race-pc${showEntrants ? (hasSide ? " race-pc--side" : "") : " race-pc--no-rail"}`}>
+          {showEntrants && (
+            <aside className="race-pc__rail">
+              <RaceEntrantsSummary
+                players={prediction?.allPlayers}
+                raceId={raceId}
+                variant="rail"
+              />
+            </aside>
+          )}
+          <div className="race-pc__main">{main}</div>
+          {showEntrants && hasSide && (
+            <aside className="race-pc__side">
+              <RacePcNow prediction={prediction} racePrediction={racePrediction} />
+              {/* 右の列の広告は面の下に1つ。右の列がある幅（1800px 以上）でだけ描き、狭い幅で CSS で隠した枠を残さない */}
+              <AdSlot placement="raceSide" />
+            </aside>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* 中止のレースは出走6艇を出さない。中止の知らせを最初の画面に残す（ファン評価1周目 指摘1） */}
+          {showEntrants && (
+            <RaceEntrantsSummary players={prediction?.allPlayers} raceId={raceId} />
+          )}
+          {main}
+        </>
       )}
+    </>
+  );
+}
+
+// タブと下の案内（PC とスマホで同じ）
+function RaceDetailMain({
+  t,
+  raceId,
+  parsed,
+  date,
+  isToday,
+  status,
+  prediction,
+  selectedRace,
+  venueRaces,
+  venues,
+  isAnalyzing,
+  loading,
+  onNavigate,
+  onVenueChange,
+}) {
+  return (
+    <>
       <PredictionSection
         prediction={prediction}
         selectedRace={selectedRace}
@@ -206,6 +173,10 @@ function RaceDetailLoaded({
         </div>
       )}
 
+      {/* 細いバナーはタブの中身を読み終えた後、移動の節の前（タブの上には置かない。オーナー 2026-12-07）。
+          出走前は出走表の後の 300×250（PredictionPanelAnalysisTools の raceMidRect）に代え、結果の出たレースだけに出す（オーナー 2026-12-09） */}
+      {prediction?.result?.finished && <AdSlot placement="raceMid" />}
+
       <RaceNavCard
         races={venueRaces}
         selectedRace={selectedRace}
@@ -214,6 +185,9 @@ function RaceDetailLoaded({
         selectedVenueId={parsed.venueCode}
         onVenueChange={onVenueChange}
       />
+
+      {/* 広告は移動の節の後、ページの一番下にだけ置く（操作の途中に入れない。オーナー 2026-12-06「日和の型」） */}
+      <AdSlot placement="raceEnd" />
     </>
   );
 }
@@ -306,20 +280,22 @@ export function RaceDetailView({
         <Breadcrumb items={breadcrumbItems} />
 
         <div className="race-detail-page-v2__container">
-          <RaceKicker gradeConfig={gradeConfig} seriesTitle={seriesTitle} />
-          <RaceDetailHeader
+          {/* 節の名の行と見出しは、読み込みの後に中身と一緒に出す。先に出すと、着いた後に節の名の行（約22px）が見出しの上に入り、
+              見出しと下がずれた（GSC のモバイルの CLS 不良、手元の試験で 0.042）。LCP の要素は中身の h2 なので遅れない */}
+          {!loading && <RaceKicker gradeConfig={gradeConfig} seriesTitle={seriesTitle} />}
+          {!loading && <RaceDetailHeader
             t={t}
             i18n={i18n}
             venueName={venueName}
+            raceId={raceId}
             parsed={parsed}
             stageChip={stageChip}
             seriesDayLabel={seriesDayLabel}
             isToday={isToday}
-            status={status}
             racePrediction={racePrediction}
             date={date}
             raceListLink={raceListLink}
-          />
+          />}
 
           <RaceDetailBody
             loading={loading}

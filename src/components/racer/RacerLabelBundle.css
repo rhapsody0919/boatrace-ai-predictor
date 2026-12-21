@@ -1,0 +1,74 @@
+/* 選手の札の束。 pc: 変えない（名前の右に並べる小さな部品で、768px 以上は全部出す形のまま 1200px 以上でも同じ。置き場の幅が決める）。色は意味トークン（ダークで沈まない text 系）。イン屋は級バッジ（金・茶）と別の系統にするため線だけ・塗りなし */
+.rlb {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+  vertical-align: middle;
+}
+
+.rlb__chip {
+  display: inline-block;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 var(--spacing-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.rlb__chip--flying {
+  color: var(--color-error-text);
+  background: color-mix(in srgb, var(--color-error) 18%, transparent);
+}
+
+.rlb__chip--inya {
+  border: 1.5px solid var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.rlb__chip--rookie {
+  color: var(--color-info-text);
+  background: color-mix(in srgb, var(--color-info) 12%, transparent);
+}
+
+.rlb__chip--local {
+  color: var(--color-success-text);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+}
+
+/* 「+N」: 見た目は22px、押せる範囲だけ44px に広げる（::before） */
+.rlb__more {
+  display: none;
+  position: relative;
+  box-sizing: border-box;
+  height: 22px;
+  min-width: 32px;
+  padding: 0 var(--spacing-2);
+  border: 1px dashed var(--text-secondary);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 18px;
+}
+
+.rlb__more::before {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+
+@media (max-width: 767px) {
+  .rlb:not(.is-open) .rlb__chip:nth-child(n + 3) {
+    display: none;
+  }
+
+  .rlb__more {
+    display: inline-block;
+  }
+}

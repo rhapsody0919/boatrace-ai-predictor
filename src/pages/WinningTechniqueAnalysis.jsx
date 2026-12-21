@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import AnalysisTabs from "../components/analysis/AnalysisTabs";
 import { TAB_GROUPS } from "../components/analysis/analysisTabGroups";
@@ -6,9 +7,8 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { useSocialMeta } from "../hooks/useSocialMeta";
 import { localizePath, getLanguage } from "../config/languages";
-import { isInCautionEnabled } from "../config/featureFlags";
+import WinningTechniqueTab from "../components/analysis/WinningTechniqueAllVenues";
 import {
-  WinningTechniqueChart,
   MotorConditionChart,
   RacerFormChart,
   OutcomeDistributionTable,
@@ -22,10 +22,8 @@ import {
   RacerFormRankingChart,
   RacerBoatReturnRateChart,
   AttackDefenseAnalysis,
-  RaceCardDataTable,
   VenueRankingChart,
   VenueGradeMatrix,
-  VolatilityAccuracyChart,
   InCautionAccuracyChart,
   VenueMotorRanking,
   WeatherInEscapeChart,
@@ -37,6 +35,9 @@ import "./WinningTechniqueAnalysis.css";
 
 // タブの一覧の正本は TAB_GROUPS（組の順）。組に入れ忘れたタブがボタンに出なくなるのを防ぐ
 const TAB_KEYS = TAB_GROUPS.flatMap((group) => group.tabs);
+// 外したタブの古い URL（ブログ・ブックマーク）は、同じ組（レース）の先頭へ移す
+// （出走表データのタブは不要、オーナー 2026-12-16）
+const RETIRED_TABS = { racecard: "attackdefense" };
 
 
 // 詳しい解説記事（ja専用ブログのため、非ja言語では該当info-cardごと非表示にする）
@@ -129,7 +130,7 @@ function TabChartsFirst({
       )}
       {activeTab === "allvenues" && <AllVenuesBoard initialVenueCode={initialVenueCode} />}
       {activeTab === "technique" && (
-        <WinningTechniqueChart initialVenueCode={initialVenueCode} />
+        <WinningTechniqueTab initialVenueCode={initialVenueCode} />
       )}
       {activeTab === "motor" && (
         <MotorConditionChart
@@ -180,7 +181,7 @@ function TabChartsFirst({
   );
 }
 
-function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId }) {
+function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId, initialRacerId }) {
   return (
     <>
       {activeTab === "extime" && (
@@ -190,6 +191,7 @@ function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId }) {
         <ExhibitionTimeTrendChart
           initialVenueCode={initialVenueCode}
           initialRaceId={initialRaceId}
+          initialRacerId={initialRacerId}
         />
       )}
       {activeTab === "techprofile" && (
@@ -211,21 +213,10 @@ function TabChartsSecond({ activeTab, initialVenueCode, initialRaceId }) {
           initialRaceId={initialRaceId}
         />
       )}
-      {activeTab === "racecard" && (
-        <RaceCardDataTable
-          initialVenueCode={initialVenueCode}
-          initialRaceId={initialRaceId}
-        />
-      )}
       {activeTab === "venueranking" && <VenueRankingChart />}
       {activeTab === "venuegrade" && <VenueGradeMatrix />}
       {/* BOA-822（機能フラグの側）: 旧イン崩れ指数の実績をイン崩れ注意度の段ごとの実績に。タブのキーは据え置き（?tab=volatility を壊さない） */}
-      {activeTab === "volatility" &&
-        (isInCautionEnabled() ? (
-          <InCautionAccuracyChart />
-        ) : (
-          <VolatilityAccuracyChart />
-        ))}
+      {activeTab === "volatility" && <InCautionAccuracyChart />}
       {activeTab === "weather" && (
         <WeatherInEscapeChart initialVenueCode={initialVenueCode} />
       )}
@@ -238,7 +229,7 @@ function TabInfo({ t, i18n, activeTab }) {
     returnObjects: true,
   });
   return (
-    <div>
+    <div className="wt-info-body">
       <h2>{info.title}</h2>
 
       <div className="info-card">
@@ -266,7 +257,7 @@ function TabInfo({ t, i18n, activeTab }) {
 
       {i18n.resolvedLanguage === "ja" &&
         BLOG_LINKS[activeTab] && (
-          <div className="info-card">
+          <div className="info-card wt-info-article">
             <h3>{t("analysisPage.articleHeading")}</h3>
             <p>
               <Link to={BLOG_LINKS[activeTab]}>
@@ -281,7 +272,7 @@ function TabInfo({ t, i18n, activeTab }) {
 
 function NoticeCard({ t }) {
   return (
-      <div className="info-card">
+      <div className="info-card wt-info-notice">
         <h3>{t("analysisPage.noticeHeading")}</h3>
         <ul>
           {t("analysisPage.notice.items", { returnObjects: true }).map(
@@ -301,6 +292,8 @@ function WinningTechniqueAnalysis() {
   const venueCodeParam = params.get("venue_code");
   const initialVenueCode = venueCodeParam ? parseInt(venueCodeParam, 10) : null;
   const initialRaceId = params.get("race_id");
+  const racerParam = params.get("racer_id");
+  const initialRacerId = racerParam ? parseInt(racerParam, 10) : null;
   const initialTab = params.get("tab");
   const motorParam = params.get("motor");
   const initialMotorNumber = motorParam ? parseInt(motorParam, 10) : null;
@@ -310,10 +303,20 @@ function WinningTechniqueAnalysis() {
   // タブを押したときは tab だけを差し替える（ほかのパラメータ＝ディープリンク先の会場・
   // レースは、以前の state 管理のときと同じく、切り替えた先のタブにも引き継ぐ）
   const navigate = useNavigate();
-  const activeTab = TAB_KEYS.includes(initialTab) ? initialTab : "technique";
+  const retired = Object.hasOwn(RETIRED_TABS, initialTab ?? "");
+  const tabParam = retired ? RETIRED_TABS[initialTab] : initialTab;
+  const activeTab = TAB_KEYS.includes(tabParam) ? tabParam : "technique";
+  useEffect(() => {
+    if (!retired) return;
+    const next = new URLSearchParams(location.search);
+    next.set("tab", RETIRED_TABS[initialTab]);
+    navigate({ search: `?${next.toString()}` }, { replace: true });
+  }, [retired, initialTab, location.search, navigate]);
   const setActiveTab = (key) => {
     const next = new URLSearchParams(location.search);
     next.set("tab", key);
+    // ?view は決まり手タブの中の切り替え。ほかのタブの URL に残すと GA4 の view=all の数が水増しになる
+    if (key !== "technique") next.delete("view");
     navigate({ search: `?${next.toString()}` }, { replace: true });
   };
 
@@ -359,12 +362,13 @@ function WinningTechniqueAnalysis() {
             activeTab={activeTab}
             initialVenueCode={initialVenueCode}
             initialRaceId={initialRaceId}
+            initialRacerId={initialRacerId}
           />
 
-          <section className="info-section">
+          <section className="info-section wt-info-section">
             {/* BOA-822（機能フラグの側）: 旧指数の説明は出さない。注意度の中身は InCautionAccuracyChart の中に書く */}
             {TAB_KEYS.includes(activeTab) &&
-              !(activeTab === "volatility" && isInCautionEnabled()) && (
+              activeTab !== "volatility" && (
                 <TabInfo t={t} i18n={i18n} activeTab={activeTab} />
               )}
 

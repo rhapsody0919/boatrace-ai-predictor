@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { signedText as signed } from "../../utils/inCautionLevel";
+import TermHintButton from "./TermHintButton";
 
 /** 姓だけ（承認モックの「1号艇 澤崎（B1）」の形。全角・半角の空白の前） */
 const surnameOf = (name) => (name ?? "").trim().split(/\s+/)[0] ?? "";
@@ -20,7 +21,14 @@ export default function InCautionCardSide({
   return (
     <div className="in-caution-card-side">
       <div className="in-caution-card-reason">
-        <h4>{t("inCaution.reasonHeading")}</h4>
+        <h4>
+          {t("inCaution.reasonHeading")}
+          {/* 意味・期間（出走表の全国勝率の窓）・読み方は「?」へ（M2、plan.md §14） */}
+          <TermHintButton
+            termKey="inCautionGap"
+            period={t("inCaution.gapPeriod")}
+          />
+        </h4>
         <dl>
           <div>
             <dt>

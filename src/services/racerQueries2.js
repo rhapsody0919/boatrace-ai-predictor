@@ -257,8 +257,9 @@ export function getRacerScopedRaceStats(racerId) {
     // v7: 同じ日の走を R の古い順に並べ直した（BOA-588）
     // v8: フライングの走の ST（flyingStartTiming）を足した（BOA-583。直近10走・今節の表で「F.01」と出すため）
     // v11: race_entries を1000行で切らずに取り切るようにした（BOA-1051）
+    // v13: 行に winnerCourse（1着の艇の実進入コース）を追加。v12 の行には無く、読むと外のまくり系が黙って0走になる
     // v12: 出遅れの ST を平均から除き、表用の lateStartTiming に持つ（BOA-1052）
-    return withCache(`racer-scoped-race-stats-v12-${racerId}`, async () => {
+    return withCache(`racer-scoped-race-stats-v13-${racerId}`, async () => {
       if (!supabase) {
         console.error("Supabase client not initialized");
         return [];
@@ -296,7 +297,8 @@ export function getRacerRaceHistory(racerId) {
     // v5: 天候・風速・波高を足した（レース条件別の成績、BOA-336）
     // v6: race_entries を1000行で切らずに取り切るようにした（BOA-1051）
     // v7: 同じレースの他の5艇の展示タイムの平均（othersExhibitionAvg）を足した（選手ページの展示の推移の破線）
-    return withCache(`racer-race-history-v7-${racerId}`, async () => {
+    // v8: 6艇の中の ST の位置（stStanding。スタートの速さの札・トップSTの印）を足した
+    return withCache(`racer-race-history-v8-${racerId}`, async () => {
       if (!supabase) {
         console.error("Supabase client not initialized");
         return [];

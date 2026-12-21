@@ -133,3 +133,25 @@ gh のヘルプは「Delete the local and remote branch after merge」としか�
 - **変更前**: e2e が RUNNING_STATES（PENDING/QUEUED/IN_PROGRESS等）の間は何もしない（素通し）。走り終わる前にマージできた
 - **変更後**: verify と同じく「RUNNING中はask」にする。e2eをshard化（BOA-769 E、#1318）して所要が約33分→約20分に縮み、かつ手元での`npm run test:e2e`全件実行をやめる運用（AGENTS.md「検証・テスト」）に変えたため、このガードだけが「走り終わる前にマージしない」を守る唯一の手当てになった
 - e2eが赤い（SUCCESS以外）場合の文言も「本番Supabaseに直結」という古い説明（ADR-0077で録画再生に変わった）から、録画再生＋素通しの説明に更新した
+
+## 追記（2026-12-18、worktree の片付けの決まり）
+
+worktree が約260本、`.claude/worktrees` が約195GB に増えた。`npm run check:worktrees` は分類と削除コマンドを出すだけで何も消さない。上の「削除は人がする」を、次の範囲だけ窓口に任せる。オーナーが 2026-12-18 朝、窓口の会話で「片付けの決まりを、直した案のとおり進めてよい」と承認した。GitHub の「マージ後に枝を自動で消す」は採らない（worktree ごと消える経路を増やすため。上の `--delete-branch` の節と同じ理由）。
+
+案の審査で穴が2つ見つかった。(a) `git worktree remove` は `--force` なしでも git が無視するファイルを消すので、非公開の json や作り直せない分析データが消えうる。(b) `node_modules` を symlink で貸している worktree を消すと、借りている worktree の build・e2e が落ちる。下の条件①②がこの2つを塞ぐ。
+
+### 決まり
+
+- **消すのは窓口だけ**。作り手は自分の枝や worktree を消さない
+- 窓口は毎朝の見回りで、`npm run check:worktrees` の「片付けてよい」だけを `git worktree remove`（`--force` なし）で消す。`rm -rf`・`find -delete`・`gh pr merge --delete-branch` は使わない
+- 「片付けてよい」の条件は、今の条件（PR マージ済み・未コミット無し・HEAD が24時間以上動いていない・中で動くプロセス無し）に次を足す
+  1. git が無視するファイル（`git status --ignored`）が、作り直せる物の決めた一覧（`node_modules`・`dist`・`test-results`・`playwright-report`・`.vite` 等）だけ。一覧に無い無視ファイルがあれば「触らない」
+  2. 他の worktree から symlink で借りられていない。借りられていれば「使用中」
+  3. 持ち主のセッションがアーカイブ済み。スクリプトでは見られないので、窓口が見る
+- 手元の枝は、PR の `headRefOid` と手元の頭が完全に一致する物だけ `git branch -D` で消す
+- origin に上流の無い枝は消さない。push もしない（公開 repo に非公開の数字が入る恐れがあるため）
+- 消した物は `~/.config/ryujin/private/cleanup/<日付>.tsv` に記録する
+
+①②は `scripts/maintenance/check-worktrees.js` の判定に入れる（別 PR）。③と枝の削除・記録は窓口の手順で、スクリプトは何も消さない。
+
+決定の出典: オーナー 2026-12-18、窓口の会話。

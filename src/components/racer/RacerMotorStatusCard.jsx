@@ -28,14 +28,15 @@ function freshnessBadges(venueMotorStats) {
 
 // 機力指数は値・期間・走数だけ。良し悪しの言葉と色は付けない（偶然の幅を見ていないため）。
 // 読み方は「?」の中（plan.md §14、オーナー 2026-11-28）
-function PowerIndexSection({ powerIndex }) {
+// 期間は今の世代の全部。札は「入れ替え後（M/D〜）・N走」（definition-unify Q1、E-18）
+function PowerIndexSection({ powerIndex, generationStart }) {
+  const since = generationStart
+    ? `${Number(generationStart.slice(5, 7))}/${Number(generationStart.slice(8, 10))}〜`
+    : "";
   return (
     <p className="racer-motor-status-index">
-      機力指数 {formatPowerIndex(powerIndex.power_index)}（
-      {powerIndex.clipped_by_generation
-        ? "現行モーターの使用開始以降"
-        : "過去90日"}
-      ・{powerIndex.sample_count}走の平均）
+      機力指数 {formatPowerIndex(powerIndex.power_index)}（入れ替え後{since && ` ${since}`}・
+      {powerIndex.sample_count}走の平均）
       <TermHintButton termKey="motorPowerIndex" />
     </p>
   );
@@ -122,6 +123,7 @@ export default function RacerMotorStatusCard({ status }) {
     venueMotorStats,
     preGeneration,
     meetEnded,
+    generationStart,
   } = status;
   const venueName = VENUE_NAMES[venueCode] ?? `${venueCode}`;
   // 直近出走の節が終わっていたら「今節」とは呼ばない（BOA-1182。race_series.end_date で判定済み）
@@ -156,7 +158,10 @@ export default function RacerMotorStatusCard({ status }) {
       />
 
       {hasPowerIndex && (
-        <PowerIndexSection powerIndex={powerIndex} />
+        <PowerIndexSection
+          powerIndex={powerIndex}
+          generationStart={generationStart}
+        />
       )}
 
       <TrendSection

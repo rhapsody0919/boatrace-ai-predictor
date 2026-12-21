@@ -3,7 +3,8 @@
     "E2E の組の分け方の正本（BOA-929・BOA-769、ADR-0100）。e2e-smoke-test.yml の e2e-shard、e2e-rerecord.yml の replay、check-e2e-shard-coverage.js がこれを読む（scripts/maintenance/e2e-shards.js）。",
     "specs: e2e/ からの spec のパス。projects: 指定すればそのプロジェクトだけを走らせる（smoke プロジェクトは名に layout.spec.js を含む spec（e2e/layout/*-layout.spec.js）を無視し、layout-* はそれだけに当たるので、layout の一部の幅と他の spec を同じ組に混ぜるときは smoke も並べる）。最後の組は rest: true で、上の組に書いた spec を除く残り全部（新しい spec は自動でここに入る）。",
     "所要（worker 秒、リトライ込み）は run 39870857258（2026-10-23、全2,234件・合計8,626）の実測。組の目安は合計の1/5（約1,700）。spec を足して rest が重くなったら、ここを書き換えて組を足すか移す。",
-    "1: smoke 1,784 / 2: layout 3幅 1,421＋race-odds-live 359 / 3: layout 2幅 995＋thinking-assist-states 579＋race-share-text 180 / 4: 10本 1,637 / 5: 残り 約1,670"
+    "1: smoke 1,784 / 2: layout 3幅 1,421＋race-odds-live 359 / 3: layout 2幅 995＋thinking-assist-states 579＋race-share-text 180 / 4: 10本 1,637 / 5: 残り 約1,670",
+    "2026-12-16 の分け直し: 5組目（rest）が 31〜37分（他は 5〜8分）だった。rest には名指しの spec 以外の約600本が入り、実測（run 49799772741 の 5組目、worker 3,585秒・583 spec）で worker 秒がほぼ同じになるよう、5〜7組目に spec を名指しで移した（貪欲法）。1本の遅い spec が原因ではなく数の問題。新しい spec は rest に入る。5〜7組目は各 約900秒（1回の実測。目安）"
   ],
   "shards": [
     {
@@ -55,7 +56,12 @@
         "layout/venues-layout.spec.js",
         "race-odds-live.spec.js"
       ],
-      "projects": ["layout-mobile", "layout-tablet", "layout-laptop", "smoke"]
+      "projects": [
+        "layout-mobile",
+        "layout-tablet",
+        "layout-laptop",
+        "smoke"
+      ]
     },
     {
       "specs": [
@@ -76,7 +82,11 @@
         "thinking-assist-states.spec.js",
         "race-share-text.spec.js"
       ],
-      "projects": ["layout-desktop", "layout-wide", "smoke"]
+      "projects": [
+        "layout-desktop",
+        "layout-wide",
+        "smoke"
+      ]
     },
     {
       "specs": [
@@ -92,6 +102,131 @@
         "flying-late-badge.spec.js"
       ]
     },
-    { "rest": true }
+    {
+      "specs": [
+        "analysis-tab-emoji.spec.js", "analysis-venue-select.spec.js", "assist-mark-grid.spec.js", "assist-sheet-period-line.spec.js",
+        "assist-today-band-few-contrast.spec.js", "basic-info-conditions-hints.spec.js", "basic-info-official-st-line.spec.js", "basic-info-trend-motor-band.spec.js",
+        "basic-info-trend.spec.js", "boat-badge-part.spec.js", "boat-chip-contrast.spec.js", "chart-axis-labels.spec.js",
+        "cookie-consent-i18n.spec.js", "data-race-table-form-sign.spec.js", "data-race-table-selected-boat.spec.js",
+        "digest-unused-motor-2rate.spec.js", "favorites-star.spec.js", "formranking-diffbars.spec.js", "grandprix-top-banner.spec.js",
+        "home-age-notice.spec.js", "home-ai-intro.spec.js", "home-data-source.spec.js", "home-upcoming-deadline.spec.js",
+        "home-venue-series-day.spec.js", "how-to-use-form-row-name.spec.js", "in-caution-assist.spec.js", "in-caution-card.spec.js",
+        "in-caution-gap-hint.spec.js", "in-caution-pct-hint.spec.js", "jst-date-timezone.spec.js", "layout/ad-slot-layout.spec.js",
+        "layout/blog-long-url-layout.spec.js", "layout/home-deadline-night-cls-layout.spec.js", "layout/home-deadline-pc-13px-layout.spec.js", "layout/my-dashboard-layout.spec.js",
+        "layout/my-period-pc-layout.spec.js", "layout/pc-type-scale-layout.spec.js", "layout/race-ai-trifecta-by-first-layout.spec.js", "layout/race-detail-entrants-cls-layout.spec.js",
+        "layout/race-detail-meet-trend-layout.spec.js", "layout/race-detail-pc-rail-layout.spec.js", "layout/race-detail-type-tiers-layout.spec.js", "layout/race-detail-waku-six-notes-layout.spec.js",
+        "layout/race-tabs-layout.spec.js", "layout/racer-breakdown-nowrap-layout.spec.js", "layout/racer-profile-pc-layout.spec.js", "layout/races-date-results-layout.spec.js",
+        "layout/trend-chart-layout.spec.js", "layout/venue-characteristics-pair-layout.spec.js", "layout/venue-day-water-cls-layout.spec.js", "layout/venue-rail-stage-layout.spec.js",
+        "meet-form-trend-note.spec.js", "meet-page.spec.js", "meet-tab-no-race-days.spec.js", "meet-tab-st-avg.spec.js",
+        "meet-tab-stage-label-i18n.spec.js", "motor-pretest-gold.spec.js", "motor-tab-now-hint.spec.js", "my-dashboard-add.spec.js",
+        "my-dashboard-drag.spec.js", "my-dashboard-favruns-fold.spec.js", "my-dashboard-parts.spec.js", "my-dashboard-racer-course.spec.js",
+        "my-race-bet-manshu.spec.js", "my-race-bet-similar.spec.js", "my-race-motor-top2.spec.js", "my-race-period-winrate.spec.js",
+        "my-race-tab.spec.js", "nav-menu-names.spec.js", "nige-outcome-grid.spec.js", "page-head-handoff.spec.js",
+        "race-before-info-gold-prev-lap-only.spec.js", "race-before-info-less-text.spec.js", "race-before-info-position-dots.spec.js", "race-before-info-start-formation.spec.js",
+        "race-card-period-top2.spec.js", "race-detail-accident-rate.spec.js", "race-detail-card-course-diff.spec.js", "race-detail-local-diff.spec.js",
+        "race-detail-loss-bars.spec.js", "race-detail-period-fallback.spec.js", "race-detail-six-boat-gray-notes.spec.js", "race-detail-six-boat-no-entry.spec.js",
+        "race-detail-wide-screen.spec.js", "race-entrants-strip.spec.js", "race-meet-pretest-of.spec.js",
+        "race-meet-spark-notes-help.spec.js", "race-meet-spark-signed-zero.spec.js", "race-pc-rail-sample-note.spec.js", "race-result-refund.spec.js",
+        "race-tab-sub-label.spec.js", "racer-boat-table-runs.spec.js", "racer-course-filter-hint.spec.js", "racer-first-view-summary.spec.js",
+        "racer-form-delta-signed.spec.js", "racer-official-course-diff.spec.js", "racer-page-no-jump.spec.js", "racer-st-course-base.spec.js",
+        "racer-summary-no-jump.spec.js", "racer-top-columns.spec.js", "races-compact-cards.spec.js", "result-table-boat-badge.spec.js",
+        "return-reason.spec.js", "returnrate-bars.spec.js", "scenario-entry-head.spec.js", "seo-canonical.spec.js",
+        "site-feedback-layout-shift.spec.js", "site-feedback-placement.spec.js", "site-updates-menu.spec.js", "smoke/race-detail-ai-copy-cards.spec.js",
+        "smoke/race-detail-ai-copy-result.spec.js", "sonar-b1exh-hint.spec.js", "sonar-boat-fold-hint.spec.js", "sonar-fact-card-diff.spec.js",
+        "sonar-heading-no-overlap.spec.js", "sonar-hint-scenario-slit.spec.js", "sonar-hint-similar.spec.js", "term-hint-common.spec.js",
+        "term-hints-stage-heads.spec.js", "term-meanings-racer.spec.js", "term-meanings-venue-tendency.spec.js", "thinking-assist-basebar-paren.spec.js",
+        "thinking-assist-fact-card-rank.spec.js", "thinking-assist-feat-chip-rank-5.spec.js", "thinking-assist-feat-chip-rank.spec.js", "today-featured-racer-link.spec.js",
+        "today-racer-links.spec.js", "venue-day-summary-no-accent.spec.js", "venue-day-water-strip.spec.js", "venue-guide-cta-venue-page.spec.js",
+        "venue-meet-band-landing.spec.js", "venue-meet-motors.spec.js", "venue-page-no-jump.spec.js", "venue-race-list-social-meta.spec.js",
+        "venue-summary-diff-hint.spec.js", "venue-today-ratebars.spec.js", "waku-course-national-rates.spec.js", "waku-no-kimarite-section.spec.js",
+        "waku-recent-runs-six-boats.spec.js", "waku-recent-six-selected-mark.spec.js", "weather-in-escape.spec.js", "winning-technique-tab-groups.spec.js",
+        "winning-technique-tips.spec.js"
+      ]
+    },
+    {
+      "specs": [
+        "about-in-caution.spec.js", "accuracy-history-plain.spec.js", "analysis-small-sample-muted.spec.js", "assist-bet-read-sections.spec.js",
+        "assist-bet-term-hints.spec.js", "assist-series-trend-pick.spec.js", "attack-defense-bands.spec.js", "basic-info-conditions-base-hints.spec.js",
+        "basic-info-period-box-now.spec.js", "basic-info-period-columns.spec.js", "basic-info-values.spec.js", "before-info-sample-counts.spec.js",
+        "boat-vs-course-labels.spec.js", "cookie-consent-dom-order.spec.js", "data-race-table-expected-course-no-gold.spec.js", "data-race-table-form-row-name.spec.js",
+        "data-race-table-signed-minus.spec.js", "extime-ratebars.spec.js", "formranking-fetch-error.spec.js", "ga-pageview.spec.js",
+        "grandprix-countdown.spec.js", "grandprix-period-trend.spec.js", "grandprix-wins.spec.js", "home-closed-venue-link.spec.js",
+        "home-favorite-runs-768-meet.spec.js", "home-in-caution-pool-count.spec.js", "how-to-use-tab-count.spec.js", "in-caution-pattern-boat1.spec.js",
+        "layout/ad-mid-banner-layout.spec.js", "layout/ad-mid-rect-pages-layout.spec.js", "layout/blog-post-width-layout.spec.js", "layout/grandprix-pc-sections-layout.spec.js",
+        "layout/home-misc-pc-13px-layout.spec.js", "layout/home-outer-alert-order-cls-layout.spec.js", "layout/home-venue-map-position-layout.spec.js", "layout/motor-list-power-n-layout.spec.js",
+        "layout/outer-alert-pc-rookie-loading-layout.spec.js", "layout/pc-px-text-layout.spec.js", "layout/poirot-pc-13px-layout.spec.js", "layout/poirot-pc-layout.spec.js",
+        "layout/race-ai-one-win-layout.spec.js", "layout/race-ai-result-marks-layout.spec.js", "layout/race-ai-section-names-layout.spec.js", "layout/race-detail-before-info-pc-layout.spec.js",
+        "layout/race-detail-motor-pc-layout.spec.js", "layout/race-detail-pc-13px-layout.spec.js", "layout/race-detail-pc-min-text-layout.spec.js", "layout/race-detail-side-ad-layout.spec.js",
+        "layout/race-mid-ad-rect-layout.spec.js", "layout/racer-pc-rail-layout.spec.js", "layout/racer-start-speed-layout.spec.js", "layout/today-caution-pc-three-columns-layout.spec.js",
+        "layout/venue-guide-articles-layout.spec.js", "meet-form-nav.spec.js", "meet-form-trend-tooltip.spec.js", "meet-tab-count-line.spec.js",
+        "meet-tab-prelim-official-penalty.spec.js", "motor-first-rate-pre-replacement.spec.js", "motor-fresh-rate.spec.js", "motor-generation-trend.spec.js",
+        "motor-list-boat-badge.spec.js", "motor-tab-trend-hint.spec.js", "motor-trend-default.spec.js", "my-dashboard-favruns.spec.js",
+        "my-dashboard-formranking-hint.spec.js", "my-dashboard-samples.spec.js", "my-dashboard-venue-course.spec.js", "my-race-before-table.spec.js", "my-race-before-start-water.spec.js", "my-race-before-start-nobanner.spec.js",
+        "my-race-head-at.spec.js", "my-race-meet-score.spec.js", "my-race-pick.spec.js", "outcome-distribution-denominator.spec.js",
+        "outcome-distribution-no-jump.spec.js", "outer-alert-rookie-today.spec.js", "race-basic-accident-legend-period.spec.js", "race-before-info-gap-hint.spec.js",
+        "race-before-info-hint-length.spec.js", "race-before-info-unverified-no-best.spec.js", "race-card-period-grades.spec.js", "race-card-period-pick.spec.js",
+        "race-card-st30-trend.spec.js", "race-deadline-not-today.spec.js", "race-detail-boat-focus.spec.js", "race-detail-mobile-table.spec.js",
+        "race-detail-nigashi-baseline-latest.spec.js", "race-detail-nigashi.spec.js", "race-detail-readability-fixes.spec.js", "race-detail-social-meta.spec.js",
+        "race-detail-st-gap-label.spec.js", "race-detail-tabs.spec.js", "race-meet-runs-legend.spec.js", "race-meet-st-late-start.spec.js",
+        "race-meet-st-period.spec.js", "race-result-popularity.spec.js", "race-small-sample-muted.spec.js", "race-venue-tab-head.spec.js",
+        "racer-filter-scope.spec.js", "racer-form-delta-bars.spec.js", "racer-form-ranking-link.spec.js", "retired-racecard-tab-redirect.spec.js",
+        "racer-links.spec.js", "racer-official-no-jump.spec.js", "racer-page-social-meta.spec.js", "racer-page-wide.spec.js",
+        "racer-period-chart-ticks.spec.js", "racer-technique-order.spec.js", "racer-today-runs.spec.js", "racer-trend-notes-help.spec.js",
+        "races-date-results.spec.js", "recent-runs-bar-selected-mark.spec.js", "result-st-chart.spec.js", "route-after-test-end.spec.js",
+        "site-feedback-data-hint.spec.js", "site-feedback-hide-anchor-replaced.spec.js", "site-feedback-hide-on-scroll.spec.js", "site-feedback.spec.js",
+        "site-updates-banner.spec.js", "six-boat-course-signed-minus.spec.js", "smoke/race-detail-ai-copy-entry.spec.js", "smoke/race-detail-meet-trend.spec.js",
+        "sonar-hint-scenario-flow.spec.js", "term-hint-wide-on-pc.spec.js", "term-meanings-analysis.spec.js", "term-meanings-meet-tab.spec.js",
+        "term-meanings-race-rest.spec.js", "theme-toggle-i18n.spec.js", "thinking-assist-facts-entry-rank.spec.js", "thinking-assist-recent-win-term.spec.js",
+        "today-highlights-result.spec.js", "today-in-caution.spec.js", "today-returned-columns.spec.js", "today-seo-meta.spec.js",
+        "topstart-ratebars.spec.js", "venue-course-table.spec.js", "venue-day-card-pending.spec.js", "venue-guide-data.spec.js",
+        "venue-guide-social-meta.spec.js", "venue-lead.spec.js", "venue-meet-heading.spec.js", "venue-meet-motors-trend.spec.js",
+        "venue-seo-meta.spec.js", "venue-tide-section.spec.js", "venue-tide-today.spec.js", "venuegrade-win-share.spec.js",
+        "waku-chip-boat-badge.spec.js", "waku-today-course-exhibition.spec.js", "winning-technique-all-venues.spec.js"
+      ]
+    },
+    {
+      "specs": [
+        "accuracy-pc-no-layout-shift.spec.js", "admin-route-guard.spec.js", "ai-prediction-alert-days.spec.js", "ai-prediction-live.spec.js",
+        "assist-entry.spec.js", "assist-guide-axis-rank.spec.js", "assist-natwin-periods.spec.js", "assist-series-trend.spec.js",
+        "avg-st-period.spec.js", "basic-info-avgst-period-name.spec.js", "basic-info-day-median.spec.js", "basic-info-racecard-rate-period.spec.js",
+        "basic-info-relative-bar-hint.spec.js", "basic-info-trend-no-jump.spec.js", "breadcrumb-structured-data.spec.js", "cookie-consent-fixture.spec.js",
+        "course-entry-no-boat-color.spec.js", "data-race-table-no-gold-note.spec.js", "exhibition-st-flying.spec.js", "extrend-note-venue.spec.js",
+        "grandprix-charts.spec.js", "header-compress.spec.js", "hit-display-technique.spec.js", "home-favorite-venue-cancelled.spec.js",
+        "home-in-caution-summary.spec.js", "home-sg-now-banner.spec.js", "in-caution-accuracy-margin-hint.spec.js", "in-caution-accuracy.spec.js",
+        "in-caution-lists.spec.js", "in-caution-tab-name.spec.js", "layout/ad-slot-pages-layout.spec.js", "layout/all-venues-board-layout.spec.js",
+        "layout/analysis-info-columns-layout.spec.js", "layout/analysis-pc-13px-layout.spec.js", "layout/blog-toc-cls-layout.spec.js", "layout/holmes-pc-type-layout.spec.js",
+        "layout/home-intro-blog-pc-layout.spec.js", "layout/meet-page-pc-layout.spec.js", "layout/motor-trend-layout.spec.js", "layout/poirot-tree-count-layout.spec.js",
+        "layout/race-detail-pc-band-1280-layout.spec.js", "layout/race-detail-pc-num-layout.spec.js", "layout/race-result-formation-label-layout.spec.js", "layout/race-result-pc-stack-layout.spec.js",
+        "layout/race-tabs-pc-type-layout.spec.js", "layout/racer-motor-two-col-layout.spec.js", "layout/racer-stats-pc-layout.spec.js", "layout/site-feedback-pc-scroll-layout.spec.js",
+        "layout/thinking-assist-pc-type-layout.spec.js", "layout/trend-chart-pc-text-layout.spec.js", "layout/venue-cards-pc-two-columns-layout.spec.js", "layout/venue-guide-pc-13px-layout.spec.js",
+        "layout/venue-motor-pair-gap-layout.spec.js", "layout/venue-motor-pair-pc-layout.spec.js", "layout/venue-pc-band-layout.spec.js", "layout/venue-race-card-expanded-layout.spec.js",
+        "layout/venue-tendency-layout.spec.js", "layout/venue-tide-layout.spec.js", "meet-page-head-before-data.spec.js", "meet-tab-post-prelim-flying.spec.js",
+        "motor-hint-official-fallback.spec.js", "motor-list-selected-mark.spec.js", "motor-pretest-fetch-error.spec.js", "my-dashboard-add-subject.spec.js",
+        "my-dashboard-favruns-track.spec.js", "my-dashboard-grade-venues.spec.js", "my-dashboard-menu.spec.js", "my-dashboard-sheet-entry.spec.js",
+        "my-dashboard-sheet-focus.spec.js", "my-pins-at.spec.js", "my-race-edit.spec.js", "my-race-head-state-at.spec.js",
+        "my-race-head.spec.js", "my-race-parts-rates.spec.js", "names-followup.spec.js", "outer-alert-name-space.spec.js",
+        "outer-alert-tab.spec.js", "predictions-fallback-rpc.spec.js", "race-375-top-compact.spec.js", "race-basic-recent-runs-st-rank.spec.js",
+        "race-before-info-source-note-regression.spec.js", "race-before-info-tiers.spec.js", "race-card-period-lines.spec.js", "race-detail-cancelled-day.spec.js",
+        "race-detail-compare-bar-thickness.spec.js", "race-detail-meet-forecast-legend.spec.js", "race-detail-mobile-table-i18n.spec.js", "race-detail-nige-bar-scale.spec.js",
+        "race-detail-period-note-style.spec.js", "race-detail-seo-meta.spec.js", "race-detail-six-boat-course.spec.js",
+        "race-head-pc-note-1200.spec.js", "race-meet-runs-period.spec.js", "race-motor-ranking-link.spec.js", "race-result-display-fixes.spec.js",
+        "race-result-winner-gap-regression.spec.js", "race-venue-tab.spec.js", "race-waku-small-sample-muted.spec.js", "racer-condition-significance.spec.js",
+        "racer-history-st.spec.js", "racer-index-policy.spec.js", "racer-inya-facts.spec.js", "racer-motor-prev-meet.spec.js",
+        "racer-official-stats.spec.js", "racer-page-toc.spec.js", "racer-period-trend-metrics.spec.js", "racer-period-trend-mid.spec.js",
+        "racer-return-fold.spec.js", "racer-st-tip-rank.spec.js", "races-date-title.spec.js", "races-future-date-page.spec.js",
+        "races-past-results-name.spec.js", "result-share-text.spec.js", "site-feedback-footer.spec.js", "site-updates.spec.js",
+        "smoke/race-detail-ai-copy-batch.spec.js", "smoke/race-detail-ai-copy-scope.spec.js", "smoke/race-detail-exhibition-empty-no-cache.spec.js", "sonar-bar-no-whisker.spec.js",
+        "sonar-radar-atk-plain.spec.js", "term-hint-hover.spec.js", "term-hint-long-fits.spec.js", "term-meanings-entry-nige.spec.js",
+        "term-meanings-motor-gen-trend.spec.js", "term-meanings-odds-list.spec.js", "term-meanings-race-beforeinfo.spec.js", "term-meanings-st-consideration.spec.js",
+        "thinking-assist-rough-base.spec.js", "thinking-assist-sheet-period.spec.js", "today-in-caution-list.spec.js", "today-sheet.spec.js",
+        "unused-motor-2rate.spec.js", "venue-characteristics-no-cluster.spec.js", "venue-day-summary-day-count.spec.js", "venue-day-summary-usual.spec.js",
+        "venue-meet-motors-default.spec.js", "venue-technique-hint.spec.js", "venue-water-wide.spec.js", "waku-course-no-boat-color.spec.js",
+        "waku-nari-baseline.spec.js", "waku-st-history-default.spec.js", "waku-today-course-note.spec.js", "weather-in-escape-ci-tone.spec.js",
+        "winning-technique-official-order.spec.js"
+      ]
+    },
+    {
+      "rest": true
+    }
   ]
 }

@@ -1078,7 +1078,7 @@ export const VENUE_GUIDES_ZH_TW = [
     },
     facts: {
       water: "淡水，水面紮實平穩——有利於技術型選手發揮",
-      character: "日本內側最有利的賽場之一（1號艇奪冠率超過60%）",
+      character: "日本內側最有利的賽場之一",
       nightRace: false,
     },
     tip: "由於1號艇在這裡奪冠率極高，我們的AI在每場尼崎預測中都會特別重視起跑水道的優勢分析。",
@@ -1846,7 +1846,7 @@ export const VENUE_GUIDES_ZH_TW = [
     },
     facts: {
       water: "海水，設有防風牆以支援夜間比賽",
-      character: "全國內側最有利的賽場之一（1號艇勝率約63%）",
+      character: "全國內側最有利的賽場之一",
       nightRace: true,
     },
     tip: "由於1號艇在這裡的勝率如此之高，我們的AI在每場大村預測中都會特別重視起跑水道的優勢分析。",

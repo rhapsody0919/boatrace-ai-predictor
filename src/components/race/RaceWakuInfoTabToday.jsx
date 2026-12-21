@@ -1,5 +1,10 @@
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
-import { TODAY_METRICS } from "../../pure/courseGridStats.js";
+import { useTranslation } from "react-i18next";
+import { Fragment } from "react";
+import { TODAY_METRICS, compactCount } from "../../pure/courseGridStats.js";
+import { slashDate } from "../../utils/formatters.js";
+import TermHintButton from "./TermHintButton.jsx";
+import { compareWakuNari } from "../../pure/wakuNariBaseline.js";
 import RecentRunsBar from "./RecentRunsBar";
 
 // 1艇ずつの表の先頭の「直近3期」の行（BOA-1295）。値は6艇の表の同じ艇の行（公式の期別成績）。
@@ -61,6 +66,55 @@ export function Recent3Row({ stats, boat, t }) {
         )}
         {row.entries}
       </td>
+    </tr>
+  );
+}
+
+// 比べる相手の行: 全選手の同じコースの1着率・2連対率・3連対率と母数。本人の「全期間」の行と同じ当社データの窓
+// （get_course_rate_baseline、マイグレーション 233。docs/design/waku-national-window/db-draft.md §8-1・§11）。
+// 「全国」は本人の全国成績に読まれるので「全選手」と書き、背景を変えて本人の行と分ける（ファン評価 12/07 G1-1）。
+// national: undefined＝取得中（出さない）、null＝取得の失敗、値＝RPC の返り値
+function NationalRow({ national, course, t }) {
+  const { i18n } = useTranslation();
+  // 取得中（undefined）も行を出して高さを取る（値は「—」）。終わってから差し込むと下の押せる札がずれる（visual-designer 12/12）。
+  // 「?」は札の span の中に置く（外だと札が3行に折れ、この行だけ高くなる）
+  const label = (
+    <th className="rwit-today-label-th" scope="row">
+      <span className="rwit-today-national-label">
+        {t("wakuInfo.nationalRowAll", { course })}
+        {national?.from && (
+          <TermHintButton
+            termKey="wakuNationalRow"
+            period={t("wakuInfo.nationalRowPeriod", { from: slashDate(national.from), to: slashDate(national.to) })}
+          />
+        )}
+      </span>
+    </th>
+  );
+  if (national === null) {
+    return (
+      <tr className="rwit-today-national">
+        {label}
+        <td colSpan={TODAY_METRICS.length + 1} className="rwit-today-metric-td">
+          <span className="rwit-today-empty">— {t("wakuInfo.nationalRowError")}</span>
+        </td>
+      </tr>
+    );
+  }
+  const row = national?.national?.[String(course)];
+  return (
+    <tr className="rwit-today-national">
+      {label}
+      {TODAY_METRICS.map((m) => (
+        <td key={m} className="rwit-today-metric-td">
+          {typeof row?.[m] === "number" ? (
+            <span className="rwit-today-national-value">{row[m].toFixed(1)}</span>
+          ) : (
+            <span className="rwit-today-empty">—</span>
+          )}
+        </td>
+      ))}
+      <td className="rwit-today-n-td rwit-today-national-value">{compactCount(row?.entries ?? 0, i18n.language)}</td>
     </tr>
   );
 }
@@ -147,6 +201,7 @@ export function TodayTable({
   shownCell,
   toggleCell,
   todayCourse,
+  national,
 }) {
   return (
     <table className="rwit-today-table">
@@ -154,14 +209,19 @@ export function TodayTable({
       <tbody>
         <Recent3Row stats={sixBoatStats} boat={boat} t={t} />
         {todayRows.map((row) => (
-          <TodayRow
-            key={row.key}
-            row={row}
-            shownCell={shownCell}
-            toggleCell={toggleCell}
-            todayCourse={todayCourse}
-            t={t}
-          />
+          <Fragment key={row.key}>
+            <TodayRow
+              row={row}
+              shownCell={shownCell}
+              toggleCell={toggleCell}
+              todayCourse={todayCourse}
+              t={t}
+            />
+            {/* 同じ期間（全期間）の本人の行の直下に、比べる相手の行。行のクラスは本人の行（.rwit-today-row）と分ける */}
+            {row.key === "current" && (
+              <NationalRow national={national} course={todayCourse ?? boat} t={t} />
+            )}
+          </Fragment>
         ))}
       </tbody>
     </table>
@@ -203,7 +263,32 @@ export function TodayEmptyMessage({ t, scopedRecords }) {
 // 6コース×1指標の表はモバイル390pxで横スクロールが要るうえ、読み手が
 // 本当に見たいのは今日のコースだった。列を1本にすると横幅が余るので
 // 1着率・2連対率・3連対率を同時に出せる＝最も見られる部分の情報は増える
-export function TodayLines({ t, todayCourse, wakuNari }) {
+// 枠なり進入率の比べる相手（全選手の枠ごとの率を、この選手の枠の出方で重みを付けた値。db-draft.md §8-3）。
+// 色は付けず、偶然の幅を超えたときだけ「多い・少ない」を文で足す。30走未満は判定しない（値だけ出す）
+function WakuNariBase({ t, scopedRecords, wakuNariAll }) {
+  if (wakuNariAll === undefined) return null;
+  if (wakuNariAll === null) {
+    return <span className="rwit-waku-nari-base"> — {t("wakuInfo.wakuNariBaseError")}</span>;
+  }
+  const cmp = compareWakuNari(scopedRecords, wakuNariAll.byBoat);
+  if (!cmp) return null;
+  return (
+    <span className="rwit-waku-nari-base">
+      {t("wakuInfo.wakuNariBase", { base: cmp.baseline.toFixed(0) })}
+      {(cmp.dir === "high" || cmp.dir === "low") && (
+        <strong>{t(cmp.dir === "high" ? "wakuInfo.wakuNariBaseHigh" : "wakuInfo.wakuNariBaseLow")}</strong>
+      )}
+      {wakuNariAll.from && (
+        <TermHintButton
+          termKey="wakuNariBaseline"
+          period={t("wakuInfo.nationalRowPeriod", { from: slashDate(wakuNariAll.from), to: slashDate(wakuNariAll.to) })}
+        />
+      )}
+    </span>
+  );
+}
+
+export function TodayLines({ t, todayCourse, courseFromExhibition, wakuNari, scopedRecords, wakuNariAll }) {
   return (
     <>
       <p className="rwit-today-line">
@@ -211,7 +296,11 @@ export function TodayLines({ t, todayCourse, wakuNari }) {
           {t("wakuInfo.todayCourseHeading", { course: todayCourse })}
         </strong>
         <span className="rwit-today-assumption">
-          {t("wakuInfo.wakuNariAssumption")}
+          {t(
+            courseFromExhibition
+              ? "wakuInfo.todayCourseFromExhibition"
+              : "wakuInfo.wakuNariAssumption",
+          )}
         </span>
       </p>
       {wakuNari.rate !== null && (
@@ -220,6 +309,7 @@ export function TodayLines({ t, todayCourse, wakuNari }) {
             rate: wakuNari.rate.toFixed(0),
             n: wakuNari.n,
           })}
+          <WakuNariBase t={t} scopedRecords={scopedRecords} wakuNariAll={wakuNariAll} />
         </p>
       )}
     </>

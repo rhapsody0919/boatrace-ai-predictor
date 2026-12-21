@@ -1,13 +1,13 @@
 import { test, expect } from "./fixtures.js";
 
 /**
- * ST考察の差の段（オーナー決定 12/2 案A）: ja は「数字＋行見出しと同じ字」（32.9高・1.6低・0.6多・0.2少）。
+ * ST考察の差の段（オーナー決定 12/2 案A を 12/15 に案Bへ改めた、原文「Bで進めて」）: ja は符号つきの数字だけ（+32.9・−1.6・+0.6・−0.2）で、単位（pt・回）は説明の行に1回、読み上げに付く（案D: 320px で単位をセルに入れると折れた）。
  * 375px で各セルの中に収まり（scrollWidth が clientWidth を超えない）、表がカードからはみ出さないこと、
  * 差の文字と読み上げ（aria-label）の形を、描いたカードで見る。
  */
 test.use({ viewport: { width: 375, height: 812 } });
 
-test("ST考察の差は数字＋行見出しと同じ字で、375px でセルとカードに収まる", async ({
+test("ST考察の差は符号つきの数字で、375px でセルとカードに収まる", async ({
   page,
 }) => {
   await page.goto("/races/2026-08-11");
@@ -17,7 +17,7 @@ test("ST考察の差は数字＋行見出しと同じ字で、375px でセルと
   const card = page.locator(".rsc-card");
   await card.waitFor({ state: "visible", timeout: 25000 });
   await expect(page.locator(".rsc-sub")).toHaveText(
-    "値の下は平均より高い（多い）・低い（少ない）量、その下が平均",
+    "値の下は同じコース・同じ級別の平均との差（安定率・出遅率はpt、抜出は回）、その下が平均",
   );
 
   const m = await page.evaluate(() => {
@@ -53,13 +53,13 @@ test("ST考察の差は数字＋行見出しと同じ字で、375px でセルと
   expect(m.gridW).toBeLessThanOrEqual(m.cardW + 1);
   expect(m.diffMaxW).toBeLessThanOrEqual(m.cellMinW + 1);
   // 行: 2＝安定率（高・低）、3＝抜出（多・少）、4＝出遅率（高・低）
-  const unit = { 2: /^[0-9.]+[高低]?$/, 3: /^[0-9.]+[多少]?$/, 4: /^[0-9.]+[高低]?$/ };
-  const tail = { 高: "高い", 低: "低い", 多: "多い", 少: "少ない" };
+  // 符号つきの数字（オーナー決定 12/15 案B、320px で単位が折れて案D）。読み上げに単位が付く。差0.0は符号も読み上げも無い
+  const word = { 2: ["pt高い", "pt低い"], 3: ["回多い", "回少ない"], 4: ["pt高い", "pt低い"] };
   for (const d of m.diffs) {
-    expect(d.text).toMatch(unit[d.row]);
-    const last = d.text.slice(-1);
-    if (tail[last]) {
-      expect(d.label).toBe(`平均より${d.text.slice(0, -1)}${tail[last]}`);
+    expect(d.text).toMatch(/^([+−][0-9.]+|[0-9.]+)$/);
+    if (/^[+−]/.test(d.text)) {
+      const tail = word[d.row][d.text[0] === "+" ? 0 : 1];
+      expect(d.label).toBe(`平均より${d.text.slice(1)}${tail}`);
     } else {
       expect(d.label).toBeNull();
     }

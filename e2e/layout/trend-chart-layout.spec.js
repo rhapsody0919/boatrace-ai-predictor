@@ -56,7 +56,6 @@ test("推移は 1200px 以上で左に図・右に6艇の一覧、それ未満�
   const head = page.locator(".race-basic-info-tab .trc-head");
   await expect(head.locator(".trc-title")).toBeVisible({ timeout: 30000 });
   await page.locator(".rbit-chip", { hasText: "3連対率" }).first().click();
-  await head.locator(".trc-tab", { hasText: "推移" }).click();
   const svg = page.locator(".race-basic-info-tab .trc-svg");
   await expect(svg).toBeVisible({ timeout: 30000 });
   // 測る前の幅で描いて高さが跳ねない（幅は描く前に測る。visual-designer 11/25）

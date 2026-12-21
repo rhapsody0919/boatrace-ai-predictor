@@ -1,0 +1,120 @@
+/* 決まり手タブの「1会場の艇番ごと／全会場を並べる」の切り替えと、全24会場の一覧（WinningTechniqueAllVenues.jsx） */
+/* 見た目は分析の領域の既存の切り替え .ica-switch（InCautionAccuracyChart.css）にそろえる（ページのタブより弱く） */
+.wt-av-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-bottom: var(--spacing-3);
+}
+
+.wt-av-switch button {
+  min-height: 44px;
+  padding: var(--spacing-1-5) var(--spacing-3);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.wt-av-switch button[aria-pressed="true"] {
+  border-color: var(--brand-accent-primary);
+  background: var(--ind-best-bg);
+  font-weight: var(--font-weight-bold);
+}
+
+.wt-av-switch button:focus-visible {
+  outline: 2px solid var(--brand-accent-primary);
+  outline-offset: 2px;
+}
+
+.wt-av {
+  padding: 1.5rem;
+  background: var(--surface-card);
+  border-radius: var(--radius-md);
+  margin-bottom: 2rem;
+}
+
+.wt-av h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.wt-av-lead {
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.wt-av-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.wt-av-controls label {
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+
+.wt-av-controls select {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  border: var(--border-width-1) solid var(--border-hairline);
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+/* 棒は TechniqueShareBars が最大720px にする。PC で左に寄らないようカードの中央に置く（オーナー 2026-12-04） */
+.wt-av .wt-share-bars {
+  margin-inline: auto;
+}
+
+.wt-av-base,
+.wt-av-loading {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.wt-av-note {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: var(--surface-page);
+  border-left: 3px solid var(--brand-accent-primary);
+}
+
+@media (max-width: 480px) {
+  .wt-av {
+    padding: 1rem;
+  }
+
+  .wt-av h2 {
+    font-size: 1.25rem;
+  }
+
+  .wt-av-lead {
+    font-size: 0.85rem;
+  }
+
+  /* 札と select を1組1行に（flex-wrap だと「並び」の札だけが前の行に残る） */
+  .wt-av-controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .wt-av-controls select {
+    width: 100%;
+  }
+}

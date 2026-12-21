@@ -44,7 +44,7 @@ test.describe("データ出走表の調子は符号つきの差（G1 束1b）", 
         .first();
       await expect(row).toBeVisible({ timeout: 30000 });
       await expect(row.locator("td.drt-cell")).toHaveText(
-        ["+1.53", "+0.52", "-0.60", "-1.23", "±0.00", "-1.34"],
+        ["+1.53", "+0.52", "−0.60", "−1.23", "±0.00", "−1.34"],
         { timeout: 30000 },
       );
     });

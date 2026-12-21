@@ -14,6 +14,14 @@
   font-size: var(--font-size-sm);
 }
 
+/* PC（1200px 以上）の読み込み中の枠。読み終わりは数千px あり、60px のままだと届いた時に下の節（ニュース等）が画面の外へ
+   押し出されて跳ねる（期別成績が0行の選手で CLS 0.15）。下の節を先に画面の外へ置く目安（根拠なし）の高さ */
+@media (min-width: 1200px) {
+  .racer-performance-stats--loading {
+    min-height: 24rem;
+  }
+}
+
 .racer-performance-stats h3 {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);
@@ -108,13 +116,6 @@
   max-width: max-content;
 }
 
-.racer-vc-course-note {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-}
-
 .racer-vc-scope {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-normal);
@@ -175,14 +176,6 @@ tr.racer-vc-row-highlight td:first-child {
   color: var(--text-secondary);
 }
 
-.racer-stat-delta-up {
-  color: var(--color-success-text);
-}
-
-.racer-stat-delta-down {
-  color: var(--color-error-text);
-}
-
 .racer-stat-note {
   margin: var(--spacing-2) 0 0 0;
   font-size: var(--font-size-sm);
@@ -216,6 +209,100 @@ tr.racer-vc-row-highlight td:first-child {
   stroke: var(--text-secondary);
   stroke-width: 1.5;
   stroke-dasharray: 8 4;
+}
+/* 着順の点（展示と本番の合い方）: 3着以内＝塗り、4〜6着＝白抜き。色は付けない（文字の色） */
+.racer-run-finish-in {
+  fill: var(--text-primary);
+}
+.racer-run-finish-out {
+  fill: var(--surface-card);
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+}
+/* 選んだ点の印は、図の部品の大きな白い丸だと「白抜き＝4〜6着」に読める（ライトで逆に見えた）。丸は消し、外側の輪だけ残す */
+.racer-run-trend--finish .trc-pick-dot {
+  display: none;
+}
+/* 縦軸の目盛り（6.80 など）が左の余白30px より広いと 375px で左端が欠けた。着順の点の図だけ字を小さくして収める */
+.racer-run-trend--finish .trc-svg:has(.racer-run-label) .trc-tick,
+.racer-run-trend--finish .trc-svg .trc-tick {
+  font-size: 11px;
+}
+.racer-run-finish-note {
+  margin: var(--spacing-1) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+.racer-run-reliability {
+  margin: var(--spacing-2) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-1) var(--spacing-3);
+  max-width: 28rem;
+  font-size: var(--font-size-sm);
+}
+.racer-run-reliability dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.racer-run-reliability dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* 展示STと本番STの重ね（展示と本番の合い方 段5） */
+.racer-run-st {
+  margin-top: var(--spacing-6);
+  padding-top: var(--spacing-4);
+  border-top: 1px solid var(--border-hairline);
+}
+/* 承認は「色は付けない」。部品の既定の金（6艇の中の最良の意味）は、この節では本番の点に使わず文字の色にする */
+.racer-run-st .strd-ac {
+  fill: var(--text-primary);
+}
+.racer-run-st .strd-key-ac {
+  background: var(--text-primary);
+}
+.racer-run-st-heading {
+  margin: 0;
+  font-size: var(--font-size-base);
+}
+/* トップST の金の印（STの推移、オーナー承認 2026-12-10 のモック v5）。金は6艇の中の最良の色 */
+.racer-run-top-dot {
+  fill: var(--brand-accent-primary);
+}
+.racer-run-top-glow {
+  fill: var(--brand-accent-primary);
+  opacity: 0.25;
+}
+.racer-run-top-band {
+  fill: none;
+  stroke: var(--border-hairline);
+}
+.racer-run-top-tick {
+  stroke: var(--brand-accent-primary);
+  stroke-width: 2;
+}
+.racer-st-top-legend {
+  margin: var(--spacing-1) 0 0 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--brand-accent-primary);
+}
+.racer-st-top-legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--spacing-1);
+  border-radius: 50%;
+  background: var(--brand-accent-primary);
+  vertical-align: -1px;
+}
+.racer-st-top-legend-note {
+  font-weight: normal;
+  color: var(--text-secondary);
 }
 .racer-run-label {
   font-size: var(--font-size-2xs);
@@ -261,9 +348,18 @@ tr.racer-vc-row-highlight td:first-child {
   white-space: nowrap;
 }
 
+/* 横に送る幅では1列目（会場・枠・条件）を左に貼り付ける（ui-layout.md。字を 11px に上げたので、桁の多い会場の表が枠より広がる） */
+.racer-return-rate-table tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface-card);
+}
+
+/* 見出しも折らない。375px で「出走/数」「勝/数」と折れた（監査 2026-12-16）。見出しは最長でも5文字 */
 .racer-return-rate-table th {
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .racer-analysis-tools-link {

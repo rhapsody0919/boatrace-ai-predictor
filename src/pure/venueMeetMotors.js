@@ -51,6 +51,52 @@ export function monthlyCumulative(runs, months, key, minRuns = MEET_MOTOR_MIN_RU
   });
 }
 
+/**
+ * 節ごとの通算（オーナー決定 2026-12-18「案E」。決まり motor-trend-window.md「公式の累積を節ごとの点で」）。
+ * meetEnds は節の最終日（race_series の end_date、YYYY-MM-DD の昇順）。各節の最終日までの通算を返す。
+ * 通算の走数が下限より少ない節は null（点を描かない）。走が節の日程の外にあっても、その日付までの通算には入れる
+ * @param {MotorRun[]} runs
+ * @param {string[]} meetEnds
+ * @param {"rate1"|"rate2"|"rate3"} key
+ * @returns {Array<number|null>} meetEnds と同じ長さ
+ */
+export function meetCumulative(runs, meetEnds, key, minRuns = MEET_MOTOR_MIN_RUNS) {
+  return meetEnds.map((end) => {
+    const r = finishRates(runs.filter((x) => x.date <= end));
+    return r.runs < minRuns ? null : r[key];
+  });
+}
+
+/** 点のある最初の節の番号（どの機にも点が無ければ -1）。横軸はここから始める（空白の左半分を作らない） */
+export function firstPointIndex(seriesList) {
+  return seriesList.reduce((best, vals) => {
+    const i = vals.findIndex((v) => v !== null);
+    return i >= 0 && (best < 0 || i < best) ? i : best;
+  }, -1);
+}
+
+/**
+ * 1つの節の終わりの、機ごとの値の分布。帯は真ん中半分（下から25%〜75%の位置の値）、平均は全機の平均。
+ * 値のある機が minMotors より少ないときは null（帯を描かない）。値は画面に出す桁（小数1桁）で丸めない（描くだけ）
+ * @param {Array<number|null>} values
+ */
+export function spreadOf(values, minMotors = 4) {
+  const vs = values.filter((v) => v !== null).sort((a, b) => a - b);
+  if (vs.length < minMotors) return null;
+  const at = (p) => vs[Math.round((vs.length - 1) * p)];
+  return { lo: at(0.25), hi: at(0.75), avg: vs.reduce((a, b) => a + b, 0) / vs.length };
+}
+
+/**
+ * 縦軸の範囲。描く値の最小・最大に pad を足し、step 刻みで外へ丸める（0 から始めない。最大が最小と同じでも幅を持たせる）
+ * @param {number[]} values
+ */
+export function axisRangeOf(values, { pad = 5, step = 10 } = {}) {
+  const lo = Math.floor((Math.min(...values) - pad) / step) * step;
+  const hi = Math.ceil((Math.max(...values) + pad) / step) * step;
+  return { lo, hi: Math.max(hi, lo + step) };
+}
+
 /** 画面に出す桁（小数1桁）で丸めた値。同じに見える値を同じ扱いにするため */
 const shown = (v) => Math.round(v * 10) / 10;
 

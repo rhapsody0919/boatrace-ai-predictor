@@ -194,19 +194,6 @@
   padding-left: 6px;
 }
 
-.rmt-boat-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5em;
-  height: 1.5em;
-  border-radius: var(--radius-full);
-  border: var(--border-width-1) solid var(--border-hairline);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  flex-shrink: 0;
-}
-
 .rmt-name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -658,6 +645,19 @@
   min-width: 0;
 }
 
+/* PC（1200px 以上）は字を 13px 未満にしない（オーナー 2026-12-09）。今節タブの図（6艇の推移・1艇ずつの小さい図）は
+   縮めて描くので、右端の艇番の札の字（既定 9）は画面で 12.6px になっていた。札の丸（r=7）の中に収まる 10.5 にする */
+@media (min-width: 1200px) {
+  .race-meet-tab .trc-badge-num {
+    font-size: 10.5px;
+  }
+
+  /* 丸が 18px になった「?」と、続く「…はレースが無い」の文の間を空ける（ファン評価 12/12） */
+  .rmt-trend-range .rmt-trend-noday {
+    margin-left: var(--spacing-1);
+  }
+}
+
 /* 1艇だけの線なので艇の色の縁は付けず、文字の色の1本にする（1号艇の白に灰の縁がライトで二重線に見えた。
    visual-designer 11/27）。点は艇の色のまま */
 /* ダークの2号艇の色の規則（[data-theme] .trc-line-2 .trc-stroke）より強く当てる */
@@ -693,6 +693,10 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   color: var(--text-primary);
+}
+
+.rmt-runs-title {
+  margin: var(--spacing-3) 0 var(--spacing-1);
 }
 
 .rmt-spark-base {
@@ -807,4 +811,14 @@
   font-size: var(--font-size-2xs);
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+/* スマホ（768px 以下）の今節タブは、10.4px（--font-size-2xs）の字を 12px（--font-size-xs）へ上げる。
+   成績表・得点率早見の数字・選手名・注がほぼ全部 10.4px だった（実測 2026-12-08）。
+   得点率早見の表が横にスクロールする（5着・6着の列が右に隠れる）のは承知の上（オーナー承認 2026-12-08）。
+   769〜1199px も表の字は最小 11px（オーナー判断 2026-12-16）なので同じく上げる（1024px で成績表の見出しが 10.4px だった、#5049 の CI） */
+@media (max-width: 1199px) {
+  .race-meet-tab {
+    --font-size-2xs: var(--font-size-xs);
+  }
 }

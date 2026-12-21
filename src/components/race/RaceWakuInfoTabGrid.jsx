@@ -1,8 +1,10 @@
 import TermHintButton from "./TermHintButton.jsx";
-import { BOAT_COLORS } from "../../utils/colors";
 import HorizontalScrollButtons from "../common/HorizontalScrollButtons";
 import { SMALL_SAMPLE_THRESHOLD } from "../../pure/basicInfoStats.js";
-import { GRID_COURSES } from "../../pure/courseGridStats.js";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { GRID_COURSES, compactCount } from "../../pure/courseGridStats.js";
+import { getCourseRateBaseline, getWakuNariBaseline } from "../../services/venueQueries4.js";
 import {
   ExpandedRuns,
   TodayEmptyMessage,
@@ -13,7 +15,7 @@ import {
 const METRICS = ["winRate", "top2Rate", "top3Rate"];
 
 function GridCourseTh({ course, selectedNumber, t }) {
-  const color = BOAT_COLORS[course] || {};
+  // 進入コースは艇の色で塗らず、色の無い枠の数字にする（1コース＝1号艇とは限らない。決まり7）
   // 今日その選手が入る枠（枠なり進入の想定）を列ヘッダで明示する。
   // セルの金の縁だけでは「これが今日のコース」と伝わらなかった
   // （2026-09-24ユーザー指摘）
@@ -22,10 +24,6 @@ function GridCourseTh({ course, selectedNumber, t }) {
     <th
       className={`rwit-grid-course-th${isToday ? " is-today" : ""}`}
       scope="col"
-      style={{
-        background: color.bg,
-        color: color.text,
-      }}
     >
       {course}
       {isToday && (
@@ -77,14 +75,79 @@ function GridCell({ cell, rowKey, openCell, selectedNumber, toggleCell, t }) {
         <span
           className={`rwit-grid-n${isSmallSample ? " is-small-sample" : ""}`}
         >
-          {t("wakuInfo.sampleCount", { n: cell.n })}
+          {t("wakuInfo.cellRunsOf", { n: cell.n })}
         </span>
       </button>
     </td>
   );
 }
 
-function GridTable({ grid, openCell, selectedNumber, toggleCell, t }) {
+// 全選手の比べる相手（本人の「全期間」と同じ窓の RPC）をレースの日で取る。
+// fetcher は getCourseRateBaseline（コース別の1着率・2連対率・3連対率）か getWakuNariBaseline（枠ごとの枠なり率）。
+// undefined＝取得中、null＝取得の失敗、値＝RPC の返り値
+function useAllRacersBaseline(fetcher, raceDate) {
+  const [state, setState] = useState({ raceDate: null, data: undefined });
+  useEffect(() => {
+    if (!raceDate) return undefined;
+    let cancelled = false;
+    fetcher(raceDate)
+      .then((data) => {
+        if (!cancelled) setState({ raceDate, data });
+      })
+      .catch((err) => {
+        console.error(`全選手の比べる相手の取得に失敗（${fetcher.name}）:`, err?.message ?? String(err));
+        if (!cancelled) setState({ raceDate, data: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetcher, raceDate]);
+  // レースを替えた直後は前のレースの値を出さない（取得中に戻す）
+  return state.raceDate === raceDate ? state.data : undefined;
+}
+
+// 比べる相手の行: 全選手の各コースの値と母数（本人の「全期間」の行と同じ窓）。選んだ指標の値を出す
+function GridNationalRow({ national, metric, t }) {
+  const { i18n } = useTranslation();
+  const label = (
+    <th className="rwit-grid-label-th" scope="row">
+      {t("wakuInfo.nationalRowGridAll")}
+    </th>
+  );
+  if (national === null) {
+    return (
+      <tr className="rwit-grid-national-row">
+        {label}
+        <td colSpan={GRID_COURSES.length} className="rwit-grid-national-cell">
+          — {t("wakuInfo.nationalRowError")}
+        </td>
+      </tr>
+    );
+  }
+  return (
+    <tr className="rwit-grid-national-row">
+      {label}
+      {GRID_COURSES.map((course) => {
+        // 取得中（undefined）も行を出して高さを取る。終わってから差し込むと下の行がずれる（visual-designer 12/12）
+        const row = national?.national?.[String(course)];
+        return (
+          <td key={course} className="rwit-grid-national-cell">
+            {typeof row?.[metric] === "number" ? (
+              <>
+                <span className="rwit-grid-value">{row[metric].toFixed(1)}</span>
+                <span className="rwit-grid-n">{compactCount(row.entries, i18n.language)}</span>
+              </>
+            ) : (
+              "—"
+            )}
+          </td>
+        );
+      })}
+    </tr>
+  );
+}
+
+function GridTable({ grid, openCell, selectedNumber, toggleCell, national, metric, t }) {
   return (
     <table className="rwit-grid">
       <thead>
@@ -120,6 +183,10 @@ function GridTable({ grid, openCell, selectedNumber, toggleCell, t }) {
           </tr>
         ))}
       </tbody>
+      {/* 全選手の行は表の足に置く。tbody に入れると行の数を見る既存の試験（smoke の race-detail-course-1、6行）の期待が変わる（H5 を広げない） */}
+      <tfoot>
+        <GridNationalRow national={national} metric={metric} t={t} />
+      </tfoot>
     </table>
   );
 }
@@ -160,6 +227,7 @@ function AllCoursesFold({
   openCell,
   toggleCell,
   selectedNumber,
+  national,
 }) {
   const { grid, recentHeading, recentRuns } = view;
   const {
@@ -209,6 +277,8 @@ function AllCoursesFold({
               openCell={openCell}
               selectedNumber={selectedNumber}
               toggleCell={toggleCell}
+              national={national}
+              metric={metric}
               t={t}
             />
           </div>
@@ -242,6 +312,7 @@ function GridFilled(props) {
         shownCell={shownCell}
         toggleCell={toggleCell}
         todayCourse={props.todayCourse}
+        national={props.national}
       />
       {shownCell?.from === "today" && (
         <ExpandedRuns
@@ -257,7 +328,10 @@ function GridFilled(props) {
 }
 
 // 「コース別成績」カード。PC（1200px 以上）は表を左、注意書きを右の2段（BOA-881）
-export function CourseGridCard(props) {
+export function CourseGridCard(cardProps) {
+  const national = useAllRacersBaseline(getCourseRateBaseline, cardProps.raceDate);
+  const wakuNariAll = useAllRacersBaseline(getWakuNariBaseline, cardProps.raceDate);
+  const props = { ...cardProps, national };
   const { t, scopedRecords, sixBoatStats, selectedNumber, view } = props;
   const empty = !Array.isArray(scopedRecords) || scopedRecords.length === 0;
   return (
@@ -268,7 +342,10 @@ export function CourseGridCard(props) {
           <TodayLines
             t={t}
             todayCourse={props.todayCourse}
+            courseFromExhibition={props.courseFromExhibition}
             wakuNari={view.wakuNari}
+            scopedRecords={scopedRecords}
+            wakuNariAll={wakuNariAll}
           />
           {empty ? (
             <>
@@ -281,6 +358,7 @@ export function CourseGridCard(props) {
                 shownCell={view.shownCell}
                 toggleCell={props.toggleCell}
                 todayCourse={props.todayCourse}
+                national={national}
               />
               <TodayEmptyMessage t={t} scopedRecords={scopedRecords} />
             </>

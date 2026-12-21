@@ -59,7 +59,8 @@ export function RecentRunsTile({ r, isSelected, onSelect }) {
     <button
       type="button"
       data-race-id={r.raceId}
-      className={`rrb-item${isSelected ? " is-selected" : ""}`}
+      // 選んだ走の印は共通の .ind-selected（M 規則3、design-system.md 決まり3）
+      className={`rrb-item${isSelected ? " is-selected ind-selected" : ""}`}
       aria-pressed={isSelected}
       onClick={() => onSelect(r.raceId)}
     >

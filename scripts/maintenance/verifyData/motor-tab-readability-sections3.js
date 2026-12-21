@@ -21,7 +21,8 @@ async function section4_1(ctx) {
     Object.values(drill.charts)
       .filter(Boolean)
       .every((c) => c.yLabelAnchor === "middle") &&
-      drill.charts[H("exhibitionTrendHeading")]?.yTicks.every((x) =>
+      // 展示タイムは共通の推移の図（縦軸の名前は持たず単位は値に付ける。R-141・T-13 の H5、オーナー承認 12/7）
+      drill.trendCharts[H("exhibitionTrendHeading")]?.yTicks.every((x) =>
         /^\d+\.\d{2}$/.test(x),
       ),
   );
@@ -85,7 +86,10 @@ async function section4_3(ctx) {
       formatPowerIndex(-4.1) === "-4.1" &&
       formatPowerIndex(0) === "0.0" &&
       // 画面（一覧・ドリルダウン・選手ページ）の -0.04 も 0.0（"-0.0"・"+0.0" にしない）
-      list.power[2].text === "0.0" &&
+      // 値の span は "0.0"、その下の走数の span は「13走中」（M2、オーナー承認 2026-12-11。旧はセル全体が "0.0"）
+      list.power[2].value === "0.0" &&
+      list.power[2].n === "13走中" &&
+      list.power[2].text === "0.013走中" &&
       drill.summary.includes(
         tJa("analysis.motor.powerIndexSummary", {
           index: "0.0",
@@ -122,7 +126,7 @@ async function section4_4(ctx) {
   }
   check(
     "選手ページ: 機力指数は値・期間・走数と「?」だけで、良し悪しや参考値の言葉を付けない（plan.md §14、描いたカード）",
-    /^機力指数 0\.0（過去90日・4走の平均）\?$/.test(card.index) && !card.index.includes(" — "),
+    /^機力指数 0\.0（入れ替え後 \d{1,2}\/\d{1,2}〜・4走の平均）\?$/.test(card.index) && !card.index.includes(" — "),
   );
 }
 

@@ -21,25 +21,24 @@ async function botPageLangPart2({ SITE, jaVenue, kiryuRaces, lang, tl, vhtml, vm
     ),
     true,
   );
-  // 見出しの直下の常設の要約2行（BOA-1189）。その言語の文で、h1 の直後に出る
+  // 見出しの直下の常設の要約（BOA-1189）。その言語の文で、h1 の直後に出る
   {
     const { venueSummaryLines } =
       await import("../../../src/utils/venueSummary.js");
     const lines = venueSummaryLines(tl, 1);
+    // 要約は人の 1200〜1439px で見える1行目だけ（#4367、H5 オーナー承認 12/9）。2行目（決まり手）は出さない
     check(
-      `${lang} 会場: 要約2行が h1 の直後に出る`,
-      vhtml.includes(
-        `</h1>\n<p>${escapeHtml(lines.course)}</p>\n<p>${escapeHtml(lines.techniques)}</p>`,
-      ),
+      `${lang} 会場: 要約は1行目だけが h1 の直後に出て、決まり手の文は無い`,
+      vhtml.includes(`</h1>\n<p>${escapeHtml(lines.course)}</p>\n`) &&
+        !vhtml.includes(escapeHtml(lines.techniques)),
       true,
     );
     if (lang === BOT_PAGE_PREFIXED_LANGS[0]) {
       const jaLines = venueSummaryLines(t, 1);
       check(
-        "ja 会場: 要約2行が h1 の直後に出る",
-        jaVenue.includes(
-          `</h1>\n<p>${escapeHtml(jaLines.course)}</p>\n<p>${escapeHtml(jaLines.techniques)}</p>`,
-        ),
+        "ja 会場: 要約は1行目だけが h1 の直後に出て、決まり手の文は無い",
+        jaVenue.includes(`</h1>\n<p>${escapeHtml(jaLines.course)}</p>\n`) &&
+          !jaVenue.includes(escapeHtml(jaLines.techniques)),
         true,
       );
     }

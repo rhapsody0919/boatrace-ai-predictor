@@ -88,9 +88,16 @@ test.describe("レイアウト: 会場のレース一覧カード（出走表の
               .filter((g) => g !== null)
           : [];
         const c = card.getBoundingClientRect();
+        const overflow = wrap.scrollWidth - wrap.clientWidth;
+        const label = getComputedStyle(table.querySelector("td.rcdt-label-cell"));
+        // 1199px 以下は字を 11px 以上にするので、入らない表は横に送る（2026-12-17）。送りきった所で6号艇の列を測る
+        wrap.scrollLeft = wrap.scrollWidth;
         return {
-          // 6号艇の列が表の枠の中にある（BOA-559 の再発防止）
-          overflow: wrap.scrollWidth - wrap.clientWidth,
+          // 6号艇の列が表の枠の中にある（BOA-559 の再発防止）。入らない幅（1199px 以下）は送りきった所で
+          overflow,
+          overflowX: getComputedStyle(wrap).overflowX,
+          labelSticky: label.position === "sticky" && label.left === "0px",
+          hint: Boolean(wrap.closest(".hscroll-hint")),
           lastBoatRight: lastBoat.getBoundingClientRect().right,
           wrapRight: wrap.getBoundingClientRect().right,
           minMotorGap: gaps.length ? Math.min(...gaps) : null,
@@ -102,10 +109,17 @@ test.describe("レイアウト: 会場のレース一覧カード（出走表の
 
     expect(m.length).toBeGreaterThan(0);
     for (const [i, card] of m.entries()) {
-      expect(
-        card.overflow,
-        `${i + 1}枚目: 出走表の横スクロール`,
-      ).toBeLessThanOrEqual(1);
+      if (page.viewportSize().width >= 1200) {
+        expect(
+          card.overflow,
+          `${i + 1}枚目: 出走表の横スクロール`,
+        ).toBeLessThanOrEqual(1);
+      } else if (card.overflow > 1) {
+        // 1199px 以下で入らない表は、横に送れて、先頭の列が貼り付き、続きの手がかりの箱がある
+        expect(card.overflowX, `${i + 1}枚目: 横に送れる`).toBe("auto");
+        expect(card.labelSticky, `${i + 1}枚目: 先頭の列が貼り付く`).toBe(true);
+        expect(card.hint, `${i + 1}枚目: 続きの手がかり`).toBe(true);
+      }
       expect(
         card.lastBoatRight,
         `${i + 1}枚目: 6号艇の列が枠の外`,
@@ -194,8 +208,12 @@ for (const width of [375, 1024]) {
         [...tr.children].map((td) => td.getBoundingClientRect()),
       );
       const wrap = el.querySelector(".rcdt-table-wrapper");
+      const label = getComputedStyle(el.querySelector("td.rcdt-label-cell"));
       return {
         overflow: wrap.scrollWidth - wrap.clientWidth,
+        overflowX: getComputedStyle(wrap).overflowX,
+        labelSticky: label.position === "sticky" && label.left === "0px",
+        hint: Boolean(wrap.closest(".hscroll-hint")),
         heads: heads.map((r) => ({ left: r.left, right: r.right })),
         rows: rows.map((cells) =>
           cells.map((r) => ({ left: r.left, right: r.right })),
@@ -205,8 +223,15 @@ for (const width of [375, 1024]) {
 
     // 常時の3行（勝率・当地・モーター）より多い＝開いた行も照らしている
     expect(m.rows.length).toBeGreaterThan(3);
-    // 開いた後も6号艇の列が枠の中（横スクロールに隠れない）
-    expect(m.overflow, "開いた後の出走表の横スクロール").toBeLessThanOrEqual(1);
+    // 開いた後も6号艇の列が枠の中（横スクロールに隠れない）。1199px 以下で入らない表は、横に送れて、
+    // 先頭の列が貼り付き、続きの手がかりの箱がある（2026-12-17）
+    if (width >= 1200) {
+      expect(m.overflow, "開いた後の出走表の横スクロール").toBeLessThanOrEqual(1);
+    } else if (m.overflow > 1) {
+      expect(m.overflowX, "横に送れる").toBe("auto");
+      expect(m.labelSticky, "先頭の列が貼り付く").toBe(true);
+      expect(m.hint, "続きの手がかり").toBe(true);
+    }
     for (const [i, cells] of m.rows.entries()) {
       expect(cells.length, `${i + 1}行目: 列の数`).toBe(m.heads.length);
       for (const [j, cell] of cells.entries()) {

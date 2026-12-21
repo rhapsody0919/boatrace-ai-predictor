@@ -7,4 +7,26 @@
 .course1-loss-row dt, .course1-loss-row dd { margin: 0; }
 .course1-loss-row dd small { margin-left: 2px; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
 .course1-loss-period { margin: 0 0 var(--spacing-2, 0.5rem); font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); overflow-wrap: anywhere; }
-.course1-loss-row.is-muted dd { color: var(--text-secondary); }
+.course1-loss-row.is-muted dd, .course1-loss-row.is-muted dd small { color: var(--text-muted); }
+.course1-loss-pair { padding: var(--spacing-2, 0.5rem) 0; border-bottom: 1px solid var(--border-hairline); }
+.course1-loss-pair:last-child { border-bottom: 0; }
+.course1-loss-pair .course1-loss-row { padding: 0; border-bottom: 0; }
+.course1-loss-pair .course1-loss-national { flex-wrap: wrap; row-gap: 0; margin-top: var(--spacing-1, 0.25rem); }
+.course1-loss-national dt { flex-basis: 100%; font-size: var(--font-size-sm, 0.875rem); color: var(--text-secondary); }
+.course1-loss-national dd { margin-left: auto; }
+/* % を主役に（xl の太字）、走数・レース数は % の左に小さく。本人と全国の % の右端がそろう（逃がし率のカードと同じ形、visual-designer 12/10） */
+.course1-loss-pair dd .course1-loss-runs { margin: 0 var(--spacing-1, 0.25rem) 0 0; }
+.course1-loss-pct { font-size: var(--font-size-xl); font-weight: var(--font-weight-semibold); }
+/* 比べる相手は主役より1段下（lg・副の色）。本人が30走未満で灰になっても全国の方が目立たない（visual-designer 12/10 2周目） */
+.course1-loss-national .course1-loss-pct { font-size: var(--font-size-lg); color: var(--text-secondary); }
+.course1-loss-rows + .course1-loss-period { margin: var(--spacing-2, 0.5rem) 0 0; }
+/* 本人と全国を同じ 0〜100% の目盛りで並べる横棒（LossRateBar）。行の3段目に全幅で出す（案P、12/16） */
+.loss-bar { display: block; flex-basis: 100%; height: 8px; margin-top: var(--spacing-1, 0.25rem); background: var(--surface-page); border-radius: var(--radius-sm); overflow: hidden; }
+.loss-bar-fill { display: block; height: 8px; min-width: 2px; background: var(--brand-accent-primary); }
+.loss-bar-fill.is-national { background: var(--text-muted); opacity: 0.6; }
+/* 30走未満の本人の棒は薄くするが、全国の棒より濃く残す（比べる相手が目立たない、visual-designer 12/10。ファン評価 P2） */
+.course1-loss-row.is-muted .loss-bar-fill { opacity: 0.8; }
+.course1-loss-row:has(.loss-bar) { flex-wrap: wrap; row-gap: 0; }
+/* 本人の棒は自分の値に付け、下の全国の行とは離す（ファン評価 P2: 全国の見出しに属して見えた） */
+.course1-loss-pair .course1-loss-national:has(.loss-bar) { margin-top: var(--spacing-3, 0.75rem); }
+@media (min-width: 768px) { .loss-bar { max-width: 360px; } }

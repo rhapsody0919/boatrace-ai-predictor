@@ -89,9 +89,13 @@ test("唐津 9/30 3R: 公式が出ている艇は公式に「前の節までの�
   // 1号艇 10号機: 公式 55.56（前の節まで9走）
   const official = boatRow(table, 1).locator(".motor-rate-bar-cell");
   await expect(official).toContainText("55.6%");
-  await expect(official.locator(".motor-fresh-prior-runs")).toHaveText(
-    "前の節までの走り（9走）で出た数字",
+  // マスは「N走中」の1行、読み方は見出しの「?」の中（オーナー 2026-12-12。旧: 「前の節までの走り（9走）で出た数字」）
+  await expect(official.locator(".motor-fresh-prior-runs")).toHaveText("9走中");
+  await table.locator("thead .term-hint__button").first().click();
+  await expect(page.locator(".term-hint__popover")).toContainText(
+    "「N走中」は、入れ替えから日が浅い艇の公式の2連率が、前の節までの何走で出た数字かです。",
   );
+  await table.locator("thead .term-hint__button").first().click();
   // 3号艇 7号機: 公式2連率0・8走で2着以内0回。3連率は公式（28.57）のまま
   await expect(boatRow(table, 3).locator(".motor-rate-bar-cell")).toHaveText(
     "0%（8走）",

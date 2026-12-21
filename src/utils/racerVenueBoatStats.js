@@ -108,8 +108,10 @@ function addPayouts(acc, row, isWin) {
 // 平均ST・平均展示タイムの和と件数を積み、推移の点（series）を足す
 function addStExhibition(acc, row) {
   const hasEx = row.exhibitionTime !== null;
-  // フライングは異常値のため平均ST・STの推移から除く（今節タブ・ST考察と同じ扱い。BOA-576）
-  const hasSt = row.startTiming != null && !row.isFlying;
+  // フライングは異常値のため平均ST・STの推移から除く（今節タブ・ST考察と同じ扱い。BOA-576）。
+  // 出遅れ（着欄 L）も除く（出走表の平均ST・v16 の st_mean30 と同じく F・L を外す。definition-unify Q3、E-15）
+  const hasSt =
+    row.startTiming != null && !row.isFlying && row.finishMark !== "L";
   if (hasSt) {
     acc.stSum += Number(row.startTiming);
     acc.stN += 1;
@@ -159,6 +161,8 @@ function seriesPoint(row, hasEx, hasSt) {
       isFlying: row.isFlying === true,
       // 同じレースの6艇の中の ST の順位（F を除く。吹き出しの「6艇中◯番目」）
       stRank: row.stRank ?? null,
+      // トップST（6艇で一番速い ST。F・L・欠を除き 0.00 も数える、src/pure/racerStartMetrics.js）。STの推移の金の印
+      isTopSt: row.stStanding?.isTop === true,
     },
   };
 }

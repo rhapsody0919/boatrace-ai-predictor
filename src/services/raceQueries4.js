@@ -3,7 +3,7 @@
 
 import { supabase } from "./supabaseClient";
 import { shapeOriginalExhibition } from "../utils/originalExhibition.js";
-import { isPermissionDeniedError, withCache } from "./core.js";
+import { fetchAllByIn, isPermissionDeniedError, withCache } from "./core.js";
 import { NON_TERMINAL_PIT_REPORT } from "./raceQueries.js";
 
 /**
@@ -190,5 +190,47 @@ export function getRaceOriginalExhibition(raceId) {
 
       // 整形は src/utils/originalExhibition.js（2026-10-25、全貌動画の材料と共有するため手を加えずに移した）
       return shapeOriginalExhibition(headerRes.data, valueRes.data ?? []);
-    });
+    },
+    undefined,
+    // 公開の前（state が published でない）の結果は保存しない（展示が入った後に開き直すと出るように）
+    (data) => data?.state === "published" && !data.fetchFailed,
+  );
   }
+
+/**
+ * 指定レースの艇番と選手の登録番号（race_entries）。/my のレースボードの期別の部品が6艇の期別成績を引くのに使う。
+ * 出走表が出ていないレースは空の配列。取得の失敗は throw（クライアントの throwOnError 既定。呼び手が InlineFetchError にする）
+ * @param {string} raceId
+ * @returns {Promise<Array<{number: number, racerId: number|null}>>} 艇番の順
+ */
+export function getRaceEntryRacers(raceId) {
+  return withCache(
+    `race-entry-racers-${raceId}`,
+    async () => {
+      const { data } = await supabase
+        .from("race_entries")
+        .select("boat_number, racer_id")
+        .eq("race_id", raceId)
+        .order("boat_number");
+      // 登録番号が無い艇も残す（図の注記「図に出していない艇」に出すため）
+      return (data ?? []).map((r) => ({ number: r.boat_number, racerId: r.racer_id }));
+    },
+    undefined,
+    // 出走表が出る前の0行は保存しない（出た後も30分残る）
+    (players) => players.length > 0,
+  );
+}
+
+/**
+ * 複数レースの出走の、札の束の材料（艇ごとの登録番号・今期のF・L数）を1回でまとめて取る（/today・トップの一覧用）。
+ * 一覧の行は1レース1選手なので、レースごとのフック（useRaceEntryFlyingRows）を行の数だけ呼ばない。
+ * @param {string[]} raceIds
+ * @returns {Promise<Map<string, {racerId: number|null, flying: number|null, late: number|null}>>} キーは `${race_id}:${艇番}`
+ */
+export async function getRaceEntryLabelFacts(raceIds) {
+  if (!supabase || raceIds.length === 0) return new Map();
+  const rows = await fetchAllByIn("race_entries", "race_id, boat_number, racer_id, f_count, l_count", "race_id", raceIds);
+  return new Map(
+    rows.map((r) => [`${r.race_id}:${r.boat_number}`, { racerId: r.racer_id ?? null, flying: r.f_count, late: r.l_count }]),
+  );
+}

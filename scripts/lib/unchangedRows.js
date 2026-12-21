@@ -103,6 +103,8 @@ export const NUMERIC_SCALES = {
   race_original_exhibition_values: {
     value: 2,
   },
+  // スタートの速さランキングの元の表（docs/design/racer-st-ranking/db-draft.md）。RPC も同じ桁で丸めて返す
+  racer_st_ranking: { st_sum: 2, st_sumsq: 4, rel_sum: 4, rel_sumsq: 6 },
   // コース×級別のベースライン（docs/db-migration/094_course_baselines.sql、phase a FR-1）。
   // ここに登録しないと NUMERIC_SCALES[table] ?? {} で空になり、NUMERIC列が
   // 文字列と数値で比較されて毎日全行が「変更あり」と判定される（plan.md §5.1）

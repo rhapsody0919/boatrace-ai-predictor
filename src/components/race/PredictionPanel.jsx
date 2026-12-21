@@ -13,8 +13,6 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRaceData } from "../../hooks/useRaceData";
 import { SONAR_RACE_TAB } from "../../utils/raceUrlState";
-import { isInCautionEnabled } from "../../config/featureFlags";
-import { useRaceWinnerCourse } from "../../hooks/useRaceWinnerCourse";
 import PredictionLoadingOverlay from "./PredictionLoadingOverlay";
 import { getRaceId } from "../../utils/raceId";
 import { AI_COPY_PROMPT_TYPES } from "../../utils/aiCopyPrompts";
@@ -32,7 +30,9 @@ import {
   useTabRequests,
 } from "./PredictionPanelState";
 import { buildMainTabs } from "./PredictionPanelTabs";
+import { useIsExhibited } from "../../hooks/useExhibitionCourseRows.js";
 import PredictionPanelBody from "./PredictionPanelBody";
+import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
 
 // データ出走表・枠番傾向・分析ツール群（レース前の予想材料）を隠すタブ。
 // 結果/直前情報/モータ情報/AI予想の各タブは、それぞれのタブ内で同種の情報を
@@ -52,6 +52,8 @@ const PRE_RACE_TOOLS_HIDDEN_TABS = [
   SONAR_RACE_TAB,
   "oddsList",
   "meet",
+  // 会場タブは枠番別傾向をタブの中に持つ（オーナー 2026-12-15）。下に出走表・枠番傾向を重ねない
+  "venue",
 ];
 
 function PredictionPanel({
@@ -82,11 +84,8 @@ function PredictionPanel({
   const tabRequests = useTabRequests(navigate);
   const { sixBoatPeriod, setSixBoatPeriod } = useSixBoatPeriod(analysisRaceId);
   const aiCopy = useAiCopyToast({ analysisRaceId, t, i18n, navigate });
-  // 結果確定後の共有文に使う、1着の艇の進入コース（早期 return より前に呼ぶ。フックの順序の規則）
-  const winnerCourse = useRaceWinnerCourse(
-    selectedRace?.id,
-    Boolean(prediction?.result?.finished),
-  );
+  const exhibited = useIsExhibited(analysisRaceId);
+  const outerAlertBoats = useOuterAlertBoats(analysisRaceId);
 
   if (!prediction && !isAnalyzing) return null;
 
@@ -96,16 +95,13 @@ function PredictionPanel({
 
   const raceDate = resolveRaceDate(date, selectedRace);
   const flags = deriveRaceFlags(prediction, status);
-  const inCautionShare = isInCautionEnabled();
   const shareTitle = buildShareTitle({
     isFinished: flags.isFinished,
-    inCautionShare,
     venueName,
     selectedRace,
     raceDate,
     isCancelled: flags.isCancelled,
     prediction,
-    winnerCourse,
     t,
   });
 
@@ -131,11 +127,13 @@ function PredictionPanel({
     ...aiCopy,
     ...flags,
     t,
+    lang: i18n.resolvedLanguage,
     prediction,
     selectedRace,
     venueCode,
     venueName,
     analysisRaceId,
+    outerAlertBoats,
     sixBoatPeriod,
     setSixBoatPeriod,
     officialUrl: buildOfficialUrl(venueCode, raceDate, selectedRace),
@@ -146,9 +144,14 @@ function PredictionPanel({
     showPreRaceAnalysisTools:
       !PRE_RACE_TOOLS_HIDDEN_TABS.includes(activeMainTab),
     shareTitle,
-    inCautionShare,
   };
-  return <PredictionPanelBody c={{ ...ctx, tabs: buildMainTabs(ctx) }} />;
+  // 展示が済んで結果が出るまで、直前情報タブに「展示済」の印を出す（ST・展示タイムの場所の目印。オーナー 12/16 案2）
+  const tabs = buildMainTabs(ctx).map((tab) =>
+    tab.id === "beforeInfo" && exhibited && !flags.isFinished
+      ? { ...tab, badge: t("raceTabs.exhibitedBadge") }
+      : tab,
+  );
+  return <PredictionPanelBody c={{ ...ctx, tabs }} />;
 }
 
 export default PredictionPanel;

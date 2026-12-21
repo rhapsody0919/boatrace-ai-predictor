@@ -30,7 +30,8 @@
 .rwit-chip.is-active {
   background: var(--brand-accent-primary);
   border-color: var(--brand-accent-primary);
-  color: var(--color-white);
+  /* 白の字はダークの金（gold-500）の地で比 2.42 だった。金の地の字はほかの部品と同じ面の色（実測 2026-12-08） */
+  color: var(--surface-card);
   font-weight: var(--font-weight-bold);
 }
 
@@ -48,28 +49,21 @@
 }
 
 .rwit-boat-chip.is-active {
-  border-color: transparent;
+  color: var(--text-primary);
   font-weight: var(--font-weight-bold);
-  /* 1号艇（白）が背景と同化しないよう境界を明瞭にする */
-  box-shadow: inset 0 0 0 1px var(--border-hairline);
 }
 
-.rwit-boat-chip-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.4em;
-  height: 1.4em;
-  border-radius: var(--radius-full);
-  background: var(--surface-page);
-  font-weight: var(--font-weight-bold);
-  flex-shrink: 0;
+/* キーボードの焦点は札の内側の2色の輪（今節の調子の札と同じ）。外側の線は選んだ印（.ind-selected-chip）だけが使い、
+   焦点で同じ形の輪を2つ並べて色だけで分けることにしない（ファン評価 12/8 の P2） */
+.rwit-boat-chip:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--brand-accent-primary),
+    inset 0 0 0 4px var(--surface-card);
 }
 
-/* 選んだチップの艇番の丸は、艇の文字色で塗って数字を白黒の反対にする（色は JSX の style で渡す。BOA-693） */
-.rwit-boat-chip.is-active .rwit-boat-chip-num {
-  background: var(--rwit-chip-num-bg);
-  color: var(--rwit-chip-num-fg);
+/* 透明の線にしておくと、ハイコントラスト表示（forced-colors。box-shadow は描かれない）でだけ焦点の線が出る */
+.rwit-boat-chip:focus-visible:not(.ind-selected-chip) {
+  outline: 2px solid transparent;
 }
 
 .rwit-boat-chip-name {
@@ -282,6 +276,50 @@
   padding: var(--spacing-1) 0;
 }
 
+/* 決まり手傾向の全国の割合の目印（M2、オーナー承認 2026-12-11）。地と棒のどちらの上でも見える本文の色の細い縦の線 */
+/* 線を棒の上下へはみ出させるので、この箱だけ切り取りを外す（塗りは自前で角を丸める） */
+.rwit-bar-track--marked {
+  overflow: visible;
+}
+
+.rwit-bar-fill--min-px {
+  min-width: 3px;
+}
+
+.rwit-bar-national {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-primary);
+  /* 地の色の縁で、金・茶の塗りの上でも浮かせる */
+  box-shadow: 0 0 0 1px var(--surface-card);
+}
+
+.rwit-national-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-left: var(--spacing-2);
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.rwit-national-legend-mark {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  background: var(--text-primary);
+}
+
+.rwit-national-value {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
+
 .rwit-tech-label {
   font-size: var(--font-size-sm);
   overflow: hidden;
@@ -346,6 +384,9 @@
   font-size: var(--font-size-xs);
   border-radius: var(--radius-sm);
   min-width: 42px;
+  /* 進入コースは艇の色でなく色の無い数字（決まり7）。値のセルの箱と見分けるよう、見出しは地の上の数字にする */
+  background: transparent;
+  color: var(--text-primary);
 }
 
 .rwit-grid-cell {
@@ -392,7 +433,7 @@
 .rwit-grid-n.is-small-sample {
   /* 走数の少ない値は灰（ST考察と同じ。注意の黄は金に見え、最良と読まれた。
      2026-10-03 ユーザー判断 BOA-711 U5） */
-  color: var(--text-secondary);
+  color: var(--text-muted);
   /* ダークでは灰と白の差が小さいので、太さも落として区別する（#1218 ファン評価2周目） */
   font-weight: var(--font-weight-normal);
 }
@@ -406,6 +447,8 @@
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
   line-height: 1.1;
+  /* 「24走中」を「24走／中」と語の途中で折らない（狭い列で起きた。2026-12-12） */
+  white-space: nowrap;
 }
 
 .rwit-grid-empty {
@@ -418,6 +461,17 @@
 @media (max-width: 480px) {
   .rwit-grid-course-th {
     min-width: 38px;
+  }
+
+  /* 走数を折らない分の幅を、セルの左右の隙間と行の札の右の余白で空ける。375px で3つの指標のタブとも横にあふれない
+     （空けないと「⚠100.0」の並ぶ2連対率・3連対率のタブで 398px／345px。札を折る案は「全期／間」と語の途中で折れた。
+     e2e/waku-grid-runs-fit.spec.js、2026-12-12） */
+  .rwit-grid-cell {
+    padding: 1px 0;
+  }
+
+  .rwit-grid-label-th {
+    padding-right: 2px;
   }
 
   .rwit-grid-cell-button {
@@ -434,7 +488,7 @@
 /* 今日その選手が入る枠の列を明示する。艇番の下に小さく印を出す */
 .rwit-grid-course-th.is-today {
   /* 見出しも列のセルと同じく点線にする。金の枠は「6艇で最良」の印と同じに見えた
-     （#1218 ファン評価3周目）。見出しは艇色の地なので本文色の点線 */
+     （#1218 ファン評価3周目）。見出しは色の無い地なので本文色の点線 */
   outline: 2px dashed var(--text-primary);
   outline-offset: -3px;
 }
@@ -513,6 +567,78 @@ thead .rwit-today-label-th {
   border-top: var(--border-width-1) solid var(--border-hairline);
 }
 
+/* 全国の同じコースの行（比べる相手。部品 R-31）。本人の「直近3期」の直下に、弱い字・字下げで1組に見せる。
+   上の線は付けず、次の本人の行との間にだけ線を引く */
+.rwit-today-national + .rwit-today-row .rwit-today-label-th,
+.rwit-today-national + .rwit-today-row .rwit-today-metric-td,
+.rwit-today-national + .rwit-today-row .rwit-today-n-td {
+  border-top: var(--border-width-1) solid var(--border-hairline);
+}
+
+.rwit-today-national .rwit-today-label-th,
+.rwit-today-national .rwit-today-metric-td {
+  padding-top: 0;
+}
+
+/* 全選手の行は背景を変え、本人の行と型を分ける（ファン評価 12/07 G1-1・G1-2） */
+.rwit-today-national > *,
+.rwit-grid-national-row > * {
+  background: var(--surface-page);
+}
+
+.rwit-today-national-label {
+  display: block;
+  padding-left: var(--spacing-3);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.rwit-today-national-value {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 全コース表の足の全国の行（部品 R-32）。本人のセルより弱く、上に区切りの線 */
+.rwit-grid-national-row th,
+.rwit-grid-national-row td {
+  border-top: var(--border-width-1) solid var(--border-hairline);
+  padding-top: var(--spacing-2);
+  padding-bottom: var(--spacing-3);
+}
+
+.rwit-grid-national-cell {
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 値と母数を本人のセルと同じく縦に積む（375px で6列が横にあふれないよう、横に並べない） */
+.rwit-grid-national-cell .rwit-grid-value,
+.rwit-grid-national-cell .rwit-grid-n {
+  display: block;
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-normal);
+}
+
+/* 全選手の母数「8.2万」は1行のまま（375px で「(n=8.2」「万)」と折れた） */
+.rwit-grid-national-cell .rwit-grid-n {
+  white-space: nowrap;
+}
+
+/* 想定コースの表の札「全選手の1コース（直近3期）」は折ってよい。1行のままだと見出しの列が広がり、
+   375px で「2連対率」「3連対率」の見出しが2行に折れた（ファン評価 12/07 2周目） */
+.rwit-today-national-label {
+  white-space: normal;
+  max-width: 7.5em;
+}
+
+/* 札「全選手（直近3期）」は2行に折ってよい（見出しの列を広げない） */
+.rwit-grid-national-row .rwit-grid-label-th {
+  white-space: normal;
+}
+
 /* 行ごと押せる見た目にはせず、行ラベルだけをボタンにする。表の数字の上に
    ボタンの枠が重なると数字が読みにくくなるため（モバイル390px） */
 .rwit-today-label-button {
@@ -561,7 +687,7 @@ thead .rwit-today-label-th {
 .rwit-today-n-td.is-small-sample {
   /* 走数の少ない値は灰（ST考察と同じ。注意の黄は金に見え、最良と読まれた。
      2026-10-03 ユーザー判断 BOA-711 U5） */
-  color: var(--text-secondary);
+  color: var(--text-muted);
   /* ダークでは灰と白の差が小さいので、太さも落として区別する（#1218 ファン評価2周目） */
   font-weight: var(--font-weight-normal);
 }
@@ -573,6 +699,12 @@ thead .rwit-today-label-th {
 
 .rwit-today-empty {
   color: var(--text-secondary);
+}
+
+/* 全選手の行の取得失敗の文（4列にまたがる1つのセル）は折ってよい。セルが nowrap のままだと
+   1行で約290px になり、320px で表が 329px まで広がって横スクロールが出た */
+.rwit-today-national .rwit-today-empty {
+  white-space: normal;
 }
 
 /* 全コース比較の折りたたみ。既定で開かないのは、今日のコースが埋もれるのを

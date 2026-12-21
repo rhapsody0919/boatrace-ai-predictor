@@ -2,8 +2,11 @@
  * RaceBeforeInfoTab の「展示情報」表の下の注記・出典。
  * RaceBeforeInfoTab.jsx から移しただけ（出力は変えない）。
  */
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { movedBoatsOf } from "../../pure/exhibitionCourse.js";
 import InlineFetchError from "../InlineFetchError";
+import TermHintButton from "./TermHintButton.jsx";
 import { originalExhibitionKindLabels, toNumber } from "./raceIndicators";
 import { formatCapturedAtJst } from "../../utils/formatters";
 
@@ -91,6 +94,25 @@ function SourceBlock({
   );
 }
 
+/**
+ * 展示情報の表の見出し。集計期間（表の下の 💡 の注）と金の枠・⚠の凡例を、見出しの「?」でも読めるようにする
+ * （plan.md §14。オーナー 2026-12-15「直前情報タブで、文字が多い」）。文は変えない。表の下の段落は、それを読む既存の
+ * 試験を「?」から読む形に直した後の PR で外す（1つの PR の5ファイルの線に収めるため3本に分けた）
+ */
+export function DetailTableHeading({ noMeetComparison }) {
+  const { t } = useTranslation();
+  return (
+    <h3 className="rbi-heading">
+      {t("beforeInfo.detailTableTitle")}
+      <TermHintButton
+        termKey="beforeInfoDetailTable"
+        period={t("beforeInfo.detailTableNote")}
+        explanation={t(noMeetComparison ? "beforeInfo.bestLegendNoMeet" : "beforeInfo.bestLegend")}
+      />
+    </h3>
+  );
+}
+
 export default function RaceBeforeInfoTabNotes({
   entryWeights,
   sortedPlayers,
@@ -98,7 +120,6 @@ export default function RaceBeforeInfoTabNotes({
   onRetryEntryWeights,
   showPreExhibitionNote,
   showTurnTimeNote,
-  noMeetComparison,
   exhibitionCourseOutOfRange,
   hasOriginalExhibitionSource,
   hasExhibitionCourseSource,
@@ -125,15 +146,15 @@ export default function RaceBeforeInfoTabNotes({
           ※ {t("beforeInfo.turnTimeVenueNote")}
         </p>
       )}
-      <p className="rbi-note">💡 {t("beforeInfo.detailTableNote")}</p>
-      {/* 金枠と⚠の意味（PR #1193 ファン評価1周目: 件数が少なくて金枠を外したことが読めなかった） */}
-      <p className="rbi-note">
-        {t(
-          noMeetComparison
-            ? "beforeInfo.bestLegendNoMeet"
-            : "beforeInfo.bestLegend",
-        )}
-      </p>
+      {/* 金の枠の意味は1行だけ表の下に残す（入口が見出しの「?」だけだと、金の無い行を付け忘れと読む。ファン評価 2026-12-15） */}
+      <p className="rbi-note" data-testid="rbi-best-legend-line">{t("beforeInfo.bestLegendLine")}</p>
+      {/* 展示進入が枠なりでないとき（前付けなど）、見方の記事へつなぐ（ご意見 2026-12-15）。記事の節は見出しの名で案内する */}
+      {movedBoatsOf(analysis.motorMaintenance).length > 0 && (
+        <p className="rbi-note" data-testid="rbi-entry-moved-note">
+          {t("beforeInfo.entryMovedNote")}
+          <Link to="/blog/course-prediction-tips">{t("beforeInfo.entryMovedLink")}</Link>
+        </p>
+      )}
       {exhibitionCourseOutOfRange && (
         <p className="rbi-note" data-testid="exhibition-course-out-of-range">
           {t("beforeInfo.exhibitionCourseOutOfRange")}

@@ -19,27 +19,16 @@ import {
   SCORE_POINTS,
 } from "../pure/seriesPoints.js";
 import { finishPositionOf } from "../pure/basicInfoStats.js";
+import { isOutOfScopeMeetTitle, MEET_PAGE_GRADES } from "../pure/meetPageScope.js";
 
-/** 節ページの対象グレード */
-export const MEET_PAGE_GRADES = ["SG", "G1", "G2"];
+// 対象の節の判定は src/pure/meetPageScope.js（api の head の材料も使う）。呼び手のためにここからも出す
+export { isOutOfScopeMeetTitle, MEET_PAGE_GRADES };
 
 /**
  * 予選最終日の `series_day`。2025-12〜2026-09 の通常の SG/G1/G2 の節では
  * 予選最終日が4日目・準優が5日目だった（design-reviewer 指摘1の対応、spec FR-1.4）
  */
 export const PRELIM_FINAL_SERIES_DAY = 4;
-
-/**
- * 通常の得点率の節ではない開催（spec FR-1.8）。グランプリはトライアルとシリーズが
- * 同居して優勝戦が2本、クイーンズクライマックスは予選の種別に「予選」が付かない、
- * トーナメントは準優が無い。混ぜて順位・ボーダーを出すと誤った案内になる
- */
-const OUT_OF_SCOPE_TITLE = /グランプリ|クイーンズクライマックス|トーナメント/;
-
-export function isOutOfScopeMeetTitle(title) {
-  if (!title) return false;
-  return OUT_OF_SCOPE_TITLE.test(String(title).normalize("NFKC"));
-}
 
 /**
  * 順延で節の予定の最終日より後に走る日を、同じ節とみなす日数（seriesCoveringDate）。

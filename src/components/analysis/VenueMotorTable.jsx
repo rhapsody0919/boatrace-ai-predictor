@@ -78,7 +78,7 @@ function MotorTableHead({ t, sortKey, setSortKey, fromPretest, userHeader }) {
   );
 }
 
-function MotorRateCell({ r, t, maxRate, best }) {
+function MotorRateCell({ r, t, maxRate }) {
   return (
     <td className="vmr-rate">
       {r.top2Rate === null ? (
@@ -88,7 +88,6 @@ function MotorRateCell({ r, t, maxRate, best }) {
           value={r.top2Rate}
           max={maxRate}
           fill={NEUTRAL_FILL}
-          best={best.has(r.motorNumber)}
           label={formatMotorRate(r.top2Rate)}
         />
       )}
@@ -103,7 +102,7 @@ function MotorRateCell({ r, t, maxRate, best }) {
   );
 }
 
-function MotorRow({ r, t, localize, venue, maxRate, best }) {
+function MotorRow({ r, t, localize, venue, maxRate }) {
   return (
     <tr>
       <td className="vmr-rank">{r.rank ?? dash}</td>
@@ -120,7 +119,7 @@ function MotorRow({ r, t, localize, venue, maxRate, best }) {
           r.motorNumber
         )}
       </td>
-      <MotorRateCell r={r} t={t} maxRate={maxRate} best={best} />
+      <MotorRateCell r={r} t={t} maxRate={maxRate} />
       <td>{r.finalCount ?? dash}</td>
       <td>{r.championshipCount ?? dash}</td>
       <td>{r.pretestTime === null ? dash : r.pretestTime.toFixed(2)}</td>
@@ -143,7 +142,6 @@ function MotorTableWrapper({
   venue,
   rows,
   maxRate,
-  best,
   scroll,
   sortKey,
   setSortKey,
@@ -184,7 +182,6 @@ function MotorTableWrapper({
                 localize={localize}
                 venue={venue}
                 maxRate={maxRate}
-                best={best}
               />
             ))}
           </tbody>

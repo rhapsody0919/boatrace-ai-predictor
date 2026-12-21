@@ -34,6 +34,25 @@
   }
 }
 
+/* PC（1200px 以上）は2列（オーナー承認 2026-12-10）。3列（カード約350px）だと出走表が @container の詰めに入り
+   10px になり、PC の字の段（13px 未満を使わない、2026-12-09）を守れない。2列でカード約540〜590px、表は 14px */
+@media (min-width: 1200px) {
+  .venue-race-list-container .race-grid {
+    /* 本文は 1088〜1200px なので 480px の下限で2列になる（3列には 1472px 要る）。件数で変わるので固定の列の数でなく auto-fit */
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+  }
+
+  /* 表の部品（RaceCardDataTable.css）は PC で 13px に留める（他の画面の狭いカード向け）。このページはカードが広いので
+     PC の注（14px）に戻し、名前の行の直書き（10.5px）も同じ大きさへ */
+  .venue-race-list-container .rcdt-table {
+    --font-size-xs: var(--font-size-pc-note);
+  }
+
+  .venue-race-list-container .rcdt-table .rcdt-name-th {
+    font-size: var(--font-size-pc-note);
+  }
+}
+
 @media (max-width: 480px) {
   .venue-race-list-container .race-grid {
     grid-template-columns: 1fr;
@@ -163,4 +182,238 @@
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
   line-height: 1.7;
+}
+
+/* 左の面（.venue-pc）が無いときの箱は、並びに効かない（幅をまたいでも本文を付け直さないための同じ木。VenueRaceListPageView.jsx） */
+.venue-pc-flat,
+.venue-pc-flat__main {
+  display: contents;
+}
+
+/* PC の配置（pc-zero 3/5、2026-12-05 オーナー承認の見本）。1440px 以上は 左 248px（この日の12R の面）＋本文（1088〜1200px）、
+   中身の幅は min(画面−80px, 1472px)（レース詳細と同じ）。本文の上限 1200px は保つ。1439px 以下は今の1本の列のまま */
+@media (min-width: 1440px) {
+  .venue-race-list-page:has(.venue-pc),
+  .venue-race-list-page.is-loading,
+  html body.venue-pc-header .header-content {
+    max-width: min(calc(100vw - 80px), 1472px);
+  }
+
+  .venue-race-list-page:has(.venue-pc),
+  .venue-race-list-page.is-loading {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* 左の面（この日の12R）がある間は、見出しの 1R〜12R のボタンを出さない（同じ12行が2回並ぶ。オーナー承認 2026-12-07）。
+     body の印 venue-pc-header は左の面を描くときだけ付く（VenueRaceListPageView.jsx）。1439px 以下は帯として残す（#4367） */
+  html body.venue-pc-header .venue-meet-heading__races {
+    display: none;
+  }
+
+  .venue-pc {
+    display: grid;
+    grid-template-columns: 248px minmax(1088px, 1200px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .venue-pc__main {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  /* 左の面は aside ごと貼り付ける（中の要素の sticky は、親が中身と同じ高さで効かない） */
+  .venue-pc__rail {
+    grid-column: 1;
+    position: sticky;
+    top: 64px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 76px);
+    overflow-y: auto;
+  }
+}
+
+/* 今節のモーター: 1200px 以上は表を中身の幅、推移の図を残りに横に並べる。
+   前は左の面（.venue-pc）の下だけに効き、開催の無い日と 1200〜1439px は表と図が縦に積まれて右半分が空いていた（オーナー承認 2026-12-11） */
+@media (min-width: 1200px) {
+  .venue-race-list-container .vmm-card > .vmm-pair {
+    display: grid;
+    grid-template-columns: fit-content(760px) minmax(320px, 1fr);
+    gap: 24px;
+    align-items: start;
+    max-width: none;
+  }
+
+  .venue-race-list-container .vmm-pair > * {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* 表は19〜44機で縦に長く、図は縦が固定。図の列を貼り付け、表を下へ追う間ずっと隣に見せる（上端は .venue-pc__rail と同じ 64px） */
+  .venue-race-list-container .vmm-pair > :last-child {
+    position: sticky;
+    top: 64px;
+  }
+}
+
+.vpc-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vpc-rail__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.vpc-rail__title small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.vpc-rail__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+}
+
+.vpc-rail__list li + li {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.vpc-rail__row {
+  display: grid;
+  /* 最初の列（「12R」太字 15px で約27px）は 2.4em。3em だと節の名前の列が狭く「ウインウイン５」が2行に割れた（visual-designer 2026-12-13） */
+  grid-template-columns: 2.4em 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.vpc-rail__row:hover {
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.vpc-rail__no,
+.vpc-rail__state {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 節の名前は「…」で省かず、幅に収まらなければ折り返して全文を見せる（1440px 以上で「ウインウイン５」が 3px 切れていた） */
+.vpc-rail__stage {
+  min-width: 0;
+  font-size: 13px;
+  /* それでも入らない名前は折り返す。2行の行だけが膨らまないよう行の高さを詰める */
+  line-height: 1.25;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.vpc-rail__state small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.vpc-rail__row.is-done {
+  color: var(--text-secondary);
+}
+
+.vpc-rail__row.is-done .vpc-rail__no,
+.vpc-rail__row.is-done .vpc-rail__state {
+  font-weight: 400;
+}
+
+.vpc-rail__row.is-next {
+  box-shadow: inset 3px 0 0 var(--brand-accent-primary);
+}
+
+/* 会場の要約は左の面では1コース1着率の1文だけ（決まり手の長文と節へのリンクは本文のコース別の節に任せる。審査 P2） */
+.vpc-rail__summary {
+  padding: 10px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.vpc-rail__summary .venue-summary-lines,
+.vpc-rail__summary p {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.vpc-rail__summary .venue-summary-lines__techniques,
+.vpc-rail__summary .venue-race-list__course-link {
+  display: none;
+}
+
+/* 面が溢れても見えるよう下端に貼り付ける */
+.vpc-rail__feedback {
+  position: sticky;
+  bottom: 0;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--brand-accent-primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  box-shadow: 0 -6px 8px var(--surface-page);
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* pc-zero 5/5（案A）: 1200〜1439px は見出しの 1R〜12R をそのまま帯に使い、要約は1行目だけ、ご意見は見出しの行の右（戻るのリンクの左）の札。
+   印（body の venue-band-page）は VenueBandFeedback が付ける */
+@media (min-width: 1200px) and (max-width: 1439px) {
+  body.venue-band-page .site-fb-btn {
+    display: none;
+  }
+
+  body.venue-band-page .venue-summary-lines__techniques {
+    display: none;
+  }
+
+  .venue-race-list-container .page-header .venue-band-fb {
+    min-height: 32px;
+    margin-left: auto;
+    padding: 0 12px;
+    border: 1px solid var(--brand-accent-primary);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    color: var(--brand-accent-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+/* PC（1200px 以上）の左の面の補足の字（「右は締切の時刻…」・決まり手）を、字の下限の 13px にする
+   （--font-size-2xs は PC で 13px。オーナー承認 2026-12-09 の字の段、12/12 の PC の測り直し） */
+@media (min-width: 1200px) {
+  .vpc-rail__title small,
+  .vpc-rail__state small {
+    font-size: var(--font-size-2xs);
+  }
 }

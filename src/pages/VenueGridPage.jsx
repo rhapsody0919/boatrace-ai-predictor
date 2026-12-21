@@ -3,7 +3,7 @@
  * 本日（`/`）と過去日付（`/races/:date`）の両方で使う。
  * 24会場を固定グリッドで表示し、各会場カードから会場別レース一覧へ遷移する。
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import Header from "../components/Header";
@@ -27,12 +27,18 @@ import { getLanguage } from "../config/languages";
 import { getTopPageMeta } from "../utils/pageMeta";
 import { formatDate } from "../utils/formatters";
 import { getTodayJST } from "../utils/dateUtils";
+import {
+  getDateListBreadcrumbItems,
+  getDateListMeta,
+  isFutureRaceDate,
+} from "../pure/pageHead.js";
 import { computeNextOpenDates } from "../utils/nextOpenDate";
 import SiteUpdatesBanner from "../components/siteUpdates/SiteUpdatesBanner";
 import "./VenueGridPage.css";
 // 過去日付ビューのレイアウト（.race-detail-page/.page-header/.back-link等）は
 // 旧RaceDetail.jsxのスタイルを流用する
 import "./RaceDetail.css";
+import AdSlot from "../components/AdSlot";
 import {
   TodayVenuesSection,
   HomeBlogSection,
@@ -96,6 +102,23 @@ function useTodayVenues() {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // 開いたまま日付をまたぐと、前日の応答が state に残る。JST の日付が変わったら取り直す
+  const fetchedDate = useRef(getTodayJST());
+  const refetchOnNewDay = useCallback(() => {
+    const today = getTodayJST();
+    if (today === fetchedDate.current) return;
+    fetchedDate.current = today;
+    fetchData();
+  }, [fetchData]);
+  useEffect(() => {
+    const id = setInterval(refetchOnNewDay, 60 * 1000);
+    document.addEventListener("visibilitychange", refetchOnNewDay);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refetchOnNewDay);
+    };
+  }, [refetchOnNewDay]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -197,9 +220,13 @@ function TodayVenueGridPage() {
           />
 
           {/* 何のサイトかを説明する本文と実績（集客レーン Phase3。検索向けにクロールできる本文として置く） */}
+          {/* 細いバナーは案内のリンクを全部通った後、説明の前（締切のレースへの通り道に入れない。オーナー 2026-12-07） */}
+          <AdSlot placement="homeMid" />
           <HomeAiIntro lastUpdated={lastUpdated} />
 
           <HomeBlogSection t={t} i18n={i18n} localize={localize} />
+          {/* 広告はページの一番下にだけ置く（オーナー 2026-12-06「日和の型」） */}
+          <AdSlot placement="homeEnd" />
         </main>
       </div>
 
@@ -215,23 +242,18 @@ function PastVenueGridPage({ date }) {
   // 時刻比較を有効にする（無効のままだと本日の未終了レースが「全レース終了」と
   // 誤表示される）。真に過去の日付ではnullのまま（時刻比較不要）
   const nowHHMM = useNowHHMM(date === getTodayJST());
-  // 「結果 昨日」「配当」等の検索の語を受ける（BOA-1723）。中身はページ下の全場の結果・配当の一覧。
-  // title・description は画面に出ないメタなので、会場ページと同じく例外1で検索の語を入れる
-  const title = `${formatDate(date)}の競艇結果・配当｜ボートレース全場の3連単・決まり手 - 龍神レーダー`;
-  const description = `${formatDate(date)}の競艇（ボートレース）全場のレース結果と配当の一覧。各レース場の1R〜12Rの3連単の組番・払戻金・人気・決まり手と、AI予想データを確認できます。`;
+  // title・description は生の head と同じ関数で組む（BOA-1723。本日・過去日は結果・配当、先の日は出走表）
   const canonical = `https://www.boat-ai.jp/races/${date}`;
-  useSocialMeta({ title, description, url: canonical });
+  const isFuture = isFutureRaceDate(date);
+  const meta = getDateListMeta(date);
+  useSocialMeta({ title: meta.title, description: meta.description, url: canonical });
 
-  const breadcrumbItems = [
-    { name: "ホーム", url: "/" },
-    { name: "過去のレース結果", url: "/races" },
-    { name: formatDate(date), url: `/races/${date}` },
-  ];
+  const breadcrumbItems = getDateListBreadcrumbItems("ホーム", date);
 
   return (
     <>
-      <title>{title}</title>
-      <meta name="description" content={description} />
+      <title>{meta.title}</title>
+      <meta name="description" content={meta.description} />
       <link rel="canonical" href={canonical} />
       <Header />
 
@@ -240,9 +262,16 @@ function PastVenueGridPage({ date }) {
         <div className="race-detail-container">
           <header className="page-header">
             <h1>📅 {formatDate(date)}</h1>
-            <Link to="/races" className="back-link">
-              ← 日付一覧に戻る
-            </Link>
+            {/* 先の日は過去のレース結果（/races）の下ではないので、パンくずと同じくホームへ戻す */}
+            {isFuture ? (
+              <Link to="/" className="back-link">
+                ← ホームに戻る
+              </Link>
+            ) : (
+              <Link to="/races" className="back-link">
+                ← 日付一覧に戻る
+              </Link>
+            )}
           </header>
 
           {loading ? (
@@ -258,8 +287,9 @@ function PastVenueGridPage({ date }) {
               <p>
                 {error === NO_DATA_ERROR ? "データが見つかりません" : error}
               </p>
-              <Link to="/races" className="btn-primary">
-                日付一覧に戻る
+              {/* 先の日は過去のレース結果（/races）へ結ばない（上の戻るリンク・パンくずとそろえる） */}
+              <Link to={isFuture ? "/" : "/races"} className="btn-primary">
+                {isFuture ? "ホームに戻る" : "日付一覧に戻る"}
               </Link>
             </div>
           ) : (

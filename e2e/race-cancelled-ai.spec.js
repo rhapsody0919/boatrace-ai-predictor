@@ -88,7 +88,7 @@ test.describe("中止確定レースでAI予想・AI用コピーを出さない�
     });
     await expect(page.locator(".ai-copy-btn-inline")).toBeVisible();
 
-    await page.locator(".race-tabs-btn", { hasText: "イン崩れ" }).click();
+    await page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]').click();
     await expect(page.locator(".in-caution-tab")).toBeVisible({
       timeout: 10000,
     });
@@ -114,7 +114,7 @@ test.describe("中止確定レースでAI予想・AI用コピーを出さない�
     await expect(page.getByText(COPY_LABEL)).toHaveCount(0);
 
     // タブは残す（他タブと扱いを揃える）
-    const aiTab = page.locator(".race-tabs-btn", { hasText: "イン崩れ" });
+    const aiTab = page.locator('.race-tabs-btn[data-tab-id="aiPrediction"]');
     await expect(aiTab).toBeVisible();
     await aiTab.click();
     await expect(page.getByTestId("ai-prediction-cancelled")).toHaveText(

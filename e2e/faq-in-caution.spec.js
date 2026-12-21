@@ -4,14 +4,14 @@ import { test, expect } from "./fixtures.js";
  * よくある質問の、イン崩れ注意度の公開の後の文（BOA-822 task 38、機能フラグの裏。?caution=1 で出す）。
  *   - 「展開予測の的中率は約79%」の問いと、展開予測・イン崩れ指数の違いの問いを出さない
  *   - 注意度の定義の問いと、成績ページへの案内を出す
- *   - タブの説明は「イン崩れ」、サービスの呼び名は「AI予想」を使わない
+ *   - 「AI予想」を使わない決まりは 2026-12-17 にオーナーが撤回（SEO で大事な語）。タブの説明も「AI予想」
  *   - 構造化データ（FAQPage）も画面と同じ問い
  *   - 2026-11-27 に公開（IN_CAUTION_PUBLIC = true）、クエリ無しでも新しい文
  */
 
 const faqText = (page) => page.locator("main, .faq-page, body").first();
 
-test("フラグの側: 展開予測の的中率と「AI予想」を出さず、注意度の定義と成績への案内を出す", async ({
+test("フラグの側: 展開予測の的中率を出さず、注意度の定義と成績への案内を出す", async ({
   page,
 }) => {
   await page.goto("/faq?caution=1");
@@ -21,7 +21,6 @@ test("フラグの側: 展開予測の的中率と「AI予想」を出さず、�
   const body = faqText(page);
   await expect(body).not.toContainText("79%");
   await expect(body).not.toContainText("展開予測");
-  await expect(body).not.toContainText("AI予想");
   await expect(page.getByText("イン崩れ注意度・分析について")).toBeVisible();
   await expect(page.getByRole("button", { name: "レースの分析を見る" })).toBeVisible();
 

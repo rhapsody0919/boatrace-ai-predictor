@@ -17,9 +17,9 @@ export const RETURN_EFFECT_LAST_DAY = 6;
 export const LEGACY = "legacy";
 /**
  * 受け付けの最後の日（JST の YYYY-MM-DD、含む）。過ぎたら新規の割り付けと return_effect_start を止め、既に入った端末の
- * return_effect だけ送る（分子と分母の期間をそろえる。data-scientist 2026-12-03）。null は未定（案内の公開の PR で決める。6週）
+ * return_effect だけ送る（分子と分母の期間をそろえる。data-scientist 2026-12-03）。公開 2026-12-06 から6週（42日）の最後の日
  */
-export const RETURN_INTAKE_END = null;
+export const RETURN_INTAKE_END = "2027-01-16";
 
 const OWN_KEYS = [FIRST_DAY_KEY, RETURN_CARD_KEY, RETURN_EFFECT_KEY];
 const LEGACY_KEYS = ["boatai:cookie-consent", "boatai:visited-before"];

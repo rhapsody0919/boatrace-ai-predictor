@@ -1,0 +1,37 @@
+/* レース詳細の会場タブの頭（見出しと会場ページへの入口、2026-12-15） */
+.race-venue-tab__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  margin: var(--spacing-3) 0 var(--spacing-4);
+}
+
+/* 外の h2 の光る字（グラデーション）を外す。会場タブの見出しはふつうの字（詳細度 0,2,1 で外の 0,1,1 に勝つ） */
+.race-venue-tab h2.race-venue-tab__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  -webkit-text-fill-color: currentColor;
+  animation: none;
+  font-size: var(--font-size-xl);
+  text-align: left;
+}
+
+.race-venue-tab__page {
+  color: var(--brand-accent-secondary);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  /* 押せる範囲を高さ 44px に（ファン評価 2026-12-15 の P2。文字1行分だと指で外した） */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--spacing-2);
+}
+
+.race-venue-tab > section,
+.race-venue-tab .venue-tendency-panel {
+  margin-bottom: var(--spacing-4);
+}

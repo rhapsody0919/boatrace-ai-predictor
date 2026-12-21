@@ -16,13 +16,19 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRaceAnalysisData } from "../../hooks/useRaceAnalysisData";
 import { useSixBoatCourseStats } from "../../hooks/useSixBoatCourseStats";
+import { useRacerRunRecords } from "../../hooks/useRacerRunRecords";
+import { useNigashiBaseline } from "../../hooks/useNigashiBaseline";
+import { buildNigeRows } from "./nigeRows.jsx";
 import { buildBasicIndicatorRows } from "./raceIndicators";
 import { trackEvent } from "../../utils/analytics";
 import TermHintButton from "./TermHintButton";
 import RaceGradeAdornment from "./RaceGradeAdornment";
 import { useRaceEntryFlyingRows } from "../../hooks/useRaceEntryFlyingRows";
+import { useInyaRacerIds } from "../../hooks/useInyaRacerIds.js";
 import { useCurrentMeetFlyingBoats } from "../../hooks/useCurrentMeetFlyingBoats";
 import InlineFetchError from "../InlineFetchError";
+import { useOuterAlertBoats } from "../../hooks/useOuterAlertBoats";
+import "./OuterAlertBadgeCard.css";
 import FavoriteStarButton from "../common/FavoriteStarButton.jsx";
 import BoatCompareTable from "../dataDisplay/BoatCompareTable";
 import { useRaceUrlState } from "./PredictionPanelState";
@@ -38,7 +44,7 @@ const nameParts = (name) =>
   ));
 
 // 選手名の見出し（2段目）
-function NameHeader({ p }) {
+function NameHeader({ p, alert }) {
   return (
     <>
       {/* 姓と名を別の塊にする。スマホでは2行に分け、名前の途中で
@@ -50,6 +56,9 @@ function NameHeader({ p }) {
       ) : (
         <span translate="no">{nameParts(p.name)}</span>
       )}
+      {/* 5号艇・6号艇アラートの艇。AI予想タブの表と同じ「アラート」の印（オーナー 12/20） */}
+      {/* i18n-allow: ja だけ（useOuterAlertBoats が ja のときだけ艇を返す） */}
+      {alert && <span className="oapc-alert-tag" data-testid={`drt-alert-${p.number}`}>アラート</span>}
       {p.racerId && (
         <div className="drt-name-favorite">
           <FavoriteStarButton
@@ -99,10 +108,12 @@ function GuideLinks({ deepLink }) {
 // 回収率は過去180日（docs/db-migration/029_race_analysis_rpc.sql）。既に札（row.note）を持つ行は替えない。
 // モーターは広い画面の名に「（過去90日）」があるので、短い名に切り替わる幅だけ出す
 const PERIOD_NOTES = {
-  winRate: { key: "dataTable.periodOfficial" },
+  // 公式の3行の窓（全国は直近6か月、当地は前々年の1月から）と「走数は載らない」は札でなく「?」へ（plan.md §14、
+  // 出典 docs/knowledge/data-definitions.md の official-data-spec 12/12。M2 タブの外）
+  winRate: { key: "dataTable.periodOfficial", hintKey: "winRateOfficial" },
   // 当地の下の差の読み方は、この表だけの当地の「?」へ（一覧カードの出走表は差を出さない）
-  localWinRate: { key: "dataTable.periodOfficial", hintKey: "localWinRateDiff" },
-  twoRate: { key: "dataTable.periodOfficial" },
+  localWinRate: { key: "dataTable.periodOfficial", hintKey: "localWinRateOfficial" },
+  twoRate: { key: "dataTable.periodOfficial", hintKey: "twoRateOfficial" },
   motor: { key: "dataTable.periodPast90", narrowOnly: true },
   form: { key: "dataTable.periodWinRateDiff" },
   st: { key: "dataTable.periodPast90" },
@@ -141,7 +152,11 @@ function LabelNote({ row }) {
 function RowLabel({ row, deepLink }) {
   const hintInNote = Boolean(row.note) && !row.noteNarrowOnly && !row.wrapNote;
   const hint = (
-    <TermHintButton termKey={row.hintKey ?? row.key} values={row.hintValues} />
+    <TermHintButton
+      termKey={row.hintKey ?? row.key}
+      values={row.hintValues}
+      period={row.hintPeriod}
+    />
   );
   return (
     <>
@@ -181,7 +196,38 @@ function RowLabel({ row, deepLink }) {
   );
 }
 
-function DataRaceTable({ raceId, prediction, venueCode }) {
+/**
+ * 取得失敗を「—」の羅列（データなし）に化けさせない帯（BOA-359）。想定コース1着率（直近3期）の失敗（BOA-1296 /code-review）は、
+ * その行を出すときだけ（出さない値の失敗を見せない。/my のスタート）
+ */
+function FetchErrorBands({ analysis, courseStats, shown }) {
+  const { t } = useTranslation();
+  const showCourse = courseStats.status === "error" && shown.some((row) => row.key === "expectedCourseWinRate");
+  return (
+    <>
+      {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
+      {showCourse && <InlineFetchError message={t("wakuInfo.sixBoat.fetchError")} onRetry={courseStats.reload} />}
+    </>
+  );
+}
+
+// 表の見出し。出所の区別・金の枠の意味・行の操作は「?」の中へ（plan.md §14、G1 束6 ④）
+function TableTitle({ loading }) {
+  const { t } = useTranslation();
+  return (
+    <h3 className="drt-title">
+      📋 {t("dataTable.title")}
+      <TermHintButton termKey="dataRaceTable" />
+      {loading && <span className="drt-loading-chip">{t("dataTable.loading")}</span>}
+    </h3>
+  );
+}
+
+/**
+ * mine: /my の部品「出走表」（src/components/my）。見出し・案内のリンクを出さず（部品の枠が見出しを持つ）、
+ * rowsFor で行を絞り・飾る（選んだ行・1〜3位の色）。レース詳細は渡さないので今のまま
+ */
+function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = (rows) => rows }) {
   const { t } = useTranslation();
   // 選んだ艇（?boat=）はほかのタブと同じ URL の値（BOA-492、オーナー 2026-11-23 承認の5）
   const { focusedBoat, handleFocusBoat } = useRaceUrlState();
@@ -191,6 +237,8 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
   // 同じ選手の F 持ちが表の側では分からなかった（BOA-638）
   const flyingRowByBoat = useRaceEntryFlyingRows(raceId);
   const currentMeetFlyingBoats = useCurrentMeetFlyingBoats(raceId);
+  // イン屋の札（出走6艇と同じ取得。このレースより前の走で判定）
+  const inyaIds = useInyaRacerIds(prediction?.allPlayers ?? [], raceId);
 
   // 当地勝率の下の「全国との差」（意味づけ）はこの表だけに出す。一覧カードの出走表は同じ行定義を使うので、
   // 各艇の選手に印を持たせて行へ渡す（行の文脈を増やさない）
@@ -203,6 +251,12 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
     venueCode,
     players,
   });
+  const recordsByRacer = useRacerRunRecords(
+    players.map((p) => p.racerId),
+    raceId,
+  );
+  const nigashiBaseline = useNigashiBaseline();
+  const alertBoats = useOuterAlertBoats(raceId);
   if (players.length === 0) return null;
 
   const deepLink = (tab) =>
@@ -210,56 +264,48 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
       ? `/winning-technique?venue_code=${venueCode}&race_id=${raceId}&tab=${tab}`
       : `/winning-technique?tab=${tab}`;
 
-  // 機力指数バッジ（BOA-265）: 個々の艇のモーターがどちら向きかを予告し、
-  // クリックで該当モーターのドリルダウン画面に直接遷移させる
-  const motorDeepLink = (motorNumber) =>
-    venueCode && raceId
-      ? `/winning-technique?venue_code=${venueCode}&race_id=${raceId}&tab=motor&motor=${motorNumber}`
-      : `/winning-technique?tab=motor`;
-
   const rows = buildBasicIndicatorRows({
     t,
     players,
     analysis,
     courseStats,
     pending: analysis.pending,
-    motorDeepLink,
     gradeBadge: (p) => (
       <RaceGradeAdornment
-        grade={p.grade}
+        grade={p.grade} racerId={p.racerId}
+        inya={Boolean(p.racerId) && inyaIds.has(`${raceId}:${p.racerId}`)}
         flyingRow={flyingRowByBoat?.get(p.number)}
         currentMeet={currentMeetFlyingBoats.has(p.number)}
       />
     ),
-  }).map((row) => withPeriodNote(t, row));
+  })
+    // 決まり手型の行は、1コースの逃げ率と2コースの逃がし率の2行に替える（オーナー 2026-12-15）
+    .flatMap((row) =>
+      row.key === "technique"
+        ? buildNigeRows({
+            t,
+            players,
+            recordsByRacer,
+            baseline: nigashiBaseline,
+            raceDate: raceId?.slice(0, 10),
+          })
+        : [row],
+    )
+    .map((row) => withPeriodNote(t, row));
+  const shown = rowsFor(rows);
 
   return (
-    <div className="data-race-table" id="data-race-table">
-      <h3 className="drt-title">
-        📋 {t("dataTable.title")}
-        {/* 出所の区別・金の枠の意味・行の操作は「?」の中へ（plan.md §14、G1 束6 ④） */}
-        <TermHintButton termKey="dataRaceTable" />
-        {analysis.loading && (
-          <span className="drt-loading-chip">{t("dataTable.loading")}</span>
-        )}
-      </h3>
+    <div className="data-race-table" id={mine ? undefined : "data-race-table"}>
+      {!mine && <TableTitle loading={analysis.loading} />}
 
-      {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
-      {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
-      {/* 想定コース1着率（直近3期）の取得失敗も「—」だけにしない（BOA-1296 /code-review） */}
-      {courseStats.status === "error" && (
-        <InlineFetchError
-          message={t("wakuInfo.sixBoat.fetchError")}
-          onRetry={courseStats.reload}
-        />
-      )}
+      <FetchErrorBands analysis={analysis} courseStats={courseStats} shown={shown} />
 
       <div className="drt-table-wrapper">
         <BoatCompareTable
           players={players}
-          rows={rows}
+          rows={shown}
           renderLabel={(row) => <RowLabel row={row} deepLink={deepLink} />}
-          renderName={(p) => <NameHeader p={p} />}
+          renderName={(p) => <NameHeader p={p} alert={alertBoats.includes(p.number)} />}
           selectedBoat={focusedBoat}
           onSelectBoat={handleFocusBoat}
         />
@@ -267,7 +313,7 @@ function DataRaceTable({ raceId, prediction, venueCode }) {
 
       {/* 画面に残すのは「結果を保証しない」の断りだけ。期間・出所は行の札、当地の差の読み方は当地の行の「?」 */}
       <p className="drt-note">{t("dataTable.tableDisclaimer")}</p>
-      <GuideLinks deepLink={deepLink} />
+      {!mine && <GuideLinks deepLink={deepLink} />}
     </div>
   );
 }

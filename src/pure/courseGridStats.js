@@ -117,6 +117,15 @@ export function getCourseRecentRuns(
 export const TODAY_METRICS = ["winRate", "top2Rate", "top3Rate"];
 
 /**
+ * 全選手の母数（数万走）を短く書く（ja「8.2万」、en「82K」）。375px で表の列を広げない（ファン評価 12/07 2周目）
+ * @param {number} n 走数
+ * @param {string} lang 言語（Intl のロケール）
+ * @returns {string}
+ */
+export const compactCount = (n, lang) =>
+  new Intl.NumberFormat(lang, { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
+/**
  * 今日の想定コース1本に絞って、行（期間・条件）× 3指標 + n を組み立てる（純関数）。
  *
  * 2026-09-24のユーザー判断で既定ビューをこれに変えた。6コース×1指標の表は

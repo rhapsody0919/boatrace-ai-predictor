@@ -2,22 +2,63 @@
   "schema": "content-pr-manifest/v1",
   "id": "suminoe-water-wind-guide",
   "kind": "revision",
-  "ticket": "BOA-1591",
+  "ticket": "owner-2026-12-07",
   "paths": [
+    "public/blog/suminoe-water-wind-guide.md",
     "src/data/blog-posts/suminoe-water-wind-guide.json"
   ],
   "files": {
-    "src/data/blog-posts/suminoe-water-wind-guide.json": "e106447bbe7566e9a30de080540635264b6db7340cb3d3be35858c5e7722fa90"
+    "public/blog/suminoe-water-wind-guide.md": "f45940a108449d2a8b0d262507c11b694691a5668faed9e8a909b3505ac15820",
+    "src/data/blog-posts/suminoe-water-wind-guide.json": "1b78994561eff4c0d3edfd430173dba5fa5326ae223809f29cafbe325c8deaeb"
   },
-  "content_sha256": "70d8ad78456f0ab7fcb13c886a65439663892eaf38aa95fb0aa84e69de550693",
-  "content_at": "2026-11-23T18:19:54+09:00",
+  "content_sha256": "9bf499dd6c12d85ea853a120b0803fec719e3362ba84a510e2167ee49c7577dd",
+  "content_at": "2026-12-07T04:15:49Z",
   "judgement_words": [],
   "reviews": [
-    { "role": "content-qa", "agent": "content-qa", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "70d8ad78456f0ab7fcb13c886a65439663892eaf38aa95fb0aa84e69de550693", "model": "claude-opus-5-5", "at": "2026-11-23T18:22:40+09:00" },
-    { "role": "wording-editor", "agent": "wording-editor", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "70d8ad78456f0ab7fcb13c886a65439663892eaf38aa95fb0aa84e69de550693", "model": "claude-opus-5-5", "at": "2026-11-23T18:21:45+09:00" },
-    { "role": "fan", "agent": "boatrace-fan-reviewer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "70d8ad78456f0ab7fcb13c886a65439663892eaf38aa95fb0aa84e69de550693", "model": "claude-opus-5-5", "at": "2026-11-23T18:22:50+09:00" },
-    { "role": "seo-marketer", "agent": "seo-marketer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "70d8ad78456f0ab7fcb13c886a65439663892eaf38aa95fb0aa84e69de550693", "model": "claude-opus-5-5", "at": "2026-11-23T18:21:40+09:00" }
+    {
+      "role": "content-qa",
+      "agent": "content-qa",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "9bf499dd6c12d85ea853a120b0803fec719e3362ba84a510e2167ee49c7577dd",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-07T04:37:49Z"
+    },
+    {
+      "role": "wording-editor",
+      "agent": "wording-editor",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "9bf499dd6c12d85ea853a120b0803fec719e3362ba84a510e2167ee49c7577dd",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-07T04:38:49Z"
+    },
+    {
+      "role": "fan",
+      "agent": "boatrace-fan-reviewer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "9bf499dd6c12d85ea853a120b0803fec719e3362ba84a510e2167ee49c7577dd",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-07T04:39:49Z"
+    },
+    {
+      "role": "seo-marketer",
+      "agent": "seo-marketer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "9bf499dd6c12d85ea853a120b0803fec719e3362ba84a510e2167ee49c7577dd",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-07T04:36:49Z"
+    }
   ],
-  "author": { "model": "claude-opus-5-5", "lane": "routine:seo-article" },
-  "created_at": "2026-11-23T18:23:30+09:00"
+  "author": {
+    "model": "claude-opus-5-5",
+    "lane": "marketing-lead"
+  },
+  "created_at": "2026-12-07T04:44:49Z"
 }

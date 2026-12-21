@@ -48,18 +48,22 @@ import { formatCapturedAtJst } from "../../utils/formatters";
 import { hasDistinctTurnTime } from "../../utils/turnTimeVenues";
 import { parseRaceId } from "../../utils/raceId";
 import { useBeforeInfoFetches } from "./RaceBeforeInfoTabFetch";
-import { buildExtraRows, hasNoMeetComparison } from "./RaceBeforeInfoTabRows";
+import { avgWithRuns, buildExtraRows, hasNoMeetComparison } from "./RaceBeforeInfoTabRows";
+import { buildReliabilityRows } from "./exhibitionReliabilityRows";
 import RaceBeforeInfoTabChart from "./RaceBeforeInfoTabChart";
 import RaceBeforeInfoTabWeather from "./RaceBeforeInfoTabWeather";
 import RaceBeforeInfoTabTable from "./RaceBeforeInfoTabTable";
-import RaceBeforeInfoTabNotes from "./RaceBeforeInfoTabNotes";
+import RaceBeforeInfoTabNotes, { DetailTableHeading } from "./RaceBeforeInfoTabNotes";
 import RaceBeforeInfoTabCards from "./RaceBeforeInfoTabCards";
+import RaceStartFormation from "./RaceStartFormation";
+import { exhibitionStartTimings, startFormationRows } from "./startFormation";
 
 /**
  * 今節展示情報に出すオリジナル展示の種別（BOA-473）。
  * 「展示情報」表の行（`raceIndicators.jsx` の `ORIGINAL_EXHIBITION_ROW_META`）と
  * 同じ4種で、ラベルだけ「今節◯◯」に変える
  */
+const MEET_ORIGINAL_GOLD_KEYS = new Set(["meetOriLap"]);
 const MEET_ORIGINAL_KINDS = Object.freeze([
   { kind: "一周", key: "meetOriLap", labelKey: "beforeInfo.rowMeetOriLap" },
   {
@@ -90,7 +94,7 @@ const meetOriginalValueFor = (p, kind, meetOriginal, meetTrendByRacer) => {
   if (series.length === 0) return null;
   return {
     prev: series[series.length - 1],
-    avg: series.reduce((sum, v) => sum + v, 0) / series.length,
+    avg: series.reduce((sum, v) => sum + v, 0) / series.length, n: series.length,
   };
 };
 
@@ -115,7 +119,7 @@ function renderMeetOriginalCell({
         {t("beforeInfo.prevAbbrev")} {v.prev.toFixed(2)}
       </span>
       <span className="drt-sub">
-        {t("beforeInfo.avgAbbrev")} {v.avg.toFixed(2)}
+        {avgWithRuns(t, v.avg, v.n)}
       </span>
     </span>
   );
@@ -127,8 +131,8 @@ function buildMeetOriginalRow({ kind, t, sortedPlayers, ...ctx }) {
   const anyValue = sortedPlayers.some((p) => valueFor(p) !== null);
   if (!anyValue) return null;
   // 前走の最良（どれもタイムで低いほど良い、2桁）に金枠。「今節展示」と同じ規則で、
-  // 比べた前走の値だけを囲む（2026-10-03 ユーザー判断、BOA-711）
-  const bestPrev = bestOf(
+  // 比べた前走の値だけを囲む（2026-10-03 ユーザー判断、BOA-711）。金は今節一周だけ（M 規則2、12/9、gold-best-of-six/in-db-result.md）
+  const bestPrev = !MEET_ORIGINAL_GOLD_KEYS.has(kind.key) ? new Set() : bestOf(
     sortedPlayers.map((p) => ({
       boat: p.number,
       value: p.racerId && p.motorNumber ? (valueFor(p)?.prev ?? null) : null,
@@ -199,6 +203,7 @@ function buildTableView(ctx) {
     scopedStatsByRacer,
     meetTrendByRacer,
     meetOriginal,
+    exhibitionReliability,
   } = ctx;
   const meetOriginalRows = buildMeetOriginalRows({
     t,
@@ -238,6 +243,7 @@ function buildTableView(ctx) {
       originalExhibition,
       entryWeights,
     }),
+    ...buildReliabilityRows({ t, raceId, sortedPlayers, runsByRacer: exhibitionReliability }),
     ...extraRows,
   ].map(markTurnRow(turnTimeDiffers));
   return {
@@ -284,6 +290,32 @@ function shouldShowPreExhibitionNote(analysis, entryWeights, isFinished) {
     !analysis.failed?.motorMaintenance &&
     !tiltPublished &&
     hasPreExhibitionWeight
+  );
+}
+
+/**
+ * スタート展示の並び（オーナー 2026-12-15「公式と同じように」）。結果タブの RaceStartFormation を使い回す。
+ * 公式の直前情報は艇ごとの表の右にスタート展示を置くので、表の後に置く。進入と展示ST が全ての艇で揃ったときだけ出す
+ */
+function ExhibitionFormation({ raceId, analysis, sortedPlayers }) {
+  if (isExhibitionCourseOutOfRange(raceId, analysis.motorMaintenance)) return null;
+  // 展示ST は金を付けない行（bestLegend）なので「最速」の札も付けない（ファン評価 2026-12-15）
+  const rows = startFormationRows(
+    exhibitionStartTimings(
+      analysis.motorMaintenance,
+      analysis.stPredictability,
+      sortedPlayers.map((p) => p.number),
+    ),
+  );
+  if (!rows) return null;
+  return (
+    <section className="rbi-card rbi-start-formation">
+      <RaceStartFormation
+        rows={rows.map((r) => ({ ...r, fastest: false }))}
+        titleKey="beforeInfo.startFormationTitle"
+        captionKey="beforeInfo.startFormationCaption"
+      />
+    </section>
   );
 }
 
@@ -334,6 +366,7 @@ function RaceBeforeInfoTab({
     scopedStatsByRacer: fetched.scopedStatsByRacer,
     meetTrendByRacer: fetched.meetTrendByRacer,
     meetOriginal: fetched.meetOriginal,
+    exhibitionReliability: fetched.exhibitionReliability,
   });
   const deepLink = makeDeepLink(venueCode, raceId);
 
@@ -351,8 +384,11 @@ function RaceBeforeInfoTab({
         analysis={analysis}
       />
 
+      {/* スタート展示の並びは展示の表の上（オーナー 2026-12-19） */}
+      <ExhibitionFormation raceId={raceId} analysis={analysis} sortedPlayers={sortedPlayers} />
+
       <section className="rbi-card">
-        <h3 className="rbi-heading">{t("beforeInfo.detailTableTitle")}</h3>
+        <DetailTableHeading noMeetComparison={view.noMeetComparison} />
         <RaceBeforeInfoTabTable
           sortedPlayers={sortedPlayers}
           rows={view.rows}
@@ -372,7 +408,6 @@ function RaceBeforeInfoTab({
             isFinished,
           )}
           showTurnTimeNote={view.showTurnTimeNote}
-          noMeetComparison={view.noMeetComparison}
           exhibitionCourseOutOfRange={view.exhibitionCourseOutOfRange}
           hasOriginalExhibitionSource={view.hasOriginalExhibitionSource}
           hasExhibitionCourseSource={view.hasExhibitionCourseSource}

@@ -5,19 +5,19 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3388,
-    "filesWithAccess": 348,
-    "tableReaders": 1021,
-    "tableWriters": 210,
-    "rpcCallers": 63,
-    "nameMentions": 298,
+    "sourceFiles": 3883,
+    "filesWithAccess": 378,
+    "tableReaders": 1110,
+    "tableWriters": 226,
+    "rpcCallers": 72,
+    "nameMentions": 350,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 26,
-    "unresolved": 39,
+    "notInSnapshot": 43,
+    "unresolved": 40,
     "parseErrors": 0,
-    "uncoveredFiles": 62
+    "uncoveredFiles": 89
   },
   "tables": {
     "accuracy_cache": {
@@ -701,7 +701,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/analogyDispatch.js:80",
+          "ref": "scripts/lib/analogyDispatch.js:99",
           "op": "select",
           "via": "client",
           "columns": [
@@ -781,7 +781,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:200",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:253",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:71",
-            "scripts/lib/analogyDispatch.js:80",
+            "scripts/lib/analogyDispatch.js:99",
             "scripts/lib/analogyV16Exhibition.js:251",
             "scripts/lib/analogyV16Exhibition.js:307",
             "scripts/maintenance/verify-analogy-v16.js:311",
@@ -801,7 +801,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:200",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:253",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:71",
-            "scripts/lib/analogyDispatch.js:80",
+            "scripts/lib/analogyDispatch.js:99",
             "scripts/lib/analogyV16Exhibition.js:251",
             "scripts/lib/analogyV16Exhibition.js:307",
             "scripts/maintenance/verify-analogy-v16.js:301",
@@ -897,8 +897,8 @@
       },
       "columnsNotInSnapshot": [],
       "mentions": [
-        "scripts/ml/analogy/v16_morning.py:259",
-        "scripts/ml/analogy/v16_morning.py:295"
+        "scripts/ml/analogy/v16_morning.py:288",
+        "scripts/ml/analogy/v16_morning.py:324"
       ],
       "external": [],
       "scrapeJobs": [
@@ -1491,13 +1491,41 @@
           ]
         },
         {
+          "ref": "scripts/lib/beforeinfoBackfill/io.js:57",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/beforeinfoBackfill/io.js:64",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "adjustment_weight",
+            "boat_number",
+            "exhibition_course",
+            "exhibition_time",
+            "is_absent",
+            "parts_changed",
+            "propeller_change",
+            "race_id",
+            "start_flag",
+            "start_timing",
+            "tilt",
+            "today_weight"
+          ]
+        },
+        {
           "ref": "scripts/lib/exhibitionJobParts.js:70",
           "op": "select",
           "via": "helper:upsertChangedRows",
           "columns": []
         },
         {
-          "ref": "scripts/lib/exhibitionRunForRaces.js:196",
+          "ref": "scripts/lib/exhibitionRunForRaces.js:212",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1505,6 +1533,12 @@
             "race_id",
             "start_timing"
           ]
+        },
+        {
+          "ref": "scripts/lib/outerAlertLive.js:43",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
         },
         {
           "ref": "scripts/lib/predictionRaceFetch.js:153",
@@ -1610,7 +1644,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/meetQueries2.js:157",
+          "ref": "src/services/meetQueries2.js:158",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1632,7 +1666,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/motorQueries6.js:120",
+          "ref": "src/services/motorQueries6.js:129",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1655,7 +1689,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries6.js:136",
+          "ref": "src/services/motorQueries6.js:145",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1669,7 +1703,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries7.js:114",
+          "ref": "src/services/motorQueries7.js:115",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1687,7 +1721,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries.js:35",
+          "ref": "src/services/raceQueries.js:36",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1697,13 +1731,13 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries.js:239",
+          "ref": "src/services/raceQueries.js:237",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries.js:288",
+          "ref": "src/services/raceQueries.js:286",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1729,7 +1763,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:188",
+          "ref": "src/services/raceQueries2.js:193",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1743,7 +1777,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries3.js:90",
+          "ref": "src/services/raceQueries3.js:91",
           "op": "select",
           "via": "client",
           "columns": [
@@ -1755,13 +1789,19 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries10.js:74",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/racerQueries2.js:202",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:331",
+          "ref": "src/services/racerQueries2.js:333",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -1779,13 +1819,13 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:25",
+          "ref": "src/services/racerQueries8.js:26",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:59",
+          "ref": "src/services/racerQueries8.js:67",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -1858,22 +1898,24 @@
             "scripts/analysis/verify-race-analysis-rpc.js:35",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
-            "scripts/lib/exhibitionRunForRaces.js:196",
+            "scripts/lib/beforeinfoBackfill/io.js:57",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "scripts/lib/exhibitionRunForRaces.js:212",
             "scripts/lib/sns/todayDigestStatus.js:39",
             "scripts/lib/snsTodayDigestV3.js:93",
             "scripts/maintenance/backfill-exhibition-by-race-id.js:48",
             "scripts/maintenance/verify-analogy-v16.js:318",
             "scripts/maintenance/verifyData/pre-race-parsers-scenes-5.js:247",
             "scripts/sns/pushSetsuKiryokuShortStore.js:120",
-            "src/services/meetQueries2.js:157",
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114",
-            "src/services/raceQueries.js:288",
-            "src/services/raceQueries.js:35",
-            "src/services/raceQueries2.js:188",
+            "src/services/meetQueries2.js:158",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
+            "src/services/motorQueries7.js:115",
+            "src/services/raceQueries.js:286",
+            "src/services/raceQueries.js:36",
+            "src/services/raceQueries2.js:193",
             "src/services/raceQueries2.js:66",
-            "src/services/raceQueries3.js:90",
+            "src/services/raceQueries3.js:91",
             "src/services/sherlockService.js:76"
           ],
           "writers": [],
@@ -1894,19 +1936,21 @@
             "scripts/analysis/verify-race-analysis-rpc.js:35",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
+            "scripts/lib/beforeinfoBackfill/io.js:57",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "scripts/lib/sns/todayDigestStatus.js:39",
             "scripts/lib/snsTodayDigestV3.js:93",
             "scripts/maintenance/verify-analogy-v16.js:318",
             "scripts/maintenance/verifyData/pre-race-parsers-scenes-5.js:247",
-            "src/services/meetQueries2.js:157",
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114",
-            "src/services/raceQueries.js:288",
-            "src/services/raceQueries.js:35",
-            "src/services/raceQueries2.js:188",
+            "src/services/meetQueries2.js:158",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
+            "src/services/motorQueries7.js:115",
+            "src/services/raceQueries.js:286",
+            "src/services/raceQueries.js:36",
+            "src/services/raceQueries2.js:193",
             "src/services/raceQueries2.js:66",
-            "src/services/raceQueries3.js:90",
+            "src/services/raceQueries3.js:91",
             "src/services/sherlockService.js:76"
           ],
           "writers": [],
@@ -1925,15 +1969,16 @@
             "scripts/analysis/verify-race-analysis-rpc.js:151",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
-            "scripts/lib/exhibitionRunForRaces.js:196",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "scripts/lib/exhibitionRunForRaces.js:212",
             "scripts/maintenance/verify-analogy-v16.js:318",
-            "src/services/meetQueries2.js:157",
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114",
-            "src/services/raceQueries2.js:188",
+            "src/services/meetQueries2.js:158",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
+            "src/services/motorQueries7.js:115",
+            "src/services/raceQueries2.js:193",
             "src/services/raceQueries2.js:66",
-            "src/services/raceQueries3.js:90",
+            "src/services/raceQueries3.js:91",
             "src/services/sherlockService.js:76"
           ],
           "writers": [],
@@ -1948,10 +1993,11 @@
           "readers": [
             "scripts/analysis/verify-race-analysis-rpc.js:35",
             "scripts/lib/analogyV16Exhibition.js:156",
-            "scripts/lib/exhibitionRunForRaces.js:196",
-            "src/services/raceQueries.js:288",
-            "src/services/raceQueries2.js:188",
-            "src/services/raceQueries3.js:90",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "scripts/lib/exhibitionRunForRaces.js:212",
+            "src/services/raceQueries.js:286",
+            "src/services/raceQueries2.js:193",
+            "src/services/raceQueries3.js:91",
             "src/services/sherlockService.js:76"
           ],
           "writers": [],
@@ -1964,70 +2010,75 @@
         },
         "tilt": {
           "readers": [
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
-            "src/services/raceQueries2.js:188"
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
+            "src/services/raceQueries2.js:193"
           ],
           "writers": [],
           "sql": []
         },
         "propeller_change": {
           "readers": [
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114"
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
+            "src/services/motorQueries7.js:115"
           ],
           "writers": [],
           "sql": []
         },
         "parts_changed": {
           "readers": [
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136",
-            "src/services/motorQueries7.js:114"
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145",
+            "src/services/motorQueries7.js:115"
           ],
           "writers": [],
           "sql": []
         },
         "adjustment_weight": {
           "readers": [
-            "src/services/motorQueries6.js:120",
-            "src/services/motorQueries6.js:136"
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "src/services/motorQueries6.js:129",
+            "src/services/motorQueries6.js:145"
           ],
           "writers": [],
           "sql": []
         },
         "today_weight": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
         },
         "prev_race_no": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
         },
         "prev_entry_course": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
         },
         "prev_start_timing": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
         },
         "prev_finish_rank": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
@@ -2039,7 +2090,7 @@
         },
         "updated_at": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": [
@@ -2049,7 +2100,8 @@
         "exhibition_course": {
           "readers": [
             "scripts/lib/analogyV16Exhibition.js:156",
-            "src/services/motorQueries6.js:120"
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
@@ -2057,16 +2109,17 @@
         "start_flag": {
           "readers": [
             "scripts/lib/analogyV16Exhibition.js:156",
-            "src/services/raceQueries.js:35",
-            "src/services/raceQueries2.js:188",
-            "src/services/raceQueries3.js:90"
+            "scripts/lib/beforeinfoBackfill/io.js:64",
+            "src/services/raceQueries.js:36",
+            "src/services/raceQueries2.js:193",
+            "src/services/raceQueries3.js:91"
           ],
           "writers": [],
           "sql": []
         },
         "prev_finish_mark": {
           "readers": [
-            "src/services/motorQueries6.js:120"
+            "src/services/motorQueries6.js:129"
           ],
           "writers": [],
           "sql": []
@@ -2079,12 +2132,13 @@
             "api/_lib/snsClaimCheckReaders.js:41",
             "scripts/lib/analogyV16Exhibition.js:156",
             "scripts/lib/analogyV16Exhibition.js:258",
+            "scripts/lib/beforeinfoBackfill/io.js:64",
             "scripts/lib/sns/todayDigestStatus.js:39",
             "scripts/lib/snsTodayDigestV3.js:93",
             "scripts/maintenance/verify-analogy-v16.js:318",
             "scripts/sns/pushSetsuKiryokuShortStore.js:120",
-            "src/services/motorQueries6.js:120",
-            "src/services/raceQueries2.js:188"
+            "src/services/motorQueries6.js:129",
+            "src/services/raceQueries2.js:193"
           ],
           "writers": [],
           "sql": []
@@ -2097,7 +2151,7 @@
         "scripts/maintenance/delete-phantom-races.js:86",
         "scripts/maintenance/fix-opening-day-race-id-date.js:72",
         "scripts/maintenance/fix-tsu-2025-12-02-date.js:45",
-        "scripts/ml/analogy/v16_morning.py:292"
+        "scripts/ml/analogy/v16_morning.py:321"
       ],
       "external": [],
       "scrapeJobs": [
@@ -2570,6 +2624,20 @@
             "race_id",
             "start_timing"
           ]
+        },
+        {
+          "ref": "scripts/lib/beforeinfoBackfill/io.js:70",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "course",
+            "exhibition_time",
+            "finish_raw",
+            "race_id",
+            "racer_id",
+            "weight"
+          ]
         }
       ],
       "writers": [],
@@ -2579,20 +2647,24 @@
       "columns": {
         "race_id": {
           "readers": [
-            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83"
+            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83",
+            "scripts/lib/beforeinfoBackfill/io.js:70"
           ],
           "writers": [],
           "sql": []
         },
         "boat_number": {
           "readers": [
-            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83"
+            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83",
+            "scripts/lib/beforeinfoBackfill/io.js:70"
           ],
           "writers": [],
           "sql": []
         },
         "racer_id": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:70"
+          ],
           "writers": [],
           "sql": []
         },
@@ -2612,7 +2684,9 @@
           "sql": []
         },
         "weight": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:70"
+          ],
           "writers": [],
           "sql": []
         },
@@ -2657,13 +2731,16 @@
           "sql": []
         },
         "exhibition_time": {
-          "readers": [],
+          "readers": [
+            "scripts/lib/beforeinfoBackfill/io.js:70"
+          ],
           "writers": [],
           "sql": []
         },
         "course": {
           "readers": [
-            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83"
+            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83",
+            "scripts/lib/beforeinfoBackfill/io.js:70"
           ],
           "writers": [],
           "sql": []
@@ -2691,7 +2768,8 @@
         },
         "finish_raw": {
           "readers": [
-            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83"
+            "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:83",
+            "scripts/lib/beforeinfoBackfill/io.js:70"
           ],
           "writers": [],
           "sql": []
@@ -3832,6 +3910,7 @@
         "scripts/analysis/analogy-finder-perrace/race_level.py:398",
         "scripts/analysis/analogy-finder-perrace/venue_magnitude.py:26",
         "scripts/analysis/boa845-axis-place/effect.py:98",
+        "scripts/analysis/stage1-condition-search/marks_run.py:513",
         "scripts/ml/analogy/make_treeshap_testdata.py:209",
         "scripts/ml/analogy/make_treeshap_testdata.py:214",
         "scripts/ml/analogy/perrace.py:53",
@@ -3839,6 +3918,13 @@
         "scripts/ml/analogy/tests/test_perrace.py:76",
         "scripts/ml/analogy/tests/test_perrace.py:77",
         "scripts/ml/analogy/tests/test_perrace.py:85",
+        "scripts/ml/outer_alert/dump_live_models.py:50",
+        "scripts/ml/outer_alert/predict.py:211",
+        "scripts/ml/outer_alert/predict.py:216",
+        "scripts/ml/outer_alert/predict.py:217",
+        "scripts/ml/outer_alert/predict.py:218",
+        "scripts/ml/outer_alert/tests/test_predict.py:90",
+        "scripts/ml/outer_alert/tests/test_predict.py:108",
         "scripts/ml/predict.py:26",
         "scripts/ml/predict_mycroft.py:30",
         "scripts/ml/predict_watson.py:26",
@@ -4240,7 +4326,7 @@
           "test": true
         },
         {
-          "ref": "src/services/meetQueries2.js:135",
+          "ref": "src/services/meetQueries2.js:136",
           "op": "select",
           "via": "client",
           "columns": [
@@ -4254,7 +4340,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries2.js:42",
+          "ref": "src/services/motorQueries2.js:46",
           "op": "select",
           "via": "client",
           "columns": [
@@ -4298,8 +4384,8 @@
             "scripts/lib/motorPretestJob.js:217",
             "scripts/lib/motorPretestJob.js:233",
             "scripts/maintenance/verify-pretest-row-pick.js:74",
-            "src/services/meetQueries2.js:135",
-            "src/services/motorQueries2.js:42",
+            "src/services/meetQueries2.js:136",
+            "src/services/motorQueries2.js:46",
             "src/services/motorQueries4.js:139",
             "src/services/motorQueries4.js:155"
           ],
@@ -4311,8 +4397,8 @@
             "scripts/lib/motorPretestJob.js:217",
             "scripts/lib/motorPretestJob.js:233",
             "scripts/maintenance/verify-pretest-row-pick.js:74",
-            "src/services/meetQueries2.js:135",
-            "src/services/motorQueries2.js:42",
+            "src/services/meetQueries2.js:136",
+            "src/services/motorQueries2.js:46",
             "src/services/motorQueries4.js:139",
             "src/services/motorQueries4.js:155"
           ],
@@ -4323,8 +4409,8 @@
           "readers": [
             "scripts/lib/motorPretestJob.js:233",
             "scripts/maintenance/verify-pretest-row-pick.js:74",
-            "src/services/meetQueries2.js:135",
-            "src/services/motorQueries2.js:42",
+            "src/services/meetQueries2.js:136",
+            "src/services/motorQueries2.js:46",
             "src/services/motorQueries4.js:155"
           ],
           "writers": [],
@@ -4332,14 +4418,14 @@
         },
         "racer_class": {
           "readers": [
-            "src/services/meetQueries2.js:135"
+            "src/services/meetQueries2.js:136"
           ],
           "writers": [],
           "sql": []
         },
         "motor_number": {
           "readers": [
-            "src/services/meetQueries2.js:135",
+            "src/services/meetQueries2.js:136",
             "src/services/motorQueries4.js:155"
           ],
           "writers": [],
@@ -4365,8 +4451,8 @@
         "pretest_time": {
           "readers": [
             "scripts/maintenance/verify-pretest-row-pick.js:74",
-            "src/services/meetQueries2.js:135",
-            "src/services/motorQueries2.js:42",
+            "src/services/meetQueries2.js:136",
+            "src/services/motorQueries2.js:46",
             "src/services/motorQueries4.js:155"
           ],
           "writers": [],
@@ -4375,8 +4461,8 @@
         "pretest_rank": {
           "readers": [
             "scripts/maintenance/verify-pretest-row-pick.js:74",
-            "src/services/meetQueries2.js:135",
-            "src/services/motorQueries2.js:42"
+            "src/services/meetQueries2.js:136",
+            "src/services/motorQueries2.js:46"
           ],
           "writers": [],
           "sql": []
@@ -5690,7 +5776,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries2.js:226",
+          "ref": "src/services/raceQueries2.js:231",
           "op": "select",
           "via": "client",
           "columns": [
@@ -5862,7 +5948,7 @@
             "scripts/maintenance/verify-admin-rule-performance.js:268",
             "src/services/adminRuleService.js:26",
             "src/services/predictionQueries3.js:133",
-            "src/services/raceQueries2.js:226",
+            "src/services/raceQueries2.js:231",
             "src/services/ruleMatchService.js:124"
           ],
           "writers": [],
@@ -5901,7 +5987,7 @@
             "scripts/maintenance/verify-admin-rule-performance.js:268",
             "src/services/adminRuleService.js:26",
             "src/services/predictionQueries3.js:133",
-            "src/services/raceQueries2.js:226",
+            "src/services/raceQueries2.js:231",
             "src/services/ruleMatchService.js:124"
           ],
           "writers": [],
@@ -6016,7 +6102,7 @@
             "scripts/lib/morningDigestFetch.js:225",
             "scripts/lib/morningDigestFetch.js:253",
             "scripts/lib/raceResultPersist.js:39",
-            "src/services/raceQueries2.js:226"
+            "src/services/raceQueries2.js:231"
           ],
           "writers": [],
           "sql": [
@@ -6162,7 +6248,7 @@
             "scripts/analysis/find-video-worthy-race.js:76",
             "scripts/maintenance/verify-admin-rule-performance.js:268",
             "src/services/adminRuleService.js:26",
-            "src/services/raceQueries2.js:226",
+            "src/services/raceQueries2.js:231",
             "src/services/ruleMatchService.js:124"
           ],
           "writers": [],
@@ -6344,6 +6430,12 @@
           ]
         },
         {
+          "ref": "scripts/lib/outerAlertLive.js:45",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/pointRankRun.js:161",
           "op": "select",
           "via": "client",
@@ -6363,6 +6455,24 @@
           "op": "select",
           "via": "helper:upsertChangedRows",
           "columns": []
+        },
+        {
+          "ref": "scripts/lib/raceresultBackfill/io.js:27",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/raceresultBackfill/io.js:61",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "race_id"
+          ]
         },
         {
           "ref": "scripts/lib/snsAutoPlanRunnerStore.js:58",
@@ -6538,7 +6648,7 @@
           ]
         },
         {
-          "ref": "src/services/meetQueries2.js:106",
+          "ref": "src/services/meetQueries2.js:107",
           "op": "select",
           "via": "client",
           "columns": [
@@ -6593,7 +6703,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:337",
+          "ref": "src/services/racerQueries2.js:339",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -6602,6 +6712,22 @@
           "ref": "src/services/racerQueries6.js:36",
           "op": "select",
           "via": "helper:selectByRaceIds",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries9.js:29",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_id",
+            "race_stage",
+            "race_title"
+          ]
+        },
+        {
+          "ref": "src/services/venueQueries3.js:334",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
           "columns": []
         }
       ],
@@ -6681,6 +6807,8 @@
             "scripts/analysis/verify-volatility-predictive-power.js:72",
             "scripts/lib/analogyV16Exhibition.js:191",
             "scripts/lib/pointRankRun.js:161",
+            "scripts/lib/raceresultBackfill/io.js:27",
+            "scripts/lib/raceresultBackfill/io.js:61",
             "scripts/lib/snsAutoPlanRunnerStore.js:58",
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/maintenance/backfill-race-conditions.js:161",
@@ -6698,10 +6826,11 @@
             "scripts/verification/verify-series-points-needed.mjs:74",
             "scripts/verification/verify-series-points-official.mjs:158",
             "src/services/currentMeetEntries.js:44",
-            "src/services/meetQueries2.js:106",
+            "src/services/meetQueries2.js:107",
             "src/services/meetQueries3.js:43",
             "src/services/motorQueries.js:205",
-            "src/services/motorQueries3.js:282"
+            "src/services/motorQueries3.js:282",
+            "src/services/racerQueries9.js:29"
           ],
           "writers": [],
           "sql": [
@@ -6787,8 +6916,9 @@
         "race_title": {
           "readers": [
             "scripts/lib/snsTodayDigestV3.js:85",
-            "src/services/meetQueries2.js:106",
-            "src/services/meetQueries3.js:43"
+            "src/services/meetQueries2.js:107",
+            "src/services/meetQueries3.js:43",
+            "src/services/racerQueries9.js:29"
           ],
           "writers": [],
           "sql": [
@@ -6804,7 +6934,7 @@
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/maintenance/backfill-series-day.js:175",
             "src/services/currentMeetEntries.js:44",
-            "src/services/meetQueries2.js:106",
+            "src/services/meetQueries2.js:107",
             "src/services/meetQueries3.js:43",
             "src/services/motorQueries.js:205"
           ],
@@ -6824,7 +6954,7 @@
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/verification/verify-series-points-official.mjs:158",
             "src/services/currentMeetEntries.js:44",
-            "src/services/meetQueries2.js:106",
+            "src/services/meetQueries2.js:107",
             "src/services/meetQueries3.js:43",
             "src/services/motorQueries.js:205"
           ],
@@ -6856,9 +6986,10 @@
             "scripts/verification/verify-series-points-border.mjs:79",
             "scripts/verification/verify-series-points-needed.mjs:74",
             "scripts/verification/verify-series-points-official.mjs:158",
-            "src/services/meetQueries2.js:106",
+            "src/services/meetQueries2.js:107",
             "src/services/meetQueries3.js:43",
-            "src/services/motorQueries3.js:282"
+            "src/services/motorQueries3.js:282",
+            "src/services/racerQueries9.js:29"
           ],
           "writers": [],
           "sql": [
@@ -6974,7 +7105,7 @@
           ]
         },
         {
-          "ref": "scripts/analysis/aggregate-racer-stats.js:428",
+          "ref": "scripts/analysis/aggregate-racer-stats.js:430",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7268,6 +7399,12 @@
           ]
         },
         {
+          "ref": "scripts/daily/generate-rookie-daily.js:222",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
           "ref": "scripts/daily/generate-unified-trifecta-reference.js:71",
           "op": "select",
           "via": "client",
@@ -7327,6 +7464,12 @@
           ]
         },
         {
+          "ref": "scripts/lib/outerAlertLive.js:44",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
           "ref": "scripts/lib/pitReportWrite.js:75",
           "op": "select",
           "via": "client",
@@ -7376,12 +7519,55 @@
           "columns": []
         },
         {
+          "ref": "scripts/lib/racelistBackfill/io.js:42",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:61",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "boat_number",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:75",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:82",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "race_id"
+          ]
+        },
+        {
           "ref": "scripts/lib/racelistBackfillRows.js:127",
           "op": "select",
           "via": "client",
           "columns": [
             "race_id"
           ]
+        },
+        {
+          "ref": "scripts/lib/racerFlyingAdjust.js:72",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
         },
         {
           "ref": "scripts/lib/racerProfileSync.js:343",
@@ -7394,7 +7580,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/racerStStats.js:127",
+          "ref": "scripts/lib/racerStStats.js:140",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -7760,6 +7946,12 @@
           "columns": []
         },
         {
+          "ref": "scripts/ml/outer_alert/export.js:138",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
           "ref": "scripts/sns/pushSetsuKiryokuShortStore.js:119",
           "op": "rest",
           "via": "rest",
@@ -7883,7 +8075,7 @@
           ]
         },
         {
-          "ref": "src/services/meetQueries2.js:96",
+          "ref": "src/services/meetQueries2.js:97",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7927,7 +8119,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries2.js:112",
+          "ref": "src/services/motorQueries2.js:123",
           "op": "select",
           "via": "client",
           "columns": [
@@ -7938,7 +8130,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries2.js:315",
+          "ref": "src/services/motorQueries2.js:354",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8036,7 +8228,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries9.js:48",
+          "ref": "src/services/motorQueries9.js:61",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -8052,7 +8244,31 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries.js:144",
+          "ref": "src/services/predictionQueries5.js:63",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:144",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:161",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:247",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/raceQueries.js:145",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8069,7 +8285,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries.js:169",
+          "ref": "src/services/raceQueries.js:170",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8082,7 +8298,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries.js:192",
+          "ref": "src/services/raceQueries.js:190",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8092,7 +8308,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries.js:278",
+          "ref": "src/services/raceQueries.js:276",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8103,7 +8319,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries.js:308",
+          "ref": "src/services/raceQueries.js:304",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8134,7 +8350,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries2.js:158",
+          "ref": "src/services/raceQueries2.js:163",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8144,7 +8360,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries2.js:264",
+          "ref": "src/services/raceQueries2.js:271",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8154,7 +8370,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries3.js:83",
+          "ref": "src/services/raceQueries3.js:84",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8171,7 +8387,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries3.js:137",
+          "ref": "src/services/raceQueries3.js:138",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8182,7 +8398,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries3.js:164",
+          "ref": "src/services/raceQueries3.js:165",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8192,7 +8408,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries3.js:328",
+          "ref": "src/services/raceQueries3.js:327",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8200,6 +8416,22 @@
             "race_id",
             "racer_id"
           ]
+        },
+        {
+          "ref": "src/services/raceQueries4.js:211",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
+          "ref": "src/services/raceQueries4.js:232",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
         },
         {
           "ref": "src/services/racerQueries.js:19",
@@ -8245,6 +8477,16 @@
         },
         {
           "ref": "src/services/racerQueries.js:140",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
+          "ref": "src/services/racerQueries10.js:66",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8300,7 +8542,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries5.js:45",
+          "ref": "src/services/racerQueries5.js:47",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8332,6 +8574,18 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries6.js:125",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "f_count",
+            "l_count",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
           "ref": "src/services/racerQueries7.js:22",
           "op": "select",
           "via": "client",
@@ -8353,7 +8607,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries8.js:17",
+          "ref": "src/services/racerQueries8.js:18",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8363,7 +8617,17 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries8.js:51",
+          "ref": "src/services/racerQueries8.js:59",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "boat_number",
+            "race_id",
+            "racer_id"
+          ]
+        },
+        {
+          "ref": "src/services/racerQueries9.js:22",
           "op": "select",
           "via": "client",
           "columns": [
@@ -8411,6 +8675,14 @@
           "ref": "scripts/lib/raceInfoRunForRaces.js:101",
           "op": "upsert",
           "via": "helper:upsertChangedRows",
+          "columns": [
+            "?"
+          ]
+        },
+        {
+          "ref": "scripts/lib/racelistBackfill/io.js:67",
+          "op": "upsert",
+          "via": "client",
           "columns": [
             "?"
           ]
@@ -8597,6 +8869,11 @@
             "scripts/lib/pitReportWrite.js:75",
             "scripts/lib/raceIndicatorData.js:72",
             "scripts/lib/raceIndicatorData.js:87",
+            "scripts/lib/racelistBackfill/io.js:42",
+            "scripts/lib/racelistBackfill/io.js:61",
+            "scripts/lib/racelistBackfill/io.js:67",
+            "scripts/lib/racelistBackfill/io.js:75",
+            "scripts/lib/racelistBackfill/io.js:82",
             "scripts/lib/racelistBackfillRows.js:127",
             "scripts/lib/racerProfileSync.js:343",
             "scripts/lib/sns/todayDigestStatus.js:37",
@@ -8628,12 +8905,12 @@
             "src/services/meetQueries.js:252",
             "src/services/meetQueries.js:37",
             "src/services/meetQueries.js:49",
-            "src/services/meetQueries2.js:96",
+            "src/services/meetQueries2.js:97",
             "src/services/meetQueries3.js:60",
             "src/services/motorQueries.js:234",
             "src/services/motorQueries.js:274",
-            "src/services/motorQueries2.js:112",
-            "src/services/motorQueries2.js:315",
+            "src/services/motorQueries2.js:123",
+            "src/services/motorQueries2.js:354",
             "src/services/motorQueries3.js:237",
             "src/services/motorQueries3.js:300",
             "src/services/motorQueries4.js:160",
@@ -8642,35 +8919,39 @@
             "src/services/motorQueries8.js:34",
             "src/services/motorQueries9.js:18",
             "src/services/mycroftService.js:83",
-            "src/services/raceQueries.js:144",
-            "src/services/raceQueries.js:169",
-            "src/services/raceQueries.js:192",
-            "src/services/raceQueries.js:278",
-            "src/services/raceQueries.js:308",
-            "src/services/raceQueries2.js:158",
+            "src/services/raceQueries.js:145",
+            "src/services/raceQueries.js:170",
+            "src/services/raceQueries.js:190",
+            "src/services/raceQueries.js:276",
+            "src/services/raceQueries.js:304",
+            "src/services/raceQueries2.js:163",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:264",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
-            "src/services/raceQueries3.js:137",
-            "src/services/raceQueries3.js:164",
-            "src/services/raceQueries3.js:328",
-            "src/services/raceQueries3.js:83",
+            "src/services/raceQueries3.js:138",
+            "src/services/raceQueries3.js:165",
+            "src/services/raceQueries3.js:327",
+            "src/services/raceQueries3.js:84",
+            "src/services/raceQueries4.js:211",
             "src/services/racerQueries.js:103",
             "src/services/racerQueries.js:140",
             "src/services/racerQueries.js:19",
             "src/services/racerQueries.js:47",
             "src/services/racerQueries.js:83",
+            "src/services/racerQueries10.js:66",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:309",
             "src/services/racerQueries3.js:99",
-            "src/services/racerQueries5.js:45",
+            "src/services/racerQueries5.js:47",
             "src/services/racerQueries6.js:108",
+            "src/services/racerQueries6.js:125",
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:22",
             "src/services/racerQueries7.js:41",
-            "src/services/racerQueries8.js:17",
-            "src/services/racerQueries8.js:51",
+            "src/services/racerQueries8.js:18",
+            "src/services/racerQueries8.js:59",
+            "src/services/racerQueries9.js:22",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -8724,6 +9005,10 @@
             "scripts/lib/morningDigestFetch.js:79",
             "scripts/lib/pitReportWrite.js:75",
             "scripts/lib/raceIndicatorData.js:72",
+            "scripts/lib/racelistBackfill/io.js:42",
+            "scripts/lib/racelistBackfill/io.js:61",
+            "scripts/lib/racelistBackfill/io.js:67",
+            "scripts/lib/racelistBackfill/io.js:75",
             "scripts/lib/racerProfileSync.js:343",
             "scripts/lib/sns/todayDigestStatus.js:37",
             "scripts/lib/snsTodayDigestV3.js:89",
@@ -8743,36 +9028,40 @@
             "src/services/meetQueries.js:252",
             "src/services/meetQueries.js:37",
             "src/services/meetQueries.js:49",
-            "src/services/meetQueries2.js:96",
+            "src/services/meetQueries2.js:97",
             "src/services/meetQueries3.js:60",
             "src/services/motorQueries.js:274",
-            "src/services/motorQueries2.js:112",
-            "src/services/motorQueries2.js:315",
+            "src/services/motorQueries2.js:123",
+            "src/services/motorQueries2.js:354",
             "src/services/motorQueries3.js:237",
             "src/services/motorQueries3.js:300",
             "src/services/motorQueries8.js:34",
             "src/services/motorQueries9.js:18",
             "src/services/mycroftService.js:83",
-            "src/services/raceQueries.js:144",
-            "src/services/raceQueries.js:169",
-            "src/services/raceQueries.js:278",
-            "src/services/raceQueries.js:308",
-            "src/services/raceQueries2.js:158",
+            "src/services/raceQueries.js:145",
+            "src/services/raceQueries.js:170",
+            "src/services/raceQueries.js:276",
+            "src/services/raceQueries.js:304",
+            "src/services/raceQueries2.js:163",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:264",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
-            "src/services/raceQueries3.js:137",
-            "src/services/raceQueries3.js:164",
-            "src/services/raceQueries3.js:328",
-            "src/services/raceQueries3.js:83",
+            "src/services/raceQueries3.js:138",
+            "src/services/raceQueries3.js:165",
+            "src/services/raceQueries3.js:327",
+            "src/services/raceQueries3.js:84",
+            "src/services/raceQueries4.js:211",
             "src/services/racerQueries.js:140",
+            "src/services/racerQueries10.js:66",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:99",
+            "src/services/racerQueries6.js:125",
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:41",
-            "src/services/racerQueries8.js:17",
-            "src/services/racerQueries8.js:51",
+            "src/services/racerQueries8.js:18",
+            "src/services/racerQueries8.js:59",
+            "src/services/racerQueries9.js:22",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -8809,19 +9098,19 @@
             "scripts/verification/verify-series-points-border.mjs:47",
             "scripts/verification/verify-series-points-needed.mjs:41",
             "scripts/verification/verify-series-points-official.mjs:149",
-            "src/services/meetQueries2.js:96",
+            "src/services/meetQueries2.js:97",
             "src/services/meetQueries3.js:60",
-            "src/services/motorQueries2.js:315",
+            "src/services/motorQueries2.js:354",
             "src/services/motorQueries3.js:237",
             "src/services/motorQueries3.js:300",
             "src/services/motorQueries4.js:160",
             "src/services/motorQueries8.js:34",
             "src/services/mycroftService.js:83",
-            "src/services/raceQueries.js:169",
-            "src/services/raceQueries.js:278",
+            "src/services/raceQueries.js:170",
+            "src/services/raceQueries.js:276",
             "src/services/raceQueries2.js:56",
-            "src/services/raceQueries3.js:137",
-            "src/services/raceQueries3.js:83",
+            "src/services/raceQueries3.js:138",
+            "src/services/raceQueries3.js:84",
             "src/services/sherlockService.js:70",
             "src/services/watsonService.js:76"
           ],
@@ -8850,12 +9139,12 @@
             "scripts/lib/morningDigestFetch.js:79",
             "scripts/lib/snsTodayDigestV3.js:89",
             "scripts/maintenance/check-morning-init-shadow.js:121",
-            "src/services/motorQueries2.js:315",
+            "src/services/motorQueries2.js:354",
             "src/services/motorQueries3.js:237",
             "src/services/motorQueries8.js:34",
             "src/services/motorQueries9.js:18",
-            "src/services/raceQueries3.js:83",
-            "src/services/racerQueries5.js:45",
+            "src/services/raceQueries3.js:84",
+            "src/services/racerQueries5.js:47",
             "src/services/sherlockService.js:70"
           ],
           "writers": [],
@@ -8873,7 +9162,7 @@
         "age": {
           "readers": [
             "scripts/maintenance/check-morning-init-shadow.js:121",
-            "src/services/raceQueries3.js:83"
+            "src/services/raceQueries3.js:84"
           ],
           "writers": [],
           "sql": [
@@ -8895,10 +9184,10 @@
             "scripts/daily/generate-unified-trifecta-reference.js:71",
             "scripts/lib/raceIndicatorData.js:72",
             "scripts/lib/raceIndicatorData.js:87",
-            "src/services/raceQueries.js:144",
-            "src/services/raceQueries.js:169",
-            "src/services/raceQueries.js:192",
-            "src/services/raceQueries3.js:83",
+            "src/services/raceQueries.js:145",
+            "src/services/raceQueries.js:170",
+            "src/services/raceQueries.js:190",
+            "src/services/raceQueries3.js:84",
             "src/services/racerQueries.js:103",
             "src/services/racerQueries.js:47",
             "src/services/racerQueries.js:83",
@@ -8923,9 +9212,9 @@
             "scripts/analysis/campaign-backtest-fetch-races.js:96",
             "scripts/analysis/verify-turn-prediction-accuracy-v6.js:74",
             "scripts/daily/generate-unified-trifecta-reference.js:71",
-            "src/services/raceQueries.js:144",
-            "src/services/raceQueries.js:169",
-            "src/services/raceQueries3.js:83",
+            "src/services/raceQueries.js:145",
+            "src/services/raceQueries.js:170",
+            "src/services/raceQueries3.js:84",
             "src/services/racerQueries.js:47",
             "src/services/racerQueries.js:83",
             "src/services/sherlockService.js:70"
@@ -8943,10 +9232,10 @@
             "scripts/maintenance/check-morning-init-shadow.js:121",
             "src/services/currentMeetEntries.js:26",
             "src/services/meetQueries.js:252",
-            "src/services/meetQueries2.js:96",
+            "src/services/meetQueries2.js:97",
             "src/services/motorQueries.js:274",
-            "src/services/motorQueries2.js:112",
-            "src/services/motorQueries2.js:315",
+            "src/services/motorQueries2.js:123",
+            "src/services/motorQueries2.js:354",
             "src/services/motorQueries3.js:237",
             "src/services/motorQueries3.js:300",
             "src/services/motorQueries4.js:160",
@@ -8954,7 +9243,7 @@
             "src/services/motorQueries7.js:83",
             "src/services/motorQueries8.js:34",
             "src/services/motorQueries9.js:18",
-            "src/services/raceQueries3.js:83",
+            "src/services/raceQueries3.js:84",
             "src/services/racerQueries7.js:22"
           ],
           "writers": [],
@@ -8979,7 +9268,7 @@
             "src/services/motorQueries3.js:237",
             "src/services/motorQueries4.js:160",
             "src/services/motorQueries8.js:34",
-            "src/services/raceQueries3.js:83",
+            "src/services/raceQueries3.js:84",
             "src/services/racerQueries7.js:22",
             "src/services/racerQueries7.js:41",
             "src/services/sherlockService.js:70"
@@ -9047,9 +9336,9 @@
         },
         "global_2rate": {
           "readers": [
-            "src/services/motorQueries2.js:112",
-            "src/services/raceQueries.js:144",
-            "src/services/raceQueries3.js:83",
+            "src/services/motorQueries2.js:123",
+            "src/services/raceQueries.js:145",
+            "src/services/raceQueries3.js:84",
             "src/services/racerQueries6.js:108"
           ],
           "writers": [],
@@ -9060,21 +9349,21 @@
         },
         "local_2rate": {
           "readers": [
-            "src/services/raceQueries.js:144"
+            "src/services/raceQueries.js:145"
           ],
           "writers": [],
           "sql": []
         },
         "global_3rate": {
           "readers": [
-            "src/services/raceQueries.js:144"
+            "src/services/raceQueries.js:145"
           ],
           "writers": [],
           "sql": []
         },
         "local_3rate": {
           "readers": [
-            "src/services/raceQueries.js:144"
+            "src/services/raceQueries.js:145"
           ],
           "writers": [],
           "sql": []
@@ -9100,7 +9389,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:68",
             "api/_lib/racerEntryExhibition.js:171",
-            "scripts/analysis/aggregate-racer-stats.js:428",
+            "scripts/analysis/aggregate-racer-stats.js:430",
             "scripts/analysis/analyze-indicator-predictive-power.js:131",
             "scripts/analysis/backtest-course-rate-only.js:81",
             "scripts/analysis/backtest-unified-model.js:100",
@@ -9140,39 +9429,43 @@
             "src/services/meetQueries.js:252",
             "src/services/meetQueries.js:37",
             "src/services/meetQueries.js:49",
-            "src/services/meetQueries2.js:96",
+            "src/services/meetQueries2.js:97",
             "src/services/meetQueries3.js:60",
-            "src/services/motorQueries2.js:315",
+            "src/services/motorQueries2.js:354",
             "src/services/motorQueries3.js:237",
             "src/services/motorQueries3.js:300",
             "src/services/motorQueries4.js:160",
             "src/services/motorQueries7.js:83",
             "src/services/motorQueries9.js:18",
-            "src/services/raceQueries.js:169",
-            "src/services/raceQueries.js:192",
-            "src/services/raceQueries.js:278",
-            "src/services/raceQueries.js:308",
+            "src/services/raceQueries.js:170",
+            "src/services/raceQueries.js:190",
+            "src/services/raceQueries.js:276",
+            "src/services/raceQueries.js:304",
             "src/services/raceQueries2.js:25",
-            "src/services/raceQueries2.js:264",
+            "src/services/raceQueries2.js:271",
             "src/services/raceQueries2.js:56",
-            "src/services/raceQueries3.js:137",
-            "src/services/raceQueries3.js:164",
-            "src/services/raceQueries3.js:328",
+            "src/services/raceQueries3.js:138",
+            "src/services/raceQueries3.js:165",
+            "src/services/raceQueries3.js:327",
+            "src/services/raceQueries4.js:211",
             "src/services/racerQueries.js:103",
             "src/services/racerQueries.js:140",
             "src/services/racerQueries.js:19",
             "src/services/racerQueries.js:47",
             "src/services/racerQueries.js:83",
+            "src/services/racerQueries10.js:66",
             "src/services/racerQueries3.js:182",
             "src/services/racerQueries3.js:27",
             "src/services/racerQueries3.js:309",
             "src/services/racerQueries3.js:99",
-            "src/services/racerQueries5.js:45",
+            "src/services/racerQueries5.js:47",
             "src/services/racerQueries6.js:108",
+            "src/services/racerQueries6.js:125",
             "src/services/racerQueries6.js:29",
             "src/services/racerQueries7.js:22",
-            "src/services/racerQueries8.js:17",
-            "src/services/racerQueries8.js:51"
+            "src/services/racerQueries8.js:18",
+            "src/services/racerQueries8.js:59",
+            "src/services/racerQueries9.js:22"
           ],
           "writers": [
             "scripts/maintenance/backfill-race-entries-racer-id-remaining.js:127",
@@ -9213,7 +9506,7 @@
         },
         "weight_kg": {
           "readers": [
-            "src/services/raceQueries2.js:158"
+            "src/services/raceQueries2.js:163"
           ],
           "writers": [],
           "sql": [
@@ -9235,8 +9528,9 @@
         "f_count": {
           "readers": [
             "src/services/meetQueries.js:37",
-            "src/services/raceQueries.js:144",
-            "src/services/racerQueries6.js:108"
+            "src/services/raceQueries.js:145",
+            "src/services/racerQueries6.js:108",
+            "src/services/racerQueries6.js:125"
           ],
           "writers": [],
           "sql": [
@@ -9245,7 +9539,8 @@
         },
         "l_count": {
           "readers": [
-            "src/services/raceQueries.js:144"
+            "src/services/raceQueries.js:145",
+            "src/services/racerQueries6.js:125"
           ],
           "writers": [],
           "sql": [
@@ -9283,12 +9578,14 @@
         "scripts/maintenance/delete-phantom-races.js:88",
         "scripts/maintenance/fix-opening-day-race-id-date.js:66",
         "scripts/maintenance/fix-tsu-2025-12-02-date.js:39",
-        "scripts/ml/analogy/v16_morning.py:292"
+        "scripts/ml/analogy/v16_morning.py:321"
       ],
       "external": [],
       "scrapeJobs": [
         "exhibition",
         "race_info",
+        "racelist_backfill",
+        "raceresult_backfill",
         "races_init"
       ]
     },
@@ -9600,7 +9897,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:320",
+          "ref": "src/services/raceQueries2.js:328",
           "op": "select",
           "via": "client",
           "columns": [
@@ -9668,7 +9965,7 @@
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
             "scripts/maintenance/check-odds-shadow.js:201",
-            "src/services/raceQueries2.js:320",
+            "src/services/raceQueries2.js:328",
             "src/services/sherlockService.js:80"
           ],
           "writers": [],
@@ -9684,7 +9981,7 @@
             "scripts/daily/scrape-odds.js:294",
             "scripts/lib/oddsRunForRaces.js:99",
             "scripts/lib/scrapeJobs/predictionOddsHandlers.js:81",
-            "src/services/raceQueries2.js:320",
+            "src/services/raceQueries2.js:328",
             "src/services/sherlockService.js:80"
           ],
           "writers": [],
@@ -9922,7 +10219,7 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries3.js:31",
+          "ref": "src/services/raceQueries3.js:32",
           "op": "select",
           "via": "client",
           "columns": [
@@ -9956,63 +10253,63 @@
           "readers": [
             "scripts/lib/scrapeJobs/finalOddsHandlers.js:129",
             "scripts/lib/scrapeJobs/finalOddsHandlers.js:144",
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
         },
         "win_all": {
           "readers": [
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
         },
         "place_all": {
           "readers": [
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
         },
         "trifecta_all": {
           "readers": [
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
         },
         "trio_all": {
           "readers": [
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
         },
         "exacta_all": {
           "readers": [
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
         },
         "quinella_all": {
           "readers": [
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
         },
         "wide_all": {
           "readers": [
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
         },
         "captured_at": {
           "readers": [
-            "src/services/raceQueries3.js:31"
+            "src/services/raceQueries3.js:32"
           ],
           "writers": [],
           "sql": []
@@ -10879,7 +11176,7 @@
           ]
         },
         {
-          "ref": "scripts/analysis/aggregate-racer-stats.js:81",
+          "ref": "scripts/analysis/aggregate-racer-stats.js:82",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -11207,7 +11504,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/daily/calculate-venue-grade-stats.js:178",
+          "ref": "scripts/daily/calculate-venue-grade-stats.js:184",
           "op": "select",
           "via": "embed",
           "columns": [
@@ -11385,6 +11682,12 @@
           "columns": [
             "race_id"
           ]
+        },
+        {
+          "ref": "scripts/lib/racerStRankingJob.js:77",
+          "op": "select",
+          "via": "helper:countOf",
+          "columns": []
         },
         {
           "ref": "scripts/lib/slitCourseDailyJob.js:38",
@@ -11654,7 +11957,7 @@
           ]
         },
         {
-          "ref": "src/services/meetQueries2.js:119",
+          "ref": "src/services/meetQueries2.js:120",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -11674,7 +11977,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries2.js:131",
+          "ref": "src/services/motorQueries2.js:142",
           "op": "select",
           "via": "client",
           "columns": [
@@ -11685,7 +11988,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries2.js:413",
+          "ref": "src/services/motorQueries2.js:452",
           "op": "select",
           "via": "client",
           "columns": [
@@ -11727,19 +12030,37 @@
           "columns": []
         },
         {
-          "ref": "src/services/motorQueries9.js:49",
+          "ref": "src/services/motorQueries9.js:62",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries.js:84",
+          "ref": "src/services/predictionQueries5.js:64",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries3.js:125",
+          "ref": "src/services/predictionQueries5.js:125",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:248",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/raceQueries.js:85",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/raceQueries3.js:126",
           "op": "select",
           "via": "client",
           "columns": [
@@ -11758,7 +12079,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries3.js:346",
+          "ref": "src/services/raceQueries3.js:345",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -11784,6 +12105,12 @@
           "columns": []
         },
         {
+          "ref": "src/services/racerQueries10.js:75",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/racerQueries2.js:54",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -11796,7 +12123,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:324",
+          "ref": "src/services/racerQueries2.js:326",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -11820,13 +12147,19 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:26",
+          "ref": "src/services/racerQueries8.js:27",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:60",
+          "ref": "src/services/racerQueries8.js:68",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries9.js:44",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -11848,6 +12181,12 @@
           ]
         },
         {
+          "ref": "src/services/scheduleQueries2.js:22",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/venueQueries2.js:50",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -11855,6 +12194,12 @@
         },
         {
           "ref": "src/services/venueQueries2.js:147",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/venueQueries5.js:29",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -12031,10 +12376,10 @@
             "src/services/adminRuleService.js:42",
             "src/services/meetQueries.js:105",
             "src/services/meetQueries3.js:55",
-            "src/services/motorQueries2.js:131",
-            "src/services/motorQueries2.js:413",
+            "src/services/motorQueries2.js:142",
+            "src/services/motorQueries2.js:452",
             "src/services/motorQueries3.js:309",
-            "src/services/raceQueries3.js:125",
+            "src/services/raceQueries3.js:126",
             "src/services/raceQueries4.js:29",
             "src/services/ruleMatchService.js:146"
           ],
@@ -12076,7 +12421,7 @@
             "scripts/analysis/verify-poirot.js:73",
             "scripts/analysis/verify-race-analysis-rpc.js:211",
             "scripts/analysis/verify-race-analysis-rpc.js:285",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
@@ -12093,10 +12438,10 @@
             "src/services/adminRuleService.js:42",
             "src/services/meetQueries.js:105",
             "src/services/meetQueries3.js:55",
-            "src/services/motorQueries2.js:131",
-            "src/services/motorQueries2.js:413",
+            "src/services/motorQueries2.js:142",
+            "src/services/motorQueries2.js:452",
             "src/services/motorQueries3.js:309",
-            "src/services/raceQueries3.js:125",
+            "src/services/raceQueries3.js:126",
             "src/services/ruleMatchService.js:146"
           ],
           "writers": [],
@@ -12128,7 +12473,7 @@
             "scripts/analysis/verify-calculations.js:20",
             "scripts/analysis/verify-poirot.js:73",
             "scripts/analysis/verify-race-analysis-rpc.js:285",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
@@ -12142,9 +12487,9 @@
             "src/services/adminRuleService.js:42",
             "src/services/meetQueries.js:105",
             "src/services/meetQueries3.js:55",
-            "src/services/motorQueries2.js:131",
-            "src/services/motorQueries2.js:413",
-            "src/services/raceQueries3.js:125",
+            "src/services/motorQueries2.js:142",
+            "src/services/motorQueries2.js:452",
+            "src/services/raceQueries3.js:126",
             "src/services/ruleMatchService.js:146"
           ],
           "writers": [],
@@ -12166,7 +12511,7 @@
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:101",
             "scripts/analysis/verify-calculations.js:20",
             "scripts/analysis/verify-poirot.js:73",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
@@ -12180,9 +12525,9 @@
             "src/services/adminRuleService.js:42",
             "src/services/meetQueries.js:105",
             "src/services/meetQueries3.js:55",
-            "src/services/motorQueries2.js:131",
-            "src/services/motorQueries2.js:413",
-            "src/services/raceQueries3.js:125",
+            "src/services/motorQueries2.js:142",
+            "src/services/motorQueries2.js:452",
+            "src/services/raceQueries3.js:126",
             "src/services/ruleMatchService.js:146"
           ],
           "writers": [],
@@ -12271,7 +12616,7 @@
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
             "scripts/analysis/verify-calculations.js:20",
             "scripts/analysis/verify-poirot.js:73",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-outcome-frequencies.js:19",
             "src/services/adminRuleService.js:42",
@@ -12291,7 +12636,7 @@
             "scripts/analysis/redesign-volatility-by-venue.js:150",
             "scripts/analysis/verify-poirot.js:73",
             "scripts/analysis/verify-race-analysis-rpc.js:285",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/daily/update-outcome-distribution.js:60",
@@ -12374,13 +12719,13 @@
             "scripts/analysis/redesign-volatility-by-venue.js:150",
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:101",
             "scripts/analysis/verify-race-analysis-rpc.js:211",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/scrape-results.js:167",
             "scripts/daily/update-nige-outcome-distribution.js:63",
             "scripts/lib/raceResultRun.js:131",
             "scripts/maintenance/backfill-race-data.js:225",
             "scripts/maintenance/backfill-results-by-race-id.js:52",
-            "src/services/raceQueries3.js:125"
+            "src/services/raceQueries3.js:126"
           ],
           "writers": [
             "scripts/maintenance/backfill-race-data.js:195",
@@ -12420,7 +12765,7 @@
             "scripts/verification/verify-series-points-official.mjs:164",
             "src/services/meetQueries.js:105",
             "src/services/meetQueries3.js:55",
-            "src/services/motorQueries2.js:413"
+            "src/services/motorQueries2.js:452"
           ],
           "writers": [
             "scripts/lib/kfileSyncCourse.js:229",
@@ -12439,7 +12784,7 @@
             "scripts/verification/verify-series-points-official.mjs:164",
             "src/services/meetQueries.js:105",
             "src/services/meetQueries3.js:55",
-            "src/services/motorQueries2.js:413"
+            "src/services/motorQueries2.js:452"
           ],
           "writers": [
             "scripts/lib/kfileSyncCourse.js:229",
@@ -12458,7 +12803,7 @@
             "scripts/verification/verify-series-points-official.mjs:164",
             "src/services/meetQueries.js:105",
             "src/services/meetQueries3.js:55",
-            "src/services/motorQueries2.js:413"
+            "src/services/motorQueries2.js:452"
           ],
           "writers": [
             "scripts/lib/kfileSyncCourse.js:229",
@@ -12619,7 +12964,7 @@
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
             "scripts/maintenance/backfill-actual-course.js:65",
             "src/services/meetQueries.js:105",
-            "src/services/motorQueries2.js:413",
+            "src/services/motorQueries2.js:452",
             "src/services/raceQueries4.js:29"
           ],
           "writers": [
@@ -12640,7 +12985,7 @@
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
             "scripts/maintenance/backfill-actual-course.js:65",
             "src/services/meetQueries.js:105",
-            "src/services/motorQueries2.js:413",
+            "src/services/motorQueries2.js:452",
             "src/services/raceQueries4.js:29"
           ],
           "writers": [
@@ -12660,7 +13005,7 @@
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
             "scripts/maintenance/backfill-actual-course.js:65",
             "src/services/meetQueries.js:105",
-            "src/services/motorQueries2.js:413",
+            "src/services/motorQueries2.js:452",
             "src/services/raceQueries4.js:29"
           ],
           "writers": [
@@ -12680,7 +13025,7 @@
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
             "scripts/maintenance/backfill-actual-course.js:65",
             "src/services/meetQueries.js:105",
-            "src/services/motorQueries2.js:413",
+            "src/services/motorQueries2.js:452",
             "src/services/raceQueries4.js:29"
           ],
           "writers": [
@@ -12700,7 +13045,7 @@
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
             "scripts/maintenance/backfill-actual-course.js:65",
             "src/services/meetQueries.js:105",
-            "src/services/motorQueries2.js:413",
+            "src/services/motorQueries2.js:452",
             "src/services/raceQueries4.js:29"
           ],
           "writers": [
@@ -12720,7 +13065,7 @@
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
             "scripts/maintenance/backfill-actual-course.js:65",
             "src/services/meetQueries.js:105",
-            "src/services/motorQueries2.js:413",
+            "src/services/motorQueries2.js:452",
             "src/services/raceQueries4.js:29"
           ],
           "writers": [
@@ -12738,11 +13083,11 @@
         "race_status": {
           "readers": [
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/update-moriarty-outcomes.js:46",
             "scripts/daily/update-outcome-frequencies.js:19",
-            "src/services/motorQueries2.js:413",
-            "src/services/raceQueries3.js:125"
+            "src/services/motorQueries2.js:452",
+            "src/services/raceQueries3.js:126"
           ],
           "writers": [],
           "sql": [
@@ -12753,7 +13098,7 @@
         "refund_boats": {
           "readers": [
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:59",
-            "scripts/daily/calculate-venue-grade-stats.js:178"
+            "scripts/daily/calculate-venue-grade-stats.js:184"
           ],
           "writers": [],
           "sql": [
@@ -12817,6 +13162,12 @@
         {
           "ref": "api/_lib/botRace.js:212",
           "op": "rest",
+          "via": "rest",
+          "columns": []
+        },
+        {
+          "ref": "api/_lib/pageHeadMeet.js:52",
+          "op": "select",
           "via": "rest",
           "columns": []
         },
@@ -12894,6 +13245,16 @@
           "columns": []
         },
         {
+          "ref": "scripts/maintenance/verify-page-head-meet.js:119",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "start_date",
+            "venue_code"
+          ],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verify-sb-relay-fetch.js:46",
           "op": "select",
           "via": "rest",
@@ -12967,12 +13328,33 @@
           ]
         },
         {
-          "ref": "src/services/raceQueries2.js:254",
+          "ref": "src/services/motorQueries9.js:39",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "end_date",
+            "venue_code"
+          ]
+        },
+        {
+          "ref": "src/services/raceQueries2.js:259",
           "op": "select",
           "via": "client",
           "columns": [
             "end_date",
             "start_date",
+            "venue_code"
+          ]
+        },
+        {
+          "ref": "src/services/racerQueries9.js:36",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "end_date",
+            "grade",
+            "start_date",
+            "title",
             "venue_code"
           ]
         },
@@ -13020,11 +13402,14 @@
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
             "scripts/lib/snsTodayDigestV3.js:96",
+            "scripts/maintenance/verify-page-head-meet.js:119",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
-            "src/services/raceQueries2.js:254",
+            "src/services/motorQueries9.js:39",
+            "src/services/raceQueries2.js:259",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13040,11 +13425,13 @@
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
             "scripts/lib/snsTodayDigestV3.js:96",
+            "scripts/maintenance/verify-page-head-meet.js:119",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
-            "src/services/raceQueries2.js:254",
+            "src/services/raceQueries2.js:259",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13064,7 +13451,9 @@
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries7.js:21",
             "src/services/motorQueries8.js:69",
-            "src/services/raceQueries2.js:254",
+            "src/services/motorQueries9.js:39",
+            "src/services/raceQueries2.js:259",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:71",
             "src/services/scheduleQueries.js:99"
           ],
@@ -13092,6 +13481,7 @@
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries8.js:69",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:99"
           ],
           "writers": [],
@@ -13115,6 +13505,7 @@
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
             "src/services/motorQueries8.js:69",
+            "src/services/racerQueries9.js:36",
             "src/services/scheduleQueries.js:99"
           ],
           "writers": [],
@@ -13365,7 +13756,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/lib/racerStStats.js:152",
+          "ref": "scripts/lib/racerStStats.js:165",
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
@@ -13448,7 +13839,7 @@
           ]
         },
         {
-          "ref": "src/services/meetQueries2.js:167",
+          "ref": "src/services/meetQueries2.js:168",
           "op": "select",
           "via": "client",
           "columns": [
@@ -13466,13 +13857,25 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries.js:97",
+          "ref": "src/services/predictionQueries5.js:62",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries.js:233",
+          "ref": "src/services/predictionQueries5.js:124",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/raceQueries.js:98",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/raceQueries.js:231",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13493,13 +13896,19 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries10.js:76",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/racerQueries2.js:194",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:345",
+          "ref": "src/services/racerQueries2.js:347",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13511,13 +13920,19 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:27",
+          "ref": "src/services/racerQueries6.js:135",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries8.js:61",
+          "ref": "src/services/racerQueries8.js:28",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries8.js:69",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -13598,7 +14013,7 @@
             "scripts/verification/verify-series-points-needed.mjs:58",
             "src/services/meetQueries.js:111",
             "src/services/meetQueries.js:79",
-            "src/services/meetQueries2.js:167",
+            "src/services/meetQueries2.js:168",
             "src/services/raceQueries4.js:22"
           ],
           "writers": [],
@@ -13624,7 +14039,7 @@
             "scripts/verification/verify-series-points-needed.mjs:58",
             "src/services/meetQueries.js:111",
             "src/services/meetQueries.js:79",
-            "src/services/meetQueries2.js:167",
+            "src/services/meetQueries2.js:168",
             "src/services/raceQueries4.js:22"
           ],
           "writers": [],
@@ -13639,7 +14054,7 @@
             "scripts/analysis/full-picture-answer-stage/actual.cjs:10",
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:65",
             "scripts/daily/generate-morning-digest.js:162",
-            "src/services/meetQueries2.js:167",
+            "src/services/meetQueries2.js:168",
             "src/services/raceQueries4.js:22"
           ],
           "writers": [],
@@ -13654,7 +14069,7 @@
             "scripts/analysis/full-picture-answer-stage/actual.cjs:10",
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:65",
             "src/services/meetQueries.js:79",
-            "src/services/meetQueries2.js:167",
+            "src/services/meetQueries2.js:168",
             "src/services/raceQueries4.js:22"
           ],
           "writers": [],
@@ -13689,7 +14104,7 @@
             "scripts/verification/verify-series-points-border.mjs:64",
             "scripts/verification/verify-series-points-needed.mjs:58",
             "src/services/meetQueries.js:111",
-            "src/services/meetQueries2.js:167",
+            "src/services/meetQueries2.js:168",
             "src/services/raceQueries4.js:22"
           ],
           "writers": [],
@@ -13776,7 +14191,7 @@
           ]
         },
         {
-          "ref": "scripts/analysis/aggregate-racer-stats.js:384",
+          "ref": "scripts/analysis/aggregate-racer-stats.js:386",
           "op": "select",
           "via": "helper:upsertChangedRows",
           "columns": []
@@ -13915,7 +14330,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/analysis/aggregate-racer-stats.js:384",
+          "ref": "scripts/analysis/aggregate-racer-stats.js:386",
           "op": "upsert",
           "via": "helper:upsertChangedRows",
           "columns": [
@@ -14101,7 +14516,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:386",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:407",
           "op": "select",
           "via": "helper:upsertStamped",
           "columns": []
@@ -14130,11 +14545,36 @@
             "window_end",
             "window_start"
           ]
+        },
+        {
+          "ref": "src/services/racerQueries12.js:14",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "course",
+            "makuri_365",
+            "makurizashi_365",
+            "racer_id",
+            "runs_365",
+            "sashi_365",
+            "window_end"
+          ]
+        },
+        {
+          "ref": "src/services/racerQueries12.js:37",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "course",
+            "makuri_expected",
+            "nige_expected",
+            "racer_id"
+          ]
         }
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:386",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:407",
           "op": "upsert",
           "via": "helper:upsertStamped",
           "columns": [
@@ -14149,7 +14589,9 @@
         "racer_id": {
           "readers": [
             "scripts/lib/morningDigestFetch.js:149",
-            "scripts/lib/snsTodayDigestV3.js:113"
+            "scripts/lib/snsTodayDigestV3.js:113",
+            "src/services/racerQueries12.js:14",
+            "src/services/racerQueries12.js:37"
           ],
           "writers": [],
           "sql": []
@@ -14157,7 +14599,9 @@
         "course": {
           "readers": [
             "scripts/lib/morningDigestFetch.js:149",
-            "scripts/lib/snsTodayDigestV3.js:113"
+            "scripts/lib/snsTodayDigestV3.js:113",
+            "src/services/racerQueries12.js:14",
+            "src/services/racerQueries12.js:37"
           ],
           "writers": [],
           "sql": []
@@ -14172,7 +14616,8 @@
         "window_end": {
           "readers": [
             "scripts/daily/generate-morning-digest.js:126",
-            "scripts/lib/snsTodayDigestV3.js:113"
+            "scripts/lib/snsTodayDigestV3.js:113",
+            "src/services/racerQueries12.js:14"
           ],
           "writers": [],
           "sql": []
@@ -14202,7 +14647,9 @@
           "sql": []
         },
         "nige_expected": {
-          "readers": [],
+          "readers": [
+            "src/services/racerQueries12.js:37"
+          ],
           "writers": [],
           "sql": []
         },
@@ -14219,7 +14666,9 @@
           "sql": []
         },
         "makuri_expected": {
-          "readers": [],
+          "readers": [
+            "src/services/racerQueries12.js:37"
+          ],
           "writers": [],
           "sql": []
         },
@@ -14276,7 +14725,12 @@
           "sql": []
         }
       },
-      "columnsNotInSnapshot": [],
+      "columnsNotInSnapshot": [
+        "makuri_365",
+        "makurizashi_365",
+        "runs_365",
+        "sashi_365"
+      ],
       "mentions": [],
       "external": [],
       "scrapeJobs": [
@@ -14379,11 +14833,12 @@
       },
       "readers": [
         {
-          "ref": "scripts/generate-sitemap.js:155",
+          "ref": "scripts/generate-sitemap.js:156",
           "op": "select",
           "via": "client",
           "columns": [
             "created_at",
+            "published_at",
             "racer_id"
           ]
         },
@@ -14397,7 +14852,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries5.js:60",
+          "ref": "src/services/racerQueries5.js:62",
           "op": "select",
           "via": "client",
           "columns": [
@@ -14447,15 +14902,15 @@
         "id": {
           "readers": [
             "scripts/lib/racerNews/dedup.js:34",
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [],
           "sql": []
         },
         "racer_id": {
           "readers": [
-            "scripts/generate-sitemap.js:155",
-            "src/services/racerQueries5.js:60"
+            "scripts/generate-sitemap.js:156",
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14465,7 +14920,7 @@
         },
         "title": {
           "readers": [
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14475,7 +14930,7 @@
         },
         "summary": {
           "readers": [
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14486,7 +14941,7 @@
         "source_url": {
           "readers": [
             "scripts/lib/racerNews/dedup.js:34",
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14496,7 +14951,7 @@
         },
         "source_name": {
           "readers": [
-            "src/services/racerQueries5.js:60"
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14506,7 +14961,8 @@
         },
         "published_at": {
           "readers": [
-            "src/services/racerQueries5.js:60"
+            "scripts/generate-sitemap.js:156",
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [
             "scripts/lib/racerNews/officialGradeAnnouncements.js:190",
@@ -14516,8 +14972,8 @@
         },
         "created_at": {
           "readers": [
-            "scripts/generate-sitemap.js:155",
-            "src/services/racerQueries5.js:60"
+            "scripts/generate-sitemap.js:156",
+            "src/services/racerQueries5.js:62"
           ],
           "writers": [],
           "sql": []
@@ -14716,6 +15172,15 @@
           ]
         },
         {
+          "ref": "scripts/maintenance/verify-racer-rank-fetch.js:51",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "*"
+          ],
+          "test": true
+        },
+        {
           "ref": "scripts/maintenance/verifyData/full-picture-scene2-b-10.js:128",
           "op": "rest",
           "via": "rest",
@@ -14728,7 +15193,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/raceQueries2.js:270",
+          "ref": "src/services/raceQueries2.js:277",
           "op": "select",
           "via": "client",
           "columns": [
@@ -14751,6 +15216,17 @@
         },
         {
           "ref": "src/services/racerQueries.js:266",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "?",
+            "period_no",
+            "period_year",
+            "racer_id"
+          ]
+        },
+        {
+          "ref": "src/services/racerQueries11.js:28",
           "op": "select",
           "via": "client",
           "columns": [
@@ -14793,9 +15269,10 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:270",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
+            "src/services/racerQueries11.js:28",
             "src/services/racerQueries4.js:72",
             "src/services/racerQueries4.js:79"
           ],
@@ -14808,9 +15285,10 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:270",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
+            "src/services/racerQueries11.js:28",
             "src/services/racerQueries4.js:72",
             "src/services/racerQueries4.js:79"
           ],
@@ -14821,9 +15299,10 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:69",
             "scripts/analysis/racer-period-stats/fetch-period-stats.mjs:9",
-            "src/services/raceQueries2.js:270",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
+            "src/services/racerQueries11.js:28",
             "src/services/racerQueries4.js:79"
           ],
           "writers": [],
@@ -14923,7 +15402,7 @@
         },
         "avg_st": {
           "readers": [
-            "src/services/raceQueries2.js:270",
+            "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227"
           ],
           "writers": [],
@@ -15633,6 +16112,12 @@
           "columns": []
         },
         {
+          "ref": "scripts/ml/outer_alert/export.js:117",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
+        },
+        {
           "ref": "scripts/sns/delete-x-post.js:129",
           "op": "rest",
           "via": "rest",
@@ -15676,7 +16161,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries5.js:31",
+          "ref": "src/services/racerQueries5.js:33",
           "op": "select",
           "via": "client",
           "columns": [
@@ -15748,7 +16233,7 @@
             "src/services/motorQueries4.js:176",
             "src/services/motorQueries9.js:31",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15763,7 +16248,7 @@
             "scripts/sns/delete-x-post.js:129",
             "src/services/motorQueries4.js:176",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15774,7 +16259,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15785,7 +16270,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15796,7 +16281,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15807,7 +16292,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15817,7 +16302,7 @@
         "blood_type": {
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15829,7 +16314,7 @@
             "api/_lib/pageHeadRacer.js:67",
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15841,7 +16326,7 @@
             "api/_lib/pageHeadRacer.js:67",
             "scripts/maintenance/fix-opening-day-entries-from-b.js:312",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15852,7 +16337,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:311",
-            "src/services/racerQueries5.js:31"
+            "src/services/racerQueries5.js:33"
           ],
           "writers": [
             "scripts/lib/racerProfileSync.js:291"
@@ -15981,7 +16466,7 @@
           ]
         },
         {
-          "ref": "src/services/meetQueries2.js:184",
+          "ref": "src/services/meetQueries2.js:185",
           "op": "select",
           "via": "client",
           "columns": [
@@ -16033,7 +16518,7 @@
             "scripts/analysis/series-points-scoring-hypotheses.mjs:76",
             "scripts/verification/verify-series-points-official.mjs:135",
             "scripts/verification/verify-series-points-official.mjs:46",
-            "src/services/meetQueries2.js:184",
+            "src/services/meetQueries2.js:185",
             "src/services/meetQueries3.js:65"
           ],
           "writers": [],
@@ -16044,7 +16529,7 @@
             "scripts/analysis/series-points-scoring-hypotheses.mjs:76",
             "scripts/verification/verify-series-points-official.mjs:135",
             "scripts/verification/verify-series-points-official.mjs:46",
-            "src/services/meetQueries2.js:184",
+            "src/services/meetQueries2.js:185",
             "src/services/meetQueries3.js:65"
           ],
           "writers": [],
@@ -16055,7 +16540,7 @@
             "scripts/analysis/series-points-scoring-hypotheses.mjs:76",
             "scripts/verification/verify-series-points-official.mjs:135",
             "scripts/verification/verify-series-points-official.mjs:46",
-            "src/services/meetQueries2.js:184"
+            "src/services/meetQueries2.js:185"
           ],
           "writers": [],
           "sql": []
@@ -16098,7 +16583,7 @@
         "placements": {
           "readers": [
             "scripts/verification/verify-series-points-official.mjs:46",
-            "src/services/meetQueries2.js:184"
+            "src/services/meetQueries2.js:185"
           ],
           "writers": [],
           "sql": []
@@ -16107,7 +16592,7 @@
           "readers": [
             "scripts/analysis/series-points-scoring-hypotheses.mjs:76",
             "scripts/verification/verify-series-points-official.mjs:46",
-            "src/services/meetQueries2.js:184"
+            "src/services/meetQueries2.js:185"
           ],
           "writers": [],
           "sql": []
@@ -16116,7 +16601,7 @@
           "readers": [
             "scripts/analysis/series-points-scoring-hypotheses.mjs:76",
             "scripts/verification/verify-series-points-official.mjs:46",
-            "src/services/meetQueries2.js:184"
+            "src/services/meetQueries2.js:185"
           ],
           "writers": [],
           "sql": []
@@ -16125,14 +16610,14 @@
           "readers": [
             "scripts/analysis/series-points-scoring-hypotheses.mjs:76",
             "scripts/verification/verify-series-points-official.mjs:46",
-            "src/services/meetQueries2.js:184"
+            "src/services/meetQueries2.js:185"
           ],
           "writers": [],
           "sql": []
         },
         "scraped_at": {
           "readers": [
-            "src/services/meetQueries2.js:184",
+            "src/services/meetQueries2.js:185",
             "src/services/meetQueries3.js:65"
           ],
           "writers": [],
@@ -16414,7 +16899,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/daily/calculate-venue-grade-stats.js:178",
+          "ref": "scripts/daily/calculate-venue-grade-stats.js:184",
           "op": "select",
           "via": "client",
           "columns": [
@@ -16423,6 +16908,12 @@
             "race_id",
             "venue_code"
           ]
+        },
+        {
+          "ref": "scripts/daily/generate-outer-alert.js:156",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
         },
         {
           "ref": "scripts/daily/morning-init.js:86",
@@ -16506,7 +16997,7 @@
           "columns": []
         },
         {
-          "ref": "scripts/generate-sitemap.js:69",
+          "ref": "scripts/generate-sitemap.js:70",
           "op": "select",
           "via": "client",
           "columns": [
@@ -16515,7 +17006,7 @@
           ]
         },
         {
-          "ref": "scripts/generate-sitemap.js:332",
+          "ref": "scripts/generate-sitemap.js:337",
           "op": "select",
           "via": "client",
           "columns": [
@@ -16524,7 +17015,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/analogyDispatch.js:75",
+          "ref": "scripts/lib/analogyDispatch.js:94",
           "op": "select",
           "via": "client",
           "columns": [
@@ -16618,6 +17109,12 @@
             "race_id",
             "venue_code"
           ]
+        },
+        {
+          "ref": "scripts/lib/outerAlertLive.js:42",
+          "op": "select",
+          "via": "helper:fetchAll",
+          "columns": []
         },
         {
           "ref": "scripts/lib/pitReportJob.js:157",
@@ -16751,6 +17248,16 @@
           ]
         },
         {
+          "ref": "scripts/lib/raceresultBackfill/io.js:23",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "cancellation_status",
+            "race_date",
+            "race_id"
+          ]
+        },
+        {
           "ref": "scripts/lib/racesInit/job.js:106",
           "op": "select",
           "via": "helper:fetchAll",
@@ -16861,6 +17368,14 @@
           "op": "select",
           "via": "helper:fetchAll",
           "columns": []
+        },
+        {
+          "ref": "scripts/maintenance/backfill-course-daily-counts.js:41",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_date"
+          ]
         },
         {
           "ref": "scripts/maintenance/backfill-exhibition-by-race-id.js:35",
@@ -17420,7 +17935,7 @@
           ]
         },
         {
-          "ref": "src/services/meetQueries2.js:128",
+          "ref": "src/services/meetQueries2.js:129",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -17478,6 +17993,24 @@
           ]
         },
         {
+          "ref": "src/services/predictionQueries5.js:61",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:123",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/predictionQueries5.js:246",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/racerQueries2.js:53",
           "op": "select",
           "via": "helper:fetchAllByIn",
@@ -17490,7 +18023,7 @@
           "columns": []
         },
         {
-          "ref": "src/services/racerQueries2.js:318",
+          "ref": "src/services/racerQueries2.js:320",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -17510,6 +18043,12 @@
           "ref": "src/services/racerQueries6.js:34",
           "op": "select",
           "via": "helper:selectByRaceIds",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries9.js:45",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
           "columns": []
         },
         {
@@ -17551,6 +18090,12 @@
           ]
         },
         {
+          "ref": "src/services/scheduleQueries2.js:23",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/sherlockService.js:66",
           "op": "select",
           "via": "client",
@@ -17574,6 +18119,26 @@
         },
         {
           "ref": "src/services/venueQueries2.js:137",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_date",
+            "race_id",
+            "venue_code"
+          ]
+        },
+        {
+          "ref": "src/services/venueQueries3.js:329",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "race_date",
+            "race_id",
+            "venue_code"
+          ]
+        },
+        {
+          "ref": "src/services/venueQueries5.js:25",
           "op": "select",
           "via": "client",
           "columns": [
@@ -17790,7 +18355,7 @@
             "scripts/analysis/verify-label-accuracy.js:76",
             "scripts/analysis/verify-turn-prediction-accuracy-v6.js:83",
             "scripts/analysis/verify-volatility-predictive-power.js:65",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/morning-init.js:173",
             "scripts/daily/morning-init.js:221",
             "scripts/daily/morning-init.js:391",
@@ -17799,7 +18364,7 @@
             "scripts/daily/todays-volatility-digest.js:148",
             "scripts/daily/update-moriarty-outcomes.js:59",
             "scripts/daily/update-outcome-frequencies.js:43",
-            "scripts/lib/analogyDispatch.js:75",
+            "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -17821,6 +18386,7 @@
             "scripts/lib/raceResultRun.js:278",
             "scripts/lib/raceSchedule.js:44",
             "scripts/lib/raceStatusJob.js:91",
+            "scripts/lib/raceresultBackfill/io.js:23",
             "scripts/lib/scrapeJobs/monitorInput.js:68",
             "scripts/lib/scrapeJobs/pcexpectHandlers.js:33",
             "scripts/lib/scrapeJobs/resultHandlerParts.js:71",
@@ -17876,6 +18442,8 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
+            "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -17922,12 +18490,12 @@
             "scripts/analysis/verify-calculations.js:7",
             "scripts/analysis/verify-label-accuracy.js:76",
             "scripts/analysis/verify-racer-season-stats-accuracy.js:79",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/scrape-results.js:293",
             "scripts/daily/todays-volatility-digest.js:148",
-            "scripts/generate-sitemap.js:332",
-            "scripts/generate-sitemap.js:69",
-            "scripts/lib/analogyDispatch.js:75",
+            "scripts/generate-sitemap.js:337",
+            "scripts/generate-sitemap.js:70",
+            "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -17939,6 +18507,7 @@
             "scripts/lib/raceCancellation.js:149",
             "scripts/lib/raceSeriesLookup.js:174",
             "scripts/lib/raceStatusJob.js:91",
+            "scripts/lib/raceresultBackfill/io.js:23",
             "scripts/lib/scrapeJobs/monitorInput.js:68",
             "scripts/lib/scrapeJobs/resultHandlerParts.js:71",
             "scripts/lib/scrapeJobs/resultHandlers.js:166",
@@ -17946,6 +18515,7 @@
             "scripts/lib/snsAutoPlanRunnerStore.js:55",
             "scripts/lib/snsTodayDigestV3.js:126",
             "scripts/lib/snsTodayDigestV3.js:81",
+            "scripts/maintenance/backfill-course-daily-counts.js:41",
             "scripts/maintenance/backfill-missing-venue-day.js:111",
             "scripts/maintenance/backfill-missing-venue-day.js:68",
             "scripts/maintenance/backfill-race-data.js:275",
@@ -17975,6 +18545,8 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
+            "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18019,13 +18591,13 @@
             "scripts/analysis/verify-label-accuracy.js:76",
             "scripts/analysis/verify-turn-prediction-accuracy-v6.js:83",
             "scripts/analysis/verify-volatility-predictive-power.js:65",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/daily/morning-init.js:86",
             "scripts/daily/scrape-results.js:293",
             "scripts/daily/update-moriarty-outcomes.js:59",
             "scripts/daily/update-outcome-frequencies.js:43",
-            "scripts/generate-sitemap.js:332",
-            "scripts/generate-sitemap.js:69",
+            "scripts/generate-sitemap.js:337",
+            "scripts/generate-sitemap.js:70",
             "scripts/lib/morningDigestFetch.js:57",
             "scripts/lib/motorPretestRows.js:112",
             "scripts/lib/raceSeriesLookup.js:174",
@@ -18055,6 +18627,8 @@
             "src/services/sherlockService.js:66",
             "src/services/venueQueries2.js:137",
             "src/services/venueQueries2.js:41",
+            "src/services/venueQueries3.js:329",
+            "src/services/venueQueries5.js:25",
             "src/services/watsonService.js:72"
           ],
           "writers": [],
@@ -18119,7 +18693,7 @@
             "api/odds/live.js:72",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:126",
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:62",
-            "scripts/lib/analogyDispatch.js:75",
+            "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/analogyV16Exhibition.js:253",
             "scripts/lib/boatcast/oritenJob.js:280",
             "scripts/lib/boatcast/oritenJobParts.js:162",
@@ -18270,7 +18844,7 @@
         "race_grade": {
           "readers": [
             "scripts/analysis/turn-prediction-venue-deep-analysis.js:93",
-            "scripts/daily/calculate-venue-grade-stats.js:178",
+            "scripts/daily/calculate-venue-grade-stats.js:184",
             "scripts/lib/morningDigestFetch.js:57",
             "scripts/lib/pitReportJob.js:157",
             "scripts/lib/pitReportJob.js:232",
@@ -18301,7 +18875,7 @@
             "scripts/analysis/past-rate-check/pool-contract-check.mjs:62",
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:69",
             "scripts/daily/todays-volatility-digest.js:148",
-            "scripts/lib/analogyDispatch.js:75",
+            "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/inCautionHealth.js:137",
             "scripts/lib/motorPretestRows.js:112",
             "scripts/lib/pointRankRun.js:142",
@@ -18312,6 +18886,7 @@
             "scripts/lib/raceInfoRunForRaces.js:34",
             "scripts/lib/raceSeriesLookup.js:174",
             "scripts/lib/raceStatusJob.js:91",
+            "scripts/lib/raceresultBackfill/io.js:23",
             "scripts/lib/scrapeJobs/resultHandlerParts.js:61",
             "scripts/lib/sns/todayDigestStatus.js:35",
             "scripts/lib/snsAutoPlanRunnerStore.js:55",
@@ -18402,6 +18977,13 @@
         "scripts/analysis/boa845-axis-place/display.py:58",
         "scripts/analysis/boa845-axis-place/mark_rule.py:82",
         "scripts/analysis/boa845-axis-place/today_counts.py:42",
+        "scripts/analysis/comment-ashi-rank/fit-gamagori.py:164",
+        "scripts/analysis/comment-ashi-rank/fit-llm-rank.py:65",
+        "scripts/analysis/comment-ashi-rank/fit-llm-rank.py:96",
+        "scripts/analysis/comment-ashi-rank/fit-multivenue.py:169",
+        "scripts/analysis/gold-best-of-six/load_kb.py:19",
+        "scripts/analysis/gold-best-of-six/load_kb.py:23",
+        "scripts/analysis/gold-best-of-six/prep.py:151",
         "scripts/analysis/in-collapse-caution/round1/fetch_delta.mjs:6",
         "scripts/analysis/in-collapse-caution/round2/c2_rebuild.py:25",
         "scripts/analysis/in-collapse-caution/round3/c2_round3.py:29",
@@ -18430,9 +19012,28 @@
         "scripts/analysis/st-consideration-effect/analyze_st.py:33",
         "scripts/analysis/st-consideration-effect/extra_given_avgst.py:18",
         "scripts/analysis/st-consideration-effect/prep_st.py:63",
+        "scripts/analysis/stage1-condition-search/alert_band_daily.py:31",
+        "scripts/analysis/stage1-condition-search/exh_alert.py:43",
+        "scripts/analysis/stage1-condition-search/hitrate.py:95",
+        "scripts/analysis/stage1-condition-search/joshi_m.py:81",
+        "scripts/analysis/stage1-condition-search/m2_roi.py:85",
+        "scripts/analysis/stage1-condition-search/register.py:39",
+        "scripts/analysis/stage1-condition-search/remeasure_m.py:51",
+        "scripts/analysis/stage1-condition-search/rookie_growth.py:128",
+        "scripts/analysis/stage1-condition-search/stage1b_a_model.py:50",
+        "scripts/analysis/stage1-condition-search/stage1c_gate.py:31",
+        "scripts/analysis/stage1-condition-search/stage1c_odds.py:66",
+        "scripts/analysis/stage1-condition-search/stage1c_odds.py:74",
+        "scripts/analysis/stage1-condition-search/stage1c_odds.py:124",
+        "scripts/analysis/stage1-condition-search/verify_m_eval.py:52",
+        "scripts/analysis/stage1-condition-search/verify_m_groups.py:71",
+        "scripts/analysis/stage1-condition-search/zb2_eval.py:77",
+        "scripts/analysis/wall-course23/extract-runs.py:25",
+        "scripts/analysis/wall-course23/extract-runs.py:29",
         "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:25",
         "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:29",
         "scripts/maintenance/delete-phantom-races.js:89",
+        "scripts/ml/analogy/b1_win_s_vs_f.py:114",
         "scripts/ml/analogy/features.py:303",
         "scripts/ml/analogy/features.py:540",
         "scripts/ml/analogy/features.py:546",
@@ -18445,10 +19046,20 @@
         "scripts/ml/analogy/tests/test_v16_scenario.py:59",
         "scripts/ml/analogy/tests/test_v16_scenario.py:64",
         "scripts/ml/analogy/v16_history.py:53",
-        "scripts/ml/analogy/v16_morning.py:289",
-        "scripts/ml/analogy/v16_morning.py:373",
+        "scripts/ml/analogy/v16_morning.py:318",
+        "scripts/ml/analogy/v16_morning.py:402",
         "scripts/ml/analogy/v16_pool.py:74",
-        "scripts/ml/analogy/v16_scenario.py:69"
+        "scripts/ml/analogy/v16_scenario.py:69",
+        "scripts/ml/outer_alert/features.py:109",
+        "scripts/ml/outer_alert/predict.py:43",
+        "scripts/ml/outer_alert/predict.py:58",
+        "scripts/ml/outer_alert/predict.py:58",
+        "scripts/ml/outer_alert/predict.py:170",
+        "scripts/ml/outer_alert/predict.py:171",
+        "scripts/ml/outer_alert/predict.py:174",
+        "scripts/ml/outer_alert/predict.py:213",
+        "scripts/ml/outer_alert/tests/test_predict.py:124",
+        "scripts/ml/outer_alert/tests/test_predict.py:128"
       ],
       "external": [],
       "scrapeJobs": [
@@ -18670,6 +19281,16 @@
         "summary": "service だけ"
       },
       "readers": [
+        {
+          "ref": "scripts/lib/commentRankRawJob.js:61",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "job",
+            "last_target_date",
+            "mode"
+          ]
+        },
         {
           "ref": "scripts/lib/dataHealth/job.js:98",
           "op": "select",
@@ -18942,6 +19563,7 @@
           "readers": [
             "scripts/lib/boatcast/oritenBackfillIo.js:101",
             "scripts/lib/boatcast/oritenJobParts.js:203",
+            "scripts/lib/commentRankRawJob.js:61",
             "scripts/lib/dataHealth/job.js:98",
             "scripts/lib/eveDeadlinesJob.js:362",
             "scripts/lib/motorPretestJob.js:176",
@@ -18976,6 +19598,7 @@
         },
         "mode": {
           "readers": [
+            "scripts/lib/commentRankRawJob.js:61",
             "scripts/lib/motorPretestJob.js:176",
             "scripts/lib/racesInit/job.js:132",
             "scripts/maintenance/check-morning-init-shadow.js:197",
@@ -19046,6 +19669,7 @@
         },
         "last_target_date": {
           "readers": [
+            "scripts/lib/commentRankRawJob.js:61",
             "scripts/lib/eveDeadlinesJob.js:362",
             "scripts/lib/motorPretestJob.js:176",
             "scripts/maintenance/check-scrape-monitor-liveness.js:139"
@@ -19139,9 +19763,12 @@
         "analogy_dispatch_morning",
         "analogy_dispatch_train",
         "analogy_v16_exhibition",
+        "beforeinfo_backfill",
         "boatcast_motor_start",
         "boatcast_oriten",
         "boatcast_oriten_backfill",
+        "comment_rank_raw",
+        "course_daily_counts",
         "daily_reconcile",
         "data_health",
         "data_health_morning",
@@ -19155,6 +19782,7 @@
         "in_caution_dispatch",
         "in_caution_health",
         "in_caution_today_health",
+        "indexnow_submit",
         "key_canary_dispatch",
         "kfile_sync",
         "morning_digest",
@@ -19162,6 +19790,8 @@
         "odds",
         "odds_final",
         "outcome_distribution_update",
+        "outer_alert_dispatch",
+        "outer_alert_live",
         "pcexpect",
         "pit_reports",
         "point_rank",
@@ -19172,11 +19802,15 @@
         "race_notices",
         "race_series",
         "race_status",
+        "racelist_backfill",
         "racer_boat_return_baseline",
         "racer_career_main",
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "racer_recent_form",
+        "racer_st_ranking",
+        "raceresult_backfill",
         "races_init",
         "release_dispatch",
         "result",
@@ -19710,9 +20344,12 @@
         "analogy_dispatch_morning",
         "analogy_dispatch_train",
         "analogy_v16_exhibition",
+        "beforeinfo_backfill",
         "boatcast_motor_start",
         "boatcast_oriten",
         "boatcast_oriten_backfill",
+        "comment_rank_raw",
+        "course_daily_counts",
         "daily_reconcile",
         "data_health",
         "data_health_morning",
@@ -19726,6 +20363,7 @@
         "in_caution_dispatch",
         "in_caution_health",
         "in_caution_today_health",
+        "indexnow_submit",
         "key_canary_dispatch",
         "kfile_sync",
         "morning_digest",
@@ -19733,6 +20371,8 @@
         "odds",
         "odds_final",
         "outcome_distribution_update",
+        "outer_alert_dispatch",
+        "outer_alert_live",
         "pcexpect",
         "pit_reports",
         "point_rank",
@@ -19743,11 +20383,15 @@
         "race_notices",
         "race_series",
         "race_status",
+        "racelist_backfill",
         "racer_boat_return_baseline",
         "racer_career_main",
         "racer_course_technique_stats",
         "racer_news",
         "racer_profiles",
+        "racer_recent_form",
+        "racer_st_ranking",
+        "raceresult_backfill",
         "races_init",
         "release_dispatch",
         "result",
@@ -25886,7 +26530,7 @@
       },
       "readers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:262",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:283",
           "op": "select",
           "via": "client",
           "columns": [
@@ -25894,7 +26538,7 @@
           ]
         },
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:361",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:382",
           "op": "select",
           "via": "helper:upsertStamped",
           "columns": []
@@ -25936,7 +26580,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:361",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:382",
           "op": "upsert",
           "via": "helper:upsertStamped",
           "columns": [
@@ -26178,6 +26822,7 @@
       "mentions": [],
       "external": [],
       "scrapeJobs": [
+        "comment_rank_raw",
         "entry_course_stats"
       ]
     },
@@ -26195,7 +26840,7 @@
       },
       "readers": [
         {
-          "ref": "scripts/daily/calculate-venue-grade-stats.js:212",
+          "ref": "scripts/daily/calculate-venue-grade-stats.js:236",
           "op": "select",
           "via": "helper:upsertChangedRows",
           "columns": []
@@ -26229,7 +26874,7 @@
       ],
       "writers": [
         {
-          "ref": "scripts/daily/calculate-venue-grade-stats.js:212",
+          "ref": "scripts/daily/calculate-venue-grade-stats.js:236",
           "op": "upsert",
           "via": "helper:upsertChangedRows",
           "columns": [
@@ -26380,7 +27025,7 @@
           ]
         },
         {
-          "ref": "src/services/motorQueries9.js:74",
+          "ref": "src/services/motorQueries9.js:88",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26407,7 +27052,7 @@
           "readers": [
             "src/services/motorQueries.js:179",
             "src/services/motorQueries8.js:18",
-            "src/services/motorQueries9.js:74"
+            "src/services/motorQueries9.js:88"
           ],
           "writers": [],
           "sql": []
@@ -26416,7 +27061,7 @@
           "readers": [
             "src/services/motorQueries.js:179",
             "src/services/motorQueries8.js:18",
-            "src/services/motorQueries9.js:74"
+            "src/services/motorQueries9.js:88"
           ],
           "writers": [],
           "sql": []
@@ -26772,7 +27417,7 @@
           ]
         },
         {
-          "ref": "src/services/venueQueries3.js:261",
+          "ref": "src/services/venueQueries3.js:265",
           "op": "select",
           "via": "client",
           "columns": [
@@ -26811,7 +27456,7 @@
           "readers": [
             "scripts/daily/update-winning-technique-stats.js:183",
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -26819,7 +27464,7 @@
         "period_days": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -26827,7 +27472,7 @@
         "winning_technique": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -26835,7 +27480,7 @@
         "race_count": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -26843,7 +27488,7 @@
         "total_races": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -26858,7 +27503,7 @@
         "period_to": {
           "readers": [
             "src/services/venueQueries.js:25",
-            "src/services/venueQueries3.js:261"
+            "src/services/venueQueries3.js:265"
           ],
           "writers": [],
           "sql": []
@@ -27048,7 +27693,7 @@
           "test": true
         },
         {
-          "ref": "src/services/core.js:324",
+          "ref": "src/services/core.js:327",
           "op": "select",
           "via": "client",
           "columns": [
@@ -27132,7 +27777,7 @@
             "scripts/maintenance/verify-sb-relay-fetch.js:42",
             "scripts/maintenance/verify-sb-relay-fetch.js:45",
             "scripts/maintenance/verify-sb-relay.js:86",
-            "src/services/core.js:324",
+            "src/services/core.js:327",
             "src/services/venueQueries.js:57",
             "src/services/venueQueries2.js:244"
           ],
@@ -27172,7 +27817,7 @@
           "readers": [
             "scripts/lib/predictionRaceFetch.js:8",
             "scripts/maintenance/update-venue-stats.js:81",
-            "src/services/core.js:324",
+            "src/services/core.js:327",
             "src/services/venueQueries2.js:244"
           ],
           "writers": [
@@ -27220,12 +27865,19 @@
         "__a"
       ],
       "mentions": [
+        "scripts/analysis/gold-best-of-six/load_kb.py:18",
+        "scripts/analysis/gold-best-of-six/load_kb.py:22",
         "scripts/analysis/k-course-st-rest-days/load_kb.py:13",
         "scripts/analysis/k-course-st-rest-days/load_kb.py:17",
         "scripts/analysis/motor-trend-window/analyze.py:72",
         "scripts/analysis/motor-trend-window/analyze.py:90",
+        "scripts/analysis/wall-course23/extract-runs.py:24",
+        "scripts/analysis/wall-course23/extract-runs.py:28",
         "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:24",
-        "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28"
+        "scripts/analysis/x-axes-sashi-makuri/extract-runs.py:28",
+        "scripts/ml/analogy/b1_win_s_vs_f.py:87",
+        "scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:23",
+        "scripts/ml/analogy/tests/test_b1_win_s_vs_f.py:40"
       ],
       "external": [],
       "scrapeJobs": []
@@ -27700,7 +28352,7 @@
       },
       "callers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:374",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:395",
           "via": "helper:callAggregate"
         }
       ],
@@ -27796,7 +28448,7 @@
       },
       "callers": [
         {
-          "ref": "scripts/daily/update-racer-course-technique-stats.js:349",
+          "ref": "scripts/daily/update-racer-course-technique-stats.js:370",
           "via": "helper:callAggregate"
         }
       ],
@@ -27822,7 +28474,7 @@
       },
       "callers": [],
       "mentions": [
-        "scripts/lib/dataHealth/checks.js:355",
+        "scripts/lib/dataHealth/checks.js:356",
         "scripts/lib/dataHealth/functions.js:119"
       ],
       "triggerOn": [],
@@ -27879,7 +28531,7 @@
       },
       "callers": [],
       "mentions": [
-        "scripts/lib/dataHealth/checks.js:335",
+        "scripts/lib/dataHealth/checks.js:336",
         "scripts/lib/dataHealth/functions.js:110"
       ],
       "triggerOn": [],
@@ -27903,7 +28555,7 @@
       },
       "callers": [],
       "mentions": [
-        "scripts/lib/dataHealth/checks.js:413",
+        "scripts/lib/dataHealth/checks.js:414",
         "scripts/lib/dataHealth/functions.js:99",
         "scripts/maintenance/verifyData/data-health-job-for-job.js:42",
         "scripts/maintenance/verifyData/data-health-job-scenes-1.js:291"
@@ -27928,12 +28580,12 @@
       },
       "callers": [],
       "mentions": [
-        "scripts/lib/dataHealth/checks.js:211",
-        "scripts/lib/dataHealth/checks.js:220",
-        "scripts/lib/dataHealth/checks.js:230",
+        "scripts/lib/dataHealth/checks.js:212",
+        "scripts/lib/dataHealth/checks.js:221",
+        "scripts/lib/dataHealth/checks.js:231",
         "scripts/lib/dataHealth/functions.js:147",
-        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:40",
-        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:42",
+        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:70",
+        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:72",
         "scripts/maintenance/verifyData/data-health-job-scenes-3.js:111"
       ],
       "triggerOn": [],
@@ -27960,8 +28612,9 @@
       "mentions": [
         "scripts/lib/dataHealth/checks.js:111",
         "scripts/lib/dataHealth/functions.js:137",
-        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:39",
-        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:97",
+        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:35",
+        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:69",
+        "scripts/maintenance/verifyData/data-health-job-scenes-2.js:127",
         "scripts/maintenance/verifyData/data-health-job-scenes-3.js:65",
         "scripts/maintenance/verifyData/data-health-job-scenes-3.js:79"
       ],
@@ -28004,7 +28657,7 @@
       },
       "callers": [],
       "mentions": [
-        "scripts/lib/dataHealth/checks.js:280",
+        "scripts/lib/dataHealth/checks.js:281",
         "scripts/lib/dataHealth/functions.js:72",
         "scripts/maintenance/verifyData/data-health-job-scenes-1.js:231",
         "scripts/maintenance/verifyData/data-health-job-scenes-3.js:288",
@@ -28030,8 +28683,8 @@
       },
       "callers": [],
       "mentions": [
-        "scripts/lib/dataHealth/checks.js:254",
-        "scripts/lib/dataHealth/checks.js:267",
+        "scripts/lib/dataHealth/checks.js:255",
+        "scripts/lib/dataHealth/checks.js:268",
         "scripts/lib/dataHealth/functions.js:63",
         "scripts/maintenance/verifyData/data-health-job-scenes-1.js:209"
       ],
@@ -28056,7 +28709,7 @@
       },
       "callers": [],
       "mentions": [
-        "scripts/lib/dataHealth/checks.js:305",
+        "scripts/lib/dataHealth/checks.js:306",
         "scripts/lib/dataHealth/functions.js:81",
         "scripts/maintenance/verifyData/data-health-job-scenes-1.js:250",
         "scripts/maintenance/verifyData/data-health-job-scenes-3.js:297",
@@ -28083,7 +28736,7 @@
       },
       "callers": [],
       "mentions": [
-        "scripts/lib/dataHealth/checks.js:316",
+        "scripts/lib/dataHealth/checks.js:317",
         "scripts/lib/dataHealth/functions.js:90",
         "scripts/maintenance/verifyData/data-health-job-scenes-1.js:267"
       ],
@@ -28338,7 +28991,7 @@
       ],
       "mentions": [
         "api/predictions/[date].js:57",
-        "scripts/maintenance/check-anon-access.js:103"
+        "scripts/maintenance/check-anon-access.js:109"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28380,8 +29033,8 @@
       ],
       "mentions": [
         "api/predictions/[date].js:57",
-        "scripts/maintenance/check-anon-access.js:104",
-        "scripts/maintenance/check-anon-access.js:182"
+        "scripts/maintenance/check-anon-access.js:110",
+        "scripts/maintenance/check-anon-access.js:191"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28419,7 +29072,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:333",
-        "scripts/maintenance/check-anon-access.js:105"
+        "scripts/maintenance/check-anon-access.js:111"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28465,13 +29118,13 @@
           "via": "helper:callRpc"
         },
         {
-          "ref": "src/services/raceQueries3.js:221",
+          "ref": "src/services/raceQueries3.js:222",
           "via": "client"
         }
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:358",
-        "scripts/maintenance/check-anon-access.js:106"
+        "scripts/maintenance/check-anon-access.js:112"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28497,13 +29150,13 @@
           "via": "helper:callRpc"
         },
         {
-          "ref": "src/services/raceQueries.js:348",
+          "ref": "src/services/raceQueries.js:344",
           "via": "client"
         }
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:324",
-        "scripts/maintenance/check-anon-access.js:107"
+        "scripts/maintenance/check-anon-access.js:113"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28536,7 +29189,7 @@
       ],
       "mentions": [
         "scripts/analysis/verify-race-analysis-rpc.js:342",
-        "scripts/maintenance/check-anon-access.js:108"
+        "scripts/maintenance/check-anon-access.js:114"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -28563,7 +29216,7 @@
         }
       ],
       "mentions": [
-        "scripts/maintenance/check-anon-access.js:112",
+        "scripts/maintenance/check-anon-access.js:118",
         "scripts/maintenance/verifyData/full-picture-scene2-b-3.js:129",
         "sns-video-studio/remotion/scripts/full-picture/fetch-materials.mjs:683"
       ],
@@ -28621,8 +29274,8 @@
         }
       ],
       "mentions": [
-        "scripts/maintenance/check-anon-access.js:116",
-        "scripts/maintenance/check-anon-access.js:181"
+        "scripts/maintenance/check-anon-access.js:122",
+        "scripts/maintenance/check-anon-access.js:190"
       ],
       "triggerOn": [],
       "calledByRpc": [],
@@ -29411,6 +30064,35 @@
       }
     },
     {
+      "job": "beforeinfo_backfill",
+      "entry": "api/cron/beforeinfo-backfill.js",
+      "reachableFiles": 35,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        ],
+        "kb_archive_extra": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "boatcast_motor_start",
       "entry": "api/cron/boatcast-motor-start.js",
       "reachableFiles": 30,
@@ -29499,6 +30181,68 @@
         ],
         "scrape_slots": [
           "scripts/lib/boatcast/oritenJobParts.js:188",
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "comment_rank_raw",
+      "entry": "api/cron/comment-rank-raw.js",
+      "reachableFiles": 46,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        ],
+        "comment_rank_raw_comments": [
+          "scripts/lib/commentRankRawWriter.js:51",
+          "scripts/lib/commentRankRawWriter.js:57"
+        ],
+        "eve_race_deadlines": [
+          "scripts/lib/eveDeadlinesJob.js:274",
+          "scripts/lib/eveDeadlinesJob.js:399"
+        ],
+        "kb_archive_extra": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ],
+        "venue_entry_course_stats": [
+          "scripts/lib/venueEntryCourseStats/scrape.js:209"
+        ]
+      }
+    },
+    {
+      "job": "course_daily_counts",
+      "entry": "api/cron/course-daily-counts.js",
+      "reachableFiles": 24,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
           "scripts/lib/scrapeJobs/storeParts.js:206",
           "scripts/lib/scrapeJobs/storeParts.js:242"
         ]
@@ -29694,7 +30438,7 @@
     {
       "job": "exhibition",
       "entry": "api/cron/exhibition.js",
-      "reachableFiles": 63,
+      "reachableFiles": 64,
       "writes": {
         "exhibition_data": [
           "scripts/lib/exhibitionJobParts.js:70",
@@ -29808,6 +30552,28 @@
       "job": "in_caution_today_health",
       "entry": "api/cron/in-caution-today-health.js",
       "reachableFiles": 32,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "indexnow_submit",
+      "entry": "api/cron/indexnow-submit.js",
+      "reachableFiles": 23,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30029,6 +30795,53 @@
       }
     },
     {
+      "job": "outer_alert_dispatch",
+      "entry": "api/cron/outer-alert-dispatch.js",
+      "reachableFiles": 23,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "outer_alert_live",
+      "entry": "api/cron/outer-alert-live.js",
+      "reachableFiles": 30,
+      "writes": {
+        "outer_alert_live": [
+          "scripts/lib/outerAlertLive.js:66"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "pcexpect",
       "entry": "api/cron/pcexpect.js",
       "reachableFiles": 25,
@@ -30186,7 +30999,7 @@
     {
       "job": "race_info",
       "entry": "api/cron/race-info.js",
-      "reachableFiles": 63,
+      "reachableFiles": 64,
       "writes": {
         "exhibition_data": [
           "scripts/lib/exhibitionJobParts.js:70",
@@ -30301,6 +31114,38 @@
       }
     },
     {
+      "job": "racelist_backfill",
+      "entry": "api/cron/racelist-backfill.js",
+      "reachableFiles": 37,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        ],
+        "kb_archive_extra": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
+        ],
+        "race_entries": [
+          "scripts/lib/racelistBackfill/io.js:67"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "racer_boat_return_baseline",
       "entry": "api/cron/racer-boat-return-baseline.js",
       "reachableFiles": 26,
@@ -30353,7 +31198,7 @@
       "reachableFiles": 26,
       "writes": {
         "racer_course_technique_stats": [
-          "scripts/daily/update-racer-course-technique-stats.js:386"
+          "scripts/daily/update-racer-course-technique-stats.js:407"
         ],
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30371,7 +31216,7 @@
           "scripts/lib/scrapeJobs/storeParts.js:242"
         ],
         "venue_course_technique_baseline": [
-          "scripts/daily/update-racer-course-technique-stats.js:361"
+          "scripts/daily/update-racer-course-technique-stats.js:382"
         ]
       }
     },
@@ -30414,6 +31259,85 @@
           "scripts/lib/racerProfileSync.js:291"
         ],
         "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "racer_recent_form",
+      "entry": "api/cron/racer-recent-form.js",
+      "reachableFiles": 32,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "racer_st_ranking",
+      "entry": "api/cron/racer-st-ranking.js",
+      "reachableFiles": 31,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "raceresult_backfill",
+      "entry": "api/cron/raceresult-backfill.js",
+      "reachableFiles": 37,
+      "writes": {
+        "backfill_progress": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:84"
+        ],
+        "kb_archive_extra": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:93"
+        ],
+        "race_entries": [
+          "scripts/lib/racelistBackfill/io.js:67"
+        ],
+        "race_result_weather": [
+          "scripts/lib/raceresultBackfill/io.js:47"
+        ],
+        "scrape_job_state": [
+          "scripts/lib/boatcast/oritenBackfillIo.js:101",
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
           "scripts/lib/scrapeJobs/storeBreaker.js:166",
           "scripts/lib/scrapeJobs/storeBreaker.js:78",
@@ -30656,7 +31580,7 @@
     {
       "job": "sns_auto_plan",
       "entry": "api/cron/sns-auto-plan.js",
-      "reachableFiles": 150,
+      "reachableFiles": 156,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30699,7 +31623,7 @@
     {
       "job": "sns_daily",
       "entry": "api/cron/sns-daily.js",
-      "reachableFiles": 31,
+      "reachableFiles": 32,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30768,7 +31692,7 @@
     {
       "job": "sns_send",
       "entry": "api/cron/sns-send.js",
-      "reachableFiles": 125,
+      "reachableFiles": 131,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -30867,6 +31791,13 @@
     },
     {
       "kind": "rpc",
+      "name": "compute_course_daily_counts",
+      "refs": [
+        "scripts/lib/courseDailyCountsJob.js:46"
+      ]
+    },
+    {
+      "kind": "rpc",
       "name": "compute_popularity_finish_distribution",
       "refs": [
         "scripts/lib/popularityFinishDistributionJob.js:103"
@@ -30881,9 +31812,37 @@
     },
     {
       "kind": "rpc",
+      "name": "compute_racer_latest_f",
+      "refs": [
+        "scripts/lib/racerStRankingJob.js:144"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "compute_racer_recent_form",
+      "refs": [
+        "scripts/lib/racerRecentFormJob.js:60"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "compute_racer_st_ranking",
+      "refs": [
+        "scripts/lib/racerStRankingJob.js:121"
+      ]
+    },
+    {
+      "kind": "rpc",
       "name": "fail",
       "refs": [
         "scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:301"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "get_course_rate_baseline",
+      "refs": [
+        "src/services/venueQueries4.js:25"
       ]
     },
     {
@@ -30897,7 +31856,7 @@
       "kind": "rpc",
       "name": "get_motor_power_sums",
       "refs": [
-        "src/services/motorQueries2.js:160"
+        "src/services/motorQueries2.js:175"
       ]
     },
     {
@@ -30905,6 +31864,13 @@
       "name": "get_racer_front_taking_counts",
       "refs": [
         "src/services/racerQueries4.js:202"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "get_racer_runs",
+      "refs": [
+        "src/services/racerQueries13.js:19"
       ]
     },
     {
@@ -30918,7 +31884,22 @@
       "kind": "rpc",
       "name": "get_slit_course_board",
       "refs": [
-        "src/services/venueQueries3.js:302"
+        "src/services/venueQueries3.js:306"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "get_waku_nari_baseline",
+      "refs": [
+        "src/services/venueQueries4.js:53"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "outer_alert_racer_history",
+      "refs": [
+        "scripts/daily/generate-rookie-daily.js:190",
+        "scripts/ml/outer_alert/export.js:107"
       ]
     },
     {
@@ -30934,12 +31915,27 @@
       "kind": "table",
       "name": "backfill_progress",
       "refs": [
+        "scripts/lib/beforeinfoBackfill/io.js:16",
+        "scripts/lib/beforeinfoBackfill/io.js:25",
+        "scripts/lib/beforeinfoBackfill/io.js:41",
         "scripts/lib/boatcast/oritenBackfillIo.js:17",
         "scripts/lib/boatcast/oritenBackfillIo.js:27",
         "scripts/lib/boatcast/oritenBackfillIo.js:46",
         "scripts/lib/boatcast/oritenBackfillIo.js:84",
+        "scripts/lib/racelistBackfill/io.js:21",
+        "scripts/lib/racelistBackfill/io.js:29",
+        "scripts/lib/racelistBackfill/io.js:53",
+        "scripts/lib/raceresultBackfill/io.js:28",
         "scripts/lib/tideTableJob.js:125",
         "scripts/lib/tideTableJob.js:131"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "comment_rank_raw_comments",
+      "refs": [
+        "scripts/lib/commentRankRawWriter.js:51",
+        "scripts/lib/commentRankRawWriter.js:57"
       ]
     },
     {
@@ -30991,17 +31987,65 @@
       "kind": "table",
       "name": "kb_archive_extra",
       "refs": [
+        "scripts/lib/beforeinfoBackfill/io.js:48",
         "scripts/lib/boatcast/oritenBackfillIo.js:76",
         "scripts/lib/boatcast/oritenBackfillIo.js:93"
       ]
     },
     {
       "kind": "table",
+      "name": "outer_alert_daily",
+      "refs": [
+        "scripts/daily/generate-rookie-daily.js:245",
+        "scripts/daily/generate-rookie-daily.js:246",
+        "scripts/daily/generate-rookie-daily.js:263",
+        "scripts/daily/generate-rookie-daily.js:266",
+        "scripts/maintenance/backfill-outer-alert-nonrookie-base.js:47",
+        "scripts/maintenance/backfill-outer-alert-nonrookie-base.js:58",
+        "scripts/maintenance/backfill-outer-alert-picks.js:40",
+        "scripts/maintenance/backfill-outer-alert-picks.js:51",
+        "scripts/maintenance/backfill-outer-alert-rookie-avg.js:53",
+        "scripts/maintenance/backfill-outer-alert-rookie-avg.js:66",
+        "src/services/predictionQueries5.js:170",
+        "src/services/predictionQueries5.js:235"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "outer_alert_live",
+      "refs": [
+        "scripts/lib/outerAlertLive.js:66"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "outer_alert_predictions",
+      "refs": [
+        "scripts/daily/generate-outer-alert.js:137",
+        "src/services/predictionQueries5.js:27",
+        "src/services/predictionQueries5.js:96",
+        "src/services/predictionQueries5.js:117",
+        "src/services/predictionQueries5.js:189"
+      ]
+    },
+    {
+      "kind": "table",
       "name": "race_facts",
       "refs": [
+        "scripts/daily/calculate-venue-grade-stats.js:196",
+        "scripts/lib/beforeinfoBackfill/io.js:33",
         "scripts/lib/boatcast/oritenBackfillIo.js:42",
         "scripts/lib/raceFactsWrite.js:33",
+        "scripts/lib/raceresultBackfill/io.js:55",
         "scripts/maintenance/update-venue-stats.js:39"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "race_result_weather",
+      "refs": [
+        "scripts/lib/raceresultBackfill/io.js:38",
+        "scripts/lib/raceresultBackfill/io.js:47"
       ]
     },
     {
@@ -31015,6 +32059,13 @@
     },
     {
       "kind": "table",
+      "name": "racer_recent_form",
+      "refs": [
+        "src/services/racerQueries9.js:83"
+      ]
+    },
+    {
+      "kind": "table",
       "name": "racer_sex",
       "refs": [
         "scripts/lib/racerSexRows.js:61",
@@ -31023,16 +32074,44 @@
     },
     {
       "kind": "table",
+      "name": "racer_st_ranking",
+      "refs": [
+        "src/services/racerQueries9.js:64"
+      ]
+    },
+    {
+      "kind": "table",
       "name": "racer_term_stats",
       "refs": [
+        "src/services/racerQueries11.js:56",
         "src/services/racerQueries7.js:86"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "rookie_daily",
+      "refs": [
+        "scripts/daily/generate-rookie-daily.js:226",
+        "scripts/daily/generate-rookie-daily.js:230",
+        "src/services/predictionQueries5.js:211",
+        "src/services/predictionQueries5.js:230"
+      ]
+    },
+    {
+      "kind": "table",
+      "name": "rookie_milestones",
+      "refs": [
+        "scripts/daily/generate-rookie-daily.js:210",
+        "scripts/daily/generate-rookie-daily.js:214",
+        "scripts/maintenance/backfill-rookie-milestones.js:31"
       ]
     },
     {
       "kind": "table",
       "name": "run_facts",
       "refs": [
-        "scripts/lib/raceFactsWrite.js:29"
+        "scripts/lib/raceFactsWrite.js:29",
+        "scripts/lib/racerStRankingJob.js:90"
       ]
     },
     {
@@ -31061,7 +32140,7 @@
       "kind": "table",
       "name": "tide_station_daily",
       "refs": [
-        "src/services/venueQueries3.js:283"
+        "src/services/venueQueries3.js:287"
       ]
     }
   ],
@@ -31247,6 +32326,11 @@
       "reason": "表の名前が変数（.from(式)）"
     },
     {
+      "file": "scripts/maintenance/slit-course-backfill.js",
+      "line": 77,
+      "reason": "表の名前が変数（.from(式)）"
+    },
+    {
       "file": "scripts/maintenance/verifyData/fakeServiceSupabase.js",
       "line": 51,
       "reason": "RPC の名前が変数（.rpc(式)）"
@@ -31284,6 +32368,11 @@
     "scripts/analysis/boa845-axis-place/effect.py",
     "scripts/analysis/boa845-axis-place/mark_rule.py",
     "scripts/analysis/boa845-axis-place/today_counts.py",
+    "scripts/analysis/comment-ashi-rank/fit-gamagori.py",
+    "scripts/analysis/comment-ashi-rank/fit-llm-rank.py",
+    "scripts/analysis/comment-ashi-rank/fit-multivenue.py",
+    "scripts/analysis/gold-best-of-six/load_kb.py",
+    "scripts/analysis/gold-best-of-six/prep.py",
     "scripts/analysis/in-collapse-caution/round2/c2_rebuild.py",
     "scripts/analysis/in-collapse-caution/round3/c2_round3.py",
     "scripts/analysis/in-collapse-caution/round4/sparse_cells.py",
@@ -31299,14 +32388,32 @@
     "scripts/analysis/st-consideration-effect/analyze_st.py",
     "scripts/analysis/st-consideration-effect/extra_given_avgst.py",
     "scripts/analysis/st-consideration-effect/prep_st.py",
+    "scripts/analysis/stage1-condition-search/alert_band_daily.py",
+    "scripts/analysis/stage1-condition-search/exh_alert.py",
+    "scripts/analysis/stage1-condition-search/hitrate.py",
+    "scripts/analysis/stage1-condition-search/joshi_m.py",
+    "scripts/analysis/stage1-condition-search/m2_roi.py",
+    "scripts/analysis/stage1-condition-search/marks_run.py",
+    "scripts/analysis/stage1-condition-search/register.py",
+    "scripts/analysis/stage1-condition-search/remeasure_m.py",
+    "scripts/analysis/stage1-condition-search/rookie_growth.py",
+    "scripts/analysis/stage1-condition-search/stage1b_a_model.py",
+    "scripts/analysis/stage1-condition-search/stage1c_gate.py",
+    "scripts/analysis/stage1-condition-search/stage1c_odds.py",
+    "scripts/analysis/stage1-condition-search/verify_m_eval.py",
+    "scripts/analysis/stage1-condition-search/verify_m_groups.py",
+    "scripts/analysis/stage1-condition-search/zb2_eval.py",
+    "scripts/analysis/wall-course23/extract-runs.py",
     "scripts/analysis/x-axes-sashi-makuri/extract-runs.py",
     "scripts/maintenance/guard_weakening/tests/test_verify_guard.py",
     "scripts/maintenance/guard_weakening/verify_guard.py",
+    "scripts/ml/analogy/b1_win_s_vs_f.py",
     "scripts/ml/analogy/db.py",
     "scripts/ml/analogy/features.py",
     "scripts/ml/analogy/in_caution_bands.py",
     "scripts/ml/analogy/make_treeshap_testdata.py",
     "scripts/ml/analogy/perrace.py",
+    "scripts/ml/analogy/tests/test_b1_win_s_vs_f.py",
     "scripts/ml/analogy/tests/test_db.py",
     "scripts/ml/analogy/tests/test_in_caution_bands.py",
     "scripts/ml/analogy/tests/test_perrace.py",
@@ -31319,6 +32426,10 @@
     "scripts/ml/backfill.py",
     "scripts/ml/features.py",
     "scripts/ml/mycroft_sequences.py",
+    "scripts/ml/outer_alert/dump_live_models.py",
+    "scripts/ml/outer_alert/features.py",
+    "scripts/ml/outer_alert/predict.py",
+    "scripts/ml/outer_alert/tests/test_predict.py",
     "scripts/ml/predict.py",
     "scripts/ml/predict_mycroft.py",
     "scripts/ml/predict_watson.py",

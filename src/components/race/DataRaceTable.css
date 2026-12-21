@@ -219,8 +219,11 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   overflow-wrap: anywhere;
 }
 
-.drt-value--muted {
-  color: var(--text-secondary);
+/* 走数の少ない値（6艇の表・まくられのカードと同じ --text-muted。オーナー 2026-12-09）。中の件数（.drt-sub）も同じ色にする
+   （率だけ薄くすると件数のほうが濃く見える。avg-st-period.spec.js の「率も件数も灰の字」） */
+.drt-value--muted,
+.drt-value--muted .drt-sub {
+  color: var(--text-muted);
 }
 
 .drt-cell {
@@ -259,11 +262,7 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   box-shadow: inset 2px 0 0 var(--text-primary), inset -2px 0 0 var(--text-primary);
 }
 
-.drt-table tbody tr td.drt-cell.drt-selected {
-  background: color-mix(in srgb, var(--text-primary) 6%, var(--surface-card));
-  box-shadow: inset 2px 0 0 var(--text-primary), inset -2px 0 0 var(--text-primary);
-}
-
+/* 選んだ艇の列のセルは共通の .ind-selected（src/styles/indicators.css、M 規則3）。金と重なるセルだけここで両方を描く */
 .drt-table tbody tr td.drt-cell.drt-best.drt-selected {
   background: var(--ind-best-bg);
   box-shadow:
@@ -302,9 +301,14 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 2px;
+  gap: var(--spacing-1);
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
+}
+
+/* 級のセルは下寄せ: 札・F・L の印の段数が艇ごとに違っても、勝率の数字が6艇とも1本の横の線にそろう（375px の撮り、取りまとめ・visual-designer 2026-12-17） */
+.drt-table td:has(.drt-grade) {
+  vertical-align: bottom;
 }
 
 /* 札の字の大きさは入れ物に合わせる（1280px 以上は 13px、RaceDetailPage.css） */
@@ -330,7 +334,7 @@ thead tr:last-child:not(:first-child) .drt-label-th {
 
 /* 小標本（n<6）は灰。RaceWakuInfoTab.css の is-small-sample と同じ規約（BOA-711 U5） */
 .drt-n-small-sample {
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-weight: var(--font-weight-normal);
 }
 
@@ -378,28 +382,6 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   padding: 1px var(--spacing-1);
   border-radius: var(--radius-sm);
   white-space: nowrap;
-}
-
-/* 機力指数バッジ（BOA-265）: モーターのドリルダウンへの発見可能な入口 */
-.drt-motor-badge {
-  display: inline-block;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  padding: 0 var(--spacing-1);
-  border-radius: var(--radius-sm);
-}
-
-.drt-motor-badge:hover {
-  text-decoration: underline;
-}
-
-.drt-motor-badge-up {
-  color: var(--color-success-text);
-}
-
-.drt-motor-badge-down {
-  color: var(--color-error-text);
 }
 
 .drt-note {
@@ -503,4 +485,9 @@ thead tr:last-child:not(:first-child) .drt-label-th {
   padding: 0;
   border-color: transparent;
   background: transparent;
+}
+
+/* 逃げ率・逃がし率の行の全国の値「(53%)」。走数の段（.drt-sub）より一段引き、本人の値と見分ける（visual-designer 2026-12-17） */
+.drt-nige-national {
+  color: var(--text-muted);
 }

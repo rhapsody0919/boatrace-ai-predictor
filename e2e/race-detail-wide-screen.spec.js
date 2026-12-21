@@ -31,18 +31,23 @@ test.describe("レース詳細の広い画面（BOA-612）", () => {
         .first()
         .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 
-    // ページは列 1200 ＋ 左右の余白 24px（BOA-881）
-    expect(await width(".race-detail-page-v2")).toBe(1248);
-    // 6艇の列を持つ表は、列の中のカードの内側いっぱい（1920px で 1166px）
+    // ページは 出走6艇の面 248 ＋ 間 24 ＋ 本文 1200 ＋ 間 24 ＋ レースの今の面 320 = 1816
+    // （pc-zero 2/5、2026-12-05 オーナー承認。1/5 の 1472 に 1800px 以上の右の面を足した。本文は 1200 のまま）
+    expect(await width(".race-detail-page-v2")).toBe(1816);
+    // 6艇の列を持つ表は、本文の列（1200）の中のカードの内側いっぱい（1920px で 1166px）
     expect(await width(".drt-table")).toBeGreaterThanOrEqual(1150);
     // 1行に1艇のバーは 1200px で止める（名前と数値が離れすぎない。ファン評価1周目）
     expect(await width(".rbit-bars")).toBeLessThanOrEqual(1200);
     // 行見出し・補足行も数値に合わせて大きくする（ファン評価1周目）
-    expect(await fontSize(".drt-table td.drt-value, .drt-table .drt-cell")).toBe(15);
+    // 数字の欄は PC の表の数字 18px（--font-size-pc-num、H5 オーナー承認 2026-12-07 に 17、12/9 に 18。旧は 15）
+    expect(await fontSize(".drt-table td.drt-value, .drt-table .drt-cell")).toBe(18);
     expect(await fontSize(".drt-label-cell")).toBeGreaterThanOrEqual(14);
     expect(await fontSize(".drt-grade")).toBeGreaterThanOrEqual(13);
 
-    // 枠番別傾向の数値もデータ出走表と同じく大きくする（3周目: span 側の指定で効いていなかった）
+    // 枠番別傾向の数値もデータ出走表と同じく大きくする（3周目: span 側の指定で効いていなかった）。
+    // 枠番別傾向は会場タブ（2026-12-15 に基本情報から移した）
+    await page.locator('.race-tabs-btn[data-tab-id="venue"]').click();
+    await expect(page.locator(".vtp-table .vtp-main").first()).toBeVisible({ timeout: 30000 });
     expect(await fontSize(".vtp-table .vtp-main")).toBeGreaterThanOrEqual(14);
 
     // 今節タブ: リストと推移グラフは 1200px で止める（点が横に潰れない）、得点率早見は 13px
@@ -116,7 +121,7 @@ test.describe("レース詳細の広い画面（BOA-612）", () => {
     const wrapper = page.locator(".rbi-card .drt-table-wrapper").first();
     await expect(wrapper).toBeVisible({ timeout: 30000 });
     // 今節の一周・まわり足・直線まで、15行がそろってから測る（読み込み前は行が少ない）
-    await expect(wrapper.locator("tbody tr")).toHaveCount(15, { timeout: 30000 });
+    await expect(wrapper.locator("tbody tr")).toHaveCount(18, { timeout: 30000 });
     await page.waitForTimeout(1000);
     const m = await wrapper.evaluate((el) => ({
       sh: el.scrollHeight,

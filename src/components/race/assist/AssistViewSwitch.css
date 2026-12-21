@@ -105,3 +105,17 @@
     margin-inline: 0;
   }
 }
+
+/* 1440px 以上は中身の幅がレース詳細・思考アシストとも min(画面−80px, 1472px)（1800px 以上は 1816px）なので、その左端にそろえる
+   （思考アシストの PC 案A、2026-12-09） */
+@media (min-width: 1440px) {
+  .assist-view-switch {
+    padding-inline: max(40px, calc((100% - 1472px) / 2));
+  }
+}
+
+@media (min-width: 1800px) {
+  .assist-view-switch {
+    padding-inline: max(40px, calc((100% - 1816px) / 2));
+  }
+}
