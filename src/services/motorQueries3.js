@@ -33,6 +33,8 @@ import {
  * @returns {Promise<Object|null|{fetchFailed: true}>}
  */
 export function getVenueMotorStats(venueCode, motorNumber, asOfDate = null) {
+    // 出走表にモーター番号が無い艇（番号の発表前等）は引かない。以前は motor_number=eq.null で 400 を返されていた
+    if (motorNumber === null || motorNumber === undefined) return Promise.resolve(null);
     return withCache(
       // asOfDate（YYYY-MM-DD）を渡すと、その日以前で最新のスナップショットを返す
       // （過去レースの一覧表をレース時点の公式値にする、BOA-329）
@@ -51,16 +53,7 @@ export function getVenueMotorStats(venueCode, motorNumber, asOfDate = null) {
         // ただし null（行なし）には倒さず、失敗と分かる値を返す（BOA-740）
         const failed = { fetchFailed: true };
         try {
-          const { data: row } = await supabase
-            .from("venue_motor_stats")
-            .select("*")
-            .eq("venue_code", venueCode)
-            .eq("motor_number", motorNumber)
-            .lte("scraped_date", asOfDate ?? "9999-12-31")
-            .order("scraped_date", { ascending: false })
-            .limit(1)
-            .maybeSingle();
-
+          const row = await fetchVenueMotorStatsRow(venueCode, motorNumber, asOfDate);
           if (!row) return null;
           // 不変条件の破れ（makeMotorStat の RangeError）は下の catch で取得失敗と同じ扱い（fetchFailed、キャッシュしない）
           const data = makeMotorStat(row);
@@ -90,6 +83,51 @@ export function getVenueMotorStats(venueCode, motorNumber, asOfDate = null) {
       },
     );
   }
+
+/**
+ * 会場公式のモーター成績の、そのモーターの行（無ければ null）。失敗は throw。
+ * 1機ずつ引くと URL がモーター×日付ごとに分かれ、中継（api/_lib/sbRelay.js）の CDN に当たらない。
+ * そこで会場の asOfDate 以前で最新の取得日 S（getVenueMotorSnapshot の1本目と同じ URL）と、S の会場の全行を引き、番号で選ぶ。
+ * 主キーは (venue_code, motor_number, scraped_date) なので、S に行がある機は「その機の asOfDate 以前で最新の行」と同じ。
+ * S に行が無い機（その日の会場サイトの一覧に載っていない機）は null。前の日の行は入れ替え前の別のモーターでありうるので出さず、
+ * 会場の順位（getVenueMotorSnapshot）とそろえる（設計 docs/design/venue-motor-stats-venue-fetch/design.md の案 B）
+ */
+async function fetchVenueMotorStatsRow(venueCode, motorNumber, asOfDate) {
+  const venueRows = await fetchVenueMotorStatsRows(venueCode, asOfDate);
+  return venueRows.find((r) => r.motor_number === Number(motorNumber)) ?? null;
+}
+
+// 会場の asOfDate 以前で最新の取得日の全行（select *）。失敗は throw。
+// 同時の6艇の呼び出しを1本にまとめるだけで、保存はしない（値は呼び手の機ごとのキャッシュに残る。
+// 保存すると、不変条件の破れた行を含む応答が TTL の間残り、取り直せない）
+const venueRowsInflight = new Map();
+function fetchVenueMotorStatsRows(venueCode, asOfDate) {
+  const upTo = asOfDate ?? "9999-12-31";
+  const key = `${venueCode}-${upTo}`;
+  if (!venueRowsInflight.has(key)) {
+    const promise = (async () => {
+      const { data: latestRow } = await supabase
+        .from("venue_motor_stats")
+        .select("scraped_date")
+        .eq("venue_code", venueCode)
+        .lte("scraped_date", upTo)
+        .order("scraped_date", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!latestRow) return [];
+      // lte は eq と重なるが残す: asOfDate より後の行を読まないことを、問い合わせの側でも保つ
+      const { data } = await supabase
+        .from("venue_motor_stats")
+        .select("*")
+        .eq("venue_code", venueCode)
+        .eq("scraped_date", latestRow.scraped_date)
+        .lte("scraped_date", upTo);
+      return data ?? [];
+    })().finally(() => venueRowsInflight.delete(key));
+    venueRowsInflight.set(key, promise);
+  }
+  return venueRowsInflight.get(key);
+}
 
 /**
  * 指定レースの枠番別モーター調子（2連率/3連率）を取得する（BOA-151）
