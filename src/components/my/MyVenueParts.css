@@ -1,0 +1,40 @@
+/* pc: 変えない（部品の枠の幅いっぱいに元の表を出す。1440px の撮りで確かめる） */
+/* /my の会場の部品。元の会場ページの CSS をそのまま使い、枠の中で上の余白だけ詰める */
+.my-venue-parts > :first-child {
+  margin-top: 0;
+}
+
+.my-venue-parts .vmm-card {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 部品の題は枠の題が出すので、元の節の見出し（h2）は畳む */
+.my-venue-parts .vmm-card > h2 {
+  display: none;
+}
+
+.my-venue-parts__who {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.my-venue-parts__who + * {
+  margin-top: 0;
+}
+
+/* 今節のモーター: 「節ごとの通算の推移」の図は /my では畳む（背丈が表の約2倍になり、PC の隣の部品が空く）。図は会場ページで見る（下の順位へのリンクの先） */
+.my-venue-parts .vmm-pair > div:nth-child(2) {
+  display: none;
+}
+
+.my-venue-parts__period {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
