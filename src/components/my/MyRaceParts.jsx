@@ -14,6 +14,11 @@ import "./MyRaceMeetScore.css";
 import MyRaceBefore from "./MyRaceBefore.jsx";
 import MyRaceBeforeStart from "./MyRaceBeforeStart.jsx";
 import MyRaceBeforeWater from "./MyRaceBeforeWater.jsx";
+import MyRaceCourse1Loss from "./MyRaceCourse1Loss.jsx";
+import MyRaceNigeSim from "./MyRaceNigeSim.jsx";
+import MyRaceEntryCourse from "./MyRaceEntryCourse.jsx";
+import MyRaceVenueTendency from "./MyRaceVenueTendency.jsx";
+import MyRacePitReport from "./MyRacePitReport.jsx";
 import MyRaceMotorTop2Rate from "./MyRaceMotorTop2Rate.jsx";
 import MyRaceCourse from "./MyRaceCourse.jsx";
 import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
@@ -167,4 +172,29 @@ export function MyRaceMotorTop2RatePart({ raceId }) {
 /** モーター3連率の推移（公式の累積。2連率と同じ取りと図） */
 export function MyRaceMotorTop3RatePart({ raceId }) {
   return <MyRaceMotorTop2Rate raceId={raceId} metric="top3Rate" />;
+}
+
+/** 1号艇のまくられ・差され（レース詳細の部品を同じ props で） */
+export function MyRaceNigeLossPart({ raceId }) {
+  return <MyRaceCourse1Loss raceId={raceId} />;
+}
+
+/** 逃げシミュレーション */
+export function MyRaceNigeSimPart({ raceId }) {
+  return <MyRaceNigeSim raceId={raceId} />;
+}
+
+/** 進入の割合・前付け */
+export function MyRaceEntryCoursePart({ raceId }) {
+  return <MyRaceEntryCourse raceId={raceId} />;
+}
+
+/** 会場×枠番の傾向 */
+export function MyRaceVenueTendencyPart({ raceId }) {
+  return <MyRaceVenueTendency raceId={raceId} />;
+}
+
+/** ピットレポート */
+export function MyRacePitReportPart({ raceId }) {
+  return <MyRacePitReport raceId={raceId} />;
 }

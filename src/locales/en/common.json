@@ -5516,7 +5516,12 @@
       "myRace_odds": "Odds (switch bet type)",
       "myRace_ai_finish": "Finish outlook",
       "myRace_ai_firstSecond": "1st and 2nd outlook",
-      "myRace_ai_alert": "Boat 5 / 6 alert"
+      "myRace_ai_alert": "Boat 5 / 6 alert",
+      "myRace_nige_loss": "Boat 1 overtaken / passed",
+      "myRace_nige_sim": "Escape simulation",
+      "myRace_entry_course": "Entry order and front-taking",
+      "myRace_venue_tendency": "Venue × lane tendency",
+      "myRace_pit_report": "Pit report"
     },
     "pageTitle": "My Board | Ryujin Radar",
     "title": "Your own dashboard",
@@ -5653,7 +5658,8 @@
         "motor": "Motor",
         "bet": "Bets",
         "course": "Expected course",
-        "ai": "AI predictions"
+        "ai": "AI predictions",
+        "venue": "Venue and race tendency"
       },
       "group": {
         "today": "Today",
