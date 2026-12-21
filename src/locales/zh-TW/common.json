@@ -5502,7 +5502,12 @@
       "myRace_odds": "賠率（切換券種）",
       "myRace_ai_finish": "名次預測",
       "myRace_ai_firstSecond": "第 1、2 名預測",
-      "myRace_ai_alert": "5 號艇、6 號艇警示"
+      "myRace_ai_alert": "5 號艇、6 號艇警示",
+      "myRace_nige_loss": "1 號艇被捲・被差",
+      "myRace_nige_sim": "逃脫模擬",
+      "myRace_entry_course": "進入比例・前付",
+      "myRace_venue_tendency": "場地×枠號傾向",
+      "myRace_pit_report": "Pit 報告"
     },
     "pageTitle": "我的看板 | 龍神雷達",
     "title": "專屬於你的儀表板",
@@ -5622,7 +5627,8 @@
         "motor": "馬達",
         "bet": "投注組合",
         "course": "預想航道（依艇號）",
-        "ai": "AI 預測"
+        "ai": "AI 預測",
+        "venue": "場地・賽事傾向"
       },
       "group": {
         "today": "今日",

@@ -161,7 +161,7 @@
         "layout/venue-guide-articles-layout.spec.js", "meet-form-nav.spec.js", "meet-form-trend-tooltip.spec.js", "meet-tab-count-line.spec.js",
         "meet-tab-prelim-official-penalty.spec.js", "motor-first-rate-pre-replacement.spec.js", "motor-fresh-rate.spec.js", "motor-generation-trend.spec.js",
         "motor-list-boat-badge.spec.js", "motor-tab-trend-hint.spec.js", "motor-trend-default.spec.js", "my-dashboard-favruns.spec.js",
-        "my-dashboard-formranking-hint.spec.js", "my-dashboard-samples.spec.js", "my-dashboard-venue-course.spec.js", "my-race-before-table.spec.js", "my-race-before-start-water.spec.js", "my-race-before-start-nobanner.spec.js",
+        "my-dashboard-formranking-hint.spec.js", "my-dashboard-samples.spec.js", "my-dashboard-venue-course.spec.js", "my-race-before-table.spec.js", "my-race-before-start-water.spec.js", "my-race-before-start-nobanner.spec.js", "my-race-detail-parts.spec.js",
         "my-race-head-at.spec.js", "my-race-meet-score.spec.js", "my-race-pick.spec.js", "outcome-distribution-denominator.spec.js",
         "outcome-distribution-no-jump.spec.js", "outer-alert-rookie-today.spec.js", "race-basic-accident-legend-period.spec.js", "race-before-info-gap-hint.spec.js",
         "race-before-info-hint-length.spec.js", "race-before-info-unverified-no-best.spec.js", "race-card-period-grades.spec.js", "race-card-period-pick.spec.js",
