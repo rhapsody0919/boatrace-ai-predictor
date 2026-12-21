@@ -5477,9 +5477,7 @@
       "cautionNote": "1코스 이변 주의도는 과거 실적의 비율이며, 결과를 보장하지 않습니다."
     },
     "raceParts": {
-      "myRace_before": "전시",
-      "myRace_before_start": "스타트",
-      "myRace_before_water": "수면과 진입",
+      "myRace_before": "직전 정보(전시 타임·전시 ST·부품 교환)",
       "myRace_recent10": "최근 10주 착순",
       "myRace_period_winRate": "기별 승률(공식)",
       "myRace_period_top2Rate": "기별 2연대율(공식)",
