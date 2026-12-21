@@ -231,8 +231,10 @@ const EDITABLE = new Set(["default", "saved", "empty"]); // 新しい版・壊�
 const WIDE_PART = { minW: 6, minH: 6, defH: 8, maxW: 12, maxH: 12 };
 const raceSizing = (card) => {
   if (card === "myRace.before") return { ...WIDE_PART, minH: 8, maxW: 8 }; // 4列の表は全幅にしても右が空くだけ（ファン評価 P3）
-  if (card === "myRace.before.start") return { ...WIDE_PART, minH: 8, defH: 10, maxW: 8 };
-  if (card === "myRace.before.water") return { minW: 4, minH: 6, defH: 6, maxW: 8, maxH: 10 };
+  // スタートは表＋スタート展示の図で約 830px（52h−12px ≥ 中身 → 16段。visual-designer 12/21 P1。defH 10・maxH 12 では図が入らなかった）
+  if (card === "myRace.before.start") return { ...WIDE_PART, minH: 8, defH: 16, maxW: 8, maxH: 16 };
+  // 水面は 4列まで縮めると気象の5枚が折り返して高さを超えるので minW 5
+  if (card === "myRace.before.water") return { minW: 5, minH: 6, defH: 6, maxW: 8, maxH: 10 };
   if (card.startsWith("myRace.period.")) return { minW: 4, minH: 9, defH: 9, maxW: 8, maxH: 12 }; // 4列×8段では注記が半分切れた（4b の審査）
   if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
   if (card === "myRace.odds") return { ...WIDE_PART, minW: 6, minH: 10, defW: 12, defH: 14, maxW: 12, maxH: 24 };
