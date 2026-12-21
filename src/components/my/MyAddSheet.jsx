@@ -71,7 +71,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
   const label = (it) => {
     const name = t(kind.name(it.card));
     if (it.params?.venueCode) return `${name}（${t(`venues.${it.params.venueCode}`)}）`;
-    if (it.params?.racerId) return `${name}（${it.params.racerId}）`;
+    if (it.params?.racerId) return `${name}（${t("myBoard.racerIdOnly", { racerId: it.params.racerId })}）`;
     return name;
   };
   const toggle = (k) => setDraft({ order: seq, removed: draft.removed.includes(k) ? draft.removed.filter((x) => x !== k) : [...draft.removed, k] });
@@ -101,6 +101,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
   };
 
   return (
+    <>
     <section className="my-add-sheet__board" data-testid="my-add-board">
       <h4 className="my-add-sheet__group">{t("myBoard.add.board.title")}</h4>
       <ol className="my-add-sheet__board-list">
@@ -124,6 +125,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
         })}
       </ol>
       {wide && <p className="my-add-sheet__hint">{t("myBoard.add.board.pcNote")}</p>}
+    </section>
       {summary && (
         <div className="my-add-sheet__bar" role="group">
           <span>{summary}</span>
@@ -131,7 +133,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
           <button type="button" className="my-add-sheet__bar-ok" onClick={commit}>{t("myBoard.add.board.commit")}</button>
         </div>
       )}
-    </section>
+    </>
   );
 }
 

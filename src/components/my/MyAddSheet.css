@@ -238,6 +238,6 @@
 .my-add-sheet__bar .my-add-sheet__bar-ok {
   border-radius: 8px;
   background: var(--brand-accent-primary);
-  color: var(--text-on-accent, #fff);
+  color: var(--surface-card);
   font-weight: 700;
 }
