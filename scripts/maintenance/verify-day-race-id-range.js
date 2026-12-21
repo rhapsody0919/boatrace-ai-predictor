@@ -1,0 +1,109 @@
+/**
+ * verify-day-race-id-range.js — その日の行を race_id で引く読み（ホームズ・モリアーティ・ルールの一致）が like '日付%' でなく範囲（その日以上・翌日未満）で引き、その日の行だけを返すことの回帰テスト。
+ *
+ * DB の照合順序が en_US.UTF-8 なので、race_id の like '日付%' は btree の範囲にならず索引の全体を濾す
+ * （race_odds で 763ms、範囲なら 55ms。2026-12-20 の statement timeout の候補、docs/issues/supabase-log-errors-2026-12-20.md）。
+ * 実 Supabase へは接続しない（tier=ci）。
+ */
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import {
+  createFakeSupabase,
+  installLocalStorage,
+  registerFakeServiceSupabase,
+  setFakeSupabase,
+} from "./verifyData/fakeServiceSupabase.js";
+
+registerFakeServiceSupabase();
+// data/sherlock/model.json は import の属性なしで読まれるので、type: "json" を足す（verify-sherlock-race-make.js と同じ）
+const JSON_HOOK = `export async function resolve(specifier, context, nextResolve) {
+  const resolved = await nextResolve(specifier, context);
+  if (resolved.url.endsWith(".json")) return { ...resolved, importAttributes: { type: "json" } };
+  return resolved;
+}`;
+register(`data:text/javascript,${encodeURIComponent(JSON_HOOK)}`);
+installLocalStorage();
+
+const DAY = "2026-12-20";
+const ids = ["2026-12-19-01-12", "2026-12-20-01-01", "2026-12-20-24-12", "2026-12-21-01-01"];
+const inDay = ids.filter((id) => id.startsWith(`${DAY}-`));
+
+// race_id の絞りに like が無く、その日以上・翌日未満の範囲であること
+function assertDayRange(fake, table) {
+  const calls = fake.calls.filter((c) => c.table === table);
+  assert.ok(calls.length > 0, `${table} を読んでいない`);
+  for (const c of calls) {
+    const onRaceId = c.filters.filter(([, col]) => col === "race_id");
+    assert.deepEqual(
+      onRaceId.filter(([op]) => op === "like"),
+      [],
+      `${table} の race_id を like で引いている`,
+    );
+    assert.deepEqual(
+      onRaceId.map(([op, , val]) => `${op}:${val}`).sort(),
+      [`gte:${DAY}`, "lt:2026-12-21"],
+      `${table} の race_id の範囲`,
+    );
+  }
+}
+
+let failures = 0;
+async function check(label, fn) {
+  try {
+    await fn();
+    console.log(`✅ ${label}`);
+  } catch (err) {
+    failures++;
+    console.error(`❌ ${label}\n   ${err.message}`);
+  }
+}
+
+await check("ホームズ: 出走・展示・オッズをその日の範囲で引く", async () => {
+  const fake = setFakeSupabase(
+    createFakeSupabase({
+      races: [],
+      race_entries: ids.map((race_id) => ({ race_id, boat_number: 1 })),
+      exhibition_data: ids.map((race_id) => ({ race_id, boat_number: 1 })),
+      race_odds: ids.map((race_id) => ({ race_id, captured_at: "2026-12-20T00:00:00Z" })),
+    }),
+  );
+  const { getSherlockPredictions } = await import("../../src/services/sherlockService.js");
+  await getSherlockPredictions(DAY);
+  for (const t of ["race_entries", "exhibition_data", "race_odds"]) assertDayRange(fake, t);
+});
+
+await check("モリアーティ: 推奨をその日の範囲で引き、その日の行だけを返す", async () => {
+  const fake = setFakeSupabase(
+    createFakeSupabase({
+      bet_recommendations: ids.map((race_id) => ({
+        race_id,
+        model_id: "moriarty",
+        recommendation: "bet",
+        expected_value: 1.2,
+        bet_fraction: 0.01,
+        actual_hit: null,
+        actual_payout: null,
+        reasons: [],
+      })),
+    }),
+  );
+  const { getMoriartyRecommendations } = await import("../../src/services/moriartyService.js");
+  const rows = await getMoriartyRecommendations(DAY);
+  assertDayRange(fake, "bet_recommendations");
+  assert.deepEqual(rows.map((r) => r.race_id).sort(), inDay);
+});
+
+await check("ルールの一致: 予測をその日の範囲で引く", async () => {
+  const fake = setFakeSupabase(
+    createFakeSupabase({
+      predictions: ids.map((race_id) => ({ race_id, model_id: "standard" })),
+      race_results: [],
+      races: [],
+    }),
+  );
+  const { getTodaysMatchingRaces } = await import("../../src/services/ruleMatchService.js");
+  await getTodaysMatchingRaces(DAY);
+  assertDayRange(fake, "predictions");
+});
+
+if (failures > 0) process.exit(1);

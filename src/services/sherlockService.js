@@ -9,6 +9,7 @@
 
 import { supabase } from "./supabaseClient";
 import { makeRace } from "../pure/raceModel.js";
+import { addDaysIso } from "../pure/racerHistoryWindow.js";
 import { predictRace } from "./sherlockModel";
 import model from "../../data/sherlock/model.json";
 
@@ -60,6 +61,8 @@ export function getSherlockModelInfo() {
   };
 }
 
+// その日の行は race_id の範囲（その日以上・翌日未満）で引く。照合順序が en_US なので like '日付%' は索引の範囲にならず
+// 全体を濾す（race_odds で 763ms、範囲なら 55ms。2026-12-20 の statement timeout の候補、docs/issues/supabase-log-errors-2026-12-20.md）
 function fetchDayTables(targetDate) {
   return Promise.all([
     supabase
@@ -71,17 +74,20 @@ function fetchDayTables(targetDate) {
       .select(
         "race_id, boat_number, player_name, grade, win_rate, local_win_rate, motor_2rate, boat_2rate",
       )
-      .like("race_id", `${targetDate}%`),
+      .gte("race_id", targetDate)
+      .lt("race_id", addDaysIso(targetDate, 1)),
     supabase
       .from("exhibition_data")
       .select("race_id, boat_number, exhibition_time, start_timing")
-      .like("race_id", `${targetDate}%`),
+      .gte("race_id", targetDate)
+      .lt("race_id", addDaysIso(targetDate, 1)),
     supabase
       .from("race_odds")
       .select(
         "race_id, captured_at, odds_win_1, odds_win_2, odds_win_3, odds_win_4, odds_win_5, odds_win_6",
       )
-      .like("race_id", `${targetDate}%`)
+      .gte("race_id", targetDate)
+      .lt("race_id", addDaysIso(targetDate, 1))
       .order("captured_at", { ascending: false }),
   ]);
 }

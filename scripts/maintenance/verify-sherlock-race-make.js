@@ -25,14 +25,14 @@ register(new URL("../lib/renderJsx.js", import.meta.url));
 register(`data:text/javascript,${encodeURIComponent(HOOKS)}`);
 
 /** 表ごとの行（tables.current）を返す偽の supabase。service は import の時に1度だけ受け取るので、表は後から差し替える。
- *  from(表) の後の select・eq・like・order はどれも同じ物を返し、await で { data } になる */
+ *  from(表) の後の select・eq・like・gte・lt・order はどれも同じ物を返し、await で { data } になる */
 const tables = { current: {} };
 globalThis[FAKE_KEY] = {
   from(table) {
     const q = {
       then: (ok, ng) => Promise.resolve({ data: tables.current[table] ?? null, error: null }).then(ok, ng),
     };
-    for (const m of ["select", "eq", "like", "order"]) q[m] = () => q;
+    for (const m of ["select", "eq", "like", "gte", "lt", "order"]) q[m] = () => q;
     return q;
   },
 };
