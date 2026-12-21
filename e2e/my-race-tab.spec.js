@@ -3,7 +3,7 @@
 // my_open は今日のタブだけ、my_race_open はレースを開いた時に1回・読んだだけでは myRace の並びを書かない
 import { test, expect } from "./fixtures.js";
 
-const RACE_DEFAULT = ["直前情報（展示タイム・展示 ST・部品交換）", "期別の勝率（公式・算出期間）", "今節の得点率と準優の目安", "モーター2連率の推移（公式の累積）"];
+const RACE_DEFAULT = ["展示", "期別の勝率（公式・算出期間）", "今節の得点率と準優の目安", "モーター2連率の推移（公式の累積）"];
 const names = (page) => page.locator(".my-part__title h2").allTextContents();
 const events = (page, name) => page.evaluate((n) => window.myEvents.filter((e) => e[1] === n), name);
 

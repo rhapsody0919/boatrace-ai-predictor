@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures.js";
 const KEY = "boatai-user:layout:myRace";
 const RACE = "/my?race=2026-12-05-12-11";
 // 既定の4つ（オーナー 2026-12-01、race-board.md §3）
-const DEFAULT = ["直前情報（展示タイム・展示 ST・部品交換）", "期別の勝率（公式・算出期間）", "今節の得点率と準優の目安", "モーター2連率の推移（公式の累積）"];
+const DEFAULT = ["展示", "期別の勝率（公式・算出期間）", "今節の得点率と準優の目安", "モーター2連率の推移（公式の累積）"];
 const names = (page) => page.getByTestId("my-race-board").locator(".my-part__title h2").allTextContents();
 const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k))?.items.map((it) => it.card), KEY);
@@ -95,7 +95,7 @@ test("足せる部品を全部入れると末のボタンは押せず「全部�
   const plus = page.getByRole("tablist").getByRole("button", { name: "＋ パネル" });
   for (const card of ["myRace.entryTable", "myRace.recent10", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt", "myRace.motor.top3Rate", "myRace.meet.st", "myRace.bet.similarTop", "myRace.bet.manshu", "myRace.bet.ticket",
     "myRace.course.stats", "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt", "myRace.odds",
-    "myRace.ai.finish", "myRace.ai.firstSecond", "myRace.ai.alert"]) {
+    "myRace.ai.finish", "myRace.ai.firstSecond", "myRace.ai.alert", "myRace.before.start", "myRace.before.water"]) {
     await plus.click();
     await page.getByRole("dialog").locator(`[data-card="${card}"]`).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

@@ -4,7 +4,7 @@ import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:myRace";
 const RACE = "/my?race=2026-12-05-12-11";
-const FIRST = "直前情報（展示タイム・展示 ST・部品交換）";
+const FIRST = "展示";
 const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
 const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
 
