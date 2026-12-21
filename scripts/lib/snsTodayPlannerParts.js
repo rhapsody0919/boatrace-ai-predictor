@@ -23,23 +23,39 @@ export const TODAY_LATEST = "08:00";
 export const TODAY_DEADLINE = "09:00";
 export const TODAY_EXPIRES = "08:30";
 
+/** 時刻の組。今の型 v3（上の定数）と、朝の投稿の作り直し（docs/design/morning-post-rebuild/plan.md §3。アラートの1回目が 07:43 ごろ終わるので 08:15 送り） */
+export const TODAY_TIMES_V3 = Object.freeze({
+  planFrom: TODAY_PLAN_FROM,
+  sendAt: TODAY_SEND_AT,
+  latest: TODAY_LATEST,
+  deadline: TODAY_DEADLINE,
+  expires: TODAY_EXPIRES,
+});
+export const TODAY_TIMES_MORNING = Object.freeze({
+  planFrom: "07:50",
+  sendAt: "08:15",
+  latest: "09:00",
+  deadline: "10:00",
+  expires: "09:30",
+});
+
 /**
- * その日の時刻（ISO）。送る時刻は 7:00 と now（下書きを作る時刻）の遅い方。now を渡さなければ 7:00
- * 締切に見立てる 9:00（失効 8:30）。notify_by は計画の開始、veto_until は送る時刻（153 の CHECK: notify_by < veto_until < deadline_at）
+ * その日の時刻（ISO）。送る時刻は times.sendAt（v3 は 7:00）と now（下書きを作る時刻）の遅い方。now を渡さなければ times.sendAt
+ * 締切に見立てる deadline（失効 expires）。notify_by は計画の開始、veto_until は送る時刻（153 の CHECK: notify_by < veto_until < deadline_at）
  */
-export function todaySchedule(date, now = null) {
+export function todaySchedule(date, now = null, times = TODAY_TIMES_V3) {
   const at = (hhmm) => new Date(`${date}T${hhmm}:00+09:00`).toISOString();
   const sendAt = new Date(
-    Math.max(Date.parse(at(TODAY_SEND_AT)), now ? now.getTime() : 0),
+    Math.max(Date.parse(at(times.sendAt)), now ? now.getTime() : 0),
   ).toISOString();
   return {
-    plan_from: at(TODAY_PLAN_FROM),
-    latest: at(TODAY_LATEST),
+    plan_from: at(times.planFrom),
+    latest: at(times.latest),
     scheduled_at: sendAt,
-    deadline_at: at(TODAY_DEADLINE),
-    notify_by: at(TODAY_PLAN_FROM),
+    deadline_at: at(times.deadline),
+    notify_by: at(times.planFrom),
     veto_until: sendAt,
-    expires_at: at(TODAY_EXPIRES),
+    expires_at: at(times.expires),
   };
 }
 
@@ -297,9 +313,11 @@ export const jstDate = (date) =>
   new Date(date.getTime() + 9 * 3600000).toISOString().slice(0, 10);
 
 /** 確認用の作り直し（cursor.today_rebuild）が今の実行で効くか。送る時刻を過ぎた、その日の分だけ */
-export function isTodayRebuild(reviewDate, now) {
+export function isTodayRebuild(reviewDate, now, times = TODAY_TIMES_V3) {
   const date = jstDate(now);
-  return reviewDate === date && now >= new Date(todaySchedule(date).latest);
+  return (
+    reviewDate === date && now >= new Date(todaySchedule(date, null, times).latest)
+  );
 }
 
 // 理由の文字列は1件につき最初の1行だけ残す（Playwright の例外はブラウザのログ全文を含み、cursor の記録が切れた。2026-10-17）
