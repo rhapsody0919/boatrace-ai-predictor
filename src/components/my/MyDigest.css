@@ -7,7 +7,7 @@
 /* 列数は画面の幅でなく部品の枠の幅で決める（元の DigestCardGrid は @media。PC の枠は約600pxなのに3列になり字が割れた。visual-designer 12/21）。
  * 560px 以上で2列、900px 以上で3列（目安、根拠なし）。1・2枚の節は元と同じく列を広げず、箱の幅を列ぶんに絞る */
 .my-digest { container-type: inline-size; }
-.my-digest .digest-grid.digest-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); max-width: none; }
+.my-digest .digest-grid.digest-grid { grid-template-columns: minmax(0, 1fr); max-width: none; }
 @container (min-width: 560px) {
   .my-digest .digest-grid.digest-grid { grid-template-columns: repeat(auto-fit, minmax(calc((100% - var(--digest-gap)) / 2), 1fr)); }
 }
