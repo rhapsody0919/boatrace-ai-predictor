@@ -1,0 +1,162 @@
+/**
+ * 毎朝の /today の X 投稿の本文（docs/design/morning-post-rebuild/spec.md「本文」、純関数）。
+ * 文の型紙はマーケの取りまとめの引き渡し（2026-12-21、オーナーと擦り合わせ済みの4つの全文）から写した。言い回しを変えるときは
+ * 下の TEXT だけを直す（オーナーの答え待ち: spec の Q4 の残り3つ）。数字・名前・時刻は材料から差し替える。
+ * 会場名は options.venueName で受ける（pure の根は src/pure と scripts/lib/pure しか読めない）
+ */
+import { debutSpan } from "../../../src/pure/outerAlertRookieToday.js";
+import { alertsShown, highCount, isAfter, monthsSince, rookiesShown, topCaution } from "./morningMaterial.js";
+import { bigFinal } from "./morningPostType.js";
+
+/** 応援の一言（日ごとに回す。1番はオーナーの文で変えない） */
+export const CHEERS = Object.freeze([
+  "龍神レーダーは、ボートレース界の期待の新星を応援しております。今日も無事故で。",
+  "龍神レーダーは、ボートレース界の若手選手を応援しております。今日も無事故で。",
+  "龍神レーダーは、デビューして間もない選手の一走一走を応援しております。どうか無事故で。",
+  "龍神レーダーは、デビューしたばかりの選手を応援しております。今日も無事故で。",
+  "龍神レーダーは、今日走る新人選手を応援しております。全レースの無事故を祈っております。",
+]);
+/** 応援の一言の1番の日 */
+export const CHEER_EPOCH = "2026-12-21";
+export const MORNING_DISCLAIMER = "AI予想は結果を保証するものではありません";
+const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+const utcOf = (date) => {
+  const [y, m, d] = date.split("-").map(Number);
+  return Date.UTC(y, m - 1, d);
+};
+/** その日の応援の一言（CHEER_EPOCH を1番に、日ごとに次へ） */
+export function cheerOf(date) {
+  const days = Math.round((utcOf(date) - utcOf(CHEER_EPOCH)) / 864e5);
+  return CHEERS[((days % CHEERS.length) + CHEERS.length) % CHEERS.length];
+}
+const hm = (start) => start.slice(0, 5);
+const monthDay = (date) => {
+  const [, m, d] = date.split("-").map(Number);
+  return `${m}月${d}日（${WEEKDAYS[new Date(utcOf(date)).getUTCDay()]}）`;
+};
+/** デビューからの期間の言い方（1か月未満は「デビューしたばかり」） */
+const debutPhrase = (r, date) => (monthsSince(r.firstRunDate, date) < 1 ? "デビューしたばかり" : `デビューから${debutSpan(r.firstRunDate, date)}`);
+
+/** 言い回しの型紙（Q4・Q5 の答えでここを直す） */
+const TEXT = {
+  head1: (s) => `🚤 ${s.race}（${s.start}締切）は、今日の${s.total}レースでいちばん1号艇が崩れやすいレースです。`,
+  body1: (s) =>
+    `同じような勝率差の過去のレースでは、${s.pct}%で1号艇が1着を逃しています。` +
+    (s.lead ? `${s.lead.boat}号艇の${s.lead.name} ${s.lead.grade} には 5・6号艇アラートAI予想も出ています。` : "") +
+    `\n今日の崩れやすいレースは${s.high}。全レースの割合と締切は画像の早見表にまとめました。`,
+  head2: () => "📝 昨日の答え合わせです。",
+  head3: (s) =>
+    s.count === 1
+      ? `🔰 今日は、${s.phrase}の新人・${s.first.name} ${s.first.grade} が${s.race}（${s.start}締切）に走ります。`
+      : `🔰 今日は、${s.phrase}の新人が${s.count}人走ります。`,
+  body3: (s) =>
+    (s.count === 1 ? "" : `いちばん早いのは${s.race}（${s.start}締切）の${s.first.name} ${s.first.grade}。`) +
+    `今日走る新人は、記録上のデビューから2年以内の${s.total}人です。全員のレースと締切は画像にまとめました。`,
+  head4: (s) => `🏆 ${s.venue}は今日が最終日。優勝戦の${s.rno}R（${s.start}締切）、1号艇は${s.name} ${s.grade} です。`,
+  body4: (s) => `龍神レーダーの AI が見る1着の見込みは、${s.name} ${s.grade} が${s.p}%です。6艇の見込みと今節の着順は画像に載せています。`,
+};
+
+/** 昨日の答え合わせの段落（数えるアラート・数える崩れやすいレースだけ。0件の文は出さない） */
+function answerLines(y) {
+  const alerts = y.alerts.filter((a) => !a.excluded && Number.isInteger(a.rank));
+  const top3 = alerts.filter((a) => a.rank <= 3).length;
+  const wins = alerts.filter((a) => a.rank === 1).length;
+  const out = [];
+  if (alerts.length === 1) out.push(`5・6号艇アラートAI予想は1件で、${alerts[0].rank}着でした。`);
+  else if (alerts.length > 1)
+    out.push(
+      `5・6号艇アラートAI予想は${alerts.length}件。1着は${wins}件、3着以内は${top3}件` +
+        (top3 < alerts.length ? `で、${alerts.length - top3}件は3着以内に入りませんでした。` : "でした。"),
+    );
+  const races = y.caution.filter((r) => r.counted && Number.isInteger(r.boat1Rank));
+  if (races.length) {
+    const missed = races.filter((r) => r.boat1Rank > 1).length;
+    const out3 = races.filter((r) => r.boat1Rank > 3).length;
+    let s = `「1号艇が崩れやすい」と出したレースのうち、結果の出た${races.length}レースでは、${missed}レースで1号艇が1着を逃し、${races.length - missed}レースは1号艇が1着でした。`;
+    if (missed && out3) s += `1着を逃した${missed}レースのうち${out3}レースでは、1号艇は3着以内にも入っていません。`;
+    out.push(`${s}1レースごとの結果は画像に載せています。`);
+  }
+  return out;
+}
+
+/**
+ * 本文。返り値 { text, picks }。picks は送る直前に欠場・中止を読み直す対象（艇のある行は艇番つき、レースだけの行は null）
+ * @param {import("./morningMaterial.js").MorningMaterial} material
+ * @param {{type: 1|2|3|4, url: string, venueName: (code: number) => string}} options
+ */
+export function buildMorningPost(material, { type, url, venueName }) {
+  const { date, sendAt } = material;
+  const raceOf = (x) => `${venueName(x.venue)}${x.rno}R`;
+  const picks = [];
+  const pick = (race_id, boat_number = null) => picks.push({ race_id, boat_number });
+  const top = topCaution(material);
+  const high = highCount(material.races);
+  const liveAlerts = material.alerts.filter((a) => isAfter(a.start, sendAt));
+  const lead = type === 1 && top ? (liveAlerts.find((a) => a.race_id === top.race_id) ?? null) : null;
+  const alerts = alertsShown(material, { leadRaceId: lead?.race_id ?? null });
+  const rookies = rookiesShown(material);
+  const blocks = [];
+
+  const alertLines = alerts.map((a) => {
+    pick(a.race_id, a.boat);
+    return `${raceOf(a)} ${a.boat}号艇 ${a.name} ${a.grade} ${hm(a.start)}締切`;
+  });
+  const alertBlock = (heading) => (alertLines.length ? [[heading, ...alertLines].join("\n")] : []);
+  const topLine = () => {
+    if (!top) return [];
+    pick(top.race_id);
+    return [`⚠️ ${type === 3 ? "" : "今日の"}1号艇が崩れやすいレースは${high}。割合がいちばん高いのは${raceOf(top)}（${hm(top.start)}締切）の${top.pct}%です。`];
+  };
+  const rookieBlock = (withSpan) => {
+    if (!rookies.length) return [];
+    const lines = rookies.map((r) => {
+      pick(r.next.race_id, r.next.boat);
+      const tail = withSpan ? `（${debutPhrase(r, date)}）` : "";
+      return `${r.name} ${r.grade} ${raceOf(r.next)} ${r.next.boat}号艇 ${hm(r.next.start)}締切${tail}`;
+    });
+    const heading = withSpan ? `🔰 今日走る新人（記録上のデビューから2年以内の${material.rookies.length}人）` : `🔰 デビューが新しい${rookies.length}人`;
+    return [[heading, ...lines, cheerOf(date)].join("\n")];
+  };
+
+  if ((type === 1 && !top) || (type === 4 && !bigFinal(material)) || (type === 2 && !material.yesterday))
+    throw new RangeError(`型${type} の材料が無い`);
+  if (type === 1) {
+    pick(top.race_id);
+    const s = { race: raceOf(top), start: hm(top.start), total: material.racesTotal, pct: top.pct, lead, high };
+    blocks.push(TEXT.head1(s), TEXT.body1(s), ...alertBlock(`🤖 5・6号艇アラートAI予想（今日は${material.alerts.length}件）`), ...rookieBlock(true));
+  } else if (type === 2) {
+    blocks.push(TEXT.head2(), answerLines(material.yesterday).join("\n"));
+    blocks.push(...alertBlock(`🤖 今日の 5・6号艇アラートAI予想は${material.alerts.length}件`), ...topLine(), ...rookieBlock(true));
+  } else if (type === 3) {
+    const first = rookies[0];
+    if (!first) throw new RangeError("型3 は今日走る新人が要る");
+    const newest = rookiesShown(material, { limit: Infinity }).filter((r) => r.months === first.months);
+    const s = { phrase: debutPhrase(first, date), count: newest.length, first, race: raceOf(first.next), start: hm(first.next.start), total: material.rookies.length };
+    blocks.push(TEXT.head3(s), TEXT.body3(s), ...rookieBlock(false));
+    const early = liveAlerts.reduce((b, a) => (!b || a.start < b.start ? a : b), null);
+    const tail = [];
+    if (early) {
+      pick(early.race_id, early.boat);
+      tail.push(`🤖 5・6号艇アラートAI予想は今日${material.alerts.length}件。いちばん早い締切は${raceOf(early)}（${hm(early.start)}）です。`);
+    }
+    tail.push(...topLine());
+    if (tail.length) blocks.push(tail.join("\n"));
+  } else if (type === 4) {
+    const fin = bigFinal(material);
+    const one = fin.boats.find((b) => b.boat === 1);
+    pick(fin.race_id);
+    const s = { venue: venueName(fin.venue), rno: fin.rno, start: hm(fin.start), name: one.name, grade: one.grade, p: Math.round(one.pWin * 100) };
+    blocks.push(TEXT.head4(s), TEXT.body4(s), ...alertBlock(`🤖 5・6号艇アラートAI予想（今日は${material.alerts.length}件）`), ...rookieBlock(true));
+  } else throw new RangeError(`型が 1〜4 でない: ${type}`);
+
+  const tagVenue = type === 1 ? top.venue : type === 4 ? bigFinal(material).venue : null;
+  const tags = `#ボートレース${tagVenue ? ` #ボートレース${venueName(tagVenue)}` : ""}`;
+  blocks.push([`👉 ${monthDay(date)}の全レースは、龍神レーダーの「本日のデータ一覧」で → ${url}`, MORNING_DISCLAIMER, tags].join("\n"));
+  const seen = new Set();
+  const uniq = picks.filter((p) => {
+    const key = `${p.race_id}:${p.boat_number}`;
+    return seen.has(key) ? false : seen.add(key);
+  });
+  return { text: blocks.filter(Boolean).join("\n\n"), picks: uniq };
+}
