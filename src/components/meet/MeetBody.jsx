@@ -9,7 +9,6 @@ import {
   readOfficialPenalty,
 } from "../../pure/seriesPoints.js";
 import { pickShobugake } from "../../utils/meetPageModel";
-import "../../pages/MeetPage.css";
 
 const CONFIRMED_STATES = ["prelimDone", "semifinalDay", "finalDay", "finished"];
 
