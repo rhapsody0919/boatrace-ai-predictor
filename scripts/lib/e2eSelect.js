@@ -92,22 +92,12 @@ function specsForPath(path, { bySrc, importers, sinceMap }) {
  * @param {string[]} [input.mustRun] 常に流す入口の spec
  * @returns {{ scope: "selected" | "full", specs: string[], reasons: string[] }}
  */
-export function selectE2eSpecs({
-  changed,
-  map,
-  now,
-  importers = {},
-  nodeImports = {},
-  changedSinceMap = [],
-  mustRun = [],
-}) {
-  const problem = mapProblem(map, now);
+export function selectE2eSpecs(input) {
+  const problem = mapProblem(input.map, input.now);
   if (problem) return full([problem]);
-  const total = Object.keys(map.specs).length + (map.always?.length ?? 0);
-  const ctx = { bySrc: invert(map.specs, nodeImports), importers, sinceMap: new Set(changedSinceMap) };
-  const picked = new Set([...(map.always ?? []), ...mustRun]);
+  const { total, ctx, picked } = startState(input);
   const reasons = [];
-  for (const path of changed) {
+  for (const path of input.changed) {
     const hit = specsForPath(path, ctx);
     if (!hit) continue;
     if ("full" in hit) return full([hit.full]);
@@ -118,4 +108,14 @@ export function selectE2eSpecs({
     return full([`選んだ spec が半分を超えた（${picked.size}/${total}）`]);
   }
   return { scope: "selected", specs: [...picked].sort(), reasons };
+}
+
+/** 選びの始めの状態（既定の値を埋める） */
+function startState({ map, importers = {}, nodeImports = {}, changedSinceMap = [], mustRun = [] }) {
+  const always = map.always ?? [];
+  return {
+    total: Object.keys(map.specs).length + always.length,
+    ctx: { bySrc: invert(map.specs, nodeImports), importers, sinceMap: new Set(changedSinceMap) },
+    picked: new Set([...always, ...mustRun]),
+  };
 }
