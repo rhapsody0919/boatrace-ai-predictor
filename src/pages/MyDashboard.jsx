@@ -180,6 +180,41 @@ function MyBanner({ status, items, onAdd, onPickSubject }) {
   );
 }
 
+/** 今日の部品の枠の並び（PC は格子、狭い幅は縦並び）。grid は useGridLayoutEdit の返り値 */
+function TodayParts({ grid, boardRef, items, keys, editable, onRemove, extra }) {
+  const { t } = useTranslation();
+  const { seq, drag, grabbed, order, gripProps, wide, gridOn, gridDrag, positions } = grid;
+  const byKey = new Map(items.map((it, i) => [keys[i], it]));
+  return (
+    <div ref={boardRef} data-testid="my-today-board"
+      className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : ""}${gridDrag ? " my-dashboard--grid-dragging" : ""}`}>
+      {gridDrag?.mode === "move" && <div className="my-part__ghost" style={cellStyle(gridDrag.next[keys.indexOf(gridDrag.key)])} aria-hidden="true" />}
+      {order.map((key) => {
+        const item = byKey.get(key);
+        const i = seq.indexOf(key);
+        const k = keys.indexOf(key);
+        const held = gridDrag?.key === key;
+        return (
+          <MyPartFrame key={key} partKey={key} name={partName(item, t)} detailTo={detailPath(item)}
+            onDetail={() => trackEvent("my_part_click", { part_type: item.card })}
+            editable={editable} canUp={i > 0} canDown={i < seq.length - 1}
+            onUp={() => grid.reorder(key, seq[i - 1])} onDown={() => grid.reorder(key, seq[i + 1])}
+            onTop={() => grid.reorder(key, seq[0])} onBottom={() => grid.reorder(key, seq[seq.length - 1])}
+            onRemove={() => onRemove(k)} lifted={drag?.key === key || held} grabbed={grabbed === key}
+            onGridSize={wide && editable ? (dw, dh) => grid.resizeBy(key, dw, dh) : undefined}
+            gridSize={wide && editable ? { ...positions[k], ...todaySizing(item.card) } : undefined}
+            gripProps={wide ? { ...gripProps(key, i), ...grid.moveProps(key) } : gripProps(key, i)}
+            resizeProps={wide && editable ? grid.resizeProps(key) : undefined}
+            gridStyle={gridOn ? partCell(positions, gridDrag, k, held) : undefined}>
+            <PartBody card={item.card} params={item.params} />
+          </MyPartFrame>
+        );
+      })}
+      {extra}
+    </div>
+  );
+}
+
 /** タブの行の「＋ パネル」を出すか。今日は空の状態でなく編集できる時、レースはレースを選び編集できる時 */
 const showTopAdd = ({ today, status, editable, raceId, raceEditable }) =>
   today ? status !== "empty" && editable : Boolean(raceId) && raceEditable;
@@ -213,8 +248,7 @@ export default function MyDashboard() {
     );
   const boardRef = useRef(null);
   const grid = useGridLayoutEdit({ layout, keys, actions: { moveTo }, toastApi, t, boardRef, sizingOf: todaySizing });
-  const { seq, drag, grabbed, order, gripProps, wide, gridOn, gridDrag, positions } = grid;
-  const byKey = new Map(items.map((it, i) => [keys[i], it]));
+  const { drag } = grid;
 
   return (
     <>
@@ -248,32 +282,8 @@ export default function MyDashboard() {
             </button>
           </div>
         ) : (
-          <div ref={boardRef} data-testid="my-today-board"
-            className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : ""}${gridDrag ? " my-dashboard--grid-dragging" : ""}`}>
-            {gridDrag?.mode === "move" && <div className="my-part__ghost" style={cellStyle(gridDrag.next[keys.indexOf(gridDrag.key)])} aria-hidden="true" />}
-            {order.map((key) => {
-              const item = byKey.get(key);
-              const i = seq.indexOf(key);
-              const k = keys.indexOf(key);
-              const held = gridDrag?.key === key;
-              return (
-                <MyPartFrame key={key} partKey={key} name={partName(item, t)} detailTo={detailPath(item)}
-                  onDetail={() => trackEvent("my_part_click", { part_type: item.card })}
-                  editable={editable} canUp={i > 0} canDown={i < seq.length - 1}
-                  onUp={() => grid.reorder(key, seq[i - 1])} onDown={() => grid.reorder(key, seq[i + 1])}
-                  onTop={() => grid.reorder(key, seq[0])} onBottom={() => grid.reorder(key, seq[seq.length - 1])}
-                  onRemove={() => removePart(k)} lifted={drag?.key === key || held} grabbed={grabbed === key}
-                  onGridSize={wide && editable ? (dw, dh) => grid.resizeBy(key, dw, dh) : undefined}
-                  gridSize={wide && editable ? { ...positions[k], ...todaySizing(item.card) } : undefined}
-                  gripProps={wide ? { ...gripProps(key, i), ...grid.moveProps(key) } : gripProps(key, i)}
-                  resizeProps={wide && editable ? grid.resizeProps(key) : undefined}
-                  gridStyle={gridOn ? partCell(positions, gridDrag, k, held) : undefined}>
-                  <PartBody card={item.card} params={item.params} />
-                </MyPartFrame>
-              );
-            })}
-            {!gridOn && items.length % 2 === 1 && addButton("my-dashboard__addcard")}
-          </div>
+          <TodayParts grid={grid} boardRef={boardRef} items={items} keys={keys} editable={editable} onRemove={removePart}
+            extra={!grid.gridOn && items.length % 2 === 1 && addButton("my-dashboard__addcard")} />
         )}
         {today && status !== "empty" && addButton("my-dashboard__add")}
         {today && sheet && (
