@@ -286,7 +286,8 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
       {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
       {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
       {/* 想定コース1着率（直近3期）の取得失敗も「—」だけにしない（BOA-1296 /code-review） */}
-      {courseStats.status === "error" && (
+      {/* /my の部品など行を絞る呼び手では、この行を出さないなら失敗の帯も出さない（出さない値の失敗を見せない） */}
+      {courseStats.status === "error" && shown.some((row) => row.key === "expectedCourseWinRate") && (
         <InlineFetchError
           message={t("wakuInfo.sixBoat.fetchError")}
           onRetry={courseStats.reload}
