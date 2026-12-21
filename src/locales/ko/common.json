@@ -5605,7 +5605,7 @@
         "restore": "되돌리기",
         "willRemove": "뺄 예정",
         "removedN": "빼기 {{n}}",
-        "reordered": "순서 변경(PC 배치는 다시 채움)",
+        "reordered": "순서 변경",
         "sep": ", ",
         "cancel": "취소",
         "commit": "확정",
