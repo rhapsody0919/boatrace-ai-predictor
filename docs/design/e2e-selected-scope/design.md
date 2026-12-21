@@ -155,29 +155,37 @@ PR の差分
 
 ### 8.1 訳のキー
 
-- i18next 26 の `getFixedT` は最後に `this.t(resultKey, o)` を呼ぶ（node_modules/i18next/dist/esm/i18next.js の getFixedT）。`useTranslation` の t もここを通るので、`i18n.t` を包めば keyPrefix を足した後のキーが取れる。組み立てたキーも実際の値で取れる
-- 包むのは E2E の網羅のビルドのときだけ（`import.meta.env` の印で、本番の束には入れない）。キーは `window` の集合に貯め、`e2e/fixtures.js` が test の終わりに coverage と同じ行へ書く
-- 変えたキーが表のどの spec にも無い → full（新しいキー・まだ画面に出ていないキー）。言語ごとの JSON は同じキーとして扱う（ja を変えても en の画面の spec を選ぶ）
+- i18next 26 の `getFixedT` は呼ぶたびに `this.t` を引く（node_modules/i18next/dist/esm/i18next.js:2031-2075）。instance の `t` を上書きすれば `useTranslation` の t も通り、keyPrefix を足した後のキーが取れる。組み立てたキーも実際の値で取れる。名前で取り出した `t`（同 :2246）を使う所は src に0
+- t を通らない読み: `<Trans>` 0・`getResource` 等 0・訳の入れ子 `$t(` 0・`i18n.exists` 2（TermHintButton.jsx:124,156、どちらも直後に t を呼ぶ）（2026-12-21 grep）
+- 包む所: `src/i18n.js` は書き換えない。網羅のビルドのときだけ（`process.env` の印で入れる）vite.config の plugin が i18n.js の最後に包む文を足す。本番の束が今と同じことを仕組みで決める（`import.meta.env` の分岐は束から消えるかが未検証なので使わない）
+- 貯める所: sessionStorage（window は `page.goto`・reload で作り直され、最後の画面の分しか残らない）。test の終わりに `page.evaluate` で読み、`window.open` で増えた page は JS の網羅と同じく `context.on("page")` で拾う
+- 当て方（両方の向き）: 「記録したキー + '.'」が変えたキーの頭にある（returnObjects、4か所）か、「変えたキー + '.'」が記録したキーの頭にある。変えたキーから複数形・context の接尾辞（`_zero/_one/_two/_few/_many/_other`・`_ordinal_*`）を外した形でも引く（en に20キー）。言語ごとの JSON は同じキーとして扱う
+- 足したキー: 同じ PR の src の変更（JS の表で選ばれる）と、表で同じ親のキーを使った spec へ寄せる。親も表に無ければ full。A3 で「足したキーは full」と比べて効き目を出す
 
 ### 8.2 CSS
 
-- Vite のビルドは CSS の source map を出さない（2026-12-21、vite で `--sourcemap hidden` の見本を作り、`.css.map` が出ないことを確かめた）。束の位置から元のファイルへは戻せない
-- 代わりに、Playwright の CSS の網羅（`page.coverage.startCSSCoverage`）で使った規則の範囲を取り、その規則のセレクタの文字を元の CSS のファイルの規則と照らす。同じセレクタが複数のファイルにあれば全部に数える（安全側）。別のファイルの同じクラス名は `verify-css-class-collisions.js` が止めているので、多くは1つに決まる見込み（未検証）
-- 要素・`:root`・`*` のセレクタだけの規則を変えたら full（全体に効く）
-- メディアクエリの中の規則は、撮った幅で当たった物しか数えない。幅ごとの spec（layout）が表に入るので、変えたメディアクエリの幅を流す spec が無ければ full
+- Vite のビルドは CSS の source map を出さない（2026-12-21、`--sourcemap hidden` の見本で `.css.map` が出ないことを確かめた）
+- 網羅のビルドのときだけ vite の plugin で、各 CSS モジュールの頭に `/*! src:<path> */` の境の印を入れる。Playwright の CSS の網羅（`startCSSCoverage({ resetOnNavigation: false })`）で使った範囲を取り、直前の印でファイルを決める。セレクタの文字の照らしはしない（圧縮・規則の合わせ・`@import` の展開で崩れる）
+- 先に確かめる: 圧縮の後に `/*!` が残るか（未検証）。残らなければ網羅のビルドだけ cssMinify を切るか、代わりに「import する JSX の spec ∪ 字のままのクラスを grep した先の spec、組み立て（`` className={`…${`` 355か所）に当たれば full」とする
+- full に倒す: 要素・`:root`・`*` だけの規則、`@media`・`@container`・`@supports` の中の変更（419・14・2か所。影の実行で件数を見てから細かくする）、`@keyframes`・`@font-face`・`@property`・`@layer`・`@import` の変更、足した・変えたセレクタの頭のクラスが他のファイルでも定義される（`verify-css-class-collisions.js` と同じ数え方、許可リストのクラスも）
+- `@import` で取り込まれた CSS（TrendChart.css:1 の1か所）を変えたら、取り込む側の spec へ広げる。足した CSS は import する JSX の spec へ、消した CSS は表でそれを使った spec を選ぶ
 
 ### 8.3 入れる順
 
 | 段 | 中身 |
 |---|---|
-| A2 | 訳と CSS の記録（`src/i18n.js` の数行、`e2e/fixtures.js`、`e2e-coverage-map.js`）。毎晩の表に `i18nKeys`・`cssFiles` が載る |
-| A3 | `e2eSelect.js` に訳と CSS の規則。167本で選び直して効き目を出し直す |
-| B〜D | 上の 3章のまま |
+| A2 | 訳と CSS の記録（vite.config の網羅のビルドだけの plugin 2つ、`e2e/fixtures.js`、`e2e-coverage-map.js`）。最初に境の印が圧縮の後に残るかを確かめる |
+| A3 | `e2eSelect.js` に訳と CSS の規則（ADR-0100:102・e2eCoverageMap.js:10 の「CSS は数えない」の注釈も直す）。167本で選び直して効き目を出し直す |
+| B〜D | 3章のまま。段 D の ADR-0100 の追記に「CSS・訳を表で寄せる」を含める |
 
-`e2e/fixtures.js` は AGENTS.md の「変えてはならない物」で、A2 はオーナーの承認が要る。
+`e2e/fixtures.js` は AGENTS.md の「変えてはならない物」で、A2 はオーナーの承認が要る。`e2e-nightly.yml` に印を足すなら H5。
 
 ### 8.4 誤りなら原因は何か
 
-- 「CSS のセレクタの文字で元のファイルを決められる」: 束は CSS を圧縮し、ネストや `@import` を展開する。セレクタの書き方が変わると照らせない。A2 の最初に実物の束で、照らせた規則の割合を出す。低ければ CSS は full のまま
-- 「i18n.t を包めば全部取れる」: `<Trans>`・`i18n.getResource` 等の t を通らない読みは取れない。grep で数を出し、取れない読みのあるキーは full に倒す
-- 効き目（訳24本・CSS 約40本が絞れる側へ）は上限の見込みで、共通の部品が半分を超える16本は変わらない
+- 「境の印で CSS のファイルを決められる」: 圧縮で消えると崩れる。A2 の最初に実物の束で確かめる
+- 配備の前の全件（4章）は包んだ束を試す。訳の包みは表示を変えないので差は小さい。cssMinify を切ると差が大きくなるので、切らずに済む形を先に探す
+- 効き目（訳24本・CSS 約40本が絞れる側へ）は上限の見込み。足したキーと `@media` の扱いで大きく減りうる。共通の部品が半分を超える16本は変わらない
+
+### 8.5 審査（system-architect、2026-12-21）と対応
+
+直せば推す（P1 4・P2 4・P3 1）。全部を 8.1〜8.4 に反映した（遷移で消える記録→sessionStorage、複数形と returnObjects の当て方、CSS は境の印、新しく当たる範囲と @keyframes 等は full、メディアクエリは full から、`import.meta.env` でなく plugin、足したキー・足した CSS の扱い、t を通らない読みの数）。
