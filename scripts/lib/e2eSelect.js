@@ -52,6 +52,35 @@ function invert(specs, nodeImports) {
 
 const full = (reasons) => ({ scope: "full", specs: [], reasons });
 
+/** 表の有無と古さ。使えなければ full の理由を返す */
+function mapProblem(map, now) {
+  if (!map?.specs || !map.sha || !map.generatedAt) return "表が無い・読めない";
+  const age = now - Date.parse(map.generatedAt);
+  if (!(age >= 0 && age <= MAX_MAP_AGE_MS)) return `表が古い・時刻が読めない（${map.generatedAt}）`;
+  return null;
+}
+
+/**
+ * 差分の1ファイルから選ぶ spec。full に倒すときは { full: 理由 }
+ * @returns {{ specs: Iterable<string>, note?: string } | { full: string } | null} null は数えないパス
+ */
+function specsForPath(path, { bySrc, importers, sinceMap }) {
+  if (IGNORED.some((r) => r.test(path))) return null;
+  const spec = path.match(SPEC);
+  if (spec) return { specs: [spec[1]] };
+  if (!SRC_CODE.test(path) || FULL_SRC.some((r) => r.test(path))) {
+    return { full: `規則に当たらない・全体に効くファイル: ${path}` };
+  }
+  const own = bySrc.get(path);
+  if (!own) return { full: `表に無い src: ${path}` };
+  const users = importers[path] ?? [];
+  const fresh = users.find((u) => sinceMap.has(u));
+  if (fresh) return { full: `表の後に ${fresh} が ${path} を読むようになった` };
+  const specs = new Set(own);
+  for (const u of users) bySrc.get(u)?.forEach((s) => specs.add(s));
+  return { specs, note: `${path} → ${own.size} spec` };
+}
+
 /**
  * @param {object} input
  * @param {string[]} input.changed PR の差分のパス（リポジトリからの相対。改名は元と先の両方）
@@ -72,36 +101,19 @@ export function selectE2eSpecs({
   changedSinceMap = [],
   mustRun = [],
 }) {
-  if (!map?.specs || !map.sha || !map.generatedAt) return full(["表が無い・読めない"]);
-  const age = now - Date.parse(map.generatedAt);
-  if (!(age >= 0 && age <= MAX_MAP_AGE_MS)) return full([`表が古い・時刻が読めない（${map.generatedAt}）`]);
-
+  const problem = mapProblem(map, now);
+  if (problem) return full([problem]);
   const total = Object.keys(map.specs).length + (map.always?.length ?? 0);
-  const bySrc = invert(map.specs, nodeImports);
-  const sinceMap = new Set(changedSinceMap);
+  const ctx = { bySrc: invert(map.specs, nodeImports), importers, sinceMap: new Set(changedSinceMap) };
   const picked = new Set([...(map.always ?? []), ...mustRun]);
   const reasons = [];
-
   for (const path of changed) {
-    if (IGNORED.some((r) => r.test(path))) continue;
-    const spec = path.match(SPEC);
-    if (spec) {
-      picked.add(spec[1]);
-      continue;
-    }
-    if (!SRC_CODE.test(path) || FULL_SRC.some((r) => r.test(path))) {
-      return full([`規則に当たらない・全体に効くファイル: ${path}`]);
-    }
-    const own = bySrc.get(path);
-    if (!own) return full([`表に無い src: ${path}`]);
-    const users = importers[path] ?? [];
-    const fresh = users.find((u) => sinceMap.has(u));
-    if (fresh) return full([`表の後に ${fresh} が ${path} を読むようになった`]);
-    own.forEach((s) => picked.add(s));
-    for (const u of users) bySrc.get(u)?.forEach((s) => picked.add(s));
-    reasons.push(`${path} → ${own.size} spec`);
+    const hit = specsForPath(path, ctx);
+    if (!hit) continue;
+    if ("full" in hit) return full([hit.full]);
+    for (const s of hit.specs) picked.add(s);
+    if (hit.note) reasons.push(hit.note);
   }
-
   if (picked.size > total * MAX_SELECTED_RATIO) {
     return full([`選んだ spec が半分を超えた（${picked.size}/${total}）`]);
   }
