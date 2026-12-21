@@ -136,3 +136,48 @@ PR ごとに今の full を流しつつ、selected の判定だけを出す（�
 
 - 揺れる spec の直し・spec の数そのものを減らす棚卸し（`docs/design/e2e-inventory/`）
 - 毎日の撮り直しの時間切れ（#5342）
+
+## 8. 訳と CSS も表に載せる（2026-12-21 追記。オーナー「訳と CSS を先に減らす」→ 書き換えずに測る形を承認）
+
+段 A の関数（`scripts/lib/e2eSelect.js`）で直近1週の167本を選び直すと、2.1 の規則では絞れるのは21本（13%、選ぶ spec は中央7）。api・scripts を数えず CSS を読み込む部品へ寄せても36本（22%）。full に倒れる主因は訳の JSON（24本）と CSS（約40本）。
+
+画面の書き換え（CSS 237ファイルを CSS Modules へ、訳のキーの組み立て約925か所を直書きへ）は大工事で見た目を崩す危険があるので、しない。毎晩（後に配備の前）の全件のついでに、spec ごとに使った訳のキーと CSS の規則を記録し、表に載せる。
+
+```
+全件の実行（E2E_COVERAGE=1）
+  ├─ JS の関数の網羅（今）           → specs[spec] = src のファイル
+  ├─ 訳: i18n.t を包んで使ったキー    → i18nKeys[spec] = ["race.title", ...]
+  └─ CSS: CSS の網羅（使った規則）    → cssFiles[spec] = src の CSS のファイル
+PR の差分
+  ├─ 訳の JSON: base と head を比べて変えたキー → そのキーを使った spec（親のキーは前方一致）
+  └─ CSS: 変えたファイル → そのファイルの規則を使った spec
+```
+
+### 8.1 訳のキー
+
+- i18next 26 の `getFixedT` は最後に `this.t(resultKey, o)` を呼ぶ（node_modules/i18next/dist/esm/i18next.js の getFixedT）。`useTranslation` の t もここを通るので、`i18n.t` を包めば keyPrefix を足した後のキーが取れる。組み立てたキーも実際の値で取れる
+- 包むのは E2E の網羅のビルドのときだけ（`import.meta.env` の印で、本番の束には入れない）。キーは `window` の集合に貯め、`e2e/fixtures.js` が test の終わりに coverage と同じ行へ書く
+- 変えたキーが表のどの spec にも無い → full（新しいキー・まだ画面に出ていないキー）。言語ごとの JSON は同じキーとして扱う（ja を変えても en の画面の spec を選ぶ）
+
+### 8.2 CSS
+
+- Vite のビルドは CSS の source map を出さない（2026-12-21、vite で `--sourcemap hidden` の見本を作り、`.css.map` が出ないことを確かめた）。束の位置から元のファイルへは戻せない
+- 代わりに、Playwright の CSS の網羅（`page.coverage.startCSSCoverage`）で使った規則の範囲を取り、その規則のセレクタの文字を元の CSS のファイルの規則と照らす。同じセレクタが複数のファイルにあれば全部に数える（安全側）。別のファイルの同じクラス名は `verify-css-class-collisions.js` が止めているので、多くは1つに決まる見込み（未検証）
+- 要素・`:root`・`*` のセレクタだけの規則を変えたら full（全体に効く）
+- メディアクエリの中の規則は、撮った幅で当たった物しか数えない。幅ごとの spec（layout）が表に入るので、変えたメディアクエリの幅を流す spec が無ければ full
+
+### 8.3 入れる順
+
+| 段 | 中身 |
+|---|---|
+| A2 | 訳と CSS の記録（`src/i18n.js` の数行、`e2e/fixtures.js`、`e2e-coverage-map.js`）。毎晩の表に `i18nKeys`・`cssFiles` が載る |
+| A3 | `e2eSelect.js` に訳と CSS の規則。167本で選び直して効き目を出し直す |
+| B〜D | 上の 3章のまま |
+
+`e2e/fixtures.js` は AGENTS.md の「変えてはならない物」で、A2 はオーナーの承認が要る。
+
+### 8.4 誤りなら原因は何か
+
+- 「CSS のセレクタの文字で元のファイルを決められる」: 束は CSS を圧縮し、ネストや `@import` を展開する。セレクタの書き方が変わると照らせない。A2 の最初に実物の束で、照らせた規則の割合を出す。低ければ CSS は full のまま
+- 「i18n.t を包めば全部取れる」: `<Trans>`・`i18n.getResource` 等の t を通らない読みは取れない。grep で数を出し、取れない読みのあるキーは full に倒す
+- 効き目（訳24本・CSS 約40本が絞れる側へ）は上限の見込みで、共通の部品が半分を超える16本は変わらない
