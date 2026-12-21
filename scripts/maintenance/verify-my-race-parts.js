@@ -20,6 +20,40 @@ assert.deepEqual(MY_RACE_DEFAULT_ITEMS.map((it) => it.card),
   ["myRace.before", "myRace.period.winRate", "myRace.meet.score", "myRace.motor.top2Rate"]);
 assert.equal(MY_RACE_CARDS.length, 31);
 assert.equal(new Set(MY_RACE_CARDS).size, 31, "id は重ならない");
+// 保存済みの配置が id で部品を探すので、id の綴りと並び（足す板の順）を固定する（id の変更は保存を壊す）
+assert.deepEqual(MY_RACE_CARDS, [
+  "myRace.before",
+  "myRace.before.start",
+  "myRace.before.water",
+  "myRace.recent10",
+  "myRace.period.winRate",
+  "myRace.period.top2Rate",
+  "myRace.period.top3Rate",
+  "myRace.period.avgSt",
+  "myRace.meet.st",
+  "myRace.meet.score",
+  "myRace.meet.rank",
+  "myRace.motor.top2Rate",
+  "myRace.motor.top3Rate",
+  "myRace.bet.similarTop",
+  "myRace.bet.manshu",
+  "myRace.bet.ticket",
+  "myRace.course.firstRate",
+  "myRace.course.top2Rate",
+  "myRace.course.top3Rate",
+  "myRace.course.avgSt",
+  "myRace.entryTable",
+  "myRace.course.stats",
+  "myRace.odds",
+  "myRace.nige.loss",
+  "myRace.nige.sim",
+  "myRace.entry.course",
+  "myRace.venue.tendency",
+  "myRace.pit.report",
+  "myRace.ai.finish",
+  "myRace.ai.firstSecond",
+  "myRace.ai.alert",
+]);
 assert.ok(MY_RACE_CARDS.includes("myRace.bet.similarTop"), "類似レースでよく出た3連単（race-board.md §3）");
 assert.ok(MY_RACE_CARDS.includes("myRace.bet.manshu"), "万舟の割合（race-board.md §3）");
 assert.ok(MY_RACE_CARDS.includes("myRace.bet.ticket"), "買い目（race-board.md §3）");
