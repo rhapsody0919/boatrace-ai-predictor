@@ -47,10 +47,13 @@ test.describe("レイアウト: 展開の材料のレース単位の1段", () =>
     const ticks = await row.locator(".tenkai-tick").evaluateAll((els) => els.map((e) => parseFloat(e.style.left)));
     expect(ticks.length, "主と内数の縦線が2本").toBe(2);
     for (const left of ticks) expect(left).toBeGreaterThan(0), expect(left).toBeLessThan(100);
-    const nums = (await row.innerText()).match(/([\d,]+)レース中([\d,]+)レース|([\d,]+)レース・/g) ?? [];
-    const val = (s) => Number(s.replace(/,/g, ""));
-    const main = /([\d,]+)レース中([\d,]+)レース/.exec(nums[0]);
-    const inner = /([\d,]+)レース・/.exec(nums[1]);
-    expect(val(inner[1]), "内数 k3 ≤ k2").toBeLessThanOrEqual(val(main[2]));
+    const text = await row.innerText();
+    const val = (x) => Number(x.replace(/,/g, ""));
+    const main = /([\d,]+)レース中([\d,]+)レース/.exec(text);
+    const inner = /4〜6コースの艇だけ\s*([\d,]+)レース中([\d,]+)レース・/.exec(text);
+    expect(inner, "内数も「N レース中 k レース」で、母数を書く").not.toBeNull();
+    expect(val(inner[1]), "内数の母数は主と同じ").toBe(val(main[1]));
+    expect(text, "全国の集計と書く").toMatch(/全国の過去のレース/);
+    expect(val(inner[2]), "内数 k3 ≤ k2").toBeLessThanOrEqual(val(main[2]));
   });
 });
