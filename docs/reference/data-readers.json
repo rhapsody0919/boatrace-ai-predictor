@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3897,
+    "sourceFiles": 3901,
     "filesWithAccess": 381,
     "tableReaders": 1117,
     "tableWriters": 226,
@@ -29307,7 +29307,7 @@
       },
       "callers": [
         {
-          "ref": "src/services/racerQueries4.js:129",
+          "ref": "src/services/racerQueries4.js:137",
           "via": "client"
         }
       ],
@@ -31959,7 +31959,7 @@
       "kind": "rpc",
       "name": "get_racer_front_taking_counts",
       "refs": [
-        "src/services/racerQueries4.js:202"
+        "src/services/racerQueries4.js:210"
       ]
     },
     {
@@ -31973,7 +31973,7 @@
       "kind": "rpc",
       "name": "get_racer_scoped_race_rows",
       "refs": [
-        "src/services/racerQueries4.js:173"
+        "src/services/racerQueries4.js:181"
       ]
     },
     {
@@ -32243,7 +32243,7 @@
   "unresolved": [
     {
       "file": "api/_lib/sbRelay.js",
-      "line": 208,
+      "line": 209,
       "reason": "REST の表の名前が式（/rest/v1/${…}）"
     },
     {
