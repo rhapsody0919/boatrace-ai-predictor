@@ -3,6 +3,7 @@
 //   - termAccidentRate: F・L1 20点（優勝戦30点）・S2 15点・S1・K1 10点・2本目以降の F +10点、小数第2位で切り捨て
 //   - a1WinRateLine: 出走のある全選手の上から ceil(20%) 番目の勝率
 //   - axisPos（racerRankView.js）: 線を本人の点と同じ軸に置ける
+//   - termEndOf: 今期の終わりの日と残りの日数
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -72,4 +73,11 @@ test("axisPos: 上位20%の線を、本人の点と同じ軸の上に置ける�
   assert.equal(axisPos({ lo: 2, hi: 8, better: "max" }, 9), 1);
   assert.equal(axisPos({ lo: 2, hi: 8, better: "max" }, 5), 0.5);
   assert.equal(axisPos({ lo: 0.1, hi: 0.2, better: "min" }, 0.1), 1, "小さいほど良い指標は向きが逆");
+});
+
+test("termEndOf: 11/1 からの期は翌年4/30、5/1 からの期は10/31、残りの日数", async () => {
+  const { termEndOf } = await import("../../src/pure/racerTermRank.js");
+  assert.deepEqual(termEndOf("2026-11-01", "2026-12-21"), { end: "2027-04-30", days: 130 });
+  assert.deepEqual(termEndOf("2026-05-01", "2026-10-31"), { end: "2026-10-31", days: 0 });
+  assert.throws(() => termEndOf("2026-12-01", "2026-12-21"), /初日/);
 });

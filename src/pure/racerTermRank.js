@@ -94,3 +94,17 @@ export function a1WinRateLine(rankRows) {
   const rates = rankRows.map((r) => r.win_rate).filter((v) => typeof v === "number").sort((a, b) => b - a);
   return k > 0 && rates.length >= k ? rates[k - 1] : null;
 }
+
+/**
+ * 今期の終わりの日（4/30・10/31）と、今日から終わりまでの日数
+ * @param {string} termStart 今期の初日 `YYYY-11-01` か `YYYY-05-01`
+ * @param {string} today JST の `YYYY-MM-DD`
+ * @returns {{end: string, days: number}}
+ */
+export function termEndOf(termStart, today) {
+  const [y, m] = termStart.split("-").map(Number);
+  if (m !== 11 && m !== 5) throw new Error(`termEndOf: 今期の初日でない ${termStart}`);
+  const end = m === 11 ? `${y + 1}-04-30` : `${y}-10-31`;
+  const days = Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+  return { end, days };
+}
