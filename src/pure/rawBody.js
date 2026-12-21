@@ -11,6 +11,8 @@ import { ADULT_NOTE, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN 
 
 export const RAW_BODY_KINDS = Object.freeze(["top", "today", "venue"]);
 
+/** トップの導き（画面に同じ文は無い。「{会場} {n}レース」が番号でなく件数だと分かるように） */
+const TOP_LEAD = "会場ごとの AI予想の件数です。押すと会場ページへ進みます。";
 const raceHref = (id) => `/race/${id}?tab=aiPrediction`;
 
 /** 1レースの1行。艇番と%は、いちばん高い艇だけ（画面の枠の艇と同じ。同率は小さい艇番） */
@@ -18,7 +20,7 @@ function raceItem(it, venueName, index) {
   const fav = it.shown[it.fav - 1];
   return {
     href: raceHref(it.race_id),
-    text: `${it.start_time ?? "—"} ${venueName(it.venue_code)} ${it.race_number}R ${it.fav}号艇 ${fav}%`,
+    text: `${it.start_time ?? "—"} ${venueName(it.venue_code)} ${it.race_number}R 1着の見込みが最も高いのは${it.fav}号艇（${fav}%）`,
     hidden: index >= PICKS_TOP_OPEN,
   };
 }
@@ -48,7 +50,8 @@ export function buildRawBodyModel({ kind, date, h1, picks, venueCode, venueName,
       for (const it of scoped) counts.set(it.venue_code, (counts.get(it.venue_code) ?? 0) + 1);
       sections.push({
         heading: PICKS_HEADING,
-        items: [...counts.entries()].sort(([a], [b]) => a - b).map(([code, n]) => ({ href: `/venue/${code}`, text: `${venueName(code)} ${n}R`, hidden: false })),
+        lead: TOP_LEAD,
+        items: [...counts.entries()].sort(([a], [b]) => a - b).map(([code, n]) => ({ href: `/venue/${code}`, text: `${venueName(code)} ${n}レース`, hidden: false })),
       });
     } else {
       sections.push({ heading: PICKS_HEADING, lead: PICKS_LEAD, items: scoped.map((it, i) => raceItem(it, venueName, i)) });
