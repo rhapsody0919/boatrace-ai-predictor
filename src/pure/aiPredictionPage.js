@@ -66,8 +66,13 @@ export function backtestRows() {
 
 export const backtestPeriod = () => OUTER_ALERT_PAST_PERIOD;
 
-/** 「できないこと」の1着の見込みの文。固定の強さ（「少し上回る程度」）を言わず、値は「最近の成績」の表に任せる（値と食い違わせないため、2026-12-21） */
-export const LIMIT_WIN_VS_ONE_TEXT = "AI予想の本命が1着になる割合は、1号艇を選び続けた場合を大きく上回るとは限りません。実際の割合は、「最近の成績」の表の「比べる相手」に並べて出しています。";
+/**
+ * 「できないこと」の1着の見込みの文。固定の強さ（「少し上回る程度」）を言わず、値は「最近の成績」の表に任せる（値と食い違わせないため、2026-12-21）。
+ * 節の名前・列の名前・比べる相手は画面の見出しと同じ字で渡す（既定が今の画面の字）
+ */
+export function limitWinVsOneText({ section = "最近の成績", column = "比べる相手", rival = "1号艇を選び続けた場合" } = {}) {
+  return `AI予想の本命が1着になる割合は、${rival}を大きく上回るとは限りません。実際の割合は、「${section}」の表の「${column}」に並べて出しています。`;
+}
 
 /** 画面の文から避ける語（設計上の方針。公式の禁止語は glossary） */
 export const AI_PREDICTION_AVOID = Object.freeze(["狙い目", "答え合わせ", "必勝", "高精度"]);
