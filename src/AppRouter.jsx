@@ -34,6 +34,7 @@ import RaceHistory from "./pages/RaceHistory";
 import RacerProfile from "./pages/RacerProfile";
 import RacersPage from "./pages/RacersPage";
 import StRankingPage from "./pages/StRankingPage";
+import FormRankingPage from "./pages/FormRankingPage";
 import TechniqueRankingPage from "./pages/TechniqueRankingPage";
 import Profile from "./pages/Profile";
 import AccuracyHistory from "./pages/AccuracyHistory";
@@ -245,6 +246,8 @@ function LocalizedRoutes({ lng = "ja" }) {
       <Route path="racers" element={<RacersPage />} />
       {/* スタートの速さランキング（ja専用、TRANSLATED_PATHS未登録） */}
       <Route path="racers/st-ranking" element={<StRankingPage />} />
+      {/* 直近30走の2連対率ランキング（ja専用、TRANSLATED_PATHS未登録） */}
+      <Route path="racers/form-ranking" element={<FormRankingPage />} />
       {/* 決まり手別の1着率ランキング（ja専用、TRANSLATED_PATHS未登録） */}
       <Route path="racers/technique-ranking" element={<TechniqueRankingPage />} />
 

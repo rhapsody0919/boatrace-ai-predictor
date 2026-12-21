@@ -120,6 +120,11 @@ export const staticPages = [
     priority: "0.6",
   },
   {
+    loc: "/racers/form-ranking",
+    changefreq: "daily",
+    priority: "0.6",
+  },
+  {
     loc: "/racers/technique-ranking",
     changefreq: "daily",
     priority: "0.6",
