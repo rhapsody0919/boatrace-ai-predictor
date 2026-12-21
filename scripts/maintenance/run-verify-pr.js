@@ -27,6 +27,7 @@
 import { promises as fs, existsSync, mkdtempSync, readdirSync, readFileSync as readTextSync, rmSync, symlinkSync } from "node:fs";
 import { withDefaultEntries } from "../lib/verifyRegistryDefaults.js";
 import { touchedSkipped } from "./verifyPrPick.js";
+import { runUnderSlot } from "./heavySlot.js";
 import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -48,6 +49,9 @@ if (!Number.isInteger(jobs) || jobs < 1) {
   console.error(`NG: --jobs には1以上の整数（受け取った値: ${flag("jobs")}）`);
   process.exit(2);
 }
+
+// 手元の高負荷を避けるため、重い処理の枠（run-heavy.sh、既定2本）の中で回す。--list は軽いので取らない。CI は素通し（heavySlot.js）
+if (!args.includes("--list")) await runUnderSlot(fileURLToPath(import.meta.url), args);
 
 const readJson = async (p) => JSON.parse(await fs.readFile(p, "utf8"));
 
