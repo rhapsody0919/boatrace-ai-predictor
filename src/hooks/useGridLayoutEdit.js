@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDragOrder } from "./useMyBoardEdit.js";
 import { useGridDrag, useWideScreen } from "./useGridDrag.js";
 import { COLS, ROW_PX, drawOrder, posOf, resolvePositions } from "../pure/layoutPos.js";
@@ -15,10 +15,11 @@ export function useGridLayoutEdit({ layout, keys, actions, toastApi, t, boardRef
   const wide = useWideScreen();
   // 初めて格子に入る時は、今の見た目の高さ（中身の高さ）を段に切り上げて始める（既定の段へ縮んで跳ばない、visual-designer P1）
   const [measured, setMeasured] = useState(null); // card → 段
-  const positions = resolvePositions(layout.items, (card) => {
+  const resolve = (heights) => resolvePositions(layout.items, (card) => {
     const s = sizingOf(card);
-    return measured?.[card] ? { ...s, defH: Math.max(s.minH, measured[card]) } : s;
+    return heights?.[card] ? { ...s, defH: Math.max(s.minH, heights[card]) } : s;
   });
+  const positions = resolve(measured);
   const placed = wide && layout.items.some((it) => posOf(it));
   const seq = placed ? drawOrder(positions).map((i) => keys[i]) : keys;
   const commit = (next) => {
@@ -33,19 +34,32 @@ export function useGridLayoutEdit({ layout, keys, actions, toastApi, t, boardRef
     swapped[b] = { ...positions[b], x: Math.min(positions[a].x, COLS - positions[b].w), y: positions[a].y };
     return commit(movePos(swapped, a, { x: positions[b].x, y: positions[b].y }));
   };
-  // ⋯ の幅±・高さ±（1列・1段ずつ。部品ごとの最小・最大で止まる）
+  // 格子になる前の板の今の見た目の高さ（段）。DOM の部品の高さを段に切り上げる
+  const readHeights = () => {
+    if (!boardRef.current) return null;
+    const parts = [...boardRef.current.querySelectorAll("[data-part-key]")];
+    return Object.fromEntries(parts.map((el) => [el.dataset.partKey, Math.ceil((el.offsetHeight + GAP_PX) / (ROW_PX + GAP_PX))]));
+  };
+  // ⋯ の幅±・高さ±（1列・1段ずつ。部品ごとの最小・最大で止まる）。格子になる前の最初の1回は今の高さを測って始める
   const resizeBy = (key, dw, dh) => {
+    const base = placed ? positions : resolve(readHeights() ?? measured);
     const k = keys.indexOf(key);
-    const p = positions[k];
-    commit(resizeTo(positions, k, { w: p.w + dw, h: p.h + dh }, sizingOf(layout.items[k].card)));
+    const p = base[k];
+    commit(resizeTo(base, k, { w: p.w + dw, h: p.h + dh }, sizingOf(layout.items[k].card)));
   };
   const dragState = useDragOrder(seq, reorder, () =>
     toastApi.showToast(t("myBoard.toast.holdHint"), "success", { duration: 4000 }));
   const measure = () => {
-    if (placed || !boardRef.current) return;
-    const parts = [...boardRef.current.querySelectorAll("[data-part-key]")];
-    setMeasured(Object.fromEntries(parts.map((el) => [el.dataset.partKey, Math.ceil((el.offsetHeight + GAP_PX) / (ROW_PX + GAP_PX))])));
+    if (placed) return;
+    const heights = readHeights();
+    if (heights) setMeasured(heights);
   };
+  // 格子になる前の PC でも ⋯ の大きさの札が今の高さを出せるよう、並びが変わったら測る
+  useEffect(() => {
+    if (!wide || placed) return undefined;
+    const id = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(id);
+  }, [wide, placed, layout.items.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const grid = useGridDrag({ boardRef, keys, positions, limitsOf: (i) => sizingOf(layout.items[i].card), onCommit: commit, onPress: measure });
   return { seq, reorder, resizeBy, wide, positions, ...dragState, ...grid, gridOn: placed || Boolean(grid.gridDrag) };
 }

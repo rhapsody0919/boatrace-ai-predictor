@@ -48,7 +48,7 @@ test("PC: ⠿ で右の部品を左上へ動かすと格子になり、全部の
 test("右下の取っ手を右へ引くと幅が変わり、上限まで広げた部品は ⋯ の「幅 ＋」を押せなくなる", async ({ page }) => {
   await open(page);
   const width = (await board(page).boundingBox()).width;
-  await dragBy(page, part(page, DEFAULT[0]).getByTestId("my-part-resize"), width / 4, 0);
+  await dragBy(page, part(page, DEFAULT[0]).getByTestId("my-part-resize"), width / 12, 0);
   const pc = (await stored(page)).items.find((it) => it.card === "my.upcomingDeadline").pc;
   expect(pc.w).toBeGreaterThan(6);
   await part(page, DEFAULT[0]).getByRole("button", { name: `${DEFAULT[0]}のメニュー` }).click();
@@ -68,4 +68,15 @@ test("6px 未満の動きは何も書かない。375px は縦1列で取っ手を
   await expect(board(page)).not.toHaveClass(/my-dashboard__parts--grid/);
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(page.getByTestId("my-part-resize")).toHaveCount(0);
+});
+
+test("初めて開いた PC でも ⋯ に幅・高さの札があり、押すと格子になって全部の置き場が残る（今日の部品が「変えられない」に見えない）", async ({ page }) => {
+  await open(page);
+  expect(await stored(page)).toBeNull();
+  await part(page, DEFAULT[0]).getByRole("button", { name: `${DEFAULT[0]}のメニュー` }).click();
+  await page.getByRole("menuitem", { name: "高さ ＋" }).click();
+  await expect(board(page)).toHaveClass(/my-dashboard__parts--grid/);
+  const items = (await stored(page)).items;
+  expect(items.every((it) => it.pc?.v === 1)).toBe(true);
+  expect(items.find((it) => it.card === "my.upcomingDeadline").pc.h).toBeGreaterThanOrEqual(7);
 });

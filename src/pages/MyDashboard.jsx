@@ -64,8 +64,14 @@ const RACER_ANCHOR = {
 };
 
 // 今日の部品ごとの最小・既定・最大（列・段、PC の格子）。目安で根拠なし、撮りで見て直す（レースの raceSizing と同じ型）
-const TODAY_SIZING = { minW: 4, minH: 5, defH: 8, maxW: 12, maxH: 16 };
-const todaySizing = (card) => (card === "my.venuesToday" || card === "my.formRanking" ? { ...TODAY_SIZING, minW: 6, defH: 10 } : TODAY_SIZING);
+const TODAY_SIZING = { minW: 4, minH: 5, defH: 8, maxW: 8, maxH: 16 }; // 全幅にしても中身は左に寄り右が空くので幅は8まで（visual-designer P2）
+const TODAY_SIZING_BY_CARD = {
+  "my.venuesToday": { minW: 6, defH: 10, maxW: 12 }, // 表。幅の撮りは未確認なので全幅まで残す
+  "my.formRanking": { minW: 6, defH: 10, maxW: 12 },
+  "my.todayInCaution": { maxH: 8 }, // 3段の帯で中身が決まっている
+  "my.upcomingDeadline": { minH: 7 }, // 5段だと末尾の断り書きが隠れる
+};
+const todaySizing = (card) => ({ ...TODAY_SIZING, ...TODAY_SIZING_BY_CARD[card] });
 
 /** 「詳しく →」の行き先。主語のある部品はその主語のページ */
 const detailPath = (item) => {
@@ -257,8 +263,8 @@ export default function MyDashboard() {
                   onUp={() => grid.reorder(key, seq[i - 1])} onDown={() => grid.reorder(key, seq[i + 1])}
                   onTop={() => grid.reorder(key, seq[0])} onBottom={() => grid.reorder(key, seq[seq.length - 1])}
                   onRemove={() => removePart(k)} lifted={drag?.key === key || held} grabbed={grabbed === key}
-                  onGridSize={gridOn ? (dw, dh) => grid.resizeBy(key, dw, dh) : undefined}
-                  gridSize={gridOn ? { ...positions[k], ...todaySizing(item.card) } : undefined}
+                  onGridSize={wide && editable ? (dw, dh) => grid.resizeBy(key, dw, dh) : undefined}
+                  gridSize={wide && editable ? { ...positions[k], ...todaySizing(item.card) } : undefined}
                   gripProps={wide ? { ...gripProps(key, i), ...grid.moveProps(key) } : gripProps(key, i)}
                   resizeProps={wide && editable ? grid.resizeProps(key) : undefined}
                   gridStyle={gridOn ? partCell(positions, gridDrag, k, held) : undefined}>
