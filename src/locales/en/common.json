@@ -1213,9 +1213,6 @@
       "under30": ", under 30 runs",
       "expected": "All racers, same conditions: {{technique}} {{pct}}%",
       "expectedError": "Couldn't load the same-conditions average",
-      "exhibition": "Exhibition time rank {{rank}}: {{time}}",
-      "beforeExhibition": "Before exhibition",
-      "avgSt": "Avg. ST (all courses) {{st}}",
       "empty": "No runs at course {{course}} since December 2025",
       "fetchError": "Couldn't load this racer's runs",
       "foot": "Covers this racer's runs since December 2025 (by actual entry course; actual entry arrives around noon the next day, so the latest runs may be missing). The same-conditions average is the all-time average in the table; when you open a past race, runs after that race are included. Bars show only wins by nige, makuri, sashi and makuri-zashi, not nuki or megumare wins."
