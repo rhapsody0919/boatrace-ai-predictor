@@ -27,6 +27,12 @@
   .tenkai-row > .tenkai-value { justify-content: flex-start; }
 }
 .tenkai-mrow { display: block; margin-top: var(--spacing-1, 0.25rem); }
+.tenkai-race .tenkai-name { white-space: normal; }
+.tenkai-race-sub { margin: 2px 0 0; }
+.tenkai-seg--neutral { background: var(--color-gray-500); }
+.tenkai-inner { margin-left: var(--spacing-4, 1rem); margin-top: var(--spacing-2, 0.5rem); }
+.tenkai-inner .tenkai-mlabel { color: var(--text-primary); white-space: normal; }
+.tenkai-mtrack .tenkai-seg--neutral { height: 6px; }
 .tenkai-nowrap { white-space: nowrap; }
 .tenkai-mlabel { display: block; margin-bottom: 2px; line-height: 1.2; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); white-space: nowrap; }
 .tenkai-mtrack { position: relative; flex: 1; height: 6px; background: var(--surface-page); border-radius: 3px; outline: 1px solid var(--border-hairline); }
