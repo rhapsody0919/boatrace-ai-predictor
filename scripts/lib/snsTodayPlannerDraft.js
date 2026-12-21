@@ -108,11 +108,13 @@ async function saveReplyDraft(cx, draft, sourceData, replyRisk) {
 }
 
 /** item の状態・検査・止めた理由 */
-function itemStateOf({ risk, post, replyAllowed, revision, checkedAt }) {
+function itemStateOf({ risk, post, replyAllowed, revision, checkedAt, imageMissing }) {
   // 返信の型を引き継いだ作り直しで、自動でなくなっていたら（mode を manual に戻した等）送らない。親だけが承認されて
   // リンクの無い投稿が出るのを防ぐ（/code-review の指摘）
   const replyBlocked = Boolean(post.reply) && !replyAllowed;
-  const state = risk.length || replyBlocked ? "held_manual" : "manual";
+  // 朝の投稿で画像が撮れなかった日は、自動（mode=auto）なら送らない（本文だけを Slack へ。D72 Q3）
+  const imageBlocked = Boolean(imageMissing) && replyAllowed;
+  const state = risk.length || replyBlocked || imageBlocked ? "held_manual" : "manual";
   const checks = {
     passed: risk.length === 0,
     risk: risk.map((r) => r.id),
@@ -124,7 +126,9 @@ function itemStateOf({ risk, post, replyAllowed, revision, checkedAt }) {
     ? `禁止表現: ${checks.risk.join(",")}`
     : replyBlocked
       ? "返信の型は自動（mode=auto）の日だけ送れる"
-      : null;
+      : imageBlocked
+        ? `画像が撮れないので自動では送らない: ${imageMissing}`
+        : null;
   return { state, checks, heldReason };
 }
 
@@ -187,6 +191,7 @@ function notifyHead({
   state,
   control,
   when,
+  imageMissing,
 }) {
   if (review)
     return "確認用に今日の下書きを作り直した（送る時刻を過ぎているので、承認・送信はできない）";
@@ -196,6 +201,8 @@ function notifyHead({
     return `今日の投稿を ${jstHm(when.scheduled_at)} に自動で送る（承認なし${control.dry_run !== false ? DRY_RUN_NOTE : ""}）。${STOP_SQL}`;
   if (autoError)
     return `今日の投稿の自動の承認に失敗したので送らない: ${autoError}`;
+  if (state === "held_manual" && imageMissing)
+    return "今日の投稿の画像が撮れなかったので自動では送らない（下の本文だけ。送るなら手で）";
   return state === "manual"
     ? "今日の投稿の下書きができたが、X は個別承認（mode=manual）なので送らない。自動で送るなら sns_auto_send_control の mode を auto にする"
     : "今日の投稿の下書きに禁止表現があり、止めた";
@@ -206,11 +213,12 @@ const notifyText = ({
   head,
   slotNote,
   bFallback,
+  imageMissing,
   caption,
   post,
   images,
 }) =>
-  `SNS /today（${date}）: ${head}${slotNote ? `\n${slotNote}` : ""}${bFallback ? `\n（型 b の日だったが型 a で送る: ${bFallback}）` : ""}\n${caption}${post.reply ? `\n\n（自分への返信）${post.reply}` : ""}${images
+  `SNS /today（${date}）: ${head}${slotNote ? `\n${slotNote}` : ""}${bFallback ? `\n（型 b の日だったが型 a で送る: ${bFallback}）` : ""}${imageMissing ? `\n（画像なし: 撮れなかったので本文だけ。理由 ${imageMissing}）` : ""}\n${caption}${post.reply ? `\n\n（自分への返信）${post.reply}` : ""}${images
     .filter(Boolean)
     .map((url, i) => `\n画像${i + 1}: ${url}`)
     .join("")}`;
@@ -231,6 +239,7 @@ async function sendNotice({ cx, parts, imagePaths }) {
     state,
     control,
     when,
+    imageMissing: cx.imageMissing,
   });
   try {
     await notify(
@@ -239,6 +248,7 @@ async function sendNotice({ cx, parts, imagePaths }) {
         head,
         slotNote,
         bFallback,
+        imageMissing: cx.imageMissing,
         caption: post.text,
         post,
         images,
@@ -286,12 +296,16 @@ export async function writeTodayDraft(cx) {
     : cx.shots.map((_, i) => `today/${date}/${revision}-${i + 1}.png`);
   for (const [i, png] of cx.shots.entries())
     await cx.saveImage(imagePaths[i], png);
-  const sourceData = sourceDataOf({
-    ...cx,
-    imagePaths,
-    checkedAt,
-    raceCount: cx.digest.day.race_count ?? 0,
-  });
+  const sourceData = {
+    ...sourceDataOf({
+      ...cx,
+      imagePaths,
+      checkedAt,
+      raceCount: cx.digest.day.race_count ?? 0,
+    }),
+    // 朝の投稿の記録（型・作り直しの比べ・画像なしの理由。snsTodayPlannerMorning.js の morningRecord）
+    ...(cx.morning ? { morning: cx.morning } : {}),
+  };
   const fields = {
     caption_text: caption,
     cover_image_path: imagePaths[0] ?? null,
@@ -308,6 +322,7 @@ export async function writeTodayDraft(cx) {
     replyAllowed: cx.replyAllowed,
     revision,
     checkedAt,
+    imageMissing: cx.imageMissing,
   });
   const saved = await saveItems(cx, draft, replyDraft, stateOf);
   const auto = stateOf.state === "manual" && cx.replyAllowed;
