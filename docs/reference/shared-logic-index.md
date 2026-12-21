@@ -154,7 +154,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerOfficialPeriodStats.js` | — | periodLabel, periodAppliedLabel, periodRangeLabel, buildPeriodRows, buildCourseRows ほか8件 |
 | `src/pure/racerPageHead.js` | 選手ページ（/racer/:id）の head の値（title・description・canonical）。人の画面（src/pages/RacerProf… | periodSentence, racerPageMeta |
 | `src/pure/racerRank.js` | 選手ページの「全選手の中の順位」の計算（純関数。オーナー承認 2026-12-16、案A。docs/design/racer-rank-view/）。 | entryFromPeriodRow, listedEntries, rankOf, rankInterval, WIN_SD_PER_RUN ほか2件 |
-| `src/pure/racerRankView.js` | 選手ページの「全選手の中の順位」の画面用の組み立て（純関数。承認 2026-12-16 の案A）。 | buildRankView, DIST_BINS |
+| `src/pure/racerRankView.js` | 選手ページの「全選手の中の順位」の画面用の組み立て（純関数。承認 2026-12-16 の案A）。 | axisPos, buildRankView, DIST_BINS |
 | `src/pure/racerRecentForm.js` | 「直近30走の2連対率」の順位表の計算（純関数）。元の行は表 racer_recent_form（1選手1行、件数だけ。docs/design/racer-re… | isListedRecentRow, buildRecentFormRanking, RECENT_WINDOW, PREV_DAYS, RECENT_MAX_DAYS ほか3件 |
 | `src/pure/racerRunRows.js` | 1選手の走ごとの行（推移の図の1走1点と、押したときの枠の中身）を、出走の行・結果・本番ST の行から作る。 | finishRankOf, runRowsOf |
 | `src/pure/racerRunsTables.js` | RPC get_racer_runs（マイグレーション 212・213、ADR-0113）の行を、6表の行の形へ戻す（純関数）。 | tablesFromRacerRuns, officialGradeOf |
@@ -166,6 +166,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerStructuredData.js` | 選手ページ（/racer/:id）の構造化データ（ProfilePage＋Person・BreadcrumbList の JSON-LD）。人の画面（Racer… | racerStructuredData |
 | `src/pure/racerTechniqueRanking.js` | 決まり手別の1着率ランキング（まくり・まくり差し・差し）の計算（純関数）。元の行は表 racer_course_technique_stats の | nationalTechniqueRate, buildTechniqueRanking, TECHNIQUE_MIN_RUNS, TECHNIQUES |
 | `src/pure/racerTermProgress.js` | — | termStartOf, termProgress, termChartValues |
+| `src/pure/racerTermRank.js` | — | termAccidentRate, termRankRows, a1WinRateLine, termEndOf, A1_RULE |
 | `src/pure/racerTodayContext.js` | 選手ページの「今日の出走」の直下の1段（#3258 の #3）: 今日の枠のコース成績（公式3期）・その場の当地成績・今節の着順。 | pickContextRun, courseCell, venueCell, meetFinishRuns, meetFinishes ほか1件 |
 | `src/pure/racerTodayRuns.js` | — | splitTodayRaceId, finishLabelOf, buildRacerTodayRuns, todayRunsMeetLabel |
 | `src/pure/racerTrendSeries.js` | 選手の成績の「推移の線」（直近 N 走ごとの移動）を作る（2026-11-24 オーナー決定、モック改訂3）。 | trendSeries, trendGapIndexes, TREND_WINDOW, TREND_MAX_POINTS, TREND_GAP_DAYS ほか1件 |
@@ -229,6 +230,9 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | --- | --- | --- |
 | `scripts/lib/pure/morningImageA.js` | — | sheetHtml, answerHtml |
 | `scripts/lib/pure/morningImageB.js` | — | rookiesHtml, finalHtml, clipTitle |
+| `scripts/lib/pure/morningMaterial.js` | 毎朝の /today の X 投稿（docs/design/morning-post-rebuild）の材料の形と、材料から選ぶ部品（純関数）。 | topCaution, alertsShown, monthsSince, rookiesShown, isAfter ほか1件 |
+| `scripts/lib/pure/morningPost.js` | 毎朝の /today の X 投稿の本文（docs/design/morning-post-rebuild/spec.md「本文」、純関数）。 | cheerOf, buildMorningPost, CHEERS, CHEER_EPOCH, MORNING_DISCLAIMER |
+| `scripts/lib/pure/morningPostType.js` | 毎朝の /today の X 投稿の型の選び方（docs/design/morning-post-rebuild/spec.md「型の選び方」、純関数）。 | daysBefore, bigFinal, chooseMorningType, MORNING_FINAL_KINDS, MORNING_HISTORY_DAYS ほか1件 |
 
 ## scripts/lib — バッチ・取得・集計の共通ロジック
 
@@ -629,6 +633,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/snsMetricsRunnerParts.js` | SNS の 48h・7d の取り込みの部品。snsMetricsRunner.js から、指標の定義・欠測／値の行の組み立て・job の不備の判定を移した（振る… | brokenReason, missingRows, valueRows, YOUTUBE_BATCH, YOUTUBE_METRICS ほか4件 |
 | `scripts/lib/snsMetricsRunnerReaders.js` | SNS の 48h・7d の取り込みの読み取り（YouTube・X）。snsMetricsRunner.js から、getJson・各 reader・daily… | createYoutubeMetricsReader, createXMetricsReader, dailySendMicrousd, YOUTUBE_API_BASE |
 | `scripts/lib/snsMetricsRunnerStore.js` | SNS の 48h・7d の取り込みの DB 操作（PostgREST）。snsMetricsRunner.js から、createSnsMetricsStor… | joinDueJobs, createSnsMetricsStore |
+| `scripts/lib/snsMorningPostCheck.js` | 毎朝の /today の X 投稿の本文の検査（docs/design/morning-post-rebuild/plan.md §5）。本文は scripts… | checkMorningPost |
 | `scripts/lib/snsObservationCollector.js` | — | collectDueObservations, mockObservationProvider |
 | `scripts/lib/snsPostTracking.js` | X の親の投稿の UTM（sns-pdca-loop tasks 23、plan §2・§5、spec C3）。 | insertTrackingUrl, prepareRaceTracking, createPostTrackingStore |
 | `scripts/lib/snsScreenMarkers.js` | 送る前のリンク先の表示の確認（sns-pdca-loop tasks 10、spec A2、ADR 0091）で見る、画面ごとの印。 | SCREEN_MARKERS, SCREEN_TABS |
@@ -862,7 +867,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/raceQueries4.js` | — | getRaceStartTimings, getRacePitReport, getRaceOriginalExhibition, getRaceEntryRacers, getRaceEntryLabelFacts |
 | `src/services/racerQueries.js` | — | fetchRacerEntriesSince, getRacerFormTrend, getRacerFormSummary, getRacerTechniqueProfile, getRacerAggregatedStats ほか5件 |
 | `src/services/racerQueries10.js` | — | getExhibitionReliabilityRuns |
-| `src/services/racerQueries11.js` | — | getAllRacersPeriodStatsForRank, RANK_PERIOD_COLUMNS |
+| `src/services/racerQueries11.js` | — | getAllRacersPeriodStatsForRank, getAllRacersTermStatsForRank, RANK_PERIOD_COLUMNS, RANK_TERM_COLUMNS |
 | `src/services/racerQueries12.js` | — | getRacerTechniqueRows, getRacerCourseExpected |
 | `src/services/racerQueries13.js` | — | getRacerRunsTables |
 | `src/services/racerQueries2.js` | — | getRacerVenueStats, getRacerScopedRaceStats, getRacerRaceHistory |
@@ -891,4 +896,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 842 ファイル / export 4467 件。
+対象 847 ファイル / export 4493 件。

@@ -4,6 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { answerHtml, sheetHtml } from "../lib/pure/morningImageA.js";
 import { launchChromium } from "../lib/launchChromium.js";
+import { createChromiumHeadless } from "../../api/_lib/snsHeadless.js";
+import { withRealChromiumLock } from "./realChromiumTestLock.js";
 
 const cell = (rno, start, pct, level, alertBoat = null) => ({ rno, start, pct, level, alertBoat });
 const sheetView = {
@@ -77,33 +79,39 @@ test("外部の読み込み（URL・フォント・画像）を含まない", ()
 test(
   "本番と同じ Chromium で撮ると幅 1080px、要の数字の下端が 1350px より上",
   { skip: process.platform !== "linux" && "Linux 専用（CI で実行）" },
-  async () => {
+  // 本物の Chromium を起こす試験どうしが並ぶと互いのブラウザを止めるので、1つずつ回す（realChromiumTestLock.js）
+  () => withRealChromiumLock(async () => {
     const previous = process.env.VERCEL;
     process.env.VERCEL = "1";
-    const browser = await launchChromium();
     try {
-      // @sparticuz の Chromium は最後のページを閉じるとブラウザごと終わるので、1枚のページを使い回す
-      const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+      // 1つのブラウザで2枚目を撮ると、@sparticuz の Chromium が途中で終わる（CI で newPage・screenshot が落ちた）。
+      // 本番の撮る口（screenshotHtml）と同じく、1枚ごとにブラウザを起動して閉じる
+      const headless = createChromiumHeadless({ maxInspections: 2 });
       for (const [name, html] of [
         ["sheet", sheetHtml(sheetView)],
         ["answer", answerHtml(answerView)],
       ]) {
-        await page.setContent(html);
-        await page.evaluate(() => document.fonts.ready);
-        const m = await page.evaluate(() => ({
-          width: document.documentElement.scrollWidth,
-          keys: [...document.querySelectorAll("[data-key]")].map((e) => e.getBoundingClientRect().bottom),
-        }));
-        const png = await page.screenshot({ type: "png", fullPage: true });
-        assert.equal(png.readUInt32BE(16), 1080, `${name}: 画像の幅`);
-        assert.equal(m.width, 1080, `${name}: 横にはみ出さない`);
-        assert.ok(m.keys.length > 0, `${name}: 要の数字の要素`);
-        for (const b of m.keys) assert.ok(b < 1350, `${name}: 要の数字の下端 ${b}px`);
+        const { png } = await headless.screenshotHtml({ html });
+        const browser = await launchChromium();
+        try {
+          const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+          await page.setContent(html);
+          await page.evaluate(() => document.fonts.ready);
+          const m = await page.evaluate(() => ({
+            width: document.documentElement.scrollWidth,
+            keys: [...document.querySelectorAll("[data-key]")].map((e) => e.getBoundingClientRect().bottom),
+          }));
+          assert.equal(png.readUInt32BE(16), 1080, `${name}: 画像の幅`);
+          assert.equal(m.width, 1080, `${name}: 横にはみ出さない`);
+          assert.ok(m.keys.length > 0, `${name}: 要の数字の要素`);
+          for (const b of m.keys) assert.ok(b < 1350, `${name}: 要の数字の下端 ${b}px`);
+        } finally {
+          await browser.close();
+        }
       }
     } finally {
-      await browser.close();
       if (previous === undefined) delete process.env.VERCEL;
       else process.env.VERCEL = previous;
     }
-  },
+  }),
 );

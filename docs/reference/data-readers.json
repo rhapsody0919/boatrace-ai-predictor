@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3870,
+    "sourceFiles": 3883,
     "filesWithAccess": 378,
-    "tableReaders": 1109,
+    "tableReaders": 1110,
     "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 350,
@@ -15226,7 +15226,7 @@
           ]
         },
         {
-          "ref": "src/services/racerQueries11.js:27",
+          "ref": "src/services/racerQueries11.js:28",
           "op": "select",
           "via": "client",
           "columns": [
@@ -15272,7 +15272,7 @@
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
-            "src/services/racerQueries11.js:27",
+            "src/services/racerQueries11.js:28",
             "src/services/racerQueries4.js:72",
             "src/services/racerQueries4.js:79"
           ],
@@ -15288,7 +15288,7 @@
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
-            "src/services/racerQueries11.js:27",
+            "src/services/racerQueries11.js:28",
             "src/services/racerQueries4.js:72",
             "src/services/racerQueries4.js:79"
           ],
@@ -15302,7 +15302,7 @@
             "src/services/raceQueries2.js:277",
             "src/services/racerQueries.js:227",
             "src/services/racerQueries.js:266",
-            "src/services/racerQueries11.js:27",
+            "src/services/racerQueries11.js:28",
             "src/services/racerQueries4.js:79"
           ],
           "writers": [],
@@ -32083,6 +32083,7 @@
       "kind": "table",
       "name": "racer_term_stats",
       "refs": [
+        "src/services/racerQueries11.js:56",
         "src/services/racerQueries7.js:86"
       ]
     },
