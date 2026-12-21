@@ -78,6 +78,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/layoutGrid.js` | 格子の px とマスを行き来する（PC の 12列×1段 40px。ADR-0108 の追記 2026-12-17）。 | gridMetrics, pastDragStart, snapMove, snapResize, pxBox ほか2件 |
 | `src/pure/layoutMove.js` | 部品を動かす・大きさを変える（PC の格子 12列×40px。ADR-0108 の追記 2026-12-17）。 | moveTo, resizeTo |
 | `src/pure/layoutPos.js` | 部品の置き場（PC の格子の x・y・幅・高さ。ADR-0108 の追記 2026-12-17、オーナー「Datadog と同じ、好きな位置に置ける形」）。 | rowsToH, posOf, hasNewerPos, compact, resolvePositions ほか11件 |
+| `src/pure/layoutRepack.js` | — | repackByOrder |
 | `src/pure/layoutSize.js` | 部品の大きさ（PC の格子で、幅 span × 高さ rows 段。オーナー 2026-12-16 案1.5）。 | sizeOf, setItemSize, SPAN_MAX, SPAN_TRACKS, DEFAULT_TRACKS ほか1件 |
 | `src/pure/layoutView.js` | 部品の切り替えの選び（枠別・コース別の指標、オッズの券種、期別の推移の指標。design.md §6）。 | viewOf, setItemView |
 | `src/pure/lgbmTreeEval.js` | LightGBM の `Booster.dump_model()` の JSON を評価する純粋関数（木の変換 compileModel と生スコアの推論 pr… | compileModel, decision, predictRaw, nodeCount |
@@ -902,4 +903,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 853 ファイル / export 4510 件。
+対象 854 ファイル / export 4511 件。
