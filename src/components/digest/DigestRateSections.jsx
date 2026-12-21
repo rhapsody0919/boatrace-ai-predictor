@@ -28,7 +28,7 @@ function renderRateCard(row, keyPrefix, label, t, resultLine) {
   );
 }
 
-export function NigeSection({ sections, day, t, resultLine, confirmedOf }) {
+export function NigeSection({ sections, day, t, resultLine, confirmedOf, previewCount }) {
   return (
     <DigestSection
       title={MORNING_DIGEST_SECTION_BY_KEY.nige.title}
@@ -37,7 +37,7 @@ export function NigeSection({ sections, day, t, resultLine, confirmedOf }) {
       total={day?.notes?.sectionCounts?.nigeCandidates ?? null}
       confirmed={confirmedOf("nige", sections.nige ?? [])}
     >
-      <DigestCardGrid rows={sections.nige ?? []}>
+      <DigestCardGrid rows={sections.nige ?? []} previewCount={previewCount}>
         {(row) =>
           renderRateCard(row, "nige", "1コースに入ったときに逃げ切った割合", t, resultLine)
         }
@@ -46,7 +46,7 @@ export function NigeSection({ sections, day, t, resultLine, confirmedOf }) {
   );
 }
 
-export function MakuriSection({ sections, t, resultLine, confirmedOf }) {
+export function MakuriSection({ sections, t, resultLine, confirmedOf, previewCount }) {
   return (
     <DigestSection
       title={MORNING_DIGEST_SECTION_BY_KEY.makuri.title}
@@ -55,7 +55,7 @@ export function MakuriSection({ sections, t, resultLine, confirmedOf }) {
       notice={MORNING_DIGEST_SECTION_BY_KEY.makuri.notice}
       confirmed={confirmedOf("makuri", sections.makuri ?? [])}
     >
-      <DigestCardGrid rows={sections.makuri ?? []}>
+      <DigestCardGrid rows={sections.makuri ?? []} previewCount={previewCount}>
         {(row) =>
           renderRateCard(row, "makuri", `${row.course}コースに入ったときにまくりで1着になった割合`, t, resultLine)
         }
@@ -64,7 +64,7 @@ export function MakuriSection({ sections, t, resultLine, confirmedOf }) {
   );
 }
 
-export function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine, confirmedOf }) {
+export function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine, confirmedOf, previewCount }) {
   const renderNigashiCard = (row) =>
     renderRateCard(
       row,
@@ -97,7 +97,7 @@ export function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine, con
                 )
               }
             >
-              <DigestCardGrid rows={nigashiList}>
+              <DigestCardGrid rows={nigashiList} previewCount={previewCount}>
                 {renderNigashiCard}
               </DigestCardGrid>
             </DigestSection>

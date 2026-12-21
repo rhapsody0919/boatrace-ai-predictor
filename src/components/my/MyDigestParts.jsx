@@ -16,6 +16,9 @@ import "./MyDigest.css";
 /** 朝のバッチ（JST 05:30ごろ公開）の前。「該当0件」と取り違えない文にする */
 const NOT_GENERATED = "今日の分は、毎朝5時30分ごろから順に公開します（まだ公開前です）。";
 
+/** 最初に出すカードの枚数（残りは「もっと見る」）。/today は6のまま、板は縦に長くなるので3（取りまとめの決め 12/21。目安、根拠なし） */
+const PREVIEW = 3;
+
 /** 節ごとの行だけを持つ view（結果の取得を、その部品の行に絞る） */
 const only = (view, keys) => ({
   ...view,
@@ -57,7 +60,7 @@ function DigestPart({ keys, testId, render }) {
 export function MyDigestNigePart() {
   return (
     <DigestPart keys={["nige"]} testId="my-digest-nige"
-      render={(v, l) => <NigeSection sections={v.sections} day={v.day} {...l} />} />
+      render={(v, l) => <NigeSection previewCount={PREVIEW} sections={v.sections} day={v.day} {...l} />} />
   );
 }
 
@@ -65,7 +68,7 @@ export function MyDigestNigePart() {
 export function MyDigestMakuriPart() {
   return (
     <DigestPart keys={["makuri"]} testId="my-digest-makuri"
-      render={(v, l) => <MakuriSection sections={v.sections} {...l} />} />
+      render={(v, l) => <MakuriSection previewCount={PREVIEW} sections={v.sections} {...l} />} />
   );
 }
 
@@ -73,6 +76,6 @@ export function MyDigestMakuriPart() {
 export function MyDigestNigashiPart() {
   return (
     <DigestPart keys={["nigashi"]} testId="my-digest-nigashi"
-      render={(v, l) => <NigashiSection nigashiList={v.nigashiList} nigashiCourse3={v.nigashiCourse3} {...l} />} />
+      render={(v, l) => <NigashiSection previewCount={PREVIEW} nigashiList={v.nigashiList} nigashiCourse3={v.nigashiCourse3} {...l} />} />
   );
 }
