@@ -18,8 +18,8 @@ async function open(page) {
 
 test("↓ と ✕ は決定まで保存に書かず、決定で1回書いて、元に戻すで決定の前に戻る", async ({ page }) => {
   await open(page);
-  await row(page, DEFAULT_CARDS[0]).getByRole("button", { name: /を下へ/ }).click();
-  await row(page, DEFAULT_CARDS[5]).getByRole("button", { name: /を外す/ }).click();
+  await row(page, DEFAULT_CARDS[0]).getByRole("button", { name: "下へ" }).click();
+  await row(page, DEFAULT_CARDS[5]).getByRole("button", { name: "外す" }).click();
   await expect(page.getByText("外す 1・並べ替え")).toBeVisible();
   expect(await stored(page)).toBeNull(); // 決定までは書かない
   await page.getByRole("button", { name: "決定" }).click();
@@ -33,10 +33,10 @@ test("↓ と ✕ は決定まで保存に書かず、決定で1回書いて、�
 
 test("やめるで下書きを捨てる。変えたまま閉じるときは確かめ、断れば板は開いたまま", async ({ page }) => {
   await open(page);
-  await row(page, DEFAULT_CARDS[1]).getByRole("button", { name: /を外す/ }).click();
+  await row(page, DEFAULT_CARDS[1]).getByRole("button", { name: "外す" }).click();
   await page.getByRole("button", { name: "やめる" }).click();
   await expect(page.getByText("外す 1")).toHaveCount(0);
-  await row(page, DEFAULT_CARDS[1]).getByRole("button", { name: /を外す/ }).click();
+  await row(page, DEFAULT_CARDS[1]).getByRole("button", { name: "外す" }).click();
   let asked = 0;
   page.on("dialog", (d) => { asked += 1; d.dismiss(); });
   await page.getByRole("button", { name: "閉じる" }).click();
@@ -47,7 +47,7 @@ test("やめるで下書きを捨てる。変えたまま閉じるときは確�
 
 test("下書きがある間に部品を足しても板は閉じず、下書きは残り、足した部品が並びに出る", async ({ page }) => {
   await open(page);
-  await row(page, DEFAULT_CARDS[1]).getByRole("button", { name: /を外す/ }).click();
+  await row(page, DEFAULT_CARDS[1]).getByRole("button", { name: "外す" }).click();
   await sheet(page).locator('[data-card="my.venueTrendToday"]').click();
   await expect(sheet(page)).toBeVisible();
   await expect(page.getByText("外す 1")).toBeVisible();

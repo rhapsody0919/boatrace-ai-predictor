@@ -5614,9 +5614,9 @@
       "fromRace": "From race details ›",
       "board": {
         "title": "Current board order",
-        "up": "Move {{name}} up",
-        "down": "Move {{name}} down",
-        "remove": "Remove {{name}}",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove",
         "restore": "Undo",
         "willRemove": "Will remove",
         "removedN": "Remove {{n}}",

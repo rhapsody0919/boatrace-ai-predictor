@@ -5600,9 +5600,9 @@
       "fromRace": "レース詳細から ›",
       "board": {
         "title": "いまのボードの並び",
-        "up": "{{name}}を上へ",
-        "down": "{{name}}を下へ",
-        "remove": "{{name}}を外す",
+        "up": "上へ",
+        "down": "下へ",
+        "remove": "外す",
         "restore": "戻す",
         "willRemove": "外す予定",
         "removedN": "外す {{n}}",

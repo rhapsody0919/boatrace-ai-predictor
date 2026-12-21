@@ -5600,9 +5600,9 @@
       "fromRace": "從比賽詳情 ›",
       "board": {
         "title": "目前的看板順序",
-        "up": "{{name}}上移",
-        "down": "{{name}}下移",
-        "remove": "移除{{name}}",
+        "up": "上移",
+        "down": "下移",
+        "remove": "移除",
         "restore": "還原",
         "willRemove": "預定移除",
         "removedN": "移除 {{n}}",

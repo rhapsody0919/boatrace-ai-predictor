@@ -103,21 +103,21 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
   return (
     <>
     <section className="my-add-sheet__board" data-testid="my-add-board">
-      <h4 className="my-add-sheet__group">{t("myBoard.add.board.title")}</h4>
+      <h4 className="my-add-sheet__board-title">{t("myBoard.add.board.title")}</h4>
       <ol className="my-add-sheet__board-list">
         {seq.map((k, i) => {
           const gone = draft.removed.includes(k);
           return (
             <li key={k} className={gone ? "my-add-sheet__board-row my-add-sheet__board-row--gone" : "my-add-sheet__board-row"} data-key={k}>
-              <span className="my-add-sheet__board-name" translate="no">{label(byKey.get(k))}</span>
+              <span className="my-add-sheet__board-name" id={`my-add-board-${i}`} translate="no">{label(byKey.get(k))}</span>
               {gone && <small>{t("myBoard.add.board.willRemove")}</small>}
               {!wide && !gone && (
                 <>
-                  <button type="button" disabled={i === 0} aria-label={t("myBoard.add.board.up", { name: label(byKey.get(k)) })} onClick={() => move(i, i - 1)}>↑</button>
-                  <button type="button" disabled={i === seq.length - 1} aria-label={t("myBoard.add.board.down", { name: label(byKey.get(k)) })} onClick={() => move(i, i + 1)}>↓</button>
+                  <button type="button" disabled={i === 0} aria-label={t("myBoard.add.board.up")} aria-describedby={`my-add-board-${i}`} onClick={() => move(i, i - 1)}>↑</button>
+                  <button type="button" disabled={i === seq.length - 1} aria-label={t("myBoard.add.board.down")} aria-describedby={`my-add-board-${i}`} onClick={() => move(i, i + 1)}>↓</button>
                 </>
               )}
-              <button type="button" aria-label={t(gone ? "myBoard.add.board.restore" : "myBoard.add.board.remove", { name: label(byKey.get(k)) })} onClick={() => toggle(k)}>
+              <button type="button" aria-label={t(gone ? "myBoard.add.board.restore" : "myBoard.add.board.remove")} aria-describedby={`my-add-board-${i}`} onClick={() => toggle(k)}>
                 {gone ? t("myBoard.add.board.restore") : "✕"}
               </button>
             </li>

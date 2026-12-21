@@ -5600,9 +5600,9 @@
       "fromRace": "레이스 상세에서 ›",
       "board": {
         "title": "현재 보드 순서",
-        "up": "{{name}} 위로",
-        "down": "{{name}} 아래로",
-        "remove": "{{name}} 빼기",
+        "up": "위로",
+        "down": "아래로",
+        "remove": "빼기",
         "restore": "되돌리기",
         "willRemove": "뺄 예정",
         "removedN": "빼기 {{n}}",
