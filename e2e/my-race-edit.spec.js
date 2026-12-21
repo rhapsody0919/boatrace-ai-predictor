@@ -26,12 +26,12 @@ test("タブの行の＋ パネルで板を開き、中身のある部品だけ�
   expect(await names(page)).toEqual(DEFAULT);
   await page.getByRole("tablist").getByRole("button", { name: "＋ パネル" }).click();
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByRole("heading", { name: "レースボードにパネルを足す（4 / 23）" })).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "レースボードにパネルを足す（4 / 25）" })).toBeVisible();
   // まとまりは中身のある物だけ（期別の2連率・3連率・平均ST・モーター3連率は 2026-12-16 に中身が入った）
   // 分母は足せる部品の数（同じ部品は1つ）。並びがどのレースにも共通なことを板の頭で言う。買い目は最後のまとまり
   await expect(sheet.getByText("並びはどのレースにも共通")).toBeVisible();
   // AI予想の3部品を足した（2026-12-20、L4）。出走表は行を選ぶ板と一緒に足す板に出した（2026-12-19、取りまとめ）
-  await expect(sheet.locator(".my-add-sheet__opt")).toHaveCount(23);
+  await expect(sheet.locator(".my-add-sheet__opt")).toHaveCount(25);
   for (const name of ["期別の2連率", "期別の3連率", "期別の平均 ST", "モーター3連率"]) await expect(sheet.getByText(name, { exact: false })).toHaveCount(1);
   await expect(sheet.locator(".my-add-sheet__group").last()).toHaveText("買い目");
   await expect(sheet.getByText("期別の2連率", { exact: false })).toHaveCount(1);

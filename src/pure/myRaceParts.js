@@ -10,7 +10,7 @@ export const MY_RACE_SCENE = "myRace";
 
 /** 部品の id（race-board.md §3 の表の順。足す板のまとまり: 直前・直近／選手の期別／今節／モーター／想定コース） */
 export const MY_RACE_CARDS = Object.freeze([
-  "myRace.before", "myRace.recent10",
+  "myRace.before", "myRace.before.start", "myRace.before.water", "myRace.recent10",
   "myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt",
   "myRace.meet.st", "myRace.meet.score", "myRace.meet.rank",
   "myRace.motor.top2Rate", "myRace.motor.top3Rate",

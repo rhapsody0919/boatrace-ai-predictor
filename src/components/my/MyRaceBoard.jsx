@@ -17,7 +17,7 @@ import MyRaceOdds from "./MyRaceOdds.jsx";
 import { MyEntryRowsButton } from "./MyEntryRowSheet.jsx";
 import { ENTRY_ROW_KEYS, ENTRY_TABLE_CARD, selectedRowKeys } from "../../pure/myEntryRows.js";
 import {
-  MyRaceBeforePart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
+  MyRaceBeforePart, MyRaceBeforeStartPart, MyRaceBeforeWaterPart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
   MyRaceCourseAvgStPart, MyRaceCourseFirstRatePart, MyRaceCourseStatsPart, MyRaceCourseTop2RatePart, MyRaceCourseTop3RatePart,
   MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
@@ -44,6 +44,8 @@ const raceNameKey = (card) => `myBoard.raceParts.${card.replaceAll(".", "_")}`;
 // card の id → 中身（MyRaceParts.jsx）。props は { raceId, item }（item は保存の1部品。出走表は選んだ行を持つ）。ここに無い部品は仮の1行
 const RACE_PART_BODIES = Object.freeze({
   "myRace.before": MyRaceBeforePart,
+  "myRace.before.start": MyRaceBeforeStartPart,
+  "myRace.before.water": MyRaceBeforeWaterPart,
   "myRace.recent10": MyRaceRecent10Part,
   "myRace.period.winRate": MyRacePeriodWinRatePart,
   "myRace.period.top2Rate": MyRacePeriodTop2RatePart,
@@ -190,7 +192,7 @@ function MyRaceHeader({ raceId }) {
 const ADD_GROUPS = [
   // 出走表は直前の情報でないので、まとまりを分けて頭に置く（ファン評価 12/19 P3、取りまとめ 12/19 案 b）
   { key: "entry", cards: ["myRace.entryTable"] },
-  { key: "before", cards: ["myRace.before", "myRace.recent10"] },
+  { key: "before", cards: ["myRace.before", "myRace.before.start", "myRace.before.water", "myRace.recent10"] },
   { key: "period", cards: ["myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
@@ -203,7 +205,7 @@ const ADD_GROUPS = [
 const ADD_COUNT = ADD_GROUPS.reduce((n, g) => n + g.cards.length, 0);
 // 板の行の形の見本（棒の高さ %、myParts.js の MY_PART_PICS と同じ形）。推移は右上がり、表・升は平ら
 const PICS = {
-  "myRace.entryTable": [55, 55, 55, 55, 55, 55], "myRace.before": [60, 60, 60, 60, 60, 60], "myRace.recent10": [50, 50, 50, 50, 50, 50],
+  "myRace.entryTable": [55, 55, 55, 55, 55, 55], "myRace.before": [60, 60, 60, 60, 60, 60], "myRace.before.start": [40, 55, 30, 70, 45, 60], "myRace.before.water": [50, 50, 50], "myRace.recent10": [50, 50, 50, 50, 50, 50],
   "myRace.bet.similarTop": [90, 60, 45, 30], "myRace.bet.manshu": [30, 85], "myRace.bet.ticket": [50, 50, 50, 50, 50, 50],
   "myRace.ai.finish": [80, 50, 40, 25, 15, 10], "myRace.ai.firstSecond": [60, 60, 60, 60], "myRace.ai.alert": [78, 38],
 };
@@ -229,6 +231,8 @@ const EDITABLE = new Set(["default", "saved", "empty"]); // 新しい版・壊�
 const WIDE_PART = { minW: 6, minH: 6, defH: 8, maxW: 12, maxH: 12 };
 const raceSizing = (card) => {
   if (card === "myRace.before") return { ...WIDE_PART, minH: 8, maxW: 8 }; // 4列の表は全幅にしても右が空くだけ（ファン評価 P3）
+  if (card === "myRace.before.start") return { ...WIDE_PART, minH: 8, defH: 10, maxW: 8 };
+  if (card === "myRace.before.water") return { minW: 4, minH: 6, defH: 6, maxW: 8, maxH: 10 };
   if (card.startsWith("myRace.period.")) return { minW: 4, minH: 9, defH: 9, maxW: 8, maxH: 12 }; // 4列×8段では注記が半分切れた（4b の審査）
   if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
   if (card === "myRace.odds") return { ...WIDE_PART, minW: 6, minH: 10, defW: 12, defH: 14, maxW: 12, maxH: 24 };
