@@ -26,7 +26,7 @@ function Loaded({ raceId, first }) {
 
 /**
  * /my のレースボード「1号艇のまくられ・差され」（myRace.course1Loss。候補 C1）。元は枠別情報タブの Course1LossCard。
- * 値はレースより前の1号艇の選手の走（getRacerScopedRaceStats。直近10走・出走表の部品とキャッシュ共有）から作る。
+ * 値はレースより前の1号艇の選手の走（getRacerScopedRaceStats。水面と進入・スタートの部品と同じキャッシュ）から作る。
  * 1号艇の選手が取れないとき（欠場・登番なし）は元のカードと同じく出さない。失敗は InlineFetchError
  */
 export default function MyRaceCourse1Loss({ raceId }) {
