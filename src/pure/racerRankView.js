@@ -13,6 +13,17 @@ import {
 
 export const DIST_BINS = 32; // 棒の本数の上限（刻みが粗い指標は刻みごとに減らす）
 
+/**
+ * 値を軸の上の位置（0〜1、1 が最も良い側）にする。軸の外は端に寄せる。軸は buildRankView が返す axis
+ * @param {{lo:number, hi:number, better:"max"|"min"}} axis
+ * @param {number} v
+ */
+export function axisPos(axis, v) {
+  const span = axis.hi - axis.lo || 1;
+  const p = Math.min(1, Math.max(0, (v - axis.lo) / span));
+  return axis.better === "max" ? p : 1 - p;
+}
+
 const quantile = (sorted, q) =>
   sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))))];
 
@@ -22,7 +33,8 @@ const quantile = (sorted, q) =>
  * @param {number} racerId
  * @returns {null | {rank:number, tied:number, of:number, topPercent:number,
  *   interval:{low:number, high:number}|null, value:number, n:number,
- *   bars:number[], dot:number, band:{left:number,width:number}|null, median:number}}
+ *   bars:number[], dot:number, band:{left:number,width:number}|null, median:number,
+ *   axis:{lo:number, hi:number, better:"max"|"min"}}}
  *   本人が足切りの線に届かない・値が無いときは null。位置は 0〜1（1 が最も良い側。画面に出すときは Strip が反転して左を1位にする）
  */
 export function buildRankView(key, rows, racerId, { iterations } = {}) {
@@ -36,10 +48,8 @@ export function buildRankView(key, rows, racerId, { iterations } = {}) {
   const lo = quantile(asc, 0.01);
   const hi = quantile(asc, 0.99);
   const span = hi - lo || 1;
-  const pos = (v) => {
-    const p = Math.min(1, Math.max(0, (v - lo) / span));
-    return better === "max" ? p : 1 - p;
-  };
+  const axis = { lo, hi, better };
+  const pos = (v) => axisPos(axis, v);
   // 値の刻み（画面に出す桁）が粗い指標（平均STは0.01刻み）は、刻みごとに1本にする（空の棒が歯抜けに見えない）
   const step = 10 ** -digits;
   const stepped = Math.round(span / step) + 1;
@@ -67,5 +77,6 @@ export function buildRankView(key, rows, racerId, { iterations } = {}) {
     dot: pos(me.value),
     band,
     median: pos(quantile(asc, 0.5)),
+    axis,
   };
 }

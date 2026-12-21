@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3861 |
+| 読んだファイル | 3881 |
 | 読み書きのあるファイル | 378 |
-| 表の読み手（箇所） | 1109 |
+| 表の読み手（箇所） | 1110 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 72 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 350 |
@@ -1514,7 +1514,7 @@
   - `src/services/raceQueries2.js:277` select [avg_st, period_no, period_year, racer_id]
   - `src/services/racerQueries.js:227` select [avg_st, period_no, period_year, racer_id]
   - `src/services/racerQueries.js:266` select [?, period_no, period_year, racer_id]
-  - `src/services/racerQueries11.js:27` select [?, period_no, period_year, racer_id]
+  - `src/services/racerQueries11.js:28` select [?, period_no, period_year, racer_id]
   - `src/services/racerQueries4.js:72` select [?, period_year, racer_id]
   - `src/services/racerQueries4.js:79` select [period_no, period_year, racer_id]
 - 書き手（0）: なし
@@ -2478,7 +2478,7 @@
 - table `racer_recent_form`: `src/services/racerQueries9.js:83`
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_st_ranking`: `src/services/racerQueries9.js:64`
-- table `racer_term_stats`: `src/services/racerQueries7.js:86`
+- table `racer_term_stats`: `src/services/racerQueries11.js:56`, `src/services/racerQueries7.js:86`
 - table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:226`, `scripts/daily/generate-rookie-daily.js:230`, `src/services/predictionQueries5.js:211`, `src/services/predictionQueries5.js:230`
 - table `rookie_milestones`: `scripts/daily/generate-rookie-daily.js:210`, `scripts/daily/generate-rookie-daily.js:214`, `scripts/maintenance/backfill-rookie-milestones.js:31`
 - table `run_facts`: `scripts/lib/raceFactsWrite.js:29`, `scripts/lib/racerStRankingJob.js:90`

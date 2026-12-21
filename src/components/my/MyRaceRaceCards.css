@@ -11,3 +11,13 @@
 }
 /* まくられ・差されの末尾の注記は枠別情報タブの「上の表」を指すが、/my にその表は無い。期間は題の「?」に出る（ファン評価 12/21 P2） */
 .my-race-card .course1-loss-period { display: none; }
+/* 会場×枠番の傾向・ピットレポートの元の枠も外す */
+.my-race-card > .venue-tendency-panel, .my-race-card > .rpr-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+/* 会場×枠番の傾向（375px）: 字を 13.6px に上げた分 6艇の表が収まらず横に送るので、1列目（行の名前）を固定し、右に続くことを右端のかすれで示す。
+   元の .vtp-table の overflow:hidden は表そのものを横に送る箱にして sticky を殺すので clip にする（visual-designer 12/21 P1・ファン評価 P2） */
+@media (max-width: 480px) {
+  .my-race-card .vtp-table { overflow: clip; }
+  .my-race-card .vtp-table tr > :first-child { position: sticky; left: 0; z-index: 2; background: var(--surface-card); box-shadow: 1px 0 0 var(--border-hairline); }
+  .my-race-card .vtp-label-short { white-space: nowrap; }
+  .my-race-card .vtp-table-wrapper { mask-image: linear-gradient(to right, #000 90%, transparent); }
+}
