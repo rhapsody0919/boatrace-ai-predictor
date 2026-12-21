@@ -159,14 +159,14 @@ export function nextTodayLog(prev, item, now) {
 export const REBUILD_MAX_FAILURES = 3;
 
 /** その日の下書きを作れずに送る時刻を過ぎたときの Slack の文（朝の経過から最後の理由を添える） */
-export function missedTodayText(log) {
+export function missedTodayText(log, latest = TODAY_LATEST) {
   const last = [...(log?.events ?? [])]
     .reverse()
     .find((e) => e.reason || e.outcome);
   const at = (iso) =>
     new Date(Date.parse(iso) + 9 * 3600000).toISOString().slice(11, 16);
   return [
-    `SNS /today（${log?.date}）: ${TODAY_LATEST} までに下書きを作れなかった。今日は送らない`,
+    `SNS /today（${log?.date}）: ${latest} までに下書きを作れなかった。今日は送らない`,
     last
       ? `最後の結果（${at(last.at)}）: ${last.outcome}${last.reason ? ` ${last.reason}` : ""}（朝の記録 ${log.events.length}件）`
       : "朝の実行が一度も最後まで終わっていない（関数の時間切れなど。Vercel のログを確かめる）",
