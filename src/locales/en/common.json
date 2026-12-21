@@ -5614,8 +5614,7 @@
       "fromRace": "From race details ›",
       "board": {
         "title": "Current board order",
-        "up": "Move up",
-        "down": "Move down",
+        "grip": "Reorder",
         "remove": "Remove",
         "restore": "Undo",
         "willRemove": "Will remove",
@@ -5627,7 +5626,7 @@
         "discard": "Discard the reorder and remove changes? Changes you have not applied will not be saved (panels you added stay)",
         "done": "Board updated ({{summary}})",
         "conflict": "Changed elsewhere, so it cannot be undone",
-        "pcNote": "On PC, reorder on the board itself: drag a panel's ⠿ to where you want it. Resize with the bottom-right corner or ⋯."
+        "gripNote": "Press and hold ⠿ (on PC, just press) and drag up or down. With a keyboard, press Space on ⠿, then use ↑ ↓"
       },
       "titleToday": "Add a panel to today's board",
       "openToday": "+ Add a panel",

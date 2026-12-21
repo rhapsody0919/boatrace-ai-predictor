@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
-import { useWideScreen } from "../../hooks/useGridDrag.js";
+import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE } from "../../pure/myRaceParts.js";
@@ -41,7 +41,6 @@ const TODAY_KIND = {
 };
 
 const BOARD_TOAST_MS = 6000;
-const swap = (list, i, j) => list.map((v, k) => (k === i ? list[j] : k === j ? list[i] : v));
 /** 下書きの並びの要約「外す n・並べ替え」。何も変えていなければ "" */
 const draftSummary = (t, removed, reordered) =>
   [removed > 0 && t("myBoard.add.board.removedN", { n: removed }), reordered && t("myBoard.add.board.reordered")]
@@ -59,12 +58,11 @@ function analyzeDraft(items, catalog, draft) {
 const EMPTY_DRAFT = { order: [], removed: [] };
 
 /**
- * 板の上の「いまのボードの並び」（design.md §3）。↑↓ で並べ替え・✕ で外すは下書きで、下の帯の「決定」で1回だけ保存する
+ * 板の上の「いまのボードの並び」（design.md §3）。⠿ のドラッグ（長押し）・キーで並べ替え・✕ で外すは下書きで、下の帯の「決定」で1回だけ保存する
  * （足すは今までどおり押すとすぐ足す。決定までは localStorage に書かない）。PC（1200px 以上）は置き場（pc）で並ぶので ↑↓ は出さない
  */
 function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toastApi }) {
   const { t } = useTranslation();
-  const wide = useWideScreen();
   const byKey = new Map(items.map((it) => [itemKey(it, catalog), it]));
   const { seq, kept, base, reordered } = analyzeDraft(items, catalog, draft);
   const removedNow = draft.removed.filter((k) => byKey.has(k));
@@ -76,7 +74,10 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
     return name;
   };
   const toggle = (k) => setDraft({ order: seq, removed: draft.removed.includes(k) ? draft.removed.filter((x) => x !== k) : [...draft.removed, k] });
-  const move = (i, j) => setDraft({ ...draft, order: swap(seq, i, j) });
+  const [holdHint, setHoldHint] = useState(false);
+  // from を to の位置へ（ドラッグの落とし先・キーの1つ隣。ボードの useDragOrder と同じ操作）
+  const moveTo = (from, to) => setDraft({ ...draft, order: previewOrder(seq, from, to) });
+  const { drag, grabbed, order, gripProps } = useDragOrder(seq, moveTo, () => setHoldHint(true), "row");
 
   const commit = () => {
     // 並びが変わった所から後ろは、外して新しい順に足し直す（外す → 足すの順で当たる。置き場 pc などの欄は item ごと残る）
@@ -106,18 +107,15 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
     <section className="my-add-sheet__board" data-testid="my-add-board">
       <h4 className="my-add-sheet__board-title">{t("myBoard.add.board.title")}</h4>
       <ol className="my-add-sheet__board-list">
-        {seq.map((k, i) => {
+        {order.map((k, i) => {
           const gone = draft.removed.includes(k);
+          const cls = ["my-add-sheet__board-row", gone && "my-add-sheet__board-row--gone", drag?.key === k && "my-add-sheet__board-row--lifted"].filter(Boolean).join(" ");
           return (
-            <li key={k} className={gone ? "my-add-sheet__board-row my-add-sheet__board-row--gone" : "my-add-sheet__board-row"} data-key={k}>
+            <li key={k} className={cls} data-key={k} data-row-key={k}>
+              <button type="button" className="my-add-sheet__grip" aria-label={t("myBoard.add.board.grip")} aria-describedby={`my-add-board-${i} my-add-board-help`}
+                aria-pressed={grabbed === k} {...gripProps(k, i)}>⠿</button>
               <span className="my-add-sheet__board-name" id={`my-add-board-${i}`} translate="no">{label(byKey.get(k))}</span>
               {gone && <small>{t("myBoard.add.board.willRemove")}</small>}
-              {!wide && !gone && (
-                <>
-                  <button type="button" disabled={i === 0} aria-label={t("myBoard.add.board.up")} aria-describedby={`my-add-board-${i}`} onClick={() => move(i, i - 1)}>↑</button>
-                  <button type="button" disabled={i === seq.length - 1} aria-label={t("myBoard.add.board.down")} aria-describedby={`my-add-board-${i}`} onClick={() => move(i, i + 1)}>↓</button>
-                </>
-              )}
               <button type="button" aria-label={t(gone ? "myBoard.add.board.restore" : "myBoard.add.board.remove")} aria-describedby={`my-add-board-${i}`} onClick={() => toggle(k)}>
                 {gone ? t("myBoard.add.board.restore") : "✕"}
               </button>
@@ -125,7 +123,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
           );
         })}
       </ol>
-      {wide && <p className="my-add-sheet__hint">{t("myBoard.add.board.pcNote")}</p>}
+      <p className="my-add-sheet__hint" id="my-add-board-help" role={holdHint ? "status" : undefined}>{t(holdHint ? "myBoard.toast.holdHint" : "myBoard.add.board.gripNote")}</p>
     </section>
       {summary && (
         <div className="my-add-sheet__bar" role="group">
