@@ -27,7 +27,7 @@ async function open(page) {
 
 test("⠿ のドラッグと ✕ は決定まで保存に書かず、決定で1回書いて、元に戻すで決定の前に戻る", async ({ page }) => {
   await open(page);
-  await dragRow(page, DEFAULT_CARDS[0], DEFAULT_CARDS[1]); // ↑↓ の代わりに ⠿ をマウスで1つ下へ（e2e/my-add-sheet-drag.spec.js が長押し・キーも見る）
+  await dragRow(page, DEFAULT_CARDS[0], DEFAULT_CARDS[1]); // ↑↓ の代わりに ⠿ をマウスで1つ下へ
   await row(page, DEFAULT_CARDS[5]).getByRole("button", { name: "外す" }).click();
   await expect(page.getByText("外す 1・並べ替え")).toBeVisible();
   expect(await stored(page)).toBeNull(); // 決定までは書かない
