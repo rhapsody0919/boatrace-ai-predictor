@@ -26,8 +26,8 @@ const RACES = [
   [YESTERDAY, 3, 2, "11:20", 1, 0, false], // 5号艇 5着・6号艇 1着
   [YESTERDAY, 4, 3, "12:00", null, 1, false], // 6号艇 4着 → 3着以内でない
 ];
-const predsOf = (date) =>
-  RACES.filter((r) => r[0] === date).map(([d, v, n, , a5, a6]) => ({
+const predsOf = (date, venues = null) =>
+  RACES.filter((r) => r[0] === date && (venues === null || venues.includes(r[1]))).map(([d, v, n, , a5, a6]) => ({
     race_id: rid(d, v, n),
     racer_ids: [1, 2, 3, 4, 5005, 5006],
     alert5_band: a5,
@@ -67,13 +67,13 @@ const DAILY = [
   },
 ];
 
-async function serve(page, { failToday = false, now = NOW } = {}) {
+async function serve(page, { failToday = false, now = NOW, todayVenues = null } = {}) {
   await page.clock.setFixedTime(now);
   await page.route("**/rest/v1/**", (route) => route.fulfill({ json: [] }));
   await page.route("**/rest/v1/outer_alert_predictions*", (route) => {
     const url = route.request().url();
     if (failToday && url.includes(`eq.${TODAY}`)) return route.fulfill({ status: 500, json: { message: "boom" } });
-    return route.fulfill({ json: predsOf(url.includes(`eq.${YESTERDAY}`) ? YESTERDAY : TODAY) });
+    return route.fulfill({ json: url.includes(`eq.${YESTERDAY}`) ? predsOf(YESTERDAY) : predsOf(TODAY, todayVenues) });
   });
   await page.route("**/rest/v1/outer_alert_daily*", (route) => route.fulfill({ json: DAILY }));
   await page.route("**/rest/v1/races?*", (route) => route.fulfill({ json: RACE_ROWS }));
@@ -114,6 +114,19 @@ test("今日のアラート: 走る前の行が無い日は直近に終わった
   await expect(rows.nth(0)).toContainText("4着"); // 5号艇 4着（3着以内でない）
   await expect(rows.nth(0)).not.toContainText("✓");
   await expect(rows.nth(1)).toContainText("6着");
+});
+
+test("今日のアラート: 締切の後の行は着と ✓ を付け、結果タブへ辿れる", async ({ page }) => {
+  await serve(page, { now: new Date(`${TODAY}T06:00:00Z`), todayVenues: [2] }); // JST 15:00、10:40 の1件だけ
+  await page.goto("/ai-prediction");
+  const today = page.getByTestId("ai-pred-today");
+  await expect(today.getByTestId("ai-pred-today-list")).toBeVisible({ timeout: 30000 });
+  const rows = today.locator("li");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.nth(0)).toContainText("10:40");
+  await expect(rows.nth(0)).toContainText("2着");
+  await expect(rows.nth(0)).toContainText("✓"); // 3着以内は形（✓）でも分かる
+  await expect(rows.nth(0).locator("a")).toHaveAttribute("href", `/race/${rid(TODAY, 2, 1)}?tab=result`);
 });
 
 test("昨日のアラートの結果: 全件を1件ずつ、艇ごとの n件中m件、入らなかった行も同じ高さ", async ({ page }) => {
