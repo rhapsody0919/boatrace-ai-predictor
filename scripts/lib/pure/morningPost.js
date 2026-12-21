@@ -86,77 +86,100 @@ function answerLines(y) {
  * @param {{type: 1|2|3|4, url: string, venueName: (code: number) => string}} options
  */
 export function buildMorningPost(material, { type, url, venueName }) {
+  const build = BUILDERS[type];
+  if (!build) throw new RangeError(`型が 1〜4 でない: ${type}`);
+  const cx = sectionsOf(material, venueName);
+  const { blocks, tagVenue = null } = build(cx, material);
+  const tags = `#ボートレース${tagVenue ? ` #ボートレース${venueName(tagVenue)}` : ""}`;
+  blocks.push([`👉 ${monthDay(material.date)}の全レースは、龍神レーダーの「本日のデータ一覧」で → ${url}`, MORNING_DISCLAIMER, tags].join("\n"));
+  return { text: blocks.filter(Boolean).join("\n\n"), picks: cx.picks() };
+}
+
+/** 型に共通の節（アラート・崩れやすさの1位の行・新人）と、送る直前に読み直す picks を集める道具 */
+function sectionsOf(material, venueName) {
   const { date, sendAt } = material;
   const raceOf = (x) => `${venueName(x.venue)}${x.rno}R`;
-  const picks = [];
-  const pick = (race_id, boat_number = null) => picks.push({ race_id, boat_number });
+  const seen = new Map();
+  const pick = (race_id, boat_number = null) => seen.set(`${race_id}:${boat_number}`, { race_id, boat_number });
   const top = topCaution(material);
   const high = highCount(material.races);
-  const liveAlerts = material.alerts.filter((a) => isAfter(a.start, sendAt));
-  const lead = type === 1 && top ? (liveAlerts.find((a) => a.race_id === top.race_id) ?? null) : null;
-  const alerts = alertsShown(material, { leadRaceId: lead?.race_id ?? null });
   const rookies = rookiesShown(material);
-  const blocks = [];
-
-  const alertLines = alerts.map((a) => {
-    pick(a.race_id, a.boat);
-    return `${raceOf(a)} ${a.boat}号艇 ${a.name} ${a.grade} ${hm(a.start)}締切`;
-  });
-  const alertBlock = (heading) => (alertLines.length ? [[heading, ...alertLines].join("\n")] : []);
-  const topLine = () => {
-    if (!top) return [];
-    pick(top.race_id);
-    return [`⚠️ ${type === 3 ? "" : "今日の"}1号艇が崩れやすいレースは${high}。割合がいちばん高いのは${raceOf(top)}（${hm(top.start)}締切）の${top.pct}%です。`];
+  return {
+    venueName,
+    raceOf,
+    pick,
+    top,
+    high,
+    rookies,
+    picks: () => [...seen.values()],
+    liveAlerts: material.alerts.filter((a) => isAfter(a.start, sendAt)),
+    alertBlock(heading, leadRaceId = null) {
+      const lines = alertsShown(material, { leadRaceId }).map((a) => {
+        pick(a.race_id, a.boat);
+        return `${raceOf(a)} ${a.boat}号艇 ${a.name} ${a.grade} ${hm(a.start)}締切`;
+      });
+      return lines.length ? [[heading, ...lines].join("\n")] : [];
+    },
+    topLine(prefix) {
+      if (!top) return [];
+      pick(top.race_id);
+      return [`⚠️ ${prefix}1号艇が崩れやすいレースは${high}。割合がいちばん高いのは${raceOf(top)}（${hm(top.start)}締切）の${top.pct}%です。`];
+    },
+    rookieBlock(withSpan) {
+      if (!rookies.length) return [];
+      const lines = rookies.map((r) => {
+        pick(r.next.race_id, r.next.boat);
+        const tail = withSpan ? `（${debutPhrase(r, date)}）` : "";
+        return `${r.name} ${r.grade} ${raceOf(r.next)} ${r.next.boat}号艇 ${hm(r.next.start)}締切${tail}`;
+      });
+      const heading = withSpan ? `🔰 今日走る新人（記録上のデビューから2年以内の${material.rookies.length}人）` : `🔰 デビューが新しい${rookies.length}人`;
+      return [[heading, ...lines, cheerOf(date)].join("\n")];
+    },
   };
-  const rookieBlock = (withSpan) => {
-    if (!rookies.length) return [];
-    const lines = rookies.map((r) => {
-      pick(r.next.race_id, r.next.boat);
-      const tail = withSpan ? `（${debutPhrase(r, date)}）` : "";
-      return `${r.name} ${r.grade} ${raceOf(r.next)} ${r.next.boat}号艇 ${hm(r.next.start)}締切${tail}`;
-    });
-    const heading = withSpan ? `🔰 今日走る新人（記録上のデビューから2年以内の${material.rookies.length}人）` : `🔰 デビューが新しい${rookies.length}人`;
-    return [[heading, ...lines, cheerOf(date)].join("\n")];
-  };
+}
 
-  if ((type === 1 && !top) || (type === 4 && !bigFinal(material)) || (type === 2 && !material.yesterday))
-    throw new RangeError(`型${type} の材料が無い`);
-  if (type === 1) {
-    pick(top.race_id);
-    const s = { race: raceOf(top), start: hm(top.start), total: material.racesTotal, pct: top.pct, lead, high };
-    blocks.push(TEXT.head1(s), TEXT.body1(s), ...alertBlock(`🤖 5・6号艇アラートAI予想（今日は${material.alerts.length}件）`), ...rookieBlock(true));
-  } else if (type === 2) {
-    blocks.push(TEXT.head2(), answerLines(material.yesterday).join("\n"));
-    blocks.push(...alertBlock(`🤖 今日の 5・6号艇アラートAI予想は${material.alerts.length}件`), ...topLine(), ...rookieBlock(true));
-  } else if (type === 3) {
-    const first = rookies[0];
-    if (!first) throw new RangeError("型3 は今日走る新人が要る");
-    const newest = rookiesShown(material, { limit: Infinity }).filter((r) => r.months === first.months);
-    const s = { phrase: debutPhrase(first, date), count: newest.length, first, race: raceOf(first.next), start: hm(first.next.start), total: material.rookies.length };
-    blocks.push(TEXT.head3(s), TEXT.body3(s), ...rookieBlock(false));
-    const early = liveAlerts.reduce((b, a) => (!b || a.start < b.start ? a : b), null);
+const need = (ok, type) => {
+  if (!ok) throw new RangeError(`型${type} の材料が無い`);
+};
+const alertHeading = (m) => `🤖 5・6号艇アラートAI予想（今日は${m.alerts.length}件）`;
+
+/** 型ごとの段（返り値 { blocks, tagVenue }） */
+const BUILDERS = {
+  1(cx, m) {
+    const { top } = cx;
+    need(top, 1);
+    cx.pick(top.race_id);
+    const lead = cx.liveAlerts.find((a) => a.race_id === top.race_id) ?? null;
+    const s = { race: cx.raceOf(top), start: hm(top.start), total: m.racesTotal, pct: top.pct, lead, high: cx.high };
+    return { blocks: [TEXT.head1(s), TEXT.body1(s), ...cx.alertBlock(alertHeading(m), lead?.race_id), ...cx.rookieBlock(true)], tagVenue: top.venue };
+  },
+  2(cx, m) {
+    need(m.yesterday, 2);
+    const head = [TEXT.head2(), answerLines(m.yesterday).join("\n")];
+    return { blocks: [...head, ...cx.alertBlock(`🤖 今日の 5・6号艇アラートAI予想は${m.alerts.length}件`), ...cx.topLine("今日の"), ...cx.rookieBlock(true)] };
+  },
+  3(cx, m) {
+    const first = cx.rookies[0];
+    need(first, 3);
+    const count = rookiesShown(m, { limit: Infinity }).filter((r) => r.months === first.months).length;
+    const s = { phrase: debutPhrase(first, m.date), count, first, race: cx.raceOf(first.next), start: hm(first.next.start), total: m.rookies.length };
+    const blocks = [TEXT.head3(s), TEXT.body3(s), ...cx.rookieBlock(false)];
+    const early = cx.liveAlerts.reduce((b, a) => (!b || a.start < b.start ? a : b), null);
     const tail = [];
     if (early) {
-      pick(early.race_id, early.boat);
-      tail.push(`🤖 5・6号艇アラートAI予想は今日${material.alerts.length}件。いちばん早い締切は${raceOf(early)}（${hm(early.start)}）です。`);
+      cx.pick(early.race_id, early.boat);
+      tail.push(`🤖 5・6号艇アラートAI予想は今日${m.alerts.length}件。いちばん早い締切は${cx.raceOf(early)}（${hm(early.start)}）です。`);
     }
-    tail.push(...topLine());
+    tail.push(...cx.topLine(""));
     if (tail.length) blocks.push(tail.join("\n"));
-  } else if (type === 4) {
-    const fin = bigFinal(material);
+    return { blocks };
+  },
+  4(cx, m) {
+    const fin = bigFinal(m);
+    need(fin, 4);
     const one = fin.boats.find((b) => b.boat === 1);
-    pick(fin.race_id);
-    const s = { venue: venueName(fin.venue), rno: fin.rno, start: hm(fin.start), name: one.name, grade: one.grade, p: Math.round(one.pWin * 100) };
-    blocks.push(TEXT.head4(s), TEXT.body4(s), ...alertBlock(`🤖 5・6号艇アラートAI予想（今日は${material.alerts.length}件）`), ...rookieBlock(true));
-  } else throw new RangeError(`型が 1〜4 でない: ${type}`);
-
-  const tagVenue = type === 1 ? top.venue : type === 4 ? bigFinal(material).venue : null;
-  const tags = `#ボートレース${tagVenue ? ` #ボートレース${venueName(tagVenue)}` : ""}`;
-  blocks.push([`👉 ${monthDay(date)}の全レースは、龍神レーダーの「本日のデータ一覧」で → ${url}`, MORNING_DISCLAIMER, tags].join("\n"));
-  const seen = new Set();
-  const uniq = picks.filter((p) => {
-    const key = `${p.race_id}:${p.boat_number}`;
-    return seen.has(key) ? false : seen.add(key);
-  });
-  return { text: blocks.filter(Boolean).join("\n\n"), picks: uniq };
-}
+    cx.pick(fin.race_id);
+    const s = { venue: cx.venueName(fin.venue), rno: fin.rno, start: hm(fin.start), name: one.name, grade: one.grade, p: Math.round(one.pWin * 100) };
+    return { blocks: [TEXT.head4(s), TEXT.body4(s), ...cx.alertBlock(alertHeading(m)), ...cx.rookieBlock(true)], tagVenue: fin.venue };
+  },
+};
