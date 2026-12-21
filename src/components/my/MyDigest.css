@@ -3,3 +3,20 @@
 .my-digest { min-width: 0; }
 .my-digest .digest-section { margin: 0; }
 .my-digest .digest-section__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 列数は画面の幅でなく部品の枠の幅で決める（元の DigestCardGrid は @media。PC の枠は約600pxなのに3列になり字が割れた。visual-designer 12/21）。
+ * 560px 以上で2列、900px 以上で3列（目安、根拠なし）。1・2枚の節は元と同じく列を広げず、箱の幅を列ぶんに絞る */
+.my-digest { container-type: inline-size; }
+.my-digest .digest-grid.digest-grid { grid-template-columns: repeat(1, minmax(0, 1fr)); max-width: none; }
+@container (min-width: 560px) {
+  .my-digest .digest-grid.digest-grid { grid-template-columns: repeat(auto-fit, minmax(calc((100% - var(--digest-gap)) / 2), 1fr)); }
+}
+@container (min-width: 900px) {
+  .my-digest .digest-grid.digest-grid { grid-template-columns: repeat(auto-fit, minmax(calc((100% - 2 * var(--digest-gap)) / 3), 1fr)); }
+  .my-digest .digest-grid.digest-grid:has(> :nth-child(2):last-child) { max-width: calc((200% - var(--digest-gap)) / 3); }
+  .my-digest .digest-grid.digest-grid:has(> :first-child:last-child) { max-width: calc((100% - 2 * var(--digest-gap)) / 3); }
+}
+/* 結果の帯の予約（4rem）は、行の高さをそろえる格子の中では空きが二重になるので外す（締切前は帯が空の時間が長い） */
+.my-digest .digest-result { min-height: 0; }
+/* 「全国N走」がいつからの走かを示す集計期間（/today はページの頭に出している行。部品では各部品の頭に小さく） */
+.my-digest__window { margin: 0 0 var(--spacing-2); font-size: var(--font-size-xs); color: var(--text-secondary); }

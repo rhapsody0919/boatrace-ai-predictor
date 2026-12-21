@@ -14,7 +14,7 @@ import "./MyDigest.css";
  */
 
 /** 朝のバッチ（JST 05:30ごろ公開）の前。「該当0件」と取り違えない文にする */
-const NOT_GENERATED = "今日のデータ一覧は、まだ公開されていません（毎朝5時30分ごろに更新します）。";
+const NOT_GENERATED = "今日の分は、毎朝5時30分ごろから順に公開します（まだ公開前です）。";
 
 /** 節ごとの行だけを持つ view（結果の取得を、その部品の行に絞る） */
 const only = (view, keys) => ({
@@ -30,6 +30,9 @@ function Loaded({ view, keys, testId, children }) {
   const { resultLine, confirmedOf, error } = useDigestResultLines(only(view, keys), true);
   return (
     <div className="my-digest" data-testid={testId}>
+      {view.day?.window_start && (
+        <p className="my-digest__window">集計期間 {view.day.window_start} 〜 {view.day.window_end}（{view.day.window_days}日）</p>
+      )}
       {error && <InlineFetchError message="紹介のレースの結果を読み込めませんでした。時間をおいて開き直してください" />}
       {children({ resultLine, confirmedOf })}
     </div>
