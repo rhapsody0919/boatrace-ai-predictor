@@ -1,6 +1,13 @@
 /* レースのページのカードを /my の部品の枠の中で使う入れ物。枠の中にさらに枠を重ねない（MyRaceBefore.css の水面と進入と同じ扱い） */
-.my-race-card { font-size: 13px; }
+.my-race-card { min-width: 0; }
 .my-race-card > .rwit-card, .my-race-card > .rbi-card, .my-race-card > .nsc-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
-@media (min-width: 1200px) {
-  .my-race-card { font-size: var(--font-size-base); }
+/* 元のカードは --font-size-xs・2xs（スマホで 12px・10.4px）を使うので、入れ物の font-size では上がらない。入れ物の中だけ変数を差し替える
+   （スマホは 13.6px 以上、PC は 14px 以上。visual-designer 12/21 P1） */
+@media (max-width: 1199px) {
+  .my-race-card { --font-size-2xs: var(--font-size-sm); --font-size-xs: var(--font-size-sm); }
 }
+@media (min-width: 1200px) {
+  .my-race-card { --font-size-2xs: var(--font-size-xs); }
+}
+/* まくられ・差されの末尾の注記は枠別情報タブの「上の表」を指すが、/my にその表は無い。期間は題の「?」に出る（ファン評価 12/21 P2） */
+.my-race-card .course1-loss-period { display: none; }
