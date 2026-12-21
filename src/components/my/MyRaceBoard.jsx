@@ -8,6 +8,7 @@ import MyAddSheet from "./MyAddSheet.jsx";
 import { MyRaceAiAlertPart, MyRaceAiFinishPart, MyRaceAiFirstSecondPart } from "./MyRaceAi.jsx";
 import MyPartFrame from "./MyPartFrame.jsx";
 import MyRacePicker from "./MyRacePicker.jsx";
+import MyRaceMeetRank from "./MyRaceMeetRank.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
 import MyRaceBetManshu from "./MyRaceBetManshu.jsx";
@@ -55,6 +56,7 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.period.avgSt": MyRacePeriodAvgStPart,
   "myRace.meet.score": MyRaceMeetScorePart,
   "myRace.meet.st": MyRaceMeetSt,
+  "myRace.meet.rank": MyRaceMeetRank,
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
   "myRace.motor.top3Rate": MyRaceMotorTop3RatePart,
   "myRace.bet.similarTop": MyRaceBetSimTop,
@@ -244,6 +246,8 @@ const raceSizing = (card) => {
   if (card === "myRace.entry.course" || card === "myRace.venue.tendency") return { ...WIDE_PART, minH: 8, defH: 11, maxH: 16 };
   if (card === "myRace.pit.report") return { ...WIDE_PART, minH: 3, defW: 12, defH: 8, maxH: 22 };
   if (card.startsWith("myRace.period.")) return { minW: 4, minH: 9, defH: 9, maxW: 8, maxH: 12 }; // 4列×8段では注記が半分切れた（4b の審査）
+  // 今節の順位表は 1440px・幅1254px の撮りで題を含め約512px → 10段（52h−12=508 に近い）。6艇の行が切れない最小を 8段にする（幅638pxでは注記が下に回って伸びるので maxH 16）
+  if (card === "myRace.meet.rank") return { ...WIDE_PART, minW: 4, minH: 8, defH: 10, maxH: 16 };
   if (card.startsWith("myRace.meet.")) return { ...WIDE_PART, minW: 4, minH: 4, defH: 7 };
   if (card === "myRace.odds") return { ...WIDE_PART, minW: 6, minH: 10, defW: 12, defH: 14, maxW: 12, maxH: 24 };
   if (card === ENTRY_TABLE_CARD) return { ...WIDE_PART, minW: 8, defH: 10, maxH: 16 };
