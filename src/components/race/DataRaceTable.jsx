@@ -196,6 +196,21 @@ function RowLabel({ row, deepLink }) {
   );
 }
 
+/**
+ * 取得失敗を「—」の羅列（データなし）に化けさせない帯（BOA-359）。想定コース1着率（直近3期）の失敗（BOA-1296 /code-review）は、
+ * その行を出すときだけ（出さない値の失敗を見せない。/my のスタート）
+ */
+function FetchErrorBands({ analysis, courseStats, shown }) {
+  const { t } = useTranslation();
+  const showCourse = courseStats.status === "error" && shown.some((row) => row.key === "expectedCourseWinRate");
+  return (
+    <>
+      {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
+      {showCourse && <InlineFetchError message={t("wakuInfo.sixBoat.fetchError")} onRetry={courseStats.reload} />}
+    </>
+  );
+}
+
 // 表の見出し。出所の区別・金の枠の意味・行の操作は「?」の中へ（plan.md §14、G1 束6 ④）
 function TableTitle({ loading }) {
   const { t } = useTranslation();
@@ -283,15 +298,7 @@ function DataRaceTable({ raceId, prediction, venueCode, mine = false, rowsFor = 
     <div className="data-race-table" id={mine ? undefined : "data-race-table"}>
       {!mine && <TableTitle loading={analysis.loading} />}
 
-      {/* 取得失敗を「—」の羅列（データなし）に化けさせない（BOA-359） */}
-      {analysis.hasFailure && <InlineFetchError onRetry={analysis.reload} />}
-      {/* 想定コース1着率（直近3期）の取得失敗も「—」だけにしない（BOA-1296 /code-review） */}
-      {courseStats.status === "error" && (
-        <InlineFetchError
-          message={t("wakuInfo.sixBoat.fetchError")}
-          onRetry={courseStats.reload}
-        />
-      )}
+      <FetchErrorBands analysis={analysis} courseStats={courseStats} shown={shown} />
 
       <div className="drt-table-wrapper">
         <BoatCompareTable

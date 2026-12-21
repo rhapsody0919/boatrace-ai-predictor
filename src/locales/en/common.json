@@ -5491,7 +5491,9 @@
       "cautionNote": "The Lane-1 upset caution level is a share of past results and does not guarantee any outcome."
     },
     "raceParts": {
-      "myRace_before": "Pre-race info (exhibition time, exhibition ST, part changes)",
+      "myRace_before": "Exhibition",
+      "myRace_before_start": "Start",
+      "myRace_before_water": "Water and entry order",
       "myRace_recent10": "Last 10 finishes",
       "myRace_period_winRate": "Win rate by term (official)",
       "myRace_period_top2Rate": "Top-2 rate by term (official)",

@@ -5477,7 +5477,9 @@
       "cautionNote": "イン崩れ注意度は過去の実績の割合で、結果を保証するものではありません。"
     },
     "raceParts": {
-      "myRace_before": "直前情報（展示タイム・展示 ST・部品交換）",
+      "myRace_before": "展示",
+      "myRace_before_start": "スタート",
+      "myRace_before_water": "水面と進入",
       "myRace_recent10": "直近10走の着順",
       "myRace_period_winRate": "期別の勝率（公式・算出期間）",
       "myRace_period_top2Rate": "期別の2連率（公式・算出期間）",

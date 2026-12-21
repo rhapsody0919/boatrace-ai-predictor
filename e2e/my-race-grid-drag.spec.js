@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:myRace";
 const RACE = "/my?race=2026-12-05-12-11";
-const DEFAULT = ["直前情報（展示タイム・展示 ST・部品交換）", "期別の勝率（公式・算出期間）", "今節の得点率と準優の目安", "モーター2連率の推移（公式の累積）"];
+const DEFAULT = ["展示", "期別の勝率（公式・算出期間）", "今節の得点率と準優の目安", "モーター2連率の推移（公式の累積）"];
 const board = (page) => page.getByTestId("my-race-board");
 const names = (page) => board(page).locator(".my-part__title h2").allTextContents();
 const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });

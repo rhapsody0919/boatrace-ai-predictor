@@ -12,6 +12,8 @@ import InlineFetchError from "../InlineFetchError";
 import SeriesTrendChart from "../race/assist/SeriesTrendChart";
 import "./MyRaceMeetScore.css";
 import MyRaceBefore from "./MyRaceBefore.jsx";
+import MyRaceBeforeStart from "./MyRaceBeforeStart.jsx";
+import MyRaceBeforeWater from "./MyRaceBeforeWater.jsx";
 import MyRaceMotorTop2Rate from "./MyRaceMotorTop2Rate.jsx";
 import MyRaceCourse from "./MyRaceCourse.jsx";
 import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
@@ -24,9 +26,19 @@ import MyRacePeriodWinRate from "./MyRacePeriodWinRate.jsx";
  * 表に無い部品（公開の後に足す R2〜R5 の残り）は呼び手が仮の1行を出す
  */
 
-/** R1c: 直前情報（展示タイム・展示 ST・部品交換） */
+/** 展示（展示タイム・一周・まわり足・直線・チルト・部品交換・展示 ST。直前情報タブの表） */
 export function MyRaceBeforePart({ raceId }) {
   return <MyRaceBefore raceId={raceId} />;
+}
+
+/** スタート（展示の隊形・平均ST・F本数・出遅率） */
+export function MyRaceBeforeStartPart({ raceId }) {
+  return <MyRaceBeforeStart raceId={raceId} />;
+}
+
+/** 水面と進入（天候・気温水温・風・波・展示進入の帯） */
+export function MyRaceBeforeWaterPart({ raceId }) {
+  return <MyRaceBeforeWater raceId={raceId} />;
 }
 
 import MyRaceRecent10 from "./MyRaceRecent10.jsx";

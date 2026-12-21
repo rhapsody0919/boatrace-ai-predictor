@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:myRace";
 const RACE = "/my?race=2026-12-05-12-11";
-const DEFAULT = ["直前情報（展示タイム・展示 ST・部品交換）", "期別の勝率（公式・算出期間）", "今節の得点率と準優の目安", "モーター2連率の推移（公式の累積）"];
+const DEFAULT = ["展示", "期別の勝率（公式・算出期間）", "今節の得点率と準優の目安", "モーター2連率の推移（公式の累積）"];
 const CARDS = ["myRace.before", "myRace.period.winRate", "myRace.meet.score", "myRace.motor.top2Rate"];
 const board = (page) => page.getByTestId("my-race-board");
 const part = (page, name) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: name }) });
@@ -19,6 +19,8 @@ async function openPlaced(page) {
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await expect(board(page)).toBeVisible({ timeout: 20000 });
+  // 展示の部品は読み込み中の高さ（240px）から表に替わって高さが変わる。取っ手の位置を測る前に表を待つ（ずれると掴み損ねる）
+  await expect(part(page, DEFAULT[0]).locator(".drt-table")).toBeVisible({ timeout: 30000 });
   const grip = page.getByRole("button", { name: `${DEFAULT[3]}を動かす` });
   const g = await grip.boundingBox();
   const top = (await part(page, DEFAULT[0]).boundingBox()).y;
