@@ -1,0 +1,6 @@
+/* レースのページのカードを /my の部品の枠の中で使う入れ物。枠の中にさらに枠を重ねない（MyRaceBefore.css の水面と進入と同じ扱い） */
+.my-race-card { font-size: 13px; }
+.my-race-card > .rwit-card, .my-race-card > .rbi-card, .my-race-card > .nsc-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+@media (min-width: 1200px) {
+  .my-race-card { font-size: var(--font-size-base); }
+}
