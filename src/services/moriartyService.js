@@ -1,4 +1,5 @@
 import { supabase } from "./supabaseClient";
+import { addDaysIso } from "../pure/racerHistoryWindow.js";
 
 const VENUE_NAMES = {
   1: "桐生",
@@ -144,7 +145,8 @@ export async function getMoriartyRecommendations(date) {
       )
       .eq("model_id", "moriarty")
       .neq("recommendation", "skip")
-      .like("race_id", `${targetDate}%`)
+      .gte("race_id", targetDate)
+      .lt("race_id", addDaysIso(targetDate, 1))
       .order("expected_value", { ascending: false });
 
     if (!data) return [];
