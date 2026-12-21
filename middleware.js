@@ -43,6 +43,7 @@ import {
 } from "./api/_lib/apiGate.js";
 import searchBotIpRanges from "./api/_lib/searchBotIpRanges.js";
 import { respondWithPageHead } from "./api/_lib/pageHeadMiddleware.js";
+import { xTodayTarget } from "./api/_lib/xTodayRedirect.js";
 
 export const config = {
   matcher: [
@@ -178,16 +179,7 @@ export default async function middleware(request) {
   }
 
   if (url.pathname === "/x/today") {
-    const target = new URL("/today", url);
-    target.searchParams.set("utm_source", "x");
-    target.searchParams.set("utm_medium", "social");
-    target.searchParams.set("utm_campaign", "today_digest");
-    const content = url.searchParams.get("d");
-    // 札は型 a・b と、今の型 v3 の c（BOA-1314）
-    if (/^\d{4}-\d{2}-\d{2}-[abc]$/.test(content ?? "")) {
-      target.searchParams.set("utm_content", content);
-    }
-    return Response.redirect(target, 302);
+    return Response.redirect(xTodayTarget(url), 302);
   }
 
   const snapshotPath = resolveSnapshotPath(
