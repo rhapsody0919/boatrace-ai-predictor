@@ -58,7 +58,7 @@ const fullCases = [
   ["表に無い src", {}, ["src/pages/New.jsx"]],
   ["CSS", {}, ["src/pages/A.css"]],
   ["訳の JSON", {}, ["src/locales/ja/common.json"]],
-  ["全体の入口", {}, ["src/main.jsx"]],
+  ["styles の下（全体に効く）", {}, ["src/styles/zz-not-a-file.js"]],
   ["e2e の補助", {}, ["e2e/fixtures.js"]],
   ["組の分け方", {}, ["e2e/shards.json"]],
   ["vercel.json", {}, ["vercel.json"]],
