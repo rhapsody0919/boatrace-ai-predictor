@@ -38,3 +38,55 @@
   font-size: 12px;
   color: var(--text-secondary);
 }
+
+.my-venue-parts__meet {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* B5: 節ページと同じ本体を、部品の枠の幅で1列に出す（節ページの2列・勝ち上がりの固定表示は /my では使わない） */
+.my-venue-meet .meet-page__body,
+.my-venue-meet .meet-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.my-venue-meet .meet-page__note,
+.my-venue-meet .meet-page__source {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-venue-meet .meet-page__side {
+  min-width: 0;
+}
+
+/* 折りたたみ: 上の約520px（375px で順位の上位20人ほど）だけ見せ、下は薄く消す */
+.my-venue-meet__body.is-folded {
+  max-height: var(--my-meet-fold, 520px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
+}
+
+.my-venue-meet__toggle {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 1px solid var(--border-default, rgba(128, 128, 128, 0.4));
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* 予選が終わった後は、勝ち上がり（準優・優勝戦の番組と着順）を順位表より先に出す */
+.my-venue-meet.is-after-prelim .meet-page__side {
+  order: -1;
+}

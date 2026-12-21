@@ -1,5 +1,5 @@
 import { sizeOf } from "../../pure/layoutSize.js";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import InlineFetchError from "../InlineFetchError";
@@ -29,11 +29,8 @@ import { getPredictions } from "../../services/predictionQueries2.js";
 import { cachedAt, clearCache } from "../../services/core.js";
 import { getTodayJST } from "../../utils/dateUtils";
 import { useIndicatorLayout } from "../../hooks/useIndicatorLayout.js";
-import { useDragOrder, useLayoutActions } from "../../hooks/useMyBoardEdit.js";
-import { useGridDrag, useWideScreen } from "../../hooks/useGridDrag.js";
-import { COLS, ROW_PX, drawOrder, posOf, resolvePositions } from "../../pure/layoutPos.js";
-import { GAP_PX } from "../../pure/layoutGrid.js";
-import { moveTo as movePos, resizeTo } from "../../pure/layoutMove.js";
+import { useLayoutActions } from "../../hooks/useMyBoardEdit.js";
+import { cellStyle, partCell, useGridLayoutEdit } from "../../hooks/useGridLayoutEdit.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../../pure/myRaceParts.js";
 import { trackEvent } from "../../utils/analytics.js";
@@ -242,66 +239,16 @@ const raceSizing = (card) => {
   return WIDE_PART;
 };
 
-/**
- * 並びと編集（今日のボードと同じ操作、race-board.md §5）。知らせは呼び手のトースト。
- * PC（1200px 以上）で置き場（pc）を一度書いた板は格子（ADR-0108 の追記 2026-12-17）: 並びは (y, x) の順で、
- * ⋯ の上へ・下へと ⠿ のキーは隣の部品と置き場を入れ替える。置き場の無い板と狭い幅は今までどおり（並びの順）
- */
+/** 並びと編集（今日のボードと同じ操作、race-board.md §5）。知らせは呼び手のトースト。格子の部分は useGridLayoutEdit */
 function useRaceLayoutEdit(toastApi, t, boardRef) {
   const layout = useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG);
   const keys = layout.items.map((it) => itemKey(it, MY_RACE_CATALOG));
   const actions = useLayoutActions(layout, keys, toastApi, t, {
     catalog: MY_RACE_CATALOG, nameOf: (item) => t(raceNameKey(item.card)), removedKey: "myBoard.race.removed",
   });
-  const wide = useWideScreen();
-  // 初めて格子に入る時は、今の見た目の高さ（中身の高さ）を段に切り上げて始める（既定の段へ縮んで跳ばない、visual-designer P1）
-  const [measured, setMeasured] = useState(null); // card → 段
-  const positions = useMemo(() => resolvePositions(layout.items, (card) => {
-    const s = raceSizing(card);
-    return measured?.[card] ? { ...s, defH: Math.max(s.minH, measured[card]) } : s;
-  }), [layout.items, measured]);
-  const placed = wide && layout.items.some((it) => posOf(it));
-  const seq = placed ? drawOrder(positions).map((i) => keys[i]) : keys;
-  const commit = (next) => {
-    const result = layout.place(Object.fromEntries(next.map((p, i) => [keys[i], p])));
-    if (result !== "placed") toastApi.showToast(t("myBoard.toast.saveFailed"), "error");
-  };
-  // 格子では2つの部品の左上を入れ替える（大きさは各自のまま。重なれば下へ押して上へ詰める）
-  const reorder = (from, to) => {
-    if (!placed) return actions.moveTo(from, to);
-    const [a, b] = [keys.indexOf(from), keys.indexOf(to)];
-    const swapped = positions.slice();
-    swapped[b] = { ...positions[b], x: Math.min(positions[a].x, COLS - positions[b].w), y: positions[a].y };
-    return commit(movePos(swapped, a, { x: positions[b].x, y: positions[b].y }));
-  };
-  // ⋯ の幅±・高さ±（1列・1段ずつ。部品ごとの最小・最大で止まる）
-  const resizeBy = (key, dw, dh) => {
-    const k = keys.indexOf(key);
-    const p = positions[k];
-    commit(resizeTo(positions, k, { w: p.w + dw, h: p.h + dh }, raceSizing(layout.items[k].card)));
-  };
-  const dragState = useDragOrder(seq, reorder, () =>
-    toastApi.showToast(t("myBoard.toast.holdHint"), "success", { duration: 4000 }));
-  const measure = () => {
-    if (placed || !boardRef.current) return;
-    const parts = [...boardRef.current.querySelectorAll("[data-part-key]")];
-    setMeasured(Object.fromEntries(parts.map((el) => [el.dataset.partKey, Math.ceil((el.offsetHeight + GAP_PX) / (ROW_PX + GAP_PX))])));
-  };
-  const grid = useGridDrag({ boardRef, keys, positions, limitsOf: (i) => raceSizing(layout.items[i].card), onCommit: commit, onPress: measure });
-  return {
-    ...layout, keys, seq, editable: EDITABLE.has(layout.status), ...actions, ...dragState, reorder, resizeBy, wide, positions, ...grid,
-    gridOn: placed || Boolean(grid.gridDrag),
-  };
+  const grid = useGridLayoutEdit({ layout, keys, actions, toastApi, t, boardRef, sizingOf: raceSizing });
+  return { ...layout, keys, editable: EDITABLE.has(layout.status), ...actions, ...grid };
 }
-
-/** 格子の置き場 → grid の位置 */
-const cellStyle = (p) => ({ gridColumn: `${p.x + 1} / span ${p.w}`, gridRow: `${p.y + 1} / span ${p.h}` });
-/** 格子の部品の位置。動かす間、掴んだ部品は元のマスから手に付いて動き、ほかの部品は押された後の置き場（next）へ */
-const partCell = (positions, gridDrag, k, held) => {
-  const moving = held && gridDrag.mode === "move";
-  const style = cellStyle(!gridDrag || moving ? positions[k] : gridDrag.next[k]);
-  return moving ? { ...style, transform: `translate(${gridDrag.dx}px, ${gridDrag.dy}px) scale(1.02)` } : style;
-};
 
 /**
  * /my の「レース」のタブ（docs/design/my-dashboard/race-board.md §2〜§5、R1a）。
