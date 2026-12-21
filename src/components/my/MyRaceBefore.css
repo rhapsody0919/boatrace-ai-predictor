@@ -17,3 +17,8 @@
 .my-before--start .drt-name-th { display: none; }
 /* 展示進入の帯の「1コース」は折り返さず、狭いときは表ごと横に送る */
 .my-before--water .drt-table td, .my-before--water .drt-table td * { white-space: nowrap; word-break: keep-all; }
+/* 375px: 展示の表は部品の内側（約 317px）に収める（直前情報タブは 367px に収まり横に送らない）。セルの左右の余白を詰める */
+@media (max-width: 480px) {
+  .my-before:not(.my-before--water) .drt-table th, .my-before:not(.my-before--water) .drt-table td { padding-left: 2px; padding-right: 2px; }
+  .my-before:not(.my-before--water) .drt-table .drt-label-cell { padding-left: 0; padding-right: 0; }
+}
