@@ -118,3 +118,11 @@ Supabase の `postgres` は `rolbypassrls=true`・`rolcreaterole=true`（2026-10
 - 上の比較表の「BYPASSRLS を付けず表ごとに policy を置く」案を退けた理由（書き忘れると0行に化ける）は claude_ro について正しい。article_ro は許可した表を名指しし、適用の時点で「RLS の表に効く SELECT policy が無ければ例外」の検査で止めるので、policy を足す形を採る
 - AGENTS.md 安全の #2 の例外は、記事の書き手の article_ro の読みだけ。claude_ro の例外は広げない
 - 鍵は別の env ファイル（`~/.config/ryujin/private/article-ro.env`）。claude_ro の `ro-db.env` が同じ Mac の無人の書き手から読める件は、`docs/design/article-ro/spec.md` の P1 に案を書いた（未解決）
+
+## 追記: 接続の確立の自動の回し直し（2026-12-20 オーナー、PR #5302）
+
+12/20 夜、Session pooler への接続が TLS の握手の途中でときどき切られた（6回に1回、続けて2回のこともあり、回し直すと通る）。`ro-query.js` は、接続の確立（`client.connect`）の一時の切断だけを、間を空けて（0.5秒・1.5秒）自動で2回まで回し直す。
+
+- 回し直すのは「Client network socket disconnected before secure TLS connection was established」・`ECONNRESET`・「Connection terminated unexpectedly」だけ。SQLSTATE の付く失敗（認証・権限・上限の拒否）と、問い合わせの途中の失敗は回し直さない。判定は `scripts/lib/roQuery.js` の `isRetryableConnectError`
+- 全部落ちると「（接続を 3 回試した）」が付いて落ちる。上の「待って1回だけやり直し」は、この自動の回し直しの後でも落ちたときの人の運用として残す（最大で自動3回×人2回）
+- 原因（pooler 側の一時の切断か）は未検証。Supabase の文書・公開情報に、この症状の既知の記述は見つからなかった
