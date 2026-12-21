@@ -7,7 +7,6 @@
  */
 
 import { supabase } from "./supabaseClient";
-import { addDaysIso } from "../pure/racerHistoryWindow.js";
 import {
   VENUE_RULES_BY_VENUE as VENUE_RULES,
   VENUE_NAMES,
@@ -126,8 +125,7 @@ async function fetchStandardPredictions(date) {
     .select(
       "race_id, model_id, confidence, top_pick, top_2nd, top_3rd, predicted_at",
     )
-    .gte("race_id", date)
-    .lt("race_id", addDaysIso(date, 1))
+    .like("race_id", `${date}-%`)
     .eq("model_id", "standard");
   return predictions;
 }

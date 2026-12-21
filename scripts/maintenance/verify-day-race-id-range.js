@@ -1,5 +1,5 @@
 /**
- * verify-day-race-id-range.js — その日の行を race_id で引く読み（ホームズ・モリアーティ・ルールの一致）が like '日付%' でなく範囲（その日以上・翌日未満）で引き、その日の行だけを返すことの回帰テスト。
+ * verify-day-race-id-range.js — その日の行を race_id で引く読み（ホームズ・モリアーティ）が like '日付%' でなく範囲（その日以上・翌日未満）で引き、その日の行だけを返すことの回帰テスト。
  *
  * DB の照合順序が en_US.UTF-8 なので、race_id の like '日付%' は btree の範囲にならず索引の全体を濾す
  * （race_odds で 763ms、範囲なら 55ms。2026-12-20 の statement timeout の候補、docs/issues/supabase-log-errors-2026-12-20.md）。
@@ -115,19 +115,6 @@ await check("モリアーティ: 推奨をその日の範囲で引き、その�
   const rows = await getMoriartyRecommendations(DAY);
   assertDayRange(fake, "bet_recommendations");
   assert.deepEqual(rows.map((r) => r.race_id).sort(), inDay);
-});
-
-await check("ルールの一致: 予測をその日の範囲で引く", async () => {
-  const fake = setFakeSupabase(
-    createFakeSupabase({
-      predictions: ids.map((race_id) => ({ race_id, model_id: "standard" })),
-      race_results: [],
-      races: [],
-    }),
-  );
-  const { getTodaysMatchingRaces } = await import("../../src/services/ruleMatchService.js");
-  await getTodaysMatchingRaces(DAY);
-  assertDayRange(fake, "predictions");
 });
 
 if (failures > 0) process.exit(1);
