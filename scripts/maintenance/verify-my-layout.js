@@ -27,7 +27,7 @@ const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRace
 // キーと既定
 check("キーは boatai-user:layout:my（boatai: でない）", layoutKey(MY_SCENE) === "boatai-user:layout:my");
 check("既定は 締切→注意度→SG・G1→☆選手の出走→勝率の変化→今日の開催", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
-// 19種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）＋今日の会場の傾向（design.md §8 の9、12/20）＋AI予想の2部品（外枠が絡みやすいレース・今日走る新人、12/20）＋選手の部品6つ（順位・今節・期別の推移・直近10走・調子・近況ニュース、12/20）
+// 23種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）＋今日の会場の傾向（design.md §8 の9、12/20）＋AI予想の2部品（外枠が絡みやすいレース・今日走る新人、12/20）＋選手の部品6つ（順位・今節・期別の推移・直近10走・調子・近況ニュース、12/20）＋会場の部品4つ（決まり手・風と1コース・今節のモーター・今節の得点率と勝負駆け、12/21）
 check("部品は23種", Object.keys(MY_PARTS).length === 23);
 check("見立ては注意度だけ", equal(Object.keys(MY_PARTS).filter((c) => MY_PARTS[c].judgement), ["my.todayInCaution"]));
 
