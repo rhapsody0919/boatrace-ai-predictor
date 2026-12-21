@@ -1,5 +1,5 @@
 // 毎朝の /today の X 投稿の型の選び方と材料の部品（scripts/lib/pure/morningPostType.js・morningMaterial.js）が spec の表どおりに選ぶ（docs/design/morning-post-rebuild）
-// 型4（SG・G1 の優勝戦、QC 等の一般は外す、複数の決め方）・型1（1位にアラート、昨日が型1 なら外す）・型2/3 の交互（7日を遡る）・結果の未そろいで型2 を外す・受け皿で0本にしない
+// 型4（SG・G1・G2・G3 の優勝戦、一般は外す、複数の決め方）・型1（1位にアラート、昨日が型1 なら外す）・型2/3 の交互（7日を遡る）・結果の未そろいで型2 を外す・受け皿で0本にしない
 // アラートの3件（締切が送る時刻より後で早い順、名指しを先頭）・新人の並び（デビューが新しい順、同じ月数は締切が早い順）。外部接続なし
 import assert from "node:assert/strict";
 import { alertsShown, highCount, monthsSince, rookiesShown, topCaution } from "../lib/pure/morningMaterial.js";
@@ -41,7 +41,9 @@ assert.equal(daysBefore("2026-03-01", 1), "2026-02-28");
 // 型4: SG・G1 の優勝戦だけ。複数は SG＞G1、同格は締切が遅い方。送る前の締切・一般戦は外す
 const fin = (id, kind, start) => ({ race_id: id, venue: 1, rno: 12, start, kind, title: "t", boats: [] });
 assert.equal(chooseMorningType({ ...base(), finals: [fin("a", "ippan", "16:03")] }).type, 1, "一般戦の優勝戦は型4 にしない");
-assert.equal(chooseMorningType({ ...base(), finals: [fin("a", "g1", "16:03")] }).type, 4);
+for (const kind of ["sg", "g1", "g2", "g3"]) assert.equal(chooseMorningType({ ...base(), finals: [fin("a", kind, "16:03")] }).type, 4, kind);
+for (const kind of ["lady", "rookie", "masters"]) assert.equal(chooseMorningType({ ...base(), finals: [fin("a", kind, "16:03")] }).type, 1, kind);
+assert.equal(bigFinal({ ...base(), finals: [fin("a", "g3", "16:30"), fin("b", "g2", "15:00")] }).race_id, "b", "G2＞G3");
 assert.equal(bigFinal({ ...base(), finals: [fin("a", "g1", "16:30"), fin("b", "sg", "15:00"), fin("c", "sg", "16:00")] }).race_id, "c");
 assert.equal(bigFinal({ ...base(), finals: [fin("a", "g1", "16:30"), fin("b", "g1", "16:45")] }).race_id, "b");
 assert.equal(bigFinal({ ...base(), finals: [fin("a", "sg", "08:00")] }), null);

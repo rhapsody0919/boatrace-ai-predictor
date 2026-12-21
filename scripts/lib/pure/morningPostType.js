@@ -1,12 +1,12 @@
 /**
  * 毎朝の /today の X 投稿の型の選び方（docs/design/morning-post-rebuild/spec.md「型の選び方」、純関数）。
  * 1 崩れやすさの1位／2 昨日の答え合わせ／3 今日走る新人／4 大きなレース。上から最初に当たった物:
- *   型4（SG・G1 の優勝戦）→ 型1（1位にアラート、昨日が型1 でない）→ 型2・型3（直近7日の最後の2/3 の逆。昨日と同じ型は選ばない）→ 受け皿（0本にしない）
+ *   型4（SG・G1・G2・G3 の優勝戦）→ 型1（1位にアラート、昨日が型1 でない）→ 型2・型3（直近7日の最後の2/3 の逆。昨日と同じ型は選ばない）→ 受け皿（0本にしない）
  */
 import { isAfter, rookiesShown, topCaution } from "./morningMaterial.js";
 
-/** 型4 にする節の種類（race_series.kind）。オーナーの答え（spec の Q1）で変える。races.race_grade は QC シリーズが G1 で入るので使わない */
-export const MORNING_FINAL_KINDS = Object.freeze(["sg", "g1"]);
+/** 型4 にする節の種類（race_series.kind、並びが優先の順）。SG・G1・G2・G3（オーナー 12/21 D72）。races.race_grade は QC シリーズが G1 で入るので使わない */
+export const MORNING_FINAL_KINDS = Object.freeze(["sg", "g1", "g2", "g3"]);
 /** 型2・型3 の前回を遡る日数 */
 export const MORNING_HISTORY_DAYS = 7;
 
@@ -16,7 +16,7 @@ export function daysBefore(date, n) {
   return new Date(Date.UTC(y, m - 1, d - n)).toISOString().slice(0, 10);
 }
 
-/** 型4 に載せる優勝戦（締切が送る時刻より後。SG＞G1、同格は締切が遅い方）。無ければ null */
+/** 型4 に載せる優勝戦（締切が送る時刻より後。SG＞G1＞G2＞G3、同格は締切が遅い方）。無ければ null */
 export function bigFinal(material) {
   const rank = (kind) => MORNING_FINAL_KINDS.indexOf(kind);
   return (

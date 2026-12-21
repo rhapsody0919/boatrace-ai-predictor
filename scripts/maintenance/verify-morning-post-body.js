@@ -54,7 +54,7 @@ const close = (tags) => ["👉 12月21日（月）の全レースは、龍神レ
 const t1 = buildMorningPost(material(), { type: 1, url: URL, venueName });
 assert.equal(t1.text, [
   "🚤 津3R（11:27締切）は、今日の144レースでいちばん1号艇が崩れやすいレースです。",
-  "同じような勝率差の過去のレースでは、82%で1号艇が1着を逃しています。5号艇の川原 祐明 A1 には 5・6号艇アラートAI予想も出ています。\n今日の崩れやすいレースは3。全レースの割合と締切は画像の早見表にまとめました。",
+  "同じような勝率差の過去のレースでは、82%で1号艇が1着を逃しています。5号艇の川原 祐明 A1 には 5・6号艇アラートAI予想も出ています。\n今日、崩れやすいと出たレースは3あります。全レースの割合と締切は画像の早見表にまとめました。",
   "🤖 5・6号艇アラートAI予想（今日は5件）\n津3R 5号艇 川原 祐明 A1 11:27締切\n芦屋3R 5号艇 芦屋 太郎 A1 09:39締切\n浜名湖4R 5号艇 松田 大志郎 A1 12:03締切",
   rookieBlock(CHEERS[0]),
   close("#ボートレース #ボートレース津"),
@@ -76,7 +76,7 @@ assert.equal(t3.text, [
 
 // 型2: 返還・数えないレースを除く。結果の出た3レース、完飛び1
 const t2 = buildMorningPost(material(), { type: 2, url: URL, venueName }).text;
-assert.ok(t2.startsWith("📝 昨日の答え合わせです。\n\n5・6号艇アラートAI予想は3件。1着は1件、3着以内は2件で、1件は3着以内に入りませんでした。\n「1号艇が崩れやすい」と出したレースのうち、結果の出た3レースでは、2レースで1号艇が1着を逃し、1レースは1号艇が1着でした。1着を逃した2レースのうち1レースでは、1号艇は3着以内にも入っていません。1レースごとの結果は画像に載せています。"), t2);
+assert.ok(t2.startsWith("📝 昨日の5・6号艇アラートAI予想は3件。3着以内は2件、4着以下は1件でした。\n\n「1号艇が崩れやすい」と出したレースのうち、結果の出た3レースでは、2レースで1号艇が1着を逃し、1レースは1号艇が1着でした。1着を逃した2レースのうち1レースでは、1号艇は3着以内にも入っていません。1レースごとの結果は画像に載せています。"), t2);
 assert.match(t2, /🤖 今日の 5・6号艇アラートAI予想は5件\n芦屋3R/);
 assert.match(t2, /⚠️ 今日の1号艇が崩れやすいレースは3。割合がいちばん高いのは津3R（11:27締切）の82%です。/);
 
@@ -84,6 +84,10 @@ assert.match(t2, /⚠️ 今日の1号艇が崩れやすいレースは3。割�
 const t4 = buildMorningPost(material(), { type: 4, url: URL, venueName }).text;
 assert.ok(t4.startsWith("🏆 尼崎は今日が最終日。優勝戦の12R（16:03締切）、1号艇は山下 大輝 A1 です。\n\n龍神レーダーの AI が見る1着の見込みは、山下 大輝 A1 が80%です。"), t4);
 assert.match(t4, /#ボートレース #ボートレース尼崎$/);
+// 型4 で AI の1位が1号艇でない日（オーナーに見せていない案）
+const upset = material();
+upset.finals[0].boats = [{ boat: 1, name: "山下 大輝", grade: "A1", pWin: 0.2, meet: [] }, { boat: 3, name: "塩田 北斗", grade: "A1", pWin: 0.31, meet: [] }];
+assert.ok(buildMorningPost(upset, { type: 4, url: URL, venueName }).text.startsWith("🏆 尼崎は今日が最終日。優勝戦の12R（16:03締切）、AI の1着の見込みがいちばん高いのは3号艇の塩田 北斗 A1（31%）です。\n\n1号艇の山下 大輝 A1 は20%。6艇の見込みと今節の着順は画像に載せています。"));
 
 // 件数の決まり: アラート0件・新人0人は節ごと出さない。1か月未満は「デビューしたばかり」。新人1人の型3
 const bare = buildMorningPost({ ...material(), alerts: [], rookies: [] }, { type: 1, url: URL, venueName }).text;
@@ -94,7 +98,7 @@ assert.ok(f3.startsWith("🔰 今日は、デビューしたばかりの新人�
 assert.match(buildMorningPost(fresh, { type: 1, url: URL, venueName }).text, /（デビューしたばかり）/);
 // 昨日の崩れやすいが0・アラート1件
 const y1 = { ...material().yesterday, alerts: [material().yesterday.alerts[0]], caution: [] };
-assert.match(buildMorningPost({ ...material(), yesterday: y1 }, { type: 2, url: URL, venueName }).text, /^📝 昨日の答え合わせです。\n\n5・6号艇アラートAI予想は1件で、2着でした。\n\n🤖/);
+assert.match(buildMorningPost({ ...material(), yesterday: y1 }, { type: 2, url: URL, venueName }).text, /^📝 昨日の5・6号艇アラートAI予想は1件で、2着でした。\n\n🤖/);
 assert.throws(() => buildMorningPost({ ...material(), rookies: [] }, { type: 3, url: URL, venueName }), RangeError);
 
 // 応援の一言: 12/21 が1番、日ごとに次、5日で一巡、前の日にも回る

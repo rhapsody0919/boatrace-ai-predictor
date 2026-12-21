@@ -1,7 +1,8 @@
 /**
  * 毎朝の /today の X 投稿の本文（docs/design/morning-post-rebuild/spec.md「本文」、純関数）。
- * 文の型紙はマーケの取りまとめの引き渡し（2026-12-21、オーナーと擦り合わせ済みの4つの全文）から写した。言い回しを変えるときは
- * 下の TEXT だけを直す（オーナーの答え待ち: spec の Q4 の残り3つ）。数字・名前・時刻は材料から差し替える。
+ * 文の型紙はマーケの取りまとめの引き渡し（2026-12-21、オーナーと擦り合わせ済みの4つの全文）と、オーナーの直し（12/21 D72: 型1 の2・3行目、
+ * 型2 の1行目、型4 の2行目。Q5「結果の出た」）から写した。言い回しを変えるときは下の TEXT だけを直す。数字・名前・時刻は材料から差し替える。
+ * 型4 で AI の1着の見込みの1位が1号艇でない日の文（head4top・body4top）はオーナーに見せていない案（マーケの取りまとめへ返す）
  * 会場名は options.venueName で受ける（pure の根は src/pure と scripts/lib/pure しか読めない）
  */
 import { debutSpan } from "../../../src/pure/outerAlertRookieToday.js";
@@ -44,8 +45,7 @@ const TEXT = {
   body1: (s) =>
     `同じような勝率差の過去のレースでは、${s.pct}%で1号艇が1着を逃しています。` +
     (s.lead ? `${s.lead.boat}号艇の${s.lead.name} ${s.lead.grade} には 5・6号艇アラートAI予想も出ています。` : "") +
-    `\n今日の崩れやすいレースは${s.high}。全レースの割合と締切は画像の早見表にまとめました。`,
-  head2: () => "📝 昨日の答え合わせです。",
+    `\n今日、崩れやすいと出たレースは${s.high}あります。全レースの割合と締切は画像の早見表にまとめました。`,
   head3: (s) =>
     s.count === 1
       ? `🔰 今日は、${s.phrase}の新人・${s.first.name} ${s.first.grade} が${s.race}（${s.start}締切）に走ります。`
@@ -55,20 +55,19 @@ const TEXT = {
     `今日走る新人は、記録上のデビューから2年以内の${s.total}人です。全員のレースと締切は画像にまとめました。`,
   head4: (s) => `🏆 ${s.venue}は今日が最終日。優勝戦の${s.rno}R（${s.start}締切）、1号艇は${s.name} ${s.grade} です。`,
   body4: (s) => `龍神レーダーの AI が見る1着の見込みは、${s.name} ${s.grade} が${s.p}%です。6艇の見込みと今節の着順は画像に載せています。`,
+  head4top: (s) => `🏆 ${s.venue}は今日が最終日。優勝戦の${s.rno}R（${s.start}締切）、AI の1着の見込みがいちばん高いのは${s.top.boat}号艇の${s.top.name} ${s.top.grade}（${s.top.p}%）です。`,
+  body4top: (s) => `1号艇の${s.name} ${s.grade} は${s.p}%。6艇の見込みと今節の着順は画像に載せています。`,
 };
 
-/** 昨日の答え合わせの段落（数えるアラート・数える崩れやすいレースだけ。0件の文は出さない） */
+/** 昨日の答え合わせの1行目と段落（数えるアラート・数える崩れやすいレースだけ。0件の文は出さない） */
 function answerLines(y) {
   const alerts = y.alerts.filter((a) => !a.excluded && Number.isInteger(a.rank));
   const top3 = alerts.filter((a) => a.rank <= 3).length;
-  const wins = alerts.filter((a) => a.rank === 1).length;
+  const head =
+    alerts.length === 1
+      ? `📝 昨日の5・6号艇アラートAI予想は1件で、${alerts[0].rank}着でした。`
+      : `📝 昨日の5・6号艇アラートAI予想は${alerts.length}件。3着以内は${top3}件、4着以下は${alerts.length - top3}件でした。`;
   const out = [];
-  if (alerts.length === 1) out.push(`5・6号艇アラートAI予想は1件で、${alerts[0].rank}着でした。`);
-  else if (alerts.length > 1)
-    out.push(
-      `5・6号艇アラートAI予想は${alerts.length}件。1着は${wins}件、3着以内は${top3}件` +
-        (top3 < alerts.length ? `で、${alerts.length - top3}件は3着以内に入りませんでした。` : "でした。"),
-    );
   const races = y.caution.filter((r) => r.counted && Number.isInteger(r.boat1Rank));
   if (races.length) {
     const missed = races.filter((r) => r.boat1Rank > 1).length;
@@ -77,7 +76,7 @@ function answerLines(y) {
     if (missed && out3) s += `1着を逃した${missed}レースのうち${out3}レースでは、1号艇は3着以内にも入っていません。`;
     out.push(`${s}1レースごとの結果は画像に載せています。`);
   }
-  return out;
+  return { head, lines: out };
 }
 
 /**
@@ -155,7 +154,8 @@ const BUILDERS = {
   },
   2(cx, m) {
     need(m.yesterday, 2);
-    const head = [TEXT.head2(), answerLines(m.yesterday).join("\n")];
+    const answer = answerLines(m.yesterday);
+    const head = [answer.head, answer.lines.join("\n")];
     return { blocks: [...head, ...cx.alertBlock(`🤖 今日の 5・6号艇アラートAI予想は${m.alerts.length}件`), ...cx.topLine("今日の"), ...cx.rookieBlock(true)] };
   },
   3(cx, m) {
@@ -177,9 +177,12 @@ const BUILDERS = {
   4(cx, m) {
     const fin = bigFinal(m);
     need(fin, 4);
+    const pct = (b) => ({ boat: b.boat, name: b.name, grade: b.grade, p: Math.round(b.pWin * 100) });
     const one = fin.boats.find((b) => b.boat === 1);
+    const best = fin.boats.reduce((a, b) => (b.pWin > a.pWin ? b : a), one);
     cx.pick(fin.race_id);
-    const s = { venue: cx.venueName(fin.venue), rno: fin.rno, start: hm(fin.start), name: one.name, grade: one.grade, p: Math.round(one.pWin * 100) };
-    return { blocks: [TEXT.head4(s), TEXT.body4(s), ...cx.alertBlock(alertHeading(m)), ...cx.rookieBlock(true)], tagVenue: fin.venue };
+    const s = { venue: cx.venueName(fin.venue), rno: fin.rno, start: hm(fin.start), ...pct(one), top: pct(best) };
+    const lead = best.boat === 1 ? [TEXT.head4(s), TEXT.body4(s)] : [TEXT.head4top(s), TEXT.body4top(s)];
+    return { blocks: [...lead, ...cx.alertBlock(alertHeading(m)), ...cx.rookieBlock(true)], tagVenue: fin.venue };
   },
 };
