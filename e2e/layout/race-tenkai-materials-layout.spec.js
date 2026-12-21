@@ -33,9 +33,16 @@ test.describe("レイアウト: 展開の材料カード", () => {
   test("下の3枚の下に全幅で出て、横にはみ出さない", async ({ page }) => {
     const card = await openCard(page);
     const split = page.locator(".rwit-lower > .race-split");
+    // 下の3枚は遅れて読み込まれて伸びる（CI で 20px 伸びた）。カードと下の3枚を同じ瞬間に測り、伸びが止まるまで待つ
+    const gap = () =>
+      page.evaluate(() => {
+        const c = document.querySelector("[data-testid='tenkai-materials']").getBoundingClientRect();
+        const s = document.querySelector(".rwit-lower > .race-split").getBoundingClientRect();
+        return c.top - s.bottom;
+      });
+    await expect.poll(gap, { message: "カードは下の3枚（.race-split）の下", timeout: 15000 }).toBeGreaterThanOrEqual(-1);
     const c = await box(card);
     const s = await box(split);
-    expect(c.y, "カードは下の3枚（.race-split）の下").toBeGreaterThanOrEqual(s.bottom - 1);
     const vw = page.viewportSize().width;
     if (vw >= 1200) {
       expect(Math.abs(c.w - s.w), "カードの幅は下の3枚（.race-split）と同じ（全幅の1段）").toBeLessThanOrEqual(2);
