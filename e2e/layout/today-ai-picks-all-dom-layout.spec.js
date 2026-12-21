@@ -36,9 +36,15 @@ test("/today: 全12レースが DOM にあり、見えるのは3件。残りを�
   // hidden の行も同じ内部リンク（言語の接頭辞つき）と translate="no" を持つ
   await expect(card.locator('li[hidden] a').first()).toHaveAttribute("href", /\/race\/.+\?tab=aiPrediction/);
   await expect(card.locator('li[hidden] [translate="no"]')).toHaveCount(9);
+  // 畳んだ行は1行の文だけ（チップ無し）。開くとチップに置き換わり、文は残らない（読み上げの二重を避ける）
+  await expect(card.locator("li[hidden] .ai-picks__cell")).toHaveCount(0);
+  await expect(card.locator("li[hidden]").first()).toHaveText(/^\d\d:\d\d \S+ \dR 1着の見込みが最も高いのは1号艇（30%）$/);
+  expect(await card.locator("li:not([hidden]) .ai-picks__cell").count()).toBe(18);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await card.getByRole("button", { name: /残り 9R を見る/ }).click();
   await expect(visible).toHaveCount(12);
+  await expect(card.locator("li .ai-picks__cell")).toHaveCount(72);
+  await expect(card.locator("li:not([hidden])").last()).not.toContainText("1着の見込みが最も高いのは");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

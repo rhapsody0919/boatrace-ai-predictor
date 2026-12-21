@@ -4,7 +4,7 @@
  * DB・ネットワークは使わない（純粋関数を直に呼ぶ）。
  */
 import assert from "node:assert/strict";
-import { filterPicks, listPicks, venuesOf } from "../../src/pure/todayAiPicks.js";
+import { filterPicks, listPicks, pickLineTail, venuesOf } from "../../src/pure/todayAiPicks.js";
 
 const race = (venue_code, race_number, start_time, cancelled = false) => ({ venue_code, race_number, start_time, cancelled });
 const day = {
@@ -45,4 +45,6 @@ assert.deepEqual(filterPicks(list, { onlyOpen: true, venue: null, nowHHMM: "12:4
 assert.deepEqual(filterPicks(list, { onlyOpen: false, venue: 2, nowHHMM: "00:00" }).map((x) => x.race_id), ["r1", "r3"], "会場の絞り");
 assert.deepEqual(venuesOf(list), [2, 5]);
 assert.deepEqual(listPicks({ predictions: [], races: new Map(), absentRaceIds: new Set() }), []);
+assert.equal(pickLineTail(list[0]), "1R 1着の見込みが最も高いのは1号艇（30%）", "畳んだ行の文と生の本文の1行が読む同じ文字");
+assert.equal(pickLineTail(list[2]), "3R 1着の見込みが最も高いのは1号艇（20.0%）", "同率は小数1桁・小さい艇番");
 console.log("verify-today-ai-picks: OK");

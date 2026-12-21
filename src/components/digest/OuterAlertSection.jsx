@@ -5,7 +5,7 @@
  * 「読みの材料」として出し、買い目・回収は出さない（依頼元 12/10、研究で回収は100%を越えなかった）。
  */
 // i18n-allow-file: 新しい節は ja だけ（置き場の親が i18n.resolvedLanguage === "ja" のときだけ描く）
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
@@ -24,7 +24,7 @@ import {
   splitByDeadline,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { filterPicks, listPicks, venuesOf } from "../../pure/todayAiPicks.js";
+import { filterPicks, listPicks, pickLineTail, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import "./OuterAlertSection.css";
@@ -310,35 +310,45 @@ function usePicksDay() {
   return state;
 }
 
-function PickRow({ it, hidden = false }) {
+// 畳んだ行（hidden）は1行の文だけ（DOM の大きさと絞りの INP のため。#5374 の計測）。開く（見える）とチップに置き換わる。
+// memo: 絞りで見え方が変わらない行は描き直さない。Link は同じ位置・同じ種類で保ち、開いてもフォーカスと key を失わない
+const PickRow = memo(function PickRow({ it, hidden = false }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   return (
     <li hidden={hidden}>
       <Link to={localize(`/race/${it.race_id}?tab=aiPrediction`)} className="ai-picks__row" data-testid="ai-picks-row">
-        <span className="ai-picks__head">
-          <b className="ai-picks__time">{it.start_time ?? "—"}</b>
-          <span translate="no">{t(`venues.${it.venue_code}`)} {it.race_number}R</span>
-          <span aria-hidden="true" className="ai-picks__go">›</span>
-        </span>
-        <span className="ai-picks__cells">
-          {it.pcts.map((pc, i) => (
-            <span
-              key={i}
-              className={`ai-picks__cell${it.fav === i + 1 ? " ai-picks__cell--fav" : ""}`}
-              role="img"
-              aria-label={`${i + 1}号艇 1着の見込み ${it.shown[i]}%${it.fav === i + 1 ? "（いちばん高い）" : ""}`}
-            >
-              <BoatBadge n={i + 1} size="sm" />
-              <b>{it.shown[i]}<small>%</small></b>
-              <span className="ai-picks__track"><i style={{ width: `${Math.min(100, pc)}%` }} /></span>
+        {hidden ? (
+          <>
+            {it.start_time ?? "—"} <span translate="no">{t(`venues.${it.venue_code}`)}</span> {pickLineTail(it)}
+          </>
+        ) : (
+          <>
+            <span className="ai-picks__head">
+              <b className="ai-picks__time">{it.start_time ?? "—"}</b>
+              <span translate="no">{t(`venues.${it.venue_code}`)} {it.race_number}R</span>
+              <span aria-hidden="true" className="ai-picks__go">›</span>
             </span>
-          ))}
-        </span>
+            <span className="ai-picks__cells">
+              {it.pcts.map((pc, i) => (
+                <span
+                  key={i}
+                  className={`ai-picks__cell${it.fav === i + 1 ? " ai-picks__cell--fav" : ""}`}
+                  role="img"
+                  aria-label={`${i + 1}号艇 1着の見込み ${it.shown[i]}%${it.fav === i + 1 ? "（いちばん高い）" : ""}`}
+                >
+                  <BoatBadge n={i + 1} size="sm" />
+                  <b>{it.shown[i]}<small>%</small></b>
+                  <span className="ai-picks__track"><i style={{ width: `${Math.min(100, pc)}%` }} /></span>
+                </span>
+              ))}
+            </span>
+          </>
+        )}
       </Link>
     </li>
   );
-}
+});
 
 /** 絞り・一覧・「残りを見る」（状態はここ）。items は1件以上 */
 function PicksList({ items, nowHHMM, allInDom }) {

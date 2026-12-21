@@ -9,6 +9,13 @@
  */
 import { argmaxBoat } from "./outerAlertTrifecta.js";
 
+/**
+ * 畳んだ行の1行の文の後半（「1R 1着の見込みが最も高いのは1号艇（30%）」）。畳んだ行の画面と、生の HTML の本文（段1b の rawBody.js）が
+ * 同じ文字を読む（畳んだ行＝本文の1行。開くとチップに置き換わる）。% は一覧と同じ丸め（shown）
+ * @param {ReturnType<typeof listPicks>[number]} it
+ */
+export const pickLineTail = (it) => `${it.race_number}R 1着の見込みが最も高いのは${it.fav}号艇（${it.shown[it.fav - 1]}%）`;
+
 const hhmmOf = (start) => String(start ?? "").slice(0, 5);
 const isValidWin = (p) => Array.isArray(p) && p.length === 6 && p.every((x) => typeof x === "number" && Number.isFinite(x));
 
