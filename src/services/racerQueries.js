@@ -14,6 +14,8 @@ import { FETCH_ALL_BY_IN_ORDER, fetchAllByIn, withCache } from "./core.js";
  * 最大は1人290行（DB の開始 2025-12-02 からの約11か月分）で、まだ届いていない
  */
 export function fetchRacerEntriesSince(racerId, select, sinceRaceId) {
+  // 数字でない番号（/racer/abc）は DB に送らない。integer の列に送ると 400（2026-12-20 に1日約90回）。該当の走は無い
+  if (!/^\d+$/.test(String(racerId ?? ""))) return Promise.resolve([]);
   return fetchAllPages((from, to) => {
     let query = supabase
       .from("race_entries")

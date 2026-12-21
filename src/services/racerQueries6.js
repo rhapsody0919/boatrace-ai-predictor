@@ -121,6 +121,8 @@ export async function getRacerLatestEntry(racerId) {
  */
 export async function getRacerFlyingMaterial(racerId, periodStart) {
   if (!supabase) throw new Error("Supabase client not initialized");
+  // 数字でない番号（/racer/abc）は DB に送らない（integer の列で 400）。該当の走は無い
+  if (!/^\d+$/.test(String(racerId ?? ""))) return { entries: [], flyingKeys: new Set() };
   const { data } = await supabase
     .from("race_entries")
     .select("race_id, boat_number, f_count, l_count")
