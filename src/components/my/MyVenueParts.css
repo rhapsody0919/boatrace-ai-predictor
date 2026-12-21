@@ -16,3 +16,25 @@
 .my-venue-parts .vmm-card > h2 {
   display: none;
 }
+
+.my-venue-parts__who {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.my-venue-parts__who + * {
+  margin-top: 0;
+}
+
+/* 今節のモーター: 「節ごとの通算の推移」の図は /my では畳む（背丈が表の約2倍になり、PC の隣の部品が空く）。図は会場ページで見る（下の順位へのリンクの先） */
+.my-venue-parts .vmm-pair > div:nth-child(2) {
+  display: none;
+}
+
+.my-venue-parts__period {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}

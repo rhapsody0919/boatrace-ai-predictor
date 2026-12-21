@@ -3,6 +3,7 @@ import { VENUE_SUMMARY_STATS } from "../../data/venueSummaryStats";
 import VenueTechniqueTable from "../venue/VenueTechniqueTable";
 import VenueWindSection from "../venue/VenueWindSection";
 import VenueMeetMotorsSection from "../venue/VenueMeetMotorsSection";
+import { formatCount, venueSummaryPeriod } from "../../utils/venueSummary";
 import { getTodayJST } from "../../utils/dateUtils";
 import "../venue/VenueCharacteristicsCard.css";
 import "./MyVenueParts.css";
@@ -15,6 +16,16 @@ import "./MyVenueParts.css";
  * - B4 今節のモーター上位: VenueMeetMotorsSection。節の外の日は元の1行（全機の順位へのリンク）になる
  */
 
+/** 誰の会場かの1行（複数の会場を足す人が見分ける。元の表が文の中で会場名を出していても省かない（並べたときの揃いと見分けのため）） */
+function Who({ venueCode }) {
+  const { t } = useTranslation();
+  return (
+    <p className="my-venue-parts__who" translate="no">
+      {t(`venues.${venueCode}`)}
+    </p>
+  );
+}
+
 /** 会場の集計が無い（コードが範囲外など）ときの空 */
 function Zero() {
   const { t } = useTranslation();
@@ -26,8 +37,15 @@ export function MyVenueTechniquePart({ params }) {
   const venue = VENUE_SUMMARY_STATS.venues[params?.venueCode];
   const national = VENUE_SUMMARY_STATS.national;
   if (!venue?.techniques) return <Zero />;
+  const period = venueSummaryPeriod();
   return (
     <div className="my-venue-parts">
+      <Who venueCode={params.venueCode} />
+      {/* 会場ページの表の上の期間の行と同じ（直近1年の何レースか。風の部品は期間が違うので、並べて混ざらないように） */}
+      <p className="my-venue-parts__period">
+        {t("venueCharacteristics.periodShort", { races: formatCount(venue.races), nationalRaces: formatCount(national.races) })}
+        {" ("}{period.from}〜{period.to}{")"}
+      </p>
       <VenueTechniqueTable t={t} venue={venue} national={national} />
     </div>
   );
@@ -36,6 +54,7 @@ export function MyVenueTechniquePart({ params }) {
 export function MyVenueWindPart({ params }) {
   return (
     <div className="my-venue-parts">
+      <Who venueCode={params.venueCode} />
       <VenueWindSection venueCode={params.venueCode} date={getTodayJST()} />
     </div>
   );
@@ -47,6 +66,7 @@ const NO_START_TIMES = new Map();
 export function MyVenueMeetMotorsPart({ params }) {
   return (
     <div className="my-venue-parts">
+      <Who venueCode={params.venueCode} />
       <VenueMeetMotorsSection venueCode={params.venueCode} today={getTodayJST()} startTimes={NO_START_TIMES} />
     </div>
   );
