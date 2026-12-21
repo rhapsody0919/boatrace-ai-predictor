@@ -9,6 +9,7 @@
  * - 優勝戦は race_conditions.race_stage と race_series.kind（races.race_grade は QC シリーズが G1 で入るので使わない）
  */
 import { isCountedResult } from "../../src/pure/aiPredictionFavList.js";
+import { isCancellationConfirmed } from "./cancellationStatus.js";
 import { V3_FINAL } from "./snsTodayDigestV3Base.js";
 import { MORNING_FINAL_KINDS, daysBefore } from "./pure/morningPostType.js";
 
@@ -68,7 +69,7 @@ export async function loadMorningMaterial(db, { date, sendAt }) {
     readAll(db, `race_conditions?race_id=like.${day(date)}&race_stage=eq.${encodeURIComponent(V3_FINAL)}&select=race_id&order=race_id`),
   ]);
   const raceOf = new Map(races.map((r) => [r.race_id, r]));
-  const live = (id) => raceOf.has(id) && raceOf.get(id).cancellation_status !== "confirmed";
+  const live = (id) => raceOf.has(id) && !isCancellationConfirmed(raceOf.get(id).cancellation_status);
   const alertRows = preds.flatMap((p) => [5, 6].filter((b) => p[`alert${b}_band`] != null && live(p.race_id)).map((boat) => ({ race_id: p.race_id, boat })));
   const rookieRaceIds = rookieRows.flatMap((r) => r.race_ids);
   const finalIds = conditions.map((c) => c.race_id).filter(live);
@@ -116,7 +117,7 @@ async function loadYesterday(db, yday, daily) {
   ]);
   const resultOf = new Map(results.map((r) => [r.race_id, r]));
   const raceOf = new Map(races.map((r) => [r.race_id, r]));
-  const cancelled = (id) => raceOf.get(id)?.cancellation_status === "confirmed";
+  const cancelled = (id) => isCancellationConfirmed(raceOf.get(id)?.cancellation_status);
   const caution = high.filter((r) => !cancelled(r.race_id)).map((r) => {
     const res = resultOf.get(r.race_id);
     const counted = Boolean(res && isCountedResult(res));
