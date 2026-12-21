@@ -2,6 +2,7 @@
 //   - termRankRows: 層・グレードの行を選手ごとに足し、racer_period_stats と同じ列の名前で返す。出走0は外す。順位の計算にそのまま渡せる
 //   - termAccidentRate: F・L1 20点（優勝戦30点）・S2 15点・S1・K1 10点・2本目以降の F +10点、小数第2位で切り捨て
 //   - a1WinRateLine: 出走のある全選手の上から ceil(20%) 番目の勝率
+//   - axisPos（racerRankView.js）: 線を本人の点と同じ軸に置ける
 // 外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -59,4 +60,16 @@ test("a1WinRateLine: 出走のある全選手の上から ceil(20%) 番目、勝
   assert.equal(a1WinRateLine([]), null);
   assert.equal(a1WinRateLine([rr(null)]), null);
   assert.equal(A1_RULE.minStarts, 90);
+});
+
+test("axisPos: 上位20%の線を、本人の点と同じ軸の上に置ける（良い側が1、軸の外は端）", async () => {
+  const { axisPos, buildRankView } = await import("../../src/pure/racerRankView.js");
+  const rows = [];
+  for (let id = 1; id <= 200; id += 1) rows.push(row(id, { p1: id % 40, p6: 40 - (id % 40) }));
+  const rr = termRankRows(rows);
+  const view = buildRankView("winRate", rr, 5, { iterations: 20 });
+  assert.equal(axisPos(view.axis, view.value), view.dot, "本人の値は本人の点と同じ位置");
+  assert.equal(axisPos({ lo: 2, hi: 8, better: "max" }, 9), 1);
+  assert.equal(axisPos({ lo: 2, hi: 8, better: "max" }, 5), 0.5);
+  assert.equal(axisPos({ lo: 0.1, hi: 0.2, better: "min" }, 0.1), 1, "小さいほど良い指標は向きが逆");
 });
