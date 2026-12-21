@@ -483,6 +483,23 @@ check(
   resolveSnapshotPath("/", "Mozilla/5.0 (compatible; Exabot/3.0; +http://www.exabot.com/go/robot)") === null,
 );
 
+// ShapBot（Parallel）と meta-webindexer（Meta AI 検索）（2026-12-21）: / は関数（bot-page）へ。OGP の facebookexternalhit は従来どおり
+console.log("[14] ShapBot・meta-webindexer は bot-page へ回す");
+check(
+  "ShapBot の / は /api/bot-page/top",
+  resolveSnapshotPath("/", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0") ===
+    "/api/bot-page/top",
+);
+check(
+  "meta-webindexer の / は /api/bot-page/top",
+  resolveSnapshotPath("/", "meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)") ===
+    "/api/bot-page/top",
+);
+check(
+  "人の Chrome の / は振り分けない",
+  resolveSnapshotPath("/", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36") === null,
+);
+
 if (failures.length > 0) {
   console.error(`\nNG: ${failures.length}件失敗`);
   process.exit(1);
