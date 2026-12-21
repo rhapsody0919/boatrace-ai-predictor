@@ -8,7 +8,8 @@
  *   live                item を作り、検査の結果を書き、合格した下書きの公開保留を外す（送るのは sns-send。dry_run の間は claim の前で止まる）。
  *                       チャネルが mode=auto なら、評価役の P0 が0件の全貌動画を事前通知のあと自動送信の承認者で承認する（2026-10-18 ユーザー決定）
  *
- * /today の X 投稿（tasks 19b、今は文だけの型 v3。BOA-1314）も同じ実行で計画する（JST 6:30〜8:00 だけ、送るのは 7:00 ごろ。scripts/lib/snsTodayPlanner.js）。
+ * /today の X 投稿（tasks 19b、型 v3 は BOA-1314）も同じ実行で計画する（型 v3 は JST 6:30〜8:00 で 7:00 ごろ送る。cursor.today_body="morning" の日は
+ * 毎朝の投稿で 7:50〜9:00、8:15 送り。docs/design/morning-post-rebuild。scripts/lib/snsTodayPlanner.js）。
  * /today の計画が落ちてもレースの計画は続け、理由を report.alerts に出す（次の5分でやり直す）
  *
  * cron式（vercel.json）は UTC。5分ごと、時は 20〜23・0〜13（UTC）= JST 5:00〜22:55（稼働時間の監視は JST 5:30〜23:00。ミッドナイトの優勝戦のため、2026-10-14 オーナー決定）
@@ -34,7 +35,9 @@ import {
   finishTodayLog,
   isTodayRebuild,
   runTodayPlan,
+  todayTimesOf,
 } from "../../scripts/lib/snsTodayPlanner.js";
+import { loadMorningMaterial } from "../../scripts/lib/snsMorningMaterial.js";
 import { createTodayDigestSource } from "../_lib/snsTodayDigest.js";
 import { createPostgrestReader } from "../../scripts/lib/snsSendRunner.js";
 import { getJaT } from "../_lib/botPage.js";
@@ -58,6 +61,12 @@ export default createScrapeCronHandler({
       url: SUPABASE_URL,
       key: SUPABASE_SERVICE_KEY,
     });
+    // /today の本文の型（オーナーが本番 SQL で入れる。"morning" で毎朝 08:15 の投稿、無ければ型 v3 の 07:00）
+    const todayBody = ctx.state?.cursor?.today_body ?? null;
+    const raceDb = createPostgrestReader({
+      url: SUPABASE_URL,
+      key: SUPABASE_SERVICE_KEY,
+    });
     try {
       let today;
       try {
@@ -67,10 +76,9 @@ export default createScrapeCronHandler({
             key: SUPABASE_SERVICE_KEY,
           }),
           getDigest: createTodayDigestSource(),
-          raceDb: createPostgrestReader({
-            url: SUPABASE_URL,
-            key: SUPABASE_SERVICE_KEY,
-          }),
+          raceDb,
+          todayBody,
+          loadMaterial: (args) => loadMorningMaterial(raceDb, args),
           t: await getJaT(),
           headless,
           markers: SCREEN_MARKERS,
@@ -107,7 +115,9 @@ export default createScrapeCronHandler({
         rebuilding: isTodayRebuild(
           ctx.state?.cursor?.today_rebuild ?? null,
           ctx.now(),
+          todayTimesOf(todayBody),
         ),
+        latest: todayTimesOf(todayBody).latest,
       });
       // その日の下書きを作れずに送る時刻を過ぎたら、理由つきで1回だけ Slack に知らせる（監視は 7:00 前を見ず、
       // 関数の時間切れは何も記録されないため、黙って終わる経路があった。2026-10-17）。
