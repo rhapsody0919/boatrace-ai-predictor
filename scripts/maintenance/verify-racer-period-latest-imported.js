@@ -18,17 +18,22 @@ registerFakeServiceSupabase();
 installLocalStorage();
 
 const { getRacerPeriodStats } = await import("../../src/services/racerQueries4.js");
-const { clearCache } = await import("../../src/services/core.js");
-const { periodsEndedBefore } = await import("../../src/pure/basicInfoStatsPeriodMeet.js");
 
 const RACE_DATE = "2026-12-21";
-const periods = periodsEndedBefore(RACE_DATE, 5);
+// 2026-12-21 の時点で終わった直近5期（新しい順。前期＝2027年前期は 2026-05-01〜10-31 の集計）
+const periods = [
+  { periodYear: 2027, periodNo: 1 },
+  { periodYear: 2026, periodNo: 2 },
+  { periodYear: 2026, periodNo: 1 },
+  { periodYear: 2025, periodNo: 2 },
+  { periodYear: 2025, periodNo: 1 },
+];
 const [latest] = periods;
 const row = (racer_id, p) => ({ racer_id, period_year: p.periodYear, period_no: p.periodNo, win_rate: 6 });
 
 const fake = setFakeSupabase(createFakeSupabase({}));
-const run = async (rows, latestRows) => {
-  clearCache();
+// 取得はメモに残るので、場合ごとに選手の組を変えて別の取得にする
+const run = async (ids, rows, latestRows) => {
   // 判定の問い合わせ（eq period_no・limit 1）と行の問い合わせは同じ表なので、判定の行だけ別に返す
   fake.reset({ racer_period_stats: rows });
   const original = fake.from.bind(fake);
@@ -39,26 +44,29 @@ const run = async (rows, latestRows) => {
     return q;
   };
   try {
-    return await getRacerPeriodStats([4444, 4445], RACE_DATE);
+    return await getRacerPeriodStats(ids, RACE_DATE);
   } finally {
     fake.from = original;
   }
 };
 
 const older = periods.slice(1);
-const withLatest = [4444, 4445].flatMap((id) => periods.map((p) => row(id, p)));
-const withoutLatest = [4444, 4445].flatMap((id) => older.map((p) => row(id, p)));
+const withLatest = (ids) => ids.flatMap((id) => periods.map((p) => row(id, p)));
+const withoutLatest = (ids) => ids.flatMap((id) => older.map((p) => row(id, p)));
 
-let out = await run(withLatest, [{ racer_id: 4444 }]);
+let ids = [4444, 4445];
+let out = await run(ids, withLatest(ids), [{ racer_id: 4444 }]);
 assert.equal(out.latestImported, true, "判定の行があり、行に前期がある → 取り込み済み");
 assert.equal(out.rows.length, 10);
 console.log("ok - 判定と行の両方に前期がある → true");
 
-out = await run(withoutLatest, [{ racer_id: 4444 }]);
+ids = [5555, 5556];
+out = await run(ids, withoutLatest(ids), [{ racer_id: 5555 }]);
 assert.equal(out.latestImported, false, "判定は新しく行が古い（CDN の古い応答）→ 公開待ちに倒す");
 assert.ok(out.rows.every((r) => !(r.period_year === latest.periodYear && r.period_no === latest.periodNo)));
 console.log("ok - 判定だけ新しく行に前期が無い → false");
 
-out = await run(withLatest, []);
+ids = [6666, 6667];
+out = await run(ids, withLatest(ids), []);
 assert.equal(out.latestImported, false, "判定が0件 → 取り込み前");
 console.log("ok - 判定が0件 → false");

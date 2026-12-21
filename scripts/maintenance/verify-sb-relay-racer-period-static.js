@@ -13,7 +13,9 @@ process.env.TZ = "UTC";
 process.env.VITE_SUPABASE_URL = "https://example.supabase.test";
 process.env.VITE_SUPABASE_ANON_KEY = "anon-test-key";
 
-const { default: tableHandler } = await import("../../api/sb/rest/v1/[sbRelayTable].js");
+// 表の入口（api/sb/rest/v1/[sbRelayTable].js）と同じ組み立てを本体から直に作る
+const { createRelayHandler } = await import("../../api/_lib/sbRelay.js");
+const tableHandler = createRelayHandler("table", "sbRelayTable");
 
 let upstreamBody = "[]";
 globalThis.fetch = async () =>
