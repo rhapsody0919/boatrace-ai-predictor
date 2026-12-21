@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { answerHtml, sheetHtml } from "../lib/pure/morningImageA.js";
 import { launchChromium } from "../lib/launchChromium.js";
 import { createChromiumHeadless } from "../../api/_lib/snsHeadless.js";
+import { withRealChromiumLock } from "./realChromiumTestLock.js";
 
 const cell = (rno, start, pct, level, alertBoat = null) => ({ rno, start, pct, level, alertBoat });
 const sheetView = {
@@ -78,7 +79,8 @@ test("外部の読み込み（URL・フォント・画像）を含まない", ()
 test(
   "本番と同じ Chromium で撮ると幅 1080px、要の数字の下端が 1350px より上",
   { skip: process.platform !== "linux" && "Linux 専用（CI で実行）" },
-  async () => {
+  // 本物の Chromium を起こす試験どうしが並ぶと互いのブラウザを止めるので、1つずつ回す（realChromiumTestLock.js）
+  () => withRealChromiumLock(async () => {
     const previous = process.env.VERCEL;
     process.env.VERCEL = "1";
     try {
@@ -111,5 +113,5 @@ test(
       if (previous === undefined) delete process.env.VERCEL;
       else process.env.VERCEL = previous;
     }
-  },
+  }),
 );
