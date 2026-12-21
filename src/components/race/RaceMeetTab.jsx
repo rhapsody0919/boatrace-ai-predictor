@@ -28,9 +28,8 @@ import { getMeetScoreboard } from "../../services/meetQueries2.js";
 import { getRacerScopedRaceStats } from "../../services/racerQueries2.js";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import { useHorizontalScrollHint } from "../../hooks/useHorizontalScrollHint";
-import { FINISH_ABSENT } from "../../pure/seriesPoints.js";
 import { finishMarkKeyOf } from "../../utils/prevResult";
-import { buildMeetModel } from "./RaceMeetTabModel";
+import { buildMeetModel, buildMarkNotes } from "./RaceMeetTabModel";
 import RaceMeetTabCompare from "./RaceMeetTabCompare";
 import RaceMeetTabForecast from "./RaceMeetTabForecast";
 import RaceMeetTabTrend from "./RaceMeetTabTrend";
@@ -77,27 +76,6 @@ function subscribeRecords(racerId, setRecords) {
   return () => {
     cancelled = true;
   };
-}
-
-// 表の印の説明。印が表の6艇に出ているときだけ断る（セルの title はタッチ端末で
-// 読めない）。予選後F（BOA-626）、全走欠場（BOA-504）、今節初戦・未出走（BOA-660）、
-// 着順の「欠」とその分母（BOA-504）
-function buildMarkNotes(m) {
-  const { t, ranking, absentOnly, inTable, notYetRun, isCancelled } = m;
-  const showFinishAbsentNote = [...ranking, ...absentOnly]
-    .filter(inTable)
-    .some((r) => r.finishes.includes(FINISH_ABSENT));
-  return [
-    m.showPostPrelimFlyingNote && t("meetTab.postPrelimFlyingNote"),
-    m.showAbsentNote && t("meetTab.absentNote"),
-    notYetRun.length > 0 &&
-      t(
-        isCancelled
-          ? "meetTab.notYetRunCancelledNote"
-          : "meetTab.notYetRunNote",
-      ),
-    showFinishAbsentNote && t("meetTab.finishAbsentNote"),
-  ].filter(Boolean);
 }
 
 // 全走欠場の選手は得点率の見出しが出ない。何も書かないと「取り忘れ」と
