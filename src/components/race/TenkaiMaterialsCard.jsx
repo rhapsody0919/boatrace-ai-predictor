@@ -1,6 +1,6 @@
 /**
  * 展開の材料カード（案A）。設計: docs/design/race-tenkai-materials/spec.md
- * 想定コースごとに、本人がそのコースで走った走の事実（N走中n走・決まり手の内訳・展示順位・平均ST）を出す。
+ * 想定コースごとに、本人がそのコースで走った走の事実（N走中n走・決まり手の内訳）を出す。STは同じタブのST考察にある。展示タイム・STの数字の行は、数字の羅列になるのでオーナーの指摘（2026-12-21）で外した。
  * 判定の名前・順位・良し悪しの色は付けない。縦線は同じ条件のまくり（1コースは逃げ）の期待で、まくりの区間と比べる。
  */
 import { Fragment } from "react";
@@ -16,7 +16,6 @@ import "./TenkaiMaterialsCard.css";
 
 const LEGEND = OFFICIAL_TECHNIQUE_ORDER.slice(0, 4);
 const GROUP_SCALE = 30;
-const fmt = (n, digits) => Number(n).toFixed(digits).replace(/^0\./, ".");
 // 率の目盛りは2〜6コースで1つ。既定 30%、超える行があれば10%刻みで広げる（見出しに書く）
 const groupScale = (rows) =>
   Math.max(GROUP_SCALE, Math.ceil(Math.max(0, ...rows.map((r) => Math.max(r.pct ?? 0, r.expected?.pct ?? 0))) / 10) * 10);
@@ -62,12 +61,12 @@ function Bar({ row, scale, t }) {
   const makuri = row.wins.find((w) => w.technique === "まくり");
   return (
     <>
-      {row.total > 0 && (
-        <div className="tenkai-track" role="img" aria-label={t("wakuInfo.tenkai.runs", { n: row.n, count: row.total })}>
-          <Segments row={row} scale={scale} />
-        </div>
-      )}
+      {/* 0走でも主の棒は空の溝で出す（消すと下の細い棒が主に見える） */}
+      <div className="tenkai-track" role="img" aria-label={t("wakuInfo.tenkai.runs", { n: row.n, count: row.total })}>
+        <Segments row={row} scale={scale} />
+      </div>
       <div className="tenkai-mrow">
+        <span className="tenkai-mlabel">{makuri.technique}</span>
         <div className="tenkai-mtrack">
           {makuri.count > 0 && (
             <span className="tenkai-seg" style={{ left: 0, width: `${(makuri.count / row.n) * 100 * (100 / scale)}%`, background: techniqueColor("まくり") }} />
@@ -80,7 +79,7 @@ function Bar({ row, scale, t }) {
   );
 }
 
-function Row({ row, scale, exhibitionStatus, expectedStatus, t }) {
+function Row({ row, scale, expectedStatus, t }) {
   const name = row.name?.replace(/\s+/g, "");
   const head = (
     <div className="tenkai-r1">
@@ -91,15 +90,6 @@ function Row({ row, scale, exhibitionStatus, expectedStatus, t }) {
   );
   if (row.records === "loading") return <li className="tenkai-row">{head}<p className="tenkai-note">{t("wakuInfo.loading")}</p></li>;
   if (row.records === "failed") return <li className="tenkai-row">{head}<InlineFetchError message={t("wakuInfo.tenkai.fetchError")} /></li>;
-  const { exhibition } = row;
-  const exText =
-    exhibition.rank != null
-      ? t("wakuInfo.tenkai.exhibition", { rank: exhibition.rank, time: exhibition.time.toFixed(2) })
-      : exhibitionStatus === "failed"
-        ? "—"
-        : exhibitionStatus === "loading"
-          ? ""
-          : t("wakuInfo.tenkai.beforeExhibition");
   const total = row.wins.map((w) => w.count).reduce((a, b) => a + b, 0);
   return (
     <li className={`tenkai-row${row.reliable ? "" : " is-muted"}`} data-testid={`tenkai-row-${row.boat}`}>
@@ -126,10 +116,6 @@ function Row({ row, scale, exhibitionStatus, expectedStatus, t }) {
           {expectedStatus === "failed" && <p className="tenkai-note">{t("wakuInfo.tenkai.expectedError")}</p>}
         </>
       )}
-      <p className="tenkai-r3">
-        <span>{exText}</span>
-        {row.avgSt != null && <span>{t("wakuInfo.tenkai.avgSt", { st: fmt(row.avgSt, 2) })}</span>}
-      </p>
     </li>
   );
 }
@@ -174,7 +160,7 @@ export default function TenkaiMaterialsCard({ raceId, players, scopedBefore }) {
               <li className="tenkai-group"><span>{t("wakuInfo.tenkai.groupAttack")}<span className="tenkai-nowrap">{t("wakuInfo.tenkai.groupScale", { scale })}</span></span></li>
             )}
             {row.course === 1 && i === 0 && <li className="tenkai-group">{t("wakuInfo.tenkai.groupNige")}</li>}
-            <Row row={row} scale={scale} exhibitionStatus={exhibition.status} expectedStatus={expected.status} t={t} />
+            <Row row={row} scale={scale} expectedStatus={expected.status} t={t} />
           </Fragment>
         ))}
       </ul>

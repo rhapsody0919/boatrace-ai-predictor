@@ -3,6 +3,7 @@ import { isRaceBeforeTodayJST } from "../../utils/dateUtils";
 import Course1LossCard from "./Course1LossCard";
 import NigashiCard from "./NigashiCard";
 import NigeSimulationCard from "./NigeSimulationCard";
+import TenkaiMaterialsCard from "./TenkaiMaterialsCard";
 
 // 艇番は表・一覧の正の丸（BoatBadge、M 規則4）。選んだ札は共通の印 .ind-selected-chip（本文色の外側の線、M 規則3）。
 // 前は選んだ札だけ札全体を艇の色で塗り、艇番の丸を反対の白黒にしていた（BOA-693・BOA-703）
@@ -58,6 +59,7 @@ export function LowerCards({
     players.find((p) => Number(p.number) === 2 && p.racerId != null) ?? null;
   const raceIsPast = isRaceBeforeTodayJST(raceId);
   return (
+    <>
     <div className="race-split">
       <div className="race-split__main">
         {/* 1号艇の選手本人の1コースでの まくられ・差され（BOA-1331、spec §1.8）。選んだ艇・6艇の表の期間とは独立 */}
@@ -81,5 +83,8 @@ export function LowerCards({
         />
       </div>
     </div>
+    {/* 展開の材料（案A）。PC の下の3列は変えず、その下に全幅の1段（design: race-tenkai-materials/spec.md） */}
+    <TenkaiMaterialsCard raceId={raceId} players={players} scopedBefore={scopedBefore} />
+    </>
   );
 }
