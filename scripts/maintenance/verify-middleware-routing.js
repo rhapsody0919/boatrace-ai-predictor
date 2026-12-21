@@ -216,6 +216,8 @@ const SEARCH_BOT_UAS = {
   Applebot:
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)",
   DuckDuckBot: "DuckDuckBot/1.1; (+http://duckduckgo.com/duckduckbot.html)",
+  // 公式 https://crawler.exa.ai/ の UA（2026-12-20）。JS を動かす SPA でなく軽いページへ回す
+  ExaSearchBot: "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)",
   // BOA-899: Gemini Notebook の利用者起点の取得器。UA 全文は https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers（2026-11-02）
   "Google-GeminiNotebook":
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 (compatible; Google-GeminiNotebook; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-gemininotebook)",
@@ -468,6 +470,18 @@ await runMiddlewareRoutingScenes8({ BOT_UA, matchesMatcher, call, check, describ
 // ---- 後半の場面（verifyData/middleware-routing-scenes-2.js・middleware-routing-scenes-3.js） ----
 runMiddlewareRoutingScenes9({ BOT_UA, matchesMatcher, call, check, describe, SEARCH_BOT_UAS, NOT_SNAPSHOT_UAS, ORIGIN, BOT_PAGE_UAS, TODAY, RACE_ROUTES });
 await runMiddlewareRoutingScenes10({ GATE_TEST_RANGES, BOT_UA, HUMAN_UA, matchesMatcher, call, check, describe, ADMIN_PATHS, ORIGIN, BOT_PAGE_ROUTES, RACE_ROUTES });
+
+// ExaSearchBot（2026-12-20）: / は関数（bot-page）へ。別物の Exalead "Exabot" は SPA のまま
+console.log("[13] ExaSearchBot は bot-page へ回し、Exalead の Exabot は回さない");
+check(
+  "ExaSearchBot の / は /api/bot-page/top",
+  resolveSnapshotPath("/", "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)") ===
+    "/api/bot-page/top",
+);
+check(
+  "Exalead の Exabot の / は振り分けない",
+  resolveSnapshotPath("/", "Mozilla/5.0 (compatible; Exabot/3.0; +http://www.exabot.com/go/robot)") === null,
+);
 
 if (failures.length > 0) {
   console.error(`\nNG: ${failures.length}件失敗`);
