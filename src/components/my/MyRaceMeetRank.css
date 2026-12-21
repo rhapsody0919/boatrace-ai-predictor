@@ -1,0 +1,4 @@
+/* pc: 変えない（部品の枠の幅いっぱいの表で、PC の列の幅は /my の板の大きさが決める。元の今節タブの PC の2段は注記の段が右に付くだけ）。今節の順位表: 元の枠を外す。行は元では「下の詳細を選手に切り替える」押しボタンだが、/my に詳細は無いので、押せる見た目（›・「行をタップすると」）を外し押せなくする */
+.my-race-card > .rmt-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.my-race-card .rmt-compare .rmt-chev, .my-race-card .rmt-hint { display: none; }
+.my-race-card .rmt-compare tbody tr, .my-race-card .rmt-compare tbody .rmt-row-select { pointer-events: none; cursor: default; }
