@@ -5626,7 +5626,8 @@
         "discard": "Discard the reorder and remove changes? Changes you have not applied will not be saved (panels you added stay)",
         "done": "Board updated ({{summary}})",
         "conflict": "Changed elsewhere, so it cannot be undone",
-        "gripNote": "Press and hold ⠿ (on PC, just press) and drag up or down. With a keyboard, press Space on ⠿, then use ↑ ↓"
+        "gripNote": "Press and hold ⠿ and drag up or down (on PC, just press and drag)",
+        "gripKey": "With a keyboard, press Space on ⠿ to grab, then use ↑ ↓ to move"
       },
       "titleToday": "Add a panel to today's board",
       "openToday": "+ Add a panel",

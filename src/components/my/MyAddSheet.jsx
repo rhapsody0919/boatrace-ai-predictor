@@ -112,7 +112,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
           const cls = ["my-add-sheet__board-row", gone && "my-add-sheet__board-row--gone", drag?.key === k && "my-add-sheet__board-row--lifted"].filter(Boolean).join(" ");
           return (
             <li key={k} className={cls} data-key={k} data-row-key={k}>
-              <button type="button" className="my-add-sheet__grip" aria-label={t("myBoard.add.board.grip")} aria-describedby={`my-add-board-${i} my-add-board-help`}
+              <button type="button" className="my-add-sheet__grip" aria-label={t("myBoard.add.board.grip")} aria-describedby={`my-add-board-${i} my-add-board-key`}
                 aria-pressed={grabbed === k} {...gripProps(k, i)}>⠿</button>
               <span className="my-add-sheet__board-name" id={`my-add-board-${i}`} translate="no">{label(byKey.get(k))}</span>
               {gone && <small>{t("myBoard.add.board.willRemove")}</small>}
@@ -123,7 +123,8 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
           );
         })}
       </ol>
-      <p className="my-add-sheet__hint" id="my-add-board-help" role={holdHint ? "status" : undefined}>{t(holdHint ? "myBoard.toast.holdHint" : "myBoard.add.board.gripNote")}</p>
+      <span id="my-add-board-key" className="my-add-sheet__sr">{t("myBoard.add.board.gripKey")}</span>
+      <p className="my-add-sheet__hint" role={holdHint ? "status" : undefined}>{t(holdHint ? "myBoard.toast.holdHint" : "myBoard.add.board.gripNote")}</p>
     </section>
       {summary && (
         <div className="my-add-sheet__bar" role="group">
