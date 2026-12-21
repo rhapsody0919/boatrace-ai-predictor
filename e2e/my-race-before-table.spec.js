@@ -13,8 +13,8 @@ test("終わった 戸田 1R は6艇の列で展示タイム・展示ST・チル
   const part = page.getByTestId("my-race-before");
   await expect(part.locator("thead th")).toHaveCount(7); // 見出しの空きの1つ＋6艇
   for (const label of ["展示タイム", "展示ST", "チルト", "部品交換"]) {
-    await expect(part.locator("tbody th", { hasText: label })).toHaveCount(1);
+    await expect(part.locator(".drt-label-cell", { hasText: label })).toHaveCount(1);
   }
   // 体重・今節・展示と本番の合い方・展示進入の帯はこの部品に出さない（レース詳細・水面と進入の部品が持つ）
-  for (const label of ["調整重量", "今節", "展示進入"]) await expect(part.locator("tbody th", { hasText: label })).toHaveCount(0);
+  for (const label of ["調整重量", "今節", "展示進入"]) await expect(part.locator(".drt-label-cell", { hasText: label })).toHaveCount(0);
 });
