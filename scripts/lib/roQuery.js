@@ -91,6 +91,68 @@ export function checkRoUrl(url) {
   return parsed.toString();
 }
 
+/** 接続の確立（client.connect）を回し直す間隔。回し直しは最大この件数（2回）。 */
+export const CONNECT_RETRY_DELAYS_MS = [500, 1500];
+
+// 12/20 に出た3種。TLS の握手の途中で切られる／確立の途中で切られる、のどちらも pooler の側の一時の切断。
+const RETRYABLE_MESSAGES = [
+  "Client network socket disconnected before secure TLS connection was established",
+  "Connection terminated unexpectedly",
+];
+
+/**
+ * 接続の確立の失敗が、回し直してよい一時の切断か。認証・権限・SQL の失敗（pg の SQLSTATE 5桁の code）と
+ * 名前の解決・拒否・時間切れは回し直さない（設定の誤りで、繰り返しても通らない）。
+ * connect() の中だけで使う。問い合わせの途中の失敗には使わない。
+ * @param {unknown} e
+ */
+export function isRetryableConnectError(e) {
+  if (!(e instanceof Error)) return false;
+  const code = /** @type {{ code?: unknown }} */ (e).code;
+  if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) return false;
+  if (code === "ECONNRESET") return true;
+  return RETRYABLE_MESSAGES.some((m) => e.message.includes(m));
+}
+
+/**
+ * 接続の確立だけを回し直す。試行ごとに新しい client を作り、失敗した client は捨てる。
+ * @template {{ connect: () => Promise<unknown>, end: () => Promise<unknown> }} C
+ * @param {() => C} createClient
+ * @param {{ delaysMs?: number[], sleep?: (ms: number) => Promise<void>, onRetry?: (message: string) => void }} [options]
+ * @returns {Promise<C>}
+ */
+export async function connectWithRetry(
+  createClient,
+  {
+    delaysMs = CONNECT_RETRY_DELAYS_MS,
+    sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+    onRetry = () => {},
+  } = {},
+) {
+  for (let attempt = 1; ; attempt++) {
+    const client = createClient();
+    try {
+      await client.connect();
+      return client;
+    } catch (e) {
+      try {
+        await client.end();
+      } catch {
+        // 確立に失敗した client の後始末の失敗は、元のエラーを隠さないため捨てる
+      }
+      if (!isRetryableConnectError(e)) throw e;
+      const err = /** @type {Error} */ (e);
+      if (attempt > delaysMs.length) {
+        throw new Error(`${err.message}（接続を ${attempt} 回試した）`, {
+          cause: err,
+        });
+      }
+      onRetry(`接続に失敗（${err.message}）。${delaysMs[attempt - 1]}ms 後に回し直す（${attempt}/${delaysMs.length}）`);
+      await sleep(delaysMs[attempt - 1]);
+    }
+  }
+}
+
 /**
  * @param {{ query: (text: string) => Promise<{ rows: Record<string, unknown>[], fields?: { name: string }[] }> }} client
  * @param {string} sql
