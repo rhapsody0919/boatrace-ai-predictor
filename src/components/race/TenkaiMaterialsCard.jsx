@@ -116,12 +116,12 @@ function RaceRow({ race, t }) {
         </span>
       </div>
       <p className="tenkai-sub tenkai-race-sub">{t("wakuInfo.tenkai.raceSub")}</p>
+      <p className="tenkai-sub tenkai-race-sub">{t("wakuInfo.tenkai.raceMain")}</p>
       <p className="tenkai-value">
         <b>{runs(race.k2)}</b>
         <small>{t("wakuInfo.tenkai.pct", { pct: Math.round(race.rate2 * 100) })}</small>
       </p>
       <RaceBar rate={race.rate2 * 100} base={race.base2 * 100} cls="tenkai-track" ariaLabel={runs(race.k2)} t={t} />
-      <p className="tenkai-r2"><span>{t("wakuInfo.tenkai.raceMain")}</span></p>
       <div className="tenkai-mrow tenkai-inner">
         <span className="tenkai-mlabel">{t("wakuInfo.tenkai.raceInner", { count: race.k3.toLocaleString("en-US"), pct: Math.round(race.rate3 * 100) })}</span>
         <RaceBar rate={race.rate3 * 100} base={race.base3 * 100} cls="tenkai-mtrack" ariaLabel={runs(race.k3)} t={t} />
@@ -186,7 +186,9 @@ export default function TenkaiMaterialsCard({ raceId, players, scopedBefore }) {
     techniqueOrder: OFFICIAL_TECHNIQUE_ORDER,
   });
   const fromExhibition = racers.some((p) => !todayCourseOf(exRows, p.number).assumed);
-  const race = buildRaceRow(classesOf(players), raceCells);
+  // 欠場の艇がいるレースは段ごと出さない（表は6艇立ての回数で、艇の行は欠場を除くので、同じカードの中で食い違う）
+  const anyAbsent = Array.isArray(exRows) && exRows.some((r) => r.is_absent === true);
+  const race = anyAbsent ? null : buildRaceRow(classesOf(players), raceCells);
   const scale = groupScale(rows.filter((r) => r.course > 1 && r.records === "ready"));
   return (
     <section className="rwit-card tenkai-card" data-testid="tenkai-materials">

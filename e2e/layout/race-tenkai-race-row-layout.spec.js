@@ -26,6 +26,12 @@ test.describe("レイアウト: 展開の材料のレース単位の1段", () =>
     expect(overflow, "ページが横にはみ出さない").toBeLessThanOrEqual(0);
     const rowOverflow = await row.evaluate((e) => e.scrollWidth - e.clientWidth);
     expect(rowOverflow, "1段の中が横にはみ出さない").toBeLessThanOrEqual(0);
+    const textOrder = await row.evaluate((e) => {
+      const t = e.innerText;
+      return { event: t.indexOf("まくり・まくり差しで1着"), count: t.search(/[\d,]+レース中/) };
+    });
+    expect(textOrder.event, "何の回数かの文は数字より前").toBeGreaterThanOrEqual(0);
+    expect(textOrder.event, "何の回数かの文は数字より前").toBeLessThan(textOrder.count);
     const right = await row.evaluate((e) => ({ main: e.querySelector(".tenkai-track").getBoundingClientRect().right, inner: e.querySelector(".tenkai-mtrack").getBoundingClientRect().right }));
     expect(right.inner, "内数の溝の右端は主の溝の右端以内（字下げで右へはみ出さない）").toBeLessThanOrEqual(right.main + 1);
     const nameLines = await row.locator(".tenkai-name").evaluate((e) => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
