@@ -5630,7 +5630,7 @@
         "grip": "Reorder",
         "gripNote": "Press and hold ⠿ and drag up or down (on PC, just press and drag)",
         "gripKey": "With a keyboard, press Space on ⠿ to grab, then use ↑ ↓ to move",
-        "repackNote": "On confirm, the PC layout is repacked from the top left in this order. Panels you placed by hand lose their positions (sizes stay)",
+        "repackNote": "When you confirm, the board on PC is repacked from the top left in this order. Positions you set by dragging are lost (panel sizes stay the same)",
         "pcNote": "On PC, reorder on the board itself: drag a panel's ⠿ to where you want it. Resize with the bottom-right corner or ⋯."
       },
       "titleToday": "Add a panel to today's board",

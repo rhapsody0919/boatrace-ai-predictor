@@ -88,7 +88,7 @@ test("1440px: 置き場（pc）のあるボードで並べ替えて決定する�
   await page.mouse.down();
   await page.mouse.move(b.x + 60, b.y + b.height - 6, { steps: 6 });
   await page.mouse.up();
-  await expect(page.getByText("手で置いた位置は消える")).toBeVisible(); // 決める前に分かる
+  await expect(page.getByText("ドラッグで動かした場所は消える")).toBeVisible(); // 決める前に分かる
   await page.getByRole("button", { name: "決定" }).click();
   await expect(sheet(page)).toHaveCount(0);
   const items = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).items, KEY);
