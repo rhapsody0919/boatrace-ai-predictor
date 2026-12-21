@@ -1,4 +1,13 @@
-/* pc: 変えない（部品の枠の幅いっぱいの表で、PC の列の幅は /my の板の大きさが決める。元の今節タブの PC の2段は注記の段が右に付くだけ）。今節の順位表: 元の枠を外す。行は元では「下の詳細を選手に切り替える」押しボタンだが、/my に詳細は無いので、押せる見た目（›・「行をタップすると」）を外し押せなくする */
+/* pc: 対の2列（部品の幅が 960px 以上のとき表を左・注記を右。元の今節タブの .race-split は .race-tabs-panel の中でしか効かないので、/my では部品の幅で切り替える。visual-designer 12/21 P1）。今節の順位表: 元の枠を外す。行は元では「下の詳細を選手に切り替える」押しボタンだが、/my に詳細は無いので、押せる見た目（›・「行をタップすると」）を外し押せなくする */
 .my-race-card > .rmt-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .my-race-card .rmt-compare .rmt-chev, .my-race-card .rmt-hint { display: none; }
 .my-race-card .rmt-compare tbody tr, .my-race-card .rmt-compare tbody .rmt-row-select { pointer-events: none; cursor: default; }
+.my-meet-rank { container-type: inline-size; }
+@container (min-width: 960px) {
+  .my-meet-rank .race-split { display: grid; grid-template-columns: minmax(0, 640px) minmax(320px, 1fr); gap: var(--spacing-6); align-items: start; }
+  .my-meet-rank .race-split__side > :first-child { margin-top: 0; }
+}
+/* 375px: 前検の「6.72（21位）」は2行に折る（字を 13.6px に上げた分、元のタブより狭い枠にも収める） */
+@media (max-width: 1199px) {
+  .my-race-card .rmt-compare td.rmt-pretest { white-space: normal; word-break: keep-all; line-height: var(--line-height-tight); }
+}

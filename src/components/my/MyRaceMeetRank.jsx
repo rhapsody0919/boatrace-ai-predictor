@@ -33,7 +33,7 @@ function Loaded({ raceId, race, sortedPlayers, board }) {
   const model = { ...base, ...buildMeetModel(base) };
   const m = { ...model, markNotes: buildMarkNotes(model) };
   m.hasMarkNotes = m.markNotes.length > 0;
-  return <div className="race-meet-tab my-race-card" data-testid="my-race-meet-rank"><RaceMeetTabCompare m={m} /></div>;
+  return <div className="race-meet-tab my-race-card my-meet-rank" data-testid="my-race-meet-rank"><RaceMeetTabCompare m={m} /></div>;
 }
 
 /**
