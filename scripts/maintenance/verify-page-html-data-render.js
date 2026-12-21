@@ -73,8 +73,10 @@ assert.equal(injectRawBody(shell.replace('<div id="root"></div>', ""), body), nu
 assert.equal(injectRawBody(shell + '<div id="root"></div>', body), null, "#root が2つ");
 assert.equal(injectRawBody(html, body), null, "すでに本文がある");
 
-// 鍵: anon だけ（service_role の字を持たない）
-for (const f of ["pageHtmlData.js", "pageHtmlRender.js"]) {
-  assert.doesNotMatch(readFileSync(new URL(`../../api/_lib/${f}`, import.meta.url), "utf8"), /SERVICE_ROLE|service_role/i, `${f} は anon キーだけ`);
-}
+// 鍵: anon だけ（service_role の鍵だけがある環境では読めない＝使わない。送る鍵は anon）
+await bad(() => readPicksDay({ date: "2026-12-21", env: { SUPABASE_URL: "https://example.invalid", SUPABASE_SERVICE_ROLE_KEY: "service-test" }, fetchImpl: fakeFetch() }), /キーが無い/);
+const sent = [];
+await readPicksDay({ date: "2026-12-21", env, fetchImpl: async (url, init) => (sent.push(init.headers), { ok: true, status: 200, json: async () => [] }) });
+assert.equal(sent[0].apikey, "anon-test");
+assert.equal(sent[0].Authorization, "Bearer anon-test");
 console.log("verify-page-html-data-render: OK");
