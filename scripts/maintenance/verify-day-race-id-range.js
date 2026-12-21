@@ -72,6 +72,30 @@ await check("ホームズ: 出走・展示・オッズをその日の範囲で�
   for (const t of ["race_entries", "exhibition_data", "race_odds"]) assertDayRange(fake, t);
 });
 
+await check("ホームズ: 1日分が1000行を超えても出走・オッズを取り切る（全レースの予想が出る）", async () => {
+  // 170レース×6艇＝1020行。PostgREST の既定の上限（1000行）で切れると、最後のレースの艇が欠けて予想から落ちる
+  const races = Array.from({ length: 170 }, (_, i) => {
+    const venue = String(Math.floor(i / 12) + 1).padStart(2, "0");
+    const no = String((i % 12) + 1).padStart(2, "0");
+    return { race_id: `${DAY}-${venue}-${no}`, race_date: DAY, venue_code: Math.floor(i / 12) + 1, race_number: (i % 12) + 1, start_time: "10:00:00" };
+  });
+  const boats = races.flatMap((r) => [1, 2, 3, 4, 5, 6].map((b) => ({ race_id: r.race_id, boat_number: b })));
+  setFakeSupabase(
+    createFakeSupabase(
+      {
+        races,
+        race_entries: boats.map((e) => ({ ...e, player_name: "選手", grade: "B1", win_rate: 5, local_win_rate: 5, motor_2rate: 30, boat_2rate: 30 })),
+        exhibition_data: boats.map((e) => ({ ...e, exhibition_time: 6.8, start_timing: 0.15 })),
+        race_odds: races.map((r) => ({ race_id: r.race_id, captured_at: "2026-12-20T00:00:00Z", odds_win_1: 2, odds_win_2: 5, odds_win_3: 8, odds_win_4: 12, odds_win_5: 20, odds_win_6: 30 })),
+      },
+      { maxRows: 1000 },
+    ),
+  );
+  const { getSherlockPredictions } = await import("../../src/services/sherlockService.js");
+  const rows = await getSherlockPredictions(DAY);
+  assert.equal(rows.length, races.length, "1000行で切れて予想から落ちたレースがある");
+});
+
 await check("モリアーティ: 推奨をその日の範囲で引き、その日の行だけを返す", async () => {
   const fake = setFakeSupabase(
     createFakeSupabase({

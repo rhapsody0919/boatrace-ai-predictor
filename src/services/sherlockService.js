@@ -10,6 +10,7 @@
 import { supabase } from "./supabaseClient";
 import { makeRace } from "../pure/raceModel.js";
 import { addDaysIso } from "../pure/racerHistoryWindow.js";
+import { fetchAllPages } from "./fetchAllPages.js";
 import { predictRace } from "./sherlockModel";
 import model from "../../data/sherlock/model.json";
 
@@ -62,33 +63,45 @@ export function getSherlockModelInfo() {
 }
 
 // その日の行は race_id の範囲（その日以上・翌日未満）で引く。照合順序が en_US なので like '日付%' は索引の範囲にならず
-// 全体を濾す（race_odds で 763ms、範囲なら 55ms。2026-12-20 の statement timeout の候補、docs/issues/supabase-log-errors-2026-12-20.md）
+// 全体を濾す（race_odds で 763ms、範囲なら 55ms。2026-12-20 の statement timeout の候補、docs/issues/supabase-log-errors-2026-12-20.md）。
+// 1日分は出走・展示・オッズとも1000行を超えうる（2026-12-20 は出走・オッズとも1008行）ので、主キー順の .range() のページで取り切る
+function fetchDayRows(table, columns, targetDate, orders) {
+  return fetchAllPages((from, to) => {
+    let query = supabase
+      .from(table)
+      .select(columns)
+      .gte("race_id", targetDate)
+      .lt("race_id", addDaysIso(targetDate, 1));
+    for (const [col, ascending] of orders) query = query.order(col, { ascending });
+    return query.range(from, to);
+  }).then((data) => ({ data }));
+}
+
 function fetchDayTables(targetDate) {
   return Promise.all([
     supabase
       .from("races")
       .select("race_id, venue_code, race_number, start_time")
       .eq("race_date", targetDate),
-    supabase
-      .from("race_entries")
-      .select(
-        "race_id, boat_number, player_name, grade, win_rate, local_win_rate, motor_2rate, boat_2rate",
-      )
-      .gte("race_id", targetDate)
-      .lt("race_id", addDaysIso(targetDate, 1)),
-    supabase
-      .from("exhibition_data")
-      .select("race_id, boat_number, exhibition_time, start_timing")
-      .gte("race_id", targetDate)
-      .lt("race_id", addDaysIso(targetDate, 1)),
-    supabase
-      .from("race_odds")
-      .select(
-        "race_id, captured_at, odds_win_1, odds_win_2, odds_win_3, odds_win_4, odds_win_5, odds_win_6",
-      )
-      .gte("race_id", targetDate)
-      .lt("race_id", addDaysIso(targetDate, 1))
-      .order("captured_at", { ascending: false }),
+    fetchDayRows(
+      "race_entries",
+      "race_id, boat_number, player_name, grade, win_rate, local_win_rate, motor_2rate, boat_2rate",
+      targetDate,
+      [["race_id", true], ["boat_number", true]],
+    ),
+    fetchDayRows(
+      "exhibition_data",
+      "race_id, boat_number, exhibition_time, start_timing",
+      targetDate,
+      [["race_id", true], ["boat_number", true]],
+    ),
+    // レースごとに captured_at の新しい順（indexByRace が最初の行を最新として取る）
+    fetchDayRows(
+      "race_odds",
+      "race_id, captured_at, odds_win_1, odds_win_2, odds_win_3, odds_win_4, odds_win_5, odds_win_6",
+      targetDate,
+      [["race_id", true], ["captured_at", false]],
+    ),
   ]);
 }
 
