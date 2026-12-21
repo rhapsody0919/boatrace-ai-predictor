@@ -5502,7 +5502,12 @@
       "myRace_odds": "오즈(권종 전환)",
       "myRace_ai_finish": "착순 전망",
       "myRace_ai_firstSecond": "1착·2착 전망",
-      "myRace_ai_alert": "5번 보트, 6번 보트 알림"
+      "myRace_ai_alert": "5번 보트, 6번 보트 알림",
+      "myRace_nige_loss": "1번 보트가 추월·추격당하는 패턴",
+      "myRace_nige_sim": "도주 시뮬레이션",
+      "myRace_entry_course": "진입 비율·앞서기",
+      "myRace_venue_tendency": "경주장×코스 경향",
+      "myRace_pit_report": "피트 리포트"
     },
     "pageTitle": "마이 보드 | 용신 레이더",
     "title": "나만의 대시보드",
@@ -5643,7 +5648,8 @@
         "motor": "모터",
         "bet": "구매 조합",
         "course": "예상 코스(틀 그대로)",
-        "ai": "AI 예상"
+        "ai": "AI 예상",
+        "venue": "경주장·레이스 경향"
       },
       "group": {
         "today": "오늘",

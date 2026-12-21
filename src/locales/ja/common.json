@@ -5502,7 +5502,12 @@
       "myRace_odds": "オッズ（券種を切り替え）",
       "myRace_ai_finish": "着順の見込み",
       "myRace_ai_firstSecond": "1着・2着の見込み",
-      "myRace_ai_alert": "5号艇・6号艇アラート"
+      "myRace_ai_alert": "5号艇・6号艇アラート",
+      "myRace_nige_loss": "1号艇のまくられ・差され",
+      "myRace_nige_sim": "逃げシミュレーション",
+      "myRace_entry_course": "進入の割合・前付け",
+      "myRace_venue_tendency": "会場×枠番の傾向",
+      "myRace_pit_report": "ピットレポート"
     },
     "pageTitle": "マイボード | 龍神レーダー",
     "title": "自分だけのダッシュボード",
@@ -5643,7 +5648,8 @@
         "motor": "モーター",
         "bet": "買い目",
         "course": "想定コース（枠なり）",
-        "ai": "AI予想"
+        "ai": "AI予想",
+        "venue": "会場・レースの傾向"
       },
       "group": {
         "today": "今日",
