@@ -425,6 +425,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/outerAlertLiveModels.js` | 締切前の再予想（5・6号艇アラート、ADR-0117）の木7本（LightGBM の dump_model() の JSON）を、manifest の sha2… | compileVerified, liveModelsFrom, readLiveModelsDir, sha256 |
 | `scripts/lib/outputEscape.js` | XML のテキスト・引用符付き属性に使う。URL の連結後に呼ぶ。 | escapeXml, sanitizeLlmsLinkText |
 | `scripts/lib/ownerApprovalFind.js` | オーナーの言葉（質問カードの答えと、手で打った文）を、会話記録（jsonl）から読み出す純関数。 | parseApprovalRows, mentionsPr, filterRows, formatRow, scanTexts ほか1件 |
+| `scripts/lib/pageHtmlPurge.js` | /api/page-html の CDN の HTML を、入力が変わったときだけ札で捨てる（docs/design/raw-html-body/design.… | inputsFingerprint, decidePurge, readInputs, createPageHtmlPurgeRun, PURGE_TAG |
 | `scripts/lib/parametric-calibration.js` | — | solveLinear, PlattCalibrator, BetaCalibrator, OddsAwareCalibrator |
 | `scripts/lib/payoutCalculator.js` | 配当・回収率ユーティリティ | calculateRecoveryRate, getTrifectaKey, getTrioKey, calculateHitRate, payoutToRecoveryRate ほか1件 |
 | `scripts/lib/pcexpect/scrape.js` | 公式サイトのコンピュータ予想（pcexpect）の取得・解析・external_predictions への upsert（runForRaces）。 | buildUrl, fetchHtml, parsePcexpect, computePcexpectDigest, runForRaces |
@@ -905,4 +906,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 856 ファイル / export 4519 件。
+対象 857 ファイル / export 4524 件。

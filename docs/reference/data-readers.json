@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3915,
-    "filesWithAccess": 381,
-    "tableReaders": 1117,
+    "sourceFiles": 3918,
+    "filesWithAccess": 382,
+    "tableReaders": 1120,
     "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 350,
@@ -13758,6 +13758,15 @@
           ]
         },
         {
+          "ref": "scripts/lib/pageHtmlPurge.js:53",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "finish_mark",
+            "race_id"
+          ]
+        },
+        {
           "ref": "scripts/lib/raceResultPersist.js:124",
           "op": "select",
           "via": "helper:upsertChangedRows",
@@ -14013,6 +14022,7 @@
             "scripts/daily/generate-morning-digest.js:162",
             "scripts/lib/kfileSync.js:43",
             "scripts/lib/kfileSync.js:67",
+            "scripts/lib/pageHtmlPurge.js:53",
             "scripts/lib/raceResultFix.js:125",
             "scripts/maintenance/backfill-disqualified-finish-marks.js:212",
             "scripts/maintenance/backfill-start-timings.js:175",
@@ -14109,6 +14119,7 @@
           "readers": [
             "scripts/analysis/past-rate-check/poolContractRowChecks.mjs:65",
             "scripts/daily/generate-morning-digest.js:162",
+            "scripts/lib/pageHtmlPurge.js:53",
             "scripts/verification/verify-series-points-border.mjs:64",
             "scripts/verification/verify-series-points-needed.mjs:58",
             "src/services/meetQueries.js:111",
@@ -17125,6 +17136,16 @@
           "columns": []
         },
         {
+          "ref": "scripts/lib/pageHtmlPurge.js:52",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "cancellation_status",
+            "race_id",
+            "venue_code"
+          ]
+        },
+        {
           "ref": "scripts/lib/pitReportJob.js:157",
           "op": "select",
           "via": "client",
@@ -18393,6 +18414,7 @@
             "scripts/lib/inCautionHealth.js:137",
             "scripts/lib/morningDigestFetch.js:57",
             "scripts/lib/motorPretestRows.js:112",
+            "scripts/lib/pageHtmlPurge.js:52",
             "scripts/lib/pitReportJob.js:157",
             "scripts/lib/pitReportJob.js:232",
             "scripts/lib/pointRankRun.js:142",
@@ -18623,6 +18645,7 @@
             "scripts/generate-sitemap.js:70",
             "scripts/lib/morningDigestFetch.js:57",
             "scripts/lib/motorPretestRows.js:112",
+            "scripts/lib/pageHtmlPurge.js:52",
             "scripts/lib/raceSeriesLookup.js:174",
             "scripts/lib/raceStatusJob.js:91",
             "scripts/lib/snsMorningMaterial.js:67",
@@ -18904,6 +18927,7 @@
             "scripts/lib/analogyDispatch.js:94",
             "scripts/lib/inCautionHealth.js:137",
             "scripts/lib/motorPretestRows.js:112",
+            "scripts/lib/pageHtmlPurge.js:52",
             "scripts/lib/pointRankRun.js:142",
             "scripts/lib/raceCancellation.js:118",
             "scripts/lib/raceCancellation.js:149",
@@ -19819,6 +19843,7 @@
         "outcome_distribution_update",
         "outer_alert_dispatch",
         "outer_alert_live",
+        "page_html_purge",
         "pcexpect",
         "pit_reports",
         "point_rank",
@@ -20400,6 +20425,7 @@
         "outcome_distribution_update",
         "outer_alert_dispatch",
         "outer_alert_live",
+        "page_html_purge",
         "pcexpect",
         "pit_reports",
         "point_rank",
@@ -30895,6 +30921,28 @@
       }
     },
     {
+      "job": "page_html_purge",
+      "entry": "api/cron/page-html-purge.js",
+      "reachableFiles": 24,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
       "job": "pcexpect",
       "entry": "api/cron/pcexpect.js",
       "reachableFiles": 25,
@@ -32075,6 +32123,7 @@
       "name": "outer_alert_predictions",
       "refs": [
         "scripts/daily/generate-outer-alert.js:137",
+        "scripts/lib/pageHtmlPurge.js:51",
         "src/services/predictionQueries5.js:27",
         "src/services/predictionQueries5.js:96",
         "src/services/predictionQueries5.js:117",
