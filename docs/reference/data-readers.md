@@ -10,9 +10,9 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3886 |
+| 読んだファイル | 3887 |
 | 読み書きのあるファイル | 378 |
-| 表の読み手（箇所） | 1110 |
+| 表の読み手（箇所） | 1111 |
 | 表の書き手（箇所） | 226 |
 | RPC の呼び手（箇所） | 72 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 350 |
@@ -131,7 +131,7 @@
 | [venue_entry_course_stats](#t-venue_entry_course_stats) | table | service だけ | 0 | 1 | data_health_table_rows |  | comment_rank_raw, entry_course_stats |  |
 | [venue_grade_boat_stats](#t-venue_grade_boat_stats) | table | anon 可 | 3 | 1 | data_health_nightly_freshness |  |  |  |
 | [venue_motor_start_dates](#t-venue_motor_start_dates) | table | anon 可 | 5 | 1 |  |  | boatcast_motor_start |  |
-| [venue_motor_stats](#t-venue_motor_stats) | table | anon 可 | 5 | 1 | data_health_table_rows |  | venue_motor_stats |  |
+| [venue_motor_stats](#t-venue_motor_stats) | table | anon 可 | 6 | 1 | data_health_table_rows |  | venue_motor_stats |  |
 | [venue_rules](#t-venue_rules) | table | service だけ | 0 | 0 |  |  |  |  |
 | [venue_technique_period_stats](#t-venue_technique_period_stats) | table | anon 可 | 2 | 2 | data_health_nightly_freshness |  |  |  |
 | [venues](#t-venues) | table | anon 可 | 21 | 3 | data_health_nightly_freshness | update_venue_stats |  |  |
@@ -824,7 +824,7 @@
   - `src/services/meetQueries2.js:107` select [is_final_day, race_id, race_stage, race_title, series_day]
   - `src/services/meetQueries3.js:43` select [is_final_day, race_id, race_stage, race_title, series_day]
   - `src/services/motorQueries.js:205` select [is_final_day, race_id, series_day]
-  - `src/services/motorQueries3.js:282` select [race_id, race_stage]
+  - `src/services/motorQueries3.js:320` select [race_id, race_stage]
   - `src/services/motorQueries8.js:108` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:116` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:339` select(helper:fetchAllByIn)
@@ -974,8 +974,8 @@
   - `src/services/motorQueries.js:274` select [boat_number, motor_2rate, motor_3rate, motor_number, race_id]
   - `src/services/motorQueries2.js:123` select [boat_number, global_2rate, motor_number, race_id]
   - `src/services/motorQueries2.js:354` select [boat_number, grade, motor_number, player_name, race_id, racer_id]
-  - `src/services/motorQueries3.js:237` select [boat_number, grade, motor_2rate, motor_3rate, motor_number, player_name, race_id, racer_id]
-  - `src/services/motorQueries3.js:300` select [boat_number, motor_number, player_name, race_id, racer_id]
+  - `src/services/motorQueries3.js:275` select [boat_number, grade, motor_2rate, motor_3rate, motor_number, player_name, race_id, racer_id]
+  - `src/services/motorQueries3.js:338` select [boat_number, motor_number, player_name, race_id, racer_id]
   - `src/services/motorQueries4.js:160` select [motor_2rate, motor_number, player_name, race_id, racer_id]
   - `src/services/motorQueries5.js:38` select [?, motor_number, race_id]
   - `src/services/motorQueries7.js:83` select [motor_number, race_id, racer_id]
@@ -1293,7 +1293,7 @@
   - `src/services/meetQueries3.js:55` select [race_id, rank1, rank2, rank3, rank4, rank5, rank6]
   - `src/services/motorQueries2.js:142` select [race_id, rank1, rank2, rank3]
   - `src/services/motorQueries2.js:452` select [actual_course_1, actual_course_2, actual_course_3, actual_course_4, actual_course_5, actual_course_6, race_id, race_status, rank1, rank2, rank3, rank4, rank5, rank6]
-  - `src/services/motorQueries3.js:309` select [race_id, rank1]
+  - `src/services/motorQueries3.js:347` select [race_id, rank1]
   - `src/services/motorQueries5.js:53` select(helper:fetchAllByIn)
   - `src/services/motorQueries8.js:104` select(helper:fetchAllByIn)
   - `src/services/motorQueries9.js:62` select(helper:fetchAllByIn)
@@ -1719,7 +1719,7 @@
   - `src/services/meetQueries2.js:129` select(helper:fetchAllByIn)
   - `src/services/meetQueries3.js:50` select [cancellation_status, race_grade, race_id]
   - `src/services/motorQueries.js:112` select [race_date, race_id, venue_code]
-  - `src/services/motorQueries3.js:282` select(embed) [venue_code]
+  - `src/services/motorQueries3.js:320` select(embed) [venue_code]
   - `src/services/mycroftService.js:79` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/poirotService.js:49` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/predictionQueries5.js:61` select(helper:fetchAllByIn)
@@ -2354,12 +2354,13 @@
 - 本体で読む RPC: data_health_table_rows
 - 取得のジョブ: venue_motor_stats
 - 写しに無い列の名前（埋め込みの別名・JSON のキー・誤りのどれか）: race_id
-- 読み手（5）: 
+- 読み手（6）: 
   - `scripts/lib/morningDigestFetch.js:120` select [motor_number, race_count, scraped_date, venue_code]
   - `scripts/maintenance/verify-sb-relay.js:144` rest(rest) [race_id] （検査）
-  - `src/services/motorQueries3.js:55` select [*, motor_number, scraped_date, venue_code]
-  - `src/services/motorQueries3.js:365` select [scraped_date, venue_code]
-  - `src/services/motorQueries3.js:375` select [accident_rate, championship_count, final_count, motor_number, race_count, scraped_date, stats_period_end, top2_rate, top3_rate, venue_code, win_rate]
+  - `src/services/motorQueries3.js:110` select [scraped_date, venue_code]
+  - `src/services/motorQueries3.js:120` select [*, scraped_date, venue_code]
+  - `src/services/motorQueries3.js:403` select [scraped_date, venue_code]
+  - `src/services/motorQueries3.js:413` select [accident_rate, championship_count, final_count, motor_number, race_count, scraped_date, stats_period_end, top2_rate, top3_rate, venue_code, win_rate]
 - 書き手（1）: 
   - `scripts/lib/venueMotorStats/scrape.js:123` upsert [?]
 - 列: 列の分からない読み手（`select("*")`・部品の呼び出し・名前の文字列・列を書いていない外の読み手）があるので、名指しの無い列も読まれうる
