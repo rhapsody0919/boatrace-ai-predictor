@@ -25,7 +25,8 @@ register(`data:text/javascript,${encodeURIComponent(JSON_HOOK)}`);
 installLocalStorage();
 
 const DAY = "2026-12-20";
-const ids = ["2026-12-19-01-12", "2026-12-20-01-01", "2026-12-20-24-12", "2026-12-21-01-01"];
+// 境の行: 前日の最終レース・当日の先頭と最終・翌日の先頭（gte↔gt・lt↔lte・日付の±1 の誤りで混ざる・抜ける）
+const ids = ["2026-12-19-24-12", "2026-12-20-01-01", "2026-12-20-24-12", "2026-12-21-01-01"];
 const inDay = ids.filter((id) => id.startsWith(`${DAY}-`));
 
 // race_id の絞りに like が無く、その日以上・翌日未満の範囲であること
@@ -58,18 +59,31 @@ async function check(label, fn) {
   }
 }
 
-await check("ホームズ: 出走・展示・オッズをその日の範囲で引く", async () => {
-  const fake = setFakeSupabase(
-    createFakeSupabase({
-      races: [],
-      race_entries: ids.map((race_id) => ({ race_id, boat_number: 1 })),
-      exhibition_data: ids.map((race_id) => ({ race_id, boat_number: 1 })),
-      race_odds: ids.map((race_id) => ({ race_id, captured_at: "2026-12-20T00:00:00Z" })),
-    }),
-  );
+// 1レース6艇の行（ホームズの予想が組める最小の形）
+const raceRow = (race_id) => ({
+  race_id,
+  race_date: race_id.slice(0, 10),
+  venue_code: Number(race_id.slice(11, 13)),
+  race_number: Number(race_id.slice(14, 16)),
+  start_time: "10:00:00",
+});
+const boatsOf = (race_id) => [1, 2, 3, 4, 5, 6].map((boat_number) => ({ race_id, boat_number }));
+const dayTables = (raceIds) => {
+  const boats = raceIds.flatMap(boatsOf);
+  return {
+    races: raceIds.map(raceRow),
+    race_entries: boats.map((e) => ({ ...e, player_name: "選手", grade: "B1", win_rate: 5, local_win_rate: 5, motor_2rate: 30, boat_2rate: 30 })),
+    exhibition_data: boats.map((e) => ({ ...e, exhibition_time: 6.8, start_timing: 0.15 })),
+    race_odds: raceIds.map((race_id) => ({ race_id, captured_at: "2026-12-20T00:00:00Z", odds_win_1: 2, odds_win_2: 5, odds_win_3: 8, odds_win_4: 12, odds_win_5: 20, odds_win_6: 30 })),
+  };
+};
+
+await check("ホームズ: 出走・展示・オッズをその日の範囲で引き、その日のレースだけを返す", async () => {
+  const fake = setFakeSupabase(createFakeSupabase(dayTables(ids)));
   const { getSherlockPredictions } = await import("../../src/services/sherlockService.js");
-  await getSherlockPredictions(DAY);
+  const rows = await getSherlockPredictions(DAY);
   for (const t of ["race_entries", "exhibition_data", "race_odds"]) assertDayRange(fake, t);
+  assert.deepEqual(rows.map((r) => r.raceId).sort(), inDay);
 });
 
 await check("ホームズ: 1日分が1000行を超えても出走・オッズを取り切る（全レースの予想が出る）", async () => {
@@ -96,25 +110,47 @@ await check("ホームズ: 1日分が1000行を超えても出走・オッズを
   assert.equal(rows.length, races.length, "1000行で切れて予想から落ちたレースがある");
 });
 
-await check("モリアーティ: 推奨をその日の範囲で引き、その日の行だけを返す", async () => {
+await check("モリアーティ: 推奨をその日の範囲で引き、その日の行だけを表示の形で返す", async () => {
+  const rec = (race_id, expected_value, extra = {}) => ({
+    race_id,
+    model_id: "moriarty",
+    recommendation: "bet",
+    expected_value,
+    bet_fraction: 0.01,
+    actual_hit: null,
+    actual_payout: null,
+    reasons: [],
+    ...extra,
+  });
   const fake = setFakeSupabase(
     createFakeSupabase({
-      bet_recommendations: ids.map((race_id) => ({
-        race_id,
-        model_id: "moriarty",
-        recommendation: "bet",
-        expected_value: 1.2,
-        bet_fraction: 0.01,
-        actual_hit: null,
-        actual_payout: null,
-        reasons: [],
-      })),
+      bet_recommendations: [
+        rec("2026-12-19-24-12", 1.9),
+        rec("2026-12-20-01-01", 1.1, {
+          reasons: { bet_type: "win", boat_number: 1, calibrated_probability: 0.25, odds: 4.2, based_on_model: "standard" },
+        }),
+        rec("2026-12-20-24-12", 1.5, { reasons: { bet_type: "trifecta", combo: "1-2-3", based_on_model: "upsetFocus" } }),
+        rec("2026-12-20-12-05", 9.9, { recommendation: "skip" }),
+        rec("2026-12-20-12-06", 9.8, { model_id: "standard" }),
+        rec("2026-12-21-01-01", 1.8),
+      ],
     }),
   );
   const { getMoriartyRecommendations } = await import("../../src/services/moriartyService.js");
   const rows = await getMoriartyRecommendations(DAY);
   assertDayRange(fake, "bet_recommendations");
-  assert.deepEqual(rows.map((r) => r.race_id).sort(), inDay);
+  const base = { bet_fraction: 0.01, actual_hit: null, actual_payout: null };
+  assert.deepEqual(rows, [
+    { race_id: "2026-12-20-24-12", venue: "大村", race_no: 12, expected_value: 1.5, ...base, reasons: ["3連単 1-2-3", "ベース: 穴狙い"] },
+    {
+      race_id: "2026-12-20-01-01",
+      venue: "桐生",
+      race_no: 1,
+      expected_value: 1.1,
+      ...base,
+      reasons: ["単勝 1号艇", "補正的中確率 25.0%", "取得時オッズ 4.2倍", "ベース: スタンダード"],
+    },
+  ]);
 });
 
 if (failures > 0) process.exit(1);
