@@ -233,6 +233,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/pure/morningMaterial.js` | 毎朝の /today の X 投稿（docs/design/morning-post-rebuild）の材料の形と、材料から選ぶ部品（純関数）。 | topCaution, alertsShown, monthsSince, rookiesShown, isAfter ほか1件 |
 | `scripts/lib/pure/morningPost.js` | 毎朝の /today の X 投稿の本文（docs/design/morning-post-rebuild/spec.md「本文」、純関数）。 | cheerOf, buildMorningPost, CHEERS, CHEER_EPOCH, MORNING_DISCLAIMER |
 | `scripts/lib/pure/morningPostType.js` | 毎朝の /today の X 投稿の型の選び方（docs/design/morning-post-rebuild/spec.md「型の選び方」、純関数）。 | daysBefore, bigFinal, chooseMorningType, MORNING_FINAL_KINDS, MORNING_HISTORY_DAYS ほか1件 |
+| `scripts/lib/pure/morningViews.js` | 毎朝の X 投稿の画像の view（morningImageA.js・morningImageB.js の *Html が受ける形）を、材料（morningMa… | alertBoatOf, sheetViewOf, answerViewOf, rookiesViewOf, finalViewOf |
 
 ## scripts/lib — バッチ・取得・集計の共通ロジック
 
@@ -896,4 +897,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 847 ファイル / export 4493 件。
+対象 848 ファイル / export 4498 件。
