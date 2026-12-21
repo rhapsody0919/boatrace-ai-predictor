@@ -23,6 +23,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/aiPredictionLive.js` | /ai-prediction の「公開後の実績」の材料。設計: docs/design/ai-prediction-page/spec.md §4・「案Bの承認… | wilson95, pastRates, liveSummary, LIVE_MIN_DAYS, LIVE_MIN_N ほか1件 |
 | `src/pure/aiPredictionPage.js` | /ai-prediction（AI予想の仕組みと成績）の固定の節の材料。設計: docs/design/ai-prediction-page/spec.md | backtestRows, AI_PREDICTION_ENTRY, AI_PREDICTION_TITLE, AI_PREDICTION_DESCRIPTION, AI_PREDICTION_LINES ほか4件 |
 | `src/pure/aiPredictionPicksView.js` | /ai-prediction の「当たった割合」の表の材料（outer_alert_daily.picks の日ごとの件数を足し、行を作る）。 | picksView, MIN_N, pctOf |
+| `src/pure/aiPredictionTodayFocus.js` | /ai-prediction の「今日の注目」: AI予想タブで1着の見込みが高いレースの上位N件（承認モック 12/18 の「今日の注目」）。 | focusPicks |
 | `src/pure/aiTabPicks.js` | AI予想タブの朝の見込みが、実際にどのくらい当たったかの日ごとの件数（outer_alert_daily.picks。docs/design/ai-predic… | emptyPicks, binOf, picksOfDay, sumPicks, PICKS_VERSION ほか2件 |
 | `src/pure/allVenuesBoard.js` | 全国・全場の表（/winning-technique のタブ、候補④。docs/design/wt-all-venues-board/spec.md）の集計。 | buildOutcomeBoard, buildTechniqueBoard |
 | `src/pure/analogyAggregate.js` | アナロジー・ファインダー v16 の類似レース・展開シナリオの集計（BOA-271 spec FR-B・FR-C）。純粋関数。 | sliderSteps, defaultStepIndex, normalizeNeighbor, similarSlice, aggregateNeighbors ほか22件 |
@@ -900,4 +901,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 851 ファイル / export 4508 件。
+対象 852 ファイル / export 4509 件。

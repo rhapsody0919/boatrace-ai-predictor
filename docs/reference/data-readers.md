@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3894 |
+| 読んだファイル | 3897 |
 | 読み書きのあるファイル | 381 |
 | 表の読み手（箇所） | 1117 |
 | 表の書き手（箇所） | 226 |
@@ -988,8 +988,8 @@
   - `src/services/mycroftService.js:83` select [boat_number, player_name, race_id]
   - `src/services/predictionQueries5.js:63` select(helper:fetchAllByIn)
   - `src/services/predictionQueries5.js:144` select(helper:fetchAllByIn)
-  - `src/services/predictionQueries5.js:161` select(helper:fetchAllByIn)
-  - `src/services/predictionQueries5.js:247` select(helper:fetchAllByIn)
+  - `src/services/predictionQueries5.js:162` select(helper:fetchAllByIn)
+  - `src/services/predictionQueries5.js:248` select(helper:fetchAllByIn)
   - `src/services/raceQueries.js:145` select [boat_number, f_count, global_2rate, global_3rate, l_count, local_2rate, local_3rate, local_win_rate, race_id, win_rate]
   - `src/services/raceQueries.js:170` select [boat_number, local_win_rate, player_name, race_id, racer_id, win_rate]
   - `src/services/raceQueries.js:191` select [race_id, racer_id, win_rate]
@@ -1302,7 +1302,7 @@
   - `src/services/motorQueries9.js:62` select(helper:fetchAllByIn)
   - `src/services/predictionQueries5.js:64` select(helper:fetchAllByIn)
   - `src/services/predictionQueries5.js:125` select(helper:fetchAllByIn)
-  - `src/services/predictionQueries5.js:248` select(helper:fetchAllByIn)
+  - `src/services/predictionQueries5.js:249` select(helper:fetchAllByIn)
   - `src/services/raceQueries.js:85` select(helper:fetchAllByIn)
   - `src/services/raceQueries3.js:126` select [race_id, race_status, rank1, rank2, rank3, winning_technique]
   - `src/services/raceQueries3.js:255` select(helper:fetchAllByIn)
@@ -1729,7 +1729,7 @@
   - `src/services/poirotService.js:49` select [race_date, race_id, race_number, start_time, venue_code]
   - `src/services/predictionQueries5.js:61` select(helper:fetchAllByIn)
   - `src/services/predictionQueries5.js:123` select(helper:fetchAllByIn)
-  - `src/services/predictionQueries5.js:246` select(helper:fetchAllByIn)
+  - `src/services/predictionQueries5.js:247` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:53` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:182` select(helper:fetchAllByIn)
   - `src/services/racerQueries2.js:320` select(helper:fetchAllByIn)
@@ -2478,7 +2478,7 @@
 - table `kb_archive_extra`: `scripts/lib/beforeinfoBackfill/io.js:48`, `scripts/lib/boatcast/oritenBackfillIo.js:76`, `scripts/lib/boatcast/oritenBackfillIo.js:93`
 - table `outer_alert_daily`: `scripts/daily/generate-rookie-daily.js:245`, `scripts/daily/generate-rookie-daily.js:246`, `scripts/daily/generate-rookie-daily.js:263`, `scripts/daily/generate-rookie-daily.js:266`, `scripts/maintenance/backfill-outer-alert-nonrookie-base.js:47` ほか7
 - table `outer_alert_live`: `scripts/lib/outerAlertLive.js:66`
-- table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:137`, `src/services/predictionQueries5.js:27`, `src/services/predictionQueries5.js:96`, `src/services/predictionQueries5.js:117`, `src/services/predictionQueries5.js:189`
+- table `outer_alert_predictions`: `scripts/daily/generate-outer-alert.js:137`, `src/services/predictionQueries5.js:27`, `src/services/predictionQueries5.js:96`, `src/services/predictionQueries5.js:117`, `src/services/predictionQueries5.js:190`
 - table `race_facts`: `scripts/daily/calculate-venue-grade-stats.js:196`, `scripts/lib/beforeinfoBackfill/io.js:33`, `scripts/lib/boatcast/oritenBackfillIo.js:42`, `scripts/lib/raceFactsWrite.js:33`, `scripts/lib/raceresultBackfill/io.js:55` ほか1
 - table `race_result_weather`: `scripts/lib/raceresultBackfill/io.js:38`, `scripts/lib/raceresultBackfill/io.js:47`
 - table `racer_career_meta`: `scripts/lib/racerCareerDb.js:118`, `scripts/lib/racerCareerJob.js:177`, `scripts/lib/racerCareerJob.js:226`
@@ -2486,7 +2486,7 @@
 - table `racer_sex`: `scripts/lib/racerSexRows.js:61`, `scripts/lib/racerSexRows.js:97`
 - table `racer_st_ranking`: `src/services/racerQueries9.js:64`
 - table `racer_term_stats`: `src/services/racerQueries11.js:56`, `src/services/racerQueries7.js:86`
-- table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:226`, `scripts/daily/generate-rookie-daily.js:230`, `src/services/predictionQueries5.js:211`, `src/services/predictionQueries5.js:230`
+- table `rookie_daily`: `scripts/daily/generate-rookie-daily.js:226`, `scripts/daily/generate-rookie-daily.js:230`, `src/services/predictionQueries5.js:212`, `src/services/predictionQueries5.js:231`
 - table `rookie_milestones`: `scripts/daily/generate-rookie-daily.js:210`, `scripts/daily/generate-rookie-daily.js:214`, `scripts/maintenance/backfill-rookie-milestones.js:31`
 - table `run_facts`: `scripts/lib/raceFactsWrite.js:29`, `scripts/lib/racerStRankingJob.js:90`
 - table `site_feedback`: `src/services/analogyFeedback.js:35`
