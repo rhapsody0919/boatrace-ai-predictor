@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3888,
-    "filesWithAccess": 378,
-    "tableReaders": 1111,
+    "sourceFiles": 3891,
+    "filesWithAccess": 379,
+    "tableReaders": 1112,
     "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 350,
@@ -20561,7 +20561,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/snsTodayPlannerStore.js:106",
+          "ref": "scripts/lib/snsTodayPlannerStore.js:109",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -20682,7 +20682,7 @@
             "api/_lib/snsXSendStore.js:152",
             "scripts/lib/snsAutoPlanRunnerStore.js:77",
             "scripts/lib/snsSendRunner.js:206",
-            "scripts/lib/snsTodayPlannerStore.js:106",
+            "scripts/lib/snsTodayPlannerStore.js:109",
             "scripts/sns/push-upset-win-short.js:103",
             "scripts/sns/push-upset-win-short.js:115",
             "scripts/sns/pushFinalsImageStore.js:59",
@@ -20703,7 +20703,7 @@
             "api/_lib/snsXSendStore.js:152",
             "scripts/lib/snsAutoPlanRunnerStore.js:77",
             "scripts/lib/snsSendRunner.js:206",
-            "scripts/lib/snsTodayPlannerStore.js:106",
+            "scripts/lib/snsTodayPlannerStore.js:109",
             "scripts/sns/push-upset-win-short.js:103",
             "scripts/sns/push-upset-win-short.js:115",
             "scripts/sns/pushFinalsImageStore.js:59",
@@ -20723,7 +20723,7 @@
             "api/_lib/snsXSendStore.js:152",
             "scripts/lib/snsAutoPlanRunnerStore.js:77",
             "scripts/lib/snsSendRunner.js:206",
-            "scripts/lib/snsTodayPlannerStore.js:106",
+            "scripts/lib/snsTodayPlannerStore.js:109",
             "scripts/sns/push-upset-win-short.js:103",
             "scripts/sns/push-upset-win-short.js:115",
             "scripts/sns/pushFinalsImageStore.js:59",
@@ -20760,7 +20760,7 @@
         "auto_approver_id": {
           "readers": [
             "scripts/lib/snsAutoPlanRunnerStore.js:77",
-            "scripts/lib/snsTodayPlannerStore.js:106",
+            "scripts/lib/snsTodayPlannerStore.js:109",
             "scripts/sns/push-upset-win-short.js:103",
             "scripts/sns/push-upset-win-short.js:115",
             "scripts/sns/pushFinalsImageStore.js:59",
@@ -20977,7 +20977,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/snsTodayPlannerStore.js:48",
+          "ref": "scripts/lib/snsTodayPlannerStore.js:49",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -21103,7 +21103,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/snsTodayPlannerStore.js:115",
+          "ref": "scripts/lib/snsTodayPlannerStore.js:118",
           "op": "update",
           "via": "rest",
           "columns": [
@@ -21149,8 +21149,8 @@
             "api/_lib/snsClaimCheckReaders.js:264",
             "api/_lib/snsClaimCheckReaders.js:310",
             "scripts/lib/snsAutoPlanRunnerStore.js:102",
-            "scripts/lib/snsTodayPlannerStore.js:115",
-            "scripts/lib/snsTodayPlannerStore.js:48",
+            "scripts/lib/snsTodayPlannerStore.js:118",
+            "scripts/lib/snsTodayPlannerStore.js:49",
             "scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:294",
             "scripts/sns/push-upset-win-short.js:122",
             "scripts/sns/pushFinalsImageStore.js:174",
@@ -21215,7 +21215,7 @@
             "api/_lib/snsClaimCheckReaders.js:308",
             "api/_lib/snsClaimCheckReaders.js:310",
             "scripts/lib/snsAutoPlanRunnerStore.js:64",
-            "scripts/lib/snsTodayPlannerStore.js:48",
+            "scripts/lib/snsTodayPlannerStore.js:49",
             "scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:270",
             "scripts/sns/push-upset-win-short.js:122",
             "scripts/sns/pushFinalsImageStore.js:88",
@@ -21256,8 +21256,8 @@
             "api/_lib/snsClaimCheckReaders.js:264",
             "api/_lib/snsClaimCheckReaders.js:310",
             "scripts/lib/snsAutoPlanRunnerStore.js:102",
-            "scripts/lib/snsTodayPlannerStore.js:115",
-            "scripts/lib/snsTodayPlannerStore.js:48",
+            "scripts/lib/snsTodayPlannerStore.js:118",
+            "scripts/lib/snsTodayPlannerStore.js:49",
             "scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:294",
             "scripts/sns/push-upset-win-short.js:122",
             "scripts/sns/pushFinalsImageStore.js:174",
@@ -21349,7 +21349,7 @@
             "api/_lib/snsClaimCheckReaders.js:264",
             "api/_lib/snsClaimCheckReaders.js:308",
             "api/_lib/snsClaimCheckReaders.js:310",
-            "scripts/lib/snsTodayPlannerStore.js:48",
+            "scripts/lib/snsTodayPlannerStore.js:49",
             "scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:270",
             "scripts/sns/push-upset-win-short.js:122",
             "scripts/sns/pushFinalsImageStore.js:88",
@@ -21370,7 +21370,7 @@
             "api/_lib/snsClaimCheckReaders.js:195",
             "api/_lib/snsClaimCheckReaders.js:261",
             "api/_lib/snsClaimCheckReaders.js:308",
-            "scripts/lib/snsTodayPlannerStore.js:48",
+            "scripts/lib/snsTodayPlannerStore.js:49",
             "scripts/sns/push-upset-win-short.js:122",
             "scripts/sns/pushFinalsImageStore.js:88",
             "scripts/sns/pushFullPictureStore.js:109",
@@ -22175,7 +22175,19 @@
           ]
         },
         {
-          "ref": "scripts/lib/snsTodayPlannerStore.js:45",
+          "ref": "scripts/lib/snsMorningHistory.js:10",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "format",
+            "id",
+            "send_lane",
+            "source_data",
+            "status"
+          ]
+        },
+        {
+          "ref": "scripts/lib/snsTodayPlannerStore.js:46",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -22357,7 +22369,7 @@
           ]
         },
         {
-          "ref": "scripts/lib/snsTodayPlannerStore.js:92",
+          "ref": "scripts/lib/snsTodayPlannerStore.js:95",
           "op": "update",
           "via": "rest",
           "columns": [
@@ -22435,8 +22447,9 @@
             "scripts/lib/snsDailyRunnerStore.js:65",
             "scripts/lib/snsDailyRunnerStore.js:68",
             "scripts/lib/snsMetricsRunnerStore.js:62",
-            "scripts/lib/snsTodayPlannerStore.js:45",
-            "scripts/lib/snsTodayPlannerStore.js:92",
+            "scripts/lib/snsMorningHistory.js:10",
+            "scripts/lib/snsTodayPlannerStore.js:46",
+            "scripts/lib/snsTodayPlannerStore.js:95",
             "scripts/maintenance/verify-data-readers.js:179",
             "scripts/maintenance/verify-data-readers.js:201",
             "scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:298",
@@ -22498,7 +22511,8 @@
             "scripts/lib/snsDailyRunnerStore.js:60",
             "scripts/lib/snsDailyRunnerStore.js:65",
             "scripts/lib/snsMetricsRunnerStore.js:62",
-            "scripts/lib/snsTodayPlannerStore.js:45",
+            "scripts/lib/snsMorningHistory.js:10",
+            "scripts/lib/snsTodayPlannerStore.js:46",
             "scripts/maintenance/verifyData/sns-daily-runner-scenes-3.js:90",
             "scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:263",
             "scripts/sns/delete-x-post.js:123",
@@ -22576,8 +22590,9 @@
             "scripts/lib/snsAutoPlanRunnerStore.js:61",
             "scripts/lib/snsAutoPlanRunnerStore.js:85",
             "scripts/lib/snsMetricsRunnerStore.js:62",
-            "scripts/lib/snsTodayPlannerStore.js:45",
-            "scripts/lib/snsTodayPlannerStore.js:92",
+            "scripts/lib/snsMorningHistory.js:10",
+            "scripts/lib/snsTodayPlannerStore.js:46",
+            "scripts/lib/snsTodayPlannerStore.js:95",
             "scripts/maintenance/verify-data-readers.js:179",
             "scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:298",
             "scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:287",
@@ -22662,7 +22677,8 @@
             "api/_lib/snsXSendStore.js:73",
             "scripts/lib/snsAutoPlanRunnerStore.js:61",
             "scripts/lib/snsDailyRunnerStore.js:60",
-            "scripts/lib/snsTodayPlannerStore.js:45",
+            "scripts/lib/snsMorningHistory.js:10",
+            "scripts/lib/snsTodayPlannerStore.js:46",
             "scripts/sns/delete-x-post.js:123",
             "scripts/sns/pushFullPictureStore.js:115",
             "scripts/sns/today-picks.js:98"
@@ -22947,7 +22963,8 @@
         },
         "send_lane": {
           "readers": [
-            "scripts/lib/snsTodayPlannerStore.js:45",
+            "scripts/lib/snsMorningHistory.js:10",
+            "scripts/lib/snsTodayPlannerStore.js:46",
             "scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:263",
             "scripts/sns/today-picks.js:98"
           ],
@@ -23930,7 +23947,7 @@
       },
       "readers": [
         {
-          "ref": "scripts/lib/snsTodayPlannerStore.js:79",
+          "ref": "scripts/lib/snsTodayPlannerStore.js:80",
           "op": "rest",
           "via": "rest",
           "columns": [
@@ -23975,7 +23992,7 @@
       "columns": {
         "day": {
           "readers": [
-            "scripts/lib/snsTodayPlannerStore.js:79",
+            "scripts/lib/snsTodayPlannerStore.js:80",
             "scripts/maintenance/verify-sns-today-variants.js:358",
             "scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:280",
             "scripts/sns/push-today-types.js:104"
@@ -23985,7 +24002,7 @@
         },
         "type_id": {
           "readers": [
-            "scripts/lib/snsTodayPlannerStore.js:79",
+            "scripts/lib/snsTodayPlannerStore.js:80",
             "scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:280"
           ],
           "writers": [],
@@ -23993,7 +24010,7 @@
         },
         "post": {
           "readers": [
-            "scripts/lib/snsTodayPlannerStore.js:79",
+            "scripts/lib/snsTodayPlannerStore.js:80",
             "scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:280"
           ],
           "writers": [],
@@ -28234,7 +28251,7 @@
           "via": "rest"
         },
         {
-          "ref": "scripts/lib/snsTodayPlannerStore.js:110",
+          "ref": "scripts/lib/snsTodayPlannerStore.js:113",
           "via": "rest"
         },
         {
@@ -31589,7 +31606,7 @@
     {
       "job": "sns_auto_plan",
       "entry": "api/cron/sns-auto-plan.js",
-      "reachableFiles": 156,
+      "reachableFiles": 157,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31608,12 +31625,12 @@
         ],
         "sns_auto_send_items": [
           "scripts/lib/snsAutoPlanRunnerStore.js:102",
-          "scripts/lib/snsTodayPlannerStore.js:115"
+          "scripts/lib/snsTodayPlannerStore.js:118"
         ],
         "sns_drafts": [
           "api/_lib/snsHubHelpers.js:135",
           "scripts/lib/snsAutoPlanRunnerStore.js:112",
-          "scripts/lib/snsTodayPlannerStore.js:92"
+          "scripts/lib/snsTodayPlannerStore.js:95"
         ],
         "sns_post_tracking": [
           "scripts/lib/snsPostTracking.js:76"
