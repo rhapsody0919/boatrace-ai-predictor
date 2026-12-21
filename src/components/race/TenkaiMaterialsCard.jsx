@@ -105,7 +105,7 @@ function RaceBar({ rate, base, cls, ariaLabel, t }) {
 }
 
 // 枠番ごとの級の組み合わせが同じだった過去のレースで、外の艇がまくり・まくり差しで1着になった回数（事実の k/n。縦線は同じ表の全体の率）
-function RaceRow({ race, t }) {
+function RaceRow({ race, reordered, t }) {
   const [c2, c1, a] = race.key.split("|");
   const runs = (count) => t("wakuInfo.tenkai.raceRuns", { n: race.n.toLocaleString("en-US"), count: count.toLocaleString("en-US") });
   return (
@@ -126,6 +126,7 @@ function RaceRow({ race, t }) {
         <span className="tenkai-mlabel">{t("wakuInfo.tenkai.raceInner", { n: race.n.toLocaleString("en-US"), count: race.k3.toLocaleString("en-US"), pct: Math.round(race.rate3 * 100) })}</span>
         <RaceBar rate={race.rate3 * 100} base={race.base3 * 100} cls="tenkai-mtrack" ariaLabel={runs(race.k3)} t={t} />
       </div>
+      {reordered && <p className="tenkai-sub tenkai-race-sub">{t("wakuInfo.tenkai.raceAssumed")}</p>}
     </li>
   );
 }
@@ -217,13 +218,13 @@ export default function TenkaiMaterialsCard({ raceId, players, scopedBefore }) {
             {row.course > 1 && (i === 0 || rows[i - 1].course === 1) && raceFew && (
               <>
                 <li className="tenkai-group"><span>{t("wakuInfo.tenkai.raceGroup")}</span></li>
-                <li className="tenkai-row tenkai-race" data-testid="tenkai-race-few"><p className="tenkai-note">{t("wakuInfo.tenkai.raceFew")}</p></li>
+                <li className="tenkai-row tenkai-race" data-testid="tenkai-race-few"><p className="tenkai-note">{t("wakuInfo.tenkai.raceFew", { min: raceCells.minN })}</p></li>
               </>
             )}
             {row.course > 1 && (i === 0 || rows[i - 1].course === 1) && race && (
               <>
                 <li className="tenkai-group"><span>{t("wakuInfo.tenkai.raceGroup")}<span className="tenkai-nowrap">{t("wakuInfo.tenkai.groupScale", { scale: RACE_SCALE })}</span></span></li>
-                <RaceRow race={race} t={t} />
+                <RaceRow race={race} reordered={entryReordered} t={t} />
               </>
             )}
             {row.course > 1 && (i === 0 || rows[i - 1].course === 1) && (
@@ -236,7 +237,6 @@ export default function TenkaiMaterialsCard({ raceId, players, scopedBefore }) {
       </ul>
       <p className="tenkai-foot">{t("wakuInfo.tenkai.foot")}</p>
       {race && <p className="tenkai-foot">{t("wakuInfo.tenkai.raceFoot", { from: race.from, asOf: race.asOf, min: raceCells.minN })}</p>}
-      {race && entryReordered && <p className="tenkai-foot">{t("wakuInfo.tenkai.raceAssumed")}</p>}
     </section>
   );
 }
