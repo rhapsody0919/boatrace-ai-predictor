@@ -5709,6 +5709,10 @@
       "note": "Based on past results; this does not guarantee today's outcome."
     },
     "formRankingRisen": "Top 5 risers",
+    "venueMeet": {
+      "more": "Show all racers and the finals",
+      "less": "Collapse"
+    },
     "zero": {
       "upcomingDeadline": "Today's races before the deadline are over",
       "todayInCaution": "Today's caution levels are not available yet",
@@ -5716,6 +5720,8 @@
       "gradeRacesToday": "No SG/G1 races today",
       "racePins": "No races you're watching today",
       "venueCourseFirstRate": "No win-rate data for this venue yet",
+      "venueMeetNone": "No meet at this venue today",
+      "venueMeetNotOpen": "No standings for this meet yet (before opening)",
       "racerCourseStats": "No official term results for this racer yet",
       "favoriteVenuesToday": "None of your favorite venues race today",
       "favoriteVenuesTodayNoFav": "No favorite venues yet. Star a venue on its page to see today's racing here",
