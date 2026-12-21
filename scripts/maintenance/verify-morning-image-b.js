@@ -9,6 +9,7 @@ import {
   finalHtml,
   rookiesHtml,
 } from "../lib/pure/morningImageB.js";
+import { withRealChromiumLock } from "./realChromiumTestLock.js";
 
 // 値は 2026-12-21 の見本（tmp-mock/morning-post/data）の一部
 const rookiesView = {
@@ -165,7 +166,8 @@ test("screenshotHtml: setContent に html を渡し、回数の上限で止ま�
 test(
   "本物の Chromium で型3を撮る: 幅 1080、題の下端が 1350px より上",
   { skip: process.platform !== "linux" && "Linux 専用（CI で実行）" },
-  async () => {
+  // 本物の Chromium を起こす試験どうしが並ぶと互いのブラウザを止めるので、1つずつ回す（realChromiumTestLock.js）
+  () => withRealChromiumLock(async () => {
     const previous = process.env.VERCEL;
     process.env.VERCEL = "1";
     try {
@@ -199,5 +201,5 @@ test(
       if (previous === undefined) delete process.env.VERCEL;
       else process.env.VERCEL = previous;
     }
-  },
+  }),
 );
