@@ -4,7 +4,7 @@
  * 公開前の率と区別できない）。比べる相手は、同じ線の公開前の率（アラートは見込み上位の選ばれた集団なので、全レースの平均ではない）。
  */
 import { backtestRows } from "./aiPredictionPage.js";
-import { OUTER_ALERT_WINDOW_DAYS } from "./outerAlertBands.js";
+import { OUTER_ALERT_PAST_PERIOD, OUTER_ALERT_WINDOW_DAYS } from "./outerAlertBands.js";
 
 /** 率を大きく出す下限（目安、根拠は stat-findings 141行の幅 ±6pt）。30日たち、かつ艇ごとにこの件数を超えてから */
 export const LIVE_MIN_DAYS = OUTER_ALERT_WINDOW_DAYS;
@@ -28,6 +28,15 @@ export function wilson95(n, hit) {
 
 /** 率を大きく出してよいか（日数と艇ごとの件数が足りたか） */
 export const isRateReliable = ({ days, n }) => days >= LIVE_MIN_DAYS && n >= LIVE_MIN_N;
+
+/** 公開前の期間の文字（"2024年1月〜2025年12月2日"。1日始まりは日を省く）。直書きせず OUTER_ALERT_PAST_PERIOD から作る */
+export function pastPeriodText({ from, to } = OUTER_ALERT_PAST_PERIOD) {
+  const f = (ymd) => {
+    const [y, m, d] = ymd.split("-").map(Number);
+    return `${y}年${m}月${d === 1 ? "" : `${d}日`}`;
+  };
+  return `${f(from)}〜${f(to)}`;
+}
 
 /** 同じ線の公開前の率（艇ごと、0〜1）。公開前の検証の表の合計から出す */
 export function pastRates() {

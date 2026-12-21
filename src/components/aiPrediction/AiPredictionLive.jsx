@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import InlineFetchError from "../InlineFetchError";
 import BoatBadge from "../race/BoatBadge";
 import { getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
-import { liveSummary, pastRates } from "../../pure/aiPredictionLive.js";
+import { liveSummary, pastPeriodText, pastRates } from "../../pure/aiPredictionLive.js";
 import { AI_PREDICTION_BASE_TOP3 } from "../../pure/aiPredictionPage.js";
 
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -53,7 +53,7 @@ function BoatCard({ boat, b, past, dayCount }) {
           {b.ci && `・ありえる範囲 ${lo(b.ci.lo)}〜${hi(b.ci.hi)}（95%）`}）
         </p>
       )}
-      <p className="ai-pred__fine">比べる相手 公開前（同じ基準、2024年1月〜2025年12月2日）: {pct(past)}</p>
+      <p className="ai-pred__fine">比べる相手 公開前（同じ基準、{pastPeriodText()}）: {pct(past)}</p>
       {b.ci && (
         <p className="ai-pred__fine" data-testid={`ai-pred-live-${boat}-incl`}>
           ありえる範囲は、公開前の率を{b.ci.lo <= past && past <= b.ci.hi ? "含みます" : "含みません"}。
