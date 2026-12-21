@@ -24,3 +24,21 @@ export function venueMeetView(meet, page) {
   if (page.state === "outOfScope") return "outOfScope";
   return NOT_OPEN_STATES.includes(page.state) ? "notOpen" : "body";
 }
+
+/**
+ * 折りたたみの高さ（px）。予選最終日だけ、準優の線（枠の数の順位の行）とその後ろの勝負駆けの数人まで見える高さにする。
+ * 行の高さ・見出しの高さは 375px の撮り（e-finished-375-*.png）から目で測った目安（根拠はその撮りだけ。実測の関門ではない）
+ */
+export const FOLD_BASE_PX = 520;
+export const FOLD_HEADER_PX = 260;
+export const FOLD_ROW_PX = 66;
+export const FOLD_AFTER_BORDER_ROWS = 6;
+
+/**
+ * @param {string} state 節の段階（page.state）
+ * @param {number} slots 準優の枠の数（board.semifinalSlots。既定 18）
+ */
+export function foldHeightPx(state, slots = 18) {
+  if (state !== "prelimFinalDay") return FOLD_BASE_PX;
+  return Math.max(FOLD_BASE_PX, FOLD_HEADER_PX + (slots + FOLD_AFTER_BORDER_ROWS) * FOLD_ROW_PX);
+}

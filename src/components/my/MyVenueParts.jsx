@@ -8,7 +8,7 @@ import MeetBody from "../meet/MeetBody.jsx";
 import InlineFetchError from "../InlineFetchError";
 import { getSeriesOfDate } from "../../services/scheduleQueries.js";
 import { getMeetPage } from "../../services/meetQueries3.js";
-import { venueMeetView, AFTER_PRELIM_STATES } from "../../pure/myVenueMeetView.js";
+import { venueMeetView, AFTER_PRELIM_STATES, foldHeightPx } from "../../pure/myVenueMeetView.js";
 import { formatCount, venueSummaryPeriod } from "../../utils/venueSummary";
 import { getTodayJST } from "../../utils/dateUtils";
 import "../venue/VenueCharacteristicsCard.css";
@@ -121,7 +121,10 @@ function FoldedMeetBody({ page }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div className={open ? "my-venue-meet__body" : "my-venue-meet__body is-folded"}>
+      <div
+        className={open ? "my-venue-meet__body" : "my-venue-meet__body is-folded"}
+        style={{ "--my-meet-fold": `${foldHeightPx(page.state, page.board?.semifinalSlots ?? undefined)}px` }}
+      >
         <MeetBody page={page} />
       </div>
       <button type="button" className="my-venue-meet__toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
@@ -147,7 +150,7 @@ export function MyVenueMeetPart({ params }) {
     );
   }
   return (
-    <div className={`my-venue-parts my-venue-meet${AFTER_PRELIM_STATES.includes(page.state) ? " is-after-prelim" : ""}${page.state === "prelimFinalDay" ? " is-final-prelim" : ""}`}>
+    <div className={`my-venue-parts my-venue-meet${AFTER_PRELIM_STATES.includes(page.state) ? " is-after-prelim" : ""}`}>
       <Who venueCode={params.venueCode} />
       <MeetLine meet={meet} page={page} />
       <FoldedMeetBody page={page} />
