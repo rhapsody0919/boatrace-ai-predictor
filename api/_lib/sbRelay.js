@@ -21,7 +21,8 @@ export const TIERS = {
 export const RELAY_TABLES = {
   venue_motor_stats: "daily",
   motor_pretest_stats: "daily",
-  racer_period_stats: "daily",
+  // 期別成績は期の取り込み（fan、年2回。scripts/lib/fanPeriodJob.js）でしか変わらない。URL が選手の組ごとに分かれ日次の 600s では当たらないので不変に置く
+  racer_period_stats: "static",
   race_series: "daily",
   winning_technique_stats: "daily",
   losing_technique_stats: "daily",
