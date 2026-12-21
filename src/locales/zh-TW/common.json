@@ -5605,7 +5605,7 @@
         "restore": "還原",
         "willRemove": "預定移除",
         "removedN": "移除 {{n}}",
-        "reordered": "調整順序",
+        "reordered": "調整順序（電腦版配置會重新排列）",
         "sep": "、",
         "cancel": "取消",
         "commit": "確定",

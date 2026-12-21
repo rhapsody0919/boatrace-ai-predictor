@@ -5619,7 +5619,7 @@
         "restore": "Undo",
         "willRemove": "Will remove",
         "removedN": "Remove {{n}}",
-        "reordered": "Reorder",
+        "reordered": "Reorder (PC layout is repacked)",
         "sep": " / ",
         "cancel": "Cancel",
         "commit": "Apply",
