@@ -1,0 +1,5 @@
+/* /my の今日のダイジェストの部品（MyDigestParts.jsx）。元の節（digest-section）の見た目をそのまま使い、部品の枠が題を持つので節の見出しだけ隠す。
+ * pc: 変えない（幅と高さは部品の枠と格子が決める。カードの列は元の DigestCardGrid が幅に合わせる） */
+.my-digest { min-width: 0; }
+.my-digest .digest-section { margin: 0; }
+.my-digest .digest-section__title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
