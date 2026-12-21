@@ -9,6 +9,16 @@
  */
 import { argmaxBoat } from "./outerAlertTrifecta.js";
 
+/** 画面（OuterAlertSection）と生の HTML の本文（rawBody.js）が同じ文字・同じ件数を読む。片方だけ直して食い違わないよう、ここに1つだけ置く */
+export const PICKS_HEADING = "今日の AI予想";
+export const PICKS_LEAD =
+  "朝の出走表から計算した1着の見込み（艇番の順・枠はいちばん高い艇）・締切の近い順。欠場・中止のレースは出しません";
+export const PICKS_MORE_LINK = "AI予想の仕組みを見る ›";
+/** 投票できる人の断り（画面の Disclaimer と生の本文が同じ文を使う） */
+export const ADULT_NOTE = "舟券の投票は、日本国内に住む20歳以上の方だけができます。";
+/** 最初に見せる件数（4件目から畳む。トップも /today も） */
+export const PICKS_TOP_OPEN = 3;
+
 const hhmmOf = (start) => String(start ?? "").slice(0, 5);
 const isValidWin = (p) => Array.isArray(p) && p.length === 6 && p.every((x) => typeof x === "number" && Number.isFinite(x));
 

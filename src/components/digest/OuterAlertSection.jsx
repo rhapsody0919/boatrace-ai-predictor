@@ -24,7 +24,7 @@ import {
   splitByDeadline,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { filterPicks, listPicks, venuesOf } from "../../pure/todayAiPicks.js";
+import { ADULT_NOTE, filterPicks, listPicks, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import "./OuterAlertSection.css";
@@ -279,7 +279,7 @@ export function OuterAlertTodayPart() {
 function Disclaimer() {
   return (
     <p className="outer-alert__disc" data-testid="outer-alert-disc">
-      外枠・新人の2つの節の数字は過去の記録で、今日の結果を保証するものではありません。舟券の投票は、日本国内に住む20歳以上の方だけができます。
+      外枠・新人の2つの節の数字は過去の記録で、今日の結果を保証するものではありません。{ADULT_NOTE}
     </p>
   );
 }
@@ -294,7 +294,6 @@ function TodayLink() {
 }
 
 // 今日の AI予想（承認モック版14、オーナー 2026-12-10）。最初は締切の近い3レースと「残りを見る」（トップも /today も）
-const PICKS_TOP_OPEN = 3;
 const PICKS_EXPLANATION =
   "朝の出走表と前日までの走から、艇ごとに「1着になる見込み」を計算したものです。艇番の順に並べ、いちばん高い艇を枠で囲んでいます。レースを押すと、2着以内・3着以内の見込みなどを見られます。毎朝1回作り、締切の後は書き換えません。";
 
@@ -353,7 +352,7 @@ function PicksList({ items, nowHHMM }) {
   const pick = (set, v) => { set(v); setExpanded(false); };
   return (
     <>
-      <p className="outer-alert__lead">朝の出走表から計算した1着の見込み（艇番の順・枠はいちばん高い艇）・締切の近い順。欠場・中止のレースは出しません</p>
+      <p className="outer-alert__lead">{PICKS_LEAD}</p>
       <div className="ai-picks__bar">
         <div role="group" aria-label="表示するレース">
           <button type="button" aria-pressed={onlyOpen} onClick={() => pick(setChosen, true)}>締切前 {openCount}R</button>
@@ -378,7 +377,7 @@ function TodayAiPicks({ data }) {
   return (
     <section className="outer-alert__card ai-picks" data-testid="ai-picks" id="ai-picks">
       <h2>
-        今日の AI予想 <TermHintButton termKey="aiPicksLead" explanation={PICKS_EXPLANATION} />
+        {PICKS_HEADING} <TermHintButton termKey="aiPicksLead" explanation={PICKS_EXPLANATION} />
       </h2>
       {data.status === "error" && <InlineFetchError message="今日の AI予想を読み込めませんでした" />}
       {data.status === "loading" && <div aria-busy="true" style={{ minHeight: "28rem" }} />}
@@ -389,7 +388,7 @@ function TodayAiPicks({ data }) {
       {data.status !== "loading" && (
         <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
           {t("home.disclaimer")}。{" "}
-          <Link to={localize("/ai-prediction")}>AI予想の仕組みを見る ›</Link>
+          <Link to={localize("/ai-prediction")}>{PICKS_MORE_LINK}</Link>
         </p>
       )}
     </section>
