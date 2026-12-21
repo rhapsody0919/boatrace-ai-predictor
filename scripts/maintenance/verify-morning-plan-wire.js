@@ -2,14 +2,15 @@
 // store・材料・撮影・Storage・Slack は偽物。外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getJaT } from "../../api/_lib/botPage.js";
-import { TODAY_SCREEN_KEY } from "../lib/sns/todayDigestStatus.js";
 import { TODAY_URL, runTodayPlan, todayTimesOf } from "../lib/snsTodayPlanner.js";
 import { MORNING_LAST_TRY_MS } from "../lib/snsTodayPlannerMorningRun.js";
 
 const DATE = "2026-12-22";
 const at = (hhmm) => new Date(`${DATE}T${hhmm}:00+09:00`);
-const t = await getJaT();
+const NAMES = { "venues.4": "平和島", "venues.18": "徳山", "inCaution.level.high": "崩れやすい", "inCaution.level.mid": "中くらい", "inCaution.level.low": "堅め" };
+const t = (key) => NAMES[key] ?? key;
+// /today の画面の印は、どの画面の鍵でも同じ1つを返す
+const markers = new Proxy({}, { get: () => ["m"] });
 const rid = (v, r) => `${DATE}-${String(v).padStart(2, "0")}-${String(r).padStart(2, "0")}`;
 const material = {
   date: DATE, sendAt: "08:15", racesTotal: 120,
@@ -46,7 +47,7 @@ function world({ control = { mode: "manual" }, shoot = async () => ({ png: Buffe
       inspect: async () => ({ finalUrl: TODAY_URL, visibleSelectors: ["m"] }),
       screenshotHtml: shoot,
     },
-    markers: { [TODAY_SCREEN_KEY]: ["m"] },
+    markers,
     trackingStore: { save: async (row) => rows.tracking.push(row) },
     saveImage: async (path) => rows.images.push(path),
     signImage: async (path) => `https://img.test/${path}`,
