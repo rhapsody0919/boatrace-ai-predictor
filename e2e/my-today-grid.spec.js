@@ -1,5 +1,5 @@
 // /my の今日のボードを PC（1440px）で好きな位置に置く（オーナー 2026-12-21「今日はサイズを変えられない」、ADR-0108 の追記と同じ格子）。
-// ⠿ を掴んで動かすと置き場（item の pc）が全部の部品に残り、右下の取っ手で幅を変える。上限で止まる時は ⋯ に理由を出す。375px は今までどおり縦1列
+// ⠿ を掴んで動かすと置き場（item の pc）が全部の部品に残り、右下の取っ手で幅を変える。375px は今までどおり縦1列
 import { test, expect } from "./fixtures.js";
 
 const KEY = "boatai-user:layout:my";
@@ -45,7 +45,7 @@ test("PC: ⠿ で右の部品を左上へ動かすと格子になり、全部の
   expect((await names(page))[0]).toBe(DEFAULT[1]);
 });
 
-test("右下の取っ手を右へ引くと幅が変わり、上限で止まる部品は ⋯ に「この部品は幅 n 列まで」を出して「幅 ＋」を押せなくする", async ({ page }) => {
+test("右下の取っ手を右へ引くと幅が変わり、上限まで広げた部品は ⋯ の「幅 ＋」を押せなくなる", async ({ page }) => {
   await open(page);
   const width = (await board(page).boundingBox()).width;
   await dragBy(page, part(page, DEFAULT[0]).getByTestId("my-part-resize"), width / 4, 0);
@@ -59,7 +59,6 @@ test("右下の取っ手を右へ引くと幅が変わり、上限で止まる�
     await plus.click();
   }
   await expect(page.getByRole("menuitem", { name: "幅 ＋" })).toBeDisabled();
-  await expect(page.getByRole("note").filter({ hasText: /この部品は幅 \d+ 列まで/ })).toBeVisible();
 });
 
 test("6px 未満の動きは何も書かない。375px は縦1列で取っ手を出さない", async ({ page }) => {

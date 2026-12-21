@@ -5477,7 +5477,9 @@
       "cautionNote": "1號位失守注意度是過去實績的比例，並不保證結果。"
     },
     "raceParts": {
-      "myRace_before": "賽前資訊（展示時間、展示ST、零件更換）",
+      "myRace_before": "展示",
+      "myRace_before_start": "起跑",
+      "myRace_before_water": "水面與進入",
       "myRace_recent10": "近10場名次",
       "myRace_period_winRate": "各期勝率（官方）",
       "myRace_period_top2Rate": "各期前二率（官方）",
@@ -5717,8 +5719,6 @@
       "note": "僅在較寬的電腦畫面生效",
       "title": "大小",
       "orderNote": "「上移／下移」依儲存的順序移動（畫面會填補空隙，實際位置可能不同）。",
-      "maxW": "此部件寬度最多 {{n}} 欄",
-      "maxH": "此部件高度最多 {{n}} 段",
       "rows": "{{n}}段",
       "rowsAuto": "自動（依內容高度，預設）",
       "w1": "1/3",

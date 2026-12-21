@@ -5477,7 +5477,9 @@
       "cautionNote": "1코스 이변 주의도는 과거 실적의 비율이며, 결과를 보장하지 않습니다."
     },
     "raceParts": {
-      "myRace_before": "직전 정보(전시 타임·전시 ST·부품 교환)",
+      "myRace_before": "전시",
+      "myRace_before_start": "스타트",
+      "myRace_before_water": "수면과 진입",
       "myRace_recent10": "최근 10주 착순",
       "myRace_period_winRate": "기별 승률(공식)",
       "myRace_period_top2Rate": "기별 2연대율(공식)",
@@ -5717,8 +5719,6 @@
       "note": "넓은 PC 화면에서만 적용됩니다",
       "title": "크기",
       "orderNote": "\"위로/아래로\"는 저장된 순서대로 움직입니다(화면에서는 빈칸을 채워 위치가 달라질 수 있습니다).",
-      "maxW": "이 부품은 폭 {{n}}열까지",
-      "maxH": "이 부품은 높이 {{n}}단까지",
       "rows": "{{n}}단",
       "rowsAuto": "자동(내용 높이·기본)",
       "w1": "1/3",

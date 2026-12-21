@@ -81,12 +81,9 @@ function SizeMenu({ size, onSize, pick, t }) {
 function GridSizeMenu({ size: s, onGridSize, t }) {
   // 端では押せなくする（黙って効かないと手応えが無い、visual-designer 4b の P2）。並びは数直線の向き（－ が左）
   const maxW = Math.min(s.maxW ?? 12, 12 - s.x);
-  const maxH = s.maxH ?? 16;
-  // 部品ごとの上限で止まった時は理由を出す（取っ手を引いても伸びない・＋が押せない時に分かるように。隣の部品や端で止まる時は出さない）
-  const stops = [s.w >= (s.maxW ?? 12) && t("myBoard.size.maxW", { n: s.maxW ?? 12 }), s.h >= maxH && t("myBoard.size.maxH", { n: maxH })].filter(Boolean);
   const steps = [
     ["width", -1, 0, "－", s.w <= s.minW], ["width", 1, 0, "＋", s.w >= maxW],
-    ["height", 0, -1, "－", s.h <= s.minH], ["height", 0, 1, "＋", s.h >= maxH],
+    ["height", 0, -1, "－", s.h <= s.minH], ["height", 0, 1, "＋", s.h >= (s.maxH ?? 16)],
   ];
   return (
     <div className="my-part__grid-size" role="group" aria-label={t("myBoard.size.title")}>
@@ -98,7 +95,6 @@ function GridSizeMenu({ size: s, onGridSize, t }) {
           {t(`myBoard.size.${axis}`)} {sign}
         </button>
       ))}
-      {stops.map((text) => <span key={text} className="my-part__size-note" role="note">{text}</span>)}
     </div>
   );
 }
