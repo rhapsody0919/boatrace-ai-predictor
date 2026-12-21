@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import { buildRaceRow, raceRowKey } from "../../src/pure/tenkaiRaceRow.js";
 import table from "../../src/data/tenkaiRaceCells.json" with { type: "json" };
 const CLASSES = ["A1", "A2", "B1", "B2"];
+// 表と行に判定・順位・色の名前を持ち込まない（事実の k/n だけ）
+const FORBIDDEN = ["rank", "label", "judge", "wall", "color", "grade-name", "壁"];
+const stringsOf = (v) => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(stringsOf) : []);
+for (const text of stringsOf(table)) {
+  for (const word of FORBIDDEN) assert.ok(!text.toLowerCase().includes(word), `表に判定の名前 ${word} がある: ${text}`);
+}
 
 // 48セル（枠2の級 × 枠1の級 × 外の A1 数）が全部ある。k3 ≤ k2 ≤ N。合計が表の total と一致する
 const names = CLASSES.flatMap((c2) => CLASSES.flatMap((c1) => [0, 1, 2].map((a) => `${c2}|${c1}|${a}`)));
@@ -36,6 +42,6 @@ assert.equal(buildRaceRow(["B2", "B2", "B2", "B2", "B2", "B2"], fake), null, "N<
 assert.equal(buildRaceRow(["A1", "A1", "A1", "A1", "A1", "A1"], fake), null, "表に無いセルは出さない");
 // 本物の表でも、行の項目に判定・順位・色の名前を作らない
 const real = buildRaceRow(["A2", "B1", "A1", "B2", "B2", "B2"], table);
-for (const key of Object.keys(real)) assert.ok(!/rank|label|type|color|judge|wall/i.test(key), `行に判定の項目 ${key}`);
+for (const key of Object.keys(real)) for (const word of FORBIDDEN) assert.ok(!key.toLowerCase().includes(word), `行に判定の項目 ${key}`);
 assert.ok(real.k3 <= real.k2 && real.k2 <= real.n);
 console.log("OK tenkaiRaceRow");
