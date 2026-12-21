@@ -10,6 +10,7 @@ import {
   AI_PREDICTION_ROI,
   backtestRows,
   backtestPeriod,
+  LIMIT_WIN_VS_ONE_TEXT,
 } from "../pure/aiPredictionPage.js";
 import AiPredictionTodayFocus from "../components/aiPrediction/AiPredictionTodayFocus.jsx";
 import { TodayAlerts, YesterdayAlerts } from "../components/aiPrediction/AiPredictionAlertDays.jsx";
@@ -134,7 +135,7 @@ function LimitsSection() {
     <Fold id="limits" title="できないこと" hint="外れること・保証しないこと">
       <ul className="ai-pred__list">
         <li>外れます。アラートのレースでも、3着以内に入らない艇が3割前後あります。</li>
-        <li>1着になる艇の見込みは、1号艇を選び続けた場合と比べて、少し上回る程度です。</li>
+        <li>{LIMIT_WIN_VS_ONE_TEXT}</li>
         <li>{DISCLAIMER}</li>
       </ul>
       <Notice>{AGE_NOTICE}</Notice>
