@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3891,
-    "filesWithAccess": 379,
-    "tableReaders": 1112,
+    "sourceFiles": 3893,
+    "filesWithAccess": 381,
+    "tableReaders": 1117,
     "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 350,
@@ -3951,6 +3951,16 @@
       },
       "readers": [
         {
+          "ref": "scripts/lib/snsMorningMaterial.js:43",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "digest_date",
+            "generated_at",
+            "notes"
+          ]
+        },
+        {
           "ref": "scripts/maintenance/verify-morning-digest.js:40",
           "op": "select",
           "via": "client",
@@ -3999,6 +4009,7 @@
           "readers": [
             "scripts/daily/generate-morning-digest.js:322",
             "scripts/daily/generate-morning-digest.js:339",
+            "scripts/lib/snsMorningMaterial.js:43",
             "scripts/maintenance/verify-morning-digest.js:40",
             "src/services/scheduleQueries.js:278"
           ],
@@ -4007,6 +4018,7 @@
         },
         "generated_at": {
           "readers": [
+            "scripts/lib/snsMorningMaterial.js:43",
             "scripts/maintenance/verify-morning-digest.js:40"
           ],
           "writers": [
@@ -4055,6 +4067,7 @@
         },
         "notes": {
           "readers": [
+            "scripts/lib/snsMorningMaterial.js:43",
             "scripts/maintenance/verify-morning-digest.js:40"
           ],
           "writers": [],
@@ -6484,6 +6497,15 @@
           ]
         },
         {
+          "ref": "scripts/lib/snsMorningMaterial.js:69",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "race_id",
+            "race_stage"
+          ]
+        },
+        {
           "ref": "scripts/lib/snsTodayDigestV3.js:85",
           "op": "rest",
           "via": "rest",
@@ -6810,6 +6832,7 @@
             "scripts/lib/raceresultBackfill/io.js:27",
             "scripts/lib/raceresultBackfill/io.js:61",
             "scripts/lib/snsAutoPlanRunnerStore.js:58",
+            "scripts/lib/snsMorningMaterial.js:69",
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/maintenance/backfill-race-conditions.js:161",
             "scripts/maintenance/backfill-race-conditions.js:77",
@@ -6978,6 +7001,7 @@
             "api/_lib/snsClaimCheckReaders.js:99",
             "api/admin/sns-hub/send-probe.js:66",
             "scripts/lib/snsAutoPlanRunnerStore.js:58",
+            "scripts/lib/snsMorningMaterial.js:69",
             "scripts/lib/snsTodayDigestV3.js:85",
             "scripts/maintenance/verifyData/full-picture-scene2-b-10.js:77",
             "scripts/sns/pushFinalsImageStore.js:82",
@@ -7830,6 +7854,15 @@
           "columns": [
             "name",
             "race_id"
+          ],
+          "test": true
+        },
+        {
+          "ref": "scripts/maintenance/verify-morning-post-material.js:92",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "racer_id"
           ],
           "test": true
         },
@@ -9419,6 +9452,7 @@
             "scripts/maintenance/check-morning-init-shadow.js:121",
             "scripts/maintenance/delete-phantom-race-days.js:112",
             "scripts/maintenance/verify-data-readers.js:369",
+            "scripts/maintenance/verify-morning-post-material.js:92",
             "scripts/maintenance/verify-pretest-row-pick.js:93",
             "scripts/verification/verify-series-points-border.mjs:47",
             "scripts/verification/verify-series-points-needed.mjs:41",
@@ -13208,6 +13242,18 @@
           ]
         },
         {
+          "ref": "scripts/lib/snsMorningMaterial.js:140",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "end_date",
+            "kind",
+            "start_date",
+            "title",
+            "venue_code"
+          ]
+        },
+        {
           "ref": "scripts/lib/snsTodayDigestV3.js:96",
           "op": "rest",
           "via": "rest",
@@ -13401,6 +13447,7 @@
             "scripts/lib/eveDeadlinesJob.js:66",
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
+            "scripts/lib/snsMorningMaterial.js:140",
             "scripts/lib/snsTodayDigestV3.js:96",
             "scripts/maintenance/verify-page-head-meet.js:119",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
@@ -13424,6 +13471,7 @@
             "scripts/lib/eveDeadlinesJob.js:66",
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
+            "scripts/lib/snsMorningMaterial.js:140",
             "scripts/lib/snsTodayDigestV3.js:96",
             "scripts/maintenance/verify-page-head-meet.js:119",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
@@ -13446,6 +13494,7 @@
             "scripts/lib/eveDeadlinesJob.js:66",
             "scripts/lib/motorPretestJob.js:197",
             "scripts/lib/raceSeriesLookup.js:161",
+            "scripts/lib/snsMorningMaterial.js:140",
             "scripts/lib/snsTodayDigestV3.js:96",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
@@ -13477,6 +13526,7 @@
         "title": {
           "readers": [
             "api/_lib/botPage.js:262",
+            "scripts/lib/snsMorningMaterial.js:140",
             "scripts/lib/snsTodayDigestV3.js:96",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
@@ -13514,6 +13564,7 @@
         "kind": {
           "readers": [
             "api/_lib/botPage.js:262",
+            "scripts/lib/snsMorningMaterial.js:140",
             "scripts/lib/snsTodayDigestV3.js:96",
             "scripts/maintenance/verifyData/bot-race-function-scenes-3.js:207",
             "src/services/meetQueries3.js:35",
@@ -17340,6 +17391,19 @@
           ]
         },
         {
+          "ref": "scripts/lib/snsMorningMaterial.js:67",
+          "op": "rest",
+          "via": "rest",
+          "columns": [
+            "cancellation_status",
+            "race_date",
+            "race_id",
+            "race_number",
+            "start_time",
+            "venue_code"
+          ]
+        },
+        {
           "ref": "scripts/lib/snsTodayDigestV3.js:81",
           "op": "rest",
           "via": "rest",
@@ -18394,6 +18458,7 @@
             "scripts/lib/scrapeJobs/statusSummary.js:69",
             "scripts/lib/sns/todayDigestStatus.js:35",
             "scripts/lib/snsAutoPlanRunnerStore.js:55",
+            "scripts/lib/snsMorningMaterial.js:67",
             "scripts/lib/snsTodayDigestV3.js:81",
             "scripts/maintenance/audit-missing-results.js:252",
             "scripts/maintenance/backfill-exhibition-by-race-id.js:35",
@@ -18513,6 +18578,7 @@
             "scripts/lib/scrapeJobs/resultHandlers.js:166",
             "scripts/lib/scrapeJobs/statusSummary.js:69",
             "scripts/lib/snsAutoPlanRunnerStore.js:55",
+            "scripts/lib/snsMorningMaterial.js:67",
             "scripts/lib/snsTodayDigestV3.js:126",
             "scripts/lib/snsTodayDigestV3.js:81",
             "scripts/maintenance/backfill-course-daily-counts.js:41",
@@ -18602,6 +18668,7 @@
             "scripts/lib/motorPretestRows.js:112",
             "scripts/lib/raceSeriesLookup.js:174",
             "scripts/lib/raceStatusJob.js:91",
+            "scripts/lib/snsMorningMaterial.js:67",
             "scripts/lib/snsTodayDigestV3.js:126",
             "scripts/lib/snsTodayDigestV3.js:81",
             "scripts/maintenance/backfill-exhibition-by-race-id.js:35",
@@ -18654,6 +18721,7 @@
             "scripts/lib/pitReportJob.js:157",
             "scripts/lib/pitReportJob.js:232",
             "scripts/lib/raceStatusJob.js:91",
+            "scripts/lib/snsMorningMaterial.js:67",
             "scripts/lib/snsTodayDigestV3.js:81",
             "scripts/maintenance/backfill-exhibition-by-race-id.js:35",
             "scripts/maintenance/backfill-missing-venue-day.js:68",
@@ -18708,6 +18776,7 @@
             "scripts/lib/scrapeJobs/resultHandlers.js:166",
             "scripts/lib/sns/todayDigestStatus.js:35",
             "scripts/lib/snsAutoPlanRunnerStore.js:55",
+            "scripts/lib/snsMorningMaterial.js:67",
             "scripts/lib/snsTodayDigestV3.js:81",
             "scripts/maintenance/check-morning-init-shadow.js:113",
             "scripts/maintenance/check-morning-init-shadow.js:279",
@@ -18890,6 +18959,7 @@
             "scripts/lib/scrapeJobs/resultHandlerParts.js:61",
             "scripts/lib/sns/todayDigestStatus.js:35",
             "scripts/lib/snsAutoPlanRunnerStore.js:55",
+            "scripts/lib/snsMorningMaterial.js:67",
             "scripts/lib/snsTodayDigestV3.js:126",
             "scripts/lib/snsTodayDigestV3.js:81",
             "scripts/maintenance/audit-missing-results.js:252",
