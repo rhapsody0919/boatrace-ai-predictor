@@ -1198,7 +1198,7 @@
     },
     "tenkai": {
       "title": "Race flow clues",
-      "hint": "Facts from the races this racer has run at each expected course.\nBars show the breakdown of races won (color = winning technique). The vertical line is the average, over each race this racer ran, of the share of races at the same venue, grade and course won by makuri (nige for course 1). For courses 2 to 6 it is compared with the thin makuri-only band under the bar. Makuri-zashi and sashi have no average to compare with.\n\"Wins by makuri-type boats from outside\" is a fact about the line-up, not about a racer. Among past races with the same combination of classes by boat number, it counts races won by makuri or makuri-zashi from courses 3–6 (with the part from courses 4–6). The vertical line is the rate over all races.\nData is from December 2025. Under 30 runs the text is gray and the bar hatched, since chance swings are large. These are past figures and do not guarantee results.",
+      "hint": "Facts from the races this racer has run at each expected course.\nBars show the breakdown of races won (color = winning technique). The vertical line is the average, over each race this racer ran, of the share of races at the same venue, grade and course won by makuri (nige for course 1). For courses 2 to 6 it is compared with the thin makuri-only band under the bar. Makuri-zashi and sashi have no average to compare with.\n\"Wins by makuri-type boats from outside\" is a fact about the line-up, not about a racer. Among past races with the same combination of classes by boat number, it shows how many were won by makuri or makuri-zashi from courses 3–6 (and, within that, from courses 4–6). The vertical line is the rate over all races.\nData is from December 2025. Under 30 runs the text is gray and the bar hatched, since chance swings are large. These are past figures and do not guarantee results.",
       "courseFromExhibition": "Ordered by exhibition entry",
       "courseAssumed": "Ordered by boat number (switches when the exhibition entry is out)",
       "exhibitionError": "Couldn't load exhibition data. Ordered by boat number",
@@ -1216,7 +1216,7 @@
       "raceMain": "Won by makuri or makuri-zashi from courses 3–6",
       "raceInner": "Of these, from courses 4–6: {{count}} races · {{pct}}%",
       "raceBase": "All races {{pct}}%",
-      "raceFoot": "Counts races from {{from}} to {{asOf}} where the classes by boat number were the same. Past facts, not a forecast; combinations with fewer than {{min}} races are not shown. Course means the actual entry course.",
+      "raceFoot": "Races from {{from}} to {{asOf}} where the classes by boat number were the same. Past frequencies only; they do not decide the result. Combinations with fewer than {{min}} races are not shown. Course means the actual entry course.",
       "course": "Course {{course}}",
       "runs": "{{count}} of {{n}} runs",
       "pct": "{{pct}}%",
