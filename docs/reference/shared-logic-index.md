@@ -200,6 +200,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/stFormat.js` | ST の公式の書き方（0.15 → 「.15」。小数2桁で先頭の 0 を落とす）。フライングの「F.01」の数字の側にも使う | formatStShort |
 | `src/pure/techniqueNames.js` | 決まり手の英語キー → 日本語の名前。展開予測（src/utils/turnPrediction.js）をやめた後も、データ出走表などの | TECHNIQUE_NAMES |
 | `src/pure/tenkaiMaterials.js` | 展開の材料カード（案A）の行の組み立て（純関数）。設計: docs/design/race-tenkai-materials/spec.md | buildTenkaiRows, MIN_RELIABLE_RUNS, OUTSIDE_MAKURI_REFERENCE |
+| `src/pure/tenkaiRaceRow.js` | 展開の材料カードのレース単位の1段「外からのまくり系の1着」（純関数）。設計: docs/design/race-tenkai-materials/race-r… | raceRowKey, buildRaceRow |
 | `src/pure/tide.js` | 気象庁の潮位表（推算）の読みと、締切の時刻の潮位・位相（docs/design/data-gaps/db-draft.md §2）。 | parseTideLine, tideAtMinute, toStationDailyRow, fromStationDailyRow, TIDE_PHASES ほか1件 |
 | `src/pure/tideVenueView.js` | 会場ページ「潮と成績」の見せる値（docs/design/data-gaps/analysis/tide-display.md）。 | tideVenueView, barScaleMax, minuteOfClock, todayTide, TIDE_METRICS ほか1件 |
 | `src/pure/todayAiPicks.js` | トップと /today の「今日の AI予想」（承認モック版14、docs/design/outer-boats-alert/mock/approved.md … | listPicks, filterPicks, venuesOf |
@@ -904,4 +905,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 855 ファイル / export 4516 件。
+対象 856 ファイル / export 4518 件。

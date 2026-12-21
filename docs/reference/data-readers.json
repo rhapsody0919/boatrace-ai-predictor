@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3911,
+    "sourceFiles": 3914,
     "filesWithAccess": 381,
     "tableReaders": 1117,
     "tableWriters": 226,
@@ -31633,7 +31633,7 @@
     {
       "job": "sns_auto_plan",
       "entry": "api/cron/sns-auto-plan.js",
-      "reachableFiles": 167,
+      "reachableFiles": 169,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
