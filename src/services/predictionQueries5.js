@@ -142,7 +142,8 @@ export async function getAiPicksDay(date, { withFinish = false } = {}) {
   // 朝の集計（outer_alert_daily.picks）と同じ条件で、返還のあるレース・1〜3着が揃わないレースは外す（母数をそろえる）
   const counted = resultRows.filter(isCountedResult);
   const entryRows = await fetchAllByIn("race_entries", "race_id, boat_number, player_name, grade", "race_id", counted.map((r) => r.race_id));
-  return { predictions, races, absentRaceIds, finishByRace: finishMapOf(counted), entries: entryMapOf(entryRows) };
+  // finishAllByRace は返還・3着欠けも含む（今日の注目の着の表示用。母数をそろえる必要が無い）
+  return { predictions, races, absentRaceIds, finishByRace: finishMapOf(counted), finishAllByRace: finishMapOf(resultRows.filter((r) => r.rank1 != null)), entries: entryMapOf(entryRows) };
 }
 
 /** race_id→艇番→{name, grade}。名前の姓と名の間の空白（全角2つ等）は1つの全角にそろえる */

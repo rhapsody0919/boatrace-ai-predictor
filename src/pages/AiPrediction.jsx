@@ -11,6 +11,7 @@ import {
   backtestRows,
   backtestPeriod,
 } from "../pure/aiPredictionPage.js";
+import AiPredictionTodayFocus from "../components/aiPrediction/AiPredictionTodayFocus.jsx";
 import { TodayAlerts, YesterdayAlerts } from "../components/aiPrediction/AiPredictionAlertDays.jsx";
 import AiPredictionPicks from "../components/aiPrediction/AiPredictionPicks.jsx";
 import AiPredictionLive from "../components/aiPrediction/AiPredictionLive.jsx";
@@ -160,6 +161,7 @@ export default function AiPrediction() {
           龍神レーダーの AI予想が何を出していて、どう作り、これまでどうだったかを、外れも含めて全件で示します。
         </p>
         <Notice>AI予想は{DISCLAIMER}{AGE_NOTICE}</Notice>
+        <AiPredictionTodayFocus />
         <div className="ai-pred__pair">
           <TodayAlerts />
           <YesterdayAlerts />
