@@ -15,9 +15,8 @@
 .tenkai-track { position: relative; height: 10px; margin: var(--spacing-2, 0.5rem) 0 0; background: var(--surface-page); border-radius: 5px; }
 .tenkai-seg { position: absolute; top: 0; height: 10px; min-width: 3px; box-shadow: inset -2px 0 0 var(--surface-card, transparent); }
 .tenkai-tick { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: var(--text-primary); border-radius: 1.5px; box-shadow: 0 0 0 1px var(--surface-card, transparent); }
-.tenkai-r2, .tenkai-r3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--spacing-3, 0.75rem); margin: var(--spacing-1, 0.25rem) 0 0; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
+.tenkai-r2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--spacing-3, 0.75rem); margin: var(--spacing-1, 0.25rem) 0 0; font-size: var(--font-size-xs, 0.75rem); color: var(--text-secondary); }
 .tenkai-breakdown { display: flex; flex-wrap: wrap; gap: 2px 12px; }
-.tenkai-r3 { justify-content: flex-start; }
 .tenkai-row.is-muted .tenkai-value b { color: var(--text-muted); }
 /* 30走未満は色を保ったまま斜線にする（透明度を下げるとダークで別の色に見える） */
 .tenkai-row.is-muted .tenkai-seg { background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--surface-card, transparent) 3px 5px) !important; }
