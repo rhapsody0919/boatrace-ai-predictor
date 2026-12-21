@@ -17,7 +17,7 @@ const GROUPS = [
   { key: "racers", cards: ["my.favoriteRuns", "racer.courseStats", "racer.rank", "racer.meetStanding", "racer.periodTrend", "racer.recentRuns", "racer.form", "racer.news"] },
   { key: "venues", cards: ["my.favoriteVenuesToday"] },
   // 会場の進入コース別1着率は☆が無くても24会場から選べるので、「☆の会場」の下に置かない（ファン評価 T4c-3 P2）
-  { key: "venueData", cards: ["venue.courseFirstRate"] },
+  { key: "venueData", cards: ["venue.courseFirstRate", "venue.technique", "venue.wind", "venue.meetMotors", "venue.meet"] },
   // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ（下の AI_GROUP）
   { key: "ai", cards: ["my.aiOuterAlert", "my.aiRookie"] },
 ];
@@ -25,6 +25,7 @@ const AI_GROUP = "ai"; // 元の画面が ja だけなので、ja 以外では�
 const SUBJECT = {
   "racer.courseStats": "racer", "racer.rank": "racer", "racer.meetStanding": "racer", "racer.periodTrend": "racer",
   "racer.recentRuns": "racer", "racer.form": "racer", "racer.news": "racer", "venue.courseFirstRate": "venue",
+  "venue.technique": "venue", "venue.wind": "venue", "venue.meetMotors": "venue", "venue.meet": "venue",
 };
 
 const keyOf = (card) => card.replace(".", "_");

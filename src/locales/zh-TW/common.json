@@ -5648,6 +5648,10 @@
         "racer_form": "約90天來勝率的變化",
         "racer_news": "附出處的報導摘要（刊登後90天內）",
         "venue_courseFirstRate": "這個場地內道強不強",
+        "venue_technique": "這個場地怎麼決勝（逃げ・差し・まくり的比例與全國比較）",
+        "venue_wind": "今天的風讓1號水道的第1名率如何變化",
+        "venue_meetMotors": "本節使用的馬達排行",
+        "venue_meet": "本節得點率排名・準決勝門檻・拚勝負",
         "my_venueTrendToday": "今日1號艇是否取勝、是否冷門頻出（各賽場）",
         "my_aiOuterAlert": "AI 認為 5 號艇、6 號艇容易進前三名的比賽",
         "my_aiRookie": "截止時間近的新人與每月前三名比率"
@@ -5655,6 +5659,10 @@
     },
     "partsOf": {
       "venue_courseFirstRate": "{{venue}}各進場水道第1名率（近1年）",
+      "venue_technique": "{{venue}}決勝手法比例（近1年）",
+      "venue_wind": "{{venue}}風與1號水道第1名率",
+      "venue_meetMotors": "{{venue}}本節馬達",
+      "venue_meet": "{{venue}}本節得點率與準決勝門檻",
       "racer_courseStats": "各進場水道成績（官方）"
     },
     "racerIdOnly": "登錄號碼 {{racerId}}",
@@ -5760,6 +5768,10 @@
       "racer_form": "此選手的勝率變化",
       "racer_news": "近況新聞",
       "venue_courseFirstRate": "場地各進場水道第1名率",
+      "venue_technique": "場地決勝手法比例",
+      "venue_wind": "場地風與1號水道第1名率",
+      "venue_meetMotors": "場地本節馬達",
+      "venue_meet": "場地本節得點率",
       "race_pins": "關注的比賽",
       "my_gradeRacesToday": "今日的 SG、G1",
       "my_venuesToday": "今日的開賽",
