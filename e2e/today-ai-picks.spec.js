@@ -39,7 +39,7 @@ for (const path of ["/", "/today"]) {
     await page.goto(path);
     const card = page.getByTestId("ai-picks");
     await expect(card).toBeVisible({ timeout: 30000 });
-    const rows = card.getByTestId("ai-picks-row");
+    const rows = card.locator('[data-testid="ai-picks-row"]:visible'); // /today は全件を DOM に作り4件目からを hidden にするので、見える行で数える
     // 締切前は12:14以降の5レース。最初は3つ
     await expect(card.getByRole("button", { name: /締切前 5R/ })).toHaveAttribute("aria-pressed", "true");
     await expect(rows).toHaveCount(3);
@@ -74,11 +74,11 @@ test("375px: 6マスが横にはみ出さない", async ({ page }) => {
   await serve(page);
   await page.goto("/today");
   const card = page.getByTestId("ai-picks");
-  await expect(card.getByTestId("ai-picks-row").first()).toBeVisible({ timeout: 30000 });
+  await expect(card.locator('[data-testid="ai-picks-row"]:visible').first()).toBeVisible({ timeout: 30000 });
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(over).toBeLessThanOrEqual(0);
   const cardBox = await card.boundingBox();
-  for (const cell of await card.locator(".ai-picks__cell").all()) {
+  for (const cell of await card.locator(".ai-picks__row:visible .ai-picks__cell").all()) {
     const b = await cell.boundingBox();
     expect(b.x + b.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
   }

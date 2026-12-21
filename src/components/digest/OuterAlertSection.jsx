@@ -310,11 +310,11 @@ function usePicksDay() {
   return state;
 }
 
-function PickRow({ it }) {
+function PickRow({ it, hidden = false }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   return (
-    <li>
+    <li hidden={hidden}>
       <Link to={localize(`/race/${it.race_id}?tab=aiPrediction`)} className="ai-picks__row" data-testid="ai-picks-row">
         <span className="ai-picks__head">
           <b className="ai-picks__time">{it.start_time ?? "—"}</b>
@@ -341,7 +341,7 @@ function PickRow({ it }) {
 }
 
 /** 絞り・一覧・「残りを見る」（状態はここ）。items は1件以上 */
-function PicksList({ items, nowHHMM }) {
+function PicksList({ items, nowHHMM, allInDom }) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState(null);
   const [venue, setVenue] = useState(null);
@@ -350,6 +350,7 @@ function PicksList({ items, nowHHMM }) {
   const onlyOpen = chosen ?? openCount > 0; // 全部の締切の後は、初めから「全部」で開く
   const shown = filterPicks(items, { onlyOpen, venue, nowHHMM });
   const visible = expanded ? shown : shown.slice(0, PICKS_TOP_OPEN);
+  const visibleIds = new Set(visible.map((it) => it.race_id));
   const pick = (set, v) => { set(v); setExpanded(false); };
   return (
     <>
@@ -364,13 +365,15 @@ function PicksList({ items, nowHHMM }) {
           {venuesOf(items).map((v) => <option key={v} value={v}>{t(`venues.${v}`)}</option>)}
         </select>
       </div>
-      {shown.length === 0 ? <p className="outer-alert__empty">この条件のレースはありません。</p> : <ol className="ai-picks__list">{visible.map((it) => <PickRow key={it.race_id} it={it} />)}</ol>}
+      {shown.length === 0 && <p className="outer-alert__empty">この条件のレースはありません。</p>}
+      {/* 全レースを DOM に作り、見せない行は hidden で畳む（生の HTML の本文と同じ全件を /today の画面にも置く。docs/design/raw-html-body/design.md §12.1）。トップ（compact）は今のまま */}
+      <ol className="ai-picks__list" hidden={shown.length === 0}>{(allInDom ? items : visible).map((it) => <PickRow key={it.race_id} it={it} hidden={!visibleIds.has(it.race_id)} />)}</ol>
       {shown.length > visible.length && <button type="button" className="outer-alert__more ai-picks__expand" onClick={() => setExpanded(true)}>{onlyOpen ? "締切前の" : ""}残り {shown.length - visible.length}R を見る</button>}
     </>
   );
 }
 
-function TodayAiPicks({ data }) {
+function TodayAiPicks({ data, compact }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const nowHHMM = getNowHHMMJST();
@@ -385,7 +388,7 @@ function TodayAiPicks({ data }) {
       {data.status === "ok" && items.length === 0 && (
         <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? "今日の予想は朝（8時ごろ）に出ます。" : "今日の AI予想が出ているレースはありません。"}</p>
       )}
-      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} />}
+      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} />}
       {data.status !== "loading" && (
         <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
           {t("home.disclaimer")}。{" "}
@@ -405,7 +408,7 @@ export default function OuterAlertSection({ compact = false }) {
   return (
     // トップ（compact）は2枚とも読み込みの後に入るので、枠に画面の高さを先に取り、下の会場の一覧を初めから画面の外に置く（CLS）
     <div className={compact ? "outer-alert outer-alert--top" : "outer-alert"} id="outer-alert">
-      <TodayAiPicks data={picks} />
+      <TodayAiPicks data={picks} compact={compact} />
       {picks.status !== "loading" && data.status === "error" && (
         <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
       )}
