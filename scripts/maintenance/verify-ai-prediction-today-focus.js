@@ -24,5 +24,8 @@ assert.deepEqual([rows[1].finished, rows[1].rank], [false, null], "結果の無�
 const c = focusPicks(items, finish, 4).find((r) => r.race_id === "c");
 assert.deepEqual([c.finished, c.rank], [true, null], "結果はあるが本命が完走していなければ着なし");
 assert.equal(focusPicks([], new Map()).length, 0);
+// 表示の%で並べる: 丸めると同値で小数表示になる行（37.6）より、整数表示の 38 が上
+const tie = [{ ...item("t1", "10:00", [38, 37, 25, 0, 0, 0]), shown: ["37.6", "37.5", "25", "0", "0", "0"] }, { ...item("t2", "11:00", [38, 20, 20, 10, 6, 6]), shown: ["38", "20", "20", "10", "6", "6"] }];
+assert.deepEqual(focusPicks(tie, new Map(), 2).map((r) => r.race_id), ["t2", "t1"], "表示 38 が 37.6 より上");
 assert.equal(focusPicks(items, finish).length, 4, "既定は上位5件（4レースしか無ければ4件）");
 console.log("verify-ai-prediction-today-focus: すべて通った");

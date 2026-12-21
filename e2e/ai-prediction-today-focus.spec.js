@@ -18,7 +18,7 @@ const RACES = [
   [2, 1, "10:40", 1, 0.5, [1, 2, 3, 4, 5, 6]], // 結果あり・本命が1着
   [3, 2, "11:20", 2, 0.62, [4, 5, 6, 2, 3, 1]], // 結果あり・本命(2)が4着
   [4, 3, "12:30", 1, 0.55, null],
-  [6, 5, "13:10", 3, 0.47, null],
+  [6, 5, "11:50", 3, 0.47, null], // 締切後で結果がまだ無い → 未確定
   [5, 4, "13:40", 1, 0.58, null],
   [7, 6, "14:00", 1, 0.3, null], // 上位5に入らない
   [8, 7, "14:30", 4, 0.45, null],
@@ -57,7 +57,9 @@ test("今日の注目: 本命の見込みが高い順に上位5件、結果が�
   await expect(rows.nth(3)).toContainText("10:40"); // 50%
   await expect(rows.nth(3)).toContainText("✓ 1着");
   await expect(rows.nth(3)).toContainText("選手2-1");
-  await expect(rows.nth(4)).toContainText("13:10"); // 47%
+  await expect(rows.nth(4)).toContainText("11:50"); // 47%
+  await expect(rows.nth(4)).toContainText("未確定");
+  await expect(rows.nth(1)).not.toContainText("未確定"); // 締切前の行には付けない
   await expect(page.getByTestId("ai-pred-focus")).not.toContainText("14:00"); // 30% は圏外
   await expect(rows.nth(0)).toHaveAttribute("href", `/race/${rid(3, 2)}?tab=aiPrediction`);
   await expect(page.getByTestId("ai-pred-focus")).toContainText("結果を保証するものではありません");

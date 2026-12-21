@@ -398,3 +398,8 @@
 .ai-pred__favrank--in {
   color: var(--text-primary);
 }
+
+/* 数字どうしが離れすぎないよう、行は720pxまで（docs/knowledge/ui-layout.md） */
+.ai-pred__focuslist {
+  max-width: 720px;
+}
