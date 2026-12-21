@@ -29,6 +29,24 @@ export function bigFinal(material) {
 /** 昨日の材料で型2 を出せるか（結果がそろい、昨日のアラートが1件以上） */
 export const canAnswer = (material) => Boolean(material.yesterday?.complete && material.yesterday.alerts.length > 0);
 
+/** 型2・型3 の交互。7日以内の最後の2/3 の逆を先に、昨日と同じ型は避ける */
+function alternate(material, history, yesterday, can) {
+  const since = daysBefore(material.date, MORNING_HISTORY_DAYS);
+  const last = history
+    .filter((h) => (h.type === 2 || h.type === 3) && h.date >= since && h.date < material.date)
+    .sort((a, b) => b.date.localeCompare(a.date))[0]?.type;
+  const pick = (last === 2 ? [3, 2] : [2, 3]).find((t) => can[t] && t !== yesterday);
+  return pick ? { type: pick, reason: `alternate_after_${last ?? "none"}` } : null;
+}
+
+/** 受け皿: 昨日と同じ型でも、材料のある型を出す（0本にしない）。型1 はアラートが無くても1位があれば出せる */
+function fallback(rookies, can, top) {
+  if (rookies >= 1) return { type: 3, reason: "fallback_rookies" };
+  if (can[2]) return { type: 2, reason: "fallback_answer" };
+  if (top) return { type: 1, reason: "fallback_top" };
+  return { type: null, reason: "no_material" };
+}
+
 /**
  * その日の型。history は今日より前に出した型（{ date, type }、並びは問わない）
  * @param {import("./morningMaterial.js").MorningMaterial} material
@@ -40,19 +58,7 @@ export function chooseMorningType(material, history = []) {
   const yesterday = history.find((h) => h.date === daysBefore(material.date, 1))?.type ?? null;
   const top = topCaution(material);
   if (top?.alertBoats.length && yesterday !== 1) return { type: 1, reason: "top_has_alert" };
-
   const rookies = rookiesShown(material).length;
   const can = { 2: canAnswer(material), 3: rookies >= 3 };
-  const since = daysBefore(material.date, MORNING_HISTORY_DAYS);
-  const last = history
-    .filter((h) => (h.type === 2 || h.type === 3) && h.date >= since && h.date < material.date)
-    .sort((a, b) => b.date.localeCompare(a.date))[0]?.type;
-  const pick = (last === 2 ? [3, 2] : [2, 3]).find((t) => can[t] && t !== yesterday);
-  if (pick) return { type: pick, reason: `alternate_after_${last ?? "none"}` };
-
-  // 受け皿: 昨日と同じ型でも、材料のある型を出す（0本にしない）。型1 はアラートが無くても1位があれば出せる
-  if (rookies >= 1) return { type: 3, reason: "fallback_rookies" };
-  if (can[2]) return { type: 2, reason: "fallback_answer" };
-  if (top) return { type: 1, reason: "fallback_top" };
-  return { type: null, reason: "no_material" };
+  return alternate(material, history, yesterday, can) ?? fallback(rookies, can, top);
 }
