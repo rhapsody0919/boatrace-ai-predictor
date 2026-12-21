@@ -24,9 +24,11 @@ const GROUPS = [
   // 会場の進入コース別1着率は☆が無くても24会場から選べるので、「☆の会場」の下に置かない（ファン評価 T4c-3 P2）
   { key: "venueData", cards: ["venue.courseFirstRate", "venue.technique", "venue.wind", "venue.meetMotors", "venue.meet"] },
   // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ（下の AI_GROUP）
+  // 今日のデータ一覧の3節（/today 由来。元の画面が ja だけなので ja だけ）
+  { key: "digest", cards: ["my.digestNige", "my.digestMakuri", "my.digestNigashi"] },
   { key: "ai", cards: ["my.aiOuterAlert", "my.aiRookie"] },
 ];
-const AI_GROUP = "ai"; // 元の画面が ja だけなので、ja 以外では板に出さない
+const JA_ONLY_GROUPS = new Set(["ai", "digest"]); // 元の画面が ja だけなので、ja 以外では板に出さない
 const SUBJECT = {
   "racer.courseStats": "racer", "racer.rank": "racer", "racer.meetStanding": "racer", "racer.periodTrend": "racer",
   "racer.recentRuns": "racer", "racer.form": "racer", "racer.news": "racer", "venue.courseFirstRate": "venue",
@@ -275,7 +277,7 @@ function useSubjectFocus(sheetRef, subject) {
 /** groups・kind を渡すとレースボードの板（race-board.md §5。主語・気になるレースの段は無い） */
 export default function MyAddSheet({ items, onAdd, onClose, toastApi, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
   const { t, i18n } = useTranslation();
-  const shown = i18n.resolvedLanguage === "ja" ? groups : groups.filter((g) => g.key !== AI_GROUP);
+  const shown = i18n.resolvedLanguage === "ja" ? groups : groups.filter((g) => !JA_ONLY_GROUPS.has(g.key));
   const [pinsHint, setPinsHint] = useState(false);
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
