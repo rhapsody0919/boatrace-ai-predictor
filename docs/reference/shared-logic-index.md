@@ -651,15 +651,16 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/snsTodayDigestV3.js` | /today の X 投稿の型 v3「今日はこれだけ」（BOA-1314、オーナー 2026-11-04 承認、hq の台帳 TD02）。文だけで画像は無い。7… | loadTodayV3Material, buildTodayDigestV3, checkTodayDigestV3 |
 | `scripts/lib/snsTodayDigestV3Base.js` | snsTodayDigestV3.js から移した、型 v3 の定数・文言・小さな道具（純粋）。値・文字は元のまま。 | v3DateLine, V3_BODY, V3_FINAL, V3_SEMI, V3_MIN_RUNS ほか20件 |
 | `scripts/lib/snsTodayDigestV3Build.js` | snsTodayDigestV3.js の buildTodayDigestV3 から移した、本文を組む段（純粋）。順・文字・鍵の順は元のまま。 | venueDayLabels, raceHelpers, liveRaces, headerLines, finalsInfo ほか4件 |
-| `scripts/lib/snsTodayPlanner.js` | /today（本日のデータ一覧）の画像つき X 投稿の計画（sns-pdca-loop tasks 19b、通り道 A、plan §8）。 | runTodayPlan, TODAY_URL, todayTrackingUrl, prepareTodayV3, buildTodayPost ほか3件 |
+| `scripts/lib/snsTodayPlanner.js` | /today（本日のデータ一覧）の画像つき X 投稿の計画（sns-pdca-loop tasks 19b、通り道 A、plan §8）。 | runTodayPlan, todayTimesOf, TODAY_URL, todayTrackingUrl, prepareTodayV3 ほか4件 |
 | `scripts/lib/snsTodayPlannerAuto.js` | snsTodayPlannerDraft.js から移した、/today の自動の承認（item を notified にして承認者で承認、失敗なら戻す）。 | autoApprove |
 | `scripts/lib/snsTodayPlannerCourseWin.js` | snsTodayPlannerParts.js から移した、型 b（course_win）の用意（撮影用ページの URL・中身の用意・出せるかの確認）。 | courseWinSheetUrlOf, prepareCourseWinOf, courseWinFeasibleOf, COURSE_WIN_SHEET_PATH, COURSE_WIN_SHEET_ELEMENT ほか2件 |
 | `scripts/lib/snsTodayPlannerDraft.js` | snsTodayPlanner.js の runTodayPlan から移した、書く側（下書き・tracking・返信・item・自動の承認・Slack の知ら… | writeTodayDraft |
 | `scripts/lib/snsTodayPlannerMorning.js` | 毎朝の /today の X 投稿（docs/design/morning-post-rebuild、cursor.today_body="morning" の… | morningTypeOf, prepareMorning, captureMorning, MORNING_BODY, morningNamesOf ほか3件 |
+| `scripts/lib/snsTodayPlannerMorningRun.js` | 朝の投稿の日（scrape_job_state.cursor.today_body="morning"、docs/design/morning-post-reb… | planMorning, MORNING_LAST_TRY_MS |
 | `scripts/lib/snsTodayPlannerParts.js` | snsTodayPlanner.js から移した、/today 投稿の計画の部品（時刻・型 v3/b の用意・本文 buildTodayPost・日付の道具）。 | todaySchedule, prepareTodayV3Of, typeAOf, todayCandidates, todayFeatured ほか26件 |
 | `scripts/lib/snsTodayPlannerShots.js` | snsTodayPlanner.js の runTodayPlan から移した、画像まわり（/today の表示確認・型 b の撮影・型 a の龍神ソナーの図）… | assertTodayPageReady, shootCourseWinSheet, MAX_IMAGE_BYTES, launchInfoOf |
 | `scripts/lib/snsTodayPlannerSource.js` | snsTodayPlannerDraft.js から移した、下書きの source_data の組み立て（純粋。型 v3・型 b の記録、deadline_qu… | sourceDataOf |
-| `scripts/lib/snsTodayPlannerSteps.js` | snsTodayPlanner.js の runTodayPlan から移した、決める側の段（時間の門・前の下書きの扱い・型の選び・本文の用意・画像）。 | windowOutcome, existingOutcome, pickedType, prepareBody, chooseBody ほか3件 |
+| `scripts/lib/snsTodayPlannerSteps.js` | snsTodayPlanner.js の runTodayPlan から移した、決める側の段（時間の門・前の下書きの扱い・型の選び・本文の用意・画像）。 | windowOutcome, stoppedOutcome, existingOutcome, pickedType, prepareBody ほか4件 |
 | `scripts/lib/snsTodayPlannerStore.js` | snsTodayPlanner.js から移した、/today 計画の DB の道具（PostgREST の store）と朝の記録（nextTodayLog・… | createTodayStore, nextTodayLog, missedTodayText, finishTodayLog, REBUILD_MAX_FAILURES |
 | `scripts/lib/snsTodayVariants.js` | /today の X 投稿の見出し（本文の1行目）を2案で日替わりに出す（2026-10-20 オーナー承認、hq 経由）。 | normalizeTodayCurrent, normalizeTodayPost, normalizeTodayVariants, normalizeTodayExperiment, pickExperimentSide ほか10件 |
 | `scripts/lib/snsXSlots.js` | X の日の枠の出し物ごとの取り置き（マイグレーション 182、docs/design/x-daily-slots/plan.md）を、取り込み（push-ful… | slotDecision, checkXSlot, SLOT_KINDS, isMissingFunction, slotRoomBody ほか1件 |
@@ -903,4 +904,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 854 ファイル / export 4511 件。
+対象 855 ファイル / export 4515 件。
