@@ -5649,7 +5649,8 @@
         "racers": "☆的選手",
         "venues": "☆的場地",
         "venueData": "場地數據",
-        "ai": "AI 預測"
+        "ai": "AI 預測",
+        "digest": "今日資料一覽"
       },
       "desc": {
         "my_upcomingDeadline": "下一場截止的比賽與注意度",
@@ -5673,6 +5674,9 @@
         "venue_meetMotors": "本節使用的馬達排行",
         "venue_meet": "本節得點率排名、準決勝門檻、拚勝負",
         "my_venueTrendToday": "今日1號艇是否取勝、是否冷門頻出（各賽場）",
+        "my_digestNige": "今日在1號道逃切比例高的選手",
+        "my_digestMakuri": "今日從外側航道捲擊取得第1名比例高的選手",
+        "my_digestNigashi": "今日2號艇中、容易讓1號艇逃切的選手",
         "my_aiOuterAlert": "AI 認為 5 號艇、6 號艇容易進前三名的比賽",
         "my_aiRookie": "截止時間近的新人與每月前三名比率"
       }
@@ -5796,6 +5800,9 @@
       "my_gradeRacesToday": "今日的 SG、G1",
       "my_venuesToday": "今日的開賽",
       "my_venueTrendToday": "今日的賽場傾向",
+      "my_digestNige": "今日逃切穩固的選手",
+      "my_digestMakuri": "今日捲擊奏效的選手",
+      "my_digestNigashi": "今日容易讓逃切的選手",
       "my_aiOuterAlert": "外側艇容易進前三的比賽",
       "my_aiRookie": "今天出賽的新人"
     },

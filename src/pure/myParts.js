@@ -34,6 +34,10 @@ export const MY_PARTS = Object.freeze({
   "venue.meetMotors": Object.freeze({ subject: "venue", judgement: false }),
   "venue.meet": Object.freeze({ subject: "venue", judgement: false }),
   "race.pins": Object.freeze({ subject: "races", judgement: false }),
+  // 今日のデータ一覧（/today の節。ja だけ）。主語は今日全体
+  "my.digestNige": Object.freeze({ subject: "none", judgement: false }),
+  "my.digestMakuri": Object.freeze({ subject: "none", judgement: false }),
+  "my.digestNigashi": Object.freeze({ subject: "none", judgement: false }),
   // AI予想（種類ごとに別の部品。既定の並びには入れず、足す板から。ja だけ）。断り（結果を保証しない・20歳以上）は部品の中が持つので judgement は false
   "my.aiOuterAlert": Object.freeze({ subject: "none", judgement: false }),
   "my.aiRookie": Object.freeze({ subject: "none", judgement: false }),
@@ -166,6 +170,9 @@ export const MY_PART_PICS = Object.freeze({
   "venue.wind": [60, 50, 65, 55, 40],
   "venue.meetMotors": [90, 70, 55, 40, 30],
   "venue.meet": [90, 75, 60, 50, 40],
+  "my.digestNige": [85, 80, 75, 70],
+  "my.digestMakuri": [32, 26, 12, 8],
+  "my.digestNigashi": [77, 74, 60, 50],
   "my.aiOuterAlert": [80, 65, 50, 40],
   "my.aiRookie": [30, 45, 40, 60],
 });

@@ -5663,7 +5663,8 @@
         "racers": "Favorite racers",
         "venues": "Favorite venues",
         "venueData": "Venue data",
-        "ai": "AI predictions"
+        "ai": "AI predictions",
+        "digest": "Today's data list"
       },
       "desc": {
         "my_upcomingDeadline": "Next races to close and caution levels",
@@ -5687,6 +5688,9 @@
         "venue_meetMotors": "Top motors of this meet by rate",
         "venue_meet": "Standings, semifinal border and must-win racers of this meet",
         "my_venueTrendToday": "Is boat 1 winning today, or are upsets happening? (by venue)",
+        "my_digestNige": "Racers who often hold on to win from boat 1 today",
+        "my_digestMakuri": "Racers who often win by makuri from outer courses today",
+        "my_digestNigashi": "Boat-2 racers today who often let boat 1 escape",
         "my_aiOuterAlert": "Races where the AI sees boat 5 or 6 likely to finish in the top 3",
         "my_aiRookie": "Rookies with the nearest deadlines and their monthly top-3 rate"
       }
@@ -5810,6 +5814,9 @@
       "my_gradeRacesToday": "Today's SG/G1",
       "my_venuesToday": "Today's races by venue",
       "my_venueTrendToday": "Today's venue trends",
+      "my_digestNige": "Racers likely to escape",
+      "my_digestMakuri": "Racers with makuri wins",
+      "my_digestNigashi": "Racers who let boat 1 escape",
       "my_aiOuterAlert": "Races where outer boats may place",
       "my_aiRookie": "Rookies racing today"
     },

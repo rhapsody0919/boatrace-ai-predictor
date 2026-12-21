@@ -5649,7 +5649,8 @@
         "racers": "☆ 선수",
         "venues": "☆ 경기장",
         "venueData": "경기장 데이터",
-        "ai": "AI 예상"
+        "ai": "AI 예상",
+        "digest": "오늘의 데이터 목록"
       },
       "desc": {
         "my_upcomingDeadline": "다음 마감 레이스와 주의도",
@@ -5673,6 +5674,9 @@
         "venue_meetMotors": "이번 시리즈에 쓰이는 모터의 상위",
         "venue_meet": "이번 시리즈의 득점률 순위·준결승전 기준·승부 걸기",
         "my_venueTrendToday": "오늘 1번 보트가 이기고 있는지, 이변이 나는지 (경기장별)",
+        "my_digestNige": "오늘 1코스에서 도주 성공률이 높은 선수",
+        "my_digestMakuri": "오늘 바깥 코스에서 마쿠리로 1착한 비율이 높은 선수",
+        "my_digestNigashi": "오늘 2번 보트 중 1번 보트의 도주를 허용하기 쉬운 선수",
         "my_aiOuterAlert": "5번 보트·6번 보트가 3착 이내에 들어오기 쉽다고 AI가 본 레이스",
         "my_aiRookie": "마감이 가까운 신인과 월별 3착 이내 비율"
       }
@@ -5796,6 +5800,9 @@
       "my_gradeRacesToday": "오늘의 SG, G1",
       "my_venuesToday": "오늘의 개최",
       "my_venueTrendToday": "오늘의 경기장 경향",
+      "my_digestNige": "오늘 도주가 견고한 선수",
+      "my_digestMakuri": "오늘 마쿠리가 먹히는 선수",
+      "my_digestNigashi": "오늘 도주를 허용하기 쉬운 선수",
       "my_aiOuterAlert": "외곽 보트가 들어오기 쉬운 레이스",
       "my_aiRookie": "오늘 달리는 신인"
     },

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import { MyTodayOuterAlertPart, MyTodayRookiePart } from "../components/my/MyTodayAi.jsx";
+import { MyDigestNigePart, MyDigestMakuriPart, MyDigestNigashiPart } from "../components/my/MyDigestParts.jsx";
 import MyAddSheet from "../components/my/MyAddSheet.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import MyVenueTrendTodayPart from "../components/my/MyVenueTrendToday.jsx";
@@ -42,6 +43,9 @@ const DETAIL_PATH = {
   "my.formRanking": "/winning-technique?tab=formranking",
   "my.gradeRacesToday": "/",
   "my.venuesToday": "/",
+  "my.digestNige": "/today",
+  "my.digestMakuri": "/today",
+  "my.digestNigashi": "/today",
   "my.aiOuterAlert": "/today#outer-alert",
   "my.aiRookie": "/today#outer-rookie",
 };
@@ -113,6 +117,9 @@ function useMyOpen(status, count, active) {
 
 // card id → 中身の部品（spec §2）。表に無い card は仮の1行（後のタスクで足す）
 const PART_COMPONENTS = {
+  "my.digestNige": MyDigestNigePart,
+  "my.digestMakuri": MyDigestMakuriPart,
+  "my.digestNigashi": MyDigestNigashiPart,
   "my.aiOuterAlert": MyTodayOuterAlertPart,
   "my.aiRookie": MyTodayRookiePart,
   "my.upcomingDeadline": MyUpcomingDeadlinePart,

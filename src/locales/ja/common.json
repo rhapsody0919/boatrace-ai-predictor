@@ -5649,7 +5649,8 @@
         "racers": "☆の選手",
         "venues": "☆の会場",
         "venueData": "会場のデータ",
-        "ai": "AI予想"
+        "ai": "AI予想",
+        "digest": "今日のデータ一覧"
       },
       "desc": {
         "my_upcomingDeadline": "次に締切のレースと注意度",
@@ -5673,6 +5674,9 @@
         "venue_meetMotors": "今節に使われるモーターの率の上位",
         "venue_meet": "今節の得点率の順位・準優の目安・勝負駆け",
         "my_venueTrendToday": "今日は1号艇が勝っているか・荒れているか（会場ごと）",
+        "my_digestNige": "今日、1コースに入って逃げ切る割合が高い選手",
+        "my_digestMakuri": "今日、外のコースからまくりで1着になった割合が高い選手",
+        "my_digestNigashi": "今日の2号艇で、1号艇に逃げ切られやすい選手",
         "my_aiOuterAlert": "5号艇・6号艇が3着以内に入りやすいと AI が見たレース",
         "my_aiRookie": "締切の近い新人と、月ごとの3着以内の割合"
       }
@@ -5796,6 +5800,9 @@
       "my_gradeRacesToday": "今日の SG・G1",
       "my_venuesToday": "今日の開催",
       "my_venueTrendToday": "今日の会場の傾向",
+      "my_digestNige": "今日、逃げが堅い選手",
+      "my_digestMakuri": "今日、まくりが利く選手",
+      "my_digestNigashi": "今日、逃がしやすい選手",
       "my_aiOuterAlert": "外枠が絡みやすいレース",
       "my_aiRookie": "今日走る新人"
     },
