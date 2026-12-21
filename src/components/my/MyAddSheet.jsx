@@ -123,6 +123,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
           );
         })}
       </ol>
+      {wide && <p className="my-add-sheet__hint">{t("myBoard.add.board.pcNote")}</p>}
       {summary && (
         <div className="my-add-sheet__bar" role="group">
           <span>{summary}</span>
