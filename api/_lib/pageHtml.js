@@ -113,19 +113,23 @@ export async function respondPageHtml(request, deps) {
 
 const VENUE_PATH = /\/(?:venue\/)?(\d{1,2})\/?$/;
 
+/** リクエストの検査（メソッド・会場コード・host）。通れば要求の形、通らなければ応答 */
+export function checkRequest(kind, req) {
+  if (req.method !== "GET" && req.method !== "HEAD") return { out: { status: 405, headers: { allow: "GET, HEAD", ...NO_STORE }, body: "" } };
+  const code = kind === "venue" ? VENUE_PATH.exec(new URL(req.url, "http://x").pathname)?.[1] : null;
+  const venueCode = code ? Number(code) : null;
+  const venueOk = kind !== "venue" || (venueCode >= 1 && venueCode <= 24 && String(venueCode) === code);
+  const proto = String(req.headers["x-forwarded-proto"] ?? "https").split(",")[0].trim() === "http" ? "http" : "https";
+  const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "").split(",")[0].trim();
+  if (!venueOk || !/^[A-Za-z0-9.:-]+$/.test(host)) return { out: { status: 404, headers: NO_STORE, body: "" } };
+  return { venueCode, origin: `${proto}://${host}` };
+}
+
 /** Node の (req, res) の関数。kind は入口のファイルが決める。会場コードはパスの末尾（1〜24。0埋め・範囲外・数字以外は404） */
 export function createPageHtmlHandler(kind, { fetchImpl = (...a) => fetch(...a), env = process.env, now = Date.now, log = console.log } = {}) {
   return async function handler(req, res) {
-    const path = new URL(req.url, "http://x").pathname;
-    const code = kind === "venue" ? VENUE_PATH.exec(path)?.[1] : null;
-    const venueCode = code === undefined || code === null ? null : Number(code);
-    const validVenue = kind !== "venue" || (venueCode >= 1 && venueCode <= 24 && String(venueCode) === code);
-    const proto = String(req.headers["x-forwarded-proto"] ?? "https").split(",")[0].trim();
-    const host = String(req.headers["x-forwarded-host"] ?? req.headers.host ?? "").split(",")[0].trim();
-    let out;
-    if (req.method !== "GET" && req.method !== "HEAD") out = { status: 405, headers: { allow: "GET, HEAD", ...NO_STORE }, body: "" };
-    else if (!validVenue || !/^[A-Za-z0-9.:-]+$/.test(host)) out = { status: 404, headers: NO_STORE, body: "" };
-    else out = await respondPageHtml({ kind, venueCode, origin: `${proto === "http" ? "http" : "https"}://${host}`, nowMs: now() }, { fetchImpl, env, log });
+    const checked = checkRequest(kind, req);
+    const out = checked.out ?? (await respondPageHtml({ kind, venueCode: checked.venueCode, origin: checked.origin, nowMs: now() }, { fetchImpl, env, log }));
     res.statusCode = out.status;
     for (const [k, v] of Object.entries(out.headers)) res.setHeader(k, v);
     res.end(req.method === "HEAD" ? undefined : out.body);

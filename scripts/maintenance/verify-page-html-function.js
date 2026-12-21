@@ -26,7 +26,7 @@ const VENUE_HEAD = { v: 1, kind: "venue", title: "桐生の今日", description:
 function fetchFor({ fail = null } = {}) {
   return async (url) => {
     const u = decodeURIComponent(String(url));
-    const ok = (body, text = false) => ({ ok: true, status: 200, text: async () => body, json: async () => body });
+    const ok = (body) => ({ ok: true, status: 200, text: async () => body, json: async () => body });
     if (fail === "all") throw new Error("ネットワーク");
     if (u.endsWith("/index.html")) return fail === "shell" ? { ok: false, status: 503 } : ok(shell);
     if (u.includes("/api/page-head/v1/venue/")) return fail === "head" ? { ok: false, status: 500 } : ok(JSON.stringify(VENUE_HEAD));
