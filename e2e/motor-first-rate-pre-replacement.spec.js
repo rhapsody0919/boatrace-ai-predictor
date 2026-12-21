@@ -12,22 +12,32 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
   await page.route(/\/rest\/v1\/venue_motor_start_dates\?/, (route) =>
     route.fulfill({ json: [{ start_date: "2026-09-30" }] }),
   );
-  // 取得は1艇ごと（.eq("motor_number", …).limit(1)）で応答は毎回1行。艇ごとに違う走数を、URL の motor_number で引き当てる
+  // 取得は会場×日付の全行（約60行。欠けた機だけ1機）。艇ごとに違う走数を、出走表の艇の順のモーター番号で行に引き当てる
   // 上限は2走。上限ちょうど（2）・上限＋1（3）・ずっと多い（215・20）・少ない（1）を含める
   const counts = [2, 3, 215, 1, 2, 20];
   const countOf = new Map();
+  await page.route("**/rest/v1/race_entries*", async (route) => {
+    const url = route.request().url();
+    // モータ情報の一覧（getRaceMotorBreakdown）の出走表の取得だけを見る
+    if (!url.includes("motor_3rate") || !url.includes("2026-09-30-16-07")) return route.fallback();
+    const response = await fetchRecorded(route);
+    const entries = await response.json();
+    [...entries]
+      .sort((a, b) => a.boat_number - b.boat_number)
+      .forEach((e, i) => countOf.set(String(e.motor_number), counts[i % counts.length]));
+    await route.fulfill(response.fulfillOptions());
+  });
   await page.route("**/rest/v1/venue_motor_stats*", async (route) => {
-    const motor = new URL(route.request().url()).searchParams.get("motor_number");
-    if (!countOf.has(motor)) countOf.set(motor, counts[countOf.size % counts.length]);
     const response = await fetchRecorded(route);
     const body = await response.json();
     const rows = Array.isArray(body) ? body : body ? [body] : [];
     for (const row of rows) {
-      if (row.race_count === undefined) continue;
-      row.race_count = countOf.get(motor);
+      const count = countOf.get(String(row.motor_number));
+      if (row.race_count === undefined || count === undefined) continue;
+      row.race_count = count;
       row.first_place_count = 1;
       // 超える艇ほど優出が多い値にして、「—」の艇が金枠（最大）を取らないかを見る
-      row.final_count = countOf.get(motor) > 2 ? 5 : 1;
+      row.final_count = count > 2 ? 5 : 1;
       row.championship_count = 1;
     }
     const headers = { ...response.headers() };
@@ -56,7 +66,7 @@ test("児島 9/30 7R: 使用開始日から走れる数（2走）を超える艇
         hasMark: tr.querySelector(".motor-rate1-pre") !== null || tr.textContent.includes("入れ替え前を含む"),
       };
     }), { iRate, iFinal, iChamp });
-  const runsOf = (c) => countOf.get(`eq.${c.motor}`);
+  const runsOf = (c) => countOf.get(String(c.motor));
   const dashed = cells.filter((c) => runsOf(c) > 2);
   const shown = cells.filter((c) => runsOf(c) <= 2);
   // 超える艇（3・215・20 走）と超えない艇（1・2 走）の両方が、境目（2 と 3）を含めて同じ画面に出ている
