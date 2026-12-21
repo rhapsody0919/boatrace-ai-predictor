@@ -52,5 +52,5 @@ test("/my のレースボード: 置き場のある板は 1200px 以上で格子
   }
   // 画面の並び（Tab の順）は (y, x): 直前情報・モーター・期別・今節
   const names = await board.locator(".my-part__title h2").allTextContents();
-  expect(names.map((n) => n.slice(0, 4))).toEqual(["直前情報", "モーター", "期別の勝", "今節の得"]);
+  expect(names.map((n) => n.slice(0, 4))).toEqual(["展示", "モーター", "期別の勝", "今節の得"]);
 });

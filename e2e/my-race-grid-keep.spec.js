@@ -19,6 +19,8 @@ async function openPlaced(page) {
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
   await page.goto(RACE, { waitUntil: "domcontentloaded" });
   await expect(board(page)).toBeVisible({ timeout: 20000 });
+  // 展示の部品は読み込み中の高さ（240px）から表に替わって高さが変わる。取っ手の位置を測る前に表を待つ（ずれると掴み損ねる）
+  await expect(part(page, DEFAULT[0]).locator(".drt-table")).toBeVisible({ timeout: 30000 });
   const grip = page.getByRole("button", { name: `${DEFAULT[3]}を動かす` });
   const g = await grip.boundingBox();
   const top = (await part(page, DEFAULT[0]).boundingBox()).y;
