@@ -197,6 +197,21 @@ const screenshotAfter =
     return { png: await page.screenshot({ type: "png" }) };
   };
 
+/**
+ * HTML の文字列を setContent で渡して撮る（外には繋がない）。フォントの読み込みを待ち、element（既定は body）の大きさの PNG を返す。
+ * 開いた回数は inspect・screenshot と合わせて数える
+ */
+async function shotHtml(browser, { html, width = 1080, element = "body" }) {
+  const context = await browser.newContext({
+    viewport: { width, height: 800 },
+    deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
+  await page.setContent(html);
+  await page.evaluate(() => document.fonts.ready);
+  return { png: await page.locator(element).first().screenshot({ type: "png" }) };
+}
+
 export function createChromiumHeadless({
   launch = launchChromium,
   gotoTimeoutMs = 30000,
@@ -205,11 +220,8 @@ export function createChromiumHeadless({
 } = {}) {
   let launchError = null;
   let inspections = 0;
-  // 未ログインの新しい context で開き、印が見えるのを待ってから after(page) を呼ぶ。開いた回数は inspect・screenshot の合計で数える
-  async function open(
-    { url, viewport, deviceScaleFactor, requiredSelectors },
-    after,
-  ) {
+  // 回数の上限を数え、起動し、run(browser) の後は必ずブラウザを閉じる。起動の失敗は同じ実行の中で使い回す
+  async function withBrowser(run) {
     if (inspections >= maxInspections) throw new Error("public_check_budget");
     inspections += 1;
     if (launchError) throw launchError;
@@ -221,6 +233,18 @@ export function createChromiumHeadless({
       throw error;
     }
     try {
+      return await run(browser);
+    } finally {
+      // context を閉じるとブラウザが終わるので、ブラウザを閉じる（context もまとめて閉じる）。落ちた後は閉じる失敗を無視する
+      await browser.close().catch(() => {});
+    }
+  }
+  // 未ログインの新しい context で開き、印が見えるのを待ってから after(page) を呼ぶ。開いた回数は inspect・screenshot の合計で数える
+  const open = (
+    { url, viewport, deviceScaleFactor, requiredSelectors },
+    after,
+  ) =>
+    withBrowser(async (browser) => {
       const page = await openPage(browser, {
         url,
         viewport,
@@ -233,11 +257,7 @@ export function createChromiumHeadless({
         visibleSelectors: visible.filter(Boolean),
         ...(after ? await after(page) : {}),
       };
-    } finally {
-      // context を閉じるとブラウザが終わるので、ブラウザを閉じる（context もまとめて閉じる）。落ちた後は閉じる失敗を無視する
-      await browser.close().catch(() => {});
-    }
-  }
+    });
   return {
     async inspect({ url, context: options = {}, requiredSelectors = [] }) {
       if (options.storageState != null)
@@ -277,6 +297,9 @@ export function createChromiumHeadless({
         }),
       );
     },
+    /** HTML の文字列を撮る（毎朝の X 投稿の画像、設計 #5320）。回数・起動の失敗・後始末は open と同じ（shotHtml を見る） */
+    screenshotHtml: (options) =>
+      withBrowser((browser) => shotHtml(browser, options)),
     async close() {},
     /** 直近の起動の様子（起動の前に止めた残りの Chromium の数・/tmp から消した残りの数・空きメモリ・/tmp の空き）。/today の失敗の理由に添える（2026-10-18） */
     launchInfo() {
