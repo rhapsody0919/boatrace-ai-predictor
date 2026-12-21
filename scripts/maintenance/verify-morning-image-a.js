@@ -2,7 +2,6 @@
 // 値は 2026-12-20/21 の見本の一部。外部接続なし。撮る部分は @sparticuz/chromium が Linux 専用なので Linux（CI）でだけ回す（macOS では飛ばす）。
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
 import { answerHtml, sheetHtml } from "../lib/pure/morningImageA.js";
 import { launchChromium } from "../lib/launchChromium.js";
 
@@ -83,12 +82,12 @@ test(
     process.env.VERCEL = "1";
     const browser = await launchChromium();
     try {
-      await mkdir("tmp", { recursive: true });
+      // @sparticuz の Chromium は最後のページを閉じるとブラウザごと終わるので、1枚のページを使い回す
+      const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
       for (const [name, html] of [
         ["sheet", sheetHtml(sheetView)],
         ["answer", answerHtml(answerView)],
       ]) {
-        const page = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
         await page.setContent(html);
         await page.evaluate(() => document.fonts.ready);
         const m = await page.evaluate(() => ({
@@ -96,12 +95,10 @@ test(
           keys: [...document.querySelectorAll("[data-key]")].map((e) => e.getBoundingClientRect().bottom),
         }));
         const png = await page.screenshot({ type: "png", fullPage: true });
-        await writeFile(`tmp/morning-image-a-${name}.png`, png);
         assert.equal(png.readUInt32BE(16), 1080, `${name}: 画像の幅`);
         assert.equal(m.width, 1080, `${name}: 横にはみ出さない`);
         assert.ok(m.keys.length > 0, `${name}: 要の数字の要素`);
         for (const b of m.keys) assert.ok(b < 1350, `${name}: 要の数字の下端 ${b}px`);
-        await page.close();
       }
     } finally {
       await browser.close();
