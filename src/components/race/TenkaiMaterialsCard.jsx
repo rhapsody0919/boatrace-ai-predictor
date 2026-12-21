@@ -9,6 +9,8 @@ import BoatBadge from "./BoatBadge";
 import TermHintButton from "./TermHintButton";
 import InlineFetchError from "../InlineFetchError";
 import { buildTenkaiRows } from "../../pure/tenkaiMaterials.js";
+import { buildRaceRow } from "../../pure/tenkaiRaceRow.js";
+import raceCells from "../../data/tenkaiRaceCells.json";
 import { todayCourseOf } from "../../pure/exhibitionCourse.js";
 import { OFFICIAL_TECHNIQUE_ORDER, techniqueColor } from "../../utils/techniqueColors.js";
 import { useTenkaiInputs } from "../../hooks/useTenkaiInputs.js";
@@ -19,6 +21,11 @@ const GROUP_SCALE = 30;
 // 率の目盛りは2〜6コースで1つ。既定 30%、超える行があれば10%刻みで広げる（見出しに書く）
 const groupScale = (rows) =>
   Math.max(GROUP_SCALE, Math.ceil(Math.max(0, ...rows.map((r) => Math.max(r.pct ?? 0, r.expected?.pct ?? 0))) / 10) * 10);
+
+// レース単位の1段の目盛りは表で1つ（N が下限以上のセルの最大の率を10%刻みで切り上げる。レースごとに変えると棒の長さが比べられない）
+const RACE_SCALE =
+  Math.ceil(Math.max(...Object.values(raceCells.cells).filter((c) => c[0] >= raceCells.minN).map((c) => (c[1] / c[0]) * 100)) / 10) * 10;
+const classesOf = (players) => [1, 2, 3, 4, 5, 6].map((n) => players.find((p) => Number(p.number) === n)?.grade);
 
 const clampPct = (v) => Math.min(100, Math.max(0, v));
 
@@ -79,6 +86,50 @@ function Bar({ row, scale, t }) {
   );
 }
 
+// 全体の率の縦線とその札（札は線の真下。端ではみ出さないよう中心を 22〜78% に収める）
+function RaceBar({ rate, base, cls, ariaLabel, t }) {
+  const at = clampPct((base / RACE_SCALE) * 100);
+  return (
+    <>
+      <div className={cls} role="img" aria-label={ariaLabel}>
+        <span className="tenkai-seg tenkai-seg--neutral" style={{ left: 0, width: `${clampPct((rate / RACE_SCALE) * 100)}%` }} />
+        <span className="tenkai-tick" style={{ left: `${at}%` }} />
+      </div>
+      <div className="tenkai-tickrow">
+        <span className="tenkai-ticklabel" style={{ left: `${Math.min(78, Math.max(22, at))}%` }}>
+          {t("wakuInfo.tenkai.raceBase", { pct: Math.round(base) })}
+        </span>
+      </div>
+    </>
+  );
+}
+
+// 枠番ごとの級の組み合わせが同じだった過去のレースで、外の艇がまくり・まくり差しで1着になった回数（事実の k/n。縦線は同じ表の全体の率）
+function RaceRow({ race, t }) {
+  const [c2, c1, a] = race.key.split("|");
+  const runs = (count) => t("wakuInfo.tenkai.raceRuns", { n: race.n.toLocaleString("en-US"), count: count.toLocaleString("en-US") });
+  return (
+    <li className="tenkai-row tenkai-race" data-testid="tenkai-race-row">
+      <div className="tenkai-r1">
+        <span className="tenkai-name">
+          {t("wakuInfo.tenkai.raceCondition", { c1, c2, outside: t(`wakuInfo.tenkai.raceOutside${a}`) })}
+        </span>
+      </div>
+      <p className="tenkai-sub tenkai-race-sub">{t("wakuInfo.tenkai.raceSub")}</p>
+      <p className="tenkai-sub tenkai-race-sub">{t("wakuInfo.tenkai.raceMain")}</p>
+      <p className="tenkai-value">
+        <b>{runs(race.k2)}</b>
+        <small>{t("wakuInfo.tenkai.pct", { pct: Math.round(race.rate2 * 100) })}</small>
+      </p>
+      <RaceBar rate={race.rate2 * 100} base={race.base2 * 100} cls="tenkai-track" ariaLabel={runs(race.k2)} t={t} />
+      <div className="tenkai-mrow tenkai-inner">
+        <span className="tenkai-mlabel">{t("wakuInfo.tenkai.raceInner", { count: race.k3.toLocaleString("en-US"), pct: Math.round(race.rate3 * 100) })}</span>
+        <RaceBar rate={race.rate3 * 100} base={race.base3 * 100} cls="tenkai-mtrack" ariaLabel={runs(race.k3)} t={t} />
+      </div>
+    </li>
+  );
+}
+
 function Row({ row, scale, expectedStatus, t }) {
   const name = row.name?.replace(/\s+/g, "");
   const head = (
@@ -135,6 +186,9 @@ export default function TenkaiMaterialsCard({ raceId, players, scopedBefore }) {
     techniqueOrder: OFFICIAL_TECHNIQUE_ORDER,
   });
   const fromExhibition = racers.some((p) => !todayCourseOf(exRows, p.number).assumed);
+  // 欠場の艇がいるレースは段ごと出さない（表は6艇立ての回数で、艇の行は欠場を除くので、同じカードの中で食い違う）
+  const anyAbsent = Array.isArray(exRows) && exRows.some((r) => r.is_absent === true);
+  const race = anyAbsent ? null : buildRaceRow(classesOf(players), raceCells);
   const scale = groupScale(rows.filter((r) => r.course > 1 && r.records === "ready"));
   return (
     <section className="rwit-card tenkai-card" data-testid="tenkai-materials">
@@ -156,6 +210,12 @@ export default function TenkaiMaterialsCard({ raceId, players, scopedBefore }) {
       <ul className="tenkai-rows">
         {rows.map((row, i) => (
           <Fragment key={row.boat}>
+            {row.course > 1 && (i === 0 || rows[i - 1].course === 1) && race && (
+              <>
+                <li className="tenkai-group"><span>{t("wakuInfo.tenkai.raceGroup")}<span className="tenkai-nowrap">{t("wakuInfo.tenkai.groupScale", { scale: RACE_SCALE })}</span></span></li>
+                <RaceRow race={race} t={t} />
+              </>
+            )}
             {row.course > 1 && (i === 0 || rows[i - 1].course === 1) && (
               <li className="tenkai-group"><span>{t("wakuInfo.tenkai.groupAttack")}<span className="tenkai-nowrap">{t("wakuInfo.tenkai.groupScale", { scale })}</span></span></li>
             )}
@@ -165,6 +225,7 @@ export default function TenkaiMaterialsCard({ raceId, players, scopedBefore }) {
         ))}
       </ul>
       <p className="tenkai-foot">{t("wakuInfo.tenkai.foot")}</p>
+      {race && <p className="tenkai-foot">{t("wakuInfo.tenkai.raceFoot", { from: race.from, asOf: race.asOf, min: raceCells.minN })}</p>}
     </section>
   );
 }
