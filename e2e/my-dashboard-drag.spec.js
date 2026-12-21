@@ -21,7 +21,9 @@ async function open(page, saved = null) {
   await expect(page.locator(".my-dashboard__title")).toHaveText("自分だけのダッシュボード", { timeout: 20000 });
 }
 
+// 1200px 以上の PC は格子の ⠿（e2e/my-today-grid.spec.js）。ここは格子の手前の幅（並びの順だけの動き）を確かめる
 test("PC: ⠿ をつかんで落とすと並びが替わり、保存される", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 1000 });
   await open(page);
   const from = await grip(page, DEFAULT[0]).boundingBox();
   await page.mouse.move(from.x + 22, from.y + 22);
