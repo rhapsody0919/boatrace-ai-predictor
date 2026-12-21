@@ -4,11 +4,10 @@
  * DB・ネットワークは使わない（純粋関数を直に呼ぶ）。画面の訳は ja の common.json から読む。
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import ja from "../../src/locales/ja/common.json" with { type: "json" };
 import { buildRawBodyModel, RAW_BODY_KINDS } from "../../src/pure/rawBody.js";
 import { ADULT_NOTE, listPicks, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN } from "../../src/pure/todayAiPicks.js";
 
-const ja = JSON.parse(readFileSync(new URL("../../src/locales/ja/common.json", import.meta.url), "utf8"));
 const venueName = (code) => ja.venues[code];
 const disclaimer = ja.home.disclaimer;
 const race = (venue_code, race_number, start_time) => ({ venue_code, race_number, start_time, cancelled: false });
