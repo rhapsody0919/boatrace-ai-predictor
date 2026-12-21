@@ -192,7 +192,10 @@ jobs:
             exit 1
           fi
           set +e
-          npx playwright test > record.log 2>&1
+          # 録画に要るのは通信の集合。layout の幅違い（tablet・laptop・desktop・wide）は同じページを幅だけ変えて
+          # 開くので、新しい通信はほとんど増えない（未検証）。録画を smoke と layout-mobile に絞り、所要を減らす。
+          # 足りない通信があれば次の strict 再生（全プロジェクト）が落ち、judge が不採用にする（2026-12-21）
+          npx playwright test --project=smoke --project=layout-mobile > record.log 2>&1
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           tail -40 record.log
           # 録画中のテストの成否は採用条件にしない（本番データでは落ちるテストがありうる）。
