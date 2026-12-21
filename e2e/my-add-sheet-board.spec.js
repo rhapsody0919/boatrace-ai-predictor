@@ -8,6 +8,15 @@ const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)
 const sheet = (page) => page.getByRole("dialog");
 const row = (page, card) => page.getByTestId("my-add-board").locator(`[data-key="${card}"]`);
 
+async function dragRow(page, from, to) {
+  const a = await row(page, from).getByRole("button", { name: "並びを動かす" }).boundingBox();
+  const b = await row(page, to).boundingBox();
+  await page.mouse.move(a.x + 22, a.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 60, b.y + b.height - 6, { steps: 6 });
+  await page.mouse.up();
+}
+
 async function open(page) {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
@@ -16,9 +25,9 @@ async function open(page) {
   await expect(sheet(page)).toBeVisible({ timeout: 20000 });
 }
 
-test("↓ と ✕ は決定まで保存に書かず、決定で1回書いて、元に戻すで決定の前に戻る", async ({ page }) => {
+test("⠿ のドラッグと ✕ は決定まで保存に書かず、決定で1回書いて、元に戻すで決定の前に戻る", async ({ page }) => {
   await open(page);
-  await row(page, DEFAULT_CARDS[0]).getByRole("button", { name: "下へ" }).click();
+  await dragRow(page, DEFAULT_CARDS[0], DEFAULT_CARDS[1]); // ↑↓ の代わりに ⠿ をマウスで1つ下へ
   await row(page, DEFAULT_CARDS[5]).getByRole("button", { name: "外す" }).click();
   await expect(page.getByText("外す 1・並べ替え")).toBeVisible();
   expect(await stored(page)).toBeNull(); // 決定までは書かない

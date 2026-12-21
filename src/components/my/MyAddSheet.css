@@ -193,6 +193,38 @@
   border-bottom: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.25));
 }
 
+.my-add-sheet__board-row--lifted {
+  position: relative;
+  z-index: 1;
+  background: var(--surface-card);
+  outline: 2px solid var(--brand-accent-primary);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+  transform: scale(1.02);
+}
+
+.my-add-sheet__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.my-add-sheet__board-row .my-add-sheet__grip {
+  flex: none;
+  color: var(--text-primary);
+  font-size: 22px;
+  touch-action: none; /* 長押しで掴める。⠿ の上ではブラウザのスクロールを始めない */
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.my-add-sheet__grip[aria-pressed="true"] {
+  outline: 2px solid var(--brand-accent-primary);
+}
+
 .my-add-sheet__board-row--gone .my-add-sheet__board-name {
   opacity: 0.5;
   text-decoration: line-through;
