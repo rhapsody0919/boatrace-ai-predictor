@@ -5767,6 +5767,8 @@
       "note": "Applies on wide PC screens only",
       "title": "Size",
       "orderNote": "\"Move up/down\" follows the saved order (the screen packs gaps, so on-screen positions can shift).",
+      "maxW": "This panel can be up to {{n}} columns wide",
+      "maxH": "This panel can be up to {{n}} rows tall",
       "rows": "{{n}} rows",
       "rowsAuto": "Auto (content height, default)",
       "w1": "1/3",
