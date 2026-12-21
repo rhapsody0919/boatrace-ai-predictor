@@ -11,3 +11,5 @@
 }
 /* まくられ・差されの末尾の注記は枠別情報タブの「上の表」を指すが、/my にその表は無い。期間は題の「?」に出る（ファン評価 12/21 P2） */
 .my-race-card .course1-loss-period { display: none; }
+/* 会場×枠番の傾向・ピットレポートの元の枠も外す */
+.my-race-card > .venue-tendency-panel, .my-race-card > .rpr-card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
