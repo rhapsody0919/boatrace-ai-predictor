@@ -106,9 +106,10 @@
 .ai-picks__list[hidden] { display: none; } /* PC の display:grid が [hidden] に勝つので対で書く */
 .ai-picks__list { max-width: 720px; list-style: none; margin: 0; padding: 0; }
 .ai-picks__row { display: block; padding: 0.6rem 0.15rem; border-bottom: 1px solid var(--border-hairline); color: var(--text-primary); text-decoration: none; }
-.ai-picks__head { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.4rem; font-size: var(--font-size-sm); }
+.ai-picks__head { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.15rem; font-size: var(--font-size-sm); }
 .ai-picks__time { font-size: var(--font-size-md); font-variant-numeric: tabular-nums; }
-.ai-picks__go { margin-left: auto; color: var(--text-secondary); }
+.ai-picks__head::after { content: "›"; margin-left: auto; color: var(--text-secondary); } /* 矢印は文字にしない（本文と人の innerText をそろえる） */
+.ai-picks__verdict { display: block; margin: 0 0 0.4rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
 .ai-picks__cells { display: flex; gap: 0.25rem; }
 .ai-picks__cells > * { flex: 1 1 0; }
 .ai-picks__cell {

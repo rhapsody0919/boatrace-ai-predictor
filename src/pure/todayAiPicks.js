@@ -9,12 +9,32 @@
  */
 import { argmaxBoat } from "./outerAlertTrifecta.js";
 
+/** 表示の%（shown）が最大と同じ艇の番号（1〜6）。1艇だけなら fav と同じ。同率は画面の数字で決める（生の値では決めない） */
+export const topBoats = (it) => {
+  const max = Math.max(...it.shown.map(Number));
+  return it.shown.flatMap((x, i) => (Number(x) === max ? [i + 1] : []));
+};
+
+const boatsText = (boats) => {
+  if (boats.length === 6) return "全艇";
+  const run = boats.length >= 3 && boats.every((n, i) => i === 0 || n === boats[i - 1] + 1);
+  return `${run ? `${boats[0]}〜${boats[boats.length - 1]}` : boats.join("・")}号艇`;
+};
+
 /**
- * 畳んだ行の1行の文の後半（「1R 1着の見込みが最も高いのは1号艇（30%）」）。畳んだ行の画面と、生の HTML の本文（段1b の rawBody.js）が
- * 同じ文字を読む（畳んだ行＝本文の1行。開くとチップに置き換わる）。% は一覧と同じ丸め（shown）
+ * 行の1文（「1着の見込みが最も高いのは1号艇（30%）」。表示の%が最大の艇が2艇以上なら「1着の見込みはほぼ横並び（1〜4号艇が20.0%）」）。
+ * 見える行は見出し（時刻・会場・nR）の下にこれを出し、畳んだ行と生の HTML の本文（段1b の rawBody.js）は見出しと合わせた
+ * pickLineTail を読む。同じ文字を読む（畳んだ行＝本文の1行。開くとチップに置き換わる）。% は一覧と同じ丸め（shown）
  * @param {ReturnType<typeof listPicks>[number]} it
  */
-export const pickLineTail = (it) => `${it.race_number}R 1着の見込みが最も高いのは${it.fav}号艇（${it.shown[it.fav - 1]}%）`;
+export const pickVerdict = (it) => {
+  const top = topBoats(it);
+  const pct = it.shown[top[0] - 1];
+  return top.length > 1 ? `1着の見込みはほぼ横並び（${boatsText(top)}が${pct}%）` : `1着の見込みが最も高いのは${top[0]}号艇（${pct}%）`;
+};
+
+/** 畳んだ行・本文の1行の後半（「1R 」＋ pickVerdict） */
+export const pickLineTail = (it) => `${it.race_number}R ${pickVerdict(it)}`;
 
 const hhmmOf = (start) => String(start ?? "").slice(0, 5);
 const isValidWin = (p) => Array.isArray(p) && p.length === 6 && p.every((x) => typeof x === "number" && Number.isFinite(x));

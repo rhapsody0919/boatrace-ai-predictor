@@ -44,7 +44,7 @@ test("/today: 全12レースが DOM にあり、見えるのは3件。残りを�
   await card.getByRole("button", { name: /残り 9R を見る/ }).click();
   await expect(visible).toHaveCount(12);
   await expect(card.locator("li .ai-picks__cell")).toHaveCount(72);
-  await expect(card.locator("li:not([hidden])").last()).not.toContainText("1着の見込みが最も高いのは");
+  await expect(card.locator("li:not([hidden]) .ai-picks__verdict")).toHaveCount(12); // 見える行は1文を持つ
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

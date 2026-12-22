@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures.js";
 
 /**
  * トップと /today の「今日の AI予想」（承認モック版14、outer-boats-alert）。
- *   - 各レースに艇番の順の6マス（1着の見込みの%）、いちばん高い艇に枠（同じ値は艇番の小さい方）
+ *   - 各レースに艇番の順の6マス（1着の見込みの%）、いちばん高い艇に枠（表示の%が同じ艇が複数なら枠なし・「ほぼ横並び」）
  *   - 最初は締切の近い3レース＋「残り N R を見る」、締切前/全部・会場の絞り
  *   - 断り（結果を保証しない。投票は日本国内に住む20歳以上は下の共通の断りが1つで受ける）、精度・的中率・回収率を言わない
  *   - 375px で横にはみ出さない
@@ -54,8 +54,11 @@ for (const path of ["/", "/today"]) {
     // 残りを見る → 5つ。丸めた最大が並ぶレースは小数1桁で、枠は小さい艇番の1つ
     await card.getByRole("button", { name: /残り 2R を見る/ }).click();
     await expect(rows).toHaveCount(5);
-    await expect(rows.nth(3).getByRole("img").first()).toHaveAttribute("aria-label", "1号艇 1着の見込み 20.0%（いちばん高い）");
-    await expect(rows.nth(3).locator(".ai-picks__cell--fav")).toHaveCount(1);
+    // 表示の%が最大と同じ艇が複数（案Z）: 文は「ほぼ横並び」、枠と「（いちばん高い）」は付けない
+    await expect(rows.nth(3).getByRole("img").first()).toHaveAttribute("aria-label", "1号艇 1着の見込み 20.0%");
+    await expect(rows.nth(3).locator(".ai-picks__cell--fav")).toHaveCount(0);
+    await expect(rows.nth(3).locator(".ai-picks__verdict")).toHaveText("1着の見込みはほぼ横並び（1〜4号艇が20.0%）");
+    await expect(rows.nth(0).locator(".ai-picks__verdict")).toHaveText("1着の見込みが最も高いのは1号艇（27%）");
     // 全部 → 締切の後も出る。会場の絞り
     await card.getByRole("button", { name: /全部 6R/ }).click();
     await expect(rows).toHaveCount(3);

@@ -24,7 +24,7 @@ import {
   splitByDeadline,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { filterPicks, listPicks, pickLineTail, venuesOf } from "../../pure/todayAiPicks.js";
+import { filterPicks, listPicks, pickLineTail, pickVerdict, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import "./OuterAlertSection.css";
@@ -315,6 +315,7 @@ function usePicksDay() {
 const PickRow = memo(function PickRow({ it, hidden = false }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
+  const top = hidden ? [] : topBoats(it);
   return (
     <li hidden={hidden}>
       <Link to={localize(`/race/${it.race_id}?tab=aiPrediction`)} className="ai-picks__row" data-testid="ai-picks-row">
@@ -327,15 +328,15 @@ const PickRow = memo(function PickRow({ it, hidden = false }) {
             <span className="ai-picks__head">
               <b className="ai-picks__time">{it.start_time ?? "—"}</b>
               <span translate="no">{t(`venues.${it.venue_code}`)} {it.race_number}R</span>
-              <span aria-hidden="true" className="ai-picks__go">›</span>
             </span>
+            <span className="ai-picks__verdict">{pickVerdict(it)}</span>
             <span className="ai-picks__cells">
               {it.pcts.map((pc, i) => (
                 <span
                   key={i}
-                  className={`ai-picks__cell${it.fav === i + 1 ? " ai-picks__cell--fav" : ""}`}
+                  className={`ai-picks__cell${top.length === 1 && top[0] === i + 1 ? " ai-picks__cell--fav" : ""}`}
                   role="img"
-                  aria-label={`${i + 1}号艇 1着の見込み ${it.shown[i]}%${it.fav === i + 1 ? "（いちばん高い）" : ""}`}
+                  aria-label={`${i + 1}号艇 1着の見込み ${it.shown[i]}%${top.length === 1 && top[0] === i + 1 ? "（いちばん高い）" : ""}`}
                 >
                   <BoatBadge n={i + 1} size="sm" />
                   <b>{it.shown[i]}<small>%</small></b>
