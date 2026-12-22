@@ -25,7 +25,7 @@ for (const [width, wide] of [[768, false], [1024, false], [1440, true], [1920, t
       expect(m.sheet).toBeGreaterThan(500);
       expect(m.sheet).toBeLessThanOrEqual(672 + 1);
       expect(m.font).toBe("15px");
-      expect(m.picW).toBeGreaterThanOrEqual(84);
+      expect(m.picW).toBeGreaterThanOrEqual(92);
     } else {
       expect(m.sheet).toBeLessThanOrEqual(420 + 1);
       expect(m.font).toBe("13px");
