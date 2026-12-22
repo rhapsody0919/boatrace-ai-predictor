@@ -1,0 +1,73 @@
+/**
+ * 生の HTML の本文の材料の読み（docs/design/raw-html-body/design.md §4.4・§12.2、段2a）。
+ * 画面の getAiPicksDay（src/services/predictionQueries5.js、withFinish なし）と同じ4表を anon キーの PostgREST で読み、
+ * src/pure/todayAiPicks.js の listPicks に渡す形（predictions・races・absentRaceIds）にする。
+ * - src/services は import.meta.env を読むので api からは import しない。読む表・列・中止と欠場の判定は画面と同じ
+ * - 1000行で黙って切られないよう、race_id の `in` は塊に分ける。欠場は finish_mark が「欠」の行だけを取る（行数が小さい）
+ * - 読めない・形が違うは throw（「予想0件」と取り違えない。呼び手が 200＋今の SPA にする）
+ */
+import { isCancellationConfirmed } from "../../scripts/lib/cancellationStatus.js";
+
+const ABSENT_MARK = "欠"; // race_start_timings.finish_mark（画面の ABSENT_MARK と同じ）
+const IN_CHUNK = 60; // URL の長さ（race_id は約14字）と1000行の上限の内側
+const TIMEOUT_MS = 8_000;
+
+export class PageHtmlFetchError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "PageHtmlFetchError";
+  }
+}
+
+const chunks = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, i) => list.slice(i * size, (i + 1) * size));
+
+/** @param {{date: string, env?: Record<string, string|undefined>, fetchImpl?: typeof fetch}} args */
+export async function readPicksDay({ date, env = process.env, fetchImpl = (...a) => fetch(...a) }) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new PageHtmlFetchError(`日付の形が違う: ${date}`);
+  const base = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
+  const key = env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY;
+  if (!base || !key) throw new PageHtmlFetchError("Supabase の URL か anon キーが無い");
+  const rest = `${String(base).replace(/\/$/, "")}/rest/v1`;
+
+  async function getRows(path) {
+    let res;
+    try {
+      res = await fetchImpl(`${rest}/${path}`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}`, accept: "application/json" },
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch (error) {
+      throw new PageHtmlFetchError(`取得できない（${path.split("?")[0]}）: ${error?.message ?? error}`);
+    }
+    if (!res.ok) throw new PageHtmlFetchError(`HTTP ${res.status}（${path.split("?")[0]}）`);
+    const rows = await res.json();
+    if (!Array.isArray(rows)) throw new PageHtmlFetchError(`配列でない（${path.split("?")[0]}）`);
+    return rows;
+  }
+  const byIds = async (table, select, ids, extra = "") =>
+    (await Promise.all(chunks(ids, IN_CHUNK).map((c) => getRows(`${table}?select=${select}&race_id=in.(${c.join(",")})${extra}`)))).flat();
+
+  const predictions = await getRows(`outer_alert_predictions?select=race_id,p_win&race_date=eq.${date}&order=race_id`);
+  // 1000行で切られたら黙って欠けた一覧になる。予想は1日 最大288行なので、1000行ちょうどは異常として止める
+  if (predictions.length >= 1000) throw new PageHtmlFetchError("outer_alert_predictions が1000行に達した（切られた疑い）");
+  const raceIds = predictions.map((p) => p.race_id);
+  if (raceIds.length === 0) return { predictions, races: new Map(), absentRaceIds: new Set() };
+  const [raceRows, absentRows, resultRows] = await Promise.all([
+    byIds("races", "race_id,venue_code,race_number,start_time,cancellation_status", raceIds),
+    byIds("race_start_timings", "race_id", raceIds, `&finish_mark=eq.${encodeURIComponent(ABSENT_MARK)}`),
+    byIds("race_results", "race_id,rank1", raceIds, "&rank1=not.is.null"),
+  ]);
+  const finished = new Set(resultRows.map((r) => r.race_id));
+  const races = new Map(
+    raceRows.map((r) => [
+      r.race_id,
+      {
+        venue_code: r.venue_code,
+        race_number: r.race_number,
+        start_time: r.start_time,
+        cancelled: isCancellationConfirmed(r.cancellation_status) && !finished.has(r.race_id), // 画面の isRaceCancelled と同じ（確定かつ結果なし）。api からは src/utils を読めない
+      },
+    ]),
+  );
+  return { predictions, races, absentRaceIds: new Set(absentRows.map((r) => r.race_id)) };
+}
