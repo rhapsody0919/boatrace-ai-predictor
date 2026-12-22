@@ -25,7 +25,7 @@ for (const width of [375, 1440]) {
     await dialog(page).getByRole("button", { name: "☆の3件を全部選ぶ" }).click();
     await expect(dialog(page).getByRole("group").filter({ hasText: "足す 3" })).toBeVisible();
     expect(await stored(page)).toEqual(["my.formRanking:"]); // 決定までは保存しない
-    await dialog(page).getByRole("button", { name: "選びをやめる" }).click();
+    await dialog(page).getByRole("button", { name: "選択を外す" }).click();
     await expect(dialog(page).getByRole("group")).toHaveCount(0); // 全部外すと帯も消える
     await dialog(page).getByRole("button", { name: "☆の3件を全部選ぶ" }).click();
     await dialog(page).getByRole("button", { name: "決定" }).click();
