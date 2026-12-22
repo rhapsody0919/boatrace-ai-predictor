@@ -276,6 +276,30 @@ export function aiPredictionPageHead({ title, description, homeName }) {
   };
 }
 
+/**
+ * トップ（/、ja、材料の要らない種類）の head 一式。title・description は画面（getTopPageMeta＝ja の meta.title・meta.description）と同じ値を
+ * 呼び手が渡す。canonical は ja の / 。JSON-LD は外枠の共通の物だけで、ページ固有の物は無い（画面も出さない）
+ * @param {{title: string, description: string}} input
+ */
+export function topPageHead({ title, description }) {
+  return { title, description, canonical: `${SITE_ORIGIN}/`, jsonLd: [] };
+}
+
+const TODAY_PATH = "/today";
+
+/**
+ * /today（本日のデータ一覧、ja、材料の要らない種類）の head 一式。title・description は画面と同じ値（src/data/morningDigestCopy.js の
+ * MORNING_DIGEST_META。呼び手が渡す）。canonical は ?date= の有無にかかわらず /today（画面と同じ）。JSON-LD は画面の Breadcrumb と同じ BreadcrumbList
+ * @param {{title: string, description: string, homeName: string, pageName: string}} input - pageName は画面の Breadcrumb の「本日のデータ一覧」
+ */
+export function todayPageHead({ title, description, homeName, pageName }) {
+  const ld = breadcrumbListLd([
+    { name: homeName, url: "/" },
+    { name: pageName, url: TODAY_PATH },
+  ]);
+  return { title, description, canonical: `${SITE_ORIGIN}${TODAY_PATH}`, jsonLd: ld ? [ld] : [] };
+}
+
 const escapeHtml = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
