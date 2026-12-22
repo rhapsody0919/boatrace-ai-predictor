@@ -37,6 +37,12 @@ export function venuesFromTodayRaces(venuesData) {
   }));
 }
 
+/** 今日走るレースが残っている会場コード（全レース中止の会場は含めない。中止の判定は呼び手が渡す、☆の会場の行と同じ物） */
+export const openVenueCodesOf = (venuesData, isCancelled) =>
+  (venuesData ?? [])
+    .filter((venue) => (venue.races ?? []).some((race) => !isCancelled(race)))
+    .map((venue) => Number(venue.placeCd));
+
 /**
  * 区画の行の今節を切る目印（GS04-7）。その日のその会場の最後より後ろの race_id にして、
  * 行のレースが締切後でもそのレースの着を含める。同じ選手の行は、どの行でも同じ今節になる

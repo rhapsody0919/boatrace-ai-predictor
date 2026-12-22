@@ -5815,6 +5815,13 @@
       "favoriteVenuesTodayNoFav": "No favorite venues yet. Star a venue on its page to see today's racing here",
       "venueTrendToday": "No races today"
     },
+    "favPicker": {
+      "lead": "No favorite venues yet. Tap a venue below to star it and today's racing will show here",
+      "add": "Star {{venue}}",
+      "openGroup": "Racing today",
+      "otherGroup": "Other venues",
+      "saveFailed": "Couldn't save the star. Check that your browser allows local storage"
+    },
     "bannerHint": "Press and hold ⠿ to move (on PC, drag ⠿)",
     "grip": "Move {{name}}",
     "resetDefaults": "Restore the starting layout",

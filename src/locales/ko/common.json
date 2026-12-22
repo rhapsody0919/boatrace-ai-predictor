@@ -5801,6 +5801,13 @@
       "favoriteVenuesTodayNoFav": "즐겨찾기 경기장이 아직 없음. 경기장 페이지의 ☆로 추가하면 오늘 개최가 여기에 표시됨",
       "venueTrendToday": "오늘은 개최가 없습니다"
     },
+    "favPicker": {
+      "lead": "즐겨찾기 경기장이 아직 없음. 아래 경기장을 눌러 ☆를 추가하면 오늘 개최가 여기에 표시됨",
+      "add": "{{venue}}에 ☆ 추가",
+      "openGroup": "오늘 개최 경기장",
+      "otherGroup": "그 밖의 경기장",
+      "saveFailed": "☆를 저장하지 못함. 브라우저 저장소를 쓸 수 있는지 확인"
+    },
     "bannerHint": "⠿ 버튼을 길게 눌러 이동 (PC는 ⠿ 버튼을 끌어서 이동)",
     "grip": "{{name}} 이동",
     "resetDefaults": "처음 배열로 되돌리기",

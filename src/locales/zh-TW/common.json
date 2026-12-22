@@ -5801,6 +5801,13 @@
       "favoriteVenuesTodayNoFav": "尚無收藏的場地。在場地頁面加上☆，今日的開賽會顯示在這裡",
       "venueTrendToday": "今天沒有舉辦"
     },
+    "favPicker": {
+      "lead": "尚無收藏的場地。點下方的場地加上☆，今日的開賽會顯示在這裡",
+      "add": "將{{venue}}加上☆",
+      "openGroup": "今日開賽的場地",
+      "otherGroup": "其他場地",
+      "saveFailed": "無法儲存☆。請確認瀏覽器允許使用本機儲存空間"
+    },
     "bannerHint": "長按 ⠿ 即可移動（電腦請拖曳 ⠿）",
     "grip": "移動{{name}}",
     "resetDefaults": "恢復初始排列",

@@ -5801,6 +5801,13 @@
       "favoriteVenuesTodayNoFav": "お気に入りの会場がまだ無い。会場ページの☆で付けると、ここに今日の開催が出る",
       "venueTrendToday": "今日は開催がない"
     },
+    "favPicker": {
+      "lead": "お気に入りの会場がまだ無い。下の会場を押して☆を付けると、ここに今日の開催が出る",
+      "add": "{{venue}}に☆を付ける",
+      "openGroup": "今日開催の会場",
+      "otherGroup": "ほかの会場",
+      "saveFailed": "☆を保存できなかった。ブラウザの保存が使えない設定になっていないか確かめてほしい"
+    },
     "bannerHint": "⠿ を長押しして動かす（PC は ⠿ をつかんで動かす）",
     "grip": "{{name}}を動かす",
     "resetDefaults": "最初の並びに戻す",
