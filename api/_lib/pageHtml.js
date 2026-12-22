@@ -136,7 +136,14 @@ const VENUE_PATH = /\/(?:venue\/)?(\d{1,2})\/?$/;
 /** リクエストの検査（メソッド・会場コード・host）。通れば要求の形、通らなければ応答 */
 export function checkRequest(kind, req) {
   if (req.method !== "GET" && req.method !== "HEAD") return { out: { status: 405, headers: { allow: "GET, HEAD", ...NO_STORE }, body: "" } };
-  const code = kind === "venue" ? VENUE_PATH.exec(new URL(req.url, "http://x").pathname)?.[1] : null;
+  const url = new URL(req.url, "http://x");
+  // クエリ違いの直叩き（?x=N）で毎回 Supabase を4表読ませない: CDN のキーにクエリが入るので、知らないクエリは材料を読まずに、クエリ無しのパスへ戻す（rewrite 経由は middleware がクエリを落とす）。
+  // 動的ルートの [code] は、Vercel が code を付ける形があるので会場だけ許す（未検証のため安全側）
+  const allowed = kind === "venue" ? ["code"] : [];
+  if ([...url.searchParams.keys()].some((k) => !allowed.includes(k))) {
+    return { out: { status: 308, headers: { ...NO_STORE, location: url.pathname, "x-robots-tag": "noindex" }, body: "" } };
+  }
+  const code = kind === "venue" ? VENUE_PATH.exec(url.pathname)?.[1] : null;
   const venueCode = code ? Number(code) : null;
   const venueOk = kind !== "venue" || (venueCode >= 1 && venueCode <= 24 && String(venueCode) === code);
   const proto = String(req.headers["x-forwarded-proto"] ?? "https").split(",")[0].trim() === "http" ? "http" : "https";
