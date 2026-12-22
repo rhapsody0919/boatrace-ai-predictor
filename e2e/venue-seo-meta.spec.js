@@ -55,7 +55,7 @@ test.describe("会場ページの title・description・h1", () => {
     await expect(page).toHaveTitle(
       new RegExp(`^${venue.name}競艇予想・AI予想`),
     );
-    await expect(page).toHaveTitle(/｜本日の(全レース)?AI予想 - 龍神レーダー$/);
+    await expect(page).toHaveTitle(/｜本日の全レースと出走表 - 龍神レーダー$/);
     const description = await page
       .locator('meta[name="description"]')
       .last()
