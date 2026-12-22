@@ -125,6 +125,17 @@ for (const fail of ["shell", "all"]) {
 // 入口の検査
 for (const url of ["/venue/0", "/venue/25", "/venue/05", "/venue/abc", "/venue/"]) assert.equal((await call("venue", { url })).status, 404, url);
 assert.equal((await call("today", { url: "/today", method: "POST" })).status, 405);
+// クエリ違いの直叩き: 材料（Supabase）を読まず、クエリ無しのパスへ 308（CDN のキーが増えても毎回4表を読まない）。会場の code だけ許す
+for (const [kind, url, to] of [["today", "/api/page-html/today?x=1", "/api/page-html/today"], ["top", "/api/page-html/top?utm_source=a&b=2", "/api/page-html/top"], ["venue", "/api/page-html/venue/5?x=1", "/api/page-html/venue/5"], ["today", "/api/page-html/today?code=5", "/api/page-html/today"]]) {
+  let reads = 0;
+  const r = await call(kind, { url, fetchImpl: async (...a) => { reads += 1; return fetchFor({ fail: null })(...a); } });
+  assert.equal(r.status, 308, url);
+  assert.equal(r.headers.location, to, url);
+  assert.equal(r.headers["cache-control"], NO_STORE, url);
+  assert.equal(r.headers["x-robots-tag"], "noindex", url);
+  assert.equal(reads, 0, `${url}: 材料も外枠も読まない`);
+}
+assert.equal((await call("venue", { url: "/api/page-html/venue/5?code=5" })).status, 200, "会場の code は通す");
 assert.equal((await call("today", { url: "/today", headers: { host: "evil.example/x" } })).status, 404, "host の形が違う");
 const head = await call("today", { url: "/today", method: "HEAD" });
 assert.equal(head.status, 200);
