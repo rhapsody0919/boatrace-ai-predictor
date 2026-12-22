@@ -11,6 +11,7 @@ const svgWidth = async (page, items) => {
   await page.goto("/my?race=2026-12-05-02-01", { waitUntil: "domcontentloaded" });
   const svg = page.locator('[data-card="myRace.before.start"] .rr-formation-svg');
   await expect(svg).toBeVisible({ timeout: 40000 });
+  await page.waitForTimeout(500);
   return Math.round((await svg.boundingBox()).width);
 };
 
@@ -22,6 +23,7 @@ test("PC: 全幅の段のスタートは隊形の図を広げ、上限 540px で
 });
 
 test("幅を選んで半分の幅にしたスタートの図は 480px 以内のまま（375px も同じ）", async ({ page }) => {
-  const w = await svgWidth(page, [{ card: "myRace.before.start", span: 2 }]);
+  // 部品が1つだけだと 768〜1199px では1列（潰れた列の分だけ広がる）で全幅になるので、隣に展示を置いて2列にする
+  const w = await svgWidth(page, [{ card: "myRace.before", span: 2 }, { card: "myRace.before.start", span: 2 }]);
   expect(w, "480px 以内").toBeLessThanOrEqual(480);
 });

@@ -9,10 +9,10 @@
 /* 表の字は 13px 以上（DataRaceTable は 480px 以下で表を 12px に下げるので、部品の中で上げる。visual-designer 12/20 P1） */
 .my-before .drt-table, .my-before .drt-name-th, .my-before .rbi-weather-label, .my-before .rbi-observed-at { font-size: var(--font-size-sm); }
 
-/* スタート: 部品が1段まるごとの幅（部品の内側が 640px 以上。PC の全幅の段）のときだけ、隊形の図を板に合わせて広げる（上限 540px は目安・根拠なし。720px・600px では図の字が表の数字より約1.5倍大きくなり、展示STは当てにならないので図は目立たせない（visual-designer・ファン評価 12/22 P2、取りまとめの判断））。
+/* スタート: 部品が1段まるごとの幅（部品の内側が 900px 以上。全幅の段。半分の幅の段は 1920px でも入らない。layout spec で確認）のときだけ、隊形の図を板に合わせて広げる（上限 540px は目安・根拠なし。720px・600px では図の字が表の数字より約1.5倍大きくなり、展示STは当てにならないので図は目立たせない（visual-designer・ファン評価 12/22 P2、取りまとめの判断））。
    半分の幅・375px では今までの 480px のまま */
 .my-before--start { container-type: inline-size; }
-@container (min-width: 640px) {
+@container (min-width: 900px) {
   .my-before--start .rr-formation-svg { max-width: 540px; }
 }
 
