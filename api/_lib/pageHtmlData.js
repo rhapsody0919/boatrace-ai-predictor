@@ -6,7 +6,7 @@
  * - 1000行で黙って切られないよう、race_id の `in` は塊に分ける。欠場は finish_mark が「欠」の行だけを取る（行数が小さい）
  * - 読めない・形が違うは throw（「予想0件」と取り違えない。呼び手が 200＋今の SPA にする）
  */
-import { isRaceCancelled } from "../../src/utils/raceCancellation.js";
+import { isCancellationConfirmed } from "../../scripts/lib/cancellationStatus.js";
 
 const ABSENT_MARK = "欠"; // race_start_timings.finish_mark（画面の ABSENT_MARK と同じ）
 const IN_CHUNK = 60; // URL の長さ（race_id は約14字）と1000行の上限の内側
@@ -65,7 +65,7 @@ export async function readPicksDay({ date, env = process.env, fetchImpl = (...a)
         venue_code: r.venue_code,
         race_number: r.race_number,
         start_time: r.start_time,
-        cancelled: isRaceCancelled({ cancellationStatus: r.cancellation_status, result: finished.has(r.race_id) ? { rank1: 1 } : null }),
+        cancelled: isCancellationConfirmed(r.cancellation_status) && !finished.has(r.race_id), // 画面の isRaceCancelled と同じ（確定かつ結果なし）。api からは src/utils を読めない
       },
     ]),
   );
