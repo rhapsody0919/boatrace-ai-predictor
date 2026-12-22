@@ -11,13 +11,19 @@
  */
 import "./DigestSection.css";
 
+/** 件数の札。取得前・失敗（confirmed が null）は「うち○○」を出さない。上位だけ出すときは全体の件数を添える */
+function countText({ count, total, confirmed, confirmedLabel = "確定" }) {
+  const part = confirmed !== null ? `（うち${confirmedLabel}${confirmed}件）` : "";
+  return total !== null && total > count ? `上位${count}件${part} / ${total}件` : `${count}件${part}`;
+}
+
 function DigestSection({
   title,
   description,
   count = null,
   total = null,
   confirmed = null,
-  confirmedLabel = "確定",
+  confirmedLabel,
   emptyMessage = "本日、条件に該当するレースはありません",
   notice = null,
   after = null,
@@ -32,9 +38,7 @@ function DigestSection({
         {count !== null && (
           <span className="digest-section__count">
             {/* 結果の取得前・失敗は「うち確定」を出さない（0件と取り違えない）。確定は表示した件数のうち（design §7 A） */}
-            {total !== null && total > count
-              ? `上位${count}件${confirmed !== null ? `（うち${confirmedLabel}${confirmed}件）` : ""} / ${total}件`
-              : `${count}件${confirmed !== null ? `（うち${confirmedLabel}${confirmed}件）` : ""}`}
+            {countText({ count, total, confirmed, confirmedLabel })}
           </span>
         )}
       </div>
