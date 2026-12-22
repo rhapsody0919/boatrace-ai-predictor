@@ -11,7 +11,7 @@
 1. **中身**（§12.1）: /today の今日の AI予想は全レースを DOM に作り、4件目からと締切後は見た目だけ畳む（H5）。生の本文も同じ全件。会場はそのまま、トップは全件を置かず会場ごとの件数とリンク。Googlebot と人に同じ物を出す（§5 の決め直し）
 2. **vercel.json の改め**（§12.5、オーナーの手）: 人の HTML の no-store の3つの規則（`/`・`/today`・`/venue/(1〜24)`）を外すか改める。これが無いと CDN に置けず、この形は成り立たない。先に 2026-02-07 の no-store の理由を引く
 3. **配り方**（§12.2）: 関数で組み CDN に置き、5分ごとの cron が入力の指紋を比べて変われば消す。一覧は朝の値のまま。失敗は 200＋今の SPA
-4. **出す日**: 2027-01-04 の SEO の読みの後、会場 → /today → トップ。事前の確かめ（§12.6）は Preview か本番でオーナーが行う
+4. **出す日**: 会場 → /today → トップ（2027-01-04 の SEO の読みの後、は D83 で前倒し、§12.9）。事前の確かめ（§12.6）は Preview か本番でオーナーが行う
 
 旧の4点（2026-12-20）は下に残す。
 
@@ -267,3 +267,20 @@ CDN ── HIT → そのまま返す
 
 - system-architect: 直して進める。P0 2件（vercel.json の no-store が rewrite 先の s-maxage を潰す／人に 503）、P1 6件（作り直しが古い材料を拾う・きっかけの漏れ・invalidate は消さない・捨てる API が黙る・ADR-0114 C2 の整理・入口の script の失敗）。上の §12.2〜§12.6 に反映
 - seo-marketer: P1 2件（§7 の却下と hidden の矛盾／トップ・/today・会場に全件を重ねるクロールと食い合い）。§12.1 に反映（トップは入口、全件は /today と会場）。P2 の h2・0時・監視・クエリも反映
+
+### 12.9 2026-12-22 の改め（D83・D85）
+
+出所: 取りまとめの決定の記録 D83・D85、配り方の審査（非公開 `~/.config/ryujin/private/seo/raw-html-content-2026-12-22/delivery-review-2026-12-22.md`）。この節が §0 の4・§12.6 の「2027-01-04 の後」と §12 の対象に優先する。
+
+- **出す日（D83）**: 2027-01-04 の SEO の読みの後、を改める。順（会場 → /today → トップ）と出す前の条件（§12.6）は変えない。年末年始（12/29〜1/3）には有効化を置かない。有効にする日はオーナーが決める（この文書では決めない）
+- **狙い（D85）**: Google の順位と Google の AI 要約。人と Googlebot への最初の HTML に本文を入れる。AI のクローラー（ADR-0089 の bot-page の UA 一覧: GPTBot・ClaudeBot・PerplexityBot・OAI-SearchBot・bingbot ほか）は今も bot-page の本文入りの HTML を受けており、そこには手を付けない（bot-page に AI予想の行を足す案は Google に届かないので優先を下げた。#5245 でオーナーが「ボット向け HTML には載せない」と決めた点にも当たる）
+- **対象**: トップ・/today・会場に加えて、レースのページ（/race/{id}）も。中身は競合との比べを元にする（非公開の `raw-html-content-2026-12-22/spec.md`、調査のセッションが出す）
+- **配り方**: 会場・/today・トップは §12.2 のまま（関数が HTML を丸ごと返して CDN に置く。承認済み）。レースは別に決める。head の差し込み（pageHeadMiddleware）に本文の断片を足す形（案 M）が候補だが、審査で次が分かった: 本文を足すと `fetchBoth`（head と外枠を1000msで一括）の時間切れで今の head まで落ちるので、本文を別の上限で任意にする作り直しが先／`/api/page-body` は `vercel.json` の `functions` に syd1 の行が無いと既定の地域で動く（Supabase への往復が約250ms）／過去レースの長尾は CDN が地域と id ごとに冷えて効きにくい。レースは**新しい ADR で別に決める**（オーナーの決め直しが要る点: M でよいか・syd1 の継ぎ方・本文の中身〔ADR-0089 決定7 の部分集合を全 UA に出す決め直し〕）。それまで、レース向けは (a) 本文を任意にする作り直し（head の注入率を試験で固定、振る舞いは変えない）と観測のコード（既定は切）まで
+- **最初の HTML の head（トップ・/today）**: 外枠にあるのは title（トップは画面と別の字）と og だけで、description・canonical は無い。本文を入れても head は外枠のままになるので、トップと /today の head（title・description・canonical、/today は BreadcrumbList）を純関数で作り（#5468）、page-html の関数が差す（次の PR）。人のトップ画面の見出しは h2「🏁 本日開催中のレース {日付}」で h1 が無いので、本文のトップの見出しは画面と同じ字にそろえる（ADR-0089 決定3）
+- **関数の地域と同梱ファイル（コードで確かめた。`vercel.json` の `functions` の行が要る）**: `api/page-html/**` は `functions` に行が無く、既定の地域で動く（page-head は syd1）。さらに `getJaT`（`api/_lib/botPage.js`）は `src/locales/ja/common.json` を `readFileSync` で読むので、`includeFiles` が無いと本番で ENOENT になり、`PAGE_HTML_ENABLED=1` にしても「error」で外枠だけを返す（本文が出ない）。page-head と同じ `{"regions": ["syd1"], "includeFiles": "src/locales/ja/common.json"}` の行が要る
+- **cron の枠**: `vercel.json` の `crons` は100本で満杯。page-html-purge の行は BOA-1777（時だけ違う14本を1行にまとめて空ける）の後に足す。それまで札の消し方は、CDN の `s-maxage`（最大900秒、JST の0時まで）に頼る（古い HTML が最大15分残る。配備の検知は cron が入るまで無い）
+- **`vercel.json` の差分案（オーナーの Approve 待ち。作り手は変えない、AGENTS.md 安全の4）**:
+  1. 人の `/venue/(1〜24)` の no-store の規則（`source` は `/venue/((?:[1-9]|1\\d|2[0-4]))`、`missing` の UA 除外つき、3つの header）を外す。最初の対象は会場だけ。/today・トップの規則は、その順の時に外す
+  2. `functions` に `"api/page-html/**/*.js": {"regions": ["syd1"], "includeFiles": "src/locales/ja/common.json"}` を足す
+  3. `scripts/maintenance/verify-middleware-routing.js` [7]（no-store の規則の `missing` の UA 正規表現6か所の一致）の数を、外した分だけ直す（既存の verify の期待の変更なので、PR 本文に宣言する）
+  - 確かめは §12.6 の1〜4（本番か人の枝の Preview、オーナー）。#5439 で関数が CDN 用の2つの header も付けるので、規則を外さなくても上書きされるかを先に見られるが、鍵ごとの上書きは未検証で、ADR-0089 の #1409（2026-10-12）は「headers は rewrite 前のパスで照合され、no-store が応答に残った」だった
