@@ -17,6 +17,7 @@ function DigestSection({
   count = null,
   total = null,
   confirmed = null,
+  confirmedLabel = "確定",
   emptyMessage = "本日、条件に該当するレースはありません",
   notice = null,
   after = null,
@@ -32,8 +33,8 @@ function DigestSection({
           <span className="digest-section__count">
             {/* 結果の取得前・失敗は「うち確定」を出さない（0件と取り違えない）。確定は表示した件数のうち（design §7 A） */}
             {total !== null && total > count
-              ? `上位${count}件${confirmed !== null ? `（うち確定${confirmed}件）` : ""} / ${total}件`
-              : `${count}件${confirmed !== null ? `（うち確定${confirmed}件）` : ""}`}
+              ? `上位${count}件${confirmed !== null ? `（うち${confirmedLabel}${confirmed}件）` : ""} / ${total}件`
+              : `${count}件${confirmed !== null ? `（うち${confirmedLabel}${confirmed}件）` : ""}`}
           </span>
         )}
       </div>

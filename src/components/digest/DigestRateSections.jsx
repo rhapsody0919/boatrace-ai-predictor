@@ -28,7 +28,7 @@ function renderRateCard(row, keyPrefix, label, t, resultLine) {
   );
 }
 
-export function NigeSection({ sections, day, t, resultLine, confirmedOf, previewCount }) {
+export function NigeSection({ confirmedLabel, sections, day, t, resultLine, confirmedOf, previewCount }) {
   return (
     <DigestSection
       title={MORNING_DIGEST_SECTION_BY_KEY.nige.title}
@@ -36,6 +36,7 @@ export function NigeSection({ sections, day, t, resultLine, confirmedOf, preview
       count={sections.nige?.length ?? 0}
       total={day?.notes?.sectionCounts?.nigeCandidates ?? null}
       confirmed={confirmedOf("nige", sections.nige ?? [])}
+      confirmedLabel={confirmedLabel}
     >
       <DigestCardGrid rows={sections.nige ?? []} previewCount={previewCount}>
         {(row) =>
@@ -46,7 +47,7 @@ export function NigeSection({ sections, day, t, resultLine, confirmedOf, preview
   );
 }
 
-export function MakuriSection({ sections, t, resultLine, confirmedOf, previewCount }) {
+export function MakuriSection({ confirmedLabel, sections, t, resultLine, confirmedOf, previewCount }) {
   return (
     <DigestSection
       title={MORNING_DIGEST_SECTION_BY_KEY.makuri.title}
@@ -54,6 +55,7 @@ export function MakuriSection({ sections, t, resultLine, confirmedOf, previewCou
       count={sections.makuri?.length ?? 0}
       notice={MORNING_DIGEST_SECTION_BY_KEY.makuri.notice}
       confirmed={confirmedOf("makuri", sections.makuri ?? [])}
+      confirmedLabel={confirmedLabel}
     >
       <DigestCardGrid rows={sections.makuri ?? []} previewCount={previewCount}>
         {(row) =>
@@ -64,7 +66,7 @@ export function MakuriSection({ sections, t, resultLine, confirmedOf, previewCou
   );
 }
 
-export function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine, confirmedOf, previewCount }) {
+export function NigashiSection({ confirmedLabel, nigashiList, nigashiCourse3, t, resultLine, confirmedOf, previewCount }) {
   const renderNigashiCard = (row) =>
     renderRateCard(
       row,
@@ -82,6 +84,7 @@ export function NigashiSection({ nigashiList, nigashiCourse3, t, resultLine, con
               description={MORNING_DIGEST_SECTION_BY_KEY.nigashi.description}
               count={nigashiList.length}
               confirmed={confirmedOf("nigashi", nigashiList)}
+      confirmedLabel={confirmedLabel}
               emptyMessage={MORNING_DIGEST_SECTION_BY_KEY.nigashi.emptyMessage}
               after={
                 nigashiCourse3.length > 0 && (
