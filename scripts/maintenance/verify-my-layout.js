@@ -27,8 +27,8 @@ const DEFAULT_CARDS = ["my.upcomingDeadline", "my.todayInCaution", "my.gradeRace
 // キーと既定
 check("キーは boatai-user:layout:my（boatai: でない）", layoutKey(MY_SCENE) === "boatai-user:layout:my");
 check("既定は 締切→注意度→SG・G1→☆選手の出走→勝率の変化→今日の開催", equal(cards(MY_DEFAULT_ITEMS), DEFAULT_CARDS));
-// 26種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）＋今日の会場の傾向（design.md §8 の9、12/20）＋AI予想の2部品（外枠が絡みやすいレース・今日走る新人、12/20）＋選手の部品6つ（順位・今節・期別の推移・直近10走・調子・近況ニュース、12/20）＋会場の部品4つ（決まり手・風と1コース・今節のモーター・今節の得点率と勝負駆け、12/21）＋今日のデータ一覧の3部品（逃げが堅い・まくりが利く・逃がしやすい、12/21）
-check("部品は26種", Object.keys(MY_PARTS).length === 26);
+// 27種: spec §2 の8種＋今日の SG・G1・今日の開催（既定を6つにするオーナーの決め 2026-12-02、tasks の T3c）＋今日の会場の傾向（design.md §8 の9、12/20）＋AI予想の2部品（外枠が絡みやすいレース・今日走る新人、12/20）＋選手の部品6つ（順位・今節・期別の推移・直近10走・調子・近況ニュース、12/20）＋会場の部品4つ（決まり手・風と1コース・今節のモーター・今節の得点率と勝負駆け、12/21）＋今日のデータ一覧の3部品（逃げが堅い・まくりが利く・逃がしやすい、12/21）＋水神祭の新人の部品（12/22）
+check("部品は27種", Object.keys(MY_PARTS).length === 27);
 // 足す板の見本の棒（部品ごとに違う形で、足す板が見せる）
 check("会場の部品5つ（1コース1着率＋今回の4つ）の主語は会場で、見立てではない", ["venue.courseFirstRate", "venue.technique", "venue.wind", "venue.meetMotors", "venue.meet"].every((c) => MY_PARTS[c]?.subject === "venue" && MY_PARTS[c].judgement === false));
 check("足す板の見本の棒は全部品の高さのとおり（12/21 会場の部品4つの行を含め固定）", equal(MY_PART_PICS, {
@@ -56,6 +56,7 @@ check("足す板の見本の棒は全部品の高さのとおり（12/21 会場�
   "my.digestNige": [85, 80, 75, 70],
   "my.digestMakuri": [32, 26, 12, 8],
   "my.digestNigashi": [77, 74, 60, 50],
+  "my.suijinsai": [70, 55, 40],
   "my.aiOuterAlert": [80, 65, 50, 40],
   "my.aiRookie": [30, 45, 40, 60],
 }));

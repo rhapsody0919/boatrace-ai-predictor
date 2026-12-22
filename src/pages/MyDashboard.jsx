@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import { MyTodayOuterAlertPart, MyTodayRookiePart } from "../components/my/MyTodayAi.jsx";
 import { MyDigestNigePart, MyDigestMakuriPart, MyDigestNigashiPart } from "../components/my/MyDigestParts.jsx";
+import { MySuijinsaiPart } from "../components/my/MySuijinsai.jsx";
 import MyAddSheet from "../components/my/MyAddSheet.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import MyVenueTrendTodayPart from "../components/my/MyVenueTrendToday.jsx";
@@ -121,6 +122,7 @@ const PART_COMPONENTS = {
   "my.digestNige": MyDigestNigePart,
   "my.digestMakuri": MyDigestMakuriPart,
   "my.digestNigashi": MyDigestNigashiPart,
+  "my.suijinsai": MySuijinsaiPart,
   "my.aiOuterAlert": MyTodayOuterAlertPart,
   "my.aiRookie": MyTodayRookiePart,
   "my.upcomingDeadline": MyUpcomingDeadlinePart,

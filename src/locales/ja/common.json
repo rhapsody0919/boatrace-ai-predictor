@@ -5718,7 +5718,8 @@
         "venues": "☆の会場",
         "venueData": "会場のデータ",
         "ai": "AI予想",
-        "digest": "今日のデータ一覧"
+        "digest": "今日のデータ一覧",
+        "rookie": "新人"
       },
       "desc": {
         "my_upcomingDeadline": "次に締切のレースと注意度",
@@ -5745,6 +5746,7 @@
         "my_digestNige": "今日、1コースに入って逃げ切る割合が高い選手",
         "my_digestMakuri": "今日、外のコースからまくりで1着になった割合が高い選手",
         "my_digestNigashi": "今日の2号艇で、1号艇に逃げ切られやすい選手",
+        "my_suijinsai": "デビューして初めて1着になった新人を、昨日までの7日分、お祝いとともに出します。結果は翌朝に反映します。",
         "my_aiOuterAlert": "5号艇・6号艇が3着以内に入りやすいと AI が見たレース",
         "my_aiRookie": "締切の近い新人と、月ごとの3着以内の割合"
       }
@@ -5880,6 +5882,7 @@
       "my_digestNige": "今日、逃げが堅い選手",
       "my_digestMakuri": "今日、まくりが利く選手",
       "my_digestNigashi": "今日、逃がしやすい選手",
+      "my_suijinsai": "この1週間に水神祭を迎えた新人",
       "my_aiOuterAlert": "外枠が絡みやすいレース",
       "my_aiRookie": "今日走る新人"
     },

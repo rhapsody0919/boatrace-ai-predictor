@@ -38,6 +38,8 @@ export const MY_PARTS = Object.freeze({
   "my.digestNige": Object.freeze({ subject: "none", judgement: false }),
   "my.digestMakuri": Object.freeze({ subject: "none", judgement: false }),
   "my.digestNigashi": Object.freeze({ subject: "none", judgement: false }),
+  // 新人（水神祭＝デビュー後の初1着。ja だけ）
+  "my.suijinsai": Object.freeze({ subject: "none", judgement: false }),
   // AI予想（種類ごとに別の部品。既定の並びには入れず、足す板から。ja だけ）。断り（結果を保証しない・20歳以上）は部品の中が持つので judgement は false
   "my.aiOuterAlert": Object.freeze({ subject: "none", judgement: false }),
   "my.aiRookie": Object.freeze({ subject: "none", judgement: false }),
@@ -173,6 +175,7 @@ export const MY_PART_PICS = Object.freeze({
   "my.digestNige": [85, 80, 75, 70],
   "my.digestMakuri": [32, 26, 12, 8],
   "my.digestNigashi": [77, 74, 60, 50],
+  "my.suijinsai": [70, 55, 40],
   "my.aiOuterAlert": [80, 65, 50, 40],
   "my.aiRookie": [30, 45, 40, 60],
 });

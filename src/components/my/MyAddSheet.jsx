@@ -27,9 +27,11 @@ const GROUPS = [
   // AI予想は種類ごとに別の部品で、既定の並びに入れない。ja だけ（下の AI_GROUP）
   // 今日のデータ一覧の3節（/today 由来。元の画面が ja だけなので ja だけ）
   { key: "digest", cards: ["my.digestNige", "my.digestMakuri", "my.digestNigashi"] },
+  // 新人の水神祭（デビュー後の初1着。公式の用語でなく ja だけ）
+  { key: "rookie", cards: ["my.suijinsai"] },
   { key: "ai", cards: ["my.aiOuterAlert", "my.aiRookie"] },
 ];
-const JA_ONLY_GROUPS = new Set(["ai", "digest"]); // 元の画面が ja だけなので、ja 以外では板に出さない
+const JA_ONLY_GROUPS = new Set(["ai", "digest", "rookie"]); // 元の画面が ja だけなので、ja 以外では板に出さない
 const SUBJECT = {
   "racer.courseStats": "racer", "racer.rank": "racer", "racer.meetStanding": "racer", "racer.periodTrend": "racer",
   "racer.recentRuns": "racer", "racer.form": "racer", "racer.news": "racer", "venue.courseFirstRate": "venue",
