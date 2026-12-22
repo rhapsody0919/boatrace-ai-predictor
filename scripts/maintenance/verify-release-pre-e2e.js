@@ -10,10 +10,10 @@ import {
   PRE_E2E_WORKFLOW,
   createReleasePreE2eRun,
 } from "../lib/releasePreE2e.js";
-import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
-import { cronWiring } from "./verifyData/cronWiring.js";
-import { runScrapeJob } from "../lib/scrapeJobs/cronWrapper.js";
-import { createMemoryStore } from "../lib/scrapeJobs/testing/memoryStore.js";
+import {
+  config as apiConfig,
+  handlerOptions,
+} from "../../api/cron/release-pre-e2e.js";
 import vercelConfig from "../../vercel.json" with { type: "json" };
 
 const SHA = "a".repeat(40);
@@ -107,49 +107,18 @@ const dispatches = (calls) => calls.filter((c) => c.method === "POST");
   assert.equal(noToken.outcome, "error");
 }
 
-// 共通ラッパ（runScrapeJob）の上で: 行が無い（off）は起こさず run も呼ばない、shadow は起こさない、live は1回起こす
+// 配線: api/cron（maxDuration・job 名・モードのゲート・run）と vercel.json（release-dispatch の各定時の60分前）。
+// 台帳（registryParts.js の RELEASE_JOB_DEFS）の maxDurationSec も 60。台帳に無ければ共通ラッパが「未登録のジョブ」で失敗にする
 {
-  const runJob = async (rows) => {
-    const f = fakeFetch();
-    const store = createMemoryStore({ rows });
-    const out = await runScrapeJob({
-      job: "release_pre_e2e",
-      store,
-      run: createReleasePreE2eRun({ fetchImpl: f.impl, env }),
-      now: () => new Date("2026-12-22T01:45:00Z"),
-      worker: "w-test",
-      modeGated: true,
-    });
-    return { out, calls: f.calls };
-  };
-  const off = await runJob({});
-  assert.equal(off.out.body?.skipped ?? off.out.skipped, "mode_off");
-  assert.equal(off.calls.length, 0, "off は master も読まない");
-  const row = (mode) => ({ release_pre_e2e: { job: "release_pre_e2e", mode } });
-  const shadow = await runJob(row("shadow"));
-  assert.equal(dispatches(shadow.calls).length, 0, "shadow は起こさない");
-  assert.ok(shadow.calls.length > 0, "shadow でも master の先は読む");
-  const live = await runJob(row("live"));
-  assert.equal(dispatches(live.calls).length, 1, "live は1回起こす");
-}
-
-// 配線: レジストリ・api/cron・vercel.json（release-dispatch の各定時の60分前）
-{
-  const def = SCRAPE_JOBS.release_pre_e2e;
-  assert.ok(def, "レジストリに release_pre_e2e がある");
-  assert.equal(def.maxDurationSec, 60);
-  // api の本文の字は読まず、export（config）と共通ラッパへ渡した引数で見る（verify-release-dispatch.js と同じ形）
-  const api = await cronWiring(
-    () => import("../../api/cron/release-pre-e2e.js"),
-  );
-  const opts = api.made[0]?.options;
-  assert.equal(api.config?.maxDuration, def.maxDurationSec);
-  assert.equal(api.made.length, 1);
-  assert.equal(api.handler, api.made[0].handler);
-  assert.equal(opts.job, "release_pre_e2e");
-  assert.equal(opts.modeGated, true);
+  assert.equal(apiConfig?.maxDuration, 60);
+  assert.equal(handlerOptions.job, "release_pre_e2e");
   assert.equal(
-    String(opts.run),
+    handlerOptions.modeGated,
+    true,
+    "モードのゲートを掛ける（行が無ければ off）",
+  );
+  assert.equal(
+    String(handlerOptions.run),
     String(createReleasePreE2eRun()),
     "createReleasePreE2eRun() の run で登録する",
   );

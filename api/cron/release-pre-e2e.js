@@ -14,8 +14,11 @@ export const config = {
   maxDuration: 60,
 };
 
-export default createScrapeCronHandler({
+// 共通ラッパへ渡す引数（verify-release-pre-e2e.js が job 名とモードのゲートを見る）
+export const handlerOptions = Object.freeze({
   job: "release_pre_e2e",
   run: createReleasePreE2eRun(),
   modeGated: true,
 });
+
+export default createScrapeCronHandler(handlerOptions);
