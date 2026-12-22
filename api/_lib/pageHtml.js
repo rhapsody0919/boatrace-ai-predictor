@@ -13,7 +13,7 @@ import { listPicks } from "../../src/pure/todayAiPicks.js";
 import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
 import { formatDate } from "../../src/pure/jstDate.js";
 import { injectPageHead, pageHeadApiRoute, PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
-import { getJSTNow } from "../../src/utils/dateUtils.js";
+import { getJSTNow } from "../../src/pure/jstDate.js";
 import { getJaT } from "./botPage.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
 import { readPicksDay } from "./pageHtmlData.js";

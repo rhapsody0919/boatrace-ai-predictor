@@ -42,7 +42,7 @@ async function call(kind, { url, method = "GET", fail = null, now = NOW, headers
   const logs = [];
   const handler = createPageHtmlHandler(kind, { fetchImpl, env: callEnv, now: () => now, log: (l) => logs.push(l) });
   const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
-  await handler({ method, url, headers: { host: "www.boat-ai.jp", "x-forwarded-proto": "https", ...headers } }, res);
+  await handler({ method, url, headers: { host: "www.boat-ai.jp", ...headers } }, res);
   return { status: res.statusCode, headers: res.headers, body: res.body, logs };
 }
 // 止めている（既定: PAGE_HTML_ENABLED が無い・"1" 以外）: 直叩きでも本文を返さない。外枠だけ・no-store・noindex、Supabase と head は読まない
