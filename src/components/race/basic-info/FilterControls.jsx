@@ -5,6 +5,8 @@ import TermHintButton from "../TermHintButton";
 import InlineFetchError from "../../InlineFetchError";
 import { ownMetricLabel } from "./format";
 import { racecardRateWindowOf } from "../../../pure/racecardRateWindow.js";
+import { PERIODS, previousTermRange } from "../../../pure/basicInfoStats.js";
+import { RACE_PAGE_FROM } from "../../../utils/analogySimilarDisplay";
 
 const METRICS = ["winRate", "top2Rate", "top3Rate", "avgSt"];
 const SCOPES = ["national", "local"];
@@ -24,7 +26,6 @@ const GRADES = ["all", "ippan", "sgg1"];
 // 欲しくなったら条件別タブ側を多軸化するのが筋。1の重複が言えるのは既定状態
 // （全国・全レース）についてで、当地やSG・G1を選ぶと条件別タブ側は絞らない
 // 集計のままなので数字は一致しない
-const PERIODS = ["official", "term", "last3m", "last1m"];
 const PRESETS = [
   { scope: "local", grade: "ippan" },
   { scope: "local", grade: "sgg1" },
@@ -91,7 +92,17 @@ function racecardPeriodText(t, meetStart, avgPeriod) {
   });
 }
 
-function PeriodChips({ period, setPeriod, officialAvgSt }) {
+// 前期の注記の範囲。当サイトの記録の始まり（RACE_PAGE_FROM）より前は数えられないので始まりを切る。期の全部が前なら null
+function prevTermRecordedRange(currentTermFrom) {
+  const prev = previousTermRange(currentTermFrom);
+  if (!prev || prev.to < RACE_PAGE_FROM) return null;
+  return {
+    from: prev.from < RACE_PAGE_FROM ? RACE_PAGE_FROM : prev.from,
+    to: prev.to,
+  };
+}
+
+function PeriodChips({ period, setPeriod, officialAvgSt, metric, scope }) {
   const { t } = useTranslation();
   return (
     <div className="rbit-chip-row">
@@ -103,6 +114,12 @@ function PeriodChips({ period, setPeriod, officialAvgSt }) {
           onClick={() => setPeriod(p)}
         >
           {t(`basicInfo.periods.${p}`)}
+          {/* 公式の全国の率は出走表の窓（節の初日の月を含む過去6か月）で、今期の累積ではない。札に書く（オーナー 2026-12-22）。
+              当地の率（約2〜3年）と平均ST（公式の期）は窓が違うので付けない（ファン評価 P1） */}
+          {p === "official" &&
+            scope === "national" &&
+            metric !== "avgSt" &&
+            t("basicInfo.periodOfficialSpan")}
         </button>
       ))}
       {/* 「公式」の期間は「?」に出す（公式の出走表と同じ期。BOA-775）。勝率・2連率・3連率は出走表の値で、窓は
@@ -142,6 +159,8 @@ function PeriodDetails({
         period={period}
         setPeriod={setPeriod}
         officialAvgSt={officialAvgSt}
+        metric={metric}
+        scope={scope}
       />
       {period === "official" && metric === "avgSt" && scope === "local" && (
         <p className="rbit-period-caveat">
@@ -153,6 +172,16 @@ function PeriodDetails({
           {t("basicInfo.periodCurrentNote", {
             from: slashDate(currentTermFrom),
           })}
+        </p>
+      )}
+      {period === "prevTerm" && currentTermFrom && (
+        <p className="rbit-period-caveat">
+          {prevTermRecordedRange(currentTermFrom)
+            ? t("basicInfo.periodPrevNote", {
+                from: slashDate(prevTermRecordedRange(currentTermFrom).from),
+                to: slashDate(prevTermRecordedRange(currentTermFrom).to),
+              })
+            : t("basicInfo.periodPrevNoRecord")}
         </p>
       )}
       {officialAvgSt === null &&

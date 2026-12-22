@@ -3017,7 +3017,8 @@
       "official": "공식",
       "term": "이번 기",
       "last3m": "최근 3개월",
-      "last1m": "최근 1개월"
+      "last1m": "최근 1개월",
+      "prevTerm": "이전 기"
     },
     "periodSummary": "▸ 기간으로 좁히기",
     "winRateSwitchCaveat": "※등급·기간으로 좁히면 공식 승률(점수)이 아니라, 해당 조건에서 1착이 된 비율(1착률, %)을 표시합니다",
@@ -3130,6 +3131,9 @@
     "meetScoreForecastTitle": "오늘 착순에 따른 득점률 변화",
     "meetScorePrelimOver": "예선 득점률 {{rate}}（{{n}}주, {{source}}, 확정）",
     "periodCurrentNote": "이번 기는 {{from}} 이후 이 사이트에 기록된 경주로 계산(승률은 1착률)",
+    "periodPrevNote": "이전 기는 {{from}}~{{to}} 이 사이트에 기록된 경주로 계산(승률은 1착률)",
+    "periodPrevNoRecord": "이전 기는 이 사이트의 기록이 시작되기 전이라 집계할 경주가 없습니다",
+    "periodOfficialSpan": "(최근 6개월)",
     "periodOfficialNoLocalSt": "공식 평균 ST는 전국 값만 있습니다(당지 값은 공식에 없음)"
   },
   "dataTable": {

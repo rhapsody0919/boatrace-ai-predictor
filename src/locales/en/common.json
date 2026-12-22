@@ -3023,7 +3023,8 @@
       "official": "Official",
       "term": "Current term",
       "last3m": "Last 3 months",
-      "last1m": "Last month"
+      "last1m": "Last month",
+      "prevTerm": "Previous term"
     },
     "periodSummary": "▸ Filter by period",
     "winRateSwitchCaveat": "* With a grade or period filter, this shows the 1st-place rate (% of races won under those conditions), not the official win-rate points",
@@ -3136,6 +3137,9 @@
     "meetScoreForecastTitle": "How today's finish moves the score rate",
     "meetScorePrelimOver": "Qualifying score rate {{rate}} ({{n}} runs, {{source}}, final)",
     "periodCurrentNote": "Current term is calculated from the races recorded on this site since {{from}} (win rate = 1st-place rate)",
+    "periodPrevNote": "Previous term is calculated from the races recorded on this site from {{from}} to {{to}} (win rate = 1st-place rate)",
+    "periodPrevNoRecord": "The previous term is before this site started recording, so there are no races to count",
+    "periodOfficialSpan": " (last 6 months)",
     "periodOfficialNoLocalSt": "The official Avg ST is national only (there is no official local value)"
   },
   "dataTable": {

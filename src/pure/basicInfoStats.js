@@ -39,8 +39,9 @@ export const METRICS = ["winRate", "top2Rate", "top3Rate", "avgSt"];
 export const SCOPES = ["local", "national"];
 export const GRADES = ["all", "ippan", "sgg1"];
 // 画面のチップ（BOA-775）。official: 公式の出走表と同じ値（当サイトの走からは出さない）、
-// term: 本当の今期（5/1・11/1 以降）。"current"（全期間）は画面のチップには出さず、条件別の表など内部で使う
-export const PERIODS = ["official", "term", "last3m", "last1m"];
+// term: 本当の今期（5/1・11/1 以降）、prevTerm: その1つ前の期（docs/design/period-units/spec.md、オーナー 2026-12-22）。
+// "current"（全期間）は画面のチップには出さず、条件別の表など内部で使う。last3m・last1m は枠別情報の行がまだ使う
+export const PERIODS = ["official", "term", "prevTerm"];
 
 // 小標本フラグの閾値（BOA-306本文の「n<6等の小標本」表記に合わせる）
 export const SMALL_SAMPLE_THRESHOLD = 6;
@@ -72,12 +73,30 @@ export function currentTermStart(date) {
   return `${y - 1}-11-01`;
 }
 
+/**
+ * 前期（今期の1つ前の算出期）の初日と最終日（純関数）。5/1〜10/31 と 11/1〜4/30 で区切る。
+ * @param {string} date `YYYY-MM-DD`（この日の属する期の、1つ前の期を返す）
+ * @returns {{from: string, to: string}|null}
+ */
+export function previousTermRange(date) {
+  const start = currentTermStart(date);
+  if (!start) return null;
+  const y = Number(start.slice(0, 4));
+  return start.endsWith("-11-01")
+    ? { from: `${y}-05-01`, to: `${y}-10-31` }
+    : { from: `${y - 1}-11-01`, to: `${y}-04-30` };
+}
+
 function matchesPeriod(record, period, now) {
   // term は本当の今期（5/1・11/1 以降）。以前のチップ「今期」は "current"（全期間、2025-12 以降）で、
   // 名前と中身が食い違っていた（BOA-775）。"current" は条件別の表など内部の全期間の集計のために残す
   if (period === "current") return true;
   if (period === "term")
     return record.date >= currentTermStart(getDaysAgoJST(0, now));
+  if (period === "prevTerm") {
+    const prev = previousTermRange(getDaysAgoJST(0, now));
+    return record.date >= prev.from && record.date <= prev.to;
+  }
   if (period === "last3m" || period === "last1m") {
     const days = period === "last3m" ? 90 : 30;
     const cutoffStr = getDaysAgoJST(days, now);
