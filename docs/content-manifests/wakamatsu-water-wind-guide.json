@@ -1,0 +1,22 @@
+{
+  "schema": "content-pr-manifest/v1",
+  "id": "wakamatsu-water-wind-guide",
+  "kind": "revision",
+  "ticket": "PV6-2026-12-22",
+  "paths": ["public/blog/wakamatsu-water-wind-guide.md", "src/data/blog-posts/wakamatsu-water-wind-guide.json"],
+  "files": {
+    "public/blog/wakamatsu-water-wind-guide.md": "45fff62765032369a9af2a22237f5da8fce521187538fbfeccbeaa2920892799",
+    "src/data/blog-posts/wakamatsu-water-wind-guide.json": "6f7506e3f5976bbdf329e0909abc3a6801bb3119c20f61de10951654477a8b5b"
+  },
+  "content_sha256": "507a6daea8b9c9cb202c0042ebcee885905cfc31306f3cfafd70b4b0a974ee14",
+  "content_at": "2026-12-22T02:00:00Z",
+  "judgement_words": [],
+  "reviews": [
+    {"role": "content-qa", "agent": "content-qa", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "507a6daea8b9c9cb202c0042ebcee885905cfc31306f3cfafd70b4b0a974ee14", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
+    {"role": "wording-editor", "agent": "wording-editor", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "507a6daea8b9c9cb202c0042ebcee885905cfc31306f3cfafd70b4b0a974ee14", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
+    {"role": "fan", "agent": "boatrace-fan-reviewer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "507a6daea8b9c9cb202c0042ebcee885905cfc31306f3cfafd70b4b0a974ee14", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:25:00Z"},
+    {"role": "seo-marketer", "agent": "seo-marketer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "507a6daea8b9c9cb202c0042ebcee885905cfc31306f3cfafd70b4b0a974ee14", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"}
+  ],
+  "author": {"model": "claude-sonnet-5-5", "lane": "pv-path-to-1m-6"},
+  "created_at": "2026-12-22T02:30:00Z"
+}
