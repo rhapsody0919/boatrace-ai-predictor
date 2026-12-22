@@ -283,3 +283,50 @@ COMMIT;
 - P2 取り逃し・書きかけ・0上書き・facts の読み・重さ・鮮度の見張り → RPC に日数、CLI の飛ばし条件、`failOnFetchError` 等、race_id の範囲、匿名3秒の測り方、見張りの項目を足した
 - P3 母集団・同着の食い違い、`window_from`、`computed_at`、`isMissing` の export、BEGIN/COMMIT、`pg_temp`、`incomplete`、cron の本数 → 本文に反映
 - 残した物: 1日分を1つのトランザクションで差し替える関数（決まっていないこと）、印の表に全行の和を持たせる案（不変条件「1日1回の要求」で代える）
+
+## 7. 追記（2026-12-22）: 案 C（期間の要約の表）を足す
+
+### 7-1. なぜ今足すか
+- 1-3 の関門（全期間の1回の所要 1.5秒）は通った: 全期間を埋めた後（slit_course_days 36,006行・2,822日・欠け0、2表で 19MB）、匿名の役で `get_slit_course_board('all', NULL)` が 1回目 1,405ms（前回の値。20日分の時点）・2回目 782ms（`shared hit=29891`、約234MB）。オーナーの SQL Editor、12/21〜12/22
+- ただし関門の線を「1回の所要」だけで引いたのが甘かった。答えは1日に1〜2回（07:50・12:50 JST の書き手）しか変わらず、12通り（級4×期間3）しかないのに、**新しい端末が開くたび・切り替えるたびに約0.8秒の集計を DB が繰り返す**。localStorage の `withCache` は同じ端末の2回目以降にしか効かない。この表は X に出す前提なので、同時に数十人が開くと集計が並び、DB を共有する他のページ（出走表等）も遅くなる（同時の何人で詰まるかは未測）
+- 比べた案: 問い合わせの書き直し（下がるが人数に比例するのは同じ）・CDN のキャッシュ（Vercel に固有の仕組みが増え、AWS へ移るときに作り直し）・**C 毎晩12通りを作って置く（推奨。人数に依らず1回の読みが主キーの1行）**
+
+### 7-2. 形
+| 物 | 中身 |
+|---|---|
+| 表 `slit_course_board_cache` | 1行＝(board_class, period)。board_class は `all`・`A1`・`A2`・`B`、period は `90`・`365`・`all`（text、CHECK）。列は `payload jsonb NOT NULL`（今の RPC の戻りと同じ形）・`source_to date`（payload の window_to）・`refreshed_at timestamptz NOT NULL`。12行で固定 |
+| 関数 `compute_slit_course_board(p_class, p_days)` | 226 の `get_slit_course_board` の本体をそのまま移す（数え方・整合の確かめ・戻りの形を変えない）。EXECUTE は **service_role だけ**（匿名から重い集計の入口を外す） |
+| 関数 `get_slit_course_board(p_class, p_days)` | 名前・引数・戻りの形は変えない（出ている版の画面がそのまま読む）。引数の検査は今と同じ。本体は `slit_course_board_cache` の1行の payload を返すだけ。**行が無ければ今の「まだ数えていない」の形**（`forms: []`、window は NULL）を返し、その場で集計しない（画面は「集計の準備中」を出し、キャッシュしない。#4327 で試験済み） |
+| 権限 | cache は RLS 有効・`SELECT TO anon, authenticated USING (true)`・`GRANT SELECT`（INVOKER の RPC が読むため。中身は RPC の戻りと同じ公開の集計）。書くのは service_role だけ |
+
+### 7-3. 書き手
+- 毎晩の書き手（`runSlitCourseDailyJob`）: live のとき、窓の7日を書いた**後**に、12通りを1つずつ `rpc("compute_slit_course_board")` で作り、12行を1回の upsert で `slit_course_board_cache` に書く。値の変わらない回も書く（`refreshed_at` が最後に作り直した時刻の印になる。12行だけ）。shadow は作るだけで書かない（report に各回の ms を出す）
+  - 1回ずつ分ける理由: service_role も PostgREST 経由は statement_timeout 8秒（authenticator、knowledge の 2026-10-31）。全期間の1回が約0.8〜1.4秒なので12回を1つの SQL にまとめると 8秒に近い。1回ずつなら余裕がある。12回で合計10秒前後（推測）で、関数の 300秒に収まる
+  - 作り直しの失敗（throw・12行そろわない）は outcome:"error"。日ごとの表の書き込みは済んでいるので、次の回で作り直される。それまで画面は前の payload（window_to が古い）を出し、3日を超えれば画面が「止まっている」を出す（#4321 の stale）
+  - 7日の窓に書きかけ（届き待ち）の日があっても作る。payload の `days_inconsistent` は今と同じく画面が「更新中」と書き分ける
+- 過去分の CLI（`slit-course-backfill.js`）: `--apply` の最後に1回だけ同じ作り直しを呼ぶ（古い日を書いても window_to は変わらないので、作り直さないと全期間・365日の payload が古いまま）。作り直しは `scripts/lib/slitCourseDailyJob.js` に `refreshSlitCourseBoard(client, {dryRun})` として1つ置き、Cron と CLI で共用する
+- それ以外の経路で表を書いたとき（人の SQL 等）は、作り直しを手で呼ぶ（CLI に `--refresh-only` を足すかは YAGNI。今は人が SQL で書く経路が無い）
+
+### 7-4. 適用の順と互換
+1. マイグレーション（番号は PR を作るときの origin/master の最大＋1）: 表と2つの関数を作り、**適用の中で12行を1回作る**（`INSERT … SELECT compute_slit_course_board(c, d) … ON CONFLICT DO UPDATE`。`SET LOCAL statement_timeout = '60s'`、lock_timeout 10s）。適用の直後から画面は cache を読み、DB の集計は匿名から消える
+2. 書き手の PR（7-3）を同じ日にマージ。1 と 2 の間は cache が作り直されないので、window_to が1日ずつ古くなる（3日を超えると画面が「止まっている」）。間を空けない
+- 出ている古い版の画面: RPC の名前・引数・戻りの形が同じなので、そのまま読める。画面の変更は要らない
+- 匿名が `slit_course_daily` を直に `.range()` で読む道は残る（1-5 のとおり公開の集計の範囲）。重い読みの入口としては RPC より軽い（主キーの順の読み）が、ここでは変えない
+
+### 7-5. 試験（PGlite、本番に接続しない）
+- 既存の `verify-slit-course-daily-migration.js` の期待は変えず、新しい verify を足す: (1) 作り直しの後、`get_slit_course_board` の戻りが `compute_slit_course_board` の戻りと12通りとも同じ (2) cache が空なら `forms: []` の形を返し、compute を呼ばない (3) anon は compute を EXECUTE できず、cache に INSERT・UPDATE できない (4) 不正な引数は今と同じ例外
+- 書き手: `refreshSlitCourseBoard` が12回呼んで12行を1回で書く・1回でも throw したら書かずに error・dryRun は書かない（io を差し替えた数えない試験）
+
+### 7-6. 本番での確かめ（読み取り・人）
+- 適用の直後: `SELECT board_class, period, source_to, refreshed_at FROM slit_course_board_cache ORDER BY 1, 2;` が12行
+- 匿名の所要: 1-3 と同じ `EXPLAIN (ANALYZE, BUFFERS) SELECT public.get_slit_course_board('all', NULL);` が数 ms（目安、根拠なし）
+- `SET LOCAL ROLE anon; SELECT public.compute_slit_course_board('all', NULL);` が権限の誤り（42501）
+
+### 7-7. 戻し
+1. 書き手の PR を戻す（作り直しを止める）
+2. `get_slit_course_board` を 226 の本体に戻す（CREATE OR REPLACE。226 の関数の定義をそのまま当てる）→ `DROP FUNCTION compute_slit_course_board(text, integer)` → `DROP TABLE slit_course_board_cache`
+- 2 だけを先に当てても画面は壊れない（匿名の集計に戻るだけ）。書き手は cache が無いと error になるので 1 を先にする
+
+### 7-8. 決まっていないこと
+- マイグレーションの中の12行の作り直しの所要（db-apply の実行の役の statement_timeout は未確認。60秒を SET LOCAL で付ける）
+- 12:50 の回にも作り直すか（07:50 の回で届き待ちだった日が 12:50 に書かれるので、作る。費用は12回の集計で約10秒）
