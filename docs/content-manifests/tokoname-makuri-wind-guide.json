@@ -1,0 +1,22 @@
+{
+  "schema": "content-pr-manifest/v1",
+  "id": "tokoname-makuri-wind-guide",
+  "kind": "revision",
+  "ticket": "PV6-2026-12-22",
+  "paths": ["public/blog/tokoname-makuri-wind-guide.md", "src/data/blog-posts/tokoname-makuri-wind-guide.json"],
+  "files": {
+    "public/blog/tokoname-makuri-wind-guide.md": "f54f1617a098e3e99c7ec244739fc68d07753847934a340beefe0a228dd705b6",
+    "src/data/blog-posts/tokoname-makuri-wind-guide.json": "ad9d036e24cd20d40d284c7e911b67ef2574806adca5fcac1b72bfb78c2f8608"
+  },
+  "content_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143",
+  "content_at": "2026-12-22T02:00:00Z",
+  "judgement_words": [],
+  "reviews": [
+    {"role": "content-qa", "agent": "content-qa", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
+    {"role": "wording-editor", "agent": "wording-editor", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
+    {"role": "fan", "agent": "boatrace-fan-reviewer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:25:00Z"},
+    {"role": "seo-marketer", "agent": "seo-marketer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "8ea4a568efc1061049e2224e50b7de84629003c8d8965d7d873edf66ac67b143", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"}
+  ],
+  "author": {"model": "claude-sonnet-5-5", "lane": "pv-path-to-1m-6"},
+  "created_at": "2026-12-22T02:30:00Z"
+}
