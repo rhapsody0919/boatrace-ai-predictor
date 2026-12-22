@@ -315,6 +315,10 @@
       "schedule": "30 21 * * *"
     },
     {
+      "path": "/api/cron/indexnow-submit",
+      "schedule": "30 21 * * *"
+    },
+    {
       "path": "/api/cron/morning-digest",
       "schedule": "0 23 * * *"
     },
@@ -445,6 +449,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/:key([A-Za-z0-9-]{8,128}).txt",
+      "destination": "/api/indexnow-key?key=:key"
+    },
     {
       "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
