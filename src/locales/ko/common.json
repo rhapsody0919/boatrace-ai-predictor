@@ -5527,6 +5527,7 @@
       "none": "이 레이스의 정보를 찾을 수 없습니다. 날짜, 경기장, 레이스 번호를 확인해 주세요.",
       "cautionNote": "1코스 이변 주의도는 과거 실적의 비율이며, 결과를 보장하지 않습니다."
     },
+    "exhibitionCourseRow": "전시 진입(코스)",
     "raceParts": {
       "myRace_before": "전시",
       "myRace_before_start": "스타트",

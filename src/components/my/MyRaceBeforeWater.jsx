@@ -21,7 +21,9 @@ export default function MyRaceBeforeWater({ raceId }) {
   const scroll = useHorizontalScrollHint([sortedPlayers.length]);
   if (failed || analysis.hasFailure) return <InlineFetchError onRetry={analysis.reload} />;
   if (!race) return <div className={loading ? "my-before my-before--loading my-part-loading" : "my-before"} aria-busy={loading || undefined} />;
-  const row = buildExhibitionCourseRow({ t, raceId, motorMaintenance: analysis.motorMaintenance, pending: analysis.pending });
+  // 狭い部品では「1コース」を6列に並べると13px未満に追い込まれるので、セルは数字だけにして行名へ「（コース）」を移す
+  const base = buildExhibitionCourseRow({ t, raceId, motorMaintenance: analysis.motorMaintenance, pending: analysis.pending, numberOnly: true });
+  const row = base && { ...base, label: t("myBoard.exhibitionCourseRow"), shortLabel: t("myBoard.exhibitionCourseRow") };
   return (
     <div className="my-before my-before--water" data-testid="my-race-before-water">
       <RaceBeforeInfoTabWeather weather={race.weather} venueCode={venueCode} />

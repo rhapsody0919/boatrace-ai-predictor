@@ -5527,6 +5527,7 @@
       "none": "找不到這場比賽的資料。請確認日期、賽場與場次。",
       "cautionNote": "1號位失守注意度是過去實績的比例，並不保證結果。"
     },
+    "exhibitionCourseRow": "展示進場（航道）",
     "raceParts": {
       "myRace_before": "展示",
       "myRace_before_start": "起跑",

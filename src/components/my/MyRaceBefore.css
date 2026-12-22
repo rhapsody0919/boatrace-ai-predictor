@@ -18,7 +18,7 @@
 /* 展示進入の帯の「1コース」は折り返さず、狭いときは表ごと横に送る */
 .my-before--water .drt-table td, .my-before--water .drt-table td * { white-space: nowrap; word-break: keep-all; }
 /* 375px: 表は部品の内側（展示・水面は約 317px、スタートは約 299px）に6艇ぶん収める（直前情報タブは 367px に収まり横に送らない）。
-   セルの左右の余白を詰め、行の「?」は名の下の段へ、部品交換の札は折り返し、展示進入の「1コース」は小さく、気象の札は3列にする（本番の実データで実測。P2） */
+   セルの左右の余白を詰め、行の「?」は名の下の段へ、部品交換の札は折り返し、気象の札は3列にする（本番の実データで実測。P2） */
 @media (max-width: 480px) {
   .my-before:not(.my-before--water) .drt-table th, .my-before:not(.my-before--water) .drt-table td { padding-left: 1px; padding-right: 1px; }
   .my-before:not(.my-before--water) .drt-table .drt-label-cell { padding-left: 0; padding-right: 0; }
@@ -26,7 +26,6 @@
   .my-before .drt-label-cell .term-hint { display: block; }
   .my-before .drt-parts-changed .drt-badge { white-space: normal; line-break: strict; overflow-wrap: anywhere; }
   .my-before--water .drt-table th, .my-before--water .drt-table td { padding-left: 1px; padding-right: 1px; }
-  .my-before--water .drt-table .drt-entry-course { font-size: 11px; letter-spacing: -0.03em; }
   .my-before--water .rbi-weather-grid { grid-template-columns: repeat(3, 1fr); gap: 4px; grid-auto-flow: dense; }
   .my-before--water .rbi-weather-item:nth-child(3) { grid-column: span 2; }
   .my-before--water .rbi-weather-item { padding: 4px 1px; }
