@@ -26,7 +26,7 @@
   .my-before .drt-label-cell .term-hint { display: block; }
   .my-before .drt-parts-changed .drt-badge { white-space: normal; line-break: strict; overflow-wrap: anywhere; }
   .my-before--water .drt-table th, .my-before--water .drt-table td { padding-left: 1px; padding-right: 1px; }
-  .my-before--water .rbi-weather-grid { grid-template-columns: repeat(3, 1fr); gap: 4px; grid-auto-flow: dense; }
+  .my-before--water .rbi-weather-grid { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 4px; grid-auto-flow: dense; }
   .my-before--water .rbi-weather-item:nth-child(3) { grid-column: span 2; }
   .my-before--water .rbi-weather-item { padding: 4px 1px; }
 }
