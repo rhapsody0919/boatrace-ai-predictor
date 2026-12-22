@@ -26,6 +26,9 @@
  *    同じ host の /index.html へページごとの title・description・canonical・JSON-LD を入れて返す。失敗は素通り。
  *    入切は環境変数 PAGE_HEAD_KINDS（未設定は差し込まない）。上のスナップショット・関数への rewrite が先に勝つ
  *
+ * 6. 生の HTML の本文（/api/page-html/*）への rewrite（api/_lib/pageHtmlRoute.js、段4a）。/ ・ /today ・ /venue/N を、入切は環境変数 PAGE_HTML_KINDS
+ *    （未設定は rewrite しない）で関数へ向ける。上のスナップショット・関数への rewrite が先に勝ち、head の差し込みより先
+ *
  * 4. 断るクローラー（Reflectionbot・meta-externalagent・Bytespider、src/config/aiCrawlerBots.js の
  *    BLOCKED_CRAWLER_USER_AGENTS）は matcher の全パスで 403（robots.txt を守らない物への備え。Supabase の枠越え 11/19）。
  *    matcher の外のパス（静的ファイル等）は middleware が起動しないので止まらない
@@ -43,6 +46,7 @@ import {
 } from "./api/_lib/apiGate.js";
 import searchBotIpRanges from "./api/_lib/searchBotIpRanges.js";
 import { respondWithPageHead } from "./api/_lib/pageHeadMiddleware.js";
+import { pageHtmlTarget } from "./api/_lib/pageHtmlRoute.js";
 import { xTodayTarget } from "./api/_lib/xTodayRedirect.js";
 
 export const config = {
@@ -192,6 +196,10 @@ export default async function middleware(request) {
     // /?x=1 と /?x=2 で関数の CDN キャッシュのキーを増やさないため（ADR 0089 決定6）
     return rewrite(new URL(snapshotPath, request.url));
   }
+
+  // 生の HTML の本文（段4a）: 入切は PAGE_HTML_KINDS（未設定は今のまま）。bot-page の枝が先に勝ち、head の差し込みより先。クエリは落とす
+  const pageHtmlPath = pageHtmlTarget({ method: request.method, pathname: url.pathname, search: url.search }, process.env);
+  if (pageHtmlPath) return rewrite(new URL(pageHtmlPath, request.url));
 
   return respondWithPageHead(request);
 }
