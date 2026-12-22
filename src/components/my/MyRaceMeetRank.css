@@ -10,4 +10,13 @@
 /* 375px: 前検の「6.72（21位）」は2行に折る（字を 13.6px に上げた分、元のタブより狭い枠にも収める） */
 @media (max-width: 1199px) {
   .my-meet-rank .rmt-compare td.rmt-pretest { white-space: normal; word-break: keep-all; line-height: var(--line-height-tight); }
+  /* 375px: 行を短くする（実測 1行117px → 72〜93px。PC は変えない）。名前の列が80pxしか無く、名前・級・「予選の着順」が1語ずつ折れて5段になっていた。
+     列が広がらない主因は見出しの「?」が見出しの字の横に並ぶ幅なので、「?」を字の下へ回し、数字の列の左右の余白を詰めて名前の列に回す。
+     「予選の着順」は1行に置き、着順の並びは次の行から（級は名前の横に収まる） */
+  .my-meet-rank .rmt-compare thead .term-hint { display: block; }
+  .my-meet-rank .rmt-finishes-label { display: block; }
+  .my-meet-rank .rmt-compare th + td, .my-meet-rank .rmt-compare td + td { padding-left: 2px; }
+  .my-meet-rank .rmt-compare td.rmt-rate, .my-meet-rank .rmt-compare td.rmt-rank, .my-meet-rank .rmt-compare td.rmt-pretest { padding-right: 2px; }
+  /* 最良の金枠のセルは右の余白を元の4pxに戻す（数字が金の線に接しない。元のタブの PR #1187 ファン評価3周目、#5423 のファン評価の指摘） */
+  .my-meet-rank .rmt-compare td.ind-best { padding-right: var(--spacing-1); }
 }
