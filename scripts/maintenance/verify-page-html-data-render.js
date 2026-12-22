@@ -73,8 +73,8 @@ assert.equal(injectRawBody(shell.replace('<div id="root"></div>', ""), body), nu
 assert.equal(injectRawBody(shell + '<div id="root"></div>', body), null, "#root が2つ");
 assert.equal(injectRawBody(html, body), null, "すでに本文がある");
 
-// 鍵: anon だけ（service_role の鍵だけがある環境では読めない＝使わない。送る鍵は anon）
-await bad(() => readPicksDay({ date: "2026-12-21", env: { SUPABASE_URL: "https://example.invalid", SUPABASE_SERVICE_ROLE_KEY: "service-test" }, fetchImpl: fakeFetch() }), /キーが無い/);
+// 鍵: anon だけ（anon 以外の鍵だけがある環境では読めない＝使わない。送る鍵は anon）
+await bad(() => readPicksDay({ date: "2026-12-21", env: { SUPABASE_URL: "https://example.invalid", SUPABASE_SECRET_KEY: "secret-test" }, fetchImpl: fakeFetch() }), /キーが無い/);
 const sent = [];
 await readPicksDay({ date: "2026-12-21", env, fetchImpl: async (url, init) => (sent.push(init.headers), { ok: true, status: 200, json: async () => [] }) });
 assert.equal(sent[0].apikey, "anon-test");
