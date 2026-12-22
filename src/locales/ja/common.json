@@ -2319,7 +2319,7 @@
       "term": "今期",
       "last3m": "直近3ヶ月",
       "last1m": "直近1ヶ月",
-      "prevTerm": "前期"
+      "prevTerm": "前の期"
     },
     "periodSummary": "▸ 期間で絞り込む",
     "winRateSwitchCaveat": "※グレード・期間で絞り込むと、公式の勝率（点数）ではなく、その条件で1着になった割合（1着率、%）を出します",
@@ -2432,8 +2432,8 @@
     "meetScoreForecastTitle": "今日の着順で得点率はこう動く",
     "meetScorePrelimOver": "予選の得点率 {{rate}}（{{n}}走・{{source}}・確定）",
     "periodCurrentNote": "今期は {{from}} 以降の当サイトに記録した走から計算（勝率は1着率）",
-    "periodPrevNote": "前期は {{from}}〜{{to}} の当サイトに記録した走から計算（勝率は1着率）",
-    "periodPrevNoRecord": "前期は当サイトの記録が始まる前の期のため、集計できる走がありません",
+    "periodPrevNote": "前の期は {{from}}〜{{to}} の当サイトに記録した走から計算（勝率は1着率）",
+    "periodPrevNoRecord": "前の期は当サイトの記録が始まる前の期のため、集計できる走がありません",
     "periodOfficialSpan": "（過去6か月）",
     "periodOfficialNoLocalSt": "公式の平均STは全国の値だけ（当地の値は公式に無い）"
   },

@@ -1,8 +1,8 @@
 import { test, expect } from "./fixtures.js";
 
-// 基本情報タブの期間のチップは「公式（過去6か月）｜今期｜前期」（docs/design/period-units/spec.md、オーナー 2026-12-22）。
+// 基本情報タブの期間のチップは「公式（過去6か月）｜今期｜前の期」（docs/design/period-units/spec.md、オーナー 2026-12-22）。
 // 直近3ヶ月・直近1ヶ月は外した（日数の窓は1コース数走で偶然で動く）。
-// 前期はレースの日の属する期の1つ前の算出期（5/1〜10/31・11/1〜4/30）。
+// 前の期はレースの日の属する期の1つ前の算出期（5/1〜10/31・11/1〜4/30）。札は公式の「前期・後期」（半年の期の名）と読み違えないよう「前の期」（取りまとめ 2026-12-22、ファン評価 P2）。
 // 2026-09-26 津5R の1号艇（飯山泰、3940）: 録画の走の記録（get_racer_scoped_race_rows）を数えると、
 // 結果のある走は前期（2025-11-01〜2026-04-30。記録は 2025-12-04 から）126走、今期（2026-05-01〜）はこのレースより前が116走（後の走を入れると141走）
 const RACE = "/race/2026-09-26-09-05";
@@ -25,7 +25,7 @@ test.describe("基本情報タブの期間は公式・今期・前期", () => {
     await expect(page.locator(".rbit-period-details .rbit-chip")).toHaveText([
       "公式（過去6か月）",
       "今期",
-      "前期",
+      "前の期",
     ]);
     await expect(chip(page, "直近")).toHaveCount(0);
   });
@@ -34,13 +34,13 @@ test.describe("基本情報タブの期間は公式・今期・前期", () => {
     page,
   }) => {
     await openPeriods(page);
-    await chip(page, "前期").click();
+    await chip(page, "前の期").click();
     await expect(
       page.locator(".rbit-period-details .rbit-chip.is-active"),
-    ).toHaveText("前期");
+    ).toHaveText("前の期");
     await expect(page.locator(".rbit-period-caveat").first()).toContainText(
       // 記録の始まり（2025/12/3）より前は数えられないので、注記の始まりを切る（ファン評価 P2）
-      "前期は 2025/12/3〜2026/4/30 の当サイトに記録した走から計算",
+      "前の期は 2025/12/3〜2026/4/30 の当サイトに記録した走から計算",
     );
     await expect(page.locator(".rbit-bar-row").first()).toContainText(
       "(n=126)",
