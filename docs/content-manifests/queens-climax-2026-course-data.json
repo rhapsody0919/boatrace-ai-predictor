@@ -1,0 +1,64 @@
+{
+  "schema": "content-pr-manifest/v1",
+  "id": "queens-climax-2026-course-data",
+  "kind": "new",
+  "ticket": "PV1M-8-2026-12-22",
+  "paths": [
+    "public/blog/queens-climax-2026-course-data.md",
+    "src/data/blog-posts/queens-climax-2026-course-data.json"
+  ],
+  "files": {
+    "public/blog/queens-climax-2026-course-data.md": "1951313a4ee059c3b7420fc34f98a84f349c0febbd60750df66da5b9a419dbe5",
+    "src/data/blog-posts/queens-climax-2026-course-data.json": "29b3a103cd302f62f8181814ab6e65cacbd689af7c1062d8cc1f852ab6e0bb88"
+  },
+  "content_sha256": "4f3df484347dc71a25ecf43ab25c365192b7cae87931e9893c0a4093e58392b3",
+  "content_at": "2026-12-22T02:35:32Z",
+  "judgement_words": [],
+  "reviews": [
+    {
+      "role": "content-qa",
+      "agent": "content-qa",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "4f3df484347dc71a25ecf43ab25c365192b7cae87931e9893c0a4093e58392b3",
+      "model": "claude-sonnet-5-5",
+      "at": "2026-12-22T02:37:06Z"
+    },
+    {
+      "role": "wording-editor",
+      "agent": "wording-editor",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "4f3df484347dc71a25ecf43ab25c365192b7cae87931e9893c0a4093e58392b3",
+      "model": "claude-sonnet-5-5",
+      "at": "2026-12-22T02:36:23Z"
+    },
+    {
+      "role": "fan",
+      "agent": "boatrace-fan-reviewer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "4f3df484347dc71a25ecf43ab25c365192b7cae87931e9893c0a4093e58392b3",
+      "model": "claude-sonnet-5-5",
+      "at": "2026-12-22T02:51:52Z"
+    },
+    {
+      "role": "seo-marketer",
+      "agent": "seo-marketer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "4f3df484347dc71a25ecf43ab25c365192b7cae87931e9893c0a4093e58392b3",
+      "model": "claude-sonnet-5-5",
+      "at": "2026-12-22T02:36:33Z"
+    }
+  ],
+  "author": {
+    "model": "claude-sonnet-5-5",
+    "lane": "pv-path-to-1m #8 大会特集"
+  },
+  "created_at": "2026-12-22T02:52:18Z"
+}
