@@ -3018,7 +3018,7 @@
       "term": "本期",
       "last3m": "最近3個月",
       "last1m": "最近1個月",
-      "prevTerm": "前期"
+      "prevTerm": "上一期"
     },
     "periodSummary": "▸ 依期間篩選",
     "winRateSwitchCaveat": "※以等級、期間篩選後，顯示的不是官方的勝率（點數），而是該條件下取得第1名的比例（第1名率，%）",
@@ -3131,8 +3131,8 @@
     "meetScoreForecastTitle": "今日名次會讓得分率這樣變動",
     "meetScorePrelimOver": "預賽得分率 {{rate}}（{{n}}場、{{source}}、已確定）",
     "periodCurrentNote": "本期以本站自 {{from}} 起記錄的場次計算（勝率為第1名率）",
-    "periodPrevNote": "前期以本站 {{from}}～{{to}} 記錄的場次計算（勝率為第1名率）",
-    "periodPrevNoRecord": "前期在本站開始記錄之前，沒有可統計的場次",
+    "periodPrevNote": "上一期以本站 {{from}}～{{to}} 記錄的場次計算（勝率為第1名率）",
+    "periodPrevNoRecord": "上一期在本站開始記錄之前，沒有可統計的場次",
     "periodOfficialSpan": "（過去6個月）",
     "periodOfficialNoLocalSt": "官方平均ST只有全國的值（官方沒有當地的值）"
   },
