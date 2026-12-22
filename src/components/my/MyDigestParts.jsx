@@ -18,6 +18,8 @@ const NOT_GENERATED = "今日の分は、毎朝5時30分ごろから順に公開
 
 /** 最初に出すカードの枚数（残りは「もっと見る」）。/today は6のまま、板は縦に長くなるので3（取りまとめの決め 12/21。目安、根拠なし） */
 const PREVIEW = 3;
+/** 件数札の「うち○○N件」。/today の「確定」は払戻確定などと紛れるので、/my は何の件数かが分かる言い方にする */
+const CONFIRMED_LABEL = "結果が出た";
 
 /** 節ごとの行だけを持つ view（結果の取得を、その部品の行に絞る） */
 const only = (view, keys) => ({
@@ -60,7 +62,7 @@ function DigestPart({ keys, testId, render }) {
 export function MyDigestNigePart() {
   return (
     <DigestPart keys={["nige"]} testId="my-digest-nige"
-      render={(v, l) => <NigeSection previewCount={PREVIEW} sections={v.sections} day={v.day} {...l} />} />
+      render={(v, l) => <NigeSection previewCount={PREVIEW} confirmedLabel={CONFIRMED_LABEL} sections={v.sections} day={v.day} {...l} />} />
   );
 }
 
@@ -68,7 +70,7 @@ export function MyDigestNigePart() {
 export function MyDigestMakuriPart() {
   return (
     <DigestPart keys={["makuri"]} testId="my-digest-makuri"
-      render={(v, l) => <MakuriSection previewCount={PREVIEW} sections={v.sections} {...l} />} />
+      render={(v, l) => <MakuriSection previewCount={PREVIEW} confirmedLabel={CONFIRMED_LABEL} sections={v.sections} {...l} />} />
   );
 }
 
@@ -76,6 +78,6 @@ export function MyDigestMakuriPart() {
 export function MyDigestNigashiPart() {
   return (
     <DigestPart keys={["nigashi"]} testId="my-digest-nigashi"
-      render={(v, l) => <NigashiSection previewCount={PREVIEW} nigashiList={v.nigashiList} nigashiCourse3={v.nigashiCourse3} {...l} />} />
+      render={(v, l) => <NigashiSection previewCount={PREVIEW} confirmedLabel={CONFIRMED_LABEL} nigashiList={v.nigashiList} nigashiCourse3={v.nigashiCourse3} {...l} />} />
   );
 }
