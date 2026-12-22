@@ -18,6 +18,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 
 | ファイル | 役割 | 主なexport |
 | --- | --- | --- |
+| `src/pure/addSheetDraft.js` | ＋パネルの板の下書き（足す予定 add・外す予定 removed・並べ替え order）。決定までは保存に書かない（MyAddSheet.jsx）。 | analyzeDraft, draftSummary, EMPTY_DRAFT |
 | `src/pure/aiCopyOddsText.js` | AI用にコピーの買い目の相談に添えるオッズの節（オーナー 2026-12-13: 予算と均等払戻を AI に計算させるのに要る）。 | buildAiCopyOddsSection, AI_COPY_ODDS_SOURCE |
 | `src/pure/aiPredictionAlertShort.js` | /ai-prediction「今日のアラート」の短い一覧（モックの「3件＋一覧へのリンク」、窓口 2026-12-21）。 | shortAlerts |
 | `src/pure/aiPredictionFavList.js` | /ai-prediction の「昨日の本命の着順（全レース）」の行を作る（純関数）。 | isCountedResult, favRows, rankTally |
@@ -911,4 +912,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 862 ファイル / export 4562 件。
+対象 863 ファイル / export 4565 件。
