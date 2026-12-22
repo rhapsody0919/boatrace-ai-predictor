@@ -68,6 +68,7 @@ test("足す板の「新人」から足せて（ja）、既定の並びには入
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: "新人" })).toBeVisible();
   await sheet.getByRole("button", { name: /この1週間に水神祭を迎えた新人/ }).click();
+  await sheet.getByRole("button", { name: "決定" }).click(); // 足すも下書き→決定（2026-12-22）
   await expect(page.getByTestId("my-suijinsai")).toBeVisible({ timeout: 30000 });
 });
 

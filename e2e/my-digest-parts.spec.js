@@ -33,6 +33,7 @@ test("足す板に今日のデータ一覧の3部品が出て（ja）、足す�
     await expect(sheet.getByRole("button", { name: new RegExp(name) })).toBeVisible();
   }
   await sheet.getByRole("button", { name: /今日、逃げが堅い選手/ }).click();
+  await sheet.getByRole("button", { name: "決定" }).click(); // 足すも下書き→決定（2026-12-22）
   await expect(page.locator("section.my-part", { hasText: "今日、逃げが堅い選手" }).getByTestId("my-digest-nige")).toBeVisible({ timeout: 30000 });
 });
 
