@@ -1,5 +1,6 @@
 // 思考アシストの PC 案A の詰め（オーナー 2026-12-09）: 1200px 以上は堅い？荒れる？の2本の棒が横に並び、見出しとレンズの問い・ヒントが1行。1199px 以下は今のまま縦に積む
 // 当てる所は src/components/race/assist/ThinkingAssist.css の末尾
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 import {
   THINKING_ASSIST_RACE,
@@ -61,7 +62,7 @@ test.describe("レイアウト: 思考アシストの PC の上の段の詰め�
   // 1280×800・1366×768 が縦の一番足りない幅（骨組みのファン評価）。1440 の組でだけ回す
   for (const width of [1200, 1280, 1366]) {
     test(`${width}px でも詰める`, async ({ page }) => {
-      test.skip(page.viewportSize().width !== 1440, "1440 の組でだけ回す");
+      test.skip(page.viewportSize().width !== 1440, viewportSkipReason("1440 の組でだけ回す"));
       await page.setViewportSize({ width, height: 800 });
       await check(page);
     });

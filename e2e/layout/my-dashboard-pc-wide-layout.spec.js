@@ -1,6 +1,7 @@
 // /my マイボードの PC の外枠。1200px 以上は max-width: min(max(1440px, 画面−240px), 1816px)。
 // 1440px は今のまま（1440）、1920px は 1680px。左右に 120px 残すのは、右下に固定の「ご意見」ボタンが本文の右端に重ならないため
 // （取りまとめの判断 12/18）。ボタンの矩形と本文の a・button が、画面を下まで送ったどの位置でも重ならないことも見る
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
 const KEY = "boatai-user:layout:my";
@@ -17,7 +18,7 @@ const FRAME = [
 // 幅は spec の中で決めるので、5つの layout の組のうち1つだけで回す（組ごとの viewport は使わない）
 // 第1引数は fixtures の分割代入でないと Playwright が読み込みで落ちるので、引数なしで test.info() を使う
 test.beforeEach(() => {
-  test.skip(test.info().project.name !== "layout-desktop", "幅は spec の中で決める。layout-desktop の1組だけで見る");
+  test.skip(test.info().project.name !== "layout-desktop", viewportSkipReason("幅は spec の中で決める。layout-desktop の1組だけで見る"));
 });
 
 async function openMy(page, width) {

@@ -2,6 +2,7 @@
 // （1200〜1366px で全幅のページの右端に重なっていた。オーナー 2026-12-11 の承認で、768px 以下の「下へ読み進める間は隠す」を 1439px 以下へ広げた）。
 // 1440px 以上は今のまま、下へ読み進めるとアイコンだけになって見えている。
 // 最下部の近くでは文字つきで出す（フッターに入口の無いページで、読み終えた所に入口が無くならないように、2026-12-11）
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
 const PATH = "/races/2026-09-24"; // 一覧の右端の字が画面の右 16px まで届く全幅のページ
@@ -41,7 +42,7 @@ async function scrollDown(page) {
 
 test.describe("ご意見のボタンと本文の右端（PC）", () => {
   test.beforeEach(() => {
-    test.skip(test.info().project.name !== "layout-desktop", "幅は中で決める");
+    test.skip(test.info().project.name !== "layout-desktop", viewportSkipReason("幅は中で決める"));
     test.setTimeout(120000);
   });
 
