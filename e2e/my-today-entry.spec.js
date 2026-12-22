@@ -3,12 +3,13 @@
 // トップの締切が近いレースは今までどおりレース詳細を指す
 import { test, expect, e2eTodayJST } from "./fixtures.js";
 
-// 録画の日（撮り直すたびに変わる）の日付。文字で書くと、撮り直した録画で一致しなくなる
-const DATE = e2eTodayJST();
+// 録画の日（撮り直すたびに変わる）の日付は、各 test の中（実行時）で e2eTodayJST() から取る。
+// module の頭で取ると、試験の一覧を集める段（録画を取り出す前）で録画の時刻を読みに行って落ちる
 const KEY = "boatai-user:layout:my";
 const partOf = (page, title) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: title }) });
 
 test("締切が近いレースの行は /my?race= を指し、押すとレースのタブで開く", async ({ page }) => {
+  const DATE = e2eTodayJST();
   await page.addInitScript((KEY) => {
     localStorage.setItem("boatai:cookie-consent", "rejected");
     localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "my.upcomingDeadline" }] }));
@@ -27,6 +28,7 @@ test("締切が近いレースの行は /my?race= を指し、押すとレース
 });
 
 test("気になるレースの行は /my?race= を指す", async ({ page }) => {
+  const DATE = e2eTodayJST();
   await page.addInitScript(({ KEY, DATE }) => {
     localStorage.setItem("boatai:cookie-consent", "rejected");
     localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "race.pins", params: { raceIds: [`${DATE}-12-12`] } }] }));
@@ -36,6 +38,7 @@ test("気になるレースの行は /my?race= を指す", async ({ page }) => {
 });
 
 test("トップの締切が近いレースは今までどおりレース詳細を指す", async ({ page }) => {
+  const DATE = e2eTodayJST();
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const link = page.locator("section.upcoming-deadline .upcoming-deadline__link").first();
