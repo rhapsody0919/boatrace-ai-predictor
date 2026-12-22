@@ -26,6 +26,7 @@ test("主語の要る見本は、足す板の☆の選びの段を開き、選�
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: /4320/ })).toBeVisible();
   await dialog.getByRole("button", { name: /4320/ }).click();
+  await dialog.getByRole("button", { name: "決定" }).click();
   await expect(page.locator(".my-part__more").last()).toHaveAttribute("href", "/racer/4320#racer-course-section");
 });
 
@@ -36,6 +37,7 @@ test("☆0 の人も、会場の見本から24会場を選んで足せる", asyn
   await expect(dialog.locator(".my-add-sheet__opt--subject")).toHaveCount(24);
   await expect(dialog.getByRole("heading", { name: "ほかの会場" })).toHaveCount(0);
   await dialog.getByRole("button", { name: /住之江/ }).click();
+  await dialog.getByRole("button", { name: "決定" }).click();
   await expect(page.locator(".my-part__title h2").last()).toHaveText("住之江の進入コース別1着率（直近1年）");
 });
 

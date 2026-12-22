@@ -21,6 +21,8 @@ test("☆の会場から選んで足すと「◯◯の進入コース別1着率�
   await open(page, { racers: [4320], venues: [12] });
   await dialog(page).getByRole("button", { name: /会場の進入コース別1着率/ }).click();
   await dialog(page).getByRole("button", { name: /住之江/ }).click();
+  await expect(dialog(page)).toBeVisible(); // 選ぶだけでは足さない。帯の「決定」で足す（2026-12-22）
+  await dialog(page).getByRole("button", { name: "決定" }).click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(page.locator(".my-part__title h2").last()).toHaveText("住之江の進入コース別1着率（直近1年）");
   await page.locator(".my-dashboard__add").click();
@@ -32,6 +34,7 @@ test("☆の選手から選んで足すと選手の部品が出る", async ({ pa
   await open(page, { racers: [4320], venues: [] });
   await dialog(page).getByRole("button", { name: /選手の進入コース別成績/ }).click();
   await dialog(page).getByRole("button", { name: /4320/ }).click();
+  await dialog(page).getByRole("button", { name: "決定" }).click();
   await expect(page.locator(".my-part__more").last()).toHaveAttribute("href", "/racer/4320#racer-course-section");
 });
 

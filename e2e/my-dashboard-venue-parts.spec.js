@@ -42,5 +42,6 @@ test("足す板の「会場のデータ」に4つが並び、会場を選ぶと�
   for (const card of CARDS) await expect(dialog.locator(`[data-card='${card}']`)).toHaveCount(1);
   await dialog.locator("[data-card='venue.technique']").click();
   await dialog.getByRole("button", { name: /多摩川/ }).first().click();
+  await dialog.getByRole("button", { name: "決定" }).click();
   await expect(page.locator(".my-part__title h2").last()).toHaveText("多摩川の決まり手の割合（直近1年）");
 });
