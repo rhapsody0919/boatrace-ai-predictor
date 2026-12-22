@@ -27,6 +27,8 @@ discussion-panel      23 / 2.4KB      →   変えない
 
 ## 2. 棚卸し（ブロックごと。根拠つき）
 
+<!-- inventory: what=owner-session・AGENTS.md の決まりのブロックごとの分類; key=S番号・A番号; as-of=2026-12-22 -->
+
 分類: **a** 機械が持っている／移せる　**b** 領域の細則→設計・運用の文書へ移してパスで指す　**c** 日付つきの追記・置き換え済み・重複→消す　**d** 残す。
 行番号は 2026-12-22 の `origin/master`（e6fc1e17e）の `owner-session/SKILL.md`（`cat -n`）。根拠の「確認」は今のコードで確かめた物、「未検証」は私の推測。
 
@@ -103,7 +105,7 @@ discussion-panel      23 / 2.4KB      →   変えない
 |---|---|---|
 | S22 SNS の自動送信の例外8種（そのまま移す） | ★ `docs/design/sns-pdca-loop/auto-send-exceptions.md` | skill の確認のバッチ化の節からパス。**「正本は `.claude/CLAUDE.md`」と書いた参照は今そこに無く、7か所で切れている**（確認）: `docs/operation/sns-posting-operations.md:9`・`docs/design/sns-pdca-loop/spec.md:101,167`・`rule-change-proposal.md:3,9,28`・`tasks.md:93`・`docs/design/full-picture-remotion/plan.md:82`・`scripts/lib/snsTodayCourseWinPost.js:6`（注釈）。決定の記録（spec・rule-change-proposal・tasks・plan）は書き換えず「今の正本は auto-send-exceptions.md」の1行を足す。運用の文書（sns-posting-operations）と注釈は直す。新しい型を足す作り手のため、各 `push-*.js` の冒頭注釈にこの文書のパスを1行足す |
 | S3・S4・S5（窓口の手順だけ） | ★ `docs/operation/window-patrol.md` | skill のセッション始めの節からパス。子の役目（S5）は skill に残す |
-| S2 セッション始めの表 | `session-start-check.js` の冒頭の注釈（`visualAssetAge` を足す） | skill に「実行して結果を出す」 |
+| S2 始めの確認の一覧 | `session-start-check.js` の冒頭の注釈（`visualAssetAge` を足す） | skill に「実行して結果を出す」 |
 | S15 Linear の使い方 | `scripts/linear-cli.js` の冒頭の注釈（使用方法あり。確認） | skill の1行 |
 | S20 SDD | 既存 `docs/operation/sdd-and-codex-review.md`（確認） | skill の2行 |
 
