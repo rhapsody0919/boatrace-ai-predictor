@@ -1,13 +1,10 @@
 /* /my の水神祭の新人の部品（MySuijinsai.jsx）。
- * pc: 変えない（幅と高さは部品の枠と格子が決める。カードの列は部品の幅の container query で決める） */
-.my-suijinsai { min-width: 0; container-type: inline-size; }
+ * pc: 変えない（幅と高さは部品の枠と格子が決める。カードの列は幅に合わせて auto-fit で決める） */
+.my-suijinsai { min-width: 0; }
 .my-suijinsai__sub { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-xs, 12px); color: var(--text-secondary); }
 .my-suijinsai__nowrap { white-space: nowrap; }
 .my-suijinsai__cheer { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-sm, 13px); font-weight: 700; color: var(--text-primary); }
-.my-suijinsai__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, 8px); }
-@container (min-width: 560px) {
-  .my-suijinsai__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+.my-suijinsai__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-2, 8px); }
 .my-suijinsai__row { margin: 0; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border-hairline); border-radius: 8px; background: var(--surface-card); }
 .my-suijinsai__who, .my-suijinsai__race { margin: 0; }
 .my-suijinsai__who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
