@@ -143,6 +143,88 @@
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
+/* 足す予定の印: 22px の箱を、押す所（44px）の中に置く。入っている行・主語の要る行は箱を出さない */
+.my-add-sheet__chk {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+.my-add-sheet__chk b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--text-secondary);
+  border-radius: 5px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--surface-card);
+}
+
+.my-add-sheet__chk input:checked + b {
+  border-color: var(--brand-accent-primary);
+  background: var(--brand-accent-primary);
+}
+
+.my-add-sheet__chk input:focus-visible + b {
+  outline: 2px solid var(--brand-accent-primary);
+  outline-offset: 2px;
+}
+
+/* 足せる部品の行 = 箱（44px）＋ 押すと足す行。区切り線は行ごとに引く */
+.my-add-sheet__optrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--border-hairline);
+  scroll-margin-block: 64px; /* 上に留めた見出しと下の帯の裏に隠れない（キーで移った時） */
+}
+
+.my-add-sheet__optrow .my-add-sheet__hint {
+  flex-basis: 100%;
+}
+
+.my-add-sheet__optrow .my-add-sheet__opt {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  border-top: 0;
+}
+
+/* 見出しの右の「すべて選ぶ」「すべて外す」（44px の押す所） */
+.my-add-sheet__grouphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.my-add-sheet__grouphead small {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.my-add-sheet__bulk {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--brand-accent-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
 .my-add-sheet__back {
   min-height: 44px;
   padding: 0;
@@ -259,12 +341,14 @@
 
 .my-add-sheet__bar {
   position: sticky;
-  bottom: 0;
+  bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); /* 板の下の余白まで帯で覆い、一覧が帯の下に覗かない */
+  margin-bottom: calc(-16px - env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-hairline);
   z-index: 1;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 0;
+  padding: 4px 0 calc(16px + env(safe-area-inset-bottom, 0px));
   background: var(--surface-card);
   font-size: 13px;
 }
