@@ -199,7 +199,7 @@ export function MyFavoriteVenuesTodayPart() {
   if (favVenueCodes.length === 0)
     return (
       <>
-        <Zero text={t("myBoard.zero.favoriteVenuesTodayNoFav")} />
+        <Zero text={t("myBoard.favPicker.lead")} />
         {status === "loading" ? <div className="my-part-loading" aria-hidden="true" />
           : <MyFavoriteVenuePicker openCodes={status === "ready" ? openVenueCodesOf(data, isRaceCancelled) : []} />}
       </>

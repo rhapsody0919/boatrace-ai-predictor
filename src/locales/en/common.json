@@ -5812,10 +5812,11 @@
       "venueMeetNotOpen": "No standings for this meet yet",
       "racerCourseStats": "No official term results for this racer yet",
       "favoriteVenuesToday": "None of your favorite venues race today",
-      "favoriteVenuesTodayNoFav": "No favorite venues yet. Tap a venue below to star it and today's racing will show here",
+      "favoriteVenuesTodayNoFav": "No favorite venues yet. Star a venue on its page to see today's racing here",
       "venueTrendToday": "No races today"
     },
     "favPicker": {
+      "lead": "No favorite venues yet. Tap a venue below to star it and today's racing will show here",
       "add": "Star {{venue}}",
       "openGroup": "Racing today",
       "otherGroup": "Other venues",
