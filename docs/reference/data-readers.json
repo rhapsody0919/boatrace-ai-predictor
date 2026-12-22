@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3937,
-    "filesWithAccess": 382,
-    "tableReaders": 1120,
+    "sourceFiles": 3941,
+    "filesWithAccess": 383,
+    "tableReaders": 1126,
     "tableWriters": 226,
     "rpcCallers": 72,
     "nameMentions": 350,
@@ -8520,6 +8520,12 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries14.js:53",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
           "ref": "src/services/racerQueries3.js:27",
           "op": "select",
           "via": "client",
@@ -12097,6 +12103,12 @@
         },
         {
           "ref": "src/services/racerQueries10.js:75",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries14.js:54",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -16180,6 +16192,17 @@
           ]
         },
         {
+          "ref": "src/services/racerQueries14.js:55",
+          "op": "select",
+          "via": "client",
+          "columns": [
+            "branch",
+            "name",
+            "racer_id",
+            "registration_period"
+          ]
+        },
+        {
           "ref": "src/services/racerQueries5.js:33",
           "op": "select",
           "via": "client",
@@ -16252,6 +16275,7 @@
             "src/services/motorQueries4.js:176",
             "src/services/motorQueries9.js:31",
             "src/services/racerQueries.js:313",
+            "src/services/racerQueries14.js:55",
             "src/services/racerQueries5.js:33"
           ],
           "writers": [
@@ -16267,6 +16291,7 @@
             "scripts/sns/delete-x-post.js:129",
             "src/services/motorQueries4.js:176",
             "src/services/racerQueries.js:313",
+            "src/services/racerQueries14.js:55",
             "src/services/racerQueries5.js:33"
           ],
           "writers": [
@@ -16333,6 +16358,7 @@
             "api/_lib/pageHeadRacer.js:67",
             "scripts/lib/racerNews/officialGradeAnnouncements.js:164",
             "src/services/racerQueries.js:313",
+            "src/services/racerQueries14.js:55",
             "src/services/racerQueries5.js:33"
           ],
           "writers": [
@@ -16356,6 +16382,7 @@
           "readers": [
             "api/_lib/pageHeadRacer.js:67",
             "src/services/racerQueries.js:313",
+            "src/services/racerQueries14.js:55",
             "src/services/racerQueries5.js:33"
           ],
           "writers": [
@@ -18048,6 +18075,12 @@
         },
         {
           "ref": "src/services/predictionQueries5.js:247",
+          "op": "select",
+          "via": "helper:fetchAllByIn",
+          "columns": []
+        },
+        {
+          "ref": "src/services/racerQueries14.js:52",
           "op": "select",
           "via": "helper:fetchAllByIn",
           "columns": []
@@ -32205,7 +32238,9 @@
       "refs": [
         "scripts/daily/generate-rookie-daily.js:210",
         "scripts/daily/generate-rookie-daily.js:214",
-        "scripts/maintenance/backfill-rookie-milestones.js:31"
+        "scripts/maintenance/backfill-rookie-milestones.js:31",
+        "src/services/racerQueries14.js:24",
+        "src/services/racerQueries14.js:37"
       ]
     },
     {
