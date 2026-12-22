@@ -174,6 +174,19 @@ export function MyRaceMotorTop3RatePart({ raceId }) {
   return <MyRaceMotorTop2Rate raceId={raceId} metric="top3Rate" />;
 }
 
+// モーターの推移の切り替え（[2連率｜3連率]。個別の2つは残す）。選びは部品の保存の view
+const MOTOR_METRICS = Object.freeze(["top2Rate", "top3Rate"]);
+
+/** モーターの推移（切り替え）: 押した率は保存に残る */
+export function MyRaceMotorTrendPart({ raceId, item }) {
+  const { view } = useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG);
+  const key = itemKey(item, MY_RACE_CATALOG);
+  return (
+    <MyRaceMotorTop2Rate raceId={raceId} metric={viewOf(item, MOTOR_METRICS, "top2Rate")} metrics={MOTOR_METRICS}
+      onMetric={(m) => view(key, m)} />
+  );
+}
+
 /** 1号艇のまくられ・差され（レース詳細の部品を同じ props で） */
 export function MyRaceNigeLossPart({ raceId }) {
   return <MyRaceCourse1Loss raceId={raceId} />;

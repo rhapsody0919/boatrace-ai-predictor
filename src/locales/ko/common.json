@@ -5555,6 +5555,7 @@
       "myRace_motor_top3Rate": "모터 3연대율 추이(공식 누적)",
       "myRace_course_stats": "예상 코스 성적(지표 전환)",
       "myRace_period_trend": "기별 성적(지표 전환)",
+      "myRace_motor_trend": "모터 추이(2연대율·3연대율 전환)",
       "myRace_course_firstRate": "예상 코스 1착률",
       "myRace_course_top2Rate": "예상 코스 2연대율",
       "myRace_course_top3Rate": "예상 코스 3연대율",
