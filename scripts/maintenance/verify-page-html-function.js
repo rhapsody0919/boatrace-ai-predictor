@@ -74,6 +74,15 @@ assert.equal(today.status, 200);
 assert.ok(!("x-robots-tag" in today.headers), "有効なときは noindex を付けない");
 assert.match(today.headers["cache-control"], /^public, max-age=0, s-maxage=900, stale-while-revalidate=0$/);
 assert.equal(today.headers["vercel-cache-tag"], "page-html,page-html-today");
+// CDN 用の2本: 入（成功）のとき Cache-Control の s-maxage と同じ秒数、切・失敗は no-store のまま（vercel.json の鍵ごとの上書き用）
+const sMax = /s-maxage=(\d+)/.exec(today.headers["cache-control"])[1];
+assert.equal(today.headers["cdn-cache-control"], `max-age=${sMax}`);
+assert.equal(today.headers["vercel-cdn-cache-control"], `max-age=${sMax}`);
+assert.ok(Number(sMax) >= 1 && Number(sMax) <= MAX_S_MAXAGE);
+const midnight = await call("today", { url: "/api/page-html/today", now: Date.parse("2026-12-21T14:50:00Z") }); // JST 23:50 → 0時まで600秒
+assert.equal(midnight.headers["vercel-cdn-cache-control"], "max-age=600", "0時までの秒が上限より短いときはそちら");
+assert.equal((await call("today", { url: "/api/page-html/today", fail: "data" })).headers["vercel-cdn-cache-control"], "no-store", "失敗は no-store");
+assert.equal((await call("today", { url: "/api/page-html/today", callEnv: { ...env, PAGE_HTML_ENABLED: undefined } })).headers["vercel-cdn-cache-control"], "no-store", "切は no-store");
 assert.match(today.body, /<div id="root"><div data-raw-body="today:[0-9a-f]{12}"><h1>本日のデータ一覧/);
 assert.equal(today.body.match(/<a href="\/race\//g).length, 5, "全5レース");
 assert.equal(titleOf(today.body), titleOf(shell), "title は外枠のまま");

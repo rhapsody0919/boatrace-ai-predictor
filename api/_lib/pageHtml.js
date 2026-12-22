@@ -45,6 +45,10 @@ export function successHeaders(kind, nowMs) {
   return {
     "content-type": "text/html; charset=utf-8",
     "cache-control": `public, max-age=0, s-maxage=${sMaxAge}, stale-while-revalidate=0`,
+    // CDN 用の2本にも同じ秒数を付ける（人の UA の / ・/today ・/venue/N に vercel.json が付ける CDN-Cache-Control・Vercel-CDN-Cache-Control の no-store を、
+    // 関数の応答が鍵ごとに上書きするため。公式は「関数の応答の header は vercel.json の物より優先」。鍵ごとに効くかは未検証。docs/design/raw-html-body/design.md §12.8 P0）
+    "cdn-cache-control": `max-age=${sMaxAge}`,
+    "vercel-cdn-cache-control": `max-age=${sMaxAge}`,
     "vercel-cache-tag": `page-html,page-html-${kind}`,
     "x-content-type-options": "nosniff",
   };
