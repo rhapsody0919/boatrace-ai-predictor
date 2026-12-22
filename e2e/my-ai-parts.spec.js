@@ -97,6 +97,7 @@ test("足す板に AI予想の部品が出て（ja）、足すと板に載り、
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: "AI予想" })).toBeVisible();
   await sheet.getByRole("button", { name: /外枠が絡みやすいレース/ }).click();
+  await sheet.getByRole("button", { name: "決定" }).click(); // 足すも下書き→決定（2026-12-22）
   const part = page.locator("section.my-part", { hasText: "外枠が絡みやすいレース" });
   await expect(part.getByTestId("my-today-outer-alert")).toBeVisible({ timeout: 30000 });
   await expect(part.locator(".my-part__more")).toHaveAttribute("href", "/today#outer-alert");
