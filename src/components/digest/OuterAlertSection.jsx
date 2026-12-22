@@ -395,7 +395,7 @@ function TodayAiPicks({ data, compact }) {
         今日の AI予想 <TermHintButton termKey="aiPicksLead" explanation={PICKS_EXPLANATION} />
       </h2>
       {data.status === "error" && <InlineFetchError message="今日の AI予想を読み込めませんでした" />}
-      {data.status === "loading" && <div aria-busy="true" style={{ minHeight: "28rem" }} />}
+      {data.status === "loading" && <div aria-busy="true" className="ai-picks__wait" />}
       {data.status === "ok" && items.length === 0 && (
         <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? "今日の予想は朝（8時ごろ）に出ます。" : "今日の AI予想が出ているレースはありません。"}</p>
       )}
