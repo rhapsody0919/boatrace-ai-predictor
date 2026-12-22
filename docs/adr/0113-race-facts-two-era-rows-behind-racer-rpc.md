@@ -59,6 +59,7 @@
 ### 追記 2026-12-04: スリット隊形×コースは日ごと・全国の件数の表に持つ（決定4 の末尾の細かさ、マイグレーション 226）
 
 - 全会場のスリット隊形×コースの一覧（docs/design/wt-all-venues-board）は、`slit_course_daily`（1行＝日・1号艇の級・隊形、6コースの1着・2連対・3連対の件数）を匿名に SELECT させ、期間の窓は RPC `get_slit_course_board`（SECURITY INVOKER）が足す。決定4 の末尾の「月ごと」より細かい日ごとだが、会場の軸を持たない全国の集計で、1升に数十レース入る
+  - 追記（2026-12-22、マイグレーション 244）: 窓の和は毎晩 12通り（級4×期間3）の要約表 `slit_course_board_cache` に作り、匿名の `get_slit_course_board` は要約表の1行を返す（中身は RPC の戻りと同じ公開の集計）。集計の入口 `compute_slit_course_board` は service_role だけ。鮮度は payload の window_to で画面が見る（docs/design/wt-all-venues-board/db-draft.md §7）
 - 会場は印の表 `slit_course_days`（日・会場ごとの件数と書きかけの印）だけに持つ。会場×日を大きい表に持つと約40万行でほぼ1レース1行になり、決定4 の線を越える（推測の行数、db-draft.md §1-4）
 - 会場で切り替える画面を作るときは、日ごとでなく月ごとに丸めた表を足し、この ADR にもう一度追記する。今は全国だけで始める（オーナー 2026-12-04「全国だけで始めてよい」）
 
