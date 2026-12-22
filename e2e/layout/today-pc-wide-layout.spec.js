@@ -1,6 +1,7 @@
 // /today の PC の外枠。1280px 以上は max-width: min(max(1200px, 画面−240px), 1816px)（1200〜1279px は今の 1100px のまま）（/my と同じ式、下限だけ /today の今の幅）。
 // 1440px は今のまま（1200）、1920px は 1680px。左右に 120px 残すのは、右下に固定の「ご意見」ボタンが本文の右端に重ならないため（取りまとめの判断 12/18）。
 // 部品ごとの上限: 注目レースの文は 40em（数字の面と2列）、イン崩れの一覧は 1列 480px（余りは会場の表へ）。1200px 未満は今のまま
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 import { gotoAndSettle, serveFixedDigest } from "./helpers.js";
 
@@ -9,7 +10,7 @@ test.describe.configure({ timeout: 120_000 });
 // 幅は spec の中で決めるので、layout の組のうち1つだけで回す（組ごとの viewport は使わない）。
 // 第1引数は fixtures の分割代入でないと Playwright が読み込みで落ちるので、引数なしで test.info() を使う
 test.beforeEach(() => {
-  test.skip(test.info().project.name !== "layout-desktop", "幅は spec の中で決める。layout-desktop の1組だけで見る");
+  test.skip(test.info().project.name !== "layout-desktop", viewportSkipReason("幅は spec の中で決める。layout-desktop の1組だけで見る"));
 });
 
 async function openToday(page, width) {

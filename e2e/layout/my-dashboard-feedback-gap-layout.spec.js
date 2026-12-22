@@ -1,5 +1,6 @@
 // /my マイボードの PC: 右下に固定の「ご意見」ボタンが、1440〜1680px の画面で本文の右端（a・button・数字のセル）に重ならないこと
 // （取りまとめの決定 12/18: ボタンは動かさず、本文の右に余白を取る）。1920px は #5130 の my-dashboard-pc-wide-layout.spec.js が見る
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 
 const KEY = "boatai-user:layout:my";
@@ -10,7 +11,7 @@ const WIDTHS = [1440, 1536, 1600, 1680];
 
 // 幅は spec の中で決めるので、layout の組のうち1つだけで回す
 test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "layout-desktop", "幅は spec の中で決める。layout-desktop の1組だけで見る");
+  test.skip(testInfo.project.name !== "layout-desktop", viewportSkipReason("幅は spec の中で決める。layout-desktop の1組だけで見る"));
   await page.addInitScript(({ KEY, items }) => {
     localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items }));
   }, { KEY, items: ITEMS });
