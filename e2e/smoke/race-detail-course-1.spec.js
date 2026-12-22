@@ -260,7 +260,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // title 属性（raceId のまま）にしか無く、タッチ端末では出なかった
     await page.goto("/race/2026-09-29-02-12");
     await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
-    const btn = page.getByRole("button", { name: /直近1ヶ月/ }).first();
+    const btn = page.getByRole("button", { name: /今期/ }).first();
     await btn.waitFor({ timeout: 30000 });
     await btn.click();
     const items = page.locator(".rrb-strip").first().locator(".rrb-item");
@@ -268,7 +268,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     const count = await items.count();
     // 見出しに行の条件と実際の走数
     await expect(page.locator(".rwit-expanded-note").first()).toContainText(
-      `直近1ヶ月で`,
+      `今期で`,
     );
     await expect(page.locator(".rwit-expanded-note").first()).toContainText(
       `直近${count}走`,

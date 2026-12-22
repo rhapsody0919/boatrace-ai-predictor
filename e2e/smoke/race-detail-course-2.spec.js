@@ -57,11 +57,12 @@ test.describe("レースページ再設計（BOA-168）", () => {
   test("枠別情報のコース別「直近1ヶ月」の帯は、表示どおり左が古く右が新しい（BOA-601）", async ({
     page,
   }) => {
+    // 直近1ヶ月の行は外した（period-units）。試験名は残し、押す行を「今期」にした
     // 2026-09-29 戸田12R の1号艇。以前は左端が最新の 9/29 12R、右端が 9/10 で、
     // 帯の上の「古い → 新しい」と逆だった
     await page.goto("/race/2026-09-29-02-12");
     await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
-    const btn = page.getByRole("button", { name: /直近1ヶ月/ }).first();
+    const btn = page.getByRole("button", { name: /今期/ }).first();
     await btn.waitFor({ timeout: 30000 });
     await btn.click();
     const items = page.locator(".rrb-strip").first().locator(".rrb-item");
@@ -115,7 +116,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
     // 左端まで戻した状態で別の期間を押しても、右端（最新）が見える位置で開く
     // （ファン評価2周目: 件数と最新の走が同じ期間だと送り直されなかった）
     await page
-      .getByRole("button", { name: /直近3ヶ月/ })
+      .getByRole("button", { name: /今期/ })
       .first()
       .click();
     await expect
@@ -178,7 +179,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
   test("過去のレースの枠別情報とST考察に、そのレース自身と後日の走を入れない（BOA-603）", async ({
     page,
   }) => {
-    // 津 2026-09-26 5R の1号艇（飯山泰）。以前は「直近1ヶ月」の帯の右端に
+    // 津 2026-09-26 5R の1号艇（飯山泰）。以前は「直近1ヶ月」（今は「今期」の行）の帯の右端に
     // 9/26 5R 自身の3着と 9/28 11R の1着が入り、ST履歴の先頭も 9/28 だった
     const raceId = "2026-09-26-09-05";
     await page.goto(`/race/${raceId}`);
@@ -196,7 +197,7 @@ test.describe("レースページ再設計（BOA-168）", () => {
       "選手の値は、このレースより前の走",
     );
     await page.keyboard.press("Escape");
-    const btn = page.getByRole("button", { name: /直近1ヶ月/ }).first();
+    const btn = page.getByRole("button", { name: /今期/ }).first();
     await btn.waitFor({ timeout: 30000 });
     await btn.click();
     const items = page.locator(".rrb-strip").first().locator(".rrb-item");

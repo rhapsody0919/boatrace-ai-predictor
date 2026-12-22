@@ -127,10 +127,10 @@ export function suiteCourseGridStatsPart2(m, check) {
       .metrics,
     { winRate: null, top2Rate: null, top3Rate: null },
   );
-  const today2 = m.buildTodayCourseRows(records, {
-    venueCode: 4,
-    course: 2,
-  })[0];
+  // 行の順は 今期・前の期・全期間…（period-units）。ここは全期間の行を key で取る
+  const today2 = m
+    .buildTodayCourseRows(records, { venueCode: 4, course: 2 })
+    .find((r) => r.key === "current");
   check(
     "buildTodayCourseRows: 実進入2コースの2走（艇番1と2）で3指標を同時に出す",
     [
@@ -142,7 +142,9 @@ export function suiteCourseGridStatsPart2(m, check) {
     [2, 50, 50, 50],
   );
 
-  const grid = m.buildCourseGrid(records, { venueCode: 4, metric: "winRate" });
+  const grid = m
+    .buildCourseGrid(records, { venueCode: 4, metric: "winRate" })
+    .filter((r) => r.key === "current");
   check(
     "buildCourseGrid: 列は艇番ではなく実進入コース。null の走はどの列にも入らない",
     grid[0].cells.map((c) => c.n),
@@ -192,34 +194,34 @@ export function suiteCourseGridStatsPart3(m, check, records) {
       .map((r) => r.raceId),
     ["2026-09-12-04-04", "2026-09-12-04-09"],
   );
-  // 「直近1ヶ月」の起点をレースの日にそろえる（BOA-603）。今日（2026-10-01）を
-  // 起点にすると、9/5 のレースでは 8/10 の走が期間の外に落ちる
+  // 今期の区切りをレースの日にそろえる（BOA-603）。今日（2026-11-05）を基準にすると、
+  // 10/25 のレースでも今期が 11/1〜になり、10/20 の走が期間の外に落ちる
   const periodRecs = [
-    rec({ raceId: "2026-08-10-04-01", boatNumber: 2, actualCourse: 2 }),
-    rec({ raceId: "2026-09-03-04-01", boatNumber: 2, actualCourse: 2 }),
+    rec({ raceId: "2026-10-20-04-01", boatNumber: 2, actualCourse: 2 }),
+    rec({ raceId: "2026-11-03-04-01", boatNumber: 2, actualCourse: 2 }),
   ];
   check(
-    "getCourseRecentRuns: 直近1ヶ月の起点に now（レースの日）を使う",
+    "getCourseRecentRuns: 今期の区切りに now（レースの日）を使う",
     [
       m
         .getCourseRecentRuns(periodRecs, {
           venueCode: 4,
-          rowKey: "last1m",
+          rowKey: "term",
           course: 2,
-          now: new Date("2026-09-05T12:00:00+09:00"),
+          now: new Date("2026-10-25T12:00:00+09:00"),
         })
         .map((r) => r.raceId),
       m
         .getCourseRecentRuns(periodRecs, {
           venueCode: 4,
-          rowKey: "last1m",
+          rowKey: "term",
           course: 2,
-          now: new Date("2026-10-01T12:00:00+09:00"),
+          now: new Date("2026-11-05T12:00:00+09:00"),
         })
         .map((r) => r.raceId),
     ],
     // 古い順（BOA-601。帯の左が古い）
-    [["2026-08-10-04-01", "2026-09-03-04-01"], ["2026-09-03-04-01"]],
+    [["2026-10-20-04-01", "2026-11-03-04-01"], ["2026-11-03-04-01"]],
   );
 }
 
