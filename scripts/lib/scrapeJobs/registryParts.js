@@ -163,3 +163,9 @@ export const VENUE_SITE_JOB_DEFS = Object.freeze({
     breakerUrls: ["https://www.boatrace-tokuyama.jp/modules/yosou/syussou.php", "https://www.boatrace-mikuni.jp/modules/yosou/group-syussou.php"],
   },
 });
+
+// 配備の前の全件 E2E を定時の60分前に起こす（scripts/lib/releasePreE2e.js、design e2e-selected-scope 4章 C2）。
+// 起こせないは1回目から通知する。死活は release_dispatch と同じ13時間。registry.js の大きさの上限のためここに置く
+export const RELEASE_JOB_DEFS = Object.freeze({
+  release_pre_e2e: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1, livenessStaleMin: 13 * 60 },
+});
