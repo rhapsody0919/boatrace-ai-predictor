@@ -1,5 +1,6 @@
 // PC（1200px 以上）の字の段（オーナー承認 2026-12-09: 注14・本文16・表の数字18、2xs は 13）が全ページの共通の値で当たり、13px 未満の字が1割を超えない。1199px 以下は今の値のまま
 // 当てる所は src/styles/design-tokens.css の @media (min-width: 1200px)。ページごとの差し替えに戻すと、差し替えの無いページで小さい字が残る
+import { viewportSkipReason } from "../viewport-skip.js";
 import { test, expect } from "../fixtures.js";
 import {
   THINKING_ASSIST_RACE,
@@ -38,7 +39,7 @@ const measure = (page) =>
 test.describe("レイアウト: PC の字の段（2026-12-09）", () => {
   for (const p of PAGES) {
     test(`${p.name}: 1200px 以上は 13px 未満の字が1割以下、札の箱からはみ出さない`, async ({ page }) => {
-      test.skip(page.viewportSize().width < 1200, "PC の幅だけ");
+      test.skip(page.viewportSize().width < 1200, viewportSkipReason("PC の幅だけ"));
       if (p.url.includes("/assist")) await routeThinkingAssistV16(page);
       await page.goto(p.url, { waitUntil: "domcontentloaded" });
       await expect(page.locator(p.ready).first()).toBeVisible({ timeout: 30000 });
@@ -54,7 +55,7 @@ test.describe("レイアウト: PC の字の段（2026-12-09）", () => {
   }
 
   test("共通の値は 1200px で PC の段、1199px は今の値", async ({ page }) => {
-    test.skip(page.viewportSize().width < 1200, "PC の組で幅を変えて見る");
+    test.skip(page.viewportSize().width < 1200, viewportSkipReason("PC の組で幅を変えて見る"));
     await page.goto("/race/2026-09-23-09-12", { waitUntil: "domcontentloaded" });
     const tokens = () =>
       page.evaluate(() => {
