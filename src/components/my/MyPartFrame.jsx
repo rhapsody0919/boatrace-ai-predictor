@@ -168,7 +168,7 @@ export default function MyPartFrame({
 
   const attrs = sizeAttrs(size, autoRows);
   return (
-    <section ref={sectionRef} className={`my-part${lifted ? " my-part--lifted" : ""}`} data-part-key={partKey} aria-label={name} data-more={more || undefined}
+    <section ref={sectionRef} className={`my-part${lifted ? " my-part--lifted" : ""}`} data-part-key={partKey} data-card={item?.card} aria-label={name} data-more={more || undefined}
       {...attrs} style={gridStyle ? { ...attrs.style, ...gridStyle } : attrs.style}>
       <div className="my-part__head">
         {editable && (
