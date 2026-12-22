@@ -199,7 +199,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/snsObservationWindows.js` | SNS観測の共通契約。ネットワーク・認証・環境変数に依存しない。窓・取得元・指標・時刻の判定（src/utils/snsObservations.js から移し… | windowsFor, displayWindowFor, observationPeriod, OBSERVATION_WINDOWS, FULL_PICTURE_FORMAT ほか10件 |
 | `src/pure/snsPostText.js` | — | buildPostText |
 | `src/pure/stFormat.js` | ST の公式の書き方（0.15 → 「.15」。小数2桁で先頭の 0 を落とす）。フライングの「F.01」の数字の側にも使う | formatStShort |
-| `src/pure/suijinsai.js` | /my の「この1週間に水神祭を迎えた新人」の材料の組み立て（純関数。読み書きはしない）。 | suijinsaiWindow, suijinsaiRow, buildSuijinsaiRows, SUIJINSAI_DAYS |
+| `src/pure/suijinsai.js` | /my の「この1週間に水神祭を迎えた新人」の材料の組み立て（純関数。読み書きはしない）。 | suijinsaiAsOf, suijinsaiWindow, suijinsaiRow, buildSuijinsaiRows, SUIJINSAI_DAYS |
 | `src/pure/techniqueNames.js` | 決まり手の英語キー → 日本語の名前。展開予測（src/utils/turnPrediction.js）をやめた後も、データ出走表などの | TECHNIQUE_NAMES |
 | `src/pure/tenkaiMaterials.js` | 展開の材料カード（案A）の行の組み立て（純関数）。設計: docs/design/race-tenkai-materials/spec.md | buildTenkaiRows, MIN_RELIABLE_RUNS, OUTSIDE_MAKURI_REFERENCE |
 | `src/pure/tenkaiRaceRow.js` | 展開の材料カードのレース単位の1段「外からのまくり系の1着」（純関数）。設計: docs/design/race-tenkai-materials/race-r… | raceRowKey, buildRaceRow |
@@ -909,4 +909,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 860 ファイル / export 4544 件。
+対象 860 ファイル / export 4545 件。
