@@ -132,4 +132,11 @@ const dispatches = (calls) => calls.filter((c) => c.method === "POST");
   );
 }
 
+// Vercel の cron は1プロジェクト100本が上限（https://vercel.com/docs/cron-jobs/usage-and-pricing、2026-12-22 確認。止めた job も数える）。
+// この PR で 100本になる。超えたときの配備の動きは文書に無いので、超える前にここで落とす
+{
+  const crons = JSON.parse(fs.readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")).crons;
+  assert.ok(crons.length <= 100, `vercel.json の crons が ${crons.length} 本で、Vercel の上限 100 本を超える`);
+}
+
 console.log("OK: verify-release-pre-e2e");
