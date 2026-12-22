@@ -30,6 +30,11 @@
   .my-before:not(.my-before--water) .drt-table th, .my-before:not(.my-before--water) .drt-table td { padding-left: 1px; padding-right: 1px; }
   .my-before:not(.my-before--water) .drt-table .drt-label-cell { padding-left: 0; padding-right: 0; }
   .my-before.my-before--start .drt-table th, .my-before.my-before--start .drt-table td { padding-left: 0; padding-right: 0; }
+  /* スタートの表: 本番の最も広い値（出遅率 48.3%）でも6艇が枠（約 299px）に収まるよう、表の字を下限の 13px にし、行名は語の途中で切らずに折り返す */
+  .my-before.my-before--start .drt-table { font-size: 13px; }
+  .my-before.my-before--start .drt-table .drt-label-cell { white-space: normal; word-break: keep-all; }
+  .my-before.my-before--start .drt-table .drt-label-link { flex-wrap: wrap; }
+  .my-before.my-before--start .drt-table td { letter-spacing: -0.4px; }
   .my-before .drt-label-cell .term-hint { display: block; }
   .my-before .drt-parts-changed .drt-badge { white-space: normal; line-break: strict; overflow-wrap: anywhere; }
   .my-before--water .drt-table th, .my-before--water .drt-table td { padding-left: 1px; padding-right: 1px; }
