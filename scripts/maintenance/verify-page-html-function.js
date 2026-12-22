@@ -6,7 +6,7 @@
  * DB・ネットワークは使わない（fetch を差し替える。本物の index.html を外枠に使う）。
  */
 import assert from "node:assert/strict";
-import { createPageHtmlHandler, MAX_S_MAXAGE, secondsToJstMidnight } from "../../api/_lib/pageHtml.js";
+import { createPageHtmlHandler, jstDateOf, MAX_S_MAXAGE, secondsToJstMidnight } from "../../api/_lib/pageHtml.js";
 import enHandlerTop from "../../api/page-html/top.js";
 import todayEntry from "../../api/page-html/today.js";
 import venueEntry from "../../api/page-html/venue/[code].js";
@@ -19,7 +19,8 @@ assert.equal(typeof venueEntry, "function");
 const shell = '<!doctype html><html lang="ja"><head><title>見本</title></head><body>\n    <div id="root"></div>\n  </body></html>';
 const env = { SUPABASE_URL: "https://example.invalid", SUPABASE_ANON_KEY: "anon-test", PAGE_HTML_ENABLED: "1" };
 const NOW = Date.parse("2026-12-21T03:00:00Z"); // JST 12:00
-const rid = (v, n) => `2026-12-21-${String(v).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
+let DAY = "2026-12-21"; // 入口の確かめだけ、実際の「今日」に替える
+const rid = (v, n) => `${DAY}-${String(v).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
 const RACES = [[2, 1], [2, 2], [5, 1], [5, 2], [5, 3]];
 const VENUE_HEAD = { v: 1, kind: "venue", title: "桐生の今日", description: "説明", canonical: "https://www.boat-ai.jp/venue/2", jsonLd: [] };
 
@@ -119,4 +120,39 @@ assert.equal((await call("today", { url: "/today", headers: { host: "evil.exampl
 const head = await call("today", { url: "/today", method: "HEAD" });
 assert.equal(head.status, 200);
 assert.equal(head.body, undefined);
+
+// 入口（api/page-html/*.js）: 差し替えた外部取得・環境の下で、入口が正しい種類で動くこと。止めている既定と有効の両方
+const saved = { fetch: globalThis.fetch, ...process.env };
+DAY = jstDateOf(Date.now());
+globalThis.fetch = fetchFor();
+Object.assign(process.env, { SUPABASE_URL: env.SUPABASE_URL, SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY });
+async function viaEntry(entry, url) {
+  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
+  await entry({ method: "GET", url, headers: { host: "www.boat-ai.jp" } }, res);
+  return res;
+}
+try {
+  delete process.env.PAGE_HTML_ENABLED;
+  for (const [entry, url] of [[enHandlerTop, "/api/page-html/top"], [todayEntry, "/api/page-html/today"], [venueEntry, "/venue/5"]]) {
+    const off = await viaEntry(entry, url);
+    assert.equal(off.body, shell, `${url}: 既定は外枠だけ`);
+    assert.equal(off.headers["x-robots-tag"], "noindex");
+  }
+  process.env.PAGE_HTML_ENABLED = "1";
+  const viaTop = await viaEntry(enHandlerTop, "/api/page-html/top");
+  assert.match(viaTop.body, /data-raw-body="top:/);
+  assert.ok(!viaTop.body.includes('href="/race/'), "top は件数だけ");
+  const viaToday = await viaEntry(todayEntry, "/api/page-html/today");
+  assert.match(viaToday.body, /data-raw-body="today:/);
+  assert.equal(viaToday.body.match(/<a href="\/race\//g).length, 5, "today は全レース");
+  const viaVenue = await viaEntry(venueEntry, "/venue/5");
+  assert.match(viaVenue.body, /data-raw-body="venue:/);
+  assert.equal(viaVenue.body.match(/<a href="\/race\//g).length, 3, "venue はその会場の分だけ");
+  assert.equal((await viaEntry(venueEntry, "/venue/0")).statusCode, 404, "venue の入口も会場コードを検査する");
+} finally {
+  globalThis.fetch = saved.fetch;
+  for (const k of ["SUPABASE_URL", "SUPABASE_ANON_KEY", "PAGE_HTML_ENABLED"]) {
+    if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
+  }
+}
 console.log("verify-page-html-function: OK");
