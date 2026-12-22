@@ -67,7 +67,8 @@ export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate", metri
         </div>
       )}
       <div className="trc-head mtc-head">
-        <span className="mtc-tag">{t(`analysis.motor.genTrend.tag.${METRIC}`)}</span>
+        {/* 切り替えのときは、どちらの率かを札にも書く（保存で前の選びが残るので、チップの色だけに頼らせない。ファン評価 P2） */}
+        <span className="mtc-tag">{metrics ? `${t(`analysis.motor.genTrend.metric.${METRIC}`)} ` : ""}{t(`analysis.motor.genTrend.tag.${METRIC}`)}</span>
         <TermHintButton
           termKey={METRIC === "top3Rate" ? "motorGenTrendRate3" : "motorGenTrendRate2"}
           values={{ n: MOTOR_RATE_MIN_RUNS, metric: t(`analysis.motor.genTrend.metric.${METRIC}`) }}
