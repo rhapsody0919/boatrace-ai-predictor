@@ -2,14 +2,28 @@
 // 切り替えると図の札（題の下の aria-label）が替わる。個別の4つは切り替えの無い表のまま残る。録画にある若松9R
 import { test, expect } from "./fixtures.js";
 
-const RACE = "2026-10-09-20-09";
+const RACE = "2026-12-05-12-12";
 const KEY = "boatai-user:layout:myRace";
+// 出走表・期別成績は my-race-parts-rates.spec.js と同じ偽の応答（録画にこのレースの期別成績は無い）
+const RACER_IDS = [2538, 3747, 3857, 4466, 4832, 4982];
+const PERIOD_ROWS = RACER_IDS.flatMap((racer_id, i) =>
+  [2023, 2024, 2025, 2026].flatMap((period_year, y) =>
+    [1, 2].map((period_no) => ({
+      racer_id, period_year, period_no, calc_from: `${period_year}-0${period_no === 1 ? 5 : 11}-01`, calc_to: "x",
+      win_rate: 4 + i * 0.4 + y * 0.1, top2_rate: 30 + i * 3 + y, avg_st: 0.14 + i * 0.01 + y * 0.005, starts: 100, finals: 2, wins: 3, grade: i < 3 ? "A1" : "B1",
+      first_count: 20, second_count: 20, c1_p3: 3, c2_p3: 3, c3_p3: 3, c4_p3: 3, c5_p3: 3, c6_p3: 3,
+    })),
+  ),
+);
 
 async function open(page, items) {
   await page.addInitScript(({ KEY, items }) => {
     localStorage.setItem("boatai:cookie-consent", "rejected");
     if (!localStorage.getItem(KEY)) localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "myRace", items }));
   }, { KEY, items });
+  await page.route(/\/rest\/v1\/racer_period_stats\?select=racer_id/, (route) => route.fulfill({ json: PERIOD_ROWS }));
+  await page.route(/\/rest\/v1\/race_entries\?select=boat_number%2Cracer_id/, (route) =>
+    route.fulfill({ json: RACER_IDS.map((racer_id, i) => ({ boat_number: i + 1, racer_id })) }));
   await page.goto(`/my?race=${RACE}`, { waitUntil: "domcontentloaded" });
 }
 
