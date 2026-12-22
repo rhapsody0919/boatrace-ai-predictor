@@ -18,8 +18,8 @@ const today = "2026-12-08";
 // 既定の4つ（オーナー 2026-12-01）と、24部品の表（AI予想の3部品を足す。種類ごとに別の部品、既定に入れない）（オッズを足す。レーン C）（買い目の3部品を1つずつ足す。オーナー 2026-12-13「全て良い」。出走表を足す。オーナー 2026-12-15・12-17）
 assert.deepEqual(MY_RACE_DEFAULT_ITEMS.map((it) => it.card),
   ["myRace.before", "myRace.period.winRate", "myRace.meet.score", "myRace.motor.top2Rate"]);
-assert.equal(MY_RACE_CARDS.length, 31);
-assert.equal(new Set(MY_RACE_CARDS).size, 31, "id は重ならない");
+assert.equal(MY_RACE_CARDS.length, 32);
+assert.equal(new Set(MY_RACE_CARDS).size, 32, "id は重ならない");
 // 保存済みの配置が id で部品を探すので、id の綴りと並び（足す板の順）を固定する（id の変更は保存を壊す）
 assert.deepEqual(MY_RACE_CARDS, [
   "myRace.before",
@@ -44,6 +44,7 @@ assert.deepEqual(MY_RACE_CARDS, [
   "myRace.course.avgSt",
   "myRace.entryTable",
   "myRace.course.stats",
+  "myRace.period.trend",
   "myRace.odds",
   "myRace.nige.loss",
   "myRace.nige.sim",
