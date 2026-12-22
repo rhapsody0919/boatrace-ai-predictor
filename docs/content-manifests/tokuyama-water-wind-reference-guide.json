@@ -1,0 +1,22 @@
+{
+  "schema": "content-pr-manifest/v1",
+  "id": "tokuyama-water-wind-reference-guide",
+  "kind": "revision",
+  "ticket": "PV6-2026-12-22",
+  "paths": ["public/blog/tokuyama-water-wind-reference-guide.md", "src/data/blog-posts/tokuyama-water-wind-reference-guide.json"],
+  "files": {
+    "public/blog/tokuyama-water-wind-reference-guide.md": "af012cc603d3b34cdbccc6c80849f919f8806dbe7d30078124c70fb77a88e263",
+    "src/data/blog-posts/tokuyama-water-wind-reference-guide.json": "565c53918d5b33544cc95be74d8a389d4c4b132aa7202116c6df4882a4444548"
+  },
+  "content_sha256": "9bee3addf3a9d6621f668f6f2e3a509bb6dfffbdf741370e73d4c8ff753c43e4",
+  "content_at": "2026-12-22T02:00:00Z",
+  "judgement_words": [],
+  "reviews": [
+    {"role": "content-qa", "agent": "content-qa", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "9bee3addf3a9d6621f668f6f2e3a509bb6dfffbdf741370e73d4c8ff753c43e4", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
+    {"role": "wording-editor", "agent": "wording-editor", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "9bee3addf3a9d6621f668f6f2e3a509bb6dfffbdf741370e73d4c8ff753c43e4", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
+    {"role": "fan", "agent": "boatrace-fan-reviewer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "9bee3addf3a9d6621f668f6f2e3a509bb6dfffbdf741370e73d4c8ff753c43e4", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:25:00Z"},
+    {"role": "seo-marketer", "agent": "seo-marketer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "9bee3addf3a9d6621f668f6f2e3a509bb6dfffbdf741370e73d4c8ff753c43e4", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"}
+  ],
+  "author": {"model": "claude-sonnet-5-5", "lane": "pv-path-to-1m-6"},
+  "created_at": "2026-12-22T02:30:00Z"
+}
