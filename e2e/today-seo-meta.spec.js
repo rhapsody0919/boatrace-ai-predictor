@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.js";
 /**
  * 「本日のデータ一覧」（/today）の title・description・h1（集客レーン Phase3）の固定。
  *
- * - title・description・keywords（画面に表示されないメタ情報）は「今日の競艇 鉄板・荒れる」の語を含む
+ * - title・description・keywords（画面に表示されないメタ情報）は「今日の競艇」「鉄板」「荒れる」の語を含む
  *   （code-style.md 例外1）
  * - 画面の h1 は「本日のデータ一覧（鉄板・荒れるの判断材料）」で、「競艇」は出さない
  * - 画面の本文にも「競艇」は出ない
@@ -21,7 +21,7 @@ test("/today: title・description に競艇・鉄板・荒れる、画面には�
   const h1 = page.locator("h1.morning-digest__title");
   await expect(h1).toHaveText("本日のデータ一覧（鉄板・荒れるの判断材料）");
 
-  await expect(page).toHaveTitle(/^今日の競艇 鉄板・荒れるの判断材料｜/);
+  await expect(page).toHaveTitle(/^今日の競艇 荒れるレース・鉄板寄りの判断材料｜/);
   const description = await page
     .locator('meta[name="description"]')
     .last()
