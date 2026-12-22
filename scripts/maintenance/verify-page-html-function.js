@@ -91,9 +91,11 @@ assert.equal(today.body.match(/<a href="\/race\//g).length, 5, "全5レース");
 assert.equal(titleOf(today.body), MORNING_DIGEST_META.title, "title は画面の /today と同じ");
 assert.match(today.body, /<link[^>]*rel="canonical"[^>]*href="https:\/\/www\.boat-ai\.jp\/today"/);
 assert.equal(today.body.match(/<meta[^>]*name="description"/g).length, 1);
+assert.ok(today.body.includes("data-page-head"), "/today は head の差し込みの印がある");
 // トップ: 会場ごとの件数だけ（/race へのリンクなし）
 const top = await call("top", { url: "/api/page-html/top" });
 assert.match(top.body, /data-raw-body="top:/);
+assert.ok(top.body.includes("data-page-head"), "トップは head の差し込みの印がある");
 assert.match(top.body, /<h1>🏁 本日開催中のレース 12\/21\(月\)<\/h1>/, "トップの見出しは画面の字");
 assert.equal(titleOf(top.body), t0("meta.title"), "title は画面と同じ");
 assert.match(top.body, /<link[^>]*rel="canonical"[^>]*href="https:\/\/www\.boat-ai\.jp\/"/);
