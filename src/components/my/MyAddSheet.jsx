@@ -5,6 +5,7 @@ import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
 import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
+import { analyzeDraft, draftSummary, EMPTY_DRAFT } from "../../pure/addSheetDraft.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { trackEvent } from "../../utils/analytics.js";
 import { repackByOrder } from "../../pure/layoutRepack.js";
@@ -48,21 +49,8 @@ const TODAY_KIND = {
 };
 
 const BOARD_TOAST_MS = 6000;
-/** 下書きの並びの要約「外す n・並べ替え」。何も変えていなければ "" */
-const draftSummary = (t, added, removed, reordered) =>
-  [added > 0 && t("myBoard.add.board.addedN", { n: added }), removed > 0 && t("myBoard.add.board.removedN", { n: removed }), reordered && t("myBoard.add.board.reordered")]
-    .filter(Boolean).join(t("myBoard.add.board.sep"));
-
-/** 下書きを今の保存の並びに当てた形: seq（外す予定も含む並び）・kept（決定後に残る並び）・reordered・変えたか */
-function analyzeDraft(items, catalog, draft) {
-  const live = items.map((it) => itemKey(it, catalog));
-  const seq = [...draft.order.filter((k) => live.includes(k)), ...live.filter((k) => !draft.order.includes(k))];
-  const kept = seq.filter((k) => !draft.removed.includes(k));
-  const base = live.filter((k) => !draft.removed.includes(k));
-  const reordered = kept.some((k, i) => k !== base[i]);
-  return { live, seq, kept, base, reordered, changed: reordered || draft.add.length > 0 || draft.removed.some((k) => live.includes(k)) };
-}
-const EMPTY_DRAFT = { order: [], removed: [], add: [] }; // add: 足す予定の item（決定まで保存に書かない）
+// 行の押しを下書き（箱と同じ）にそろえた面。PR2 の3本で順に true にし、最後に消す（オーナー 2026-12-22）
+const ROW_DRAFT = { today: true, race: false };
 
 /**
  * 板の上の「いまのボードの並び」（design.md §3）。⠿ のドラッグ（長押し）・キーで並べ替え・✕ で外すは下書きで、下の帯の「決定」で1回だけ保存する
@@ -141,6 +129,9 @@ function DraftBar({ items, catalog, scene, draft, setDraft, onClose, onAdded, to
     }
     for (const it of draft.add) trackEvent("my_part_add", { part_type: it.card, my_entry: "my_page" });
     if (draft.add.length) onAdded?.();
+    // 足したパネルは末尾に入り、スマホでは画面の外になる。決定の後、最初に足した物へ動く（元の「見る」の代わり）
+    const added1 = draft.add[0] && itemKey(draft.add[0], catalog);
+    if (added1) setTimeout(() => document.querySelector(`[data-part-key="${CSS.escape(added1)}"]`)?.scrollIntoView({ block: "center" }), 150);
     onClose(true);
     return toastApi.showToast(t("myBoard.add.board.done", { summary }), "success", {
       duration: BOARD_TOAST_MS,
@@ -233,13 +224,14 @@ function Check({ on, none, name, onToggle }) {
   );
 }
 
-function Option({ card, has, picked, onPick, onToggle, kind, children }) {
+function Option({ card, has, picked, draftRow, onPick, onToggle, kind, children }) {
   const { t } = useTranslation();
   const name = t(kind.name(card));
+  const pickable = !has && !SUBJECT[card] && card !== "race.pins"; // 押すと足す予定に入る行（draftRow の面）は右の「足す」を出さない
   return (
     <div className="my-add-sheet__optrow">
       <Check on={picked} none={has || SUBJECT[card] || card === "race.pins"} name={name} onToggle={onToggle} />
-      <button type="button" className="my-add-sheet__opt" data-card={card} disabled={has} onClick={() => onPick(card)}>
+      <button type="button" className="my-add-sheet__opt" data-card={card} disabled={has} aria-pressed={draftRow && pickable ? picked : undefined} onClick={() => onPick(card)}>
         <span className="my-add-sheet__pic" aria-hidden="true">
           {kind.pics[card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
         </span>
@@ -248,7 +240,7 @@ function Option({ card, has, picked, onPick, onToggle, kind, children }) {
           {kind.desc && <small>{t(kind.desc(card))}</small>}
         </span>
         <span className="my-add-sheet__state">
-          {picked ? "" : t(card === "race.pins" ? "myBoard.add.fromRace"
+          {picked || (draftRow && pickable) ? "" : t(card === "race.pins" ? "myBoard.add.fromRace"
             : SUBJECT[card] === "venue" ? "myBoard.add.pickVenue" : SUBJECT[card] ? "myBoard.add.pick" : has ? "myBoard.add.has" : "myBoard.add.add")}
         </span>
       </button>
@@ -349,10 +341,11 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
   useSheetFocus(sheetRef, closeRef, onCloseRef);
   useSubjectFocus(sheetRef, subject);
 
+  const rowDraft = ROW_DRAFT[isToday ? "today" : "race"];
   const pick = (card) => {
     if (card === "race.pins") return setPinsHint(true);
     if (SUBJECT[card]) return setSubject(card);
-    return add({ card });
+    return rowDraft ? pickItems([{ card }]) : add({ card });
   };
 
   return (
@@ -381,7 +374,7 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
               )}
             </div>
             {g.cards.map((card) => (
-              <Option key={card} card={card} kind={kind} has={!SUBJECT[card] && cards.has(card)} picked={isPicked({ card })} onPick={pick} onToggle={() => pickItems([{ card }])}>
+              <Option key={card} card={card} kind={kind} has={!SUBJECT[card] && cards.has(card)} picked={isPicked({ card })} draftRow={rowDraft} onPick={pick} onToggle={() => pickItems([{ card }])}>
                 {card === "race.pins" && pinsHint && (
                   <p className="my-add-sheet__hint" role="status">
                     {t("myBoard.add.pinsHint")} <Link to="/" onClick={onClose}>{t("myBoard.add.findRaces")}</Link>
