@@ -171,8 +171,8 @@ async function scene4() {
       const model = buildVenueModel(fresh(), code, { t });
       const name = ja.venues[code];
       check(
-        `会場${code}: title は「{会場}競艇の予想・出走表」で始まる`,
-        model.meta.title.startsWith(`${name}競艇の予想・出走表`),
+        `会場${code}: title は「{会場}競艇予想・AI予想」で始まる`,
+        model.meta.title.startsWith(`${name}競艇予想・AI予想`),
         true,
       );
       const lines = venueSummaryLines(t, code);

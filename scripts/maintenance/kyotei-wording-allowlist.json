@@ -75,15 +75,15 @@
     },
     {
       "file": "src/locales/ja/common.json",
-      "line": "\"metaTitle\": \"{{venue}}競艇の予想・出走表・結果｜本日の全レースAI予想 - 龍神レーダー\","
+      "line": "\"metaTitle\": \"{{venue}}競艇予想・AI予想が無料｜本日の全レースと出走表 - 龍神レーダー\","
     },
     {
       "file": "src/locales/ja/common.json",
-      "line": "\"metaDescription\": \"{{venue}}競艇（ボートレース{{venue}}）の今日の出走表・レース結果と全レースのAI予想。終わったレースは着順・決まり手・3連単の配当、ほかに締切時刻、イン崩れ注意度、直近1年の1コースの1着率を無料・登録不要で確認できます。\","
+      "line": "\"metaDescription\": \"{{venue}}競艇のAI予想を本日の全レースで無料公開。ボートレース{{venue}}の今日の出走表・レース結果、終わったレースの着順・決まり手・3連単の配当、締切時刻、イン崩れ注意度、直近1年の1コースの1着率を登録不要で確認できます。\","
     },
     {
       "file": "src/locales/ja/common.json",
-      "line": "\"metaTitleSeries\": \"{{venue}}競艇の予想・出走表 {{series}}｜本日のAI予想 - 龍神レーダー\","
+      "line": "\"metaTitleSeries\": \"{{venue}}競艇予想・AI予想 {{series}}｜本日の全レースと出走表 - 龍神レーダー\","
     },
     {
       "file": "src/locales/ja/common.json",

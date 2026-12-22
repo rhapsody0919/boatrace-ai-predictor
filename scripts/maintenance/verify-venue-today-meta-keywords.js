@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 会場ページ（本日分、/venue/:code）の ja の title・description が「出走表」「結果」の語を持ち、頭の「{会場}競艇の予想」を保つことを見る（BOA-1723）。
+ * 会場ページ（本日分、/venue/:code）の ja の title・description が「出走表」「結果」の語を持ち、頭の「{会場}競艇予想・AI予想」を保つことを見る（BOA-1723。頭の文は D80 2026-12-22 で改めた）。
  *
  * 崩れると、「{会場} 競艇 結果」「{会場} 競艇 出走表」の検索で会場のページが表示されない（GSC 2026-10-26〜11-22 は表示ほぼ0回）か、
  * いま順位の付いている「{会場}競艇予想 ai」の語が title の後ろへ押し出される。
@@ -41,8 +41,8 @@ for (const venueCode of [1, 4, 12, 22]) {
     const where = `${venue}・${label}`;
     // 節タイトル入りは長くなり「AI予想」が検索結果で切れるので「結果」を足さない（seo-marketer の審査 2026-11-26）
     const head = races.some((r) => r.raceGrade === "SG")
-      ? `${venue}競艇の予想・出走表 `
-      : `${venue}競艇の予想・出走表・結果｜`;
+      ? `${venue}競艇予想・AI予想 `
+      : `${venue}競艇予想・AI予想が無料｜`;
     check(
       `${where} title の頭`,
       title.startsWith(head),

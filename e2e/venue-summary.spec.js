@@ -6,7 +6,7 @@ import { formatSigned } from "../src/pure/dataFormat.js";
 /**
  * 会場ページ（/venue/N）の常設の要約2行・title・「この会場の特徴」カード・節のページへの帯（BOA-1189 GS02-b）。
  *
- * - 24場で、見出しの直下に要約2行が出て、title が「{会場}競艇の予想・出走表」で始まる
+ * - 24場で、見出しの直下に要約2行が出て、title が「{会場}競艇予想・AI予想」で始まる
  * - 全国との比べは字（高い・低い・はっきりしない）でなく差の数字（plan.md §14 V-22、H5 オーナー承認 12/7）。
  *   偶然の幅を超えた差（Bonferroni を通った物、vsNational）はどれかは「?」で示す（別の PR の e2e/venue-summary-diff-hint.spec.js）
  * - カードは直近1年・進入コース別。以前の「過去90日・枠番別の1着率」を同じ画面に並べない
@@ -94,7 +94,7 @@ test("24場で要約2行と title が出て、全国との比べは差の数字�
     await expect(summary.locator("p").nth(1)).toContainText(
       "逃げ以外の決まり手の上位3つは",
     );
-    await expect(page).toHaveTitle(new RegExp(`^${name}競艇の予想・出走表`));
+    await expect(page).toHaveTitle(new RegExp(`^${name}競艇予想・AI予想`));
     // h1 の直下（見出しのヘッダーの次の要素）
     expect(
       await summary.evaluate((el) =>
