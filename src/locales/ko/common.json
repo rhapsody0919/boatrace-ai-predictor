@@ -3216,8 +3216,8 @@
   },
   "venueTendency": {
     "movedToVenueTab": "이 경기장의 번호별 경향·코스별 성적은 경기장 탭에서 볼 수 있습니다. <btn>경기장 탭 열기 →</btn>",
-    "title": "이 경기장의 코스별 경향",
-    "note": "선수 개인의 실적이 아닌, 이 경기장, 이 코스의 과거 경향입니다",
+    "title": "이 경기장의 번호별 경향",
+    "note": "선수 개인의 실적이 아닌, 이 경기장, 이 번호의 과거 경향입니다",
     "lastUpdated": "집계 기준 {{date}}（최근 90일, 전날 밤 갱신, 오늘 결과는 미반영）",
     "rowTechnique": "결정수",
     "rowTopStart": "톱 스타트율",
@@ -5558,7 +5558,7 @@
       "myRace_nige_loss": "1번 보트가 추월·추격당하는 패턴",
       "myRace_nige_sim": "도주 시뮬레이션",
       "myRace_entry_course": "진입 비율·앞서기",
-      "myRace_venue_tendency": "경주장×코스 경향",
+      "myRace_venue_tendency": "경주장×번호 경향",
       "myRace_pit_report": "피트 리포트"
     },
     "pageTitle": "마이 보드 | 용신 레이더",
