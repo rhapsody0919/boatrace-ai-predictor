@@ -87,7 +87,7 @@ assert.match(t4, /#ボートレース #ボートレース尼崎$/);
 // 型4 で AI の1位が1号艇でない日（オーナーに見せていない案）
 const upset = material();
 upset.finals[0].boats = [{ boat: 1, name: "山下 大輝", grade: "A1", pWin: 0.2, meet: [] }, { boat: 3, name: "塩田 北斗", grade: "A1", pWin: 0.31, meet: [] }];
-assert.ok(buildMorningPost(upset, { type: 4, url: URL, venueName }).text.startsWith("🏆 尼崎は今日が最終日。優勝戦の12R（16:03締切）、AI の1着の見込みがいちばん高いのは3号艇の塩田 北斗 A1（31%）です。\n\n1号艇の山下 大輝 A1 は20%。6艇の見込みと今節の着順は画像に載せています。"));
+assert.ok(buildMorningPost(upset, { type: 4, url: URL, venueName }).text.startsWith("🏆 尼崎は今日が最終日。優勝戦の12R（16:03締切）、1号艇は山下 大輝 A1 ですが、AI の1着の見込みがいちばん高いのは3号艇の塩田 北斗 A1 です。\n\n龍神レーダーの AI が見る1着の見込みは、塩田 北斗 A1 が31%、1号艇の山下 大輝 A1 が20%です。6艇の見込みと今節の着順は画像に載せています。"));
 
 // 件数の決まり: アラート0件・新人0人は節ごと出さない。1か月未満は「デビューしたばかり」。新人1人の型3
 const bare = buildMorningPost({ ...material(), alerts: [], rookies: [] }, { type: 1, url: URL, venueName }).text;
