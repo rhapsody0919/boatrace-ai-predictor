@@ -1889,8 +1889,8 @@
   - `scripts/lib/snsAutoPlanRunnerStore.js:77` rest(rest) [auto_approver_id, channel, dry_run, mode]
   - `scripts/lib/snsSendRunner.js:206` rest(rest) [channel, dry_run, mode]
   - `scripts/lib/snsTodayPlannerStore.js:109` rest(rest) [auto_approver_id, channel, dry_run, mode]
-  - `scripts/sns/push-upset-win-short.js:103` rest(rest) [auto_approver_id, channel, dry_run, mode, upset_win_short_enabled]
-  - `scripts/sns/push-upset-win-short.js:115` rest(rest) [auto_approver_id, channel, dry_run, mode]
+  - `scripts/sns/push-upset-win-short.js:104` rest(rest) [auto_approver_id, channel, dry_run, mode, upset_win_short_enabled]
+  - `scripts/sns/push-upset-win-short.js:116` rest(rest) [auto_approver_id, channel, dry_run, mode]
   - `scripts/sns/pushFinalsImageStore.js:48` rest(rest)
   - `scripts/sns/pushFinalsImageStore.js:59` rest(rest) [auto_approver_id, channel, dry_run, mode]
   - `scripts/sns/pushFullPictureStore.js:50` rest(rest) [auto_approver_id, channel, dry_run, mode]
@@ -1928,7 +1928,7 @@
   - `scripts/lib/snsTodayPlannerStore.js:49` rest(rest) [draft_id, id, kind, race_id, state]
   - `scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:294` rest(rest) [id, state]
   - `scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:270` rest(rest) [kind, race_id]
-  - `scripts/sns/push-upset-win-short.js:122` rest(rest) [channel, created_at, draft_id, held_reason, id, kind, race_id, state]
+  - `scripts/sns/push-upset-win-short.js:123` rest(rest) [channel, created_at, draft_id, held_reason, id, kind, race_id, state]
   - `scripts/sns/pushFinalsImageStore.js:88` rest(rest) [created_at, draft_id, id, kind, race_id, state, variant]
   - `scripts/sns/pushFullPictureStore.js:109` rest(rest) [channel, deadline_at, draft_id, id, kind, race_id, state, variant]
   - `scripts/sns/pushResearchImageStore.js:57` rest(rest) [channel, created_at, draft_id, held_reason, id, kind, race_id, state]
@@ -2129,7 +2129,7 @@
   - `scripts/maintenance/verify-sns-today-variants.js:358` rest(rest) [day] （検査）
   - `scripts/maintenance/verifyData/sns-today-plan-scenes-1.js:280` rest(rest) [day, post, type_id]
 - 書き手（1）: 
-  - `scripts/sns/push-today-types.js:104` upsert(rest) [?]
+  - `scripts/sns/push-today-types.js:105` upsert(rest) [?]
 - コード・RPC・ビューのどれからも名指しの無い列（Python・SQL の直書き・repo の外は見ていない）: source, updated_at
 
 ### <a id="t-sns_topic_categories"></a>sns_topic_categories
