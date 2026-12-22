@@ -337,6 +337,12 @@
   .my-dashboard__parts {
     grid-template-columns: repeat(auto-fit, minmax(calc((100% - var(--my-gap)) / 2), 1fr));
   }
+
+  /* 高さがそろう並び（幅を選んでいない板）では、中身が長いスタート（表＋隊形の図）は1行を全幅で使う。
+     隣の短い部品が引き伸ばされて下に大きな空きが出るのを避ける（高さをそろえる決めは変えない。保存の並び・幅も変えない） */
+  .my-dashboard__parts:not(.my-dashboard__parts--sized):not(.my-dashboard__parts--grid) > .my-part[data-card="myRace.before.start"] {
+    grid-column: 1 / -1;
+  }
 }
 
 .my-part {
