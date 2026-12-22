@@ -279,3 +279,60 @@
   color: var(--surface-card);
   font-weight: 700;
 }
+
+/* PC（1024px 以上）は板を大きくする（オーナー 2026-12-22「小さくて見えづらい」案A、同日「1024px からも」）。
+   幅は画面に比例して広げ（36vw、上限 672px）、字を 13→15px・形の見本を 56×40→92×68px に。768〜1023px は今のまま（1024px は 36vw が下限 420px に当たり幅は 420px、字と見本だけ大きい） */
+@media (min-width: 1024px) {
+  .my-add-sheet {
+    width: clamp(420px, 36vw, 672px);
+    font-size: 15px;
+  }
+
+  .my-add-sheet__head h3 {
+    font-size: 18px;
+  }
+
+  .my-add-sheet__group,
+  .my-add-sheet__board-title {
+    font-size: 13px;
+  }
+
+  .my-add-sheet__opt {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    min-height: 76px;
+    font-size: 15px;
+  }
+
+  .my-add-sheet__opt--subject {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 56px;
+  }
+
+  .my-add-sheet__opt--venue {
+    grid-template-columns: 1fr;
+    min-height: 56px;
+  }
+
+  .my-add-sheet__opt small {
+    font-size: 13px;
+  }
+
+  .my-add-sheet__pic {
+    width: 92px;
+    height: 68px;
+  }
+
+  .my-add-sheet__board-row,
+  .my-add-sheet__board-name,
+  .my-add-sheet__bar {
+    font-size: 15px;
+  }
+
+  .my-add-sheet__hint {
+    font-size: 13px;
+  }
+
+  .my-add-sheet__state {
+    font-size: 13px;
+  }
+}
