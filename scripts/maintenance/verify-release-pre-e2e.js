@@ -6,13 +6,13 @@
  * 使い方: node scripts/maintenance/verify-release-pre-e2e.js
  */
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import {
   PRE_E2E_WORKFLOW,
   createReleasePreE2eRun,
 } from "../lib/releasePreE2e.js";
 import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
 import { cronWiring } from "./verifyData/cronWiring.js";
+import vercelConfig from "../../vercel.json" with { type: "json" };
 
 const SHA = "a".repeat(40);
 
@@ -125,9 +125,7 @@ const dispatches = (calls) => calls.filter((c) => c.method === "POST");
     String(createReleasePreE2eRun()),
     "createReleasePreE2eRun() の run で登録する",
   );
-  const crons = JSON.parse(
-    fs.readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"),
-  ).crons;
+  const crons = vercelConfig.crons;
   const hoursOf = (path) =>
     crons
       .filter((c) => c.path === path && c.schedule.startsWith("45 "))
@@ -145,9 +143,7 @@ const dispatches = (calls) => calls.filter((c) => c.method === "POST");
 // Vercel の cron は1プロジェクト100本が上限（https://vercel.com/docs/cron-jobs/usage-and-pricing、2026-12-22 確認。止めた job も数える）。
 // この PR で 100本になる。超えたときの配備の動きは文書に無いので、超える前にここで落とす
 {
-  const crons = JSON.parse(
-    fs.readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"),
-  ).crons;
+  const crons = vercelConfig.crons;
   assert.ok(
     crons.length <= 100,
     `vercel.json の crons が ${crons.length} 本で、Vercel の上限 100 本を超える`,
