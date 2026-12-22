@@ -49,7 +49,7 @@
 ### 1-5. RLS と権限
 先の前例（`venue_technique_period_stats`・`popularity_finish_distribution`）と同じ。公開してよい集計の数だけで、選手・個人の値は入らない。
 - 2表とも RLS 有効、`SELECT` のポリシーは `TO anon, authenticated USING (true)`、`REVOKE ALL FROM anon, authenticated` の後に `GRANT SELECT`（076 以降は既定の権限が無い）、`service_role` は SELECT・INSERT・UPDATE・DELETE
-- RPC は SECURITY INVOKER（SECURITY DEFINER は verify-migration-rls 7 が禁じる）。表の SELECT が匿名に付くので INVOKER で読める。`REVOKE ALL FROM PUBLIC` の後に anon・authenticated・service_role へ EXECUTE。表は匿名が直に読める（`.range()` で全件）が、上の細かさなら公開の集計の範囲。画面は RPC だけを使う
+- RPC は SECURITY INVOKER（verify-migration-rls 7 が禁じるのは DEFINER の関数を anon・authenticated・PUBLIC へ開くこと。ここは INVOKER で足りる）。表の SELECT が匿名に付くので INVOKER で読める。`REVOKE ALL FROM PUBLIC` の後に anon・authenticated・service_role へ EXECUTE。表は匿名が直に読める（`.range()` で全件）が、上の細かさなら公開の集計の範囲。画面は RPC だけを使う
 - 書けるのは service_role（Vercel の Cron と CLI）だけ。匿名の INSERT・UPDATE は PGlite で拒否されるのを確かめた
 
 ## 2. 読み手（画面）の取得の形
@@ -283,3 +283,259 @@ COMMIT;
 - P2 取り逃し・書きかけ・0上書き・facts の読み・重さ・鮮度の見張り → RPC に日数、CLI の飛ばし条件、`failOnFetchError` 等、race_id の範囲、匿名3秒の測り方、見張りの項目を足した
 - P3 母集団・同着の食い違い、`window_from`、`computed_at`、`isMissing` の export、BEGIN/COMMIT、`pg_temp`、`incomplete`、cron の本数 → 本文に反映
 - 残した物: 1日分を1つのトランザクションで差し替える関数（決まっていないこと）、印の表に全行の和を持たせる案（不変条件「1日1回の要求」で代える）
+
+## 7. 追記（2026-12-22）: 案 C（期間の要約の表）を足す
+
+審査: system-architect 2026-12-22（P1 1・P2 4・P3 5。全部を下に織り込んだ）。
+
+### 7-1. なぜ今足すか
+- 1-3 の関門（全期間の1回の所要 1.5秒）は通った: 全期間を埋めた後（slit_course_days 36,006行・2,822日・欠け0、2表で 19MB）、匿名の役で `get_slit_course_board('all', NULL)` の2回目が 782ms（`shared hit=29891`、約234MB）。1回目は前回の 1,405ms（20日分の時点）。オーナーの SQL Editor、12/21〜12/22
+- ただし関門の線を「1回の所要」だけで引いたのが甘かった。答えは1日に1回（07:50 JST の書き手。12:50 は 07:50 が失敗・途中のときだけ）しか変わらず、12通り（級4×期間3）しかないのに、**新しい端末が開くたび・切り替えるたびに約0.8秒の集計を DB が繰り返す**。localStorage の `withCache` は同じ端末の2回目以降にしか効かない。この表は X に出す前提なので、同時に数十人が開くと集計が並び、DB を共有する他のページ（出走表等）も遅くなる（同時の何人で詰まるかは未測）
+- 比べた案
+
+| 案 | 判定 | 理由 |
+|---|---|---|
+| 問い合わせの書き直し（1回の走査で12通り） | 今は不要 | 速くなるが人数に比例するのは同じ。数え方を二重に持つ危険 |
+| CDN のキャッシュ（API を挟む） | 不採用 | Vercel に固有の仕組みが増え、AWS へ移るときに作り直し |
+| マテリアライズドビュー | 不採用 | RLS を持てない。REFRESH は所有者だけで、CONCURRENTLY でなければ読みを止める。12通りで約10秒は PostgREST の 8秒を超える |
+| SQL 1関数で12通りをまとめて作る | 不採用 | PostgREST 経由の service_role は authenticator の statement_timeout 8秒で切られる |
+| **C 表＋12回の rpc（採用）** | 推奨 | 人数に依らず1回の読みが主キーの1行。数え方は 226 の本体をそのまま使う |
+
+### 7-2. 形
+| 物 | 中身 |
+|---|---|
+| 表 `slit_course_board_cache` | 1行＝(board_class, period)。board_class は `all`・`A1`・`A2`・`B`、period は `90`・`365`・`all`（text、CHECK）。列は `payload jsonb NOT NULL`（今の RPC の戻りと同じ形）・`source_to date`（payload の window_to）・`refreshed_at timestamptz NOT NULL`。12行で固定 |
+| 関数 `compute_slit_course_board(p_class, p_days)` | 226 の `get_slit_course_board` の本体をそのまま移す（数え方・整合の確かめ・戻りの形を変えない）。SECURITY INVOKER・STABLE。EXECUTE は **service_role だけ**（匿名から重い集計の入口を外す） |
+| 関数 `get_slit_course_board(p_class, p_days)` | 名前・引数・戻りの形は変えない（出ている版の画面がそのまま読む。`venueQueries3.js` の `getSlitCourseBoard`・`src/pure/slitCourseBoard.js`）。引数の検査は今と同じ。本体は `slit_course_board_cache` の1行の payload を返すだけ。**行が無ければ 226 と同じ「まだ数えていない」の形**（`forms: []`、window は NULL）を返し、その場で集計しない（画面は `empty` で「集計の準備中」を出し、`forms.length > 0` でないのでキャッシュしない） |
+| 権限 | cache は RLS 有効・`SELECT TO anon, authenticated USING (true)`・`REVOKE ALL FROM anon, authenticated` の後に `GRANT SELECT`、service_role は SELECT・INSERT・UPDATE・DELETE。関数は1文に1関数で（verify-migration-rls 6、db-operations.md）: compute は `REVOKE ALL … FROM PUBLIC;`・`FROM anon;`・`FROM authenticated;`・`GRANT EXECUTE … TO service_role;`。get は 226 と同じ `REVOKE ALL … FROM PUBLIC;` と anon・authenticated・service_role への `GRANT EXECUTE` を書き直す |
+
+### 7-3. 書き手
+- 作り直しを `scripts/lib/slitCourseDailyJob.js` に `refreshSlitCourseBoard(client, { dryRun })` として1つ置き、Cron と CLI で共用する。12通りを1つずつ `rpc("compute_slit_course_board")` で作り、12行を `upsertChangedRows`（`ignoreColumns: ["refreshed_at"]`）で書く。変わらない行は書かない（AGENTS の決まり）。作り直した時刻・各回の ms は report（scrape_job_state.last_report）に出す。画面の鮮度は payload の window_to が担う
+  - 1回ずつ分ける理由: PostgREST 経由は 8秒で切られる。全期間の1回が約0.8〜1.4秒なので、1回ずつなら余裕がある。12回で合計10〜17秒（推測。shadow の report の ms で確かめる）で、関数の 300秒に収まる
+  - 1回でも throw・12通りそろわないときは書かずに outcome:"error"。日ごとの表の書き込みは済んでいるので、次の回で作り直される。それまで画面は前の payload を出し、window_to が4日以上前なら画面が「止まっている」を出す（#4321 の stale）
+- 毎晩の書き手（`runSlitCourseDailyJob`）: live のとき、窓の7日を書いた**後**に作り直す。shadow は作るだけで書かない。窓に届き待ちの日があっても作る（payload の `days_inconsistent` は今と同じく画面が「更新中」と書き分ける）。kind:"daily" なので、12:50 の回は 07:50 が error か incomplete のときだけ走り、そのときだけ作り直す（`cronWrapper.js` の alreadyDone。要るときだけ作るので正しい）
+- 過去分の CLI（`slit-course-backfill.js`）: `--apply` の最後に1回だけ作り直す（古い日を書いても window_to は変わらないので、作り直さないと全期間・365日の payload が古いまま）。CLI は lease を取らないので、注釈に「07:50・12:50 JST の前後は避ける」を書く（重なると12通りの window_to が揃わないことがある。次の回で揃う）
+- それ以外の経路で表を書いたとき（人の SQL 等）は、作り直しを手で呼ぶ。今は人が SQL で書く経路が無いので `--refresh-only` は足さない（YAGNI）
+
+### 7-4. 適用の順と互換
+1. 事前（読み取り、claude_ro）: `SELECT to_regclass('public.slit_course_board_cache'), to_regprocedure('public.compute_slit_course_board(text,integer)');` が NULL, NULL。226 の get の `md5(prosrc)` がファイルの本文と一致する（土台の確認）
+2. マイグレーション（番号は PR を作るときの origin/master の最大＋1）: `SET LOCAL lock_timeout = '10s'`・`SET LOCAL statement_timeout = '60s'`（db-apply は自動の経路が 120s・手動が 10min で、ファイルの SET LOCAL は 120s 以下なら許される。dbApplySql.js・dbApplyClassifyParts.js）。表・compute・get の差し替えと各関数の GRANT・REVOKE、**適用の中で12行を1回作る**（`INSERT … SELECT compute_slit_course_board(c, d) … ON CONFLICT DO UPDATE`）、最後に DO ブロックで「12行そろう」を確かめて落とす。1つのトランザクションなので、get の差し替えと12行は COMMIT で同時に見え、cache が空の get が見える瞬間は無い。ロックは新しい表と pg_proc の行だけで、出走表等の表には読みの共有ロックだけ。INSERT を含むので db-apply は heavy（オーナーの承認）
+3. 適用の後の確かめ（7-6）が済んでから、書き手の PR をマージする。書き手が先に本番に出ると compute が無く（PGRST202）毎回 error になり、3回で通知が鳴る（データは失わない）。マージの順でなく本番に効く順で切る（ADR-0106 の1日3回の定時）
+- 適用から書き手が本番に出るまで、cache は作り直されず window_to が1日ずつ古くなる（4日以上で画面が「止まっている」）。間を空けない
+- 出ている古い版の画面: RPC の名前・引数・戻りの形が同じなので、そのまま読める。画面の変更は要らない
+- ADR-0113 の追記（2026-12-04）は「期間の窓は RPC `get_slit_course_board`（SECURITY INVOKER）が足す」と書く。マイグレーションの PR で1段落を足す: 窓の和は毎晩 12行の要約表に作り、匿名は要約表を SELECT する（中身は RPC の戻りと同じ公開の集計）、集計の入口は service_role だけ、鮮度は payload の window_to で画面が見る
+- 匿名が `slit_course_daily` を直に `.range()` で読む道は残る（1-5 のとおり公開の集計の範囲）。主キーの順の読みで RPC の集計より軽いので、ここでは変えない
+
+### 7-5. 試験（PGlite、本番に接続しない）
+- 既存の `verify-slit-course-daily-migration.js` の期待は変えず、新しい verify を足す: (1) 作り直しの後、`get_slit_course_board` の戻りが `compute_slit_course_board` の戻りと12通りとも同じ (2) cache が空なら `forms: []` の形を返し、compute を呼ばない (3) anon は compute を EXECUTE できず、cache に INSERT・UPDATE できない (4) 不正な引数は今と同じ例外
+- 書き手: `refreshSlitCourseBoard` が12回呼んで書く・1回でも throw したら書かずに error・dryRun は書かない（io を差し替えた数えない試験）
+- **`verify-rpc-key-regression.js` が赤になる**: get の本体から `'form'`・`'races'`・`'first'`・`'top2'`・`'top3'` の文字列が消える（compute へ移る）。`ALLOWED_KEY_REMOVALS` に5行を理由つきで足す（理由: キーは compute へ移した。get は compute の戻りを保存して返す。同値は上の (1) が保証する）。既存の verify の許しを広げるので AGENTS 安全の4（H5）の扱い: マイグレーションの PR 本文に明記し、窓口が判断する。`OR REPLACE` を外して検査をすり抜ける形は取らない
+
+### 7-6. 本番での確かめ（読み取り・人）
+- 適用の直後: `SELECT board_class, period, source_to, refreshed_at FROM slit_course_board_cache ORDER BY 1, 2;` が12行
+- 権限: `SELECT has_function_privilege('anon', 'public.compute_slit_course_board(text,integer)', 'execute'), has_table_privilege('anon', 'public.slit_course_board_cache', 'insert');` が false, false
+- 匿名の所要: 1-3 と同じ `EXPLAIN (ANALYZE, BUFFERS) SELECT public.get_slit_course_board('all', NULL);` が数 ms（目安、根拠なし）
+
+### 7-7. 戻し
+1. 書き手の PR を戻し、**戻した版が定時で本番に出るのを待つ**（マージの時でなく、本番に効いた時で切る）
+2. `get_slit_course_board` を 226 の本体に戻す（CREATE OR REPLACE と、関数ごとの GRANT・REVOKE。キーが戻るので key-regression は緑）→ `DROP FUNCTION compute_slit_course_board(text, integer)` → `DROP TABLE slit_course_board_cache`
+- 2 だけを先に当てても画面は壊れない（匿名の集計に戻るだけ）。書き手は cache が無いと error になるので 1 を先にする
+
+### 7-8. 決まっていないこと・確かめていないこと
+- 12回の作り直しの所要（10〜17秒の見込みは推測）。マイグレーションの中の初回は遅い見込み（60秒の内の見込み、未検証）
+- 鮮度の見張り: data_health に slit 系の項目が無い（3-3 の「1項目足す」は未着手）。今の見え方は scrape_job_state の連続失敗（3回で通知、1日1〜2回の起動なので約1.5〜3日）と画面の「止まっている」だけ。cache の `source_to` を data_health の鮮度に足す票を別に残す
+
+### 7-9. マイグレーションの SQL の全文（案。番号 NNN は PR のときの origin/master の最大＋1）
+`compute_slit_course_board` は 226 の `get_slit_course_board` の本体を、関数名と例外の文の頭だけ置き換えて写した（ほかは1字も変えない）。検証: `SLIT_BOARD_CACHE_SQL=<この SQL のファイル> node scripts/maintenance/verify-slit-course-board-cache-migration.js` が5件 pass（12/22、PGlite）。get の分岐を「集計に戻す」に変えた写しでは落ちる（変異の確かめ）。key-regression で消えるキーは `form`・`races`・`first`・`top2`・`top3` の5つ（226 の get と比べて数えた）。
+
+```sql
+-- NNN: スリット隊形×コースの表（226）に、毎晩作る12通りの答えの表を足し、匿名の RPC は表の1行を返すだけにする
+--
+-- 背景: get_slit_course_board は匿名が開くたび・切り替えるたびに全期間（2,822日・112,880行）を集計していた（2回目 782ms・
+--   1回目 1,405ms）。答えは1日1回しか変わらず12通り（級4×期間3）しかない。db-draft wt-all-venues-board §7（system-architect 2026-12-22）
+--
+-- 変更: 表 slit_course_board_cache を足す。226 の get_slit_course_board の本体をそのまま compute_slit_course_board に移し、
+--   service_role だけが呼べるようにする。get_slit_course_board は名前・引数・戻りの形を変えず、cache の1行を返す（無ければ 226 の
+--   「まだ数えていない」の形）。適用の中で12行を1回作る（1つのトランザクションなので、空の cache が見える瞬間は無い）。
+--
+-- 適用前の確認（読み取り。claude_ro）:
+--   SELECT to_regclass('public.slit_course_board_cache'), to_regprocedure('public.compute_slit_course_board(text,integer)');  -> NULL, NULL
+--
+-- 適用後の確認（読み取りのみ）:
+--   SELECT board_class, period, source_to, refreshed_at FROM slit_course_board_cache ORDER BY 1, 2;  -> 12行
+--   SELECT has_function_privilege('anon', 'public.compute_slit_course_board(text,integer)', 'execute'),
+--          has_table_privilege('anon', 'public.slit_course_board_cache', 'insert');  -> false, false
+--
+-- 適用の後: 書き手の PR（毎晩の Cron と過去分の CLI が作り直す）を、上の確かめの後にマージする（先に本番に出ると毎回 error）
+--
+-- 戻し: db-draft wt-all-venues-board §7-7（書き手を戻した版が本番に出た後に当てる）
+--
+-- 検証: scripts/maintenance の verify-slit-course-board-cache-migration.js（PGlite、本番には接続しない）
+
+SET LOCAL lock_timeout = '10s';
+SET LOCAL statement_timeout = '60s';
+
+CREATE TABLE IF NOT EXISTS public.slit_course_board_cache (
+  board_class  text        NOT NULL CHECK (board_class IN ('all', 'A1', 'A2', 'B')),
+  period       text        NOT NULL CHECK (period IN ('90', '365', 'all')),
+  payload      jsonb       NOT NULL,
+  source_to    date,
+  refreshed_at timestamptz NOT NULL,
+  PRIMARY KEY (board_class, period)
+);
+
+ALTER TABLE public.slit_course_board_cache ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS slit_course_board_cache_read ON public.slit_course_board_cache;
+CREATE POLICY slit_course_board_cache_read ON public.slit_course_board_cache FOR SELECT TO anon, authenticated USING (true);
+REVOKE ALL ON public.slit_course_board_cache FROM anon, authenticated;
+GRANT SELECT ON public.slit_course_board_cache TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.slit_course_board_cache TO service_role;
+
+-- 226 の get_slit_course_board の本体をそのまま（関数名と例外の文の頭だけ変える）
+CREATE OR REPLACE FUNCTION public.compute_slit_course_board(p_class text, p_days integer)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_classes text[];
+  v_to date;
+  v_from date;
+  v_result jsonb;
+BEGIN
+  v_classes := CASE p_class
+    WHEN 'all' THEN ARRAY['A1','A2','B1','B2','none']
+    WHEN 'A1' THEN ARRAY['A1']
+    WHEN 'A2' THEN ARRAY['A2']
+    WHEN 'B'  THEN ARRAY['B1','B2']
+    ELSE NULL END;
+  IF v_classes IS NULL THEN
+    RAISE EXCEPTION 'compute_slit_course_board: p_class は all・A1・A2・B のどれか（%）', p_class;
+  END IF;
+  IF p_days IS NOT NULL AND p_days NOT IN (90, 365) THEN
+    RAISE EXCEPTION 'compute_slit_course_board: p_days は 90・365・NULL（全期間）のどれか（%）', p_days;
+  END IF;
+  SELECT max(race_date) INTO v_to FROM public.slit_course_days;
+  IF v_to IS NULL THEN
+    RETURN jsonb_build_object('window_from', NULL, 'window_to', NULL, 'days_expected', 0, 'days_counted', 0, 'days_inconsistent', 0, 'venue_days', 0,
+                              'rule_versions', '[]'::jsonb, 'forms', '[]'::jsonb);
+  END IF;
+  v_from := CASE WHEN p_days IS NULL THEN (SELECT min(race_date) FROM public.slit_course_days) ELSE v_to - (p_days - 1) END;
+  WITH d AS (  -- 日ごと。全会場の races_judged の和が、全国の all 行の和と合う日だけ数える
+    SELECT s.race_date, count(*) AS venues, sum(s.races_judged) AS judged, min(s.rule_version) AS vmin, max(s.rule_version) AS vmax,
+           COALESCE((SELECT sum(c.races) FROM public.slit_course_daily c WHERE c.race_date = s.race_date AND c.form = 'all'), 0) AS n_all
+      FROM public.slit_course_days s
+     WHERE s.race_date BETWEEN v_from AND v_to
+     GROUP BY s.race_date
+  ), good AS (
+    SELECT race_date, venues FROM d WHERE n_all = judged
+  ), cells AS (
+    SELECT c.form, k.course, sum(c.races)::bigint AS races,
+           sum(k.f)::bigint AS first_count, sum(k.t2)::bigint AS top2_count, sum(k.t3)::bigint AS top3_count
+      FROM public.slit_course_daily c
+      JOIN good g ON g.race_date = c.race_date
+      CROSS JOIN LATERAL (VALUES
+        (1, c.first_c1, c.top2_c1, c.top3_c1), (2, c.first_c2, c.top2_c2, c.top3_c2),
+        (3, c.first_c3, c.top2_c3, c.top3_c3), (4, c.first_c4, c.top2_c4, c.top3_c4),
+        (5, c.first_c5, c.top2_c5, c.top3_c5), (6, c.first_c6, c.top2_c6, c.top3_c6)
+      ) AS k(course, f, t2, t3)
+     WHERE c.boat1_class = ANY (v_classes) AND c.race_date BETWEEN v_from AND v_to
+     GROUP BY c.form, k.course
+  ), by_form AS (
+    SELECT form, max(races) AS races,
+           jsonb_agg(first_count ORDER BY course) AS first, jsonb_agg(top2_count ORDER BY course) AS top2,
+           jsonb_agg(top3_count ORDER BY course) AS top3
+      FROM cells GROUP BY form
+  )
+  SELECT jsonb_build_object(
+    'window_from', v_from,
+    'window_to', v_to,
+    'days_expected', (v_to - v_from + 1),
+    'days_counted', (SELECT count(*) FROM good),
+    'days_inconsistent', (SELECT count(*) FROM d) - (SELECT count(*) FROM good),
+    'venue_days', COALESCE((SELECT sum(venues) FROM good), 0),
+    'rule_versions', COALESCE((SELECT jsonb_agg(DISTINCT v) FROM (SELECT vmin AS v FROM d UNION SELECT vmax FROM d) x), '[]'::jsonb),
+    'forms', COALESCE((SELECT jsonb_agg(jsonb_build_object('form', form, 'races', races, 'first', first, 'top2', top2, 'top3', top3)
+                                         ORDER BY form) FROM by_form), '[]'::jsonb))
+    INTO v_result;
+  RETURN v_result;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.compute_slit_course_board(text, integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.compute_slit_course_board(text, integer) FROM anon;
+REVOKE ALL ON FUNCTION public.compute_slit_course_board(text, integer) FROM authenticated;
+GRANT EXECUTE ON FUNCTION public.compute_slit_course_board(text, integer) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.get_slit_course_board(p_class text, p_days integer)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  v_classes text[];
+  v_result jsonb;
+BEGIN
+  -- 引数の検査は 226 と同じ（画面の組み合わせを固定する）
+  v_classes := CASE p_class
+    WHEN 'all' THEN ARRAY['A1','A2','B1','B2','none']
+    WHEN 'A1' THEN ARRAY['A1']
+    WHEN 'A2' THEN ARRAY['A2']
+    WHEN 'B'  THEN ARRAY['B1','B2']
+    ELSE NULL END;
+  IF v_classes IS NULL THEN
+    RAISE EXCEPTION 'get_slit_course_board: p_class は all・A1・A2・B のどれか（%）', p_class;
+  END IF;
+  IF p_days IS NOT NULL AND p_days NOT IN (90, 365) THEN
+    RAISE EXCEPTION 'get_slit_course_board: p_days は 90・365・NULL（全期間）のどれか（%）', p_days;
+  END IF;
+  SELECT payload INTO v_result FROM public.slit_course_board_cache
+   WHERE board_class = p_class AND period = COALESCE(p_days::text, 'all');
+  IF v_result IS NULL THEN
+    -- まだ作っていない。その場で集計せず、226 の「まだ数えていない」の形を返す（画面は「集計の準備中」を出し、キャッシュしない）
+    RETURN jsonb_build_object('window_from', NULL, 'window_to', NULL, 'days_expected', 0, 'days_counted', 0, 'days_inconsistent', 0, 'venue_days', 0,
+                              'rule_versions', '[]'::jsonb, 'forms', '[]'::jsonb);
+  END IF;
+  RETURN v_result;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.get_slit_course_board(text, integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_slit_course_board(text, integer) TO anon;
+GRANT EXECUTE ON FUNCTION public.get_slit_course_board(text, integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.get_slit_course_board(text, integer) TO service_role;
+
+-- 12行を1回作る（以後は毎晩の書き手が作り直す）
+INSERT INTO public.slit_course_board_cache (board_class, period, payload, source_to, refreshed_at)
+SELECT c.board_class, p.period, b.payload, (b.payload->>'window_to')::date, now()
+  FROM (VALUES ('all'), ('A1'), ('A2'), ('B')) AS c(board_class)
+ CROSS JOIN (VALUES ('90', 90), ('365', 365), ('all', NULL::integer)) AS p(period, days)
+ CROSS JOIN LATERAL (SELECT public.compute_slit_course_board(c.board_class, p.days) AS payload) AS b
+ON CONFLICT (board_class, period) DO UPDATE
+   SET payload = excluded.payload, source_to = excluded.source_to, refreshed_at = excluded.refreshed_at;
+
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM public.slit_course_board_cache) <> 12 THEN
+    RAISE EXCEPTION 'slit_course_board_cache が12行でない（%）', (SELECT count(*) FROM public.slit_course_board_cache);
+  END IF;
+END;
+$$;
+```
+
+### 7-10. 戻しの SQL の全文（書き手を戻した版が本番に出た後に当てる）
+`get_slit_course_board` を 226 の本体に戻す。本文は `docs/db-migration/226_slit_course_daily.sql` の `CREATE OR REPLACE FUNCTION public.get_slit_course_board` から `$$;` までと、その後の `REVOKE`・`GRANT` の4行を**そのまま**当てる（写しを2つ持たないため、ここに本文を重ねない）。続けて:
+
+```sql
+BEGIN;
+SET LOCAL lock_timeout = '10s';
+-- ここに 226 の get_slit_course_board の CREATE OR REPLACE と、REVOKE・GRANT の4行をそのまま入れる
+DROP FUNCTION IF EXISTS public.compute_slit_course_board(text, integer);
+DROP TABLE IF EXISTS public.slit_course_board_cache;
+COMMIT;
+```
+- 戻した後の確かめ: `SELECT to_regclass('public.slit_course_board_cache'), to_regprocedure('public.compute_slit_course_board(text,integer)');` が NULL, NULL、`SELECT public.get_slit_course_board('all', 90)` が forms の入った jsonb（匿名の集計に戻る）
