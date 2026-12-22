@@ -6,7 +6,7 @@ import { buildContainerStyle, buildToastStyle } from "./ToastViewLogic.js";
 /**
  * @param {{message: string, type?: "success"|"error", visible: boolean,
  *   action?: {label: string, onClick: () => void}|null,
- *   onClose?: () => void, onHold?: () => void, onRelease?: () => void, closeLabel?: string}} props
+ *   onClose?: () => void, onHold?: () => void, onRelease?: () => void, closeLabel?: string, corner?: boolean}} props
  */
 export default function Toast({
   message,
@@ -17,11 +17,12 @@ export default function Toast({
   onHold,
   onRelease,
   closeLabel = "Close",
+  corner = false,
 }) {
   const isError = type === "error";
 
   return (
-    <div style={buildContainerStyle(action)}>
+    <div style={buildContainerStyle(action, corner)}>
       <AnimatePresence>
         {visible && (
           <motion.div

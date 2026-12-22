@@ -9,6 +9,7 @@ import MyAddSheet from "../components/my/MyAddSheet.jsx";
 import MyPartFrame from "../components/my/MyPartFrame.jsx";
 import MyVenueTrendTodayPart from "../components/my/MyVenueTrendToday.jsx";
 import MyRaceBoard, { MyBoardTabs } from "../components/my/MyRaceBoard.jsx";
+import { useMinWidth } from "../hooks/useMinWidth.js";
 import { useMyTabs } from "../hooks/useMyTabs.js";
 import {
   MyFavoriteRunsPart, MyFormRankingPart, MyGradeRacesTodayPart, MyTodayInCautionPart, MyUpcomingDeadlinePart,
@@ -240,6 +241,7 @@ export default function MyDashboard() {
   const { t } = useTranslation();
   const layout = useIndicatorLayout(MY_SCENE, MY_CATALOG);
   const toastApi = useToast();
+  const pcGrid = useMinWidth(1200); // 格子の幅。知らせは左下の角へ寄せ、中央に出して下の段のパネルの中身を隠さない
   const { toast, showToast, hide, hold, release } = toastApi;
   const { status, items } = layout;
   const raceEditable = EDITABLE.has(useIndicatorLayout(MY_RACE_SCENE, MY_RACE_CATALOG).status);
@@ -308,7 +310,7 @@ export default function MyDashboard() {
             onAdd={(item, keepOpen) => addPart(item, () => !keepOpen && setSheet(null))} />
         )}
         <p className="my-dashboard__age">{t("home.aiIntro.ageNotice")}</p>
-        {createPortal(<Toast {...toast} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
+        {createPortal(<Toast {...toast} corner={pcGrid} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
       </div>
     </>
   );

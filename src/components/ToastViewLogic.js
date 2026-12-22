@@ -2,7 +2,9 @@
 // 静的に行う。motion.div自身にanimate/exitでyを動かすと、framer-motionが
 // transformプロパティを自前生成の値で丸ごと上書きするため、同じstyleに
 // 書いたtranslateXは反映されない（実機検証で中央からズレる現象を確認）
-export function buildContainerStyle(action) {
+// corner: 画面の左下の角へ寄せる（/my の PC の格子。中央だと下の段のパネルの中身に重なる）。左下は右下の「ご意見」ボタンとも重ならない
+export function buildContainerStyle(action, corner = false) {
+  if (corner) return { position: "fixed", bottom: "16px", left: "16px", zIndex: 1600, width: "max-content", maxWidth: "min(360px, calc(100vw - 32px))" };
   return {
     position: "fixed",
     bottom: action ? "92px" : "24px",
