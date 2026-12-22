@@ -27,10 +27,12 @@ test("モーターの切り替え: 見出しは訳された名で、押した率
   await expect(two).toHaveAttribute("aria-pressed", "true");
   await expect(part.getByTestId("my-race-motor-top2")).toBeVisible();
   await expect(part.locator(".mtc-chart")).toBeVisible({ timeout: 30000 });
+  await expect(part.locator(".mtc-tag")).toHaveText("2連率 公式");
   await three.click();
   await expect(three).toHaveAttribute("aria-pressed", "true");
   await expect(two).toHaveAttribute("aria-pressed", "false");
   await expect(part.getByTestId("my-race-motor-top3")).toBeVisible();
+  await expect(part.locator(".mtc-tag")).toHaveText("3連率 公式");
   await expect(part.getByTestId("my-race-motor-top2")).toHaveCount(0);
   const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).items[0], KEY);
   expect(saved).toMatchObject({ card: "myRace.motor.trend", view: "top3Rate" });
