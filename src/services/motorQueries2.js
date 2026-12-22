@@ -271,7 +271,7 @@ export async function getRaceMotorFreshness(raceId, venueCode, rows) {
   let failed = false;
   let generationStart = null;
   try {
-    generationStart = await getMotorGenerationStart(venueCode);
+    generationStart = await getMotorGenerationStart(venueCode, raceDate);
   } catch (err) {
     console.error("モーター使用開始日の取得に失敗:", err.message);
     failed = true;

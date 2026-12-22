@@ -5,7 +5,7 @@ import { getTodayJST } from "../utils/dateUtils.js";
 import { supabase } from "./supabaseClient";
 import { shiftDate } from "../utils/pretestRows.js";
 import { meetStartFromRows } from "../utils/meetGrouping";
-import { currentMotorGenerationStart } from "../utils/motorGeneration";
+import { motorGenerationStartForRace } from "../pure/motorGenerationForRace.js";
 import { motorWindowFrom } from "../utils/motorPowerIndex.js";
 import {
   chunkArray,
@@ -168,25 +168,27 @@ export function getRacesForVenueSince(
  * 行が無い会場・匿名に権限が無い場合（マイグレーション104が外された場合）は null
  * （＝世代が分からない）。それ以外の取得エラーは例外にする（呼び出し側で
  * 「取得失敗」と「世代不明」を出し分けるため）
+ * date（YYYY-MM-DD か race_id）を渡すと、その日以前で最新の開始日（BOA-1776。過去の日が
+ * 入替の後の開始日と逆転しない）。省略は最新。履歴は会場ごとに保存し、日付では分けない
  * @returns {Promise<string|null>} YYYY-MM-DD
  */
-export async function getMotorGenerationStart(venueCode) {
+export async function getMotorGenerationStart(venueCode, date = null) {
   const cached = await withCache(
-    `motor-generation-start-${venueCode}`,
+    `motor-start-dates-${venueCode}`,
     async () => {
       try {
         const { data } = await supabase
           .from("venue_motor_start_dates")
           .select("start_date")
           .eq("venue_code", venueCode);
-        return { generationStart: currentMotorGenerationStart(data) };
+        return { rows: data ?? [] };
       } catch (err) {
-        if (isPermissionDeniedError(err)) return { generationStart: null };
+        if (isPermissionDeniedError(err)) return { rows: [] };
         throw err;
       }
     },
   );
-  return cached.generationStart;
+  return motorGenerationStartForRace(cached.rows, date);
 }
 
 /**
@@ -254,7 +256,10 @@ export async function isAllOfficialMotorRateZero(venueCode, date) {
  * @returns {Promise<{since:string|null, generationStart:string|null, clippedByGeneration:boolean}>}
  */
 export async function motorWindowStart(venueCode, days, beforeRaceId = null) {
-  const generationStart = await getMotorGenerationStart(venueCode);
+  const generationStart = await getMotorGenerationStart(
+    venueCode,
+    beforeRaceId,
+  );
   // 期間の計算は src/utils/motorPowerIndex.js（BOA-1245。龍神ボート番付と共有するため手を加えずに移した）
   return motorWindowFrom(
     generationStart,
