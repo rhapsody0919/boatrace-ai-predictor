@@ -10,7 +10,7 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3943 |
+| 読んだファイル | 3946 |
 | 読み書きのあるファイル | 383 |
 | 表の読み手（箇所） | 1126 |
 | 表の書き手（箇所） | 226 |
@@ -89,8 +89,8 @@
 | [races](#t-races) | table | anon 可 | 172 | 18 | claim_scrape_slots, claim_scrape_slots_by_offset, compute_nige_second_by_course ほか24 |  | exhibition, kfile_sync, race_info ほか4 |  |
 | [raw_snapshots](#t-raw_snapshots) | table | service だけ | 0 | 1 |  |  | fan_period |  |
 | [rule_applications](#t-rule_applications) | table | service だけ | 1 | 2 |  |  |  |  |
-| [scrape_job_state](#t-scrape_job_state) | table | service だけ | 15 | 15 |  | scrape_breaker_open | analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition ほか62 |  |
-| [scrape_slots](#t-scrape_slots) | table | service だけ | 11 | 9 | claim_scrape_slots, claim_scrape_slots_by_offset | claim_scrape_slots, claim_scrape_slots_by_offset, ensure_scrape_slots | analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition ほか62 |  |
+| [scrape_job_state](#t-scrape_job_state) | table | service だけ | 15 | 15 |  | scrape_breaker_open | analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition ほか63 |  |
+| [scrape_slots](#t-scrape_slots) | table | service だけ | 11 | 9 | claim_scrape_slots, claim_scrape_slots_by_offset | claim_scrape_slots, claim_scrape_slots_by_offset, ensure_scrape_slots | analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition ほか63 |  |
 | [sns_approvers](#t-sns_approvers) | table | service だけ | 2 | 0 | approve_sns_x_send |  |  |  |
 | [sns_auto_send_control](#t-sns_auto_send_control) | table | service だけ | 18 | 0 | approve_sns_x_send, transition_sns_send_139, transition_sns_x_send |  |  |  |
 | [sns_auto_send_incidents](#t-sns_auto_send_incidents) | table | service だけ | 0 | 0 |  |  |  |  |
@@ -271,6 +271,7 @@
 | raceresult_backfill | api/cron/raceresult-backfill.js | 37 | backfill_progress, kb_archive_extra, race_entries, race_result_weather, scrape_job_state, scrape_slots |
 | races_init | api/cron/races-init.js | 65 | exhibition_data, predictions, race_conditions, race_entries, races, scrape_job_state, scrape_slots |
 | release_dispatch | api/cron/release-dispatch.js | 28 | scrape_job_state, scrape_slots |
+| release_pre_e2e | api/cron/release-pre-e2e.js | 29 | scrape_job_state, scrape_slots |
 | result | api/cron/result.js | 51 | predictions, race_conditions, race_payouts, race_results, race_start_timings, races, scrape_job_state, scrape_slots |
 | result_catchup | api/cron/result-catchup.js | 51 | predictions, race_conditions, race_payouts, race_results, race_start_timings, races, scrape_job_state, scrape_slots |
 | scrape-cleanup | api/cron/scrape-cleanup.js | 24 | scrape_job_state, scrape_slots |
@@ -1798,7 +1799,7 @@
 
 - 権限: service だけ（anon: なし / authenticated: なし、RLS 有効）
 - 本体で書く RPC: scrape_breaker_open
-- 取得のジョブ: analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition, beforeinfo_backfill, boatcast_motor_start, boatcast_oriten, boatcast_oriten_backfill, comment_rank_raw, course_daily_counts, daily_reconcile, data_health, data_health_morning, db_apply_dispatch, e2e_rerecord_dispatch, entry_course_stats, eve_deadlines, eve_deadlines_reconcile, exhibition, fan_period, in_caution_dispatch, in_caution_health, in_caution_today_health, indexnow_submit, key_canary_dispatch, kfile_sync, morning_digest, motor_pretest, odds, odds_final, outcome_distribution_update, outer_alert_dispatch, outer_alert_live, page_html_purge, pcexpect, pit_reports, point_rank, popularity_finish_distribution, pseudo, race_facts_main, race_info, race_notices, race_series, race_status, racelist_backfill, racer_boat_return_baseline, racer_career_main, racer_course_technique_stats, racer_news, racer_profiles, racer_recent_form, racer_st_ranking, raceresult_backfill, races_init, release_dispatch, result, result_catchup, scrape-cleanup, scrape-monitor, slit_course_daily, sns_auto_plan, sns_daily, sns_metrics, sns_send, tide_table, venue_motor_stats
+- 取得のジョブ: analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition, beforeinfo_backfill, boatcast_motor_start, boatcast_oriten, boatcast_oriten_backfill, comment_rank_raw, course_daily_counts, daily_reconcile, data_health, data_health_morning, db_apply_dispatch, e2e_rerecord_dispatch, entry_course_stats, eve_deadlines, eve_deadlines_reconcile, exhibition, fan_period, in_caution_dispatch, in_caution_health, in_caution_today_health, indexnow_submit, key_canary_dispatch, kfile_sync, morning_digest, motor_pretest, odds, odds_final, outcome_distribution_update, outer_alert_dispatch, outer_alert_live, page_html_purge, pcexpect, pit_reports, point_rank, popularity_finish_distribution, pseudo, race_facts_main, race_info, race_notices, race_series, race_status, racelist_backfill, racer_boat_return_baseline, racer_career_main, racer_course_technique_stats, racer_news, racer_profiles, racer_recent_form, racer_st_ranking, raceresult_backfill, races_init, release_dispatch, release_pre_e2e, result, result_catchup, scrape-cleanup, scrape-monitor, slit_course_daily, sns_auto_plan, sns_daily, sns_metrics, sns_send, tide_table, venue_motor_stats
 - 読み手（15）: 
   - `scripts/lib/commentRankRawJob.js:61` select [job, last_target_date, mode]
   - `scripts/lib/dataHealth/job.js:98` select [job, last_report]
@@ -1838,7 +1839,7 @@
 - 権限: service だけ（anon: なし / authenticated: なし、RLS 有効）
 - 本体で読む RPC: claim_scrape_slots, claim_scrape_slots_by_offset
 - 本体で書く RPC: claim_scrape_slots, claim_scrape_slots_by_offset, ensure_scrape_slots
-- 取得のジョブ: analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition, beforeinfo_backfill, boatcast_motor_start, boatcast_oriten, boatcast_oriten_backfill, comment_rank_raw, course_daily_counts, daily_reconcile, data_health, data_health_morning, db_apply_dispatch, e2e_rerecord_dispatch, entry_course_stats, eve_deadlines, eve_deadlines_reconcile, exhibition, fan_period, in_caution_dispatch, in_caution_health, in_caution_today_health, indexnow_submit, key_canary_dispatch, kfile_sync, morning_digest, motor_pretest, odds, odds_final, outcome_distribution_update, outer_alert_dispatch, outer_alert_live, page_html_purge, pcexpect, pit_reports, point_rank, popularity_finish_distribution, pseudo, race_facts_main, race_info, race_notices, race_series, race_status, racelist_backfill, racer_boat_return_baseline, racer_career_main, racer_course_technique_stats, racer_news, racer_profiles, racer_recent_form, racer_st_ranking, raceresult_backfill, races_init, release_dispatch, result, result_catchup, scrape-cleanup, scrape-monitor, slit_course_daily, sns_auto_plan, sns_daily, sns_metrics, sns_send, tide_table, venue_motor_stats
+- 取得のジョブ: analogy_dispatch_morning, analogy_dispatch_train, analogy_v16_exhibition, beforeinfo_backfill, boatcast_motor_start, boatcast_oriten, boatcast_oriten_backfill, comment_rank_raw, course_daily_counts, daily_reconcile, data_health, data_health_morning, db_apply_dispatch, e2e_rerecord_dispatch, entry_course_stats, eve_deadlines, eve_deadlines_reconcile, exhibition, fan_period, in_caution_dispatch, in_caution_health, in_caution_today_health, indexnow_submit, key_canary_dispatch, kfile_sync, morning_digest, motor_pretest, odds, odds_final, outcome_distribution_update, outer_alert_dispatch, outer_alert_live, page_html_purge, pcexpect, pit_reports, point_rank, popularity_finish_distribution, pseudo, race_facts_main, race_info, race_notices, race_series, race_status, racelist_backfill, racer_boat_return_baseline, racer_career_main, racer_course_technique_stats, racer_news, racer_profiles, racer_recent_form, racer_st_ranking, raceresult_backfill, races_init, release_dispatch, release_pre_e2e, result, result_catchup, scrape-cleanup, scrape-monitor, slit_course_daily, sns_auto_plan, sns_daily, sns_metrics, sns_send, tide_table, venue_motor_stats
 - 読み手（11）: 
   - `scripts/lib/boatcast/oritenJob.js:253` select [job, outcome, race_date, race_id, status]
   - `scripts/lib/boatcast/oritenJobParts.js:172` select [job, race_date, race_id]

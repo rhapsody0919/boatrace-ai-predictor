@@ -5,7 +5,7 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3943,
+    "sourceFiles": 3946,
     "filesWithAccess": 383,
     "tableReaders": 1126,
     "tableWriters": 226,
@@ -19898,6 +19898,7 @@
         "raceresult_backfill",
         "races_init",
         "release_dispatch",
+        "release_pre_e2e",
         "result",
         "result_catchup",
         "scrape-cleanup",
@@ -20480,6 +20481,7 @@
         "raceresult_backfill",
         "races_init",
         "release_dispatch",
+        "release_pre_e2e",
         "result",
         "result_catchup",
         "scrape-cleanup",
@@ -31535,6 +31537,28 @@
       "job": "release_dispatch",
       "entry": "api/cron/release-dispatch.js",
       "reachableFiles": 28,
+      "writes": {
+        "scrape_job_state": [
+          "scripts/lib/scrapeJobs/storeBreaker.js:130",
+          "scripts/lib/scrapeJobs/storeBreaker.js:166",
+          "scripts/lib/scrapeJobs/storeBreaker.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:110",
+          "scripts/lib/scrapeJobs/storeParts.js:51",
+          "scripts/lib/scrapeJobs/storeParts.js:59",
+          "scripts/lib/scrapeJobs/storeParts.js:78",
+          "scripts/lib/scrapeJobs/storeParts.js:84",
+          "scripts/lib/scrapeJobs/storeParts.js:96"
+        ],
+        "scrape_slots": [
+          "scripts/lib/scrapeJobs/storeParts.js:206",
+          "scripts/lib/scrapeJobs/storeParts.js:242"
+        ]
+      }
+    },
+    {
+      "job": "release_pre_e2e",
+      "entry": "api/cron/release-pre-e2e.js",
+      "reachableFiles": 29,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
