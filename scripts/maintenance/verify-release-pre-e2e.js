@@ -12,6 +12,8 @@ import {
 } from "../lib/releasePreE2e.js";
 import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
 import { cronWiring } from "./verifyData/cronWiring.js";
+import { runScrapeJob } from "../lib/scrapeJobs/cronWrapper.js";
+import { createMemoryStore } from "../lib/scrapeJobs/testing/memoryStore.js";
 import vercelConfig from "../../vercel.json" with { type: "json" };
 
 const SHA = "a".repeat(40);
@@ -103,6 +105,32 @@ const dispatches = (calls) => calls.filter((c) => c.method === "POST");
     env: {},
   })(live);
   assert.equal(noToken.outcome, "error");
+}
+
+// 共通ラッパ（runScrapeJob）の上で: 行が無い（off）は起こさず run も呼ばない、shadow は起こさない、live は1回起こす
+{
+  const runJob = async (rows) => {
+    const f = fakeFetch();
+    const store = createMemoryStore({ rows });
+    const out = await runScrapeJob({
+      job: "release_pre_e2e",
+      store,
+      run: createReleasePreE2eRun({ fetchImpl: f.impl, env }),
+      now: () => new Date("2026-12-22T01:45:00Z"),
+      worker: "w-test",
+      modeGated: true,
+    });
+    return { out, calls: f.calls };
+  };
+  const off = await runJob({});
+  assert.equal(off.out.body?.skipped ?? off.out.skipped, "mode_off");
+  assert.equal(off.calls.length, 0, "off は master も読まない");
+  const row = (mode) => ({ release_pre_e2e: { job: "release_pre_e2e", mode } });
+  const shadow = await runJob(row("shadow"));
+  assert.equal(dispatches(shadow.calls).length, 0, "shadow は起こさない");
+  assert.ok(shadow.calls.length > 0, "shadow でも master の先は読む");
+  const live = await runJob(row("live"));
+  assert.equal(dispatches(live.calls).length, 1, "live は1回起こす");
 }
 
 // 配線: レジストリ・api/cron・vercel.json（release-dispatch の各定時の60分前）
