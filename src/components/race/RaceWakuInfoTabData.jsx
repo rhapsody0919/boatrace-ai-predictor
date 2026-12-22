@@ -254,8 +254,8 @@ export function deriveCellView({
 
   // 帯の見出し。押した行の条件と、実際に並んだ走数を入れる（BOA-604）。以前は行によらず
   // 「◯コースから出走した直近10走」のままで、「当地」で1走しか無くても10走と書いていた。
-  // 「今期」の行は公式の期区分ではない（当社データの全期間）ので、期間をそのまま書く
-  // （基本情報タブの periodCaveat・#973 と同じ「2025年12月以降」）
+  // 「全期間」の行は当社データの全期間なので、期間をそのまま書く（「2025年12月以降」、#973）。
+  // 今期・前の期は公式と同じ区切りの算出期（period-units）
   const recentHeading = shownCell
     ? t("wakuInfo.recentFinishesNoteScoped", {
         scope: t(`wakuInfo.recentScope.${shownCell.rowKey}`),

@@ -30,12 +30,13 @@ export const GRID_COURSES = [1, 2, 3, 4, 5, 6];
 
 /**
  * グリッドの行（期間・条件）。`filterRecords` に渡す絞り込み条件の組。
- * screens.md §3.1.1 の「今期/3ヶ月/1ヶ月/当地/一般戦/SG・G1」に対応する。
+ * 期間は「今期／前の期／全期間」（docs/design/period-units/spec.md §4、オーナー 2026-12-22）。
+ * 直近3ヶ月・1ヶ月は外した（1コース数走で偶然で動く）。期はレースの日で決まる（now）
  */
 export const GRID_ROWS = [
+  { key: "term", scope: "national", grade: "all", period: "term" },
+  { key: "prevTerm", scope: "national", grade: "all", period: "prevTerm" },
   { key: "current", scope: "national", grade: "all", period: "current" },
-  { key: "last3m", scope: "national", grade: "all", period: "last3m" },
-  { key: "last1m", scope: "national", grade: "all", period: "last1m" },
   { key: "local", scope: "local", grade: "all", period: "current" },
   { key: "ippan", scope: "national", grade: "ippan", period: "current" },
   { key: "sgg1", scope: "national", grade: "sgg1", period: "current" },
@@ -46,7 +47,7 @@ export const GRID_ROWS = [
  *
  * @param {Array<Object>} records `getRacerScopedRaceStats` の戻り値
  * @param {{venueCode: number|null, metric: "winRate"|"top2Rate"|"top3Rate", now?: Date}} options
- *   `now` は「直近3ヶ月・直近1ヶ月」の起点。過去のレースではそのレースの日を渡す
+ *   `now` は今期・前の期の区切りの基準の日。過去のレースではそのレースの日を渡す
  *   （BOA-603。省略すると今日。今日を起点にすると、過去のレースで期間がずれる）
  * @returns {Array<{key: string, cells: Array<{course: number, value: number|null, n: number}>}>}
  *   n=0 のセルは value=null（画面は「—」を出す）
@@ -84,7 +85,7 @@ export function buildCourseGrid(records, { venueCode, metric, now }) {
  *
  * @param {Array<Object>} records `getRacerScopedRaceStats` の戻り値
  * @param {{venueCode: number|null, rowKey: string, course: number, count?: number, now?: Date}} options
- *   `now` は「直近3ヶ月・直近1ヶ月」の起点。過去のレースではそのレースの日を渡す
+ *   `now` は今期・前の期の区切りの基準の日。過去のレースではそのレースの日を渡す
  *   （BOA-603。省略すると今日。今日を起点にすると、過去のレースで期間がずれる）
  * @returns {Array<Object>} 古い順（左が古い）。`RecentRunsBar` が左に「古い」、右に
  *   「新しい」と書くのと、今節の推移（左が古い）に向きをそろえる。以前は新しい順を
@@ -136,7 +137,7 @@ export const compactCount = (n, lang) =>
  *
  * @param {Array<Object>} records `getRacerScopedRaceStats` の戻り値
  * @param {{venueCode: number|null, course: number, now?: Date}} options
- *   `now` は「直近3ヶ月・直近1ヶ月」の起点。過去のレースではそのレースの日を渡す
+ *   `now` は今期・前の期の区切りの基準の日。過去のレースではそのレースの日を渡す
  *   （BOA-603。省略すると今日。今日を起点にすると、過去のレースで期間がずれる）
  * @returns {Array<{key: string, metrics: Record<string, number|null>, n: number}>}
  */

@@ -1077,6 +1077,8 @@
     "gridSubtitle": "Based on the course actually taken. Tap a cell to see the last 10 starts from that course",
     "gridCaveat": "Course means the lane actually taken at the start, not the boat number. Races without this data are excluded",
     "gridRows": {
+      "term": "Current term",
+      "prevTerm": "Previous term",
       "current": "All time",
       "last3m": "Last 3 months",
       "last1m": "Last month",
@@ -1115,6 +1117,8 @@
       "hint": "Tap a cell to see that run's venue, race and stage"
     },
     "recentScope": {
+      "term": "in the current term",
+      "prevTerm": "in the previous term",
       "current": "since Dec 2025",
       "last3m": "in the last 3 months",
       "last1m": "in the last month",

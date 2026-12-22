@@ -34,7 +34,7 @@ function DetailCard({ t, players, selectedPlayer, onFocusBoat, children }) {
       </h3>
       <p className="rwit-note">
         {t("wakuInfo.note")}
-        {/* 操作の案内と直近3ヶ月・1ヶ月の数え方は「?」へ（オーナー 2026-12-15。期間の骨子は上に残す） */}
+        {/* 操作の案内と今期・前の期の区切りは「?」へ（オーナー 2026-12-15。期間の骨子は上に残す） */}
         <TermHintButton
           termKey="wakuInfoNote"
           explanation={t("wakuInfo.noteMore")}
