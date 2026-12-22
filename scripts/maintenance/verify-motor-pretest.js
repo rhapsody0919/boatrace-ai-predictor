@@ -368,9 +368,9 @@ await runMotorPretestScenes5({ out, check, show, same });
   const vercel = JSON.parse(
     fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"),
   );
-  const crons = vercel.crons.filter(
-    (c) => c.path === "/api/cron/motor-pretest",
-  );
+  const crons = perHour(vercel.crons)
+    .filter((c) => c.path === "/api/cron/motor-pretest")
+    .sort((a, b) => utcMinutes(a.schedule) - utcMinutes(b.schedule));
   const jstMinutes = (schedule) => {
     const [min, hour] = schedule.split(" ");
     return ((Number(hour) + 9) % 24) * 60 + Number(min);
@@ -419,3 +419,15 @@ if (failures > 0) {
 
 // ---- 後半の場面（verifyData/motor-pretest-scenes-5.js） ----
 runMotorPretestScenes6({ out, check, show, same });
+
+// vercel.json は時だけ違う cron を時のカンマで1行にまとめている。ここでは1時1行へ戻して比べ、期待は変えない（BOA-1777）
+function utcMinutes(schedule) {
+  const [min, hour] = schedule.split(" ");
+  return Number(hour) * 60 + Number(min);
+}
+function perHour(crons) {
+  return crons.flatMap((c) => {
+    const [min, hours, ...rest] = c.schedule.split(" ");
+    return hours.split(",").map((h) => ({ ...c, schedule: [min, h, ...rest].join(" ") }));
+  });
+}

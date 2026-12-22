@@ -328,7 +328,7 @@ const run = (f, env = ENV) =>
     "(e) api/cron/analogy-dispatch-morning.js: maxDuration がレジストリと一致し、モードのゲートを掛ける",
     JSON.stringify(w),
   );
-  const crons = vercel.crons
+  const crons = perHour(vercel.crons)
     .filter((c) => c.path === "/api/cron/analogy-dispatch-morning")
     .map((c) => c.schedule);
   check(
@@ -432,3 +432,10 @@ if (failures > 0) {
 }
 console.log("\n✅ すべての検査が通過");
 
+// vercel.json は時だけ違う cron を時のカンマで1行にまとめている。ここでは1時1行へ戻して比べ、期待は変えない（BOA-1777）
+function perHour(crons) {
+  return crons.flatMap((c) => {
+    const [min, hours, ...rest] = c.schedule.split(" ");
+    return hours.split(",").map((h) => ({ ...c, schedule: [min, h, ...rest].join(" ") }));
+  });
+}
