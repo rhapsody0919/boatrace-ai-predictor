@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
 import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
+import { useMinWidth } from "../../hooks/useMinWidth.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { repackByOrder } from "../../pure/layoutRepack.js";
 import { MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
@@ -65,6 +66,7 @@ const EMPTY_DRAFT = { order: [], removed: [] };
  * （足すは今までどおり押すとすぐ足す。決定までは localStorage に書かない）。PC（1200px 以上）は置き場（pc）で並ぶので ↑↓ は出さない
  */
 function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toastApi }) {
+  const pcGrid = useMinWidth(1200); // 置き場（格子）があるのは 1200px 以上。それ未満では PC の話の案内を出さない
   const { t } = useTranslation();
   const byKey = new Map(items.map((it) => [itemKey(it, catalog), it]));
   const { seq, kept, base, reordered } = analyzeDraft(items, catalog, draft);
@@ -130,7 +132,7 @@ function BoardDraft({ items, kind, catalog, scene, draft, setDraft, onClose, toa
       </ol>
       <span id="my-add-board-key" className="my-add-sheet__sr">{t("myBoard.add.board.gripKey")}</span>
       <p className="my-add-sheet__hint" role={holdHint ? "status" : undefined}>{t(holdHint ? "myBoard.toast.holdHint" : "myBoard.add.board.gripNote")}</p>
-      {reordered && <p className="my-add-sheet__hint" role="status">{t("myBoard.add.board.repackNote")}</p>}
+      {reordered && pcGrid && <p className="my-add-sheet__hint" role="status">{t("myBoard.add.board.repackNote")}</p>}
     </section>
       {summary && (
         <div className="my-add-sheet__bar" role="group">

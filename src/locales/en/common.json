@@ -5670,8 +5670,6 @@
       "fromRace": "From race details ›",
       "board": {
         "title": "Current board order",
-        "up": "Move up",
-        "down": "Move down",
         "remove": "Remove",
         "restore": "Undo",
         "willRemove": "Will remove",
@@ -5686,8 +5684,7 @@
         "grip": "Reorder",
         "gripNote": "Press and hold ⠿ and drag up or down (on PC, just press and drag)",
         "gripKey": "With a keyboard, press Space on ⠿ to grab, then use ↑ ↓ to move",
-        "repackNote": "When you confirm, the board on PC is repacked from the top left in this order. Positions you set by dragging are lost (panel sizes stay the same)",
-        "pcNote": "On PC, reorder on the board itself: drag a panel's ⠿ to where you want it. Resize with the bottom-right corner or ⋯."
+        "repackNote": "When you confirm, the board on PC is repacked from the top left in this order. Positions you set by dragging are lost (panel sizes stay the same)"
       },
       "titleToday": "Add a panel to today's board",
       "openToday": "+ Add a panel",
