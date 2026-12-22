@@ -40,6 +40,8 @@ test("タブの行の＋ パネルで板を開き、中身のある部品だけ�
   await expect(sheet.locator('[data-card^="myRace.course."]')).toHaveCount(5);
   await expect(sheet.locator('[data-card="myRace.before"]')).toBeDisabled();
   await sheet.locator('[data-card="myRace.recent10"]').click();
+  await expect(page.getByRole("dialog")).toBeVisible(); // 選ぶだけでは足さない。帯の「決定」で足す（2026-12-22）
+  await page.getByRole("dialog").getByRole("button", { name: "決定" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await names(page)).toEqual([...DEFAULT, "直近10走の着順"]);
   expect(await stored(page)).toEqual(["myRace.before", "myRace.period.winRate", "myRace.meet.score", "myRace.motor.top2Rate", "myRace.recent10"]);
@@ -99,6 +101,7 @@ test("足せる部品を全部入れると末のボタンは押せず「全部�
     "myRace.nige.loss", "myRace.nige.sim", "myRace.entry.course", "myRace.venue.tendency", "myRace.pit.report", "myRace.meet.rank"]) {
     await plus.click();
     await page.getByRole("dialog").locator(`[data-card="${card}"]`).click();
+    await page.getByRole("dialog").getByRole("button", { name: "決定" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expect(page.getByRole("button", { name: "足せるパネルは全部入っている" })).toBeDisabled();

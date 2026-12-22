@@ -42,6 +42,7 @@ test("置き場を動かした後に部品を足しても、前からの部品�
   const before = await openPlaced(page);
   await page.getByRole("tablist").getByRole("button", { name: "＋ パネル" }).click();
   await page.getByRole("dialog").locator('[data-card="myRace.recent10"]').click();
+  await page.getByRole("dialog").getByRole("button", { name: "決定" }).click();
   await expect(part(page, "直近10走の着順")).toBeVisible();
   expect(await pcs(page)).toEqual(before);
 });
