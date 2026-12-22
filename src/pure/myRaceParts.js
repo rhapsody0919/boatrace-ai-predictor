@@ -20,6 +20,8 @@ export const MY_RACE_CARDS = Object.freeze([
   "myRace.entryTable",
   // 枠別・コース別の切り替え（[1着率｜2連率｜3連率｜平均ST]）。選びは item の view に残る。上の4つは切り替えの無い個別
   "myRace.course.stats",
+  // 期別の切り替え（[勝率｜2連率｜3連率｜平均ST]）。選びは item の view。period の個別の4つは切り替えの無い表
+  "myRace.period.trend",
   "myRace.odds",
   // レース詳細の部品（1号艇のまくられ・差され／逃げシミュレーション／進入の割合・前付け／会場×枠番の傾向／ピットレポート）。足す板から、既定の並びには入れない
   "myRace.nige.loss", "myRace.nige.sim", "myRace.entry.course", "myRace.venue.tendency", "myRace.pit.report",

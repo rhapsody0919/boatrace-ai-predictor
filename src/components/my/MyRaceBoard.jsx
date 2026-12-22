@@ -18,7 +18,7 @@ import MyRaceOdds from "./MyRaceOdds.jsx";
 import { MyEntryRowsButton } from "./MyEntryRowSheet.jsx";
 import { ENTRY_ROW_KEYS, ENTRY_TABLE_CARD, selectedRowKeys } from "../../pure/myEntryRows.js";
 import {
-  MyRaceBeforePart, MyRaceEntryCoursePart, MyRaceNigeLossPart, MyRaceNigeSimPart, MyRacePitReportPart, MyRaceVenueTendencyPart, MyRaceBeforeStartPart, MyRaceBeforeWaterPart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
+  MyRaceBeforePart, MyRaceEntryCoursePart, MyRaceNigeLossPart, MyRaceNigeSimPart, MyRacePitReportPart, MyRaceVenueTendencyPart, MyRaceBeforeStartPart, MyRaceBeforeWaterPart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTrendPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
   MyRaceCourseAvgStPart, MyRaceCourseFirstRatePart, MyRaceCourseStatsPart, MyRaceCourseTop2RatePart, MyRaceCourseTop3RatePart,
   MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
@@ -50,6 +50,7 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.venue.tendency": MyRaceVenueTendencyPart,
   "myRace.pit.report": MyRacePitReportPart,
   "myRace.recent10": MyRaceRecent10Part,
+  "myRace.period.trend": MyRacePeriodTrendPart,
   "myRace.period.winRate": MyRacePeriodWinRatePart,
   "myRace.period.top2Rate": MyRacePeriodTop2RatePart,
   "myRace.period.top3Rate": MyRacePeriodTop3RatePart,
@@ -197,7 +198,7 @@ const ADD_GROUPS = [
   // 出走表は直前の情報でないので、まとまりを分けて頭に置く（ファン評価 12/19 P3、取りまとめ 12/19 案 b）
   { key: "entry", cards: ["myRace.entryTable"] },
   { key: "before", cards: ["myRace.before", "myRace.before.start", "myRace.before.water", "myRace.recent10", "myRace.pit.report"] },
-  { key: "period", cards: ["myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
+  { key: "period", cards: ["myRace.period.trend", "myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
   { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
   { key: "course", cards: ["myRace.course.stats", "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
