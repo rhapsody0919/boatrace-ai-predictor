@@ -74,6 +74,14 @@ const ALLOWED_KEY_REMOVALS = {
     "146 で本体を transition_sns_send_139 に改名（キーは改名先に残る）",
   "transition_sns_x_send.daily_claim_date_changed":
     "146 で本体を transition_sns_send_139 に改名（キーは改名先に残る）",
+  // slit_course_board_cache（db-draft wt-all-venues-board §7）で、226 の get_slit_course_board の本体を
+  // compute_slit_course_board へそのまま移した。get は compute の戻りを毎晩保存した表の1行を返すだけなので、
+  // 5つのキーは get の本文から消えるが戻りには残る（同値は verify-slit-course-board-cache-migration.js が12通りで守る）
+  "get_slit_course_board.form": "本体を compute_slit_course_board へ移した（戻りは保存した compute の戻り）",
+  "get_slit_course_board.races": "本体を compute_slit_course_board へ移した（戻りは保存した compute の戻り）",
+  "get_slit_course_board.first": "本体を compute_slit_course_board へ移した（戻りは保存した compute の戻り）",
+  "get_slit_course_board.top2": "本体を compute_slit_course_board へ移した（戻りは保存した compute の戻り）",
+  "get_slit_course_board.top3": "本体を compute_slit_course_board へ移した（戻りは保存した compute の戻り）",
 };
 
 /** ファイル名から番号（"103" 等。サブ番号付きの "013b" も許す）を取り出す */
