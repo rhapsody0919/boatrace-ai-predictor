@@ -66,6 +66,16 @@ export function backtestRows() {
 
 export const backtestPeriod = () => OUTER_ALERT_PAST_PERIOD;
 
+const pc1 = (x) => (x * 100).toFixed(1);
+
+/** 艇の3つの帯（低・中・高）の見込みの範囲の字（"65.4〜68.8%"・"68.8〜73.4%"・"73.4%以上"）。線と境は AI_PREDICTION_LINES から作る */
+export function bandRangeTexts(boat) {
+  const l = AI_PREDICTION_LINES[boat];
+  if (!l) throw new RangeError(`ai-prediction: ${boat}号艇の線が無い`);
+  const [e1, e2] = l.edges;
+  return [`${pc1(l.line)}〜${pc1(e1)}%`, `${pc1(e1)}〜${pc1(e2)}%`, `${pc1(e2)}%以上`];
+}
+
 /**
  * 「できないこと」の1着の見込みの文。固定の強さ（「少し上回る程度」）を言わず、値は「最近の成績」の表に任せる（値と食い違わせないため、2026-12-21）。
  * 節の名前・列の名前・比べる相手は画面の見出しと同じ字で渡す（既定が今の画面の字）

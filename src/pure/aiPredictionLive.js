@@ -45,6 +45,41 @@ export function pastRates() {
   return out;
 }
 
+/** 新しい順に windowDays 行（公開後の実績の窓。帯の内訳も同じ窓を使う） */
+const windowOf = (dailyRows, windowDays) => [...dailyRows].sort((a, b) => b.race_date.localeCompare(a.race_date)).slice(0, windowDays);
+
+/**
+ * 公開後の実績の帯ごとの内訳（低・中・高）。窓は liveSummary と同じ。1件ずつの alerts（excluded は除く）から {n, hit, ci} を数える。
+ * 艇ごとの合計が日ごとの boats（alert_n・alert_top3）と合わない日が1つでもあれば、内訳だけが合計と食い違うので null（画面は図を出さない）。
+ * alerts が配列でない行も null。帯・艇・着の値が範囲外なら RangeError（黙って捨てない）
+ * @returns {null | Record<5|6, Array<{n:number, hit:number, ci: {lo:number, hi:number}|null}>>}
+ */
+export function liveBands(dailyRows, windowDays = LIVE_MIN_DAYS) {
+  const sorted = windowOf(dailyRows, windowDays);
+  if (sorted.some((d) => !Array.isArray(d.alerts))) return null;
+  const cnt = { 5: [0, 1, 2].map(() => ({ n: 0, hit: 0 })), 6: [0, 1, 2].map(() => ({ n: 0, hit: 0 })) };
+  for (const d of sorted) for (const a of d.alerts) countAlert(cnt, d.race_date, a);
+  for (const boat of [5, 6]) {
+    const n = cnt[boat].reduce((x, c) => x + c.n, 0);
+    const hit = cnt[boat].reduce((x, c) => x + c.hit, 0);
+    const want = sorted.reduce((x, d) => ({ n: x.n + Number(d.boats?.[String(boat)]?.alert_n), hit: x.hit + Number(d.boats?.[String(boat)]?.alert_top3) }), { n: 0, hit: 0 });
+    if (n !== want.n || hit !== want.hit) return null;
+  }
+  const out = {};
+  for (const boat of [5, 6]) out[boat] = cnt[boat].map(({ n, hit }) => ({ n, hit, ci: wilson95(n, hit) }));
+  return out;
+}
+
+/** 1件の alert を帯ごとの件数 cnt に足す（excluded は除く。範囲外は RangeError） */
+function countAlert(cnt, date, a) {
+  if (a.excluded) return;
+  const slot = cnt[a.boat]?.[a.band];
+  const posOk = a.pos === null || (Number.isInteger(a.pos) && a.pos >= 1 && a.pos <= 6);
+  if (!slot || !posOk) throw new RangeError(`ai-prediction live: ${date} の不正な行 ${JSON.stringify(a)}`);
+  slot.n += 1;
+  if (a.pos !== null && a.pos <= 3) slot.hit += 1;
+}
+
 /**
  * 日ごとの要約（outer_alert_daily の行）から、日ごとの表と艇ごとの合計を作る。新しい日が先。
  * アラートの件数（alert_n・alert_top3）だけを使う（all_* は新人を含む母集団で合わない）。艇の値が欠けた行は RangeError。
@@ -52,7 +87,7 @@ export function pastRates() {
  * @param {number} [windowDays]
  */
 export function liveSummary(dailyRows, windowDays = LIVE_MIN_DAYS) {
-  const sorted = [...dailyRows].sort((a, b) => b.race_date.localeCompare(a.race_date)).slice(0, windowDays);
+  const sorted = windowOf(dailyRows, windowDays);
   const total = { 5: { n: 0, hit: 0 }, 6: { n: 0, hit: 0 } };
   const days = sorted.map((d) => {
     const row = { date: d.race_date };
