@@ -79,5 +79,5 @@ hq の包みが「全貌: <stage> で落ちる」を起票する。全貌レー�
 - 場面ごとに、visual-designer・wording-editor を当て、P0・P1 を直してから次へ進む。場面2で決めた型（配置の純粋関数と検査、
   答えを次の拍で押すまで残す、1行は全角22字分以内、禁止表現は risk-rules.json）を全場面で使う
 - 尺: 完全版は削らない（約3分半。答えを毎秒8字で読める長さに伸ばした）。X・Shorts は入口版（59秒以内、`entry.mjs`）
-- 本番の送信に移る前に、`.claude/CLAUDE.md` の全貌の自動送信の例外（「評価役の検査で P0 が0件」）を「機械の検査」に変える。
+- 本番の送信に移る前に、`.claude/CLAUDE.md` の全貌の自動送信の例外（「評価役の検査で P0 が0件」）を「機械の検査」に変える。（今の正本: `docs/design/sns-pdca-loop/auto-send-exceptions.md`。この記録の `.claude/CLAUDE.md` は今そこに無い）
   .claude の変更なのでオーナーの直接承認が要る

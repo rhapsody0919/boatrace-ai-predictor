@@ -1,4 +1,5 @@
 /**
+ * 自動送信の例外の条件の一覧は docs/design/sns-pdca-loop/auto-send-exceptions.md（型を足す・変えるときはそちらも直す）
  * X の「節の機力」（画像1枚＋本文、kind=setsu_kiryoku、毎日 21:30、BOA-1209、マイグレーション 194）のフォルダを受け取り、
  * X の下書きと自動送信の item を作って 21:30 の予定に入れる。中身は push-research-image.js の型ごとの受け取り（SETSU_TYPE）。
  * hq の作り手（platform/setsu_sheet.py、send=true のときだけ呼ぶ）が同じ Mac の本リポジトリで実行する。

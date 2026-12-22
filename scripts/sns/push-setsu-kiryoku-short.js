@@ -1,4 +1,5 @@
 /**
+ * 自動送信の例外の条件の一覧は docs/design/sns-pdca-loop/auto-send-exceptions.md（型を足す・変えるときはそちらも直す）
  * YouTube Shorts「節の機力」（format・kind = setsu_kiryoku_short、BOA-1209、マイグレーション 193）のフォルダを受け取り、
  * YouTube の下書き（動画1本）と自動送信の item を作って、送る時刻の予定に入れる。全貌の Shorts（push-full-picture.js の版2）とは別の出し物で、
  * 親の完全版を持たない単独の Shorts。hq の作業役が同じ Mac の本リポジトリで実行する（1日1本、21:30 ごろ、hq drafts/venue-shorts-request-20261031.md）。
