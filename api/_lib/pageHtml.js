@@ -11,8 +11,8 @@
 import { buildRawBodyModel } from "../../src/pure/rawBody.js";
 import { listPicks } from "../../src/pure/todayAiPicks.js";
 import { MORNING_DIGEST_META } from "../../src/data/morningDigestCopy.js";
-import { formatDate } from "../../src/pure/jstDate.js";
-import { injectPageHead, pageHeadApiRoute, PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
+import { splitJstDate } from "../../src/pure/jstDate.js";
+import { injectPageHead, pageHeadApiRoute, topPageHead, todayPageHead, PAGE_HEAD_VERSION } from "../../src/pure/pageHead.js";
 import { getJSTNow } from "../../src/pure/jstDate.js";
 import { getJaT } from "./botPage.js";
 import { internalApiHeaders } from "./internalApiHeaders.js";
@@ -67,6 +67,19 @@ async function headOf(origin, venueCode, { fetchImpl, env }) {
   return json?.v === PAGE_HEAD_VERSION && json?.kind === route.kind ? json : null;
 }
 
+const shortDate = (date) => {
+  const { month, day, weekday } = splitJstDate(date);
+  return `${month}/${day}(${weekday})`; // 画面（formatDateShortLocalized の ja）と同じ字
+};
+
+/** トップ・/today の head は画面の出所（ja の meta・MORNING_DIGEST_META）から純関数で作る。venue は page-head の API */
+const staticHead = (kind, t) =>
+  kind === "top"
+    ? topPageHead({ title: t("meta.title"), description: t("meta.description") })
+    : kind === "today"
+      ? todayPageHead({ title: MORNING_DIGEST_META.title, description: MORNING_DIGEST_META.description, homeName: "ホーム", pageName: "本日のデータ一覧" })
+      : null;
+
 /** 組み立て。成功は {html, kind}、失敗は理由の文字列つきで null */
 async function build({ kind, venueCode, origin, nowMs }, deps) {
   const { fetchImpl, env } = deps;
@@ -81,12 +94,13 @@ async function build({ kind, venueCode, origin, nowMs }, deps) {
   if (kind === "venue" && head === null) return { shell, reason: "head_missing" };
   const venueName = (code) => t(`venues.${code}`);
   const h1 = {
-    top: `📅 ${formatDate(date)}`,
+    top: `🏁 ${t("home.todayRaces")} ${shortDate(date)}`,
     today: MORNING_DIGEST_META.h1,
     venue: `🏁 ${venueName(venueCode)} ${t("venueRaceList.todayTitle")}`,
   }[kind];
   const model = buildRawBodyModel({ kind, date, h1, picks: listPicks(day), venueCode, venueName, disclaimer: t("home.disclaimer"), picksReady: day.predictions.length > 0 });
-  const withHead = head ? injectPageHead(shell, head) : shell;
+  const pageHead = head ?? staticHead(kind, t);
+  const withHead = pageHead ? injectPageHead(shell, pageHead) : shell;
   const html = withHead === null ? null : injectRawBody(withHead, renderBodyHtml(model));
   return html === null ? { shell, reason: "not_injectable" } : { shell, html };
 }
