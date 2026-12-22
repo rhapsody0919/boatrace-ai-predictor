@@ -12,6 +12,7 @@ import {
   createReleasePreE2eRun,
 } from "../lib/releasePreE2e.js";
 import { SCRAPE_JOBS } from "../lib/scrapeJobs/registry.js";
+import { cronWiring } from "./verifyData/cronWiring.js";
 
 const SHA = "a".repeat(40);
 
@@ -109,12 +110,21 @@ const dispatches = (calls) => calls.filter((c) => c.method === "POST");
   const def = SCRAPE_JOBS.release_pre_e2e;
   assert.ok(def, "レジストリに release_pre_e2e がある");
   assert.equal(def.maxDurationSec, 60);
-  const api = fs.readFileSync(
-    new URL("../../api/cron/release-pre-e2e.js", import.meta.url),
-    "utf8",
+  // api の本文の字は読まず、export（config）と共通ラッパへ渡した引数で見る（verify-release-dispatch.js と同じ形）
+  const api = await cronWiring(
+    () => import("../../api/cron/release-pre-e2e.js"),
   );
-  assert.match(api, /maxDuration:\s*60\b/);
-  assert.match(api, /modeGated:\s*true/);
+  const opts = api.made[0]?.options;
+  assert.equal(api.config?.maxDuration, def.maxDurationSec);
+  assert.equal(api.made.length, 1);
+  assert.equal(api.handler, api.made[0].handler);
+  assert.equal(opts.job, "release_pre_e2e");
+  assert.equal(opts.modeGated, true);
+  assert.equal(
+    String(opts.run),
+    String(createReleasePreE2eRun()),
+    "createReleasePreE2eRun() の run で登録する",
+  );
   const crons = JSON.parse(
     fs.readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"),
   ).crons;
@@ -135,8 +145,13 @@ const dispatches = (calls) => calls.filter((c) => c.method === "POST");
 // Vercel の cron は1プロジェクト100本が上限（https://vercel.com/docs/cron-jobs/usage-and-pricing、2026-12-22 確認。止めた job も数える）。
 // この PR で 100本になる。超えたときの配備の動きは文書に無いので、超える前にここで落とす
 {
-  const crons = JSON.parse(fs.readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")).crons;
-  assert.ok(crons.length <= 100, `vercel.json の crons が ${crons.length} 本で、Vercel の上限 100 本を超える`);
+  const crons = JSON.parse(
+    fs.readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"),
+  ).crons;
+  assert.ok(
+    crons.length <= 100,
+    `vercel.json の crons が ${crons.length} 本で、Vercel の上限 100 本を超える`,
+  );
 }
 
 console.log("OK: verify-release-pre-e2e");
