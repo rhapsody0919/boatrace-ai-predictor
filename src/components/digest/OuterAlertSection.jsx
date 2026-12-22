@@ -5,7 +5,7 @@
  * 「読みの材料」として出し、買い目・回収は出さない（依頼元 12/10、研究で回収は100%を越えなかった）。
  */
 // i18n-allow-file: 新しい節は ja だけ（置き場の親が i18n.resolvedLanguage === "ja" のときだけ描く）
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useLocalizedPath } from "../../hooks/useLocalizedPath";
@@ -24,7 +24,7 @@ import {
   splitByDeadline,
 } from "../../pure/outerAlert.js";
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
-import { filterPicks, listPicks, venuesOf } from "../../pure/todayAiPicks.js";
+import { filterPicks, listPicks, pickLineTail, pickVerdict, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import "./OuterAlertSection.css";
@@ -310,38 +310,49 @@ function usePicksDay() {
   return state;
 }
 
-function PickRow({ it }) {
+// 畳んだ行（hidden）は1行の文だけ（DOM の大きさと絞りの INP のため。#5374 の計測）。開く（見える）とチップに置き換わる。
+// memo: 絞りで見え方が変わらない行は描き直さない。Link は同じ位置・同じ種類で保ち、開いてもフォーカスと key を失わない
+const PickRow = memo(function PickRow({ it, hidden = false }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
+  const top = hidden ? [] : topBoats(it);
   return (
-    <li>
+    <li hidden={hidden}>
       <Link to={localize(`/race/${it.race_id}?tab=aiPrediction`)} className="ai-picks__row" data-testid="ai-picks-row">
-        <span className="ai-picks__head">
-          <b className="ai-picks__time">{it.start_time ?? "—"}</b>
-          <span translate="no">{t(`venues.${it.venue_code}`)} {it.race_number}R</span>
-          <span aria-hidden="true" className="ai-picks__go">›</span>
-        </span>
-        <span className="ai-picks__cells">
-          {it.pcts.map((pc, i) => (
-            <span
-              key={i}
-              className={`ai-picks__cell${it.fav === i + 1 ? " ai-picks__cell--fav" : ""}`}
-              role="img"
-              aria-label={`${i + 1}号艇 1着の見込み ${it.shown[i]}%${it.fav === i + 1 ? "（いちばん高い）" : ""}`}
-            >
-              <BoatBadge n={i + 1} size="sm" />
-              <b>{it.shown[i]}<small>%</small></b>
-              <span className="ai-picks__track"><i style={{ width: `${Math.min(100, pc)}%` }} /></span>
+        {hidden ? (
+          <>
+            {it.start_time ?? "—"} <span translate="no">{t(`venues.${it.venue_code}`)}</span> {pickLineTail(it)}
+          </>
+        ) : (
+          <>
+            <span className="ai-picks__head">
+              <b className="ai-picks__time">{it.start_time ?? "—"}</b>
+              <span translate="no">{t(`venues.${it.venue_code}`)} {it.race_number}R</span>
             </span>
-          ))}
-        </span>
+            <span className="ai-picks__verdict">{pickVerdict(it)}</span>
+            <span className="ai-picks__cells">
+              {it.pcts.map((pc, i) => (
+                <span
+                  key={i}
+                  className={`ai-picks__cell${top.length === 1 && top[0] === i + 1 ? " ai-picks__cell--fav" : ""}`}
+                  role="img"
+                  aria-label={`${i + 1}号艇 1着の見込み ${it.shown[i]}%${top.length === 1 && top[0] === i + 1 ? "（いちばん高い）" : ""}`}
+                >
+                  <BoatBadge n={i + 1} size="sm" />
+                  <b>{it.shown[i]}<small>%</small></b>
+                  <span className="ai-picks__track"><i style={{ width: `${Math.min(100, pc)}%` }} /></span>
+                </span>
+              ))}
+            </span>
+          </>
+        )}
       </Link>
     </li>
   );
-}
+});
 
 /** 絞り・一覧・「残りを見る」（状態はここ）。items は1件以上 */
-function PicksList({ items, nowHHMM }) {
+function PicksList({ items, nowHHMM, allInDom }) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState(null);
   const [venue, setVenue] = useState(null);
@@ -350,6 +361,7 @@ function PicksList({ items, nowHHMM }) {
   const onlyOpen = chosen ?? openCount > 0; // 全部の締切の後は、初めから「全部」で開く
   const shown = filterPicks(items, { onlyOpen, venue, nowHHMM });
   const visible = expanded ? shown : shown.slice(0, PICKS_TOP_OPEN);
+  const visibleIds = new Set(visible.map((it) => it.race_id));
   const pick = (set, v) => { set(v); setExpanded(false); };
   return (
     <>
@@ -364,13 +376,15 @@ function PicksList({ items, nowHHMM }) {
           {venuesOf(items).map((v) => <option key={v} value={v}>{t(`venues.${v}`)}</option>)}
         </select>
       </div>
-      {shown.length === 0 ? <p className="outer-alert__empty">この条件のレースはありません。</p> : <ol className="ai-picks__list">{visible.map((it) => <PickRow key={it.race_id} it={it} />)}</ol>}
+      {shown.length === 0 && <p className="outer-alert__empty">この条件のレースはありません。</p>}
+      {/* 全レースを DOM に作り、見せない行は hidden で畳む（生の HTML の本文と同じ全件を /today の画面にも置く。docs/design/raw-html-body/design.md §12.1）。トップ（compact）は今のまま */}
+      <ol className="ai-picks__list" hidden={shown.length === 0}>{(allInDom ? items : visible).map((it) => <PickRow key={it.race_id} it={it} hidden={!visibleIds.has(it.race_id)} />)}</ol>
       {shown.length > visible.length && <button type="button" className="outer-alert__more ai-picks__expand" onClick={() => setExpanded(true)}>{onlyOpen ? "締切前の" : ""}残り {shown.length - visible.length}R を見る</button>}
     </>
   );
 }
 
-function TodayAiPicks({ data }) {
+function TodayAiPicks({ data, compact }) {
   const { t } = useTranslation();
   const localize = useLocalizedPath();
   const nowHHMM = getNowHHMMJST();
@@ -381,11 +395,11 @@ function TodayAiPicks({ data }) {
         今日の AI予想 <TermHintButton termKey="aiPicksLead" explanation={PICKS_EXPLANATION} />
       </h2>
       {data.status === "error" && <InlineFetchError message="今日の AI予想を読み込めませんでした" />}
-      {data.status === "loading" && <div aria-busy="true" style={{ minHeight: "28rem" }} />}
+      {data.status === "loading" && <div aria-busy="true" className="ai-picks__wait" />}
       {data.status === "ok" && items.length === 0 && (
         <p className="outer-alert__empty" data-testid="ai-picks-empty">{isBeforeReady(nowHHMM) ? "今日の予想は朝（8時ごろ）に出ます。" : "今日の AI予想が出ているレースはありません。"}</p>
       )}
-      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} />}
+      {items.length > 0 && <PicksList items={items} nowHHMM={nowHHMM} allInDom={!compact} />}
       {data.status !== "loading" && (
         <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
           {t("home.disclaimer")}。{" "}
@@ -405,7 +419,7 @@ export default function OuterAlertSection({ compact = false }) {
   return (
     // トップ（compact）は2枚とも読み込みの後に入るので、枠に画面の高さを先に取り、下の会場の一覧を初めから画面の外に置く（CLS）
     <div className={compact ? "outer-alert outer-alert--top" : "outer-alert"} id="outer-alert">
-      <TodayAiPicks data={picks} />
+      <TodayAiPicks data={picks} compact={compact} />
       {picks.status !== "loading" && data.status === "error" && (
         <InlineFetchError message="外枠が絡みやすいレースを読み込めませんでした" />
       )}

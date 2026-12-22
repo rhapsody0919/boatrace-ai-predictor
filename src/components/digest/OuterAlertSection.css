@@ -103,11 +103,15 @@
   background: var(--surface-card); border: 1px solid var(--border-hairline); border-radius: 999px;
 }
 .ai-picks__bar button[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 700; }
+.ai-picks__list[hidden] { display: none; } /* PC の display:grid が [hidden] に勝つので対で書く */
 .ai-picks__list { max-width: 720px; list-style: none; margin: 0; padding: 0; }
 .ai-picks__row { display: block; padding: 0.6rem 0.15rem; border-bottom: 1px solid var(--border-hairline); color: var(--text-primary); text-decoration: none; }
-.ai-picks__head { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.4rem; font-size: var(--font-size-sm); }
+.ai-picks__head { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.15rem; font-size: var(--font-size-sm); }
 .ai-picks__time { font-size: var(--font-size-md); font-variant-numeric: tabular-nums; }
-.ai-picks__go { margin-left: auto; color: var(--text-secondary); }
+.ai-picks__head::after { content: "›"; margin-left: auto; color: var(--text-secondary); } /* 矢印は文字にしない（本文と人の innerText をそろえる） */
+/* 読み込み前に確保する高さ＝読み込み後の一覧（3件＋「残りを見る」）の高さ。実測（375px: 40rem、PC は2列で19rem。#5374）。低いと読み込みの後に下が押し下がる */
+.ai-picks__wait { min-height: 40rem; }
+.ai-picks__verdict { display: block; margin: 0 0 0.4rem; font-size: var(--font-size-xs); color: var(--text-secondary); }
 .ai-picks__cells { display: flex; gap: 0.25rem; }
 .ai-picks__cells > * { flex: 1 1 0; }
 .ai-picks__cell {
@@ -126,5 +130,6 @@
   .ai-picks { grid-column: 1 / -1; }
   .ai-picks__list { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); column-gap: 2rem; }
   .ai-picks { min-height: 18rem; }
+  .ai-picks__wait { min-height: 19rem; }
   .ai-picks__expand { max-width: none; }
 }
