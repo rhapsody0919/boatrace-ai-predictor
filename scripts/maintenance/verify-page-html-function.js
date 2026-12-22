@@ -15,8 +15,8 @@ assert.equal(typeof enHandlerTop, "function");
 assert.equal(typeof todayEntry, "function");
 assert.equal(typeof venueEntry, "function");
 
-// 外枠は index.html と同じ形の見本（<title>・<meta>・空の #root）。ファイルは読まない
-const shell = '<!doctype html><html lang="ja"><head><title>見本</title><meta name="description" content="見本"></head><body>\n    <div id="root"></div>\n  </body></html>';
+// 外枠は index.html と同じ形の見本（<title> と空の #root。page-head の差し込みは元の外枠に description・canonical が無いことを前提にする）。ファイルは読まない
+const shell = '<!doctype html><html lang="ja"><head><title>見本</title></head><body>\n    <div id="root"></div>\n  </body></html>';
 const env = { SUPABASE_URL: "https://example.invalid", SUPABASE_ANON_KEY: "anon-test" };
 const NOW = Date.parse("2026-12-21T03:00:00Z"); // JST 12:00
 const rid = (v, n) => `2026-12-21-${String(v).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
