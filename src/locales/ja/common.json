@@ -5547,6 +5547,7 @@
       "myRace_motor_top3Rate": "モーター3連率の推移（公式の累積）",
       "myRace_course_stats": "想定コース（枠なり）の成績（指標を切り替え）",
       "myRace_period_trend": "期別の成績（指標を切り替え）",
+      "myRace_motor_trend": "モーターの推移（2連率・3連率を切り替え）",
       "myRace_course_firstRate": "想定コース（枠なり）の1着率",
       "myRace_course_top2Rate": "想定コース（枠なり）の2連対率",
       "myRace_course_top3Rate": "想定コース（枠なり）の3連対率",
