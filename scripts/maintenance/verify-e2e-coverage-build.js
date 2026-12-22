@@ -55,16 +55,18 @@ check("E2E_SOURCEMAP=1 のときだけ2つ入る", await pluginNames(true), [
 delete process.env.E2E_SOURCEMAP;
 
 // --- plugin ---
-const [i18nPlugin, cssPlugin] = e2eCoverageBuildPlugins();
-i18nPlugin.configResolved({ root: "/repo" });
+const [i18nPlugin, cssPlugin] = e2eCoverageBuildPlugins({
+  i18nFile: "web/i18n.js",
+});
+i18nPlugin.configResolved({ root: "/proj" });
 check(
   "i18n.js の最後に包む文を足す",
-  i18nPlugin.transform("const i18n = 1;", "/repo/src/i18n.js").code,
+  i18nPlugin.transform("const i18n = 1;", "/proj/web/i18n.js").code,
   `const i18n = 1;${i18nRecorderCode()}`,
 );
 check(
   "ほかの JS は変えない",
-  i18nPlugin.transform("x", "/repo/src/App.jsx"),
+  i18nPlugin.transform("x", "/proj/web/App.jsx"),
   undefined,
 );
 check("印を圧縮の後に残す設定", cssPlugin.config(), {
@@ -72,22 +74,22 @@ check("印を圧縮の後に残す設定", cssPlugin.config(), {
 });
 check(
   "CSS の頭に境の印",
-  cssPlugin.transform("a{}", "/repo/src/a.css?used").code,
-  "/*! src:src/a.css */\na{}",
+  cssPlugin.transform("a{}", "/proj/web/a.css?used").code,
+  "/*! src:web/a.css */\na{}",
 );
 check(
   "node_modules の CSS は「-」",
-  cssMarkerName("/repo/node_modules/x/y.css", "/repo"),
+  cssMarkerName("/proj/node_modules/x/y.css", "/proj"),
   EXTERNAL_CSS,
 );
 check(
   "?raw の CSS（文字として読む）には入れない",
-  cssPlugin.transform("a{}", "/repo/src/a.css?raw"),
+  cssPlugin.transform("a{}", "/proj/web/a.css?raw"),
   undefined,
 );
 check(
   "CSS でないものには入れない",
-  cssPlugin.transform("a", "/repo/src/a.js"),
+  cssPlugin.transform("a", "/proj/web/a.js"),
   undefined,
 );
 
@@ -136,15 +138,15 @@ function runRecorder(initial, { failWrite = false } = {}) {
 }
 
 // --- 範囲 → ファイル ---
-const a = cssBoundaryMarker("src/a.css");
+const a = cssBoundaryMarker("web/a.css");
 const ext = cssBoundaryMarker(EXTERNAL_CSS);
-const b = cssBoundaryMarker("src/b.css");
+const b = cssBoundaryMarker("web/b.css");
 const text = `x{}${a}.a{}${ext}.e{}${b}.b{}`;
 const at = (s) => ({ start: text.indexOf(s), end: text.indexOf(s) + s.length });
 check(
   "使った規則のある src の CSS だけ",
   [...cssFilesOfCoverage({ text, ranges: [at(".b{}")] })],
-  ["src/b.css"],
+  ["web/b.css"],
 );
 check(
   "最初の印より前・外の CSS は数えない",
@@ -159,7 +161,7 @@ check(
 check(
   "複数のファイル",
   [...cssFilesOfCoverage({ text, ranges: [at(".a{}"), at(".b{}")] })].sort(),
-  ["src/a.css", "src/b.css"],
+  ["web/a.css", "web/b.css"],
 );
 
 // --- 表 ---
@@ -167,18 +169,18 @@ const rows = parseCoverageRows([
   [
     {
       spec: "b.spec.js",
-      files: ["src/B.jsx"],
+      files: ["web/B.jsx"],
       i18nKeys: ["k.two"],
-      cssFiles: ["src/b.css"],
+      cssFiles: ["web/b.css"],
     },
     {
       spec: "a.spec.js",
-      files: ["src/A.jsx"],
+      files: ["web/A.jsx"],
       i18nKeys: ["k.one"],
       cssFiles: [],
     },
-    { spec: "a.spec.js", files: ["src/A.jsx"], i18nKeys: ["k.zero", "k.one"] },
-    { spec: "gone.spec.js", files: ["src/G.jsx"], i18nKeys: ["k.g"] },
+    { spec: "a.spec.js", files: ["web/A.jsx"], i18nKeys: ["k.zero", "k.one"] },
+    { spec: "gone.spec.js", files: ["web/G.jsx"], i18nKeys: ["k.g"] },
   ]
     .map((r) => JSON.stringify(r))
     .join("\n"),
@@ -195,12 +197,12 @@ check("訳のキーは spec ごとの和（並べる）", built.i18nKeys, {
   "b.spec.js": ["k.two"],
 });
 check("CSS は空の spec を載せない", built.cssFiles, {
-  "b.spec.js": ["src/b.css"],
+  "b.spec.js": ["web/b.css"],
 });
 let thrown = null;
 try {
   parseCoverageRows([
-    JSON.stringify({ spec: "a", files: [], cssFiles: "src/a.css" }),
+    JSON.stringify({ spec: "a", files: [], cssFiles: "web/a.css" }),
   ]);
 } catch (error) {
   thrown = error.message.includes("i18nKeys・cssFiles は配列か無し");
