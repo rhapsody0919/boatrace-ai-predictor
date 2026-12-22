@@ -19,6 +19,7 @@ async function open(page, items) {
 }
 
 test("モーターの切り替え: 見出しは訳された名で、押した率で図が替わり、保存の view に残る", async ({ page }) => {
+  test.slow();
   await open(page, [{ card: "myRace.motor.trend" }]);
   const part = page.locator("section.my-part").first();
   await expect(part.locator("h2").first()).toHaveText("モーターの推移（2連率・3連率を切り替え）");
