@@ -10,6 +10,7 @@
 import assert from "node:assert/strict";
 import {
   previousTermRange,
+  currentTermStart,
   filterRecords,
   PERIODS,
 } from "../../src/pure/basicInfoStats.js";
@@ -32,6 +33,8 @@ check("10/31（前期の最終日）の前期は前年 11/1〜4/30", previousTer
 check("5/1（前期の初日）の前期は前年 11/1〜4/30", previousTermRange("2026-05-01"), { from: "2025-11-01", to: "2026-04-30" });
 check("4/30（後期の最終日）の前期は前年 5/1〜10/31", previousTermRange("2026-04-30"), { from: "2025-05-01", to: "2025-10-31" });
 check("1/5（年をまたいだ後期）の前期は前年 5/1〜10/31", previousTermRange("2027-01-05"), { from: "2026-05-01", to: "2026-10-31" });
+// 期はレースの日で決まる（RaceBasicInfoTab の periodAnchor）。今日 12/22 のレースなら今期は 11/1〜（今期の注記の始まり）
+check("12/22 のレースの今期は 11/1 から", currentTermStart("2026-12-22"), "2026-11-01");
 check("日付でない値は null", previousTermRange(""), null);
 
 // --- チップの並び
