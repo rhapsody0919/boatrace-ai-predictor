@@ -6,7 +6,6 @@
  * DB・ネットワークは使わない（fetch を差し替える。本物の index.html を外枠に使う）。
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { PageHtmlFetchError, readPicksDay } from "../../api/_lib/pageHtmlData.js";
 import { fingerprintOf, injectRawBody, renderBodyHtml } from "../../api/_lib/pageHtmlRender.js";
 import { buildRawBodyModel } from "../../src/pure/rawBody.js";
@@ -53,7 +52,8 @@ const empty = await readPicksDay({ date: "2026-12-21", env, fetchImpl: fakeFetch
 assert.equal(empty.predictions.length, 0, "予想が0件は正常な空（朝の前）");
 
 // 描画: エスケープ・1つだけの差し込み・hidden
-const shell = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+// 外枠は index.html と同じ形の見本（<title>・<meta>・空の #root）。ファイルは読まない
+const shell = '<!doctype html><html lang="ja"><head><title>見本</title><meta name="description" content="見本"></head><body>\n    <div id="root"></div>\n  </body></html>';
 const model = buildRawBodyModel({
   kind: "today", date: "2026-12-21", h1: '見出し<script>alert("x")</script>', picks, disclaimer: "断り&<>",
   venueName: (c) => (c === 1 ? '<b onclick="x">場</b>' : `場${c}`),
