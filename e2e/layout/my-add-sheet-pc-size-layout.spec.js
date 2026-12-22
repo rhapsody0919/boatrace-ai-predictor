@@ -14,7 +14,8 @@ async function openSheet(page, width) {
 const measure = (dlg) => dlg.evaluate((el) => {
   const pic = el.querySelector(".my-add-sheet__pic").getBoundingClientRect();
   const row = getComputedStyle(el.querySelector(".my-add-sheet__opt"));
-  return { sheet: el.getBoundingClientRect().width, scroll: el.scrollWidth - el.clientWidth, picW: pic.width, font: row.fontSize };
+  const font = (sel) => getComputedStyle(el.querySelector(sel)).fontSize;
+  return { name: font(".my-add-sheet__board-name"), hint: font(".my-add-sheet__hint"), sheet: el.getBoundingClientRect().width, scroll: el.scrollWidth - el.clientWidth, picW: pic.width, font: row.fontSize };
 });
 
 for (const [width, wide] of [[768, false], [1024, false], [1440, true], [1920, true]]) {
@@ -25,6 +26,8 @@ for (const [width, wide] of [[768, false], [1024, false], [1440, true], [1920, t
       expect(m.sheet).toBeGreaterThan(500);
       expect(m.sheet).toBeLessThanOrEqual(672 + 1);
       expect(m.font).toBe("15px");
+      expect(m.name).toBe("15px"); // 上の「いまのボードの並び」の名前も下の候補と同じ大きさ
+      expect(m.hint).toBe("13px");
       expect(m.picW).toBeGreaterThanOrEqual(92);
     } else {
       expect(m.sheet).toBeLessThanOrEqual(420 + 1);

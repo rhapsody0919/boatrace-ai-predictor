@@ -323,8 +323,13 @@
   }
 
   .my-add-sheet__board-row,
+  .my-add-sheet__board-name,
   .my-add-sheet__bar {
     font-size: 15px;
+  }
+
+  .my-add-sheet__hint {
+    font-size: 13px;
   }
 
   .my-add-sheet__state {
