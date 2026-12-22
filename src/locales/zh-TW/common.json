@@ -1081,6 +1081,11 @@
       "sgg1": "SG/G1",
       "recent3": "最近3期"
     },
+    "rowRange": {
+      "span": "{{from}}〜{{to}}",
+      "recorded": "自本站紀錄起",
+      "none": "本站紀錄之前"
+    },
     "smallSampleTitle": "樣本數少，僅供參考",
     "nationalRow": "全體選手{{course}}航道（最近3期）",
     "nationalRowGrid": "全體選手（最近3期）",

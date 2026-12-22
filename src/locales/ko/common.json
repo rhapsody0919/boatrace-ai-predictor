@@ -1081,6 +1081,11 @@
       "sgg1": "SG/G1",
       "recent3": "최근 3기"
     },
+    "rowRange": {
+      "span": "{{from}}~{{to}}",
+      "recorded": "이 사이트 기록부터",
+      "none": "이 사이트 기록 이전"
+    },
     "smallSampleTitle": "표본이 적어 참고값입니다",
     "nationalRow": "전체 선수 {{course}}코스 (최근 3기)",
     "nationalRowGrid": "전체 선수 (최근 3기)",

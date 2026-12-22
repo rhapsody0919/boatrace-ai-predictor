@@ -139,6 +139,40 @@ function TodayHead({ t }) {
   );
 }
 
+// 期の範囲の日付。期どおりなら月日だけ（半年の期の中で年は取り違えない）。
+// 記録の始まりで切れたときは年をまたぐ範囲なので、2桁の年を付ける（ファン評価 P3、number-wording.md「終了年を省略しない」）
+const rangeDate = (iso, withYear) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return withYear ? `${y % 100}/${m}/${d}` : `${m}/${d}`;
+};
+
+// 今期・前の期の行の見出しの下に添える、集計した期間（termRowRange の戻り値）。
+// 記録の始まりで切れたら、切れた理由を次の行に言い切る（「記録」の2字では伝わらない、ファン評価 P2）
+function RowRange({ range, t }) {
+  if (!range) return null;
+  if (range.none) {
+    return (
+      <span className="rwit-today-label-range">
+        {t("wakuInfo.rowRange.none")}
+      </span>
+    );
+  }
+  const span = t("wakuInfo.rowRange.span", {
+    from: rangeDate(range.from, range.clipped),
+    to: range.to ? rangeDate(range.to, range.clipped) : "",
+  });
+  return (
+    <>
+      <span className="rwit-today-label-range">{span}</span>
+      {range.clipped && (
+        <span className="rwit-today-label-range">
+          {t("wakuInfo.rowRange.recorded")}
+        </span>
+      )}
+    </>
+  );
+}
+
 function TodayRow({ row, shownCell, toggleCell, todayCourse, t }) {
   const isSmallSample = row.n > 0 && row.n < SMALL_SAMPLE_THRESHOLD;
   const open = shownCell?.from === "today" && shownCell?.rowKey === row.key;
@@ -146,8 +180,13 @@ function TodayRow({ row, shownCell, toggleCell, todayCourse, t }) {
     <tr className={`rwit-today-row${open ? " is-open" : ""}`}>
       <th className="rwit-today-label-th" scope="row">
         {row.n === 0 ? (
-          <span className="rwit-today-label-static">
-            {t(`wakuInfo.gridRows.${row.key}`)}
+          <span
+            className={`rwit-today-label-static${row.range ? " has-range" : ""}`}
+          >
+            <span className="rwit-today-label-name">
+              {t(`wakuInfo.gridRows.${row.key}`)}
+            </span>
+            <RowRange range={row.range} t={t} />
           </span>
         ) : (
           <button
@@ -156,7 +195,10 @@ function TodayRow({ row, shownCell, toggleCell, todayCourse, t }) {
             onClick={() => toggleCell(row.key, todayCourse, "today")}
             aria-expanded={open}
           >
-            {t(`wakuInfo.gridRows.${row.key}`)}
+            <span className="rwit-today-label-name">
+              {t(`wakuInfo.gridRows.${row.key}`)}
+            </span>
+            <RowRange range={row.range} t={t} />
           </button>
         )}
       </th>

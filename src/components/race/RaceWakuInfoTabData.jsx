@@ -8,7 +8,9 @@ import {
   buildTodayCourseRows,
   computeWakuNariRate,
   getCourseRecentRuns,
+  termRowRange,
 } from "../../pure/courseGridStats.js";
+import { RACE_PAGE_FROM } from "../../utils/analogySimilarDisplay.js";
 
 // 会場単位の取得3種。このタブで使うのはracerStatsだけのため、8+4クエリを
 // まとめて発火するuseRaceAnalysisData/useVenueTendencyStatsは使わず個別に取得する
@@ -226,12 +228,19 @@ export function deriveCellView({
   // 本日の想定進入コース。レース前に実際の進入は確定しないため枠なり進入を仮定する
   // （ST考察カードの entryCourseOf と同じ前提）。仮定であることは画面に明記し、
   // その選手の枠なり進入率も併記して読み手が確度を自分で判断できるようにする
+  // 今期・前の期の行には集計した期間を添える（記録の始まりで切れたら切れたと出す）
   const todayRows = records
     ? buildTodayCourseRows(records, {
         venueCode,
         course: todayCourse,
         now: periodAnchor,
-      })
+      }).map((row) => ({
+        ...row,
+        range: termRowRange(row.key, {
+          now: periodAnchor,
+          recordFrom: RACE_PAGE_FROM,
+        }),
+      }))
     : [];
   const wakuNari = computeWakuNariRate(records ?? []);
   const grid = records
