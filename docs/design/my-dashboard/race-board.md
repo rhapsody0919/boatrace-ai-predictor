@@ -44,7 +44,7 @@ id の名前空間は `myRace.*`（今日のボードの `race.pins`、部品化
 | `myRace.period.avgSt` | 期別の平均 ST（公式・算出期間） | 同上 | 同上（`avg_st`） | 同上 |
 | `myRace.meet.st` | 今節の ST の推移 | 節の日 | `getMeetScoreboard`（節で1回）。描くのは今節タブの `TrendChart` | 2点に満たなければ出さない（今の部品と同じ） |
 | `myRace.meet.score` | 今節の得点率と準優の目安 | 節の日 | 同上。描くのは思考アシストの `SeriesTrendChart`（日ごとの得点率の線＋目安の点線、R-205 承認済み） | 同上。予選の後は止まり、目安は引かない |
-| `myRace.meet.rank` | 今節の順位の推移（当サイトの計算） | 節の日 | 同上の走から、新しい純関数で日ごとの順位（下の注意） | 同上 |
+| `myRace.meet.rank` | 今節の順位表（当サイトの計算。題は 2026-12-22 の #5390 で「今節の順位の推移」から改めた） | 節の日 | 同上の走から、新しい純関数で日ごとの順位（下の注意） | 同上 |
 | `myRace.motor.top2Rate` | モーター2連率の推移（公式の累積） | 節（今の世代） | `getMotorGenerationRuns`（6基で1回）。描くのはモーター情報タブの `MotorTrendChart`＋`motorRateTrend` | 20走から（`MOTOR_RATE_MIN_RUNS`） |
 | `myRace.motor.top3Rate` | モーター3連率の推移（公式の累積） | 同上 | 同上 | 同上 |
 | `myRace.course.firstRate` | 想定コース（枠なり）の1着率の推移 | 公式の期（3期の合算を1期ずつずらす） | `getRacerAllPeriodStats` の `cN_*`。`buildCourseRows` を窓ごとに当てる新しい純関数 | 10走未満は出さない・10〜29走は「参考」（`COURSE_RATE_MIN_ENTRIES`、display-scope.md） |
