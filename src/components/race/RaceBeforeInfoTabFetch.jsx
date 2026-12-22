@@ -33,6 +33,8 @@ export function useScopedStats(raceId, sortedPlayers) {
     failed: false,
   });
   const [scopedStatsReloadKey, setScopedStatsReloadKey] = useState(0);
+  // 選手が後から届く呼び手（/my の部品）では、最初の描画で sortedPlayers が空。選手の顔ぶれも依存に入れて取り直す
+  const racerKey = sortedPlayers.map((p) => p.racerId ?? "").join(",");
   useEffect(() => {
     let cancelled = false;
     const apply = (racerId, data, didFail) =>
@@ -66,7 +68,7 @@ export function useScopedStats(raceId, sortedPlayers) {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [raceId, scopedStatsReloadKey]);
+  }, [raceId, racerKey, scopedStatsReloadKey]);
   const scopedStatsCurrent = fetchedScopedStats.raceId === raceId;
   const scopedStatsByRacer = scopedStatsCurrent
     ? fetchedScopedStats.byRacer
