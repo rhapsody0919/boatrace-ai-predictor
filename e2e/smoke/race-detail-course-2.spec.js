@@ -54,9 +54,10 @@ test.describe("レースページ再設計（BOA-168）", () => {
     await expect(page.locator(".rwit-expanded-note")).toHaveCount(0);
   });
 
-  test("枠別情報のコース別「今期」の帯は、表示どおり左が古く右が新しい（BOA-601）", async ({
+  test("枠別情報のコース別「直近1ヶ月」の帯は、表示どおり左が古く右が新しい（BOA-601）", async ({
     page,
   }) => {
+    // 直近1ヶ月の行は外した（period-units）。試験名は残し、押す行を「今期」にした
     // 2026-09-29 戸田12R の1号艇。以前は左端が最新の 9/29 12R、右端が 9/10 で、
     // 帯の上の「古い → 新しい」と逆だった
     await page.goto("/race/2026-09-29-02-12");
