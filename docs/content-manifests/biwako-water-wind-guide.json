@@ -1,0 +1,22 @@
+{
+  "schema": "content-pr-manifest/v1",
+  "id": "biwako-water-wind-guide",
+  "kind": "revision",
+  "ticket": "PV6-2026-12-22",
+  "paths": ["public/blog/biwako-water-wind-guide.md", "src/data/blog-posts/biwako-water-wind-guide.json"],
+  "files": {
+    "public/blog/biwako-water-wind-guide.md": "85ea678e81810a455d0c1e2d98083007bf7ae67cc7b636849103d5574ff9983a",
+    "src/data/blog-posts/biwako-water-wind-guide.json": "576402bb66fbd390cf49093ab3dec4197f3584bd4da77b42665986e53dc17131"
+  },
+  "content_sha256": "d79e797bbcc39a99ab4663bcc3c63c77f460780b11ffc5db55a95dc6d82b6571",
+  "content_at": "2026-12-22T02:00:00Z",
+  "judgement_words": [],
+  "reviews": [
+    {"role": "content-qa", "agent": "content-qa", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "d79e797bbcc39a99ab4663bcc3c63c77f460780b11ffc5db55a95dc6d82b6571", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
+    {"role": "wording-editor", "agent": "wording-editor", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "d79e797bbcc39a99ab4663bcc3c63c77f460780b11ffc5db55a95dc6d82b6571", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"},
+    {"role": "fan", "agent": "boatrace-fan-reviewer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "d79e797bbcc39a99ab4663bcc3c63c77f460780b11ffc5db55a95dc6d82b6571", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:25:00Z"},
+    {"role": "seo-marketer", "agent": "seo-marketer", "result": "pass", "p0": 0, "p1": 0, "reviewed_sha256": "d79e797bbcc39a99ab4663bcc3c63c77f460780b11ffc5db55a95dc6d82b6571", "model": "claude-sonnet-5-5", "at": "2026-12-22T02:20:00Z"}
+  ],
+  "author": {"model": "claude-sonnet-5-5", "lane": "pv-path-to-1m-6"},
+  "created_at": "2026-12-22T02:30:00Z"
+}
