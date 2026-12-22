@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
  * 生の HTML の本文のモデル（src/pure/rawBody.js）が、画面と同じ文字・同じ訳から作られ、選手名等を出さず、トップは全件を置かず、4件目から hidden で、断り（結果を保証しない・20歳以上）を欠かさないことを守る。
- * DB・ネットワークは使わない（純粋関数を直に呼ぶ）。画面の訳は ja の common.json から読む。
+ * DB・ネットワークは使わない（純粋関数を直に呼ぶ）。会場名・断りの訳は呼び手（段2の関数）が ja から渡す物なので、ここでは目印の文字を渡して、本文がそれをそのまま使うことを見る（JSON を読まない）。
  */
 import assert from "node:assert/strict";
-import ja from "../../src/locales/ja/common.json" with { type: "json" };
 import { buildRawBodyModel, RAW_BODY_KINDS } from "../../src/pure/rawBody.js";
 import { ADULT_NOTE, listPicks, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, pickLineTail } from "../../src/pure/todayAiPicks.js";
 
-const venueName = (code) => ja.venues[code];
-const disclaimer = ja.home.disclaimer;
+const VENUES = { 2: "戸田", 5: "多摩川" };
+const venueName = (code) => VENUES[code];
+const disclaimer = "予想は結果を保証するものではありません";
 const race = (venue_code, race_number, start_time) => ({ venue_code, race_number, start_time, cancelled: false });
 const WIN = [0.3, 0.25, 0.15, 0.12, 0.1, 0.08];
 const day = {
@@ -31,7 +31,7 @@ assert.equal(today.sections.length, 1);
 assert.equal(today.sections[0].heading, PICKS_HEADING);
 assert.equal(today.sections[0].lead, PICKS_LEAD);
 assert.deepEqual(today.links, [{ href: "/ai-prediction", text: PICKS_MORE_LINK }], "/today は自分へのリンクを持たない");
-assert.equal(today.disclaimer, `${ja.home.disclaimer}。${ADULT_NOTE}`);
+assert.equal(today.disclaimer, `${disclaimer}。${ADULT_NOTE}`);
 assert.match(today.disclaimer, /結果を保証するものではありません/);
 assert.match(today.disclaimer, /日本国内に住む20歳以上/);
 assert.equal(PICKS_HEADING, "今日の AI予想", "画面の見出しの文字（承認モック版14）");
@@ -43,9 +43,9 @@ assert.deepEqual(items.map((x) => x.hidden), [false, false, false, true, true, t
 assert.equal(PICKS_TOP_OPEN, 3);
 assert.equal(items[0].href, "/race/r1?tab=aiPrediction");
 // 本文の1行は、画面の畳んだ行と同じ関数（pickLineTail）と同じ会場の訳から作る（片方だけ直して食い違わない）
-picks.forEach((p, i) => assert.equal(items[i].text, `${p.start_time} ${ja.venues[p.venue_code]} ${pickLineTail(p)}`, `${i}行目: 画面と同じ文字`));
-assert.equal(items[0].text, `10:10 ${ja.venues[2]} 1R 1着の見込みが最も高いのは1号艇（30%）`, "時刻・会場・R・いちばん高い艇と%だけ（何の%かを行に含む）");
-assert.equal(items[5].text, `11:00 ${ja.venues[5]} 3R 1着の見込みはほぼ横並び（1〜4号艇が20.0%）`, "表示の%が同じ艇が複数なら言い切らない（画面の1文と同じ pickLineTail）");
+picks.forEach((p, i) => assert.equal(items[i].text, `${p.start_time} ${VENUES[p.venue_code]} ${pickLineTail(p)}`, `${i}行目: 画面と同じ文字`));
+assert.equal(items[0].text, `10:10 ${VENUES[2]} 1R 1着の見込みが最も高いのは1号艇（30%）`, "時刻・会場・R・いちばん高い艇と%だけ（何の%かを行に含む）");
+assert.equal(items[5].text, `11:00 ${VENUES[5]} 3R 1着の見込みはほぼ横並び（1〜4号艇が20.0%）`, "表示の%が同じ艇が複数なら言い切らない（画面の1文と同じ pickLineTail）");
 
 // 出さない物: 選手名・オッズ・払戻・着順・禁止語
 const everything = JSON.stringify([today, model("top"), model("venue", { venueCode: 2 })]);
@@ -57,8 +57,8 @@ assert.deepEqual(model("today", { picks: [] }).sections, []);
 // トップは全件を置かず、会場ごとの件数と /venue/N・/today
 const top = model("top");
 assert.deepEqual(top.sections[0].items, [
-  { href: "/venue/2", text: `${ja.venues[2]} 3レース`, hidden: false },
-  { href: "/venue/5", text: `${ja.venues[5]} 3レース`, hidden: false },
+  { href: "/venue/2", text: `${VENUES[2]} 3レース`, hidden: false },
+  { href: "/venue/5", text: `${VENUES[5]} 3レース`, hidden: false },
 ]);
 assert.match(top.sections[0].lead, /件数/, "トップの「n レース」が番号でなく件数だと導きで言う");
 assert.ok(!JSON.stringify(top).includes("/race/"), "トップに /race へのリンクを置かない");
