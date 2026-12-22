@@ -175,6 +175,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerTrendSeries.js` | 選手の成績の「推移の線」（直近 N 走ごとの移動）を作る（2026-11-24 オーナー決定、モック改訂3）。 | trendSeries, trendGapIndexes, TREND_WINDOW, TREND_MAX_POINTS, TREND_GAP_DAYS ほか1件 |
 | `src/pure/racerTrifectaInvolvement.js` | 選手ページの「3着以内のレースの3連単配当」（表と通算の推移）を、絞り込みが効く走ごとの履歴から数える | trifectaInvolvementRows, trifectaInvolvementSeries, MANSHU_PAYOUT, TRIFECTA_TREND_START |
 | `src/pure/racerWinRateSteps.js` | 選手の勝率の推移を公式の期ごとの段で出すための形（2026-11-24 オーナー決定「勝率は期ごとの段」）。 | winRateSteps, stepLabelParts, periodColumns, PERIOD_STATS_COLUMNS |
+| `src/pure/rawBody.js` | 生の HTML の本文（トップ・/today・会場ページ）のモデルを組む純関数（docs/design/raw-html-body/design.md §12.… | buildRawBodyModel, RAW_BODY_KINDS |
 | `src/pure/relayFetch.js` | 画面の読み取りを中継（/api/sb、ADR-0116）へ振り分ける fetch（段2、設計 docs/design/data-cdn-cache/design… | toRelayRequest, needsDirectRetry, createRelayFetch, RELAY_TABLES |
 | `src/pure/retryOnStatementTimeout.js` | — | isStatementTimeout, retryOnStatementTimeout, STATEMENT_TIMEOUT_CODE |
 | `src/pure/returnReason.js` | 初回の訪問者に次に来る理由を渡す案内「今節の続き」の純関数（docs/design/return-reason/spec.md）。 | firstDayToWrite, parseReturnCard, newReturnCard, returnCardBlocker, finalDayInfo ほか10件 |
@@ -203,7 +204,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/tenkaiRaceRow.js` | 展開の材料カードのレース単位の1段「外からのまくり系の1着」（純関数）。設計: docs/design/race-tenkai-materials/race-r… | raceRowKey, buildRaceRow |
 | `src/pure/tide.js` | 気象庁の潮位表（推算）の読みと、締切の時刻の潮位・位相（docs/design/data-gaps/db-draft.md §2）。 | parseTideLine, tideAtMinute, toStationDailyRow, fromStationDailyRow, TIDE_PHASES ほか1件 |
 | `src/pure/tideVenueView.js` | 会場ページ「潮と成績」の見せる値（docs/design/data-gaps/analysis/tide-display.md）。 | tideVenueView, barScaleMax, minuteOfClock, todayTide, TIDE_METRICS ほか1件 |
-| `src/pure/todayAiPicks.js` | トップと /today の「今日の AI予想」（承認モック版14、docs/design/outer-boats-alert/mock/approved.md … | listPicks, filterPicks, topBoats, pickVerdict, pickLineTail ほか1件 |
+| `src/pure/todayAiPicks.js` | トップと /today の「今日の AI予想」（承認モック版14、docs/design/outer-boats-alert/mock/approved.md … | listPicks, filterPicks, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK ほか6件 |
 | `src/pure/todayInCautionNotes.js` | 朝の一覧の morning_digest_days.notes.inCaution（当日の全レースのイン崩れ注意度）の組み立てと検査。 | buildInCautionNotes, readInCautionNotes, summarizeInCautionNotes, IN_CAUTION_NOTES_VERSION |
 | `src/pure/trendChartHeight.js` | /my の部品の推移の図（fit）の高さ。幅 650px までは幅の0.4倍（170〜260）、それより広いと幅 1px につき 0.15px ずつ伸ばし、36… | trendChartHeight, wideChartHeight, TREND_H_KNEE, TREND_H_MAX |
 | `src/pure/trendMetricScale.js` | 推移の図（TrendChart・TrendTooltip）の指標ごとの尺度（オーナー 2026-11-26、時系列の残り44件の前提 PR-0）。 | trendScaleOf, formatTrendValue, TREND_SCALES |
@@ -906,4 +907,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 857 ファイル / export 4527 件。
+対象 858 ファイル / export 4534 件。
