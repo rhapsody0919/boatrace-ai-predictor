@@ -48,3 +48,15 @@ test("選手は行頭の箱で選べて、入っている選手には箱が出�
   await expect(dialog(page).getByRole("checkbox")).toHaveCount(0);
   await expect(dialog(page).getByRole("button", { name: /4320/ })).toBeDisabled();
 });
+
+test("選んだ会場は押された状態になり、一覧へ戻ると主語の行に選んだ件数（足す N）が出る", async ({ page }) => {
+  await open(page, { racers: [], venues: [12, 5] });
+  await dialog(page).getByRole("button", { name: /会場の進入コース別1着率/ }).click();
+  const tile = dialog(page).getByRole("button", { name: /大村/ });
+  await expect(tile).toHaveAttribute("aria-pressed", "false");
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-pressed", "true");
+  await dialog(page).getByRole("button", { name: /全部選ぶ/ }).click();
+  await dialog(page).getByRole("button", { name: /パネルの一覧へ戻る/ }).click();
+  await expect(dialog(page).locator('[data-card="venue.courseFirstRate"] .my-add-sheet__state')).toHaveText("足す 3");
+});

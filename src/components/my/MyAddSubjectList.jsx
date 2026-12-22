@@ -65,7 +65,7 @@ export function SubjectList({ card, items, isPicked, onToggle, onBack }) {
       <button type="button" className="my-add-sheet__bulk" onClick={() => onToggle(favAll)}>
         {favAll.every(isPicked) ? t("myBoard.add.board.selectNone") : t("myBoard.add.board.pickFavAll", { n: favAll.length })}
       </button>
-      <p className="my-add-sheet__hint">{t("myBoard.add.board.favNote")}</p>
+      <p className="my-add-sheet__favnote">{t("myBoard.add.board.favNote")}</p>
     </>
   );
   return (
