@@ -3216,8 +3216,8 @@
   },
   "venueTendency": {
     "movedToVenueTab": "本賽場的艇號別傾向與進場別成績可在賽場分頁查看。<btn>開啟賽場分頁 →</btn>",
-    "title": "本場館各航道傾向",
-    "note": "此為本場館、該航道的過去傾向，非選手個人實績",
+    "title": "本場館各艇號傾向",
+    "note": "此為本場館、該艇號的過去傾向，非選手個人實績",
     "lastUpdated": "統計基準 {{date}}（過去90天、前一晚更新，尚未反映今日結果）",
     "rowTechnique": "獲勝方式",
     "rowTopStart": "搶先起航率",
@@ -5557,7 +5557,7 @@
       "myRace_nige_loss": "1 號艇被捲、被差",
       "myRace_nige_sim": "逃脫模擬",
       "myRace_entry_course": "進入比例、前付",
-      "myRace_venue_tendency": "場地×枠號傾向",
+      "myRace_venue_tendency": "場地×艇號傾向",
       "myRace_pit_report": "Pit 報告"
     },
     "pageTitle": "我的看板 | 龍神雷達",
