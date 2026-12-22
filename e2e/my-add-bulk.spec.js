@@ -42,7 +42,7 @@ test("まとまりの「すべて選ぶ」は入っていない部品を全部�
   const n = await today.getByRole("checkbox").count();
   expect(n).toBeGreaterThan(1);
   await expect(bar(page)).toContainText(`足す ${n}`);
-  await today.getByRole("button", { name: "選びをやめる" }).click();
+  await today.getByRole("button", { name: "選択を外す" }).click();
   await expect(bar(page)).toHaveCount(0);
 });
 
