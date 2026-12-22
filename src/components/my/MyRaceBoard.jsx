@@ -18,7 +18,7 @@ import MyRaceOdds from "./MyRaceOdds.jsx";
 import { MyEntryRowsButton } from "./MyEntryRowSheet.jsx";
 import { ENTRY_ROW_KEYS, ENTRY_TABLE_CARD, selectedRowKeys } from "../../pure/myEntryRows.js";
 import {
-  MyRaceBeforePart, MyRaceEntryCoursePart, MyRaceNigeLossPart, MyRaceNigeSimPart, MyRacePitReportPart, MyRaceVenueTendencyPart, MyRaceBeforeStartPart, MyRaceBeforeWaterPart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRacePeriodAvgStPart, MyRacePeriodTrendPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
+  MyRaceBeforePart, MyRaceEntryCoursePart, MyRaceNigeLossPart, MyRaceNigeSimPart, MyRacePitReportPart, MyRaceVenueTendencyPart, MyRaceBeforeStartPart, MyRaceBeforeWaterPart, MyRaceMeetScorePart, MyRaceMotorTop2RatePart, MyRaceMotorTop3RatePart, MyRaceMotorTrendPart, MyRacePeriodAvgStPart, MyRacePeriodTrendPart, MyRacePeriodTop2RatePart, MyRacePeriodTop3RatePart,
   MyRaceCourseAvgStPart, MyRaceCourseFirstRatePart, MyRaceCourseStatsPart, MyRaceCourseTop2RatePart, MyRaceCourseTop3RatePart,
   MyRacePeriodWinRatePart, MyRaceRecent10Part,
 } from "./MyRaceParts.jsx";
@@ -58,6 +58,7 @@ const RACE_PART_BODIES = Object.freeze({
   "myRace.meet.score": MyRaceMeetScorePart,
   "myRace.meet.st": MyRaceMeetSt,
   "myRace.meet.rank": MyRaceMeetRank,
+  "myRace.motor.trend": MyRaceMotorTrendPart,
   "myRace.motor.top2Rate": MyRaceMotorTop2RatePart,
   "myRace.motor.top3Rate": MyRaceMotorTop3RatePart,
   "myRace.bet.similarTop": MyRaceBetSimTop,
@@ -200,7 +201,7 @@ const ADD_GROUPS = [
   { key: "before", cards: ["myRace.before", "myRace.before.start", "myRace.before.water", "myRace.recent10", "myRace.pit.report"] },
   { key: "period", cards: ["myRace.period.trend", "myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
-  { key: "motor", cards: ["myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
+  { key: "motor", cards: ["myRace.motor.trend", "myRace.motor.top2Rate", "myRace.motor.top3Rate"] },
   { key: "course", cards: ["myRace.course.stats", "myRace.course.firstRate", "myRace.course.top2Rate", "myRace.course.top3Rate", "myRace.course.avgSt"] },
   { key: "venue", cards: ["myRace.nige.loss", "myRace.nige.sim", "myRace.entry.course", "myRace.venue.tendency"] },
   { key: "odds", cards: ["myRace.odds"] },

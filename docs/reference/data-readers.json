@@ -5,16 +5,16 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3946,
-    "filesWithAccess": 383,
+    "sourceFiles": 3948,
+    "filesWithAccess": 384,
     "tableReaders": 1126,
     "tableWriters": 226,
-    "rpcCallers": 72,
+    "rpcCallers": 73,
     "nameMentions": 350,
     "tablesWithoutReaders": 21,
     "rpcsWithoutCallers": 9,
     "external": 1,
-    "notInSnapshot": 43,
+    "notInSnapshot": 44,
     "unresolved": 40,
     "parseErrors": 0,
     "uncoveredFiles": 89
@@ -31716,7 +31716,7 @@
     {
       "job": "slit_course_daily",
       "entry": "api/cron/slit-course-daily.js",
-      "reachableFiles": 29,
+      "reachableFiles": 30,
       "writes": {
         "scrape_job_state": [
           "scripts/lib/scrapeJobs/storeBreaker.js:130",
@@ -31987,6 +31987,13 @@
       "name": "compute_racer_st_ranking",
       "refs": [
         "scripts/lib/racerStRankingJob.js:121"
+      ]
+    },
+    {
+      "kind": "rpc",
+      "name": "compute_slit_course_board",
+      "refs": [
+        "scripts/lib/slitCourseBoardRefresh.js:24"
       ]
     },
     {
@@ -32488,7 +32495,7 @@
     },
     {
       "file": "scripts/maintenance/slit-course-backfill.js",
-      "line": 77,
+      "line": 79,
       "reason": "表の名前が変数（.from(式)）"
     },
     {

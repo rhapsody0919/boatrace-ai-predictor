@@ -7,6 +7,7 @@ import { useMotorGenerationRuns, generationMotorsOf } from "../../hooks/useMotor
 import { getRaceEntriesDetail } from "../../services/raceQueries3.js";
 import { MOTOR_RATE_MIN_RUNS } from "../../pure/motorGenerationTrend.js";
 import { parseRaceId } from "../../pure/raceId.js";
+import "../race/RaceCardDataTable.css";
 import "./MyRaceMotorTop2Rate.css";
 
 
@@ -31,13 +32,36 @@ function useRaceMotors(raceId) {
   return state.raceId === raceId ? { ...state, retry } : { status: "loading", rows: [], retry };
 }
 
+// 率ごとの testid と「?」の鍵
+const TEST_ID = { top2Rate: "my-race-motor-top2", top3Rate: "my-race-motor-top3" };
+const HINT_KEY = { top2Rate: "motorGenTrendRate2", top3Rate: "motorGenTrendRate3" };
+
+// 切り替えのチップ（metrics を渡したときだけ出す。押した率を aria-pressed で示す）
+function MetricSwitch({ metrics, metric, onMetric }) {
+  const { t } = useTranslation();
+  if (!metrics) return null;
+  return (
+    <div className="rcpl-switch">
+      {metrics.map((k) => (
+        <button key={k} type="button" className="rcpl-chip" aria-pressed={metric === k} onClick={() => onMetric(k)}>
+          {t(`analysis.motor.genTrend.metric.${k}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// 札の文字。切り替えのときは、どちらの率かも書く（保存で前の選びが残るので、チップの色だけに頼らせない。ファン評価 P2）
+const tagText = (t, metric, switching) =>
+  `${switching ? `${t(`analysis.motor.genTrend.metric.${metric}`)} ` : ""}${t(`analysis.motor.genTrend.tag.${metric}`)}`;
+
 /**
  * /my レースボードの「モーター2連率の推移（公式の累積）」の中身（race-board.md §3）。
  * 取りと図はモーター情報タブの推移と同じ（useMotorGenerationRuns・MotorGenerationTrend＝MotorTrendChart）。
  * 今の世代（そのレースの日以前の最新の入れ替えの後）の中の、節ごとの公式の累積。20走（MOTOR_RATE_MIN_RUNS）から描く
  */
-// metric: top2Rate（既定）・top3Rate。指標1つが1部品
-export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate" }) {
+// metric: top2Rate（既定）・top3Rate。指標1つが1部品。metrics と onMetric を渡すと切り替えを出し、選び（metric）は呼び手が持つ
+export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate", metrics, onMetric }) {
   const METRIC = metric;
   const { t } = useTranslation();
   const parsed = parseRaceId(raceId);
@@ -55,11 +79,12 @@ export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate" }) {
   }
   const loading = entries.status === "loading" ? { status: "loading", data: null } : gen;
   return (
-    <div className="my-race-motor-top2" data-testid={METRIC === "top3Rate" ? "my-race-motor-top3" : "my-race-motor-top2"}>
+    <div className="my-race-motor-top2" data-testid={TEST_ID[METRIC]}>
+      <MetricSwitch metrics={metrics} metric={METRIC} onMetric={onMetric} />
       <div className="trc-head mtc-head">
-        <span className="mtc-tag">{t(`analysis.motor.genTrend.tag.${METRIC}`)}</span>
+        <span className="mtc-tag">{tagText(t, METRIC, Boolean(metrics))}</span>
         <TermHintButton
-          termKey={METRIC === "top3Rate" ? "motorGenTrendRate3" : "motorGenTrendRate2"}
+          termKey={HINT_KEY[METRIC]}
           values={{ n: MOTOR_RATE_MIN_RUNS, metric: t(`analysis.motor.genTrend.metric.${METRIC}`) }}
           period={t("analysis.motor.genTrend.periodRate", { metric: t(`analysis.motor.genTrend.metric.${METRIC}`) })}
         />

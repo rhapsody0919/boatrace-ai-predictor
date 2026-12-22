@@ -15,6 +15,8 @@
  * （races_total が増えた日）・古い版の日は数え直す。レース数が同じで着順・ST だけが訂正された日は見分けられず飛ばすので、
  * --force で数え直す（直近7日は毎晩の書き手が毎回数え直す。kb の期間は訂正が起きない）。
  * race_facts が0件の日は「facts なし」として最後に一覧を出し、終了コード1で終える（kb の組み立てが先。ADR-0113）。
+ * --apply の最後に、画面が読む12通りの答え（slit_course_board_cache、244）を1回作り直す（古い日を書いても window_to は
+ * 変わらないので、作り直さないと全期間・365日の答えが古いまま）。lease を取らないので、毎晩の回（07:50・12:50 JST）の前後も避ける。
  * 夜間 JST 01〜05 時は race_facts_main が古い半月を組み立て直すので避ける。案: docs/design/wt-all-venues-board/db-draft.md §3-4
  */
 import { isDirectRun } from "../lib/isDirectRun.js";
@@ -94,6 +96,11 @@ async function main() {
   }
   console.log(`\n数えた日 ${tally.written}・飛ばした日 ${tally.skipped}・結果の届き待ち ${tally.pending}・数えたレース ${tally.judged}・書いた行 ${tally.rows}`);
   console.log(dryRun ? "書いていない（--apply で書く）" : "書いた");
+  if (!dryRun) {
+    const { refreshSlitCourseBoard } = await import("../lib/slitCourseBoardRefresh.js");
+    const board = await refreshSlitCourseBoard({ client: supabase, dryRun: false });
+    console.log(`要約の表を作り直した: 書いた ${board.written}行・窓の終わり ${board.sourceTo}・ms ${JSON.stringify(board.ms)}`);
+  }
   if (noFacts.length > 0) {
     console.error(`race_facts が0件の日（${noFacts.length}日）: ${noFacts.join(", ")}`);
     process.exitCode = 1;

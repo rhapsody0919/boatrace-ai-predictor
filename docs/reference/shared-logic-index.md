@@ -603,6 +603,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/sitemapLastmod.js` | sitemap.xml の lastmod を「実際に中身が変わった日」にするための部品（BOA-599）。 | gitLastCommitDate, laterDate, renderUrlEntry |
 | `scripts/lib/sitemapRacerPages.js` | — | freshNewsRacerIdsOf, racerSitemapEntry |
 | `scripts/lib/sitemapStaticPages.js` | — | staticPages |
+| `scripts/lib/slitCourseBoardRefresh.js` | スリット×コースの表の12通りの答え（slit_course_board_cache、マイグレーション 244）を作り直す。 | computeBoard, refreshSlitCourseBoard, runSlitCourseNightly, SC_CACHE_TABLE, BOARD_CLASSES ほか2件 |
 | `scripts/lib/slitCourseDailyJob.js` | スリット隊形×コースの1日ごとの件数（slit_course_daily・slit_course_days、マイグレーション 226）を数えて書く。 | countDayResults, processSlitCourseDay, runSlitCourseDailyJob, SC_DAILY_TABLE, SC_DAYS_TABLE ほか5件 |
 | `scripts/lib/snapshotStatus.js` | AI クローラー向けスナップショット生成（generate-ai-snapshots.js）の結果を、見える形にまとめる。 | summarizeSnapshotRun, addSnapshotGroup, failedSnapshotGroups, racerSnapshotProblems, RACER_SNAPSHOT_STALE_HOURS |
 | `scripts/lib/sns/bundlePublicationBlocked.js` | — | isBundlePublicationBlocked |
@@ -910,4 +911,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 861 ファイル / export 4552 件。
+対象 862 ファイル / export 4559 件。

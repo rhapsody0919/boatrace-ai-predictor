@@ -10,16 +10,16 @@
 |---|---|
 | 表・ビュー（写し） | 107 |
 | RPC（写しの関数） | 68 |
-| 読んだファイル | 3946 |
-| 読み書きのあるファイル | 383 |
+| 読んだファイル | 3948 |
+| 読み書きのあるファイル | 384 |
 | 表の読み手（箇所） | 1126 |
 | 表の書き手（箇所） | 226 |
-| RPC の呼び手（箇所） | 72 |
+| RPC の呼び手（箇所） | 73 |
 | 名前の文字列だけの箇所（呼ぶ経路は式） | 350 |
 | 読み手の見つからない表（RPC・ビュー経由・名前の文字列・外も無し。data_health_* の監視だけのものは含む） | 21 |
 | 呼び手の見つからない RPC（RPC 経由・名前の文字列・トリガー・外も無し） | 9 |
 | 外の読み手（手で足した行） | 1 |
-| コードが使うのに写しに無い名前 | 43 |
+| コードが使うのに写しに無い名前 | 44 |
 | 名前が式で拾えなかった箇所 | 40 |
 | 構文木にできなかったファイル | 0 |
 | 対象外の言語のファイル（Python 等） | 89 |
@@ -276,7 +276,7 @@
 | result_catchup | api/cron/result-catchup.js | 51 | predictions, race_conditions, race_payouts, race_results, race_start_timings, races, scrape_job_state, scrape_slots |
 | scrape-cleanup | api/cron/scrape-cleanup.js | 24 | scrape_job_state, scrape_slots |
 | scrape-monitor | api/cron/scrape-monitor.js | 29 | scrape_job_state, scrape_slots |
-| slit_course_daily | api/cron/slit-course-daily.js | 29 | scrape_job_state, scrape_slots |
+| slit_course_daily | api/cron/slit-course-daily.js | 30 | scrape_job_state, scrape_slots |
 | sns_auto_plan | api/cron/sns-auto-plan.js | 169 | scrape_job_state, scrape_slots, sns_auto_send_items, sns_drafts, sns_post_tracking, sns_send_events, sns_strategy_insights, sns_x_send_control |
 | sns_daily | api/cron/sns-daily.js | 32 | scrape_job_state, scrape_slots, sns_channel_daily, sns_drafts, sns_strategy_insights |
 | sns_metrics | api/cron/sns-metrics.js | 42 | scrape_job_state, scrape_slots, sns_drafts, sns_metric_jobs, sns_oauth_tokens, sns_strategy_insights |
@@ -2465,6 +2465,7 @@
 - rpc `compute_racer_latest_f`: `scripts/lib/racerStRankingJob.js:144`
 - rpc `compute_racer_recent_form`: `scripts/lib/racerRecentFormJob.js:60`
 - rpc `compute_racer_st_ranking`: `scripts/lib/racerStRankingJob.js:121`
+- rpc `compute_slit_course_board`: `scripts/lib/slitCourseBoardRefresh.js:24`
 - rpc `fail`: `scripts/maintenance/verifyData/sns-auto-plan-scenes-1.js:301`
 - rpc `get_course_rate_baseline`: `src/services/venueQueries4.js:25`
 - rpc `get_course_win_rate_baseline`: `src/services/venueQueries.js:355`
@@ -2541,7 +2542,7 @@
   - `scripts/maintenance/motor-pretest-backfill.js:251` 表の名前が変数（.from(式)）
   - `scripts/maintenance/seo-morning-sheet.js:72` 表の名前が変数（.from(式)）
   - `scripts/maintenance/seo-morning-sheet.js:78` 表の名前が変数（.from(式)）
-  - `scripts/maintenance/slit-course-backfill.js:77` 表の名前が変数（.from(式)）
+  - `scripts/maintenance/slit-course-backfill.js:79` 表の名前が変数（.from(式)）
   - `scripts/maintenance/verifyData/fakeServiceSupabase.js:51` RPC の名前が変数（.rpc(式)）
   - `scripts/maintenance/verifyData/live-odds-wiring-supabase.js:13` RPC の名前が変数（.rpc(式)）
   - `scripts/sns/pushSetsuKiryokuShortStore.js:37` REST の表の名前が式（/rest/v1/${…}）
