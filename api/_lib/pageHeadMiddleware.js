@@ -146,9 +146,35 @@ function targetOf(request, env) {
   return { origin: url.origin, route, pure, api };
 }
 
+// 任意の取得（本文の断片など）。head と外枠の取得を遅らせず、時間切れ・失敗・取れなかったは null にして投げない
+// （本文が遅いために、今出ている head まで落ちない。審査 2026-12-22 P1-1）。待つのは開始から deadlineMs までで、それを越えて head と外枠を待たせない
+async function optionalOf(promise, { deadlineMs, now, t0 }) {
+  const settled = promise.then(
+    (value) => ({ value: value ?? null, outcome: value == null ? "body_none" : "body_ok" }),
+    () => ({ value: null, outcome: "body_error" }),
+  );
+  const remaining = Math.max(0, deadlineMs - (now() - t0));
+  let timer;
+  const limit = new Promise((resolve) => {
+    timer = setTimeout(() => resolve({ value: null, outcome: "body_timeout" }), remaining);
+  });
+  const result = await Promise.race([settled, limit]).finally(() => clearTimeout(timer));
+  return { ...result, ms: now() - t0 };
+}
+
+// 任意の取得を始める。同期に投げても Promise にそろえる（optionalOf が失敗を null にする）
+function startOptional(fetchFn, args) {
+  try {
+    return Promise.resolve(fetchFn(args));
+  } catch (error) {
+    return Promise.reject(error);
+  }
+}
+
 // head と外枠を並べて取る。上限の時間を越えたら投げ、材料の取得は waitUntil に渡して最後まで走らせ、
-// 終わった時にもう1行（bg_done）出す。どちらの結果にも、取得にかかった ms を付ける
-async function fetchBoth({ origin, pure, api }, { fetchImpl, timeoutMs, env, keepAlive, now, logBg }) {
+// 終わった時にもう1行（bg_done）出す。どちらの結果にも、取得にかかった ms を付ける。
+// bodyFetch（任意。既定は無し＝今と同じ）があれば、本文の断片を3つ目として取る。本文は任意で、head と外枠の成否に影響しない
+async function fetchBoth({ origin, pure, api, route }, { fetchImpl, timeoutMs, env, keepAlive, now, logBg, bodyFetch, bodyTimeoutMs }) {
   const t0 = now();
   const timed = (promise) => promise.then((value) => ({ ...value, ms: now() - t0 }));
   const headP = timed(
@@ -161,8 +187,13 @@ async function fetchBoth({ origin, pure, api }, { fetchImpl, timeoutMs, env, kee
   // 片方が先に落ちても、もう片方の失敗を「捕まえていない」にしない
   headP.catch(() => undefined);
   shellP.catch(() => undefined);
+  // 本文は head・外枠と同時に始め、任意として扱う（落ちても・遅くても head と外枠は影響を受けない）
+  const bodyStarted = bodyFetch ? startOptional(bodyFetch, { origin, route }) : null;
+  bodyStarted?.catch(() => undefined); // head・外枠が先に落ちて本文を待たないときも、失敗を「捕まえていない」にしない
   try {
-    return await withTimeout(Promise.all([headP, shellP]), timeoutMs);
+    const [head, shell] = await withTimeout(Promise.all([headP, shellP]), timeoutMs);
+    const body = bodyStarted ? await optionalOf(bodyStarted, { deadlineMs: bodyTimeoutMs ?? timeoutMs, now, t0 }) : null;
+    return [head, shell, body];
   } catch (error) {
     if (api) {
       keepAlive(
@@ -179,12 +210,14 @@ async function fetchBoth({ origin, pure, api }, { fetchImpl, timeoutMs, env, kee
 /**
  * @param {Request} request
  * @param {{env?: Record<string, string|undefined>, fetchImpl?: typeof fetch, timeoutMs?: number,
- *   log?: (line: string) => void, now?: () => number, waitUntil?: (p: Promise<unknown>) => void}} [deps]
+ *   log?: (line: string) => void, now?: () => number, waitUntil?: (p: Promise<unknown>) => void,
+ *   bodyFetch?: (target: {origin: string, route: object}) => Promise<string|null>, bodyTimeoutMs?: number}} [deps]
+ *   bodyFetch は本文の断片の任意の取得（既定は無し＝今と同じ。まだ誰も渡さない。head と外枠の成否に影響せず、時間切れ・失敗は null）
  *   既定は process.env・fetch・console.log・@vercel/functions の waitUntil（試験で差し替える）
  * @returns {Promise<Response|undefined>} 差し込んだ HTML。素通りは undefined
  */
 export async function respondWithPageHead(request, deps = {}) {
-  const { env, fetchImpl, timeoutMs, log, now, waitUntil: keepAlive } = {
+  const { env, fetchImpl, timeoutMs, log, now, waitUntil: keepAlive, bodyFetch, bodyTimeoutMs } = {
     env: process.env,
     fetchImpl: (...args) => fetch(...args),
     timeoutMs: PAGE_HEAD_TIMEOUT_MS,
@@ -209,8 +242,8 @@ export async function respondWithPageHead(request, deps = {}) {
     if (!target) return undefined;
     kind = target.route.kind;
     context = logContextOf(request, env, timeoutMs);
-    const [head, shell] = await fetchBoth(target, { fetchImpl, timeoutMs, env, keepAlive, now, logBg });
-    const timing = { head_ms: head.ms, shell_ms: shell.ms, ...head.extra };
+    const [head, shell, body] = await fetchBoth(target, { fetchImpl, timeoutMs, env, keepAlive, now, logBg, bodyFetch, bodyTimeoutMs });
+    const timing = { head_ms: head.ms, shell_ms: shell.ms, ...head.extra, ...(body ? { body: body.outcome, body_ms: body.ms } : {}) };
     if (!head.head) return done(head.outcome, timing);
     if (shell.html === null) return done("shell_status", { status: shell.status, ...timing });
     const html = injectPageHead(shell.html, head.head);
