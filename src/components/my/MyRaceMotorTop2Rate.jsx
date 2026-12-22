@@ -7,6 +7,7 @@ import { useMotorGenerationRuns, generationMotorsOf } from "../../hooks/useMotor
 import { getRaceEntriesDetail } from "../../services/raceQueries3.js";
 import { MOTOR_RATE_MIN_RUNS } from "../../pure/motorGenerationTrend.js";
 import { parseRaceId } from "../../pure/raceId.js";
+import "../race/RaceCardDataTable.css";
 import "./MyRaceMotorTop2Rate.css";
 
 
@@ -36,8 +37,8 @@ function useRaceMotors(raceId) {
  * 取りと図はモーター情報タブの推移と同じ（useMotorGenerationRuns・MotorGenerationTrend＝MotorTrendChart）。
  * 今の世代（そのレースの日以前の最新の入れ替えの後）の中の、節ごとの公式の累積。20走（MOTOR_RATE_MIN_RUNS）から描く
  */
-// metric: top2Rate（既定）・top3Rate。指標1つが1部品
-export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate" }) {
+// metric: top2Rate（既定）・top3Rate。指標1つが1部品。metrics と onMetric を渡すと切り替えを出し、選び（metric）は呼び手が持つ
+export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate", metrics = null, onMetric = null }) {
   const METRIC = metric;
   const { t } = useTranslation();
   const parsed = parseRaceId(raceId);
@@ -56,6 +57,15 @@ export default function MyRaceMotorTop2Rate({ raceId, metric = "top2Rate" }) {
   const loading = entries.status === "loading" ? { status: "loading", data: null } : gen;
   return (
     <div className="my-race-motor-top2" data-testid={METRIC === "top3Rate" ? "my-race-motor-top3" : "my-race-motor-top2"}>
+      {metrics && (
+        <div className="rcpl-switch">
+          {metrics.map((k) => (
+            <button key={k} type="button" className="rcpl-chip" aria-pressed={METRIC === k} onClick={() => onMetric(k)}>
+              {t(`analysis.motor.genTrend.metric.${k}`)}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="trc-head mtc-head">
         <span className="mtc-tag">{t(`analysis.motor.genTrend.tag.${METRIC}`)}</span>
         <TermHintButton

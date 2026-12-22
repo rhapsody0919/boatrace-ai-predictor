@@ -5565,6 +5565,7 @@
       "myRace_motor_top3Rate": "Motor top-3 rate trend (official cumulative)",
       "myRace_course_stats": "Results at expected course (switch metric)",
       "myRace_period_trend": "Results by term (switch metric)",
+      "myRace_motor_trend": "Motor trend (switch top-2 / top-3 rate)",
       "myRace_course_firstRate": "Win rate at expected course",
       "myRace_course_top2Rate": "Top-2 rate at expected course",
       "myRace_course_top3Rate": "Top-3 rate at expected course",
