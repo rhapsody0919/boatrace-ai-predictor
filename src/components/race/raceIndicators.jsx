@@ -176,6 +176,8 @@ export function exhibitionCourseCapturedAt(motorMaintenance) {
  *   - 欠場 → 「欠場」
  *   - 展示前・未取得 → 「—」
  *
+ * numberOnly: 値を「1」のように数字だけにする（/my の狭い部品用。行名に「（コース）」を添えるのは呼び手）
+ *
  * RaceCardDataTable（開催場一覧のカード）には出さないため、buildRowDefs には入れない
  */
 export function buildExhibitionCourseRow({
@@ -183,6 +185,7 @@ export function buildExhibitionCourseRow({
   raceId,
   motorMaintenance,
   pending = {},
+  numberOnly = false,
 }) {
   if (isExhibitionCourseOutOfRange(raceId, motorMaintenance)) return null;
   const byBoatNumber = byBoat(motorMaintenance);
@@ -225,7 +228,7 @@ export function buildExhibitionCourseRow({
           className="drt-value drt-entry-course"
           data-testid="exhibition-course"
         >
-          {t("dataTable.prevResultCourse", { course })}
+          {numberOnly ? course : t("dataTable.prevResultCourse", { course })}
           {movedKey && (
             <span className="drt-sub drt-entry-moved-label">{t(movedKey)}</span>
           )}

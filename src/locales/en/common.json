@@ -5541,6 +5541,7 @@
       "none": "No data was found for this race. Please check the date, venue and race number.",
       "cautionNote": "The Lane-1 upset caution level is a share of past results and does not guarantee any outcome."
     },
+    "exhibitionCourseRow": "Exhibition entry (course)",
     "raceParts": {
       "myRace_before": "Exhibition",
       "myRace_before_start": "Start",
