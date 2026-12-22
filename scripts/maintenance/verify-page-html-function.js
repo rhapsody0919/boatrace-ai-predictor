@@ -17,7 +17,7 @@ assert.equal(typeof venueEntry, "function");
 
 // 外枠は index.html と同じ形の見本（<title> と空の #root。page-head の差し込みは元の外枠に description・canonical が無いことを前提にする）。ファイルは読まない
 const shell = '<!doctype html><html lang="ja"><head><title>見本</title></head><body>\n    <div id="root"></div>\n  </body></html>';
-const env = { SUPABASE_URL: "https://example.invalid", SUPABASE_ANON_KEY: "anon-test" };
+const env = { SUPABASE_URL: "https://example.invalid", SUPABASE_ANON_KEY: "anon-test", PAGE_HTML_ENABLED: "1" };
 const NOW = Date.parse("2026-12-21T03:00:00Z"); // JST 12:00
 const rid = (v, n) => `2026-12-21-${String(v).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
 const RACES = [[2, 1], [2, 2], [5, 1], [5, 2], [5, 3]];
@@ -38,19 +38,39 @@ function fetchFor({ fail = null } = {}) {
   };
 }
 
-async function call(kind, { url, method = "GET", fail = null, now = NOW, headers = {} } = {}) {
+async function call(kind, { url, method = "GET", fail = null, now = NOW, headers = {}, callEnv = env, fetchImpl = fetchFor({ fail }) } = {}) {
   const logs = [];
-  const handler = createPageHtmlHandler(kind, { fetchImpl: fetchFor({ fail }), env, now: () => now, log: (l) => logs.push(l) });
+  const handler = createPageHtmlHandler(kind, { fetchImpl, env: callEnv, now: () => now, log: (l) => logs.push(l) });
   const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
   await handler({ method, url, headers: { host: "www.boat-ai.jp", "x-forwarded-proto": "https", ...headers } }, res);
   return { status: res.statusCode, headers: res.headers, body: res.body, logs };
 }
+// 止めている（既定: PAGE_HTML_ENABLED が無い・"1" 以外）: 直叩きでも本文を返さない。外枠だけ・no-store・noindex、Supabase と head は読まない
+const offEnv = { SUPABASE_URL: env.SUPABASE_URL, SUPABASE_ANON_KEY: env.SUPABASE_ANON_KEY };
+for (const callEnv of [offEnv, { ...offEnv, PAGE_HTML_ENABLED: "0" }, { ...offEnv, PAGE_HTML_ENABLED: "true" }]) {
+  for (const [kind, url] of [["top", "/api/page-html/top"], ["today", "/api/page-html/today"], ["venue", "/venue/5"]]) {
+    const urls = [];
+    const inner = fetchFor();
+    const off = await call(kind, { url, callEnv, fetchImpl: async (u, init) => (urls.push(String(u)), inner(u, init)) });
+    assert.equal(off.status, 200);
+    assert.equal(off.body, shell, `${kind}: 止めている間は外枠そのまま`);
+    assert.ok(!off.body.includes("data-raw-body"));
+    assert.equal(off.headers["x-robots-tag"], "noindex");
+    assert.equal(off.headers["cache-control"], "no-cache, no-store, must-revalidate, s-maxage=0");
+    assert.deepEqual(urls, ["https://www.boat-ai.jp/index.html"], `${kind}: 外枠の取得だけ（Supabase・head は1回も読まない）`);
+  }
+}
+const offShellMissing = await call("top", { url: "/api/page-html/top", callEnv: offEnv, fail: "shell" });
+assert.equal(offShellMissing.status, 302);
+assert.equal(offShellMissing.headers["x-robots-tag"], "noindex");
+
 const NO_STORE = "no-cache, no-store, must-revalidate, s-maxage=0";
 const titleOf = (html) => html.match(/<title[^>]*>([^<]*)<\/title>/)[1];
 
 // 成功: /today（全レース。title・meta は外枠のまま）
 const today = await call("today", { url: "/api/page-html/today" });
 assert.equal(today.status, 200);
+assert.ok(!("x-robots-tag" in today.headers), "有効なときは noindex を付けない");
 assert.match(today.headers["cache-control"], /^public, max-age=0, s-maxage=900, stale-while-revalidate=0$/);
 assert.equal(today.headers["vercel-cache-tag"], "page-html,page-html-today");
 assert.match(today.body, /<div id="root"><div data-raw-body="today:[0-9a-f]{12}"><h1>本日のデータ一覧/);

@@ -1,6 +1,7 @@
 /**
  * /api/page-html/{top|today|venue/N}（docs/design/raw-html-body/design.md §12.2、段2b。**配線しない**＝middleware も vercel.json の rewrite もまだ向けない）。
  * 外枠（HTTP で /index.html）に、今日の AI予想の本文（会場はその会場の head も）を入れた HTML を返す。
+ * - **既定は止める**: env.PAGE_HTML_ENABLED が "1" でなければ、直叩きでも本文を返さず外枠だけを no-store＋noindex で返す（材料は読まない）。有効化は段5（2027-01-04 の後・オーナー）
  * - 成功: 200・Cache-Control s-maxage=min(900, 次の JST 0時まで)。札（vercel-cache-tag の見出し。効くかは未確認、設計 §12.7 の2）は page-html と page-html-{種類}
  * - 失敗（材料が取れない・形が違う・JST の今日と違う・外枠に差し込めない・例外）: **200 で外枠（今の SPA）を no-store**。503 は使わない
  * - 外枠も取れない: 外枠の中身を関数に持たず、静的な /index.html へ 302（no-store）
@@ -111,6 +112,21 @@ export async function respondPageHtml(request, deps) {
   return { status: 200, headers: NO_STORE, body: shell };
 }
 
+/** 有効化の札（env.PAGE_HTML_ENABLED が "1"）。既定は止める＝生の本文は 2027-01-04 の SEO の読みの後（段5、オーナー）まで直叩きでも返さない */
+export const isPageHtmlEnabled = (env) => env?.PAGE_HTML_ENABLED === "1";
+
+/** 止めているとき: 材料（Supabase・head）は読まず、外枠（今の SPA）だけを no-store＋noindex で返す。外枠が取れなければ静的な /index.html へ 302 */
+export async function respondDisabled(origin, { fetchImpl }) {
+  const headers = { ...NO_STORE, "x-robots-tag": "noindex" };
+  let shell = null;
+  try {
+    shell = await fetchText(fetchImpl, `${origin}/index.html`, { accept: "text/html" });
+  } catch {
+    shell = null; // 外枠が取れない。静的な /index.html へ
+  }
+  return shell === null ? { status: 302, headers: { ...headers, location: "/index.html" }, body: "" } : { status: 200, headers, body: shell };
+}
+
 const VENUE_PATH = /\/(?:venue\/)?(\d{1,2})\/?$/;
 
 /** リクエストの検査（メソッド・会場コード・host）。通れば要求の形、通らなければ応答 */
@@ -129,7 +145,9 @@ export function checkRequest(kind, req) {
 export function createPageHtmlHandler(kind, { fetchImpl = (...a) => fetch(...a), env = process.env, now = Date.now, log = console.log } = {}) {
   return async function handler(req, res) {
     const checked = checkRequest(kind, req);
-    const out = checked.out ?? (await respondPageHtml({ kind, venueCode: checked.venueCode, origin: checked.origin, nowMs: now() }, { fetchImpl, env, log }));
+    const out = checked.out ?? (isPageHtmlEnabled(env)
+      ? await respondPageHtml({ kind, venueCode: checked.venueCode, origin: checked.origin, nowMs: now() }, { fetchImpl, env, log })
+      : await respondDisabled(checked.origin, { fetchImpl }));
     res.statusCode = out.status;
     for (const [k, v] of Object.entries(out.headers)) res.setHeader(k, v);
     res.end(req.method === "HEAD" ? undefined : out.body);
