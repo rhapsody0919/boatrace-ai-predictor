@@ -9,7 +9,8 @@ import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton.jsx";
 import BoatBadge from "../race/BoatBadge";
 import { getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
-import { liveSummary, pastPeriodText, pastRates } from "../../pure/aiPredictionLive.js";
+import { bandsUnsure, liveBands, liveSummary, pastPeriodText, pastRates } from "../../pure/aiPredictionLive.js";
+import AiPredictionLiveBands from "./AiPredictionLiveBands.jsx";
 import { AI_PREDICTION_BASE_TOP3 } from "../../pure/aiPredictionPage.js";
 
 // 公開前の検証は登録番号5070以上の新人を全員除いて数え、本番のアラートはデビューから730日以内だけを除く（定義のずれ。測り直しまでの注記、2026-12-21）
@@ -30,7 +31,7 @@ function useLive() {
   useEffect(() => {
     let alive = true;
     getOuterAlertRecentDaily()
-      .then((rows) => alive && setState({ status: "ok", live: liveSummary(rows) }))
+      .then((rows) => alive && setState({ status: "ok", live: liveSummary(rows), bands: liveBands(rows) }))
       .catch((error) => {
         console.error("公開後の実績を読み込めませんでした:", error);
         if (alive) setState({ status: "error" });
@@ -75,12 +76,12 @@ export default function AiPredictionLive() {
       {state.status === "loading" && <div aria-busy="true" style={{ minHeight: "12rem" }} />}
       {state.status === "error" && <InlineFetchError message="公開後の実績を読み込めませんでした" />}
       {state.status === "ok" && state.live.dayCount === 0 && <p className="ai-pred__note">公開後の実績の集計はまだ出ていません。</p>}
-      {state.status === "ok" && state.live.dayCount > 0 && <LiveBody live={state.live} past={past} />}
+      {state.status === "ok" && state.live.dayCount > 0 && <LiveBody live={state.live} past={past} bands={state.bands} />}
     </section>
   );
 }
 
-function LiveBody({ live, past }) {
+function LiveBody({ live, past, bands }) {
   const reliable = live.boats[5].reliable && live.boats[6].reliable;
   return (
     <>
@@ -97,6 +98,7 @@ function LiveBody({ live, past }) {
           <b>まだ言えません。</b>件数が少なく、公開前の検証の率と同じとも下がったとも判断できません。割合を大きく出すのは、30日たち、艇ごとに約250件を超えてからです。
         </p>
       )}
+      <AiPredictionLiveBands bands={bands} unsure={bands ? bandsUnsure(bands, live.dayCount) : false} />
       <div className="ai-pred__scroll" tabIndex={0} role="region" aria-label="日ごとの実績の表">
       <table className="ai-pred__table" data-testid="ai-pred-live-days">
         <thead>
