@@ -21,6 +21,8 @@ export const METRICS = [
   "AD_REQUESTS_COVERAGE",
 ];
 const UNIT_DIMS = ["DATE", "AD_UNIT_ID", "AD_UNIT_NAME"];
+/** 日×広告の形式（アンカー・全画面・ページ内等）×配置（広告ユニット／自動の広告）。コード側の列で言語に依らない */
+export const FORMAT_DIMS = ["DATE", "AD_FORMAT_CODE", "AD_PLACEMENT_CODE"];
 const LIMIT = 100000; // generate の上限（公式）
 
 /** 取る日（古い順の両端）。末日は timezone（アカウントの時間帯）の昨日 */
@@ -118,11 +120,30 @@ export async function collectAdsense(adsense, cfg, now) {
   return { meta, site_rows: toRows(site, ["DATE"], "DATE"), ad_unit_rows: toRows(unit, UNIT_DIMS, "DATE×AD_UNIT") };
 }
 
+/**
+ * 日×広告の形式の行。collectAdsense とは別の呼びにして、落ちても既存の2つを巻き込まない。
+ * 落ちたら rows は null・理由は warning（呼び出し側が meta.warnings に足す）。
+ * 出典: https://developers.google.com/adsense/management/reference/rest/v2/Dimension（AD_FORMAT_CODE・AD_PLACEMENT_CODE）
+ */
+export async function collectAdFormatRows(adsense, { account, from, to }) {
+  try {
+    const res = await call("DATE×AD_FORMAT×AD_PLACEMENT", () =>
+      adsense.accounts.reports.generate(reportParams(account, { from, to }, FORMAT_DIMS)));
+    return { rows: toRows(res, FORMAT_DIMS, "DATE×AD_FORMAT×AD_PLACEMENT"), warnings: res.warnings ?? [] };
+  } catch (e) {
+    return { rows: null, warnings: [`ad_format_rows を取れなかった: ${e.message}`] };
+  }
+}
+
 /** 取って outDir/adsense_daily.json に書く（全部取れたときだけ。ログは件数だけで売上・RPM を出さない） */
 export async function writeAdsenseDaily(cfg, outDir, now) {
-  const data = await collectAdsense(await adsenseClient(cfg), cfg, now);
+  const client = await adsenseClient(cfg);
+  const data = await collectAdsense(client, cfg, now);
+  const fmt = await collectAdFormatRows(client, data.meta);
+  data.ad_format_rows = fmt.rows;
+  data.meta.warnings = [...data.meta.warnings, ...fmt.warnings];
   fs.writeFileSync(path.join(outDir, "adsense_daily.json"), `${JSON.stringify(data, null, 2)}\n`);
-  return `AdSense ${data.meta.from}〜${data.meta.to} 全体 ${data.site_rows.length} 行・広告ユニット別 ${data.ad_unit_rows.length} 行`;
+  return `AdSense ${data.meta.from}〜${data.meta.to} 全体 ${data.site_rows.length} 行・広告ユニット別 ${data.ad_unit_rows.length} 行・形式別 ${data.ad_format_rows?.length ?? "取得失敗"} 行`;
 }
 
 /** 設定のクライアント（Desktop 型の JSON）と refresh token のファイルから OAuth2 の client（値は出力しない） */
