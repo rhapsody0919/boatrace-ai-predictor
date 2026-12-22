@@ -161,3 +161,109 @@
     padding: 0 1px;
   }
 }
+
+/* スリット隊形×コース（AllVenuesSlitCard.jsx、段3）。全幅の1段目（承認の見本 zz-c4-cmp-5-slit-icon.jpg） */
+.avb > .avb-card {
+  margin-bottom: 16px;
+}
+.avb-slit-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+@media (min-width: 1024px) {
+  .avb-slit-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+/* 切り替えの段の頭の札（何を切り替えるか。「A1」が何の級かを読み違えないように） */
+.avb-slit-toggle-label {
+  align-self: center;
+  min-width: 5.5em;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+.avb-slit-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.avb-slit-toggle button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+.avb-slit-toggle button[aria-pressed="true"] {
+  border-color: var(--text-primary);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--text-primary);
+}
+.avb-slit-headline {
+  font-weight: 700;
+  margin: 6px 0;
+}
+.avb-slit .avb-slit-form {
+  width: 30%;
+}
+/* 隊形の絵: 艇は図の右の半分に寄るので、左の半分（波だけ）を切って艇を枠いっぱいに見せる（ソナーの部品は変えない） */
+.avb-slit-icon {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  border-radius: 4px;
+  margin-bottom: 2px;
+}
+.avb-slit-icon svg {
+  display: block;
+  width: 200%;
+  height: auto;
+  margin-left: -100%;
+}
+.avb-slit td {
+  font-weight: 700;
+}
+/* 30R 未満は灰の字（number-wording.md） */
+.avb-slit td.avb-slit-few {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+/* その形でないレースより偶然の幅を超えて高い・低い所だけ、緑・赤の薄い地と差（承認の見本） */
+.avb-slit td.avb-slit-high {
+  background: var(--color-success-bg);
+}
+.avb-slit td.avb-slit-low {
+  background: color-mix(in srgb, var(--color-error-text) 16%, transparent);
+}
+/* ダークは紺の地に混ざって赤・緑が灰に寄るので、混ぜる割合を上げる */
+[data-theme="dark"] .avb-slit td.avb-slit-low {
+  background: color-mix(in srgb, var(--color-error-text) 30%, transparent);
+}
+[data-theme="dark"] .avb-slit td.avb-slit-high {
+  background: color-mix(in srgb, var(--color-success-text) 28%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .avb-slit td.avb-slit-low {
+    background: color-mix(in srgb, var(--color-error-text) 30%, transparent);
+  }
+  :root:not([data-theme="light"]) .avb-slit td.avb-slit-high {
+    background: color-mix(in srgb, var(--color-success-text) 28%, transparent);
+  }
+}
+.avb-slit .avb-slit-diff {
+  color: var(--text-primary);
+}
+@media (max-width: 600px) {
+  .avb-slit th,
+  .avb-slit td {
+    font-size: var(--font-size-xs);
+    padding: 4px 1px;
+  }
+}
