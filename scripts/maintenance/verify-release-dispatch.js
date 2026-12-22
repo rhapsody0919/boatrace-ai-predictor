@@ -17,7 +17,7 @@
  *   (f) 範囲の赤を解く全件の検査（releaseFullCheck.js、verifyData/release-dispatch-scenes-3.js）: 全件の run が無ければ2本を起こして待つ・
  *       tip か S で success なら解く（S より後は push の run のまま）・base 違い等は認めない・走っていれば待つ・失敗なら止めて起こし直さない・
  *       shadow と stuck・Instant Rollback は起こさない・赤の無い範囲は全件の run の取得に左右されない
- *   (e) 配線: レジストリ、api/cron の maxDuration とモードのゲート、vercel.json の cron（定時と20分後の拾い直し）
+ *   (e) 配線: レジストリ、api/cron の maxDuration とモードのゲート、vercel.json の cron（定時と20分後の拾い直し・配備の前の全件は60分前・100本以下）
  *
  * 使い方: node scripts/maintenance/verify-release-dispatch.js
  */
@@ -386,6 +386,28 @@ await runReleaseDispatchScenes3({ check, DEPLOYED, HEAD, MID, NOW, OLD_HEAD });
     vercel.git?.deploymentEnabled?.master === false,
     "(e) vercel.json: git.deploymentEnabled.master が false（push ごとに本番を出さない）",
     JSON.stringify(vercel.git?.deploymentEnabled),
+  );
+  // 配備の前の全件（api/cron/release-pre-e2e.js、段 C2）は各定時の60分前に1回ずつ。定時の時刻から引いて照らす
+  const hoursOf = (schedule) => schedule.split(" ")[1].split(",").map(Number);
+  const pre = vercel.crons
+    .filter((c) => c.path === "/api/cron/release-pre-e2e")
+    .map((c) => c.schedule);
+  const slotHours = hoursOf("45 2,8,20 * * *");
+  check(
+    pre.length === 1 &&
+      pre[0].split(" ")[0] === "45" &&
+      same(
+        hoursOf(pre[0]),
+        slotHours.map((h) => (h + 23) % 24),
+      ),
+    "(e) vercel.json: 配備の前の全件は各定時の60分前（UTC 01:45・07:45・19:45）に1本",
+    JSON.stringify(pre),
+  );
+  // Vercel の cron は1プロジェクト100本が上限（https://vercel.com/docs/cron-jobs/usage-and-pricing、2026-12-22 確認）
+  check(
+    vercel.crons.length <= 100,
+    "(e) vercel.json: crons は100本以下（Vercel の上限）",
+    String(vercel.crons.length),
   );
 }
 
