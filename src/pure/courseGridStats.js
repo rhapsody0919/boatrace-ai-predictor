@@ -24,7 +24,13 @@
  */
 // 拡張子付きで書く。Nodeから直接importして検証するため
 // （scripts/maintenance/verify-frontend-pure-functions.js）
-import { filterRecords, computeRates } from "./basicInfoStats.js";
+import {
+  filterRecords,
+  computeRates,
+  currentTermStart,
+  previousTermRange,
+} from "./basicInfoStats.js";
+import { getDaysAgoJST } from "./jstDate.js";
 
 export const GRID_COURSES = [1, 2, 3, 4, 5, 6];
 
@@ -162,6 +168,34 @@ export function buildTodayCourseRows(records, { venueCode, course, now }) {
       ),
     };
   });
+}
+
+/**
+ * 今期・前の期の行の見出しに添える、集計した期間（純関数）。
+ * 当サイトの記録の始まり（recordFrom）より前は集計できないので始まりを切り、clipped を立てる。
+ * 前の期の全部が記録の前なら none。ほかの行は null
+ * @param {string} rowKey `GRID_ROWS` の key
+ * @param {{now?: Date, recordFrom: string}} options `now` は期の区切りの基準の日（レースの日）
+ * @returns {{from: string, to: string|null, clipped: boolean}|{none: true}|null}
+ */
+export function termRowRange(rowKey, { now, recordFrom }) {
+  const date = getDaysAgoJST(0, now);
+  if (rowKey === "term") {
+    const from = currentTermStart(date);
+    if (!from) return null;
+    return from < recordFrom
+      ? { from: recordFrom, to: null, clipped: true }
+      : { from, to: null, clipped: false };
+  }
+  if (rowKey === "prevTerm") {
+    const prev = previousTermRange(date);
+    if (!prev) return null;
+    if (prev.to < recordFrom) return { none: true };
+    return prev.from < recordFrom
+      ? { from: recordFrom, to: prev.to, clipped: true }
+      : { ...prev, clipped: false };
+  }
+  return null;
 }
 
 /**
