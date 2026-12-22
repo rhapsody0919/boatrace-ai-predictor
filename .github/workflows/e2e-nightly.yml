@@ -18,6 +18,15 @@ on:
     # JST 22:47。毎時0分は混むので避ける
     - cron: '47 13 * * *'
   workflow_dispatch:
+    inputs:
+      sha:
+        # 配備の前の全件（docs/design/e2e-selected-scope/design.md 4章、C2）: release の前に master の先の sha を渡して起こす。
+        # 結果を定時が読むので、run の名前に sha を出して探せるようにする。空なら今の master の先（今までどおり）
+        description: '流す master の commit の sha（40桁）。空なら今の master の先'
+        required: false
+        default: ''
+
+run-name: ${{ inputs.sha && format('E2E Nightly pre-release sha={0}', inputs.sha) || 'E2E Nightly' }}
 
 # 同時に2本は走らせない（前の run は最後まで走らせる。表を途中で捨てない）
 concurrency:
@@ -38,6 +47,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -64,6 +75,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -136,6 +149,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha || github.sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
