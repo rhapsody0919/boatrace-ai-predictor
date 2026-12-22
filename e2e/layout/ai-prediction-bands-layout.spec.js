@@ -48,6 +48,10 @@ for (const theme of ["light", "dark"]) {
     await expect(page.getByTestId("ai-pred-band-5-0")).toContainText("25件中12件");
     await expect(page.getByTestId("ai-pred-band-6-2")).toContainText("24件中12件");
 
+    await expect(page.getByTestId("ai-pred-bands-unsure")).toContainText("区分ごとの件数が少なく、区分の間の差は判断できません");
+    await expect(fig).toContainText("見込みの区分ごとの内訳");
+    await expect(fig).not.toContainText("帯");
+
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横にはみ出さない").toBe(true);
 
     const rows = await page.locator("[data-testid^=ai-pred-band-][data-testid$='-0'],[data-testid^=ai-pred-band-][data-testid$='-1'],[data-testid^=ai-pred-band-][data-testid$='-2']").evaluateAll((els) =>

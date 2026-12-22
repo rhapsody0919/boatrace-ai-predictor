@@ -9,7 +9,7 @@ import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton.jsx";
 import BoatBadge from "../race/BoatBadge";
 import { getOuterAlertRecentDaily } from "../../services/predictionQueries5.js";
-import { liveBands, liveSummary, pastPeriodText, pastRates } from "../../pure/aiPredictionLive.js";
+import { bandsUnsure, liveBands, liveSummary, pastPeriodText, pastRates } from "../../pure/aiPredictionLive.js";
 import AiPredictionLiveBands from "./AiPredictionLiveBands.jsx";
 import { AI_PREDICTION_BASE_TOP3 } from "../../pure/aiPredictionPage.js";
 
@@ -98,7 +98,7 @@ function LiveBody({ live, past, bands }) {
           <b>まだ言えません。</b>件数が少なく、公開前の検証の率と同じとも下がったとも判断できません。割合を大きく出すのは、30日たち、艇ごとに約250件を超えてからです。
         </p>
       )}
-      <AiPredictionLiveBands bands={bands} />
+      <AiPredictionLiveBands bands={bands} unsure={bands ? bandsUnsure(bands, live.dayCount) : false} />
       <div className="ai-pred__scroll" tabIndex={0} role="region" aria-label="日ごとの実績の表">
       <table className="ai-pred__table" data-testid="ai-pred-live-days">
         <thead>

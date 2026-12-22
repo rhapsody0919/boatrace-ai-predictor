@@ -6,7 +6,7 @@
  * 「5号艇の低と中の差は過去の検証でも確かではない」が今の公開前の件数で成り立つこと（95%の幅が重なる）。DB・ネットワークは使わない。
  */
 import assert from "node:assert/strict";
-import { liveBands, liveSummary, wilson95 } from "../../src/pure/aiPredictionLive.js";
+import { bandsUnsure, liveBands, liveSummary, wilson95, LIVE_MIN_DAYS, LIVE_MIN_N } from "../../src/pure/aiPredictionLive.js";
 import { bandRangeTexts } from "../../src/pure/aiPredictionPage.js";
 import { OUTER_ALERT_BAND_PAST } from "../../src/pure/outerAlertBands.js";
 
@@ -43,6 +43,15 @@ assert.equal(liveBands([{ ...rows[0], boats: { ...rows[0].boats, 5: { ...rows[0]
 assert.equal(liveBands([{ ...rows[0], alerts: undefined }]), null, "alerts が無い");
 assert.equal(liveBands([{ ...rows[0], alerts: [] }]), null, "alerts が空で boats の件数が残る");
 assert.deepEqual(liveBands([]), { 5: [0, 1, 2].map(() => ({ n: 0, hit: 0, ci: null })), 6: [0, 1, 2].map(() => ({ n: 0, hit: 0, ci: null })) }, "0日は全部0件");
+
+// 区分ごとの件数が足りないか: 全体と同じ線（30日かつ250件）を区分ごとに当てる
+const full = (n) => ({ 5: [0, 1, 2].map(() => ({ n, hit: 0, ci: null })), 6: [0, 1, 2].map(() => ({ n, hit: 0, ci: null })) });
+assert.equal(bandsUnsure(full(LIVE_MIN_N), LIVE_MIN_DAYS), false, "全区分が250件・30日なら断りは出さない");
+assert.equal(bandsUnsure(full(LIVE_MIN_N - 1), LIVE_MIN_DAYS), true, "249件の区分があれば断る");
+assert.equal(bandsUnsure(full(LIVE_MIN_N), LIVE_MIN_DAYS - 1), true, "29日なら断る");
+const one = full(LIVE_MIN_N);
+one[6][2].n = 10;
+assert.equal(bandsUnsure(one, LIVE_MIN_DAYS), true, "1区分だけ少なくても断る");
 
 // 範囲外は投げる
 assert.throws(() => liveBands([day("2026-12-15", [al("a", 5, 3, 1)])]), RangeError, "帯3");

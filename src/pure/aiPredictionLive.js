@@ -70,6 +70,12 @@ export function liveBands(dailyRows, windowDays = LIVE_MIN_DAYS) {
   return out;
 }
 
+/**
+ * 区分ごとの件数が足りないか。公開後の実績の全体と同じ線（isRateReliable: 30日かつ約250件。目安で、根拠は LIVE_MIN_N の注釈）を区分ごとに当て、
+ * 1つでも届かない区分があれば true（画面は「区分の間の差は判断できません」の1行を出す）
+ */
+export const bandsUnsure = (bands, days) => [5, 6].some((boat) => bands[boat].some((b) => !isRateReliable({ days, n: b.n })));
+
 /** 1件の alert を帯ごとの件数 cnt に足す（excluded は除く。範囲外は RangeError） */
 function countAlert(cnt, date, a) {
   if (a.excluded) return;
