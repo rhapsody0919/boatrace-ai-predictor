@@ -1,6 +1,7 @@
 import { test, expect } from "./fixtures.js";
 
-// BOA-775: 基本情報タブの期間チップは「公式｜今期｜直近3ヶ月｜直近1ヶ月」、初期は「公式」（2026-10-10 ユーザー選択）。
+// BOA-775: 基本情報タブの期間チップの初期は「公式」（2026-10-10 ユーザー選択）。チップの並びは「公式（過去6か月）｜今期｜前期」
+// （docs/design/period-units、オーナー 2026-12-22）。
 //   公式: 勝率・2連率・3連率・平均ST を公式の出走表と同じ期で出し、「?」に期間を出す
 //   今期: 当サイトの走から 5/1・11/1 以降で計算する（以前の「今期」は全期間で、名前と中身が食い違っていた）
 // 若松9R 2026-10-09 の公式の平均ST は 0.16/0.17/0.18/0.18/0.15/0.19（公式の出走表と一致）
@@ -26,7 +27,7 @@ test.describe("基本情報タブの期間（BOA-775）", () => {
     await page.locator(".rbit-period-details summary").click();
     await expect(
       page.locator(".rbit-period-details .rbit-chip.is-active"),
-    ).toHaveText("公式");
+    ).toHaveText("公式（過去6か月）");
     await page.locator(".rbit-chip", { hasText: "平均ST" }).click();
     await expect
       .poll(async () => (await barValues(page)).join(" "), { timeout: 30000 })
