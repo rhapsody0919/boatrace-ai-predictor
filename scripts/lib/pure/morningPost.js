@@ -2,7 +2,8 @@
  * 毎朝の /today の X 投稿の本文（docs/design/morning-post-rebuild/spec.md「本文」、純関数）。
  * 文の型紙はマーケの取りまとめの引き渡し（2026-12-21、オーナーと擦り合わせ済みの4つの全文）と、オーナーの直し（12/21 D72: 型1 の2・3行目、
  * 型2 の1行目、型4 の2行目。Q5「結果の出た」）から写した。言い回しを変えるときは下の TEXT だけを直す。数字・名前・時刻は材料から差し替える。
- * 型4 で AI の1着の見込みの1位が1号艇でない日の文（head4top・body4top）はオーナーに見せていない案（マーケの取りまとめへ返す）
+ * 型4 で AI の1着の見込みの1位が1号艇でない日の文（head4top・body4top）はオーナーの決め（12/22、マーケの取りまとめの推す案）。
+ * 1位かどうかは画面に出す丸めた % で比べ、1号艇と同じなら1号艇の文にする（差のしきい値は置かない）
  * 会場名は options.venueName で受ける（pure の根は src/pure と scripts/lib/pure しか読めない）
  */
 import { debutSpan } from "../../../src/pure/outerAlertRookieToday.js";
@@ -55,8 +56,8 @@ const TEXT = {
     `今日走る新人は、記録上のデビューから2年以内の${s.total}人です。全員のレースと締切は画像にまとめました。`,
   head4: (s) => `🏆 ${s.venue}は今日が最終日。優勝戦の${s.rno}R（${s.start}締切）、1号艇は${s.name} ${s.grade} です。`,
   body4: (s) => `龍神レーダーの AI が見る1着の見込みは、${s.name} ${s.grade} が${s.p}%です。6艇の見込みと今節の着順は画像に載せています。`,
-  head4top: (s) => `🏆 ${s.venue}は今日が最終日。優勝戦の${s.rno}R（${s.start}締切）、AI の1着の見込みがいちばん高いのは${s.top.boat}号艇の${s.top.name} ${s.top.grade}（${s.top.p}%）です。`,
-  body4top: (s) => `1号艇の${s.name} ${s.grade} は${s.p}%。6艇の見込みと今節の着順は画像に載せています。`,
+  head4top: (s) => `🏆 ${s.venue}は今日が最終日。優勝戦の${s.rno}R（${s.start}締切）、1号艇は${s.name} ${s.grade} ですが、AI の1着の見込みがいちばん高いのは${s.top.boat}号艇の${s.top.name} ${s.top.grade} です。`,
+  body4top: (s) => `龍神レーダーの AI が見る1着の見込みは、${s.top.name} ${s.top.grade} が${s.top.p}%、1号艇の${s.name} ${s.grade} が${s.p}%です。6艇の見込みと今節の着順は画像に載せています。`,
 };
 
 /** 昨日の答え合わせの1行目と段落（数えるアラート・数える崩れやすいレースだけ。0件の文は出さない） */
@@ -182,7 +183,7 @@ const BUILDERS = {
     const best = fin.boats.reduce((a, b) => (b.pWin > a.pWin ? b : a), one);
     cx.pick(fin.race_id);
     const s = { venue: cx.venueName(fin.venue), rno: fin.rno, start: hm(fin.start), ...pct(one), top: pct(best) };
-    const lead = best.boat === 1 ? [TEXT.head4(s), TEXT.body4(s)] : [TEXT.head4top(s), TEXT.body4top(s)];
+    const lead = s.top.p > s.p ? [TEXT.head4top(s), TEXT.body4top(s)] : [TEXT.head4(s), TEXT.body4(s)];
     return { blocks: [...lead, ...cx.alertBlock(alertHeading(m)), ...cx.rookieBlock(true)], tagVenue: fin.venue };
   },
 };
