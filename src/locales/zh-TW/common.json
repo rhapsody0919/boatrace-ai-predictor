@@ -5798,8 +5798,14 @@
       "venueMeetNotOpen": "本節賽事的排名尚未產生",
       "racerCourseStats": "此選手尚無官方各期成績",
       "favoriteVenuesToday": "收藏的場地今日皆未開賽",
-      "favoriteVenuesTodayNoFav": "尚無收藏的場地。在場地頁面加上☆，今日的開賽會顯示在這裡",
+      "favoriteVenuesTodayNoFav": "尚無收藏的場地。點下方的場地加上☆，今日的開賽會顯示在這裡",
       "venueTrendToday": "今天沒有舉辦"
+    },
+    "favPicker": {
+      "add": "將{{venue}}加上☆",
+      "openGroup": "今日開賽的場地",
+      "otherGroup": "其他場地",
+      "saveFailed": "無法儲存☆。請確認瀏覽器允許使用本機儲存空間"
     },
     "bannerHint": "長按 ⠿ 即可移動（電腦請拖曳 ⠿）",
     "grip": "移動{{name}}",

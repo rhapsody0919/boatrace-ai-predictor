@@ -6,6 +6,7 @@ import UpcomingDeadlineRaces from "../UpcomingDeadlineRaces";
 import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
 import { FavoriteVenueChips } from "../favorites/FavoritesFallback";
+import MyFavoriteVenuePicker from "./MyFavoriteVenuePicker";
 import { RowClickContext } from "../../hooks/useRowClickTracker";
 import { RaceLinkContext } from "../../hooks/useRaceLink";
 import { useFavorites } from "../../hooks/useFavorites";
@@ -21,7 +22,7 @@ import { venueCourseTableRows } from "../../pure/venueCourseTableRows";
 import { formatCount, venueSummaryPeriod } from "../../utils/venueSummary";
 import TermHintButton from "../race/TermHintButton";
 import { GRADE_CONFIG } from "../../constants/gradeConfig";
-import { buildFavoritesFallback, venuesFromTodayRaces } from "../../pure/favoriteRuns";
+import { buildFavoritesFallback, openVenueCodesOf, venuesFromTodayRaces } from "../../pure/favoriteRuns";
 import { trackEvent } from "../../utils/analytics";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
 import { readInCautionNotes, summarizeInCautionNotes } from "../../pure/todayInCautionNotes.js";
@@ -179,7 +180,7 @@ export function MyFavoriteRunsPart() {
 
 /**
  * お気に入り会場の今日（spec §2）。トップの「お気に入りの会場」の行（FavoriteVenueChips）を、題なしで使う。
- * ☆0 は☆の付け方の文、☆の会場がどこも今日開催していなければ0件の文。リンクは my_part_click（RowClickContext）。
+ * ☆0 は☆の付け方の文と24会場の札（MyFavoriteVenuePicker）、☆の会場がどこも今日開催していなければ0件の文。リンクは my_part_click（RowClickContext）。
  * 開催なしの会場の「次は M/D〜」はトップと同じ取り（race_series）。補助の情報なので、失敗しても行は出して日付だけ出さない
  */
 const loadNextOpenDates = () => {
@@ -193,7 +194,16 @@ export function MyFavoriteVenuesTodayPart() {
   const { status, data, retry } = useFetchOnce(loadTodayRaces);
   const nextOpen = useFetchOnce(loadNextOpenDates);
   const nowHHMM = useNowHHMM(true);
-  if (favVenueCodes.length === 0) return <Zero text={t("myBoard.zero.favoriteVenuesTodayNoFav")} />;
+  // ☆0: 文だけにせず、その場で☆を付ける札を出す（押すと☆の会場の行に切り替わる。今日開催の会場が先、オーナー 2026-12-22）
+  // 取れるまで待つ（札の並びが途中で入れ替わって別の会場を押さないように）。取れなかったときは並べ替えなしで全会場を出す
+  if (favVenueCodes.length === 0)
+    return (
+      <>
+        <Zero text={t("myBoard.zero.favoriteVenuesTodayNoFav")} />
+        {status === "loading" ? <div className="my-part-loading" aria-hidden="true" />
+          : <MyFavoriteVenuePicker openCodes={status === "ready" ? openVenueCodesOf(data, isRaceCancelled) : []} />}
+      </>
+    );
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
   // 中止の判定はトップの「お気に入りの会場」と同じ物を渡す（全中止の会場を「終了」と取り違えない、#4279）
