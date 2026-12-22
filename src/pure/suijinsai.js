@@ -9,6 +9,11 @@ export const SUIJINSAI_DAYS = 7;
 const DAY_MS = 86400e3;
 const shiftDay = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 
+/** 朝のジョブ（JST 07:40・08:10）が昨日の結果を書き終える前は、窓の基準の日を1日戻す（夜中に「昨日まで」と出して昨日の分が無い、を避ける） */
+export function suijinsaiAsOf(today, hhmm) {
+  return hhmm < "09:00" ? shiftDay(today, -1) : today;
+}
+
 /** 今日（JST の YYYY-MM-DD）から、昨日までの7日の窓 [from, to] */
 export function suijinsaiWindow(today) {
   const to = shiftDay(today, -1);

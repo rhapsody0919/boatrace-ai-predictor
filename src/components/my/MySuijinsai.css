@@ -13,6 +13,6 @@
 .my-suijinsai__race { margin-top: 6px; font-size: var(--font-size-sm, 13px); color: var(--text-primary); }
 .my-suijinsai__win { margin-left: 0.5em; }
 .my-suijinsai__race a { color: var(--text-primary); text-decoration: underline; }
-.my-suijinsai__empty { margin: 0 0 var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px dashed var(--border-hairline); border-radius: 8px; font-size: var(--font-size-sm, 13px); color: var(--text-secondary); }
+.my-suijinsai__empty { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-sm, 13px); color: var(--text-secondary); }
 .my-suijinsai__latest-title { margin: 0 0 6px; font-size: var(--font-size-xs, 12px); font-weight: 600; color: var(--text-secondary); }
 .my-suijinsai__foot { margin: var(--space-2, 8px) 0 0; font-size: var(--font-size-xs, 11px); color: var(--text-muted); }

@@ -6,7 +6,8 @@ import { useLocalizedPath } from "../../hooks/useLocalizedPath";
 import InlineFetchError from "../InlineFetchError";
 import TermHintButton from "../race/TermHintButton.jsx";
 import { getSuijinsaiWeek } from "../../services/racerQueries14.js";
-import { getTodayJST } from "../../utils/dateUtils";
+import { getNowHHMMJST, getTodayJST } from "../../utils/dateUtils";
+import { suijinsaiAsOf } from "../../pure/suijinsai.js";
 import "./MySuijinsai.css";
 
 /**
@@ -21,7 +22,7 @@ function useSuijinsaiWeek() {
   const [state, setState] = useState({ status: "loading" });
   useEffect(() => {
     let alive = true;
-    getSuijinsaiWeek(getTodayJST())
+    getSuijinsaiWeek(suijinsaiAsOf(getTodayJST(), getNowHHMMJST()))
       .then((data) => alive && setState({ status: "ok", ...data }))
       .catch((error) => {
         console.error("水神祭の新人を読み込めませんでした:", error);
@@ -36,10 +37,17 @@ function useSuijinsaiWeek() {
 
 const mmdd = (ymd) => `${Number(ymd.slice(5, 7))}/${Number(ymd.slice(8, 10))}`;
 
-/** 「4号艇・4コースから、まくりで1着」。取れた分だけ並べる */
-function winPhrase(row) {
+/** 「4号艇・4コースから、まくりで1着」「4号艇・4コースで1着」。取れた分だけ並べ、「〜で1着」は行をまたいで割らない */
+function WinPhrase({ row }) {
   const from = [row.boat != null && `${row.boat}号艇`, row.course != null && `${row.course}コース`].filter(Boolean).join("・");
-  return `${from ? `${from}から、` : ""}${row.technique ? `${row.technique}で` : ""}1着`;
+  const tail = `${row.technique ? `${row.technique}で` : ""}1着`;
+  const joint = row.technique ? "から、" : "で";
+  return (
+    <span className="my-suijinsai__win">
+      {from && `${from}${joint}`}
+      <span className="my-suijinsai__nowrap">{from && !row.technique ? "1着" : tail}</span>
+    </span>
+  );
 }
 
 function Row({ row }) {
@@ -59,7 +67,7 @@ function Row({ row }) {
         <Link to={localize(`/race/${row.raceId}?tab=result`)}>
           {row.venueCode ? t(`venues.${row.venueCode}`) : "会場不明"} {row.raceNumber != null ? `${row.raceNumber}R` : ""}
         </Link>
-        <span className="my-suijinsai__win">{winPhrase(row)}</span>
+        <WinPhrase row={row} />
       </p>
     </li>
   );
@@ -73,9 +81,9 @@ export function MySuijinsaiPart() {
   return (
     <div className="my-suijinsai" data-testid="my-suijinsai">
       <p className="my-suijinsai__sub">
-        デビューして初めて1着になること（水神祭）。{" "}
+        デビューして初めて1着になること（水神祭）。デビュー2年以内の新人が対象。{" "}
         <span className="my-suijinsai__nowrap">
-          {mmdd(span.from)}〜{mmdd(span.to)}の結果（昨日まで）
+          {mmdd(span.from)}〜{mmdd(span.to)}の結果
         </span>
         <TermHintButton termKey="suijinsaiReading" explanation={HINT} />
       </p>

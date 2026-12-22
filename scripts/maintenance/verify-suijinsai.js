@@ -2,10 +2,13 @@
 // - 窓は今日の前日までの7日（月・年をまたいでも正しい）。決まり手の「恵まれ」と、結果の艇番が出走表と食い違うときの決まり手・進入は出さない
 // - 選手名は出走表を先に、無ければ名簿。会場・艇番が取れなくても行は落とさない。外部接続なし
 import assert from "node:assert/strict";
-import { buildSuijinsaiRows, suijinsaiWindow } from "../../src/pure/suijinsai.js";
+import { buildSuijinsaiRows, suijinsaiAsOf, suijinsaiWindow } from "../../src/pure/suijinsai.js";
 
 assert.deepEqual(suijinsaiWindow("2026-12-22"), { from: "2026-12-15", to: "2026-12-21" });
 assert.deepEqual(suijinsaiWindow("2026-01-03"), { from: "2025-12-27", to: "2026-01-02" }, "年をまたぐ");
+assert.equal(suijinsaiAsOf("2026-12-22", "03:00"), "2026-12-21", "朝のジョブの前は基準の日を1日戻す");
+assert.equal(suijinsaiAsOf("2026-12-22", "08:59"), "2026-12-21");
+assert.equal(suijinsaiAsOf("2026-12-22", "09:00"), "2026-12-22");
 assert.deepEqual(suijinsaiWindow("2028-03-01"), { from: "2028-02-23", to: "2028-02-29" }, "うるう日");
 
 const course = { actual_course_1: 1, actual_course_2: 2, actual_course_3: 3, actual_course_4: 4, actual_course_5: 5, actual_course_6: 6 };
