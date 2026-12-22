@@ -42,8 +42,10 @@ assert.equal(items.length, picks.length, "全レース");
 assert.deepEqual(items.map((x) => x.hidden), [false, false, false, true, true, true]);
 assert.equal(PICKS_TOP_OPEN, 3);
 assert.equal(items[0].href, "/race/r1?tab=aiPrediction");
+// 本文の1行は、画面の畳んだ行と同じ関数（pickLineTail）と同じ会場の訳から作る（片方だけ直して食い違わない）
+picks.forEach((p, i) => assert.equal(items[i].text, `${p.start_time} ${ja.venues[p.venue_code]} ${pickLineTail(p)}`, `${i}行目: 画面と同じ文字`));
 assert.equal(items[0].text, `10:10 ${ja.venues[2]} 1R 1着の見込みが最も高いのは1号艇（30%）`, "時刻・会場・R・いちばん高い艇と%だけ（何の%かを行に含む）");
-assert.equal(items[5].text, `11:00 ${ja.venues[5]} 3R 1着の見込みが最も高いのは1号艇（20.0%）`, "同率は小さい艇番・小数1桁（画面と同じ）");
+assert.equal(items[5].text, `11:00 ${ja.venues[5]} 3R 1着の見込みはほぼ横並び（1〜4号艇が20.0%）`, "表示の%が同じ艇が複数なら言い切らない（画面の1文と同じ pickLineTail）");
 
 // 出さない物: 選手名・オッズ・払戻・着順・禁止語
 const everything = JSON.stringify([today, model("top"), model("venue", { venueCode: 2 })]);

@@ -7,7 +7,7 @@
  * - 4件目から `hidden`（画面の畳みと同じ。締切後の畳みは時刻で変わるので入れない＝モデルは締切の順の静的な並び）
  * - トップは全レースを置かず、会場ごとの件数と /venue/N・/today へのリンクだけ（§12.1）
  */
-import { ADULT_NOTE, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN } from "./todayAiPicks.js";
+import { ADULT_NOTE, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, pickLineTail } from "./todayAiPicks.js";
 
 export const RAW_BODY_KINDS = Object.freeze(["top", "today", "venue"]);
 
@@ -15,12 +15,11 @@ export const RAW_BODY_KINDS = Object.freeze(["top", "today", "venue"]);
 const TOP_LEAD = "会場ごとの AI予想の件数です。押すと会場ページへ進みます。";
 const raceHref = (id) => `/race/${id}?tab=aiPrediction`;
 
-/** 1レースの1行。艇番と%は、いちばん高い艇だけ（画面の枠の艇と同じ。同率は小さい艇番） */
+/** 1レースの1行。見える行の「時刻 会場 nR ＋ 1文」と同じ文字（文は画面と同じ pickLineTail。同率は「ほぼ横並び」） */
 function raceItem(it, venueName, index) {
-  const fav = it.shown[it.fav - 1];
   return {
     href: raceHref(it.race_id),
-    text: `${it.start_time ?? "—"} ${venueName(it.venue_code)} ${it.race_number}R 1着の見込みが最も高いのは${it.fav}号艇（${fav}%）`,
+    text: `${it.start_time ?? "—"} ${venueName(it.venue_code)} ${pickLineTail(it)}`,
     hidden: index >= PICKS_TOP_OPEN,
   };
 }
