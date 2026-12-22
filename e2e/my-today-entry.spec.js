@@ -1,8 +1,10 @@
 // /my の今日のボードの行から、同じ /my のレースボードを開く（R1b の2、docs/design/my-dashboard/race-board.md §2 の入口）。
 // 締切が近いレース・気になるレースの行は /my?race= を指し、押すとレースのタブに替わる（先に「今日」のタブを押していても）。
 // トップの締切が近いレースは今までどおりレース詳細を指す
-import { test, expect } from "./fixtures.js";
+import { test, expect, e2eTodayJST } from "./fixtures.js";
 
+// 録画の日（撮り直すたびに変わる）の日付。文字で書くと、撮り直した録画で一致しなくなる
+const DATE = e2eTodayJST();
 const KEY = "boatai-user:layout:my";
 const partOf = (page, title) => page.locator(".my-part", { has: page.locator(".my-part__title h2", { hasText: title }) });
 
@@ -14,7 +16,7 @@ test("締切が近いレースの行は /my?race= を指し、押すとレース
   await page.goto("/my", { waitUntil: "domcontentloaded" });
   await page.getByRole("tab", { name: "今日" }).click();
   const link = partOf(page, "締切が近いレース").locator(".upcoming-deadline__link").first();
-  await expect(link).toHaveAttribute("href", /^\/my\?race=2026-12-05-\d{2}-\d{2}$/, { timeout: 20000 });
+  await expect(link).toHaveAttribute("href", new RegExp(`^/my\\?race=${DATE}-\\d{2}-\\d{2}$`), { timeout: 20000 });
   // 札（崩れやすい・アラート）が出る行の下に、予測の断りを置く
   await expect(page.getByTestId("my-upcoming-disclaimer")).toContainText("結果を保証するものではありません");
   const href = await link.getAttribute("href");
@@ -25,17 +27,17 @@ test("締切が近いレースの行は /my?race= を指し、押すとレース
 });
 
 test("気になるレースの行は /my?race= を指す", async ({ page }) => {
-  await page.addInitScript((KEY) => {
+  await page.addInitScript(({ KEY, DATE }) => {
     localStorage.setItem("boatai:cookie-consent", "rejected");
-    localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "race.pins", params: { raceIds: ["2026-12-05-12-12"] } }] }));
-  }, KEY);
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, scene: "my", items: [{ card: "race.pins", params: { raceIds: [`${DATE}-12-12`] } }] }));
+  }, { KEY, DATE });
   await page.goto("/my", { waitUntil: "domcontentloaded" });
-  await expect(partOf(page, "気になるレース").locator(".my-pins__row")).toHaveAttribute("href", "/my?race=2026-12-05-12-12", { timeout: 20000 });
+  await expect(partOf(page, "気になるレース").locator(".my-pins__row")).toHaveAttribute("href", `/my?race=${DATE}-12-12`, { timeout: 20000 });
 });
 
 test("トップの締切が近いレースは今までどおりレース詳細を指す", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const link = page.locator("section.upcoming-deadline .upcoming-deadline__link").first();
-  await expect(link).toHaveAttribute("href", /^\/race\/2026-12-05-\d{2}-\d{2}$/, { timeout: 20000 });
+  await expect(link).toHaveAttribute("href", new RegExp(`^/race/${DATE}-\\d{2}-\\d{2}$`), { timeout: 20000 });
 });
