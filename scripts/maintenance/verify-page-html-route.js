@@ -6,6 +6,7 @@
  */
 import assert from "node:assert/strict";
 import middleware from "../../middleware.js";
+import { respondWithPageHead } from "../../api/_lib/pageHeadMiddleware.js";
 import { pageHtmlKindsOf, pageHtmlTarget } from "../../api/_lib/pageHtmlRoute.js";
 
 const get = (pathname, search = "", method = "GET") => ({ method, pathname, search });
@@ -44,6 +45,36 @@ const rewriteOf = async (path, { ua = HUMAN, method = "GET" } = {}) => {
   const res = await middleware(new Request(`https://www.boat-ai.jp${path}`, { method, headers: { "user-agent": ua } }));
   return res?.headers.get("x-middleware-rewrite") ?? null;
 };
+// 回帰の固定: 切（未設定・空・関係ない種類だけ）のとき、middleware の応答は今まで（この枝を足す前）と同じ＝最後の respondWithPageHead の応答そのもの
+// （PAGE_HEAD_KINDS 未設定なら undefined＝素通りで、本文・ヘッダを1つも足さない）。人の UA の /・/today・/venue/N・/race/ID・/ai-prediction・/racer/N で見る
+const sameAsBefore = async (path, ua = HUMAN) => {
+  const mk = () => new Request(`https://www.boat-ai.jp${path}`, { headers: { "user-agent": ua } });
+  const got = await middleware(mk());
+  const before = await respondWithPageHead(mk());
+  assert.equal(got === undefined, before === undefined, `${path}: 素通りかどうかが今までと同じ`);
+  if (got && before) {
+    assert.equal(got.status, before.status, `${path}: status`);
+    assert.deepEqual([...got.headers].sort(), [...before.headers].sort(), `${path}: header`);
+    assert.equal(await got.text(), await before.text(), `${path}: body`);
+  }
+  assert.ok(!(got?.headers.get("x-middleware-rewrite") ?? "").includes("/api/page-html/"), `${path}: 切は関数へ向けない`);
+};
+const savedKinds = process.env.PAGE_HTML_KINDS;
+const savedHead = process.env.PAGE_HEAD_KINDS;
+try {
+  delete process.env.PAGE_HEAD_KINDS;
+  for (const kinds of [undefined, "", "  ", "unknown"]) {
+    if (kinds === undefined) delete process.env.PAGE_HTML_KINDS; else process.env.PAGE_HTML_KINDS = kinds;
+    for (const p of ["/", "/today", "/venue/5", "/race/2026-12-21-05-01", "/ai-prediction", "/racer/1234", "/today?date=2026-12-01"]) await sameAsBefore(p);
+  }
+  // 種類を1つだけ入れても、入れていない種類のパスは今までと同じ
+  process.env.PAGE_HTML_KINDS = "venue";
+  for (const p of ["/", "/today"]) await sameAsBefore(p);
+} finally {
+  if (savedKinds === undefined) delete process.env.PAGE_HTML_KINDS; else process.env.PAGE_HTML_KINDS = savedKinds;
+  if (savedHead === undefined) delete process.env.PAGE_HEAD_KINDS; else process.env.PAGE_HEAD_KINDS = savedHead;
+}
+
 const saved = process.env.PAGE_HTML_KINDS;
 try {
   delete process.env.PAGE_HTML_KINDS;
