@@ -379,6 +379,10 @@
       "schedule": "7,37 * * * *"
     },
     {
+      "path": "/api/cron/release-pre-e2e",
+      "schedule": "45 1,7,19 * * *"
+    },
+    {
       "path": "/api/cron/release-dispatch",
       "schedule": "45 2,8,20 * * *"
     },

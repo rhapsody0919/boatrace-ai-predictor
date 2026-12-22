@@ -554,6 +554,8 @@ export const SCRAPE_JOBS = Object.freeze({
   // master の検査が赤いは1回目から通知する（次の定時まで6〜12時間空くため）。
   // 死活は livenessStaleMin（定時の間は最大12時間＋拾い直しの20分）を過ぎたら通知する（monitor.js、shadow・live の間）
   release_dispatch: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1, livenessStaleMin: 13 * 60 },
+  // 配備の前の全件 E2E を定時の60分前に起こす（scripts/lib/releasePreE2e.js、design e2e-selected-scope 4章 C2）。起こせないは1回目から通知する
+  release_pre_e2e: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1, livenessStaleMin: 13 * 60 },
   // 更新した URL を IndexNow（Bing など）へ知らせる（scripts/lib/indexNow.js）。1日1回（JST 06:30）。失敗は1回目から通知する
   indexnow_submit: { kind: "monitor", leaseSec: 60, maxDurationSec: 60, hosts: [], failureAlertAfter: 1, livenessStaleMin: 26 * 60 },
   // BOA-822 イン崩れ注意度の監視（scripts/lib/inCautionHealth.js）。DB は読み取りだけ。問題は実行の失敗にして1回目から通知する。
