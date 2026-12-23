@@ -340,6 +340,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/e2eCoverageBuild.js` | 網羅のビルド（E2E_SOURCEMAP=1 の build:e2e）だけで、spec ごとに使った訳のキーと CSS のファイルを記録するための部品 | cssBoundaryMarker, cssMarkerName, i18nRecorderCode, e2eCoverageBuildPlugins, cssFilesOfCoverage ほか2件 |
 | `scripts/lib/e2eCoverageMap.js` | E2E の「spec → 動いた src のファイル」の表（毎晩の全件で作る。docs/design/ci-minutes-reduction/design.m… | lineStartsOf, offsetToPosition, normalizeSource, coveredSources, parseCoverageRows ほか3件 |
 | `scripts/lib/e2eInventory.js` | e2e の棚卸し（消す候補を出す報告）の判定。純粋な関数だけ。読み取り専用で、試験は消さない。 | countTests, testTitles, analyzeSpec, findMissingRefs, inventory ほか2件 |
+| `scripts/lib/e2eSelect.js` | e2eSelect.js - PR の差分から、流す E2E の spec を選ぶ（範囲 selected、docs/design/e2e-selected-s… | nodeSrcSpecifiers, selectE2eSpecs, MAX_MAP_AGE_MS, MAX_SELECTED_RATIO |
 | `scripts/lib/erDiagramFromDdl.js` | docs/db-migration/ のSQL DDLからmermaid erDiagramを機械的に導出する。 | parseTablesFromSql, findLinkedMigrations, buildMermaidErDiagram, DB_MIGRATION_DIR, DESIGN_DIR |
 | `scripts/lib/eveDeadlinesJob.js` | 前夜の締切予定（eve_race_deadlines、マイグレーション202、BOA-1282）の共通ラッパ向けハンドラー2つ。 | isFinalRound, readExpectedVenues, readEveRows, buildEveRows, nameTargets ほか8件 |
 | `scripts/lib/eveDeadlinesRows.js` | 前夜の締切予定（eveDeadlinesJob.js）の純な部分: 書く行・優勝戦の判定・raceindex の振り分け・通知・戻り値。 | eveIsFinal, eveRow, isSameEveRow, parseVenueIndex, acceptVenueIndex ほか4件 |
@@ -913,4 +914,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 864 ファイル / export 4572 件。
+対象 865 ファイル / export 4576 件。
