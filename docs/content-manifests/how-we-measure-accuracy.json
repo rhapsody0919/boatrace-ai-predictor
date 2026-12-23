@@ -14,17 +14,17 @@
     "src/data/blog-posts/zh-TW/how-we-measure-accuracy.json"
   ],
   "files": {
-    "public/blog/how-we-measure-accuracy-en.md": "98b5d164c6ac98850de4b9c0fc14b37a474c87c6ec7cca8398c7c2469085e7c8",
-    "public/blog/how-we-measure-accuracy-ko.md": "b37b8115b444884326666e7998ebb3d4177fc70452ceb54618809cf7ebb0d40c",
-    "public/blog/how-we-measure-accuracy-zh-tw.md": "f31bad2ae5bdadc8bfaa8d0efe720c03c03c67f85cb3cd58491bc14904b475b2",
-    "public/blog/how-we-measure-accuracy.md": "148df4acbcabcda83910ed47e6895ef9c80e49b2a9aa75342ea25b458743c784",
-    "src/data/blog-posts/en/how-we-measure-accuracy.json": "63c5b5f97757baf9220e6e8211e39aebfd4844cf3b04831fed455d0c5bc6e8d2",
-    "src/data/blog-posts/how-we-measure-accuracy.json": "ebd350767d94e5744e2690f137c67fd5fcd3e68a4b22a576c9c27c800fe95942",
-    "src/data/blog-posts/ko/how-we-measure-accuracy.json": "bc03aa7c6ee7d143d77b443b6636bd40aa4fa470f1bb192236f9ef50bb410241",
-    "src/data/blog-posts/zh-TW/how-we-measure-accuracy.json": "5936c3e52b2d31740db13374f5a53b7a6e2bfc438b28f9bbde2649ef4715aab1"
+    "public/blog/how-we-measure-accuracy-en.md": "815f4d13d5a97496c8008289849454ca70d768186dd4a0a6a614386d80626f53",
+    "public/blog/how-we-measure-accuracy-ko.md": "19266a527d78c96254003c312ae68bee5c61d7e5b2939b4f3d1f64866255e0d5",
+    "public/blog/how-we-measure-accuracy-zh-tw.md": "1f4f87f4c43a2b462102ba2e363cc46114feb29d46529c8090e8d858a4b52d6d",
+    "public/blog/how-we-measure-accuracy.md": "ca1836c9e98d17162da3632bef167a73ff3109885a8d976d12e6565975498654",
+    "src/data/blog-posts/en/how-we-measure-accuracy.json": "06be26bcc9bcfa5b1f62c829b8eec6fbd8bc31d44e0a90e3815e663321495ac1",
+    "src/data/blog-posts/how-we-measure-accuracy.json": "84bff2a660b5b7f08f6441fd3ba021bd1707b2e12b6bc862c0ebd576261c6db8",
+    "src/data/blog-posts/ko/how-we-measure-accuracy.json": "966036652b227231c452a894f2584c2d28ad88f0917df993bd5358256718198a",
+    "src/data/blog-posts/zh-TW/how-we-measure-accuracy.json": "65857edf396aa8fe74b4de62775f85144ea96b81afe9d5da30468ab30533a38c"
   },
-  "content_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
-  "content_at": "2026-12-23T23:06:38Z",
+  "content_sha256": "f8b918724f1a75f25c3332fa9f3ab154412d9c203c636be79a2833586f7cb507",
+  "content_at": "2026-12-23T23:39:38Z",
   "judgement_words": [],
   "reviews": [
     {
@@ -33,9 +33,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+      "reviewed_sha256": "f8b918724f1a75f25c3332fa9f3ab154412d9c203c636be79a2833586f7cb507",
       "model": "sonnet",
-      "at": "2026-12-23T23:07:08Z"
+      "at": "2026-12-23T23:40:26Z"
     },
     {
       "role": "wording-editor",
@@ -43,9 +43,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+      "reviewed_sha256": "f8b918724f1a75f25c3332fa9f3ab154412d9c203c636be79a2833586f7cb507",
       "model": "sonnet",
-      "at": "2026-12-23T23:06:54Z"
+      "at": "2026-12-23T23:39:55Z"
     },
     {
       "role": "fan",
@@ -53,9 +53,9 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+      "reviewed_sha256": "f8b918724f1a75f25c3332fa9f3ab154412d9c203c636be79a2833586f7cb507",
       "model": "opus",
-      "at": "2026-12-23T23:07:17Z"
+      "at": "2026-12-23T23:40:18Z"
     },
     {
       "role": "seo-marketer",
@@ -63,14 +63,14 @@
       "result": "pass",
       "p0": 0,
       "p1": 0,
-      "reviewed_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+      "reviewed_sha256": "f8b918724f1a75f25c3332fa9f3ab154412d9c203c636be79a2833586f7cb507",
       "model": "sonnet",
-      "at": "2026-12-23T23:06:55Z"
+      "at": "2026-12-23T23:39:57Z"
     }
   ],
   "author": {
     "model": "claude-sonnet-5-6",
     "lane": "side-session:local_855a3955"
   },
-  "created_at": "2026-12-23T23:08:04Z"
+  "created_at": "2026-12-23T23:40:59Z"
 }
