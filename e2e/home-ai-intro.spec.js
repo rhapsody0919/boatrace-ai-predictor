@@ -324,7 +324,11 @@ test.describe("運営・データ・成績の3行（PV09 T2）", () => {
     const items = intro(page).locator(".home-ai-intro__facts > li");
     await expect(
       intro(page).locator(".home-ai-intro__operator"),
-    ).toContainText("運営: らぷそでぃ（龍神レーダー開発者）");
+    ).toContainText("運営: 株式会社アーティス（龍神レーダー開発者）");
+    // 法人の名は固有名詞なので、ブラウザの翻訳に訳させない
+    await expect(
+      intro(page).locator('.home-ai-intro__operator [translate="no"]'),
+    ).toHaveText("株式会社アーティス");
     await expect(items.nth(0)).toContainText(
       "データ: ボートレース公式サイトで公表の出走表・結果をもとに当サイトが集計",
     );
