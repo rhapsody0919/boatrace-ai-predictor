@@ -7,6 +7,7 @@ import FormRankingDiffBars from "../analysis/FormRankingDiffBars";
 import FavoriteRunsSection from "../favorites/FavoriteRunsSection";
 import MyVenueTodayCards from "./MyVenueTodayCards";
 import MyFavoriteVenuePicker, { MyFavoriteVenueMore } from "./MyFavoriteVenuePicker";
+import MyFavoriteRacerMore from "./MyFavoriteRacerPicker";
 import { RowClickContext } from "../../hooks/useRowClickTracker";
 import { RaceLinkContext } from "../../hooks/useRaceLink";
 import { useFavorites } from "../../hooks/useFavorites";
@@ -174,8 +175,11 @@ export function MyFavoriteRunsPart() {
   if (status === "failed") return <InlineFetchError onRetry={retry} />;
   if (status === "loading") return <div className="my-part-loading" aria-hidden="true" />;
   return (
-    <FavoriteRunsSection venuesData={data} nowHHMM={nowHHMM} inMyBoard
-      failedView={<InlineFetchError message="お気に入り選手の出走を読み込めませんでした" />} />
+    <>
+      <MyFavoriteRacerMore />
+      <FavoriteRunsSection venuesData={data} nowHHMM={nowHHMM} inMyBoard
+        failedView={<InlineFetchError message="お気に入り選手の出走を読み込めませんでした" />} />
+    </>
   );
 }
 
