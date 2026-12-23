@@ -8,6 +8,7 @@ import MyAddSheet from "./MyAddSheet.jsx";
 import { MyRaceAiAlertPart, MyRaceAiFinishPart, MyRaceAiFirstSecondPart } from "./MyRaceAi.jsx";
 import MyPartFrame from "./MyPartFrame.jsx";
 import MyRacePicker from "./MyRacePicker.jsx";
+import MyRaceHeadSeries from "./MyRaceHeadSeries.jsx";
 import MyRaceMeetRank from "./MyRaceMeetRank.jsx";
 import MyRaceMeetSt from "./MyRaceMeetSt.jsx";
 import MyRaceBetSimTop from "./MyRaceBetSimTop.jsx";
@@ -167,6 +168,7 @@ function MyRaceHeader({ raceId }) {
     <div className="my-race-head" data-testid="my-race-head">
       <RaceArrow race={prev} dir="prev" />
       <div className="my-race-head__mid">
+        <MyRaceHeadSeries race={race} venueRaces={races.filter((r) => r.venueCode === race.venueCode)} />
         <b className="my-race-head__name" translate="no">{t(`venues.${race.venueCode}`)} {race.raceNumber}R</b>
         {date !== today && <span>{t("myBoard.race.date", { m, d })}</span>}
         <span>{t("myBoard.pins.deadline", { time: String(race.startTime).slice(0, 5) })}</span>
