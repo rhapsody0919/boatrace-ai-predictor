@@ -24,7 +24,7 @@
  * URL 検査（url_inspection.json）: 設定の inspection（{ sitemap: 既定 本番の sitemap.xml の URL（ファイルのパスも可）, max: 既定200 }、false で止める）。
  *   GSC・GA4 を書いた後に回し、URL ごとの最新の行の写しを書く（scripts/lib/growth/localInspection.js。seo-morning-sheet --local-dir が読む）。
  * AdSense（adsense_daily.json）: 設定に adsense（{ clientFile, tokenFile, account?, days?: 既定60 }）があるときだけ、GSC・GA4 を
- *   書いた後に取る（scripts/lib/growth/adsenseDaily.js）。URL 検査と AdSense は互いに独立に回し、落ちた物だけ書かず終了コード1。
+ *   書いた後に取る（scripts/lib/growth/adsenseDaily.js）。入口からの動き・URL 検査・AdSense は互いに独立に回し、落ちた物だけ書かず終了コード1。
  * 数字は公開リポジトリに入れない（outDir はリポジトリの外）。全部の API が取れたときだけ日付の置き場に書く。
  * --now に過去の時刻を渡すと、その日の回を取り直せる（窓は日付から決まるので、抜けた日も後から同じ物が取れる）。
  */
