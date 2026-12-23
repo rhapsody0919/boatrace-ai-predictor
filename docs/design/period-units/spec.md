@@ -24,7 +24,7 @@
 - 期は級別審査の算出期: 前期 5/1〜10/31、後期 11/1〜翌4/30。名は適用の年で付けるが、画面では「今期（2026/11/1〜）」「前期（2026/5/1〜10/31）」と日付で出す
 - 今期・前期はレースの日の属する期で決める（見た日でない）。今ある `currentTermStart`（`src/pure/basicInfoStats.js`）と `officialPeriodStart`（`src/pure/racerLatestEntry.js`）が同じ区切り。新しく関数を作らず、前期の範囲だけ足す
 - 「公式」チップの値は出走表の勝率で、節の初日の月を含む過去6か月（今節を除く、公式 about.html）。今期の累積ではない
-- 全期間の始まり: 当社の走の記録の最初の日（今は 2025-12-03）。値から出し、札に直書きしない（今の「2025/12〜」の直書き5か所を外す）
+- 全期間の始まり: 当社の走の記録の最初の日（今は 2025-12-03）。値から出し、札に直書きしない（選手ページの「2025/12〜」「2025年12月以降」の直書きを外す。数と置き場は §5 の5）
 - 直近1年: 集計日の前日を終わりとする365日。札に終わりの日を添える（`number-wording.md:104`）
 
 ### 1.1 全期間の長さ（案）
@@ -83,7 +83,7 @@ system-architect の審査（2026-12-22）で決めた推す案:
 | 2 | 訳のキー（前期・今期の日付・全期間の初日・公式の6か月）を4言語に | `src/locales/{ja,en,ko,zh-TW}/common.json` | なし | 不要 |
 | 3 | B 基本情報のチップ | `basicInfoStats.js`（`PERIODS`）・`basic-info/FilterControls.jsx`・新しい e2e 1本 | 既存の `e2e/basic-info-official-period.spec.js`・`smoke/race-detail-basic-2.spec.js:279` が「直近1ヶ月」を固定。置き換えは H5（guard_weakening） | 不要 |
 | 4 | A 枠別情報の行 | `src/pure/courseGridStats.js`（`GRID_ROWS`）・`RaceWakuInfoTabToday.jsx`・`RaceWakuInfoTabData.jsx`・新しい e2e 1本 | 既存の `smoke/race-detail-course-1.spec.js:263`・`-2.spec.js:64,118,199` が「直近1・3ヶ月」を固定。H5 | 不要 |
-| 5 | 全期間の初日を値から（直書き「2025/12〜」の5か所） | `RacerPerformanceBreakdown.jsx`・`RacerConditionStats.jsx`・`RaceWakuInfoTabGrid.jsx`・`basic-info/PeriodBox.jsx` | e2e 1本 | 不要 |
+| 5 | 全期間の初日を値から。2本に分ける: 枠別情報の全期間の行（#5496、`allPeriodRange`）と、選手ページの直書き（2026-12-23 の origin/master で `RacerPerformanceBreakdown.jsx` 5・`RacerPerformanceStats.jsx` 2・`RacerConditionStats.jsx` 2・`RacerPerformanceCards.jsx` 1 の計10か所。`RaceWakuInfoTabGrid.jsx`・`basic-info/PeriodBox.jsx` には無い）。ja の訳の「2025年12月以降」16か所（枠別情報の「?」・セルの文・/my・ポアロ等）は別に数える | `courseGridStats.js`・`RaceWakuInfoTabData.jsx`・`RaceWakuInfoTabToday.jsx`／racer の4ファイル | 各 e2e 1本 | 不要 |
 | 6 | D・E の DB の案（新しい RPC 2本）を各票で db-apply | `docs/db-migration/` 1本（票ごと） | PGlite の verify | 要る |
 | 7 | D・E の画面（適用の後） | 分析ツールの2部品・`raceQueries3.js`・`raceQueries2.js` | e2e 1本（録画の撮り直し） | 適用済み |
 | 8 | C 決まり手の1年（365日の行は既にある） | 分析ツールの決まり手・会場ページの決まり手 | verify 1本 | 不要 |
