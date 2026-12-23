@@ -5906,6 +5906,11 @@
       "note": "비교 값: 최근 90일 1번 보트 1착률",
       "baseSub": "1착률({{races}}R 중)",
       "frac": "{{done}}R 중 {{n}}회"
+    },
+    "venueCard": {
+      "eta": "{{n}}분 남음",
+      "etaHours": "{{h}}시간 {{m}}분 남음",
+      "inWin": "지금까지 1호정 1착: {{n}}R 중 {{wins}}R"
     }
   }
 }

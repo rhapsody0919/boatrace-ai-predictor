@@ -1,0 +1,74 @@
+/* /my「お気に入り会場の今日」の会場カード（案A）。トップの札（.favorite-runs__chip）の見た目を、この部品の中だけカードに替える。
+   pc: 変えない（部品の幅いっぱいの縦の並びで、列の幅は部品の枠が決める。1440px の撮りで確認） */
+.my-venue-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.favorite-runs__chip.my-venue-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+
+.my-venue-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.my-venue-card__name {
+  font-size: var(--font-size-md);
+  font-weight: 800;
+}
+
+.my-venue-card__grade {
+  padding: 0 0.375rem;
+  border-radius: var(--radius-sm);
+  background: #5e6e84; /* 一般戦。ダークでも白字が読める濃さ */
+  color: #fff;
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+}
+
+.my-venue-card__series {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.my-venue-card__day {
+  margin-left: auto;
+  color: var(--brand-accent-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.favorite-runs__chip.my-venue-card small {
+  font-size: var(--font-size-sm);
+}
+
+.my-venue-card__in {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.my-venue-card__eta {
+  margin-left: 0.5rem;
+  font-weight: 700;
+}
+
+.my-venue-card__eta[data-soon="true"] {
+  color: var(--brand-accent-primary);
+  font-weight: 800;
+}
+
+.my-venue-card[data-state="closed"] {
+  opacity: 0.9;
+}

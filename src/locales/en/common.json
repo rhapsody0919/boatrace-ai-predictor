@@ -5920,6 +5920,11 @@
       "note": "Compared with: boat 1 first-place rate, past 90 days",
       "baseSub": "win rate (of {{races}}R)",
       "frac": "{{n}} of {{done}} races"
+    },
+    "venueCard": {
+      "eta": "{{n}} min left",
+      "etaHours": "{{h}}h {{m}}m left",
+      "inWin": "Boat 1 wins so far: {{wins}} of {{n}} races"
     }
   }
 }
