@@ -64,7 +64,7 @@ export default function MyVenueTodayCards({ cards, nextOpenDates }) {
             <span className="my-venue-card__head">
               <span className="my-venue-card__name" translate="no">{t(`venues.${card.venueCode}`)}</span>
               {open && <GradeMark grade={card.grade} />}
-              {open && card.seriesName && <span className="my-venue-card__series">{card.seriesName}</span>}
+              {open && card.seriesName && <span className="my-venue-card__series">{card.seriesName.normalize("NFKC")}</span>}
               {open && dayLabel(card.races) && <span className="my-venue-card__day">{dayLabel(card.races)}</span>}
             </span>
             <small className="my-venue-card__next">
