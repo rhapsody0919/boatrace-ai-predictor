@@ -159,21 +159,6 @@ function ContactFaq() {
         よくある質問
       </h2>
 
-      <FaqItem question="Q. 予測の精度はどのくらいですか？">
-        A.
-        展開予測の的中率は約79%です（実測値）。複勝予想は実測精度の算出方法を見直し中のため、一時的に表示を停止しています。詳細は
-        <Link
-          to="/accuracy"
-          style={{
-            color: "var(--brand-accent-secondary)",
-            textDecoration: "underline",
-          }}
-        >
-          精度ダッシュボード
-        </Link>
-        をご確認ください。
-      </FaqItem>
-
       <FaqItem question="Q. 舟券の購入代行はしてもらえますか？">
         A.
         いいえ、当サイトは予測情報の提供のみを行っており、舟券の購入代行や推奨は一切行っておりません。
@@ -181,12 +166,6 @@ function ContactFaq() {
 
       <FaqItem question="Q. データの更新頻度は？">
         A. レース結果は自動で収集され、精度データは随時更新されています。
-      </FaqItem>
-
-      <FaqItem question="Q. AIの予測ロジックを教えてもらえますか？">
-        A. Claude Sonnet
-        4.5を使用した大規模言語モデルによる予測を行っています。
-        選手成績、直近のレース結果、モーター情報などを総合的に分析しています。
       </FaqItem>
     </div>
   );
