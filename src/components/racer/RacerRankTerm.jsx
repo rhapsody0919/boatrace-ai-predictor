@@ -56,7 +56,7 @@ const pct1 = (v) => (v === null ? "—" : `${v.toFixed(1)}%`);
 /** A1 の条件と今の値の表。判定の文字・色は付けない（値と条件を並べるだけ） */
 function TermConditionTable({ me, line, lineOf, termStart, today }) {
   const { end, days } = termEndOf(termStart, today);
-  const endLabel = `${end.slice(0, 4)}/${Number(end.slice(5, 7))}/${Number(end.slice(8, 10))}`;
+  const endLabel = end.replaceAll("-", "/");
   const rows = [
     ["勝率", me.win_rate === null ? "—" : me.win_rate.toFixed(2), `上位${A1_RULE.topShare * 100}%以内`, `出走のある${lineOf.toLocaleString()}人の中${line === null ? "" : `・今の線 ${line.toFixed(2)}`}`],
     ["出走", `${me.starts}走`, `${A1_RULE.minStarts}走以上`, `期の終わり ${endLabel} まで${days}日`],
@@ -127,9 +127,9 @@ export default function RacerRankTerm({ racerId, today, bandHint, renderRows }) 
           <p className="racer-rank-legend">
             <span><i className="racer-rank-sw racer-rank-sw--dot" />この選手</span>
             <span><i className="racer-rank-sw racer-rank-sw--band" />順位の幅<TermHintButton termKey="racerRank-band" explanation={bandHint} /></span>
-            <span><i className="racer-rank-sw racer-rank-sw--a1" />全選手の上位20%の線</span>
-            <span><i className="racer-rank-sw racer-rank-sw--med" />全選手の中央</span>
-            <span><i className="racer-rank-sw racer-rank-sw--bar" />棒は全選手の人数（値ごと）</span>
+            <span><i className="racer-rank-sw racer-rank-sw--a1" />上位20%の線（出走のある全選手）</span>
+            <span><i className="racer-rank-sw racer-rank-sw--med" />30走以上の中央</span>
+            <span><i className="racer-rank-sw racer-rank-sw--bar" />棒は30走以上の人数（値ごと）</span>
           </p>
           <ul className="racer-rank-term-rows">{renderRows(TERM_METRIC_KEYS, views, line)}</ul>
         </div>

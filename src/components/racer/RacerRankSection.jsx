@@ -79,7 +79,8 @@ function useRankViews(racerId) {
 }
 
 // 左が1位・右が下位（オーナー 2026-12-17「右が一位は感覚とズレる」）。組み立て（racerRankView.js）は右が上位なので、反転はここだけで行う
-const tagAlign = (x) => (x < 0.05 ? " racer-rank-a1-tag--start" : x > 0.95 ? " racer-rank-a1-tag--end" : "");
+// 札は本人の点のいない側へ伸ばす（中央寄せだと、本人が線の近くにいるとき札が本人の値に読める。visual-designer 2026-12-23）。帯の端ではカードの外へ出ない向きを優先する
+const tagAlign = (x, dot) => (x < 0.05 ? " racer-rank-a1-tag--start" : x > 0.95 ? " racer-rank-a1-tag--end" : dot < x ? " racer-rank-a1-tag--start" : " racer-rank-a1-tag--end");
 
 function Strip({ view, line }) {
   const pct = (x) => `${(x * 100).toFixed(1)}%`;
@@ -109,9 +110,8 @@ function Strip({ view, line }) {
       {line !== undefined && line !== null && (
         <>
           <span className="racer-rank-a1" style={{ left: pct(flip(axisPos(view.axis, line))) }} />
-          {/* 札は帯の端でカードの外へ出ないよう、5% 未満は左揃え・95% 超は右揃えにする */}
           <span
-            className={`racer-rank-a1-tag${tagAlign(flip(axisPos(view.axis, line)))}`}
+            className={`racer-rank-a1-tag${tagAlign(flip(axisPos(view.axis, line)), flip(view.dot))}`}
             style={{ left: pct(flip(axisPos(view.axis, line))) }}
           >
             上位20% {line.toFixed(2)}

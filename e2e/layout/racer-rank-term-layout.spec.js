@@ -79,6 +79,11 @@ test.describe("レイアウト: 選手ページの全国順位の今期のタブ
     await expect(table).toContainText("今の値は目安");
     await expect(sec.locator(".racer-rank-a1-tag")).toContainText(/上位20% \d\.\d{2}/);
     await expect(table).toContainText(/今の線 \d\.\d{2}/);
+    // 札は本人の縦線の上に重ならない（重なると札が本人の値に読める。visual-designer 2026-12-23）
+    const strip = sec.locator(".racer-rank-strip--line");
+    const [tag, pin] = [await rectOf(strip.locator(".racer-rank-a1-tag")), await rectOf(strip.locator(".racer-rank-pin"))];
+    const pinX = (pin.left + pin.right) / 2;
+    expect(pinX < tag.left || pinX > tag.right).toBe(true);
     await expect(sec.locator(".racer-rank-a1")).toHaveCount(1);
     await expect(sec.locator(".racer-rank-line").first()).toContainText("人中");
     await expect(sec).not.toContainText("見込み");
