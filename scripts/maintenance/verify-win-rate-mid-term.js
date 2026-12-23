@@ -45,7 +45,7 @@ assert.deepEqual(midTermsForRace("2025-10-31", "2026-12-23", "2026-12-23"), [], 
 assert.deepEqual(midTermsForRace(undefined, "2026-12-23", "2026-12-23"), []);
 
 // 段の形: 1艇の6走（1着3・2着3、グレード ippan）。勝率の値そのものは termProgress の式に任せ、ここでは走数・mid の印・行の無い艇を見る
-const rows = new Map([["2026-11-01", new Map([[1111, [{ race_grade: "ippan", is_final: false, p1: 3, p2: 3, p3: 0, p4: 0, p5: 0, p6: 0, f: 0, l0: 0, l1: 0, k0: 0, k1: 0, s0: 0, s1: 0, s2: 0 }]]])]]);
+const rows = new Map([["2026-11-01", { 1111: [{ race_grade: "ippan", is_final: false, p1: 3, p2: 3, p3: 0, p4: 0, p5: 0, p6: 0, f: 0, l0: 0, l1: 0, k0: 0, k1: 0, s0: 0, s1: 0, s2: 0 }] }]]);
 const out = midSteps([{ start: "2026-11-01", current: true }], rows, [1111, 2222], "2026-12-23");
 assert.deepEqual(out.periods, [{ calcFrom: "2026-11-01", calcTo: "2026-12-22", mid: "current" }]);
 assert.equal(out.byRacer.get(1111)[0].starts, 6);

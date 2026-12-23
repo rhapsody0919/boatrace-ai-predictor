@@ -64,7 +64,7 @@ const halfEnd = (start) => {
 /**
  * 足す半年を、公式の段（periods・各艇の steps）と同じ形にする。段に mid: true を付け、描き分けに使う
  * @param {ReadonlyArray<{start: string, current: boolean}>} terms midTermsForRace の戻り値
- * @param {ReadonlyMap<string, ReadonlyMap<number, object[]>>} rowsOf 期の初日 → 登録番号 → racer_term_stats の行
+ * @param {ReadonlyMap<string, Readonly<Record<string, object[]>>>} rowsOf 期の初日 → 登録番号（文字列）→ racer_term_stats の行（素のオブジェクト。取得の関数が JSON で保存されても壊れない形）
  * @param {ReadonlyArray<number>} racerIds
  * @param {string} today
  * @returns {{periods: Array<{calcFrom: string, calcTo: string, mid: "current"|"prev"}>,
@@ -80,7 +80,7 @@ export function midSteps(terms, rowsOf, racerIds, today) {
     racerIds.map((id) => [
       id,
       terms.map((t) => {
-        const v = termChartValues(rowsOf.get(t.start)?.get(id) ?? []);
+        const v = termChartValues(rowsOf.get(t.start)?.[id] ?? []);
         return v && v.values.winRate != null ? { winRate: v.values.winRate, starts: v.starts, mid: true } : null;
       }),
     ]),

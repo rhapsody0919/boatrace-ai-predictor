@@ -99,21 +99,21 @@ export function getRacerTermStats(racerId, termStart) {
  * 1艇ずつ読む getRacerTermStats だと6本になるので、.in で束ねる（1艇あたり数行で、6艇でも1000行の上限の内）
  * @param {ReadonlyArray<number|string>} racerIds
  * @param {string} termStart `YYYY-MM-01`
- * @returns {Promise<Map<number, object[]>>} 登録番号 → その艇の行（行の無い艇は Map に入らない）
+ * @returns {Promise<Record<string, object[]>>} 登録番号（文字列）→ その艇の行（行の無い艇は入らない）。withCache が localStorage に JSON で保存するので、Map でなく素のオブジェクトで返す（Map だと開き直した後に壊れる）
  */
 export function getRacersTermStats(racerIds, termStart) {
   const ids = [...new Set(racerIds.map(Number))].sort((a, b) => a - b);
   return withCache(`racers-term-stats-v1-${ids.join(",")}-${termStart}`, async () => {
     if (!supabase) throw new Error("Supabase client not initialized");
-    if (ids.length === 0) return new Map();
+    if (ids.length === 0) return {};
     try {
       const { data } = await supabase
         .from("racer_term_stats")
         .select("racer_id, race_grade, is_final, p1, p2, p3, p4, p5, p6, f, l0, l1, k0, k1, s0, s1, s2")
         .in("racer_id", ids)
         .eq("term_start", termStart);
-      const byRacer = new Map();
-      for (const row of data ?? []) byRacer.set(Number(row.racer_id), [...(byRacer.get(Number(row.racer_id)) ?? []), row]);
+      const byRacer = {};
+      for (const row of data ?? []) (byRacer[row.racer_id] ??= []).push(row);
       return byRacer;
     } catch (err) {
       throw new Error(`racer_term_stats の読みの失敗（${ids.length}人・${termStart}）: ${err.message}`, { cause: err });

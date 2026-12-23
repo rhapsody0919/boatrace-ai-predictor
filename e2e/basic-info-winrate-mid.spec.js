@@ -56,6 +56,13 @@ test("出走前のレースは、今期の途中を点線で足し、6艇を1本
   // 6艇分を1本（今期の1期だけ）で取る
   expect(termRequests).toHaveLength(1);
   expect(termRequests[0]).toContain("term_start=eq.2026-05-01");
+  // 開き直しても出る（集計は localStorage に JSON で保存されるので、Map のままだと開き直した後に壊れる。CI で見つけた）
+  const pageErrors = [];
+  page.on("pageerror", (err) => pageErrors.push(err.message));
+  await page.reload();
+  await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
+  await expect(tab.getByTestId("rwm-mid").first()).toBeAttached({ timeout: 30000 });
+  expect(pageErrors).toEqual([]);
   // 点線の説明は注に足さず（1行のまま）、「?」の中に入れる
   await expect(tab.locator(".trc-note")).not.toContainText("点線は当サイトの記録から集計した値");
   await tab.locator(".trc-note .term-hint__button").click();
