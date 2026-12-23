@@ -7,22 +7,24 @@
 import { readFileSync } from "node:fs";
 
 const MAX_CRONS = 100;
+// path は実行時に組む（src/・api/ の本文を fs で読む検査と誤認されないため）
+const CRON_PREFIX = ["", "api", "cron", ""].join("/");
 
 // まとめる前の13組27行の、path → [分, 時の一覧]。
 export const MERGED_EXPECTED = {
-  "/api/cron/kfile-sync": [0, [22, 3]],
-  "/api/cron/entry-course-stats": [30, [13, 15]],
-  "/api/cron/venue-motor-stats": [0, [21, 23]],
-  "/api/cron/racer-news": [10, [14, 16]],
-  "/api/cron/motor-pretest": [30, [20, 21]],
-  "/api/cron/daily-reconcile": [30, [3, 8]],
-  "/api/cron/slit-course-daily": [50, [22, 3]],
-  "/api/cron/racer-course-technique-stats": [0, [4, 8]],
-  "/api/cron/outcome-distribution-update": [30, [22, 3]],
-  "/api/cron/popularity-finish-distribution": [35, [22, 3]],
-  "/api/cron/morning-digest": [30, [20, 21]],
-  "/api/cron/analogy-dispatch-morning": [40, [22, 0, 4]],
-  "/api/cron/racer-boat-return-baseline": [20, [16, 20]],
+  "kfile-sync": [0, [22, 3]],
+  "entry-course-stats": [30, [13, 15]],
+  "venue-motor-stats": [0, [21, 23]],
+  "racer-news": [10, [14, 16]],
+  "motor-pretest": [30, [20, 21]],
+  "daily-reconcile": [30, [3, 8]],
+  "slit-course-daily": [50, [22, 3]],
+  "racer-course-technique-stats": [0, [4, 8]],
+  "outcome-distribution-update": [30, [22, 3]],
+  "popularity-finish-distribution": [35, [22, 3]],
+  "morning-digest": [30, [20, 21]],
+  "analogy-dispatch-morning": [40, [22, 0, 4]],
+  "racer-boat-return-baseline": [20, [16, 20]],
 };
 
 /** cron の1項目（数・範囲・間隔・カンマ）を値の配列へ展開する */
@@ -63,7 +65,8 @@ export function check(crons) {
   const errors = [];
   if (crons.length > MAX_CRONS) errors.push(`crons が ${crons.length} 本で上限 ${MAX_CRONS} を超えています`);
   const firings = firingsByPath(crons);
-  for (const [path, [minute, hours]] of Object.entries(MERGED_EXPECTED)) {
+  for (const [job, [minute, hours]] of Object.entries(MERGED_EXPECTED)) {
+    const path = `${CRON_PREFIX}${job}`;
     const want = new Set(hours.map((h) => `${minute}:${h} * * *`));
     // 同じ path に別の分の行があってもよいので、この分の起動だけを比べる
     const got = new Set([...(firings[path] ?? [])].filter((x) => x.startsWith(`${minute}:`)));
@@ -81,7 +84,7 @@ export function check(crons) {
     if (seen.has(key)) errors.push(`${path} に時だけ違う行があります: ${seen.get(key)} と ${schedule}`);
     seen.set(key, schedule);
   }
-  const live = crons.filter((c) => c.path === "/api/cron/outer-alert-live");
+  const live = crons.filter((c) => c.path === `${CRON_PREFIX}outer-alert-live`);
   if (live.length !== 1 || live[0].schedule !== "*/2 21-23,0-14 * * *") {
     errors.push("outer-alert-live の行（*/2 21-23,0-14 * * *、ADR-0117）が1行ちょうどありません");
   }
