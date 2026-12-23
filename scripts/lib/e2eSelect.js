@@ -11,7 +11,10 @@ export const MAX_MAP_AGE_MS = 2 * 24 * 60 * 60 * 1000;
 export const MAX_SELECTED_RATIO = 0.5;
 
 /** 差分にあっても E2E に効かないので数えないパス */
-const IGNORED = [/^docs\//, /^scripts\/maintenance\/verify-[^/]+\.js$/];
+const IGNORED = [/^scripts\/maintenance\/verify-[^/]+\.js$/];
+
+/** docs は spec が文字で読む物（例 blog-chart.spec.js の ../docs/design/blog-charts/*.json）だけ、その spec を選ぶ。ほかは数えない */
+const DOCS = /^docs\//;
 
 /** 全体に効くので、触ったら full（設計 2.1） */
 const FULL_SRC = [
@@ -26,15 +29,19 @@ const SPEC = /^e2e\/(.+\.spec\.js)$/;
 const SRC_CODE = /^src\/.+\.(js|jsx|mjs)$/;
 
 /**
- * spec の本文から、Node 側で直に読む src を拾う（`../src/…` の import と `loadSrc("/src/…")`）。
+ * spec の本文から、Node 側で直に読む src と docs を拾う（`../src/…` の import・`loadSrc("/src/…")`・`"../docs/…"` の文字）。
  * 拡張子の補いと閉包は呼ぶ側（relativeImportGraph.js の reach）で行う
  * @param {string} specText
  * @returns {string[]} 指定のまま（`../src/x.js`・`/src/x.js`）
  */
 export function nodeSrcSpecifiers(specText) {
   const out = new Set();
-  for (const m of specText.matchAll(/from\s+["']((?:\.\.\/)+src\/[^"']+)["']/g)) out.add(m[1]);
-  for (const m of specText.matchAll(/loadSrc\(\s*["'](\/src\/[^"']+)["']/g)) out.add(m[1]);
+  for (const m of specText.matchAll(/from\s+["']((?:\.\.\/)+src\/[^"']+)["']/g))
+    out.add(m[1]);
+  for (const m of specText.matchAll(/loadSrc\(\s*["'](\/src\/[^"']+)["']/g))
+    out.add(m[1]);
+  for (const m of specText.matchAll(/["']((?:\.\.\/)+docs\/[^"'$`]+)["']/g))
+    out.add(m[1]);
   return [...out];
 }
 
@@ -45,8 +52,10 @@ function invert(specs, nodeImports) {
     if (!bySrc.has(src)) bySrc.set(src, new Set());
     bySrc.get(src).add(spec);
   };
-  for (const [spec, srcs] of Object.entries(specs)) for (const s of srcs) add(s, spec);
-  for (const [spec, srcs] of Object.entries(nodeImports)) for (const s of srcs) add(s, spec);
+  for (const [spec, srcs] of Object.entries(specs))
+    for (const s of srcs) add(s, spec);
+  for (const [spec, srcs] of Object.entries(nodeImports))
+    for (const s of srcs) add(s, spec);
   return bySrc;
 }
 
@@ -56,7 +65,8 @@ const full = (reasons) => ({ scope: "full", specs: [], reasons });
 function mapProblem(map, now) {
   if (!map?.specs || !map.sha || !map.generatedAt) return "表が無い・読めない";
   const age = now - Date.parse(map.generatedAt);
-  if (!(age >= 0 && age <= MAX_MAP_AGE_MS)) return `表が古い・時刻が読めない（${map.generatedAt}）`;
+  if (!(age >= 0 && age <= MAX_MAP_AGE_MS))
+    return `表が古い・時刻が読めない（${map.generatedAt}）`;
   return null;
 }
 
@@ -64,10 +74,14 @@ function mapProblem(map, now) {
  * 差分の1ファイルから選ぶ spec。full に倒すときは { full: 理由 }
  * @returns {{ specs: Iterable<string>, note?: string } | { full: string } | null} null は数えないパス
  */
-function specsForPath(path, { bySrc, importers, sinceMap }) {
+function specsForPath(path, { bySrc, importers, sinceMap, specFiles }) {
   if (IGNORED.some((r) => r.test(path))) return null;
+  if (DOCS.test(path))
+    return bySrc.has(path) ? { specs: bySrc.get(path) } : null;
   const spec = path.match(SPEC);
-  if (spec) return { specs: [spec[1]] };
+  // 消した spec は流す物が無い（今の一覧を渡されたときだけ分かる）
+  if (spec)
+    return specFiles && !specFiles.has(spec[1]) ? null : { specs: [spec[1]] };
   if (!SRC_CODE.test(path) || FULL_SRC.some((r) => r.test(path))) {
     return { full: `規則に当たらない・全体に効くファイル: ${path}` };
   }
@@ -90,11 +104,14 @@ function specsForPath(path, { bySrc, importers, sinceMap }) {
  * @param {Record<string, string[]>} [input.nodeImports] spec → Node 側で読む src の閉包
  * @param {string[]} [input.changedSinceMap] 表の sha から base までに変わったファイル（同じ日の新しい依存）
  * @param {string[]} [input.mustRun] 常に流す入口の spec
+ * @param {string[]} [input.specFiles] 今ある spec（e2e/ からの相対）。渡せば、消えた spec を選ばない
  * @returns {{ scope: "selected" | "full", specs: string[], reasons: string[] }}
  */
 export function selectE2eSpecs(input) {
   const problem = mapProblem(input.map, input.now);
   if (problem) return full([problem]);
+  // 差分が空なのは材料が無いとき（取り違え・取得の失敗）。選ばずに全部流す
+  if (!input.changed?.length) return full(["差分が空"]);
   const { total, ctx, picked } = startState(input);
   const reasons = [];
   for (const path of input.changed) {
@@ -107,15 +124,30 @@ export function selectE2eSpecs(input) {
   if (picked.size > total * MAX_SELECTED_RATIO) {
     return full([`選んだ spec が半分を超えた（${picked.size}/${total}）`]);
   }
-  return { scope: "selected", specs: [...picked].sort(), reasons };
+  const live = ctx.specFiles
+    ? [...picked].filter((s) => ctx.specFiles.has(s))
+    : [...picked];
+  return { scope: "selected", specs: live.sort(), reasons };
 }
 
 /** 選びの始めの状態（既定の値を埋める） */
-function startState({ map, importers = {}, nodeImports = {}, changedSinceMap = [], mustRun = [] }) {
+function startState({
+  map,
+  importers = {},
+  nodeImports = {},
+  changedSinceMap = [],
+  mustRun = [],
+  specFiles,
+}) {
   const always = map.always ?? [];
   return {
     total: Object.keys(map.specs).length + always.length,
-    ctx: { bySrc: invert(map.specs, nodeImports), importers, sinceMap: new Set(changedSinceMap) },
+    ctx: {
+      bySrc: invert(map.specs, nodeImports),
+      importers,
+      sinceMap: new Set(changedSinceMap),
+      specFiles: specFiles ? new Set(specFiles) : null,
+    },
     picked: new Set([...always, ...mustRun]),
   };
 }
