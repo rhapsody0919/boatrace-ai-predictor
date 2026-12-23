@@ -171,7 +171,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/racerStartMetrics.js` | 選手ページ「スタートの速さ」の札と、STの推移のトップSTの印の計算（純関数。オーナー承認 2026-12-10 のモック v5）。 | raceStStanding, summarizeStartMetrics, COURSE_BASELINE, COURSE_BASELINE_PERIOD, START_METRICS_WINDOW |
 | `src/pure/racerStructuredData.js` | 選手ページ（/racer/:id）の構造化データ（ProfilePage＋Person・BreadcrumbList の JSON-LD）。人の画面（Racer… | racerStructuredData |
 | `src/pure/racerTechniqueRanking.js` | 決まり手別の1着率ランキング（まくり・まくり差し・差し）の計算（純関数）。元の行は表 racer_course_technique_stats の | nationalTechniqueRate, buildTechniqueRanking, TECHNIQUE_MIN_RUNS, TECHNIQUES |
-| `src/pure/racerTermProgress.js` | — | termStartOf, termProgress, termChartValues |
+| `src/pure/racerTermProgress.js` | — | termStartOf, termsAfterOfficial, termProgress, termChartValues |
 | `src/pure/racerTermRank.js` | — | termAccidentRate, termRankRows, a1WinRateLine, termEndOf, A1_RULE |
 | `src/pure/racerTodayContext.js` | 選手ページの「今日の出走」の直下の1段（#3258 の #3）: 今日の枠のコース成績（公式3期）・その場の当地成績・今節の着順。 | pickContextRun, courseCell, venueCell, meetFinishRuns, meetFinishes ほか1件 |
 | `src/pure/racerTodayRuns.js` | — | splitTodayRaceId, finishLabelOf, buildRacerTodayRuns, todayRunsMeetLabel |
@@ -922,4 +922,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 873 ファイル / export 4619 件。
+対象 873 ファイル / export 4620 件。
