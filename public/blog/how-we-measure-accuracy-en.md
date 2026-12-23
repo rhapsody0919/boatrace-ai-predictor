@@ -1,6 +1,6 @@
 # Is Ryujin Radar's Track Record Real? A Full Breakdown of How We Measure It and Why It's Transparent
 
-**The figures in this article are a record of the old models (Standard, Favorite-focused, Longshot) as of December 2025.** These three models were retired in August 2026. For current information, see [how our AI prediction works and how it performs](/ai-prediction) and the [upset caution level track record](/accuracy). The old models' monthly records are in the [monthly archive](/accuracy/history). (These pages are in Japanese.)
+**The figures in this article are a record of the old "Standard" model from December 1 to 18, 2025 (1,899 races).** 49.5% is the place hit rate, and 134.3% is the Trifecta figure. The three models (Standard, Favorite-focused, Longshot) were retired in August 2026. For current information, see [how our AI prediction works and how it performs](/ai-prediction) and the [Lane-1 upset caution record](/accuracy). The old models' monthly records are in the [monthly archive](/accuracy/history). (These pages are in Japanese.)
 
 "49.5% hit rate." "134.3% return rate."
 
@@ -22,7 +22,7 @@ This article explains how that track record was measured at the time, and why it
 
 I'm the developer of Ryujin Radar, and I've been following boat racing for five years. I lost ¥500,000 in my first year.
 
-Looking at rows of numbers on the official site, I couldn't tell where to look, and predicting wasn't fun. I'm an engineer by trade, so I built something that shows it in a way I can understand. That's Ryujin Radar.
+Looking at rows of numbers on the official site, I couldn't tell where to look, and predicting wasn't fun. I'm an engineer by trade, so I built something that shows the data in a way I can understand. That's Ryujin Radar.
 
 The AI prediction is offered as one piece of material for your own thinking. How it works and how it performs, misses included, is published on [the AI prediction page](/ai-prediction) (in Japanese). Below is how the hit rate and return rate were measured when this article was published.
 
@@ -119,7 +119,7 @@ Pattern A hits half the time, but the odds are so low the return rate is only 80
 
 Pattern C, meanwhile, hits only 10% of the time, but the return rate is 150% — ¥10,000 wagered becomes ¥15,000.
 
-### Targets and results at the time (December 2025)
+### Targets and results at the time (December 1–18, 2025)
 
 | Metric | Target at the time | Result at the time |
 |------|------|-----------|
@@ -139,7 +139,7 @@ Pattern C, meanwhile, hits only 10% of the time, but the return rate is 150% —
 What you can see on the site today:
 
 - [How the AI prediction works and performs](/ai-prediction), misses included (in Japanese)
-- [Upset caution level track record](/accuracy) (in Japanese)
+- [Lane-1 upset caution record](/accuracy) (in Japanese)
 - [Monthly archive](/accuracy/history): the old models' record (in Japanese)
 
 ---
@@ -148,7 +148,7 @@ What you can see on the site today:
 
 ### Q. Are the figures in this article the current performance?
 
-**A. No.** They are a record of the old models as of December 2025. The return from following the current AI prediction has not been measured.
+**A. No.** They are a record of the old "Standard" model from December 2025. The return from following the current AI prediction has not been measured.
 
 ### Q. Can I see the old models' past records?
 
