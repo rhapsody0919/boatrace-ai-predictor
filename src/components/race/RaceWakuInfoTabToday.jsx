@@ -12,8 +12,14 @@ import RecentRunsBar from "./RecentRunsBar";
 export function Recent3Row({ stats, boat, t }) {
   const label = (
     <th className="rwit-today-label-th" scope="row">
-      <span className="rwit-today-label-static">
-        {t("wakuInfo.gridRows.recent3")}
+      {/* 走数が全期間より多くなりうるのは公式の期別の値だから。出どころを添えて食い違いと読ませない */}
+      <span className="rwit-today-label-static has-range">
+        <span className="rwit-today-label-name">
+          {t("wakuInfo.gridRows.recent3")}
+        </span>
+        <span className="rwit-today-label-range">
+          {t("wakuInfo.rowRange.official")}
+        </span>
       </span>
     </th>
   );

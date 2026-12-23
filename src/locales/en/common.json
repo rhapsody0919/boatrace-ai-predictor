@@ -1090,7 +1090,8 @@
     "rowRange": {
       "span": "{{from}}–{{to}}",
       "recorded": "From this site's records",
-      "none": "Before this site's records"
+      "none": "Before this site's records",
+      "official": "Official term records"
     },
     "smallSampleTitle": "Small sample; treat as a rough guide",
     "nationalRow": "All racers, course {{course}} (last 3 terms)",
