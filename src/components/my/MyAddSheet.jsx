@@ -34,6 +34,8 @@ const GROUPS = [
   { key: "rookie", cards: ["my.suijinsai"] },
   { key: "ai", cards: ["my.aiOuterAlert", "my.aiRookie"] },
 ];
+/** 今日の板の段の key（題の横の札に使う）。段に無い部品は null */
+export const todayGroupOf = (card) => GROUPS.find((g) => g.cards.includes(card))?.key ?? null;
 const JA_ONLY_GROUPS = new Set(["ai", "digest", "rookie"]); // 元の画面が ja だけなので、ja 以外では板に出さない
 const SUBJECT = {
   "racer.courseStats": "racer", "racer.rank": "racer", "racer.meetStanding": "racer", "racer.periodTrend": "racer",

@@ -5752,7 +5752,8 @@
       "raceGroup": {
         "entry": "Race card",
         "odds": "View odds",
-        "before": "Pre-race & recent",
+        "before": "Pre-race",
+        "recent": "Recent",
         "period": "Racer by term",
         "meet": "This meet",
         "motor": "Motor",
@@ -5949,6 +5950,30 @@
       "eta": "{{n}} min left",
       "etaHours": "{{h}}h {{m}}m left",
       "inWin": "Boat 1 wins so far: {{wins}} of {{n}} races"
+    },
+    "tag": {
+      "race": {
+        "entry": "Race card",
+        "odds": "Odds",
+        "before": "Pre-race",
+        "recent": "Recent",
+        "period": "Racer by term",
+        "meet": "This meet",
+        "motor": "Motor",
+        "bet": "Bets",
+        "course": "Expected course",
+        "ai": "AI predictions",
+        "venue": "Tendency"
+      },
+      "today": {
+        "today": "Today",
+        "racers": "Favorite racers",
+        "venues": "Favorite venues",
+        "venueData": "Venue data",
+        "ai": "AI predictions",
+        "digest": "Today",
+        "rookie": "Rookies"
+      }
     }
   }
 }

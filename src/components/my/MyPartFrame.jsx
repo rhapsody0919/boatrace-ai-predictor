@@ -132,7 +132,7 @@ function useMoreBelow(ref, enabled) {
  */
 export default function MyPartFrame({
   partKey, name, sub, detailTo, onDetail, editable, canUp, canDown, onUp, onDown, onTop, onBottom, onRemove,
-  lifted, grabbed, gripProps, removeLabel, children, item, onSize, headExtra, resizeProps, gridStyle, onGridSize, gridSize,
+  lifted, grabbed, gripProps, removeLabel, tag, children, item, onSize, headExtra, resizeProps, gridStyle, onGridSize, gridSize,
 }) {
   const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -176,7 +176,10 @@ export default function MyPartFrame({
             aria-pressed={grabbed} {...gripProps}>⠿</button>
         )}
         <div className="my-part__title">
-          <h2>{name}</h2>
+          <div className="my-part__name">
+            <h2>{name}</h2>
+            {tag && <span className={`my-part__kind${tag.urgent ? " my-part__kind--urgent" : ""}`}>{tag.text}</span>}
+          </div>
           {sub && <div className="my-part__sub">{sub}</div>}
         </div>
         {headExtra}
