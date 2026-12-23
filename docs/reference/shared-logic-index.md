@@ -371,6 +371,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/growth/ga4Breakdown.js` | GA4 の日別の内訳の要求（google-detail-collect.js が ga4_breakdown.json に書く）。純関数だけ。 | ga4BreakdownQueries, breakdownWindow |
 | `scripts/lib/growth/ga4Daily.js` | GA4 の日別の PV（screenPageViews＝page_view の数）と google の自然検索の着地 sessions を取る要求と、週の行を組… | ga4DailyQueries, pageTypeOf, weekWindows, change, pvWeekLines ほか2件 |
 | `scripts/lib/growth/ga4DailyStore.js` | GA4 の日別（チャネル別の PV・sessions・ユーザー、ページの型ごとの PV、google の自然検索の着地）を growth_ga4_daily の… | storeQueries, toRows, otherRows, planDay, fetchRange ほか8件 |
+| `scripts/lib/growth/ga4Paths.js` | 入口からの動き（検索で来た人がどの型のページへ移るか）の GA4 の要求と、行をページの型に畳む純関数 | ga4PathsQueries, pathsChunks, typeOfPath, typeOfReferrer, foldPart ほか6件 |
 | `scripts/lib/growth/gscDaily.js` | Search Console の日別の明細（query × page × date）を growth_gsc_daily の行にする（BOA-1706、hq 閉… | ptToday, windowDates, toRows, chunk, canPrune ほか13件 |
 | `scripts/lib/growth/gscPageDaily.js` | Search Console の date × page だけの取得（匿名化された語も入るページの合計）と、補充（バックフィル）の道具 | fetchPageDay, toPageRows, isMissingTable, missingTableMessage, assertPageTableExists ほか6件 |
 | `scripts/lib/growth/localInspection.js` | URL 検査（索引の状態・Google が選んだ正規ページ）を手元の JSON に取る部品（google-detail-collect.js が使う。Supab… | planLocalInspections, mergeSnapshot, previousDates, canonicalMismatches, readPreviousSnapshot ほか2件 |
@@ -917,4 +918,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 868 ファイル / export 4589 件。
+対象 869 ファイル / export 4600 件。
