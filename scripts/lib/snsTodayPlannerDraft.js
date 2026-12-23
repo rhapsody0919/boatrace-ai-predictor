@@ -109,21 +109,13 @@ async function saveReplyDraft(cx, draft, sourceData, replyRisk) {
 }
 
 /** item の状態・検査・止めた理由 */
-function itemStateOf({
-  risk,
-  post,
-  replyAllowed,
-  revision,
-  checkedAt,
-  imageMissing,
-}) {
+function itemStateOf({ risk, post, replyAllowed, revision, checkedAt, imageMissing }) {
   // 返信の型を引き継いだ作り直しで、自動でなくなっていたら（mode を manual に戻した等）送らない。親だけが承認されて
   // リンクの無い投稿が出るのを防ぐ（/code-review の指摘）
   const replyBlocked = Boolean(post.reply) && !replyAllowed;
   // 朝の投稿で画像が撮れなかった日は、自動（mode=auto）なら送らない（本文だけを Slack へ。D72 Q3）
   const imageBlocked = Boolean(imageMissing) && replyAllowed;
-  const state =
-    risk.length || replyBlocked || imageBlocked ? "held_manual" : "manual";
+  const state = risk.length || replyBlocked || imageBlocked ? "held_manual" : "manual";
   const checks = {
     passed: risk.length === 0,
     risk: risk.map((r) => r.id),
@@ -248,9 +240,7 @@ async function sendNotice({ cx, parts, imagePaths }) {
     images,
   });
   await sendInOrder(notify, messages, (n, total, error) =>
-    console.error(
-      `Slack に通知できません（${n}/${total} 通目）: ${error.message}`,
-    ),
+    console.error(`Slack に通知できません（${n}/${total} 通目）: ${error.message}`),
   );
   return rebuilt;
 }

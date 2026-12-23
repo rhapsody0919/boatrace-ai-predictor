@@ -5,19 +5,12 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  createDeadlinePreflight,
-  createMockHeadless,
-} from "../../../api/_lib/snsDeadlineQueue.js";
+import { createDeadlinePreflight, createMockHeadless } from "../../../api/_lib/snsDeadlineQueue.js";
 import { sendHolds } from "../../../api/_lib/snsMobileApproval.js";
 import { createReadCurrent } from "../../../api/_lib/snsClaimCheck.js";
 import { SCREEN_MARKERS } from "../../lib/snsScreenMarkers.js";
 import { DATE } from "./sns-today-plan-v3-race-db.js";
-import {
-  TODAY_URL,
-  TODAY_NOTICE,
-  todaySchedule,
-} from "../../lib/snsTodayPlanner.js";
+import { TODAY_URL, TODAY_NOTICE, todaySchedule } from "../../lib/snsTodayPlanner.js";
 import {
   FEATURED_LINE,
   raceDbOf,
@@ -27,17 +20,7 @@ import {
 } from "./sns-today-plan-scenes-1.js";
 import { runSnsTodayPlanScenes5 } from "./sns-today-plan-scenes-2.js";
 
-let db,
-  first,
-  all,
-  t,
-  at,
-  sqlStore,
-  EXPECTED_LINES,
-  shooter,
-  plan,
-  approve,
-  stpRb11;
+let db, first, all, t, at, sqlStore, EXPECTED_LINES, shooter, plan, approve, stpRb11;
 
 /** test("6:40 に一覧を撮って下書き・item（digest）を作り、本人が承認でき、7:00 に送る job ができる。送る直前の検 の中身を割った 1/3 */
 async function stpMain1() {
@@ -86,10 +69,7 @@ async function stpMain1() {
     headless.calls.every(
       (c) =>
         JSON.stringify([c.requiredSelectors, c.edgeColorVar]) ===
-        JSON.stringify([
-          ['[data-testid="analogy-fact-card"]'],
-          "--ryujin-navy-600",
-        ]),
+        JSON.stringify([['[data-testid="analogy-fact-card"]'], "--ryujin-navy-600"]),
     ),
   );
   const revision = draft.source_data.digest.revision;
@@ -187,10 +167,7 @@ async function stpMain2({ draft, item, notes }) {
   assert.match(notes[0], /個別承認（mode=manual）なので送らない/);
   assert.equal(notes[1], draft.caption_text);
   for (const [i, note] of notes.slice(2).entries())
-    assert.match(
-      note,
-      new RegExp(`^https://signed/today/[^\\n]+-${i + 1}\\.png$`),
-    );
+    assert.match(note, new RegExp(`^https://signed/today/[^\\n]+-${i + 1}\\.png$`));
   // 本人の承認 → 7:45 の job
   const job = await approve(draft);
   assert.equal(job.state, "queued");
@@ -281,19 +258,7 @@ function stpb1Scene1() {
 
 /** verify から呼ぶ入口。env は verify 側の束縛（db・first・all・t・at・sqlStore・EXPECTED_LINES・shooter・plan・approve・stpRb11） */
 export function runSnsTodayPlanScenesB1(env) {
-  ({
-    db,
-    first,
-    all,
-    t,
-    at,
-    sqlStore,
-    EXPECTED_LINES,
-    shooter,
-    plan,
-    approve,
-    stpRb11,
-  } = env);
+  ({ db, first, all, t, at, sqlStore, EXPECTED_LINES, shooter, plan, approve, stpRb11 } = env);
   stpb1Scene1();
 }
 
@@ -309,18 +274,6 @@ function stpb1Scene2() {
 
 /** verify から呼ぶ入口。env は verify 側の束縛（db・first・all・t・at・sqlStore・EXPECTED_LINES・shooter・plan・approve・stpRb11） */
 export function runSnsTodayPlanScenesB2(env) {
-  ({
-    db,
-    first,
-    all,
-    t,
-    at,
-    sqlStore,
-    EXPECTED_LINES,
-    shooter,
-    plan,
-    approve,
-    stpRb11,
-  } = env);
+  ({ db, first, all, t, at, sqlStore, EXPECTED_LINES, shooter, plan, approve, stpRb11 } = env);
   stpb1Scene2();
 }
