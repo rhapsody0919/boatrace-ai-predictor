@@ -18,17 +18,16 @@ export function MySetCards({ left, picked, onPick }) {
       <div className="my-add-sets__grid">
         {MY_SETS.map((set) => {
           const on = picked.includes(set.id);
-          const none = !on && !set.subject && left[set.id] === 0;
+          const none = !on && left[set.id] === 0;
           return (
             <button key={set.id} type="button" className="my-add-sets__card" data-set={set.id} disabled={none} aria-pressed={none ? undefined : on} onClick={() => onPick(set)}>
               <b>{on ? "✓ " : ""}{t(`myBoard.add.sets.${set.id}Name`)}</b>
               <span>{t(`myBoard.add.sets.${set.id}Desc`)}</span>
-              <small>{on ? t("myBoard.add.sets.picked") : none ? t("myBoard.add.sets.allHave") : t("myBoard.add.sets.parts", { n: set.subject ? set.cards.length : left[set.id] })}</small>
+              <small>{on ? t("myBoard.add.sets.picked") : none ? t("myBoard.add.sets.allHave") : t("myBoard.add.sets.parts", { n: left[set.id] })}</small>
             </button>
           );
         })}
       </div>
-      <p className="my-add-sheet__favnote">{t("myBoard.add.sets.disclaimer")}</p>
     </section>
   );
 }
@@ -87,21 +86,22 @@ export function MySetSubject({ set, onPick, onBack }) {
 const keyOf = (card) => card.replace(".", "_");
 
 /** セットを押した後、足す予定に入れる前に「できるボード」を見せる段。部品の行は板と同じ形で、もう入っている物は「✓ 入っている」 */
-export function MySetPreview({ set, subjectId, label, haveKeys, keyOfItem, onAdd, onBack }) {
+export function MySetPreview({ set, subjectId, label, haveKeys, queuedKeys, keyOfItem, onAdd, onBack }) {
   const { t } = useTranslation();
   const list = setItems(set, subjectId);
-  const n = list.filter((it) => !haveKeys.has(keyOfItem(it))).length;
+  const n = list.filter((it) => !haveKeys.has(keyOfItem(it)) && !queuedKeys.has(keyOfItem(it))).length;
   return (
     <section data-testid="my-set-preview">
       <button type="button" className="my-add-sheet__back" onClick={onBack}>{t("myBoard.add.back")}</button>
-      <h4 className="my-add-sheet__group"><span translate="no">{t(`myBoard.add.sets.${set.id}Name`)}{label ? `：${label}` : ""}</span> {t("myBoard.add.sets.previewTitle")}</h4>
+      <h4 className="my-add-sheet__group"><span translate="no">{t(`myBoard.add.sets.${set.id}Name`)}{label ? `：${label}` : ""}</span>{t("myBoard.add.sets.previewTitle")}</h4>
       {list.map((it) => (
         <div key={it.card} className="my-add-sheet__opt" data-card={it.card}>
           <span className="my-add-sheet__pic" aria-hidden="true">{PICS[it.card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span>
           <span>{t(`myBoard.parts.${keyOf(it.card)}`)}<small>{t(`myBoard.add.desc.${keyOf(it.card)}`)}</small></span>
-          <span className="my-add-sheet__state">{t(haveKeys.has(keyOfItem(it)) ? "myBoard.add.has" : "myBoard.add.add")}</span>
+          <span className="my-add-sheet__state">{t(haveKeys.has(keyOfItem(it)) ? "myBoard.add.has" : queuedKeys.has(keyOfItem(it)) ? "myBoard.add.sets.queued" : "myBoard.add.add")}</span>
         </div>
       ))}
+      {set.judgement && <p className="my-add-sheet__favnote">{t("myBoard.add.sets.disclaimer")}</p>}
       <button type="button" className="my-add-sets__go" disabled={n === 0} onClick={onAdd}>{t("myBoard.add.sets.previewAdd", { n })}</button>
     </section>
   );

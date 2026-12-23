@@ -5,7 +5,7 @@ import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
 import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
-import { analyzeDraft, draftSummary, EMPTY_DRAFT, MY_SETS, setItems, toggleSetDraft } from "../../pure/addSheetDraft.js";
+import { analyzeDraft, draftSummary, EMPTY_DRAFT, MY_SETS, setLeft, toggleSetDraft } from "../../pure/addSheetDraft.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { trackEvent } from "../../utils/analytics.js";
 import { repackByOrder } from "../../pure/layoutRepack.js";
@@ -319,13 +319,13 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
         {!preview && !subject && !setStep && isToday && rowDraft && i18n.resolvedLanguage === "ja" && (
-          <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setItems(set, 0).filter((it) => !cards.has(it.card) && !draft.add.some((x) => x.card === it.card)).length]))} picked={draft.sets.map((x) => x.id)} onPick={pickSet} />
+          <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setLeft(set, cards, draft.add)]))} picked={draft.sets.map((x) => x.id)} onPick={pickSet} />
         )}
         {!preview && !subject && !setStep && toastApi && (
           <BoardDraft items={items} kind={kind} catalog={catalog} draft={draft} setDraft={setDraft} />
         )}
         {setStep && <MySetSubject set={setStep} onPick={pickSubject} onBack={() => setSetStep(null)} />}
-        {preview && <MySetPreview {...preview} haveKeys={haveKeys} keyOfItem={keyOfItem} onAdd={() => toggleSet(preview.set, preview.subjectId)} onBack={() => setPreview(null)} />}
+        {preview && <MySetPreview {...preview} haveKeys={haveKeys} queuedKeys={new Set(draft.add.map(keyOfItem))} keyOfItem={keyOfItem} onAdd={() => toggleSet(preview.set, preview.subjectId)} onBack={() => setPreview(null)} />}
         {subject && <SubjectList card={subject} items={items} isPicked={isPicked} onToggle={pickItems} onBack={() => setSubject(null)} />}
         {!preview && !subject && !setStep && shown.map((g) => {
           const bulk = g.cards.filter((c) => !SUBJECT[c] && c !== "race.pins" && !cards.has(c)).map((c) => ({ card: c })); // 「すべて選ぶ」は主語の要る部品・気になるレース・入っている部品を除く
@@ -351,7 +351,7 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
           </section>
           );
         })}
-        {toastApi && (
+        {toastApi && !preview && (
           <DraftBar items={items} catalog={catalog} scene={isToday ? MY_SCENE : MY_RACE_SCENE} draft={draft} setDraft={setDraft}
             onClose={close} onAdded={onAdded} toastApi={toastApi} />
         )}

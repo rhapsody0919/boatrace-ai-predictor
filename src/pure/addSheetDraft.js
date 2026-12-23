@@ -46,27 +46,41 @@ export function setItems(set, subjectId) {
 /** 選んだ主語の☆（足す時に付ける）。主語の要らないセットは null */
 export const setStar = (set, subjectId) => (set.subject ? { kind: set.subject, id: subjectId } : null);
 
+/** セットのカードに出す数: 主語の要る部品は必ず数え、要らない部品はボードにも足す予定にも無い物だけ数える */
+export const setLeft = (set, boardCards, draftAdd) =>
+  setItems(set, 0).filter((it) => it.params || !(boardCards.has(it.card) || draftAdd.some((x) => x.card === it.card))).length;
+
 /**
- * セットのカードを押した時の下書き。押していなければ足す予定に入れ（もう入っている部品は入れない）、押していれば取り消す
- * （ほかに押したセットも入れる部品は残す）。haveKeys は今のボードの部品の鍵、keyOf は item → 鍵。→ { draft, added, skipped }
+ * セットのカードを押した時の下書き。押していなければ足す予定に入れ（ボードにも足す予定にも無い部品だけ）、押していれば取り消す。
+ * 取り消しで消すのはそのセットが足した部品だけ（手で選んだ部品・ほかのセットも入れる部品は残す）。
+ * sets の各要素は { id, subjectId, claims（ボードに無い部品の鍵）, added（このセットが足した鍵）}。→ { draft, added, skipped }
  */
 export function toggleSetDraft(draft, set, subjectId, haveKeys, keyOf) {
-  const itemsOf = (s, sid) => setItems(s, sid).filter((it) => !haveKeys.has(keyOf(it)));
-  const picked = draft.sets.find((x) => x.id === set.id);
   const same = (a, b) => a && b && a.kind === b.kind && a.id === b.id;
+  const picked = draft.sets.find((x) => x.id === set.id);
   if (picked) {
     const rest = draft.sets.filter((x) => x !== picked);
-    const keep = new Set(rest.flatMap((x) => itemsOf(MY_SETS.find((s) => s.id === x.id), x.subjectId).map(keyOf)));
-    const drop = new Set(itemsOf(set, picked.subjectId).map(keyOf).filter((k) => !keep.has(k)));
+    const everyAdded = new Set(draft.sets.flatMap((x) => x.added));
+    const claimed = new Set(rest.flatMap((x) => x.claims));
+    const add = draft.add.filter((it) => !everyAdded.has(keyOf(it)) || claimed.has(keyOf(it)));
+    const kept = new Set(add.map(keyOf));
+    const taken = new Set();
+    const sets = rest.map((x) => {
+      const added = x.claims.filter((k) => everyAdded.has(k) && kept.has(k) && !taken.has(k));
+      added.forEach((k) => taken.add(k));
+      return { ...x, added };
+    });
     const star = setStar(set, picked.subjectId);
-    return { draft: { ...draft, sets: rest, add: draft.add.filter((it) => !drop.has(keyOf(it))), stars: draft.stars.filter((x) => !same(x, star)) }, added: 0, skipped: 0 };
+    return { draft: { ...draft, sets, add, stars: draft.stars.filter((x) => !same(x, star)) }, added: 0, skipped: 0 };
   }
-  const list = itemsOf(set, subjectId);
+  const items = setItems(set, subjectId);
+  const claims = items.map(keyOf).filter((k) => !haveKeys.has(k));
   const have = new Set(draft.add.map(keyOf));
+  const fresh = items.filter((it) => claims.includes(keyOf(it)) && !have.has(keyOf(it)));
   const star = setStar(set, subjectId);
   const stars = star && !draft.stars.some((x) => same(x, star)) ? [...draft.stars, star] : draft.stars;
   return {
-    draft: { ...draft, add: [...draft.add, ...list.filter((it) => !have.has(keyOf(it)))], stars, sets: [...draft.sets, { id: set.id, subjectId }] },
-    added: list.length, skipped: set.cards.length - list.length,
+    draft: { ...draft, add: [...draft.add, ...fresh], stars, sets: [...draft.sets, { id: set.id, subjectId, claims, added: fresh.map(keyOf) }] },
+    added: fresh.length, skipped: set.cards.length - fresh.length,
   };
 }

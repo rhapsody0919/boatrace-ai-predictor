@@ -68,3 +68,18 @@ test("やめるで、セットで入れた足す予定と☆は消える", async
   await expect(bar(page)).toHaveCount(0);
   expect(await stored(page, "favorites")).not.toContain("12");
 });
+
+test("2つのセットを入れても数が合い、片方を取り消してももう片方が要る部品は残る。一覧の段では下の帯を隠す", async ({ page }) => {
+  await openSheet(page, 375);
+  await card(page, "軸派").click();
+  await expect(bar(page)).toHaveCount(0); // 一覧の段は主ボタンだけ（帯が重ならない）
+  await expect(go(page)).toContainText("（2つ）");
+  await go(page).click();
+  await expect(bar(page)).toContainText("足す 2");
+  await card(page, "穴狙い派").click();
+  await expect(go(page)).toContainText("（2つ）"); // 軸派で足す予定に入れた「今日の会場の傾向」は数えない
+  await go(page).click();
+  await expect(bar(page)).toContainText("足す 4");
+  await card(page, "軸派").click(); // 軸派を取り消す: 軸派だけが足した部品は消え、穴狙い派も要る部品は残る
+  await expect(bar(page)).toContainText("足す 3");
+});
