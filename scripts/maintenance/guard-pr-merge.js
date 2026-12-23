@@ -50,6 +50,8 @@
  *    記事の PR が免除の一覧（internalLinkGrandfathered）から行を外すだけの設定の変更を含むときは、
  *    PR の分岐元と先頭の設定を gh api で読んで確かめ、CI と同じく軽い組として扱う（オーナー決定 2026-10-26）。
  *    --auto で GitHub にチェックを任せる場合は、e2e の集約しか見られないので、.github/workflows を変える PR を止めて手のマージに回す。
+ *    全部流すべき PR は、成功した e2e-shard が origin/master の e2e/shards.json の組の数そろうまで止める（scripts/lib/e2eSelectionGate.js、
+ *    e2e-selected-scope 設計 2.2）。一覧を読めずに full へ倒したときは掛けない。CI が絞った E2E の ⊆ の確かめは段 D から（readCi）。
  *
  * 5. guard-weakening の赤は、コマンドの頭に OWNER_APPROVED=1 があるときだけ通す（2026-12-17 オーナー決定 B、docs/operation/guard-weakening-unrequire-owner-steps.md）。
  *    guard-weakening を ruleset の必須から外した代わりの手元の関門。ほかの必須チェックの赤は今までどおり止める。
@@ -78,6 +80,7 @@ import {
   readLedger,
 } from "../lib/mergeOrder.js";
 import { extractMergeTargets, deletesBranch } from "./guardPrMergeCommand.js";
+import { checkE2eSelection, guardIo } from "../lib/e2eSelectionGate.js";
 import { hasOwnerApproved } from "./guardPrMergeOwnerApproved.js";
 import { judgeChecks, rulesetEnforcesChecks } from "./guardPrMergeChecks.js";
 
@@ -300,7 +303,8 @@ function masterE2eScope(pr, files) {
         "（外すだけでない、または gh api で PR の分岐元と先頭の設定を読めない）。外すだけの変更で、読み取りの一時的な失敗なら、もう一度マージを試してください。",
     };
   } catch {
-    return { scope: "full" };
+    // 一覧を読めずに倒した full。組の数・⊆ の確かめ（checkE2eSelection）は掛けない（judgeE2eScope は掛かる）
+    return { scope: "full", unread: true };
   }
 }
 
@@ -457,6 +461,12 @@ function checkGate(pr, files, byGithub, ownerApproved) {
   const master = masterE2eScope(pr, files);
   const scope = judgeE2eScope(pr, master.scope, checks, master.note);
   if (scope) respond(scope.decision, scope.reason);
+  // 全部流すべき差分: 組の数がそろうか、CI が絞ったなら選び直した spec を全部流したか（ADR-0100・e2e-selected-scope 設計 2.2）
+  if (master.scope === "full" && !master.unread) {
+    const io = guardIo({ gh, git: gitIn, root: repoRoot });
+    const selection = checkE2eSelection(pr, files, checks, io);
+    if (selection) respond(selection.decision, selection.reason);
+  }
 }
 
 /** 1本の PR の検査（マージ順 → 必須チェックと e2e の範囲 → worktree のデータ）。止めるときは respond が終える */
