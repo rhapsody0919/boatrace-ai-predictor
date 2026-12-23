@@ -444,6 +444,31 @@
   padding: 11px 0 0 12px;
 }
 
+/* 題の横の札（部品が入っている＋パネルの段の名前）。直前だけ色を変える */
+.my-part__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.my-part__kind {
+  flex: none;
+  padding: 0 7px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.my-part__kind--urgent {
+  border-color: var(--brand-accent-primary);
+  background: var(--brand-accent-primary);
+  color: var(--surface-card);
+  font-weight: 700;
+}
+
 .my-part__title h2 {
   margin: 0;
   font-size: 15px;

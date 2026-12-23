@@ -24,7 +24,7 @@ import { useRobotsMeta } from "../hooks/useRobotsMeta";
 import { itemKey } from "../pure/indicatorLayout.js";
 import { MyVenueTechniquePart, MyVenueWindPart, MyVenueMeetMotorsPart, MyVenueMeetPart } from "../components/my/MyVenueParts.jsx";
 import { MyRacerRankPart, MyRacerMeetStandingPart, MyRacerPeriodTrendPart, MyRacerRecentRunsPart, MyRacerFormPart, MyRacerNewsPart } from "../components/my/MyRacerParts.jsx";
-import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE } from "../pure/myParts.js";
+import { MY_CATALOG, MY_PART_PICS, MY_PARTS, MY_SCENE, todayGroupOf } from "../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE, myPartsCount } from "../pure/myRaceParts.js";
 import { todaySizing } from "../pure/todaySizing.js";
 import { trackEvent, trackMyEffect } from "../utils/analytics.js";
@@ -192,6 +192,13 @@ function MyBanner({ status, items, onAdd, onPickSubject }) {
   );
 }
 
+// 題が「今日の…」で始まる部品は札が重なるので出さない（オーナー 2026-12-23）
+const NO_TODAY_TAG = new Set(["my.todayInCaution", "my.gradeRacesToday", "my.venuesToday", "my.venueTrendToday"]);
+const todayTag = (card, t) => {
+  const group = NO_TODAY_TAG.has(card) ? null : todayGroupOf(card);
+  return group ? { text: t(`myBoard.tag.today.${group}`) } : undefined;
+};
+
 /** 今日の部品の枠の並び（PC は格子、狭い幅は縦並び）。grid は useGridLayoutEdit の返り値 */
 function TodayParts({ grid, boardRef, items, keys, editable, onRemove, extra }) {
   const { t } = useTranslation();
@@ -207,7 +214,7 @@ function TodayParts({ grid, boardRef, items, keys, editable, onRemove, extra }) 
         const k = keys.indexOf(key);
         const held = gridDrag?.key === key;
         return (
-          <MyPartFrame key={key} partKey={key} name={partName(item, t)} detailTo={detailPath(item)}
+          <MyPartFrame key={key} partKey={key} name={partName(item, t)} detailTo={detailPath(item)} tag={todayTag(item.card, t)}
             onDetail={() => trackEvent("my_part_click", { part_type: item.card })}
             editable={editable} canUp={i > 0} canDown={i < seq.length - 1}
             onUp={() => grid.reorder(key, seq[i - 1])} onDown={() => grid.reorder(key, seq[i + 1])}
