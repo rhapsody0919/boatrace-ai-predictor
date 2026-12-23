@@ -554,14 +554,15 @@
 }
 
 @media (min-width: 1200px) {
-  /* 今日の注目: 1列だとカードの右半分が空くので2列（左の列を上から読み、次に右）。行数3は上位5件（TOP_N）が前提 */
+  /* 今日の注目: 1列だとカードの右半分が空くので2列（左の列を上から読み、次に右）。行数は件数に合わせて自然に分かれる */
   .ai-pred__focuslist {
     max-width: none;
-    display: grid;
-    grid-template-rows: repeat(3, auto);
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    columns: 2;
     column-gap: 2rem;
+  }
+
+  .ai-pred__focuslist > li {
+    break-inside: avoid;
   }
 
   /* 字が大きくなる PC では名前の範囲と件数が2行に折れるので、列を広げる */
