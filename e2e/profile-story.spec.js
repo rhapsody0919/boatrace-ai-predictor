@@ -59,9 +59,9 @@ test.describe("運営者と開発者のページ", () => {
   });
 
   test("実績のリンクの札は、行き先のページの呼び名と同じ", async ({ page }) => {
-    await expect(
-      page.locator('.profile-links a[href="/accuracy"]'),
-    ).toHaveText("イン崩れ注意度の実績");
+    await expect(page.locator('.profile-links a[href="/accuracy"]')).toHaveText(
+      "イン崩れ注意度の実績",
+    );
   });
 
   test("ご意見ボックスを開くボタンでパネルが開く", async ({ page }) => {
