@@ -19,6 +19,8 @@
  * 再来の端末（ga4_returning_devices.json）: 台帳を書いた後、台帳の全部の日から active_days_7d≥2 の端末の数を日ごとに（visitDay.js）。
  * 新規コホートの再訪（ga4_cohort_retention.json）: firstSessionDate の1日ずつのコホートの D1・D7 を日ごとと週ごとに
  *   （定義は scripts/lib/growth/cohortRetention.js。コホートの日数は設定の cohortDays、既定63）。
+ * 入口からの動き（ga4_paths.json）: 入口の型×前の型×今の型×経路×新規/再来の PV と、入口の型×経路の sessions を日ごとに
+ *   （scripts/lib/growth/ga4Paths.js。頭は設定の pathsFrom、既定 2026-10-01。末日は GA4 の日別と同じ）。URL 検査・AdSense と同じ独立の段。
  * URL 検査（url_inspection.json）: 設定の inspection（{ sitemap: 既定 本番の sitemap.xml の URL（ファイルのパスも可）, max: 既定200 }、false で止める）。
  *   GSC・GA4 を書いた後に回し、URL ごとの最新の行の写しを書く（scripts/lib/growth/localInspection.js。seo-morning-sheet --local-dir が読む）。
  * AdSense（adsense_daily.json）: 設定に adsense（{ clientFile, tokenFile, account?, days?: 既定60 }）があるときだけ、GSC・GA4 を
@@ -37,6 +39,7 @@ import { breakdownWindow, ga4BreakdownQueries } from "../lib/growth/ga4Breakdown
 import { returningDevicesByDay, toVisitDayRows, visitDayQuery, visitDayWindow, writeLedger } from "../lib/growth/visitDay.js";
 import { cohortDates, cohortRequest, toCohortDays, weeklyRetention } from "../lib/growth/cohortRetention.js";
 import { ga4PvBreaksWithin } from "../lib/ga4MeasurementBreaks.js";
+import { PATHS_FROM, buildPaths, foldPart, ga4PathsQueries, pathsChunks } from "../lib/growth/ga4Paths.js";
 import { collectInspections, readPreviousSnapshot } from "../lib/growth/localInspection.js";
 import { writeAdsenseDaily } from "../lib/growth/adsenseDaily.js";
 
@@ -222,6 +225,7 @@ async function report(
   dimensions,
   metrics,
   dimensionFilter,
+  metadatas,
 ) {
   const rows = [];
   const limit = 10000;
@@ -245,6 +249,7 @@ async function report(
       }),
     );
     rows.push(...flattenGa4Rows(data.rows, dimensions, metrics));
+    metadatas?.push(data.metadata ?? null);
     const n = (data.rows ?? []).length;
     if (n < limit || offset + n >= Number(data.rowCount)) return rows;
   }
@@ -367,6 +372,20 @@ function writeVisitLedger(cfg, visit, outDir, now) {
   fs.writeFileSync(path.join(outDir, "ga4_returning_devices.json"), `${JSON.stringify({ meta, days }, null, 2)}\n`);
 }
 
+/** 入口からの動き（ga4Paths.js）。7日ずつ取ってその場でページの型に畳み、ga4_paths.json を書く（生の URL は書かない） */
+async function writePaths(ga, cfg, property, outDir, now) {
+  const [from, to] = [cfg.pathsFrom ?? PATHS_FROM, ga4DailyDatesFor(now, cfg).at(-1)];
+  const host = cfg.ga4Host ?? "www.boat-ai.jp";
+  const metadatas = [];
+  const parts = [];
+  for (const w of pathsChunks(from, to))
+    for (const [name, q] of Object.entries(ga4PathsQueries(host)))
+      parts.push(foldPart(name, await report(ga, property, w, q.dimensions, q.metrics, q.dimensionFilter, metadatas), host));
+  const data = buildPaths(parts, { from, to, host, property, collectedAt: now.toISOString(), metadatas });
+  fs.writeFileSync(path.join(outDir, "ga4_paths.json"), `${JSON.stringify(data, null, 2)}\n`);
+  console.log(`google-detail-collect: 入口からの動き ${data.rows.length} 行（生の行 ${data.meta.raw_rows.moves}、(other) ${data.meta.other_rows.moves}）`);
+}
+
 /** sitemap.xml の本文。URL なら取る（作業の場所の古い public/sitemap.xml を読まない）、ほかはファイルのパス */
 async function readSitemap(src) {
   if (!/^https?:\/\//.test(src)) return fs.readFileSync(path.resolve(src), "utf8");
@@ -430,12 +449,13 @@ async function main(argv) {
     );
   console.log(`google-detail-collect: ${outDir} に ${files.length} ファイル`);
   writeVisitLedger(cfg, visit, outDir, now);
-  await writeLaterStages(c.sc, cfg, outDir, today, now);
+  await writeLaterStages(c, cfg, property, outDir, today, now);
 }
 
-/** URL 検査と AdSense は互いに独立の段なので、片方が落ちても他方を回し、落ちた物をまとめて投げる */
-async function writeLaterStages(sc, cfg, outDir, today, now) {
+/** 入口からの動き・URL 検査・AdSense は互いに独立の段なので、1つが落ちてもほかを回し、落ちた物をまとめて投げる */
+async function writeLaterStages({ sc, ga }, cfg, property, outDir, today, now) {
   const errors = [];
+  await writePaths(ga, cfg, property, outDir, now).catch((e) => errors.push(e.message));
   if (cfg.inspection !== false) await writeInspection(sc, cfg, outDir, today, now).catch((e) => errors.push(e.message));
   if (cfg.adsense) await writeAdsenseDaily(cfg.adsense, outDir, now).then((m) => console.log(`google-detail-collect: ${m}`), (e) => errors.push(e.message));
   if (errors.length) throw new Error(errors.join(" / "));
