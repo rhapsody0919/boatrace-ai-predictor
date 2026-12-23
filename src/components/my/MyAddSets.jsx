@@ -21,7 +21,7 @@ export function MySetCards({ left, onPick }) {
             <button key={set.id} type="button" className="my-add-sets__card" data-set={set.id} disabled={none} onClick={() => onPick(set)}>
               <b>{t(`myBoard.add.sets.${set.id}Name`)}</b>
               <span>{t(`myBoard.add.sets.${set.id}Desc`)}</span>
-              <small>{none ? t("myBoard.add.sets.allHave") : t("myBoard.add.sets.parts", { n: set.cards.length })}</small>
+              <small>{none ? t("myBoard.add.sets.allHave") : t("myBoard.add.sets.parts", { n: set.subject ? set.cards.length : left[set.id] })}</small>
             </button>
           );
         })}
@@ -31,7 +31,9 @@ export function MySetCards({ left, onPick }) {
   );
 }
 
-const nameOf = (r) => `${r.name?.replace(/[\s\u3000]+/g, " ")}（${r.racer_id}）`;
+const nameOf = (r) => `${r.name?.replace(/[\s\u3000]+/g, " ")}（${[r.racer_id, r.branch].filter(Boolean).join("・")}）`;
+// ひらがなもカタカナとして探せるようにそろえる（スマホで読みにくい漢字を打たずに探す）
+const fold = (s) => `${s ?? ""}`.replace(/[\s\u3000]+/g, "").replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
 
 /** セットの主語を1つ選ぶ段。選手は名前か登録番号で探す（☆の選手が先）、会場は24会場の札。選ぶと☆も付く（決定のとき） */
 export function MySetSubject({ set, onPick, onBack }) {
@@ -39,14 +41,18 @@ export function MySetSubject({ set, onPick, onBack }) {
   const { racers, venues } = useFavorites();
   const [list, setList] = useState([]);
   const [q, setQ] = useState("");
+  const [failed, setFailed] = useState(false);
   const isRacer = set.subject === "racer";
   useEffect(() => {
     if (!isRacer) return;
-    getAllRacersLite().then(setList, (error) => console.error("選手名の取得に失敗:", error));
+    getAllRacersLite().then(setList, (error) => {
+      console.error("選手名の取得に失敗:", error);
+      setFailed(true);
+    });
   }, [isRacer]);
-  const word = q.trim().replace(/[\s\u3000]+/g, "");
+  const word = fold(q);
   const shown = isRacer
-    ? [...list].filter((r) => (word ? `${r.name}`.replace(/[\s\u3000]+/g, "").includes(word) || String(r.racer_id).startsWith(word) : racers.includes(r.racer_id)))
+    ? [...list].filter((r) => (word ? (fold(r.name).includes(word) || fold(r.name_kana).includes(word)) || String(r.racer_id).startsWith(word) : racers.includes(r.racer_id)))
       .sort((a, b) => racers.includes(b.racer_id) - racers.includes(a.racer_id)).slice(0, 30)
     : [];
   const btn = (id, label) => (
@@ -63,7 +69,8 @@ export function MySetSubject({ set, onPick, onBack }) {
         <>
           <input type="search" className="my-add-sets__search" value={q} placeholder={t("myBoard.add.sets.search")} aria-label={t("myBoard.add.sets.search")} onChange={(e) => setQ(e.target.value)} />
           {shown.map((r) => btn(r.racer_id, nameOf(r)))}
-          {word && shown.length === 0 && <p className="my-add-sheet__hint">{t("myBoard.add.sets.noMatch")}</p>}
+          {failed && <p className="my-add-sheet__hint" role="alert">{t("myBoard.add.sets.loadFail")}</p>}
+          {!failed && word && shown.length === 0 && <p className="my-add-sheet__hint">{t("myBoard.add.sets.noMatch")}</p>}
         </>
       )}
       {!isRacer && (

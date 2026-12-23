@@ -315,7 +315,7 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
         {!subject && !setStep && isToday && rowDraft && i18n.resolvedLanguage === "ja" && (
-          <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setItems(set, 0).filter((it) => !cards.has(it.card)).length]))} onPick={pickSet} />
+          <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setItems(set, 0).filter((it) => !cards.has(it.card) && !draft.add.some((x) => x.card === it.card)).length]))} onPick={pickSet} />
         )}
         {!subject && !setStep && toastApi && (
           <BoardDraft items={items} kind={kind} catalog={catalog} draft={draft} setDraft={setDraft} />
