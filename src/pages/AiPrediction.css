@@ -113,9 +113,16 @@
   text-decoration: underline;
 }
 
+/* 行そのものがリンクの一覧は下線を引かない（全部の字に下線が付いて読みにくかった） */
+.ai-pred .ai-pred__favrow,
 .ai-pred .outer-alert__row,
 .ai-pred .outer-alert__more {
   text-decoration: none;
+}
+
+/* 下線を全部外すと押せると分からないので、レース名（場と R）だけ残す */
+.ai-pred .ai-pred__favrow > span[translate] {
+  text-decoration: underline;
 }
 
 .ai-pred__big {
@@ -236,6 +243,7 @@
   padding: 1rem;
   box-sizing: border-box;
   cursor: pointer;
+  border-radius: var(--radius-lg); /* 押した後のフォーカスの枠をカードの角に合わせる */
 }
 
 .ai-pred__fold > summary h2 {
@@ -258,6 +266,20 @@
 
 .ai-pred__fold > :last-child {
   margin-bottom: 1rem;
+}
+
+/* 表は幅100%に上の左右の余白が足され、カードの右の外へ 16px はみ出していた（オーナー指摘 12/23）。余白の分を引く */
+.ai-pred__fold > .ai-pred__table {
+  width: calc(100% - 2rem);
+}
+
+.ai-pred__fold > summary + .ai-pred__notice {
+  margin-top: 0;
+}
+
+.ai-pred__fold > p:not([class]) {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
 /* 当たった割合の表: 件数の少ない行の割合は灰色。「つまり」の文は各行の直後（表は幅いっぱい、日別の表の高さ制限は掛けない） */
@@ -501,4 +523,50 @@
   border-radius: 50%;
   border: 2px solid var(--surface-card);
   background: var(--text-primary);
+}
+
+/* 320〜360px: 線の枠が狭く目盛りの「50%」と「100%」が付くので、50% の字だけ出さない（線は残る）。
+   95%の線が点に隠れないよう点を小さくし、表の見出しが語の途中で折れないよう字を下げる */
+@media (max-width: 360px) {
+  .ai-pred__bandscale u:nth-child(2) {
+    display: none;
+  }
+
+  .ai-pred__banddot {
+    top: 0.375rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-left: -0.25rem;
+    border-width: 1px;
+  }
+
+  .ai-pred__fold > .ai-pred__table th {
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* 当たった割合の表: 右寄せの「割合」と左寄せの「比べる相手」が続けて読めないように離す（600px 以下は縦積み） */
+@media (min-width: 601px) {
+  .ai-pred__table--picks th:nth-child(4),
+  .ai-pred__table--picks td:nth-child(4) {
+    padding-left: 1.5rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  /* 今日の注目: 1列だとカードの右半分が空くので2列（左の列を上から読み、次に右）。行数3は上位5件（TOP_N）が前提 */
+  .ai-pred__focuslist {
+    max-width: none;
+    display: grid;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  /* 字が大きくなる PC では名前の範囲と件数が2行に折れるので、列を広げる */
+  .ai-pred__bandaxis,
+  .ai-pred__bandrow {
+    grid-template-columns: 7rem minmax(0, 1fr) 6.5rem;
+  }
 }
