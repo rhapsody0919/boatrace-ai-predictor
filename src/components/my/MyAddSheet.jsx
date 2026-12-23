@@ -152,7 +152,16 @@ function DraftBar({ items, catalog, scene, draft, setDraft, onClose, onAdded, to
   );
 }
 
-function Option({ card, has, picked, draftRow, onPick, onToggle, kind, children }) {
+/** 行の右の札。選んだ主語の件数・足す予定の行は空（箱が示す）・主語の要る行・入っている行・足せる行 */
+function stateLabel(t, { card, has, n, hidden }) {
+  if (n > 0) return t("myBoard.add.board.addedN", { n });
+  if (hidden) return "";
+  if (card === "race.pins") return t("myBoard.add.fromRace");
+  if (SUBJECT[card]) return t(SUBJECT[card] === "venue" ? "myBoard.add.pickVenue" : "myBoard.add.pick");
+  return t(has ? "myBoard.add.has" : "myBoard.add.add");
+}
+
+function Option({ card, has, picked, draftRow, n = 0, onPick, onToggle, kind, children }) {
   const { t } = useTranslation();
   const name = t(kind.name(card));
   const pickable = !has && !SUBJECT[card] && card !== "race.pins"; // 押すと足す予定に入る行（draftRow の面）は右の「足す」を出さない
@@ -167,10 +176,7 @@ function Option({ card, has, picked, draftRow, onPick, onToggle, kind, children 
           {name}
           {kind.desc && <small>{t(kind.desc(card))}</small>}
         </span>
-        <span className="my-add-sheet__state">
-          {picked || (draftRow && pickable) ? "" : t(card === "race.pins" ? "myBoard.add.fromRace"
-            : SUBJECT[card] === "venue" ? "myBoard.add.pickVenue" : SUBJECT[card] ? "myBoard.add.pick" : has ? "myBoard.add.has" : "myBoard.add.add")}
-        </span>
+        <span className="my-add-sheet__state">{stateLabel(t, { card, has, n, hidden: picked || (draftRow && pickable) })}</span>
       </button>
       {children}
     </div>
@@ -302,7 +308,7 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
               )}
             </div>
             {g.cards.map((card) => (
-              <Option key={card} card={card} kind={kind} has={!SUBJECT[card] && cards.has(card)} picked={isPicked({ card })} draftRow={rowDraft} onPick={pick} onToggle={() => pickItems([{ card }])}>
+              <Option key={card} card={card} kind={kind} has={!SUBJECT[card] && cards.has(card)} picked={isPicked({ card })} n={SUBJECT[card] ? draft.add.filter((x) => x.card === card).length : 0} draftRow={rowDraft} onPick={pick} onToggle={() => pickItems([{ card }])}>
                 {card === "race.pins" && pinsHint && (
                   <p className="my-add-sheet__hint" role="status">
                     {t("myBoard.add.pinsHint")} <Link to="/" onClick={onClose}>{t("myBoard.add.findRaces")}</Link>

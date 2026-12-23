@@ -260,6 +260,25 @@
   font-size: 11px;
 }
 
+/* 足す予定に入れた会場: 枠を太く・地を薄く塗る（「✓ 入っている」と見分ける。ファン評価 2026-12-22） */
+.my-add-sheet__opt--venue[aria-pressed="true"] {
+  padding: 3px;
+  border: 2px solid var(--brand-accent-primary);
+  background: color-mix(in srgb, var(--brand-accent-primary) 14%, var(--surface-card));
+  font-weight: 700;
+}
+
+/* ☆の段の補足は入力欄に見えないよう、枠の無い小さな字にする */
+.my-add-sheet__favnote {
+  margin: 2px 0 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.my-add-sheet__bar > span {
+  font-weight: 700;
+}
+
 /* 板の上の「いまのボードの並び」（下書き。↑↓ で並べ替え・✕ で外す予定、下の帯で決定） */
 .my-add-sheet__board-list {
   margin: 0 0 8px;
