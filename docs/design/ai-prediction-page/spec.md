@@ -112,7 +112,7 @@
 |---|---|---|
 | `ai_page_section_view` | 節が条件を満たして見えたとき。page_view ごとに1節1回 | `section`: how / yesterday / live / backtest / calib / roi / limits |
 | `ai_page_link_click` | ページ内のリンクを押した | `target`: today / top / accuracy / howto、`section` |
-| `ai_page_entry_click` | トップ・/today・レースの AI予想タブ・/accuracy の入口を押した | `link_source`: top / today / race_tab / accuracy |
+| `ai_page_entry_click` | トップ・/today・レースの AI予想タブ・/accuracy の入口を押した | `link_source`: top / top_picks / today / race_tab / accuracy / footer（top_picks はトップの「今日の AI予想」の節の入口。HomeAiIntro の top と分ける。#5481） |
 
 - `deep_link_click` は /winning-technique 専用なので流用しない。入口は1つのイベントにしてパラメータで置き場所を分ける
 - 「読まれた」の発火条件: 50%以上が1秒以上見えた（目安、根拠なし）。既存の `useVisibleOnce` は1画素で発火し同じ読み込みで2回目を送らないのでそのままは使わない。率の分母は /ai-prediction を開いたセッション
