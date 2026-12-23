@@ -42,11 +42,6 @@
   color: var(--text-secondary);
 }
 
-/* 推移の説明は元のページの並び（「上の〜」）を前提にしているので /my では出さない（詳しくは選手ページ） */
-.my-racer-part .racer-stat-chart .racer-official-note {
-  display: none;
-}
-
 /* ニュースの記事は元が固定の明るい板（テーマに依らない）。ダークで白く浮くので意味トークンに替える */
 .my-racer-part .racer-news-item {
   background: var(--surface-band);
