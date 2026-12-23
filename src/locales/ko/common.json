@@ -5542,6 +5542,14 @@
       "cautionNote": "1코스 이변 주의도는 과거 실적의 비율이며, 결과를 보장하지 않습니다."
     },
     "exhibitionCourseRow": "전시 진입(코스)",
+    "beforePending": {
+      "badge": "미발표",
+      "message": "{{name}}이(가) 아직 나오지 않았습니다. 공식 발표 후 여기에 표시됩니다.",
+      "exhibition": "전시",
+      "weather": "기상",
+      "course": "전시 진입",
+      "start": "스타트 전시 대열"
+    },
     "raceParts": {
       "myRace_before": "전시",
       "myRace_before_start": "스타트",

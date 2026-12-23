@@ -5556,6 +5556,14 @@
       "cautionNote": "The Lane-1 upset caution level is a share of past results and does not guarantee any outcome."
     },
     "exhibitionCourseRow": "Exhibition entry (course)",
+    "beforePending": {
+      "badge": "Not yet out",
+      "message": "{{name}} isn't out yet. It will appear here once the official data is released.",
+      "exhibition": "Exhibition data",
+      "weather": "Weather",
+      "course": "Exhibition entry",
+      "start": "Start exhibition lineup"
+    },
     "raceParts": {
       "myRace_before": "Exhibition",
       "myRace_before_start": "Start",

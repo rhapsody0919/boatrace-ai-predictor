@@ -57,12 +57,12 @@ function buildWeatherItems(t, weather, venueCode) {
   ].filter(Boolean);
 }
 
-export default function RaceBeforeInfoTabWeather({ weather, venueCode }) {
+export default function RaceBeforeInfoTabWeather({ weather, venueCode, whenEmpty = null }) {
   const { t } = useTranslation();
   const weatherItems = buildWeatherItems(t, weather, venueCode);
   // 気象の観測時刻（あれば「10:34現在」を見出しに添える。無ければ従来どおり何も出さない）
   const weatherObservedTime = formatObservedTime(weather?.observedAt);
-  if (weatherItems.length === 0) return null;
+  if (weatherItems.length === 0) return whenEmpty;
   return (
     <section className="rbi-card rbi-weather-card">
       <h3 className="rbi-heading">

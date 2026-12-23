@@ -5542,6 +5542,14 @@
       "cautionNote": "1號位失守注意度是過去實績的比例，並不保證結果。"
     },
     "exhibitionCourseRow": "展示進場（航道）",
+    "beforePending": {
+      "badge": "尚未公布",
+      "message": "{{name}}尚未公布。官方公布後會顯示在這裡。",
+      "exhibition": "展示",
+      "weather": "氣象",
+      "course": "展示進場",
+      "start": "出發展示隊形"
+    },
     "raceParts": {
       "myRace_before": "展示",
       "myRace_before_start": "起跑",

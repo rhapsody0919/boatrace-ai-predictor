@@ -6,6 +6,8 @@ import { useOriginalExhibition, useEntryWeights } from "../race/RaceBeforeInfoTa
 import { useRaceAnalysisData } from "../../hooks/useRaceAnalysisData";
 import { useHorizontalScrollHint } from "../../hooks/useHorizontalScrollHint";
 import { useMyRaceEntry } from "../../hooks/useMyRaceEntry.js";
+import { hasExhibitionTime } from "../../pure/myBeforePending.js";
+import MyBeforePending from "./MyBeforePending";
 import "../race/RaceBeforeInfoTab.css";
 import "./MyRaceBefore.css";
 
@@ -32,6 +34,10 @@ export default function MyRaceBefore({ raceId }) {
     .filter((row) => BEFORE_ROW_KEYS.includes(row.key))
     // 並びは設計どおり（展示タイムを頭に、展示ST は最後。表の元の並びは展示ST が先）
     .sort((x, y) => BEFORE_ROW_KEYS.indexOf(x.key) - BEFORE_ROW_KEYS.indexOf(y.key));
+  // 展示がまだ出ていない（展示タイムが1艇も無い）ときは、「—」だらけの表でなく「未発表」の1行。取得中は出さない
+  if (!analysis.pending.motorMaintenance && !hasExhibitionTime(analysis.motorMaintenance)) {
+    return <div className="my-before" data-testid="my-race-before"><MyBeforePending nameKey="exhibition" /></div>;
+  }
   return (
     <div className="my-before" data-testid="my-race-before">
       <RaceBeforeInfoTabTable sortedPlayers={sortedPlayers} rows={rows} detailScroll={scroll} scrollRef={scroll.ref}

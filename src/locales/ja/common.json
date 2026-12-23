@@ -5542,6 +5542,14 @@
       "cautionNote": "イン崩れ注意度は過去の実績の割合で、結果を保証するものではありません。"
     },
     "exhibitionCourseRow": "展示進入（コース）",
+    "beforePending": {
+      "badge": "未発表",
+      "message": "{{name}}はまだ出ていません。公式が発表すると、ここに表示されます",
+      "exhibition": "展示",
+      "weather": "気象",
+      "course": "展示進入",
+      "start": "スタート展示の並び"
+    },
     "raceParts": {
       "myRace_before": "展示",
       "myRace_before_start": "スタート",
