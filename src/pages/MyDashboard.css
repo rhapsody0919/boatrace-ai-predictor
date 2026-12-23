@@ -289,11 +289,16 @@
   /* PC・タブレットは節の行を名前の行に並べ、頭の高さを増やさない（増えると下の部品が下がる）。長い節名は1行で省略 */
   .my-race-head__series {
     order: 1;
-    flex: 0 1 28em;
+    flex: 1 1 12em;
   }
 
   .my-race-head__acts {
     order: 2;
+  }
+
+  /* 注意度の断りは全幅の行で、並びの最後（これが series・acts より前だと、それらが断りの下の新しい行に落ちて頭が1行高くなる） */
+  .my-race-head__disc {
+    order: 3;
   }
 }
 
