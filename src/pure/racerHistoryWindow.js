@@ -5,6 +5,8 @@
  * Node から読むので src/pure に置く（src/utils は Node から読まない）。始まりの日は直書きしない（BOA-1719 の取り込みで延びる）
  */
 
+import { allPeriodRange } from "./courseGridStats.js";
+
 export const RACER_HISTORY_DAYS = 730;
 
 /**
@@ -39,4 +41,16 @@ export function monthRanges(from, to) {
     start = addDaysIso(end, 1);
   }
   return out;
+}
+
+/**
+ * 選手ページの全期間の札（period-units spec §5 の5。直書きの「2025/12〜」をやめる）。
+ * 初日は取得の窓（racerHistoryWindowStart）と当サイトの記録の始まり（recordFrom）の遅い方（allPeriodRange、枠別情報と同じ）
+ * @param {{ recordFrom: string, now: Date }} args
+ * @returns {{ tag: string, since: string }} tag は「2025/12/3〜」、since は「?」の頭の「2025年12月3日以降」
+ */
+export function racerAllPeriodLabel({ recordFrom, now }) {
+  const { from } = allPeriodRange({ recordFrom, windowFrom: racerHistoryWindowStart(now) });
+  const [y, m, d] = from.split("-").map(Number);
+  return { tag: `${y}/${m}/${d}〜`, since: `${y}年${m}月${d}日以降` };
 }

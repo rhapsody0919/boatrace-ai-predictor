@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import RacerConditionStats from "./RacerConditionStats";
 import RacerStartSpeedCard from "./RacerStartSpeedCard";
 import TermHintButton from "../race/TermHintButton";
+import { racerAllPeriodLabel } from "../../pure/racerHistoryWindow.js";
+import { RACE_PAGE_FROM } from "../../utils/analogySimilarDisplay.js";
 import { aggregateRacerVenueBoatStats } from "../../utils/racerVenueBoatStats.js";
 import "./RacerPerformanceStats.css";
 import "./RacerPerformanceStatsPc.css";
@@ -78,15 +80,17 @@ function TechniqueBarLegend({ techniques }) {
 /** 決まり手傾向（常時表示、ADR-0063）。常に現在の全フィルタ条件（vcData）で絞り込んだ内訳を表示する */
 function TechniqueSection({ view, vcActive, vcLabel }) {
   const { hasVcData, vcData, displayTechniques } = view;
+  // 全期間の初日は直書きしない（period-units spec §5 の5）
+  const all = racerAllPeriodLabel({ recordFrom: RACE_PAGE_FROM, now: new Date() });
   return (
     <div className="racer-technique-profile">
       <h3>
         決まり手傾向（勝利時）
         {/* 期間は札で残し、日付の範囲は「?」の頭へ（案B、オーナー 2026-11-30） */}
-        <span className="period-tag">{hasVcData ? "2025/12〜" : "過去90日"}</span>
+        <span className="period-tag">{hasVcData ? all.tag : "過去90日"}</span>
         <TermHintButton
           termKey="racerTechniqueProfile"
-          period={hasVcData ? "2025年12月以降・最大過去2年" : "過去90日"}
+          period={hasVcData ? `${all.since}・最大過去2年` : "過去90日"}
         />
         {vcActive && <span className="racer-vc-scope">— {vcLabel}</span>}
       </h3>
