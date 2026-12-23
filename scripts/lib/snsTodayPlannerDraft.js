@@ -5,6 +5,7 @@
 import { jstHm, todayUtmContent } from "./snsTodayPlannerParts.js";
 import { sourceDataOf } from "./snsTodayPlannerSource.js";
 import { autoApprove } from "./snsTodayPlannerAuto.js";
+import { buildNoticeMessages, sendInOrder } from "./snsTodayNotice.js";
 
 const upsertDraft = (store, existing, fields, when) =>
   existing.draft
@@ -108,13 +109,21 @@ async function saveReplyDraft(cx, draft, sourceData, replyRisk) {
 }
 
 /** item の状態・検査・止めた理由 */
-function itemStateOf({ risk, post, replyAllowed, revision, checkedAt, imageMissing }) {
+function itemStateOf({
+  risk,
+  post,
+  replyAllowed,
+  revision,
+  checkedAt,
+  imageMissing,
+}) {
   // 返信の型を引き継いだ作り直しで、自動でなくなっていたら（mode を manual に戻した等）送らない。親だけが承認されて
   // リンクの無い投稿が出るのを防ぐ（/code-review の指摘）
   const replyBlocked = Boolean(post.reply) && !replyAllowed;
   // 朝の投稿で画像が撮れなかった日は、自動（mode=auto）なら送らない（本文だけを Slack へ。D72 Q3）
   const imageBlocked = Boolean(imageMissing) && replyAllowed;
-  const state = risk.length || replyBlocked || imageBlocked ? "held_manual" : "manual";
+  const state =
+    risk.length || replyBlocked || imageBlocked ? "held_manual" : "manual";
   const checks = {
     passed: risk.length === 0,
     risk: risk.map((r) => r.id),
@@ -208,21 +217,6 @@ function notifyHead({
     : "今日の投稿の下書きに禁止表現があり、止めた";
 }
 
-const notifyText = ({
-  date,
-  head,
-  slotNote,
-  bFallback,
-  imageMissing,
-  caption,
-  post,
-  images,
-}) =>
-  `SNS /today（${date}）: ${head}${slotNote ? `\n${slotNote}` : ""}${bFallback ? `\n（型 b の日だったが型 a で送る: ${bFallback}）` : ""}${imageMissing ? `\n（画像なし: 撮れなかったので本文だけ。理由 ${imageMissing}）` : ""}\n${caption}${post.reply ? `\n\n（自分への返信）${post.reply}` : ""}${images
-    .filter(Boolean)
-    .map((url, i) => `\n画像${i + 1}: ${url}`)
-    .join("")}`;
-
 async function sendNotice({ cx, parts, imagePaths }) {
   const { date, review, state, control, when, bFallback, post, notify } = cx;
   const { auto, autoError, slotNote } = parts;
@@ -241,22 +235,23 @@ async function sendNotice({ cx, parts, imagePaths }) {
     when,
     imageMissing: cx.imageMissing,
   });
-  try {
-    await notify(
-      notifyText({
-        date,
-        head,
-        slotNote,
-        bFallback,
-        imageMissing: cx.imageMissing,
-        caption: post.text,
-        post,
-        images,
-      }),
-    );
-  } catch (error) {
-    console.error(`Slack に通知できません: ${error.message}`);
-  }
+  // 本文だけの通を長押しでコピーできるよう、説明・本文・返信・画像を別の通にして直列に送る（snsTodayNotice.js）。
+  // 1通でも失敗しても下書きの作成は失敗にしない
+  const messages = buildNoticeMessages({
+    date,
+    head,
+    slotNote,
+    bFallback,
+    imageMissing: cx.imageMissing,
+    caption: post.text,
+    reply: post.reply,
+    images,
+  });
+  await sendInOrder(notify, messages, (n, total, error) =>
+    console.error(
+      `Slack に通知できません（${n}/${total} 通目）: ${error.message}`,
+    ),
+  );
   return rebuilt;
 }
 

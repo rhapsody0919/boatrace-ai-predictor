@@ -6,7 +6,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createXSnapshot } from "../../../api/_lib/snsXSend.js";
-import { createDeadlinePreflight, createMockHeadless } from "../../../api/_lib/snsDeadlineQueue.js";
+import {
+  createDeadlinePreflight,
+  createMockHeadless,
+} from "../../../api/_lib/snsDeadlineQueue.js";
 import { createReadCurrent } from "../../../api/_lib/snsClaimCheck.js";
 import { SCREEN_MARKERS } from "../../lib/snsScreenMarkers.js";
 import { DATE } from "./sns-today-plan-v3-race-db.js";
@@ -22,7 +25,20 @@ import {
 import { runSnsTodayPlanScenes6 } from "./sns-today-plan-scenes-2.js";
 import { runSnsTodayPlanScenes11 } from "./sns-today-plan-scenes-4.js";
 
-let db, first, all, t, at, stpState, sqlStore, trackingStore, shooter, plan, loadMedia, approve, stpVar1, stpVar3;
+let db,
+  first,
+  all,
+  t,
+  at,
+  stpState,
+  sqlStore,
+  trackingStore,
+  shooter,
+  plan,
+  loadMedia,
+  approve,
+  stpVar1,
+  stpVar3;
 
 /** test("171: /today の見出しの2案の行を入れる。もう一度当てても増えない。入れた後は案の uuid で tracking・下 の中身を割った 2/4 */
 async function stpVar2({ sql }) {
@@ -136,9 +152,8 @@ async function stpReply1() {
     childJob.scheduled_at.toISOString(),
     parentJob.scheduled_at.toISOString(),
   );
-  assert.ok(
-    notes.some((n) => n.includes("（自分への返信）今日の一覧はこちら：")),
-  );
+  // 返信の文は、札・URL 以外を混ぜない専用の通で届く（札「（自分への返信）」は説明の通）
+  assert.ok(notes.some((n) => n === child.caption_text));
   // 送信の runner は親が posted の子だけを選ぶ
   const { pickDueJobs } = await import("../../lib/snsSendRunner.js");
   assert.deepEqual(
@@ -211,7 +226,11 @@ function stpb2Scene1() {
     const snapshot = await createXSnapshot(draft, loadMedia);
     assert.equal(snapshot.media.length, 4);
     const tryApprove = (snap) =>
-      db.query("SELECT approve_sns_x_send($1,$2,$3,NULL)", [draft.id, stpState.me, snap]);
+      db.query("SELECT approve_sns_x_send($1,$2,$3,NULL)", [
+        draft.id,
+        stpState.me,
+        snap,
+      ]);
     for (const [bad, why] of [
       [
         { ...snapshot, media: snapshot.media.slice(0, 3) },
@@ -279,14 +298,43 @@ function stpb2Scene1() {
 
 /** verify から呼ぶ入口。env は verify 側の束縛（db・first・all・t・at・stpState・sqlStore・trackingStore・shooter・plan・loadMedia・approve・stpVar1・stpVar3） */
 export function runSnsTodayPlanScenesB3(env) {
-  ({ db, first, all, t, at, stpState, sqlStore, trackingStore, shooter, plan, loadMedia, approve, stpVar1, stpVar3 } = env);
+  ({
+    db,
+    first,
+    all,
+    t,
+    at,
+    stpState,
+    sqlStore,
+    trackingStore,
+    shooter,
+    plan,
+    loadMedia,
+    approve,
+    stpVar1,
+    stpVar3,
+  } = env);
   stpb2Scene1();
 }
 
 /** verify から呼ぶ入口。env は verify 側の束縛（db・first・all・t・at・stpState・sqlStore・trackingStore・shooter・plan・loadMedia・approve・stpVar1・stpVar3） */
 export function runSnsTodayPlanScenesB4(env) {
-  ({ db, first, all, t, at, stpState, sqlStore, trackingStore, shooter, plan, loadMedia, approve, stpVar1, stpVar3 } = env);
-
+  ({
+    db,
+    first,
+    all,
+    t,
+    at,
+    stpState,
+    sqlStore,
+    trackingStore,
+    shooter,
+    plan,
+    loadMedia,
+    approve,
+    stpVar1,
+    stpVar3,
+  } = env);
 }
 
 function stpb2Scene2() {
@@ -299,10 +347,37 @@ function stpb2Scene2() {
   // ---- 後半の場面（verifyData/sns-today-plan-scenes-3.js） ----
   runSnsTodayPlanScenes8({ db, first, all, at, trackingStore, shooter, plan });
   // ---- 後半の場面（verifyData/sns-today-plan-scenes-3.js） ----
-  runSnsTodayPlanScenes9({ db, first, all, at, trackingStore, shooter, plan, putType });
+  runSnsTodayPlanScenes9({
+    db,
+    first,
+    all,
+    at,
+    trackingStore,
+    shooter,
+    plan,
+    putType,
+  });
   // ---- 後半の場面（verifyData/sns-today-plan-scenes-3.js・sns-today-plan-scenes-4.js） ----
-  runSnsTodayPlanScenes10({ db, first, all, at, trackingStore, shooter, plan, putType });
-  runSnsTodayPlanScenes11({ db, first, all, at, sqlStore, plan, putType, withAuto });
+  runSnsTodayPlanScenes10({
+    db,
+    first,
+    all,
+    at,
+    trackingStore,
+    shooter,
+    plan,
+    putType,
+  });
+  runSnsTodayPlanScenes11({
+    db,
+    first,
+    all,
+    at,
+    sqlStore,
+    plan,
+    putType,
+    withAuto,
+  });
   test("返信（link_position=reply、mode=auto）: 本文にリンクを置かず、リンクだけの子の下書き・item を作り、親の job につないで自動で承認する。子は親の公開の後に選ばれる", async () => {
     await putType(DATE, "t01-link-in-reply", {
       heading: "本日のデータ一覧（{date}）",
@@ -317,6 +392,21 @@ function stpb2Scene2() {
 
 /** verify から呼ぶ入口。env は verify 側の束縛（db・first・all・t・at・stpState・sqlStore・trackingStore・shooter・plan・loadMedia・approve・stpVar1・stpVar3） */
 export function runSnsTodayPlanScenesB5(env) {
-  ({ db, first, all, t, at, stpState, sqlStore, trackingStore, shooter, plan, loadMedia, approve, stpVar1, stpVar3 } = env);
+  ({
+    db,
+    first,
+    all,
+    t,
+    at,
+    stpState,
+    sqlStore,
+    trackingStore,
+    shooter,
+    plan,
+    loadMedia,
+    approve,
+    stpVar1,
+    stpVar3,
+  } = env);
   stpb2Scene2();
 }
