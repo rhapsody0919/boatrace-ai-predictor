@@ -230,6 +230,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/visitDays.js` | — | VISIT_DAYS_KEY, VISIT_WINDOW_DAYS, nextVisitDays, favHolder |
 | `src/pure/wakuNariBaseline.js` | 選手の枠なり進入率を、全選手の枠ごとの枠なり率と比べる（純関数）。 | compareWakuNari, WAKU_NARI_MIN_RUNS |
 | `src/pure/wilson.js` | wilson - 二項比率のWilson信頼区間（純関数） | wilsonLowerBound, wilsonInterval, wilsonLowerBoundFromRate, isSmallSample |
+| `src/pure/winRateMidTerm.js` | 出走表の基本情報の「勝率の推移」に、今期の途中（当サイトの集計、racer_term_stats）を点線で足してよいレースか（案B）。 | dayBefore, lastAggregatedDay, midTermStartForRace, midTermsForRace, midSteps |
 | `src/pure/windSector.js` | 風の扇形×風速の5区分（weather-in-escape の事前登録 3.1、docs/design/data-gaps/plan.md §3.1）。 | windSectorOf, WIND_SECTORS, VENUE_ARROW_OFFSET |
 | `src/pure/winningTechniqueSummary.js` | 決まり手タブの結論の一言と枠ごとの1着率（#3258 の #5）。 | winningTechniqueSummary, SMALL_WIN_COUNT |
 | `src/pure/winningTechniques.js` | — | COURSE_DEFAULT_DISTRIBUTION, COURSE_DEFAULT_DEFENSE |
@@ -903,7 +904,7 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 | `src/services/racerQueries4.js` | — | getRacerPeriodStats, getRacerAccidentRecords, fetchRacerScopedRunsOrNull, fetchRacerFrontTakingCountsOrNull |
 | `src/services/racerQueries5.js` | — | getRacerPageData, getRacerAllPeriodStats, getRacerStats, getRookieYearsByRacer, getRacerRookieYear ほか1件 |
 | `src/services/racerQueries6.js` | — | getRacerTodayRuns, getRaceFrontTakingByRacer, getRacerLatestEntry, getRacerFlyingMaterial |
-| `src/services/racerQueries7.js` | — | getRacerMeetMotors, getRacerTermStats |
+| `src/services/racerQueries7.js` | — | getRacerMeetMotors, getRacerTermStats, getRacersTermStats |
 | `src/services/racerQueries8.js` | — | getExhibitionTimeRuns, getStRuns |
 | `src/services/racerQueries9.js` | — | getRacersFinalWinRows, getRacerStRankingRows, getRacerRecentFormRows |
 | `src/services/racerRaceHistoryRows.js` | 選手の出走履歴の行（getRacerRaceHistory の返り値）の整形（純関数）。 | isUnrankedFinishMark, buildRacerRaceHistoryRows |
@@ -924,4 +925,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 875 ファイル / export 4634 件。
+対象 876 ファイル / export 4640 件。

@@ -5,9 +5,9 @@
   "counts": {
     "tables": 107,
     "rpcs": 68,
-    "sourceFiles": 3991,
+    "sourceFiles": 3993,
     "filesWithAccess": 384,
-    "tableReaders": 1126,
+    "tableReaders": 1127,
     "tableWriters": 226,
     "rpcCallers": 73,
     "nameMentions": 350,
@@ -32250,7 +32250,8 @@
       "name": "racer_term_stats",
       "refs": [
         "src/services/racerQueries11.js:56",
-        "src/services/racerQueries7.js:86"
+        "src/services/racerQueries7.js:86",
+        "src/services/racerQueries7.js:111"
       ]
     },
     {
