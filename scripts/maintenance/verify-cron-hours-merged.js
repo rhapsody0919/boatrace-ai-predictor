@@ -4,11 +4,10 @@
  * 別の path の行を巻き込んでいないこと、同じ path・同じ分・日・月・曜日で時だけ違う行が戻っていないこと、ADR-0117 の outer-alert-live の行があることも見る。
  * 期待（まとめる前の時刻）は下の表に写してある（BOA-1777、2026-12-22 の master の100本から）。
  */
-import { readFileSync } from "node:fs";
+import vercel from "../../vercel.json" with { type: "json" };
 
 const MAX_CRONS = 100;
-// path は実行時に組む（src/・api/ の本文を fs で読む検査と誤認されないため）
-const CRON_PREFIX = ["", "api", "cron", ""].join("/");
+const CRON_PREFIX = "/api/cron/";
 
 // まとめる前の13組27行の、path → [分, 時の一覧]。
 export const MERGED_EXPECTED = {
@@ -92,7 +91,7 @@ export function check(crons) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const { crons } = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8"));
+  const { crons } = vercel;
   const errors = check(crons);
   if (errors.length > 0) {
     console.error(errors.join("\n"));
