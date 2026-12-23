@@ -8,6 +8,7 @@ test.describe.configure({ timeout: 120_000 });
 
 const RACE = "/race/2026-09-21-02-05";
 const SHOT = process.env.SHOT_DIR;
+const shotName = () => `race-winrate-mid-${process.env.SHOT_W ?? "default"}-${process.env.SHOT_SCHEME ?? "light"}`;
 
 async function routeStats(page, { dropLatest = false } = {}) {
   const ps = periodsEndedBefore("2026-09-21", 6).filter((_, i) => !(dropLatest && i === 0));
@@ -40,6 +41,7 @@ async function routeStats(page, { dropLatest = false } = {}) {
 
 const openWinRate = async (page) => {
   if (process.env.SHOT_W) await page.setViewportSize({ width: Number(process.env.SHOT_W), height: 900 });
+  if (process.env.SHOT_SCHEME) await page.emulateMedia({ colorScheme: process.env.SHOT_SCHEME });
   await page.goto(RACE);
   await page.locator(".race-tabs-btn", { hasText: "基本情報" }).first().click();
   await expect(page.locator(".race-basic-info-tab .tl-frame")).toHaveAttribute("aria-label", "勝率の推移（公式の期ごと）", { timeout: 60000 });
@@ -54,12 +56,16 @@ test("出走前のレースは、今期の途中を点線で足し、6艇を1本
   // 6艇分を1本（今期の1期だけ）で取る
   expect(termRequests).toHaveLength(1);
   expect(termRequests[0]).toContain("term_start=eq.2026-05-01");
-  await expect(tab.locator(".trc-note")).toContainText("点線は当サイトの記録から集計した値で、公式の値ではありません");
+  // 点線の説明は注に足さず（1行のまま）、「?」の中に入れる
+  await expect(tab.locator(".trc-note")).not.toContainText("点線は当サイトの記録から集計した値");
+  await tab.locator(".trc-note .term-hint__button").click();
+  await expect(page.locator(".term-hint__popover")).toContainText("点線は当サイトの記録から集計した値で、公式の値ではありません");
+  await page.keyboard.press("Escape");
   await tab.locator(".tl-frame").focus();
   await page.keyboard.press("End");
   await expect(tab.locator(".tl-pick-label")).toContainText("（当サイト集計）");
   await expect(tab.locator(".tl-pick-values li").first()).toHaveText(/^\d\d\.\d{2}$|^\d\d?\.\d{2}$/);
-  if (SHOT) await tab.locator(".trc-wrap").first().screenshot({ path: `${SHOT}/${process.env.SHOT_TAG ?? "after"}-race-winrate-mid.png` });
+  if (SHOT) await tab.locator(".trc-wrap").first().screenshot({ path: `${SHOT}/after-${shotName()}.png` });
 });
 
 test("公式が直前の半年を取り込む前は、その半年と今期を点線で足す（取得は2本）", async ({ page }) => {
@@ -78,5 +84,5 @@ test("過去のレースには出さず、集計も取りにいかない（そ�
   await openWinRate(page);
   await expect(page.locator(".race-basic-info-tab").getByTestId("rwm-mid")).toHaveCount(0);
   expect(termRequests).toHaveLength(0);
-  if (SHOT) await page.locator(".race-basic-info-tab .trc-wrap").first().screenshot({ path: `${SHOT}/before-race-winrate-mid.png` });
+  if (SHOT) await page.locator(".race-basic-info-tab .trc-wrap").first().screenshot({ path: `${SHOT}/before-${shotName()}.png` });
 });

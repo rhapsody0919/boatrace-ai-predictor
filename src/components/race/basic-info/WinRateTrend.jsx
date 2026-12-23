@@ -60,10 +60,9 @@ function withMid(periods, stepsByBoat, sortedPlayers, ms) {
   };
 }
 
-// 図の下の注の、当サイト集計の分（足したときの説明か、取れなかったときの1行）
-function MidNote({ added, mid }) {
+// 図の下の注の、当サイト集計が取れなかったときの1行。点線の説明は注に足さず「?」の中へ入れる（長い説明は「?」へ。オーナー 12/23）
+function MidFailedNote({ mid }) {
   const { t } = useTranslation();
-  if (added) return t("basicInfo.trend.midNote");
   return mid?.failed ? t("basicInfo.trend.midFailed") : null;
 }
 
@@ -155,10 +154,11 @@ export default function WinRateTrend({
           )}
           <p className="trc-note">
             {t("basicInfo.trend.winRateNote")}
-            <MidNote added={added} mid={mid} />
+            <MidFailedNote mid={mid} />
             <TermHintButton
               termKey="basicTermWinRate"
               period={t("basicInfo.trend.winRatePeriod")}
+              explanation={added ? `${t("termHints.basicTermWinRate")}${t("basicInfo.trend.midNote")}` : undefined}
             />
             {steps.pending && !added &&
               t("basicInfo.trend.winRateNotYet", {
