@@ -24,6 +24,9 @@ import {
   migrationClashes,
   ownerNote,
 } from "./windowPrRules.js";
+import { landE2eBlock } from "./windowPrLandE2e.js";
+import { guardIo } from "../lib/e2eSelectionGate.js";
+import { GATE_CONFIG_PATH } from "./e2e-scope.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const HOLDS =
@@ -70,7 +73,7 @@ function holds() {
 function checksOf(n) {
   // 赤・待ちがあると gh は 0 以外で終わるので、出力だけ読む
   try {
-    return JSON.parse(gh("pr", "checks", String(n), "--json", "name,bucket"));
+    return JSON.parse(gh("pr", "checks", String(n), "--json", "name,bucket,state"));
   } catch (e) {
     const out = e.stdout?.toString() ?? "";
     if (out.trim().startsWith("[")) return JSON.parse(out);
@@ -125,7 +128,7 @@ function inspect(n, { patterns, holdMap, ownerApproved = false, guardPass = fals
     guardPass,
     guardErrors: needGuard ? guardErrorsOf(pr.headRefOid) : null,
   });
-  return { pr, result };
+  return { pr, result, checks };
 }
 
 function line(n, { pr, result }) {
@@ -245,10 +248,36 @@ function mergeHead(n, head) {
   return `${state} ${head}`;
 }
 
+/** e2eSelectionGate の読み取りの形: 失敗は null（呼ぶ側が止める） */
+const orNull = (cmd) => (args) => {
+  try {
+    return run(cmd, args).trim();
+  } catch {
+    return null;
+  }
+};
+
+/** origin/master の e2e の範囲の一覧。読めなければ null（landE2eBlock が止める） */
+function masterGateConfig() {
+  try {
+    return JSON.parse(run("git", ["show", `origin/master:${GATE_CONFIG_PATH}`]));
+  } catch {
+    return null;
+  }
+}
+
 function landOne(n, ownerApproved, guardPass) {
   const seen = waitSettled(n, ownerApproved, guardPass);
   if (seen.pr.state !== "OPEN") return `${n} ${seen.pr.state}`;
   if (seen.result.verdict !== "ok") return line(n, seen);
+  const e2e = landE2eBlock({
+    pr: n,
+    files: seen.pr.files.map((f) => f.path),
+    checks: seen.checks,
+    gateConfig: masterGateConfig(),
+    io: guardIo({ gh: orNull("gh"), git: orNull("git"), root: ROOT }),
+  });
+  if (e2e) return `${n} E2E の範囲が足りない（${e2e}） ${seen.pr.title.slice(0, 40)}`;
   while (inFreeze(hhmm())) sleep(60);
   const note = seen.result.detail ? `（${seen.result.detail}）` : "";
   return `${n} ${mergeHead(n, seen.pr.headRefOid)}${note}`;
