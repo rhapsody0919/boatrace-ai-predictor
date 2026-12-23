@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
 import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
@@ -10,6 +11,7 @@ import { trackEvent } from "../../utils/analytics.js";
 import { repackByOrder } from "../../pure/layoutRepack.js";
 import { MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE } from "../../pure/myRaceParts.js";
+import { MySets } from "./MyAddSets.jsx";
 import { Check, SubjectList } from "./MyAddSubjectList.jsx";
 import "./MyAddSheet.css";
 
@@ -46,6 +48,11 @@ const TODAY_KIND = {
   title: "myBoard.add.titleToday", name: (c) => `myBoard.parts.${keyOf(c)}`, desc: (c) => `myBoard.add.desc.${keyOf(c)}`,
   group: "myBoard.add.group", pics: PICS, note: null, max: null,
 };
+
+const TODAY_BOARD = { catalog: MY_CATALOG, scene: MY_SCENE };
+const RACE_BOARD = { catalog: MY_RACE_CATALOG, scene: MY_RACE_SCENE };
+/** ja 以外では、元の画面が ja だけの組を板に出さない */
+const visibleGroups = (groups, ja) => (ja ? groups : groups.filter((g) => !JA_ONLY_GROUPS.has(g.key)));
 
 const BOARD_TOAST_MS = 6000;
 
@@ -108,6 +115,7 @@ function BoardDraft({ items, kind, catalog, draft, setDraft }) {
 /** 下の帯: 足す・外す・並べ替えの合計と「やめる」「決定」。決定で1回だけ保存し、「元に戻す」は足しも外しも1回で戻す */
 function DraftBar({ items, catalog, scene, draft, setDraft, onClose, onAdded, toastApi }) {
   const { t } = useTranslation();
+  const fav = useFavorites();
   const byKey = new Map(items.map((it) => [itemKey(it, catalog), it]));
   const { kept, base, reordered } = analyzeDraft(items, catalog, draft);
   const removedNow = draft.removed.filter((k) => byKey.has(k));
@@ -123,6 +131,10 @@ function DraftBar({ items, catalog, scene, draft, setDraft, onClose, onAdded, to
     if (result !== "batched") {
       const key = result === "storage_full" ? "storageFull" : result === "locked" ? "locked" : "saveFailed";
       return toastApi.showToast(t(`myBoard.toast.${key}`), "error");
+    }
+    // セットで選んだ選手・会場は☆も付ける（もう☆なら触らない。決定のときだけ保存に書く）
+    for (const { kind, id } of draft.stars) {
+      if (kind === "racer" ? !fav.racers.includes(id) : !fav.venues.includes(id)) (kind === "racer" ? fav.toggleRacer : fav.toggleVenue)(id);
     }
     for (const it of draft.add) trackEvent("my_part_add", { part_type: it.card, my_entry: "my_page" });
     if (draft.add.length) onAdded?.();
@@ -236,8 +248,10 @@ function useSubjectFocus(sheetRef, subject) {
 /** groups・kind を渡すとレースボードの板（race-board.md §5。主語・気になるレースの段は無い） */
 export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
   const { t, i18n } = useTranslation();
-  const shown = i18n.resolvedLanguage === "ja" ? groups : groups.filter((g) => !JA_ONLY_GROUPS.has(g.key));
+  const ja = i18n.resolvedLanguage === "ja";
+  const shown = visibleGroups(groups, ja);
   const [pinsHint, setPinsHint] = useState(false);
+  const [setView, setSetView] = useState(null); // セットの段（主語選び・できるボード）。null ならカードの段
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
   const sheetRef = useRef(null);
@@ -245,7 +259,8 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
   // 下書き（足す・外す・並べ替え）。決定までは保存に書かない。変えたまま閉じるときは確かめる
   const isToday = kind === TODAY_KIND;
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const catalog = isToday ? MY_CATALOG : MY_RACE_CATALOG;
+  const { catalog, scene } = isToday ? TODAY_BOARD : RACE_BOARD;
+  const listing = !setView && !subject; // 部品の一覧の段（主語選び・できるボードの段でない）
   const changed = analyzeDraft(items, catalog, draft).changed;
   // 下書きがある間は板を閉じない（黙って捨てない）
   const keyOfItem = (it) => itemKey(it, catalog), isPicked = (it) => draft.add.some((x) => keyOfItem(x) === keyOfItem(it));
@@ -256,6 +271,7 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
     const drop = new Set(list.map(keyOfItem));
     return { ...d, add: every ? d.add.filter((x) => !drop.has(keyOfItem(x))) : [...d.add, ...list.filter((it) => !keys.has(keyOfItem(it)))] };
   });
+  // セットを足す予定に入れる。もう入っている部品は入れない（並びは動かさない）。決定までは保存に書かない
   // 決定の後（saved）は確かめずに閉じる
   const close = (saved = false) => {
     if (saved !== true && changed && !window.confirm(t("myBoard.add.board.discard"))) return;
@@ -283,11 +299,12 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={() => close()}>✕</button>
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
-        {!subject && toastApi && (
+        <MySets show={isToday && ja && !subject} view={setView} setView={setSetView} draft={draft} setDraft={setDraft} items={items} cards={cards} keyOfItem={keyOfItem} />
+        {listing && toastApi && (
           <BoardDraft items={items} kind={kind} catalog={catalog} draft={draft} setDraft={setDraft} />
         )}
         {subject && <SubjectList card={subject} items={items} isPicked={isPicked} onToggle={pickItems} onBack={() => setSubject(null)} />}
-        {!subject && shown.map((g) => {
+        {listing && shown.map((g) => {
           const bulk = g.cards.filter((c) => !SUBJECT[c] && c !== "race.pins" && !cards.has(c)).map((c) => ({ card: c })); // 「すべて選ぶ」は主語の要る部品・気になるレース・入っている部品を除く
           return (
           <section key={g.key}>
@@ -311,8 +328,8 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
           </section>
           );
         })}
-        {toastApi && (
-          <DraftBar items={items} catalog={catalog} scene={isToday ? MY_SCENE : MY_RACE_SCENE} draft={draft} setDraft={setDraft}
+        {toastApi && !setView && (
+          <DraftBar items={items} catalog={catalog} scene={scene} draft={draft} setDraft={setDraft}
             onClose={close} onAdded={onAdded} toastApi={toastApi} />
         )}
       </div>
