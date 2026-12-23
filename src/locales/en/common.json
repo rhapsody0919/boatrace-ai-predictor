@@ -5736,6 +5736,8 @@
         "parts": "{{n}} panels",
         "allHave": "All on your board or queued",
         "picked": "Queued (press again to undo)",
+        "previewTitle": "panels to add",
+        "previewAdd": "Add this set to the queue ({{n}})",
         "loadFail": "Couldn't load the racer list. Reopen this panel and try again",
         "pickRacer": "Pick a racer",
         "pickVenue": "Pick a venue",

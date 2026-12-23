@@ -483,6 +483,23 @@
   background: color-mix(in srgb, var(--brand-accent-primary) 14%, var(--surface-card));
 }
 
+.my-add-sets__go {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--brand-accent-primary);
+  color: var(--text-on-accent, #fff);
+  font: inherit;
+  font-weight: 700;
+}
+
+.my-add-sets__go:disabled {
+  opacity: 0.5;
+}
+
 .my-add-sets__card:disabled {
   opacity: 0.55;
 }

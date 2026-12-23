@@ -5,6 +5,8 @@ const sheet = (page) => page.getByRole("dialog");
 const bar = (page) => sheet(page).locator(".my-add-sheet__bar");
 const card = (page, name) => sheet(page).locator(".my-add-sets__card").filter({ hasText: name });
 
+const go = (page) => sheet(page).getByTestId("my-set-preview").getByRole("button", { name: /足す予定に入れる/ });
+
 async function openSheet(page, width) {
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript(() => localStorage.setItem("boatai:cookie-consent", "rejected"));
@@ -22,10 +24,17 @@ for (const width of [375, 1440]) {
     const before = await stored(page, "layout");
     await expect(card(page, "穴狙い派")).toContainText("3つの部品"); // 帯の「足す 3」と同じ数
     await card(page, "穴狙い派").click();
+    // 押すと、できるボード（5つの部品。もう入っている2つは「入っている」）を見せる。まだ足す予定には入らない
+    const rows = sheet(page).getByTestId("my-set-preview").locator("[data-card]");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.filter({ hasText: "✓ 入っている" })).toHaveCount(2);
+    await expect(bar(page)).toHaveCount(0);
+    await go(page).click();
     await expect(card(page, "穴狙い派")).toHaveAttribute("aria-pressed", "true"); // 入れた印
     await card(page, "穴狙い派").click(); // もう一度押すと取り消せる
     await expect(bar(page)).toHaveCount(0);
     await card(page, "穴狙い派").click();
+    await go(page).click();
     // 既定の6つに「イン崩れ注意度」「締切が近いレース」が入っているので、残りの3つ
     await expect(bar(page)).toContainText("足す 3");
     expect(await stored(page, "layout")).toBe(before);
@@ -42,6 +51,7 @@ test("推し会場派は会場を1つ選ぶと5つが足す予定に入り、☆
   await openSheet(page, 375);
   await card(page, "推し会場派").click();
   await sheet(page).getByRole("button", { name: "住之江", exact: true }).click();
+  await go(page).click();
   await expect(bar(page)).toContainText("足す 5");
   expect(await stored(page, "favorites")).not.toContain("12");
   await bar(page).getByRole("button", { name: "決定" }).click();
@@ -53,6 +63,7 @@ test("やめるで、セットで入れた足す予定と☆は消える", async
   await openSheet(page, 375);
   await card(page, "推し会場派").click();
   await sheet(page).getByRole("button", { name: "住之江", exact: true }).click();
+  await go(page).click();
   await bar(page).getByRole("button", { name: "やめる" }).click();
   await expect(bar(page)).toHaveCount(0);
   expect(await stored(page, "favorites")).not.toContain("12");

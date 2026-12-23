@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ALL_VENUE_CODES } from "../../constants";
 import { useFavorites } from "../../hooks/useFavorites.js";
-import { MY_SETS } from "../../pure/addSheetDraft.js";
+import { MY_SETS, setItems } from "../../pure/addSheetDraft.js";
+import { MY_PART_PICS as PICS } from "../../pure/myParts.js";
 import { getAllRacersLite } from "../../services/racerQueries.js";
 
 /**
@@ -57,7 +58,7 @@ export function MySetSubject({ set, onPick, onBack }) {
       .sort((a, b) => racers.includes(b.racer_id) - racers.includes(a.racer_id)).slice(0, 30)
     : [];
   const btn = (id, label) => (
-    <button key={id} type="button" className={`my-add-sheet__opt my-add-sheet__opt--subject${isRacer ? "" : " my-add-sheet__opt--venue"}`} onClick={() => onPick(set, id)}>
+    <button key={id} type="button" className={`my-add-sheet__opt my-add-sheet__opt--subject${isRacer ? "" : " my-add-sheet__opt--venue"}`} onClick={() => onPick(set, id, label)}>
       <span translate="no">{label}</span>
     </button>
   );
@@ -79,6 +80,29 @@ export function MySetSubject({ set, onPick, onBack }) {
           {[...ALL_VENUE_CODES].sort((a, b) => venues.includes(b) - venues.includes(a) || a - b).map((code) => btn(code, t(`venues.${code}`)))}
         </div>
       )}
+    </section>
+  );
+}
+
+const keyOf = (card) => card.replace(".", "_");
+
+/** セットを押した後、足す予定に入れる前に「できるボード」を見せる段。部品の行は板と同じ形で、もう入っている物は「✓ 入っている」 */
+export function MySetPreview({ set, subjectId, label, haveKeys, keyOfItem, onAdd, onBack }) {
+  const { t } = useTranslation();
+  const list = setItems(set, subjectId);
+  const n = list.filter((it) => !haveKeys.has(keyOfItem(it))).length;
+  return (
+    <section data-testid="my-set-preview">
+      <button type="button" className="my-add-sheet__back" onClick={onBack}>{t("myBoard.add.back")}</button>
+      <h4 className="my-add-sheet__group"><span translate="no">{t(`myBoard.add.sets.${set.id}Name`)}{label ? `：${label}` : ""}</span> {t("myBoard.add.sets.previewTitle")}</h4>
+      {list.map((it) => (
+        <div key={it.card} className="my-add-sheet__opt" data-card={it.card}>
+          <span className="my-add-sheet__pic" aria-hidden="true">{PICS[it.card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span>
+          <span>{t(`myBoard.parts.${keyOf(it.card)}`)}<small>{t(`myBoard.add.desc.${keyOf(it.card)}`)}</small></span>
+          <span className="my-add-sheet__state">{t(haveKeys.has(keyOfItem(it)) ? "myBoard.add.has" : "myBoard.add.add")}</span>
+        </div>
+      ))}
+      <button type="button" className="my-add-sets__go" disabled={n === 0} onClick={onAdd}>{t("myBoard.add.sets.previewAdd", { n })}</button>
     </section>
   );
 }
