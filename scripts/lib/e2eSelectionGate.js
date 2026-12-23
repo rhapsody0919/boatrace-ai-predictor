@@ -55,8 +55,28 @@ export function judgeE2eSelection(pr, { ci, mine, checks, expectedShards }) {
   );
 }
 
+/**
+ * 読み取りの道具。guard-pr-merge.js は gh・git を渡す。download は run の artifact の JSON（無ければ null）、
+ * inputs は選ぶ材料（既定は root の木から gatherSelectInputs）。試験は download・inputs を差し替える
+ */
+export function guardIo({ gh, git, root }) {
+  return {
+    gh,
+    git,
+    download(runId, name) {
+      const dir = mkdtempSync(path.join(tmpdir(), "e2e-artifact-"));
+      if (
+        gh(["run", "download", String(runId), "-n", name, "-D", dir]) === null
+      )
+        return null;
+      return JSON.parse(readFileSync(path.join(dir, `${name}.json`), "utf8"));
+    },
+    inputs: () => gatherSelectInputs(root),
+  };
+}
+
 /** PR の先頭の E2E Smoke Test の実行から CI の記録を読む。記録が無ければ null（段 C より前の実行） */
-export function loadCiSelection(pr, { gh }) {
+export function loadCiSelection(pr, { gh, download }) {
   const head = gh([
     "pr",
     "view",
@@ -83,35 +103,13 @@ export function loadCiSelection(pr, { gh }) {
   ]);
   if (runId === null) throw new Error("E2E Smoke Test の実行を gh で読めない");
   if (!/^\d+$/.test(runId)) return null;
-  const dir = mkdtempSync(path.join(tmpdir(), "e2e-selection-"));
-  if (
-    gh(["run", "download", runId, "-n", E2E_SELECTION_ARTIFACT, "-D", dir]) ===
-    null
-  )
-    return null;
-  return JSON.parse(
-    readFileSync(path.join(dir, `${E2E_SELECTION_ARTIFACT}.json`), "utf8"),
-  );
+  return download(runId, E2E_SELECTION_ARTIFACT);
 }
 
 /** CI と同じ網羅の表（mapRunId の artifact）で、master の木から選び直す。選び直せなければ例外 */
-export function reselect(ci, files, { gh, git, root }) {
-  const dir = mkdtempSync(path.join(tmpdir(), "e2e-map-"));
-  if (
-    gh([
-      "run",
-      "download",
-      String(ci.mapRunId),
-      "-n",
-      MAP_ARTIFACT,
-      "-D",
-      dir,
-    ]) === null
-  )
-    throw new Error(`網羅の表（run ${ci.mapRunId}）を取れない`);
-  const map = JSON.parse(
-    readFileSync(path.join(dir, `${MAP_ARTIFACT}.json`), "utf8"),
-  );
+export function reselect(ci, files, { git, download, inputs }) {
+  const map = download(ci.mapRunId, MAP_ARTIFACT);
+  if (!map) throw new Error(`網羅の表（run ${ci.mapRunId}）を取れない`);
   if (map.sha !== ci.mapSha)
     throw new Error(
       `網羅の表の sha が CI の記録と違う（${map.sha} / ${ci.mapSha}）`,
@@ -129,7 +127,7 @@ export function reselect(ci, files, { gh, git, root }) {
     map,
     now: Date.parse(ci.decidedAt),
     changedSinceMap: since.split("\n").filter(Boolean),
-    ...gatherSelectInputs(root),
+    ...inputs(),
   });
 }
 

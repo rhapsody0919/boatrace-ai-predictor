@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 /**
  * verify-e2e-selection-gate.js - 手のマージで、CI が絞った E2E が選び直した spec を全部含むか（⊆）・全部流す差分で組の数がそろうかを止める判定（scripts/lib/e2eSelectionGate.js）を守る
- * （docs/design/e2e-selected-scope/design.md 2.2）。gh・git は偽物を渡し、木は一時ディレクトリに作る。
+ * （docs/design/e2e-selected-scope/design.md 2.2）。gh・git・artifact は偽物を渡し、木はメモリの中に置く（ファイルに書かない）。
  */
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import {
   checkE2eSelection,
   expectedShardCount,
   judgeE2eSelection,
 } from "../lib/e2eSelectionGate.js";
+import { gatherSelectInputs } from "../lib/e2eSelectInputs.js";
 
 const cases = [];
 const check = (name, fn) => cases.push([name, fn]);
@@ -113,17 +111,7 @@ check("組の数は origin/master の shards.json から", () => {
   assert.equal(expectedShardCount(["e2e/shards.json"], { git }), null);
 });
 
-// 読み取りまで通す: 偽の gh が artifact を -D のディレクトリに書き、木は一時ディレクトリ
-const root = mkdtempSync(path.join(tmpdir(), "sel-gate-"));
-for (const [f, text] of [
-  ["e2e/a.spec.js", "test('a', () => {});"],
-  ["e2e/c.spec.js", "test('c', () => {});"],
-  ["src/pages/A.jsx", "export default 1;"],
-  ["src/pages/C.jsx", "export default 1;"],
-]) {
-  mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
-  writeFileSync(path.join(root, f), text);
-}
+// 読み取りまで通す: 木はメモリの中（gatherSelectInputs に偽の fs を渡す）、artifact は偽の download が返す
 // 常に流す入口（MUST_RUN）とほかの spec も置き、選んだ数が半分の線を超えないようにする
 const OTHERS = [
   "smoke/home.spec.js",
@@ -132,10 +120,21 @@ const OTHERS = [
   "my-dashboard-add.spec.js",
   ...Array.from({ length: 10 }, (_, i) => `x${i}.spec.js`),
 ];
-for (const f of OTHERS) {
-  mkdirSync(path.dirname(path.join(root, "e2e", f)), { recursive: true });
-  writeFileSync(path.join(root, "e2e", f), "test('x', () => {});");
-}
+const SPECS = ["a.spec.js", "c.spec.js", ...OTHERS];
+const tree = {
+  ...Object.fromEntries(
+    SPECS.map((f) => [`/proj/e2e/${f}`, "test('x', () => {});"]),
+  ),
+  "/proj/src/pages/A.jsx": "export default 1;",
+  "/proj/src/pages/C.jsx": "export default 1;",
+};
+const fs = { isFile: (p) => p in tree, read: (p) => tree[p] };
+const inputs = () =>
+  gatherSelectInputs("/proj", {
+    io: fs,
+    specs: SPECS,
+    srcFiles: ["/proj/src/pages/A.jsx", "/proj/src/pages/C.jsx"],
+  });
 const MAP = {
   sha: "m1",
   generatedAt: "2026-12-23T02:00:00Z",
@@ -147,19 +146,11 @@ const MAP = {
   always: [],
 };
 const fakeIo = (record, { runList = "51", map = MAP } = {}) => ({
-  root,
+  inputs,
   git: (args) =>
     args[0] === "show" ? JSON.stringify({ shards: [{}, {}] }) : "",
-  gh: (args) => {
-    if (args[0] === "pr") return "abc";
-    if (args[1] === "list") return runList;
-    const dir = args[args.indexOf("-D") + 1];
-    const name = args[args.indexOf("-n") + 1];
-    const body = name === "e2e-selection" ? record : map;
-    if (!body) return null;
-    writeFileSync(path.join(dir, `${name}.json`), JSON.stringify(body));
-    return "";
-  },
+  gh: (args) => (args[0] === "pr" ? "abc" : runList),
+  download: (runId, name) => (name === "e2e-selection" ? record : map),
 });
 check("記録の無い実行（段 C より前）は組の数だけを見る", () => {
   assert.equal(
