@@ -49,7 +49,7 @@ test("/my のレースボード: PC で図が幅を使い切り、部品が中�
 
   await expect(page.getByTestId("my-race-board")).toHaveClass(/my-dashboard__parts--packed/); // 積む指定が外れていない
   // (2) 部品は中身の高さで積む（オーナー 2026-12-23「部品ごとに中身の高さで積む形（案A）にしてよい」。12/16 の「同じ行の高さがそろう」を置き換え）。
-  // 隣の背の高い部品に合わせて伸びない: 枠の高さが、中の子の高さの合計と枠の余白の和を超えない
+  // 隣の背の高い部品に合わせて伸びない: 枠を align-self:start にした本来の高さと比べる（取っ手など絶対配置の子に左右されない）
   const stretched = await page.locator(".my-part").evaluateAll((els) => els.map((el) => {
     const h = el.getBoundingClientRect().height;
     const prev = el.style.alignSelf;
@@ -59,6 +59,16 @@ test("/my のレースボード: PC で図が幅を使い切り、部品が中�
     return { card: el.dataset.card, h, own };
   }).filter((b) => b.h > b.own + 1));
   expect(stretched, "中身より高く伸びた部品").toEqual([]);
+  // 部品が重ならない（usePackRows が行の数を書かないと、部品が1行ぶんの高さしか占めず重なる。1px の丸めは許す）
+  const rects = await page.locator(".my-part").evaluateAll((els) => els.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  }));
+  for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+    const a = rects[i], b = rects[j];
+    const overlap = a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+    expect(overlap, `部品 ${i} と ${j} が重なる`).toBe(false);
+  }
 
   // (3) 字の段
   const px = (sel) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
