@@ -64,8 +64,26 @@ for (const [scene, at] of [
     await expect(page.locator(".race-card")).toHaveCount(12, { timeout: 20000 });
     const banner = page.getByTestId("venue-meet-banner");
     await expect(banner).toBeVisible({ timeout: 20000 });
-    // 自動スクロールの合わせ直し（最大5秒）が落ち着いてから、帯と目印が画面の中に在るかを見る
-    await page.waitForTimeout(1500);
+    // 自動スクロールの合わせ直し（最大5秒）が落ち着いてから、帯と目印が画面の中に在るかを見る。
+    // 固定の待ちだと遅い CI で合わせ直しの途中を見るので、スクロール位置が 1.5 秒動かなくなるまで待つ
+    {
+      let lastY = -1;
+      let since = 0;
+      await expect
+        .poll(
+          async () => {
+            const y = await page.evaluate(() => window.scrollY);
+            const now = Date.now();
+            if (y !== lastY) {
+              lastY = y;
+              since = now;
+            }
+            return now - since >= 1500;
+          },
+          { timeout: 20000, intervals: [200] },
+        )
+        .toBe(true);
+    }
     const inView = (loc) =>
       loc.evaluate((el) => {
         const r = el.getBoundingClientRect();

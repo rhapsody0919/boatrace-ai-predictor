@@ -154,6 +154,8 @@ function landAtNextRaceMarker(marker, scrolledRef) {
   // 着地点: 会場カード（折りたたみ）＋目印＋次のレースの頭が1画面に入るなら会場カードの先頭。
   // 開いた状態を覚えていて入らないときは、次のレースを優先して目印に着く
   const holder = marker.parentElement;
+  // 見張るのは会場カードの塊（holder）でなく、それを含む一覧全体。塊の上の締切後のカードも自分でデータを
+  // 読み込んで高さが変わり、塊自身の大きさは変わらないまま下へ押し出される（遅い CI で帯が画面の外へ出た）
   holdScrollPosition(() => {
     const header =
       document.querySelector(".app-header")?.getBoundingClientRect().height ??
@@ -162,7 +164,7 @@ function landAtNextRaceMarker(marker, scrolledRef) {
       holder.getBoundingClientRect().height + NEXT_RACE_PEEK_PX <=
       window.innerHeight - header;
     return fits ? holder : marker;
-  }, holder);
+  }, holder.parentElement ?? holder);
 }
 
 // 次のレースの目印（次のレースのカードの直上）まで1回だけスクロールする（BOA-546）。直上の会場カードは
