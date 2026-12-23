@@ -138,7 +138,11 @@ function ExTrendBreakdownTable({
         </table>
       </div>
       {/* 表の行の読み方なので、表を出している間だけ（図を開いた後は表が無い。ファン評価 12/3） */}
-      <p className="table-note">{t("analysis.exTrend.note")}</p>
+      <p className="table-note">
+        {t("analysis.exTrend.note")}
+        {/* ハイライトの意味と会場差は「?」の中（オーナー 2026-12-23「長い説明は1行＋「?」」） */}
+        <TermHintButton termKey="exTrendTable" />
+      </p>
     </>
   );
 }

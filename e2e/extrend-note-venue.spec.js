@@ -13,7 +13,12 @@ test("展示タイム推移の表の注は、会場で出方が違う旨を言�
   await expect(page.locator(".motor-ranking-row").first()).toBeVisible({
     timeout: 15_000,
   });
+  if (process.env.SHOT_DIR) await page.locator(".motor-condition-container .table-note").screenshot({ path: `${process.env.SHOT_DIR}/${process.env.SHOT_TAG}-extrend-note.png` });
+  // 長い説明は表の下の1行＋「?」へ移した（オーナー 2026-12-23）。会場差の旨は「?」の中に残る
   const note = page.locator(".motor-condition-container .table-note");
-  await expect(note).toContainText("会場によって出方が違う");
   await expect(note).not.toContainText("調子を崩している");
+  await note.locator(".term-hint__button").click();
+  const hint = page.locator(".term-hint__popover");
+  await expect(hint).toContainText("会場によって出方が違う");
+  await expect(hint).not.toContainText("調子を崩している");
 });
