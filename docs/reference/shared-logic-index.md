@@ -209,6 +209,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/tideVenueView.js` | 会場ページ「潮と成績」の見せる値（docs/design/data-gaps/analysis/tide-display.md）。 | tideVenueView, barScaleMax, minuteOfClock, todayTide, TIDE_METRICS ほか1件 |
 | `src/pure/todayAiPicks.js` | トップと /today の「今日の AI予想」（承認モック版14、docs/design/outer-boats-alert/mock/approved.md … | listPicks, filterPicks, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK ほか6件 |
 | `src/pure/todayInCautionNotes.js` | 朝の一覧の morning_digest_days.notes.inCaution（当日の全レースのイン崩れ注意度）の組み立てと検査。 | buildInCautionNotes, readInCautionNotes, summarizeInCautionNotes, IN_CAUTION_NOTES_VERSION |
+| `src/pure/todaySizing.js` | /my 今日のボードの部品ごとの最小・既定・最大（列・段、PC の格子）。MyDashboard.jsx から分けた（既定の段を verify-today-si… | todaySizing |
 | `src/pure/trendChartHeight.js` | /my の部品の推移の図（fit）の高さ。幅 650px までは幅の0.4倍（170〜260）、それより広いと幅 1px につき 0.15px ずつ伸ばし、36… | trendChartHeight, wideChartHeight, TREND_H_KNEE, TREND_H_MAX |
 | `src/pure/trendMetricScale.js` | 推移の図（TrendChart・TrendTooltip）の指標ごとの尺度（オーナー 2026-11-26、時系列の残り44件の前提 PR-0）。 | trendScaleOf, formatTrendValue, TREND_SCALES |
 | `src/pure/upcomingDeadlineRaces.js` | トップの「まもなく締切のレース」の節（PV09 T1・案 B、BOA-1690）の行を選ぶ純関数。 | selectUpcomingDeadlineRaces, moreButtonVenues, UPCOMING_MAX_ROWS, UPCOMING_MOBILE_VISIBLE, UPCOMING_MORE_VENUE_NAMES |
@@ -920,4 +921,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 871 ファイル / export 4617 件。
+対象 872 ファイル / export 4618 件。
