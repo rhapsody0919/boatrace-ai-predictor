@@ -2,6 +2,7 @@
 // 返信なしの日は返信の通が無い、画像なしの日は画像の通が無い、X を開く Intent のリンクは本文を URL エンコードして付き長すぎれば付かない、通は直列に順に送られ途中の失敗は残りを止めない。外部接続なし
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { HEAD_MAX_ROWS } from "../lib/pure/morningPost.js";
 import {
   INTENT_URL_MAX,
   buildNoticeMessages,
@@ -97,4 +98,13 @@ test("通を順に直列で送り、途中の失敗は残りを止めず、失�
   assert.deepEqual(log, ["start:a", "end:a", "start:b", "start:c", "end:c"]);
   assert.deepEqual(errors, [[2, 3, "HTTP 500"]]);
   assert.equal(sent, 2);
+});
+
+test("朝の本文の先頭が見える行数を超えた日だけ、説明の通に注意を1行出す（本文の通は変わらない）", () => {
+  const over = buildNoticeMessages({ ...base, headRows: HEAD_MAX_ROWS + 1 });
+  assert.ok(over[0].includes(`先頭が ${HEAD_MAX_ROWS + 1} 行`) && over[0].includes("さらに表示"));
+  assert.equal(over[1], base.caption);
+  for (const headRows of [null, HEAD_MAX_ROWS]) {
+    assert.ok(!buildNoticeMessages({ ...base, headRows })[0].includes("さらに表示"));
+  }
 });

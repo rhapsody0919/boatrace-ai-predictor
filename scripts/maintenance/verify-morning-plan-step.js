@@ -78,7 +78,7 @@ test("本文が前の下書きと同じなら作り直さない（sha で比べ�
   assert.equal(morningSame({ draft: { source_data: { morning: { text_sha256: morning.sha } } } }, morning), true);
   assert.equal(morningSame({ draft: { source_data: { morning: { text_sha256: "x" } } } }, morning), false);
   assert.equal(morningSame({}, morning), false);
-  assert.deepEqual(morningRecord(morning, null), { type: 1, reason: morning.reason, send_at: "08:15", text_sha256: morning.sha, image_missing: null });
+  assert.deepEqual(morningRecord(morning, null), { type: 1, reason: morning.reason, send_at: "08:15", text_sha256: morning.sha, head_rows: 5, image_missing: null });
 });
 
 test("型ごとの画像の HTML（型1 早見表・型3 新人）", async () => {
