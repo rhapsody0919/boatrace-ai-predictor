@@ -285,6 +285,16 @@
     flex-basis: auto;
     margin-left: auto;
   }
+
+  /* PC・タブレットは節の行を名前の行に並べ、頭の高さを増やさない（増えると下の部品が下がる）。長い節名は1行で省略 */
+  .my-race-head__series {
+    order: 1;
+    flex: 0 1 28em;
+  }
+
+  .my-race-head__acts {
+    order: 2;
+  }
 }
 
 .my-dashboard__banner {
