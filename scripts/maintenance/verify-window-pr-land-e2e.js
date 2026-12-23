@@ -8,8 +8,8 @@ import assert from "node:assert/strict";
 import { landE2eBlock } from "./windowPrLandE2e.js";
 
 const gateConfig = {
-  allowedPathPatterns: ["^public/blog/"],
-  e2eSkipPathPatterns: ["^docs/"],
+  allowedPathPatterns: ["^zz-light/"],
+  e2eSkipPathPatterns: ["^zz-skip/"],
 };
 let gitCalls = 0;
 const io = (shards) => ({
@@ -38,8 +38,8 @@ const check = (name, fn) => {
 
 check("軽い組の差分は e2e-shard が無くても通し、組の数を読まない", () => {
   gitCalls = 0;
-  assert.equal(block(["public/blog/a.html"], [e2e]), null);
-  assert.equal(block(["docs/a.md"], [e2e]), null);
+  assert.equal(block(["zz-light/a.html"], [e2e]), null);
+  assert.equal(block(["zz-skip/a.md"], [e2e]), null);
   assert.equal(gitCalls, 0);
 });
 
@@ -63,7 +63,7 @@ check("全部流すべき差分で、組が skip・失敗なら止める", () =>
 check("一覧を読めない・壊れているときは止める", () => {
   assert.match(block(["src/x.jsx"], full3, 3, null), /判定できません（origin\/master の一覧を読めない）/);
   assert.match(
-    block(["public/blog/a.html"], [e2e], 3, { allowedPathPatterns: ["("] }),
+    block(["zz-light/a.html"], [e2e], 3, { allowedPathPatterns: ["("] }),
     /判定できません/,
   );
 });
