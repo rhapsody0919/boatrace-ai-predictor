@@ -322,9 +322,10 @@ test.describe("運営・データ・成績の3行（PV09 T2）", () => {
   }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     const items = intro(page).locator(".home-ai-intro__facts > li");
+    // 運営の行の文は「運営: 法人の名」だけ（オーナー 2026-12-23。括弧の肩書きは付けない）。全文で照らす
     await expect(
-      intro(page).locator(".home-ai-intro__operator"),
-    ).toContainText("運営: 株式会社アーティス（龍神レーダー開発者）");
+      intro(page).locator(".home-ai-intro__operator > span"),
+    ).toHaveText("運営: 株式会社アーティス");
     // 法人の名は固有名詞なので、ブラウザの翻訳に訳させない
     await expect(
       intro(page).locator('.home-ai-intro__operator [translate="no"]'),
