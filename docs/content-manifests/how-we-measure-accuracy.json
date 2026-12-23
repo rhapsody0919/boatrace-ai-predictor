@@ -1,0 +1,76 @@
+{
+  "schema": "content-pr-manifest/v1",
+  "id": "how-we-measure-accuracy",
+  "kind": "revision",
+  "ticket": "起票なし（マーケの取りまとめの依頼 2026-12-24）",
+  "paths": [
+    "public/blog/how-we-measure-accuracy-en.md",
+    "public/blog/how-we-measure-accuracy-ko.md",
+    "public/blog/how-we-measure-accuracy-zh-tw.md",
+    "public/blog/how-we-measure-accuracy.md",
+    "src/data/blog-posts/en/how-we-measure-accuracy.json",
+    "src/data/blog-posts/how-we-measure-accuracy.json",
+    "src/data/blog-posts/ko/how-we-measure-accuracy.json",
+    "src/data/blog-posts/zh-TW/how-we-measure-accuracy.json"
+  ],
+  "files": {
+    "public/blog/how-we-measure-accuracy-en.md": "98b5d164c6ac98850de4b9c0fc14b37a474c87c6ec7cca8398c7c2469085e7c8",
+    "public/blog/how-we-measure-accuracy-ko.md": "b37b8115b444884326666e7998ebb3d4177fc70452ceb54618809cf7ebb0d40c",
+    "public/blog/how-we-measure-accuracy-zh-tw.md": "f31bad2ae5bdadc8bfaa8d0efe720c03c03c67f85cb3cd58491bc14904b475b2",
+    "public/blog/how-we-measure-accuracy.md": "148df4acbcabcda83910ed47e6895ef9c80e49b2a9aa75342ea25b458743c784",
+    "src/data/blog-posts/en/how-we-measure-accuracy.json": "63c5b5f97757baf9220e6e8211e39aebfd4844cf3b04831fed455d0c5bc6e8d2",
+    "src/data/blog-posts/how-we-measure-accuracy.json": "ebd350767d94e5744e2690f137c67fd5fcd3e68a4b22a576c9c27c800fe95942",
+    "src/data/blog-posts/ko/how-we-measure-accuracy.json": "bc03aa7c6ee7d143d77b443b6636bd40aa4fa470f1bb192236f9ef50bb410241",
+    "src/data/blog-posts/zh-TW/how-we-measure-accuracy.json": "5936c3e52b2d31740db13374f5a53b7a6e2bfc438b28f9bbde2649ef4715aab1"
+  },
+  "content_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+  "content_at": "2026-12-23T23:06:38Z",
+  "judgement_words": [],
+  "reviews": [
+    {
+      "role": "content-qa",
+      "agent": "content-qa",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+      "model": "sonnet",
+      "at": "2026-12-23T23:07:08Z"
+    },
+    {
+      "role": "wording-editor",
+      "agent": "wording-editor",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+      "model": "sonnet",
+      "at": "2026-12-23T23:06:54Z"
+    },
+    {
+      "role": "fan",
+      "agent": "boatrace-fan-reviewer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+      "model": "opus",
+      "at": "2026-12-23T23:07:17Z"
+    },
+    {
+      "role": "seo-marketer",
+      "agent": "seo-marketer",
+      "result": "pass",
+      "p0": 0,
+      "p1": 0,
+      "reviewed_sha256": "4375b2f9e01b1e8bc420b451a1c6f47afdc7bd9ad9151dfd5e58b329d1902140",
+      "model": "sonnet",
+      "at": "2026-12-23T23:06:55Z"
+    }
+  ],
+  "author": {
+    "model": "claude-sonnet-5-6",
+    "lane": "side-session:local_855a3955"
+  },
+  "created_at": "2026-12-23T23:08:04Z"
+}
