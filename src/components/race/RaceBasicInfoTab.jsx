@@ -28,6 +28,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useCurrentMeetFlyingBoats } from "../../hooks/useCurrentMeetFlyingBoats";
 import { parseRaceId } from "../../utils/raceId";
+import { getRacersTermStats } from "../../services/racerQueries7.js";
 import {
   recordsBeforeRace,
   currentTermStart,
@@ -365,6 +366,8 @@ const winRateOf = (src) => ({
   periodFailed: src.periodFailed,
   retryPeriod: src.retryPeriod,
   raceDate: src.raceDate,
+  // 今期の途中（当サイト集計）の取得。WinRateTrend は services を直に読まない（検査が画面の部品を束ねるため）
+  fetchMidRows: getRacersTermStats,
 });
 
 function RaceBasicInfoTab({
