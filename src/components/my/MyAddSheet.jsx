@@ -49,6 +49,11 @@ const TODAY_KIND = {
   group: "myBoard.add.group", pics: PICS, note: null, max: null,
 };
 
+const TODAY_BOARD = { catalog: MY_CATALOG, scene: MY_SCENE };
+const RACE_BOARD = { catalog: MY_RACE_CATALOG, scene: MY_RACE_SCENE };
+/** ja 以外では、元の画面が ja だけの組を板に出さない */
+const visibleGroups = (groups, ja) => (ja ? groups : groups.filter((g) => !JA_ONLY_GROUPS.has(g.key)));
+
 const BOARD_TOAST_MS = 6000;
 
 /**
@@ -243,7 +248,8 @@ function useSubjectFocus(sheetRef, subject) {
 /** groups・kind を渡すとレースボードの板（race-board.md §5。主語・気になるレースの段は無い） */
 export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
   const { t, i18n } = useTranslation();
-  const shown = i18n.resolvedLanguage === "ja" ? groups : groups.filter((g) => !JA_ONLY_GROUPS.has(g.key));
+  const ja = i18n.resolvedLanguage === "ja";
+  const shown = visibleGroups(groups, ja);
   const [pinsHint, setPinsHint] = useState(false);
   const [setView, setSetView] = useState(null); // セットの段（主語選び・できるボード）。null ならカードの段
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
@@ -253,7 +259,8 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
   // 下書き（足す・外す・並べ替え）。決定までは保存に書かない。変えたまま閉じるときは確かめる
   const isToday = kind === TODAY_KIND;
   const [draft, setDraft] = useState(EMPTY_DRAFT);
-  const catalog = isToday ? MY_CATALOG : MY_RACE_CATALOG;
+  const { catalog, scene } = isToday ? TODAY_BOARD : RACE_BOARD;
+  const listing = !setView && !subject; // 部品の一覧の段（主語選び・できるボードの段でない）
   const changed = analyzeDraft(items, catalog, draft).changed;
   // 下書きがある間は板を閉じない（黙って捨てない）
   const keyOfItem = (it) => itemKey(it, catalog), isPicked = (it) => draft.add.some((x) => keyOfItem(x) === keyOfItem(it));
@@ -292,12 +299,12 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={() => close()}>✕</button>
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
-        <MySets show={isToday && i18n.resolvedLanguage === "ja" && !subject} view={setView} setView={setSetView} draft={draft} setDraft={setDraft} items={items} cards={cards} keyOfItem={keyOfItem} />
-        {!setView && !subject && toastApi && (
+        <MySets show={isToday && ja && !subject} view={setView} setView={setSetView} draft={draft} setDraft={setDraft} items={items} cards={cards} keyOfItem={keyOfItem} />
+        {listing && toastApi && (
           <BoardDraft items={items} kind={kind} catalog={catalog} draft={draft} setDraft={setDraft} />
         )}
         {subject && <SubjectList card={subject} items={items} isPicked={isPicked} onToggle={pickItems} onBack={() => setSubject(null)} />}
-        {!setView && !subject && shown.map((g) => {
+        {listing && shown.map((g) => {
           const bulk = g.cards.filter((c) => !SUBJECT[c] && c !== "race.pins" && !cards.has(c)).map((c) => ({ card: c })); // 「すべて選ぶ」は主語の要る部品・気になるレース・入っている部品を除く
           return (
           <section key={g.key}>
@@ -322,7 +329,7 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
           );
         })}
         {toastApi && !setView && (
-          <DraftBar items={items} catalog={catalog} scene={isToday ? MY_SCENE : MY_RACE_SCENE} draft={draft} setDraft={setDraft}
+          <DraftBar items={items} catalog={catalog} scene={scene} draft={draft} setDraft={setDraft}
             onClose={close} onAdded={onAdded} toastApi={toastApi} />
         )}
       </div>
