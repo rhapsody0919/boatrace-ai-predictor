@@ -10,13 +10,24 @@ import RecentRunsBar from "./RecentRunsBar";
 // 1艇ずつの表の先頭の「直近3期」の行（BOA-1295）。値は6艇の表の同じ艇の行（公式の期別成績）。
 // 当社データの行と違い直近の走が無いので押せない。件数の線は6艇の表と同じ（warn・none は ⚠、none は率を出さない）
 export function Recent3Row({ stats, boat, t }) {
+  // 走数が全期間より多くなりうるのは、記録の始まりより前まで遡る公式の期別の値だから。
+  // 期間（6艇の表の切り替えの横と同じ baseline.terms）と出どころを添え、食い違いと読ませない。
+  // 終わりの日で今期を含まないことも読める（ファン評価 P2）
+  const terms = stats.baseline?.terms ?? [];
+  const span =
+    terms.length > 0
+      ? t("wakuInfo.rowRange.span", {
+          from: rangeDate(terms[0].calc_from, true),
+          to: rangeDate(terms.at(-1).calc_to, true),
+        })
+      : null;
   const label = (
     <th className="rwit-today-label-th" scope="row">
-      {/* 走数が全期間より多くなりうるのは公式の期別の値だから。出どころを添えて食い違いと読ませない */}
       <span className="rwit-today-label-static has-range">
         <span className="rwit-today-label-name">
           {t("wakuInfo.gridRows.recent3")}
         </span>
+        {span && <span className="rwit-today-label-range">{span}</span>}
         <span className="rwit-today-label-range">
           {t("wakuInfo.rowRange.official")}
         </span>
