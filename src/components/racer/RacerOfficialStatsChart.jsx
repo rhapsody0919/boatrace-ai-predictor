@@ -207,6 +207,8 @@ function MidSteps({ mids, prev, metric, n, x0, cw, y, domain, W }) {
     const start = from;
     from = vy;
     const i = n + k;
+    // 列が約16pxの幅では、最後の公式の期の札（上段）と並べると重なるので、今期の札は下段（月の札の段）の右端に置く
+    const narrow = cw < 30 && k === mids.length - 1;
     return (
       <g key={mid.start} data-testid="rps-mid">
         {start != null && (
@@ -214,7 +216,7 @@ function MidSteps({ mids, prev, metric, n, x0, cw, y, domain, W }) {
         )}
         <rect x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
         <path d={`M${x0(i)},${vy} L${x0(i) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
-        <text x={cw < 30 && k === mids.length - 1 ? W - 1 : tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + 16} className="trc-tick rps-mid-period" style={cw < 30 ? { fontSize: 9 } : undefined} textAnchor={cw < 30 && k === mids.length - 1 ? "end" : "middle"}>{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
+        <text x={narrow ? W - 1 : tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + (narrow ? 31 : 16)} className="trc-tick rps-mid-period" textAnchor={narrow ? "end" : "middle"}>{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
       </g>
     );
   });
