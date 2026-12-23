@@ -347,6 +347,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/e2ePrereleaseShadow.js` | 配備の前の全件 E2E（release_pre_e2e、shadow）を定時ごとに数える純関数（docs/design/e2e-selected-scope/d… | slotAfter, preReleaseSha, testKey, summaryTests, shadowRows ほか2件 |
 | `scripts/lib/e2eSelect.js` | e2eSelect.js - PR の差分から、流す E2E の spec を選ぶ（範囲 selected、docs/design/e2e-selected-s… | nodeSrcSpecifiers, selectE2eSpecs, MAX_MAP_AGE_MS, MAX_SELECTED_RATIO |
 | `scripts/lib/e2eSelectInputs.js` | e2eSelectInputs.js - 選ぶ関数（./e2eSelect.js の selectE2eSpecs）に渡す材料を、作業の木から集める（設計 do… | listSpecs, gatherSelectInputs, MUST_RUN |
+| `scripts/lib/e2eSelectionGate.js` | e2eSelectionGate.js - 手のマージ（guard-pr-merge.js）で、PR の E2E が足りる範囲を流したかを確かめる（設計 doc… | judgeE2eSelection, guardIo, loadCiSelection, reselect, expectedShardCount ほか3件 |
 | `scripts/lib/erDiagramFromDdl.js` | docs/db-migration/ のSQL DDLからmermaid erDiagramを機械的に導出する。 | parseTablesFromSql, findLinkedMigrations, buildMermaidErDiagram, DB_MIGRATION_DIR, DESIGN_DIR |
 | `scripts/lib/eveDeadlinesJob.js` | 前夜の締切予定（eve_race_deadlines、マイグレーション202、BOA-1282）の共通ラッパ向けハンドラー2つ。 | isFinalRound, readExpectedVenues, readEveRows, buildEveRows, nameTargets ほか8件 |
 | `scripts/lib/eveDeadlinesRows.js` | 前夜の締切予定（eveDeadlinesJob.js）の純な部分: 書く行・優勝戦の判定・raceindex の振り分け・通知・戻り値。 | eveIsFinal, eveRow, isSameEveRow, parseVenueIndex, acceptVenueIndex ほか4件 |
@@ -922,4 +923,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 873 ファイル / export 4622 件。
+対象 874 ファイル / export 4630 件。
