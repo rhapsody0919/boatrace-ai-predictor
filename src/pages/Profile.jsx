@@ -28,6 +28,11 @@ export default function Profile() {
         <div className="profile-header">
           <h1>運営者プロフィール</h1>
           <p>龍神レーダーを作った人について</p>
+          {/* 運営の法人の名（オーナー 2026-12-23「法人の名前だけでよい」。所在地・代表者・連絡先は載せない）。
+              トップの運営の行（constants の OPERATOR_NAME）・index.html の Organization の legalName と同じ字 */}
+          <p className="profile-operator">
+            運営: <span translate="no">株式会社アーティス</span>
+          </p>
         </div>
 
         <ProfileCardSection />
