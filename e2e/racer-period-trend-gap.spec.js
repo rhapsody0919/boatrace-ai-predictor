@@ -13,12 +13,16 @@ const periodRows = PERIODS.map(([y, no, from, to], i) => ({
   racer_id: 3941, period_year: y, period_no: no, calc_from: from, calc_to: to, win_rate: 7 + i * 0.1, top2_rate: 50 + i, avg_st: 0.15, starts: 100, finals: 1, wins: 0, grade: "A1",
   first_count: 20, second_count: 15, c1_p3: 5, c2_p3: 5, c3_p3: 5, c4_p3: 5, c5_p3: 5, c6_p3: 5,
 }));
+// 今期（20走）と前の期（30走）は、値も走数も違う見本（同じ集計を2回出していないことを確かめる）
 const TERM = [{ race_grade: "ippan", is_final: false, p1: 7, p2: 4, p3: 3, p4: 2, p5: 2, p6: 2, f: 0, l0: 0, l1: 0, k0: 0, k1: 0, s0: 0, s1: 0, s2: 0 }];
+const TERM_PREV = [{ race_grade: "ippan", is_final: false, p1: 12, p2: 8, p3: 4, p4: 3, p5: 2, p6: 1, f: 0, l0: 0, l1: 0, k0: 0, k1: 0, s0: 0, s1: 0, s2: 0 }];
 
 test("公式が直前の半年を取り込む前は、その半年と今期を点線で並べ、長い説明は「?」へ", async ({ page }) => {
   test.setTimeout(120000);
   await page.route("**/rest/v1/racer_period_stats*", (route) => json(route, periodRows));
-  await page.route("**/rest/v1/racer_term_stats?*", (route) => json(route, TERM));
+  // 取得は期の初日（term_start）ごと。前の期は 2026-05-01、今期は 2026-11-01
+  await page.route("**/rest/v1/racer_term_stats?*", (route) =>
+    json(route, route.request().url().includes("term_start=eq.2026-05-01") ? TERM_PREV : TERM));
   await page.addInitScript(() => {
     localStorage.setItem("boatai:cookie-consent", "rejected");
     localStorage.setItem("boatai-user:layout:my", JSON.stringify({ version: 1, scene: "my", items: [{ card: "racer.periodTrend", params: { racerId: 3941 } }] }));
@@ -28,7 +32,7 @@ test("公式が直前の半年を取り込む前は、その半年と今期を�
   const part = page.locator(".my-part").first();
   await expect(part.getByTestId("rps-mid")).toHaveCount(2, { timeout: 90000 });
   const lines = part.getByTestId("rps-mid-value");
-  await expect(lines.nth(0)).toContainText(/^前の期（26年5月〜10月、公式は未取り込み）: 勝率 6\.70（20走中）/);
+  await expect(lines.nth(0)).toContainText(/^前の期（26年5月〜10月、公式は未取り込み）: 勝率 7\.50（30走中）/);
   await expect(lines.nth(1)).toContainText(/^今期（26年11月〜\d{1,2}\/\d{1,2}まで）: 勝率 6\.70（20走中）/);
   // 図の下は1行（「1本の段が半年分の成績…」の長い文を出しっぱなしにしない）＋「?」
   const note = part.locator(".racer-official-note");
