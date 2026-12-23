@@ -1084,7 +1084,8 @@
     "rowRange": {
       "span": "{{from}}~{{to}}",
       "recorded": "이 사이트 기록부터",
-      "none": "이 사이트 기록 이전"
+      "none": "이 사이트 기록 이전",
+      "official": "공식 기별 성적"
     },
     "smallSampleTitle": "표본이 적어 참고값입니다",
     "nationalRow": "전체 선수 {{course}}코스 (최근 3기)",

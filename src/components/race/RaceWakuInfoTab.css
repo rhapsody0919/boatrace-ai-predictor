@@ -567,6 +567,25 @@ thead .rwit-today-label-th {
   border-top: var(--border-width-1) solid var(--border-hairline);
 }
 
+/* 直近3期の直下の期間と出どころ（見出しのセルの外に置く）。本人の行と1組に見せるので上の線は付けず、次の行との間にだけ線を引く */
+.rwit-today-recent3-source td {
+  padding: 0 0 var(--spacing-2);
+  font-size: var(--font-size-table-min);
+  line-height: 1.3;
+}
+
+/* 直近3期の見出しは押せないので 44px の高さを持たせず、直下の期間と離れないようにする */
+.rwit-today-row-recent3 .rwit-today-label-static {
+  min-height: 0;
+  line-height: 1.3;
+}
+
+.rwit-today-recent3-source + .rwit-today-row .rwit-today-label-th,
+.rwit-today-recent3-source + .rwit-today-row .rwit-today-metric-td,
+.rwit-today-recent3-source + .rwit-today-row .rwit-today-n-td {
+  border-top: var(--border-width-1) solid var(--border-hairline);
+}
+
 /* 全国の同じコースの行（比べる相手。部品 R-31）。本人の「直近3期」の直下に、弱い字・字下げで1組に見せる。
    上の線は付けず、次の本人の行との間にだけ線を引く */
 .rwit-today-national + .rwit-today-row .rwit-today-label-th,
