@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ALL_VENUE_CODES } from "../../constants";
 import { useFavorites } from "../../hooks/useFavorites.js";
-import { MY_SETS } from "../../pure/mySets.js";
+import { MY_SETS } from "../../pure/addSheetDraft.js";
 import { getAllRacersLite } from "../../services/racerQueries.js";
 
 /**
