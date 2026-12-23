@@ -48,8 +48,6 @@ const TODAY_KIND = {
 };
 
 const BOARD_TOAST_MS = 6000;
-// 行の押しを下書き（箱と同じ）にそろえた面。PR2 の3本で順に true にし、最後に消す（オーナー 2026-12-22）
-const ROW_DRAFT = { today: true, race: true };
 
 /**
  * 板の上の「いまのボードの並び」（design.md §3）。⠿ のドラッグ（長押し）・キーで並べ替え・✕ で外すは下書きで、下の帯の「決定」で1回だけ保存する
@@ -161,14 +159,14 @@ function stateLabel(t, { card, has, n, hidden }) {
   return t(has ? "myBoard.add.has" : "myBoard.add.add");
 }
 
-function Option({ card, has, picked, draftRow, n = 0, onPick, onToggle, kind, children }) {
+function Option({ card, has, picked, n = 0, onPick, onToggle, kind, children }) {
   const { t } = useTranslation();
   const name = t(kind.name(card));
-  const pickable = !has && !SUBJECT[card] && card !== "race.pins"; // 押すと足す予定に入る行（draftRow の面）は右の「足す」を出さない
+  const pickable = !has && !SUBJECT[card] && card !== "race.pins"; // 押すと足す予定に入る行は右の「足す」を出さない
   return (
     <div className="my-add-sheet__optrow">
       <Check on={picked} none={has || SUBJECT[card] || card === "race.pins"} name={name} onToggle={onToggle} />
-      <button type="button" className="my-add-sheet__opt" data-card={card} disabled={has} aria-pressed={draftRow && pickable ? picked : undefined} onClick={() => onPick(card)}>
+      <button type="button" className="my-add-sheet__opt" data-card={card} disabled={has} aria-pressed={pickable ? picked : undefined} onClick={() => onPick(card)}>
         <span className="my-add-sheet__pic" aria-hidden="true">
           {kind.pics[card].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
         </span>
@@ -176,7 +174,7 @@ function Option({ card, has, picked, draftRow, n = 0, onPick, onToggle, kind, ch
           {name}
           {kind.desc && <small>{t(kind.desc(card))}</small>}
         </span>
-        <span className="my-add-sheet__state">{stateLabel(t, { card, has, n, hidden: picked || (draftRow && pickable) })}</span>
+        <span className="my-add-sheet__state">{stateLabel(t, { card, has, n, hidden: picked || pickable })}</span>
       </button>
       {children}
     </div>
@@ -236,7 +234,7 @@ function useSubjectFocus(sheetRef, subject) {
 }
 
 /** groups・kind を渡すとレースボードの板（race-board.md §5。主語・気になるレースの段は無い） */
-export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
+export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialSubject = null, groups = GROUPS, kind = TODAY_KIND }) {
   const { t, i18n } = useTranslation();
   const shown = i18n.resolvedLanguage === "ja" ? groups : groups.filter((g) => !JA_ONLY_GROUPS.has(g.key));
   const [pinsHint, setPinsHint] = useState(false);
@@ -249,12 +247,7 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const catalog = isToday ? MY_CATALOG : MY_RACE_CATALOG;
   const changed = analyzeDraft(items, catalog, draft).changed;
-  // 下書きがある間は板を閉じない（黙って捨てない）。箱で選んだ部品を行の押しで足したら足す予定から外す（帯の数が食い違わないように）
-  const add = (item) => {
-    const rest = { ...draft, add: draft.add.filter((x) => itemKey(x, catalog) !== itemKey(item, catalog)) };
-    setDraft(rest);
-    onAdd(item, analyzeDraft(items, catalog, rest).changed);
-  };
+  // 下書きがある間は板を閉じない（黙って捨てない）
   const keyOfItem = (it) => itemKey(it, catalog), isPicked = (it) => draft.add.some((x) => keyOfItem(x) === keyOfItem(it));
   // 足す予定の切り替え。list が全部選ばれていれば全部やめ、そうでなければ足りない分を足す（行の1件も「すべて選ぶ」も同じ）
   const pickItems = (list) => setDraft((d) => {
@@ -275,11 +268,10 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
   useSheetFocus(sheetRef, closeRef, onCloseRef);
   useSubjectFocus(sheetRef, subject);
 
-  const rowDraft = ROW_DRAFT[isToday ? "today" : "race"];
   const pick = (card) => {
     if (card === "race.pins") return setPinsHint(true);
     if (SUBJECT[card]) return setSubject(card);
-    return rowDraft ? pickItems([{ card }]) : add({ card });
+    return pickItems([{ card }]);
   };
 
   return (
@@ -308,7 +300,7 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
               )}
             </div>
             {g.cards.map((card) => (
-              <Option key={card} card={card} kind={kind} has={!SUBJECT[card] && cards.has(card)} picked={isPicked({ card })} n={SUBJECT[card] ? draft.add.filter((x) => x.card === card).length : 0} draftRow={rowDraft} onPick={pick} onToggle={() => pickItems([{ card }])}>
+              <Option key={card} card={card} kind={kind} has={!SUBJECT[card] && cards.has(card)} picked={isPicked({ card })} n={SUBJECT[card] ? draft.add.filter((x) => x.card === card).length : 0} onPick={pick} onToggle={() => pickItems([{ card }])}>
                 {card === "race.pins" && pinsHint && (
                   <p className="my-add-sheet__hint" role="status">
                     {t("myBoard.add.pinsHint")} <Link to="/" onClick={onClose}>{t("myBoard.add.findRaces")}</Link>

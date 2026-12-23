@@ -309,7 +309,7 @@ export default function MyDashboard() {
         {today && status !== "empty" && addButton("my-dashboard__add")}
         {today && sheet && (
           <MyAddSheet items={items} initialSubject={sheet.subject} toastApi={toastApi} onClose={() => setSheet(null)}
-            onAdd={(item, keepOpen) => addPart(item, () => !keepOpen && setSheet(null))} onAdded={() => trackMyEffect("add")} />
+            onAdded={() => trackMyEffect("add")} />
         )}
         <p className="my-dashboard__age">{t("home.aiIntro.ageNotice")}</p>
         {createPortal(<Toast {...toast} corner={pcGrid} onClose={hide} onHold={hold} onRelease={release} />, document.body)}
