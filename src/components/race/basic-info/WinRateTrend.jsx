@@ -9,7 +9,6 @@ import TermHintButton from "../TermHintButton.jsx";
 import WinRateStepChart from "./WinRateStepChart";
 import TrendLoading from "./TrendLoading";
 import { winRateSteps } from "../../../pure/racerWinRateSteps.js";
-import { getRacersTermStats } from "../../../services/racerQueries7.js";
 import { midSteps, midTermsForRace } from "../../../pure/winRateMidTerm.js";
 import { getTodayJST } from "../../../utils/dateUtils";
 
@@ -19,15 +18,15 @@ const lastWinRate = (steps) => steps?.at(-1)?.winRate.toFixed(2) ?? null;
 
 // 公式の最後の段より後ろの半年（当サイトの集計）の6艇分。勝率のタブが開いている間だけ取る（出走前のレースだけ。midTermsForRace）。
 // 戻りは {key, terms, rows} か {key, failed}。key が合わない間は未取得として扱う
-function useMidRows(lastCalcTo, raceDate, today, idsKey) {
+function useMidRows(fetchMidRows, lastCalcTo, raceDate, today, idsKey) {
   const [load, setLoad] = useState(null);
   const key = `${lastCalcTo}|${raceDate}|${today}|${idsKey}`;
   useEffect(() => {
     const terms = midTermsForRace(lastCalcTo, raceDate, today);
     const racerIds = idsKey ? idsKey.split(",").map(Number) : [];
-    if (terms.length === 0 || racerIds.length === 0) return undefined;
+    if (!fetchMidRows || terms.length === 0 || racerIds.length === 0) return undefined;
     let cancelled = false;
-    Promise.all(terms.map((t) => getRacersTermStats(racerIds, t.start).then((m) => [t.start, m])))
+    Promise.all(terms.map((t) => fetchMidRows(racerIds, t.start).then((m) => [t.start, m])))
       .then((all) => !cancelled && setLoad({ key, terms, rows: new Map(all) }))
       .catch((err) => {
         console.error("当サイト集計の半年の取得エラー:", err?.message);
@@ -36,7 +35,7 @@ function useMidRows(lastCalcTo, raceDate, today, idsKey) {
     return () => {
       cancelled = true;
     };
-  }, [key, lastCalcTo, raceDate, today, idsKey]);
+  }, [key, fetchMidRows, lastCalcTo, raceDate, today, idsKey]);
   return load?.key === key ? load : null;
 }
 
@@ -69,9 +68,9 @@ function MidNote({ added, mid }) {
 }
 
 // 公式の段（steps）の次に足す当サイト集計を、勝率のタブが開いている間だけ取る
-function useMidOf(steps, raceDate, sortedPlayers) {
+function useMidOf(fetchMidRows, steps, raceDate, sortedPlayers) {
   const idsKey = sortedPlayers.map((p) => p.racerId).filter(Boolean).join(",");
-  return useMidRows(steps?.periods.at(-1)?.calcTo, raceDate, getTodayJST(), idsKey);
+  return useMidRows(fetchMidRows, steps?.periods.at(-1)?.calcTo, raceDate, getTodayJST(), idsKey);
 }
 
 // 取得済みの当サイト集計（mid）があれば図の列に足す。added は足したか（注の1文を出す目印）
@@ -84,6 +83,7 @@ export default function WinRateTrend({
   periodStats,
   periodFailed,
   retryPeriod,
+  fetchMidRows,
   raceDate,
   sortedPlayers,
   selectedBoat,
@@ -96,7 +96,7 @@ export default function WinRateTrend({
     sortedPlayers.map((p) => p.racerId),
     raceDate,
   );
-  const mid = useMidOf(steps, raceDate, sortedPlayers);
+  const mid = useMidOf(fetchMidRows, steps, raceDate, sortedPlayers);
   if (periodFailed)
     return (
       <div className="trc-wrap">
