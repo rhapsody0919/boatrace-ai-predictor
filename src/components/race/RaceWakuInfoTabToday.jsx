@@ -185,9 +185,11 @@ function RowRange({ range, t }) {
       </span>
     );
   }
+  // 全期間は期をまたぐので、切れていなくても年を付ける（withYear）
+  const withYear = range.clipped || range.withYear === true;
   const span = t("wakuInfo.rowRange.span", {
-    from: rangeDate(range.from, range.clipped),
-    to: range.to ? rangeDate(range.to, range.clipped) : "",
+    from: rangeDate(range.from, withYear),
+    to: range.to ? rangeDate(range.to, withYear) : "",
   });
   return (
     <>

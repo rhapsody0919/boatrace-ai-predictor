@@ -35,8 +35,10 @@ test("想定コースの表と全コース表に、全選手（全期間）の1�
   await openWakuTab(page, { failed: false });
   const today = page.locator(".rwit-today-table tr.rwit-today-national");
   await expect(today).toHaveCount(1, { timeout: 30000 });
-  // 本人の「全期間」の行の直下（同じ窓の行どうしを並べる）
-  const above = await today.evaluate((tr) => tr.previousElementSibling?.querySelector("th")?.innerText.trim());
+  // 本人の「全期間」の行の直下（同じ窓の行どうしを並べる）。見出しの名前だけを照らす（下に集計した期間の初日を添える、period-units）
+  const above = await today.evaluate(
+    (tr) => tr.previousElementSibling?.querySelector("th .rwit-today-label-name")?.innerText.trim(),
+  );
   expect(above).toBe("全期間");
   // 札の中の文のすぐ後ろに「?」（札が3行に折れないように。visual-designer 12/12）
   await expect(today.locator(".rwit-today-national-label")).toHaveText(/^全選手の1コース（全期間）\?$/);
