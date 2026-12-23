@@ -161,13 +161,13 @@ async function stpMain2({ draft, item, notes }) {
   assert.equal(tracking.utm_source, "x");
   assert.equal(tracking.utm_medium, "social");
   assert.ok(!draft.caption_text.includes("utm_"));
-  assert.equal(notes.length, 1);
+  // 説明・本文・画像4枚の6通（本文の通は draft の本文そのまま）
+  assert.equal(notes.length, 6);
   // 個別承認の画面は 2026-10-18 に撤去した。manual のときは送らないと知らせる
   assert.match(notes[0], /個別承認（mode=manual）なので送らない/);
-  assert.match(
-    notes[0],
-    /画像1: https:\/\/signed\/today\/[^\n]+-1\.png\n画像2: [^\n]+\n画像3: [^\n]+\n画像4: [^\n]+-4\.png/,
-  );
+  assert.equal(notes[1], draft.caption_text);
+  for (const [i, note] of notes.slice(2).entries())
+    assert.match(note, new RegExp(`^https://signed/today/[^\\n]+-${i + 1}\\.png$`));
   // 本人の承認 → 7:45 の job
   const job = await approve(draft);
   assert.equal(job.state, "queued");

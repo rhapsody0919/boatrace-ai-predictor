@@ -136,9 +136,8 @@ async function stpReply1() {
     childJob.scheduled_at.toISOString(),
     parentJob.scheduled_at.toISOString(),
   );
-  assert.ok(
-    notes.some((n) => n.includes("（自分への返信）今日の一覧はこちら：")),
-  );
+  // 返信の文は、札・URL 以外を混ぜない専用の通で届く（札「（自分への返信）」は説明の通）
+  assert.ok(notes.some((n) => n === child.caption_text));
   // 送信の runner は親が posted の子だけを選ぶ
   const { pickDueJobs } = await import("../../lib/snsSendRunner.js");
   assert.deepEqual(
