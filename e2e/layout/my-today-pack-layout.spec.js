@@ -14,15 +14,20 @@ test("/my の今日のボード: PC で部品が中身の高さで積まれ、�
   await expect(board).toHaveClass(/my-dashboard__parts--packed/);
 
   const boxes = await board.locator(".my-part").evaluateAll((els) => els.map((el) => {
-    const cs = getComputedStyle(el);
-    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-    const content = [...el.children].reduce((sum, c) => sum + c.getBoundingClientRect().height, 0);
     const r = el.getBoundingClientRect();
-    return { x: r.left, y: r.top, w: r.width, h: r.height, content: content + pad };
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
   }));
   expect(boxes.length).toBeGreaterThanOrEqual(2);
-  // (1) 中身より高く伸びない
-  expect(boxes.filter((b) => b.h > b.content + 2), "中身より高く伸びた部品").toEqual([]);
+  // (1) 中身より高く伸びない（枠を start にした本来の高さと比べる。取っ手など絶対配置の子に左右されない）
+  const stretched = await board.locator(".my-part").evaluateAll((els) => els.map((el) => {
+    const h = el.getBoundingClientRect().height;
+    const prev = el.style.alignSelf;
+    el.style.alignSelf = "start"; // 本来の（中身の）高さ。伸びていれば h より低くなる
+    const own = el.getBoundingClientRect().height;
+    el.style.alignSelf = prev;
+    return { card: el.dataset.card, h, own };
+  }).filter((b) => b.h > b.own + 1));
+  expect(stretched, "中身より高く伸びた部品").toEqual([]);
   // (2) 重ならない（2枠の矩形が交わらない。1px の丸めは許す）
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const a = boxes[i], b = boxes[j];

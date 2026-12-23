@@ -47,14 +47,17 @@ test("/my のレースボード: PC で図が幅を使い切り、部品が中�
   const svgW = (await svg.boundingBox()).width;
   expect(svgW, "図の幅 / 本体の幅").toBeGreaterThanOrEqual(bodyW * 0.95);
 
+  await expect(page.getByTestId("my-race-board")).toHaveClass(/my-dashboard__parts--packed/); // 積む指定が外れていない
   // (2) 部品は中身の高さで積む（オーナー 2026-12-23「部品ごとに中身の高さで積む形（案A）にしてよい」。12/16 の「同じ行の高さがそろう」を置き換え）。
   // 隣の背の高い部品に合わせて伸びない: 枠の高さが、中の子の高さの合計と枠の余白の和を超えない
   const stretched = await page.locator(".my-part").evaluateAll((els) => els.map((el) => {
-    const cs = getComputedStyle(el);
-    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-    const content = [...el.children].reduce((sum, c) => sum + c.getBoundingClientRect().height, 0);
-    return { height: Math.round(el.getBoundingClientRect().height), content: Math.round(content + pad) };
-  }).filter((b) => b.height > b.content + 2));
+    const h = el.getBoundingClientRect().height;
+    const prev = el.style.alignSelf;
+    el.style.alignSelf = "start"; // 本来の（中身の）高さ。伸びていれば h より低くなる
+    const own = el.getBoundingClientRect().height;
+    el.style.alignSelf = prev;
+    return { card: el.dataset.card, h, own };
+  }).filter((b) => b.h > b.own + 1));
   expect(stretched, "中身より高く伸びた部品").toEqual([]);
 
   // (3) 字の段
