@@ -9,6 +9,7 @@
  */
 import { useState } from "react";
 import { GridLines } from "../race/basic-info/TrendChart";
+import TermHintButton from "../race/TermHintButton";
 import { metricOf } from "./RacerOfficialStatsLogic";
 import { useChartWidth } from "../race/basic-info/useChartWidth.js";
 
@@ -192,76 +193,103 @@ function HitBands({ chartData, x0, cw, pick, setPick }) {
   );
 }
 
-// 集計中の期（公式の期別成績はまだ無い）を右端の破線の段で（オーナー 2026-12-02「期の途中のデータも集計して公式以上の価値に」）。
-// 値は racer_term_stats から公式と同じ計算で当サイトが集計。走数が少なく大きく揺れるので、値は図の上の1行に灰の字で「（N走中）」を添えて出し
-// （図の中に札を置くと公式の最新の期の段や枠の見出しに重なった。ファン評価 2周目）、
-// 公式の段からの縦線でつながない（つなぐと「急落」の向きに見えた。ファン評価 2026-12-02、number-wording.md の30走未満の灰）。
-// 縦軸は公式の期だけで決め、範囲の外の値は端に寄せる
-function MidStep({ mid, metric, n, x0, cw, y, domain, W }) {
-  const v = mid.values[metric.key];
-  const [d0, d1] = domain;
-  const vy = y(Math.min(Math.max(v, Math.min(d0, d1)), Math.max(d0, d1)));
-  return (
-    <g data-testid="rps-mid">
-      <rect x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
-      <path d={`M${x0(n)},${vy} L${x0(n) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
-      <text x={tickX(x0(n) + cw / 2, 16, W)} y={H - PAD.b + 31} className="trc-tick" textAnchor="middle" fontSize={10}>集計中</text>
-    </g>
-  );
+// 当サイトの記録から集計した半年（今期の途中、と公式がまだ取り込んでいない直前の半年）を右端の破線の段で
+// （オーナー 2026-12-02「期の途中のデータも集計して公式以上の価値に」、2026-12-23「今期を含む推移も、点線で」）。
+// 値は racer_term_stats から公式と同じ計算で集計（1,618人で公式と一致、窓口 2026-12-02）。走数が少なく揺れるので、
+// 値と走数は図の上の行に灰の字で出す。直前の段からは細い点線でつなぐ（#4087 は実線の縦線がなく「急落」に見えるのを避けて切っていた。
+// 灰の点線にして、公式の段（濃い実線）と区別する）。縦軸は公式の期だけで決め、範囲の外の値は端に寄せる
+const clampY = (v, y, [d0, d1]) => y(Math.min(Math.max(v, Math.min(d0, d1)), Math.max(d0, d1)));
+
+function MidSteps({ mids, prev, metric, n, x0, cw, y, domain, W }) {
+  let from = prev == null ? null : y(prev); // 直前の段の高さ
+  return mids.map((mid, k) => {
+    const vy = clampY(mid.values[metric.key], y, domain);
+    const start = from;
+    from = vy;
+    const i = n + k;
+    // 列が約16pxの幅では、最後の公式の期の札（上段）と並べると重なるので、今期の札は下段（月の札の段）の右端に置く
+    const narrow = cw < 30 && k === mids.length - 1;
+    return (
+      <g key={mid.start} data-testid="rps-mid">
+        {start != null && (
+          <path d={`M${x0(i)},${start} L${x0(i)},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={1} strokeOpacity={0.6} strokeDasharray="1 3" strokeLinecap="round" />
+        )}
+        <rect x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
+        <path d={`M${x0(i)},${vy} L${x0(i) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
+        <text x={narrow ? W - 1 : tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + (narrow ? 31 : 16)} className="trc-tick rps-mid-period" textAnchor={narrow ? "end" : "middle"}>{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
+      </g>
+    );
+  });
 }
 
-// 図の下の注（選んだ指標と、今の級の期・集計中の段の有無で文が変わる）
-function ChartNote({ chartData, metric, inUseIndex, n, mid }) {
+// 図の下の説明。画面には1行だけ出し、指標・今の級を決めた半年で変わる中身は「?」の中に置く
+// （オーナー 2026-12-23「スクショの文章が長いものは退避」。中身は消さない）
+function hintTextOf({ chartData, metric, inUseIndex, n, mids }) {
+  const hasMid = mids.length > 0;
+  return [
+    "1本の段が半年分の成績です（下の札は公式の呼び名と、成績を集め始めた月）。級は半年ごとに見直され、",
+    inUseIndex >= 0
+      ? `点線の枠の${spanLabel(chartData[inUseIndex].range)}の成績で今の級が決まりました。${
+          inUseIndex < n - 1 ? `${hasMid ? "公式の最新の段" : "右端の段"}は${appliedFrom(chartData[n - 1].key)}から使う級を決めた半年（${spanLabel(chartData[n - 1].range)}、公式発表）です。` : ""
+        }`
+      : "11月〜翌年4月の成績でその年の7〜12月の級、5〜10月の成績で翌年1〜6月の級が決まります。",
+    metric.key === "firstRate" ? "1着率＝公式の1着回数÷出走回数。" : "",
+    metric.key === "avgSt" ? "平均ST は上ほど速いスタートです。" : "",
+    metric.key === "winRate" ? "上の「全国勝率（約90日前との差）」は出走表の勝率で、集計の期間が違います。" : "",
+    hasMid ? "右端の点線は、今期の途中（と、公式の値が取り込まれていない直前の半年）の成績で、公式の値ではありません（公式と同じ計算で当サイトが集計。取り込まれると公式の段に替わります。平均STは点線の段に出しません）。" : "",
+    "期の帯に触れる・押すと、その期の値と走数が出ます。",
+  ].join("");
+}
+
+function ChartNote(props) {
   return (
     <p className="racer-official-note">
-      1本の段が半年分の成績（下の札は公式の呼び名と、成績を集め始めた月）。級は半年ごとに見直され、
-      {inUseIndex >= 0
-        ? `点線の枠の${spanLabel(chartData[inUseIndex].range)}の成績で今の級が決まりました。${
-            inUseIndex < n - 1 ? `${mid ? "公式の最新の段" : "右端の段"}は${appliedFrom(chartData[n - 1].key)}から使う級を決めた半年（${spanLabel(chartData[n - 1].range)}、公式発表）です。` : ""
-          }`
-        : "11月〜翌年4月の成績でその年の7〜12月の級、5〜10月の成績で翌年1〜6月の級が決まります。"}
-      {metric.key === "firstRate" && "1着率＝公式の1着回数÷出走回数。"}
-      {metric.key === "avgSt" && "平均ST は上ほど速いスタートです。"}
-      {metric.key === "winRate" && "上の「全国勝率（約90日前との差）」は出走表の勝率で、集計の期間が違います。"}
-      {mid && `右端の灰の破線は今の半年（${mid.from}）の途中の成績で、公式の値ではありません（公式と同じ計算で当サイトが集計）。`}
-      期の帯に触れる・押すと、その期の値と走数が出ます。
+      {props.mids.length > 0
+        ? "右端の点線は当サイトの記録からの集計で、公式の値ではありません。"
+        : "1本の段が半年分の公式の成績です。"}
+      <TermHintButton termKey="racerOfficialTrend" explanation={hintTextOf(props)} />
     </p>
   );
 }
 
-// 集計中の段の当たり（触れる・押すとその値と走数の吹き出し）。公式の期の帯（rps-hit）とは別
-function MidHit({ n, x0, cw, pick, setPick }) {
+// 集計した段の当たり（触れる・押すとその値と走数の吹き出し）。公式の期の帯（rps-hit）とは別
+function MidHit({ i, x0, cw, pick, setPick }) {
   return (
-    <rect className="rps-mid-hit" x={x0(n)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="transparent"
-      onPointerEnter={() => !pick?.pinned && setPick({ i: n, pinned: false })}
-      onClick={() => setPick((p) => (p?.pinned && p.i === n ? null : { i: n, pinned: true }))} />
+    <rect className="rps-mid-hit" x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="transparent"
+      onPointerEnter={() => !pick?.pinned && setPick({ i, pinned: false })}
+      onClick={() => setPick((p) => (p?.pinned && p.i === i ? null : { i, pinned: true }))} />
   );
 }
 
-export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: metricKey = "winRate", inUseKey = null, mid = null }) {
+// 図の上の行。今期（いつまで・何走）と、公式が未取り込みの直前の半年があればその行
+function MidValueLines({ mids, metric, domain }) {
+  return mids.map((mid) => (
+    <p key={mid.start} className="rps-mid-value" data-testid="rps-mid-value" style={{ margin: "0 0 2px", fontSize: "var(--font-size-xs)", color: "var(--text-secondary)" }}>
+      {`${mid.current ? `今期（${mid.from}${mid.to}まで）` : `前の期（${mid.from}${mid.to}、公式の値の反映待ち）`}: ${metric.name} ${metric.fmt(mid.values[metric.key])}（${mid.starts}走）${outOfAxis(mid.values[metric.key], domain) ? "。図の範囲の外なので、点線は端に置いています" : ""}`}
+    </p>
+  ));
+}
+
+export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: metricKey = "winRate", inUseKey = null, mids = [] }) {
   const [ref, W] = useChartWidth();
   const [pick, setPick] = useState(null);
   const metric = metricOf(metricKey);
-  const { n, cw, y, x0, labeled } = geometry(chartData, rateAxis, W, mid ? 1 : 0);
+  const { n, cw, y, x0, labeled } = geometry(chartData, rateAxis, W, mids.length);
   const { flat, rise } = stepPaths(chartData, metric.key, x0, cw, y);
   const inUseIndex = chartData.findIndex((d) => d.key === inUseKey);
-  const midRow = mid && { label: "集計中・当サイト", range: mid.from, starts: mid.starts, ...mid.values };
-  const picked = pick === null ? null : pick.i === n ? midRow : chartData[pick.i];
+  const midRows = mids.map((m) => ({ label: m.current ? "今期（途中）・当サイト" : "前の期・当サイト", range: `${m.from}${m.to}`, starts: m.starts, ...m.values }));
+  const picked = pick === null ? null : pick.i >= n ? midRows[pick.i - n] : chartData[pick.i];
   return (
     <div
       className="racer-official-chart"
       onPointerLeave={() => !pick?.pinned && setPick(null)}
     >
-      {mid && (
-        <p className="rps-mid-value" data-testid="rps-mid-value" style={{ margin: "0 0 2px", fontSize: "var(--font-size-xs)", color: "var(--text-secondary)" }}>
-          {`集計中（${mid.from}）: ${metric.name} ${metric.fmt(mid.values[metric.key])}（${mid.starts}走中）${outOfAxis(mid.values[metric.key], rateAxis.domain) ? "。図の範囲の外なので、破線は端に置いています" : ""}`}
-        </p>
-      )}
+      <MidValueLines mids={mids} metric={metric} domain={rateAxis.domain} />
       <svg
         ref={ref}
         className="trc-svg rps-svg"
         // スマホは帯が約16px と狭いので、押したまま指でなぞって期を選べる（visual-designer 11/27）
-        onPointerMove={(e) => touchPick(e, W, mid ? n : n - 1, cw, setPick)}
+        onPointerMove={(e) => touchPick(e, W, n - 1 + mids.length, cw, setPick)}
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={`期ごとの${metric.name}（公式）`}
@@ -289,8 +317,8 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
         <path className="rps-rise" d={rise} fill="none" />
         <path className="rps-step" d={flat} fill="none" />
         <ValueLabel chartData={chartData} metric={metric} inUseIndex={inUseIndex} x0={x0} cw={cw} y={y} W={W} />
-        <PeriodTicks chartData={chartData} labeled={labeled} inUseIndex={inUseIndex} n={n} x0={x0} cw={cw} W={W} hasMid={!!mid} />
-        {mid && <MidStep mid={mid} metric={metric} n={n} x0={x0} cw={cw} y={y} domain={rateAxis.domain} W={W} />}
+        <PeriodTicks chartData={chartData} labeled={labeled} inUseIndex={inUseIndex} n={n} x0={x0} cw={cw} W={W} hasMid={mids.length > 0} />
+        <MidSteps mids={mids} prev={chartData[n - 1]?.[metric.key]} metric={metric} n={n} x0={x0} cw={cw} y={y} domain={rateAxis.domain} W={W} />
         {picked && (
           <rect
             x={x0(pick.i)}
@@ -301,12 +329,12 @@ export default function RacerOfficialStatsChart({ chartData, rateAxis, metric: m
           />
         )}
         <HitBands chartData={chartData} x0={x0} cw={cw} pick={pick} setPick={setPick} />
-        {mid && <MidHit n={n} x0={x0} cw={cw} pick={pick} setPick={setPick} />}
+        {mids.map((m, k) => <MidHit key={m.start} i={n + k} x0={x0} cw={cw} pick={pick} setPick={setPick} />)}
       </svg>
       {picked && (
         <PeriodTip d={picked} metric={metric} leftPct={((x0(pick.i) + cw / 2) / W) * 100} />
       )}
-      <ChartNote chartData={chartData} metric={metric} inUseIndex={inUseIndex} n={n} mid={mid} />
+      <ChartNote chartData={chartData} metric={metric} inUseIndex={inUseIndex} n={n} mids={mids} />
     </div>
   );
 }

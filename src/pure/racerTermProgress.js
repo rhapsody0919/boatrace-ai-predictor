@@ -27,6 +27,31 @@ export function termStartOf(today) {
   return `${y - 1}-11-01`;
 }
 
+/** 集計期間の初日（5/1・11/1）の1つ前の期の初日 */
+const prevTermStartOf = (start) => {
+  const y = Number(start.slice(0, 4));
+  return start.endsWith("-11-01") ? `${y}-05-01` : `${y - 1}-11-01`;
+};
+
+/**
+ * 公式の最後の期（chartData の range「2026/05/01〜2026/10/31」）より後ろで、当サイトの記録から足す半年（古い順）。
+ * 公式の次の半年が今期ならそれだけ。公式がまだ取り込まれていない直前の半年があれば、その半年も足す（欠けたまま今期だけ隣に置かない）。
+ * それより離れていれば何も足さない（間が抜ける）。区切りは termStartOf（=basicInfoStats.currentTermStart、期間の決まり #5433・#5471）
+ * @param {string|undefined|null} lastRange 公式の最後の期の集計期間
+ * @param {string} today JST の `YYYY-MM-DD`
+ * @returns {Array<{start: string, current: boolean}>}
+ */
+export function termsAfterOfficial(lastRange, today) {
+  const m = /〜(\d{4})\/(\d{2})\/\d{2}$/.exec(lastRange ?? "");
+  if (!m) return [];
+  const [y, mo] = [Number(m[1]), Number(m[2])];
+  const first = mo === 12 ? `${y + 1}-01-01` : `${y}-${String(mo + 1).padStart(2, "0")}-01`;
+  const cur = termStartOf(today);
+  if (first === cur) return [{ start: cur, current: true }];
+  if (first === prevTermStartOf(cur)) return [{ start: first, current: false }, { start: cur, current: true }];
+  return [];
+}
+
 /**
  * @typedef {{race_grade: string, is_final: boolean} & Record<string, unknown>} TermRow
  * @param {readonly TermRow[]} rows 1選手の集計中の期の行（kb・main の層をまたいでよい）
