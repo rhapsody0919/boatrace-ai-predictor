@@ -1062,3 +1062,21 @@
     user-select: none;
   }
 }
+
+/*
+ * 保存の無い PC の板は、部品を中身の高さで積む（オーナー 2026-12-23「部品ごとに中身の高さで積む形（案A）にしてよい」。12/16 の「同じ行の高さをそろえる」を置き換え）。
+ * 1200px 以上で、8px の行に、部品が測った高さ（usePackRows が --my-pack に書く）だけ行を占める。dense で、低い部品の下へ次の部品が上がる。
+ * 狭い幅（768〜1199px）は今までどおり高さをそろえる。pc: 中身の高さで積む（レースボードと今日のボードが同じ仕組み）
+ */
+@media (min-width: 1200px) {
+  .my-dashboard__parts--packed {
+    grid-auto-rows: 8px;
+    grid-auto-flow: dense;
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .my-dashboard__parts--packed > .my-part {
+    grid-row: span var(--my-pack, 1);
+  }
+}

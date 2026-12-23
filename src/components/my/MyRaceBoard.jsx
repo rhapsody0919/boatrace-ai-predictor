@@ -27,6 +27,7 @@ import {
 import RacePinButton from "./RacePinButton.jsx";
 import { HHMM_JST, neighborRaces, raceStateLabel } from "./myRaceState.js";
 import { useNowHHMM } from "../../hooks/useNowHHMM";
+import { usePackRows } from "../../hooks/usePackRows.js";
 import { parseRaceId } from "../../pure/raceId.js";
 import { getPredictions } from "../../services/predictionQueries2.js";
 import { cachedAt, clearCache } from "../../services/core.js";
@@ -259,6 +260,8 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
   const boardRef = useRef(null);
   const edit = useRaceLayoutEdit(toastApi, t, boardRef);
   const { status, items, keys, seq, editable, drag, grabbed, order, gripProps, wide, gridOn, gridDrag, positions } = edit;
+  const packed = wide && !gridOn && !items.some((it) => Object.values(sizeOf(it)).some((v) => v !== null)); // 大きさを選ばない PC の板は中身の高さで積む（案A）
+  usePackRows(boardRef, packed);
   const opened = useRef(false);
   useEffect(() => {
     if (!raceId || opened.current || status === "unread") return;
@@ -293,7 +296,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
         </div>
       ) : (
         <div ref={boardRef} data-testid="my-race-board" data-race-id={raceId}
-          className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : sized ? " my-dashboard__parts--sized" : ""}${drag ? " my-dashboard--dragging" : ""}${gridDrag ? " my-dashboard--grid-dragging" : ""}`}>
+          className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : sized ? " my-dashboard__parts--sized" : " my-dashboard__parts--packed"}${drag ? " my-dashboard--dragging" : ""}${gridDrag ? " my-dashboard--grid-dragging" : ""}`}>
           {gridDrag?.mode === "move" && <div className="my-part__ghost" style={cellStyle(gridDrag.next[keys.indexOf(gridDrag.key)])} aria-hidden="true" />}
           {order.map((key) => {
             const item = byKey.get(key);

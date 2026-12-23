@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { usePackRows } from "../hooks/usePackRows.js";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -196,10 +197,11 @@ function MyBanner({ status, items, onAdd, onPickSubject }) {
 function TodayParts({ grid, boardRef, items, keys, editable, onRemove, extra }) {
   const { t } = useTranslation();
   const { seq, drag, grabbed, order, gripProps, wide, gridOn, gridDrag, positions } = grid;
+  usePackRows(boardRef, wide && !gridOn); // 保存の無い PC の板は中身の高さで積む（案A）
   const byKey = new Map(items.map((it, i) => [keys[i], it]));
   return (
     <div ref={boardRef} data-testid="my-today-board"
-      className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : ""}${gridDrag ? " my-dashboard--grid-dragging" : ""}`}>
+      className={`my-dashboard__parts${gridOn ? " my-dashboard__parts--grid" : " my-dashboard__parts--packed"}${gridDrag ? " my-dashboard--grid-dragging" : ""}`}>
       {gridDrag?.mode === "move" && <div className="my-part__ghost" style={cellStyle(gridDrag.next[keys.indexOf(gridDrag.key)])} aria-hidden="true" />}
       {order.map((key) => {
         const item = byKey.get(key);
