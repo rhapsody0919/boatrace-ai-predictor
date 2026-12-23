@@ -1,70 +1,64 @@
 # Is Ryujin Radar's Track Record Real? A Full Breakdown of How We Measure It and Why It's Transparent
 
+**The figures in this article are a record of the old models (Standard, Favorite-focused, Longshot) as of December 2025.** These three models were retired in August 2026. For current information, see [how our AI prediction works and how it performs](/ai-prediction) and the [upset caution level track record](/accuracy). The old models' monthly records are in the [monthly archive](/accuracy/history). (These pages are in Japanese.)
+
 "49.5% hit rate." "134.3% return rate."
 
-These are the numbers displayed on Ryujin Radar's homepage. Many of you are probably wondering, **can I actually trust these?**
+At the time, these numbers were displayed on Ryujin Radar's homepage. Many of you probably wondered, **can I actually trust these?**
 
 Let's be honest: **being skeptical is the right call.**
 
 The internet is full of sketchy prediction sites claiming "90% hit rate!" or "guaranteed ¥1,000,000 a month!" Plenty of them charge steep membership fees while showing you numbers with no real basis behind them.
 
-That's exactly why Ryujin Radar **publishes its entire track record, in full**.
+That's exactly why Ryujin Radar **published its track record data** at the time.
 
-This article breaks down exactly how Ryujin Radar measures its track record, and why it publishes every bit of the data.
+This article explains how that track record was measured at the time, and why it was published.
 
 ---
 
-## Why we publish our entire track record
+## Why we published our track record
 
-### Ryujin Radar was born out of frustration with expensive prediction sites
+### Ryujin Radar was built to make the numbers readable
 
-I'm the developer of Ryujin Radar, and I used to be a paying member of a prediction site that cost ¥30,000 a month.
+I'm the developer of Ryujin Radar, and I've been following boat racing for five years. I lost ¥500,000 in my first year.
 
-It claimed to offer "predictions from a pro," but never disclosed its hit rate or return rate. It loudly advertised its wins and stayed silent about its losses. I paid tens of thousands of yen to a site like that.
+Looking at rows of numbers on the official site, I couldn't tell where to look, and predicting wasn't fun. I'm an engineer by trade, so I built something that shows it in a way I can understand. That's Ryujin Radar.
 
-The result? **A crushing loss.**
-
-That experience is what drove me to build Ryujin Radar around one belief: if you're going to offer predictions, you should publish your entire track record.
+The AI prediction is offered as one piece of material for your own thinking. How it works and how it performs, misses included, is published on [the AI prediction page](/ai-prediction) (in Japanese). Below is how the hit rate and return rate were measured when this article was published.
 
 ### We don't cherry-pick favorable numbers
 
-Many prediction sites only publish "the races that hit" as their track record.
-
-- "Hit a ¥100,000 Trifecta!" → doesn't mention the 20 misses before it
-- "200% monthly return rate!" → the measurement period and race scope are unclear
-
-Ryujin Radar is different. **We publish every race, hits and misses alike.**
+The track record at the time counted missed races as well as hits.
 
 ---
 
-## How we measure our track record
+## How the track record was measured at the time
 
 ### 1. Which races count
 
-**Every race** Ryujin Radar has published a prediction for counts.
+Races for which Ryujin Radar published a prediction were counted.
 
-- We never selectively measure only certain races
-- We never arbitrarily filter down to "only high-confidence races"
-- The moment a prediction is published, that race is automatically included in the tally
+- We did not selectively measure only certain races
+- We did not filter down to "only high-confidence races"
 
 ### 2. How a "hit" is defined
 
 #### Place hit rate
-Counted as a hit if the AI's top pick finishes **2nd or better**.
+It was counted as a hit if the AI's top pick finished **2nd or better**.
 
 ```
 Place hit rate = (races where the favorite finished top 2) ÷ (total races) × 100
 ```
 
 #### Trio hit rate
-Counted as a hit if the AI's recommended combination(s) include **the actual top-3 boats, in any order**.
+It was a hit if the three boats the AI picked matched **the actual top-3 boats, in any order**.
 
 ```
 Trio hit rate = (races where the Trio bet hit) ÷ (total races) × 100
 ```
 
 #### Trifecta hit rate
-Counted as a hit if the AI's recommended combination(s) include **the actual 1st-2nd-3rd finish, in exact order**.
+It was a hit if the order of the AI's three boats matched **the actual 1st-2nd-3rd finish**.
 
 ```
 Trifecta hit rate = (races where the Trifecta bet hit) ÷ (total races) × 100
@@ -100,13 +94,10 @@ Return rate in this case:
 
 ### 4. The assumption behind the wager amount
 
-Ryujin Radar's return rate calculation assumes **¥100 per combination**.
+The return rate at the time was calculated as if **one combination (¥100)** had been bought for each bet type.
 
-For example, if the recommended Trifecta bet has 10 combinations:
-- Amount wagered: ¥100 × 10 combinations = ¥1,000
-- Payout: the odds at the time of the hit × ¥100
-
-Keeping this assumption consistent makes it possible to compare across races.
+- Amount wagered: ¥100 × the number of races counted
+- Payout: the total payouts of the races that hit
 
 ---
 
@@ -128,104 +119,57 @@ Pattern A hits half the time, but the odds are so low the return rate is only 80
 
 Pattern C, meanwhile, hits only 10% of the time, but the return rate is 150% — ¥10,000 wagered becomes ¥15,000.
 
-### The numbers Ryujin Radar targets
+### Targets and results at the time (December 2025)
 
-| Metric | Target | Current track record |
+| Metric | Target at the time | Result at the time |
 |------|------|-----------|
 | Place hit rate | 45%+ | 49.5% |
 | Place return rate | 80%+ | 85.3% |
 | Trio hit rate | 10%+ | 12.8% |
 | Trifecta return rate | 100%+ | 134.3% |
 
-**Maintaining a Trifecta return rate above 100%** is our single most important goal.
-
 ---
 
-## Why you can trust Ryujin Radar's numbers
+## How the numbers were produced at the time
 
-### 1. Every race's data is published
+- Predictions were published before the race started
+- When results came in, the system automatically judged hits and tallied them
+- Payouts came from the official results
 
-Ryujin Radar's "Accuracy" page shows day-by-day hit rate and return rate, in full.
+What you can see on the site today:
 
-- Good days and bad days alike, published without exception
-- Results are also broken down by model (Standard, Favorite-focused, Longshot)
-- Past predictions and their results can be checked on the "Race History" page
-
-### 2. Predictions are published in advance
-
-Ryujin Radar's predictions are published **before the race starts**.
-
-- There's no way to claim "actually, it hit" after the fact
-- The publish time is recorded
-- Anyone can check the prediction in real time
-
-### 3. Results are tallied automatically
-
-Once a race result comes in, the system automatically judges hits and tallies the numbers.
-
-- No room for a human to manually manipulate the numbers
-- Odds data comes from the official source
-- This prevents calculation errors or intentional tampering
-
-### 4. Open-source code (planned)
-
-We plan to eventually publish the tallying logic's code on GitHub.
-
-If you're wondering "is it really calculated this way?", you'll be able to check the code yourself for the answer.
-
----
-
-## How Ryujin Radar differs from other prediction sites
-
-| Item | Ryujin Radar | Typical prediction sites |
-|------|--------|-------------------|
-| Price | **Completely free** | ¥thousands–¥tens of thousands/month |
-| Publishes track record for every race | **Yes** | No |
-| Publishes hits and misses alike | **Yes** | Only advertises hits |
-| Basis for predictions | **Publishes the AI score** | A black box |
-| Explains its measurement method | **Published in this article** | Not disclosed |
+- [How the AI prediction works and performs](/ai-prediction), misses included (in Japanese)
+- [Upset caution level track record](/accuracy) (in Japanese)
+- [Monthly archive](/accuracy/history): the old models' record (in Japanese)
 
 ---
 
 ## FAQ
 
-### Q. Is the 134% return rate real?
+### Q. Are the figures in this article the current performance?
 
-**A. Yes, it's real.** That said, this figure is as of December 2025.
+**A. No.** They are a record of the old models as of December 2025. The return from following the current AI prediction has not been measured.
 
-Boat racing has an element of luck, so numbers fluctuate in the short term. Our goal is to maintain a return rate above 100% over the long run.
+### Q. Can I see the old models' past records?
 
-### Q. Are you hiding past bad results?
+**A.** Yes, in the [monthly archive](/accuracy/history) (in Japanese).
 
-**A. No, we don't hide anything.** The "Accuracy" page shows every day's past data, in full.
+### Q. Can I check the current prediction myself?
 
-Days where the return rate dropped below 50% are published without exception too.
-
-### Q. Can I verify this myself?
-
-**A. Yes, you can.**
-
-1. Check Ryujin Radar's predictions every day
-2. Compare them against the actual race results
-3. Calculate the hit rate and return rate yourself
-
-Some users have actually done this verification themselves. If you're skeptical, we genuinely encourage you to check it for yourself.
+**A.** How it works and how it performs, misses included, is published on [the AI prediction page](/ai-prediction) (in Japanese). Compare it with the race results.
 
 ---
 
 ## Summary
 
-Ryujin Radar measures and publishes its track record according to these principles:
+The track record at the time was measured and published under these principles:
 
-1. **Every race counts**: we never cherry-pick favorable races
-2. **Hits and misses alike are published**: we don't only advertise our wins
-3. **The measurement method is disclosed**: we explain exactly how the numbers are calculated
-4. **Automated tallying**: a system no human can manually manipulate
-5. **Verifiable by anyone**: both predictions and results are fully public
+1. **Races with a published prediction counted**: no cherry-picking
+2. **Hits and misses both tallied**
+3. **The measurement method disclosed**: how the numbers were produced
+4. **Automated tallying**
 
-Rather than "it's free, so who cares," we're committed to proving "free, but genuinely real."
-
-If you have doubts about Ryujin Radar's track record, we genuinely encourage you to verify it yourself. And once you're convinced, we hope you'll put our predictions to use.
+Past records do not guarantee future results. Only people aged 20 or over who live in Japan can bet on boat races.
 
 ---
 
