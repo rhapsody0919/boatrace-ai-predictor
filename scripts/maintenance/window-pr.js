@@ -21,10 +21,10 @@ import {
   codeownerPatterns,
   failureMessages,
   inFreeze,
-  landE2eBlock,
   migrationClashes,
   ownerNote,
 } from "./windowPrRules.js";
+import { landE2eBlock } from "./windowPrLandE2e.js";
 import { guardIo } from "../lib/e2eSelectionGate.js";
 import { GATE_CONFIG_PATH } from "./e2e-scope.js";
 

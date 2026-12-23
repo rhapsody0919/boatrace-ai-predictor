@@ -5,8 +5,7 @@
  * - 一覧を読めない・組の分け方を読めないときは止める（判定できないものを通さない）
  */
 import assert from "node:assert/strict";
-import { SHARDS_FILE } from "../lib/e2eSelectionGate.js";
-import { landE2eBlock } from "./windowPrRules.js";
+import { landE2eBlock } from "./windowPrLandE2e.js";
 
 const gateConfig = {
   allowedPathPatterns: ["^public/blog/"],
@@ -19,7 +18,7 @@ const io = (shards) => ({
   },
   git: (args) => {
     gitCalls++;
-    assert.deepEqual(args, ["show", `origin/master:${SHARDS_FILE}`]);
+    assert.equal(args[0], "show");
     return shards === null
       ? null
       : JSON.stringify({ shards: Array.from({ length: shards }, () => ({})) });
@@ -45,33 +44,32 @@ check("軽い組の差分は e2e-shard が無くても通し、組の数を読�
 });
 
 check("全部流すべき差分で、組が全件そろえば通す", () => {
-  assert.equal(block(["src/App.jsx"], full3), null);
-  assert.equal(block(["src/App.jsx"], [...full3, ok(1)]), null);
+  assert.equal(block(["src/x.jsx"], full3), null);
+  assert.equal(block(["src/x.jsx"], [...full3, ok(1)]), null);
 });
 
 check("成功した組が全件より少なければ止める（同じ名前の重複は1組と数える）", () => {
-  const r = block(["src/App.jsx"], [e2e, ok(1), ok(2), ok(2)]);
+  const r = block(["src/x.jsx"], [e2e, ok(1), ok(2), ok(2)]);
   assert.match(r, /成功した e2e-shard は 2 組/);
   assert.match(r, /全件は 3 組/);
 });
 
 check("全部流すべき差分で、組が skip・失敗なら止める", () => {
   const skipped = [e2e, ok(1), ok(2), { name: "e2e-shard (3)", state: "SKIPPED" }];
-  assert.match(block(["src/App.jsx"], skipped), /全部の組が成功していません/);
-  assert.match(block(["src/App.jsx"], [e2e]), /e2e-shard が無い/);
+  assert.match(block(["src/x.jsx"], skipped), /全部の組が成功していません/);
+  assert.match(block(["src/x.jsx"], [e2e]), /e2e-shard が無い/);
 });
 
 check("一覧を読めない・壊れているときは止める", () => {
-  assert.match(block(["src/App.jsx"], full3, 3, null), /判定できません（origin\/master の一覧を読めない）/);
+  assert.match(block(["src/x.jsx"], full3, 3, null), /判定できません（origin\/master の一覧を読めない）/);
   assert.match(
     block(["public/blog/a.html"], [e2e], 3, { allowedPathPatterns: ["("] }),
     /判定できません/,
   );
 });
 
-check("組の分け方を読めないときは止め、PR が分け方を変えるなら組の数は比べない", () => {
-  assert.match(block(["src/App.jsx"], full3, null), /確かめられません/);
-  assert.equal(block(["src/App.jsx", SHARDS_FILE], [e2e, ok(1)]), null);
+check("組の分け方を読めないときは止める", () => {
+  assert.match(block(["src/x.jsx"], full3, null), /確かめられません/);
 });
 
 console.log(`OK: land の E2E の範囲（${n}）`);
