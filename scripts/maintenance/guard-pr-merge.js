@@ -50,6 +50,8 @@
  *    記事の PR が免除の一覧（internalLinkGrandfathered）から行を外すだけの設定の変更を含むときは、
  *    PR の分岐元と先頭の設定を gh api で読んで確かめ、CI と同じく軽い組として扱う（オーナー決定 2026-10-26）。
  *    --auto で GitHub にチェックを任せる場合は、e2e の集約しか見られないので、.github/workflows を変える PR を止めて手のマージに回す。
+ *    全部流すべき PR は、成功した e2e-shard が origin/master の e2e/shards.json の組の数そろうまで止める（scripts/lib/e2eSelectionGate.js、
+ *    e2e-selected-scope 設計 2.2）。一覧を読めずに full へ倒したときは掛けない。CI が絞った E2E の ⊆ の確かめは段 D から（readCi）。
  *
  * 5. guard-weakening の赤は、コマンドの頭に OWNER_APPROVED=1 があるときだけ通す（2026-12-17 オーナー決定 B、docs/operation/guard-weakening-unrequire-owner-steps.md）。
  *    guard-weakening を ruleset の必須から外した代わりの手元の関門。ほかの必須チェックの赤は今までどおり止める。
