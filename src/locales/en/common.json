@@ -1087,6 +1087,11 @@
       "sgg1": "SG/G1",
       "recent3": "Last 3 terms"
     },
+    "rowRange": {
+      "span": "{{from}}–{{to}}",
+      "recorded": "From this site's records",
+      "none": "Before this site's records"
+    },
     "smallSampleTitle": "Small sample; treat as a rough guide",
     "nationalRow": "All racers, course {{course}} (last 3 terms)",
     "nationalRowGrid": "All racers (last 3 terms)",

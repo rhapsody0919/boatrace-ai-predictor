@@ -12,7 +12,8 @@ test.describe("枠別情報の期間の行は今期・前の期・全期間", ()
     await page.goto(RACE);
     await page.locator(".race-tabs-btn", { hasText: "枠別情報" }).click();
     const labels = page.locator(
-      ".rwit-today-row:not(.rwit-today-row-recent3) .rwit-today-label-th",
+      // 見出しの名前だけ（今期・前の期は下に集計した期間を添える）
+      ".rwit-today-row:not(.rwit-today-row-recent3) .rwit-today-label-name",
     );
     await expect(labels.first()).toBeVisible({ timeout: 30000 });
     await expect(labels).toHaveText([
