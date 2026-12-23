@@ -26,6 +26,7 @@ import {
 import { alertPhase, isBeforeReady } from "../../pure/outerAlertPhase.js";
 import { ADULT_NOTE, filterPicks, listPicks, pickLineTail, pickVerdict, PICKS_HEADING, PICKS_LEAD, PICKS_MORE_LINK, PICKS_TOP_OPEN, topBoats, venuesOf } from "../../pure/todayAiPicks.js";
 import { getNowHHMMJST, getTodayJST, getYesterdayJST } from "../../utils/dateUtils";
+import { trackEvent } from "../../utils/analytics.js";
 import { HOME_AI_TAB_TIE } from "../../pure/homeAiTabGuide.js";
 import "./OuterAlertSection.css";
 
@@ -402,7 +403,8 @@ function TodayAiPicks({ data, compact }) {
       {data.status !== "loading" && (
         <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
           {t("home.disclaimer")}。{" "}
-          <Link to={localize("/ai-prediction")}>{PICKS_MORE_LINK}</Link>
+          {/* 入口の計測（spec §8）。字は rawBody と同じ PICKS_MORE_LINK。トップ（compact）は link_source=top_picks（HomeAiIntro の top と分ける）、/today は today */}
+          <Link to={localize("/ai-prediction")} onClick={() => trackEvent("ai_page_entry_click", { link_source: compact ? "top_picks" : "today" })}>{PICKS_MORE_LINK}</Link>
         </p>
       )}
     </section>
