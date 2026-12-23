@@ -151,7 +151,7 @@ export default function WinRateTrend({
           {renderPicker(
             (boat) => stepsByBoat.has(boat),
             selected,
-            (boat) => lastWinRate(stepsByBoat.get(boat)),
+            (boat) => lastWinRate(chartSteps.get(boat)),
           )}
           <p className="trc-note">
             {t("basicInfo.trend.winRateNote")}
@@ -160,7 +160,7 @@ export default function WinRateTrend({
               termKey="basicTermWinRate"
               period={t("basicInfo.trend.winRatePeriod")}
             />
-            {steps.pending &&
+            {steps.pending && !added &&
               t("basicInfo.trend.winRateNotYet", {
                 from: slash(steps.pending.calcFrom),
                 to: slash(steps.pending.calcTo),

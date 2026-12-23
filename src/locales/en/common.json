@@ -3001,6 +3001,7 @@
       "midNote": " The dotted steps are totals from this site's own records, not official values (the current term is through yesterday).",
       "midFailed": " The site's own totals (dotted steps) could not be loaded.",
       "midPickSuffix": "(site total)",
+      "midTick": "Now",
       "winRateNotYet": "The next term ({{from}}–{{to}}) has not been imported yet.",
       "officialStLine": "Official avg ST {{value}} ({{from}}–{{to}})",
       "tipStRank": "(#{{rank}} fastest of 6)",

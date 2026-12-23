@@ -2286,6 +2286,7 @@
       "midNote": "点線は当サイトの記録から集計した値で、公式の値ではありません（今期は前日までの途中経過）。",
       "midFailed": "当サイトの集計（点線）は読み込めませんでした。",
       "midPickSuffix": "（当サイト集計）",
+      "midTick": "今期",
       "winRateNotYet": "右端の次の期（{{from}}〜{{to}}）はまだ取り込んでいません。",
       "officialStLine": "公式の平均ST {{value}}（{{from}}〜{{to}}）",
       "tipStRank": "（6艇中{{rank}}番目に早い）",

@@ -2995,6 +2995,7 @@
       "midNote": " 점선은 당 사이트의 기록으로 집계한 값이며 공식 값이 아닙니다(이번 기는 전날까지의 중간 집계).",
       "midFailed": " 당 사이트의 집계(점선)를 불러오지 못했습니다.",
       "midPickSuffix": "(당 사이트 집계)",
+      "midTick": "이번 기",
       "winRateNotYet": "오른쪽 끝 다음 기({{from}}~{{to}})는 아직 반영되지 않았습니다.",
       "officialStLine": "공식 평균 ST {{value}}({{from}}~{{to}})",
       "tipStRank": "(6척 중 {{rank}}번째로 빠름)",

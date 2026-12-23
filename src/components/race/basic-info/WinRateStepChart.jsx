@@ -47,6 +47,21 @@ function pathsOf(steps, x0, cw, y) {
   return out;
 }
 
+// 当サイト集計の段（点線）。1・2号艇の縁（白・黒の線がライト・ダークの地に溶けないように）は点線にも同じ間隔で付ける（ファン評価 12/23 P1）
+function MidPaths({ boat, selected, w, midFlat, midRise }) {
+  const halo = haloWidth(boat, selected, w);
+  return (
+    <g data-testid="rwm-mid" opacity={selected ? 1 : 0.7}>
+      {(boat === 1 || boat === 2) && <path className="trc-halo" d={midFlat} fill="none" strokeWidth={halo} strokeDasharray="5 3" />}
+      {boat === 1 && selected && (
+        <path className="trc-halo" d={midRise} fill="none" strokeWidth={halo} strokeDasharray="1 3" strokeLinecap="round" />
+      )}
+      <path className="trc-stroke" d={midRise} fill="none" strokeWidth={selected ? 1.2 : 0.8} strokeDasharray="1 3" strokeLinecap="round" />
+      <path className="trc-stroke" d={midFlat} fill="none" strokeWidth={w} strokeDasharray="5 3" />
+    </g>
+  );
+}
+
 function Steps({ steps, boat, selected, x0, cw, y }) {
   const { flat, rise, midFlat, midRise } = pathsOf(steps, x0, cw, y);
   const w = selected ? 3 : 1.4;
@@ -70,12 +85,7 @@ function Steps({ steps, boat, selected, x0, cw, y }) {
         strokeLinecap={cap}
       />
       <path className="trc-stroke" d={flat} fill="none" strokeWidth={w} strokeLinecap={cap} />
-      {midFlat && (
-        <g data-testid="rwm-mid" opacity={selected ? 1 : 0.7}>
-          <path className="trc-stroke" d={midRise} fill="none" strokeWidth={selected ? 1.2 : 0.8} strokeDasharray="1 3" strokeLinecap="round" />
-          <path className="trc-stroke" d={midFlat} fill="none" strokeWidth={w} strokeDasharray="5 3" />
-        </g>
-      )}
+      {midFlat && <MidPaths boat={boat} selected={selected} w={w} midFlat={midFlat} midRise={midRise} />}
     </g>
   );
 }
@@ -144,7 +154,7 @@ function PeriodAxis({ periods, sel, selected, x0, cw, at, h }) {
               {t("basicInfo.trend.stepFrom", { from })}
             </text>
             <text x={cx} y={base + 27} className={cls} textAnchor="middle">
-              {month === null ? to : t("basicInfo.trend.stepMonth", { month })}
+              {p.mid === "current" ? t("basicInfo.trend.midTick") : month === null ? to : t("basicInfo.trend.stepMonth", { month })}
             </text>
             <text x={cx} y={base + 42} className={cls} textAnchor="middle">
               {s
