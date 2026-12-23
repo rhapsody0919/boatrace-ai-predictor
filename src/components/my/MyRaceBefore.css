@@ -42,3 +42,7 @@
   .my-before--water .rbi-weather-item:nth-child(3) { grid-column: span 2; }
   .my-before--water .rbi-weather-item { padding: 4px 1px; }
 }
+
+/* 直前情報がまだ出ていないときの1行（「未発表」の札＋文。空白にしない。札は意味トークン・13px 以上） */
+.my-before-pending { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 10px 12px; border: 1px dashed var(--border-hairline); border-radius: 8px; font-size: var(--font-size-sm); color: var(--text-secondary); }
+.my-before-pending-badge { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--surface-band); border: 1px solid var(--border-hairline); font-weight: 700; color: var(--text-primary); }
