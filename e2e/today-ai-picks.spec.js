@@ -103,7 +103,7 @@ test("朝の予想の前（0件）・取得の失敗でも、失敗や朝を出�
 });
 
 // 入口の計測（spec §8）: 「AI予想の仕組みを見る ›」を押すと ai_page_entry_click が link_source つきで1回送られる（/today は today、トップは top）
-for (const [path, source] of [["/today", "today"], ["/", "top"]]) {
+for (const [path, source] of [["/today", "today"], ["/", "top_picks"]]) {
   test(`${path}: 「AI予想の仕組みを見る」を押すと link_source=${source} が送られる`, async ({ page }) => {
     await page.addInitScript(() => {
       window.__events = [];

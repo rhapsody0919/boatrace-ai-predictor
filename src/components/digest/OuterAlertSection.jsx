@@ -403,8 +403,8 @@ function TodayAiPicks({ data, compact }) {
       {data.status !== "loading" && (
         <p className="outer-alert__note ai-picks__note" data-testid="ai-picks-disc">
           {t("home.disclaimer")}。{" "}
-          {/* 入口の計測（spec §8）。字は rawBody と同じ PICKS_MORE_LINK。トップ（compact）は link_source=top、/today は today */}
-          <Link to={localize("/ai-prediction")} onClick={() => trackEvent("ai_page_entry_click", { link_source: compact ? "top" : "today" })}>{PICKS_MORE_LINK}</Link>
+          {/* 入口の計測（spec §8）。字は rawBody と同じ PICKS_MORE_LINK。トップ（compact）は link_source=top_picks（HomeAiIntro の top と分ける）、/today は today */}
+          <Link to={localize("/ai-prediction")} onClick={() => trackEvent("ai_page_entry_click", { link_source: compact ? "top_picks" : "today" })}>{PICKS_MORE_LINK}</Link>
         </p>
       )}
     </section>
