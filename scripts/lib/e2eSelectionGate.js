@@ -1,0 +1,169 @@
+/**
+ * e2eSelectionGate.js - 手のマージ（guard-pr-merge.js）で、PR の E2E が足りる範囲を流したかを確かめる（設計 docs/design/e2e-selected-scope/design.md 2.2、段 B）。
+ *   - CI が範囲を絞った（selected）なら、手元で選び直した spec が CI の流した spec に全部含まれるか（⊆）
+ *   - 全部流した（full、または CI の記録が無い）なら、e2e-shard の成功が全件の組の数そろっているか
+ * CI の記録は e2e-smoke-test.yml が上げる artifact（E2E_SELECTION_ARTIFACT）の JSON:
+ *   { scope: "full" | "selected", specs: string[], mapSha, mapRunId, decidedAt }（上げるのは段 C。それまでは記録が無く、組の数だけを見る）
+ * 判定は純関数、読み取り（gh・git）は呼ぶ側が渡す。
+ */
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { selectE2eSpecs } from "./e2eSelect.js";
+import { gatherSelectInputs } from "./e2eSelectInputs.js";
+
+export const E2E_SELECTION_ARTIFACT = "e2e-selection";
+const MAP_ARTIFACT = "e2e-coverage-map";
+
+const deny = (reason) => ({ decision: "deny", reason });
+
+/**
+ * @param {string} pr
+ * @param {{ ci: object | null, mine: { scope: string, specs: string[], reasons: string[] } | null,
+ *           checks: { name: string, state: string }[], expectedShards: number | null }} input
+ * @returns {{ decision: "deny", reason: string } | null}
+ */
+export function judgeE2eSelection(pr, { ci, mine, checks, expectedShards }) {
+  if (!ci || ci.scope === "full") {
+    if (expectedShards == null) return null;
+    const ok = new Set(
+      checks
+        .filter((c) => /^e2e-shard\b/.test(c.name) && c.state === "SUCCESS")
+        .map((c) => c.name),
+    ).size;
+    if (ok >= expectedShards) return null;
+    return deny(
+      `PR #${pr} は e2e を全部流すべき差分ですが、成功した e2e-shard は ${ok} 組です（e2e/shards.json の全件は ${expectedShards} 組）。` +
+        "組の分け方が変わった後の古い実行なら、e2e を流し直してからマージしてください。",
+    );
+  }
+  if (ci.scope !== "selected" || !Array.isArray(ci.specs))
+    return deny(
+      `PR #${pr} の E2E の記録（${E2E_SELECTION_ARTIFACT}）の範囲を読めません（${ci.scope}）。`,
+    );
+  if (!mine || mine.scope !== "selected") {
+    const why = (mine?.reasons ?? ["選び直せない"]).slice(0, 5).join("・");
+    return deny(
+      `PR #${pr} は CI が E2E を絞りましたが、手元で選び直すと全部流すべき差分です（${why}）。e2e を全部流してからマージしてください。`,
+    );
+  }
+  const ran = new Set(ci.specs);
+  const missing = mine.specs.filter((s) => !ran.has(s));
+  if (missing.length === 0) return null;
+  return deny(
+    `PR #${pr} は CI が流さなかった spec を、手元で選び直すと流すべきです（${missing.slice(0, 10).join(", ")}${missing.length > 10 ? ` ほか${missing.length - 10}本` : ""}）。e2e を全部流してからマージしてください。`,
+  );
+}
+
+/** PR の先頭の E2E Smoke Test の実行から CI の記録を読む。記録が無ければ null（段 C より前の実行） */
+export function loadCiSelection(pr, { gh }) {
+  const head = gh([
+    "pr",
+    "view",
+    pr,
+    "--json",
+    "headRefOid",
+    "-q",
+    ".headRefOid",
+  ]);
+  if (!head) throw new Error("PR の先頭の sha を読めない");
+  const runId = gh([
+    "run",
+    "list",
+    "--workflow",
+    "e2e-smoke-test.yml",
+    "--commit",
+    head,
+    "--json",
+    "databaseId",
+    "-q",
+    ".[0].databaseId",
+    "-L",
+    "1",
+  ]);
+  if (runId === null) throw new Error("E2E Smoke Test の実行を gh で読めない");
+  if (!/^\d+$/.test(runId)) return null;
+  const dir = mkdtempSync(path.join(tmpdir(), "e2e-selection-"));
+  if (
+    gh(["run", "download", runId, "-n", E2E_SELECTION_ARTIFACT, "-D", dir]) ===
+    null
+  )
+    return null;
+  return JSON.parse(
+    readFileSync(path.join(dir, `${E2E_SELECTION_ARTIFACT}.json`), "utf8"),
+  );
+}
+
+/** CI と同じ網羅の表（mapRunId の artifact）で、master の木から選び直す。選び直せなければ例外 */
+export function reselect(ci, files, { gh, git, root }) {
+  const dir = mkdtempSync(path.join(tmpdir(), "e2e-map-"));
+  if (
+    gh([
+      "run",
+      "download",
+      String(ci.mapRunId),
+      "-n",
+      MAP_ARTIFACT,
+      "-D",
+      dir,
+    ]) === null
+  )
+    throw new Error(`網羅の表（run ${ci.mapRunId}）を取れない`);
+  const map = JSON.parse(
+    readFileSync(path.join(dir, `${MAP_ARTIFACT}.json`), "utf8"),
+  );
+  if (map.sha !== ci.mapSha)
+    throw new Error(
+      `網羅の表の sha が CI の記録と違う（${map.sha} / ${ci.mapSha}）`,
+    );
+  const since = git([
+    "diff",
+    "--name-only",
+    "--no-renames",
+    map.sha,
+    "origin/master",
+  ]);
+  if (since === null) throw new Error("表の後の変更を git で読めない");
+  return selectE2eSpecs({
+    changed: files,
+    map,
+    now: Date.parse(ci.decidedAt),
+    changedSinceMap: since.split("\n").filter(Boolean),
+    ...gatherSelectInputs(root),
+  });
+}
+
+/** origin/master の e2e/shards.json の組の数。PR が分け方を変えるときは比べない（null） */
+export function expectedShardCount(files, { git }) {
+  if (files.includes("e2e/shards.json")) return null;
+  const raw = git(["show", "origin/master:e2e/shards.json"]);
+  if (raw === null)
+    throw new Error("origin/master の e2e/shards.json を読めない");
+  return JSON.parse(raw).shards.length;
+}
+
+/** guard-pr-merge.js から呼ぶ。読み取りに失敗したら止める（判定できないものを通さない） */
+export function checkE2eSelection(pr, files, checks, io) {
+  try {
+    const ci = loadCiSelection(pr, io);
+    const mine = ci?.scope === "selected" ? safeReselect(ci, files, io) : null;
+    return judgeE2eSelection(pr, {
+      ci,
+      mine,
+      checks,
+      expectedShards: expectedShardCount(files, io),
+    });
+  } catch (error) {
+    return deny(
+      `PR #${pr} の E2E の範囲を確かめられません: ${error.message}。もう一度試してください。`,
+    );
+  }
+}
+
+function safeReselect(ci, files, io) {
+  try {
+    return reselect(ci, files, io);
+  } catch (error) {
+    return { scope: "full", specs: [], reasons: [error.message] };
+  }
+}

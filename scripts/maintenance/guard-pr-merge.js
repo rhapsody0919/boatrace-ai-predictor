@@ -78,6 +78,7 @@ import {
   readLedger,
 } from "../lib/mergeOrder.js";
 import { extractMergeTargets, deletesBranch } from "./guardPrMergeCommand.js";
+import { checkE2eSelection } from "../lib/e2eSelectionGate.js";
 import { hasOwnerApproved } from "./guardPrMergeOwnerApproved.js";
 import { judgeChecks, rulesetEnforcesChecks } from "./guardPrMergeChecks.js";
 
@@ -457,6 +458,12 @@ function checkGate(pr, files, byGithub, ownerApproved) {
   const master = masterE2eScope(pr, files);
   const scope = judgeE2eScope(pr, master.scope, checks, master.note);
   if (scope) respond(scope.decision, scope.reason);
+  // 全部流すべき差分: 組の数がそろうか、CI が絞ったなら選び直した spec を全部流したか（ADR-0100・e2e-selected-scope 設計 2.2）
+  if (master.scope === "full") {
+    const io = { gh, git: gitIn, root: repoRoot };
+    const selection = checkE2eSelection(pr, files, checks, io);
+    if (selection) respond(selection.decision, selection.reason);
+  }
 }
 
 /** 1本の PR の検査（マージ順 → 必須チェックと e2e の範囲 → worktree のデータ）。止めるときは respond が終える */
