@@ -3,7 +3,7 @@
  * 集計は毎晩で「前日まで」。過去のレースに出すと、そのレースより後の成績が混ざる（AGENTS「そのレースの時点で
  * 分からない値を事前の判定に使わない」）ので、出走前のレース（レース日が今日以降）で、レース日が今期の中にあるときだけ出す。
  */
-import { termStartOf } from "./racerTermProgress.js";
+import { termChartValues, termsAfterOfficial, termStartOf } from "./racerTermProgress.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -40,4 +40,50 @@ export function midTermStartForRace(raceDate, today) {
   const start = termStartOf(today);
   if (termStartOf(raceDate) !== start) return null;
   return lastAggregatedDay(start, today) === null ? null : start;
+}
+
+/**
+ * 公式の最後の段（shown の最後の期の終わり）より後ろに足す半年（古い順）。出してはいけないレースなら空。
+ * 直前の半年を公式がまだ取り込んでいないとき（段から外れている）は、その半年（current: false）も足す
+ * @param {string|undefined} lastCalcTo 公式の最後の段の期の終わり `YYYY-MM-DD`
+ * @param {string} raceDate
+ * @param {string} today
+ * @returns {Array<{start: string, current: boolean}>}
+ */
+export function midTermsForRace(lastCalcTo, raceDate, today) {
+  if (!lastCalcTo || midTermStartForRace(raceDate, today) === null) return [];
+  return termsAfterOfficial(`〜${lastCalcTo.replaceAll("-", "/")}`, today);
+}
+
+/** 期の初日の半年の終わり（5/1 始まりは 10/31、11/1 始まりは翌年 4/30） */
+const halfEnd = (start) => {
+  const y = Number(start.slice(0, 4));
+  return start.endsWith("-05-01") ? `${y}-10-31` : `${y + 1}-04-30`;
+};
+
+/**
+ * 足す半年を、公式の段（periods・各艇の steps）と同じ形にする。段に mid: true を付け、描き分けに使う
+ * @param {ReadonlyArray<{start: string, current: boolean}>} terms midTermsForRace の戻り値
+ * @param {ReadonlyMap<string, ReadonlyMap<number, object[]>>} rowsOf 期の初日 → 登録番号 → racer_term_stats の行
+ * @param {ReadonlyArray<number>} racerIds
+ * @param {string} today
+ * @returns {{periods: Array<{calcFrom: string, calcTo: string, mid: "current"|"prev"}>,
+ *   byRacer: Map<number, Array<{winRate: number, starts: number, mid: true}|null>>}}
+ */
+export function midSteps(terms, rowsOf, racerIds, today) {
+  const periods = terms.map((t) => ({
+    calcFrom: t.start,
+    calcTo: t.current ? (lastAggregatedDay(t.start, today) ?? today) : halfEnd(t.start),
+    mid: t.current ? "current" : "prev",
+  }));
+  const byRacer = new Map(
+    racerIds.map((id) => [
+      id,
+      terms.map((t) => {
+        const v = termChartValues(rowsOf.get(t.start)?.get(id) ?? []);
+        return v && v.values.winRate != null ? { winRate: v.values.winRate, starts: v.starts, mid: true } : null;
+      }),
+    ]),
+  );
+  return { periods, byRacer };
 }

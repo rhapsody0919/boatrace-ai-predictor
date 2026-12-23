@@ -21,12 +21,13 @@ const PAD = { l: 30, r: 66, t: 24, b: 48 };
 function scaleOf(stepsByBoat, n, W, h) {
   const all = [...stepsByBoat.values()]
     .flat()
-    .filter(Boolean)
+    .filter((s) => s && !s.mid) // 縦軸は公式の段だけで決める（走数の少ない集計中の値で軸が広がらないように）
     .map((s) => s.winRate);
   const lo = Math.floor(Math.min(...all) * 2) / 2 - 0.5;
   const hi = Math.ceil(Math.max(...all) * 2) / 2 + 0.25;
   const cw = (W - PAD.l - PAD.r) / n;
-  const y = (v) => PAD.t + (h - PAD.t - PAD.b) * (1 - (v - lo) / (hi - lo));
+  // 当サイト集計の段は軸の外に出うるので、図の枠の中へ寄せる
+  const y = (v) => Math.min(h - PAD.b, Math.max(PAD.t, PAD.t + (h - PAD.t - PAD.b) * (1 - (v - lo) / (hi - lo))));
   const ticks = [];
   for (let g = Math.ceil(lo); g <= hi; g += 1) ticks.push(g);
   return { x0: (i) => PAD.l + cw * i, cw, y, ticks };
@@ -34,19 +35,20 @@ function scaleOf(stepsByBoat, n, W, h) {
 
 // 横（値）と縦（期の変わり目）の道筋。記録の無い期で切る
 function pathsOf(steps, x0, cw, y) {
-  let flat = "";
-  let rise = "";
+  const out = { flat: "", rise: "", midFlat: "", midRise: "" };
   steps.forEach((s, i) => {
     if (!s) return;
     const prev = steps[i - 1];
-    if (prev) rise += ` M${x0(i)},${y(prev.winRate)} L${x0(i)},${y(s.winRate)}`;
-    flat += ` M${x0(i)},${y(s.winRate)} L${x0(i) + cw},${y(s.winRate)}`;
+    // 当サイト集計の段（mid）は点線で描くので、公式の段と別の道にする。公式の最後の段からの縦も点線の側
+    const [flatKey, riseKey] = s.mid ? ["midFlat", "midRise"] : ["flat", "rise"];
+    if (prev) out[riseKey] += ` M${x0(i)},${y(prev.winRate)} L${x0(i)},${y(s.winRate)}`;
+    out[flatKey] += ` M${x0(i)},${y(s.winRate)} L${x0(i) + cw},${y(s.winRate)}`;
   });
-  return { flat, rise };
+  return out;
 }
 
 function Steps({ steps, boat, selected, x0, cw, y }) {
-  const { flat, rise } = pathsOf(steps, x0, cw, y);
+  const { flat, rise, midFlat, midRise } = pathsOf(steps, x0, cw, y);
   const w = selected ? 3 : 1.4;
   // 選んだ1号艇は横と縦が別の道なので、端を四角にして外側の角で縁と白が欠けないようにする（visual-designer 12/12 P2）
   const cap = boat === 1 && selected ? "square" : undefined;
@@ -68,6 +70,12 @@ function Steps({ steps, boat, selected, x0, cw, y }) {
         strokeLinecap={cap}
       />
       <path className="trc-stroke" d={flat} fill="none" strokeWidth={w} strokeLinecap={cap} />
+      {midFlat && (
+        <g data-testid="rwm-mid" opacity={selected ? 1 : 0.7}>
+          <path className="trc-stroke" d={midRise} fill="none" strokeWidth={selected ? 1.2 : 0.8} strokeDasharray="1 3" strokeLinecap="round" />
+          <path className="trc-stroke" d={midFlat} fill="none" strokeWidth={w} strokeDasharray="5 3" />
+        </g>
+      )}
     </g>
   );
 }
@@ -158,7 +166,7 @@ function PeriodAxis({ periods, sel, selected, x0, cw, at, h }) {
 function pickRowOf(t, period, stepsByBoat, k) {
   const { from, to, month } = stepLabelParts(period);
   return {
-    label: `${t("basicInfo.trend.stepFrom", { from })}${month === null ? to : t("basicInfo.trend.stepMonth", { month })} ${t("basicInfo.metrics.winRate")}`,
+    label: `${t("basicInfo.trend.stepFrom", { from })}${month === null ? to : t("basicInfo.trend.stepMonth", { month })}${period.mid ? t("basicInfo.trend.midPickSuffix") : ""} ${t("basicInfo.metrics.winRate")}`,
     items: [...stepsByBoat.keys()]
       .sort((a, b) => a - b)
       .map((boat) => ({
