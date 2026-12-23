@@ -310,7 +310,7 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={() => close()}>✕</button>
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
-        {!preview && !subject && !setStep && isToday && rowDraft && i18n.resolvedLanguage === "ja" && (
+        {!preview && !subject && !setStep && isToday && i18n.resolvedLanguage === "ja" && (
           <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setLeft(set, cards, draft.add)]))} picked={draft.sets.map((x) => x.id)} onPick={pickSet} />
         )}
         {!preview && !subject && !setStep && toastApi && (
