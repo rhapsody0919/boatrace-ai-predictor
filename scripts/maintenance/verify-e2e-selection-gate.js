@@ -8,6 +8,7 @@ import {
   checkE2eSelection,
   expectedShardCount,
   judgeE2eSelection,
+  SHARDS_FILE,
 } from "../lib/e2eSelectionGate.js";
 import { gatherSelectInputs } from "../lib/e2eSelectInputs.js";
 
@@ -108,7 +109,7 @@ check("読めない範囲の記録は止める", () => {
 check("組の数は origin/master の shards.json から", () => {
   const git = () => JSON.stringify({ shards: [{}, {}, {}] });
   assert.equal(expectedShardCount(["src/a.js"], { git }), 3);
-  assert.equal(expectedShardCount(["e2e/shards.json"], { git }), null);
+  assert.equal(expectedShardCount([SHARDS_FILE], { git }), null);
 });
 
 // 読み取りまで通す: 木はメモリの中（gatherSelectInputs に偽の fs を渡す）、artifact は偽の download が返す

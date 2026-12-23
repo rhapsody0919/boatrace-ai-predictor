@@ -14,6 +14,8 @@ import { gatherSelectInputs } from "./e2eSelectInputs.js";
 
 export const E2E_SELECTION_ARTIFACT = "e2e-selection";
 const MAP_ARTIFACT = "e2e-coverage-map";
+/** 組の分け方の正本（e2e-shards.js の SHARDS_PATH と同じファイル） */
+export const SHARDS_FILE = "e2e/shards.json";
 
 const deny = (reason) => ({ decision: "deny", reason });
 
@@ -133,10 +135,10 @@ export function reselect(ci, files, { git, download, inputs }) {
 
 /** origin/master の e2e/shards.json の組の数。PR が分け方を変えるときは比べない（null） */
 export function expectedShardCount(files, { git }) {
-  if (files.includes("e2e/shards.json")) return null;
-  const raw = git(["show", "origin/master:e2e/shards.json"]);
+  if (files.includes(SHARDS_FILE)) return null;
+  const raw = git(["show", `origin/master:${SHARDS_FILE}`]);
   if (raw === null)
-    throw new Error("origin/master の e2e/shards.json を読めない");
+    throw new Error(`origin/master の ${SHARDS_FILE} を読めない`);
   return JSON.parse(raw).shards.length;
 }
 
