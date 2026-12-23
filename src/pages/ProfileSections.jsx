@@ -161,7 +161,7 @@ export function ProfileFeedbackSection() {
           <Link to={localize("/ai-prediction")}>AI予想の仕組みと成績</Link>
         </li>
         <li>
-          <Link to={localize("/accuracy")}>的中の実績</Link>
+          <Link to={localize("/accuracy")}>イン崩れ注意度の実績</Link>
         </li>
       </ul>
     </section>
