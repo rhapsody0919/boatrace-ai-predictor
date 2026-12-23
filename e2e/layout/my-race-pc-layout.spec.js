@@ -1,5 +1,5 @@
 // /my のレースボードの PC 表示（オーナー 2026-12-16「PC表示に最適化できていない。文字が小さい。グラフが横幅を使い切らない。カードの隙間」）。
-// 1200px 以上で、(1) 今節の得点率の図が部品の本体の幅いっぱいに描かれる、(2) 同じ行の部品は高さがそろう、
+// 1200px 以上で、(1) 今節の得点率の図が部品の本体の幅いっぱいに描かれる、(2) 部品は中身の高さで積む（行の高さをそろえて伸ばさない）、
 // (3) 部品の題と札の字が共通の段（題16px 以上・札14px 以上）に乗る、(4) 本体が広い画面を使う（1440px で 1300px 以上）。
 // 録画の日（2026-12-05）の住之江 12R。今節の取得だけを架空の3日分で差し替える（my-race-meet-score.spec.js と同じ作り）
 import { test, expect } from "../fixtures.js";
@@ -31,7 +31,7 @@ async function stubMeet(page) {
   }
 }
 
-test("/my のレースボード: PC で図が幅を使い切り、同じ行の部品の高さがそろい、字が共通の段に乗る", async ({ page }) => {
+test("/my のレースボード: PC で図が幅を使い切り、部品が中身の高さで積まれ、字が共通の段に乗る", async ({ page }) => {
   const width = page.viewportSize().width;
   test.skip(width < 1200, "PC（1200px 以上）の決まり。狭い幅は my-dashboard-layout.spec.js");
   await stubMeet(page);
@@ -47,13 +47,15 @@ test("/my のレースボード: PC で図が幅を使い切り、同じ行の�
   const svgW = (await svg.boundingBox()).width;
   expect(svgW, "図の幅 / 本体の幅").toBeGreaterThanOrEqual(bodyW * 0.95);
 
-  // (2) 同じ行（top が同じ）の部品は高さが同じ
-  const boxes = await page.locator(".my-part").evaluateAll((els) => els.map((el) => {
-    const r = el.getBoundingClientRect();
-    return { top: Math.round(r.top + window.scrollY), height: Math.round(r.height) };
-  }));
-  const rows = Map.groupBy(boxes, (b) => b.top);
-  for (const [top, row] of rows) expect(new Set(row.map((b) => b.height)).size, `行 top=${top} の部品の高さ`).toBe(1);
+  // (2) 部品は中身の高さで積む（オーナー 2026-12-23「部品ごとに中身の高さで積む形（案A）にしてよい」。12/16 の「同じ行の高さがそろう」を置き換え）。
+  // 隣の背の高い部品に合わせて伸びない: 枠の高さが、中の子の高さの合計と枠の余白の和を超えない
+  const stretched = await page.locator(".my-part").evaluateAll((els) => els.map((el) => {
+    const cs = getComputedStyle(el);
+    const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    const content = [...el.children].reduce((sum, c) => sum + c.getBoundingClientRect().height, 0);
+    return { height: Math.round(el.getBoundingClientRect().height), content: Math.round(content + pad) };
+  }).filter((b) => b.height > b.content + 2));
+  expect(stretched, "中身より高く伸びた部品").toEqual([]);
 
   // (3) 字の段
   const px = (sel) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
