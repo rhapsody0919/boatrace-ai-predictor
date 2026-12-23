@@ -44,13 +44,24 @@ for (const [name, m, type] of CASES) {
     assert.ok(lines[0].startsWith("おはようございます。"), "1行目は挨拶で始まる");
     assert.ok(lines[0].length > "おはようございます。".length + 5, "挨拶だけの行にしない");
     const linkAt = lines.indexOf(`👉 ${url}`);
-    assert.ok(linkAt === 1 || linkAt === 2 || linkAt === 3, "リンクは先頭の数行にあり、前置きがない");
+    assert.ok(linkAt === 1 || linkAt === 2, "リンクは2行目（2行目が無い日は1行目の次）で、前置きがない");
     assert.equal(text.split(url).length - 1, 1, "リンクは1回だけ");
     assert.ok(headRows(text) <= HEAD_MAX_ROWS, `折り返し ${headRows(text)} 行`);
     assert.ok(headWidth(text) <= HEAD_MAX_WIDTH, `幅 ${headWidth(text)}`);
     assert.deepEqual(checkMorningPost(text, { url }), []);
   });
 }
+
+test("2行目が無い日（型1でアラートも新人も無い）: 先頭は挨拶＋主役の1文と「👉 URL」の2行で、6行・幅135以内", () => {
+  const m = { ...material(), alerts: [], rookies: [] };
+  const url = urlOf(1);
+  const { text } = buildMorningPost(m, { type: 1, url, venueName });
+  const lines = text.split("\n");
+  assert.ok(lines[0].startsWith("おはようございます。"));
+  assert.equal(lines[1], `👉 ${url}`);
+  assert.ok(headRows(text) <= HEAD_MAX_ROWS && headWidth(text) <= HEAD_MAX_WIDTH);
+  assert.deepEqual(checkMorningPost(text, { url }), []);
+});
 
 test("幅・行数の数え方: 全角1・半角0.5・URL14、折り返しも1行に数える、4行目以降は数えない", () => {
   assert.equal(headWidth("あい\n12\nhttps://x.test/a\n" + "あ".repeat(100)), 2 + 1 + 14);
