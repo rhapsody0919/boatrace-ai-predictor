@@ -13,7 +13,13 @@ test("展示タイム推移の表の注は、会場で出方が違う旨を言�
   await expect(page.locator(".motor-ranking-row").first()).toBeVisible({
     timeout: 15_000,
   });
+  // 長い説明は表の下の1行＋「?」へ移した（オーナー 2026-12-23）。会場差の旨は「?」の中に残る
   const note = page.locator(".motor-condition-container .table-note");
-  await expect(note).toContainText("会場によって出方が違う");
   await expect(note).not.toContainText("調子を崩している");
+  await note.locator(".term-hint__button").click();
+  const hint = page.locator(".term-hint__popover");
+  await expect(hint).toContainText("会場によって出方が違う");
+  await expect(hint).not.toContainText("調子を崩している");
+  // 「活用のポイント」の「悪化＝調子を崩している可能性」の項の下に、会場差の項が画面に出る（tipsAdded）
+  await expect(page.locator(".wt-info-section")).toContainText("展示タイムの上下には会場の違いも混ざる");
 });
