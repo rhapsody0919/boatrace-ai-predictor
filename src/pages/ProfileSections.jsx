@@ -1,164 +1,166 @@
-// プロフィールカード
+import { Link } from "react-router-dom";
+import { useLocalizedPath } from "../hooks/useLocalizedPath";
+import { OPEN_SITE_FEEDBACK_EVENT } from "../components/siteFeedback/openEvent";
+import { OPERATOR_NAME } from "../constants";
+
+// 本文はオーナー確認済みの第3版（2026-12-23）。文を足したり言い換えたりするときはオーナーの確認が要る。
+// 固有名詞はブラウザの翻訳に訳させない
+function Name({ children }) {
+  return <span translate="no">{children}</span>;
+}
+
+const X_URL = "https://x.com/kyouteiboatai";
+
+// ご意見ボックスには URL が無いので、リンクでなくパネルを開くボタンにする（フッターと同じイベント）
+const openFeedback = (e) =>
+  window.dispatchEvent(
+    new CustomEvent(OPEN_SITE_FEEDBACK_EVENT, {
+      detail: { opener: e.currentTarget },
+    }),
+  );
+
+// カードの3行。運営（法人）と開発者（個人）の役を分ける
 export function ProfileCardSection() {
   return (
-    <section className="profile-card-section">
-      <div className="profile-card">
-        <div className="profile-image">
-          <div className="profile-image-placeholder">
-            <span>🚤</span>
-          </div>
-        </div>
-        <div className="profile-info">
-          <h2 className="profile-name">らぷそでぃ</h2>
-          <p className="profile-title">
-            インフラエンジニア / 龍神レーダー開発者
-          </p>
-          <div className="profile-tags">
-            <span className="tag">インフラ構築</span>
-            <span className="tag">AI/機械学習</span>
-            <span className="tag">Python</span>
-            <span className="tag">データ分析</span>
-          </div>
-        </div>
-      </div>
-    </section>
+    <div className="profile-card">
+      <p className="profile-name" translate="no">
+        らぷそでぃ
+      </p>
+      <p className="profile-title">
+        <span className="profile-phrase">
+          <Name>龍神レーダー</Name> 開発者 ／
+        </span>{" "}
+        <span className="profile-phrase">インフラエンジニア</span>
+      </p>
+      <p className="profile-operator">
+        運営: <Name>{OPERATOR_NAME}</Name>
+      </p>
+    </div>
   );
 }
 
-// 自己紹介
-export function ProfileIntroSection() {
+export function ProfileStorySections() {
+  const localize = useLocalizedPath();
+  return (
+    <>
+      <section className="profile-section">
+        <h2>若松の唐揚げは、うまかった</h2>
+        <p>
+          はじめまして。<Name>龍神レーダー</Name>を作っている、
+          <Name>らぷそでぃ</Name>です。
+        </p>
+        <p>
+          ボートレース歴は5年。<Name>ボートレース若松</Name>
+          で食べた唐揚げがおいしかったことを、今もよく覚えています。
+        </p>
+        <p>舟券のほうは、最初の1年で50万円負けました。</p>
+        <p>
+          公式サイトには数字がたくさんあります。ただ、私には数字の並びだけでは、どこを見ればいいのかが分かりませんでした。自信が持てず、迷うばかりで、予想が楽しくなかったのです。
+        </p>
+      </section>
+
+      <section className="profile-section">
+        <h2>
+          <span className="profile-phrase">本業はエンジニア。</span>
+          <span className="profile-phrase">なら作ろう</span>
+        </h2>
+        <p>
+          本業はインフラエンジニアです。見て分かる形が欲しいなら、自分で作ろうと思いました。
+        </p>
+        <p>
+          選手の調子やモーターの成績は、上がっているのか、下がっているのか。今の数字だけでなく、その流れをグラフで追えるようにしています。
+        </p>
+        <p>
+          AI の予想も載せています。仕組みと成績は、外れも含めて「
+          <Link to={localize("/ai-prediction")}>AI予想の仕組みと成績</Link>
+          」で公開しています。あなたが考えるときの材料のひとつにしてください。
+        </p>
+      </section>
+
+      <section className="profile-section">
+        <h2>要望には、なるべく応えます</h2>
+        <p>
+          私はエンジニアなので、「これが欲しい」「ここが使いにくい」は、自分の手で形にできます。
+        </p>
+        <p>
+          {/* 右下のボタンはスマホで下へ読む間は隠れるので、本文の語からも開けるようにする */}
+          画面の右下の「
+          <button
+            type="button"
+            className="profile-inline"
+            onClick={openFeedback}
+          >
+            ご意見
+          </button>
+          」から、登録もログインもなしで送れます。「出走表にモーターの直近の成績も並べてほしい」。このくらいの一言で十分です。届いた声は、作っている私も読んでいます。
+        </p>
+        <p>
+          全部を作れるとは限りません。ご意見ボックスは名前が届かない仕組みなので、個別のお返事もできません。お返事が必要なご用件は、
+          <Link to={localize("/contact")}>お問い合わせページ</Link>
+          からご連絡ください。
+        </p>
+        <ul>
+          <li>無料です。登録も要りません。</li>
+          <li>割合には、できるだけ件数と期間を添えます。</li>
+          <li>
+            予想やデータは、結果を保証するものではありません。納得して予想するための材料です。
+          </li>
+        </ul>
+      </section>
+
+      <section className="profile-section">
+        <h2>レース場に行きたくなるまで</h2>
+        <p>
+          気になる選手ができる。その新人の次の走りが待ち遠しくなる。そして、レース場に行ってみたくなる。数字を見ることが、そこまでつながるサイトにしたいと考えています。
+        </p>
+        <p>
+          私にとっての若松の唐揚げのような思い出が、あなたにも一つできたらうれしいです。ボートレースを好きな人が増えて、業界が盛り上がる。その力になれたらと思っています。
+        </p>
+      </section>
+
+      <section className="profile-section">
+        <h2>データの出どころ</h2>
+        <p>
+          ボートレース公式サイトで公表の出走表・結果をもとに、当サイトが集計しています。
+        </p>
+      </section>
+    </>
+  );
+}
+
+export function ProfileFeedbackSection() {
+  const localize = useLocalizedPath();
   return (
     <section className="profile-section">
-      <h2>自己紹介</h2>
+      <h2>ご意見・ご要望</h2>
       <p>
-        はじめまして、らぷそでぃです。普段はインフラエンジニアとして、サーバー構築やクラウド環境の設計・運用を担当しています。
+        ほしい機能、直してほしい所、気づいた誤りは、ご意見ボックスか X
+        で聞かせてください。
       </p>
-      <p>
-        ボートレースとの出会いは5年前。最初は「ギャンブルなんて」と思っていましたが、データを分析すればするほど「これは運ではなく、確率と統計の世界だ」と気づきました。エンジニアの性分で「じゃあAIに予想させたらどうなる？」と思い立ち、龍神レーダーの開発を始めました。
-      </p>
-    </section>
-  );
-}
-
-// なぜ龍神レーダーを作ったか
-export function ProfileStorySection() {
-  return (
-    <section className="profile-section">
-      <h2>なぜ龍神レーダーを作ったか</h2>
-      <div className="story-timeline">
-        <div className="story-item">
-          <div className="story-icon">💸</div>
-          <div className="story-content">
-            <h3>きっかけ：50万円の大負け</h3>
-            <p>
-              ボートレースを始めて1年目、「なんとなく」で買い続けた結果、気づけば50万円の損失。通帳を見て愕然としました。「このままじゃダメだ」と思い、過去のレースデータを分析し始めたのが全ての始まりです。
-            </p>
-          </div>
-        </div>
-        <div className="story-item">
-          <div className="story-icon">💡</div>
-          <div className="story-content">
-            <h3>開発の動機：高額予想サイトへの怒り</h3>
-            <p>
-              藁にもすがる思いで月額3万円の予想サイトに登録。結果は惨敗。「プロの予想」を謳いながら、根拠も透明性もない。怒りを通り越して呆れました。「だったら自分で作ってやる」——その一心でAI開発を始めました。
-            </p>
-          </div>
-        </div>
-        <div className="story-item">
-          <div className="story-icon">🎁</div>
-          <div className="story-content">
-            <h3>目指していること：完全無料で本物を届ける</h3>
-            <p>
-              高額な予想情報に騙される人を一人でも減らしたい。だから龍神レーダーは完全無料。的中率も回収率も全て公開。「無料だから適当」ではなく、「無料でも本物」を証明し続けます。
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// 失敗談・学び
-export function ProfileLessonsSection() {
-  return (
-    <section className="profile-section">
-      <h2>開発で苦労したこと</h2>
-      <div className="lessons-grid">
-        <div className="lesson-card">
-          <div className="lesson-icon">😱</div>
-          <h3>最初のモデルは的中率15%</h3>
-          <p>
-            「AIなら余裕で当たるでしょ」と思って作った最初のモデル。的中率はまさかの15%。ランダムに選んだ方がマシなレベルでした。現実の厳しさを思い知らされました。
-          </p>
-        </div>
-        <div className="lesson-card">
-          <div className="lesson-icon">🔧</div>
-          <h3>精度向上との終わりなき戦い</h3>
-          <p>
-            モデルの精度を1%上げるのに1ヶ月かかることもザラ。特徴量の選定、ハイパーパラメータの調整、過学習との戦い...。今も毎日改善を続けています。
-          </p>
-        </div>
-        <div className="lesson-card">
-          <div className="lesson-icon">📊</div>
-          <h3>データ収集の地獄</h3>
-          <p>
-            選手・モーター・展示・スタート・水面のデータを収集・整理する作業は想像以上に過酷でした。スクレイピング、データクレンジング、欠損値処理...。華やかなAI開発の裏側は地道な作業の連続です。
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// 経歴・スキル
-export function ProfileExperienceSection() {
-  return (
-    <section className="profile-section">
-      <h2>経歴・スキル</h2>
-      <div className="experience-list">
-        <div className="experience-item">
-          <div className="experience-period">5年</div>
-          <div className="experience-content">
-            <h3>インフラエンジニア</h3>
-            <p>
-              サーバー構築、クラウド環境設計・運用、自動化ツール開発など。大規模システムの安定稼働を支えてきた経験が、龍神レーダーの安定運用に活きています。
-            </p>
-          </div>
-        </div>
-        <div className="experience-item">
-          <div className="experience-period">2025年〜</div>
-          <div className="experience-content">
-            <h3>龍神レーダー開発・運営</h3>
-            <p>
-              機械学習モデルの開発、Webサービスの構築・運用。毎日のデータ更新と予想生成を自動化し、24時間365日稼働するシステムを構築。
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// SNS・連絡先
-export function ProfileSocialSection() {
-  return (
-    <section className="profile-section">
-      <h2>SNS・お問い合わせ</h2>
-      <div className="social-links">
-        <a
-          href="https://x.com/kyouteiboatai"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="social-link twitter"
-        >
-          <span className="social-icon">𝕏</span>
-          <span>X (Twitter)</span>
-        </a>
-      </div>
-      <p className="contact-note">
-        ご質問やフィードバックは<a href="/contact">お問い合わせページ</a>
-        またはXのDMからお気軽にどうぞ。
-      </p>
+      <button type="button" className="profile-feedback" onClick={openFeedback}>
+        ご意見ボックスを開く
+      </button>
+      <ul className="profile-links">
+        <li>
+          <a href={X_URL} target="_blank" rel="noopener noreferrer">
+            X
+          </a>
+        </li>
+        <li>
+          <Link to={localize("/contact")}>お問い合わせ</Link>
+        </li>
+        <li>
+          <Link to={localize("/about")}>
+            <Name>龍神レーダー</Name>について
+          </Link>
+        </li>
+        <li>
+          <Link to={localize("/ai-prediction")}>AI予想の仕組みと成績</Link>
+        </li>
+        <li>
+          <Link to={localize("/accuracy")}>的中の実績</Link>
+        </li>
+      </ul>
     </section>
   );
 }
