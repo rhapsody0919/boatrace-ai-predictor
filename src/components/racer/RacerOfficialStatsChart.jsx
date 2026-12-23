@@ -18,9 +18,6 @@ const PAD = { l: 34, r: 12, t: 26, b: 42 };
 // 期の札の最小の間隔（px）。2段目の「25年11月〜」が約56px
 const LABEL_GAP = 70;
 
-// 狭い幅の「今期」の札の幅（px、10〜11px の字で2字）
-const NARROW_MID_LABEL_W = 24;
-
 // 「2025年後期」→「25後」
 const shortLabel = (label) =>
   label.replace(/^\d{2}(\d{2})年(前|後)期$/, "$1$2");
@@ -134,20 +131,17 @@ function touchPick(e, W, last, cw, setPick) {
 // 横軸の札: 公式の呼び名（「25後」）と、その下に成績を集め始めた月。枠の隣の期には月を出さない
 // （枠の下に別の期の月が来て、今の級をその月からの成績で決めたように読めた。ファン評価 2026-12-02）
 function PeriodTicks({ chartData, labeled, inUseIndex, n, x0, cw, W, hasMid }) {
-  // 列が狭い（約16px）と、最後の公式の期の札と右隣の「今期」の札が重なる。そのときは今期の札を右端に右寄せし、
-  // 最後の公式の期の札はその左に右寄せで並べる（「27前」を消さず、真下に「今期」が来て同じ列に読めるのも避ける）
-  const nudge = hasMid && cw < 30;
   return (
     <>
     {chartData.map((d, i) =>
       labeled(i) ? (
         <text
           key={d.label}
-          x={nudge && i === n - 1 ? W - PAD.r - NARROW_MID_LABEL_W - 3 : x0(i) + cw / 2}
+          x={x0(i) + cw / 2}
           y={H - PAD.b + 16}
           data-label={d.label}
           className={`trc-tick rps-period${i === n - 1 ? " rps-latest" : ""}`}
-          textAnchor={nudge && i === n - 1 ? "end" : "middle"}
+          textAnchor="middle"
         >
           {shortLabel(d.label)}
         </text>
@@ -213,7 +207,7 @@ function MidSteps({ mids, prev, metric, n, x0, cw, y, domain, W }) {
         )}
         <rect x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
         <path d={`M${x0(i)},${vy} L${x0(i) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
-        <text x={cw < 30 && k === mids.length - 1 ? W - PAD.r : tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + 16} className="trc-tick rps-period" textAnchor={cw < 30 && k === mids.length - 1 ? "end" : "middle"}>{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
+        <text x={cw < 30 && k === mids.length - 1 ? W - 1 : tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + 16} className="trc-tick rps-period" textAnchor={cw < 30 && k === mids.length - 1 ? "end" : "middle"}>{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
       </g>
     );
   });
