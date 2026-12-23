@@ -131,10 +131,12 @@ function touchPick(e, W, last, cw, setPick) {
 // 横軸の札: 公式の呼び名（「25後」）と、その下に成績を集め始めた月。枠の隣の期には月を出さない
 // （枠の下に別の期の月が来て、今の級をその月からの成績で決めたように読めた。ファン評価 2026-12-02）
 function PeriodTicks({ chartData, labeled, inUseIndex, n, x0, cw, W, hasMid }) {
+  // 列が狭い（約16px）と、最後の公式の期の札と右隣の「今期」の札が重なるので、そのときは今期の札だけにする
+  const hideLast = hasMid && cw < 30;
   return (
     <>
     {chartData.map((d, i) =>
-      labeled(i) ? (
+      labeled(i) && !(hideLast && i === n - 1) ? (
         <text
           key={d.label}
           x={x0(i) + cw / 2}
@@ -203,11 +205,11 @@ function MidSteps({ mids, prev, metric, n, x0, cw, y, domain, W }) {
     return (
       <g key={mid.start} data-testid="rps-mid">
         {start != null && (
-          <path d={`M${x0(i)},${start} L${x0(i)},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={1.5} strokeDasharray="1 3" strokeLinecap="round" />
+          <path d={`M${x0(i)},${start} L${x0(i)},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={1} strokeOpacity={0.6} strokeDasharray="1 3" strokeLinecap="round" />
         )}
         <rect x={x0(i)} y={PAD.t} width={cw} height={H - PAD.t - PAD.b} fill="none" stroke="var(--text-secondary)" strokeDasharray="2 2" />
         <path d={`M${x0(i)},${vy} L${x0(i) + cw},${vy}`} fill="none" stroke="var(--text-secondary)" strokeWidth={2.5} strokeDasharray="5 3" />
-        <text x={tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + 31} className="trc-tick" textAnchor="middle" fontSize={10}>{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
+        <text x={tickX(x0(i) + cw / 2, 20, W)} y={H - PAD.b + 16} className="trc-tick rps-period" textAnchor="middle">{mid.current ? (cw < 56 ? "今期" : "今期（途中）") : "前の期"}</text>
       </g>
     );
   });
@@ -238,7 +240,7 @@ function MidHit({ i, x0, cw, pick, setPick }) {
 function MidValueLines({ mids, metric, domain }) {
   return mids.map((mid) => (
     <p key={mid.start} className="rps-mid-value" data-testid="rps-mid-value" style={{ margin: "0 0 2px", fontSize: "var(--font-size-xs)", color: "var(--text-secondary)" }}>
-      {`${mid.current ? `今期（${mid.from}${mid.to}まで）` : `前の期（${mid.from}${mid.to}、公式は未取り込み）`}: ${metric.name} ${metric.fmt(mid.values[metric.key])}（${mid.starts}走中）${outOfAxis(mid.values[metric.key], domain) ? "。図の範囲の外なので、点線は端に置いています" : ""}`}
+      {`${mid.current ? `今期（${mid.from}${mid.to}まで）` : `前の期（${mid.from}${mid.to}、公式の値の反映待ち）`}: ${metric.name} ${metric.fmt(mid.values[metric.key])}（${mid.starts}走）${outOfAxis(mid.values[metric.key], domain) ? "。図の範囲の外なので、点線は端に置いています" : ""}`}
     </p>
   ));
 }

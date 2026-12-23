@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.js";
 /**
  * 期ごとの推移の右端に、当サイトの記録から集計した半年を足すこと（オーナー 2026-12-23「今期を含む推移も、点線で」）。
  * - 公式が直前の半年（11/1 の前の 5/1〜10/31）をまだ取り込んでいないときは、その半年と今期の2つの点線の段を出す
- * - 見出しの行に今期は「12/5まで」（録画の日付）と走数、前の期は「公式は未取り込み」を書く
+ * - 見出しの行に今期は「前日まで」（集計は毎晩。録画の時計 12/5 なら 12/4）と走数、前の期は「公式の値の反映待ち」を書く
  * - 図の下は1行で、長い説明は「?」へ移した
  * 公式の期別成績は見本の行（racer_id 3941 の5期、最後が 2026-04-30 まで）、racer_term_stats は見本の件数を返す
  */
@@ -32,8 +32,8 @@ test("公式が直前の半年を取り込む前は、その半年と今期を�
   const part = page.locator(".my-part").first();
   await expect(part.getByTestId("rps-mid")).toHaveCount(2, { timeout: 90000 });
   const lines = part.getByTestId("rps-mid-value");
-  await expect(lines.nth(0)).toContainText(/^前の期（26年5月〜10月、公式は未取り込み）: 勝率 7\.50（30走中）/);
-  await expect(lines.nth(1)).toContainText(/^今期（26年11月〜\d{1,2}\/\d{1,2}まで）: 勝率 6\.70（20走中）/);
+  await expect(lines.nth(0)).toContainText(/^前の期（26年5月〜10月、公式の値の反映待ち）: 勝率 7\.50（30走）/);
+  await expect(lines.nth(1)).toContainText(/^今期（26年11月〜\d{1,2}\/\d{1,2}まで）: 勝率 6\.70（20走）/);
   // 図の下は1行（「1本の段が半年分の成績…」の長い文を出しっぱなしにしない）＋「?」
   const note = part.locator(".racer-official-note");
   await expect(note).toContainText("右端の点線は当サイトの記録からの集計で、公式の値ではありません。");

@@ -6,6 +6,7 @@ import RacerOfficialStatsChart from "./RacerOfficialStatsChart";
 import { TREND_METRICS, metricOf, trendAxis } from "./RacerOfficialStatsLogic";
 import { officialPeriodOf } from "../../pure/basicInfoStatsPeriodMeet.js";
 import { getTodayJST } from "../../utils/dateUtils";
+import { getDaysAgoJST } from "../../pure/jstDate.js";
 import { getRacerTermStats } from "../../services/racerQueries7.js";
 import { termChartValues, termsAfterOfficial } from "../../pure/racerTermProgress.js";
 
@@ -115,6 +116,11 @@ const CHIP_ON = { ...CHIP, background: "var(--brand-accent-primary)", borderColo
 // 公式の最後の期より後ろの半年（今期の途中、と公式が未取り込みの直前の半年）の値。
 // 失敗は図を止めず、段の代わりに1行で知らせる（「データなし」に化けさせない）
 const dayLabel = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+// 集計は毎晩（racer_term_stats の更新）なので、日中は前日までの値。今期の初日の当日だけは今日を出す
+const lastDay = (start, today) => {
+  const yesterday = getDaysAgoJST(1);
+  return yesterday >= start ? yesterday : today;
+};
 const monthsOf = (start) => {
   const [y, m] = start.split("-").map(Number);
   return { from: `${String(y).slice(2)}年${m}月〜`, to: m === 5 ? "10月" : "4月" };
@@ -133,7 +139,7 @@ function useTermMid(racerId, lastRange) {
         if (cancelled) return;
         const mids = terms.map((t, i) => {
           const v = termChartValues(all[i]);
-          return v && { ...v, start: t.start, current: t.current, ...(t.current ? { from: monthsOf(t.start).from, to: dayLabel(today) } : monthsOf(t.start)) };
+          return v && { ...v, start: t.start, current: t.current, ...(t.current ? { from: monthsOf(t.start).from, to: dayLabel(lastDay(t.start, today)) } : monthsOf(t.start)) };
         });
         setLoad({ key, mids });
       })

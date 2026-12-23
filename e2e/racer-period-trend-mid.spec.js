@@ -22,17 +22,17 @@ test("今期の途中を右端の点線の段で出し、1着率は件数から�
   await page.goto("/racer/3941");
   const chart = chartOf(page);
   await expect(chart.getByTestId("rps-mid")).toBeAttached({ timeout: 30000 });
-  await expect(chart.getByTestId("rps-mid")).toContainText("今期（途中）");
+  await expect(chart.getByTestId("rps-mid")).toContainText("今期");  // 狭い幅は「今期」、広い幅は「今期（途中）」
   // 長い説明は「?」へ移した（図の下は1行）
   await expect(chart.locator(".racer-official-note")).toContainText("右端の点線は当サイトの記録からの集計で、公式の値ではありません");
-  // 走数の少ない値は灰の字で「（N走中）」を添える
+  // 走数の少ない値は灰の字で「（N走）」を添える
   // 値は図の上の1行（図の中に札を置くと公式の段に重なった）
-  await expect(chart.getByTestId("rps-mid-value")).toContainText(/^今期（\d{2}年\d{1,2}月〜\d{1,2}\/\d{1,2}まで）: 勝率 4\.80（15走中）/);
+  await expect(chart.getByTestId("rps-mid-value")).toContainText(/^今期（\d{2}年\d{1,2}月〜\d{1,2}\/\d{1,2}まで）: 勝率 4\.80（15走）/);
   // 4.80 は公式の期で決めた縦軸の外（3941 は 6〜10）なので、破線を端に置いたと断る
   await expect(chart.getByTestId("rps-mid-value")).toContainText("図の範囲の外なので、点線は端に置いています");
 
   await chart.locator('button[data-metric="firstRate"]').click();
-  await expect(chart.getByTestId("rps-mid-value")).toContainText("1着率 13.3%（15走中）");
+  await expect(chart.getByTestId("rps-mid-value")).toContainText("1着率 13.3%（15走）");
   await expect(chart.getByTestId("rps-mid-value")).not.toContainText("図の範囲の外");
   // 集計中の段を押すと、その値と走数の吹き出し（隣の公式の期を拾わない）
   await chart.locator(".rps-mid-hit").click();
