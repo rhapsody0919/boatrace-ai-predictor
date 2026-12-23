@@ -201,7 +201,9 @@ function MyRaceHeader({ raceId }) {
 const ADD_GROUPS = [
   // 出走表は直前の情報でないので、まとまりを分けて頭に置く（ファン評価 12/19 P3、取りまとめ 12/19 案 b）
   { key: "entry", cards: ["myRace.entryTable"] },
-  { key: "before", cards: ["myRace.before", "myRace.before.start", "myRace.before.water", "myRace.recent10", "myRace.pit.report"] },
+  // 「直前・直近」の段は、締切前に出る展示等（直前）と、直近10走の着順（直近）に分ける（オーナー 2026-12-23）
+  { key: "pre", cards: ["myRace.before", "myRace.before.start", "myRace.before.water", "myRace.pit.report"] },
+  { key: "recent", cards: ["myRace.recent10"] },
   { key: "period", cards: ["myRace.period.trend", "myRace.period.winRate", "myRace.period.top2Rate", "myRace.period.top3Rate", "myRace.period.avgSt"] },
   { key: "meet", cards: ["myRace.meet.score", "myRace.meet.st", "myRace.meet.rank"] },
   { key: "motor", cards: ["myRace.motor.trend", "myRace.motor.top2Rate", "myRace.motor.top3Rate"] },

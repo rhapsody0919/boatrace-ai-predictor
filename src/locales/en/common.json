@@ -5753,6 +5753,8 @@
         "entry": "Race card",
         "odds": "View odds",
         "before": "Pre-race & recent",
+        "pre": "Pre-race",
+        "recent": "Recent",
         "period": "Racer by term",
         "meet": "This meet",
         "motor": "Motor",
