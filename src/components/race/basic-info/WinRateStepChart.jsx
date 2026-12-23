@@ -54,7 +54,8 @@ function MidPaths({ boat, selected, w, midFlat, midRise }) {
     <g data-testid="rwm-mid" opacity={selected ? 1 : 0.7}>
       {(boat === 1 || boat === 2) && <path className="trc-halo" d={midFlat} fill="none" strokeWidth={halo} strokeDasharray="5 3" />}
       {boat === 1 && selected && (
-        <path className="trc-halo" d={midRise} fill="none" strokeWidth={halo} strokeDasharray="1 3" strokeLinecap="round" />
+        // 縦は細い点線のまま縁を付ける。縁の幅を halo にすると、丸い端で点が周期（4px）を超えて太い柱に見える（visual-designer 12/23 P1）
+        <path className="trc-halo" d={midRise} fill="none" strokeWidth={2.4} strokeDasharray="1 3" strokeLinecap="round" />
       )}
       <path className="trc-stroke" d={midRise} fill="none" strokeWidth={selected ? 1.2 : 0.8} strokeDasharray="1 3" strokeLinecap="round" />
       <path className="trc-stroke" d={midFlat} fill="none" strokeWidth={w} strokeDasharray="5 3" />
@@ -276,7 +277,7 @@ export default function WinRateStepChart({
     <TrendPickFrame
       xs={xs}
       width={W}
-      resetKey={periods.length}
+      resetKey={periods.at(-1)?.calcFrom ?? periods.length}
       ariaLabel={t("basicInfo.trend.winRateTitle")}
       rowOf={rowOf}
     >

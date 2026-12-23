@@ -32,7 +32,7 @@ async function routeStats(page, { dropLatest = false } = {}) {
     return route.fulfill({
       json: ids.map((id, n) => ({
         racer_id: id, race_grade: "ippan", is_final: false,
-        p1: 1 + (n % 3), p2: 2, p3: 2, p4: 2, p5: 2, p6: 2, f: 0, l0: 0, l1: 0, k0: 0, k1: 0, s0: 0, s1: 0, s2: 0,
+        p1: 1 + n, p2: 2, p3: 2, p4: 2, p5: 2, p6: 2, f: 0, l0: 0, l1: 0, k0: 0, k1: 0, s0: 0, s1: 0, s2: 0,
       })),
     });
   });
