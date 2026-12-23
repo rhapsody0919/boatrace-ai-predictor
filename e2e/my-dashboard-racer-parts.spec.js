@@ -40,6 +40,7 @@ test("☆の選手から近況ニュースを足せる", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: /近況ニュース/ }).click();
   await dialog.getByRole("button", { name: /4320/ }).click();
+  await dialog.getByRole("button", { name: "決定" }).click(); // 足すも下書き→決定（2026-12-22）
   await expect(page.locator(".my-part__title h2").last()).toHaveText("近況ニュース");
 });
 

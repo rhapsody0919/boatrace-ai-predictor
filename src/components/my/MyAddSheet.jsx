@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
 import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
@@ -11,7 +10,7 @@ import { trackEvent } from "../../utils/analytics.js";
 import { repackByOrder } from "../../pure/layoutRepack.js";
 import { MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE } from "../../pure/myRaceParts.js";
-import { getAllRacersLite } from "../../services/racerQueries.js";
+import { Check, SubjectList } from "./MyAddSubjectList.jsx";
 import "./MyAddSheet.css";
 
 /**
@@ -153,77 +152,6 @@ function DraftBar({ items, catalog, scene, draft, setDraft, onClose, onAdded, to
   );
 }
 
-const ALL_VENUES = Array.from({ length: 24 }, (_, i) => i + 1);
-
-/**
- * ☆の選手・会場から主語を選ぶ一覧。もう置いてある主語は「✓ 入っている」。選手の☆0 は案内とリンク。
- * 会場は☆を先に、その下の「ほかの会場」で24会場のどれでも選べる（☆0 の人も足せる。オーナー 2026-12-04 案A）
- */
-function SubjectList({ card, items, onAdd, onBack }) {
-  const { t } = useTranslation();
-  const { racers, venues } = useFavorites();
-  const [names, setNames] = useState(null);
-  const isRacer = SUBJECT[card] === "racer";
-  useEffect(() => {
-    if (!isRacer) return;
-    getAllRacersLite().then(
-      (list) => setNames(new Map(list.map((r) => [r.racer_id, r.name?.replace(/[\s\u3000]+/g, " ")]))),
-      (error) => console.error("選手名の取得に失敗:", error),
-    );
-  }, [isRacer]);
-  const ids = isRacer ? racers : venues;
-  const others = isRacer ? [] : ALL_VENUES.filter((code) => !venues.includes(code));
-  const paramOf = (id) => (isRacer ? { racerId: id } : { venueCode: id });
-  const has = (id) => items.some((it) => it.card === card && (isRacer ? it.params?.racerId === id : it.params?.venueCode === id));
-  // 名前が取れない間・取れなかったときも、/my の部品と同じ「登録番号 N」で誰かを示す（ファン評価 T4c-2 P2）
-  const racerLabel = (id) => (names?.get(id) ? `${names.get(id)}（${id}）` : t("myBoard.racerIdOnly", { racerId: id }));
-  const label = (id) => (isRacer ? racerLabel(id) : t(`venues.${id}`));
-  const row = (id) => (
-    <button key={id} type="button" disabled={has(id)}
-      className={`my-add-sheet__opt my-add-sheet__opt--subject${isRacer ? "" : " my-add-sheet__opt--venue"}`}
-      onClick={() => onAdd({ card, params: paramOf(id) })}>
-      <span translate="no">{label(id)}</span>
-      <span className="my-add-sheet__state">{t(has(id) ? "myBoard.add.has" : "myBoard.add.add")}</span>
-    </button>
-  );
-  return (
-    <section>
-      <button type="button" className="my-add-sheet__back" onClick={onBack}>{t("myBoard.add.back")}</button>
-      <h4 className="my-add-sheet__group">{t(`myBoard.parts.${keyOf(card)}`)}</h4>
-      {isRacer && ids.length === 0 && (
-        <p className="my-add-sheet__hint">
-          {t("myBoard.add.noFavRacers")} <Link to="/racers">{t("myBoard.add.findRacers")}</Link>
-        </p>
-      )}
-      {isRacer && ids.map(row)}
-      {/* 会場は格子に並べる（縦一列だと 375px で24会場に約2画面半かかった）。☆の段には「☆の会場」の見出し */}
-      {!isRacer && ids.length > 0 && (
-        <>
-          <h4 className="my-add-sheet__group">{t("myBoard.add.group.venues")}</h4>
-          <div className="my-add-sheet__venue-grid">{ids.map(row)}</div>
-        </>
-      )}
-      {others.length > 0 && (
-        <>
-          {ids.length > 0 && <h4 className="my-add-sheet__group">{t("myBoard.add.otherVenues")}</h4>}
-          <div className="my-add-sheet__venue-grid">{others.map(row)}</div>
-        </>
-      )}
-    </section>
-  );
-}
-
-/** 足す予定のチェック（22px の箱を44pxの押す所の中に置く）。入っている行・主語の要る行は箱を出さず、空の場所だけ残す */
-function Check({ on, none, name, onToggle }) {
-  if (none) return <span className="my-add-sheet__chk" />;
-  return (
-    <label className="my-add-sheet__chk">
-      <input type="checkbox" className="my-add-sheet__sr" aria-label={name} checked={on} onChange={onToggle} />
-      <b>{on ? "✓" : ""}</b>
-    </label>
-  );
-}
-
 function Option({ card, has, picked, draftRow, onPick, onToggle, kind, children }) {
   const { t } = useTranslation();
   const name = t(kind.name(card));
@@ -360,7 +288,7 @@ export default function MyAddSheet({ items, onAdd, onAdded, onClose, toastApi, i
         {!subject && toastApi && (
           <BoardDraft items={items} kind={kind} catalog={catalog} draft={draft} setDraft={setDraft} />
         )}
-        {subject && <SubjectList card={subject} items={items} onAdd={add} onBack={() => setSubject(null)} />}
+        {subject && <SubjectList card={subject} items={items} isPicked={isPicked} onToggle={pickItems} onBack={() => setSubject(null)} />}
         {!subject && shown.map((g) => {
           const bulk = g.cards.filter((c) => !SUBJECT[c] && c !== "race.pins" && !cards.has(c)).map((c) => ({ card: c })); // 「すべて選ぶ」は主語の要る部品・気になるレース・入っている部品を除く
           return (
