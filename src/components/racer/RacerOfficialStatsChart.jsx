@@ -137,7 +137,8 @@ function PeriodTicks({ chartData, labeled, inUseIndex, n, x0, cw, W, hasMid }) {
       labeled(i) ? (
         <text
           key={d.label}
-          x={x0(i) + cw / 2}
+          // 狭い幅は右隣の「今期」の札（右端に右寄せ）と1語に読めないよう、自分の列の中で左へ3px寄せる
+          x={x0(i) + cw / 2 - (hasMid && cw < 30 && i === n - 1 ? 3 : 0)}
           y={H - PAD.b + 16}
           data-label={d.label}
           className={`trc-tick rps-period${i === n - 1 ? " rps-latest" : ""}`}
