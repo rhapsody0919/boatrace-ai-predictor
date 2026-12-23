@@ -12,7 +12,7 @@ const LOCKED = new Set(["newer", "broken"]);
 
 /**
  * レース詳細のタブの上の「＋気になる」（spec §4・screens §4、今日のレースだけ）。押すと気になるレース（race.pins）に足す・外す。
- * 新しい版・壊れた保存では上書きせず「/my を開いて直す」と知らせる。レース詳細へは RacePinRow（公開の旗・ja・今日のレースで出す）が差し込む
+ * 新しい版・壊れた保存では上書きせず「/my を開いて直す」と知らせる。レース詳細へは RaceDetailHeading の戻るの行（公開の旗・ja・今日のレースで出す）が差し込む
  */
 export default function RacePinButton({ raceId }) {
   const { t } = useTranslation();
