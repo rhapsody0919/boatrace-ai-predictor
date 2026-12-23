@@ -301,7 +301,8 @@ function masterE2eScope(pr, files) {
         "（外すだけでない、または gh api で PR の分岐元と先頭の設定を読めない）。外すだけの変更で、読み取りの一時的な失敗なら、もう一度マージを試してください。",
     };
   } catch {
-    return { scope: "full" };
+    // 一覧を読めずに倒した full。組の数・⊆ の確かめ（checkE2eSelection）は掛けない（judgeE2eScope は掛かる）
+    return { scope: "full", unread: true };
   }
 }
 
@@ -459,7 +460,7 @@ function checkGate(pr, files, byGithub, ownerApproved) {
   const scope = judgeE2eScope(pr, master.scope, checks, master.note);
   if (scope) respond(scope.decision, scope.reason);
   // 全部流すべき差分: 組の数がそろうか、CI が絞ったなら選び直した spec を全部流したか（ADR-0100・e2e-selected-scope 設計 2.2）
-  if (master.scope === "full") {
+  if (master.scope === "full" && !master.unread) {
     const io = guardIo({ gh, git: gitIn, root: repoRoot });
     const selection = checkE2eSelection(pr, files, checks, io);
     if (selection) respond(selection.decision, selection.reason);
