@@ -48,6 +48,16 @@ test.describe("運営者と開発者のページ", () => {
     }
   });
 
+  test("要望の節に、声を受けて直した例が出る", async ({ page }) => {
+    await expect(
+      page.locator(".profile-section p", {
+        hasText: "出走表の「想定進入」が展示のコースを反映するように直しました",
+      }),
+    ).toHaveText(
+      "実際に、展示で進入が変わったレースについての声をきっかけに調べ直し、出走表の「想定進入」が展示のコースを反映するように直しました。届いた声は、作っている私も読んでいます。",
+    );
+  });
+
   test("ご意見ボックスを開くボタンでパネルが開く", async ({ page }) => {
     await page.getByRole("button", { name: "ご意見ボックスを開く" }).click();
     await expect(page.locator(".site-fb-panel")).toBeVisible();
