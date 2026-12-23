@@ -7,7 +7,8 @@
  * 束の上の行（モジュールの評価）が全モジュールに当たる。そこで次の2つだけを数える。
  *   - 束の上の関数（最初の範囲が束の頭から終わりまで）は除く
  *   - 数が1以上の関数の、最初の範囲の startOffset だけを src へ戻す（関数の中の分岐の範囲は使わない）
- * CSS は数えない（選別では「共通」として全件に倒すので要らない）。
+ * 訳のキーと CSS のファイルは、網羅のビルドが記録した分を spec ごとの和として別に載せる（i18nKeys・cssFiles、
+ * scripts/lib/e2eCoverageBuild.js、docs/design/e2e-selected-scope/design.md 8章）。選別に使うのは段 A3 から。
  */
 import path from "node:path";
 import { originalPositionFor } from "@jridgewell/trace-mapping";
@@ -114,9 +115,14 @@ export function parseCoverageRows(texts) {
             `coverage の jsonl が読めない（${i + 1} 個目のファイルの ${n + 1} 行目）: ${error.message}`,
           );
         }
-        if (typeof row.spec !== "string" || !Array.isArray(row.files)) {
+        const optional = [row.i18nKeys, row.cssFiles];
+        if (
+          typeof row.spec !== "string" ||
+          !Array.isArray(row.files) ||
+          optional.some((v) => v !== undefined && !Array.isArray(v))
+        ) {
           throw new Error(
-            `coverage の行の形が違う（${i + 1} 個目のファイルの ${n + 1} 行目）: spec と files が要る`,
+            `coverage の行の形が違う（${i + 1} 個目のファイルの ${n + 1} 行目）: spec と files が要る（i18nKeys・cssFiles は配列か無し）`,
           );
         }
         rows.push(row);
@@ -159,12 +165,25 @@ export function createsOwnContext(specText) {
  *           generatedAt: string, sha: string }} input
  */
 export function buildCoverageMap({ rows, specs, specTexts, generatedAt, sha }) {
-  const union = new Map();
-  for (const row of rows) {
-    const set = union.get(row.spec) ?? new Set();
-    for (const f of row.files) set.add(f);
-    union.set(row.spec, set);
-  }
+  const unionOf = (field) => {
+    const union = new Map();
+    for (const row of rows) {
+      const set = union.get(row.spec) ?? new Set();
+      for (const f of row[field] ?? []) set.add(f);
+      union.set(row.spec, set);
+    }
+    return union;
+  };
+  const union = unionOf("files");
+  // 訳のキー・CSS は記録が空の spec を載せない（載らない spec を A3 は「何にも依らない」と読まず full に倒す）
+  const sideTable = (field) => {
+    const out = {};
+    for (const [spec, set] of [...unionOf(field)].sort(([x], [y]) =>
+      x < y ? -1 : 1,
+    ))
+      if (set.size > 0 && specs.includes(spec)) out[spec] = [...set].sort();
+    return out;
+  };
   const outSpecs = {};
   const always = [];
   for (const spec of [...specs].sort()) {
@@ -178,5 +197,12 @@ export function buildCoverageMap({ rows, specs, specTexts, generatedAt, sha }) {
       "動いた src のファイルが1つも取れていない（E2E_SOURCEMAP=1 の build と E2E_COVERAGE=1 の実行が要る）。全 spec が常に流す側になるので表を作らない",
     );
   }
-  return { generatedAt, sha, specs: outSpecs, always };
+  return {
+    generatedAt,
+    sha,
+    specs: outSpecs,
+    always,
+    i18nKeys: sideTable("i18nKeys"),
+    cssFiles: sideTable("cssFiles"),
+  };
 }
