@@ -205,9 +205,12 @@ for (const gen of [null, "2026-10-20", "2026-09-20", "2025-10-01"]) {
                 { venue_code: 2, start_date: gen },
               ],
       });
+      // BOA-1776: レースの日以前で最新の開始日（入替の前のレースは前の世代 2020-01-01）
+      const asOf =
+        gen !== null && gen > beforeRaceId.slice(0, 10) ? "2020-01-01" : gen;
       assert.deepStrictEqual(
         await motorWindowStart(2, days, beforeRaceId),
-        motorWindowFrom(gen, days, beforeRaceId.slice(0, 10)),
+        motorWindowFrom(asOf, days, beforeRaceId.slice(0, 10)),
         `motorWindowStart(${gen}, ${days}, ${beforeRaceId})`,
       );
     }

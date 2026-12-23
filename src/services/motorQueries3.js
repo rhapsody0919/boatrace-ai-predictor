@@ -313,7 +313,10 @@ export function getVenueMotorChampionshipHistory(
           return failed;
         }
         try {
-          const generationStart = await getMotorGenerationStart(venueCode);
+          const generationStart = await getMotorGenerationStart(
+            venueCode,
+            beforeRaceId,
+          );
           if (generationStart === null) return { generationStart, wins: [] };
 
           const { data: stageRows } = await supabase

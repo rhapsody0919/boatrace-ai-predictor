@@ -193,7 +193,10 @@ export function getMotorWakuStats(venueCode, motorNumber, beforeRaceId = null) {
 
         let generationStart;
         try {
-          generationStart = await getMotorGenerationStart(venueCode);
+          generationStart = await getMotorGenerationStart(
+            venueCode,
+            beforeRaceId,
+          );
         } catch (err) {
           console.error("モーター使用開始日取得エラー:", err.message);
           return {
@@ -307,7 +310,10 @@ export function getMotorRacerWakuStats(venueCode, motorNumber, beforeRaceId = nu
 
         let generationStart;
         try {
-          generationStart = await getMotorGenerationStart(venueCode);
+          generationStart = await getMotorGenerationStart(
+            venueCode,
+            beforeRaceId,
+          );
         } catch (err) {
           console.error("モーター使用開始日取得エラー:", err.message);
           return { generationStart: null, rows: [], fetchFailed: true };
