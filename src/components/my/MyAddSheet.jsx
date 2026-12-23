@@ -49,7 +49,7 @@ const TODAY_KIND = {
 
 const BOARD_TOAST_MS = 6000;
 // 行の押しを下書き（箱と同じ）にそろえた面。PR2 の3本で順に true にし、最後に消す（オーナー 2026-12-22）
-const ROW_DRAFT = { today: true, race: false };
+const ROW_DRAFT = { today: true, race: true };
 
 /**
  * 板の上の「いまのボードの並び」（design.md §3）。⠿ のドラッグ（長押し）・キーで並べ替え・✕ で外すは下書きで、下の帯の「決定」で1回だけ保存する
