@@ -28,7 +28,7 @@ for (const closed of [false, true]) for (const part of PARTS) {
       await expect(notice.locator("a")).toHaveAttribute("href", /boatrace\.jp\/owpc\/pc\/race\/beforeinfo\?rno=1&jcd=02&hd=20261205/);
     } else {
       await expect(notice).toContainText("未発表");
-      await expect(notice.locator("a")).toHaveCount(0);
+      await expect(notice.locator("a")).toHaveAttribute("href", /boatrace\.jp\/owpc\/pc\/race\/beforeinfo\?rno=1&jcd=02&hd=20261205/);
     }
     const m = await notice.evaluate((el) => {
       const r = el.getBoundingClientRect();
