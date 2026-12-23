@@ -38,7 +38,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/blogListFilter.js` | ブログ一覧の絞り込み（分類と、記事を探す欄の語）。画面に依らない純関数。 | filterBlogPosts, countCategories |
 | `src/pure/clientKey.js` | ブラウザごとの匿名の識別番号（乱数の uuid v4）。個人と結びつけず、匿名の声の重複除外と連投の制限だけに使う | newUuidV4, readOrCreateClientKey |
 | `src/pure/compareBaseline.js` | 数字に「基準との比べ」「6艇の中の比べ」を付けるための判定（意味づけ、2026-11-26 オーナー承認）。 | judgeRateVsBaseline, judgeMeanVsBaseline, toneOf, rankTiers, Z_LINE ほか1件 |
-| `src/pure/courseGridStats.js` | — | buildCourseGrid, getCourseRecentRuns, buildTodayCourseRows, termRowRange, computeWakuNariRate ほか5件 |
+| `src/pure/courseGridStats.js` | — | buildCourseGrid, getCourseRecentRuns, buildTodayCourseRows, allPeriodRange, termRowRange ほか6件 |
 | `src/pure/dataFormat.js` | 表とグラフの数字の書き方（docs/reference/design-system.md「表とグラフ」決まり5・6、 | EMPTY, SMALL_SAMPLE_N, fixed, formatWinRate, rateParts ほか5件 |
 | `src/pure/dateResultsList.js` | 開催日の全場の結果・配当の一覧（/races/:date）の行を、その日の予想データ（getPredictions の races）から組む純関数。 | buildDateResultsList, hasAnyResult, RESULT_ROW |
 | `src/pure/dayEntrantStats.js` | 今日出走する選手の勝率の分布（基本情報タブの勝率バーに「今日の真ん中」の線を引く、意味づけ 2026-11-28）。 | collectDayEntrantValues, dayDistribution, withDayScale, DAY_MIN_RACERS |
@@ -97,6 +97,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `src/pure/motorChartView.js` | モーター調子（MotorConditionChart）の系列・列の整形（RA21、画面の部品から移した。振る舞いは変えない）。 | firstRateByDate, officialRateGapsOf, exhibitionChartDataOf, computeRateView, computeStatColumns ほか6件 |
 | `src/pure/motorFinalMark.js` | モーター2連率の推移の図で、選んだ艇の節の点に付ける「優勝」「優出」の印の縦の位置（baseline の y）。 | finalMarkBaseline, valueOnLine, MARK_ABOVE, MARK_BELOW |
 | `src/pure/motorFinishRates.js` | モーターの1着率・2連率・3連率を、走ごとの着順から集計する（BOA-1744 会場ページの今節のモーター、 | finishRates |
+| `src/pure/motorGenerationForRace.js` | そのレースの日に有効だったモーター世代の開始日を選ぶ（BOA-1776）。 | motorGenerationStartForRace |
 | `src/pure/motorGenerationTrend.js` | モーターの推移の線（今の世代＝会場の入れ替えの後だけ。オーナー 2026-11-25 承認のモック改訂2）。 | motorMeets, motorRateTrend, motorExhibitionTrend, motorExhibitionMeetTrend, motorMeetTip ほか4件 |
 | `src/pure/motorModel.js` | — | makeMotorStat, makeMotorPretest |
 | `src/pure/motorPostReplacementRuns.js` | — | maxRunsSinceGeneration, exceedsPostReplacementRuns, isVenueStatsBeforeGeneration, maskDrillVenueSnapshot |
@@ -238,7 +239,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/pure/morningImageA.js` | — | sheetHtml, answerHtml |
 | `scripts/lib/pure/morningImageB.js` | — | rookiesHtml, finalHtml, clipTitle |
 | `scripts/lib/pure/morningMaterial.js` | 毎朝の /today の X 投稿（docs/design/morning-post-rebuild）の材料の形と、材料から選ぶ部品（純関数）。 | topCaution, alertsShown, monthsSince, rookiesShown, isAfter ほか1件 |
-| `scripts/lib/pure/morningPost.js` | 毎朝の /today の X 投稿の本文（docs/design/morning-post-rebuild/spec.md「本文」、純関数）。 | cheerOf, buildMorningPost, CHEERS, CHEER_EPOCH, MORNING_DISCLAIMER |
+| `scripts/lib/pure/morningPost.js` | 毎朝の /today の X 投稿の本文（docs/design/morning-post-rebuild/spec.md「本文」、純関数）。 | cheerOf, buildMorningPost, CHEERS, CHEER_EPOCH, MORNING_DISCLAIMER ほか4件 |
 | `scripts/lib/pure/morningPostType.js` | 毎朝の /today の X 投稿の型の選び方（docs/design/morning-post-rebuild/spec.md「型の選び方」、純関数）。 | daysBefore, bigFinal, chooseMorningType, MORNING_FINAL_KINDS, MORNING_HISTORY_DAYS ほか1件 |
 | `scripts/lib/pure/morningViews.js` | 毎朝の X 投稿の画像の view（morningImageA.js・morningImageB.js の *Html が受ける形）を、材料（morningMa… | alertBoatOf, sheetViewOf, answerViewOf, rookiesViewOf, finalViewOf |
 
@@ -340,6 +341,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/e2eCoverageBuild.js` | 網羅のビルド（E2E_SOURCEMAP=1 の build:e2e）だけで、spec ごとに使った訳のキーと CSS のファイルを記録するための部品 | cssBoundaryMarker, cssMarkerName, i18nRecorderCode, e2eCoverageBuildPlugins, cssFilesOfCoverage ほか2件 |
 | `scripts/lib/e2eCoverageMap.js` | E2E の「spec → 動いた src のファイル」の表（毎晩の全件で作る。docs/design/ci-minutes-reduction/design.m… | lineStartsOf, offsetToPosition, normalizeSource, coveredSources, parseCoverageRows ほか3件 |
 | `scripts/lib/e2eInventory.js` | e2e の棚卸し（消す候補を出す報告）の判定。純粋な関数だけ。読み取り専用で、試験は消さない。 | countTests, testTitles, analyzeSpec, findMissingRefs, inventory ほか2件 |
+| `scripts/lib/e2ePrereleaseShadow.js` | 配備の前の全件 E2E（release_pre_e2e、shadow）を定時ごとに数える純関数（docs/design/e2e-selected-scope/d… | slotAfter, preReleaseSha, testKey, summaryTests, shadowRows ほか2件 |
 | `scripts/lib/e2eSelect.js` | e2eSelect.js - PR の差分から、流す E2E の spec を選ぶ（範囲 selected、docs/design/e2e-selected-s… | nodeSrcSpecifiers, selectE2eSpecs, MAX_MAP_AGE_MS, MAX_SELECTED_RATIO |
 | `scripts/lib/erDiagramFromDdl.js` | docs/db-migration/ のSQL DDLからmermaid erDiagramを機械的に導出する。 | parseTablesFromSql, findLinkedMigrations, buildMermaidErDiagram, DB_MIGRATION_DIR, DESIGN_DIR |
 | `scripts/lib/eveDeadlinesJob.js` | 前夜の締切予定（eve_race_deadlines、マイグレーション202、BOA-1282）の共通ラッパ向けハンドラー2つ。 | isFinalRound, readExpectedVenues, readEveRows, buildEveRows, nameTargets ほか8件 |
@@ -369,6 +371,7 @@ fixが2026-08-15以降で26件あった（うち何件かは同一ファイル�
 | `scripts/lib/growth/ga4Breakdown.js` | GA4 の日別の内訳の要求（google-detail-collect.js が ga4_breakdown.json に書く）。純関数だけ。 | ga4BreakdownQueries, breakdownWindow |
 | `scripts/lib/growth/ga4Daily.js` | GA4 の日別の PV（screenPageViews＝page_view の数）と google の自然検索の着地 sessions を取る要求と、週の行を組… | ga4DailyQueries, pageTypeOf, weekWindows, change, pvWeekLines ほか2件 |
 | `scripts/lib/growth/ga4DailyStore.js` | GA4 の日別（チャネル別の PV・sessions・ユーザー、ページの型ごとの PV、google の自然検索の着地）を growth_ga4_daily の… | storeQueries, toRows, otherRows, planDay, fetchRange ほか8件 |
+| `scripts/lib/growth/ga4Paths.js` | 入口からの動き（検索で来た人がどの型のページへ移るか）の GA4 の要求と、行をページの型に畳む純関数 | ga4PathsQueries, pathsChunks, typeOfPath, typeOfReferrer, foldPart ほか6件 |
 | `scripts/lib/growth/gscDaily.js` | Search Console の日別の明細（query × page × date）を growth_gsc_daily の行にする（BOA-1706、hq 閉… | ptToday, windowDates, toRows, chunk, canPrune ほか13件 |
 | `scripts/lib/growth/gscPageDaily.js` | Search Console の date × page だけの取得（匿名化された語も入るページの合計）と、補充（バックフィル）の道具 | fetchPageDay, toPageRows, isMissingTable, missingTableMessage, assertPageTableExists ほか6件 |
 | `scripts/lib/growth/localInspection.js` | URL 検査（索引の状態・Google が選んだ正規ページ）を手元の JSON に取る部品（google-detail-collect.js が使う。Supab… | planLocalInspections, mergeSnapshot, previousDates, canonicalMismatches, readPreviousSnapshot ほか2件 |
@@ -915,4 +918,4 @@ Supabaseへのクエリ。クライアントの生成は supabaseClient.js に�
 
 ---
 
-対象 866 ファイル / export 4581 件。
+対象 869 ファイル / export 4605 件。

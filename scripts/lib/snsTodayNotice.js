@@ -2,6 +2,8 @@
 // 純粋関数だけ。送る側（notify は1通ずつ text を送る）は snsTodayPlannerDraft.js の sendNotice。
 // 通の順: 1 説明（頭の行・注記・X を開くリンク） → 2 本文だけ → 3 返信だけ（あるときだけ） → 4 画像の署名つき URL（1枚1通）
 
+import { HEAD_MAX_ROWS } from "./pure/morningPost.js";
+
 // X の投稿画面を開く Web Intent（公式: https://docs.x.com/x-for-websites/post-button/guides/web-intent の
 // https://x.com/intent/tweet?text=）。公式は text を 280 字までと書く。Premium の長文が Intent で通るかは未検証
 const INTENT_BASE = "https://x.com/intent/tweet";
@@ -28,6 +30,7 @@ const explanation = ({
   imageMissing,
   hasReply,
   imageCount,
+  headRows,
   intent,
 }) =>
   [
@@ -36,6 +39,9 @@ const explanation = ({
     bFallback ? `（型 b の日だったが型 a で送る: ${bFallback}）` : null,
     imageMissing
       ? `（画像なし: 撮れなかったので本文だけ。理由 ${imageMissing}）`
+      : null,
+    headRows > HEAD_MAX_ROWS
+      ? `（本文の先頭が ${headRows} 行で、X の「さらに表示」の前（${HEAD_MAX_ROWS} 行まで）に収まらない恐れ。リンクが折りたたみの後ろに隠れる）`
       : null,
     "次の通が本文だけ。長押しでコピーして X に貼る",
     intent
@@ -58,6 +64,7 @@ export function buildNoticeMessages({
   caption,
   reply,
   images,
+  headRows = null,
 }) {
   const body = composeBody(caption);
   const urls = images.filter(Boolean);
@@ -70,6 +77,7 @@ export function buildNoticeMessages({
       imageMissing,
       hasReply: Boolean(reply),
       imageCount: urls.length,
+      headRows,
       intent: xIntentUrl(body),
     }),
     body.trim(),

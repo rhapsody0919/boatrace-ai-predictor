@@ -189,7 +189,7 @@ async function loadBreakdown(m, run, pendingSnapshot, isNewRaceOrVenue) {
     let venueGenerationStart = null;
     try {
       venueGenerationStart =
-        await getMotorGenerationStart(selectedVenue);
+        await getMotorGenerationStart(selectedVenue, raceDate);
     } catch (err) {
       console.error("モーター使用開始日取得エラー:", err.message);
     }
@@ -322,7 +322,10 @@ async function loadTrend(m) {
     m.setDrillPreGeneration(false);
     const raceDate = selectedRace?.slice(0, 10) ?? null;
     const isPast = raceDate !== null && raceDate < getTodayJST();
-    const generationStart = await getMotorGenerationStart(selectedVenue);
+    const generationStart = await getMotorGenerationStart(
+      selectedVenue,
+      raceDate,
+    );
     if (isPast && generationStart !== null && raceDate < generationStart) {
       m.setDrillPreGeneration(true);
       return;

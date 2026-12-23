@@ -10,6 +10,18 @@ import RecentRunsBar from "./RecentRunsBar";
 // 1艇ずつの表の先頭の「直近3期」の行（BOA-1295）。値は6艇の表の同じ艇の行（公式の期別成績）。
 // 当社データの行と違い直近の走が無いので押せない。件数の線は6艇の表と同じ（warn・none は ⚠、none は率を出さない）
 export function Recent3Row({ stats, boat, t }) {
+  // 走数が全期間より多くなりうるのは、記録の始まりより前まで遡る公式の期別の値だから。
+  // 期間（6艇の表の切り替えの横と同じ baseline.terms）と出どころを添え、食い違いと読ませない。
+  // 終わりの日で今期を含まないことも読める（ファン評価 P2）
+  const terms = stats.baseline?.terms ?? [];
+  const span =
+    terms.length > 0
+      ? t("wakuInfo.rowRange.span", {
+          from: rangeDate(terms[0].calc_from, true),
+          to: rangeDate(terms.at(-1).calc_to, true),
+        })
+      : null;
+  // 見出しのセルは「直近3期」の字だけに保ち、期間と出どころは直下の行に出す（見出しの字で行を照らす試験と読み上げを変えない）
   const label = (
     <th className="rwit-today-label-th" scope="row">
       <span className="rwit-today-label-static">
@@ -17,56 +29,72 @@ export function Recent3Row({ stats, boat, t }) {
       </span>
     </th>
   );
+  const source = (
+    <tr className="rwit-today-recent3-source">
+      <td colSpan={TODAY_METRICS.length + 2}>
+        {span && <span className="rwit-today-label-range">{span}</span>}
+        <span className="rwit-today-label-range">
+          {t("wakuInfo.rowRange.official")}
+        </span>
+      </td>
+    </tr>
+  );
   if (stats.status !== "ready") {
     return (
-      <tr className="rwit-today-row rwit-today-row-recent3">
-        {label}
-        <td colSpan={TODAY_METRICS.length + 1} className="rwit-today-metric-td">
-          {stats.status === "loading" ? (
-            <span className="rwit-loading">{t("wakuInfo.loading")}</span>
-          ) : (
-            <span className="rwit-today-empty">
-              — {t("wakuInfo.sixBoat.fetchError")}
-            </span>
-          )}
-        </td>
-      </tr>
+      <Fragment>
+        <tr className="rwit-today-row rwit-today-row-recent3">
+          {label}
+          <td colSpan={TODAY_METRICS.length + 1} className="rwit-today-metric-td">
+            {stats.status === "loading" ? (
+              <span className="rwit-loading">{t("wakuInfo.loading")}</span>
+            ) : (
+              <span className="rwit-today-empty">
+                — {t("wakuInfo.sixBoat.fetchError")}
+              </span>
+            )}
+          </td>
+        </tr>
+        {source}
+      </Fragment>
     );
   }
   const row = stats.rows.find((r) => r.boat === boat);
   if (!row) return null;
   const small = row.reliability !== "ok";
   return (
-    <tr className="rwit-today-row rwit-today-row-recent3">
-      {label}
-      {TODAY_METRICS.map((m) => {
-        const value = row.reliability === "none" ? null : row[m];
-        return (
-          <td key={m} className="rwit-today-metric-td">
-            {value == null ? (
-              <span className="rwit-today-empty">—</span>
-            ) : (
-              <span
-                className={`rwit-today-value${small ? " is-small-sample" : ""}`}
-              >
-                {value.toFixed(1)}
-              </span>
-            )}
-          </td>
-        );
-      })}
-      <td className={`rwit-today-n-td${small ? " is-small-sample" : ""}`}>
-        {small && (
-          <span
-            className="rwit-grid-warn"
-            title={t("wakuInfo.smallSampleTitle")}
-          >
-            ⚠
-          </span>
-        )}
-        {row.entries}
-      </td>
-    </tr>
+    <Fragment>
+      <tr className="rwit-today-row rwit-today-row-recent3">
+        {label}
+        {TODAY_METRICS.map((m) => {
+          const value = row.reliability === "none" ? null : row[m];
+          return (
+            <td key={m} className="rwit-today-metric-td">
+              {value == null ? (
+                <span className="rwit-today-empty">—</span>
+              ) : (
+                <span
+                  className={`rwit-today-value${small ? " is-small-sample" : ""}`}
+                >
+                  {value.toFixed(1)}
+                </span>
+              )}
+            </td>
+          );
+        })}
+        <td className={`rwit-today-n-td${small ? " is-small-sample" : ""}`}>
+          {small && (
+            <span
+              className="rwit-grid-warn"
+              title={t("wakuInfo.smallSampleTitle")}
+            >
+              ⚠
+            </span>
+          )}
+          {row.entries}
+        </td>
+      </tr>
+      {source}
+    </Fragment>
   );
 }
 
@@ -157,9 +185,11 @@ function RowRange({ range, t }) {
       </span>
     );
   }
+  // 全期間は期をまたぐので、切れていなくても年を付ける（withYear）
+  const withYear = range.clipped || range.withYear === true;
   const span = t("wakuInfo.rowRange.span", {
-    from: rangeDate(range.from, range.clipped),
-    to: range.to ? rangeDate(range.to, range.clipped) : "",
+    from: rangeDate(range.from, withYear),
+    to: range.to ? rangeDate(range.to, withYear) : "",
   });
   return (
     <>

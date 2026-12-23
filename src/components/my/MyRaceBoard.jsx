@@ -342,8 +342,7 @@ export default function MyRaceBoard({ raceId, entry, toastApi, sheetOpen, onShee
         </button>
       )}
       {sheetOpen && (
-        <MyAddSheet kind={kind} groups={ADD_GROUPS} items={items} toastApi={toastApi} onClose={() => onSheet(false)}
-          onAdd={(item, keepOpen) => edit.addPart(item, () => !keepOpen && onSheet(false))} />
+        <MyAddSheet kind={kind} groups={ADD_GROUPS} items={items} toastApi={toastApi} onClose={() => onSheet(false)} />
       )}
     </>
   );

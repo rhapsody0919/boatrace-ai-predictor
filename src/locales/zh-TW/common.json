@@ -1084,7 +1084,8 @@
     "rowRange": {
       "span": "{{from}}〜{{to}}",
       "recorded": "自本站紀錄起",
-      "none": "本站紀錄之前"
+      "none": "本站紀錄之前",
+      "official": "官方期別成績"
     },
     "smallSampleTitle": "樣本數少，僅供參考",
     "nationalRow": "全體選手{{course}}航道（最近3期）",

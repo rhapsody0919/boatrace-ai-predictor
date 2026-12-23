@@ -70,7 +70,7 @@ assert.match(answer, /<b data-key>2件中1件<\/b>が3着以内/);
 assert.match(answer, /<b data-key>3レース中2レース<\/b>で1号艇が1着を逃した（うち<b>完飛び1レース<\/b>）/);
 // 本文の数え方と一致（同じ材料で本文の件数が画像と同じ）
 const body = buildMorningPost({ ...material(), alerts: [], finals: [] }, { type: 2, url: "https://x.test/", venueName }).text;
-assert.match(body, /アラートAI予想は2件。3着以内は1件、4着以下は1件/, "本文も2件（画像の2件と一致）");
+assert.match(body, /アラートAI予想は、結果の出た2件のうち3着以内1件・4着以下1件でした/, "本文も2件（画像の2件と一致）");
 assert.match(body, /結果の出た3レースでは、2レースで1号艇が1着を逃し/, "本文も3レース中2レース（画像と一致）");
 
 assert.throws(() => answerViewOf({ ...material(), yesterday: null }, { venueName }), RangeError);

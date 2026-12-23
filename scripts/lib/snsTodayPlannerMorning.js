@@ -5,7 +5,7 @@
  * 引数で受ける（試験で差し替える）
  */
 import { chooseMorningType } from "./pure/morningPostType.js";
-import { buildMorningPost, cheerOf } from "./pure/morningPost.js";
+import { buildMorningPost, cheerOf, headRows } from "./pure/morningPost.js";
 import {
   answerViewOf,
   finalViewOf,
@@ -100,5 +100,7 @@ export const morningRecord = (morning, imageMissing) => ({
   reason: morning.reason,
   send_at: morning.material.sendAt,
   text_sha256: morning.sha,
+  // 先頭3行を折り返した行数（HEAD_MAX_ROWS を超えると、リンクが「さらに表示」の後ろに隠れる恐れ。Slack の説明の通で注意する）
+  head_rows: headRows(morning.post.text),
   image_missing: imageMissing,
 });

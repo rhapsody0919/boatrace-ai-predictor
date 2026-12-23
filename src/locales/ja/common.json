@@ -2476,7 +2476,8 @@
     "rowRange": {
       "span": "{{from}}〜{{to}}",
       "recorded": "当サイトの記録から",
-      "none": "当サイトの記録の前"
+      "none": "当サイトの記録の前",
+      "official": "公式の期別成績"
     },
     "smallSampleTitle": "サンプルが少ないため参考値です",
     "nationalRow": "全選手の{{course}}コース（直近3期）",

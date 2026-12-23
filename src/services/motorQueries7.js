@@ -98,7 +98,7 @@ export async function getRacerCurrentMotorStatus(racerId) {
   // 直近出走が、その会場のモーター入れ替えより前なら、そのモーターは今の同じ
   // 番号のモーターとは別物。機力指数・公式成績（どちらも現行世代の値）は出さない
   // （BOA-329。長期休養明け等で直近出走が数ヶ月前のことがある）
-  const generationStart = await getMotorGenerationStart(venueCode);
+  const generationStart = await getMotorGenerationStart(venueCode, date);
   const preGeneration = generationStart !== null && date < generationStart;
   const [powerIndex, meetEntries, venueMotorStats, series] = await Promise.all([
     // 機力指数は今の世代の全部（入れ替えから全部。definition-unify Q1、E-18）。90日で切らない
