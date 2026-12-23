@@ -389,7 +389,9 @@
   color: var(--text-secondary);
 }
 
+/* リンクの文を途中で折らない（名が延びると 375px で頭の1字だけ上の行に残る。丸ごと次の行へ送る） */
 .home-ai-intro__operator a {
+  white-space: nowrap;
   color: var(--brand-accent-primary);
 }
 

@@ -149,7 +149,7 @@ export async function botPageTopFacts({ lang, tl, body, has, e }) {
   const factsHtml = [
     `<p>${e(tl("home.aiIntro.lead"))}</p>`,
     "<ul>",
-    `<li><span>${e(tl("home.aiIntro.operator", { name: "らぷそでぃ" }))}</span> <a href="/profile">${e(tl("home.aiIntro.profileLink"))}</a></li>`,
+    `<li><span>${e(tl("home.aiIntro.operator", { name: "株式会社アーティス" }))}</span> <a href="/profile">${e(tl("home.aiIntro.profileLink"))}</a></li>`,
     `<li><span>${e(tl("home.aiIntro.data"))}</span> ${updatedLine}</li>`,
     `<li><span>${e(tl("home.aiIntro.results"))}</span> <a href="/accuracy">${e(tl("home.aiIntro.accuracyLink"))}</a> <span>${e(tl("home.aiIntro.hitRacesNote"))}</span></li>`,
     "</ul>",
