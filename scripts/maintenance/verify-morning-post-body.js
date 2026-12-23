@@ -48,13 +48,14 @@ const rookieBlock = (cheer) =>
     "倉持 幸太郎 B2 蒲郡1R 6号艇 15:17締切（デビューから1か月）",
     cheer,
   ].join("\n");
-const close = (tags) => ["👉 12月21日（月）の全レースは、龍神レーダーの「本日のデータ一覧」で → " + URL, "AI予想は結果を保証するものではありません", tags].join("\n");
+// 締めは断りとタグだけ（リンクは3行目の1回。オーナー 2026-12-23）
+const close = (tags) => ["AI予想は結果を保証するものではありません", tags].join("\n");
 
 // 型1（全文）。名指しの津3R を先頭、残りは締切が早い順（08:05 は送る前なので外す）
 const t1 = buildMorningPost(material(), { type: 1, url: URL, venueName });
 assert.equal(t1.text, [
-  "🚤 津3R（11:27締切）は、今日の144レースでいちばん1号艇が崩れやすいレースです。",
-  "同じような勝率差の過去のレースでは、82%で1号艇が1着を逃しています。5号艇の川原 祐明 A1 には 5・6号艇アラートAI予想も出ています。\n今日、崩れやすいと出たレースは3あります。全レースの割合と締切は画像の早見表にまとめました。",
+  "おはようございます。津3R（11:27締切）が、今日いちばん1号艇が崩れやすいと出ています。\n🤖 5号艇の川原 祐明 A1 には、5・6号艇アラートAI予想も出ています\n👉 " + URL,
+  "同じような勝率差の過去のレースでは、82%で1号艇が1着を逃しています。\n今日、崩れやすいと出たレースは3あります。全レースの割合と締切は画像の早見表にまとめました。",
   "🤖 5・6号艇アラートAI予想（今日は5件）\n津3R 5号艇 川原 祐明 A1 11:27締切\n芦屋3R 5号艇 芦屋 太郎 A1 09:39締切\n浜名湖4R 5号艇 松田 大志郎 A1 12:03締切",
   rookieBlock(CHEERS[0]),
   close("#ボートレース #ボートレース津"),
@@ -67,38 +68,38 @@ assert.equal(new Set(t1.picks.map((p) => `${p.race_id}:${p.boat_number}`)).size,
 // 型3（全文）。同じ1か月の3人、いちばん早いのは尼崎1R
 const t3 = buildMorningPost(material(), { type: 3, url: URL, venueName });
 assert.equal(t3.text, [
-  "🔰 今日は、デビューから1か月の新人が3人走ります。",
-  "いちばん早いのは尼崎1R（10:41締切）の中井 海仁 B2。今日走る新人は、記録上のデビューから2年以内の4人です。全員のレースと締切は画像にまとめました。",
+  "おはようございます。新人の中井 海仁 B2 が、今日尼崎1R（10:41締切）に走ります。今日走る新人は4人です。\n⚠️ 今日いちばん1号艇が崩れやすいと出たのは、津3R（11:27締切）\n👉 " + URL,
+  "今日走る新人は、記録上のデビューから2年以内の4人です。全員のレースと締切は画像にまとめました。",
   ["🔰 デビューが新しい3人", "中井 海仁 B2 尼崎1R 6号艇 10:41締切", "青島 凜汰郎 B2 びわこ5R 6号艇 12:17締切", "倉持 幸太郎 B2 蒲郡1R 6号艇 15:17締切", CHEERS[0]].join("\n"),
-  "🤖 5・6号艇アラートAI予想は今日5件。いちばん早い締切は芦屋3R（09:39）です。\n⚠️ 1号艇が崩れやすいレースは3。割合がいちばん高いのは津3R（11:27締切）の82%です。",
+  "🤖 5・6号艇アラートAI予想は今日5件。いちばん早い締切は芦屋3R（09:39）です。\n⚠️ 今日、1号艇が崩れやすいと出たレースは3。津3Rは82%です。",
   close("#ボートレース"),
 ].join("\n\n"));
 
 // 型2: 返還・数えないレースを除く。結果の出た3レース、完飛び1
 const t2 = buildMorningPost(material(), { type: 2, url: URL, venueName }).text;
-assert.ok(t2.startsWith("📝 昨日の5・6号艇アラートAI予想は3件。3着以内は2件、4着以下は1件でした。\n\n「1号艇が崩れやすい」と出したレースのうち、結果の出た3レースでは、2レースで1号艇が1着を逃し、1レースは1号艇が1着でした。1着を逃した2レースのうち1レースでは、1号艇は3着以内にも入っていません。1レースごとの結果は画像に載せています。"), t2);
+assert.ok(t2.startsWith("おはようございます。昨日の5・6号艇アラートAI予想は、結果の出た3件のうち3着以内2件・4着以下1件でした。\n⚠️ 今日いちばん1号艇が崩れやすいと出たのは、津3R（11:27締切）\n👉 " + URL + "\n\n「1号艇が崩れやすい」と出したレースのうち、結果の出た3レースでは、2レースで1号艇が1着を逃し、1レースは1号艇が1着でした。1着を逃した2レースのうち1レースでは、1号艇は3着以内にも入っていません。1レースごとの結果は画像に載せています。"), t2);
 assert.match(t2, /🤖 今日の 5・6号艇アラートAI予想は5件\n芦屋3R/);
-assert.match(t2, /⚠️ 今日の1号艇が崩れやすいレースは3。割合がいちばん高いのは津3R（11:27締切）の82%です。/);
+assert.match(t2, /⚠️ 今日、1号艇が崩れやすいと出たレースは3。津3Rは82%です。/);
 
 // 型4
 const t4 = buildMorningPost(material(), { type: 4, url: URL, venueName }).text;
-assert.ok(t4.startsWith("🏆 尼崎は今日が最終日。優勝戦の12R（16:03締切）、1号艇は山下 大輝 A1 です。\n\n龍神レーダーの AI が見る1着の見込みは、山下 大輝 A1 が80%です。"), t4);
+assert.ok(t4.startsWith("おはようございます。尼崎は今日が最終日。優勝戦の12R（16:03締切）の1号艇は山下 大輝 A1 です。\n⚠️ 今日いちばん1号艇が崩れやすいと出たのは、津3R（11:27締切）\n👉 " + URL + "\n\n龍神レーダーの AI が見る1着の見込みは、山下 大輝 A1 が80%です。"), t4);
 assert.match(t4, /#ボートレース #ボートレース尼崎$/);
 // 型4 で AI の1位が1号艇でない日（オーナーに見せていない案）
 const upset = material();
 upset.finals[0].boats = [{ boat: 1, name: "山下 大輝", grade: "A1", pWin: 0.2, meet: [] }, { boat: 3, name: "塩田 北斗", grade: "A1", pWin: 0.31, meet: [] }];
-assert.ok(buildMorningPost(upset, { type: 4, url: URL, venueName }).text.startsWith("🏆 尼崎は今日が最終日。優勝戦の12R（16:03締切）、1号艇は山下 大輝 A1 ですが、AI の1着の見込みがいちばん高いのは3号艇の塩田 北斗 A1 です。\n\n龍神レーダーの AI が見る1着の見込みは、塩田 北斗 A1 が31%、1号艇の山下 大輝 A1 が20%です。6艇の見込みと今節の着順は画像に載せています。"));
+assert.ok(buildMorningPost(upset, { type: 4, url: URL, venueName }).text.startsWith("おはようございます。尼崎の優勝戦は12R（16:03締切）。\n🏆 龍神レーダーの AI が見る1着の見込みは、3号艇の塩田 北斗 A1 が31%で最も高く、1号艇の山下 大輝 A1 は20%\n👉 " + URL + "\n\n6艇の見込みと今節の着順は画像に載せています。"));
 
 // 件数の決まり: アラート0件・新人0人は節ごと出さない。1か月未満は「デビューしたばかり」。新人1人の型3
 const bare = buildMorningPost({ ...material(), alerts: [], rookies: [] }, { type: 1, url: URL, venueName }).text;
 assert.ok(!bare.includes("🤖") && !bare.includes("🔰") && !bare.includes("号艇の"), bare);
 const fresh = { ...material(), rookies: [rookie(5600, "新井 一", "2026-12-10", 13, 2, "11:00")] };
 const f3 = buildMorningPost(fresh, { type: 3, url: URL, venueName }).text;
-assert.ok(f3.startsWith("🔰 今日は、デビューしたばかりの新人・新井 一 B2 が尼崎2R（11:00締切）に走ります。\n\n今日走る新人は、記録上のデビューから2年以内の1人です。"), f3);
+assert.ok(f3.startsWith("おはようございます。デビューしたばかりの新人・新井 一 B2 が、今日尼崎2R（11:00締切）に走ります。\n⚠️ 今日いちばん1号艇が崩れやすいと出たのは、津3R（11:27締切）\n👉 " + URL + "\n\n全員のレースと締切は画像にまとめました。\n\n🔰 今日走る新人（1人）"), f3);
 assert.match(buildMorningPost(fresh, { type: 1, url: URL, venueName }).text, /（デビューしたばかり）/);
 // 昨日の崩れやすいが0・アラート1件
 const y1 = { ...material().yesterday, alerts: [material().yesterday.alerts[0]], caution: [] };
-assert.match(buildMorningPost({ ...material(), yesterday: y1 }, { type: 2, url: URL, venueName }).text, /^📝 昨日の5・6号艇アラートAI予想は1件で、2着でした。\n\n🤖/);
+assert.match(buildMorningPost({ ...material(), yesterday: y1 }, { type: 2, url: URL, venueName }).text, /^おはようございます。昨日の5・6号艇アラートAI予想は、結果の出た1件で、2着でした。\n.*\n👉 .*\n\n🤖/);
 assert.throws(() => buildMorningPost({ ...material(), rookies: [] }, { type: 3, url: URL, venueName }), RangeError);
 
 // 応援の一言: 12/21 が1番、日ごとに次、5日で一巡、前の日にも回る
