@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ALL_VENUE_CODES } from "../../constants";
 import { useFavorites } from "../../hooks/useFavorites.js";
-import { MY_SETS, setItems } from "../../pure/addSheetDraft.js";
+import { MY_SETS, setItems, setLeft, toggleSetDraft } from "../../pure/addSheetDraft.js";
 import { MY_PART_PICS as PICS } from "../../pure/myParts.js";
 import { getAllRacersLite } from "../../services/racerQueries.js";
+import { trackEvent } from "../../utils/analytics.js";
 
 /**
  * ＋パネルの板の一番上「自分好みのダッシュボードを作ろう」（docs/design/my-dashboard/sets.md、ja だけ）。
@@ -105,4 +106,31 @@ export function MySetPreview({ set, subjectId, label, haveKeys, queuedKeys, keyO
       <button type="button" className="my-add-sets__go" disabled={n === 0} onClick={onAdd}>{t("myBoard.add.sets.previewAdd", { n })}</button>
     </section>
   );
+}
+
+/**
+ * ＋パネルの板の「セットの段」。view は null（カードの段）・{ step: "subject", set }（主語を選ぶ）・{ step: "preview", set, subjectId, label }（できるボードを見せる）。
+ * カードを押すと、押した物は取り消し、まだなら主語を選んで（要る物だけ）一覧を見せ、「足す予定に入れる」で下書き（draft）に入る
+ */
+export function MySets({ show, view, setView, draft, setDraft, items, cards, keyOfItem }) {
+  const haveKeys = new Set(items.map(keyOfItem));
+  const toggle = (set, subjectId) => {
+    const picked = draft.sets.some((x) => x.id === set.id);
+    const r = toggleSetDraft(draft, set, subjectId, haveKeys, keyOfItem);
+    setDraft(r.draft);
+    if (!picked) trackEvent("my_set_add", { set_type: set.id, added_count: r.added, skipped_count: r.skipped });
+    setView(null);
+  };
+  const pick = (set) => {
+    if (draft.sets.some((x) => x.id === set.id)) return toggle(set);
+    return set.subject ? setView({ step: "subject", set }) : setView({ step: "preview", set });
+  };
+  if (view?.step === "subject") {
+    return <MySetSubject set={view.set} onBack={() => setView(null)} onPick={(set, subjectId, label) => setView({ step: "preview", set, subjectId, label })} />;
+  }
+  if (view) {
+    return <MySetPreview {...view} haveKeys={haveKeys} queuedKeys={new Set(draft.add.map(keyOfItem))} keyOfItem={keyOfItem} onAdd={() => toggle(view.set, view.subjectId)} onBack={() => setView(null)} />;
+  }
+  if (!show) return null;
+  return <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setLeft(set, cards, draft.add)]))} picked={draft.sets.map((x) => x.id)} onPick={pick} />;
 }

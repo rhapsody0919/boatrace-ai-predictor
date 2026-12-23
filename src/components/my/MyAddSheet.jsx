@@ -5,13 +5,13 @@ import { useFavorites } from "../../hooks/useFavorites.js";
 import { commitBatch } from "../../hooks/useIndicatorLayout.js";
 import { previewOrder, useDragOrder } from "../../hooks/useMyBoardEdit.js";
 import { useMinWidth } from "../../hooks/useMinWidth.js";
-import { analyzeDraft, draftSummary, EMPTY_DRAFT, MY_SETS, setLeft, toggleSetDraft } from "../../pure/addSheetDraft.js";
+import { analyzeDraft, draftSummary, EMPTY_DRAFT } from "../../pure/addSheetDraft.js";
 import { itemKey } from "../../pure/indicatorLayout.js";
 import { trackEvent } from "../../utils/analytics.js";
 import { repackByOrder } from "../../pure/layoutRepack.js";
 import { MY_CATALOG, MY_PART_PICS as PICS, MY_SCENE } from "../../pure/myParts.js";
 import { MY_RACE_CATALOG, MY_RACE_SCENE } from "../../pure/myRaceParts.js";
-import { MySetCards, MySetPreview, MySetSubject } from "./MyAddSets.jsx";
+import { MySets } from "./MyAddSets.jsx";
 import { Check, SubjectList } from "./MyAddSubjectList.jsx";
 import "./MyAddSheet.css";
 
@@ -245,8 +245,7 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
   const { t, i18n } = useTranslation();
   const shown = i18n.resolvedLanguage === "ja" ? groups : groups.filter((g) => !JA_ONLY_GROUPS.has(g.key));
   const [pinsHint, setPinsHint] = useState(false);
-  const [preview, setPreview] = useState(null); // 足す前に見せるセット { set, subjectId, label }
-  const [setStep, setSetStep] = useState(null); // 主語を選んでいるセット（MY_SETS の1つ）
+  const [setView, setSetView] = useState(null); // セットの段（主語選び・できるボード）。null ならカードの段
   const [subject, setSubject] = useState(initialSubject); // 主語を選んでいる部品の card（帯の見本からはその段で開く）
   const closeRef = useRef(null);
   const sheetRef = useRef(null);
@@ -266,23 +265,6 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
     return { ...d, add: every ? d.add.filter((x) => !drop.has(keyOfItem(x))) : [...d.add, ...list.filter((it) => !keys.has(keyOfItem(it)))] };
   });
   // セットを足す予定に入れる。もう入っている部品は入れない（並びは動かさない）。決定までは保存に書かない
-  const haveKeys = new Set(items.map(keyOfItem));
-  const toggleSet = (set, subjectId) => {
-    const picked = draft.sets.some((x) => x.id === set.id);
-    const r = toggleSetDraft(draft, set, subjectId, haveKeys, keyOfItem);
-    setDraft(r.draft);
-    if (!picked) trackEvent("my_set_add", { set_type: set.id, added_count: r.added, skipped_count: r.skipped });
-    setPreview(null);
-  };
-  // カードを押す: 押した物は取り消す。まだなら、主語の要るセットは主語を選び、そのあと「できるボード」を見せる
-  const pickSet = (set) => {
-    if (draft.sets.some((x) => x.id === set.id)) return toggleSet(set);
-    return set.subject ? setSetStep(set) : setPreview({ set });
-  };
-  const pickSubject = (set, subjectId, label) => {
-    setSetStep(null);
-    setPreview({ set, subjectId, label });
-  };
   // 決定の後（saved）は確かめずに閉じる
   const close = (saved = false) => {
     if (saved !== true && changed && !window.confirm(t("myBoard.add.board.discard"))) return;
@@ -310,16 +292,12 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
           <button type="button" ref={closeRef} className="my-add-sheet__close" aria-label={t("myBoard.add.close")} onClick={() => close()}>✕</button>
         </div>
         {kind.note && <p className="my-add-sheet__hint">{t(kind.note)}</p>}
-        {!preview && !subject && !setStep && isToday && i18n.resolvedLanguage === "ja" && (
-          <MySetCards left={Object.fromEntries(MY_SETS.map((set) => [set.id, setLeft(set, cards, draft.add)]))} picked={draft.sets.map((x) => x.id)} onPick={pickSet} />
-        )}
-        {!preview && !subject && !setStep && toastApi && (
+        <MySets show={isToday && i18n.resolvedLanguage === "ja" && !subject} view={setView} setView={setSetView} draft={draft} setDraft={setDraft} items={items} cards={cards} keyOfItem={keyOfItem} />
+        {!setView && !subject && toastApi && (
           <BoardDraft items={items} kind={kind} catalog={catalog} draft={draft} setDraft={setDraft} />
         )}
-        {setStep && <MySetSubject set={setStep} onPick={pickSubject} onBack={() => setSetStep(null)} />}
-        {preview && <MySetPreview {...preview} haveKeys={haveKeys} queuedKeys={new Set(draft.add.map(keyOfItem))} keyOfItem={keyOfItem} onAdd={() => toggleSet(preview.set, preview.subjectId)} onBack={() => setPreview(null)} />}
         {subject && <SubjectList card={subject} items={items} isPicked={isPicked} onToggle={pickItems} onBack={() => setSubject(null)} />}
-        {!preview && !subject && !setStep && shown.map((g) => {
+        {!setView && !subject && shown.map((g) => {
           const bulk = g.cards.filter((c) => !SUBJECT[c] && c !== "race.pins" && !cards.has(c)).map((c) => ({ card: c })); // 「すべて選ぶ」は主語の要る部品・気になるレース・入っている部品を除く
           return (
           <section key={g.key}>
@@ -343,7 +321,7 @@ export default function MyAddSheet({ items, onAdded, onClose, toastApi, initialS
           </section>
           );
         })}
-        {toastApi && !preview && (
+        {toastApi && !setView && (
           <DraftBar items={items} catalog={catalog} scene={isToday ? MY_SCENE : MY_RACE_SCENE} draft={draft} setDraft={setDraft}
             onClose={close} onAdded={onAdded} toastApi={toastApi} />
         )}
